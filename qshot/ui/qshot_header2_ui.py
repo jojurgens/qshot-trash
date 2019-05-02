@@ -1620,7 +1620,7 @@ class Ui_MainWindow(object):
 		self.subTopBar_scrollArea.setObjectName(_fromUtf8("subTopBar_scrollArea"))
 
 		self.subTopBar_widgetContents = QtGui.QWidget()
-		self.subTopBar_widgetContents.setGeometry(QtCore.QRect(0, 0, 1083, 24))
+		self.subTopBar_widgetContents.setGeometry(QtCore.QRect(0, 0, 1099, 24))
 		self.subTopBar_widgetContents.setObjectName(_fromUtf8("subTopBar_widgetContents"))
 
 		self.horizontalLayout_9 = QtGui.QHBoxLayout(self.subTopBar_widgetContents)
@@ -1951,7 +1951,7 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_9.addWidget(self.pageLinkSep_Movie)
 
 		self.pageLink_Playlist = QtGui.QPushButton(self.subTopBar_widgetContents)
-		self.pageLink_Playlist.setMinimumSize(QtCore.QSize(48, 0))
+		self.pageLink_Playlist.setMinimumSize(QtCore.QSize(50, 0))
 		self.pageLink_Playlist.setMaximumSize(QtCore.QSize(46, 24))
 
 		font = QtGui.QFont()
@@ -1981,6 +1981,38 @@ class Ui_MainWindow(object):
 		self.pageLinkSep_Playlist.setFlat(True)
 		self.pageLinkSep_Playlist.setObjectName(_fromUtf8("pageLinkSep_Playlist"))
 		self.horizontalLayout_9.addWidget(self.pageLinkSep_Playlist)
+
+		self.pageLink_Cutlist = QtGui.QPushButton(self.subTopBar_widgetContents)
+		self.pageLink_Cutlist.setMinimumSize(QtCore.QSize(54, 0))
+		self.pageLink_Cutlist.setMaximumSize(QtCore.QSize(46, 24))
+
+		font = QtGui.QFont()
+		font.setPointSize(10)
+		font.setBold(False)
+		font.setWeight(50)
+		font.setKerning(True)
+		self.pageLink_Cutlist.setFont(font)
+		self.pageLink_Cutlist.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLink_Cutlist.setCheckable(True)
+		self.pageLink_Cutlist.setChecked(False)
+		self.pageLink_Cutlist.setFlat(True)
+		self.pageLink_Cutlist.setObjectName(_fromUtf8("pageLink_Cutlist"))
+		self.buttonGroup.addButton(self.pageLink_Cutlist)
+		self.horizontalLayout_9.addWidget(self.pageLink_Cutlist)
+
+		self.pageLinkSep_Cutlist = QtGui.QPushButton(self.subTopBar_widgetContents)
+		self.pageLinkSep_Cutlist.setMaximumSize(QtCore.QSize(10, 16777215))
+
+		font = QtGui.QFont()
+		font.setFamily(_fromUtf8("Modern"))
+		font.setPointSize(10)
+		self.pageLinkSep_Cutlist.setFont(font)
+		self.pageLinkSep_Cutlist.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLinkSep_Cutlist.setStyleSheet(_fromUtf8("color: grey;\n"
+"background-color: transparent"))
+		self.pageLinkSep_Cutlist.setFlat(True)
+		self.pageLinkSep_Cutlist.setObjectName(_fromUtf8("pageLinkSep_Cutlist"))
+		self.horizontalLayout_9.addWidget(self.pageLinkSep_Cutlist)
 
 		self.pageLink_Movie = QtGui.QPushButton(self.subTopBar_widgetContents)
 		self.pageLink_Movie.setMinimumSize(QtCore.QSize(48, 0))
@@ -2383,9 +2415,7 @@ class Ui_MainWindow(object):
 
 		self.retranslateUi(MainWindow)
 		QtCore.QObject.connect(self.window_closeButton, QtCore.SIGNAL(_fromUtf8("clicked()")), MainWindow.close)
-
-		# THIS MUST BE DISABLED!
-		# QtCore.QMetaObject.connectSlotsByName(MainWindow)
+		QtCore.QMetaObject.connectSlotsByName(MainWindow)
 
 	def retranslateUi(self, MainWindow):
 		MainWindow.setWindowTitle(_translate("MainWindow", "Tree Model/View", None))
@@ -2432,6 +2462,8 @@ class Ui_MainWindow(object):
 		self.pageLinkSep_Movie.setText(_translate("MainWindow", "|", None))
 		self.pageLink_Playlist.setText(_translate("MainWindow", "Review", None))
 		self.pageLinkSep_Playlist.setText(_translate("MainWindow", "|", None))
+		self.pageLink_Cutlist.setText(_translate("MainWindow", "Editorial", None))
+		self.pageLinkSep_Cutlist.setText(_translate("MainWindow", "|", None))
 		self.pageLink_Movie.setText(_translate("MainWindow", "Movies", None))
 		self.projectButton.setText(_translate("MainWindow", "Knutsen og Ludvigsen", None))
 		self.restartLabel_2.setText(_translate("MainWindow", "Qshot has been updated   ", None))

@@ -80,8 +80,6 @@ class ShotVersions(object):
 		self.data = self.main()
 
 	def main(self):
-		import qshot.entities.version.model as vmodel
-		import qshot.entities.version.summary as summary
 		tm = time.time()
 
 		qtm = time.time()
@@ -146,7 +144,7 @@ class ShotVersions(object):
 		del(self.step, shot_id, shot_versions, v, newest_step_version, step_versions)
 
 		if self.options['strategy']!='thumbnails':
-			_add_data_to_version(versions, extract_errors=True,
+			_add_data_to_versions(versions, extract_errors=True,
 			                      get_summary=True, set_project=False)
 
 		versions_all_by_shot_id = dict((v['shot_id'],v) for v in versions)
@@ -275,13 +273,13 @@ def READ_find_versions(filters, query_name='q::READ_find_versions'):
 	                         query_name = query_name,
 	                         text_search = filters.get('text_search'))
 
-	_add_data_to_version(versions, get_summary=True)
+	_add_data_to_versions(versions, get_summary=True)
 	return versions
 
 
-def _add_data_to_version(versions, set_project=False, get_summary=False,
-                         add_linked_shots = False,
-                         extract_errors=False):
+def _add_data_to_versions(versions, set_project=False, get_summary=False,
+                          add_linked_shots = False,
+                          extract_errors=False):
 	"""
 	Gather various behind-the-scenes setting of data on version in one place.
 	Used by ``ShotVersions``, ``READ_find_versions`` and ``find_playlist``."""
@@ -397,6 +395,75 @@ def find_shots(conditions = None,
 		shotlist.fetch_custom_columns()
 	return shotlist
 
+def find_cutitems(**kwargs):
+	return _find_play_cut_items('CutItem', **kwargs)
+
+def find_playitems(**kwargs):
+	return _find_play_cut_items('PlayItem', **kwargs)
+
+def _find_play_cut_items(entity_type,
+                         conditions = None,
+                         project = None,
+                         caller = '',
+                         query_name = ''):
+	items = api._gui_find(entity_type, conditions=conditions)
+	version_ids = [x['version_id'] for x in items]
+
+	versions = api._gui_find('Version', [['id', 'is', version_ids]])
+	_add_data_to_versions(versions)
+	versions = dict((v['id'], v) for v in versions)
+
+	if entity_type=='CutItem':
+		try:
+			cutlist_id = conditions['conditions']['conditions'][0]
+			assert '' in cutlist_id[0]
+			cutlist_id = cutlist_id[2]
+			cutlist = api._gui_find('Cutlist', id=cutlist_id)
+		except Exception:
+			cutlist = None
+		if cutlist and len(cutlist)==1:
+			cl = cutlist[0]
+			for item in items:
+				for k in ['audio', 'audio_date', 'edl', 'edl_date', 'movie',
+					      'movie_date', 'revision_number', 'xml', 'xml_date']:
+					if k in ('audio', 'edl', 'movie', 'xml'):
+						item['Cutlist.'+k] = (cl[k] or '').replace('\\', '/')\
+						                                  .replace('N:/sabeltann/','')\
+						                                  .replace('N:/knerten5/','')
+					else:
+						item['Cutlist.'+k] = cl[k]
+				item['link_type'] = None # hack
+		else:
+			for item in items:
+				for k in ['audio', 'audio_date', 'edl', 'edl_date', 'movie',
+					      'movie_date', 'revision_number', 'xml', 'xml_date', 'link_type']:
+					item['Cutlist.'+k] = None
+
+	for item in items:
+		item['seconds'] = '{0:.1f}'.format(item['duration'] / 24.0) if item['duration'] else ''
+		item['cut_duration'] = item['duration']
+		item['version'] = versions.get(item['version_id'])
+		if item['version']:
+			for k in  ['code', 'layer', 'length', 'master', 'movie_path', 'name', 'newest', 'oldest',
+			           'path_base', 'path_fullres', 'path_proxy', 'path_root',
+			           'rotate', 'size', 'source_in', 'source_out', 'status', 'step', 'tagstr']:
+				if item['version'][k] and k in ('audio', 'path_base', 'path_root',
+				                                'path_proxy', 'path_fullres'):
+					item['Version.'+k] = item['version'][k].replace('\\', '/').replace('N:/sabeltann/','')
+				else:
+					item['Version.'+k] = item['version'][k]
+
+	import reader2
+	shotlist = [{'id': x['shot_id'], 'projectname': x['projectname'],
+	             'project': x['project'], 'code': x['shotname']}
+	            for x in items if x['shot_id']]
+	tasks = reader2._fetch_linked_tasks('Shot', shotlist)
+
+	for item in items:
+		item['_tasks'] = tasks['tasks_by_entity'].get(item['shot_id'], [])
+		for t in item['_tasks']:
+			item['task:%s'%t['step']] = t
+	return items
 
 def find_tasks(filters, limit=None, query_name=''):
 	"""Used by task page"""

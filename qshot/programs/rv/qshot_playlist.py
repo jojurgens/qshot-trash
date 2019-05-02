@@ -1,6 +1,6 @@
 from __future__ import print_function
 import qshot
-from qshot import Path
+from qshot import Path, constants
 
 # Oh man, this was never changed, so actually beta functionality from 2016 is disabled.
 # Leaving it here as testament to my incompetence
@@ -174,7 +174,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					cut_out = version['source_out']
 
 				if version['step'] == 'shoot' \
-				     and version['project']['code'] != 'knerten4':
+				     and version['project']['code'] not in ('knerten4', 'knerten5'):
 					# another filthy solan hack
 					import qshot.programs.dragon.paths as tpaths
 					#if BETA:
@@ -271,18 +271,19 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			    'audio_offset_frames': 0,#e['audio_offset'],
 			    'hello-2sd2': '7879872'
 			})
-		elif PAGE_TYPE == 'Playlist':
+		elif PAGE_TYPE in (constants.REVIEW_PAGETYPE,
+		                   constants.PLAYLIST_PAGETYPE):
 			playback_shots.append({
-			    '_entity': e['shot'],
+			    '_entity': e,
 			    '_version':e['version'],
-			    'entity_type': 'Playlistentry',
-			    'code':    e['shot']['code'],
-			    'cut_in':  e['shot']['cut_in'],
-			    'cut_out': e['shot']['cut_out'],
+			    'entity_type': PAGE_TYPE,
+			    'code':    e['code'],
+			    'cut_in':  e['cut_in'],
+			    'cut_out': e['cut_out'],
 			    'source':  e['version']['path_proxy'],
-			    'audio':   e['version']['audio'] or e['shot']['audio'],
-			    'audio_offset_frames': e['version']['audio_offset'] or e['shot']['audio_offset'],
-			    'hello-2sd2': '898989'
+			    'audio':   e['audio'] or e['audio'],
+			    'audio_offset_frames': e['audio_offset'],
+			    'hello-2sd2': '98292e8'
 			})
 
 		else:
@@ -306,20 +307,20 @@ def _set_fps(cut, rv_options):
 		try:
 			cut['fps'] = cut['_entity']['project']['fps']
 		except:
-			cut['fps'] = rv_options.get('outfps', qshot.constants.FPS_DEFAULT)
+			cut['fps'] = rv_options.get('outfps', constants.FPS_DEFAULT)
 	if not cut['fps']:
-		cut['fps'] = qshot.constants.FPS_DEFAULT
+		cut['fps'] = constants.FPS_DEFAULT
 
 	if cut['fps']==24 \
 	 and ('kongsberg' in cut['source'].lower()\
 	      or 'olsenbanden' in cut['source'].lower()):
-		cut['fps'] = qshot.constants.FPS_25
+		cut['fps'] = constants.FPS_25
 
 	# Qvisten hack - different frame rates in different sequences on Knerten 4
 	# Todo 2020: Support per-shot/version frame rates
 	if 'knerten4' in cut['source'].lower() \
 	   and 'q066.0' in cut['source'].lower():
-		cut['fps'] = qshot.constants.FPS_24
+		cut['fps'] = constants.FPS_24
 
 
 def _set_handles(shot, version, options,

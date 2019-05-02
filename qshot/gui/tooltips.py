@@ -175,6 +175,7 @@ that the currently selected shots belong to"""[1:]
 play_neighbors = """
 Play the selected shot together with the shots before and after"""[1:]
 
+# -----------------------------
 shot_export_mov_selected = """
 Export all selected shots to Quicktime. Conversion will be run though Qube,
 and the Quicktimes will be saved to the Editorial folder."""[1:]
@@ -186,15 +187,13 @@ qshot.apps.export_shots_to_mov.export_shots_to_mov_gui.Window()"""
 
 shot_export_mov = shot_export_mov_selected.replace('all selected shots',
                                                    'all currently displayed shots')
-
-
+# -----------------------------
 
 create_custom_task = """
 Create custom tasks that are NOT linked to a
 specific shot or asset.  To create the default
 tasks for each entity/step, use the task columns
 on the Asset and Shot pages."""[1:]
-
 
 
 qube_interrupt = """

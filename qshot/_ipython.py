@@ -48,7 +48,7 @@ def import_animatic__ImportSequence(self):
 	return html
 
 LIST_TABLE_TEMPLATE = u"""
-<!--qshot._ipython.LIST_TABLE_TEMPLATE-->
+<!-- qshot._ipython.LIST_TABLE_TEMPLATE -->
 <table
  class="table table-bordered table-striped table-hover table-condensed"
  style="font-size:12px; width={{width}}">
@@ -61,14 +61,65 @@ LIST_TABLE_TEMPLATE = u"""
 {% for row in rows %}
     <tr>
     {% for v in row %}
-        <td style="width:auto">{{ v }}</td>
+        <td>{{ v }}</td>
     {% endfor %}
     </tr>
 {% endfor %}
  </table>
 """
+##.rTable {
+##  	display: table;
+##  	width: 100%;
+##}
+##.rTableRow {
+##  	display: table-row;
+##}
+##.rTableHeading {
+##  	display: table-header-group;
+##  	background-color: #ddd;
+##}
+##.rTableCell, .rTableCell1, .rTableHead, .rTableHead1 {
+##  	display: table-cell;
+##  	padding: 3px 10px;
+##  	border: 1px solid #999999;
+##}
+##.rTableHead1, .rTableCell1{
+##    width:100px;
+##    color:blue;
+##}
+##.rTableHeading {
+##  	display: table-header-group;
+##  	background-color: #ddd;
+##  	font-weight: bold;
+##}
+##.rTableFoot {
+##  	display: table-footer-group;
+##  	font-weight: bold;
+##  	background-color: #ddd;
+##}
+##.rTableBody {
+##  	display: table-row-group;
+##}
+##
+##</style>
+##
+##<div class="rTable">
+##<div class="rTableRow">
+##<div class="rTableHead1"><strong>Name</strong></div>
+##<div class="rTableHead"><span style="font-weight: bold;">Telephone</span></div>
+##</div>
+##<div class="rTableRow">
+##<div class="rTableCell1">John</div>
+##<div class="rTableCell"><a href="tel:0123456785">0123 456 785</a></div>
+##</div>
+##<div class="rTableRow">
+##<div class="rTableCell1">Cassie</div>
+##<div class="rTableCell"><a href="tel:9876532432">9876 532 432</a></div>
+##</div>
+##</div>
 
 LIST_TABLE_TEMPLATE_ROWCOLORS = u"""
+<tt>qshot._ipython.LIST_TABLE_TEMPLATE_ROWCOLORS</tt>
 <!--qshot._ipython.LIST_TABLE_TEMPLATE_ROWCOLORS-->
 <!--<font style="font-size:16px; font-weight:bold">EditPaths</font> <tt>{{ slef }}</tt>-->
 <table

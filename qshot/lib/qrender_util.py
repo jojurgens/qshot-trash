@@ -1,3 +1,9 @@
+import os
+DRIVEMAP = {
+    'N:': '\\qfile02',
+    'P:': '\\qfile02\commercial'
+}
+
 def to_unc(pth, drivemap=None):
 	"""
 	Replaces drive letters in given path with corresponding unc path on Windows.
@@ -10,7 +16,7 @@ def to_unc(pth, drivemap=None):
       \\server\projects\myProject
 	"""
 	if not drivemap:
-		drivemap = config.drivemap
+		drivemap = DRIVEMAP
 	pth = unicode(pth).replace('/', '\\')
 	for drive, mapping in drivemap.iteritems():
 		if len(drive)==1:

@@ -3,6 +3,11 @@ from qshot import api
 import qshot.thumbnail
 import qshot.gui.pages.entity_page as pag
 
+
+from qshot.gui.main_config import DRAGDROP_HACK_USJA_BUSJA as dragOptions
+dragOptions.update({'Shot':    'nukeReadNode',
+                    'Version': 'nukeReadNode'})
+
 if 1:
 	def pageHandleDrop(self, view, receivingRow, dropped):
 		"""Handle dropped thumbnail"""
@@ -238,7 +243,72 @@ qRead2 {
 """
 
 
-def __qgrid_drag_to_nuke(entity_type, entities, mimeData):
+def _setupNukeDrag(entity_type, sourcedata):
+	i = 0
+	nuke_readNode_text = []
+	if isinstance(sourcedata, list):
+		sourcedata = sourcedata[0] # TODO 2015-08-28: should be able to drag more than one
+
+	if entity_type=='Shot':
+		sourcedata = sourcedata['version_latest']
+		if not sourcedata:
+			return
+		passes = ['beauty']
+	else:
+		passes = sourcedata.get('_render_passes') or ''
+		passes = passes.split(',')
+		if 'beauty' not in passes:
+			passes.append('beauty')
+
+	for rpass in passes:
+		footage = sourcedata['path_fullres'].replace('-beauty', '-%s'%rpass).replace('\\','/')
+
+		if sourcedata['projectname']:
+			if sourcedata['step'] == 'shoot':
+				footage = sourcedata['path_proxy'].replace('.jpg','.cr2')
+			if sourcedata['step'] == 'comp':
+				format = "1998 1080 0 0 1998 1080 1 "
+			else:
+				format = "2103 1401 0 0 2103 1401 1 "
+		else:
+			format = "1440 811 0 0 1440 811 1 "
+
+		entry = '''Read [[
+	                     inputs 0
+	                     file {file}
+	                     first {first}
+	                     last {last}
+	                     format "{format}"
+	                     origfirst {first}
+	                     origlast {last}
+	                     name Read_{code}
+	                     origset true
+	                     selected true
+	                     xpos {i}
+	                     ypos 50
+	            ]]'''.format(
+		                 file = footage,
+		                 first = sourcedata['source_in'],
+		                 last = sourcedata['source_out'],
+		                 format = format,
+		                 code = sourcedata['code'],
+		                 i = i)
+		entry = entry.replace('[[', '{')
+		entry = entry.replace(']]', '}')
+		entry = entry.replace('\n','').replace('\t','')
+		while '  ' in entry:
+			entry = entry.replace('  ', ' ')
+		i += 150 # offset next node
+		nuke_readNode_text.append(entry)
+
+	return '\n'.join(nuke_readNode_text)
+
+
+def __setupNukeDrag2(entity_type, entities, mimeData):
+	"""
+	This is currently not in use in QShot 3, but looks like it has more functionality.
+	Will need to test this...
+	"""
 	i = 0
 	nuke_readNode_text = []
 	passes = []
@@ -258,7 +328,7 @@ def __qgrid_drag_to_nuke(entity_type, entities, mimeData):
 			#		passes = []
 		else:
 			sourcedata = entity
-			#if projectname == 'solan2':
+			#if stopmotion:
 			#	passes = ['X1']
 			#else:
 			#	passes = sourcedata['_render_passes'] or ''
@@ -342,17 +412,17 @@ def __qgrid_drag_to_nuke(entity_type, entities, mimeData):
 	mimeData.setText('\n'.join(nuke_readNode_text))
 
 
-# Not sure if this is needed (from 2.6.6)
 from qshot.qt import QtCore, QtGui
 import qshot.icons2 as qicons
-def __qgrid_dragFile(entity_type, what, entities, mimeData):
+
+def _setupVersionDragFiles(entity_type, what, entities):
 	import datetime
 	from qshot import Path
 	i = 0
-	files = []
+
 	if isinstance(entities, dict):
 		entities = [entities]
-	passes = []
+	files, passes = [], []
 	for entity in entities:
 		if entity_type in ('Shot', 'Version', 'Take'):
 			if entity_type in ('Shot', 'Take'):
@@ -368,18 +438,20 @@ def __qgrid_dragFile(entity_type, what, entities, mimeData):
 				files.append(version['path_proxy'] % version['source_in'])
 			elif version['path_fullres']:
 				files.append(version['path_fullres'] % version['source_in'])
+
 		elif what == 'imageSequence_firstFrame_fullres':
 			if version['path_fullres']:
 				files.append(version['path_fullres'] % version['source_in'])
 			elif version['path_proxy']:
 				files.append(version['path_proxy'] % version['source_in'])
+
 		elif what == 'imageSequence_parentFolder':
 			if version['path_proxy']:
 				parent = Path(version['path_proxy']).parent
 				if parent.exists():
 					files.append(parent.str)
+
 		elif what.startswith('thumbnail'):
-			#version = entity['version_latest']
 			if 'thumbnail' not in version:
 				try:
 					version['thumbnail'] = qshot.thumbnail.extract_thumbnail(version)
@@ -391,68 +463,41 @@ def __qgrid_dragFile(entity_type, what, entities, mimeData):
 			size = int(what.split('_')[1])
 			files.append(thm['thumbnail_path'] % size)
 		else:
-			raise Exception('sdksdjksjjskdjskdjs')
-	mimeData.setUrls(map(QtCore.QUrl.fromLocalFile, files))
+			raise Exception('Unknown what: %s' % what)
+	return files
 
-
-
-##	if entity_type=='Shot':
-##		version = sourcedata['version_latest']
-##		if not version:
-##			return
-##		if 'thumbnail' not in version:
-##			try:
-##				version['thumbnail'] = extract_thumbnail(version)
-##			except:
-##				return
-##		thm = version['thumbnail']
-##		thumbnails.append(thm['thumbnail_path'] % 240)
-##	else:
-##		raise Exception('sdksdjksjjskdjskdjs')
-
-
-
-
-
-from qshot.gui.main_config import DRAGDROP_HACK_USJA_BUSJA as dragOptions
-dragOptions.update({'Shot':    'nukeReadNode',
-                    'Version': 'nukeReadNode'})
-
-class DragDropDialog(QtGui.QDialog):
+class DragDropOptionsDialog(QtGui.QDialog):
 	def __init__(self, parent):
-		super(DragDropDialog, self).__init__(parent)
+		super(DragDropOptionsDialog, self).__init__(parent)
 		self.setWindowTitle("Drag'n Drop")
 		self.setWindowIcon(qicons.icons.hand.QIcon)
 		import qshot.ui.dragDropOptions_ui as ui
 		self.gui = ui.Ui_Dialog()
 		self.gui.setupUi(self)
 
+		('nukeReadNode', 'thumbnail_240', 'thumbnail_320', 'thumbnail_720',
+				              'imageSequence_firstFrame',
+		                      'imageSequence_firstFrame_fullres',
+				              'imageSequence_parentFolder')
+
+
 	def showEvent(self, event):
 		for ent in ('Shot',):
 			for x in ('nukeReadNode', 'thumbnail_240', 'thumbnail_320', 'thumbnail_720',
-			          'imageSequence_firstFrame', 'imageSequence_firstFrame_fullres',
-			          'imageSequence_parentFolder'):
+			          'imageSequence_firstFrame_fullres',
+			          'imageSequence_firstFrame', 'imageSequence_parentFolder'):
 				if dragOptions['Shot'] == x:
 					widget = getattr(self.gui, '%s_%s' % (ent, x))
-					widget.setChecked(True)
-		super(DragDropDialog, self).showEvent(event)
+					if widget:
+						widget.setChecked(True)
+		super(DragDropOptionsDialog, self).showEvent(event)
 
 	def accept(self):
 		for ent in ('Shot',):
 			for x in ('nukeReadNode', 'thumbnail_240', 'thumbnail_320', 'thumbnail_720',
-			          'imageSequence_firstFrame', 'imageSequence_firstFrame_fullres',
-			          'imageSequence_parentFolder'):
-				#widget = self.gui.__dict__['%s_%s' % (ent, x)]
+			          'imageSequence_firstFrame', 'imageSequence_parentFolder'):
 				widget = getattr(self.gui, '%s_%s' % (ent, x))
 				if widget.isChecked():
 					dragOptions[ent] = x
 		print dragOptions
-		super(DragDropDialog, self).accept()
-
-
-##						message = ('Using this option is the equivalent to moving a file or folder in Windows.\n'
-##						           'Use this to drag images/image sequences into Nuke, Hiero or Rv
-##						reply = QtGui.QMessageBox.question(self,
-##		                        title, message,
-##		                        QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-##		                        QtGui.QMessageBox.No)
+		super(DragDropOptionsDialog, self).accept()

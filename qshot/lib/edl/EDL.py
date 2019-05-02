@@ -285,11 +285,6 @@ class EditList(UserList):
 		                     fps=self.fps, skip_black=self.skip_black)
 		self.data = self.parser.main()
 
-
-##	def __iter__(self):
-##		return iter(self.data)
-
-
 	def append(self, item):
 		item = self._insert_or_add(item, 'append')
 		self.data.append(item)
@@ -307,7 +302,6 @@ class EditList(UserList):
 			return ed
 		else:
 			raise TypeError, "Can't %s item of type %s. Use Cut or dict" % (what, type(item))
-
 
 	def delete_black(self):
 		'''Removes any BL (black/empty) clips from ``self.data``.
@@ -395,7 +389,6 @@ class EditList(UserList):
 		return reels
 
 
-
 class Parser(object):
 	'''Reads an edl and extracts data for each cut to |Cut| objects.'''
 	def __init__(self, edl_file='', text='', fps=FPS, skip_black=SKIP_BLACK):
@@ -420,12 +413,10 @@ class Parser(object):
 				self._edl_lines = [line.strip() for line in open(self.edl_file, 'r').readlines()]
 		return self._edl_lines
 
-
 	def is_timecode(self, word):
 		#word = '00:10:29:11'
 		splat = word.split(':')
 		return len(splat)==4 and all([s.isdigit() for s in [w for w in splat]])
-
 
 	def is_clip_start(self, line):
 		'''True if line is the beginning of a new clip.::
@@ -574,7 +565,6 @@ class Parser(object):
 			return True
 		return False
 
-
 	def _readline_name(self, line, EDIT):
 		def error():
 			print 'Multiple names', EDIT
@@ -622,7 +612,6 @@ class Parser(object):
 			return False
 		return True
 
-
 	def _readline_unknown_data(self, edit, line):
 		if not edit:
 			return
@@ -631,7 +620,6 @@ class Parser(object):
 			edit.unknown_data[splat[0].replace('* ','').strip()] = splat[1].strip()
 		else:
 			edit.unknown_data[len(edit.unknown_data)] = line
-
 
 	def _parse_defineCut(self, EDIT, line):
 		if EDIT:

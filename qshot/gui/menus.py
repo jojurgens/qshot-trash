@@ -23,6 +23,134 @@ from qshot.loggers2 import getLogger, getLogName
 _LOGNAME = getLogName(__file__)
 
 
+class MainMenuBar(object):
+
+	def __init__(self, widget):
+		# TODO: Extract menus to separate classes - having it in ui file is stoopid
+		self.menuBar = widget.menuBar
+		widget.menuWidget.layout().addWidget(self.menuBar)
+		self._menuWidget = widget.menuWidget
+
+		#self.toolMenu = widget._menuBar_toolmenu
+		self.createMenu = widget.menuCreate
+
+		#assert isinstance(widget, Header)
+		# Hackety Boing!
+		# Very hacky: Add various stuff to the menu - whether we will have a menuBar
+		# is still being tested, so won't spend too much time on it at this point
+		#self.toolMenu.setTitle('Tools')
+		##self.toolMenu.setStyleSheet('background-color:rgb(245,245,245);color:rgb(40,40,40)')
+		#self.menuBar.addMenu(self.toolMenu)
+		#self.menuBar.addMenu(self.toolMenu.debugMenu)
+
+		# Set up create actions
+		kw = {'app': widget.appx, 'parent': widget.centralwidget}
+		widget.actionCreateProject.triggered.connect(lambda: actions.createEntity('Project', **kw))
+		widget.actionCreateUser.triggered.connect(lambda: actions.createEntity('User', **kw))
+		widget.actionCreateAsset.triggered.connect(lambda: actions.createEntity('Asset', **kw))
+		widget.actionCreateSequence.triggered.connect(lambda: actions.createEntity('Sequence', **kw))
+		widget.actionCreateShot.triggered.connect(lambda: actions.createEntity('Shot', **kw))
+		widget.actionCreateTask.triggered.connect(lambda: actions.createEntity('Task', **kw))
+
+
+		self.createMenu.addSeparator()
+
+
+		qth.makeAction(self.createMenu, 'Import/Update Sequence',
+			           callback = self.runJupyter,
+			           icon = qicons.qshot.cut)
+
+		self.createMenu
+
+
+		m = QtGui.QMenu(self.menuBar);
+		m.setTitle('Help');
+		self.menuBar.addMenu(m)
+
+		#widget._menuBar_toolmenu.debugMenu.setStyleSheet('background-color:rgb(245,245,245);color:rgb(40,40,40)')
+		if not qshot.core.SCHEME=='light':
+			self.menuBar.setStyleSheet(self._styleSheet)
+
+
+	_styleSheet = """
+	QMenuBar {
+	    background-color: rgb(245,245,245);
+	    color: rgb(60,60,60);
+	}
+
+	QMenuBar::item {
+	    spacing: 3px; /* spacing between menu bar items */
+	    padding: 1px 4px;
+	    background: transparent;
+	    /*border-radius: 4px;*/
+	}
+
+	QMenuBar::item:selected { /* when selected using mouse or keyboard */
+	    background: rgb(215,215,215);
+	}
+	QMenuBar::item:pressed {
+	    background: rgb(215,215,215);
+	}
+	QMenu {
+	    color: rgb(60,60,60);
+	    background-color: white;
+	    margin: 2px; /* some spacing around the menu */
+	}
+
+	QMenu::item {
+	    padding: 2px 25px 2px 20px;
+	    border: 1px solid transparent; /* reserve space for selection border */
+	}
+
+	QMenu::item:selected {
+	    border-color: darkblue;
+	    background: rgba(100, 100, 100, 150);
+	}
+
+	QMenu::icon:checked { /* appearance of a 'checked' icon */
+	    background: gray;
+	    border: 1px inset gray;
+	    position: absolute;
+	    top: 1px;
+	    right: 1px;
+	    bottom: 1px;
+	    left: 1px;
+	}
+	/*
+	QMenu::separator {
+	    height: 2px;
+	    background: r;
+	    margin-left: 10px;
+	    margin-right: 5px;
+	}*/
+
+	QMenu::indicator {
+	    width: 13px;
+	    height: 13px;
+	}
+	"""
+
+	def runJupyter(self):
+		notebook_path = ''
+		notebook_path = r"C:\Python27\Scripts\jupyter-notebook.exe"
+		if not os.path.exists(notebook_path):
+			QtGui.QMessageBox.warning(self, 'Missing required modules',
+			                          'Jupyter has not been installed on this machine.',
+			                          QtGui.QMessageBox.Ok)
+			return
+		if os.path.exists(notebook_path+'.lnk'):
+			notebook_path = notebook_path+'.lnk'
+
+		##os.chdir(qshot.ROOT_PACKAGE + r'\scripts\jupyter')
+		##print("os.chdir(r'%s')" % qshot.ROOT_PACKAGE + r'\scripts\jupyter')
+		##print("os.curdir='%s'" % os.curdir)
+		##print("os.startfile(r'%s')" % notebook_path)
+		##os.startfile(notebook_path)
+		# Windows only?
+		os.system('start %s  --notebook-dir="%s"'
+		          % (notebook_path, qshot.ROOT_PACKAGE + r'\scripts\jupyter'))
+
+
 class ViewContextMenu(QtGui.QMenu):
 	signal_play = QtCore.pyqtSignal()
 	signal_play_selected = QtCore.pyqtSignal()

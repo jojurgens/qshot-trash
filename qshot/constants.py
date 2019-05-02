@@ -97,6 +97,10 @@ sb_date2 = 'dates'
 sb_tags  = 'tagstr'
 sb_tags2  = 'tags'
 
+# playlist/review boxes
+sbrev_playlists = 'sbrev_playlists'
+sbrev_status    = 'sbrev_status'
+
 # version sidebar boxes
 sbv_layer  = 'layer'
 sbv_status = 'status'
@@ -142,3 +146,6 @@ api_customcolumn = 'custom_column'
 CUSTCOL_CLOTHSIM = 'cloth_sim'
 CUSTCOL_SWORD = 'sword_off'
 CUSTCOL_HANDS = 'hands_off'
+
+PLAYLIST_PAGETYPE = 'PlayItem'
+CUTLIST_PAGETYPE = 'CutItem'

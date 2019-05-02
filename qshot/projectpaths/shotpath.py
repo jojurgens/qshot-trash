@@ -230,7 +230,6 @@ class ShotPath(Path):
 
 	def imgpath(self, step, layer='', version=None, renderpass='', ext='%s',
 	            framenum=None, padding=PADDING):
-		args = locals().copy(); args.pop('self')
 		pth = self.outdir(include_versiondir=True, **args)
 		if step not in ('layout', 'block', 'anim', 'comp', 'render'):
 			pth += '/preview'

@@ -229,8 +229,8 @@ class ViewMenu(_BaseMenu):
 
 	def showDragnDropOptions(self, *x):
 		self._log.debug('')
-		import view_drag_drop as drag
-		self._dragDropDialog = drag.DragDropDialog(self)
+		import qshot.gui.pages.qgrid_dragdrop as dnd
+		self._dragDropDialog = dnd.DragDropOptionsDialog(self)
 		self._dragDropDialog.show()
 
 	def editColumnColors(self):

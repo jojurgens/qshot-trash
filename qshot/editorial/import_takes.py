@@ -215,11 +215,12 @@ if __name__=='__main__':
 				importer.run()
 				importer.print_()
 
-##TRUNCATE TABLE `qshot4`.`take`;
-##TRUNCATE TABLE `qshot4`.`x_note_take`;
-##TRUNCATE TABLE `qshot4`.`x_note_version`;
-##TRUNCATE TABLE `qshot4`.`version`;
-##TRUNCATE TABLE `qshot4`.`take`;
-##DELETE FROM take WHERE project_id=1006;
-##TRUNCATE TABLE `qshot4`.`cutitem`;
-##TRUNCATE TABLE `qshot4`.`cutlist`;
+#TRUNCATE TABLE `qshot4`.`x_note_take`;
+#TRUNCATE TABLE `qshot4`.`x_note_version`;
+#TRUNCATE TABLE `qshot4`.`version`;
+#TRUNCATE TABLE `qshot4`.`take`;
+#delete from take where project_id=1006;
+#delete from shot where project_id=1006;
+#TRUNCATE TABLE `qshot4`.`cutitem`;
+#TRUNCATE TABLE `qshot4`.`cutlist`;
+#TRUNCATE TABLE `qshot4`.`shot`;

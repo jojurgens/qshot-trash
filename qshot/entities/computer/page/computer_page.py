@@ -11,8 +11,8 @@ if __name__=='__main__':
 	qshot._QGRID_ENTITY = False
 # ------------------------------------------------------------------------------
 
-import qshot.core
 import qshot
+import qshot.core
 from qshot.qt import QtGui,QtCore,Qt
 from qshot.config import default_projects
 import qshot.qt.spyder.icon_manager as ima
@@ -138,10 +138,11 @@ class ComputerGuiApp(qshot.core.Application):
 		return self.window.page
 
 def launch():
+	qshot._QGRID_ENTITY = False
 	appx = ComputerGuiApp(id_2018=[qshot.__id2__,'QPuters'])
 	gui = Window()
 	gui.bootstrap(appx)
-	appx.gui.apply_dark_scheme()
+	appx.gui.apply_dark_scheme(widget=gui)
 	gui._build()
 	gui.show()
 

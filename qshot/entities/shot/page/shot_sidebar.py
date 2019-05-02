@@ -22,7 +22,6 @@ from qshot.entities.shot.page.shot_sidebar_qube import Box_Qube
 from qshot.entities.shot.page.shot_sidebar_qube import Box_Qube
 
 
-
 class SideBar(sidebar.SideBar):
 	page_type = 'Shot'
 	_log = loggers.getLogger('qshot.SIDEBAR.SideBar')
@@ -42,24 +41,29 @@ class SideBar(sidebar.SideBar):
 		pageConf['stopMotion'] = pageConf['project']['technique'] == 'Stop Motion'
 
 		bx18 = odict()
-		bx18['seqlist'] = {'boxClass': sidebar_seqlist.Box_SeqList,
-		                   'boxTitle': 'Sequence'}
+		bx18['seqlist'] = {
+		    'boxClass': sidebar_seqlist.Box_SeqList,
+		    'boxTitle': 'Sequence'}
 
 		if pageConf['stopMotion'] \
 		   or pageConf['projectname'] in ('kutoppen','elias','odd','sabeltann'):
-			bx18['sm_misc']  = {'boxClass': Box_ShotData,
-			                    'boxTitle': 'Shot Data'}
+			bx18['sm_misc']  = {
+			    'boxClass': Box_ShotData,
+			    'boxTitle': 'Shot Data'}
 
 		elif config_projects.link_asset_seq or config_projects.link_asset_shot:
-			bx18['sm_misc'] = {'boxClass': Box_ShotData,
-			                   'boxTitle': 'Shot Data'}
+			bx18['sm_misc'] = {
+			    'boxClass': Box_ShotData,
+			    'boxTitle': 'Shot Data'}
 
 		if dconf.show_render_page.getbool(self.config_page['project']['id']):
-			bx18['qube']= {'boxClass': Box_Qube,
-			               'boxTitle': 'Qube'}
+			bx18['qube']= {
+			    'boxClass': Box_Qube,
+			    'boxTitle': 'Qube'}
 
-		bx18['version_date']= {'boxClass': sidebar_datebox.ShotVersionDateBox,
-	                           'boxTitle': 'Version Date'}
+		bx18['version_date']= {
+		    'boxClass': sidebar_datebox.ShotVersionDateBox,
+		    'boxTitle': 'Version Date'}
 
 		bx18[c.sb_tasks] = {'boxClass': sidebar_box2.TaskFilterBox,
 		                    'entity_type': self.page_type,
@@ -68,10 +72,7 @@ class SideBar(sidebar.SideBar):
 		                    'boxSuper': 'sidebar.Box',
 		                    'boxTitle': 'Tasks'}
 
-		boxCollapse = self.sideBarPrefs.get(c.sidebar_boxCollapsed, [])
-		for code, conf in bx18.items():
-			conf['boxCode'] = code
-			conf['boxCollapse'] = code in boxCollapse
+		self.setBoxDefaults(bx18)
 		return bx18
 
 	def _setTaskStatusesSameAsTaskGui(self, steps_statuses,

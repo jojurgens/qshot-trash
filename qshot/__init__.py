@@ -1,4 +1,4 @@
-# -*- coding: utf-8-*-
+  # -*- coding: utf-8-*-
 """
   In that Empire, the Art of Cartography attained such Perfection that the
   map of a single Province occupied the entirety of a City, and the map of
@@ -354,7 +354,8 @@ def PRINT(text, error_text='', flush=False, what='', dev=False):
 import constants
 import constants as C
 
-def _entity_hash(entities, update_entity=True, include_projectname=True):
+def _entity_hash(entities, update_entity=True, include_projectname=True,
+                 include_name=True, minimal=False):
 	if not entities:
 		return entities
 
@@ -382,7 +383,7 @@ def _entity_hash(entities, update_entity=True, include_projectname=True):
 			    'code': entity['code'],
 			    'id': None if ent_id is None else int(ent_id)
 			}
-			if 'name' in data:
+			if 'name' in data and include_name:
 				hush['name'] = data['name']
 
 			if include_projectname and 'projectname' in data:
@@ -391,6 +392,9 @@ def _entity_hash(entities, update_entity=True, include_projectname=True):
 			if update_entity and '_HASH' not in data:
 				entity['_HASH'] = hush
 			hashes.append(hush)
+	if minimal:
+		for i, woof in enumerate(hashes):
+			hashes[i] = {'type': woof['entity_type'], 'id': woof['id']}
 	if return_one:
 		return hashes[0]
 	return hashes

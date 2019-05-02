@@ -38,7 +38,6 @@ import qshot.api as api
 import qshot.api.movie as api_movie
 import qshot.sql.model as m
 
-import qshot.apps.export_movie.output_paths as outpaths
 import qshot.programs.rv.session as rvsession
 import qshot.programs.rv.rv as rv
 import submit

@@ -23,21 +23,23 @@ import qshot.gui.custom_pages as custom_pages
 import qshot.core
 import qshot.ui.qshot_header2_ui as qshot_ui # use qshot_header_ui for no menuBar
 import gui_deprecated
+import 	menus
+
 from qshot.loggers2 import getLogger, getLogName
 LOG = getLogger(getLogName(__file__))
 SHOW_MENUBAR = False
 
-extra_debug_buttons = qshot.DEV
+_extra_debug_buttons = qshot.USERNAME == 'jo'
 _OPTIONS = {
-    'button_duplicate':  extra_debug_buttons,
-    'button_logwindow':  extra_debug_buttons,
-    'button_tooltip':    extra_debug_buttons,
-    'button_reload':     extra_debug_buttons,
-    'button_restart':    extra_debug_buttons,
-    'button_save':       extra_debug_buttons,
-    'button_wing':       extra_debug_buttons,
-    'button_debug':      extra_debug_buttons,
-    'show_db_warning':   extra_debug_buttons,
+    'button_duplicate':  _extra_debug_buttons,
+    'button_logwindow':  _extra_debug_buttons,
+    'button_tooltip':    _extra_debug_buttons,
+    'button_reload':     _extra_debug_buttons,
+    'button_restart':    _extra_debug_buttons,
+    'button_save':       _extra_debug_buttons,
+    'button_wing':       _extra_debug_buttons,
+    'button_debug':      _extra_debug_buttons,
+    'show_db_warning':   _extra_debug_buttons,
     'note_count_thread': False
 }
 
@@ -60,6 +62,11 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self._active = True
 		self.launcher = None
 		self.setupUi(parent)
+
+		self.projectBar = ProjectNavBar(self)
+
+		# Hide bunch'a buttons
+		self.projectBar.projectChanged('')
 
 	def parent(self):
 		return self._parent
@@ -91,8 +98,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		LOG.nag('')
 		super(Header, self).setupUi(parent)
 
-		self.headerButtons = _HeaderButtons(self)
-
 		self._setup_login_button()
 		self._add_projectMenu()
 
@@ -105,8 +110,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self._setupWindowDragging()
 		self._setStyleSheet()
 
-		# Hide bunch'a buttons
-		self.projectChanged('')
+		self._mainMenuBarHack = menus.MainMenuBar(self)
 
 		if 1:#SHOW_MENUBAR:
 			self.menuWidget.layout().addWidget(self.menuBar)
@@ -462,29 +466,6 @@ QMenu::indicator {
 		bar.mousePressEvent = lambda event: _mousePressEvent(bar, event)
 		bar.mouseMoveEvent = lambda event: _mouseMoveEvent(bar, event, self._parent)
 
-	def projectChanged(self, projectname):
-		LOG.debug(projectname)
-		hideTabs = ['Home', 'Task', 'Scene', 'Playlist', 'Cut', 'Take']
-		showTabs = []
-		if 1:#projectname and 1:#projectname in qsconfig.projects.show_movie(self.pagety):
-			LOG.debug('Show Movie tab')
-			showTabs.append('Movie')
-		if projectname in qsconfig.projects.has_takes:
-			LOG.debug('Show Take tab')
-			showTabs.append('Take')
-		if projectname in qsconfig.projects.has_render:
-			showTabs.append('Render')
-
-		for x in hideTabs + showTabs:
-			for y in ('pageLink_'+x,'pageLinkSep_'+x):
-				if y in self.__dict__:
-					self.__dict__[y].setVisible(x in showTabs)
-
-		# Just hide back/forwards buttons by removing the icon. We'll still
-		# have them in the gui to maintain the spacing
-		self.previousButton.setIcon(qicons.Icon('boom').QIcon)
-		self.nextButton.setIcon(qicons.Icon('boom').QIcon)
-
 	def _setStyleSheet(self):
 		LOG.nag('')
 		setStyle = self.appx.gui.set_widget_stylesheet
@@ -501,21 +482,6 @@ QMenu::indicator {
 		self.top_navBar_scrollAreaWidgetContents\
 			.setStyleSheet('QMenu{{background-color:rgb({0},{0},{0})}}'\
 				           .format(dark_colors.look.colors.window))
-
-	def _adjust_button_widths(self):
-		LOG.nag('')
-		if qsconfig.gui.SCHEME == 'motif':
-			for k in dir(self):
-				if 'pageLink_' in k and 'Sep' not in k:
-					widget = getattr(self, k)
-					widget.setMinimumWidth(widget.width()+30)
-		elif os.name=='posix' \
-			 or 'nuke' in sys.executable.lower()\
-			 or not getattr(QtGui.QApplication.instance(), 'dark', True):
-			for k in dir(self):
-				if 'pageLink_' in k and 'Sep' not in k:
-					widget = getattr(self, k)
-					widget.setMinimumWidth(widget.width()+10)
 
 	def _update_projectbutton(self, project, showCow=True):
 		LOG.nag(project['code'])
@@ -545,15 +511,121 @@ QMenu::indicator {
 		else:
 			self.logoButton.setIcon(qicons.qvisten.qvisten_logo_black.getQIcon())
 
+class ProjectNavBar(object):
+	"""
+	HACK! The navbar contents are built along with Header,
+	but we're gradually moving functionality to this class.
+	This will eventually become a QWidget"""
+	#def __init__(self, headerWidget):
+	#	self.headerWidget = headerWidget
+
+	class _ProjectMenuHackbang(projectmenu.ProjectMenu):
+		signal_select_shit = QtCore.pyqtSignal(object, str)
+		def _on_project_selected(self, project, icon):
+			name = project['name'].replace('&','&&')
+			self.signal_select_shit.emit(project, self.ENTITY_TYPE)
+
+	def __init__(self, header):
+		self._header = header
+		self._mainWindow = header._parent
+		self._buttons = {}
+		import qshot.gui.main_pages as mp
+
+		for k, widget in self._header.__dict__.items():
+			if k.startswith('pageLink_'):
+				pageType = k.split('_')[-1]
+				#for pageType in mp.PageManager.pages.keys():
+				#button = getattr(header, 'pageLink_'+pageType, None)
+				#if button:
+				self._buttons[pageType] = widget
+				widget.clicked[bool].connect(lambda x, t=pageType: \
+					                         self._mainWindow.setPage(t))
+				widget.contextMenuEvent = lambda event, et=pageType,  b=widget: \
+					self.contextMenuEvent(et, event, widget)
+		self.__dict__.update(self._buttons)
+		self._setupProjectMenu()
+		self._setupPageButtonMenu()
+
+	def _setupProjectMenu(self):
+		self._projectMenu = self._ProjectMenuHackbang(self._header.centralwidget, None)
+		self._projectMenu.signal_select_shit.connect(self.switchSHIT)
+
+	def _setupPageButtonMenu(self):
+		menu = custom_pages.CustomPagesMenu(self._header.pageLink_Pages,
+		                                    self._header)
+		self._header.pageLink_Pages.setMenu(menu)
+		self._header.pageLink_Pages.setMinimumWidth(63)
+		self._header.pageButtonMenu = menu
+
+	def switchSHIT(self, project, page_type):
+		self._mainWindow.setPage(page_type, project)
+
+	def projectChanged(self, projectname):
+		LOG.debug(projectname)
+		hideTabs = ['Home', 'Task', 'Scene', 'Cutlist', 'Playlist',
+		            'Cut', 'Take', 'Movie', 'Render']
+
+		hideOverride = []
+		if 1:#projectname and 1:#projectname in qsconfig.projects.show_movie(self.pagety):
+			LOG.nag('Show Movie tab')
+			hideOverride.append('Movie')
+
+		if projectname in qsconfig.projects.has_takes:
+			LOG.nag('Show Take tab')
+			hideOverride.append('Take')
+
+		if projectname in qsconfig.projects.has_render:
+			LOG.nag('Show Render tab')
+			hideOverride.append('Render')
+
+		if projectname in qsconfig.projects.has_review:
+			LOG.nag('Show Review/Playlist tabs')
+			hideOverride.append('Playlist')
+
+		if projectname in qsconfig.projects.has_cutlists:
+			LOG.nag('Show Cutlist tabs')
+			hideOverride.append('Cutlist')
+
+		for k, widget in self._header.__dict__.items():
+			if k.startswith('pageLink'):
+				name = k.split('_')[-1]
+				if name in hideTabs:
+					widget.hide()
+				if name in hideOverride:
+					widget.show()
+
+		# Just hide back/forwards buttons by removing the icon. We'll still
+		# have them in the gui to maintain the spacing
+		self._header.previousButton.setIcon(qicons.Icon('boom').QIcon)
+		self._header.nextButton.setIcon(qicons.Icon('boom').QIcon)
+
+	def contextMenuEvent(self, entity_type, event, button):
+		self._projectMenu.ENTITY_TYPE = entity_type
+		self._projectMenu.exec_(event.globalPos())
+
 	def setCheckedLink(self, pageType, blockSignals=True):
 		LOG.nag('')
 		name = 'pageLink_'+str(pageType)
-		if hasattr(self, name):
-			button = getattr(self, name)
+		if hasattr(self._header, name):
+			button = getattr(self._header, name)
 			button.blockSignals(blockSignals)
 			button.setChecked(True)
 			button.blockSignals(False)
 
+##	def _adjust_button_widths(self):
+##		LOG.nag('')
+##		if qsconfig.gui.SCHEME == 'motif':
+##			for k in dir(self):
+##				if 'pageLink_' in k and 'Sep' not in k:
+##					widget = getattr(self, k)
+##					widget.setMinimumWidth(widget.width()+30)
+##		elif os.name=='posix' \
+##			 or 'nuke' in sys.executable.lower()\
+##			 or not getattr(QtGui.QApplication.instance(), 'dark', True):
+##			for k in dir(self):
+##				if 'pageLink_' in k and 'Sep' not in k:
+##					widget = getattr(self, k)
+##					widget.setMinimumWidth(widget.width()+10)
 
 class StatusBarContents(object):
 	def __init__(self, daddy, statusbar):
@@ -603,49 +675,6 @@ class StatusBarContents(object):
 			text = info.StatusBarInfo(page.page_type, page.ENTITY_LIST2, page.selectedEntities())
 			text = text.text()
 		self.infoLabel.setText(text+'  ')
-
-
-class _HeaderButtons(object):
-	def __init__(self, header):
-		self._header = header
-		self._mainWindow = header._parent
-		self._buttons = {}
-		import qshot.gui.main_pages as mp
-
-		for pageType in mp.PageManager.pages.keys():
-			button = getattr(header, 'pageLink_'+pageType, None)
-			if button:
-				self._buttons[pageType] = button
-				button.clicked[bool].connect(lambda x, t=pageType: \
-					                         self._mainWindow.setPage(t))
-				button.contextMenuEvent = lambda event, et=pageType,  b=button: \
-					self.contextMenuEvent(et, event, button)
-		self.__dict__.update(self._buttons)
-		self._setupProjectMenu()
-		self._setupPageButtonMenu()
-
-	def _setupProjectMenu(self):
-		class _ProjectMenuHackbang(projectmenu.ProjectMenu):
-			signal_select_shit = QtCore.pyqtSignal(object, str)
-			def _on_project_selected(self, project, icon):
-				name = project['name'].replace('&','&&')
-				self.signal_select_shit.emit(project, self.ENTITY_TYPE)
-		self._projectMenu = _ProjectMenuHackbang(self._header.centralwidget, None)
-		self._projectMenu.signal_select_shit.connect(self.switchSHIT)
-
-	def _setupPageButtonMenu(self):
-		menu = custom_pages.CustomPagesMenu(self._header.pageLink_Pages,
-		                                    self._header)
-		self._header.pageLink_Pages.setMenu(menu)
-		self._header.pageLink_Pages.setMinimumWidth(63)
-		self._header.pageButtonMenu = menu
-
-	def switchSHIT(self, project, page_type):
-		self._mainWindow.setPage(page_type, project)
-
-	def contextMenuEvent(self, entity_type, event, button):
-		self._projectMenu.ENTITY_TYPE = entity_type
-		self._projectMenu.exec_(event.globalPos())
 
 
 class NoteCountLabel(qshot.qt.widgets.LabelWithMenu):

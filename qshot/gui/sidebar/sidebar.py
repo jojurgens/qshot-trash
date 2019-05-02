@@ -5,42 +5,18 @@ import qshot
 from qshot.qt import QtGui, QtCore
 from qshot import constants as c
 import qshot.config as CONFIG
-import qshot.loggers2 as loggers
 import qshot.loggers2 as loggers2
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtwidgets
 import qshot.qt.widgets.accordion as accordion
-import qshot.qt.widgets.stateful as stateful
 import sidebar_filters as sbf
-
+from __init__ import _SideBarGui_base
 accordion.AccordionWidget.NoDragDrop = True
 
-class SideBarGui(stateful.StatefulScrollArea):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.SideBarGui(default)')
+class SideBarGui(_SideBarGui_base):
 	_log = loggers2.getLogger('SIDEBAR.SideBarGui')
 
 	sidebar_filters_changed = QtCore.pyqtSignal()
-
-	def __init__(self, parent, daddy=None, settings=qshot.NULL,
-	             boxConfig=None, objectName2018='', config_page=None, app=None):
-		assert isinstance(daddy, SideBar)
-		assert isinstance(boxConfig, (qshot.odict, dict))
-		assert isinstance(objectName2018, basestring)
-		super(SideBarGui, self).__init__(parent, objectName2018, config_page)
-
-		if settings is qshot.NULL:
-			qshot.RAISE_HELL('app prefs not passed to sidebar gui')
-
-		# Dirty hack: We're accessing some methods on the parent SideBar class.
-		# Should of course use signals, but that's boring
-		self.DADDY = daddy
-		self.sideBarGuiSavedPrefs = settings
-		assert self.DADDY.sideBarPrefs is settings # FUCK
-		self.config_page = config_page
-		self._boxConfig = boxConfig
-		self.boxes = {}
-		self.accordions = daddy.accordions #  oh dear lord
-		self.SEARCH_FIELD_UGLY_HACK = daddy.SEARCH_FIELD_UGLY_HACK # ibid
 
 	@property
 	def app18(self):
@@ -51,7 +27,6 @@ class SideBarGui(stateful.StatefulScrollArea):
 		self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.setFrameShape(QtGui.QFrame.NoFrame)
-
 		self.mainLayout = QtGui.QVBoxLayout(self)
 
 		if CONFIG.debug['show_layout_labels']:
@@ -105,6 +80,15 @@ class SideBarGui(stateful.StatefulScrollArea):
 				pass
 			else:
 				boxConfig = boxes[code]
+				if 'boxCode' not in boxConfig:
+					boxConfig['boxCode'] = code
+
+				if 'boxTitle' not in boxConfig:
+					# editorial branch bug
+					qshot.RAISE_HELL("2018-12-05 BUG - 'boxTitle' not in boxConfig")
+					boxConfig['boxTitle'] = code.capitalize()
+				else:
+					boxConfig
 				self._buildBox2018(**boxConfig)
 
 	def _buildBox2018(self, boxCode, boxClass, boxTitle, boxHeight=None,
@@ -209,7 +193,6 @@ class SideBar(object):
 		self.DICT = self.__dict__
 		if secretArgument!=92232372309:
 			qshot.RAISE_HELL('secretArgument')
-
 
 		# HACK $$af213: The search lineEdit and button are built by
 		# page_layout.SideBarWidget, but then they're connected to the sidebar by
@@ -370,6 +353,23 @@ class SideBar(object):
 		if hasattr(self.gui, 'setDefaultCollapseState'):
 			self.gui.setDefaultCollapseState()
 
+	def setBoxDefaults(self, bx18): # setBoxDefaults broken 2018-12-05
+		boxCollapse = self.sideBarPrefs.get(c.sidebar_boxCollapsed, [])
+		if self.config_page['page_type']=='Shot':
+			# Shot sidebar had less defaults, so keep it as is for  a while
+			for code, conf in bx18.items():
+				conf['boxCode'] = code
+				conf['boxCollapse'] = code in boxCollapse
+		else:
+			for code, conf in bx18.items():
+				conf['boxCode'] = code
+				conf['boxCollapse'] = code in boxCollapse
+				if conf.get('boxSuper') == 'ListFilterBox':
+					conf.setdefault('boxTitle', code.capitalize())
+					conf.setdefault('objectName', self.objectName()+'/box/'+code)
+					conf.setdefault('setHeightFromItemCount', True)
+					conf.setdefault('setHeightFromItemCount', True)
+
 	def appPrefs_sidebarGetState(self, saveBoxes=None, caller=''): # SideBar
 		"""Save filterBox order and collapse state"""
 		self._log.info('')
@@ -460,7 +460,6 @@ class SideBar(object):
 
 
 class CustomSearchWidget(QtGui.QWidget):
-	#_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('SIDEBAR.CustomSearchWidget')
 	_log = loggers2.getLogger('SIDEBAR.CustomSearchWidget')
 	setCustomSearchState = QtCore.Signal(bool)
 

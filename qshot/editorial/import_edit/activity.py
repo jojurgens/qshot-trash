@@ -4,13 +4,14 @@ import qshot.loggers2 as loggers
 LOG = loggers.getLogger(loggers.getLogName(__file__))
 
 class SaveActivities(object):
-	def __init__(self, shots, sequence, paths_edl, paths_movie, changes,
+	def __init__(self, shots, sequence, paths_edl, paths_movie, paths_logfile, changes,
 	             shots_new, shots_deleted, versions_new, dry_run, lazy=False):
 		activities = []
 		self.shots = shots
 		self.sequence = sequence
 		self.paths_edl = paths_edl
 		self.paths_movie = paths_movie
+		self.paths_logfile = paths_logfile
 		self.changes = changes
 		self.shots_new = shots_new
 		self.shots_deleted = shots_deleted
@@ -26,19 +27,6 @@ class SaveActivities(object):
 				# Not sure what this is for
 				self.changes[shot.code] = {'remove': True}
 
-##		seq = self.sequence
-##		updated = [x for x in self.changes.values() if len(x)>1]
-##		shots_created, shots_deleted, create_versions = '','', ''
-##		if self.shots_new:
-##			shots_created = ', created %i shots' % len(self.shots_new)
-##		if self.shots_deleted:
-##			shots_deleted = ', removed %i shots' % len(self.shots_deleted)
-##			for shot in self.shots_deleted:
-##				# fickit
-##				self.changes[shot.code] = {'remove': True}
-##		if self.versions_new:
-##			create_versions = ', created %i versions' % len(self.versions_new)
-
 		# mess mess mess
 		for shotname, change in self.changes.items():
 			change['shot_id'] = self.shots.get(shotname).id
@@ -46,10 +34,7 @@ class SaveActivities(object):
 				change['version_id'] = change['version']['id']
 				del(change['version'])
 
-		self.sequence_activity = self._create_sequence_activity()#updated, create_versions,
-##		                                                        shots_created, shots_deleted,
-##		                                                        paths_edl)
-
+		self.sequence_activity = self._create_sequence_activity()
 
 		# Bizarre bug: Creating activities for shots appear to sometimes fail
 		# the FIRST time but not the second!
@@ -64,8 +49,6 @@ class SaveActivities(object):
 				shot_activity = self._create_shot_activity(shotname)
 				self.shot_activities.append(shot_activity)
 
-##		cache = Path(self.paths_edl).replace('.edl', '-activities.pickle')
-##		cache.write(activities, pickle=True)
 		if not self.dry_run:
 			for ac in self.shot_activities:
 				ac.add_to_session()
@@ -94,24 +77,21 @@ class SaveActivities(object):
 	                        name          = 'Import Editorial',
 	                        group         = 'import_edl',
 	                        project_id    = seq.project_id,
-	                        projectname   = seq.projectname,
 	                        entity_type   = 'Sequence',
-	                        entity_code   = seq.code,
 	                        entity_id     = seq.id,
 	                        sequence_id   = seq.id,
-	                        sequence_code = seq.code,
 	                        text          = text,
 	                        data          = {
 	                            'edl': self.paths_edl,
 	                            'mov': self.paths_movie,
-	                            'changes': self.changes}
+		                        'logfile': self.paths_logfile
+		                        }
 		                    )
-		seq_activity = Activity(**seq_activity)
-		#activities.append(seq_activity)
+		record = Activity(**seq_activity)
 		if not self.dry_run:
-			seq_activity.add_to_session()
-			seq_activity.commit()
-		return seq_activity
+			record.add_to_session()
+			record.commit()
+		return record
 
 	def _create_shot_activity(self, shotname):
 		changes = self.changes[shotname]
@@ -121,8 +101,7 @@ class SaveActivities(object):
 		        'sequence_activity': self.sequence_activity.id,
 		        'edl': self.paths_edl,
 		        'mov': self.paths_movie,
-		        'changes': self.changes[shotname],
-		        #'log': '\n'.join([x for x in LOG_TEXT if shotname in x])
+		        'changes': self.changes[shotname]
 			}
 			shot = self.shots[shotname]
 			text = ''
@@ -134,7 +113,7 @@ class SaveActivities(object):
 				text = 'Import edl - Change shot length'
 			else:
 				text = 'Import edl'
-			#_log('%s -- %s' % (text, text))
+
 			text = '%s\n%s' % (text, self.sequence_activity.text)
 
 			shot_activity = dict(code = ("Imported sequence '%s' into project '%s'"
@@ -142,13 +121,7 @@ class SaveActivities(object):
 		                         name          = 'Import Editorial',
 		                         group         = 'import_edl',
 		                         project_id    = shot.project_id,
-		                         projectname   = shot.projectname,
-		                         entity_type   = 'Shot',
-		                         entity_code   = shot.code,
-		                         entity_id     = shot.id,
 		                         shot_id       = shot.id,
-		                         shotname      = shot.code,
-		                         shot_code     = shot.code,
 		                         text          = text,
 		                         data          = data)
 			shot_activity = Activity(**shot_activity)

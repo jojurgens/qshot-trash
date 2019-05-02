@@ -128,7 +128,6 @@ class FileSystemVersion(object):
 		if self.missing_frames and step not in ('cleanup','denoise'):
 			# todo: missing frames in proxy/fullres
 			miss = len(self.missing_frames)
-			print '    Missing frames', self.path_full
 			self.errors.append('#0:Missing %i frame%s'\
 			                   % (miss, ('','s')[miss>1]))
 			del(miss)
@@ -155,38 +154,30 @@ class FileSystemVersion(object):
 			version_numbers = extract_version_number(self.path_full, False)
 			if not isinstance(version_numbers, int):
 				if not version_numbers:
-					print '    Missing version number', self.path_full
 					self.errors.append('#3:Missing version number')
 				elif len(version_numbers) > 1:
-					print '    Version number mismatch', self.path_full
 					self.errors.append('#1:Version number mismatch')
 
 		if self.args['requires_fullres'] and not self._fullres\
 		   and step not in ('layout','block','anim','cache_anim','vfx'):
-			print '    Missing fullres', self.path_full
 			self.errors.append('#2:Missing fullres')
 
 		if self.args['requires_proxy'] and not self._proxy:
-			print '    Missing proxy', self.path_full
 			self.errors.append('#2:Missing proxy')
 
 		if HAKKEBAKKE and step=='comp':
 			# hakkebakke hack
 			if 'exr' not in self.filetypes:
-				print '    Missing exr', self.path_full
 				self.errors.append('#5:Missing exr')
 			if 'exr' in self.filetypes and 'dpx' in self.filetypes:
-				print '    Both exr/dpx', self.path_full
 				self.errors.append('#5:Both exr/dpx')
 
 		if self.args['requires_one_imseq_per_type']:
 			# hack - dont do this with stop motion, because of X1 X2 X3 takes
 			if not HAKKEBAKKE and not SOLAN3:
 				if len(self._fullres)>1:
-					print '    More than one fullres image sequence', self.path_full
 					self.errors.append('#1:More than one fullres image sequence')
 				if len(self._proxy)>1:
-					print '    More than one proxy image sequence', self.path_full
 					self.errors.append('#1:More than one proxy image sequence')
 
 		# Compare length only checks first - should check all
@@ -201,7 +192,6 @@ class FileSystemVersion(object):
 			if len(self._fullres)==1 and len(self._proxy)==1:
 				len_fullres, len_proxy = len(self._fullres[0].files), len(self._proxy[0].files)
 				if len_fullres != len_proxy:
-					print '    Fullres/proxy different lengths', self.path_full
 					self.errors.append('#1:Fullres/proxy different lengths (%i/%i)'\
 						               % (len_fullres, len_proxy))
 

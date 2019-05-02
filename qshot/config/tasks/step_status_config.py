@@ -143,6 +143,7 @@ STEP_STATUS_CONFIG = _(
     playable_steps_2 = _( # @049231
         knutsen = ('layout', 'block', 'anim', 'sim',  'render', 'comp'),
         knerten4 = conf_k4.K4_PIPELINE_STEPS.steps.Shot_playable,
+        knerten5 = conf_k4.K4_PIPELINE_STEPS.steps.Shot_playable,
     ),
     page = _(
         default = 'Shot',
@@ -316,6 +317,7 @@ STEP_STATUS_CONFIG = _(
 
         odd       = conf_odd.ODD_PIPELINE_STEPS,
         knerten4  = conf_k4.K4_PIPELINE_STEPS,
+        knerten5  = conf_k4.K4_PIPELINE_STEPS,
         elias     = conf_elias.ELIAS_PIPELINE_STEPS,
         kutoppen  = conf_kutoppen.PIPELINE_STEPS,
         sabeltann = conf_sabeltann.PIPELINE_STEPS,

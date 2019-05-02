@@ -241,6 +241,25 @@ class ColumnConfig2(ColumnConfig):
 		settings['gridConfig'] = self.gridConfig
 		return ColumnArgs(**settings)
 
+	def findColumn(self, name):
+		for i, col in enumerate(self._columns_config):
+			if isinstance(col, (list,tuple)):
+				if col[0]==name or col[1]==name:
+					return i, col
+			elif col.code==name or col.nicename==name:
+				return i, col
+
+	def insertColumns(self, columns, before='', after=''):
+		if before:
+			index, x = self.findColumn(before)
+			index -= 1
+		else:
+			index, x = self.findColumn(after)
+			index += 1
+		for c in columns:
+			self._columns_config.insert(index, c)
+			index += 1
+
 
 
 	"""

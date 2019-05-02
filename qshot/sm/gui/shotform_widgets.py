@@ -27,26 +27,6 @@ RELOAD = CONFIG.debug['reload_details_scratch']
 
 TagWidget = tagEditor2.Editor2
 
-##class CheckBox(object):
-##	valueChanged = QtCore.pyqtSignal(object, unicode)
-##
-##	def __init__(self, parent):
-##		super(CheckBox, self).__init__(parent)
-##		self._defaultValue = None
-##
-##	def setChecked(self, value):
-##		super(CheckBox, self).setChecked(value)
-##		self._defaultValue = value
-##
-##	def clicked(self, value):
-##		self._defaultValue = value
-##
-##	def afterSave(self, value):
-##		self._defaultValue = value
-
-
-
-
 class LineEdit(QtGui.QLineEdit):
 	valueChanged = QtCore.pyqtSignal(object, unicode)
 	looseFocus = QtCore.pyqtSignal(object, unicode)
@@ -141,9 +121,7 @@ class ComboBox(QtGui.QComboBox):
 		super(ComboBox, self).__init__(parent)
 		self.__debug2('init')
 		self.setLineEdit(QtGui.QLineEdit(self))
-		#self.setLineEdit( Clearable
 		self.lineEdit().editingFinished.connect(self.onEditingFinished)
-		#self.lineEdit().textChanged.connect(self.onTextChanged)
 		self.currentIndexChanged[str].connect(self.onIndexChanged)
 		self._updateListWithEdit = updateListWithEdit
 		self._firstEmpty = firstEmpty
@@ -151,31 +129,17 @@ class ComboBox(QtGui.QComboBox):
 		self._valueKey = valueKey
 		self._data = None
 
-
 	def onIndexChanged(self, value):
 		text = self.lineEdit().text()
 		self.__debug(text)
-		#self.setStyleSheet('')
 		self.valueChanged.emit(self, text)
-
-##	def onTextChanged(self, *x):
-##		print 'onTextChanged',x
-##		self.setStyleSheet('color:orange')
 
 	def onEditingFinished(self, *x):
 		# this is ugly since it's fired when looses focus; should detect enter/return KeyEvents
 		text = self.lineEdit().text()
 		self.__debug(text)
-		#print 'onEditingFinished',self.objectName(), text
-
-		# this is auto inserted
-		#print self.getItems()
 		if self.lineEdit().text() not in self.getItems():
 			self.valueChanged.emit(self, self.lineEdit().text())
-##			# dont think this is ever called
-##			if self._updateListWithEdit and :
-##				self.addItem(text)
-		#self.valueChanged.emit(self, self.lineEdit().text())
 
 	def getItems(self):
 		self.__debug2('')
@@ -349,11 +313,6 @@ class CompletionTextEdit(QtGui.QTextEdit):
 		if self.completer is None:
 			return super(CompletionTextEdit, self).keyPressEvent(event)
 
-		completionKeyPressed = False
-##		print ('keyPressEvent',
-##		       ' tab:', event.key() == QtCore.Qt.Key_Tab,
-##		       ' popup:', self.completer.popup().isVisible())
-
 		if self.completer is not None and self.completer.popup().isVisible():
 			if event.key() in (
 			    QtCore.Qt.Key_Enter,
@@ -390,10 +349,6 @@ class CompletionTextEdit(QtGui.QTextEdit):
 		               not ctrlOrShift)
 
 		completionPrefix = self.textUnderCursor()
-
-##        if (not isShortcut and (hasModifier or event.text().isEmpty() or
-##                                completionPrefix.length() < MINIMUM_LENGTH or
-##                                eow.contains(event.text().right(1)))):
 		if not isShortcut \
 		   and (hasModifier \
 		        or not event.text() \
@@ -438,7 +393,7 @@ class ShotGroupHackParty(object): # ShotGroupController
 	selected shot belongs to (if any)
 
 	The ShotGroup dialog is opened when user clicks form.gui.button_showShotGroup.
-	The form calls ``self.showDialog()``, which then calls ``qshot.qt.omnibar.shot_widget.main()``.
+	The form calls ``self.showDialog()``, which then calls ``qshot.gui.widgets.shotGroupEditor``.
 	"""
 	__debug = getLogger(_LOGNAME+'.ComboBox').debug
 	__debug2 = lambda *x: x
@@ -461,18 +416,8 @@ class ShotGroupHackParty(object): # ShotGroupController
 			name = qshot.api.shotgroup.get_name(shot['shotgroup_id'])
 			if name:
 				self.lineEdit.setText(name)
-##			querystr =  ("SELECT id, code, name FROM Shotgroup "
-##			             "WHERE retired=0 and id=%i") % shot['shotgroup_id']
-##			self.__debug(querystr)
-##			collection = execute(querystr, scoped_session = True)
-##			if collection:
-##				self.__debug('shotgroup query result: %s' % collection[0]['name'])
-##				self.lineEdit.setText(collection[0]['name'])
-##				return
 		else:
 			self.lineEdit.setText('')
-
-
 
 	def loadGroupInGrid(self):
 		"""Loads members of current group in parent's shot grid"""
@@ -508,12 +453,10 @@ class ShotGroupHackParty(object): # ShotGroupController
 				sidebar.accordion_widget.setEnabled(False)
 				sidebar._emit_filters_changed()
 			else:
-				#form.show_message(['Selected shot dfoes not belong to any groups'])
 				form.DADDY.DADDY.widget.signal_command.emit('popupMessage',
 				                                            {'message':  'Current shot does not belong to any ShotGroup',
 				                                             'timeout': 800,
 				                                             'underMouse':True})
-
 	def showDialog(self):
 		self.__debug('')
 		form = self.form
@@ -521,15 +464,13 @@ class ShotGroupHackParty(object): # ShotGroupController
 			if self.dialog.isVisible():
 				return
 
-		import qshot.qt.omnibar.shot_widget as shotcol
-		self.dialog = shotcol.main(form.gui.widget,
-		                           projectname = self.form.daddy.projectname,
-		                           detailsFormCheapHack = form)
-	##	if form.DADDY.current_entity['shotgroup_id']:
-	##		self.dialog.controller.
-	####	                 preSelectCollection = form.DADDY.current_entity['shotgroup_id'],
-	####	                 preSelectShot = form.DADDY.current_entity['code'])
-	##	#self.dialog.
+		import qshot.gui.widgets.shotGroupEditor as editor
+
+		self.editor = editor.Controller(form.gui.widget, form.app18,
+		                                project = self.form.daddy.project,
+		                                daddy = form.daddy)
+		self.dialog = self.editor.showDialog()
+
 		self.dialog.signal_entity_added.connect(
 		    lambda: self._on_shot_added_to_collection())
 
@@ -541,15 +482,9 @@ class ShotGroupHackParty(object): # ShotGroupController
 		and details grid. This is clumsy - should just inject"""
 		self.__debug('')
 		form = self.form
-		form.DADDY.reloadPanels(reloadGrid=True)
-##		GRID.reload()
-####		entity = [e for e in form.DADDY.GRID.ENTITY_LIST2
-####			      if e['id'] == form.DADDY.current_entity['id']]
-##		if entity:
-##			form.DADDY.set_entity(entity[0], force=True)
+		form.daddy.reloadPanels(reloadGrid=True)
 
 def AssetContextMenu(*args, **kwargs):
-	# circular import issue 2015-08-13 - Qshot 3.0 only
 	import qshot.gui.menus
 	class AssetContextMenuClass(qshot.gui.menus.ViewContextMenu):
 		def __init__(self, parent, *args, **kwargs):
@@ -566,9 +501,6 @@ def AssetContextMenu(*args, **kwargs):
 
 		def add_items(self):
 			code = self.first.kolumnConfig.code
-		##	if code=='sm_puppet':
-		##		for x in [x for x in self.pconfig.assets if x['type'].lower()=='char']:
-		##			self.makeAction(x['code'], lambda value=x, *args: self.save_multi_shit(value))
 
 			if code=='location':
 				#for entry in [x for x in self.pconfig.assets if x['type'].lower()=='set']:
@@ -589,12 +521,6 @@ def AssetContextMenu(*args, **kwargs):
 					callback = lambda x, value=entry: \
 					    self.save_MULTI_SHITBANG('lut', value)
 					self.makeAction(entry, callback)
-
-##			if code =='sm_breakdown_status':
-##				for value in  ['NEW SHOT','Anim','Comp', 'Slowdown', 'Speedup','Hold', 'Edit','Ignore']:
-##					callback = lambda x, value=value: \
-##					    self.save_MULTI_SHITBANG('sm_breakdown_status', value)
-##					self.makeAction(value, callback)
 
 			if code =='sm_mattepaint':
 				for entry in self.pconfig.MATTEPAINT:
@@ -677,7 +603,6 @@ class EditMenu(QtGui.QMenu):
 			qth.makeAction(self, 'Export Html Shotlist',
 			               lambda x: self.command('export_html_shotlist'), qicons.shotgun.dlvr)
 
-
 	def command(self, what):
 		# should move this up up up
 		daddy = self.parent()
@@ -694,7 +619,6 @@ class EditMenu(QtGui.QMenu):
 			return
 
 		elif what in ('paste_shotdata', 'paste_vfxdata', 'paste_tags'):
-##			clipboard = QtGui.QApplication.clipboard()
 			text = QtGui.QApplication.clipboard().text()
 			if not text.startswith('PASTE SHOT:'):
 				daddy.app18.gui.show_warning('No shot in paste buffer')

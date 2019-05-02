@@ -121,7 +121,7 @@ def _import_qtest():
 # Init Statuses
 # This is only done here, so that we dont waste time (0.2 sec) on it
 # while just importing the API"""
-##import _qshot.config_tasks as config_tasks
+##import _qshot.config.tasks as config_tasks
 ##config_tasks.STATUSES._init()
 ##del(config_tasks)
 

@@ -380,6 +380,21 @@ def check_drive_mapping(mainWindow): # qvisten specific
 		QtGui.QMessageBox.critical(mainWindow, 'Error', message, QtGui.QMessageBox.Ok)
 
 
+def setup_ipython():
+	from IPython.core.display import display, HTML
+	def table(obj, **kwargs):
+		display(HTML(obj._html(**kwargs)))
+
+	def task_summary(tasks):
+		bid_hours = sum([t.bid_days for t in tasks if t.bid_days])
+		worked_hours = sum([t.worked for t in tasks if t.worked])
+		LOG.notice('%i tasks       ' % len(tasks))
+		LOG.notice('Bid Days:    %s' % round(bid_hours / 7.5, 2))
+		LOG.notice('Worked Days: %s' % round(worked_hours / 7.5, 2))
+	from qshot.lib.debug import wing
+	return wing, table, task_summary, display, HTML
+
+
 if __name__=='__main__':
 	get_environment()
 	#startup()

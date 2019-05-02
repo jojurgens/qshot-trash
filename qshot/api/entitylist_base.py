@@ -693,13 +693,17 @@ class _List_BaseClass(object):
 	def __ne__(self, other): return self.data != self.__cast(other)
 	def __gt__(self, other): return self.data >  self.__cast(other)
 	def __ge__(self, other): return self.data >= self.__cast(other)
+
 	def __cast(self, other):
 		if isinstance(other, (_List_BaseClass, UserList)):
 			return other.data
 		else:
 			return other
+
 	def __cmp__(self, other):
+		#_qshot.RAISE_HELL('Use __eq__, not __cmp__ for FUCKS sake!')
 		return cmp(self.data, self.__cast(other))
+
 	__hash__ = None # Mutable sequence, so not hashable
 	def __contains__(self, item):
 		return item in self.data
