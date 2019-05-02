@@ -63,7 +63,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    tagEditor.TagColumn('vfx_tags', nicename='Vfx Tags',
 		                        hidden=True, private=not SM,
 		                        editable=False),
-		    tagEditor.AssetColumn(editable=False),
+		    tagEditor.AssetColumn(editable=False, hidden=K5),
 
 			('set',         'Set',          'str',  False,      {'private': not dconf.grid_shot__show_set.getbool(projectname),
 		                                                         'textColor': Color2(look.colors.asset.set2) if SM else None}),
