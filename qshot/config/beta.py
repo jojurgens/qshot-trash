@@ -1,3 +1,4 @@
+import qshot as _qshot
 API_REORGANIZE = False
 PAGESET_TEST = True
 
@@ -19,3 +20,6 @@ one script, to try to make sense of them and reduce everything down to  ONE meth
 
 show_eventlog = 'qshot-dev' in __file__
 task_datefilters = False
+
+PLAYLISTS = _qshot.USERNAME == 'jso'
+CUTLISTS  = _qshot.USERNAME in ('jo','carl','svein.otto.vesteng')

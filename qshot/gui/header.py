@@ -110,7 +110,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self._setupWindowDragging()
 		self._setStyleSheet()
 
-		# playlist branch:
 		self._mainMenuBarHack = menus.MainMenuBar(self)
 
 		if 1:#SHOW_MENUBAR:
@@ -581,7 +580,11 @@ class ProjectNavBar(object):
 
 		if projectname in qsconfig.projects.has_review:
 			LOG.nag('Show Review/Playlist tabs')
-			hideOverride.extend(['Cutlist', 'Playlist'])
+			hideOverride.append('Playlist')
+
+		if projectname in qsconfig.projects.has_cutlists:
+			LOG.nag('Show Cutlist tabs')
+			hideOverride.append('Cutlist')
 
 		for k, widget in self._header.__dict__.items():
 			if k.startswith('pageLink'):
