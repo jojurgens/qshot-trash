@@ -55,9 +55,12 @@ import projects.knutsen2 as conf_knutsen2
 import projects.olsenbanden_2016 as conf_olsen
 import projects.test_project as conf_test_project
 
+from projects.old_stuff import _STATUS_DEFAULT, CLEAN, VFX
+import projects.old_stuff as old_stuff
+
 CLEAN = 'cleanup'
 VFX = 'vfx'
-
+"""
 # ------------------------------------------------------------------------------
 _STATUS_DEFAULT = ['wtg', 'hand', 'rdy', 'urg', 'ip', 'view', 'rev', 'apr', 'rej',
                    'tchk', 'tfix', 'wish', 'fin', 'smhld', 'hld','omt']
@@ -77,7 +80,7 @@ _t = _TASK_STATUS_SOLAN = _(default   = _STATUS_DEFAULT[:],
                             breakdown = ['rdy','ip','apr','rej','fin','omt','hld'],
                             offline   = ['wtg','rdy','ip','rej','hld','apr','fin'])
 _t['cleanup'].append('smhld')
-_t['comp'].append('smhld')
+##_t['comp'].append('smhld')
 
 
 _TASK_STATUS_KNUTSEN = _(default = _STATUS_DEFAULT[:],
@@ -86,8 +89,6 @@ _TASK_STATUS_KNUTSEN = _(default = _STATUS_DEFAULT[:],
                          offline = ['wtg','rdy','ip','rej','hld','apr','fin'],)
 #comp = ['wtg','rdy','ip','view', 'rev','apr','rej',
 #       'tchk', 'tfix', 'wish', 'fin','hld','omt'])),
-_TASK_STATUS_SOLAN.cleanup.insert(-3, 'wish')
-_TASK_STATUS_SOLAN.comp.insert(-3, 'wish')
 
 _TASK_STATUS_KNUTSEN.anim.insert(-3, 'wish')
 _TASK_STATUS_KNUTSEN.comp.insert(-3, 'wish')
@@ -126,11 +127,9 @@ _t = _pelle2_task_statuses_2 = {'render': _STATUS_DEFAULT[:],
 #_t['comp'].insert(_t['comp'].index('ip'), 'slap')
 _t['render'].insert(_t['render'].index('ip'), 'prw')
 _t['render'].insert(_t['render'].index('ip'), 'prw_apr')
-
-del(_t)
+"""
 
 # ------------------------------------------------------------------------------
-
 STEP_STATUS_CONFIG = _(
     # pipeline steps that have footage which can be played in rv
     playable_steps = ['animatic', 'animatic1', 'animatic2', 'animatic3',
@@ -232,6 +231,21 @@ STEP_STATUS_CONFIG = _(
                 Asset = ('model','rig'))
         ),
 
+        solan  = old_stuff.TASKS_SOLAN1,
+        solan2 = old_stuff.TASKS_SOLAN2,
+        solan3 = old_stuff.TASKS_SOLAN3,
+        hakkebakke = old_stuff.TASKS_HAKKEBAKKE,
+        knutsen = old_stuff.TASKS_KNUTSEN,
+        odd       = conf_odd.ODD_PIPELINE_STEPS,
+        knerten4  = conf_k4.K4_PIPELINE_STEPS,
+        knerten5  = conf_k4.K4_PIPELINE_STEPS,
+        elias     = conf_elias.ELIAS_PIPELINE_STEPS,
+        kutoppen  = conf_kutoppen.PIPELINE_STEPS,
+        sabeltann = conf_sabeltann.PIPELINE_STEPS,
+        knutsen2  = conf_knutsen2.PIPELINE_STEPS,
+        olsenbanden_2016 = conf_olsen.PIPELINE_STEPS,
+        olsenbanden_2017 = conf_olsen.PIPELINE_STEPS,
+        x = """
         solan = _(
             steps = _(
                 Shot = ('denoise', 'cleanup', 'comp')),
@@ -301,7 +315,7 @@ STEP_STATUS_CONFIG = _(
                 Shot = ['rdy', 'Shooting', 'Shoot Done',
                         'Converted', 'Argentina', 'Cleaned', 'Comp',
                         'fin', 'omt', 'hld'],
-                Task = _TASK_STATUS_SOLAN
+                Task = old_stuff._TASK_STATUS_SOLAN
             ),
         ),
         knutsen = _(
@@ -314,16 +328,6 @@ STEP_STATUS_CONFIG = _(
                       ),
             status = _(Task = _TASK_STATUS_KNUTSEN)
             ),
-
-        odd       = conf_odd.ODD_PIPELINE_STEPS,
-        knerten4  = conf_k4.K4_PIPELINE_STEPS,
-        knerten5  = conf_k4.K4_PIPELINE_STEPS,
-        elias     = conf_elias.ELIAS_PIPELINE_STEPS,
-        kutoppen  = conf_kutoppen.PIPELINE_STEPS,
-        sabeltann = conf_sabeltann.PIPELINE_STEPS,
-        knutsen2  = conf_knutsen2.PIPELINE_STEPS,
-        olsenbanden_2016 = conf_olsen.PIPELINE_STEPS,
-        olsenbanden_2017 = conf_olsen.PIPELINE_STEPS,
 
         stratos_melky = _(
             steps = _(
@@ -347,22 +351,22 @@ STEP_STATUS_CONFIG = _(
                 Asset = ('design', 'proxy', 'model', 'rig',
                          'texture', 'shading', 'mattepaint')
                 ),
+            status = old_stuff._TASK_STATUS_SOLAN
+        ),
+
+        solan2_animatic2 = _(
+            steps = _(Shot = ('anim',)),
             status = _TASK_STATUS_SOLAN
         ),
 
-##        solan2_animatic2 = _(
-##            steps = _(Shot = ('anim',)),
-##            status = _TASK_STATUS_SOLAN
-##        ),
-##
-##        solan2_animatic3 = _(
-##            steps = _(Shot = ['anim','breakdown'], Sequence = ['anim']),
-##            status = _TASK_STATUS_SOLAN
-##        ),
+        solan2_animatic3 = _(
+            steps = _(Shot = ['anim','breakdown'], Sequence = ['anim']),
+            status = _TASK_STATUS_SOLAN
+        ),
 
         solan2_animatic35 = _(
             steps = _(Shot = ('shoot',)),
-            status = _TASK_STATUS_SOLAN
+            status = old_stuff._TASK_STATUS_SOLAN
         ),
 
         hakkebakke_pilot = _(
@@ -392,18 +396,19 @@ STEP_STATUS_CONFIG = _(
             ),
 
         idun_mindre_sukker = _(Asset = ('model', 'shading', 'rig', 'fur'))
+    """
     ) # end tasks
 )
 
+STEP_STATUS_CONFIG.tasks.update(old_stuff.MORE_OLD_PROJECTS)
 STEP_STATUS_CONFIG.tasks.qshot_test_project = _(Task=STEP_STATUS_CONFIG.tasks.all)
-
 
 NO_TASKS = ['assetlib','assetlib_demo', 'knutsen_animatic', 'mayarigs',
             'solan2_animatic2', 'solan2_animatic3', 'solan2_animatic4',
             'qvisten_assets','qvisten_characters']
 for prj in NO_TASKS:
 	STEP_STATUS_CONFIG['tasks'][prj] = {'steps': {'Asset': False, 'Shot': False}}
-del(prj, _TASK_STATUS_SOLAN, _pelle2_task_statuses_2, _STATUS_DEFAULT)
+del(prj, _STATUS_DEFAULT)
 
 #-------------------------------------------------------------------------------
 
