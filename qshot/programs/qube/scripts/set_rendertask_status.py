@@ -10,7 +10,8 @@ QS_RUN = 'run'
 QB_RUN = 'running'
 QB_PEND = 'pending'
 QB_COMPL = 'complete'
-
+QB_KILLED = 'killed'
+QB_FAILED = 'failed'
 MAX_SYNCPOINT_OFFSET = 600
 
 class SetRenderStatus(object):
@@ -21,12 +22,14 @@ class SetRenderStatus(object):
 	def __init__(self, syncpoint, renderjobs=None, taskdict=None):
 		self.syncpoint = syncpoint
 		self.result = []
+		self.ignore = []
+		self.statuses = {}
 		if renderjobs:
 			self.renderjobs, self.taskdict = renderjobs, taskdict
 		else:
 			self.renderjobs, self.taskdict = self.get_data(syncpoint)
 
-	def main(self, dry_run=False):
+	def run(self, dry_run=False):
 		renderjobs, taskdict = self.renderjobs, self.taskdict
 		for key in sorted(taskdict.keys()):
 			task = taskdict[key] # Qshot render task
@@ -111,7 +114,14 @@ class SetRenderStatus(object):
 			renderjobs2[key].append(job)
 		return renderjobs2, taskdict
 
-	def update_task(self, value, task, jobs, echo=True, dry_run=False):
+	def is_lower_status(self, projectname, current_status, new_status):
+		statuses = self.get_statuses(projectname)
+		return statuses[current_status].weight <= statuses[new_status].weight
+	def update_task(self, value, task, jobs, echo=True, dry_run=False, hello=None):
+		_x_ = (task.status, task.expect, task.code)
+		if self.is_lower_status(task['projectname'], task['status'], value):
+			self.ignore.append([task, jobs, value])
+			return
 		self.result.append([task, jobs, value])
 		ljust = max([len(t['code']) for t in self.taskdict.values()])
 		if echo:
@@ -123,3 +133,11 @@ class SetRenderStatus(object):
 			print message
 		if not dry_run:
 			task.setattr('status', value)
+
+	def get_statuses(self, projectname):
+		import qshot.config.tasks as config_tasks
+		if projectname not in self.statuses:
+			statuses = config_tasks.get_statuses('Task', projectname, step='render')
+			statuses = dict(((st.code, st) for st in statuses))
+			self.statuses[projectname] = statuses
+		return self.statuses[projectname]
