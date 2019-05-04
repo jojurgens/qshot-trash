@@ -19,7 +19,6 @@ from step_status_config import STEP_STATUS_CONFIG, get_step_icon
 import step as cnf_step # circular import
 
 _ = qshot.sdict
-NEW_STYLE_STATUSES = False # No idea what this is
 STATUS_WAITING = ['wtg','rdy']
 STATUS_WORKING = ['ip', 'anim_ready', 'tchk', 'tfix', 'rev', 'apr', 'rej']
 STATUS_FINAL = ['fin','omt']
@@ -43,7 +42,7 @@ STATUS_GROUPS['Not Done']      = (STATUS_GROUPS['Not started'] + STATUS_GROUPS['
 
 class Status(qshot.sdict):
 	entity_type = 'Status'
-	STATUS_IDS = 0
+	__status_ids = 0
 	def __init__(self, code, name='', weight=None, icon=None, steps=None, unique=False):
 		self.code = code
 		self.name = name or code
@@ -75,28 +74,13 @@ class Status(qshot.sdict):
 		self.steps = steps
 		self.weight = weight
 
-		if NEW_STYLE_STATUSES:
-			# No idea what this is
-			if not unique:
-				self.id = self.__class__.STATUS_IDS
-				self.__class__.STATUS_IDS += 1
-			else:
-				self.id = None
-		else:
-			self.id = self.__class__.STATUS_IDS
-			self.__class__.STATUS_IDS += 1
+		self.id = self.__class__.__status_ids # is this same as status.weight?
+		self.__class__.__status_ids += 1
 
 	def __str__(self):
 		return self.code
 
 	def __repr__(self):
-		#if NEW_STYLE_STATUSES:# No idea what this is
-		#	if self.id:
-		#		return "{'entity_type': '%s', 'code'='%s', 'id': %i}" % (self.entity_type, self.code, self.id)
-		#	else:
-		#		return "{'entity_type': '%s', 'code'='%s', 'id': None}" % (self.entity_type, self.code)
-		#else:
-		#	return "{'entity_type': '%s', 'code'='%s', 'id': %i}" % (self.entity_type, self.code, self.id)
 		return '<Status %s>' % self.code
 
 	def __deepcopy__(self, memo):
