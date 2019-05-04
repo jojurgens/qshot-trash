@@ -14,9 +14,9 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 from qshot.lib.dicts import sdict, odict
 _ = sdict
 import qshot.icons2 as _qicons
-from . import step as cnf_step # circular import
 import qshot._timing as _timing
-from qshot.config.tasks.step_status_config import STEP_STATUS_CONFIG, get_step_icon, STATUS_CODES_NAMES
+from step_status_config import STEP_STATUS_CONFIG, get_step_icon, STATUS_CODES_NAMES
+import step as cnf_step # circular import
 
 NEW_STYLE_STATUSES = False # No idea what this is
 STATUS_WAITING = ['wtg','rdy']
@@ -51,112 +51,117 @@ class Status(sdict):
 		self.progress = None
 		self._args = locals().copy()
 
-		if code=='wtg':
-			self.icon = _qicons.qshot.waiting_to_start
+		if isinstance(icon, _qicons.Icon):
+			self.icon = icon
+		elif isinstance(icon, basestring) and icon.startswith('qicons'):
+			tokens = icon.split('.')
+			self.icon = getattr(_qicons, tokens[1])['.'.join(tokens[2:])]
+		elif code=='wtg':
+			self.icon = qicons.qshot.waiting_to_start
 		elif code=='hand':
-			self.icon = _qicons.qshot.handout
+			self.icon = qicons.qshot.handout
 		elif code=='ip':
-			self.icon = _qicons.qshot.sg_ip
+			self.icon = qicons.qshot.sg_ip
 		elif code=='hld':
-			self.icon = _qicons.qshot.stop
+			self.icon = qicons.qshot.stop
 		elif code=='smhld':
-			self.icon = _qicons.shotgun.hld
+			self.icon = qicons.shotgun.hld
 		elif code=='tchk':
-			self.icon = _qicons.qshot.techCheck
+			self.icon = qicons.qshot.techCheck
 		elif code in ('shoot_done','denoised','resized'):
-			self.icon = _qicons.qshot.shoot_done
-			self.icon = _qicons.icons.very_happy
-			self.icon = _qicons.qshot.sg_task
+			self.icon = qicons.qshot.shoot_done
+			self.icon = qicons.icons.very_happy
+			self.icon = qicons.qshot.sg_task
 		#if code=='xsheet':
-		#	self.icon = _qicons.filetypes.xml
+		#	self.icon = qicons.filetypes.xml
 		elif code=='view':
-			self.icon = _qicons.qshot.view
+			self.icon = qicons.qshot.view
 		elif code=='tfix':
-			self.icon = _qicons.qshot.techFix
+			self.icon = qicons.qshot.techFix
 		elif code == 'ign':# ('ign', 'Omit'):
-			self.icon = _qicons.shotgun.omt
+			self.icon = qicons.shotgun.omt
 		elif code == 'urg':# ('ign', 'Omit'):
-			self.icon = _qicons.qshot.urgent
+			self.icon = qicons.qshot.urgent
 		elif code=='vwd':
-			self.icon = _qicons.qshot.green_check12
+			self.icon = qicons.qshot.green_check12
 		elif code=='purge':
-			self.icon = _qicons.actions.kill
+			self.icon = qicons.actions.kill
 		elif code=='moved':
-			self.icon = _qicons.actions.move_files
+			self.icon = qicons.actions.move_files
 		elif code=='audio_xsheet_error':
-			self.icon = _qicons.qshot.audio_error
+			self.icon = qicons.qshot.audio_error
 		elif code=='audio_error':
-			self.icon = _qicons.qshot.audio_skip
+			self.icon = qicons.qshot.audio_skip
 		elif code=='audio_fixed':
-			self.icon = _qicons.qshot.audio_fx
-		elif code=='tv_crowd':
-			self.icon = _qicons.qshot.tv_crowd
+			self.icon = qicons.qshot.audio_fx
+##		elif code=='tv_crowd':
+##			self.icon = qicons.qshot.tv_crowd
 		elif code=='length_change':
-			self.icon = _qicons.qshot.shot_length_change
+			self.icon = qicons.qshot.shot_length_change
 		elif code=='merge_shots':
-			self.icon = _qicons.qshot.shot_merge
+			self.icon = qicons.qshot.shot_merge
 		elif code=='split_shots':
-			self.icon = _qicons.qshot.shot_split
+			self.icon = qicons.qshot.shot_split
 		elif code=='retime':
-			self.icon = _qicons.qshot.shot_retime
+			self.icon = qicons.qshot.shot_retime
 		elif code in ('edit_error', 'in_edit'):
-			self.icon = _qicons.qshot.edit_error
+			self.icon = qicons.qshot.edit_error
 		elif code=='conform_error':
-			self.icon = _qicons.qshot.conform_error
+			self.icon = qicons.qshot.conform_error
 		elif code=='conform_error_fixed':
-			self.icon = _qicons.qshot.conform_error_fixed
+			self.icon = qicons.qshot.conform_error_fixed
 		elif code in ('cleanup',):
-			self.icon = _qicons.qshot.processing
-		elif code == 'missing':
-			self.icon = _qicons.qshot.movie_missing
+			self.icon = qicons.qshot.processing
+##		elif code == 'missing':
+##			self.icon = qicons.qshot.movie_missing
 		elif code == 'wish':
-			self.icon = _qicons.qshot.wish
+			self.icon = qicons.qshot.wish
 		elif code == 'new':
-			self.icon = _qicons.icons.star
+			self.icon = qicons.icons.star
 		elif code == 'test':
-			self.icon = _qicons.qshot.watermark
+			self.icon = qicons.qshot.watermark
 		elif code == 'paused':
-			self.icon = _qicons.qshot.paused
+			self.icon = qicons.qshot.paused
 		elif code == 'unknown':
-			self.icon = _qicons.icons.questionmark
+			self.icon = qicons.icons.questionmark
 		elif code == 'use_cleanup':
-			self.icon = _qicons.tasks.cleanup_12
+			self.icon = qicons.tasks.cleanup_12
 		elif code == 'deflickered':
-			self.icon = _qicons.qshot.focus
+			self.icon = qicons.qshot.focus
 		elif code == 'autocrop':
-			self.icon = _qicons.actions.crop_darkbg
+			self.icon = qicons.actions.crop_darkbg
 		elif code.lower() == 'design':
-			self.icon = _qicons.qshot.design
+			self.icon = qicons.qshot.design
 		elif code.lower() == 'build':
-			self.icon = _qicons.actions.hammer_wrench_20x16
+			self.icon = qicons.actions.hammer_wrench_20x16
 		elif code.lower() == 'fix':
-			self.icon = _qicons.qshot.stop
+			self.icon = qicons.qshot.stop
 		elif code.lower() == 'anim_ready':
-			self.icon = _qicons.icons.very_happy
+			self.icon = qicons.icons.very_happy
 		elif code.lower() == 'prv_ip':
-			self.icon = _qicons.shotgun.prw
+			self.icon = qicons.shotgun.prw
 		elif code.lower() == 'prv_fin':
-			self.icon = _qicons.shotgun.prw_apr
+			self.icon = qicons.shotgun.prw_apr
 		elif code.lower() == 'pend':
-			self.icon = _qicons.apps.qube_grey
+			self.icon = qicons.apps.qube_grey
 		elif code.lower() == 'cloud_pend':
-			self.icon = _qicons.qshot.cloud_pend
+			self.icon = qicons.qshot.cloud_pend
 		elif code.lower() == 'cloud_run':
-			self.icon = _qicons.qshot.cloud_run
+			self.icon = qicons.qshot.cloud_run
 		elif code.lower() == 'started':
-			self.icon = _qicons.apps.qube_yellow
+			self.icon = qicons.apps.qube_yellow
 		elif code.lower() == 'run':
-			self.icon = _qicons.apps.qube
+			self.icon = qicons.apps.qube
 		elif code.lower() == 'redo':
-			self.icon = _qicons.actions.redo_red
+			self.icon = qicons.actions.redo_red
 		elif code.lower() == 'unread': # note
-			self.icon = _qicons.icons.star
+			self.icon = qicons.icons.star
 		elif code.lower() == 'unread': # note
-			self.icon = _qicons.icons.star
+			self.icon = qicons.icons.star
 		elif code.lower() == 'read': # note
-			self.icon = _qicons.shotgun.rdy
+			self.icon = qicons.shotgun.rdy
 		elif code.lower() == 'closed': # note
-			self.icon = _qicons.actions.lock
+			self.icon = qicons.actions.lock
 		else:
 			self.icon = icon or _status_icons(code)
 
@@ -250,7 +255,12 @@ class Statuses(sdict):
 		statuses = self._default_statuses()
 		self._status_by_code, self._status_by_name, self._status_by_weight = {}, {}, []
 		for i, s in enumerate(statuses):
-			kwargs = len(s)==3 and s[2] or {}
+			kwargs = {}
+			if len(s)==3:
+				if isinstance(s[2], dict):
+					kwargs = s[2]
+				else:
+					kwargs['icon'] = s[2]
 			if self._version==2:
 				s = Status2(code=s[0], name=s[1], weight=i+1, **kwargs)
 			else:
@@ -492,8 +502,6 @@ GALLERY_STATUSES = GalleryStatuses()
 tm = _timing._time_load('  config_tasks.GALLERY_STATUSES', tm)
 
 
-
-
 def get_status_name_icon_weight(status, imgsrc=False):
 	statusobj = STATUSES.get(status)
 	if isinstance(statusobj, Statuses._NoneStatus):
@@ -506,6 +514,9 @@ def get_status_name_icon_weight(status, imgsrc=False):
 	return statusobj.name, status_icon, statusobj.weight
 
 if __name__=='__main__':
+	sabel = get_statuses('Task', 'sabeltann', step='render')
+	print('\n'.join(['{weight}/{code}'.format(**st.__dict__) for st in sabel]))
+
 	get_statuses('Task', '')
 	get_statuses('Note', '')
 
