@@ -467,7 +467,7 @@ class NoteGrid(grid.PageGrid):
 				#self.menu_step = note_widgets.ButtonMenu(self.menuParent, what='step', button=None,
 				#	                                     page_type=data['linked_entity_type'],
 				#	                                     projectname=data['projectname'])
-				steps = config_tasks.get_steps3(data['linked_entity_type'],
+				steps = config_tasks.get_steps(data['linked_entity_type'],
 				                                data['projectname'])
 				self.menu_step.refreshStepMenu(steps, data['step'])
 				self.menu_step.exec_(pos)

@@ -51,8 +51,8 @@ if __name__=='__main__':
 	#Asset.find(Asset.projectname==PROJECTNAME, precommit=False)
 	items = sorted(items, key=lambda x: x.path_origin)
 
-	from qshot.config.tasks	import get_steps3
-	assteps = [x.code for x in get_steps3('Asset',PROJECTNAME)]
+	from qshot.config.tasks	import get_steps
+	assteps = [x.code for x in get_steps('Asset',PROJECTNAME)]
 
 	for f in items:
 		isinstance(f, Assetfile)

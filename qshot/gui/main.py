@@ -516,7 +516,8 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		self._log.debug('')
 		super(QshotWindow, self).showEvent(event)
 		if not self._shown:
-			# silly hack shit
+			# Silly hack shit - old fix to force Qt to display gui elements
+			# correctly. Probably not needed any more
 			width, height = self.width(), self.height()
 			self.resize(width, height-1)
 			qshot.startup.check_drive_mapping(self)

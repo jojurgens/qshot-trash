@@ -170,5 +170,5 @@ class StepContextMenu(StatusContextMenu):
 		entity_type = self.firstEntity['entity_type']
 		if entity_type=='Assetfile':
 			entity_type = self.firstEntity['link_type']
-		return config_tasks.get_steps3(entity_type, self.firstEntity['projectname'])
+		return config_tasks.get_steps(entity_type, self.firstEntity['projectname'])
 

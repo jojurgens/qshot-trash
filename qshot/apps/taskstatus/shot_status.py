@@ -10,7 +10,7 @@ if __name__=='__main__': # Add Qshot to sys.path hack
 import qshot
 from qshot import Path
 from qshot import sdict, odict
-from qshot.config.tasks import get_steps3, get_statuses
+from qshot.config.tasks import get_steps, get_statuses
 import qshot.apps.taskstatus.config as tsconfig
 
 import qshot.loggers2 as _loggers
@@ -417,7 +417,7 @@ class ShotStatus(object):
 
 
 	def _get_steps(self, projectname): # Get all task steps for shots in current project, omitting those specified in DEFAULT_IGNORE (usually animatic and editorial)
-		steps = get_steps3('Shot', projectname)
+		steps = get_steps('Shot', projectname)
 		ignore = tsconfig.DEFAULT_IGNORE.get(projectname,{}).get('Shot'.lower()+'_steps',[])
 		#steps = [st for st in steps if st.code not in ignore]
 		steps = sorted(steps, key=lambda st: st.weight)

@@ -179,7 +179,7 @@ class GalleryStepMenu(entity_widgets.EntityMenu):
 		if len(projectname) != 1 or len(linktype) != 1:
 			return
 
-		steps = config_tasks.get_steps3(linktype[0], projectname[0])
+		steps = config_tasks.get_steps(linktype[0], projectname[0])
 		current_step = list(set([x['step'] for x in entities if x['step']]))
 		if len(current_step)==1:
 			current_step = [st for st in steps if st['code']==current_step[0]]

@@ -128,7 +128,7 @@ class StepCombo(IconCheckBoxCombo):
 
 	def populate(self, entity_type, project, playableOnly=True):
 		import qshot.config.tasks as config_tasks
-		steps = config_tasks.get_steps3(entity_type, project, playable=playableOnly)
+		steps = config_tasks.get_steps(entity_type, project, playable=playableOnly)
 		steps = map(self.Bobby, [x.__dict__ for x in steps])
 		self.DATA = steps
 		self.addItems()

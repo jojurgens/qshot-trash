@@ -211,7 +211,7 @@ class NewNoteBox2(NewNoteBox):
 		projectname, entity_type = entity['projectname'], entity['entity_type']
 		link_type = self.NoteApp.context.get_link_type(entity)
 
-		steps = config_tasks.get_steps3(link_type, projectname)
+		steps = config_tasks.get_steps(link_type, projectname)
 		#self._log.debug('fillStepCombo: %s' % ','.join([x.code for x in steps]))
 
 		currentValue = self.nb2_stepCombo.get_value()

@@ -36,7 +36,7 @@ class SideBar(sidebar.SideBar):
 		}
 
 		# Step
-		steps3 = config_tasks.get_steps3('Asset', self.config_page['projectname'])
+		steps3 = config_tasks.get_steps('Asset', self.config_page['projectname'])
 		steps3 = [(st.name, st.icon) for st in steps3]
 
 		bx18['step'] = {

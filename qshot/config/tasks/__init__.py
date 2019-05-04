@@ -111,7 +111,7 @@ def get_task_link_type(task):
 def sort_tasks_by_step(entities):
 def get_steps(entity_type, projectname, playable=False):
 def __get_steps2(entity_type, projectname, playable=False):
-def get_steps3(entity_type, projectname, playable=False):
+def get_steps(entity_type, projectname, playable=False):
 def get_steps_all():
 def __get_artists(entity_type, projectname, step=None):
 """

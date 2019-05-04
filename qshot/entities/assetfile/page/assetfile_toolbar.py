@@ -445,7 +445,7 @@ class GalleryStatusCombo(IconCheckBoxCombo):
 class GalleryStepCombo(GalleryStatusCombo):
 	def populate(self, entity_type, projectname):
 		if entity_type:
-			steps = config_tasks.get_steps3(entity_type, projectname)
+			steps = config_tasks.get_steps(entity_type, projectname)
 			self.clear()
 			self.DATA = steps
 			self.addItems()

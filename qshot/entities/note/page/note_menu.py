@@ -107,7 +107,7 @@ def STEP_MENU_GRID_refresh(menu, notes):
 	else:
 		projectname = note['projectname']
 
-	steps = config_tasks.get_steps3(note['linked_entity_type'], projectname)
+	steps = config_tasks.get_steps(note['linked_entity_type'], projectname)
 
 	menu.add_items(steps, 'name', first_empty=False)
 	menu.signal_entitymenu_changed.connect(

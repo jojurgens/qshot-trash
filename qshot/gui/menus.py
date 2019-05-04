@@ -1157,7 +1157,7 @@ class CopyMenu(QtGui.QMenu):
 					task_by_shot_step.setdefault(e['code'], {})
 					task_by_shot_step[e['code']][t['step']] = t
 
-		steps = config_tasks.get_steps3(what, e['projectname'])
+		steps = config_tasks.get_steps(what, e['projectname'])
 		steps = dict((st.code, st) for st in steps)
 
 		def extract_info(task, step):

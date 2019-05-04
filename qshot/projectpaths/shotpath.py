@@ -249,7 +249,7 @@ class ShotPath(Path):
 
 	def all(self, check_exists=False, filepaths=False, folders=True,
 	        force_outputdir=BLAST_TO_OUTPUT, **args):
-		steps = cnft.get_steps3('Shot', self.projectname)
+		steps = cnft.get_steps('Shot', self.projectname)
 		data = odict(shotdir = self)
 
 		for step in steps:
@@ -286,7 +286,7 @@ if __name__=='__main__':
 	sp = ShotPath('sabeltann', 'q001.0_s001.0')
 	print('moviepath:', sp.moviepath('anim'))
 	args = {'layer': 'beauty', 'version': 1, 'ext': 'jpg', 'padding': 5, 'framenum': 1001}
-	SABEL_STEPS = cnft.get_steps3('Shot', 'sabeltann')
+	SABEL_STEPS = cnft.get_steps('Shot', 'sabeltann')
 	for st in SABEL_STEPS:
 		print('{:>13} {}'.format(st, sp.outdir(st, **args)))
 

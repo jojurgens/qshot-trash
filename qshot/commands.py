@@ -144,7 +144,7 @@ def get_task_statuses(projectname, step=''):
 
 def get_asset_steps(projectname):
 	import qshot.config.tasks as config_tasks
-	return config_tasks.get_steps3('Asset', 'knutsen')
+	return config_tasks.get_steps('Asset', 'knutsen')
 
 def find_asset(projectname, assetname, data_only=True):
 	import qshot.api as api

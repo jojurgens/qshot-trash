@@ -285,7 +285,7 @@ def _test_default_files2():
 
 def _demo():
 	import qshot.config.tasks as cnf
-	steps = cnf.get_steps3('Asset', 'sabeltann')
+	steps = cnf.get_steps('Asset', 'sabeltann')
 	for st in steps:
 		print '-'*50
 		print st.name

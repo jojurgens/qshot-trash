@@ -553,7 +553,7 @@ class StatusBarInfo(object):
 		if not entities:
 			return ''
 
-		steps = config_tasks.get_steps3(entities[0]['entity_type'],
+		steps = config_tasks.get_steps(entities[0]['entity_type'],
 		                                entities[0]['projectname'])
 		tasks = {}
 		for step in steps:

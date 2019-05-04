@@ -62,7 +62,7 @@ class SideBar(sidebar.SideBar):
 
 		# ---------------------------------------------------------------------
 		# Step
-		steps3 = config_tasks.get_steps3('Shot', self.config_page['projectname'], playable=True)
+		steps3 = config_tasks.get_steps('Shot', self.config_page['projectname'], playable=True)
 
 		# HACK @049231 - show render step, not light
 		# 2019-01-01 this is still in use

@@ -218,7 +218,7 @@ class TaskFilters(QtGui.QWidget):
 		qshot.RAISE_HELL('TaskFilters.getSettings')
 
 	def getSteps(self):
-		return config_tasks.get_steps3(self.entity_type, self.project['code'])
+		return config_tasks.get_steps(self.entity_type, self.project['code'])
 
 	def _getSettingsData(self):
 		self._log.debug('Get prefs on %s' % self)

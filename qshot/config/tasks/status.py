@@ -61,11 +61,11 @@ class Status(qshot.sdict):
 			# the same name. Otherwise, current status will just get the default
 			# Shotgun task icon
 			## icon qshot.RAISE_HELL('icon path')
-			step = [x for x in cnf_step.get_steps3('Asset', '') if x.code==code]
+			step = [x for x in cnf_step.get_steps('Asset', '') if x.code==code]
 			if not step:
-				step = [x for x in cnf_step.get_steps3('Shot', '') if x.code==code]
+				step = [x for x in cnf_step.get_steps('Shot', '') if x.code==code]
 			if not step:
-				step = [x for x in cnf_step.get_steps3('Sequence', '') if x.code==code]
+				step = [x for x in cnf_step.get_steps('Sequence', '') if x.code==code]
 			if step:
 				self.icon = step[0].icon
 			else:
@@ -92,7 +92,6 @@ class Status(qshot.sdict):
 	def ID(self):
 		qshot.RAISE_HELL('Status.ID')
 		return {'entity_type': self.entity_type, 'code': self.code, 'id': self.id}
-
 
 
 class Statuses(qshot.sdict):
@@ -199,7 +198,7 @@ class GalleryStatuses(Statuses):
 		if not self._inited:
 			self._init()
 		statuses = []
-		for code, name in self._statuses:
+		for code, name, icon in self._statuses:
 			statuses.append(STATUSES.get(code))
 		return statuses
 
@@ -242,7 +241,7 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 
 
 def _get_cached_statuses(entity_type, projectname):
-	from qshot.config.tasks.step import get_steps3
+	from qshot.config.tasks.step import get_steps
 	# NOTE: Status is onl really used on Task? Should we call it Stage elsewhere? Nah
 	if not STATUSES._inited:
 		STATUSES._init()
@@ -269,7 +268,7 @@ def _get_cached_statuses(entity_type, projectname):
 			tm = str(time.time()).split('.')[0]
 			ID = 'DEFAULT %s STATUS - %s' % (entity_type, tm)
 			status_list = [ID, 'wtg', 'rdy']
-			status_list.extend(get_steps3(entity_type, projectname))
+			status_list.extend(get_steps(entity_type, projectname))
 			status_list.extend(['fin', 'omt', 'hld'])
 	# cast entries to Status, and set weight
 	status_list = _map_statuslist(status_list, unique=True)

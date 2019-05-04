@@ -5,7 +5,7 @@ import qshot
 from qshot import Path
 from qshot.lib.qpath.qpath import FILETYPES_IMAGE
 from qshot.config import drives
-from qshot.config.tasks.step import get_steps3
+from qshot.config.tasks.step import get_steps
 
 try:
 	from qshot.programs.maya.scene import MayaScene as _MayaScene
@@ -652,7 +652,7 @@ def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 	#``flatten`` arg will be removed; page.load() is using it
 	import qshot.api.publish
 	if not steps:
-		steps = map(str, get_steps3('Asset', project['code']))
+		steps = map(str, get_steps('Asset', project['code']))
 
 	asspath = assetdir(project, asset)
 	paths = {

@@ -53,7 +53,7 @@ class Window(QtGui.QDialog):
 
 		self.seqs = seqs
 		self.shots = shots
-		self.steps = config_tasks.get_steps3('Shot', self.project['code'], playable=True)
+		self.steps = config_tasks.get_steps('Shot', self.project['code'], playable=True)
 		self.checkBoxes = {}
 
 		self.setWindowTitle(self._windowTitle)
