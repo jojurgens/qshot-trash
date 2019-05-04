@@ -1,5 +1,14 @@
 import datetime as dt
 
+if __name__=='__main__':
+	import imp
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+
+import qshot.config.tasks as config_tasks
+
 
 #FIXME:Should have a 'failing' status or something for jobs w SOME failed frames
 QS_VIEW = 'view'
@@ -84,9 +93,11 @@ class SetRenderStatus(object):
 							# Booff baff bingo?
 							self.update_task('wtg', task, by_status[QB_COMPL],
 							                 dry_run=dry_run, hello=5)
-				else:
-					self.update_task('fuck', task, jobs,
+				elif by_status.get(QB_FAILED) or by_status.get(QB_KILLED):
+					self.update_task('tfix', task, jobs,
 					                 dry_run=dry_run, hello=6)
+				else:
+					sdkweoieiojeojdfjdfjdfjdjdj
 
 	def get_data(self, syncpoint):
 		from qshot.api import db, find
@@ -117,6 +128,7 @@ class SetRenderStatus(object):
 	def is_lower_status(self, projectname, current_status, new_status):
 		statuses = self.get_statuses(projectname)
 		return statuses[current_status].weight <= statuses[new_status].weight
+
 	def update_task(self, value, task, jobs, echo=True, dry_run=False, hello=None):
 		_x_ = (task.status, task.expect, task.code)
 		if self.is_lower_status(task['projectname'], task['status'], value):
@@ -135,7 +147,6 @@ class SetRenderStatus(object):
 			task.setattr('status', value)
 
 	def get_statuses(self, projectname):
-		import qshot.config.tasks as config_tasks
 		if projectname not in self.statuses:
 			statuses = config_tasks.get_statuses('Task', projectname, step='render')
 			statuses = dict(((st.code, st) for st in statuses))
