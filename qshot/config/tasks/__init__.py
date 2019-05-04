@@ -41,10 +41,10 @@ _TASK_STATUS_KNUTSEN, _TASK_STATUS_SOLAN, _STATUS_DEFAULT_SOLAN3
         ),
 
 
-STATUS_CODES_NAMES = [
-    ('wtg',  'Not Ready'),
-    ('hand',  'Handout'),
-    ('rdy',  'Ready'),
+STATUS_CONFIG = [
+    ('wtg',  'Not Ready', 'qicons.qshot.waiting_to_start'),
+    ('hand',  'Handout', 'qicons.qshot.handout'),
+    ('rdy',  'Ready', 'qicons.shotgun.rdy'),
 
 def get_step_icon(step):
 	# This will be deprecated. There is a similarly named function in qshot.icons.getStepIcon()

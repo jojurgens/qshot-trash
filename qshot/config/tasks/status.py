@@ -1,6 +1,6 @@
 __all__ = ['Status', 'Statuses', 'GalleryStatuses', 'get_statuses', 'get_all_statuses',
            'get_status_color', 'get_status_name_icon_weight', 'get_status_groups',
-           'STATUS_GROUPS', 'STATUSES', 'STATUS_CODES_NAMES', 'GALLERY_STATUSES',
+           'STATUS_GROUPS', 'STATUSES', 'GALLERY_STATUSES',
 		   'STATUS_WAITING', 'STATUS_WORKING', 'STATUS_FINAL', 'STATUS_NOT_FINAL']
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -11,13 +11,14 @@ while os.path.basename(x) != 'qshot':
 imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
-from qshot.lib.dicts import sdict, odict
-_ = sdict
+import qshot
 import qshot.icons2 as _qicons
 import qshot._timing as _timing
-from step_status_config import STEP_STATUS_CONFIG, get_step_icon, STATUS_CODES_NAMES
+import step_status_config as stconf
+from step_status_config import STEP_STATUS_CONFIG, get_step_icon
 import step as cnf_step # circular import
 
+_ = qshot.sdict
 NEW_STYLE_STATUSES = False # No idea what this is
 STATUS_WAITING = ['wtg','rdy']
 STATUS_WORKING = ['ip', 'anim_ready', 'tchk', 'tfix', 'rev', 'apr', 'rej']
@@ -40,12 +41,10 @@ STATUS_GROUPS['Not Done']      = (STATUS_GROUPS['Not started'] + STATUS_GROUPS['
                                   + STATUS_GROUPS['Approval'])
 
 
-class Status(sdict):
+class Status(qshot.sdict):
 	entity_type = 'Status'
 	STATUS_IDS = 0
 	def __init__(self, code, name='', weight=None, icon=None, steps=None, unique=False):
-		_status_icons = _qicons.Shotgun().status
-
 		self.code = code
 		self.name = name or code
 		self.progress = None
@@ -56,117 +55,13 @@ class Status(sdict):
 		elif isinstance(icon, basestring) and icon.startswith('qicons'):
 			tokens = icon.split('.')
 			self.icon = getattr(_qicons, tokens[1])['.'.join(tokens[2:])]
-		elif code=='wtg':
-			self.icon = qicons.qshot.waiting_to_start
-		elif code=='hand':
-			self.icon = qicons.qshot.handout
-		elif code=='ip':
-			self.icon = qicons.qshot.sg_ip
-		elif code=='hld':
-			self.icon = qicons.qshot.stop
-		elif code=='smhld':
-			self.icon = qicons.shotgun.hld
-		elif code=='tchk':
-			self.icon = qicons.qshot.techCheck
-		elif code in ('shoot_done','denoised','resized'):
-			self.icon = qicons.qshot.shoot_done
-			self.icon = qicons.icons.very_happy
-			self.icon = qicons.qshot.sg_task
-		#if code=='xsheet':
-		#	self.icon = qicons.filetypes.xml
-		elif code=='view':
-			self.icon = qicons.qshot.view
-		elif code=='tfix':
-			self.icon = qicons.qshot.techFix
-		elif code == 'ign':# ('ign', 'Omit'):
-			self.icon = qicons.shotgun.omt
-		elif code == 'urg':# ('ign', 'Omit'):
-			self.icon = qicons.qshot.urgent
-		elif code=='vwd':
-			self.icon = qicons.qshot.green_check12
-		elif code=='purge':
-			self.icon = qicons.actions.kill
-		elif code=='moved':
-			self.icon = qicons.actions.move_files
-		elif code=='audio_xsheet_error':
-			self.icon = qicons.qshot.audio_error
-		elif code=='audio_error':
-			self.icon = qicons.qshot.audio_skip
-		elif code=='audio_fixed':
-			self.icon = qicons.qshot.audio_fx
-##		elif code=='tv_crowd':
-##			self.icon = qicons.qshot.tv_crowd
-		elif code=='length_change':
-			self.icon = qicons.qshot.shot_length_change
-		elif code=='merge_shots':
-			self.icon = qicons.qshot.shot_merge
-		elif code=='split_shots':
-			self.icon = qicons.qshot.shot_split
-		elif code=='retime':
-			self.icon = qicons.qshot.shot_retime
-		elif code in ('edit_error', 'in_edit'):
-			self.icon = qicons.qshot.edit_error
-		elif code=='conform_error':
-			self.icon = qicons.qshot.conform_error
-		elif code=='conform_error_fixed':
-			self.icon = qicons.qshot.conform_error_fixed
-		elif code in ('cleanup',):
-			self.icon = qicons.qshot.processing
-##		elif code == 'missing':
-##			self.icon = qicons.qshot.movie_missing
-		elif code == 'wish':
-			self.icon = qicons.qshot.wish
-		elif code == 'new':
-			self.icon = qicons.icons.star
-		elif code == 'test':
-			self.icon = qicons.qshot.watermark
-		elif code == 'paused':
-			self.icon = qicons.qshot.paused
-		elif code == 'unknown':
-			self.icon = qicons.icons.questionmark
-		elif code == 'use_cleanup':
-			self.icon = qicons.tasks.cleanup_12
-		elif code == 'deflickered':
-			self.icon = qicons.qshot.focus
-		elif code == 'autocrop':
-			self.icon = qicons.actions.crop_darkbg
-		elif code.lower() == 'design':
-			self.icon = qicons.qshot.design
-		elif code.lower() == 'build':
-			self.icon = qicons.actions.hammer_wrench_20x16
-		elif code.lower() == 'fix':
-			self.icon = qicons.qshot.stop
-		elif code.lower() == 'anim_ready':
-			self.icon = qicons.icons.very_happy
-		elif code.lower() == 'prv_ip':
-			self.icon = qicons.shotgun.prw
-		elif code.lower() == 'prv_fin':
-			self.icon = qicons.shotgun.prw_apr
-		elif code.lower() == 'pend':
-			self.icon = qicons.apps.qube_grey
-		elif code.lower() == 'cloud_pend':
-			self.icon = qicons.qshot.cloud_pend
-		elif code.lower() == 'cloud_run':
-			self.icon = qicons.qshot.cloud_run
-		elif code.lower() == 'started':
-			self.icon = qicons.apps.qube_yellow
-		elif code.lower() == 'run':
-			self.icon = qicons.apps.qube
-		elif code.lower() == 'redo':
-			self.icon = qicons.actions.redo_red
-		elif code.lower() == 'unread': # note
-			self.icon = qicons.icons.star
-		elif code.lower() == 'unread': # note
-			self.icon = qicons.icons.star
-		elif code.lower() == 'read': # note
-			self.icon = qicons.shotgun.rdy
-		elif code.lower() == 'closed': # note
-			self.icon = qicons.actions.lock
 		else:
-			self.icon = icon or _status_icons(code)
-
-		if 'grey_16' in self.icon:
-			# ugly hack for using steps as statuses - eg Model status on Asset
+			# No icon defined. Usually, tasks have a lot of specific statuses,
+			# whereas shots, assets, etc have statuses which correspond with
+			# the various task steps. So, first see if there's a step icon with
+			# the same name. Otherwise, current status will just get the default
+			# Shotgun task icon
+			## icon qshot.RAISE_HELL('icon path')
 			step = [x for x in cnf_step.get_steps3('Asset', '') if x.code==code]
 			if not step:
 				step = [x for x in cnf_step.get_steps3('Shot', '') if x.code==code]
@@ -174,9 +69,8 @@ class Status(sdict):
 				step = [x for x in cnf_step.get_steps3('Sequence', '') if x.code==code]
 			if step:
 				self.icon = step[0].icon
-
-		if not self.icon:
-			self.icon = _qicons.gui.transparent
+			else:
+				self.icon = _qicons.shotgun.Task
 
 		self.steps = steps
 		self.weight = weight
@@ -212,11 +106,12 @@ class Status(sdict):
 
 	@property
 	def ID(self):
+		qshot.RAISE_HELL('Status.ID')
 		return {'entity_type': self.entity_type, 'code': self.code, 'id': self.id}
 
 
 
-class Statuses(sdict):
+class Statuses(qshot.sdict):
 	class _NoneStatus(object):
 		code = None
 		name = None
@@ -249,7 +144,7 @@ class Statuses(sdict):
 		return key in self.__dict__
 
 	def _default_statuses(self):
-		return STATUS_CODES_NAMES
+		return stconf.STATUS_CONFIG
 
 	def _init(self):
 		statuses = self._default_statuses()
@@ -313,7 +208,7 @@ class GalleryStatuses(Statuses):
 		            'apr',
 		            'rej',
 		            'ign']
-		statuses = [x for x in STATUS_CODES_NAMES if x[0] in statuses]
+		statuses = [x for x in stconf.STATUS_CONFIG if x[0] in statuses]
 		return statuses
 
 	def statuses(self):
@@ -394,7 +289,7 @@ def _get_cached_statuses(entity_type, projectname):
 			status_list.extend(['fin', 'omt', 'hld'])
 	# cast entries to Status, and set weight
 	status_list = _map_statuslist(status_list, unique=True)
-	cached_statuses.setdefault(projectname, sdict())
+	cached_statuses.setdefault(projectname, qshot.sdict())
 	cached_statuses[projectname][entity_type] = status_list
 	return status_list
 

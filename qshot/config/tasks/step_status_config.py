@@ -188,7 +188,7 @@ del(prj, _STATUS_DEFAULT)
 #-------------------------------------------------------------------------------
 
 
-STATUS_CODES_NAMES = [
+STATUS_CONFIG = [
     ('wtg',        'Not Ready',           'qicons.qshot.waiting_to_start'),
     ('hand',       'Handout',             'qicons.qshot.handout'),
     ('rdy',        'Ready',               'qicons.shotgun.rdy'),
