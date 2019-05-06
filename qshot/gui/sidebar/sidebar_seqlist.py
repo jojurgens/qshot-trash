@@ -408,7 +408,7 @@ class SeqListWidget(QtGui.QListWidget):
 		self._log.debug('')
 		super(SeqListWidget, self).selectionChanged(*x)
 		if QtGui.QApplication.instance().mouseButtons()==Qt.LeftButton:
-			# Left mouse button is still down, whichmeans that user is probably
+			# Left mouse button is still down, which means that user is probably
 			# drag selecting, so don't emit anything
 			return
 		slected = self.selectedEntities()
@@ -478,7 +478,7 @@ class SeqListWidget(QtGui.QListWidget):
 				item.setIcon(config_tasks.STATUSES.get(status).icon.QIcon)
 
 			self.items.append(item)
-			
+
 			text = self.displayText(seq)
 			self.item(i).setText(text)
 

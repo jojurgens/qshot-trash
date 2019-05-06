@@ -215,12 +215,12 @@ def get_seqnames(project, title=True, status=True, task_status='',
 
 	if show_omit:
 		seq_query = Q.find_columns(fields,
-	                       [Q.projectname==projectname, Q.exclude_omit()],
-	                       return_query=True)
+		                           Q.projectname==projectname,
+		                           return_query=True)
 	else:
 		seq_query = Q.find_columns(fields,
-	                       [Q.projectname==projectname],
-	                       return_query=True)
+		                           [Q.projectname==projectname, Q.exclude_omit()],
+		                           return_query=True)
 	connection = db.ConnectionWrapper(auto_close=False)
 	seqs = connection.execute(seq_query,
 	                          query_name = 'q::reader.get_seqnames')
