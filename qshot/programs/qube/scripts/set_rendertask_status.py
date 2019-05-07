@@ -1,3 +1,4 @@
+# -*- coding: utf-8-*-
 import datetime as dt
 
 if __name__=='__main__':
@@ -17,6 +18,7 @@ QS_START= 'started'
 QS_RUN = 'run'
 
 QB_RUN = 'running'
+QB_BLOCK = 'blocked'
 QB_PEND = 'pending'
 QB_COMPL = 'complete'
 QB_KILLED = 'killed'
@@ -32,6 +34,7 @@ class SetRenderStatus(object):
 		self.result = []
 		self.ignore = []
 		self.statuses = {}
+		self.resolved = []
 		self.renderjobs, self.taskdict, self.syncpoint = renderjobs, taskdict, syncpoint
 
 	def run(self, dry_run=False):
@@ -43,37 +46,73 @@ class SetRenderStatus(object):
 			task = taskdict[key] # Qshot render task
 			jobs = renderjobs.get(key) # Qube job
 
+			if task['code'] in self.resolved:
+				continue
+			if not jobs:
+				# Only have jobs for other steps, not this one
+				continue
+			if all([j['status']=='blocked' for j in jobs]):
+				# From chat (sorry, Cedric):
+				# Når jobber er blocka i Qube (gule) så kan det være fordi en ass
+				# står i kø, eller fordi user har blocka jobben. Skal man da sette
+				# task til Qube Pending eller bare ignorere inntil ass er done
+				# og jobben unblockes
+				# Kan fort bli mange jobber som vises som pending mens de EGENTLIG
+				# bare er gamle blocka drittjobber - så foreløbig kjører jeg at det
+				# er først når Arnold jobben er unblocked at task settes til pending
+				continue
+
+			print('\n'+task['code'])
+
 			if jobs:
 				# by_status: jobs that have been updated since syncpoint for
 				# one particular shot/rendertype (preview or render), keyed
 				# by type and Qube status
 				by_status = dict((j['status'],[]) for j in jobs)
+
+				# HMMM: If we have some that are blocked and some that are running,
+				# we only really need to parse the running jobs
+				##if QB_RUN in by_status:
+				##	for k in (QB_BLOCK, QB_PEND, QB_
+				if by_status.keys()==['blocked']:
+					continue
+				jobs # set debug breakpoint here
 				for j in jobs:
 					by_status[j['status']].append(j)
-				print('\n'.join(['{rendertype:>15} {id} {status:>10} - {name}'.format(**j)
-				                 for j in  by_status[j['status']]]))
+
+				for st in (QB_BLOCK, QB_PEND, QB_RUN, QB_COMPL):
+					if st in by_status:
+						print('\n'.join([('{rendertype:>15} {id} - '
+							              "{status}/{tstatus} ({name})").format(tstatus=task['status'] or 'None', **j)
+							             for j in by_status[st]]))
+
 				del j, key
+				if task['code'] in ('q007.0_s015.0_preview', 'q007.0_s015.0_preview'):
+					task # set debug breakpoint here
+
 				if by_status.get(QB_RUN):
-					# Running job - set Qshot status to 'run'
+					# Any of the jobs have status running, so set Qshot status to 'run'
 					self.update_task(QS_RUN, task, by_status[QB_RUN],
 					                 dry_run=dry_run, hello=1)
+
 				elif by_status.get(QB_PEND):
 					if any([j.get(QB_COMPL) for j in by_status[QB_PEND]]):
 						# Pending job, but with completed frames
-						#Set Qshot status to 'started'
+						# Set Qshot status to 'started'
 						self.update_task(QS_START, task, by_status[QB_PEND],
 						                 dry_run=dry_run, hello=2)
 					else:
 						# Pending job with no completed frames - set Qshot status to 'pending'
 						self.update_task(QS_PEND, task, by_status[QB_PEND],
 						                 dry_run=dry_run, hello=3)
+
 				elif by_status.get(QB_COMPL):
-					# complete > view
-					# ['wtg', 'rdy', 'urg', 'ip', 'smhld', QS_VIEW, 'rev', 'apr', 'rej', 'tchk', 'tfix', 'fin', 'omt']
-					if task['status'] in [QS_PEND, QS_START, QS_RUN]:
+					# Set complete jobs to view, if this'n that
+					## ['wtg', 'rdy', 'urg', 'ip', 'smhld', QS_VIEW, 'rev', 'apr', 'rej', 'tchk', 'tfix', 'fin', 'omt']
+					if task['status'] in ['', None, 'wtg', 'rdy', 'urg', 'ip', QS_PEND, QS_START, QS_RUN]:
 						ok = False
 						for j in by_status[QB_COMPL]:
-							if j['timecomplete'] > self.syncpoint:
+							if not ok and j['timecomplete'] > self.syncpoint:
 								# Jobs have completed since last syncpoint.
 								# Unless it's been too long since the last sync,
 								# we will set the task status to View
@@ -96,11 +135,15 @@ class SetRenderStatus(object):
 							# Booff baff bingo?
 							self.update_task('wtg', task, by_status[QB_COMPL],
 							                 dry_run=dry_run, hello=5)
+
 				elif by_status.get(QB_FAILED) or by_status.get(QB_KILLED):
 					self.update_task('tfix', task, jobs,
 					                 dry_run=dry_run, hello=6)
 				else:
-					sdkweoieiojeojdfjdfjdfjdjdj
+					print('Nothing to do here')
+
+		if not dry_run:
+			self.taskdict.values()[0].commit()
 
 	def get_data(self, syncpoint):
 		from qshot.api import db, find
@@ -111,7 +154,8 @@ class SetRenderStatus(object):
 			                   "    OR timesubmit > '{0}'"
 			                   "    OR timecomplete > '{0}')"
 			                   " AND rendertype LIKE 'render%%'"
-			                   " ORDER BY id").format(syncpoint)
+			                   " ORDER BY id").format(syncpoint.strftime('%Y-%m-%d %H:%M:%S'))
+
 		renderjobs = db.execute(renderjobs_querystr)
 		shot_ids = [x['shot_id'] for x in renderjobs]
 
@@ -128,24 +172,30 @@ class SetRenderStatus(object):
 			renderjobs2[key].append(job)
 		return renderjobs2, taskdict
 
-	def is_lower_status(self, projectname, current_status, new_status):
-		statuses = self.get_statuses(projectname)
-		return statuses[current_status].weight <= statuses[new_status].weight
+	def _new_status_lower_than_current(self, task, new_status):
+		if not task['status']:
+			return True
+		statuses = self.get_statuses(task['projectname'])
+		old = statuses[task['status']]
+		new = statuses[new_status]
+		##print('old:%s/%s, new: %s/%s - result: %s'
+		##      % (old.code, old.weight, new.code, new.weight, old.weight <= new.weight))
+		return old.weight <= new.weight
 
-	def update_task(self, value, task, jobs, echo=True, dry_run=True, hello=None):
-		_x_ = (task.status, task.expect, task.code)
-		if self.is_lower_status(task['projectname'], task['status'], value):
+	def update_task(self, value, task, jobs, echo=True, dry_run=False, hello=None):
+		if not self._new_status_lower_than_current(task, value):
 			self.ignore.append([task, jobs, value])
 			return
 		self.result.append([task, jobs, value])
 		ljust = max([len(t['code']) for t in self.taskdict.values()])
 		if echo:
-			message = ('{code}.status = {old} > {new} - jobs: {jobs})'
+			message = ("    * SET {code} '{old}' > '{new}' - jobs: {jobs}) *"
 			           .format(code = str(task['code']).rjust(ljust+2),
 			                   old = task['status'],
 			                   new = value,
 			                   jobs = ['{name}/{status}'.format(**x) for x in jobs]))
-			print message
+			print(message)
+		self.resolved.append(task['code'])
 		if not dry_run:
 			task.setattr('status', value)
 
@@ -158,6 +208,6 @@ class SetRenderStatus(object):
 
 
 if __name__=='__main__':
-	syncpoint = "2019-05-01 00:00:00"
+	syncpoint = dt.datetime(2019, 5, 7, 0, 0, 1)
 	statussetter = SetRenderStatus(syncpoint)
 	statussetter.run()
