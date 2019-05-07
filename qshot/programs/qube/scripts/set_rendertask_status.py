@@ -87,7 +87,8 @@ class SetRenderStatus(object):
 							             for j in by_status[st]]))
 
 				del j, key
-				if task['code'] in ('q007.0_s015.0_preview', 'q007.0_s015.0_preview'):
+
+				if 'q044.0_s006.0' in task['code']:# in ('q044.0_s006.0'):
 					task # set debug breakpoint here
 
 				if by_status.get(QB_RUN):
@@ -166,7 +167,9 @@ class SetRenderStatus(object):
 		renderjobs2 = {}
 		for job in renderjobs:
 			key = ((job['shot_id'], 'preview')
-				   if 'preview' in job['rendertype']
+				   if ('preview' in job['rendertype']
+			           or 'main still' in job['name']
+			           or 'preview' in job['name'])
 				   else (job['shot_id'], 'render'))
 			renderjobs2.setdefault(key, [])
 			renderjobs2[key].append(job)
@@ -208,6 +211,6 @@ class SetRenderStatus(object):
 
 
 if __name__=='__main__':
-	syncpoint = dt.datetime(2019, 5, 7, 0, 0, 1)
+	syncpoint = dt.datetime(2019, 5, 6, 0, 0, 1)
 	statussetter = SetRenderStatus(syncpoint)
 	statussetter.run()

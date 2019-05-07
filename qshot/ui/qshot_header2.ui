@@ -5194,7 +5194,9 @@ color: rgb(139, 139, 139); background-color:rgb(55,55,55)
    </property>
   </action>
  </widget>
- <resources/>
+ <resources>
+  <include location="icons/qrc.qrc"/>
+ </resources>
  <connections>
   <connection>
    <sender>window_closeButton</sender>
