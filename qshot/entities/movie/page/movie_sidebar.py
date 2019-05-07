@@ -22,7 +22,7 @@ class SideBar(shot_sidebar.SideBar):
 		bx18['seqlist'] = {'boxClass': sb.Box_SeqList,
 		                   'boxTitle': 'Sequence'}
 
-		steps3 = config_tasks.get_steps3('Shot', self.config_page['projectname'], playable=True)
+		steps3 = config_tasks.get_steps('Shot', self.config_page['projectname'], playable=True)
 		if self.config_page['project']['code'] == 'solan2':
 			steps3 = [(st.name, st.icon) for st in steps3 if st.code in ('animatic','shoot','comp')]
 		else:

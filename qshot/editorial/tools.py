@@ -1,3 +1,6 @@
+import qshot
+from qshot import Path
+import qshot.api as api
 
 def find_duplicates(shotlist):
 	"""
@@ -19,3 +22,29 @@ def find_duplicates(shotlist):
 	if duplicates:
 		raise Exception('duplicate shots')
 	return by_startframe
+
+def check_cut_duration(projectname):
+	"""Print shots where (cut_out - cut_in + 1) doesn't match cut_duration"""
+	shots = api.find('Shot',
+	                 [['seqname','is_not', ['q100.0','q200.0','q300.0']]],
+	                  project=projectname,
+	                  query_name='q::check_cut_duration')
+	for s in shots:
+		isinstance(s, api.ShotEntity)
+		if s.cut_duration != (s.cut_out - s.cut_in + 1):
+			print s, s.cut_duration, (s.cut_out - s.cut_in + 1)
+
+##def check_shot_version_difference(projectname):
+##	"""Print shots where shot and version length don't match"""
+##	shots = api.find('Shot',
+##	                 [['seqname','is_not', ['q100.0','q200.0','q300.0']]],
+##	                  project=projectname,
+##	                  query_name='q::check_shot_version_difference')
+##	shots.fetch_master_versions()
+##
+##	for s in shots: # s=shots[0]; v=s.version_latest
+##		v = s.version_latest
+##		if v.step != 'animatic':
+##			diff = v.length - s.cut_duration
+##			if diff > 30:
+##				print s.code, 'shot/take: %s/%s - diff: %s' % (s.cut_duration, v.length, diff)

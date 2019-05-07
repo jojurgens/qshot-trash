@@ -1,5 +1,5 @@
 import os
-from qshot import sdict
+import beta as _beta
 
 _CHECK_DB_STUFF = {
 
@@ -11,10 +11,21 @@ link_asset_shot = ['big_buck_bunny', 'dmt', 'knerten_02', 'sabeltann', 'knutsen2
                    'hakkebakke_purgatory','elias']
 link_asset_seq = ['knutsen','elias', 'kutoppen','qshot_test_project']
 
-has_takes = ['solan', 'solan2', 'solan3', 'knerten4',
-             'hakkebakke_pilot', 'hakkebakke']
+has_takes = ['solan', 'solan2', 'solan3', 'knerten4', 'knerten5',
+             'hakkebakke_pilot', 'hakkebakke', 'goretex_lucywalker',
+             'hakkebakke_purgatory', 'solan3_purgatory']
 
-has_render = ['solan3','kutoppen']
+has_render = ['solan3', 'kutoppen', 'sabeltann', 'knerten5']
+
+if _beta.PLAYLISTS:
+	has_review = ['sabeltann', 'qshot_test_project', 'big_buck_bunny', 'knerten5', 'knutsen2']
+else:
+	has_review = []
+
+if _beta.CUTLISTS:
+	has_cutlists = ['sabeltann', 'qshot_test_project', 'big_buck_bunny', 'knerten5', 'knutsen2']
+else:
+	has_cutlists = []
 
 def show_movie_panel(pagetype, projectname):
 	if pagetype == 'Movie':

@@ -516,7 +516,8 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		self._log.debug('')
 		super(QshotWindow, self).showEvent(event)
 		if not self._shown:
-			# silly hack shit
+			# Silly hack shit - old fix to force Qt to display gui elements
+			# correctly. Probably not needed any more
 			width, height = self.width(), self.height()
 			self.resize(width, height-1)
 			qshot.startup.check_drive_mapping(self)
@@ -736,7 +737,7 @@ class PageLoader(object):
 		w.project = project
 
 		w.gui._update_projectbutton(project)
-		w.gui.projectChanged(project['code'])
+		w.gui.projectBar.projectChanged(project['code'])
 
 		if setPage:
 			#self._log.debug('call self._page().setPage(%s, %s)' % (project['code'], currentPage.page_type))
@@ -761,10 +762,14 @@ class PageLoader(object):
 	             newStyleCustomPage2017=False, **kwargs):
 		self._log.info('%s, %s' % (pageType, unicode(project)))
 
+		if pageType=='PlayItem':
+			pageType = 'Playlist' # PlayList/PlayItem hack #93810
+
 		if caller=='PagesMenu':
-			self.w.gui.setCheckedLink('Pages', True)
+			self.w.gui.projectBar.setCheckedLink('Pages', True)
 		else:
-			self.w.gui.setCheckedLink(pageType, True)
+			self.w.gui.projectBar.setCheckedLink(pageType, True)
+
 		if project is None:
 			# TODO: When adding standalone pages, project should be set to False
 			project = self.w.project
@@ -825,7 +830,7 @@ class PageLoader(object):
 				if page=='Task':
 					page = 'MyTasks' # hahaha
 
-			if page in ('emptyWidget', 'PlayItem', None, ''):
+			if page in ('emptyWidget', None, ''):
 				page = 'Help'
 			self._log.debug('set initial page: %s' % page)
 			self._setPage(page)

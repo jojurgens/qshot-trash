@@ -62,7 +62,7 @@ class SideBar(sidebar.SideBar):
 
 		# ---------------------------------------------------------------------
 		# Step
-		steps3 = config_tasks.get_steps3('Shot', self.config_page['projectname'], playable=True)
+		steps3 = config_tasks.get_steps('Shot', self.config_page['projectname'], playable=True)
 
 		# HACK @049231 - show render step, not light
 		# 2019-01-01 this is still in use
@@ -137,17 +137,7 @@ class SideBar(sidebar.SideBar):
 		    'boxSuper': 'ListFilterBox'
 		}
 
-		# ---------------------------------------------------------------------
-
-		boxCollapse = self.sideBarPrefs.get(c.sidebar_boxCollapsed, [])
-		for code, conf in bx18.items():
-			conf['boxCode'] = code
-			conf['boxCollapse'] = code in boxCollapse
-			if conf.get('boxSuper') == 'ListFilterBox':
-				conf.setdefault('boxTitle', code.capitalize())
-				conf.setdefault('objectName', self.objectName()+'/box/'+code)
-				conf.setdefault('setHeightFromItemCount', True)
-				conf.setdefault('setHeightFromItemCount', True)
+		self.setBoxDefaults(bx18)
 		return bx18
 
 	def _boxConf2018_layers(self, steps3):

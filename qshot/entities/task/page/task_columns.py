@@ -171,7 +171,7 @@ class TaskStepColumn(qgrid_columns.Column):
 
 	def _getStep(self, entity_type, step):
 		if entity_type not in self._steps_by_entity_type:
-			steps = config_tasks.get_steps3(entity_type)
+			steps = config_tasks.get_steps(entity_type)
 			self._steps_by_entity_type[entity_type] = dict((st.code, st) for st in steps)
 		steps = self._steps_by_entity_type[entity_type]
 

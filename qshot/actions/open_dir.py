@@ -10,6 +10,7 @@ import bloody_mess
 def open_dir(app, window, page, entities, selected_task_step=''): # app/gui dependent
 
 	entity_type = api.get_entity_type(entities)
+	paths = []
 
 	if entity_type in ('Shot', 'Version','Cut'):
 		if entity_type == 'Shot' \
@@ -39,19 +40,25 @@ def open_dir(app, window, page, entities, selected_task_step=''): # app/gui depe
 		return
 
 	if entity_type == 'Sequence':
-		paths = []
 		for e in entities:
 			paths.append('%s/footage/%s' % (e['project']['path_root'],
 		                                    e['code']))
 
 	elif entity_type == 'Take':
-		import qshot
-		import qshot.programs.dragon.paths as dragon_paths
-		paths = []
-		for e in entities:
-			takedata = qshot.core.compatibility.entity_dict(e)
-			takedir = dragon_paths.get_paths(**takedata)['take_dir']
-			paths.append(takedir)
+		if entities[0]['project']['technique'] == 'Stop Motion':
+			import qshot
+			import qshot.programs.dragon.paths as dragon_paths
+			for e in entities:
+				takedata = qshot.core.compatibility.entity_dict(e)
+				takedir = dragon_paths.get_paths(**takedata)['take_dir']
+				paths.append(takedir)
+		else:
+			import qshot.projectpaths.version_path as version_path
+			for e in entities:
+				version = e.get('version_latest')
+				if version not in (None, '', 'deferred_load'):
+					paths.append(version_path.get_path(version).parent)
+
 
 	elif (entity_type == 'Asset'
           or entity_type=='Task' and entities[0]['link_type']=='Asset'):

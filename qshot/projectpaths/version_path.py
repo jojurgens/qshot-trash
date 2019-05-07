@@ -59,7 +59,6 @@ def get_path(version, fullres=False,
 		if path.startswith('\\') or path.startswith('//'):
 			path = ntpath.normpath(path)
 
-
 	# Add filetype to path. This only works when given path is a properly formatted
 	# version path template - eg 's001.%01d.%s'
 	filetypes = version['_filetypes'].split(',')
@@ -117,6 +116,13 @@ def get_path(version, fullres=False,
 
 
 if __name__=='__main__':
+	knerten_version = {
+	    '_filetypes': u'exr,png',
+	    'path_base': u'animasjon/A005C039_180822_R0QR/727/A005C039_180822_R0QR.%07d.%s',
+	    'path_root': u'N:/knerten5/transfer/toQ/storyline/20190412/plates/PNG',
+	    'project_id': 1006L
+	}
+	get_path(knerten_version)
 	prj = {'path_root': 'X:/movie'}
 	for root, base in [('N:/movie', 'versions/s001.%01d.%s'),
 	                   ('N:/movie', 'versions\\\\s001.%02d.%s'),

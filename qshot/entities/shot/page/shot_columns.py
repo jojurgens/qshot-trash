@@ -1,6 +1,3 @@
-
-edit = True#'jj' in __file__
-_MAYA = False#'maya' in sys.executable
 import qshot
 from qshot import constants as c
 import qshot.qgrid2.columns as qgrid_columns
@@ -19,7 +16,9 @@ from qshot.config._stupid_gui_config import look
 import qshot.gui.columns.entity_columns as entity_columns
 from qshot.api import ColumnSchemaCache
 
-_EDIT = qshot.USERNAME.lower() in ('carl','arnfinn','jo','joju')
+_EDIT = qshot.USERNAME.lower() in ('carl','arnfinn','jo')
+_MAYA = False#'maya' in sys.executable
+
 
 WORDWRAP = True
 
@@ -29,6 +28,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 	def getColumnsData(self):
 		projectname, gridConfig = self.PROJECTNAME_SERIOUSLY, self.gridConfig
 		SM = 'solan' in projectname or 'hakkebakke' in projectname
+		K5 = projectname=='knerten5'
 		showComments = dconf.grid_shot__show_sm_notes.getbool(projectname)
 
 		_audit_column = {'hidden': True,
@@ -63,61 +63,28 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    tagEditor.TagColumn('vfx_tags', nicename='Vfx Tags',
 		                        hidden=True, private=not SM,
 		                        editable=False),
-		    tagEditor.AssetColumn(editable=False),
+		    tagEditor.AssetColumn(editable=False, hidden=K5),
 
 			('set',         'Set',          'str',  False,      {'private': not dconf.grid_shot__show_set.getbool(projectname),
 		                                                         'textColor': Color2(look.colors.asset.set2) if SM else None}),
-			('location',    'Location',     'str',  True,       {'hidden': not SM,
-		                                                         'private': SM,
-		                                                         'multiEdit': True}),
-		    ('cut_duration',  'Frames',    'int',      True,    {'align': 'right',
-		                                                         'hidden': True,
-		                                                         'columnGroup': 'Editorial'}),
-		    ('seconds',     'Seconds',      'str',  False,      {'hidden': True,
-		                                                         'align': 'right',
-		                                                         'dataSetter': editorial_columns.dataSetter_seconds,
-		                                                         'columnGroup': 'Editorial'}),
 
-		    editorial_columns.EditSummaryColumn(columnGroup='Editorial'),
+			('location',    ('Location' if SM else 'Cut Name'),
+		     'str',  True,
+		     {'hidden': not SM and not K5,
+		      'private': not SM and not K5,
+		      'multiEdit': True}),
 
-		    ('cut_in',      '',             'int',  True,   {'hidden': not _MAYA,
-		                                                     'columnGroup': 'Editorial'}),
-		    ('cut_out',     '',             'int',  True,   {'hidden': not _MAYA,
-		                                                     'columnGroup': 'Editorial'}),
-		    editorial_columns.TimeCodeColumn('cut_in_tc',   editable=False, columnGroup='Editorial', hidden=not _MAYA),
-		    editorial_columns.TimeCodeColumn('cut_out_tc',  editable=False, columnGroup='Editorial', hidden=not _MAYA),
-
-		    ('edit_in',     '',             'int',  True,   {'hidden': not _MAYA,
-		                                                     'columnGroup': 'Editorial'}),
-		    ('edit_out',    '',             'int',  True,   {'hidden': not _MAYA,
-		                                                     'columnGroup': 'Editorial'}),
-		    editorial_columns.TimeCodeColumn('edit_in_tc',  editable=False, columnGroup='Editorial', hidden=not _MAYA),
-		    editorial_columns.TimeCodeColumn('edit_out_tc', editable=False, columnGroup='Editorial', hidden=not _MAYA),
-
-		    ('play_in',     'Play In',      'int',   True,  {'align': 'right',
-		                                                     'hideZero': True,
-		                                                     'columnGroup': 'Editorial',
-		                                                     'private': not SM}),
-		    ('play_out',      'Play Out',   'int',  True,   {'align': 'right',
-		                                                     'hideZero': True,
-		                                                     'columnGroup': 'Editorial',
-		                                                     'private': not SM}),
+		    # Editorial columns will be inserted here
 		    ##('rotate', '', 'int', True, {'hidden': True, 'private': not SM, 'hideZero': True, 'columnGroup': 'Editorial'}),
-		    path_columns.PathColumn('audio', columnGroup='Editorial', hidden=True),
-		   ## ('audio',         '',         'str',       True,    {'wordwrap': 1,
-		   ##                                                      'hidden':True,
-		   ##                                                      'showCellTooltip': True,
-		   ##                                                      'columnGroup': 'Editorial'}),
-		    ('audio_offset',      '',       'int',  True,    {'hidden':True,
-		                                                      'columnGroup': 'Editorial'}),
-		    ('description',     '',         'str',  edit,   {'hidden': not dconf.grid_shot__show_description.getbool(projectname),
+
+		    ('description',     '',          'str', True,   {'hidden': not dconf.grid_shot__show_description.getbool(projectname),
 		                                                     'wordwrap': True,
 		                                                     'showCellTooltip': True}),
-		    ('sm_notes',     'Comments',    'str',  edit,   {'hidden': not showComments,
+		    ('sm_notes',     'Comments',    'str',  True,   {'hidden': not showComments,
 		                                                     'private': not showComments,
 		                                                     'wordwrap': True,
 		                                                     'showCellTooltip': True}),
-		    ('sm_anim',     'Anim Comments','str',  edit,   {'hidden': not showComments,
+		    ('sm_anim',     'Anim Comments','str',  True,   {'hidden': not showComments,
 		                                                     'private': not showComments,
 		                                                     'wordwrap':  False,
 		                                                     'wordwrap': True,
@@ -135,6 +102,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('project_id',     '',          'int',      _EDIT,  _audit_column),
 		    ('_thumbnail',     'Thumbnail Text','str',  True,   _audit_column),
 			]
+
+		# Insert editorial columns. For now, Review inherits this class and uses those columns as well
+		self._addEditorialColumns(insertAfter='location')
 
 		if CONFIG.VERSIONS_IN_SHOTLIST:
 			grey = Color2('#BAA793')
@@ -174,17 +144,13 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			index = [i for i,x in enumerate(self._columns_config)
 				     if isinstance(x, (list, tuple)) and x[0] == 'time_of_day']
 			index = index[0] + 1
-			self._columns_config.insert(index, ('sec_per_day', 'Anim Sec/Day', 'float', True,
-				                                {'hidden': False, 'columnGroup': 'Schedule'}))
+			self._columns_config.insert(index, ('sec_per_day', 'Anim Sec/Day', 'float', True, {})) # 'columnGroup': 'Schedule',
 
 			self._columns_config.insert(index, ('priority', '', 'int', True,
-				                                {'hidden': False, 'columnGroup': 'Schedule',
-			                                     'cellDelegateClass': entity_columns.PriorityDelegate}))
+				                                {'cellDelegateClass': entity_columns.PriorityDelegate})) # 'columnGroup': 'Schedule',
 
 			self._columns_config.insert(index+1, ('anim_days', '', 'float', False,
-				                                  {'hidden': False,
-	                                               'dataSetter': self.dataSetter_anim_days,
-				                                   'columnGroup': 'Schedule'}))
+				                                  {'dataSetter': self.dataSetter_anim_days})) # 'columnGroup': 'Schedule',
 
 			# sm_anim is used for Rv comment, which ended up never being used
 			## index = [i for i,x in enumerate(self._columns_config)
@@ -224,6 +190,89 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				self._columns_config.insert(insertIndex, entry)
 			insertIndex += 1
 
+	def _addEditorialColumns(self, insertAfter='', insertBefore='',
+	                         cut=True, edit=True, play=False, source=False, audio=True,
+	                         visible=None):
+		SM = 'solan' in self.PROJECTNAME_SERIOUSLY or 'hakkebakke' in self.PROJECTNAME_SERIOUSLY
+		visible = visible or []
+		columns = [
+		    ('cut_duration',  'Frames',    'int',      True,    {'align': 'right',
+		                                                         'hidden': True}),
+		    ('seconds',     'Seconds',      'str',  False,      {'hidden': True,
+		                                                         'align': 'right',
+		                                                         'dataSetter': editorial_columns.dataSetter_seconds}),
+
+		    editorial_columns.EditSummaryColumn()
+		]
+
+		if cut:
+			columns.extend([
+			    ('cut_in',      '',             'int',  True,   {'hidden': not _MAYA,
+			                                                     ##'cellClass': qgrid_entities.IntCell
+			                                                     }),
+			    ('cut_out',     '',             'int',  True,   {'hidden': not _MAYA,
+			                                                     ##'cellClass': qgrid_entities.IntCell
+			                                                     }),
+			    editorial_columns.TimeCodeColumn('cut_in_tc',   editable=False,
+			                                     hidden='cut_in_tc' not in visible),
+			    editorial_columns.TimeCodeColumn('cut_out_tc',  editable=False,
+			                                     hidden='cut_out_tc' not in visible),
+			])
+
+		if edit:
+			columns.extend([
+			    ('edit_in',     '',             'int',  True,   {'hidden': not _MAYA,
+			                                                     ##'cellClass': qgrid_entities.IntCell
+			                                                     }),
+			    ('edit_out',    '',             'int',  True,   {'hidden': not _MAYA,
+			                                                     ##'cellClass': qgrid_entities.IntCell
+			                                                     }),
+			    editorial_columns.TimeCodeColumn('edit_in_tc',  editable=False,
+			                                     hidden='edit_in_tc'  not in visible),
+			    editorial_columns.TimeCodeColumn('edit_out_tc', editable=False,
+			                                     hidden='edit_out_tc' not in visible),
+			])
+
+		if source:
+			columns.extend([
+			    ('source_in',     '',             'int',  True,   {'hidden': True,
+			                                                     ##'cellClass': qgrid_entities.IntCell
+			                                                     }),
+			    ('source_out',    '',             'int',  True,   {'hidden': True,
+			                                                     ##'cellClass': qgrid_entities.IntCell
+			                                                     }),
+			    editorial_columns.TimeCodeColumn(code='source_in_tc',
+			                                     hidden='source_in_tc'  not in visible),
+			    editorial_columns.TimeCodeColumn('source_out_tc',
+			                                     hidden='source_out_tc' not in visible),
+			])
+
+		if play:
+			columns.extend([
+			    ('play_in',     'Play In',      'int',   True,  {'align': 'right',
+			                                                     'hideZero': True,
+			                                                     'private': not SM}),
+			    ('play_out',      'Play Out',   'int',  True,   {'align': 'right',
+			                                                     'hideZero': True,
+			                                                     'private': not SM})
+			    ])
+		if audio:
+			columns.extend([
+			    path_columns.PathColumn('audio',  hidden='audio' not in visible),
+			    ('audio_offset',      '',       'int',  True,    {'hidden': True})
+			])
+
+		for c in columns:
+			if isinstance(c, (list, tuple)):
+				if c[0] in visible:
+					c[-1]['hidden'] = False
+				c[-1]['columnGroup'] = 'Editorial'
+			else:
+				c.columnGroup = 'Editorial'
+
+		if insertBefore or insertAfter:
+			self.insertColumns(columns, insertBefore, insertAfter)
+		return columns
 	def _addStuffLast(self):
 		if self.PROJECTNAME_SERIOUSLY == 'elias':
 			# woohoo, just trying this new way out
@@ -300,8 +349,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 	def insert_task_columns(self, insert_after): # move to super
 		projectname = self.project['code']
 		steps = config_tasks.get_steps('Shot', projectname)
-		i = [i for i,x in enumerate(self._columns_config) \
-		     if isinstance(x, (list, tuple)) and x[0]==insert_after][0]
+		for i, x in enumerate(self._columns_config):
+			if isinstance(x, (list, tuple)):
+				if x[0]==insert_after:
+					break
+			elif x.code==insert_after:
+				break
 
 		for y, step in enumerate(steps):
 			if step in ('animatic','resize','denoise','offline'):
@@ -309,7 +362,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			i += 1
 			width = 66
 			if (projectname=='knutsen' and step=='block')\
-			   or (projectname=='knerten4' and step in ['animatic', 'editorial', 'shoot',])\
+			   or (projectname.startswith('knerten') and step in ['animatic', 'editorial', 'shoot',])\
 			   or step in ('xsheet','convert','editorial'):
 				width = 25
 
@@ -345,7 +398,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				                                              'width':80,
 				                                              'headerIcon': config_tasks.get_step_icon(step).getQPixmap(),
 				                                              'textColor': Color2('#B38481')}))
-
 
 	def setColumnColors(self):
 		setColumnColors(self)

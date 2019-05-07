@@ -36,5 +36,4 @@ if __name__=='__main__':
 	                                   splashscreen=splashscreen,
 	                                   errorlogger=_qshot_bootstrap.ERRORLOGGER)
 
-	# Wing tends to fail on sys.exit(qapp.exec_()), so only using qapp.exec_()
-	sys.exit(qapp.exec_()) # let's try it again!
+	sys.exit(qapp.exec_())

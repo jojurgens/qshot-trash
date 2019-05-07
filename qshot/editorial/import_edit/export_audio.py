@@ -11,38 +11,14 @@ class ExportAudio(object):
 		self.app = app
 		self.paths = paths or app.paths
 
-		from app import ImportEdlApp
-		isinstance(app, ImportEdlApp)
+		from app import ImportEdl
+		isinstance(app, ImportEdl)
 
 		self.result = None
 		assert isinstance(project, Project)
 		assert isinstance(sequence, Sequence)
 		assert isinstance(shots[0], Shot)
 		self.project, self.sequence, self.shots = project, sequence, shots
-##		if isinstance(project, basestring):
-##			self.project = Project.find_one(Project.code==project)
-##
-##			self.sequence = Sequence.find_one(Sequence.project==self.project,
-##						                      Sequence.code==sequence)
-##
-##			self.shots = Shot.find(Shot.sequence==self.sequence)
-##			#self.shots = dict((s.code,s) for s in self.shots)
-##		elif all([project, sequence, shots]):
-##			self.project, self.sequence, self.shots = project, sequence, shots
-##		else:
-##			self.project, self.sequence, self.shots = app.importer.project, app.importer.sequence, app.importer.shots_all
-
-
-##		self.import_dir = import_dir
-##
-##		self.paths = self.app.get_editpaths(self.project.code, self.sequence.code,
-##				                            import_dir,
-##				                            custom_edit_name=False,
-##				                            path_overrides = {'mov': path_movie,
-##				                                              'wav': path_audio,
-##				                                              'edl': path_edl},
-##				                            version = version)
-##
 
 	def _repr_html_(self, data=None):
 		if not self.result:
@@ -56,6 +32,7 @@ class ExportAudio(object):
 		return result
 
 	def execute(self, skip_existing=True, overwrite=False, dry_run=False, verbosity=1, save_db=True):
+		print('Exporting audio from %s' % self.paths.audio)
 		self.result = []
 		fps = self.project.fps or qshot.constants.FPS_DEFAULT
 		for s in self.shots: # s= se
@@ -73,6 +50,7 @@ class ExportAudio(object):
 			}
 
 			##if verbosity==1:
+			print("Export audio for %s to '%s'" % (s.code, args['audio_shot']))
 			LOG.info("Export audio for %s to '%s'" % (s.code, args['audio_shot']))
 			LOG.debug('    Source: %s' % args['audio_seq'])
 			LOG.debug('    Dest: "{audio_shot}", {shot_start}-{shot_end}'.format(**args))
@@ -95,7 +73,6 @@ class ExportAudio(object):
 			LOG.warn('`dry_run` is True. Nothing has been changed')
 		return self._AudioExportResult(self.result)
 
-
 	def export_shot(self, audio_seq='', audio_shot='',
 		            shot_start=None, shot_end=None, audio_offset=None, fps=None,
 		            skip_existing=True, overwrite=False,
@@ -109,8 +86,9 @@ class ExportAudio(object):
 
 		def _repr_html_(self):
 			import jinja2
-			headers = ['id','shotname','start','end','fps','audio_offset',
-					   'result','result_message','audio_shot']
+			#headers = ['id','shotname','start','end','fps','audio_offset',
+			#		   'result','result_message','audio_shot']
+			headers = ['id','shot_id','length','offset_microseconds', 'path_base']
 
 			#data = data or self.result
 			data = [[row[k] for k in headers] for row in self.data]
@@ -118,3 +96,7 @@ class ExportAudio(object):
 			html = jinja2.Environment().from_string(qshot._ipython.LIST_TABLE_TEMPLATE)
 			html = html.render(headers=headers, rows=data)
 			return html
+
+if __name__=='__main__':
+	project = Project.find(Project.code=='knerten5')
+	Project, Sequence, Shot

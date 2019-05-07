@@ -81,7 +81,6 @@ FANCY_PRINT = False
 FANCY_FASTLOAD_VERSIONS = 50
 SHOW_DUPE_BUTTON = True
 #LAZY_TABWIDGETS = True
-##NEW_STYLE_STATUSES = False
 MORE_TASKFILTERS_OPTIONS____is_not = True
 TASK_TOTAL = [0,666][True]
 LAZY_ARTIST_COMBOS = True
@@ -279,7 +278,6 @@ FANCY_PRINT = False
 FANCY_FASTLOAD_VERSIONS = 50
 SHOW_DUPE_BUTTON = True
 #LAZY_TABWIDGETS = True
-##NEW_STYLE_STATUSES = False
 MORE_TASKFILTERS_OPTIONS____is_not = True
 TASK_TOTAL = [0,666][True]
 LAZY_ARTIST_COMBOS = True
@@ -411,7 +409,6 @@ SOLAN3_PUPPET_COUNT = ['So','SoSu','Lu','LuSu','Re',
 #from qshot._config import *
 #from qshot._config import _set_color, _set_frame, _set_tooltip
 ##import debug2 as debugging
-##from qshot.config.tasks.status import NEW_STYLE_STATUSES
 use_view_under_mouse = False
 
 

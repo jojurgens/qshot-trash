@@ -494,12 +494,12 @@ class GroupingStore(object):
 			del(path, x)
 
 			if qshot.DEV:
-				entitiesInGroup = [x.itemRowSourceData for x in childItems]
+				entitiesInGroup = [x.itemRowSourceData for x in childItems if not x.isGroupingRow]
 				groupSummaryData = doGroupColSummary(self.COLUMNS.getColumnNames(),
 				                                     entitiesInGroup)
 			else:
 				try:
-					entitiesInGroup = [x.itemRowSourceData for x in childItems]
+					entitiesInGroup = [x.itemRowSourceData for x in childItems if not x.isGroupingRow]
 					groupSummaryData = doGroupColSummary(self.COLUMNS.getColumnNames(),
 							                             entitiesInGroup)
 				except:

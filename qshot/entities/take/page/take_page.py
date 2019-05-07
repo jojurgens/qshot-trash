@@ -29,6 +29,11 @@ class Page(shot_page.Page):# EntityPage
 	__log = getLogger(_LOGNAME+'.Page')
 
 	def __init__(self, *args, **kwargs):
+		if kwargs.get('project', {}).get('code')=='knerten5':
+			from copy import deepcopy
+			self._config_overrides = self._config_overrides.copy()
+			self._config_overrides['gridConfig2017'] = self._config_overrides['gridConfig2017'].copy()
+			self._config_overrides['gridConfig2017']['defaultGrouping'] = 'name'
 		super(Page, self).__init__(*args, **kwargs)
 		self._create_take_guis = []
 

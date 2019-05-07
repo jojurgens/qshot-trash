@@ -1,6 +1,6 @@
 import qshot
 from qshot import sdict, Path
-
+import qshot._ipython
 import qshot.loggers2 as loggers
 LOG = loggers.getLogger(loggers.getLogName(__file__))
 
@@ -40,7 +40,7 @@ class EditPaths(sdict):
 	"""
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
 
-	def __init__(self, project, seqname, import_dir,
+	def __init__(self, projectname, seqname, import_dir,
 		         edit_name = '',
 		         path_overrides = None,
 		         version_number = None,
@@ -52,6 +52,12 @@ class EditPaths(sdict):
 		self._path_overrides = path_overrides = (path_overrides or {})
 		self._args = locals().copy()
 		del(self._args['self'], self._args['swallow'], self._args['path_overrides'])
+
+		for k in ('root', 'import_dir',
+		          'edl', 'xml', 'audio', 'movie', 'premiere',
+		          'edl_date', 'xml_date', 'audio_date', 'movie_date', 'premiere_date'):
+			self.__dict__[k] = None
+
 		if not lazy:
 			self.main(import_dir)
 
@@ -66,8 +72,8 @@ class EditPaths(sdict):
 		LOG.debug('import_dir=%s' % import_dir)
 
 		paths = {
-		    'root':        PROJECT_ROOT_HACKBANG.get(self._args['project']['code'],
-		                                             'N:/%s' % self._args['project']['code']),\
+		    'root':        PROJECT_ROOT_HACKBANG.get(self._args['projectname'],
+		                                             'N:/%s' % self._args['projectname']),\
 		    #'projectname': project['code'],
 		    #'seqname':     seqname,
 		    #'vers'
@@ -101,17 +107,18 @@ class EditPaths(sdict):
 			paths.update(path_overrides)
 
 ##		paths['audio'] = paths['wav']
-		for k in ('movie','audio','edl','xml'):
-			if paths[k]:
-				paths[k+'_date'] = Path(paths[k]).modified().datetime
-			else:
-				paths[k+'_date'] = ''
+		for k in ('movie', 'audio', 'edl', 'xml'):
+			if k in paths:
+				if paths[k]:
+					paths[k+'_date'] = Path(paths[k]).modified().datetime
+				else:
+					paths[k+'_date'] = ''
 
 		# try to figure out version number from path. Deprecated - too much magic
 		##self._set_edit_version(paths, edit_name, version, import_dir)
 		args = paths.copy()
-		args.update(dict((k,self._args[k]) for k in ('project','seqname',
-		                                        'version_number','edit_name')))
+		args.update(dict((k,self._args[k]) for k in ('projectname','seqname',
+		                                             'version_number','edit_name')))
 
 		paths['seq_dir']    = '{root}/editorial/sequences/{seqname}'.format(**args)
 

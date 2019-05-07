@@ -241,7 +241,7 @@ class TaskStatusMenu(QtGui.QMenu):
 				x.deleteLater()
 		self.subMenus = []
 		ent = self._selected
-		steps = config_tasks.get_steps3(ent['link_type'], ent['projectname'])
+		steps = config_tasks.get_steps(ent['link_type'], ent['projectname'])
 		for step in steps:
 			men = QtGui.QMenu(self)
 			men.setTitle(step.name.capitalize())

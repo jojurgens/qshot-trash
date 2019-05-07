@@ -5,7 +5,7 @@ import sys
 sys.path.append(r'c:\qvisten_pipeline\qshot-dev')
 from qshot.api.find import find
 from qshot.api.task import create_task
-from qshot.config.tasks import get_steps3
+from qshot.config.tasks import get_steps
 
 ENTITY_TYPE = 'Asset'
 PROJECTNAME = 'sabeltann'
@@ -16,7 +16,7 @@ if __name__=='__main__':
 		ENTITY_IDS = [x.id for x in  find(ENTITY_TYPE,['projectname','is',PROJECTNAME])]
 	entities = find(ENTITY_TYPE, [['id','is',ENTITY_IDS]])
 	tasks = entities.fetch_tasks()
-	steps = get_steps3(ENTITY_TYPE, PROJECTNAME)
+	steps = get_steps(ENTITY_TYPE, PROJECTNAME)
 
 	# Should probably do this with Pandas:
 	tasks_exist = {}

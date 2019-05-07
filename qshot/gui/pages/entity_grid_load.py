@@ -43,7 +43,7 @@ class GridLoader(object):
 		self.pageType = pageType
 		self.DADDY = DADDY
 		self._current_filters = qshot._NO_VALUE
-		self._logHack = _Logging(self.pageType)
+		self._logTiming = _LogTiming(self.pageType)
 		isinstance(self.app18, qshot.application.QshotApp)
 
 	def load17(self,
@@ -153,8 +153,8 @@ class GridLoader(object):
 		                                    query_name = ('q::GridLoader._loadProgressively %s'\
 		                                                  % self.pageType))
 		entity_list = extract_entitylist(entity_list_obj)
-		x = self._logHack.loadProgressively(entity_list_obj, entity_type,
-		                                entity_list, TITS, tm)
+		x = self._logTiming.loadProgressively(entity_list_obj, entity_type,
+		                                      entity_list, TITS, tm)
 
 		if not entity_list:
 			self._loadprog.debug('Nothing found; clear grid and abort')
@@ -450,7 +450,7 @@ class GridLoader(object):
 					shot['_thumbnail'] = ''
 
 		for s in entity_list:
-			if s['version_latest'] == 'deferred_load':
+			if s.get('version_latest') in (None, 'deferred_load'):
 				for col in self.daddyGrid.COLUMNS:
 					if col.code.startswith('Version>'):
 						s[col.code] = ''
@@ -881,7 +881,7 @@ def _print_timing_9312(versions, self, TITS):
 		self._loadlog.debug(TITS.message)
 
 
-class _Logging:
+class _LogTiming:
 	"""
 	Moving functionality for timing logging to here. Only implemented one
 	method, but works fine, so let's do it properly when we have the time."""
@@ -919,8 +919,6 @@ class _Logging:
 		return messages
 
 
-
-
 def extract_entitylist(entitylist):
 	from qshot import api
 	qshot._QGRID_ENTITY
@@ -928,8 +926,8 @@ def extract_entitylist(entitylist):
 		assert isinstance(entitylist, api.EntityList)
 
 	for x in entitylist:
-		if qshot._QGRID_ENTITY:
-			assert isinstance(x, api.Entity)
-		else:
-			assert isinstance(x, dict)
+		if qshot._QGRID_ENTITY and not isinstance(x, api.Entity):
+			qshot.RAISE_HELL('_QGRID_ENTITY - not entity')
+		elif not qshot._QGRID_ENTITY and not isinstance(x, dict):
+			qshot.RAISE_HELL('_QGRID_ENTITY=False - not dict')
 	return entitylist

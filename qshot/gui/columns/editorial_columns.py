@@ -11,11 +11,14 @@ import qshot.gui.menus
 
 def dataSetter_seconds(item, rowObject, colConfig, rowData):
 	assert isinstance(rowData, dict)
+	if rowData['entity_type']=='PlayItem':
+		duration = rowData['duration']
+	else:
+		duration = rowData['cut_duration']
 	return {
 	    'value': rowData['seconds'],
 	    'display':  rowData['seconds'],
-	    'sort': ('%08d' % rowData['cut_duration']
-	             if rowData['cut_duration'] else 'zzzZZZzzz')}
+	    'sort': ('%08d' % duration if duration else 'zzzZZZzzz')}
 
 
 ##class TimeCodeCell(IntCell): # downported from 3.0
@@ -180,6 +183,7 @@ class EditSummaryColumn(qgrid_columns.Column):
 		from qshot.lib.edl import f2t
 		fps = d['project']['fps'] or 24
 
+		duration = d['cut_duration'] if 'cut_duration' in d else d['duration']
 		values = {
 		    'cut_in':      d['cut_in'],
 		    'cut_out':     d['cut_out'],
@@ -189,12 +193,12 @@ class EditSummaryColumn(qgrid_columns.Column):
 		    'edit_out':    d['edit_out'],
 		    'edit_in_tc':  f2t(d['edit_in'], fps),
 		    'edit_out_tc': f2t(d['edit_out'], fps),
-		    'cut_duration': d['cut_duration']
+		    'cut_duration': duration
 		}
 		if 'seconds' in d:
 			values['seconds'] = d['seconds']
 		else:
-			values['seconds'] = d['cut_duration'] / d['project']['fps']
+			values['seconds'] = duration / d['project']['fps']
 
 		cellDataX = {
 		    'value': values,

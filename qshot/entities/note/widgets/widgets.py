@@ -103,7 +103,7 @@ class StepStatusTypeButtons(QtGui.QWidget):
 			projectname = note['projectname']
 
 		# Set step button icon and menu contents
-		steps = config_tasks.get_steps3(note['linked_entity_type'], projectname)
+		steps = config_tasks.get_steps(note['linked_entity_type'], projectname)
 
 		if not note['step']:
 			setEmpty(self.button_step)
@@ -176,7 +176,7 @@ class ButtonMenu(QtGui.QMenu):
 		##	# to be enabled, but then we must show the correct steps for
 		##	# whichever entity_type/project is selected - BUT WE ARE, YOU SHITHEAD
 		##	return
-		##data = config_tasks.get_steps3(self.page_type, projectname)
+		##data = config_tasks.get_steps(self.page_type, projectname)
 		self.values = [['','',None]] + [(x.code, x.name, x.icon.QIcon) for x in steps]
 
 		for code, name, icon in self.values:
@@ -325,7 +325,7 @@ class NoteStepCombo(EntityCombo):
 			return
 		link_type = ctx.get_link_type()
 
-		steps = config_tasks.get_steps3(ctx.get_link_type(), ctx.projectname)
+		steps = config_tasks.get_steps(ctx.get_link_type(), ctx.projectname)
 		stepcodes = [x['code'] for x in steps]
 		#self._log.important('fillStepCombo: %s' % ','.join([x.code for x in steps]))
 

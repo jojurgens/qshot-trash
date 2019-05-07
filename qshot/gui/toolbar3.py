@@ -110,7 +110,7 @@ class ToolBar(QtGui.QToolBar):
 			pagetype = self.config_page['page_type']
 
 			if pagetype in ('Take', 'Movie', 'Version', qshot.constants.GALLERY,
-			                'Playlist','PublishEvent','ProjectFile','PublishFile'):
+			                'Cutlist', 'Playlist', 'PublishEvent', 'ProjectFile', 'PublishFile'):
 				if pagetype=='PublishEvents':
 					pagetype = 'Snapshots/Publishes '
 				elif pagetype==qshot.constants.GALLERY:

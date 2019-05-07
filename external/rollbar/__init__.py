@@ -909,11 +909,7 @@ def _add_locals_data(trace_data, exc_info):
                 _locals.update(arginfo.locals.items())
 
 
-                try:
-                    # jj
-                    extract_more_debug_data(local_vars)
-                except Exception as err:
-                    _locals
+                extract_more_debug_data(local_vars)
 
         except Exception:
             log.exception('Error while extracting arguments from frame. Ignoring.')
@@ -1430,13 +1426,28 @@ def _wsgi_extract_user_ip(environ):
     return environ['REMOTE_ADDR']
 
 
-def extract_more_debug_data(data): # jj		
+def extract_more_debug_data(data): # jj
+    import qshot
     for key, value in data.items():
         if hasattr(value, '_debug_info'):
             try:
-                data.update(value._debug_info())
+                extra = value._debug_info()
+                print('Add _debug_info: %s' % extra)
+                data.update(extra)
             except Exception as err:
                 data['#_debug_info ERROR'] = err
+        elif (isinstance(value, dict)
+              and all([x in value for x in ('code', 'entity_type', 'id')])):
+            try:
+                data[key] = qshot._entity_hash(value)
+            except:
+                pass # Doesnt matter
+        elif (isinstance(value, list) and value
+              and all([x in value[0] for x in ('code', 'entity_type', 'id')])):
+            try:
+                data[key] = qshot._entity_hash(value)
+            except:
+                pass # Doesnt matter
 ##        else:
 ##            if value and isinstance(value, list)\
 ##               and isinstance(value[0], dict)\

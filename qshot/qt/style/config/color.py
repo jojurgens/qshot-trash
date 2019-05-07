@@ -301,7 +301,7 @@ class StepColorConfig(object):
 
 	def loadPROJECTSPECIFIC(self, project='', user='', schemeName=None):
 		self.SCHEMES.clear()
-		from qshot.config.tasks.step import get_steps3
+		from qshot.config.tasks.step import get_steps
 		projectname = 'default' if project in ('default','',None) else project['code']
 
 		default = self.dbconfig.default
@@ -334,8 +334,8 @@ class StepColorConfig(object):
 			steps['default'].update({'step': '', 'entity_type': '',
 				                     'textColorScheme': steps['default'].get('textColorScheme','darkbg')})
 
-			all_steps = {'Asset': get_steps3('Asset', projectname),
-				         'Shot': get_steps3('Shot', projectname)}
+			all_steps = {'Asset': get_steps('Asset', projectname),
+				         'Shot': get_steps('Shot', projectname)}
 
 			for typ, enttyp_steps in all_steps.items():
 				for step in enttyp_steps:

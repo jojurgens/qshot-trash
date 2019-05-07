@@ -171,6 +171,73 @@ March 2019
 * Qube requirements = 'host.os=winnt'
 * TextDialog
 
+PLAYLIST BRANCH
+------------------------------
+
+* Auto add unknown page types to `PageManager.pages`
+* ProjectNavBar class (based on deprecated `_HeaderButtons` class); adding
+  Editorial and Review pages. The navbar contents are built along with Header,
+  but we're gradually moving functionality to this class. This will eventually
+  become a QWidget
+* Sidebar fixes
+* Editorial branch Sidebar incompatibilities
+* **PUBLISH 3.0-beta42 to Carl (editorial hallelujah)**  (2018-10-26)
+* Import editorial, versioning, create playlist/cutlist WORKS
+* Show task columns in PlayList grid
+* Show version and cutlist data in PlayItem grid
+* Added Cutlist & CutItem tables
+* EditVersion table
+* Extracted main menu to separate class (hacky)
+* import Edit bloody WORKS (update Sabeltan q014.0)
+* Funky editorial import hooked up to PlayLists
+* Merge branch 'editorial' into 'playlist'
+* OpenTimelineIO test
+* `_add_stuff_to_versions()` - Gather various behind-the-scenes setting of data
+  on version in one place.  Used by ``ShotVersions``, ``READ_find_versions`` 
+  and ``find_playlist``.
+* PlayList Rv playback
+* Load playlists with filters and merged versions and all
+* Sidebar Seqlist - reuse on Playlist/Review. More generic naming (entities, not sequences, etc)
+* SideBarGui.setBoxDefaults()
+* Playlist
+* Added findColumn, insertColumns methods
+* Extracted editorial columsn to separate method
+* PLAYLIST GUI (2018-10-22)
+
+* START PLAYLISTS  (2018-10-19)
+
+EDITORIAL BRANCH
+* Start Editorial branch  (October 17 2018, merged with PlayList branch October 23)
+
+* Import Editorial cleaning
+* Versioning edits kind'a works (very basic)
+* Added create_new_shots option
+* ** MegaCleaned Export Movies
+* Removed batch option (submit individual jobs)
+* Deleted submit_rvio_to_qube()  - Submits individual Rvio jobs to Qube()
+* Execute Rvio conversion locally
+* Deleted submit_rvio_batch.py - some aborted refactor (I think)
+* Deleted export_shots_to_mov_gui.pyw, export_shots_to_mov_ui.py,
+  export_shots_to_mov.ui - apps/footage/scan_footage.py has much newer code
+* Moved rvio session templates to separate file
+* Import Edit - multiple versions WORKS
+* Thumbnail cleanup
+* Import Edit major cleaning
+* Cleanup getting/creatting database records
+* Logging / Jupyter tables
+* qshot.STORAGE
+
+
+
+
+
+
+
+
+
+
+
+
 
 2.7.7
 ================

@@ -1,5 +1,5 @@
 __all__ = ['Step', 'Steps3', 'STEPS3',
-           'get_artists', 'get_steps3', 'get_steps', 'get_steps_all',
+           'get_artists', 'get_steps', 'get_steps', 'get_steps_all',
            'get_step_icon', 'get_task_link_type', 'sort_tasks_by_step']
 
 import time
@@ -181,7 +181,7 @@ class Steps3(_Steps):
 		if entity_type=='status':
 			return [] # breakpoint 2016-05-16
 		if entity_type not in ('Shot','Sequence','Asset','Take', 'Shoot Status',
-		                       'Playlist'): # dbconfig
+		                       'Cutlist'): # dbconfig
 			#qshot.RAISE_HELL('entity type %s does not have pipeline steps' % entity_type)
 			return []
 
@@ -272,7 +272,7 @@ def sort_tasks_by_step(entities):
 	return [sortdict[k] for k in sorted(sortdict.keys())]
 
 
-def get_steps3(entity_type, projectname='', playable=False):
+def get_steps(entity_type, projectname='', playable=False):
 	if entity_type=='stupid_tasknote_hack':
 		steps = STEPS3._all.values()
 	else:
@@ -282,9 +282,6 @@ def get_steps3(entity_type, projectname='', playable=False):
 		if steps is False:
 			return []
 	return steps
-
-get_steps = get_steps3
-get_steps2 = get_steps3
 
 def get_steps_all():
 	# FixMe: Returns dict - get_all_statuses() returns list
@@ -306,17 +303,17 @@ if __name__=='__main__':
 	                                if st.used_in=='Shot'], key=lambda st: st.weight)
 	print('\n'.join(['{weight:>2} {code}'.format(**st.__dict__) for st in by_weight]))
 
-	steps = get_steps3('Shot', '',  '')
+	steps = get_steps('Shot', '',  '')
 	layout = [x for x in steps if x=='layout'][0]
 	anim = [x for x in steps if x=='anim'][0]
 	comp = [x for x in steps if x=='comp'][0]
 	assert sorted([anim, comp, layout]) == [layout, anim, comp]
 
-	hakke_steps  = get_steps3('Asset', 'hakkebakke',  '')
+	hakke_steps  = get_steps('Asset', 'hakkebakke',  '')
 	sortsteps = sorted(steps)
 
-	all_steps_4    = get_steps3('Shot', '',  '')
-	hakke_steps_4  = get_steps3('Asset', 'hakkebakke',  '')
+	all_steps_4    = get_steps('Shot', '',  '')
+	hakke_steps_4  = get_steps('Asset', 'hakkebakke',  '')
 	print hakke_steps_4
 	print '+'+hakke_steps[0]
 	print hakke_steps[0] + '+'

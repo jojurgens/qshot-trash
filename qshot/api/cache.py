@@ -372,7 +372,7 @@ class ProjectCache(object):
 		assert refresh in (True, False, None)
 		if not cls.active_projects or refresh:
 			query = ('SELECT %s FROM Project'
-			         ' WHERE (status="Active" AND retired=0) OR id IN (1001, 1000, 1180, 999)'
+			         ' WHERE (status="Active" AND retired=0) OR id=1180'
 			         ' ORDER BY name')% ', '.join(cls._columnsxxxxxxxxx)
 			result = cls._execute_query(query,
 			                            query_name = 'q::ProjectCache.get_active_projects')
@@ -405,15 +405,15 @@ class ProjectCache(object):
 				cls.projects[p['id']] = p
 		return cls._active_projects_with_tasks
 
-	def _get_more_projects_hack(self, refresh=False):
+	def _get_more_projects_hack(self, refresh=False, extra_projects=None):
 		if not self._more_projects_hack or refresh:
+			if extra_projects:
+				extra_projects = 'OR code IN %s' % str(tuple(extra_projects))
+			else:
+				extra_projects = ''
 			query = '''SELECT %s FROM Project
-			WHERE code IN ('pelle1','pelle2','solan','solan2','knutsen','kurt',
-			              'kutoppen', 'rulletrappen', 'hakkebakke_pilot',
-			              'knerten_03', 'hakkebakke','odd', 'solan3',
-			              'olsenbanden_2017', 'knerten_04','elias')
-			    OR (year>2017 AND status!='active')
-			ORDER BY name'''% ', '.join(self._columnsxxxxxxxxx)
+			WHERE (year>=2018 AND status!='active') %s
+			ORDER BY name'''% (', '.join(self._columnsxxxxxxxxx), extra_projects)
 			self.__class__._more_projects_hack =\
 			    self._execute_query(query,
 			                       query_name = 'q::ProjectCache._get_more_projects_hack')

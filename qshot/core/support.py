@@ -276,7 +276,14 @@ def get_page_module(page_type, projectname, what, default=None, modules=None):
 	if page_type=='mytasks':
 		page_type = 'task'
 	elif page_type=='playitem':
-		page_type = 'playlist' # PlayList/PlayItem hack #93810
+		# Some tricky hacking here - the PlayList and CutList pages display
+		# Play/CutLists in sidebar, but the grid contents are Play/CutItems.
+		# All very silly, I\m afraid
+		page_type = 'playlist'
+	elif page_type=='cutitem':
+		page_type = 'cutlist'
+	#elif page_type in ('editorial', 'playitem'):
+	#	page_type = 'playlist' # PlayList/PlayItem hack #93810
 
 	# Look in qshot/projects/gui for an override module.
 	# This is only on a page by page basis at this point; for example, we can

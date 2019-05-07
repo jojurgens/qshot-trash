@@ -23,6 +23,14 @@ class Gui(object):
 
 
 class Box_SeqList(sidebar_box2.Box2):
+	"""
+	A box containing a QListWidget and a few buttons and stuff.
+
+	The list widget is a SeqListWidget by default. This can be overridden by
+	setting ``Box_SeqList.listWidgetClass``.
+
+	Loading of the list widgets contents is done by the listwidget class
+	"""
 	_boxType = 'entityList'
 
 	def __init__(self, *args, **swallow):
@@ -34,7 +42,7 @@ class Box_SeqList(sidebar_box2.Box2):
 			self.appPrefs_boxApplyState()
 		else:
 			self._appPrefsPassToBox = {'order_by': 'name', 'step': 'all','selected': []}
-			self.content.loadSeqListBox(None, self._appPrefsPassToBox['step'],
+			self.content.loadListWidget(None, self._appPrefsPassToBox['step'],
 				                        self._appPrefsPassToBox['order_by'])
 		self._log.nag("Box2/%s.__init__ DONE" % self.__class__.__name__)
 
@@ -52,7 +60,7 @@ class Box_SeqList(sidebar_box2.Box2):
 		##	def showEvent(self, event):
 		##		super(Box_SeqList, self).showEvent(event)
 		##		if not self._boxInited:
-		##			self.content.loadSeqListBox(None, settings['step'], settings['order_by'])
+		##			self.content.loadListWidget(None, settings['step'], settings['order_by'])
 
 	def buildBox(self):
 		self._log.nag('')
@@ -62,7 +70,8 @@ class Box_SeqList(sidebar_box2.Box2):
 		step = settings.get('step', 'all') or 'all'
 		order_by = settings.get('order_by', 'name') or 'name'
 
-		self.content = SeqListWidget(self, config_page=self.config_page)
+		listWidgetClass = getattr(self, 'listWidgetClass', SeqListWidget)
+		self.content = listWidgetClass(self, config_page=self.config_page)
 		self.content.entitylist_selectionChanged.connect(self.onChanged)
 		self.content._previousSelection = settings.get('selected')
 
@@ -178,7 +187,7 @@ class Box_SeqList(sidebar_box2.Box2):
 		self.gui.bottomButtons.button_step.setText(settings['step'].capitalize())
 
 		# Do actual load
-		self.content.loadSeqListBox(None, settings['step'], settings['order_by'])
+		self.content.loadListWidget(None, settings['step'], settings['order_by'])
 
 		# Select or deselect items in list
 		if settings.get('selected'):
@@ -399,7 +408,7 @@ class SeqListWidget(QtGui.QListWidget):
 		self._log.debug('')
 		super(SeqListWidget, self).selectionChanged(*x)
 		if QtGui.QApplication.instance().mouseButtons()==Qt.LeftButton:
-			# Left mouse button is still down, whichmeans that user is probably
+			# Left mouse button is still down, which means that user is probably
 			# drag selecting, so don't emit anything
 			return
 		slected = self.selectedEntities()
@@ -422,7 +431,7 @@ class SeqListWidget(QtGui.QListWidget):
 		if not blockSignals:
 			self.entitylist_selectionChanged.emit([])
 
-	def fetchSequences(self, seqlistStep='', seqlistOrderBy='', show_omit=False):
+	def fetchEntities(self, seqlistStep='', seqlistOrderBy='', show_omit=False):
 		self._log.debug('call reader.get_seqnames()')
 		if not self.config_page.get('projectname')\
 		   and not self.config_page.get('project'):
@@ -442,15 +451,15 @@ class SeqListWidget(QtGui.QListWidget):
 			self.sequences = [seqs[q] for q in nicesort]
 		return self.sequences
 
-	def loadSeqListBox(self, sequences, seqlistStep, seqlistOrderBy):
-		self._log.debug('loadSeqListBox 1')
+	def loadListWidget(self, sequences, seqlistStep, seqlistOrderBy):
+		self._log.debug('loadListWidget 1')
 		import qshot.qt.style.config.gui as guiconfig3 # circular import
 		c = guiconfig3.colors.task_status
 
 		self.seqlistStep = seqlistStep
 		self.seqlistOrderBy = seqlistOrderBy
 
-		sequences = sequences or self.fetchSequences(seqlistStep, seqlistOrderBy)
+		sequences = sequences or self.fetchEntities(seqlistStep, seqlistOrderBy)
 		self._previousSelection = self.selectedEntities()
 
 		self._log.debug("Load %i seqs, seqlistStep='%s', seqlistOrderBy='%s'" % (len(sequences), seqlistStep, seqlistOrderBy))
@@ -470,12 +479,7 @@ class SeqListWidget(QtGui.QListWidget):
 
 			self.items.append(item)
 
-			if seq['title']:
-				text = ('%s - %s' % (seq['code'], seq['title']))
-			else:
-				text = seq['code']
-			##if seqlistOrderBy=='production_order':
-			##	text += (' - %s' % (seq['production_order'] or 0))
+			text = self.displayText(seq)
 			self.item(i).setText(text)
 
 		# remember EntityList selection hack 38k39x
@@ -483,7 +487,14 @@ class SeqListWidget(QtGui.QListWidget):
 			self.selectSequences(self._previousSelection)
 		self.blockSignals(False)
 		self.seqListLoaded.emit(self.sequences)
-		self._log.debug('loadSeqListBox 3 done')
+		self._log.debug('loadListWidget 3 done')
+
+	def displayText(self, ent):
+		if ent['title']:
+			text = ('%s - %s' % (ent['code'], ent['title']))
+		else:
+			text = ent['code']
+		return text
 
 	def selectSequences(self, sequences, blockSignals=True, saveSelection=True):
 		self._log.debug('')
@@ -518,9 +529,9 @@ class SeqListWidget(QtGui.QListWidget):
 
 	def reload(self, show_omit=False):
 		self._log.debug('')
-		self.fetchSequences(show_omit=show_omit)
+		self.fetchEntities(show_omit=show_omit)
 		self.clear()
-		self.loadSeqListBox(self.sequences, self.seqlistStep, self.seqlistOrderBy)
+		self.loadListWidget(self.sequences, self.seqlistStep, self.seqlistOrderBy)
 
 	def contextMenuEvent(self, event):
 		self._log.debug('')
@@ -557,6 +568,16 @@ class SeqListWidget(QtGui.QListWidget):
 		import os
 		os.system(command)
 		self.reload()
+
+	##@property
+	##def step(self):
+	##	return self.entListStep
+    ##
+	##@property
+	##def order_by(self):
+	##	return self.entListOrderBy
+
+
 
 if __name__ == '__main__':
 	import qshot.entities.shot.page.shot_sidebar as shot_sidebar

@@ -26,7 +26,7 @@ class StepCollection(Resource):
         """
         args = parsers.step_arguments.parse_args(request)
 
-        items = config_tasks.get_steps3(args['entity_type'], args['projectname'])
+        items = config_tasks.get_steps(args['entity_type'], args['projectname'])
         data = [x.__dict__ for x in items]
         return data
 

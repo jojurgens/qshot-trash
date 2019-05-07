@@ -198,12 +198,12 @@ def asset_step(path, projectname='', errors=ERROR_LEVEL):#, project_steps_only=F
 	   >>> step.icon
 	   Icon(u'c:\\qvisten_pipeline\\qshot-dev\\icons\\qshot\\step\\model.png')
 	"""
-	from qshot.config.tasks import get_steps3, get_steps_all
+	from qshot.config.tasks import get_steps, get_steps_all
 	projectname = projectname or project(path)
 
-##	steps = [get_steps3('Asset', projectname) if project_steps_only\
+##	steps = [get_steps('Asset', projectname) if project_steps_only\
 ##	         else get_steps_all()]
-	steps = get_steps3('Asset', projectname)
+	steps = get_steps('Asset', projectname)
 	xpath = split_asset_root(path)[1]
 	for x in reversed(xpath.split('/')):
 		if x.lower() in steps:
@@ -282,7 +282,7 @@ def is_sequence(path):
 def scene(path):
 	"""Get the scene name from a file name. Given path must be an scene file"""
 	import qshot.config.tasks as config_tasks
-	steps = config_tasks.get_steps3('Shot', '', False)
+	steps = config_tasks.get_steps('Shot', '', False)
 	steps = [st['code'] for st in steps]
 	name = Path(path).stem
 	for step in steps:

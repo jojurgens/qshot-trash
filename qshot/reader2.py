@@ -95,6 +95,14 @@ if 1:
 			                          caller = caller,
 			                          query_name = query_name,
 			                          **filters)
+
+		elif entity_type in (qshot.constants.CUTLIST_PAGETYPE,
+		                     qshot.constants.PLAYLIST_PAGETYPE):
+			result = read3._find_play_cut_items(entity_type=entity_type,
+			                                    conditions = filters,
+			                                    project = projectname,
+			                                    caller = caller,
+			                                    query_name = query_name)
 		# SEQUENCE
 		elif entity_type=='Sequence':
 			result = api._gui_find('Sequence', filters,
@@ -207,12 +215,12 @@ def get_seqnames(project, title=True, status=True, task_status='',
 
 	if show_omit:
 		seq_query = Q.find_columns(fields,
-	                       [Q.projectname==projectname, Q.exclude_omit()],
-	                       return_query=True)
+		                           Q.projectname==projectname,
+		                           return_query=True)
 	else:
 		seq_query = Q.find_columns(fields,
-	                       [Q.projectname==projectname],
-	                       return_query=True)
+		                           [Q.projectname==projectname, Q.exclude_omit()],
+		                           return_query=True)
 	connection = db.ConnectionWrapper(auto_close=False)
 	seqs = connection.execute(seq_query,
 	                          query_name = 'q::reader.get_seqnames')

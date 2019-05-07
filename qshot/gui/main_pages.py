@@ -43,6 +43,8 @@ class PageManager(QtGui.QWidget):
 	         'Version': {},
 	         'Movie': {},
 	         'Render': {},
+	         'Playlist': {},
+	         'Cutlist': {},
 	         qshot.constants.GALLERY:{}}
 	pageSets = dict((x, []) for x in pages.keys())
 
@@ -100,6 +102,12 @@ class PageManager(QtGui.QWidget):
 			if etype=='emptyWidget':
 				self._log.debug('empty widget - abort')
 				return
+			if etype not in self.pages:
+				# Page has been defined in Qt Designer ui file, but not in self.pages dict
+				self._log.warn('Adding unknown page type: '+etype)
+				self.pages[etype] = {}
+				self.pageSets[etype] = []
+
 			if project['code'] in self.pages[etype]:
 				raise Exception('page already added')
 
@@ -224,9 +232,7 @@ class PageManager(QtGui.QWidget):
 			args = locals().copy();del args['self']
 			return self.setPage_newStyleCustomPage2017(**args)
 
-		if page_type=='Take' \
-		   and not (project['technique'] == 'Stop Motion'
-		            or project['code'] == 'knerten4'):
+		if page_type=='Take' and project['code'] not in CONFIG.projects.has_takes:
 			# Just set type to Shot if we're switching from a sm to a 3d project
 			page_type = 'Shot'
 
@@ -732,7 +738,7 @@ class DialogManager(QtCore.QObject):
 
 	def playlistEditor(self, page):
 		import qshot.gui.widgets.playListEditor as editor
-		dlg = editor.Dialog(self.window, page.app, page.project,
+		dlg = editor.Dialog(self.window, page.app18, page.project,
 	                        closeOnEscape=False, hideOnClose=True)
 		return dlg
 

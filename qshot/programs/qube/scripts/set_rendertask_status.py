@@ -1,5 +1,14 @@
 import datetime as dt
 
+if __name__=='__main__':
+	import os, sys, imp
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+
+import qshot.config.tasks as config_tasks
+
 
 #FIXME:Should have a 'failing' status or something for jobs w SOME failed frames
 QS_VIEW = 'view'
@@ -10,7 +19,8 @@ QS_RUN = 'run'
 QB_RUN = 'running'
 QB_PEND = 'pending'
 QB_COMPL = 'complete'
-
+QB_KILLED = 'killed'
+QB_FAILED = 'failed'
 MAX_SYNCPOINT_OFFSET = 600
 
 class SetRenderStatus(object):
@@ -19,25 +29,30 @@ class SetRenderStatus(object):
 	match Qube status for any render belonging to a shot.
 	"""
 	def __init__(self, syncpoint, renderjobs=None, taskdict=None):
-		self.syncpoint = syncpoint
 		self.result = []
-		if renderjobs:
-			self.renderjobs, self.taskdict = renderjobs, taskdict
-		else:
-			self.renderjobs, self.taskdict = self.get_data(syncpoint)
+		self.ignore = []
+		self.statuses = {}
+		self.renderjobs, self.taskdict, self.syncpoint = renderjobs, taskdict, syncpoint
 
-	def main(self, dry_run=False):
+	def run(self, dry_run=False):
+		if self.renderjobs is None:
+			self.renderjobs, self.taskdict = self.get_data(self.syncpoint)
+
 		renderjobs, taskdict = self.renderjobs, self.taskdict
 		for key in sorted(taskdict.keys()):
 			task = taskdict[key] # Qshot render task
 			jobs = renderjobs.get(key) # Qube job
 
 			if jobs:
-				by_status = dict((j['status'],[]) for j in jobs) # Make a dict of jobs keyed by Qube status
+				# by_status: jobs that have been updated since syncpoint for
+				# one particular shot/rendertype (preview or render), keyed
+				# by type and Qube status
+				by_status = dict((j['status'],[]) for j in jobs)
 				for j in jobs:
 					by_status[j['status']].append(j)
+				print('\n'.join(['{rendertype:>15} {id} {status:>10} - {name}'.format(**j)
+				                 for j in  by_status[j['status']]]))
 				del j, key
-
 				if by_status.get(QB_RUN):
 					# Running job - set Qshot status to 'run'
 					self.update_task(QS_RUN, task, by_status[QB_RUN],
@@ -81,9 +96,11 @@ class SetRenderStatus(object):
 							# Booff baff bingo?
 							self.update_task('wtg', task, by_status[QB_COMPL],
 							                 dry_run=dry_run, hello=5)
-				else:
-					self.update_task('fuck', task, jobs,
+				elif by_status.get(QB_FAILED) or by_status.get(QB_KILLED):
+					self.update_task('tfix', task, jobs,
 					                 dry_run=dry_run, hello=6)
+				else:
+					sdkweoieiojeojdfjdfjdfjdjdj
 
 	def get_data(self, syncpoint):
 		from qshot.api import db, find
@@ -111,7 +128,15 @@ class SetRenderStatus(object):
 			renderjobs2[key].append(job)
 		return renderjobs2, taskdict
 
-	def update_task(self, value, task, jobs, echo=True, dry_run=False):
+	def is_lower_status(self, projectname, current_status, new_status):
+		statuses = self.get_statuses(projectname)
+		return statuses[current_status].weight <= statuses[new_status].weight
+
+	def update_task(self, value, task, jobs, echo=True, dry_run=True, hello=None):
+		_x_ = (task.status, task.expect, task.code)
+		if self.is_lower_status(task['projectname'], task['status'], value):
+			self.ignore.append([task, jobs, value])
+			return
 		self.result.append([task, jobs, value])
 		ljust = max([len(t['code']) for t in self.taskdict.values()])
 		if echo:
@@ -123,3 +148,16 @@ class SetRenderStatus(object):
 			print message
 		if not dry_run:
 			task.setattr('status', value)
+
+	def get_statuses(self, projectname):
+		if projectname not in self.statuses:
+			statuses = config_tasks.get_statuses('Task', projectname, step='render')
+			statuses = dict(((st.code, st) for st in statuses))
+			self.statuses[projectname] = statuses
+		return self.statuses[projectname]
+
+
+if __name__=='__main__':
+	syncpoint = "2019-05-01 00:00:00"
+	statussetter = SetRenderStatus(syncpoint)
+	statussetter.run()
