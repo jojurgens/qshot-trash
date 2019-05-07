@@ -1,7 +1,7 @@
 import datetime as dt
 
 if __name__=='__main__':
-	import imp
+	import os, sys, imp
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
 		x = os.path.dirname(x)
@@ -29,27 +29,30 @@ class SetRenderStatus(object):
 	match Qube status for any render belonging to a shot.
 	"""
 	def __init__(self, syncpoint, renderjobs=None, taskdict=None):
-		self.syncpoint = syncpoint
 		self.result = []
 		self.ignore = []
 		self.statuses = {}
-		if renderjobs:
-			self.renderjobs, self.taskdict = renderjobs, taskdict
-		else:
-			self.renderjobs, self.taskdict = self.get_data(syncpoint)
+		self.renderjobs, self.taskdict, self.syncpoint = renderjobs, taskdict, syncpoint
 
 	def run(self, dry_run=False):
+		if self.renderjobs is None:
+			self.renderjobs, self.taskdict = self.get_data(self.syncpoint)
+
 		renderjobs, taskdict = self.renderjobs, self.taskdict
 		for key in sorted(taskdict.keys()):
 			task = taskdict[key] # Qshot render task
 			jobs = renderjobs.get(key) # Qube job
 
 			if jobs:
-				by_status = dict((j['status'],[]) for j in jobs) # Make a dict of jobs keyed by Qube status
+				# by_status: jobs that have been updated since syncpoint for
+				# one particular shot/rendertype (preview or render), keyed
+				# by type and Qube status
+				by_status = dict((j['status'],[]) for j in jobs)
 				for j in jobs:
 					by_status[j['status']].append(j)
+				print('\n'.join(['{rendertype:>15} {id} {status:>10} - {name}'.format(**j)
+				                 for j in  by_status[j['status']]]))
 				del j, key
-
 				if by_status.get(QB_RUN):
 					# Running job - set Qshot status to 'run'
 					self.update_task(QS_RUN, task, by_status[QB_RUN],
@@ -129,7 +132,7 @@ class SetRenderStatus(object):
 		statuses = self.get_statuses(projectname)
 		return statuses[current_status].weight <= statuses[new_status].weight
 
-	def update_task(self, value, task, jobs, echo=True, dry_run=False, hello=None):
+	def update_task(self, value, task, jobs, echo=True, dry_run=True, hello=None):
 		_x_ = (task.status, task.expect, task.code)
 		if self.is_lower_status(task['projectname'], task['status'], value):
 			self.ignore.append([task, jobs, value])
@@ -152,3 +155,9 @@ class SetRenderStatus(object):
 			statuses = dict(((st.code, st) for st in statuses))
 			self.statuses[projectname] = statuses
 		return self.statuses[projectname]
+
+
+if __name__=='__main__':
+	syncpoint = "2019-05-01 00:00:00"
+	statussetter = SetRenderStatus(syncpoint)
+	statussetter.run()

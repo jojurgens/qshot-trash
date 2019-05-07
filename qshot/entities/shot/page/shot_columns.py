@@ -144,17 +144,13 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			index = [i for i,x in enumerate(self._columns_config)
 				     if isinstance(x, (list, tuple)) and x[0] == 'time_of_day']
 			index = index[0] + 1
-			self._columns_config.insert(index, ('sec_per_day', 'Anim Sec/Day', 'float', True,
-				                                {'hidden': False, 'columnGroup': 'Schedule'}))
+			self._columns_config.insert(index, ('sec_per_day', 'Anim Sec/Day', 'float', True, {})) # 'columnGroup': 'Schedule',
 
 			self._columns_config.insert(index, ('priority', '', 'int', True,
-				                                {'hidden': False, 'columnGroup': 'Schedule',
-			                                     'cellDelegateClass': entity_columns.PriorityDelegate}))
+				                                {'cellDelegateClass': entity_columns.PriorityDelegate})) # 'columnGroup': 'Schedule',
 
 			self._columns_config.insert(index+1, ('anim_days', '', 'float', False,
-				                                  {'hidden': False,
-	                                               'dataSetter': self.dataSetter_anim_days,
-				                                   'columnGroup': 'Schedule'}))
+				                                  {'dataSetter': self.dataSetter_anim_days})) # 'columnGroup': 'Schedule',
 
 			# sm_anim is used for Rv comment, which ended up never being used
 			## index = [i for i,x in enumerate(self._columns_config)
