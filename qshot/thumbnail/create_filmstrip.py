@@ -142,6 +142,8 @@ class CreateThumbnailFilmstrip(object):
 		x = self._get_frames_framenums(self.create_filmstrip, self.length,
 		                               ent, self.ext, self.path)
 		self.gapsize, self.frames, self.framenums = x
+		if not self.frames:
+			self.create_filmstrip = False
 
 		#prinxt ent, self.length, len(self.frames)#, '-', self.length / 15, self.length / 15
 		self.entry = ent.thumbnail.copy()
@@ -161,6 +163,10 @@ class CreateThumbnailFilmstrip(object):
 			    't-rev': qshot.__detailed_version__})
 			#'thumbnail_source_date':
 			#'thumbnail_source_modified': None,
+		##else:
+		##	for k in self.entry.keys():
+		##		if k.startswith('thumbnail'):
+		##			self.entry.pop(k)
 
 		if self.create_filmstrip:
 			self.entry.update({
@@ -171,6 +177,10 @@ class CreateThumbnailFilmstrip(object):
 			    'filmstrip_framenums': self.framenums,
 			    'filmstrip_created_at': datetime.datetime.now(),
 			    'f-rev': qshot.__detailed_version__})
+		else:
+			for k in self.entry.keys():
+				if k.startswith('filmstrip'):
+					self.entry.pop(k)
 
 		if not lazy:
 			self.main()
@@ -284,9 +294,12 @@ class CreateThumbnailFilmstrip(object):
 				#	frames.append((i, (self.path % ('%04d' % i))))
 				#frames = [self.path % (i,'%s') for i in range(ent.source_in, ent.source_out+1)[0::gapsize]]
 			else:
-				frames = [self.path % i
-				          for i in range(ent.source_in, ent.source_out+1)[0::gapsize]]
-				framenums = range(ent.source_in, ent.source_out+1)[0::gapsize]
+				if ent.source_in == ent.source_out:
+					gapsize, frames, framenums = 1, [], []
+				else:
+					frames = [self.path % i
+						      for i in range(ent.source_in, ent.source_out+1)[0::gapsize]]
+					framenums = range(ent.source_in, ent.source_out+1)[0::gapsize]
 		else:
 			# dont make filmstrip; not enough frames
 			frames = []
