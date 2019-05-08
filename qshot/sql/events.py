@@ -288,6 +288,7 @@ def set_(target, new_value, old_value, initiator):
 
 	if (qshot.config.debug2.AUTO_LINK_NOTE_TASKS=='event'
 		and target.__tablename__ == 'Note'
+	    and target.linked_entity_type != 'Sequence'
 		and key == 'step'):
 		import qshot.sql._maintenance.set_note_tasks as set_note_tasks
 		set_note_tasks.oh_my_god_what_a_mess(target, new_value)

@@ -851,11 +851,13 @@ class Note(_b.EntityBase, DeclarativeBase,
 			self._thumbnail = versions_by_date[-1]._thumbnail
 		return take
 
+	"""
 	def link_tasks_to_note(self, tasks, append=False):
-		"""Links a list of tasks to the current note"""
+		'''Links a list of tasks to the current note'''
 		# 2.x/3.0 versions of this method are slightly different - should combine
 		if qshot.config.debug2.AUTO_LINK_NOTE_TASKS != 'duplicate_method':
-			return step
+			qshot.RAISE_HELL('link_tasks_to_note')
+			return
 		self.DONT_SET_THUMBNAIL =  True
 		if not tasks:
 			return None
@@ -895,8 +897,12 @@ class Note(_b.EntityBase, DeclarativeBase,
 			self.set_thumbnail()
 		return True
 
-	def set_task_step(self, step, auto_create_tasks):
-		self._auto_create_tasks = auto_create_tasks
+	"""
+	def set_task_step(self, step, auto_create_tasks=None):
+		if auto_create_tasks is None:
+			self._auto_create_tasks = qshot.config.debug2.AUTO_LINK_NOTE_TASKS=='validator'
+		else:
+			self._auto_create_tasks = auto_create_tasks
 		self.step = step
 		if qshot.config.debug2.AUTO_LINK_NOTE_TASKS=='validator':
 			del self._auto_create_tasks
@@ -906,6 +912,16 @@ class Note(_b.EntityBase, DeclarativeBase,
 		"""
 		Automatically reassign note to corresponding task when step is changed.
 		Creates a new task if no task exists with that step.
+		"""
+		# Oh but what the fuck - linking to tasks as part of the validator broke
+		# on Stasjon109, so refactored it to run as a post commit event. But now
+		# it works again? We'll see how it goes...
+		if (self.linked_entity_type != 'Sequence'
+		    and qshot.config.debug2.AUTO_LINK_NOTE_TASKS=='validator'
+		    or getattr(self, '_auto_create_tasks', False) is True):
+			import qshot.sql._maintenance.set_note_tasks as set_note_tasks
+			set_note_tasks.oh_my_god_what_a_mess(self, step)
+			return step
 		"""
 		if qshot.config.debug2.AUTO_LINK_NOTE_TASKS != 'validator':
 			return step
@@ -952,6 +968,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 		# Set thumbnail to same as on task or Asset/Shot
 		self.set_thumbnail()
 		return step
+		"""
 
 	def set_thumbnail(self, attachment=None):
 		def equal(ent1, ent2):

@@ -38,18 +38,18 @@ def oh_my_god_what_a_mess(note, step, tasks=None):
 			                        project = note.project,
 			                        commit=False)
 		tasks = [task]
-		note.commit()
-		note.tasks = tasks
-		note.commit()
-		note.shots
-		note.versions
+		#note.commit()
+		#note.tasks = tasks
+		#note.commit()
+		#note.shots
+		#note.versions
 	elif tasks:
 		note.tasks = tasks
 	note.set_thumbnail()
 	note.commit()
 
 
-def duplicate_link_tasks_to_note(note, tasks, append=False):
+def __link_tasks_to_note(note, tasks, append=False):
 	"""Links a list of tasks to the current note"""
 	# 2.x/3.0 versions of this method are slightly different - should combine
 	if qshot.config.debug2.AUTO_LINK_NOTE_TASKS != 'duplicate_method':
@@ -93,7 +93,7 @@ def duplicate_link_tasks_to_note(note, tasks, append=False):
 		note.set_thumbnail()
 	return True
 
-def goddamn_note_tasks(note):
+def __goddamn_note_tasks(note):
 	step = note.step
 	#note.DONT_SET_THUMBNAIL =  True
 	if not step:
