@@ -111,7 +111,8 @@ class SetRenderStatus(object):
 				elif by_status.get(QB_COMPL):
 					# Set complete jobs to view, if this'n that
 					## ['wtg', 'rdy', 'urg', 'ip', 'smhld', QS_VIEW, 'rev', 'apr', 'rej', 'tchk', 'tfix', 'fin', 'omt']
-					if task['status'] in ['', None, 'wtg', 'rdy', 'urg', 'ip', QS_PEND, QS_START, QS_RUN]:
+					if task['status'] in ['', None, 'wtg', 'smhld', 'rdy', 'urg',
+					                      'ip', QS_PEND, QS_START, QS_RUN]:
 						ok = False
 						for j in by_status[QB_COMPL]:
 							if not ok and j['timecomplete'] > self.syncpoint:
@@ -169,7 +170,7 @@ class SetRenderStatus(object):
 		for job in renderjobs:
 			key = ((job['shot_id'], 'preview')
 				   if ('preview' in job['rendertype']
-			           or 'main still' in job['name']
+			           or 'still' in job['name']
 			           or 'preview' in job['name'])
 				   else (job['shot_id'], 'render'))
 			renderjobs2.setdefault(key, [])
@@ -186,7 +187,7 @@ class SetRenderStatus(object):
 			return True
 		##print('old:%s/%s, new: %s/%s - result: %s'
 		##      % (old.code, old.weight, new.code, new.weight, old.weight <= new.weight))
-		return old.weight <= new.weight
+		return old.weight < new.weight
 
 	def update_task(self, value, task, jobs, echo=True, dry_run=False, hello=None, force=False):
 		if not self._new_status_lower_than_current(task, value):
