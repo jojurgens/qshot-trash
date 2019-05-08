@@ -422,12 +422,18 @@ def update_note(note,
 		note.author = d['author']
 
 	for k,v in d.items():
+		## AUTO_LINK_NOTE_TASKS
+		##	# Call Note.note.set_task_step, so that Note.set_task_step is set to
+		##	# True, and corresponding task gets created automatically if it doesnt exist
+		##	##note.set_task_step(v, auto_create_tasks=False)
+		##	pass
 		if k != 'author':
 			if caller=='create_note' and getattr(note, k, None) not in (None,''):
 				raise Exception('value of %s already set huh bobo' % k)
 			_set_record_value(note, k, v, placeholder_hack=True)
 	if commit:
 		note.commit()
+
 	return note
 
 

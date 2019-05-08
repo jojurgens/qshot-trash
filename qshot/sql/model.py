@@ -854,6 +854,8 @@ class Note(_b.EntityBase, DeclarativeBase,
 	def link_tasks_to_note(self, tasks, append=False):
 		"""Links a list of tasks to the current note"""
 		# 2.x/3.0 versions of this method are slightly different - should combine
+		if qshot.config.debug2.AUTO_LINK_NOTE_TASKS != 'duplicate_method':
+			return step
 		self.DONT_SET_THUMBNAIL =  True
 		if not tasks:
 			return None
@@ -896,7 +898,8 @@ class Note(_b.EntityBase, DeclarativeBase,
 	def set_task_step(self, step, auto_create_tasks):
 		self._auto_create_tasks = auto_create_tasks
 		self.step = step
-		del self._auto_create_tasks
+		if qshot.config.debug2.AUTO_LINK_NOTE_TASKS=='validator':
+			del self._auto_create_tasks
 
 	@sq.orm.validates('step')
 	def _validate_step(self, key, step):
@@ -904,6 +907,9 @@ class Note(_b.EntityBase, DeclarativeBase,
 		Automatically reassign note to corresponding task when step is changed.
 		Creates a new task if no task exists with that step.
 		"""
+		if qshot.config.debug2.AUTO_LINK_NOTE_TASKS != 'validator':
+			return step
+
 		self.DONT_SET_THUMBNAIL =  True
 		if not step:
 			# set Note.tasks to None if step is None. # Fixme: too much magic?

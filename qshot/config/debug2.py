@@ -83,3 +83,6 @@ PRINT_CALLS = {
     'api.query/args': False,
     'sql.find.find_shots - query': False
 }
+
+# 2019
+AUTO_LINK_NOTE_TASKS = 'event' # duplicate_method, validator, event, False
