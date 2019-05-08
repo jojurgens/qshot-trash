@@ -62,7 +62,6 @@ class SetRenderStatus(object):
 				# er først når Arnold jobben er unblocked at task settes til pending
 				continue
 
-			print('\n'+task['code'])
 
 			if jobs:
 				# by_status: jobs that have been updated since syncpoint for
@@ -82,15 +81,17 @@ class SetRenderStatus(object):
 
 				for st in (QB_BLOCK, QB_PEND, QB_RUN, QB_COMPL):
 					if st in by_status:
-						print('\n'.join([('{rendertype:>15} {id} - '
-							              "{status}/{tstatus} ({name})").format(tstatus=task['status'] or 'None', **j)
-							             for j in by_status[st]]))
+						prnt = [("{rendertype:>15} {id} - {status}/{tstatus} ({name})")\
+						        .format(tstatus=task['status'] or 'None', **j)
+						        for j in by_status[st]]
+						self._printarooni = ['\n%s\n' % task['code']] + prnt
 
 				del j, key
 
-				if 'q044.0_s006.0' in task['code']:# in ('q044.0_s006.0'):
-					task # set debug breakpoint here
-
+				##if 'q007.0_s015.7_preview' in task['code']:# in ('q044.0_s006.0'):
+				##	task # set debug breakpoint here
+				##else:
+				##	continue
 				if by_status.get(QB_RUN):
 					# Any of the jobs have status running, so set Qshot status to 'run'
 					self.update_task(QS_RUN, task, by_status[QB_RUN],
@@ -99,7 +100,7 @@ class SetRenderStatus(object):
 				elif by_status.get(QB_PEND):
 					if any([j.get(QB_COMPL) for j in by_status[QB_PEND]]):
 						# Pending job, but with completed frames
-						# Set Qshot status to 'started'
+						# Set Qshot status to 'started'.
 						self.update_task(QS_START, task, by_status[QB_PEND],
 						                 dry_run=dry_run, hello=2)
 					else:
@@ -181,23 +182,25 @@ class SetRenderStatus(object):
 		statuses = self.get_statuses(task['projectname'])
 		old = statuses[task['status']]
 		new = statuses[new_status]
+		if old.code==QS_RUN and new.code in (QS_PEND, QS_START):
+			return True
 		##print('old:%s/%s, new: %s/%s - result: %s'
 		##      % (old.code, old.weight, new.code, new.weight, old.weight <= new.weight))
 		return old.weight <= new.weight
 
-	def update_task(self, value, task, jobs, echo=True, dry_run=False, hello=None):
+	def update_task(self, value, task, jobs, echo=True, dry_run=False, hello=None, force=False):
 		if not self._new_status_lower_than_current(task, value):
 			self.ignore.append([task, jobs, value])
 			return
 		self.result.append([task, jobs, value])
 		ljust = max([len(t['code']) for t in self.taskdict.values()])
 		if echo:
-			message = ("    * SET {code} '{old}' > '{new}' - jobs: {jobs}) *"
-			           .format(code = str(task['code']).rjust(ljust+2),
-			                   old = task['status'],
-			                   new = value,
-			                   jobs = ['{name}/{status}'.format(**x) for x in jobs]))
-			print(message)
+			self._printarooni.append("\n    * SET {code} '{old}' > '{new}' - jobs: {jobs}) *"
+			                         .format(code = str(task['code']).rjust(ljust+2),
+			                                 old = task['status'],
+			                                 new = value,
+			                                 jobs = ['{name}/{status}'.format(**x) for x in jobs]))
+			print('\n'.join(self._printarooni))
 		self.resolved.append(task['code'])
 		if not dry_run:
 			task.setattr('status', value)
@@ -211,6 +214,6 @@ class SetRenderStatus(object):
 
 
 if __name__=='__main__':
-	syncpoint = dt.datetime(2019, 5, 6, 0, 0, 1)
+	syncpoint = dt.datetime(2019, 5, 8, 0, 0, 1)
 	statussetter = SetRenderStatus(syncpoint)
 	statussetter.run()
