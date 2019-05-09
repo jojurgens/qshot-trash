@@ -209,41 +209,40 @@ def exportGridData(grid, copyColumns=None, visibleOnly=True, selectedOnly=False,
 		return dialog
 
 def doCopy(columns, sourceData, setClipboard=True):
-	headers = [c['nicename'] for c in columns]
+	headers, taskHeaders = [], []
+
+	for c in columns:
+		if c['code'].startswith('task:'):
+			for taskCol in ('id', 'step', 'usernames', 'status', 'bid_days',
+			                'worked', 'days_adjust', 'remaining'):
+				taskHeaders.append('%s/%s' % (c['step'], taskCol))
+		else:
+			headers.append(c['nicename'])
+	headers.extend(taskHeaders)
+
 	rows = []
 	for row in sourceData:
-		data = []
+		data, taskData = [], []
 		for colConfig in columns:
-			c = colConfig['code']
-			if c not in row:
+			code = colConfig['code']
+			if code.startswith('task:'):
+				step = colConfig['step']
+				task = [t for t in row[qshot.RELX+'tasks']]
+				if task:
+					task = task[0]
+					for taskCol in ('id', 'step', 'usernames', 'status', 'bid_days',
+					                'worked', 'days_adjust', 'remaining'):
+						value = _toText(task[taskCol])
+						taskData.append(value)
+			elif code not in row:
 				value = '?'
 			else:
-				value = row[c]
+				value = row[code]
 
-				if value is None:
-					value = '""'
-				elif value is True:
-					value = '"yes"'
-				elif value is False:
-					value = '"no"'
-
-				elif isinstance(value, list) and value and isinstance(value[0], dict):
-					try:
-						value = '"%s"' % ', '.join([x['code'] for x in value])
-					except:
-						value = '"Error"'
-
-				elif isinstance(value, basestring):
-					value = value.replace('"',r'\"')
-					try:
-						value = u'"%s"' % value
-					except:
-						from qshot.lib.helpers import unicode_hack
-						value = u'"DECODE ERROR %s"' % unicode_hack(value)
-					#value = unicode(value, 'utf8', "strict")
-				else:
-					value = '"%s"' % value
+			value = _toText(value)
 			data.append(value)
+
+		data.extend(taskData)
 		rows.append(data)
 
 	text = ['\t'.join(headers)]
@@ -254,3 +253,30 @@ def doCopy(columns, sourceData, setClipboard=True):
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(text)
 	return text
+
+def _toText(value):
+
+	if value is None:
+		value = '""'
+	elif value is True:
+		value = '"yes"'
+	elif value is False:
+		value = '"no"'
+
+	elif isinstance(value, list) and value and isinstance(value[0], dict):
+		try:
+			value = '"%s"' % ', '.join([x['code'] for x in value])
+		except:
+			value = '"Error"'
+
+	elif isinstance(value, basestring):
+		value = value.replace('"',r'\"')
+		try:
+			value = u'"%s"' % value
+		except:
+			from qshot.lib.helpers import unicode_hack
+			value = u'"DECODE ERROR %s"' % unicode_hack(value)
+		#value = unicode(value, 'utf8', "strict")
+	else:
+		value = '"%s"' % value
+	return value
