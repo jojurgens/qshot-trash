@@ -43,8 +43,6 @@ class KnertenImporter(app.Importer):
 					match_name = x.name==cut.reel
 					match_in  = x[column_cut_in] == cut.source_in
 					match_out = x[column_cut_out] == cut.source_out-1
-					if int(cut.number) in (53,54,55):
-						cut
 
 					if all([match_name, match_in, match_out]):
 						LOG.debug('Add {x} to {shot}'.format(**locals()))
@@ -95,16 +93,16 @@ class ImportKnertenEdl(app.ImportEdl):
 	                                  paths = self.paths)
 
 if __name__=='__main__':
-	root = r'\\qfile02\FastStorage\knerten5\editorial\qshot_import\edl'
+	root = r'\\storage01.qvisten.no\knerten5\transfer\toQ\storyline\20190412\plates\EDL til online'
 	app_instances = []
 	for track, name, step, edl in [
-	    (1, 'main',        ''     , ''),
-	    (2, 'flipsResize', ''     , ''),
+	    #(1, 'main',        ''     , ''),
+	    #(2, 'flipsResize', ''     , ''),
 	    #(3, 'ball',        'ball' , ''),
-	    #(4, 'ball',        'ball' , ''),
-	    #(5, 'clean',       'clean', ''),
+	    (4, 'ball',        'ball' , ''),
+	    (5, 'clean',       'clean', ''),
 	    #(6, 'anim',        'anim' , (root+r"\KnertenogSjoormen_v35_20190405_softlock_v01_file32_trck6_v02_carl.edl"))
-	    (6, 'anim',        'anim' , (root+r"\KnertenogSjoormen_v35_20190405_softlock_v01_file32_trck6_v01_storyline.edl"))
+	    #(6, 'anim',        'anim' , (root+r"\KnertenogSjoormen_v35_20190405_softlock_v01_file32_trck6_v01_storyline.edl"))
 	    ]:
 		if not edl:
 			edl = (root+r"\KnertenogSjoormen_v35_20190405_softlock_v01_file32_trck%i_v01.edl") % track

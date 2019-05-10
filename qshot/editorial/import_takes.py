@@ -22,7 +22,7 @@ from qshot.editorial import f2t
 
 
 class ImportTakes(object):
-	def __init__(self, project, sequence, shot, rootdir, step, existing_takes, fps):
+	def __init__(self, project, sequence, shot, rootdir, step, existing_takes, fps, takedirs=None):
 		self.common_data = {
 		    'seqname':     sequence['code'],
 		    'sequence_id': sequence['id'],
@@ -33,7 +33,10 @@ class ImportTakes(object):
 		}
 		self.new_takes_data = []
 		self.new_versions_data = []
-		self.takedirs = []
+		if takedirs:
+			self.takedirs = map(Path, takedirs)
+		else:
+			self.takedirs = []
 		self.layerdirs = []
 		self.image_sequences = {}
 		self.file_versions = {}
@@ -190,6 +193,31 @@ class ImportTakes(object):
 			print('No new versions found under %s' % self.rootdir)
 
 
+# This is what we used to import takes on Knerten 5. We merged takes in db afterwards
+##if __name__=='__main__':
+##	PROJECT = {'code': 'knerten5', 'id': 1006, 'fps': 25}
+##	SHOTS = {
+##		'anim':  {'id': 41342, 'code': 'q000.0_s001.0'},
+##		'ball':  {'id': 41343, 'code': 'q000.0_s002.0'},
+##		'clean': {'id': 41344, 'code': 'q000.0_s003.0'},
+##		}
+##	EXISTING_TAKES = dict((t.code, t) for t in
+##		                  Take.find(Take.project_id==PROJECT['id']))
+##
+##	for date_folder in (20190424, 20190425, 20190412, ):
+##		for what, subdir in [('anim', 'animasjon'), ('clean', 'cleanplates'), ('ball', 'ball')]:
+##			rootdir = r'N:\knerten5\transfer\toQ\storyline\{date_folder}\plates\PNG\{subdir}'.format(**locals())
+##			if Path(rootdir).exists():
+##				importer = ImportTakes(project = PROJECT,
+##					                   sequence = {'code': 'q000.0', 'id': 3443},
+##					                   shot = SHOTS[what],
+##					                   rootdir = rootdir,
+##					                   step = what,
+##					                   existing_takes = EXISTING_TAKES,
+##					                   fps = 25)
+##				importer.run()
+##				importer.print_()
+
 if __name__=='__main__':
 	# This is what we used to import takes on Knerten 5. We merged takes in db afterwards
 	PROJECT = {'code': 'knerten5', 'id': 1006, 'fps': 25}
@@ -201,26 +229,16 @@ if __name__=='__main__':
 	EXISTING_TAKES = dict((t.code, t) for t in
 		                  Take.find(Take.project_id==PROJECT['id']))
 
-	for date_folder in (20190424, 20190425, 20190412, ):
-		for what, subdir in [('anim', 'animasjon'), ('clean', 'cleanplates'), ('ball', 'ball')]:
-			rootdir = r'N:\knerten5\transfer\toQ\storyline\{date_folder}\plates\PNG\{subdir}'.format(**locals())
-			if Path(rootdir).exists():
-				importer = ImportTakes(project = PROJECT,
-					                   sequence = {'code': 'q000.0', 'id': 3443},
-					                   shot = SHOTS[what],
-					                   rootdir = rootdir,
-					                   step = what,
-					                   existing_takes = EXISTING_TAKES,
-					                   fps = 25)
-				importer.run()
-				importer.print_()
-
-#TRUNCATE TABLE `qshot4`.`x_note_take`;
-#TRUNCATE TABLE `qshot4`.`x_note_version`;
-#TRUNCATE TABLE `qshot4`.`version`;
-#TRUNCATE TABLE `qshot4`.`take`;
-#delete from take where project_id=1006;
-#delete from shot where project_id=1006;
-#TRUNCATE TABLE `qshot4`.`cutitem`;
-#TRUNCATE TABLE `qshot4`.`cutlist`;
-#TRUNCATE TABLE `qshot4`.`shot`;
+	what = 'clean'
+	rootdir = r'N:\knerten5\transfer\toQ\storyline\20190507\plates\cleanplate'
+	if Path(rootdir).exists():
+		importer = ImportTakes(project = PROJECT,
+	                           sequence = {'code': 'q000.0', 'id': 3443},
+	                           shot = SHOTS[what],
+	                           rootdir = None,
+		                       takedirs = [r'N:\knerten5\transfer\toQ\storyline\20190507\plates\cleanplate\EXR\A021_C017_180904'],
+	                           step = what,
+	                           existing_takes = EXISTING_TAKES,
+	                           fps = 25)
+		importer.run()
+		importer.print_()
