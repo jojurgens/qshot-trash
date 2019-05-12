@@ -91,7 +91,7 @@ class TaskFilters(QtGui.QWidget):
 			   and step in ('animatic','resize','denoise'): # dbconfig
 				continue
 			if (self.project['code']=='sabeltann'
-			    and step in ('animatic', 'editorial', 'preview')):
+			    and step in ('animatic', 'editorial')):
 				continue # dbconfig
 			if self.project['code']=='elias' and step == ('animatic'):
 				continue # dbconfig

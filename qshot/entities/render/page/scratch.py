@@ -167,15 +167,21 @@ def cleanupResult(jobs, callback=None):
 	pfx_columns = ['week_complete','week_submit', 'cpu_hours','cpu_avg','work_avg']
 	for job in jobs:
 		job['entity_type'] = 'Renderjob'
-		if job['rendertype'].startswith('render_'):
-			job['rendertype']=job['rendertype'].replace('render_','').capitalize()
-		else:
-			job['rendertype']=job['rendertype'].capitalize()
-		job['rendertype'] = ' '+job['rendertype']
 
 		if job['status_override']:
 			job['status_orig'] = job['status']
 			job['status'] = job['status_override']
+
+		if not job['rendertype_override']:
+			#job['rendertype_orig'] = job['rendertype']
+			job['rendertype_override'] = job['rendertype']
+		#else:
+		#	job['rendertype_override'] = job['rendertype_orig'] = ''
+
+		if job['rendertype_override'].startswith('render_'):
+			job['rendertype_override']=job['rendertype_override'].replace('render_','').capitalize()
+		else:
+			job['rendertype_override']=job['rendertype_override'].capitalize()
 
 		if job['id'] in pfx_jobfacts:
 			for k in pfx_columns:
@@ -199,6 +205,7 @@ def cleanupResult(jobs, callback=None):
 						'cpu_hours': None,
 						'cpu_avg': None,
 						'work_avg': None})
+		job['id'] = str(job['id'])
 	if callback:
 		callback(jobs)
 

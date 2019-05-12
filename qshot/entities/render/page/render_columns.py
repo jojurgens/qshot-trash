@@ -7,6 +7,7 @@ import qshot.qgrid2 as qgrid
 import qshot.icons2 as qicons
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.formatters as qgrid_formatters
+import qshot.gui.columns.icon_columns as icon_columns
 import qshot.loggers2 as loggers
 
 _LOGNAME = 'qshot.entities.user.page.user_columns'
@@ -202,6 +203,22 @@ class QubeTextDelegate(qgrid.BaseDelegate):
 class ColumnConfig(qgrid_columns.ColumnConfig2):
 	def __init__(self, projectname=None, **swallow):
 		SM = projectname in ('hakkebakke','solan3')
+		self._icons = {
+		    #'cache':   qicons.filetypes.abc.QPixmap,
+		    'cache':   qicons.fileicons.maya_2018_ma.QPixmap,
+		    'ass':     qicons.filetypes.document_12.QPixmap,
+		    'command': qicons.filetypes.py.QPixmap,
+		    'qshot':   qicons.film.clapper_blue.QPixmap,
+		    'comp':    qicons.apps.nuke14.QPixmap,
+		    'slap':    qicons.apps.nuke14.QPixmap,
+		    'rvio':    qicons.fileicons.quicktime12.QPixmap,
+		    #'arnold':  qicons.qshot.watermark.QPixmap,
+		    'preview':  qicons.apps.arnold_brown.QPixmap,
+		    'render':  qicons.apps.arnold_green.QPixmap,
+		    'hair':    qicons.qshot.fur.QPixmap,
+		    'houdini': qicons.apps.blender.QPixmap,
+		    'still':   qicons.fileicons.image.QPixmap
+		    }
 
 		_columns_config = [
 		    # code            name               datatype editable visible config
@@ -211,10 +228,17 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('status_orig',    'Status\nOrig',   'str',   False,   False,  {'columnGroup':'Auditing'}),
 		    ('status_override',('Status\n'
 		                        'Override'),     'str',   True,    False,  {'columnGroup':'Auditing'}),
-		    ('id',            'Qube\nId',        'int',   False,   True,   {}),
-			('code',          'SORTCOLUMN',      'str',   False,   False,  {'private':True}),
+
+		    ('id',            'Qube\nId',        'str',   False,   True,   {'align': 'left'}),
+			('code',          'SORTCOLUMN',      'str',   False,   False,  {'private': True}),
 			('name',          'Qube\nName',      'str',   False,   True,   {}),
-			('rendertype',    'Render\nType',    'str',   True,    False,   {'forceVisible': True}),
+
+		    ('rendertype',    ('RenderType\n'
+		                       'Orig'),          'str',  True,   False,    {'columnGroup':'Auditing'}),
+		    ('rendertype_override',('RenderType'), 'str',True,   True,     {'forceVisible': True,
+		                                                                    'dataSetter': self._dataSetter_renderType,
+		                                                                    'cellDelegateClass': icon_columns.IconTextDelegate}),
+
 			('waiting',       'Work\nWait',      'int',   False,   True,   {}),
 			('fucked',        'Work\nFail/Kill', 'int',   False,   True,   {}),
 			('running',       'Work\nRun',       'int',   False,   True,   {}),
@@ -302,6 +326,24 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		self._add_auditing_columns()
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 
+	def _dataSetter_renderType(self, itemX, rowObjectX, colConfigX, rowDataX):
+		value = rowDataX[colConfigX.code]
+		result = {
+			'value': value,
+			'display': value,
+			'pixmap': None,
+			'sort': str(value).lower(),
+			'hello': '2rfqedrq'
+		}
+		if 'preview' in value.lower() or 'preview' in rowDataX['rendertype'].lower():
+			result['pixmap']= self._icons['preview']
+		else:
+			for prefix, icon in self._icons.items():
+				if value.lower().startswith(prefix) or rowDataX['rendertype'].startswith(prefix) :
+					result['pixmap']= icon
+		return result
+
+
 ##		self.columns = []
 ##		columnconfig = []
 ##		#steps = config_tasks.get_steps('Shot', projectname)
@@ -354,6 +396,91 @@ def _help(column):
 	}
 	TOOLTIPS = dict((k,v) for k,v in DOC)
 	return TOOLTIPS.get(column,'') if column else DOC
+
+
+
+
+
+class RenderTypeDelegate(icon_columns.IconTextDelegate):
+	# FixMe: IconTextDelegate and ImageDelegate kind'a overlap
+	narrowColumn_iconOnly = 35
+	narrowColumn_textBelow = False
+	def getCellDataX(self, index):
+		itemX, colConfigX, rowDataX, cellDataX = super(RenderTypeDelegate, self).getCellDataX(index)
+
+		ICONS = {}
+
+	def paint(self, painter, option, index):
+		'''Paints an icon on the left of the text'''
+		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+		if itemX.isGroupingRow:
+			return self.paintGroupRow(painter, option, index)
+
+		painter.save()
+		self.paintBackground(painter, option, index, colConfigX)
+
+		icon = cellDataX.get('icon', cellDataX.get('pixmap'))
+
+		if rowDataX.get('entity_type')=='Note'\
+		   and rowDataX.get('closed'):
+			# closed notes textColor hack
+			fontColor = QtGui.QColor(188,188,188)
+		else:
+			fontColor, x = self.getColors2019(painter, option, index, colConfigX)
+		painter.setPen(fontColor.toRgb())
+
+		value = cellDataX['display']
+		r = option.rect
+		x, y, width, height = (option.rect.x(), option.rect.y(),
+		                       option.rect.width(), option.rect.height())
+		iconPos = [x + 2, y+2]
+		textPos = [x + 22, y+2]
+
+		self._doPaint(painter, icon, value, x, y, width, height, iconPos, textPos,
+		              itemX, colConfigX, rowDataX, cellDataX, rect=option.rect)
+
+	def _doPaint(self, painter, icon, value, x, y, width, height, iconPos, textPos,
+	             itemX, colConfigX, rowDataX, cellDataX, drawText=True, rect=None):
+		if width <= self.narrowColumn_iconOnly:
+			if icon:
+				# Show icon in middle of volumn
+				iconPos = (x + (width - icon.rect().width()) / 2, y + 2)
+				if self.narrowColumn_textBelow:
+					textPos = (x+2, y + icon.rect().height() + 2)
+				else:
+					drawText = False
+			else:
+				textPos = iconPos
+
+		if icon:
+			painter.drawPixmap(iconPos[0], iconPos[1], icon)
+		elif cellDataX.get('offsetText') in (0, False):
+			textPos = [rect.x()+2, rect.y()+2]
+		if drawText:
+			painter.drawText(textPos[0], textPos[1], width-2, height-2,
+		                     Qt.AlignLeft | Qt.AlignTop, value)
+		painter.restore()
+
+##		if colConfigX.code=='project_entity': # Note page hack - perhaps actual painting should be separate method
+##			d = rowDataX
+##			painter.drawText(r.x() + 22,
+##						     r.y() + 2,
+##						     r.width() - 6,
+##						     r.height() - 2,
+##						     Qt.AlignLeft | Qt.AlignTop,
+##						     d['link_code'] or '')
+##			fontColor = QtGui.QColor(155,155,155)
+##			painter.setPen(fontColor.toRgb())
+##			painter.drawText(r.x() + 2,
+##						     r.y() + 22,
+##						     r.width() - 6,
+##						     r.height() - 2,
+##						     Qt.AlignLeft | Qt.AlignTop,
+##						     '(%s)' % d['projectname'])
+##		else:
+##			if r.height()<30 and colConfigX.code in ('start_date','due_date'):
+##				# cheap hack - dont draw both lines of text when row height is < 30
+##				value = value.split('\n')[0]
 
 
 if __name__=='__main__':

@@ -463,8 +463,10 @@ class Computer(_b.EntityBase, DeclarativeBase):
 	spiceworks_id       = sq.Column(sq.Integer,      default=0)
 	spiceworks_sync     = sq.Column(sq.DateTime)
 	qshot               = sq.Column(sq.String(24),  default='')  #lc
-	qshot_beta          = sq.Column(sq.String(24),  default='')  #lc
+	qshot_3             = sq.Column(sq.String(24),  default='')  #lc
 	qshot_64            = sq.Column(sq.String(24),  default='')  #lc
+	qshot_maya          = sq.Column(sq.String(24),  default='')  #lc
+	python              = sq.Column(sq.String(128),  default='')  #lc
 	python_benchmark    = sq.Column(sq.Float)
 	comprank_group      = sq.Column(sq.Integer)
 
@@ -1595,6 +1597,7 @@ class Renderjob(Base, DeclarativeBase,
 	status            = sq.Column(sq.String(16), default='')
 	status_override   = sq.Column(sq.String(16), default='')
 	rendertype        = sq.Column(sq.String(32), default='')
+	rendertype_override=sq.Column(sq.String(32), default='')
 	peak              = sq.Column(sq.Integer)
 	cpu_use           = sq.Column(sq.Integer)
 	deleted           = sq.Column(sq.Integer, default=0)
