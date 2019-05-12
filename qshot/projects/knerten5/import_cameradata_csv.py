@@ -18,8 +18,10 @@ MEAT = {
     'Lens Focus Distance':        ('float',    'focus_distance'),
     'Lens Model':                 ('str',      'lens'),
     'Shutter Angle':              ('float',    'shutter_angle'),
-    'System Image Creation Date': ('str',      'date'),
-    'System Image Creation Time': ('str',      'time')
+    'System Image Creation Date': ('str',      'shoot_date'),
+    'System Image Creation Time': ('str',      'time'),
+    'Image Height':               ('int',      'height'),
+    'Image Width':                ('int',      'width'),
     }
 MEAT_DIR = r'N:\knerten5\transfer\toQ\storyline\PKG - kamerametadata_knerten05\meatadata_knerten'
 
@@ -66,9 +68,9 @@ if __name__=='__main__':
 	count = 0
 
 	for s in shotdata:
-		if not s.lens:
-			shots.setdefault(s.location, [])
-			shots[s.location].append(s)
+		#if not s.lens:
+		shots.setdefault(s.location, [])
+		shots[s.location].append(s)
 
 	for i, (take, shots) in enumerate(shots.items()):
 		##if take!='A042C030_180921_R0QR':
@@ -91,7 +93,7 @@ if __name__=='__main__':
 		for shot in shots:
 			if shot.sm_notes:
 				continue
-			for k in ('lens', 'camera', 'iso', 'focal_length', 'focus_distance'):
+			for k in  ('width', 'height', 'shoot_date'): #('lens', 'camera', 'iso', 'focal_length', 'focus_distance',
 				print('    %s = %s' % (k, data2[k]))
 				shot.setattr(k, data2[k])
 			shot.sm_notes = json.dumps(data2)
