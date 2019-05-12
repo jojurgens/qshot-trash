@@ -170,6 +170,17 @@ class SyncPointThread(QtCore.QThread):
 		else:
 			return ('', '') if qshot.DEV else ('','')
 
+class _GetSyncPointThread(QtCore.QThread):
+	got_date = QtCore.Signal(str, str)
+	def run(self):
+		time.sleep(10)
+		import qshot.programs.qube.qube_cache as qube_cache
+		syncpoint = qube_cache.get_syncpoint(scoped_session=True)
+		if syncpoint:
+			text = syncpoint['updated_at'].strftime('Synced %H:%M')
+			tooltip = syncpoint['updated_at'].strftime('Synced %A, %B %d - %H:%M')
+			self.got_date.emit(text, tooltip)
+
 class SyncLabel(QtGui.QPushButton):
 	def __init__(self, parent):
 		super(SyncLabel, self).__init__(parent)
@@ -187,17 +198,16 @@ class SyncLabel(QtGui.QPushButton):
 			self.thread.got_date.connect(self.update)
 			self.clicked.connect(self.runSync)
 
+		self._syncPointThread = _GetSyncPointThread(self)
+		self._syncPointThread.got_date.connect(self.update)
+		self._syncPointThread.start()
+
 	def runSync(self):
 		self.setText('Running Sync...')
 		QtGui.QApplication.processEvents()
 		QtCore.QTimer.singleShot(3000, lambda: self.setCursor(Qt.ArrowCursor))
 
-		#import qshot.programs.qube.qube_cache as qube_cache
-		#import qshot.programs.qube.scripts.set_rendertask_status as set_rendertask_status
-		#commands = [
-		#    qube_cache.__file__.replace('.pyc', '.py'),
-		#    set_rendertask_status.__file__.replace('.pyc', '.py')]
-		script = os.path.normpath(qshot.ROOT_PACKAGE + '/scripts/maintenance/run_qube_render_status_sync.py')
+		script = os.path.normpath(qshot.ROOT_PACKAGE + '/scripts/maintenance/run_qube_batch_scripts.py')
 		start_sync = dt.datetime.now().strftime('Synced %H:%M')
 
 		import qshot.qt.process_dialog as prc
