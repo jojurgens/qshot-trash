@@ -168,14 +168,14 @@ class SyncPointThread(QtCore.QThread):
 			tooltip = syncpoint['updated_at'].strftime('Synced %A, %B %d - %H:%M')
 			return text, tooltip
 		else:
-			return '', ''
+			return ('', '') if qshot.DEV else ('','')
 
 class SyncLabel(QtGui.QPushButton):
 	def __init__(self, parent):
 		super(SyncLabel, self).__init__(parent)
 		self.setText('')
 		self.setFixedHeight(20)
-		self.setFlat(True)	
+		self.setFlat(True)
 
 		import qshot.programs.qube._qb as _qb
 		if not _qb.ENABLE_QUBE:
@@ -192,12 +192,16 @@ class SyncLabel(QtGui.QPushButton):
 		QtGui.QApplication.processEvents()
 		QtCore.QTimer.singleShot(3000, lambda: self.setCursor(Qt.ArrowCursor))
 
-		import qshot.programs.qube.qube_cache as qube_cache
+		#import qshot.programs.qube.qube_cache as qube_cache
+		#import qshot.programs.qube.scripts.set_rendertask_status as set_rendertask_status
+		#commands = [
+		#    qube_cache.__file__.replace('.pyc', '.py'),
+		#    set_rendertask_status.__file__.replace('.pyc', '.py')]
+		script = os.path.normpath(qshot.ROOT_PACKAGE + '/scripts/maintenance/run_qube_render_status_sync.py')
 		start_sync = dt.datetime.now().strftime('Synced %H:%M')
 
 		import qshot.qt.process_dialog as prc
-		self.progressDialog = prc.run(self,
-		                              [qube_cache.__file__.replace('.pyc','.py')],
+		self.progressDialog = prc.run(self, script,
 		                              autoRun=False, autoClose=True, showStartButton=False,
 		                              showProgressBar=False)
 		self.progressDialog[1].finished.connect(lambda: self.update(start_sync, ''))
