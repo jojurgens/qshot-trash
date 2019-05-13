@@ -1,22 +1,44 @@
-import qshot.icons2 as qicons
-from qshot.qt.color import Color2
+import qshot.icons2 as _qicons
+from qshot.qt.color import Color2 as _Color2
+from qshot import api as _api
 
-RENDERTYPE_ICONS = {
-    #'cache':   qicons.filetypes.abc.QPixmap,
-    'cache':   qicons.fileicons.maya_2018_ma.QPixmap,
-    'ass':     qicons.filetypes.document_12.QPixmap,
-    'command': qicons.filetypes.py.QPixmap,
-    'qshot':   qicons.film.clapper_blue.QPixmap,
-    'comp':    qicons.apps.nuke14.QPixmap,
-    'slap':    qicons.apps.nuke14.QPixmap,
-    'rvio':    qicons.fileicons.quicktime12.QPixmap,
-    'preview':  qicons.apps.arnold_brown.QPixmap,
-    'render':  qicons.apps.arnold_green.QPixmap,
-    'hair':    qicons.qshot.fur.QPixmap,
-    'houdini': qicons.apps.blender.QPixmap,
-    'still':   qicons.fileicons.image.QPixmap,
-    'turnaround': qicons.qshot.Rotate270AntiClockwise3Green.QPixmap,
+RENDERTYPE_ICONS  = {
+    'cache':      _qicons.fileicons.maya_2018_ma,
+    'ass':        _qicons.filetypes.document_12,
+    'command':    _qicons.filetypes.py,
+    'qshot':      _qicons.film.clapper_blue,
+    'comp':       _qicons.apps.nuke14,
+    'slap':       _qicons.apps.nuke14,
+    'rvio':       _qicons.fileicons.quicktime12,
+    'preview':    _qicons.apps.arnold_brown,
+    'render':     _qicons.apps.arnold_green,
+    'hair':       _qicons.qshot.fur,
+    'houdini':    _qicons.apps.blender,
+    'still':      _qicons.fileicons.image,
+    'turnaround': _qicons.qshot.Rotate270AntiClockwise3Green,
 }
+
+
+def _getRenderTypes(project_id):
+	querystr = 'SELECT rendertype FROM Renderjob'
+	if project_id:
+		querystr += ' WHERE project_id=%i' % project_id
+	types = _api.execute(querystr)
+	types = sorted(set([x['rendertype'] for x in types if x]))
+    #                    if x['rendertype'] not in ('', 'qshot', 'movie','rvio')]))
+	data = []
+	for typ in types:
+		data.append({'code': typ,
+		             'name': typ.replace('render_','').capitalize(),
+		             'icon': _getRenderTypeIcon(typ)})
+		if typ=='houdini_cloth':
+			data[-1]['name'] = 'Cloth'
+		if typ=='hair_sim':
+			data[-1]['name'] = 'Hair'
+		if typ=='comp_slap':
+			data[-1]['name'] = 'Slap Comp'
+	return data
+
 
 def _getRenderTypeIcon(renderType):
 	previewTypes = ['preview', 'still', 'test']
@@ -27,48 +49,51 @@ def _getRenderTypeIcon(renderType):
 		for prefix, icon in RENDERTYPE_ICONS.items():
 			if renderType.lower().startswith(prefix) or renderType.startswith(prefix) :
 				return icon
+	if renderType.startswith('render_'):
+		return RENDERTYPE_ICONS['render']
+	return None
 
 QUBE_ICONS = {
-    'running':   qicons.balls.green.QPixmap,
-    'blocked':   qicons.balls.yellow.QPixmap,
-    'complete':  qicons.balls.darkblue.QPixmap,
-    'pending':   qicons.balls.white.QPixmap,
-    'suspended': qicons.balls.yellow.QPixmap,
-    'failed':    qicons.balls.red.QPixmap,
-    'killed':    qicons.balls.brown.QPixmap,
-    'waiting':   qicons.balls.white.QPixmap,
-    'unknown':   qicons.balls.greyDark.QPixmap,
-    'warning':   qicons.balls.greyDark.QPixmap,
-    'badlogin':  qicons.balls.greyDark.QPixmap,
-    'ignored':   qicons.balls.greyDark.QPixmap,
-    'deleted':   qicons.balls.greyDark.QPixmap
+    'running':   _qicons.balls.green.QPixmap,
+    'blocked':   _qicons.balls.yellow.QPixmap,
+    'complete':  _qicons.balls.darkblue.QPixmap,
+    'pending':   _qicons.balls.white.QPixmap,
+    'suspended': _qicons.balls.yellow.QPixmap,
+    'failed':    _qicons.balls.red.QPixmap,
+    'killed':    _qicons.balls.brown.QPixmap,
+    'waiting':   _qicons.balls.white.QPixmap,
+    'unknown':   _qicons.balls.greyDark.QPixmap,
+    'warning':   _qicons.balls.greyDark.QPixmap,
+    'badlogin':  _qicons.balls.greyDark.QPixmap,
+    'ignored':   _qicons.balls.greyDark.QPixmap,
+    'deleted':   _qicons.balls.greyDark.QPixmap
 }
 
 
 STATUS_ROWCOLORS = {
     'bg': {
-        'complete': Color2([206, 219, 244]),
-        'failed':   Color2([255, 216, 216]),
-        'killed':   Color2([230, 220, 200]),
-        'dying':    Color2([245, 235, 215]),
-        'badlogin': Color2([255, 220, 220]),
-        'running':  Color2([200, 251,  180]), # qshot color
-        'failing':  Color2([225, 160, 122]),
-        'blocked':  Color2([255, 255, 200]),
-        'pending':  Color2([220, 220, 220]),
-        'deleted': Color2([135, 135, 135])
+        'complete': _Color2([206, 219, 244]),
+        'failed':   _Color2([255, 216, 216]),
+        'killed':   _Color2([230, 220, 200]),
+        'dying':    _Color2([245, 235, 215]),
+        'badlogin': _Color2([255, 220, 220]),
+        'running':  _Color2([200, 251,  180]), # qshot color
+        'failing':  _Color2([225, 160, 122]),
+        'blocked':  _Color2([255, 255, 200]),
+        'pending':  _Color2([220, 220, 220]),
+        'deleted': _Color2([135, 135, 135])
         },
     'fg': {
-        'complete':  Color2([  0,   0, 255]),
-        'failed':    Color2([255,   0,   0]),
-        'killed':    Color2([  0,   0,   0]),
-        'dying':     Color2([ 25,  25,  25]),
-        'badlogin':  Color2([  0,   0,   0]),
-        'running':   Color2([  0, 178,   0]),
-        'pending':   Color2([128, 128, 128]),
-        'blocked':   Color2([255, 255,   0]),
-        'suspended': Color2([255, 255,   0]),
-        'failing':   Color2([225, 140, 105]),
+        'complete':  _Color2([  0,   0, 255]),
+        'failed':    _Color2([255,   0,   0]),
+        'killed':    _Color2([  0,   0,   0]),
+        'dying':     _Color2([ 25,  25,  25]),
+        'badlogin':  _Color2([  0,   0,   0]),
+        'running':   _Color2([  0, 178,   0]),
+        'pending':   _Color2([128, 128, 128]),
+        'blocked':   _Color2([255, 255,   0]),
+        'suspended': _Color2([255, 255,   0]),
+        'failing':   _Color2([225, 140, 105]),
     }
 }
 # Original Qube 6 colors

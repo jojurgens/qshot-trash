@@ -8,7 +8,7 @@ import qshot.config.tasks as config_tasks
 import qshot.entities.render.page.scratch as render_scratch
 import qshot.sql.helpers as sqh
 import qshot.entities.shot.page.shot_sidebar_qube as qubebox
-from qshot.entities.render.page import _getRenderTypeIcon
+from qshot.entities.render.page import _getRenderTypes
 
 import qshot.loggers2 as loggers
 _LOGNAME = loggers.getLogName(__file__)
@@ -24,23 +24,19 @@ class SideBar(shot_sidebar.SideBar):
 		bx18['seqlist'] = {'boxClass': sidebar_seqlist.Box_SeqList,
 		                   'boxTitle': 'Sequence'}
 		#----------------------------------------------------------------------
+
 		bx18['qube'] = {'boxClass': qubebox.Box_Qube,
 		                'entity_type': 'Render',
 		                'projectname': pageConf['projectname'],
 		                'objectName': self.objectName()+'/qube',
 		                'boxTitle': 'Qube'}
 		#----------------------------------------------------------------------
-		types = sqh.execute(('SELECT rendertype FROM Renderjob'
-		                     ' WHERE project_id=%i GROUP BY rendertype')
-		                    % self.config_page['project']['id'])
-		types = sorted([x['rendertype'] for x in types
-		                if x['rendertype'] not in ('', 'qshot', 'movie','rvio')])
+
+		types = _getRenderTypes(self.config_page['project']['id'])
 		self.renderTypes = [
-		    {'name': '* All Renders'},
-		    {'name': '* All Full Renders'}]
-		for typ in types:
-			self.renderTypes.append({'name':typ,
-			                         'icon': _getRenderTypeIcon(typ)})
+		    {'code': '* All Renders', 'name': '* All Renders'},
+		    {'code': '* All Full Renders', 'name': '* All Full Renders'}]
+		self.renderTypes.extend(types)
 
 		bx18['rendertype'] = {
 		    'boxClass': Box_RenderType,

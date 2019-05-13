@@ -9,7 +9,8 @@ import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.formatters as qgrid_formatters
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.loggers2 as loggers
-from qshot.entities.render.page import _getRenderTypeIcon, QUBE_ICONS, STATUS_ROWCOLORS
+import qshot.entities.render.page.render_menu as render_menu
+from qshot.entities.render.page import _getRenderTypes, QUBE_ICONS, STATUS_ROWCOLORS
 
 _LOGNAME = 'qshot.entities.user.page.user_columns'
 
@@ -133,8 +134,17 @@ class QubeTextDelegate(qgrid.BaseDelegate):
 
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):
-	def __init__(self, projectname=None, **swallow):
-		SM = projectname in ('hakkebakke','solan3')
+	def __init__(self, project=None, **swallow):
+		project = project or swallow.pop('projectname', None)
+		SM = project['technique'] == 'Stop Motion'
+
+		renderTypes = _getRenderTypes(project['id'])
+		self._renderTypes = {}
+		for entry in renderTypes:
+			entry = entry.copy()
+			self._renderTypes[entry['code']] = entry
+			if entry['icon']:
+				entry['icon'] = entry['icon'].QPixmap
 
 		_columns_config = [
 		    # code            name               datatype editable visible config
@@ -244,13 +254,23 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 	def _dataSetter_renderType(self, itemX, rowObjectX, colConfigX, rowDataX):
 		value = rowDataX[colConfigX.code]
-		result = {
-			'value': value,
-			'display': value,
-			'pixmap': _getRenderTypeIcon(value),
-			'sort': str(value).lower(),
-			'hello': '2rfqedrq'
-		}
+		conf = self._renderTypes.get(value)
+		if conf:
+			result = {
+				'value': value,
+				'display': conf['name'],
+			    'pixmap': conf['icon'],
+				'sort': str(value).lower(),
+				'hello': '2rfqedrq'
+			}
+		else:
+			result = {
+				'value': value,
+				'display': value,
+			    'pixmap': None,
+				'sort': str(value).lower(),
+				'hello': '2rfqedrq-2'
+			}
 		return result
 
 
@@ -315,10 +335,11 @@ class RenderTypeDelegate(icon_columns.IconTextDelegate):
 	# FixMe: IconTextDelegate and ImageDelegate kind'a overlap
 	narrowColumn_iconOnly = 35
 	narrowColumn_textBelow = False
-	def getCellDataX(self, index):
-		itemX, colConfigX, rowDataX, cellDataX = super(RenderTypeDelegate, self).getCellDataX(index)
 
-		ICONS = {}
+##	def getCellDataX(self, index):
+##		itemX, colConfigX, rowDataX, cellDataX = super(RenderTypeDelegate, self).getCellDataX(index)
+##
+##		ICONS = {}
 
 	def paint(self, painter, option, index):
 		'''Paints an icon on the left of the text'''
