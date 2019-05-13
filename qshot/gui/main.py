@@ -48,7 +48,7 @@ _tm = time.time()
 _SPLASHSCREEN.showMessage('Loading Scripts', True)
 
 import qshot.qt
-from qshot.qt import QtCore, QtGui, Qt, __version__
+from qshot.qt import QtCore, QtGui, Qt
 
 import qshot.qgrid2.constants as qgconst
 import qshot.startup

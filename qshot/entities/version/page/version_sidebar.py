@@ -110,6 +110,7 @@ class SideBar(sidebar.SideBar):
 		bx18[c.sbv_status] = {
 		    'boxClass': StatusBox,
 		    'values': statuses,
+		    'maximumHeight': 200,
 		    'boxSuper': 'ListFilterBox'
 		}
 		# ---------------------------------------------------------------------
@@ -136,7 +137,6 @@ class SideBar(sidebar.SideBar):
 		    'boxTitle': 'Tags',
 		    'boxSuper': 'ListFilterBox'
 		}
-
 		self.setBoxDefaults(bx18)
 		return bx18
 
@@ -207,7 +207,7 @@ class StatusBox(sidebar_box2.ListFilterBox):
 		self.hidePurgedCheckbox = QtGui.QCheckBox('Hide purge/omit')
 		self.mainLayout.addWidget(self.hidePurgedCheckbox)
 		self.hidePurgedCheckbox.clicked.connect(
-		    lambda *x: self.signal_box_changed_2015.emit())
+		    lambda *x: self.signal_box_changed_2015.emit({}))
 
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
 		statuses = [config_tasks.STATUSES.get(x.text()).code \

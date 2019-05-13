@@ -132,9 +132,21 @@ FISK FJERT KUK
   	<img src="../icons/gui/transparent.png" width="10" height="10"> | <img src="../icons/gui/transparent.png" width="10" height="10">
     <a href="changelog.html">Change Log</a>
 <br>
-
-
-<h1 id="qshot-276">Qshot 3.0 beta 47</h1>
+<h1 id="qshot-">Qshot 3.0 beta 48</h1>
+	
+	<p>Render statuses  </p>
+	<p>The way this works is that every 5 minutes, Qshot checks the status of all active shots in Qube and sets the corresponding task statuses to Pending, Started or Running for any shots that are currently queued
+	  
+	  Pending and Running means the same as they do in Qube. </p>
+	<p>Started means that Qube has STARTED  rendering the shot, so there are frames on disk already, but the Qube status is currently Pending</p>
+	<p> Qshot only does this when the current task status is LOWER than View. So if it sees a shot rendering, and the task status is <em>Waiting</em>, it automatically sets the status to <em>Pending</em> or <em>Running</em>.	  </p>
+	<p>When Qshot finds shots that have completed within the last hour or so - where there are no other shot jobs pending or running, AND the current task status is BELOW <em>View</em>, it automatically sets the task to <em>View</em> </p>
+	<p>For this to work properly, it is important that once you've looked at the footage, you set the task status back to Waiting, On Hold or In Progress. Then once you submit something new on that shot, Qshot will contuinue setting the Qube statuses automatically
+	  
+	  Qshot assumes that any render that contains the word preview, main or still are preview renders, and so changes the status on the Preview task - while the rest count as production renders, and so the status is set on the Render task
+	  
+	  There are stil som details in this system taht need to be worked out, so if you see results in Qshot that don't look correct, please tell me </p>
+  <h1 id="qshot-276">Qshot 3.0 beta 47</h1>
 <p><img src="images/3.0/seqlist_select.png" width="283" height="326" alt=""/></p>
 <p>Added a QuickSelect menu to the Sequence filter box</p>
 <p>&nbsp;</p>
