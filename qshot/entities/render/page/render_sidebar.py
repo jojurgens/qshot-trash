@@ -1,4 +1,5 @@
 import qshot
+import qshot.config as CONFIG
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 from qshot.entities.shot.page.shot_sidebar import *
@@ -7,11 +8,10 @@ import qshot.config.tasks as config_tasks
 import qshot.entities.render.page.scratch as render_scratch
 import qshot.sql.helpers as sqh
 import qshot.entities.shot.page.shot_sidebar_qube as qubebox
+from qshot.entities.render.page import _getRenderTypeIcon
 
-import qshot.config as CONFIG
 import qshot.loggers2 as loggers
 _LOGNAME = loggers.getLogName(__file__)
-
 
 class SideBar(shot_sidebar.SideBar):
 	page_type = 'Render'
@@ -33,10 +33,14 @@ class SideBar(shot_sidebar.SideBar):
 		types = sqh.execute(('SELECT rendertype FROM Renderjob'
 		                     ' WHERE project_id=%i GROUP BY rendertype')
 		                    % self.config_page['project']['id'])
-		self.renderTypes = sorted([x['rendertype'] for x in types
-		                      if x['rendertype'] not in ('', 'qshot', 'movie','rvio')])
-		self.renderTypes.insert(0, '* All Renders')
-		self.renderTypes.insert(1, '* All Full Renders')
+		types = sorted([x['rendertype'] for x in types
+		                if x['rendertype'] not in ('', 'qshot', 'movie','rvio')])
+		self.renderTypes = [
+		    {'name': '* All Renders'},
+		    {'name': '* All Full Renders'}]
+		for typ in types:
+			self.renderTypes.append({'name':typ,
+			                         'icon': _getRenderTypeIcon(typ)})
 
 		bx18['rendertype'] = {
 		    'boxClass': Box_RenderType,

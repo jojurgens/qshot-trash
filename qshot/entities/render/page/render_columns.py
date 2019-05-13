@@ -9,78 +9,10 @@ import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.formatters as qgrid_formatters
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.loggers2 as loggers
+from qshot.entities.render.page import _getRenderTypeIcon, QUBE_ICONS, STATUS_ROWCOLORS
 
 _LOGNAME = 'qshot.entities.user.page.user_columns'
 
-STATUS_ROWCOLORS = {
-    'bg': {
-        'complete': Color2([206, 219, 244]),
-        'failed':   Color2([255, 216, 216]),
-        'killed':   Color2([230, 220, 200]),
-        'dying':    Color2([245, 235, 215]),
-        'badlogin': Color2([255, 220, 220]),
-        'running':  Color2([200, 251,  180]), # qshot color
-        'failing':  Color2([225, 160, 122]),
-        'blocked':  Color2([255, 255, 200]),
-        'pending':  Color2([220, 220, 220]),
-        'deleted': Color2([135, 135, 135])
-    },
-    'fg': {
-        'complete':  Color2([  0,   0, 255]),
-        'failed':    Color2([255,   0,   0]),
-        'killed':    Color2([  0,   0,   0]),
-        'dying':     Color2([ 25,  25,  25]),
-        'badlogin':  Color2([  0,   0,   0]),
-        'running':   Color2([  0, 178,   0]),
-        'pending':   Color2([128, 128, 128]),
-        'blocked':   Color2([255, 255,   0]),
-        'suspended': Color2([255, 255,   0]),
-        'failing':   Color2([225, 140, 105]),
-    }
-}
-# Original Qube 6 colors
-"""
-jobStatusColors = {
-    'bg': {
-        'complete': wx.Color(216,229,254),
-        'failed': wx.Color(255,216,216),
-        'killed': wx.Color(230,220,200),
-        'dying': wx.Color(245,235,215),
-        'badlogin': wx.Color(255,220,220),
-        'running': wx.Color(216,255,216),
-        'failing': wx.Color(225,160,122),
-        'blocked': wx.Color(255,255,200),
-        'pending': wx.Color(255,255,255),
-    },
-    'fg': {
-        'complete': wx.Color(0,0,255),
-        'failed': wx.Color(255,0,0),
-        'killed': wx.Color(0,0,0),
-        'dying': wx.Color(25,25,25),
-        'badlogin': wx.Color(0,0,0),
-        'running': wx.Color(0,178,0),
-        'pending': wx.Color(128,128,128),
-        'blocked': wx.Color(255,255,0),
-        'suspended': wx.Color(255,255,0),
-        'failing': wx.Color(225,140,105),
-    }
-}
-"""
-QUBE_ICONS = {
-    'running':   qicons.balls.green.QPixmap,
-    'blocked':   qicons.balls.yellow.QPixmap,
-    'complete':  qicons.balls.darkblue.QPixmap,
-    'pending':   qicons.balls.white.QPixmap,
-    'suspended': qicons.balls.yellow.QPixmap,
-    'failed':    qicons.balls.red.QPixmap,
-    'killed':    qicons.balls.brown.QPixmap,
-    'waiting':   qicons.balls.white.QPixmap,
-    'unknown':   qicons.balls.greyDark.QPixmap,
-    'warning':   qicons.balls.greyDark.QPixmap,
-    'badlogin':  qicons.balls.greyDark.QPixmap,
-    'ignored':   qicons.balls.greyDark.QPixmap,
-    'deleted':   qicons.balls.greyDark.QPixmap
-}
 
 class QubeStatusDelegate(qgrid.BaseDelegate):
 	def __init__(self, *args, **kwargs):
@@ -203,22 +135,6 @@ class QubeTextDelegate(qgrid.BaseDelegate):
 class ColumnConfig(qgrid_columns.ColumnConfig2):
 	def __init__(self, projectname=None, **swallow):
 		SM = projectname in ('hakkebakke','solan3')
-		self._icons = {
-		    #'cache':   qicons.filetypes.abc.QPixmap,
-		    'cache':   qicons.fileicons.maya_2018_ma.QPixmap,
-		    'ass':     qicons.filetypes.document_12.QPixmap,
-		    'command': qicons.filetypes.py.QPixmap,
-		    'qshot':   qicons.film.clapper_blue.QPixmap,
-		    'comp':    qicons.apps.nuke14.QPixmap,
-		    'slap':    qicons.apps.nuke14.QPixmap,
-		    'rvio':    qicons.fileicons.quicktime12.QPixmap,
-		    #'arnold':  qicons.qshot.watermark.QPixmap,
-		    'preview':  qicons.apps.arnold_brown.QPixmap,
-		    'render':  qicons.apps.arnold_green.QPixmap,
-		    'hair':    qicons.qshot.fur.QPixmap,
-		    'houdini': qicons.apps.blender.QPixmap,
-		    'still':   qicons.fileicons.image.QPixmap
-		    }
 
 		_columns_config = [
 		    # code            name               datatype editable visible config
@@ -331,16 +247,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		result = {
 			'value': value,
 			'display': value,
-			'pixmap': None,
+			'pixmap': _getRenderTypeIcon(value),
 			'sort': str(value).lower(),
 			'hello': '2rfqedrq'
 		}
-		if 'preview' in value.lower() or 'preview' in rowDataX['rendertype'].lower():
-			result['pixmap']= self._icons['preview']
-		else:
-			for prefix, icon in self._icons.items():
-				if value.lower().startswith(prefix) or rowDataX['rendertype'].startswith(prefix) :
-					result['pixmap']= icon
 		return result
 
 
