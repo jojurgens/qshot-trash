@@ -1,5 +1,4 @@
 
-import os
 from qshot import ROOT_PACKAGE
 from qshot.qt import QtCore, QtGui
 def tr(x, text, *xxx):
@@ -29,7 +28,7 @@ class Ui_Dialog(object):
 		self.label = QtGui.QLabel(Dialog)
 		self.label.setGeometry(QtCore.QRect(0, 0, 701, 481))
 		self.label.setText(_fromUtf8(""))
-		self.label.setPixmap(QtGui.QPixmap(os.path.dirname(__file__)+"/sabeltann_sails.png"))
+		self.label.setPixmap(QtGui.QPixmap(_fromUtf8("sabeltann_sails.png")))
 		self.label.setObjectName(_fromUtf8("label"))
 
 		self.w_c = QtGui.QPushButton(Dialog)
