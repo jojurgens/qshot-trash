@@ -12,9 +12,6 @@ if __name__=='__main__':
 	                                        extra_args = [('--repeat', {'default': ''}),
 	                                                      (('--set_memorylimit', {'default': '1'}))
 	                                                      ])
-
-	parser.add_argument("--repeat", default='')
-	parser.add_argument("--set_memorylimit", default='1')
 	ARGS = parser.parse_args()
 
 import qshot.lib.error_reporting as errhandl

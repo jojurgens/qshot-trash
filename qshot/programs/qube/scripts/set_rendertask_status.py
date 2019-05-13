@@ -151,13 +151,20 @@ class SetRenderStatus(object):
 				else:
 					print('Nothing to do here')
 
-		if not dry_run:
-			self.taskdict.values()[0].commit()
+		if not self.taskdict:
+			print('No task status changes to save')
+		elif not dry_run:
+			task = self.taskdict.values()[0]
+			if task._UPDATES:
+				task.commit()
+			else:
+				print('No task status changes to save')
 
 	def get_data(self, syncpoint):
 		from qshot.api import db, find
 		import qshot.programs.qube.qube_cache as qube_cache
 
+		#This is problematic:  OR lastupdate > '{0}')
 		renderjobs_querystr = ("SELECT * FROM renderjob"
 			                   " WHERE (timestart > '{0}'"
 			                   "    OR timesubmit > '{0}'"

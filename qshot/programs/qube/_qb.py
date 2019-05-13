@@ -15,11 +15,12 @@ except ImportError:
 
 	try:
 		from qb import *
+		from qb import query
 		_sys.path.pop(0)
 		del _os, _sys
 	except ImportError:
 		ENABLE_QUBE = False
-		
+
 
 
 # C:\qvisten_pipeline\python\qube_api\qb\__init__.py
