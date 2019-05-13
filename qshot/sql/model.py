@@ -190,6 +190,7 @@ class User(_b.EntityBase, DeclarativeBase,
 	settings      = sq.Column(sq.PickleType)
 
 	def __repr__(self):
+		name = self.login if self.login else (self.shorname if self.shortname else self.code)
 		return u"<%s(login='%s', id=%s) at %s>"\
 		       % (self.__class__.__name__, self.login, self.id,
 		          str(hex(id(self)).upper().replace('X', 'x'))[0:-1])

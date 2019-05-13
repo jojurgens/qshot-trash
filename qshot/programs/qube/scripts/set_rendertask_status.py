@@ -11,6 +11,9 @@ if __name__=='__main__':
 	# Do this first in case user called with argument `-h`
 	from qshot.programs.qube.util import date_args
 	UPDATED_AFTER = date_args(default_minutes=None)
+
+import qshot.startup as startup
+startup.LoggedInUser.set_user('qshot')
 import qshot.config.tasks as config_tasks
 
 
