@@ -26,7 +26,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 	_insert_tasks_after_column = 'audio_offset'
 
 	def getColumnsData(self):
-		projectname, gridConfig = self.PROJECTNAME_SERIOUSLY, self.gridConfig
+		projectname, gridConfig = self.project['code'], self.gridConfig
 		SM = 'solan' in projectname or 'hakkebakke' in projectname
 		K5 = projectname=='knerten5'
 		showComments = dconf.grid_shot__show_sm_notes.getbool(projectname)
@@ -164,7 +164,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 	def _addCustomColumns(self):
 		from qshot.api import ColumnSchemaCache
-		schema = ColumnSchemaCache.get('Shot', self.PROJECTNAME_SERIOUSLY)
+		schema = ColumnSchemaCache.get('Shot', self.project['code'])
 
 		insertIndex = [i for i,x in enumerate(self._columns_config)
 		               if isinstance(x, version_columns.VersionColumn)][0]
@@ -193,7 +193,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 	def _addEditorialColumns(self, insertAfter='', insertBefore='',
 	                         cut=True, edit=True, play=False, source=False, audio=True,
 	                         visible=None):
-		SM = 'solan' in self.PROJECTNAME_SERIOUSLY or 'hakkebakke' in self.PROJECTNAME_SERIOUSLY
+		SM = self.project['technique']=='Stop Motion'
 		visible = visible or []
 		columns = [
 		    ('cut_duration',  'Frames',    'int',      True,    {'align': 'right',
@@ -273,14 +273,14 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		if insertBefore or insertAfter:
 			self.insertColumns(columns, insertBefore, insertAfter)
 		return columns
+
 	def _addStuffLast(self):
-		if self.PROJECTNAME_SERIOUSLY == 'elias':
+		if self.project['code'] == 'elias':
 			# woohoo, just trying this new way out
 			import qshot.projects.elias.elias_gui_extras as extras
 			extra = extras.ShotColumns().shot(self.columns)
 
-		if ('solan' in self.PROJECTNAME_SERIOUSLY
-		    or 'hakkebakke' in self.PROJECTNAME_SERIOUSLY):
+		if self.project['technique']=='Stop Motion':
 			from qshot.sm.gui.extend import columns_shot
 			columns_shot.addSmStuff(self)
 
@@ -310,7 +310,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 	"""
 	def addContextMenus(self):
 		import qshot.sm.gui.shotform_widgets as det
-		if 'solan' in self.projectname or 'hakkebakke' in self.projectname: # SM
+		if 'solan' in self.project['code'] or 'hakkebakke' in self.project['code']: # SM
 			import qshot.sm.gui.shotform_widgets as det
 			contextmenus = {
 	            'sm_custom_light': det.AssetContextMenu ,
@@ -331,7 +331,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				for x in self.columns:
 					x['hidden'] = x['code'] not in GRID_VISIBLE_COLUMNS
 
-		elif 'knutsen' in self.projectname:
+		elif 'knutsen' in self.project['code']:
 			contextmenus = {
 			    'sm_breakdown_status': det.AssetContextMenu
 	        }
@@ -374,12 +374,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 				task_column.hidden = True
 			if projectname=='solan3':
 				task_column.hidden = True
-			if (self.projectname=='sabeltann'
+			if (self.project['code']=='sabeltann'
 			    and step in ('assetsim', 'vfx', 'clothsim', 'hairsim', 'preview')):
 				task_column.hidden = True
 			self._columns_config.insert(i, task_column)
 
-			if self.projectname=='elias':
+			if self.project['code']=='elias':
 				#and step in ('block','anim','water','cache_anim','light','render','comp'):
 				i += 1
 				self._columns_config.insert(i, ('task:%s.status_changed'%step,
@@ -473,7 +473,7 @@ are used in the Maya Camera Sequencer.'''
 		if 'scenename' in self.columns_by_name:
 			self.columns_by_name['scenename']['headerToolTip'] = 'The Maya scene file that contains this shot'
 
-		if 'solan' in self.PROJECTNAME_SERIOUSLY or 'hakkebakke' in self.PROJECTNAME_SERIOUSLY:
+		if self.project['technique']=='Stop Motion':
 			from qshot.sm.gui.extend import columns_shot
 			columns_shot.setHeaderToolTips(self)
 

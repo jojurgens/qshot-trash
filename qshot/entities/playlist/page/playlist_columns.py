@@ -14,7 +14,7 @@ class ColumnConfig(shot_columns.ColumnConfig):
 	_insert_tasks_after_column = 'order'
 
 	def getColumnsData(self):
-		projectname, gridConfig = self.PROJECTNAME_SERIOUSLY, self.gridConfig
+		projectname, gridConfig = self.project['code'], self.gridConfig
 
 		shot_tip = 'This columns shows read-only data from the shot that each take is linked to. Go to the Shot page to edit it.'
 		self._columns_config = [

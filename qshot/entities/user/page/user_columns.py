@@ -7,7 +7,8 @@ _LOGNAME = 'qshot.entities.user.page.user_columns'
 
 class ColumnConfig(qgrid_columns.ColumnConfig):
 	__debug = getLogger(_LOGNAME + '.ColumnConfig').debug
-	def __init__(self, gridConfig=None, **swallow):
+
+	def __init__(self, project, gridConfig):
 		self.__debug('')
 
 		_columns_config = [

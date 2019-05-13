@@ -51,7 +51,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		_refreshSidebar_and_invalidateCache(what, self.project['id'], view, value)
 
 	def getColumnsData(self):
-		projectname, gridConfig = self.projectname['code'], self.gridConfig
+		projectname, gridConfig = self.project['code'], self.gridConfig
 		SM = projectname in ('hakkebakke','solan3')
 		#SHOW_SHOTCOUNT = SM and not gridConfig.get('subtabNameHack')
 		SHOW_SHOTCOUNT = (projectname in ('elias','knutsen','odd','sabeltann') or SM)

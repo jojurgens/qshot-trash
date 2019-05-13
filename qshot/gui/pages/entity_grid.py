@@ -66,9 +66,10 @@ class PageGrid(qgrid_controller.Controller):
 				module = qshot.core.get_page_module(self.page_type, self.projectname,
 				                                    'columns', modules=self.modules)
 				columnClass = module.ColumnConfig
+
 			# this shit, man - classes is passing the module, not the class. Need to refactor
-			columnConfig = columnClass(projectname = project,
-			                           gridConfig = self.gridConfig)
+			# FIXME: ColumnConfig should take argument `project`, not `projectname`
+			columnConfig = columnClass(project, self.gridConfig)
 
 		if 'acceptDrops' not in self.gridConfig:
 			self.gridConfig['acceptDropXXX'] = self.page_type in ['Shot', 'Asset', 'Assetfile']

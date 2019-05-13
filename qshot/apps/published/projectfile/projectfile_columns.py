@@ -57,7 +57,7 @@ class __UIP_PKPOKUHI(qgrid_columns.ColumnConfig):
 	# Long story, don't ask
 	__debug = getLogger(_LOGNAME + '.ColumnConfig').debug
 
-	def __init__(self, gridConfig=None, **swallow):
+	def __init__(self, project, gridConfig):
 		self.__debug('')
 		self.gridConfig = gridConfig
 		self._columnConfigSource = self.getConfig()

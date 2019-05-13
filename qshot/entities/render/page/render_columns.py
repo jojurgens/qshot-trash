@@ -134,8 +134,8 @@ class QubeTextDelegate(qgrid.BaseDelegate):
 
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):
-	def __init__(self, project=None, **swallow):
-		project = project or swallow.pop('projectname', None)
+	def __init__(self, project, gridConfig):
+		self._refactoringStuff(project, gridConfig)
 		SM = project['technique'] == 'Stop Motion'
 
 		renderTypes = _getRenderTypes(project['id'])

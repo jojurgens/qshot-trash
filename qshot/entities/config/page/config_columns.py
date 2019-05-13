@@ -3,7 +3,7 @@ import qshot.qgrid2.columns as qgrid_columns
 
 class ColumnConfig(qgrid_columns.ColumnConfig):
 
-	def __init__(self, gridConfig=None, **swallow):
+	def __init__(self, project, gridConfig):
 		self._columns_config = [
 			('hack',          '.',               'str',       False,  {'width':15, 'hidden':True, 'private':True}),
 			('id',            'id',              'id',        False,  {}),
