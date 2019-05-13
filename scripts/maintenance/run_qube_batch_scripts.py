@@ -5,6 +5,17 @@ if __name__=='__main__':
 	import _init
 	_init.init(print_=True, called_from=__file__)
 
+	# Do this first in case user called with argument `-h`
+	import qshot.programs.qube.util as qutil
+	parser, UPDATED_AFTER = qutil.date_args(default_minutes=None,
+	                                        extra_args = [('--repeat', {'default': ''}),
+	                                                      (('--set_memorylimit', {'default': '1'}))
+	                                                      ])
+
+	parser.add_argument("--repeat", default='')
+	parser.add_argument("--set_memorylimit", default='1')
+	ARGS = parser.parse_args()
+
 import qshot.lib.error_reporting as errhandl
 import qshot.programs.qube.qube_cache as cache
 import qshot.programs.qube.resolve as qresolve
@@ -12,11 +23,6 @@ import qshot.programs.qube.scripts.cache_check_deleted as cache_check_deleted
 import qshot.programs.qube.scripts.qube_set_memorylimit as set_memorylimit
 print '-'*100
 
-if __name__=='__main__':
-	if len(sys.argv)==2:
-		updated_after = int(sys.argv[1])
-	else:
-		updated_after = 6 # last 5 minutes +
 	i = 0
 	while 1:
 		i += 1
@@ -68,3 +74,15 @@ if __name__=='__main__':
 		print 'Sleeping for 5 minutes'
 		time.sleep(300)
 		print
+
+if __name__=='__main__':
+	if not UPDATED_AFTER:
+		UPDATED_AFTER = cache.get_syncpoint()['updated_at']
+
+	print('Scanning jobs updated since %s' % UPDATED_AFTER)
+	if ARGS.repeat:
+		print('Job will rerun every %i minutes' % repeat)
+
+	run(UPDATED_AFTER,
+	    repeat = int(ARGS.repeat) if ARGS.repeat else None,
+	    set_memorylimit = ARGS.set_memorylimit=='1')

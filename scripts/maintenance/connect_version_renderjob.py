@@ -4,7 +4,12 @@ import datetime as dt
 sys.path.insert(0, '../../')
 
 if __name__=='__main__':
-	print(' '.join(sys.argv))
+	import _init
+	_init.init(print_=True, called_from=__file__)
+
+	# Do this first - before importing anything else -  in case called with argument `-h`
+	import qshot.programs.qube.util as qutil
+	UPDATED_AFTER = qutil.date_args(default_minutes=None)
 
 import qshot.programs.qube.qube_db # Sets sys.paths and stuff
 import qb
@@ -135,21 +140,18 @@ def connect_shot(shot):
 
 	commit()
 
-if __name__=='__main__':
-	import re
-	from fnmatch import fnmatch
-	import qb.query as qb_query
-	from qshot.programs.qube.resolve import REGEX_SHOT
+def run(updated_after):
+	if not isinstance(updated_after, dt.datetime):
+		raise TypeError("'updated_after' must be a datetime instance")
 
-	updatedAfter = dt.datetime.now() - dt.timedelta(minutes=20)
 	jobs = qb_query.jobinfo(basicFields=['id','name'],
-	                        updatedAfter=updatedAfter)
+	                        updatedAfter=updated_after)
 	print('Found %i updated jobs' % len(jobs))
 
 	shotnames = []
 	for j in jobs:
 		#if fnmatch(j['name'], '*sabeltann*arnold*'):
-		if ('sabeltann' in j['name']
+		if (any([x in j['name'] for x in ('sabeltann', 'knutsen2', 'knerten5')])
 		    and any([x in j['name'] for x in ('ass','arnold','nuke')])):
 			shotname = re.search(REGEX_SHOT, j['name'])
 			if shotname:
@@ -166,3 +168,7 @@ if __name__=='__main__':
 		for shot in shots:
 			connect_shot(shot)
 		print('Connected {0} shots in {1:.2f} seconds'.format(len(shots), time.time()-total))
+		sys.stdout.flush()
+
+if __name__=='__main__':
+	run(UPDATED_AFTER)

@@ -9,7 +9,10 @@ if __name__=='__main__':
 	while os.path.basename(x) != 'qshot':
 		x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-# ------------------------------------------------------------------------------
+
+	# Do this first in case user called with argument `-h`
+	from util import date_args
+	UPDATED_AFTER = date_args(default_minutes=None)
 
 import _qb as qb
 import qshot
@@ -311,21 +314,15 @@ def main(jobids=None, updatedAfter=None, chunksize=100, **kwargs):
 		count_offset += len(jobs)
 		set_syncpoint(start_sync, chunk[-1])
 
-if __name__=='__main__':
-	import resolve
-	from util import _magic_datehack
-	if len(sys.argv)==2:
-		updated_after = _magic_datehack(sys.argv[1])
-	else:
-		updated_after = None
 
-	try:
-		main(updatedAfter=updated_after)
-		resolve.set_project_id()
-		resolve.set_shot_id()
-		resolve.set_rendertype()
-	except Exception as err:
-		print(repr(err))
-		from qshot.lib.error_reporting import send_error_mail
-		send_error_mail('Qube batchscript fail: qube_cache')
-		raise type(err), err, sys.exc_info()[2]
+if __name__=='__main__':
+	if qshot.DEV:
+		main(updatedAfter=UPDATED_AFTER)
+	else:
+		try:
+			main(updatedAfter=UPDATED_AFTER)
+		except Exception as err:
+			print(repr(err))
+			from qshot.lib.error_reporting import send_error_mail
+			send_error_mail('Qube batchscript fail: qube_cache')
+			raise type(err), err, sys.exc_info()[2]

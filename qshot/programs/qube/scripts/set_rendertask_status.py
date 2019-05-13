@@ -8,6 +8,9 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
+	# Do this first in case user called with argument `-h`
+	from qshot.programs.qube.util import date_args
+	UPDATED_AFTER = date_args(default_minutes=None)
 import qshot.config.tasks as config_tasks
 
 
@@ -214,7 +217,11 @@ class SetRenderStatus(object):
 		return self.statuses[projectname]
 
 
-if __name__=='__main__':
-	syncpoint = dt.datetime(2019, 5, 8, 0, 0, 1)
-	statussetter = SetRenderStatus(syncpoint)
+def run(updated_after=None):
+	if not isinstance(updated_after, dt.datetime):
+		raise TypeError("'updated_after' must be a datetime instance")
+	statussetter = SetRenderStatus(updated_after)
 	statussetter.run()
+
+if __name__=='__main__':
+	run(UPDATED_AFTER)
