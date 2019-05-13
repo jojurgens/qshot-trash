@@ -163,7 +163,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                       'Orig'),          'str',  True,   False,    {'columnGroup':'Auditing'}),
 		    ('rendertype_override',('RenderType'), 'str',True,   True,     {'forceVisible': True,
 		                                                                    'dataSetter': self._dataSetter_renderType,
-		                                                                    'cellDelegateClass': icon_columns.IconTextDelegate}),
+		                                                                    'cellDelegateClass': icon_columns.IconTextDelegate,
+		                                                                    'cellContextMenu': render_menu.RenderTypeContextMenu,
+		                                                                    'showMenuOnDoubleClick': True}),
 
 			('waiting',       'Work\nWait',      'int',   False,   True,   {}),
 			('fucked',        'Work\nFail/Kill', 'int',   False,   True,   {}),

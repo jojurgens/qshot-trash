@@ -11,6 +11,7 @@ import qshot.config as CONFIG
 from qshot import Path
 import qshot.entities.user.find as find
 import qshot.gui.menus
+from qshot.entities.render.page import _getRenderTypeIcon, QUBE_ICONS, STATUS_ROWCOLORS
 
 import qshot.loggers2
 _LOGNAME = qshot.loggers2.getLogName(__file__)
@@ -73,3 +74,39 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items_last(self):
 		pass
+
+
+
+import qshot.gui.menus
+from __init__ import _getRenderTypes
+class RenderTypeContextMenu(qshot.gui.menus.ViewContextMenu):
+	def __init__(self, parent, *args, **kwargs):
+		firstRow = parent.CONTROLLER.sourceData()[0]
+		renderTypes = _getRenderTypes(firstRow['project_id'])
+		self._renderTypes = []
+		for entry in renderTypes:
+			entry2 = entry.copy()
+			self._renderTypes.append(entry2)
+			if entry2['icon']:
+				entry2['icon'] = entry2['icon'].QPixmap
+		super(RenderTypeContextMenu, self).__init__(parent, *args, **kwargs)
+
+	def add_items(self):
+		for entry in self._renderTypes:
+			self.makeAction(entry['name'],
+			                lambda x, c=entry['code']: self.save_MULTI_SHITBANG(c),
+			                entry['icon'])
+
+	def save_MULTI_SHITBANG(self, value):
+		args = {
+		    'column': self.first.kolumnConfig.code,
+		    'entities': qshot._entity_hash(self.selectedEntities()),
+		    'hello': 98987,
+		    'value': value
+		}
+		self.signal_command.emit('save_multiple_jan2017', args)
+
+##		ids = [x.sourcedata['id'] for x in self.selected]
+##		self.signal_command.emit('save_multiple', {'colname':colname,
+##	                                               'ids':ids,
+##	                                               'value':value})
