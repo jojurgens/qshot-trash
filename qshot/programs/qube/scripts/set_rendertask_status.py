@@ -140,8 +140,10 @@ class SetRenderStatus(object):
 							                 dry_run=dry_run, hello=5)
 
 				elif by_status.get(QB_FAILED) or by_status.get(QB_KILLED):
-					self.update_task('tfix', task, jobs,
-					                 dry_run=dry_run, hello=6)
+					# Too much magic
+					print('Nothing to do here')
+					##self.update_task('tfix', task, jobs,
+					##                 dry_run=dry_run, hello=6)
 				else:
 					print('Nothing to do here')
 
