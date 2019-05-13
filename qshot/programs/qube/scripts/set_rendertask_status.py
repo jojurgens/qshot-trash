@@ -181,11 +181,13 @@ class SetRenderStatus(object):
 
 		renderjobs2 = {}
 		for job in renderjobs:
-			key = ((job['shot_id'], 'preview')
-				   if ('preview' in job['rendertype']
-			           or 'still' in job['name']
-			           or 'preview' in job['name'])
-				   else (job['shot_id'], 'render'))
+			rendertype = determine_rendertype(job)
+			key = (job['shot_id'], rendertype)
+			#key = ((job['shot_id'], 'preview')
+			#	   if ('preview' in job['rendertype_override'].('preview' in job['rendertype']
+			#           or 'still' in job['name']
+			#           or 'preview' in job['name'])
+			#	   else (job['shot_id'], 'render'))
 			renderjobs2.setdefault(key, [])
 			renderjobs2[key].append(job)
 		return renderjobs2, taskdict
@@ -226,6 +228,24 @@ class SetRenderStatus(object):
 			self.statuses[projectname] = statuses
 		return self.statuses[projectname]
 
+
+
+def determine_rendertype(job): # move this to api or something
+	preview_types = ('preview', 'still', 'main')
+	rendertype = job['rendertype'].lower()
+	rendertype_override = job['rendertype_override'].lower()
+	if rendertype_override:
+		is_override_preview = any([x in rendertype_override for x in preview_types])
+	else:
+		rendertype_override = None
+
+	if is_override_preview:
+		return 'preview'
+	elif (any([x in job['name'].lower() for x in preview_types])
+	      and is_override_preview is not False):
+		return 'preview'
+	else:
+		return 'render'
 
 def run(updated_after=None):
 	if not isinstance(updated_after, dt.datetime):
