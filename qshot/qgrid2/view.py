@@ -246,7 +246,7 @@ class _DragDropMixin(QtCore.QObject):
 					else:
 						self.model().dataChanged.emit(indexAt, indexAt)
 
-				if self.isDraggable(event, indexAt, itemAt):
+				if self.gridConfig['enableDragXXX'] and self.isDraggable(event, indexAt, itemAt):
 					if self.isInDragArea(indexAt):
 						self._currentCursor = self.cursor()
 						self.setCursor(Qt.OpenHandCursor)

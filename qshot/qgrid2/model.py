@@ -422,6 +422,9 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 			2019-04-19:
 			TypeError: childItem is <class 'sqlalchemy.event.base.DDLEventsDispatch'> - not instance of TreeItem
+
+			2019-05-13 (beta 48):
+			childItem is <class 'PyQt4.QtGui.QColor'> - not instance of TreeItem
 			"""
 			raise TypeError("childItem is %s - not instance of TreeItem" % type(childItem))
 

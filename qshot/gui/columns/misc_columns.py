@@ -31,7 +31,7 @@ class TimeOfDayDelegate(qgrid_delegates.BaseDelegate):
 		if cellDataX['display'] and cellDataX['display'] .lower() in solan3.ANGEL_COLORS:
 			fontColor = QtGui.QColor(solan3.ANGEL_COLORS[cellDataX['display'].lower()])
 		else:
-			fontColor = self._CACHED_COLORS['fontColor']
+			fontColor = self._cachedColors2['fontColor']['qcolor']
 		#showSquare = True
 
 		if not showSquare:
