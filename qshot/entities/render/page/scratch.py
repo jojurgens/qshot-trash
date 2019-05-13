@@ -205,7 +205,6 @@ def cleanupResult(jobs, callback=None):
 						'cpu_hours': None,
 						'cpu_avg': None,
 						'work_avg': None})
-		job['id'] = str(job['id'])
 	if callback:
 		callback(jobs)
 

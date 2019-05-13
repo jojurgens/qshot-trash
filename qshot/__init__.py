@@ -13,7 +13,7 @@
   Beggars; in all the Land there is no other Relic of the Disciplines of
   Geography.
 """
-from __future__ import print_function
+from __future__ import print_function as _print_function
 import os as _os
 import sys as _sys
 

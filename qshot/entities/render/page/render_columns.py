@@ -229,7 +229,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('status_override',('Status\n'
 		                        'Override'),     'str',   True,    False,  {'columnGroup':'Auditing'}),
 
-		    ('id',            'Qube\nId',        'str',   False,   True,   {'align': 'left'}),
+		    ('id',            'Qube\nId',        'int',   False,   True,   {'align': 'left'}),
 			('code',          'SORTCOLUMN',      'str',   False,   False,  {'private': True}),
 			('name',          'Qube\nName',      'str',   False,   True,   {}),
 
