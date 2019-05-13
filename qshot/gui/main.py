@@ -114,7 +114,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		}
 
 		# ---------------------------------------------------------------------
-		# Deprecated but stil needed:
+		# Deprecated but still needed:
 		self.pasteBuffer = {} # only used by shot_actions.copyPasteAssets()
 		self.project = None
 		self.projectname = ''

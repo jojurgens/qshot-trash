@@ -41,6 +41,7 @@ class SetRenderStatus(object):
 		self.ignore = []
 		self.statuses = {}
 		self.resolved = []
+		self._messages = []
 		self.renderjobs, self.taskdict, self.syncpoint = renderjobs, taskdict, syncpoint
 
 	def run(self, dry_run=False):
@@ -68,7 +69,6 @@ class SetRenderStatus(object):
 				# er først når Arnold jobben er unblocked at task settes til pending
 				continue
 
-
 			if jobs:
 				# by_status: jobs that have been updated since syncpoint for
 				# one particular shot/rendertype (preview or render), keyed
@@ -90,8 +90,7 @@ class SetRenderStatus(object):
 						prnt = [("{rendertype:>15} {id} - {status}/{tstatus} ({name})")\
 						        .format(tstatus=task['status'] or 'None', **j)
 						        for j in by_status[st]]
-						self._printarooni = ['\n%s\n' % task['code']] + prnt
-
+						self._messages.append(['\n%s\n' % task['code']] + prnt)
 				del j, key
 
 				##if 'q007.0_s015.7_preview' in task['code']:# in ('q044.0_s006.0'):
@@ -145,9 +144,9 @@ class SetRenderStatus(object):
 							self.update_task('wtg', task, by_status[QB_COMPL],
 							                 dry_run=dry_run, hello=5)
 
-				elif by_status.get(QB_FAILED):
-					# Set render task status to tfix if job failed and no others
-					self.update_task('tfix', task, jobs, dry_run=dry_run, hello=6)
+				##elif by_status.get(QB_FAILED):
+				##	# Set render task status to tfix if job failed and no others
+				##	self.update_task('tfix', task, jobs, dry_run=dry_run, hello=6)
 				else:
 					print('Nothing to do here')
 
@@ -210,13 +209,13 @@ class SetRenderStatus(object):
 			return
 		self.result.append([task, jobs, value])
 		ljust = max([len(t['code']) for t in self.taskdict.values()])
+		self._messages[-1].append("\n    * SET {code} '{old}' > '{new}' - jobs: {jobs}) *"
+		                          .format(code = str(task['code']).rjust(ljust+2),
+		                                  old = task['status'],
+		                                  new = value,
+		                                  jobs = ['{name}/{status}'.format(**x) for x in jobs]))
 		if echo:
-			self._printarooni.append("\n    * SET {code} '{old}' > '{new}' - jobs: {jobs}) *"
-			                         .format(code = str(task['code']).rjust(ljust+2),
-			                                 old = task['status'],
-			                                 new = value,
-			                                 jobs = ['{name}/{status}'.format(**x) for x in jobs]))
-			print('\n'.join(self._printarooni))
+			print('\n'.join(self._messages[-1]))
 		self.resolved.append(task['code'])
 		if not dry_run:
 			task.setattr('status', value)

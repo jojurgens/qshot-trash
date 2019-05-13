@@ -48,7 +48,7 @@ def getfuckingQubeFilters(self, caller='', resolveShots=None):
 			# What the hell is this. We only resolve seq ids when called from
 			# LoadManager, but this method is called by others as well. Not sure
 			shot_ids = [0]
-		conditions['conditions'].append(['shot_id', 'is', shot_ids])
+		conditions['conditions'].extend(['shot_id', 'is', shot_ids])
 
 	qbfilters = self.boxes['qube'].getBoxFilters()
 	if qbfilters:
@@ -60,10 +60,10 @@ def getfuckingQubeFilters(self, caller='', resolveShots=None):
 		types = [r for r in self.renderTypes if r.startswith('render')]
 		conditions['conditions'].append(['rendertype', 'is', types])
 	elif rendertypes==['* All Full Renders']:
-		types = [r for r in self.renderTypes
-		         if r.startswith('render')
-		         and r not in ('render_preview', 'render_still',
-		                       'render_test', 'render_main')]
+		types = [r['code'] for r in self.renderTypes
+		         if r['code'].startswith('render')
+		         and r['code'] not in ('render_preview', 'render_still',
+		                               'render_test', 'render_main')]
 		conditions['conditions'].append(['rendertype', 'is', types])
 	elif rendertypes:
 		conditions['conditions'].append(['rendertype','is',rendertypes])
@@ -84,19 +84,21 @@ def loadSubTab(self, entities, arnold_only=True, exclude_preview=False,
 		return
 
 	if entities[0]['entity_type']=='Version':
-		filters = [['version_id','is', [x['id'] for x in entities]]]
+		filters = [['version_id', 'is', [x['id'] for x in entities]]]
 	else:
-		filters = [['shot_id','is', [x['id'] for x in entities]]]
+		filters = [['shot_id', 'is', [x['id'] for x in entities]]]
+
+	filters.append(['rendertype', 'is_not', 'qshot'])
 
 	if arnold_only:
-		filters.append(['rendertype','startswith','render'])
+		filters.append(['rendertype', 'startswith', 'render'])
 	if exclude_preview:
-		filters.append(['rendertype','is_not','render_preview'])
+		filters.append(['rendertype', 'is_not', 'render_preview'])
 	if exclude_failed:
 		filters.extend((
-		        ['status','is', ['complete','running']],
+		        ['status', 'is', ['complete', 'running']],
 		        ['complete', 'is_not', 0],
-		        ['status_override','is_not', 'ignored']))
+		        ['status_override', 'is_not', 'ignored']))
 
 	if last_7_days:
 		date = (dt.datetime.now() - dt.timedelta(days=7)).date()
@@ -179,9 +181,9 @@ def cleanupResult(jobs, callback=None):
 		#	job['rendertype_override'] = job['rendertype_orig'] = ''
 
 		if job['rendertype_override'].startswith('render_'):
-			job['rendertype_override']=job['rendertype_override'].replace('render_','').capitalize()
+			job['rendertype_override']=job['rendertype_override']#.replace('render_','').capitalize()
 		else:
-			job['rendertype_override']=job['rendertype_override'].capitalize()
+			job['rendertype_override']=job['rendertype_override']#.capitalize()
 
 		if job['id'] in pfx_jobfacts:
 			for k in pfx_columns:

@@ -28,23 +28,24 @@ if __name__=='__main__':
 	                                Movie.projectname==projectname).all()
 
 	else:
-		tm = time.time()
-		api.movie.scan_movies('sabeltann',  ['layout', 'block', 'anim', 'output_cache', 'render', 'comp'])
+		for prj in ('sabeltann', 'knutsen2', 'knerten5'):
+			tm = time.time()
+			api.movie.scan_movies('knutsen2',  ['layout', 'block', 'anim', 'output_cache', 'render', 'comp'])
 
-		MOVIES = Movie.query().filter(or_(Movie._info==None,
-	                                      Movie._info=='',
-		                                  Movie.info_date==None,
-	                                      Movie.info_date < Movie.file_date),
-		                              Movie.projectname.in_(['sabeltann', 'kardemomme_pitch'])).all()
+			MOVIES = Movie.query().filter(or_(Movie._info==None,
+				                              Movie._info=='',
+				                              Movie.info_date==None,
+				                              Movie.info_date < Movie.file_date),
+				                          Movie.projectname.in_(['sabeltann', 'kardemomme_pitch'])).all()
 
-		api.movie.set_movie_info(MOVIES, clear=True)
+			api.movie.set_movie_info(MOVIES, clear=True)
 
-		print ('\n%s\n%s (%s)\n%s\nFinished in %s seconds. Sleeping for 30 minutes'
-	           % ('='*50, sys.executable, __file__, dt.datetime.now().strftime('%A %d %b, %H:%M:%S'),
-	              round(time.time()-tm, 2)))
-		del MOVIES
-		from qshot.sql.helpers import replace_sessions
-		replace_sessions()
-		import time
-		time.sleep(60*1)
+			print ('\n%s\n%s (%s)\n%s\nFinished in %s seconds. Sleeping for 30 minutes'
+				   % ('='*50, sys.executable, __file__, dt.datetime.now().strftime('%A %d %b, %H:%M:%S'),
+				      round(time.time()-tm, 2)))
+			del MOVIES
+			from qshot.sql.helpers import replace_sessions
+			replace_sessions()
+			import time
+			time.sleep(60*1)
 

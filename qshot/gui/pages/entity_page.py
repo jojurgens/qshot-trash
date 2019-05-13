@@ -666,6 +666,8 @@ class EntityPage(object):
 
 	def __setPageContext(self, entities):
 		# Testing this for now to figure out how to use it
+		if self.page_type=='Qube':
+			return # blarff
 		if qshot.DEV:
 			if entities:
 				from qshot.context import Context
