@@ -23,8 +23,8 @@ if __name__=='__main__':
 
 		api.movie.scan_movies(projectname, steps)
 		MOVIES = Movie.query().filter(or_(Movie._info==None,
-	                                    Movie.info_date==None,
-	                                    Movie.info_date < Movie.file_date),
+		                                  Movie.info_date==None,
+		                                  Movie.info_date < Movie.file_date),
 	                                Movie.projectname==projectname).all()
 
 	else:

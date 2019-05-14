@@ -34,8 +34,8 @@ class CreateXsheet(qshot.Command):
 
 
 	def __get_missing_audio(self):
-		import qshot.programs.dragon.export_audio as export_audio
-		missing_audio = export_audio.get_missing_audio(self.parent.PROJECTNAME, self.parent.SEQNAME)
+		import qshot.programs.dragon.sm_export_audio as sm_export_audio
+		missing_audio = sm_export_audio.get_missing_audio(self.parent.PROJECTNAME, self.parent.SEQNAME)
 		if missing_audio:
 			message = 'Missing %i audio file%s' \
 			    % (len(missing_audio), ['','s'][len(missing_audio)>1])
@@ -69,13 +69,9 @@ class ExportAudio(qshot.Command):
 		self.progress.show()
 		QtGui.QApplication.processEvents() # ok
 
-		import qshot.programs.dragon.export_audio as export_audio
-##		export_audio.main(projectname = widget.config_page['projectname'],
-##		                  seqname = widget.SEQNAME)
-		#import qshot.sql.model as m
-		#m.Shot.commit()
+		import qshot.programs.dragon.sm_export_audio as sm_export_audio
 		self.thread = CommandThread(self.parent,
-		                            func = export_audio.main,
+		                            func = sm_export_audio.main,
 		                            projectname = widget.config_page['projectname'],
 		                            seqname = widget.SEQNAME,
 		                            opendir = True)
@@ -123,7 +119,6 @@ class CommandThread(NoCrashThread):
 		self._kwargs = kwargs
 
 	def run(self):
-		import qshot.programs.dragon.export_audio as export_audio
 		callback = self._kwargs.pop('callback', self.callback)
 		result = self._func(callback=callback, **self._kwargs)
 		self.done.emit(result)
@@ -143,9 +138,9 @@ class ExportAudioThread(QtCore.QThread):
 
 
 	def run(self):
-		import qshot.programs.dragon.export_audio as export_audio
-		result = export_audio.main(self.parent().config_page['projectname'],
-				                   self.parent().SEQNAME,
-				                   callback = self.callback,
-				                   opendir = False)
+		import qshot.programs.dragon.sm_export_audio as sm_export_audio
+		result = sm_export_audio.main(self.parent().config_page['projectname'],
+		                              self.parent().SEQNAME,
+		                              callback = self.callback,
+		                              opendir = False)
 		self.done.emit(result)
