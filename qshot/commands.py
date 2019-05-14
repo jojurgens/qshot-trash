@@ -207,6 +207,10 @@ def export_excel(what, headers, data, callback=None):
 	if callback:
 		callback(result)
 
+def export_edl(entities):
+	import qshot.editorial.export_edl as export_edl
+	return export_edl.export_edl(entities)
+
 # scan versiions gui kind'a broken in 3.0. Fix later
 ##def scan_versions_gui(parent, project, shots, steps):
 ##	import qshot.apps.footage.scan_footage as scan
