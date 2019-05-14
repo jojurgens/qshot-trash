@@ -205,7 +205,7 @@ STATUS_CONFIG = [
     ('pend',       'Pending',             'qicons.apps.qube_grey'),
     ('cloud_pend', 'Cloud Pending',       'qicons.qshot.cloud_pend'),
     ('cloud_run',  'Cloud Running',       'qicons.qshot.cloud_run'),
-    ('started',    'Started',             'qicons.apps.qube_yellow'),
+    ('started',    'Started',             'qicons.apps.qube_green_dot'),
     ('run',        'Running',             'qicons.apps.qube'),
     ('view',       'View',                'qicons.qshot.view'),
     ('rev',        'To Approval',         'qicons.shotgun.rev'),

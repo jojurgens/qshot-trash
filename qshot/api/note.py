@@ -268,15 +268,21 @@ def create_note( subject        = '',
 		_link_note_to_assetfiles(real_note, linked['assetfiles'],
 		                         step, auto_create_tasks)
 
+	# Redesigned the auto-linking of tasks, so that it's done by qshot.sql.events
+	# after the note itself has been committed.
+	if tasks:
+		qshot.RAISE_HELL('Passed tasks to create_note()')
+
 	# Step needs to be set *after* we've linked to parent entity, tasks, etc
-	# - since the Note.step validaor needs to know this in order to link to
+	# - since the Note.step validator needs to know this in order to link to
 	# the coresponding task.
 	if not ticket:
 		# If tasks aren't passed BUT step is, auto link to corresponding task.
 		# There will be lots of issues with this once we start supporting
 		# multiple tasks per step
 		if all([x.entity_type in ('Shot', 'Asset') for x in linked_entities]):
-
+			real_note.set_task_step(step)
+			"""
 			if not tasks and step:
 				# todo: Assert that the passed step actually exists on given project
 				real_note.set_task_step(step, auto_create_tasks)
@@ -285,6 +291,7 @@ def create_note( subject        = '',
 				real_note.link_tasks_to_note(tasks)
 				if all([t.step==tasks[0].step for t in tasks]):
 					real_note.set_task_step(tasks[0].step, auto_create_tasks)
+			"""
 
 	if commit:
 		real_note.commit()
@@ -422,12 +429,18 @@ def update_note(note,
 		note.author = d['author']
 
 	for k,v in d.items():
+		## AUTO_LINK_NOTE_TASKS
+		##	# Call Note.note.set_task_step, so that Note.set_task_step is set to
+		##	# True, and corresponding task gets created automatically if it doesnt exist
+		##	##note.set_task_step(v, auto_create_tasks=False)
+		##	pass
 		if k != 'author':
 			if caller=='create_note' and getattr(note, k, None) not in (None,''):
 				raise Exception('value of %s already set huh bobo' % k)
 			_set_record_value(note, k, v, placeholder_hack=True)
 	if commit:
 		note.commit()
+
 	return note
 
 

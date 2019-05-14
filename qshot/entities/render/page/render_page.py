@@ -148,7 +148,10 @@ class Page(entity_page.EntityPage):
 
 	def afterGridSelectionChangedSlot(self, gridSelectionData):
 		if self.GUI.isSubTab():
-			self.content._updateInfoStrip()
+			try:
+				self.content._updateInfoStrip()
+			except:
+				self._updateInfoStrip()
 		super(Page, self).afterGridSelectionChangedSlot(gridSelectionData)
 
 
@@ -196,4 +199,3 @@ class VersionRendersDialog(QtGui.QDialog):
 
 	def close(self):
 		self.hide()
-

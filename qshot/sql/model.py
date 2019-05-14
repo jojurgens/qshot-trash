@@ -190,6 +190,7 @@ class User(_b.EntityBase, DeclarativeBase,
 	settings      = sq.Column(sq.PickleType)
 
 	def __repr__(self):
+		name = self.login if self.login else (self.shorname if self.shortname else self.code)
 		return u"<%s(login='%s', id=%s) at %s>"\
 		       % (self.__class__.__name__, self.login, self.id,
 		          str(hex(id(self)).upper().replace('X', 'x'))[0:-1])
@@ -463,8 +464,10 @@ class Computer(_b.EntityBase, DeclarativeBase):
 	spiceworks_id       = sq.Column(sq.Integer,      default=0)
 	spiceworks_sync     = sq.Column(sq.DateTime)
 	qshot               = sq.Column(sq.String(24),  default='')  #lc
-	qshot_beta          = sq.Column(sq.String(24),  default='')  #lc
+	qshot_3             = sq.Column(sq.String(24),  default='')  #lc
 	qshot_64            = sq.Column(sq.String(24),  default='')  #lc
+	qshot_maya          = sq.Column(sq.String(24),  default='')  #lc
+	python              = sq.Column(sq.String(128),  default='')  #lc
 	python_benchmark    = sq.Column(sq.Float)
 	comprank_group      = sq.Column(sq.Integer)
 
@@ -851,9 +854,13 @@ class Note(_b.EntityBase, DeclarativeBase,
 			self._thumbnail = versions_by_date[-1]._thumbnail
 		return take
 
+	"""
 	def link_tasks_to_note(self, tasks, append=False):
-		"""Links a list of tasks to the current note"""
+		'''Links a list of tasks to the current note'''
 		# 2.x/3.0 versions of this method are slightly different - should combine
+		if qshot.config.debug2.AUTO_LINK_NOTE_TASKS != 'duplicate_method':
+			qshot.RAISE_HELL('link_tasks_to_note')
+			return
 		self.DONT_SET_THUMBNAIL =  True
 		if not tasks:
 			return None
@@ -893,10 +900,15 @@ class Note(_b.EntityBase, DeclarativeBase,
 			self.set_thumbnail()
 		return True
 
-	def set_task_step(self, step, auto_create_tasks):
-		self._auto_create_tasks = auto_create_tasks
+	"""
+	def set_task_step(self, step, auto_create_tasks=None):
+		if auto_create_tasks is None:
+			self._auto_create_tasks = qshot.config.debug2.AUTO_LINK_NOTE_TASKS=='validator'
+		else:
+			self._auto_create_tasks = auto_create_tasks
 		self.step = step
-		del self._auto_create_tasks
+		if qshot.config.debug2.AUTO_LINK_NOTE_TASKS=='validator':
+			del self._auto_create_tasks
 
 	@sq.orm.validates('step')
 	def _validate_step(self, key, step):
@@ -904,6 +916,19 @@ class Note(_b.EntityBase, DeclarativeBase,
 		Automatically reassign note to corresponding task when step is changed.
 		Creates a new task if no task exists with that step.
 		"""
+		# Oh but what the fuck - linking to tasks as part of the validator broke
+		# on Stasjon109, so refactored it to run as a post commit event. But now
+		# it works again? We'll see how it goes...
+		if (self.linked_entity_type != 'Sequence'
+		    and qshot.config.debug2.AUTO_LINK_NOTE_TASKS=='validator'
+		    or getattr(self, '_auto_create_tasks', False) is True):
+			import qshot.sql._maintenance.set_note_tasks as set_note_tasks
+			set_note_tasks.oh_my_god_what_a_mess(self, step)
+			return step
+		"""
+		if qshot.config.debug2.AUTO_LINK_NOTE_TASKS != 'validator':
+			return step
+
 		self.DONT_SET_THUMBNAIL =  True
 		if not step:
 			# set Note.tasks to None if step is None. # Fixme: too much magic?
@@ -946,6 +971,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 		# Set thumbnail to same as on task or Asset/Shot
 		self.set_thumbnail()
 		return step
+		"""
 
 	def set_thumbnail(self, attachment=None):
 		def equal(ent1, ent2):
@@ -1572,6 +1598,7 @@ class Renderjob(Base, DeclarativeBase,
 	status            = sq.Column(sq.String(16), default='')
 	status_override   = sq.Column(sq.String(16), default='')
 	rendertype        = sq.Column(sq.String(32), default='')
+	rendertype_override=sq.Column(sq.String(32), default='')
 	peak              = sq.Column(sq.Integer)
 	cpu_use           = sq.Column(sq.Integer)
 	deleted           = sq.Column(sq.Integer, default=0)

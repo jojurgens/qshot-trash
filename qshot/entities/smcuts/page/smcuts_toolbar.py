@@ -37,7 +37,7 @@ class ToolBar(tb3.ToolBar):
 		tip = 'Export individual audio files for each shot'
 		if 'qshot-dev' in __file__:
 			tip += ('<pre>\nqshot.programs.dragon.actions.ExportAudio > CommandThread >'
-			        '\nqshot.programs.dragon.export_audio.main()</pre>')
+			        '\nqshot.programs.dragon.sm_export_audio.main()</pre>')
 		bts['export_audio']   = button(self, 'Export Audio',
 		                               self._export_audio, qicons2.filetypes.wav,
 		                               tip, self)

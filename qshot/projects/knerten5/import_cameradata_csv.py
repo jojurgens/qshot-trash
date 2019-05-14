@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 
-from __future__ import division
+from __future__ import division, print_function
 import csv as _csv
 import json
 import datetime as dt
@@ -18,9 +18,12 @@ MEAT = {
     'Lens Focus Distance':        ('float',    'focus_distance'),
     'Lens Model':                 ('str',      'lens'),
     'Shutter Angle':              ('float',    'shutter_angle'),
-    'System Image Creation Date': ('str',      'date'),
-    'System Image Creation Time': ('str',      'time')
+    'System Image Creation Date': ('str',      'shoot_date'),
+    'System Image Creation Time': ('str',      'time'),
+    'Image Height':               ('int',      'height'),
+    'Image Width':                ('int',      'width'),
     }
+MEAT_DIR = r'N:\knerten5\transfer\toQ\storyline\PKG - kamerametadata_knerten05\meatadata_knerten'
 
 def unicode_csv_reader(utf8_data, inject_linenumber=False, **kwargs):
 	"""http://stackoverflow.com/questions/904041/reading-a-utf8-csv-file-with-python"""
@@ -57,43 +60,48 @@ def map_data(data):
 				data2[code] = value
 	return data2
 
-if __name__=='__main__':
-	MISSING = {}
 
+if __name__=='__main__':
 	shotdata = api.find('Shot', project_id=1006)
-	SHOTS = {}
+	shotdata.fetch_custom_columns()
+	shots = {}
+	count = 0
 
 	for s in shotdata:
-		SHOTS.setdefault(s.location, [])
-		SHOTS[s.location].append(s)
+		#if not s.lens:
+		shots.setdefault(s.location, [])
+		shots[s.location].append(s)
 
-	files = Path(r'N:\knerten5\transfer\toQ\storyline\PKG - kamerametadata_knerten05\meatadata_knerten').files('*.csv')
-	count = 0
-	for i, p in enumerate(files):
-		now = '%s - ' % dt.datetime.now()
+	for i, (take, shots) in enumerate(shots.items()):
+		##if take!='A042C030_180921_R0QR':
+		##	continue
+		p = Path(MEAT_DIR, take+'.mov.csv')
+		if not p.exists():
+			p = Path(MEAT_DIR, take+'.csv')
+			if not p.exists():
+				print('MISSING: '+take)
+				continue
+
 		csvtakes_raw = unicode_csv_reader(p, inject_linenumber=True)
 		data = dict((k,v.strip()) for k,v in csvtakes_raw[0].items()
 		            if v not in  ('', '--') and k in MEAT.keys())
 		data['Exposure Time'] = data['Exposure Time'].split('.')[0]
 
-		shots = SHOTS.get(data['Camera Clip Name'])
-		if not shots:
-			continue
-
-		print(now+'Do %i of %i csvs: %s' % (i+1, len(files), p.name))
+		print('\n%s - Do %i of %i takes: %s' % (dt.datetime.now(), i+1, len(shots), p.name))
 
 		data2 = map_data(data)
 		for shot in shots:
 			if shot.sm_notes:
 				continue
-			for k in ('lens', 'camera', 'iso', 'focal_length', 'focus_distance'):
+			for k in  ('width', 'height', 'shoot_date'): #('lens', 'camera', 'iso', 'focal_length', 'focus_distance',
+				print('    %s = %s' % (k, data2[k]))
 				shot.setattr(k, data2[k])
 			shot.sm_notes = json.dumps(data2)
 
 			count+=1
 			if count % 100 == 0 and count != 0:
-				print(now+'Commit to database')
+				print('%s - Commit to database' % dt.datetime.now())
 				shot.commit()
-	print(now+'Commit to database')
+	print('%s - Commit to database' % dt.datetime.now())
 	shot.commit()
-	print(now+'Done')
+	print('%s - Done' % dt.datetime.now())

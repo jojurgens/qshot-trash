@@ -29,7 +29,9 @@ except ImportError:
 	import qb
 	sys.path.pop(0)
 	del os, sys
+
 from qb import query as qb_query
+import util as qutil
 
 
 def _timestamp_to_datetime(tm):
@@ -177,21 +179,6 @@ def save_agenda_csv(jobs, csvfile='', updated_after=None):
 			writer.writerow(write_data)
 	return rows, csvfile
 
-def _magic_datehack(arg):
-	if isinstance(arg, (dt.date, dt.datetime)):
-		return arg
-	elif (isinstance(arg, basestring) and all([x.isdigit() for x in arg])
-	      or isinstance(arg, (int,long))):
-		return dt.datetime.now() - dt.timedelta(minutes=int(arg))
-	elif isinstance(arg, basestring):
-		if ':' in arg:
-			arg = dt.datetime.strptime(arg, '%Y-%m-%d %H:%M:%S')
-		else:
-			arg = dt.datetime.strptime(arg, '%Y-%m-%d')
-		return arg
-	else:
-		return TypeError('_magic_datehack arg')
-
 if __name__=='__main__':
 	import argparse
 	parser = argparse.ArgumentParser()
@@ -212,7 +199,7 @@ if __name__=='__main__':
 		sys.exit(1)
 
 	if updated_after:
-		updated_after = _magic_datehack(updated_after)
+		updated_after = qutil.interpret_date_argument(updated_after)
 
 		jobids = qb_query.jobinfo(basicFields=['id','name'],
 		                          updatedAfter=updated_after)

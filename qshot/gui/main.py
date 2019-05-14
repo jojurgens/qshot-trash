@@ -48,7 +48,7 @@ _tm = time.time()
 _SPLASHSCREEN.showMessage('Loading Scripts', True)
 
 import qshot.qt
-from qshot.qt import QtCore, QtGui, Qt, __version__
+from qshot.qt import QtCore, QtGui, Qt
 
 import qshot.qgrid2.constants as qgconst
 import qshot.startup
@@ -114,7 +114,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		}
 
 		# ---------------------------------------------------------------------
-		# Deprecated but stil needed:
+		# Deprecated but still needed:
 		self.pasteBuffer = {} # only used by shot_actions.copyPasteAssets()
 		self.project = None
 		self.projectname = ''
@@ -703,6 +703,10 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				print x
 			qshot.commands.export_excel(what, headers, data, callback)
 
+		elif what == 'export_edl':
+			entities = self.pageManager.currentPage().ENTITY_LIST2
+			edlpath = qshot.commands.export_edl(entities)
+			self.showPopupThing(' Exported EDL of curently displayed shots to\n%s ' % edlpath)
 		else:
 			self.app.execute_command(what, args)
 

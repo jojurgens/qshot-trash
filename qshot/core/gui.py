@@ -12,7 +12,6 @@ import qshot.sql
 class Gui(object):
 	def __init__(self, app):
 		self.app = app
-		self.registry = app.registry
 		self._timing = {}
 
 		from application import Application
@@ -64,10 +63,10 @@ class Gui(object):
 		return self.window
 
 	def register_thing(self, what, widget, weakref=False):
-		if isinstance(self.registry.things[what], list):
-			self.registry.things[what].append(widget)
+		if isinstance(self.app.registry.things[what], list):
+			self.app.registry.things[what].append(widget)
 		else:
-			self.registry.things[what] = widget
+			self.app.registry.things[what] = widget
 
 	def __dialogs(self): pass
 
@@ -151,24 +150,24 @@ class Gui(object):
 		from qshot.lib.error_reporting import stacktrace
 		stack = stacktrace(exception)
 
-		if 'stacktrace_window' not in self.registry.things:
+		if 'stacktrace_window' not in self.app.registry.things:
 			import qshot.programs.dragon.create_take_gui as crui
 			dlg = crui.AngryBobby(self.window)#, showDialog=False)
 			dlg.resize(700, 350)
-			self.registry.things['stacktrace_window'] = dlg
+			self.app.registry.things['stacktrace_window'] = dlg
 
-		dlg = self.registry.things['stacktrace_window']
+		dlg = self.app.registry.things['stacktrace_window']
 		dlg.update(exception.__class__.__name__, exception_message, '\n'.join(stack))
 		dlg.show()
 
 		self.app.raise_exception(exception)
 
 	def hidePopupThing(self):
-		if self.registry.things['popupThing']:
+		if self.app.registry.things['popupThing']:
 			from qshot.qt import isdeleted
-			if not isdeleted(self.registry.things['popupThing']):
-				self.registry.things['popupThing'].hide()
-				self.registry.things['popupThing'].deleteLater()
+			if not isdeleted(self.app.registry.things['popupThing']):
+				self.app.registry.things['popupThing'].hide()
+				self.app.registry.things['popupThing'].deleteLater()
 
 	def showPopupThing(self, message, timeout=4000, parent=None,
 	                   underMouse=False, point=None, dev=False,
@@ -207,7 +206,7 @@ class Gui(object):
 				popup.updatePosition(point=point)
 			else:
 				popup.updatePosition(underMouse=True)
-			self.registry.things['popupThing'] = popup
+			self.app.registry.things['popupThing'] = popup
 
 		else:
 			# Fix later: this will only work with Qshot mainWindow
@@ -217,7 +216,7 @@ class Gui(object):
 			left_pos = (parent.width()/2) - (popup.width()/2)
 			popup.updatePosition(QtCore.QPoint(left_pos, 10))
 
-		self.registry.things['popupThing'] = popup
+		self.app.registry.things['popupThing'] = popup
 
 		if undoable and undo_callback:
 			popup.linkActivated.connect(lambda *x: self.showPopupThing(''))
@@ -251,10 +250,10 @@ class Gui(object):
 	def apply_dark_scheme(self, *args, **kwargs):
 		"""
 		Apply dark stylesheet and palette. For Qshot's main window, this is done by
-		_init_qt.show_splashscreen(). 
-		
-		Note that you should do this  as early in the application's life cycle as 
-		possible - preferably *before* building the gui. Doing it after a lot of 
+		_init_qt.show_splashscreen().
+
+		Note that you should do this  as early in the application's life cycle as
+		possible - preferably *before* building the gui. Doing it after a lot of
 		widgets have been created may be significantly slower.
 		"""
 		warnings.warn('apply_dark_scheme will be deprecated')
@@ -274,7 +273,7 @@ class Gui(object):
 		# This is too much: Register the widget so that we can dynamically change the stylesheet.
 		# Im sure we should use a global stylesheet for this and just reapply it
 		# Deal with later - keeping this as a reminder
-		styled = self.registry.styled_widgets
+		styled = self.app.registry.styled_widgets
 		styled.setdefault(name, {})
 		if str(widget) not in styled[name]:
 			styled[name][str(widget)] = [weakref.proxy(widget), None]
@@ -291,7 +290,7 @@ class Gui(object):
 			if callable(style):
 				style = style(*args, **kwargs)
 			widget.setStyleSheet(style)
-		self.registry.styled_widgets[name][str(widget)][1] = style
+		self.app.registry.styled_widgets[name][str(widget)][1] = style
 		return style
 
 	# debug things
@@ -308,7 +307,7 @@ class Gui(object):
 	##		parent.dialog('Error', 'spyderlib is not installed')
 	##		return
 
-		if 'shell' not in self.registry.things:
+		if 'shell' not in self.app.registry.things:
 			import qshot
 			import qshot.icons2 as qicons
 			#parent.dockWidget = QtGui.QDockWidget("Python Shell")
@@ -340,15 +339,15 @@ class Gui(object):
 			#dockArea = 2 # http://developer.qt.nokia.com/doc/qt-4.8/qt.html#DockWidgetArea-enum
 			#parent.window.addDockWidget(Qt.DockWidgetArea(dockArea), parent.dockWidget)
 			window.show()
-			self.registry.things['shell'] = window
+			self.app.registry.things['shell'] = window
 
 	def show_scripteditor(self):
 		# Add a Shotgun Console widget
-		if 'scripteditor' not in self.registry.things:
+		if 'scripteditor' not in self.app.registry.things:
 			import qshot.qt.tank.qshot_console as cons
-			self.registry.things['scripteditor'] = cons.showInQshot(self.window, self.app)
-		self.registry.things['scripteditor'].show()
-		return self.registry.things['scripteditor']
+			self.app.registry.things['scripteditor'] = cons.showInQshot(self.window, self.app)
+		self.app.registry.things['scripteditor'].show()
+		return self.app.registry.things['scripteditor']
 
 
 	def __debug_stuff(self): pass

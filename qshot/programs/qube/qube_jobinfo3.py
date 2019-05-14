@@ -33,6 +33,7 @@ print jobs[0]['name'], agenda['host'], str(started), str(completed)
 
 import _qb as qb
 from qshot import Path, sdict
+import qshot.programs.qube.qube_db as qdb
 import qshot.programs.qube.arnold_info as arninf
 import qshot.programs.qube.resolve as qbresolve
 
@@ -49,7 +50,7 @@ HOSTS = dict((x['code'].lower(),x) for x in HOSTS)
 
 
 def get_agenda(jobid):
-	jobs = qb.jobinfo2(id=jobid, agenda=True)
+	jobs = qb.find(id=jobid, agenda=True)
 	calculate_durations(jobs[0])
 	return jobs[0]['agenda']
 
@@ -62,10 +63,10 @@ def get_jobs(jobs=None, agenda=True, subjobs=False, status='', resolve_entities=
 	if not jobs:
 		if status:
 			# Fetch jobs with given `status`
-			jobs = qdb.jobinfo2(status=status, agenda=agenda, subjobs=subjobs)
+			jobs = qdb.find(status=status, agenda=agenda, subjobs=subjobs)
 		elif all([isinstance(j, (int,long)) for j in jobs]):
 			# If `jobs` is list of ids; fetch jobs corresponding jobs
-			jobs = qb.jobinfo2(id=jobs, agenda=agenda, subjobs=subjobs)
+			jobs = qb.find(id=jobs, agenda=agenda, subjobs=subjobs)
 		print 'Found %i jobs in %s sec' % (len(jobs), round(time.time()-tm, 1))
 
 	#jobs = [j for j in jobs if ('kutoppen' in j['name'] and 'arnold' in j['name'])]

@@ -17,7 +17,8 @@ import qshot.icons2 as qicons
 
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):
-	def __init__(self, projectname='', gridConfig=None,  **swallow):
+	def __init__(self, project, gridConfig):
+		self._refactoringStuff(project, gridConfig)
 		_audit_column = {'hidden': True,
 		                 'textColor': Color2('grey'),
 		                 'columnGroup': 'Auditing'}
@@ -36,7 +37,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('name',          '',          'str',       True ,  {}),
 		    ('type',          '',          'str',       True ,  {}),
 		    stepstatus_columns.StepColumn(),
-		    ('version',       '',          'str',       True ,  {'private':projectname!='knutsen'}),
+		    ('version',       '',          'str',       True ,  {}),
 		    LinkColumn('link'),
 		    LinkColumn('asset'),
 		    LinkColumn('sequence'),

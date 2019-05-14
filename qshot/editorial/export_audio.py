@@ -1,5 +1,5 @@
 """
-This is a refactor/upgrade of qshot.programs.dragon.export_audio. The
+This is a refactor/upgrade of qshot.programs.dragon.sm_export_audio. The
 dragon script has only been tested with stop motion - whereas this will
 hopefully work with everything.
 

@@ -410,9 +410,9 @@ class RetireTask(RetireEntity):
 
 		DEBUG = {
 			'before': [rec.project, rec.asset, rec.shot, rec.usernames, rec.users,
-			           rec.users, rec.files, rec.notes]
+		               rec.users, rec.files, rec.notes]
 		}
-		self._unset_values()
+		self._unset_values() #FIXME: Figure out how to deal with notes that are linked to multiple things
 		DEBUG['values_after'] = [rec.usernames, rec.project, rec.projectname,
 	                             rec.asset, rec.shot, rec.scene, rec.sequence,
 	                             rec.users, rec.files, rec.notes]
@@ -469,6 +469,10 @@ def restore_task(record, commit=True):
 	return ret
 
 def retire_note(rec, commit=True):
+	# TODO: If retiring a parent entity - how to deal with retiring notes that
+	# may be linked to more than one entity. For example, what if we're retiring
+	# a shot, and a note is linked to it, but also to a sequence? Liekwise with
+	# notes on shots/versions, assets/assetfiles etc
 	rec = resolve_entity('Note', rec)
 	retire = Retired(entity_type=rec.__tablename__,
 	                 entity_id = rec.id,
@@ -487,9 +491,18 @@ def retire_note(rec, commit=True):
 	rec.author =  ''
 	rec.retired = True
 	rec.project = None
-	rec.assets = []
-	rec.shots = []
-	rec.tasks = []
+
+	for col in ['assetfiles',
+	            'assets',
+	            'movies',
+	            'scenes',
+	            'sequences',
+	            'shots',
+	            'takes',
+	            'tasks',
+	            'versions']:
+		#col = getattr(rec, 'shots')
+		setattr(rec, col, [])
 
 	if commit:
 		rec.commit(catch_errors=False)

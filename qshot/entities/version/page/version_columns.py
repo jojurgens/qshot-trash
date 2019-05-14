@@ -31,7 +31,8 @@ def get_layers(parent, option, index):
 
 class ColumnConfig(qgrid_columns.ColumnConfig):
 	__debug = qshot.loggers2.getLogger(_LOGNAME + '.ColumnConfig').debug
-	def __init__(self, projectname='', gridConfig=None, **swallow):
+
+	def __init__(self, project, gridConfig):
 		self.__debug('')
 		_audit_column = {'hidden': True,
 		                 'textColor': Color2('grey'),

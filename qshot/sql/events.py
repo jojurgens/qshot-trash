@@ -286,6 +286,13 @@ def set_(target, new_value, old_value, initiator):
 	creating_new_record = target.id is None
 	key = initiator.key
 
+	if (qshot.config.debug2.AUTO_LINK_NOTE_TASKS=='event'
+		and target.__tablename__ == 'Note'
+	    and target.linked_entity_type != 'Sequence'
+		and key == 'step'):
+		import qshot.sql._maintenance.set_note_tasks as set_note_tasks
+		set_note_tasks.oh_my_god_what_a_mess(target, new_value)
+
 	if _COUNT_NOTES:
 		# Do this regardless of whether NO_EVENTS2 is True
 		# Todo: Check if this actually has any effect when events are off
@@ -361,6 +368,7 @@ def set_(target, new_value, old_value, initiator):
 	log.debug('Create Event: %s = %s > %s' % (key, old_value, new_value), classname='events')
 	event = eventlog_entry(target, key, 'update', old_value, new_value)
 	return new_value
+
 
 def after_commit(session):
 	"""

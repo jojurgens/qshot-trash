@@ -5,26 +5,28 @@ import qshot.gui.menus
 from qshot.loggers2 import getLogger, getLogName
 _LOGNAME = getLogName(__file__)
 
+# FIXME: DragDrop broken (thumbnail image)
+# FIXME: EntityPage broken *tries to pass project)
 
-##class CustomTabTest(QtGui.QWidget):
-##	_widget_namex = 'CustomTabTest'
-##	def __init__(self, parent, APPX, **swallow):
-##		super(CustomTabTest, self).__init__(parent)
-##		self.appx = APPX
-##		self._built = False
-##
-##	def showEvent(self, event):
-##		if not self._built:
-##			lay = QtGui.QVBoxLayout(self)
-##			self.setLayout(lay)
-##
-##			##from qshot.qt.widgets._testing.imagelabel import ArtLabel
-##			##self.content = ArtLabel(self)
-##			##self.content.load(r"C:\qvisten_pipeline\qshot\icons\BigBuckBunny_640.png")
-##			self.content = QtGui.QPushButton('Button')
-##			lay.addWidget(self.content)
-##			self._built = True
-##		super(CustomTabTest, self).showEvent(event)
+class CustomTabTest(QtGui.QWidget):
+	_widget_namex = 'CustomTabTest'
+	def __init__(self, parent, APPX, **swallow):
+		super(CustomTabTest, self).__init__(parent)
+		self.appx = APPX
+		self._built = False
+
+	def showEvent(self, event):
+		if not self._built:
+			lay = QtGui.QVBoxLayout(self)
+			self.setLayout(lay)
+
+			##from qshot.qt.widgets._testing.imagelabel import ArtLabel
+			##self.content = ArtLabel(self)
+			##self.content.load(r"C:\qvisten_pipeline\qshot\icons\BigBuckBunny_640.png")
+			self.content = QtGui.QPushButton('Button')
+			lay.addWidget(self.content)
+			self._built = True
+		super(CustomTabTest, self).showEvent(event)
 
 
 
@@ -37,19 +39,17 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'GridContextMenuX_module': qshot.gui.menus
 	    },
 	    'gridConfig2017': {
-	        #'thumbnailRatio': 3.9,
-	        #'defaultGrouping': 'seqname',
 	        'gridConfig (page) hello': 398392,
 	        'acceptDropXXX': True
 	    },
 	    'pageConfig2017': {
 	        'has_right_sidebar': False,
 	        'auto_load': True,
-##	        'side_tabs': [('CustomTabTest', {'class': CustomTabTest,
-##	                                         'code': 'CustomTabTest',
-##	                                         'name': 'CustomTabTest',
-##	                                         'icon': qicons.actions.edit_document.QIcon,
-##	                                         'args': {}})]
+	        ##'side_tabs': [('CustomTabTest', {'class': CustomTabTest,
+	        ##                                 'code': 'CustomTabTest',
+	        ##                                 'name': 'CustomTabTest',
+	        ##                                 'icon': qicons.actions.edit_document,
+	        ##                                 'args': {}})]
 	    }
 	}
 

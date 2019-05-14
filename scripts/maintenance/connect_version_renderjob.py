@@ -1,16 +1,24 @@
 from __future__ import print_function, division
 import sys, time
 import datetime as dt
-sys.path.insert(0, '../../')
+import re
+from fnmatch import fnmatch
 
 if __name__=='__main__':
-	print(' '.join(sys.argv))
+	import _init
+	_init.init(print_=True, called_from=__file__)
 
-import qshot.programs.qube.qube_db # Sets sys.paths and stuff
-import qb
+	# Do this first - before importing anything else -  in case called with argument `-h`
+	import qshot.programs.qube.util as qutil
+	UPDATED_AFTER = qutil.date_args(default_minutes=None)
+
 from qshot import Path
 from qshot.sql.model import Shot, Version, Renderjob, commit
 import qshot.projectpaths.version_path as version_path
+import qshot.programs.qube.qube_db # Sets sys.paths and stuff
+import qshot.programs.qube._qb as qb
+import qb.query as qb_query
+from qshot.programs.qube.resolve import REGEX_SHOT
 
 # Don't save info to events table, it'll just be a shitload of useless records
 import qshot.sql.events
@@ -64,8 +72,9 @@ def connect_shot(shot):
 				job_ids = map(int, job_ids)
 				renderjobs_ids = [rj.id for rj in version.renderjobs]
 				if all([job_id in renderjobs_ids for job_id in job_ids]):
-					print('All RenderJobs already connected on %s (%s)'
-					      % (v, ','.join(map(str, job_ids))))
+					##print('All RenderJobs already connected on %s (%s)'
+					##      % (v, ','.join(map(str, job_ids))))
+					##sys.stdout.flush()
 					continue
 				# -------------------------------------------------------------
 
@@ -95,6 +104,7 @@ def connect_shot(shot):
 					]
 				print('\n'.join(msg))
 				print('\n')
+				sys.stdout.flush()
 				current_avg.append(time.time()-tm)
 				total_avg.append(time.time()-tm)
 
@@ -122,6 +132,7 @@ def connect_shot(shot):
 				                  tm_mins = (time.time()-time_total) / 60,
 				                  **locals()))
 					current_avg = []
+					sys.stdout.flush()
 					commit()
 
 	# Store job ids as string on versions, to make them visible on versions in
@@ -135,21 +146,17 @@ def connect_shot(shot):
 
 	commit()
 
-if __name__=='__main__':
-	import re
-	from fnmatch import fnmatch
-	import qb.query as qb_query
-	from qshot.programs.qube.resolve import REGEX_SHOT
+def run(updated_after):
+	if not isinstance(updated_after, dt.datetime):
+		raise TypeError("'updated_after' must be a datetime instance")
 
-	updatedAfter = dt.datetime.now() - dt.timedelta(minutes=20)
 	jobs = qb_query.jobinfo(basicFields=['id','name'],
-	                        updatedAfter=updatedAfter)
+	                        updatedAfter=updated_after)
 	print('Found %i updated jobs' % len(jobs))
 
 	shotnames = []
 	for j in jobs:
-		#if fnmatch(j['name'], '*sabeltann*arnold*'):
-		if ('sabeltann' in j['name']
+		if (any([x in j['name'] for x in ('sabeltann', 'knutsen2', 'knerten5')])
 		    and any([x in j['name'] for x in ('ass','arnold','nuke')])):
 			shotname = re.search(REGEX_SHOT, j['name'])
 			if shotname:
@@ -166,3 +173,7 @@ if __name__=='__main__':
 		for shot in shots:
 			connect_shot(shot)
 		print('Connected {0} shots in {1:.2f} seconds'.format(len(shots), time.time()-total))
+		sys.stdout.flush()
+
+if __name__=='__main__':
+	run(UPDATED_AFTER)

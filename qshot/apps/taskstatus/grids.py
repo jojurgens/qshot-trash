@@ -9,8 +9,8 @@ from qshot.apps.taskstatus.config import DISPLAYCOLUMNS as COL
 class ShotStatusColumn(status_column.StatusColumn):
 	def defaults(self):
 		defaults = super(ShotStatusColumn, self).defaults()
-		defaults['cellContextMenu'] = None	
-		
+		defaults['cellContextMenu'] = None
+
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		value = rowDataX['status']
 		if value in ('NONE', 'WORK', 'DONE'):
@@ -20,13 +20,13 @@ class ShotStatusColumn(status_column.StatusColumn):
 			    'group':   value,
 			    'sort':    {'NONE':'1', 'WORK': '2', 'DONE': 3}[rowDataX['status']],
 			    'pixmap':  None,
-			    'hello':   'ew3pkwkw'}		
+			    'hello':   'ew3pkwkw'}
 		else:
 			return super(ShotStatusColumn, self).dataSetter(itemX, rowObjectX, colConfigX, rowDataX)
-	
+
 class StatusGrid(Controller):
 	__name = 'TaskStatusGrid'
-	
+
 	def __init__(self, parent, app, data, entity_type, project_name, objectName2018):
 		self._entity_type = entity_type
 		self._projectname = project_name
@@ -45,7 +45,7 @@ class StatusGrid(Controller):
 					self._columns_config = [
 					    (' ',                     ' ',                'int',     False,    {'hidden': True, 'private': True,
 					                                                                        'groupHack': True, 'width':30}),
-                                                                                
+
 					    (COL.x21_id,           'id',                'int',       False,    {'hidden': True, 'private': True}),
 					    (COL.x21_code,         'Sort Column',       'str',       False,    {'hidden':True}),
 					    task_columns.TaskStepColumn(editable=False,  code=COL["step"],   nicename='Step'),
@@ -118,7 +118,7 @@ class StatusGrid(Controller):
 		if not item.isGroupingRow:
 			return ''
 		return item.groupKey
-	
+
 
 class DetailsGrid(StatusGrid):
 	__name = 'TaskDetailsGrid'
@@ -126,7 +126,7 @@ class DetailsGrid(StatusGrid):
 	def columns(self):
 		import qshot.qgrid2.columns
 		class ColumnConfig(qshot.qgrid2.columns.ColumnConfig):
-			def __init__(self):
+			def __init__(self, project, gridConfig):
 				self._columns_config = [
 				    task_columns.TaskStepColumn(editable=False,  nicename='Step', hidden=True),
 				    ('id',              'id',                  'int',    False,  {'hidden':True}),

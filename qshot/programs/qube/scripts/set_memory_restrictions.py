@@ -15,7 +15,6 @@ import qshot
 import qshot.programs.qube.qube_db as qdb
 import qshot.programs.qube.arnold_info as arninfo
 import extract_jobinfo
-import qube_set_jobname
 import qb
 
 DEFAULT_MEMORY_LIMIT = 16384

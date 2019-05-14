@@ -42,12 +42,10 @@ jobStatusColors = {
 """
 
 IS_DEV = False
-class ColumnConfig(qgrid_columns.ColumnConfig2):#import qshot.qgrid2.grid_delegate as delegate
-	__debug = getLogger(_LOGNAME + '.ColumnConfig').debug
-
-	def __init__(self, projectname=None, **swallow):
-		self.__debug('')
-		SM = projectname in ('hakkebakke','solan3')
+class ColumnConfig(qgrid_columns.ColumnConfig2):
+	def __init__(self, project, gridConfig):
+		self._refactoringStuff(project, gridConfig)
+		SM = project['code'] in ('hakkebakke','solan3')
 
 		_columns_config = [
 		    ('id'                 ,   'kuk'                 , 'str', False, False, {}),

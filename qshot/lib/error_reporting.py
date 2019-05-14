@@ -1,4 +1,4 @@
-import os, sys
+import os, sys, time
 import warnings
 import traceback
 # ophWERgaa0jbbWqt4lv83
@@ -315,6 +315,7 @@ def report_errors(func):
 
 # -----------------------------------------------------------------------------
 
+_DEFAULT_RECIPIENTS = ['jo@qvisten.no']
 def send_error_mail(subject='', recipients='', print_=True):
 	stack = traceback.extract_stack()
 	filename = os.path.basename(stack[-1][0])
@@ -337,10 +338,9 @@ def _send_mail(subject='', message='', recipients='',
 	from email.mime.text import MIMEText
 	from qshot.lib.gmail import GMail, Message
 
+	recipients = recipients or _DEFAULT_RECIPIENTS
 	if isinstance(recipients, (list, tuple)):
-		','.join(recipients)
-	if not recipients:
-		recipients = _DEFAULT_RECIPIENTS
+		recipients = ','.join(recipients)
 
 	TM = tm = time.time()
 	gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')

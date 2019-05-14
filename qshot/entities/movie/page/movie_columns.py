@@ -23,8 +23,7 @@ def fileSize_dataSetter(itemX, rowObjectX, colConfigX, rowDataX):
 
 class ColumnConfig(qgrid_columns.ColumnConfig):
 
-	def __init__(self, projectname='', gridConfig=None, **swallow):
-		self.projectname = projectname
+	def __init__(self, project, gridConfig):
 
 		self._columns_config = [
 			('hack',          '.',                 'str',      False,   {'width':15, 'hidden':True, 'private':True}),

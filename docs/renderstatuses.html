@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<!-- saved from url=(0090)http://fuelyourcoding.com/scripts/toc/examples/example1.html#additional-page-headings-help -->
+<html lang="en" slick-uniqueid="3">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Table of Contents jQuery Plugin: Example 1</title>
+<link rel="stylesheet" href="./kuk/layout.css" type="text/css" media="screen" title="no title" charset="utf-8">
+
+<link rel="stylesheet" href="toc.css">
+
+<script src="./kuk/jquery.min.js" type="text/javascript"></script>
+<script src="./kuk/jquery.tableofcontents.min.js" type="text/javascript" charset="utf-8"></script>
+<script type="text/javascript" charset="utf-8">
+		$(document).ready(function(){ $("#toc").tableOfContents(); });
+	</script>
+<script src="./Table of Contents jQuery Plugin  Example 1_files/saved_resource" type="text/javascript" charset="utf-8"></script>
+<style id="clearly_highlighting_css" type="text/css">
+/* selection */ html.clearly_highlighting_enabled ::-moz-selection {
+background: rgba(246, 238, 150, 0.99);
+}
+html.clearly_highlighting_enabled ::selection {
+	background: rgba(246, 238, 150, 0.99);
+} /* cursor */
+html.clearly_highlighting_enabled {    /* cursor and hot-spot position -- requires a default cursor, after the URL one */
+	cursor: url("chrome-extension://pioclpoplcdbaefihamjohnefbikjilc/clearly/images/highlight--cursor.png") 14 16, text;
+} /* highlight tag */
+em.clearly_highlight_element {
+	font-style: inherit !important;
+	font-weight: inherit !important;
+	background-image: url("chrome-extension://pioclpoplcdbaefihamjohnefbikjilc/clearly/images/highlight--yellow.png");
+	background-repeat: repeat-x;
+	background-position: top left;
+	background-size: 100% 100%;
+} /* the delete-buttons are positioned relative to this */
+em.clearly_highlight_element.clearly_highlight_first {
+	position: relative;
+} /* delete buttons */
+em.clearly_highlight_element a.clearly_highlight_delete_element {
+	display: none;
+	cursor: pointer;
+	padding: 0;
+	margin: 0;
+	line-height: 0;
+	position: absolute;
+	width: 34px;
+	height: 34px;
+	left: -17px;
+	top: -17px;
+	background-image: url("chrome-extension://pioclpoplcdbaefihamjohnefbikjilc/clearly/images/highlight--delete-sprite.png");
+	background-repeat: no-repeat;
+	background-position: 0px 0px;
+}
+em.clearly_highlight_element a.clearly_highlight_delete_element:hover {
+	background-position: -34px 0px;
+} /* retina */
+@media (min--moz-device-pixel-ratio: 2), (-webkit-min-device-pixel-ratio: 2), (min-device-pixel-ratio: 2) {
+em.clearly_highlight_element {
+	background-image: url("chrome-extension://pioclpoplcdbaefihamjohnefbikjilc/clearly/images/highlight--yellow@2x.png");
+}
+em.clearly_highlight_element a.clearly_highlight_delete_element {
+	background-image: url("chrome-extension://pioclpoplcdbaefihamjohnefbikjilc/clearly/images/highlight--delete-sprite@2x.png");
+	background-size: 68px 34px;
+}
+}
+</style>
+
+<script>
+$(document).ready(function() {
+    $('#showmenu').click(function() {
+            $('.menu').slideToggle("fast");
+    });
+    $('#showmenu2').click(function() {
+            $('.menu2').slideToggle("fast");
+    });
+    $('#showmenu3').click(function() {
+            $('.menu3').slideToggle("fast");
+    });
+    $('#showmenu4').click(function() {
+            $('.menu4').slideToggle("fast");
+    });
+    $('#showmenu5').click(function() {
+            $('.menu5').slideToggle("fast");
+    });
+    $('#showmenu6').click(function() {
+            $('.menu6').slideToggle("fast");
+    });
+    $('#showmenu7').click(function() {
+            $('.menu7').slideToggle("fast");
+    });
+    $('#showmenu8').click(function() {
+            $('.menu8').slideToggle("fast");
+    });
+    $('#showmenu9').click(function() {
+            $('.menu9').slideToggle("fast");
+    });
+});
+</script>
+</head>
+
+<body bgcolor="#494949" text="#CCCCCC" style="font-family: Arial; width: 850px; margin-left: 150px;">
+
+<div id="wrapper">
+  <h2>Render Statuses </h2>
+  <p>The way this works is that every 5 minutes, Qshot checks the status of all active shots in Qube and sets the corresponding task statuses to <em><img src="../icons/applications/qube_grey.png" width="16" height="16" alt=""/>Pending</em>, <em><img src="../icons/applications/qube_green_dot.png" width="16" height="16" alt=""/>Started</em> or <img src="../icons/applications/qube.png" width="16" height="16" alt=""/><em>Running</em> for any shots that are currently active	in Qube. Shots that have completed rendering recently, are set to <img src="../icons/qshot/status/view.png" width="12" height="12" alt=""/><em>View</em>.</p>
+	<p><em><img src="../icons/applications/qube_grey.png" width="16" height="16" alt=""/> Pending</em> is the same as a white row in Qube. It means the ass job has finished and the Arbnold job has been unlocked in Qube. Blocked jobs (yellow rows in Qube) are ignored.</p>
+	<p><em><img src="../icons/applications/qube_green_dot.png" width="16" height="16" alt=""/> Started</em> means that Qube has STARTED  rendering the shot, so there are frames on disk already, but the Qube status is currently <em>pending</em>.</p>
+  <p>The <img src="../icons/applications/qube.png" width="16" height="16" alt=""/> <em>Running</em> status means that the shot is currently being rendered - equivalent to green rows in Qube</p>
+  <p>If a job fails in Qube- and no other jobs are active, the status is set to <img src="../icons/qshot/status/techFix.png" width="14" height="14" alt=""/>TechFix  </p>
+  <h3>Automatic updating</h3>
+	<p>Qshot syncs automatically with Qube every 
+	  5 minutes. If you notice that 
+	  the syncing stops updating, tell Jo - or ask HK to check on Stasjon70
+	  - the machine that runs the sync	machine.</p>
+    <p>Qshot only does this when the current task status is LOWER than <em><img src="../icons/qshot/status/view.png" width="12" height="12" alt=""/>View</em>. So if it sees a shot rendering, and the task status is <em><img src="../icons/qshot/status/waiting_to_start.png" width="14" height="14" alt=""/>Not Started, <img src="../icons/shotgun/status/icon_rdy.png" width="14" height="14" alt=""/>Ready, <img src="../icons/shotgun/status/icon_hld.png" width="14" height="14" alt=""/>On Hold <img src="../icons/qshot/status/sg_ip.png" width="14" height="14" alt=""/>In Progress</em>, it automatically sets the status to the correct render status. </p>
+	<h3>View statuses</h3>
+	<p>When Qshot finds shots that have completed within the last hour or so - where there are no other shot jobs pending or running, AND the current task status is BELOW <em>View</em>, it automatically sets the task to <em>View</em></p>
+  <p>For this to work properly, it is important that once you've looked at the footage, you set the task status back to <em>Waiting </em>(if you don't plan to submit any sjobs for the shot in question in the near future),<em>or </em>In Progress if you're just abouit to submit more stuff. Once you do submit something new on that shot, Qshot will contuinue setting the Qube statuses automatically	  </p>
+  <h3>Preview vs Production Renders</h3>
+  <p>Qshot assumes that any render that contains the word <em>preview</em>, <em>main</em> or <em>still</em> are preview renders, and so changes the status on the Preview task. Any other jobs are considered production renders,  so the status is set on the Render task.</p>
+  <p>There may be cases where Qshot misinterprets which task to link a job to. If so, you can change the Render Type value in the Render panel.</p>
+  <h3>Render Panel</h3>
+  <p>The shot page has a subtab at the bottom that shows info about all Qube jobs for the selected shots. This is in no way a replacement for Qube, but it does offer a few useful features:  </p>
+  <h1 id="qshot-276"><!--<p>You can search for multiple terms at the same time by seaprating the terms with commas. Searching for <em>'knutsen*design, ludvigsen*design' </em> on the Task page, for example, will give you the design tasks on those two characters</p>--></h1>
+</div>
+</body>
+</html>

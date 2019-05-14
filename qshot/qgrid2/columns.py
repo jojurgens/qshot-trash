@@ -206,12 +206,21 @@ class ColumnConfig2(ColumnConfig):
 	_insert_tasks_after_column = None
 	# Some kind of unfinished refactor. Not sure what the difference is
 
-	def __init__(self, projectname=None, gridConfig=None, **swallow):
-		if isinstance(projectname, basestring):
-			qshot.RAISE_HELL('not projectname')
-		self.project = self.projectname = projectname # hack
-		self.PROJECTNAME_SERIOUSLY = self.project['code']
-		self.gridConfig = gridConfig
+	def _refactoringStuff(self, project, gridConfig):
+		if  '<CachedEntity (Project' not in str(project):
+			if isinstance(project, dict):
+				if not all([x in project for x in ('code', 'name', 'id', 'technique')]):
+					qshot.RAISE_HELL('PageGridConfig.project is incomplete')
+			else:
+				qshot.RAISE_HELL('PageGridConfig.project should be CachedEntity')
+
+		if  '<PageGridConfig' not in str(gridConfig):
+			qshot.RAISE_HELL('ColumnConfig2.project should be CachedEntity')
+
+		self.project, self.gridConfig = project, gridConfig
+
+	def __init__(self, project, gridConfig):
+		self._refactoringStuff(project, gridConfig)
 
 ##		if hasattr(self, '__settings'):
 ##			args = ColumnArgs(gridConfig=self.gridConfig, **args)
@@ -405,6 +414,7 @@ class ColumnConfig3(ColumnConfig2):
 		col.update(kwargs)
 		h.dict_update(col, {'private': False, 'hidden': False})
 		return col
+
 
 
 class _EmptyCellValues(object):

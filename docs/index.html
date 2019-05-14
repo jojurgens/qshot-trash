@@ -132,6 +132,30 @@ FISK FJERT KUK
   	<img src="../icons/gui/transparent.png" width="10" height="10"> | <img src="../icons/gui/transparent.png" width="10" height="10">
     <a href="changelog.html">Change Log</a>
 <br>
+<h1 id="qshot-">Qshot 3.0 beta 48</h1>
+
+  <h2>Render Statuses </h2>
+  <p>The way this works is that every 5 minutes, Qshot checks the status of all active shots in Qube and sets the corresponding task statuses to <em><img src="../icons/applications/qube_grey.png" width="16" height="16" alt=""/>Pending</em>, <em><img src="../icons/applications/qube_green_dot.png" width="16" height="16" alt=""/>Started</em> or <img src="../icons/applications/qube.png" width="16" height="16" alt=""/><em>Running</em> for any shots that are currently active	in Qube. Shots that have completed rendering recently, are set to <img src="../icons/qshot/status/view.png" width="12" height="12" alt=""/><em>View</em>.</p>
+	<p><em><img src="../icons/applications/qube_grey.png" width="16" height="16" alt=""/> Pending</em> is the same as a white row in Qube. It means the ass job has finished and the Arbnold job has been unlocked in Qube. Blocked jobs (yellow rows in Qube) are ignored.</p>
+	<p><em><img src="../icons/applications/qube_green_dot.png" width="16" height="16" alt=""/> Started</em> means that Qube has STARTED  rendering the shot, so there are frames on disk already, but the Qube status is currently <em>pending</em>.</p>
+  <p>The <img src="../icons/applications/qube.png" width="16" height="16" alt=""/> <em>Running</em> status means that the shot is currently being rendered - equivalent to green rows in Qube</p>
+  <p>If a job fails in Qube- and no other jobs are active, the status is set to <img src="../icons/qshot/status/techFix.png" width="14" height="14" alt=""/>TechFix  </p>
+  <h3>Automatic updating</h3>
+	<p>Qshot syncs automatically with Qube every
+	  5 minutes. If you notice that
+	  the syncing stops updating, tell Jo - or ask HK to check on Stasjon70
+	  - the machine that runs the sync	machine.</p>
+    <p>Qshot only does this when the current task status is LOWER than <em><img src="../icons/qshot/status/view.png" width="12" height="12" alt=""/>View</em>. So if it sees a shot rendering, and the task status is <em><img src="../icons/qshot/status/waiting_to_start.png" width="14" height="14" alt=""/>Not Started, <img src="../icons/shotgun/status/icon_rdy.png" width="14" height="14" alt=""/>Ready, <img src="../icons/shotgun/status/icon_hld.png" width="14" height="14" alt=""/>On Hold <img src="../icons/qshot/status/sg_ip.png" width="14" height="14" alt=""/>In Progress</em>, it automatically sets the status to the correct render status. </p>
+	<h3>View statuses</h3>
+	<p>When Qshot finds shots that have completed within the last hour or so - where there are no other shot jobs pending or running, AND the current task status is BELOW <em>View</em>, it automatically sets the task to <em>View</em></p>
+  <p>For this to work properly, it is important that once you've looked at the footage, you set the task status back to <em>Waiting </em>(if you don't plan to submit any sjobs for the shot in question in the near future),<em>or </em>In Progress if you're just abouit to submit more stuff. Once you do submit something new on that shot, Qshot will contuinue setting the Qube statuses automatically	  </p>
+  <h3>Preview vs Production Renders</h3>
+  <p>Qshot assumes that any render that contains the word <em>preview</em>, <em>main</em> or <em>still</em> are preview renders, and so changes the status on the Preview task. Any other jobs are considered production renders,  so the status is set on the Render task.</p>
+  <p>There may be cases where Qshot misinterprets which task to link a job to. If so, you can change the Render Type value in the Render panel.</p>
+  <h3>Render Panel</h3>
+  <p>The shot page has a subtab at the bottom that shows info about all Qube jobs for the selected shots. This is in no way a replacement for Qube, but it does offer a few useful features:  </p>
+
+
 
 
 <h1 id="qshot-276">Qshot 3.0 beta 47</h1>
@@ -145,7 +169,7 @@ FISK FJERT KUK
 <p>Added a window that shows render info about the selected versions</p>
 <p><img src="images/3.0/rename_tabs.png" width="173" height="159" alt=""/></p>
 <p>Made it possible to rename and delete page tabs</p>
-<p>&nbsp;</p>	
+<p>&nbsp;</p>
 
 <div  style="font-size:11px; margin-left:60px; margin-right:70px; padding-right:20px; background-color:rgb(60,70,70)"><br>
 
@@ -236,7 +260,7 @@ FISK FJERT KUK
 
 
 
-</div>	
+</div>
 <h1 id="qshot-276">Qshot 2.7.7</h1>
 <p><strong>February 22</strong></p>
 <p><img src="images/2.7/copy_columndata.png" width="580" height="410" alt=""/></p>
@@ -1091,7 +1115,7 @@ Extra Task Status columns. In addition to seeing the assigned artist, time spent
 <h3>Activity Panel</h3>
 <img src="images/2.6/activity_panel.jpg" width="310" height="267" style="padding-left:15px;"  align=right> Added
 
-a panel showing a summary of what has happened to a shot, including. 
+a panel showing a summary of what has happened to a shot, including.
 <ul>
   <li>The latest change in status on each task</li>
   <li>Versions created or updated</li>

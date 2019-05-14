@@ -2,12 +2,13 @@ import warnings
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.color import Color2
+
 import qshot.icons2 as qicons
-from qshot.qt.projexui.xlistwidget import XListWidget, XListWidgetItem
+from qshot.qt.projexui.xtreewidget import XTreeWidget, XTreeWidgetItem
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
 import qshot.qt.qtwidgets2 as qtw
 
-class ColumnListWidget(XListWidget):
+class ColumnListWidget(XTreeWidget):
 	changedSelection = QtCore.Signal(list)
 	excludeColumns = {
 	    'default': ['version_latest'],
@@ -37,24 +38,29 @@ class ColumnListWidget(XListWidget):
 	             'remaining',
 	             'projectname',
 	             'link_type'],
+	    'Shot': ['cut_duration']
 	    }
 
 	def __init__(self, parent, view, entity_type):
 		super(ColumnListWidget, self).__init__(parent)
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
+		self.header().hide()
 		self.items = []
 		widget = self
+		self._root = self
 
 		columnList = view.columns()
 		visibleColumns = [x.code for x in view.columns().getVisible()]
 		force = self.forceColumns.get(entity_type, []) + self.forceColumns['default']
 		exclude = self.excludeColumns.get(entity_type, []) + self.excludeColumns['default']
 
+		columnGroups = {}
 		for i, c in enumerate(view.columns().getColumns(hidden=True)):
 			code = c.code
 			if any([
-			    c.datatype in ('thumbnail', 'filmstrip','task'),
-			    code in (' ', 'version_latest','Summary','Project/Entity','Auth/Date'),
+			    c.datatype in ('thumbnail', 'filmstrip'),
+			    code in (' ', 'version_latest', 'Summary',
+			             'Project/Entity', 'Auth/Date', 'edit_summary'),
 			    (code.endswith('_in_tc') or code.endswith('_out_tc')),
 			    c.private,
 			    code in exclude,
@@ -63,23 +69,33 @@ class ColumnListWidget(XListWidget):
 			   '_html_summary_' in code]):
 				continue
 
-			item = XListWidgetItem(c.nicename, self)
+			if c.columnGroup and c.columnGroup!='Main':
+				if c.columnGroup not in columnGroups:
+					columnGroups[c.columnGroup] =  XTreeWidgetItem(self, [c.columnGroup])
+				parent = columnGroups[c.columnGroup]
+			else:
+				parent = self
+
+			item = XTreeWidgetItem(parent, [c.nicename])
+
 			# Setting ColumnConfig instances as XListWidgetItem's data causes
 			# instant crashing in Maya, so use dict only
 			columnData = c.__dict__.copy()
 			columnData.pop('gridConfig')
-			item.setData(1, columnData)
-			widget.addItem(item)
-			self.items.append(item)
+			item._DATA = columnData
+			self.items.append([item, columnData])
+
 			if code in visibleColumns or code in force:
 				item.setSelected(True)
+
 		self.changedSelection.emit(self.selectedData())
+		self.expandToDepth(3)
 
 	def selectionChanged(self, *selection):
 		self.changedSelection.emit(self.selectedData())
 
 	def selectedData(self):
-		return [x.data(1) for x in self.selectedItems()]
+		return [x._DATA for x in self.selectedItems() if hasattr(x, '_DATA')]
 
 
 class ColumnsDialog(QtGui.QDialog):
@@ -193,41 +209,40 @@ def exportGridData(grid, copyColumns=None, visibleOnly=True, selectedOnly=False,
 		return dialog
 
 def doCopy(columns, sourceData, setClipboard=True):
-	headers = [c['nicename'] for c in columns]
+	headers, taskHeaders = [], []
+
+	for c in columns:
+		if c['code'].startswith('task:'):
+			for taskCol in ('id', 'step', 'usernames', 'status', 'bid_days',
+			                'worked', 'days_adjust', 'remaining'):
+				taskHeaders.append('%s/%s' % (c['step'], taskCol))
+		else:
+			headers.append(c['nicename'])
+	headers.extend(taskHeaders)
+
 	rows = []
 	for row in sourceData:
-		data = []
+		data, taskData = [], []
 		for colConfig in columns:
-			c = colConfig['code']
-			if c not in row:
+			code = colConfig['code']
+			if code.startswith('task:'):
+				step = colConfig['step']
+				task = [t for t in row[qshot.RELX+'tasks']]
+				if task:
+					task = task[0]
+					for taskCol in ('id', 'step', 'usernames', 'status', 'bid_days',
+					                'worked', 'days_adjust', 'remaining'):
+						value = _toText(task[taskCol])
+						taskData.append(value)
+			elif code not in row:
 				value = '?'
 			else:
-				value = row[c]
+				value = row[code]
 
-				if value is None:
-					value = '""'
-				elif value is True:
-					value = '"yes"'
-				elif value is False:
-					value = '"no"'
-
-				elif isinstance(value, list) and value and isinstance(value[0], dict):
-					try:
-						value = '"%s"' % ', '.join([x['code'] for x in value])
-					except:
-						value = '"Error"'
-
-				elif isinstance(value, basestring):
-					value = value.replace('"',r'\"')
-					try:
-						value = u'"%s"' % value
-					except:
-						from qshot.lib.helpers import unicode_hack
-						value = u'"DECODE ERROR %s"' % unicode_hack(value)
-					#value = unicode(value, 'utf8', "strict")
-				else:
-					value = '"%s"' % value
+			value = _toText(value)
 			data.append(value)
+
+		data.extend(taskData)
 		rows.append(data)
 
 	text = ['\t'.join(headers)]
@@ -238,3 +253,30 @@ def doCopy(columns, sourceData, setClipboard=True):
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(text)
 	return text
+
+def _toText(value):
+
+	if value is None:
+		value = '""'
+	elif value is True:
+		value = '"yes"'
+	elif value is False:
+		value = '"no"'
+
+	elif isinstance(value, list) and value and isinstance(value[0], dict):
+		try:
+			value = '"%s"' % ', '.join([x['code'] for x in value])
+		except:
+			value = '"Error"'
+
+	elif isinstance(value, basestring):
+		value = value.replace('"',r'\"')
+		try:
+			value = u'"%s"' % value
+		except:
+			from qshot.lib.helpers import unicode_hack
+			value = u'"DECODE ERROR %s"' % unicode_hack(value)
+		#value = unicode(value, 'utf8', "strict")
+	else:
+		value = '"%s"' % value
+	return value

@@ -11,8 +11,8 @@ import qshot.qgrid2.columns as qgrid_columns
 import qube_columns
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):#import qshot.qgrid2.grid_delegate as delegate
-
-	def __init__(self, projectname=None, **swallow):
+	def __init__(self, project, gridConfig):
+		self._refactoringStuff(project, gridConfig)
 		_columns_config = [
 		    ('id'                  , '\nOrder',        'int', False, True,  {}),
 		    ('name'                , '',        'str', False, True,  {}),

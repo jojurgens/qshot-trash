@@ -578,8 +578,14 @@ class _ListFilterWidget(QtGui.QListWidget):
 			item.setText(name)
 			if isinstance(entry,dict):
 				item.DADADATA = entry
+
 			if iconpath:
+				##if isinstance(iconpath, QtGui.QIcon):
+				#	icon = iconpath
+				##else:
 				icon = QtGui.QIcon()
+				##if isinstance(iconpath, QtGui.QPixmap):
+				##	icon.addPixmap(iconpath)
 				icon.addPixmap(QtGui.QPixmap(iconpath))
 				item.setIcon(icon)
 

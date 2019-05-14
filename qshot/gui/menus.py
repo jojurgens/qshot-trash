@@ -1311,6 +1311,12 @@ class ExportMenuController(QtCore.QObject):
 			    'callback': lambda: self.exportExcel(),
 			    'icon':     qicons.logos.MicrosoftExcel,
 			    'tooltip':  ('Export visible data to an Excel spreadsheet')},
+
+			'export_edl': {
+			    'label':    'Export EDL',
+			    'callback': self.exportEdl,
+			    'icon':     qicons.qshot.cut,
+			    'tooltip':  ('Export visible data to an Excel spreadsheet')},
 			}
 
 		if self.entity_type in ('Sequence', 'Shot'):
@@ -1343,7 +1349,10 @@ class ExportMenuController(QtCore.QObject):
 
 	def exportExcel(self):
 		self.signal_command.emit('export_excel', {})#{'headers': headers, 'data': data})
-		self.showPopupMessage(' Exported Excel file to c:/qvisten_pipeline ')
+		self.showPopupMessage(' Exported Excel file to C:/qvisten_pipeline/qshot_dump ')
+
+	def exportEdl(self):
+		self.signal_command.emit('export_edl', {})#{'headers': headers, 'data': data})
 
 	def exportAnnotatedThumbnails(self):
 		self.appx.gui.setBusyCursor()
@@ -1381,6 +1390,7 @@ class ExportMenu(QtGui.QMenu):
 		if entity_type=='Shot':
 			makeAction(self, **actions['export_all_mov'])
 			makeAction(self, **actions['export_selected_mov'])
+			makeAction(self, **actions['export_edl'])
 			self.addSeparator()
 
 		if entity_type in ('Shot','Sequence'):

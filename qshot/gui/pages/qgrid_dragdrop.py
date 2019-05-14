@@ -248,6 +248,8 @@ def _setupNukeDrag(entity_type, sourcedata):
 	nuke_readNode_text = []
 	if isinstance(sourcedata, list):
 		sourcedata = sourcedata[0] # TODO 2015-08-28: should be able to drag more than one
+	if sourcedata=="deferred_load":
+		return ''
 
 	if entity_type=='Shot':
 		sourcedata = sourcedata['version_latest']

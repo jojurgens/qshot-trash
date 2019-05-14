@@ -1,4 +1,9 @@
-from PySide2 import QtWidgets, QtGui
+import sys
+try:
+    import opentimelineview
+except ImportError:
+    sys.path.append(r'C:\qvisten_pipeline\python\OpenTimelineIO')
+
 import opentimelineview.console as console
 import opentimelineview as otioViewWidget
 from opentimelineview import settings

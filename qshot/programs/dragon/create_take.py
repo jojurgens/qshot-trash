@@ -311,8 +311,8 @@ shot   pre_silence  head   cut_in   cut_out   tail   post_silence
 """
 
 def create_audio(projectname, seqname):
-	import qshot.programs.dragon.export_audio as aud
-	aud.main(projectname, seqname)
+	import qshot.programs.dragon.sm_export_audio as sm_export_audio
+	sm_export_audio.main(projectname, seqname)
 
 """
 ##def create_xsheets(projectname='', seqname='', shotname='',

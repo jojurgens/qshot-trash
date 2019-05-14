@@ -8,6 +8,12 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
+	# Do this first in case user called with argument `-h`
+	from qshot.programs.qube.util import date_args
+	UPDATED_AFTER = date_args(default_minutes=None)
+
+import qshot.startup as startup
+startup.LoggedInUser.set_user('qshot')
 import qshot.config.tasks as config_tasks
 
 
@@ -35,6 +41,7 @@ class SetRenderStatus(object):
 		self.ignore = []
 		self.statuses = {}
 		self.resolved = []
+		self._messages = []
 		self.renderjobs, self.taskdict, self.syncpoint = renderjobs, taskdict, syncpoint
 
 	def run(self, dry_run=False):
@@ -62,7 +69,6 @@ class SetRenderStatus(object):
 				# er først når Arnold jobben er unblocked at task settes til pending
 				continue
 
-
 			if jobs:
 				# by_status: jobs that have been updated since syncpoint for
 				# one particular shot/rendertype (preview or render), keyed
@@ -84,8 +90,7 @@ class SetRenderStatus(object):
 						prnt = [("{rendertype:>15} {id} - {status}/{tstatus} ({name})")\
 						        .format(tstatus=task['status'] or 'None', **j)
 						        for j in by_status[st]]
-						self._printarooni = ['\n%s\n' % task['code']] + prnt
-
+						self._messages.append(['\n%s\n' % task['code']] + prnt)
 				del j, key
 
 				##if 'q007.0_s015.7_preview' in task['code']:# in ('q044.0_s006.0'):
@@ -147,13 +152,20 @@ class SetRenderStatus(object):
 				else:
 					print('Nothing to do here')
 
-		if not dry_run:
-			self.taskdict.values()[0].commit()
+		if not self.taskdict:
+			print('No task status changes to save')
+		elif not dry_run:
+			task = self.taskdict.values()[0]
+			if task._UPDATES:
+				task.commit()
+			else:
+				print('No task status changes to save')
 
 	def get_data(self, syncpoint):
 		from qshot.api import db, find
 		import qshot.programs.qube.qube_cache as qube_cache
 
+		#This column uses timestamp, you idiot
 		renderjobs_querystr = ("SELECT * FROM renderjob"
 			                   " WHERE (timestart > '{0}'"
 			                   "    OR timesubmit > '{0}'"
@@ -170,11 +182,13 @@ class SetRenderStatus(object):
 
 		renderjobs2 = {}
 		for job in renderjobs:
-			key = ((job['shot_id'], 'preview')
-				   if ('preview' in job['rendertype']
-			           or 'still' in job['name']
-			           or 'preview' in job['name'])
-				   else (job['shot_id'], 'render'))
+			rendertype = determine_rendertype(job)
+			key = (job['shot_id'], rendertype)
+			#key = ((job['shot_id'], 'preview')
+			#	   if ('preview' in job['rendertype_override'].('preview' in job['rendertype']
+			#           or 'still' in job['name']
+			#           or 'preview' in job['name'])
+			#	   else (job['shot_id'], 'render'))
 			renderjobs2.setdefault(key, [])
 			renderjobs2[key].append(job)
 		return renderjobs2, taskdict
@@ -197,13 +211,13 @@ class SetRenderStatus(object):
 			return
 		self.result.append([task, jobs, value])
 		ljust = max([len(t['code']) for t in self.taskdict.values()])
+		self._messages[-1].append("\n    * SET {code} '{old}' > '{new}' - jobs: {jobs}) *"
+		                          .format(code = str(task['code']).rjust(ljust+2),
+		                                  old = task['status'],
+		                                  new = value,
+		                                  jobs = ['{name}/{status}'.format(**x) for x in jobs]))
 		if echo:
-			self._printarooni.append("\n    * SET {code} '{old}' > '{new}' - jobs: {jobs}) *"
-			                         .format(code = str(task['code']).rjust(ljust+2),
-			                                 old = task['status'],
-			                                 new = value,
-			                                 jobs = ['{name}/{status}'.format(**x) for x in jobs]))
-			print('\n'.join(self._printarooni))
+			print('\n'.join(self._messages[-1]))
 		self.resolved.append(task['code'])
 		if not dry_run:
 			task.setattr('status', value)
@@ -216,7 +230,29 @@ class SetRenderStatus(object):
 		return self.statuses[projectname]
 
 
-if __name__=='__main__':
-	syncpoint = dt.datetime(2019, 5, 8, 0, 0, 1)
-	statussetter = SetRenderStatus(syncpoint)
+
+def determine_rendertype(job): # move this to api or something
+	preview_types = ('preview', 'still', 'main')
+	rendertype = job['rendertype'].lower()
+	rendertype_override = job['rendertype_override'].lower()
+	if rendertype_override:
+		is_override_preview = any([x in rendertype_override for x in preview_types])
+	else:
+		rendertype_override = None
+
+	if is_override_preview:
+		return 'preview'
+	elif (any([x in job['name'].lower() for x in preview_types])
+	      and is_override_preview is not False):
+		return 'preview'
+	else:
+		return 'render'
+
+def run(updated_after=None):
+	if not isinstance(updated_after, dt.datetime):
+		raise TypeError("'updated_after' must be a datetime instance")
+	statussetter = SetRenderStatus(updated_after)
 	statussetter.run()
+
+if __name__=='__main__':
+	run(UPDATED_AFTER)

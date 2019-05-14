@@ -190,6 +190,7 @@ def execute(statement,
 			result = cursor.execute(x)
 			timing['execute'] = time.time() - tm
 			return cursor
+
 	if timing is not None:
 		timing['execute'] = {}
 		timing = timing['execute']
@@ -201,9 +202,8 @@ def execute(statement,
 		if caller:
 			query_name = caller
 		else:
-			query_name = statement.replace('\t',' ') \
-			    .replace('\n',' ')
-			if query_name.lower().startswith('select'):
+			query_name = ' '.join(statement.split())
+			if query_name.lower().startswith('select') and 'FROM' in statement:
 				query_name = ("\nSELECT ... " + query_name.split('FROM ')[-1][:100])
 
 	if query_name is not None and not isinstance(query_name, basestring):
@@ -218,7 +218,7 @@ def execute(statement,
 		timing['connect'] = time.time() - tm
 
 	# Figure out if query is SELECT, UPDATE, INSERT or DELETE
-	operation = _get_operation(statement, _kdowbfpo2bfol) # select, update, insert etc
+	operation = _get_operation(statement, _kdowbfpo2bfol)
 
 	tm = time.time()
 	if not _dbconfig.sqlite:# and not reuse_connection:
@@ -229,8 +229,6 @@ def execute(statement,
 	sqlite_resultproxy = None
 	if isinstance(statement, (list,tuple)):
 		raise TypeError('statement is list or tuple')
-##		for x in statement:
-##			cursor = EXECUTE(cursor, x)
 	else:
 		if _dbconfig.sqlite:
 			sqlite_resultproxy = EXECUTE(cursor, statement)
@@ -265,10 +263,8 @@ def execute(statement,
 		if record_class:
 			result = map(record_class, result)
 		result = list(result)
-
 	elif operation == 'insert':
 		result = cursor.lastrowid
-
 	else:
 		result = cursor.rowcount
 
@@ -282,10 +278,10 @@ def _get_operation(statement, _kdowbfpo2bfol):
 		operation = statement[0][:30].lower().strip().split(' ')[0]
 	else:
 		operation = statement[:30].lower()\
-		    .strip().split(' ')[0].split('\t')[0]
+		                          .strip().split(' ')[0].split('\t')[0].strip()
 
-	# Incredibly stupid protection against SQL injection. Better than
-	# nothing I guess, at least for providing a false feeling of security
+	# Incredibly stupid protection against SQL injection. At least it makes it
+	# easier to locate none-standard queries in the code
 	if _kdowbfpo2bfol!='ejdieje0wjeo':
 		if operation.strip() not in ('select','update','insert')\
 		   and not (operation == 'delete' and _kdowbfpo2bfol)\

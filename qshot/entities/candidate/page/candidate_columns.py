@@ -12,7 +12,7 @@ _LOGNAME = 'qshot.entities.user.page.user_columns'
 IS_DEV = False
 class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid2.grid_delegate as delegate
 	__debug = getLogger(_LOGNAME + '.ColumnConfig').debug
-	def __init__(self, gridConfig=None, **swallow):
+	def __init__(self, project, gridConfig, **swallow):
 		self.__debug('')
 
 		_columns_config = [

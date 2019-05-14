@@ -28,6 +28,13 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('qbdescription',         'Qube\nDescription', 'str',    False,  {}),
 			('qbresources',           'Qube\nResources',   'str',    False,  HIDDEN),
 			('qbproperties_str',      'Qube\nProperties',  'str',    False,  HIDDEN),
+
+			('qshot',                  '',                 'str',   True,   {}),
+			('qshot_3',                '',                 'str',   True,   {}),
+			('qshot_maya',             'Qshot\nMaya',      'str',   True,   {}),
+			('python',                 'Python\nVersion',  'str',   True,   {}),
+			('python_benchmark',       'Python\nBenchmark','int',   False,  {}),
+
 			('device_type',           'Type',              'str',    EDIT,   {}),
 			('ip_address',             '',                 'str',    EDIT,   HIDDEN),
 			('last_boot_up_time',      'Last Boot',        'str',    False,  HIDDEN),
@@ -37,11 +44,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('processor_type',         'CPU type',         'str',    EDIT,   {}),
 			('raw_model',              '',                 'str',    EDIT,   {}),
 			('human_readable_memory',  'RAM',              'int',    EDIT,   {}),
-
-			#('qshot',                  '',              'str',      True,   {}),
-			#('qshot_beta',             'Qshot\nBeta',   'str',      True,   {}),
-			#('qshot_64',               '',              'str',      True,   {}),
-			('python_benchmark',       'Python\nBenchmark','int',    False,  {}),
 		]
 		return columns
 
