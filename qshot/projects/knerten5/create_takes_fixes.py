@@ -117,3 +117,14 @@ def fix_fucking_paths():
 ##
 ##s.commit()
 ##s
+
+
+from qshot.sql.model import Cutlist, CutItem
+CUTS = Cutlist.find(Cutlist.project_id==1006)
+
+for cutlist in CUTS:
+	cuts = cutlist.cut_items
+	for cut in cuts:
+		print cut.code, cut.shotname, cut.shot.code
+		cut.shotname = cut.shot.code
+Cutlist.commit()
