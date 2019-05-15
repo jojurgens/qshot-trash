@@ -37,26 +37,6 @@ class DetailsForm(details.Details):
 			selectButton.clicked[bool].connect(
 			    lambda x, w=lineEdit: self.cmd_select_folder(w))
 
-		icon = QtGui.QIcon()
-		icondir = str(Path(__file__).parent / 'ui/')
-		icon.addPixmap(QtGui.QPixmap(icondir + 'youtube.png'))
-		self.gui.b_youtube.setIcon(icon)
-		self.gui.b_youtube.clicked[bool].connect(
-			    lambda x: self.cmd_open_url(self.gui.f_youtube))
-
-		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(icondir + 'vimeo.png'))
-		self.gui.b_vimeo.setIcon(icon)
-		self.gui.b_vimeo.clicked[bool].connect(
-			    lambda x: self.cmd_open_url(self.gui.f_vimeo))
-
-
-	def cmd_open_url(self, lineEdit):
-		if lineEdit.text():
-			import webbrowser
-			webbrowser.open_new_tab(lineEdit.text())
-
-
 	def cmd_startfile(self, lineEdit, parent=False):
 		path = lineEdit.text()
 		if parent:

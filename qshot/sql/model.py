@@ -68,26 +68,27 @@ class Project(_b.EntityBase, DeclarativeBase,
 	description = sq.Column(sq.Unicode(2000), default=u'')   #uc
 	status      = sq.Column(sq.String(32),    default='')    #make lc
 	pitch       = sq.Column(sq.Boolean,       default=False)
-	due         = sq.Column(sq.Date)# default can't be '' because SqLite will fail
+	due         = _DEFERRED(sq.Column(sq.Date))# default can't be '' because SqLite will fail
 	name        = sq.Column(sq.Unicode(256),  default=u'')   #uc
 	resolution  = sq.Column(sq.String(32),    default='')    #lc
 	fps         = sq.Column(sq.Integer,       default=0)
-	shortname   = sq.Column(sq.String(256),   default='')    #lc
-	start_date  = sq.Column(sq.Date) # default can't be '' because SqLite will fail
-	due_date    = sq.Column(sq.Date) # default can't be '' because SqLite will fail
+	##shortname   = sq.Column(sq.String(256),   default='')    # DEPRECATE 2019-05
+	start_date  = _DEFERRED(sq.Column(sq.Date)) # default can't be '' because SqLite will fail
+	due_date    = _DEFERRED(sq.Column(sq.Date)) # default can't be '' because SqLite will fail
 	year        = sq.Column(sq.Integer,       default='')
 	technique   = sq.Column(sq.String(32),    default='')    #make lc
 	project_type= sq.Column(sq.String(32),    default='')    #make lc
 	pitch       = sq.Column(sq.Boolean,       default=False)
 
-	credits           = sq.Column(sq.Unicode(2345), default=u'') #uc
-	crew_director     = sq.Column(sq.Unicode(64),   default=u'') #uc
-	crew_art_director = sq.Column(sq.Unicode(64),   default=u'') #uc
-	crew_producer     = sq.Column(sq.Unicode(64),   default=u'') #uc
-	crew_supervisor   = sq.Column(sq.Unicode(64),   default=u'') #uc
-	crew_production_manager = sq.Column(sq.Unicode(64), default=u'') #uc
+	# credits - deprecating most of these - or make custom columns
+	credits           = _DEFERRED(sq.Column(sq.Unicode(2345)))
+	crew_director     = _DEFERRED(sq.Column(sq.Unicode(64),   default=u''))
+	crew_art_director = _DEFERRED(sq.Column(sq.Unicode(64),   default=u''))
+	crew_producer     = _DEFERRED(sq.Column(sq.Unicode(64),   default=u''))
+	crew_supervisor   = _DEFERRED(sq.Column(sq.Unicode(64),   default=u''))
+	crew_production_manager = _DEFERRED(sq.Column(sq.Unicode(64), default=u'')) #uc
 
-	project_id     = sq.Column(sq.Integer)
+	##project_id     = sq.Column(sq.Integer) # DEPRECATE 2019-05
 
 	path_root      = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_movie     = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
@@ -95,7 +96,7 @@ class Project(_b.EntityBase, DeclarativeBase,
 	path_offline   = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 
 	path_archive = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
-	path_tape     = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
+	##path_tape     = sq.Column(sq.Unicode(256), default=u'') # DEPRECATE 2019-05
 
 	path_root_exists    = sq.Column(sq.Boolean, default=False)
 	path_movie_exists   = sq.Column(sq.Boolean, default=False)
@@ -103,18 +104,18 @@ class Project(_b.EntityBase, DeclarativeBase,
 	path_offline_exists = sq.Column(sq.Boolean, default=False)
 	_thumbnail_source_exists = sq.Column(sq.Boolean, default=False)
 
-	online_verified=sq.Column(sq.Boolean,        default=False)
+	## online_verified=sq.Column(sq.Boolean,        default=False)# DEPRECATE 2019-05
 	tag_str        = sq.Column(sq.Unicode(512),  default=u'') #uc
 	properties     = sq.Column(sq.Unicode(2048),   default=u'')
-##	_thumbnail     = sq.Column(sq.VARCHAR(2048))
-##	_thumbnail2    = sq.Column(sq.VARCHAR(2048))
+	##_thumbnail     = sq.Column(sq.VARCHAR(2048)) # DEPRECATE 2017
+	##_thumbnail2    = sq.Column(sq.VARCHAR(2048)) # DEPRECATE 2017
 
-	youtube        = sq.Column(sq.String(256),  nullable=True) #lc
-	vimeo          = sq.Column(sq.String(256), nullable=True)  #lc
+	##youtube        = sq.Column(sq.String(256),  nullable=True) #lc
+	##vimeo          = sq.Column(sq.String(256), nullable=True)  #lc
 	report         = sq.Column(sq.String(256), nullable=True)
-	size           = sq.Column(sq.Integer, nullable=True)
-	file_count     = sq.Column(sq.Integer, nullable=True)
-	tape           = sq.Column(sq.String(32), nullable=True)   #force lc
+	size           = _DEFERRED(sq.Column(sq.Integer, nullable=True))
+	##file_count     = sq.Column(sq.Integer, nullable=True) DEPRECATE 2019
+	##tape           = sq.Column(sq.String(32), nullable=True) DEPRECATE 2019
 
 	def __repr__(self):
 		return "%s(name='%s', code='%s', id=%s)" \

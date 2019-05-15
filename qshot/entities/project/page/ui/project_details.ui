@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>340</width>
-    <height>905</height>
+    <width>359</width>
+    <height>976</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -35,9 +35,9 @@
       <property name="geometry">
        <rect>
         <x>0</x>
-        <y>-448</y>
-        <width>305</width>
-        <height>1356</height>
+        <y>-177</y>
+        <width>324</width>
+        <height>1156</height>
        </rect>
       </property>
       <property name="maximumSize">
@@ -75,7 +75,7 @@
            <rect>
             <x>0</x>
             <y>0</y>
-            <width>296</width>
+            <width>300</width>
             <height>22</height>
            </rect>
           </property>
@@ -1784,200 +1784,111 @@
             </item>
            </layout>
           </item>
+         </layout>
+        </widget>
+       </item>
+       <item>
+        <widget class="QGroupBox" name="groupBox_dates_2">
+         <property name="enabled">
+          <bool>true</bool>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>16777215</width>
+           <height>16777215</height>
+          </size>
+         </property>
+         <property name="title">
+          <string>Technical</string>
+         </property>
+         <layout class="QHBoxLayout" name="horizontalLayout_5">
           <item>
-           <layout class="QHBoxLayout" name="horizontalLayout_22">
-            <item>
-             <widget class="QLabel" name="archiveLabel_2">
-              <property name="minimumSize">
-               <size>
-                <width>68</width>
-                <height>0</height>
-               </size>
-              </property>
-              <property name="whatsThis">
-               <string>single_entity_save</string>
-              </property>
-              <property name="text">
-               <string>Tape</string>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QLineEdit" name="f_path_tape">
-              <property name="whatsThis">
-               <string>single_entity_save</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QPushButton" name="b_open_tape">
-              <property name="maximumSize">
-               <size>
-                <width>16</width>
-                <height>16</height>
-               </size>
-              </property>
-              <property name="toolTip">
-               <string>Open Folder</string>
-              </property>
-              <property name="statusTip">
-               <string>Open Folder</string>
-              </property>
-              <property name="text">
-               <string/>
-              </property>
-              <property name="icon">
-               <iconset>
-                <normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/nounproject_folder_open.png</normaloff>S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/actions/nounproject_folder_open.png</iconset>
-              </property>
-              <property name="flat">
-               <bool>true</bool>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <widget class="QPushButton" name="b_select_tape">
-              <property name="maximumSize">
-               <size>
-                <width>16</width>
-                <height>16</height>
-               </size>
-              </property>
-              <property name="toolTip">
-               <string>Select Folder</string>
-              </property>
-              <property name="statusTip">
-               <string>Select Folder</string>
-              </property>
-              <property name="text">
-               <string/>
-              </property>
-              <property name="icon">
-               <iconset>
-                <normaloff>../../../../../../../gui/resources/fileicons/folders/tree.png</normaloff>../../../../../../../gui/resources/fileicons/folders/tree.png</iconset>
-              </property>
-              <property name="flat">
-               <bool>true</bool>
-              </property>
-             </widget>
-            </item>
-           </layout>
-          </item>
-          <item>
-           <widget class="QCheckBox" name="f_online_verified">
+           <widget class="QLabel" name="fPSLabel">
             <property name="text">
-             <string>Online Verified</string>
-            </property>
-            <property name="checked">
-             <bool>false</bool>
-            </property>
-            <property name="tristate">
-             <bool>false</bool>
+             <string>FPS</string>
             </property>
            </widget>
           </item>
           <item>
-           <layout class="QHBoxLayout" name="horizontalLayout_19">
+           <widget class="QComboBox" name="f_fps">
             <item>
-             <widget class="QLabel" name="onlineLabel_3">
-              <property name="minimumSize">
-               <size>
-                <width>68</width>
-                <height>0</height>
-               </size>
-              </property>
-              <property name="whatsThis">
-               <string>single_entity_save</string>
-              </property>
-              <property name="text">
-               <string>YouTube</string>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-              </property>
-             </widget>
+             <property name="text">
+              <string>24</string>
+             </property>
             </item>
             <item>
-             <widget class="QLineEdit" name="f_youtube">
-              <property name="whatsThis">
-               <string>single_entity_save</string>
-              </property>
-             </widget>
+             <property name="text">
+              <string>25</string>
+             </property>
             </item>
             <item>
-             <widget class="QPushButton" name="b_youtube">
-              <property name="maximumSize">
-               <size>
-                <width>16</width>
-                <height>16</height>
-               </size>
-              </property>
-              <property name="text">
-               <string/>
-              </property>
-              <property name="icon">
-               <iconset>
-                <normaloff>youtube.png</normaloff>youtube.png</iconset>
-              </property>
-              <property name="flat">
-               <bool>true</bool>
-              </property>
-             </widget>
+             <property name="text">
+              <string>30</string>
+             </property>
             </item>
-           </layout>
+           </widget>
           </item>
           <item>
-           <layout class="QHBoxLayout" name="horizontalLayout_16">
+           <spacer name="horizontalSpacer_4">
+            <property name="orientation">
+             <enum>Qt::Horizontal</enum>
+            </property>
+            <property name="sizeHint" stdset="0">
+             <size>
+              <width>40</width>
+              <height>20</height>
+             </size>
+            </property>
+           </spacer>
+          </item>
+          <item>
+           <widget class="QLabel" name="resolutionLabel">
+            <property name="text">
+             <string>Resolution</string>
+            </property>
+           </widget>
+          </item>
+          <item>
+           <widget class="QComboBox" name="f_resolution">
+            <property name="editable">
+             <bool>true</bool>
+            </property>
             <item>
-             <widget class="QLabel" name="onlineLabel_2">
-              <property name="minimumSize">
-               <size>
-                <width>68</width>
-                <height>0</height>
-               </size>
-              </property>
-              <property name="whatsThis">
-               <string>single_entity_save</string>
-              </property>
-              <property name="text">
-               <string>Vimeo</string>
-              </property>
-              <property name="alignment">
-               <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-              </property>
-             </widget>
+             <property name="text">
+              <string/>
+             </property>
             </item>
             <item>
-             <widget class="QLineEdit" name="f_vimeo">
-              <property name="whatsThis">
-               <string>single_entity_save</string>
-              </property>
-             </widget>
+             <property name="text">
+              <string>1280x720</string>
+             </property>
             </item>
             <item>
-             <widget class="QPushButton" name="b_vimeo">
-              <property name="maximumSize">
-               <size>
-                <width>16</width>
-                <height>16</height>
-               </size>
-              </property>
-              <property name="text">
-               <string/>
-              </property>
-              <property name="icon">
-               <iconset>
-                <normaloff>vimeo.png</normaloff>vimeo.png</iconset>
-              </property>
-              <property name="flat">
-               <bool>true</bool>
-              </property>
-             </widget>
+             <property name="text">
+              <string>1440x778</string>
+             </property>
             </item>
-           </layout>
+            <item>
+             <property name="text">
+              <string>1440x811</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>1920x1080</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>1998x1080</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>2048x1152</string>
+             </property>
+            </item>
+           </widget>
           </item>
          </layout>
         </widget>
@@ -2138,191 +2049,6 @@
                 <width>0</width>
                 <height>90</height>
                </size>
-              </property>
-             </widget>
-            </item>
-           </layout>
-          </item>
-         </layout>
-        </widget>
-       </item>
-       <item>
-        <widget class="QGroupBox" name="groupBox_dates_2">
-         <property name="enabled">
-          <bool>true</bool>
-         </property>
-         <property name="maximumSize">
-          <size>
-           <width>16777215</width>
-           <height>16777215</height>
-          </size>
-         </property>
-         <property name="title">
-          <string>Technical</string>
-         </property>
-         <layout class="QHBoxLayout" name="horizontalLayout_5">
-          <item>
-           <widget class="QLabel" name="fPSLabel">
-            <property name="text">
-             <string>FPS</string>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QComboBox" name="f_fps">
-            <item>
-             <property name="text">
-              <string>24</string>
-             </property>
-            </item>
-            <item>
-             <property name="text">
-              <string>25</string>
-             </property>
-            </item>
-            <item>
-             <property name="text">
-              <string>30</string>
-             </property>
-            </item>
-           </widget>
-          </item>
-          <item>
-           <spacer name="horizontalSpacer_4">
-            <property name="orientation">
-             <enum>Qt::Horizontal</enum>
-            </property>
-            <property name="sizeHint" stdset="0">
-             <size>
-              <width>40</width>
-              <height>20</height>
-             </size>
-            </property>
-           </spacer>
-          </item>
-          <item>
-           <widget class="QLabel" name="resolutionLabel">
-            <property name="text">
-             <string>Resolution</string>
-            </property>
-           </widget>
-          </item>
-          <item>
-           <widget class="QComboBox" name="f_resolution">
-            <property name="editable">
-             <bool>true</bool>
-            </property>
-            <item>
-             <property name="text">
-              <string/>
-             </property>
-            </item>
-            <item>
-             <property name="text">
-              <string>1280x720</string>
-             </property>
-            </item>
-            <item>
-             <property name="text">
-              <string>1440x778</string>
-             </property>
-            </item>
-            <item>
-             <property name="text">
-              <string>1440x811</string>
-             </property>
-            </item>
-            <item>
-             <property name="text">
-              <string>1920x1080</string>
-             </property>
-            </item>
-            <item>
-             <property name="text">
-              <string>1998x1080</string>
-             </property>
-            </item>
-            <item>
-             <property name="text">
-              <string>2048x1152</string>
-             </property>
-            </item>
-           </widget>
-          </item>
-         </layout>
-        </widget>
-       </item>
-       <item>
-        <widget class="QGroupBox" name="groupBox_dates">
-         <property name="enabled">
-          <bool>false</bool>
-         </property>
-         <property name="maximumSize">
-          <size>
-           <width>16777215</width>
-           <height>16777215</height>
-          </size>
-         </property>
-         <property name="title">
-          <string>Dates</string>
-         </property>
-         <layout class="QVBoxLayout" name="verticalLayout_2">
-          <item>
-           <layout class="QFormLayout" name="formLayout_4">
-            <property name="fieldGrowthPolicy">
-             <enum>QFormLayout::AllNonFixedFieldsGrow</enum>
-            </property>
-            <item row="1" column="0">
-             <widget class="QCheckBox" name="start_date_enable">
-              <property name="text">
-               <string>Start</string>
-              </property>
-             </widget>
-            </item>
-            <item row="1" column="1">
-             <widget class="QDateEdit" name="f_start_date">
-              <property name="enabled">
-               <bool>false</bool>
-              </property>
-              <property name="date">
-               <date>
-                <year>2013</year>
-                <month>1</month>
-                <day>1</day>
-               </date>
-              </property>
-              <property name="displayFormat">
-               <string>d MMM, yyyy</string>
-              </property>
-              <property name="calendarPopup">
-               <bool>true</bool>
-              </property>
-             </widget>
-            </item>
-            <item row="2" column="0">
-             <widget class="QCheckBox" name="due_date_enable">
-              <property name="text">
-               <string>Deadline</string>
-              </property>
-             </widget>
-            </item>
-            <item row="2" column="1">
-             <widget class="QDateEdit" name="f_due_date">
-              <property name="enabled">
-               <bool>false</bool>
-              </property>
-              <property name="date">
-               <date>
-                <year>2013</year>
-                <month>1</month>
-                <day>1</day>
-               </date>
-              </property>
-              <property name="displayFormat">
-               <string>d MMM, yyyy</string>
-              </property>
-              <property name="calendarPopup">
-               <bool>true</bool>
               </property>
              </widget>
             </item>
@@ -2551,8 +2277,6 @@
   <tabstop>f_path_movie</tabstop>
   <tabstop>f_path_offline</tabstop>
   <tabstop>f_path_online</tabstop>
-  <tabstop>f_youtube</tabstop>
-  <tabstop>f_vimeo</tabstop>
   <tabstop>f_crew_director</tabstop>
   <tabstop>f_crew_producer</tabstop>
   <tabstop>f_crew_supervisor</tabstop>
@@ -2560,8 +2284,6 @@
   <tabstop>f_crew_production_manager</tabstop>
   <tabstop>f_credits</tabstop>
   <tabstop>button_save</tabstop>
-  <tabstop>f_start_date</tabstop>
-  <tabstop>f_due_date</tabstop>
   <tabstop>button_new</tabstop>
   <tabstop>b_open_offline</tabstop>
   <tabstop>b_select_offline</tabstop>
@@ -2569,20 +2291,15 @@
   <tabstop>b_open_online</tabstop>
   <tabstop>b_select_online</tabstop>
   <tabstop>scrollArea_2</tabstop>
-  <tabstop>b_youtube</tabstop>
   <tabstop>thumbnail_placeholder</tabstop>
-  <tabstop>b_vimeo</tabstop>
   <tabstop>button_duplicate</tabstop>
   <tabstop>f_status</tabstop>
   <tabstop>f_project_type</tabstop>
   <tabstop>b_open_root</tabstop>
-  <tabstop>start_date_enable</tabstop>
   <tabstop>b_select_root</tabstop>
-  <tabstop>due_date_enable</tabstop>
   <tabstop>f_technique</tabstop>
   <tabstop>b_open_movie</tabstop>
   <tabstop>b_select_movie</tabstop>
-  <tabstop>f_online_verified</tabstop>
   <tabstop>f_pitch</tabstop>
  </tabstops>
  <resources/>

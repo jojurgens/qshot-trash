@@ -193,7 +193,6 @@ class Page(EntityPage):
 <table>
     <tr><td><b>Client/Product:</b></td><td>{client}</td></tr>
     <tr><td><b>Year:</b></td>          <td>{year}</td></tr>
-    <tr><td><b>Project Id:</b></td>    <td>{project_id}</td></tr>
     <tr><td><b>Database Id:</b></td>   <td>{id}</td></tr>
     <tr><td><b>Status:</b></td>        <td>{status}</td></tr>
     <tr><td><b>Project Type:</b></td>  <td>{project_type}</td></tr>
