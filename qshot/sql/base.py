@@ -725,7 +725,7 @@ class EntityBase(Base):
 	_auto_set_code = True
 	_force_project = False
 
-	# ShotGun id - not in use
+	# ShotGun id - not in use - deprecated 2015!
 	#sg = sq.Column(sq.Integer, unique=True)
 
 

@@ -1301,10 +1301,6 @@ class Form(_FormBase):
 		self.gui.f_id.setText(str(ent['id']))
 		self._set_framelength_label(sourcedata)
 
-		# dialogue radioButtons
-		if hasattr(self.gui, 'rb_dialogueUnknown'):
-			self._set_dialogue_radioButtons(ent['has_dialogue'])
-
 		if self.shotGroup:
 			self.shotGroup.setText(sourcedata[0])
 		self.DADDY.setting_initial_values = None
