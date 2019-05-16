@@ -139,7 +139,7 @@ PIPELINE_STEPS = _(
                           #'water',
                           'cache_anim',
                           'assetsim',
-                          'clothsim',
+                          #'clothsim',
                           'hairsim',
                           'vfx',
                           'prep',

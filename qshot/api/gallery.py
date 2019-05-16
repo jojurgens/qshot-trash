@@ -432,6 +432,7 @@ def _extract_qube_data(qube_label, start_time, verbosity):
 		jobs = qq.qb.jobinfo(fields=['agenda','subjobs'],
 		                     filters={'label': qube_label, 'kind':'arnold'})
 		if jobs:
+			# Job query requesting for subjob/work details is required to explicitly provide job IDs
 			job = jobs[0]
 			dur = qq.calculate_durations(job)
 			ram = qq.get_memory_info(jobs[0])
