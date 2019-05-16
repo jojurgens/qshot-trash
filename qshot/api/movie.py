@@ -135,45 +135,12 @@ def _set_thumbnail(entity, step, movie):
 			movie._thumbnail = step_versions[-1]._thumbnail
 
 
-def _batch_update_solan():
-	shoot_movs_files = Path(r'C:\QVISTEN\solan2\editorial\bins\shoot').files('*mp4')
-	shoot_movs = {}
-	for mov in shoot_movs_files:
-		shotname = mov.name[:13].replace('-','.')# @SHOTNAME_FAIL
-		shoot_movs.setdefault(shotname, [])
-		shoot_movs[shotname].append(mov)
-
-	shots = Shot.find(Shot.projectname=='solan2',
-	                  joinedload=['sequence','versions'])
-
-	MOVIES = []
-	for i, s in enumerate(shots):
-		takepaths = get_paths(s)
-		animatic_path = Path(('C:/qvisten/solan2/editorial/sequences/%s/shots/'
-		                      'animatic/%s_animatic_v001.mov') % (s.seqname, s.code))
-		comp_path = Path('C:/qvisten/solan2/editorial/sequences/%s/shots/comp/%s_comp.mov'\
-		                 % (s.seqname, s.code))
-		#MOVIES.append(create_if(s, 'animatic', animatic_path))
-		print 'Solan %i of %i' % (i+1, len(shots))
-		if animatic_path.exists():
-			MOVIES.append(create2_if(s, 'animatic', animatic_path, commit=False))
-		if comp_path.exists():
-			MOVIES.append(create2_if(s, 'comp', comp_path, commit=False))
-		if s.code in shoot_movs:
-			for mov in shoot_movs[s.code]:
-				MOVIES.append(create2_if(s, 'shoot', mov, commit=False))
-		if i % 100 == 0:
-			Shot.commit()
-	Shot.commit()
-	return MOVIES
-
-
 def scan_movies(projectname, steps, master_only=None, print_=None):
 	"""
 	Check all movies in editorial folder on given project and with given steps,
 	then update database info on modified movies, and add new ones.
 	"""
-	print locals()
+
 	print_ = True if print_ is None else print_
 	import time
 	tm = TM = time.time()
@@ -258,9 +225,15 @@ def _scan_moviedir(seq, steps, master_only, NOT_MASTER, MOVIES, ORPHANS):
 		return
 
 	for step in steps: # step = 'anim'
+		# Special hack to deal w Carl's silly naming
 		stepdir = seqmov_dir / step
 		if not stepdir.exists():
-			continue
+			if step=='shoot':
+				stepdir = seqmov_dir / 'softlock'
+				if not stepdir.exists():
+					continue
+			else:
+				continue
 		movs = stepdir.movies()
 
 		for mov in movs: # match movie to shot by partsing the filename
@@ -271,7 +244,10 @@ def _scan_moviedir(seq, steps, master_only, NOT_MASTER, MOVIES, ORPHANS):
 				continue
 			shot = seqshots.get(shotname)
 			if shot:
-				is_master = mov.stem == '%s_%s' % (shotname, step) # master does not have version number in name - eg s001_comp.mov; not s001_comp_v001.mov
+				# master does not have version number in name - eg s001_comp.mov; not s001_comp_v001.mov
+				is_master = mov.stem == '%s_%s' % (shotname, step)
+				if not is_master and 'softlock' in stepdir:
+					is_master = True
 				if master_only and not is_master:
 					NOT_MASTER.append([shot, step, mov, True])
 				else:
