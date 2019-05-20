@@ -6,18 +6,11 @@ import qshot.qt.qthelpers as qth
 from qshot import loggers2 as loggers, icons2 as qicons
 from qshot.gui.sidebar import sidebar_box2 as sidebar_box2
 from qshot.entities.shot.page import shot_sidebar_scratch as scratch
+import qshot.entities.render.page as renderpage
 
 _LOGNAME = loggers.getLogName(__file__)
 
 class Box_Qube(sidebar_box2.Box2):
-	_renderCategories = ['Render (all)',
-	                     'Render (main)',
-	                     'Render (misc layers)',
-	                     'Render (stills)',
-	                     'Render (preview)',
-	                     'Houdini',
-	                     'Others']
-
 	def __init__(self, parent, *args, **kwargs):
 		self._settings_name = parent.config_page['projectname']+'/Shot/Box_Qube'
 		self._projectname = parent.config_page['projectname']
@@ -78,20 +71,7 @@ class Box_Qube(sidebar_box2.Box2):
 			gui.line.hide()
 
 	def fillRenderTypeCombo(self, refresh=False):
-		renderTypes = self._getRenderTypesFromDb(refresh)
 		self.gui.w_rendertype.clear()
-		types = [''] + self._renderCategories + [''] + renderTypes
-		for name in types:
-			self.gui.w_rendertype.addItem(name)
-
-	def _getRenderTypesFromDb(self, refresh=False):
-		if self._renderTypes is None or refresh:
-			data = qshot.api.execute('SELECT rendertype FROM renderjob WHERE project_id=%i '
-			                         %  self.config_page['project']['id'])
-			self._renderTypes = sorted(set([x['rendertype']
-			                                for x in data if x['rendertype']
-			                                and x['rendertype'] not in ('qshot', 'movie','turnaround')]))
-		return self._renderTypes
 
 	def getGuiValues(self):
 		return scratch.getQubeGuiValues(self)

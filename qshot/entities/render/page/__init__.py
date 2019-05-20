@@ -2,6 +2,16 @@ import qshot.icons2 as _qicons
 from qshot.qt.color import Color2 as _Color2
 from qshot import api as _api
 
+RENDER_CATEGORIES =  ['Render (all)',
+                      'Render (main)',
+                      'Render (misc layers)',
+                      'Render (stills)',
+                      'Render (preview)',
+                      'Houdini',
+                      'Others']
+FUNKY_RENDERTYPE_FILTERS = False
+
+
 RENDERTYPE_ICONS  = {
     'cache':      _qicons.fileicons.maya_2018_ma,
     'ass':        _qicons.filetypes.document_12,
@@ -18,13 +28,22 @@ RENDERTYPE_ICONS  = {
     'turnaround': _qicons.qshot.Rotate270AntiClockwise3Green,
 }
 
+BASIC_RENDERTYPE_FILTERS = [{'code': 'All',     'icon': '', 'checkable': False},
+                            {'code': 'Render',  'icon': RENDERTYPE_ICONS['render']},
+                            {'code': 'Preview', 'icon': RENDERTYPE_ICONS['preview']},
+                            {'code': 'Stills',  'icon': RENDERTYPE_ICONS['still']},
+                            {'code': 'Ass',     'icon': RENDERTYPE_ICONS['ass']},
+                            {'code': 'Houdini', 'icon': RENDERTYPE_ICONS['houdini']},
+                            {'code': 'Nuke',    'icon': RENDERTYPE_ICONS['comp']}]
+
 
 def _getRenderTypes(project_id):
 	querystr = 'SELECT rendertype FROM Renderjob'
 	if project_id:
 		querystr += ' WHERE project_id=%i' % project_id
 	types = _api.execute(querystr)
-	types = sorted(set([x['rendertype'] for x in types if x]))
+	types = set([x['rendertype'] for x in types if x['rendertype']])
+	types = sorted([x for x in types if x.strip()])
     #                    if x['rendertype'] not in ('', 'qshot', 'movie','rvio')]))
 	data = []
 	for typ in types:
@@ -39,7 +58,6 @@ def _getRenderTypes(project_id):
 			data[-1]['name'] = 'Slap Comp'
 	return data
 
-
 def _getRenderTypeIcon(renderType):
 	previewTypes = ['preview', 'still', 'test']
 	if (any([x in renderType.lower() for x in previewTypes])
@@ -52,6 +70,21 @@ def _getRenderTypeIcon(renderType):
 	if renderType.startswith('render_'):
 		return RENDERTYPE_ICONS['render']
 	return None
+
+def _getRenderTypeComboItems(project_id):
+	renderTypes = _getRenderTypes(project_id)
+	if quickSelectItems:
+		types = RENDER_CATEGORIES + [''] + renderTypes
+	else:
+		types = renderTypes
+	items = []
+	for entry in types:
+		if isinstance(entry, basestring):
+			items.append({'icon': None, 'code': entry, 'name': entry})
+		else:
+			items.append(entry)
+	return items
+
 
 QUBE_ICONS = {
     'running':   _qicons.balls.green.QPixmap,
