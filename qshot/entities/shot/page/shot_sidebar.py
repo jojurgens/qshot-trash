@@ -2,6 +2,9 @@ _all__ = ['ComboFilterBox']
 
 import datetime as dt
 import time
+if __name__=='__main__':
+	from qshot.qt import QtGui
+	app = QtGui.QApplication([])
 
 import qshot.config.dbconfig as dconf
 import qshot.gui.tooltips
