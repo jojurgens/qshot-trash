@@ -193,13 +193,10 @@ class Page(entity_page.EntityPage):
     <tr><td><b>Status:</b></td>        <td>{status}</td></tr>
     <tr><td><b>Project Type:</b></td>  <td>{project_type}</td></tr>
     <tr><td><b>Technique:</b></td>     <td>{technique}</td></tr>
+    <tr><td><b>Tags:</b></td>          <td>{tag_str}</td></tr>
     <tr><td><b>Fps:</b>                </td><td>{fps}</td></tr>
     <tr><td><b>Resolution:</b>         </td><td>{resolution}</td></tr>
 </table>'''.format(**self.project))
-
-	#<tr><td><b>Description:</b>        </td><td>{description}</td></tr>
-	#<tr><td><b>Project Id:</b></td>    <td>{project_id}</td></tr>
-	#<tr><td><b>Tags:</b></td>          <td>{tag_str}</td></tr>
 
 	def _after_page_selected(self, *args, **kwargs):
 		pass

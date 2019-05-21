@@ -243,12 +243,14 @@ EDITORIAL BRANCH
 ================
 February 2019
 
+* Avoid errors on Qube Qshot jobs - Qube Job query requesting for subjob/work details is required to explicitly provide job IDs
 * Submit slap comp command
 * Much improved copy rowdata, with gui
 * Added some widgets - radioButton, TextBrowser, DialogButtonBox
 * Add Qube id to version when avilable as env var (script run by Qube postflight)
 * Shot/Nuke menu support multiple selected shots
 * Purge frames cleaning - purging to qfile02
+* Support comp in output folder on kongsberg etc
 
 3.0 beta 45
 ==================================================

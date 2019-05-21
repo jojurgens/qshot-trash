@@ -133,6 +133,8 @@ class CreateThumbnailFilmstrip(object):
 		x = self._get_frames_framenums(self.create_filmstrip, self.length,
 		                               ent, self.ext, self.path)
 
+		if not self.frames:
+			self.create_filmstrip = False
 
 		if x == (0,0,0):
 			# todo: Some kind of error reporting here
@@ -167,6 +169,10 @@ class CreateThumbnailFilmstrip(object):
 					'filmstrip_framenums': self.framenums,
 					'filmstrip_created_at': datetime.datetime.now(),
 					'f-rev': qshot.__version__})
+			else:
+				for k in self.entry.keys():
+					if k.startswith('filmstrip'):
+						self.entry.pop(k)
 
 			if not lazy:
 				self.main()

@@ -303,11 +303,13 @@ class _QtMailThread(object):
 					self.running = False
 
 				def run(self):
-					from qshot.lib.gmail import GMail, Message
-					from email.mime.text import MIMEText
-					self.running = True
-					data = self.mail_data
+					try:
+						from qshot.lib.gmail import GMail, Message
+						from email.mime.text import MIMEText
+						self.running = True
+						data = self.mail_data.copy()
 
+<<<<<<< HEAD
 					if data.get('attachments'):
 						attachments = []
 						if isinstance(data['attachments'], basestring):
@@ -323,16 +325,27 @@ class _QtMailThread(object):
 						
 					gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
 					#text = MIMEText(self.data['text'], 'plain', _charset='utf8')
+=======
+						if data.get('attachments'):
+							data['attachments'] = self._encodeAttachments(data)
 
-					self.sendingMail.emit()
-					message = Message(**data)
-					try:
+						gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
+						#text = MIMEText(self.data['text'], 'plain', _charset='utf8')
+>>>>>>> master
+
+						self.sendingMail.emit()
+						message = Message(**data)
 						self.result = gmail.send(message)
+
+						self.done = True
+						self.mailSent.emit()
+						self.running = False
 					except Exception as err:
 						import qshot.lib.error_reporting as rep
 						rep.report_exception()
 						self.error.emit(err)
 
+<<<<<<< HEAD
 					self.done = True
 					self.mailSent.emit()
 					self.running = False
@@ -346,6 +359,21 @@ class _QtMailThread(object):
 						fp.close()
 						attachments[i] = img
 					return attachments
+=======
+				def _encodeAttachments(self, attachments):
+					from email.mime.image import MIMEImage
+					if isinstance(attachments, basestring):
+						attachments = [attachments]
+					encoded = []
+					for i, attach in enumerate(attachments):
+						if Path(attach).exists():
+							fp = open(attach, 'rb')
+							subtype = Path(attach).ext[1:]
+							img = MIMEImage(fp.read(), _subtype=subtype)
+							fp.close()
+							encoded.append(img)
+					return encoded
+>>>>>>> master
 
 			self.__class__._qthread = SendMailThread
 		return self.__class__._qthread
