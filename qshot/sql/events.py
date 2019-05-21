@@ -399,13 +399,10 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 		})
 
 	if event_type=='update':
-		if isinstance(old_value, basestring):
-			old_value = "'%s'" % old_value
-		if isinstance(new_value, basestring):
-			new_value = "'%s'" % new_value
-
+		old_value_str = ("'%s'" % old_value) if isinstance(old_value, basestring) else old_value
+		new_value_str = ("'%s'" % new_value) if isinstance(new_value, basestring) else new_value
 		description = (u"%(username)s changed '%(attribute_name)s' on %(entity_type)s "
-				       "'%(ent_name)s' from %(old_value)s to %(new_value)s") % locals()
+				       "'%(ent_name)s' from %(old_value_str)s to %(new_value_str)s") % locals()
 	else:
 		description = (u"%(username)s created %(entity_type)s 'ENTITY_NAME'") % locals()
 
