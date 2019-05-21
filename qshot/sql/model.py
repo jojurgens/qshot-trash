@@ -610,10 +610,10 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 	description = sq.Column(sq.Unicode(4000), nullable=True)
 	projectname = sq.Column(sq.Unicode(64), nullable=True)
 	status      = sq.Column(sq.String(16), nullable=True)
-	old_name    = sq.Column(sq.String(32), nullable=True) # deprecate
+	#old_name    = sq.Column(sq.String(32), nullable=True) # DEPRECATE 2019
 
 	location    = sq.Column(sq.String(64), nullable=True)
-	int_ext     = sq.Column(sq.String(12), nullable=True) # deprecate
+	#int_ext     = sq.Column(sq.String(12), nullable=True) # DEPRECATE 2019
 	char_names  = sq.Column(sq.String(888), nullable=True)
 	#screenplay  = sq.Column(sq.Unicode(6666), nullable=True)
 
@@ -623,8 +623,8 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 	seconds     = sq.Column(sq.Integer, nullable=True)
 
 	audio          = sq.Column(sq.String(256), default='')
-	seq_grouping   = sq.Column(sq.String(256), default='') # hakkebakke
-	path_root      = sq.Column(sq.Unicode(256), nullable=True) # deprecate
+	seq_grouping   = _DEFERRED(sq.Column(sq.String(256), default='')) # hakkebakke, solan
+	##path_root      = sq.Column(sq.Unicode(256), nullable=True) # DEPRECATE 2019
 	production_order = sq.Column(sq.Integer, default=0)
 	# ALTER TABLE `qshot4`.`sequence` ADD COLUMN `sequence_type` VARCHAR(32) NULL AFTER `_note_count`;
 	# UPDATE sequence SET sequence_type='production';
@@ -702,8 +702,8 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	# solan
 	time_of_day  = sq.Column(sq.String(64), default='')
 	location     = sq.Column(sq.String(64), default='')
-	has_dialogue = sq.Column(sq.Boolean, default=0)
-	screenplay   = _DEFERRED(sq.Column(sq.Unicode(9999), default=u''))
+	# has_dialogue = _DEFERRED(sq.Column(sq.Boolean, default=0)) # DEPRECATED 2019 need this as a custom column on kutoppen
+	##screenplay   = _DEFERRED(sq.Column(sq.Unicode(9999), default=u'')) # DEPRECATED 2019
 
 	cut_duration = sq.Column(sq.Integer, default=0)
 	cut_in       = sq.Column(sq.Integer, default=0)
@@ -720,12 +720,13 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	rotate       = sq.Column(sq.Integer, default=0)
 	audio        = sq.Column(sq.String(256), nullable=True)
 	audio_offset = sq.Column(sq.Integer, default=0)
-	# path_root: 39265 custom_shotdir - deprecated in sql.model
-	# only in use on knerten, but expected by shot_menu.setup_path_actions
-	# but some gui code still expects it
-	path_root    = sq.Column(sq.Unicode(256), nullable=True)
-##	_thumbnail   = sq.Column(sq.VARCHAR(1500))
-##	_thumbnail2  = sq.Column(sq.VARCHAR(1500))
+	## path_root: 39265 custom_shotdir - deprecated in sql.model
+	## only in use on knerten, but expected by shot_menu.setup_path_actions
+	## but some gui code still expects it
+	# Only knerten_02 knerten_03 big_buck_bunny
+	##path_root    = sq.Column(sq.Unicode(256), nullable=True) # DEPRECATED 2019
+##	_thumbnail   = sq.Column(sq.VARCHAR(1500)) # DEPRECATED 2017
+##	_thumbnail2  = sq.Column(sq.VARCHAR(1500)) # DEPRECATED 2017
 
 	sm_passes          = sq.Column(sq.Unicode(1111),  default=u'', info={'name': 'Layers to shoot'})
 	sm_notes           = sq.Column(sq.Unicode(6666), default=u'')
@@ -1987,14 +1988,14 @@ class Activity(_b.EntityBase, DeclarativeBase,
 	entity_id   = sq.Column(sq.Integer,                  info={'no_events': True})
 
 	asset_id     = sq.Column(sq.Integer, nullable=True)
-	sequence_code= sq.Column(sq.String(64), default='')
+	#sequence_code= sq.Column(sq.String(64), default='') # DEPRECATED 2019
 	sequence_id  = sq.Column(sq.Integer, nullable=True)
-	shotname    = sq.Column(sq.String(256),  default='', info={'no_events': True})
-	shot_code   = sq.Column(sq.String(256),  default='', info={'no_events': True})
+	#shotname    = sq.Column(sq.String(256),  default='', info={'no_events': True}) # DEPRECATED 2019
+	#shot_code   = sq.Column(sq.String(256),  default='', info={'no_events': True}) # DEPRECATED 2019
 	shot_id     = sq.Column(sq.Integer,                  info={'no_events': True})
-	take_code   = sq.Column(sq.String(64),  default='',  info={'no_events': True})
+	#take_code   = sq.Column(sq.String(64),  default='',  info={'no_events': True}) # DEPRECATED 2019
 	take_id     = sq.Column(sq.Integer,                  info={'no_events': True})
-	version_code= sq.Column(sq.String(256), default='',  info={'no_events': True})
+	#version_code= sq.Column(sq.String(256), default='',  info={'no_events': True}) # DEPRECATED 2019
 	version_id  = sq.Column(sq.Integer,                  info={'no_events': True})
 	publishevent_id = sq.Column(sq.Integer,              info={'no_events': True})
 	event_id    = sq.Column(sq.Integer,                  info={'no_events': True})
