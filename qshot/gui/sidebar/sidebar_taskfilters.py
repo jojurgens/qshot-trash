@@ -93,9 +93,12 @@ class TaskFilters(QtGui.QWidget):
 			if (self.project['code']=='sabeltann'
 			    and step in ('animatic', 'editorial', 'slap')):
 				continue # dbconfig
+			if (self.project['code']=='knerten5'
+			    and step in ('animatic', 'editorial', 'slap')):
+				continue # dbconfig
 			if self.project['code']=='elias' and step == ('animatic'):
 				continue # dbconfig
-			if self.project['code']=='knerten4' and step in ('animatic','shoot'):
+			if 'knerten' in self.project['code'] and step in ('animatic','shoot','layout'):
 				continue # dbconfig
 
 			row = TaskFilterRow(self, 'Shot', step, self.project['code'], users = [],

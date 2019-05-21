@@ -160,7 +160,6 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					# PROJECT OVERRIDE dbconfig
 					# perhaps this ought to be the default
 					no_handles = True
-					#if version['projectname'] != 'knerten4':
 					# oh lord
 					audio = ''
 					audio_offset = 0
@@ -174,12 +173,14 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					cut_out = version['source_out']
 
 				elif version['projectname']=='knerten5':
-					if version['step'] in ('shoot', 'track'):
+					if version['step'] in ('shoot', 'track', 'layout'):
 						cut_in = version['source_in']
 						cut_out = version['source_out']
+						no_handles = True # hack
 					else:
 						cut_in = e['cut_in']
 						cut_out = e['cut_out']
+
 				if version['step'] == 'shoot' \
 				     and version['project']['code'] not in ('knerten4', 'knerten5'):
 					# another filthy solan hack
@@ -206,7 +207,9 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				audio_offset += OPTIONS['audio_offset']
 				if audio_offset!=0:
 					print('GODDAMN AUDIO_OFFSET %s' % audio_offset)
-				if not no_handles:
+
+				if not no_handles and not (version['projectname']=='knerten5'
+				                           and version['step'] in ('shoot', 'track', 'layout')): # hack
 					handles = 0
 					import qshot.scratch as scratch
 					reload(scratch)
