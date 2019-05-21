@@ -1,5 +1,6 @@
 import qshot.sql._sqlalchemy_imports as sq
 from qshot.sql.base import DeclarativeBase
+DISABLE_META_COLUMN = True
 
 
 ATTRIBUTE_KEYS = {
@@ -75,7 +76,8 @@ class EventLog(DeclarativeBase):
 
 	created_at     = sq.Column(sq.DateTime, nullable=True)
 	created_by     = sq.Column(sq.String(128), nullable=True)
-	meta           = sq.Column(sq.VARCHAR(2048))
+	if not DISABLE_META_COLUMN:
+		meta           = sq.Column(sq.VARCHAR(2048))
 	entity_id      = sq.Column(sq.Integer, nullable=True, index=True)
 	projectname    = sq.Column(sq.String(64), nullable=True)
 	project_id     = sq.Column(sq.Integer, nullable=True, index=True)

@@ -71,7 +71,7 @@ import sqlalchemy, sqlalchemy.orm, sqlalchemy.util.langhelpers
 import qshot
 import qshot.sql._sqlalchemy_imports as sq
 from qshot.sql.base import DeclarativeBase, RequiredFieldMissing
-from qshot.sql.events_record import EventLog
+from qshot.sql.events_record import EventLog, DISABLE_META_COLUMN
 
 NO_EVENTS2 = False
 PRINT_EVENTS = False
@@ -375,7 +375,8 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 
 	entity_type = entity.__tablename__
 	username, user = get_user()
-
+	if meta and DISABLE_META_COLUMN:
+		qshot.RAISE_HELL('meta')
 	meta = meta or {}
 	#old_value = getattr(entity, attribute_name)
 	if isinstance(old_value, str):
@@ -388,10 +389,14 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 		#if entity.__tablename__=='Recipient':
 		ent_name = entity.code
 
-	meta.update({
-		'old_value': old_value,
-		'new_value': new_value
-	})
+	if not DISABLE_META_COLUMN:
+		# 2019-05-14: Don't store meta on EventLog record- it just takes up a lot
+		# of db space If we want to implement undo or something in the future, casting
+		# old/new_value back to proper type should work just fine ho hey
+		meta.update({
+			'old_value': old_value,
+			'new_value': new_value
+		})
 
 	if event_type=='update':
 		if isinstance(old_value, basestring):
@@ -418,10 +423,10 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 	    project_id = getattr(entity, 'project_id', None), # Retired has no project_id?
 		attribute_name = attribute_name,
 		old_value = old_value,
-		new_value = new_value,
-		meta = unicode(meta),
-		#from_shotgun = EventLog.session._shotgun_sync
+		new_value = new_value
 	)
+	if not DISABLE_META_COLUMN:
+		args['meta'] = unicode(meta)
 
 	event =  EventLog(**args)
 	event.ENTITY = entity
