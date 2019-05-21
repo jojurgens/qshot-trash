@@ -173,6 +173,13 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					cut_in = version['source_in']
 					cut_out = version['source_out']
 
+				elif version['projectname']=='knerten5':
+					if version['step'] in ('shoot', 'track'):
+						cut_in = version['source_in']
+						cut_out = version['source_out']
+					else:
+						cut_in = e['cut_in']
+						cut_out = e['cut_out']
 				if version['step'] == 'shoot' \
 				     and version['project']['code'] not in ('knerten4', 'knerten5'):
 					# another filthy solan hack
