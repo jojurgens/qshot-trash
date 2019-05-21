@@ -71,21 +71,6 @@ def _getRenderTypeIcon(renderType):
 		return RENDERTYPE_ICONS['render']
 	return None
 
-def _getRenderTypeComboItems(project_id):
-	renderTypes = _getRenderTypes(project_id)
-	if quickSelectItems:
-		types = RENDER_CATEGORIES + [''] + renderTypes
-	else:
-		types = renderTypes
-	items = []
-	for entry in types:
-		if isinstance(entry, basestring):
-			items.append({'icon': None, 'code': entry, 'name': entry})
-		else:
-			items.append(entry)
-	return items
-
-
 QUBE_ICONS = {
     'running':   _qicons.balls.green.QPixmap,
     'blocked':   _qicons.balls.yellow.QPixmap,

@@ -54,6 +54,18 @@ class ToolBar(ToolBar):
 		self.addWidget(self.syncLabel)
 
 		if not isRenderPage:
+			import qshot.entities.render.page as renderpage
+			import qshot.gui.widgets.statusCombo as statusCombo
+
+			combo = QtGui.QComboBox(self)
+			combo.setObjectName(self.objectName()+'/RenderTypeCombo')
+			for it in renderpage.BASIC_RENDERTYPE_FILTERS:
+				combo.addItem(it['code'])
+			combo.currentIndexChanged.connect(lambda *x: self.signal_reload_grid.emit())
+			combo.setFixedWidth(70)
+			combo.view().setMinimumWidth(140)
+			self.addWidget(combo)
+
 			self.showRenderOnlyCheckBox = \
 			    qtw2.CheckBox(self, 'Render Only ',
 			                  objectName = 'showRenderOnlyCheckBox',
