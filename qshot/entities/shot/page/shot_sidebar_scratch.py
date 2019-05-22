@@ -95,11 +95,13 @@ def getQubeFilters(self, values):
 		rendertype = values['rendertype']
 		if rendertype == 'All':
 			pass
-		elif rendertype == 'Render':
+		elif rendertype == 'Arnold':
+			filters.append(['rendertype', 'startswith', 'render'])
+		elif rendertype == 'Full Render':
 			filters.extend([['rendertype', 'is_not', ['render_still',
 			                                          'render_preview']],
 			                ['rendertype', 'startswith', ['render']]])
-		elif rendertype == 'Preview':
+		elif rendertype == 'Preview Render':
 			filters.append(['rendertype', 'is', 'render_preview'])
 		elif rendertype == 'Stills':
 			filters.append(['rendertype', 'is', 'render_still'])

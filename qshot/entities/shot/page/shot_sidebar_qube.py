@@ -157,7 +157,6 @@ class Box_Qube(sidebar_box2.Box2):
 		                    'status_failed', 'status_pending', 'status_running']]
 
 	def toggleAllStatusButtons(self, checked, blockSignals=False):
-		print 'toggleAllStatusButtons', checked
 		for b in self.statusButtons():
 			b.setChecked(checked)
 		if not blockSignals:

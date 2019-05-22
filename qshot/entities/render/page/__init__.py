@@ -29,8 +29,9 @@ RENDERTYPE_ICONS  = {
 }
 
 BASIC_RENDERTYPE_FILTERS = [{'code': 'All',     'icon': '', 'checkable': False},
-                            {'code': 'Render',  'icon': RENDERTYPE_ICONS['render']},
-                            {'code': 'Preview', 'icon': RENDERTYPE_ICONS['preview']},
+                            {'code': 'Arnold',  'icon': RENDERTYPE_ICONS['render']},
+                            {'code': 'Full Render',  'icon': RENDERTYPE_ICONS['render']},
+                            {'code': 'Preview Render', 'icon': RENDERTYPE_ICONS['preview']},
                             {'code': 'Stills',  'icon': RENDERTYPE_ICONS['still']},
                             {'code': 'Ass',     'icon': RENDERTYPE_ICONS['ass']},
                             {'code': 'Houdini', 'icon': RENDERTYPE_ICONS['houdini']},
