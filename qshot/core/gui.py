@@ -152,7 +152,7 @@ class Gui(object):
 
 		if 'stacktrace_window' not in self.app.registry.things:
 			import qshot.programs.dragon.create_take_gui as crui
-			dlg = crui.AngryBobby(self.window)#, showDialog=False)
+			dlg = crui.AngryBobby(self.window())#, showDialog=False)
 			dlg.resize(700, 350)
 			self.app.registry.things['stacktrace_window'] = dlg
 

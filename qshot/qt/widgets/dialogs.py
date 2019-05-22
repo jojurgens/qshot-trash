@@ -150,10 +150,19 @@ def showQuestion2(parent, text, title='Question',
 	x = msg.exec_()
 	return x
 
-def showMessageBox(parent, level, message, title=''):
-	#self.__log.debug('%s %s' % (level, message))
+def showMessageBox(parent, level, title, message=''):
 	from qshot.qt.QtGui import QMessageBox
 	from qshot.qt import QtGui
+
+	if not message and title:
+		message = title
+		if level.lower() in ('critical', 'error'):
+			title = 'Error'
+		elif level.startswith('warn'):
+			title = 'Warning'
+		else:
+			title = 'Info'
+
 	if level=='info':
 		box = QMessageBox.information
 		title = title or 'Qshot'
@@ -164,6 +173,7 @@ def showMessageBox(parent, level, message, title=''):
 		box = QMessageBox.critical
 		title = title or 'Error'
 	box(parent, title, message, QMessageBox.Ok)
+
 ##	msgBox = QtGui.QMessageBox(self)
 ##	msgBox.setText('Fuck yeah, man!')
 ##	msgBox.addButton(QtGui.QPushButton('Awesome'), QtGui.QMessageBox.RejectRole)

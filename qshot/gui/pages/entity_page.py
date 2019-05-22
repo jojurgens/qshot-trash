@@ -1146,9 +1146,15 @@ class EntityPage(object):
 		args['page'] = self
 		self.app18.app_command(what, args)
 
-	def showAppMessage(self, level, title, message):
-		self.app18.app_command(c.signal_showAppMessage,
-		                     {'level':level, 'title':title, 'message':message})
+	def showAppMessage(self, what, title='', message=''):
+		"""what = info, warning, critical - or popup"""
+		if what=='popup':
+			self.app18.window.showPopupThing(message)
+		else:
+			self.app18.app_command(c.signal_showAppMessage,
+				                 {'level':what, 'title':title, 'message':message})
+
+
 
 	def copyLink(self, slectedOnly=False):
 		if slectedOnly:

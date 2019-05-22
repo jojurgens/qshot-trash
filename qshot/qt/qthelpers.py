@@ -1,7 +1,6 @@
 __all__ = ['addWidgetToolTips', 'createSpacer', 'findTopParent', 'getComboValue',
            'getValue', 'makeAction', 'makeBrush', 'makeColor', 'setComboValue',
-           'setTextColor', 'setTip', 'setValue', 'setValue2', 'setWidgetBackground',
-           'showMessageBox']
+           'setTextColor', 'setTip', 'setValue', 'setValue2', 'setWidgetBackground']
 import datetime as dt
 
 from qshot.qt import QtCore, QtGui
@@ -321,21 +320,6 @@ def findTopParent(widget):
 			papa = granpa
 		else:
 			return papa
-
-def showMessageBox(widget, level, title='', message=''):
-	if not title and not message:
-		message = level
-		level = 'error'
-		title = 'Error'
-
-	if level.lower() in ('critical','error'):
-		box = QtGui.QMessageBox.critical
-	elif 'warn' in level.lower():
-		box = QtGui.QMessageBox.warning
-	else:
-		box = QtGui.QMessageBox.information
-	box = box(widget, title, message)
-
 
 def setTip(widget, tip):
 	widget.setToolTip(tip)

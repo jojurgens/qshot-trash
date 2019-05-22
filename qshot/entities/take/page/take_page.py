@@ -59,7 +59,8 @@ class Page(shot_page.Page):# EntityPage
 		else:
 			shots = self.HACKSHIT_EntityTabWidget_Page.get_selected_entities()
 		if not shots:
-			return qth.showMessageBox(self.widget, 'No shot selected')
+			import qshot.qt.widgets.dialogs as dialogs
+			return dialogs.showMessageBox(self.widget, 'warn', 'No shot selected')
 		take_actions.quick_create(shots[0], text,
 		                          lambda x: qth.showMessageBox(self.widget, x))
 		self.reloadGridFromPage('cmd_quick_create')
@@ -68,10 +69,11 @@ class Page(shot_page.Page):# EntityPage
 	def cmd_create(self): # deprecate
 		shots = self.HACKSHIT_EntityTabWidget_Page.get_selected_entities()
 		if not shots:
-			qth.showMessageBox(self.widget, 'No shot selected')
-			return
-		#take_actions.show_create_gui(self.widget, self, shots[0])
-		self.show_create_gui2(shots[0])
+			import qshot.qt.widgets.dialogs as dialogs
+			dialogs.showMessageBox(self.widget, 'warn', 'No shot selected')
+		else:
+			#take_actions.show_create_gui(self.widget, self, shots[0])
+			self.show_create_gui2(shots[0])
 
 	def show_create_gui2(self, shot): # deprecate
 		if CONFIG.reload_dragon:
