@@ -56,7 +56,7 @@ class MainMenuBar(object):
 		self.createMenu.addSeparator()
 
 
-		qth.makeAction(self.createMenu, 'Import/Update Sequence',
+		qth.makeAction(self.createMenu, 'Run Jupyter',
 			           callback = self.runJupyter,
 			           icon = qicons.qshot.cut)
 
@@ -138,14 +138,6 @@ class MainMenuBar(object):
 			                          'Jupyter has not been installed on this machine.',
 			                          QtGui.QMessageBox.Ok)
 			return
-		if os.path.exists(notebook_path+'.lnk'):
-			notebook_path = notebook_path+'.lnk'
-
-		##os.chdir(qshot.ROOT_PACKAGE + r'\scripts\jupyter')
-		##print("os.chdir(r'%s')" % qshot.ROOT_PACKAGE + r'\scripts\jupyter')
-		##print("os.curdir='%s'" % os.curdir)
-		##print("os.startfile(r'%s')" % notebook_path)
-		##os.startfile(notebook_path)
 		# Windows only?
 		os.system('start %s  --notebook-dir="%s"'
 		          % (notebook_path, qshot.ROOT_PACKAGE + r'\scripts\jupyter'))
@@ -345,12 +337,10 @@ class ViewContextMenu(QtGui.QMenu):
 
 	def add_items_last(self):
 		self.__debug('')
-
-		if self.entity_type in config_gui.menu_export:
-			self.exportMenu = ExportMenuController(self, self.APP_HACK, self.entity_type, 'contextMenu')
-			self.exportMenu.signal_command.connect(
-			    lambda *x: self.signal_command.emit(*x))
-			self.addMenu(self.exportMenu.menu)
+		self.exportMenu = ExportMenuController(self, self.APP_HACK, self.entity_type, 'contextMenu')
+		self.exportMenu.signal_command.connect(
+	        lambda *x: self.signal_command.emit(*x))
+		self.addMenu(self.exportMenu.menu)
 
 		if self.entity_type in config_gui.menu_retire:
 			self.addSeparator()
@@ -982,11 +972,9 @@ class CopyMenu(QtGui.QMenu):
 				       lambda *x: self.copyNames2('shotname', True))
 		self.addSeparator()
 		makeAction(self, 'Copy Column Data...',
-	               lambda *x: view.CONTROLLER.exportGridData(view = view,
-		                                                     visibleOnly = True,
-		                                                     selectedOnly = self.useSelectedRows,
-		                                                     setClipboard = True),
+	               lambda *x: QtGui.QMessageBox.information(self, 'bah', 'This command has been moved to the export menu'),
 		           icon = qicons.gui.columns)
+
 ##		makeAction(self, 'Copy All Columns',
 ##		           lambda *x: self._copyColumns(visibleOnly=False))
 		self.addSeparator()
@@ -1306,17 +1294,17 @@ class ExportMenuController(QtCore.QObject):
 			    'tooltip':  ('Save a web page containing a gallery of all visible %s. \n'
 			                 'Print it out and use it for wrapping Christmas presents.') % entity_plural},
 
-			'export_excel': {
-			    'label':    'Export to Excel (beta)',
-			    'callback': lambda: self.exportExcel(),
-			    'icon':     qicons.logos.MicrosoftExcel,
-			    'tooltip':  ('Export visible data to an Excel spreadsheet')},
-
-			'export_edl': {
+			c.EXPORT_EDL: {
 			    'label':    'Export EDL',
 			    'callback': self.exportEdl,
 			    'icon':     qicons.qshot.cut,
 			    'tooltip':  ('Export visible data to an Excel spreadsheet')},
+
+		    c.EXPORT_CSV: {
+			    'label':    'Export Data 2019 funky beta',
+			    'callback': lambda: self.exportExcel2019(),
+			    'icon':     qicons.logos.MicrosoftExcel,
+			    'tooltip':  ('Export visible data to CSV, Excel and similar')},
 			}
 
 		if self.entity_type in ('Sequence', 'Shot'):
@@ -1347,12 +1335,12 @@ class ExportMenuController(QtCore.QObject):
 		except:
 			print('Carlos Window error')
 
-	def exportExcel(self):
-		self.signal_command.emit('export_excel', {})#{'headers': headers, 'data': data})
-		self.showPopupMessage(' Exported Excel file to C:/qvisten_pipeline/qshot_dump ')
+	def exportExcel2019(self):
+		self.signal_command.emit(
+		    c.EXPORT_CSV, {'useSelectedRows': self.useSelectedRows})
 
 	def exportEdl(self):
-		self.signal_command.emit('export_edl', {})#{'headers': headers, 'data': data})
+		self.signal_command.emit(c.EXPORT_EDL, {})#{'headers': headers, 'data': data})
 
 	def exportAnnotatedThumbnails(self):
 		self.appx.gui.setBusyCursor()
@@ -1386,11 +1374,13 @@ class ExportMenu(QtGui.QMenu):
 
 		self.setTitle('Export')
 		self.setIcon(qicons.actions.export.getQIcon())
+		makeAction(self, **actions[c.EXPORT_CSV])
+		self.addSeparator()
 
 		if entity_type=='Shot':
 			makeAction(self, **actions['export_all_mov'])
 			makeAction(self, **actions['export_selected_mov'])
-			makeAction(self, **actions['export_edl'])
+			makeAction(self, **actions[c.EXPORT_EDL])
 			self.addSeparator()
 
 		if entity_type in ('Shot','Sequence'):
@@ -1400,7 +1390,6 @@ class ExportMenu(QtGui.QMenu):
 			makeAction(self, **actions[c.EXPORT_FREDSFUNKYFLYER+'_light_end'])
 			self.addSeparator()
 
-		makeAction(self, **actions['export_excel'])
 		self.addSeparator()
 
 		if entity_type	in ('Shot', 'Asset', 'Sequence'):

@@ -135,6 +135,8 @@ FILTER_NULL = '$NULL'
 EXPORT_ENTITYLIST_HTML = 'export_entitylist_webpage'
 EXPORT_GALLERY_HTML = 'export_entity_gallery_webpage'
 EXPORT_FREDSFUNKYFLYER = 'fredsfunkyflyer'
+EXPORT_CSV = 'export_excel_2019'
+EXPORT_EDL = 'export_edl'
 
 # dialogs
 DLG_TASKHISTORY = 'task_history'

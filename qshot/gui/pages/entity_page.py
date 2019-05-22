@@ -1022,17 +1022,21 @@ class EntityPage(object):
 
 		if what in ('jump_to', 'jump_to2'):
 			self.widget.signal_command.emit(what, args)
+
 		elif what=='reloadPage':
 			self.reloadGrid(**args)
+
 		elif what=='rename_shots':
 			import qshot.sm.gui.shotform_scratch as details_scratch
 			details_scratch.rename_shots(self)
+
 		elif what=='move_shots':
 			import qshot.sm.gui.shotform_scratch as details_scratch
 			details_scratch.move_shots(self)
 
 		elif what == 'open_dir':
 			self.cmd_open_dir(args)
+
 		elif what == 'open_dir_signalBanana':
 			self.cmd_open_dir(args)
 
@@ -1121,25 +1125,25 @@ class EntityPage(object):
 				                     project = self.projectname,
 				                     entityData={'link_type': self.pageType})
 			else:
-				self.app18.gui.show_warning(("Custom columns have only been implemented"
+				self.showAppMessage('warn', ("Custom columns have only been implemented"
 				                             " for shots\nCan't do much here. Sorry, dude"))
 				return
 
+		elif what == c.EXPORT_CSV:
+			self.pageGrid.exportGridData(view = view,
+			                             visibleOnly = True,
+			                             selectedOnly = args.get('useSelectedRows'),
+			                             setClipboard = True)
+
+		elif what == c.EXPORT_EDL:
+			try:
+				edlpath = qshot.commands.export_edl(entities)
+				self.showAppMessage('popup',
+				    ' Exported EDL of currently displayed shots to\n%s ' % edlpath)
+			except Exception as err:
+				self.app18.window.show_traceback(err, raise_exception=True)
+
 		else:
-			"""2.6
-
-			# suckbug:
-			# Signals emitted from subtabs arent sent up to MainWindow.
-			# Not sure if we won't get double calls in places, if we just fix it,
-			# so only do it for stuff we really need
-			if self.GUI.isSubTab():
-				if what in ('copyLink','popupMessage','import_take','set_task_value'):
-					mainWindow = self.config_global['mainwindow_instance']
-					mainWindow._command_delegator(what, args)
-				else:
-					qshot.RAISE_HELL("Cannot pass signal '%s' up to mainWindow" % what)
-
-			"""
 			self.app18.window._command_delegator(what, args)
 
 	def appCommand(self, what, args):
@@ -1153,8 +1157,6 @@ class EntityPage(object):
 		else:
 			self.app18.app_command(c.signal_showAppMessage,
 				                 {'level':what, 'title':title, 'message':message})
-
-
 
 	def copyLink(self, slectedOnly=False):
 		if slectedOnly:

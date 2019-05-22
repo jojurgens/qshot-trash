@@ -695,21 +695,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			else:
 				warnings.warn('set_dirty not implemented on hidden pages')
 
-		elif what == 'export_excel':
-			grid = self.pageManager.currentPage().pageGrid
-			headers, data, x = grid.copyData(setClipboard=False)
-
-			def callback(x):
-				print(x)
-			qshot.commands.export_excel(what, headers, data, callback)
-
-		elif what == 'export_edl':
-			entities = self.pageManager.currentPage().ENTITY_LIST2
-			try:
-				edlpath = qshot.commands.export_edl(entities)
-				self.showPopupThing(' Exported EDL of curently displayed shots to\n%s ' % edlpath)
-			except Exception as err:
-				self.show_traceback(err, raise_exception=True)
 		else:
 			self.app.execute_command(what, args)
 
