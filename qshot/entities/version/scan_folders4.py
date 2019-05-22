@@ -67,26 +67,11 @@ def CODE(projectname, step, shotname, path):
 		code = Path(path).name
 		return code, code, ''
 
-	if projectname=='knerten4' and step=='shoot': # temp knerten4 takes hack
-		tokens = path.split('/')
-		name = '{2}_{4}'.format(*tokens)
-		return name, name, 'master' if 'master' in path else 'extra_plates'
-
 	path = Path(path)
 	#version, rendername = path.parent.stem, path.stem
 	versiondir = path.fslash.split('/')[-2]
 
-	# projectconfig NEW LAYER NAME STYLE
-	if projectname=='knerten4' and step=='shoot': # temp knerten4 takes hack
-		layer = 'master'
-		code = name # preview
-	elif projectname == 'hakkebakke':
-		# old school layer naming - pre-knutsen
-		layer = 'main'
-		if '_' in versiondir: # todo 2015-11-30: split '-v00'
-			layer = '_'.join(versiondir.split('_')[1:])
-	else:
-		layer = extract_layer_name(projectname, step, shotname, path, versiondir)
+	layer = extract_layer_name(projectname, step, shotname, path, versiondir)
 
 	if versiondir.startswith(step+'-v'):
 		code = '%s_%s' % (shotname, versiondir)
@@ -156,13 +141,6 @@ def extract_layer_name(projectname, step, shotname, path, versiondir):
 	else:
 		layer = versiondir
 
-	# Only used once or twice on Knutsen:
-	for x,y in (('Vol','volume'),('old','test'),('main_v011','main'),('final','main'),
-	            ('lightElement','custom_lightElement'),('amandaPass','fix_amandaPass'),
-	            ('tankPass','fix_tankPass'), ('v002-main','main'),
-	            ('fix_tie_and_west','fix_west_and_tie')):
-		if versiondir.endswith(x):
-			layer = y
 	for x,y in (('v001','main'),):
 		if layer == x:
 			layer = y
@@ -264,14 +242,7 @@ class SearchShotFolder(object):
 				return None
 		else:
 			# Find children of the main render folder. This ought to be the versions
-			if self.step=='water' and self.projectname=='elias':
-				elias_water_hack = Path(r'N:\elias\output\water\{0}\shots\{1}'
-					            .format(self.seqname, self.shotname))
-				if elias_water_hack.exists():
-					render_subdirs = Path(elias_water_hack).dirs('preview*')
-				else:
-					render_subdirs = []
-			else:
+			if 1:
 				renderdir = self.get_renderdir()
 				if not renderdir:
 					return None
@@ -618,10 +589,6 @@ def save_versions(projectdir,
 				                         v.metadata['shotname'], v.path_base)
 				db_version.code = code
 
-			# solan 5k version name fix
-			if '5k' in db_version.code and '5k' not in v.path_base:
-				db_version.code = db_version.code.replace('_5k','')
-
 			db_version.__NEW__ = False
 			db_versions_updated.append(db_version)
 
@@ -688,7 +655,7 @@ def save_versions(projectdir,
 				db_version.oldest = v.dates['oldest']
 				UPDATES.append(('oldest', v.dates['oldest']))
 
-		if 'solan2' not in v.path_base:
+		if 1:
 			if v.render_passes:
 				passes = ','.join(sorted(v.render_passes.keys()))
 			else:
@@ -815,7 +782,6 @@ def set_master(versions, step, take=None, commit=False):
 	else:
 		if versions[0].project.technique.lower() == 'stop motion' and take:
 			# Always set master version to the main take.
-			# Bug on solan3/q001.0_s004.7: anim2 was main but omitted
 			try:
 				versions[0].master = take.main
 			except:
