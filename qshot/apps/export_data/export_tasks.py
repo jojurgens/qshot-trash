@@ -1,4 +1,11 @@
 # -*- coding: cp1252-*-
+
+# 2018-09-25 - Renamed qshot_dump.py > export_tasks.py
+# 2018-09-19 - Exporting Seq and Shot tasks to Excel/Csv
+# 2018-09-19 - Include link_type and proectname in filename for Excel/Csv export
+# 2018-08-27 - Dump Excel
+# 2018-08-26 - Started Qshot dumpoers
+
 import time
 import sys
 sys.path.append(r'C:\qvisten_pipeline\qshot_testing\qshot-3')

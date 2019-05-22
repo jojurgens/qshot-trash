@@ -1,4 +1,6 @@
 # -*- coding: cp1252-*-
+# 2018-09-25
+
 import time
 import sys
 sys.path.append(r'C:\qvisten_pipeline\qshot_testing\qshot-3')

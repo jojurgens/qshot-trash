@@ -167,16 +167,16 @@ def get_asset_tasks(projectname, assetname, data_only=True):
 
 def export_webpage(what, entities, **kwargs):
 	entity_type = entities[0]['entity_type']
-	import qshot.apps.export_data as export_data
+	import qshot.apps.export_data.export_html_tables as html_tables
 
 	if what == c.EXPORT_GALLERY_HTML:
-		export_data.print_shot_gallery(entities)
+		html_tables.shot_gallery_table(entities)
 
 	elif entity_type in ('Shot','Sequence') and what == c.EXPORT_ENTITYLIST_HTML:
-		export_data.print_shotlist(entities)
+		html_tables.shotlist_table(entities)
 
 	elif entity_type == 'Asset' and what == c.EXPORT_ENTITYLIST_HTML:
-		export_data.print_assetlist(entities)
+		html_tables.assetlist_table(entities)
 
 	elif what.startswith(c.EXPORT_FREDSFUNKYFLYER):
 		if not isinstance(entities[0], basestring):

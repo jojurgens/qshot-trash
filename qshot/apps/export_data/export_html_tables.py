@@ -30,15 +30,14 @@ except:
 	sys.path.append(r'S:\pipeline\external\python\site-packages')
 from jinja2 import Template
 
-def print_assetlist(entities):
+def assetlist_table(entities):
 	tpl_header = ASSET_HEADER.read()
 	tpl_content = ASSETLIST_TEMPLATE.read()
 
 	config = [{'code': 'thumbnail',   'width': 40},
 		      {'code': 'code',        'width': 150},
 		      {'code': 'type',        'width': 120},
-		      {'code': 'description', 'width': 260},
-		      {'code': 'comments',    'width': ''}]
+		      {'code': 'description', 'width': 260}]
 	data = []
 	for ent in entities:
 		entry = {}
@@ -76,7 +75,7 @@ def print_assetlist(entities):
 
 
 c.EXPORT_ENTITYLIST_HTML # ide helper
-def print_shotlist(entities):
+def shotlist_table(entities):
 	entity_type = entities[0]['entity_type']
 
 	tpl_header = (
@@ -209,7 +208,7 @@ def _task_summary_cell(ent, entry, projectname):
 ##	return '<br>'.join(text)
 
 
-def print_shot_gallery(entities):
+def shot_gallery_table(entities):
 	entity_type = entities[0]['entity_type']
 	shots_html = []
 	for ent in entities:
@@ -251,8 +250,8 @@ def print_shot_gallery(entities):
 	return f, html
 
 if __name__=='__main__':
-	#ENTITIES = find('Asset', projectname='hakkebakke')
-	#print_assets(ENTITIES)
-	#ENTITIES = find.find('Shot', projectname='odd')['records']
-	ENTITIES = Path(u'c:\\qvisten_pipeline\\qshot-dev\\qshot\\apps\\print_list\\shots.pcl').read(pickle=True)
-	print_shotlist(ENTITIES)
+	ENTITIES = find('Asset', projectname='sabeltann')
+	assetlist_table(ENTITIES)
+	ENTITIES = find.find('Shot', projectname='sabeltann')
+	#ENTITIES = Path(u'c:\\qvisten_pipeline\\qshot-dev\\qshot\\apps\\print_list\\shots.pcl').read(pickle=True)
+	shotlist_table(ENTITIES)
