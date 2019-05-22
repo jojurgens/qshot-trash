@@ -229,6 +229,26 @@ def snapshot_history(path=''):
 	else:
 		return pubpanel.standalone(path)
 
+def open_projectdir(project, widget):
+	import qshot.api.cache as cache
+	import qshot.qt.widgets.dialogs as dialogs
+	project = cache.ProjectCache.get(project)
+
+	root = Path(project['path_root'])
+	if not root:
+		dialogs.showMessageBox(widget, 'error',
+		                       'Someone hasn\'t done their job here!',
+		                       ('No root folder has been registered'
+		                        ' for this project'))
+	elif root.exists():
+		root.startfile()
+	else:
+		dialogs.showMessageBox(widget, 'error', 'Lost in space',
+	                          ("The registered project root"
+		                       " folder could not be found:\n%s"
+		                       "\nIt may have been archived and the project path hasn't"
+		                       " been updated in Qshot") % root)
+
 if __name__=='__main__':
 	# STATUS/STEP
 	"""Each status and step is an object that includes the display name, the code

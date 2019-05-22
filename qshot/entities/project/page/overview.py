@@ -62,7 +62,7 @@ class Page(entity_page.EntityPage):
 		self.gui.button_change_picture.clicked[bool].connect(
 			lambda *x: self.set_picture())
 		self.gui.pushButton.clicked[bool].connect(
-			lambda *x: self.cmd_open_dir(*x))
+			lambda *x: self.cmd_open_projectdir(*x))
 
 		self._set_projectdata()
 		self._add_view_HACKSCHMACK()
@@ -72,16 +72,9 @@ class Page(entity_page.EntityPage):
 		if hasattr(self.content, 'sub_tabs') and self.content.sub_tabs:
 			self.content.sub_tabs.parent().hide()
 
-	def cmd_open_dir(self, *x):
-		if not self.project['path_root']:
-			qth.showMessageBox(self.widget, 'No root folder has been defined for this project')
-		elif Path(self.project['path_root']).exists():
-			Path(self.project['path_root']).startfile()
-		else:
-			qth.showMessageBox(self.widget, ("Could not find folder %s. \n"
-						                     "It may have been archived, or some monkey with a Wacom\n"
-						                     "has dragged it into another project folder.") % self.project['path_root'])
-
+	def cmd_open_projectdir(self, *x):
+		import qshot.commands
+		qshot.commands.open_projectdir(self.project, self.widget)
 
 	def load_image(self, cache=True):
 		banner_path = qshot.storage('project_banners')

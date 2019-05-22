@@ -16,6 +16,7 @@ import qshot.icons2 as qicons
 import qshot.qt.qtwidgets as qtw
 import qshot.apps.qtray._launcher
 import qshot.lib.debug
+import qshot.commands as qscommands
 import qshot.actions as actions
 import qshot.gui.misc as misc
 import qshot.gui.info as info
@@ -216,26 +217,7 @@ QMenu::indicator {
 			gui_deprecated.makeTinyHeader(self)
 
 	def _open_projectdir(self):
-		if 'path_root' not in self._parent.project:
-			from qshot.sql.helpers import execute
-			prp = execute('SELECT path_root FROM project where id=%i'%self._parent.project['id'])
-			self._parent.project['path_root'] = prp[0]['path_root']
-		root = Path(self._parent.project['path_root'])
-		if not root:
-			self.appCommand.emit(C.signal_showAppMessage,
-			                     {'level': 'error',
-			                      'title': 'Lost in space',
-			                      'hello': 'eodj3ue3',
-			                      'message': ('No root folder has been registered'
-			                                  ' for this project')})
-		elif root.exists():
-			root.startfile()
-		else:
-			self.appCommand.emit(C.signal_showAppMessage,
-			                     {'level': 'error', 'title': 'Lost in space',
-			                      'hello': 'eodj3ue3odld',
-			                      'message': ('The registered project root'
-			                                 ' folder could not be found:\n%s') % root})
+		qscommands.open_projectdir(self._parent.project, self.widget)
 
 	def __set_note_count(self, all_notes=None, new_notes=None):
 		import qshot.entities.note.page.note_page_scratch as note_page_scratch
