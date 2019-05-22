@@ -1,6 +1,7 @@
 import os, sys
 import datetime as dt
 import qshot
+import qshot.lib.helpers as h
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as CONFIG
 import qshot.gui.pages.tabs as tabs
@@ -8,26 +9,26 @@ import qshot.gui.pages.entity_page as entity_page
 
 import qshot.qgrid2.data as qgrid_data
 import qshot.qgrid2.columns as qgrid_columns
-import qube_columns
+import qshot.entities.qube.page.qube_columns as qube_columns
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):#import qshot.qgrid2.grid_delegate as delegate
 	def __init__(self, project, gridConfig):
 		self._refactoringStuff(project, gridConfig)
 		_columns_config = [
-		    ('id'                  , '\nOrder',        'int', False, True,  {}),
-		    ('name'                , '',        'str', False, True,  {}),
-		    ('state'               , '',        'str', False, True,  {}),
-		    ('count'               , '\nImages',  'str', False, False, {}),
-		    ('host'                , '',        'str', False, True,  {}),
-		    ('host_category'       , 'Host\nCategory', 'str', False, True,  {}),
-		    ('host_rank'           , 'Host\nRank', 'str', False, True,  {}),
-		    #('timecumulative_min'  , 'Elapsed', 'int', False, True,  {}),
-		    ('timetotal_min'           , 'RunTime\nMinutes',   'int', False, True,  {}),
-		    ('timetotal'           , '\nTimetotal', 'int', False, True,  {}),
-		    #('cpu_minutes'        , '', 'str', False, True,  {}),
-		    ('timestart'           , '\nStarted', 'str', False, True,  {}),
-		    ('timecomplete'        , '\nCompleted', 'str', False, True,  {}),
-		    ('time_ago'            , 'Completed\nWhen', 'str', False, True,  {}),
+		    ('id'                  , '\nOrder',          'int', False, True,  {}),
+		    ('name'                , '',                 'str', False, True,  {}),
+		    ('state'               , '',                 'str', False, True,  {}),
+		    ('count'               , '\nImages',         'str', False, False, {}),
+		    ('host'                , '',                 'str', False, False, {}),
+		    ('host_category'       , 'Host\nCategory',   'str', False, True,  {}),
+		    ('host_rank'           , 'Host\nRank',       'str', False, True,  {}),
+		    #('timecumulative_min' , 'Elapsed',          'int', False, True,  {}),
+		    ('timetotal_min'       , 'RunTime\nMinutes', 'int', False, True,  {}),
+		    ('timetotal'           , '\nTimetotal',      'int', False, True,  {}),
+		    #('cpu_minutes'        , '',                 'str', False, True,  {}),
+		    ('timestart'           , '\nStarted',        'str', False, True,  {}),
+		    ('timecomplete'        , '\nCompleted',      'str', False, True,  {}),
+		    ('time_ago'            , 'Completed\nWhen',  'str', False, True,  {}),
 		    #('type'               , '', 'str', False, True,  {}),
 		    #('instance_id'        , '', 'int', False, False, {}),
 		    #('output'             , '', 'str', False, True,  {}),
@@ -107,7 +108,7 @@ class Page(entity_page.EntityPage):
 	def load(self, projectfile):
 		raise Exception('sljksdksldlskldksldlk')
 
-import qshot.lib.helpers as h
+
 class QubeFramesTab(tabs.PagePanel):
 	"""This is some crazy ugly code that is only for demo purposes"""
 	def __init__(self, parent, **kwargs):
@@ -129,10 +130,12 @@ class QubeFramesTab(tabs.PagePanel):
 		import qshot.programs.qube.qube_db as qdb
 		import qshot.programs.qube.qube_jobinfo3 as qube_jobinfo3
 		import qb
-		if not parentPageData[0]['job_id']:
+
+		job_id = parentPageData[0].get('job_id', parentPageData[0].get('id'))
+		if not job_id:
 			self.clear()
 			return
-		jobs = qb.jobinfo(['agenda', 'subjobs'], {'id': int(parentPageData[0]['job_id'])})
+		jobs = qb.jobinfo(['agenda', 'subjobs'], {'id': job_id})
 		#qube_jobinfo3.
 		jobdata = qube_jobinfo3.get_jobs(jobs)
 		jobdata
@@ -183,36 +186,3 @@ class QubeFramesTab(tabs.PagePanel):
 					ag[k] = ''
 
 		self.content.pageGrid.LOADER.fillGrid(jobdata[0]['agenda'])
-
-
-class ZabbixTab(QtGui.QWidget):
-	def __init__(self, parent, *args, **kwargs):
-		super(ZabbixTab, self).__init__(parent)
-		self.mainLayout = QtGui.QVBoxLayout(self)
-		self.setLayout(self.mainLayout)
-		self.build()
-
-	def build(self):
-		from qshot.qt import QtWebKit
-		self.content = QtWebKit.QWebView(self)
-		self.content.setUrl(QtCore.QUrl('http://qmon/zabbix/host_screen.php?hostid=10494'))
-		self.mainLayout.addWidget(self.content)
-
-	def loadPanel(self, parentPageData, secretArg=''):
-		pass
-
-	def clearTabs(self):
-		pass
-
-
-class QubeFramesPanel(QtGui.QWidget):
-	_widget_namex = 'QubeFramesPanel'
-	def __init__(self, parent, parent_page_config, app, **swallow):
-		self.APP = app
-		self.parent_page_config = parent_page_config
-		super(QubeFramesPanel, self).__init__(parent)
-
-	def build(self):
-		lay = QtGui.QHBoxLayout(self)
-		self.butt = QtGui.QPushButton('Boing')
-		lay.addWidget(self.butt)

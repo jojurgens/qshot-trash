@@ -9,6 +9,7 @@ import qshot.sql.schema
 
 
 class Context(object):
+	_IGNORE = ['agenda']
 	def __init__(self, entity, project=None, task=None,
                  version=None, step='', path='', **kwargs):
 		# Todo: Need to decide if we *always* resolve entities and use actual db records,
@@ -31,6 +32,9 @@ class Context(object):
 		else:
 			self.entity = entity
 		self.entity_type = self.entity['entity_type']
+
+		if self.entity['entity_type'] in self._IGNORE:
+			return
 
 		if self.entity_type=='Project':
 			self.project = None
@@ -153,6 +157,8 @@ class Context(object):
 		return text
 
 	def shortname(self):
+		if self.entity_type in self._IGNORE:
+			return
 		if self.entity_type=='Assetfile':
 			text = 'Gallery %s - (%i)' % (self.entity.path_origin, self.entity.id)
 		else:
