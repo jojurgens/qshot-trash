@@ -381,20 +381,6 @@ def	find_versions_on_disk(step,
 			          % (len(files),
 			             fileversion._fullres and len(fileversion._fullres[0].files) or 0,
 			             fileversion._proxy   and len(fileversion._proxy[0].files)   or 0)))
-
-##		check_errors = [v for v in fileversions \
-##	                    if not any([x in v.code.lower() for x in ('error','x00','test','trash')])]
-##		for v in check_errors:
-##			while '#2:Missing fullres' in v.errors and self.step in ('animatic','layout','block','anim'):
-##				v.errors.pop(v.errors.index('#2:Missing fullres'))
-
-##		# DEPRECATE? Assert fileversions are alphabetical/chronologically the same. This byust be done within each layer
-##		#versions_by_name = sorted(check_errors, key=lambda v: v.code)
-##		#versions_by_name.reverse()
-##		versions_by_date = sorted(check_errors, key=lambda v: v.dates['newest'])
-####		if versions_by_name != versions_by_date:
-####			for v in fileversions:
-####				v.errors.insert(0, '#1:Alphabetical/chronological order mismatch')
 	LOG.important('Found %i fileversions: %s'
 	              % (len(fileversions), ', '.join([Path(x.path_base).stem for x in fileversions])))
 	return fileversions, files
@@ -463,31 +449,6 @@ def extract_filesystem_version(imseqs, step='',
 
 
 	return version
-
-##def _check_version_errors(version, step):
-##	"""Collect SOME of the errors on the ImSeq instance. This Is a mess"""
-##	if not version.equal_length: # all imseqs inside folder are same length
-##		# TODO: Missing frames when length mismatch
-##		version.errors.append('#1:Fullres/proxy different length')
-##
-####	if version.missing_frames:
-####		version.errors.append('#1:Missing %i frames' % len(version.missing_frames))
-##
-##	# version.overshoot tells us imseq is longer than length specified in metadata,
-##	# but that's just gonna give too many errors due to handles etc, so skip it
-####	if version.overshoot and 'animatic' not in step:
-####		version.errors.append('#2:Too many frames')
-##
-##	if version.metadata['projectname']=='hakkebakke' and step=='comp':
-##		# hakkebakke hack
-##		if 'exr' not in version.filetypes:
-##			version.errors.append('#5:Missing exr')
-##	else:
-##		# solan/pelle hack
-##		for i, e in enumerate(version.errors):
-##			if e == '#2:Missing proxy':
-##				if version.filetypes==['png']:
-##					version.errors[i] = '#5:Missing fullres'
 
 @_timing
 def extract_render_passes(imseqs):
