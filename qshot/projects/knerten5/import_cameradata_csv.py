@@ -63,16 +63,17 @@ def map_data(data):
 
 if __name__=='__main__':
 	shotdata = api.find('Shot', project_id=1006)
+	##                    id=[42569, 42642, 42575, 42574, 42573, 42572, 42571, 42613, 42612, 42615, 42614, 42577, 42582, 42567, 42560, 42559, 42637, 42558, 42632, 42631, 42630, 42561, 42570, 42581, 42580, 42579, 42578, 42576, 42568])
 	shotdata.fetch_custom_columns()
-	shots = {}
+	all_shots = {}
 	count = 0
 
 	for s in shotdata:
 		#if not s.lens:
-		shots.setdefault(s.location, [])
-		shots[s.location].append(s)
+		all_shots.setdefault(s.location, [])
+		all_shots[s.location].append(s)
 
-	for i, (take, shots) in enumerate(shots.items()):
+	for i, (take, shots) in enumerate(all_shots.items()):
 		##if take!='A042C030_180921_R0QR':
 		##	continue
 		p = Path(MEAT_DIR, take+'.mov.csv')
@@ -81,21 +82,24 @@ if __name__=='__main__':
 			if not p.exists():
 				print('MISSING: '+take)
 				continue
+		#print(p)
 
 		csvtakes_raw = unicode_csv_reader(p, inject_linenumber=True)
 		data = dict((k,v.strip()) for k,v in csvtakes_raw[0].items()
 		            if v not in  ('', '--') and k in MEAT.keys())
 		data['Exposure Time'] = data['Exposure Time'].split('.')[0]
 
-		print('\n%s - Do %i of %i takes: %s' % (dt.datetime.now(), i+1, len(shots), p.name))
+		#print('\n%s - Do %i of %i takes: %s' % (dt.datetime.now(), i+1, len(shots), p.name))
 
 		data2 = map_data(data)
 		for shot in shots:
-			if shot.sm_notes:
-				continue
-			for k in  ('width', 'height', 'shoot_date'): #('lens', 'camera', 'iso', 'focal_length', 'focus_distance',
-				print('    %s = %s' % (k, data2[k]))
-				shot.setattr(k, data2[k])
+			#if shot.sm_notes:
+			#	continue
+			for k in  ('width', 'height', 'shoot_date',
+			           'lens', 'camera', 'iso', 'focal_length', 'focus_distance'):
+				if shot[k] != data2[k]:
+					print('    %s = %s' % (k, data2[k]))
+					shot.setattr(k, data2[k])
 			shot.sm_notes = json.dumps(data2)
 
 			count+=1

@@ -6,35 +6,27 @@ import qshot.qt.qthelpers as qth
 from qshot import loggers2 as loggers, icons2 as qicons
 from qshot.gui.sidebar import sidebar_box2 as sidebar_box2
 from qshot.entities.shot.page import shot_sidebar_scratch as scratch
+import qshot.entities.render.page as renderpage
 
 _LOGNAME = loggers.getLogName(__file__)
 
 class Box_Qube(sidebar_box2.Box2):
-	_renderCategories = ['Render (all)',
-	                     'Render (main)',
-	                     'Render (misc layers)',
-	                     'Render (stills)',
-	                     'Render (preview)',
-	                     'Houdini',
-	                     'Others']
-
 	def __init__(self, parent, *args, **kwargs):
 		self._settings_name = parent.config_page['projectname']+'/Shot/Box_Qube'
 		self._projectname = parent.config_page['projectname']
 		self._previousFilters =  []
 		self._renderTypes = None
-
 		super(Box_Qube, self).__init__(parent, *args, **kwargs)
 
 	def buildBox(self):
 		self._log.debug('')
 		super(Box_Qube, self).buildBox()
-		import qshot.ui.sidebar_shot_qube_ui as ui
+		import qshot.ui.sidebar_shot_qube_ui as ui # avoid circular import
 
-		Frame = QtGui.QWidget()
-		self.mainLayout.addWidget(Frame)
+		self.mainWidget = QtGui.QWidget()
+		self.mainLayout.addWidget(self.mainWidget)
 		gui = self.gui = ui.Ui_Form()
-		gui.setupUi(Frame)
+		gui.setupUi(self.mainWidget)
 
 		for name, widget in gui.__dict__.items():
 			if name.startswith('w_'):
@@ -66,11 +58,10 @@ class Box_Qube(sidebar_box2.Box2):
 		for b in self.statusButtons():
 			b.toggleAll.connect(lambda x: self.toggleAllStatusButtons(x))
 
-		# A couple of differences between boxes in Render and Shot page
+		# Only shotpage has rendertype combo
 		if self.config_page['page_type']=='Shot':
 			[w.hide() for w in (gui.w_limit, gui.w_enable_limit, gui.limitLabel, gui.limitLine)]
 			self.fillRenderTypeCombo()
-			self.gui.w_rendertype.view().setMinimumHeight(200)
 		else:
 			gui.w_enable_date_search.setChecked(False)
 			gui.rendertype_label.hide()
@@ -78,20 +69,34 @@ class Box_Qube(sidebar_box2.Box2):
 			gui.line.hide()
 
 	def fillRenderTypeCombo(self, refresh=False):
-		renderTypes = self._getRenderTypesFromDb(refresh)
 		self.gui.w_rendertype.clear()
-		types = [''] + self._renderCategories + [''] + renderTypes
-		for name in types:
-			self.gui.w_rendertype.addItem(name)
+		for item in renderpage.BASIC_RENDERTYPE_FILTERS:
+			self.gui.w_rendertype.addItem(item['code'])
+		self.gui.w_rendertype.hide()
+		# ----------------------------------------------------------------------
+		# disgusting mess:
+		self.gui.w_rendertype.clear()
+		items = renderpage.BASIC_RENDERTYPE_FILTERS
 
-	def _getRenderTypesFromDb(self, refresh=False):
-		if self._renderTypes is None or refresh:
-			data = qshot.api.execute('SELECT rendertype FROM renderjob WHERE project_id=%i '
-			                         %  self.config_page['project']['id'])
-			self._renderTypes = sorted(set([x['rendertype']
-			                                for x in data if x['rendertype']
-			                                and x['rendertype'] not in ('qshot', 'movie','turnaround')]))
-		return self._renderTypes
+		items2 = []
+		for it in items:
+			it = it.copy()
+			it['name'] = it['code']
+			items2.append(it)
+
+		# Hackety hop
+		gui = self.gui
+		gui.w_rendertype_old = gui.w_rendertype
+		#gui.w_rendertype_old.hide().hide()
+		# hackadoodle
+		import qshot.gui.widgets.statusCombo as statusCombo
+		combo = QtGui.QComboBox(self)
+		combo.setObjectName(self.objectName()+'/RenderTypeCombo')
+		combo.currentIndexChanged.connect(self.onChanged)
+		for it in items2:
+			combo.addItem(it['code'])
+		gui.w_rendertype = combo
+		gui.horizontalLayout_2.insertWidget(3, combo)
 
 	def getGuiValues(self):
 		return scratch.getQubeGuiValues(self)
@@ -112,10 +117,14 @@ class Box_Qube(sidebar_box2.Box2):
 		return self.getBoxFilters('has_filters') != {}
 
 	def _getSettingsData(self):
-		return self.getGuiValues()
+		data = self.getGuiValues()
+		data['version'] = '2019-05'
+		return data
 
 	def appPrefs_boxApplyState(self, blockSignals=True):
 		prefs = self._appPrefsPassToBox
+		if not prefs.pop('_version', None) == '2019-05':
+			return {'version': '2019-05'}
 
 		##self.gui.w_filter_by_status.setChecked(prefs.get('_filter_by_status',False))
 		for k in ('rendertype', 'date_action', 'date_what', 'date_when'):
@@ -148,7 +157,6 @@ class Box_Qube(sidebar_box2.Box2):
 		                    'status_failed', 'status_pending', 'status_running']]
 
 	def toggleAllStatusButtons(self, checked, blockSignals=False):
-		print 'toggleAllStatusButtons', checked
 		for b in self.statusButtons():
 			b.setChecked(checked)
 		if not blockSignals:

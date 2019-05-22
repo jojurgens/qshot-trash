@@ -12,8 +12,6 @@ import pprint
 import qshot
 import qshot.qt.qthelpers as qth
 
-
-
 def getQubeGuiValues(self):
 	values = {}
 	for name, widget in self.gui.__dict__.items():
@@ -29,12 +27,20 @@ def getQubeGuiValues(self):
 	values['_filter_by_status'] = any([getattr(self.gui, w).isChecked()
                                            for w in ['w_status_complete', 'w_status_failed',
                                                      'w_status_pending', 'w_status_running']])
-	if not self.gui.w_rendertype.isVisible():
+	# Only shotpage has rendertype combo
+	if self.config_page['page_type']=='Render':
 		values['rendertype'] = ''
 
 	return values
 
 def getQubeFilters(self, values):
+	# **************************************************************************
+	# FIXME: We have Qube filtering stuff in both
+	# C:\qvisten_pipeline\qshot-dev\qshot\entities\shot\page\shot_sidebar_scratch.py
+	# C:\qvisten_pipeline\qshot-dev\qshot\entities\render\page\scratch.py
+	# render.page.scratch.getfuckingQubeFilters calls shot_sidebar_scratch.getQubeFilters,
+	# but there is someoverlap.
+	# **************************************************************************
 	statuses = []
 	filters = [['project_id', 'is', self.config_page['project']['id']]]
 	OP, COND = 'operator', 'conditions'
@@ -56,48 +62,7 @@ def getQubeFilters(self, values):
 	if values['status_complete']:
 		statuses.append('complete')
 
-	# https://github.com/qvistenanimation/qshot/issues/43
-	# API query builder fails if FIRST entry in a condition is another
-	# condition, and the subsequent entries are simple filters. It works when
-	# putting a simple filter before the condition (as we do above with project_id).
-##	if 'completed' in statuses:#==['complete']:
-##		# pil of bugs here: Test soon
-####		cond = {OP: 'any',
-####	            COND:[{OP: 'all',
-####	                   COND: [FLT(['status', 'is', 'completed']),
-####		                      # ('status_override', 'is_not', 'ignored') is probably redundant,
-####		                      # but should to do some testing with this query
-####	                          FLT(['status_override', 'is_not', 'ignored'])]},
-####		              #FLT(['status_override', 'is', 'complete'])
-####		              ]}
-##
-##		other_statuses = [x for x in statuses if x!='completed']
-##		cond = {OP: 'any',
-##	            COND:[
-##		            FLT(['status', 'is', ['completed']+other_statuses]),
-##		            FLT(['status_override', 'is', 'completed'])
-##		        ]
-##		    }
-##
-##		filters.append(cond)
-##		filters.append(FLT(['status_override', 'is_not', 'ignored']))
-##	elif statuses:
-	# kutoppen: q012.0_s003.0 - main v001 (ass, raymond) 192923
 	if statuses:
-##		statusclauses = []
-##		for stat in statuses:
-##			statusclauses.extend([
-##			    {'conditions': [['status', 'is', stat],
-##			                    ['status_override','is','']],
-##			     'operator': 'all'},
-##			    {'conditions': [['status_override','is',stat]],
-##			                      'operator': 'any'}])
-####			statusclauses.append({'conditions': [['status_override','is',stat]],
-####			                      'operator': 'any'})
-####			statusclauses.append([['status_override','is',stat]])
-##
-##		filters.append({'conditions': statusclauses,
-##		                 'operator': 'any'})
 		filters.append({
 		    'conditions': [{
 		        'conditions': [['status', 'is', statuses],
@@ -108,10 +73,6 @@ def getQubeFilters(self, values):
 		        'operator': 'all'}],
 		    'operator': 'any'
 		})
-		if qshot.debug.PRINTING.sb_getQubeFilters:
-			print '='*100
-			pprint.pprint(filters)
-			print '.'*100
 
 	if statuses and values['enable_date_search']:
 		date = values['date']
@@ -131,31 +92,32 @@ def getQubeFilters(self, values):
 			filters.append([column, operator, values['date']])
 
 	if len(filters) > 1:
-		if values['rendertype'] == 'Render (all)':
-			filters.append(['rendertype', 'startswith', ['render']])
-
-		elif values['rendertype'] == 'Render (main)':
-			filters.append(['rendertype', 'is', 'render_main'])
-
-		elif values['rendertype'] == 'Render (stills)':
-			filters.append(['rendertype', 'is', 'render_still'])
-
-		elif values['rendertype'] == 'Render (misc layers)':
-			filters.append(['rendertype', 'startswith', ['render']],
-			               ['rendertype', 'is_not', ['render_main',
-			                                         'render_preview',
-			                                         'render_still']])
-
-		elif values['rendertype'] == 'Render (preview)':
+		rendertype = values['rendertype']
+		if rendertype == 'All':
+			pass
+		elif rendertype == 'Arnold':
+			filters.append(['rendertype', 'startswith', 'render'])
+		elif rendertype == 'Full Render':
+			filters.extend([['rendertype', 'is_not', ['render_still',
+			                                          'render_preview']],
+			                ['rendertype', 'startswith', ['render']]])
+		elif rendertype == 'Preview Render':
 			filters.append(['rendertype', 'is', 'render_preview'])
+		elif rendertype == 'Stills':
+			filters.append(['rendertype', 'is', 'render_still'])
+		elif rendertype=='Houdini':
+			filters.append(['rendertype', 'is', ['houdini',
+			                                     'houdini_cloth','hair_sim']])
+		elif rendertype=='Nuke':
+			filters.append(['rendertype', 'is', 'nuke'])
+		elif rendertype=='Ass':
+			filters.append(['rendertype', 'is', 'ass'])
 
-		elif values['rendertype']:
-			filters.append(['rendertype', 'is', values['rendertype']])
+	if qshot.debug.PRINTING.sb_getQubeFilters:
 		import pprint
 		print('='*100)
 		pprint.pprint(conditions)
-		return conditions
-	return {}
+	return conditions
 
 def qubeSetEnabledWidgets(self):
 ##	def clickedCompletedButton(*x):

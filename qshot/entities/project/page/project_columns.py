@@ -43,33 +43,33 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                                                             'lineBreaks': False}),
 
 
-##			('crew_director',     'Director',      'str',    True,  {'hidden': True, 'columnGroup': 'Crew'}),
-##			('crew_producer',     'Producer',      'str',    True,  {'hidden': True, 'columnGroup': 'Crew'}),
-##			('crew_production_manager','Prod Mngr','str',    True,  {'hidden': True, 'columnGroup': 'Crew'}),
-##			('crew_art_director', 'Art Director',  'str',    True,  {'hidden': True, 'columnGroup': 'Crew'}),
-			('credits',           'Art Director',  'str',    True,  {'hidden': True,
-		                                                             'lineBreaks': True,
-		                                                             'columnGroup': 'Crew'}),
+			##('crew_director',     'Director',      'str',    True,  {'hidden': True, 'columnGroup': 'Crew'}),
+			##('crew_producer',     'Producer',      'str',    True,  {'hidden': True, 'columnGroup': 'Crew'}),
+			##('crew_production_manager','Prod Mngr','str',    True,  {'hidden': True, 'columnGroup': 'Crew'}),
+			##('crew_art_director', 'Art Director',  'str',    True,  {'hidden': True, 'columnGroup': 'Crew'}),
+			##('credits',           'Art Director',  'str',    True,  {'hidden': True,
+		    ##                                                         'lineBreaks': True,
+		    ##                                                         'columnGroup': 'Crew'}),
+            ##
+			##('start_date',        '',            'date',      False, {'hidden': True}),
+			##('due_date',          'Deadline',    'date',      False, {'hidden': True}),
 
-			('start_date',        '',            'date',      False, {'hidden': True}),
-			('due_date',          'Deadline',    'date',      False, {'hidden': True}),
+			##('youtube',           '',            'str',      True,  {'hidden': True}),
+			##('vimeo',             '',            'str',      True,  {'hidden': True}),
 
-			('youtube',           '',            'str',      True,  {'hidden': True}),
-			('vimeo',             '',            'str',      True,  {'hidden': True}),
-
-##		    ('size',              'File Size',   'int',      True,  {'columnGroup': 'Files',
-##		                                                             'cellClass': project_cell.ProjectFileSizeCell}),
-
-##		    ('file_count',        'File Count',  'int',      True,  {'columnGroup': 'Files',
-##		                                                             'cellClass': project_cell.ProjectFileCountCell}),
-##		    ('tape',              '',            'str',      True,  {'columnGroup': 'Files'}),
+		    ##('size',              'File Size',   'int',      True,  {'columnGroup': 'Files',
+		    ##                                                         'cellClass': ProjectFileSizeCell}),
+            ##
+		    ##('file_count',        'File Count',  'int',      True,  {'columnGroup': 'Files',
+		    ##                                                         'cellClass': ProjectFileCountCell}),
+		    ##('tape',              '',            'str',      True,  {'columnGroup': 'Files'}),
 		    ('path_root',         '',            'str',      True,  {'wordwrap':True, 'columnGroup': 'Files'}),
 			('path_movie',        '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
 			('path_online',       '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
 			('path_offline',      '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
 
-##			('path_archive',       '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
-##			('path_tape',          '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
+			('path_archive',       '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
+			##('path_tape',          '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
 
 			('path_root_exists',  '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
 			('path_movie_exists', '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
@@ -78,7 +78,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			#('_thumbnail_source_exists','',   'bool',     False,    {'hidden': True, 'private':not IS_DEV}),
 
 
-			('online_verified','',               'bool',     True,     {'hidden': True, 'columnGroup': 'Files'}),
+			##('online_verified','',               'bool',     True,     {'hidden': True, 'columnGroup': 'Files'}),
 			('count_sequence', 'Sequence Count', 'int',      False,    {'hidden':True, 'width': 30}),
 			('count_shot',     'Shot Count',     'int',      False,    {'hidden':True, 'width': 30}),
 			('count_task',     'Task Count',     'int',      False,    {'width': 30}),

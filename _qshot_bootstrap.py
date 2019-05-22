@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime
 
-__version__ = '3.0-beta48f'
+__version__ = '3.0-beta49a'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta48f'
 __previous_version__ = '3.0-beta42c'
@@ -28,9 +28,6 @@ if 'qshot-dev' in __file__.lower():
 	__qscripts_version__ = 'dev'
 
 # =============================================================================
-# Logging settings - most of this is set up by qshot.loggers2, but there are a
-# few things we want to do as early as possible in the application lifecycle
-STDOUT_TO_LOGGING = False
 
 # If running from a pyw file, disable stdout, as this can sometimes cause
 # 'Bad File Descriptor' errors.
@@ -117,7 +114,11 @@ def background_import():
 		_BACKGROUND_IMPORTS = True
 		return thread
 
-def setup_logging(level=0):
+def setup_logging(level=0,
+                  add_socket_handler = False,
+                  add_stdout_handler = False,
+                  stdout_to_logger = False,
+                  format_template = ''):
 	# Start logging as early as possible
 	if not level:
 		args = parse_args()
@@ -126,12 +127,20 @@ def setup_logging(level=0):
 	if level:
 		loggers2.getLogger('').setLevel(level)
 		loggers2.QSHOT_LOGGER.setLevel(level)
-		loggers2.addSocketHandler()
-		if STDOUT_TO_LOGGING:
-			# Redirect printing to logger
-			PRINTLOGGER = loggers2.getLogger('qshot.PRINT')
+
+		if add_socket_handler:
+			loggers2.addSocketHandler()
+
+		if stdout_to_logger:
+			# Redirect printing to logger - this is mainly to help us locate
+			# print statements we can\t find the source of
 			sys._original_sys_stdout = sys.stdout
-			sys.stdout = PRINTLOGGER
+			sys.stdout = loggers2.getLogger('qshot.PRINT')
+
+		if add_stdout_handler:
+			loggers2.addStdoutHandler(logger='qshot',
+			                          format_template = format_template or loggers2._FORMATTING_TEMPLATE)
+
 	loggers2.QSHOT_LOGGER.critical('CLEAR_LOG')
 	return level
 

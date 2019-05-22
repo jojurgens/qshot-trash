@@ -22,13 +22,21 @@ def make_condition(clauses):
 	return {}
 
 def getfuckingQubeFilters(self, caller='', resolveShots=None):
-	filters = self.get_standard_filters(caller)
-	if filters.pop('custom_search_filter', None):
+	# **************************************************************************
+	# FIXME: We have Qube filtering stuff in both
+	# C:\qvisten_pipeline\qshot-dev\qshot\entities\shot\page\shot_sidebar_scratch.py
+	# C:\qvisten_pipeline\qshot-dev\qshot\entities\render\page\scratch.py
+	# render.page.scratch.getfuckingQubeFilters calls shot_sidebar_scratch.getQubeFilters,
+	# but there is someoverlap.
+	# **************************************************************************
+	standardFilters = self.get_standard_filters(caller)
+	if standardFilters.pop('custom_search_filter', None):
+		qshot.RAISE_HELL('get_standard_filters')
 		return filters
-	conditions = {
-	        'operator': 'all',
-	        'conditions':  [['rendertype', 'is_not', 'qshot']]}
-
+	if standardFilters:
+		qshot.RAISE_HELL('get_standard_filters')
+	# --------------------------------------------------------------------------
+	filters = []
 	sequences = self.boxes['seqlist'].content.selectedEntities()
 	if sequences:
 		if resolveShots:
@@ -48,29 +56,38 @@ def getfuckingQubeFilters(self, caller='', resolveShots=None):
 			# What the hell is this. We only resolve seq ids when called from
 			# LoadManager, but this method is called by others as well. Not sure
 			shot_ids = [0]
-		conditions['conditions'].extend(['shot_id', 'is', shot_ids])
+		filters.extend(['shot_id', 'is', shot_ids])
 
 	qbfilters = self.boxes['qube'].getBoxFilters()
 	if qbfilters:
-		conditions['conditions'].extend(qbfilters['conditions'])
+		filters.extend(qbfilters['conditions'])
 
 	rbox = self.boxes['rendertype']
-	rendertypes = [x.text() for x in rbox.listWidget.selectedItems()]
-	if rendertypes==['* All Renders']:
-		types = [r for r in self.renderTypes if r.startswith('render')]
-		conditions['conditions'].append(['rendertype', 'is', types])
-	elif rendertypes==['* All Full Renders']:
+	selectedTypes = rbox.listWidget.selectedShitBang()
+	selectedTypeCodes = [x['code'] for x in selectedTypes]
+
+	if selectedTypeCodes==['* All Renders']:
+		types = [r['code'] for r in self.renderTypes if r.startswith('render')]
+		filters.append(['rendertype', 'is', types])
+	elif selectedTypeCodes==['* All Full Renders']:
 		types = [r['code'] for r in self.renderTypes
 		         if r['code'].startswith('render')
 		         and r['code'] not in ('render_preview', 'render_still',
 		                               'render_test', 'render_main')]
-		conditions['conditions'].append(['rendertype', 'is', types])
-	elif rendertypes:
-		conditions['conditions'].append(['rendertype','is',rendertypes])
-	if conditions['conditions']:
-		project_id = self.config_page['project']['id']
-		conditions['conditions'].append(['project_id', 'is', project_id])
-		return  conditions
+		filters.append(['rendertype', 'is', types])
+	elif selectedTypeCodes:
+		filters.append(['rendertype','is',selectedTypeCodes])
+
+	if filters:
+		if 'qshot' not in selectedTypeCodes:
+			filters.append(['rendertype', 'is_not', 'qshot'])
+		pid = self.config_page['project']['id']
+		if ['project_id', 'is', pid] not in filters:
+			filters.append(['project_id', 'is', pid])
+
+		return {
+		    'operator': 'all',
+		    'conditions':  filters}
 	else:
 		return {}
 

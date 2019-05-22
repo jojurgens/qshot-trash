@@ -513,7 +513,8 @@ class CustomSearchWidget(QtGui.QWidget):
 def _demo(sidebar_class, config_page, launch=True, exec_=True, **kwargs):
 	import pprint
 	import qshot
-	from qshot.qt import QtGui
+	import qshot.icons2 as qicons
+	from qshot.qt import QtGui, set_windows_app_id
 	from qshot.qt.widgets.lineEdit import ClearableLineEdit
 	from qshot.qt.style import applyQshotStyle
 	import qshot.lib.debug
@@ -532,6 +533,9 @@ def _demo(sidebar_class, config_page, launch=True, exec_=True, **kwargs):
 		def __init__(self, parent):
 			super(DemoWindow, self).__init__(parent)
 			self.resize(300, 900)
+			set_windows_app_id('SideBarDemoWindow')
+			self.setWindowTitle('SideBarDemoWindow')
+			self.setWindowIcon(qicons.qvisten.qvistenBlue.QIcon)
 
 		def setupUi(self):
 			widget = QtGui.QWidget()

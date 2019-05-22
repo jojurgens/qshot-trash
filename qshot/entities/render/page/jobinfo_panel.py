@@ -20,7 +20,7 @@ class JobInfoPanel(tabpanel.PagePanel):
 	def loadPanel(self, parentPageData, secretArg=''):
 		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		self._log.nag('')
-		self.content.loadPanel(parentPageData, secretArg='deadDodo')
+		self.content.loadPanel(parentPageData, secretArg='strutsetryne')
 
 
 class JobInfoWidget(QtGui.QWidget):

@@ -248,14 +248,6 @@ class TabConfig(splitTabManager.SplitTabManager):
 		              'icon': 'qicons.apps.qube_grey',
 		              'trf_hello': '5st3a'}])
 
-		tabs.append(['QubeZabbixTab',
-                     {'class': qubetab.ZabbixTab,
-                      'trf_pageType': 'Zabbix',
-                      'code': 'Zabbix',
-                      'title': 'Zabbix',
-                      'icon': 'qicons.apps.qube_grey',
-		              'trf_hello': '4ha1a'}])
-
 
 	def _addWhateverTab(self):
 		pass
@@ -282,7 +274,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 				          'icon': 'qicons.logos.qube_artistview',
 			              'trf_hello': '96er9'}])
 
-		if self._pageType == 'Qube':
+		if self._pageType in  ('Qube', 'Render'):
 			TABS.append(['Kuk', self._addQubeTab])
 
 		if pageConfig.get(c.HAS_NOTES):

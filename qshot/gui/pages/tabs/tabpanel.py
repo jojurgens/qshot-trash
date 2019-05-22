@@ -146,7 +146,7 @@ class PagePanel(stateful2.StatefulSplitter):
 		if self._page_type == 'PublishEvent':
 			# goddamn hack - just import explicitely when using custom module locations
 			import qshot.apps.published.publishevents_panel as page_module
-		elif self._page_type in  ('QubeFramesTab','Zabbix'):
+		elif self._page_type == 'QubeFramesTab':
 			# goddamn hack - just import explicitely when using custom module locations
 			import qshot.entities.qube.page.qube_frames_tab as page_module
 		else:

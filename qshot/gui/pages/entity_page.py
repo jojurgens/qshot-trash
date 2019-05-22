@@ -114,26 +114,21 @@ class LoadManager(object):
 		self.page.afterGridSelectionChangedSlot(rows)
 
 	def loadSubtabs(self, rows):
-		self._loadlog.debug('call load on subtabs')
-		if self.page.sub_tabs is None:
-			return
-		if not rows:
-			self._loadlog.debug('call clear on subtabs')
-			self.page.sub_tabs.clearTabs()
+		if self.page.sub_tabs:
+			if not rows:
+				self._loadlog.debug('call clear on subtabs')
+				self.page.sub_tabs.clearTabs()
 
-			if self.page.rightPane:
-				self.page.rightPane.clearTabs()
-			return
+				if self.page.rightPane:
+					self.page.rightPane.clearTabs()
+				return
 
-##		if 'sourcedata' in rows[0]:
-##			self._loadlog.debug('Cancel load on subtabs - no rows')
-##			rows = [r.sourcedata for r in rows]
-
-		if not self.page.GUI.isSubTab() and self.page.sub_tabs:
-			self.page.sub_tabs.clearTabs()
-			self.page.sub_tabs.loadVisibleTabs(rows)
+			if not self.page.GUI.isSubTab():
+				self.page.sub_tabs.clearTabs()
+				self.page.sub_tabs.loadVisibleTabs(rows)
 
 		if self.page.rightPane:
+			self._loadlog.debug('call load on rightPane')
 			self.page.rightPane.loadVisibleTabs(rows)
 
 	def loadRightPane(self, sourcedata): # from 2.7 - not in use here yet

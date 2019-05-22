@@ -1,4 +1,23 @@
-﻿**TaskStatus**
+﻿qshot
+=====
+
+The pipeline that ate Tokyo
+
+
+3.0 beta 47
+================
+
+**3.0-beta47f** (2019-04-24)
+* Fixed stupid bug that broke closing notes
+
+**3.0-beta47f** (2019-04-23)
+  * Deleted old loggers.py
+  * Bunch of PySide2/Maya fixes
+  * Context fixes
+
+**3.0-beta47e** (2019-04-16)
+
+**TaskStatus**
   * TaskStatus window works with Sabeltann, Knutsen
   * Signals from TaskStatus gui to Qshot gui - set task status filters
   * Load Elias db snapshots from qfile01/qarchive02
@@ -8,9 +27,12 @@
   * Fix grid selection
   * Option to not show details/history panel on TaskStatus shot tabs
   * Moved old task_status into new package as gui_asset.py
+  * Use same task steps on Knutsen2 as on Sabeltann; added sequence steps
 
 **Gui**
   * SideBar SeqList - menu for selecting by seq type
+  * Delete/rename PageSet tabs
+  * DialogManager
   * Cleanup subtab `loadPanel()` methods - all take parentPageData as argument
   * Cleanup subtabs `loadVisibleTabs()` - avoid new loads all the time. Simplified args
   * Paint unknown statuses, without text offset
@@ -19,9 +41,12 @@
   * Fix sorting of TaskStepColumn - Confusing ordering/weights for steps with same name on different entity types (for example anim on Take and Shot)
   * Auditing columns, nicely formatted thumbnail data column
   * Thumbnail id subfolders
-* Merged multiple functions for adding data to versions (paths, html summary data, parent shots etc)
-* Restored tabtabtab Completer
-* Removed experimental Qload subtab. It's suuper crashy
+  * Merged multiple functions for adding data to versions (paths, html summary data, parent shots etc)
+  * Restored tabtabtab Completer
+  * Removed experimental Qload subtab. It's suuper crashy
+  * Set context on page; use entity.project on Context if project not passed
+  * Clean signals - removed `somethingHappened`; PageSet emits signals from subpages
+  * Deleted switch between new and old style `Page.__init__` - _refactor_page_constructor
 
 **Qube/render**
   * More efficient version/render sync
@@ -39,6 +64,7 @@
   * Removed Version._id_passes
   * Added `Sequence.sequence_type`
   * Deleted `api.version.get_path()` - only use projectpaths.version_path
+  * Repair config_page.py
 
 **Maya fixes**
   * Merge Maya branch into dev (3.0-Maya-beta15)
@@ -228,27 +254,18 @@ EDITORIAL BRANCH
 * qshot.STORAGE
 
 
-
-
-
-
-
-
-
-
-
-
-
 2.7.7
 ================
 February 2019
 
+* Avoid errors on Qube Qshot jobs - Qube Job query requesting for subjob/work details is required to explicitly provide job IDs
 * Submit slap comp command
 * Much improved copy rowdata, with gui
 * Added some widgets - radioButton, TextBrowser, DialogButtonBox
 * Add Qube id to version when avilable as env var (script run by Qube postflight)
 * Shot/Nuke menu support multiple selected shots
 * Purge frames cleaning - purging to qfile02
+* Support comp in output folder on kongsberg etc
 
 3.0 beta 45
 ==================================================

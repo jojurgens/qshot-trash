@@ -1,37 +1,40 @@
 import sys, time
 # ------------------------------------------------------------------------------
 # set sys.path
-import os, imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
+if __name__=='__main__':
+	import os, imp
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+	startup.startup()
+	del imp, startup
+
+	import _qshot_bootstrap
+	#_qshot_bootstrap.STDOUT_TO_LOGGING = True
+	_qshot_bootstrap.setup_logging(level=10,
+	                               add_socket_handler=True,
+	                               add_stdout_handler=True,
+	                               format_template='%(levelname)6s: %(funcName)s: %(message)s')
+
+	if 'qshot-dev' in __file__:
+		try:
+			import qshot.lib.debug as debug
+			debug.wing()
+		except:
+			pass
+	##else:
+	##	qshot.attach_rollbar(swallow_stdout=False)
+
 # ------------------------------------------------------------------------------
-os.environ['QSHOT_LOGGING'] = '1'
-import qshot
-from qshot.api._base import resolve
 import qshot.sql.model as m
 import qshot.entities.version.scan_folders4 as scan
-import qshot.config as CONFIG
 import qshot.thumbnail as thumbnail_party
 
-from qshot.loggers2 import getLogger, getLogName
-_LOGNAME = getLogName(__file__)
-LOG = getLogger(_LOGNAME)
+import qshot.loggers2 as loggers
+LOG = loggers.getLogger(__name__)
 
 
-import logging
-ch = logging.StreamHandler(sys.stdout)
-ch.setLevel(logging.INFO)
-#formatter = logging.Formatter('%(levelname)s %(funcName)s/%(lineno)d - %(message)s')
-formatter = logging.Formatter('%(funcName)s: %(message)s')
-ch.setFormatter(formatter)
-logging.getLogger().addHandler(ch)
-
-
-#import qshot.cleanup as cleanup
 TM = time.time()
 DO_SCAN = True
 DO_THUMBNAILS = True
@@ -75,21 +78,11 @@ def main(projects, steps=None, shotnames=None,
 
 
 if __name__=='__main__':
-	## sys.argv = sabeltann comp q033.0_s001.0
 	print '"' + '"'.join(sys.argv) + '"'
 	print '-' * 100
 	args = sys.argv
 	print '"' + '" "'.join(sys.argv) + '"'
 	print '-' * 100
-
-	if 'qshot-dev' in __file__:
-		try:
-			import qshot.lib.debug as debug
-			debug.wing()
-		except:
-			pass
-	##else:
-	##	qshot.attach_rollbar(swallow_stdout=False)
 
 	tm = time.time()
 	metadata = None
@@ -118,10 +111,6 @@ if __name__=='__main__':
 	shotnames = shots.replace(' ','').split(',')
 	if shotnames == ['']:
 		shotnames = []
-
-	# Hackfix for bug in Qube qshot jobs 2018-02
-	if projects==['kutoppen'] and steps==['render'] and len(shotnames)==1:
-		steps = ['render','preview']
 
 	if metadata and len(shotnames)>1:
 		print 'WARNING: Metadata shouldnt be passsed with multiple shots'

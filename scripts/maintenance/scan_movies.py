@@ -19,7 +19,7 @@ if __name__=='__main__':
 		if len(sys.argv)>2:
 			steps = sys.argv[2].split(',')
 		else:
-			steps = ['layout', 'block', 'anim', 'outout_cache', 'render', 'comp']
+			steps = ['layout', 'block', 'anim', 'output_cache', 'render', 'comp']
 
 		api.movie.scan_movies(projectname, steps)
 		MOVIES = Movie.query().filter(or_(Movie._info==None,
@@ -28,9 +28,14 @@ if __name__=='__main__':
 	                                Movie.projectname==projectname).all()
 
 	else:
-		for prj in ('sabeltann', 'knutsen2', 'knerten5'):
+		#for prj in ('sabeltann', 'knutsen2', 'knerten5'):
+		for prj in ('knerten5',):
 			tm = time.time()
-			api.movie.scan_movies('knutsen2',  ['layout', 'block', 'anim', 'output_cache', 'render', 'comp'])
+			if prj=='knerten5':
+				steps = ['shoot', 'track', 'setup', 'block', 'anim', 'output_cache', 'render', 'comp']
+			else:
+				steps = ['layout', 'block', 'anim', 'output_cache', 'render', 'comp']
+			api.movie.scan_movies(prj,  steps)
 
 			MOVIES = Movie.query().filter(or_(Movie._info==None,
 				                              Movie._info=='',

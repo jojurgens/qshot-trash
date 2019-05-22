@@ -359,6 +359,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		for y, step in enumerate(steps):
 			if step in ('animatic','resize','denoise','offline'):
 				continue
+			if 'knerten' in projectname and step in ('editorial','shoot','layout'):
+				continue
 			i += 1
 			width = 66
 			if (projectname=='knutsen' and step=='block')\

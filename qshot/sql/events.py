@@ -44,7 +44,7 @@ import qshot
 
 import _sqlalchemy_imports as sq
 from base import DeclarativeBase, RequiredFieldMissing
-from events_record import EventLog
+from qshot.sql.events_record import EventLog, DISABLE_META_COLUMN
 
 if qshot.database_config.sqlite:
 	NO_EVENTS2 = not qshot.database_config._sqlite_events
@@ -467,7 +467,8 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 		new_value = entity.validate_value('', new_value)
 
 	username, user = get_user()
-
+	if meta and DISABLE_META_COLUMN:
+		qshot.RAISE_HELL('meta')
 	meta = meta or {}
 	#old_value = getattr(entity, attribute_name)
 	if isinstance(old_value, str):
@@ -479,19 +480,20 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 	else:
 		ent_name = entity.code
 
-	meta.update({
-		'old_value': old_value,
-		'new_value': new_value
-	})
+	if not DISABLE_META_COLUMN:
+		# 2019-05-14: Don't store meta on EventLog record- it just takes up a lot
+		# of db space If we want to implement undo or something in the future, casting
+		# old/new_value back to proper type should work just fine ho hey
+		meta.update({
+			'old_value': old_value,
+			'new_value': new_value
+		})
 
 	if event_type=='update':
-		if isinstance(old_value, basestring):
-			old_value = "'%s'" % old_value
-		if isinstance(new_value, basestring):
-			new_value = "'%s'" % new_value
-
+		old_value_str = ("'%s'" % old_value) if isinstance(old_value, basestring) else old_value
+		new_value_str = ("'%s'" % new_value) if isinstance(new_value, basestring) else new_value
 		description = (u"%(username)s changed '%(attribute_name)s' on %(entity_type)s "
-				       "'%(ent_name)s' from %(old_value)s to %(new_value)s") % locals()
+				       "'%(ent_name)s' from %(old_value_str)s to %(new_value_str)s") % locals()
 	else:
 		description = (u"%(username)s created %(entity_type)s 'ENTITY_NAME'") % locals()
 
@@ -509,9 +511,10 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 	    project_id = getattr(entity, 'project_id', None),
 		attribute_name = attribute_name,
 		old_value = old_value,
-		new_value = new_value,
-		meta = unicode(meta),
+		new_value = new_value
 	)
+	if not DISABLE_META_COLUMN:
+		args['meta'] = unicode(meta)
 
 	event =  EventLog(**args)
 	event.ENTITY = entity

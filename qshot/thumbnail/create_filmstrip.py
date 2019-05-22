@@ -133,6 +133,8 @@ class CreateThumbnailFilmstrip(object):
 		x = self._get_frames_framenums(self.create_filmstrip, self.length,
 		                               ent, self.ext, self.path)
 
+		if not self.frames:
+			self.create_filmstrip = False
 
 		if x == (0,0,0):
 			# todo: Some kind of error reporting here
@@ -167,6 +169,10 @@ class CreateThumbnailFilmstrip(object):
 					'filmstrip_framenums': self.framenums,
 					'filmstrip_created_at': datetime.datetime.now(),
 					'f-rev': qshot.__version__})
+			else:
+				for k in self.entry.keys():
+					if k.startswith('filmstrip'):
+						self.entry.pop(k)
 
 			if not lazy:
 				self.main()
@@ -306,19 +312,22 @@ class CreateThumbnailFilmstrip(object):
 				#for i in range(ent.source_in, ent.source_out+1)[0::gapsize]:
 				#	frames.append((i, (self.path % ('%04d' % i))))
 				#frames = [self.path % (i,'%s') for i in range(ent.source_in, ent.source_out+1)[0::gapsize]]
-			else:
-				try:
-					# error on Version(code='q005.0_s078.0_comp_v001', id=74279)
-					# N:\knerten4\footage\q005.0\shots\q005.0_s078.0\output_comp\v001\q005.0_s078.0_alpha_v001.%05d.%jpg
-					frames = [self.path % i
-						      for i in range(ent.source_in, ent.source_out+1)[0::gapsize]]
-					framenums = range(ent.source_in, ent.source_out+1)[0::gapsize]
-				except TypeError:
-					import qshot
-					qshot.PRINT(('ERROR $3725: Incorrectly formatted path'
-					             '\n\t{path}\n\t{ent}')
-					            .format(sep='-'*100, path=self.path, ent=self.entity))
-					return 0, 0, 0
+			else:			
+				if ent.source_in == ent.source_out:
+					gapsize, frames, framenums = 1, [], []
+				else:
+					try:
+						# error on Version(code='q005.0_s078.0_comp_v001', id=74279)
+						# N:\knerten4\footage\q005.0\shots\q005.0_s078.0\output_comp\v001\q005.0_s078.0_alpha_v001.%05d.%jpg
+						frames = [self.path % i
+							      for i in range(ent.source_in, ent.source_out+1)[0::gapsize]]
+						framenums = range(ent.source_in, ent.source_out+1)[0::gapsize]
+					except TypeError:
+						import qshot
+						qshot.PRINT(('ERROR $3725: Incorrectly formatted path'
+						             '\n\t{path}\n\t{ent}')
+						            .format(sep='-'*100, path=self.path, ent=self.entity))
+						gapsize, frames, framenums = 0, 0, 0
 		else:
 			# dont make filmstrip; not enough frames
 			frames = []

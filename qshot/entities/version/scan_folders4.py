@@ -8,14 +8,6 @@ import datetime as dt
 import socket
 import warnings
 
-if __name__=='__main__':
-	import imp
-	x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot':
-		x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-# ------------------------------------------------------------------------------
-
 import qshot
 from qshot import Path
 from qshot.sql.model import Version
@@ -26,8 +18,8 @@ import qshot.sql.model as m
 import qshot.thumbnail
 
 from qshot.loggers2 import getLogger, getLogName
-LOG = getLogger(getLogName(__file__))
-
+LOG = getLogger(__name__)
+LOG.info(__file__)
 FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png',
              'tga',  'cr2', 'nef', 'tif', 'tiff') #  todo: move to config
 
@@ -52,7 +44,6 @@ sys.stdout.flush()
 
 print(sys.argv[1:])
 
-#@_timing
 def CODE(projectname, step, shotname, path):
 	"""	Big and messy function that figures out the name, code and layer for given
 	version. This contains a lot of obsolete code from Knutsen, and needs a
@@ -67,39 +58,18 @@ def CODE(projectname, step, shotname, path):
 		code = Path(path).name
 		return code, code, ''
 
-	if projectname=='knerten4' and step=='shoot': # temp knerten4 takes hack
-		tokens = path.split('/')
-		name = '{2}_{4}'.format(*tokens)
-		return name, name, 'master' if 'master' in path else 'extra_plates'
-
 	path = Path(path)
-	#version, rendername = path.parent.stem, path.stem
 	versiondir = path.fslash.split('/')[-2]
 
-	# projectconfig NEW LAYER NAME STYLE
-	if projectname=='knerten4' and step=='shoot': # temp knerten4 takes hack
-		layer = 'master'
-		code = name # preview
-	elif projectname == 'hakkebakke':
-		# old school layer naming - pre-knutsen
-		layer = 'main'
-		if '_' in versiondir: # todo 2015-11-30: split '-v00'
-			layer = '_'.join(versiondir.split('_')[1:])
-	else:
-		layer = extract_layer_name(projectname, step, shotname, path, versiondir)
+	layer = extract_layer_name(projectname, step, shotname, path, versiondir)
 
 	if versiondir.startswith(step+'-v'):
 		code = '%s_%s' % (shotname, versiondir)
 	else:
 		code = '%s_%s_%s' % (shotname, step, versiondir)
 
-##		if layer=='main' and not versiondir[-1].isdigit()\
-##		   and not any([versiondir.endswith(x) for x in ('beauty','day')]):
-##			pr int  "%s %s %s" % (layer.upper().ljust(10),versiondir.ljust(20),code)
-
 	return versiondir, code, layer
 
-#@_timing
 def extract_layer_name(projectname, step, shotname, path, versiondir):
 	"""
 	Big and messy function that figures out the layer name for given version -
@@ -139,14 +109,6 @@ def extract_layer_name(projectname, step, shotname, path, versiondir):
 		layer = 'test'
 	elif 'part' in versiondir.lower():
 		layer = 'test'
-	elif 'xray' in versiondir.lower():
-		layer = 'xRay'
-	elif 'rgb_lights' in versiondir.lower():
-		layer = 'RGB_lights'
-	elif 'info_graphics_2' in versiondir.lower():
-		layer = 'Info_graphics_2'
-	elif 'info_graphics' in versiondir.lower():
-		layer = 'Info_graphics'
 	elif versiondir.startswith('main-fix_'):
 		layer = versiondir.split('main-')[1].split('-v')[0]
 	elif '-v'in versiondir:
@@ -156,13 +118,6 @@ def extract_layer_name(projectname, step, shotname, path, versiondir):
 	else:
 		layer = versiondir
 
-	# Only used once or twice on Knutsen:
-	for x,y in (('Vol','volume'),('old','test'),('main_v011','main'),('final','main'),
-	            ('lightElement','custom_lightElement'),('amandaPass','fix_amandaPass'),
-	            ('tankPass','fix_tankPass'), ('v002-main','main'),
-	            ('fix_tie_and_west','fix_west_and_tie')):
-		if versiondir.endswith(x):
-			layer = y
 	for x,y in (('v001','main'),):
 		if layer == x:
 			layer = y
@@ -174,7 +129,8 @@ def extract_layer_name(projectname, step, shotname, path, versiondir):
 	return layer
 
 
-# ------------------------------------------------------------------------------
+# -----------------------------------------------------------------------------
+
 class SearchShotFolder(object):
 	EMPTY_DIRS = EMPTY_DIRS
 	TOO_SHORT = TOO_SHORT
@@ -213,7 +169,6 @@ class SearchShotFolder(object):
 		                 'path_template': self.path_template,
 		                 'step':          self.step}
 
-
 	def get_renderdir(self):
 		if self.renderdir:
 			LOG.debug('Renderdir: %s' % self.renderdir)
@@ -237,13 +192,12 @@ class SearchShotFolder(object):
 					tpl = tpl.split('/{layer}-VERSION')[0]
 
 				if self.step=='preview':
-					# cheap hack, fix soon!
+					# cheap hack, fix soon! (January 19, 2018)
 					tpl = tpl.replace('/render/','/preview/')
 				self.path_template = tpl
 
 			renderdir = Path(self.path_template.replace('\\','/').split('/VERSION/')[0])
 			self.metadata['path_template'] = self.path_template
-			#if self.step == 'light': renderdir = renderdir.replace('output_render','output_light')
 
 		LOG.debug('Renderdir: %s' % renderdir)
 
@@ -264,14 +218,7 @@ class SearchShotFolder(object):
 				return None
 		else:
 			# Find children of the main render folder. This ought to be the versions
-			if self.step=='water' and self.projectname=='elias':
-				elias_water_hack = Path(r'N:\elias\output\water\{0}\shots\{1}'
-					            .format(self.seqname, self.shotname))
-				if elias_water_hack.exists():
-					render_subdirs = Path(elias_water_hack).dirs('preview*')
-				else:
-					render_subdirs = []
-			else:
+			if 1:
 				renderdir = self.get_renderdir()
 				if not renderdir:
 					return None
@@ -381,20 +328,6 @@ def	find_versions_on_disk(step,
 			          % (len(files),
 			             fileversion._fullres and len(fileversion._fullres[0].files) or 0,
 			             fileversion._proxy   and len(fileversion._proxy[0].files)   or 0)))
-
-##		check_errors = [v for v in fileversions \
-##	                    if not any([x in v.code.lower() for x in ('error','x00','test','trash')])]
-##		for v in check_errors:
-##			while '#2:Missing fullres' in v.errors and self.step in ('animatic','layout','block','anim'):
-##				v.errors.pop(v.errors.index('#2:Missing fullres'))
-
-##		# DEPRECATE? Assert fileversions are alphabetical/chronologically the same. This byust be done within each layer
-##		#versions_by_name = sorted(check_errors, key=lambda v: v.code)
-##		#versions_by_name.reverse()
-##		versions_by_date = sorted(check_errors, key=lambda v: v.dates['newest'])
-####		if versions_by_name != versions_by_date:
-####			for v in fileversions:
-####				v.errors.insert(0, '#1:Alphabetical/chronological order mismatch')
 	LOG.important('Found %i fileversions: %s'
 	              % (len(fileversions), ', '.join([Path(x.path_base).stem for x in fileversions])))
 	return fileversions, files
@@ -406,7 +339,6 @@ def get_subdir_files(subdir):
 	files = [x for x in scanner]
 	return files
 
-##@_timing
 def extract_filesystem_version(imseqs, step='',
                                metadata=None,
                                version_class=None, extract_passes=True):
@@ -464,32 +396,6 @@ def extract_filesystem_version(imseqs, step='',
 
 	return version
 
-##def _check_version_errors(version, step):
-##	"""Collect SOME of the errors on the ImSeq instance. This Is a mess"""
-##	if not version.equal_length: # all imseqs inside folder are same length
-##		# TODO: Missing frames when length mismatch
-##		version.errors.append('#1:Fullres/proxy different length')
-##
-####	if version.missing_frames:
-####		version.errors.append('#1:Missing %i frames' % len(version.missing_frames))
-##
-##	# version.overshoot tells us imseq is longer than length specified in metadata,
-##	# but that's just gonna give too many errors due to handles etc, so skip it
-####	if version.overshoot and 'animatic' not in step:
-####		version.errors.append('#2:Too many frames')
-##
-##	if version.metadata['projectname']=='hakkebakke' and step=='comp':
-##		# hakkebakke hack
-##		if 'exr' not in version.filetypes:
-##			version.errors.append('#5:Missing exr')
-##	else:
-##		# solan/pelle hack
-##		for i, e in enumerate(version.errors):
-##			if e == '#2:Missing proxy':
-##				if version.filetypes==['png']:
-##					version.errors[i] = '#5:Missing fullres'
-
-@_timing
 def extract_render_passes(imseqs):
 	"""Extract passes (beauty, zdepth, etc) from a list of image sequence"""
 	render_passes, beauty = None, None
@@ -529,25 +435,6 @@ def extract_render_passes(imseqs):
 
 	return render_passes, beauty
 
-##if __name__=='__main__':
-##	imseqs = [
-##	    {'name': 'render_v001-beauty',
-##	     'files': [('/project/render-beauty.%04d.exr' % i) for i in range(20)]},
-##	    {'name': 'render_v001-zdepth',
-##	     'files': [('/project/render-zdepth.%04d.exr' % i) for i in range(20)]},
-##	    {'name': 'render_v001-aov',
-##	     'files': [('/project/render-aov.%04d.exr' % i) for i in range(20)]},
-##	]
-##	render_passes, beauty = extract_render_passes(imseqs)
-##	assert len(render_passes)==2
-##	assert len(beauty)==1
-
-
-##		# TODO: Total change how to set path_root, path_full. Just chipping off drive is meaningless
-##		v.path_root, v.path_base = path_rot_hackySchmacky(v.path_root, v.path_base)
-
-
-##@_timing
 def _make_path_relative(projectdir, path_full):
 	path_root = projectdir
 	path_full = path_full.replace('\\','/')
@@ -566,7 +453,6 @@ def _make_path_relative(projectdir, path_full):
 		path_base = path_base.replace('.'+ext, '.%s')
 	return path_root, path_base
 
-RENAME_VERSIONS = False
 @_timing
 def save_versions(projectdir,
                   versions_on_disk,
@@ -582,13 +468,7 @@ def save_versions(projectdir,
                   master = False,
                   commit = True,
                   isDragNDropHack = False):
-	# pr int '\n'.join(v.path_full for v in versions_on_disk)
 	args = locals().copy()
-
-
-##	LOG.info(u'save_versions(**'+unicode(locals())+')',
-##          error_text='save_versions(**UNICODE ERROR)',
-##          flush=True)
 
 	db_versions_new = []
 	db_versions_updated = []
@@ -651,16 +531,6 @@ def save_versions(projectdir,
 				Version.session.add(db_version)
 		else:
 			LOG.important('Update version %s' % db_version)
-			if RENAME_VERSIONS \
-			   and any([x in db_version.code for x in ('assetsim', 'clothsim', 'hairsim')]):
-				name, code, layer = CODE(v.metadata['projectname'], step,
-				                         v.metadata['shotname'], v.path_base)
-				db_version.code = code
-
-			# solan 5k version name fix
-			if '5k' in db_version.code and '5k' not in v.path_base:
-				db_version.code = db_version.code.replace('_5k','')
-
 			db_version.__NEW__ = False
 			db_versions_updated.append(db_version)
 
@@ -727,7 +597,7 @@ def save_versions(projectdir,
 				db_version.oldest = v.dates['oldest']
 				UPDATES.append(('oldest', v.dates['oldest']))
 
-		if 'solan2' not in v.path_base:
+		if 1:
 			if v.render_passes:
 				passes = ','.join(sorted(v.render_passes.keys()))
 			else:
@@ -777,21 +647,7 @@ def save_versions(projectdir,
 
 	return db_versions_new, db_versions_updated
 
-@_timing
 def set_master(versions, step, take=None, commit=False):
-	if step=='water': # project specific hack - elias
-		layers_high = sorted([v for v in versions if v.layer=='preview_high'])
-		layers_low  = sorted([v for v in versions if v.layer=='preview_low'])
-		for v in layers_high:
-			v.master = False
-		for v in layers_low:
-			v.master = False
-		if layers_high:
-			layers_high[-1].master = True
-		elif layers_low:
-			layers_low[-1].master = True
-		return
-
 	shot_ids = [v.shot_id for v in versions]
 	shot_ids = [v.shot_id for v in versions if v.shot_id is not None]
 	if len(set(shot_ids)) > 1:
@@ -812,13 +668,6 @@ def set_master(versions, step, take=None, commit=False):
 			for v in extra_layers:
 				LOG.info('set_master: Version is master, but is not master layer: %s' % v)
 				v.master = False
-
-##		real_versions = [v for v in main_versions
-##		                 if v.status not in exclude]
-##		if real_versions and not real_versions[0].master:
-##			LOG.info 'Last not master',v
-##			v
-##		del(real_versions)
 
 		if all([v.status in ('purge','purged','omt','missing') for v in main_versions])\
 		   and not any([v.master for v in main_versions]):
@@ -854,7 +703,6 @@ def set_master(versions, step, take=None, commit=False):
 	else:
 		if versions[0].project.technique.lower() == 'stop motion' and take:
 			# Always set master version to the main take.
-			# Bug on solan3/q001.0_s004.7: anim2 was main but omitted
 			try:
 				versions[0].master = take.main
 			except:
@@ -869,8 +717,6 @@ def set_master(versions, step, take=None, commit=False):
 	if commit:
 		Version.commit()
 
-
-
 @_timing
 def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=None):
 	# find given project in db
@@ -882,7 +728,6 @@ def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=Non
 		shotnames = []
 
 	# find ALL versions belonging to project. TODO: Restrict to given shots
-
 	db_versions = m.Version.query().filter(m.Version.project==project,
 	                                       m.Version.step==step)
 
