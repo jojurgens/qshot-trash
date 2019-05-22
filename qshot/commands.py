@@ -195,29 +195,9 @@ def export_webpage(what, entities, **kwargs):
 	else:
 		raise Exception('Unsupported entity type')
 
-
-def export_excel(what, headers, data, callback=None):
-	import qshot.apps.export_data.export_excel as export_excel
-	rowdata_new = []
-	for row in data:
-		for i, col in enumerate(row):
-			if len(col)>2 and col[0] == '"' and col[-1]=='"':
-				row[i] = col[1:-1]
-	result = export_excel.write_excel(headers, data)
-	if callback:
-		callback(result)
-
 def export_edl(entities):
 	import qshot.editorial.export_edl as export_edl
 	return export_edl.export_edl(entities)
-
-# scan versiions gui kind'a broken in 3.0. Fix later
-##def scan_versions_gui(parent, project, shots, steps):
-##	import qshot.apps.footage.scan_footage as scan
-##	gui = scan.BatchGuiApp(ap p=None, widget=parent, project=project,
-##	                       what=
-
-
 
 def snapshot_history(path=''):
 	import qshot.apps.published.publishevents_panel as pubpanel
