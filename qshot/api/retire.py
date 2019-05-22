@@ -321,7 +321,8 @@ class RetireEntity(object):
 		if isinstance(id, self.table):
 			self.record = id
 		else:
-			self.record = self.table.query_include_retired(precommit=False)\
+			self.record = self.table.query(include_retired=True,
+			                               precommit=False)\
 			                        .filter(self.table.id==id).one()
 
 		self.columns = self._columns()
@@ -573,7 +574,7 @@ def restore_take(id):
 	                                 Retired.restored==False)
 
 	retiree = retiree.one()
-	take = Take.query_include_retired().filter(Take.id==id).one()
+	take = Take.query(include_retired=True).filter(Take.id==id).one()
 
 	take.project  = Project.find_one( Project.id  == retiree.data['project_id'])
 	take.sequence = Sequence.find_one(Sequence.id == retiree.data['sequence'])

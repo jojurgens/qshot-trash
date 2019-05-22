@@ -567,7 +567,8 @@ class Cutlist_to_Qshot(object):
 		'''Find entities matching filters.
 		If any matching record is retired, unretire it.'''
 		self._log.debug('')
-		query = table.query_include_retired(precommit=qshot._NOCOMMIT, **kwargs).filter(*filters)
+		query = table.query(include_retired=True,
+		                    precommit=qshot._NOCOMMIT, **kwargs).filter(*filters)
 		result = query.all()
 		return result
 

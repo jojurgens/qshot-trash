@@ -59,6 +59,7 @@ def find(entity_type,
          query_name     = '',
          secret         = '',
          map_entity     = None,
+         include_retired= False,
          **kwargs
          ):
 	_log.info('FIND %s, %s, %s, %s' % (entity_type, magic, fancyfilters, conditions))
@@ -71,7 +72,7 @@ def find(entity_type,
 
 	# Deprecating a whole lot of arguments to this function. Just need to wait a while
 	for x in ('precommit', 'asset', 'shot', 'sequences',
-	          'custom_filters', 'joinedload'):
+	          'custom_filters', 'joinedload', 'retired'):
 		if x in kwargs:
 			qshot.RAISE_HELL(x)
 	del x
@@ -147,7 +148,7 @@ def find(entity_type,
 	for k in ('conditions', 'text_search', 'sequences', 'fancyfilters',
 	          'columns', 'column_names', 'qq_group_by', 'order_by', 'caller', 'query_name',
 	          'project', 'joinedload', 'expressions', 'qq_linked', 'custom_filters',
-	          'goddamn_linked_task_hack', 'map_entity'):
+	          'goddamn_linked_task_hack', 'map_entity', 'include_retired'):
 		if k in ARGS:
 			QUERY_ARGS[k] = ARGS.pop(k)
 

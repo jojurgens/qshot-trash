@@ -104,7 +104,7 @@ class QshotDumpTasks(object):
 		# case we want to get rid of entries in Google/Excel for tasks that have
 		# been retired in Qshot
 		LOG.debug('')
-		query = Task.query(order_by='code', retired=True)
+		query = Task.query(order_by='code', include_retired=True)
 
 		# Add filters to the query. Make sure you cast the result to a new object
 		# (or replace the existing query instance) - the original one remains unchanged
@@ -160,7 +160,7 @@ class QshotDumpTasks(object):
 		if IGNORE_STEPS:
 			filters.append(['step', 'is_not', IGNORE_STEPS])
 
-		tasks = find('Task', filters, retired=True)
+		tasks = find('Task', filters, include_retired=True)
 
 		# `joinedload` argument not implemented yet, but this achieves the same:
 		tasks.users

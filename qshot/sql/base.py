@@ -362,6 +362,9 @@ class Base(object):
 		# assert that user isn't passing filters to query - eg Table.query(Table.id==1)
 		if any([isinstance(a, sq.expression._BinaryExpression) for a in args]):
 			raise TypeError("Can't pass filter arguments to query.")
+		if 'retired' in kwargs:
+			qshot.RAISE_HELL('include_retired')
+			include_retired = kwargs['retired']
 
 		if cls._SESSION and not cls._SESSION[0].is_active:
 			cls._replace_sessions(caller='query', print_=True)
@@ -410,7 +413,7 @@ class Base(object):
 		else:
 			query = session.query(cls)
 
-		if not kwargs.get('retired'):
+		if not kwargs.get('include_retired'):
 			query = query.filter(cls.retired == False)
 
 		if kwargs.get('order_by'):
@@ -437,16 +440,6 @@ class Base(object):
 				for name in load_options:
 					# hm, do we have to add one at a time?
 					query = query.options(function(name))
-		return query
-
-
-	@classmethod
-	def query_include_retired(cls, *args, **kwargs):
-		'''By default, retired entities are excluded from all queries. Not here.'''
-		cls._log.debug('')
-		if any([isinstance(a, sq.expression._BinaryExpression) for a in args]):
-			raise TypeError("Can't pass filter arguments to query.")
-		query = cls.query(retired=True, *args, **kwargs)
 		return query
 
 
@@ -494,7 +487,7 @@ class Base(object):
 
 	@classmethod
 	def find_one(cls, *filters, **kwargs):
-		return cls.query_include_retired(**kwargs).filter(*filters).one()
+		return cls.query(include_retired=True, **kwargs).filter(*filters).one()
 
 	@classmethod
 	def find_columns(cls, fields, filters, order_by=None, return_query=False): # NOT IN MUCH USE!

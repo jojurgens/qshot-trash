@@ -48,6 +48,7 @@ class QuerySet(object):
 	             text_search = '',
 	             qq_group_by = None,
 	             goddamn_linked_task_hack = False,
+	             include_retired = False,
 
 
 	             # just like sooooo deprecated, man
@@ -141,7 +142,7 @@ class QuerySet(object):
 		"""
 		# **********************************************************************
 		# DO INITIAL QUERY
-		self.query = CLS.query(*columns)
+		self.query = CLS.query(include_retired=include_retired, *columns)
 		##                     defer = defer,
 		##                     undefer = undefer,
 		##                     joinedload = joinedload,
