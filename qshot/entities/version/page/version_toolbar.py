@@ -44,7 +44,6 @@ class ToolBar(tb3.ToolBar,
 		qth.createSpacer(self.mainLayout, 10, 1, True)
 
 	def addStepCombo(self):
-		self.__debug('')
 		steps = config_tasks.get_steps('Shot',
 		                                self.config_page['projectname'],
 		                                playable=True)

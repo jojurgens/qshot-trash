@@ -3,6 +3,71 @@ qshot
 
 The pipeline that ate Tokyo
 
+3.0 beta 48/49
+================
+
+* 2019.05.22 - Start releasing 3.0-beta49 to the usual beta testers
+* 2019.05.14 - 3.0-beta48f released to Carl
+* 2019.05.10 - 3.0 beta 48b Released to Knerten team
+* 2019.05.02 - 3.0 beta 48b released to Petter and Steffen
+
+**Dev Branch**
+* Multilevel grouping had died. Fixed it
+* Try not to die when creating filmstrip and version has just one frame
+* Fixed hiding omitted seqs in SeqListWidget
+* Set tasks from render status kind'a works
+* Updating set_rendertask_status.py for Sabeltann - check status weights before setting anything
+* Deleted old task configs in main step_status_config.py file - all moved to old_stuff.py
+* Mega cleanup create_takes.py - Made it a class and moved to editorial.
+* Cleanup what projects show in ProjectMenu, elevated and old
+* Knerten5
+  - Take columns
+  - Create Knerten5 TAKES
+  - Show takes on Knerten5
+  - Open takedir fix on Knerten - we need path_root and filetypes on to be fetched on take versions
+* Refactor/BugFixes
+  - Yet another funky ColumnConfig refactor
+  - Renamed get_steps()
+  - Removed NEW_STYLE_STATUSES - No idea what it was for
+  - Deleted ugly old status icon path config - renamed STATUS_CODES_NAMES > STATUS_CONFIG
+  - Moved status icons into main status config
+  - Moved old task configs to old_stuff.py
+  - SQL: Deprecate lots of take columns
+  - Simplify entities display in Rollbar data, add more debug info
+  - Include projectname in entity_hash
+  - Cleaned CreateThumbnailFilmstrip._get_source_path (renamed from _get_path_ext)
+    Use projectpaths.version_path for getting path when creating thumbnails - not ugly old sql.Version.pathXX()
+
+**PlayList Branch**
+* Import editorial
+  - Import Knerten 5 editorial - lots of improvements
+  - made create_versions a method on Importer class
+  - Improve saving dumps & logs & activities when importing edits
+  - Mega-merge Create Cutlist/Playlist functionality; doing Knerten 5
+  - Editorial cleaning, deleted some old scripts
+  - Use __eq__, not __cmp__ for FUCKS sake!
+  - Cleanup Importer/Visitor set_attr(), setting `changes` dict
+  - Optionally DON'T create versions
+
+* Import Knerten meatdata
+* Added sequence 'ignore' status
+* Hide playlist from most people
+* Mega-fix editorial import - most of Knerten works
+* Show PlayList button in shot toolbar
+* Merge branch 'develop' into playlist
+* Create Playlist in db
+* Moved createCollection(), addEntities()
+* Moved load grid functionality to separate method
+* Drag'n drop to Playlist/ShotGroup editors
+* Add Playlist items to db
+* Moved most of fillCombo to Dialog class
+* Playlist/ShotGroup editors - make dialog child of controller
+* Clean Playlist/ShotGroup editors
+* Merge branch 'dragndrop' into playlist
+* Moved qshot.qt.omnibar.shot_widget > qshot.gui.widgets.shotGroupEditor
+* ShotGroups dialog - cleanup and bugfixes
+* Separate CutList/PlayList
+
 
 3.0 beta 47
 ================
