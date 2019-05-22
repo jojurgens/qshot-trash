@@ -442,8 +442,7 @@ class SeqListWidget(QtGui.QListWidget):
 		self.sequences = qr.get_seqnames(self.config_page['project'],
 		                                 task_status = seqlistStep,
 		                                 order_by = seqlistOrderBy,
-		                                 show_omit = show_omit,
-		                                 caller='SeqListWidget.fetch')
+		                                 show_omit = show_omit)
 
 		if seqlistOrderBy in ('code','','name'):
 			nicesort = h.natural_sort([x['code'] for x in self.sequences])

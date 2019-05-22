@@ -196,48 +196,38 @@ def get_dbconfig(filters):
 	return data
 
 
-def get_seqnames(project, title=True, status=True, task_status='',
-                 order_by='code', caller='', show_omit=False):
+def get_seqnames(project, task_status='',
+                 order_by='code', show_omit=False):
 	# only used by SeqListWidget.fetchSequences()
-	##query = "SELECT id, code, title, status, FROM Sequence WHERE projectname=='%s' "
 	if isinstance(project, basestring):
 		project = api.resolve(project)
-	projectname = project['code']
+	project_id = project['id']
 
 	Q, T = m.Sequence, m.Task
-	fields = [Q.id, Q.code, Q.sequence_type]
-	if title:
-		fields.append(Q.title)
-	if status:
-		fields.append(Q.status)
-	if order_by not in ('code','name','',None):
-		fields.append(getattr(Q, order_by))
+	columns = [Q.id, Q.code, Q.sequence_type, Q.title, Q.status]
+	if order_by not in ('code', 'name', '', None):
+		columns.append(getattr(Q, order_by))
 
-	if show_omit:
-		seq_query = Q.find_columns(fields,
-		                           Q.projectname==projectname,
-		                           return_query=True)
-	else:
-		seq_query = Q.find_columns(fields,
-		                           [Q.projectname==projectname, Q.exclude_omit()],
-		                           return_query=True)
+	seq_query = Q.query(*columns).filter(Q.project_id==project_id)
+	if not show_omit:
+		seq_query = seq_query.filter(m.or_(Q.status!='omt', Q.status==None))
+
 	connection = db.ConnectionWrapper(auto_close=False)
 	seqs = connection.execute(seq_query,
 	                          query_name = 'q::reader.get_seqnames')
 
 	if task_status and task_status!='all':
-		task_query = T.find_columns([T.sequence_id, T.status],
-		                            [T.projectname==projectname,
-		                             T.step==task_status,
-		                             T.sequence_id != None],
-		                            return_query=True)
+		task_query = Q.query(T.sequence_id, T.status)\
+		              .filter(T.project_id==project_id,
+		                      T.step==task_status,
+		                      T.sequence_id!=None)
 
 		tasks = connection.execute(task_query,
-		                           caller = caller,
 		                           query_name = 'q::reader.get_seqnames (task_query)')
 		tasks = dict((t['sequence_id'],t['status']) for t in tasks)
 		for q in seqs:
 			q['status'] = tasks.get(q['id'])
+
 	connection.close()
 
 	if order_by == 'status':
@@ -248,13 +238,17 @@ def get_seqnames(project, title=True, status=True, task_status='',
 		seqs = [x[1] for x in sorted(ordered)]
 	elif order_by not in ('code','name','',None):
 		seqs = sorted(seqs, key=lambda x: x[order_by])
-	#   TODO: Human sort seqs by name
+	#   FIXME: Human sort seqs by name
 	#	nicesort = h.natural_sort([x['code'] for x in self.sequences])
 
 	for q in seqs:
 		q['entity_type'] = 'Sequence'
-		q['project'] = project
+		#q['project'] = project
 	return seqs
+
+if __name__=='__main__':
+	get_seqnames({'id': 1003})
+
 
 # unittest 78393
 # Called by _TaskMixin.fetch_tasks

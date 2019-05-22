@@ -444,11 +444,6 @@ class Base(object):
 
 
 	@classmethod
-	def exclude_omit(cls):
-		return sq.or_(cls.status != 'omt', cls.status == None)
-
-
-	@classmethod
 	def _query_default_order_by(cls, query):
 		if hasattr(cls, 'code'):
 			return query.order_by(cls.code)
@@ -484,55 +479,9 @@ class Base(object):
 
 		return result
 
-
 	@classmethod
 	def find_one(cls, *filters, **kwargs):
 		return cls.query(include_retired=True, **kwargs).filter(*filters).one()
-
-	@classmethod
-	def find_columns(cls, fields, filters, order_by=None, return_query=False): # NOT IN MUCH USE!
-		"""
-		Returns a list of dicts with column names/values from records matching filters.::
-
-		   >>> Q = Sequence
-		   >>> Q.find_columns(Q.code,
-		   ...                Q.projectname=='big_buck_bunny')
-		   [u'08_a-team', u'09_tree_trunk']
-		   >>> Q.find_columns([Q.code, Q.title],
-		   ...                [Q.projectname=='big_buck_bunny',
-		   Q.code.like('%08%')])
-		   [{'code': u'08_a-team', 'title': None}]
-
-		"""
-		tm = time.time()
-		if not isinstance(fields, (list, tuple)):
-			fields = fields,
-		if not isinstance(filters, (list, tuple)):
-			filters = filters,
-		if order_by and not isinstance(order_by, (list, tuple)):
-			order_by = order_by,
-
-		query = cls.query(*fields).filter(*filters)
-		if order_by:
-			query = query.order_by(*order_by)
-		else:
-			query = query.order_by(cls.code)
-		if return_query:
-			return query
-
-		if len(fields)==1:
-			result = [linked_entity[0] for linked_entity in query]
-		else:
-			result = []
-			for linked_entity in query:
-				row = dict((k,v) for k,v in linked_entity.__dict__.items() if k != '_labels')
-				result.append(row)
-
-		msg = ('Found %i records in %s seconds'
-		              % (len(result), round(time.time()-tm, 4)))
-		cls._log.info(msg, classname=cls.__name__)
-		return result
-
 
 	def __misc(): pass
 
