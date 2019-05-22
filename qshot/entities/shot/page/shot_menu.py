@@ -254,7 +254,6 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 					('Anim Cache',       'outdir_cache_anim','', shotSelected),
 					('Asset Sim',        'outdir_assetsim','', shotSelected),
 					('Vfx',              'outdir_vfx','', shotSelected),
-					('Cloth Sim',        'outdir_clothsim','', shotSelected),
 					('Hair Sim',         'outdir_hairsim','', shotSelected),
 					('Render Output',    'output_render',   '', shotSelected),
 					('Comp Output',      'output_comp',     '', shotSelected)
@@ -295,7 +294,11 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 			else:
 				if key.startswith('outdir'):
 					shitpaths = self.shotpaths.all()
-					path = shitpaths[key]
+					try:
+						path = shitpaths[key]
+					except AttributeError as err:
+						qshot.core.get_app_from_parent(self).report_exception()
+						continue
 				else:
 					path = path or self.projectpaths.get(key)
 				ff(self, name, path,
@@ -485,6 +488,6 @@ def _projectpaths_from_selected(entity):
 def _shotpaths_from_selected(entity):
 	import qshot.projectpaths.shotpath as shotpath
 	paths = shotpath.ShotPath(entity['projectname'],
-	                                 entity['seqname'],
-	                                 entity['code'])
+	                          entity['seqname'],
+	                          entity['code'])
 	return 	paths

@@ -284,6 +284,14 @@ class ShotPath(Path):
 
 if __name__=='__main__':
 	sp = ShotPath('sabeltann', 'q001.0_s001.0')
+	sp = ShotPath(**{'code': u'q141.0_s002.0',
+	                 'projectname': u'sabeltann',
+	                 'relative': False,
+	                 'seqname': u'q141.0',
+	                 'unc': False})
+	sp.outdir_anim
+	sp.outdir_clothsim
+
 	print('moviepath:', sp.moviepath('anim'))
 	args = {'layer': 'beauty', 'version': 1, 'ext': 'jpg', 'padding': 5, 'framenum': 1001}
 	SABEL_STEPS = cnft.get_steps('Shot', 'sabeltann')
