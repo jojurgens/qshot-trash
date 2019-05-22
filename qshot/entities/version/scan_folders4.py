@@ -8,14 +8,6 @@ import datetime as dt
 import socket
 import warnings
 
-if __name__=='__main__':
-	import imp
-	x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot':
-		x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-# ------------------------------------------------------------------------------
-
 import qshot
 from qshot import Path
 from qshot.sql.model import Version
@@ -52,7 +44,6 @@ sys.stdout.flush()
 
 print(sys.argv[1:])
 
-#@_timing
 def CODE(projectname, step, shotname, path):
 	"""	Big and messy function that figures out the name, code and layer for given
 	version. This contains a lot of obsolete code from Knutsen, and needs a
@@ -68,7 +59,6 @@ def CODE(projectname, step, shotname, path):
 		return code, code, ''
 
 	path = Path(path)
-	#version, rendername = path.parent.stem, path.stem
 	versiondir = path.fslash.split('/')[-2]
 
 	layer = extract_layer_name(projectname, step, shotname, path, versiondir)
@@ -78,13 +68,8 @@ def CODE(projectname, step, shotname, path):
 	else:
 		code = '%s_%s_%s' % (shotname, step, versiondir)
 
-##		if layer=='main' and not versiondir[-1].isdigit()\
-##		   and not any([versiondir.endswith(x) for x in ('beauty','day')]):
-##			pr int  "%s %s %s" % (layer.upper().ljust(10),versiondir.ljust(20),code)
-
 	return versiondir, code, layer
 
-#@_timing
 def extract_layer_name(projectname, step, shotname, path, versiondir):
 	"""
 	Big and messy function that figures out the layer name for given version -
@@ -124,14 +109,6 @@ def extract_layer_name(projectname, step, shotname, path, versiondir):
 		layer = 'test'
 	elif 'part' in versiondir.lower():
 		layer = 'test'
-	elif 'xray' in versiondir.lower():
-		layer = 'xRay'
-	elif 'rgb_lights' in versiondir.lower():
-		layer = 'RGB_lights'
-	elif 'info_graphics_2' in versiondir.lower():
-		layer = 'Info_graphics_2'
-	elif 'info_graphics' in versiondir.lower():
-		layer = 'Info_graphics'
 	elif versiondir.startswith('main-fix_'):
 		layer = versiondir.split('main-')[1].split('-v')[0]
 	elif '-v'in versiondir:
@@ -152,7 +129,8 @@ def extract_layer_name(projectname, step, shotname, path, versiondir):
 	return layer
 
 
-# ------------------------------------------------------------------------------
+# -----------------------------------------------------------------------------
+
 class SearchShotFolder(object):
 	EMPTY_DIRS = EMPTY_DIRS
 	TOO_SHORT = TOO_SHORT
@@ -191,7 +169,6 @@ class SearchShotFolder(object):
 		                 'path_template': self.path_template,
 		                 'step':          self.step}
 
-
 	def get_renderdir(self):
 		if self.renderdir:
 			LOG.debug('Renderdir: %s' % self.renderdir)
@@ -215,13 +192,12 @@ class SearchShotFolder(object):
 					tpl = tpl.split('/{layer}-VERSION')[0]
 
 				if self.step=='preview':
-					# cheap hack, fix soon!
+					# cheap hack, fix soon! (January 19, 2018)
 					tpl = tpl.replace('/render/','/preview/')
 				self.path_template = tpl
 
 			renderdir = Path(self.path_template.replace('\\','/').split('/VERSION/')[0])
 			self.metadata['path_template'] = self.path_template
-			#if self.step == 'light': renderdir = renderdir.replace('output_render','output_light')
 
 		LOG.debug('Renderdir: %s' % renderdir)
 
@@ -363,7 +339,6 @@ def get_subdir_files(subdir):
 	files = [x for x in scanner]
 	return files
 
-##@_timing
 def extract_filesystem_version(imseqs, step='',
                                metadata=None,
                                version_class=None, extract_passes=True):
@@ -421,7 +396,6 @@ def extract_filesystem_version(imseqs, step='',
 
 	return version
 
-@_timing
 def extract_render_passes(imseqs):
 	"""Extract passes (beauty, zdepth, etc) from a list of image sequence"""
 	render_passes, beauty = None, None
@@ -461,25 +435,6 @@ def extract_render_passes(imseqs):
 
 	return render_passes, beauty
 
-##if __name__=='__main__':
-##	imseqs = [
-##	    {'name': 'render_v001-beauty',
-##	     'files': [('/project/render-beauty.%04d.exr' % i) for i in range(20)]},
-##	    {'name': 'render_v001-zdepth',
-##	     'files': [('/project/render-zdepth.%04d.exr' % i) for i in range(20)]},
-##	    {'name': 'render_v001-aov',
-##	     'files': [('/project/render-aov.%04d.exr' % i) for i in range(20)]},
-##	]
-##	render_passes, beauty = extract_render_passes(imseqs)
-##	assert len(render_passes)==2
-##	assert len(beauty)==1
-
-
-##		# TODO: Total change how to set path_root, path_full. Just chipping off drive is meaningless
-##		v.path_root, v.path_base = path_rot_hackySchmacky(v.path_root, v.path_base)
-
-
-##@_timing
 def _make_path_relative(projectdir, path_full):
 	path_root = projectdir
 	path_full = path_full.replace('\\','/')
@@ -498,7 +453,6 @@ def _make_path_relative(projectdir, path_full):
 		path_base = path_base.replace('.'+ext, '.%s')
 	return path_root, path_base
 
-RENAME_VERSIONS = False
 @_timing
 def save_versions(projectdir,
                   versions_on_disk,
@@ -514,13 +468,7 @@ def save_versions(projectdir,
                   master = False,
                   commit = True,
                   isDragNDropHack = False):
-	# pr int '\n'.join(v.path_full for v in versions_on_disk)
 	args = locals().copy()
-
-
-##	LOG.info(u'save_versions(**'+unicode(locals())+')',
-##          error_text='save_versions(**UNICODE ERROR)',
-##          flush=True)
 
 	db_versions_new = []
 	db_versions_updated = []
@@ -583,12 +531,6 @@ def save_versions(projectdir,
 				Version.session.add(db_version)
 		else:
 			LOG.important('Update version %s' % db_version)
-			if RENAME_VERSIONS \
-			   and any([x in db_version.code for x in ('assetsim', 'clothsim', 'hairsim')]):
-				name, code, layer = CODE(v.metadata['projectname'], step,
-				                         v.metadata['shotname'], v.path_base)
-				db_version.code = code
-
 			db_version.__NEW__ = False
 			db_versions_updated.append(db_version)
 
@@ -705,21 +647,7 @@ def save_versions(projectdir,
 
 	return db_versions_new, db_versions_updated
 
-@_timing
 def set_master(versions, step, take=None, commit=False):
-	if step=='water': # project specific hack - elias
-		layers_high = sorted([v for v in versions if v.layer=='preview_high'])
-		layers_low  = sorted([v for v in versions if v.layer=='preview_low'])
-		for v in layers_high:
-			v.master = False
-		for v in layers_low:
-			v.master = False
-		if layers_high:
-			layers_high[-1].master = True
-		elif layers_low:
-			layers_low[-1].master = True
-		return
-
 	shot_ids = [v.shot_id for v in versions]
 	shot_ids = [v.shot_id for v in versions if v.shot_id is not None]
 	if len(set(shot_ids)) > 1:
@@ -740,13 +668,6 @@ def set_master(versions, step, take=None, commit=False):
 			for v in extra_layers:
 				LOG.info('set_master: Version is master, but is not master layer: %s' % v)
 				v.master = False
-
-##		real_versions = [v for v in main_versions
-##		                 if v.status not in exclude]
-##		if real_versions and not real_versions[0].master:
-##			LOG.info 'Last not master',v
-##			v
-##		del(real_versions)
 
 		if all([v.status in ('purge','purged','omt','missing') for v in main_versions])\
 		   and not any([v.master for v in main_versions]):
@@ -796,8 +717,6 @@ def set_master(versions, step, take=None, commit=False):
 	if commit:
 		Version.commit()
 
-
-
 @_timing
 def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=None):
 	# find given project in db
@@ -809,7 +728,6 @@ def scan_sequence(projectname, step='', seqname='', shotnames=None, callback=Non
 		shotnames = []
 
 	# find ALL versions belonging to project. TODO: Restrict to given shots
-
 	db_versions = m.Version.query().filter(m.Version.project==project,
 	                                       m.Version.step==step)
 

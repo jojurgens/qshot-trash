@@ -27,11 +27,8 @@ if __name__=='__main__':
 	##	qshot.attach_rollbar(swallow_stdout=False)
 
 # ------------------------------------------------------------------------------
-import qshot
-from qshot.api._base import resolve
 import qshot.sql.model as m
 import qshot.entities.version.scan_folders4 as scan
-import qshot.config as CONFIG
 import qshot.thumbnail as thumbnail_party
 
 import qshot.loggers2 as loggers
@@ -81,7 +78,6 @@ def main(projects, steps=None, shotnames=None,
 
 
 if __name__=='__main__':
-	## sys.argv = sabeltann comp q033.0_s001.0
 	print '"' + '"'.join(sys.argv) + '"'
 	print '-' * 100
 	args = sys.argv
