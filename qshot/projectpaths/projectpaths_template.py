@@ -138,6 +138,7 @@ tpl['output_render']      = Entry('self.output / render/SEQ/shots/SHOT', 'output
 tpl['output_comp']        = Entry('self.shotdir/output_comp', 'footage')
 tpl['output_comp_sabeltann'] = Entry('self.output/comp/SEQ/shots/SHOT', 'output')
 tpl['output_cache_anim']  = Entry('self.output / cache_anim/SEQ/shots/SHOT', 'output')
+tpl['output_track']       = Entry('self.output / track/SEQ/shots/SHOT', 'output')
 tpl['output_water_dir']   = Entry('self.output/water/SEQ/shots/SHOT', 'output')
 tpl['output_vfx_dir']     = Entry('self.output/vfx/SEQ/shots/SHOT/{layer}-VERSION/preview', 'output')
 tpl['output_assetsim_dir']= Entry('self.output/assetsim/SEQ/shots/SHOT/{layer}-VERSION/preview', 'output')
@@ -170,6 +171,7 @@ tpl['image_sequence']    = Entry(('self.shotdir / output_{step} / VERSION / '
 ##tpl['image_sequence_tech']     = Entry(tpl['image_sequence_anim'].replace('anim','tech'), ('sequence', 'editorial'))
 
 tpl['image_sequence_cache_anim']=Entry('self.output_cache_anim / VERSION / preview / SHOT_cache_anim__VERSION[framenum].jpg', 'output')
+tpl['image_sequence_track']    = Entry('self.output_track / VERSION / SHOT_track_VERSION[framenum].jpg', 'output')
 tpl['image_sequence_light']    = Entry('self.output_render / VERSION / SHOT-beauty[sep][framenum].[imformat_render]', 'output')
 tpl['image_sequence_render']   = Entry(tpl['image_sequence_light'], 'output')
 tpl['image_sequence_comp']     = Entry('self.shotdir / output_comp / VERSION / SHOT_comp_VERSION[sep][framenum].[imformat_comp]', 'footage')
