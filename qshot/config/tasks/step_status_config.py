@@ -360,6 +360,25 @@ def get_step_icon(step):
 		return icons
 	return icons.get(step, qicons2.shotgun.Task)
 
+"""
+class Step:
+	code = ''
+	name = ''
+	shortname InProg, ToAppr Appr NotRdy Hand Rej Wish
+	icon = ''
+	weight = 1
+
+class ProjectStep:
+	project_id = 1
+	step_id = 1
+	weight = 1
+	statuses = []
+	show_taskfilters = True
+	show_taskcolumn = True
+	search_versions = True
+	play_version_range = False
+	show_in_playmenu = True
+"""
 
 if __name__=='__main__':
 	def print_config(data, level=0):
