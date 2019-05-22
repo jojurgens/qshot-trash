@@ -26,8 +26,8 @@ import qshot.sql.model as m
 import qshot.thumbnail
 
 from qshot.loggers2 import getLogger, getLogName
-LOG = getLogger(getLogName(__file__))
-
+LOG = getLogger(__name__)
+LOG.info(__file__)
 FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png',
              'tga',  'cr2', 'nef', 'tif', 'tiff') #  todo: move to config
 

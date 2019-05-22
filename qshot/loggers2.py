@@ -237,7 +237,10 @@ def addSocketHandler(logger=None, format_template=_FORMATTING_TEMPLATE):
 	logger._socketHandler = True
 
 def addStdoutHandler(logger=None, format_template=_FORMATTING_TEMPLATE):
-	logger = logger or QSHOT_LOGGER
+	if isinstance(logger, basestring):
+		logger = getLogger(logger)
+	else:
+		logger = logger or QSHOT_LOGGER
 	if getattr(logger, '_stdoutHandler', False):
 		return
 	handler = logging.StreamHandler(sys.stdout)
