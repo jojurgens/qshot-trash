@@ -1005,6 +1005,9 @@ class EntityPage(object):
 		elif hotkey=='Ctrl+Backspace':
 			self.hideRows(selected=False)
 
+		elif hotkey == 'Ctrl+E':
+			self._command_delegator(qshot.C.EXPORT_CSV, {})
+
 	def _command_delegator2(self, operation):
 		args = {'entities': self.selectedEntities(),
 				'page': self,
@@ -1130,8 +1133,7 @@ class EntityPage(object):
 				return
 
 		elif what == c.EXPORT_CSV:
-			self.pageGrid.exportGridData(view = view,
-			                             visibleOnly = True,
+			self.pageGrid.exportGridData(visibleOnly = True,
 			                             selectedOnly = args.get('useSelectedRows'),
 			                             setClipboard = True)
 

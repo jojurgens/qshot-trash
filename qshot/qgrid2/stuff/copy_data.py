@@ -18,7 +18,7 @@ class ColumnListWidget(XTreeWidget):
 	                'path_root', 'path_base', 'path_fullres', 'path_2']
 	    }
 	forceColumns = {
-	    'default': ['id'],
+	    'default': ['code','id'],
 	    'Note': ['linked_entity_type',
 	             'link_code',
 	             'author',
@@ -29,7 +29,6 @@ class ColumnListWidget(XTreeWidget):
 	             'content',
 	             'closed'],
 	    'Task': ['step',
-	             'code',
 	             'usernames',
 	             'status',
 	             'bid_days',
@@ -55,7 +54,14 @@ class ColumnListWidget(XTreeWidget):
 		exclude = self.excludeColumns.get(entity_type, []) + self.excludeColumns['default']
 
 		columnGroups = {}
-		for i, c in enumerate(view.columns().getColumns(hidden=True)):
+		gridColumns = view.columns().getColumns(hidden=True)
+		for required in ('id', 'code'):
+			# ensure code column goes first, then id
+			reqColumn = [i for i, x in enumerate(gridColumns) if x.code==required]
+			reqColumn = gridColumns.pop(reqColumn[0])
+			gridColumns.insert(0, reqColumn)
+
+		for i, c in enumerate(gridColumns):
 			code = c.code
 			if any([
 			    c.datatype in ('thumbnail', 'filmstrip'),
@@ -132,19 +138,36 @@ class ColumnsDialog(QtGui.QDialog):
 				                               wordWrapMode = QtGui.QTextOption.NoWrap)
 
 				with qtw.HBoxLayout() as bottomLay:
-					self.selectedRows = qtw.RadioButton(self,
-					                                    text='Selected Rows Only',
-					                                    clicked = lambda x: self._emitChangedSelection())
-					self.allRows = qtw.RadioButton(self,
-					                               text='All Rows',
-					                               clicked = lambda x: self._emitChangedSelection())
-					if selectedOnly:
-						self.selectedRows.setChecked(True)
-					else:
-						self.allRows.setChecked(True) # damnit
+					bottomLay.addItem(QtGui.QSpacerItem(
+						    1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Fixed))
+					with qtw.VBoxLayout():
+
+						lab = qtw.Label(self, 'Use Grid Rows')
+						self.allRows = qtw.RadioButton(self, text='All',
+							                           clicked = lambda x: self._emitChangedSelection())
+						self.selectedRows = qtw.RadioButton(self, text='Selected',
+							                                clicked = lambda x: self._emitChangedSelection())
+						buttonGroup = QtGui.QButtonGroup(self)
+						buttonGroup.addButton(self.selectedRows)
+						buttonGroup.addButton(self.allRows)
+						if selectedOnly:
+							self.selectedRows.setChecked(True)
+						else:
+							self.allRows.setChecked(True) # damnit
+
+					bottomLay.addItem(QtGui.QSpacerItem(
+						    40, 1, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Fixed))
+
+					with qtw.VBoxLayout():
+						self.saveCsv   = qtw.RadioButton(self, text='Save as CSV')
+						self.saveExcel = qtw.RadioButton(self, text='Save as Excel')
+						self.copyData  = qtw.RadioButton(self, text='Copy to clipboard')
+						buttonGroup = QtGui.QButtonGroup(self)
+						[buttonGroup.addButton(b) for b in (self.saveCsv, self.saveExcel, self.copyData)]
 
 					self.buttonBox = qtw.DialogButtonBox(self,
-					                                     orientation = Qt.Horizontal,
+					                                     maximumHeight = 80,
+					                                     orientation = Qt.Vertical,
 					                                     accepted = self.accept,
 					                                     rejected = self.close)
 				lay2.addItem(QtGui.QSpacerItem(1, 1,
@@ -192,8 +215,22 @@ def exportGridData(grid, copyColumns=None, visibleOnly=True, selectedOnly=False,
 		                       selectedOnly, deleteLater)
 
 		def callback(selectedOnly, columns):
+			# refactor mess
 			data = selectedRows if selectedOnly else allRows
 			doCopy(columns, data, setClipboard=True)
+
+			import qshot.apps.export_data.export_tasks.writers as writers
+			xdata = doCopy(columns, data, encode=False)
+			xcolumns =  [(c['code'], c['nicename']) for c in columns]
+			#xcolumns.insert(0, ('code', 'name'))
+			xcolumnscodesfuck = [c[0] for c in xcolumns]
+			xdicts = [dict(zip(xcolumnscodesfuck, row)) for row in xdata]
+			excelwrite = writers.ExcelWriter(data[0].get('projectname', 'unknown_project'),
+			                                 data[0]['entity_type'],
+			                                 xcolumns, xdicts)
+			boffen = excelwrite.save('C:/qvisten_pipeline/qshot_dump', 'fukybanana', True)
+			import os
+			os.startfile(boffen)
 
 		dialog.goForItBaby.connect(callback)
 
@@ -208,8 +245,8 @@ def exportGridData(grid, copyColumns=None, visibleOnly=True, selectedOnly=False,
 		dialog.show()
 		return dialog
 
-def doCopy(columns, sourceData, setClipboard=True):
-	headers, taskHeaders = [], []
+def doCopy(columns, sourceData, setClipboard=True, encode=True):
+	headers, taskHeaders, rows = [], [], []
 
 	for c in columns:
 		if c['code'].startswith('task:'):
@@ -220,7 +257,6 @@ def doCopy(columns, sourceData, setClipboard=True):
 			headers.append(c['nicename'])
 	headers.extend(taskHeaders)
 
-	rows = []
 	for row in sourceData:
 		data, taskData = [], []
 		for colConfig in columns:
@@ -235,48 +271,67 @@ def doCopy(columns, sourceData, setClipboard=True):
 						value = _toText(task[taskCol])
 						taskData.append(value)
 			elif code not in row:
-				value = '?'
+				value = ''
 			else:
 				value = row[code]
 
+			#if encode:
 			value = _toText(value)
 			data.append(value)
 
 		data.extend(taskData)
 		rows.append(data)
 
-	text = ['\t'.join(headers)]
-	text.extend(['\t'.join(row) for row in rows])
-	text = '\n'.join(text)
+	if encode:
+		text = ['\t'.join(headers)]
+		text.extend(['\t'.join(row) for row in rows])
+		text = '\n'.join(text)
 
-	if setClipboard:
-		clipboard = QtGui.QApplication.clipboard()
-		clipboard.setText(text)
-	return text
+		if setClipboard:
+			clipboard = QtGui.QApplication.clipboard()
+			clipboard.setText(text)
+		return text
+	else:
+		return rows
 
-def _toText(value):
+_QUOTES = False
+_DIGITS = list('0123456789.')
+def _toText(value, quotes=_QUOTES):
 
 	if value is None:
-		value = '""'
+		value = ''
 	elif value is True:
-		value = '"yes"'
+		value = 'yes'
 	elif value is False:
-		value = '"no"'
+		value = 'no'
 
-	elif isinstance(value, list) and value and isinstance(value[0], dict):
+	elif isinstance(value, (list, tuple)) and value and isinstance(value[0], dict):
 		try:
-			value = '"%s"' % ', '.join([x['code'] for x in value])
+			value = '%s' % ','.join([x['code'] for x in value])
 		except:
-			value = '"Error"'
+			value = 'Error'
 
 	elif isinstance(value, basestring):
-		value = value.replace('"',r'\"')
-		try:
-			value = u'"%s"' % value
-		except:
-			from qshot.lib.helpers import unicode_hack
-			value = u'"DECODE ERROR %s"' % unicode_hack(value)
-		#value = unicode(value, 'utf8', "strict")
-	else:
+		if all([x in _DIGITS for x in list(value.strip())]):
+			value = str(value)
+		else:
+			try:
+				value = u'%s' % value
+			except:
+				from qshot.lib.helpers import unicode_hack
+				value = u'DECODE ERROR %s' % unicode_hack(value)
+	elif isinstance(value, (long, int)):
+		value = str(value)
+	elif isinstance(value, float):
+		value = str(round(value, 3))
+	elif value:
 		value = '"%s"' % value
-	return value
+	else:
+		value = ''
+
+	if isinstance(value, basestring):# and '\n' not in value and '\t' not in value and '\r' not in value:
+		fucky = ' - '
+		value = value.replace('\n', fucky).replace('\r', fucky).replace('\t', fucky)
+		return u'"%s"' if quotes else value
+	else:
+		return value

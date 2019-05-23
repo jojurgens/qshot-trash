@@ -64,7 +64,7 @@ class QshotDumpTasks(object):
 	    ('worked',           'Days Worked',    'qs Days Worked'   ),
 	    ('remaining',        'Days Remaining', 'qs Days Remaining')]
 
-	def __init__(self, link_type, projectname, entity_ids=None, use_sqalchemy=False):
+	def __init__(self, link_type, projectname, entity_ids=None, use_sqalchemy=True):
 		LOG.info("QshotDumpTasks('%s', '%s'" % (link_type, projectname))
 		if link_type != 'Asset':
 			# Arrrgggh, figuring out how to push shot and sequence data to
@@ -87,7 +87,7 @@ class QshotDumpTasks(object):
 		self._use_sqalchemy = use_sqalchemy
 
 	def fetch(self, limit=None, offset=None, **filters):
-		if self._use_sqalchemy=='sqlalchemy':
+		if self._use_sqalchemy:
 			self.tasks = self._fetch_sqlalchemy(limit, offset, **filters)
 		else:
 			self.tasks = self._fetch_api(**filters)
@@ -146,6 +146,7 @@ class QshotDumpTasks(object):
 		Pretty much the same as ``fetch()``, but uses Qshot's api rather than
 		SqlAlchemy. ``limit`` and ``offset`` arguments not supported.
 		"""
+		raise NotImplementedError('This only works in entity-refactor branch')
 		LOG.debug('')
 		from qshot.api import find
 		filters = [['projectname', 'is', self.projectname],
@@ -284,7 +285,7 @@ class QshotDumpTasks(object):
 		print('Benjamin gonna work his magic here')
 
 if __name__=="__main__":
-	dump = QshotDumpTasks('Asset', 'knutsen2')
+	dump = QshotDumpTasks('Asset', 'sabeltann')
 	dump.print_()
 	dump.save_excel()
 	dump.save_csv()

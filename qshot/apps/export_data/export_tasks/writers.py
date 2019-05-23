@@ -1,8 +1,11 @@
+# -*- coding: cp1252-*-
+# (cp1252 works better with Excel/MsProject)
+
+
 from qshot import Path
 
 DEFAULT_SAVEDIR = r'c:\qvisten_pipeline\qshot_dump'
 DEFAULT_FILENAME = '%s_%s'
-
 
 class Writer(object):
 	ext = None
@@ -10,7 +13,7 @@ class Writer(object):
 		self.projectname = projectname
 		self.link_type = link_type
 		self.columns = columns
-		self.rows = rows
+		self.tasks = rows
 		self.data = None
 
 	def _build(self):
@@ -49,6 +52,7 @@ class ExcelWriter(Writer):
 		try:
 			import xlsxwriter
 		except:
+			import sys
 			sys.path.append(r'S:\pipeline\external\python\site-packages')
 			import xlsxwriter
 
@@ -63,13 +67,13 @@ class ExcelWriter(Writer):
 		column_labels = [x[1] for x in self.columns]
 
 		rows = [column_labels]
-		for entry in self.rows:
+		for entry in self.tasks:
 			rows.append([entry[c] for c in column_names])
 
 		# Trying to hide columns
 		for i, label in enumerate(column_labels):
 			if label.lower() in ('id', 'task id', 'entity type',
-			                     'assignee ids','entity id'):
+			                       'assignee ids','entity id'):
 
 				worksheet.set_column(i, None, None, {'hidden': i})
 		wb.add_format({'bold': 0})
@@ -115,7 +119,7 @@ class TableWriter(Writer):
 	ext = 'txt'
 	def _build(self):
 		from qshot.lib.prettytable import PrettyTable
-		column_names = [x[1] for x in self.columns]
+		column_names = [x[0] for x in self.columns]
 
 		t = PrettyTable(column_names)
 		t.sortby = "code"
@@ -123,7 +127,7 @@ class TableWriter(Writer):
 		for c in column_names:
 			t.align[c]='r' if c in ('bid_days','days_adjust','worked','remaining','assignee_ids') else 'l'
 
-		for row in self.rows:
+		for row in self.tasks:
 			row = [row[c] for c in column_names]
 			t.add_row(row)
 		self.data = t
@@ -143,7 +147,7 @@ class CsvWriter(Writer):
 		                 if self.msproject else [x[0] for x in self.columns])
 
 		self.raw_data = [column_labels]
-		for row in self.rows:
+		for row in self.tasks:
 			csvrow = [row[c] for c in column_names]
 			self.raw_data.append(csvrow)
 		lines = [map(unicode, row) for row in self.raw_data]

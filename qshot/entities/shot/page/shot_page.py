@@ -108,8 +108,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 				self.pageGrid.LOADER.reload17('set_step')
 
 	def _on_hotkey_pressed(self, hotkey):
-		if hotkey == 'Ctrl+E':
-			self._command_delegator('export_selected_mov', {})
 		if hotkey in ('Ctrl+Left', 'Ctrl+Right') and self.detailsTabActive():
 			self.detailsTab()._on_hotkey_pressed(hotkey)
 		else:

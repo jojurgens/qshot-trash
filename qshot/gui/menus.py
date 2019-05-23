@@ -1336,8 +1336,7 @@ class ExportMenuController(QtCore.QObject):
 			print('Carlos Window error')
 
 	def exportExcel2019(self):
-		self.signal_command.emit(
-		    c.EXPORT_CSV, {'useSelectedRows': self.useSelectedRows})
+		self.signal_command.emit(c.EXPORT_CSV, {})
 
 	def exportEdl(self):
 		self.signal_command.emit(c.EXPORT_EDL, {})#{'headers': headers, 'data': data})

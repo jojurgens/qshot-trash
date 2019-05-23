@@ -735,7 +735,7 @@ class Controller(QtCore.QObject):
 	def toolBar(self):
 		return self._toolBar
 
-	def exportGridData(self, view, visibleOnly=False, selectedOnly=False, setClipboard=True):
+	def exportGridData(self, visibleOnly=False, selectedOnly=False, setClipboard=True):
 		import weakref
 		import qshot.qgrid2.stuff.copy_data as copy_data
 		reload(copy_data)
