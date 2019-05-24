@@ -15,8 +15,6 @@ has_takes = ['solan', 'solan2', 'solan3', 'knerten4', 'knerten5',
              'hakkebakke_pilot', 'hakkebakke', 'goretex_lucywalker',
              'hakkebakke_purgatory', 'solan3_purgatory']
 
-has_render = ['solan3', 'kutoppen', 'sabeltann', 'knerten5']
-
 if _beta.PLAYLISTS:
 	has_review = ['sabeltann', 'qshot_test_project', 'big_buck_bunny', 'knerten5', 'knutsen2']
 else:

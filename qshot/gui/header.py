@@ -555,8 +555,9 @@ class ProjectNavBar(object):
 		if projectname in qsconfig.projects.has_takes:
 			LOG.nag('Show Take tab')
 			hideOverride.append('Take')
+			dbconfig.show_render_page.getbool(1003)
 
-		if projectname in qsconfig.projects.has_render:
+		if project and dbconfig.show_render_page.getbool(project['id']):
 			LOG.nag('Show Render tab')
 			hideOverride.append('Render')
 
