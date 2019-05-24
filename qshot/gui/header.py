@@ -12,6 +12,7 @@ import qshot.gui.widgets.projectmenu as projectmenu
 import qshot.qt.style.stylesheet.dark as dark_colors
 import qshot.qt.style.stylesheet.dark_stylesheet as dark_stylesheet
 import qshot.config as qsconfig
+import qshot.config.dbconfig as dbconfig
 import qshot.icons2 as qicons
 import qshot.qt.qtwidgets as qtw
 import qshot.apps.qtray._launcher
@@ -67,7 +68,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.projectBar = ProjectNavBar(self)
 
 		# Hide bunch'a buttons
-		self.projectBar.projectChanged('')
+		self.projectBar.projectChanged(None)
 
 	def parent(self):
 		return self._parent
@@ -83,6 +84,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 				self.noteCountLabel.noteCountThread.start()
 		except Exception as err:
 			LOG.exception(err)
+		self.noteCountLabel.hide() # this now workie
 
 	def setActive(self, state):
 		LOG.nag(str(state))
@@ -542,7 +544,8 @@ class ProjectNavBar(object):
 	def switchSHIT(self, project, page_type):
 		self._mainWindow.setPage(page_type, project)
 
-	def projectChanged(self, projectname):
+	def projectChanged(self, project):
+		projectname = (project['code'] if project else None)
 		LOG.debug(projectname)
 		hideTabs = ['Home', 'Task', 'Scene', 'Cutlist', 'Playlist',
 		            'Cut', 'Take', 'Movie', 'Render']
@@ -595,20 +598,6 @@ class ProjectNavBar(object):
 			button.setChecked(True)
 			button.blockSignals(False)
 
-##	def _adjust_button_widths(self):
-##		LOG.nag('')
-##		if qsconfig.gui.SCHEME == 'motif':
-##			for k in dir(self):
-##				if 'pageLink_' in k and 'Sep' not in k:
-##					widget = getattr(self, k)
-##					widget.setMinimumWidth(widget.width()+30)
-##		elif os.name=='posix' \
-##			 or 'nuke' in sys.executable.lower()\
-##			 or not getattr(QtGui.QApplication.instance(), 'dark', True):
-##			for k in dir(self):
-##				if 'pageLink_' in k and 'Sep' not in k:
-##					widget = getattr(self, k)
-##					widget.setMinimumWidth(widget.width()+10)
 
 class StatusBarContents(object):
 	def __init__(self, daddy, statusbar):
@@ -671,7 +660,6 @@ class NoteCountLabel(qshot.qt.widgets.LabelWithMenu):
 		self.menu = QtGui.QMenu(self)
 		qth.makeAction(self.menu, 'Refresh', self.refresh)
 		self.setMenu(self.menu)
-		self.setText('x')
 
 	def refresh(self):
 		all_notes, new_notes = scratch.get_user_note_count()

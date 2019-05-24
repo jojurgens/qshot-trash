@@ -139,10 +139,10 @@ class ColumnsDialog(QtGui.QDialog):
 						    1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Fixed))
 
 					with qtw.HBoxLayout():
-						qtw.PushButton(' Copy ', enabled=False,
+						qtw.PushButton(' Copy ',
 						               clicked=lambda: self.save('clipboard'),
 						               icon=qicons.actions.paste.QIcon)
-						qtw.PushButton(' Save as CSV ', enabled=False,
+						qtw.PushButton(' Save as CSV ',
 						               clicked=lambda: self.save('csv'),
 						               icon=qicons.filetypes.csv.QIcon)
 						qtw.PushButton(' Save as Excel ',
@@ -248,16 +248,15 @@ def exportGridData(grid, copyColumns=None, visibleOnly=True, selectedOnly=False,
 	def saveCallback(saveFormat, selectedOnly, columnEntries):
 		sourceData = selectedRows if selectedOnly else allRows
 		save(allRows[0].get('projectname', 'unknown_project'),
-		     allRows[0]['entity_type'],
-		     saveFormat, selectedOnly, columnEntries,
-		     sourceData)
+	         allRows[0]['entity_type'],
+	         saveFormat, selectedOnly, columnEntries,
+	         sourceData)
 
 	def showPreview(selectedOnly, columnEntries):
-		data = selectedRows if selectedOnly else allRows
-		text = doCopy(columnEntries, data, setClipboard=False,
-		              limitColumns=15, limitRows=100)
+		sourceData = selectedRows if selectedOnly else allRows
+		text = doCopy(columnEntries, sourceData, limitColumns=15, limitRows=100)
 		dialog.preview.setPlainText(text)
-		dialog.hideColumnsWarning.setVisible(len(columnEntries)>15 or len(data)>100)
+		dialog.hideColumnsWarning.setVisible(len(columnEntries)>15 or len(sourceData)>100)
 
 	if selectColumns and not copyColumns:
 		dialog = ColumnsDialog(grid.VIEW)
@@ -272,27 +271,37 @@ def exportGridData(grid, copyColumns=None, visibleOnly=True, selectedOnly=False,
 
 
 def save(projectname, entity_type, saveFormat, selectedOnly, columnEntries, sourceData):
-	import qshot.apps.export_data.export_tasks.writers as writers
+	if saveFormat=='clipboard':
+		text = doCopy(columnEntries, sourceData, encode=True)
+		clipboard = QtGui.QApplication.clipboard()
+		clipboard.setText(text)
+	else:
+		import qshot.apps.export_data.export_tasks.writers as writers
 
-	headers, data = doCopy(columnEntries, sourceData, encode=False)
-	headerCodes = [x[0] for x in headers]
+		if saveFormat=='excel':
+			headers, data = doCopy(columnEntries, sourceData, encode=False)
+			headerCodes = [x[0] for x in headers]
 
-	dictlist = [dict(zip(headerCodes, row)) for row in data]
-	excelwrite = writers.ExcelWriter(projectname, entity_type,
-                                     headers, dictlist)
-	boffen = excelwrite.save('C:/qvisten_pipeline/qshot_dump', 'fukybanana', True)
-	import os
-	os.startfile(boffen)
+			dictlist = [dict(zip(headerCodes, row)) for row in data]
+			write = writers.ExcelWriter(projectname, entity_type,
+			                            headers, dictlist)
+			boffen = write.save('C:/qvisten_pipeline/qshot_dump', 'fukybanana', True)
+			#boffen = write.save('C:/qvisten_pipeline/qshot_dump', 'fukybanana', True)
+			#qshot.Path(boffen).selectfile()
+		else:
+			text = doCopy(columnEntries, sourceData, encode=True)
+			write = writers.CsvWriter(projectname, entity_type, None, None)
+			boffen = write.write_text(text, 'C:/qvisten_pipeline/qshot_dump', 'fukybanana', True)
+		qshot.Path(boffen).selectfile()
 
 
-def doCopy(columnEntries, sourceData, setClipboard=qshot.DEV,
-           encode=True, limitRows=0, limitColumns=0):
+def doCopy(columnEntries, sourceData, encode=True, limitRows=0, limitColumns=0):
 	headers, taskHeaders, rows = [], [], []
 
 	for colConfig in columnEntries:
 		if colConfig.get('tasks'):
-			for child in colConfig['tasks']:
-				taskHeaders.append([child['code'], child['name']])
+			for taskCol in colConfig['tasks']:
+				taskHeaders.append([taskCol['code'], taskCol['name']])
 		else:
 			headers.append([colConfig['code'], colConfig['name']])
 	headers.extend(taskHeaders)
@@ -300,19 +309,20 @@ def doCopy(columnEntries, sourceData, setClipboard=qshot.DEV,
 	for i, row in enumerate(sourceData):
 		if limitRows and i==limitRows:
 			break
-		data, taskData = [], []
+		data, taskData, debuggy = [], [], {}
 		for colConfig in columnEntries:
 			code = colConfig['code']
 			if colConfig.get('tasks'):
 				for child in colConfig['tasks']:
-					step = child['step']
-					task = [t for t in row[qshot.RELX+'tasks']]
+					task = [t for t in row[qshot.RELX+'tasks'] if t['step']==child['step']]
 					if task:
 						task = task[0]
+						debuggy.setdefault(task['code'], {})
 						for taskCol in ('id', 'step', 'usernames', 'status', 'bid_days',
 							            'worked', 'days_adjust', 'remaining'):
 							value = _toText(task[taskCol])
 							taskData.append(value)
+							debuggy[task['code']] = value
 			elif code not in row:
 				value = ''
 			else:
@@ -325,7 +335,7 @@ def doCopy(columnEntries, sourceData, setClipboard=qshot.DEV,
 		data.extend(taskData)
 		rows.append(data)
 
-	if encode or setClipboard:
+	if encode:
 		if limitColumns:
 			headers = headers[:limitColumns]
 			for i, row in enumerate(rows):
@@ -334,10 +344,6 @@ def doCopy(columnEntries, sourceData, setClipboard=qshot.DEV,
 		text = ['\t'.join([c[1] for c in headers])]
 		text.extend(['\t'.join(row) for row in rows])
 		text = '\n'.join(text)
-
-	if setClipboard:
-		clipboard = QtGui.QApplication.clipboard()
-		clipboard.setText(text)
 
 	if encode:
 		return text

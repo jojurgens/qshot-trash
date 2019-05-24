@@ -139,6 +139,7 @@ class CsvWriter(Writer):
 
 	def __init__(self, *args, **kwargs):
 		self.msproject = kwargs.pop('msproject', False)
+		self.separator = kwargs.pop('separator', CsvWriter.separator)
 		super(CsvWriter, self).__init__(*args, **kwargs)
 
 	def _build(self):
@@ -153,3 +154,9 @@ class CsvWriter(Writer):
 		lines = [map(unicode, row) for row in self.raw_data]
 		self.data = '\n'.join([self.separator.join(line) for line in lines])
 		return self.data
+
+	def write_text(self, text, folderpath='',  filename='', append_date=False):
+		self.filepath = self._filepath(folderpath, filename, append_date)
+		self.filepath.parent.mkdir()
+		self.filepath.write(text)
+		return self.filepath

@@ -729,7 +729,7 @@ class PageLoader(object):
 		w.project = project
 
 		w.gui._update_projectbutton(project)
-		w.gui.projectBar.projectChanged(project['code'])
+		w.gui.projectBar.projectChanged(project)
 
 		if setPage:
 			#self._log.debug('call self._page().setPage(%s, %s)' % (project['code'], currentPage.page_type))

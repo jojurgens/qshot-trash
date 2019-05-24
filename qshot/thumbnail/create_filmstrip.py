@@ -133,9 +133,6 @@ class CreateThumbnailFilmstrip(object):
 		x = self._get_frames_framenums(self.create_filmstrip, self.length,
 		                               ent, self.ext, self.path)
 
-		if not self.frames:
-			self.create_filmstrip = False
-
 		if x == (0,0,0):
 			# todo: Some kind of error reporting here
 			qshot.PRINT('FAIL: %s' % self.entity)
@@ -145,7 +142,6 @@ class CreateThumbnailFilmstrip(object):
 			self.entry = ent.thumbnail.copy()
 			self.entry.update({'source': self.path,
 				               'ext': self.ext})
-
 
 			if self.entity_type=='Version':# 2.6.6 gfs
 				self.entry.update({'source_in': ent.source_in,
@@ -312,7 +308,7 @@ class CreateThumbnailFilmstrip(object):
 				#for i in range(ent.source_in, ent.source_out+1)[0::gapsize]:
 				#	frames.append((i, (self.path % ('%04d' % i))))
 				#frames = [self.path % (i,'%s') for i in range(ent.source_in, ent.source_out+1)[0::gapsize]]
-			else:			
+			else:
 				if ent.source_in == ent.source_out:
 					gapsize, frames, framenums = 1, [], []
 				else:

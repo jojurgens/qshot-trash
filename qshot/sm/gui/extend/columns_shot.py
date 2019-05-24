@@ -5,7 +5,7 @@ import qshot.gui.columns.misc_columns as misc_columns
 
 if 1:
 	def addSmColumns(self):
-		projectname, gridConfig = self.projectname, self.gridConfig
+		projectname, gridConfig = self.project['code'], self.gridConfig
 		SOLAN2  = projectname == 'solan2'
 		SM = 'solan' in projectname or 'hakkebakke' in projectname
 		S12H = projectname in ('solan','solan2','hakkebakke')

@@ -201,6 +201,8 @@ class LayerBox(sidebar_box2.ListFilterBox):
 
 class StatusBox(sidebar_box2.ListFilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.StatusBox')
+	def __init__(self, *args, **kwargs):
+		super(StatusBox, self).__init__(*args, **kwargs)
 
 	def buildBox(self):
 		super(StatusBox, self).buildBox()

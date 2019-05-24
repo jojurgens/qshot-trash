@@ -67,7 +67,6 @@ def CODE(projectname, step, shotname, path):
 		code = '%s_%s' % (shotname, versiondir)
 	else:
 		code = '%s_%s_%s' % (shotname, step, versiondir)
-
 	return versiondir, code, layer
 
 def extract_layer_name(projectname, step, shotname, path, versiondir):
@@ -668,7 +667,6 @@ def set_master(versions, step, take=None, commit=False):
 			for v in extra_layers:
 				LOG.info('set_master: Version is master, but is not master layer: %s' % v)
 				v.master = False
-
 		if all([v.status in ('purge','purged','omt','missing') for v in main_versions])\
 		   and not any([v.master for v in main_versions]):
 			if main_versions:
@@ -810,7 +808,7 @@ def scan_shot(project,
 	sys.stdout.flush()
 
 	if not versions_on_disk:
-		LOG.info('No versions on %s' % shot)
+		LOG.info('No %s versions on %s' % (step, shot))
 		return []
 
 	if len(versions_on_disk)>1:

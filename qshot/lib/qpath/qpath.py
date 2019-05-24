@@ -1347,6 +1347,7 @@ class _OrendorffPath(PathStr):
 			subprocess.Popen(r'explorer /select, "%s"' % self.bslash)
 		else:
 			raise OSError(self.bslash+' not found')
+		return self
 
 
 #-------------------------------------------------------------------------------
