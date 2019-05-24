@@ -83,7 +83,7 @@ class ColumnListWidget(XTreeWidget):
 
 
 class ColumnsDialog(QtGui.QDialog):
-	goForItBaby = QtCore.Signal(bool, list)
+	goForItBaby = QtCore.Signal(str, bool, list)
 	changedSelection = QtCore.Signal(bool, list)
 
 	def __init__(self, parent, deleteLater=False):
@@ -95,6 +95,8 @@ class ColumnsDialog(QtGui.QDialog):
 		self.setWindowIcon(qicons.icons.very_happy.QIcon)
 		self.resize(900, 700)
 		with qtw.HBoxLayout(self) as mainLayout:
+			#lab = qtw.Label(self, 'This is broken, will be fixed next weeek. Sorry',
+			#                styleSheet='color:yellow; font-size:16px')
 			with qtw.Widget(self) as widget:
 				widget.setFixedWidth(250)
 				with qtw.VBoxLayout(widget) as lay:
@@ -115,11 +117,11 @@ class ColumnsDialog(QtGui.QDialog):
 				                               styleSheet='font: 9pt "courier";',
 				                               wordWrapMode = QtGui.QTextOption.NoWrap)
 
-				with qtw.HBoxLayout() as bottomLay:
-					bottomLay.addItem(QtGui.QSpacerItem(
-						    1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Fixed))
-					with qtw.VBoxLayout():
+				self.hideColumnsWarning = qtw.Label(self, 'Showing a limited amount of rows/columns',
+				                                    styleSheet='color:yellow')
 
+				with qtw.HBoxLayout() as bottomLay:
+					with qtw.HBoxLayout():
 						lab = qtw.Label(self, 'Use Grid Rows')
 						self.allRows = qtw.RadioButton(self, text='All',
 							                           clicked = lambda x: self._emitChangedSelection())
@@ -134,24 +136,24 @@ class ColumnsDialog(QtGui.QDialog):
 							self.allRows.setChecked(True) # damnit
 
 					bottomLay.addItem(QtGui.QSpacerItem(
-						    40, 1, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Fixed))
+						    1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Fixed))
 
-					with qtw.VBoxLayout():
-						self.saveCsv   = qtw.RadioButton(self, text='Save as CSV')
-						self.saveExcel = qtw.RadioButton(self, text='Save as Excel')
-						self.copyData  = qtw.RadioButton(self, text='Copy to clipboard')
-						buttonGroup = QtGui.QButtonGroup(self)
-						[buttonGroup.addButton(b) for b in (self.saveCsv, self.saveExcel, self.copyData)]
-
-					self.buttonBox = qtw.DialogButtonBox(self,
-					                                     maximumHeight = 80,
-					                                     orientation = Qt.Vertical,
-					                                     accepted = self.accept,
-					                                     rejected = self.close)
+					with qtw.HBoxLayout():
+						qtw.PushButton(' Copy ', enabled=False,
+						               clicked=lambda: self.save('clipboard'),
+						               icon=qicons.actions.paste.QIcon)
+						qtw.PushButton(' Save as CSV ', enabled=False,
+						               clicked=lambda: self.save('csv'),
+						               icon=qicons.filetypes.csv.QIcon)
+						qtw.PushButton(' Save as Excel ',
+						               enabled=True,
+						               clicked=lambda: self.save('excel'),
+						               icon=qicons.filetypes.excel.QIcon)
 				lay2.addItem(QtGui.QSpacerItem(1, 1,
 			                                   QtGui.QSizePolicy.Expanding,
 			                                   QtGui.QSizePolicy.Fixed))
 	def _emitChangedSelection(self, *x):
+		columns = sorted(self.listWidget.selectedData(), key=lambda x: x['order'])
 		self.changedSelection.emit(self.selectedRows.isChecked(),
 		                           self.listWidget.selectedData())
 
@@ -160,13 +162,13 @@ class ColumnsDialog(QtGui.QDialog):
 		text = ', '.join(x.strip() for x in text)
 		self.listWidget.filterItems(text)
 
-	def accept(self):
+	def save(self, saveFormat):
 		items = self.listWidget.selectedData()
-		self.goForItBaby.emit(self.selectedRows.isChecked(), items)
+		self.goForItBaby.emit(saveFormat, self.selectedRows.isChecked(), items)
 		QtGui.QMessageBox.information(self, 'Yep yep yep',
 		                              'Copied data to clipboard',
 		                              QtGui.QMessageBox.Ok)
-		self.close()
+		#self.close()
 
 	def close(self):
 		if self._deleteLater:
@@ -188,7 +190,7 @@ def getColumns(view, visibleOnly=True, exclude=None):
 	elif 'name' in columnCodes:
 		columns = [nameRow]
 	if 'id' in columnCodes:
-		columns = [{'code': 'id', 'name': 'Id'}]
+		columns.append({'code': 'id', 'name': 'Id'})
 	taskColumns = []
 
 	for c in columnConfigs:
@@ -200,12 +202,12 @@ def getColumns(view, visibleOnly=True, exclude=None):
 			                    'columnGroup': 'Tasks',
 			                    'select': True,
 			                    'showInGuiList': True,
-			                    'children': [] })
+			                    'tasks': [] })
 
 			for task_attr in ('id', 'step', 'usernames', 'status', 'bid_days',
 			                  'worked', 'days_adjust', 'remaining'):
 				taskColCode = '%s/%s' % (c.step, task_attr)
-				taskColumns[-1]['children'].append({
+				taskColumns[-1]['tasks'].append({
 				                             'code': taskColCode, 'name': taskColCode,
 				                             'showInGuiList': False,
 				                             'task_code': task_attr,
@@ -229,6 +231,10 @@ def getColumns(view, visibleOnly=True, exclude=None):
 			if c.columnGroup:
 				columns[-1]['columnGroup'] = c.columnGroup
 	columns.extend(taskColumns)
+	for i, c in enumerate(columns):
+		c['name'] = c['name'].strip().replace('\n', ' ')
+		c['order'] = i
+
 	return columns
 
 
@@ -239,34 +245,24 @@ def exportGridData(grid, copyColumns=None, visibleOnly=True, selectedOnly=False,
 	selectedRows = [x.sourcedata for x in view.getSelected()]
 	allRows = grid.sourceData()
 
+	def saveCallback(saveFormat, selectedOnly, columnEntries):
+		sourceData = selectedRows if selectedOnly else allRows
+		save(allRows[0].get('projectname', 'unknown_project'),
+		     allRows[0]['entity_type'],
+		     saveFormat, selectedOnly, columnEntries,
+		     sourceData)
+
+	def showPreview(selectedOnly, columnEntries):
+		data = selectedRows if selectedOnly else allRows
+		text = doCopy(columnEntries, data, setClipboard=False,
+		              limitColumns=15, limitRows=100)
+		dialog.preview.setPlainText(text)
+		dialog.hideColumnsWarning.setVisible(len(columnEntries)>15 or len(data)>100)
+
 	if selectColumns and not copyColumns:
 		dialog = ColumnsDialog(grid.VIEW)
 		dialog.build(columnEntries, selectedOnly=selectedOnly)
-
-		def callback(selectedOnly, columnEntries):
-			# refactor mess
-			sourceData = selectedRows if selectedOnly else allRows
-			headers, data = doCopy(columnEntries, sourceData, encode=False)
-
-			import qshot.apps.export_data.export_tasks.writers as writers
-			#xdata = doCopy(columnEntries, data, encode=False)
-			#xcolumns =  [(c['code'], c['nicename']) for c in columnEntries]
-			##xcolumns.insert(0, ('code', 'name'))
-			#xcolumnscodesfuck = [c[0] for c in xcolumns]
-			#xdicts = [dict(zip(xcolumnscodesfuck, row)) for row in xdata]
-			excelwrite = writers.ExcelWriter(sourceData[0].get('projectname', 'unknown_project'),
-			                                 sourceData[0]['entity_type'],
-			                                 headers, data)
-			boffen = excelwrite.save('C:/qvisten_pipeline/qshot_dump', 'fukybanana', True)
-			import os
-			os.startfile(boffen)
-
-		dialog.goForItBaby.connect(callback)
-
-		def showPreview(selectedOnly, columnEntries):
-			data = selectedRows if selectedOnly else allRows
-			text = doCopy(columnEntries, data, setClipboard=False)
-			dialog.preview.setPlainText(text)
+		dialog.goForItBaby.connect(saveCallback)
 
 		dialog.changedSelection.connect(lambda *x: showPreview(*x))
 		showPreview(selectedOnly, dialog.listWidget.selectedData())
@@ -274,41 +270,41 @@ def exportGridData(grid, copyColumns=None, visibleOnly=True, selectedOnly=False,
 		dialog.show()
 		return dialog
 
-def doCopy(columnEntries, sourceData, setClipboard=qshot.DEV, encode=True):
+
+def save(projectname, entity_type, saveFormat, selectedOnly, columnEntries, sourceData):
+	import qshot.apps.export_data.export_tasks.writers as writers
+
+	headers, data = doCopy(columnEntries, sourceData, encode=False)
+	headerCodes = [x[0] for x in headers]
+
+	dictlist = [dict(zip(headerCodes, row)) for row in data]
+	excelwrite = writers.ExcelWriter(projectname, entity_type,
+                                     headers, dictlist)
+	boffen = excelwrite.save('C:/qvisten_pipeline/qshot_dump', 'fukybanana', True)
+	import os
+	os.startfile(boffen)
+
+
+def doCopy(columnEntries, sourceData, setClipboard=qshot.DEV,
+           encode=True, limitRows=0, limitColumns=0):
 	headers, taskHeaders, rows = [], [], []
 
 	for colConfig in columnEntries:
-		if colConfig.get('children'):
-			for child in colConfig['children']:
-				taskHeaders.append(child['name'])
-				#for taskCol in ('id', 'step', 'usernames', 'status', 'bid_days',
-				#                'worked', 'days_adjust', 'remaining'):
-				#				taskHeaders.append('%s/%s' % (c['step'], taskCol))
-				#
-				#step = child['step']
-				#task = [t for t in row[qshot.RELX+'tasks']]
-				#if task:
-				#	task = task[0]
-				#	for taskCol in ('id', 'step', 'usernames', 'status', 'bid_days',
-				#                    'worked', 'days_adjust', 'remaining'):
-				#		value = _toText(task[taskCol])
-				#		taskData.append(value)
-
-		#if c['code'].startswith('task:'):
-		#	for taskCol in ('id', 'step', 'usernames', 'status', 'bid_days',
-		#	                'worked', 'days_adjust', 'remaining'):
-		#		taskHeaders.append('%s/%s' % (c['step'], taskCol))
-		#else:
+		if colConfig.get('tasks'):
+			for child in colConfig['tasks']:
+				taskHeaders.append([child['code'], child['name']])
 		else:
-			headers.append(colConfig['name'])
+			headers.append([colConfig['code'], colConfig['name']])
 	headers.extend(taskHeaders)
 
-	for row in sourceData:
+	for i, row in enumerate(sourceData):
+		if limitRows and i==limitRows:
+			break
 		data, taskData = [], []
 		for colConfig in columnEntries:
 			code = colConfig['code']
-			if colConfig.get('children'):
-				for child in colConfig['children']:
+			if colConfig.get('tasks'):
+				for child in colConfig['tasks']:
 					step = child['step']
 					task = [t for t in row[qshot.RELX+'tasks']]
 					if task:
@@ -330,7 +326,12 @@ def doCopy(columnEntries, sourceData, setClipboard=qshot.DEV, encode=True):
 		rows.append(data)
 
 	if encode or setClipboard:
-		text = ['\t'.join(headers)]
+		if limitColumns:
+			headers = headers[:limitColumns]
+			for i, row in enumerate(rows):
+				rows[i] = row[:limitRows]
+
+		text = ['\t'.join([c[1] for c in headers])]
 		text.extend(['\t'.join(row) for row in rows])
 		text = '\n'.join(text)
 
@@ -384,3 +385,4 @@ def _toText(value, quotes=_QUOTES):
 		return u'"%s"' if quotes else value
 	else:
 		return value
+
