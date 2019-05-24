@@ -8,16 +8,15 @@ from qshot.qt.projexui.xtreewidget import XTreeWidget, XTreeWidgetItem
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
 import qshot.qt.qtwidgets2 as qtw
 
-class ColumnListWidget(XTreeWidget):
-	changedSelection = QtCore.Signal(list)
-	excludeColumns = {
+COLUMN_SETTINGS = {
+	'excludeColumns': {
 	    'default': ['version_latest'],
 	    'Note': ['project_entity','Auth/Date',
 	             'project_entity', 'summary'],
 	    'Version': ['_html_summary_dates','_html_summary_frames',
 	                'path_root', 'path_base', 'path_fullres', 'path_2']
-	    }
-	forceColumns = {
+	    },
+	'forceColumns': {
 	    'default': ['code','id'],
 	    'Note': ['linked_entity_type',
 	             'link_code',
@@ -39,8 +38,12 @@ class ColumnListWidget(XTreeWidget):
 	             'link_type'],
 	    'Shot': ['cut_duration']
 	    }
+	 }
 
-	def __init__(self, parent, view, entity_type):
+class ColumnListWidget(XTreeWidget):
+	changedSelection = QtCore.Signal(list)
+
+	def __init__(self, parent):
 		super(ColumnListWidget, self).__init__(parent)
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 		self.header().hide()
@@ -48,50 +51,50 @@ class ColumnListWidget(XTreeWidget):
 		widget = self
 		self._root = self
 
-		columnList = view.columns()
-		visibleColumns = [x.code for x in view.columns().getVisible()]
-		force = self.forceColumns.get(entity_type, []) + self.forceColumns['default']
-		exclude = self.excludeColumns.get(entity_type, []) + self.excludeColumns['default']
+	def populate(self, columns):
+		self.clear()
+		self.items = []
 
+##		columnList = view.columns()
+##		visibleColumns = [x.code for x in view.columns().getVisible()]
+##		force = self.forceColumns.get(entity_type, []) + self.forceColumns['default']
+##		exclude = self.excludeColumns.get(entity_type, []) + self.excludeColumns['default']
+##
 		columnGroups = {}
-		gridColumns = view.columns().getColumns(hidden=True)
-		for required in ('id', 'code'):
-			# ensure code column goes first, then id
-			reqColumn = [i for i, x in enumerate(gridColumns) if x.code==required]
-			reqColumn = gridColumns.pop(reqColumn[0])
-			gridColumns.insert(0, reqColumn)
+##		gridColumns = view.columns().getColumns(hidden=True)
+##		for required in ('id', 'code'):
+##			# ensure code column goes first, then id
+##			reqColumn = [i for i, x in enumerate(gridColumns) if x.code==required]
+##			reqColumn = gridColumns.pop(reqColumn[0])
+##			gridColumns.insert(0, reqColumn)
 
-		for i, c in enumerate(gridColumns):
-			code = c.code
-			if any([
-			    c.datatype in ('thumbnail', 'filmstrip'),
-			    code in (' ', 'version_latest', 'Summary',
-			             'Project/Entity', 'Auth/Date', 'edit_summary'),
-			    (code.endswith('_in_tc') or code.endswith('_out_tc')),
-			    c.private,
-			    code in exclude,
-			    (c.columnGroup=='Auditing'
-			     and code not in ('created_at', 'updated_at', 'created_by_str', 'updated_by_str')),
-			   '_html_summary_' in code]):
-				continue
-
-			if c.columnGroup and c.columnGroup!='Main':
-				if c.columnGroup not in columnGroups:
-					columnGroups[c.columnGroup] =  XTreeWidgetItem(self, [c.columnGroup])
-				parent = columnGroups[c.columnGroup]
+		for i, c in enumerate(columns):
+##			code = c.code
+##			if any([
+##			    c.datatype in ('thumbnail', 'filmstrip'),
+##			    code in (' ', 'version_latest', 'Summary',
+##			             'Project/Entity', 'Auth/Date', 'edit_summary'),
+##			    (code.endswith('_in_tc') or code.endswith('_out_tc')),
+##			    c.private,
+##			    code in exclude,
+##			    (c.columnGroup=='Auditing'
+##			     and code not in ('created_at', 'updated_at', 'created_by_str', 'updated_by_str')),
+##			   '_html_summary_' in code]):
+##				continue
+			columnGroup = c.get('columnGroup')
+			if columnGroup and columnGroup != 'Main':
+				if columnGroup not in columnGroups:
+					columnGroups[columnGroup] =  XTreeWidgetItem(self, [columnGroup])
+				parent = columnGroups[columnGroup]
 			else:
 				parent = self
 
-			item = XTreeWidgetItem(parent, [c.nicename])
+			item = XTreeWidgetItem(parent, [c['name']])
 
-			# Setting ColumnConfig instances as XListWidgetItem's data causes
-			# instant crashing in Maya, so use dict only
-			columnData = c.__dict__.copy()
-			columnData.pop('gridConfig')
-			item._DATA = columnData
-			self.items.append([item, columnData])
+			item._DATA = c
+			self.items.append([item, c])
 
-			if code in visibleColumns or code in force:
+			if c.get('select', True):
 				item.setSelected(True)
 
 		self.changedSelection.emit(self.selectedData())
@@ -108,12 +111,11 @@ class ColumnsDialog(QtGui.QDialog):
 	goForItBaby = QtCore.Signal(bool, list)
 	changedSelection = QtCore.Signal(bool, list)
 
-	def __init__(self, parent, entity_type, selectedOnly=False, deleteLater=False):
+	def __init__(self, parent, deleteLater=False):
 		super(ColumnsDialog, self).__init__(parent)
-		self.build(entity_type, selectedOnly)
 		self._deleteLater = deleteLater
 
-	def build(self, entity_type, selectedOnly):
+	def build(self, columns, selectedOnly=True):
 		self.setWindowTitle("Select Columns")
 		self.setWindowIcon(qicons.icons.very_happy.QIcon)
 		self.resize(900, 700)
@@ -128,7 +130,8 @@ class ColumnsDialog(QtGui.QDialog):
 					self.searchLine.textChanged.connect(self._onTextChanged)
 					lay.addWidget(self.searchLine)
 
-					self.listWidget = ColumnListWidget(self, self.parent(), entity_type)
+					self.listWidget = ColumnListWidget(self)
+					self.listWidget.populate(columns)
 					self.listWidget.changedSelection.connect(self._emitChangedSelection)
 					lay.addWidget(self.listWidget)
 
@@ -197,22 +200,80 @@ class ColumnsDialog(QtGui.QDialog):
 		else:
 			super(ColumnsDialog, self).close()
 
+def getColumns(view, visibleOnly=True, exclude=None):
+	exclude = exclude or []
+	columnConfigs = view.columns().getColumns(hidden=visibleOnly is not True)
+	columnCodes = [c.code for c in view.columns().getColumns(hidden=False)]
+	codeRow, nameRow = [{'code': 'code', 'name': 'Code'},
+	                    {'code': 'name', 'name': 'Name'}]
+	if 'code' in columnCodes and 'name' in columnCodes:
+		columns = [nameRow, codeRow]
+	elif 'code' in columnCodes:
+		columns = [codeRow]
+	elif 'name' in columnCodes:
+		columns = [nameRow]
+	if 'id' in columnCodes:
+		columns = [{'code': 'id', 'name': 'Id'}]
+	taskColumns = []
+
+	for c in columnConfigs:
+		code = c.code
+		if code.startswith('task:'):  # qshot specific
+			taskColumns.append({'code': code,
+			                    'name': c.nicename,
+			                    'export': False,
+			                    'columnGroup': 'Tasks',
+			                    'select': True,
+			                    'showInGuiList': True,
+			                    'children': [] })
+
+			for task_attr in ('id', 'step', 'usernames', 'status', 'bid_days',
+			                  'worked', 'days_adjust', 'remaining'):
+				taskColCode = '%s/%s' % (c.step, task_attr)
+				taskColumns[-1]['children'].append({
+				                             'code': taskColCode, 'name': taskColCode,
+				                             'showInGuiList': False,
+				                             'task_code': task_attr,
+				                             'step': c.step
+				})
+
+		elif not any([ # qshot specific
+		    c.datatype in ('thumbnail', 'filmstrip'),
+		    code in (' ', 'code', 'name', 'id',
+		             'version_latest', 'Summary',
+		             'Project/Entity', 'Auth/Date',
+		             'edit_summary'),
+		    code.startswith('Version>', ),
+		    (code.endswith('_in_tc') or code.endswith('_out_tc')),
+		    c.private,
+		    code in exclude,
+		    (c.columnGroup=='Auditing'
+		     and code not in ('created_at', 'updated_at', 'created_by_str', 'updated_by_str')),
+		   '_html_summary_' in code]):
+			columns.append({'code': code, 'name': c.nicename})
+			if c.columnGroup:
+				columns[-1]['columnGroup'] = c.columnGroup
+	columns.extend(taskColumns)
+	return columns
+
+
 def exportGridData(grid, copyColumns=None, visibleOnly=True, selectedOnly=False,
                  setClipboard=True, selectColumns=True, deleteLater=True):
 	view = grid.viewManager.gridView
-
-	columnList = view.columns()
-	if visibleOnly:
-		columnConfigs = columnList.getVisible()
-	else:
-		columnConfigs = columnList.getColumns(hidden=True)
-
+	columnConfigaroonis = getColumns(view)
+	#columnList = view.columns()
+	#return
+	#if visibleOnly:
+	#	columnConfigs = columnList.getVisible()
+	#else:
+	#	columnConfigs = columnList.getColumns(hidden=True)
+    #
 	selectedRows = [x.sourcedata for x in view.getSelected()]
 	allRows = grid.sourceData()
 
 	if selectColumns and not copyColumns:
-		dialog = ColumnsDialog(grid.VIEW, allRows[0]['entity_type'],
-		                       selectedOnly, deleteLater)
+		dialog = ColumnsDialog(grid.VIEW)
+		dialog.build(columnConfigaroonis, selectedOnly=selectedOnly)
 
 		def callback(selectedOnly, columns):
 			# refactor mess
@@ -249,12 +310,12 @@ def doCopy(columns, sourceData, setClipboard=True, encode=True):
 	headers, taskHeaders, rows = [], [], []
 
 	for c in columns:
-		if c['code'].startswith('task:'):
-			for taskCol in ('id', 'step', 'usernames', 'status', 'bid_days',
-			                'worked', 'days_adjust', 'remaining'):
-				taskHeaders.append('%s/%s' % (c['step'], taskCol))
-		else:
-			headers.append(c['nicename'])
+		#if c['code'].startswith('task:'):
+		#	for taskCol in ('id', 'step', 'usernames', 'status', 'bid_days',
+		#	                'worked', 'days_adjust', 'remaining'):
+		#		taskHeaders.append('%s/%s' % (c['step'], taskCol))
+		#else:
+		headers.append(c['name'])
 	headers.extend(taskHeaders)
 
 	for row in sourceData:
@@ -262,6 +323,7 @@ def doCopy(columns, sourceData, setClipboard=True, encode=True):
 		for colConfig in columns:
 			code = colConfig['code']
 			if code.startswith('task:'):
+				continue
 				step = colConfig['step']
 				task = [t for t in row[qshot.RELX+'tasks']]
 				if task:
