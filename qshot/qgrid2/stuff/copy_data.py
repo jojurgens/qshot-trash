@@ -54,33 +54,9 @@ class ColumnListWidget(XTreeWidget):
 	def populate(self, columns):
 		self.clear()
 		self.items = []
-
-##		columnList = view.columns()
-##		visibleColumns = [x.code for x in view.columns().getVisible()]
-##		force = self.forceColumns.get(entity_type, []) + self.forceColumns['default']
-##		exclude = self.excludeColumns.get(entity_type, []) + self.excludeColumns['default']
-##
 		columnGroups = {}
-##		gridColumns = view.columns().getColumns(hidden=True)
-##		for required in ('id', 'code'):
-##			# ensure code column goes first, then id
-##			reqColumn = [i for i, x in enumerate(gridColumns) if x.code==required]
-##			reqColumn = gridColumns.pop(reqColumn[0])
-##			gridColumns.insert(0, reqColumn)
 
 		for i, c in enumerate(columns):
-##			code = c.code
-##			if any([
-##			    c.datatype in ('thumbnail', 'filmstrip'),
-##			    code in (' ', 'version_latest', 'Summary',
-##			             'Project/Entity', 'Auth/Date', 'edit_summary'),
-##			    (code.endswith('_in_tc') or code.endswith('_out_tc')),
-##			    c.private,
-##			    code in exclude,
-##			    (c.columnGroup=='Auditing'
-##			     and code not in ('created_at', 'updated_at', 'created_by_str', 'updated_by_str')),
-##			   '_html_summary_' in code]):
-##				continue
 			columnGroup = c.get('columnGroup')
 			if columnGroup and columnGroup != 'Main':
 				if columnGroup not in columnGroups:
@@ -90,7 +66,6 @@ class ColumnListWidget(XTreeWidget):
 				parent = self
 
 			item = XTreeWidgetItem(parent, [c['name']])
-
 			item._DATA = c
 			self.items.append([item, c])
 
@@ -260,44 +235,37 @@ def getColumns(view, visibleOnly=True, exclude=None):
 def exportGridData(grid, copyColumns=None, visibleOnly=True, selectedOnly=False,
                  setClipboard=True, selectColumns=True, deleteLater=True):
 	view = grid.viewManager.gridView
-	columnConfigaroonis = getColumns(view)
-	#columnList = view.columns()
-	#return
-	#if visibleOnly:
-	#	columnConfigs = columnList.getVisible()
-	#else:
-	#	columnConfigs = columnList.getColumns(hidden=True)
-    #
+	columnEntries = getColumns(view)
 	selectedRows = [x.sourcedata for x in view.getSelected()]
 	allRows = grid.sourceData()
 
 	if selectColumns and not copyColumns:
 		dialog = ColumnsDialog(grid.VIEW)
-		dialog.build(columnConfigaroonis, selectedOnly=selectedOnly)
+		dialog.build(columnEntries, selectedOnly=selectedOnly)
 
-		def callback(selectedOnly, columns):
+		def callback(selectedOnly, columnEntries):
 			# refactor mess
-			data = selectedRows if selectedOnly else allRows
-			doCopy(columns, data, setClipboard=True)
+			sourceData = selectedRows if selectedOnly else allRows
+			headers, data = doCopy(columnEntries, sourceData, encode=False)
 
 			import qshot.apps.export_data.export_tasks.writers as writers
-			xdata = doCopy(columns, data, encode=False)
-			xcolumns =  [(c['code'], c['nicename']) for c in columns]
-			#xcolumns.insert(0, ('code', 'name'))
-			xcolumnscodesfuck = [c[0] for c in xcolumns]
-			xdicts = [dict(zip(xcolumnscodesfuck, row)) for row in xdata]
-			excelwrite = writers.ExcelWriter(data[0].get('projectname', 'unknown_project'),
-			                                 data[0]['entity_type'],
-			                                 xcolumns, xdicts)
+			#xdata = doCopy(columnEntries, data, encode=False)
+			#xcolumns =  [(c['code'], c['nicename']) for c in columnEntries]
+			##xcolumns.insert(0, ('code', 'name'))
+			#xcolumnscodesfuck = [c[0] for c in xcolumns]
+			#xdicts = [dict(zip(xcolumnscodesfuck, row)) for row in xdata]
+			excelwrite = writers.ExcelWriter(sourceData[0].get('projectname', 'unknown_project'),
+			                                 sourceData[0]['entity_type'],
+			                                 headers, data)
 			boffen = excelwrite.save('C:/qvisten_pipeline/qshot_dump', 'fukybanana', True)
 			import os
 			os.startfile(boffen)
 
 		dialog.goForItBaby.connect(callback)
 
-		def showPreview(selectedOnly, columns):
+		def showPreview(selectedOnly, columnEntries):
 			data = selectedRows if selectedOnly else allRows
-			text = doCopy(columns, data, setClipboard=False)
+			text = doCopy(columnEntries, data, setClipboard=False)
 			dialog.preview.setPlainText(text)
 
 		dialog.changedSelection.connect(lambda *x: showPreview(*x))
@@ -306,32 +274,49 @@ def exportGridData(grid, copyColumns=None, visibleOnly=True, selectedOnly=False,
 		dialog.show()
 		return dialog
 
-def doCopy(columns, sourceData, setClipboard=True, encode=True):
+def doCopy(columnEntries, sourceData, setClipboard=qshot.DEV, encode=True):
 	headers, taskHeaders, rows = [], [], []
 
-	for c in columns:
+	for colConfig in columnEntries:
+		if colConfig.get('children'):
+			for child in colConfig['children']:
+				taskHeaders.append(child['name'])
+				#for taskCol in ('id', 'step', 'usernames', 'status', 'bid_days',
+				#                'worked', 'days_adjust', 'remaining'):
+				#				taskHeaders.append('%s/%s' % (c['step'], taskCol))
+				#
+				#step = child['step']
+				#task = [t for t in row[qshot.RELX+'tasks']]
+				#if task:
+				#	task = task[0]
+				#	for taskCol in ('id', 'step', 'usernames', 'status', 'bid_days',
+				#                    'worked', 'days_adjust', 'remaining'):
+				#		value = _toText(task[taskCol])
+				#		taskData.append(value)
+
 		#if c['code'].startswith('task:'):
 		#	for taskCol in ('id', 'step', 'usernames', 'status', 'bid_days',
 		#	                'worked', 'days_adjust', 'remaining'):
 		#		taskHeaders.append('%s/%s' % (c['step'], taskCol))
 		#else:
-		headers.append(c['name'])
+		else:
+			headers.append(colConfig['name'])
 	headers.extend(taskHeaders)
 
 	for row in sourceData:
 		data, taskData = [], []
-		for colConfig in columns:
+		for colConfig in columnEntries:
 			code = colConfig['code']
-			if code.startswith('task:'):
-				continue
-				step = colConfig['step']
-				task = [t for t in row[qshot.RELX+'tasks']]
-				if task:
-					task = task[0]
-					for taskCol in ('id', 'step', 'usernames', 'status', 'bid_days',
-					                'worked', 'days_adjust', 'remaining'):
-						value = _toText(task[taskCol])
-						taskData.append(value)
+			if colConfig.get('children'):
+				for child in colConfig['children']:
+					step = child['step']
+					task = [t for t in row[qshot.RELX+'tasks']]
+					if task:
+						task = task[0]
+						for taskCol in ('id', 'step', 'usernames', 'status', 'bid_days',
+							            'worked', 'days_adjust', 'remaining'):
+							value = _toText(task[taskCol])
+							taskData.append(value)
 			elif code not in row:
 				value = ''
 			else:
@@ -344,17 +329,19 @@ def doCopy(columns, sourceData, setClipboard=True, encode=True):
 		data.extend(taskData)
 		rows.append(data)
 
-	if encode:
+	if encode or setClipboard:
 		text = ['\t'.join(headers)]
 		text.extend(['\t'.join(row) for row in rows])
 		text = '\n'.join(text)
 
-		if setClipboard:
-			clipboard = QtGui.QApplication.clipboard()
-			clipboard.setText(text)
+	if setClipboard:
+		clipboard = QtGui.QApplication.clipboard()
+		clipboard.setText(text)
+
+	if encode:
 		return text
 	else:
-		return rows
+		return headers, rows
 
 _QUOTES = False
 _DIGITS = list('0123456789.')
