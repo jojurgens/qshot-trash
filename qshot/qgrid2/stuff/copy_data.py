@@ -310,23 +310,17 @@ def doCopy(columnEntries, sourceData, encode=True, limitRows=0, limitColumns=0):
 		if limitRows and i==limitRows:
 			break
 		data, taskData, debuggy = [], [], {}
-		for colConfig in columnEntries:
-			code = colConfig['code']
-			if colConfig.get('tasks'):
-				for child in colConfig['tasks']:
-					task = [t for t in row[qshot.RELX+'tasks'] if t['step']==child['step']]
-					if task:
-						task = task[0]
-						debuggy.setdefault(task['code'], {})
-						for taskCol in ('id', 'step', 'usernames', 'status', 'bid_days',
-							            'worked', 'days_adjust', 'remaining'):
-							value = _toText(task[taskCol])
-							taskData.append(value)
-							debuggy[task['code']] = value
-			elif code not in row:
-				value = ''
+		for colConfig in args['columnEntries']:
+			if colConfig.get('taskAttrs'):
+				step = colConfig['taskAttrs'][0]['step']
+				task = [t for t in row[qshot.RELX+'tasks'] if t['step']==step]
+				_serializeTask(task, debuggy, colConfig, args, taskData, step)
+				del task, step
 			else:
-				value = row[code]
+				if colConfig['code'] not in row:
+					value = ''
+				else:
+					value = serialize(row[colConfig['code']])
 
 			#if encode:
 			value = _toText(value)
@@ -350,24 +344,71 @@ def doCopy(columnEntries, sourceData, encode=True, limitRows=0, limitColumns=0):
 	else:
 		return headers, rows
 
-_QUOTES = False
-_DIGITS = list('0123456789.')
-def _toText(value, quotes=_QUOTES):
+def _serializeTask(task, debuggy, colConfig, args, taskData, step):
+	if task:
+		task = task[0]
+		debuggy[task['code']] = {}
+		#for child in colConfig['taskAttrs']:
+		for taskCol in colConfig['taskAttrs']:
+			def fuckSmack(taskCol, task):
+				step2, attr = taskCol['code'].split('/')
+				value = task[attr]
+				if attr=='step':
+					if step2!=value:
+						print('fuck')
+				if args['encode']:
+					value = _toText(value)
+				taskData.append(value)
+				debuggy[task['code']] = value
+				##print task['code'], step2, attr, value, ('****' if attr=='step' else '')
+			fuckSmack(taskCol, task)
+	else:
+		for taskCol in TASK_COLUMNS:
+			taskData.append('%s/%s' % (step, taskCol))
 
-	if value is None:
-		value = ''
+def serialize(value):
+	if value is None:#, {}, [], [[]], [{}]
+		value = '#none'
+	elif value in (None, {}, [], [[]], [{}]):
+		value = '#list'
 	elif value is True:
 		value = 'yes'
 	elif value is False:
 		value = 'no'
+	elif isinstance(value, (list, tuple)):
+		if not value:
+			value = ''
+		elif isinstance(value[0], dict):
+			try:
+				value = '%s' % ','.join([x['code'] for x in value])
+			except:
+				value = 'Error'
+		else:
+			value = str(value)
+	return value
 
-	elif isinstance(value, (list, tuple)) and value and isinstance(value[0], dict):
-		try:
-			value = '%s' % ','.join([x['code'] for x in value])
-		except:
-			value = 'Error'
-
-	elif isinstance(value, basestring):
+_QUOTES = False
+_DIGITS = list('0123456789.')
+def _toText(value, quotes=_QUOTES):
+	#if value in (None, {}, [], [[]], [{}]):
+	#	value = '#none'
+	#elif value is True:
+	#	value = 'yes'
+	#elif value is False:
+	#	value = 'no'
+   #
+	#elif isinstance(value, (list, tuple)):
+	#	if not value:
+	#		value = ''
+	#	elif isinstance(value[0], dict):
+	#		try:
+	#			value = '%s' % ','.join([x['code'] for x in value])
+	#		except:
+	#			value = 'Error'
+	#	else:
+	#		value = str(value)
+	#
+	if isinstance(value, basestring):
 		if all([x in _DIGITS for x in list(value.strip())]):
 			value = str(value)
 		else:
