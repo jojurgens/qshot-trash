@@ -358,8 +358,8 @@ def check_drive_mapping(mainWindow): # qvisten specific
 	import qshot
 	check_drives = ('S:/','N:/','P:/')
 
-	if qshot.HOSTNAME=='joju': # jo@home
-		check_drives = ('S:/','N:/')
+	if qshot.HOSTNAME=='joju':
+		return # jo@home
 
 	for drive in check_drives:
 		if not os.path.exists(drive):

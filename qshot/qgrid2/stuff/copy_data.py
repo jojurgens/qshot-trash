@@ -1,4 +1,4 @@
-import warnings
+import datetime as dt
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.color import Color2
@@ -7,38 +7,6 @@ import qshot.icons2 as qicons
 from qshot.qt.projexui.xtreewidget import XTreeWidget, XTreeWidgetItem
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
 import qshot.qt.qtwidgets2 as qtw
-
-COLUMN_SETTINGS = {
-	'excludeColumns': {
-	    'default': ['version_latest'],
-	    'Note': ['project_entity','Auth/Date',
-	             'project_entity', 'summary'],
-	    'Version': ['_html_summary_dates','_html_summary_frames',
-	                'path_root', 'path_base', 'path_fullres', 'path_2']
-	    },
-	'forceColumns': {
-	    'default': ['code','id'],
-	    'Note': ['linked_entity_type',
-	             'link_code',
-	             'author',
-	             'created_at',
-	             'step',
-	             'type',
-	             'subject',
-	             'content',
-	             'closed'],
-	    'Task': ['step',
-	             'usernames',
-	             'status',
-	             'bid_days',
-	             'worked',
-	             'days_adjust',
-	             'remaining',
-	             'projectname',
-	             'link_type'],
-	    'Shot': ['cut_duration']
-	    }
-	 }
 
 TASK_COLUMNS = ('id', 'step', 'usernames', 'status', 'bid_days',
                 'worked', 'days_adjust', 'remaining')
@@ -94,7 +62,7 @@ class ColumnListWidget(XTreeWidget):
 
 
 class ColumnsDialog(QtGui.QDialog):
-	goForItBaby = QtCore.Signal(str, bool, list)
+	goForItBaby = QtCore.Signal(str, bool, list, object)
 	changedSelection = QtCore.Signal(bool, list)
 
 	def __init__(self, parent, deleteLater=False):
@@ -151,9 +119,9 @@ class ColumnsDialog(QtGui.QDialog):
 						qtw.PushButton(' Copy ',
 						               clicked=lambda: self.save('clipboard'),
 						               icon=qicons.actions.paste.QIcon)
-						qtw.PushButton(' Save as CSV ',
-						               clicked=lambda: self.save('csv'),
-						               icon=qicons.filetypes.csv.QIcon)
+						##qtw.PushButton(' Save as CSV ',
+						##               clicked=lambda: self.save('csv'),
+						##               icon=qicons.filetypes.csv.QIcon)
 						qtw.PushButton(' Save as Excel ',
 						               enabled=True,
 						               clicked=lambda: self.save('excel'),
@@ -171,10 +139,12 @@ class ColumnsDialog(QtGui.QDialog):
 
 	def save(self, saveFormat):
 		items = self.listWidget.selectedData()
-		self.goForItBaby.emit(saveFormat, self.selectedRows.isChecked(), items)
-		QtGui.QMessageBox.information(self, 'Yep yep yep',
-		                              'Copied data to clipboard',
-		                              QtGui.QMessageBox.Ok)
+		def callback(filepath):
+			msg = ('Copied data' if filepath=='clipboard'
+			       else 'Saved file to %s' % filepath)
+			QtGui.QMessageBox.information(self, 'Yep yep yep', msg,
+			                              QtGui.QMessageBox.Ok)
+		self.goForItBaby.emit(saveFormat, self.selectedRows.isChecked(), items, callback)
 
 	def close(self):
 		if self._deleteLater:
@@ -185,7 +155,7 @@ class ColumnsDialog(QtGui.QDialog):
 
 def getColumns(view, visibleOnly=True, exclude=None):
 	exclude = exclude or []
-	columnCodes = [c.code for c in view.columns().getColumns(hidden=False)]
+	columnCodes = [c.code for c in view.columns().getColumns(hidden=True)]
 	codeRow, nameRow = [{'code': 'code', 'name': 'Code', 'required': True},
 	                    {'code': 'name', 'name': 'Name'}]
 	if 'code' in columnCodes and 'name' in columnCodes:
@@ -202,18 +172,18 @@ def getColumns(view, visibleOnly=True, exclude=None):
 	for c in view.columns().getColumns(hidden=visibleOnly is not True):
 		code = c.code
 		if code.startswith('task:'): # qshot specific
-			taskEntry = {'code': code,
-			             'name': c.nicename,
-			             'export': False,
-			             'columnGroup': 'Tasks',
-			             'select': True,
-			             'showInGuiList': True,
-			             'taskAttrs': [] }
+			taskEntry = {
+			    'code': code,
+			    'name': c.nicename,
+			    'export': False,
+			    'columnGroup': 'Tasks',
+			    'select': True,
+			    'showInGuiList': True,
+			    'taskAttrs': [] }
 			taskColumns.append(taskEntry)
 
 			for task_attr in TASK_COLUMNS:
 				taskColCode = '%s/%s' % (c.step, task_attr)
-				##print code, taskColCode
 				taskEntry['taskAttrs'].append({
 				    'code': taskColCode, 'name': taskColCode,
 				    'showInGuiList': False,
@@ -223,8 +193,7 @@ def getColumns(view, visibleOnly=True, exclude=None):
 		elif not any([ # qshot specific
 		    c.datatype in ('thumbnail', 'filmstrip'),
 		    code in (' ', 'code', 'name', 'id',
-		             'version_latest', 'Summary',
-		             'Project/Entity', 'Auth/Date',
+		             'Summary', 'Project/Entity', 'Auth/Date',
 		             'edit_summary'),
 		    code.startswith('Version>', ),
 		    (code.endswith('_in_tc') or code.endswith('_out_tc')),
@@ -236,7 +205,6 @@ def getColumns(view, visibleOnly=True, exclude=None):
 			columns.append({'code': code, 'name': c.nicename})
 			if c.columnGroup:
 				columns[-1]['columnGroup'] = c.columnGroup
-
 	columns.extend(taskColumns)
 
 	for i, c in enumerate(columns):
@@ -253,12 +221,13 @@ def exportGridData(grid, copyColumns=None, visibleOnly=True, selectedOnly=False,
 	selectedRows = [x.sourcedata for x in view.getSelected()]
 	allRows = grid.sourceData()
 
-	def saveCallback(saveFormat, selectedOnly, columnEntries):
+	def saveCallback(saveFormat, selectedOnly, columnEntries, callback):
 		sourceData = selectedRows if selectedOnly else allRows
-		save(allRows[0].get('projectname', 'unknown_project'),
-	         allRows[0]['entity_type'],
-	         saveFormat, selectedOnly, columnEntries,
-	         sourceData)
+		filepath = save(allRows[0].get('projectname', 'unknown_project'),
+		               allRows[0]['entity_type'],
+		               saveFormat, selectedOnly, columnEntries,
+		               sourceData)
+		callback(filepath)
 
 	def showPreview(selectedOnly, columnEntries):
 		sourceData = selectedRows if selectedOnly else allRows
@@ -283,6 +252,7 @@ def save(projectname, entity_type, saveFormat, selectedOnly, columnEntries, sour
 		text = doCopy(columnEntries, sourceData, encode=True)
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(text)
+		return 'clipboard'
 	else:
 		import qshot.apps.export_data.export_tasks.writers as writers
 
@@ -294,13 +264,12 @@ def save(projectname, entity_type, saveFormat, selectedOnly, columnEntries, sour
 			write = writers.ExcelWriter(projectname, entity_type,
 			                            columns=headers, rows=dictlist)
 			boffen = write.save('C:/qvisten_pipeline/qshot_dump', 'fukybanana', True)
-			#boffen = write.save('C:/qvisten_pipeline/qshot_dump', 'fukybanana', True)
-			#qshot.Path(boffen).selectfile()
-		else:
-			text = doCopy(columnEntries, sourceData, encode=True)
-			write = writers.CsvWriter(projectname, entity_type, None, None)
-			boffen = write.write_text(text, 'C:/qvisten_pipeline/qshot_dump', 'fukybanana', True)
+		##else:
+		##	text = doCopy(columnEntries, sourceData, encode=True)
+		##	write = writers.CsvWriter(projectname, entity_type, None, None)
+		##	boffen = write.write_text(text, 'C:/qvisten_pipeline/qshot_dump', 'fukybanana', True)
 		qshot.Path(boffen).selectfile()
+		return boffen
 
 
 def doCopy(columnEntries, sourceData, encode=True, limitRows=0, limitColumns=0):
@@ -320,16 +289,19 @@ def doCopy(columnEntries, sourceData, encode=True, limitRows=0, limitColumns=0):
 	for i, row in enumerate(args['sourceData']):
 		if args['limitRows'] and i==args['limitRows']:
 			break
-		data, taskData, debuggy = [], [], {}
+		data, taskData = [], []
 		for colConfig in args['columnEntries']:
 			if colConfig.get('taskAttrs'):
 				step = colConfig['taskAttrs'][0]['step']
 				task = [t for t in row[qshot.RELX+'tasks'] if t['step']==step]
-				_serializeTask(task, debuggy, colConfig, args, taskData, step)
+				_serializeTask(task, colConfig, args, taskData, step)
 				del task, step
 			else:
 				if colConfig['code'] not in row:
 					value = ''
+				elif colConfig['code'] == 'version_latest' and value:
+					value = (row['version_latest']['path_fullres']
+					         or row['version_latest']['path_proxy'])
 				else:
 					value = serialize(row[colConfig['code']])
 
@@ -340,7 +312,7 @@ def doCopy(columnEntries, sourceData, encode=True, limitRows=0, limitColumns=0):
 
 		data.extend(taskData)
 		rows.append(data)
-		del data, taskData, debuggy, i
+		del data, taskData, i
 
 	if args['encode']:
 		if args['limitColumns']:
@@ -357,10 +329,9 @@ def doCopy(columnEntries, sourceData, encode=True, limitRows=0, limitColumns=0):
 	else:
 		return headers, rows
 
-def _serializeTask(task, debuggy, colConfig, args, taskData, step):
+def _serializeTask(task, colConfig, args, taskData, step):
 	if task:
 		task = task[0]
-		debuggy[task['code']] = {}
 		for taskCol in colConfig['taskAttrs']:
 			def fuckSmack(taskCol, task):
 				step2, attr = taskCol['code'].split('/')
@@ -371,29 +342,39 @@ def _serializeTask(task, debuggy, colConfig, args, taskData, step):
 				if args['encode']:
 					value = _toText(value)
 				taskData.append(value)
-				debuggy[task['code']] = value
 			fuckSmack(taskCol, task)
 	else:
 		for taskCol in TASK_COLUMNS:
-			taskData.append('%s/%s' % (step, taskCol))
+			taskData.append('')
 
 def serialize(value):
-	if value is (None, {}, [], [[]], [{}]):
+	if isinstance(value, (basestring, float, int, long)):
+		return value
+
+	elif value is (None, {}, [], [[]], [{}]):
 		value = ''
+
 	elif value is True:
 		value = 'yes'
+
 	elif value is False:
 		value = 'no'
+
 	elif isinstance(value, (list, tuple)):
 		if not value:
 			value = ''
-		elif isinstance(value[0], dict):
-			try:
-				value = '%s' % ','.join([x['code'] for x in value])
-			except:
-				value = 'Error'
+		elif all([isinstance(v, dict) and 'code' in v for v in value]):
+			value = ','.join([v['code'] for v in value])
+		elif all([isinstance(v (float, int, long, basestring, bool)) for v in value]):
+			value = ','.join(map(unicode, v))
 		else:
-			value = str(value)
+			value = '#error'
+
+	elif isinstance(value[0], dict):
+		try:
+			value = '%s' % ','.join([x['code'] for x in value])
+		except:
+			value = 'Error'
 	return value
 
 _QUOTES = False
@@ -412,10 +393,21 @@ def _toText(value, quotes=_QUOTES):
 		value = str(value)
 	elif isinstance(value, float):
 		value = str(round(value, 3))
+	elif isinstance(value, (dt.datetime, dt.date)):
+		value = '"%s"' % value
 	elif value:
 		value = '"%s"' % value
+	elif isinstance(value, dict):
+		value = value.get('code', value.get('name')) or ''
+	elif isinstance(value, list):
+		if all([isinstance(v, dict) and 'code' in v for v in value]):
+			value = ','.join([v['code'] for v in value])
+		elif all([isinstance(v (float, int, long, basestring, bool)) for v in value]):
+			value = ','.join(map(unicode, v))
+		else:
+			value = '#error'
 	else:
-		value = ''
+		value = '#error'
 
 	if isinstance(value, basestring):# and '\n' not in value and '\t' not in value and '\r' not in value:
 		fucky = ' - '
@@ -424,3 +416,37 @@ def _toText(value, quotes=_QUOTES):
 	else:
 		return value
 
+
+
+
+##COLUMN_SETTINGS = {
+##	'excludeColumns': {
+##	    'default': ['version_latest'],
+##	    'Note': ['project_entity','Auth/Date',
+##	             'project_entity', 'summary'],
+##	    'Version': ['_html_summary_dates','_html_summary_frames',
+##	                'path_root', 'path_base', 'path_fullres', 'path_2']
+##	    },
+##	'forceColumns': {
+##	    'default': ['code','id'],
+##	    'Note': ['linked_entity_type',
+##	             'link_code',
+##	             'author',
+##	             'created_at',
+##	             'step',
+##	             'type',
+##	             'subject',
+##	             'content',
+##	             'closed'],
+##	    'Task': ['step',
+##	             'usernames',
+##	             'status',
+##	             'bid_days',
+##	             'worked',
+##	             'days_adjust',
+##	             'remaining',
+##	             'projectname',
+##	             'link_type'],
+##	    'Shot': ['cut_duration']
+##	    }
+##	 }
