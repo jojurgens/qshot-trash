@@ -68,7 +68,7 @@ class ExcelWriter(Writer):
 
 		rows = [column_labels]
 		for entry in self.tasks:
-			rows.append([entry[c] for c in column_names])
+			rows.append([entry.get(c, '') for c in column_names])
 
 		# Trying to hide columns
 		for i, label in enumerate(column_labels):

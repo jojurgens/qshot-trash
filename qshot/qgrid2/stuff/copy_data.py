@@ -40,6 +40,11 @@ COLUMN_SETTINGS = {
 	    }
 	 }
 
+TASK_COLUMNS = ('id', 'step', 'usernames', 'status', 'bid_days',
+                'worked', 'days_adjust', 'remaining')
+LIMIT_COLUMNS = 20
+LIMIT_ROWS = 100
+
 class ColumnListWidget(XTreeWidget):
 	changedSelection = QtCore.Signal(list)
 
@@ -79,7 +84,13 @@ class ColumnListWidget(XTreeWidget):
 		self.changedSelection.emit(self.selectedData())
 
 	def selectedData(self):
-		return [x._DATA for x in self.selectedItems() if hasattr(x, '_DATA')]
+		selectedItems = [x._DATA['code'] for x in self.selectedItems() if hasattr(x, '_DATA')]
+		entries = []
+		for item, config in self.items:
+			if config['code'] in selectedItems or config.get('required'):
+				entries.append(config)
+		# Always return initial order - not selection order
+		return sorted(entries, key=lambda x: x['order'])
 
 
 class ColumnsDialog(QtGui.QDialog):
@@ -95,8 +106,6 @@ class ColumnsDialog(QtGui.QDialog):
 		self.setWindowIcon(qicons.icons.very_happy.QIcon)
 		self.resize(900, 700)
 		with qtw.HBoxLayout(self) as mainLayout:
-			#lab = qtw.Label(self, 'This is broken, will be fixed next weeek. Sorry',
-			#                styleSheet='color:yellow; font-size:16px')
 			with qtw.Widget(self) as widget:
 				widget.setFixedWidth(250)
 				with qtw.VBoxLayout(widget) as lay:
@@ -152,10 +161,8 @@ class ColumnsDialog(QtGui.QDialog):
 				lay2.addItem(QtGui.QSpacerItem(1, 1,
 			                                   QtGui.QSizePolicy.Expanding,
 			                                   QtGui.QSizePolicy.Fixed))
-	def _emitChangedSelection(self, *x):
-		columns = sorted(self.listWidget.selectedData(), key=lambda x: x['order'])
-		self.changedSelection.emit(self.selectedRows.isChecked(),
-		                           self.listWidget.selectedData())
+	def _emitChangedSelection(self, columnEntries):
+		self.changedSelection.emit(self.selectedRows.isChecked(), columnEntries)
 
 	def _onTextChanged(self, text):
 		text = text.split(',')
@@ -168,7 +175,6 @@ class ColumnsDialog(QtGui.QDialog):
 		QtGui.QMessageBox.information(self, 'Yep yep yep',
 		                              'Copied data to clipboard',
 		                              QtGui.QMessageBox.Ok)
-		#self.close()
 
 	def close(self):
 		if self._deleteLater:
@@ -179,9 +185,8 @@ class ColumnsDialog(QtGui.QDialog):
 
 def getColumns(view, visibleOnly=True, exclude=None):
 	exclude = exclude or []
-	columnConfigs = view.columns().getColumns(hidden=visibleOnly is not True)
 	columnCodes = [c.code for c in view.columns().getColumns(hidden=False)]
-	codeRow, nameRow = [{'code': 'code', 'name': 'Code'},
+	codeRow, nameRow = [{'code': 'code', 'name': 'Code', 'required': True},
 	                    {'code': 'name', 'name': 'Name'}]
 	if 'code' in columnCodes and 'name' in columnCodes:
 		columns = [nameRow, codeRow]
@@ -189,31 +194,32 @@ def getColumns(view, visibleOnly=True, exclude=None):
 		columns = [codeRow]
 	elif 'name' in columnCodes:
 		columns = [nameRow]
+		nameRow['required'] = True
 	if 'id' in columnCodes:
-		columns.append({'code': 'id', 'name': 'Id'})
+		columns.append({'code': 'id', 'name': 'Id', 'required': True})
+
 	taskColumns = []
-
-	for c in columnConfigs:
+	for c in view.columns().getColumns(hidden=visibleOnly is not True):
 		code = c.code
-		if code.startswith('task:'):  # qshot specific
-			taskColumns.append({'code': code,
-			                    'name': c.nicename,
-			                    'export': False,
-			                    'columnGroup': 'Tasks',
-			                    'select': True,
-			                    'showInGuiList': True,
-			                    'tasks': [] })
+		if code.startswith('task:'): # qshot specific
+			taskEntry = {'code': code,
+			             'name': c.nicename,
+			             'export': False,
+			             'columnGroup': 'Tasks',
+			             'select': True,
+			             'showInGuiList': True,
+			             'taskAttrs': [] }
+			taskColumns.append(taskEntry)
 
-			for task_attr in ('id', 'step', 'usernames', 'status', 'bid_days',
-			                  'worked', 'days_adjust', 'remaining'):
+			for task_attr in TASK_COLUMNS:
 				taskColCode = '%s/%s' % (c.step, task_attr)
-				taskColumns[-1]['tasks'].append({
-				                             'code': taskColCode, 'name': taskColCode,
-				                             'showInGuiList': False,
-				                             'task_code': task_attr,
-				                             'step': c.step
+				##print code, taskColCode
+				taskEntry['taskAttrs'].append({
+				    'code': taskColCode, 'name': taskColCode,
+				    'showInGuiList': False,
+				    'task_code': task_attr,
+				    'step': c.step
 				})
-
 		elif not any([ # qshot specific
 		    c.datatype in ('thumbnail', 'filmstrip'),
 		    code in (' ', 'code', 'name', 'id',
@@ -230,7 +236,9 @@ def getColumns(view, visibleOnly=True, exclude=None):
 			columns.append({'code': code, 'name': c.nicename})
 			if c.columnGroup:
 				columns[-1]['columnGroup'] = c.columnGroup
+
 	columns.extend(taskColumns)
+
 	for i, c in enumerate(columns):
 		c['name'] = c['name'].strip().replace('\n', ' ')
 		c['order'] = i
@@ -254,9 +262,9 @@ def exportGridData(grid, copyColumns=None, visibleOnly=True, selectedOnly=False,
 
 	def showPreview(selectedOnly, columnEntries):
 		sourceData = selectedRows if selectedOnly else allRows
-		text = doCopy(columnEntries, sourceData, limitColumns=15, limitRows=100)
+		text = doCopy(columnEntries, sourceData, limitColumns=LIMIT_COLUMNS, limitRows=LIMIT_ROWS)
 		dialog.preview.setPlainText(text)
-		dialog.hideColumnsWarning.setVisible(len(columnEntries)>15 or len(sourceData)>100)
+		dialog.hideColumnsWarning.setVisible(len(columnEntries)>LIMIT_COLUMNS or len(sourceData)>LIMIT_ROWS)
 
 	if selectColumns and not copyColumns:
 		dialog = ColumnsDialog(grid.VIEW)
@@ -284,7 +292,7 @@ def save(projectname, entity_type, saveFormat, selectedOnly, columnEntries, sour
 
 			dictlist = [dict(zip(headerCodes, row)) for row in data]
 			write = writers.ExcelWriter(projectname, entity_type,
-			                            headers, dictlist)
+			                            columns=headers, rows=dictlist)
 			boffen = write.save('C:/qvisten_pipeline/qshot_dump', 'fukybanana', True)
 			#boffen = write.save('C:/qvisten_pipeline/qshot_dump', 'fukybanana', True)
 			#qshot.Path(boffen).selectfile()
@@ -296,18 +304,21 @@ def save(projectname, entity_type, saveFormat, selectedOnly, columnEntries, sour
 
 
 def doCopy(columnEntries, sourceData, encode=True, limitRows=0, limitColumns=0):
-	headers, taskHeaders, rows = [], [], []
+	args = locals().copy()
+	del columnEntries, sourceData, encode, limitRows, limitColumns
+	headers, taskHeaders, rows, taskCol = [], [], [], None
 
-	for colConfig in columnEntries:
-		if colConfig.get('tasks'):
-			for taskCol in colConfig['tasks']:
+	for colConfig in args['columnEntries']:
+		if colConfig.get('taskAttrs'):
+			for taskCol in colConfig['taskAttrs']:
 				taskHeaders.append([taskCol['code'], taskCol['name']])
 		else:
 			headers.append([colConfig['code'], colConfig['name']])
 	headers.extend(taskHeaders)
+	del taskHeaders, colConfig, taskCol
 
-	for i, row in enumerate(sourceData):
-		if limitRows and i==limitRows:
+	for i, row in enumerate(args['sourceData']):
+		if args['limitRows'] and i==args['limitRows']:
 			break
 		data, taskData, debuggy = [], [], {}
 		for colConfig in args['columnEntries']:
@@ -322,24 +333,26 @@ def doCopy(columnEntries, sourceData, encode=True, limitRows=0, limitColumns=0):
 				else:
 					value = serialize(row[colConfig['code']])
 
-			#if encode:
-			value = _toText(value)
-			data.append(value)
+				if args['encode']:
+					value = _toText(value)
+				data.append(value)
+			del colConfig
 
 		data.extend(taskData)
 		rows.append(data)
+		del data, taskData, debuggy, i
 
-	if encode:
-		if limitColumns:
-			headers = headers[:limitColumns]
+	if args['encode']:
+		if args['limitColumns']:
+			headers = headers[:args['limitColumns']]
 			for i, row in enumerate(rows):
-				rows[i] = row[:limitRows]
+				rows[i] = row[:args['limitRows']]
 
 		text = ['\t'.join([c[1] for c in headers])]
 		text.extend(['\t'.join(row) for row in rows])
 		text = '\n'.join(text)
 
-	if encode:
+	if args['encode']:
 		return text
 	else:
 		return headers, rows
@@ -348,7 +361,6 @@ def _serializeTask(task, debuggy, colConfig, args, taskData, step):
 	if task:
 		task = task[0]
 		debuggy[task['code']] = {}
-		#for child in colConfig['taskAttrs']:
 		for taskCol in colConfig['taskAttrs']:
 			def fuckSmack(taskCol, task):
 				step2, attr = taskCol['code'].split('/')
@@ -360,17 +372,14 @@ def _serializeTask(task, debuggy, colConfig, args, taskData, step):
 					value = _toText(value)
 				taskData.append(value)
 				debuggy[task['code']] = value
-				##print task['code'], step2, attr, value, ('****' if attr=='step' else '')
 			fuckSmack(taskCol, task)
 	else:
 		for taskCol in TASK_COLUMNS:
 			taskData.append('%s/%s' % (step, taskCol))
 
 def serialize(value):
-	if value is None:#, {}, [], [[]], [{}]
-		value = '#none'
-	elif value in (None, {}, [], [[]], [{}]):
-		value = '#list'
+	if value is (None, {}, [], [[]], [{}]):
+		value = ''
 	elif value is True:
 		value = 'yes'
 	elif value is False:
@@ -390,24 +399,6 @@ def serialize(value):
 _QUOTES = False
 _DIGITS = list('0123456789.')
 def _toText(value, quotes=_QUOTES):
-	#if value in (None, {}, [], [[]], [{}]):
-	#	value = '#none'
-	#elif value is True:
-	#	value = 'yes'
-	#elif value is False:
-	#	value = 'no'
-   #
-	#elif isinstance(value, (list, tuple)):
-	#	if not value:
-	#		value = ''
-	#	elif isinstance(value[0], dict):
-	#		try:
-	#			value = '%s' % ','.join([x['code'] for x in value])
-	#		except:
-	#			value = 'Error'
-	#	else:
-	#		value = str(value)
-	#
 	if isinstance(value, basestring):
 		if all([x in _DIGITS for x in list(value.strip())]):
 			value = str(value)
