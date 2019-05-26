@@ -574,10 +574,10 @@ class Entity(_basebase):
 		self[column] = value
 
 	def add_tag(self, tag):
-		tags = self.tagstr.split('#')
+		tags = self.tagstr.split(c.TAG_SEPARATOR)
 		if tag not in tags:
 			tags.append(tag)
-			self.setattr('tagstr', '#'.join(tags))
+			self.setattr('tagstr', c.TAG_SEPARATOR.join(tags))
 		return tags
 
 	@classmethod

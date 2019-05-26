@@ -272,7 +272,7 @@ def _extract_error_list(version):
 		return []
 	err = sorted(version['_errors'].split(';;'))
 	for i, e in enumerate(err):
-		if e.startswith('#'):
+		if e.startswith(qshot.constants.TAG_SEPARATOR):
 			err[i] = e[3:]
 	return err
 

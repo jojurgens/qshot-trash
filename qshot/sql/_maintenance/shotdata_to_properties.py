@@ -154,7 +154,8 @@ def property_schema(project, link_type, code, name, datatype,
                     description='', tags=None, create_missing=True, commit=True):
 	ARGS = locals().copy();
 	del ARGS['create_missing'], ARGS['commit'], ARGS['tags']
-	ARGS['tagstr'] = '#'.join(tags) if isinstance(tags, (list, tuple)) else tags
+	ARGS['tagstr'] = (qshot.constants.TAG_SEPARATOR.join(tags)
+	                  if isinstance(tags, (list, tuple)) else tags)
 
 	records = ColumnSchema.find(ColumnSchema.link_type == link_type,
 	                            ColumnSchema.project_id == project.id,

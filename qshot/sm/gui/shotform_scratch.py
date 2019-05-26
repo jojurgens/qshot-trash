@@ -293,7 +293,8 @@ def save(self, widget, colname, value):
 
 		# update sidebar filters tag combo
 		if colname=='tagstr':
-			self.app18.gui.tags_updated(colname, self.current_entity, value.split('#'))
+			self.app18.gui.tags_updated(colname, self.current_entity,
+			                            value.split(qshot.constants.TAG_SEPARATOR))
 			#self.gui.f_tagstr.setCompleter(tags, 'Shot', caller='Details._setup_completers')
 
 ##	except Exception as err:

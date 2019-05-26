@@ -34,7 +34,7 @@ def loadAssetBoxes(self, assets):
 			if assets:
 				widget = getattr(self.gui, 'f_asset_'+asstype)
 				widget.setValue(assets_by_type[asstype])
-				widget._defaultValue = '#'.join(assets_by_type[asstype])
+				widget._defaultValue = qshot.constants.TAG_SEPARATOR.join(assets_by_type[asstype])
 			else:
 				widget.clear()
 				widget._defaultValue = ''
@@ -135,7 +135,7 @@ def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
 	LOG.info('')
 	tm = time.time()
 	from qshot.sql.helpers import execute
-	#assets = value.split('#')
+
 	if not assets:
 		SHOT = m.Shot.find_one(m.Shot.id==shot_id)
 		SHOT.assets = []

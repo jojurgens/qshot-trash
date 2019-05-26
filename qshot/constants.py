@@ -130,6 +130,7 @@ class qload:
 FILTER_ANY = '*any*' # not in use - broken
 FILTER_NONE = '*none*' # not in use - broken
 FILTER_NULL = '$NULL'
+TAG_SEPARATOR = '#'
 
 # actions
 EXPORT_ENTITYLIST_HTML = 'export_entitylist_webpage'
@@ -151,3 +152,4 @@ CUSTCOL_HANDS = 'hands_off'
 
 PLAYLIST_PAGETYPE = 'PlayItem'
 CUTLIST_PAGETYPE = 'CutItem'
+

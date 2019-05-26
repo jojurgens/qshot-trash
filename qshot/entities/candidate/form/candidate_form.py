@@ -12,6 +12,7 @@ import warnings
 import datetime as dt
 
 import qshot
+from qshot import constants as c
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 from qshot.entities.candidate.form import candidate_form_ui
@@ -300,7 +301,7 @@ class FormWidget(QtGui.QFrame):
 				if onOffCheckBox.isChecked():
 					values[name] = qth.getValue(widget)
 			elif isinstance(widget, TagEditor3):
-				values[name] = '#'.join(widget.tags())
+				values[name] = c.TAG_SEPARATOR.join(widget.tags())
 			elif hasattr(widget, 'getValue'):
 				values[name] = widget.getValue()
 			else:

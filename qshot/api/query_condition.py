@@ -548,6 +548,7 @@ def tag_hack(field, comparison, value):
 	eq     = field.__eq__ if comparison=='is' else field.__ne__
 	like   = field.like   if comparison=='is' else field.notlike
 	and_or = m.OR         if comparison=='is' else m.AND
+	sep = c.TAG_SEPARATOR
 
 	x = '%'
 	if isinstance(value, basestring):
@@ -555,16 +556,16 @@ def tag_hack(field, comparison, value):
 	if len(value)==1:
 		v = value[0]
 		return and_or(eq(v),
-		              like(u'%#{0}#%'.format(v)),
-		              like(u'%#{0}'.format(v)),
-		              like(u'{0}#%'.format(v)))
+		              like(u'%#{0}#%'.format(v).replace('#', sep)),
+		              like(u'%#{0}'.format(v).replace('#', sep)),
+		              like(u'{0}#%'.format(v).replace('#', sep)))
 	else:
 		clauses = []
 		for v in value:
 			clauses.extend([eq(v),
-			                like('%#{0}#%'.format(v)),
-			                like('%#{0}'.format(v)),
-			                like('{0}#%'.format(v))])
+			                like('%#{0}#%'.format(v).replace('#', sep)),
+			                like('%#{0}'.format(v).replace('#', sep)),
+			                like('{0}#%'.format(v).replace('#', sep))])
 	return and_or(*clauses)
 
 def __cleanup_condition(cond, prettyprint=True):

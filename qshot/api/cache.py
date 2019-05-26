@@ -214,7 +214,7 @@ class TagCache(object):
 		tags = []
 		for t in _tags_query:
 			if t['tagstr']:
-				tags.extend(t['tagstr'].split(CONFIG.tag_separator))
+				tags.extend(t['tagstr'].split(qshot.constants.TAG_SEPARATOR))
 
 		class_._tags.setdefault(entity_type, {})
 		class_._tags[entity_type][project_id] = sorted(set(tags), key=lambda x: x.lower())
@@ -493,7 +493,7 @@ class GigaCache(object):
 				tags = []
 				for t in result:
 					if t['tagstr']:
-						tags.extend(t['tagstr'].split(CONFIG.tag_separator))
+						tags.extend(t['tagstr'].split(qshot.constants.TAG_SEPARATOR))
 				result = set(tags)
 			else:
 				result = set([x[column] for x in result])

@@ -2,6 +2,7 @@
 import qshot
 from qshot.qt import Qt, QtGui as qg, QtCore as qc
 import qshot.qt.qthelpers as qth
+import qshot.constants as c
 import qshot.config as CONFIG
 import qshot.api.cache as api_cache
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
@@ -14,6 +15,7 @@ import qshot.qgrid2.delegates as qgrid_delegates
 from qshot.loggers2 import getLogger, getLogName
 _LOGNAME = getLogName(__file__)
 COMPLETER_DEFAULT_MINIMUMWIDTH = 200
+SEPATATOR = qshot.constants.TAG_SEPARATOR
 
 
 class CompleterPopup(qg.QListView):
@@ -81,12 +83,12 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 		if not value:
 			return
 		if isinstance(value, basestring):
-			value = value.split(CONFIG.tag_separator)
+			value = value.split(c.TAG_SEPARATOR)
 		self.setTags(value)
 
 	def _emitValueChanged(self, *x):
 		self.__debug('')
-		self.valueChanged.emit(self, CONFIG.tag_separator.join(self.tags()))
+		self.valueChanged.emit(self, c.TAG_SEPARATOR.join(self.tags()))
 
 	def setupCopyPaste(self, copyButton, pasteButton):
 		if copyButton:
@@ -208,15 +210,15 @@ def showTagDialog(menu, entities, column, caller):
 		for e in entities:
 			tagstr = e.tagstr or ''
 			if operation == 'replace':
-				e.tagstr = u'#'.join([t.strip() for t in tags if t])
+				e.tagstr = SEPATATOR.join([t.strip() for t in tags if t])
 			else:
-				taglist = [t.strip() for t in tagstr.split('#') if t]
+				taglist = [t.strip() for t in tagstr.split(SEPATATOR) if t]
 				for t in tags:
 					if operation == 'add' and t not in taglist:
 						taglist.append(t)
 					elif operation == 'remove' and t in taglist:
 						taglist.pop(taglist.index(t))
-				e.tagstr = u'#'.join(taglist)
+				e.tagstr = SEPATATOR.join(taglist)
 
 		entities[0].commit()
 		for e in entities:
@@ -288,7 +290,7 @@ class TagColumn(qgrid_columns.Column):
 			return self._emptyPlaceholder
 		else:
 			if isinstance(tags, basestring):
-				tag_codes = tags.split(CONFIG.tag_separator)
+				tag_codes = tags.split(c.TAG_SEPARATOR)
 			else:
 				if isinstance(tags[0], dict):
 					tag_codes = [x['code'] for x in tags]
@@ -314,11 +316,9 @@ class TagColumn(qgrid_columns.Column):
 		                              {'colname': self.code,
 		                               'rowdata': index.internalPointer().itemRowSourceData,
 		                               'values': values})
-##		                              {'view': view,
-##		                               'column': self,
-##		                               'index': index,
-##		                               'editor': editor,
-##		                               'values': values})
+
+	def serialize(self):
+		return ', '.join(self.value.split(qshot.constants.TAG_SEPARATOR))
 
 class AssetColumn(TagColumn):
 	_emptyPlaceholder = {
@@ -438,7 +438,7 @@ class TagDelegate(qgrid_delegates.HtmlDelegate):
 				else:
 					self.eeditor.setTags(value)
 			else:
-				self.eeditor.setTags(value.split('#'))
+				self.eeditor.setTags(value.split(SEPATATOR))
 
 		# Always create an item so we dont type into the first tag, and typing works right away
 		self.editItem = self.eeditor.createItem()

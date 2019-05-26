@@ -14,7 +14,7 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 
-from qshot import Path, __version__, USERNAME
+from qshot import Path, __version__, USERNAME, constants as c
 from qshot.api._base import resolve
 import qshot.sql.model as m
 
@@ -226,10 +226,10 @@ def purge_version(action, entity):
 	activity.add_to_session()
 
 	if ASS:
-		##tags = [x for x in version.tagstr.split('#') if x and x not in ('Ass Purged', 'Ass Deleted')]
+		##tags = [x for x in version.tagstr.split(c.TAG_SEPARATOR) if x and x not in ('Ass Purged', 'Ass Deleted')]
 		##if 'Ass Purged' not in tags:
 		##	tags.append('Ass Purged')
-		##	version.tagstr = '#'.join(tags)
+		##	version.tagstr = c.TAG_SEPARATOR.join(tags)
 		set_ass_tag('Ass Purged', version)
 	else:
 		if action=='move':
@@ -243,14 +243,14 @@ def purge_version(action, entity):
 	activity.commit()
 
 def set_ass_tag(what, version):
-	tags = [x for x in version.tagstr.split('#') if x and x not in ('Ass Purged', 'Ass Deleted')]
+	tags = [x for x in version.tagstr.split(c.TAG_SEPARATOR) if x and x not in ('Ass Purged', 'Ass Deleted')]
 	if what=='Missing 2':
 		tags = [x for x in tags if x not in ('Missing', 'Missing 2')]
 
 	if what not in tags:
 		tags.append(what)
 
-		tagstr = '#'.join(tags)
+		tagstr = c.TAG_SEPARATOR.join(tags)
 		if version.tagstr != tagstr:
 			version.tagstr = tagstr
 			version.commit()

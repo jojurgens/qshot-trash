@@ -727,9 +727,9 @@ class Shot(_b.EntityBase, DeclarativeBase,
 		if not self.tagstr:
 			self.tagstr = value
 		else:
-			tags = map(unicode.lower, self.tagstr.split('#'))
+			tags = map(unicode.lower, self.tagstr.split(qshot.constants.TAG_SEPARATOR))
 			if value.lower() not in tags:
-				self.tagstr += '#'+value
+				self.tagstr += qshot.constants.TAG_SEPARATOR+value
 
 	def add_metadata(self, key, value):
 		if not key and isinstance(value, dict):

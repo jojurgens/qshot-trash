@@ -1,6 +1,7 @@
 import time
 import warnings
 import qshot
+import qshot.constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
@@ -322,7 +323,7 @@ class GridInject(object):
 					qshot.RAISE_HELL('Copied this from injectColumn2017 - not in use yet')
 					# Cheap hack. We used to have separate html colors for this
 					# but that has to wait
-					inject_data = '#'.join([x['code'] for x in inject_data])
+					inject_data = c.TAG_SEPARATOR.join([x['code'] for x in inject_data])
 					if qshot._QGRID_ENTITY:
 						rowdata.set_relationship_attr(key, inject_data, use_list=False)
 					else:
@@ -449,7 +450,7 @@ class GridInject(object):
 			elif key=='assets':
 				# Cheap hack. We used to have separate html colors for this
 				# but that has to wait
-				inject_data = '#'.join([x['code'] for x in inject_data])
+				inject_data = c.TAG_SEPARATOR.join([x['code'] for x in inject_data])
 				if qshot._QGRID_ENTITY:
 					rowdata.set_relationship_attr(key, inject_data, use_list=False)
 				else:

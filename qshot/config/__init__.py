@@ -94,9 +94,6 @@ NEW_WIDGETNAME_HACKS = True # deprecate
 LAZY_DATA_INIT = False
 BETA_DELAYED_THUMBNAIL_DECODE = False
 HIGHLIGHT_ACTIVE_CELL = False
-
-tag_separator = '#'
-
 DESTROY_VLC = True
 # ------------------------------------------------------------------------------
 
@@ -290,8 +287,6 @@ NEW_WIDGETNAME_HACKS = True # deprecate
 
 LAZY_DATA_INIT = False
 BETA_DELAYED_THUMBNAIL_DECODE = False
-
-tag_separator = '#'
 
 DESTROY_VLC = True
 # ------------------------------------------------------------------------------

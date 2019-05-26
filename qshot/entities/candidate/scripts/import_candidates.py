@@ -31,7 +31,7 @@ CSV = CSV.replace('"','')
 
 sys.path.insert(0, r'C:\qvisten_pipeline\qshot_testing\qshot-2.7')
 _merge_func = lambda x: '/'.join([x[0].lower(), str(x[1]).split(' ')[0]])
-
+import qshot
 
 def get_csv_data(filepath=CSV, remove_duplicates=True):
     df = pd.read_csv(filepath, encoding = 'utf8')
@@ -99,7 +99,7 @@ def cleanup_csv(df):
         if x.Texturing: tags.append('Texturing')
         if x.Render: tags.append('Render')
         if x['Compositing (Nuke)']: tags.append('Comp')
-        return '#'.join(tags)
+        return qshot.constants.TAG_SEPARATOR.join(tags)
 
     df['Tags'] = (df[['Design', 'Modelling', 'Texturing', 'Render', 'Compositing (Nuke)']]\
                   .apply(set_tags, axis=1))

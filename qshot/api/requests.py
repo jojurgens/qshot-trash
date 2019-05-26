@@ -1,5 +1,6 @@
 import time
 import qshot
+from qshot import constants as c
 import qshot.sql.model as m
 
 import db
@@ -27,7 +28,7 @@ def __asset_sidebar__get_values_and_count_1(projectname, column, asset_types):
 	query = ('SELECT `{col}` AS value, '
 	         'COUNT(`{col}`) AS count FROM Asset '
 	         'WHERE projectname="{prj}" {predicate} '
-	         'AND retired = 0 GROUP BY `{c}`')\
+	         'AND retired = 0 GROUP BY `{col}`')\
 	    .format(col=column, prj=projectname, predicate=predicate)
 	shit = execute(query)
 	return shit
@@ -103,9 +104,9 @@ def getTags(entity_type, project_id, querystr=''):
 	tags = {}
 	for entry in tagstrs:
 		if entry['tagstr']:
-			tgs = entry['tagstr'].split('#')
+			tgs = entry['tagstr'].split(c.TAG_SEPARATOR)
 			#if tgs:
-			for t in [x.strip() for x in entry['tagstr'].split('#') if x]:
+			for t in [x.strip() for x in entry['tagstr'].split(c.TAG_SEPARATOR) if x]:
 				tags.setdefault(t, [])
 				tags[t].append(entry['id'])
 	values = []
@@ -123,9 +124,9 @@ def _take_sidebar__get_stuff(column, projectname):
 		tags = {}
 		for entry in tagstrs:
 			if entry['tagstr']:
-				tgs = entry['tagstr'].split('#')
+				tgs = entry['tagstr'].split(c.TAG_SEPARATOR)
 				#if tgs:
-				for t in [x.strip() for x in entry['tagstr'].split('#') if x]:
+				for t in [x.strip() for x in entry['tagstr'].split(c.TAG_SEPARATOR) if x]:
 					tags.setdefault(t, [])
 					tags[t].append(entry['id'])
 		values = []
@@ -143,9 +144,9 @@ def _sidebar_get_stuff(entity_type, column, projectname): # todo: merge w above
 	tags = {}
 	for entry in tagstrs:
 		if entry['tagstr']:
-			tgs = entry['tagstr'].split('#')
+			tgs = entry['tagstr'].split(c.TAG_SEPARATOR)
 			#if tgs:
-			for t in [x.strip() for x in entry['tagstr'].split('#') if x]:
+			for t in [x.strip() for x in entry['tagstr'].split(c.TAG_SEPARATOR) if x]:
 				tags.setdefault(t, [])
 				tags[t].append(entry['id'])
 	values = []

@@ -2,12 +2,12 @@ from qshot.qt import Qt, QtGui as qg, QtCore as qc
 import qshot.config as CONFIG
 import qshot.api.cache as api_cache
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
-#CONFIG.tag_separator = '#'):
 
 from qshot.loggers2 import getLogger, getLogName
 _LOGNAME = getLogName(__file__)
 LOG = getLogger(_LOGNAME).debug
 COMPLETER_DEFAULT_MINIMUMWIDTH = 100
+SEPATATOR = qshot.constants.TAG_SEPARATOR
 
 
 class DataDildo(object):
@@ -45,12 +45,12 @@ class Editor(object):
 		if not value:
 			return
 		if isinstance(value, basestring):
-			value = value.split(CONFIG.tag_separator)
+			value = value.split(qshot.constants.TAG_SEPARATOR)
 		self.setTags(value)
 
 	def _emitValueChanged(self, *x):
 		self.__debug('')
-		self.valueChanged.emit(self, CONFIG.tag_separator.join(self.tags()))
+		self.valueChanged.emit(self, qshot.constants.TAG_SEPARATOR.join(self.tags()))
 
 	def setupCopyPaste(self, copyButton, pasteButton):
 		if copyButton:
@@ -78,15 +78,15 @@ def editorCallback(menu, operation, tags, entities):
 	for e in entities:
 		tagstr = e.tagstr or ''
 		if operation == 'replace':
-			e.tagstr = u'#'.join([t.strip() for t in tags if t])
+			e.tagstr = SEPATATOR.join([t.strip() for t in tags if t])
 		else:
-			taglist = [t.strip() for t in tagstr.split('#') if t]
+			taglist = [t.strip() for t in tagstr.split(SEPATATOR) if t]
 			for t in tags:
 				if operation == 'add' and t not in taglist:
 					taglist.append(t)
 				elif operation == 'remove' and t in taglist:
 					taglist.pop(taglist.index(t))
-			e.tagstr = u'#'.join(taglist)
+			e.tagstr = SEPATATOR.join(taglist)
 
 	entities[0].commit()
 	for e in entities:
@@ -156,7 +156,7 @@ class Delegate(object):
 				#if value and isinstance(value[0], dict):
 				self.eeditor.setTags([x['code'] for x in value])
 			elif isinstance(value, basestring):
-				self.eeditor.setTags(value.split('#'))
+				self.eeditor.setTags(value.split(SEPATATOR))
 
 		# Hack: Always create an item so we dont type into the first tag,
 		# and typing works right away
@@ -167,7 +167,7 @@ class Delegate(object):
 
 	def setModelData(self, editor, model, index):
 		tags = self.eeditor.tags()
-		tagstr = u'#'.join(tags)
+		tagstr = SEPATATOR.join(tags)
 		model.setData(index, tagstr, Qt.EditRole)
 		if self.after_delegate_setvalue is not None:
 			self.after_delegate_setvalue(self.parent(), tags)

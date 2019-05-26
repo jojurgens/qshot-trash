@@ -101,13 +101,13 @@ class TagEditor3(projex.XMultiTagEdit):
 		if not value:
 			return
 		if isinstance(value, basestring):
-			value = value.split(CONFIG.tag_separator)
+			value = value.split(qshot.constants.TAG_SEPARATOR)
 		self.setTags(value)
 
 
 	def _emitValueChanged(self, *x):
 		self.__debug('')
-		self.valueChanged.emit(self, CONFIG.tag_separator.join(self.tags()))
+		self.valueChanged.emit(self, qshot.constants.TAG_SEPARATOR.join(self.tags()))
 
 
 	def afterTagCreated(self, tag):

@@ -1,6 +1,7 @@
 import time
 import datetime as dt
 import qshot
+from qshot import constants as c
 import qshot.lib.qpath.pathstr as pathstr
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons
@@ -45,7 +46,7 @@ class VersionErrorsColumn(qgrid_columns.Column):
 		if not version['_errors']:
 			return self._empty
 
-		errors = sorted([x for x in version['_errors'].split('#') if x])
+		errors = sorted([x for x in version['_errors'].split(c.TAG_SEPARATOR) if x])
 
 		result = {'value':'', 'display': '', 'sort': ''}
 
