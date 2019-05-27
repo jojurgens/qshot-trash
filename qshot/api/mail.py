@@ -278,7 +278,7 @@ class _QtMailThread(object):
 	"""Wraps QThread class, so that we don't have to import Qt in order to
 	import this module"""
 	_qthread = None
-	
+
 
 	def send_mail(self, parent, mail_data):
 		thread = self.qthread(parent, mail_data)
@@ -309,29 +309,10 @@ class _QtMailThread(object):
 						self.running = True
 						data = self.mail_data.copy()
 
-<<<<<<< HEAD
-					if data.get('attachments'):
-						attachments = []
-						if isinstance(data['attachments'], basestring):
-							qshot.RAISE_HELL('attachments not list')
-							data['attachments'] = [data['attachments']]
-						for attach in data['attachments']:
-							if Path(attach).exists():
-								attachments.append(attach)
-						if attachments:
-							data['attachments'] = self._encodeAttachments(attachments)
-						else:
-							del data['attachments']
-						
-					gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
-					#text = MIMEText(self.data['text'], 'plain', _charset='utf8')
-=======
 						if data.get('attachments'):
 							data['attachments'] = self._encodeAttachments(data)
 
 						gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
-						#text = MIMEText(self.data['text'], 'plain', _charset='utf8')
->>>>>>> master
 
 						self.sendingMail.emit()
 						message = Message(**data)
@@ -344,22 +325,10 @@ class _QtMailThread(object):
 						import qshot.lib.error_reporting as rep
 						rep.report_exception()
 						self.error.emit(err)
-
-<<<<<<< HEAD
 					self.done = True
 					self.mailSent.emit()
 					self.running = False
 
-				def _encodeAttachments(self, attachments):
-					from email.mime.image import MIMEImage
-					for i, attach in enumerate(attachments):
-						fp = open(attach, 'rb')
-						subtype = Path(attach).ext[1:]
-						img = MIMEImage(fp.read(), _subtype=subtype)
-						fp.close()
-						attachments[i] = img
-					return attachments
-=======
 				def _encodeAttachments(self, attachments):
 					from email.mime.image import MIMEImage
 					if isinstance(attachments, basestring):
@@ -373,7 +342,6 @@ class _QtMailThread(object):
 							fp.close()
 							encoded.append(img)
 					return encoded
->>>>>>> master
 
 			self.__class__._qthread = SendMailThread
 		return self.__class__._qthread

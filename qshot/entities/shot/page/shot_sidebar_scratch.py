@@ -91,7 +91,9 @@ def getQubeFilters(self, values):
 			column = column[values['date_action']]
 			filters.append([column, operator, values['date']])
 
-	if len(filters) > 1:
+	if len(filters) == 1:
+		return {}
+	else:
 		rendertype = values['rendertype']
 		if rendertype == 'All':
 			pass

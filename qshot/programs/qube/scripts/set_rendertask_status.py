@@ -238,6 +238,7 @@ def determine_rendertype(job): # move this to api or something
 	if rendertype_override:
 		is_override_preview = any([x in rendertype_override for x in preview_types])
 	else:
+		is_override_preview = False
 		rendertype_override = None
 
 	if is_override_preview:

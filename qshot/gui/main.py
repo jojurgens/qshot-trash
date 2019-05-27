@@ -723,8 +723,9 @@ class PageLoader(object):
 
 			project = w.config_global.projects.get(project)
 		if  'config' not in project:
-			self._log.warn("BUG SHITBANG 2015-04-12 - project['comfig'] MISSING!!")
-			project['config'] = {} # breakpoint
+			# Happens to qshot_testproject, for example. 2019-05-27
+			self._log.warn("BUG SHITBANG 2015-04-12 - project['config'] MISSING!!")
+			project['config'] = {} #
 		w.projectname = project['code']
 		w.project = project
 
@@ -736,15 +737,14 @@ class PageLoader(object):
 			currentPage = self.pm.currentPage()
 
 			if currentPage is None:
-				self._log.RAISE("currentPage not set; can't set project")
+				qshot.RAISE_HELL("currentPage not set; can't set project")
 				return
 			elif currentPage.page_type in ('Project', 'Task', 'MyTasks',
 			                               'Note', 'User', 'Help', 'Ticket'):
 				self._log.nag("Set page to 'Overview'")
 				self._setPage('Overview', project)
 			elif currentPage.page_type in ('User', 'Render', 'Machines'):
-				self._log.nag("Don't set project specific page")
-				pass # single page (use setting)
+				self._log.nag("Don't set project specific page") # single page (use setting)
 			else:
 				self._log.nag("Set project specific page")
 				self._setPage(currentPage.page_type, project)
