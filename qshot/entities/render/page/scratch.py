@@ -33,6 +33,8 @@ def getfuckingQubeFilters(self, caller='', resolveShots=None):
 	if standardFilters.pop('custom_search_filter', None):
 		qshot.RAISE_HELL('get_standard_filters')
 		return filters
+	standardFilters.pop('seqlist-hack-2018', None)
+	standardFilters.pop('sequences', None)
 	if standardFilters:
 		qshot.RAISE_HELL('get_standard_filters')
 	# --------------------------------------------------------------------------
@@ -56,7 +58,7 @@ def getfuckingQubeFilters(self, caller='', resolveShots=None):
 			# What the hell is this. We only resolve seq ids when called from
 			# LoadManager, but this method is called by others as well. Not sure
 			shot_ids = [0]
-		filters.extend(['shot_id', 'is', shot_ids])
+		filters.append(['shot_id', 'is', shot_ids])
 
 	qbfilters = self.boxes['qube'].getBoxFilters()
 	if qbfilters:

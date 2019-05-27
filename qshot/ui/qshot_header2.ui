@@ -4323,7 +4323,7 @@ background-color: transparent</string>
                </widget>
               </item>
               <item>
-               <widget class="QPushButton" name="pageLink_Review">
+               <widget class="QPushButton" name="pageLink_Playlist">
                 <property name="minimumSize">
                  <size>
                   <width>50</width>
@@ -4365,7 +4365,7 @@ background-color: transparent</string>
                </widget>
               </item>
               <item>
-               <widget class="QPushButton" name="pageLinkSep_Review">
+               <widget class="QPushButton" name="pageLinkSep_Playlist">
                 <property name="maximumSize">
                  <size>
                   <width>10</width>
@@ -4394,7 +4394,7 @@ background-color: transparent</string>
                </widget>
               </item>
               <item>
-               <widget class="QPushButton" name="pageLink_Playlist">
+               <widget class="QPushButton" name="pageLink_Cutlist">
                 <property name="minimumSize">
                  <size>
                   <width>54</width>
@@ -4433,7 +4433,7 @@ background-color: transparent</string>
                </widget>
               </item>
               <item>
-               <widget class="QPushButton" name="pageLinkSep_Playlist">
+               <widget class="QPushButton" name="pageLinkSep_Cutlist">
                 <property name="maximumSize">
                  <size>
                   <width>10</width>
