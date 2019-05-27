@@ -165,6 +165,11 @@ def getColumns(view, visibleOnly=True, exclude=None):
 	elif 'name' in columnCodes:
 		columns = [nameRow]
 		nameRow['required'] = True
+	elif 'subject' in columnCodes: # notes
+		columns = [{'code': 'subject',    'name': 'Subject', 'required': True},
+		           {'code': 'content',    'name': 'Content', 'required': True},
+		           {'code': 'author',     'name': 'Author',  'required': True},
+		           {'code': 'created_at', 'name': 'Date',    'required': True}]
 	if 'id' in columnCodes:
 		columns.append({'code': 'id', 'name': 'Id', 'required': True})
 
@@ -173,6 +178,8 @@ def getColumns(view, visibleOnly=True, exclude=None):
 		if getattr(c, 'serializeColumnValue', None) is False:
 			continue
 		code = c.code
+		if c.code in [x['code'] for x in columns]:
+			continue # already added above
 		if code.startswith('task:'): # qshot specific
 			taskEntry = {
 			    'code': code,
@@ -201,10 +208,14 @@ def getColumns(view, visibleOnly=True, exclude=None):
 		    (code.endswith('_in_tc') or code.endswith('_out_tc')),
 		    c.private,
 		    code in exclude,
-		    (c.columnGroup=='Auditing'
-		     and code not in ('created_at', 'updated_at', 'created_by_str', 'updated_by_str')),
+		    #(c.columnGroup=='Auditing'
+		    # and code not in ('created_at', 'updated_at', 'created_by_str', 'updated_by_str')),
 		   '_html_summary_' in code]):
-			columns.append({'code': code, 'name': c.nicename})
+
+			columns.append({
+			    'code': code,
+			    'name': c.nicename
+			})
 			if  hasattr(c, 'serializeColumnValue'):
 				columns[-1]['serialize'] = c.serializeColumnValue
 			if c.columnGroup:
@@ -267,13 +278,18 @@ def save(projectname, entity_type, saveFormat, selectedOnly, columnEntries, sour
 			dictlist = [dict(zip(headerCodes, row)) for row in data]
 			write = writers.ExcelWriter(projectname, entity_type,
 			                            columns=headers, rows=dictlist)
-			boffen = write.save('C:/qvisten_pipeline/qshot_dump', 'fukybanana', True)
+			if sourceData[0].get('projectname'):
+				filename = '{projectname}-{entity_type}s'.format(**sourceData[0]).lower()
+			else:
+				filename = sourceData[0]['entity_type'].lower()+'s'
+			filepath = write._filepath('C:/qvisten_pipeline/qshot_dump', filename, True)
+			write.save(filepath)
 		##else:
 		##	text = doCopy(columnEntries, sourceData, encode=True)
 		##	write = writers.CsvWriter(projectname, entity_type, None, None)
 		##	boffen = write.write_text(text, 'C:/qvisten_pipeline/qshot_dump', 'fukybanana', True)
-		qshot.Path(boffen).selectfile()
-		return boffen
+		qshot.Path(filepath).selectfile()
+		return filepath
 
 
 def doCopy(columnEntries, sourceData, encode=True, limitRows=0, limitColumns=0):
