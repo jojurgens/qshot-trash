@@ -296,7 +296,7 @@ class TagColumn(qgrid_columns.Column):
 					tag_codes = [x['code'] for x in tags]
 				else:
 					tag_codes = tags
-			#tag_codes = map(unicode, tag_codes)
+
 			tag_codes = sorted(tag_codes, key=lambda x: x.lower())
 			tag_display = ', '.join(tag_codes)
 			entry = {
@@ -305,7 +305,7 @@ class TagColumn(qgrid_columns.Column):
 				'edit':    tag_codes,
 				'group':   tag_display,
 				'sort':    tag_display,
-			    'hello':   'qr2r234rrft3rt'
+			    'hello':   '23u7ertsuyw'
 			}
 		return entry
 
@@ -317,8 +317,9 @@ class TagColumn(qgrid_columns.Column):
 		                               'rowdata': index.internalPointer().itemRowSourceData,
 		                               'values': values})
 
-	def serialize(self):
-		return ', '.join(self.value.split(qshot.constants.TAG_SEPARATOR))
+	def serializeColumnValue(self, row):
+		values = self.dataSetter(None, None, None, row)
+		return values['display']
 
 class AssetColumn(TagColumn):
 	_emptyPlaceholder = {

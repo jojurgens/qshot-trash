@@ -148,6 +148,16 @@ class VersionColumn(qgrid_columns.Column):
 	def inject(self, value, *swallow):
 		self._rowSourceData['version_latest'] = value
 
+	def serializeColumnValue(self, row):
+		if row['entity_type'] in ('CutItem', 'PlayItem'):
+			version = row['version']
+		else:
+			version = row['version_latest']
+
+		if version=='deferred_load':
+			return ''
+		return version['path_fullres'] or version['path_proxy']
+
 
 class EntityCell(qgrid_data.Cell):
 	_required_keys = ('backgroundColor',)

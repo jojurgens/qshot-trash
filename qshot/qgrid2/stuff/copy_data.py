@@ -170,6 +170,8 @@ def getColumns(view, visibleOnly=True, exclude=None):
 
 	taskColumns = []
 	for c in view.columns().getColumns(hidden=visibleOnly is not True):
+		if getattr(c, 'serializeColumnValue', None) is False:
+			continue
 		code = c.code
 		if code.startswith('task:'): # qshot specific
 			taskEntry = {
@@ -203,6 +205,8 @@ def getColumns(view, visibleOnly=True, exclude=None):
 		     and code not in ('created_at', 'updated_at', 'created_by_str', 'updated_by_str')),
 		   '_html_summary_' in code]):
 			columns.append({'code': code, 'name': c.nicename})
+			if  hasattr(c, 'serializeColumnValue'):
+				columns[-1]['serialize'] = c.serializeColumnValue
 			if c.columnGroup:
 				columns[-1]['columnGroup'] = c.columnGroup
 	columns.extend(taskColumns)
@@ -299,11 +303,11 @@ def doCopy(columnEntries, sourceData, encode=True, limitRows=0, limitColumns=0):
 			else:
 				if colConfig['code'] not in row:
 					value = ''
-				elif colConfig['code'] == 'version_latest' and value:
-					value = (row['version_latest']['path_fullres']
-					         or row['version_latest']['path_proxy'])
 				else:
-					value = serialize(row[colConfig['code']])
+					if colConfig.get('serialize'):
+						value = colConfig['serialize'](row)
+					else:
+						value = serialize(row[colConfig['code']])
 
 				if args['encode']:
 					value = _toText(value)
@@ -348,10 +352,10 @@ def _serializeTask(task, colConfig, args, taskData, step):
 			taskData.append('')
 
 def serialize(value):
-	if isinstance(value, (basestring, float, int, long)):
+	if isinstance(value, (basestring, float, int, long, dt.datetime, dt.date)):
 		return value
 
-	elif value is (None, {}, [], [[]], [{}]):
+	elif value in (None, {}, [], [[]], [{}]):
 		value = ''
 
 	elif value is True:
@@ -365,12 +369,12 @@ def serialize(value):
 			value = ''
 		elif all([isinstance(v, dict) and 'code' in v for v in value]):
 			value = ','.join([v['code'] for v in value])
-		elif all([isinstance(v (float, int, long, basestring, bool)) for v in value]):
-			value = ','.join(map(unicode, v))
+		elif all([isinstance(v, (float, int, long, basestring, bool)) for v in value]):
+			value = ','.join(map(unicode, value))
 		else:
 			value = '#error'
 
-	elif isinstance(value[0], dict):
+	elif isinstance(value, dict):
 		try:
 			value = '%s' % ','.join([x['code'] for x in value])
 		except:

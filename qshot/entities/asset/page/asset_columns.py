@@ -136,8 +136,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('_path_meta',      'Path Metadata', 'str',    True,  {'wordwrap': True,
 		                                                           'html':True,
 		                                                           'hidden': True,
-		                                                           #'cellContextMenu': AssetPathMenu,
-		                                                           #'cellClass': path_columns.AssetPathCell
+		                                                           'serializeColumnValue': False
 		                                                           }),
 			('url',           'Web Page',    'str',        True,  {'wordwrap': True,
 		                                                           'html':True,
@@ -248,3 +247,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    'value': frames,
 		    'sort': frames,
 		    'display': rowData.get('shotcount_text','')}
+
+	def _serializePathMeta(self, rowData):
+		values = self.dataSetter(None, None, None, rowData)
+		if values is qgrid_columns.EMPTY_CELL:
+			return 0
+		else:
+			return values['value']['open']

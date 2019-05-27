@@ -380,7 +380,7 @@ class NoteCountColumn(qgrid_columns.Column):
 				noteIcon = qicons.qshot.note_10.getQPixmap()
 
 			return {
-			    'value':   noteCount,
+			    'value':  noteCount,
 			    'sort':   noteCount['open'],
 			    'display': '{open}'.format(**noteCount),
 			    'hello':   '2e22e',
@@ -389,3 +389,10 @@ class NoteCountColumn(qgrid_columns.Column):
 			}
 		else:
 			return qgrid_columns.EMPTY_CELL
+
+	def serializeColumnValue(self, rowData):
+		values = self.dataSetter(None, None, None, rowData)
+		if values is qgrid_columns.EMPTY_CELL:
+			return 0
+		else:
+			return values['value']['open']
