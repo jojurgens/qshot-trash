@@ -394,7 +394,11 @@ def report_exc_info(exc_info=None, request=None, extra_data=None, payload_data=N
     try:
         return _report_exc_info(exc_info, request, extra_data, payload_data, level=level)
     except Exception as e:
-        log.exception("Exception while reporting exc_info to Rollbar. %r", e)
+        try:
+            log.exception("Exception while reporting exc_info to Rollbar. %r", e)
+        except:
+            #Don't you just love it when the error reporter has an error?
+            log.warn("Exception while reporting exc_info to Rollbar. %s" % repr(e))
 
 
 def report_message(message, level='error', request=None, extra_data=None, payload_data=None):
@@ -911,7 +915,7 @@ def _add_locals_data(trace_data, exc_info):
 
                 extract_more_debug_data(local_vars)
 
-        except Exception:
+        except Exception as err: 
             log.exception('Error while extracting arguments from frame. Ignoring.')
 
         # Finally, serialize each arg/kwarg/local separately so that we only report
