@@ -389,6 +389,10 @@ class AssetColumn(TagColumn):
 		#text.append('</table>')
 		return u'<br>'.join(text)
 
+	def serializeColumnValue(self, row):
+		values = self.dataSetter(None, None, None, row)
+		return ', '.join([x['code'] for x in values['value']])
+
 
 
 class TagDelegate(qgrid_delegates.HtmlDelegate):
@@ -396,7 +400,6 @@ class TagDelegate(qgrid_delegates.HtmlDelegate):
 	_editorClass = Editor2
 
 	def createEditor(self, parent, option, index):
-		##import qshot.scratch; qshot.scratch.tageditorCraete(self, index, parent, option)
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		if not colConfigX.editable:
 			return
@@ -469,7 +472,7 @@ def application_refreshTagWidgets(APP, colname, rowdata, values):
 			try:
 				combo.setComboData(tags)
 			except:
-				print 'TAG ERROR: combo.setComboData()'
+				qshot.RAISE_HELL('TAG ERROR: combo.setComboData()')
 	elif etype=='Asset':
 		listWidgets = APP.registry.pagewidgets['tagListWidget'][(etype, pid)]
 		import qshot.api.requests as api_requests
