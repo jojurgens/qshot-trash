@@ -1,18 +1,15 @@
+import os, sys
+NOTEBOOK_PATHS = [r"C:\Python27\Scripts\jupyter-notebook.exe",]
+
 if __name__=='__main__':
-	import os, sys
-	notebook_path = ''
-	notebook_paths = [r"C:\Python27\Scripts\jupyter-notebook.exe",
-		              r"C:\qvisten_pipeline\Python27-64-Jupyter\Scripts\jupyter-notebook.exe",
-		              r"C:\Miniconda2\Scripts\jupyter-notebook.exe",
-		              r"C:\Python27x64\Scripts\jupyter-notebook.exe"]
-	for p in notebook_paths:
+	for p in NOTEBOOK_PATHS:
 		if os.path.exists(p):
 			notebook_path = p
 			break
 
 	if not os.path.exists(notebook_path):
 		print sys.executable
-		raw_input('IPython/Jupyter not installed')
+		raw_input('Jupyter is not installed')
 	else:
 		ipython_dir = os.path.dirname(__file__)
 		os.chdir(ipython_dir)

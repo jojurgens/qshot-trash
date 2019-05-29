@@ -303,7 +303,6 @@ def get_step_icon(step):
 	    'clothsim':qicons2.qshot.cloth,
 	    'colkey':  qicons2.qshot.texture,
 
-
 	    # asset
 	    'design':   qicons2.qshot.design,
 	    'model':    qicons2.qshot.model,

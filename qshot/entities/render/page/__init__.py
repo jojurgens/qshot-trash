@@ -26,6 +26,8 @@ RENDERTYPE_ICONS  = {
     'houdini':    _qicons.apps.blender,
     'still':      _qicons.fileicons.image,
     'turnaround': _qicons.qshot.Rotate270AntiClockwise3Green,
+    'light':      _qicons.tasks.light_12,
+    'prep':       _qicons.qshot.techCheck
 }
 
 BASIC_RENDERTYPE_FILTERS = [{'code': 'All',     'icon': '', 'checkable': False},
@@ -33,6 +35,7 @@ BASIC_RENDERTYPE_FILTERS = [{'code': 'All',     'icon': '', 'checkable': False},
                             {'code': 'Full Render',  'icon': RENDERTYPE_ICONS['render']},
                             {'code': 'Preview Render', 'icon': RENDERTYPE_ICONS['preview']},
                             {'code': 'Stills',  'icon': RENDERTYPE_ICONS['still']},
+                            {'code': 'Prep/Light', 'icon': RENDERTYPE_ICONS['light']},
                             {'code': 'Ass',     'icon': RENDERTYPE_ICONS['ass']},
                             {'code': 'Houdini', 'icon': RENDERTYPE_ICONS['houdini']},
                             {'code': 'Nuke',    'icon': RENDERTYPE_ICONS['comp']}]
@@ -60,6 +63,10 @@ def _getRenderTypes(project_id):
 	return data
 
 def _getRenderTypeIcon(renderType):
+	if renderType.lower()=='render_light':
+		return RENDERTYPE_ICONS['light']
+	if renderType.lower()=='render_prep':
+		return RENDERTYPE_ICONS['prep']
 	previewTypes = ['preview', 'still', 'test']
 	if (any([x in renderType.lower() for x in previewTypes])
 	    or any([x in renderType.lower() for x in previewTypes])):

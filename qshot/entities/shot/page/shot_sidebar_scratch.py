@@ -100,13 +100,15 @@ def getQubeFilters(self, values):
 		elif rendertype == 'Arnold':
 			filters.append(['rendertype', 'startswith', 'render'])
 		elif rendertype == 'Full Render':
-			filters.extend([['rendertype', 'is_not', ['render_still',
-			                                          'render_preview']],
+			filters.extend([['rendertype', 'is_not', ['render_still', 'render_preview',
+			                                          'render_prep', 'render_light']],
 			                ['rendertype', 'startswith', ['render']]])
 		elif rendertype == 'Preview Render':
 			filters.append(['rendertype', 'is', 'render_preview'])
 		elif rendertype == 'Stills':
 			filters.append(['rendertype', 'is', 'render_still'])
+		elif rendertype == 'Prep/Light':
+			filters.append(['rendertype', 'is', ['render_prep', 'render_light']])
 		elif rendertype=='Houdini':
 			filters.append(['rendertype', 'is', ['houdini',
 			                                     'houdini_cloth','hair_sim']])
