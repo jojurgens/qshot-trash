@@ -40,8 +40,15 @@ def get_syncpoint(scoped_session=False): # 424987L
 	                       " WHERE project_id=-1 AND `group`='qube_cache'",
 	                       precommit=not scoped_session,
 	                       scoped_session=scoped_session)
+
 	if activity:
 		return activity[-1]
+	else:
+		stmnt = ("INSERT INTO `activity` (`group`, `code`, `name`, `text`, `created_at`, `updated_at`, `retired`, `project_id`)"
+		         " VALUES ('qube_cache','sync_point','Qube Sync point', '', '{0}', '{0}', 0, -1)"
+		         ).format((dt.datetime.now()-dt.timedelta(hours=1)).strftime('%Y-%m-%d %H:%M:%S'))
+		sqh.execute(stmnt) 
+		return get_syncpoint(scoped_session=scoped_session)
 
 def set_syncpoint(date, qube_id):
 	activity = get_syncpoint()
