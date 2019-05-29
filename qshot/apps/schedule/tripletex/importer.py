@@ -121,9 +121,9 @@ ROUND = 2
 
 try:
 	sys.path.append(r'S:\Schedule\qshot')
-	from tripletex_ignore import IGNORE
+	from tripletex_ignore import IGNORE, IGNORE_EMPLOYEE_IDS
 except:
-	IGNORE = []
+	IGNORE, IGNORE_EMPLOYEE_IDS = [], []
 sys.path.pop(-1)
 
 NAME_CAN_START_WITH = ('asset','sequence','seq','shot','char:','char asset fx','prop:','set:')
@@ -339,7 +339,8 @@ class TruckerTexas(object):
 			return
 
 		if self._critical_errors():
-			return
+			raw_input('Damn')
+			sys.exit(0)
 
 		self._warnings()
 
@@ -374,6 +375,8 @@ class TruckerTexas(object):
 
 	def _ignore_row(self, row):
 		ignore_entry = (self._projectname, row[NAME], row[DATE], row[USER])
+		if int(row[EMPLOYEE_ID]) in IGNORE_EMPLOYEE_IDS:
+			return True
 		if ignore_entry in IGNORE:
 			##print('ignore',ignore_entry)
 			return True
@@ -555,12 +558,13 @@ class TruckerTexas(object):
 			for x in self._task_timelogs:
 				errors.extend(x._critical_errors)
 			errors = sorted(set(errors))
-			LOG.notice( '*'*100)
-			LOG.notice( '\nCRITICAL ERRORS:')
-			LOG.notice( '\n'.join(errors))
-			LOG.notice(u'No changes made. Please make sure that the user%s exists in '
-			      u'Qshot and the employee id has been set.\n') % ['','s'][len(x._critical_errors)>1]
-			LOG.notice( '*'*100)
+			print( '*'*100)
+			print( '\nCRITICAL ERRORS:')
+			print( '\n'.join(errors))
+			print(u'No changes made. Please make sure that all Tripletex'
+			      ' users exists in Qshot and the employee id has been set.\n')
+			print( '*'*100)
+			LOG.critical('; '.join(errors))
 			return True
 		return False
 
