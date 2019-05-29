@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function as _print_function
 import datetime as dt
 
 if __name__=='__main__':
@@ -58,6 +59,7 @@ class SetRenderStatus(object):
 			if not jobs:
 				# Only have jobs for other steps, not this one
 				continue
+			
 			if all([j['status']=='blocked' for j in jobs]):
 				# From chat (sorry, Cedric):
 				# Når jobber er blocka i Qube (gule) så kan det være fordi en ass
@@ -83,6 +85,9 @@ class SetRenderStatus(object):
 					continue
 				jobs # set debug breakpoint here
 				for j in jobs:
+					if '/light]' in j['name'] or '/light]' in j['name']:
+						print("Ignore light/prep job '%s'" % j['name'])
+						continue # Borja hack
 					by_status[j['status']].append(j)
 
 				for st in (QB_BLOCK, QB_PEND, QB_RUN, QB_COMPL):
@@ -144,13 +149,15 @@ class SetRenderStatus(object):
 							self.update_task('wtg', task, by_status[QB_COMPL],
 							                 dry_run=dry_run, hello=5)
 
-				elif by_status.get(QB_FAILED) or by_status.get(QB_KILLED):
-					# Too much magic
-					print('Nothing to do here')
+				else:
+					for ign in (QB_FAILED, QB_KILLED):
+						if by_status.get(ign):# or by_status.get(QB_KILLED):
+							# Too much magic to try to set a status for these
+							print("Ignore %s jobs: %s" % (ign, ', '.join([j['name'] for j in by_status[ign]])))
 					##self.update_task('tfix', task, jobs,
 					##                 dry_run=dry_run, hello=6)
-				else:
-					print('Nothing to do here')
+				#else:
+				#	print('Nothing to do here')
 
 		if not self.taskdict:
 			print('No task status changes to save')
@@ -211,7 +218,7 @@ class SetRenderStatus(object):
 			return
 		self.result.append([task, jobs, value])
 		ljust = max([len(t['code']) for t in self.taskdict.values()])
-		self._messages[-1].append("\n    * SET {code} '{old}' > '{new}' - jobs: {jobs}) *"
+		self._messages[-1].append("* SET {code} '{old}' > '{new}' - jobs: {jobs}) *"
 		                          .format(code = str(task['code']).rjust(ljust+2),
 		                                  old = task['status'],
 		                                  new = value,
@@ -253,7 +260,7 @@ def run(updated_after=None):
 	if not isinstance(updated_after, dt.datetime):
 		raise TypeError("'updated_after' must be a datetime instance")
 	statussetter = SetRenderStatus(updated_after)
-	statussetter.run()
+	statussetter.run(dry_run=False)
 
 if __name__=='__main__':
 	run(UPDATED_AFTER)
