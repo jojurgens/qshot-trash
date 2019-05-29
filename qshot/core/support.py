@@ -12,7 +12,7 @@ import qshot.loggers2
 _PRINT_ERRORS = True
 _DIE_ON_ALL        = qshot.USERNAME == 'jo'
 _DIE_DONT_SWALLOW  = qshot.USERNAME == 'jo'
-_DIE_ON_RAISE_HELL = qshot.USERNAME == 'jo'
+_DIE_ON_RAISE_HELL = qshot.USERNAME == 'jxo'
 
 def extract_thumbnail(*args, **kwargs): # backwards compatibility
 	from qshot.thumbnail import extract_thumbnail
@@ -259,10 +259,14 @@ def RAISE_HELL(message):
 			_raise_hell_logger = qshot.loggers2.getLogger('qshot.RAISE_HELL')
 		_raise_hell_logger._log(qshot.loggers2.error, 'Debug error: '+message, None)
 
+		errlogger = qshot.core.ErrorLogger()
+		errlogger.report_rollbar_message(message, level='warn',
+		                                 extra_data={'extra_data':'extra_data'},
+		                                 payload_data={'payload_data': 'payload_data'})
+
 def get_rollbar():
 	from support import ErrorLogger
 	return qshot.core.ErrorLogger.rollbar
-
 
 _MODULES = {}
 def get_page_module(page_type, projectname, what, default=None, modules=None):

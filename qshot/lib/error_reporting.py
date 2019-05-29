@@ -9,7 +9,7 @@ _ROLLBAR_ACCESS_TOKEN = {
 	}
 class ErrorLogger(object):
 	"""
-    Send error and debug messages to RollBar - an online error logging error
+    Send error and debug messages to RollBar - an online error
     tracking tool, that Qvisten currently has a subscription to. We can use
     this to log errors and messages from any program.
 
@@ -249,10 +249,11 @@ class CatchErrorContext():
 			return True # Exception will be swallowed - see PEP-0343
 
 
-def _get_error_reporter(): # closure
+def _get_error_reporter(): # closure, but why?
 	import qshot
-	ROLLBAR = {'inited': False,
-	           'module': None}
+	ROLLBAR = {
+	    'inited': False,
+	    'module': None}
 	def _get_rollbar():
 		if ROLLBAR['inited']:
 			import rollbar
@@ -261,7 +262,7 @@ def _get_error_reporter(): # closure
 			if qshot.ROOT_EXTERNAL not in sys.path:
 				sys.path.append(qshot.ROOT_EXTERNAL)
 			import rollbar
-			rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', qshot.__version__)
+			rollbar.init(_ROLLBAR_ACCESS_TOKEN['qshot'], qshot.__version__)
 			ROLLBAR['inited'] = True
 			ROLLBAR['module'] = rollbar
 		return rollbar

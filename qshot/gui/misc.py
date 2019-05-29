@@ -314,6 +314,10 @@ class _DebugMenuActions(object):
 		               lambda *x: self.raiseException(),
 		               qicons.icons.bug)
 
+		qth.makeAction(menu, 'Raise Hell',
+		               lambda *x: self.raiseHell(),
+		               qicons.icons.bug)
+
 		self.showMessages(menu)
 
 		qth.makeAction(menu, 'Database Connections...',
@@ -454,6 +458,9 @@ class _DebugMenuActions(object):
 
 	def raiseException(self):
 		raise OverflowError('Oh my GODD!')
+
+	def raiseHell(self):
+		qshot.RAISE_HELL('Hellraiser!')
 
 	def reportException(self):
 		try:
