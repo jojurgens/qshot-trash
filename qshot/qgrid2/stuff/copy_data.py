@@ -154,7 +154,6 @@ class ColumnsDialog(QtGui.QDialog):
 			super(ColumnsDialog, self).close()
 
 def getColumns(view, visibleOnly=True, exclude=None):
-	exclude = exclude or []
 	columnCodes = [c.code for c in view.columns().getColumns(hidden=True)]
 	codeRow, nameRow = [{'code': 'code', 'name': 'Code', 'required': True},
 	                    {'code': 'name', 'name': 'Name'}]
@@ -199,19 +198,7 @@ def getColumns(view, visibleOnly=True, exclude=None):
 				    'task_code': task_attr,
 				    'step': c.step
 				})
-		elif not any([ # qshot specific
-		    c.datatype in ('thumbnail', 'filmstrip'),
-		    code in (' ', 'code', 'name', 'id',
-		             'Summary', 'Project/Entity', 'Auth/Date',
-		             'edit_summary'),
-		    code.startswith('Version>', ),
-		    (code.endswith('_in_tc') or code.endswith('_out_tc')),
-		    c.private,
-		    code in exclude,
-		    #(c.columnGroup=='Auditing'
-		    # and code not in ('created_at', 'updated_at', 'created_by_str', 'updated_by_str')),
-		   '_html_summary_' in code]):
-
+		elif not excludeColumn(c, exclude):
 			columns.append({
 			    'code': code,
 			    'name': c.nicename
@@ -227,6 +214,20 @@ def getColumns(view, visibleOnly=True, exclude=None):
 		c['order'] = i
 
 	return columns
+
+def excludeColumn(c, exclude=None):
+	exclude = exclude or []
+	code = c.code
+	return any([getattr(c, 'serializeColumnValue', None) is False,
+	           c.datatype in ('thumbnail', 'filmstrip'),
+	            code in (' ', 'code', 'name', 'id', '_thumbnail'
+	                     'Summary', 'Project/Entity', 'Auth/Date',
+	                     'edit_summary'),
+	            code.startswith('Version>', ),
+	            (code.endswith('_in_tc') or code.endswith('_out_tc')),
+	            c.private,
+	            code in exclude,
+	           '_html_summary_' in code,])
 
 
 def exportGridData(grid, copyColumns=None, visibleOnly=True, selectedOnly=False,
@@ -282,8 +283,7 @@ def save(projectname, entity_type, saveFormat, selectedOnly, columnEntries, sour
 				filename = '{projectname}-{entity_type}s'.format(**sourceData[0]).lower()
 			else:
 				filename = sourceData[0]['entity_type'].lower()+'s'
-			filepath = write._filepath('C:/qvisten_pipeline/qshot_dump', filename, True)
-			write.save(filepath)
+			filepath = write.save('C:/qvisten_pipeline/qshot_dump', filename, True)
 		##else:
 		##	text = doCopy(columnEntries, sourceData, encode=True)
 		##	write = writers.CsvWriter(projectname, entity_type, None, None)
