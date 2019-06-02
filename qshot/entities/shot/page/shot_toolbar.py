@@ -22,7 +22,6 @@ class ToolBar(tb3.ToolBar,
 
 	play          = QtCore.Signal()
 	play_selected = QtCore.Signal()
-	export        = QtCore.Signal()
 	set_playback_option = QtCore.Signal(str, str)
 
 	__debug = getLogger(_LOGNAME+'.ToolBar').debug
@@ -99,8 +98,8 @@ class ToolBar(tb3.ToolBar,
 			steps.pop(steps.index('block'))
 			steps.pop(steps.index('light'))
 
-		self.stepCombo = playback.StepCombo(owner, layout, steps=steps,
-		                                    page_type=self.page_type)
+		self.stepCombo = playback.PlaybackStepCombo(owner, layout, steps=steps,
+		                                            page_type=self.page_type)
 		self.stepCombo.currentIndexChanged.connect(self._emit_step_selected)
 
 	def _emit_step_selected(self, *x):

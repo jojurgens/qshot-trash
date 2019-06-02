@@ -1,4 +1,4 @@
-__all__ = ['PlaybackButtons', 'PlaybackMixin', 'PlaybackOptionsMenu', 'StepCombo',
+__all__ = ['PlaybackButtons', 'PlaybackMixin', 'PlaybackOptionsMenu', 'PlaybackStepCombo',
            'do_playlist', 'do_rv', 'export_quicktime_command', 'select_rv_djv']
 
 import time, datetime, logging
@@ -23,15 +23,6 @@ class PlaybackMixin(object):
 	_rvpush_tag = str(int(time.time()))
 
 	def _mixin__init_slots_after_build(self):
-		self._debug('')
-
-		def play(*x):
-			self._debug('call play')
-			self.cmd_play(False)
-
-		def play_selected(*x):
-			self._debug('call play (selected)')
-			self.cmd_play(True)
 		self._log.debug('')
 
 		for bar in ('toolBar', 'sidebar_left', 'sidebar_right', 'bottombar'):
@@ -46,6 +37,7 @@ class PlaybackMixin(object):
 				bar.play_selected.connect(lambda: self.cmd_play(slectedOnly=True))
 
 			if hasattr(bar, 'export'):
+				qshot.RAISE_HELL('export command')
 				bar.export.connect(lambda: self.cmd_export(True))
 
 				if hasattr(bar, 'set_playback_option'):
@@ -57,6 +49,7 @@ class PlaybackMixin(object):
 			menu.signal_play_selected.connect(lambda: self.cmd_play(True))
 
 		if hasattr(menu, 'export'):
+			qshot.RAISE_HELL('export command')
 			menu.export.connect(lambda: self.cmd_export())
 
 	def _mixin_onDoubleClick(self, view, index):
@@ -106,25 +99,18 @@ class PlaybackMixin(object):
 			entities = self.get_selected_entities() \
 			    if slectedOnly else self.ENTITY_LIST2
 
-		try:
-			if any([x['version_latest'] == 'deferred_load' for x in entities]):
-
-				self.showAppMessage('warn', 'No Versions Loaded',
-				                    'Please wait until the Versions have loaded')
-				return
-		except:
-			pass
-
-		if self.page_type=='Cut':
-			quicktime_TEMP_HACK2 = self.toolBar.playQuicktimeCheckBox.isChecked()
-		else:
-			quicktime_TEMP_HACK2 = False
+		if all([x.get('version_latest') in (None, 'deferred_load') for x in entities]):
+			self._log.debug('Cancel playback')
+			self.showAppMessage('warn', 'No Versions Loaded',
+		                        'Please wait until the Versions have loaded')
+			return
 
 		rrvv = do_rv(self.page_type, entities,
 		             step = step or getattr(self, 'step', None),
-		             quicktime_TEMP_HACK2=quicktime_TEMP_HACK2,
+		             quicktime_TEMP_HACK2=False,
 	                 playback_settings = self.app18.preferences2018.playPrefs,
-	                 error_callback = self.app18.gui.show_error) # step arg is 2.4
+	                 error_callback = self.app18.gui.show_error)
+
 		if rrvv and do_play:
 			rrvv.play()
 			if showBusyCursor:
@@ -271,7 +257,8 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  checkable = True,
 		                  tooltip = 'Add the footage to the playback in the last opened Rv player. This does not work with audio.')
 
-
+	# Old Quicktime playback stuff. Currently not in use
+	"""
 	def _actions_playWithQuicktime(self):
 		PLAYBACK = self.settings()
 
@@ -299,7 +286,9 @@ class PlaybackSettingsMenu(SettingsMenu):
 			self.addSeparator()
 		else:
 			PLAYBACK['play_with'] = 'rv'
+	"""
 
+	# Matte settings - Stop motion only
 	def _actions_matte(self):
 		PLAYBACK = self.settings()
 		self._actionGroups['matte'] = QtGui.QActionGroup(self, enabled=True)
@@ -445,9 +434,6 @@ class PlaybackSettingsMenu(SettingsMenu):
 		self._actions['audio_offset'].setChecked(options.get('audio_offset') not in (None,'','0',0))
 
 
-	def __commands():
-		pass
-
 
 
 class PlaybackButtons(object):
@@ -507,7 +493,6 @@ class PlaybackStepCombo(QtGui.QComboBox):
 			layout.addWidget(self)
 
 		self.fill(steps)
-		#self.app.setBusyCursor(restore=1000, widget=self)
 
 	def fill(self, steps):
 		self.steps = steps
@@ -579,7 +564,7 @@ def do_playlist(entity_type, entities, playback_settings, error_callback,
 	LOG.debug('Get playlist for %i %s' % (len(entities), entity_type))
 	import qshot.programs.rv.rv as rv
 	options, playlist = None, None
-	self = 1
+
 	if entity_type in ('Note', 'Task'):
 		options = playback_settings.copy()
 		options.pop('playback_format', None)
@@ -675,7 +660,7 @@ def do_rv(entity_type, entities, playback_settings, error_callback, step='',
 	if not isinstance(entities, (list, tuple,set)):
 		entities = [entities]
 
-	if BETA and entity_type=='Shot':
+	if qshot.__version__.startswith('2.4') and entity_type=='Shot':
 		# We only load the most important fields for display in shot grid.
 		# Rv playback needs more, so feth all version data now
 		import qshot.reader_new as read

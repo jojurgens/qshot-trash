@@ -17,7 +17,6 @@ class ToolBar(tb3.ToolBar,
 
 	play          = QtCore.pyqtSignal()
 	play_selected = QtCore.pyqtSignal()
-	export        = QtCore.pyqtSignal()
 	signal_toolbar_step_selected = QtCore.pyqtSignal(list)
 
 	__debug = getLogger(_LOGNAME+'.ToolBar').debug
