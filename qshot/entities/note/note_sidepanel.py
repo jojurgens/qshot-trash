@@ -175,7 +175,7 @@ class NoteWidget(crap_widgets._NoteWidget):
 		del(self.loadingGrid_blockSignals)
 
 	def clearNotes(self, caller=''):
-		self._log.warn('clearNotes not implemented')
+		self._log.nag('')
 		self.form.checkForUnsavedChanges()
 		# Eh, something silly with the force_refresh_gui argument to clearNoteEdit
 		# Not completely sure how it was meant to work, so just clear context now

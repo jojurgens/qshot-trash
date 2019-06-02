@@ -482,7 +482,7 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 
 
 	def clearNoteEdit(self, force_refresh_gui=False, caller=''):
-		self._log.info('Clear NoteEdit')
+		self._log.debug('Clear NoteEdit')
 		# Call loadNote-Form which will check for unsaved changes first. It will no
 		# do more, since we're not passing any context
 		if not force_refresh_gui:

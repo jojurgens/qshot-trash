@@ -531,7 +531,7 @@ class EntityPage(object):
 
 	def clear(self):
 		'''Tells the ViewManager to clear all views belonging to page'''
-		self._log.debug('')
+		self._log.nag('')
 
 		if not self._internal['built']:
 			return

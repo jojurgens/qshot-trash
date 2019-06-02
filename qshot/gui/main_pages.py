@@ -276,18 +276,18 @@ class PageManager(QtGui.QWidget):
 				self.window().gui._update_projectbutton(project)
 			# dont try to load page if it is already selected
 			if previous_pagetype=='Task' and page_type=='MyTasks':# blahhrgggh - probably redundant
-				self._log.debug('same page 0')
+				##self._log.debug('same page 0')
 				return previous_page
 			if previous_pagetype in standalone_pages:
 				if previous_pagetype == page_type:
-					self._log.debug('same page 1')
+					##self._log.debug('same page 1')
 					return previous_page
 			elif page_type not in standalone_pages\
 		         and (previous_pagetype, previous_page_project) == (page_type, project['code']):
-				self._log.debug('same page 2')
+				##self._log.debug('same page 2')
 				return previous_page
-			else:
-				self._log.debug('Previous page is emptyWidget')
+			##else:
+			##	self._log.debug('Previous page is emptyWidget')
 
 		# hack for library projects that should only have asset page
 		if project and project['code'] in ('All', 'qvisten_assets', 'qvisten_characters',

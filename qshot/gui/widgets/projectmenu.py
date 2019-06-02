@@ -98,12 +98,11 @@ class ProjectMenu(QtGui.QMenu):
 		self._add_project_actions(testProjectsMenu, test_projects)
 
 	def setProject(self, project,  blockSignals=True):
-		LOG.debug('')
 		if isinstance(project, basestring):
 			self._project = self.findProject(project)
 		else:
 			self._project = project
-		LOG.debug(str(project))
+		LOG.nag(self._project['code'])
 
 		name = self._project['name'] or self._project['code']
 		name = _HACK_NAME_OVERRIDES.get(name, name).replace('&','&&')

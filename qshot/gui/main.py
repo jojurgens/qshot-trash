@@ -712,16 +712,15 @@ class PageLoader(object):
 		self.history = gui_deprecated.History(self)
 
 	def _setProject(self, project=None, setPage=True):
-		self._log.info('Set project: %s' % project)
 		w = self.w
-##		w.statusbar_contents.set_info('', 'setProject')
 		if not project:
 			project = w.project or w.config_global['initial_project']
-			self._log.debug('project:'+project['code'])
+##		w.statusbar_contents.set_info('', 'setProject')
 
 		if isinstance(project, basestring):
-
 			project = w.config_global.projects.get(project)
+		self._log.debug('Set project: %s' % project['code'])
+
 		if  'config' not in project:
 			# Happens to qshot_testproject, for example. 2019-05-27
 			self._log.warn("BUG SHITBANG 2015-04-12 - project['config'] MISSING!!")
@@ -752,7 +751,7 @@ class PageLoader(object):
 	def _setPage(self, pageType, project=None, setProject=True,
 	             caller='PageLoader', addToHistory=True,
 	             newStyleCustomPage2017=False, **kwargs):
-		self._log.info('%s, %s' % (pageType, unicode(project)))
+		self._log.debug('Set page: %s/%s' % (pageType, project['code'] if project else None))
 
 		if pageType=='PlayItem':
 			pageType = 'Playlist' # PlayList/PlayItem hack #93810

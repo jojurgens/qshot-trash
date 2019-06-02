@@ -546,7 +546,7 @@ class ProjectNavBar(object):
 
 	def projectChanged(self, project):
 		projectname = (project['code'] if project else None)
-		LOG.debug(projectname)
+		LOG.nag(projectname)
 		hideTabs = ['Home', 'Task', 'Scene', 'Cutlist', 'Playlist',
 		            'Cut', 'Take', 'Movie', 'Render']
 

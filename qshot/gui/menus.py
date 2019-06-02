@@ -144,6 +144,8 @@ class MainMenuBar(object):
 
 
 class ViewContextMenu(QtGui.QMenu):
+	_log = getLogger(_LOGNAME+'.ViewContextMenu')
+
 	signal_play = QtCore.pyqtSignal()
 	signal_play_selected = QtCore.pyqtSignal()
 	signal_reloadData = QtCore.pyqtSignal()
@@ -157,12 +159,9 @@ class ViewContextMenu(QtGui.QMenu):
 
 	signal_thumbnail_command = QtCore.pyqtSignal(str)
 
-	__debug = getLogger(_LOGNAME+'.ViewContextMenu').debug
-
-	#signal_reloadData
 	def __init__(self, parent, APPX):
 		tm = time.time()
-		self.__debug('menu init start')
+		self._log.debug('menu init start')
 		self.DICT = self.__dict__
 
 		# This is rebuilt every time it's shown, so don't connect to App
@@ -197,7 +196,7 @@ class ViewContextMenu(QtGui.QMenu):
 		self.add_items()
 		self.add_items_last()
 
-		self.__debug('menu init done: %s s' % round(time.time()-tm, 3))
+		self._log.debug('menu init done: %s s' % round(time.time()-tm, 3))
 
 	@property
 	def data(self):
@@ -226,6 +225,7 @@ class ViewContextMenu(QtGui.QMenu):
 			entities = [(e.sourcedata['entity_type'],
 			             e.sourcedata['id'])\
 			            for e in self.selected]
+		self._log.debug('Emit save_multiple_sep2014')
 		self.signal_command.emit('save_multiple_sep2014',
 		                         {'entities': entities,
 		                          'key': code,
@@ -233,7 +233,6 @@ class ViewContextMenu(QtGui.QMenu):
 		                          'value': value})
 
 	def add_items_first(self):
-		self.__debug('')
 		if not self.first:
 			return
 		conf = self.first.kolumnConfig
@@ -300,7 +299,6 @@ class ViewContextMenu(QtGui.QMenu):
 		self.copyMenu = CopyMenu(self, {'page_type': 'Shot'})
 		self.copyMenu.signal_copyUrl.connect(
 		    lambda x: self.signal_command.emit('copyUrl', {'what': 'rv'}))
-##		self.addAction(self.copyMenu._copyLinkAction)
 		self.addMenu(self.copyMenu)
 		self.copyMenu.setTitle('Copy')
 		self.copyMenu.setIcon(qicons.actions.paste.getQIcon())
@@ -336,7 +334,6 @@ class ViewContextMenu(QtGui.QMenu):
 		pass
 
 	def add_items_last(self):
-		self.__debug('')
 		self.exportMenu = ExportMenuController(self, self.APP_HACK, self.entity_type, 'contextMenu')
 		self.exportMenu.signal_command.connect(
 	        lambda *x: self.signal_command.emit(*x))
@@ -354,7 +351,7 @@ class ViewContextMenu(QtGui.QMenu):
 		##	# Embed Step/Status menus in Task boxView contextMenu. Broken
 		##	if self.entity_type=='Task':
 		##		import qshot.entities.task.page.task_menu as task_menu
-        ##
+		##
 		##		class TaskMenuInAnotherMenu_boom_boom(task_menu._TaskSummaryMenu_base):
 		##			def __init__(self, DADDY):
 		##				self.IN_BOX = True
@@ -365,10 +362,10 @@ class ViewContextMenu(QtGui.QMenu):
 		##				self.columnConfig = self.first.kolumnConfig
 		##				self.projectname = DADDY.firstEntity['projectname']
 		##				self.setup_menu(parent_menu=DADDY)
-        ##
+		##
 		##			def makeAction(self, *args, **kwargs):
 		##				return makeAction(self, *args, **kwargs)
-        ##
+		##
 		##		TaskMenuInAnotherMenu_boom_boom(self)
 		##		self.addSeparator()
 
@@ -407,16 +404,17 @@ class ViewContextMenu(QtGui.QMenu):
 		return self.parentPage.config_page['is_subtab']
 
 	def showAppMessage(self, level, title, message):
+		self._log.debug('emit appCommand %s' % c.signal_showAppMessage)
 		self.appCommand.emit(c.signal_showAppMessage,
 		                     {'level': level, 'title':title, 'message': message})
 
 	def load_url(self, url):
-		self.__debug('')
+		self._log.debug(url)
 		import webbrowser
 		webbrowser.open_new_tab(url)
 
 	def show_multi_edit_gui(self, dataType='', columnName=''):
-		self.__debug('')
+		self._log.debug('%s/%s' % (dataType, columnName))
 		import qshot.gui.tagEditor2 as tagEditor2
 		if dataType=='tags':
 			tagEditor2.showTagDialog(self, self.selectedEntities(),
@@ -427,7 +425,7 @@ class ViewContextMenu(QtGui.QMenu):
 			qshot.scratch.show_multi_edit_gui(self)
 
 	def _delete_or_purge(self, operation):
-		self.__debug('')
+		self._log.debug(operation)
 		import qshot.api.retire as retire
 
 		slected = self.selectedEntities()
@@ -475,6 +473,7 @@ class ViewContextMenu(QtGui.QMenu):
 		self._delete_or_purge('purge')
 
 	def searchReplacePaths(self):
+		self._log.debug('')
 		appi = qshot.core.get_app_from_parent(self)
 		if not getattr(self, '_searchReplacePathsWidget', None):
 			from qshot.gui.widgets.filepath_widgets import ChangePathsAction
@@ -486,7 +485,7 @@ class ViewContextMenu(QtGui.QMenu):
 		self.searchReplacePathsAction.showGui(self)
 
 	def showHistoryWindow(self):
-		self.__debug('')
+		self._log.debug('')
 		import qshot.gui.misc as misc
 		misc.showHistoryWindow(
 		    self.parent().topLevelWidget(),
@@ -494,7 +493,7 @@ class ViewContextMenu(QtGui.QMenu):
 		    self.first.sourcedata['id'])
 
 	def showColumnHistoryWindow(self):
-		self.__debug('')
+		self._log.debug('')
 		import qshot.gui.misc as misc
 		misc.showHistoryWindow(
 		    self.parent().topLevelWidget(),
@@ -503,7 +502,7 @@ class ViewContextMenu(QtGui.QMenu):
 		    column =  self.first.kolumnConfig.code)
 
 	def setupRvPlayActions(self):
-		self.__debug('')
+		self._log.debug('')
 		if self.something_selected:
 			#if self.entity_type == 'Shot' and self.first.kolumnConfig['name'] == 'takes'
 			self.makeAction('Play Selected in Rv',
@@ -514,7 +513,6 @@ class ViewContextMenu(QtGui.QMenu):
 		                qicons.film.play_darktheme)
 
 	def _addThumbnailMenu(self, refresh=True):
-		self.__debug('')
 		self.thumbnailMenu = ThumbnailMenu(self)
 		self.thumbnailMenu.setTitle('Thumbnails')
 		self.thumbnailMenu.signal_command.connect(self.signal_command)
@@ -522,11 +520,10 @@ class ViewContextMenu(QtGui.QMenu):
 		self.addMenu(self.thumbnailMenu)
 
 	def makeAction(self, *args, **kwargs):
-		#self.__debug('')
 		return makeAction(self, *args, **kwargs)
 
 	def _emit_signal(self, what, signal, *args):
-		self.__debug('emit '+what)
+		self._log.debug('emit '+what)
 		signal.emit(*args)
 
 	def selectedEntities(self):
@@ -665,6 +662,7 @@ class ThumbnailMenu(QtGui.QMenu):
 		           r"C:\qvisten_pipeline\qshot-dev\qshot\qt\tank\resources\camera.png")
 
 	def open_thumbnail_parent(self, what):
+		self._log.debug(what)
 		if 'thumbnail' not in self.DADDY.first.sourcedata:
 			import datetime
 			print 'thumbnail what the fuck'
@@ -699,7 +697,7 @@ class ThumbnailMenu(QtGui.QMenu):
 
 
 	def use_as_seqthumb(self, treeItem):
-		self.__debug('')
+		self._log.debug('')
 		# MOVE THIS DAMN SHIT SOMEWEHERE! (July 2015)
 		self.setCursor(Qt.BusyCursor)
 		data = treeItem.sourcedata
@@ -719,9 +717,11 @@ class ThumbnailMenu(QtGui.QMenu):
 
 
 class ThumbnailMenu(QtGui.QMenu):
-	__debug = getLogger(_LOGNAME+'.ThumbnailMenu').debug
+	_log = getLogger(_LOGNAME+'.ThumbnailMenu')
+
 	signal_command = QtCore.Signal(str, dict)
 	signal_thumbnail_command = QtCore.pyqtSignal(str)
+
 
 	def __init__(self, parent):
 		super(ThumbnailMenu, self).__init__(parent)
@@ -827,7 +827,7 @@ class ThumbnailMenu(QtGui.QMenu):
 			self.addSeparator()
 
 	def open_thumbnail_parent(self, what):
-		self.__debug('')
+		self._log.debug(what)
 		import datetime # *may* need it for thummbnail eval
 		# hack 2016-03-10
 		data = self.first.sourcedata
@@ -874,7 +874,7 @@ class ThumbnailMenu(QtGui.QMenu):
 				os.startfile(pth)
 
 	def use_as_seqthumb(self, treeItem):
-		self.__debug('')
+		self._log.debug('')
 		# MOVE THIS DAMN SHIT SOMEWEHERE!
 		self.setCursor(Qt.BusyCursor)
 		data = treeItem.sourcedata
@@ -894,6 +894,8 @@ class ThumbnailMenu(QtGui.QMenu):
 
 
 class SelectionMenu(QtGui.QMenu):
+	_log = getLogger(_LOGNAME+'.SelectionMenu')
+
 	def __init__(self, parent, config_page):
 		super(SelectionMenu, self).__init__(parent)
 		self.config_page = config_page
@@ -921,10 +923,12 @@ class SelectionMenu(QtGui.QMenu):
 			return [it.itemRowSourceData for it in self.parent().parent().getItems()]
 
 	def selectAll(self, *x):
+		self._log.debug('')
 		views = self.parent().parent().CONTROLLER.viewManager
 		views.selectAll()
 
 	def selectOpposite(self, *x):
+		self._log.debug('')
 		views = self.parent().parent().CONTROLLER.viewManager
 		slected = views.getSelectedIndexes()
 		indexes = [x for x in views.getIndexes() if x not in slected]
@@ -932,6 +936,8 @@ class SelectionMenu(QtGui.QMenu):
 
 
 class CopyMenu(QtGui.QMenu):
+	_log = getLogger(_LOGNAME+'.CopyMenu')
+
 	useSelectedRows = True
 	signal_copyUrl = QtCore.Signal(str)
 
@@ -1022,10 +1028,12 @@ class CopyMenu(QtGui.QMenu):
 		self.copyOptions.addAction(a2)
 
 	def setClipBoard(self, text):
+		self._log.debug('')
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(text)
 
 	def setUseSelectedRows(self, state):
+		self._log.debug('')
 		self.__class__.useSelectedRows = state
 
 	def getData(self):
@@ -1036,6 +1044,7 @@ class CopyMenu(QtGui.QMenu):
 			        for it in self.parent().parent().getItems()] # 2.7.7: self.parent().parent().CONTROLLER.sourceData()
 
 	def copyNames(self, comma_separated=False):
+		self._log.debug('')
 		codes = [x['code'] for x in self.getData()]
 		try:
 			# get rid of u'unicode indicators'
@@ -1054,6 +1063,7 @@ class CopyMenu(QtGui.QMenu):
 		#self.showPopupMessage(' You can now paste the names wherever. ')
 
 	def copyNames2(self, key, comma_separated=False):
+		self._log.debug('')
 		codes = [x[key] for x in self.getData()]
 		try:
 			# get rid of u'unicode indicators'
@@ -1076,8 +1086,8 @@ class CopyMenu(QtGui.QMenu):
 			where = 'id IN (%s)' % ', '.join(map(str, ids))
 
 		statement = 'SELECT * FROM %s WHERE %s ORDER BY code' % (self.page_type, where)
-		print statement
 		self.setClipBoard(statement)
+		self._log.debug(statement[:100])
 		#self.showPopupMessage(' Copied Sql command - paste it wherever. ')
 
 	def copyPython(self, key):
@@ -1085,6 +1095,7 @@ class CopyMenu(QtGui.QMenu):
 		if all([isinstance(x, long) for x in values]):
 			values = map(int, values)
 		self.setClipBoard(str(values))
+		self._log.debug(str(values)[:100])
 
 	def copyPaths(self, what):
 		paths = []
@@ -1107,6 +1118,7 @@ class CopyMenu(QtGui.QMenu):
 
 		if paths:
 			self.setClipBoard('\n'.join(paths))
+			self._log.debug(','.join(paths)[:100])
 		else:
 			QtGui.QMessageBox.information(self,
 			                              'Fuck No', 'Blaaaarrgghhmmppfft',
@@ -1129,14 +1141,16 @@ class CopyMenu(QtGui.QMenu):
 						files.append(thumb % 320)
 					elif os.path.exists(thumb % 240):
 						files.append(thumb % 240)
-		print '\n'.join(files)
+
+		self._log.debug(','.join(files)[:100])
 		mime = QtCore.QMimeData()
 		mime.setUrls(map(QtCore.QUrl.fromLocalFile, files))
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setMimeData(mime)
 		self.showPopupMessage('Copied Thumbnails. Paste the files into a folder in Windows Explorer.')
 
-	def copyTaskInfo(self, what):
+	def copyTaskInfo(self, what): # probably deprecate this
+		self._log.debug('')
 		entities = self.getData()
 		task_by_shot_step = {}
 		for e in entities:
@@ -1149,6 +1163,7 @@ class CopyMenu(QtGui.QMenu):
 		steps = dict((st.code, st) for st in steps)
 
 		def extract_info(task, step):
+			self._log.debug('')
 			if not task:
 				return step
 			else:
@@ -1186,7 +1201,7 @@ class CopyMenu(QtGui.QMenu):
 
 
 class FolderMenu(QtGui.QMenu):
-	__debug = getLogger(_LOGNAME+'.ViewContextMenu').debug
+	_log = getLogger(_LOGNAME+'.FolderMenu')
 
 	def __init__(self, parent):
 		super(FolderMenu, self).__init__(parent)
@@ -1217,7 +1232,7 @@ class FolderMenu(QtGui.QMenu):
 	def open_dir(self, pth):
 		# this will be deprecated. Just emit signal, which will be picked up
 		# somwhere upstairs and passed on to EntityPage
-		self.__debug(pth)
+		self._log.debug(pth)
 		daddy =  self.parent()
 		try:
 			if daddy.entity_type == 'Take':
@@ -1227,7 +1242,7 @@ class FolderMenu(QtGui.QMenu):
 			pass
 
 		while not os.path.exists(pth):
-			#self.__debug('dir not found; trying parent - '+pth)
+			#self._log.debug('dir not found; trying parent - '+pth)
 			if pth == os.path.dirname(unicode(pth)):
 				break
 			pth = os.path.dirname(unicode(pth))
@@ -1242,6 +1257,7 @@ class FolderMenu(QtGui.QMenu):
 
 
 class ExportMenuController(QtCore.QObject):
+	_log = getLogger(_LOGNAME+'.ExportMenuController')
 	signal_command = QtCore.Signal(str, dict)
 
 	# hosts the copy menu, which acts slightly differently in context menus and toolbar menus
@@ -1336,12 +1352,15 @@ class ExportMenuController(QtCore.QObject):
 			print('Carlos Window error')
 
 	def exportExcel2019(self):
+		self._log.debug('')
 		self.signal_command.emit(c.EXPORT_CSV, {})
 
 	def exportEdl(self):
+		self._log.debug('')
 		self.signal_command.emit(c.EXPORT_EDL, {})#{'headers': headers, 'data': data})
 
 	def exportAnnotatedThumbnails(self):
+		self._log.debug('')
 		self.appx.gui.setBusyCursor()
 		shots = self.appx.selectedEntities(None)
 ##		if 'assets' not in shots[0]:

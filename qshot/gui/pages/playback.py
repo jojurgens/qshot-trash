@@ -1,8 +1,7 @@
 __all__ = ['PlaybackButtons', 'PlaybackMixin', 'PlaybackOptionsMenu', 'StepCombo',
            'do_playlist', 'do_rv', 'export_quicktime_command', 'select_rv_djv']
 
-import time, datetime
-_now = datetime.datetime.now
+import time, datetime, logging
 
 from qshot.qt import QtCore, QtGui, Qt
 from qshot import constants as c
@@ -16,13 +15,10 @@ import qshot.icons2 as qicons2
 import qshot.gui.toolbar3 as tb3
 import qshot.gui.menus
 
-from qshot.loggers2 import getLogName, getLogger
-_LOGNAME = getLogName(__file__)
-BETA = qshot.__version__.startswith('2.4')
-
+LOG = logging.getLogger(__name__)
 
 class PlaybackMixin(object):
-	_debug = getLogger(_LOGNAME+'.PlaybackMixin').debug
+	_log = logging.getLogger(__name__+'.PlaybackMixin')
 
 	_rvpush_tag = str(int(time.time()))
 
@@ -36,6 +32,7 @@ class PlaybackMixin(object):
 		def play_selected(*x):
 			self._debug('call play (selected)')
 			self.cmd_play(True)
+		self._log.debug('')
 
 		for bar in ('toolBar', 'sidebar_left', 'sidebar_right', 'bottombar'):
 			bar = getattr(self, bar, None)
@@ -55,7 +52,6 @@ class PlaybackMixin(object):
 					bar.set_playback_option.connect(lambda *x: self.set_playback_option(*x))
 
 	def _mixin__on_show_contextmenu(self, menu):
-		self._debug('')
 		if hasattr(menu, 'signal_play'):
 			menu.signal_play.connect(lambda: self.cmd_play(False))
 			menu.signal_play_selected.connect(lambda: self.cmd_play(True))
@@ -68,24 +64,23 @@ class PlaybackMixin(object):
 		``_mixin_onDoubleClick()`` adds functionality when double clicking
 		certain cells. Pages that inherit this class will launch playback
 		when double clicking thumbnails."""
-		self._debug('')
 		colConfig = index.internalPointer().columnConfig(index)
 		if colConfig.datatype in ('thumbnail', 'filmstrip')\
 		   or 'ListView' in view.__class__.__name__:
-				self.cmd_play(slectedOnly=True)
-				return True
+			self.cmd_play(slectedOnly=True)
+			return True
 
 	def set_playback_option(self, key, value):
-		self._debug('')
+		self._log.debug('%s=%s' % (key, value))
 		key, value = map(str, (key, value))
-		self._debug(key+': '+value)
+		self._log.debug(key+': '+value)
 		if value=='True': value = True
 		if value=='False': value = False
 		self.app18.preferences2018.playPrefs[key] = value
 
 	def cmd_play(self, slectedOnly=False, step='', play_neighbors=False,
 				 do_play=True, showBusyCursor=True):
-		self._debug('PLAY')
+		self._log.debug('PLAY')
 		slected = self.get_selected_entities()
 		if self.page_type=='Task':
 			slected = [x for x in slected if x['shot_id']]
@@ -143,18 +138,21 @@ class PlaybackMixin(object):
 		return rrvv
 
 	def cmd_export(self, *x): # deprecated
-		self._debug('')
+		self._log.debug('')
+		qshot.RAISE_HELL('export command')
 		import qshot.scratch as scratch
 		scratch.SCRATCH_EXPORT(self)
 
 
 class PlaybackSettingsMenu(SettingsMenu):
+	_log = logging.getLogger(__name__+'.PlaybackSettingsMenu')
+
 	def build(self):
 		settings = self.settings()
 		self._actions_rvpush()
 		self.addSeparator()
 
-		self._actions_playWithQuicktime()
+		##self._actions_playWithQuicktime()
 		self.addSeparator()
 
 		# audio
@@ -381,6 +379,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 		self.addAction(formatMenu.menuAction())
 
 	def setAudioOffset(self, *x):
+		self._log.debug('')
 		text, ok = QtGui.QInputDialog.getInt(self, 'Audio Offset',
 		                                     'Enter number of frames:',
 		                                     self.settings()['audio_offset'] or 0)
@@ -392,14 +391,17 @@ class PlaybackSettingsMenu(SettingsMenu):
 			self.settings()['audio_offset'] = value
 
 	def setHandles(self):
+		self._log.debug('')
 		self._handlesDialog = _HandlesDialog(self)
 		self._handlesDialog.show()
 
 	def setPlaybackRange(self, what, projectname):
+		self._log.debug('')
 		playback_range = self.settings()['playback_range']
 		playback_range[projectname] = what
 
 	def playbackRange(self, projectname):
+		self._log.debug('')
 		playback_range = self.settings()['playback_range']
 		return playback_range.get(projectname, 'cuts')
 
@@ -449,8 +451,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 
 
 class PlaybackButtons(object):
-	_debug = getLogger(_LOGNAME+'._ToolbarButtons').debug
-	_signal = getLogger(_LOGNAME+'._ToolbarButtons.signals').warn
+	_log = logging.getLogger(__name__+'.PlaybackButtons')
 
 	def add_play_button(self, owner, layout, label='Play', w=25, h=20): # w 60
 		self.play_button = widgets.createIconButton(
@@ -482,19 +483,15 @@ class PlaybackButtons(object):
 		return self.play_selected_button
 
 
-class StepCombo(QtGui.QComboBox):
+class PlaybackStepCombo(QtGui.QComboBox):
 	changed = QtCore.Signal(unicode)
 	tip = 'Select pipeline step to use for image sequence paths and Rv playback'
 
-	__logname = 'qgui.widgets.StepCombo'
-	__debug = qshot.loggers2.getLogger(__logname).debug
-
-	_steps = config_tasks.Steps3()
+	##_steps = config_tasks.Steps3()
 
 	def __init__(self, owner, layout=None, steps=None, page_type=''):
-		super(StepCombo, self).__init__(owner)
+		super(PlaybackStepCombo, self).__init__(owner)
 		self.DICT = self.__dict__
-		self.__debug('')
 		self.page_type = page_type
 
 		self.setStyleSheet(CONFIG.look['stylesheets']['noChromeCombo'])
@@ -521,7 +518,6 @@ class StepCombo(QtGui.QComboBox):
 			self.addItem('')
 		#self.addSe
 		for i, step in enumerate(steps):
-			#step = self._steps[self.page_type][step['code']]
 			self.addItem(step.qicon, step.name)
 			if step.code=='date':
 				self.setItemData(i, ("Always play the newest version. If an anim blast "
@@ -545,7 +541,7 @@ class StepCombo(QtGui.QComboBox):
 	}
 
 	def setValue(self, step, blockSignals=True):
-		self.__debug('')
+		LOG.debug('')
 		tip = self.tooltips.get(step, '')
 		self.setToolTip(tip)
 		self.setStatusTip(tip)
@@ -580,6 +576,7 @@ RV_PUSH_TAG = None
 
 def do_playlist(entity_type, entities, playback_settings, error_callback,
                 quicktime_TEMP_HACK2=False):
+	LOG.debug('Get playlist for %i %s' % (len(entities), entity_type))
 	import qshot.programs.rv.rv as rv
 	options, playlist = None, None
 	self = 1
@@ -656,6 +653,7 @@ def select_rv_djv(entity_type, playlist, playback_settings):
 	"""
 	play_with = playback_settings.get('play_with')
 	if playback_settings.get('play_with') == 'djv':
+		LOG.debug('Use DJV for playback')
 		return 'djv'
 	elif playback_settings.get('play_with') == 'play_some_djv':
 		if len(playlist) > 1:
@@ -671,6 +669,7 @@ def select_rv_djv(entity_type, playlist, playback_settings):
 
 def do_rv(entity_type, entities, playback_settings, error_callback, step='',
           quicktime_TEMP_HACK2=False):
+	LOG.debug('Do Rv thing')
 	import qshot.programs.rv.rv as rv
 	global RV_PUSH_TAG
 	if not isinstance(entities, (list, tuple,set)):
@@ -682,7 +681,7 @@ def do_rv(entity_type, entities, playback_settings, error_callback, step='',
 		import qshot.reader_new as read
 		tm = time.time()
 		read.add_master_version_to_shot(entities, step, inject=True)
-		print 'RV>add_master_version_to_shot: %s sec' % round(time.time()-tm, 3)
+		LOG.debug('RV>add_master_version_to_shot: %s sec' % round(time.time()-tm, 3))
 
 	options, playlist = do_playlist(entity_type, entities, playback_settings,
 	                                error_callback, quicktime_TEMP_HACK2=quicktime_TEMP_HACK2)
@@ -769,7 +768,7 @@ class _HandlesDialog(QtGui.QDialog):
 		handle_length_setting.setdefault(prj, {})
 		handle_length_setting[prj]['default'] =  (self.framesBeforeSpinBox.value(),
 		                                          self.framesAfterSpinBox.value())
-		print handle_length_setting
+		LOG.debug('Handles: %s' % handle_length_setting)
 		super(_HandlesDialog, self).accept()
 
 
