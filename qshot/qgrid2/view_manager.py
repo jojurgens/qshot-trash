@@ -2,6 +2,7 @@ __all__ = ['ViewManager']
 
 import os, time
 import warnings
+import qshot
 from qshot.qt import QtGui, QtCore
 import qshot.loggers2 as loggers
 import view as _qgrid_view
@@ -80,8 +81,7 @@ class ViewManager(object):
 		colnames = columns.getColumnNames()
 
 	def clear(self, clear_model=False):
-		self._log.debug('')
-		#print DeprecationWarning('ViewManager.clear()')
+		qshot.RAISE_HELL("ViewManager.clear()")
 		if clear_model:
 			self.controller.clear()
 		else:

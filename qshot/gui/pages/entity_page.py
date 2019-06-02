@@ -542,7 +542,7 @@ class EntityPage(object):
 		# it next time with the same filters as before.
 		self.pageGrid.LOADER._current_filters = None
 
-		self.pageGrid.views.clear()
+		self.pageGrid.clear()
 		##self.pageGrid.view3().setCursor(Qt.ArrowCursor)
 
 		if hasattr(self, 'clearSubtabs'):

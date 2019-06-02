@@ -468,6 +468,7 @@ class Controller(QtCore.QObject):
 			self._initialLoadDone = True
 
 	def updateRows(self, rows, insertNew=False, refreshModel=True):
+		"""Not much used - pretty much only when adding thumbnails"""
 		currentSelection = [x['id'] for x in self.selectedData()]
 		if not self.DATA:
 			# Hmm... DisplayData isn't set when grid is empty - eg no filters
