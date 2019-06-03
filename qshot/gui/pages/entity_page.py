@@ -269,13 +269,10 @@ class EntityPage(object):
 		# We register each page as widgets in the app, even though they're not
 		# actually QWidgets. Doesn't matter (for now)
 		self.app18 = qshot.core.connect_app2018(self, APPX, 'Page')
-		isinstance(APPX, qshot.application.QshotApp)
+		isinstance(self.app18, qshot.application.QshotApp)
 
 		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
 
-		config_global = self.app18.global_config
-
-		isinstance(self.app18, qshot.core.Application)
 
 		# Store references to windows that are children of this page
 		self._pageWindows = {}
@@ -1063,11 +1060,15 @@ class EntityPage(object):
 
 		elif what=='copyUrl':
 			rv = self.cmd_play(slectedOnly=True, do_play=False)
-			rv_session = rv.playlist.get_input(rvpush=False)
+			try:
+				rv_session = rv.playlist.get_input(rvpush=False)
+			except Exception as err:
+				self.app18.show_error(err.__class__.__name__, unicode(err))
+				return
 			# http://qlink/?rvlink=-l%20-play%20S%3A%5Cpipeline%5Cresources%5Crv%5Cjeuegwe9w3gwwy289.rv # r'S:\pipeline\resources\rv\jeuegwe9w3gwwy289.rv'
 			import urllib
 			url = 'http://qlink/?rvlink=%s' % urllib.quote('-l -play ' +  rv_session)
-
+			self.app18.report_message('copyUrl', extra_data={'url': url})
 			clipboard = QtGui.QApplication.clipboard()
 			clipboard.setText(url)
 
