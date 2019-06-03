@@ -259,7 +259,7 @@ def addFileHandler(logger=None, logfile='',
 	handler.setFormatter(formatter)
 	logger.addHandler(handler)
 
-def showWindow(level=NAG):
+def showWindow(level=DEBUG):
 	"""Enable logging over TCP/IP and show the funky Qt LogWindow"""
 	import qshot
 	import subprocess
@@ -267,7 +267,7 @@ def showWindow(level=NAG):
 	cmd = '"%s" "%s/logview/MAIN.pyw"' % (qshot._PYTHONW, qshot.ROOT_EXTERNAL)
 	print(cmd)
 	subprocess.Popen(cmd)
-	setLevel(NAG)
+	setLevel(DEBUG)
 
 def chooseLevel(logger, tm, treshold=0.5):
 	if tm < treshold:

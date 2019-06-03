@@ -136,6 +136,9 @@ class Gui(object):
 			if raise_exception:
 				raise Exception(message)
 			elif report_exception:
+				if message and title and len(title)>len(message):
+					# damnit - stupid backw compatibility
+					message = title
 				self.app.report_message(message, level='warn')
 
 	def show_traceback(self, exception, raise_exception=False):

@@ -263,6 +263,8 @@ def _setupNukeDrag(entity_type, sourcedata):
 			passes.append('beauty')
 
 	for rpass in passes:
+		if sourcedata=='deferred_load':
+			continue
 		footage = sourcedata['path_fullres'].replace('-beauty', '-%s'%rpass).replace('\\','/')
 
 		if sourcedata['projectname']:

@@ -296,14 +296,6 @@ class PageManager(QtGui.QWidget):
 			self._log.debug('HACK: only show Asset page on AssetLib')
 			page_type = 'Asset'
 
-# Danger Zone - Note page may crash
-##		if page_type in ('Note','MyTasks'):
-##			# When debugging the note page, destroy the last one that was built
-##			# and build a new one each time
-##			if self.pages['Note']:
-##				self.pages['Note'].widget.deleteLater()
-##				self.pages['Note'] = None
-
 		if page_type in standalone_pages:
 			if not self.pages[page_type]:
 				page = self._addPage({'code': 'NO_PROJECT'}, page_type)
@@ -319,7 +311,7 @@ class PageManager(QtGui.QWidget):
 			page = self.pages[page_type][project['code']]
 
 		if 'python' in qshot.EXECUTABLE:
-			headerWidget = self.parent().parent().gui#.widget
+			headerWidget = self.parent().parent().gui
 			headerWidget.setActive(False)
 		self.stackedLayout.currentWidget().hide()
 		self.window().repaint()

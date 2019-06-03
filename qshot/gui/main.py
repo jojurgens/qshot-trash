@@ -770,7 +770,7 @@ class PageLoader(object):
 		if setProject:
 			self._setProject(project, setPage=False)
 
-		page = self.pm.setPage(project, pageType, caller=caller,
+		page = self.pm.setPage(project, pageType, caller=caller+'/PageLoader._setPage',
 		                       newStyleCustomPage2017=newStyleCustomPage2017,
 		                       **kwargs)
 

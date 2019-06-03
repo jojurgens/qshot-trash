@@ -70,6 +70,8 @@ class Controller(object):
 		self.selectGroup(coll.id)
 
 	def addEntities(self, shots):
+		if not isinstance(shots, (list, tuple)):
+			shots = [shots]
 		self.log.info('Add %i shots' % len(shots))
 		if not self.currentGroup:
 			QtGui.QMessageBox.information(self.widget,
@@ -261,7 +263,7 @@ class Dialog(QtGui.QDialog, ui.Ui_Dialog):
 
 		self.setupUi(self)
 
-		self.setWindowTitle("PlayList Editor")
+		self.setWindowTitle("%s PlayList Editor" % project['code'].capitalize())
 		self.setWindowIcon(qicons.shotgun.MocapSetup.getQIcon())
 
 		self._add_grid()

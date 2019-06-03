@@ -6,10 +6,48 @@ The pipeline that ate Tokyo
 3.0 beta 48/49
 ================
 
+* 2019.06.03 - 3.0 beta 49d to more people
+* 2019.05.29 - 3.0 beta 49d
+* 2019.05.27 - 3.0 beta 49c
 * 2019.05.22 - Start releasing 3.0-beta49 to the usual beta testers
 * 2019.05.14 - 3.0-beta48f released to Carl
 * 2019.05.10 - 3.0 beta 48b Released to Knerten team
 * 2019.05.02 - 3.0 beta 48b released to Petter and Steffen
+
+* 3.0 beta 49e
+  - Log level menu
+  - Deprecate `ViewManager.clear()`
+  - Clean Playback classes a bit - deprecate export signal/slot; renamed StepCombo > PlaybackStepCombo
+  - Logging
+  - Create `qube_cache` activity if it's missing
+  - Ignore light/prep job, killed / failed jobs  
+* 3.0 beta 49d
+  - Ignore Tripletex entries by employee id; better error feedback
+  - serialize asset column
+  - Extracted `excludeColumns()` function
+  - Send `qshot.RAISE_HELL` messages to RollBar
+  - Avoid `log.exception` error
+* 3.0 beta 49c
+  - copy_data works with a lot more
+  - Serialize QGrid columns
+* 3.0 beta 49b (Excel export)
+  - `qgrid.copy_data()` works
+  - Limit number of columns/rows displayed. Use correct column order. Use save buttons, not radioButtons
+  - Refactored column getting - use same list of columns for gui and extracting data
+  - Export to Excel using new column config system
+  - Moved export *edl/csv/excel* commands
+  - Deprecated ugly old `export_excel` command
+* 3.0 beta 49b
+  - `constants.TAG_SEPARATOR`
+  - Use dbconfig for showing/hiding render page
+  - Removed `sql.base.exclude_omit()`, `find_columns()` - refactored `reader2.get_seqnames()`
+  - Removed `query_include_retired()` method - use `include_retired` argument when calling `query()`
+  - Split *export_data/export_tasks.py* and make it a package
+  - Merged multiple showMessageBox methods
+  - Combined open_projectdir commands
+  - Fixed error in Versions foldermenu when tryig to show none-existant step
+  - Show error dialog if Edl export fails
+
 
 **Dev Branch**
 * Multilevel grouping had died. Fixed it
