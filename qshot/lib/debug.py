@@ -186,13 +186,19 @@ def show_stacktrace(parent, err,
 	if raise_exception:
 		raise type(err), err, sys.exc_info()[2]
 
-def simple_traceback():
+def simple_traceback(show_path=True):
 	import traceback
 	tb = [x for x in traceback.extract_stack()
-          if 'Wing IDE' not in x[0] and 'wingide' not in x[0]]
+          if ('Wing' not in x[0]
+	          and 'wingide' not in x[0]
+	          and x[2] not in ('simple_traceback', 'report_rollbar_message',
+	                           'report_message', 'show_error'))]
 	simpletrace = []
 	for x in tb: # x = tb[0]
-		filename = os.path.split(x[0])[-1].replace('.py','')
+		if not show_path:
+			filename = os.path.split(x[0])[-1].replace('.py','')
+		else:
+			filename = 'qshot/'+x[0].replace('\\', '/').split('/qshot/')[-1]
 		simpletrace.append('{filename} {line} {func}'
 	                       .format(filename=filename, line=x[1], func=x[2]))
 	return simpletrace
