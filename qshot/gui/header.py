@@ -1,9 +1,9 @@
 import os, sys, time
-import warnings
 
 import qshot
 from qshot import Path
 from  qshot import constants as c
+import qshot.loggers2 as loggers
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets
@@ -25,10 +25,9 @@ import qshot.gui.custom_pages as custom_pages
 import qshot.core
 import qshot.ui.qshot_header2_ui as qshot_ui # use qshot_header_ui for no menuBar
 import gui_deprecated
-import 	menus
+import menus
 
-from qshot.loggers2 import getLogger, getLogName
-LOG = getLogger(getLogName(__file__))
+LOG = loggers.getLogger(__name__)
 SHOW_MENUBAR = False
 
 _extra_debug_buttons = qshot.USERNAME == 'jo'
@@ -60,6 +59,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'Header')
 		isinstance(self.appx, qshot.application.QshotApp)
+
 		self._shown = False
 		self._active = True
 		self.launcher = None
@@ -347,8 +347,21 @@ QMenu::indicator {
 
 		if _OPTIONS['button_logwindow']:
 			ic = qshot.ROOT_EXTERNAL+ '/logview/ui/atagar.com__section_devLog.png'
-			logButton = button(qicons.Icon(ic).QIcon, 'Logging',
-			                   lambda: self.appx.execute_command(c.CMD_SHOW_LOGWINDOW))
+
+			class LogLevelMenu(QtGui.QMenu):
+				def __init__(self, parent):
+					super(LogLevelMenu, self).__init__(parent)
+					qshotLogger = loggers.getLogger('qshot')
+					qth.makeAction(self, 'Show LogWindow',  lambda: parent.app.execute_command(c.CMD_SHOW_LOGWINDOW))
+					self.addSeparator()
+					qth.makeAction(self, 'Level: Info',  lambda: qshotLogger.setLevel(loggers.INFO))
+					qth.makeAction(self, 'Level: Debug', lambda: qshotLogger.setLevel(loggers.DEBUG))
+					qth.makeAction(self, 'Level: Nag',   lambda: qshotLogger.setLevel(loggers.NAG))
+					qth.makeAction(self, 'Level: Nag2',  lambda: qshotLogger.setLevel(loggers.NAG2))
+
+			logButton = button(qicons.Icon(ic).QIcon, 'Logging!', None)
+			levelMenu = LogLevelMenu(self.parent())
+			logButton.setMenu(levelMenu)
 
 		if _OPTIONS['button_restart']:
 			restartButtn = setup_restart_button(self.parent(), self.appx)
