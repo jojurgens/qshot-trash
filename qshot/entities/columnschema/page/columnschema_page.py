@@ -25,7 +25,7 @@ if __name__=='__main__':
 import qshot.application
 import qshot.config as CONFIG
 import qshot.icons2 as qicons
-import qshot.api.db as db
+import qshot.api.duplicate
 import qshot.gui.pages.entity_page
 import qshot.gui.main_config as main_config
 import qshot.qt.darkscheme as scheme
@@ -78,7 +78,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	def _command_delegator(self, what, args):
 		self._log.debug(what)
 		if what == 'duplicate_entry':
-			new = db.duplicate(args['firstSelected'])
+			new = qshot.api.duplicate.duplicate(args['firstSelected'])
 			self.pageGrid.insertGridRows([new.extract()])
 		elif what == 'delete_entry':
 			import qshot.api.retire as retire
@@ -202,7 +202,7 @@ class ConfigEditorApp(qshot.application.QshotApp):
 
 
 if __name__=='__main__':
-	from _qshot_bootstrap import _show_splashscreen
+	from _init_qt import _show_splashscreen
 	qapp, splashcreen = _show_splashscreen('qconfig.jpg')
 	import qshot
 	appx = ConfigEditorApp()

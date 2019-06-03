@@ -15,7 +15,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		qth.makeAction(self, 'Duplicate Entry',
 		               lambda: self.signal_command.emit('duplicate_entry',
 		                                {'firstSelected': self.first.sourcedata,
-		                                 'selected': [x.sourcedata for x in self.selected]}))
+		                                 'selected': [x.sourcedata for x in self.selected]}),
+		               enabled = False)
 		qth.makeAction(self, 'Delete Entry',
 		               lambda: self.signal_command.emit('delete_entry',
 		                                {'firstSelected': self.first.sourcedata,
