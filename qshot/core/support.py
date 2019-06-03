@@ -251,6 +251,7 @@ def RAISE_HELL(message):
 	Otherwise, just keep on truckin'. This is mainly to catch none-critical
 	errors, for example Qshot 2 trash that should be be removed."""
 	from exceptions import DebugError
+	from qshot.lib.debug import simple_traceback
 	if _DIE_ON_RAISE_HELL:
 		raise DebugError(message)
 	else:
@@ -260,9 +261,9 @@ def RAISE_HELL(message):
 		_raise_hell_logger._log(qshot.loggers2.error, 'Debug error: '+message, None)
 
 		errlogger = qshot.core.ErrorLogger()
-		errlogger.report_rollbar_message(message, level='warn',
-		                                 extra_data={'extra_data':'extra_data'},
-		                                 payload_data={'payload_data': 'payload_data'})
+		errlogger.report_rollbar_message('RAISE_HELL: '+message, level='warn',
+		                                 payload_data={'simple_traceback': '\n'.join(simple_traceback())},
+		                                 extra_data={'extra_data': 'extra_data'})
 
 def get_rollbar():
 	from support import ErrorLogger
