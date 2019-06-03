@@ -146,10 +146,16 @@ class ErrorLogger(object):
            logger.report_message('Hey there, Boogie Bear', level='info')
 		"""
 		extra_data = self._get_extra_data(extra_data)
-		if not payload_data:
-			payload_data = {'vaginabavian': 123}
+
+		from qshot.lib.debug import simple_traceback
+		extra_data['x-traceback'] = '\n'.join(simple_traceback())
+        #
+		#payload_data = extra_data.copy()
+		#extra_data = dict(('ed:'+k,v) for k,v in extra_data.items())
+		#payload_data = dict(('pl:'+k,v) for k,v in payload_data.items())
+
 		instance = self.rollbar
-		result = instance.report_message(message, 'error', request, extra_data, payload_data)
+		result = instance.report_message(message, level, request, extra_data, payload_data)
 		return result
 
 	def _get_extra_data(self, extra_data):
@@ -251,7 +257,6 @@ def RAISE_HELL(message):
 	Otherwise, just keep on truckin'. This is mainly to catch none-critical
 	errors, for example Qshot 2 trash that should be be removed."""
 	from exceptions import DebugError
-	from qshot.lib.debug import simple_traceback
 	if _DIE_ON_RAISE_HELL:
 		raise DebugError(message)
 	else:
@@ -260,10 +265,8 @@ def RAISE_HELL(message):
 			_raise_hell_logger = qshot.loggers2.getLogger('qshot.RAISE_HELL')
 		_raise_hell_logger._log(qshot.loggers2.error, 'Debug error: '+message, None)
 
-		errlogger = qshot.core.ErrorLogger()
-		errlogger.report_rollbar_message('RAISE_HELL: '+message, level='warn',
-		                                 payload_data={'simple_traceback': '\n'.join(simple_traceback())},
-		                                 extra_data={'extra_data': 'extra_data'})
+		errlogger = ErrorLogger()
+		errlogger.report_rollbar_message('Warning: '+message, level='warning')
 
 def get_rollbar():
 	from support import ErrorLogger
