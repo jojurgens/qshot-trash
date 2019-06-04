@@ -240,7 +240,6 @@ QMenu::indicator {
 				self._parent.currentPage().load()
 
 		self._note_count = count_all, count_new
-
 		self.noteCountLabel.hide()
 
 		if count_new:
@@ -348,19 +347,8 @@ QMenu::indicator {
 		if _OPTIONS['button_logwindow']:
 			ic = qshot.ROOT_EXTERNAL+ '/logview/ui/atagar.com__section_devLog.png'
 
-			class LogLevelMenu(QtGui.QMenu):
-				def __init__(self, parent):
-					super(LogLevelMenu, self).__init__(parent)
-					qshotLogger = loggers.getLogger('qshot')
-					qth.makeAction(self, 'Show LogWindow',  lambda: parent.app.execute_command(c.CMD_SHOW_LOGWINDOW))
-					self.addSeparator()
-					qth.makeAction(self, 'Level: Info',  lambda: qshotLogger.setLevel(loggers.INFO))
-					qth.makeAction(self, 'Level: Debug', lambda: qshotLogger.setLevel(loggers.DEBUG))
-					qth.makeAction(self, 'Level: Nag',   lambda: qshotLogger.setLevel(loggers.NAG))
-					qth.makeAction(self, 'Level: Nag2',  lambda: qshotLogger.setLevel(loggers.NAG2))
-
 			logButton = button(qicons.Icon(ic).QIcon, 'Logging!', None)
-			levelMenu = LogLevelMenu(self.parent())
+			levelMenu = loggers.logLevelMenu(self.parent())
 			logButton.setMenu(levelMenu)
 
 		if _OPTIONS['button_restart']:
