@@ -184,10 +184,9 @@ class DebugHelpers(object):
 		self._module = qshot.lib.debug # such a lazxy import
 
 	def show_logwindow(self, *x):
+		import qshot.loggers2
 		from qshot import constants as c
 		c.CMD_SHOW_LOGWINDOW # ide helper
-
-		import qshot.loggers2
 		qshot.loggers2.showWindow()
 
 	def wing_debug(self, *x): # deprecate?

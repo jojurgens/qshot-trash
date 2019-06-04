@@ -1000,14 +1000,14 @@ class _ViewBase(_DragDropMixin):
 		msg = ('%s - emit %%s selectionChange (%i rows selected)'
 		       % (self.objectName(), len(rowdata)))
 		if what=='emitSelectionChanged':
-			self._log.info(msg % 'ON')
+			self._log.debug2(msg % 'ON')
 			self.signal_gridSelectionChanged.emit(args)
 			# QuickFix: This is called with emitSelectionChanged after CLEARING
 			# selection, but not with afterSelectionChanged. So just call that from here.
 			if not len(rowdata):
 				self._emitSelectionChange('afterSelectionChanged', '_emitSelectionChange')
 		elif what=='afterSelectionChanged':
-			self._log.info(msg % 'AFTER')
+			self._log.debug2(msg % 'AFTER')
 			self.signal_afterGridSelectionChanged.emit(args)
 
 	def __getRows(): pass
@@ -1561,7 +1561,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 	#@loggers2.calltime(0.1)
 	def _setDelegates(self, wordwrap_list=True):
-		self._log.debug('')
+		self._log.nag('')
 		self.delegates = {}
 		tm = TIME_TOTAL = time.time()
 
@@ -1574,7 +1574,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 				'thumbSize': thumbSize,
 			    'verticalHighlight': None
 			})
-		self._log.warn('_setDelegates {0:.2f} - {1}'.format(time.time()-tm, self.objectName()))
+		##self._log.debug('_setDelegates {0:.2f} - {1}'.format(time.time()-tm, self.objectName()))
 
 		for col in self.columns():
 			tm = time.time()
@@ -1701,7 +1701,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		self.header().setSortIndicator(col['num'], Qt.AscendingOrder) # Not really necessary (PySide?)
 
 	def _setupHeaderMenu(self):
-		self._log.debug('')
+		self._log.nag('')
 
 		def headerMenu(pos):
 			globalPos = self.header().mapToGlobal(pos)

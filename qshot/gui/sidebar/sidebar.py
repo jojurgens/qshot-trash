@@ -5,7 +5,7 @@ import qshot
 from qshot.qt import QtGui, QtCore
 from qshot import constants as c
 import qshot.config as CONFIG
-import qshot.loggers2 as loggers2
+import qshot.loggers2 as loggers
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets as qtwidgets
 import qshot.qt.widgets.accordion as accordion
@@ -16,7 +16,7 @@ accordion.AccordionWidget.NoDragDrop = True
 _PREFSLOG = loggers.getLogger('qshot.PREFS.gui_main')
 
 class SideBarGui(_SideBarGui_base):
-	_log = loggers2.getLogger('SIDEBAR.SideBarGui')
+	_log = loggers.getLogger('SIDEBAR.SideBarGui')
 
 	sidebar_filters_changed = QtCore.pyqtSignal()
 
@@ -174,7 +174,7 @@ class SideBarGui(_SideBarGui_base):
 class SideBar(object):
 	_guiClass = SideBarGui
 	page_type = None
-	_log = loggers2.getLogger('SIDEBAR.SideBar')
+	_log = loggers.getLogger('SIDEBAR.SideBar')
 	def __init__(self, parent, objectName2018='', config_page=None,
 	             SEARCH_FIELD_UGLY_HACK = None, APPX=None, secretArgument=None):
 
@@ -464,7 +464,7 @@ class SideBar(object):
 
 
 class CustomSearchWidget(QtGui.QWidget):
-	_log = loggers2.getLogger('SIDEBAR.CustomSearchWidget')
+	_log = loggers.getLogger('SIDEBAR.CustomSearchWidget')
 	setCustomSearchState = QtCore.Signal(bool)
 
 	def __init__(self, parent):
@@ -522,13 +522,13 @@ def _demo(sidebar_class, config_page, launch=True, exec_=True, **kwargs):
 	from qshot.qt.widgets.lineEdit import ClearableLineEdit
 	from qshot.qt.style import applyQshotStyle
 	import qshot.lib.debug
-	import qshot.loggers2 as loggers2
+	import qshot.loggers as loggers
 	import qshot.entities.task.page.task_sidebar_debug as tsb_debug
 
-	loggers2.setLevel(loggers2.NAG2)
-	LOG = loggers2.getLogger('qshot')
+	loggers.setLevel(loggers.NAG2)
+	LOG = loggers.getLogger('qshot')
 	if not LOG.handlers:
-		loggers2.addSocketHandler(LOG)
+		loggers.addSocketHandler(LOG)
 
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 	applyQshotStyle()

@@ -200,7 +200,19 @@ def getLogger(name, level=0):
 		logger.setLevel(level)
 	LOGGERS[name] = logger
 	return logger
+
+# Various loggers that are disabled by default, to avoid insane amounts of logging
+# on things we usually don't need to see
+getLogger('qshot.PREFS').setLevel(WARN)
+
 LOADLOG = getLogger('qshot.LOADING.load')
+getLogger('qshot.LOADING').setLevel(WARN)
+
+getLogger('qshot.SIDEBAR').setLevel(WARN)
+getLogger('qshot.NOTE').setLevel(WARN)
+getLogger('qshot.BUILD').setLevel(WARN)
+getLogger('qshot.qgrid2').setLevel(WARN)
+getLogger('qshot.gui.pages.entity_grid.PageGrid').setLevel(WARN)
 
 def getLogName(path):
 	"""Qshot/Qvisten hack"""
@@ -358,7 +370,7 @@ def logLevelMenu(parent):
 					           checked=name==currentLevelName)
 
 			self.addSeparator()
-			for extraLogger in ('PREFS', 'NOTE', 'SIDEBAR'):
+			for extraLogger in ('PREFS', 'NOTE', 'SIDEBAR', 'BUILD', 'qgrid2'):
 				logger = getLogger('qshot.'+extraLogger)
 				currentLevel = logger.level
 				qth.makeAction(self, '%s (%s)' % (extraLogger, _levelNames.get(currentLevel)),
@@ -378,6 +390,8 @@ def logLevelMenu(parent):
 			else:
 				logger.level = WARN
 			print('Set level %s on %s' % (logger.level, logger.name))
+			if logger.name=='qshot.qgrid2':
+				getLogger('qshot.gui.pages.entity_grid.PageGrid').level = logger
 	return LogLevelMenu(parent)
 
 

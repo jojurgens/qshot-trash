@@ -128,7 +128,7 @@ class LoadManager(object):
 				self.page.sub_tabs.loadVisibleTabs(rows)
 
 		if self.page.rightPane:
-			self._loadlog.debug('call load on rightPane')
+			self._loadlog.nag('call load on rightPane')
 			self.page.rightPane.loadVisibleTabs(rows)
 
 	def loadRightPane(self, sourcedata): # from 2.7 - not in use here yet
@@ -846,7 +846,7 @@ class EntityPage(object):
 			# stupid bugfix for Shot Details page 3i93jd
 			gridSelectionData = gridSelectionData[0]
 
-		self._log.info('_after_grid_selection_changed_DATA start')
+		self._log.debug('_after_grid_selection_changed_DATA start')
 		rows = gridSelectionData[qgconst.SL_ROWDATA]
 		view = gridSelectionData[qgconst.SL_VIEW]
 

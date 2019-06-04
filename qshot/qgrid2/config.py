@@ -63,9 +63,9 @@ _INSANE_LOGGING = False
 LOGLEVELS = {
 	'controller': _loggers.NOTICE,
 	'model':      _loggers.NOTICE,
-    'view':       _loggers.DEBUG,
+    'view':       _loggers.NOTICE,
 	'store':      _loggers.NOTICE,
-	'filmstrip':  _loggers.DEBUG,
+	'filmstrip':  _loggers.NOTICE,
 
     'view_mouseMoveEvent': CRAZY_LOGGING,
     'View.getSelected': CRAZY_LOGGING,

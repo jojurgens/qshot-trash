@@ -361,11 +361,6 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			qshot.RAISE_HELL('Deprecated args passed to EntityTabWidget.loadVisibleTabs(): %s'
 			                 % (deprecated_args))
 
-		if data:
-			self._log.info('loadVisibleTabs for {entity_type}/{code} ({id})'.format(**data[0]))
-		else:
-			self._log.info('loadVisibleTabs - nothing to do')
-
 		visibleTabs = self.visibleTabs()
 		if not visibleTabs:
 			if tabPanel:
@@ -385,11 +380,12 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				if hasattr(tab, 'content') and hasattr(tab.content, 'clear'):
 					tab.content.clear()
 				else:
-					self._log.warn('no clear method on %s.content' % tab)
+					self._log.warn('No clear method on %s.content' % tab)
 			self._log.nag('No data; abort EntityTabWidget.load')
 			return
 
-		self._log.debug('len(data)=%s' % len(data))
+		self._log.debug('loadVisibleTabs for {entity_type}/{code} (id: {id}) - len(data)={0}'
+		                .format(len(data), **data[0]))
 
 		if LOAD_FIRST: # Load only the first selected entity - dbconfig
 			loadData = [data[0]]

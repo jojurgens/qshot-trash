@@ -76,7 +76,7 @@ _PREFSLOG = loggers2.getLogger('qshot.PREFS.gui_main')
 
 class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	_windowTitle = 'Qshot %s' % qshot.__version__.replace('_', ' ')
-	_log = loggers2.getLogger(_LOGNAME+'.QshotWindow')
+	_log = loggers2.getLogger(__name__+'.QshotWindow')
 
 	def __init__(self, parent=None, app=None):
 		self.DICT = self.__dict__
@@ -701,7 +701,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 
 class PageLoader(object):
-	_log  = loggers2.getLogger(_LOGNAME+'.PageLoader')
+	_log  = loggers2.getLogger(__name__+'.PageLoader')
 	def __init__(self, window):
 		self._log.debug('')
 		self.w = window
