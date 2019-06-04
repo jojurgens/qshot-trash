@@ -15,12 +15,14 @@ The pipeline that ate Tokyo
 * 2019.05.02 - 3.0 beta 48b released to Petter and Steffen
 
 * 3.0 beta 49e
+  - Tripletex - import Knutsen shots as well, some cleaning
   - Log level menu
+  - Pass traceback with all Rollbar messages
   - Deprecate `ViewManager.clear()`
   - Clean Playback classes a bit - deprecate export signal/slot; renamed StepCombo > PlaybackStepCombo
   - Logging
   - Create `qube_cache` activity if it's missing
-  - Ignore light/prep job, killed / failed jobs  
+  - Ignore light/prep job, killed / failed jobs
 * 3.0 beta 49d
   - Ignore Tripletex entries by employee id; better error feedback
   - serialize asset column

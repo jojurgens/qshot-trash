@@ -695,6 +695,8 @@ class TaskStatus(object):
 			if e['new_value']:
 				e['new_value'] = e['new_value'].replace("'",'')
 				e['new_status_name'] = _get_status_name(e['new_value'])
+			else:
+				e['new_status_name'] = ''
 
 			if e['old_value'] in ('', None) and  e['new_value'] in ('', None):
 				continue
