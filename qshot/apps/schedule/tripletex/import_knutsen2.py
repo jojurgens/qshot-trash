@@ -32,10 +32,7 @@ class TruckerTexasKnutsen(trip.TruckerTexas):
 def main(projectname, csv_path, entity_types=None, **kwargs):
 	kwargs = {}
 
-	reader = TruckerTexasKnutsen('knutsen2',
-	                             path=csv_path,
-	                             entity_types=entity_types or ['Asset',], # dbconfig,
-	                             **kwargs)
+	reader = TruckerTexasKnutsen('knutsen2', path=csv_path, **kwargs)
 
 	updates = trip.update_db_tasks('', 'knutsen2', reader.tasks,
 	                               commit = True, #'qshot-dev' not in __file__,
@@ -50,7 +47,7 @@ def main(projectname, csv_path, entity_types=None, **kwargs):
 if __name__=='__main__':
 	import time
 	print '%s/tripletex_%s.csv' % (trip.CSV_DIR, 'knutsen2')
-	print 'Please disregard messages about no handlers being found\n'
+	#print 'Please disregard messages about no handlers being found\n'
 	if os.getenv("USERNAME") == 'jo':
 		#main('knutsen2', r'S:\Schedule\jo\tripletex_knutsen2_layout.csv')
 		main('knutsen2', '%s/tripletex_%s.csv' % (trip.CSV_DIR, 'knutsen2'))

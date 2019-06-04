@@ -182,7 +182,7 @@ PRINT(__file__)
 if __name__=='__main__':
 	# Check for duplicate tasks. Old Qshot bug
 	check_dupes = db.execute(("SELECT COUNT(code), code, projectname FROM  task"
-                              " WHERE projectname in ('sabeltann')"
+                              " WHERE projectname in ('sabeltann', 'knutsen2', 'knerten5')"
                               " /* AND LINK_TYPE='Sequence' */"
                               " AND retired=0"
                               " GROUP BY projectname, code"))
@@ -194,8 +194,9 @@ if __name__=='__main__':
 		PRINT('-'*50)
 		print 'DUPLICATE TASKS:'
 		print '\n'.join(map(str, dupes))
-		raw_input('Found duplicate tasks. Please tell Jo immediately, and delete'
-		          ' them manually from Qshot.\nPress Enter to continue')
+		print('Found duplicate tasks. Please tell Jo immediately, and delete'
+		          ' them manually from Qshot.')
+		raw_input('Press Enter to continue')
 
 _SEQUENCE = '' # in case we want to test on just one sequence
 

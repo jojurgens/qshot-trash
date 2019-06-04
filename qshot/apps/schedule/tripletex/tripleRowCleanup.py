@@ -235,7 +235,14 @@ class TripleRowClean(sdict):
 					if hours=='.0.5':
 						# fuuuuuuck
 						hours = '0.5'
-					hours = float(hours)
+					try:
+						hours = float(hours)
+					except ValueError:
+						msg = ('WARNING line %i - Could not convert %s to a decimal value.'
+						       ' (%s/%s - "%s")') % (self._row_number, hours, self.dato, self.ansatt, self.kommentar)
+						self._warnings.append(msg)
+						print(msg)
+						hours = 0
 			else:
 				hours = None
 
@@ -245,11 +252,10 @@ class TripleRowClean(sdict):
 				try:
 					wrn = ('WARNING line %i - No matching task: %s %s, %s - "%s"'\
 					       % (self._row_number, self[NAME], self[USER], self.dato, self[COMMENT]))
-					print '\n'+wrn
 				except:
 					wrn = 'WARNING line %i - No matching task: %s - "%s"' \
 					    % (self._row_number, self.dato, self[COMMENT])
-					print '\n'+wrn
+				print(wrn)
 				self._warnings.append(wrn)
 
 			else:

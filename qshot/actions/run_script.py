@@ -34,8 +34,12 @@ def tripletex_sync(projectname):
 	LOG.info('')
 	path = os.path.normpath('%s/apps/schedule/tripletex/import_%s.py'
 	                         % (qshot.ROOT, projectname))
-	command = ('%s %s' % (qshot._PYTHON, path))
-	LOG.info(command);
+	if os.path.exists(path):
+		command = ('%s %s' % (qshot._PYTHON, path))
+	else:
+		command = ('%s %s/apps/schedule/tripletex/importer.py "%s"'
+		           % (qshot._PYTHON, qshot.ROOT, projectname))
+	LOG.info(command)
 	_run(command, start=True)
 
 def knutsen_to_google(*x):
@@ -97,13 +101,16 @@ def _copy_command(command):
 		LOG.nag('Copied command to clipboard')
 
 def _run(command, start=False):
+	command = os.path.normpath(command)
 	_copy_command(command)
+
 	if os.name=='nt' and start:
+		# Open in command prompt. How do we do this on Linux?
 		command = 'START '+command
 	process = subprocess.Popen(command,
-	                           shell = start,
-                               stdin=subprocess.PIPE,
-                               stdout=subprocess.PIPE,
-                               stderr=subprocess.STDOUT,
-                               creationflags=0x08000000)
+                           shell = start,
+                           #stdin=subprocess.PIPE,
+                           #stdout=subprocess.PIPE,
+                           #stderr=subprocess.STDOUT,
+                           creationflags=0x08000000)
 	return process
