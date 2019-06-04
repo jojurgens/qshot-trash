@@ -8,7 +8,6 @@ from _init_qt import SPLASHSCREEN
 
 import qshot._timing as _timing
 import qshot.loggers2 as loggers
-_LOGNAME = loggers.getLogName(__file__)
 import qshot.config as CONFIG
 import qshot.config._stupid_gui_config as config_gui
 
@@ -17,6 +16,8 @@ tm = time.time()
 import qshot.gui.pages.entity_page as entity_page
 tm = _timing._time_load('entity_page', tm)
 import qshot.config as CONFIG
+
+_PREFSLOG = loggers.getLogger('qshot.PREFS.main_pages')
 
 class PageManager(QtGui.QWidget):
 	pages = {
@@ -590,7 +591,7 @@ class PageSet(QtGui.QTabWidget):
 		prefs = self.app18.preferences2018.get(self.objectName(), None)
 		if not prefs:
 			prefs = {'nextTabIndex': 0, 'tabs': []}
-		self._log.debug('SAVED PREFS: %i/%s'
+		_PREFSLOG.debug('SAVED PREFS: %i/%s'
 		                 % (prefs['nextTabIndex'],
 		                    ','.join([t['title'] for t in prefs['tabs']])))
 		return prefs
@@ -604,7 +605,7 @@ class PageSet(QtGui.QTabWidget):
 		        } for t in self._tabs],
 		    'nextTabIndex': self._nextTabIndex
 		}
-		self._log.notice('SAVED PREFS: %i/%s'
+		_PREFSLOG.info('SAVED PREFS: %i/%s'
 		                 % (prefs['nextTabIndex'],
 		                    ','.join([t['title'] for t in prefs['tabs']])))
 		return prefs
@@ -614,7 +615,7 @@ class PageSet(QtGui.QTabWidget):
 		if prefs and len(prefs['tabs']) > 1:
 			for tabEntry in prefs['tabs'][1:]:
 				index = tabEntry['persistentIndex']
-				self._log.debug('Add tab %i' % index)
+				_PREFSLOG.debug('Add tab %i' % index)
 
 				tab = SecondaryTab(self, self.pageType, self.project)
 

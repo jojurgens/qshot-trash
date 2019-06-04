@@ -8,8 +8,9 @@ import qshot.icons2 as qicons
 import qshot.config as CONFIG
 from qshot.qt import QtCore
 from qshot.lib.dicts import DictMixin
+
 import qshot.loggers2 as loggers
-_LOG = loggers.getLogger(loggers.getLogName(__file__))
+_PREFSLOG = loggers.getLogger('qshot.PREFS.main_config')
 
 DRAGDROP_HACK_USJA_BUSJA = {}
 _marker = object
@@ -137,7 +138,7 @@ class GuiConfig(object):
 
 	def get_saved_settings(self):
 		tm = time.time()
-		_LOG.debug('')
+		_PREFSLOG.debug('')
 		if qshot.QT_VERSION=='PyQt4':
 			self._fixStupidSettings()
 		exe = sys.executable.lower()
@@ -209,10 +210,10 @@ class GuiConfig(object):
 		self.savedQsettings = settings
 
 		#self.__dict__.update(settings)
-		_LOG.debug('Read settings in %s seconds'%round(time.time()-tm, 4))
+		_PREFSLOG.debug('Read settings in %s seconds'%round(time.time()-tm, 4))
 
 	def set_defaults(self):
-		_LOG.debug('')
+		_PREFSLOG.debug('')
 		def set_values(sttngs, defaults):
 			for k, v in defaults.items():
 				if k in sttngs and sttngs[k] is not None:
@@ -237,15 +238,15 @@ class GuiConfig(object):
 		# Stuff that we've moved to app.preferences:
 		self.savedQsettings.pop('playback', None)
 
-	@loggers.calltime(0.1, _LOG)
+	@loggers.calltime(0.1, _PREFSLOG)
 	def save(self):
-		_LOG.debug('')
+		_PREFSLOG.debug('')
 		tm = time.time()
 
 		if self.app18.preferences2018._cleared_settings:
 			# The user has just restored defaults, so don't write the current
 			# settings over again.
-			_LOG.debug('Cancel settingsWrite')
+			_PREFSLOG.debug('Cancel settingsWrite')
 			qsettings = QtCore.QSettings(*self._QSETTINGS_ID)
 			qsettings.clear()
 			qsettings.setValue('restore_defaults', True)
@@ -313,7 +314,7 @@ class GuiConfig(object):
 		qsettings.setValue('pages', page_settings)
 
 	def save_widgets(self, qsettings=None):
-		_LOG.debug('')
+		_PREFSLOG.nag('')
 		qsettings = qsettings or QtCore.QSettings(*self._QSETTINGS_ID)
 		import qshot.qt.widgets.stateful as stateful
 
@@ -379,7 +380,7 @@ class GuiConfig(object):
 
 
 	def save_grids(self, qsettings):
-		_LOG.debug('')
+		_PREFSLOG.nag('')
 
 		def getGrids(topWidget):
 			import qshot.qgrid2.view as qgrid_view
@@ -451,7 +452,7 @@ class SettingsMenu(QtGui.QMenu):
 			return {}
 
 	def setSettingsValue(self, what, value, blockSignals=False):
-		_LOG.debug("Set %s='%s'" % (what, value))
+		_PREFSLOG.debug("Set %s='%s'" % (what, value))
 		self.settings()[what] = value
 		if not blockSignals:
 			self.updateSettingsMenu()
@@ -484,7 +485,7 @@ class SettingsMenu(QtGui.QMenu):
 		return action
 
 	def updateSettingsMenu(self):
-		_LOG.debug('')
+		_PREFSLOG.debug('')
 		settings = self.settings()
 		for key, action in self._actions.items():
 			value = self.settings().get(key, False)

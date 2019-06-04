@@ -17,6 +17,7 @@ import sidebar_widgets as sbwidgets
 import sidebar_filters as sbf
 
 _LOGNAME = loggers.getLogName(__file__)
+_PREFSLOG = loggers.getLogger('qshot.PREFS.sidebar_box')
 
 class Box2(q.QFrame):
 	signal_box_changed_2015 = QtCore.Signal(object)
@@ -129,6 +130,7 @@ class Box2(q.QFrame):
 		return row
 
 	def _hackSaveJustThisBox(self):
+		_PREFSLOG.debug('Save just one box hack')
 		self._appPrefsPassToBox = self.getBoxSettings()
 
 	def getBoxSettings(self, updateBoxPrefs=None):
@@ -138,7 +140,7 @@ class Box2(q.QFrame):
 		#
 		# Be careful not to forget updating _appPrefsPassToBox like this when
 		# overiding this method!
-		self._log.debug('Save prefs on %s' % self)
+		_PREFSLOG.debug('Save prefs on %s' % self)
 		settings = self._getSettingsData()
 		assert updateBoxPrefs in (None, False, True)
 		if self._appPrefsPassToBox != settings:
@@ -146,7 +148,7 @@ class Box2(q.QFrame):
 			self._appPrefsPassToBox.clear()
 			self._appPrefsPassToBox.update(settings)
 
-		self._log.debug(unicode(settings))
+		_PREFSLOG.nag(unicode(settings))
 		return settings
 
 	def _getSettingsData(self):
@@ -503,22 +505,22 @@ class ListFilterBox(Box2):
 		self.set_box_dirty(False)
 
 	def _getSettingsData(self):
-		self._log.debug('Get prefs on %s' % self)
+		_PREFSLOG.debug('Get prefs on %s' % self)
 		selected = [x.data(0) for x in self.listWidget.selectedItems()]
 		settings = {'listWidgetSelection': selected}
 		return settings
 
 	def appPrefs_boxApplyState(self, settings=None, blockSignals=True, caller=''): # Box_SeqList
-		self._log.debug('')
+		_PREFSLOG.debug('')
 		settings = settings or self._appPrefsPassToBox
 		assert isinstance(settings, (type(None), dict))
 		assert isinstance(blockSignals, bool)
 		assert isinstance(caller, basestring)
 		if not settings:
-			self._log.debug('No settings saved')
+			_PREFSLOG.debug('No settings saved')
 			return
 		try:
-			self._log.debug(unicode(settings))
+			_PREFSLOG.debug(unicode(settings))
 			if settings['listWidgetSelection']:
 				self.listWidget.selectByValue(0, settings['listWidgetSelection'],
 					                          blockSignals=True)
@@ -526,7 +528,7 @@ class ListFilterBox(Box2):
 			else:
 				self.listWidget.clearSelection(blockSignals=True)
 		except Exception as err:
-			self._log.exception(err)
+			_PREFSLOG.exception(err)
 			if qshot.DEV:
 				self.app18.raise_exception(err)
 
@@ -680,7 +682,7 @@ class TaskFilterBox(Box2):
 		return self.content.hasFilters()
 
 	def setValues(self, step, user, status):
-		#self._log.nag2('')
+		_PREFSLOG.nag2('')
 		self.content.setValues(step, user, status)
 
 	def clearSelection(self, blockSignals=False):
@@ -688,7 +690,7 @@ class TaskFilterBox(Box2):
 		self.content.clear_selection(blockSignals)
 
 	def _getSettingsData(self):
-		self._log.debug('Get prefs on %s' % self)
+		_PREFSLOG.nag('Get prefs on %s' % self)
 		settings = self.content._getSettingsData()
 		return settings
 

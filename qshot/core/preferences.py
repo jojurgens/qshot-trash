@@ -3,7 +3,9 @@ import time
 import warnings
 import qshot
 import qshot.loggers2 as lg
-_LOG = lg.getLogger(lg.getLogName(__file__))
+
+#_LOG = lg.getLogger(__name__)
+_PREFSLOG = lg.getLogger('qshot.PREFS.core_preferences')
 
 DEFAULTS = {
     'playback': {
@@ -56,7 +58,7 @@ class Preferences(object):
 	def __init__(self, app, preference_defaults, save_prefs_to_db):
 		if not isinstance(app.id_2018, (list, tuple)):
 			qshot.RAISE_HELL('App has no version number - settings will not be saved')
-		_LOG.info(str(app))
+		_PREFSLOG.info(str(app))
 		#self._save_prefs_to_db = save_prefs_to_db
 		self._app = app # app ok
 		self._cleared_settings = False
@@ -121,7 +123,7 @@ class Preferences(object):
 
 	_marker = object()
 	def get(self, key, default=_marker):
-		_LOG.debug("Get preferences for '%s'" % key)
+		_PREFSLOG.debug("Get preferences for '%s'" % key)
 		# Hack - when creating a duplicate page, reuse prefs from first one
 		# YOU FUCKING BALL OF WOOL
 		##for x in '[1] [2] [3] [4] [5] [6] [7] [8] [9]'.split(' '):
@@ -140,9 +142,9 @@ class Preferences(object):
 		else:
 			raise KeyError(key)
 		try:
-			_LOG.nag2('get %s: %s' % (key, str(x)[:50]))
+			_PREFSLOG.nag2('get %s: %s' % (key, str(x)[:50]))
 		except UnicodeDecodeError as err:
-			_LOG.nag2('get %s' % key)
+			_PREFSLOG.nag2('get %s' % key)
 		return x
 
 	def keys(self):
@@ -158,7 +160,7 @@ class Preferences(object):
 		self._settings.set_preference_value(key, value)
 
 	def save_preferences(self):
-		_LOG.debug("")
+		_PREFSLOG.debug("")
 		if self._cleared_settings:
 			return
 		current_settings = self._settings.settings()
@@ -178,7 +180,7 @@ class Preferences(object):
 					# stuff we dont care about
 					#if name in ('qshot_eventlog3',):
 					#	continue
-					_LOG.warn('Duplicate objectName: %s' % name)
+					_PREFSLOG.warn('Duplicate objectName: %s' % name)
 					continue
 				# The save preference methods are named differently, to make
 				# them easier to locate when searching for usages.
@@ -219,10 +221,10 @@ class Preferences(object):
 			self._app.global_config.save()
 
 		self._settings.save(data)
-		_LOG.debug("")
+		_PREFSLOG.debug("")
 
 	def clear_preferences(self):
-		_LOG.info('Restore defaults')
+		_PREFSLOG.info('Restore defaults')
 		self._settings.clear_preferences()
 		self._cleared_settings = True
 
@@ -246,7 +248,7 @@ class Preferences(object):
 		return name
 
 	def save_sidebars(self, echo=False):
-		_LOG.info('save_sidebars')
+		_PREFSLOG.info('save_sidebars')
 		import qshot.gui.sidebar.sidebar as sidebar
 		sidebars = {}
 
@@ -299,7 +301,7 @@ class Preferences(object):
 					self._fix_string_bools(v)
 
 	def _setupPlaybackPrefs(self):
-		_LOG.nag('')
+		_PREFSLOG.nag('')
 		this = self.__dict__
 		for k,v in DEFAULTS['playback'].items():
 			if k not in self.playPrefs:
@@ -326,7 +328,7 @@ class Preferences(object):
 
 class QtSettings(object):
 	def __init__(self, id_2018):
-		_LOG.debug('')
+		_PREFSLOG.debug('')
 		from qshot.qt.QtCore import QSettings
 		self._id_2018 = id_2018
 		self._qsettings = QSettings(*id_2018)
@@ -350,15 +352,15 @@ class QtSettings(object):
 			print self._saved_settings.keys()
 			print self._saved_settings.get('children', {}).keys()
 			print self._saved_settings.get('widgets', {}).keys()
-		_LOG.debug('Got QSettings in {:.2f} seconds'.format(time.time()-tm))
+		_PREFSLOG.debug('Got QSettings in {:.2f} seconds'.format(time.time()-tm))
 		return self._saved_settings
 
 	def set_preference_value(self, key, value):
-		_LOG.debug('')
+		_PREFSLOG.debug('')
 		self._qsettings.setValue(key, value)
 
 	def save(self, data):
-		_LOG.nag('Saving settings')
+		_PREFSLOG.nag('Saving settings')
 		tm = time.time()
 		self._saved_settings.setdefault('children', {})
 		for k, v in data.items():
@@ -376,11 +378,11 @@ class QtSettings(object):
 ##				self._saved_settings['children'][k] = v
 ##			except TypeError as err:
 ##				print 'Error saving children/%s: %s' % (k, repr(err))
-		_LOG.info('Saved QSettings in {:.2f} seconds'.format(time.time()-tm))
+		_PREFSLOG.info('Saved QSettings in {:.2f} seconds'.format(time.time()-tm))
 		self.settings()
 
 	def clear_preferences(self):
-		_LOG.debug('')
+		_PREFSLOG.debug('')
 		self._qsettings.clear()
 
 	def _is_pickleable(self, key, data):

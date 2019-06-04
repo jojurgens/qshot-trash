@@ -13,6 +13,8 @@ import sidebar_filters as sbf
 from __init__ import _SideBarGui_base
 accordion.AccordionWidget.NoDragDrop = True
 
+_PREFSLOG = loggers.getLogger('qshot.PREFS.gui_main')
+
 class SideBarGui(_SideBarGui_base):
 	_log = loggers2.getLogger('SIDEBAR.SideBarGui')
 
@@ -343,7 +345,7 @@ class SideBar(object):
 		# individual boxs is applied by the box class. Eventually we'll probably
 		# use something similar to this to apply different saved
 		# config/bookmarks, so keep it for now
-		self._log.debug('')
+		_PREFSLOG.debug('')
 
 		if self.sideBarPrefs.get('text_search'):
 			# Set the text in the search lineEdit
@@ -354,6 +356,7 @@ class SideBar(object):
 			self.gui.setDefaultCollapseState()
 
 	def setBoxDefaults(self, bx18): # setBoxDefaults broken 2018-12-05
+		_PREFSLOG.debug('')
 		boxCollapse = self.sideBarPrefs.get(c.sidebar_boxCollapsed, [])
 		if self.config_page['page_type']=='Shot':
 			# Shot sidebar had less defaults, so keep it as is for  a while
@@ -372,7 +375,7 @@ class SideBar(object):
 
 	def appPrefs_sidebarGetState(self, saveBoxes=None, caller=''): # SideBar
 		"""Save filterBox order and collapse state"""
-		self._log.info('')
+		_PREFSLOG.nag('')
 
 		box_order = []
 		for i in range(self.gui.accordion_widget.widget().layout().count()-1):
@@ -403,7 +406,7 @@ class SideBar(object):
 				state = None
 			save[c.sidebar_boxes][name] = state
 		if len(self.gui.boxes) != len(save[c.sidebar_boxes]):
-			self._log.warning('Not all boxes saved')
+			_PREFSLOG.warning('Not all boxes saved')
 
 		save['prefs_saved'] = dt.datetime.now()
 		save['-hello/SideBar.appPrefs_sidebarGetState'] = self.objectName()
@@ -415,6 +418,7 @@ class SideBar(object):
 		return save
 
 	def _appPrefs_save(self):
+		_PREFSLOG.debug('')
 		# Silly> This saves ALL preferences - not just this one box. Deal w later
 		self.app18.preferences2018.save_preferences()
 		# set self.sideBarPrefs again. Not sure we need this

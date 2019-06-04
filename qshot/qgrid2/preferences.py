@@ -10,7 +10,7 @@ _LOG = lg.getLogger('qshot.PREFS.grid')
 
 class GridPreferences(object):
 	def __init__(self, parent):
-		_LOG.debug("Init GridPreferences for '%s'" % parent.objectName())
+		_LOG.nag("Init GridPreferences for '%s'" % parent.objectName())
 		self._grid = parent
 		self.objectName = parent.objectName()+'/GridPreferences'
 		self.app18 = qshot.connect_app2018(self, parent.appGrid)
@@ -32,7 +32,7 @@ class GridPreferences(object):
 		return self.__dict__[key]
 
 	def setDefaults(self, preserve=None):
-		_LOG.debug('')
+		_LOG.nag('')
 		if preserve:
 			preservedValues = dict((k, getattr(self, k)) for k in preserve)
 		self.columnOrder        = None
@@ -53,7 +53,7 @@ class GridPreferences(object):
 				setattr(self, k, v)
 
 	def getAll(self):
-		_LOG.debug('')
+		_LOG.nag('')
 		data = dict((k,v) for k, v in self.__dict__.items()
 		            if not k.startswith('_') and k not in ('objectName','app18','DADDY'))
 		return data
@@ -83,7 +83,7 @@ class GridPreferences(object):
 
 	def update(self):
 		"""Update ``self`` to match current gui state"""
-		_LOG.debug('')
+		_LOG.nag('')
 		grid = self._grid
 		if not grid:
 			# Perhaps building this page failed? Not sure if we should keep saving

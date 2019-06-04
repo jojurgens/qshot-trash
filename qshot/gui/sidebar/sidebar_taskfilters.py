@@ -224,7 +224,7 @@ class TaskFilters(QtGui.QWidget):
 		return config_tasks.get_steps(self.entity_type, self.project['code'])
 
 	def _getSettingsData(self):
-		self._log.debug('Get prefs on %s' % self)
+		self._log.nag('Get prefs on %s' % self)
 		settings = self.getCondition(newStyleBitch=True)
 		return settings['gui']
 
