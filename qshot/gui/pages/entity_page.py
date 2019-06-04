@@ -1129,8 +1129,9 @@ class EntityPage(object):
 				                     project = self.projectname,
 				                     entityData={'link_type': self.pageType})
 			else:
-				self.showAppMessage('warn', ("Custom columns have only been implemented"
-				                             " for shots\nCan't do much here. Sorry, dude"))
+				self.showAppMessage('warn', '',
+				                    ("Custom columns have only been implemented"
+				                     " for shots\nCan't do much here. Sorry, dude"))
 				return
 
 		elif what == c.EXPORT_CSV:
@@ -1141,7 +1142,7 @@ class EntityPage(object):
 		elif what == c.EXPORT_EDL:
 			try:
 				edlpath = qshot.commands.export_edl(entities)
-				self.showAppMessage('popup',
+				self.showAppMessage('popup', '',
 				    ' Exported EDL of currently displayed shots to\n%s ' % edlpath)
 			except Exception as err:
 				self.app18.window.show_traceback(err, raise_exception=True)

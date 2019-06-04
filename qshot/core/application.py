@@ -371,13 +371,13 @@ class Application(object):
 
 	def show_warning(self, message, title=''):
 		if self.gui:
-			self.gui._show_messagebox('error', message, title)
+			self.gui._show_messagebox('error', message=message, title=title)
 		else:
 			warnings.warn(message)
 
 	def show_info(self, message, title=''):
 		if self.gui:
-			self.gui._show_messagebox('info', message, title)
+			self.gui._show_messagebox('info', message=message, title=title)
 		else:
 			print(message)
 
