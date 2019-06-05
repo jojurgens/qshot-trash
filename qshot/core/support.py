@@ -12,7 +12,7 @@ import qshot.loggers2
 _PRINT_ERRORS = True
 _DIE_ON_ALL        = qshot.USERNAME == 'jo'
 _DIE_DONT_SWALLOW  = qshot.USERNAME == 'jo'
-_DIE_ON_RAISE_HELL = qshot.USERNAME == 'jo'
+_DIE_ON_RAISE_HELL = qshot.USERNAME == 'joSXXXXwdsedwed'
 
 def extract_thumbnail(*args, **kwargs): # backwards compatibility
 	from qshot.thumbnail import extract_thumbnail

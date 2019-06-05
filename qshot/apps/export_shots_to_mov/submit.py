@@ -2,7 +2,7 @@ import os, sys
 import datetime as dt
 import pprint
 
-sys.path.append(r'S:\pipeline\qscripts\qrender\qrender_2.7')
+##sys.path.append(r'S:\pipeline\qscripts\qrender\qrender_2.7')
 sys.path.append(r'S:\pipeline\qscripts\studio\studio-master')
 
 import qshot
@@ -107,7 +107,7 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 		        'RV_OUTGAMMA': '0.8',
 		    },
 		    #'prod_show':     projectname,
-	        'notes':         '\n'.join([x['output'] for x in entries]),		    
+	        'notes':         '\n'.join([x['output'] for x in entries]),
 		    'requirements': 'host.os=winnt',
 	        'package' : {
 	            'cmdline':          str('%s %s QB_FRAME_NUMBER'
