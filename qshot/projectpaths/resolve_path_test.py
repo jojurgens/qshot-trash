@@ -122,7 +122,7 @@ def test_resolve2_projectname():
 	assert r2._resolve_projectname('C:/qvisten/solan2/asset/char/bob/model/dev/bob_model.ma') \
 	       == 'solan2'
 	try:
-		assert r2._resolve_projectname('//qfile01/feature/adventures_of_bobby_bang/workspace.mel') \
+		assert r2._resolve_projectname('//qfile02/feature/adventures_of_bobby_bang/workspace.mel') \
 			   == 'sdlsjkdjksjdksjkdjksjd'
 	except r2.ResolveError as err:
 		assert str(err) == 'Windows drive letter paths only'

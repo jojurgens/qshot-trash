@@ -126,8 +126,8 @@ if __name__=='__main__':
 	prj = {'path_root': 'X:/movie'}
 	for root, base in [('N:/movie', 'versions/s001.%01d.%s'),
 	                   ('N:/movie', 'versions\\\\s001.%02d.%s'),
-	                   ('//qfile01/movie', 'versions\\\\s001.%03d.%s'),
-	                   ('//qfile01/movie', 'N:/movie/versions\\\\s001.%03d.%s'),
+	                   ('//qfile02/movie', 'versions\\\\s001.%03d.%s'),
+	                   ('//qfile02/movie', 'N:/movie/versions\\\\s001.%03d.%s'),
 	                   ('', 'N:/movie/versions\\\\s001.%03d.%s'),
 	                   ('', 'versions\\\\s001.%03d.%s'),
 	                   ]:

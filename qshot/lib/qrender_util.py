@@ -1,7 +1,7 @@
 import os
 DRIVEMAP = {
-    'N:': '\\qfile02',
-    'P:': '\\qfile02\commercial'
+    'N:': r'\\qfile02',
+    'P:': r'\\qfile02\commercial'
 }
 
 def to_unc(pth, drivemap=None):
@@ -26,6 +26,9 @@ def to_unc(pth, drivemap=None):
 				mapping += '\\'
 			pth = mapping + pth[3:]
 			break
+	# Temp hack bugery until we degine UNC paths on a project by project basis:
+	if r'\\qfile02\knerten5' in pth:
+		pth = pth.replace(r'\\qfile02', 'N:\\')
 	return os.path.normpath(pth)
 
 
