@@ -99,7 +99,7 @@ class PlaybackMixin(object):
 			entities = self.get_selected_entities() \
 			    if slectedOnly else self.ENTITY_LIST2
 
-		if all([x.get('version_latest') in (None, 'deferred_load') for x in entities]):
+		if all([x.get('version_latest') == 'deferred_load' for x in entities]): # not None, you idiot - this isn't just shots
 			self._log.debug('Cancel playback')
 			self.showAppMessage('warn', 'No Versions Loaded',
 		                        'Please wait until the Versions have loaded')
