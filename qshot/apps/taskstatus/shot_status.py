@@ -119,6 +119,8 @@ class ShotStatus(object):
 		#   'WORK': [u'ip', u'rej', u'tchk', u'tfix', u'hld', u'pend', u'run']}
 		# we will organize all tasks into these, depending on their status
 		self._summary_statuses = summary_statuses or tsconfig.summary_statuses()
+		for sumstatus, statuses in self._summary_statuses.items():
+			self._summary_statuses[sumstatus] = map(str, statuses)
 
 		# Organize the query result (separate lists for shots and tasks) into
 		# a temp dict keyed by entity id, with each entry containing one entity
@@ -357,24 +359,47 @@ class ShotStatus(object):
 
 	def _do_combination_statuses(self):
 		for stepcode, STEP in self.tasks_by_step.items():
-			for what in self._summary_statuses.keys():
-				statuses = self._summary_statuses[what]
-				sum_entry = self._make_dict('status', '', '')
-				sum_entry.update({'_STEP': stepcode, '_STATUS': what})
+			# summary_steps = ['NONE', 'WORK', 'DONE']
+			for summary_step in self._summary_statuses.keys():
+				# statuses = The task statuses belonging to each summary status,
+				#            eg STEP='anim' >  ['wtg', 'rdy', 'smhld', 'urg']
+				statuses = self._summary_statuses[summary_step]
 
-				for status in self._summary_statuses[what]:
+				# sum_entry example:
+				##{'_STATUS': 'NONE', '_STEP': 'anim', '_status': '',
+				## '_status_seqnames': [u'q006.0', u'q141.0', u'q085.0', u'q134.0', u'q160.0'],
+				## '_status_sequences': {},
+				## '_status_shots': [{'cut_duration': 28L, 'id': 42870L, 'seqname': u'q141.0'},
+				##                   ...],
+				## '_step': '',
+				## 'status_bid_days': 10.20778,
+				## 'status_days_adjust': 0,
+				## 'status_entity_count': 13,
+				## 'status_entity_ids': [42870 ...],
+				## 'status_frames': 1238L,
+				## 'status_percent_bid': 0,
+				## 'status_percent_frames': 0,
+				## 'status_percent_status': 0,
+				## 'status_percent_worked': 0,
+				## 'status_seqnames_short': ['6', '85', '134', '141', '160'],
+				## 'status_tasks': [],
+				## 'status_worked': 15.57}
+				sum_entry = self._make_dict('status', '', '')
+				sum_entry.update({'_STEP': stepcode, '_STATUS': summary_step})
+
+				for status in self._summary_statuses[summary_step]:
 					if status in STEP['tasks_by_status']:
-						entry = STEP['tasks_by_status'][status]
+						step_status_entry = STEP['tasks_by_status'][status]
 						for k in ('bid_days', 'days_adjust', 'worked', 'entity_count', 'frames'):
-							sum_entry['status_'+k] += entry['status_'+k]
+							sum_entry['status_'+k] += step_status_entry['status_'+k]
 						for k in ('_status_seqnames', '_status_shots', 'status_entity_ids'):
-							sum_entry[k].extend(entry[k])
+							sum_entry[k].extend(step_status_entry[k])
 
 				sum_entry['status_seqnames_short'] =  map(tsconfig.shorten_seqname,
 				                                          sorted(sum_entry['_status_seqnames']))
 
 				assert len(sum_entry['status_entity_ids']) == len(set(sum_entry['status_entity_ids']))
-				STEP['tasks_by_status'][what] = sum_entry
+				STEP['tasks_by_status'][summary_step] = sum_entry
 
 
 ##				#STEP['tasks_by_status'][what] = sum_statusdata(what, STEP['tasks_by_status'])
