@@ -182,7 +182,8 @@ CONFIG = _(
                 Asset    = ('design', 'sculpt', 'model', 'proxy', 'shapes',
                             'rig', 'facerig', 'customrig', 'skin', 'assfx',
                             'uv', 'texture', 'shading', 'look', 'mockup',
-                            'hair', 'fur', 'cloth', 'sim', 'setdress', 'assembly'),
+                            'hair', 'fur', 'cloth', 'drape', 'groom', 'sim',
+                            'setdress', 'assembly'),
                 Sequence = ('animatic', 'animatic1', 'animatic2', 'animatic3', 'editorial',
                             'setup', 'solve', 'layout','block','anim','focus',
                             'light','render',CLEAN,  VFX,'comp'),
@@ -208,7 +209,8 @@ CONFIG = _(
         default = _(
             status = _STATUS_DEFAULT,
             steps = _(
-                Asset    = ('design', 'model', 'look', 'shapes', 'rig'),
+                Asset    = ('groom',
+                         'drape','design', 'model', 'look', 'shapes', 'rig'),
                 Shot     = ('animatic', 'editorial', 'layout', 'block', 'anim', 'cache_anim', 'light', 'render', 'comp'),
                 Sequence = ('animatic', 'editorial', 'layout', 'block', 'anim', 'cache_anim', 'light', 'render', 'comp'),
                 Cut      = ('shoot', 'anim', 'light', 'render', 'comp', 'offline'),
@@ -522,9 +524,11 @@ def get_step_icon(step):
 	    #'rig_custom':qicons2.qshot.rig,
 	    'skin':     qicons2.qshot.skin,
 	    'fur':      qicons2.qshot.fur,
+	    'groom':    qicons2.qshot.fur,
 	    'sim':      qicons2.qshot.fur,
 	    'focus':    qicons2.qshot.focus,
 	    'cloth':    qicons2.qshot.cloth,
+	    'drape':    qicons2.qshot.cloth,
 
 	    # solan2
 	    'func_rig':      qicons2.qshot.rig,
