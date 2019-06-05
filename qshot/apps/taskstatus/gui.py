@@ -128,9 +128,10 @@ class ToolBar(QtGui.QWidget):
 		self.setLayout(self.toolBarLayout)
 
 		self._buildSnapShotCombo()
+
 		self.toolBarLayout.addLayout(self.snapShotLayout)
 
-		if 1:
+		if 'qshot-dev' in __file__:
 			wingButton = debug.build_wing_button(self)
 			reloadButton = debug.build_reload_button(self)
 			self.toolBarLayout.addWidget(wingButton)
@@ -157,11 +158,20 @@ class ToolBar(QtGui.QWidget):
 		fc_layout = self._build_ignore_combo()
 		self.toolBarLayout.addLayout(fc_layout)
 
-		reloadGridButton = qwidgets.FlatHoverButt2(self, icon=qicons2.actions.reload.QIcon,
+		self.reloadGridButton = qwidgets.FlatHoverButt2(self, icon=qicons2.actions.reload.QIcon,
 		                                           fixedSize=(20,20),
 		                                           parentLayout=self.toolBarLayout,
 		                                           clicked=self.requestReload)
-		self.toolBarLayout.addWidget(reloadGridButton)
+		self.toolBarLayout.addWidget(self.reloadGridButton)
+
+
+		# None of this shit fucking WORKS goddamnit:
+		for fucker in ('snapShotLabel', 'snapshotCombo', 'displayLabel',
+		               'displayCombo', 'ignore_types_combo', 'ignore_combo',
+		               'settingsButton', 'reloadGridButton'):
+			widget = getattr(self, fucker, None)
+			if widget:
+				widget.hide()
 
 	def _buildSnapShotCombo(self):
 		self.snapShotLayout = QtGui.QHBoxLayout(self)

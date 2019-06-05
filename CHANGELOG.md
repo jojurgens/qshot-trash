@@ -1,4 +1,17 @@
 ﻿2.7.8
+
+* sql.events - Don't put quotes around string values in old_value/new_value
+* sql.events - Disable meta column!
+* Deprecated columns on Sequence, Shot, Activity, Project
+* Try not to die when creating filmstrip and version has just one frame
+* Use path_root for realz when resolving version paths (downported from 3.0)
+* Updated/disabled settings dialog - show all statuses in tree
+* Get none-production seqs from database and ignore those;
+  improved shot sql queries, respeting ingnore seqs & ignore shots
+* Deleted old ugliness from before we implemented SnapshotReader
+* Simplified task grouping config
+* Move task grouping configs from gui to status.py
+
 * TaskStatus fixes
 * Much improved status groups - use lists of Status instances.
   Use same code for taskfilters and TaskStatus window
