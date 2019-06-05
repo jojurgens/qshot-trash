@@ -209,8 +209,7 @@ CONFIG = _(
         default = _(
             status = _STATUS_DEFAULT,
             steps = _(
-                Asset    = ('groom',
-                         'drape','design', 'model', 'look', 'shapes', 'rig'),
+                Asset    = ('design', 'model', 'look', 'shapes', 'rig'),
                 Shot     = ('animatic', 'editorial', 'layout', 'block', 'anim', 'cache_anim', 'light', 'render', 'comp'),
                 Sequence = ('animatic', 'editorial', 'layout', 'block', 'anim', 'cache_anim', 'light', 'render', 'comp'),
                 Cut      = ('shoot', 'anim', 'light', 'render', 'comp', 'offline'),
