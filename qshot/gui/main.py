@@ -8,6 +8,7 @@ __all__ = ['main','QshotWindow']
 # BUGS April 2019
 """
 qt.widgets.editDataTable kind'a broken
+multi-edit > tags doesn update grid
 
 """
 
