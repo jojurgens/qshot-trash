@@ -98,6 +98,7 @@ class ShotStatus(object):
 		# Get all task steps for shots in current project, omitting those
 		# specified in DEFAULT_IGNORE (usually animatic and editorial)
 		self._steps = self._get_steps(projectname)
+		assert all([isinstance(st, basestring) for st in self._steps])
 
 		# `tasks_by_step`: Organize tasks into dict of `StepEntry` objects, keyed
 		# by step.  Each entry contains the total summmed up numbers for each step:
@@ -235,6 +236,7 @@ class ShotStatus(object):
 	   """
 		for shot_id, data in tasks_by_entity_id.items():
 			for step, task in data['tasks'].items():
+				assert isinstance(step, basestring)
 				if step not in self.tasks_by_step:
 					print('Unknown step: %s' %step)
 					continue
@@ -258,7 +260,9 @@ class ShotStatus(object):
 				self.total_frames += data['entity']['cut_duration']
 
 				status = task['status']
+				assert isinstance(status, basestring)
 				assert self.tasks_by_step[step] is STEP
+
 				if status not in self.tasks_by_step[step]['tasks_by_status']:
 					"""
 					Create the dict for each status (if that hasn't been done already) This
@@ -327,6 +331,7 @@ class ShotStatus(object):
 ##				assert STEP['step_frames1'] == total_frames, "total_frames"
 
 			for STATUS in STEP['tasks_by_status'].values():
+				assert isinstance(STEP['tasks_by_status'].keys()[0], basestring)
 				# Bid/adjust/worked is stored by sequence, with one number
 				# for each shot. This must be combined into a single value, since
 				# we're calculating on a per seq basis.
@@ -373,20 +378,20 @@ class ShotStatus(object):
 				##                   ...],
 				## '_step': '',
 				## 'status_bid_days': 10.20778,
-				## 'status_days_adjust': 0,
-				## 'status_entity_count': 13,
+				## 'status_days_adjust', 'status_entity_count': 13,
 				## 'status_entity_ids': [42870 ...],
 				## 'status_frames': 1238L,
-				## 'status_percent_bid': 0,
-				## 'status_percent_frames': 0,
-				## 'status_percent_status': 0,
-				## 'status_percent_worked': 0,
+				## 'status_percent_bid': , 'status_percent_frames': 0,
+				## 'status_percent_status', 'status_percent_worked': 0,
 				## 'status_seqnames_short': ['6', '85', '134', '141', '160'],
 				## 'status_tasks': [],
 				## 'status_worked': 15.57}
 				sum_entry = self._make_dict('status', '', '')
 				sum_entry.update({'_STEP': stepcode, '_STATUS': summary_step})
-
+				faen = []
+				for xstep in ['wtg', 'rdy', 'smhld', 'urg']:
+					if xstep in STEP['tasks_by_status']:
+						faen.extend(STEP['tasks_by_status'][xstep]._status_shots)
 				for status in self._summary_statuses[summary_step]:
 					if status in STEP['tasks_by_status']:
 						step_status_entry = STEP['tasks_by_status'][status]
