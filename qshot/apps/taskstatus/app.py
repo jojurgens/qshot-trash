@@ -83,11 +83,14 @@ class StatusApp(qshot.core.Application):
 				                  defaultWidth=700,
 				                  defaultHeight=900)
 		tabs = [
-				['Asset', 'sabeltann', 'Sabeltann Assets', qicons.shotgun.Asset.QIcon],
-		        ['Shot',  'sabeltann', 'Sabeltann Seqs', qicons.shotgun.Shot.QIcon],
-		        ['Asset', 'knutsen2', 'Knutsen Assets', qicons.shotgun.Asset.QIcon],
-		        ['Shot',  'kutoppen', 'Kutoppen Seqs', qicons.shotgun.Shot.QIcon],
-				['Shot',  'elias', 'Elias Seqs', qicons.shotgun.Shot.QIcon]]
+			['Asset', 'sabeltann', 'Sabeltann Assets', qicons.shotgun.Asset.QIcon],
+	        ['Shot',  'sabeltann', 'Sabeltann Seqs', qicons.shotgun.Shot.QIcon],
+	        ['Asset', 'knutsen2', 'Knutsen Assets', qicons.shotgun.Asset.QIcon],
+	        ['Shot',  'knutsen2', 'Knutsen Seqs', qicons.shotgun.Shot.QIcon],
+	        ['Shot',  'knerten5', 'Knerten Seqs', qicons.shotgun.Shot.QIcon],
+	        ['Shot',  'kutoppen', 'Kutoppen Seqs', qicons.shotgun.Shot.QIcon],
+			['Shot',  'elias', 'Elias Seqs', qicons.shotgun.Shot.QIcon]
+		]
 
 		for i, (entity_type, projectname, label, icon) in enumerate(tabs):
 			window.addTab(entity_type, projectname, label, icon)
@@ -195,6 +198,25 @@ class Reader(object):
 	def get_data(self, snapshot_filename, flatten=True,
 	             forceRefresh=False, ignore=None, summary_statuses=None):
 		self._log.info("get_data -  snapshot='%s', flatten=%s" % (snapshot_filename, flatten))
+		"""
+		{'flatten': True,
+		'forceRefresh': False,
+		'ignore': [],
+		'self': <qshot.apps.taskstatus.app.Reader object at 0x000000000803E860>,
+		'snapshot_filename': '',
+		'summary_statuses': {'DONE': ['wish', 'apr', 'fin', 'omt'],
+							 'NONE': ['wtg', 'rdy', 'smhld', 'urg'],
+							 'WORK': ['ip', 'rej', 'tfix', 'tchk', 'hld', 'pend', 'started', 'run', 'cloud_pend', 'cloud_run', 'prv_ip', 'prv_fin', 'view', 'rev']}}
+
+
+		{'flatten': True,
+		'forceRefresh': False,
+		'ignore': [],
+		'self': <qshot.apps.taskstatus.app.Reader object at 0x000000000BDDAB00>,
+		'snapshot_filename': '',
+		'summary_statuses': {'DONE': [<Status wish>, ... <Status apr>, ...
+
+		"""
 
 		sw = self.APP.stopwatch
 		with sw.timer('Reader.get_data'):
@@ -217,7 +239,6 @@ class Reader(object):
 				else:
 					result = self._cachedData
 		#print stopwatch.format_report(sw.get_last_aggregated_report())
-		#print 'PISSPUNK'
 		return result
 
 	def get_db_data(self, ignore, summary_statuses):
@@ -226,6 +247,7 @@ class Reader(object):
 				                      ##ignore=ignore,
 		                              summary_statuses=summary_statuses)
 		return data
+
 	def flatten(self, sourcedata):
 		"""
 		Extract TaskStatus entries from ShotStatus instance and put into
@@ -422,7 +444,7 @@ class SnapshotReader(Reader):
 
 		with sw.timer('SnapshotReader.load'):
 			if self._projectname=='elias':
-				cachepath = Path(r'\\qfile01\qarchive02\elias\elias\.config\database_snapshots\snapshots', snapshot_filename + '.pcl')
+				cachepath = Path('N:/elias/.config/database_snapshots', snapshot_filename + '.pcl')
 			else:
 				cachepath = Path('N:/%s/.config/database_snapshots/weekly' % self._projectname,
 					             snapshot_filename + '.pcl')

@@ -126,7 +126,7 @@ class DetailsGrid(StatusGrid):
 	def columns(self):
 		import qshot.qgrid2.columns
 		class ColumnConfig(qshot.qgrid2.columns.ColumnConfig):
-			def __init__(self, project, gridConfig):
+			def __init__(self):
 				self._columns_config = [
 				    task_columns.TaskStepColumn(editable=False,  nicename='Step', hidden=True),
 				    ('id',              'id',                  'int',    False,  {'hidden':True}),

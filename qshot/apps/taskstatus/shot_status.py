@@ -87,6 +87,7 @@ class ShotStatus(object):
 		self.total_worked = 0
 		self.error_messages = []
 		self._projectname = projectname
+		self._printed_unknown_steps = []
 
 		# Fetch all shots and tasks from db
 		tm = time.time()
@@ -110,9 +111,9 @@ class ShotStatus(object):
 		if STEP_STATUS_CLASSES:
 			self.tasks_by_step = dict((st, StepEntry(st))
 				                      for st in self._steps)
-		else:
-			self.tasks_by_step = dict((st, self._make_dict('step', st, ''))
-			                          for st in self._steps)
+		##else:
+		##	self.tasks_by_step = dict((st, self._make_dict('step', st, ''))
+		##	                          for st in self._steps)
 
 		# summary_statuses - a list of status groups. For example...
 		#  {'DONE': [u'apr', u'wish', u'fin', u'rev', u'view', u'omt'],
@@ -133,7 +134,6 @@ class ShotStatus(object):
 		self._create_placeholders(entities_tasks_by_ent_id)
 
 		self._make_step_status_dict(entities_tasks_by_ent_id)
-
 
 		self._do_calculations()
 
@@ -200,13 +200,15 @@ class ShotStatus(object):
 		for ent_id, data in tasks_by_entity_id.items():
 			for step in self._steps:
 				if step not in data['tasks'].keys():
+##					print('No no, %s/%s' % (ent_id, step)
+##				else:
+##					print('Fuck yeah, %s/%s' % (ent_id, step)
 					# No task exists for this step/status. Create a placeholder
 					# entry, so that the total task counts will be correct
 					placeholder = data['entity'].copy()
 					placeholder['entity_id'] = placeholder.pop('id')
 					placeholder.update({'step': step, 'status': 'wtg', 'placeholder': True})
 					data['tasks'][step] = placeholder
-
 
 	def _make_step_status_dict(self, tasks_by_entity_id):
 		"""
@@ -229,16 +231,16 @@ class ShotStatus(object):
                             'status_frames': 0,
                             'status_percent_bid': 0,
                             'status_seqnames_short': [],
-                            'status_worked': 0,
                             'tasks': [...]}
                             ...
-
 	   """
 		for shot_id, data in tasks_by_entity_id.items():
 			for step, task in data['tasks'].items():
 				assert isinstance(step, basestring)
 				if step not in self.tasks_by_step:
-					print('Unknown step: %s' %step)
+					if step not in self._printed_unknown_steps:
+						print('Unknown step: %s' %step)
+						self._printed_unknown_steps.append(step)
 					continue
 
 				STEP = self.tasks_by_step[step]
@@ -276,8 +278,8 @@ class ShotStatus(object):
 					   'tasks': []}"""
 					if STEP_STATUS_CLASSES:
 						STEP['tasks_by_status'][status] =  StatusEntry(step, status)
-					else:
-						STEP['tasks_by_status'][status] =  self._make_dict('status', step, status)
+					##else:
+					##	STEP['tasks_by_status'][status] =  self._make_dict('status', step, status)
 
 
 				STATUS = STEP['tasks_by_status'][status]
@@ -310,8 +312,8 @@ class ShotStatus(object):
 
 		# The total_frames calculation broke when we ommited steps we dont want
 		# Deal with later
-		del(self.tasks_by_step['animatic'], self.tasks_by_step['editorial'])
-
+		for k in ('animatic', 'editorial', 'shoot'):
+			self.tasks_by_step.pop(k, None)
 
 	def _do_calculations(self): # Go through each StatusEntry on each StepEntry
 ##		# Get total frame number by summing up shots
@@ -347,7 +349,7 @@ class ShotStatus(object):
 				STATUS['_status_seqnames']      =  sorted(STATUS['_status_sequences'].keys())
 				STATUS['status_seqnames_short'] =  map(tsconfig.shorten_seqname,
 				                                       sorted(STATUS['_status_seqnames']))
-				print('shotstatus', STATUS._step, STATUS._status, STATUS['status_seqnames_short'] )
+				##print('shotstatus', STATUS._step, STATUS._status, STATUS['status_seqnames_short'] )
 				STATUS['status_entity_count']   =  len(STATUS['_status_shots'])
 				STATUS['status_entity_ids']     =  [x['id'] for x in STATUS['_status_shots']]
 
@@ -509,7 +511,7 @@ class StepEntry(sdict):
 		self.__track.append(self)
 
 	def __repr__(self):
-		return "<StepEntry for '%s' at %s>" % (self.__class__.__name__, self.step, hex(id(self)))
+		return "<%s for '%s' at %s>" % (self.__class__.__name__, self._step, hex(id(self)))
 
 	def to_dict(self):
 		data = self.__dict__.copy()
