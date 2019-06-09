@@ -35,11 +35,11 @@ class InfoPanel(QtGui.QWidget):
 
 		from qshot.qt.mediaviewer.vlc import gui
 		self.vlcWidget = app18.gui.vlc_widget(self)
-		self.webView = WebViewPanel(self)
 
+		self.infoTabs = WebViewPanel(self, objectName+'/InfoTabs', parentPageType)
 		self.splitter.addWidget(self.vlcWidget)
-		self.splitter.addWidget(self.webView)
 		print 'BUILT MOVIEPANEL IN', round(time.time()-tm, 3)
+		self.splitter.addWidget(self.infoTabs)
 
 	def showEvent(self, event):
 		if qshot.config.DESTROY_VLC:
@@ -93,8 +93,8 @@ class InfoPanel(QtGui.QWidget):
 		else:
 			entity = None
 
-		if entity['entity_type']!='Movie':
-			self.webView.load(entity, notes)
+		#if entity['entity_type']!='Movie':
+		self.infoTabs.load(entity, notes)
 		if entity:
 			movie = self.getMovie(entity)
 			self.vlcWidget.openFile(movie)
@@ -106,7 +106,7 @@ class InfoPanel(QtGui.QWidget):
 			self.vlcWidget.openFile('')
 		if hasattr(self, 'noteApp18'):
 			self.noteApp18.clear_context(refresh_gui=False)
-		self.webView.webView.loadInfoPanel(None)
+		self.infoTabs.load(None)
 
 	def getMovie(self, entity):
 		if entity['entity_type']=='Movie':
@@ -134,10 +134,10 @@ class InfoPanel(QtGui.QWidget):
 		return qsettings.value('widgets///'+self.objectName(), {})
 
 
-class WebViewPanel(QtGui.QWidget): # removed in 2.7 branch
-	def __init__(self, parent):
+class WebViewPanel(QtGui.QTabWidget): # removed in 2.7 branch
+	def __init__(self, parent, objectName, parentPageType):
 		super(WebViewPanel, self).__init__(parent)
-		#self.app18 = qshot.connect_app2018(self, app)
+		self.setObjectName(objectName)
 		self.newNoteWidget = None
 
 		# Extra noteBox. Ugly hack from Qshot 2.7 - probably deprecate
@@ -201,9 +201,10 @@ if qshot.qt._PYSIDE2:
 else:
 	webview = QtWebKit.QWebView
 
-class MovieView(webview):
+
+class ActivityView(webview):
 	def __init__(self, parent=None, config_page=None):
-		super(MovieView, self).__init__(parent)
+		super(ActivityView, self).__init__(parent)
 		self.config_page = config_page
 		self._webView_current_size = (0,0)
 
@@ -212,86 +213,79 @@ class MovieView(webview):
 		self.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOn)
 		self.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
 
-	def loadInfoPanel(self, entity, notes=None):
-		app = qshot.core.get_app_from_parent(self)
-		page = app.page() # fuckit 2.7.2
-		entities = page.selectedEntities()
+	def loadInfoPanel(self, entities, page, notes=None):
+		html = [('<body style="color:rgb(230,230,230);'
+	             'font-family:arial; font-size:12px">')]
+		#if entities and entities[0]:
+		#	#self._setSelectionSummary(page)
+		#	self.webView.setHtml('\n'.join(html))
+		#else:
+		html.extend(
+		    self._getHtml(entities, page, notes))
+		html.append('</body>')
+		self.webView.setHtml('\n'.join(html))
+
+	def _getHtml(self, entities, page, notes):
+		html = self.getSelectionSummary(page)
 		if not entities or not entities[0]:
-			#self._setSelectionSummary(page)
-			html = [('<body style="color:rgb(230,230,230);'
-			         'font-family:arial; font-size:12px">')]
-			html.extend(
-				self.getSelectionSummary(page))
-			self.webView.setHtml('\n'.join(html))
-			return
+			return html
 
 		entity = entities[0]
-		if entity and ['entity_type']=='Movie':
-			self.loadMovieInfo(entity)
+		if notes and len(entities)==1:
+			note_html = self._getNotesHtml(notes)
 		else:
-			if notes and len(entities)==1:
-				note_html = []
-				#if notes:
-				notes = [x for x in notes if not x['closed']]
-				closed = [x for x in notes if x['closed']]
-				for note in notes:
-##					typeIcon = {'sticky': qicons.qshot.sticky.url,
-##					            'comment': qicons.qshot.info.url,
-##					            'todo': qicons.qshot.todo.url}
-					stepConfig = config_tasks.STEPS.get(note['step'])
-					if stepConfig and stepConfig.icon:
-						icon = '<IMG SRC="%s">' % stepConfig.icon.url
-					else:
-						icon = '<IMG SRC="%s">' % qicons.shotgun.Task.url
+			note_html = ''
+		# -----------------------------------------------------------------
+		if len(entities)==1:
+			import qshot.apps.activity.activity_html as activity_html
+			activity_html = activity_html.html(entity['entity_type'], [entity], page) # Hack @40923: Pass page so we can do all the statistics/info stuff
+		else:
+			activity_html = ''
 
-					if note['author']:
-						author = note['author'].encode('ascii', 'xmlcharrefreplace')
-					else:
-						author = 'Unknown Author'
-					note_html.append(('{icon} <font color=lightgreen><b>{subject}</b>'
-						              ' </font><font color=lightgrey>{author} ({date}) </font>')
-						             .format(icon = icon,
-						                     subject = ((note['subject'] or note['content'][:100])\
-						                                .encode('ascii', 'xmlcharrefreplace')),
-						                     author = author,
-						                     date = note['created_at'].strftime('%b %d')))
-				if closed:
-					note_html.append('%i closed notes' % len(closed))
-##						note_html.append('<hr style="border-color: rgb(55,55,55);'
-##					                     'border-top: 1px dashed #8c8b8b; margin-top:15px">')
-##				note_html.append('<div style="font-size:14px;'
-##				                 'font-weight:bold; margin-bottom:5px">Activity:</div>')
+		if note_html:
+			note_html = '<br>'.join(note_html)
+			html.extend([
+		        '<span style="font-size:14px;font-weight:bold;">Notes:</span>',
+		        '<div style="padding:10px">%s</div>' % note_html,
+		        ('<hr style="border-color: rgb(55,55,55);'
+		         'border-top: 1px dashed #8c8b8b; margin-top:5px; margin-bottom:15px">')])
+
+		if activity_html:# and self.fuckDolly:
+			html.append('<div style="padding:10px">%s</div>' % activity_html)
+
+		return html
+
+	def _getNotesHtml(self, notes):
+		note_html = []
+		#if notes:
+		notes = [x for x in notes if not x['closed']]
+		closed = [x for x in notes if x['closed']]
+		for note in notes:
+			##typeIcon = {'sticky': qicons.qshot.sticky.url,
+			##            'comment': qicons.qshot.info.url,
+			##            'todo': qicons.qshot.todo.url}
+			stepConfig = config_tasks.STEPS.get(note['step'])
+			if stepConfig and stepConfig.icon:
+				icon = '<IMG SRC="%s">' % stepConfig.icon.url
 			else:
-				note_html = ''
-			# -----------------------------------------------------------------
-			if len(entities)==1:
-				import qshot.apps.activity.activity_html as activity_html
-				activity_html = activity_html.html(entity['entity_type'], [entity], page) # Hack @40923: Pass page so we can do all the statistics/info stuff
+				icon = '<IMG SRC="%s">' % qicons.shotgun.Task.url
+
+			if note['author']:
+				author = note['author'].encode('ascii', 'xmlcharrefreplace')
 			else:
-				activity_html = ''
+				author = 'Unknown Author'
+			note_html.append(('{icon} <font color=lightgreen><b>{subject}</b>'
+		                      ' </font><font color=lightgrey>{author} ({date}) </font>')
+		                     .format(icon = icon,
+		                             subject = ((note['subject'] or note['content'][:100])\
+		                                        .encode('ascii', 'xmlcharrefreplace')),
+		                             author = author,
+		                             date = note['created_at'].strftime('%b %d')))
+		if closed:
+			note_html.append('%i closed notes' % len(closed))
+		return note_html
 
-			html = ['<body style="color:rgb(230,230,230); font-family:arial; font-size:12px">']
-			html.extend(
-			    self.getSelectionSummary(page))
-
-			html.append(('<hr style="border-color: rgb(55,55,55);'
-			             'border-top: 1px dashed #8c8b8b; margin-top:5px; margin-bottom:15px">'))
-
-			if note_html:
-				note_html = '<br>'.join(note_html)
-				html.extend([
-				    '<span style="font-size:14px;font-weight:bold;">Notes:</span>',
-				    '<div style="padding:10px">%s</div>' % note_html,
-				    ('<hr style="border-color: rgb(55,55,55);'
-				     'border-top: 1px dashed #8c8b8b; margin-top:5px; margin-bottom:15px">')])
-
-			if activity_html:
-				html.extend(['<span style="font-size:14px;font-weight:bold;">Activity:</span>',
-			             '<div style="padding:10px">%s</div>' % activity_html])
-
-			self.webView.setHtml('\n'.join(html))
-
-	def getSelectionSummary(self, page):
+	def getSelectionSummary(self, page, taskInfo=False):
 		import qshot.gui.info as info
 		html = []
 		hack = info.StatusBarInfo(page.page_type, page.ENTITY_LIST2,
@@ -302,27 +296,21 @@ class MovieView(webview):
 		if len(text)==2:
 			html.append('<br>%s<br><br>' % text[1])
 
-		html.extend(hack.selectedTaskInfo())
+		if taskInfo:
+			html.extend(hack.selectedTaskInfo())
 		return html
 
-##	def _setSelectionSummary(self, page):
-##		"""Show *only* selection/tasks summary, not Activity"""
-##		html = ['<body style="color:rgb(230,230,230); font-family:arial; font-size:12px">']
-##		html.extend(
-##		    self.getSelectionSummary(page))
-##		self.webView.setHtml('\n'.join(html))
 
-	def loadMovieInfo(self):
+
+class MovieInfoView(ActivityView):
+	def _getHtml(self, entities, *xx):
+		return self.loadMovieInfo(entities[0])
+
+	def loadMovieInfo(self, entity):
 		if not entity \
 		   or (entity['entity_type']=='Movie' and not entity['path_base'])\
 		   or (entity['entity_type']=='Cut' and not entity['movie']):
-			self.setHtml('')
-			return
-
-		if entity['entity_type']=='Task' and entity['projectname'] != 'odd':
-			self.webView.setHtml('<font color=lightgrey>This only works on odd for now, sorry</font>')
-			self.webView.show()
-			return
+			return []
 
 		width, height, resized = self._resize_thumb_webview(parent_widget=None)
 		if entity['entity_type']=='Movie':
@@ -386,8 +374,9 @@ class MovieView(webview):
 		    {video_info}
 	        </body></html>""".format(**args)
 		self._current_quicktime = movie_path # wheres this supposed to be set?
-		self.webView.setHtml(html)
-		self.webView.show()
+		#self.webView.setHtml(html)
+		#self.webView.show()
+		return [html]
 
 	def _video_info_table(self, entity):
 		if entity['entity_type'] in('Cut','Task'):
@@ -462,3 +451,16 @@ class MovieView(webview):
 		if any([x is None for x in (width, height, resized)]):
 			return 0,0,0
 		return width, height, resized
+
+
+class StatusView(ActivityView):
+	def _getHtml(self, entities, page, notes):
+		##if not entities or not entities[0]:
+		#html = [('<body style="color:rgb(230,230,230);'
+	    #         'font-family:arial; font-size:12px">')]
+		#html.extend(
+	    #    self.getSelectionSummary(page))
+		#html.append('</body>')
+		#self.webView.setHtml('\n'.join(html))
+		#return
+		return self.getSelectionSummary(page, taskInfo=True)
