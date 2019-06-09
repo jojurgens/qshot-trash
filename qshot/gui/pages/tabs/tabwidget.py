@@ -24,7 +24,7 @@ class LazyWidget(__LazyWidgetBase):
 
 	def showEvent(self, event):
 		self._log.debug('')
-		if not self._built and self.height() > 100: # and parent stackedlayaout lalala
+		if not self._built and self.isVisibleEnough():
 			self.build()
 		try:
 			super(LazyWidget, self).showEvent(event)
@@ -32,15 +32,14 @@ class LazyWidget(__LazyWidgetBase):
 			warnings.warn(repr(err))
 			self._log.debug(repr(err))
 
-	def isVisibleEnough(self):
+	def isVisibleEnough(self, minimumSize=100):
 		if not self.isVisible():
 			return False
-		return not (self.width() < 40 or self.height() < 40)
+		return (self.width() > minimumSize and self.height() > minimumSize) # (self.width(), self.height(), minimumSize)
 
 	def resizeEvent(self, event):
 		super(LazyWidget, self).resizeEvent(event)
-		if self.isVisibleEnough() \
-		   and not self._built and self.height() > 100: # and parent stackedlayaout lalala
+		if self.isVisibleEnough() and not self._built:
 			self.build()
 
 	def build(self):
