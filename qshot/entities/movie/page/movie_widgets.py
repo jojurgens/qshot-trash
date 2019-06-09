@@ -10,12 +10,13 @@ import qshot.config.tasks as config_tasks
 import qshot.projectpaths.projectpaths as prp
 
 
-class MoviePanel(QtGui.QWidget):
-	def __init__(self, parent, app18, noteApp18=None, objectName='MoviePanel', **swallow):
-		super(MoviePanel, self).__init__(parent)
+class InfoPanel(QtGui.QWidget):
+	def __init__(self, parent, app18, noteApp18=None, objectName='InfoPanel',
+	             parentPageType='', **swallow):
+		super(InfoPanel, self).__init__(parent)
 		assert parent is not None
 		if swallow:
-			warnings.warn('Unknown arguments to MoviePanel: %s' % swallow)
+			warnings.warn('Unknown arguments to InfoPanel: %s' % swallow)
 
 		self._shown = False
 		tm = time.time()
@@ -54,7 +55,7 @@ class MoviePanel(QtGui.QWidget):
 				self._vlcHeight = height - 150
 			self.splitter.setSizes([self._vlcHeight,
 			                        height-self._vlcHeight])
-		super(MoviePanel, self).showEvent(event)
+		super(InfoPanel, self).showEvent(event)
 
 	def hideEvent(self, event):
 		if self.vlcWidget:
@@ -64,7 +65,7 @@ class MoviePanel(QtGui.QWidget):
 		elif self.vlcWidget in self.splitter.children():
 			self.vlcWidget.openFile('')
 			self.vlcWidget.hide()
-		super(MoviePanel, self).hideEvent(event)
+		super(InfoPanel, self).hideEvent(event)
 
 	def destroyVlcWidget(self):
 		"""
