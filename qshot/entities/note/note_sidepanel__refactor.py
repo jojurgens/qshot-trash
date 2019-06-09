@@ -1,4 +1,8 @@
 # -*- coding: utf-8-*-
+
+# 2019-06-09: Deleted tiny NoteBox - used by InfoPanel in Qshot 2.x
+# Last seen in 1a09956c64cd822b8152c242dde76ebfe07122d1
+
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicon
@@ -131,98 +135,6 @@ class NewNoteBox(QtGui.QFrame):
 
 		note_edit = self.parent().parent()
 		note_edit.set_create_note_mode('')
-
-# Tiny NoteBox. Used by InfoPanel in Qshot 2.7. Not implemented in 3.0 yet:
-'''
-import qshot.qt.qtwidgets as qtw
-from qshot.entities.note.widgets import NoteStepCombo
-class NewNoteBox2(NewNoteBox):
-	_buttonStyle = ("QPushButton {\n"
-	                "     border: 1px solid rgb(54,54,54);\n"
-	                "     border-radius: 6px;\n"
-	                "     background-color: rgb(77,77,77);\n"
-	                " }\n"
-	                " QPushButton:hover {background-color:  rgb(99,99,99);}\n"
-	                " QPushButton:pressed {background-color: rgb(121,121,121);}")
-	def buildWidget(self):
-		super(NewNoteBox2, self).buildWidget()
-
-		self.buttonLayout = QtGui.QHBoxLayout()
-		self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-		                                            QtGui.QSizePolicy.Minimum))
-		self.mainLayout.addLayout(self.buttonLayout)
-
-		self.nb2_stepCombo = self.combo_step = NoteStepCombo(self)
-		self.nb2_stepCombo.view().setMinimumWidth(100)
-		self.nb2_stepCombo.hide()
-		self.buttonLayout.addWidget(self.nb2_stepCombo)
-
-		self.nb2_saveButton = qtw.PushButton(self, text='Save', flat=False,
-		                                     clicked=self.save,
-		                                     checkable=False, checked=False,
-		                                     objectName='saveShitPhuton',
-		                                     fixedSize=(60,25),
-		                                     visible=False,
-		                                     styleSheet=self._buttonStyle,
-		                                     parentLayout=self.buttonLayout)
-		self.nb2_cancelButton = qtw.PushButton(self, text='Cancel', flat=False,
-		                                       clicked=self.reset,
-		                                       checkable=False, checked=False,
-		                                       objectName='saveShitPhuton',
-		                                       visible=False,
-		                                       fixedSize=(60,25),
-		                                       # styleSheet=self._buttonStyle,
-		                                       parentLayout=self.buttonLayout)
-
-	def save(self):
-		self.saveBitch.emit()
-		self.reset()
-
-	def startedEditing(self, *args, **kwargs):
-		super(NewNoteBox2, self).startedEditing(*args, **kwargs)
-		self.setFixedHeight(150)
-		self.setEditingState(True)
-
-	def reset(self, enable=False, caller=None):
-		super(NewNoteBox2, self).reset(enable, caller)
-		if not enable:
-			self.setFixedHeight(self._defaultHeight)
-		self.setEditingState(False)
-
-	def setEditingState(self, state):
-		if hasattr(self, 'nb2_saveButton'):
-			self.nb2_stepCombo.setVisible(state)
-			self.nb2_saveButton.setVisible(state)
-			self.nb2_cancelButton.setVisible(state)
-
-
-	def fillStepCombo(self, entity):
-		"""
-		Duplicate of NoteEditArea.fillStepCombo() - most of this should be moved to
-		the app and handled by signals.
-
-		Populate the StepCombo (the one in the CreateNote form, not EditNote) with
-		the steps for current entitys. Entity steps are project dependent, so the
-		combo will show different steps depending on entity type and project.
-		"""
-		# TODO: Move to app?
-		if not entity:
-			self.nb2_stepCombo.clear()
-			return
-		currentValue = self.nb2_stepCombo.get_value()
-		projectname, entity_type = entity['projectname'], entity['entity_type']
-		link_type = self.NoteApp.context.get_link_type(entity)
-
-		steps = config_tasks.get_steps(link_type, projectname)
-		#self._log.debug('fillStepCombo: %s' % ','.join([x.code for x in steps]))
-
-		currentValue = self.nb2_stepCombo.get_value()
-		self.nb2_stepCombo.add_items(steps, 'name', True)
-
-		if currentValue \
-		   and currentValue['code'] in [st.code for st in steps]:
-			self.nb2_stepCombo.set_value(currentValue['code'])
-'''
 
 
 class NewNoteLineEdit(QtGui.QLineEdit):

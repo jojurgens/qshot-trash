@@ -1,3 +1,5 @@
+# 2019-06-09: Deleted tiny NoteBox - used by InfoPanel in Qshot 2.x
+# Last seen in 1a09956c64cd822b8152c242dde76ebfe07122d1
 import time
 import warnings
 import qshot
@@ -175,34 +177,6 @@ class WebViewPanel(QtGui.QTabWidget): # removed in 2.7 branch
 			self.statusView.loadInfoPanel(entities, page)
 		print 'Load panel:', round(time.time()-tm, 3)
 
-class __noteWidget:
-	# Extra noteBox. Ugly hack from Qshot 2.7 - probably deprecate
-
-	def __init__():
-		import qshot.entities.note.widgets
-		# Pass the NoteApp to NewNoteBox, NOT the main app18!
-		self.newNoteWidget = note.NewNoteBox2(self, noteApp18, None, None)
-		#self.newNoteWidget.setStyleSheet('background:pink')
-		self.newNoteWidget.enterKeyPressed.connect(self.saveNote)
-		self.newNoteWidget.saveBitch.connect(self.saveNote)
-		#self.newNoteWidget._defaultHeight = None
-
-	def load(self, entity, notes=None):
-		self._current = (entity, notes)
-		self.newNoteWidget.reset()
-		self.newNoteWidget.fillStepCombo(entity)
-
-	def saveNote(self):
-		data = {'author':    qshot.LoggedInUser.name.capitalize(),
-		        'link_type': self.noteApp18.context.entity_type,
-		        'link_ids':  self.noteApp18.context['id'],
-		        'subject':   self.newNoteWidget.f_subject.text(),
-		        'content':   self.newNoteWidget.f_content.toPlainText(),
-		        'step':      self.newNoteWidget.nb2_stepCombo.get_value()
-		        }
-		self.noteApp18.SAVE(**data)
-		self.load(self._current[0], self.noteApp18.context.notes)
-
 if qshot.qt._PYSIDE2:
 	# Seems
 	# 	from PySide2.QtWebEngineWidgets import QWebEngineView
@@ -240,59 +214,16 @@ class ActivityView(webview):
 			return html
 
 		entity = entities[0]
-		if notes and len(entities)==1:
-			note_html = self._getNotesHtml(notes)
-		else:
-			note_html = ''
-		# -----------------------------------------------------------------
 		if len(entities)==1:
 			import qshot.apps.activity.activity_html as activity_html
 			activity_html = activity_html.html(entity['entity_type'], [entity], page) # Hack @40923: Pass page so we can do all the statistics/info stuff
 		else:
 			activity_html = ''
 
-		if note_html:
-			note_html = '<br>'.join(note_html)
-			html.extend([
-		        '<span style="font-size:14px;font-weight:bold;">Notes:</span>',
-		        '<div style="padding:10px">%s</div>' % note_html,
-		        ('<hr style="border-color: rgb(55,55,55);'
-		         'border-top: 1px dashed #8c8b8b; margin-top:5px; margin-bottom:15px">')])
-
 		if activity_html:# and self.fuckDolly:
 			html.append('<div style="padding:10px">%s</div>' % activity_html)
 
 		return html
-
-	def _getNotesHtml(self, notes):
-		note_html = []
-		#if notes:
-		notes = [x for x in notes if not x['closed']]
-		closed = [x for x in notes if x['closed']]
-		for note in notes:
-			##typeIcon = {'sticky': qicons.qshot.sticky.url,
-			##            'comment': qicons.qshot.info.url,
-			##            'todo': qicons.qshot.todo.url}
-			stepConfig = config_tasks.STEPS.get(note['step'])
-			if stepConfig and stepConfig.icon:
-				icon = '<IMG SRC="%s">' % stepConfig.icon.url
-			else:
-				icon = '<IMG SRC="%s">' % qicons.shotgun.Task.url
-
-			if note['author']:
-				author = note['author'].encode('ascii', 'xmlcharrefreplace')
-			else:
-				author = 'Unknown Author'
-			note_html.append(('{icon} <font color=lightgreen><b>{subject}</b>'
-		                      ' </font><font color=lightgrey>{author} ({date}) </font>')
-		                     .format(icon = icon,
-		                             subject = ((note['subject'] or note['content'][:100])\
-		                                        .encode('ascii', 'xmlcharrefreplace')),
-		                             author = author,
-		                             date = note['created_at'].strftime('%b %d')))
-		if closed:
-			note_html.append('%i closed notes' % len(closed))
-		return note_html
 
 	def getSelectionSummary(self, page, taskInfo=False):
 		import qshot.gui.info as info
