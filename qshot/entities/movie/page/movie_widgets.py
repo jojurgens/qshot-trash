@@ -140,32 +140,46 @@ class WebViewPanel(QtGui.QWidget): # removed in 2.7 branch
 		self.newNoteWidget = None
 
 		# Extra noteBox. Ugly hack from Qshot 2.7 - probably deprecate
-##		# Pass the NoteApp to NewNoteBox, NOT the main app18!
-##		self.newNoteWidget = note.NewNoteBox2(self, noteApp18, None, None)
-##		#self.newNoteWidget.setStyleSheet('background:pink')
-##		self.newNoteWidget.enterKeyPressed.connect(self.saveNote)
-##		self.newNoteWidget.saveBitch.connect(self.saveNote)
-##		#self.newNoteWidget._defaultHeight = None
-
-		self.webView = MovieView(self)
-
-		self.mainLayout = QtGui.QVBoxLayout(self)
-##		self.mainLayout.addWidget(self.newNoteWidget)
-		self.mainLayout.addWidget(self.webView)
+		### Pass the NoteApp to NewNoteBox, NOT the main app18!
+		##self.newNoteWidget = note.NewNoteBox2(self, noteApp18, None, None)
+		###self.newNoteWidget.setStyleSheet('background:pink')
+		##self.newNoteWidget.enterKeyPressed.connect(self.saveNote)
+		##self.newNoteWidget.saveBitch.connect(self.saveNote)
+		###self.newNoteWidget._defaultHeight = None
+		if parentPageType=='Movie':
+			self.activityView = MovieInfoView(self, objectName+'/movieInfoView')
+			self.statusView = None
+			self.addTab(self.activityView, ' Info ')
+		else:
+			self.activityView = ActivityView(self, objectName+'/activityView')
+			self.statusView = StatusView(self, objectName+'/statusView')
 
 ##	@property
 ##	def noteApp18(self):
 ##		# Very hacky way of getting hold of the Note App for the parent page.
 ##		# Fix later - we just need this to work NOW
-##		return self.app18.page().notePanel().NoteApp
+			self.addTab(self.activityView, ' Activities ')
+			self.addTab(self.statusView, ' Summary ')
 
 	def load(self, entity, notes=None):
 		self._current = (entity, notes)
 		if self.newNoteWidget:
 			self.newNoteWidget.reset()
 			self.newNoteWidget.fillStepCombo(entity)
+		if entity is None:
+			self.activityView.setHtml('')
+			if self.statusView:
+				self.statusView.setHtml('')
+			return
+
+		app = qshot.core.get_app_from_parent(self)
+		page = app.page() # fuckit 2.7.2
+		entities = page.selectedEntities()
+
 		tm = time.time()
-		self.webView.loadInfoPanel(entity, notes)
+		self.activityView.loadInfoPanel(entities, page, notes)
+		if self.statusView:
+			self.statusView.loadInfoPanel(entities, page)
 		print 'Load panel:', round(time.time()-tm, 3)
 
 	def saveNote(self):
