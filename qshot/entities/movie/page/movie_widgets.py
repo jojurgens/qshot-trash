@@ -321,55 +321,24 @@ class MovieInfoView(ActivityView):
 		   or (entity['entity_type']=='Cut' and not entity['movie']):
 			return []
 
-		width, height, resized = self._resize_thumb_webview(parent_widget=None)
 		if entity['entity_type']=='Movie':
 			movie_path = entity['path_base']
-		elif entity['entity_type']=='Task':
-			if entity['projectname'] == 'odd':
-				import qshot.projectpaths.projectpaths_new as prpnew
-				ppaths = prpnew.ProjectPaths(entity['projectname'],
-				                             entity['code'][:6],
-				                             entity['code'][:13], # ok
-				                             step=entity['step'])
-				movie_path = ppaths.movie_shot
-
 		else:
 			movie_path = entity['movie']
-
-
 
 		data = ['<table style="font-size:11px; color:rgb(200,200,200);">']
 
 		video_info = self._video_info_table(entity)
-
 		args = {
-		    'movie_path': movie_path,
 		    'movie_dir': Path(movie_path).parent,
 		    'movie_name': Path(movie_path).name,
 		    'loop': 0,
 		    'volume': 50,
 		    'autoplay': 0,
-		    'width': width-20,
-		    'aspect': float(width-20)/height if width and height else 0,
-		    'height': height,
 		    'starttime': '',
 		    'video_info': '\n'.join(video_info),
 		}
 
-##	        <!--<embed src="file:///{movie_path}"
-##	               width="{width}" height="{height}"
-##	               scale=tofit
-##	               controller=true
-##	               loop={loop}
-##	               {starttime}
-##	               volume={volume}
-##	               showlogo=false
-##	               margin=0
-##	               padding=0
-##	               BGCOLOR = #444444
-##	               autoplay={autoplay}></embed>
-##		    <br>
-##		    <br>-->
 		html = """
 	        <body bgcolor="#444444"
 		          style="font-size:small; color:rgb(200,200,200); font-family:arial"
@@ -377,14 +346,10 @@ class MovieInfoView(ActivityView):
 		    <b style="font-size:normal; color:white">{movie_name}</b>
 		    <br>
 		    {movie_dir}
-		    <!--{width} {height} {aspect}-->
 		    <br>
 		    <br>
 		    {video_info}
 	        </body></html>""".format(**args)
-		self._current_quicktime = movie_path # wheres this supposed to be set?
-		#self.webView.setHtml(html)
-		#self.webView.show()
 		return [html]
 
 	def _video_info_table(self, entity):
@@ -397,79 +362,16 @@ class MovieInfoView(ActivityView):
 
 		first_rows = ('Width;Height;Display aspect ratio;Duration;Frame rate;Compression mode;'
 	                  'Format;Overall bit rate;Sampling rate;File size').split(';')
-		skip = 'Language;Title;Complete name;Scan type;Bit depth;'.split(';')
 
 		for k in first_rows:
 			if k in entity.get('info', {}):
 				info.append('<tr><td align=right width=150px><b>%s:</b> </td><td> %s</td></tr>' \
 			                % (k,entity['info'][k]))
 		info.append('<tr><td><br></b> </td><td></td></tr>')
-
-##		for k in sorted(entity['info'].keys()):
-##			if k not in first_rows and k not in skip:
-##				info.append('<tr><td align=right><b>%s:</b> </td><td> %s</td></tr>' \
-##				            % (k,entity['info'][k]))
 		info.append('</table>')
 		return info
 
 
-##	def get_preview_area_size(self):
-##		size = self.config_page['config_global'].playback['quicktime']
-##		if size.get('size_tiny')==True:
-##			return 'tiny'
-##		elif size.get('size_small')==True:
-##			return 'tiny'
-##		return 'auto'
-
-	def _resize_thumb_webview(self, parent_widget, size='auto'):
-		#LOG('')
-
-		if size=='tiny':
-			width,height = 240, int(240/1.777777)
-		else:
-			container_widget = self.parent()#.gui.mainFrame_right
-			#container_widget = self
-			rect = container_widget.visibleRegion().boundingRect()
-			parent_w, parent_h = rect.width(), rect.height()
-			if parent_w == 0 or parent_w == 0:
-				print 'WIDGET SIZE IS 0x0. ABORT, DAMNIT'
-				return 0,0,0
-
-			width = parent_w - 20 # is scrollbar visible
-			if width > 720:
-				width = 720
-			height = int(width/1.7777)
-	##		self.gui.debugLabel.setText('%s %s / %s %s - %s' \
-	##		                            % (width, height, parent_w, parent_h, resized ))
-
-		w,h = 12,12
-
-		resized = False
-##		if (width, height) != self._webView_current_size:
-##			#self.setMinimumHeight(height+20)
-##			#self.setMaximumHeight(height+20)
-##			self.webView.setMinimumWidth(width)
-##			self.webView.setMaximumWidth(width)
-##
-####			self.webView.setMinimumSize(QtCore.QSize(width+w, height+h))
-####			self.webView.setMaximumSize(QtCore.QSize(height, height+h))
-##			resized = True
-##			self._webView_current_size = (width, height)
-
-		#print 'web ',width, height
-		if any([x is None for x in (width, height, resized)]):
-			return 0,0,0
-		return width, height, resized
-
-
 class StatusView(ActivityView):
 	def _getHtml(self, entities, page, notes):
-		##if not entities or not entities[0]:
-		#html = [('<body style="color:rgb(230,230,230);'
-	    #         'font-family:arial; font-size:12px">')]
-		#html.extend(
-	    #    self.getSelectionSummary(page))
-		#html.append('</body>')
-		#self.webView.setHtml('\n'.join(html))
-		#return
 		return self.getSelectionSummary(page, taskInfo=True)
