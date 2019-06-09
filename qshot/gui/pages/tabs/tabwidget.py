@@ -105,17 +105,16 @@ class EntityTabWidget(__EntityTabWidgetBase):
 
 		self._DICT = self.__dict__
 		self.config_page = SUBTAB_ARGS.pop('config_page')
-		self._WIDGETNAMEX = self.config_page['objectName2018'] + '/SubTabs'
 		self._side = side
 		self.app18 = qshot.core.connect_to_app2(self, APPX, 'EntityTabWidget')
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
 
 		if _SPLITTABWIDGET:
-			super(EntityTabWidget, self).__init__(parent, objectName=self._WIDGETNAMEX)
+			super(EntityTabWidget, self).__init__(parent)
 		else:
 			super(EntityTabWidget, self).__init__(parent)
 
-		QtGui.setObjectName2018(self, self._WIDGETNAMEX)
+		QtGui.setObjectName2018(self, self.config_page['objectName2018'] + '/SubTabs')
 		if _SPLITTABWIDGET:
 			self.splitTabCurrentChanged.connect(self._splitTabCurrentChanged)
 			self.tab_window_changed.connect(self._tab_window_changed)
@@ -223,6 +222,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			import tabpanels
 
 			if getattr(class_, '_tabRefactor', False):
+				##qshot.RAISE_HELL('old school tab')
 				tabpanels.GalleryPanel
 				tabpanels.PagePanel.__init__
 				ARGS = {
@@ -406,15 +406,14 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				continue
 
 			tab._lastLoadArgs = self._lastLoadArgs
-			tabName = getattr(tab, '_widget_namex', tab.objectName())
 
 			self.setEnabled(True)
 			page_type = self.SUBTAB_ARGS['page_type']
 
-			if TABNAMES.explore in tabName :
+			if TABNAMES.explore in tab.objectName() :
 				DO_LOAD(tab.loadPanel, page_type=page_type, what='', parentPageData=data)
 
-			elif page_type=='Task' and tabName=='Version':
+			elif page_type=='Task' and tab.objectName()=='Version':
 				# Task > Version
 				steps    = list(set([d['step'] for d in loadData]))
 				shot_ids = list(set([d['shot_id'] for d in loadData]))
