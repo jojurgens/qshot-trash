@@ -1,11 +1,14 @@
 # 2019-06-09: Deleted tiny NoteBox - used by InfoPanel in Qshot 2.x
 # Last seen in 1a09956c64cd822b8152c242dde76ebfe07122d1
+
 import time
 import warnings
+import logging
 import qshot
 from qshot import Path
 import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt, QtWebKit
+import qshot.qt.qtwidgets2 as qtw
 import qshot.icons2 as qicons
 from qshot.qt.widgets.stateful import _SplitterWithCustomHandle
 import qshot.config.tasks as config_tasks
@@ -13,6 +16,8 @@ import qshot.projectpaths.projectpaths as prp
 
 
 class InfoPanel(QtGui.QWidget):
+	_log = logging.getLogger(__name__+'.InfoPanel')
+
 	def __init__(self, parent, app18, noteApp18=None, objectName='InfoPanel',
 	             parentPageType='', **swallow):
 		super(InfoPanel, self).__init__(parent)
@@ -40,8 +45,8 @@ class InfoPanel(QtGui.QWidget):
 
 		self.infoTabs = WebViewPanel(self, objectName+'/InfoTabs', parentPageType)
 		self.splitter.addWidget(self.vlcWidget)
-		print 'BUILT MOVIEPANEL IN', round(time.time()-tm, 3)
 		self.splitter.addWidget(self.infoTabs)
+		self._log.debug('Built InfoPanel in {:.2f} seconds'.format(time.time()-tm))
 
 	def showEvent(self, event):
 		if qshot.config.DESTROY_VLC:
@@ -83,7 +88,6 @@ class InfoPanel(QtGui.QWidget):
 				self.vlcWidget.deleteLater()
 			self.vlcWidget =  None
 
-
 	def loadPanel(self, parentPageData, notes=None, secretArg=''):
 		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		if parentPageData:
@@ -96,7 +100,7 @@ class InfoPanel(QtGui.QWidget):
 			entity = None
 
 		#if entity['entity_type']!='Movie':
-		self.infoTabs.load(entity, notes)
+		self.infoTabs.load(entity)
 		if entity:
 			movie = self.getMovie(entity)
 			self.vlcWidget.openFile(movie)
@@ -140,7 +144,7 @@ class WebViewPanel(QtGui.QTabWidget): # removed in 2.7 branch
 	def __init__(self, parent, objectName, parentPageType):
 		super(WebViewPanel, self).__init__(parent)
 		self.setObjectName(objectName)
-		self.newNoteWidget = None
+
 		if parentPageType=='Movie':
 			self.activityView = MovieInfoView(self, objectName+'/movieInfoView')
 			self.statusView = None
@@ -149,18 +153,10 @@ class WebViewPanel(QtGui.QTabWidget): # removed in 2.7 branch
 			self.activityView = ActivityView(self, objectName+'/activityView')
 			self.statusView = StatusView(self, objectName+'/statusView')
 
-##	@property
-##	def noteApp18(self):
-##		# Very hacky way of getting hold of the Note App for the parent page.
-##		# Fix later - we just need this to work NOW
 			self.addTab(self.activityView, ' Activities ')
 			self.addTab(self.statusView, ' Summary ')
 
-	def load(self, entity, notes=None):
-		self._current = (entity, notes)
-		if self.newNoteWidget:
-			self.newNoteWidget.reset()
-			self.newNoteWidget.fillStepCombo(entity)
+	def load(self, entity):
 		if entity is None:
 			self.activityView.setHtml('')
 			if self.statusView:
@@ -172,7 +168,7 @@ class WebViewPanel(QtGui.QTabWidget): # removed in 2.7 branch
 		entities = page.selectedEntities()
 
 		tm = time.time()
-		self.activityView.loadInfoPanel(entities, page, notes)
+		self.activityView.loadInfoPanel(entities, page)
 		if self.statusView:
 			self.statusView.loadInfoPanel(entities, page)
 		print 'Load panel:', round(time.time()-tm, 3)
@@ -186,6 +182,8 @@ else:
 
 
 class ActivityView(webview):
+	_log = logging.getLogger(__name__+'.ActivityView')
+
 	def __init__(self, parent=None, config_page=None):
 		super(ActivityView, self).__init__(parent)
 		self.config_page = config_page
@@ -196,19 +194,16 @@ class ActivityView(webview):
 		self.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOn)
 		self.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
 
-	def loadInfoPanel(self, entities, page, notes=None):
+	def loadInfoPanel(self, entities, page):
+		self._log.nag('')
 		html = [('<body style="color:rgb(230,230,230);'
 	             'font-family:arial; font-size:12px">')]
-		#if entities and entities[0]:
-		#	#self._setSelectionSummary(page)
-		#	self.webView.setHtml('\n'.join(html))
-		#else:
 		html.extend(
-		    self._getHtml(entities, page, notes))
+		    self._getHtml(entities, page))
 		html.append('</body>')
 		self.webView.setHtml('\n'.join(html))
 
-	def _getHtml(self, entities, page, notes):
+	def _getHtml(self, entities, page):
 		html = self.getSelectionSummary(page)
 		if not entities or not entities[0]:
 			return html
@@ -216,11 +211,8 @@ class ActivityView(webview):
 		entity = entities[0]
 		if len(entities)==1:
 			import qshot.apps.activity.activity_html as activity_html
-			activity_html = activity_html.html(entity['entity_type'], [entity], page) # Hack @40923: Pass page so we can do all the statistics/info stuff
-		else:
-			activity_html = ''
-
-		if activity_html:# and self.fuckDolly:
+			# Hack @40923: Pass page so we can do all the statistics/info stuff
+			activity_html = activity_html.html(entity['entity_type'], [entity], page)
 			html.append('<div style="padding:10px">%s</div>' % activity_html)
 
 		return html
@@ -241,9 +233,10 @@ class ActivityView(webview):
 		return html
 
 
-
 class MovieInfoView(ActivityView):
-	def _getHtml(self, entities, *xx):
+	_log = logging.getLogger(__name__+'.MovieInfoView')
+
+	def _getHtml(self, entities, page):
 		return self.loadMovieInfo(entities[0])
 
 	def loadMovieInfo(self, entity):
@@ -304,5 +297,6 @@ class MovieInfoView(ActivityView):
 
 
 class StatusView(ActivityView):
-	def _getHtml(self, entities, page, notes):
+	_log = logging.getLogger(__name__+'.StatusView')
+	def _getHtml(self, entities, page):
 		return self.getSelectionSummary(page, taskInfo=True)
