@@ -132,6 +132,8 @@ class NewNoteBox(QtGui.QFrame):
 		note_edit = self.parent().parent()
 		note_edit.set_create_note_mode('')
 
+# Tiny NoteBox. Used by InfoPanel in Qshot 2.7. Not implemented in 3.0 yet:
+'''
 import qshot.qt.qtwidgets as qtw
 from qshot.entities.note.widgets import NoteStepCombo
 class NewNoteBox2(NewNoteBox):
@@ -220,7 +222,7 @@ class NewNoteBox2(NewNoteBox):
 		if currentValue \
 		   and currentValue['code'] in [st.code for st in steps]:
 			self.nb2_stepCombo.set_value(currentValue['code'])
-
+'''
 
 
 class NewNoteLineEdit(QtGui.QLineEdit):

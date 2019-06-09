@@ -138,15 +138,7 @@ class WebViewPanel(QtGui.QTabWidget): # removed in 2.7 branch
 	def __init__(self, parent, objectName, parentPageType):
 		super(WebViewPanel, self).__init__(parent)
 		self.setObjectName(objectName)
-		self.newNoteWidget = None
 
-		# Extra noteBox. Ugly hack from Qshot 2.7 - probably deprecate
-		### Pass the NoteApp to NewNoteBox, NOT the main app18!
-		##self.newNoteWidget = note.NewNoteBox2(self, noteApp18, None, None)
-		###self.newNoteWidget.setStyleSheet('background:pink')
-		##self.newNoteWidget.enterKeyPressed.connect(self.saveNote)
-		##self.newNoteWidget.saveBitch.connect(self.saveNote)
-		###self.newNoteWidget._defaultHeight = None
 		if parentPageType=='Movie':
 			self.activityView = MovieInfoView(self, objectName+'/movieInfoView')
 			self.statusView = None
@@ -182,6 +174,23 @@ class WebViewPanel(QtGui.QTabWidget): # removed in 2.7 branch
 		if self.statusView:
 			self.statusView.loadInfoPanel(entities, page)
 		print 'Load panel:', round(time.time()-tm, 3)
+
+class __noteWidget:
+	# Extra noteBox. Ugly hack from Qshot 2.7 - probably deprecate
+
+	def __init__():
+		import qshot.entities.note.widgets
+		# Pass the NoteApp to NewNoteBox, NOT the main app18!
+		self.newNoteWidget = note.NewNoteBox2(self, noteApp18, None, None)
+		#self.newNoteWidget.setStyleSheet('background:pink')
+		self.newNoteWidget.enterKeyPressed.connect(self.saveNote)
+		self.newNoteWidget.saveBitch.connect(self.saveNote)
+		#self.newNoteWidget._defaultHeight = None
+
+	def load(self, entity, notes=None):
+		self._current = (entity, notes)
+		self.newNoteWidget.reset()
+		self.newNoteWidget.fillStepCombo(entity)
 
 	def saveNote(self):
 		data = {'author':    qshot.LoggedInUser.name.capitalize(),
