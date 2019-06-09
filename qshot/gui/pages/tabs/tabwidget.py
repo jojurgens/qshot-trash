@@ -17,7 +17,7 @@ class LazyWidget(__LazyWidgetBase):
 
 	def __init__(self, parent, build_method, tabName_tabLabel=''):#, widget_class_, **build_arguments):
 		super(LazyWidget, self).__init__(parent, objectName=tabName_tabLabel[0])
-		self._log.nag('Init LazyWidget - build_method:%s, name: %s' % (build_method, tabName_tabLabel))
+		self._log.debug('Init LazyWidget - build_method:%s, name: %s' % (build_method, tabName_tabLabel))
 		self._built = False
 		self._build_method = build_method
 		self._tabName_tabLabel = tabName_tabLabel
@@ -239,12 +239,16 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				    'trf_defaultGrouping': kwargs.pop('trf_defaultGrouping', {})
 				}
 				tab = class_(**ARGS)
-				if qshot.DEV:
-					import pprint
-					ARGS['hello2'] = '2vb1'
-					tab.setToolTip(pprint.pformat(ARGS))
+				##qshot.config._set_tooltip(tab, ARGS, pprint_=True)
 			else:
 				tab = class_(self, self.app18, config_page=self.config_page, **kwargs)
+				##debugData = dict([(k, getattr(self, k, None))
+				##                  for k in ['app', 'trf_pageType', 'trf_parentPage',
+				##                            'trf_objectName', 'trf_initialView', 'trf_sortBy',
+				##                            'trf_hello', 'trf_gridConfig', 'trf_tabConfig',
+				##                            'trf_defaultGrouping']])
+				##debugData.update(kwargs)
+				##qshot.config._set_tooltip(tab, debugData, pprint_=True)
 
 			if hasattr(tab, 'signal_subtab_to_parent_2019'):
 				tab.signal_subtab_to_parent_2019.connect(
@@ -270,9 +274,9 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		if isinstance(icon, str):
 			icon = qicons.iconFromString(icon).QIcon
 
-		if not getattr(class_, '_tabRefactor', False) and qshot.DEV:
-			# Gives a visual indication that we're using an older style class
-			label = '[%s]' % label
+		##if not getattr(class_, '_tabRefactor', False) and qshot.DEV:
+		##	# Gives a visual indication that we're using an older style class
+		##	label = '[%s]' % label
 
 		self.addTab(lazyWidget, icon, label)
 		self.tabs[tabname] = lazyWidget
@@ -320,6 +324,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		return tabs
 
 	def mainShitWidget(self):
+		qshot.RAISE_HELL('mainShitWidget')
 		tabs = self.visibleTabs()
 		if tabs:
 			return tabs[0].mainShitWidget()

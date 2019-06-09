@@ -230,7 +230,6 @@ class LinkedVersionsTab(PagePanel):
 		self.content.widget.signal_afterGridSelectionChanged.connect(self._emitSubTabSelectionChanged)
 
 	def _on_steps_changed(self, steps):
-		##if hasattr(self.content, 'SUBTAB_PARENT_ENTITIES_HACK'):
 		parentPageSelected = self.parentSelectedEntities()
 		if parentPageSelected:
 			self.loadPanel(parentPageSelected, secretArg='strutsetryne')
@@ -322,18 +321,7 @@ class LinkedTasksTab(PagePanel):
 			self.content.clear()
 			return
 		result.sort_by(['link','step'], in_place=True)
-
-# todo:
-##		if CONFIG.TASK_TOTAL:
-##			from qshot.api.find import QueryResult2
-##			result = QueryResult2({
-##			    'result':    result,
-##			    'data':       extract
-##			})
-##			self.content.pageGrid.LOADER.fillGrid(result, caller='LinkedTasksTab.load')
-##		else:
 		self.content.pageGrid.LOADER.fillGrid(result, caller='LinkedTasksTab.load')
-
 
 
 class GalleryPanel(PagePanel):
@@ -403,7 +391,6 @@ class LinkedAssetsTab(PagePanel):
 		                                                    execute=False)
 
 		self.content.pageGrid.LOADER.load17(condition)
-
 
 
 class ShotAssetPropertyPanel(PagePanel):

@@ -187,7 +187,7 @@ class PagePanel(stateful2.StatefulSplitter):
 		else: self._log.debug(msg)
 
 	def build(self):
-		qshot.RAISE_HELL('buildPanel')
+		qshot.RAISE_HELL('PagePanel.buildPanel')
 		return self.buildPanel()
 
 	def loadPanel(self, parentPageData, secretArg=''):
@@ -247,6 +247,7 @@ class PagePanel(stateful2.StatefulSplitter):
 			self.content.pageGrid.LOADER._current_filters = None
 
 	def mainShitWidget(self):
+		qshot.RAISE_HELL('mainShitWidget')
 		if hasattr(self, 'content'):
 			try:
 				x = self.content.pageGrid.view3()
