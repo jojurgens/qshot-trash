@@ -138,7 +138,7 @@ class WebViewPanel(QtGui.QTabWidget): # removed in 2.7 branch
 	def __init__(self, parent, objectName, parentPageType):
 		super(WebViewPanel, self).__init__(parent)
 		self.setObjectName(objectName)
-
+		self.newNoteWidget = None
 		if parentPageType=='Movie':
 			self.activityView = MovieInfoView(self, objectName+'/movieInfoView')
 			self.statusView = None

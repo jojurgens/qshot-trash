@@ -319,7 +319,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 
 	def _addInfoTab(self):
 		def lazyLoadMoviePanel(parent, app, config_page, **kwargs):
-			from qshot.entities.movie.page.movie_widgets import InfoPanel
+			from infopanel import InfoPanel
 			return InfoPanel(parent, app,
 			                 objectname = 'lskdlskdlksldkslkdlskd',
 			                 parentPageType=config_page.page_type, **kwargs)
