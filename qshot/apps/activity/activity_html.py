@@ -116,9 +116,7 @@ class ActivityHtml(object):
 
 		self.html = self.make_ugly_html(self.querystr)
 		return self.html
-		#task = entities[0]
-		#ids = [x['shot_id'] for x in entities]
-		#link_type =
+
 	def task_activitity_query(self):
 		entity = self.entities[0]
 		link_id = entity[entity['link_type'].lower()+'_id']
@@ -130,6 +128,7 @@ class ActivityHtml(object):
 		          '\n    AND hide=0')
 		         .format(link_id=link_id, **entity))
 		return query
+
 	def versions_activitity_query(self):
 		query = (('SELECT id, _thumbnail, name, `group`, entity_code, text, '
 		          '\n       created_by_str, created_at, data'
@@ -152,9 +151,9 @@ class ActivityHtml(object):
 			ids = [x['id'] for x in self.entities]
 
 		query = ('SELECT id, _thumbnail, name, `group`, entity_code, text, created_by_str,'
-		         ' created_at, data, shotname'
-		         ' FROM Activity WHERE {id_column} = {id} '
-		         ' ORDER BY created_at DESC'
+		         '\n created_at, data, shotname'
+		         '\n FROM Activity WHERE {id_column} = {id} '
+		         '\n ORDER BY created_at DESC'
 			     .format(id_column=id_column, id=ids[0]))
 		# ' `text` NOT LIKE "%%to Omit"' # no damnit, NULL and stuff
 		# test only showing publishes
@@ -164,23 +163,41 @@ class ActivityHtml(object):
 		return query
 
 	def make_ugly_html(self, querystr):
-		return _make_ugly_html(self.entity_type, querystr)
+		##return _make_ugly_html(self.entity_type, querystr)
+		##def _make_ugly_html(entity_type, querystr):
+		tm = time.time()
+		result = execute(querystr, scoped_session=True, precommit=False)
+		if not result:
+			return ''
+		#print query
+		#print round(time.time()-tm, 3)
+		#print '-'*80
 
-def _make_ugly_html(entity_type, querystr):
-	tm = time.time()
-	result = execute(querystr, scoped_session=True, precommit=False)
-	if not result:
-		return ''
-	#print query
-	#print round(time.time()-tm, 3)
-	#print '-'*80
+		html = []
 
-	html = []
+		filtered = filter_result(self.entity_type, self.entities[0], result)
+
+		tm = time.time()
+		html = []
+		for x in filtered:
+			entry = ActivityEntry(self.entities[0], x)
+			entry_html = entry.dodada()
+			if entry_html:
+				html.append('\n'.join(entry_html))
+
+		if 'qshot-dev' in __file__:
+			html.append('<i>Generated in %s seconds</i>' % round(time.time()-tm, 3))
+			html.append('<pre>%s</pre>' % querystr)
+
+		return '\n'.join(html)
+
+
+def filter_result(entity_type, first_parent, result):
 	import datetime
 	task_fuckers = {}
+	filtered = []
 	other_fuckers = []
 	publishes = {}
-	filtered = []
 	SKIP_SETTING_WTG = True
 	for i, x in enumerate(result):
 		x['created_by_str'] = x['created_by_str'].capitalize()
@@ -210,12 +227,21 @@ def _make_ugly_html(entity_type, querystr):
 		else:
 			other_fuckers.append(x)
 
-		filtered = task_fuckers.values() + other_fuckers
-		filtered.extend(publishes.values())
-		filtered = sorted(filtered, key=lambda x: x['created_at'])
-		filtered.reverse()
+	filtered = task_fuckers.values() + other_fuckers
+	filtered.extend(publishes.values())
+	filtered = sorted(filtered, key=lambda x: x['created_at'])
+	filtered.reverse()
+	return filtered
 
-	for x in filtered:
+class ActivityEntry(object):
+	def __init__(self, first_parent, data):
+		self.data = data
+		self.first_parent = first_parent
+		self.parent_type = first_parent['entity_type']
+
+	def dodada(self):
+		x = self.data
+		html = []
 		x['datestr'] = x['created_at'].strftime
 		x['prettyday'], x['ago'] = prettyday(x['created_at'])
 
@@ -265,7 +291,7 @@ def _make_ugly_html(entity_type, querystr):
 		# ----------------------------------------------------------------------
 
 		if x['name'] == 'Created Version (shoot)':
-			continue
+			return None
 
 ##		if 'Created Version' in x['name'] or 'Created Shot' in x['name']:
 ##			thumbnail = ''
@@ -341,11 +367,7 @@ def _make_ugly_html(entity_type, querystr):
 
 			else:
 				html.append(TEMPLATE_1.format(**x))
-
-	if 'qshot-dev' in __file__:
-		html.append('<i>Generated in %s seconds</i>' % round(time.time()-tm, 3))
-
-	return '\n'.join(html)
+		return html
 
 
 
