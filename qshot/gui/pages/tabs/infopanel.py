@@ -184,7 +184,7 @@ else:
 class ActivityView(webview):
 	_log = logging.getLogger(__name__+'.ActivityView')
 
-	def __init__(self, parent=None, config_page=None):
+	def __init__(self, parent, config_page=None):
 		super(ActivityView, self).__init__(parent)
 		self.config_page = config_page
 		self._webView_current_size = (0,0)
@@ -212,12 +212,14 @@ class ActivityView(webview):
 		if len(entities)==1:
 			import qshot.apps.activity.activity_html as activity_html
 			# Hack @40923: Pass page so we can do all the statistics/info stuff
-			activity_html = activity_html.html(entity['entity_type'], [entity], page)
+			activity_html = activity_html.get_entity_html(entity['entity_type'], [entity])
 			html.append('<div style="padding:10px">%s</div>' % activity_html)
 
 		return html
 
 	def getSelectionSummary(self, page, taskInfo=False):
+		if not page:
+			return []
 		import qshot.gui.info as info
 		html = []
 		hack = info.StatusBarInfo(page.page_type, page.ENTITY_LIST2,
@@ -300,3 +302,7 @@ class StatusView(ActivityView):
 	_log = logging.getLogger(__name__+'.StatusView')
 	def _getHtml(self, entities, page):
 		return self.getSelectionSummary(page, taskInfo=True)
+
+if __name__=='__main__':
+	qapp = QtGui.QApplication([])
+	v = ActivityView(None)

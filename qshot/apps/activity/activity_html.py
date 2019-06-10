@@ -91,16 +91,34 @@ TEMPLATE_TASK = """
 	</div></div>""" % STYLE
 
 
-def html(entity_type, entities, options=None, APP=None):
-	options = options or {}
-	tm = time.time()
-	if isinstance(entities, (int,long)):
-		entities = [entities] # bah
-	if entity_type=='Task':
+def get_entity_html(entity_type, entities):
+	ac = ActivityHtml('entity', entity_type, entities)
+	html = ac.get_entities_html()
+	return html
+
+class ActivityHtml(object):
+	def __init__(self, what, entity_type, entities):
+
+		if isinstance(entities, (int,long)):
+			entities = [entities] # bah
+		self.entity_type = entity_type
+		self.entities = entities
+
+	def get_entities_html(self, entity_type=''):
+		entity_type = entity_type or self.entity_type
+
+		if entity_type=='Task':
+			self.querystr = self.task_activitity_query()
+		else:
+			self.querystr = self.entity_activity_query()
+
+		self.html = self.make_ugly_html(self.querystr)
+		return self.html
 		#task = entities[0]
 		#ids = [x['shot_id'] for x in entities]
 		#link_type =
-		task = entities[0]
+	def task_activitity_query(self):
+		task = self.entities[0]
 		link_id = task[task['link_type'].lower()+'_id']
 		query = (('SELECT id, _thumbnail, name, `group`, entity_code, text, '
 		          '\n       created_by_str, created_at, data'
@@ -110,31 +128,37 @@ def html(entity_type, entities, options=None, APP=None):
 		          '\n    AND `group`="task_status"'
 		          '\n    AND hide=0')
 		         .format(link_id=link_id, **task))
+		return query
 
-	else:
-		if entity_type=='Assetfile':
+	def entity_activity_query(self):
+		if self.entity_type=='Assetfile':
 			#if entities[0]['task_id']:
 			#	id_column = 'task_id'
 			#else:
 			id_column = entities[0]['link_type'].lower()+'_id'
-			ids = [x[id_column] for x in entities]
+			ids = [x[id_column] for x in self.entities]
 		else:
-			id_column = entity_type.lower()+'_id'
-			ids = [x['id'] for x in entities]
+			id_column = self.entity_type.lower()+'_id'
+			ids = [x['id'] for x in self.entities]
 
 		query = ('SELECT id, _thumbnail, name, `group`, entity_code, text, created_by_str,'
 		         ' created_at, data, shotname'
-		         ' FROM Activity WHERE %s = %i '
+		         ' FROM Activity WHERE {id_column} = {id} '
 		         ' ORDER BY created_at DESC'
-			     % (id_column, ids[0])) #','.join(map(str, ids))))
+			     .format(id_column=id_column, id=ids[0]))
 		# ' `text` NOT LIKE "%%to Omit"' # no damnit, NULL and stuff
 		# test only showing publishes
 		##query = ('SELECT id, _thumbnail, name, `group`, entity_code, text, created_by_str,'
 		##         ' created_at, data, shotname'
 		##         ' FROM Activity WHERE `group`="asset_published" ORDER BY created_at DESC LIMIT 20')
+		return query
 
+	def make_ugly_html(self, querystr):
+		return _make_ugly_html(self.entity_type, querystr)
 
-	result = execute(query, scoped_session=True, precommit=False)
+def _make_ugly_html(entity_type, querystr):
+	tm = time.time()
+	result = execute(querystr, scoped_session=True, precommit=False)
 	if not result:
 		return ''
 	#print query
