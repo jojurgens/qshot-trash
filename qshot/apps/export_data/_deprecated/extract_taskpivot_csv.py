@@ -28,12 +28,12 @@ class TaskPivot(object):
 
 	def fetch(self):
 		tm = time.time()
-		import qshot.apps.schedule.tripletex_import3 as triptrap
-		triptrap.set_seq_length()
+		import qshot.apps.schedule.tripletex as triptrap
+		triptrap.set_seq_length('sabeltann')
 
 		SEQS = api.find('Sequence', [['status','is_not','omt'],
 				                     #['code','is','q007.0'],
-				                     ['projectname','is','elias'],
+				                     ['projectname','is','sabeltann'],
 				                     ['code','is_not',['q501.0','q504.0','q505.0','q901.0','q902.0','q903.0']]])
 		SHOTS = SEQS.shots#api.find('Shot', projectname='elias')
 		isinstance(SHOTS, api.ShotList)
@@ -78,7 +78,7 @@ class TaskPivot(object):
 				days_adjust = t.days_adjust or 0
 				worked      = t.worked or 0
 				remaining   = t.remaining or t.remaining
-				if not shot.cut_duration:
+				if not shot.cut_duration or not shot.sequence.cut_duration:
 					continue
 				percent = (shot.cut_duration / shot.sequence.cut_duration) * 100
 				if not percent:
@@ -107,10 +107,10 @@ class TaskPivot(object):
 					printdata[k] = round(printdata[k], 2)
 				x.add_row([printdata[k] for k in headers])
 
-				t.setattr('bid2',        data['bid2'],    compare=True, precision=3)
-				t.setattr('bid_adjust2', data['adj2'],    compare=True, precision=3)
-				t.setattr('worked2',     data['work2'],   compare=True, precision=3)
-				t.setattr('remaining2',  data['remain2'], compare=True, precision=3)
+##				t.setattr('bid2',        data['bid2'],    compare=True, float_precision=3)
+##				t.setattr('bid_adjust2', data['adj2'],    compare=True, float_precision=3)
+##				t.setattr('worked2',     data['work2'],   compare=True, float_precision=3)
+##				t.setattr('remaining2',  data['remain2'], compare=True, float_precision=3)
 		#print(x)
 		print 'Commit changes on %i tasks' % len(t._UPDATES)
 		t.commit(events=False)
@@ -139,6 +139,7 @@ class TaskPivot(object):
 
 		for shot in SHOTS:
 			for t in shot.tasks:
+				isinstance(t, m.Task)
 				entry = {'Sequence': shot.sequence.code,
 						 'Seq Length': shot.sequence.cut_duration,
 						 'Shot': shot.code,
@@ -147,10 +148,10 @@ class TaskPivot(object):
 						 'Step': t.step,
 						 'Artist': t.usernames,
 						 'Status': t.status,
-						 'Bid': t.bid2 or 0,
-						 'Adjust': t.bid_adjust2 or 0,
-						 'Worked': t.worked2 or 0,
-						 'Remaining': t.remaining2 or 0,
+						 'Bid': t.bid_days or 0,
+						 'Adjust': t.days_adjust or 0,
+						 'Worked': t.worked or 0,
+						 'Remaining': t.remaining or 0,
 						 'Summary': False}
 				if ',' in entry['Artist']:
 					entry['Artist'] = entry['Artist'].replace(',',';')
@@ -174,7 +175,7 @@ class TaskPivot(object):
 			f = Path(r'c:\qvisten_pipeline\qshot-dev\qshot\sql\_maintenance\task_status.csv')
 			f.write(text)
 			print f
-		f = Path(r's:\schedule\pivot\elias_task_status.csv').append_date(now=True)
+		f = Path(r'C:\qvisten_pipeline\qshot_dump\elias_task_status.csv').append_date(now=True)
 		f.write(text)
 		print f
 
