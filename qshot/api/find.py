@@ -195,7 +195,7 @@ def _raise_on_unknown_kwargs(ARGS, TABLE, k, v):
 	"""Ugly debug/refactor stupidity"""
 	allow_args = ['tm', 'magic', 'secret', 'load_id', 'extract_thumbnails',
 	              'goddamn_linked_task_hack','query_magic', 'include_ids',
-	              '_secret_arg', 'x', 'v',]
+	              '_secret_arg', 'x', 'v', 'QUERY_ARGS']
 	column_kwargs = dict((k,v) for k, v in ARGS.items() if k not in allow_args)
 
 	for k, v in column_kwargs.items():

@@ -163,12 +163,15 @@ def fetch_assets_tasks(projectname):
 
 	tm = tm_total = time.time()
 	assets = api._gui_find('Asset', project=projectname)
-	print 'fetch_assets_tasks: Fetch %i assets: %s sec' % (len(assets), round(time.time()-tm, 3))
+	##print('fetch_assets_tasks: Fetch %i assets: %s sec'
+	##       % (len(assets), round(time.time()-tm, 3)))
 
 	##tm = time.time()
-	tasks = assets.fetch_tasks()
-	##print 'published.sidebar: Fetch %i tasks: %s sec' % (len(tasks), round(time.time()-tm, 3))
-	##print 'published.sidebar: Fetched Assets/Tasks in %s sec' % round(time.time()-tm_total, 3)
+	tasks = assets.tasks
+	##print('published.sidebar: Fetch %i tasks: %s sec'
+	##      % (len(tasks), round(time.time()-tm, 3)))
+	##print('published.sidebar: Fetched Assets/Tasks in %s sec'
+	##      % round(time.time()-tm_total, 3))
 
 	assets_sorted = dict((x['type'], []) for x in assets)
 	for x in assets:

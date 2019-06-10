@@ -64,7 +64,7 @@ if __name__=='__main__':
 		raw_input('Nothing to do here')
 		sys.exit(0)
 
-	raw_input('Press Enter to create tasks\n')
+	raw_input('Press Enter to create_task %i new tasks\n' % len(tasks_create))
 
 	for i, (entity, step) in enumerate(sorted(tasks_create.values())):
 		result = create_task(entity, step, status='wtg')

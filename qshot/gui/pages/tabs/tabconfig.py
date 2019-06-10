@@ -25,7 +25,6 @@ class TabConfig(splitTabManager.SplitTabManager):
 		self._project = self._pageConfig['project']
 		self._stopMotion = self._project.get('technique')=='Stop Motion'
 
-##		super(TabConfig, self).__init__(daddy)
 		self.tabs = {'bottom': [], 'right': []} # FIXME: make this a class with arg validation
 
 	def addBottomTabs(self):
