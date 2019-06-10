@@ -144,17 +144,18 @@ class WebViewPanel(QtGui.QTabWidget): # removed in 2.7 branch
 	def __init__(self, parent, objectName, parentPageType):
 		super(WebViewPanel, self).__init__(parent)
 		self.setObjectName(objectName)
+		self.statusView = None
 
 		if parentPageType=='Movie':
 			self.activityView = MovieInfoView(self, objectName+'/movieInfoView')
-			self.statusView = None
 			self.addTab(self.activityView, ' Info ')
 		else:
 			self.activityView = ActivityView(self, objectName+'/activityView')
-			self.statusView = StatusView(self, objectName+'/statusView')
 
 			self.addTab(self.activityView, ' Activities ')
-			self.addTab(self.statusView, ' Summary ')
+			if parentPageType in ('Shot', 'Asset', 'Sequence'):
+				self.statusView = StatusView(self, objectName+'/statusView')
+				self.addTab(self.statusView, ' Summary ')
 
 	def load(self, entity):
 		if entity is None:

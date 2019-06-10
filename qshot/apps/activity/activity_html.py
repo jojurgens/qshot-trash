@@ -109,6 +109,8 @@ class ActivityHtml(object):
 
 		if entity_type=='Task':
 			self.querystr = self.task_activitity_query()
+		elif entity_type=='Version':
+			self.querystr = self.versions_activitity_query()
 		else:
 			self.querystr = self.entity_activity_query()
 
@@ -118,16 +120,24 @@ class ActivityHtml(object):
 		#ids = [x['shot_id'] for x in entities]
 		#link_type =
 	def task_activitity_query(self):
-		task = self.entities[0]
-		link_id = task[task['link_type'].lower()+'_id']
+		entity = self.entities[0]
+		link_id = entity[entity['link_type'].lower()+'_id']
 		query = (('SELECT id, _thumbnail, name, `group`, entity_code, text, '
 		          '\n       created_by_str, created_at, data'
 		          '\n  FROM Activity'
 		          '\n  WHERE {link_type}_id = {link_id}'
-		          '\n  AND {link_type}_id = {link_id}'
 		          '\n    AND `group`="task_status"'
 		          '\n    AND hide=0')
-		         .format(link_id=link_id, **task))
+		         .format(link_id=link_id, **entity))
+		return query
+	def versions_activitity_query(self):
+		query = (('SELECT id, _thumbnail, name, `group`, entity_code, text, '
+		          '\n       created_by_str, created_at, data'
+		          '\n  FROM Activity'
+		          '\n  WHERE shot_id = {shot_id}'
+		          '\n    AND version_id is not NULL'
+		          '\n    AND hide=0')
+		         .format(**self.entities[0]))
 		return query
 
 	def entity_activity_query(self):
@@ -190,7 +200,7 @@ def _make_ugly_html(entity_type, querystr):
 				                         and x['data']['new_value'] in ('',None,'wtg')):
 					continue
 				#task_fuckers.setdefault(x['data']['task_step'], [])
-				if entity_type=='Task' and x['data']['task_step']==task['step']:
+				if entity_type=='Task' and x['data']['task_step']==first_parent['step']:
 					# If the Activity panel is showing on the Task page, we'll want
 					# to show *all* activities for selected step, and the latest
 					# activity for other steps
@@ -226,7 +236,7 @@ def _make_ugly_html(entity_type, querystr):
 				x['step_icon'] = '<IMG SRC="%s">' % qicons.shotgun.Task.url
 				#x['step'] = x['step'].capitalize()
 
-			if entity_type=='Task' and x['data']['task_step'] == task['step']:
+			if self.parent_type=='Task' and x['data']['task_step'] == self.first_parent['step']:
 				# Since we're showing *all* activities on current step, and the latest
 				# activity on other step, highlight the step for those entries that are
 				# for current step
@@ -245,6 +255,12 @@ def _make_ugly_html(entity_type, querystr):
 			                 ' to {status_icon} {new_status_name}').format(**x)
 			x['headline'] = ('Changed status on <i>{step}</i>'
 			                 ' to {status_icon} {new_status_name}').format(**x)
+
+		elif (self.parent_type=='Version'
+		      and '(%s)' % self.first_parent['step'] in x['name']):
+			# Since we're showing *all* activities on current step, highlight the step
+			# for those entries that are for current step
+			x['name'] = '<font color=yellow>%s</font>' % x['name']
 
 		# ----------------------------------------------------------------------
 

@@ -280,7 +280,8 @@ class TabConfig(splitTabManager.SplitTabManager):
 			TABS.append(['Note', self._addNoteTab])
 
 		from _qshot_bootstrap import _IS_NUKE
-		if self._pageType in ('Shot', 'Asset', 'Movie') and not _IS_NUKE:
+		if (self._pageType in ('Shot', 'Asset', 'Sequence', 'Version', 'Task', 'Movie')
+		    and not _IS_NUKE):
 			self._addInfoTab()
 
 		# Attempt at editing Shot/asset properties in an Asset list.
