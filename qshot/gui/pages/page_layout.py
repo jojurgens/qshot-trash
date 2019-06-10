@@ -146,7 +146,7 @@ class PageLayout(_Widget):
 			    StatefulTabWidget(self, self.appx, self.objectName2018+'/centerTabWidget')
 			self.centerTabWidget.setDocumentMode(True)
 
-		with qtw2.HBoxLayout(self, 'mainPageLayout') as self.mainPageLayout:
+		with qtw2.HBoxLayout(self, objectName='mainPageLayout') as self.mainPageLayout:
 			if _DEBUG_LABEL:
 				self.mainPageLayout.addWidget(RotatedLabel('mainPageLayout'))
 			self.sidebarParent = SidebarParentWidget(self, self._config['page_type'],
@@ -380,7 +380,8 @@ class SidebarParentWidget(_Widget):
 		self.setMinimumWidth(sidebar_width)
 		self.setMaximumWidth(sidebar_width)
 
-		self.sidebarWidgetMainLayout = qtw2.VBoxLayout(self, 'SidebarParentWidget.main_layout')
+		self.sidebarWidgetMainLayout = \
+		    qtw2.VBoxLayout(self, objectName='SidebarParentWidget.main_layout')
 		self.setLayout(self.sidebarWidgetMainLayout)
 		_debugColor(self)
 
@@ -440,11 +441,12 @@ class _MainSplitterRight(_Widget):
 
 		self._stuff = {}
 		self.setObjectName(objectName)
+
 		if direction == 'vertical':
-			layout = self._stuff['_mainLayout'] = qtw2.VBoxLayout(self, objectName)
+			layout = qtw2.VBoxLayout(self, objectName=objectName+'/_mainLayout')
 		else:
-			layout = self._stuff['_mainLayout']  = qtw2.HBoxLayout(self, objectName)
-		self.setLayout(self._stuff['_mainLayout'])
+			layout = qtw2.HBoxLayout(self, objectName=objectName+'/_mainLayout')
+		self.setLayout(layout)
 
 		if _DEBUG_LABEL:
 			self.setStyleSheet('border: 1px solid darkblue;')
@@ -453,6 +455,7 @@ class _MainSplitterRight(_Widget):
 		else:
 			self.setContentsMargins(0,0,0,0)
 			layout.setContentsMargins(0,0,0,0)
+		self._stuff['_mainLayout'] = layout
 
 
 class SearchIconButton(QtGui.QPushButton):

@@ -346,7 +346,8 @@ class EntityPage_Gui(object):
 		tm = ttm()
 		self.__log.info('Build %sPage' % self.page_type)
 
-		self.mainLayout = qtw2.HBoxLayout(self.widget, self.objectName2018+'/mainLayout',
+		self.mainLayout = qtw2.HBoxLayout(self.widget,
+		                                  objectName = self.objectName2018+'/mainLayout',
 		                                  contentsMargins = (0, 0, 10, 0),
 		                                  spacing = 0)
 
