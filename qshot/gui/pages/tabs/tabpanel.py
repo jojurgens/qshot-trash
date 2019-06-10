@@ -197,8 +197,9 @@ class PagePanel(stateful2.StatefulSplitter):
 		data = parentPageData
 
 		if data[0]['entity_type']=='Shot': # LinkedVersionsTab
+			shot_ids = [x['id'] for x in data]
 			filters = {'conditions': {
-				'conditions': [['shot_id', 'is', [x['id'] for x in data]]],
+				'conditions': [['shot_id', 'is', shot_ids]],
 				'operator': 'and'}}
 			if 'SubTabs/%s' % circlejerk.TABNAMES.version in self.objectName():
 				# oh dear, this is SCREAMING for a refactor > extract get_filters method
@@ -210,6 +211,7 @@ class PagePanel(stateful2.StatefulSplitter):
 					steps = [self.content.GUI.toolBar.stepCombo.text()]
 				if steps:
 					filters['conditions']['conditions'].append(['step', 'is', steps])
+			self.setGrouping('shotname', shot_ids)
 
 		elif data[0]['entity_type']=='Movie':
 			shot_ids = list(set([d['shot_id'] for d in data]))
@@ -230,14 +232,20 @@ class PagePanel(stateful2.StatefulSplitter):
 	def load(self, parentPageData):
 		return self.loadPanel(parentPageData, secretArg='strutsetryne')
 
+	@qshot.catch_errors
 	def setGrouping(self, colName, parentEntityIds):
+		"""Only use grouping when showing data for more than one parent entity"""
+		self._log.debug('')
 		grid = self.content.pageGrid
-		groupColumns = grid.groupColumns()
+		groupColumns = grid.gridGrouping()
+		if groupColumns:
+			currentGroupBy = groupColumns[0]['column']
+		else:
+			currentGroupBy = None
 
-		if not groupColumns and len(parentEntityIds)>1:
+		if not currentGroupBy and len(parentEntityIds)>1:
 			grid.setGroupingNEW(colName)
-		elif len(parentEntityIds)==1 \
-			 and (groupColumns==[colName]):
+		elif len(parentEntityIds)==1 and currentGroupBy==colName:
 			grid.setGroupingNEW("turnOffMotherFucker")
 
 	def clear(self):
