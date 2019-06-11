@@ -54,7 +54,7 @@ def time_to_datetime(job):
 	"""Converts qube timestamps to datetime. Also calculates total CPU time.
 
 	This is a very basic old function. There's a more advanced one in
-	qube_jobinfo, which also does agendas.
+	qube_jobinfo3, which also does agendas.
 	"""
 	timings = {}
 	timings['timesubmit'] = dt.datetime.fromtimestamp(job['timesubmit'])
