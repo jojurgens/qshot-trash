@@ -69,7 +69,7 @@ def getfuckingQubeFilters(self, caller='', resolveShots=None):
 	selectedTypeCodes = [x['code'] for x in selectedTypes]
 
 	if selectedTypeCodes==['* All Renders']:
-		types = [r['code'] for r in self.renderTypes if r.startswith('render')]
+		types = [r['code'] for r in self.renderTypes if r['code'].startswith('render')]
 		filters.append(['rendertype', 'is', types])
 	elif selectedTypeCodes==['* All Full Renders']:
 		types = [r['code'] for r in self.renderTypes

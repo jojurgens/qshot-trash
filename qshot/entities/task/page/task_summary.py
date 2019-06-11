@@ -248,11 +248,11 @@ class TaskHtmlTooltip(object):
 			if not any([data[x] for x in ('_metadata', 'bid_days')]): # , 'start_date', 'due_date'
 				html = self._htmlBasic
 				if qshot.DEV:
-					html += '`font color=grey^#agg66`/font^'
+					html += '`font color=grey^#akk66`/font^ id: %s' % task['id']
 			else:
 				html = self._htmlSummary
 				if qshot.DEV:
-					html += '`font color=grey^#agg41`/font^'
+					html += '`font color=grey^#akk41`/font^ id: %s' % task['id']
 
 		status_rows = []
 		if not webpage:
