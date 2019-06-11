@@ -100,12 +100,14 @@ class SetRenderStatus(object):
 					if PRINTALOT:
 						print('All jobs blocked 2 - ignore')
 					continue
-				jobs # set debug breakpoint here
+
+				jobs # set breakpoint here
 				for j in jobs:
-					if '/light]' in j['name'] or '/light]' in j['name']:
+					if any([x in j['name'] for x in ('/prep]', '/light]', 'ignore_task')]):
 						print("Ignore light/prep job '%s'" % j['name'])
 						continue # Borja hack
-					by_status[j['status']].append(j)
+					else:
+						by_status[j['status']].append(j)
 
 				for st in (QB_BLOCK, QB_PEND, QB_RUN, QB_COMPL):
 					if st in by_status:
@@ -212,11 +214,11 @@ class SetRenderStatus(object):
 		for job in renderjobs:
 			rendertype = determine_rendertype(job)
 			key = (job['shot_id'], rendertype)
-			#key = ((job['shot_id'], 'preview')
-			#	   if ('preview' in job['rendertype_override'].('preview' in job['rendertype']
-			#           or 'still' in job['name']
-			#           or 'preview' in job['name'])
-			#	   else (job['shot_id'], 'render'))
+			##key = ((job['shot_id'], 'preview')
+			##	   if ('preview' in job['rendertype_override'].('preview' in job['rendertype']
+			##           or 'still' in job['name']
+			##           or 'preview' in job['name'])
+			##	   else (job['shot_id'], 'render'))
 			renderjobs2.setdefault(key, [])
 			renderjobs2[key].append(job)
 		##if PRINTALOT:
