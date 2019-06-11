@@ -288,18 +288,15 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 		self.addSeparator()
 
 		if show_task_history:
-			try:
-				if self.first.sourcedata['entity_type']=='Task':
-					self.makeAction('Show History',
-						            self.showHistoryWindow)
-				else:
-					tasks = [t for t in self.first.sourcedata['tasks']\
-					         if t['step']==self.columnConfig['step']]
-					self.makeAction('Show Task History',
-						            self.showHistoryWindow,
-					                enabled = len(tasks)>0)
-			except:
-				pass
+			if self.first.sourcedata['entity_type']=='Task':
+				self.makeAction('Show History',
+					            self.showHistoryWindow)
+			else:
+				tasks = [t for t in self.firstEntity[qshot.RELX+'tasks']\
+				         if t['step']==self.columnConfig['step']]
+				self.makeAction('Show Task History',
+					            self.showHistoryWindow,
+				                enabled = len(tasks)>0)
 
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-9231')
@@ -312,11 +309,11 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 			                       self.first.sourcedata['id'])
 		else:
 			step = self.columnConfig['step']
-			tasks = [t for t in self.first.sourcedata['tasks']\
+			tasks = [t for t in self.firstEntity[qshot.RELX+'tasks']\
 			         if t['step']==self.columnConfig['step']]
 			for task in tasks:
 				misc.showHistoryWindow(self.parent(), 'Task',
-				                       tasks[0]['id'])
+				                       task['id'])
 
 
 class TaskStatusMenu(TaskSummaryMenu):
