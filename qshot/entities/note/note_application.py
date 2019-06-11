@@ -865,7 +865,7 @@ class Attachments(object):
 			for image in map(Path, images):
 				image.remove()
 		import qshot.qt.tank.screen_grab as tankthumb
-		dlg = tankthumb.ScreenGrabDialog(self.app.window, restrict_16_9=False)
+		dlg = tankthumb.ScreenGrabDialog(self.app.window)
 		dlg.grabbedImages.connect(lambda images: callback(self, images))
 		dlg.capture()
 		dlg.exec_()

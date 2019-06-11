@@ -5,7 +5,7 @@ import qshot.gui.menus
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def add_items(self):
-		self.__debug('')
+		self._log.debug('')
 		qth.makeAction(self, 'Open Asset Folder', self._openDirCommand,
 		               icon = qicons.actions.nounproject_folder_open)
 
