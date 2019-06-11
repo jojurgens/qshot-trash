@@ -1289,6 +1289,7 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 				bid_days = dbtask.bid_days
 
 			elif dbtask.link_type=='Sequence':
+				##print(dbtask.bid_days, dbtask.code)
 				if dbtask.status=='omt':
 					LOG.debug('Skip %s - status is Omit' % dbtask.code)
 					continue # fix this - and should this only be on Sequence tasks?
@@ -1301,6 +1302,8 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 
 				# Use default for layout; Shot.sec_per_day OR default for anim
 				if dbtask.step=='layout':
+					# 2019-06-11 change: This is done by update_bid_days
+					"""
 					sec_per_day = projectconfig.sec_per_day(projectname, 'layout')
 					bid_days = seq.cut_duration / fps / sec_per_day
 					if (not dbtask.bid_days \
@@ -1309,7 +1312,8 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 						LOG.nag('Auto change bid_days on %s from %s to %s - %s/%s/%s (length/fps/sec_per_day)'
 							      % (dbtask.code, dbtask.bid_days, bid_days, seq.cut_duration, fps, sec_per_day))
 					else:
-						LOG.nag2('Dont change bid days (%s)' % bid_days)
+						LOG.nag2('Dont change bid days (%s) on %s' % (bid_days, dbtask.code))
+					"""
 
 				elif dbtask.step=='anim':
 					seq_shots = shots.get(seq.id)
@@ -1335,7 +1339,9 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 				else:
 					bid_days = 0
 
-				if dbtask.step in ('layout','anim'):
+				if dbtask.step == 'layout':
+					continue
+				elif dbtask.step =='anim':
 					bid_days = round(bid_days, ROUND)
 					if (not dbtask.bid_days \
 						or round(dbtask.bid_days, ROUND) != bid_days)\
@@ -1651,35 +1657,51 @@ def update_bid_days(projectname, commit=True):
 
 	#shottasks = m.Task.find(m.Task.projectname==projectname, m.Task.shot_id!=None, precommit=qshot._NOCOMMIT)
 	changes = []
+	layout_sec_per_day = projectconfig.sec_per_day(projectname, 'layout')
 	for i, seq in enumerate(seqs):
-		seqchanges = False
 		ttm = time.time()
-		anim_tasks = m.Task.find(m.Task.sequence_id==seq.id, m.Task.step=='anim')
+		seqshots = [s for s in seq.shots
+		            if s.cut_duration > 0 and  s.sec_per_day>0 and s.status!='omt']
+		seq_animtask = m.Task.find(m.Task.sequence_id==seq.id, m.Task.step=='anim')
 		##LOG.nag('Find tasks on seq %i of %i: %s - %s sec' % (i+1, len(seqs), seq.code, round(time.time()-ttm, 3)))
 
-		if anim_tasks:
-			if 1:
-				# Show warning for shots with sec_per_day==0 - not really any point
-				##if any([s.sec_per_day==0 and s.cut_duration>0 for s in seq.shots]):
-				##	zero = [s.code for s in seq.shots if s.sec_per_day==0]
-				##	print 'WARNING: sec_per_day has value 0 on %s' % ','.join(zero)
-				shot_bid_days = [(s.cut_duration / 24) / s.sec_per_day
-				                 for s in seq.shots
-				                 if s.cut_duration > 0 and  s.sec_per_day>0]
-				bid_days = sum(shot_bid_days)
+		if seq_animtask:
+			task = seq_animtask[0]
+			shot_bid_days = [(s.cut_duration / 24) / s.sec_per_day
+		                     for s in seqshots]
+			bid_days = sum(shot_bid_days)
 
-				if anim_tasks[0].bid_days is None:
-					LOG.nag('Set bid_days to 0 on %s' % anim_tasks[0])
-					anim_tasks[0].bid_days = 0
+			if task.bid_days is None:
+				LOG.nag('Set bid_days to 0 on %s' % task)
+				task.bid_days = 0
 
-				if round(bid_days, ROUND) != round(anim_tasks[0].bid_days, ROUND):
-					seqchanges = True
-					LOG.notice( 'Change bid days on %s from %s to %s' % (seq, anim_tasks[0].bid_days, bid_days))
-					if commit:
-						anim_tasks[0].bid_days = bid_days
-					changes.append(seq)
-			#except Exception as err:
-			#	print 'Error on %s: %s' % (seq.code, err)
+			if round(bid_days, ROUND) != round(task.bid_days, ROUND):
+				LOG.debug( 'Change bid days on %s from %s to %s' % (seq, task.bid_days, bid_days))
+				if commit:
+					task.bid_days = bid_days
+				changes.append(task)
+		else:
+			seq_animtask # breakpoint
+			LOG.warn('No anim task on %s' % seq)
+
+	# Just auto-set layout bid days
+	for i, seq in enumerate(seqs):
+		seq_layouttask = m.Task.find(m.Task.sequence_id==seq.id,
+	                                  m.Task.step=='layout', precommit=False)
+		if seq_layouttask:
+			task = seq_layouttask[0]
+			bid_days = seq.cut_duration / 24 / layout_sec_per_day
+			if (not task.bid_days \
+		        or round(task.bid_days, ROUND) != round(bid_days, ROUND))\
+		        and not (task.bid_days==0 and bid_days==0):
+				LOG.debug('Auto change bid_days on %s from %s to %s - %s/%s/%s (length/fps/sec_per_day)'
+			              % (task.code, task.bid_days, bid_days, seq.cut_duration, 24, layout_sec_per_day))
+				if commit:
+					task.bid_days = bid_days
+				changes.append(task)
+			##else: LOG.debug('Dont change bid days (%s) on %s (%s)' % (bid_days, task.code, task.bid_days))
+		else:
+			LOG.warn('No layout task on %s' % seq)
 
 	if changes:
 		if commit:
