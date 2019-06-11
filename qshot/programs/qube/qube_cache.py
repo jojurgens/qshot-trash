@@ -1,3 +1,18 @@
+"""
+Usually called by qshot\scripts\maintenance\run_qube_batch_scripts.py.
+This runs every 5 minutes on Stasjon70.
+
+Saves various info about Qube jobs in Qshot's RenderJob table. Given a list
+of job ids, creates Renderjob records for any jobs that haven't been
+cached previously. Then calls ``update_jobcache()`` to update both new
+cache entries and existing ones:
+
+ * Convert Qube timestamps to datetime (should use both)
+ * Update tally columns - running, complete, waiting etc
+ * Saves a pickle of the job data - including agendas and subjobs
+ * Runs  arnie.extract_arnold_info_from_agenda() in order to extract max cpu
+   use and total memory peak values
+"""
 import os, sys, time, imp
 import datetime as dt
 import argparse
@@ -56,7 +71,8 @@ def set_syncpoint(date, qube_id):
 	text = 'Synced to %i at %s' % (qube_id, updated_at)
 	stmnt = ("UPDATE Activity SET `text`='%s', updated_at='%s' WHERE id=%i"
 	         % (text, updated_at, activity['id']))
-	sqh.execute(stmnt, precommit=False, scoped_session=True)
+	if not DRY_RUN:
+		sqh.execute(stmnt, precommit=False, scoped_session=True)
 	print stmnt
 
 def cache_job(qube_jobs, count_offset=0, total_count=0):
