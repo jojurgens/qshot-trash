@@ -166,8 +166,7 @@ def run(updated_after):
 
 	if shotnames:
 		shots = Shot.find(Shot.projectname=='sabeltann',
-			              Shot.code.in_(shotnames),
-		                  joinedload=['versions'])
+			              Shot.code.in_(shotnames))
 		total = time.time()
 		print('Found %i shots' % len(shots))
 		for shot in shots:
