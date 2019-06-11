@@ -32,6 +32,11 @@ QB_KILLED = 'killed'
 QB_FAILED = 'failed'
 MAX_SYNCPOINT_OFFSET = 600
 
+PRINTALOT = False
+##def _printalot(text):
+##	if PRINTALOT:
+##		print(text)
+
 class SetRenderStatus(object):
 	"""
 	System for setting status on render tasks in Qshot so that they
@@ -54,12 +59,20 @@ class SetRenderStatus(object):
 			task = taskdict[key] # Qshot render task
 			jobs = renderjobs.get(key) # Qube job
 
-			if task['code'] in self.resolved:
-				continue
 			if not jobs:
 				# Only have jobs for other steps, not this one
 				continue
-			
+			if PRINTALOT:
+				msg1, msg2 = ('{code}/{status}'.format(**task),
+				              ', '.join(['{id}/{status}'.format(**j) for j in jobs]))
+				print('%s\n%s - %s' % ('-'*100, msg1, msg2))
+				del msg1, msg2
+
+			if task['code'] in self.resolved:
+				if PRINTALOT:
+					print("Task %s already resolved" % task['code'])
+				continue
+
 			if all([j['status']=='blocked' for j in jobs]):
 				# From chat (sorry, Cedric):
 				# Når jobber er blocka i Qube (gule) så kan det være fordi en ass
@@ -69,6 +82,8 @@ class SetRenderStatus(object):
 				# Kan fort bli mange jobber som vises som pending mens de EGENTLIG
 				# bare er gamle blocka drittjobber - så foreløbig kjører jeg at det
 				# er først når Arnold jobben er unblocked at task settes til pending
+				if PRINTALOT:
+					print('All jobs blocked - ignore')
 				continue
 
 			if jobs:
@@ -82,6 +97,8 @@ class SetRenderStatus(object):
 				##if QB_RUN in by_status:
 				##	for k in (QB_BLOCK, QB_PEND, QB_
 				if by_status.keys()==['blocked']:
+					if PRINTALOT:
+						print('All jobs blocked 2 - ignore')
 					continue
 				jobs # set debug breakpoint here
 				for j in jobs:
@@ -96,6 +113,8 @@ class SetRenderStatus(object):
 						        .format(tstatus=task['status'] or 'None', **j)
 						        for j in by_status[st]]
 						self._messages.append(['\n%s\n' % task['code']] + prnt)
+						if PRINTALOT:
+							print('\n'.join(prnt))
 				del j, key
 
 				##if 'q007.0_s015.7_preview' in task['code']:# in ('q044.0_s006.0'):
@@ -148,6 +167,8 @@ class SetRenderStatus(object):
 							# Booff baff bingo?
 							self.update_task('wtg', task, by_status[QB_COMPL],
 							                 dry_run=dry_run, hello=5)
+					elif PRINTALOT:
+						print("Ignore - task has status '%s'" % task['status'])
 
 				else:
 					for ign in (QB_FAILED, QB_KILLED):
@@ -198,6 +219,10 @@ class SetRenderStatus(object):
 			#	   else (job['shot_id'], 'render'))
 			renderjobs2.setdefault(key, [])
 			renderjobs2[key].append(job)
+		##if PRINTALOT:
+		##	for (job_id, rtype), jobs in renderjobs2.items():
+		##		print('%s/%s - %s' % (job_id, rtype.ljust(8), ', '.join(['%s/%s' % (j['id'], j['name']) for j in jobs])))
+
 		return renderjobs2, taskdict
 
 	def _new_status_lower_than_current(self, task, new_status):
@@ -208,8 +233,7 @@ class SetRenderStatus(object):
 		new = statuses[new_status]
 		if old.code==QS_RUN and new.code in (QS_PEND, QS_START):
 			return True
-		##print('old:%s/%s, new: %s/%s - result: %s'
-		##      % (old.code, old.weight, new.code, new.weight, old.weight <= new.weight))
+		print('   task.status old:%s/%s, new: %s/%s - result: %s' % (old.code, old.weight, new.code, new.weight, old.weight <= new.weight))
 		return old.weight < new.weight
 
 	def update_task(self, value, task, jobs, echo=True, dry_run=False, hello=None, force=False):
