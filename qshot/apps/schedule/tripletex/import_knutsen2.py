@@ -31,6 +31,7 @@ class TruckerTexasKnutsen(trip.TruckerTexas):
 
 def main(projectname, csv_path, entity_types=None, **kwargs):
 	kwargs = {}
+	trip.update_bid_days(projectname, True)
 
 	reader = TruckerTexasKnutsen('knutsen2', path=csv_path, **kwargs)
 
