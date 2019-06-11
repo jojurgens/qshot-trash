@@ -261,24 +261,16 @@ class SetRenderStatus(object):
 		return self.statuses[projectname]
 
 
-
 def determine_rendertype(job): # move this to api or something
-	preview_types = ('preview', 'still', 'main')
+	preview_types = ('render_preview', 'render_still', 'render_test')
 	rendertype = job['rendertype'].lower()
 	rendertype_override = job['rendertype_override'].lower()
-	if rendertype_override:
-		is_override_preview = any([x in rendertype_override for x in preview_types])
-	else:
-		is_override_preview = False
-		rendertype_override = None
 
-	if is_override_preview:
-		return 'preview'
-	elif (any([x in job['name'].lower() for x in preview_types])
-	      and is_override_preview is not False):
-		return 'preview'
+	if rendertype_override:
+		is_preview = rendertype_override in preview_types
 	else:
-		return 'render'
+		is_preview = rendertype in preview_types
+	return 'preview' if is_preview else 'render'
 
 def run(updated_after=None):
 	if not isinstance(updated_after, dt.datetime):
