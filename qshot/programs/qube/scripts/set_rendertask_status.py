@@ -1,23 +1,20 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function as _print_function
+import os, sys
 import datetime as dt
 
+DRY_RUN = False
 SYNCPOINT_GROUP = 'qube_tasksync'
+
 if __name__=='__main__':
-	import os, sys, imp
-	x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot':
-		x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
+	import _qube_bootstrap
+	sys.path.pop(0)
 
-	# Do this first in case user called with argument `-h`
-	from qshot.programs.qube.util import date_args
-	UPDATED_AFTER = date_args(default_minutes=None)
+	_qube_bootstrap.qshot_bootstrap()
+	UPDATED_AFTER = _qube_bootstrap.fuck_this_shit(SYNCPOINT_GROUP, DRY_RUN)
 
-import qshot.startup as startup
-startup.LoggedInUser.set_user('qshot')
 import qshot.config.tasks as config_tasks
-
 
 #FIXME:Should have a 'failing' status or something for jobs w SOME failed frames
 QS_VIEW = 'view'
@@ -284,16 +281,16 @@ def determine_rendertype(job): # move this to api or something
 		is_preview = rendertype in preview_types
 	return 'preview' if is_preview else 'render'
 
-def run(updated_after=None):
-	if not isinstance(updated_after, dt.datetime):
-		raise TypeError("'updated_after' must be a datetime instance")
+def run(updated_after=None, dry_run=DRY_RUN):
+	import qshot.programs.qube._qube_bootstrap as _qube_bootstrap
+	import qshot.programs.qube.qube_db as qdb
 	new_syncpoint = dt.datetime.now()
 	if updated_after is None:
 		updated_after = _qube_bootstrap.get_syncpoint(SYNCPOINT_GROUP)
 
 	print('Updating task status for changes since %s' % updated_after)
 	statussetter = SetRenderStatus(updated_after)
-	statussetter.run(dry_run=False)
+	statussetter.run(dry_run=dry_run)
 	qdb.set_syncpoint('qube_tasksync', new_syncpoint, commit=not dry_run)
 
 if __name__=='__main__':

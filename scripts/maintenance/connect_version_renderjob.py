@@ -10,14 +10,14 @@ if __name__=='__main__':
 	import _init
 	_init.init(print_=True, called_from=__file__)
 
-	# Do this first - before importing anything else -  in case called with argument `-h`
-	import qshot.programs.qube.util as qutil
-	UPDATED_AFTER = qutil.date_args(default_minutes=None)
+	import qshot.programs.qube._qube_bootstrap as _qube_bootstrap
+	_qube_bootstrap.qshot_bootstrap()
+	UPDATED_AFTER = _qube_bootstrap.fuck_this_shit(SYNCPOINT_GROUP, False)
 
 from qshot import Path
 from qshot.sql.model import Shot, Version, Renderjob, commit
 import qshot.projectpaths.version_path as version_path
-import qshot.programs.qube.qube_db # Sets sys.paths and stuff
+import qshot.programs.qube.qube_db as qdb
 import qshot.programs.qube._qb as qb
 import qb.query as qb_query
 from qshot.programs.qube.resolve import REGEX_SHOT

@@ -7,21 +7,31 @@ if __name__=='__main__':
 	_init.init(print_=True, called_from=__file__)
 
 	# Do this first in case user called with argument `-h`
-	import qshot.programs.qube.util as qutil
-	parser, UPDATED_AFTER = qutil.date_args(default_minutes=None,
-	                                        extra_args = [('--repeat', {'default': ''}),
-	                                                      (('--set_memorylimit', {'default': '1'}))
-	                                                      ])
-	ARGS = parser.parse_args()
+	##import qshot.programs.qube.util as qutil
+	##parser, UPDATED_AFTER = qutil.date_args(default_minutes=None,
+	##                                        extra_args = [('--repeat', {'default': ''}),
+	##                                                      (('--set_memorylimit', {'default': '1'}))
+	##                                                      ])
+	##ARGS = parser.parse_args()
+	##import qshot.programs.qube.qube_db as qdb
+	##SYNCPOINT_QUBE_CACHE = qdb.get_syncpoint('qube_cache')
 
+
+import qshot
+import qshot.startup as qsstartup
+from qshot.sql.session import SESSION
 import qshot.lib.error_reporting as errhandl
 import qshot.programs.qube.qube_cache as cache
+import qshot.programs.qube._qube_bootstrap as _qube_bootstrap
+import qshot.programs.qube.qube_db as qdb
 import qshot.programs.qube.resolve as qresolve
 import qshot.programs.qube.util as qutil
 import qshot.programs.qube.scripts.set_rendertask_status as set_rendertask_status
 import qshot.programs.qube.scripts.cache_check_deleted as cache_check_deleted
 import qshot.programs.qube.scripts.set_memory_restrictions as set_memory_restrictions
 import connect_version_renderjob
+
+_qube_bootstrap.fuck_this_shit('qshot_qube_batch', False)
 
 def _handle_error(message, exception):
 	print('%s - %s' % (message, exception))

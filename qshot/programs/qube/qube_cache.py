@@ -17,15 +17,12 @@ import os, sys, time, imp
 import datetime as dt
 import argparse
 
-# ------------------------------------------------------------------------------
-if __name__=='__main__':
-	print(' '.join(sys.argv))
-	x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot':
-		x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+DRY_RUN = False
 SYNCPOINT_GROUP = 'qube_cache'
 
+if __name__=='__main__':
+	import _qube_bootstrap
+	_qube_bootstrap.qshot_bootstrap()
 	UPDATED_AFTER = _qube_bootstrap.fuck_this_shit(SYNCPOINT_GROUP, DRY_RUN)
 
 import _qb as qb
@@ -38,8 +35,6 @@ import arnold_info as arnie
 
 SAVE_CACHE = True
 AGENDA = True
-DRY_RUN = False
-
 
 
 def cache_job(qube_jobs, count_offset=0, total_count=0):
