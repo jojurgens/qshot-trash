@@ -40,82 +40,64 @@ def _handle_error(message, exception):
 	except Exception as err:
 		print("ERROR MESSAGE HAD AN ERROR %s" % repr(err))
 
-def run(updated_after, repeat=None, set_memorylimit=True):
-	i = 0
-	while 1:
-		i += 1
-		tm = time.time()
-		if set_memorylimit and (i==1 or i % 3==0):
-				# Set memory limit on jobs (every 15 minutes)
-				try:
-					set_memory_restrictions.main()
-				except Exception as err:
-					_handle_error('Qube batchscript fail: qube_set_memory_restrictions', err)
-					##print repr(err)
-					##errhandl.send_error_mail('Qube batchscript fail: qube_set_memory_restrictions')
+def run():
+	tm = time.time()
 
-		# Update job cache and Renderobs table
-		try:
-			cache.main(updatedAfter=updated_after)
-		except Exception as err:
-			_handle_error('Qube batchscript fail: qube_cache', err)
-			##print repr(err)
-			##try:
-			##	errhandl.send_error_mail('Qube batchscript fail: qube_cache')
-			##except Exception as err:
-			##	print("ERROR MESSAGE HAD AN ERROR %s" % repr(err))
-
+	# Update job cache and Renderjobs table
+	try:
+		cache.run()
 		print('Synced with Qube in {0:.2f} seconds'.format(time.time()-tm))
+	except Exception as err:
+		_handle_error('Qube batchscript fail: qube_cache', err)
 
+
+	# Set relations between versions and renderjobs
+	try:
+		connect_version_renderjob.run()
+	except Exception as err:
+		_handle_error('Qube batchscript fail: qube_cache', err)
+
+	# Nice new bug!
+	# _mysql_exceptions.OperationalError: (1205, 'Lock wait timeout exceeded; try restarting transaction')
+	SESSION.commit()
+
+	# Set project, shot etc on renderjob records
+	for func in (qresolve.set_project_id, qresolve.set_shot_id, qresolve.set_rendertype):
 		try:
-			connect_version_renderjob.run(updated_after)
+			print('\nExecute %s' % func)
+			func()
 		except Exception as err:
-			_handle_error('Qube batchscript fail: qube_cache', err)
+			_handle_error('Qube batchscript fail: qube_resolve', err)
 
-		# Nice new bug!
-		# _mysql_exceptions.OperationalError: (1205, 'Lock wait timeout exceeded; try restarting transaction')
-		from qshot.sql.session import SESSION
-		SESSION.commit()
+	# Let's see if the GODDAMN task script works!
+	set_rendertask_status.run()
 
-		# Set project, shot etc on renderjob records
-		for func in (qresolve.set_project_id, qresolve.set_shot_id, qresolve.set_rendertype):
-			try:
-				print('\nExecute %s' % func)
-				func()
-			except Exception as err:
-				_handle_error('Qube batchscript fail: qube_resolve', err)
-				##print repr(err)
-				##try:
-				##	errhandl.send_error_mail('Qube batchscript fail')
-				##except Exception as err:
-				##	print "ERROR MESSAGE HAD AN ERROR", repr(err)
+	print('\n%s\n%s (%s)\n%s\nFinished in %s seconds.'
+          % ('='*50, sys.executable, __file__, dt.datetime.now().strftime('%A %d %b, %H:%M:%S'),
+             round(time.time()-tm, 2)))
 
-		## Deal with old deleted jobs (every 20 minute)
-		#if i % 4 == 0:
-		#	cache_check_deleted.check_deleted()
-        #
-		set_rendertask_status.run(updated_after)
 
-		print('\n%s\n%s (%s)\n%s\nFinished in %s seconds.'
-		      % ('='*50, sys.executable, __file__, dt.datetime.now().strftime('%A %d %b, %H:%M:%S'),
-		         round(time.time()-tm, 2)))
+##if set_memorylimit and (i==1 or i % 3==0):
+##		# Set memory limit on jobs (every 15 minutes)
+##		try:
+##			set_memory_restrictions.main()
+##		except Exception as err:
+##			_handle_error('Qube batchscript fail: qube_set_memory_restrictions', err)
+##			##print repr(err)
+##			##errhandl.send_error_mail('Qube batchscript fail: qube_set_memory_restrictions')
 
-		if repeat:
-			print('Sleeping for %s minutes' % repeat)
-			time.sleep(repeat)
-			updated_after = cache.get_syncpoint()['updated_at']
-		else:
-			return
+## Deal with old deleted jobs (every 20 minute)
+##if i % 4 == 0:
+##	cache_check_deleted.check_deleted()
+##if __name__=='__main__':
+	##if not UPDATED_AFTER:
+	##	UPDATED_AFTER = qdb.get_syncpoint()['updated_at']
 
+	##print('Scanning jobs updated since %s' % UPDATED_AFTER)
+	##if ARGS.repeat:
+	##	raise NotImplementedError('repeat')
+	##	print('Job will rerun every %i minutes' % repeat)
 
 if __name__=='__main__':
-	if not UPDATED_AFTER:
-		UPDATED_AFTER = cache.get_syncpoint()['updated_at']
 
-	print('Scanning jobs updated since %s' % UPDATED_AFTER)
-	if ARGS.repeat:
-		print('Job will rerun every %i minutes' % repeat)
-
-	run(UPDATED_AFTER,
-	    repeat = int(ARGS.repeat) if ARGS.repeat else None,
-	    set_memorylimit = ARGS.set_memorylimit=='1')
+	run()
