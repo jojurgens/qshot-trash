@@ -2,6 +2,7 @@
 from __future__ import print_function as _print_function
 import datetime as dt
 
+SYNCPOINT_GROUP = 'qube_tasksync'
 if __name__=='__main__':
 	import os, sys, imp
 	x = os.path.dirname(__file__)
@@ -286,9 +287,14 @@ def determine_rendertype(job): # move this to api or something
 def run(updated_after=None):
 	if not isinstance(updated_after, dt.datetime):
 		raise TypeError("'updated_after' must be a datetime instance")
+	new_syncpoint = dt.datetime.now()
+	if updated_after is None:
+		updated_after = _qube_bootstrap.get_syncpoint(SYNCPOINT_GROUP)
+
 	print('Updating task status for changes since %s' % updated_after)
 	statussetter = SetRenderStatus(updated_after)
 	statussetter.run(dry_run=False)
+	qdb.set_syncpoint('qube_tasksync', new_syncpoint, commit=not dry_run)
 
 if __name__=='__main__':
 	run(UPDATED_AFTER)
