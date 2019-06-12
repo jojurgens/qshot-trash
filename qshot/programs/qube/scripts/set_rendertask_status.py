@@ -32,10 +32,8 @@ QB_KILLED = 'killed'
 QB_FAILED = 'failed'
 MAX_SYNCPOINT_OFFSET = 600
 
-PRINTALOT = False
-##def _printalot(text):
-##	if PRINTALOT:
-##		print(text)
+PRINTALOT = 1
+SPACE = ' '*4
 
 class SetRenderStatus(object):
 	"""
@@ -48,6 +46,7 @@ class SetRenderStatus(object):
 		self.statuses = {}
 		self.resolved = []
 		self._messages = []
+		self._changes = []
 		self.renderjobs, self.taskdict, self.syncpoint = renderjobs, taskdict, syncpoint
 
 	def run(self, dry_run=False):
@@ -111,11 +110,11 @@ class SetRenderStatus(object):
 
 				for st in (QB_BLOCK, QB_PEND, QB_RUN, QB_COMPL):
 					if st in by_status:
-						prnt = [("{rendertype:>15} {id} - {status}/{tstatus} ({name})")\
-						        .format(tstatus=task['status'] or 'None', **j)
+						prnt = [SPACE+("{rendertype:<15} {id} - {status}/{tstatus} ({name})"
+						               ).format(tstatus=task['status'] or 'None', **j)
 						        for j in by_status[st]]
 						self._messages.append(['\n%s\n' % task['code']] + prnt)
-						if PRINTALOT:
+						if PRINTALOT>1:
 							print('\n'.join(prnt))
 				del j, key
 
@@ -170,22 +169,23 @@ class SetRenderStatus(object):
 							self.update_task('wtg', task, by_status[QB_COMPL],
 							                 dry_run=dry_run, hello=5)
 					elif PRINTALOT:
-						print("Ignore - task has status '%s'" % task['status'])
+						print(SPACE+"Ignore - task has status '%s'" % task['status'])
 
 				else:
 					for ign in (QB_FAILED, QB_KILLED):
 						if by_status.get(ign):# or by_status.get(QB_KILLED):
 							# Too much magic to try to set a status for these
-							print("Ignore %s jobs: %s" % (ign, ', '.join([j['name'] for j in by_status[ign]])))
+							if PRINTALOT:
+								print("Ignore %s jobs: %s" % (ign, ', '.join([j['name'] for j in by_status[ign]])))
 					##self.update_task('tfix', task, jobs,
 					##                 dry_run=dry_run, hello=6)
-				#else:
 				#	print('Nothing to do here')
 
 		if not self.taskdict:
 			print('No task status changes to save')
 		elif not dry_run:
 			task = self.taskdict.values()[0]
+			print('%s\nSave changes:\n\n%s' % ('-'*100, '\n'.join(self._changes)))
 			if task._UPDATES:
 				task.commit()
 			else:
@@ -235,22 +235,31 @@ class SetRenderStatus(object):
 		new = statuses[new_status]
 		if old.code==QS_RUN and new.code in (QS_PEND, QS_START):
 			return True
-		print('   task.status old:%s/%s, new: %s/%s - result: %s' % (old.code, old.weight, new.code, new.weight, old.weight <= new.weight))
-		return old.weight < new.weight
+
+		is_lower = old.weight < new.weight
+		if PRINTALOT>1:
+			print(SPACE+'task has %s status: old:%s/%s, new: %s/%s - result: %s'
+				  % ('lower' if is_lower else 'higher', old.code, old.weight,
+				     new.code, new.weight, old.weight <= new.weight))
+		return is_lower
 
 	def update_task(self, value, task, jobs, echo=True, dry_run=False, hello=None, force=False):
 		if not self._new_status_lower_than_current(task, value):
 			self.ignore.append([task, jobs, value])
 			return
 		self.result.append([task, jobs, value])
+
 		ljust = max([len(t['code']) for t in self.taskdict.values()])
-		self._messages[-1].append("* SET {code} '{old}' > '{new}' - jobs: {jobs}) *"
-		                          .format(code = str(task['code']).rjust(ljust+2),
-		                                  old = task['status'],
-		                                  new = value,
-		                                  jobs = ['{name}/{status}'.format(**x) for x in jobs]))
+		msg=("UPDATE TASK {code} '{old}' > '{new}' - jobs: {jobs}) *"
+		     .format(code = str(task['code']).rjust(ljust+2),
+		             old = task['status'],
+		             new = value,
+		             jobs = ['{name}/{status}'.format(**x) for x in jobs]))
+		self._messages[-1].append(msg)
+		self._changes.append(msg)
 		if echo:
-			print('\n'.join(self._messages[-1]))
+			print(msg)
+
 		self.resolved.append(task['code'])
 		if not dry_run:
 			task.setattr('status', value)
@@ -277,6 +286,7 @@ def determine_rendertype(job): # move this to api or something
 def run(updated_after=None):
 	if not isinstance(updated_after, dt.datetime):
 		raise TypeError("'updated_after' must be a datetime instance")
+	print('Updating task status for changes since %s' % updated_after)
 	statussetter = SetRenderStatus(updated_after)
 	statussetter.run(dry_run=False)
 
