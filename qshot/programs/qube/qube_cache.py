@@ -10,7 +10,7 @@ cache entries and existing ones:
  * Convert Qube timestamps to datetime (should use both)
  * Update tally columns - running, complete, waiting etc
  * Saves a pickle of the job data - including agendas and subjobs
- * Runs  arnie.extract_arnold_info_from_agenda() in order to extract max cpu
+ * Runs arnie.extract_arnold_info_from_agenda() in order to extract max cpu
    use and total memory peak values
 """
 import os, sys, time, imp
@@ -26,12 +26,13 @@ if __name__=='__main__':
 	UPDATED_AFTER = _qube_bootstrap.fuck_this_shit(SYNCPOINT_GROUP, DRY_RUN)
 
 import _qb as qb
+import qube_db as qdb
 import qshot
 from qshot import Path
 import qshot.sql.helpers as sqh
-from qshot.sql.session import SESSION
 import qube_db as qdb
 import arnold_info as arnie
+
 
 SAVE_CACHE = True
 AGENDA = True
@@ -250,11 +251,11 @@ def main(jobids=None, updatedAfter=None, chunksize=100, **kwargs):
 	"""
 	Save various info about Qube jobs in Qshot's RenderJob table.
 	Either pass list of jobs/job ids, or use ``updatedAfter`` to specify a
-	 date or number of seconds.
-
+	date or number of seconds.
 	"""
 	# FixMe: Exact same code for getting jobs in qube_cache and arnold_info
 	# FixMe: Should yield job chunks
+	start_sync = dt.datetime.now()
 	jobids = jobids[:] if jobids else None
 
 	# First get ids only from qb.query for jobs updated after given data,

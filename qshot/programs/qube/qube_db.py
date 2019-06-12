@@ -21,6 +21,7 @@ if not hasattr(qb, 'MOCK'):
 import MySQLdb
 import MySQLdb.cursors
 import qshot
+import qshot.sql.helpers as sqh
 
 QUBE_STATUS = {
     336: 'running',
@@ -103,6 +104,13 @@ def find(*args, **kwargs):
 		return qb.query.jobinfo(*args, **kwargs)
 _qube_find = find
 
+# get running agendas - maybe not completely correct?
+##job_ids=qb.jobinfo(status='running', fields=['id'])
+##jobs=qb.jobinfo(id=[j['id'] for j in job_ids], agenda=True)
+##agendas = []
+##for j in jobs:
+##	agendas.extend([ag for ag in j['agenda'] if ag['status']=='running'])
+##print(len(agendas))
 
 def jobquery_wait_retry(timeout=10, retry_rate=1, *args, **kwargs):
 	"""

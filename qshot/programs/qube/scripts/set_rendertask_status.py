@@ -47,7 +47,7 @@ class SetRenderStatus(object):
 		self._changes = []
 		self.renderjobs, self.taskdict, self.syncpoint = renderjobs, taskdict, syncpoint
 
-	def run(self, dry_run=False):
+	def run(self, dry_run=DRY_RUN):
 		if self.renderjobs is None:
 			self.renderjobs, self.taskdict = self.get_data(self.syncpoint)
 
@@ -82,6 +82,7 @@ class SetRenderStatus(object):
 				if PRINTALOT:
 					print('All jobs blocked - ignore')
 				continue
+			del j, key
 
 			if jobs:
 				# by_status: jobs that have been updated since syncpoint for
@@ -98,13 +99,14 @@ class SetRenderStatus(object):
 						print('All jobs blocked 2 - ignore')
 					continue
 
-				jobs # set breakpoint here
+				j, x = None, None # set breakpoint here
 				for j in jobs:
 					if any([x in j['name'] for x in ('/prep]', '/light]', 'ignore_task')]):
 						print("Ignore light/prep job '%s'" % j['name'])
 						continue # Borja hack
 					else:
 						by_status[j['status']].append(j)
+				del j, x; j, st, prnt = None, None, None
 
 				for st in (QB_BLOCK, QB_PEND, QB_RUN, QB_COMPL):
 					if st in by_status:
@@ -114,7 +116,7 @@ class SetRenderStatus(object):
 						self._messages.append(['\n%s\n' % task['code']] + prnt)
 						if PRINTALOT>1:
 							print('\n'.join(prnt))
-				del j, key
+				del j, st, prnt
 
 				##if 'q007.0_s015.7_preview' in task['code']:# in ('q044.0_s006.0'):
 				##	task # set debug breakpoint here

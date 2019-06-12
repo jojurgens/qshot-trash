@@ -172,9 +172,9 @@ class SyncPointThread(QtCore.QThread):
 			self.got_date.emit(text, tip)
 
 	def _get_syncpoint_text(self):
-		import qshot.programs.qube.qube_cache as qube_cache
+		import qshot.programs.qube.qube_db as qdb
 		import qshot.lib.helpers as h
-		syncpoint = qube_cache.get_syncpoint(scoped_session=True)
+		syncpoint = qdb.get_syncpoint('qube_cache', scoped_session=True)
 		if syncpoint:
 			text = syncpoint['updated_at'].strftime('Synced %H:%M')
 			tooltip = syncpoint['updated_at'].strftime('Synced %A, %B %d - %H:%M')
@@ -186,8 +186,8 @@ class _GetSyncPointThread(QtCore.QThread):
 	got_date = QtCore.Signal(str, str)
 	def run(self):
 		time.sleep(10)
-		import qshot.programs.qube.qube_cache as qube_cache
-		syncpoint = qube_cache.get_syncpoint(scoped_session=True)
+		import qshot.programs.qube.qube_db as qdb
+		syncpoint = qdb.get_syncpoint('qube_cache', scoped_session=True)
 		if syncpoint:
 			text = syncpoint['updated_at'].strftime('Synced %H:%M')
 			tooltip = syncpoint['updated_at'].strftime('Synced %A, %B %d - %H:%M')
