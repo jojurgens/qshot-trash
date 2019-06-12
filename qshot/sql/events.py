@@ -55,6 +55,7 @@ else:
 _COUNT_NOTES = False
 _RAISE_HELL = True
 _FORCE_PROJECT = False
+_FUCKING_USERNAME_HACKSHIT = 'fuck you'
 
 EVENTLOG_LOGGING = False
 CRAZY_LOGGING = EVENTLOG_LOGGING or False
@@ -67,6 +68,8 @@ else:
 	log = loggers.FakeLogger()
 
 def get_user():
+	if _FUCKING_USERNAME_HACKSHIT:
+		return _FUCKING_USERNAME_HACKSHIT, None
 	username = user = qshot.LoggedInUser.name
 	return username, user
 
