@@ -35,6 +35,11 @@ def fuck_this_shit(SYNCPOINT_GROUP, DRY_RUN):
 	import qshot.sql.events
 	qshot.sql.events.NO_EVENTS2 = DRY_RUN
 	qshot.sql.events._FUCKING_USERNAME_HACKSHIT = SYNCPOINT_GROUP
+
+	import qshot.core.support
+	errlogger = qshot.core.support.ErrorLogger()
+	errlogger.attach_rollbar()
+
 	return PISS
 
 
