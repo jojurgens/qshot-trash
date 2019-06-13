@@ -270,8 +270,9 @@ def RAISE_HELL(message):
 		errlogger.report_message('Warning: '+message, level='warning')
 
 def get_rollbar():
-	from support import ErrorLogger
-	return qshot.core.ErrorLogger.rollbar
+	# this uses a DIFFERENT RollBar wrapper class. How stupid
+	#from support import ErrorLogger
+	return ErrorLogger.rollbar
 
 _MODULES = {}
 def get_page_module(page_type, projectname, what, default=None, modules=None):

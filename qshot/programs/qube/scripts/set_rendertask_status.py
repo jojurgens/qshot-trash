@@ -125,10 +125,6 @@ class SetRenderStatus(object):
 							print('\n'.join(prnt))
 				del j, st, prnt
 
-				##if 'q007.0_s015.7_preview' in task['code']:# in ('q044.0_s006.0'):
-				##	task # set debug breakpoint here
-				##else:
-				##	continue
 				if by_status.get(QB_RUN):
 					# Any of the jobs have status running, so set Qshot status to 'run'
 					self.update_task(QS_RUN, task, by_status[QB_RUN],
@@ -184,9 +180,6 @@ class SetRenderStatus(object):
 							# Too much magic to try to set a status for these
 							if PRINTALOT:
 								print("Ignore %s jobs: %s" % (ign, ', '.join([j['name'] for j in by_status[ign]])))
-					##self.update_task('tfix', task, jobs,
-					##                 dry_run=dry_run, hello=6)
-				#	print('Nothing to do here')
 
 		if not self._changes:
 			print('\nNo task status changes to save\n')
@@ -219,11 +212,6 @@ class SetRenderStatus(object):
 		for job in renderjobs:
 			rendertype = determine_rendertype(job)
 			key = (job['shot_id'], rendertype)
-			##key = ((job['shot_id'], 'preview')
-			##	   if ('preview' in job['rendertype_override'].('preview' in job['rendertype']
-			##           or 'still' in job['name']
-			##           or 'preview' in job['name'])
-			##	   else (job['shot_id'], 'render'))
 			renderjobs2.setdefault(key, [])
 			renderjobs2[key].append(job)
 		if PRINTALOT>2:

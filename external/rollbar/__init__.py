@@ -1433,6 +1433,7 @@ def _wsgi_extract_user_ip(environ):
 def extract_more_debug_data(data): # jj
     import qshot
     for key, value in data.items():
+
         if hasattr(value, '_debug_info'):
             try:
                 extra = value._debug_info()
