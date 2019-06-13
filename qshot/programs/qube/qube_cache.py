@@ -22,6 +22,9 @@ SYNCPOINT_GROUP = 'qube_cache'
 
 if __name__=='__main__':
 	import _qube_bootstrap
+	#from qshot.lib.support import ErrorLogger
+	#rb = qshot.core.ErrorLogger.rollbar
+
 	_qube_bootstrap.qshot_bootstrap()
 	UPDATED_AFTER = _qube_bootstrap.fuck_this_shit(SYNCPOINT_GROUP, DRY_RUN)
 
@@ -190,9 +193,10 @@ def pickle_job(qbjob):
 			jobdata['agenda'].append(agenda_data)
 
 	# Remove '.' from beginning of keys, for compatibility with MongoDb
-	for k in jobdata['package'].keys():
-		if k.startswith('.'):
-			jobdata['package']['-'+k[1:]] = jobdata['package'].pop(k)
+	if 'package' in jobdata:
+		for k in jobdata['package'].keys():
+			if k.startswith('.'):
+				jobdata['package']['-'+k[1:]] = jobdata['package'].pop(k)
 
 	if 'subjobs' in qbjob:
 		jobdata['subjobs'] = []
@@ -247,7 +251,7 @@ def _update_tally(qjob, cjob):
 			       .format(k=k, old=cjob[k], new=tally[k], jobid=qjob['id']))#, jobname=qjob['name']))
 
 
-def main(jobids=None, updatedAfter=None, chunksize=100, **kwargs):
+def run(jobids=None, updatedAfter=None, chunksize=100, **kwargs):
 	"""
 	Save various info about Qube jobs in Qshot's RenderJob table.
 	Either pass list of jobs/job ids, or use ``updatedAfter`` to specify a
@@ -270,10 +274,10 @@ def main(jobids=None, updatedAfter=None, chunksize=100, **kwargs):
 		assert isinstance(updatedAfter, (dt.date, dt.datetime))
 		print('Updating jobs that have changed since %s' % updatedAfter)
 
-		jobids = qdb.jobquery_wait_retry(basicFields=['id','name'],
+		jobids = qdb.jobquery_wait_retry(basicFields=['id','name', 'lastUpdate'],
 		                                 updatedAfter=updatedAfter, **kwargs) # fixme:make this a generator in qbd
 		#print('\n'.join('{id} {name}'.format(**x) for x in jobids))
-
+		jobids = sorted(jobids, key=lambda j: j['lastUpdate'])
 		jobids = [x['id'] for x in jobids if id not in (165977,)]
 		print('qube_cache %s:  %i jobs in %s sec (updated after %s)'
 		      % (dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S'),
@@ -297,11 +301,11 @@ def main(jobids=None, updatedAfter=None, chunksize=100, **kwargs):
 		# Update relevant columns in cache. On any job that is changed, dirty is
 		# set to 1 in the cache table, so that we'll know they need more processing
 		# by whichever script does whatever
-		cache_job(jobs, count_offset=count_offset, total_count=len(jobids))
+		cache_job(jobs, count_offset=count_offset, total_count=len(jobids)) # [j['name'] for j in jobs]
 		count_offset += len(jobs)
-		qdb.set_syncpoint(SYNCPOINT_GROUP, start_sync,
-		                  chunk[-1], commit=not DRY_RUN)
-run = main
+		#qdb.set_syncpoint(SYNCPOINT_GROUP, start_sync,
+		#                  chunk[-1], commit=not DRY_RUN)
+main = run
 
 if __name__=='__main__':
 	if qshot.DEV:

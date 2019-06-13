@@ -31,7 +31,7 @@ import qshot.programs.qube.scripts.cache_check_deleted as cache_check_deleted
 import qshot.programs.qube.scripts.set_memory_restrictions as set_memory_restrictions
 import connect_version_renderjob
 
-_qube_bootstrap.fuck_this_shit('qshot_qube_batch', False)
+UPDATED_AFTER = _qube_bootstrap.fuck_this_shit('qshot_qube_batch', False)
 
 def _handle_error(message, exception):
 	print('%s - %s' % (message, exception))
@@ -45,7 +45,7 @@ def run():
 
 	# Update job cache and Renderjobs table
 	try:
-		cache.run()
+		cache.run(updatedAfter=UPDATED_AFTER-dt.timedelta(minutes=2))
 		print('Synced with Qube in {0:.2f} seconds'.format(time.time()-tm))
 	except Exception as err:
 		_handle_error('Qube batchscript fail: qube_cache', err)
@@ -70,7 +70,10 @@ def run():
 			_handle_error('Qube batchscript fail: qube_resolve', err)
 
 	# Let's see if the GODDAMN task script works!
-	set_rendertask_status.run()
+	try:
+		set_rendertask_status.run()
+	except Exception as err:
+		_handle_error('Qube batchscript fail: set_rendertask_status', err)
 
 	print('\n%s\n%s (%s)\n%s\nFinished in %s seconds.'
           % ('='*50, sys.executable, __file__, dt.datetime.now().strftime('%A %d %b, %H:%M:%S'),
@@ -99,5 +102,6 @@ def run():
 	##	print('Job will rerun every %i minutes' % repeat)
 
 if __name__=='__main__':
-
-	run()
+	while 1:
+		run()
+		time.sleep(60)

@@ -13,8 +13,14 @@ if __name__=='__main__':
 
 	_qube_bootstrap.qshot_bootstrap()
 	UPDATED_AFTER = _qube_bootstrap.fuck_this_shit(SYNCPOINT_GROUP, DRY_RUN)
-
+	import qshot
+	if qshot.DEV:
+		UPDATED_AFTER = dt.datetime(2019, 6, 12, 16, 40, 0)
 import qshot.config.tasks as config_tasks
+if DRY_RUN:
+	import qshot.sql.model
+	qshot.sql.model.Task.DONT_EVEN_THINK_ABOUT_IT = True
+
 
 #FIXME:Should have a 'failing' status or something for jobs w SOME failed frames
 QS_VIEW = 'view'
@@ -30,7 +36,7 @@ QB_KILLED = 'killed'
 QB_FAILED = 'failed'
 MAX_SYNCPOINT_OFFSET = 600
 
-PRINTALOT = 1
+PRINTALOT = 0
 SPACE = ' '*4
 
 class SetRenderStatus(object):
@@ -102,7 +108,8 @@ class SetRenderStatus(object):
 				j, x = None, None # set breakpoint here
 				for j in jobs:
 					if any([x in j['name'] for x in ('/prep]', '/light]', 'ignore_task')]):
-						print("Ignore light/prep job '%s'" % j['name'])
+						if PRINTALOT:
+							print("Ignore light/prep job '%s'" % j['name'])
 						continue # Borja hack
 					else:
 						by_status[j['status']].append(j)
@@ -181,15 +188,11 @@ class SetRenderStatus(object):
 					##                 dry_run=dry_run, hello=6)
 				#	print('Nothing to do here')
 
-		if not self.taskdict:
-			print('No task status changes to save')
+		if not self._changes:
+			print('\nNo task status changes to save\n')
 		elif not dry_run:
-			task = self.taskdict.values()[0]
 			print('%s\nSave changes:\n\n%s' % ('-'*100, '\n'.join(self._changes)))
-			if task._UPDATES:
-				task.commit()
-			else:
-				print('No task status changes to save')
+			task.commit()
 
 	def get_data(self, syncpoint):
 		from qshot.api import db, find
@@ -223,9 +226,9 @@ class SetRenderStatus(object):
 			##	   else (job['shot_id'], 'render'))
 			renderjobs2.setdefault(key, [])
 			renderjobs2[key].append(job)
-		##if PRINTALOT:
-		##	for (job_id, rtype), jobs in renderjobs2.items():
-		##		print('%s/%s - %s' % (job_id, rtype.ljust(8), ', '.join(['%s/%s' % (j['id'], j['name']) for j in jobs])))
+		if PRINTALOT>2:
+			for (job_id, rtype), jobs in renderjobs2.items():
+				print('%s/%s - %s' % (job_id, rtype.ljust(8), ', '.join(['%s/%s' % (j['id'], j['name']) for j in jobs])))
 
 		return renderjobs2, taskdict
 
@@ -251,12 +254,11 @@ class SetRenderStatus(object):
 			return
 		self.result.append([task, jobs, value])
 
-		ljust = max([len(t['code']) for t in self.taskdict.values()])
 		msg=("UPDATE TASK {code} '{old}' > '{new}' - jobs: {jobs}) *"
-		     .format(code = str(task['code']).rjust(ljust+2),
+		     .format(code = task['code'],
 		             old = task['status'],
 		             new = value,
-		             jobs = ['{name}/{status}'.format(**x) for x in jobs]))
+		             jobs = '; '.join(['{id}/{name} ({status})'.format(**x) for x in jobs])))
 		self._messages[-1].append(msg)
 		self._changes.append(msg)
 		if echo:
@@ -295,7 +297,12 @@ def run(updated_after=None, dry_run=DRY_RUN):
 	print('Updating task status for changes since %s' % updated_after)
 	statussetter = SetRenderStatus(updated_after)
 	statussetter.run(dry_run=dry_run)
+	print('\n')
 	qdb.set_syncpoint('qube_tasksync', new_syncpoint, commit=not dry_run)
+
+	if statussetter._changes:
+		qdb.set_syncpoint2('qube_tasksync2', new_syncpoint, '\n'.join(statussetter._changes),
+		                   commit=not dry_run)
 
 if __name__=='__main__':
 	run(UPDATED_AFTER)
