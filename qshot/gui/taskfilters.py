@@ -68,7 +68,7 @@ class TaskFilters(QtGui.QWidget):
 		for step in self.steps:
 			if 'solan' in self.projectname and step in ('animatic', 'resize', 'denoise'):
 				continue # dbconfig
-			if 'sabeltann' in self.projectname and step in ('animatic', 'editorial', 'slap'):
+			if 'sabeltann' in self.projectname and step in ('animatic', 'editorial'):
 				continue # dbconfig
 			if self.projectname=='elias' and step == ('animatic'):
 				continue # dbconfig
@@ -476,7 +476,8 @@ class StatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 			setChecked('Not started', 'in', ['Not Ready','Ready','On Hold'])
 
 		elif item.text() == 'Working':
-			setChecked('Working', 'in', ['In Progress','Rejected','TechFix','TechCheck','Stopped'])
+			setChecked('Working', 'in', ['In Progress','Rejected','TechFix','TechCheck',
+			                             'Stopped','Pending','Started','Running'])
 
 		elif item.text() == 'Approval':
 			setChecked('Approval', 'in', ['View', 'To Approval',
