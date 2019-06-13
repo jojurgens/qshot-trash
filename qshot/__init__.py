@@ -149,6 +149,12 @@ def snapshot(sourcefile='', gui=True, **kwargs):
 	else:
 		snap.main(sourcefile, dialog=gui, **kwargs)
 
+def rollbar():
+	import qshot.core.support
+	errlogger = qshot.core.support.ErrorLogger()
+	isinstance(errlogger, qshot.core.support.ErrorLogger)
+	return errlogger
+
 def wing():
 	import qshot.lib.debug
 	qshot.lib.debug.wing()
