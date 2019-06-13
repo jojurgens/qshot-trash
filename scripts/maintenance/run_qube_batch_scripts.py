@@ -6,16 +6,6 @@ if __name__=='__main__':
 	import _init
 	_init.init(print_=True, called_from=__file__)
 
-	# Do this first in case user called with argument `-h`
-	##import qshot.programs.qube.util as qutil
-	##parser, UPDATED_AFTER = qutil.date_args(default_minutes=None,
-	##                                        extra_args = [('--repeat', {'default': ''}),
-	##                                                      (('--set_memorylimit', {'default': '1'}))
-	##                                                      ])
-	##ARGS = parser.parse_args()
-	##import qshot.programs.qube.qube_db as qdb
-	##SYNCPOINT_QUBE_CACHE = qdb.get_syncpoint('qube_cache')
-
 
 import qshot
 import qshot.startup as qsstartup
@@ -78,28 +68,6 @@ def run():
 	print('\n%s\n%s (%s)\n%s\nFinished in %s seconds.'
           % ('='*50, sys.executable, __file__, dt.datetime.now().strftime('%A %d %b, %H:%M:%S'),
              round(time.time()-tm, 2)))
-
-
-##if set_memorylimit and (i==1 or i % 3==0):
-##		# Set memory limit on jobs (every 15 minutes)
-##		try:
-##			set_memory_restrictions.main()
-##		except Exception as err:
-##			_handle_error('Qube batchscript fail: qube_set_memory_restrictions', err)
-##			##print repr(err)
-##			##errhandl.send_error_mail('Qube batchscript fail: qube_set_memory_restrictions')
-
-## Deal with old deleted jobs (every 20 minute)
-##if i % 4 == 0:
-##	cache_check_deleted.check_deleted()
-##if __name__=='__main__':
-	##if not UPDATED_AFTER:
-	##	UPDATED_AFTER = qdb.get_syncpoint()['updated_at']
-
-	##print('Scanning jobs updated since %s' % UPDATED_AFTER)
-	##if ARGS.repeat:
-	##	raise NotImplementedError('repeat')
-	##	print('Job will rerun every %i minutes' % repeat)
 
 if __name__=='__main__':
 	while 1:
