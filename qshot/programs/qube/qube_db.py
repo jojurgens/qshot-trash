@@ -158,7 +158,7 @@ def get_syncpoint(group, scoped_session=False): # 424987L
 	else:
 		stmnt = ("INSERT INTO `activity` (`group`, `code`, `name`, `text`, `created_at`, `updated_at`, `retired`, `project_id`)"
 		         " VALUES ('{0}','sync_point','Qube Sync point', '', '{1}', '{1}', 0, -1)"
-		         ).format(group, (dt.datetime.now()-dt.timedelta(hours=1)).strftime('%Y-%m-%d %H:%M:%S'))
+		         ).format(group, (dt.datetime.now()-dt.timedelta(minutes=15)).strftime('%Y-%m-%d %H:%M:%S'))
 		sqh.execute(stmnt)
 		return get_syncpoint(group, scoped_session=scoped_session)
 
@@ -175,6 +175,15 @@ def set_syncpoint(group, date, qube_id=None, commit=True):
 		sqh.execute(stmnt, precommit=False, scoped_session=True)
 	print stmnt
 
+
+def set_syncpoint2(group, date, text, commit=True):
+	stmnt = ("INSERT INTO `activity` (`group`, `code`, `name`, `text`, `created_at`, `updated_at`, `retired`, `project_id`)"
+             " VALUES ('{0}','sync_point','Qube Sync point', \"{1}\", '{2}', '{2}', 0, -1)"
+             ).format(group, text,
+	                  (dt.datetime.now()-dt.timedelta(minutes=15)).strftime('%Y-%m-%d %H:%M:%S'))
+	sqh.execute(stmnt)
+
+#565778
 
 if __name__=='__main__':
 	sp1 = get_syncpoint('qube_cache')
