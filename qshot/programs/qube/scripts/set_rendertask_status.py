@@ -195,13 +195,15 @@ class SetRenderStatus(object):
 		from qshot.api import db, find
 		import qshot.programs.qube.qube_cache as qube_cache
 
-		#This column uses timestamp, you idiot
-		renderjobs_querystr = ("SELECT * FROM renderjob"
-			                   " WHERE (timestart > '{0}'"
-			                   "    OR timesubmit > '{0}'"
-			                   "    OR timecomplete > '{0}')"
-			                   " AND rendertype LIKE 'render%%'"
-			                   " ORDER BY id").format(syncpoint.strftime('%Y-%m-%d %H:%M:%S'))
+		renderjobs_querystr = '\n '.join(("SELECT * FROM renderjob",
+		                                 "WHERE id>222222",
+		                                 "AND (timestart > '{0}'",
+		                                 "     OR timesubmit > '{0}'",
+		                                 "     OR timecomplete > '{0}'",
+		                                 "     OR updated_at > '{0}'",
+		                                 "     OR (status IN ('running','pending') AND status_override=''))",
+		                                 "AND rendertype LIKE 'render%%'",
+		                                 "ORDER BY id")).format(syncpoint.strftime('%Y-%m-%d %H:%M:%S'))
 
 		renderjobs = db.execute(renderjobs_querystr)
 		shot_ids = [x['shot_id'] for x in renderjobs]
