@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime
 
-__version__ = '3.0-beta49h'
+__version__ = '3.0-beta49i'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta49b'
 __previous_version__ = '3.0-beta42c'
@@ -32,9 +32,8 @@ if 'qshot-dev' in __file__.lower():
 # If running from a pyw file, disable stdout, as this can sometimes cause
 # 'Bad File Descriptor' errors.
 # June 2018 - suddenly started getting crashes with this. Turned it off for a while
-STDUT_TO_NULLHANDLER = 'pythonw' in sys.executable.lower()
 
-if STDUT_TO_NULLHANDLER:
+if 'pythonw' in sys.executable.lower():
 	class _SwallowStdX:
 		def write(self, string):
 			string #breakpoint
@@ -139,7 +138,7 @@ def setup_logging(level=0,
 
 		if add_stdout_handler:
 			loggers2.addStdoutHandler(logger='qshot',
-			                          format_template = format_template or loggers2._FORMATTING_TEMPLATE)
+			                          format_template = format_template or loggers2.FORMATTING_TEMPLATE)
 
 	loggers2.QSHOT_LOGGER.critical('CLEAR_LOG')
 	return level
