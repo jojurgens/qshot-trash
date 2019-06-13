@@ -98,11 +98,24 @@ statuses['render'].insert(index, 'pend')
 statuses['render'].insert(index+1, 'started')
 statuses['render'].insert(index+2, 'run')
 statuses['render'].insert(-4, 'redo')
-#statuses['render'].insert(index,   'cloud_pend')
-#statuses['render'].insert(index+2, 'cloud_run')
 statuses['render'].pop(statuses['render'].index('ip'))
 
 statuses['preview'] = statuses['render'][:]
+statuses['slap'] = ['wtg',
+                    'rdy',
+                    'smhld',
+                    'pend',
+                    'started',
+                    'run',
+                    'view',
+                    'rev',
+                    'apr',
+                    'rej',
+                    'tchk',
+                    'tfix',
+                    'fin',
+                    'omt'
+                    ]
 
 #statuses['water'].insert(-3, 'redo')
 statuses['comp'].insert(-4, 'redo')
