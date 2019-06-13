@@ -14,10 +14,11 @@ if __name__=='__main__':
 	_qube_bootstrap.qshot_bootstrap()
 	UPDATED_AFTER = _qube_bootstrap.fuck_this_shit(SYNCPOINT_GROUP, DRY_RUN)
 
+from qshot import api
+import qshot.sql.model as m
 import qshot.config.tasks as config_tasks
 if DRY_RUN:
-	import qshot.sql.model
-	qshot.sql.model.Task.DONT_EVEN_THINK_ABOUT_IT = True
+	m.Task.DONT_EVEN_THINK_ABOUT_IT = True
 
 
 #FIXME:Should have a 'failing' status or something for jobs w SOME failed frames
@@ -49,6 +50,7 @@ class SetRenderStatus(object):
 		self.resolved = []
 		self._messages = []
 		self._changes = []
+		self._the_new_julija = {}
 		self.renderjobs, self.taskdict, self.syncpoint = renderjobs, taskdict, syncpoint
 
 	def run(self, dry_run=DRY_RUN):
@@ -179,6 +181,11 @@ class SetRenderStatus(object):
 							if PRINTALOT:
 								print("Ignore %s jobs: %s" % (ign, ', '.join([j['name'] for j in by_status[ign]])))
 
+							# But do tell Julija!
+							if task.step=='render':
+								self._the_new_julija[task.shot_id] = [task.shotname, 'tfix']
+
+
 		if not self._changes:
 			print('\nNo task status changes to save\n')
 		elif not dry_run:
@@ -235,6 +242,8 @@ class SetRenderStatus(object):
 		return is_lower
 
 	def update_task(self, value, task, jobs, echo=True, dry_run=False, hello=None, force=False):
+		if task.step=='render':
+			self._the_new_julija[task.shot_id] = [task.shotname, value]
 		if not self._new_status_lower_than_current(task, value):
 			self.ignore.append([task, jobs, value])
 			return
@@ -273,6 +282,21 @@ def determine_rendertype(job): # move this to api or something
 		is_preview = rendertype in preview_types
 	return 'preview' if is_preview else 'render'
 
+def set_the_new_julija(tasks):
+	slap_tasks = m.Task.find(m.Task.shot_id.in_(tasks.keys()),
+	                         m.Task.step=='slap')
+	slap_tasks = dict((t.shot_id, t) for t in slap_tasks)
+	for shot_id, (shotname, status) in tasks.items():
+		task = slap_tasks.get(shot_id)
+		if not task:
+			shot = api.resolve('Shot', shot_id, precommit=False)
+			task = api.create_task(shot, step='slap', commit=False)
+			print('Create task %s' % task.code)
+		if task.status != status:
+			task.status = status
+			print('Set status %s on %s' % (status, task.code))
+	m.Task.commit()
+
 def run(updated_after=None, dry_run=DRY_RUN):
 	import qshot.programs.qube._qube_bootstrap as _qube_bootstrap
 	import qshot.programs.qube.qube_db as qdb
@@ -283,12 +307,17 @@ def run(updated_after=None, dry_run=DRY_RUN):
 	print('Updating task status for changes since %s' % updated_after)
 	statussetter = SetRenderStatus(updated_after)
 	statussetter.run(dry_run=dry_run)
+
+	set_the_new_julija(statussetter._the_new_julija)
+
 	print('\n')
 	qdb.set_syncpoint('qube_tasksync', new_syncpoint, commit=not dry_run)
 
 	if statussetter._changes:
 		qdb.set_syncpoint2('qube_tasksync2', new_syncpoint, '\n'.join(statussetter._changes),
 		                   commit=not dry_run)
+
+
 
 if __name__=='__main__':
 	run(UPDATED_AFTER)
