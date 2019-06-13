@@ -216,10 +216,18 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 		STATUSES._init()
 	if entity_type=='Task':
 		task_statuses = STEP_STATUS_CONFIG.tasks.get(projectname, {}).get('status', {}).get('Task',{})
-		codes = task_statuses.get(step)
+		if not step:
+			# Get statuses for ALL steps - some steps may have different steps
+			# (Qube statuses on various render steps, for example)
+			codes = []
+			for stp, statuses in task_statuses.items():
+				codes.extend(statuses)
+			codes = sorted(set(map(str, codes)))
+		else:
+			codes = task_statuses.get(step)
 		if not codes:
 			codes = STEP_STATUS_CONFIG.tasks.default.status
-		status_list = _map_statuslist(codes, step=step)
+		status_list = sorted(_map_statuslist(codes, step=step), key=lambda st: st.weight)
 
 	elif entity_type in ('Note','Version'):
 		status_list = STATUSES._projects.get(projectname, {}).get(entity_type, [])
