@@ -4,7 +4,7 @@ import os, sys
 import datetime as dt
 
 DRY_RUN = False
-SYNCPOINT_GROUP = 'qube_tasksync'
+SYNCPOINT_GROUP = 'TaskSyncomatic 1.0'
 
 if __name__=='__main__':
 	sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
