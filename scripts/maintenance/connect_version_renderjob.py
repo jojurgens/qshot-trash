@@ -4,7 +4,7 @@ import datetime as dt
 import re
 from fnmatch import fnmatch
 
-SYNCPOINT_GROUP = 'connect_version_render'
+SYNCPOINT_GROUP = 'connect_version_render-1.0'
 
 if __name__=='__main__':
 	import _init

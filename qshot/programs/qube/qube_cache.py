@@ -18,7 +18,7 @@ import datetime as dt
 import argparse
 
 DRY_RUN = False
-SYNCPOINT_GROUP = 'qube_cache'
+SYNCPOINT_GROUP = 'qube_cache-1.0'
 
 if __name__=='__main__':
 	import _qube_bootstrap
@@ -303,8 +303,8 @@ def run(jobids=None, updatedAfter=None, chunksize=100, **kwargs):
 		# by whichever script does whatever
 		cache_job(jobs, count_offset=count_offset, total_count=len(jobids)) # [j['name'] for j in jobs]
 		count_offset += len(jobs)
-		#qdb.set_syncpoint(SYNCPOINT_GROUP, start_sync,
-		#                  chunk[-1], commit=not DRY_RUN)
+		qdb.set_syncpoint(SYNCPOINT_GROUP, start_sync,
+		                  chunk[-1], commit=not DRY_RUN)
 main = run
 
 if __name__=='__main__':

@@ -4,7 +4,7 @@ import os, sys
 import datetime as dt
 
 DRY_RUN = False
-SYNCPOINT_GROUP = 'TaskSyncomatic 1.0'
+SYNCPOINT_GROUP = 'qshot_autotask-1.0'
 
 if __name__=='__main__':
 	sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
@@ -13,9 +13,7 @@ if __name__=='__main__':
 
 	_qube_bootstrap.qshot_bootstrap()
 	UPDATED_AFTER = _qube_bootstrap.fuck_this_shit(SYNCPOINT_GROUP, DRY_RUN)
-	import qshot
-	if qshot.DEV:
-		UPDATED_AFTER = dt.datetime(2019, 6, 12, 16, 40, 0)
+
 import qshot.config.tasks as config_tasks
 if DRY_RUN:
 	import qshot.sql.model

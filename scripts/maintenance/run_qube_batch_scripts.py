@@ -21,7 +21,6 @@ import qshot.programs.qube.scripts.cache_check_deleted as cache_check_deleted
 import qshot.programs.qube.scripts.set_memory_restrictions as set_memory_restrictions
 import connect_version_renderjob
 
-UPDATED_AFTER = _qube_bootstrap.fuck_this_shit('qshot_qube_batch', False)
 
 def _handle_error(message, exception):
 	print('%s - %s' % (message, exception))
@@ -32,6 +31,7 @@ def _handle_error(message, exception):
 
 def run():
 	tm = time.time()
+	UPDATED_AFTER = _qube_bootstrap.fuck_this_shit('qshot_qube_batch-1.0', False)
 
 	# Update job cache and Renderjobs table
 	try:
