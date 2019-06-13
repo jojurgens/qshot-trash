@@ -78,12 +78,12 @@ class ErrorLogger(object):
 			import qshot.lib.debug as debug
 			debug.swallow_stdout()
 
-		sys.excepthook = lambda *x: self.report_rollbar_exception(x, print_=True)
+		sys.excepthook = lambda *x: self.report_exception(x, print_=True)
 
 
-	def report_rollbar_exception(self, exc_info=None, extra_data=None,
-	                             request=None, payload_data=None, level=None,
-	                             print_=_PRINT_ERRORS, ignore_if_attached=False):
+	def report_exception(self, exc_info=None, extra_data=None,
+	                     request=None, payload_data=None, level=None,
+	                     print_=_PRINT_ERRORS, ignore_if_attached=False):
 		"""
 		Reports an exception to Rollbar, using exc_info (from calling sys.exc_info())
 
@@ -127,10 +127,11 @@ class ErrorLogger(object):
 		instance = self.rollbar
 		result = instance.report_exc_info(exc_info, extra_data=extra_data)
 		return result
+	report_rollbar_exception = report_exception
 
 
-	def report_rollbar_message(self, message, level='info', extra_data=None,
-	                           request=None, payload_data=None):
+	def report_message(self, message, level='info', extra_data=None,
+	                   request=None, payload_data=None):
 		"""
 		Reports an arbitrary string message to Rollbar.
 
@@ -157,6 +158,7 @@ class ErrorLogger(object):
 		instance = self.rollbar
 		result = instance.report_message(message, level, request, extra_data, payload_data)
 		return result
+	report_rollbar_message = report_message
 
 	def _get_extra_data(self, extra_data):
 		extra_data = extra_data or {}
@@ -265,7 +267,7 @@ def RAISE_HELL(message):
 		_raise_hell_logger._log(qshot.loggers2.error, 'Debug error: '+message, None)
 
 		errlogger = ErrorLogger()
-		errlogger.report_rollbar_message('Warning: '+message, level='warning')
+		errlogger.report_message('Warning: '+message, level='warning')
 
 def get_rollbar():
 	from support import ErrorLogger

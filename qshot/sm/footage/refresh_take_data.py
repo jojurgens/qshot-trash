@@ -140,7 +140,7 @@ def refresh_SPECIFIC_takes_2016(take_ids): # 3.0 only
 def report_error():
 	import qshot.core as qs
 	err = qs.ErrorLogger()
-	err.report_rollbar_exception()
+	err.report_exception()
 
 
 def set_shot_takeinfo(projectname, in_progress=False, ignore_task_status=True, **kwargs):

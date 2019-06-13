@@ -396,7 +396,7 @@ class Application(object):
 		if not self._errorlogger:
 			# Add the error logger, but do NOT attach it, since that wasn't done at startup
 			self._errorlogger = self.debug.add_errorlogger(attach=False)
-		return self._errorlogger.report_rollbar_exception(**args)
+		return self._errorlogger.report_exception(**args)
 
 	def report_message(self, message, level='debug', extra_data=None,
 	                   request=None, payload_data=None, test=False):
@@ -408,7 +408,7 @@ class Application(object):
 			self._errorlogger = self.debug.add_errorlogger('rollbar', attach=False)
 		if args.pop('test'):
 			raise ArithmeticError('deprecated argument: test')
-		return self._errorlogger.report_rollbar_message(**args)
+		return self._errorlogger.report_message(**args)
 
 	def raise_exception(self, err):
 		"""Re-raise an exception with the original message and traceback."""

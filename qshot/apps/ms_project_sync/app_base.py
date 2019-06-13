@@ -74,7 +74,7 @@ class BaseApplication(object):
 			self._errorlogger = self.debug.add_errorlogger('rollbar', attach=False)
 		if args.pop('test'):
 			raise ArithmeticError('deprecated argument: test')
-		return self._errorlogger.report_rollbar_message(**args)
+		return self._errorlogger.report_message(**args)
 
 
 class Gui(object):
