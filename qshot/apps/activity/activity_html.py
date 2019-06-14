@@ -134,7 +134,7 @@ class ActivityHtml(object):
 		          '\n       created_by_str, created_at, data'
 		          '\n  FROM Activity'
 		          '\n  WHERE shot_id = {shot_id}'
-		          '\n    AND version_id is not NULL'
+		          "\n    AND (version_id is not NULL OR `group`='version_purge')"
 		          '\n    AND hide=0')
 		         .format(**self.entities[0]))
 		return query
@@ -369,6 +369,16 @@ class ActivityEntry(object):
 				html.append(TEMPLATE_1.format(**x))
 		return html
 
+	def version_purge(self, x):
+		action = ACTIONS[x['group']]
+		x['typethumb'] = action['icon']
+		if x['typethumb']:
+			x['typethumb'] = '<IMG SRC="%s">' % x['typethumb']
+		x['text'] = ''
+		x['shotname---entity_name'] = x['name'].split('Purged version ')[1]
+		x['name'] = 'Purged Version'
+		html_text = TEMPLATE_1.format(**x)
+		return html_text
 
 
 def nice_day_lalala(day):
