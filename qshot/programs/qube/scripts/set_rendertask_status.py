@@ -287,7 +287,7 @@ def run(updated_after=None, dry_run=DRY_RUN):
 	statussetter.run(dry_run=dry_run)
 
 	print('\n')
-	qdb.set_syncpoint('qube_tasksync', new_syncpoint, commit=not dry_run)
+	qdb.set_syncpoint(SYNCPOINT_GROUP, new_syncpoint, commit=not dry_run)
 
 	if statussetter._changes:
 		qdb.set_syncpoint2('qube_tasksync2', new_syncpoint, '\n'.join(statussetter._changes),
