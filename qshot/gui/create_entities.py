@@ -380,6 +380,7 @@ class CreateUsers(CreateEntity):
 
 	def saveEntities(self):
 		values = self.getValues()
+		values.pop('project', None)
 		try:
 			entity = api.user.create_user(**values)
 		except api.user.UniqueNameError as err:
@@ -387,7 +388,7 @@ class CreateUsers(CreateEntity):
 			self._restoreAfterSave()
 			return
 		except Exception as err:
-			self.showError('Database error', repr(entity))
+			self.showError('Database error', repr(err))
 			self._restoreAfterSave()
 			return
 		self._afterSave(entity)
@@ -728,8 +729,8 @@ class CreateSequence(CreateEntity):
 class CreateShots(CreateEntity):
 	entity_type = 'Shot'
 	ui_file = create_shots_ui
-	def __init__(self, parent, APPX, project, sequence):
-		super(CreateShots, self).__init__(parent, APPX, project)
+	def __init__(self, parent, APPX, project, sequence, closeWhenDone=False):
+		super(CreateShots, self).__init__(parent, APPX, project, closeWhenDone=closeWhenDone)
 
 		self.sequence = api.resolve('Sequence', sequence, self.project,
 		                            joinedload=['shots'])
@@ -809,6 +810,8 @@ class CreateShots(CreateEntity):
 			return
 
 		self._do_save(shotnames)
+		if self._closeWhenDone:
+			self.close()
 
 	def _do_save(self, shotnames):
 		self.setCursor(Qt.BusyCursor)
@@ -870,7 +873,9 @@ def show_dialog(parent, APPX, entity_type, project=None, sequence=None,
 class DialogWrapper(QtGui.QDialog):
 	_widgetClasses = {
 	    'Asset': CreateAsset,
-	    'ColumnSchema': CreateColumnSchema
+	    'Shot': CreateShots,
+	    'ColumnSchema': CreateColumnSchema,
+	    'User': CreateUsers,
 	    }
 	def __init__(self, parent, app, entity_type='Asset', project='', **kwargs):
 		super(DialogWrapper, self).__init__(parent)

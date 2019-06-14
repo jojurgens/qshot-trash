@@ -113,7 +113,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self._setupWindowDragging()
 		self._setStyleSheet()
 
-		self._mainMenuBarHack = menus.MainMenuBar(self)
+		self._mainMenuBarHack = menus.MainMenuBar(self, self.menuBar)
+		self.menuWidget.layout().addWidget(self.menuBar)
 
 		if 1:#SHOW_MENUBAR:
 			self.menuWidget.layout().addWidget(self.menuBar)
@@ -122,15 +123,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			self._menuBar_toolmenu = self.toolMenu#self._addToolMenu()
 			self._menuBar_toolmenu.setTitle('Tools')
  			self.menuBar.addMenu(self._menuBar_toolmenu)
-			#self.menuBar.addMenu(self._menuBar_toolmenu.debugMenu)
-
-			kw = {'app': self.appx, 'parent': self.centralwidget}
-			self.actionCreateProject.triggered.connect(lambda: actions.createEntity('Project', **kw))
-			self.actionCreateUser.triggered.connect(lambda: actions.createEntity('User', **kw))
-			self.actionCreateAsset.triggered.connect(lambda: actions.createEntity('Asset', **kw))
-			self.actionCreateSequence.triggered.connect(lambda: actions.createEntity('Sequence', **kw))
-			self.actionCreateShot.triggered.connect(lambda: actions.createEntity('Shot', **kw))
-			self.actionCreateTask.triggered.connect(lambda: actions.createEntity('Task', **kw))
 
 			m = QtGui.QMenu(self.menuBar);
 			m.setTitle('Help');
