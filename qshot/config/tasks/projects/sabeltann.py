@@ -162,11 +162,12 @@ PIPELINE_STEPS = _(
                           'hairsim',
                           'vfx',
                           'prep',
-                          'colkey',
+                          #'colkey',
                           'light',
                           'prodlight',
                           'preview',
                           'render',
+                          #'slap',
                           'comp'),
               ),
     status = _(Task = TASK_STATUS)
