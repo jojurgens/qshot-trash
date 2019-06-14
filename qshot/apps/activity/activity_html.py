@@ -245,7 +245,7 @@ class ActivityEntry(object):
 		x['datestr'] = x['created_at'].strftime
 		x['prettyday'], x['ago'] = prettyday(x['created_at'])
 
-		if x['group'] == 'task_status':
+		def TASK_ENTRY(x):
 			#_unpickle(x)
 			x.update({
 			    'task_icon': qicons.shotgun.Task.url,
@@ -282,6 +282,9 @@ class ActivityEntry(object):
 			x['headline'] = ('Changed status on <i>{step}</i>'
 			                 ' to {status_icon} {new_status_name}').format(**x)
 
+
+		if x['group'] == 'task_status':
+			TASK_ENTRY(x)
 		elif (self.parent_type=='Version'
 		      and '(%s)' % self.first_parent['step'] in x['name']):
 			# Since we're showing *all* activities on current step, highlight the step
@@ -303,22 +306,8 @@ class ActivityEntry(object):
 
 		# Refactoring this so that eventually all activity types use templates;
 		# not whatever is set on the record for `name` and `text`
-		if x['group'] in ('version_purge',):
-			_unpickle(x)
-
-			action = ACTIONS[x['group']]
-			x['typethumb'] = action['icon']
-			if x['typethumb']:
-				x['typethumb'] = '<IMG SRC="%s">' % x['typethumb']
-			x['name'] = action['name'].format(**x)
-			if x['data']:
-				x['text'] = action['text'].format(**x)
-			else:
-				x['text'] = ''
-			x['shotname---entity_name'] = x['entity_code']
-			html.append(TEMPLATE_1.format(**x))
 		# ----------------------------------------------------------------------
-		elif x['group']=='asset_published':
+		def ASSET_PUBLISHED(x):
 			x['typethumb'] = '<img src="file:///C:/qvisten_pipeline/qshot_testing/qshot_3_0_pyside2/icons/qshot/qpublish16.png">'
 			x['name'] = ('Published %s') % x['data']['step'].capitalize()
 			x['shotname---entity_name'] = '{path_base}/{filename}'.format(**x['data'])
@@ -331,7 +320,7 @@ class ActivityEntry(object):
 				x['thumbnail'] = ''
 			html.append(PUBLISHED_ASSET.format(**x))
 		# ----------------------------------------------------------------------
-		else:
+		def STANDARD_ENTRY(x):
 			name = x['name'].lower()
 			x['typethumb'] = ACTIONS.get(x['group'], {}).get('icon', '')
 			if x['typethumb']:
@@ -349,9 +338,6 @@ class ActivityEntry(object):
 			else:
 				x['text'] = ''
 
-			#x['time_ago'] = time_ago(x['created_at'])
-			# ------------------------------------------------------------------
-
 			if 'Created Version' in x['name'] or 'Updated Version' in x['name']:
 				#elif 'Created Version' in x['name'] or 'Updated Version' in x['name'] or 'Created Shot' in x['name']:
 				if x['_thumbnail']:
@@ -367,6 +353,17 @@ class ActivityEntry(object):
 
 			else:
 				html.append(TEMPLATE_1.format(**x))
+
+			#x['time_ago'] = time_ago(x['created_at'])
+			# ------------------------------------------------------------------
+		if x['group'] in ('version_purge',):
+			text = self.version_purge(x)
+			html.append(text)
+		elif x['group']=='asset_published':
+			ASSET_PUBLISHED(x)
+		else:
+			if x['group'] not in ('ass_purge',):
+				STANDARD_ENTRY(x)
 		return html
 
 	def version_purge(self, x):

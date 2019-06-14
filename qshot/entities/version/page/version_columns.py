@@ -55,8 +55,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                                                         'textColor': Color2('grey'),
 		                                                         'columnGroup': 'Auditing'}),
 		    ('current',         '',    'bool',      False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
-		    ('days',            '',    'int',       False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
-
+		    ##('days',            '',    'int',       False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
+            ##
 		    ('master',          '',    'bool',      True,   {'cellDelegateClass':  VersionMasterDelegate,
 		                                                     'width': 22,
 		                                                     'offsetLeft': 2,

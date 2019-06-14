@@ -329,7 +329,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 		       'parentPageType': self._pageType,
 	           'code': TABNAMES.movie,
 	           'title': 'Info',
-	           'icon': 'qicons.filetypes.mov',
+	           'icon': ima.icon2('info-circle'),
 		       'trf_hello': '56qd'}
 		self.tabs['bottom'].append(['Info', cnf])
 
