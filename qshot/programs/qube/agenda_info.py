@@ -61,7 +61,7 @@ def _resolve_version(name):
 		return ''
 
 HOSTS = None
-def _get_hosts():
+def __get_hosts():
 	hosts = dict((h['name'].lower(), h) for h in qb.hostinfo())
 	for name, host in hosts.items():
 		host['type'] = 'cloud' if host['groups']=='linux,cloud' else 'hq'
@@ -94,32 +94,17 @@ def _get_hosts():
 
 		host['comprank'] = comprank
 		host['comprank_rounded'] = rounded
-		#print( host['name'], comprank, comprank2, comprank3)
 
 	return hosts
 
 
 def save_agenda_csv(jobs, csvfile='', updated_after=None, worked_only=True):
-	global HOSTS
-	if not HOSTS:
-		HOSTS = _get_hosts()
 	rows = []
 	columns = ['id',
-	           #'seq',
-	           #'shot',
-	           #'version',
-	           'name',
 	           'host',
-	           #'hosttype',
-	           #'cores',
-	           #'ghz',
-	           #'agenda_name',
-	           #'comprank',
 	           'status',
 	           'started',
 	           'completed',
-	           #'date',
-	           'minutes',
 	           'cpu_minutes'
 	           ]
 
@@ -139,37 +124,12 @@ def save_agenda_csv(jobs, csvfile='', updated_after=None, worked_only=True):
 
 			entry = {
 			    'id':             job['id'],
-			    #'agenda_name':    ag['name'],
-			    'name':        job['name'],
-			    #'shot':           _resolve_shotname(job['name']),
-			    #'version':        _resolve_version(job['name']),
 			    'host':           ag['host'].lower(),
 			    'status':         ag['status'],
-			    'started':      _timestamp_to_datetime(ag['timestart']) or '',
-			    'completed':        timecomplete or '',
+			    'started':       _timestamp_to_datetime(ag['timestart']) or '',
+			    'completed':      timecomplete or '',
 			    'cpu_minutes': round(ag['timecumulative'] / 60, 2)
 			}
-			##if ag['host']:
-			##	host = HOSTS.get(ag['host'].lower(), {})
-			##	entry.update({
-			##	    'hosttype':       host.get('type','NOT FD'),
-			##	    ##'cores':          host.get('cores', '0'),
-			##	    ##'ghz':            host.get('ghz','0'),
-			##	    #'comprank':       host.get('comprank'),
-			##	    #'hosttype':       host.get('type','?')
-			##	})
-			##else:
-			##	entry.update({'hosttype': '', 'cores': '', 'ghz': '',
-			##	              'hosttype': '', 'comprank': ''})
-
-			if entry['completed']:
-				entry['minutes'] = (entry['completed'] - entry['started']).seconds / 60
-				##entry['date'] = timecomplete.strftime('%Y-%m-%d')
-			else:
-				entry['minutes'] = 0
-				##entry['date'] = ''
-
-			##entry['seq'] = entry['shot'].split('_')[0]
 
 			rows.append(entry)
 
@@ -182,38 +142,86 @@ def save_agenda_csv(jobs, csvfile='', updated_after=None, worked_only=True):
 			writer.writerow(write_data)
 	return rows, csvfile
 
-if __name__=='__main__':
+def run(csvpath, updated_after=None, job_ids=None, days=None, chunksize=1000):
 	tm = time.time()
-	import util
-	parser_args = [
-	    ('--ids', {'default': '',
-	               'help': 'List of Qube ids, separated by space'}),
-	    ('--csv', {'default': 'c:/qvisten_pipeline/qshot_dump/renderstats/agenda.csv'})]
-	parser, updated_after = util.date_args(default_minutes=1440,
-	                                       extra_args=parser_args)
-	ids = parser.parse_args().ids
-	csvpath = parser.parse_args().csv
+	##if not any([job_ids, updated_after, days]):
+	##	raise Exception("Must provide either 'ids' or 'updated_after'")
+	##elif job_ids and updated_after:
+	##	raise Exception("'ids' and 'updated_after' are mutually exclusive")
+	if not job_ids:
+		#jobs = qb.jobinfo(id=job_ids, agenda=True, subjobs=False)
+		#else:
+		if days:
+			today = dt.datetime.combine(dt.date.today(), dt.datetime.min.time())
+			updated_after = today - dt.timedelta(days=days)
+		elif updated_after:
+			import util
+			updated_after = util.interpret_date_argument(updated_after)
+		job_ids = qb_query.jobinfo(basicFields=['id','name'],
+	                              updatedAfter=updated_after)
+		job_ids = [job['id'] for job in job_ids
+		           if '(arnold' in job['name']
+		           and job['name'].startswith('sabeltann q')]
+		##job_ids = [job['id'] for job in job_ids]
+		#jobs = qb.jobinfo(id=job_ids, agenda=True, subjobs=False)
 
-	if not ids and not updated_after:
-		print("Must provide either 'ids' or 'updated_after'")
-		sys.exit(1)
-	elif ids and updated_after:
-		print("'ids' and 'updated_after' are mutually exclusive")
-		sys.exit(1)
+		##if updated_after:
+		##	job_ids = qb_query.jobinfo(basicFields=['id','name'],
+		##		                      updatedAfter=updated_after)
+		##	job_ids = [job['id'] for job in job_ids
+		##		       if job['id'] not in IGNORE_JOBS
+		##		       and '(arnold' in job['name']]
+		##	job_ids = [job['id'] for job in job_ids]
+		##	#jobs = qb.jobinfo(id=job_ids, agenda=True, subjobs=False)
+		###else:
+		###	job_ids = map(int, job_ids.split(' '))
 
-	if updated_after:
-		jobids = qb_query.jobinfo(basicFields=['id','name'],
-		                          updatedAfter=updated_after)
-		#jobids = [job['id'] for job in jobids if job['id'] not in IGNORE_JOBS
-		#	      and '(arnold' in job['name'] and job['name'].startswith('sabeltann q')]
-		jobids = [job['id'] for job in jobids]
-		jobs = qb.jobinfo(id=jobids, agenda=True, subjobs=False)
-	else:
-		jobids = map(int, ids.split(' '))
-		jobs = qb.jobinfo(id=jobids, agenda=True, subjobs=False)
+	#jobs = qb.jobinfo(id=job_ids, agenda=True, subjobs=False)
+	jobs = [j for j in iter_jobinfo(job_ids, agenda=True)]
+	#chunks = [job_ids[x:x+chunksize] for x in xrange(0, len(job_ids), chunksize)]
 
-	##jobs = qb.jobinfo(id=250823, agenda=True, subjobs=False)
-	##hosts = [ag['host'] for ag in jobs[0]['agenda']]
-	##frame_host = [(ag['name'], ag['host'], ag['timecumulative']) for ag in jobs[0]['agenda']]
+
 	rows, csvfile = save_agenda_csv(jobs, csvpath, updated_after, worked_only=True)
 	print( "Wrote {} agendas in {:.2f} seconds to {}".format(len(rows), time.time()-tm, csvpath))
+	return rows, csvfile
+
+def iter_jobinfo(job_ids, agenda=None, subjobs=None, chunksize=100):
+	"""Get a (possibly) huge number of jobs with multiple queries, to avoid completely hammering Qube's db to death"""
+	chunks = [job_ids[x:x+chunksize] for x in xrange(0, len(job_ids), chunksize)]
+	for i, chunk in enumerate(chunks):
+		if len(chunks)>1:
+			print('Chunk %i of %i (%i jobs total)' % (i+1, len(chunks), len(job_ids)))
+		for j in qb.jobinfo(id=chunk, agenda=agenda, subjobs=subjobs):
+			yield j
+
+
+##if __name__=='__main__':
+## map(int, ids.split(' '))
+##	tm = time.time()
+##	import util
+##	parser_args = [
+##	    ('--ids', {'default': '',
+##	               'help': 'List of Qube ids, separated by space'}),
+##	    ('--csv', {'default': 'c:/qvisten_pipeline/qshot_dump/renderstats/agenda.csv'})]
+##	parser, updated_after = util.date_args(default_minutes=1440,
+##	                                       extra_args=parser_args)
+##	ids = parser.parse_args().ids
+##	csvpath = parser.parse_args().csv
+##
+##	if not ids and not updated_after:
+##		print("Must provide either 'ids' or 'updated_after'")
+##		sys.exit(1)
+##	elif ids and updated_after:
+##		print("'ids' and 'updated_after' are mutually exclusive")
+##		sys.exit(1)
+##
+##	##jobs = qb.jobinfo(id=250823, agenda=True, subjobs=False)
+##	##hosts = [ag['host'] for ag in jobs[0]['agenda']]
+##	##frame_host = [(ag['name'], ag['host'], ag['timecumulative']) for ag in jobs[0]['agenda']]
+##	rows, csvfile = save_agenda_csv(csvpath, updated_after, job_ids, worked_only=True)
+##	print( "Wrote {} agendas in {:.2f} seconds to {}".format(len(rows), time.time()-tm, csvpath))
+
+
+if __name__=='__main__':
+	#
+	run('c:/qvisten_pipeline/qshot_dump/renderstats/agenda.csv', days = 30)
