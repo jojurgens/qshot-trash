@@ -227,9 +227,17 @@ class TaskHtmlTooltip(object):
 
 		if data['status_changed']:
 			##statchanged = prdate.task_summary_pretty_date(data['status_changed'], '%b %d')[0].replace('\n','<br>')
-			data['status_changed_str'] = data['status_changed'].strftime('%b %d, %Y')
+			if data['status_changed'].year==2019: # dont forget to fix this!
+				formatting = '%b %d, %H:%M'
+			else:
+				formatting = '%b %d, %Y - %H:%M'
+			# @timeago-mess
+			#data['status_changed_str'] = '%s (%s)' % (data['status_changed'].strftime(formatting),
+			#                                          timedate.time_ago(data['status_changed']))
+			data['status_changed_str'] = '%s' % data['status_changed'].strftime(formatting)
 			if data['status_changed_by']:
 				data['status_changed_str'] += '<br>by %s' % data['status_changed_by']
+
 		elif data['status_changed_by']:
 			data['status_changed_str'] += data['status_changed_by']
 		else:

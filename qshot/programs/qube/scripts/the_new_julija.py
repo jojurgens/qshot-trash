@@ -70,10 +70,10 @@ def do_it_baby(jobs, status):
 			##	status = task.OLD
 			##	continue
 			if task.OLD_STATUS != status:
-				rassfuck[task.code]['new']=status
 				print('%s %s > %s/%s - %i/%s' % (task.code, task.OLD_STATUS,
 				                                 task.status or 'none', status,
 				                                 j['id'],j['name']))
+			rassfuck[task.code]['new']=status
 			task.setattr('status', status)
 
 

@@ -60,6 +60,7 @@ def week_dataSetter(itemX, rowObjectX, colConfigX, rowDataX):
 
 def prettyDate(colname, date, today=None, RENDERPAGE_REFACTOR=True):
 	"""This is gonna be the one and only, man!"""
+	# @timeago-mess
 	if not date:
 		return ''
 	if isinstance(date, dt.datetime):
