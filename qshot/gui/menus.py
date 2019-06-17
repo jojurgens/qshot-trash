@@ -382,15 +382,16 @@ class ViewContextMenu(QtGui.QMenu):
 			self.makeAction('m-6328')
 
 		self.addSeparator()
-		self.makeAction('Show Info Message',
-	                    partial(self.showAppMessage,'info', 'Hey!',
-		                        'A pregnant goldfish is called a twit'))
-		self.makeAction('Show Warning Message',
-	                    partial(self.showAppMessage, 'warn', 'Oh Noes!',
-		                        'Look behind you!'))
-		self.makeAction('Show Error Message',
-	                    partial(self.showAppMessage, 'error', 'Wrongness',
-		                        'You have fucked up. AGAIN. Please ask for a reduced salary this month.'))
+		if qshot.DEV:
+			self.makeAction('Show Info Message',
+				            partial(self.showAppMessage,'info', 'Hey!',
+				                    'A pregnant goldfish is called a twit'))
+			self.makeAction('Show Warning Message',
+				            partial(self.showAppMessage, 'warn', 'Oh Noes!',
+				                    'Look behind you!'))
+			self.makeAction('Show Error Message',
+				            partial(self.showAppMessage, 'error', 'Wrongness',
+				                    'You have fucked up. AGAIN. Please ask for a reduced salary this month.'))
 
 	def parent_is_subtab(self):
 		page = self.parentPage

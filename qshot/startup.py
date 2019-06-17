@@ -133,7 +133,7 @@ class LoggedInUser(object):
 	def _get_user(cls):
 		if cls._USERNAME=='qshot':
 			from qshot.sql.model import User
-			cls._USER = User.find_one(User.name=='Qshot Admin', precommit=False)
+			cls._USER = User.find_one(User.name=='Qshot Admin', precommit=False) # this causes some problems with events.py, it seems
 			return cls._USER
 
 		if cls.FAEN_I_HELVETE:
