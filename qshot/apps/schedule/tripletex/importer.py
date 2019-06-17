@@ -1672,14 +1672,16 @@ def update_bid_days(projectname, commit=True):
 			bid_days = sum(shot_bid_days)
 
 			if task.bid_days is None:
-				LOG.nag('Set bid_days to 0 on %s' % task)
+				changes.append('Set bid_days to 0 on %s' % task)
+				LOG.nag(changes[-1])
 				task.bid_days = 0
 
 			if round(bid_days, ROUND) != round(task.bid_days, ROUND):
-				LOG.debug( 'Change bid days on %s from %s to %s' % (seq, task.bid_days, bid_days))
+				changes.append('Change bid days on %s from %s to %s'
+				               % (task.code, round(bid_days, 4), round(task.bid_days, 4)))
+				LOG.debug(changes[-1])
 				if commit:
 					task.bid_days = bid_days
-				changes.append(task)
 		else:
 			seq_animtask # breakpoint
 			LOG.warn('No anim task on %s' % seq)
@@ -1694,11 +1696,11 @@ def update_bid_days(projectname, commit=True):
 			if (not task.bid_days \
 		        or round(task.bid_days, ROUND) != round(bid_days, ROUND))\
 		        and not (task.bid_days==0 and bid_days==0):
-				LOG.debug('Auto change bid_days on %s from %s to %s - %s/%s/%s (length/fps/sec_per_day)'
-			              % (task.code, task.bid_days, bid_days, seq.cut_duration, 24, layout_sec_per_day))
+				changes.append('Auto change bid_days on %s from %s to %s - %s/%s/%s (length/fps/sec_per_day)'
+				               % (task.code, task.bid_days, bid_days, seq.cut_duration, 24, layout_sec_per_day))
+				LOG.nag(changes[-1])
 				if commit:
 					task.bid_days = bid_days
-				changes.append(task)
 			##else: LOG.debug('Dont change bid days (%s) on %s (%s)' % (bid_days, task.code, task.bid_days))
 		else:
 			LOG.warn('No layout task on %s' % seq)
