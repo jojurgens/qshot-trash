@@ -1,5 +1,7 @@
 import os, sys
-SYNCPOINT_GROUP = 'TheNewJulija-2.1'
+import pprint
+
+SYNCPOINT_GROUP = 'TheNewJulija-2.2'
 
 if __name__=='__main__':
 	sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
@@ -126,20 +128,57 @@ class TheNewJulija(object):
 		self.set_value(self.running, 'run')
 
 		print('-'*100)
-		print('CHANGES')
+		changes = []
 		for task, data in sorted(self.rassfuck.items()):
 			if data['new']:
 				if data['old'] != data['new']:
-					print(task, data['old'], data['new'], [j['status'] for j in data['jobs']])
+					changes.append('%s: %s > %s (%s)' % (task, data['old'], data['new'],
+					                                  ','.join([j['status'] for j in data['jobs']])))
+		if changes:
+			print('CHANGES\n%s' % '\n'.join(changes))
+			self.result = self.completed[0].commit()
+			pprint.pprint(self.result['changed'])
+		else:
+			print('No changes')
 
-		import pprint
-		self.result = self.completed[0].commit()
-		pprint.pprint(self.result['changed'])
+
+	def check_old_tasks(self):
+		already_checked = [t['task'] for t in self.rassfuck.values()]
+		other_tasks = [task for (task_id, task) in self.all_tasks.items()
+		               if task_id not in already_checked
+		               and task.status not in (None, '', '', 'apr','view')]
+		#print('\n'.join('{code}, {status}'.format(**t.__dict__) for t in other_tasks))
+		other_tasks = self.all_tasks.values()
+
+		##renderjobs = api.find('Renderjob', {'conditions':
+	    ##                                    [['shot_id', 'is', [t.shot_id for t in other_tasks if t.shot_id]],
+		##                                     RENDER]})
+		renderjobs = api.find('Renderjob', {'conditions':
+	                                        [['shot_id', 'is', [t.shot_id for t in other_tasks if t.shot_id]],
+		                                     RENDER]})
+		jobs_by_shot = {}
+		for j in renderjobs:
+			jobs_by_shot.setdefault(j.shot_id, [])
+			jobs_by_shot[j.shot_id].append(j)
+
+		for t in other_tasks:
+			jobs = jobs_by_shot.get(t.shot_id)
+			if jobs:
+				jobstatuses = [j.status for j in jobs]
+				if t.status=='run':
+					if 'running' not in jobstatuses:
+						jobstatuses
+				elif t.status in ('pend', 'started'):
+					if 'pending' not in jobstatuses:
+						jobstatuses
+				else:
+					t
+
 
 if __name__=='__main__':
 	syncer = TheNewJulija()
 	syncer.sync_renderjobs()
-	syncer.check_old_tasks()
+	#syncer.check_old_tasks()
 	syncer
 
 
