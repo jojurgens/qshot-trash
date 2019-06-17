@@ -8,9 +8,12 @@ from qshot.api.task import create_task
 from qshot.config.tasks import get_steps
 from qshot.sql.model import Task,TABLES, or_
 from qshot.sql.helpers import print_query
+import qshot.sql.events
+qshot.sql.events.NO_EVENTS2 = True
+#qshot.sql.events._FUCKING_USERNAME_HACKSHIT = 'Qshot'
 
 ENTITY_TYPE = 'Shot'
-PROJECT_ID = 1003
+PROJECT_ID = 1005  # sab 1003, knut 1005
 ENTITY_IDS = []
 
 if __name__=='__main__':
@@ -33,9 +36,15 @@ if __name__=='__main__':
 	print_query(task_query)
 	tasks = task_query.all()
 
+	changed = []
 	for t in tasks:
+		if t.step in ('slap', 'editorial', 'animatic'):
+			continue
 		print('Updating %s' % t)
+		if t.status:
+			sldlslksldklskd
 		t.status = 'wtg'
-
-	raw_input('Press Enter to save %i tasks\n' % len(tasks))
+		changed.append(t)
+	print('Press Enter to save %i tasks' % len(changed))
+	raw_input('\n')
 	tasks[0].commit()

@@ -6,9 +6,13 @@ sys.path.append(r'c:\qvisten_pipeline\qshot-dev')
 from qshot.api.find import find
 from qshot.api.task import create_task
 from qshot.config.tasks import get_steps
+import qshot.sql.events
+qshot.sql.events._FUCKING_USERNAME_HACKSHIT = 'Qshot'
+#from qshot import LoggedInUser
+#LoggedInUser.set_user('qshot')
 
 ENTITY_TYPE = 'Shot'
-PROJECT_ID = 1003
+PROJECT_ID = 1003 # sab 1003, knut 1005
 ENTITY_IDS = []
 EXCLUDE = [38225, 38766, 38767, 38768, 38769, 38770, 38771, 38772, 38964, 38965, 35049, 35050, 35051, 35052, 35065, 35069, 35070, 35071, 39208, 36646, 37216, 36673, 36729, 36771, 36947, 36953, 36961, 36957, 36956, 36954, 36955, 36958, 36959, 36960, 36962, 37072, 38987, 38988, 37089, 37217, 37242, 37243, 37244, 37245, 37246, 37247, 37248, 37249, 37250, 37251, 37252, 37253, 37260, 37261, 37263,
            37262, 37491, 37506, 37508, 37510, 37507, 37509, 37511, 37519, 37525, 37612, 37620, 37621, 37619, 37622, 37623, 37624, 37625, 37631, 37632, 37871, 37927, 37965, 37972, 38014, 38013, 37994, 38012, 38567, 38015, 38127, 38126, 38129, 38130, 38132, 38140, 38207, 38213, 38214, 38215, 38216, 38217, 38218, 38220, 38221, 38226, 38227, 38297, 38302, 38420, 38433, 38434, 38435, 38436, 38438, 38981, 38982, 38442, 38445, 38444, 38898, 38899, 38900, 38989, 38990, 38993, 38996, 39133, 39134, 39135, 39166, 39167, 39179, 39200, 39204, 40414, 40415, 38446, 38447, 39205,
@@ -35,6 +39,8 @@ def check_entity(ent, tasks_exist, steps, PROJECT_ID, tasks_create, count):
 	for step in steps:
 		if (step in ('editorial', 'animatic')
 	        or (PROJECT_ID==1003 and step == 'colkey')):
+			continue
+		if PROJECT_ID==1005 and step not in ('layout', 'anim', 'block'):
 			continue
 		if step not in tasks_by_step.keys():
 			tasks_create[(ent.code, step.weight)] = (ent, step.code)
