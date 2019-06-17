@@ -339,7 +339,7 @@ def _get_rv_session(entity, output_dir,
 		except:
 			fps = 25 if ('olsenbanden'  in entity['projectname']
 				         or 'kongsberg' in entity['projectname']
-				         or 'knerten4'  in entity['projectname']) \
+				         or 'knerten'  in entity['projectname']) \
 				else qshot.constants.FPS_DEFAULT
 	if fps != qshot.constants.FPS_DEFAULT:
 		LOG.debug('Set fps to %s' % fps)
