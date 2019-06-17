@@ -239,7 +239,10 @@ class PagePanel(stateful2.StatefulSplitter):
 		grid = self.content.pageGrid
 		groupColumns = grid.gridGrouping()
 		if groupColumns:
-			currentGroupBy = groupColumns[0]['column']
+			if isinstance(groupColumns, basestring):
+				currentGroupBy = groupColumns
+			else:
+				currentGroupBy = groupColumns[0]['column']
 		else:
 			currentGroupBy = None
 
