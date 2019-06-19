@@ -763,7 +763,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	@property
 	def anim_days(self):
 		if self.cut_duration and self.sec_per_day:
-			return (self.cut_duration / 24) / self.sec_per_day
+			return (self.cut_duration / self.project.fps or qshot.constants.FPS_DEFAULT) / self.sec_per_day
 		return 0
 
 class Shotgroup(_b.EntityBase, DeclarativeBase,
