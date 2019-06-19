@@ -281,7 +281,8 @@ class TabConfig(splitTabManager.SplitTabManager):
 			TABS.append(['Note', self._addNoteTab])
 
 		from _qshot_bootstrap import _IS_NUKE
-		if self._pageType in ('Shot', 'Asset') and not _IS_NUKE:
+		if (self._pageType in ('Shot', 'Asset', 'Sequence', 'Version', 'Task', 'Movie')
+		    and not _IS_NUKE):
 			self._addInfoTab()
 
 		# Attempt at editing Shot/asset properties in an Asset list.
@@ -323,10 +324,11 @@ class TabConfig(splitTabManager.SplitTabManager):
 			return MoviePanel(*x, **xx)
 
 		cnf = {'class': lazyLoadMoviePanel,
-	           'trf_pageType': 'Info',
+		       'trf_pageType': 'Info',
+		       'parentPageType': self._pageType,
 	           'code': TABNAMES.movie,
 	           'title': 'Info',
-	           'icon': 'qicons.filetypes.mov',
+	           'icon': ima.icon2('info-circle'),
 		       'trf_hello': '56qd'}
 		self.tabs['bottom'].append(['Info', cnf])
 

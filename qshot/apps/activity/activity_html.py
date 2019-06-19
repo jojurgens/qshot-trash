@@ -185,7 +185,7 @@ class ActivityHtml(object):
 			if entry_html:
 				html.append('\n'.join(entry_html))
 
-		if 'qshot-dev' in __file__:
+		if qshot.DEV:
 			html.append('<i>Generated in %s seconds</i>' % round(time.time()-tm, 3))
 			html.append('<pre>%s</pre>' % querystr)
 
