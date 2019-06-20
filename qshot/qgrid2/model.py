@@ -326,7 +326,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 	def flags(self, index):
 		if not index.isValid():
 			self.__class__.what_flag_returned = 0
-			return 0
+			return Qt.NoItemFlags
 		self.__class__.what_flag_returned = 1
 		return  Qt.ItemIsUserCheckable | Qt.ItemIsEditable | Qt.ItemIsEnabled | \
 		         Qt.ItemIsSelectable | Qt.ToolTip
