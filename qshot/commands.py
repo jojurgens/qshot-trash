@@ -209,7 +209,7 @@ def submit_cache(parent, entities):
 		for what, flag in (('cache', 'c'), ('cloth', 'sc'), ('hair', 'sh')):
 			if options[what]:
 				flags.append(flag)
-		argstring = '-' + ('-%s '.join(flags)) if flags else ''
+		argstring = '-' + (' -'.join(flags)) if flags else ''
 
 		commands = []
 		for scenePath, shots in sorted(shitbojhs.items()):
