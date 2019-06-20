@@ -318,8 +318,12 @@ class ViewContextMenu(QtGui.QMenu):
 			                               color=QtGui.QColor(200, 200, 200)))
 		elif (self.entity_type in config_gui.menu_push_production_order
 		      and  self.first.kolumnConfig.code=='production_order'):
+			self.makeAction('Push Priority to Shots',
+			                lambda *x: self.signal_command.emit('push_priority_to_shots', {'tasks': False}),
+			                icon=ima.icon2('fa.sort-numeric-asc',
+			                               color=QtGui.QColor(200, 200, 200)))
 			self.makeAction('Push Priority to Shots and Tasks',
-			                lambda *x: self.signal_command.emit('push_priority_to_shots', {}),
+			                lambda *x: self.signal_command.emit('push_priority_to_shots', {'tasks': True}),
 			                icon=ima.icon2('fa.sort-numeric-asc',
 			                               color=QtGui.QColor(200, 200, 200)))
 

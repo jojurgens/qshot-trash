@@ -1111,11 +1111,12 @@ class EntityPage(object):
 		elif what == 'push_priority_to_tasks':
 			import qshot.api.task as api_task
 			api_task.push_priority_to_tasks(self.get_selected_entities())
-			self.sub_tabs.tabs['Task'].reloadShitHack()
+			from qshot.gui.pages.tabs.circlejerk import TABNAMES
+			self.sub_tabs.tabs[TABNAMES.task].reloadShitHack()
 
 		elif what == 'push_priority_to_shots':
 			import qshot.api.shot as api_shot
-			api_shot.push_priority_to_shots(self.get_selected_entities())
+			api_shot.push_priority_to_shots(self.get_selected_entities(), **args)
 			for x in ('Shot','Task'):
 				try:
 					self.sub_tabs.tabs[x].reloadShitHack()
@@ -1140,6 +1141,7 @@ class EntityPage(object):
 			                             setClipboard = True)
 
 		elif what == c.EXPORT_EDL:
+			entities = args.pop('entities', self.selectedEntities())
 			try:
 				edlpath = qshot.commands.export_edl(entities)
 				self.showAppMessage('popup', '',

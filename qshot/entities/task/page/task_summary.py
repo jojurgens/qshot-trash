@@ -216,15 +216,22 @@ class TaskHtmlTooltip(object):
 				try:
 					task['metadata'] = eval(task['_metadata']) # security risk, woohoo
 				except:
-					print 'EVAL METADATA FAIL'
-					print task['_metadata']
 					task['metadata'] = None
+					# report_error here
 			else:
 				task['metadata'] = None
 
 		data = task.copy()
+		metadata = task['metadata']
 		data.update(qshot.gui.info.TAGS)
+		for k in ('bid_days', 'days_adjust', 'worked', 'remaining'):
+			if data[k] is None:
+				data[k] = 0
 
+		data['status_icon'] = qicons.getStatusIcon(data['status'], webpage)
+		data['status_name'] = config_tasks.STATUSES.get(data['status']).name
+
+		html = ''
 		if data['status_changed']:
 			##statchanged = prdate.task_summary_pretty_date(data['status_changed'], '%b %d')[0].replace('\n','<br>')
 			if data['status_changed'].year==2019: # dont forget to fix this!
@@ -243,24 +250,24 @@ class TaskHtmlTooltip(object):
 		else:
 			data['status_changed_str'] = ''
 
-		data['status_icon'] = qicons.getStatusIcon(data['status'], webpage)
-		data['status_name'] = config_tasks.STATUSES.get(data['status']).name
+		#html = self._htmlSummary
 
-		html = ''
-
-		if data['projectname'] in ('knutsen', 'solan2', 'elias'): # dbconfig for this
-			html = self._create_entry(task, data, webpage)
+		# standard tooltip
+		if not metadata: # , 'start_date', 'due_date'
+			html = self._htmlBasic
+			if qshot.DEV:
+				html += '`font color=grey^#akk71`/font^ id: %s' % task['id']
 		else:
-			# standard tooltip
-			# 48471 deprecate Task.duration/duration_str
-			if not any([data[x] for x in ('_metadata', 'bid_days')]): # , 'start_date', 'due_date'
-				html = self._htmlBasic
-				if qshot.DEV:
-					html += '`font color=grey^#akk66`/font^ id: %s' % task['id']
-			else:
-				html = self._htmlSummary
-				if qshot.DEV:
-					html += '`font color=grey^#akk41`/font^ id: %s' % task['id']
+			html = self._htmlSummary
+			if 'summary' in metadata:
+				if len(metadata['summary'])>1:
+					html += '`tr^{tdr}{f}All Artists:{/f}`/td^`td^'
+					for entry in metadata['summary']:
+						html += '{user} ({days} days)`br^'.format(**entry)
+			if 'days' in metadata and qshot.DEV:
+				html += '</table><br><b>Tripletex entries:</b><br>'
+				for d in metadata['days']:
+					html += '{date}: {user} - {hours} hr<br>'.format(**d)
 
 		status_rows = []
 		if not webpage:
@@ -285,53 +292,6 @@ class TaskHtmlTooltip(object):
 		##	import cgi
 		##	tooltip =  '%s<pre>%s</pre>' % (tooltip, cgi.escape(tooltip))
 		return tooltip
-
-	def _create_entry(self, task, data, webpage=False):
-		html = """
-			`table border="0"^`!-- e3d2r1 --^
-			        %s `b^%s`/b^
-			        `tr^`td style="width: 66px" align=right^{f}Artist: {/f}`/td^`td^ {usernames}`/td^`/tr^
-			        `tr^`td style="width: 66px" align=right^{f}Status: {/f}`/td^`td^ {status_icon} {status_name} `/td^`/tr^
-		""" % (stepstatconf.get_step_icon(task['step']), task['code'])
-		if task.get('asset_id') and data['projectname'] in ('knutsen', 'solan2',): # dbconfig
-			# no fancy Tripletex summary stuff on assets
-			return html
-
-		entry = data['metadata']
-		if entry is None:
-			import qshot.sql.helpers as sqh
-			data2 = sqh.execute('SELECT _metadata FROM Task WHERE id=%i' % task['id'])
-			if data2[0]['_metadata']:
-				entry = data['_metadata'] = eval(data2[0]['_metadata'])
-			else:
-				entry = data['_metadata'] = -1
-
-		if entry is not None:
-			if isinstance(entry, int):
-				# ADD ROLLBAR WARNING
-				return ''
-			if not isinstance(entry, list) and entry not in (None,-1):
-				if not entry.get('summary'):
-					return ''
-				# additional scheduling data - only on some shits
-				entry = entry.copy()
-
-				entry['worked']         = task['worked']
-				entry['status_changed_str'] = self._prettydate(task['status_changed'])
-				if task['status_changed_by']:
-					entry['status_changed_str'] += '<br>by %s' % task['status_changed_by']
-				entry.update(qshot.gui.info.TAGS)
-
-				html += self._htmlSomething.format(**entry)
-
-				if len(entry['summary'])>1:
-					html += '`tr^{tdr}{f}All Artists:{/f}`/td^`td^'
-					for summ in entry['summary']:
-						html += '{user} ({days} days)`br^'.format(**summ)
-		if qshot.DEV:
-			html += '`font color=grey^#eff2t`/font^'
-		html += '`/table^'
-		return html
 
 	def _prettydate(self, text):
 		if isinstance(text, dt.date):

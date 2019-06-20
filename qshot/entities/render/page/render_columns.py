@@ -183,6 +183,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('timecomplete',  'Completed',      'date',   True,    True,   {}),
 			('user',          '',                'str',   False,   True,   {}),
 			('groups',        '',                'str',   False,   True,   {}),
+			('priority',      '',                'int',   False,   True,   {}),
 			('api',           '',                'str',   False,   False,  {'columnGroup':'Auditing', 'private': not qshot.DEV}),
 			#('arnold_log',    '',                'str',   False,   False,  {'columnGroup':'Auditing', 'private': not qshot.DEV}),
 			#('dirty',         '',                'bool',  False,   False,  {'columnGroup':'Auditing', 'private': not qshot.DEV}),

@@ -1,19 +1,17 @@
+from __future__ import print_function as _print_function, division as _division
 import warnings
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
-import warnings
+import qshot.lib.helpers as h
 
-import qshot
-import qshot.config as CONFIG
-from qshot.qt import QtCore, QtGui, Qt
 
 
 #@qshot.swallow
 def doGroupColSummary(columnNames, ROWDATA):
 	result = {}
-	if len(ROWDATA) < 2:
-		return {}
+	#if len(ROWDATA) < 2:
+	#	return {}
 	sourcedata = ROWDATA[0]
 ##	if 'percent_frames' in columnNames:
 ##		import qshot.apps.taskstatus.gui as taskstatus
@@ -63,22 +61,56 @@ def doGroupColSummary(columnNames, ROWDATA):
 ##		result = [t['lens']_display.split(' ')[-1] for t in ROWDATA]
 ##		result = {'lens': ', '.join(sorted(set(result)))}
 ##		return result
-	# this is too hard. assets are lazy
-	if sourcedata['entity_type']=='Shot'\
-	   and sourcedata['projectname'].startswith('solan')\
-	   and 'SoSu' in ROWDATA:
-		result = dict((x,0) for x in CONFIG.SOLAN3_PUPPET_COUNT)
-		for k in CONFIG.SOLAN3_PUPPET_COUNT:
-			result[k] = len([k for row in ROWDATA if row[k]])
-			if not result[k]:
-				result[k] = ''
+# this is too hard. assets are lazy
+##	if sourcedata['entity_type']=='Shot'\
+##	   and sourcedata['projectname'].startswith('solan')\
+##	   and 'SoSu' in ROWDATA:
+##		result = dict((x,0) for x in CONFIG.SOLAN3_PUPPET_COUNT)
+##		for k in CONFIG.SOLAN3_PUPPET_COUNT:
+##			result[k] = len([k for row in ROWDATA if row[k]])
+##			if not result[k]:##				result[k] = ''
+# (207+340+101) / 25.0
+# 25.92
+
+	if sourcedata['entity_type'] in ('Shot', 'Sequence', 'Version', 'Take', 'Render'):
+		fps = sourcedata['project']['fps'] or qshot.constants.FPS_DEFAULT
 
 	if sourcedata['entity_type']=='Shot':
-		sum_columns = ['anim_days','sched_setup_time','sched_light_time']
-		result.update(dict((x,0) for x in sum_columns))
-		for k in sum_columns:
-			if k in ROWDATA[0]:
-				result[k] = round(sum([row[k] for row in ROWDATA if row[k]]),1)
+		if sourcedata['projectname']=='knerten5':
+			#result['sec_per_day'] = sum([s['sec_per_day'] or 0 for s in ROWDATA])
+			anim_days = 0
+			sec_per_day = []
+			for s in ROWDATA:
+				#if s['cut_duration']:
+				if s['cut_duration'] and s['sec_per_day']:
+					sec_per_day.append(s['sec_per_day'])
+					anim_days += (s['cut_duration'] / fps) / s['sec_per_day']
+				##else:
+				##	anim_days = -1
+				##	break
+			result['anim_days'] = '%s d' % round(anim_days, 1)
+		else:
+			sec_per_day = [s['cut_duration'] for s in ROWDATA]
+
+		frames = sum([s['cut_duration'] for s in ROWDATA if s['cut_duration']])
+		result['cut_duration'] = '%i fr' % frames
+		result['seconds']      = '%i sec' % int(frames / fps)
+		result['edit_summary'] = '%i fr - %s' % (frames, h.seconds_to_string(float(frames) / fps))
+		if sec_per_day:
+			if len(set(sec_per_day))==1:
+				result['sec_per_day'] = '%s d' % sec_per_day[0]
+			else:
+				result['sec_per_day'] = 'Avg: %s d' % round(sum(sec_per_day)/len(sec_per_day), 1)
+	elif sourcedata['entity_type']=='Sequence':
+		result['shot_count']   = sum([x['shot_count'] for x in ROWDATA])
+		result['cut_duration'] = sum([x['cut_duration'] for x in ROWDATA])
+		seconds = int(result['cut_duration'] / fps)
+		if seconds > 120:
+			result['seconds'] = '%i min' % (seconds / 60)
+		else:
+			result['seconds'] = '%i sec' % seconds
+
+
 
 ##	elif sourcedata['entity_type']=='Asset':# and sourcedata['projectname'].startswith('solan'):
 ##		shot_count = 0

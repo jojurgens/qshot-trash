@@ -141,12 +141,6 @@ def _is_shotname_old(name):
 	splat = name.split('_')
 	return is_seqname(splat[0]) and is_shot_shortname(splat[1])
 
-if __name__=='__main__':
-	assert _is_shotname_old('q001.0_s001.0')
-	assert _is_shotname_old('q001.0_s001.0_')
-	assert _is_shotname_old('q001.0_s001.0_ssdsdsd')
-	assert _is_shotname_old('q001.0_s001.0-') is False
-
 
 REGEX_SHOTNAME = r'^q\d{3}\.\d\_s\d{3,4}\.\d\w{0,1}$'
 
@@ -155,33 +149,6 @@ def is_shotname(name):
 		return False
 	import re
 	return re.match(REGEX_SHOTNAME, name) is not None
-
-
-##REGEX_SHOTNAME = r'^q\d{3}\.\d\_s\d{3,4}\.\d\w{0,1}$'
-##import re
-##re.match(REGEX_SHOTNAME, 'q001.0_s001.0')
-##re.match(REGEX_SHOTNAME, 'q001.0_s001.0-') # None
-##re.match(REGEX_SHOTNAME, 'q001.0_s001.0_') # Shou
-##re.match(REGEX_SHOTNAME, 'q001.0_s001.0a')
-##re.match(REGEX_SHOTNAME, 'q001.0_s001.0abcdefg')
-
-if __name__=='__main__':
-	assert is_shotname('q001.0_s001.0')
-	assert not is_shotname('q001.0_s001.0_')
-	assert not is_shotname('q001.0_s001.0-')
-	assert     is_shotname('q001.0_s001.0a')
-	assert not is_shotname('q001.0_s001.a')
-	assert not is_shotname('q001.0_s001.0ab')
-	assert     is_shotname('q001.0_s0001.0a')
-	assert not is_shotname('q0001.0_s0001.0a')
-	assert     is_shotname('q001.0_s0001.0')
-	assert not is_shotname('q01.0_s001.0')
-	assert not is_shotname('q001_s001.0')
-
-	import re
-	assert re.match(REGEX_SHOTNAME, 'q001.0_s001.0-') is None
-	assert re.match(REGEX_SHOTNAME, 'q001.0_s001.0?') is None
-	assert re.match(REGEX_SHOTNAME, 'q001.0_s001.0_') is not None
 
 
 def pad(num, errors='strict'):
@@ -324,12 +291,6 @@ def shotnum(name, always_float=False):
 	"""
 	return _seqshot_num('Shot', name, always_float)
 
-assert shotnum('q001_s001.0') == 1
-assert shotnum('q001_s001.1') == 1.1
-assert shotnum('s011_test2') == 11
-assert shotnum('08_a-team_001')
-assert shotnum('09_tree_trunk_011')
-
 def shotnum_groups(shotnames, range_str=True):
 	""" ::
 
@@ -348,7 +309,6 @@ def shotnum_groups(shotnames, range_str=True):
 			seq_shots[q] = h.range_str(s)
 
 	return seq_shots
-
 
 
 if __name__=='__main__':
