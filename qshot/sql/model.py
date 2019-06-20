@@ -1622,6 +1622,7 @@ class Renderjob(Base, DeclarativeBase,
 	tm_timecomplete   = sq.Column(sq.Integer)
 	project_done      = sq.Column(sq.Integer, index=True, default=0)
 	lastupdate        = sq.Column(sq.Integer)
+	priority          = sq.Column(sq.Integer, default=-1)
 
 
 # =============================================================================
