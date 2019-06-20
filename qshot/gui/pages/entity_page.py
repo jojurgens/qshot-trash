@@ -1146,6 +1146,13 @@ class EntityPage(object):
 			except Exception as err:
 				self.app18.window.show_traceback(err, raise_exception=True)
 
+		elif what == c.SUBMIT_CACHE:
+			entities = args.pop('entities', self.selectedEntities())
+			try:
+				qshot.commands.submit_cache(self.widget, entities)
+			except Exception as err:
+				self.app18.window.show_traceback(err, raise_exception=True)
+
 		else:
 			self.app18.window._command_delegator(what, args)
 

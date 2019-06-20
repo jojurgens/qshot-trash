@@ -719,7 +719,7 @@ def extract_sys_argv(args=None):
 			y = y+2
 	return dct
 
-def subprocess(cmd, shell=False, communicate=False):
+def subprocess(cmd, shell=False, communicate=False, **kwargs):
 	"""
 	Helper function to call ``subprocess``, with the proper arguments set to
 	avoid having a command window pop up when called from inside Maya or
@@ -732,7 +732,8 @@ def subprocess(cmd, shell=False, communicate=False):
 	                           stdin = subprocess.PIPE,
 	                           stdout = subprocess.PIPE,
 	                           stderr = subprocess.PIPE,
-	                           creationflags = 0x08000000)
+	                           creationflags = 0x08000000,
+	                           **kwargs)
 	if communicate:
 		stdout, stderr = process.communicate()
 		return process, stdout, stderr
