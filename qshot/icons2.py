@@ -335,6 +335,12 @@ class Resources(object):
 		return cls.__shared_state
 
 	@classmethod
+	def get(cls, name):
+		cls._init()
+		return cls.__shared_state[name]
+
+
+	@classmethod
 	def refresh(cls):
 		cls.__shared_state.clear()
 		cls.__warnings = []
@@ -374,7 +380,7 @@ def getStatusIcon(status, html=False):
 ##				                shotgun.Sequence_dark.QPixmap)
 ##				doc.deleteLater()
 
-			status_icon = '<img src=":/status/%s">' % status
+			status_icon = '<img src="%s">' % Resources.get(status)
 	return status_icon
 
 def getStepIcon(step, html=False):
