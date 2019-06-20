@@ -19,7 +19,7 @@ logging.addLevelName(NOTICE, "NOTICE")
 logging.addLevelName(DEBUG2, "DEBUG2")
 
 _NULLHANDLER = logging.NullHandler
-_FORMATTING_TEMPLATE = '%(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s'# (%(levelname)s)
+FORMATTING_TEMPLATE = '%(levelname)5s %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s'# (%(levelname)s)
 
 class QshotLogger(logging.getLoggerClass()):
 	def __init__(self, name, level=logging.NOTSET):
@@ -237,7 +237,7 @@ def getLogName(path):
 def setLevel(level):
 	QSHOT_LOGGER.setLevel(level)
 
-def addSocketHandler(logger=None, format_template=_FORMATTING_TEMPLATE):
+def addSocketHandler(logger=None, format_template=FORMATTING_TEMPLATE):
 	logger = logger or QSHOT_LOGGER
 	if getattr(logger, '_socketHandler', False):
 		return
@@ -248,7 +248,7 @@ def addSocketHandler(logger=None, format_template=_FORMATTING_TEMPLATE):
 	logger.addHandler(handler)
 	logger._socketHandler = True
 
-def addStdoutHandler(logger=None, format_template=_FORMATTING_TEMPLATE):
+def addStdoutHandler(logger=None, format_template=FORMATTING_TEMPLATE):
 	if isinstance(logger, basestring):
 		logger = getLogger(logger)
 	else:
@@ -263,7 +263,7 @@ def addStdoutHandler(logger=None, format_template=_FORMATTING_TEMPLATE):
 	logger._stdoutHandler = True
 
 def addFileHandler(logger=None, logfile='',
-                   format_template='%(asctime)s, %(levelname)s: %(funcName)s (%(lineno)s) -- %(message)s', ):
+                   format_template=FORMATTING_TEMPLATE):
 	logger = logger or QSHOT_LOGGER
 
 	handler = logging.FileHandler(logfile)

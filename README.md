@@ -3,9 +3,24 @@ qshot
 
 The pipeline that ate Tokyo
 
+
 3.0 beta 48/49
 ================
-
+* **beta49i** 2019-06-17
+  - Write log AND stdout to file; print logging to console
+  - Group seqlist query by Task.id. Absurdly slow on Stasjon122 - and returns insane amount of results otherwise
+* **beta49h** 2019-06-13
+  -  Slap statuses
+  -  Show Slap comp in taskfilters
+  -  Get statuses for ALL steps - some steps may have different steps (Qube statuses on various render steps, for example)
+* **beta49g** 2019-06-12
+  - Bugfixes
+  - Fixed showing task history menu item
+  - Fixed expand/build subtab on click - isVisibleEnough() takes default value and checks that *both* height and width are over treshold
+  - Auto-set layout bid days
+  - Run update_bid_days on Knutsen
+  - Rv frame padding fix
+  - Restored loggers.py - we need it in a few places
 * 2019.06.03 - 3.0 beta 49d to more people
 * 2019.05.29 - 3.0 beta 49d
 * 2019.05.27 - 3.0 beta 49c

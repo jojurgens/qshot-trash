@@ -199,6 +199,103 @@ def export_edl(entities):
 	import qshot.editorial.export_edl as export_edl
 	return export_edl.export_edl(entities)
 
+def submit_cache(parent, entities):
+	from qshot.qt import QtGui, QtCore
+	import qshot.ui.submit_cache_dialog_ui as ui
+	import qshot.qt.qthelpers as qth
+
+	def buildCommand(shitBoys, options):
+		flags = []
+		for what, flag in (('cache', 'c'), ('cloth', 'sc'), ('hair', 'sh')):
+			if options[what]:
+				flags.append(flag)
+		argstring = '-' + (' -'.join(flags)) if flags else ''
+
+		commands = []
+		for scenePath, shots in sorted(shitbojhs.items()):
+			cmd = (r'c:\python27\python.exe s:\pipeline\qscripts\qcache\qcache_1.6\qcache\submit_cache_cmd.py '
+			       ' -prj sabeltann {flags} -s "{shots}" "{scene}"'
+			       ).format(shots = str(map(str, shots)),
+			                flags = argstring,
+			                scene = scenePath)
+			commands.append(cmd)
+		return commands
+
+
+	class Dialog(QtGui.QDialog):
+		def __init__(self, parent, shitBoys):
+			super(Dialog, self).__init__(parent)
+			self.setWindowTitle('Submit your Shit')
+			self.shitBoys = shitBoys
+			self.ui = ui.Ui_Dialog()
+			self.ui.setupUi(self)
+			self.ui.buttonBox.accepted.connect(self.accept)
+			self.ui.buttonBox.rejected.connect(self.close)
+			self.resize(525, 280)
+			commands = buildCommand(shitBoys, self.get())
+
+			for k in ('cache', 'hair', 'cloth'):
+				self.ui.__dict__['submit_'+k].clicked.connect(self.buildCommand)
+			self.buildCommand()
+
+		def accept(self):
+			options = self.get()
+			if options.values()==[False, False, False]:
+				QtGui.QMessageBox.information(parent, "Nah, that's not good enough",
+				                              "Select at least one of Cache, Cloth and Hair",
+				                              QtGui.QMessageBox.Ok)
+				return
+			super(Dialog, self).accept()
+
+		def get(self):
+			result = {}
+			for k in ('cache', 'hair', 'cloth'):
+				result[k] = qth.getValue(self.ui.__dict__['submit_'+k])
+			return result
+
+		def buildCommand(self):
+			options = self.get()
+			commands = buildCommand(self.shitBoys, options)
+			self.ui.scenePath.setPlainText('\n\n'.join(commands))
+
+
+	if not len(set([x['seqname'] for x in entities]))==1:
+		QtGui.QMessageBox.information(parent, 'Nope, sorry', 'Can only submit cache for one sequence at a time',
+		                              QtGui.QMessageBox.Ok)
+		return
+
+	import qshot.projectpaths as prp
+	ppaths = prp.ProjectPaths(entities[0]['projectname'], entities[0]['seqname'])
+	animpath = ppaths.get('animdir')
+
+	shitbojhs = {}
+	for shot in entities:
+		scenePath = animpath / shot['scenename']
+		if not scenePath[-2:].lower() in ('ma', 'mb'):
+			scenePath += '.ma'
+		shitbojhs.setdefault(scenePath, [])
+		shitbojhs[scenePath].append(shot['code'])
+
+	dialog = Dialog(parent, shitbojhs)
+	if dialog.exec_():
+		options = dialog.get()
+		commands = buildCommand(shitbojhs, options)
+		import os
+		import qshot.lib.helpers as h
+		output = []
+		env = os.environ.data.copy()
+		env['MAYA_LOCATION'] = 'SHITBOING'
+		for cmd in commands:
+			result = h.subprocess(cmd, communicate=True, env=env)
+			output.extend(['\n', '-'*100, cmd, result[1]])
+			if result[2]:
+				output.append('ERROR:\n%s' % result[2])
+		import qshot.qt.widgets.dialogs as dlgs
+		textDialog = dlgs.TextDialog(parent, title='Boom Schackalacka', text='\n'.join(output))
+		textDialog.resize(800, 400)
+		textDialog.exec_()
+
+
 def snapshot_history(path=''):
 	import qshot.apps.published.publishevents_panel as pubpanel
 	reload(pubpanel)

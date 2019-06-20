@@ -217,10 +217,11 @@ def get_seqnames(project, task_status='',
 	                          query_name = 'q::reader.get_seqnames')
 
 	if task_status and task_status!='all':
-		task_query = Q.query(T.sequence_id, T.status)\
-		              .filter(T.project_id==project_id,
-		                      T.step==task_status,
-		                      T.sequence_id!=None)
+		task_query = (Q.query(T.sequence_id, T.status)
+		               .filter(T.project_id==project_id,
+		                       T.step==task_status,
+		                       T.sequence_id!=None)
+		               .group_by(T.id)) # fuck slow on Julija's machine if not grouping!
 
 		tasks = connection.execute(task_query,
 		                           query_name = 'q::reader.get_seqnames (task_query)')
