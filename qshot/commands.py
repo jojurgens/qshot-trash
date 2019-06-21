@@ -273,6 +273,9 @@ def submit_cache(parent, entities):
 		scenePath = animpath / shot['scenename']
 		if not scenePath[-2:].lower() in ('ma', 'mb'):
 			scenePath += '.ma'
+		if not scenePath.exists():
+			fuck, boing = scenePath.splitext()
+			scenePath = fuck+'_anim'+boing
 		shitbojhs.setdefault(scenePath, [])
 		shitbojhs[scenePath].append(shot['code'])
 
