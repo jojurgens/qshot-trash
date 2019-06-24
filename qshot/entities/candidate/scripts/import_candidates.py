@@ -14,6 +14,8 @@ conda install -y -c conda-forge google-api-python-client
 
 
 import os, sys, time
+sys.path.append('C:\qvisten_pipeline\qshot')
+
 try:
     import pandas as pd
     import numpy as np
