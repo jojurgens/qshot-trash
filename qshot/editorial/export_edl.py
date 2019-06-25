@@ -30,16 +30,16 @@ def export_edl(entities, filepath='', save_file=True, fps=None):
 	text = [HEADER]
 	errors = []
 	for i, ent in enumerate(entities):
-		if any([x is None for x in (ent.edit_in, ent.edit_out, ent.cut_in, ent.cut_out)]):
+		if any([x is None for x in (ent['edit_in'], ent['edit_out'], ent['cut_in'], ent['cut_out'])]):
 			errors.append('Missing cut/edit numbers on %s' % ent['code'])
 			continue
 
 		text.append(CUT.format(num = i+1,
-		                       shotname = ent.code,
-		                       edit_in  = f2t(ent.edit_in, fps),
-		                       edit_out = f2t(ent.edit_out+1, fps),
-		                       cut_in   = f2t(ent.cut_in, fps),
-		                       cut_out  = f2t(ent.cut_out+1, fps)))
+		                       shotname = ent['code'],
+		                       edit_in  = f2t(ent['edit_in'], fps),
+		                       edit_out = f2t(ent['edit_out']+1, fps),
+		                       cut_in   = f2t(ent['cut_in'], fps),
+		                       cut_out  = f2t(ent['cut_out']+1, fps)))
 	if errors:
 		raise TypeError('\n'.join(errors))
 

@@ -1320,6 +1320,12 @@ class ExportMenuController(QtCore.QObject):
 			    'icon':     qicons.qshot.cut,
 			    'tooltip':  ('Export visible data to an Excel spreadsheet')},
 
+			c.SUBMIT_CACHE: {
+			    'label':    'Submit Cache',
+			    'callback': self.submitCache,
+			    'icon':     qicons.apps.qube,
+			    'tooltip':  ('Export visible data to an Excel spreadsheet')},
+
 		    c.EXPORT_CSV: {
 			    'label':    'Export Data 2019 funky beta',
 			    'callback': lambda: self.exportExcel2019(),
@@ -1362,6 +1368,10 @@ class ExportMenuController(QtCore.QObject):
 	def exportEdl(self):
 		self._log.debug('')
 		self.signal_command.emit(c.EXPORT_EDL, {})#{'headers': headers, 'data': data})
+
+	def submitCache(self):
+		self._log.debug('')
+		self.signal_command.emit(c.SUBMIT_CACHE, {})#{'headers': headers, 'data': data})
 
 	def exportAnnotatedThumbnails(self):
 		self._log.debug('')
@@ -1406,6 +1416,9 @@ class ExportMenu(QtGui.QMenu):
 			self.addSeparator()
 
 		if entity_type in ('Shot','Sequence'):
+			self.addSeparator()
+			makeAction(self, **actions[c.SUBMIT_CACHE])
+			self.addSeparator()
 			makeAction(self, **actions[c.EXPORT_FREDSFUNKYFLYER+'_anim_start'])
 			makeAction(self, **actions[c.EXPORT_FREDSFUNKYFLYER+'_anim_end'])
 			makeAction(self, **actions[c.EXPORT_FREDSFUNKYFLYER+'_light_start'])

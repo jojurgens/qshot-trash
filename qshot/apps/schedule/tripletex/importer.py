@@ -85,7 +85,7 @@ Update Qshot
 #   |                     c | 0.003 |
 #   +-----------------------+-------+
 
-from __future__ import division
+from __future__ import division as _division
 __all__ = ('TruckerTexas set_seq_length main TIMING update_db_tasks'
            ' setup_ipython update_bid_days copy_seq_to_shot RAW_INPUT CSV_DIR').split(' ')
 
@@ -1152,7 +1152,7 @@ class TaskSummaryList(UserList):
 		return TaskSummaryList(tasks)
 
 
-def set_seq_length(projectname, seqs=None, preview=False, commit=True):
+def set_seq_length(projectname, seqs=None, preview=False, commit=True): # fixme: Move this to maintenance
 	tm = time.time()
 	changes = []
 	if not seqs:
@@ -1586,6 +1586,9 @@ def copy_seq_to_shot(projectname, commit=True):
 ##	# todo:
 ##	Shot.tasks > find_matching_task('Sequence')
 ##	Seq.tasks > find_matching_task('Shot')
+	def compare_float(a, b, rounding=ROUND):
+		if a is None or b is None or round(a, rounding) != round(b, rounding):
+			return True
 	UPDATES = []
 	for shottask in shot_tasks: # shottask = shot_task[0]
 		tm = time.time() # find task on parent seq with same step as current shot task
@@ -1597,7 +1600,7 @@ def copy_seq_to_shot(projectname, commit=True):
 			for k in ('bid_days', 'worked', 'remaining'):
 				if shottask[k] in ('', None, 0) and seqtasks[0][k]in ('', None, 0):
 					continue
-				if shottask[k] != seqtasks[0][k]:
+				if compare_float(seqtasks[0][k], shottask[k]):
 					# value on seq task is different from shot task.
 					# Copy value from seq to shot
 					shotchange[k] = seqtasks[0][k]
@@ -1638,19 +1641,13 @@ def update_bid_days(projectname, commit=True):
 	LOG.notice("update_bid_days on %s" % projectname)
 	tm = tm_total = time.time()
 
-	##if not seqs:
-	##	seqs = api.find('Sequence', projectname=projectname)
-	##	shots = seqs.shots
-	##	seq_tasks = seqs.tasks
-	##	shot_tasks = shots.tasks
-	##for seq in
 	seqs = m.Sequence.find(m.Sequence.projectname==projectname,
 	                       m.Sequence.status!='omt',
 	                       joinedload=['shots'])
 	shot_ids = []
 	for i, seq in enumerate(seqs):
 		shot_ids.extend([s.id for s in seq.shots])
-	##                       joinedload=['tasks','shots'])
+
 	LOG.notice('SQL: Found %i sequences with %i shots in %s sec' \
 	      % (len(seqs), len(shot_ids), round(time.time()-tm, 3)))
 	set_seq_length(projectname, seqs)
@@ -1667,41 +1664,44 @@ def update_bid_days(projectname, commit=True):
 
 		if seq_animtask:
 			task = seq_animtask[0]
-			shot_bid_days = [(s.cut_duration / 24) / s.sec_per_day
+			shot_bid_days = [(s.cut_duration / s.project.fps) / s.sec_per_day
 		                     for s in seqshots]
 			bid_days = sum(shot_bid_days)
 
-			if task.bid_days is None:
-				LOG.nag('Set bid_days to 0 on %s' % task)
-				task.bid_days = 0
-
-			if round(bid_days, ROUND) != round(task.bid_days, ROUND):
-				LOG.debug( 'Change bid days on %s from %s to %s' % (seq, task.bid_days, bid_days))
+			if task.bid_days is not None and round(bid_days, 4) != round(task.bid_days, 4):
+				changes.append('Change bid days on %s from %s to %s'
+				               % (task.code, round(bid_days, 4), round(task.bid_days, 4)))
+				LOG.debug(changes[-1])
 				if commit:
 					task.bid_days = bid_days
-				changes.append(task)
+			elif task.bid_days is None:
+				changes.append('Set bid_days to 0 on %s' % task)
+				LOG.nag(changes[-1])
+				task.bid_days = 0
 		else:
 			seq_animtask # breakpoint
 			LOG.warn('No anim task on %s' % seq)
 
-	# Just auto-set layout bid days
+	# Just auto-set layout bid days - unless default is -1, which means we won't
+	# use bid days on a project (Knerten5, for example)
 	for i, seq in enumerate(seqs):
-		seq_layouttask = m.Task.find(m.Task.sequence_id==seq.id,
-	                                  m.Task.step=='layout', precommit=False)
-		if seq_layouttask:
-			task = seq_layouttask[0]
-			bid_days = seq.cut_duration / 24 / layout_sec_per_day
-			if (not task.bid_days \
-		        or round(task.bid_days, ROUND) != round(bid_days, ROUND))\
-		        and not (task.bid_days==0 and bid_days==0):
-				LOG.debug('Auto change bid_days on %s from %s to %s - %s/%s/%s (length/fps/sec_per_day)'
-			              % (task.code, task.bid_days, bid_days, seq.cut_duration, 24, layout_sec_per_day))
-				if commit:
-					task.bid_days = bid_days
-				changes.append(task)
-			##else: LOG.debug('Dont change bid days (%s) on %s (%s)' % (bid_days, task.code, task.bid_days))
-		else:
-			LOG.warn('No layout task on %s' % seq)
+		if layout_sec_per_day != -1:
+			seq_layouttask = m.Task.find(m.Task.sequence_id==seq.id,
+				                          m.Task.step=='layout', precommit=False)
+			if seq_layouttask:
+				task = seq_layouttask[0]
+				bid_days = seq.cut_duration / 24 / layout_sec_per_day
+				if (not task.bid_days \
+					or round(task.bid_days, 4) != round(bid_days, 4))\
+					and not (task.bid_days==0 and bid_days==0):
+					changes.append('Auto change bid_days on %s from %s to %s - %s/%s/%s (length/fps/sec_per_day)'
+						           % (task.code, task.bid_days, bid_days, seq.cut_duration, 24, layout_sec_per_day))
+					LOG.nag(changes[-1])
+					if commit:
+						task.bid_days = bid_days
+				##else: LOG.debug('Dont change bid days (%s) on %s (%s)' % (bid_days, task.code, task.bid_days))
+			else:
+				LOG.warn('No layout task on %s' % seq)
 
 	if changes:
 		if commit:
@@ -1804,7 +1804,7 @@ if __name__=='__main__':
 	if len(sys.argv)==2:
 		PROJECTNAME = sys.argv[1]
 	else:
-		PROJECTNAME = 'sabeltann'
+		PROJECTNAME = 'knerten5'
 	import time
 	if os.getenv("USERNAME") == 'jo':
 		main(PROJECTNAME, '%s/tripletex_%s.csv' % (CSV_DIR, PROJECTNAME))

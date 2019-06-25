@@ -11,7 +11,9 @@ def sec_per_day(projectname, step):
 	                 'anim': 5,},
 	    'kutoppen': {'layout': 30,
 	                 'anim': 5.5,},
-	    'knerten4': {'anim': 5}}
+	    'knerten4': {'anim': 5},
+	    'knerten5': {'layout': -1}
+	}
 
 	conf = SEC_PER_DAY.get(projectname, SEC_PER_DAY['default'])
 	return conf.get(step, conf.get('anim', SEC_PER_DAY['default']['anim']))

@@ -4,6 +4,9 @@ import re
 import qshot
 from qshot import sdict
 import preview as tx_repr
+from qconfig.naming import is_shotname
+import qshot.lib.helpers as h
+
 
 NAME          = 'aktivitet navn'
 USER          = 'ansatt'
@@ -176,7 +179,22 @@ class TripleRowClean(sdict):
 		entities_hours = {}
 		words = re.sub(' +',' ',''.join(comment2).replace(',',' '))
 		words = [x.strip() for x in words.split(' ') if x]
-		self._words = [w.lower() for w in words]
+
+		def _convert_shotnames(words):
+			# If user has written shotname, convert to seqname\
+			convert_shotname = False
+			for i, word in enumerate(words):
+				if is_shotname(word):
+					words[i] = word.split('_')[0]
+					convert_shotname = True
+			if convert_shotname:
+				words = h.list_unique(words)
+			return words
+		words2 = _convert_shotnames(words[:])
+		if words!=words2:
+			print 'Shotnames to seq:', words, '>', words2
+
+		self._words = [w.lower() for w in words2]
 		self._words_resolved, self._words_unresolved = [], []
 
 		for w in self._words:
