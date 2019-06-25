@@ -92,11 +92,8 @@ def batch_create_asset_step_files(widget, rows, create_rootdir=False, error_call
 		assetdata = rows[0].sourcedata
 		step = rows[0].kolumnConfig.step
 		task = [t for t in assetdata[qshot.RELX+'tasks'] if t['step']==step]
-		if not task:
-			QtGui.QMessageBox.critical(widget, 'Error', "Task doesn't exist",
-			                           QtGui.QMessageBox.Ok)
-			return
-		task = task[0]
+		if task:
+			task = task[0]
 
 	# Assert that asset type has been set, and that asset.path_root is valid if it has been set
 	valid, message, column = mess.validate_create_stepfiles(assetdata, step)
@@ -124,10 +121,6 @@ def create_asset_step_files(widget, assetdata, step, task=None,
 	already existed.
 	"""
 	if widget is None:
-		#if 'maya' in sys.executable:
-		#	from qshot.qt import mayaWindow
-		#	widget = mayaWindow()
-		#else:
 		widget = [x for x in QtGui.QApplication.topLevelWidgets() if isinstance(x, QtGui.QMainWindow)]
 		widget = widget[0] # Maybe be smarter about this, but hey
 

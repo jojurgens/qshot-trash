@@ -3,6 +3,71 @@ qshot
 
 The pipeline that ate Tokyo
 
+3.0 beta 50
+=====================
+
+
+
+**Qube scripts**
+* Removed functionality for setting memorylimit and checking deleted jobs
+* Attach rollbar to Qube bacthscripts
+* Also filter by `updated_at`
+* Ugly hack to set batchscript name as user on events, task.status_changed_by
+* Separate activity entry for tasksync
+* Use qube_cache.SYNCPOINT_GROUP to get latest syncpoint
+* The new Julija
+* Megaclean agenda_info.py
+* Ugly sql.events username hack, to show batchscript group as creator of events
+* Updating Jupyter/Pandas renderstatus scripts for Sabeltann
+* Limit resolve SQL queries to id > 299000
+* Mega cleaning Qube batchscripts
+* Bootstrapping Qube batchscripts
+* Qube batchscripts use syncpoint everywhere. Moved get_syncpoint(), set_syncpoint(); support different group names (SYNCPOINT_GROUP)
+* printing
+* Deleted old Qube scripts
+* Merge branch 'master_3.0' into develop (49f > 490f)
+* Fixed showing task history menu item
+* Qube sync fixes
+* dry_run option
+* Don't joinload versions
+* dry_run option
+* DONT identify ALL renderjobs has production, you eeeediot
+* Printing
+* Deleted old set_rendertype.sql
+
+* model.flags() returns Qt.NoItemFlags - not 0 - when not index.isValid()
+* Ignore slap & colkey tasks when setting seq statuses
+
+* Cleanup/bugfix main menuBar, 'Create' menu
+* Renamed ErrorLogger methods: report_rollbar_exception > report_exception,  report_rollbar_message > report_message
+* qshot.rollbar() function
+* ErrorLogging error fixing
+* Deprecated old TaskStatus pivot csv export thingy
+* Don't pass objectName as positional arg to qtwidgets2
+* SubTabs auto grouping - Only use grouping when showing data for more than one parent entity (was calling none-existant method on qgrid.Controller)
+* Subtabs debug ugliness
+* Subtabs debug ugliness - use obscure attr names on SubTab classes (for easier debugging in the future)
+* Fixed expand/build subtab on click - isVisibleEnough() takes default value and checks that *both* height and width are over treshold
+
+**Info/Activity Panel**
+
+* Show simplified purged version activities
+* Task & Version activities
+* Make activity_html a class
+* Deleted tiny NoteBox - used by InfoPanel in Qshot 2.x
+* Moved InfoPanel - entities.movie.page.movie_sidgets > gui.widgets.infopanel
+* Deprecated code for showing Quicktimes in Movie page's InfoPanel - using VLC
+* Deprecated tiny NoteBox - used by InfoPanel in Qshot 2.x, not yet implemented in Qshot 3
+* Separate classes for ActivityView, StatusView, MovieInfoView
+* Renamed MoviePanel > InfoPanel
+* INFO PANEL: Separate tabs for activities and status summary
+* TaskStatus cleaning
+* TaskStatus type checking - fixed error with Status/Steps objects as dict keys vs strings
+* Stupid Rv frame padding fix
+* Bulk create tasks; set status to wtg on tasks w no status
+* TaskStatus: summary_status dict must have string entries, not Status objects
+
+
 
 3.0 beta 48/49
 ================
