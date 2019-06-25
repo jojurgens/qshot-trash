@@ -284,11 +284,11 @@ class Reader(object):
 		#self.total_frames = sourcedata['total_frames']
 
 		for stepcode in stepcodes:
-			stepdata = sourcedata['tasks_by_step'].get(stepcode, [])
+			stepdata = sourcedata['tasks_by_step'].get(stepcode, {})
 			if not stepdata and stepcode=='preview':
 				# Fixme @29393: Task steps added or removed after project started, so steps vary between snapshots
 				statusdata = {}
-			else:
+			elif stepdata:
 				# Use project's task status config to decide what to show -
 				# not just those statuses that are set on the tasks. Otherwise,
 				# the number of rows will change whenever one switches between
@@ -301,6 +301,9 @@ class Reader(object):
 
 				statusdata = dict((status, statusdata)
 				                    for status, statusdata in stepdata['tasks_by_status'].items())
+			else:
+				statusdata = {}
+				statuscodes = [] # knerten, damnit
 
 			for st in statusdata.keys():
 				if st not in statuscodes:# and st != 'wish':

@@ -33,7 +33,7 @@ TOTAL_FRAMES = { # elias debug?
     'elias': 107014,
     'kutoppen': 89280,
     'knutsen2': 100000,
-    'knerten5': 11958,
+    'knerten5': 12000,
     'sabeltann': 115549
 }
 COUNT_TOTAL_FRAMES = False

@@ -6,6 +6,34 @@ The pipeline that ate Tokyo
 
 3.0 beta 48/49
 ================
+
+* **3.0-beta49L**
+  - TaskStatus
+    - TaskStatus cleaning (copied from dev)...
+    - Type checking - fixed error with Status/Steps objects as dict keys vs strings
+    - Summary_status dict must have string entries, not Status objects
+    - Added knerten5 / knutsen2 seq tabs
+    - Just hide silly old detailsPanel
+    - shot_status.py cleaning
+    - Knerten5 fixes
+  - Activity panel
+    - Show on more pages; show VLC only on Shot and Movie pages
+    - Made `activity_html` a class; general cleanup (from dev branch)
+  - Group Summaries - show for anim_days (knerten), cut_duration, second, edit summary, etc
+- Mega cleanup task_summary tooltip
+- Added priority column to Renderjob table
+- Push priorities from seq to shot and shot/task separately-
+- model.flags() returns Qt.NoItemFlags - not 0 - when not index.isValid()
+- Pass kwargs to h.subprocess > Popen
+- Fix QRC icons - get path from the resource itself for status icons
+- Use project's fps when calculating anim_days
+
+* **3.0-beta49k**  2019-06-20/25
+  - Don't refuse to create files if task doesn't exist
+  - activity_html bugfix
+  - qcache_command
+* **3.0-beta49j** 2019-06-19
+  - Knerten5 Tripletex
 * **beta49i** 2019-06-17
   - Write log AND stdout to file; print logging to console
   - Group seqlist query by Task.id. Absurdly slow on Stasjon122 - and returns insane amount of results otherwise
