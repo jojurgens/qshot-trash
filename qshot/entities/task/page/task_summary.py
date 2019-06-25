@@ -181,9 +181,9 @@ class TaskHtmlTooltip(object):
 	    `!-- xxx --^
 
 	    `tr^{tdr}{f}Bid: {/f}`/td^`td^ {bid_days} days`/td^`/tr^
-	    `tr^{tdr}{f}Adjust: {/f}`/td^`td^ {days_adjust} days`/td^`/tr^
-	    `tr^{tdr}{f}Worked: {/f}`/td^`td^ {worked} days`/td^`/tr^
-	    `tr^{tdr}{f}Remaining: {/f}`/td^`td^ {remaining} days`/td^`/tr^
+	    `tr^{tdr}{f}Adjust: {/f}`/td^`td^ {days_adjust:.1f} days`/td^`/tr^
+	    `tr^{tdr}{f}Worked: {/f}`/td^`td^ {worked:.1f} days`/td^`/tr^
+	    `tr^{tdr}{f}Remaining: {/f}`/td^`td^ {remaining:.1f} days`/td^`/tr^
 	    `/table^'''
 	## `tr^{tdr}{f}Start Date: {/f}`/td^`td^ {start_date_pretty}`/td^`/tr^
 	## `tr^{tdr}{f}Due Date: {/f}`/td^`td^ {due_date_pretty}`/td^`/tr^
@@ -200,8 +200,8 @@ class TaskHtmlTooltip(object):
 
 	_htmlSomething = """
 	    `tr^{tdr}{f}Status Changed: {/f}`/td^`td^{status_changed_str} `/td^`/tr^
-	    `tr^{tdr}{f}Days:        {/f}`/td^`td^ {worked}      `/td^`/tr^
-	    `tr^{tdr}{f}Actual Days: {/f}`/td^`td^ {actual_days} {/td}`/tr^
+	    `tr^{tdr}{f}Days:        {/f}`/td^`td^ {worked:.1f}      `/td^`/tr^
+	    `tr^{tdr}{f}Actual Days: {/f}`/td^`td^ {actual_days:.1f} {/td}`/tr^
 	    `tr^{tdr}{f}From:        {/f}`/td^`td^ {start}       `/td^`/tr^
 	    `tr^{tdr}{f}To:          {/f}`/td^`td^ {end}         `/td^`/tr^
 	    """
