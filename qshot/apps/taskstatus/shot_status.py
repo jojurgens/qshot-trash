@@ -87,6 +87,7 @@ class ShotStatus(object):
 		self.total_worked = 0
 		self.error_messages = []
 		self._projectname = projectname
+		self._printed_unknown_steps = []
 
 		# Fetch all shots and tasks from db
 		tm = time.time()
@@ -98,6 +99,7 @@ class ShotStatus(object):
 		# Get all task steps for shots in current project, omitting those
 		# specified in DEFAULT_IGNORE (usually animatic and editorial)
 		self._steps = self._get_steps(projectname)
+		assert all([isinstance(st, basestring) for st in self._steps])
 
 		# `tasks_by_step`: Organize tasks into dict of `StepEntry` objects, keyed
 		# by step.  Each entry contains the total summmed up numbers for each step:
@@ -109,9 +111,9 @@ class ShotStatus(object):
 		if STEP_STATUS_CLASSES:
 			self.tasks_by_step = dict((st, StepEntry(st))
 				                      for st in self._steps)
-		else:
-			self.tasks_by_step = dict((st, self._make_dict('step', st, ''))
-			                          for st in self._steps)
+		##else:
+		##	self.tasks_by_step = dict((st, self._make_dict('step', st, ''))
+		##	                          for st in self._steps)
 
 		# summary_statuses - a list of status groups. For example...
 		#  {'DONE': [u'apr', u'wish', u'fin', u'rev', u'view', u'omt'],
@@ -119,6 +121,8 @@ class ShotStatus(object):
 		#   'WORK': [u'ip', u'rej', u'tchk', u'tfix', u'hld', u'pend', u'run']}
 		# we will organize all tasks into these, depending on their status
 		self._summary_statuses = summary_statuses or tsconfig.summary_statuses()
+		for sumstatus, statuses in self._summary_statuses.items():
+			self._summary_statuses[sumstatus] = map(str, statuses)
 
 		# Organize the query result (separate lists for shots and tasks) into
 		# a temp dict keyed by entity id, with each entry containing one entity
@@ -130,7 +134,6 @@ class ShotStatus(object):
 		self._create_placeholders(entities_tasks_by_ent_id)
 
 		self._make_step_status_dict(entities_tasks_by_ent_id)
-
 
 		self._do_calculations()
 
@@ -197,13 +200,15 @@ class ShotStatus(object):
 		for ent_id, data in tasks_by_entity_id.items():
 			for step in self._steps:
 				if step not in data['tasks'].keys():
+##					print('No no, %s/%s' % (ent_id, step)
+##				else:
+##					print('Fuck yeah, %s/%s' % (ent_id, step)
 					# No task exists for this step/status. Create a placeholder
 					# entry, so that the total task counts will be correct
 					placeholder = data['entity'].copy()
 					placeholder['entity_id'] = placeholder.pop('id')
 					placeholder.update({'step': step, 'status': 'wtg', 'placeholder': True})
 					data['tasks'][step] = placeholder
-
 
 	def _make_step_status_dict(self, tasks_by_entity_id):
 		"""
@@ -226,15 +231,16 @@ class ShotStatus(object):
                             'status_frames': 0,
                             'status_percent_bid': 0,
                             'status_seqnames_short': [],
-                            'status_worked': 0,
                             'tasks': [...]}
                             ...
-
 	   """
 		for shot_id, data in tasks_by_entity_id.items():
 			for step, task in data['tasks'].items():
+				assert isinstance(step, basestring)
 				if step not in self.tasks_by_step:
-					print('Unknown step: %s' %step)
+					if step not in self._printed_unknown_steps:
+						print('Unknown step: %s' %step)
+						self._printed_unknown_steps.append(step)
 					continue
 
 				STEP = self.tasks_by_step[step]
@@ -256,7 +262,9 @@ class ShotStatus(object):
 				self.total_frames += data['entity']['cut_duration']
 
 				status = task['status']
+				assert isinstance(status, basestring)
 				assert self.tasks_by_step[step] is STEP
+
 				if status not in self.tasks_by_step[step]['tasks_by_status']:
 					"""
 					Create the dict for each status (if that hasn't been done already) This
@@ -270,8 +278,8 @@ class ShotStatus(object):
 					   'tasks': []}"""
 					if STEP_STATUS_CLASSES:
 						STEP['tasks_by_status'][status] =  StatusEntry(step, status)
-					else:
-						STEP['tasks_by_status'][status] =  self._make_dict('status', step, status)
+					##else:
+					##	STEP['tasks_by_status'][status] =  self._make_dict('status', step, status)
 
 
 				STATUS = STEP['tasks_by_status'][status]
@@ -304,8 +312,8 @@ class ShotStatus(object):
 
 		# The total_frames calculation broke when we ommited steps we dont want
 		# Deal with later
-		del(self.tasks_by_step['animatic'], self.tasks_by_step['editorial'])
-
+		for k in ('animatic', 'editorial', 'shoot'):
+			self.tasks_by_step.pop(k, None)
 
 	def _do_calculations(self): # Go through each StatusEntry on each StepEntry
 ##		# Get total frame number by summing up shots
@@ -325,6 +333,7 @@ class ShotStatus(object):
 ##				assert STEP['step_frames1'] == total_frames, "total_frames"
 
 			for STATUS in STEP['tasks_by_status'].values():
+				assert isinstance(STEP['tasks_by_status'].keys()[0], basestring)
 				# Bid/adjust/worked is stored by sequence, with one number
 				# for each shot. This must be combined into a single value, since
 				# we're calculating on a per seq basis.
@@ -340,7 +349,7 @@ class ShotStatus(object):
 				STATUS['_status_seqnames']      =  sorted(STATUS['_status_sequences'].keys())
 				STATUS['status_seqnames_short'] =  map(tsconfig.shorten_seqname,
 				                                       sorted(STATUS['_status_seqnames']))
-				print('shotstatus', STATUS._step, STATUS._status, STATUS['status_seqnames_short'] )
+				##print('shotstatus', STATUS._step, STATUS._status, STATUS['status_seqnames_short'] )
 				STATUS['status_entity_count']   =  len(STATUS['_status_shots'])
 				STATUS['status_entity_ids']     =  [x['id'] for x in STATUS['_status_shots']]
 
@@ -357,24 +366,47 @@ class ShotStatus(object):
 
 	def _do_combination_statuses(self):
 		for stepcode, STEP in self.tasks_by_step.items():
-			for what in self._summary_statuses.keys():
-				statuses = self._summary_statuses[what]
-				sum_entry = self._make_dict('status', '', '')
-				sum_entry.update({'_STEP': stepcode, '_STATUS': what})
+			# summary_steps = ['NONE', 'WORK', 'DONE']
+			for summary_step in self._summary_statuses.keys():
+				# statuses = The task statuses belonging to each summary status,
+				#            eg STEP='anim' >  ['wtg', 'rdy', 'smhld', 'urg']
+				statuses = self._summary_statuses[summary_step]
 
-				for status in self._summary_statuses[what]:
+				# sum_entry example:
+				##{'_STATUS': 'NONE', '_STEP': 'anim', '_status': '',
+				## '_status_seqnames': [u'q006.0', u'q141.0', u'q085.0', u'q134.0', u'q160.0'],
+				## '_status_sequences': {},
+				## '_status_shots': [{'cut_duration': 28L, 'id': 42870L, 'seqname': u'q141.0'},
+				##                   ...],
+				## '_step': '',
+				## 'status_bid_days': 10.20778,
+				## 'status_days_adjust', 'status_entity_count': 13,
+				## 'status_entity_ids': [42870 ...],
+				## 'status_frames': 1238L,
+				## 'status_percent_bid': , 'status_percent_frames': 0,
+				## 'status_percent_status', 'status_percent_worked': 0,
+				## 'status_seqnames_short': ['6', '85', '134', '141', '160'],
+				## 'status_tasks': [],
+				## 'status_worked': 15.57}
+				sum_entry = self._make_dict('status', '', '')
+				sum_entry.update({'_STEP': stepcode, '_STATUS': summary_step})
+				faen = []
+				for xstep in ['wtg', 'rdy', 'smhld', 'urg']:
+					if xstep in STEP['tasks_by_status']:
+						faen.extend(STEP['tasks_by_status'][xstep]._status_shots)
+				for status in self._summary_statuses[summary_step]:
 					if status in STEP['tasks_by_status']:
-						entry = STEP['tasks_by_status'][status]
+						step_status_entry = STEP['tasks_by_status'][status]
 						for k in ('bid_days', 'days_adjust', 'worked', 'entity_count', 'frames'):
-							sum_entry['status_'+k] += entry['status_'+k]
+							sum_entry['status_'+k] += step_status_entry['status_'+k]
 						for k in ('_status_seqnames', '_status_shots', 'status_entity_ids'):
-							sum_entry[k].extend(entry[k])
+							sum_entry[k].extend(step_status_entry[k])
 
 				sum_entry['status_seqnames_short'] =  map(tsconfig.shorten_seqname,
 				                                          sorted(sum_entry['_status_seqnames']))
 
 				assert len(sum_entry['status_entity_ids']) == len(set(sum_entry['status_entity_ids']))
-				STEP['tasks_by_status'][what] = sum_entry
+				STEP['tasks_by_status'][summary_step] = sum_entry
 
 
 ##				#STEP['tasks_by_status'][what] = sum_statusdata(what, STEP['tasks_by_status'])
@@ -479,7 +511,7 @@ class StepEntry(sdict):
 		self.__track.append(self)
 
 	def __repr__(self):
-		return "<StepEntry for '%s' at %s>" % (self.__class__.__name__, self.step, hex(id(self)))
+		return "<%s for '%s' at %s>" % (self.__class__.__name__, self._step, hex(id(self)))
 
 	def to_dict(self):
 		data = self.__dict__.copy()
