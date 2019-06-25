@@ -159,7 +159,11 @@ class GridInject(object):
 		if self.ENTITY_LIST2 and self.ENTITY_LIST2 is not sourceData:
 			_debug = self.ENTITY_LIST2, sourceData
 			print 'WARNING 8751: Controller data mismatch'
-
+			
+		if not sourceData:
+			# ImageViewer is probably showing a previously loaded item
+			return
+		
 		log_inject = True
 		for record in records:
 			entity = [e for e in sourceData if e['id']==record['id']][0]
