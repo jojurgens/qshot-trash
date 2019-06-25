@@ -149,7 +149,7 @@ def html(entity_type, entities, options=None, APP=None):
 	filtered = []
 	SKIP_SETTING_WTG = True
 	for i, x in enumerate(result):
-		x['created_by_str'] = x['created_by_str'].capitalize()
+		x['created_by_str'] = (x['created_by_str'] or '').capitalize()
 		if x['group']=='asset_published':
 			_unpickle(x)
 			key = x['data']['filename']
