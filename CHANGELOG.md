@@ -1,5 +1,9 @@
 ﻿2.7.8
-
+*
+* QLaunch
+  - Cleanup Qshot menu; QWiki, etc
+  - Moved Restore defaults command; avoid gui hang
+* Fixed error in Versions foldermenu when tryig to show none-existant step
 * sql.events - Don't put quotes around string values in old_value/new_value
 * sql.events - Disable meta column!
 * Deprecated columns on Sequence, Shot, Activity, Project

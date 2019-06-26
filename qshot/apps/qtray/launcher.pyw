@@ -239,14 +239,18 @@ class QLaunch(_base):
 			self.set_app_version('qshot', self.config['qshot_menuItems'][0])
 		self.gui.l_qshot.setMenu(self.menu_qshot)
 
+		self.menu_qshot.addSeparator()
 		qth.makeAction(self.menu_qshot, 'Restore Defaults',
 		               lambda *x: qshot_restore_defaults(self),
 		               icon = qicons.actions.undo_grey_16)
 
+		qth.makeAction(self.menu_qshot, 'Update Qshot',
+		               lambda *x: os.startfile(r"S:\pipeline\qscripts\deploy\deploy.py"),
+		               icon = qicons.film.clapper_blue)
+
 	def startfileandclose(self, menu, path):
 		LOG.info(path)
 		os.startfile(path)
-		#menu.hide()
 		if POPUPWIDGET:
 			self.hide()
 
@@ -533,10 +537,6 @@ class ToolsMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Update Qshot',
 		               lambda *x: os.startfile(r"S:\pipeline\qscripts\deploy\deploy.py"),
 		               icon = qicons.film.clapper_blue)
-
-		qth.makeAction(self, 'Restore Qshot defaults',
-		               lambda *x: qshot_restore_defaults(self),
-		               icon = qicons.film.clapper_red)
 
 		self.addSeparator()
 		qth.makeAction(self, 'Logging',

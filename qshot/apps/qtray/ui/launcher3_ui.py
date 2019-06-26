@@ -925,7 +925,7 @@ class Ui_MainWindow(object):
 	def retranslateUi(self, MainWindow):
 		MainWindow.setWindowTitle(_translate("MainWindow", "QLaunch", None))
 		self.l_qlaunch.setText(_translate("MainWindow", "QLaunch", None))
-		self.l_qshot.setText(_translate("MainWindow", "Qshot", None))
+		self.l_qshot.setText(_translate("MainWindow", "Qshot 2", None))
 		self.l_qshot_3.setText(_translate("MainWindow", " Qshot 3", None))
 		self.label_17.setText(_translate("MainWindow", "Tools", None))
 		self.l_qwiki.setText(_translate("MainWindow", "QWiki", None))
