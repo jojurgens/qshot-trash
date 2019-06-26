@@ -292,7 +292,8 @@ class ViewContextMenu(QtGui.QMenu):
 			self.addSeparator()
 
 		self._addCopyMenu()
-		self._addSelectionMenu()
+		# Selection menu commands are too broken at the moment
+		## self._addSelectionMenu()
 		self._addPushMenus()
 
 	def _addCopyMenu(self):
@@ -896,7 +897,6 @@ class ThumbnailMenu(QtGui.QMenu):
 		self.setCursor(Qt.ArrowCursor)
 
 
-
 class SelectionMenu(QtGui.QMenu):
 	_log = getLogger(_LOGNAME+'.SelectionMenu')
 
@@ -972,14 +972,14 @@ class CopyMenu(QtGui.QMenu):
 		self.addSeparator()
 
 		makeAction(self, 'Copy %s Names' % self.page_type,
-		           lambda *x: self.copyNames())
+		           lambda *x: self.copyNames('code', '\n'))
 		makeAction(self, 'Copy %s Names (comma separated)' % self.page_type,
-		           lambda *x: self.copyNames(True))
+		           lambda *x: self.copyNames('code', ', '))
 		if self.page_type in ('Version','Take','Movie'):
 			makeAction(self, 'Copy Shot Names',
-				       lambda *x: self.copyNames2('shotname'))
+				       lambda *x: self.copyNames('shotname', '\n'))
 			makeAction(self, 'Copy Shot Names (comma separated)',
-				       lambda *x: self.copyNames2('shotname', True))
+				       lambda *x: self.copyNames('shotname', ', '))
 		self.addSeparator()
 		makeAction(self, 'Copy Column Data...',
 	               lambda *x: QtGui.QMessageBox.information(self, 'bah', 'This command has been moved to the export menu'),
@@ -1010,9 +1010,8 @@ class CopyMenu(QtGui.QMenu):
 		makeAction(self, 'Copy SQL Command',
 		           self.copySqlCommand)
 		makeAction(self, 'Copy Names to Python List',
-		           lambda *x: self.copyPython('code'))
+		           lambda *x: self.copyPythonList('code'))
 		makeAction(self, 'Copy Ids to Python List',
-		           lambda *x: self.copyPython('id'))
 		           lambda *x: self.copyPythonList('id'))
 		makeAction(self, 'Copy Data to Python Dict', self.copyPythonDict)
 		self.addSeparator()
@@ -1033,10 +1032,12 @@ class CopyMenu(QtGui.QMenu):
 		self.copyOptions.addAction(a1)
 		self.copyOptions.addAction(a2)
 
-	def setClipBoard(self, text):
+	def setClipBoard(self, text, message='Copied data to clipboard'):
 		self._log.debug('')
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(text)
+		if message:
+			self.showPopupMessage(message)
 
 	def setUseSelectedRows(self, state):
 		self._log.debug('')
@@ -1047,42 +1048,20 @@ class CopyMenu(QtGui.QMenu):
 			return [x.sourcedata for x in self.parent().selected]
 		else:
 			return [it.itemRowSourceData
-			        for it in self.parent().parent().getItems()] # 2.7.7: self.parent().parent().CONTROLLER.sourceData()
+			        for it in self.parent().parent().getItems()
+			        if not it.isGroupingRow]
 
-	def copyNames(self, comma_separated=False):
-		self._log.debug('')
-		codes = [x['code'] for x in self.getData()]
-		try:
-			# get rid of u'unicode indicators'
-			codes = map(str, codes)
-		except:
-			# guess this has unicode - so keep it as is
-			pass
-
-		if x['entity_type'] == 'Cut':
-			for i, code in enumerate(codes):
-				codes[i] = code.split('- ')[1]
-		if comma_separated:
-			self.setClipBoard(', '.join(codes))
-		else:
-			self.setClipBoard('\n'.join(codes))
-		#self.showPopupMessage(' You can now paste the names wherever. ')
-
-	def copyNames2(self, key, comma_separated=False):
+	def copyNames(self, key, separator):
 		self._log.debug('')
 		codes = [x[key] for x in self.getData()]
 		try:
-			# get rid of u'unicode indicators'
+			# Get rid of u'unicode indicators'
 			codes = map(str, codes)
 		except:
-			# guess this has unicode - so keep it as is
+			# Guess this has unicode - so keep it as is
 			pass
 		codes = h.list_unique(codes)
-		if comma_separated:
-			self.setClipBoard(', '.join(codes))
-		else:
-			self.setClipBoard('\n'.join(codes))
-		#self.showPopupMessage(' You can now paste the names wherever. ')
+		self.setClipBoard(separator.join(codes))
 
 	def copySqlCommand(self, *x):
 		ids = [x['id'] for x in self.getData()]
@@ -1094,9 +1073,8 @@ class CopyMenu(QtGui.QMenu):
 		statement = 'SELECT * FROM %s WHERE %s ORDER BY code' % (self.page_type, where)
 		self.setClipBoard(statement)
 		self._log.debug(statement[:100])
-		#self.showPopupMessage(' Copied Sql command - paste it wherever. ')
 
-	def copyPython(self, key):
+	def copyPythonList(self, key):
 		values = [x[key] for x in self.getData()]
 		if all([isinstance(x, long) for x in values]):
 			values = map(int, values)
@@ -1168,7 +1146,9 @@ class CopyMenu(QtGui.QMenu):
 			paths = []
 			from qshot.projectpaths.version_path import get_path
 			for version in self.getData():
-				path = get_path(version, fullres=True) % version['source_in']
+				path = get_path(version, fullres=True)
+				if '%' in path:
+					path = path % version['source_in']
 				paths.append(path)
 
 		if paths:
@@ -1187,22 +1167,25 @@ class CopyMenu(QtGui.QMenu):
 			etype = entity['entity_type']
 			if etype=='Shot':
 				thumb = entity.get('version_latest',{}).get('_thumbnail')
-				if thumb:
-					thumb = eval(thumb)
-					thumb = thumb['thumbnail_path']
-					if os.path.exists(thumb % 720):
-						files.append(thumb % 720)
-					elif os.path.exists(thumb % 320):
-						files.append(thumb % 320)
-					elif os.path.exists(thumb % 240):
-						files.append(thumb % 240)
+			else:
+				thumb = entity.get('thumbnail')
+
+			if thumb:
+				thumb = thumb['thumbnail_path']
+				if os.path.exists(thumb % 720):
+					files.append(thumb % 720)
+				elif os.path.exists(thumb % 320):
+					files.append(thumb % 320)
+				elif os.path.exists(thumb % 240):
+					files.append(thumb % 240)
 
 		self._log.debug(','.join(files)[:100])
 		mime = QtCore.QMimeData()
 		mime.setUrls(map(QtCore.QUrl.fromLocalFile, files))
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setMimeData(mime)
-		self.showPopupMessage('Copied Thumbnails. Paste the files into a folder in Windows Explorer.')
+		self.showPopupMessage(('Copied %i thumbnails. Paste the files into a'
+		                       ' folder in Windows Explorer.' % len(files)))
 
 	def copyTaskInfo(self, what): # probably deprecate this
 		self._log.debug('')
