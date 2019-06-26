@@ -71,9 +71,9 @@ class Preferences(object):
 		self.widgets = {}
 
 		if save_prefs_to_db:
-			self._settings = DbSettings(self._app.id_2018)
+			self._settings = DbSettings(self._app)
 		else:
-			self._settings = QtSettings(self._app.id_2018)
+			self._settings = QtSettings(self._app)
 		for k, v in self._settings.settings().items():
 			self.__dict__[k] = v
 
@@ -325,24 +325,24 @@ class Preferences(object):
 		self.playPrefs['audio_offset'] = 0
 
 class QtSettings(object):
-	def __init__(self, id_2018):
+	def __init__(self, app):
 		_LOG.debug('')
 		from qshot.qt.QtCore import QSettings
-		self._id_2018 = id_2018
-		self._qsettings = QSettings(*id_2018)
+		self._app = app # Can't connect - app.registry doesn't exist yet
+		self._id_2018 = app.id_2018
+		self._qsettings = QSettings(*self._id_2018)
 		self._saved_settings = None
 
 	def settings(self, refresh=False, echo=False):
 		tm = time.time()
 		self._saved_settings = {}
-		#return self._saved_settings
 		if not self._saved_settings or refresh:
 			for k in self._qsettings.allKeys():
 				try:
 					value = self._qsettings.value(k)
 					self._saved_settings[k] = value
 				except TypeError:
-					warnings.warn('QVariant: %s' % k)
+					self._app.report_message("app.preferences: QVariant %s" % k, level='error')
 
 		if not self._saved_settings:
 			self._saved_settings = {}
@@ -391,9 +391,10 @@ class QtSettings(object):
 				try:
 					cPickle.dumps(v)
 				except Exception as err:
-					print('Pickling preferences failed on %s/%s - %s'
-					      % (key, k, repr(err)))
-					print(v)
+					msg = ("app.preferences: 'Pickling preferences failed on %s/%s - %s"
+					       % (key, k, repr(err)))
+					self._app.report_message(msg, level='error')
+					print(msg)
 					data.pop(k)
 
 
