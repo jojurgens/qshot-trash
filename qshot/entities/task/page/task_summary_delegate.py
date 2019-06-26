@@ -383,11 +383,11 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			REMAIN_ERROR = False
 			if BID and WORKED:
 				result = BID + ADJUST - WORKED # oops
-				if round(result, 3) != round(REMAIN, 3):
+				if round(result, 1) != round(REMAIN, 1):
 					REMAIN_ERROR = True
 					taskname = task['code'],task['id']
 					print("remain mismatch: bid:{BID:.1f} + adj:{ADJUST:.1f} - wor:{WORKED:.1f} = {result} (db: {REMAIN}) on {taskname}".format(**locals()))
-					bid_text = 'ERROR: %s/%s' % (round(result, 3), round(REMAIN, 3))
+					bid_text = 'ERROR: %s/%s' % (round(result, 1), round(REMAIN, 1))
 				else:
 					if result > 0:
 						bid_text += '\nResult: +{0:.1f}'.format(result)
