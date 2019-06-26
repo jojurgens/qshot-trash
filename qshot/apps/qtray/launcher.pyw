@@ -581,11 +581,10 @@ def qshot_restore_defaults(parent):
                                                       'Do you want to continue?'),
                                                      QtGui.QMessageBox.Yes | QtGui.QMessageBox.No)
 	if parent._restore_reply==QtGui.QMessageBox.Yes:
-		import qshot.gui.main
+		main_py = qshot.ROOT + '/gui/main.py'
+		cmd = '%s "%s" clear_settings' % (qshot.PYTHON, main_py)
 		import subprocess
-		subprocess.Popen('%s "%s" clear_settings'\
-	                     % (qshot.PYTHON,
-	                        qshot.gui.main.__file__.replace('.pyc','.py')))
+		subprocess.Popen(cmd, shell=True)
 
 def main(cx_freeze=False):
 	import sys
