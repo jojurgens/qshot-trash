@@ -1013,6 +1013,8 @@ class CopyMenu(QtGui.QMenu):
 		           lambda *x: self.copyPython('code'))
 		makeAction(self, 'Copy Ids to Python List',
 		           lambda *x: self.copyPython('id'))
+		           lambda *x: self.copyPythonList('id'))
+		makeAction(self, 'Copy Data to Python Dict', self.copyPythonDict)
 		self.addSeparator()
 
 		self.copyOptions = {}
@@ -1100,6 +1102,55 @@ class CopyMenu(QtGui.QMenu):
 			values = map(int, values)
 		self.setClipBoard(str(values))
 		self._log.debug(str(values)[:100])
+
+	def copyPythonDict(self):
+		def clean_dict(row):
+			row = row.copy()
+			for k in ('_HASH', '_properties', '_property_schema',
+			          '_rowCachedAttributes18', '_rowColumnConfig18', '_rowSourceData18',
+			          '_ICON_PIXMAP', '_ICON_STATUS', '_note_count', '_thumbnail',
+			          '_html_summary_data', '_html_summary_dates', '_html_summary_frames',
+			          '_thumbnail2', '_note_count'):
+				row.pop(k, None)
+
+			for k, v in row.items():
+				try:
+					if k=='entity' and row['entity_type']=='Task':
+						row[k] = qshot._entity_hash(row['project'])
+					elif k.startswith('Version>'):
+						row.pop(k)
+					elif k=='thumbnail':
+						row.pop('_thumbnail', '')
+						row['thumbnail'] = row['thumbnail'].copy()
+						for k in ('f-rev', 'filmstrip', 't-rev', 'thumbnail', 'ext',
+						          'source_in', 'source_out', 'time_convert', 'step',
+						          'moved', 'version_id',
+							      'filmstrip_frames', 'filmstrip_gapsize', 'filmstrip_framenums',
+							      ):
+							row['thumbnail'].pop(k, None)
+					elif k=='project':# and isinstance(v, dict):
+						row['project'] = qshot._entity_hash(row['project'])
+					elif isinstance(v, Path):
+						row[k] = unicode(v)
+					elif isinstance(v, long):
+						row[k] = int(v)
+					elif isinstance(v, dict):
+						row[k] = clean_dict(v)
+					elif isinstance(v, list):
+						for i, item in enumerate(v):
+							if isinstance(item, dict):
+								v[i] = clean_dict(item)
+				except:
+					pass
+			return row
+
+		rows = []
+		for row in self.getData():
+			rows.append(clean_dict(row))
+
+		import pprint
+		text = pprint.pformat(rows)
+		self.setClipBoard(text)
 
 	def copyPaths(self, what):
 		paths = []
