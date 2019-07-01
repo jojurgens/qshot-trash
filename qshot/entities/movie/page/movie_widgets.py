@@ -22,48 +22,58 @@ class MoviePanel(QtGui.QWidget):
 		self.setObjectName(objectName)
 		self.app18 = qshot.connect_app2018(self, app18)
 		self._vlcHeight = self.settings().get('vlcHeight', 200)
+		self.showVlc = swallow['config_page'].page_type in ('Shot', 'Movie')
 
 		mainLayout = QtGui.QVBoxLayout(self)
 		self.setLayout(mainLayout)
 		self.setContentsMargins(0, 0, 0, 0)
 		mainLayout.setContentsMargins(0, 0, 0, 0)
 
-		self.splitter = _SplitterWithCustomHandle(self)
-		self.splitter.setOrientation(Qt.Vertical)
-		mainLayout.addWidget(self.splitter)
+		if self.showVlc:
+			from qshot.qt.mediaviewer.vlc import gui
 
-		from qshot.qt.mediaviewer.vlc import gui
-		self.vlcWidget = app18.gui.vlc_widget(self)
-		self.webView = WebViewPanel(self)
+			self.splitter = _SplitterWithCustomHandle(self)
+			self.splitter.setOrientation(Qt.Vertical)
+			mainLayout.addWidget(self.splitter)
 
-		self.splitter.addWidget(self.vlcWidget)
-		self.splitter.addWidget(self.webView)
+			self.vlcWidget = app18.gui.vlc_widget(self)
+			self.webView = WebViewPanel(self)
+
+			self.splitter.addWidget(self.vlcWidget)
+			self.splitter.addWidget(self.webView)
+		else:
+			self.vlcWidget = None
+			self.webView = WebViewPanel(self)
+			mainLayout.addWidget(self.webView)
+
 		print 'BUILT MOVIEPANEL IN', round(time.time()-tm, 3)
 
 	def showEvent(self, event):
-		if qshot.config.DESTROY_VLC:
-			if self.vlcWidget is None:
-				self.vlcWidget = self.app18.gui.vlc_widget(self)
+		if self.showVlc:
+			if qshot.config.DESTROY_VLC:
+				if self.vlcWidget is None:
+					self.vlcWidget = self.app18.gui.vlc_widget(self)
+					self.splitter.insertWidget(0, self.vlcWidget)
+			elif self.vlcWidget not in self.splitter.children():
 				self.splitter.insertWidget(0, self.vlcWidget)
-		elif self.vlcWidget not in self.splitter.children():
-			self.splitter.insertWidget(0, self.vlcWidget)
 
-		if not self._shown:
-			height = self.height()
-			if self._vlcHeight > height:
-				self._vlcHeight = height - 150
-			self.splitter.setSizes([self._vlcHeight,
-			                        height-self._vlcHeight])
+			if not self._shown:
+				height = self.height()
+				if self._vlcHeight > height:
+					self._vlcHeight = height - 150
+				self.splitter.setSizes([self._vlcHeight,
+					                    height-self._vlcHeight])
 		super(MoviePanel, self).showEvent(event)
 
 	def hideEvent(self, event):
-		if self.vlcWidget:
-			self._vlcHeight = self.vlcWidget.height()
-		if qshot.config.DESTROY_VLC and self.vlcWidget:
-				self.destroyVlcWidget()
-		elif self.vlcWidget in self.splitter.children():
-			self.vlcWidget.openFile('')
-			self.vlcWidget.hide()
+		if self.showVlc:
+			if self.vlcWidget:
+				self._vlcHeight = self.vlcWidget.height()
+			if qshot.config.DESTROY_VLC and self.vlcWidget:
+					self.destroyVlcWidget()
+			elif self.vlcWidget in self.splitter.children():
+				self.vlcWidget.openFile('')
+				self.vlcWidget.hide()
 		super(MoviePanel, self).hideEvent(event)
 
 	def destroyVlcWidget(self):
@@ -94,11 +104,12 @@ class MoviePanel(QtGui.QWidget):
 
 		if entity['entity_type']!='Movie':
 			self.webView.load(entity, notes)
-		if entity:
-			movie = self.getMovie(entity)
-			self.vlcWidget.openFile(movie)
-		else:
-			self.vlcWidget.openFile('')
+		if self.showVlc:
+			if entity:
+				movie = self.getMovie(entity)
+				self.vlcWidget.openFile(movie)
+			else:
+				self.vlcWidget.openFile('')
 
 	def clear(self):
 		if self.vlcWidget:
@@ -250,17 +261,18 @@ class MovieView(webview):
 				note_html = ''
 			# -----------------------------------------------------------------
 			if len(entities)==1:
-				import qshot.apps.activity.activity_html as activity_html
-				activity_html = activity_html.html(entity['entity_type'], [entity], page) # Hack @40923: Pass page so we can do all the statistics/info stuff
+				import qshot.apps.activity.activity_html as ac
+				ac_html = ac.get_entity_html(entity['entity_type'],  [entity]) # Hack @40923: Pass page so we can do all the statistics/info stuff
 			else:
-				activity_html = ''
+				ac_html = ''
 
 			html = ['<body style="color:rgb(230,230,230); font-family:arial; font-size:12px">']
-			html.extend(
-			    self.getSelectionSummary(page))
+			if page.page_type in ('Shot', 'Sequence', 'Asset'):
+				html.extend(
+					self.getSelectionSummary(page))
 
-			html.append(('<hr style="border-color: rgb(55,55,55);'
-			             'border-top: 1px dashed #8c8b8b; margin-top:5px; margin-bottom:15px">'))
+				html.append(('<hr style="border-color: rgb(55,55,55);'
+					         'border-top: 1px dashed #8c8b8b; margin-top:5px; margin-bottom:15px">'))
 
 			if note_html:
 				note_html = '<br>'.join(note_html)
@@ -270,9 +282,9 @@ class MovieView(webview):
 				    ('<hr style="border-color: rgb(55,55,55);'
 				     'border-top: 1px dashed #8c8b8b; margin-top:5px; margin-bottom:15px">')])
 
-			if activity_html:
+			if ac_html:
 				html.extend(['<span style="font-size:14px;font-weight:bold;">Activity:</span>',
-			             '<div style="padding:10px">%s</div>' % activity_html])
+			             '<div style="padding:10px">%s</div>' % ac_html])
 
 			self.webView.setHtml('\n'.join(html))
 

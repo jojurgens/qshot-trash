@@ -160,12 +160,22 @@ class ToolBar(QtGui.QWidget):
 		fc_layout = self._build_ignore_combo()
 		self.toolBarLayout.addLayout(fc_layout)
 
-		reloadGridButton = qwidgets.FlatHoverButt2(self, icon=qicons2.actions.reload.QIcon,
-		                                           fixedSize=(20,20),
-		                                           parentLayout=self.toolBarLayout,
-		                                           clicked=self.requestReload)
-		self.toolBarLayout.addWidget(reloadGridButton)
+		self.reloadGridButton = qwidgets.FlatHoverButt2(self, icon=qicons2.actions.reload.QIcon,
+		                                                fixedSize=(20,20),
+		                                                parentLayout=self.toolBarLayout,
+		                                                clicked=self.requestReload)
+		self.toolBarLayout.addWidget(self.reloadGridButton)
 
+
+		# None of this shit fucking WORKS goddamnit:
+		"""
+		for fucker in ('snapShotLabel', 'snapshotCombo', 'displayLabel',
+		               'displayCombo', 'ignore_types_combo', 'ignore_combo',
+		               'settingsButton', 'reloadGridButton'):
+			widget = getattr(self, fucker, None)
+			if widget:
+				widget.hide()
+		"""
 
 	def _buildSnapShotCombo(self):
 		self.snapShotLayout = QtGui.QHBoxLayout(self)
@@ -358,14 +368,16 @@ class StatusWidget(QtGui.QWidget):
 	def _buildGrids(self):
 		self.getData()
 		self.grid = grids.StatusGrid(self, self.app19, self._displayData,
-		                       self._entity_type, self._projectname, 
+		                       self._entity_type, self._projectname,
 		                       objectName2018=('StatusGrid-%s/%s'
 		                                       % (self._entity_type, self._projectname)))
 		self.load(self._displayData)
-		if self._projectname=='sabeltann':
-			self.detailsPanel = None
-		else:
-			self.detailsPanel = DetailsPanel(self, self._entity_type, self._projectname)
+		self.detailsPanel = None
+		# History Panel, go to Hell
+		##if self._projectname=='sabeltann':
+		##	self.detailsPanel = None
+		##else:
+		##	self.detailsPanel = DetailsPanel(self, self._entity_type, self._projectname)
 
 	def _build_assume_length(self, x):
 		tip = ('Assume project to be of given length when '
@@ -420,7 +432,7 @@ class StatusWidget(QtGui.QWidget):
 				percent += sourcedata[COL.percent_frames]
 
 		first_row = gridSelectionData['selectedRowsData'][0]
-		same_step = all([sourcedata[COL.step] == first_row[COL.step] 
+		same_step = all([sourcedata[COL.step] == first_row[COL.step]
 		                 for sourcedata in gridSelectionData['selectedRowsData']])
 		if same_step:
 			if self._entity_type=='Shot':

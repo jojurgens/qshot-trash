@@ -32,6 +32,8 @@ TOTAL_SHOTS = {
 TOTAL_FRAMES = { # elias debug?
     'elias': 107014,
     'kutoppen': 89280,
+    'knutsen2': 100000,
+    'knerten5': 12000,
     'sabeltann': 115549
 }
 COUNT_TOTAL_FRAMES = False
@@ -66,6 +68,8 @@ DATABASE_SNAPSHOTS = {
 
 DATABASE_SNAPSHOTS_WEEKLY = {
     'sabeltann': [],
+    'knutsen2': [],
+    'knerten5': [],
     'elias': [
         [ 0, '2017-01-01', 'Sunday',    'status_weekly_qshot4_2017-01-01'],
         [ 1, '2017-01-08', 'Sunday',    'status_weekly_qshot4_2017-01-08'],

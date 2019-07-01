@@ -8,7 +8,10 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.omnibar.omnibar as omnibar
 import qshot.qt.omnibar.loader as loader
 import qshot.qt.omnibar.constants as constants
+import qshot.api.project as api_project
 from qshot.loggers2 import getLogger, getLogName
+
+
 LOG = getLogger(getLogName(__file__))
 
 _LOGNAME = getLogName(__file__)
@@ -52,6 +55,7 @@ class ProjectMenu(QtGui.QMenu):
 		self.DICT = self.__dict__
 		self.button = button
 		self._project = None
+
 		if button:
 			self.button.setMenu(self)
 		self.projects = {}
@@ -155,8 +159,10 @@ class ProjectMenu(QtGui.QMenu):
 		self.projects.update(dict((e['id'], e) for e in projects))
 
 	def _get_icon(self, prj):
-		prj = self.projects.get(prj['id'], prj)
-		icon = qicons.getProjectIcon('project_type', prj['project_type'])
+		icon = api_project.get_project_icon(prj['code'])
+		if not icon:
+			prj = self.projects.get(prj['id'], prj)
+			icon = qicons.getProjectIcon('project_type', prj['project_type'])
 		return icon
 
 	def _on_project_selected(self, project, icon):

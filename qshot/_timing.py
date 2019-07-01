@@ -17,7 +17,7 @@ OPTIONS = {
 
     # Renamed timing options. The following haven't been implemented yet
     'time_entity_grid_load':      False,
-    'print_entity_grid_load':     False,
+    'print_entity_grid_load':     False, # has no effect if print_entity_grid_load is False
     'time_task_sidebar':          False,
     'FilmStripDelegate-newTiming': False,
     'FilmStripDelegate-newTiming-print_every': 1000,
