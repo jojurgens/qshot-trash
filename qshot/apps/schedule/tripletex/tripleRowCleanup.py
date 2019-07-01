@@ -148,6 +148,24 @@ class TripleRowClean(sdict):
 		  For example 'seq1,seq2' - or 'seq1:1, seq2:3' - and so on
 		* Hook up tasks
 		"""
+
+		# Double check goddamn Michelle tasks
+		##if 'q005' in comment:
+		##	if 'q005_003.0' in comment:
+		##		print("HGHGKGKJGK&PT(TO&O*TO")
+		##	comment = comment.replace('q005.0_s002.0, q005_003.0', 'q005.0')
+		##	print '\n',self[NAME], self[USER].split(' ')[0], comment, self[HOURS]
+        ##
+        ##
+		##"""
+		##SEQ: ANIM Yaprak   q005.0                          2.5     2.5
+		##SEQ: ANIM Michelle q009.0_s016.0, q005.0_s002.0    7.5     3.75
+		##SEQ: ANIM Michelle q005.0_s002.0, q005_003.0       7.5     7.5
+		##SEQ: ANIM Michelle q009.0, q005.0,  q005.0         7.5     3.75
+		##SEQ: ANIM Michelle q005.0                          7.5     3.75
+		##"""
+
+
 		if '#' in comment:
 			# Secret commenting functionality - we only use this for unit testing for now
 			secret_comment = comment.split('#')[-1].strip()
