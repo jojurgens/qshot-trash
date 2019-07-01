@@ -117,7 +117,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			return
 
 		if _TIMING:
-			_TIMING['paint-1a getCellData'] += (time.time()-tm1)
+			_TIMING['paint-1a getCellData'][1] += time.time()-tm1
 			tm1 = time.time()
 
 		if not task:
@@ -126,16 +126,16 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 
 		entity_type = rowSourceData['entity_type']
 		if _TIMING:
-			_TIMING['paint-1b setCellData'] += time.time()-tm1
+			_TIMING['paint-1b setCellData'][1] += time.time()-tm1
 			tm1 = time.time()
 
-			_TIMING['paint-1c'] += time.time()-tm1
+			_TIMING['paint-1c'][1] += time.time()-tm1
 			tm1 = time.time()
 
 		self.paintBackground(painter, option, index, colConfig)
 
 		if _TIMING:
-			_TIMING['paint-2 paintBackground'] += time.time()-tm1
+			_TIMING['paint-2 paintBackground'][1] += time.time()-tm1
 			tm1 = time.time()
 
 		if self._paint_id_on_empty_tasks(task, painter, r, TEXTCOLORS):
@@ -144,7 +144,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		self._paintStatusIcon(cellDataX['pixmap'], r, option, painter)
 
 		if _TIMING:
-			_TIMING['paint-3b statusIcon'] += time.time()-tm1
+			_TIMING['paint-3b statusIcon'][1] += time.time()-tm1
 			tm1 = time.time()
 
 		painter.setPen(TEXTCOLORS['text'])
@@ -154,7 +154,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		scheme = 'default'
 
 		if _TIMING:
-			_TIMING['paint-4'] += time.time()-tm1
+			_TIMING['paint-4'][1] += time.time()-tm1
 			tm1 = time.time()
 
 		# ---------------------------------------------------------------------
@@ -167,30 +167,26 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 				font = QtGui.QFont()
 				painter.setFont(font)
 			if _TIMING:
-				_TIMING['paint-7'] += time.time()-tm1
+				_TIMING['paint-7'][1] += time.time()-tm1; tm1 = time.time()
 
 		# PAINT DAYS (bid, adjust, etc)
 		if (TASK_DISPLAY['always_show_days']
 		    or status not in ('wtg', 'omt', '', None)):
 			self._paintDays(painter, option, task, r, TEXTCOLORS)
 
-		if _TIMING:
-			tm1 = time.time()
-
 		self.drawGrid(painter, option, index, colConfig)
 
 		if _TIMING:
-			_TIMING['paint-8 grid'] += time.time()-tm1
-			tm1 = time.time()
+			_TIMING['paint-8 grid'][1] += time.time()-tm1; tm1 = time.time()
 
 		if task['note_count']:
 			self._paint_notes_icon(task, r, notes_new_line, option, painter)
 		if _TIMING:
-			_TIMING['paint-9 notesIcon'] += time.time()-tm1
+			_TIMING['paint-9 notesIcon'][1] += time.time()-tm1
 
-		tm1 = time.time()
 		if _TIMING:
-			_TIMING['paint_total'] += time.time()-tm_total
+			_TIMING['paint_total'][1] += time.time()-tm_total
+			_TIMING['paint_total'][0] += 1
 
 	def paintEmptyCell(self, painter, option, index, columnConfig, r):
 		fontColor, backgroundColor = self.getColors2019(painter, option, index, columnConfig)
@@ -283,7 +279,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 				painter.setPen(TEXTCOLORS['text'])
 
 		if _TIMING:
-			_TIMING['paint-5'] += time.time()-_tm
+			_TIMING['paint-5-_paintUserName'][1] += time.time()-_tm
 			_tm = time.time()
 
 		has_notes = True if task['note_count'] else False
@@ -317,7 +313,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		                     Qt.AlignLeft | Qt.AlignTop, task['usernames'])
 
 		if _TIMING:
-			_TIMING['paint-6 username'] += time.time()-_tm
+			_TIMING['paint-6 username'][1] += time.time()-_tm
 		return bold
 
 	def _paintDays(self, painter, option, task, r, TEXTCOLORS):
@@ -420,7 +416,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 	                     r.height() - 18,
 	                     Qt.AlignLeft | Qt.AlignTop, bid_text)
 		if _TIMING:
-			_TIMING['paint_days_remaining'] += time.time()-tm
+			_TIMING['paint_days_remaining'][1] += time.time()-tm
 
 	def _paintDates(self, painter, option, index, r, step, status, due, data=None):
 		if _TIMING:
@@ -482,7 +478,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 				         Qt.AlignLeft | Qt.AlignTop, datestr)
 
 		if _TIMING:
-			_TIMING['paint_dates'] += time.time()-tm
+			_TIMING['paint_dates'][1] += time.time()-tm
 
 
 
