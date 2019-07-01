@@ -297,59 +297,42 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		def number(value, suffix='', prefix=''):
 			if ('{0:.1f}'.format(value)).endswith('.0'):
 				text = str(int(value))
-			else:
-				text = '{0:.1f}'.format(value)
-				if value < 10:
-					text = '{0:.1f}'.format(value)
-				else:
-					text = str(int(value))
-			return text + suffix
+		bid_text = ''
+		if BID:
+			bid_text += 'Bid: {0:.1f}'.format(BID)
+		else:
+			BID = 0
+		if ADJUST:
+			bid_text += '\nAdjust: {0:.1f}'.format(ADJUST)
+		else:
+			ADJUST = 0
+		if WORKED:
+			bid_text += '\nWork: {0:.1f}'.format(WORKED)
+		else:
+			WORKED = 0
 
-		if 1:
-			bid_text = ''
-			if BID:
-				bid_text += 'Bid: {0:.1f}'.format(BID)
+		REMAIN_ERROR = False
+		if BID and WORKED:
+			result = BID + ADJUST - WORKED # oops
+			stupid_decimals = round(result, 2) - round(REMAIN, 2)
+			if stupid_decimals > 0.1 or stupid_decimals < -0.1:
+				REMAIN_ERROR = True
+				taskname = task['code'],task['id']
+				print("remain mismatch: bid:{BID:.1f} + adj:{ADJUST:.1f} - wor:{WORKED:.1f} = {result} (db: {REMAIN}) on {taskname}".format(**locals()))
+				bid_text = 'ERROR: %s/%s' % (round(result, 1), round(REMAIN, 1))
 			else:
-				BID = 0
-			if ADJUST:
-				bid_text += '\nAdjust: {0:.1f}'.format(ADJUST)
-			else:
-				ADJUST = 0
-			if WORKED:
-				bid_text += '\nWork: {0:.1f}'.format(WORKED)
-			else:
-				WORKED = 0
+				if result > 0:
+					bid_text += '\nResult: +{0:.1f}'.format(REMAIN)
+				else:
+					bid_text += '\nResult: {0:.1f}'.format(REMAIN)
 
-			REMAIN_ERROR = False
-			if BID and WORKED:
-				result = BID + ADJUST - WORKED # oops
-				if round(result, 1) != round(REMAIN, 1):
-					REMAIN_ERROR = True
-					taskname = task['code'],task['id']
-					print("remain mismatch: bid:{BID:.1f} + adj:{ADJUST:.1f} - wor:{WORKED:.1f} = {result} (db: {REMAIN}) on {taskname}".format(**locals()))
-					bid_text = 'ERROR: %s/%s' % (round(result, 1), round(REMAIN, 1))
-				else:
-					if result > 0:
-						bid_text += '\nResult: +{0:.1f}'.format(result)
-					else:
-						bid_text += '\nResult: {0:.1f}'.format(result)
-
-			# 2.7 merge
-			"""
-			if REMAIN < 0:
-				if task['status'] not in ('apr','wish','fin'):
-					pen = self._overduePen
-				else:
-					self._overdueFinalPen = QtGui.QPen(QtGui.QColor(200,100,100))
-					pen = self._overdueFinalPen
-			"""
-			if REMAIN_ERROR:
-				pen =  TEXTCOLORS['errorPen']
-			elif REMAIN < 0:
-				if task['status'] in ('apr','wish','fin'):
-					pen = TEXTCOLORS['overdueFinalPen']
-				else:
-					pen = TEXTCOLORS['overduePen']
+		if REMAIN_ERROR:
+			pen =  TEXTCOLORS['errorPen']
+		elif REMAIN < 0:
+			if task['status'] in ('apr','wish','fin'):
+				pen = TEXTCOLORS['overdueFinalPen']
+			else:
+				pen = TEXTCOLORS['overduePen']
 
 		painter.setPen(pen)
 
