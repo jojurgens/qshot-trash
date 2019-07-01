@@ -106,22 +106,7 @@ MAIN_TIMING = {
         },
 
     'tx-task_summary': {
-        'paint_total': [0, 0],
-        'paint_days_remaining': [0, 0],
-        'paint_dates': [0, 0],
-        'paint-1a getCellData':[0, 0],
-        'paint-1b setCellData': [0, 0],
-        'paint-1b':[0, 0],
-        'paint-1c':[0, 0],
-        'paint-2 paintBackground':[0, 0],
-        'paint-3 dates':[0, 0],
-        'paint-3b statusIcon': [0, 0],
-        'paint-4':[0, 0],
-        'paint-5-_paintUserName':[0, 0],
-        'paint-6 username':[0, 0],
-        'paint-7':[0, 0],
-        'paint-8 grid':[0, 0],
-        'paint-9 notesIcon':[0, 0],
+        'task_summary': [0, 0]
 		},
 
     'tx-tasksummary-getColor': {
