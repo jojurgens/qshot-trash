@@ -225,7 +225,6 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			else:
 				note_icon = qicons.qshot.note_10.getQPixmap()
 
-
 			if r.height() < notes_new_line:
 				painter.drawPixmap((r.x()+option.rect.width() - 9),
 								   option.rect.y()+3, note_icon)
@@ -236,7 +235,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 								 r.y() + 20,
 								 r.width() - 1,
 								 r.height() - 2,
-								 Qt.AlignLeft | Qt.AlignTop,
+								 Qt.AlignLeft|Qt.AlignTop,
 								 '2/'+str(task['note_count'])+' notes')
 
 	def _paint_id_on_empty_tasks(self, task, painter, r, TEXTCOLORS):
@@ -365,6 +364,8 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 					text = str(int(value))
 			return text + suffix
 
+
+
 		if 1:
 			bid_text = ''
 			if BID:
@@ -380,29 +381,36 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			else:
 				WORKED = 0
 
+			#
+			#if BID and WORKED:
+			#	result = BID + ADJUST - WORKED # oops
+			#	if round(result, 1) != round(REMAIN, 1):
+			#		REMAIN_ERROR = True
+			#		taskname = task['code'],task['id']
+			#		print("remain mismatch: bid:{BID:.1f} + adj:{ADJUST:.1f} - wor:{WORKED:.1f} = {result} (db: {REMAIN}) on {taskname}".format(**locals()))
+			#		bid_text = 'ERROR: %s/%s' % (round(result, 1), round(REMAIN, 1))
+			#	else:
+			#		if result > 0:
+			#			bid_text += '\nResult: +{0:.1f}'.format(result)
+			#		else:
+			#			bid_text += '\nResult: {0:.1f}'.format(result)
+            #
+
 			REMAIN_ERROR = False
 			if BID and WORKED:
 				result = BID + ADJUST - WORKED # oops
-				if round(result, 1) != round(REMAIN, 1):
+				stupid_decimals = round(result, 2) - round(REMAIN, 2)
+				if stupid_decimals > 0.1 or stupid_decimals < -0.1:
 					REMAIN_ERROR = True
 					taskname = task['code'],task['id']
 					print("remain mismatch: bid:{BID:.1f} + adj:{ADJUST:.1f} - wor:{WORKED:.1f} = {result} (db: {REMAIN}) on {taskname}".format(**locals()))
 					bid_text = 'ERROR: %s/%s' % (round(result, 1), round(REMAIN, 1))
 				else:
 					if result > 0:
-						bid_text += '\nResult: +{0:.1f}'.format(result)
+						bid_text += '\nResult: +{0:.1f}'.format(REMAIN)
 					else:
-						bid_text += '\nResult: {0:.1f}'.format(result)
+						bid_text += '\nResult: {0:.1f}'.format(REMAIN)
 
-			# 2.7 merge
-			"""
-			if REMAIN < 0:
-				if task['status'] not in ('apr','wish','fin'):
-					pen = self._overduePen
-				else:
-					self._overdueFinalPen = QtGui.QPen(QtGui.QColor(200,100,100))
-					pen = self._overdueFinalPen
-			"""
 			if REMAIN_ERROR:
 				pen =  TEXTCOLORS['errorPen']
 			elif REMAIN < 0:
@@ -418,14 +426,13 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 	                     r.y() + 18,
 	                     r.width() - 6,
 	                     r.height() - 18,
-	                     Qt.AlignLeft | Qt.AlignTop, bid_text)
+	                     Qt.AlignLeft|Qt.AlignTop, bid_text)
 		if _TIMING:
 			_TIMING['paint_days_remaining'] += time.time()-tm
 
 	def _paintDates(self, painter, option, index, r, step, status, due, data=None):
 		if _TIMING:
 			tm = time.time()
-
 		if due:
 			datestr = qgrid.formatters.date_dataSetter(due)
 		else:
