@@ -204,6 +204,10 @@ class PagePanel(stateful2.StatefulSplitter):
 				if steps:
 					filters['conditions']['conditions'].append(['step', 'is', steps])
 
+				if self.content.GUI.toolBar.skipPurged.isChecked():
+					filters['conditions']['conditions'].append(
+					    ['status', 'is_not', ['purge', 'purged']])
+
 		elif data[0]['entity_type']=='Movie':
 			shot_ids = list(set([d['shot_id'] for d in data]))
 			filters = {'conditions': {
