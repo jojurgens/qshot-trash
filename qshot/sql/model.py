@@ -486,6 +486,7 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 
 	location    = sq.Column(sq.String(64))
 	char_names  = sq.Column(sq.String(888))
+	tagstr      = sq.Column(sq.Unicode(512), default=u'')
 
 	time_of_day = sq.Column(sq.Unicode(256))
 	shot_count  = sq.Column(sq.Integer, nullable=True)
@@ -503,6 +504,12 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 		if value is None:
 			return ''
 		return value.replace('\\','/').replace('"','')
+
+	@sq.orm.validates('tagstr')
+	def _validate_audio(self, key, value):
+		if str(value).lower()=='final':
+			self.status = 'fin'
+		return value
 
 	@property
 	def note_count(self):

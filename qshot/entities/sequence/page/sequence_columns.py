@@ -7,7 +7,9 @@ import qshot.gui.columns.current_step as current_step
 import qshot.gui.columns.entity_columns as entity_columns
 import qshot.entities.task.page.task_summary as task_summary
 import qshot.gui.columns.status
+import qshot.gui.tagEditor2 as tagEditor
 import qshot.qgrid2.columns as qgrid_columns
+
 
 
 import qshot.icons2 as qicons
@@ -35,6 +37,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('production_order','Priority',  'int',  True, {'cellDelegateClass': entity_columns.PriorityDelegate,
 		                                                  'visible': not SM}),
 			('sequence_type',   'Type',      'str',  True, {}),
+		    tagEditor.TagColumn(),
 			('cut_duration',   'Frames',    'int',  DEV, {}),
 			('seconds',        '',          'int',  DEV, {}),
 			('audio',          '',          'str',  True,  {'wordwrap': True, 'hidden': True}),
