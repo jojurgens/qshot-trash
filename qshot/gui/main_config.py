@@ -125,6 +125,8 @@ class GuiConfig(object):
 			# TypeError: unable to convert a C++ 'PySide::PyObjectWrapper' instance to a Python object #
 			warnings.warn(repr(err))
 			self.app18.report_message("GuiConfig: Corrupt QSettings", level='error')
+			if qshot.DEV:
+				raise TypeError("GuiConfig: Corrupt QSettings")
 			##qsettings1.clear()
 			qsettings2.clear()
 			return
@@ -133,6 +135,8 @@ class GuiConfig(object):
 		##	warnings.warn('Saved QSettings (1) contains QVariant. Restoring to default')
 		##	qsettings1.clear()
 		if any (['QVariant' in str(x) for x in settings2.values()]):
+			if qshot.DEV:
+				raise TypeError("GuiConfig: Corrupt QSettings")
 			self.app18.report_message('Saved QSettings (2) contains QVariant. Restoring to default')
 			qsettings2.clear()
 
