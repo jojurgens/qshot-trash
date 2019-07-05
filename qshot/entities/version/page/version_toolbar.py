@@ -33,7 +33,8 @@ class ToolBar(tb3.ToolBar,
 			self.stepCombo = self.addStepCombo()
 
 			self.addWidget(QtGui.QLabel(' '))
-			self.skipPurged = QtGui.QCheckBox('Hide Purged  ')
+			self.skipPurged = QtGui.QCheckBox('Hide Purged')
+			self.skipPurged.setChecked(True)
 			self.skipPurged.clicked.connect(lambda *x: self._onStepsSelected())
 			self.addWidget(self.skipPurged)
 		else:
