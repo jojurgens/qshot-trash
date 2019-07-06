@@ -49,41 +49,6 @@ Update Qshot
       should support both sequence based and shot-based workflows at some
       point in the future
 """
-# Some speed improvement:
-# TruckerTexas:
-#    +-----------------------+--------+
-#    |                   col |   time |
-#    +-----------------------+--------+
-#    |        read>TripleRow |  96.37 |
-#    | read>_TaskWithTimeLog | 78.632 |
-#    |           read>ignore |  0.052 |
-#    +-----------------------+--------+
-#
-# TripleRow:
-#
-# BEFORE
-#    +-----------------------+--------+
-#    |                   col |   time |
-#    +-----------------------+--------+
-#    |                  init | 96.349 |
-#    |                     d | 87.754 |
-#    |        _parse_comment |  7.127 |
-#    |                     e |  0.497 |
-#    |                     c |  0.473 |
-#    | _cast_to_int_or_float |  0.405 |
-#    +-----------------------+--------+
-
-# AFTER
-#   +-----------------------+-------+
-#   |                   col |  time |
-#   +-----------------------+-------+
-#   |                  init |  7.49 |
-#   |        _parse_comment |  7.05 |
-#   | _cast_to_int_or_float |  0.37 |
-#   |                     a | 0.007 |
-#   |                     e | 0.006 |
-#   |                     c | 0.003 |
-#   +-----------------------+-------+
 
 from __future__ import division as _division
 __all__ = ('TruckerTexas set_seq_length main TIMING update_db_tasks'
@@ -600,15 +565,13 @@ def _get_tasks_from_db(entity_types, projectname, filters=''):
 	            "%s"
 		        " AND step!='stbrd_1'"
 		        " ORDER BY code") % (projectname, link_type, filters)
-	##if entity_types or filters:
-	##	print querystr
 	tasks = db.execute(querystr)
 
 	task_linked_entities = []
-
 	for t in tasks:
 		task_linked_entities.append('_'.join(t['code'].split('_')[:-1]))
 	task_linked_entities = sorted(set(task_linked_entities))
+
 	steps = list(set([x['step'] for x in tasks]))
 	tasks_by_name = dict((x['code'],x) for x in tasks)
 

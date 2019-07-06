@@ -74,6 +74,19 @@ class Application(object):
 		self.app_id = id_2018
 		self.__id__ = id_2018
 
+		# ---------------------------------------------------------------------
+		self.debug = _init_class('debug', self)
+		isinstance(self.debug, DebugHelpers)
+
+		if errorlogger:
+			# Attach an errorlogger right away if one is specified. Currently,
+			# we only support RollBar, but this may change in the future
+			self._errorlogger = self.debug.add_errorlogger(errorlogger, attach=True,
+			                                                swallow_stdout=False)
+		else:
+			self._errorlogger = None
+		# ---------------------------------------------------------------------
+
 		if parent_app:
 			self.preferences2018 = None
 		else:
@@ -97,16 +110,6 @@ class Application(object):
 			self._parent_app.__dict__.setdefault('_child_apps', [])
 			self._parent_app._child_apps.append(self)
 
-		self.debug = _init_class('debug', self)
-		isinstance(self.debug, DebugHelpers)
-
-		if errorlogger:
-			# Attach an errorlogger right away if one is specified. Currently,
-			# we only support RollBar, but this may change in the future
-			self._errorlogger = self.debug.add_errorlogger(errorlogger, attach=True,
-			                                                swallow_stdout=False)
-		else:
-			self._errorlogger = None
 
 		if not registry:
 			self.registry = _init_class('registry', self)

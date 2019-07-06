@@ -513,27 +513,37 @@ class _ShotNameMatch(object):
 def shot_searchstring(text):
 	return _ShotNameMatch(text).wildcard_text
 
-def get_neighbours(shot, versions=False):
+def get_neighbors(shot, versions=False):
 	"""Return the shot before and after given shot"""
+	from  find import find, find_one
 	if isinstance(shot, (int,long)):
-		shot = base.resolve('Shot', shot)
-	import qshot.reader_new as rd
-	shots = rd.find_shots(fancyfilters=[['project_id','is',shot['project_id']],
-	                                    ['sequence_id','is',shot['sequence_id']]],
-	                       joinedload=['versions'])
+		shot = find_one('Shot', shot)
+
+	shots = find('Shot',
+	             [['project_id','is',shot['project_id']],
+	              ['sequence_id','is',shot['sequence_id']]],
+	             map_entity=True)
+	shots = shots.execute()._raw
 
 	current_shot = [s for s in shots if s['id']==shot['id']]
 	idx = shots.index(current_shot[0])
+	buddies = []
 	if len(shots)==1:
-		return (None,None)
+		return (None, None)
 	elif len(shots)==2:
-		return (None, shots[1]) if idx==0 else (shots[0],None)
+		buddies = (None, shots[1]) if idx==0 else (shots[0],None)
 	elif idx==0:
-		return (None, shots[1])
+		buddies = (None, shots[1])
 	elif idx==len(shots)-1:
-		return shots[-2], None
+		buddies = shots[-2], None
 	else:
-		return shots[idx-1], shots[idx+1]
+		buddies = shots[idx-1], shots[idx+1]
+
+	if versions:
+		import qshot.reader_new as read
+		read.add_master_version_to_shot([buddy for buddy in buddies if buddy],
+		                                step='date', inject=True, map_entity=True)
+	return buddies
 
 
 def link_shots(parent, children, commit=True):
@@ -673,8 +683,8 @@ def push_priority_to_shots(sequences, tasks=True):
 
 
 if __name__=='__main__':
-	def _test_get_neighbours(shot, expect):
-		before, after = get_neighbours(shot)
+	def _test_get_neighbors(shot, expect):
+		before, after = get_neighbors(shot)
 		if expect[0]:
 			assert before['id']==expect[0]
 		else:
@@ -683,13 +693,13 @@ if __name__=='__main__':
 			assert after['id']==expect[1]
 		else:
 			assert after is None
-	_test_get_neighbours(28439, (None, 28440))
-	_test_get_neighbours(28440, (28439, 28441))
-	_test_get_neighbours(32802, (32801, 28465))
-	_test_get_neighbours(28465, (32802, None))
-	_test_get_neighbours(26453, (None, None))
-	_test_get_neighbours(27929, (None, 27930))
-	_test_get_neighbours(27930, (27929, None))
+	_test_get_neighbors(28439, (None, 28440))
+	_test_get_neighbors(28440, (28439, 28441))
+	_test_get_neighbors(32802, (32801, 28465))
+	_test_get_neighbors(28465, (32802, None))
+	_test_get_neighbors(26453, (None, None))
+	_test_get_neighbors(27929, (None, 27930))
+	_test_get_neighbors(27930, (27929, None))
 
 
 # 21 s01*

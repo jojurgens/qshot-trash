@@ -196,8 +196,10 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
            'outdir_block': qicons.folders.folder_imseq,
             'outdir_anim': qicons.folders.folder_imseq,
       'outdir_cache_anim': qicons.folders.folder_imseq,
+'outdir_cache_anim_cloud': qicons.qshot.cloud_pend,
         'outdir_assetsim': qicons.folders.folder_imseq,
              'outdir_vfx': qicons.folders.folder_imseq,
+       'outdir_vfx_cloud': qicons.qshot.cloud_pend,
         'outdir_clothsim': qicons.folders.folder_imseq,
          'outdir_hairsim': qicons.folders.folder_imseq,
            'outdir_light': qicons.folders.folder_imseq,
@@ -252,8 +254,10 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 			if slected[0]['projectname']=='sabeltann': # dbconfig
 				actions.extend([
 					('Anim Cache',       'outdir_cache_anim','', shotSelected),
+					('Anim Cache (cloud)','outdir_cache_anim_cloud','', shotSelected),
 					('Asset Sim',        'outdir_assetsim','', shotSelected),
 					('Vfx',              'outdir_vfx','', shotSelected),
+					('Vfx (cloud)',      'outdir_vfx_cloud','', shotSelected),
 					('Hair Sim',         'outdir_hairsim','', shotSelected),
 					('Render Output',    'output_render',   '', shotSelected),
 					('Comp Output',      'output_comp',     '', shotSelected)
@@ -294,16 +298,22 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 			else:
 				if key.startswith('outdir'):
 					shitpaths = self.shotpaths.all()
-					try:
-						path = shitpaths[key]
-					except AttributeError as err:
-						qshot.core.get_app_from_parent(self).report_exception()
-						continue
+					if 'cloud' in key:
+						path = shitpaths[key.replace('_cloud', '')]
+						path = path.replace('\\', '/').split('sabeltann/')[1]
+						path = '\\\\10.10.1.4\\cloudServer\\sabeltann\\' + str(path).replace('/', '\\')
+					else:
+						try:
+							path = shitpaths[key]
+						except AttributeError as err:
+							qshot.core.get_app_from_parent(self).report_exception()
+							continue
 				else:
 					path = path or self.projectpaths.get(key)
+
 				ff(self, name, path,
 				   icon = self._icons.get(key, self._icons['default']),
-				   enabled = enable and Path(path).exists())
+				   enabled = enable and ('cloud' in key or Path(path).exists()))
 
 		editorialMenu = QuicktimeMenu(self, self.projectpaths,
 		                              showFolders=True, showMovies=False)

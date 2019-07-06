@@ -254,10 +254,14 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 			del(x, VALUES, changelist_entry, seqtask)
 		del(seqname, seqtasks_all)
 
-		SET_SEQ_STATUS = get_sequence_status(all_shot_statuses, seq.projectname)
+		seq_tags = seq.tagstr.split('#')
+		if 'final' in seq_tags:
+			seq_status = 'fin'
+		else:
+			seq_status = get_sequence_status(all_shot_statuses, seq.projectname)
 		if not dry_run:
 			if seq.status!='omt':
-				seq.setattr('status', SET_SEQ_STATUS)
+				seq.setattr('status', seq_status)
 				changed_seq_status = True
 
 	if CHANGES:

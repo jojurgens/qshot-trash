@@ -426,7 +426,11 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			2019-05-13 (beta 48):
 			childItem is <class 'PyQt4.QtGui.QColor'> - not instance of TreeItem
 			"""
-			raise TypeError("childItem is %s - not instance of TreeItem" % type(childItem))
+			raise TypeError("QGrid fuckfail: childItem is %s - not instance of TreeItem" % type(childItem))
+
+		if 'rootItem' not in self.__dict__:
+			# 2019-07-04 - First seen: 36 days ago Last seen: 4 hours ago Occurrences: 898
+			raise AttributeError("QGrid fuckfail: 'TreeModel' object has no attribute 'rootItem'")
 
 		parentItem = childItem.parent()
 		if parentItem == self.rootItem:
@@ -512,7 +516,8 @@ class TreeModel(_TreeModelCore):
 		self.DICT = self.__dict__
 
 		# Primitive way of avoiding crashes: preserves indexes
-		self.PREVIOUS_GOT_ITEMS2 = []
+		if _UGLY_OLD_GETITEM_METHOD:
+			self.PREVIOUS_GOT_ITEMS2 = []
 
 		self._log.debug('')
 		super(TreeModel, self).__init__(parent)
@@ -543,7 +548,8 @@ class TreeModel(_TreeModelCore):
 		self.COLUMNS = columns
 
 		headers = self.COLUMNS.getColumnNames()
-		self.PREVIOUS_GOT_ITEMS2 = []
+		if _UGLY_OLD_GETITEM_METHOD:
+			self.PREVIOUS_GOT_ITEMS2 = []
 		self.rootItem = RootItem(headers, root=True,
 		                         caller='TreeModel._initModel') # move down to store
 		self.setupModelData(caller)

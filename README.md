@@ -71,8 +71,15 @@ The pipeline that ate Tokyo
 
 3.0 beta 48/49
 ================
+* **3.0-beta49n** 2019-07-04
+ - Open cloud folders (cache, vfx)
+ - Added tags to Sequence - override status on seqs by setting tag 'final' on seqs
+ - Skip purged filter on Versions subtab
+ - Less aggressive checking for 'remain' rounding errors - was confusing to users
+ - Double checked goddamn Michelle tasks
+ - Simpflified TaskSummaryDelegate timing - removed pretty much all of it
 
-* **3.0-beta49L**
+* **3.0-beta49L** 2019-07-01
   - TaskStatus
     - TaskStatus cleaning (copied from dev)...
     - Type checking - fixed error with Status/Steps objects as dict keys vs strings

@@ -13,13 +13,6 @@ from task_summary_delegate import TaskSummaryDelegate
 
 import qshot.loggers2
 _LOGNAME = qshot.loggers2.getLogName(__file__)
-import qshot._timing
-
-
-if qshot._timing.OPTIONS['tx-task_summary']:
-	_TIMING = qshot._timing.MAIN_TIMING['tx-task_summary']
-else:
-	_TIMING = False
 
 _THIS_WEEK = timedate.get_days_in_week()
 _NEXT_WEEK = timedate.get_days_in_week(offset=1)
@@ -49,8 +42,6 @@ def is_this_week(date):
 if 1:
 
 	def __getSortValue2019(self, what, default=''):
-##		if _TIMING:
-##			tm = time.time()
 		_DEBUG = {'ID': self._rowSourceData.get('ID'),
 				  'colName': self.colName,
 				  'value': self.value,
@@ -106,14 +97,17 @@ class TaskSummaryColumn(qgrid_columns.Column):
 		self._html = TaskHtmlTooltip()
 
 	def toolTipSetter2019(self, item, colConfigX, rowDataX, cellDataX):
+		tm = time.time()
 		tip = self._html.task_summary(cellDataX['value'])
 
 		# Add delegate timing info to tooltip when debugging
-		tm = qshot._timing
-		if qshot.DEV and tm.OPTIONS['tx-task_summary']:
-			table = tm._print_table('Timing:', tm.MAIN_TIMING['tx-task_summary'],
-			                        do_print=False)
-			tip += '<pre>%s</pre>' % table
+		if qshot.DEV:
+			import qshot._timing as qtime
+			tip += '<br>Built tooltip in {0:.2f} seconds<br>'.format(time.time()-tm)
+			if qtime.OPTIONS['tx-task_summary']:
+				table = qtime._print_table('Timing:', do_print=False,
+				                           data=qtime.MAIN_TIMING['tx-task_summary'])
+				tip += '<pre>%s</pre>' % table
 		return tip
 
 	def dataSetter(self, item, rowObjectX, colConfigX, rowDataX): # compat  - 3.0 only

@@ -125,6 +125,9 @@ class GuiConfig(object):
 		except TypeError as err:
 			# TypeError: unable to convert a C++ 'PySide::PyObjectWrapper' instance to a Python object #
 			warnings.warn(repr(err))
+			self.app18.report_message("GuiConfig: Corrupt QSettings", level='error')
+			if qshot.DEV:
+				raise TypeError("GuiConfig: Corrupt QSettings")
 			##qsettings1.clear()
 			qsettings2.clear()
 			return
@@ -133,7 +136,9 @@ class GuiConfig(object):
 		##	warnings.warn('Saved QSettings (1) contains QVariant. Restoring to default')
 		##	qsettings1.clear()
 		if any (['QVariant' in str(x) for x in settings2.values()]):
-			warnings.warn('Saved QSettings (2) contains QVariant. Restoring to default')
+			if qshot.DEV:
+				raise TypeError("GuiConfig: Corrupt QSettings")
+			self.app18.report_message('Saved QSettings (2) contains QVariant. Restoring to default')
 			qsettings2.clear()
 
 	def get_saved_settings(self):
@@ -145,7 +150,6 @@ class GuiConfig(object):
 
 		settings = {}
 		qsettings = QtCore.QSettings(*self._QSETTINGS_ID)
-		qsettings.remove('solan_seqCol_hack')
 
 		for k in qsettings.allKeys():
 			if k=='mainwindow_instance': # ugly old bug, long gone
@@ -290,7 +294,6 @@ class GuiConfig(object):
 			self.save_pages(qsettings)
 		self.save_widgets(qsettings)
 		self.save_grids(qsettings)
-		qsettings.setValue('solan_seqCol_hack', True)
 		qsettings.setValue('dragDrop', self.savedQsettings['dragDrop'])
 		qsettings.setValue('fontSize', getattr(self,'fontSize', None))
 		##print('Saved settings in %s seconds'%round(time.time()-tm, 4))

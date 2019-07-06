@@ -1,15 +1,37 @@
 # Embedded file name: C:\qvisten_pipeline\qshot-dev\qshot_debug.py
-import os, sys, time
+import os, sys, time, datetime
 _here = os.path.dirname(__file__)
 
-if __name__ == '__main__':
-	#sys.stdout = open(_here + '/QSHOT_LOG.txt', 'w')
-	sys.stderr = open(_here + '/QSHOT_ERRORS.txt', 'w')
+LOGDIR = os.path.join(os.path.dirname(__file__), 'logs')
+if not os.path.exists(LOGDIR):
+	os.mkdir(LOGDIR)
+NOW = datetime.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
 
-	with open(_here + '/QSHOT_OUTPUT.txt', 'w') as f:
+
+QSHOT_OUTPUT = LOGDIR + '/%s_QSHOT_OUTPUT.txt' % NOW
+QSHOT_ERRORS = LOGDIR + '/%s_QSHOT_ERRORS.txt' % NOW
+QSHOT_LOG    = LOGDIR + '/%s_QSHOT_LOG.txt' % NOW
+
+def main():
+	from qshot import loggers2, ROOT_EXTERNAL, _PYTHONW
+	loggers2.setLevel(loggers2.NAG)
+	loggers2.addSocketHandler()
+	loggers2.addStdoutHandler()
+	loggers2.addFileHandler(None, QSHOT_LOG)
+	loggers2.QSHOT_LOGGER.info('dingdongdang')
+	print('FuckParty')
+	qapp, splashscreen = _init_qt.show_qshot_splashscreen(qshot_version=bootstrap.__version__)
+	import qshot.gui.manage
+	app, gui = qshot.gui.manage.launch(parent=None, splashscreen=splashscreen, errorlogger='')
+	qapp.exec_()
+
+if __name__ == '__main__':
+	sys.stderr = open(QSHOT_ERRORS, 'w')
+
+	with open(QSHOT_OUTPUT, 'w') as f:
 		f.write('')
-	te = open(_here + '/QSHOT_OUTPUT.txt', 'w')  # File where you need to keep the logs
-	
+	te = open(QSHOT_OUTPUT, 'w')
+
 	class Unbuffered:
 		def __init__(self, stream):
 			self.stream = stream
@@ -17,10 +39,9 @@ if __name__ == '__main__':
 		def write(self, data):
 			self.stream.write(data)
 			self.stream.flush()
-			te.write(data)    # Write the data of stdout here to a text file as well
+			te.write(data)
 
 	sys.stdout=Unbuffered(sys.stdout)
-
 
 	tm = time.time()
 	import _init_qt
@@ -41,25 +62,8 @@ if __name__ == '__main__':
 	tm = time.time()
 	import qshot.qt
 	print 'Imported qshot.qt in {0:.2f} sec'.format(time.time() - tm)
-else:
-	import _init_qt
-	import _qshot_bootstrap as bootstrap
 
-def main():
-	from qshot import loggers2, ROOT_EXTERNAL, _PYTHONW
-	#os.system(r'/START %s %s\logview\MAIN.pyw' % (_PYTHONW, ROOT_EXTERNAL))
-	loggers2.setLevel(loggers2.NAG)
-	loggers2.addSocketHandler()
-	loggers2.addStdoutHandler()
-	loggers2.addFileHandler(None, _here + '/QSHOT_LOG.txt')
-	loggers2.QSHOT_LOGGER.info('dingdongdang')
-	print('FuckParty')
-	qapp, splashscreen = _init_qt.show_qshot_splashscreen(qshot_version=bootstrap.__version__)
-	import qshot.gui.manage
-	app, gui = qshot.gui.manage.launch(parent=None, splashscreen=splashscreen, errorlogger='')
-	qapp.exec_()
-	return
+	if os.name=='nt':
+		os.startfile(LOGDIR)
 
-
-if __name__ == '__main__':
 	main()
