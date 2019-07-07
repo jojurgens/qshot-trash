@@ -282,10 +282,6 @@ class Controller(QtCore.QObject):
 
 		model.beforeSort.connect(self.beforeSort)
 		model.afterSort.connect(self.afterSort)
-
-		if _qsconfig.debug2.modelTest:
-			import _ModelTest
-			_ModelTest.installModelTest(model)
 		return model
 
 	def beforeSort(self, numcol, order, initialSort):

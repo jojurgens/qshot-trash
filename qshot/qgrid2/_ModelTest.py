@@ -51,7 +51,7 @@ HEAD:1af0087
 HEAD tree:bddde76
 
 """
-
+from __future__ import print_function as _print_function
 from qshot.qt.QtGui import *
 from qshot.qt.QtCore import *
 #from qshot.qt.Qt import *
@@ -60,13 +60,19 @@ from qshot.qt.QtCore import *
 def QCOMPARE(v1, v2):
     """@todo: quick&dirty for now"""
     if not v1 == v2:
-        raise Exception("QCOMPARE")
+        if v1.internalPointer().isGroupingRow:
+            print('grouprow compare fail')
+        else:
+            raise Exception("QCOMPARE")
 
 
-def QVERIFY(v):
+def QVERIFY(v, message=''):
     """@todo: quick&dirty for now"""
     if not v:
-        raise Exception("QVERIFY")
+        if message:
+            print('QVERIFY: %s' % message)
+        else:
+            raise Exception("QVERIFY")
 
 
 class Changing(object):
@@ -293,7 +299,11 @@ class ModelTest(QObject):
         if self._model.rowCount ( topIndex1 ) > 0:
             childIndex = self._model.index ( 0, 0, topIndex )
             childIndex1 = self._model.index ( 0, 0, topIndex1 )
-            QVERIFY( childIndex != childIndex1 )
+            #if childIndex == childIndex1:
+            #    childIndex = self._model.index ( 0, 0, topIndex )
+            #    childIndex1 = self._model.index ( 0, 0, topIndex1 )
+            QVERIFY( childIndex != childIndex1, ('The second column should NOT have the '
+                                                 'same children as the first column in a row') )
 
 
         # Full test, walk n levels deep through the model making sure that all
@@ -560,10 +570,17 @@ class ModelTest(QObject):
 
 
 def installModelTest(model):
-	print 'Install ModelTest'
-	tm = time.time()
-	import _ModelTest as m
-	model._running_modelTest = True
-	m.ModelTest(model)
-	model._running_modelTest = False
-	print 'Ran Modeltest in %s sec' % round(time.time()-tm, 3)
+    import time
+    print( 'Install ModelTest')
+    tm = time.time()
+    import _ModelTest as m
+    model._running_modelTest = True
+    m.ModelTest(model)
+    model._running_modelTest = False
+    print( 'Ran Modeltest in %s sec' % round(time.time()-tm, 3))
+
+if __name__=='__main__':
+    import config
+    config.MODELTEST = True
+    import demos.demo_datasetters
+    demos.demo_datasetters.main()

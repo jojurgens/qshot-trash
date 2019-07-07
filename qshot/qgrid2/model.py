@@ -288,7 +288,8 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 	def setData(self, index, newValue, role):
 		self._log.debug('')
-
+		if qgrid_config.MODELTEST:
+			return
 		item = index.internalPointer()
 		if item.isGroupingRow:
 			raise RuntimeError('Cant set data on no group')
@@ -355,7 +356,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 	##@_timing.model_timing
 	def index(self, row, colNum, parent=QtCore.QModelIndex()):
 		if parent.isValid() and parent.column() != 0:
-			raise Exception('invalid 1') #return QtCore.QModelIndex()
+			print("Exception('index called with invalid parent.column()==1')") #return QtCore.QModelIndex()
 
 		if row < 0 or colNum < 0: # ModelTest
 			# Return empty index when called with negative row and column numbers.
@@ -595,6 +596,8 @@ class TreeModel(_TreeModelCore):
 		                   order=self.modelSortConfig['direction'],
 		                   _initial_sort=True)
 
+		elif qgrid_config.MODELTEST:
+			self._runModelTest()
 	def setSortConfig(self, key, value):
 		self.modelSortConfig[key] = value
 
@@ -666,6 +669,10 @@ class TreeModel(_TreeModelCore):
 			self.DATA_SORTED.emit(numcol, order, '')
 	_modelSort = sort
 
+		if qgrid_config.MODELTEST:
+			self._runModelTest()
+
+
 	def getIndexes(self, colNum=1):
 		'''Returns list of ``QModelIndex``. Not sure what's the difference between
 		``getIndexes`` and ``getAllIndexes``.
@@ -692,3 +699,6 @@ class TreeModel(_TreeModelCore):
 
 	def getItems(self, colNum=1):
 		return [x.internalPointer() for x in self.getIndexes(colNum)]
+	def _runModelTest(self):
+		import _ModelTest
+		_ModelTest.installModelTest(self)
