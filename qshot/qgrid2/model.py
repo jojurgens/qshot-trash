@@ -13,7 +13,6 @@ import data as qgrid_data
 # Some shitty old debug hacks - mostly for PyQt5 and Python2
 _UGLY_OLD_GETITEM_METHOD = False
 _CACHE_ITEMS = False
-_PRINT_CHILDNUMBER_ERROR = False
 if qsconfig.debug2.PYSIDE_CRASH:
 	_KEEP_ALIVE_HACK = []
 _LOGNAME = loggers.getLogName(__file__)
@@ -129,7 +128,7 @@ class TreeItem(object):
 			# Qt -1 is not the same as Python -1
 			# is this ever reached?
 			if not qgrid_config.MODELTEST:
-				print 'TreeItem.data() got colNum',colNum
+				print('TreeItem.data() got colNum %i - should only get 0?' % colNum)
 			return None
 		return self.itemData[colNum]
 
@@ -161,12 +160,12 @@ class TreeItem(object):
 			try:
 				return self.parentItem.childItems.index(self)
 			except ValueError:
-				if _PRINT_CHILDNUMBER_ERROR:
-					print """
+				if qgrid_config.PRINT_MODEL_ERRORS:
+					print("""
   model.childNumber() # BUG 3873874
   parent: %s
   parent.children: %s
-  self: %s""" % (self.parentItem, self.parentItem.childItems, self)
+  self: %s""" % (self.parentItem, self.parentItem.childItems, self))
 				return 0
 		return 0
 
@@ -231,11 +230,11 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 				        Qt.ToolTipRole):
 			return None
 
-##		if role == Qt.DisplayRole:
-##			if secretArgument != 'DisplayRole':
-##				qshot.RAISE_HELL('wrong role')
-##		elif role != Qt.ToolTipRole:
-##			qshot.RAISE_HELL('wrong role')
+		if role == Qt.DisplayRole:
+			if secretArgument != 'DisplayRole':
+				qshot.RAISE_HELL('wrong role')
+		elif role != Qt.ToolTipRole:
+			qshot.RAISE_HELL('wrong role')
 
 		if not index.isValid():
 			return None
@@ -248,7 +247,8 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			# Qt -1 is not the same as Python -1
 			# Is this ever reached?
 			if not qgrid_config.MODELTEST:
-				print 'TreeItem.data() got colNum',colNum
+				qshot.RAISE_HELL( 'TreeItem.data() got colNum %i' % colNum)
+				print('TreeItem.data() got colNum %i' % colNum)
 			return None
 
 		#-----------------------------------------------------------------------
@@ -354,11 +354,11 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 	def __THA_SHIT(): pass
 
 	##@_timing.model_timing
-		if parent.isValid() and parent.column() != 0:
 	def index(self, row, colNum, parent=QtCore.QModelIndex(), caller=''):
+		if parent.isValid() and parent.column() != 0 and qgrid_config.PRINT_MODEL_ERRORS:
 			print("Exception('index called with invalid parent.column()==1')") #return QtCore.QModelIndex()
 
-		if row < 0 or colNum < 0: # ModelTest
+		if row < 0 or colNum < 0:
 			# Return empty index when called with negative row and column numbers.
 			# Negative numbers mean one thing in Python, another in Qt.
 			# Qt -1 is not the same as Python -1
@@ -366,8 +366,6 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 				print("Called Model.index() with negative numbers(%i/%i) - caller:'%s'" % (row, column))
 			return QtCore.QModelIndex() # breakpoint
 
-##-		if parent.isValid() and parent.column() != 0:
-##-			return QtCore.QModelIndex()
 		#-----------------------------------------------------------------------
 		# The following duplicates the functionaliy of self.getItem(parent)
 		# This is to avoid thousands of calls to Model.getItem
@@ -384,9 +382,9 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		# This is to avoid thousands of calls to parentItem.child(row)
 		if parentItem.childItems:
 			if row >= len(parentItem.childItems):  # ModelTest
-				if not qgrid_config.MODELTEST:
-					print 'Called Model.index() with too high row number (%i/%i)' \
-				          % (row, len(parentItem.childItems))
+				if not qgrid_config.MODELTEST and qgrid_config.PRINT_MODEL_ERRORS:
+					print('Called Model.index() with too high row number (%i/%i) - caller: %s' \
+				          % (row, len(parentItem.childItems), caller))
 				return QtCore.QModelIndex() # this shouldnt happen, but avoid IndexError - breakpoint
 
 			childItem = parentItem.childItems[row]
@@ -397,13 +395,9 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		else:
 			return QtCore.QModelIndex()
 
-	###@_timing.model_timing
-	##def createIndex(self, row, colNum, childItem):
-	##	return super(_TreeModelCore, self).createIndex(row, colNum, childItem)
-
 
 	##@_timing.model_timing
-	def parent(self, index):
+	def parent(self, index, caller=''):
 		if not index.isValid():
 			return QtCore.QModelIndex()
 
@@ -427,11 +421,12 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			2019-05-13 (beta 48):
 			childItem is <class 'PyQt4.QtGui.QColor'> - not instance of TreeItem
 			"""
-			raise TypeError("QGrid fuckfail: childItem is %s - not instance of TreeItem" % type(childItem))
+			raise TypeError("QtGrid fail (%s): childItem is %s" % (qshot.EXECUTABLE, type(childItem)))
 
 		if 'rootItem' not in self.__dict__:
 			# 2019-07-04 - First seen: 36 days ago Last seen: 4 hours ago Occurrences: 898
-			raise AttributeError("QGrid fuckfail: 'TreeModel' object has no attribute 'rootItem'")
+			raise AttributeError("QtGrid fail (%s): 'TreeModel' object"
+			                     " has no attribute 'rootItem'" % qshot.EXECUTABLE)
 
 		parentItem = childItem.parent()
 		if parentItem == self.rootItem:
@@ -447,7 +442,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			# Maya fail - https://github.com/qvistenanimation/qshot/issues/93
 			raise TypeError('parentItem is None')
 		return self.createIndex(parentItem.childNumber(), 0, parentItem)
-
+	"""
 	if _UGLY_OLD_GETITEM_METHOD:
 		# Ugly old code dealing with various crashes with PyQt5 and Python 2.7.
 		# We'll keep this for a while in case it continues to be a problem with Pyside2
@@ -466,36 +461,33 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 				if ii['getItem'] == 7:
 					ii
 				item = index.internalPointer()
-##				refcount = sys.getrefcount(item)
+				##refcount = sys.getrefcount(item)
 				if not isinstance(item, TreeItem):
-					print 'eerror: getItem',index.row(),index.column()
+					if qgrid_config.PRINT_MODEL_ERRORS:
+						print('TyPeErrOr: getItem %s %s' % (index.row(),index.column()))
 					item = index.internalPointer()
-##	-			if isinstance(item, GroupItem):
-##	-				FUCKPRINT('%i refs - %i: getItem 3 - got Group item - key: %s' % (refcount, ii['getItem'], item.groupKey))
-##	-			elif isinstance(item, TreeItem):
-##	-				FUCKPRINT('%i refs - %i: getItem 3 - got Tree item: %s' % (refcount, ii['getItem'], item.itemData[index.column()]))
-##	-			else:
-##	-				FUCKPRINT('%i refs - %i: getItem 3 - got Root item' % refcount, ii['getItem'], )
+				##if isinstance(item, GroupItem): FUCKPRINT('%i refs - %i: getItem 3 - got Group item - key: %s' % (refcount, ii['getItem'], item.groupKey))
+				##elif isinstance(item, TreeItem): FUCKPRINT('%i refs - %i: getItem 3 - got Tree item: %s' % (refcount, ii['getItem'], item.itemData[index.column()]))
+				##else: FUCKPRINT('%i refs - %i: getItem 3 - got Root item' % refcount, ii['getItem'], )
 
 				if _CACHE_ITEMS and item not in self.PREVIOUS_GOT_ITEMS2:
 					self.PREVIOUS_GOT_ITEMS2.append(item)
 				if item:
 					return item
-##			 FUCKPRINT('getItem 4 end')
+				##FUCKPRINT('getItem 4 end')
 			return self.rootItem
 	else:
-		##@_timing.model_timing
-		def getItem(self, index, caller=''):
-			item = index.internalPointer()
-			if item:
-				return item
-			return self.rootItem
+	"""
+	def getItem(self, index, caller=''):
+		item = index.internalPointer()
+		if item:
+			return item
+		return self.rootItem
 
 	def rowCount(self, parent=QtCore.QModelIndex()):
 		parentItem = self.getItem(parent, 'rowCount')
 		return parentItem.childCount()
 
-	##@_timing.model_timing
 	def columnCount(self, parent=None):
 		return self.rootItem.columnCount()
 
@@ -667,24 +659,24 @@ class TreeModel(_TreeModelCore):
 		# does nothing:
 		if not _initial_sort:
 			self.DATA_SORTED.emit(numcol, order, '')
-	_modelSort = sort
 
 		if qgrid_config.MODELTEST:
 			self._runModelTest()
 
+	_modelSort = sort
 
-	def getIndexes(self, colNum=1):
+	def modelGetIndexes(self, colNum=1):
 		'''Returns list of ``QModelIndex``. Not sure what's the difference between
 		``getIndexes`` and ``getAllIndexes``.
 
 		This probably just returns first level when sorting.'''
 		indexes = []
 		for row in range(self.rowCount()):
-			index = self.index(row, colNum)
+			index = self.index(row, colNum, caller='Model.getIndexes')
 			indexes.append(index)
 		return indexes
 
-	def getAllIndexes(self): # todo: this only gets first level?
+	def modelGetAllIndexes(self): # todo: this only gets first level?
 		'''Returns list of ``TreeItems``. Not sure what's the difference between
 		``getIndexes`` and ``getAllIndexes``.
 
@@ -697,8 +689,9 @@ class TreeModel(_TreeModelCore):
 			rows.append(indexes)
 		return rows
 
-	def getItems(self, colNum=1):
+	def modelGetItems(self, colNum=1):
 		return [x.internalPointer() for x in self.getIndexes(colNum)]
+
 	def _runModelTest(self):
 		import _ModelTest
 		_ModelTest.installModelTest(self)
