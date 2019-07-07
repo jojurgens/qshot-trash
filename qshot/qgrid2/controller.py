@@ -497,8 +497,8 @@ class Controller(QtCore.QObject):
 		new_row_ids = [x['id'] for x in rowdata]
 		new_row_indexes = []
 		view = self.views.currentView
-		view
-		for modelIndex in view.getIndexes():
+
+		for modelIndex in view.getIndexes('__afterInsertRows'):
 			item = modelIndex.internalPointer()
 			#print "   item.get('id')['value']", item.get('id')['value'], item
 			if isinstance(item.get('id').get('value'), basestring):

@@ -97,7 +97,7 @@ class _GroupingMixin(object):
 ##				parentItem = parentIndex.internalPointer()
 ##				print '  ' * parentItem.groupLevel, ' - ', parentItem.ID
 
-				childIndex = model.index(rowNum, 0, parentIndex)
+				childIndex = model.index(rowNum, 0, parentIndex, caller='View.spanAll-1')
 				childItem = childIndex.internalPointer()
 				childCount = childItem.childCount()
 ##				print '  ' * childItem.groupLevel, ' - ', childItem.ID
@@ -118,7 +118,7 @@ class _GroupingMixin(object):
 
 		for g1_rowNum in range(model.rowCount(QtCore.QModelIndex())):
 
-			g1_index = model.index(g1_rowNum, 0)
+			g1_index = model.index(g1_rowNum, 0, caller='View.spanAll-2')
 			item_g1  = g1_index.internalPointer()
 ##			print '1 ',item_g1.groupKey
 			if item_g1.isGroupingRow:
@@ -126,26 +126,26 @@ class _GroupingMixin(object):
 ##				self.setFirstColumnSpanned(g1_rowNum, g1_index, True)
 
 				for g2_rowNum in range(model.rowCount(g1_index)):
-					g2_index = model.index(g2_rowNum, 0, g1_index)
+					g2_index = model.index(g2_rowNum, 0, g1_index, caller='View.spanAll-3')
 					item_g2  = g2_index.internalPointer()
 					if item_g2.isGroupingRow:
 						self.setFirstColumnSpanned(g2_rowNum, g1_index, True)
 
 					for g3_rowNum in range(model.rowCount(g2_index)):
-						g3_index = model.index(g3_rowNum, 0, g2_index)
+						g3_index = model.index(g3_rowNum, 0, g2_index, caller='View.spanAll-4')
 						item_g3  = g3_index.internalPointer()
 						if item_g3.isGroupingRow:
 							self.setFirstColumnSpanned(g3_rowNum, g2_index, True)
 
 	def expandGroups(self, matchText=''):
 		self._log.debug('')
-		indexes = self.getIndexes()
+		indexes = self.getIndexes('expandGroups')
 		for index in indexes:
 			self.expand(index)
 
 	def collapseGroups(self, matchText=''):
 		self._log.debug('')
-		indexes = self.getIndexes()
+		indexes = self.getIndexes('collapseGroups')
 		for index in indexes:
 			self.collapse(index)
 
@@ -926,7 +926,7 @@ class _ViewBase(_DragDropMixin):
 		elif not indexes:
 			return
 		if isinstance(indexes[0], int):
-			indexes = [ind for ind in self.getIndexes() if ind.row() in indexes]
+			indexes = [ind for ind in self.getIndexes('View.selectRows') if ind.row() in indexes]
 			if not indexes:
 				return
 
@@ -1022,18 +1022,18 @@ class _ViewBase(_DragDropMixin):
 		return {'index': indexAt, 'item': itemAt, 'columnConfig': colConfigX,
 		        'rowData': rowDataX, 'cellData':cellDataX}
 
-	def getIndexes(self):
-		return _qgrid_methods.getViewIndexes(self)
+	def getIndexes(self, caller=''):
+		return _qgrid_methods.getViewIndexes(self, caller='')
 
-	def getItems(self):
-		return [r.internalPointer() for r in self.getIndexes()]
+	def getItems(self, caller=''):
+		return [r.internalPointer() for r in self.getIndexes(caller)]
 
 	TIMER_GET_SELECTED_count = 0
 
 	def getRows(self, indexes=True): # DEPRECATED!
 		qshot.RAISE_HELL('deprecated method: _ViewBase.getRows()')
 		if indexes:
-			return self.getIndexes()
+			return self.getIndexes('View.getRows')
 		return self.getRowData()
 
 	def visibleIndexes(self):

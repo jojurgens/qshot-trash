@@ -354,16 +354,16 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 	def __THA_SHIT(): pass
 
 	##@_timing.model_timing
-	def index(self, row, colNum, parent=QtCore.QModelIndex()):
 		if parent.isValid() and parent.column() != 0:
+	def index(self, row, colNum, parent=QtCore.QModelIndex(), caller=''):
 			print("Exception('index called with invalid parent.column()==1')") #return QtCore.QModelIndex()
 
 		if row < 0 or colNum < 0: # ModelTest
 			# Return empty index when called with negative row and column numbers.
 			# Negative numbers mean one thing in Python, another in Qt.
 			# Qt -1 is not the same as Python -1
-			if not qgrid_config.MODELTEST:
-				print 'Called Model.index() with negative numbers(%i/%i)' % (row, column)
+			if not qgrid_config.MODELTEST and qgrid_config.PRINT_MODEL_ERRORS:
+				print("Called Model.index() with negative numbers(%i/%i) - caller:'%s'" % (row, column))
 			return QtCore.QModelIndex() # breakpoint
 
 ##-		if parent.isValid() and parent.column() != 0:
@@ -693,7 +693,7 @@ class TreeModel(_TreeModelCore):
 		for rowNum in range(self.rowCount()):
 			indexes = []
 			for colNum in range(self.columnCount()):
-				indexes.append(self.index(rowNum, colNum))
+				indexes.append(self.index(rowNum, colNum, caller='Model.getAllIndexes'))
 			rows.append(indexes)
 		return rows
 

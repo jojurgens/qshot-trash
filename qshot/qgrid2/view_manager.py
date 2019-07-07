@@ -222,7 +222,7 @@ class ViewManager(object):
 	def selectRowsById(self, ids, emit_selection_changed=False, *barf,  **swallow):
 		indexes = []
 		if not all([isinstance(x, QtCore.QModelIndex) for x in ids]):
-			for index in _qgrid_methods.getViewIndexes(self.currentView):
+			for index in _qgrid_methods.getViewIndexes(self.currentView, caller='ViewManager.selectRowsById'):
 				item = index.internalPointer()
 				if not item.isGroupingRow and item.sourceData['id'] in ids:
 					indexes.append(index)

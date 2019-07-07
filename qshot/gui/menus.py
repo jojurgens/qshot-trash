@@ -929,7 +929,7 @@ class SelectionMenu(QtGui.QMenu):
 		self._log.debug('')
 		views = self.parent().parent().CONTROLLER.viewManager
 		slected = views.getSelectedIndexes()
-		indexes = [x for x in views.getIndexes() if x not in slected]
+		indexes = [x for x in views.getIndexes('SelectionMenu.selectOpposite') if x not in slected]
 		views.selectRows(indexes)
 
 

@@ -564,7 +564,7 @@ class EntityPage(object):
 		self._log.debug('selectRows: %s'%ids)
 		indexes = []
 		view = self.pageGrid.view3()
-		for index in view.getIndexes():
+		for index in view.getIndexes('EntityPage.selectRows'):
 			item = index.internalPointer()
 			if item.isGroupingRow:
 				continue

@@ -42,9 +42,9 @@ def selectIndexes(view, indexes, blockSignals=True):#, qgrid=False):
 ##		view.signal_selectio.emit(view.getSelected()) # rows may be different
 
 
-def getViewIndexes(view):
+def getViewIndexes(view, caller=''):
 	indexes = []
 	for row in range(view.model().rowCount()):
-		index = view.model().index(row, 1)
+		index = view.model().index(row, 1, caller=caller)
 		indexes.append(index)
 	return indexes
