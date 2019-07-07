@@ -2,7 +2,6 @@ import os as _os
 from beta import API_REORGANIZE
 from qshot.startup import DEV as _DEV, LOCATION as _LOCATION
 
-
 WARNINGS   = {'api': False}
 EXCEPTIONS = {'api': False}
 
@@ -29,9 +28,9 @@ class PRINTING:
 
 
 # -----------------------------------------------------------------------------
-# from config/debug2
 
 PYSIDE_CRASH = False
+PYSIDE_KEEP_ALIVE = False
 if PYSIDE_CRASH:
 	# https://riverbankcomputing.com/pipermail/pyqt/2011-August/030378.html
 	import gc

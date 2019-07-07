@@ -3,23 +3,16 @@ from _qshot_bootstrap import (QT_VERSION, _QT5, _AVOID_QT5_ERRORS,
                               _PYQT, _PYQT4, _PYQT5, _PYSIDE, _PYSIDE1,
                               _PYSIDE2, _QWEBVIEW)
 
-PYSIDE_CRASH = False
-"""Enable various debugging functionality, mainly borrowed from Tank. Not currently
-supported, but keep it until we figure out if we want to remove it altogether or reimplement."""
+# Deleted various debugging functionality, mainly borrowed from Tank.
+# Adds monitor_qobject_lifetime to all widgets
+# Last seen in 413207b51c5aec2ee6a601cfe9856425fe766317
 
 if QT_VERSION == 'PyQt4':
 	from PyQt4.QtGui import *
 
 elif QT_VERSION == 'PyQt5':
 	from PyQt5.QtGui import *
-	if PYSIDE_CRASH:
-		import _patch
-		patchpath = os.path.dirname(_patch.__file__)
-		if patchpath not in sys.path:
-			sys.path.append(patchpath)
-		from PyQt5_QWidgets import *
-	else:
-		from PyQt5.QtWidgets import *
+	from PyQt5.QtWidgets import *
 	from PyQt5 import QtCore
 
 elif QT_VERSION == 'PySide':
@@ -28,31 +21,9 @@ elif QT_VERSION == 'PySide':
 elif QT_VERSION == 'PySide2':
 	from PySide2.QtGui import *
 	from PySide2.QtWidgets import *
-
-	if PYSIDE_CRASH:
-		import _patch
-		patchpath = os.path.dirname(_patch.__file__)
-		if patchpath not in sys.path:
-			sys.path.append(patchpath)
-		from PySide2_QWidgets import *
-		##class QWidget(QWidget):
-		##	def __init__(self, parent=None):
-		##		super(QWidget, self).__init__(parent)
-		##		monitor_qobject_lifetime(self)
-        ##
-		##		if parent is None:
-		##			tb = traceback.extract_stack()[-2]
-		##			if not tb[0].endswith('_ui.py'):
-		##				print 'Orphan QWidget - called by {2} - {0}, line {1}'.format(*tb)
-		##				self
-		##		if 'QshotWindow' in str(parent):
-		##			tb = traceback.extract_stack()[-2]
-		##			if not tb[0].endswith('_ui.py'):
-		##				parent
-
 	from PySide2 import QtCore
 
-if QT_VERSION in ('PyQt5', 'PySide2'):
+if _QT5:
 	QAbstractProxyModel = QtCore.QAbstractProxyModel
 	QSortFilterProxyModel = QtCore.QSortFilterProxyModel
 	QItemSelection = QtCore.QItemSelection
@@ -118,7 +89,6 @@ if  QT_VERSION in ('PySide', 'PySide2', 'PyQt5'):
 		self.setContentsMargins(value,value,value,value)
 	QVBoxLayout.setMargin = _setMargin
 	QHBoxLayout.setMargin = _setMargin
-
 
 	def topLevelWidget(self):
 		"""Adds a topLevelWidget() method. This is obsolete, but still available in PyQt4"""

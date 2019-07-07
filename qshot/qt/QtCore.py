@@ -22,20 +22,10 @@ if qs.QT_VERSION.startswith('PyQt'):
 	Slot = pyqtSlot
 	Property = pyqtProperty
 
-if qs._QT5:## and 'python' in sys.executable.lower():
+if qs._QT5:
 	QTAWESOME = [] # temp hack
-	##from tank.debug import monitor_qobject_lifetime
-	##class QObject(QObject):
-	##	def __init__(self, parent=None):
-	##		if parent=='orphan qobject':
-	##			parent = None
-	##		elif self.__class__.__name__ == 'IconicFont':
-	##			QTAWESOME.append(self)
-	##		elif parent is None:
-	##			print 'ORPHAN QOBJECT'
-    ##
-	##		super(QObject, self).__init__(parent)
-	##		monitor_qobject_lifetime(self)
+	# Deleted various debugging functionality, mainly borrowed from Tank.
+	# Last seen in 413207b51c5aec2ee6a601cfe9856425fe766317
 
 if qs._PYSIDE:
 	pyqtSignal = Signal

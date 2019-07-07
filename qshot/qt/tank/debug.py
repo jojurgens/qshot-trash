@@ -1,7 +1,28 @@
+"""
+https://github.com/shotgunsoftware/tk-multi-workfiles2/blob/master/python/tk_multi_workfiles/util.py
+https://github.com/shotgunsoftware/tk-multi-workfiles2/blob/master/python/tk_multi_workfiles/work_files.py
+
+https://github.com/shotgunsoftware/tk-multi-workfiles2/blob/master/LICENSE
+"""
+
+# Copyright (c) 2015 Shotgun Software Inc.
+#
+# CONFIDENTIAL AND PROPRIETARY
+#
+# This work is provided "AS IS" and subject to the Shotgun Pipeline Toolkit
+# Source Code License included in this distribution package. See LICENSE.
+# By accessing, using, copying or modifying this work you indicate your
+# agreement to the Shotgun Pipeline Toolkit Source Code License. All rights
+# not expressly granted therein are reserved by Shotgun Software Inc.
+
 import sys
 import gc
 
+import qshot.config.debug2 as qsdebug
+KEEP_ALIVE = []
+
 # from C:\tank\polly\tank\install\apps\app_store\tk-multi-workfiles2\v0.7.21\python\tk_multi_workfiles\work_files.py
+# from C:\tank\polly\tank\install\apps\app_store\tk-multi-workfiles2\v0.7.21\python\tk_multi_workfiles\util.py
 
 # show_modal
 # https://github.com/shotgunsoftware/tk-core/blob/c864f991bb2f7553fb9200c7b57f655be5801d66/python/tank/platform/engine.py#L1071
@@ -58,7 +79,6 @@ def dbg_info(func):
     Decorator function used to track memory and other useful debug information around the file-open
     and file-save modal dialog calls.  If debug is enabled, this will print out a list of monitored
     QObject's that aren't destroyed correctly together with some Python memory/object stats.
-
     Note that the list of QObjects is misleading if the QApplication is set to close when the last
     window is closed and the dialog is the last window.
     """
@@ -101,9 +121,6 @@ def dbg_info(func):
         return res
     return wrapper
 
-
-# from C:\tank\polly\tank\install\apps\app_store\tk-multi-workfiles2\v0.7.21\python\tk_multi_workfiles\util.py
-
 # storage for any tracked qobjects
 _g_monitored_qobjects = {}
 _g_destroyed_qobjects = []
@@ -113,7 +130,6 @@ def monitor_qobject_lifetime(obj, *x, **xx):
     """
     Debug method to help track the lifetime of a QObject derived instance.  Hooks into
     the instances destroyed signal to report when the QObject has been destroyed.
-
     :param obj:     The QObject instance to monitor
     :param name:    An optional name to be appended to the debug output, useful for identifying
                     a specific instance of a class.
@@ -139,21 +155,15 @@ def monitor_qobject_lifetime(obj, *x, **xx):
         # it does have a `parent` method
         parentName = '<NONE>'
 
-    ##msg = type(obj).__name__
-    ##if name:
-    ##    msg = "%s [%s]" % (msg, name)
-    ##global _g_monitored_qobjects
-    ##uid = len(_g_monitored_qobjects)
-    ##_g_monitored_qobjects[uid] = msg
+    global _g_monitored_qobjects
+    uid = len(_g_monitored_qobjects)
+    _g_monitored_qobjects[uid] = objectName
+
     if hasattr(obj, 'destroyed') and hasattr(obj.destroyed, 'connect'):
         obj.destroyed.connect(
             partial(_on_qobject_destroyed,obj, objectName, parentName, 0))
     else:
         print '%s has no destroyed method' % name
-
-import qshot.config.debug2 as qsdebug
-if qsdebug:
-    KEEP_ALIVE = []
 
 def _on_qobject_destroyed(obj, objectName, parentName, uid):
     """
@@ -174,22 +184,20 @@ def _on_qobject_destroyed(obj, objectName, parentName, uid):
 ##        print("DESTROYED %s - parent: %s; children: %s"
 ##              % (objectName, parentName, obj.children()))
 
-    if qsdebug.PYSIDE_CRASH:
+    if qsdebug.PYSIDE_KEEP_ALIVE:
         # Keep a reference to all destroyed objects, to try to avoid crashes in Maya 2017
         KEEP_ALIVE.append(obj)
 
-    ##global _g_monitored_qobjects
-    ##if uid in _g_monitored_qobjects:
-    ##    del _g_monitored_qobjects[uid]
-    ##
-    ##_g_destroyed_qobjects.append((uid,str(obj)))
+    global _g_monitored_qobjects
+    if uid in _g_monitored_qobjects:
+        del _g_monitored_qobjects[uid]
+    _g_destroyed_qobjects.append((uid,str(obj)))
 
 def report_non_destroyed_qobjects(clear_list = True):
     """
     Report any monitored QObjects that have not yet been destroyed.  Care should be taken to
     account for QObjects that are pending destruction via deleteLater signals that may be
     pending.
-
     :param clear_list:  If true then the list of monitored QObjects will be cleared after
                         this function has reported them.
     """
