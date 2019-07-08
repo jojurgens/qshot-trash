@@ -174,15 +174,8 @@ class WebViewPanel(QtGui.QTabWidget): # removed in 2.7 branch
 			self.statusView.loadInfoPanel(entities, page)
 		print 'Load panel:', round(time.time()-tm, 3)
 
-if qshot.qt._PYSIDE2:
-	# Seems
-	# 	from PySide2.QtWebEngineWidgets import QWebEngineView
-	webview = QtGui.QWidget
-else:
-	webview = QtWebKit.QWebView
 
-
-class ActivityView(webview):
+class ActivityView(QtWebKit.QWebView):
 	_log = logging.getLogger(__name__+'.ActivityView')
 
 	def __init__(self, parent, config_page=None):
@@ -191,18 +184,20 @@ class ActivityView(webview):
 		self._webView_current_size = (0,0)
 
 		self.webView = self#QtWebKit.QWebView(self)
-		self.webView.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True)
-		self.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOn)
-		self.webView.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
+		if hasattr(self.webView, 'settings'): # not in Maya
+			self.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True)
+			self.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOn)
+			self.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
 
 	def loadInfoPanel(self, entities, page):
 		self._log.nag('')
-		html = [('<body style="color:rgb(230,230,230);'
-	             'font-family:arial; font-size:12px">')]
+		html = [('<body style="background-color: rgb(50,50,50);'
+	             '             font-family:arial; font-size:12px; color:rgb(222,22,22)">'),
+		         '<div style="background-color: rgb(50,50,50); padding=0px">']
 		html.extend(
 		    self._getHtml(entities, page))
 		html.append('</body>')
-		self.webView.setHtml('\n'.join(html))
+		self.setHtml('\n'.join(html))
 
 	def _getHtml(self, entities, page):
 		html = self.getSelectionSummary(page)
