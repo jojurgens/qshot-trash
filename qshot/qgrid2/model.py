@@ -19,15 +19,16 @@ _LOGNAME = loggers.getLogName(__file__)
 
 ii = {'i': 0, 'getItem': 666} # grouping
 
+class ModelFuckFail(Exception):
+	pass
 
 class TreeItem(object):
 	def __init__(self, rowObject, parent=None, root=False, displayData=None,
 	             isGroupingRow=False, caller=''):
-		if caller not in ('TreeModel.setupModelData',
-		                  'TreeModel._initModel',
+		if caller not in ('TreeModel._initModel',
 		                  'RowStore.createItems',
 		                  'GroupingStore._doCreateGroupItem'):
-			raise Exception('caller')
+			raise ModelFuckFail('caller')
 		self.parentItem = parent
 		self.sourceData = rowObject
 
@@ -109,7 +110,7 @@ class TreeItem(object):
 	def setData(self, column, value):
 		## self.log3(loc=locals())
 		if column < 0 or column >= len(self.itemData):
-			raise Exception('column < 0 or column >= len(self.itemData)')
+			raise ModelFuckFail('column < 0 or column >= len(self.itemData)')
 
 		self.itemData[column] = value
 		return True # does original Qt method do this?
@@ -141,7 +142,7 @@ class TreeItem(object):
 			return QtCore.QModelIndex()
 
 		if row >= len(self.childItems):
-			raise Exception('row >= len(self.childItems)')
+			raise ModelFuckFail('row >= len(self.childItems)')
 		return self.childItems[row]
 
 	def lastChild(self): # new
@@ -154,12 +155,18 @@ class TreeItem(object):
 		"""
 		Returns the index number of current item (``self``) in parent item's list of children.
 
-		There's a has a big bad bug here with GroupItems
+		There's a big bad bug here with GroupItems
 		"""
 		if self.parentItem != None:
 			try:
 				return self.parentItem.childItems.index(self)
 			except ValueError:
+				# --------------------------------------------------------------
+				if qshot.DEV:
+					try:
+						self.parentItem.childItems.index(self)
+					except:
+						pass
 				if qgrid_config.PRINT_MODEL_ERRORS:
 					print("""
   model.childNumber() # BUG 3873874
@@ -167,14 +174,23 @@ class TreeItem(object):
   parent.children: %s
   self: %s""" % (self.parentItem, self.parentItem.childItems, self))
 				return 0
+				# --------------------------------------------------------------
 		return 0
 
 	def columnCount(self):
 		return len(self.itemData)
 
-	##@_timing.model_timing
 	def parent(self):
-		return self.parentItem
+		if not hasattr(self, 'parentItem'):
+			"""
+			Fatal Python error: GC object already tracked
+
+			This application has requested the Runtime to terminate it in an unusual way.
+			Please contact the application's support team for more information.
+
+			"""
+			raise ModelFuckFail('Rectum')
+		return self.parentItem # QtGrid fuckfail
 
 	def setParent(self, item):
 		if not item:
@@ -232,9 +248,9 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 		if role == Qt.DisplayRole:
 			if secretArgument != 'DisplayRole':
-				qshot.RAISE_HELL('wrong role')
+				qshot.RAISE_HELL('wrong role', ModelFuckFail)
 		elif role != Qt.ToolTipRole:
-			qshot.RAISE_HELL('wrong role')
+			qshot.RAISE_HELL('wrong role', ModelFuckFail)
 
 		if not index.isValid():
 			return None
@@ -247,8 +263,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			# Qt -1 is not the same as Python -1
 			# Is this ever reached?
 			if not qgrid_config.MODELTEST:
-				qshot.RAISE_HELL( 'TreeItem.data() got colNum %i' % colNum)
-				print('TreeItem.data() got colNum %i' % colNum)
+				qshot.RAISE_HELL('TreeItem.data() got colNum %i' % colNum, ModelFuckFail)
 			return None
 
 		#-----------------------------------------------------------------------
@@ -292,7 +307,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			return
 		item = index.internalPointer()
 		if item.isGroupingRow:
-			raise RuntimeError('Cant set data on no group')
+			raise ModelFuckFail('Cant set data on no group')
 
 		rowObjectX = item.rowObject
 		rowDataX = rowObjectX._rowSourceData18
@@ -421,12 +436,12 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			2019-05-13 (beta 48):
 			childItem is <class 'PyQt4.QtGui.QColor'> - not instance of TreeItem
 			"""
-			raise TypeError("QtGrid fail (%s): childItem is %s" % (qshot.EXECUTABLE, type(childItem)))
+			raise ModelFuckFail("QtGrid fail (%s): childItem is %s" % (qshot.EXECUTABLE, type(childItem)))
 
 		if 'rootItem' not in self.__dict__:
 			# 2019-07-04 - First seen: 36 days ago Last seen: 4 hours ago Occurrences: 898
-			raise AttributeError("QtGrid fail (%s): 'TreeModel' object"
-			                     " has no attribute 'rootItem'" % qshot.EXECUTABLE)
+			raise ModelFuckFail("QtGrid fail (%s): 'TreeModel' object"
+			                    " has no attribute 'rootItem'" % qshot.EXECUTABLE)
 
 		parentItem = childItem.parent()
 		if parentItem == self.rootItem:
@@ -436,11 +451,11 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 		if not parentItem:
 			if qsconfig.debug2.printInvalidParentItem and not qgrid_config.MODELTEST:
-				qshot.RAISE_HELL('_TreeModelCore.parent() - invalid parentItem')
+				qshot.RAISE_HELL('_TreeModelCore.parent() - invalid parentItem', ModelFuckFail)
 
 		if parentItem is None:
 			# Maya fail - https://github.com/qvistenanimation/qshot/issues/93
-			raise TypeError('parentItem is None')
+			raise ModelFuckFail('parentItem is None')
 		return self.createIndex(parentItem.childNumber(), 0, parentItem)
 	"""
 	if _UGLY_OLD_GETITEM_METHOD:
@@ -480,9 +495,16 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 	"""
 	def getItem(self, index, caller=''):
 		item = index.internalPointer()
-		if item:
+		if item is None:
+			return self.rootItem
+		else:
+			if item and item.__class__.__name__ not in ('TreeItem','RootItem','GroupItem'):
+				"""
+				FUCK - got...
+				2019-07-07: <class 'sqlalchemy.sql.annotation.AnnotatedSelect'>
+				"""
+				raise ModelFuckFail("QtGrid fail (%s): item is %s" % (qshot.EXECUTABLE, type(item)))
 			return item
-		return self.rootItem
 
 	def rowCount(self, parent=QtCore.QModelIndex()):
 		parentItem = self.getItem(parent, 'rowCount')
@@ -603,7 +625,7 @@ class TreeModel(_TreeModelCore):
 			# model not ready yet
 			return
 		if _initial_sort and self._initial_sort_done:
-			raise Exception('Can only call model.sort() with _initial_sort=True once')
+			raise ModelFuckFail('Can only call model.sort() with _initial_sort=True once')
 
 		self._log.debug('TreeModel.sort - %s, %s' % (numcol, order))
 
@@ -618,7 +640,7 @@ class TreeModel(_TreeModelCore):
 			self.beforeSort.emit(numcol, order, _initial_sort)
 
 		if len(self.COLUMNS) <= numcol:
-			raise Exception('Cannot sort by column %i; column count is %s'\
+			raise ModelFuckFail('Cannot sort by column %i; column count is %s'\
 			                % (numcol, len(self.COLUMNS)))
 			numcol = 0
 
