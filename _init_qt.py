@@ -16,7 +16,7 @@ from __future__ import print_function
 #
 
 import os, sys, time
-DEFAULT_QT_VERSION = 'PyQt4'
+DEFAULT_QT_VERSION = 'PySide2'
 _PRINT_TIMING = True
 
 def set_qt_globals():
@@ -39,11 +39,8 @@ def set_qt_globals():
 			import qshot_rv.rv_gui # ...rv\plugins\Python\qshot_rv\rv_qshot.py
 			qt_version = qshot_rv.rv_gui.QT_VERSION
 
-		elif any([x in _executable for x in ('maya2017', 'maya2018', 'nuke11', 'houdini')]):
+		elif any([x in _executable for x in ('maya', 'nuke', 'houdini')]):
 			qt_version = 'PySide2'
-
-		elif any([x in _executable for x in ('MAYA SCHMAYA', 'hiero', 'nuke')]):
-			qt_version = 'PySide'
 
 	pyqt    = qt_version.startswith('PyQt')
 	pyqt4   = qt_version=='PyQt4'
@@ -53,9 +50,6 @@ def set_qt_globals():
 	pyside  = pyside1 or pyside2
 	qt5     = pyqt5 or pyside2
 	avoid_qt5_errors = pyqt5 or pyside2
-	# QWebEngineView currently doesnt work in PySide2 (dont't know about Maya).
-	# We will set _QWEBVIEW to None if importing fails
-	qwebview = True
 
 	if qt_version =='PySide2':
 		# Strange PySide2 behaviour - it must be imported before (most) other modules
@@ -71,11 +65,10 @@ def set_qt_globals():
             pyside2,
             pyside,
             qt5,
-            avoid_qt5_errors,
-            qwebview)
+            avoid_qt5_errors)
 
 (QT_VERSION, ROOTDIR, _PYQT, _PYQT4, _PYQT5, _PYSIDE1, _PYSIDE2, _PYSIDE,
- _QT5, _AVOID_QT5_ERRORS, _QWEBVIEW) = set_qt_globals()
+ _QT5, _AVOID_QT5_ERRORS) = set_qt_globals()
 
 
 def startup(applyStyle='', getQtModules=False):

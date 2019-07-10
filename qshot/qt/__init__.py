@@ -1,5 +1,7 @@
 
 """
+**Most of this is out of date!**
+
 Qshot's ``qt`` module wraps PyQt and PySide, to minimize incompatibilities
 between the two. By default, it will select PyQt4 - except when running
 inside Maya, Rv or Nuke/Hiero, in which case PySide or PySide2 will be
@@ -52,15 +54,17 @@ The same goes for finding the main Maya window: ::
 When importing PyQt4, Qshot automatically sets ``sip.api`` to version 2.
 """
 __all__ = ['BlockAppSignals', 'NoCrashThread',
-           'PainterSaveRestore', 'QT_VERSION', 'Qt', 'QtCore', 'QtGui', 'QtWidgets',
+           'PainterSaveRestore', 'Qt', 'QtCore', 'QtGui', 'QtWidgets',
            'getWindowParent', 'isValid', 'isdeleted', 'loadUi', 'mayaWindow',
-           'setObjectName2018', 'setPasteBuffer', 'set_windows_app_id', 'sipboken']
+           'setObjectName2018', 'setPasteBuffer', 'set_windows_app_id', 'sipboken',
+           'QT_VERSION', '_PYQT', '_PYQT4', '_PYQT5', '_PYSIDE1', '_QT5', '_AVOID_QT5_ERRORS']
 
 import os as _os, sys as _sys
-from _qshot_bootstrap import QT_VERSION
+import logging as _logging
 import qshot as _qshot
-from _qshot_bootstrap import (QT_VERSION,  _PYQT, _PYQT4, _PYQT5, _PYSIDE1,
-                              _PYSIDE2, _PYSIDE, _QT5, _AVOID_QT5_ERRORS)
+from _qshot_bootstrap import (QT_VERSION, ROOTDIR, _PYQT, _PYQT4, _PYQT5,
+                              _PYSIDE1, _PYSIDE2, _PYSIDE, _QT5, _AVOID_QT5_ERRORS)
+_LOG = _logging.getLogger('qshot.qt')
 
 # -----------------------------------------------------------------------------
 
@@ -118,13 +122,6 @@ def _import_qtest():
 
 # -----------------------------------------------------------------------------
 
-# Init Statuses
-# This is only done here, so that we dont waste time (0.2 sec) on it
-# while just importing the API"""
-##import _qshot.config.tasks as config_tasks
-##config_tasks.STATUSES._init()
-##del(config_tasks)
-
 def set_windows_app_id(name):
 	"""
 	Group windows separately in Windows Taskbar, instead of under one Python icon.
@@ -153,6 +150,7 @@ def set_windows_app_id(name):
 		ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(myappid)
 	"""
 	if _os.name=='nt':
+		_LOG.debug(name)
 		try:
 			import ctypes
 			ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(name)
@@ -208,6 +206,8 @@ class BlockAppSignals():
 			raise RuntimeError('Already blocked')
 		self.qapp.blockSignals(True)
 		BlockAppSignals._state = True
+		_LOG.debug('Block app signals')
+
 
 	def __exit__(self, *args):
 		if not BlockAppSignals._state:
@@ -216,6 +216,7 @@ class BlockAppSignals():
 			raise RuntimeError('Signals not blocked')
 		self.qapp.blockSignals(False)
 		BlockAppSignals._state = False
+		_LOG.debug('Unlock app signals')
 
 class PainterSaveRestore():
 	_state = False
@@ -224,13 +225,13 @@ class PainterSaveRestore():
 
 	def __enter__(self):
 		if PainterSaveRestore._state:
-			print Exception('Painter already saved')
+			_LOG.warn('Painter already saved')
 		PainterSaveRestore._state = True
 		self.painter.save()
 
 	def __exit__(self, *args):
 		if not PainterSaveRestore._state:
-			print Exception('Painter already restored')
+			_LOG.warn('Painter already restored')
 		PainterSaveRestore._state = False
 		self.painter.restore()
 
@@ -278,8 +279,8 @@ def loadUi(path, parent):
 		uic.properties.logger.setLevel(currentLevel)
 		uic.uiparser.logger.setLevel(currentLevel)
 
-		#import _qshot.loggers
 		#_qshot.loggers.getLogger('BANANA BOOGIE').debug("loadUi('%s'" % path)
+		_LOG.debug("loadUi('%s')" % path)
 		return widget
 
 def getWindowParent():
