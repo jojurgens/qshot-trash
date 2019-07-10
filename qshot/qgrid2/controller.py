@@ -674,7 +674,7 @@ class Controller(QtCore.QObject):
 		self.COLUMNS.setColumnsWidth(self.savedSettings.columnsWidth)
 		self.gridView.setColumnWidths()
 
-	def __restoreDefaults(self):
+	def __restoreDefaults(self): # deprecating
 		self._log.info('%s - Apply preferences' % self._logName)
 		self._RESTORE_DEFAULTS = True
 		self.savedSettings.setDefaults(preserve=['currentView',

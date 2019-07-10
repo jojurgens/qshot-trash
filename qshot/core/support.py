@@ -12,7 +12,7 @@ import qshot.loggers2
 _PRINT_ERRORS = True
 _DIE_ON_ALL        = qshot.USERNAME == 'jo'
 _DIE_DONT_SWALLOW  = qshot.USERNAME == 'jo'
-_DIE_ON_RAISE_HELL = qshot.USERNAME == 'jox'
+_DIE_ON_RAISE_HELL = qshot.USERNAME == 'jo'
 
 def extract_thumbnail(*args, **kwargs): # backwards compatibility
 	from qshot.thumbnail import extract_thumbnail
@@ -165,9 +165,12 @@ class ErrorLogger(object):
 
 		if 'maya' in sys.executable.lower():
 			import pymel.all as p
-			import qscripts
+			try:
+				from qscripts import __version__
+			except ImportError:
+				__version__ = 'NA'
 			data = {'maya_scene': p.sceneName(),
-					'qscripts_version': qscripts.__version__}
+					'qscripts_version': __version__}
 
 		import qshot
 		env = qshot.get_environment()
@@ -252,14 +255,15 @@ def swallow(func):
 	return swallow_wrapper
 
 _raise_hell_logger = None
-def RAISE_HELL(message):
+def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 	"""
 	Raise an exception when running in dev mode (from qshot-dev folder).
 	Otherwise, just keep on truckin'. This is mainly to catch none-critical
 	errors, for example Qshot 2 trash that should be be removed."""
-	from exceptions import DebugError
-	if _DIE_ON_RAISE_HELL:
-		raise DebugError(message)
+	if _DIE_ON_RAISE_HELL or force:
+		if exception_class is None:
+			from exceptions import DebugError as exception_class
+		raise exception_class(message)
 	else:
 		global _raise_hell_logger
 		if _raise_hell_logger is None:
@@ -268,6 +272,9 @@ def RAISE_HELL(message):
 
 		errlogger = ErrorLogger()
 		errlogger.report_message('Warning: '+message, level='warning')
+
+		if echo:
+			print(msg)
 
 def get_rollbar():
 	# this uses a DIFFERENT RollBar wrapper class. How stupid

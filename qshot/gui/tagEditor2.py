@@ -367,10 +367,10 @@ class AssetColumn(TagColumn):
 			display.append(text)
 		entry = {
 	        'value':   tags,
-	        'display': ', '.join(display),
+	        'display': ' '.join(display),
 	        'edit':    tags,
-	        'group':   ', '.join(display),
-	        'sort':    ', '.join(display),
+	        'group':   ' '.join(display),
+	        'sort':    ', '.join(display).lower(),
 		    'hello':   '233r43262t663udsgf'
 	    }
 		return entry

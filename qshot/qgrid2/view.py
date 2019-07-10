@@ -394,7 +394,10 @@ class _DragDropMixin(QtCore.QObject):
 		##	Supported signatures:
 		##	PySide2.QtGui.QImage.scaled(PySide2.QtCore.QSize, PySide2.QtCore.Qt.AspectRatioMode = Qt.IgnoreAspectRatio, PySide2.QtCore.Qt.TransformationMode = Qt.FastTransformation)
 		##	PySide2.QtGui.QImage.scaled(int, int, PySide2.QtCore.Qt.AspectRatioMode = Qt.IgnoreAspectRatio, PySide2.QtCore.Qt.TransformationMode = Qt.FastTransformation)
-		thumb1 = thumb1.scaled(128, 96, Qt.IgnoreAspectRatio|Qt.SmoothTransformation)
+		if qshot._PYSIDE2:
+			thumb1 = thumb1.scaled(128, 96, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
+		else:
+			thumb1 = thumb1.scaled(128, 96, Qt.IgnoreAspectRatio|Qt.SmoothTransformation)
 
 		count = len(thumbnails)
 		count = 5 if count>5 else count

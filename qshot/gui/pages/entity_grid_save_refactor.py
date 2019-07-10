@@ -126,7 +126,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 				                'id': ent['id'],
 				                column: custom_column[0]['value']})
 			else:
-				qshot.RAISE_HELL('custom column fuckfail')
+				qshot.RAISE_HELL('custom column travesty')
 
 	# Update the source data and delete any cached attributes on each row.
 	# Todo: highligh cells

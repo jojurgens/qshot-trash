@@ -81,7 +81,7 @@ class InfoPanel(QtGui.QWidget):
 		icon in Windows TaskBar"""
 		# Oh lordie Lord, I hope this works...
 		if self.vlcWidget:
-			print 'DESTROYED', self.vlcWidget.mediaPlayer
+			print 'DESTROYED vlcWidget', self.vlcWidget.mediaPlayer
 			self.vlcWidget.hide()
 			if self.vlcWidget.mediaPlayer is not None:
 				self.vlcWidget.mediaPlayer.release()

@@ -188,6 +188,11 @@ def create_unittest_user():
 
 def _import_sqlalchemy():
 	try:
+		import MySQLdb
+	except ImportError:
+		sys.path.append(r'C:\qvisten_pipeline\python\py27-x64')
+		import MySQLdb
+	try:
 		import sqlalchemy
 	except ImportError:
 		importdir = os.path.normpath(ROOTDIR+'/external/sqlalchemy')

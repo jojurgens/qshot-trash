@@ -6,7 +6,8 @@ LOGDIR = os.path.join(os.path.dirname(__file__), 'logs')
 if not os.path.exists(LOGDIR):
 	os.mkdir(LOGDIR)
 NOW = datetime.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
-
+LOGDIR += '/' + NOW
+os.mkdir(LOGDIR)
 
 QSHOT_OUTPUT = LOGDIR + '/%s_QSHOT_OUTPUT.txt' % NOW
 QSHOT_ERRORS = LOGDIR + '/%s_QSHOT_ERRORS.txt' % NOW
@@ -50,6 +51,10 @@ if __name__ == '__main__':
 	tm = time.time()
 	QtCore, QtGui, Qt, qapp = _init_qt.startup(applyStyle=False, getQtModules=True)
 	print 'Start Qt', round(time.time() - tm, 3)
+	
+	tm = time.time()
+	qapp, splashscreen = _init_qt.show_qshot_splashscreen()
+	print 'Show splashscreen in  {0:.2f} sec'.format(time.time() - tm)
 
 	tm = time.time()
 	import _qshot_bootstrap as bootstrap

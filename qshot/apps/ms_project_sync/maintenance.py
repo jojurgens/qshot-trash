@@ -103,7 +103,7 @@ if __name__=='__main__':
 ##		if key not in qs_taskdict:
 ##			print 'FUCK', key
 ##			ORPHANS_GALORE[key] = mtask
-##			mtask.qs_code = 'FUCKFAIL'
+##			mtask.qs_code = 'BLOODY FIASCO'
 ##
 ##
 ##		else:

@@ -714,7 +714,7 @@ class EntityPage(object):
 		# TODO: This is used on task_sidebar AND shot_page, needs to be cleaned up a bit
 		if self.page_type == 'Shot':
 			if self._internal['is_loading']:
-				qshot.RAISE_HELL('Page is already loading')
+				self._log.warn('Page is already loading')
 				return
 			self._internal['is_loading'] = True
 			def self_loading_false():

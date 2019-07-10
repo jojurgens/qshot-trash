@@ -350,7 +350,7 @@ class GroupingStore(object):
 			groupItem = self._createGroupItem(group, self.rootItem, caller)
 			if _TIMING:
 				_TIMING['GroupingStore 1x _createGroupItem total'][0] += 1
-				_TIMING['GroupingStore 1x _createGroupItem total'][1] += time.time()-tmg# - _TIMING['GroupingStore._doCreateGroupItem'][1]
+				_TIMING['GroupingStore 1x _createGroupItem total'][1] += time.time()-tmg
 
 		self._logTime.info('setupGrouping > _createGroupItem: {0:.2f} sec'.format(time.time()-tm))
 		self._logTime.info('setupGrouping total: {0:.2f} sec'.format(time.time()-tm_total))
