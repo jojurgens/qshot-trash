@@ -1,9 +1,11 @@
+from __future__ import print_function as _print_function
 __all__ = ['GroupItem', 'RootItem', 'TreeItem', 'TreeModel']
 
 import warnings
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as qsconfig
+import qshot.core.support
 import qshot.qt.tank.debug as qtdb
 import qshot.loggers2 as loggers
 import qshot._timing as _timing # disabled decorator
@@ -22,13 +24,17 @@ ii = {'i': 0, 'getItem': 666} # grouping
 class ModelFuckFail(Exception):
 	pass
 
+
+_DIE_ON_EXCEPTIONS = False
+_DIE_ON_RAISE_HELL = False
+
 class TreeItem(object):
 	def __init__(self, rowObject, parent=None, root=False, displayData=None,
 	             isGroupingRow=False, caller=''):
 		if caller not in ('TreeModel._initModel',
 		                  'RowStore.createItems',
 		                  'GroupingStore._doCreateGroupItem'):
-			raise ModelFuckFail('caller')
+			qshot.RAISE_HELL('caller', _DIE_ON_RAISE_HELL, ModelFuckFail, True)
 		self.parentItem = parent
 		self.sourceData = rowObject
 
@@ -108,9 +114,11 @@ class TreeItem(object):
 		return self._store
 
 	def setData(self, column, value):
-		## self.log3(loc=locals())
 		if column < 0 or column >= len(self.itemData):
-			raise ModelFuckFail('column < 0 or column >= len(self.itemData)')
+			if _DIE_ON_EXCEPTIONS:
+				raise ModelFuckFail('column < 0 or column >= len(self.itemData)')
+			else:
+				print("ModelFuckFail: column < 0 or column >= len(self.itemData")
 
 		self.itemData[column] = value
 		return True # does original Qt method do this?
@@ -134,7 +142,7 @@ class TreeItem(object):
 		return self.itemData[colNum]
 
 	##@_timing.model_timing
-	def child(self, row): # qt unchanged
+	def child(self, row):
 		assert isinstance(row, int), 'Argument must be int'
 		if row < 0: # ModelTest
 			# Return empty index when called with negative numbers.
@@ -142,7 +150,11 @@ class TreeItem(object):
 			return QtCore.QModelIndex()
 
 		if row >= len(self.childItems):
-			raise ModelFuckFail('row >= len(self.childItems)')
+			if _DIE_ON_EXCEPTIONS:
+				raise ModelFuckFail('row >= len(self.childItems)')
+			else:
+				print("ModelFuckFail: row >= len(self.childItems)")
+				return QtCore.QModelIndex()
 		return self.childItems[row]
 
 	def lastChild(self): # new
@@ -162,20 +174,16 @@ class TreeItem(object):
 				return self.parentItem.childItems.index(self)
 			except ValueError:
 				# --------------------------------------------------------------
-				if qshot.DEV:
-					try:
-						self.parentItem.childItems.index(self)
-					except:
-						pass
+				##if qshot.DEV:
+				##	try:
+				##		self.parentItem.childItems.index(self)
+				##	except:
+				##		pass
 				if qgrid_config.PRINT_MODEL_ERRORS:
 					print("""
   model.childNumber() # BUG 3873874
-  parent: %s
-  parent.children: %s
-  self: %s""" % (self.parentItem, self.parentItem.childItems, self))
+  parent: %s, parent.children: %s, self: %s""" % (self.parentItem, self.parentItem.childItems, self))
 				return 0
-				# --------------------------------------------------------------
-		return 0
 
 	def columnCount(self):
 		return len(self.itemData)
@@ -189,8 +197,13 @@ class TreeItem(object):
 			Please contact the application's support team for more information.
 
 			"""
-			raise ModelFuckFail('Rectum')
-		return self.parentItem # QtGrid fuckfail
+			msg = 'TreeItem has no parent'
+			if _DIE_ON_EXCEPTIONS:
+				raise ModelFuckFail(msg)
+			else:
+				print('ModelFuckFail -' + msg)
+				return None
+		return self.parentItem
 
 	def setParent(self, item):
 		if not item:
@@ -248,12 +261,11 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 		if role == Qt.DisplayRole:
 			if secretArgument != 'DisplayRole':
-				qshot.RAISE_HELL('wrong role', ModelFuckFail)
+				qshot.RAISE_HELL('Wrong role (secret argument)',
+				                 _DIE_ON_RAISE_HELL, ModelFuckFail, True)
 		elif role != Qt.ToolTipRole:
-			qshot.RAISE_HELL('wrong role', ModelFuckFail)
-
-		if not index.isValid():
-			return None
+			qshot.RAISE_HELL('Wrong role',
+			                 _DIE_ON_RAISE_HELL, ModelFuckFail, True)
 
 		if not index.isValid():
 			return None
@@ -263,18 +275,19 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			# Qt -1 is not the same as Python -1
 			# Is this ever reached?
 			if not qgrid_config.MODELTEST:
-				qshot.RAISE_HELL('TreeItem.data() got colNum %i' % colNum, ModelFuckFail)
+				qshot.RAISE_HELL('TreeItem.data() got colNum %i' % colNum,
+				                 _DIE_ON_EXCEPTIONS, ModelFuckFail)
 			return None
 
 		#-----------------------------------------------------------------------
 		# Avoid thousands of calls to self.getItem
-		##item = self.getItem(index) # qt
-		if index.isValid():
-			item = index.internalPointer()
-			if not item:
-				item = self.rootItem
-		else:
-			item = self.rootItem
+		##if index.isValid():
+		##	item = index.internalPointer()
+		##	if not item:
+		##		item = self.rootItem
+		##else:
+		##	item = self.rootItem
+		item = self.getItem(index, 'Model.data')
 		#-----------------------------------------------------------------------
 
 		if item.isGroupingRow:
@@ -292,7 +305,8 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 		elif role == Qt.ToolTipRole:
 			if 'tooltip' in colConfigX.setters:
-				qshot.RAISE_HELL("'tooltip' in colConfigX.setters")
+				qshot.RAISE_HELL("'tooltip' in colConfigX.setters",
+				                 _DIE_ON_RAISE_HELL, ModelFuckFail, True)
 			elif colConfigX.setters.get('toolTipSetter2019'):
 				return colConfigX.setters['toolTipSetter2019'](item, colConfigX, rowDataX, cellDataX)
 			elif hasattr(colConfigX, 'toolTipSetter2019'):
@@ -307,7 +321,11 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			return
 		item = index.internalPointer()
 		if item.isGroupingRow:
-			raise ModelFuckFail('Cant set data on no group')
+			if _DIE_ON_EXCEPTIONS:
+				raise ModelFuckFail("Can't set data on group rows")
+			else:
+				print("ModelFuckFail - Can't set data on group rows")
+				return
 
 		rowObjectX = item.rowObject
 		rowDataX = rowObjectX._rowSourceData18
@@ -436,12 +454,27 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			2019-05-13 (beta 48):
 			childItem is <class 'PyQt4.QtGui.QColor'> - not instance of TreeItem
 			"""
-			raise ModelFuckFail("QtGrid fail (%s): childItem is %s" % (qshot.EXECUTABLE, type(childItem)))
+			msg = ("QtGrid fail (%s): childItem is %s" % (qshot.EXECUTABLE, type(childItem)))
+			if _DIE_ON_EXCEPTIONS:
+				childItem = self.getItem(index, 'parent')
+				raise ModelFuckFail(msg)
+			else:
+				print('ModelFuckFail - '+msg)
+				self.getItem(index, 'parent')
+				return QtCore.QModelIndex()
+		# ----------------------------------------------------------------------
 
 		if 'rootItem' not in self.__dict__:
 			# 2019-07-04 - First seen: 36 days ago Last seen: 4 hours ago Occurrences: 898
-			raise ModelFuckFail("QtGrid fail (%s): 'TreeModel' object"
-			                    " has no attribute 'rootItem'" % qshot.EXECUTABLE)
+			msg = ("QtGrid fail (%s): 'TreeModel' object"
+			       " has no attribute 'rootItem'" % qshot.EXECUTABLE)
+			if _DIE_ON_EXCEPTIONS:
+				raise ModelFuckFail(msg)
+			else:
+				print('ModelFuckFail - '+msg)
+				self.getItem(index, 'parent')
+				return QtCore.QModelIndex()
+		# ----------------------------------------------------------------------
 
 		parentItem = childItem.parent()
 		if parentItem == self.rootItem:
@@ -449,13 +482,17 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			# QModelIndex (or did I mean *valid*?)
 			return QtCore.QModelIndex()
 
-		if not parentItem:
-			if qsconfig.debug2.printInvalidParentItem and not qgrid_config.MODELTEST:
-				qshot.RAISE_HELL('_TreeModelCore.parent() - invalid parentItem', ModelFuckFail)
-
 		if parentItem is None:
+			##	if qsconfig.debug2.printInvalidParentItem and not qgrid_config.MODELTEST:
+			##		qshot.RAISE_HELL('_TreeModelCore.parent() - invalid parentItem', _DIE_ON_RAISE_HELL, ModelFuckFail, True)
 			# Maya fail - https://github.com/qvistenanimation/qshot/issues/93
-			raise ModelFuckFail('parentItem is None')
+			msg = 'parentItem is None'
+			if _DIE_ON_EXCEPTIONS:
+				raise ModelFuckFail(msg)
+			else:
+				parentItem = childItem.parent()
+				print('ModelFuckFail - '+msg)
+
 		return self.createIndex(parentItem.childNumber(), 0, parentItem)
 	"""
 	if _UGLY_OLD_GETITEM_METHOD:
@@ -503,7 +540,11 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 				FUCK - got...
 				2019-07-07: <class 'sqlalchemy.sql.annotation.AnnotatedSelect'>
 				"""
-				raise ModelFuckFail("QtGrid fail (%s): item is %s" % (qshot.EXECUTABLE, type(item)))
+				msg = ("item is %s (%s)" % (type(item), qshot.EXECUTABLE))
+				if _DIE_ON_EXCEPTIONS:
+					raise ModelFuckFail(msg)
+				else:
+					print(msg)
 			return item
 
 	def rowCount(self, parent=QtCore.QModelIndex()):
@@ -558,8 +599,6 @@ class TreeModel(_TreeModelCore):
 	def _initModel(self, columns, data, caller=''):
 		'''Rebuilds the model (self.rootItem and its children) when the grouping changes'''
 		self._log.debug('')
-		caller += 'Mod._initModel > '
-
 		self.DATA = data
 		self.COLUMNS = columns
 
@@ -568,7 +607,7 @@ class TreeModel(_TreeModelCore):
 			self.PREVIOUS_GOT_ITEMS2 = []
 		self.rootItem = RootItem(headers, root=True,
 		                         caller='TreeModel._initModel') # move down to store
-		self.setupModelData(caller)
+		self.setupModelData(caller+'Mod._initModel > ')
 
 	def clear(self, emitLayoutChanged=True):
 		# this probably doesnt solve the crash problem
@@ -578,14 +617,13 @@ class TreeModel(_TreeModelCore):
 		self.layoutChanged.emit()
 
 	def setGrouping(self, grouping, caller=''):
-		caller += 'Mod.setGrouping > '
 		# clear all existing data from model before grouping (stupid)
 		self.clear(emitLayoutChanged=False)
 
 		self.modelGroupBy2 = grouping
 ##		if self.savedSettings.grouping() and grouping:
 ##			assert self.savedSettings.grouping() == grouping
-		self.setupModelData()
+		self.setupModelData(caller+'Mod.setGrouping > ')
 ## DONT SORT
 ##- 		sort = self.modelSortConfig
 ##- 		try:
@@ -595,12 +633,8 @@ class TreeModel(_TreeModelCore):
 
 
 	##@_timing.model_timing
-	def setupModelData(self, caller=''):
-		self._log.debug('')
-		caller += 'Mod.setupModelData > '
-		##headers = self.COLUMNS.getColumnNames()
-		##self.rootItem = RootItem(headers, root=True, caller='TreeModel.setupModelData') # move down to store?
-
+	def setupModelData(self, caller):
+		self._log.debug('setupModelData called by '+caller)
 		import store2 # avoid circular
 		self.store = store2.GroupingStore(self.DATA, self.rootItem,
 		                                  self.modelGroupBy2, self.COLUMNS,
@@ -613,6 +647,7 @@ class TreeModel(_TreeModelCore):
 
 		elif qgrid_config.MODELTEST:
 			self._runModelTest()
+
 	def setSortConfig(self, key, value):
 		self.modelSortConfig[key] = value
 
@@ -625,7 +660,9 @@ class TreeModel(_TreeModelCore):
 			# model not ready yet
 			return
 		if _initial_sort and self._initial_sort_done:
-			raise ModelFuckFail('Can only call model.sort() with _initial_sort=True once')
+			qshot.RAISE_HELL('Can only call model.sort() with _initial_sort=True once',
+				                 _DIE_ON_RAISE_HELL, ModelFuckFail, True)
+			return
 
 		self._log.debug('TreeModel.sort - %s, %s' % (numcol, order))
 
