@@ -6,6 +6,12 @@ except ImportError:
 	import opentimelineio as otio
 
 from  opentimelineio import adapters, schema, opentime
+try:
+	import qshot
+except ImportError:
+	import sys
+	sys.path.append(r'C:\qvisten_pipeline\qshot-dev')
+
 #from  opentimelineio. import adapters, schema
 #timeline = adapters.read_from_file(r"N:\sabeltann\editorial\qshot_import\q000.0_v001\q000.0.edl")
 #timeline
@@ -26,44 +32,49 @@ def make_clips(track, cuts):
 			    opentime.RationalTime(start, FPS),
 			    opentime.RationalTime(end-start+1, FPS)
 			)
-		media = schema.ExternalReference(media)
+		media = schema.ExternalReference(media, 
+		                                 available_range=source_range)
 
 		clip = schema.Clip(name=name, media_reference=media, source_range=timerange2)
 		track.append(clip)
 
-timeline = schema.Timeline(name='My "/movie/animatic1.mov"')
+timeline = schema.Timeline(name='boig')
 
-##track1 = schema.Track(name='Track1')
-##timeline.tracks.append(track1)
-##
-##track2 = schema.Track(name='Track2')
-##timeline.tracks.append(track2)
+track1 = schema.Track(name='Track1')
+timeline.tracks.append(track1)
 
+track2 = schema.Track(name='Track2')
+timeline.tracks.append(track2)
 
-from qshot.sql.model import Playlist, PlayItem
-playlists = Playlist.find(Playlist.projectname=='qshot_test_project',
-                          joinedload=['playitems'])
-PlayItem.find(PlayItem.projectname=='qshot_test_project',
-              joinedload=['version'])
+shotlist2 = (
+    ('s1', 1, 95,    "/movie/animatic2.mov"),
+    ('s2', 96, 205,  "/movie/animatic2.mov"),
+    ('s3', 206, 300, "/movie/animatic2.mov"))
+make_clips(track1, shotlist2)
+make_clips(track2, shotlist2)
 
-for playlist in playlists:
-	track = schema.Track(name=playlist.code)
-	timeline.tracks.append(track)
+for clip in timeline.each_clip():
+	print clip
 
-	shotlist = []
-	for it in playlist.playitems:
-		isinstance(it, PlayItem)
-		shotlist.append((it.shotname, it.source_in, it.source_out, it.version.pathXX()))
-	make_clips(track, shotlist)
-
-##shotlist2 = (
-##    ('s1', 1, 95,    "/movie/animatic2.mov"),
-##    ('s2', 96, 205,  "/movie/animatic2.mov"),
-##    ('s3', 206, 300, "/movie/animatic2.mov"))
-##make_clips(track2, shotlist2)
-##
-##for clip in timeline.each_clip():
-##	print clip
+adapters.write_to_file(timeline, "something.otio")
+adapters.write_to_file(timeline, "something.xml")
 
 import gui
 gui.main(timeline)
+
+timeline.range_of_child
+#from qshot.sql.model import Cutlist, CutItem
+#Cutlists = Cutlist.find(Cutlist.projectname=='qshot_test_project',
+                          #joinedload=['cut_items'])
+#CutItem.find(CutItem.projectname=='qshot_test_project',
+              #joinedload=['version'])
+
+#for Cutlist in Cutlists:
+	#track = schema.Track(name=Cutlist.code)
+	#timeline.tracks.append(track)
+
+	#shotlist = []
+	#for it in Cutlist.playitems:
+		#isinstance(it, PlayItem)
+		#shotlist.append((it.shotname, it.source_in, it.source_out, it.version.pathXX()))
+	#make_clips(track, shotlist)
