@@ -253,7 +253,7 @@ def addStdoutHandler(logger=None, format_template=FORMATTING_TEMPLATE):
 def addFileHandler(logger=None, logfile='',
                    format_template=FORMATTING_TEMPLATE):
 	logger = logger or QSHOT_LOGGER
-
+	logfile.parent.mkdir()
 	handler = logging.FileHandler(logfile)
 	formatter = logging.Formatter(format_template)
 	handler.setFormatter(formatter)

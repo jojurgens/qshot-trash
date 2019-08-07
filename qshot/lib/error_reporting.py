@@ -3,6 +3,11 @@ import warnings
 import traceback
 # ophWERgaa0jbbWqt4lv83
 
+# FIXME:
+# `qshot.core.support.ErrorLogger` and
+# `qshot.lib.error_reporting.ErrorLogging`
+# are fairly identical. Don't think qshot.lib.error_reporting is used much, except by @catch_errors
+
 _ROLLBAR_ACCESS_TOKEN = {
 	    'qshot': 'f976dc84a1d047af9051fe37d5dbaf1f',
 	    'qscripts': 'ac72ab5a436641f5bca72d850699fdfb'

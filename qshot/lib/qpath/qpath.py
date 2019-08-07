@@ -123,8 +123,7 @@ class PathStr(_base):
 		elif args in [(), ('',), (None,), ([],)]:
 			return _base.__new__(class_, '')
 
-		args = list(args)
-
+		args = [x for x in args if x]
 		for i, arg in enumerate(args):
 			if (i > 0 and isinstance(arg, basestring)
 			    and (arg.startswith('\\') or arg.startswith('/'))):
@@ -151,7 +150,10 @@ class PathStr(_base):
 
 		# normalize path
 		# Todo: Speedtest this
-		newpath = os_path.join(*args)
+		if len(args)==1:
+			newpath = args[0]
+		else:
+			newpath = os_path.join(*args)
 
 		# backslashes - the worst idea in computer history (next to case sensitivity, but that's just my opinion)
 		if backslash is None and class_.BACKSLASH is False:

@@ -78,10 +78,13 @@ def __do_some_import_stuff():
 	if QT_VERSION.startswith('PySide'):
 		if QT_VERSION=='PySide':
 			import PySide as _binding
+			__versiondata__ = {'binding_version': _binding.__version__,
+			                   'qt_version': _binding.QtCore.__version__}
 		else:
 			import PySide2 as _binding
-		__versiondata__ = {'binding_version': _binding.__version__,
-			               'qt_version': _binding.QtCore.__version__}
+			from PySide2 import QtCore
+			__versiondata__ = {'binding_version': _binding.__version__,
+			                   'qt_version': QtCore.__version__}
 	else:
 		if QT_VERSION=='PyQt5':
 			import PyQt5 as _binding
