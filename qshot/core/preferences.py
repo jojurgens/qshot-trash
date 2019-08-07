@@ -341,8 +341,11 @@ class QtSettings(object):
 				try:
 					value = self._qsettings.value(k)
 					self._saved_settings[k] = value
-				except TypeError:
-					self._app.report_message("app.preferences: QVariant %s" % k, level='error')
+				except TypeError as err:
+					msg = "app.preferences: QVariant %s" % k
+					if qshot.DEV:
+						raise TypeError(msg)
+					self._app.report_message(msg, level='error')
 
 		if not self._saved_settings:
 			self._saved_settings = {}

@@ -7,8 +7,26 @@ The pipeline that ate Tokyo
 3.0 beta 48/49
 ================
 
-* **3.0-beta49L**
-  * TaskStatus
+* **3.0-beta49L** 2019-08-07
+* Knerten vfx/render tasks
+* submit_cache_dialog.ui was missing
+* version_path: Avoid silliness when both root and path are complete filepaths. If so, path wins
+* qpath: Ignore empty args when constructing path
+* reven & nissen task config
+* Raising 'GuiConfig: Corrupt QSettings' exceptions
+* Raising 'QGrid fuckfail' exceptions
+* copyPythonDict command in menus; better copy names command
+
+* **3.0-beta49n** 2019-07-04
+ - Open cloud folders (cache, vfx)
+ - Added tags to Sequence - override status on seqs by setting tag 'final' on seqs
+ - Skip purged filter on Versions subtab
+ - Less aggressive checking for 'remain' rounding errors - was confusing to users
+ - Double checked goddamn Michelle tasks
+ - Simpflified TaskSummaryDelegate timing - removed pretty much all of it
+
+* **3.0-beta49L** 2019-07-01
+  - TaskStatus
     - TaskStatus cleaning (copied from dev)...
     - Type checking - fixed error with Status/Steps objects as dict keys vs strings
     - Summary_status dict must have string entries, not Status objects
@@ -16,24 +34,17 @@ The pipeline that ate Tokyo
     - Just hide silly old detailsPanel
     - shot_status.py cleaning
     - Knerten5 fixes
-  * Activity panel
+  - Activity panel
     - Show on more pages; show VLC only on Shot and Movie pages
     - Made `activity_html` a class; general cleanup (from dev branch)
-  * Group Summaries - show for anim_days (knerten), cut_duration, second, edit summary, etc
-  * Mega cleanup task_summary tooltip
-  * Added priority column to Renderjob table
-  * Push priorities from seq to shot and shot/task separately-
-  * model.flags() returns Qt.NoItemFlags - not 0 - when not index.isValid()
-  * Pass kwargs to h.subprocess > Popen
-  * Fix QRC icons - get path from the resource itself for status icons
-  * Use project's fps when calculating anim_days
-  * Cleanup debug logs location/naming
-  * Report QSettings pickle errors
-  * Init errorlogger BEFORE preferences - in case pickling QSettings fails
-  * Use 1 decimal only when checking for bid mismatch in Task Summary
-
-
-
+  - Group Summaries - show for anim_days (knerten), cut_duration, second, edit summary, etc
+- Mega cleanup task_summary tooltip
+- Added priority column to Renderjob table
+- Push priorities from seq to shot and shot/task separately-
+- model.flags() returns Qt.NoItemFlags - not 0 - when not index.isValid()
+- Pass kwargs to h.subprocess > Popen
+- Fix QRC icons - get path from the resource itself for status icons
+- Use project's fps when calculating anim_days
 
 * **3.0-beta49k**  2019-06-20/25
   - Don't refuse to create files if task doesn't exist

@@ -23,18 +23,9 @@ from qshot.qgrid2.delegates.delegates_base import TIMING
 
 import qshot.loggers2
 _LOGNAME = qshot.loggers2.getLogName(__file__)
+
 import qshot._timing
-
-
-if qshot._timing.OPTIONS['tx-task_summary']:
-	_TIMING = qshot._timing.MAIN_TIMING['tx-task_summary']
-else:
-	_TIMING = False
-
-if qshot._timing.OPTIONS['tx_delegates-getColor']:
-	TIMING_COLOR = qshot._timing.MAIN_TIMING['tx-tasksummary-getColor']
-else:
-	TIMING_COLOR = False
+_TIMING = qshot._timing.MAIN_TIMING['tx-task_summary']
 
 THIS_WEEK = timedate.get_days_in_week()
 NEXT_WEEK = timedate.get_days_in_week(offset=1)
@@ -42,7 +33,7 @@ DONT_CREATE_IF_NO_TASK = False
 
 TASK_DISPLAY = {
     'show_all_tasks': False,
-    'paint_id_on_empty_tasks': True,
+    'paint_id_on_empty_tasks': qshot.DEV,
     'show_assigned_waiting': False,
     'show_unassigned_waiting': False,
     'show_assigned_omit': False,
@@ -99,8 +90,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 	def paint(self, painter, option, index):
 		'''Paints an icon on the left of the text'''
 		r = option.rect
-		if _TIMING:
-			tm_total = tm1 = time.time()
+		tm_total = tm1 = time.time()
 
 		item, colConfig, rowSourceData, cellDataX = self.getCellDataX(index)
 		task = cellDataX['value']
@@ -116,46 +106,21 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			self.paintEmptyCell(painter, option, index, colConfig, r)
 			return
 
-		if _TIMING:
-			_TIMING['paint-1a getCellData'] += (time.time()-tm1)
-			tm1 = time.time()
-
 		if not task:
 			self.paintEmptyCell(painter, option, index, colConfig, r)
 			return
 
-		entity_type = rowSourceData['entity_type']
-		if _TIMING:
-			_TIMING['paint-1b setCellData'] += time.time()-tm1
-			tm1 = time.time()
-
-			_TIMING['paint-1c'] += time.time()-tm1
-			tm1 = time.time()
-
 		self.paintBackground(painter, option, index, colConfig)
-
-		if _TIMING:
-			_TIMING['paint-2 paintBackground'] += time.time()-tm1
-			tm1 = time.time()
-
 		if self._paint_id_on_empty_tasks(task, painter, r, TEXTCOLORS):
 			return
 
 		self._paintStatusIcon(cellDataX['pixmap'], r, option, painter)
-
-		if _TIMING:
-			_TIMING['paint-3b statusIcon'] += time.time()-tm1
-			tm1 = time.time()
 
 		painter.setPen(TEXTCOLORS['text'])
 		name_offset = 18
 		notes_new_line = 1230
 		bold = False
 		scheme = 'default'
-
-		if _TIMING:
-			_TIMING['paint-4'] += time.time()-tm1
-			tm1 = time.time()
 
 		# ---------------------------------------------------------------------
 		# PAINT USERNAME
@@ -166,46 +131,30 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			if bold: # restore none-bold font
 				font = QtGui.QFont()
 				painter.setFont(font)
-			if _TIMING:
-				_TIMING['paint-7'] += time.time()-tm1
 
 		# PAINT DAYS (bid, adjust, etc)
 		if (TASK_DISPLAY['always_show_days']
 		    or status not in ('wtg', 'omt', '', None)):
 			self._paintDays(painter, option, task, r, TEXTCOLORS)
 
-		if _TIMING:
-			tm1 = time.time()
-
 		self.drawGrid(painter, option, index, colConfig)
-
-		if _TIMING:
-			_TIMING['paint-8 grid'] += time.time()-tm1
-			tm1 = time.time()
 
 		if task['note_count']:
 			self._paint_notes_icon(task, r, notes_new_line, option, painter)
-		if _TIMING:
-			_TIMING['paint-9 notesIcon'] += time.time()-tm1
-
-		tm1 = time.time()
-		if _TIMING:
-			_TIMING['paint_total'] += time.time()-tm_total
 
 	def paintEmptyCell(self, painter, option, index, columnConfig, r):
 		fontColor, backgroundColor = self.getColors2019(painter, option, index, columnConfig)
 		painter.fillRect(option.rect, backgroundColor)
 
 		showNone = any([qshot.USERNAME.startswith(x)
-		                for x in ['jo','martin','fredrik','georg','sylvia']])
+		                for x in ['jo','martin','fredrik','arnfinn','georg','carl','sylvia']])
 		if PAINT_EMPTY and showNone:
 			painter.setPen(self.textColors['sillyGeorg'])
 			painter.drawText(r.x() + 5,
 		                     r.y() + 2,
 		                     r.width() - 30,
 		                     r.height() - 2,
-		                     Qt.AlignLeft | Qt.AlignTop,
-		                     'None')
+		                     Qt.AlignLeft|Qt.AlignTop, 'No Task')
 		self.drawGrid(painter, option, index, columnConfig)
 
 	def _paintStatusIcon(self, pixmap, r, option, painter):
@@ -239,7 +188,7 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 								 '2/'+str(task['note_count'])+' notes')
 
 	def _paint_id_on_empty_tasks(self, task, painter, r, TEXTCOLORS):
-		if CONFIG.IS_DEV:
+		if qshot.DEV:
 			has_data = False
 			for k in ('start_date', 'due_date',
 					  'usernames', 'status', 'worked'):
@@ -250,16 +199,10 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			if not has_data:
 				if TASK_DISPLAY['paint_id_on_empty_tasks']:
 					painter.setPen(TEXTCOLORS['darkGreenPen'])
-					painter.drawText(r.x() + 5,
-				                     r.y() + 2,
-				                     r.width() - 30,
-				                     r.height() - 2,
-				                     Qt.AlignLeft | Qt.AlignTop,
-				                     str(task['id']))
+					painter.drawText(r.x()+5, r.y()+2, r.width()-30, r.height()-2,
+				                     Qt.AlignLeft|Qt.AlignTop, str(task['id']))
 
 	def _paintUserName(self, status, TEXTCOLORS, painter, due, task, r, name_offset, notes_new_line):
-		if _TIMING:
-			_tm = time.time()
 		bold = False
 		if status in ('fin','omt'):
 			painter.setPen(TEXTCOLORS['grey'])
@@ -281,30 +224,23 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 				bold = True
 				painter.setPen(TEXTCOLORS['text'])
 
-		if _TIMING:
-			_TIMING['paint-5'] += time.time()-_tm
-			_tm = time.time()
-
 		has_notes = True if task['note_count'] else False
+
 		h = r.height()
-		if task['step'] == 'shoot'\
-	       and task['usernames']\
-	       and h > 30:
+		if task['step'] == 'shoot' and task['usernames'] and h > 30:
 			# on Shoot tasks, draw animator and dop on separate lines
 			splat = task['usernames'].split(', ')
 			painter.drawText(r.x() + name_offset,
 		                     r.y() + 2,
 		                     r.width() - [2,30][has_notes],
 		                     r.y() + 20,
-		                     Qt.AlignLeft | Qt.AlignTop,
-		                     splat[0])
+		                     Qt.AlignLeft|Qt.AlignTop, splat[0])
 			if len(splat)>1:
 				painter.drawText(r.x() + name_offset,
 			                     r.y() + 22,
 			                     r.width() - 2,
 			                     r.y() + 40,
-			                     Qt.AlignLeft | Qt.AlignTop,
-			                     splat[1])
+			                     Qt.AlignLeft|Qt.AlignTop, splat[1])
 		else:
 			_x = r.x() + name_offset
 			_y = r.y() + 2
@@ -313,111 +249,84 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 			if h < notes_new_line and has_notes:
 				_w = r.width() - 30
 			painter.drawText(_x, _y, _w, _h,
-		                     Qt.AlignLeft | Qt.AlignTop, task['usernames'])
-
-		if _TIMING:
-			_TIMING['paint-6 username'] += time.time()-_tm
+		                     Qt.AlignLeft|Qt.AlignTop, task['usernames'])
 		return bold
 
 	def _paintDays(self, painter, option, task, r, TEXTCOLORS):
-		if _TIMING:
-			tm = time.time()
-		#fontColor = QtGui.QColor(150,150,150)
 		pen = TEXTCOLORS['daysRemainingPen']
 		keys = ('bid_days','days_adjust','worked','remaining')
-		if qshot._SYLVIAS_HACK:
-			keys.append('bid2')
+		##if qshot._SYLVIAS_HACK:
+		##	keys.append('bid2')
 		for k in keys:
 			if task[k] is None:
 				task[k] = 0
 
 		WHERE = 0 # debug
-		if not qshot._SYLVIAS_HACK:
-			BID, ADJUST, WORKED = task['bid_days'], task['days_adjust'], task['worked']
-			REMAIN = task['remaining']
-			WHERE = 1
-		else:
-			if qshot._REAL_BID:
-				BID, ADJUST, WORKED = task['bid_days'], task['days_adjust'], task['worked']
-				REMAIN = task['remaining']
-				WHERE = 2
-			else:
-				BID, ADJUST, WORKED = (task['bid2'] or task['bid_days'],
-					                   task['days_adjust'] or 0,
-					                   task['worked'] or 0)
-				REMAIN = BID + ADJUST - WORKED
-				WHERE = 3
+		##if not qshot._SYLVIAS_HACK:
+		BID, ADJUST, WORKED = task['bid_days'], task['days_adjust'], task['worked']
+		REMAIN = task['remaining']
+		WHERE = 1
+		##else:
+		##	if qshot._REAL_BID:
+		##		BID, ADJUST, WORKED = task['bid_days'], task['days_adjust'], task['worked']
+		##		REMAIN = task['remaining']
+		##		WHERE = 2
+		##	else:
+		##		BID, ADJUST, WORKED = (task['bid2'] or task['bid_days'],
+		##			                   task['days_adjust'] or 0,
+		##			                   task['worked'] or 0)
+		##		REMAIN = BID + ADJUST - WORKED
+		##		WHERE = 3
 		#if BID + ADJUST != REMAIN:
 		#	print task['code'], 'remain', REMAIN, BID + ADJUST
 
-		NEW_TASK_STYLE = True
-		more_text = ''
-		text2 = ''
-		def number(value, suffix='', prefix=''):
-			if ('{0:.1f}'.format(value)).endswith('.0'):
-				text = str(int(value))
+		##def number(value, suffix='', prefix=''):
+		##	if ('{0:.1f}'.format(value)).endswith('.0'):
+		##		text = str(int(value))
+		##	else:
+		##		text = '{0:.1f}'.format(value)
+		##		if value < 10:
+		##			text = '{0:.1f}'.format(value)
+		##		else:
+		##			text = str(int(value))
+		##	return text + suffix
+
+		bid_text = ''
+		if BID:
+			bid_text += 'Bid: {0:.1f}'.format(BID)
+		else:
+			BID = 0
+		if ADJUST:
+			bid_text += '\nAdjust: {0:.1f}'.format(ADJUST)
+		else:
+			ADJUST = 0
+		if WORKED:
+			bid_text += '\nWork: {0:.1f}'.format(WORKED)
+		else:
+			WORKED = 0
+
+		REMAIN_ERROR = False
+		if BID and WORKED:
+			result = BID + ADJUST - WORKED # oops
+			stupid_decimals = round(result, 2) - round(REMAIN, 2)
+			if stupid_decimals > 0.1 or stupid_decimals < -0.1:
+				REMAIN_ERROR = True
+				taskname = task['code'],task['id']
+				print("remain mismatch: bid:{BID:.1f} + adj:{ADJUST:.1f} - wor:{WORKED:.1f} = {result} (db: {REMAIN}) on {taskname}".format(**locals()))
+				bid_text = 'ERROR: %s/%s' % (round(result, 1), round(REMAIN, 1))
 			else:
-				text = '{0:.1f}'.format(value)
-				if value < 10:
-					text = '{0:.1f}'.format(value)
+				if result > 0:
+					bid_text += '\nResult: +{0:.1f}'.format(REMAIN)
 				else:
-					text = str(int(value))
-			return text + suffix
+					bid_text += '\nResult: {0:.1f}'.format(REMAIN)
 
-
-
-		if 1:
-			bid_text = ''
-			if BID:
-				bid_text += 'Bid: {0:.1f}'.format(BID)
+		if REMAIN_ERROR:
+			pen =  TEXTCOLORS['errorPen']
+		elif REMAIN < 0:
+			if task['status'] in ('apr','wish','fin'):
+				pen = TEXTCOLORS['overdueFinalPen']
 			else:
-				BID = 0
-			if ADJUST:
-				bid_text += '\nAdjust: {0:.1f}'.format(ADJUST)
-			else:
-				ADJUST = 0
-			if WORKED:
-				bid_text += '\nWork: {0:.1f}'.format(WORKED)
-			else:
-				WORKED = 0
-
-			#
-			#if BID and WORKED:
-			#	result = BID + ADJUST - WORKED # oops
-			#	if round(result, 1) != round(REMAIN, 1):
-			#		REMAIN_ERROR = True
-			#		taskname = task['code'],task['id']
-			#		print("remain mismatch: bid:{BID:.1f} + adj:{ADJUST:.1f} - wor:{WORKED:.1f} = {result} (db: {REMAIN}) on {taskname}".format(**locals()))
-			#		bid_text = 'ERROR: %s/%s' % (round(result, 1), round(REMAIN, 1))
-			#	else:
-			#		if result > 0:
-			#			bid_text += '\nResult: +{0:.1f}'.format(result)
-			#		else:
-			#			bid_text += '\nResult: {0:.1f}'.format(result)
-            #
-
-			REMAIN_ERROR = False
-			if BID and WORKED:
-				result = BID + ADJUST - WORKED # oops
-				stupid_decimals = round(result, 2) - round(REMAIN, 2)
-				if stupid_decimals > 0.1 or stupid_decimals < -0.1:
-					REMAIN_ERROR = True
-					taskname = task['code'],task['id']
-					print("remain mismatch: bid:{BID:.1f} + adj:{ADJUST:.1f} - wor:{WORKED:.1f} = {result} (db: {REMAIN}) on {taskname}".format(**locals()))
-					bid_text = 'ERROR: %s/%s' % (round(result, 1), round(REMAIN, 1))
-				else:
-					if result > 0:
-						bid_text += '\nResult: +{0:.1f}'.format(REMAIN)
-					else:
-						bid_text += '\nResult: {0:.1f}'.format(REMAIN)
-
-			if REMAIN_ERROR:
-				pen =  TEXTCOLORS['errorPen']
-			elif REMAIN < 0:
-				if task['status'] in ('apr','wish','fin'):
-					pen = TEXTCOLORS['overdueFinalPen']
-				else:
-					pen = TEXTCOLORS['overduePen']
+				pen = TEXTCOLORS['overduePen']
 
 		painter.setPen(pen)
 
@@ -427,12 +336,8 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 	                     r.width() - 6,
 	                     r.height() - 18,
 	                     Qt.AlignLeft|Qt.AlignTop, bid_text)
-		if _TIMING:
-			_TIMING['paint_days_remaining'] += time.time()-tm
 
 	def _paintDates(self, painter, option, index, r, step, status, due, data=None):
-		if _TIMING:
-			tm = time.time()
 		if due:
 			datestr = qgrid.formatters.date_dataSetter(due)
 		else:
@@ -482,15 +387,11 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		fontColor = QtGui.QColor(*date_color)
 		painter.setPen(fontColor.toRgb())
 
-		##painter.drawPixmap((r.x()+5),
-		##	               option.rect.y()+line_height+2, icon.getQPixmap())
-
-		painter.drawText(r.x()+2, r.y() + line_height, r.width() - 1, r.height() - 2,
-				         Qt.AlignLeft | Qt.AlignTop, datestr)
-
-		if _TIMING:
-			_TIMING['paint_dates'] += time.time()-tm
-
+		painter.drawText(r.x() + 2,
+		                 r.y() + line_height,
+		                 r.width() - 1,
+		                 r.height() - 2,
+				         Qt.AlignLeft|Qt.AlignTop, datestr)
 
 
 	def createEditor(self, parent, option, index):
