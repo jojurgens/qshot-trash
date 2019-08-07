@@ -1,6 +1,9 @@
 # -*- coding: utf-8-*-
-from __future__ import division
-import os,sys
+from __future__ import division, print_function as _print_function
+
+import os
+import sys
+
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -40,7 +43,7 @@ SKIP_PROJECT_IDS = [int(e['id']) for e in db.execute('SELECT id FROM project WHE
 _TIMING = {}
 
 def PRINT(x):
-	print x
+	print(x)
 	sys.stdout.flush()
 
 _DEBUG_RAISE_ON_ALL = False
@@ -614,7 +617,7 @@ def note_set_links(projectname='', skip_projects=None,
 			# todo: check if task is already linked
 			# assumes one task per step
 			if print_:
-				print link_type, n.step, 'shots:', n.shots, 'assets:', n.assets
+				print(' '.join((link_type, n.step, 'shots:', n.shots, 'assets:', n.assets)))
 			if n.shots or n.assets:
 				_link_note_to_task(link_type, n, print_=print_)
 		elif print_:

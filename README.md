@@ -71,6 +71,17 @@ The pipeline that ate Tokyo
 
 3.0 beta 48/49
 ================
+
+* **3.0-beta49L** 2019-08-07
+* Knerten vfx/render tasks
+* submit_cache_dialog.ui was missing
+* version_path: Avoid silliness when both root and path are complete filepaths. If so, path wins
+* qpath: Ignore empty args when constructing path
+* reven & nissen task config
+* Raising 'GuiConfig: Corrupt QSettings' exceptions
+* Raising 'QGrid fuckfail' exceptions
+* copyPythonDict command in menus; better copy names command
+
 * **3.0-beta49n** 2019-07-04
  - Open cloud folders (cache, vfx)
  - Added tags to Sequence - override status on seqs by setting tag 'final' on seqs

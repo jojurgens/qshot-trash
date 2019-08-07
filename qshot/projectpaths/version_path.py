@@ -52,6 +52,10 @@ def get_path(version, fullres=False,
 	#		path = os.path.join(root, version['path_base'])
 	root = os.path.normpath(root).replace('\\', '/')
 	path = os.path.normpath(path).replace('\\', '/')
+
+	# Avoid silliness when both root and path are complete filepaths. If so, path wins
+	if path.startswith('//') or path[1]==':':
+		root = ''
 	if os.name=='nt':
 		# Enforce backslash with unc paths
 		if root.startswith('\\') or root.startswith('//'):

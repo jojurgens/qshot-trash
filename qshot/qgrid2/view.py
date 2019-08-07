@@ -282,7 +282,7 @@ class _DragDropMixin(QtCore.QObject):
 
 		selectedIndexes = self.getSelectedIndexes('_DragDropMixin._startDragging')
 		if indexAt.row() not in [x.row() for x in selectedIndexes]:
-			print 'SELECT DRAG ROW', indexAt.row()
+			print('SELECT DRAG ROW: ' % indexAt.row())
 			itemAt = indexAt.internalPointer()
 			if not itemAt:
 				self.stopDrag()
@@ -292,6 +292,9 @@ class _DragDropMixin(QtCore.QObject):
 		else:
 			indexes = self.getSelected()
 			slected = [x.sourcedata for x in indexes]
+
+		if not slected:
+			return
 
 		mimeData, pixmap = self._setMimeData(slected, indexAt)
 		if mimeData is None:
