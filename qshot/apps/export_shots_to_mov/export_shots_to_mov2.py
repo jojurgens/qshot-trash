@@ -4,14 +4,15 @@ import sys
 sys.stdout.flush()
 
 # ------------------------------------------------------------------------------
-# set sys.path
-import os,sys,imp,time
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
+if __name__=='__main__':
+	# set sys.path
+	import os, imp
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+	startup.startup()
+	del(imp, startup)
 # ------------------------------------------------------------------------------
 
 
@@ -230,9 +231,9 @@ ex.export_quicktime('{etyp}', {ent_ids},
 		uses the same code as what is used to decide which version is displayed in
 		QshotGui's shotlist"""
 		_get_rv_session(entity, output_dir,
-		                                 NEW, SAME, UPDATE, ACTIVITY,
-		                                 kwargs['playback_settings'],
-		                                 prpaths)
+		                NEW, SAME, UPDATE, ACTIVITY,
+		                kwargs['playback_settings'],
+		                prpaths)
 
 	# do submit to qube
 	did_what = []
@@ -373,7 +374,7 @@ def _get_rv_session(entity, output_dir,
 		max_height = MAX_SIZES[version.projectname][version.step][1]
 
 	cmd = session.get_command(outpath, max_width=max_width, max_height=max_height,
-	                          outfps=fps, env_vars=True)
+ 	                          outfps=fps, env_vars=True)
 
 	entry = {'version_code': version['code'],
 	         'version_id': version['id'],

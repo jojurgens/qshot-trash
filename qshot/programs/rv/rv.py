@@ -229,7 +229,6 @@ class PlayList(sdict):
 		args.update(kwargs)
 		args['executable'] = qenv.get_rv(local_first=False, rvio=True, version=32)
 
-
 		args['cineon_srgb'] = ('', ' -inlog -outsrgb ')['.dpx' in source.lower()]
 		if args['outgamma']:
 			args['outgamma'] = ' -outgamma %s ' % args['outgamma']
@@ -686,14 +685,15 @@ class PlayList(sdict):
 			output = output.parent / output.name
 
 		output = unicode(output)
-		if os.name=='nt':
-			output = output.replace('/', '\\')
-		if unc:
-			# todo: this is buried pretty deep, isnt't it?
-			output = util.to_unc(output)
+		#if os.name=='nt':
+		#	output = output.replace('/', '\\')
+		# FUCKING ugly UNC hack! Let's see if we can live without it!
+		##if unc:
+		##	# todo: this is buried pretty deep, isnt't it?
+		##	output = util.to_unc(output)
 
 		self.__debug("get_output > '%s'"%output)
-		return output
+		return output.replace('\\', '/') # too much hassle with backslash when embedding command in a Python string etc
 
 
 	def has_audio(self):
