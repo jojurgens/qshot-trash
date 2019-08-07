@@ -3,6 +3,8 @@
 import os, sys
 sys.path.append(r'C:\qvisten_pipeline\python')
 sys.path.insert(0, r'C:\qvisten_pipeline\qshot_testing\qshot-2.7')
+sys.path.append('C:\qvisten_pipeline\qshot')
+
 import qshot
 import requests
 import shutil
@@ -17,7 +19,7 @@ def main():
 		url =  c.selfie#'http://www.qvistenanimation.no/wp-content/uploads/gravity_forms/1-63443bee68883410d0f9250908c8e623/2018/02/20171027_133343.jpg'
 		outfile = r'S:\pipeline\qshot_storage2\misc\candidate_downloads\\'+os.path.basename(url)
 		if not os.path.exists(outfile):
-			print outfile
+			#print outfile
 			r = requests.get(url, stream=True)
 			if r.status_code == 200:
 				with open(outfile, 'wb') as f:

@@ -14,6 +14,8 @@ conda install -y -c conda-forge google-api-python-client
 
 
 import os, sys, time
+sys.path.append('C:\qvisten_pipeline\qshot')
+
 try:
     import pandas as pd
     import numpy as np
@@ -116,7 +118,7 @@ def map_columns(df):
                ('Nationality',                  'nationality'       ),
                ('Current City',                 'city'              ),
                ('Upload CV',                    'url_cv'            ),
-               ('Showreel',                     'url_showreel'      ),
+               ('Showreel / Portfolio',         'url_showreel'      ),
                ('Showreel-password',            'showreel_password' ),
                ('From when are you available for hire?', 'from_when'),
                ('Years of relevant experience', 'years_experience'  ),
@@ -198,6 +200,11 @@ def main(dry_run=False):
             raw_input('Press any key to save changes')
             Candidate.commit()
         print 'Saved %i new candidates' % len(new)
+		
+        message = "Imported ' + str(len(new))  + ' new candidates into qshot from website."
+        url = "https://chat.googleapis.com/v1/spaces/n0BaRAAAAAE/messages?key=AIzaSyDdI0hCZtE6vySjMm-WEfRq3CPzqKqqsHI&token=i9Cv8EqEF-jXLpUYCN8qbn85zVA6GspypE8X43zAdd8%3D"
+		
+        os.system('"C:\Python27\python.exe" "S:\pipeline\carl\qchat_bot\gchat_sendMsgToUrl.py" "' + message + '" "' + url + '"')
     else:
         print 'No new candidates'
     time.sleep(1)

@@ -68,7 +68,7 @@ class TaskFilters(QtGui.QWidget):
 		for step in self.steps:
 			if 'solan' in self.projectname and step in ('animatic', 'resize', 'denoise'):
 				continue # dbconfig
-			if 'sabeltann' in self.projectname and step in ('animatic', 'editorial', 'slap'):
+			if 'sabeltann' in self.projectname and step in ('animatic', 'editorial'):
 				continue # dbconfig
 			if self.projectname=='elias' and step == ('animatic'):
 				continue # dbconfig
