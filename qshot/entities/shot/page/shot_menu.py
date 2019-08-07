@@ -254,10 +254,10 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 			if slected[0]['projectname']=='sabeltann': # dbconfig
 				actions.extend([
 					('Anim Cache',       'outdir_cache_anim','', shotSelected),
-					('Anim Cache (cloud)','outdir_cache_anim_cloud','', shotSelected),
+					#('Anim Cache (cloud)','outdir_cache_anim_cloud','', shotSelected), # sabeltann hack
 					('Asset Sim',        'outdir_assetsim','', shotSelected),
 					('Vfx',              'outdir_vfx','', shotSelected),
-					('Vfx (cloud)',      'outdir_vfx_cloud','', shotSelected),
+					#('Vfx (cloud)',      'outdir_vfx_cloud','', shotSelected), # sabeltann hack
 					('Hair Sim',         'outdir_hairsim','', shotSelected),
 					('Render Output',    'output_render',   '', shotSelected),
 					('Comp Output',      'output_comp',     '', shotSelected)

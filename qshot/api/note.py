@@ -114,11 +114,13 @@ def create_note( subject        = '',
 	data = dict((k,v) for k,v in data.items() if v not in (None,''))
 	del(subject, content, author, status, closed, type)
 
-	# Set the note's code automatically to a sanitized version of the subject or
-	# content text
+	# Set the note's code automatically to a sanitized version of the subject or content text
 	# todo 2017-04: Maybe project/entity/date would be better?
-	code = (data.get('subject') and h.str_safe(data.get('subject'))
-	        or h.str_safe(data.get('content', 'note')))[:255]
+	if data.get('subject'):
+		code = h.str_safe(data['subject']
+	else:
+		code = h.str_safe(data.get('content') or 'note')
+	code = code[:255]
 
 	linked = dict(
 	    assets     = base.resolve_entities('Asset',     assets,     project),
