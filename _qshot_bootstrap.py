@@ -63,12 +63,15 @@ _IS_RV = 'rv' in _executable
 SCHEME = 'dark'
 _PLASTIQUE = True
 ERRORLOGGER = 'rollbar'
+
+
 del(_executable)
 # =============================================================================
 
-from _init_qt import  (QT_VERSION, ROOTDIR, _PYQT, _PYQT4, _PYQT5, _PYSIDE1,
-                       _PYSIDE2, _PYSIDE, _QT5, _AVOID_QT5_ERRORS)
-
+QT_VERSION = os.getenv('QSHOT_QT_VERSION', 'PyQt4')
+import _init_qt
+(QT_VERSION, _PYQT, _PYQT4, _PYQT5, _PYSIDE1, _PYSIDE2, _PYSIDE,
+ _QT5, _AVOID_QT5_ERRORS) = _init_qt.set_qt_globals(QT_VERSION)
 
 _BACKGROUND_IMPORTS = False
 def background_import():

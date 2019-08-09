@@ -437,7 +437,7 @@ def default_stylesheet(darkstyle=DARKSTYLE, reload_css=False, plastique=True):
 
 	if darkstyle:
 		try:
-			if qshot.QT_VERSION == 'PyQt5':
+			if qshot.qt._QT5 == 'PyQt5':
 				import qshot.qt.style.stylesheet.QDarkStyleSheet.pyqt5_style_rc
 			elif qshot.QT_VERSION == 'PySide':
 				import qshot.qt.style.stylesheet.QDarkStyleSheet.pyside_style_rc

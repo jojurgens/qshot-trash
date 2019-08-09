@@ -62,7 +62,7 @@ __all__ = ['BlockAppSignals', 'NoCrashThread',
 import os as _os, sys as _sys
 import logging as _logging
 import qshot as _qshot
-from _qshot_bootstrap import (QT_VERSION, ROOTDIR, _PYQT, _PYQT4, _PYQT5,
+from _qshot_bootstrap import (QT_VERSION, _PYQT, _PYQT4, _PYQT5,
                               _PYSIDE1, _PYSIDE2, _PYSIDE, _QT5, _AVOID_QT5_ERRORS)
 _LOG = _logging.getLogger('qshot.qt')
 
@@ -259,7 +259,7 @@ def isdeleted(widget):
 	if (not isinstance(widget, QtGui.QWidget)
 	    and '_SplashScreenDummy' not in str(widget)):
 		raise TypeError('%s not an instance of QWidget' % widget)
-	if _PYQT:
+	if _PYQT4 or _PYQT5:
 		return sipboken().isdeleted(widget)
 	else:
 		return not sipboken().isValid(widget)

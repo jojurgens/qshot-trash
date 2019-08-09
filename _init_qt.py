@@ -11,30 +11,27 @@ Nuke, Houdini etc. To force a different Qt version with standalone Python,
 set use a QSHOT_QT_VERSION environment variable.
 """
 from __future__ import print_function
-# setx QT_QPA_PLATFORM_PLUGIN_PATH   C:\Python27\Lib\site-packages\PySide2\plugins\platforms
+# setx QT_QPA_PLATFORM_PLUGIN_PATH=C:\Python27-PySide2-Jupyter\Library\plugins\platforms
 # conda install -c conda-forge pyside2
 #
 
 import os, sys, time
-DEFAULT_QT_VERSION = 'PySide2'
+_DEFAULT_QT_VERSION = 'PyQt4'
 _PRINT_TIMING = True
 
-def set_qt_globals():
+def set_qt_globals(qt_version):
 	"""
 	Chooses which version of Qt to use. The default is PyQt4, but this is
-	switched automatically to PySide when running in Rv, and PySide2 ins Maya,
+	switched automatically to PySide when running in Rv, and PySide2 in Maya,
 	Nuke, Houdini etc. To force a different Qt version with standalone Python,
-	set ``DEFAULT_QT_VERSION`` to 'PySide', 'PySide2' or 'PyQt5'
+	set ``_DEFAULT_QT_VERSION`` to 'PySide', 'PySide2' or 'PyQt5'
 	"""
 	import sys, time, os
-	rootdir = os.path.dirname(__file__)
 	_executable = sys.executable.lower()
 
 	if os.getenv('FORCE_PYQT4'): # LogView needs this
 		qt_version = 'PyQt4'
 	else:
-		qt_version = os.getenv('QSHOT_QT_VERSION', DEFAULT_QT_VERSION)
-
 		if _executable.endswith('rv.exe'): # os.name!
 			import qshot_rv.rv_gui # ...rv\plugins\Python\qshot_rv\rv_qshot.py
 			qt_version = qshot_rv.rv_gui.QT_VERSION
@@ -57,7 +54,6 @@ def set_qt_globals():
 		from PySide2 import QtCore, QtWidgets, QtGui
 
 	return (qt_version,
-            rootdir,
             pyqt,
             pyqt4,
             pyqt5,
@@ -67,8 +63,8 @@ def set_qt_globals():
             qt5,
             avoid_qt5_errors)
 
-(QT_VERSION, ROOTDIR, _PYQT, _PYQT4, _PYQT5, _PYSIDE1, _PYSIDE2, _PYSIDE,
- _QT5, _AVOID_QT5_ERRORS) = set_qt_globals()
+##(QT_VERSION, ROOTDIR, _PYQT, _PYQT4, _PYQT5, _PYSIDE1, _PYSIDE2, _PYSIDE,
+## _QT5, _AVOID_QT5_ERRORS) = set_qt_globals()
 
 
 def startup(applyStyle='', getQtModules=False):
@@ -78,11 +74,10 @@ def startup(applyStyle='', getQtModules=False):
 	quickly as possible after startup, without having to load all of qshot.qt.
 	Probably redundant
 	"""
+	import _qshot_bootstrap
+	QT_VERSION = _qshot_bootstrap.QT_VERSION
 	if applyStyle=='':
-		import _qshot_bootstrap
 		applyStyle = _qshot_bootstrap.parse_args()['style']
-
-	global QT_VERSION
 	tm = time.time()
 
 	if QT_VERSION=='PyQt4':
@@ -96,22 +91,6 @@ def startup(applyStyle='', getQtModules=False):
 			# Let's just asume this has already been done - Qt will fail soon enough otherwise
 			pass
 		from PyQt4 import QtCore, QtGui
-		##except:
-		##	# Failed to import PyQt4. Make one more attempt with PySide2.
-		##	# This isn;t really working
-		##	QT_VERSION = 'PySide2'
-		##	try:
-		##		from PySide2 import QtCore, QtWidgets, QtGui
-		##		global _PYQT, _PYQT4, _PYQT5, _PYSIDE, _PYSIDE1, _PYSIDE2, _QT5
-		##		_PYQT    = False
-		##		_PYQT4   = False
-		##		_PYQT5   = False
-		##		_PYSIDE  = True
-		##		_PYSIDE1 = False
-		##		_PYSIDE2 = True
-		##		_QT5     = True
-		##	except:
-		##		raise ImportError('Failed to import Qt binding')
 
 	elif QT_VERSION=='PyQt5':
 		from PyQt5 import QtCore, QtGui, QtWidgets
@@ -156,6 +135,7 @@ _SPLASHSCREEN_PATH = 'qshot_3.0_beta47.jpg'
 
 def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='', applyStyle='qshot'):
 	tm = time.time()
+	from _qshot_bootstrap import QT_VERSION
 	VERSION_COLOR = (44,44,44)
 	# Do the very first initial import of Qt modules.
 	# We DO NOT use qshot.qt, in order to reduce the time spent before the
@@ -247,7 +227,7 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='', apply
 			super(Splash, self).hideEvent(event)
 			self.__class__.VISIBLE = False
 
-	splashdir = ROOTDIR + '/splashscreens/'
+	splashdir = os.path.dirname(__file__) + '/splashscreens/'
 	if os.path.exists(splashdir+filename):
 		splash_pix = QtGui.QPixmap(splashdir+filename)
 	else:
@@ -280,11 +260,12 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='', apply
 	return qapp, SPLASH
 
 def _show_splashscreen(filename=_SPLASHSCREEN_PATH):
+	from _qshot_bootstrap import _PYSIDE2
 	SPLASH = None
 	if '\\' in filename	or '/' in filename:
 		splash_pix_path = filename
 	else:
-		splash_pix_path = r'%s\splashscreens\%s' % (ROOTDIR, filename)
+		splash_pix_path = r'%s\splashscreens\%s' % (os.path.dirname(__file__), filename)
 
 	if _PYSIDE2:
 		from PySide2 import QtGui, QtWidgets
@@ -318,5 +299,5 @@ def _showSplashScreenMessage(msg, really_show=False):
 	if SPLASHSCREEN:
 		SPLASHSCREEN.showMessage(msg, really_show)
 
-if QT_VERSION=='PySide2':
-	os.environ['QT_QPA_PLATFORM_PLUGIN_PATH'] = r'C:\Python27\Lib\site-packages\PySide2\plugins\platforms'
+##if QT_VERSION=='PySide2':
+##	os.environ['QT_QPA_PLATFORM_PLUGIN_PATH'] = r'C:\Python27-PySide2-Jupyter\Library\plugins\platforms'
