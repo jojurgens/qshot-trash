@@ -337,6 +337,11 @@ class Resources(object):
 	@classmethod
 	def get(cls, name):
 		cls._init()
+		if name not in cls.__shared_state:
+			if _qshot.DEV:
+				raise Exception('Missing resource: %s' % name)
+			else:
+				return None
 		return cls.__shared_state[name]
 
 
