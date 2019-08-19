@@ -69,7 +69,7 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 	command_string = command_string.replace("<<<COMMAND_END>>>\'", "'.format(**FLAGS)")
 	text = (tpl.BATCH_TEMPLATE_QUBE.replace('<<<BATCH_COMMANDS>>>', command_string)
 	                               .replace('<<<QSHOT_VERSION>>>', qshot.__version__)
-                                   .replace('THIS_FILE', __file__))
+                                   .replace('THIS_FILE', __file__.replace('.pyc', '.py')))
 
 	batchfile.write(text)
 
@@ -94,8 +94,8 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 	                 % (projectname, qshot.LoggedInUser.name, what, len(entries)))
 		LOG.debug('Job name: %s' % jobname)
 		ARGS = {
-	        'name': ('%sqshot_batch_rvio (%s - %s %i versions)'\
-	                 % (projectname, qshot.LoggedInUser.name, what, len(entries))),
+	        'name': str('%sqshot_batch_rvio (%s - %s %i versions)'\
+		                % (projectname, qshot.LoggedInUser.name, what, len(entries))),
 		    'agenda':    qb.genchunks(1, range_str),
 		    'cpus':           [len(entries), 5][len(entries)>5],
 		    'env': {
@@ -107,7 +107,7 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 		        'RV_OUTGAMMA': '0.8',
 		    },
 		    #'prod_show':     projectname,
-	        'notes':         '\n'.join([x['output'] for x in entries]),		    
+	        'notes':         '\n'.join([x['output'] for x in entries]),
 		    'requirements': 'host.os=winnt',
 	        'package' : {
 	            'cmdline':          str('%s %s QB_FRAME_NUMBER'

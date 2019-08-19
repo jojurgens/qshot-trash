@@ -354,9 +354,6 @@ def _get_rv_session(entity, output_dir,
 		try:
 			fps = entity['project']['fps']
 		except:
-			##fps = 25 if ('olsenbanden'  in entity['projectname']
-			##	         or 'kongsberg' in entity['projectname']
-			##	         or 'knerten'  in entity['projectname']) \
 			fps = qshot.constants.FPS_DEFAULT
 			print('WARNING: fps has not been set on project in Qshot. Using default value (%i)' % fps)
 
@@ -409,14 +406,17 @@ def _get_rv_session(entity, output_dir,
 	# add to NEW, UPDATE or SAME, depending on whether file exists etc
 	if not outpath.exists():
 		LOG.nag('    Add NEW entry: %s' % outpath)
+		entry['operation'] = 'create'
 		NEW.append(entry)
 	else:
 		entry['movie_date'] = outpath.modified().datetime
 		if outpath.modified().datetime < version['newest']:
 			LOG.nag('    Add UPDATE entry: %s' % outpath)
+			entry['operation'] = 'update'
 			UPDATE.append(entry)
 		else:
 			LOG.nag('    Add OVERWRITE entry: %s' % outpath)
+			entry['operation'] = 'overwrite'
 			SAME.append(entry)
 
 def _get_movie_path(version, entity, prpaths):
@@ -576,8 +576,7 @@ ex.main(project = '{project}',
 	##			print err
 
 
-# "{'project': u'kutoppen', 'overwrite_unchanged': True, 'steps': ['comp'], 'output_dir': '', 'shots': [u'q039.0_s005.0', u'q039.0_s003.0'], 'seqs': None, 'update_changed': True, 'create_new': True}"
-
+# "{'project': 'knerten5', 'overwrite_unchanged': True, 'steps': ['shoot', 'anim', 'layout', 'render', 'track', 'light', 'vfx', 'cache_anim', 'comp', 'block'], 'output_dir': '', 'shots': ['q015.0_s002.0', 'q015.0_s004.0'], 'seqs': None, 'update_changed': True, 'execute_local': False, 'create_new': True}"
 if __name__=='__main__':
 	if qshot.DEV:
 		qshot.wing()
