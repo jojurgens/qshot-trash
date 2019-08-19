@@ -21,15 +21,28 @@ sys.path.append(r'C:\qvisten_pipeline\qshot')
 from qshot import Path
 
 
+DEFAULTS = {
+    'RV_CODEC': 'libx264',
+    'RV_OUTPARAMS': 'pix_fmt=yuv420p vcc:b=2000000 acc:b=160000 vcc:g=30 vcc:profile=high vcc:bf=0',
+    'RV_QUALITY': '0.9',
+    'RV_OUTFPS': '78',#str(entry.get('fps', qshot.constants.FPS_DEFAULT)),
+    'RV_OUTGAMMA': '0.8'
+}
 FLAGS = {'RVIO': os.getenv('RVIO', 'C:/qvisten_pipeline/programfiles/rv/bin/rvio_hw.exe')}
 
-for k in ('codec', 'outparams', 'outgamma', 'quality', 'outfps'):
-    env = os.getenv('RV_'+k.upper())
-    #if all([x in list('0123456789.') for x in env]): FLAGS[k.upper()] = '-%s %s' %  (k, env)
+for k in DEFAULTS.keys():
+    env = os.getenv(k)
+    name = k.replace('RV_', '')
+    value = env if env else DEFAULTS[k]
+    #if ' ' in value:
+    #        value = '"%s"' % value
+
+    flagstr = '-%s %s' % (name.lower(), value)
     if env:
-        FLAGS[k.upper()] = '-%s %s' %  (k, env)
+        print('[QSHOT] Set flag to environment variable: %s' % flagstr)
     else:
-        FLAGS[k.upper()] = ''
+        print('[QSHOT] Set flag to default value: %s' % flagstr)
+    FLAGS[name] = flagstr
 
 BATCH_COMMANDS = <<<BATCH_COMMANDS>>>
 DELETE_EXISTING
