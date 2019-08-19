@@ -1,6 +1,8 @@
 from __future__ import print_function
 import qshot
 from qshot import Path, constants
+from qshot.lib.error_reporting import report_message
+
 
 # Oh man, this was never changed, so actually beta functionality from 2016 is disabled.
 # Leaving it here as testament to my incompetence
@@ -110,28 +112,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				no_handles = False
 
 				if not version or version=='deferred_load':
-					# No version to play here, so just show black for 10 frames
-					# Todo: Many ways to handle this. Should be configgable:
-					#   * Show shot thumbnail
-					#   * Play whole range (for audio)?
-					# 2014-09-30 - Add empty cuts when no version - this is godamn failing
-					# 2015-08-24 - Goddamn fail
-
-					# If play_in/out has been set on the shot, that takes precedence over cut_in/out
-					cut_in  = e['play_in']  or e['cut_in']
-					cut_out = e['play_out'] or e['cut_out']
-					if cut_in is None:
-						cut_in = 0
-					playback_shots.append({
-					    '_entity': e, '_version': '',
-					    'code':    e['code'],
-					    'format':  'imseq',
-					    'cut_in':  cut_in,
-					    'cut_out': cut_in + 10,
-					    'rotate':  0,
-					    'source':  e['code'],
-					    'audio':'', 'audio_offset_frames': 0,
-					    'hello-get_playlist_from_shotlist': '34e34'})
+					playback_shots.append(_add_placeholder(e))
 					return
 
 				# hakke/solan2 animatic audio hack removed
@@ -310,6 +291,33 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			if ':' not in cut['audio']:
 				cut['audio'] = cut['_entity']['project']['path_root'] + '/' + cut['audio']
 	return OPTIONS, playback_shots
+
+def _add_placeholder(e):
+	# No version to play here, so just show black for 10 frames
+	# Todo: Many ways to handle this. Should be configgable:
+	#   * Show shot thumbnail
+	#   * Play whole range (for audio)?
+	# 2014-09-30 - Add empty cuts when no version - this is godamn failing
+	# 2015-08-24 - Goddamn fail
+	report_message('Version deferred load', level='debug',
+	               extra_data=qshot._entity_hash(e))
+
+	# If play_in/out has been set on the shot, that takes precedence over cut_in/out
+	cut_in  = e['play_in']  or e['cut_in']
+	cut_out = e['play_out'] or e['cut_out']
+	if cut_in is None:
+		cut_in = 0
+	return {
+        '_entity': e,
+        '_version': '',
+        'code':    e['code'],
+        'format':  'imseq',
+        'cut_in':  cut_in,
+        'cut_out': cut_in + 10,
+        'rotate':  0,
+        'source':  e['code'],
+        'audio':'', 'audio_offset_frames': 0,
+        'hello-get_playlist_from_shotlist': '34e34'}
 
 
 def _set_fps(cut, rv_options):
