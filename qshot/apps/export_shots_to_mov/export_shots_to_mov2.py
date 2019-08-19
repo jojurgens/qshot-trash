@@ -163,23 +163,39 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 	LOG.debug('Fetched %i shot%s: %s sec' % (len(shots), ['','s'][len(shots)>1],
 	                                         round(time.time()-tm, 3)))
 
-	tm = time.time()
 	shots_w_versions = []
+
 	for step in steps:
-		_found = 0
+		tm = time.time()
+		print('')
+		_found_versions, _found_shots = [], []
+		###print('Step:'+step)
 		_step_shots = [s.copy() for s in shots]
 		read.add_master_version_to_shot(_step_shots, step, inject=True,
+		                                show_selected_step_only=True,
 		                                caller = 'export_shots_to_mov2')
 
 		for s in _step_shots:
+			##print('  Do %s on %s' % (step, s['code']))
 			if s['version_latest']:
+				##if s not in shots_w_versions:
+				print('  Adding %s: %s' % (s['code'], s['version_latest']['code']))
 				shots_w_versions.append(s)
-				_found += 1
+				_found_versions.append(s['version_latest']['id'])
+				_found_shots.append(s['id'])
 
-		PRINT('Found %i %s versions on %i shots in %s sec' % (_found, step, len(shots),
-		                                                      round(time.time()-tm, 3)))
+		tm = round(time.time()-tm, 3)
+		if _found_versions:
+			count_versions, count_shots = len(_found_versions), len(set(_found_shots))
+			PRINT('Found {count_versions} {step} versions on {count_shots} shots in {tm} seconds'
+			      .format(**locals()))
+		else:
+			count_shots = len(shots)
+			print('Found no {step} versions on {count_shots} shots in {tm} seconds'.format(**locals()))
 
-	return shots_w_versions
+	##for s in shots_w_versions:
+	##	print('%s: %s' % (s['code'], s['version_latest']['code']))
+	return shots_w_versions # print('\n'.join([s.code for s in shots_w_versions]))
 
 def export_quicktime(entity_type,
                      entities,
