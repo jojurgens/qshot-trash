@@ -341,6 +341,8 @@ class TruckerTexas(object):
 
 	def _ignore_row(self, row):
 		ignore_entry = (self._projectname, row[NAME], row[DATE], row[USER])
+		if not row[EMPLOYEE_ID]:
+			raise Exception('Employee id missing for user %s' % row[USER])
 		if int(row[EMPLOYEE_ID]) in IGNORE_EMPLOYEE_IDS:
 			return True
 		if ignore_entry in IGNORE:
