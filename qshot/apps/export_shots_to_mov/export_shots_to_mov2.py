@@ -354,10 +354,12 @@ def _get_rv_session(entity, output_dir,
 		try:
 			fps = entity['project']['fps']
 		except:
-			fps = 25 if ('olsenbanden'  in entity['projectname']
-				         or 'kongsberg' in entity['projectname']
-				         or 'knerten'  in entity['projectname']) \
-				else qshot.constants.FPS_DEFAULT
+			##fps = 25 if ('olsenbanden'  in entity['projectname']
+			##	         or 'kongsberg' in entity['projectname']
+			##	         or 'knerten'  in entity['projectname']) \
+			fps = qshot.constants.FPS_DEFAULT
+			print('WARNING: fps has not been set on project in Qshot. Using default value (%i)' % fps)
+
 	if fps != qshot.constants.FPS_DEFAULT:
 		LOG.debug('Set fps to %s' % fps)
 
@@ -400,6 +402,8 @@ def _get_rv_session(entity, output_dir,
 	         'movie_date': None,
 	         'command': cmd,
 	         'delete_existing': False,
+	         'fps': fps,
+	         'hello': '0w3i0w3iow3i',
 	         'edit_info': version.edit_info()}
 
 	# add to NEW, UPDATE or SAME, depending on whether file exists etc
