@@ -109,7 +109,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					audio = '%s/%s' % (e['project']['path_root'], audio)
 				no_handles = False
 
-				if not version:
+				if not version or version=='deferred_load':
 					# No version to play here, so just show black for 10 frames
 					# Todo: Many ways to handle this. Should be configgable:
 					#   * Show shot thumbnail
