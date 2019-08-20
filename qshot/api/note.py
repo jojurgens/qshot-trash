@@ -117,7 +117,7 @@ def create_note( subject        = '',
 	# Set the note's code automatically to a sanitized version of the subject or content text
 	# todo 2017-04: Maybe project/entity/date would be better?
 	if data.get('subject'):
-		code = h.str_safe(data['subject']
+		code = h.str_safe(data['subject'])
 	else:
 		code = h.str_safe(data.get('content') or 'note')
 	code = code[:255]

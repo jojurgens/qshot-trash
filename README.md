@@ -7,6 +7,21 @@ The pipeline that ate Tokyo
 3.0 beta 48/49
 ================
 
+* **3.0-beta49p** 2019-08-19
+
+* Cheap PyQode EditorPanel hack
+* Playback: Fixed fail on deferred versons
+* Tripletex: Show another warning when employee_id is missing
+* Export movs:
+  - FPS fixes
+  - Improve passing Rvio flags as environment variables with Qube jobs
+  - Avoid submitting same movie over and over again when no version exists - was using latest existing version in those cases
+  - Logging,  cleaning
+
+
+* **3.0-beta49o** 2019-08-07
+* Removed butt ugly UNC hack in Rvio export system. Too much hassle with backslash when embedding command in a Python string etc
+
 * **3.0-beta49L** 2019-08-07
 * Knerten vfx/render tasks
 * submit_cache_dialog.ui was missing

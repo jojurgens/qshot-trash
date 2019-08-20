@@ -860,4 +860,5 @@ def _commit():
 
 
 if __name__=='__main__':
+	find_dupe_tasks()
 	note_set_links('sabeltann')
