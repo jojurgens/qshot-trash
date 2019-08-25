@@ -21,6 +21,7 @@
     <file alias="watermark">status_qshot/watermark.png</file>
     <file alias="wish">status_qshot/wish.png</file>
     <file alias="wtg">status_qshot/waiting_to_start.png</file>
+    <file alias="redo">status_qshot/redo.png</file>
   </qresource>
   <qresource prefix="status_shotgun">
     <file alias="rdy">status_shotgun/icon_rdy.png</file>

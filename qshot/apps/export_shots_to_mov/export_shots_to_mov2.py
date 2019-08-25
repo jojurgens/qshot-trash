@@ -4,14 +4,15 @@ import sys
 sys.stdout.flush()
 
 # ------------------------------------------------------------------------------
-# set sys.path
-import os,sys,imp,time
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
+if __name__=='__main__':
+	# set sys.path
+	import os, imp
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+	startup.startup()
+	del(imp, startup)
 # ------------------------------------------------------------------------------
 
 
@@ -162,23 +163,39 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 	LOG.debug('Fetched %i shot%s: %s sec' % (len(shots), ['','s'][len(shots)>1],
 	                                         round(time.time()-tm, 3)))
 
-	tm = time.time()
 	shots_w_versions = []
+
 	for step in steps:
-		_found = 0
+		tm = time.time()
+		print('')
+		_found_versions, _found_shots = [], []
+		###print('Step:'+step)
 		_step_shots = [s.copy() for s in shots]
 		read.add_master_version_to_shot(_step_shots, step, inject=True,
+		                                show_selected_step_only=True,
 		                                caller = 'export_shots_to_mov2')
 
 		for s in _step_shots:
+			##print('  Do %s on %s' % (step, s['code']))
 			if s['version_latest']:
+				##if s not in shots_w_versions:
+				print('  Adding %s: %s' % (s['code'], s['version_latest']['code']))
 				shots_w_versions.append(s)
-				_found += 1
+				_found_versions.append(s['version_latest']['id'])
+				_found_shots.append(s['id'])
 
-		PRINT('Found %i %s versions on %i shots in %s sec' % (_found, step, len(shots),
-		                                                      round(time.time()-tm, 3)))
+		tm = round(time.time()-tm, 3)
+		if _found_versions:
+			count_versions, count_shots = len(_found_versions), len(set(_found_shots))
+			PRINT('Found {count_versions} {step} versions on {count_shots} shots in {tm} seconds'
+			      .format(**locals()))
+		else:
+			count_shots = len(shots)
+			print('Found no {step} versions on {count_shots} shots in {tm} seconds'.format(**locals()))
 
-	return shots_w_versions
+	##for s in shots_w_versions:
+	##	print('%s: %s' % (s['code'], s['version_latest']['code']))
+	return shots_w_versions # print('\n'.join([s.code for s in shots_w_versions]))
 
 def export_quicktime(entity_type,
                      entities,
@@ -230,9 +247,9 @@ ex.export_quicktime('{etyp}', {ent_ids},
 		uses the same code as what is used to decide which version is displayed in
 		QshotGui's shotlist"""
 		_get_rv_session(entity, output_dir,
-		                                 NEW, SAME, UPDATE, ACTIVITY,
-		                                 kwargs['playback_settings'],
-		                                 prpaths)
+		                NEW, SAME, UPDATE, ACTIVITY,
+		                kwargs['playback_settings'],
+		                prpaths)
 
 	# do submit to qube
 	did_what = []
@@ -337,10 +354,9 @@ def _get_rv_session(entity, output_dir,
 		try:
 			fps = entity['project']['fps']
 		except:
-			fps = 25 if ('olsenbanden'  in entity['projectname']
-				         or 'kongsberg' in entity['projectname']
-				         or 'knerten'  in entity['projectname']) \
-				else qshot.constants.FPS_DEFAULT
+			fps = qshot.constants.FPS_DEFAULT
+			print('WARNING: fps has not been set on project in Qshot. Using default value (%i)' % fps)
+
 	if fps != qshot.constants.FPS_DEFAULT:
 		LOG.debug('Set fps to %s' % fps)
 
@@ -373,7 +389,7 @@ def _get_rv_session(entity, output_dir,
 		max_height = MAX_SIZES[version.projectname][version.step][1]
 
 	cmd = session.get_command(outpath, max_width=max_width, max_height=max_height,
-	                          outfps=fps, env_vars=True)
+ 	                          outfps=fps, env_vars=True)
 
 	entry = {'version_code': version['code'],
 	         'version_id': version['id'],
@@ -383,19 +399,24 @@ def _get_rv_session(entity, output_dir,
 	         'movie_date': None,
 	         'command': cmd,
 	         'delete_existing': False,
+	         'fps': fps,
+	         'hello': '0w3i0w3iow3i',
 	         'edit_info': version.edit_info()}
 
 	# add to NEW, UPDATE or SAME, depending on whether file exists etc
 	if not outpath.exists():
 		LOG.nag('    Add NEW entry: %s' % outpath)
+		entry['operation'] = 'create'
 		NEW.append(entry)
 	else:
 		entry['movie_date'] = outpath.modified().datetime
 		if outpath.modified().datetime < version['newest']:
 			LOG.nag('    Add UPDATE entry: %s' % outpath)
+			entry['operation'] = 'update'
 			UPDATE.append(entry)
 		else:
 			LOG.nag('    Add OVERWRITE entry: %s' % outpath)
+			entry['operation'] = 'overwrite'
 			SAME.append(entry)
 
 def _get_movie_path(version, entity, prpaths):
@@ -555,8 +576,7 @@ ex.main(project = '{project}',
 	##			print err
 
 
-# "{'project': u'kutoppen', 'overwrite_unchanged': True, 'steps': ['comp'], 'output_dir': '', 'shots': [u'q039.0_s005.0', u'q039.0_s003.0'], 'seqs': None, 'update_changed': True, 'create_new': True}"
-
+# "{'project': 'knerten5', 'overwrite_unchanged': True, 'steps': ['shoot', 'anim', 'layout', 'render', 'track', 'light', 'vfx', 'cache_anim', 'comp', 'block'], 'output_dir': '', 'shots': ['q015.0_s002.0', 'q015.0_s004.0'], 'seqs': None, 'update_changed': True, 'execute_local': False, 'create_new': True}"
 if __name__=='__main__':
 	if qshot.DEV:
 		qshot.wing()

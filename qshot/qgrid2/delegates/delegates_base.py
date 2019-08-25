@@ -414,6 +414,11 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		"""Paint unicode text into the cell. Usually called by ``paint()``."""
 		if TIMING:
 			tm = time.time()
+		if cellDataX=='':
+			if qshot.DEV:
+				qshot.RAISE_HELL('paintText2019>cellDataX == "" ')
+			else:
+				return
 		value, value_display = cellDataX, cellDataX['display']
 		dark = True
 		rect = option.rect

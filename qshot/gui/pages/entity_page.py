@@ -1363,6 +1363,9 @@ class PageConfig(sdict):
 				raise Exception(k)
 		del(pageArguments_novalue)
 
+		self.has_shotform = (self.page_type=='Shot' and not self.is_subtab
+		                     and self.projectname in qshot.config.projects.has_shotform)
+
 		self.setLoadLimit()
 
 	def _getGridConfig(self, pageConfig, config_overrides, owner, gridConfig):

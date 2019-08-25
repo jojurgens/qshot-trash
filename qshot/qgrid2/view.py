@@ -282,7 +282,7 @@ class _DragDropMixin(QtCore.QObject):
 
 		selectedIndexes = self.getSelectedIndexes('_DragDropMixin._startDragging')
 		if indexAt.row() not in [x.row() for x in selectedIndexes]:
-			print('SELECT DRAG ROW: ' % indexAt.row())
+			print('SELECT DRAG ROW: %s' % indexAt.row())
 			itemAt = indexAt.internalPointer()
 			if not itemAt:
 				self.stopDrag()

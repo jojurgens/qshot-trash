@@ -69,7 +69,7 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 	command_string = command_string.replace("<<<COMMAND_END>>>\'", "'.format(**FLAGS)")
 	text = (tpl.BATCH_TEMPLATE_QUBE.replace('<<<BATCH_COMMANDS>>>', command_string)
 	                               .replace('<<<QSHOT_VERSION>>>', qshot.__version__)
-                                   .replace('THIS_FILE', __file__))
+                                   .replace('THIS_FILE', __file__.replace('.pyc', '.py')))
 
 	batchfile.write(text)
 
@@ -94,8 +94,8 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 	                 % (projectname, qshot.LoggedInUser.name, what, len(entries)))
 		LOG.debug('Job name: %s' % jobname)
 		ARGS = {
-	        'name': ('%sqshot_batch_rvio (%s - %s %i versions)'\
-	                 % (projectname, qshot.LoggedInUser.name, what, len(entries))),
+	        'name': str('%sqshot_batch_rvio (%s - %s %i versions)'\
+		                % (projectname, qshot.LoggedInUser.name, what, len(entries))),
 		    'agenda':    qb.genchunks(1, range_str),
 		    'cpus':           [len(entries), 5][len(entries)>5],
 		    'env': {
@@ -103,7 +103,7 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 		        'RV_CODEC': 'libx264',
 		        'RV_OUTPARAMS': 'pix_fmt=yuv420p vcc:b=2000000 acc:b=160000 vcc:g=30 vcc:profile=high vcc:bf=0',
 		        'RV_QUALITY': '0.9',
-		        'RV_OUTFPS': '24',
+		        'RV_OUTFPS': str(entry.get('fps', qshot.constants.FPS_DEFAULT)),
 		        'RV_OUTGAMMA': '0.8',
 		    },
 		    #'prod_show':     projectname,

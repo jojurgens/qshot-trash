@@ -163,8 +163,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.__debug('')
 		folders_submenu = QuicktimeMenu(parent, self.projectpaths,
 		                                showFolders, showMovies)
-		folders_submenu.setTitle('Quicktime')
-		folders_submenu.setIcon(qicons2.filetypes.mov.getQIcon())
+		folders_submenu.setTitle('Movie Folders')
+		folders_submenu.setIcon(qicons.folders.folder_mov.getQIcon()) # (qicons2.filetypes.mov.getQIcon())
 		parent.addAction(folders_submenu.menuAction())
 
 	def _projectpaths_from_selection(self):
@@ -254,10 +254,10 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 			if slected[0]['projectname']=='sabeltann': # dbconfig
 				actions.extend([
 					('Anim Cache',       'outdir_cache_anim','', shotSelected),
-					('Anim Cache (cloud)','outdir_cache_anim_cloud','', shotSelected),
+					#('Anim Cache (cloud)','outdir_cache_anim_cloud','', shotSelected), # sabeltann hack
 					('Asset Sim',        'outdir_assetsim','', shotSelected),
 					('Vfx',              'outdir_vfx','', shotSelected),
-					('Vfx (cloud)',      'outdir_vfx_cloud','', shotSelected),
+					#('Vfx (cloud)',      'outdir_vfx_cloud','', shotSelected), # sabeltann hack
 					('Hair Sim',         'outdir_hairsim','', shotSelected),
 					('Render Output',    'output_render',   '', shotSelected),
 					('Comp Output',      'output_comp',     '', shotSelected)

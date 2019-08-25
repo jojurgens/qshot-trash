@@ -20,7 +20,7 @@ LOG = loggers.getLogger(loggers.getLogName(__file__))
 def loadAssetBoxes(self, assets):
 	LOG.debug(','.join([x['code'] for x in assets]))
 	app = getattr(self, 'app18', getattr(self, 'APP', None))
-	if app.page().project['code'] in ('sabeltann', 'qshot_test_project', 'knutsen2'):
+	if app.page().project['code'] in ('sabeltann', 'qshot_test_project', 'knutsen2', 'reven'):
 		assets_by_type = dict((x,[]) for x in ('char','prop','set',
 		                                       'setdress','vfx','vehicle'))
 		for ass in assets:

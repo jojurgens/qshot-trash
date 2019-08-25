@@ -480,16 +480,14 @@ class SvnTab(QtGui.QWidget):
 			self.text.setHtml(repr(err))
 
 class CodePanel(QtGui.QWidget):
-	#def __init__(self, parent)
 	def buildWidget(self):
 		try:
-			import ui_mainwindow
+			import pyqode_hack
 		except:
-			sys.path.insert(0, qshot.ROOT_EXTERNAL+'/logview')
-			import ui_mainwindow
-			sys.path.pop(0)
+			sys.path.append(qshot.ROOT_EXTERNAL)
+			import pyqode_hack
 
-		self.panel = ui_mainwindow.EditorPanel(self)
+		self.panel = pyqode_hack.EditorPanel(self)
 		layout = QtGui.QVBoxLayout(self)
 		layout.addWidget(self.panel)
 		self.setLayout(layout)

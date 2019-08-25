@@ -20,16 +20,32 @@ import sys, subprocess, pprint, datetime, time, os
 sys.path.append(r'C:\qvisten_pipeline\qshot')
 from qshot import Path
 
+print('[QSHOT] Running %s' % __file__)
 
+DEFAULTS = {
+    'RV_CODEC': 'libx264',
+    'RV_OUTPARAMS': 'pix_fmt=yuv420p vcc:b=12000000 acc:b=160000 vcc:g=30 vcc:profile=high vcc:bf=0',
+    'RV_QUALITY': '0.9',
+    'RV_OUTFPS': 24,
+    'RV_OUTGAMMA': '0.8'
+}
 FLAGS = {'RVIO': os.getenv('RVIO', 'C:/qvisten_pipeline/programfiles/rv/bin/rvio_hw.exe')}
 
-for k in ('codec', 'outparams', 'outgamma', 'quality', 'outfps'):
-    env = os.getenv('RV_'+k.upper())
-    #if all([x in list('0123456789.') for x in env]): FLAGS[k.upper()] = '-%s %s' %  (k, env)
+for k in DEFAULTS.keys():
+    env = os.getenv(k)
+    name = k.replace('RV_', '')
+    value = env if env else DEFAULTS[k]
+    #if ' ' in value:
+    #        value = '"%s"' % value
+
+    flagstr = '-%s %s' % (name.lower(), value)
     if env:
-        FLAGS[k.upper()] = '-%s %s' %  (k, env)
+        print('[QSHOT] Set flag to environment variable: %s' % flagstr)
     else:
-        FLAGS[k.upper()] = ''
+        print('[QSHOT] Set flag to default value: %s' % flagstr)
+    FLAGS[name] = flagstr
+
+# -----------------------------------------------------------------------------
 
 BATCH_COMMANDS = <<<BATCH_COMMANDS>>>
 DELETE_EXISTING
@@ -41,27 +57,26 @@ def run_job(entry):
 
     parentdir = os.path.dirname(entry['output'])
     if not os.path.exists(parentdir):
-        print "Create output folder '%s'" % parentdir
+        print("[QSHOT] Create output folder '%s'" % parentdir)
         os.mkdir(parentdir)
 
-    print '-'*100
-    print 'Execute Rvio command:'
-    print entry['command']
-    print '-'*100
-    print
+    print('-'*100)
+    print('[QSHOT] Execute Rvio command: %s' % entry['command'])
+    print('-'*100)
+    print('')
     sys.stdout.flush()
 
     process = subprocess.Popen(entry['command'])
     print 'RESULT:', process.communicate()
 
-    print '-'*80
-    print 'COMMAND:', entry['command']
-    print entry['output']
+    print('-'*100)
+    print('[QSHOT] Executed Rvio command: %s' % entry['command'])
+    print('[QSHOT] Output: %s' % entry['output'])
 
 
 if __name__=='__main__':
-    print 'SYS.ARGV:', sys.argv
-    print 'FLAGS:', FLAGS
+    print('[QSHOT] sys.argv: %s' % sys.argv)
+    print('[QSHOT] flags: %s' % FLAGS)
 
     if len(sys.argv)==1:
         # Run all jobs
@@ -72,9 +87,9 @@ if __name__=='__main__':
         # When this is called with a number (usually when running in Qube),
         # execute the corresponding job in the BATCH_COMMANDS list.
         index = int(sys.argv[1])
-        print 'Run job %i of %i' % (index+1, len(BATCH_COMMANDS))
+        print('[QSHOT] Run job %i of %i' % (index+1, len(BATCH_COMMANDS)))
         run_job(BATCH_COMMANDS[index])
-        print 'Finished %i of %i' % (index+1, len(BATCH_COMMANDS))
+        print('[QSHOT] Finished %i of %i' % (index+1, len(BATCH_COMMANDS)))
 
     sys.exit(0)""".replace('DELETE_EXISTING', DELETE_EXISTING)
                   .replace('QSHOT_VERSION', qshot.__version__))
