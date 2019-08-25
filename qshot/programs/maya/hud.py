@@ -19,6 +19,29 @@ MACHINENAME = socket.gethostname()
 
 class Huds(object):
 	__shared_state__ = {}
+	hudSetters = [
+	    ('setSelectDetailsVisibility', 'selectDetailsVisibility'),
+		('setObjectDetailsVisibility', 'objectDetailsVisibility'),
+		('setPolyCountVisibility', 'polyCountVisibility'),
+		('setAnimationDetailsVisibility', 'animationDetailsVisibility'),
+		('setHikDetailsVisibility', 'hikDetailsVisibility'),
+		('setFrameRateVisibility', 'frameRateVisibility'),
+		('setCurrentFrameVisibility', 'currentFrameVisibility'),
+		('setSceneTimecodeVisibility', 'sceneTimecodeVisibility'),
+		('setCurrentContainerVisibility', 'currentContainerVisibility'),
+		('setCameraNamesVisibility', 'cameraNamesVisibility'),
+		('setFocalLengthVisibility', 'focalLengthVisibility'),
+		('setViewAxisVisibility', 'viewAxisVisibility'),
+		('setViewportRendererVisibility', 'viewportRendererVisibility'),
+		('ToggleMaterialLoadingDetailsHUDVisibility', 'materialLoadingDetailsVisibility'),
+		('setCapsLockVisibility', 'capsLockVisibility'),
+		('setHikDetailsVisibility', 'hikDetailsVisibility'),
+		('setParticleCountVisibility', 'particleCountVisibility'),
+		('setSymmetryVisibility', 'symmetryVisibility'),
+		('setXGenHUDVisibility', 'xgenHUDVisibility'),
+		('SetEvaluationManagerHUDVisibility', 'evaluationVisibility')]
+	hudNames = [x[1] for x in hudSetters]
+	del x
 
 	def __init__(self):
 		self.__dict__ = self.__shared_state__
@@ -26,85 +49,38 @@ class Huds(object):
 			self.refresh()
 
 	def refresh(self): # Store current hud settings
-		self.hudNames = ('selectDetailsVisibility', 'objectDetailsVisibility',
-		                 'polyCountVisibility', 'subdDetailsVisibility',
-		                 'animationDetailsVisibility', 'hikDetailsVisibility',
-		                 'frameRateVisibility', 'currentFrameVisibility',
-		                 'sceneTimecodeVisibility', 'currentContainerVisibility',
-		                 'cameraNamesVisibility', 'focalLengthVisibility',
-		                 'viewAxisVisibility', 'viewportRendererVisibility')
-		# newer huds, not implemented:
-		"""
-		setCapsLockVisibility(!`optionVar -q capsLockVisibility`);
-		setHikDetailsVisibility(!`optionVar -q hikDetailsVisibility`);
-		ToggleMaterialLoadingDetailsHUDVisibility(!`optionVar -q materialLoadingDetailsVisibility`);
-		setObjectDetailsVisibility(!`optionVar -q objectDetailsVisibility`);
+		for name in self.hudNames:
+			setattr(self, name, p.optionVar.get(name))
 
-
-		optionVar -q particleCountVisibility
-		optionVar -q symmetryVisibility
-		optionVar -q viewportRendererVisibility
-		setXGenHUDVisibility(!`optionVar -q xgenHUDVisibility`);
-		"""
-		self.defaultHuds = {}
-		for hud in self.hudNames:
-			setattr(self, hud, p.optionVar.get(hud))
-
-		self.axis_origin = p.toggleAxis(q=1, origin=1)
-		self.axis_view   = p.toggleAxis(q=1, view=1)
-		self.viewManip = p.viewManip(q=1, v=1)
-
-		p.viewManip(v=(p.viewManip(q=1, v=1)))
+		##self.axisOrigin = p.toggleAxis(q=True, origin=True)
+		##self.axisView   = p.toggleAxis(q=True, view=True)
+		##self.viewManip  = p.viewManip(q=True, v=True) # that idiotic box in the corner
 
 		self.sceneName = p.sceneName()
 
 	def restore(self):
-		# maybe this mel script doesnt work? It's from Maya 2012, and camera name hud isn't restored.
-		#if not p.mel.exists('hudRestore'):
-		#	melScript = os.path.dirname(__file__).replace('\\','/') + '/hudRestore.mel'
-		#	p.mel.source(melScript)
-		#p.mel.hudRestore()
-		self.showDefaultHuds()
+		p.mel.source('initHUDScripts')
+		for func, name in self.hudSetters:
+			try:
+				getattr(p.mel, func)(self.__dict__[name])
+			except Exception as err:
+				print(err)
 
-	def showDefaultHuds(self):
-		p.mel.setSelectDetailsVisibility(self.selectDetailsVisibility)
-		p.mel.setObjectDetailsVisibility(self.objectDetailsVisibility)
-		p.mel.setPolyCountVisibility(self.polyCountVisibility)
-		#p.mel.setSubdDetailsVisibility(self.subdDetailsVisibility)
-		p.mel.setAnimationDetailsVisibility(self.animationDetailsVisibility)
-		p.mel.setHikDetailsVisibility(self.hikDetailsVisibility)
-		p.mel.setFrameRateVisibility(self.frameRateVisibility)
-		p.mel.setCurrentFrameVisibility(self.currentFrameVisibility)
-		p.mel.setSceneTimecodeVisibility(self.sceneTimecodeVisibility)
-		p.mel.setCurrentContainerVisibility(self.currentContainerVisibility)
-		p.mel.setCameraNamesVisibility(self.cameraNamesVisibility)
-		p.mel.setFocalLengthVisibility(self.focalLengthVisibility)
-		p.mel.setViewAxisVisibility(self.viewAxisVisibility)
-		p.mel.setViewportRendererVisibility(self.viewportRendererVisibility)
-		p.toggleAxis(origin=self.axis_origin)
-		p.toggleAxis(view=self.axis_view)
+		p.toggleAxis(origin=self.axisOrigin)
+		p.toggleAxis(view=self.axisView)
 		p.viewManip(v=self.viewManip)
 
 	def hideDefaultHuds(self):
-		p.mel.setFrameRateVisibility(0)
-		p.mel.setSelectDetailsVisibility(0)
-		p.mel.setObjectDetailsVisibility(0)
-		p.mel.setPolyCountVisibility(0)
-		#p.mel.setSubdDetailsVisibility(0)
-		p.mel.setAnimationDetailsVisibility(0)
-		p.mel.setHikDetailsVisibility(0)
-		p.mel.setFrameRateVisibility(0)
-		p.mel.setCurrentFrameVisibility(0)
-		p.mel.setSceneTimecodeVisibility(0)
-		p.mel.setCurrentContainerVisibility(0)
-		p.mel.setCameraNamesVisibility(0)
-		p.mel.setFocalLengthVisibility(0)
-		p.mel.setViewAxisVisibility(0)
-		p.mel.setViewportRendererVisibility(0)
+		p.mel.source('initHUDScripts')
+		for func, name in self.hudSetters:
+			try:
+				getattr(p.mel, func)(False)
+			except Exception as err:
+				print(err)
 
-		p.toggleAxis(origin=0)
-		p.toggleAxis(view=0)
-		p.viewManip(v=0)
+		p.toggleAxis(origin=False)
+		p.toggleAxis(view=False)
+		p.viewManip(v=False)
 
 
 class qHuds(Huds):
@@ -120,14 +96,11 @@ class qHuds(Huds):
 		}
 
 	def refresh(self):
-		self.svnRevision = self.getSvnRevision()
 		Huds.refresh(self)
 
 	def doFuck(self, section, block, command, align, size, attachToRefresh=False):
-		#prinxt 'doFuck', locals()
 		name=("qHud_" + str(section) + "_" + str(block))
 		p.headsUpDisplay(rp=(section, block))
-		#prinxt name, section, block, command, align
 		attachToRefresh = True
 		args = dict(command=command,
 		            label="",
@@ -145,13 +118,9 @@ class qHuds(Huds):
 		else:
 			args['event'] = 'timeChanged'
 
-		#prinxt "p.headsUpDisplay('%s', **%s)" % (name, args)
 		p.headsUpDisplay(name, **args)
 
-
 	def create(self, main_only=True, size='small', **kwargs):
-		#prinxt 'create', locals()
-		#self.refresh()
 		if kwargs:
 			if kwargs.get('userDate'):
 				self.doFuck(0, 0, self.hud_userDate, "left", size)
@@ -179,8 +148,7 @@ class qHuds(Huds):
 			self.remove(restoreDefaults=False)
 			self.create(userDate=True, shotName=True, mayaTime=True, seqTime=True,
 			            shotTime=True, aspect=True, camera=True, sceneName=True, size=size)
-		#p.mel.setCameraNamesVisibility(1)
-
+		#p.mel.setFocalLengthVisibility(True)
 		return self
 
 	def remove(self, restoreDefaults=True):
@@ -193,33 +161,14 @@ class qHuds(Huds):
 			if restoreDefaults:
 				self.restore()
 		except Exception as err:
-			print 123, err
-
-
-	def getSvnRevision(self):
-		#if not hasattr(self, '_svnRevision'):
-		#scene = p.sceneName()
-		#if scene != self.sceneName:
-			#self.sceneName = scene
-		scene = p.sceneName()
-		revision = p.mel.system("svn info \"%s\"" % scene)
-
-		revision = p.mel.system("svn info \"%s\"" % scene)
-		if 'Not a versioned' in revision:
-			return ' - svn: none'
-
-		if 'Revision: ' in revision:
-			revision = revision.split('Revision: ')[-1].split('\r')[0]
-		self._svnRevision = ' - svn: %s' % revision
-
-		return self._svnRevision
+			print(err)
 
 	def hud_sceneName(self):
 		tm = time.time()
 		if not p.sceneName():
 			return ''
 		sceneName = p.sceneName().split('/')[-1]
-		text = sceneName# + self.svnRevision
+		text = sceneName
 		return text
 
 	def hud_userDate(self):
