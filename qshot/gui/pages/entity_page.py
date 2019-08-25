@@ -347,20 +347,6 @@ class EntityPage(object):
 		self._internal['built'] = True
 		self._afterBuild()
 
-	@property
-	def panels(self):
-		qshot.RAISE_HELL('Page.panels')
-		return self.GUI.panels
-
-	@property
-	def details(self):
-		qshot.RAISE_HELL('Page.details')
-		return self.GUI.details
-
-	def build(self, *args, **kwargs):
-		qshot.RAISE_HELL('buildPage')
-		return self.buildPage(*args, **kwargs)
-
 	def _afterBuild(self):
 		# this belongs on gui class, but keep one here to make subclassing easier
 		self.widget
@@ -550,34 +536,6 @@ class EntityPage(object):
 
 	def __grid_rows_selected(self):pass
 
-	def selectRows(self, entities, scrollTo=True):
-		"""3.0 only - not tested with 2.5"""
-		qshot.RAISE_HELL('this doesnt belong here  at all')
-		ids, codes = [],[]
-		if isinstance(entities[0], (int,long)):
-			ids = map(int, entities)
-		elif isinstance(entities[0], basestring):
-			codes = entities
-		else:
-			ids = [e['id'] for e in entities]
-
-		self._log.debug('selectRows: %s'%ids)
-		indexes = []
-		view = self.pageGrid.view3()
-		for index in view.getIndexes('EntityPage.selectRows'):
-			item = index.internalPointer()
-			if item.isGroupingRow:
-				continue
-			if ids:
-				id = item.get('id')['value']
-				if id in ids:
-					indexes.append(index)
-			else:
-				code = item.get('code')['value']
-				if code in codes:
-					indexes.append(index)
-		view.selectRows(indexes)
-
 	def selectedEntities(self, quiet=True): # refactored version, ugly one in Page
 		self._log.nag('')
 		tm = ttm()
@@ -593,10 +551,6 @@ class EntityPage(object):
 		self._log.nag('got selection in %s sec' % (ttm()-tm))
 		return [row.sourcedata for row in rows]
 	get_selected_entities = selectedEntities
-
-	def hasCustomFilters(self):
-		if hasattr(self, 'sidebar') and hasattr(self.sidebar, 'custom_search'):
-			return self.sidebar.custom_search.text()
 
 	def hideRows(self, ids=None, selected=False):
 		searchWidget = self.sidebar.customSearch
@@ -643,19 +597,6 @@ class EntityPage(object):
 		                                             highlightColor = (56,132,54))
 			#modelIndexes = page.pageGrid.VIEW.getSelectedIndexes()
 
-	def setUrl(self, url):
-		qshot.RAISE_HELL('setUrl')
-		sbar = self.sidebar
-		if not sbar or not hasattr(sbar, 'customSearch'):
-			return
-		sbar.customSearch.setVisible(True)
-##		sbar.customSearch.checkBox.setVisible(True)
-##		sbar.customSearch.lineEdit.setVisible(True)
-		sbar.customSearch.lineEdit.setText(url)
-		sbar.customSearch.checkBox.setChecked(True)
-		sbar.accordion_widget.setEnabled(False)
-		sbar._emit_filters_changed()
-
 	def __setPageContext(self, entities):
 		# Testing this for now to figure out how to use it
 		if self.page_type=='Qube':
@@ -693,6 +634,7 @@ class EntityPage(object):
 				return
 
 	def _emptyFilters(self, filters):
+		"""ONLY USED ONCE"""
 		for v in filters.values():
 			if isinstance(v, dict) and 'conditions' in v:
 				if v['conditions'] != []:
@@ -970,14 +912,6 @@ class EntityPage(object):
 				self.loadManager.gigaLoad(None, caller='_initialLoad() - hasFilters')
 				self.config_page['auto_load'] = -1
 
-	def _toggle_views(self, which):
-		self._log.debug('')
-		if not self.widget.isVisible():
-			self._log.debug('cancelled; page not visible')
-		else:
-			self._log.debug('call controller.views.setLayout')
-			self.pageGrid.views.setLayout(which)
-
 	#---------------------------------------------------------------------------
 	#---------------------------------------------------------------------------
 
@@ -991,7 +925,8 @@ class EntityPage(object):
 			self.notePanel()._on_hotkey_pressed(hotkey)
 
 		elif hotkey in ('Escape','Esc','esc'):
-			if hasattr(self, 'hasCustomFilters') and self.hasCustomFilters():
+			hasCustomFilters =  hasattr(self, 'sidebar') and hasattr(self.sidebar, 'custom_search')
+			if hasCustomFilters and self.hasCustomFilters():
 				self.sidebar.clear_custom_search()
 			elif hasattr(self, 'pageGrid'):
 				self.pageGrid.clearSelection(True)
@@ -1170,21 +1105,6 @@ class EntityPage(object):
 		else:
 			self.app18.app_command(c.signal_showAppMessage,
 				                 {'level':what, 'title':title, 'message':message})
-
-	def copyLink(self, slectedOnly=False):
-		if slectedOnly:
-			ids = [x['id'] for x in self.get_selected_entities()]
-		else:
-			ids = [x['id'] for x in self.ENTITY_LIST2]
-		try:
-			project_id = self.project['id']
-		except:
-			project_id = 0
-		text = 'qshot://%s:%i/%s' % (self.page_type, project_id, '-'.join(map(str, ids)))
-
-		clipboard = QtGui.QApplication.clipboard()
-		clipboard.setText(text)
-		return text
 
 	def addImage(self, operation, paths=None): # perhaps move to app
 		self._log.info(u"EntityPage.addImage(what='%s', paths=%s)" % (operation, operation))

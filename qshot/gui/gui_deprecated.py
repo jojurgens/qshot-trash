@@ -27,6 +27,71 @@ def setupLinkMenuButtons(self, lay):
 	self.linkButton_2.setVisible(SHOW_LINKBUTTON_1)
 	self.linkButton.setVisible(SHOW_LINKBUTTON_2)
 
+class Page:
+	def copyLink(self, slectedOnly=False):
+		if slectedOnly:
+			ids = [x['id'] for x in self.get_selected_entities()]
+		else:
+			ids = [x['id'] for x in self.ENTITY_LIST2]
+		try:
+			project_id = self.project['id']
+		except:
+			project_id = 0
+		text = 'qshot://%s:%i/%s' % (self.page_type, project_id, '-'.join(map(str, ids)))
+
+		clipboard = QtGui.QApplication.clipboard()
+		clipboard.setText(text)
+		return text
+
+	def setUrl(self, url):
+		qshot.RAISE_HELL('setUrl')
+		sbar = self.sidebar
+		if not sbar or not hasattr(sbar, 'customSearch'):
+			return
+		sbar.customSearch.setVisible(True)
+##		sbar.customSearch.checkBox.setVisible(True)
+##		sbar.customSearch.lineEdit.setVisible(True)
+		sbar.customSearch.lineEdit.setText(url)
+		sbar.customSearch.checkBox.setChecked(True)
+		sbar.accordion_widget.setEnabled(False)
+		sbar._emit_filters_changed()
+
+	def selectRows(self, entities, scrollTo=True):
+		"""3.0 only - not tested with 2.5"""
+		qshot.RAISE_HELL('this doesnt belong here  at all')
+		ids, codes = [],[]
+		if isinstance(entities[0], (int,long)):
+			ids = map(int, entities)
+		elif isinstance(entities[0], basestring):
+			codes = entities
+		else:
+			ids = [e['id'] for e in entities]
+
+		self._log.debug('selectRows: %s'%ids)
+		indexes = []
+		view = self.pageGrid.view3()
+		for index in view.getIndexes('EntityPage.selectRows'):
+			item = index.internalPointer()
+			if item.isGroupingRow:
+				continue
+			if ids:
+				id = item.get('id')['value']
+				if id in ids:
+					indexes.append(index)
+			else:
+				code = item.get('code')['value']
+				if code in codes:
+					indexes.append(index)
+		view.selectRows(indexes)
+
+	def _toggle_views(self, which):
+		self._log.debug('')
+		if not self.widget.isVisible():
+			self._log.debug('cancelled; page not visible')
+		else:
+			self._log.debug('call controller.views.setLayout')
+			self.pageGrid.views.setLayout(which)
+
 class Linkmenu(QtGui.QMenu):
 	copyLink = QtCore.Signal()
 	pasteLink = QtCore.Signal()
