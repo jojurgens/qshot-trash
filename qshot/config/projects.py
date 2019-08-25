@@ -6,7 +6,7 @@ _CHECK_DB_STUFF = {
 }
 
 link_asset_shot = ['big_buck_bunny', 'dmt', 'knerten_02', 'sabeltann', 'knutsen2',
-                   'pombar_2010_watermonster', 'solan', 'solan2', 'solan3',
+                   'pombar_2010_watermonster', 'solan', 'solan2', 'solan3', 'reven',
                    'odd', 'solan2_animatic35', 'test_project', 'hakkebakke',
                    'hakkebakke_purgatory','elias']
 link_asset_seq = ['knutsen','elias', 'kutoppen','qshot_test_project']
@@ -14,6 +14,10 @@ link_asset_seq = ['knutsen','elias', 'kutoppen','qshot_test_project']
 has_takes = ['solan', 'solan2', 'solan3', 'knerten4', 'knerten5',
              'hakkebakke_pilot', 'hakkebakke', 'goretex_lucywalker',
              'hakkebakke_purgatory', 'solan3_purgatory']
+
+has_shotform = ('solan2','solan3','hakkebakke', 'odd', 'knutsen2',
+                'hakkebakke_purgatory', 'solan3_purgatory', 'reven',
+                'sabeltann', 'qshot_test_project', 'kutoppen')
 
 if _beta.PLAYLISTS:
 	has_review = ['sabeltann', 'qshot_test_project', 'big_buck_bunny', 'knerten5', 'knutsen2']
@@ -35,7 +39,6 @@ def show_movie_panel(pagetype, projectname):
 	##	_CHECK_DB_STUFF['show_movie_panel'] = ids
 	##return project_id in _CHECK_DB_STUFF['show_movie_panel']
 	return True # fix this later - need to check which projects do have movies
-
 
 def show_activity_panel(pagetype, project_id):
 	from qshot.api import execute

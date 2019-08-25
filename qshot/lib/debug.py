@@ -7,8 +7,8 @@ def wing(ignore_errors=True):
 	"""Connect to WingIDE's debugger."""
 	for pth in (
 	            r'C:\Program Files (x86)\Wing IDE 6.0',
-	            r'C:\Program Files (x86)\Wing Pro 7.0',
 	            r'C:\Program Files (x86)\Wing IDE 6.1',
+	            r'C:\Program Files (x86)\Wing Pro 7.0',
 	            r'C:\qvisten_pipeline\programfiles\WingIDE'):
 		if os.path.exists(pth):
 			try:
