@@ -152,6 +152,10 @@ def test_resolve2_split_sequence():
 	assert r2.split_sequence(r'\\server\feature\sabeltann\footage\q001.0//shots//render') \
 	       == ['//server/feature/sabeltann/footage/q001.0', 'shots/render']
 
+	# output dir
+	assert r2.split_sequence('N:\sabeltann\output\render\q005.0\shots\q005.0_s001.0') \
+	       == ['N:/sabeltann/footage/q001.0', 'anim']
+
 def test_resolve2_shotname():
 	assert r2.shot('N:/prj/footage/q001/s001') == 's001'
 	#assert shotname('N:/prj/footage/q001/s001') == 's001'
@@ -171,7 +175,6 @@ if __name__=='__main__':
 	test_sequence(r1)
 	test_shot(r1)
 	test_is_what(r1)
-
 
 	test_project(r2)
 	test_asset(r2)

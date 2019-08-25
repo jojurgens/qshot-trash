@@ -227,6 +227,25 @@ def is_asset(path):
 
 def __seq_shot(): pass
 
+def __split_footage(path):
+	"""Returns the remainder of the path after the footage OR output root folder.::
+
+	>>> split_footage('N:/knutsen/footage/q001.0')
+	'q001.0'
+	[Path('N:/knutsen/footage'), 'q001.0']
+	"""
+	pathx = split_project(path)
+	chunk = pathx[1].lower()
+	if chunk.startswith('footage/'):
+		root_path = pathx[0] / pathx[1][:7]
+		remainder = pathx[1][8:]
+	elif chunk.startswith('output/'):
+		root_path = pathx[0] / pathx[1][:6]
+		remainder = pathx[1][7:]
+	else:
+		raise ResolveError("Failed to split on footage/output folder in path '%s'" % path)
+	return [root_path, remainder]
+
 def split_sequence_root(path):
 	"""Returns the remainder of the path after the footage or output folder.::
 
@@ -236,6 +255,19 @@ def split_sequence_root(path):
 	>>> split_sequence_root('N:/sabeltann/output/q001.0/shots/q001.0_s001.0')
 	[Path(u'N:/sabeltann/output'), 'q001.0/shots/q001.0_s001.0']
 	"""
+	# Alternative approach:
+	##pathx = split_project(path)
+	##chunk = pathx[1].lower()
+	##if chunk.startswith('footage/'):
+	##	root_path = pathx[0] / pathx[1][:7]
+	##	remainder = pathx[1][8:]
+	##elif chunk.startswith('output/'):
+	##	root_path = pathx[0] / pathx[1][:6]
+	##	remainder = pathx[1][7:]
+	##else:
+	##	raise ResolveError("Failed to split on footage/output folder in path '%s'" % path)
+	##return [root_path, remainder]
+
 	path = _normpath(path)
 	tokens = None
 	for x in ('footage', 'output'):
@@ -248,15 +280,39 @@ def split_sequence_root(path):
 		return [Path(tokens[0]).fslash, tokens[1]]
 	return [None, None]
 
+def __split_sequence(path):
+	# project/footage/seq
+	pathx = split_footage(path)
+	chunks = pathx[1].split('/')
+
+	if pathx[0].endswith('footage'):
+		root_dir = pathx[0] / chunks[0]
+		remainder = '/'.join(chunks[1:])
+		if not pathx[1].startswith('q'):
+			raise ResolveError(path)
+	elif pathx[0].endswith('output'):
+		root_dir = pathx[0] / chunks[0]+'/'+chunks[1]
+		remainder = '/'.join(chunks[2:])
+	if not root_dir.split('/')[-1].startswith('q'):
+		raise ResolveError('Unable to split on seqdir: %s' % path)
+	return [root_dir, remainder]
+
 def split_sequence(path):
 	# project/footage/seq
 	root, remain = split_sequence_root(path)
+	chunks = remain.split('/')
 	if root is None and remain is None:
 		return [None, None]
-	if not remain.startswith('q'):
-		raise ResolveError(path)
-	split_seq = remain.split('/')
-	return [Path(root, split_seq[0]).fslash, '/'.join(split_seq[1:])]
+	if root.endswith('footage'):#
+		if not remain.startswith('q'):
+			raise ResolveError(path)
+		return [Path(root, chunks[0]).fslash,
+		        '/'.join(chunks[1:])]
+	elif root.endswith('output'):
+		if not chunks[1].startswith('q'):
+			raise ResolveError(path)
+		return [Path(root, *chunks[:2]).fslash,
+		        '/'.join(chunks[2:])]
 
 def sequence(path):
 	# project/footage/seq
@@ -342,3 +398,7 @@ def is_shot(path):
 		return s != ''
 	except ResolveError:
 		return False
+
+if __name__=='__main__':
+	print shot(r'N:\sabeltann\footage\q005.0\shots\q005.0_s001.0\comp')
+	print shot(r'N:\sabeltann\output\render\q005.0\shots\q005.0_s001.0\main-v009\q005.0_s001.0-main-v009-beauty.1050.png')
