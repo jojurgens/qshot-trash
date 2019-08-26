@@ -249,12 +249,14 @@ class CommandManager(QtCore.QObject):
 
 
 	def integrator_open_file(self, filepath, context):
+		OpenCommand.execute # navigation helper
 		self._log.nag(filepath)
 		self._execute_command(HOOKS.open_file, filepath, context)
 
 
 	def integrator_launch_file(self, filepath, context=None):
 		# this command has no context, but we allow passing it, to make life easier
+		LaunchFile.execute # navigation helper
 		self._log.nag(filepath)
 		if context:
 			warnings.warn('The `%s` command has no context' % HOOKS.launch_file)
@@ -264,6 +266,7 @@ class CommandManager(QtCore.QObject):
 	def integrator_create_file(self, filepath, context):
 		# If trying to open a file that does not exist...
 		# OpenCommand.execute() > self._manager.integrator_create_file(path, context)
+		CreateCommand.execute # navigation helper
 		self._log.nag(filepath)
 		created_scene = self._execute_command(HOOKS.create_file,
 		                                      filepath, context)

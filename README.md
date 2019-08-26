@@ -6,8 +6,34 @@ The pipeline that ate Tokyo
 3.0 beta 50
 =====================
 
+**August 2019**
 
+* Alternative split_sequence_root/split_footage; alternative split_sequence
+* Simplified ShotForm config; added Reven
+* Deprecated Page methods: copyLink(), setUrl(), selectRows(), _toggle_views() - 
+  moved to qshot\gui\gui_deprecated.py. Also removed some totally dead methods...
+  Page.panels(), details(), build(). Removed Page.hasCustomFilters() - only used once
+  Changed Rvio bitrate from 2 to 12
+* Cheap PyQode EditorPanel hack 
+* Fixed fail on deferred versons - Added qshot_playlist._add_placeholder() - some bugfixes
+* Playback don't die when version is deferred  
+* tripletex: Show another warning when employee_id is missing
+* Cleanup QT_VERSION and other Qt globals - only set QT_VERSION in _qshot_bootstrap.py
+* export mov: 
+  - Cleaning, Logging
+  - Improve passing Rvio flags as environment variables with Qube jobs
+  - FPS fixes
+  - Avoid submitting same movie over and over again when no version exists - was using latest existing version in those cases
 
+**Maya Fixes**
+* Maya branch beta15d (2019-06-11)
+  - QCut - use EDITORIAL_IMPORTDIR env var to set xml import folder for current project
+  - Playblast wireframe
+  - Cleanup huds - restore correctly after playblast
+  - Moved `qscripts.sceneState` to Qshot
+  - Don't set filmFit & overscan while blasting
+  - Added maya/scene/sceneState.py
+  
 **Qube scripts**
 * Removed functionality for setting memorylimit and checking deleted jobs
 * Attach rollbar to Qube bacthscripts
@@ -20,37 +46,15 @@ The pipeline that ate Tokyo
 * Ugly sql.events username hack, to show batchscript group as creator of events
 * Updating Jupyter/Pandas renderstatus scripts for Sabeltann
 * Limit resolve SQL queries to id > 299000
-* Mega cleaning Qube batchscripts
-* Bootstrapping Qube batchscripts
+* Bootstrapping, mega cleaning Qube batchscripts
 * Qube batchscripts use syncpoint everywhere. Moved get_syncpoint(), set_syncpoint(); support different group names (SYNCPOINT_GROUP)
-* printing
 * Deleted old Qube scripts
-* Merge branch 'master_3.0' into develop (49f > 490f)
-* Fixed showing task history menu item
-* Qube sync fixes
-* dry_run option
 * Don't joinload versions
 * dry_run option
 * DONT identify ALL renderjobs has production, you eeeediot
-* Printing
 * Deleted old set_rendertype.sql
 
-* model.flags() returns Qt.NoItemFlags - not 0 - when not index.isValid()
-* Ignore slap & colkey tasks when setting seq statuses
-
-* Cleanup/bugfix main menuBar, 'Create' menu
-* Renamed ErrorLogger methods: report_rollbar_exception > report_exception,  report_rollbar_message > report_message
-* qshot.rollbar() function
-* ErrorLogging error fixing
-* Deprecated old TaskStatus pivot csv export thingy
-* Don't pass objectName as positional arg to qtwidgets2
-* SubTabs auto grouping - Only use grouping when showing data for more than one parent entity (was calling none-existant method on qgrid.Controller)
-* Subtabs debug ugliness
-* Subtabs debug ugliness - use obscure attr names on SubTab classes (for easier debugging in the future)
-* Fixed expand/build subtab on click - isVisibleEnough() takes default value and checks that *both* height and width are over treshold
-
 **Info/Activity Panel**
-
 * Show simplified purged version activities
 * Task & Version activities
 * Make activity_html a class
@@ -66,6 +70,21 @@ The pipeline that ate Tokyo
 * Stupid Rv frame padding fix
 * Bulk create tasks; set status to wtg on tasks w no status
 * TaskStatus: summary_status dict must have string entries, not Status objects
+
+**Misc**
+* Fixed showing task history menu item
+* model.flags() returns Qt.NoItemFlags - not 0 - when not index.isValid()
+* Ignore slap & colkey tasks when setting seq statuses
+* Cleanup/bugfix main menuBar, 'Create' menu
+* Renamed ErrorLogger methods: report_rollbar_exception > report_exception,  report_rollbar_message > report_message
+* qshot.rollbar() function
+* ErrorLogging error fixing
+* Deprecated old TaskStatus pivot csv export thingy
+* Don't pass objectName as positional arg to qtwidgets2
+* SubTabs auto grouping - Only use grouping when showing data for more than one parent entity (was calling none-existant method on qgrid.Controller)
+* Subtabs debug ugliness
+* Subtabs debug ugliness - use obscure attr names on SubTab classes (for easier debugging in the future)
+* Fixed expand/build subtab on click - isVisibleEnough() takes default value and checks that *both* height and width are over treshold
 
 
 
