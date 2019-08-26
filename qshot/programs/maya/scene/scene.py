@@ -2,6 +2,8 @@ __all__ = ['mayaFileErrors', 'MayaScene', 'sceneName', 'isEmptyScene', 'FileInfo
            'FileInfoRead', 'savePrompt', 'get_svn_revision', 'openFile']
 
 import time, sys
+import logging
+LOG = logging.getLogger(__name__)
 from qshot import Path
 from qshot import sdict
 import read_ascii
@@ -452,9 +454,10 @@ def savePrompt(ignoreEmptyScene=True):#checkNeedSaving=True, checkIsEmpty=True):
 		return 2
 	needsSave = p.mel.eval('file -q -amf')
 	if not needsSave:
-		#print "Scene doesn't need saving"
+		LOG.debug("Scene doesn't need saving")
 		return 2
 	else:
+		LOG.debug("Scene needs saving")
 		sceneName = p.sceneName() or 'untitled scene'
 		ask = p.confirmDialog(t='Save Changes',
 				              m='Save changes to %s?' % sceneName,
@@ -502,6 +505,7 @@ def openFile(path):
 
 	# FIXME: This isnt used much anymore, and should be replaced by QLoad equivalent command
 	## savePrompt()
+	LOG.info("Open scene: %s" % path)
 	path = path.replace('\\','/')
 	operationMode = 'Open' # "Import" "Open" Reference
 
@@ -509,7 +513,7 @@ def openFile(path):
 	# settings are observed. Should refactor this so that we dont't have to rely
 	# on Maya's function
 	saveOperationMode = p.melGlobals.get('gv_operationMode', 'string')
-	p.melGlobals.set('gv_operationMode', operationMode.capitalize())
+	p.melGlobals.set('gv_operationMode', operationMode.capitalize()) # huh?
 	try:
 		result = p.mel.performFileAction(path, 1, '')
 	except p.core.language.MelError as err:

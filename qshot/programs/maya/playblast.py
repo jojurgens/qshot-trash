@@ -23,7 +23,7 @@ def ppformat(x):
 if 'maya' in sys.executable.lower():
 	import pymel.all as p
 	import maya.cmds as m
-	import apps.maya.scene.sceneState as sceneState
+	import qshot.programs.maya.scene.sceneState as sceneState
 	import apps.maya.scene.reference as reference
 else:
 	import qshot.programs.maya._fake_pymel.pymel.all as p
@@ -65,6 +65,7 @@ class PlayBlast(object):
 	             smoothing = True,
 	             textures = True,
 	             lights = False,
+	             wireframe = False,
 	             quality = 'base',
 	             hud = True,
 	             loadReferences = True,
@@ -127,6 +128,7 @@ class PlayBlast(object):
 
 		    'projectname':      self.projectname,
 		    'smoothing':        smoothing,
+		    'wireframe':        wireframe,
 		    'textures':         textures,
 		    'lights':           lights,
 		    'hud':              hud,
@@ -505,6 +507,7 @@ def blastSetup(panel=None,
                hud=True,
                quality='base',
                smoothing=True,
+               wireframe=False,
                textures=False,
                lights=False,
                loadReferences=True,
@@ -522,6 +525,7 @@ def blastSetup(panel=None,
 	 * sceneState.setLayersHigh()
 	 * sceneState.turnOffCameraDisplay()
 	 * reference.loadAllReferences(filePrompt=False)
+	 modelEditor -edit -wireframeOnShaded $val $editor;
 	 '''
 	LOG.debug('')
 	p.select(cl=True)
@@ -536,7 +540,8 @@ def blastSetup(panel=None,
 	# set up huds
 	if hud:
 		qhuds = qhud.qHuds()
-		qhuds.remove()
+		qhuds.refresh()
+		qhuds.remove(restoreDefaults=False)
 		qhuds.create(main_only=False, size='large')
 
 	# set output format
@@ -551,11 +556,15 @@ def blastSetup(panel=None,
 		p.SCENE.defaultResolution.height.set(RESOLUTIONS[projectname][1])
 
 	# set shading
-	p.modelEditor(panel, e=1,
-	              displayAppearance = 'smoothShaded',
-	              displayTextures = textures,
-	              displayLights = ['default','all'][lights])
-
+	state.WOS = p.modelEditor(panel, q=1, wireframeOnShaded = True) # deal with this later
+	if wireframe:
+		p.modelEditor(panel, e=1,
+			          displayAppearance = 'wireframe')
+	else:
+		p.modelEditor(panel, e=1,
+			          displayAppearance = 'smoothShaded',
+			          displayTextures = textures,
+			          displayLights = ['default','all'][lights])
 	# set OpenGL quality
 	p.setFocus(panel)
 	p.mel.setRendererInModelPanel(quality, panel)
@@ -590,7 +599,13 @@ def blastSetup(panel=None,
 
 	state.hideDisplayTypes()
 	sceneState.setLayersHigh()
-	sceneState.turnOffCameraDisplay()
+
+	# `setFilmFit` is a temporary 2019 hack to avoid problems on Knerten 5 -
+	# don't set filmFit & overscan while blasting. Problem is I can't
+	# remember why this is done, and don't want to risk breaking anything by
+	# disabling it on Sabeltann
+	KNERTENHACK = 'knerten' in p.sceneName()
+	sceneState.turnOffCameraDisplay(setFilmFit=not KNERTENHACK)
 
 	if loadReferences:
 		reference.loadAllReferences(filePrompt=False)
@@ -610,7 +625,10 @@ def blastRestore(unloadReferences=True):
 	huds.remove()
 
 	state = sceneState.SceneState()
-	state.restore(references=unloadReferences)
+
+	KNERTENHACK = 'knerten' in p.sceneName()
+	state.restore(references=unloadReferences,
+	              cameras=not KNERTENHACK)
 
 	p.mel.eval('doSwitchPanes(1, { "@goBack", "" })')
 

@@ -174,7 +174,7 @@ class qPlayerMenu(object): # junior = 1
 		print 'Deleted %i imagePlanes' % len(planes)
 
 	def setupCameras(self, *x):
-		import apps.maya.scene.sceneState as sceneState
+		import qshot.programs.maya.scene.sceneState as sceneState
 		reload(sceneState)
 		sceneState.setupCameras()
 
@@ -185,7 +185,7 @@ class qPlayerMenu(object): # junior = 1
 		def doIt(*x):
 			value = p.floatField(gugge, q=1, v=1)
 
-			import apps.maya.scene.sceneState as sceneState
+			import qshot.programs.maya.scene.sceneState as sceneState
 			reload(sceneState)
 			for cam in sceneState.getShotCameras():
 				cam.overscan.set(value)

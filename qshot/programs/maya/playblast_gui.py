@@ -18,7 +18,7 @@ reload(qcm)
 import qshot.loggers2 as loggers
 LOG = loggers.getLogger(loggers.getLogName(__file__))
 import logging
-logging.getLogger('').level = 10 # hahaha
+##logging.getLogger('').level = 10 # hahaha
 
 QSHOT = True
 
@@ -35,8 +35,9 @@ def getFileInfo(key, default=''):
 			return True
 		if value=='False':
 			return False
-		if all([x.isdigit() for x in value]):
+		if value and all([x.isdigit() for x in value]):
 			return int(value)
+		# SERIOUSLY? all([]) evaluates to TRUE???
 		if '.' in value and all([x.isdigit() for x in value.replace('.','')]):
 			return float(value)
 		if [value[0],value[-1]] in [('[',']'), ('{','}')]:
@@ -143,6 +144,7 @@ class PlayblastGui():
 				                               cc=self.onSetLights)
 
 				self.cb_hud       = p.checkBox(l='Heads Up Display', v=1)
+				self.cb_wireframe = p.checkBox(l='Show Wireframe', v=0)
 
 				p.separator(st='none', h=5)
 
@@ -276,6 +278,7 @@ class PlayblastGui():
 				smoothing        = p.checkBox(self.cb_smoothing, q=1, v=1),
 				textures         = [0,1][p.checkBox(self.cb_textures, q=1, v=1)],
 		        lights           = p.checkBox(self.cb_lights, q=1, v=1),
+		        wireframe        = p.checkBox(self.cb_wireframe, q=1, v=1),
 				quality          = self.getQuality(),
 				test             = p.checkBox(self.cb_test, q=1, v=1),
 				loadReferences   = p.checkBox(self.cb_loadRefs, q=1, v=1),

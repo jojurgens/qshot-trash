@@ -107,7 +107,7 @@ class ShotPath(Path):
 			path = path.split(self.projectname+'/', 1)[-1]\
 			           .split(self.projectname+'\\',1)[-1]
 		if self._options['unc']:
-			path = path.replace('N:', r'\\qfile02')
+			path = path.replace('N:', r'\\qfile02.qvisten.no')
 		path = Path(path)
 		path._args = args
 		path._template = template
