@@ -48,13 +48,20 @@ class QcutApp(qshot.core.Application):
 ##			#	#sequences.append(xml.stem)
 ##		sequences.insert(0, '')
 ##		return sequences
-
-		if self.PROJECT['code']=='sabeltann':
-			dirs = Path(r'N:\sabeltann\editorial\qshot_import\animatic3.5').dirs()
-		elif self.PROJECT['code']=='knutsen2':
-			dirs = Path(r'N:\knutsen2\editorial\qshot_import\animatic01').dirs()
-		else:
-			dirs = Path(os.getenv('PROJECTDIR')+r'\editorial\qshot_import').dirs()
+		import_dir = Path(os.path.expandvars(os.getenv('EDITORIAL_IMPORTDIR')))
+		if not import_dir.exists():
+			raise OSError(('Could not find xml import folder %s. Make sure that '
+			               'the EDITORIAL_IMPORTDIR environment variable is set correctly')
+			              % import_dir)
+		dirs = Path(import_dir).dirs()
+##		if self.PROJECT['code']=='sabeltann':
+##			dirs = Path(r'N:\sabeltann\editorial\qshot_import\animatic3.5').dirs()
+##		elif self.PROJECT['code']=='knutsen2':
+##			dirs = Path(r'N:\knutsen2\editorial\qshot_import\animatic01').dirs()
+##		elif self.PROJECT['code']=='reven':
+##			dirs = Path(r'N:\reven\editorial\qshot_import\animatic02').dirs()
+##		else:
+##			dirs = Path(os.getenv('PROJECTDIR')+r'\editorial\qshot_import').dirs()
 		LOG.info('Look for edls in %s' % ', '.join(dirs))
 		sequences = []
 		for dr in dirs:
