@@ -503,7 +503,7 @@ QMenu::indicator {
 		icon = api_project.get_project_icon(project['code'])
 		if icon:
 			self.logoButton.setIcon(icon.QIcon)
-			if project['code']=='kutoppen':
+			if project['code'] in ('kutoppen', 'reven'):
 				self.logoButton.setIconSize(QtCore.QSize(60, 50))
 		else:
 			self.logoButton.setIcon(qicons.qvisten.qvisten_logo_black.getQIcon())

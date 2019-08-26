@@ -85,7 +85,7 @@ class ProjectMenu(QtGui.QMenu):
 
 		self.addSeparator()
 		self._add_project_actions(self, main_projects,
-		                          show_first=['sabeltann','knutsen2','knerten5'])
+		                          show_first=['knutsen2', 'knerten5', 'reven'])
 		self.addSeparator()
 
 		submenu_old_projects = QtGui.QMenu(self)
