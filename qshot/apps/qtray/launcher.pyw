@@ -375,6 +375,11 @@ class QLaunch(_base):
 			bat_name = version['batfile'].replace('\\','/').split('launchers/')[-1]
 			LOG.info("Start environment '%s' using '%s'"% (version['name'], bat_name))
 
+			report("Start {what} - {name}".format(what=what, name=version['name']),
+			                                extra_data = {'startscript': version['batfile']})
+
+			startfile(self.versions[what]['batfile'], send_report=False)
+
 		else:
 			version = self.versions[what]
 			entry = self.config[what][version]
@@ -486,6 +491,8 @@ def startfile(path, widget=None, write_bat=False):
 		bat = Path(__file__).parent / 'temp.bat'
 		bat.write(path)
 		bat.startfile()
+		if send_report:
+			report('Start %s (temp bat)' % path)
 	elif not os.path.exists(path):
 		if widget:
 			QtGui.QMessageBox.critical(widget, 'Missing',
@@ -502,6 +509,7 @@ def launchSomething(what, version, widget):
 	LOG.info(what)
 	func = globals().get('launch_'+what)
 	if func:
+		report('QLaunch %s' % what)
 		func(version, widget)
 	else:
 		path = stuff.PATHS[what]
@@ -596,6 +604,7 @@ def qshotRestoreDefaults(parent):
                                                       'Do you want to continue?'),
                                                      QtGui.QMessageBox.Yes | QtGui.QMessageBox.No)
 	if parent._restore_reply==QtGui.QMessageBox.Yes:
+		report('Restore Qshot defaults')
 		import qshot.gui.main
 		import subprocess
 		subprocess.Popen('%s "%s" clear_settings'\
@@ -614,6 +623,42 @@ def main(cx_freeze=False):
 	#print 'Loaded Qload in %s secs' % round(time.time()-TM, 3)
 	app.exec_()
 	sys.exit(0)
+
+
+class Reporter(object):
+	__shared_state = {'rollbar': None}
+	def __init__(self):
+		self.__dict__ = self.__shared_state
+		if not self.rollbar:
+			try:
+				import rollbar
+				rollbar.init('86a3776776ee401f97a1991a08f70d00', qshot.__version__.split('-')[0])
+				self.rollbar = rollbar
+			except:
+				pass
+
+	def send_message(self, msg, extra_data=None):
+		extra_data = extra_data or {}
+		extra_data.update({'username': os.getenv('USERNAME')})
+		if self.rollbar:
+			start_prefix = msg.lower().startswith('start ') or msg.lower().startswith('maya ')
+			msg = (msg.replace('\\', '/')
+			          .split('qshot_testing/')[-1]
+			          .split('qshot_pipeline/')[-1]
+			          .split('pfx/qube/bin/')[-1]
+			          .split('pipeline/programfiles/')[-1]
+			          .split('//qfile02/pipeline/pipeline/')[-1]
+			          .split('//S:/pipeline/')[-1] )
+			if start_prefix and not msg.lower().startswith('start '):
+				msg = 'Start '+msg
+			self.rollbar.report_message(msg.strip(), 'info', extra_data=extra_data)
+
+_REPORTER = None
+def report(*args, **kwargs):
+	global _REPORTER
+	if _REPORTER is None:
+		_REPORTER = Reporter()
+	_REPORTER.send_message(*args, **kwargs)
 
 if __name__ == "__main__":
 	main()
