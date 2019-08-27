@@ -2,27 +2,15 @@ import os
 import sys
 
 _STUDIO = False
-##try:
-##	from studio.environment import Environment, Template
-##	_STUDIO = True
-##except:
+
 STUDIO_SCRIPTDIR = ''
 STUDIODEV_SCRIPTDIR = r'\\qfile02.qvisten.no\pipeline\pipeline\qscripts\studio\studio-dev'
 for p in (r'\\qfile02.qvisten.no\pipeline\pipeline\qscripts\studio\studio-master',
           r'C:\Users\Jo\QVISTENSCRIPTS\studio\studio-master'):
 	if os.path.exists(p):
-		#sys.path.append(p)
 		STUDIO_SCRIPTDIR = p
 		break
 
-##if _STUDIO:
-##	#from studio.environment.environment import Environment, Template
-##	#ENV = Environment('','')
-##	#ENV.set_envs()
-##	STUDIO_SCRIPTDIR = ENV.MAIN_SCRIPTDIR
-##else:
-##	MAIN_SCRIPTDIR = 'missing/'
-##del ENV
 try:
 	import qshot
 	import qshot.icons2 as qicons
@@ -165,10 +153,6 @@ PROGRAMS = {
                         r'%s\qshot_main.pyw' % qshot.ROOT_PACKAGE],
         'Qshot Debug':  [qicons.icons.command_prompt_16,
                          launch_qshot_debug],
-        ##'Qshot 2.7':   [qicons.film.clapper_red,
-        ##                 r'C:\qvisten_pipeline\qshot_testing\qshot-2.7\qshot_main.pyw'],
-        ##'Qshot Previous Version':  [qicons.film.clapper_green,
-        ##                            MAIN_SCRIPTDIR + r"\deploy\qshot_2_6_13\qshot_main.pyw"],
         'Qshot Dev':    [qicons.icons.firebug_16,
                          launch_qshot_debug],
         },

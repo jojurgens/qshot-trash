@@ -6,7 +6,6 @@ import __main__
 TM = time.time()
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
-	# set sys.path
 	import imp
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
@@ -32,13 +31,8 @@ if __name__=='__main__':
 	_rootlogger.setLevel(1)
 LOG = loggers.register_logger('qshot.qtray.launcher')
 
-OLD_MAYA = False
-##if os.getenv('USERNAME').lower() in ('jo', 'raymond', 'randi', 'henrik.linnes', 'morten.o'):
-##	import qshot.apps.qtray.ui.launcher3_beta_ui as ui
-##else:
 import qshot.apps.qtray.ui.launcher3_ui as ui
 
-CX_FREEZE = False
 POPUPWIDGET = (__name__!='__main__'
                and not getattr(__main__, 'CX_FREEZE', False))
 POPUP_MAXIMUM_WINDOW_HEIGHT = 280
@@ -57,10 +51,6 @@ if POPUPWIDGET:
 else:
 	class _base(QtGui.QMainWindow):#, ui.Ui_MainWindow):
 		pass
-
-##if Path('c:/qvisten_pipeline/qshot-dev').exists()\
-##   and qshot.USERNAME in ('jo','joju'):
-##	cnf.PROGRAMS['qshot_menuItems'].insert(2, 'Qshot Dev')
 
 class QLaunch(_base):
 	_buttons_with_click_command = ('qshot','qwiki', 'maya', 'mayaBETA', 'nuke', 'houdini')
@@ -139,9 +129,6 @@ class QLaunch(_base):
 		self.gui.centralwidget.setContentsMargins(0,0,0,0)
 		self.gui.centralwidget.layout().setContentsMargins(0,0,0,0)
 		self.gui.widget_2.setContentsMargins(10,10,10,10)
-
-##		if OMNIBAR:
-##			self._setup_omnibar()
 		self._setup_app_buttons()
 		if hasattr(self.gui, 'b_tearoff'):
 			self.gui.b_tearoff.clicked.connect(self.tearoff)
@@ -243,13 +230,6 @@ class QLaunch(_base):
 		               lambda *x: qshotRestoreDefaults(self),
 		               icon = qicons.actions.undo_grey_16)
 
-	def startfileandclose(self, menu, path):
-		LOG.info(path)
-		os.startfile(path)
-		#menu.hide()
-		if POPUPWIDGET:
-			self.hide()
-
 	def _setupNukeMenu(self):
 		LOG.debug('')
 		self.menu_nuke = QtGui.QMenu(self)
@@ -297,12 +277,6 @@ class QLaunch(_base):
 
 	def _setupWebMenu(self):
 		LOG.debug('')
-		def opentab(x):
-			#import webbrowser
-			#webbrowser.open_new_tab(x)
-			os.system(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" %s' % x)
-			if POPUPWIDGET:
-				self.hide()
 		self.menu_web = QtGui.QMenu(self)
 		self.gui.l_qwiki.setMenu(self.menu_web)
 		for name in cnf.PROGRAMS['webpages']:
@@ -428,15 +402,11 @@ class QLaunch(_base):
 		super(QLaunch, self).show()
 		QtGui.QApplication.processEvents() # ok
 		w,h = self.width(), self.height()
-##		print 'availableGeometry',  availableGeometry.width(), availableGeometry.height()
-##		print 'widthh/height    ', w,h
-##		#chrome_w = [20, 2][POPUPWIDGET]
-##		#chrome_h = [40, 0][POPUPWIDGET]
-		if self._cx_freeze:
-			self.move(0, availableGeometry.height() - h - 40)
-		else:
-			self.move(availableGeometry.width()  - w - [15,1][POPUPWIDGET],
-				      availableGeometry.height() - h - [40,1][POPUPWIDGET])
+		LOG.debug('availableGeometry: %ix%i' %  (availableGeometry.width(), availableGeometry.height()))
+		LOG.debug('width/height: %ix%i' %  (w, h))
+		##if self._cx_freeze: self.move(0, availableGeometry.height() - h - 40)
+		self.move(availableGeometry.width()  - w - [15,1][POPUPWIDGET],
+		          availableGeometry.height() - h - [40,1][POPUPWIDGET])
 		self.raise_()
 		self.setFocus()
 
@@ -444,19 +414,6 @@ class QLaunch(_base):
 		def closeEvent(self, e):
 			self.showMinimized()
 			e.ignore()
-
-##	def _setup_omnibar(self):
-##		import qshot.qt.omnibar.omnibar_shots as omnibar
-##		loader1 = omnibar.DataLoader(additional_columns=['project_id'])
-##		self.omnibar = omnibar.ShotOmnibar(self, loader1, autoClose=False)
-##		self.omnibar.setMinimumHeight(25)
-##		self.omnibar.somethingSelected.connect(self._on_shot_selected)
-##		#omnibar_widget.setupCompletion(loader1)
-##		self.gui.widget_2.layout().insertWidget(1, self.omnibar)
-##		self.gui.widget_2.layout().insertWidget(2, Separator())
-####		else:
-####			for x in ('l_select_shot', 'b_open_in_qshot', 'b_open_folder', 'b_play_shot', 'b_play_sequence'):
-####				getattr(self, x).hide()
 
 	def keyPressEvent(self, event):
 		if event.key() == Qt.Key_Escape:
@@ -523,34 +480,8 @@ class ToolsMenu(QtGui.QMenu):
 		import qshot.apps.qtray.qtray as qtray
 		self._qtrayMenu = qtray.StandaloneMenu(self)
 		import qshot.qt.qthelpers as qth
-
-##		qth.makeAction(self, 'ScreenGrab',
-##		               lambda *x: os.startfile(qshot.ROOT + '/qt/tank/launch.pyw'),
-##		               icon=qicons.Icon(r"C:\qvisten_pipeline\qshot\icons\launcher\screengrab.png"))
 		acs = self._qtrayMenu.actions
 
-		#self.addAction(acs['Environment Setup'])
-		#self.addAction(acs['Render HealthCheck'])
-		#self.addAction(acs['Create Project'])
-
-##		self.addSeparator()
-##		qth.makeAction(self, 'Tripletex Sync',
-##		               lambda *x: os.startfile(r"C:\qvisten_pipeline\qshot_beta\qshot\apps\schedule\tripletex_import.py"),
-##		               icon=qicons.logos.tripletex_16)
-
-##		self.addSeparator()
-##		qth.makeAction(self, 'Qube Statistics',
-##		               lambda *x: os.startfile(qshot.ROOT + "/scripts/_START_JUPYTER.py"),
-##		               icon=qicons.logos.qube)
-##		self.addSeparator()
-
-##		qth.makeAction(self, 'QConfig',
-##		               lambda *x: os.startfile(r"C:\qvisten_pipeline\qshot_testing\qshot_3_0_pyside2\qshot\entities\config\page\config_page.py"),
-##		               icon=qicons.actions.config_dark)
-##
-##		qth.makeAction(self, 'QPuters',
-##		               lambda *x: os.startfile(r"C:\qvisten_pipeline\qshot_testing\qshot_3_0_pyside2\qshot\entities\computer\page\computer_page.py"),
-##		               icon=qicons.actions.config_dark)
 
 		self.addSeparator()
 		qth.makeAction(self, 'Update Qshot',
@@ -576,27 +507,6 @@ class ToolsMenu(QtGui.QMenu):
 		self.addMenu(self._qtrayMenu.menus['Python'])
 		self.addSeparator()
 
-		#self.addAction(self._qtrayMenu.actions['Restart'])
-
-##		qth.makeAction(self, 'Microsoft Project Sync...',
-##		               self._show_msproject_sync,
-##		               icon=qicons.apps.msproject)
-##		qth.makeAction(self, 'Export Assets to MsProject Csv',
-##		               lambda *x: self._export_qshot_csv('asset'),
-##		               icon=qicons.apps.msproject)
-##		qth.makeAction(self, 'Export Shots to MsProject Csv',
-##		               lambda *x: self._export_qshot_csv('shot'),
-##		               icon=qicons.apps.msproject)
-
-##	def _show_msproject_sync(self, *x):
-##		pyfile = qshot.ROOT + '/apps/schedule/msproject_sync_gui.py'
-##		os.startfile(pyfile)
-##
-##	def _export_qshot_csv(self, what):
-##		pyfile = qshot.ROOT + '/apps/schedule/export_qshot_%s_csv.py' % what
-##		print pyfile
-##		os.startfile(pyfile)
-
 def qshotRestoreDefaults(parent):
 	parent._restore_reply = QtGui.QMessageBox.question(parent,
                                                      'Restore Setting',
@@ -616,9 +526,7 @@ def main(cx_freeze=False):
 	app = QtGui.QApplication(sys.argv)
 	window = QLaunch(cx_freeze=cx_freeze)
 	if 'qshot-devs' in __file__:
-		#window.setWindowFlags(Qt.CustomizeWindowHint | Qt.Popup);
 		window.setWindowFlags(QtCore.Qt.Window | QtCore.Qt.WindowTitleHint | QtCore.Qt.CustomizeWindowHint)
-	#window.setWindowIcon(qicons.launcher.qlaunch.QIcon)
 	window.show()
 	#print 'Loaded Qload in %s secs' % round(time.time()-TM, 3)
 	app.exec_()
