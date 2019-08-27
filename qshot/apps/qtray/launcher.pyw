@@ -146,17 +146,17 @@ class QLaunch(_base):
 		if hasattr(self.gui, 'b_tearoff'):
 			self.gui.b_tearoff.clicked.connect(self.tearoff)
 
-		self._setup_nuke_menu()
-		self._setup_qube_menu()
-		self._setup_qshot_menu()
-		self._setup_web_menu()
+		self._setupNukeMenu()
+		self._setupQubeMenu()
+		self._setupQshotMenu()
+		self._setupWebMenu()
 
 	def _setup_app_buttons(self):
 		"""Setup click actions on buttons"""
 		for thing in self._buttons_with_click_command:
 			LOG.nag("Connect click on button 'b_%s'" % thing)
 			button = getattr(self.gui, 'b_'+thing)
-			func = partial(self._launch_application, what=thing)
+			func = partial(self.launchApplication, what=thing)
 			button.clicked.connect(func)
 
 		for thing in ('qube','dragonframe', 'rv', 'qubelocker','qtake','status',
@@ -164,7 +164,7 @@ class QLaunch(_base):
 			LOG.nag("Connect click on button 'b_%s'" % thing)
 			button = getattr(self.gui, 'b_'+thing, None)
 			if button:
-				button.clicked[bool].connect(lambda b, x=thing: self.launch_something(x))
+				button.clicked[bool].connect(lambda b, x=thing: self.launchSomething(x))
 
 	def _setupButtonMenus(self, what):
 		LOG.nag("Setup menus on button 'b_%s'" % what)
@@ -183,11 +183,11 @@ class QLaunch(_base):
 		label.setMenu(menu)
 		label2.clicked.connect(lambda *x: menu.exec_(QtGui.QCursor.pos()))
 
-		# When a version is selected from the menu, we'll call set_app_version
+		# When a version is selected from the menu, we'll call setAppVersion
 		# in order to update label and set the default versuon to be used when
 		# clicking the button
 		menu.programVersionSelected.connect(
-	        lambda l, b: self.set_app_version(what, {'name': l, 'batfile': b}, launch=True))
+	        lambda l, b: self.setAppVersion(what, {'name': l, 'batfile': b}, launch=True))
 		self.setLabelText(label2, self.versions[what]['name'])
 
 	def setLabelText(self, label, text):
@@ -210,7 +210,7 @@ class QLaunch(_base):
 			lines[i] = elided
 		label.setText('\n'.join(lines))
 
-	def _setup_qshot_menu(self):
+	def _setupQshotMenu(self):
 		LOG.debug('')
 		self.menu_qshot = QtGui.QMenu(self)
 
@@ -230,17 +230,17 @@ class QLaunch(_base):
 					label = version.replace(' (old)', '')
 					action = qth.makeAction(self.menu_qshot, label)
 				action.triggered[bool].connect(lambda x, v=version: \
-					                           self.set_app_version('qshot', v, True))
+					                           self.setAppVersion('qshot', v, True))
 				action.setIcon(icon.QIcon)
 
 		if self.versions['qshot'] in self.config['qshot_menuItems']:
-			self.set_app_version('qshot', self.versions['qshot'])
+			self.setAppVersion('qshot', self.versions['qshot'])
 		else:
-			self.set_app_version('qshot', self.config['qshot_menuItems'][0])
+			self.setAppVersion('qshot', self.config['qshot_menuItems'][0])
 		self.gui.l_qshot.setMenu(self.menu_qshot)
 
 		qth.makeAction(self.menu_qshot, 'Restore Defaults',
-		               lambda *x: qshot_restore_defaults(self),
+		               lambda *x: qshotRestoreDefaults(self),
 		               icon = qicons.actions.undo_grey_16)
 
 	def startfileandclose(self, menu, path):
@@ -250,7 +250,7 @@ class QLaunch(_base):
 		if POPUPWIDGET:
 			self.hide()
 
-	def _setup_nuke_menu(self):
+	def _setupNukeMenu(self):
 		LOG.debug('')
 		self.menu_nuke = QtGui.QMenu(self)
 		oldNuke = QtGui.QMenu(self.menu_nuke)
@@ -270,32 +270,32 @@ class QLaunch(_base):
 				label = version
 				action = qth.makeAction(menu, version, icon=icon)
 				action.triggered[bool].connect(lambda x, v=version: \
-				                               self.set_app_version('nuke', v, True))
+				                               self.setAppVersion('nuke', v, True))
 			else:
 				action = qth.makeAction(menu,
 				                        cnf.get('menuLabel', version),
 				                        icon=cnf['icon'])
 			action.triggered[bool].connect(lambda x, v=version: \
-			                               self.set_app_version('nuke', v, True))
+			                               self.setAppVersion('nuke', v, True))
 
 		if self.versions['nuke'] not in self.config['nuke']:
-			self.set_app_version('nuke', self.config['nuke_default'])
+			self.setAppVersion('nuke', self.config['nuke_default'])
 		else:
-			self.set_app_version('nuke', self.versions['nuke'])
+			self.setAppVersion('nuke', self.versions['nuke'])
 		self.gui.l_nuke.setMenu(self.menu_nuke)
 
-	def _setup_qube_menu(self):
+	def _setupQubeMenu(self):
 		LOG.debug('')
 		self.menu_qube = QtGui.QMenu(self)
 		for version in ['WranglerView', 'ArtistView']:
 			icon, path = self.config['qube'][version]
 			action = qth.makeAction(self.menu_qube, version, icon=icon)
 			action.triggered[bool].connect(lambda x, v=version: \
-			                               self.set_app_version('qube', v, True))
-		self.set_app_version('qube', self.versions['qube'])
+			                               self.setAppVersion('qube', v, True))
+		self.setAppVersion('qube', self.versions['qube'])
 		self.gui.l_qube.setMenu(self.menu_qube)
 
-	def _setup_web_menu(self):
+	def _setupWebMenu(self):
 		LOG.debug('')
 		def opentab(x):
 			#import webbrowser
@@ -305,15 +305,16 @@ class QLaunch(_base):
 				self.hide()
 		self.menu_web = QtGui.QMenu(self)
 		self.gui.l_qwiki.setMenu(self.menu_web)
-		for thing in cnf.PROGRAMS['webpages']:
-			if thing=='-':
+		for name in cnf.PROGRAMS['webpages']:
+			if name=='-':
 				self.menu_web.addSeparator()
 			else:
-				icon, path = cnf.PROGRAMS['web'][thing]
-				action = qth.makeAction(self.menu_web, thing, icon=icon)
-				action.triggered.connect(lambda x, t=path: opentab(t))
+				icon, url = cnf.PROGRAMS['web'][name]
+				action = qth.makeAction(self.menu_web, name, icon=icon)
+				#action.triggered.connect(lambda x, n=name, u=path: self.openWebPage(n, t))
+				action.triggered.connect(partial(self.openWebPage, name, url))
 
-	def set_app_version(self, what, version=None, launch=False):
+	def setAppVersion(self, what, version=None, launch=False):
 		LOG.info(what)
 		qsettings = QtCore.QSettings(*QSETTINGS_ID)
 		if what == 'nuke':
@@ -335,7 +336,7 @@ class QLaunch(_base):
 		elif what == 'qshot':
 			self.versions['qshot'] = version
 			qsettings.setValue('qshot', version)
-			#self.gui.b_qshot.setIcon(self.config['qshot'][version][0].getQIcon())
+			##self.gui.b_qshot.setIcon(self.config['qshot'][version][0].getQIcon())
 			if version=='Qshot':
 				self.gui.l_qshot2.setText('')
 			else:
@@ -344,42 +345,47 @@ class QLaunch(_base):
 		elif what == 'qube':
 			self.versions['qube'] = version
 			qsettings.setValue('qube', version)
-			#self.gui.b_qshot.setIcon(self.config['qshot'][version][0].getQIcon())
+			##self.gui.b_qshot.setIcon(self.config['qshot'][version][0].getQIcon())
 			self.gui.b_qube.setIcon(self.config['qube'][version][0].getQIcon())
 			self.gui.l_qube_2.setText(version)
 
 		if launch:
 			if what in ('qube', 'dragonframe', 'rv', 'qubelocker','qtake','status',
 			            'moviedrop', 'create_project', 'qsubmit','qsend',):
-				self.launch_something(what)
+				self.launchSomething(what)
 			else:
 				if hasattr(self, '_launch_'+ what):
 					func = getattr(self, '_launch_'+ what)
 					func()
 				else:
-					self._launch_application(what)
+					self.launchApplication(what)
 
-	def _launch_application(self, what):
+	def launchApplication(self, what):
 		LOG.info(what)
 		if what=='qshot':
-			self._launch_qshot()
+			self.launchQshot()
+
 		elif what=='qwiki':
 			os.system(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" %s'\
-			          % cnf.PROGRAMS['web']['qWiki'][1])
+			          % cnf.PROGRAMS['web']['QWiki'][1])
+
 		elif what in ('maya', 'mayaBETA', 'houdini'):
 			version = self.versions[what]
-			LOG.info("Start environment '%s' using '%s'"
-			         % (version['name'],
-			            version['batfile'].replace('\\','/').split('launchers/')[-1]))
-			startfile(self.versions[what]['batfile'])
+
+			bat_name = version['batfile'].replace('\\','/').split('launchers/')[-1]
+			LOG.info("Start environment '%s' using '%s'"% (version['name'], bat_name))
+
 		else:
 			version = self.versions[what]
-			puke = self.config[what][version]
-			startfile(puke['execute'], write_bat=True)
+			entry = self.config[what][version]
+			if 'name' in entry:
+				report('Start %s' % entry['name'], {'command': entry['execute']})
+			startfile(entry['execute'], write_bat=True, send_report='name' not in entry)
+
 		if POPUPWIDGET:
 			self.hide()
 
-	def _launch_qshot(self, *x):
+	def launchQshot(self, *x):
 		LOG.info('qshot')
 		version = self.versions['qshot']
 		if version == 'Qshot Debug':
@@ -391,6 +397,16 @@ class QLaunch(_base):
 				puke = self.config['qshot']['Qshot']
 			startfile(puke[1])
 
+	def launchSomething(self, what):
+		LOG.info(what)
+		version = self.versions.get(what)
+		launchSomething(what, version, self)
+		if POPUPWIDGET:
+			self.hide()
+
+	def openWebPage(self, name, url):
+		report('Open web page: %s' % name, {'url': url})
+		os.system(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" %s' % url)
 		if POPUPWIDGET:
 			self.hide()
 
@@ -478,12 +494,11 @@ def startfile(path, widget=None, write_bat=False):
 		else:
 			raise OSError('Can\'t find '+path)
 	else:
-		#pro = subprocess.Popen(r'N:\knutsen\maya2014_Knutsen.bat',
-		#                       creationflags=0x08000000)
+		if send_report:
+			report('Start %s' % path)
 		os.startfile(path)
 
-
-def launch_something(what, version, widget):
+def launchSomething(what, version, widget):
 	LOG.info(what)
 	func = globals().get('launch_'+what)
 	if func:
@@ -574,7 +589,7 @@ class ToolsMenu(QtGui.QMenu):
 ##		print pyfile
 ##		os.startfile(pyfile)
 
-def qshot_restore_defaults(parent):
+def qshotRestoreDefaults(parent):
 	parent._restore_reply = QtGui.QMessageBox.question(parent,
                                                      'Restore Setting',
                                                      ('This will restore all of Qshot\'s default settings. \n'
