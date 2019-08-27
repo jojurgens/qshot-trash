@@ -370,11 +370,13 @@ class QLaunch(_base):
 		if version == 'Qshot Debug':
 			startfile(self.config['qshot'][version][1], write_bat=True)
 		else:
-			puke = self.config['qshot'][version]
-			if not Path(puke[1].replace('"','')).exists():
+			entry = self.config['qshot'][version]
+			if not Path(entry[1].replace('"','')).exists():
 				# maybe trying to launch beta, but it has been removed from qvisten_pipeline folder
-				puke = self.config['qshot']['Qshot']
-			startfile(puke[1])
+				entry = self.config['qshot']['Qshot']
+			startfile(entry[1])
+		if POPUPWIDGET:
+			self.hide()
 
 	def launchSomething(self, what):
 		LOG.info(what)
@@ -417,33 +419,20 @@ class QLaunch(_base):
 
 	def keyPressEvent(self, event):
 		if event.key() == Qt.Key_Escape:
-			if POPUPWIDGET or CX_FREEZE:
-				pass
 			self.hide()
 		else:
 			super(QLaunch, self).keyPressEvent(event)
 
-	def launch_something(self, what):
-		LOG.info(what)
-		version = self.versions.get(what)
-		launch_something(what, version, self)
-		#func = globals().get('launch_'+what)
-		#if func:
-		#	func(what, self)
-		if POPUPWIDGET:
-			self.hide()
-
-
-def startfile(path, widget=None, write_bat=False):
+def startfile(path, widget=None, write_bat=False, send_report=True):
 	LOG.info(path)
 	path = path.replace('"','')
 	if ':' in path:
 		# Qvisten UNC hack
 		path = path.lower().replace('/','\\')\
-		    .replace('n:',r'\\qfile02')\
-		    .replace('p:',r'\\qfile02')\
-		    .replace('r:',r'\\qarchive01\archive')\
-		    .replace('s:',r'\\qfile02\pipeline')
+		    .replace('n:', r'\\qfile02')\
+		    .replace('p:', r'\\qfile02')\
+		    .replace('r:', r'\\qarchive01\archive')\
+		    .replace('s:', r'\\qfile02\pipeline')
 	if write_bat:
 		bat = Path(__file__).parent / 'temp.bat'
 		bat.write(path)
@@ -482,14 +471,17 @@ class ToolsMenu(QtGui.QMenu):
 		import qshot.qt.qthelpers as qth
 		acs = self._qtrayMenu.actions
 
+		qth.makeAction(self, 'QPuters',
+		               lambda *x: startfile(r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\entities\computer\page\computer_page.py", self),
+		               icon=qicons.actions.config_dark)
 
 		self.addSeparator()
 		qth.makeAction(self, 'Update Qshot',
-		               lambda *x: os.startfile(r"S:\pipeline\qscripts\deploy\deploy.py"),
+		               lambda *x: startfile(r"S:\pipeline\qscripts\deploy\deploy.py"),
 		               icon = qicons.film.clapper_blue)
 
 		qth.makeAction(self, 'Restore Qshot defaults',
-		               lambda *x: qshot_restore_defaults(self),
+		               lambda *x: qshotRestoreDefaults(self),
 		               icon = qicons.film.clapper_red)
 
 		self.addSeparator()
@@ -528,7 +520,7 @@ def main(cx_freeze=False):
 	if 'qshot-devs' in __file__:
 		window.setWindowFlags(QtCore.Qt.Window | QtCore.Qt.WindowTitleHint | QtCore.Qt.CustomizeWindowHint)
 	window.show()
-	#print 'Loaded Qload in %s secs' % round(time.time()-TM, 3)
+	LOG.info('Loaded QLaunch in {0:.2f} seconds'.format(time.time()-TM))
 	app.exec_()
 	sys.exit(0)
 

@@ -11,6 +11,10 @@ import qshot.loggers as logging
 LOG = logging.register_logger('qshot.qtray.launch_program')
 
 class LaunchMenu(QtGui.QMenu):
+	"""
+	Maya/Houdini launch menu
+	"""
+
 	programVersionSelected = QtCore.Signal(str, str)
 
 	def __init__(self, parent):

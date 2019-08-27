@@ -132,6 +132,7 @@ PROGRAMS = {
             'buttonLabel': 'N Studio',
             'icon': qicons.logos.nukeStudio,
             'execute': NUKE_BAT + ' nuke11 --studio'},
+
         'HieroPlayer': {
             'buttonLabel': 'Hiero Pl',
             'icon': qicons.logos.hiero,
@@ -165,7 +166,7 @@ PROGRAMS = {
         },
 
     'web': {
-        'qWiki':          [qicons.logos.google_sites_16,
+        'QWiki':          [qicons.logos.google_blue,
                            'https://sites.google.com/qvisten.no/qwiki/home'],
         'Install':        [qicons.actions.install,
                            'http://install.qvisten.no/'],
@@ -185,18 +186,21 @@ PROGRAMS = {
                             'https://www.tripletex.no/'],
         'Google Chat':     [qicons.icons.very_happy,
                             'https://chat.google.com/'],
+        'Diskover':        [qicons.apps.diskover,
+                            'http://10.1.0.216/dashboard.php']
         ##'SpiceWorks':     [qicons.icons.very_happy,
         ##                   'http://helpdesk:9675/dashboard'],
         ##'Zabbix':     [qicons.icons.very_happy,
         ##                   'http://helpdesk:9675/dashboard']
     },
-    'webpages': ['qWiki',
+    'webpages': ['QWiki',
                  'Sabeltann Wiki',
                  'Kutoppen Wiki',
                  'Elias Wiki',
                  '-',
                  'Install',
                  'Licenses',
+                 'Diskover',
                  #'Zabbix',
                  #'SpiceWorks',
                  '-',
@@ -207,3 +211,6 @@ PROGRAMS = {
                  'Qube Docs',
                  ]
 }
+
+for name, entry in PROGRAMS['nuke'].items():
+	entry['name'] = name
