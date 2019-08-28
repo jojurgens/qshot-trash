@@ -90,20 +90,7 @@ class QLaunch(_base):
 		qsettings = QtCore.QSettings(*QSETTINGS_ID)
 		# Set the various default for which app versions to use, using saved
 		# settings, with fallback to defaults
-		self.versions = {
-		    'houdini':  qsettings.value('houdini',
-		                              {'batfile': cnf.DEFAULT_HOUDINI_BAT,
-		                               'name': r'Sabeltann 16.5.323_core'}),
-		    'nuke':         qsettings.value('nuke', 'Nuke 8'),
-		    'maya':         qsettings.value('maya',
-		                               {'batfile': cnf.DEFAULT_MAYA_BAT,
-		                                'name': r'Sabeltann'}),
-		    'mayaBETA':     qsettings.value('mayaBETA',
-		                               {'batfile': cnf.DEFAULT_MAYABETA_BAT,
-		                                'name': r'Sabeltann'}),
-		    'qshot':        qsettings.value('qshot', 'Qshot'),
-		    'qube':         qsettings.value('qube', 'ArtistView')
-		}
+		self.versions = self.defaults()
 		self._setupButtonMenus('maya')
 		self._setupButtonMenus('mayaBETA')
 		self._setupButtonMenus('houdini')
@@ -137,6 +124,43 @@ class QLaunch(_base):
 		self._setupQubeMenu()
 		self._setupQshotMenu()
 		self._setupWebMenu()
+
+	def defaults(self):
+		#thinsg = [
+		#    ('houdini', cnf.DEFAULT_HOUDINI_BAT),
+		#    ('nuke', 'Nuke 11'),
+		#    ('maya', 'Nuke 11'),
+		qsettings = QtCore.QSettings(*QSETTINGS_ID)
+		data = {
+		    'houdini':  qsettings.value('houdini',
+		                              {'batfile': cnf.DEFAULT_HOUDINI_BAT,
+		                               'name': r'Sabeltann 16.5.323_core'}),
+		    'nuke':         qsettings.value('nuke', 'Nuke 77'),
+		    'maya':         qsettings.value('maya',
+		                               {'batfile': cnf.DEFAULT_MAYA_BAT,
+		                                'name': r'Sabeltann'}),
+		    'mayaBETA':     qsettings.value('mayaBETA',
+		                               {'batfile': cnf.DEFAULT_MAYABETA_BAT,
+		                                'name': r'Sabeltann'}),
+		    'qshot':        qsettings.value('qshot', 'Qshot'),
+		    'qube':         qsettings.value('qube', 'ArtistView')
+		}
+
+		if not Path(data['maya']['batfile']).exists():
+			# Saved bat missing, revert to default
+			data['maya'] = {'batfile': cnf.DEFAULT_MAYA_BAT}
+
+		if not Path(data['mayaBETA']['batfile']).exists():
+			# Saved bat missing, revert to default
+			data['mayaBETA'] = {'batfile': cnf.DEFAULT_MAYABETA_BAT}
+
+		data['maya']['name'], data['maya']['shortname'] \
+		    = launch_program.get_startscript_name(data['maya']['batfile'])
+
+		data['mayaBETA']['name'], data['mayaBETA']['shortname'] \
+		    = launch_program.get_startscript_name(data['mayaBETA']['batfile'])
+
+		return data
 
 	def _setup_app_buttons(self):
 		"""Setup click actions on buttons"""
