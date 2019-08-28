@@ -3,11 +3,6 @@ import qshot
 from qshot import Path, constants
 from qshot.lib.error_reporting import report_message
 
-
-# Oh man, this was never changed, so actually beta functionality from 2016 is disabled.
-# Leaving it here as testament to my incompetence
-BETA = qshot.__version__.startswith('2.4')
-
 PLAY_QUICKTIME_HACK = qshot.HOSTNAME in ('virtuell01',) # 2016-01-12 13:33:20
 DEFAULT_FPS = 24 # dbconfig
 
@@ -24,8 +19,6 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 		PAGE_TYPE = page.page_type
 
 	if PAGE_TYPE == 'Sequence':
-		if not BETA:
-			import qshot.reader2
 		if STEP_when_called_from_another_script:
 			# dont think this is in use - maybe MovieDrop?
 			STEP = STEP_when_called_from_another_script
@@ -166,16 +159,10 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				     and version['project']['code'] not in ('knerten4', 'knerten5'):
 					# another filthy solan hack
 					import qshot.programs.dragon.paths as tpaths
-					#if BETA:
-					#	resolve_version_paths(version, 'proxy') # 2.4
 					takepath = Path(version['path_proxy']).parent.parent
 					takedata = tpaths.resolve_takedata_from_path(takepath)
 					paths = tpaths.get_paths(**takedata)
 					source = paths['frame_hq'].replace('.%s', '.jpg')
-
-				elif BETA:
-					resolve_version_paths(version, OPTIONS['format']) # 2.4
-					source = version['source_path']
 
 				elif OPTIONS['format']=='fullres':
 					source = version['path_fullres']
@@ -191,14 +178,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 
 				if not no_handles and not (version['projectname']=='knerten5'
 				                           and version['step'] in ('shoot', 'track', 'layout')): # hack
-					handles = 0
-					import qshot.scratch as scratch
-					reload(scratch)
-					if BETA:
-						listlength = (len(entities) if isinstance(entities, list) \
-						              else entities.length())
-					else:
-						listlength = len(entities)
+					listlength = len(entities)
 
 					if version['projectname']!='solan':
 						# PROJECT HACK! - Todor's bug 2016-12-06:
@@ -233,8 +213,6 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			ADD_SHOT(playback_shots, e)
 
 		elif PAGE_TYPE == 'Version':
-			if BETA:
-				resolve_version_paths(e, OPTIONS['format'])# 2.4
 			playback_shots.append({
 			    '_entity': e,
 			    '_version':e,

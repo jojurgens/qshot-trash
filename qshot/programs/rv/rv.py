@@ -5,17 +5,14 @@ import sys, os
 from random import randint
 
 import qshot
-BETA = qshot.__version__.startswith('3')
 import qshot.constants as c
 import qshot.scratch
 import qshot.config as CONFIG
-if BETA:
-	import qshot.api as api
 import qconfig.environment as qenv
+import qshot.loggers2
 from qshot.lib.qpath import Path
 from qshot.lib.dicts import sdict
 import qshot.lib.qrender_util as util
-import qshot.loggers2
 
 IN_OUT_REFACTOR = True
 if IN_OUT_REFACTOR:
@@ -120,8 +117,6 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 		playlist.append(entry)
 	return playlist
 
-
-
 # used by task playback - BROKEN
 def _task_get_version(e, proxy=True):
 	if e['audio']:
@@ -144,21 +139,20 @@ def _task_get_version(e, proxy=True):
 	}
 
 
-if BETA:
-	def resolve_version_paths(version, playback_format='proxy'):
-		if playback_format=='fullres':
-			if 'path_fullres' not in version: # breakppoint 2015-11-16
-				# resolve paths and add to each version entry
-				import qshot.entities.version.model as versionmodel
-				version['path_fullres'] = versionmodel.pathXX_deprecated(version, True) # breakpoint 2018-04-23
-			version['source_path'] = version['path_fullres']
-		elif playback_format=='proxy':
-			if 'path_proxy' not in version:
-				# resolve paths and add to each version entry
-				import qshot.entities.version.model as versionmodel
-				version['path_proxy'] = versionmodel.pathXX_deprecated(version, False) # breakpoint 2018-04-23
-			version['source_path'] = version['path_proxy']
-		return version
+def resolve_version_paths(version, playback_format='proxy'):
+	if playback_format=='fullres':
+		if 'path_fullres' not in version: # breakppoint 2015-11-16
+			# resolve paths and add to each version entry
+			import qshot.entities.version.model as versionmodel
+			version['path_fullres'] = versionmodel.pathXX_deprecated(version, True) # breakpoint 2018-04-23
+		version['source_path'] = version['path_fullres']
+	elif playback_format=='proxy':
+		if 'path_proxy' not in version:
+			# resolve paths and add to each version entry
+			import qshot.entities.version.model as versionmodel
+			version['path_proxy'] = versionmodel.pathXX_deprecated(version, False) # breakpoint 2018-04-23
+		version['source_path'] = version['path_proxy']
+	return version
 IMSEQ_UNC = False
 RVPUSH_TAG = str(randint(1000, 9999))
 
@@ -212,10 +206,8 @@ class PlayList(sdict):
 			if k not in self.rv_options:
 				self.rv_options[k] = v
 
-
 	def __setitem__(self, key, value):#x
 		self.__dict__[key] = value
-
 
 	def rvio_command(self, output=None, tempname=True, env_vars=False,
 	                 head=0, tail=0, max_width=None, max_height=None, **kwargs):
@@ -230,7 +222,6 @@ class PlayList(sdict):
 
 		# Get the output path - eg \\qfile02\movie...\q000.0_s001.0_anim.mov
 		dest = self.get_output(output, tempname, head=head, tail=tail)
-
 
 		args = self.rv_options.copy()
 		args.update(kwargs)
@@ -305,8 +296,6 @@ class PlayList(sdict):
 
 		cmd = _RvioCommand(cmd, args)
 		return cmd
-
-
 	def set_maximum_size(self, args): # 		width,height = self.rv_options['max_width'], self.rv_options['max_height']
 		if self.rv_options['max_width'] or self.rv_options['max_height']:
 			widest, tallest = 0, 0
@@ -345,7 +334,6 @@ class PlayList(sdict):
 			return ' -resize 0 %i ' % out_height
 
 		return ''
-
 
 	def get_input(self, quotes=True, head=0, tail=0, video=True, audio=True,
 	              unc=False, rvpush=False, rvio=False):
@@ -407,7 +395,6 @@ class PlayList(sdict):
 			self.__debug("get_input > '%s'" % result)
 			return result
 
-
 	def _take_hack(self, entry):
 		# SOLAN LOCAL_SHOOTING GENIUS HACK
 		# God, Im such a genius. This was so easy it HAS to fail at some point though
@@ -431,7 +418,6 @@ class PlayList(sdict):
 
 			entry['source'] = takepath
 		return entry
-
 
 	def set_shotstring(self, shot, audio_string='', head=0, tail=0, unc=False, rvpush=False):
 		self.__debug('')
@@ -482,7 +468,6 @@ class PlayList(sdict):
 		self.__debug("get_"+"shotstring > '%s'" % shot['_command_string'])
 		return shot['_command_string']
 
-
 	def movieproc(self, imseq, shot):
 		# todo: Clean this up a bit - if movie has wav, make placeholder same length?
 		# otherwise, just make it really short
@@ -504,9 +489,7 @@ class PlayList(sdict):
 		        'start': movieproc.get('start', 1),
 		        'end':   movieproc.get('end', 6),
 		        'fps':   movieproc.get('fps', 24)}
-
 		return shot['_command_string']
-
 
 	def add_overlay(self, shot):
 		rvio_overlay = shot.get('rvio_overlay')
@@ -519,7 +502,6 @@ class PlayList(sdict):
 				                        '"%(down_left)s" "%(down)s" "%(down_right)s" '
 				                        '%(transparency)f %(size)f'
 				                        ) % rvio_overlay
-
 
 	def add_overlay__solan(self, shot, version):
 ##		rvio_overlay['transparency'] = rvio_overlay.get('transparency', 1.0)
@@ -556,8 +538,6 @@ class PlayList(sdict):
 		    'down': '',
 		    'down_right': '',
 		}
-
-
 		overlay = (' -overlay textburn'
 		           ' "%(up_left)s" "%(up)s" "%(up_right)s"'
 		           ' "%(down_left)s" "%(down)s" "%(down_right)s"'
@@ -565,7 +545,6 @@ class PlayList(sdict):
 		           ' -overlay frameburn .9 1 15'
 		           ) % rvio_overlay
 		return overlay
-
 
 	def add_overlay__knerten4(self, shot, version):
 		tasks = dict((t.step, t) for t in shot.tasks)
@@ -626,7 +605,6 @@ class PlayList(sdict):
 
 		return overlay
 
-
 	def set_shot_audio(self, cut):
 		self.__debug('')
 		if self.rv_options.get('play_audio') is False:
@@ -680,7 +658,6 @@ class PlayList(sdict):
 		self.__debug("set_shot_audio > '%s'" % cut['audio_string'])
 		return cut['audio_string']
 
-
 	def get_output(self, output, tempname=True, unc=True, head=0, tail=0):
 		if head!=0 or tail!=0:
 			print 'Deprecated arguments: head/tail' # breakpoint
@@ -702,10 +679,8 @@ class PlayList(sdict):
 		self.__debug("get_output > '%s'"%output)
 		return output.replace('\\', '/') # too much hassle with backslash when embedding command in a Python string etc
 
-
 	def has_audio(self):
 		return self.args['AUDIO'] not in ('', None)
-
 
 	def use_session(self):
 		if getattr(self, 'RVIO_HACK_2014', None):
