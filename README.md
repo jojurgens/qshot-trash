@@ -7,6 +7,11 @@ The pipeline that ate Tokyo
 3.0 beta 48/49
 ================
 
+* **3.0-beta49r** 2019-08-28
+
+* Choose exr versions when playback is set to fullres. Was working on shots, not on versions
+* `scan_folders4.py` - yet another backslash fix. It couldn't find AssetSim on Knutsen
+
 * **3.0-beta49p** 2019-08-19
 
 * Cheap PyQode EditorPanel hack
