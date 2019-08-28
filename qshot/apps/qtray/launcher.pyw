@@ -198,8 +198,10 @@ class QLaunch(_base):
 		# in order to update label and set the default versuon to be used when
 		# clicking the button
 		menu.programVersionSelected.connect(
-	        lambda l, b: self.setAppVersion(what, {'name': l, 'batfile': b}, launch=True))
-		self.setLabelText(label2, self.versions[what]['name'])
+			lambda l, b: self.setAppVersion(what, {'name': l, 'batfile': b}, launch=True))
+
+		version = self.versions[what]
+		self.setLabelText(label2, version.get('shortname', version.get('name')))
 
 	def setLabelText(self, label, text):
 		LOG.nag(text)

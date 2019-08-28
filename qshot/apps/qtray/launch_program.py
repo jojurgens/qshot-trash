@@ -69,17 +69,12 @@ class LaunchMenu(QtGui.QMenu):
 				self._addBat(menu, bat)
 
 	def _addBat(self, menu, batfile):
-		LOG.nag(batfile)
-		text = batfile.read()
-		if text.startswith(':'):
-			menuLabel = buttonLabel = text[2:].split('\n')[0].strip()
-		else:
-			menuLabel = buttonLabel = batfile.stem.replace('_', ' ').capitalize()
-		if 'qlaunch_label' in text:
-			buttonLabel = text.split('qlaunch_label')[1].split('\n')[0].replace('=','').strip()
-
+		menuLabel, buttonLabel = get_startscript_name(batfile)
 		icon = qicons.logos.houdini if 'houdini' in batfile.lower() else qicons.logos.maya
-		action = qth.makeAction(menu, menuLabel, partial(self.launchProgram, buttonLabel+'\n', batfile), icon)
+
+		action = qth.makeAction(menu, menuLabel,
+		                        partial(self.launchProgram, buttonLabel+'\n', batfile),
+		                        icon)
 		return action
 
 	def launchProgram(self, label, batfile):
@@ -100,3 +95,18 @@ class MayaBETALaunchMenu(LaunchMenu):
 class HoudiniLaunchMenu(LaunchMenu):
 	software = 'houdini'
 	scriptDir = Path(cnf.HOUDINI_LAUNCHSCRIPT_FOLDER)
+
+def get_startscript_name(batfile):
+	batfile = Path(batfile)
+	if not batfile.exists():
+		return '', ''
+	else:
+		text = batfile.read()
+		if text.startswith(':'):
+			menuLabel = buttonLabel = text[2:].split('\n')[0].strip()
+		else:
+			menuLabel = buttonLabel = batfile.stem.replace('_', ' ').capitalize()
+		if 'qlaunch_label' in text:
+			buttonLabel = text.split('qlaunch_label')[1].split('\n')[0].replace('=','').strip()
+
+	return menuLabel, buttonLabel
