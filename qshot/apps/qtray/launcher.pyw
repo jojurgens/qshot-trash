@@ -36,7 +36,7 @@ import qshot.apps.qtray.ui.launcher3_ui as ui
 POPUPWIDGET = (__name__!='__main__'
                and not getattr(__main__, 'CX_FREEZE', False))
 POPUP_MAXIMUM_WINDOW_HEIGHT = 280
-QSETTINGS_ID = ('qscripts', 'qtray-2.7.6')
+QSETTINGS_ID = ('qscripts', 'FuckeBalje277')
 
 if POPUPWIDGET:
 	import qshot.qt.projexui.xpopupwidget as xpopupwidget
@@ -87,7 +87,6 @@ class QLaunch(_base):
 
 		self.config = cnf.PROGRAMS
 
-		qsettings = QtCore.QSettings(*QSETTINGS_ID)
 		# Set the various default for which app versions to use, using saved
 		# settings, with fallback to defaults
 		self.versions = self.defaults()
@@ -371,6 +370,16 @@ class QLaunch(_base):
 
 		elif what in ('maya', 'mayaBETA', 'houdini'):
 			version = self.versions[what]
+			batfile = Path(self.versions[what]['batfile'])
+			if not batfile.exists():
+				# Check if bat exists when user clicks button. We do check this
+				# at startup, but the current default one may have been deleted in the meantime
+				QtGui.QMessageBox.critical(self, 'Missing LaunchScript',
+				                           ('Cannot find %s. It may have been deleted.\n'
+				                            'Please select another option in the menu') % batfile.name,
+				                           QtGui.QMessageBox.Ok)
+				return
+
 
 			bat_name = version['batfile'].replace('\\','/').split('launchers/')[-1]
 			LOG.info("Start environment '%s' using '%s'"% (version['name'], bat_name))
