@@ -16,11 +16,13 @@
   - Avoid Render page fail when importing Qube fails
   - SideBar SeqList - menu for selecting by seq type
   - Fixed error in Versions foldermenu when trying to show none-existent step
-  Added Sequence.sequence_type
+  - Added Sequence.sequence_type
 * QLaunch/QTRay
   - Cleanup Qshot menu; QWiki, etc
   - use Qshot 3 version of TaskStatus
   - Moved Restore defaults command; avoid gui hang
+  - Check if bat exists when user clicks button
+  - Red Maya
 * MISC
   - Better mail error handling
   - Use path_root for realz when resolving version paths (downported from 3.0)

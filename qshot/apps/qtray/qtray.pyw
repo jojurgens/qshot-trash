@@ -22,7 +22,7 @@ LOG = loggers.register_logger('qshot.qtray.tray')
 
 #-------------------------------------------------------------------------------
 
-_VERSION_THREAD_SLEEP = 120
+_VERSION_THREAD_SLEEP = 600
 
 class Menu(object):
 	def loadGui(self):

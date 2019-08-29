@@ -42,7 +42,7 @@ CX_FREEZE = False
 POPUPWIDGET = (__name__!='__main__'
                and not getattr(__main__, 'CX_FREEZE', False))
 POPUP_MAXIMUM_WINDOW_HEIGHT = 280
-QSETTINGS_ID = ('qscripts', 'qtray-2.7.6')
+QSETTINGS_ID = ('qscripts', 'qtray-2.8')
 
 if POPUPWIDGET:
 	import qshot.qt.projexui.xpopupwidget as xpopupwidget
@@ -107,10 +107,10 @@ class QLaunch(_base):
 		    'nuke':         qsettings.value('nuke', 'Nuke 8'),
 		    'maya':         qsettings.value('maya',
 		                               {'batfile': cnf.DEFAULT_MAYA_BAT,
-		                                'name': r'Sabeltann'}),
+		                                'name': r'Knutsen 2'}),
 		    'mayaBETA':     qsettings.value('mayaBETA',
 		                               {'batfile': cnf.DEFAULT_MAYABETA_BAT,
-		                                'name': r'Sabeltann'}),
+		                                'name': r'Knutsen 2'}),
 		    'qshot':        qsettings.value('qshot', 'Qshot'),
 		    'qube':         qsettings.value('qube', 'ArtistView')
 		}
@@ -372,10 +372,20 @@ class QLaunch(_base):
 			          % cnf.PROGRAMS['web']['qWiki'][1])
 		elif what in ('maya', 'mayaBETA', 'houdini'):
 			version = self.versions[what]
+			batfile = Path(self.versions[what]['batfile'])
+			if not batfile.exists():
+				# Check if bat exists when user clicks button. We do check this
+				# at startup, but the current default one may have been deleted in the meantime
+				QtGui.QMessageBox.critical(self, 'Missing LaunchScript',
+				                           ('Cannot find %s. It may have been deleted.\n'
+				                            'Please select another option in the menu') % batfile.name,
+				                           QtGui.QMessageBox.Ok)
+				return
+
 			LOG.info("Start environment '%s' using '%s'"
-			         % (version['name'],
-			            version['batfile'].replace('\\','/').split('launchers/')[-1]))
-			startfile(self.versions[what]['batfile'])
+			         % (version['name'], batfile.replace('\\','/').split('launchers/')[-1]))
+			startfile(batfile)
+
 		else:
 			version = self.versions[what]
 			puke = self.config[what][version]
