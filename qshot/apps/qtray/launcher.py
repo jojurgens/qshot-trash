@@ -428,7 +428,9 @@ class QLaunch(_base):
 			self.hide()
 
 	def tearoff(self, *x):
-		startfile(__file__.replace('.pyc','.pyw'))
+		cmd = r'C:\Python27\pythonw.exe %s' % Path(__file__).parent + '\\launcher_start.pyw'
+		import subprocess
+		subprocess.Popen(cmd)
 		self.hide()
 
 	def show(self):
