@@ -849,7 +849,8 @@ class _ViewBase(_DragDropMixin):
 		        delegates.checkBoxRect(self, self.visualRect(indexAt))
 			if hovering:
 				item = indexAt.internalPointer()
-				colConfigX, rowDataX, cellDataX = item.rowInfo(['col','row','cell'], index2017=indexAt, caller='_mouseReleaseEvent')
+				colConfigX, rowDataX, cellDataX = item.rowInfo(['col','row','cell'],
+				                                               index2017=indexAt, caller='_mouseReleaseEvent')
 
 				if colConfigX.datatype=='bool':
 					self.model().modelDataEdited.emit({'column': colConfigX.code,
@@ -1238,7 +1239,7 @@ class _ViewBase(_DragDropMixin):
 		#menu.sig_restoreGridDefaults.connect(self.CONTROLLER.__restoreDefaults)
 		menu.sig_addCustomColumn.connect(
 		    lambda: self.CONTROLLER.signal_command_view.emit('addCustomColumn', {}))
-		menu.sig_sortTaskColumn.connect( lambda *x: self.sortTaskColumn(*x))
+		menu.sig_sortTaskColumn.connect( lambda *x: self._sortTaskColumnHack(*x))
 
 		if CONTEXT_SIGNALS and hasattr(menu, 'groupingMenu') and isinstance(self, TreeView):
 			menu.sig_showAdvancedGrouping.connect(self.sig_showAdvancedGrouping)
@@ -1700,11 +1701,13 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		colname = self.model().modelSortConfig['name']
 		self.sort(colname, direction)
 
-	def sortTaskColumn(self, step, what): # hack - obviously this belongs to controller
-		col = self.columns().findOne('step', step)
+	def _sortTaskColumnHack(self, step, what): # hack - obviously this belongs to controller
 		model = self.model()
-		model.modelSortConfig['taskSort'] = what
-		self.header().setSortIndicator(col['num'], Qt.AscendingOrder) # Not really necessary (PySide?)
+		for colConfig in self.columns()._columns_:
+			if colConfig.code.startswith('task:'):
+				colConfig._sortTaskColumnHack = what
+		clickedColumn = self.columns().findOne('step', step)
+		self.header().setSortIndicator(clickedColumn['num'], Qt.AscendingOrder) # Not really necessary (PySide?)
 
 	def _setupHeaderMenu(self):
 		self._log.nag('')

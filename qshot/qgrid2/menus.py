@@ -171,7 +171,7 @@ class ViewMenu(_BaseMenu):
 		if columnConfig.get('datatype') == 'task':
 			qth.makeAction(self, 'Sort by Artist',
 		               lambda x: self.sig_sortTaskColumn.emit(
-			                                    columnConfig['step'], 'artist'),
+			                                    columnConfig['step'], 'usernames'),
 		               icon = qicons.actions.sort_az)
 			qth.makeAction(self, 'Sort by Status',
 		               lambda x: self.sig_sortTaskColumn.emit(
