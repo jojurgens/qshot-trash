@@ -1,26 +1,16 @@
 import os
 import sys
-import socket
 
 _STUDIO = False
-##except:
+
 STUDIO_SCRIPTDIR = ''
 STUDIODEV_SCRIPTDIR = r'\\qfile02.qvisten.no\pipeline\pipeline\qscripts\studio\studio-dev'
 for p in (r'\\qfile02.qvisten.no\pipeline\pipeline\qscripts\studio\studio-master',
           r'C:\Users\Jo\QVISTENSCRIPTS\studio\studio-master'):
 	if os.path.exists(p):
-		#sys.path.append(p)
 		STUDIO_SCRIPTDIR = p
 		break
 
-##if _STUDIO:
-##	#from studio.environment.environment import Environment, Template
-##	#ENV = Environment('','')
-##	#ENV.set_envs()
-##	STUDIO_SCRIPTDIR = ENV.MAIN_SCRIPTDIR
-##else:
-##	MAIN_SCRIPTDIR = 'missing/'
-##del ENV
 try:
 	import qshot
 	import qshot.icons2 as qicons
@@ -37,8 +27,8 @@ MAYA_LAUNCHSCRIPT_FOLDER    = os.path.normpath(STUDIO_SCRIPTDIR + '/launchers')
 MAYABETA_LAUNCHSCRIPT_FOLDER = os.path.normpath(STUDIODEV_SCRIPTDIR + '/launchers')
 HOUDINI_LAUNCHSCRIPT_FOLDER = os.path.normpath(STUDIO_SCRIPTDIR + '/launchers/houdini')
 
-DEFAULT_MAYA_BAT    = MAYA_LAUNCHSCRIPT_FOLDER + '\\sabeltann.bat'
-DEFAULT_MAYABETA_BAT= MAYABETA_LAUNCHSCRIPT_FOLDER + '\\sabeltann.bat'
+DEFAULT_MAYA_BAT    = MAYA_LAUNCHSCRIPT_FOLDER + '\\knutsen2.bat'
+DEFAULT_MAYABETA_BAT= MAYABETA_LAUNCHSCRIPT_FOLDER + '\\knutsen2.bat'
 DEFAULT_HOUDINI_BAT = HOUDINI_LAUNCHSCRIPT_FOLDER + '\\houdini_16.5.323_core.bat'
 
 def launch_qshot_debug():
@@ -142,6 +132,7 @@ PROGRAMS = {
             'buttonLabel': 'N Studio',
             'icon': qicons.logos.nukeStudio,
             'execute': NUKE_BAT + ' nuke11 --studio'},
+
         'HieroPlayer': {
             'buttonLabel': 'Hiero Pl',
             'icon': qicons.logos.hiero,
@@ -163,10 +154,6 @@ PROGRAMS = {
                         r'%s\qshot_main.pyw' % qshot.ROOT_PACKAGE],
         'Qshot Debug':  [qicons.icons.command_prompt_16,
                          launch_qshot_debug],
-        ##'Qshot 2.7':   [qicons.film.clapper_red,
-        ##                 r'C:\qvisten_pipeline\qshot_testing\qshot-2.7\qshot_main.pyw'],
-        ##'Qshot Previous Version':  [qicons.film.clapper_green,
-        ##                            MAIN_SCRIPTDIR + r"\deploy\qshot_2_6_13\qshot_main.pyw"],
         'Qshot Dev':    [qicons.icons.firebug_16,
                          launch_qshot_debug],
         },
@@ -179,7 +166,7 @@ PROGRAMS = {
         },
 
     'web': {
-        'qWiki':          [qicons.logos.google_sites_16,
+        'QWiki':          [qicons.logos.google_blue,
                            'https://sites.google.com/qvisten.no/qwiki/home'],
         'Install':        [qicons.actions.install,
                            'http://install.qvisten.no/'],
@@ -199,18 +186,21 @@ PROGRAMS = {
                             'https://www.tripletex.no/'],
         'Google Chat':     [qicons.icons.very_happy,
                             'https://chat.google.com/'],
+        'Diskover':        [qicons.apps.diskover,
+                            'http://10.1.0.216/dashboard.php']
         ##'SpiceWorks':     [qicons.icons.very_happy,
         ##                   'http://helpdesk:9675/dashboard'],
         ##'Zabbix':     [qicons.icons.very_happy,
         ##                   'http://helpdesk:9675/dashboard']
     },
-    'webpages': ['qWiki',
+    'webpages': ['QWiki',
                  'Sabeltann Wiki',
                  'Kutoppen Wiki',
                  'Elias Wiki',
                  '-',
                  'Install',
                  'Licenses',
+                 'Diskover',
                  #'Zabbix',
                  #'SpiceWorks',
                  '-',
@@ -221,3 +211,6 @@ PROGRAMS = {
                  'Qube Docs',
                  ]
 }
+
+for name, entry in PROGRAMS['nuke'].items():
+	entry['name'] = name
