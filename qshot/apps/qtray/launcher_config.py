@@ -187,9 +187,9 @@ PROGRAMS = {
         'Google Chat':     [qicons.icons.very_happy,
                             'https://chat.google.com/'],
         'Diskover':        [qicons.apps.diskover,
-                            'http://10.1.0.216/dashboard.php']
-        ##'SpiceWorks':     [qicons.icons.very_happy,
-        ##                   'http://helpdesk:9675/dashboard'],
+                            'http://10.1.0.216/dashboard.php'],
+        'SpiceWorks':     [qicons.icons.very_happy,
+                           'http://spiceworks.qvisten.no/pro_users/login'],
         ##'Zabbix':     [qicons.icons.very_happy,
         ##                   'http://helpdesk:9675/dashboard']
     },

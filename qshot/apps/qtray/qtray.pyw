@@ -1,4 +1,5 @@
 import os, sys, time
+from functools import partial
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -59,7 +60,7 @@ class Menu(object):
 
 					if item.get('start'):
 						self.menuItem(menu, item['label'],
-							          lambda item=item: os.startfile(item['start']),
+							          partial(os.startfile, item['start']),
 							          item['icon'], item.get('tooltip'))
 
 					elif item['func'] == 'qshot_restore':

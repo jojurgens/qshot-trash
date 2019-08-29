@@ -32,7 +32,7 @@ if __name__=='__main__':
 	_qslogger.setLevel(1)
 LOG = loggers.getLogger('qshot.qtray.launcher')
 
-import qshot.apps.ui.launcher_ui as ui
+import qshot.apps.qtray.ui.launcher_ui as ui
 
 POPUPWIDGET = (__name__!='__main__'
                and not getattr(__main__, 'CX_FREEZE', False))

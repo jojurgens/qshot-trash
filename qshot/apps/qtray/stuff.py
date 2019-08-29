@@ -12,7 +12,7 @@ from qshot import Path
 # from qscripts_config import scriptdir, scriptdir_alpha
 #import qshot
 HERE = os.path.dirname(__file__).replace('\\', '/')
-ICONS2 = HERE + '/icons/'
+ICONS2 = HERE + '/ui/'
 
 if 's:/' in HERE.lower():
 	QSCRIPTS = HERE.split('/packages/')[0] + '/'
@@ -315,49 +315,28 @@ PYTHON = {
         {'label': 'Wing IDE',
          'icon': ICONS2 + 'wingIDE.png',
          'start': PATHS['app_wingIDE']},
-        {
-            'label': 'DreamPie',
-            'icon': r"S:\pipeline\programfiles\python\DreamPie\dreampie.png",
-            'start': r"S:\pipeline\programfiles\python\DreamPie\dreampie.bat"
-        },
         '-',
-##        {'label': 'IPython',
-##         'icon': r"S:\pipeline\programfiles\python\python27_64_ipython\ipython.gif",
-##         'start': r"S:\pipeline\programfiles\python\IPython.lnk"},
-##
-##        {'label': 'IPython Qt Console',
-##         'icon': r"S:\pipeline\programfiles\python\python27_64_ipython\ipython.gif",
-##         'start': r"S:\pipeline\programfiles\python\IPython QTConsole.lnk"},
+        ## {'label': 'MySQL Workbench',
+        ##  'icon': r"S:\pipeline\programfiles\python\MySQL Workbench 6.1 CE\mysql_icon.gif",
+        ##  'start': r"S:\pipeline\programfiles\python\MySQL Workbench 6.1 CE\MySQLWorkbench.exe"},
 
-##        {'label': 'IPython Notebook',
-##         'icon': r"S:\pipeline\programfiles\python\python27_64_ipython\ipython.gif",
-##         'start': r"S:\pipeline\programfiles\python\IPython Notebook.lnk"},
-##        '-',
-##        {'label': 'MySQL Workbench',
-##         'icon': r"S:\pipeline\programfiles\python\MySQL Workbench 6.1 CE\mysql_icon.gif",
-##         'start': r"S:\pipeline\programfiles\python\MySQL Workbench 6.1 CE\MySQLWorkbench.exe"},
-
-##        {'label': 'SqlYog',
-##         'icon': r"S:\pipeline\programfiles\python\SQLyog Community\icon.png",
-##         'start': r"S:\pipeline\programfiles\python\SQLyog Community\SQLyogCommunity.exe"},
-        '-',
-        {'label': 'Logging',
-         'icon': r"C:\qvisten_pipeline\qshot_testing\qshot-3\external\logview\ui\atagar.com__section_devLog.png",
-         'func': lambda *x: subprocess.Popen(r'C:\python27\pythonw.exe C:\qvisten_pipeline\qshot_testing\qshot-3\external\logview\MAIN.pyw')
-         },
+        ##{'label': 'SqlYog',
+        ## 'icon': r"S:\pipeline\programfiles\python\SQLyog Community\icon.png",
+        ## 'start': r"S:\pipeline\programfiles\python\SQLyog Community\SQLyogCommunity.exe"},
+        ##'-',
+        ##{'label': 'Logging',
+        ## 'icon': r"C:\qvisten_pipeline\qshot_testing\qshot-3\external\logview\ui\atagar.com__section_devLog.png",
+        ## 'func': lambda *x: subprocess.Popen(r'C:\python27\pythonw.exe C:\qvisten_pipeline\qshot_testing\qshot-3\external\logview\MAIN.pyw')
+        ## },
 
         {'label': 'Connect to Wing',
-         'icon': r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png",
+         'icon': ICONS2 + 'wingIDE.png',
          'func': lambda x: wing()},
         '-',
-##        {'label': 'qScripts_current',  'icon': qicons.folders.folder_open, 'start':  'S:/pipeline/qscripts/qscripts_current/qscripts'},
-##        {'label': 'qScripts_beta',     'icon': qicons.folders.folder_open, 'start':  'S:/pipeline/qscripts/qscripts_beta/qscripts'},
-##        {'label': 'Qshot All Versions','icon': qicons.folders.folder_open, 'start': r'S:\pipeline\qscripts\deploy'},
-##       '-',
-##        {'label': 'Open pth file',     'icon': qicons.logos.python,
-##        'func': lambda x: subprocess.Popen(('S:/pipeline/programfiles/applications/Context/X-ConTEXT.exe '
-##                                            'C:/Python27/python_script_paths.pth'))},
-        '-',
+        {'label': 'Qscripts',  'icon': qicons.folders.folder_open, 'start':  'S:/pipeline/qscripts'},
+        {'label': 'Qshot',     'icon': qicons.folders.folder_open, 'start':  'C:/qvisten_pipeline/qshot'},
+        {'label': 'Qshot Deploy','icon': qicons.folders.folder_open, 'start': r'S:\pipeline\qscripts\deploy'},
+       '-',
         {'label': 'Kill all running Pythons',  'icon': qicons.logos.python,
          'func': lambda x: kill_pythons()},
     ]
