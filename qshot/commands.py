@@ -216,11 +216,9 @@ def submit_cache(parent, entities):
 		for scenePath, shots in sorted(shitBalls.items()):
 			submitscript = (r'{MAIN_SCRIPTDIR}\qcache\qcache_{QCACHE_VERSION}'
 			                     r'\qcache\submit\submit_cache_to_qube.py').format(**env.__dict__)
-			cmd = (r'c:\python27\python.exe {qcache}'
-			       ' -prj {projectname} {flags} -s "{shots}" "{scene}"'
+			cmd = (r'c:\python27\python.exe {qcache} {flags} -s "{shots}" "{scene}"'
 			       ).format(
 			           qcache = submitscript,
-			           projectname = projectname,
 			           shots = str(map(str, shots)),
 			           flags = argstring,
 			           scene = scenePath)
