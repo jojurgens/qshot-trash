@@ -14,6 +14,24 @@ _DIE_ON_ALL        = qshot.USERNAME == 'jo'
 _DIE_DONT_SWALLOW  = qshot.USERNAME == 'jo'
 _DIE_ON_RAISE_HELL = qshot.USERNAME == 'jxo'
 
+def studio_env(projectname):
+	import time
+	tm = time.time()
+	try:
+		import studio
+	except ImportError:
+		import sys
+		sys.path.append(r'S:\pipeline\qscripts\studio\studio-dev')
+		import studio
+
+	env = studio.Environment('preview', projectname)
+	env.set_envs(set_sys_path=False, check_exists=False, echo=False)
+	print('Did studio in {:.2f} sec'.format(time.time()-tm))
+	return env
+
+if __name__=='__main__':
+	studio_env('sabeltann')
+
 def extract_thumbnail(*args, **kwargs): # backwards compatibility
 	from qshot.thumbnail import extract_thumbnail
 	return extract_thumbnail(*args, **kwargs)
