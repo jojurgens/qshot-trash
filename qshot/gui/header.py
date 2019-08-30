@@ -15,7 +15,6 @@ import qshot.config as qsconfig
 import qshot.config.dbconfig as dbconfig
 import qshot.icons2 as qicons
 import qshot.qt.qtwidgets as qtw
-import qshot.apps.qtray._launcher
 import qshot.lib.debug
 import qshot.commands as qscommands
 import qshot.actions as actions
@@ -62,7 +61,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		self._shown = False
 		self._active = True
-		self.launcher = None
 		self.setupUi(parent)
 
 		self.projectBar = ProjectNavBar(self)
@@ -375,8 +373,6 @@ QMenu::indicator {
 				                lambda *x: misc.report_bug(self._parent, self._parent),
 				                (30, 36))
 
-		##self.qlaunchButton = qshot.apps.qtray._launcher.qlaunchButton(self.widget)
-		##lay.addWidget(self.qlaunchButton)
 		lay.addWidget(self.login_button)
 
 		gui_deprecated.setupLinkMenuButtons(self, lay)
