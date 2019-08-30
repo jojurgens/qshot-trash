@@ -126,6 +126,8 @@ def get_project_icon(projectname):
 		return qicons.qvisten.kongsberg
 	elif 'kutoppen' in projectname:
 		return qicons.qvisten.kutoppen
+	elif 'reven' in projectname:
+		return qicons.qvisten.reven
 
 
 def create_default_project():

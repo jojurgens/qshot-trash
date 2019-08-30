@@ -184,11 +184,11 @@ class SearchShotFolder(object):
 			                                     step,
 			                                     projectdir=self.project.path_root)
 
-				# NEWSTRUCTURE Here we start switching over to the new system.
-				# This is gonna be a mess
+				#"N:\knutsen2 \output\assetsim\q015.0\shots\q015.0_s001.0\main-v001\preview\q015.0_s001.0-assetsim-main-v001.00976.jpg"
+				# NEWSTRUCTURE Here we start switching over to the new system.# This is gonna be a mess
 				if self.step in ('vfx', 'assetsim', 'hairsim', 'clothsim'):
 					LOG.nag2('Cheap vfx/assetsim hack')
-					tpl = tpl.split('/{layer}-VERSION')[0]
+					tpl = tpl.replace('\\','/').split('/{layer}-VERSION')[0] # KILL ME!
 
 				if self.step=='preview':
 					# cheap hack, fix soon! (January 19, 2018)

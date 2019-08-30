@@ -203,8 +203,9 @@ def submit_cache(parent, entities):
 	from qshot.qt import QtGui, QtCore
 	import qshot.ui.submit_cache_dialog_ui as ui
 	import qshot.qt.qthelpers as qth
+	env = qshot.core.support.studio_env(entities[0]['projectname'])
 
-	def buildCommand(shitBoys, options):
+	def buildCommand(projectname, shotnames, options):
 		flags = []
 		for what, flag in (('cache', 'c'), ('cloth', 'sc'), ('hair', 'sh')):
 			if options[what]:
@@ -212,27 +213,33 @@ def submit_cache(parent, entities):
 		argstring = '-' + (' -'.join(flags)) if flags else ''
 
 		commands = []
-		for scenePath, shots in sorted(shitbojhs.items()):
-			cmd = (r'c:\python27\python.exe s:\pipeline\qscripts\qcache\qcache_1.6\qcache\submit_cache_cmd.py '
-			       ' -prj sabeltann {flags} -s "{shots}" "{scene}"'
-			       ).format(shots = str(map(str, shots)),
-			                flags = argstring,
-			                scene = scenePath)
+		for scenePath, shots in sorted(shitBalls.items()):
+			# cmd = (r'c:\python27\python.exe s:\pipeline\qscripts\qcache\qcache_1.6\qcache\submit_cache_cmd.py '
+			#        ' -prj sabeltann {flags} -s "{shots}" "{scene}"'
+			cmd = (r'c:\python27\python.exe {qcache}'
+			       ' -prj {projectname} {flags} -s "{shots}" "{scene}"'
+			       ).format(
+			           qcache = (r'{MAIN_SCRIPTDIR}\qcache\qcache_{QCACHE_VERSION}'
+			                     r'\qcache\submit_cache_cmd.py').format(**env.__dict__),
+			           projectname = projectname,
+			           shots = str(map(str, shots)),
+			           flags = argstring,
+			           scene = scenePath)
 			commands.append(cmd)
 		return commands
 
-
 	class Dialog(QtGui.QDialog):
-		def __init__(self, parent, shitBoys):
+		def __init__(self, parent, projectname, shitBalls):
 			super(Dialog, self).__init__(parent)
 			self.setWindowTitle('Submit your Shit')
-			self.shitBoys = shitBoys
+			self._shitBalls = shitBalls
+			self._projectname = projectname
 			self.ui = ui.Ui_Dialog()
 			self.ui.setupUi(self)
 			self.ui.buttonBox.accepted.connect(self.accept)
 			self.ui.buttonBox.rejected.connect(self.close)
 			self.resize(525, 280)
-			commands = buildCommand(shitBoys, self.get())
+			commands = buildCommand(projectname, shitBalls, self.get())
 
 			for k in ('cache', 'hair', 'cloth'):
 				self.ui.__dict__['submit_'+k].clicked.connect(self.buildCommand)
@@ -255,7 +262,7 @@ def submit_cache(parent, entities):
 
 		def buildCommand(self):
 			options = self.get()
-			commands = buildCommand(self.shitBoys, options)
+			commands = buildCommand(self._projectname, self._shitBalls, options)
 			self.ui.scenePath.setPlainText('\n\n'.join(commands))
 
 
@@ -268,7 +275,7 @@ def submit_cache(parent, entities):
 	ppaths = prp.ProjectPaths(entities[0]['projectname'], entities[0]['seqname'])
 	animpath = ppaths.get('animdir')
 
-	shitbojhs = {}
+	shitBalls = {}
 	for shot in entities:
 		scenePath = animpath / shot['scenename']
 		if not scenePath[-2:].lower() in ('ma', 'mb'):
@@ -276,13 +283,13 @@ def submit_cache(parent, entities):
 		if not scenePath.exists():
 			fuck, boing = scenePath.splitext()
 			scenePath = fuck+'_anim'+boing
-		shitbojhs.setdefault(scenePath, [])
-		shitbojhs[scenePath].append(shot['code'])
+		shitBalls.setdefault(scenePath, [])
+		shitBalls[scenePath].append(shot['code'])
 
-	dialog = Dialog(parent, shitbojhs)
+	dialog = Dialog(parent, entities[0]['projectname'], shitBalls)
 	if dialog.exec_():
 		options = dialog.get()
-		commands = buildCommand(shitbojhs, options)
+		commands = buildCommand(entities[0]['projectname'], shitBalls, options)
 		import os
 		import qshot.lib.helpers as h
 		output = []

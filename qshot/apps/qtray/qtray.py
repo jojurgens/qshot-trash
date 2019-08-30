@@ -1,4 +1,5 @@
 import os, sys, time
+from functools import partial
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -59,7 +60,7 @@ class Menu(object):
 
 					if item.get('start'):
 						self.menuItem(menu, item['label'],
-							          lambda item=item: os.startfile(item['start']),
+							          partial(os.startfile, item['start']),
 							          item['icon'], item.get('tooltip'))
 
 					elif item['func'] == 'qshot_restore':
@@ -183,14 +184,10 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		message = ('You are using the beta version of QTray.'
 		           ' You should always use the release version (green icon),'
 		           ' unless you have been told otherwise')
-		username = os.getenv('USERNAME','')
-		#if username == 'alexander':
-		#	self.showMessage('Jag bruker inte pipeline',
-		#	                 'Click this message or your computer will explode', icon, 100)
-		if 'qshot-dev' in __file__.lower():
-			self.showMessage('Annoying message', message, icon, 100)
-		elif 'beta' in __file__:
-			self.showMessage('Annoying message', message, icon, 100)
+		message = ('The beta version of Qtray has been enabled on this machine.'
+		           ' Please try to use this version (blue icon)')
+
+		self.showMessage('Annoying message', message, icon, 100)
 
 		self.menu = QtGui.QMenu()
 		self.setContextMenu(self.menu)
@@ -254,7 +251,7 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 	def loadLauncher(self, show=True):
 		LOG.debug('')
 		if not self.launcher:
-			import qshot.apps.qtray.launcher as launcher
+			print(launcher)
 			self.launcher = launcher.QLaunch('NO PARENT')
 		if show:
 			if self.launcher.isVisible():

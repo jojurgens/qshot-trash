@@ -241,7 +241,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			    'code':    e['code'],
 			    'cut_in':  e['source_in'],
 			    'cut_out': e['source_out'],
-			    'source':  e['source_path'] if BETA else e['path_proxy'],# 2.4
+			    'source':  e['path_fullres'] if OPTIONS['format']=='fullres' else e['path_proxy'],
 			    'audio':   e['audio'],
 			    'audio_offset_frames': e['audio_offset'],
 			    'hello-2sd2': '23-dmk'

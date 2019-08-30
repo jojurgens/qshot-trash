@@ -73,6 +73,7 @@ MAIN_TIMING = {
         'GroupingStore sort': [0,0],
         'getGroupValue > getRowData': [0,0],
 
+        'RowStore.sort': [0,0],
         'RowStore.sort > getRowData': [0,0],
         },
 

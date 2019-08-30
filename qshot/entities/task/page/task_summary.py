@@ -138,7 +138,7 @@ class TaskSummaryColumn(qgrid_columns.Column):
 
 		return entry
 
-	def sortSetter(self, cellDataX):
+	def sortSetter(self, cellData):
 		tm = time.time()
 		if not cellData['value']:
 			return 'zzzZZZzzz'

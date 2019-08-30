@@ -679,7 +679,6 @@ class TreeModel(_TreeModelCore):
 		if len(self.COLUMNS) <= numcol:
 			raise ModelFuckFail('Cannot sort by column %i; column count is %s'\
 			                % (numcol, len(self.COLUMNS)))
-			numcol = 0
 
 		column = self.COLUMNS.get(numcol)
 
