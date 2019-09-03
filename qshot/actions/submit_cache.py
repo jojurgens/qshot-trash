@@ -161,4 +161,3 @@ if __name__=='__main__':
 	               'projectname': u'sabeltann'}],
 				 widget = None,
 	             options = {'cache': True, 'cloth': False})
-	#qapp.exec_()
