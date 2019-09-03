@@ -125,6 +125,9 @@ class StepCombo(IconCheckBoxCombo):
 
 		def __getitem__(self, key):
 			return self.__dict__[key]
+		def __getstate__(self):
+			qshot.RAISE_HELL('Pickle Bobby')
+			return self.code
 
 	def populate(self, entity_type, project, playableOnly=True):
 		import qshot.config.tasks as config_tasks

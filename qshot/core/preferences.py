@@ -161,25 +161,27 @@ class Preferences(object):
 
 	def save_preferences(self):
 		_PREFSLOG.debug("")
-		if self._cleared_settings:
+		if self._cleared_settings: # This is usually True if user has selected "Clear P" in gui. If so, do nothing
 			return
-		current_settings = self._settings.settings()
-		data = self.__dict__.copy()
-		[data.pop(k) for k in data.keys() if k.startswith('_')]
+		current_settings = self._settings.settings() # not in use!
+		data = self.__dict__.copy() # Settings are stored on Preferences object. Should probably store it on one attr
+		[data.pop(k) for k in data.keys() if k.startswith('_')] # Remove stuff on this class that are NOT actually prefs
 
 		children = {}
-		for item in self._app.registry.connected_list:
-			if any([hasattr(item, x) for x in ('getPreferences',
+		for item in self._app.registry.connected_list: # Loop through all widgets that are known to app and call the relevant save prefs methods on those that have any
+			if any([hasattr(item, x) for x in ('getPreferences','currentState')]):
+				qshot.RAISE_HELL('getPreferences') # Really stupid method naming, to make locating things in the code easier. Will rename it all at some point
+			if any([hasattr(item, x) for x in ('mainPageGetPreferences',
 			                                   'getPreferences_grid',
 			                                   'appPrefs_sidebarGetState',
-			                                   'currentState',
+			                                   'statefulWidgetState',
 			                                   'thisFuckingPrefsSavingRefactor')]):
 				name = self._validate_widget(item)
 
 				if name in children:
-					# stuff we dont care about
-					#if name in ('qshot_eventlog3',):
-					#	continue
+					## Stuff we dont care about
+					##if name in ('qshot_eventlog3',):
+					##	continue
 					_PREFSLOG.warn('Duplicate objectName: %s' % name)
 					continue
 				# The save preference methods are named differently, to make
@@ -190,11 +192,11 @@ class Preferences(object):
 					prefs = item.appPrefs_sidebarGetState()
 				elif hasattr(item, 'getPreferences_grid'):
 					prefs = item.getPreferences_grid()
-				elif hasattr(item, 'getPreferences'):
-					prefs = item.getPreferences()
+				elif hasattr(item, 'mainPageGetPreferences'):
+					prefs = item.mainPageGetPreferences()
 				else:
 					# StatefulWidget
-					prefs = item.currentState()
+					prefs = item.statefulWidgetState()
 
 				if prefs==qshot.constants.restore_defaults: # eh, forgot how this was supposed to work
 					children.pop(name, None)
@@ -210,10 +212,10 @@ class Preferences(object):
 			self.widgets[name] = widget.statefulSettings()
 
 		if SEPARATE_SIDEBARS:
-			builtSidebars = self.save_sidebars()
+			builtSidebars = self.__save_sidebars()
 			data['sidebars'].update(builtSidebars)
 		else:
-			data.pop('sidebars',None)
+			data.pop('sidebars', None)
 
 		# Parts of the prefs are still in the old GuiConfig system, so call save
 		# on that as well. The actual data will be written by this class.
@@ -247,8 +249,8 @@ class Preferences(object):
 			raise TypeError('objectName')
 		return name
 
-	def save_sidebars(self, echo=False):
-		_PREFSLOG.info('save_sidebars')
+	def __save_sidebars(self, echo=False): # not used, I think
+		_PREFSLOG.info('__save_sidebars')
 		import qshot.gui.sidebar.sidebar as sidebar
 		sidebars = {}
 
@@ -331,7 +333,7 @@ class QtSettings(object):
 		_PREFSLOG.debug('')
 		from qshot.qt.QtCore import QSettings
 		self._app = app # Can't connect - app.registry doesn't exist yet
-		self._id_2018 = app.id_2018
+		self._id_2018 = app.id_2018 # ('qshot-3.0', 'QshotWindow'), etc
 		self._qsettings = QSettings(*self._id_2018)
 		self._saved_settings = None
 
@@ -345,8 +347,6 @@ class QtSettings(object):
 					self._saved_settings[k] = value
 				except TypeError as err:
 					msg = "app.preferences: QVariant %s" % k
-					if qshot.DEV:
-						raise TypeError(msg)
 					self._app.report_message(msg, level='error')
 
 		if not self._saved_settings:
@@ -367,12 +367,14 @@ class QtSettings(object):
 		tm = time.time()
 		self._saved_settings.setdefault('children', {})
 		for k, v in data.items():
-			self._is_pickleable(v, k)
-			try:
-				self._qsettings.setValue(k, v)
-				self._saved_settings[k] = v
-			except Exception as err:
-				print 'Bloody prefs pickle error'
+			#self._is_pickleable(v, k)
+
+			##try:
+			check_type(v)
+			self._qsettings.setValue(k, v)
+			self._saved_settings[k] = v
+			##except Exception as err:
+			##	print 'Bloody prefs pickle error'
 
 ##		self._qsettings.beginGroup('children')
 ##		for k, v in data['children'].items():
@@ -388,19 +390,19 @@ class QtSettings(object):
 		_PREFSLOG.debug('')
 		self._qsettings.clear()
 
-	def _is_pickleable(self, key, data):
-		"""Make sure pickling everything will work"""
-		if isinstance(data, dict):
-			import cPickle
-			for k, v in data.items():
-				try:
-					cPickle.dumps(v)
-				except Exception as err:
-					msg = ("app.preferences: 'Pickling preferences failed on %s/%s - %s"
-					       % (key, k, repr(err)))
-					self._app.report_message(msg, level='error')
-					print(msg)
-					data.pop(k)
+##	def _is_pickleable(self, key, data):
+##		"""Make sure pickling everything will work"""
+##		if isinstance(data, dict):
+##			import cPickle
+##			for k, v in data.items():
+##				try:
+##					cPickle.dumps(v)
+##				except Exception as err:
+##					msg = ("app.preferences: 'Pickling preferences failed on %s/%s - %s"
+##					       % (key, k, repr(err)))
+##					self._app.report_message(msg, level='error')
+##					print(msg)
+##					data.pop(k)
 
 
 class DbSettings(object):
@@ -440,7 +442,20 @@ class DbSettings(object):
 ## func()
 
 
-if __name__=='__main__':
+
+# BLOODY PICKLE QVARIANT ERROR
+import cPickle
+def check_type(data):
+	if isinstance(data, (list, tuple)):
+		for x in data:
+			check_type(x)
+	elif isinstance(data, dict):
+		for k, v in data.items():
+			check_type(v)
+	else:
+		cPickle.dumps(data)
+
+def _demo():
 	import time
 	import uuid
 
@@ -452,8 +467,8 @@ if __name__=='__main__':
 			return 'SomeFunkyObject'
 
 		def getPreferences(self):
-			return {'dritt1': time.time(),
-			        'dritt2': str(uuid.uuid1())}
+			return {'foo': time.time(),
+			        'bar': str(uuid.uuid1())}
 
 	class AnotherObject(SomeObject):
 		objectName = 'AnotherFunkyObject'
@@ -462,7 +477,6 @@ if __name__=='__main__':
 		def __init__(self, app, objectName):
 			super(HereWeGoAgain, self).__init__(app)
 			self.objectName = objectName
-
 
 	from application import Application
 	app = Application(id_2018=('AppTest', 'PrefsTest'))
@@ -475,4 +489,7 @@ if __name__=='__main__':
 	prefs = app.preferences2018
 	prefs.test_pref = time.time()
 	prefs.save()
-	abs
+
+
+if __name__=='__main__':
+	_demo()

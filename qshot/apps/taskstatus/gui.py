@@ -120,6 +120,10 @@ class ToolBar(QtGui.QWidget):
 		def __getitem__(self, key):
 			return self.__dict__[key]
 
+		def __getstate__(self):
+			qshot.RAISE_HELL('Pickle Bobby')
+			return self.code
+
 	def __init__(self, parent, entity_type, projectname):
 		super(ToolBar, self).__init__(parent)
 		self._entity_type = entity_type

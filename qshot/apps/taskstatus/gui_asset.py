@@ -544,6 +544,9 @@ class StatusWidget(QtGui.QWidget):
 				self.checkable = False
 			def __getitem__(self, key):
 				return self.__dict__[key]
+			def __getstate__(self):
+				qshot.RAISE_HELL('Pickle Bobby')
+				return self.code
 
 		if self._entity_type == 'Shot':
 			seqs = execute_query(('SELECT code FROM Sequence where projectname="%s" '

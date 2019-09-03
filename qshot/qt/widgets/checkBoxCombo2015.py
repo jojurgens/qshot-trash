@@ -612,8 +612,15 @@ class Bobby:
 		return self.__dict__[key]
 
 	def __getstate__(self):
-		# using a class for this is just silly, so when pickling while saving
-		# qsettings, just save the dict
+		## ToDo: Why the HELL are we using these silly Bobby classes for entries here?
+		## It completely fucks up pickling and a bunch of stuff. Right now we'll just
+		## do a counter hack here to avoid problems with the original hack
+		##return self.code
+        #
+		## using a class for this is just silly, so when pickling while saving
+		## qsettings, just save the dict
+		###qshot.RAISE_HELL('Pickle Bobby')
+        ###
 		data = self.__dict__.copy()
 		data.pop('ITEM', None)
 		data.pop('item', None)

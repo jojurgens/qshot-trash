@@ -478,6 +478,9 @@ class StatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 
 			def __getitem__(self, key):
 				return self.__dict__[key]
+			def __getstate__(self):
+				qshot.RAISE_HELL('Pickle Bobby')
+				return self.code
 
 		if step not in ('xsheet','editorial','convert'): # dbconfig
 			i = 0

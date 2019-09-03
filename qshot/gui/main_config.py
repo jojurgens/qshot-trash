@@ -293,7 +293,6 @@ class GuiConfig(object):
 		if not self._standalone:
 			self.save_pages(qsettings)
 		self.save_widgets(qsettings)
-		self.save_grids(qsettings)
 		qsettings.setValue('dragDrop', self.savedQsettings['dragDrop'])
 		qsettings.setValue('fontSize', getattr(self,'fontSize', None))
 		##print('Saved settings in %s seconds'%round(time.time()-tm, 4))
@@ -369,9 +368,9 @@ class GuiConfig(object):
 
 			elif hasattr(widget, 'saveSidebarSettings'):
 				# sidebars curretly have a silly name for the saveSettings method
-				# thats just to make searching tyhe code easier
-				if hasattr(widget, 'saveSettings'):
-					raise Exception('saveSettings')
+				# thats just to make searching the code easier
+				##if hasattr(widget, 'saveSettings'):
+				qshot.RAISE_HELL('saveSettings')
 				widget.saveSidebarSettings()
 			else:
 				widget.save_settings()
@@ -380,33 +379,6 @@ class GuiConfig(object):
 		SAVE = qsettings.value('widgets', {})
 		SAVE.update(widgetdata)
 		qsettings.setValue('widgets', SAVE)
-
-
-	def save_grids(self, qsettings):
-		_PREFSLOG.nag('')
-
-		def getGrids(topWidget):
-			import qshot.qgrid2.view as qgrid_view
-
-			grids = []
-			def recurse_children(widget):
-				if isinstance(widget, qgrid_view.TreeView):
-					grids.append(widget.CONTROLLER)
-				else:
-					try:
-						for c in widget.children():
-							recurse_children(c)
-					except:
-						pass
-			recurse_children(self._parent)#, is_stateful)
-			return grids
-
-##		grids = getGrids(self._parent)
-##		for grid in grids:
-##			#try:
-##			grid.savedSettings.saveGridSettings()
-##			#except Exception as err:
-##			#	print 'GuiConfig.save_grids', repr(err)
 
 	def _deleteOutdatedSettings(self, qsettings, settings):
 		from fnmatch import fnmatch

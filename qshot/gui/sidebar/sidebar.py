@@ -236,9 +236,10 @@ class SideBar(object):
 		if key not in ('getPreferences',
 		               'getPreferences_grid',
 		               'appPrefs_sidebarGetState',
-		               'currentState',
+		               'statefulWidgetState',
 		               'thisFuckingPrefsSavingRefactor'):
 			key # breakpoint 2018-10-30
+		qshot.RAISE_HELL('Sidebar > sideBarWidget')
 		return getattr(self.sideBarWidget, key)
 
 	@property
