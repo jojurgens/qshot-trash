@@ -272,47 +272,6 @@ class DisplayData(QtCore.QObject):
 	def clear(self):
 		self.gridRows18 = []
 
-##	def __highlightRows(self, rows, milliseconds=1500):
-##		self.__debug('')
-##		def setHighlight(onOff):
-##			highlighted = False
-##			for row in rows:
-##				# project creating passes lord knows what
-##				# note passes indexes
-##				if isinstance(row, QtCore.QModelIndex) and row.isValid():
-##					raise Exception("item = row.internalPointer()")
-####					if item: # CRASHED here when doing row.internalPointer().itemData!!!
-####						if not getattr(item, 'itemData', None):
-####							print item, 'has no itemData'
-####							continue
-####						for cell in item.itemData:
-####							if isinstance(cell, Ce ll):
-####								if onOff:
-####									highlighted = True
-####									cell.foregroundColor = Color2((191,110,41))
-####								else:
-####									cell.foregroundColor = None
-##				else:
-##					# project creating passes lord knows what
-##					# note passes indexes
-##					for k in row._KoLuMnS.keys():
-##						cell = row.rowGetCell(k, eager=True)
-##						if isinstance(cell, data_deprecating.Cell):
-##							if onOff:
-##								highlighted = True
-##								cell.foregroundColor = Color2((191,110,41))
-##							else:
-##								cell.foregroundColor = None
-##			return highlighted
-
-##		highlighted = setHighlight(True)
-##		if highlighted:
-##			def restore_color():
-##				setHighlight(False)
-##				# todo 2015-11-09: should Data class really have signals?
-##				self.emitLayoutChanged.emit()
-##			QtCore.QTimer.singleShot(milliseconds, restore_color)
-
 	# couple of list like methods. Don't overdo it.
 	def __len__(self):
 		return len(self.gridRows18)

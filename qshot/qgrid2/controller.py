@@ -488,29 +488,6 @@ class Controller(QtCore.QObject):
 		else:
 			self.MODEL.layoutChanged.emit()
 
-	def __afterInsertRows(self, rowdata):
-		self._log.debug('%s - highlight rows)' % self._logName)
-
-		# if we just inserted new rows, select them and scroll to
-		new_row_ids = [x['id'] for x in rowdata]
-		new_row_indexes = []
-		view = self.views.currentView
-
-		for modelIndex in view.getIndexes('__afterInsertRows'):
-			item = modelIndex.internalPointer()
-			#print "   item.get('id')['value']", item.get('id')['value'], item
-			if isinstance(item.get('id').get('value'), basestring):
-				warnings.warn('id is string')
-			itemId = item.get('id')
-			#print item.get('id').get('value')
-			if item.get('id').get('value') in new_row_ids:
-				new_row_indexes.append(modelIndex)
-
-		if new_row_indexes:
-			view.selectRows(new_row_indexes)
-			view.scrollTo(new_row_indexes[0], QtGui.QAbstractItemView.EnsureVisible)
-			self.DATA.highlightRows(new_row_indexes)
-
 	def clear(self):
 		if self.DATA:
 			self._log.debug('%s - clear grid' % self._logName)

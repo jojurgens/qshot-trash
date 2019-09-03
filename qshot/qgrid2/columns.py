@@ -261,62 +261,6 @@ class ColumnConfig2(ColumnConfig):
 			index += 1
 
 
-
-	"""
-		def __init__(self,
-	             code=None,
-	             nicename=qshot._NO_VALUE,
-	             datatype=qshot._NO_VALUE,
-	             editable=qshot._NO_VALUE,
-	             gridConfig=None,
-	             **kwargs):
-		args = dict((k,v) for k,v in locals().items() \
-		            if v not in (None,-1,'',qshot._NO_VALUE) \
-		            and k in ('code', 'nicename', 'datatype',
-		                      'editable', 'gridConfig'))
-		#kwargs.update(args)
-		self.gridConfig = gridConfig
-		self.columnType = self.__class__.__name__
-		if self.columnType == 'TaskCodeColumn':
-			self
-
-
-		self.__dict__ = self._global_defaults.copy()
-		if 'name' in self._defaults and 'code' not in self._defaults:# goddamn stupidity
-			self._defaults['code'] = self._defaults['name']
-		elif 'name' in self._defaults and 'code' in self._defaults:
-			assert self._defaults['code'] == self._defaults['name']
-
-		self.__dict__.update(self._defaults.copy())
-
-		# Some defaults may override passed values when we just do dict update,
-		# so make sure they're set correctly
-		if code not in (None,-1,'',qshot._NO_VALUE):
-			self.code = code
-		self.name = self.code # goddamn stupidity
-
-		if nicename not in (None,-1,'',qshot._NO_VALUE):
-			self.nicename = nicename
-		elif not self.nicename:
-			self.nicename = self._get_nicename(self.code)
-
-		if datatype not in (None,-1,'',qshot._NO_VALUE):
-			self.datatype = datatype
-		if editable not in (None,-1,'',qshot._NO_VALUE):
-			self.editable = editable
-		if not hasattr(self, 'code'):
-			if not self.name:
-				raise qshot.exc.ArgumentError('code/name missing in column definition')
-			self.code = self.name
-
-		self._CODE = code
-		for k, v in kwargs.items():
-			# cant do self.__dict__.update(kwargs), because passed callables
-			# aren't included for some reason
-			setattr(self, k, v)
-	"""
-
-
 class ColumnConfig3(ColumnConfig2):
 	# More refactor fun
 	def createColumnEntries(self, auditing=True):

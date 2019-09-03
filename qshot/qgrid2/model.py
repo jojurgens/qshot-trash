@@ -494,43 +494,9 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 				print('ModelFuckFail - '+msg)
 
 		return self.createIndex(parentItem.childNumber(), 0, parentItem)
-	"""
-	if _UGLY_OLD_GETITEM_METHOD:
-		# Ugly old code dealing with various crashes with PyQt5 and Python 2.7.
-		# We'll keep this for a while in case it continues to be a problem with Pyside2
-		PREVIOUS_GOT_ITEMS = [0 for x in range(1000)] # ooooh, is this the crash fix?
 
-		def getItem(self, index, caller=''):
-			##SHITTING = True # crashes less when storing first few items, but still crashes
-			ii['getItem'] += 1
-			if ii['getItem'] == 7:
-				ii
-			#if SHITTING and ii['getItem'] == 1:
-			#	self.__class__.PREVIOUS_GOT_ITEMS = []
-			# FUCKPRINT('\ngetItem (caller %s)' % caller)
-			if index.isValid():
-				# FUCKPRINT('%i: getItem 2 > index.internalPointer %i %s' % (ii['getItem'], index.row(),index.column()))
-				if ii['getItem'] == 7:
-					ii
-				item = index.internalPointer()
-				##refcount = sys.getrefcount(item)
-				if not isinstance(item, TreeItem):
-					if qgrid_config.PRINT_MODEL_ERRORS:
-						print('TyPeErrOr: getItem %s %s' % (index.row(),index.column()))
-					item = index.internalPointer()
-				##if isinstance(item, GroupItem): FUCKPRINT('%i refs - %i: getItem 3 - got Group item - key: %s' % (refcount, ii['getItem'], item.groupKey))
-				##elif isinstance(item, TreeItem): FUCKPRINT('%i refs - %i: getItem 3 - got Tree item: %s' % (refcount, ii['getItem'], item.itemData[index.column()]))
-				##else: FUCKPRINT('%i refs - %i: getItem 3 - got Root item' % refcount, ii['getItem'], )
-
-				if _CACHE_ITEMS and item not in self.PREVIOUS_GOT_ITEMS2:
-					self.PREVIOUS_GOT_ITEMS2.append(item)
-				if item:
-					return item
-				##FUCKPRINT('getItem 4 end')
-			return self.rootItem
-	else:
-	"""
 	def getItem(self, index, caller=''):
+		# Deleted old Model.getItem() debug code - PySide crashes in 2016 (072282f69e1320dc1a69ab45f2f6c149a58071a7)
 		item = index.internalPointer()
 		if item is None:
 			return self.rootItem
