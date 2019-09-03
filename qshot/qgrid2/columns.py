@@ -85,7 +85,6 @@ class ColumnConfig(object):
 					qshot.RAISE_HELL('Duplicate entries for column %s' % code)
 					continue
 
-
 				if entry.code in default_widths:
 					entry.width = default_widths[entry.code]
 
@@ -113,7 +112,6 @@ class ColumnConfig(object):
 
 		self.setColumnColors()
 		self.setHeaderToolTips()
-
 
 	def _add_auditing_columns(self, DEPRECATE_datatype=None, defaultWidths=None,
 	                          widthOverrides=None, private=False):#, insertAfter=None):
@@ -159,7 +157,6 @@ class ColumnConfig(object):
 		col.update(kwargs)
 		h.dict_update(col, {'private': False, 'hidden': False})
 		return col
-
 
 	def applyOverrides(self, entry):
 		# 2016-02-03 passing overrides in a new, maybe cleaner way
@@ -221,12 +218,6 @@ class ColumnConfig2(ColumnConfig):
 
 	def __init__(self, project, gridConfig):
 		self._refactoringStuff(project, gridConfig)
-
-##		if hasattr(self, '__settings'):
-##			args = ColumnArgs(gridConfig=self.gridConfig, **args)
-##			self.args = self._settings = args
-##		else:
-##			self.args = self._settings = {}
 
 		self.settings = self.args = self._setColumnArgs()
 		self._columns_config = self.getColumnsData()
@@ -416,7 +407,6 @@ class ColumnConfig3(ColumnConfig2):
 		return col
 
 
-
 class _EmptyCellValues(object):
 	_shared_state  = {'value': '',
 	         'display': '',
@@ -526,9 +516,9 @@ class Column(DictMixin):
 	             editable = None,
 	             gridConfig = None,
 	             **kwargs):
-		##for k in kwargs:
-		##	if k not in self._global_defaults and k not in ('tooltip', 'dataGetter', 'dataSetter', 'hasIconsHack'):
-		##		qshot.RAISE_HELL('Unknown argument to Column: %s' % k)
+		for k in kwargs:
+			if k not in self._global_defaults and k not in ('tooltip', 'dataGetter', 'dataSetter', 'hasIconsHack'):
+				qshot.RAISE_HELL('Unknown argument to Column: %s' % k)
 		if datatype == 'image':
 			qshot.RAISE_HELL('deprecated column datatype: image')
 			datatype = 'thumbnail'
@@ -564,12 +554,10 @@ class Column(DictMixin):
 				from qshot.qt.color import Color2
 				self.textColor = Color2(self.textColor)
 
-
 	def __repr__(self):
 		return "<%s('%s') at %s>" % (self.__class__.__name__,
 				                     self.code,
 				                     str(hex(id(self)).upper().replace('X', 'x'))[0:-1])
-
 
 	def _get_nicename(self, name): # not touched
 		return ' '.join([x.capitalize() for x in name.split('_')])
@@ -645,7 +633,6 @@ class ColumnList(DictMixin):
 		self.__dict__.update(
 		    dict([(c['name'], c) for c in self._columns_]))
 
-
 	def __getattr__(self, key):
 		#self._log.debug('')
 		if isinstance(key, int):
@@ -657,7 +644,6 @@ class ColumnList(DictMixin):
 
 	def __iter__(self):
 		return iter(self._columns_)
-
 
 	def setColumnsVisibility(self, columnsHidden, columnsVisible, restoreDefaults=False):
 		self._log.debug('')
@@ -676,14 +662,12 @@ class ColumnList(DictMixin):
 					else:
 						getattr(self, name)['hidden'] = False
 
-
 	def setColumnsWidth(self, columnsWidth):
 		# for each entry, check that column actually exists; may be left over from old prefs
 		self._log.debug('')
 		for name, width in columnsWidth.items():
 			if hasattr(self, name):
 				getattr(self, name).width = width
-
 
 	def setColumnOrder(self, columnOrder):
 		self._log.debug('')
@@ -708,14 +692,11 @@ class ColumnList(DictMixin):
 				ordered.insert(c['num'], c)
 		self._columns_ = ordered
 
-
 	def isHidden(self, name):
 		self._log.debug('')
 		if not isinstance(name, basestring):
 			raise TypeError('Expected string, got '+str(type(name)).split("'")[1])
 		return self.get(name)['hidden']
-		#return name not in [c['name'] for c in self.getHidden()]
-
 
 	def isVisible(self, name):
 		self._log.debug('')
@@ -744,23 +725,6 @@ class ColumnList(DictMixin):
 	def getAll(self):
 		self._log.debug('')
 		return self.getColumns(hidden=False)
-	"""
-	private columns fail
-	def getColumns(self, hidden=False, private=False):
-		self._log.debug('')
-		columns = []
-		for c in self._columns_:
-			if not hidden and c.hidden:
-				continue
-			if not private and c.private:
-				continue
-			columns.append(c)
-		return columns
-
-	def getColumnNames(self, hidden=True, private=False):
-		self._log.debug('')
-		return [c['name'] for c in self.getColumns(hidden, private)]
-	"""
 
 	def getColumns(self, hidden=False):
 		self._log.nag('')
@@ -773,23 +737,19 @@ class ColumnList(DictMixin):
 			columns.append(self.__dict__[c])
 		return columns
 
-
 	def getColumnNames(self, hidden=True):
 		if CRAZY_LOGGING: self._log.nag2('')
 
 		if hidden:
 			names = [c['name'] for c in self]
 		else:
-			#[c for c in columns if c.get('visibility',True)]
 			names = [c['name'] for c in self._columns_ if not c['hidden']]
 		return names
-
 
 	def getColumnWidths(self):
 		'''Returns list of tuples containing (column number, name, width)'''
 		self._log.nag('')
 		return [(i, c['name'], c.get('width')) for i, c in enumerate(self._columns_)]
-
 
 	def get(self, x, default=qshot.NULL):#, default=-1):
 		#if CRAZY_LOGGING: self._log.nag2(x)
@@ -815,11 +775,9 @@ class ColumnList(DictMixin):
 			return self._columns_[default]
 		return self._columns_[num]
 
-
 	def find(self, key, value):
 		self._log.debug('')
 		return [c for c in self if c[key]==value]
-
 
 	def findOne(self, key, value):
 		cols = [c for c in self if c.get(key)==value]
@@ -828,13 +786,11 @@ class ColumnList(DictMixin):
 		if cols:
 			return cols[0]
 
-
 	def getColName(self, colNum):
 		if CRAZY_LOGGING: self._log.debug('')
 		if not isinstance(colNum, int):
 			raise TypeError('Expected int, got %s' % str(type(colNum)).split("'")[1])
 		return self.getColumnNames()[colNum]
-
 
 	def getColNum(self, colName, errors='strict'):
 		if CRAZY_LOGGING: self._log.nag2(colName)

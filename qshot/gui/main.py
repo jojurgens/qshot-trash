@@ -809,7 +809,6 @@ class PageLoader(object):
 		try:
 			page = self.w.config_global.get('initial_page')
 			self._log.debug(page)
-
 			# go straight to note page if any new ones
 			##if w.gui._note_count[1]:
 			##	if page!='Help':

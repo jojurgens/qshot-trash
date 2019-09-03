@@ -60,8 +60,8 @@ class RowDataX(sdict):
 			tt = _TIMING['Row.getRowDataX']
 			tm = time.time()
 		rowDataX = self._rowSourceData18
-		if caller not in ('delegate', 'View._mouseMoveEvent', 'Store.sort',
-		                  'Store.getGroupValue', 'Grid._beforeLoad',
+		if caller not in ('delegate', 'View._mouseMoveEvent', 'Store.sort', 'Model.data',
+		                  'Store.getGroupValue', 'Grid._beforeLoad', '_mouseReleaseEvent',
 		                  'View._mouseReleaseEvent', 'View.cellUnderMouse'):
 			caller # breakpoint
 
@@ -207,21 +207,6 @@ class DisplayData(QtCore.QObject):
 			if qshot.debug.PRINTING.qgrid_data_inited_rows:
 				print(msg)
 			self._log.debug2(msg)
-
-			#for rowData in self.sourceData:
-			#	###row = RowDataX(rowData, self.columns)
-			#	##try:
-			#	##	data2 = row.copy()
-			#	##	data = row
-			#	##except:
-			#	##	data2 = row.__dict__.copy()
-			#	##	data = row.__dict__
-			#	##
-			#	data2 = RowDataX(rowData, self.columns)
-			#	##data2._rowSourceData18 = data
-			#	##data2._rowColumnConfig18 = self.columns
-			#	##data2._rowCachedAttributes18 = {}
-			#	self.gridRows18.append(data2)
 		else:
 			for row in self.gridRows18:
 				# _rowSourceData18 serves not purpose any longer, since we use the

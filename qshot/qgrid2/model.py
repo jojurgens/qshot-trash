@@ -652,23 +652,21 @@ class TreeModel(_TreeModelCore):
 		self.modelSortConfig[key] = value
 
 	def sort(self, numcol, order=None, _initial_sort=False):
-##		if numcol != self.modelSortConfig['num']:
-##			print("numcol != self.modelSortConfig['num'] (%i/%i)" % (numcol,self.modelSortConfig['num']))
-		##		if order != self.modelSortConfig['direction']:
-##			warnings.warn("numcol != self.modelSortConfig['direction']")
 		if not self.store.mainStore:
-			# model not ready yet
+			self._log.debug('model not ready yet')
 			return
 		if _initial_sort and self._initial_sort_done:
 			qshot.RAISE_HELL('Can only call model.sort() with _initial_sort=True once',
-				                 _DIE_ON_RAISE_HELL, ModelFuckFail, True)
+			                 _DIE_ON_RAISE_HELL, ModelFuckFail, True)
 			return
 
 		self._log.debug('TreeModel.sort - %s, %s' % (numcol, order))
 
 		if hasattr(self, 'setting_sortingEnabled'):
+			qshot.RAISE_HELL('setting_sortingEnabled')
 			return
 		if hasattr(self, 'settingModel'):
+			self._log.debug('settingModel')
 			return
 
 		self.layoutAboutToBeChanged.emit()
@@ -683,22 +681,11 @@ class TreeModel(_TreeModelCore):
 		column = self.COLUMNS.get(numcol)
 
 		is_summary_column = column['datatype'] in('task','task2')
-
-##		if self.modelGroupBy2:
-##			# self.rows is only filled if grouping. May wanna clean that up
-##			# self rows deprecated 9383983
-##			for k, group in self.rows.iteritems():
-##				if not group.childItems:
-##					continue
-####-				for item in group.childItems:
-##				self._doSort(group, numcol, order, is_summary_column)
-##		else:
-		# DO IT
 		self.store.groupStoreSort(self.rootItem, numcol, order, is_summary_column,
 		                          sortConfigRefactoring=self.modelSortConfig)
 
 		if not _initial_sort:
-			# saves grid selection etc
+			# Saves grid selection etc
 			try:
 				self.dataChanged.emit() # probably not working; takes index, index
 			except Exception as err:

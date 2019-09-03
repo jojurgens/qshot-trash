@@ -38,7 +38,6 @@ class Grouping2018(object):
 		self.groupConf18 = groupConf18
 		self._doSetGrouping(groupConf18)
 
-
 		# Don't remember what this is:
 		##if not settings.get('task_status_changed_columns'):
 		##	if 'task' in self._grid.objectName2018.lower():

@@ -10,7 +10,7 @@ from qshot.qgrid2.columns import Column
 
 DATA = []
 for i in range(30):
-	DATA.append({'value2': i, 'value3': i})
+	DATA.append({'id': i, 'value2': i, 'value3': i})
 i = 0
 for y in range(3):
 	for x in range(10):

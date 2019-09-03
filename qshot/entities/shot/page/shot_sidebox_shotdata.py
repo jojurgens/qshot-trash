@@ -159,6 +159,7 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 				'code': 'textSearchColumns',
 				'isFilter': False,
 				'value': qth.getComboValue(self.textSearchColumns)}
+
 		if hasattr(self, 'f_tagstr'):
 			tags = self.f_tagstr.getValue()
 			# Custom hack for Solan3 tags - we have two tag categories there

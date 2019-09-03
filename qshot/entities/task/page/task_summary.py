@@ -138,19 +138,19 @@ class TaskSummaryColumn(qgrid_columns.Column):
 
 		return entry
 
-	def sortSetter(self, cellData):
+	def sortSetter(self, cellDataX):
 		tm = time.time()
-		if not cellData['value']:
+		if not cellDataX['value']:
 			return 'zzzZZZzzz'
 		what = getattr(self, '_sortTaskColumnHack', 'usernames')
 
 		if what=='usernames':
-			if cellData['value']['usernames']:
-				return cellData['value']['usernames']#[0]['name']
+			if cellDataX['value']['usernames']:
+				return cellDataX['value']['usernames']#[0]['name']
 			return 'zzzZZZzzz'
 
 		elif what=='status':
-			status = cellData['value']['status']
+			status = cellDataX['value']['status']
 			if status in ('', None, 'wtg'):
 				return 'zzzZZZzzz'
 			else:

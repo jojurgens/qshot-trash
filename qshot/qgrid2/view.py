@@ -19,15 +19,12 @@ import qshot.qt.darkscheme
 import qshot.qt.tank.debug as qtdb
 import menus
 import delegates
-from config import (SIGNALS, CLICK, DOUBLECLICK, DELEGATES,
-                    CONTEXT_SIGNALS, THUMBNAIL_SIZES)
 import config as _qgrid_config
 import columns as _qgrid_columns
 import methods as _qgrid_methods
 import constants as qgconst
 
 import qshot.loggers2 as loggers2
-_LOGNAME = loggers2.getLogName(__file__)
 from config import LOGLEVELS
 _LOGLEVEL = _qgrid_config.LOGLEVELS['view']
 
@@ -91,39 +88,23 @@ class _GroupingMixin(object):
 			model = self.model()
 			rowCount = model.rowCount(parentIndex)
 			for rowNum in range(rowCount):
-##				print 'ITER A', rowNum, parentIndex.internalPointer().groupKey, '\t\t',parentIndex.__class__.__name__
-##				yield parentIndex
-##				continue
-##				parentItem = parentIndex.internalPointer()
-##				print '  ' * parentItem.groupLevel, ' - ', parentItem.ID
-
+				# Removed bunch of debug printing from here - 072282f69e1320dc1a69ab45f2f6c149a58071a7
 				childIndex = model.index(rowNum, 0, parentIndex, caller='View.spanAll-1')
 				childItem = childIndex.internalPointer()
 				childCount = childItem.childCount()
-##				print '  ' * childItem.groupLevel, ' - ', childItem.ID
 				if childCount:
-##					print 'iter child: ',childItem.groupKey
 					for x in iterChildren(self, childIndex):
-##						try:
-##							print '  ITER B', x.row(), x.internalPointer().groupKey, '\t\t', x.__class__.__name__
-##						except:
-##							print '  ITER C', x.row(), '\t\t', x.__class__.__name__
-
-##						#yield x
 						self.setFirstColumnSpanned(x.row(), parentIndex, True)
 				else:
-##					print '  ITER D', childIndex.row(), '\t\t', childIndex.__class__.__name__
 					yield childIndex
-##					self.setFirstColumnSpanned(childIndex.row(), parentIndex, True)
 
 		for g1_rowNum in range(model.rowCount(QtCore.QModelIndex())):
 
 			g1_index = model.index(g1_rowNum, 0, caller='View.spanAll-2')
 			item_g1  = g1_index.internalPointer()
-##			print '1 ',item_g1.groupKey
+
 			if item_g1.isGroupingRow:
 				self.setFirstColumnSpanned(g1_rowNum, QtCore.QModelIndex(), True)
-##				self.setFirstColumnSpanned(g1_rowNum, g1_index, True)
 
 				for g2_rowNum in range(model.rowCount(g1_index)):
 					g2_index = model.index(g2_rowNum, 0, g1_index, caller='View.spanAll-3')
@@ -222,10 +203,8 @@ class _DragDropMixin(QtCore.QObject):
 			self._drag['isDragging'] = True
 		else:
 			self._super_mouseMoveEvent(event)
+
 			indexAt = self.indexAt(event.pos())
-##			if not indexAt and 'qshot-dev' in __file_original__:
-##				# event.pos OR cursor pos - isnt that completely pointless
-##				raise Exception("indexAt = self.indexAt(self.cursor().pos())")
 			if not indexAt:
 				indexAt = self.indexAt(self.cursor().pos())
 			if not indexAt:
@@ -237,7 +216,7 @@ class _DragDropMixin(QtCore.QObject):
 				                                                 index2017=indexAt,
 				                                       caller='View._mouseMoveEvent')
 
-				if colConfigX.datatype=='bool': # 2.6.5 gridCheckBox
+				if colConfigX.datatype=='bool':
 					# FixMe: Having to emit dataChanged constantly while hovering
 					# checkbox columns - otherwise, cell may not refresh when
 					# mouse leaves hover area
@@ -563,10 +542,6 @@ class _DragDropMixin(QtCore.QObject):
 					if filename:
 						filepaths.append(filename)
 				else:
-					# Possible solution if this won't work on OsX, not tested:
-					#     from Foundation import NSURL
-					#     localFile = str(NSURL.URLWithString_(str(url.toString())).filePathURL().path())
-					#     https://gist.github.com/benjaminirving/f45de3bbabbcacd3ca29
 					localFile = unicode(url.toLocalFile())
 					if not localFile:
 						# QUrl.toLocalFile() just returns an empty string (in PySide and PyQt5)
@@ -677,7 +652,7 @@ class _ResizeImage_mixin(object):
 		'layoutChanged' in order to redraw the gui (model.data is called with the
 		SizeHint role when 'layoutChanged'; by default this only happens when
 		initing the model)"""
-		if SIGNALS:
+		if _qgrid_config.SIGNALS:
 			self.model().layoutChanged.emit()
 
 		"""Set resizingColumns to True while resizing columns. When dragging is
@@ -714,7 +689,7 @@ class _ResizeImage_mixin(object):
 		if LOGLEVELS['TreeView.thumbnail_resize']:
 			self._log.nag('getThumbnailSize')
 
-		sizes = THUMBNAIL_SIZES[:]
+		sizes = _qgrid_config.THUMBNAIL_SIZES[:]
 		sizes = column.get('thumbnail_sizes', sizes)[:]
 		sizes.reverse()
 
@@ -793,7 +768,6 @@ class _ViewBase(_DragDropMixin):
 		self._popupMessage = None
 		self._isEditingCell = False
 		self._resizingColumns = None
-##		self._selectedRowsOnMouseDown = []
 		self._selectedOnMousePress = []
 		self._wheelEventHappened = None
 		if qshotConfig.SHOW_GRID_FOCUS:
@@ -876,12 +850,6 @@ class _ViewBase(_DragDropMixin):
 		# 0: Not focused, 1: focused, 2: set after first mousePress
 		self._focused = 2
 
-##		if selectedRowIds == self._selectedOnMousePress:
-##			# Oh lord, what does this thing do
-##			print 'selected......%s' % selectedRowIds
-##			print 'onMouseDown...%s' % self._selectedRowsOnMouseDown
-##			print 'notOnDrag.....%s' % self._selectedOnMousePress
-
 		# .....................................................................
 		# I *think* this is some kind of hack that has to do with dragging multiple
 		# rows, but not sure. Adding some debug code here to see how it operates
@@ -961,7 +929,7 @@ class _ViewBase(_DragDropMixin):
 		if not blockSignals:
 			self._emitSelectionChange('afterSelectionChanged', caller=caller or 'View.selectRows')
 
-		if SIGNALS:
+		if _qgrid_config.SIGNALS:
 			self.model().layoutChanged.emit()
 
 	def _selectionChanged(self, deselected, selected):
@@ -1148,18 +1116,15 @@ class _ViewBase(_DragDropMixin):
 		for k, v in self.TIMER_GET_SELECTED_whatthefuck.items():
 			print k.ljust(20), v
 
-
 	def getSelectedIndexes(self, caller=''): # rename
 		if LOGLEVELS['View.getSelectedIndexes']:
 			self._log.nag2('')
 		return self.selectionModel().selectedRows()
 
-
 	def getSelectedItems(self): # rename
 		if LOGLEVELS['View.getSelected']:
 			self._log.debug('')
 		return [index.internalPointer() for index in self.selectionModel().selectedRows()]
-
 
 	def contextMenu(self, position):
 		'''Builds the right click menu for the view.'''
@@ -1209,7 +1174,6 @@ class _ViewBase(_DragDropMixin):
 			# Entity type has custom menu class. Note that this is overridden by
 			# the cell specific option above (first.columnConfig.cellContextMenu)
 			# TODO: clean this up a lot better later
-			#if qshotConfig.debug['reload_menu']
 			func = self._classes['GridContextMenuX']
 			menu = func(self, self.getAppHack())
 
@@ -1241,7 +1205,9 @@ class _ViewBase(_DragDropMixin):
 		    lambda: self.CONTROLLER.signal_command_view.emit('addCustomColumn', {}))
 		menu.sig_sortTaskColumn.connect( lambda *x: self._sortTaskColumnHack(*x))
 
-		if CONTEXT_SIGNALS and hasattr(menu, 'groupingMenu') and isinstance(self, TreeView):
+		if (_qgrid_config.CONTEXT_SIGNALS
+		    and hasattr(menu, 'groupingMenu')
+		    and isinstance(self, TreeView)):
 			menu.sig_showAdvancedGrouping.connect(self.sig_showAdvancedGrouping)
 			menu.sig_setGrouping.connect(    lambda x: self.signal_setGrouping.emit(x))
 			menu.sig_setGroupingOff.connect( lambda:   self.signal_setGrouping.emit('turnOffMotherFucker'))
@@ -1252,7 +1218,7 @@ class _ViewBase(_DragDropMixin):
 		if hasattr(menu, 'debugarooni'):
 			self.CONTROLLER.debugarooni()
 
-		if CONTEXT_SIGNALS:
+		if _qgrid_config.CONTEXT_SIGNALS:
 			menu.sig_setViewLayout_grid.connect(lambda: self.CONTROLLER.setViewLayout('gridView'))
 			menu.sig_setViewLayout_box.connect( lambda: self.CONTROLLER.setViewLayout('boxView'))
 			menu.sig_setViewLayout_card.connect(lambda: self.CONTROLLER.setViewLayout('cardView'))
@@ -1307,7 +1273,7 @@ class _TreeViewHeader(QtGui.QHeaderView):
 		   and modifiers != int(Qt.ControlModifier) + int(Qt.AltModifier):# Pyside need int
 			super(_TreeViewHeader, self).mousePressEvent(event)
 		indexAt = self.logicalIndexAt(event.pos())
-		if SIGNALS:
+		if _qgrid_config.SIGNALS:
 			self.signal_clickedSection.emit(indexAt,
 			                                self.model().headerData(indexAt, Qt.Horizontal))
 
@@ -1319,7 +1285,7 @@ class _TreeViewHeader(QtGui.QHeaderView):
 
 
 class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
-	_log = loggers2.getLogger(_LOGNAME+'TreeView')
+	_log = loggers2.getLogger(__name__+'.TreeView')
 	_log.setLevel(_LOGLEVEL)
 
 	__all_instances = []
@@ -1345,19 +1311,11 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 	             viewManager = None,
 		         classes = None,
 		         model = None,
-
 		         APPX = None,
 		         groupBy = None,
 		         sortBy=None,
-
-		         #sortingEnabled = True,
-		         #alternatingRowColors = False,
-		         #expandsOnDoubleClick = True,
-		         #uniformRowHeights = True,
-
 		         gridConfig = None,
 	             objectName2018 = '',
-		         #acceptDrops = False
 		         ):
 		self.__all_instances.append(self)
 		loc = locals().copy()
@@ -1384,7 +1342,6 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		if sortBy is not None:
 			self.sort(sortBy)
 
-		# signals
 		self.clicked.connect(self.onClicked)
 		self.doubleClicked.connect(self.onDoubleClicked)
 		self.ACTIVE_ITEM = None
@@ -1395,8 +1352,6 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 		self.viewport().setAttribute(Qt.WA_Hover)
 		self.model().initialLoad = False
-
-		#self.setIndentation(0)
 
 		# Use QtGui.QAbstractItemView.CurrentChanged for single click editing
 		self._setEditTriggers()
@@ -1444,7 +1399,6 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		else:
 			self.setEditTriggers(QtGui.QAbstractItemView.DoubleClicked)
 
-
 	def _setupHeader(self):
 		header = _TreeViewHeader(Qt.Horizontal, self)
 		self.setHeader(header)
@@ -1489,7 +1443,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		# Call order is _mouseReleaseEvent > super > this (this method is
 		# connected to clicked signal). There's not really any point having any
 		# code here, is there? Should all be done by _mouseReleaseEvent
-		if not CLICK:
+		if not _qgrid_config.CLICK:
 			return
 		item = index.internalPointer()
 
@@ -1504,24 +1458,19 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		if qshotConfig.HIGHLIGHT_ACTIVE_CELL:
 			self.setActiveCell(index)
 
-##		if _CHECKBOX_BETA:
-##			cell = index.internalPointer().itemData[index.column()]
-##			if cell.datatype=='bool':
-##				cell.value = not data['value']
-##			self.model().layoutChanged.emit()
-
 		row, col = index.row(), index.column()
 		if self.DELEGATE_WITH_EDITOR \
 		   and self.DELEGATE_WITH_EDITOR[:2] != [row, col]:
 			# why are we doing this?
 			# Probably some old cheap CompleterDelegate thing or something *- dont remember
 			print 'onClicked ', self.DELEGATE_WITH_EDITOR[:2],  [row, col], self.DELEGATE_WITH_EDITOR[:2] == [row, col]
+			qshot.RAISE_HELL('DELEGATE_WITH_EDITOR')
 			self.DELEGATE_WITH_EDITOR[2].widget.close()
 			self.DELEGATE_WITH_EDITOR = None
 
 	def onDoubleClicked(self, index):
 		# show contextMenu if required
-		if not DOUBLECLICK:
+		if not _qgrid_config.DOUBLECLICK:
 			return
 		item = index.internalPointer()
 		if item.isGroupingRow:
@@ -1544,29 +1493,11 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 				self.gridConfig['delegates']['verticalHighlight'] = None
 			else:
 				self.gridConfig['delegates']['verticalHighlight'] = code
-			if SIGNALS:
+			if _qgrid_config.SIGNALS:
 				self.model().layoutChanged.emit()
 
 	def __select(): pass
 
-##	def setDelegateHover(self, onOff):
-##		if not DELEGATES:
-##			return
-##		self._log.debug('')
-##		for dlg in self.delegates.values():
-##			dlg.hoverCell = onOff
-
-	# Have seen a lot of crashes with threaded thumbnail load in PyQt5 5.6/5.6.2
-	# when using Python 2.7.13/Anaconda 4.3.0 on Windows. This happens emitting
-	# model.dataChanged(). We're not supporting PyQt5 at the moment, so will
-	# deal with this later
-	##if qshot.qt.PIXMAP_THREAD and qshot.QT_VERSION=='PyQt5':
-	##	def qt5crash(self, index):
-	##		print '   qt5crash'
-	##		self.model().dataChanged.emit(index, index, [Qt.DisplayRole])
-	## delegate.qt5_emit.connect(self.qt5crash)
-
-	#@loggers2.calltime(0.1)
 	def _setDelegates(self, wordwrap_list=True):
 		self._log.nag('')
 		self.delegates = {}
@@ -1745,7 +1676,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 				self.showColumn(name)
 			else:
 				self.hideColumn(name)
-		if SIGNALS:
+		if _qgrid_config.SIGNALS:
 			self.model().layoutChanged.emit()
 
 	def hideColumn(self, name):
@@ -1912,7 +1843,7 @@ class ListView(QtGui.QListView, _ViewBase):
 	signal_requestResize = QtCore.pyqtSignal(int)
 	mousePressed = QtCore.pyqtSignal(object)
 
-	_log = loggers2.getLogger(_LOGNAME+'ListView')
+	_log = loggers2.getLogger(__name__+'.ListView')
 	_log.setLevel(_LOGLEVEL)
 
 	def __init__(self, parent,
@@ -1985,7 +1916,7 @@ class ListView(QtGui.QListView, _ViewBase):
 			mouseDirection = ('down','up')[event.delta()>0]
 			currentSize = self.delegate.imageWidth
 			size = [currentSize-15,currentSize+15][mouseDirection=='up']
-			if SIGNALS:
+			if _qgrid_config.SIGNALS:
 				self.signal_requestResize.emit(size)
 			#self.delegate.setDimensions([currentSize-20,currentSize+20][mouseDirection=='up'])
 			#self.model().layoutChanged.emit()
@@ -2027,7 +1958,6 @@ ListView.dragMoveEvent = TreeView._dragEvent
 ListView.dropEvent = TreeView._dropEvent
 ListView.focusInEvent = TreeView._focusInEvent
 ListView.focusOutEvent = TreeView._focusOutEvent
-
 
 
 # Same as above, but better way of doing it

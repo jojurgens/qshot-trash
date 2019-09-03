@@ -7,7 +7,7 @@ QGRID_STORE = 'qgrid_store'
 QGRID_DATA = 'qgrid_data'
 
 OPTIONS = {
-    QGRID_DATA:                   False,
+    QGRID_DATA:                   True,
     QGRID_STORE:                  True,
     'tx_delegates':               False,
     'tx_delegates-getColor':      False,
@@ -75,6 +75,7 @@ MAIN_TIMING = {
 
         'RowStore.sort': [0,0],
         'RowStore.sort > getRowData': [0,0],
+        'RowStore.sort': [0,0],
         },
 
     'tx_delegates': {#'getColorPerColumn': {},

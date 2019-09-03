@@ -41,7 +41,6 @@ class RowStore(object):
 				            % (len(items) if items is not None else None,
 				               len(displayData) if displayData is not None else None))
 		self.displayData = displayData
-		#self.rootItem = rootItem
 		self.columns = columns
 		self.columnNames = self.columns.getColumnNames()
 		self.savedSettings = savedSettings
@@ -53,7 +52,7 @@ class RowStore(object):
 		try:
 			self.items_by_id = dict((x.itemRowSourceData['id'], x) for x in self.items)
 		except:
-			self.items_by_id = 'ERROR'
+			qshot.RAISE_HELL('items_by_id')
 
 	def clear(self):
 		self._log.debug('')
@@ -96,8 +95,8 @@ class RowStore(object):
 			self._log.nag2('')
 		# Moved a lot of deprecated sorting code to qgrid2\_deprecated\model_sort.py (since deleted)
 		if len(self.items)==1:
-			qshot.RAISE_HELL('Shouldnt have made it here!')
-			return items
+			##qshot.RAISE_HELL('Shouldnt have made it here!')
+			return self.items
 
 		colConfig = self.columns.get(numcol)
 
@@ -189,12 +188,6 @@ class GroupingStore(object):
 		if displayData and not lazy:
 			self.load()
 
-##	@property
-##	def childItems(self):
-##		if self._store:
-##			return self._store.items
-##		return []
-
 	def load(self):
 		self._log.debug('')
 		self.mainStore = MainRowStore(None, self.DATA, self.COLUMNS, self.savedSettings)
@@ -217,7 +210,6 @@ class GroupingStore(object):
 			sortGroups = sorted(groupsOnThisLevelMyGod,
 			                    key=lambda x: x.groupDefinition.groupSortValue)
 			self.rootItem._store.items = sortGroups
-
 			##print('Original:\n' + '\n'.join(['%s (groupSort: %s)' % (x, x.groupSortValue)
 			##                                for x in groupsOnThisLevelMyGod]))
 			##print('Sorted:\n' + '\n'.join(['%s (groupSort: %s)' % (x, x.groupSortValue)
@@ -238,7 +230,7 @@ class GroupingStore(object):
 		"""Sort the children in each group. """
 		self._log.debug('')
 		items = parent.childItems
-		#if all([isinstance(child, qgrid_model.GroupItem) for child in items]
+		##if all([isinstance(child, qgrid_model.GroupItem) for child in items]
 		for item in parent.childItems: # item = GroupItem
 			if item._store:
 				if all([isinstance(child, qgrid_model.GroupItem) for child in item.childItems]):
@@ -256,14 +248,12 @@ class GroupingStore(object):
 	def setupGrouping(self, caller='GroupingStore'):
 		self._log.info('')
 		tm_total = time.time()
-##		entity_type = self.mainStore.items[0].sourceData()['entity_type']
 		parents = [self.rootItem]
 		# flatGroupList contains all groups, including subgroups inside groups, in a single, flat hierarchy
 		tm = time.time()
 		self.flatGroupList = _FlatGroupList(self.mainStore.items, self.modelGroupBy2, self.COLUMNS)
 		self._logTime.info('setupGrouping > setupGrouping {0:.2f} sec'.format(time.time()-tm))
 
-##		groupItems = []
 		_FLAT_GROUPS = self.flatGroupList.groups # debug
 
 		topGroups = [g for g in self.flatGroupList.groups.values() if g['groupLevel']==0]
@@ -343,18 +333,6 @@ class GroupingStore(object):
 		else:
 			children = groupDefinition['children'].values()
 
-		##ARGS = dict(
-		##    #groupKey        = groupDefinition['key'],
-		##    #groupValue      = groupDefinition['value'],
-		##    #groupSortValue  = 'FUCK YOU, WHORE',# implement this
-		##    #count           = len(groupDefinition['children']),
-		##    #columnNames     = self.COLUMNS.getColumnNames(),
-		##    #parents         = parentItem,
-		##    childItems      = children,
-		##    #groupLevel      = groupDefinition['groupLevel'],
-		##    groupDefinition = groupDefinition)
-        ##
-		# Wing debugging removed from here - _x_parentItem_ = [str(getattr(parentItem,'groupLevel','x'))
 		if _TIMING:
 			tm = time.time()
 
@@ -423,7 +401,6 @@ class GroupingStore(object):
 ####			#children_sorted = [children[0].getSortValue('code'])
 ####			for c in children_sorted: # sort here?
 ####				groupItem.appendChild(c)# = groupDefinition['children'].values()
-
 	def _doCreateGroupItem(self, groupDefinition, childItems):
 		if LOGLEVELS['store._doCreateGroupItem']:
 			self._log.nag('')
@@ -434,10 +411,7 @@ class GroupingStore(object):
 		GROUP_COLNAME = self.modelGroupBy2[grp['groupLevel']]['column']
 		if isinstance(GROUP_COLNAME, dict):
 			GROUP_COLNAME = GROUP_COLNAME['column']
-		#if _SKIP_QSHOT_CRAP:
-		#	frames_seconds, frames, seconds = '', None, None
-		#	itemType = 'shitfuckers'
-		#else:
+
 		try:
 			frames_seconds, frames, seconds = \
 		        _groupHeader_calculateLength(self.COLUMNS.getColumnNames(), ROWDATA) # groupColSummary
@@ -490,7 +464,6 @@ class GroupingStore(object):
 				'value': groupText,
 				'value_display': groupText,
 				'value_edit': groupText,
-			    #'value_sort': grp['groupSortValue'],
 				'editable': False,
 				'font': {'bold': True},
 				'tooltip': tooltip,
@@ -582,7 +555,6 @@ class _FlatGroupList(object):
 			self._log.nag2('')
 		if _TIMING:
 			tm = tm_total = time.time()
-		#for item in self._items:
 		if 1:
 			GROUP_COLNAME = self._modelGroupBy2[level]['column']
 			if isinstance(GROUP_COLNAME, dict):
@@ -704,8 +676,6 @@ class _FlatGroupList(object):
 		return groupValue, groupSortValue
 
 """
-
-
 	def _groupHeader_calculateLength(columnNames, ROWDATA):
 		frames_seconds, frames, seconds = '', None, None # groupColSummary
 		if 'cut_duration' in columnNames:

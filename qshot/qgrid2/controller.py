@@ -55,7 +55,6 @@ class Controller(QtCore.QObject):
 	_log = loggers2.getLogger(_LOGNAME)
 	_log.setLevel(_LOGLEVEL)
 
-
 	signal_command_view = QtCore.Signal(str, dict)
 	'''Any kind of command that may be emitted from a context menu. Use this to
 	send arbitrary signals from view context _qgrid_menus to any parent gui widget.'''
@@ -108,7 +107,6 @@ class Controller(QtCore.QObject):
 		         maximumRowHeight     = None,
 		         rowHeight            = None,#_qgrid_config.delegate_defaults['minimumRowHeight'],
 		         cardWidth            = _qgrid_config.delegate_defaults['cardWidth'],
-	             #forceRowHeight       = None,
 
 		         # grid delegate
 		         showHorizontalLines  = _qgrid_config.delegate_defaults['showHorizontalLines'],
@@ -735,7 +733,6 @@ class Controller(QtCore.QObject):
 	def exportGridData(self, visibleOnly=False, selectedOnly=False, setClipboard=True):
 		import weakref
 		import qshot.qgrid2.stuff.copy_data as copy_data
-		reload(copy_data)
 		dialog = copy_data.exportGridData(self, copyColumns=None, visibleOnly=False,
 		                                  selectedOnly=False, setClipboard=True,
 		                                  selectColumns=True, deleteLater=True)

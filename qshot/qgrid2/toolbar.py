@@ -106,7 +106,6 @@ class ViewButtonsController(QtCore.QObject):
 			menu.sig_expandGroups.connect(   lambda *x: viewController.gridView.expandGroups(*x))
 			menu.sig_collapseGroups.connect( lambda *x: viewController.gridView.collapseGroups(*x))
 
-
 	def on_something_clicked(self, what):
 		self.signal_setView.emit(what)
 
@@ -125,7 +124,6 @@ class ViewButtonsController(QtCore.QObject):
 
 	def on_first_show(self):
 		self.menuButton.setActive(self.menuRow.isVisible())
-
 
 
 class ViewButtonRow(QtGui.QFrame):
@@ -166,20 +164,17 @@ class ViewButtonRow(QtGui.QFrame):
 			if self.buttons['setView_grid'].isChecked():
 				self.hideSlider()
 
-
 	def showSlider(self):
 		if self.sliderBelow:
 			self.viewSlider_thumbnails.setEnabled(True)
 		else:
 			self.viewSlider_thumbnails.show()
 
-
 	def hideSlider(self):
 		if self.sliderBelow:
 			self.viewSlider_thumbnails.setEnabled(False)
 		else:
 			self.viewSlider_thumbnails.hide()
-
 
 	def _addItems(self, direction):
 		self.buttons = add_view_buttons(self, self.mainLayout, self.config, direction)
@@ -190,9 +185,6 @@ class ViewButtonRow(QtGui.QFrame):
 			lambda x: self.showSlider())
 		self.buttons['setviewLayout_box'].clicked[bool].connect(
 			lambda x: self.showSlider())
-
-##		self.buttons['link'].setMenu(UrlMenu(self))
-
 
 	def _addSlider(self):
 		class ViewSlider(QtGui.QSlider):
@@ -214,7 +206,6 @@ class ViewButtonRow(QtGui.QFrame):
 		slider = ViewSlider(self)
 		return slider
 
-
 	def setViewState(self, state, blockSignals=True):
 		button = {'gridView': self.buttons['setView_grid'],
 				  'boxView': self.buttons['setviewLayout_box'],
@@ -224,7 +215,6 @@ class ViewButtonRow(QtGui.QFrame):
 		if state != 'gridView':
 			self.showSlider()
 		button.blockSignals(False)
-
 
 	def set_viewButtons_visibility(self, state):
 		for k in ('setView_grid', 'setView_cards', 'setviewLayout_box'):
@@ -239,8 +229,6 @@ class ViewButtonRow(QtGui.QFrame):
 		if getattr(self, 'ALWAYS_HIDE_HACK', False):
 			return
 		super(ViewButtonRow, self).setVisible(state)
-
-
 
 
 class ViewButton(QtGui.QPushButton):
@@ -310,7 +298,6 @@ class ViewMenuButton(QtGui.QPushButton):
 			self._hasButtonRow = True
 
 	def onRowHide(self):
-		print 'onRowHide'
 		if not self._hasButtonRow:
 			self._menu._widget.setMinimumWidth(180)
 			v = self._viewButtonRow
@@ -350,7 +337,6 @@ class ViewMenuButton(QtGui.QPushButton):
 		super(ViewMenuButton, self).setVisible(state)
 
 
-
 class ViewWidgetMenu(QtGui.QMenu):
 	def __init__(self, parent):
 		super(ViewWidgetMenu, self).__init__(parent)
@@ -364,7 +350,6 @@ class ViewWidgetMenu(QtGui.QMenu):
 		widgetAction = QtGui.QWidgetAction(self)
 		widgetAction.setDefaultWidget(self.viewButtonRow)
 		self.addAction(widgetAction)
-
 
 
 def set_view_icon(button, icon_on, icon_disabled='', size=_ICON_SIZE):
@@ -398,21 +383,13 @@ def add_view_buttons(slef, layout,config_page, direction=''):
 		('setColumnVisibility','columnVisibility-darkbg-arrow.png','Set columns visibility',       True, layout, False),
 		('setSorting',         'sort_az',                    'Set sorting',                        True, layout, False),
 		('setGrouping',        'grouping-darkbg-arrow.png',  'Set grouping',                       True, layout, False),
-##		('link',               'link-darkbg-arrow.png',                 'link@#32334',                             True, layout, False),
 		('reload',             'reload.png',                 'Reload',                             True, layout, False)]
-	#if direction=='rightToLeft':
-	#widgets.reverse()
 
 	for objectName, icon, doc, flat, parentLayout, checkable in widgets:
 		butt = ViewButton(slef, icon, doc, flat=flat)
 		butt.setCheckable(checkable)
 		buttons[objectName] = butt
 		parentLayout.addWidget(butt)
-
-##	buttons['setviewLayout_box'].setStyleSheet((
-##		                   'border-left: 1px solid transparent; '
-##	                       'border-right: 1px solid transparent; '
-##	                       'border-radius: 0px;'))
 	buttons['setView_grid'].setChecked(True)
 
 	buttonGroup = QtGui.QButtonGroup(slef)
@@ -426,13 +403,3 @@ def add_view_buttons(slef, layout,config_page, direction=''):
 		buttons[butt].setStyleSheet(colorconf.stylesheet.viewButtons % radius)
 
 	return buttons
-
-# qss fail
-##	cssRadius = (
-##	    'border-top-left-radius: 4px;border-bottom-left-radius: 4px;',
-##	    '',
-##	    'border-top-right-radius: 4px;border-bottom-right-radius: 4px;')
-##	for i, butt in enumerate(['setView_grid', 'setviewLayout_box', 'setView_cards']):
-##		buttonGroup.addButton(buttons[butt])
-##		style = buttons[butt].styleSheet()
-##		buttons[butt].setStyleSheet(cssRadius[i])
