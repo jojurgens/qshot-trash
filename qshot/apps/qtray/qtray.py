@@ -230,7 +230,8 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 			systray_icon = qicons.qvistenIcons.qvistenRed
 		else:
 			systray_icon = qicons.qvistenIcons.qvistenGreen
-		#systray_icon = qicons.qvistenIcons.qvistenGreen
+		# Always show blue while we test this
+		systray_icon = qicons.qvistenIcons.qvistenBlue
 		return systray_icon
 
 	def mousePressEvent(self, event):
