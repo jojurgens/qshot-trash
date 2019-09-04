@@ -433,7 +433,8 @@ class Column(DictMixin):
 	    'grouping': True,
 	    'cellDelegateArgs': None,
 	    'isFileName': False, # PathCell only - but might wanna use it
-	    'cellProgressBar': False
+	    'cellProgressBar': False,
+	    'includeInExport': True # include columns when exporting to Excel
 	}
 
 	_emptyPlaceholder = {
@@ -461,7 +462,8 @@ class Column(DictMixin):
 	             gridConfig = None,
 	             **kwargs):
 		for k in kwargs:
-			if k not in self._global_defaults and k not in ('tooltip', 'dataGetter', 'dataSetter', 'hasIconsHack'):
+			if (k not in self._global_defaults
+			    and k not in ('tooltip', 'dataGetter', 'dataSetter', 'hasIconsHack')):
 				qshot.RAISE_HELL('Unknown argument to Column: %s' % k)
 		if datatype == 'image':
 			qshot.RAISE_HELL('deprecated column datatype: image')
@@ -486,7 +488,6 @@ class Column(DictMixin):
 				selfdict[k] = v
 
 		self._CODE = self.code
-
 		self.code = self.code or self.name
 		self.name = self.code # idiot
 
