@@ -8,8 +8,10 @@ import qshot.icons2 as qicons
 import qshot.config as CONFIG
 from qshot.qt import QtCore
 from qshot.lib.dicts import DictMixin
+from qshot.core.preferences import check_type
+
 import qshot.loggers2 as loggers
-_LOG = loggers.getLogger(loggers.getLogName(__file__))
+_PREFSLOG = loggers.getLogger('qshot.PREFS.main_config')
 
 DRAGDROP_HACK_USJA_BUSJA = {}
 _marker = object
@@ -142,7 +144,7 @@ class GuiConfig(object):
 
 	def get_saved_settings(self):
 		tm = time.time()
-		_LOG.debug('')
+		_PREFSLOG.debug('')
 		if qshot.QT_VERSION=='PyQt4':
 			self._fixStupidSettings()
 		exe = sys.executable.lower()
@@ -213,10 +215,10 @@ class GuiConfig(object):
 		self.savedQsettings = settings
 
 		#self.__dict__.update(settings)
-		_LOG.debug('Read settings in %s seconds'%round(time.time()-tm, 4))
+		_PREFSLOG.debug('Read settings in %s seconds'%round(time.time()-tm, 4))
 
 	def set_defaults(self):
-		_LOG.debug('')
+		_PREFSLOG.debug('')
 		def set_values(sttngs, defaults):
 			for k, v in defaults.items():
 				if k in sttngs and sttngs[k] is not None:
@@ -241,15 +243,15 @@ class GuiConfig(object):
 		# Stuff that we've moved to app.preferences:
 		self.savedQsettings.pop('playback', None)
 
-	@loggers.calltime(0.1, _LOG)
+	@loggers.calltime(0.1, _PREFSLOG)
 	def save(self):
-		_LOG.debug('')
+		_PREFSLOG.debug('')
 		tm = time.time()
 
 		if self.app18.preferences2018._cleared_settings:
 			# The user has just restored defaults, so don't write the current
 			# settings over again.
-			_LOG.debug('Cancel settingsWrite')
+			_PREFSLOG.debug('Cancel settingsWrite')
 			qsettings = QtCore.QSettings(*self._QSETTINGS_ID)
 			qsettings.clear()
 			qsettings.setValue('restore_defaults', True)
@@ -280,6 +282,7 @@ class GuiConfig(object):
 				continue
 			elif 'Entity' in str(v):
 				if k=='initial_project':
+					check_type(self.app18, 'GuiConfig.save.'+k, v)
 					qsettings.setValue(k, v['id'])
 				else:
 					if k=='entitylist_selections':
@@ -287,12 +290,17 @@ class GuiConfig(object):
 					else:
 						raise TypeError('Cannot save Entity instance to QSettings: %s = %s' % (k,v))
 			else:
+				check_type(self.app18, 'GuiConfig.save.'+k, v)
 				qsettings.setValue(k, v)
 
 		if not self._standalone:
 			self.save_pages(qsettings)
 		self.save_widgets(qsettings)
 		self.save_grids(qsettings)
+
+		check_type(self.app18, 'GuiConfig.dragDrop', self.savedQsettings['dragDrop'])
+		check_type(self.app18, 'GuiConfig.fontSize', getattr(self,'fontSize', None))
+
 		qsettings.setValue('dragDrop', self.savedQsettings['dragDrop'])
 		qsettings.setValue('fontSize', getattr(self,'fontSize', None))
 		##print('Saved settings in %s seconds'%round(time.time()-tm, 4))
@@ -313,10 +321,11 @@ class GuiConfig(object):
 		# save task filter settings
 		# sidebars are saved differently, on a per box basis, on Shot, Version pages
 		# Fix this another day, man
+		check_type(self.app18, 'GuiConfig.pages', page_settings)
 		qsettings.setValue('pages', page_settings)
 
 	def save_widgets(self, qsettings=None):
-		_LOG.debug('')
+		_PREFSLOG.nag('')
 		qsettings = qsettings or QtCore.QSettings(*self._QSETTINGS_ID)
 		import qshot.qt.widgets.stateful as stateful
 
@@ -356,6 +365,7 @@ class GuiConfig(object):
 			key = (cnf['project']['id'], cnf['page_type'])
 			sel_ent_lists[key] = entlist.selectedEntities()
 
+		check_type(self.app18, 'GuiConfig.entitylist_selections', sel_ent_lists)
 		qsettings.setValue('entitylist_selections', sel_ent_lists)
 
 		for widget in widgets:
@@ -378,11 +388,13 @@ class GuiConfig(object):
 		widgetdata = stateful.getStates(self._parent.centralWidget())
 		SAVE = qsettings.value('widgets', {})
 		SAVE.update(widgetdata)
+
+		check_type(self.app18, 'GuiConfig.widgets', SAVE)
 		qsettings.setValue('widgets', SAVE)
 
 
 	def save_grids(self, qsettings):
-		_LOG.debug('')
+		_PREFSLOG.nag('')
 
 		def getGrids(topWidget):
 			import qshot.qgrid2.view as qgrid_view
@@ -454,7 +466,7 @@ class SettingsMenu(QtGui.QMenu):
 			return {}
 
 	def setSettingsValue(self, what, value, blockSignals=False):
-		_LOG.debug("Set %s='%s'" % (what, value))
+		_PREFSLOG.debug("Set %s='%s'" % (what, value))
 		self.settings()[what] = value
 		if not blockSignals:
 			self.updateSettingsMenu()
@@ -487,7 +499,7 @@ class SettingsMenu(QtGui.QMenu):
 		return action
 
 	def updateSettingsMenu(self):
-		_LOG.debug('')
+		_PREFSLOG.debug('')
 		settings = self.settings()
 		for key, action in self._actions.items():
 			value = self.settings().get(key, False)

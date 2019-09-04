@@ -3,40 +3,42 @@ import time
 import warnings
 import qshot
 import qshot.loggers2 as lg
-_LOG = lg.getLogger(lg.getLogName(__file__))
+
+#_LOG = lg.getLogger(__name__)
+_PREFSLOG = lg.getLogger('qshot.PREFS.core_preferences')
 
 DEFAULTS = {
     'playback': {
-	        'play_with':       'rv',
-	        'fullscreen':      False,
-	        'quicktime_in_rv': True,
-	        'session_beta':    True,
-	        'format':          'proxy',
-	        'play_audio':      True,
-	        'rvpush':          'set',
+        'play_with':       'rv',
+            'fullscreen':      False,
+            'quicktime_in_rv': True,
+            'session_beta':    True,
+            'format':          'proxy',
+            'play_audio':      True,
+            'rvpush':          'set',
             'skip_omit':       False,
             'skip_subshots':   False,
             'faster_server':   False,
             #qshot.constants.RV_FAST: False,
-	        'audio_offset':     0,
-	        'take_version':     '1k',
-	        'matte':            (None,None),
-	        'playback_range':   {},
-	        'handle_length':    {'default': (2,2),
-	                             'solan':   {'default': (6,6)},
-	                             'solan2': {
-	                                 'animatic': (0,0),
-	                                 'default': (10,10)
-	                              },
-	                             'hakkebakke': {
-	                                 'animatic': (0,0),
-	                                 'default': (10,10)
-	                              },
-	                             'knutsen': {
-	                                 'default': (2,2),
-	                                 'layout': (2,2),
-	                             }}}
-    }
+            'audio_offset':     0,
+            'take_version':     '1k',
+            'matte':            (None,None),
+            'playback_range':   {},
+            'handle_length':    {'default': (2,2),
+                                 'solan':   {'default': (6,6)},
+                                 'solan2': {
+                                     'animatic': (0,0),
+                                     'default': (10,10)
+                                     },
+                                 'hakkebakke': {
+                                     'animatic': (0,0),
+                                     'default': (10,10)
+                                     },
+                                 'knutsen': {
+                                     'default': (2,2),
+                                     'layout': (2,2),
+                                 }}}
+}
 
 SEPARATE_SIDEBARS = False
 
@@ -56,7 +58,7 @@ class Preferences(object):
 	def __init__(self, app, preference_defaults, save_prefs_to_db):
 		if not isinstance(app.id_2018, (list, tuple)):
 			qshot.RAISE_HELL('App has no version number - settings will not be saved')
-		_LOG.info(str(app))
+		_PREFSLOG.info(str(app))
 		#self._save_prefs_to_db = save_prefs_to_db
 		self._app = app # app ok
 		self._cleared_settings = False
@@ -121,7 +123,7 @@ class Preferences(object):
 
 	_marker = object()
 	def get(self, key, default=_marker):
-		_LOG.debug("Get preferences for '%s'" % key)
+		_PREFSLOG.debug("Get preferences for '%s'" % key)
 		# Hack - when creating a duplicate page, reuse prefs from first one
 		# YOU FUCKING BALL OF WOOL
 		##for x in '[1] [2] [3] [4] [5] [6] [7] [8] [9]'.split(' '):
@@ -140,9 +142,9 @@ class Preferences(object):
 		else:
 			raise KeyError(key)
 		try:
-			_LOG.nag2('get %s: %s' % (key, str(x)[:50]))
+			_PREFSLOG.nag2('get %s: %s' % (key, str(x)[:50]))
 		except UnicodeDecodeError as err:
-			_LOG.nag2('get %s' % key)
+			_PREFSLOG.nag2('get %s' % key)
 		return x
 
 	def keys(self):
@@ -158,7 +160,7 @@ class Preferences(object):
 		self._settings.set_preference_value(key, value)
 
 	def save_preferences(self):
-		_LOG.debug("")
+		_PREFSLOG.debug("")
 		if self._cleared_settings:
 			return
 		current_settings = self._settings.settings()
@@ -178,7 +180,7 @@ class Preferences(object):
 					# stuff we dont care about
 					#if name in ('qshot_eventlog3',):
 					#	continue
-					_LOG.warn('Duplicate objectName: %s' % name)
+					_PREFSLOG.warn('Duplicate objectName: %s' % name)
 					continue
 				# The save preference methods are named differently, to make
 				# them easier to locate when searching for usages.
@@ -219,10 +221,10 @@ class Preferences(object):
 			self._app.global_config.save()
 
 		self._settings.save(data)
-		_LOG.debug("")
+		_PREFSLOG.debug("")
 
 	def clear_preferences(self):
-		_LOG.info('Restore defaults')
+		_PREFSLOG.info('Restore defaults')
 		self._settings.clear_preferences()
 		self._cleared_settings = True
 
@@ -246,7 +248,7 @@ class Preferences(object):
 		return name
 
 	def save_sidebars(self, echo=False):
-		_LOG.info('save_sidebars')
+		_PREFSLOG.info('save_sidebars')
 		import qshot.gui.sidebar.sidebar as sidebar
 		sidebars = {}
 
@@ -299,7 +301,7 @@ class Preferences(object):
 					self._fix_string_bools(v)
 
 	def _setupPlaybackPrefs(self):
-		_LOG.nag('')
+		_PREFSLOG.nag('')
 		this = self.__dict__
 		for k,v in DEFAULTS['playback'].items():
 			if k not in self.playPrefs:
@@ -311,12 +313,12 @@ class Preferences(object):
 
 		if 'quicktime' not in self.playPrefs:
 			self.playPrefs['quicktime'] = {
-				'play_with_rv': False,
-				'play_with_quicktime': True,
-				'auto_load': False,
-				'auto_play': True,
-				'loop': False,
-				'play_audio': True
+			    'play_with_rv': False,
+			    'play_with_quicktime': True,
+			    'auto_load': False,
+			    'auto_play': True,
+			    'loop': False,
+			    'play_audio': True
 			}
 		self.playPrefs.setdefault('play_audio', True)
 		self.playPrefs.pop('audio', None)
@@ -326,7 +328,7 @@ class Preferences(object):
 
 class QtSettings(object):
 	def __init__(self, app):
-		_LOG.debug('')
+		_PREFSLOG.debug('')
 		from qshot.qt.QtCore import QSettings
 		self._app = app # Can't connect - app.registry doesn't exist yet
 		self._id_2018 = app.id_2018
@@ -343,8 +345,8 @@ class QtSettings(object):
 					self._saved_settings[k] = value
 				except TypeError as err:
 					msg = "app.preferences: QVariant %s" % k
-					if qshot.DEV:
-						raise TypeError(msg)
+					#if qshot.DEV:
+					#	raise TypeError(msg)
 					self._app.report_message(msg, level='error')
 
 		if not self._saved_settings:
@@ -353,19 +355,26 @@ class QtSettings(object):
 			print self._saved_settings.keys()
 			print self._saved_settings.get('children', {}).keys()
 			print self._saved_settings.get('widgets', {}).keys()
-		_LOG.debug('Got QSettings in {:.2f} seconds'.format(time.time()-tm))
+		_PREFSLOG.debug('Got QSettings in {:.2f} seconds'.format(time.time()-tm))
 		return self._saved_settings
 
 	def set_preference_value(self, key, value):
-		_LOG.debug('')
+		_PREFSLOG.debug('')
+		check_type(self._app, 'prefs.%s' % key, value)
 		self._qsettings.setValue(key, value)
 
 	def save(self, data):
-		_LOG.nag('Saving settings')
+		_PREFSLOG.nag('Saving settings')
 		tm = time.time()
 		self._saved_settings.setdefault('children', {})
+		##if qshot.DEV:
+		##	class UnPickleAbleFuckerFuck(object):
+		##		def __getstate__(self):
+		##			return FuckYou()
+		##	data['children'].values()[0]['FUCKYOU'] = UnPickleAbleFuckerFuck()
 		for k, v in data.items():
-			self._is_pickleable(v, k)
+			##self._is_pickleable(v, k)
+			check_type(self._app, 'prefs.%s' % k, v)
 			try:
 				self._qsettings.setValue(k, v)
 				self._saved_settings[k] = v
@@ -379,26 +388,26 @@ class QtSettings(object):
 ##				self._saved_settings['children'][k] = v
 ##			except TypeError as err:
 ##				print 'Error saving children/%s: %s' % (k, repr(err))
-		_LOG.info('Saved QSettings in {:.2f} seconds'.format(time.time()-tm))
+		_PREFSLOG.info('Saved QSettings in {:.2f} seconds'.format(time.time()-tm))
 		self.settings()
 
 	def clear_preferences(self):
-		_LOG.debug('')
+		_PREFSLOG.debug('')
 		self._qsettings.clear()
 
-	def _is_pickleable(self, key, data):
-		"""Make sure pickling everything will work"""
-		if isinstance(data, dict):
-			import cPickle
-			for k, v in data.items():
-				try:
-					cPickle.dumps(v)
-				except Exception as err:
-					msg = ("app.preferences: 'Pickling preferences failed on %s/%s - %s"
-					       % (key, k, repr(err)))
-					self._app.report_message(msg, level='error')
-					print(msg)
-					data.pop(k)
+##	def _is_pickleable(self, key, data):
+##		"""Make sure pickling everything will work"""
+##		if isinstance(data, dict):
+##			import cPickle
+##			for k, v in data.items():
+##				try:
+##					cPickle.dumps(v)
+##				except Exception as err:
+##					msg = ("app.preferences: 'Pickling preferences failed on %s/%s - %s"
+##					       % (key, k, repr(err)))
+##					self._app.report_message(msg, level='error')
+##					print(msg)
+##					data.pop(k)
 
 
 class DbSettings(object):
@@ -425,20 +434,35 @@ class DbSettings(object):
 ##		qshot.LoggedInUser.user.commit()
 
 
+import cPickle
+import datetime as dt
+def check_type(app, prefix, data):
+	if isinstance(data, (basestring, int, float, long, dt.date, dt.datetime)):
+		return
+	if isinstance(data, (list, tuple)):
+		for i, v in enumerate(data):
+			check_type(app, '%s[%i]' % (prefix, i), v)
+			print("%s[%i] = '%s'" % (prefix, i, v))
+	elif isinstance(data, dict):
+		for k, v in data.items():
+			check_type(app, '%s.%s' % (prefix, k), v)
+	else:
+		try:
+			cPickle.dumps(data)
+		except Exception as err:
+			msg = 'PrefsPickleFuck: %s' % prefix
+			#if qshot.DEV:
+			#	raise type(err), err, sys.exc_info()[2]
+			#else:
+			app.report_message(msg, level='critical')
+		if qshot.DEV:
+			try:
+				print(u"%s = %s '%s'" % (prefix, type(data), data))
+			except:
+				print(u"%s = %s '%s'" % (prefix, type(data), repr(data)))
 
-## We must have a nested function (function inside a function).
-## The nested function must refer to a value defined in the enclosing function.
-## The enclosing function must return the nested function.
-## def a():
-## 	x = 1
-## 	def b():
-## 		print x
-## 	return b
-## func = a()
-## func()
 
-
-if __name__=='__main__':
+def _demo():
 	import time
 	import uuid
 
@@ -474,3 +498,6 @@ if __name__=='__main__':
 	prefs.test_pref = time.time()
 	prefs.save()
 	abs
+
+if __name__=='__main__':
+	_demo()
