@@ -27,11 +27,11 @@ class Dialog(QtGui.QDialog):
 		self.ui.buttonBox.accepted.connect(self.accept)
 		self.ui.buttonBox.rejected.connect(self.close)
 		self.resize(525, 280)
-		commands = self.buildCommand()
+		commands = self._build_command()
 
 		for k in ('cache', 'hair', 'cloth'):
-			self.ui.__dict__['submit_'+k].clicked.connect(self.buildCommand)
-		self.buildCommand()
+			self.ui.__dict__['submit_'+k].clicked.connect(self._build_command)
+		self._build_command()
 
 	def accept(self):
 		options = self.getOptions()
@@ -48,31 +48,13 @@ class Dialog(QtGui.QDialog):
 			result[k] = qth.getValue(self.ui.__dict__['submit_'+k])
 		return result
 
-	def buildCommand(self):
+	def _build_command(self):
 		options = self.getOptions()
-		commands = buildCommand(self._projectname, self._shitBalls, options, self._env)
+		commands = _build_command(self._projectname, self._shitBalls, options, self._env)
 		#commandstrs = [cmd.replace('.py', '.py\n') for cmd in commands]
 		self.ui.scenePath.setPlainText('\n\n'.join(commands))
 		return commands
 
-def buildCommand(projectname, shitBalls, options, env):
-	flags = [x for x in ('cache', 'cloth', 'hair') if options.get(x)]
-	argstring = '-' + (' -'.join(flags)) if flags else ''
-
-	commands = []
-	for scenePath, shots in sorted(shitBalls.items()):
-		submitscript = (r'{MAIN_SCRIPTDIR}\qcache\qcache_{QCACHE_VERSION}'
-		                r'\scripts\submit_cache.py').format(**env)
-		cmd = (r'c:\python27\python.exe {submitscript}'
-		       ' -project {project} -shots "{shots}" {flags} "{scene}"'
-	           ).format(
-	               submitscript = submitscript,
-		           project = projectname,
-	               shots =  ' '.join(shots),
-	               flags = argstring,
-	               scene = scenePath)
-		commands.append(str(cmd))
-	return commands
 
 def submit_cache(entities, options=None, widget=None, show_dialog=True, env=None):
 	if not len(set([x['seqname'] for x in entities]))==1:
@@ -85,10 +67,14 @@ def submit_cache(entities, options=None, widget=None, show_dialog=True, env=None
 	projectname = entities[0]['project']['code']
 
 	if not env:
-		env = qshot.core.support.Environment.get(projectname)
+		env = qshot.core.support.Environment.get('maya',
+		                                         projectname,
+		                                         qcache='1.6.2',
+		                                         very_stupid_maya_qshot_hack=True)
 		env = os.environ.data.copy()
-		qshot.core.support.Environment.restore() # [k for k in env if k.startswith('Q')]
-
+		qshot.core.support.Environment.restore() # [k for k in os.environ.data if k.startswith('Q')]
+		assert os.getenv('QSCRIPTS_PATH') is None
+		assert env['QSCRIPTS_PATH']
 	import qshot.projectpaths as prp
 	ppaths = prp.ProjectPaths(projectname, entities[0]['seqname'])
 	animpath = ppaths.get('animdir')
@@ -103,27 +89,19 @@ def submit_cache(entities, options=None, widget=None, show_dialog=True, env=None
 			scenePath = fuck+'_anim'+boing
 		shitBalls.setdefault(scenePath, [])
 		shitBalls[scenePath].append(shot['code'])
-	def do_submit(shitBalls, options):
-		commands = buildCommand(entities[0]['projectname'], shitBalls, options)
-		output = []
-		for cmd in commands:
-			result = h.subprocess(cmd, communicate=True )
-			output.extend(['\n', '-'*100, cmd, result[1]])
-			if result[2]:
-				output.append('ERROR:\n%s' % result[2])
-		return output
 
 	if not show_dialog:
-		return do_submit(shitBalls, options)
+		return _do_submit(shitBalls, options)
 	else:
 		dialog = Dialog(widget, entities[0]['projectname'], shitBalls, env)
 		if dialog.exec_():
-			commands = dialog.buildCommand()
+			commands = dialog._build_command()
 			output = []
 			#os.startfile(r'S:\pipeline\qscripts\qcache\qcache_1.6.1\scripts\submit_cache.py')
 			for cmd in commands:
 				#cmd = cmd.replace(r'S:\pipeline', r'\\qfile02\pipeline\pipeline')
 				cmd = cmd.replace('\\','/')
+				print('Execute command: %s' % cmd)
 				import subprocess
 				process = subprocess.Popen(cmd,
 				                           stdin = subprocess.PIPE,
@@ -141,7 +119,40 @@ def submit_cache(entities, options=None, widget=None, show_dialog=True, env=None
 			textDialog.exec_()
 	qshot.core.support.Environment.restore()
 
-main = submit_cache
+
+def _build_command(projectname, shitBalls, options, env):
+	flags = [x for x in ('cache', 'cloth', 'hair') if options.get(x)]
+	argstring = '-' + (' -'.join(flags)) if flags else ''
+
+	commands = []
+	for scenePath, shots in sorted(shitBalls.items()):
+		submitscript = (r'{MAIN_SCRIPTDIR}\qcache\qcache_{QCACHE_VERSION}'
+		                r'\scripts\submit_cache.py').format(**env)
+		#submitscript = "S:\pipeline\qscripts\qcache\qcache_1.6.2\scripts\submit_cache.py"
+		if not os.path.exists(submitscript):
+			raise OSError("%s could not be found. Can't submit cache")
+		cmd = (r'c:\python27\python.exe {submitscript}'
+		       ' -qscripts "{QSCRIPTS_PATH}" -qcache "{QCACHE_VERSION}"'
+		       ' -project {project} -shots "{shots}" {flags} "{scene} "'
+	           ).format(
+	               submitscript = submitscript,
+		           project = projectname,
+	               shots =  ' '.join(shots),
+	               flags = argstring,
+	               scene = scenePath,
+		           **env)
+		commands.append(str(cmd))
+	return commands
+
+def _do_submit(shitBalls, options):
+	commands = _build_command(entities[0]['projectname'], shitBalls, options)
+	output = []
+	for cmd in commands:
+		result = h.subprocess(cmd, communicate=True )
+		output.extend(['\n', '-'*100, cmd, result[1]])
+		if result[2]:
+			output.append('ERROR:\n%s' % result[2])
+	return output
 
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
@@ -149,12 +160,12 @@ if __name__=='__main__':
 	               'seqname': 'q666.0',
 	               'entity_type': 'Shot',
 	               'project': qshot.config.default_projects['sabeltann'],
-	               'scenename': 'babaababa.ma',
+	               'scenename': 'q666.0_anim.ma',
 	               'id': 40406,
 	               'projectname': u'sabeltann'},
 	              {'code': u'q666.0_s002.0',
 	               'seqname': 'q666.0',
-	               'scenename': 'babaababa.ma',
+	               'scenename': 'q666.0_anim.ma',
 	               'project': qshot.config.default_projects['sabeltann'],
 	               'entity_type': 'Shot',
 	               'id': 40407,

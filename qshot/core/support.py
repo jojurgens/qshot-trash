@@ -16,9 +16,10 @@ _DIE_ON_RAISE_HELL = qshot.USERNAME == 'jxo'
 
 class Environment(object):
 	_original_env = os.environ.data.copy()
+	_original_syspath = sys.path[:]
 
 	@classmethod
-	def get(cls, projectname, **kwargs):
+	def get(cls, env_name, projectname, very_stupid_maya_qshot_hack=False, **kwargs):
 		import time
 		tm = time.time()
 		try:
@@ -28,8 +29,9 @@ class Environment(object):
 			sys.path.append(r'S:\pipeline\qscripts\studio\studio-dev')
 			import studio
 
-		env = studio.Environment('preview', projectname, **kwargs)
-		env.set_envs(set_sys_path=False, check_exists=True, echo=False)
+		env = studio.Environment(env_name, projectname, **kwargs)
+		env.set_envs(set_sys_path=True, check_exists=True, echo=False,
+		             very_stupid_maya_qshot_hack=very_stupid_maya_qshot_hack)
 		print('Did studio in {:.2f} sec'.format(time.time()-tm))
 		return env
 
@@ -37,6 +39,7 @@ class Environment(object):
 	def restore(cls):
 		os.environ.data.clear()
 		os.environ.data.update(cls._original_env)
+		sys.path = cls._original_syspath
 
 if __name__=='__main__':
 	studio_env('sabeltann')
