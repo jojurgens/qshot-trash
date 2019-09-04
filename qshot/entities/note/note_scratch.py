@@ -135,13 +135,6 @@ def set_step(self, note, step):
 	note_api.set_step(note, step)
 	self.signal_request_reload.emit(note['id'])
 
-def set_step_multi(menu, notes, step):
-	self._log.debug(step)
-	assert isinstance(notes, (list,tuple))
-	import qshot.api.note as note_api
-	note_api.set_step(notes, step)
-	menu.signal_entitymenu_saved.emit(notes)
-
 
 import qshot.qt.qthelpers as qth
 
