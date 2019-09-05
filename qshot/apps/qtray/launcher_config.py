@@ -35,7 +35,7 @@ def launch_qshot_debug():
 	import subprocess
 	subprocess.Popen(r'c:\python27\pythonw.exe "C:\qvisten_pipeline\qshot_testing\qshot-3\external\logview\MAIN.pyw"')
 	bat = qshot.Path('').gettempdir() / 'qshot.bat'
-	bat.write(r'c:\python27\python.exe "C:\qvisten_pipeline\qshot-dev\qshot\gui\main.py" logging')
+	bat.write(r'c:\python27\python.exe "C:\qvisten_pipeline\qshot_testing\qshot-3\qshot_debug.py"')
 	bat.startfile()
 
 
@@ -149,9 +149,20 @@ PROGRAMS = {
 
       },
 
-    'qshot': {
+    'qshot2': {
         'Qshot':        [qicons.film.clapper_blue,
-                        r'%s\qshot_main.pyw' % qshot.ROOT_PACKAGE],
+                        r'C:\qvisten_pipeline\qshot\qshot_main.pyw'],# % qshot.ROOT_PACKAGE],
+        #'Qshot Debug':  [qicons.icons.command_prompt_16,
+        #                 launch_qshot_debug],
+        #'Qshot Dev':    [qicons.icons.firebug_16,
+        #                 launch_qshot_debug],
+        },
+
+
+    'qshot3': {
+        'Qshot':        [qicons.film.clapper_blue,
+                           r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot_main.pyw"],
+##                        r'C:\qvisten_pipeline\qshot\qshot_main.pyw' % qshot.ROOT_PACKAGE],
         'Qshot Debug':  [qicons.icons.command_prompt_16,
                          launch_qshot_debug],
         'Qshot Dev':    [qicons.icons.firebug_16,

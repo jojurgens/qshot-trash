@@ -6,13 +6,19 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>269</width>
+    <width>270</width>
     <height>565</height>
    </rect>
   </property>
+  <property name="minimumSize">
+   <size>
+    <width>0</width>
+    <height>270</height>
+   </size>
+  </property>
   <property name="maximumSize">
    <size>
-    <width>269</width>
+    <width>270</width>
     <height>16777215</height>
    </size>
   </property>
@@ -438,10 +444,13 @@
    <iconset>
     <normaloff>../../../../icons/icons/qvisten/qvistenGreen.png</normaloff>../../../../icons/icons/qvisten/qvistenGreen.png</iconset>
   </property>
+  <property name="unifiedTitleAndToolBarOnMac">
+   <bool>false</bool>
+  </property>
   <widget class="QWidget" name="centralwidget">
    <property name="maximumSize">
     <size>
-     <width>269</width>
+     <width>16777215</width>
      <height>16777215</height>
     </size>
    </property>
@@ -451,6 +460,12 @@
     </property>
     <item>
      <widget class="QWidget" name="widget" native="true">
+      <property name="minimumSize">
+       <size>
+        <width>0</width>
+        <height>54</height>
+       </size>
+      </property>
       <property name="maximumSize">
        <size>
         <width>16777215</width>
@@ -465,66 +480,126 @@
         <number>5</number>
        </property>
        <property name="topMargin">
-        <number>4</number>
+        <number>3</number>
        </property>
        <property name="rightMargin">
         <number>3</number>
        </property>
+       <property name="bottomMargin">
+        <number>2</number>
+       </property>
        <item>
-        <widget class="QPushButton" name="logoButton">
-         <property name="minimumSize">
-          <size>
-           <width>41</width>
-           <height>41</height>
-          </size>
-         </property>
-         <property name="maximumSize">
-          <size>
-           <width>41</width>
-           <height>41</height>
-          </size>
-         </property>
-         <property name="focusPolicy">
-          <enum>Qt::NoFocus</enum>
-         </property>
-         <property name="text">
-          <string/>
-         </property>
-         <property name="icon">
-          <iconset>
-           <normaloff>../../../../icons/launcher/launch.png</normaloff>../../../../icons/launcher/launch.png</iconset>
-         </property>
-         <property name="iconSize">
-          <size>
-           <width>43</width>
-           <height>39</height>
-          </size>
-         </property>
-         <property name="flat">
-          <bool>true</bool>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="QLabel" name="l_qlaunch">
-         <property name="font">
-          <font>
-           <family>Trebuchet MS</family>
-           <pointsize>16</pointsize>
-           <weight>75</weight>
-           <bold>true</bold>
-          </font>
-         </property>
-         <property name="styleSheet">
-          <string notr="true">color: rgb(225, 225, 225)</string>
-         </property>
-         <property name="text">
-          <string>QLaunch</string>
-         </property>
-         <property name="alignment">
-          <set>Qt::AlignBottom|Qt::AlignLeading|Qt::AlignLeft</set>
-         </property>
-        </widget>
+        <layout class="QHBoxLayout" name="horizontalLayout_3">
+         <item>
+          <layout class="QVBoxLayout" name="verticalLayout">
+           <item>
+            <spacer name="verticalSpacer">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeType">
+              <enum>QSizePolicy::Fixed</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>10</width>
+               <height>1</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+           <item>
+            <widget class="QPushButton" name="logoButton">
+             <property name="minimumSize">
+              <size>
+               <width>41</width>
+               <height>41</height>
+              </size>
+             </property>
+             <property name="maximumSize">
+              <size>
+               <width>41</width>
+               <height>41</height>
+              </size>
+             </property>
+             <property name="focusPolicy">
+              <enum>Qt::NoFocus</enum>
+             </property>
+             <property name="text">
+              <string/>
+             </property>
+             <property name="icon">
+              <iconset>
+               <normaloff>../../../../icons/launcher/launch.png</normaloff>../../../../icons/launcher/launch.png</iconset>
+             </property>
+             <property name="iconSize">
+              <size>
+               <width>43</width>
+               <height>39</height>
+              </size>
+             </property>
+             <property name="flat">
+              <bool>true</bool>
+             </property>
+            </widget>
+           </item>
+          </layout>
+         </item>
+         <item>
+          <layout class="QVBoxLayout" name="verticalLayout_7">
+           <property name="spacing">
+            <number>0</number>
+           </property>
+           <item>
+            <spacer name="verticalSpacer_3">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>26</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+           <item>
+            <widget class="QLabel" name="l_qlaunch">
+             <property name="font">
+              <font>
+               <family>Trebuchet MS</family>
+               <pointsize>16</pointsize>
+               <weight>75</weight>
+               <bold>true</bold>
+              </font>
+             </property>
+             <property name="styleSheet">
+              <string notr="true">color: rgb(225, 225, 225)</string>
+             </property>
+             <property name="text">
+              <string>QLaunch</string>
+             </property>
+             <property name="alignment">
+              <set>Qt::AlignBottom|Qt::AlignLeading|Qt::AlignLeft</set>
+             </property>
+            </widget>
+           </item>
+           <item>
+            <spacer name="verticalSpacer_2">
+             <property name="orientation">
+              <enum>Qt::Vertical</enum>
+             </property>
+             <property name="sizeHint" stdset="0">
+              <size>
+               <width>20</width>
+               <height>13</height>
+              </size>
+             </property>
+            </spacer>
+           </item>
+          </layout>
+         </item>
+        </layout>
        </item>
        <item>
         <spacer name="horizontalSpacer_6">
@@ -688,7 +763,7 @@
              <number>0</number>
             </property>
             <item>
-             <widget class="QPushButton" name="b_qshot_3">
+             <widget class="QPushButton" name="b_qshot3">
               <property name="maximumSize">
                <size>
                 <width>70</width>
@@ -727,7 +802,7 @@ QPushButton::pressed {
              </widget>
             </item>
             <item>
-             <widget class="QPushButton" name="l_qshot_3">
+             <widget class="QPushButton" name="l_qshot3">
               <property name="minimumSize">
                <size>
                 <width>65</width>
@@ -756,7 +831,7 @@ QPushButton::pressed {
              </widget>
             </item>
             <item>
-             <widget class="QLabel" name="l_qshot2">
+             <widget class="QLabel" name="l_qshot3x">
               <property name="minimumSize">
                <size>
                 <width>0</width>
@@ -789,7 +864,7 @@ QPushButton::pressed {
             <number>0</number>
            </property>
            <item>
-            <widget class="QPushButton" name="b_qshot">
+            <widget class="QPushButton" name="b_qshot2">
              <property name="maximumSize">
               <size>
                <width>70</width>
@@ -814,7 +889,7 @@ QPushButton::pressed {
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../icons/icons/film/clapper_blue.png</normaloff>../../../../icons/icons/film/clapper_blue.png</iconset>
+               <normaloff>../../../../icons/launcher/film_clapper_grey.png</normaloff>../../../../icons/launcher/film_clapper_grey.png</iconset>
              </property>
              <property name="iconSize">
               <size>
@@ -828,7 +903,7 @@ QPushButton::pressed {
             </widget>
            </item>
            <item>
-            <widget class="QPushButton" name="l_qshot">
+            <widget class="QPushButton" name="l_qshot2">
              <property name="minimumSize">
               <size>
                <width>65</width>
@@ -857,7 +932,7 @@ QPushButton::pressed {
             </widget>
            </item>
            <item>
-            <widget class="QLabel" name="l_qshot2_2">
+            <widget class="QLabel" name="l_qshot2x">
              <property name="minimumSize">
               <size>
                <width>0</width>
