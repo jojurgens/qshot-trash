@@ -15,22 +15,8 @@ import datetime as dt
 import csv
 import math
 
-try:
-	import qb
-except ImportError:
-	if '32 bit' in sys.version:
-		sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
-	else:
-		if os.path.exists(r'C:\Program Files\pfx\qube\api\python'):
-			sys.path.insert(0, r'C:\Program Files\pfx\qube\api\python')
-		else:
-			sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
-
-	import qb
-	sys.path.pop(0)
-	del os, sys
-
-from qb import query as qb_query
+import qshot.programs.qube._qb as qb
+from qshot.programs.qube._qb import query as qb_query
 import util as qutil
 
 

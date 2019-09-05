@@ -17,7 +17,7 @@ try:
 except Exception as err:
 	DATABASE_SETTINGS = {
 	    'qube_hostname': 'qb.qvisten.no',
-	    'qube_user': 'qube_readonly',
+	    'qube_user': 'qube_readonly-go-to-hell',
 	    'qube_password': '',
 	    'qube_port': 3306,
 

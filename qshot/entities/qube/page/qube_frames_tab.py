@@ -127,9 +127,12 @@ class QubeFramesTab(tabs.PagePanel):
 
 	def loadPanel(self, parentPageData, secretArg=''):
 		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
+		import qshot.programs.qube._qb as qb
 		import qshot.programs.qube.qube_db as qdb
 		import qshot.programs.qube.qube_jobinfo3 as qube_jobinfo3
-		import qb
+		if not qb.ENABLE_QUBE:
+			self.clear()
+			return
 
 		job_id = parentPageData[0].get('job_id', parentPageData[0].get('id'))
 		if not job_id:

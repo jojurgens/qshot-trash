@@ -11,10 +11,9 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
-from qshot.programs.qube._qube_bootstrap import qb
-import _qb as qb
+import qshot.programs.qube._qb as qb
 
-if not hasattr(qb, 'MOCK'):
+if qb.ENABLE_QUBE:
 	QB_TIME_EPOCH_OFFSET = qb.QB_TIME_EPOCH_OFFSET # 946702800
 	from qb.query import (MYSQL_DATE_FMT, QB_EPOCH, qb_jobStatus_id, qb_jobStatus_str,
 	                      qb_hostState_id, qb_hostState_str, qb_tallyOrder_id, qb_tallyOrder_str)
@@ -69,16 +68,24 @@ def time_to_datetime(job):
 
 def execute_query(querystr, db='qube'):
 	"""Execute a database query. Database name is usually 'qube' or 'pfx_dw'"""
+	if not qb.ENABLE_QUBE:
+		return []
 	dbconfig = qshot.database_config
 	dbconfig.init('qube_db.execute_query') # huh?
 	if hasattr(qb, 'MOCK'):
 		return []
-	db = MySQLdb.connect(host   = dbconfig.qube_hostname,
-	                     port   = dbconfig.qube_port,
-	                     user   = dbconfig.qube_user,
-	                     passwd = dbconfig.qube_password,
-	                     db     = db,
-	                     cursorclass = MySQLdb.cursors.DictCursor)
+	try:
+		db = MySQLdb.connect(host   = dbconfig.qube_hostname,
+			                 port   = dbconfig.qube_port,
+			                 user   = dbconfig.qube_user,
+			                 passwd = dbconfig.qube_password,
+			                 db     = db,
+			                 cursorclass = MySQLdb.cursors.DictCursor)
+	except:
+		if qshot.DEV:
+			raise RuntimeError('Could not connect to Qube db')
+		else:
+			return []
 	cursor = db.cursor()
 	cursor.execute(querystr)
 	result = cursor.fetchall()
@@ -91,6 +98,8 @@ def execute_query(querystr, db='qube'):
 
 
 def find(*args, **kwargs):
+	if not qb.ENABLE_QUBE:
+		return []
 	agenda, subjobs = kwargs.pop('agenda', None), kwargs.pop('subjobs', None)
 	if agenda or subjobs:
 		jobids = qb.query.jobinfo(basicFields=['id'], *args, **kwargs)

@@ -1,6 +1,7 @@
 ENABLE_QUBE = True
 try:
 	from qb import *
+	import qb
 	from qb import query
 except ImportError:
 	import sys as _sys
@@ -15,13 +16,15 @@ except ImportError:
 
 	try:
 		from qb import *
+		import qb
 		from qb import query
 		_sys.path.pop(0)
 		del _os, _sys
 	except ImportError:
 		ENABLE_QUBE = False
-
-
+		from _qb_mock import *
+		import _qb_mock as qb
+		import _qb_mock as query
 
 # C:\qvisten_pipeline\python\qube_api\qb\__init__.py
 # C:\Program Files\pfx\qube\api\python\qb\__init__.py
