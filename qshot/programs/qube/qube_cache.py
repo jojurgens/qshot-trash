@@ -11,7 +11,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 from qshot import Path
 import qshot.programs.qube.qube_db as qdb
-import qb
+import qshot.programs.qube._qube as qb
 import qshot.sql.helpers as sqh
 from qshot.sql.session import SESSION
 

@@ -10,8 +10,8 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
-from qshot.programs.qube._qube_bootstrap import qb
-if not hasattr(qb, 'MOCK'):
+from qshot.programs.qube._qb import qb, ENABLE_QUBE
+if ENABLE_QUBE:
 	QB_TIME_EPOCH_OFFSET = qb.QB_TIME_EPOCH_OFFSET # 946702800
 	from qb.query import (MYSQL_DATE_FMT, QB_EPOCH, qb_jobStatus_id, qb_jobStatus_str,
 		                  qb_hostState_id, qb_hostState_str, qb_tallyOrder_id, qb_tallyOrder_str)

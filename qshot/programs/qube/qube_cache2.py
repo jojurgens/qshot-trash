@@ -14,8 +14,8 @@ import qshot
 from qshot import Path
 import qshot.programs.qube.qube_db as qdb
 import qshot.programs.qube.qube_jobinfo as qbinfo
-import qb
-import qb.query
+import qshot.programs.qube._qube as qb
+from qshot.programs.qube._qube import query as qb_query
 import qshot.sql.helpers as sqh
 from qshot.sql.session import SESSION
 
@@ -169,10 +169,10 @@ def _calculate_host_average(agendas, table=True):
 def main(jobids=None):
 	update_specific_ids = jobids[:] if jobids else None
 	if not update_specific_ids:
-		# Get ids from qb.query for jobs updated last 1 hour (or any other value)
+		# Get ids from qb_query for jobs updated last 1 hour (or any other value)
 		tm = time.time()
 		updatedAfter = dt.datetime.now() - dt.timedelta(hours=1)
-		jobids = qb.query.jobinfo(updatedAfter=updatedAfter)
+		jobids = qb_query.jobinfo(updatedAfter=updatedAfter)
 		jobids = [x['id'] for x in jobids if id not in (165977,)]
 		print  'qube_cache %s:  %i jobs in %s sec (updated after %s)' \
 			   % (dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S'),

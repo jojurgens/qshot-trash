@@ -10,8 +10,9 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
+
+import qshot.programs.qube._qube as qb
 import qshot.programs.qube.qube_db as qdb
-import qb
 from qshot.lib.prettytable import PrettyTable
 import qshot.sql.helpers as sqh
 from qshot import Path

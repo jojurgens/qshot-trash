@@ -1,12 +1,7 @@
 import sys, time
 import datetime as dt
 
-try:
-	import qb
-except:
-	sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
-	import qb
-import qb.query
+import qshot.programs.qube._qube as qb
 
 def JobRetryTasksInState(selectedJobids, stateFilters):
 	# checks

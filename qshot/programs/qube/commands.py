@@ -1,9 +1,5 @@
 import time
-try:
-	import qb
-except:
-	sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
-	import qb
+import qshot.programs.qube._qube as qb
 from qshot import Path
 
 

@@ -17,11 +17,7 @@ if completed != 0:
 print jobs[0]['name'], agenda['host'], str(started), str(completed)
 """
 
-try:
-	import qb
-except:
-	sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
-	import qb
+import qshot.programs.qube._qube as qb
 import qshot.programs.qube.arnold_info as arninf
 import qshot.programs.qube.resolve as qbresolve
 ##import qb

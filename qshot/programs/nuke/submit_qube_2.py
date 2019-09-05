@@ -347,7 +347,7 @@ def submit_nuke(nukefile = '',
 			print 'mkdir', Path(w).parent.mkdir()
 
 	if qshot_resubmit:
-		import qb
+		import qshot.programs.qube._qube as qb
 		qube_args['agenda'] = qb.genchunks(10, framerange_str)
 		jobs = qb.submit(qube_args)
 		return jobs
@@ -369,7 +369,7 @@ def submit_nuke(nukefile = '',
 		# This one works with Python 2.6 and 2.7 - 32 *and* 64 bit
 		if r'C:\qvisten_pipeline\python\qube_api' not in sys.path:
 			sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
-		import qb
+		import qshot.programs.qube._qube as qb
 		qube_args['agenda'] = qb.genchunks(10, framerange_str)
 		jobs = qb.submit(qube_args)
 		if show_result_dialog:

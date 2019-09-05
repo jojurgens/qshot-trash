@@ -1,6 +1,6 @@
 import datetime as dt
 import arnold_info
-import qb
+import qshot.programs.qube._qube as qb
 import qshot
 
 def doSHITBANG(jobids):

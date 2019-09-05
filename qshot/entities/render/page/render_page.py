@@ -3,8 +3,8 @@ from qshot import constants as c
 import qshot.gui.pages.entity_page
 import qshot.gui.pages.entity_tabs
 import qshot.entities.render.page.render_menu as render_menu
-import qshot.entities.render.page.scratch as render_scratch
-import qshot.entities.render.render_actions as render_actions
+#import qshot.entities.render.page.scratch as render_scratch
+#import qshot.entities.render.render_actions as render_actions
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'Render'
@@ -25,6 +25,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		super(Page, self).__init__(*args, **kwargs)
 
 	def loadSubtab(self, entities, *x, **xx):
+		return
 		toolbarFilters = self.toolBar.getFilters()
 
 		render_scratch.loadSubTab(self, entities,
@@ -34,6 +35,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self._current_filters = entities
 
 	def load(self, filters, *args, **kwargs):
+		return
 		filters = self.sidebar.get_filters(resolveShots=True)
 		if filters:
 			render_scratch.loadMainRenderPage(self, filters)
@@ -41,6 +43,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			self.clear()
 
 	def reloadGrid(self, **kwargs):
+		return
 		if self.isSubTab():
 			self.loadSubtab(self._currentEntitiesHack)
 		else:
@@ -48,6 +51,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 
 	def _command_delegator(self, what, args):
+		return
 		import qshot.programs.qube.commands as qcmd
 		entities = self.selectedEntities()
 		ids = [x['id'] for x in entities]
@@ -120,6 +124,7 @@ class RenderTab(qshot.gui.pages.entity_tabs.EntityTab):
 
 
 	def load(self, entities, *x, **xx):
+		return
 		self.content._currentEntitiesHack = entities
 		self.content.loadSubtab(entities)
 		#self.currentlyLoadedShit = assets

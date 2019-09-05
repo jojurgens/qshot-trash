@@ -1,12 +1,8 @@
 import sys, time
 import datetime as dt
 
-try:
-	import qb
-except:
-	sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
-	import qb
-import qb.query
+import qshot.programs.qube._qube as qb
+from qshot.programs.qube._qube import query as qb_query
 
 def JobRetryTasksInState(selectedJobids, stateFilters):
 	# checks
@@ -104,10 +100,10 @@ def JobRetryTasksInState(selectedJobids, stateFilters):
 
 
 if __name__=='__main__':
-	# Get ids from qb.query for jobs updated last 1 hour (or any other value)
+	# Get ids from qb_query for jobs updated last 1 hour (or any other value)
 	tm = time.time()
 	updatedAfter = dt.datetime.now() - dt.timedelta(hours=24)
-	jobids = qb.query.jobinfo(updatedAfter=updatedAfter, status=['failed','running'])
+	jobids = qb_query.jobinfo(updatedAfter=updatedAfter, status=['failed','running'])
 	for j in jobids:
 		if 'denoise' in j['name']:
 			print j['status'], j['name']

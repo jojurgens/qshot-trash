@@ -4,7 +4,7 @@ import pprint
 
 sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
 sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_3')
-import qb
+import qshot.programs.qube._qube as qb
 #sys.path.pop(0) # maybe it's pyd path
 import qshot
 from qrender import config as rconfig
