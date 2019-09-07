@@ -55,7 +55,7 @@ class Form(object):
 		self.widget.gui.w_tagstr.setWords(self.formValues['tagstr'])
 		#self._setupCompleters()
 
-	def load(self, columnConfig, rows):
+	def loadForm(self, rows, **xx):
 		if not rows:
 			self.widget.clear()
 			self.current_entity = None
@@ -64,10 +64,12 @@ class Form(object):
 			self.widget.populate(rows[0])
 			self.current_entity = rows[0]
 
-	def loadPanel(self, parentPageData, secretArg=''):
-		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
-		# Damnit, subtabs expect this
-		self.load(None, parentPageData)
+	#def loadPanel(self, columnConfig, rows):
+	#	# Called from EntityTabWidget
+	#	self.loadForm(columnConfig, rows)
+
+	def clear(self):
+		self.loadForm([])
 
 	@qshot.catch_errors
 	def columns(self, refresh=False):
@@ -163,6 +165,7 @@ class FormWidget(QtGui.QFrame):
 		super(FormWidget, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.daddy = daddy
+		isinstance(daddy, Form)
 		self._popupMessageWidget = None
 		self._loadingForm = False
 
@@ -213,12 +216,12 @@ class FormWidget(QtGui.QFrame):
 	# --------------------------------------------------------------------------
 	# LOAD FORM
 
-	def load(self, *args, **kwargs):
+	def loadFormWidget(self, *args, **kwargs):
 		"""EntityPage._onSwitchTabsRight() calls load on the actual widget (this class),
 		so this is a cheap hack to pass responsibility up to the Form class"""
 		if (args, kwargs) == (([],), {}):
 			return
-		self.daddy.load(*args, **kwargs)
+		self.daddy.loadForm(*args, **kwargs)
 
 	def clear(self):
 		self._loadingForm = True
