@@ -463,7 +463,9 @@ class Column(DictMixin):
 	             **kwargs):
 		for k in kwargs:
 			if (k not in self._global_defaults
-			    and k not in ('tooltip', 'dataGetter', 'dataSetter', 'hasIconsHack')):
+			    and k not in ('tooltip', 'dataGetter', 'dataSetter',
+			                  'validateColumn', 'forceVisible',
+			                  'cellContextMenu_args')):
 				qshot.RAISE_HELL('Unknown argument to Column: %s' % k)
 		if datatype == 'image':
 			qshot.RAISE_HELL('deprecated column datatype: image')

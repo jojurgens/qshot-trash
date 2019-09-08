@@ -35,7 +35,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('closed',          '',                 'bool',     False,      {}),
 		    ('reply_count',     'Replies',          'int',      False,      {'dataSetter': self._get_reply_count}),
 			('subject',         '',                 'str',      True,       {'wordwrap': True, 'html': True, 'lineBreaks': True,
-		                                                                     'datasetter': self._get_subject,
+		                                                                     'dataSetter': self._get_subject,
 		                                                                     'cellDelegateClass': note_delegates.NoteHtmlDelegate,}),
 			('content',         '',                 'str',      True,       {'wordwrap': True, 'html': True, 'lineBreaks': True,
 		                                                                     'dataSetter': self._get_content,
@@ -91,13 +91,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 				col = {
 					'code':     code,
 					'name':     code,
-					'grouping': code not in  no_grouping,
+					'grouping': code not in no_grouping,
 					'nicename': name or self.get_nicename(code),
 					'datatype': datatype,
 					'editable': editable,
 					'hidden':   hide,
-				    'width':    _widths.get(code, 50),
-				    'hasIconsHack': config.get('hasIconsHack') is True
+				    'width':    _widths.get(code, 50)
 				}
 				if 'cellDelegateClass' not in col:
 					col['cellDelegateClass'] = note_delegates.NoteTextDelegate

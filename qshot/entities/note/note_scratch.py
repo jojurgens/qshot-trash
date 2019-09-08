@@ -11,6 +11,9 @@ NULL = qshot.NULL
 from qshot.entities.note import CSS
 import qshot.entities.note.__init__ as note_init
 
+import logging
+LOG = logging.getLogger(__name__)
+
 def APP_save(self,
              id = None,
              link_type = NULL,
