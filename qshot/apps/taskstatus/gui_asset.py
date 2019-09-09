@@ -37,6 +37,7 @@ import qshot.config as CONFIG
 import qshot.config.tasks as config_tasks
 import qshot.icons2 as qicons2
 import qshot.qt.qtwidgets as qwidgets
+import qshot.qt.widgets.checkBoxCombo as checkBoxCombo
 from qshot.lib.edl.timecode import time_pretty
 from qshot.qgrid2.controller import Controller
 import qshot.config as CONFIG
@@ -534,36 +535,29 @@ class StatusWidget(QtGui.QWidget):
 		#self.ignore_label.setToolTip(tip)
 		fc_layout.addWidget(label)
 
-		ENTITY_TYPE = self._entity_type
-		class Bobby(object):
-			silly_billy = True
-			def __init__(self, name):
-				self.name = name
-				self.code = name
-				self.icon = [qicons2.shotgun.Asset,qicons2.shotgun.Shot][ENTITY_TYPE=='Shot']
-				self.checkable = False
-			def __getitem__(self, key):
-				return self.__dict__[key]
-
+		qshot.constants.BOBBY = 2
 		if self._entity_type == 'Shot':
 			seqs = execute_query(('SELECT code FROM Sequence where projectname="%s" '
 			                      'AND retired=0 '
 			                      'ORDER BY code') % self._projectname)
-			seqs = [Bobby(q['code']) for q in seqs]
+			itemData = [checkBoxCombo._makeItemDataEntry(x['code'], '', qicons2.shotgun.Shot,
+			                                             checkable=False, bobby='d2qdd')
+			            for x in seqs]
 		else:
 			if ignore_asset_types:
-				seqs = execute_query(('SELECT type FROM Asset where projectname="%s" '
-				                      'AND retired=0 GROUP BY type ORDER BY type') % self._projectname)
-				seqs = [Bobby(q['type']) for q in seqs]
+				assets = execute_query(('SELECT type FROM Asset where projectname="%s" '
+				                        'AND retired=0 GROUP BY type ORDER BY type') % self._projectname)
+				key = 'type'
 			else:
-				seqs = execute_query(('SELECT code FROM Asset where projectname="%s" '
-				                      'AND retired=0 ORDER BY code') % self._projectname)
-				seqs = [Bobby(q['code']) for q in seqs]
+				assets = execute_query(('SELECT code FROM Asset where projectname="%s" '
+				                        'AND retired=0 ORDER BY code') % self._projectname)
+				key = 'code'
+			itemData = [checkBoxCombo._makeItemDataEntry(x[key], '', qicons2.shotgun.Asset,
+			                                         checkable=False, bobby='d3qdd')
+			            for x in assets]
 
-		combo = combo.IconCheckBoxCombo(self, seqs)
+		combo = combo.IconCheckBoxCombo(self, itemData)
 
-		# Temp elias fix 2017
-		# [u'q001.0', u'q002.0', u'q003.0', u'q006.0', u'q007.0', u'q008.0', u'q009.0', u'q010.0', u'q012.0', u'q012.5', u'q013.0', u'q014.0', u'q014.2', u'q014.4', u'q014.6', u'q014.8', u'q015.0', u'q016.0', u'q016.8', u'q021.0', u'q022.0', u'q023.0', u'q024.2', u'q024.4', u'q024.6', u'q024.8', u'q025.0', u'q026.0', u'q027.0', u'q028.0', u'q029.0', u'q029.5', u'q030.0', u'q031.0', u'q032.0', u'q033.0', u'q034.0', u'q036.0', u'q037.0', u'q038.0', u'q039.0', u'q040.0', u'q041.0', u'q042.0', u'q042.5', u'q047.0', u'q048.0', u'q048.2', u'q048.4', u'q050.0', u'q051.0', u'q060.0', u'q061.0', u'q062.0', u'q063.0', u'q064.0', u'q065.0', u'q066.0', u'q067.0', u'q068.0', u'q069.0', u'q070.0', u'q071.0', u'q072.0', u'q073.0', u'q074.0', u'q075.0', u'q076.0', u'q077.0', u'q080.2', u'q080.4', u'q081.0', u'q082.0', u'q083.0', u'q084.0', u'q085.0', u'q086.0', u'q087.0', u'q089.0', u'q090.0', u'q090.5', u'q091.0', u'q091.5', u'q092.0', u'q092.2', u'q092.4', u'q092.6', u'q092.8', u'q094.0', u'q095.0', u'q097.0']
 		ignore = DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
 		if ignore:
 			combo.setValues3(ignore, blockSignals=True, setCheckState=True)

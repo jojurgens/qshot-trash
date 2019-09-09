@@ -10,6 +10,7 @@ import qshot.api as api
 import qshot.config.tasks as config_tasks
 import qshot.qt.qthelpers as qth
 import qshot.gui.widgets as qswidgets
+import qshot.qt.widgets.checkBoxCombo as checkBoxCombo
 import qshot.gui.widgets.statusCombo as statusCombo
 import sidebar_box2 as box
 import sidebar_widgets as sbwidgets
@@ -469,24 +470,17 @@ class StatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 		statuses = self.statuses[:]
 		self.statusGroups = config_tasks.get_status_groups()
 
-		class Bobby:
-			silly_billy = True
-			def __init__(self, name):
-				self.name = name
-				self.code = name
-				self.icon = qicons2.arrow.thin_right_8
-
-			def __getitem__(self, key):
-				return self.__dict__[key]
-
-		if step not in ('xsheet','editorial','convert'): # dbconfig
+		qshot.constants.BOBBY = 3
+		if step not in ('xsheet', 'editorial', 'convert'): # dbconfig
 			i = 0
 			for shrt in self.shortcuts:
-				statuses.insert(i, Bobby(shrt)); i+= 1
+				itemData = checkBoxCombo._makeItemDataEntry(shrt, shrt, qicons2.arrow.thin_right_8,
+				                                            checkable=False, bobby='2-osk')
+				statuses.insert(i, itemData)
+				i+= 1
 			statuses.insert(i, None)
 
 		super(StatusCombo, self).__init__(parent, statuses)
-
 		self.view().setMinimumWidth(140)
 		self.view().setMinimumHeight(len(statuses)*16)
 		self.setEnabled(len(self.statuses)>0)
@@ -523,6 +517,7 @@ class StatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 		items = super(StatusCombo, self).getCheckedItems()
 		items = [it for it in items if it.text() not in self.shortcuts]
 		return items
+
 class _MatchOptions(QtGui.QWidget):
 	signal_matchOptionsChanged = QtCore.Signal()
 

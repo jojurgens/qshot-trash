@@ -117,21 +117,10 @@ class IconCheckBoxCombo(checkBoxCombo.CheckBoxCombo):
 
 
 class StepCombo(IconCheckBoxCombo):
-	class Bobby:
-		silly_billy = True
-		def __init__(self, data):
-			self.__dict__ = data
-			#self.checkBox = False
-
-		def __getitem__(self, key):
-			return self.__dict__[key]
-
 	def populate(self, entity_type, project, playableOnly=True):
 		import qshot.config.tasks as config_tasks
 		steps = config_tasks.get_steps(entity_type, project, playable=playableOnly)
-		steps = map(self.Bobby, [x.__dict__ for x in steps])
-		self.DATA = steps
-		self.addItems()
+		self.addItems(steps)
 		self.lineEdit().values = steps
 	_populateStepCombo = populate
 
@@ -156,16 +145,14 @@ def demo():
 
 	ICONS = [
 	    '',
-	    #'Nada',
-	    #{'name':'Cheeseburger', 'icon': qicons.filetypes.wav},
-		Entry('wav', 'Audio file', qicons.filetypes.wav),
-		Entry('jpg', 'Jpeg Image', qicons.filetypes.jpg),
-		Entry('ma',  'Maya Ascii', qicons.filetypes.ma),
-		Entry('psd', 'Photoshop Image', qicons.filetypes.psd),
-		Entry('py',  'Python Script', qicons.filetypes.py),
-	    Entry('rar', 'Rar Archive', qicons.filetypes.rar),
-	    Entry('avi', 'Video (avi)', qicons.filetypes.avi),
-		Entry('mov', 'Quicktime Movie', qicons.filetypes.mov)]
+		{'code': 'wav', 'name': 'Audio file',      'icon': qicons.filetypes.wav},
+		{'code': 'jpg', 'name': 'Jpeg Image',      'icon': qicons.filetypes.jpg},
+		{'code': 'ma',  'name': 'Maya Ascii',      'icon': qicons.filetypes.ma},
+		{'code': 'psd', 'name': 'Photoshop Image', 'icon': qicons.filetypes.psd},
+		{'code': 'py',  'name': 'Python Script',   'icon': qicons.filetypes.py},
+	    {'code': 'rar', 'name': 'Rar Archive',     'icon': qicons.filetypes.rar},
+	    {'code': 'avi', 'name': 'Video (avi}',     'icon': qicons.filetypes.avi},
+		{'code': 'mov', 'name': 'Quicktime Movie', 'icon': qicons.filetypes.mov}]
 
 	from qshot.qt.window import MainWindow
 ##	import config_tasks

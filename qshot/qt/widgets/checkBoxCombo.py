@@ -224,14 +224,14 @@ class CheckBoxCombo(QComboBox):
 		values = []
 		for it in items:
 			if isinstance(it, basestring):
-				entries = [e for e in self.DATA if e and e.code==it]
+				entries = [e for e in self.DATA if e and e['code']==it]
 				if entries:
 					values.append(entries[0])
 			else:
 				values.append(it.DATA)
 		values = [x for x in values if x]
 		sep = [self.separator+' ', self.separator][self.separator==' ']
-		text = sep.join([v.code.strip() for v in values])
+		text = sep.join([v['code'].strip() for v in values])
 
 		self.lineEdit().setText(text)
 		if setCheckState:
@@ -265,15 +265,16 @@ class CheckBoxCombo(QComboBox):
 
 		for i, item in enumerate(checkedItems):
 			if not isinstance(item, basestring):
-				checkedItems[i] = item.code
+				checkedItems[i] = item['code']
 
 		for item in self.children:
-			if item.text():
-				if (hasattr(item, 'DATA')
-				    and getattr(item.DATA, 'code', None) in checkedItems):
-					item.setData(Qt.Checked, Qt.CheckStateRole)
-				elif item.text():
-					item.setData(Qt.Unchecked, Qt.CheckStateRole) # QVariant(Qt.Unchecked)
+			#text = item.text()
+			#if text:
+			if (getattr(item, 'DATA', None)
+			    and item.DATA['code'] in checkedItems):
+				item.setData(Qt.Checked, Qt.CheckStateRole)
+			else:
+				item.setData(Qt.Unchecked, Qt.CheckStateRole) # QVariant(Qt.Unchecked)
 		if blockSignals:
 			self.blockSignals(False)
 
@@ -353,7 +354,18 @@ class CheckBoxCombo(QComboBox):
 		self.children = []
 		self.DATA = []
 
+qshot.constants.BOBBY = 0
+def _makeItemDataEntry(code, name='', icon=None, checkable=False, bobby=''):
+	return {
+	    'code': code,
+	    'name': name or code,
+	    'icon': icon,
+	    'checkable': checkable,
+	    'bobby': bobby
+	}
+
 def comboDemo():
+	import qshot.icons2 as qicons
 	from qshot.lib.debug import ANIMALS
 	qapp = QtGui.QApplication(sys.argv)
 	dialog = QtGui.QDialog()
@@ -363,13 +375,14 @@ def comboDemo():
 
 	label = QtGui.QLabel(dialog)
 	verticalLayout.addWidget(label)
-
-	combo = CheckBoxCombo(dialog, ANIMALS, separator=',')
-	combo.setCheckState2(['baboon', 'aardvark'])
+	animals = [{'code': x, 'name': x, 'icon': qicons.qvisten.qvistenBlue}
+	           for x in ANIMALS]
+	combo = CheckBoxCombo(dialog, animals, separator=',')
+	combo.setValues3(['baboon', 'aardvark'], blockSignals=True)
 	verticalLayout.addWidget(combo)
 
 	def onCheckStateChanged(values):
-		label.setText(', '.join(values.code))
+		label.setText(', '.join(values))
 	combo.checkStateChanged.connect(onCheckStateChanged)
 
 	dialog.show()

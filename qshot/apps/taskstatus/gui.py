@@ -28,6 +28,7 @@ import qshot
 from qshot import Path
 import qshot.icons2 as qicons2
 import qshot.qt.qtwidgets as qwidgets
+import qshot.qt.widgets.checkBoxCombo as checkBoxCombo
 from qshot.qt.widgets.separator import Separator
 from qshot.lib.edl.timecode import time_pretty
 from qshot.qt.window import MainWindow
@@ -109,16 +110,6 @@ class DetailsPanel(QtGui.QWidget):
 
 class ToolBar(QtGui.QWidget):
 	requestReload = QtCore.Signal()
-
-	class Bobby(object):
-		def __init__(self, entity_type, name):
-			self.name = name
-			self.code = name
-			self.icon = [qicons2.shotgun.Asset, qicons2.shotgun.Shot][entity_type=='Shot']
-			self.checkable = False
-
-		def __getitem__(self, key):
-			return self.__dict__[key]
 
 	def __init__(self, parent, entity_type, projectname):
 		super(ToolBar, self).__init__(parent)
@@ -231,10 +222,13 @@ class ToolBar(QtGui.QWidget):
 		entities = shot_status._combo__get_entities(self._entity_type, self._projectname,
 		                                            ignore_asset_types)
 
+		qshot.constants.BOBBY = 1
 		if self._entity_type == 'Asset' and ignore_asset_types:
-			entities2 = [self.Bobby(self._entity_type, q['type']) for q in entities]
+			key, icon = 'type', qicons2.shotgun.Asset
 		else:
-			entities2 = [self.Bobby(self._entity_type, q['code']) for q in entities]
+			key, icon = 'code', qicons2.shotgun.Shot
+		entities2 = [checkBoxCombo._makeItemDataEntry(q[key], '', icon, False, bobby='3i31ol')
+		             for q in entities]
 
 		combo = combo.IconCheckBoxCombo(self, entities2)
 
