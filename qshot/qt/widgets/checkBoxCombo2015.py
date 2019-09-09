@@ -1,9 +1,20 @@
 """
-This is used quite a lot. The checkbox functionality overlaps with
-``qshot.gui.widgets.statusCombo.IconCheckBoxCombo (derrived from the original checkBoxCombo.py)
+`qshot.qt.widgets.checkboxCombo.CheckBoxCombo`
+is only used by
+`qshot.gui.widgets.statusCombo.IconCheckBoxCombo`.
+But `IconCheckBoxCombo` is used by...
+ * `qshot.entities.assetfile.page.assetfile_toolbar.GalleryStatusCombo`
+ * `qshot.apps.taskstatus.gui.ToolBar`
+ * `qshot.gui.sidebar.sidebar_taskfilters.StatusCombo`
+ * `qshot.entities.version.page.version_toolbar.ToolBar.addStepCombo()`
 
-This is all quite a mess with slightly difrent versions of the same widget.
-Will clean it all up in due time - I promise
+Meanwhile, `qshot.qt.widgets.checkBoxCombo2015.CheckBoxCombo2015` is used by
+ * candidate_toolbar
+ * `qshot.gui.sidebar.sidebar_comborow.ClearableComboWidget`
+
+ClearableComboWidget is used buy  shot sidebar and a bunch of sidebars that inherit from this.
+
+This is all quite a mess, which we WILL clean up in due time - I promise
 """
 import sys, random, time
 from qshot.qt.QtGui import *
@@ -93,7 +104,10 @@ class CheckBoxCombo(QComboBox):
 		super(CheckBoxCombo, self).__init__(parent)
 		_LOG.nag('')
 		self.DICT = self.__dict__
-		self.setStyleSheet('background-color:orange')
+
+		if 'qshot-dev' in __file__:
+			self.setStyleSheet('border: 1px solid #ffff00;')
+
 		# Don't animate combo dropdown
 		QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, False)
 

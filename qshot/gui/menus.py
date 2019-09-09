@@ -1346,16 +1346,16 @@ class ExportMenuController(QtCore.QObject):
 			    'label':    'Export EDL',
 			    'callback': self.exportEdl,
 			    'icon':     qicons.qshot.cut,
-			    'tooltip':  ('Export visible data to an Excel spreadsheet')},
+			    'tooltip':  ('Export editorial data to an EDL')},
 
 			c.SUBMIT_CACHE: {
 			    'label':    'Submit Cache',
 			    'callback': self.submitCache,
 			    'icon':     qicons.apps.qube,
-			    'tooltip':  ('Export visible data to an Excel spreadsheet')},
+			    'tooltip':  ('Submit cache jobs for selected shots to Qube')},
 
 		    c.EXPORT_CSV: {
-			    'label':    'Export Data 2019 funky beta',
+			    'label':    'Export to Excel',
 			    'callback': lambda: self.exportExcel2019(),
 			    'icon':     qicons.logos.MicrosoftExcel,
 			    'tooltip':  ('Export visible data to CSV, Excel and similar')},
