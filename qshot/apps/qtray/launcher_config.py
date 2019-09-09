@@ -4,7 +4,7 @@ import sys
 _STUDIO = False
 
 STUDIO_SCRIPTDIR = ''
-STUDIODEV_SCRIPTDIR = r'\\qfile02.qvisten.no\pipeline\pipeline\qscripts\studio\studio-dev'
+STUDIO_DEV_SCRIPTDIR = r'\\qfile02.qvisten.no\pipeline\pipeline\qscripts\studio\studio-dev'
 for p in (r'\\qfile02.qvisten.no\pipeline\pipeline\qscripts\studio\studio-master',
           r'C:\Users\Jo\QVISTENSCRIPTS\studio\studio-master'):
 	if os.path.exists(p):
@@ -23,13 +23,15 @@ NUKE_10_BAT  = r'\\qfile02.qvisten.no\pipeline\pipeline\programfiles\robocopyFro
 NUKE_BAT     = r'\\qfile02.qvisten.no\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'
 NUKE_DEV_BAT     = r'\\qfile02.qvisten.no\pipeline\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE-dev.bat'
 
-MAYA_LAUNCHSCRIPT_FOLDER    = os.path.normpath(STUDIO_SCRIPTDIR + '/launchers')
-MAYABETA_LAUNCHSCRIPT_FOLDER = os.path.normpath(STUDIODEV_SCRIPTDIR + '/launchers')
-HOUDINI_LAUNCHSCRIPT_FOLDER = os.path.normpath(STUDIO_SCRIPTDIR + '/launchers/houdini')
+MAYA_LAUNCHSCRIPT_FOLDER        = os.path.normpath(STUDIO_SCRIPTDIR     + '/launchers')
+MAYA_DEV_LAUNCHSCRIPT_FOLDER    = os.path.normpath(STUDIO_DEV_SCRIPTDIR + '/launchers')
+HOUDINI_LAUNCHSCRIPT_FOLDER     = os.path.normpath(STUDIO_SCRIPTDIR     + '/launchers/houdini')
+HOUDINI_DEV_LAUNCHSCRIPT_FOLDER = os.path.normpath(STUDIO_DEV_SCRIPTDIR + '/launchers/houdini')
 
 DEFAULT_MAYA_BAT    = MAYA_LAUNCHSCRIPT_FOLDER + '\\knutsen2.bat'
-DEFAULT_MAYABETA_BAT= MAYABETA_LAUNCHSCRIPT_FOLDER + '\\knutsen2.bat'
+DEFAULT_MAYA_DEV_BAT= MAYA_DEV_LAUNCHSCRIPT_FOLDER + '\\knutsen2.bat'
 DEFAULT_HOUDINI_BAT = HOUDINI_LAUNCHSCRIPT_FOLDER + '\\houdini_16.5.323_core.bat'
+DEFAULT_HOUDINI_DEV_BAT = HOUDINI_LAUNCHSCRIPT_FOLDER + '\\houdini_16.5.323_core.bat'
 
 def launch_qshot_debug():
 	import subprocess

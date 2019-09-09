@@ -23,7 +23,7 @@ LOG = loggers.getLogger('qshot.qtray.tray')
 
 #-------------------------------------------------------------------------------
 
-_VERSION_THREAD_SLEEP = 120
+_VERSION_THREAD_SLEEP = 1
 
 class Menu(object):
 	def loadGui(self):
@@ -286,7 +286,7 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		except:
 			pass
 		time.sleep(1)
-		pyfile = __file__
+		pyfile = qshot.ROOT_PACKAGE + '\\qtray.pyw'
 		if pyfile.endswith('.py'):
 			pyfile += 'w'
 		if pyfile.endswith('.pyc'):

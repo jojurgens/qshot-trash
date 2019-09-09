@@ -23,7 +23,7 @@ import qshot.qt.qthelpers as qth
 from qshot import Path
 import qshot.apps.qtray.stuff as stuff
 import qshot.apps.qtray.launcher_config as cnf
-import qshot.apps.qtray.launch_program as launch_program
+import qshot.apps.qtray.program_env_menu as env_menu
 
 import qshot.loggers2 as loggers
 
@@ -141,7 +141,7 @@ class QLaunch(_base):
 		                               {'batfile': cnf.DEFAULT_MAYA_BAT,
 		                                'name': r'Sabeltann'}),
 		    'mayaBETA':     qsettings.value('mayaBETA',
-		                               {'batfile': cnf.DEFAULT_MAYABETA_BAT,
+		                               {'batfile': cnf.DEFAULT_MAYA_DEV_BAT,
 		                                'name': r'Sabeltann'}),
 		    'qshot2':        qsettings.value('qshot2', 'Qshot'),
 		    'qshot3':        qsettings.value('qshot3', 'Qshot'),
@@ -154,13 +154,13 @@ class QLaunch(_base):
 
 		if not Path(data['mayaBETA']['batfile']).exists():
 			# Saved bat missing, revert to default
-			data['mayaBETA'] = {'batfile': cnf.DEFAULT_MAYABETA_BAT}
+			data['mayaBETA'] = {'batfile': cnf.DEFAULT_MAYA_DEV_BAT}
 
 		data['maya']['name'], data['maya']['shortname'] \
-		    = launch_program.get_startscript_name(data['maya']['batfile'])
+		    = env_menu.get_startscript_name(data['maya']['batfile'])
 
 		data['mayaBETA']['name'], data['mayaBETA']['shortname'] \
-		    = launch_program.get_startscript_name(data['mayaBETA']['batfile'])
+		    = env_menu.get_startscript_name(data['mayaBETA']['batfile'])
 
 		return data
 
@@ -182,13 +182,13 @@ class QLaunch(_base):
 	def _setupButtonMenus(self, what):
 		LOG.nag("Setup menus on button 'b_%s'" % what)
 		if what=='maya':
-			menu = self.mayaLaunchMenu = launch_program.MayaLaunchMenu(self)
+			menu = self.MayaEnvMenu = env_menu.MayaEnvMenu(self, 'master')
 			label, label2 = self.gui.l_maya, self.gui.l_maya2
 		elif what=='mayaBETA':
-			menu = self.mayaBETALaunchMenu = launch_program.MayaLaunchMenu(self)
+			menu = self.mayaBETALaunchMenu = env_menu.MayaEnvMenu(self, 'dev')
 			label, label2 = self.gui.l_mayaBETA, self.gui.l_mayaBETA2
 		else:
-			menu = self.houdiniLaunchMenu = launch_program.HoudiniLaunchMenu(self)
+			menu = self.HoudiniEnvMenu = env_menu.HoudiniEnvMenu(self, 'dev')
 			label, label2 = self.gui.l_houdini, self.gui.l_houdini2
 
 		# Can't just set menu on info text button, as we don't get enough room
