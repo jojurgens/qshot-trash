@@ -95,7 +95,6 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	def __init__(self, parent, APPX, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None,
 	             tabConfig=None, side='bottom', **kwargs):
 		self._log.nag('')
-
 		import qshot.gui.pages.entity_page as p
 		typecheck(APPX, qshot.core.Application, True)
 		typecheck(HACK_SHIT_daddy_Page, p.EntityPage, True)
@@ -140,6 +139,8 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		cnf = HACK_SHIT_daddy_Page.config_global
 		cnf = cnf.get('widgets',{}).get(self.objectName())
 
+		if tabConfig is not None:
+			qshot.RAISE_HELL('tabConfig is not None')
 		self._tabConfig = None
 		self.tabConfig(side)
 		self._buidLazyTabs()
@@ -205,7 +206,6 @@ class EntityTabWidget(__EntityTabWidgetBase):
 						fail.append(k)
 				if fail:
 					warnings.warn('Unknown tab args: '+', '.join(fail))
-
 			else:
 				function_or_config()
 
@@ -437,7 +437,10 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				DO_LOAD(tab.content.loadManager.gigaLoad,
 				    filters=filters, clear=False, caller='EntityTabWidget')
 			else:
-				DO_LOAD(tab.loadPanel, parentPageData=allData)
+				if hasattr(tab, 'loadForm'):
+					DO_LOAD(tab.loadForm, rows=allData)
+				else:
+					DO_LOAD(tab.loadPanel, parentPageData=allData)
 
 	def setDefaultSize(self, width, height):
 		self._log('Set default size: %s/%s' % (width, height))

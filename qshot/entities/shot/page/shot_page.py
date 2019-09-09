@@ -11,10 +11,13 @@ import qshot.entities.shot.page.shot_menu as shot_menu
 import qshot.loggers2 as _loggers
 _LOGNAME = _loggers.getLogName(__file__)
 
+
 class Page(qshot.gui.pages.entity_page.EntityPage,
            qshot.gui.pages.playback.PlaybackMixin):
 	page_type = 'Shot'
 
+	import qshot.entities.candidate.form.candidate_form
+	import qshot.entities.candidate.page.candidate_page
 	_config_overrides = {
 	    'classes': {
 	        'GridContextMenuX': shot_menu.ViewContextMenu,
@@ -28,6 +31,14 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 	        'defaultGrouping': 'seqname'
 	    }
 	}
+	if qshot.DEV:
+		_config_overrides['pageConfig2017']['side_tabs'] = [
+		    ('TestPanel', {'class': qshot.entities.candidate.page.candidate_page.TestPanel,
+		                   'code': 't*fishfuck',
+		                   'name': 'Oh YEAH!',
+		                   'icon': 'qicons.actions.edit_document',
+		                   'tip': 'Hello, there',
+		                   'args': {}})]
 	_log = _loggers.getLogger(_LOGNAME+'.ShotPage')
 
 	def __init__(self, *args, **kwargs):

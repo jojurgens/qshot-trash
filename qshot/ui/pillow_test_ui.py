@@ -151,7 +151,7 @@ class Ui_Dialog(object):
 		self.label.setText(_translate("Dialog", "Sharpen", None))
 		self.label_2.setText(_translate("Dialog", "Tip: Drag and drop images into this window. Use Cache All to process all versions at once.", None))
 
-from qshot.entities.note.note_widgets import DroppableFrame
+from qshot.entities.note.widgets.attachments import DroppableFrame
 
 if __name__ == "__main__":
 	import sys

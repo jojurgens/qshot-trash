@@ -387,18 +387,6 @@ class PathStr(_base):
 			what = what.parent
 		return what
 
-# pointless!
-##	def _os_environ_getvar(cls):
-##		from qshot.lib.dicts import sdict
-##		return sdict(**dict([(k, cls(v)) for k, v in os.environ.items()]))
-##	_os_environ_getvar=classmethod(_os_environ_getvar)
-##
-##	class _ClassProperty(property):
-##		def __get__(self, cls, owner):
-##			return self.fget.__get__(None, owner)()
-##
-##	environ = _ClassProperty(_os_environ_getvar,None)
-
 #-------------------------------------------------------------------------------
 	# os.path functions that only do string manipulation
 
@@ -426,12 +414,11 @@ class PathStr(_base):
 		import ntpath
 		return self.__class__(ntpath.normpath(self))
 
-
 	#---------------------------------------------------------------------------
 
-	# str like methods - these have their equivalent in the standard str/unicode,
-	# only they return PathStr objects here
-	# Haven't imeplented all here; only those that we're likely to use
+	# str like methods - these are equivalent to standard str/unicode methods,
+	# only they return PathStr objects here. Haven't imeplented all here -
+	# only those that we're likely to use
 
 	def lower(self):
 		return self.__class__(self.str.lower())
@@ -653,8 +640,6 @@ class PathStr(_base):
 				raise UnsafePathError(msg % tup)
 		newpath = self.pathlib.join(self, *children)
 		return self.__class__(newpath)
-	# --------------------------------------------------------------------------
-
 
 	def splitroot(self): # AbstractPath
 		'''Split a path into root and remainder.::
@@ -2169,8 +2154,36 @@ class _ReadWrite(object):
 		specified 'encoding' (or the default encoding if 'encoding'
 		isn't specified).  The 'errors' argument applies only to this
 		conversion.
-
 		"""
+		# FixMe: Line ending mess
+
+		##if isinstance(text, unicode):
+		##	if linesep:
+		##		# Convert all standard end-of-line sequences to
+		##		# ordinary newline characters.
+		##		for end in ('\r\n', u'\r\x85', '\r', u'\x85', u'\u2028', '\n'):
+		##			if end != linesep:
+		##				text = text.replace(end, linesep)
+		##	if encoding is None:
+		##		# Let's just shut up and use utf-8, rather than the system default
+		##		encoding = DEFAULT_ENCODING
+		##		#encoding = sys.getdefaultencoding()
+		##	bytes = text.encode(encoding, errors)
+		##	self.write_bytes(bytes, append)
+		##else:
+		##	# It is an error to specify an encoding if 'text' is an 8-bit string.
+		##	if encoding:
+		##		raise TypeError('Encoding can only be used with unicode, not strings')
+        ##
+		##	if linesep:
+		##		for end in ('\r\n', '\r', '\n'):
+		##			if end != linesep:
+		##				text = text.replace(end, linesep)
+		##
+		##	with open(self, 'a' if append else 'w') as f:
+		##		f.write(text)
+
+
 		if isinstance(text, unicode):
 			if linesep is not None:
 				# Convert all standard end-of-line sequences to

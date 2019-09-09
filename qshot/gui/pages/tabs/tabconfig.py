@@ -254,6 +254,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 	def addRightTabs(self):
 		TABS = self.tabs['bottom']
 		pageConfig = self._pageConfig
+
 		if self._pageType == 'Project':
 			TABS.append(['Project Details', self._addProjectDetailsTab])
 
@@ -316,6 +317,17 @@ class TabConfig(splitTabManager.SplitTabManager):
 				          'title': 'ConfigEdit',
 				          'icon': 'qicons.actions.edit_document',
 			              'trf_hello': '9er2'}])
+
+		if pageConfig.get('side_tabs'):
+			# Add tabs defined in Page._config_overrides['pageConfig2017']
+			for name, sidetabConfig in pageConfig.side_tabs:
+				TABS.append(['jobinfo',
+					         {'class': sidetabConfig['class'],
+					          'trf_pageType': 'fuckIfIKnow',
+					          'code': sidetabConfig['code'],
+					          'title': sidetabConfig['name'],
+					          'icon': sidetabConfig['icon'],
+					          'trf_hello': '253axc'}])
 
 	def _addInfoTab(self):
 		def lazyLoadMoviePanel(parent, app, config_page, **kwargs):

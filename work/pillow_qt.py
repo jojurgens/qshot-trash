@@ -1,6 +1,6 @@
 from  __future__ import division
 
-TEST_IMAGE = r"S:\pipeline\qshot_storage2\attachments\kutoppen\Assetfile\18453\q015.0_s015.7_preview_v001_beauty.4601.png"
+TEST_IMAGE = r"C:\qvisten_pipeline\qshot-dev\splashscreens\qshot_3.0_beta41b.jpg"
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.ui.pillow_test_ui as ui
