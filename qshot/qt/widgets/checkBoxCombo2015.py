@@ -574,69 +574,6 @@ class _LineEdit(QtGui.QLineEdit):
 		self.setText(text)
 
 
-def checkBoxCombo(parent, data, **kwargs):
-	'''OUTDATED helper function to build a CompleterCombo, set the model and
-	add combo items. Returns the combo object.'''
-	model = _ComboModel(parent)
-	combo = CheckBoxCombo(parent, data, **kwargs)
-	combo.setModel(model)
-	combo.setModelColumn(0)
-	#combo.addItems(data)
-	return combo
-
-from qshot.lib.helpers import address
-class Billy(object):
-	"""Temp hack, gonna refactor"""
-	this_is_bobby = True
-	_none = object
-	_true_false = ['No','Yes']
-	def __init__(self, data):
-		if data in (True, False):
-			displayValue = self._true_false[1] if data else self._true_false[0]
-			self.value = data
-			self.name = self.code = displayValue
-			self.data = {'code': data, 'name': displayValue}
-		else:
-			if isinstance(data, basestring):
-				data = {'code': data}
-			self.data = data
-			self.code = data['code']
-			self.value = data['code'] # filter refactor $2017-07-11-multiChoiceCombo
-
-			if 'name' not in data:
-				self.name = ' '.join([x.capitalize()
-					                  for x in self.code.split('_')])
-			else:
-				self.name = data['name']
-
-		self.shortText = self.data.get('shortText', self.data.get('shorttext'))
-		self.icon = None # qicons.arrow.thin_right_8
-		self.checkBox = True
-		self.id = self.data.get('id')
-		self.defaultChecked = self.data.get('checked', False)
-
-	def __repr__(self):
-		return u"<Billy code='%s', name='%s' at %s>"\
-		       % (self.code, self.name, address(self))
-
-	def __getitem__(self, key):
-		return self.__dict__[key]
-
-	def get(self, key, default=_none):
-		if default != self._none:
-			return self.__dict__.get(key, default)
-		return self.__dict__[key]
-
-	def __getstate__(self):
-		# using a class for this is just silly, so when pickling while saving
-		# qsettings, just save the dict
-		data = self.__dict__.copy()
-		data.pop('ITEM', None)
-		data.pop('item', None)
-		data.pop('data', None)
-		return data
-
-
 def setup(parent, data):
 	import qshot
 	qshot.constants.BOBBY = 382091

@@ -673,6 +673,7 @@ class ToolBar(QtGui.QWidget):
 		                   'shorttext': 'bid'})
 		for x in columns:
 			if x['config'].get('gui') is not False and not x['config'].get('magic'):
+				# This bastard has been deprecated. Fix later, if ever
 				bobby = checkBoxCombo2015.Billy(x)
 				bobby.defaultChecked = x['enabled']
 				checkBoxData.append(bobby)

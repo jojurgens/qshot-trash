@@ -287,18 +287,18 @@ def Box_SmShotData__getClearableComboFilters(self, caller=''):
 		qshot.constants.BOBBY = 21311
 		# Bad place to fix this, but gotta do it somwhere: Replace Billy instances
 		# with just its value, UNLESS it's asset search (t
-		for i, entry in enumerate(entries):
-			if isinstance(entry[2], checkBoxCombo2015.Billy):
-				qshot.RAISE_HELL(str(qshot.constants.BOBBY))
-				entry[2] = entry[2].value
-			elif (entry[2]
-				  and isinstance(entry[2], list)
-				  and isinstance(entry[2][0], checkBoxCombo2015.Billy)):
-
-				# asset search hack $9383df
-				if (entry[0] not in ('sm_prop_anim','sm_puppet','sm_puppet_not','location')
-				    and not entry[0].startswith('assets:')):
-					entry[2] = map(lambda x: x.value, entry[2])
+		##for i, entry in enumerate(entries):
+		##	if isinstance(entry[2], checkBoxCombo2015.Billy):
+		##		qshot.RAISE_HELL(str(qshot.constants.BOBBY))
+		##		entry[2] = entry[2].value
+		##	elif (entry[2]
+		##		  and isinstance(entry[2], list)
+		##		  and isinstance(entry[2][0], checkBoxCombo2015.Billy)):
+        ##
+		##		# asset search hack $9383df
+		##		if (entry[0] not in ('sm_prop_anim','sm_puppet','sm_puppet_not','location')
+		##		    and not entry[0].startswith('assets:')):
+		##			entry[2] = map(lambda x: x.value, entry[2])
 
 		assets_contains = []
 		assets_not_contains = []
