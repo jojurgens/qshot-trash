@@ -202,7 +202,7 @@ class CheckBoxCombo(QComboBox):
 				item.DATA = row
 			else:
 				if not isinstance(row, dict) and not refactorUgliness:
-					if 'Bobby' not in str(row): # idiot refactor
+					if 'Benny' not in str(row) and 'Billy' not in str(row): # idiot refactor
 						row #breakpoint
 				#	if 'RenderTypeCombo' not in self.objectName():
 				#		qshot.RAISE_HELL('combo items are dict')
@@ -396,6 +396,43 @@ def _makeItemDataEntry(code, name='', icon=None, checkable=False, bobby=''):
 	    'checkable': checkable,
 	    'bobby': bobby
 	}
+
+def stinkyPileOfShit(items, **kwargs):
+	newItems = []
+	for piss in items:
+		if isinstance(piss, basestring):
+			piss = {'code': piss}
+		else:
+			piss = piss.copy()
+
+		data = {'code': piss.pop('code', piss.get('name', 'Stinky Pile of Shit'))}
+
+		if 'name' in piss:
+			data['name'] = piss['name']
+		else:
+			data['name'] = ' '.join([x.capitalize()
+		                          for x in data['code'].split('_')])
+		data.update({
+		    'id':        piss.pop('id', None),
+		    'icon':      piss.pop('icon', None),
+	        'checkable': piss.pop('checkable', True),
+		    'checked':   piss.pop('checked', False),
+		    'bobby':     piss.pop('bobby', None),
+		    'type':      piss.pop('type', None), # ugly asset menu shotform config buaargs
+		    'shortName': piss.pop('shortName', piss.pop('shortname', None))
+		})
+		if kwargs:
+			for k, v in kwargs.items():
+				if k in piss:
+					qshot.RAISE_HELL('GO FUCK YOURSELF: %s' % k)
+				else:
+					data[k] = v
+
+		if piss:
+			qshot.RAISE_HELL('COMBO PISSFUCKER: %s' % piss)
+		newItems.append(data)
+
+	return newItems
 
 def comboDemo():
 	import qshot.icons2 as qicons

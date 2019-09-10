@@ -21,6 +21,7 @@ from qshot.qt.QtGui import *
 from qshot.qt.QtCore import *
 from qshot.qt import QtCore, QtGui
 from qshot.lib.dicts import odict
+import qshot.qt.widgets.checkBoxCombo as newCombo
 
 import qshot.loggers2
 _logname = qshot.loggers2.getLogName(__file__)
@@ -234,26 +235,27 @@ class CheckBoxCombo(QComboBox):
 				self.children.append(item)
 				self.model().appendRow(item)
 			else:
-				item = QtGui.QStandardItem(row.name)
+				item = QtGui.QStandardItem(row['name'])
 				item.DATA = row
-				row.ITEM = item
-				row.item = item
-				if row.icon:
-					item.setIcon(row.icon.getQIcon())
-				if not row.checkBox:
+				# try to do without this...
+				##row.ITEM = item
+				##row.item = item
+				if row['icon']:
+					item.setIcon(row['icon'].getQIcon())
+				if not row['checkable']:
 					item.setFlags(Qt.ItemIsEnabled)
 				else:
-					checked = Qt.Checked if row.defaultChecked else Qt.Unchecked
+					checked = Qt.Checked if row.get('defaultChecked') else Qt.Unchecked
 					item.setData(checked, Qt.CheckStateRole)
 					item.setFlags(Qt.ItemIsUserCheckable | Qt.ItemIsEnabled)
-					if row.defaultChecked:
+					if row.get('defaultChecked'):
 						defaultChecked.append(row)
 				self.children.append(item)
 				self.model().appendRow(item)
 
 		self.model().childItems = self.children
 		self.fitHeight()
-		if any([row.defaultChecked for row in self.DATA[1:]]):
+		if any([row.get('defaultChecked') for row in self.DATA[1:]]):
 			self.setLineEditText(defaultChecked)
 
 	def onClicked(self, index, caller=''):
@@ -492,11 +494,11 @@ class _LineEdit(QtGui.QLineEdit):
 		        lambda: setattr(combo, '_keepShowingPopuphack', False))
 
 	def setFittableText(self, values, separator=', '):
-		"""Hacky setText method that will try to squeeze as much text as
+		"""
+		Hacky setText method that will try to squeeze as much text as
 		possible into the lineEdit - by reducing the font size, removing spaces,
 		and then removing more and more vowels until the whole thing becomes
 		unreadable."""
-		tm = time.time()
 		if separator in (' ',','):
 			separator = ', '
 		words = []
@@ -504,8 +506,8 @@ class _LineEdit(QtGui.QLineEdit):
 			if isinstance(v, basestring):
 				if v not in words:
 					words.append(v)
-			elif v.name not in ('',None):
-				words.append(v.name.strip())
+			elif v['name'] not in ('',None):
+				words.append(v['name'].strip())
 		text = separator.join(words)
 
 		font = self.font()
@@ -522,17 +524,18 @@ class _LineEdit(QtGui.QLineEdit):
 			words = []
 			for v in values:
 				if isinstance(v, basestring):
-					_LOG.warn('string, not Bobby')
+					_LOG.warn('string, not Billy')
 					if v not in ('',None):
 						words.append(v.strip())
 				else:
-					if v.name not in ('',None):
-						if v.shortText:
-							words.append(v.shortText)
+					if v['name'] not in ('',None):
+						if v['shortText']:
+							words.append(v['shortText'])
 						else:
-							words.append(v.name.strip())
+							words.append(v['name'].strip())
 			text = separator.join(words)
 
+		# make this recursable, you twat
 		if notEnough(font, text):
 			# first removing spaces and similar between words
 			##for i,w in enumerate(words):
@@ -569,7 +572,6 @@ class _LineEdit(QtGui.QLineEdit):
 									words = [w[0]+w[1:].replace('i','') for w in words]
 									text = ','.join(words)
 		self.setText(text)
-		#print 'setText', round(time.time()-tm, 3)
 
 
 def checkBoxCombo(parent, data, **kwargs):
@@ -583,7 +585,7 @@ def checkBoxCombo(parent, data, **kwargs):
 	return combo
 
 from qshot.lib.helpers import address
-class Bobby:
+class Billy(object):
 	"""Temp hack, gonna refactor"""
 	this_is_bobby = True
 	_none = object
@@ -614,7 +616,7 @@ class Bobby:
 		self.defaultChecked = self.data.get('checked', False)
 
 	def __repr__(self):
-		return u"<Bobby code='%s', name='%s' at %s>"\
+		return u"<Billy code='%s', name='%s' at %s>"\
 		       % (self.code, self.name, address(self))
 
 	def __getitem__(self, key):
@@ -636,8 +638,11 @@ class Bobby:
 
 
 def setup(parent, data):
-	if data:
-		data = map(Bobby, data)
+	import qshot
+	qshot.constants.BOBBY = 382091
+	##if data:
+	##	data = map(Billy, data)
+	data = newCombo.stinkyPileOfShit(data, helloYouFucker='checkBoxCombo.setup')
 	combo = CheckBoxCombo(parent, None)#, completion=True)
 	lineEdit = _LineEdit(parent)
 	combo.setLineEdit(lineEdit)
@@ -683,7 +688,7 @@ def _demo(parent, data):
 	sys.exit(qapp.exec_())
 
 if __name__ == "__main__":
-	DINGBATS = [{'name': 'Bobby Bang',   'code': 'bobby', 'shortText': 'Bob', 'checked': True},
+	DINGBATS = [{'name': 'Billy Bang',   'code': 'bobby', 'shortText': 'Bob', 'checked': True},
 		        {'name': 'Benny Bozo',   'code': 'benny', 'shortText': 'Ben', 'checked': True},
 		        {'name': 'Billy Bazooka','code': 'billy', 'shortText': 'Bil', 'checked': True},
 		        {'name': 'Brad Big Boom','code': 'brad',  'shortText':  'Brd'}]
