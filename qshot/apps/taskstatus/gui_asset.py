@@ -535,14 +535,12 @@ class StatusWidget(QtGui.QWidget):
 		#self.ignore_label.setToolTip(tip)
 		fc_layout.addWidget(label)
 
-		qshot.constants.BOBBY = 2
 		if self._entity_type == 'Shot':
 			seqs = execute_query(('SELECT code FROM Sequence where projectname="%s" '
 			                      'AND retired=0 '
 			                      'ORDER BY code') % self._projectname)
-			itemData = [checkBoxCombo._makeItemDataEntry(x['code'], '', qicons2.shotgun.Shot,
-			                                             checkable=False, bobby='d2qdd')
-			            for x in seqs]
+			itemData = checkBoxCombo.makeComboEntries(seqs, icon=qicons2.shotgun.Shot,
+			                                          checkable=False, heyBobby='d2qdd')
 		else:
 			if ignore_asset_types:
 				assets = execute_query(('SELECT type FROM Asset where projectname="%s" '
@@ -552,9 +550,9 @@ class StatusWidget(QtGui.QWidget):
 				assets = execute_query(('SELECT code FROM Asset where projectname="%s" '
 				                        'AND retired=0 ORDER BY code') % self._projectname)
 				key = 'code'
-			itemData = [checkBoxCombo._makeItemDataEntry(x[key], '', qicons2.shotgun.Asset,
-			                                         checkable=False, bobby='d3qdd')
-			            for x in assets]
+
+			itemData = checkBoxCombo.makeComboEntries(assets, icon=qicons2.shotgun.Asser,
+		                                              checkable=False, heyBobby='d3qdd')
 
 		combo = combo.IconCheckBoxCombo(self, itemData)
 

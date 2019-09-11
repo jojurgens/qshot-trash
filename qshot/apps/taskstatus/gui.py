@@ -217,18 +217,15 @@ class ToolBar(QtGui.QWidget):
 				label = QtGui.QLabel("Ignore %ss:"%self._entity_type, self)
 		fc_layout.addWidget(label)
 
-		ENTITY_TYPE = self._entity_type
-
 		entities = shot_status._combo__get_entities(self._entity_type, self._projectname,
 		                                            ignore_asset_types)
 
-		qshot.constants.BOBBY = 1
 		if self._entity_type == 'Asset' and ignore_asset_types:
-			key, icon = 'type', qicons2.shotgun.Asset
+			entities2 = checkBoxCombo.makeComboEntries(entities, icon=qicons2.shotgun.Asset,
+				                                       key='type', heyBobby='3i31ol')
 		else:
-			key, icon = 'code', qicons2.shotgun.Shot
-		entities2 = [checkBoxCombo._makeItemDataEntry(q[key], '', icon, False, bobby='3i31ol')
-		             for q in entities]
+			entities2 = checkBoxCombo.makeComboEntries(entities, icon=qicons2.shotgun.Shot,
+				                                       key='code', heyBobby='3i31ol')
 
 		combo = combo.IconCheckBoxCombo(self, entities2)
 

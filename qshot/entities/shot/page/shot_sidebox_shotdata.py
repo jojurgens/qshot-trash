@@ -248,7 +248,6 @@ def Box_SmShotData__getCondition(self, caller):
 	##	print 'Box_SmShotData.filters:'
 	##	import pprint
 	##	pprint.pprint(filters)
-	replace_bobby(filters)
 	return filters
 
 
@@ -284,22 +283,6 @@ def Box_SmShotData__getClearableComboFilters(self, caller=''):
 	other_filters = []
 
 	if entries:
-		qshot.constants.BOBBY = 21311
-		# Bad place to fix this, but gotta do it somwhere: Replace Billy instances
-		# with just its value, UNLESS it's asset search (t
-		##for i, entry in enumerate(entries):
-		##	if isinstance(entry[2], checkBoxCombo2015.Billy):
-		##		qshot.RAISE_HELL(str(qshot.constants.BOBBY))
-		##		entry[2] = entry[2].value
-		##	elif (entry[2]
-		##		  and isinstance(entry[2], list)
-		##		  and isinstance(entry[2][0], checkBoxCombo2015.Billy)):
-        ##
-		##		# asset search hack $9383df
-		##		if (entry[0] not in ('sm_prop_anim','sm_puppet','sm_puppet_not','location')
-		##		    and not entry[0].startswith('assets:')):
-		##			entry[2] = map(lambda x: x.value, entry[2])
-
 		assets_contains = []
 		assets_not_contains = []
 		for i, entry in enumerate(entries):
@@ -338,43 +321,26 @@ def Box_SmShotData__getClearableComboFilters(self, caller=''):
 			LOG.debug('ShotData other filters: %s' % other_filters)
 	return entries_cleaned2, other_filters
 
-def replace_bobby(filters):
-	if not filters:
-		return
-	qshot.constants.BOBBY = 666
-	for cond in filters['conditions']:
-		if isinstance(cond, dict):
-			replace_bobby(cond)
-		elif isinstance(cond[2], checkBoxCombo2015.Billy):
-			cond[2] = cond[2].value
-		elif (cond[2]
-              and isinstance(cond[2], list)
-              and isinstance(cond[2][0], checkBoxCombo2015.Billy)):
-			cond[2] = map(lambda x: x.value, cond[2])
-
 def _getTAGS_clearableComboFilters(self, widget):
 	LOG.nag('')
 	from qshot.qt.qthelpers import getValue
 
 	values = {}
-	k = 'tagstr'
-	if 1:#for k in [x[0] for x in self.entries()]:
-		#widget = getattr(self, 'f_'+k)
+	if hasattr(widget, 'operator'):
+		operator = widget.operator
+	else:
 		operator = 'is'
-		if hasattr(widget, 'operator'):
-			operator = widget.operator
-		else:
-			operator = 'is'
-		value = widget.getValue()
-		if not value:
-			return []
-		qshot.constants.BOBBY = 282911
-		value = [x['code'] for x in value]
-		if value=='yes':
-			value = True
-		elif value == 'no':
-			value = False
-		values[k] = [operator, value]
+
+	value = widget.getValue()
+	if not value:
+		return []
+
+	value = [x['code'] for x in value]
+	if value=='yes':
+		value = True
+	elif value == 'no':
+		value = False
+	values['tagstr'] = [operator, value]
 
 	entries = []
 	url = []

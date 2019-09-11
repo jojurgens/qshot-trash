@@ -153,5 +153,3 @@ CUSTCOL_HANDS = 'hands_off'
 
 PLAYLIST_PAGETYPE = 'PlayItem'
 CUTLIST_PAGETYPE = 'CutItem'
-
-BOBBY = 'incompetent shit programming'

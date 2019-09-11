@@ -575,11 +575,7 @@ class _LineEdit(QtGui.QLineEdit):
 
 
 def setup(parent, data):
-	import qshot
-	qshot.constants.BOBBY = 382091
-	##if data:
-	##	data = map(Billy, data)
-	data = newCombo.stinkyPileOfShit(data, helloYouFucker='checkBoxCombo.setup')
+	data = newCombo.makeComboEntries(data, helloYouFucker='checkBoxCombo.setup')
 	combo = CheckBoxCombo(parent, None)#, completion=True)
 	lineEdit = _LineEdit(parent)
 	combo.setLineEdit(lineEdit)

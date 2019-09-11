@@ -467,16 +467,17 @@ class StatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 
 	def __init__(self, parent, projectname, step):
 		self.statuses = config_tasks.get_statuses('Task', projectname, step)
-		statuses = self.statuses[:]
 		self.statusGroups = config_tasks.get_status_groups()
 
-		qshot.constants.BOBBY = 3
+		statuses = self.statuses[:]
 		if step not in ('xsheet', 'editorial', 'convert'): # dbconfig
 			i = 0
-			for shrt in self.shortcuts:
-				itemData = checkBoxCombo._makeItemDataEntry(shrt, shrt, qicons2.arrow.thin_right_8,
-				                                            checkable=False, bobby='2-osk')
-				statuses.insert(i, itemData)
+			shortcuts = [{'code': shrt} for shrt in self.shortcuts]
+			shortcuts = checkBoxCombo.makeComboEntries(shortcuts,
+			                                           icon = qicons2.arrow.thin_right_8,
+			                                           checkable=False, heyBobby='2-osk')
+			for i, shrt in enumerate(shortcuts):
+				statuses.insert(i, shrt)
 				i+= 1
 			statuses.insert(i, None)
 

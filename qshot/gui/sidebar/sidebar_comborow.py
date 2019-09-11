@@ -157,11 +157,8 @@ class ClearableComboWidget(QtGui.QWidget):
 		return '<%s at %s>' % (self.objectName(), hex(id(self)))
 
 	def setComboData(self, comboValues):
-		import qshot
-		qshot.constants.BOBBY = 2382
-		#data = map(shitCombo.Billy, comboValues)
 		self.combo.clear()
-		comboValues2 = newCombo.stinkyPileOfShit(comboValues)
+		comboValues2 = newCombo.makeComboEntries(comboValues)
 		self.combo.addItems(comboValues2)
 
 	def _buildComboBox(self, comboValues, comboWidth, firstEmpty):

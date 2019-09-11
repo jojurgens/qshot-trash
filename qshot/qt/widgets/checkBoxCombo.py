@@ -387,17 +387,7 @@ class CheckBoxCombo(QComboBox):
 		self.children = []
 		self.DATA = []
 
-qshot.constants.BOBBY = 0
-def _makeItemDataEntry(code, name='', icon=None, checkable=False, bobby=''):
-	return {
-	    'code': code,
-	    'name': name or code,
-	    'icon': icon,
-	    'checkable': checkable,
-	    'bobby': bobby
-	}
-
-def stinkyPileOfShit(items, **kwargs):
+def makeComboEntries(items, **kwargs):
 	newItems = []
 	for piss in items:
 		if isinstance(piss, basestring):
