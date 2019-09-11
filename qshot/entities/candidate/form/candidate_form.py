@@ -3,7 +3,7 @@ Create a form design in Qt Designer, where each form widgets is prefixed with
 `w_`. Qshot automatically populates the form with values for all widget it can
 find that match a key in the data being passed.
 
-To save the form, call Form.get_values(), which collects all input data in any
+To saveForm the form, call Form.get_values(), which collects all input data in any
 `w_*` widgets. Then do your own magic with the collected data.
 """
 import os
@@ -15,7 +15,7 @@ import qshot
 from qshot import constants as c
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
-from qshot.entities.candidate.form import candidate_form_ui
+from qshot.entities.candidate.form import candidate_form_ui as form_ui
 import qshot.entities.candidate.form.candidate_form_scratch as scratch
 from qshot.gui.widgets.tagEditor.tagEditor3 import TagEditor3
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
@@ -25,50 +25,37 @@ from qshot.api.cache import GigaCache
 _STRFTIME='%Y-%m-%d %H:%M'
 
 class Form(object):
+	entity_type = 'Candidate'
 	_tabRefactor = True
+	_comboColumns = ['job_ad',
+	                 'category',
+	                 'nationality',
+	                 'interest',
+	                 'position',
+	                 'how_find']
 
 	def __init__(self, parent, app, **swallow):
 		self.appx = app
 		self.widget = FormWidget(parent, self)
-		self.widget.formChanged.connect(lambda x: self.save(x))
+		self.widget.formChanged.connect(lambda x: self.saveForm(x))
 		self.widget.launchWebPage.connect(self.launch_webpage)
 		self.current_entity = None # is this used?
 		self._initialValues = None
 		self._columns = {}
 		self.formValues = {}
-		for k in ['job_ad',
-		          'category',
-		          'nationality',
-		          'interest',
-		          'position',
-		          'how_find']:
-			self.formValues[k] = GigaCache.get_columnvalues('Candidate', k)
-
-		# Populate combos with values for corresponding columns in database
-		self.widget.fillCombos(self.formValues)
-
-		# TagWidget completer is populated separately. Note that this can also be
-		# done lazily, so that we only fetch the --
-		#det ers to show in the completer
-		# once the user enters the tag editor
-		self.formValues['tagstr'] = GigaCache.get_columnvalues('Candidate', 'tagstr')
-		self.widget.gui.w_tagstr.setWords(self.formValues['tagstr'])
-		#self._setupCompleters()
+		self.populateWidgets()
 
 	def loadForm(self, rows, **xx):
-		if not rows:
-			self.widget.clear()
-			self.current_entity = None
-			return
-		else:
+		if len(rows) == 1:
 			self.widget.populate(rows[0])
 			self.current_entity = rows[0]
+			self.widget.setEnabled(True)
+		else:
+			self.widget.clearFormWidget()
+			self.current_entity = None
+			self.widget.setEnabled(False)
 
-	#def loadPanel(self, columnConfig, rows):
-	#	# Called from EntityTabWidget
-	#	self.loadForm(columnConfig, rows)
-
-	def clear(self):
+	def clearForm(self):
 		self.loadForm([])
 
 	@qshot.catch_errors
@@ -78,7 +65,7 @@ class Form(object):
 			self._columns = self.appx.page().pageGrid.COLUMNS
 		return self._columns
 
-	def save(self, values=None):
+	def saveForm(self, values=None):
 		if not self.current_entity:
 			return
 
@@ -100,14 +87,15 @@ class Form(object):
 			self.widget.showPopupMessage('Saved %s' % ', '.join(sorted(names)))
 
 			saved_changes = {}
-			from qshot.sql.model import Candidate
-			cand = Candidate.find_one(Candidate.id==self.current_entity['id'])
+			from qshot.sql.model import TABLES
+			table = TABLES[self.entity_type]
+			record = table.find_one(table.id==self.current_entity['id'])
 			for k, v in changed_values.items():
-				if v != cand[k]:
-					cand[k] = v
+				if v != record[k]:
+					record[k] = v
 					self.current_entity[k] = v
 					saved_changes[k] = v
-			cand.commit()
+			record.commit()
 			saved_changes['id'] = self.current_entity['id']
 			scratch.emitBadaBing(self, saved_changes)
 
@@ -146,9 +134,25 @@ class Form(object):
 	def content(self):
 		return self.widget
 
+	def populateWidgets(self):
+		for k in self._comboColumns:
+			self.formValues[k] = GigaCache.get_columnvalues(self.entity_type, k)
+
+		# Populate combos with values for corresponding columns in database
+		self.widget.fillCombos(self.formValues)
+
+		if hasattr(self.widget.gui, 'w_tagstr'):
+			# TagWidget completer is populated separately. Note that this can also be
+			# done lazily, so that we only fetch the --
+			#det ers to show in the completer
+			# once the user enters the tag editor
+			self.formValues['tagstr'] = GigaCache.get_columnvalues(self.entity_type, 'tagstr')
+			self.widget.gui.w_tagstr.setWords(self.formValues['tagstr'])
+			#self._setupCompleters()
+
 ##	def _setupCompleters(self, refresh=False, which=None,
 ##	                     caller='Details._setupCompleters'):
-##		from qshot.entities.candidate.candidate_controller import fetch_tags
+##		from qshot.entities.x.candidate_controller import fetch_tags
 ##		for col, tags in fetch_tags().items():
 ##			# Set the completer and its arguments explicitely
 ##			# Todo: Pass callable that fetches tags when first accessed
@@ -169,7 +173,7 @@ class FormWidget(QtGui.QFrame):
 		self._popupMessageWidget = None
 		self._loadingForm = False
 
-		self.gui = candidate_form_ui.Ui_Frame()
+		self.gui = _UiClass()
 		self.gui.setupUi(self)
 		self.gui.messageBox.hide()
 		for w in self.gui.__dict__.values():
@@ -177,7 +181,6 @@ class FormWidget(QtGui.QFrame):
 				w.setMaximumHeight(100)
 		self.gui.w_comment.setMaximumHeight(200)
 		self.gui.w_main_text.setMaximumHeight(200)
-
 
 		# All widgets in the ui file that we inted to populate with data are
 		# prefixed with w_
@@ -219,15 +222,18 @@ class FormWidget(QtGui.QFrame):
 	def loadFormWidget(self, *args, **kwargs):
 		"""EntityPage._onSwitchTabsRight() calls load on the actual widget (this class),
 		so this is a cheap hack to pass responsibility up to the Form class"""
+		#qshot.RAISE_HELL('loadFormWidget')
 		if (args, kwargs) == (([],), {}):
 			return
 		self.daddy.loadForm(*args, **kwargs)
 
-	def clear(self):
+	def clearFormWidget(self):
 		self._loadingForm = True
 		QtCore.QTimer.singleShot(1000, lambda: setattr(self, '_loadingForm', False))
 		for name, widget in self.widgets.items():
 			self.setWidgetValue(widget, name, None)
+		if hasattr(self.gui, 'titleLabel'):
+			self.gui.titleLabel.setText('')
 		self._loadingForm = False
 
 	def populate(self, values):
@@ -237,7 +243,7 @@ class FormWidget(QtGui.QFrame):
 		QtCore.QTimer.singleShot(1000, lambda: setattr(self, '_loadingForm', False))
 
 		if not values:
-			clear(self)
+			self.clearFormWidget(self)
 			return
 
 		for name, widget in self.widgets.items():
@@ -367,18 +373,18 @@ class FormWidget(QtGui.QFrame):
 
 
 	# Check if value has changed when widget looses focus, BEFORE emitting formChanged()
-	# Not implemented, so for the time being, just make Form.save() figure out
+	# Not implemented, so for the time being, just make Form.saveForm() figure out
 	# if anything actually has been changed
 	##def widgetLostFocus(self, widget, value):
 	##	"""Called when ``looseFocus`` is emitted by the EditWidgets.
-	##	This fires off ``save``."""
+	##	This fires off ``saveForm``."""
 	##	key = widget.objectName()[2:]
 	##	self.__debug(key)
 	##
 	##	if widget._defaultValue in (None, '') and value in (None,''):
 	##		return
 	##	if widget._defaultValue != value:
-	##		self.DADDY.save(widget, value)
+	##		self.DADDY.saveForm(widget, value)
 	##	elif key == 'sm_prop_anim' and (widget._defaultValue or value):
 	##		print 'SKIP %s: old/new value: %s/%s' % (key, widget._defaultValue, value)
 
