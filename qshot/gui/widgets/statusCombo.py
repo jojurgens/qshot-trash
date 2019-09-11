@@ -32,8 +32,7 @@ class IconLineEdit(QtGui.QLineEdit):
 		super(IconLineEdit, self).setText(text)
 
 	def paintEvent(self, event=None):
-		#prinxt 'lineEdit paintEvent', self.text()
-		if self.showText:
+		if self.showText or not self.values:
 			# only call super if we WANT to show the text, and NOT the icons
 			super(IconLineEdit, self).paintEvent(event)
 		else:

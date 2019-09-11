@@ -100,8 +100,6 @@ class Application(object):
 
 		self._parent_app = parent_app
 
-		loc = locals().copy()
-
 		# Things from Note branch for restarting apps. Currently not supported
 		##self._preserve_attrs = ['_parent_app', '_parent_widget', 'THINGS',
 		##                        'PAGES', 'SUBPAGES', 'APP_WIDGETS', 'window',
@@ -111,7 +109,6 @@ class Application(object):
 		if parent_app:
 			self._parent_app.__dict__.setdefault('_child_apps', [])
 			self._parent_app._child_apps.append(self)
-
 
 		if not registry:
 			self.registry = _init_class('registry', self)
