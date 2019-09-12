@@ -29,6 +29,7 @@ _timing = qshot._timing.MAIN_TIMING['taskSideBar']
 
 class SideBarGui(sidebar.SideBarGui):
 	_log = loggers.getLogger('qshot.SIDEBAR.SideBarGui(Task)')
+	showClearButton = False # already have a cusom one on this class
 
 	def buildSidebar(self):
 		with BlockAppSignals('SideBarGui.buildSidebar'):

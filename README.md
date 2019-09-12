@@ -6,20 +6,39 @@ The pipeline that ate Tokyo
 3.0 beta 50
 =====================
 
+** 3.0 beta49 fixes August-September**
+
+* Fixed Database Connections dialog
+* Show correct version label on Maya button menus
+* RELEASE 3.0-beta49v (qtray fixes)
+* Qshot debug works (logging fix)
+* QTray fixes, fixing Qshot launching
+* RELEASE 3.0-beta49u - completely disable Qube connection
+* UPGRADE TO QUBE 7 - replace all qb imports with qshot's wrapper. Mock Qube if not available
+* RELEASE 3.0-beta49t3 to Ray. Goddamn cache submit. Start supporting studio.env. This probably works with Studio 2.1-beta3 - shitload of ugly Maya hacking.
+* Check types when saving QSettings - goddamn QVariant pickling errors making everyone's life miserable
+* Qtray fix by Jo on Frode's machine
+* RELEASE 3.0-beta49t-1 (Raymond testing QCache submitter)
+* studio.env Environment wrapper class
+* A lot of fixing to make executing external commands work in a better way. Use studio.env  to set envs which are then used by the qache submit script
+* Extracted submit_cache to separate script. Use studio.env for choosing qcache version
+* Bloody qcache command
+
+
 **August 2019**
 
 * Alternative split_sequence_root/split_footage; alternative split_sequence
 * Simplified ShotForm config; added Reven
-* Deprecated Page methods: copyLink(), setUrl(), selectRows(), _toggle_views() - 
+* Deprecated Page methods: copyLink(), setUrl(), selectRows(), _toggle_views() -
   moved to qshot\gui\gui_deprecated.py. Also removed some totally dead methods...
   Page.panels(), details(), build(). Removed Page.hasCustomFilters() - only used once
   Changed Rvio bitrate from 2 to 12
-* Cheap PyQode EditorPanel hack 
+* Cheap PyQode EditorPanel hack
 * Fixed fail on deferred versons - Added qshot_playlist._add_placeholder() - some bugfixes
-* Playback don't die when version is deferred  
+* Playback don't die when version is deferred
 * tripletex: Show another warning when employee_id is missing
 * Cleanup QT_VERSION and other Qt globals - only set QT_VERSION in _qshot_bootstrap.py
-* export mov: 
+* export mov:
   - Cleaning, Logging
   - Improve passing Rvio flags as environment variables with Qube jobs
   - FPS fixes
@@ -33,7 +52,7 @@ The pipeline that ate Tokyo
   - Moved `qscripts.sceneState` to Qshot
   - Don't set filmFit & overscan while blasting
   - Added maya/scene/sceneState.py
-  
+
 **Qube scripts**
 * Removed functionality for setting memorylimit and checking deleted jobs
 * Attach rollbar to Qube bacthscripts

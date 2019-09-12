@@ -57,8 +57,8 @@ class SideBarGui(_SideBarGui_base):
 		if self.showClearButton:
 			import qshot.qt.style.config.color as colorconf
 			with qtw2.HBoxLayout(self,
-			                    contentsMargins=(10,10,10,10),
-			                    parentLayout = self.mainLayout):
+			                     contentsMargins=(15, 10, 45, 0), # l t r b
+			                     parentLayout = self.mainLayout):
 				self.clearButton = qtw2.PushButton(self,
 				                                   text = 'Clear Filters',
 				                                   clicked = self.clearGuiFilters,
