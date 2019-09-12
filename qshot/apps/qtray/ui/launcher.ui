@@ -1386,7 +1386,7 @@ QPushButton::pressed {
             </widget>
            </item>
            <item>
-            <widget class="QPushButton" name="l_maya2">
+            <widget class="QPushButton" name="l_mayaBETA2">
              <property name="minimumSize">
               <size>
                <width>73</width>
@@ -1696,7 +1696,7 @@ QPushButton::pressed {
             </widget>
            </item>
            <item>
-            <widget class="QPushButton" name="l_mayaBETA2">
+            <widget class="QPushButton" name="l_maya2">
              <property name="minimumSize">
               <size>
                <width>73</width>

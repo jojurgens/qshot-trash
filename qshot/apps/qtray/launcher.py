@@ -254,6 +254,10 @@ class QLaunch(_base):
 			self.setAppVersion('qshot3', self.config['qshot_menuItems'][0])
 		self.gui.l_qshot3.setMenu(self.menu_qshot)
 
+		qth.makeAction(self.menu_qshot, 'Update Qshot',
+		               lambda *x: startfile(r"S:\pipeline\qscripts\deploy\deploy.py"),
+		               icon = qicons.film.clapper_blue)
+
 		qth.makeAction(self.menu_qshot, 'Restore Defaults',
 		               lambda *x: qshotRestoreDefaults(self),
 		               icon = qicons.actions.undo_grey_16)

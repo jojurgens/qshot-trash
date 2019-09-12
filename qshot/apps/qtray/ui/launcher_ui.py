@@ -657,9 +657,9 @@ class Ui_MainWindow(object):
 		self.l_mayaBETA.setObjectName(_fromUtf8("l_mayaBETA"))
 		self.verticalLayout_2.addWidget(self.l_mayaBETA)
 
-		self.l_maya2 = QtGui.QPushButton(self.widget_2)
-		self.l_maya2.setMinimumSize(QtCore.QSize(73, 25))
-		self.l_maya2.setStyleSheet(_fromUtf8("QPushButton{\n"
+		self.l_mayaBETA2 = QtGui.QPushButton(self.widget_2)
+		self.l_mayaBETA2.setMinimumSize(QtCore.QSize(73, 25))
+		self.l_mayaBETA2.setStyleSheet(_fromUtf8("QPushButton{\n"
 "	color:grey;\n"
 " }QPushButton::pressed {\n"
 "	border: 1px transparent;\n"
@@ -669,10 +669,10 @@ class Ui_MainWindow(object):
 "	subcontrol-position: right center;\n"
 "	left:21px; /* push ugly pulldown arrow out of the way */\n"
 "}"))
-		self.l_maya2.setText(_fromUtf8(""))
-		self.l_maya2.setFlat(True)
-		self.l_maya2.setObjectName(_fromUtf8("l_maya2"))
-		self.verticalLayout_2.addWidget(self.l_maya2)
+		self.l_mayaBETA2.setText(_fromUtf8(""))
+		self.l_mayaBETA2.setFlat(True)
+		self.l_mayaBETA2.setObjectName(_fromUtf8("l_mayaBETA2"))
+		self.verticalLayout_2.addWidget(self.l_mayaBETA2)
 		self.horizontalLayout.addLayout(self.verticalLayout_2)
 
 		self.verticalLayout_4 = QtGui.QVBoxLayout()
@@ -823,9 +823,9 @@ class Ui_MainWindow(object):
 		self.l_maya.setObjectName(_fromUtf8("l_maya"))
 		self.verticalLayout_5.addWidget(self.l_maya)
 
-		self.l_mayaBETA2 = QtGui.QPushButton(self.widget_2)
-		self.l_mayaBETA2.setMinimumSize(QtCore.QSize(73, 25))
-		self.l_mayaBETA2.setStyleSheet(_fromUtf8("QPushButton{\n"
+		self.l_maya2 = QtGui.QPushButton(self.widget_2)
+		self.l_maya2.setMinimumSize(QtCore.QSize(73, 25))
+		self.l_maya2.setStyleSheet(_fromUtf8("QPushButton{\n"
 "	color:grey;\n"
 " }QPushButton::pressed {\n"
 "	border: 1px transparent;\n"
@@ -835,10 +835,10 @@ class Ui_MainWindow(object):
 "	subcontrol-position: right center;\n"
 "	left:21px; /* push ugly pulldown arrow out of the way */\n"
 "}"))
-		self.l_mayaBETA2.setText(_fromUtf8(""))
-		self.l_mayaBETA2.setFlat(True)
-		self.l_mayaBETA2.setObjectName(_fromUtf8("l_mayaBETA2"))
-		self.verticalLayout_5.addWidget(self.l_mayaBETA2)
+		self.l_maya2.setText(_fromUtf8(""))
+		self.l_maya2.setFlat(True)
+		self.l_maya2.setObjectName(_fromUtf8("l_maya2"))
+		self.verticalLayout_5.addWidget(self.l_maya2)
 		self.horizontalLayout_2.addLayout(self.verticalLayout_5)
 
 		self.verticalLayout_6 = QtGui.QVBoxLayout()

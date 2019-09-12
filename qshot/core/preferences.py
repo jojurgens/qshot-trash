@@ -442,7 +442,7 @@ def check_type(app, prefix, data):
 	if isinstance(data, (list, tuple)):
 		for i, v in enumerate(data):
 			check_type(app, '%s[%i]' % (prefix, i), v)
-			print("%s[%i] = '%s'" % (prefix, i, v))
+			#print("%s[%i] = '%s'" % (prefix, i, v))
 	elif isinstance(data, dict):
 		for k, v in data.items():
 			check_type(app, '%s.%s' % (prefix, k), v)
@@ -455,11 +455,11 @@ def check_type(app, prefix, data):
 			#	raise type(err), err, sys.exc_info()[2]
 			#else:
 			app.report_message(msg, level='critical')
-		if qshot.DEV:
-			try:
-				print(u"%s = %s '%s'" % (prefix, type(data), data))
-			except:
-				print(u"%s = %s '%s'" % (prefix, type(data), repr(data)))
+		#if qshot.DEV:
+		#	try:
+		#		print(u"%s = %s '%s'" % (prefix, type(data), data))
+		#	except:
+		#		print(u"%s = %s '%s'" % (prefix, type(data), repr(data)))
 
 
 def _demo():

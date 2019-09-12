@@ -23,7 +23,7 @@ LOG = loggers.getLogger('qshot.qtray.tray')
 
 #-------------------------------------------------------------------------------
 
-_VERSION_THREAD_SLEEP = 1
+_VERSION_THREAD_SLEEP = 10 if qshot.DEV else 300
 
 class Menu(object):
 	def loadGui(self):
