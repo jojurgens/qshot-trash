@@ -6,6 +6,7 @@ __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta49o'
 __previous_version__ = '3.0-beta42c'
 
+
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
 __packagename__ = 'Qshot'
