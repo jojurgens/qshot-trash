@@ -17,9 +17,9 @@ if __name__=='__main__':
 from qshot import Path
 from qshot.sql.model import Shot, Version, Renderjob, commit
 import qshot.projectpaths.version_path as version_path
-import qshot.programs.qube.qube_db as qdb
 import qshot.programs.qube._qb as qb
-import qb.query as qb_query
+import qshot.programs.qube._qb.query as qb_query
+import qshot.programs.qube.qube_db
 from qshot.programs.qube.resolve import REGEX_SHOT
 
 # Don't save info to events table, it'll just be a shitload of useless records

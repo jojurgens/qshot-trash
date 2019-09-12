@@ -345,8 +345,8 @@ class QtSettings(object):
 					self._saved_settings[k] = value
 				except TypeError as err:
 					msg = "app.preferences: QVariant %s" % k
-					if qshot.DEV:
-						raise TypeError(msg)
+					#if qshot.DEV:
+					#	raise TypeError(msg)
 					self._app.report_message(msg, level='error')
 
 		if not self._saved_settings:
@@ -360,14 +360,21 @@ class QtSettings(object):
 
 	def set_preference_value(self, key, value):
 		_PREFSLOG.debug('')
+		check_type(self._app, 'prefs.%s' % key, value)
 		self._qsettings.setValue(key, value)
 
 	def save(self, data):
 		_PREFSLOG.nag('Saving settings')
 		tm = time.time()
 		self._saved_settings.setdefault('children', {})
+		##if qshot.DEV:
+		##	class UnPickleAbleFuckerFuck(object):
+		##		def __getstate__(self):
+		##			return FuckYou()
+		##	data['children'].values()[0]['FUCKYOU'] = UnPickleAbleFuckerFuck()
 		for k, v in data.items():
-			self._is_pickleable(v, k)
+			##self._is_pickleable(v, k)
+			check_type(self._app, 'prefs.%s' % k, v)
 			try:
 				self._qsettings.setValue(k, v)
 				self._saved_settings[k] = v
@@ -388,19 +395,19 @@ class QtSettings(object):
 		_PREFSLOG.debug('')
 		self._qsettings.clear()
 
-	def _is_pickleable(self, key, data):
-		"""Make sure pickling everything will work"""
-		if isinstance(data, dict):
-			import cPickle
-			for k, v in data.items():
-				try:
-					cPickle.dumps(v)
-				except Exception as err:
-					msg = ("app.preferences: 'Pickling preferences failed on %s/%s - %s"
-					       % (key, k, repr(err)))
-					self._app.report_message(msg, level='error')
-					print(msg)
-					data.pop(k)
+##	def _is_pickleable(self, key, data):
+##		"""Make sure pickling everything will work"""
+##		if isinstance(data, dict):
+##			import cPickle
+##			for k, v in data.items():
+##				try:
+##					cPickle.dumps(v)
+##				except Exception as err:
+##					msg = ("app.preferences: 'Pickling preferences failed on %s/%s - %s"
+##					       % (key, k, repr(err)))
+##					self._app.report_message(msg, level='error')
+##					print(msg)
+##					data.pop(k)
 
 
 class DbSettings(object):
@@ -427,20 +434,35 @@ class DbSettings(object):
 ##		qshot.LoggedInUser.user.commit()
 
 
+import cPickle
+import datetime as dt
+def check_type(app, prefix, data):
+	if isinstance(data, (basestring, int, float, long, dt.date, dt.datetime)):
+		return
+	if isinstance(data, (list, tuple)):
+		for i, v in enumerate(data):
+			check_type(app, '%s[%i]' % (prefix, i), v)
+			#print("%s[%i] = '%s'" % (prefix, i, v))
+	elif isinstance(data, dict):
+		for k, v in data.items():
+			check_type(app, '%s.%s' % (prefix, k), v)
+	else:
+		try:
+			cPickle.dumps(data)
+		except Exception as err:
+			msg = 'PrefsPickleFuck: %s' % prefix
+			#if qshot.DEV:
+			#	raise type(err), err, sys.exc_info()[2]
+			#else:
+			app.report_message(msg, level='critical')
+		#if qshot.DEV:
+		#	try:
+		#		print(u"%s = %s '%s'" % (prefix, type(data), data))
+		#	except:
+		#		print(u"%s = %s '%s'" % (prefix, type(data), repr(data)))
 
-## We must have a nested function (function inside a function).
-## The nested function must refer to a value defined in the enclosing function.
-## The enclosing function must return the nested function.
-## def a():
-## 	x = 1
-## 	def b():
-## 		print x
-## 	return b
-## func = a()
-## func()
 
-
-if __name__=='__main__':
+def _demo():
 	import time
 	import uuid
 
@@ -476,3 +498,6 @@ if __name__=='__main__':
 	prefs.test_pref = time.time()
 	prefs.save()
 	abs
+
+if __name__=='__main__':
+	_demo()

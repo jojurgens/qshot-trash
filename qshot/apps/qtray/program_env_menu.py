@@ -10,17 +10,20 @@ import qshot.icons2 as qicons
 import qshot.loggers2 as logging
 LOG = logging.getLogger('qshot.qtray.launch_program')
 
-class LaunchMenu(QtGui.QMenu):
+class ProgramEnvMenu(QtGui.QMenu):
 	"""
-	Maya/Houdini launch menu
+	Builds a menu based on what bat files are found in the studio/launchers folder
 	"""
-
 	programVersionSelected = QtCore.Signal(str, str)
 
-	def __init__(self, parent):
-		super(LaunchMenu, self).__init__(parent)
+	def __init__(self, parent, studio_version):
+		super(ProgramEnvMenu, self).__init__(parent)
 		LOG.debug('')
 		self.DICT = self.__dict__
+		self.studio_version = studio_version
+		self.scriptDir = self._scriptDir_old if studio_version=='master' else self._scriptDir_dev
+		self.studioDir = cnf.STUDIO_SCRIPTDIR if studio_version=='master' else self._scriptDir_dev
+
 
 	def showEvent(self, event):
 		LOG.debug('')
@@ -39,19 +42,19 @@ class LaunchMenu(QtGui.QMenu):
 		self.addSeparator()
 
 		qth.makeAction(self, 'QBoot...',
-		               lambda: os.startfile(cnf.QBOOT_PATH),
+		               lambda: os.startfile( os.path.normpath(STUDIO_SCRIPTDIR + '/qboot.pyw')),
 		               qicons.Icon(r"S:\pipeline\qscripts\studio\studio-master\studio\qboot\ui\if_command_prompt_98682.png"))
 
 		qth.makeAction(self, 'Open LaunchScript Folder...',
 		               lambda: os.startfile(self.scriptDir),
 		               qicons.folders.folder_open)
 
-		env_py = Path(self.scriptDir).parent / 'studio/environment/environment.py'
-		qth.makeAction(self, 'Edit environment.py',
-		               lambda: Path(env_py).selectfile(),
-		               qicons.fileicons.python_file_16)
+		##env_py = Path(self.studioDir).parent / 'studio/environment/environment.py'
+		##qth.makeAction(self, 'Edit environment.py',
+		##               lambda: Path(env_py).selectfile(),
+		##               qicons.fileicons.python_file_16)
 
-		super(LaunchMenu, self).showEvent(event)
+		super(ProgramEnvMenu, self).showEvent(event)
 
 	def _addSubdirMenu(self, parent, subdir):
 		bats = subdir.files('*.bat')
@@ -81,14 +84,16 @@ class LaunchMenu(QtGui.QMenu):
 		self.programVersionSelected.emit(label, batfile)
 
 
-class MayaLaunchMenu(LaunchMenu):
+class MayaEnvMenu(ProgramEnvMenu):
 	software = 'mayabeta'
-	scriptDir = Path(cnf.MAYA_LAUNCHSCRIPT_FOLDER)
+	_scriptDir_old = Path(cnf.MAYA_LAUNCHSCRIPT_FOLDER)
+	_scriptDir_dev = Path(cnf.MAYA_DEV_LAUNCHSCRIPT_FOLDER)
 
 
-class HoudiniLaunchMenu(LaunchMenu):
+class HoudiniEnvMenu(ProgramEnvMenu):
 	software = 'houdini'
-	scriptDir = Path(cnf.HOUDINI_LAUNCHSCRIPT_FOLDER)
+	_scriptDir_old = Path(cnf.HOUDINI_LAUNCHSCRIPT_FOLDER)
+	_scriptDir_dev = Path(cnf.HOUDINI_DEV_LAUNCHSCRIPT_FOLDER)
 
 def get_startscript_name(batfile):
 	batfile = Path(batfile)

@@ -529,7 +529,7 @@ ex.main(project = '{project}',
 		          'stasjon88', 'stasjon89', 'stasjon91', 'stasjon92', 'stasjon94', 'stasjon96', 'stasjon97', 'stasjon98']
 
 		# I HATE YOU: 'rws07',
-		import qb
+		import qshot.programs.qube._qb as qb
 		available = sorted([x['name'].lower() for x in qb.hostinfo()])
 		puters = [x for x in puters if x in available]
 

@@ -112,10 +112,10 @@ class SideBarGui(_SideBarGui_base):
 		boxPrefs = self.sideBarGuiSavedPrefs.get('boxes',{}).get(boxCode)
 		if not boxPrefs:
 			boxPrefs = {}
-		if qshot.DEV:
-			boxTitle = str(boxClass).split("'")[1]\
-				                    .replace('qshot.gui.','')\
-				                    .replace('qshot.entities.','')
+		##if qshot.DEV:
+		##	boxTitle = str(boxClass).split("'")[1]\
+		##		                    .replace('qshot.gui.','')\
+		##		                    .replace('qshot.entities.','')
 
 		if kwargs.get('boxSuper')=='ListFilterBox':
 			self._log.info("Build '%s' box (ListFilterBox - %s)" % (boxCode, boxClass))

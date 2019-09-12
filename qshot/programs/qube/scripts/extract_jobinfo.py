@@ -57,9 +57,9 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
+import qshot.programs.qube._qb as qb
 import qshot.programs.qube.arnold_info as arninfo
 import qshot.programs.qube.qube_jobinfo3 as qube_jobinfo3
-import qb
 import qshot.loggers2 as loggers
 LOG = loggers.getLogger(__name__)
 

@@ -1,7 +1,6 @@
 # https://stackoverflow.com/questions/39492471/how-to-extend-the-logger-logging-class
 # https://github.com/symbolix/xlog_example
-import sys
-import time
+import os, sys, time
 import traceback
 import logging
 import logging.handlers
@@ -265,7 +264,9 @@ def addStdoutHandler(logger=None, format_template=FORMATTING_TEMPLATE):
 def addFileHandler(logger=None, logfile='',
                    format_template=FORMATTING_TEMPLATE):
 	logger = logger or QSHOT_LOGGER
-	logfile.parent.mkdir()
+	logdir = os.path.dirname(logfile)
+	if not os.path.exists(logdir):
+		os.mkdir(logdir)
 	handler = logging.FileHandler(logfile)
 	formatter = logging.Formatter(format_template)
 	handler.setFormatter(formatter)

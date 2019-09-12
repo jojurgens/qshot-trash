@@ -554,6 +554,7 @@ def show_database_connections(parent):
 		return
 	LOG.debug('show_database_connections')
 	from qshot.sql.helpers import execute
+	import qshot.qt.window as qtwin
 	processlist = execute('SHOW PROCESSLIST')
 	hosts = {}
 	for process in processlist:
@@ -562,8 +563,20 @@ def show_database_connections(parent):
 		hosts[hostname] += 1
 
 	text = '%i database connections\n' % (len(processlist))
-	text += '\n'.join(['%s: %i'%(k,v) for k,v in hosts.items()])
-	parent.app.gui.show_info(text, 'Database Connections')
+	hosts = sorted(['%s: %i'%(k,v) for k,v in hosts.items()])
+	text += '\n'.join(hosts)
+	#parent.app.gui.show_info(text, 'Database Connections')
+
+
+	win = qtwin.MessageDialog(parent,
+	                          title = 'Database Connections',
+	                          message = '%i Database Connections' % len(processlist),
+	                          height = 200,
+	                          text = text,
+	                          showOk = True,
+	                          showCancel = False,
+	                          offerRestart = False)
+	win.show()
 # Removed show_database_queries - last in 03594c112ae91f2e61602fce8e5cb9edb634f414
 
 def test_database_connection(parent):
