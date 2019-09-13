@@ -503,7 +503,7 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 
 	args = dict(
 		created_at = dt.datetime.now(),
-	    # Apr 29, 2014 - created_by = 'qshot %s %s' % (qshot.__version_string__, qshot.__qscripts_version__),
+	    # Apr 29, 2014 - created_by = 'qshot %s %s' % (qshot.__version__, qshot.__qscripts_version__),
 		user = user,
 		description = description,
 		event_type = event_type,
@@ -582,7 +582,7 @@ class ChildrenAttributeExtension(AttributeExtension):
 
 		args1 = dict(
 			created_at = dt.datetime.now(),
-			#created_by = 'qshot %s %s' % (qshot.__version_string__, qshot.__qscripts_version__),
+			#created_by = 'qshot %s %s' % (qshot.__version__, qshot.__qscripts_version__),
 			user = user,
 			description = description1,
 			event_type = what+'_one2many',
