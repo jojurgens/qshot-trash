@@ -11,6 +11,7 @@ LABEL_WIDTH = 65 # move to config
 
 import qshot.loggers2 as loggers
 LOG = loggers.getLogger('SIDEBAR.combo_row')
+NEW_COMBO = False # need more work on this
 
 class SecretClickLabel(QtGui.QLabel):
 	"""Label with mouseover. Not in use"""
@@ -157,7 +158,10 @@ class ClearableComboWidget(QtGui.QWidget):
 		return '<%s at %s>' % (self.objectName(), hex(id(self)))
 
 	def setComboData(self, comboValues):
-		self.combo.clear()
+		if NEW_COMBO:
+			self.combo._clearCheckableCombo()
+		else:
+			self.combo.clear()
 		comboValues2 = newCombo.makeComboEntries(comboValues)
 		self.combo.addItems(comboValues2)
 
@@ -166,7 +170,11 @@ class ClearableComboWidget(QtGui.QWidget):
 		count = len(comboValues)
 		if self._checkableCombo:
 			# Build a funky checkable QComboBox
-			self.combo = combo = shitCombo.setup(self, comboValues)
+			#
+			if NEW_COMBO:
+				self.combo = combo = newCombo.setup(self, comboValues)
+			else:
+				self.combo = combo = shitCombo.setup(self, comboValues)
 			combo.checkStateChanged.connect(
 			    lambda entries: self.setClearButtonVisibility(state=len(entries)>0))
 			combo.finishedEditing.connect(
@@ -216,7 +224,9 @@ class ClearableComboWidget(QtGui.QWidget):
 			# todo: check that `words` actually exist in combo
 			self.combo.setCheckState(words, setText=True)
 		else:# GO TO HELL
-			if value:
+			if NEW_COMBO:
+				self.combo._setCheckboxComboValues(value, blockSignals)
+			elif value:
 				if isinstance(value, basestring):
 					qshot.RAISE_HELL('ClearableComboWidget value given as string')
 				elif isinstance(value, bool):

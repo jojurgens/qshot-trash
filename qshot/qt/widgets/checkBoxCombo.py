@@ -253,15 +253,18 @@ class CheckBoxCombo(QComboBox):
 			# todo: should we hide popup if clicking first, empty row
 			self._setCheckboxComboValues([item], blockSignals=False, hidePopup=True)
 
-	def setValues3(self, items, blockSignals, hidePopup=False, setCheckState=True):
+	def setValues(self, items, blockSignals, hidePopup=False, setCheckState=True):
 		if NAG: self._log.nag2('')
 		values = []
 		for it in items:
+			if isinstance(it, dict):
+				it = it['code']
 			if isinstance(it, basestring):
 				entries = [e for e in self.DATA if e and e['code']==it]
 				if entries:
 					values.append(entries[0])
-			else:
+			elif isinstance(it, QtGui.QStandardItem):
+				# ugly hack
 				values.append(it.DATA)
 		values = [x for x in values if x]
 		sep = [self.separator+' ', self.separator][self.separator==' ']
@@ -452,7 +455,7 @@ def _demo():
 	animals = [{'code': x, 'name': x, 'icon': qicons.qvisten.qvistenBlue}
 	           for x in ANIMALS]
 	combo = CheckBoxCombo(dialog, animals, separator=',')
-	combo.setValues3(['baboon', 'aardvark'], blockSignals=True)
+	combo._setCheckboxComboValues(['baboon', 'aardvark'], blockSignals=True)
 	verticalLayout.addWidget(combo)
 
 	def onCheckStateChanged(values):
