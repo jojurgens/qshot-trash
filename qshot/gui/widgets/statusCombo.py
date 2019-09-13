@@ -151,7 +151,7 @@ class StepCombo(IconCheckBoxCombo):
 	def populate(self, entity_type, project, playableOnly=True):
 		import qshot.config.tasks as config_tasks
 		steps = config_tasks.get_steps(entity_type, project, playable=playableOnly)
-		self.addItems(steps)
+		self._addCheckableComboItems(steps)
 		self.lineEdit().values = steps
 	_populateStepCombo = populate
 
@@ -210,7 +210,7 @@ def demo():
 
 			combo = IconCheckBoxCombo(widget, ICONS)
 			# setting values still unspported when passing strings
-			combo.setValues3(['ma', 'jpg'], True, False)
+			combo._setCheckboxComboValues(['ma', 'jpg'], True, False)
 			verticalLayout.addWidget(combo)
 			verticalLayout.addWidget(QtGui.QPushButton('anal'))
 

@@ -231,7 +231,7 @@ class ToolBar(QtGui.QWidget):
 
 		ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
 		if ignore:
-			combo.setValues3(ignore, blockSignals=True, setCheckState=True)
+			combo._setCheckboxComboValues(ignore, blockSignals=True, setCheckState=True)
 
 		if ignore_asset_types:
 			self.ignore_types_combo = combo

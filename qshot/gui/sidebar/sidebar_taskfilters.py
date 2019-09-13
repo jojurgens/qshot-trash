@@ -136,10 +136,11 @@ class TaskFilters(QtGui.QWidget):
 		qshot.RAISE_HELL('TaskFilters.setValues2()')
 
 	def clear_selection(self, blockSignals=False):
+		qshot.RAISE_HELL('clearSelection')
 		self._log.debug('')
 		for row in self.rows.values():
 			row.artist_combo.set_value('', blockSignals=True)
-			row.status_combo.setValues3('', blockSignals=True)
+			row.status_combo._setCheckboxComboValues('', blockSignals=True)
 			row.clearButton.hide()
 		if not blockSignals:
 			self._emit_changed()
@@ -370,7 +371,7 @@ class TaskFilterRow(QtGui.QWidget):
 		self.artist_combo.setCurrentIndex(0)
 		self.artist_combo.blockSignals(False)
 		self.status_combo.blockSignals(True)
-		self.status_combo.setValues3([], blockSignals=True, hidePopup=None)
+		self.status_combo._setCheckboxComboValues([], blockSignals=True, hidePopup=None)
 		self.status_combo.blockSignals(True)
 		self.clearButton.hide()
 		self.task_filters_changed.emit()
@@ -391,14 +392,14 @@ class TaskFilterRow(QtGui.QWidget):
 
 		if status != qshot._NO_VALUE:
 			status = status or ''
-			self.status_combo.setValues3(status, blockSignals=blockSignals)
+			self.status_combo._setCheckboxComboValues(status, blockSignals=blockSignals)
 		if operator != qshot._NO_VALUE:
 			self.is_not = operator=='is_not'
 			self.operatorButton.setChecked(operator=='is_not')
 			self.operatorButton.setShit()
 
 	def setStatus(self, status, blockSignals=False, setClearButton=True):
-		self.status_combo.setValues3(status, blockSignals=blockSignals)
+		self.status_combo._setCheckboxComboValues(status, blockSignals=blockSignals)
 		if setClearButton:
 			self.setClearButtonVisibility()
 
@@ -512,7 +513,7 @@ class StatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 					it.setData(Qt.Checked, Qt.CheckStateRole)
 				else:
 					it.setData(Qt.Unchecked, Qt.CheckStateRole)
-		self.setValues3(self.getCheckedItems(), blockSignals=False, setCheckState=False)
+		self._setCheckboxComboValues(self.getCheckedItems(), blockSignals=False, setCheckState=False)
 
 	def getCheckedItems(self):
 		items = super(StatusCombo, self).getCheckedItems()

@@ -141,7 +141,7 @@ class CheckBoxCombo(QComboBox):
 		view = self.view()
 
 		if items:
-			self.addItems()
+			self._addCheckableComboItems()
 
 		if self.completion:
 			self.view.clicked.connect(self.onClicked)
@@ -174,7 +174,10 @@ class CheckBoxCombo(QComboBox):
 			return checked
 		return [item.DATA for item in items]
 
-	def addItems(self, items=None, firstEmpty=True):
+	_addCheckableComboItems = lambda slf, *x, **xx: slf.addItems(secret='sdlk', *x, **xx)
+	def addItems(self, items=None, firstEmpty=True, secret=''):
+		if not secret:
+			qshot.RAISE_HELL('oh no')
 		if NAG: self._log.nag2('')
 		if items:
 			self.DATA = items
@@ -245,10 +248,10 @@ class CheckBoxCombo(QComboBox):
 		item = self.children[rowNum]
 		if clickedCheckBox:
 			checked = self.getCheckedItems()
-			self.setValues3(checked, blockSignals=False, hidePopup=False)
+			self._setCheckboxComboValues(checked, blockSignals=False, hidePopup=False)
 		else:
 			# todo: should we hide popup if clicking first, empty row
-			self.setValues3([item], blockSignals=False, hidePopup=True)
+			self._setCheckboxComboValues([item], blockSignals=False, hidePopup=True)
 
 	def setValues3(self, items, blockSignals, hidePopup=False, setCheckState=True):
 		if NAG: self._log.nag2('')
@@ -274,6 +277,7 @@ class CheckBoxCombo(QComboBox):
 
 		if not blockSignals:
 			self.checkStateChanged.emit(values)
+	_setCheckboxComboValues = setValues # unique name for easier searching
 
 	def onViewHide(self):
 		if NAG: self._log.nag2('')
@@ -338,7 +342,7 @@ class CheckBoxCombo(QComboBox):
 		one; and to uncheck items when hitting enter over checked ones.'''
 		if NAG: self._log.nag2('')
 		self.setCurrentIndex(0)
-		self.setValues3([], True)
+		self._setCheckboxComboValues([], True)
 
 	def setModel(self, model):
 		if NAG: self._log.nag2('')
@@ -386,6 +390,7 @@ class CheckBoxCombo(QComboBox):
 		super(CheckBoxCombo, self).clear()
 		self.children = []
 		self.DATA = []
+	_clearCheckableCombo = clear
 
 def makeComboEntries(items, **kwargs):
 	newItems = []
@@ -424,7 +429,16 @@ def makeComboEntries(items, **kwargs):
 
 	return newItems
 
-def comboDemo():
+def setup(parent, data=None):
+	combo = CheckBoxCombo(parent, None)#, completion=True)
+	#lineEdit = _LineEdit(parent)
+	#combo.setLineEdit(lineEdit)
+	if data:
+		data = makeComboEntries(data, helloYouFucker='checkBoxCombo.setup')
+		combo._addCheckableComboItems(data)
+	return combo
+
+def _demo():
 	import qshot.icons2 as qicons
 	from qshot.lib.debug import ANIMALS
 	qapp = QtGui.QApplication(sys.argv)
@@ -449,4 +463,4 @@ def comboDemo():
 	sys.exit(qapp.exec_())
 
 if __name__ == "__main__":
-	comboDemo()
+	_demo()
