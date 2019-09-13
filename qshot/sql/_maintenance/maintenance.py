@@ -854,11 +854,50 @@ def find_dupe_tasks(app=None, project_ids=None):
 	if _DEBUG_RAISE_ON_ALL:
 		raise MaintenanceError('find_dupe_tasks')
 
+def cleanup_tasks_linktype(projectname, dry_run=False):
+	from qshot.sql.model import Task
+	tasks = Task.find(Task.projectname==projectname, joinedload=['asset', 'sequence', 'shot'])
+	changes = []
+	for t in tasks:
+		isinstance(t, Task)
+		for typ in ('Sequence', 'Asset', 'Shot'):
+			pk = t[typ.lower()+'_id']
+			if pk:
+				if t.link_type!=typ:
+					changes.append("%s.link_type = '%s' > '%s'" % (t, t.link_type, typ))
+					if not dry_run:
+						t.link_type = typ
+	if changes:
+		print('\n'.join(changes))
+		if not dry_run:
+			Task.commit()
+	return changes
+
+def cleanup_tasknames(projectname, dry_run=False):
+	from qshot.sql.model import Task
+	tasks = Task.find(Task.projectname==projectname, joinedload=['asset', 'sequence', 'shot'])
+	changes = []
+	for t in tasks:
+		isinstance(t, Task)
+
+		taskname = t.entity.code + '_' + t.step
+		if t.code != taskname:
+			if not dry_run:
+				t.code = taskname
+			changes.append("%s.code = '%s' > '%s'" % (t, t.code, taskname))
+
+	if changes:
+		print('\n'.join(changes))
+		if not dry_run:
+			Task.commit()
+	return changes
+
 
 def _commit():
 	m.Project.commit()
 
 
 if __name__=='__main__':
+	cleanup_tasknames('knutsen2', dry_run=False)
 	find_dupe_tasks()
 	note_set_links('sabeltann')
