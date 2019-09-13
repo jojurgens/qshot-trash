@@ -196,7 +196,8 @@ def _import_sqlalchemy():
 	try:
 		import sqlalchemy
 	except ImportError:
-		importdir = os.path.normpath(ROOTDIR+'/external/sqlalchemy')
+		rootdir = os.path.dirname(__file__)
+		importdir = os.path.normpath(rootdir+'/external/sqlalchemy')
 		sys.path.append(importdir)
 		import sqlalchemy
 	return sqlalchemy
