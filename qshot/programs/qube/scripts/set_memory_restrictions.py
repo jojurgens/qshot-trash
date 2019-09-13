@@ -12,10 +12,10 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 print(__file__)
 import qshot
+import qshot.programs.qube._qb as qb
 import qshot.programs.qube.qube_db as qdb
 import qshot.programs.qube.arnold_info as arninfo
 import extract_jobinfo
-import qb
 
 DEFAULT_MEMORY_LIMIT = 16384
 if __name__=='__main__':

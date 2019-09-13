@@ -23,7 +23,7 @@ import qshot.qt.qthelpers as qth
 from qshot import Path
 import qshot.apps.qtray.stuff as stuff
 import qshot.apps.qtray.launcher_config as cnf
-import qshot.apps.qtray.launch_program as launch_program
+import qshot.apps.qtray.program_env_menu as env_menu
 
 import qshot.loggers2 as loggers
 
@@ -36,7 +36,7 @@ import qshot.apps.qtray.ui.launcher_ui as ui
 
 POPUPWIDGET = (__name__!='__main__'
                and not getattr(__main__, 'CX_FREEZE', False))
-POPUP_MAXIMUM_WINDOW_HEIGHT = 280
+POPUP_MAXIMUM_WINDOW_HEIGHT = 290
 QSETTINGS_ID = ('qscripts', 'FuckeBalje277')
 
 if POPUPWIDGET:
@@ -54,7 +54,7 @@ else:
 		pass
 
 class QLaunch(_base):
-	_buttons_with_click_command = ('qshot','qwiki', 'maya', 'mayaBETA', 'nuke', 'houdini')
+	_buttons_with_click_command = ('qshot2','qshot3','qwiki', 'maya', 'mayaBETA', 'nuke', 'houdini')
 
 	def __init__(self, parent=None, standalone=POPUPWIDGET,
 	             solan=True, moveStuffLala=True, cx_freeze=False):
@@ -71,6 +71,7 @@ class QLaunch(_base):
 		self.platform = 'win'
 		if POPUPWIDGET:
 			self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
+			self.setMinimumHeight(POPUP_MAXIMUM_WINDOW_HEIGHT)
 			self.setMaximumHeight(POPUP_MAXIMUM_WINDOW_HEIGHT)
 		self.current_entity = None
 
@@ -140,9 +141,10 @@ class QLaunch(_base):
 		                               {'batfile': cnf.DEFAULT_MAYA_BAT,
 		                                'name': r'Sabeltann'}),
 		    'mayaBETA':     qsettings.value('mayaBETA',
-		                               {'batfile': cnf.DEFAULT_MAYABETA_BAT,
+		                               {'batfile': cnf.DEFAULT_MAYA_DEV_BAT,
 		                                'name': r'Sabeltann'}),
-		    'qshot':        qsettings.value('qshot', 'Qshot'),
+		    'qshot2':        qsettings.value('qshot2', 'Qshot'),
+		    'qshot3':        qsettings.value('qshot3', 'Qshot'),
 		    'qube':         qsettings.value('qube', 'ArtistView')
 		}
 
@@ -152,13 +154,13 @@ class QLaunch(_base):
 
 		if not Path(data['mayaBETA']['batfile']).exists():
 			# Saved bat missing, revert to default
-			data['mayaBETA'] = {'batfile': cnf.DEFAULT_MAYABETA_BAT}
+			data['mayaBETA'] = {'batfile': cnf.DEFAULT_MAYA_DEV_BAT}
 
 		data['maya']['name'], data['maya']['shortname'] \
-		    = launch_program.get_startscript_name(data['maya']['batfile'])
+		    = env_menu.get_startscript_name(data['maya']['batfile'])
 
 		data['mayaBETA']['name'], data['mayaBETA']['shortname'] \
-		    = launch_program.get_startscript_name(data['mayaBETA']['batfile'])
+		    = env_menu.get_startscript_name(data['mayaBETA']['batfile'])
 
 		return data
 
@@ -180,13 +182,13 @@ class QLaunch(_base):
 	def _setupButtonMenus(self, what):
 		LOG.nag("Setup menus on button 'b_%s'" % what)
 		if what=='maya':
-			menu = self.mayaLaunchMenu = launch_program.MayaLaunchMenu(self)
+			menu = self.MayaEnvMenu = env_menu.MayaEnvMenu(self, 'master')
 			label, label2 = self.gui.l_maya, self.gui.l_maya2
 		elif what=='mayaBETA':
-			menu = self.mayaBETALaunchMenu = launch_program.MayaLaunchMenu(self)
+			menu = self.mayaBETALaunchMenu = env_menu.MayaEnvMenu(self, 'dev')
 			label, label2 = self.gui.l_mayaBETA, self.gui.l_mayaBETA2
 		else:
-			menu = self.houdiniLaunchMenu = launch_program.HoudiniLaunchMenu(self)
+			menu = self.HoudiniEnvMenu = env_menu.HoudiniEnvMenu(self, 'dev')
 			label, label2 = self.gui.l_houdini, self.gui.l_houdini2
 
 		# Can't just set menu on info text button, as we don't get enough room
@@ -231,14 +233,14 @@ class QLaunch(_base):
 			if version=='-':
 				self.menu_qshot.addSeparator()
 				continue
-			if version not in self.config['qshot']:
+			if version not in self.config['qshot3']:
 				continue
-			icon, path = self.config['qshot'][version]
+			icon, path = self.config['qshot3'][version]
 			if callable(path):
 				action = qth.makeAction(self.menu_qshot, version, callback=path, icon=icon)
 			elif Path(path.split(' ')[0]).exists():
 				if i == 0:
-					action = qth.makeAction(self.menu_qshot, 'Qshot (default)')
+					action = qth.makeAction(self.menu_qshot, 'Qshot 3 (default)')
 				else:
 					label = version.replace(' (old)', '')
 					action = qth.makeAction(self.menu_qshot, label)
@@ -246,11 +248,15 @@ class QLaunch(_base):
 					                           self.setAppVersion('qshot', v, True))
 				action.setIcon(icon.QIcon)
 
-		if self.versions['qshot'] in self.config['qshot_menuItems']:
-			self.setAppVersion('qshot', self.versions['qshot'])
+		if self.versions['qshot3'] in self.config['qshot_menuItems']:
+			self.setAppVersion('qshot3', self.versions['qshot3'])
 		else:
-			self.setAppVersion('qshot', self.config['qshot_menuItems'][0])
-		self.gui.l_qshot.setMenu(self.menu_qshot)
+			self.setAppVersion('qshot3', self.config['qshot_menuItems'][0])
+		self.gui.l_qshot3.setMenu(self.menu_qshot)
+
+		qth.makeAction(self.menu_qshot, 'Update Qshot',
+		               lambda *x: startfile(r"S:\pipeline\qscripts\deploy\deploy.py"),
+		               icon = qicons.film.clapper_blue)
 
 		qth.makeAction(self.menu_qshot, 'Restore Defaults',
 		               lambda *x: qshotRestoreDefaults(self),
@@ -334,9 +340,9 @@ class QLaunch(_base):
 			self.setLabelText(label, version['name'])
 
 		elif what == 'qshot':
-			self.versions['qshot'] = version
+			self.versions['qshot3'] = version
 			qsettings.setValue('qshot', version)
-			##self.gui.b_qshot.setIcon(self.config['qshot'][version][0].getQIcon())
+			##self.gui.b_qshot.setIcon(self.config['qshot3'][version][0].getQIcon())
 			if version=='Qshot':
 				self.gui.l_qshot2.setText('')
 			else:
@@ -345,7 +351,7 @@ class QLaunch(_base):
 		elif what == 'qube':
 			self.versions['qube'] = version
 			qsettings.setValue('qube', version)
-			##self.gui.b_qshot.setIcon(self.config['qshot'][version][0].getQIcon())
+			##self.gui.b_qshot.setIcon(self.config['qshot3'][version][0].getQIcon())
 			self.gui.b_qube.setIcon(self.config['qube'][version][0].getQIcon())
 			self.gui.l_qube_2.setText(version)
 
@@ -362,8 +368,8 @@ class QLaunch(_base):
 
 	def launchApplication(self, what):
 		LOG.info(what)
-		if what=='qshot':
-			self.launchQshot()
+		if what.startswith('qshot'):
+			self.launchQshot(what)
 
 		elif what=='qwiki':
 			os.system(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" %s'\
@@ -400,17 +406,20 @@ class QLaunch(_base):
 		if POPUPWIDGET:
 			self.hide()
 
-	def launchQshot(self, *x):
+	def launchQshot(self, what):
 		LOG.info('qshot')
-		version = self.versions['qshot']
-		if version == 'Qshot Debug':
-			startfile(self.config['qshot'][version][1], write_bat=True)
+		if what=='qshot2':
+			startfile(self.config['qshot2']['Qshot'][1], write_bat=False)
 		else:
-			entry = self.config['qshot'][version]
-			if not Path(entry[1].replace('"','')).exists():
-				# maybe trying to launch beta, but it has been removed from qvisten_pipeline folder
-				entry = self.config['qshot']['Qshot']
-			startfile(entry[1])
+			version = self.versions['qshot3']
+			if version == 'Qshot Debug':
+				startfile(self.config['qshot3'][version][1], write_bat=True)
+			else:
+				entry = self.config['qshot3'][version]
+				if not Path(entry[1].replace('"','')).exists():
+					# maybe trying to launch beta, but it has been removed from qvisten_pipeline folder
+					entry = self.config['qshot3']['qshot3']
+				startfile(entry[1])
 		if POPUPWIDGET:
 			self.hide()
 
@@ -437,11 +446,15 @@ class QLaunch(_base):
 		desktop = QtGui.QApplication.desktop()
 		geometry = desktop.screenGeometry(self.gui.widget)
 		availableGeometry = desktop.availableGeometry(self)
-		self.resize(272,365)
-		self.move(1,2000)
+		if POPUPWIDGET:
+			self.setMaximumWidth(252)
+			#self.resize(252, 390)
+		#else:
+		#	self.resize(262, 390)
+		self.move(1, 2000)
 		super(QLaunch, self).show()
 		QtGui.QApplication.processEvents() # ok
-		w,h = self.width(), self.height()
+		w, h = self.width(), self.height()
 		LOG.debug('availableGeometry: %ix%i' %  (availableGeometry.width(), availableGeometry.height()))
 		LOG.debug('width/height: %ix%i' %  (w, h))
 		##if self._cx_freeze: self.move(0, availableGeometry.height() - h - 40)

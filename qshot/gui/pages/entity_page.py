@@ -1087,7 +1087,8 @@ class EntityPage(object):
 		elif what == c.SUBMIT_CACHE:
 			entities = args.pop('entities', self.selectedEntities())
 			try:
-				qshot.commands.submit_cache(self.widget, entities)
+				import qshot.actions.submit_cache
+				qshot.actions.submit_cache.submit_cache(entities, widget=self.widget)
 			except Exception as err:
 				self.app18.window.show_traceback(err, raise_exception=True)
 

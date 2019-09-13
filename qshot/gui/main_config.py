@@ -8,6 +8,7 @@ import qshot.icons2 as qicons
 import qshot.config as CONFIG
 from qshot.qt import QtCore
 from qshot.lib.dicts import DictMixin
+from qshot.core.preferences import check_type
 
 import qshot.loggers2 as loggers
 _PREFSLOG = loggers.getLogger('qshot.PREFS.main_config')
@@ -281,6 +282,7 @@ class GuiConfig(object):
 				continue
 			elif 'Entity' in str(v):
 				if k=='initial_project':
+					check_type(self.app18, 'GuiConfig.save.'+k, v)
 					qsettings.setValue(k, v['id'])
 				else:
 					if k=='entitylist_selections':
@@ -288,12 +290,17 @@ class GuiConfig(object):
 					else:
 						raise TypeError('Cannot save Entity instance to QSettings: %s = %s' % (k,v))
 			else:
+				check_type(self.app18, 'GuiConfig.save.'+k, v)
 				qsettings.setValue(k, v)
 
 		if not self._standalone:
 			self.save_pages(qsettings)
 		self.save_widgets(qsettings)
 		self.save_grids(qsettings)
+
+		check_type(self.app18, 'GuiConfig.dragDrop', self.savedQsettings['dragDrop'])
+		check_type(self.app18, 'GuiConfig.fontSize', getattr(self,'fontSize', None))
+
 		qsettings.setValue('dragDrop', self.savedQsettings['dragDrop'])
 		qsettings.setValue('fontSize', getattr(self,'fontSize', None))
 		##print('Saved settings in %s seconds'%round(time.time()-tm, 4))
@@ -314,6 +321,7 @@ class GuiConfig(object):
 		# save task filter settings
 		# sidebars are saved differently, on a per box basis, on Shot, Version pages
 		# Fix this another day, man
+		check_type(self.app18, 'GuiConfig.pages', page_settings)
 		qsettings.setValue('pages', page_settings)
 
 	def save_widgets(self, qsettings=None):
@@ -357,6 +365,7 @@ class GuiConfig(object):
 			key = (cnf['project']['id'], cnf['page_type'])
 			sel_ent_lists[key] = entlist.selectedEntities()
 
+		check_type(self.app18, 'GuiConfig.entitylist_selections', sel_ent_lists)
 		qsettings.setValue('entitylist_selections', sel_ent_lists)
 
 		for widget in widgets:
@@ -379,6 +388,8 @@ class GuiConfig(object):
 		widgetdata = stateful.getStates(self._parent.centralWidget())
 		SAVE = qsettings.value('widgets', {})
 		SAVE.update(widgetdata)
+
+		check_type(self.app18, 'GuiConfig.widgets', SAVE)
 		qsettings.setValue('widgets', SAVE)
 
 

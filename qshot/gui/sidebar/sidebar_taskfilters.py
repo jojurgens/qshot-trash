@@ -424,7 +424,6 @@ class TaskFilterRow(QtGui.QWidget):
 			self.clearButton.hide()
 
 	def _buildStatusCombo(self, step):
-		#self._log.nag('')
 		combo = StatusCombo(self, self.projectname, step)
 		combo.finishedEditing.connect(lambda *x: self.task_filters_changed.emit())
 		combo.setMinimumWidth(40)

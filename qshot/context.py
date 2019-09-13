@@ -9,18 +9,52 @@ import qshot.sql.schema
 
 
 class Context(object):
+	"""
+	C:\qvisten_pipeline\gigapipe\shotgun\tk-core\python\tank\context.py
+
+	A context instance is used to collect a set of key fields describing the
+	current Context. We sometimes refer to the context as the current work area.
+	Typically this would be the current shot or asset that someone is working on.
+
+	The context captures the current point in both shotgun and the file system and context
+	objects are launch a toolkit engine via the :meth:`sgtk.platform.start_engine`
+	method. The context points the engine to a particular
+	point in shotgun and on disk - it could be something as detailed as a task inside a Shot,
+	and something as vague as an empty context.
+
+	The context is split up into several levels of granularity, reflecting the
+	fundamental hierarchy of Shotgun itself.
+
+	- The project level defines which shotgun project the context reflects.
+	- The entity level defines which entity the context reflects. For example,
+	  this may be a Shot or an Asset. Note that in the case of a Shot, the context
+	  does not contain any direct information of which sequence the shot is linked to,
+	  however the context can still resolve such relationships implicitly if needed -
+	  typically via the :meth:`Context.as_context_fields` method.
+	- The step level defines the current pipeline step. This is often a reflection of a
+	  department or a general step in a workflow or pipeline (e.g. Modeling, Rigging).
+	- The task level defines a current Shotgun task.
+	- The user level defines the current user.
+
+	The data forms a hierarchy, so implicitly, the task belongs to the entity which in turn
+	belongs to the project. The exception to this is the user, which simply reflects the
+	currently operating user.
+	"""
+
 	_IGNORE = ['agenda']
 	def __init__(self, entity, project=None, task=None,
                  version=None, step='', path='', **kwargs):
 		# Todo: Need to decide if we *always* resolve entities and use actual db records,
 		#       or if storing just the minimal data is enough
-		if entity and isinstance(entity, list):
+		if entity and isinstance(entity, (list, tuple)):
+			# assert that argument does represent a single entity -
+			# eg ['Project', 'elias', 1001]
 			if not all([len(entity)==3,
 			            isinstance(entity[0], basestring),
 			            isinstance(entity[1], basestring),
 			            isinstance(entity[2], (int, long))]):
 				raise qshot.ArgumentError("When passed as list, entity must be"
-				                          " [enity_type, code, id]")
+				                          " [entity_type, code, id]")
 
 			self.entity = {
 			    c.HASH_TYPE: entity[0],
@@ -142,7 +176,6 @@ class Context(object):
 		else:
 			self._ID['version'] = []
 
-
 	def __getitem__(self, key):
 		return self.__dict__[key]
 
@@ -154,20 +187,6 @@ class Context(object):
 		if self._ID['version']:
 			text += "\n        version = %s," % self._ID['version']
 		text += "\n        path = '%s')" % self.path
-		return text
-
-	def shortname(self):
-		if self.entity_type in self._IGNORE:
-			return
-		if self.entity_type=='Assetfile':
-			text = 'Gallery %s - (%i)' % (self.entity.path_origin, self.entity.id)
-		else:
-			#id may be None when this is called with ProjectFile from QLoad
-			text = '%s %s/%s' % (self.entity_type, self.entity['code'], self.entity['id'])
-		if self.project:
-			text += ' (%s)' % self.project['code']
-		if self.step:
-			text += ' - st:%s' % self.step
 		return text
 
 	def __eq__(self, other):
@@ -182,6 +201,20 @@ class Context(object):
 
 	def __ne__(self, other):
 		return not self == other
+
+	def shortname(self):
+		if self.entity_type in self._IGNORE:
+			return
+		if self.entity_type=='Assetfile':
+			text = 'Gallery %s - (%i)' % (self.entity.path_origin, self.entity.id)
+		else:
+			#id may be None when this is called with ProjectFile from QLoad
+			text = '%s %s/%s' % (self.entity_type, self.entity['code'], self.entity['id'])
+		if self.project:
+			text += ' (%s)' % self.project['code']
+		if self.step:
+			text += ' - st:%s' % self.step
+		return text
 
 	def text(self):
 		text = ('{project[1]}/{entity[1]}'.format(**self._ID))
@@ -258,6 +291,7 @@ class Context(object):
 			else:
 				setattr(self, entity_type.lower(), entity)
 			return entity
+
 	@property
 	def paths(self):
 		if self._projectpaths:
@@ -376,7 +410,6 @@ class AssetContextPaths(object):
 
 	def main_workfile(self, step):
 		return self.default_files(step)['dev'][0]
-
 
 
 def _handle_error(message, error_level='strict'):
@@ -533,7 +566,7 @@ def context_from_path(path, caller='', errors='strict'):
 
 def _test():
 
-	project_context = Context(['Project', u'elias', 1001])
+	project_context = Context(['Project', 'elias', 1001])
 
 	context = Context(['Asset', u'storeblink', 6632],
 	                  ['Project', u'elias', 1001],

@@ -17,8 +17,10 @@ def main():
 	for f in files:
 		tokens = f.splitall()
 		if any([x in tokens for x in ('splashscreens','work','trash', '_deprecated',
-		                              'trash','docs','external','ui',
-		                              'docs_api','tank','sm','style') ]):
+		                              'trash','docs','external','ui','nuke','qube',
+		                              'spiceworks','projects','simpleGrid','demos',
+		                              'docs_api','tank','sm','style', 'ms_project_sync',
+		                              '_maintenance', 'maya', 'dragon', '_fake_pymel') ]):
 			continue
 		if any([f.endswith(x) for x in ('_deprecated.py','_trash.py', '_ui.py')]):
 			continue

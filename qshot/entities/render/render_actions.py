@@ -46,8 +46,7 @@ def open_dir(what, jobinfo, widget=None):
 		path.startfile()
 
 def play(ids, widget=None):
-	# Import qb here to avoid errors importing this module if Qube not available
-	import qb 
+	import qshot.programs.qube._qb as qb
 	exists = []
 	missing = []
 	jobs = qb.jobinfo(id=ids[:10], fields=['agenda'])

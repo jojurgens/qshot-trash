@@ -7,7 +7,8 @@ from qshot import constants as c
 import qshot.config as CONFIG
 import qshot.loggers2 as loggers
 import qshot.qt.qthelpers as qth
-import qshot.qt.qtwidgets as qtwidgets
+import qshot.qt.qtwidgets as qtw1
+import qshot.qt.qtwidgets2 as qtw2
 import qshot.qt.widgets.accordion as accordion
 import sidebar_filters as sbf
 from __init__ import _SideBarGui_base
@@ -17,6 +18,7 @@ _PREFSLOG = loggers.getLogger('qshot.PREFS.gui_main')
 
 class SideBarGui(_SideBarGui_base):
 	_log = loggers.getLogger('SIDEBAR.SideBarGui')
+	showClearButton = True
 
 	sidebar_filters_changed = QtCore.pyqtSignal()
 
@@ -52,6 +54,16 @@ class SideBarGui(_SideBarGui_base):
 
 		self.customSearch = CustomSearchWidget(self)
 		self.mainLayout.insertWidget(0, self.customSearch)
+		if self.showClearButton:
+			import qshot.qt.style.config.color as colorconf
+			with qtw2.HBoxLayout(self,
+			                     contentsMargins=(15, 10, 45, 0), # l t r b
+			                     parentLayout = self.mainLayout):
+				self.clearButton = qtw2.PushButton(self,
+				                                   text = 'Clear Filters',
+				                                   clicked = self.clearGuiFilters,
+				                                   styleSheet=colorconf.BUTTON_CSS['blue'])
+				self.clearButton.hide()
 
 	def _addItems2018(self):
 		#self._log.nag('')
@@ -79,7 +91,7 @@ class SideBarGui(_SideBarGui_base):
 		for code in boxOrder:
 			if code not in boxes:
 				# Box most likely has been removed from gui since last time prefs were saved
-				pass
+				self._log.warn('Trying to restore order for unknown box: %s' % code)
 			else:
 				boxConfig = boxes[code]
 				if 'boxCode' not in boxConfig:
@@ -104,6 +116,7 @@ class SideBarGui(_SideBarGui_base):
 		##	boxTitle = str(boxClass).split("'")[1]\
 		##		                    .replace('qshot.gui.','')\
 		##		                    .replace('qshot.entities.','')
+
 		if kwargs.get('boxSuper')=='ListFilterBox':
 			self._log.info("Build '%s' box (ListFilterBox - %s)" % (boxCode, boxClass))
 			box = boxClass(self,
@@ -146,13 +159,27 @@ class SideBarGui(_SideBarGui_base):
 			self.accordion_widget.setEnabled(True)
 		qth.setValue(self.SEARCH_FIELD_UGLY_HACK, '', True)
 
+		if self.clearButton.isVisible():
+			self.clearButton.hide()
+			QtGui.QApplication.processEvents()
+
 	def refreshClearButtons(self): # used by task_sidebar
 		"""Show clear button in accordion header if box has any active filters."""
 		#self._log.nag2('')
+		anyFilters = self.SEARCH_FIELD_UGLY_HACK.text() != ''
 		for code, box in self.boxes.items():
 			if getattr(box, '_boxInited', True):
 				state = box.hasFilters()
 				self.accordions[code].setShowClearButton(state, repaint=True)
+				if state:
+					anyFilters = True
+
+		if self.showClearButton:
+			isVisible = self.clearButton.isVisible()
+			self.clearButton.setVisible(anyFilters)
+			if isVisible != anyFilters:
+				QtGui.QApplication.processEvents()
+
 
 	def _setBoxHeightsFromContent(self, caller=None): # used by task_sidebar
 		"""Auto-set height of boxes based on content. Task SideBar only"""
@@ -477,10 +504,10 @@ class CustomSearchWidget(QtGui.QWidget):
 		self.checkBox.setStyleSheet('color:yellow')
 
 		CONFIG._set_tooltip(self.checkBox, 'shot_sidebar 02w2js')
-		self.lineEdit = qtwidgets.LineEdit(self,
-		                                   readOnly=True,
-		                                   visible=False,
-		                                   styleSheet='color:yellow')
+		self.lineEdit = qtw1.LineEdit(self,
+		                              readOnly=True,
+		                              visible=False,
+		                              styleSheet='color:yellow')
 		CONFIG._set_tooltip([self.checkBox,self.lineEdit],
 		                    'shot_sidebar 02w2js')
 

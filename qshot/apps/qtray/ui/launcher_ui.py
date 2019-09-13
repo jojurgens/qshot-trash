@@ -19,7 +19,8 @@ class Ui_MainWindow(object):
 
 	def setupUi(self, MainWindow):
 		MainWindow.setObjectName(_fromUtf8("MainWindow"))
-		MainWindow.setMaximumSize(QtCore.QSize(269, 16777215))
+		MainWindow.setMinimumSize(QtCore.QSize(0, 270))
+		MainWindow.setMaximumSize(QtCore.QSize(270, 16777215))
 
 		palette = QtGui.QPalette()
 
@@ -209,7 +210,7 @@ class Ui_MainWindow(object):
 		MainWindow.setWindowIcon(icon)
 
 		self.centralwidget = QtGui.QWidget(MainWindow)
-		self.centralwidget.setMaximumSize(QtCore.QSize(269, 16777215))
+		self.centralwidget.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		self.centralwidget.setObjectName(_fromUtf8("centralwidget"))
 
 		self.verticalLayout_18 = QtGui.QVBoxLayout(self.centralwidget)
@@ -217,13 +218,23 @@ class Ui_MainWindow(object):
 		self.verticalLayout_18.setObjectName(_fromUtf8("verticalLayout_18"))
 
 		self.widget = QtGui.QWidget(self.centralwidget)
+		self.widget.setMinimumSize(QtCore.QSize(0, 54))
 		self.widget.setMaximumSize(QtCore.QSize(16777215, 54))
 		self.widget.setStyleSheet(_fromUtf8("background-color:rgb(51,51,51)"))
 		self.widget.setObjectName(_fromUtf8("widget"))
 
 		self.horizontalLayout_7 = QtGui.QHBoxLayout(self.widget)
-		self.horizontalLayout_7.setContentsMargins(5, 4, 3, -1)
+		self.horizontalLayout_7.setContentsMargins(5, 3, 3, 2)
 		self.horizontalLayout_7.setObjectName(_fromUtf8("horizontalLayout_7"))
+
+		self.horizontalLayout_3 = QtGui.QHBoxLayout()
+		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
+
+		self.verticalLayout = QtGui.QVBoxLayout()
+		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
+
+		spacerItem = QtGui.QSpacerItem(10, 1, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
+		self.verticalLayout.addItem(spacerItem)
 
 		self.logoButton = QtGui.QPushButton(self.widget)
 		self.logoButton.setMinimumSize(QtCore.QSize(41, 41))
@@ -237,7 +248,15 @@ class Ui_MainWindow(object):
 		self.logoButton.setIconSize(QtCore.QSize(43, 39))
 		self.logoButton.setFlat(True)
 		self.logoButton.setObjectName(_fromUtf8("logoButton"))
-		self.horizontalLayout_7.addWidget(self.logoButton)
+		self.verticalLayout.addWidget(self.logoButton)
+		self.horizontalLayout_3.addLayout(self.verticalLayout)
+
+		self.verticalLayout_7 = QtGui.QVBoxLayout()
+		self.verticalLayout_7.setSpacing(0)
+		self.verticalLayout_7.setObjectName(_fromUtf8("verticalLayout_7"))
+
+		spacerItem1 = QtGui.QSpacerItem(20, 26, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_7.addItem(spacerItem1)
 
 		self.l_qlaunch = QtGui.QLabel(self.widget)
 
@@ -250,10 +269,15 @@ class Ui_MainWindow(object):
 		self.l_qlaunch.setStyleSheet(_fromUtf8("color: rgb(225, 225, 225)"))
 		self.l_qlaunch.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft)
 		self.l_qlaunch.setObjectName(_fromUtf8("l_qlaunch"))
-		self.horizontalLayout_7.addWidget(self.l_qlaunch)
+		self.verticalLayout_7.addWidget(self.l_qlaunch)
 
-		spacerItem = QtGui.QSpacerItem(143, 30, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_7.addItem(spacerItem)
+		spacerItem2 = QtGui.QSpacerItem(20, 13, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_7.addItem(spacerItem2)
+		self.horizontalLayout_3.addLayout(self.verticalLayout_7)
+		self.horizontalLayout_7.addLayout(self.horizontalLayout_3)
+
+		spacerItem3 = QtGui.QSpacerItem(143, 30, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_7.addItem(spacerItem3)
 
 		self.verticalLayout_22 = QtGui.QVBoxLayout()
 		self.verticalLayout_22.setSpacing(0)
@@ -271,8 +295,8 @@ class Ui_MainWindow(object):
 		self.b_tearoff.setObjectName(_fromUtf8("b_tearoff"))
 		self.verticalLayout_22.addWidget(self.b_tearoff)
 
-		spacerItem1 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
-		self.verticalLayout_22.addItem(spacerItem1)
+		spacerItem4 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
+		self.verticalLayout_22.addItem(spacerItem4)
 		self.horizontalLayout_7.addLayout(self.verticalLayout_22)
 
 		self.verticalLayout_10 = QtGui.QVBoxLayout()
@@ -291,8 +315,8 @@ class Ui_MainWindow(object):
 		self.b_close.setObjectName(_fromUtf8("b_close"))
 		self.verticalLayout_10.addWidget(self.b_close)
 
-		spacerItem2 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
-		self.verticalLayout_10.addItem(spacerItem2)
+		spacerItem5 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
+		self.verticalLayout_10.addItem(spacerItem5)
 		self.horizontalLayout_7.addLayout(self.verticalLayout_10)
 		self.verticalLayout_18.addWidget(self.widget)
 
@@ -317,9 +341,9 @@ class Ui_MainWindow(object):
 		self.verticalLayout_3.setSpacing(0)
 		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
 
-		self.b_qshot_3 = QtGui.QPushButton(self.widget_qshot)
-		self.b_qshot_3.setMaximumSize(QtCore.QSize(70, 70))
-		self.b_qshot_3.setStyleSheet(_fromUtf8("QPushButton {\n"
+		self.b_qshot3 = QtGui.QPushButton(self.widget_qshot)
+		self.b_qshot3.setMaximumSize(QtCore.QSize(70, 70))
+		self.b_qshot3.setStyleSheet(_fromUtf8("QPushButton {\n"
 "   padding: 5px;\n"
 "}\n"
 "QPushButton::hover {\n"
@@ -330,45 +354,45 @@ class Ui_MainWindow(object):
 "   border: 1px solid lightBlue;\n"
 "   background-color:rgb(90,90,90)\n"
 "}"))
-		self.b_qshot_3.setText(_fromUtf8(""))
+		self.b_qshot3.setText(_fromUtf8(""))
 
 		icon4 = QtGui.QIcon()
 		icon4.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/launcher/film_clapper_black.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.b_qshot_3.setIcon(icon4)
-		self.b_qshot_3.setIconSize(QtCore.QSize(64, 64))
-		self.b_qshot_3.setFlat(True)
-		self.b_qshot_3.setObjectName(_fromUtf8("b_qshot_3"))
-		self.verticalLayout_3.addWidget(self.b_qshot_3)
+		self.b_qshot3.setIcon(icon4)
+		self.b_qshot3.setIconSize(QtCore.QSize(64, 64))
+		self.b_qshot3.setFlat(True)
+		self.b_qshot3.setObjectName(_fromUtf8("b_qshot3"))
+		self.verticalLayout_3.addWidget(self.b_qshot3)
 
-		self.l_qshot_3 = QtGui.QPushButton(self.widget_qshot)
-		self.l_qshot_3.setMinimumSize(QtCore.QSize(65, 18))
-		self.l_qshot_3.setMaximumSize(QtCore.QSize(65, 18))
-		self.l_qshot_3.setStyleSheet(_fromUtf8("QPushButton{\n"
+		self.l_qshot3 = QtGui.QPushButton(self.widget_qshot)
+		self.l_qshot3.setMinimumSize(QtCore.QSize(65, 18))
+		self.l_qshot3.setMaximumSize(QtCore.QSize(65, 18))
+		self.l_qshot3.setStyleSheet(_fromUtf8("QPushButton{\n"
 "    color:white;\n"
 " }QPushButton::pressed {\n"
 "    border: 1px transparent;\n"
 " }"))
-		self.l_qshot_3.setFlat(True)
-		self.l_qshot_3.setObjectName(_fromUtf8("l_qshot_3"))
-		self.verticalLayout_3.addWidget(self.l_qshot_3)
+		self.l_qshot3.setFlat(True)
+		self.l_qshot3.setObjectName(_fromUtf8("l_qshot3"))
+		self.verticalLayout_3.addWidget(self.l_qshot3)
 
-		self.l_qshot2 = QtGui.QLabel(self.widget_qshot)
-		self.l_qshot2.setMinimumSize(QtCore.QSize(0, 13))
-		self.l_qshot2.setMaximumSize(QtCore.QSize(16777215, 13))
-		self.l_qshot2.setStyleSheet(_fromUtf8("color:gray"))
-		self.l_qshot2.setText(_fromUtf8(""))
-		self.l_qshot2.setAlignment(QtCore.Qt.AlignCenter)
-		self.l_qshot2.setObjectName(_fromUtf8("l_qshot2"))
-		self.verticalLayout_3.addWidget(self.l_qshot2)
+		self.l_qshot3x = QtGui.QLabel(self.widget_qshot)
+		self.l_qshot3x.setMinimumSize(QtCore.QSize(0, 13))
+		self.l_qshot3x.setMaximumSize(QtCore.QSize(16777215, 13))
+		self.l_qshot3x.setStyleSheet(_fromUtf8("color:gray"))
+		self.l_qshot3x.setText(_fromUtf8(""))
+		self.l_qshot3x.setAlignment(QtCore.Qt.AlignCenter)
+		self.l_qshot3x.setObjectName(_fromUtf8("l_qshot3x"))
+		self.verticalLayout_3.addWidget(self.l_qshot3x)
 		self.horizontalLayout_4.addWidget(self.widget_qshot)
 
 		self.verticalLayout_13 = QtGui.QVBoxLayout()
 		self.verticalLayout_13.setSpacing(0)
 		self.verticalLayout_13.setObjectName(_fromUtf8("verticalLayout_13"))
 
-		self.b_qshot = QtGui.QPushButton(self.widget_2)
-		self.b_qshot.setMaximumSize(QtCore.QSize(70, 70))
-		self.b_qshot.setStyleSheet(_fromUtf8("QPushButton {\n"
+		self.b_qshot2 = QtGui.QPushButton(self.widget_2)
+		self.b_qshot2.setMaximumSize(QtCore.QSize(70, 70))
+		self.b_qshot2.setStyleSheet(_fromUtf8("QPushButton {\n"
 "   padding: 5px;\n"
 "}\n"
 "QPushButton::hover {\n"
@@ -379,36 +403,36 @@ class Ui_MainWindow(object):
 "   border: 1px solid lightBlue;\n"
 "   background-color:rgb(90,90,90)\n"
 "}"))
-		self.b_qshot.setText(_fromUtf8(""))
+		self.b_qshot2.setText(_fromUtf8(""))
 
 		icon5 = QtGui.QIcon()
-		icon5.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/icons/film/clapper_blue.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.b_qshot.setIcon(icon5)
-		self.b_qshot.setIconSize(QtCore.QSize(64, 64))
-		self.b_qshot.setFlat(True)
-		self.b_qshot.setObjectName(_fromUtf8("b_qshot"))
-		self.verticalLayout_13.addWidget(self.b_qshot)
+		icon5.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/launcher/film_clapper_grey.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.b_qshot2.setIcon(icon5)
+		self.b_qshot2.setIconSize(QtCore.QSize(64, 64))
+		self.b_qshot2.setFlat(True)
+		self.b_qshot2.setObjectName(_fromUtf8("b_qshot2"))
+		self.verticalLayout_13.addWidget(self.b_qshot2)
 
-		self.l_qshot = QtGui.QPushButton(self.widget_2)
-		self.l_qshot.setMinimumSize(QtCore.QSize(65, 18))
-		self.l_qshot.setMaximumSize(QtCore.QSize(65, 18))
-		self.l_qshot.setStyleSheet(_fromUtf8("QPushButton{\n"
+		self.l_qshot2 = QtGui.QPushButton(self.widget_2)
+		self.l_qshot2.setMinimumSize(QtCore.QSize(65, 18))
+		self.l_qshot2.setMaximumSize(QtCore.QSize(65, 18))
+		self.l_qshot2.setStyleSheet(_fromUtf8("QPushButton{\n"
 "    color:rgb(200,200,200);\n"
 " }QPushButton::pressed {\n"
 "    border: 1px transparent;\n"
 " }"))
-		self.l_qshot.setFlat(True)
-		self.l_qshot.setObjectName(_fromUtf8("l_qshot"))
-		self.verticalLayout_13.addWidget(self.l_qshot)
+		self.l_qshot2.setFlat(True)
+		self.l_qshot2.setObjectName(_fromUtf8("l_qshot2"))
+		self.verticalLayout_13.addWidget(self.l_qshot2)
 
-		self.l_qshot2_2 = QtGui.QLabel(self.widget_2)
-		self.l_qshot2_2.setMinimumSize(QtCore.QSize(0, 13))
-		self.l_qshot2_2.setMaximumSize(QtCore.QSize(16777215, 13))
-		self.l_qshot2_2.setStyleSheet(_fromUtf8("color:gray"))
-		self.l_qshot2_2.setText(_fromUtf8(""))
-		self.l_qshot2_2.setAlignment(QtCore.Qt.AlignCenter)
-		self.l_qshot2_2.setObjectName(_fromUtf8("l_qshot2_2"))
-		self.verticalLayout_13.addWidget(self.l_qshot2_2)
+		self.l_qshot2x = QtGui.QLabel(self.widget_2)
+		self.l_qshot2x.setMinimumSize(QtCore.QSize(0, 13))
+		self.l_qshot2x.setMaximumSize(QtCore.QSize(16777215, 13))
+		self.l_qshot2x.setStyleSheet(_fromUtf8("color:gray"))
+		self.l_qshot2x.setText(_fromUtf8(""))
+		self.l_qshot2x.setAlignment(QtCore.Qt.AlignCenter)
+		self.l_qshot2x.setObjectName(_fromUtf8("l_qshot2x"))
+		self.verticalLayout_13.addWidget(self.l_qshot2x)
 		self.horizontalLayout_4.addLayout(self.verticalLayout_13)
 
 		self.verticalLayout_14 = QtGui.QVBoxLayout()
@@ -581,8 +605,8 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_5.addLayout(self.verticalLayout_15)
 		self.verticalLayout_16.addLayout(self.horizontalLayout_5)
 
-		spacerItem3 = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.verticalLayout_16.addItem(spacerItem3)
+		spacerItem6 = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.verticalLayout_16.addItem(spacerItem6)
 
 		self.line = QtGui.QFrame(self.widget_2)
 		self.line.setFrameShape(QtGui.QFrame.HLine)
@@ -615,7 +639,7 @@ class Ui_MainWindow(object):
 		self.b_mayaBETA.setText(_fromUtf8(""))
 
 		icon10 = QtGui.QIcon()
-		icon10.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/logos/maya.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon10.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/logos/maya_beta.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_mayaBETA.setIcon(icon10)
 		self.b_mayaBETA.setIconSize(QtCore.QSize(64, 64))
 		self.b_mayaBETA.setFlat(True)
@@ -633,9 +657,9 @@ class Ui_MainWindow(object):
 		self.l_mayaBETA.setObjectName(_fromUtf8("l_mayaBETA"))
 		self.verticalLayout_2.addWidget(self.l_mayaBETA)
 
-		self.l_maya2 = QtGui.QPushButton(self.widget_2)
-		self.l_maya2.setMinimumSize(QtCore.QSize(73, 25))
-		self.l_maya2.setStyleSheet(_fromUtf8("QPushButton{\n"
+		self.l_mayaBETA2 = QtGui.QPushButton(self.widget_2)
+		self.l_mayaBETA2.setMinimumSize(QtCore.QSize(73, 25))
+		self.l_mayaBETA2.setStyleSheet(_fromUtf8("QPushButton{\n"
 "	color:grey;\n"
 " }QPushButton::pressed {\n"
 "	border: 1px transparent;\n"
@@ -645,10 +669,10 @@ class Ui_MainWindow(object):
 "	subcontrol-position: right center;\n"
 "	left:21px; /* push ugly pulldown arrow out of the way */\n"
 "}"))
-		self.l_maya2.setText(_fromUtf8(""))
-		self.l_maya2.setFlat(True)
-		self.l_maya2.setObjectName(_fromUtf8("l_maya2"))
-		self.verticalLayout_2.addWidget(self.l_maya2)
+		self.l_mayaBETA2.setText(_fromUtf8(""))
+		self.l_mayaBETA2.setFlat(True)
+		self.l_mayaBETA2.setObjectName(_fromUtf8("l_mayaBETA2"))
+		self.verticalLayout_2.addWidget(self.l_mayaBETA2)
 		self.horizontalLayout.addLayout(self.verticalLayout_2)
 
 		self.verticalLayout_4 = QtGui.QVBoxLayout()
@@ -780,7 +804,7 @@ class Ui_MainWindow(object):
 		self.b_maya.setText(_fromUtf8(""))
 
 		icon13 = QtGui.QIcon()
-		icon13.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/logos/maya_grey.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon13.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/logos/maya.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_maya.setIcon(icon13)
 		self.b_maya.setIconSize(QtCore.QSize(64, 64))
 		self.b_maya.setFlat(True)
@@ -799,9 +823,9 @@ class Ui_MainWindow(object):
 		self.l_maya.setObjectName(_fromUtf8("l_maya"))
 		self.verticalLayout_5.addWidget(self.l_maya)
 
-		self.l_mayaBETA2 = QtGui.QPushButton(self.widget_2)
-		self.l_mayaBETA2.setMinimumSize(QtCore.QSize(73, 25))
-		self.l_mayaBETA2.setStyleSheet(_fromUtf8("QPushButton{\n"
+		self.l_maya2 = QtGui.QPushButton(self.widget_2)
+		self.l_maya2.setMinimumSize(QtCore.QSize(73, 25))
+		self.l_maya2.setStyleSheet(_fromUtf8("QPushButton{\n"
 "	color:grey;\n"
 " }QPushButton::pressed {\n"
 "	border: 1px transparent;\n"
@@ -811,10 +835,10 @@ class Ui_MainWindow(object):
 "	subcontrol-position: right center;\n"
 "	left:21px; /* push ugly pulldown arrow out of the way */\n"
 "}"))
-		self.l_mayaBETA2.setText(_fromUtf8(""))
-		self.l_mayaBETA2.setFlat(True)
-		self.l_mayaBETA2.setObjectName(_fromUtf8("l_mayaBETA2"))
-		self.verticalLayout_5.addWidget(self.l_mayaBETA2)
+		self.l_maya2.setText(_fromUtf8(""))
+		self.l_maya2.setFlat(True)
+		self.l_maya2.setObjectName(_fromUtf8("l_maya2"))
+		self.verticalLayout_5.addWidget(self.l_maya2)
 		self.horizontalLayout_2.addLayout(self.verticalLayout_5)
 
 		self.verticalLayout_6 = QtGui.QVBoxLayout()
@@ -913,8 +937,8 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_2.addLayout(self.verticalLayout_11)
 		self.verticalLayout_16.addLayout(self.horizontalLayout_2)
 
-		spacerItem4 = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.verticalLayout_16.addItem(spacerItem4)
+		spacerItem7 = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.verticalLayout_16.addItem(spacerItem7)
 		self.verticalLayout_18.addWidget(self.widget_2)
 		MainWindow.setCentralWidget(self.centralwidget)
 
@@ -925,13 +949,13 @@ class Ui_MainWindow(object):
 	def retranslateUi(self, MainWindow):
 		MainWindow.setWindowTitle(_translate("MainWindow", "QLaunch", None))
 		self.l_qlaunch.setText(_translate("MainWindow", "QLaunch", None))
-		self.l_qshot_3.setText(_translate("MainWindow", " Qshot 3", None))
-		self.l_qshot.setText(_translate("MainWindow", "Qshot 2", None))
+		self.l_qshot3.setText(_translate("MainWindow", " Qshot 3", None))
+		self.l_qshot2.setText(_translate("MainWindow", "Qshot 2", None))
 		self.label_17.setText(_translate("MainWindow", "Tools", None))
 		self.l_qwiki.setText(_translate("MainWindow", "QWiki", None))
 		self.l_rv.setText(_translate("MainWindow", "Rv", None))
 		self.label_16.setText(_translate("MainWindow", "Status", None))
-		self.l_mayaBETA.setText(_translate("MainWindow", "Maya", None))
+		self.l_mayaBETA.setText(_translate("MainWindow", "Maya New", None))
 		self.l_houdini.setText(_translate("MainWindow", "Houdini", None))
 		self.l_nuke.setText(_translate("MainWindow", "Nuke", None))
 		self.l_maya.setText(_translate("MainWindow", "Maya Old", None))

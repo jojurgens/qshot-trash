@@ -8,38 +8,12 @@ We're gradually phasing out this old joke
 """
 import os
 import socket
-#import os, time
-#import datetime as dt
-import qconfig.environment as qenv
 from qshot.lib.dicts import odict
 from qshot.lib.helpers import list_cleanup
 from qshot.lib.qpath import Path
 
 TEMPLATE = odict()
 tpl = TEMPLATE
-
-def get_root(unc=False):
-
-	DRIVE = qenv.getenv('FEATURE').replace('\\','/')
-
-	if unc:
-		DRIVE = qenv.DRIVEMAPPING[DRIVE.split(':')[0].lower()]
-
-	if not DRIVE.endswith('/'):
-		DRIVE += '/'
-
-
-	PROJECTPATHS = {
-		'pelle2':         Path(DRIVE+'pelle2'),
-		'solan':          Path(DRIVE+'solan'),
-		'big_buck_bunny': Path(DRIVE+'python_test_projects/big_buck_bunny'),
-	    'rulletrappen':   Path(DRIVE+'rulletrappen'),
-	    'knutsen':        Path(DRIVE+'knutsen'),
-	    'solan2':         Path(DRIVE+'solan2'),
-	    'solan2_animatic2':         Path(DRIVE+'solan2_animatic2'),
-	}
-
-	return PROJECTPATHS
 
 
 defaults = {

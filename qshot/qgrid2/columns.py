@@ -28,8 +28,7 @@ from qshot.lib.dicts import DictMixin
 
 import qshot.loggers2 as loggers
 _LOGNAME = loggers.getLogName(__file__)
-CRAZY_LOGGING = False # CRAZY_LOGGING
-
+CRAZY_LOGGING = False
 
 class ColumnArgs(sdict):
 	"""Refactor hack - all ``ColumnConfig.args`` properties will be an instance of
@@ -45,11 +44,6 @@ class ColumnArgs(sdict):
 				else:
 					kwargs[key] = {}
 		super(ColumnArgs, self).__init__(kwargs)
-
-class GridConfig(sdict):
-	"""Refactor hack - all ``ColumnConfig.args`` properties will be an instance of
-	this, rather than just a dict, so tha we can track the contents better"""
-	pass
 
 class ColumnConfig(object):
 	def do_that_thing(self, auditing=True):
@@ -188,8 +182,6 @@ class ColumnConfig(object):
 			if ' ' in name:
 				tokens = name.split(' ')
 				name = tokens[0] + '\n' + ' '.join(tokens[1:])
-			##else:
-			##	name = '\n'+name
 		return name
 
 	def setColumnColors(self):
@@ -465,7 +457,8 @@ class Column(DictMixin):
 			if (k not in self._global_defaults
 			    and k not in ('tooltip', 'dataGetter', 'dataSetter',
 			                  'validateColumn', 'forceVisible', 'visible',
-			                  'cellContextMenu_args', 'showTooltip', 'customColumn')):
+			                  'cellContextMenu_args', 'showTooltip', 'customColumn',
+			                  'delegate', 'yet_another_color_config')):
 				qshot.RAISE_HELL('Unknown argument to Column: %s' % k)
 		if datatype == 'image':
 			qshot.RAISE_HELL('deprecated column datatype: image')

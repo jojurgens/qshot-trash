@@ -205,9 +205,7 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
            'outdir_light': qicons.folders.folder_imseq,
          'outdir_preview': qicons.folders.folder_imseq,
           'outdir_render': qicons.folders.folder_imseq,
-            'outdir_comp': qicons.folders.folder_imseq,
-
-
+            'outdir_comp': qicons.folders.folder_imseq
 	}
 
 	def __init__(self, parent, projectpaths, shotpaths):

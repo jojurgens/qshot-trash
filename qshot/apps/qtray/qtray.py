@@ -23,7 +23,7 @@ LOG = loggers.getLogger('qshot.qtray.tray')
 
 #-------------------------------------------------------------------------------
 
-_VERSION_THREAD_SLEEP = 120
+_VERSION_THREAD_SLEEP = 10 if qshot.DEV else 300
 
 class Menu(object):
 	def loadGui(self):
@@ -230,7 +230,8 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 			systray_icon = qicons.qvistenIcons.qvistenRed
 		else:
 			systray_icon = qicons.qvistenIcons.qvistenGreen
-		#systray_icon = qicons.qvistenIcons.qvistenGreen
+		# Always show blue while we test this
+		systray_icon = qicons.qvistenIcons.qvistenBlue
 		return systray_icon
 
 	def mousePressEvent(self, event):
@@ -285,7 +286,7 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		except:
 			pass
 		time.sleep(1)
-		pyfile = __file__
+		pyfile = qshot.ROOT_PACKAGE + '\\qtray.pyw'
 		if pyfile.endswith('.py'):
 			pyfile += 'w'
 		if pyfile.endswith('.pyc'):

@@ -14,20 +14,32 @@ _DIE_ON_ALL        = qshot.USERNAME == 'jo'
 _DIE_DONT_SWALLOW  = qshot.USERNAME == 'jo'
 _DIE_ON_RAISE_HELL = qshot.USERNAME == 'jo'
 
-def studio_env(projectname):
-	import time
-	tm = time.time()
-	try:
-		import studio
-	except ImportError:
-		import sys
-		sys.path.append(r'S:\pipeline\qscripts\studio\studio-dev')
-		import studio
+class Environment(object):
+	_original_env = os.environ.data.copy()
+	_original_syspath = sys.path[:]
 
-	env = studio.Environment('preview', projectname)
-	env.set_envs(set_sys_path=False, check_exists=False, echo=False)
-	print('Did studio in {:.2f} sec'.format(time.time()-tm))
-	return env
+	@classmethod
+	def get(cls, env_name, projectname, very_stupid_maya_qshot_hack=False, **kwargs):
+		import time
+		tm = time.time()
+		try:
+			import studio
+		except ImportError:
+			import sys
+			sys.path.append(r'S:\pipeline\qscripts\studio\studio-dev')
+			import studio
+
+		env = studio.Environment(env_name, projectname, **kwargs)
+		env.set_envs(set_sys_path=True, check_exists=True, echo=False,
+		             very_stupid_maya_qshot_hack=very_stupid_maya_qshot_hack)
+		print('Did studio in {:.2f} sec'.format(time.time()-tm))
+		return env
+
+	@classmethod
+	def restore(cls):
+		os.environ.data.clear()
+		os.environ.data.update(cls._original_env)
+		sys.path = cls._original_syspath
 
 if __name__=='__main__':
 	studio_env('sabeltann')
