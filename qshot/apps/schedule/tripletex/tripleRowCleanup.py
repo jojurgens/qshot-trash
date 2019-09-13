@@ -165,7 +165,6 @@ class TripleRowClean(sdict):
 		##SEQ: ANIM Michelle q005.0                          7.5     3.75
 		##"""
 
-
 		if '#' in comment:
 			# Secret commenting functionality - we only use this for unit testing for now
 			secret_comment = comment.split('#')[-1].strip()
@@ -208,6 +207,7 @@ class TripleRowClean(sdict):
 			if convert_shotname:
 				words = h.list_unique(words)
 			return words
+
 		words2 = _convert_shotnames(words[:])
 		if words!=words2:
 			print 'Shotnames to seq:', words, '>', words2
