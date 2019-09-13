@@ -10,6 +10,8 @@ import qshot._timing as _timing
 import qshot.loggers2 as loggers
 import qshot.config as CONFIG
 import qshot.config._stupid_gui_config as config_gui
+import qshot.icons2 as qicons
+import qshot.qt.spyder.icon_manager as ima
 
 SPLASHSCREEN.showMessage('qshot.gui.pages.entity_page')
 tm = time.time()
@@ -76,6 +78,7 @@ class PageManager(QtGui.QWidget):
 		self.config_global = APPX.global_config
 
 		self.stackedLayout = QtGui.QStackedLayout(self)
+
 		self.emptyWidget = QtGui.QWidget(self)
 		self.emptyWidget.page_type = 'emptyWidget'
 		self.emptyWidget.projectname = 'hacky schmacky'
@@ -435,7 +438,7 @@ class PageSet(QtGui.QTabWidget):
 	subPage_gridSelectionChanged = QtCore.Signal(dict)
 	subPage_afterGridSelectionChanged = QtCore.Signal(dict)
 
-	_addTabText = '  +  '
+	_addTabText = 'New tab'
 
 	def __init__(self, parent, app, pageType, project):
 		super(PageSet, self).__init__(parent)
@@ -500,9 +503,8 @@ class PageSet(QtGui.QTabWidget):
 		# tab before we can add the extra tabs specified in prefs.
 		self.applyPreferences()
 
-		nextTab = SecondaryTab(self, self.pageType, self.project)
-		nextTab.secondaryTabShown.connect(self.addNewTab)
-		super(PageSet, self).addTab(nextTab, self._addTabText)
+		# Create the NEXT available tab with 'Add Tab' text
+		self.addLastTab()
 
 	def addNewTab(self, tabWidget, layout):
 		# The *next* tab - an instance of ``SecondaryTab`` - already exists, but
@@ -526,12 +528,8 @@ class PageSet(QtGui.QTabWidget):
 		for i in range(self.count()):
 			self.setTabIcon(i, QtGui.QIcon())
 
-		# Create the NEXT available tab. Again, it is an empty widget with just
-		# a '+' sign as its label, that will be turned into a real tab once user
-		# clicks it - at which point this metyhod gets called again.
-		nextTab = SecondaryTab(self, self.pageType, self.project)
-		nextTab.secondaryTabShown.connect(self.addNewTab)
-		super(PageSet, self).addTab(nextTab, self._addTabText)
+		# Create the NEXT available tab with 'Add Tab' text
+		self.addLastTab()
 
 		# Call processEvents so that gui redraws with the empty new tab active
 		# before we build it, to show the user that stuff is happening
@@ -542,6 +540,23 @@ class PageSet(QtGui.QTabWidget):
 		                            self._nextTabIndex, layout)
 
 		self._setStyleSheet()
+
+	def addLastTab(self):
+		# Create the NEXT available tab. Again, it is an empty widget with just
+		# a '+' sign as its label, that will be turned into a real tab once user
+		# clicks it - at which point this metyhod gets called again.
+		nextTab = SecondaryTab(self, self.pageType, self.project)
+		nextTab.secondaryTabShown.connect(self.addNewTab)
+		super(PageSet, self).addTab(nextTab, self._addTabText)
+		for i in range(self.count()):
+			self.setTabIcon(i, qicons.gui.transparent.QIcon)
+		##self.setTabIcon(self.count()-1,
+		##                qicons.Icon(qicons._ROOT, 'applications/subversion/added12.png').QIcon)
+		##self.setTabIcon(self.count()-1,
+		##               qicons.Icon(qicons._ROOT, 'icons/actions/add-27107_640.png').QIcon)
+        ##
+		self.setTabIcon(self.count()-1, ima.icon2('plus'))
+
 
 	def buildSavedTab(self, tabWidget, layout, index):
 		#QtGui.QApplication.processEvents() - causes crash during startup
