@@ -71,7 +71,7 @@ def taskMenu_assetCommands(parent):
 	               enabled = len(files_missing)>0)
 
 
-def batch_create_asset_step_files(widget, rows, create_rootdir=False, error_callback=None):
+def batch_create_asset_step_files(widget, rows, create_rootdir=False):
 	"""
 	Create asset step folders/files for multiple assets/tasks.
 	Called from Task menu and TaskSummary menu.
@@ -79,8 +79,7 @@ def batch_create_asset_step_files(widget, rows, create_rootdir=False, error_call
 	if len(rows)>1:
 		# Just call this function multiple times to create files/folders for several entities
 		for row in rows:
-			create_asset_step_files(widget, [row], create_rootdir=create_rootdir,
-			                        error_callback=error_callback)
+			create_asset_step_files(widget, [row], create_rootdir=create_rootdir)
 		return
 
 	if rows[0].sourcedata['entity_type']=='Task':
