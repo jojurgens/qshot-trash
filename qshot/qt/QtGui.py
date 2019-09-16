@@ -29,7 +29,7 @@ if qs._QT5:
 	QItemSelection = QtCore.QItemSelection
 	QItemSelectionModel = QtCore.QItemSelectionModel
 	QItemSelectionRange = QtCore.QItemSelectionRange
-	if QT_VERSION=='PyQt5':
+	if qs.QT_VERSION=='PyQt5':
 		QStringListModel = QtCore.QStringListModel
 	del(QtCore)
 
