@@ -1,3 +1,5 @@
+import qshot
+qshot.RAISE_HELL('qshot.puke deprecated!')
 from qshot.lib.dicts import sdict
 from qshot.lib.qpath import Path
 

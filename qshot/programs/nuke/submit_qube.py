@@ -109,6 +109,8 @@ Usage: ./Nuke (--nukex) <switches> <script> <argv>
 # s:\pipeline\qscripts\qscripts_current\qscripts\apps\nuke3\qube_menu.py
 # import qshot.programs.nuke.submit_qube as sub
 # sub.submit_from_nuke(gui=True, submitted_from='nuke_gui')
+import qshot
+qshot.RAISE_HELL('qshot.puke deprecated!')
 
 import os, sys
 import pprint
