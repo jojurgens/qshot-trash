@@ -107,10 +107,8 @@ class ColumnSchemaWindow(QtGui.QMainWindow):
 		self.app18 = qshot.connect_app2018(self, APPX, 'ColumnSchemaWindow')
 		self._app_id = self.app18.__id__
 		self.config_global = main_config.GuiConfig(self, self.app18, standalone=True)
-		print 'load config', round(time.time()-tm, 3)
-		#self.build()
+		print('load config in %s sec', round(time.time()-tm, 3))
 		self.setWindowTitle('QConfig')
-		#self.setWindowIcon(qicons.launcher.tools.QIcon)
 		self.setWindowIcon(qicons.actions.config_dark.QIcon)
 
 	def buildWindow(self):

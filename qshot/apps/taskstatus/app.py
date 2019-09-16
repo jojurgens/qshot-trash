@@ -89,8 +89,8 @@ class StatusApp(qshot.core.Application):
 	        ['Shot',  'knutsen2', 'Knutsen Seqs', qicons.shotgun.Shot.QIcon],
 	        ['Shot',  'knerten5', 'Knerten Seqs', qicons.shotgun.Shot.QIcon],
 	        ['Shot',  'reven',    'Reven Seqs', qicons.shotgun.Shot.QIcon],
-	        ['Shot',  'kutoppen', 'Kutoppen Seqs', qicons.shotgun.Shot.QIcon],
-			['Shot',  'elias', 'Elias Seqs', qicons.shotgun.Shot.QIcon]
+	        #['Shot',  'kutoppen', 'Kutoppen Seqs', qicons.shotgun.Shot.QIcon],
+			#['Shot',  'elias', 'Elias Seqs', qicons.shotgun.Shot.QIcon]
 		]
 
 		for i, (entity_type, projectname, label, icon) in enumerate(tabs):

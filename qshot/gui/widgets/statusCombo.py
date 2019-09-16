@@ -64,6 +64,7 @@ class IconLineEdit(QtGui.QLineEdit):
 		if self.showText or not self.values:
 			# Only call super if we WANT to show the text, and NOT the icons
 			super(IconLineEdit, self).paintEvent(event)
+			return
 		text = self.text()
 		if not text and getattr(self, 'WHY_DOESNT_FIRST_CLICK_WORK'):
 			text = self.WHY_DOESNT_FIRST_CLICK_WORK

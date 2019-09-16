@@ -396,8 +396,8 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				if handled:
 					return
 
-			if self.gui.launcher and self.gui.launcher.isVisible():
-				self.gui.launcher.hide()
+			##if self.gui.launcher and self.gui.launcher.isVisible():
+			##	self.gui.launcher.hide()
 			for k in ('gallery','note','explorer'):
 				imgViewer = self._dialogs['imageViewers'][k]
 				if imgViewer and imgViewer.isVisible():

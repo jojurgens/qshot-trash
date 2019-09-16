@@ -176,17 +176,18 @@ class ToolBar(QtGui.QWidget):
 		self.snapshotCombo.DATA = [(None,None,None,None)]
 		model = self.snapshotCombo.model()
 
-		weeks = sorted(tsconfig.DATABASE_SNAPSHOTS_WEEKLY[self._projectname])
-		weeks.reverse()
-		for week, date, label, cachefile in weeks:
-			text = ('Week %i - %s %s' % (week, date, label))
-			item = QtGui.QStandardItem(text)
-			item.DATA = (week, date, label, cachefile)
-			model.appendRow(item)
+		weeks = sorted(tsconfig.DATABASE_SNAPSHOTS_WEEKLY.get(self._projectname, []))
+		if weeks:
+			weeks.reverse()
+			for week, date, label, cachefile in weeks:
+				text = ('Week %i - %s %s' % (week, date, label))
+				item = QtGui.QStandardItem(text)
+				item.DATA = (week, date, label, cachefile)
+				model.appendRow(item)
 
-			# dont rememnber how this works so just hack it
-			# item.setData((week, date, label, cachefile))
-			self.snapshotCombo.DATA.append([text, week, date, label, cachefile])
+				# dont rememnber how this works so just hack it
+				# item.setData((week, date, label, cachefile))
+				self.snapshotCombo.DATA.append([text, week, date, label, cachefile])
 
 		self.snapShotLayout.addWidget(self.snapShotLabel)
 		self.snapShotLayout.addWidget(self.snapshotCombo)

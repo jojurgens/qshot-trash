@@ -378,14 +378,42 @@ The pipeline that ate Tokyo
   * What's up with idiotic `lazy` argument to qshot.Command?
   * Don't attach errorlogger by default when starting apps
 
+**Misc**
+* Use same task steps on Knutsen2 as on Sabeltann; added sequence steps
 2.7.8
 ================
 * TaskStatus fixes
-* Much improved status groups - use lists of Status instances.
+- Still a broken piece of shit
+- Much improved status groups - use lists of Status instances.
   Use same code for taskfilters and TaskStatus window
-* Avoid Render page fail when importing Qube fails
-* SideBar SeqList - menu for selecting by seq type
-* Better mail error handling
+- Avoid Render page fail when importing Qube fails
+- SideBar SeqList - menu for selecting by seq type
+* SQL
+ - Deprecated buncha columns on Project, Sequence, Shot, Activity
+ - sql.events - Don't put quotes around string values in old_value/new_value
+ - sql.events - Disable meta column!
+ - Get none-production seqs from database and ignore those;
+   improved shot sql queries, respecting ingnore seqs & ignore shots
+* GUI
+  - Cleanup Project form a bit
+  - Moved sidebar_seqlist.py
+  - Move task grouping configs from gui to status.py
+  - Avoid Render page fail when importing Qube fails
+  - SideBar SeqList - menu for selecting by seq type
+  - Fixed error in Versions foldermenu when trying to show none-existent step
+  - Added Sequence.sequence_type
+* QLaunch/QTRay
+  - Cleanup Qshot menu; QWiki, etc
+  - use Qshot 3 version of TaskStatus
+  - Moved Restore defaults command; avoid gui hang
+  - Check if bat exists when user clicks button
+  - Red Maya
+* MISC
+  - Better mail error handling
+  - Use path_root for realz when resolving version paths (downported from 3.0)
+  - Carl fixed candidate script
+  - Try not to die when creating filmstrip and version has just one frame
+
 
 
 March 13, 2019
@@ -399,18 +427,7 @@ March 13, 2019
   - SubTabs: Try/except self.signal_subTabSelectionChanged.emit
   - Fixed indentation error in lib.debug.wing()
   - Added setLevel() methods to FakeLogger
-  - submit_qube use UNC path (\\qfile02\pipeline\pipeline\qscripts\studio\studio_1.0\studio)
-
-
-3.0 beta 46
-================
-March 2019
-
-**GUI**
-* Load tabPanels when shown and when tab selection changed
-* Fixed error in Show History command and history query
-* Added some widgets - radioButton, TextBrowser, DialogButtonBox
-* Hide StepCombo on Seq page
+  - submit_qube use UNC path (\\qfile02\pipeline\pipeline\qscripts\studio\studio_1.0\studio)* Hide StepCombo on Seq page
 * Mega update `copyData`, with dialog (merged from Master/2.7.7)
 * Combine and use TaskFilters constant in box configs, and when getting filters
 * `Page.addImage()` - use parent page selection when dropping on subtab
@@ -478,29 +495,6 @@ March 2019
 * Kongsberg thumbnail hack
 * Versions/Rv/Qube
   - Removed QFile02 playback hack
-  - Fixed `version['path_proxy']` error that killed Rv playback
-  - 5 digit padding on frame numbers
-* Mega update Qube agenda statistics extractor genie
-* Qube requirements = 'host.os=winnt'
-* TextDialog
-
-
-2.7.7
-================
-February 2019
-
-* Submit slap comp command
-* Much improved copy rowdata, with gui
-* Added some widgets - radioButton, TextBrowser, DialogButtonBox
-* Add Qube id to version when avilable as env var (script run by Qube postflight)
-* Shot/Nuke menu support multiple selected shots
-* Purge frames cleaning - purging to qfile02
-
-3.0 beta 45
-==================================================
-January 2019
-
-* Insane amount of cleaning and deprecating old trash code
 * Bugfixes all over the place
 * Projectpaths improvements
 * Cleaned and improved Qube scripts, Qube job caching, Render page
@@ -547,18 +541,6 @@ January 2019
 **Takin' out the trash**
 * Deleted Qgrid 1, darkscheme_standalone, Subversion stuff, Shotgun stuff,
   maya_standalone, Gallery Qube functionality, Qube things from Elias,
-  shameful_hacks.py
-* Moved scripts to qshot.config, qshot.config.tasks, stylesheet stuff
-* Removed MovieDrop, Hiero scripts
-* Moved help/tooltips
-* Thumbnail Party
-
-2.7.6
-================
-
-* Notes
-  - Show Shot notes on seq page
-  - Note.set_task_step() - Change auto create default to True
   - Automatically reassign note to corresponding task when step is changed.
     Create a new task if no task exists with that step.
   - Fixed joinedload of replies on notes* Filter notes by date
@@ -600,9 +582,3 @@ January 2019
 * Better db uptime display
 * dbconfig.show_render_pagex
 
-
-**Files & Paths**
-* Fixed create Maya scene bug (https://github.com/qvistenanimation/qshot/issues/55)
-* Use step-specific Maya startfile if one exists
-* Use projectpaths.shotpath for Sabel shot folders in menus
-* Added projectpaths.shotpath

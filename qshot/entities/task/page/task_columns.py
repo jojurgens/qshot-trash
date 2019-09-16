@@ -330,7 +330,7 @@ class TaskLinkColumn(entity_columns.EntityTypeColumn):
 				'display': code,
 				'group':   code,
 				'sort':    code.lower(),
-				'pixmap':  self._iconCache[rowDataX['link_type']],
+				'pixmap':  self._iconCache.get(rowDataX['link_type']),
 				'hello':   '34y5yg15er2y4'}
 		return entry
 

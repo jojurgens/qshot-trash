@@ -3,9 +3,190 @@
 
 The pipeline that ate Tokyo
 
+3.0 beta 50
+=====================
+
+** 3.0 beta49 fixes August-September**
+
+* Fixed Database Connections dialog
+* Show correct version label on Maya button menus
+* RELEASE 3.0-beta49v (qtray fixes)
+* Qshot debug works (logging fix)
+* QTray fixes, fixing Qshot launching
+* RELEASE 3.0-beta49u - completely disable Qube connection
+* UPGRADE TO QUBE 7 - replace all qb imports with qshot's wrapper. Mock Qube if not available
+* RELEASE 3.0-beta49t3 to Ray. Goddamn cache submit. Start supporting studio.env. This probably works with Studio 2.1-beta3 - shitload of ugly Maya hacking.
+* Check types when saving QSettings - goddamn QVariant pickling errors making everyone's life miserable
+* Qtray fix by Jo on Frode's machine
+* RELEASE 3.0-beta49t-1 (Raymond testing QCache submitter)
+* studio.env Environment wrapper class
+* A lot of fixing to make executing external commands work in a better way. Use studio.env  to set envs which are then used by the qache submit script
+* Extracted submit_cache to separate script. Use studio.env for choosing qcache version
+* Bloody qcache command
+
+
+**August 2019**
+
+* Alternative split_sequence_root/split_footage; alternative split_sequence
+* Simplified ShotForm config; added Reven
+* Deprecated Page methods: copyLink(), setUrl(), selectRows(), _toggle_views() -
+  moved to qshot\gui\gui_deprecated.py. Also removed some totally dead methods...
+  Page.panels(), details(), build(). Removed Page.hasCustomFilters() - only used once
+  Changed Rvio bitrate from 2 to 12
+* Cheap PyQode EditorPanel hack
+* Fixed fail on deferred versons - Added qshot_playlist._add_placeholder() - some bugfixes
+* Playback don't die when version is deferred
+* tripletex: Show another warning when employee_id is missing
+* Cleanup QT_VERSION and other Qt globals - only set QT_VERSION in _qshot_bootstrap.py
+* export mov:
+  - Cleaning, Logging
+  - Improve passing Rvio flags as environment variables with Qube jobs
+  - FPS fixes
+  - Avoid submitting same movie over and over again when no version exists - was using latest existing version in those cases
+
+**Maya Fixes**
+* Maya branch beta15d (2019-06-11)
+  - QCut - use EDITORIAL_IMPORTDIR env var to set xml import folder for current project
+  - Playblast wireframe
+  - Cleanup huds - restore correctly after playblast
+  - Moved `qscripts.sceneState` to Qshot
+  - Don't set filmFit & overscan while blasting
+  - Added maya/scene/sceneState.py
+
+**Qube scripts**
+* Removed functionality for setting memorylimit and checking deleted jobs
+* Attach rollbar to Qube bacthscripts
+* Also filter by `updated_at`
+* Ugly hack to set batchscript name as user on events, task.status_changed_by
+* Separate activity entry for tasksync
+* Use qube_cache.SYNCPOINT_GROUP to get latest syncpoint
+* The new Julija
+* Megaclean agenda_info.py
+* Ugly sql.events username hack, to show batchscript group as creator of events
+* Updating Jupyter/Pandas renderstatus scripts for Sabeltann
+* Limit resolve SQL queries to id > 299000
+* Bootstrapping, mega cleaning Qube batchscripts
+* Qube batchscripts use syncpoint everywhere. Moved get_syncpoint(), set_syncpoint(); support different group names (SYNCPOINT_GROUP)
+* Deleted old Qube scripts
+* Don't joinload versions
+* dry_run option
+* DONT identify ALL renderjobs has production, you eeeediot
+* Deleted old set_rendertype.sql
+
+**Info/Activity Panel**
+* Show simplified purged version activities
+* Task & Version activities
+* Make activity_html a class
+* Deleted tiny NoteBox - used by InfoPanel in Qshot 2.x
+* Moved InfoPanel - entities.movie.page.movie_sidgets > gui.widgets.infopanel
+* Deprecated code for showing Quicktimes in Movie page's InfoPanel - using VLC
+* Deprecated tiny NoteBox - used by InfoPanel in Qshot 2.x, not yet implemented in Qshot 3
+* Separate classes for ActivityView, StatusView, MovieInfoView
+* Renamed MoviePanel > InfoPanel
+* INFO PANEL: Separate tabs for activities and status summary
+* TaskStatus cleaning
+* TaskStatus type checking - fixed error with Status/Steps objects as dict keys vs strings
+* Stupid Rv frame padding fix
+* Bulk create tasks; set status to wtg on tasks w no status
+* TaskStatus: summary_status dict must have string entries, not Status objects
+
+**Misc**
+* Fixed showing task history menu item
+* model.flags() returns Qt.NoItemFlags - not 0 - when not index.isValid()
+* Ignore slap & colkey tasks when setting seq statuses
+* Cleanup/bugfix main menuBar, 'Create' menu
+* Renamed ErrorLogger methods: report_rollbar_exception > report_exception,  report_rollbar_message > report_message
+* qshot.rollbar() function
+* ErrorLogging error fixing
+* Deprecated old TaskStatus pivot csv export thingy
+* Don't pass objectName as positional arg to qtwidgets2
+* SubTabs auto grouping - Only use grouping when showing data for more than one parent entity (was calling none-existant method on qgrid.Controller)
+* Subtabs debug ugliness
+* Subtabs debug ugliness - use obscure attr names on SubTab classes (for easier debugging in the future)
+* Fixed expand/build subtab on click - isVisibleEnough() takes default value and checks that *both* height and width are over treshold
 3.0 beta 48/49
 ================
 
+* **3.0-beta49r** 2019-08-28
+
+* Choose exr versions when playback is set to fullres. Was working on shots, not on versions
+* `scan_folders4.py` - yet another backslash fix. It couldn't find AssetSim on Knutsen
+
+* **3.0-beta49p** 2019-08-19
+
+* Cheap PyQode EditorPanel hack
+* Playback: Fixed fail on deferred versons
+* Tripletex: Show another warning when employee_id is missing
+* Export movs:
+  - FPS fixes
+  - Improve passing Rvio flags as environment variables with Qube jobs
+  - Avoid submitting same movie over and over again when no version exists - was using latest existing version in those cases
+  - Logging,  cleaning
+
+
+* **3.0-beta49o** 2019-08-07
+* Removed butt ugly UNC hack in Rvio export system. Too much hassle with backslash when embedding command in a Python string etc
+
+* **3.0-beta49L** 2019-08-07
+* Knerten vfx/render tasks
+* submit_cache_dialog.ui was missing
+* version_path: Avoid silliness when both root and path are complete filepaths. If so, path wins
+* qpath: Ignore empty args when constructing path
+* reven & nissen task config
+* Raising 'GuiConfig: Corrupt QSettings' exceptions
+* Raising 'QGrid fuckfail' exceptions
+* copyPythonDict command in menus; better copy names command
+
+* **3.0-beta49n** 2019-07-04
+ - Open cloud folders (cache, vfx)
+ - Added tags to Sequence - override status on seqs by setting tag 'final' on seqs
+ - Skip purged filter on Versions subtab
+ - Less aggressive checking for 'remain' rounding errors - was confusing to users
+ - Double checked goddamn Michelle tasks
+ - Simpflified TaskSummaryDelegate timing - removed pretty much all of it
+
+* **3.0-beta49L** 2019-07-01
+  - TaskStatus
+    - TaskStatus cleaning (copied from dev)...
+    - Type checking - fixed error with Status/Steps objects as dict keys vs strings
+    - Summary_status dict must have string entries, not Status objects
+    - Added knerten5 / knutsen2 seq tabs
+    - Just hide silly old detailsPanel
+    - shot_status.py cleaning
+    - Knerten5 fixes
+  - Activity panel
+    - Show on more pages; show VLC only on Shot and Movie pages
+    - Made `activity_html` a class; general cleanup (from dev branch)
+  - Group Summaries - show for anim_days (knerten), cut_duration, second, edit summary, etc
+- Mega cleanup task_summary tooltip
+- Added priority column to Renderjob table
+- Push priorities from seq to shot and shot/task separately-
+- model.flags() returns Qt.NoItemFlags - not 0 - when not index.isValid()
+- Pass kwargs to h.subprocess > Popen
+- Fix QRC icons - get path from the resource itself for status icons
+- Use project's fps when calculating anim_days
+
+* **3.0-beta49k**  2019-06-20/25
+  - Don't refuse to create files if task doesn't exist
+  - activity_html bugfix
+  - qcache_command
+* **3.0-beta49j** 2019-06-19
+  - Knerten5 Tripletex
+* **beta49i** 2019-06-17
+  - Write log AND stdout to file; print logging to console
+  - Group seqlist query by Task.id. Absurdly slow on Stasjon122 - and returns insane amount of results otherwise
+* **beta49h** 2019-06-13
+  -  Slap statuses
+  -  Show Slap comp in taskfilters
+  -  Get statuses for ALL steps - some steps may have different steps (Qube statuses on various render steps, for example)
+* **beta49g** 2019-06-12
+  - Bugfixes
+  - Fixed showing task history menu item
+  - Fixed expand/build subtab on click - isVisibleEnough() takes default value and checks that *both* height and width are over treshold
+  - Auto-set layout bid days
+  - Run update_bid_days on Knutsen
+  - Rv frame padding fix
+  - Restored loggers.py - we need it in a few places
 * 2019.06.03 - 3.0 beta 49d to more people
 * 2019.05.29 - 3.0 beta 49d
 * 2019.05.27 - 3.0 beta 49c
@@ -198,6 +379,7 @@ The pipeline that ate Tokyo
 * Use same task steps on Knutsen2 as on Sabeltann; added sequence steps
 
 2.7.8
+================
 * TaskStatus fixes
 - Still a broken piece of shit
 - Much improved status groups - use lists of Status instances.

@@ -448,7 +448,7 @@ class GalleryStepCombo(GalleryStatusCombo):
 			steps = config_tasks.get_steps(entity_type, projectname)
 			self._clearCheckableCombo()
 			self.DATA = steps
-			self.addItems()
+			self._addCheckableComboItems()
 		else:
 			self._clearCheckableCombo()
 			self.DATA = None
