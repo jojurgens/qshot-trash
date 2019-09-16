@@ -91,13 +91,6 @@ def purge_version(action, entity):
 			dest = source.replace(r'\rendertemp', r'\rendertemp\purgatory')
 		elif action == 'move':
 			raise NotImplemented('move')
-			# Such shitty code
-			##dest = source.replace('N:\\', '\\\\qbackup02\\F\\moved\\N\\')\
-			##             .replace('n:\\', '\\\\qbackup02\\F\\moved\\N\\')\
-			##             .replace('P:\\', '\\\\qbackup02\\F\\moved\\P\\')\
-			##             .replace('p:\\', '\\\\qbackup02\\F\\moved\\P\\')\
-			##             .replace('G:\\', '\\\\qbackup02\\F\\moved\\G\\')\
-			##             .replace('g:\\', '\\\\qbackup02\\F\\moved\\P\\') # idiot
 		else:
 			# Such shitty code 2
 			move_from = ('output', 'asset', 'footage')

@@ -317,7 +317,6 @@ class Command(object):
 		windowList[what].append(gui)
 
 
-STORAGE_OLD = 'S:/pipeline/qshot_storage'
 STORAGE = 'S:/pipeline/qshot_storage2'
 
 def storage(what=''):

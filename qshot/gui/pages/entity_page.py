@@ -1003,7 +1003,6 @@ class EntityPage(object):
 			except Exception as err:
 				self.app18.show_error(err.__class__.__name__, unicode(err))
 				return
-			# http://qlink/?rvlink=-l%20-play%20S%3A%5Cpipeline%5Cresources%5Crv%5Cjeuegwe9w3gwwy289.rv # r'S:\pipeline\resources\rv\jeuegwe9w3gwwy289.rv'
 			import urllib
 			url = 'http://qlink/?rvlink=%s' % urllib.quote('-l -play ' +  rv_session)
 			self.app18.report_message('copyUrl', extra_data={'url': url})

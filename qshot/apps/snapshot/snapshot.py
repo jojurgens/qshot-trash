@@ -453,7 +453,6 @@ class SnapShot(object):
 
 	def _compress_callback(self, *x):
 		self._log.info('')
-		# S:\pipeline\test_projects\qshot_test_project\asset\prop\thing_01\model\dev\_snapshots\thing_01_model.ma\2017-12-04_02.57.12\thing_01_model.ma
 		if COMPRESS_FILE:
 			snapshot_file_size =  round(self.paths.snapshot_file.size_kb()/1024, 2)
 			zipfile_size = 0
@@ -613,8 +612,7 @@ if __name__=='__main__':
 	main(**ARGS)
 
 ##	import sys
-##	sys.path.insert(1, r'C:\qvisten_pipeline\qshot_testing\qshot_3_0_pyside2')
 ##	from qshot.apps.snapshot import SnapShot
-##	sourcefile = r'C:\qvisten_pipeline\qshot_testing\qshot_3_0_pyside2\qshot\apps\snapshot\snapshot.py' # replace this
+##	sourcefile = r'asdasdasd
 ##	snap = SnapShot(sourcefile, dialog=False)
 ##	snap.execute()

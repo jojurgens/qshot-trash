@@ -101,8 +101,7 @@ def move(projectname, seqname, shotname):
 
 def submit_move_job(projectname, shotname):
 	import sys, time, subprocess, uuid
-	sys.path.insert(0, r'S:\pipeline\qscripts\qScripts_beta\qscripts')
-	import apps.qube as qb
+	import qb
 	sys.path.pop(0)
 	this_file = __file__.replace('.pyc','.py').replace('qshot-dev','qshot')#hack
 	args = {

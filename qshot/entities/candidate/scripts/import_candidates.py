@@ -31,7 +31,7 @@ else:
     CSV = raw_input('\nEnter path to csv - or drag and drop it here - then press Enter\n')
 CSV = CSV.replace('"','')
 
-sys.path.insert(0, r'C:\qvisten_pipeline\qshot_testing\qshot-2.7')
+sys.path.insert(0, r'C:\qvisten_pipeline\qshot_testing\qshot-3')
 _merge_func = lambda x: '/'.join([x[0].lower(), str(x[1]).split(' ')[0]])
 import qshot
 
@@ -199,10 +199,10 @@ def main(dry_run=False):
             raw_input('Press any key to save changes')
             Candidate.commit()
         print 'Saved %i new candidates' % len(new)
-		
+
         message = "Imported ' + str(len(new))  + ' new candidates into qshot from website."
         url = "https://chat.googleapis.com/v1/spaces/n0BaRAAAAAE/messages?key=AIzaSyDdI0hCZtE6vySjMm-WEfRq3CPzqKqqsHI&token=i9Cv8EqEF-jXLpUYCN8qbn85zVA6GspypE8X43zAdd8%3D"
-		
+
         os.system('"C:\Python27\python.exe" "S:\pipeline\carl\qchat_bot\gchat_sendMsgToUrl.py" "' + message + '" "' + url + '"')
     else:
         print 'No new candidates'

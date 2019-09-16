@@ -237,6 +237,7 @@ THUMBS = {
     'count':0,
     'time': 0
 }
+"""
 def local_thumbnails(thumbnail, thumbOrigWidth):
 	"""Very hacky testing copy thumbnails locally. Not at all in use"""
 	from qshot import Path
@@ -261,6 +262,7 @@ def local_thumbnails(thumbnail, thumbOrigWidth):
 		                  1100,1200,1300,1400,1500,1600,1700,1800,1900):
 		print THUMBS
 	return dest
+"""
 
 def rotate_shots(shots):
 	import qshot.api._base as api

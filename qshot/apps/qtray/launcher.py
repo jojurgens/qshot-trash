@@ -520,7 +520,7 @@ class ToolsMenu(QtGui.QMenu):
 		acs = self._qtrayMenu.actions
 
 		qth.makeAction(self, 'QPuters',
-		               lambda *x: startfile(r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\entities\computer\page\computer_page.py", self),
+		               lambda *x: startfile(qshot.ROOT+r'\entities\computer\page\computer_page.py', self),
 		               icon=qicons.actions.config_dark)
 
 		self.addSeparator()
@@ -534,8 +534,8 @@ class ToolsMenu(QtGui.QMenu):
 
 		self.addSeparator()
 		qth.makeAction(self, 'Logging',
-		               lambda *x: subprocess.Popen(r'C:\python27\pythonw.exe C:\qvisten_pipeline\qshot_testing\qshot-3\external\logview\MAIN.pyw'),
-		               icon = qicons.Icon(r"C:\qvisten_pipeline\qshot_testing\qshot-3\external\logview\ui\atagar.com__section_devLog.png").QIcon)
+		               lambda *x: subprocess.Popen(r'C:\python27\pythonw.exe %s\logview\MAIN.pyw' % qshot.ROOT_EXTERNAL),
+		               icon = qicons.Icon(r"%s\logview\ui\atagar.com__section_devLog.png" % qshot.ROOT_EXTERNAL).QIcon)
 
 		qth.makeAction(self, 'Asset Data',
 		               lambda *x: subprocess.Popen(r'C:\python27\pythonw.exe S:\pipeline\qscripts\qscripts\qscripts_2.2.2\qscripts\packages\asset_tools\gui.pyw'),

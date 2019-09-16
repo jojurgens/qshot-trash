@@ -1,10 +1,6 @@
 from qshot import Path
 import apps.qube as qb
-try:
-	from qrender import config as rconfig
-except:
-	sys.path.append(r'S:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_2')
-	from qrender import config as rconfig
+from qrender import config as rconfig
 
 if __name__=='__main__':
 	PATH = r"C:\QVISTEN\solan2\footage\q009.0\shots\q009.0_s009.0\output_comp\v001\q009.0_s009.0_v001.0001.exr"

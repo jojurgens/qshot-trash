@@ -488,7 +488,7 @@ def _stacktrace_entry(frame, entries, errs, show_locals=False):
 		errs.append("[%stack_num)s]: %(name)s in %(filename)s at line %(linenum)s (decorator; skipped)" % locals())
 		return
 
-	# Start each frame's section with the function/method name, filenamem, linenum
+	# Start each frame's section with the function/method name, filename, linenum
 	# for example
 	# cmd_submitRender in s:\scripts\...\rendersubmit.pyw at line 598
 	errs.append("[%(stack_num)s]: %(name)s\n(%(filename)s - line %(linenum)s)" % locals())

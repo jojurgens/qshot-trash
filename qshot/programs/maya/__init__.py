@@ -13,8 +13,6 @@
 ##		print self._maya_socket.send(str(kwargs))
 
 
-
-
 ##from qshot.api import find
 ##import pymel.all as p
 ##shots = find('Shot', projectname='odd', seqname='q009.0')

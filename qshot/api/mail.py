@@ -14,8 +14,8 @@ import mail_templates as tmpl
 ##	from qshot.apps.bug_report.bug_report_scratch import SendMailThread
 ##	widget.send_mail_thread = SendMailThread(widget, **mail)
 ##	widget.send_mail_thread.start()
+
 from qshot.api._base import resolve
-# os.system(r'rv -play "S:\pipeline\qube\temp\rv_jo\2016-01-16\13\baa4a9e1-bc4f-11e5-957e-d4bed993c8ff.rv"  -encodeURL')
 class Email(object):
 	_users = None
 	def __init__(self, qt_widget=None):

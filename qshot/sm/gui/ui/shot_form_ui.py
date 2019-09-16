@@ -1412,7 +1412,7 @@ class Ui_Form(object):
 "	color: black;\n"
 " }\n"
 "QPushButton::checked {\n"
-"    background: green;\n"
+"    background: greeN:\n"
 "	color: white;\n"
 " }"))
 		self.breakdown_same.setCheckable(True)

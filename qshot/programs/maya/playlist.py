@@ -24,8 +24,6 @@ INFO, DEBUG, WARN   = _logger.info, _logger.debug, _logger.warn
 def refresh():
 	pass
 
-BALLS = 'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/gui/resources/icons/ball/%s.png'
-
 def qPlayList(junior=True):
 	WARN('qshot.programs.maya.playlist.qPlayList()')
 	if not p.mel.exists('qPlaylistWindow'):

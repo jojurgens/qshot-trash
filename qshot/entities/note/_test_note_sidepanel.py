@@ -1,4 +1,5 @@
 import datetime
+import qshot
 from qshot.qt import QtCore, QtGui,Qt
 
 PROJECT = {'code': u'knutsen',

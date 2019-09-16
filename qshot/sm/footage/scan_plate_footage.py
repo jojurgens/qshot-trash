@@ -11,10 +11,6 @@ startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 startup.startup()
 del(imp, startup)
 
-##print 'c', os.path.exists('c:/')
-##print 's', os.path.exists('s:/')
-if not os.path.exists('s:/'):
-	raise Exception('s:/ is missing')
 import qshot
 print 'Script:        ', __file__
 print 'Python version:', sys.version

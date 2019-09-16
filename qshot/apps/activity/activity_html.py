@@ -306,7 +306,7 @@ class ActivityEntry(object):
 		# not whatever is set on the record for `name` and `text`
 		# ----------------------------------------------------------------------
 		def ASSET_PUBLISHED(x):
-			x['typethumb'] = '<img src="file:///C:/qvisten_pipeline/qshot_testing/qshot_3_0_pyside2/icons/qshot/qpublish16.png">'
+			x['typethumb'] = '<img src="file:///%s/icons/qshot/qpublish16.png">' % qshot.ROOT.replace('\\', '/')
 			x['name'] = ('Published %s') % x['data']['step'].capitalize()
 			x['shotname---entity_name'] = '{path_base}/{filename}'.format(**x['data'])
 

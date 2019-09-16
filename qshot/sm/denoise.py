@@ -6,9 +6,6 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
-_QSCRIPTS =  r'S:\pipeline\qscripts\qScripts_beta\qscripts'
-sys.path.insert(0, _QSCRIPTS)
-sys.path.insert(1, _QSCRIPTS + r'\packages\qrender\qrender_2_3')
 import apps.qube as qb
 sys.path.pop(0)
 

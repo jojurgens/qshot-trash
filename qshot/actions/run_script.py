@@ -51,8 +51,7 @@ def knutsen_to_google(*x):
 
 def msproject_sync():
 	LOG.info('')
-	root = r'C:/qvisten_pipeline/qshot_testing/qshot-3/qshot/apps/ms_project_sync'
-	os.startfile(r'C:/qvisten_pipeline/qshot_testing/qshot-3/qshot/apps/ms_project_sync/MAIN.pyw')
+	os.startfile(qshot.ROOT + '/apps/ms_project_sync/MAIN.pyw')
 
 def run_jupyter():
 	LOG.info('')

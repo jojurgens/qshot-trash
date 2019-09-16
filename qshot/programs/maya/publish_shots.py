@@ -828,34 +828,6 @@ def seq_from_path(path=''):
 		showError('Path error', "Current file is not saved in a folder named 'anim' or 'light'.",
 		          ResolvePathError)
 
-
-##def batch_publish():
-##	def cachefile(seqname):
-##		files = Path(r"N:/knutsen/footage/%s/.config"%seqname).files('*.py')
-##		assert files == sorted(files)
-##		return files[-1]
-##
-##	# 'q001.0', 'q002.5',
-##	for seq in ('q005.0',):# 'q007.0', 'q010.0', 'q006.0', 'q015.5', 'q016.0', 'q016.5','q086.0'):
-##		cache = cachefile(seq)
-##		cutlist = _maya_cache_to_cutlist(cache)
-##		print '\n'.join(['%s - %s'%(cut.code, cut.sceneName) for cut in cutlist])
-##		cutlist2qshot = Cutlist_to_Qshot('knutsen', seq, cutlist, commit=True)
-##
-##		#for seq in ('q007.0', 'q010.0'):
-##		shots = cutlist2qshot.shots
-##		for name, (cut, shot) in shots.items():
-##			start, end = shot.cut_in, shot.cut_out
-##			seq = shot.seqname
-##			code = shot.code
-##			print
-##			for i in range(shot.edit_in, shot.edit_out+1):
-##				path = Path(r"N:\knutsen\editorial\animatic\{seq}\{seq}_{i:04d}.jpg".format(**locals()))
-##				dest = Path(r"N:\knutsen\footage\{seq}\shots\{code}\output_anim\v000\{code}_animatic.{i:05d}.jpg".format(**locals()))
-##				print name, path.exists(), path
-##				print name, dest, '\n'
-##				path.copy(dest)
-
 def mayaPublish():
 	"""
 	Helper function that handles the whole publishing process.

@@ -44,8 +44,6 @@ if 1:
 		text, data = [], []
 		if where:
 			text.append(where.replace('\n','<br>'))
-		#if when:
-		#	text.append('\nWhen:\n'+when)
 
 		env = qshot.get_environment()
 		text.append('<br><hr><br>')

@@ -703,31 +703,6 @@ if __name__=='__main__':
 		print(DD) # nah
 	except UnicodeEncodeError:
 		pass
-##
-##	try:
-##		repr(DD) # nah
-##	except UnicodeEncodeError:
-##		pass
-##
-##
-##	from qshot.lib.qpath import Path
-##	this = Path(__file__)
-##	here = this.parent
-##	for dir in (
-##		r'S:\pipeline\qscripts\qscripts_jj\qscripts\packages\qlib',
-##		r'S:\pipeline\qscripts\qscripts_jj\qscripts\packages\qshot\qshot_self.CONTROLLER\qshot\_dependencies',
-##		r'S:\pipeline\qscripts\qscripts_jj\qscripts\packages\qshot\qshot_self.CONTROLLER\qshot\qgrid\_dependencies',
-##		):
-##		if here==dir:
-##			continue
-##		this.copy(dir + '/dicts.py', overwrite=True)
-##
-##
-##
-##
-##
-
-
 
 	import doctest
 	doctest.testmod(verbose=True)

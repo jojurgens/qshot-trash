@@ -57,7 +57,6 @@ class PlayAudioButton(QtGui.QPushButton):
 			print 'ERROR: could not play:', source
 
 if __name__ == '__main__':
-
 	import sys
 	qapp = QtGui.QApplication(sys.argv)
 	qapp.setApplicationName('Phonon')

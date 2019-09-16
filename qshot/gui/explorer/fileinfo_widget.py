@@ -444,40 +444,6 @@ class InfoTreeWidget(QtGui.QTreeWidget):
 			self.scrollToItem(items[0])
 		self.blockSignals(False)
 
-class SvnTab(QtGui.QWidget):
-	_log = _loggers.getLogger(_LOGNAME+'.SvnTab')
-
-	def __init__(self, parent):
-		self._log.debug('')
-		super(SvnTab, self).__init__(parent)
-		self.main_layout = QtGui.QVBoxLayout(self)
-		self.setLayout(self.main_layout)
-
-		#self.treewidget = QtGui.QPlainTextEdit(self)
-
-		self.text = QtGui.QTextEdit(self)
-		self.text.setFont(QtGui.QFont('courier'))
-		self.text.setWordWrapMode(QtGui.QTextOption.NoWrap)
-		self.text.setTabStopWidth(30)
-
-		self.main_layout.addWidget(self.text)
-
-	def load(self, path):
-		self._log.debug(path)
-		try:
-			try:
-				import qsvn.svnlog2 as svnlog
-			except:
-				if r'S:\pipeline\qscripts\qscripts_current\qscripts\packages' not in sys.path:
-					sys.path.append(r'S:\pipeline\qscripts\qscripts_current\qscripts\packages')
-					import qsvn.svnlog2 as svnlog
-
-			log = svnlog.SvnLog()
-			log.read(path, 50)
-			text = log.html()
-			self.text.setHtml(text)
-		except Exception as err:
-			self.text.setHtml(repr(err))
 
 class CodePanel(QtGui.QWidget):
 	def buildWidget(self):
@@ -506,7 +472,6 @@ class CodePanel(QtGui.QWidget):
 		self.panel.editor.file.open(path)
 
 
-
 def mayaInfoWidget(path=''):
 	standalone = False
 	if not QtGui.QApplication.instance():
@@ -524,4 +489,4 @@ def mayaInfoWidget(path=''):
 	return widget
 
 if __name__=='__main__':
-	mayaInfoWidget(r"N:\kutoppen\footage\q012.0\anim\q012.0_anim.ma")
+	mayaInfoWidget(r"N:\knutsen2\footage\q012.0\anim\q012.0_anim.ma")
