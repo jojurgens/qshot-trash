@@ -88,6 +88,7 @@ class StatusApp(qshot.core.Application):
 	        ['Asset', 'knutsen2', 'Knutsen Assets', qicons.shotgun.Asset.QIcon],
 	        ['Shot',  'knutsen2', 'Knutsen Seqs', qicons.shotgun.Shot.QIcon],
 	        ['Shot',  'knerten5', 'Knerten Seqs', qicons.shotgun.Shot.QIcon],
+	        ['Shot',  'reven',    'Reven Seqs', qicons.shotgun.Shot.QIcon],
 	        ['Shot',  'kutoppen', 'Kutoppen Seqs', qicons.shotgun.Shot.QIcon],
 			['Shot',  'elias', 'Elias Seqs', qicons.shotgun.Shot.QIcon]
 		]
@@ -447,7 +448,7 @@ class SnapshotReader(Reader):
 
 		with sw.timer('SnapshotReader.load'):
 			if self._projectname=='elias':
-				cachepath = Path('N:/elias/.config/database_snapshots', snapshot_filename + '.pcl')
+				cachepath = Path(r'\\qfile01\qarchive02\elias\elias\.config\database_snapshots', snapshot_filename + '.pcl')
 			else:
 				cachepath = Path('N:/%s/.config/database_snapshots/weekly' % self._projectname,
 					             snapshot_filename + '.pcl')
