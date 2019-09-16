@@ -354,7 +354,7 @@ class StatusGrid(Controller):
 				elif status in (None,'-1', ''):
 					code = '%02d_00' % step_config[step]['weight']
 				else:
-##					if 'qshot-dev' in __file__:
+##					if qshot.DEV:
 ##						code = '%02d_%02d' % (step_config[step]['weight'],
 ##							                  status_config[status]['weight'])
 ##					else:

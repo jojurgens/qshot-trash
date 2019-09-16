@@ -763,7 +763,7 @@ def setup_restart_button(parent, APPX):
 		                    tip = 'Restart')
 	# BUG @93493 App.connect_signal not working here - wrong args passed to lambda
 	##APPX.connect_signal(button.clicked,
-	##                    lambda *x: APPX.restart(exit=True, pyw='qshot-dev' not in __file__))
+	##                    lambda *x: APPX.restart(exit=True, pyw=not qshot.DEV))
 	button.clicked.connect(lambda *x: APPX.restart(exit=True))
 	return button
 

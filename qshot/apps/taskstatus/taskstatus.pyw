@@ -10,8 +10,8 @@ if __name__=='__main__':
 	del(imp, startup)
 # ------------------------------------------------------------------------------
 
+import qshot
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
-from qshot import Path
 
 _splashscreen = None
 if __name__=='__main__':
@@ -20,7 +20,7 @@ if __name__=='__main__':
 	font.setPixelSize(12)
 	QtGui.qApp.setFont(font)
 	try:
-		_splash_pix = QtGui.QPixmap(Path(__file__).parent / 'splashscreen.png')
+		_splash_pix = QtGui.QPixmap(qshot.Path(__file__).parent / 'splashscreen.png')
 		_splashscreen = QtGui.QSplashScreen(_splash_pix)
 		_splashscreen.showMessage('Task Status', QtCore.Qt.AlignTop|QtCore.Qt.AlignRight,
 		                          QtCore.Qt.black)
@@ -33,11 +33,11 @@ import qshot.apps.taskstatus.gui as gui
 import qshot.qt.darkscheme as scheme
 
 if __name__=='__main__':
-	if 'qshot-dev' in __file__:
+	if qshot.DEV:
 		import qshot.loggers2
 		qshot.loggers2.addSocketHandler()
 		qshot.loggers2.setLevel(qshot.loggers2.DEBUG)
-	app = app.StatusApp(errorlogger='rollbar' if 'qshot-dev' not in __file__ else '')
+	app = app.StatusApp(errorlogger='rollbar' if not qshot.DEV else '')
 	window = app.build_gui()
 	app.gui.apply_dark_scheme()
 	_splashscreen.hide()

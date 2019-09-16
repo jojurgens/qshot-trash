@@ -37,7 +37,7 @@ class ToolBar(ToolBar):
 		self._qubeOnly.clicked.connect(self.signal_reload_grid)
 		layout.addWidget(self._qubeOnly)
 
-		if 'qshot-dev' in __file__:
+		if qshot.DEV:
 			debug.build_reload_button(self, layout)
 			debug.build_wing_button(self, layout)
 

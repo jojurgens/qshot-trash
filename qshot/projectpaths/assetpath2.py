@@ -81,7 +81,7 @@ def ap2_assetdir_from_entity(asset, step='', default_devfile=False,
 	tm = time.time()
 	if db:
 		asset = _resolve(asset)
-	##if 'qshot-dev' in __file__:
+	##if qshot.DEV:
 	##	qshot.PRINT((u'    Resolved db in %s sec: %s, %s/%i'
 	##                 % (round(time.time()-tm, 3), project['code'], asset['code'], asset['id'])))
 

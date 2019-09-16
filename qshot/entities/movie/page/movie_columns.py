@@ -51,7 +51,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('file_date',      'File Date',        'date',     False,   {}),
 		    #('date_exact',     'Exact File Date',  'date',     False,   {'hidden': True}),
 		    #('age',            '',                 '',         False,   {'hidden': True,
-		    #                                                             'private': 'qshot-dev' not in __file__}),
+		    #                                                             'private': not qshot.DEV}),
 
 		    ('created_by_str', 'Registered by',    'str',      False,   {'hidden': True,  'auditing':True}),
 			('created_at',     'Registered Date',  'date',     False,   {'hidden': False, 'auditing':True}),

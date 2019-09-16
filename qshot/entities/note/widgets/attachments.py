@@ -240,7 +240,7 @@ class ThumbnailButton(QtGui.QPushButton):
 		    .format(thumbnail_origin = attached[0]['thumbnail_origin'],
 		            _prettyDate = _prettyDate,
 		            age = age)
-		if 'qshot-dev' in __file__:
+		if qshot.DEV:
 			tooltip += '<br><pre>%s</pre>' % pprint.pformat(attached[0])
 
 		super(ThumbnailButton, self).setToolTip(tooltip)

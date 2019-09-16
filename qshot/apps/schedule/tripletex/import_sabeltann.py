@@ -27,7 +27,7 @@ def main(projectname, csv_path, entity_types=None, **kwargs):
 	                           **kwargs)
 
 	updates = trip.update_db_tasks('', 'sabeltann', reader.tasks,
-	                               commit = True, #'qshot-dev' not in __file__,
+	                               commit = True, #not qshot.DEV,
 	                               csv_path = reader._csv_path,
 	                               raw_input_= trip.RAW_INPUT,
 	                               preview = False,

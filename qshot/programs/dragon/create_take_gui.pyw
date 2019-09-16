@@ -378,8 +378,7 @@ class CreateTakeGui(QtGui.QMainWindow):
 		keyPress = QtCore.QEvent.KeyPress
 		if event.type() == QtCore.QEvent.KeyPress\
 		   and event.key() == Qt.Key_Enter\
-		   and ('qshot-dev' in __file__\
-				or 'q666.6' in takename):
+		   and (qshot.DEV or 'q666.6' in takename):
 			self.shoot()
 		elif event.modifiers() & Qt.ControlModifier:
 			if event.key()==Qt.Key_W:
@@ -739,8 +738,7 @@ class Form(QtCore.QObject, shotform._FormBase):
 		self.gui.cb_local_shoot.clicked[bool].connect(
 			self._on_localshoot_button_clicked) # 1.0.3
 
-		#if DEMO:
-		if 'qshot-dev' in __file__:
+		if qshot.DEV:
 			try:
 				from qshot.qt.phonon import Phonon
 				self.click = Click(self)
@@ -1019,7 +1017,7 @@ class Form(QtCore.QObject, shotform._FormBase):
 			self.gui.f_path.setText(paths_local['take_dir'])
 			self.gui.f_path_server.setText(paths_server['take_dir'])
 		except Exception as err:
-			if 'qshot-dev' in __file__:
+			if qshot.DEV:
 				err.message = err.__class__.__name__ + ': ' + err.message
 				raise CreateTakeError, err, sys.exc_info()[2]
 			else:
@@ -1363,7 +1361,7 @@ if __name__=='__main__':
 		                                'sizes': [64, 128, 240, 320, 512, 720]}}}
 	import qshot.programs.dragon.commands as take_commands
 	ARGS = {}
-	if 'qshot-dev' in __file__:
+	if qshot.DEV:
 		ARGS = take_commands.extract_args_from_shot(SHOT)
 	from qshot.qt.darkscheme import applyScheme
 

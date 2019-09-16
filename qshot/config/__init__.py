@@ -63,14 +63,11 @@ SHOW_GRID_FOCUS = False
 # debug and beta settings
 RAISE_ON_THUMBNAIL_FAIL = False
 database = 'mysql' # changed to sqlite when running unittests
-IS_DEV = 'qshot-dev' in __file__
-IS_BETA = 'qshot_beta' in __file__
-IS_MAYA = False
 
 # debug stuff
 DEMO = False
 GUI_DEBUG = False
-GUI_TIPS = IS_DEV
+GUI_TIPS = qshot.DEV
 
 ##LOCATE = False
 PRINT_TIMING = False
@@ -97,7 +94,6 @@ HIGHLIGHT_ACTIVE_CELL = False
 DESTROY_VLC = True
 # ------------------------------------------------------------------------------
 
-QSDEV = 'qshot-dev' in __file__
 JODEV = os.getenv('USER', os.getenv('USERNAME')).lower()=='jo'
 
 
@@ -147,7 +143,7 @@ debug = {
 }
 reload_dragon = debug['reload_dragon_create']
 
-if not IS_DEV and not IS_BETA:
+if not qshot.DEV:
 	for k in debug.keys():
 		debug[k] = False
 
@@ -257,14 +253,11 @@ SHOW_GRID_FOCUS = False
 # debug and beta settings
 RAISE_ON_THUMBNAIL_FAIL = False
 database = 'mysql' # changed to sqlite when running unittests
-IS_DEV = 'qshot-dev' in __file__
-IS_BETA = 'qshot_beta' in __file__
-IS_MAYA = False
 
 # debug stuff
 DEMO = False
 GUI_DEBUG = False
-GUI_TIPS = IS_DEV
+GUI_TIPS = qshot.DEV
 
 ##LOCATE = False
 PRINT_TIMING = False
@@ -291,7 +284,6 @@ BETA_DELAYED_THUMBNAIL_DECODE = False
 DESTROY_VLC = True
 # ------------------------------------------------------------------------------
 
-QSDEV = 'qshot-dev' in __file__
 JODEV = os.getenv('USER', os.getenv('USERNAME')).lower()=='jo'
 
 
@@ -341,7 +333,7 @@ debug = {
 }
 reload_dragon = debug['reload_dragon_create']
 
-if not IS_DEV and not IS_BETA:
+if not qshot.DEV:
 	for k in debug.keys():
 		debug[k] = False
 

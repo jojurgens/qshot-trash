@@ -192,7 +192,7 @@ def scan_takedir(takedata,
 		status = ['rdy','ip'][DATA['length_real'] > 0]
 		# this ALWAYS commits!
 		if status != TAKE.status:
-			if 'qshot-dev' in __file__:
+			if qshot.DEV:
 				take_commands.set_take_status(TAKE, status, shot=shot)
 			else:
 				try:
@@ -235,7 +235,7 @@ def scan_takedir(takedata,
 		if any([getattr(v, '__NEW__', False) for v in db_versions]):
 			print 'NEW VERSIONS', db_versions
 		if db_versions:
-			if 'qshot-dev' in __file__:
+			if qshot.DEV:
 				_create_shot_thumbnail(refresh_thumbnail, project, shot, TAKE,
 				                       db_versions, thumbnail_subprocess, st, vrb)
 			else:
@@ -454,7 +454,7 @@ def __qshot_30_set_take_status(TAKE, DATA, shot):
 		status = ['rdy','ip'][DATA['length_real'] > 0]
 
 		# this ALWAYS commits!
-		if IS_DEV:
+		if qshot.DEV:
 			take_commands.set_take_status(TAKE, status, shot=shot)
 		else:
 			try:
@@ -540,7 +540,7 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
 
 	"""
 
-	if 'qshot-dev' in __file__:
+	if qshot.DEV:
 		return read()
 	else:
 		try:

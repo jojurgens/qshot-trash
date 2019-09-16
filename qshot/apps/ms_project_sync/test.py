@@ -30,7 +30,6 @@ class Test_MsSyncApp(ms_app.MsSyncApp):
 		self.tasklist = Test_TaskList('Asset', 'elias', APPX=self, lazy=True)
 		self.tasklist.connect()
 
-		#if 'qshot-dev' in __file__:
 		self.tasklist.main()
 		self.tasklist.diff()
 		changes = [x for x in self.tasklist.changes]

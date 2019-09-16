@@ -43,7 +43,7 @@ def tripletex_sync(projectname):
 	_run(command, start=True)
 
 def knutsen_to_google(*x):
-	# C:/qvisten_pipeline/qshot-dev/qshot/apps/export_tasks/export_gspread.py
+	# C:/qvisten_pipeline/qshit-dev/qshot/apps/export_tasks/export_gspread.py
 	path = os.path.normpath('%s/apps/export_tasks/export_gspread.py' % qshot.ROOT)
 	command = ('%s %s' % (qshot._PYTHON, path))
 	LOG.info(command);

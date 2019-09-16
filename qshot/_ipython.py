@@ -305,8 +305,8 @@ def entitylist_html(self, header='', footer='',
 	return html
 ##		import qshot.lib.prettytable as prtable
 ##		headers = ["id", "code", "projectname"]
-##		if r'C:\qvisten_pipeline\qshot-dev\docs_api_build' not in sys.path:
-##			sys.path.append(r'C:\qvisten_pipeline\qshot-dev\docs_api_build')
+##		if r'C:\qvisten_pipeline\qshit-dev\docs_api_build' not in sys.path:
+##			sys.path.append(r'C:\qvisten_pipeline\qshit-dev\docs_api_build')
 ##		import tabulate
 ##		html = tabulate.tabulate([x.__dict__ for x in self], headers)
 ##		return html

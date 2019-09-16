@@ -17,7 +17,8 @@ if __name__=='__main__':
 	                               add_stdout_handler=True,
 	                               format_template='%(levelname)6s: %(funcName)s: %(message)s')
 
-	if 'qshot-dev' in __file__:
+	import qshot
+	if qshot.DEV:
 		try:
 			import qshot.lib.debug as debug
 			debug.wing()

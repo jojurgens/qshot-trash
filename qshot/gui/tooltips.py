@@ -1,4 +1,4 @@
-_DEV = '/qshot/qshot/' not in __file__.replace('\\','/')
+_DEV = 'qshot-dev' in __file__ # ok
 
 #--------------------------------------------------
 take_beyond_compare = """
@@ -179,7 +179,7 @@ Play the selected shot together with the shots before and after"""[1:]
 shot_export_mov_selected = """
 Export all selected shots to Quicktime. Conversion will be run though Qube,
 and the Quicktimes will be saved to the Editorial folder."""[1:]
-if 'qshot-dev' in __file__:
+if _DEV:
 	shot_export_mov_selected += """
 
 shot_actions.batchExportMoviesWindow >

@@ -654,7 +654,7 @@ class Entity(_basebase):
 		if thm:
 			return thm['thumbnail_path']
 		else:
-			return "C:/qvisten_pipeline/qshot-dev/icons/gui/transparent.png"
+			return "C:/qvisten_pipeline/qshot/icons/gui/transparent.png"
 		return ''
 
 class _List_BaseClass(object):

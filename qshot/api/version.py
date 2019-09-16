@@ -65,7 +65,7 @@ def sort_by_step(versions, master_only=False):
 def duplicate_version(version, shot, commit=True):
 	"""
 	Duplicate of `api.duplicate.duplicate_version` and `api.version.duplicate_version`
-	This function is used by *C:\qvisten_pipeline\qshot-dev\qshot\editorial\modify_shots.py*.
+	This function is used by *C:\qvisten_pipeline\qshit-dev\qshot\editorial\modify_shots.py*.
 	It will be deprecated. With vengeance.
 	"""
 	from qshot.api._base import resolve

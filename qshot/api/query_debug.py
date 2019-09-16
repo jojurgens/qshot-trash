@@ -188,7 +188,7 @@ def validate_project_argument(project, entity_type, query_name, CLS):
                               ):
 		if qshot.debug.EXCEPTIONS['api']:
 			raise RuntimeError('project is None')
-		##if 'qshot-dev' in __file__:
+		##if qshot.DEV in __file__:
 		##	raise qshot.exc.QueryRefactorError('project is None')
 		##else:
 		##if qshot.debug.WARNINGS['api']:

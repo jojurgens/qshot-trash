@@ -215,7 +215,7 @@ class FinishShoot(object):
 		self.callback = callback
 		self.error_callback = error_callback
 		self.widget = widget
-		self._SHOW_MESSAGES = True#'qshot-dev' not in __file__
+		self._SHOW_MESSAGES = True#not qshot.DEV
 		self.message = ''
 		self.saved = None
 
@@ -250,10 +250,10 @@ class FinishShoot(object):
 		self.set_take_status()
 
 		# do qube
-		if self._SHOW_MESSAGES:# and 'qshot-dev' not in __file__:
+		if self._SHOW_MESSAGES:# and not qshot.DEV:
 			self._show_note_dialog()
 			self.widget.setCursor(Qt.BusyCursor)
-		SUBMIT_DENOISE = True#'qshot-dev' not in __file__
+		SUBMIT_DENOISE = True#not qshot.DEV
 		if SUBMIT_DENOISE:
 			self.submit_denoise()
 

@@ -5,7 +5,7 @@ __version__ = '3.0-beta50e'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta49b'
 __previous_version__ = '3.0-beta42c'
-if 'qshot-dev' in __file__:
+if 'qshot-dev' in __file__: # ok
 	__version__ += '-dev'
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
@@ -23,7 +23,7 @@ if not any([x in _hostapp for x in ('python','wing')]):
 del _hostapp
 
 __qscripts_version__ = 'release'
-if 'qshot-dev' in __file__.lower():
+if 'qshot-dev' in __file__.lower(): # ok
 	__qscripts_version__ = 'dev'
 
 # =============================================================================

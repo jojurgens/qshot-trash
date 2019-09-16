@@ -94,7 +94,7 @@ class Menu(object):
 		ac.setDisabled(True)
 		self.menu.addSeparator()
 
-		if 'qshot-dev' in __file__:
+		if qshot.DEV:
 			self.doAddShit(self.menu, contents)
 		else:
 			try:
@@ -150,7 +150,7 @@ class StandaloneMenu(QtGui.QMenu, Menu):
 ##			systray_icon = icons.qvistenBlue
 ##		elif 'beta' in __file__:
 ##			self.icon = icons.qvistenYellow
-##		elif 'qshot-dev' in __file__:
+##		elif qshot.DEV:
 ##			self.icon = icons.qvistenRed
 ##		else:
 ##			self.icon = icons.qvistenGreen
@@ -222,12 +222,10 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 	def getIcon(self, die=False):
 		if die:
 			return qicons.qvistenIcons.qvisten_bw
-		if 'qshot-dev' in __file__.lower():
+		if 'qshot-dev' in __file__.lower(): # ok
 			systray_icon = qicons.qvistenIcons.qvistenBlue
 		elif 'beta' in __file__:
 			systray_icon = qicons.qvistenIcons.qvistenYellow
-		elif 'qshot-dev' in __file__:
-			systray_icon = qicons.qvistenIcons.qvistenRed
 		else:
 			systray_icon = qicons.qvistenIcons.qvistenGreen
 		# Always show blue while we test this

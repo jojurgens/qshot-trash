@@ -16,7 +16,7 @@ grid_save_refactor = True
 - in both Qshot 2 and 3. We're collecting all the different functionality in
 one script, to try to make sense of them and reduce everything down to  ONE method."""
 
-show_eventlog = 'qshot-dev' in __file__
+show_eventlog = _qshot.DEV
 task_datefilters = False
 
 PLAYLISTS = _qshot.USERNAME == 'jso'

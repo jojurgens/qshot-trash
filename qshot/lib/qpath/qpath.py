@@ -1196,7 +1196,7 @@ class _OrendorffPath(PathStr):
 		'''
 		# TODO: maybe option to skip mkdir and test. Or just use rename
 		destination = destination_dir + '/' + self.name
-		if 'qshot-dev' in __file__:
+		if qshot.DEV:
 			destination = self.__class__(destination)
 			if destination.name == self.name and destination.isdir():
 				raise Exception("Cannot copy a file into a folder with the same name as the file itself. Use 'Path.copy()' to do this.")
@@ -1506,7 +1506,7 @@ class _FileOperations(object):
 		'''Same as `copy``, except it takes the target directory as argument;
 		excluding the file name.'''
 		destination = destination_dir + '/' + self.name
-		if 'qshot-dev' in __file__:
+		if qshot.DEV:
 			if destination_dir.name == self.name and '.' in self.name and self.isfile():
 				raise Exception("Cannot copy a file into a folder with the same name as the file itself. Use 'Path.copy()' to do this.")
 

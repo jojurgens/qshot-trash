@@ -741,7 +741,7 @@ class ComboDelegate(BaseDelegate):
 
 		self.parent().DELEGATE_WITH_EDITOR = None
 		message = "Added new %s: '%s" % (self.whatsThisThing, text)
-		if CONFIG.IS_DEV:
+		if qshot.DEV:
 			message += ' (CompleterDelegate.onUnknownEntered)'
 
 		show_message(self.parent(), message)

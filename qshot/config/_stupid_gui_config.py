@@ -33,7 +33,7 @@ default_page_config = {
 ##    'has_retire': ['Asset', 'Shot', 'Version', 'Task','Take'],
 ##    # 'has_editMenu': ['Shot'],
 ##}
-##if 'qshot-dev' in __file__:
+##if qsot.DEV:
 ##	pages['has_retire'].append('Sequence')
 
 

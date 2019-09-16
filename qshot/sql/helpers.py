@@ -558,7 +558,7 @@ def _execute_query_with_print():
 	_DO_EXECUTE_ORIG = DefaultDialect.do_execute
 	_DO_EXECUTE_MANY_ORIG = DefaultDialect.do_executemany
 	ECHO = True
-	QUERIES = (None, [])['qshot-dev' in __file__]
+	QUERIES = (None, [])[qshot.DEV]
 	QUERY_CALLBACK = None
 
 	def do_execute(self, cursor, statement, parameters, context=None):

@@ -165,7 +165,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.fileList.pageGrid.signal_doubleClick.connect(self._onFileListDoubleClick)
 		layout.addWidget(self.fileList.widget)
 
-		if 'qshot-dev' in __file__:
+		if qshot.DEV:
 			self.contextLabel = qtw.EllideLabel(self)
 			self.contextLabel.setText('Context:')
 			self.contextLabel.setMaximumHeight(20)
@@ -203,7 +203,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		self._toolBar.signal_command.connect(lambda x: toolbarCommand(x))
 
-		if 'qshot-dev' in __file__ and hasattr(self.fileList.toolBar, 'debugButton'):
+		if qshot.DEV and hasattr(self.fileList.toolBar, 'debugButton'):
 			self._debugMenu = toolbar.DebugMenu(self)
 			self._debugMenu.signal_command.connect(
 				lambda *x: self.appx.execute_command(*x))
@@ -347,7 +347,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self._log.debug('')
 
 	def _onContextChanged(self):
-		if 'qshot-dev' in __file__ and self.ctx and self.ctx.filepath:
+		if qshot.DEV and self.ctx and self.ctx.filepath:
 			import qshot.context
 			tm = time.time()
 			context = qshot.context.context_from_path(self.ctx.filepath)

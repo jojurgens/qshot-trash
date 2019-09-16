@@ -628,7 +628,7 @@ def assetdir(project, asset, step='', db=True):
 	"""
 	tm = time.time()
 	project, asset = _resolve(project, asset)
-	##if 'qshot-dev' in __file__:
+	##if qshot.DEV:
 	##	qshot.PRINT((u'Resolved in %s sec: %s, %s/%i'
 	##	             % (round(time.time()-tm, 3), project['code'], asset['code'], asset['id'])),
 	##              'Resolved in %s sec' % % (round(time.time()-tm, 3))

@@ -21,7 +21,7 @@ SEC_PER_DAY = {'layout': 40,
                'knerten4': 5
                }
 CSV_DIR       = 'S:/Schedule'
-RAW_INPUT     = 'qshot-dev' not in __file__
+RAW_INPUT     = not qshot.DEV
 ROUND = 2
 IGNORE = [
     ['Frode Mohrsen','2016-01-21'],

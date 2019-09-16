@@ -48,7 +48,7 @@ class AdressBar(QtGui.QToolBar):
 
 		self.adress_field = QtGui.QLineEdit(self)
 		self.adress_field.setMinimumWidth(180)
-		if CONFIG.IS_DEV:
+		if qshot.DEV:
 			self.setToolTip('fd489')
 		else:
 			self.setToolTip('Open curent root folder')
@@ -489,7 +489,7 @@ class ToolBar(QtGui.QToolBar):
 		else:
 			#self.adress_field.setText(r'N:\pelle2\footage')
 			self.adress_field.setMinimumWidth(180)
-			if CONFIG.IS_DEV:
+			if qshot.DEV:
 				self.setToolTip('%s - %s' % (self.__class__.__name__, __file__.split('qshot')[-1]))
 			self.addWidget(self.adress_field)
 

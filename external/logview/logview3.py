@@ -284,7 +284,7 @@ class MainWindow(logview.MainWindow):
 ##				with open(record.pathname_full,'r') as f:
 ##					self.editor.setPlainText(f.read())
 
-# pyqode may need this change in C:\qvisten_pipeline\qshot-dev\external\pyqode.core\pyqode\core\managers\file.py
+# pyqode may need this change in C:\qvisten_pipeline\qshit-dev\external\pyqode.core\pyqode\core\managers\file.py
 
 
 ##    def open(self, path, encoding=None, use_cached_encoding=True):

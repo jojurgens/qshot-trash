@@ -203,7 +203,7 @@ class ViewMenu(_BaseMenu):
 		self.addSeparator()
 
 		# BUG #37371 Task display options are broken (show_all_tasks etc)
-		if 'qshot-dev' in __file__:
+		if qshot.DEV:
 			if hasattr(self.appGrid, 'global_config'):
 				menu = DebugMenu(self, self.appGrid.global_config.savedQsettings['qgrid'])
 				menu.setTitle('Thumbnail Debug')

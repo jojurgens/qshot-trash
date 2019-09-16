@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 import sys
-from qshot import odict
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.qthelpers as qth
@@ -11,7 +11,7 @@ import qshot.lib.debug
 from actions import _ACTIONS, _tooltip
 from constants import HOOKS
 
-MAYA = 'maya' in sys.executable.lower() or 'qshot-dev' in __file__
+MAYA = 'maya' in sys.executable.lower() or qshot.DEV
 
 
 class ToolBar(QtGui.QToolBar):
@@ -42,7 +42,7 @@ class ToolBar(QtGui.QToolBar):
 			maya_impr = qicons.qshot.maya3_import
 			maya_refr = qicons.qshot.maya3_reference
 		#------------------------------------------------
-		actions = self._actions = odict()
+		actions = self._actions = qshot.odict()
 
 		actions['open_parent'] = \
 			qth.makeAction(self, 'Folder',

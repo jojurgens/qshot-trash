@@ -194,7 +194,7 @@ class Details(QtGui.QWidget):
 
 		self.gui.f_id.setVisible(False)# qshot.DEV)
 		if hasattr(self.gui, 'f_sm_breakdown_status'):
-			self.gui.f_sm_breakdown_status.setVisible(CONFIG.IS_DEV)
+			self.gui.f_sm_breakdown_status.setVisible(qshot.DEV)
 		self.gui.f_id.setMinimumWidth(80)
 		self.gui.puppet_combo.view().setMinimumWidth(120)
 
@@ -963,7 +963,7 @@ class _FormBase(object):
 
 
 	def show_message(self, lines, timeout=1000, force=False):
-		if 'qshot-dev' not in __file__:
+		if not qshot.DEV:
 			return
 		# DEPRECATE OR MOVE
 		from qshot.qt.gpl.message import PopupMessageWidget
@@ -1195,7 +1195,7 @@ class Form(_FormBase):
 				    lambda *x: shat.copyPasteAssets(self.daddy.PANELS, contr, 'copy_assets'))
 				paste.clicked.connect(
 				    partial(shat.copyPasteAssets, self.daddy.PANELS, contr, 'paste_'+typ))
-				if 'qshot-dev' in __file__:
+				if qshot.DEV:
 					copy.setToolTip(copy.toolTip()+'\ncopy_assets/paste_'+typ)
 
 	# obfuscate fails here

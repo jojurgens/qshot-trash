@@ -192,7 +192,7 @@ def _set_status_and_shootdates(TAKE, shot, DATA, filecount):
 		status = ['rdy','ip'][filecount > 0]
 		# this ALWAYS commits!
 		if status != TAKE.status: # 2.3.7
-			if 'qshot-dev' in __file__:
+			if qshot.DEV:
 				take_commands.set_take_status(TAKE, status, shot=shot)
 			else:
 				try:
@@ -610,7 +610,7 @@ def _create_thumbnail(project, TAKE, db_versions, refresh,
 
 if __name__=='__main__':
 	print '\n%s\n' % ' '.join(['"%s"' % x for x in sys.argv])
-	if 'qshot-dev' in __file__:
+	if qshot.DEV:
 		import qshot.lib.debug
 		qshot.lib.debug.wing()
 	what, projectname, shots, takes, uuid = sys.argv[1:]

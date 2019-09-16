@@ -459,7 +459,7 @@ class QLaunch(_base):
 		self.raise_()
 		self.setFocus()
 
-	if 'qshot-dev' in __file__:
+	if qshot.DEV:
 		def closeEvent(self, e):
 			self.showMinimized()
 			e.ignore()
@@ -565,8 +565,9 @@ def main(cx_freeze=False):
 	import sys
 	qapp = QtGui.QApplication(sys.argv)
 	window = QLaunch(cx_freeze=cx_freeze)
-	if 'qshot-devs' in __file__:
-		window.setWindowFlags(QtCore.Qt.Window | QtCore.Qt.WindowTitleHint | QtCore.Qt.CustomizeWindowHint)
+	if qshot.DEV:
+		# Hide minimize/close buttons
+		window.setWindowFlags(QtCore.Qt.Window | QtCore.Qt.WindowTitleHint)
 	window.show()
 	LOG.info('Loaded QLaunch in {0:.2f} seconds'.format(time.time()-TM))
 	qapp.exec_()

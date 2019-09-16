@@ -1,6 +1,6 @@
 from __future__ import print_function
 import sys
-sys.path.append(r'c:\qvisten_pipeline\qshot-dev')
+sys.path.append(r'c:\qvisten_pipeline\qshit-dev')
 from qshot.entities.task.task_dependencies import parent_task, STEPS
 import app as _app
 import sync

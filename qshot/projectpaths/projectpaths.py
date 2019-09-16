@@ -101,7 +101,7 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 		self.seqname =  seqname
 		self.shotname = shotname
 		self.step = step
-		if 'qshot-dev' not in __file__:
+		if not qshot.DEV:
 			self.assetname = assetname
 			self.size = size
 			self.asset_type = ''
@@ -164,7 +164,7 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 		kwargs.update(locals())
 
 # remove 2016-01-09
-##		if 'qshot-dev' not in __file__:
+##		if not qshot.DEV:
 ##			# huh? guess this is because these args are being deprecated
 ##			self.assetname = assetname
 ##			self.size = size
@@ -263,7 +263,7 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 				raise qshot.exc.ArgumentError('Missing required data: '+', '.join(errors))
 
 
-			if 'qshot-dev' in __file__:
+			if qshot.DEV:
 				path = template_path.replace('SEQ',     replace_strings['seqname']   or 'SEQ')\
 				                    .replace('SHOT',    replace_strings['shotname']  or 'SHOT')\
 				                    .replace('STEP',    replace_strings['step']      or 'STEP')
@@ -298,7 +298,7 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 	                        version='', size='', **discard):
 		'''Get stuff to insert in path string. If seqname, shotname arent't passed
 		to this method, use whatever was passed to __init__'''
-		if 'qshot-dev' in __file__:
+		if qshot.DEV:
 			values = sdict(
 				seqname   = seqname    or self.seqname,
 				shotname  = shotname   or self.shotname,

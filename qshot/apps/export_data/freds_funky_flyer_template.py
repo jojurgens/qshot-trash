@@ -164,7 +164,7 @@ ASSET_COLUMN = """
 ##                               ASSETS = ASSET_COLUMN.format(ASSETS=assets)))
 ##html.append(FOOTER)
 ##
-##with open(r'C:\qvisten_pipeline\qshot-dev\qshot\apps\export_data\fred_app.html', 'w') as f:
+##with open(r'C:\qvisten_pipeline\qshit-dev\qshot\apps\export_data\fred_app.html', 'w') as f:
 ##    f.write('\n'.join(html))
 ##
 ##print(133)

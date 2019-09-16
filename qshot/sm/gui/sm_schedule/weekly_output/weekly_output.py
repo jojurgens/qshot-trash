@@ -62,7 +62,7 @@ def main():
 	sep = '\n                    '
 	html = template.replace('FINISHED',    sep.join(text_finished))\
 		           .replace('IN_PROGRESS', sep.join(text_in_progress))
-	if 'qshot-dev' in __file__:
+	if qshot.DEV:
 		html = html.replace('HERE', 'file:///C:/qvisten_pipeline/qshot-dev/qshot/apps/sm_schedule/weekly_output/')
 	else:
 		html = html.replace('HERE', 'file:///C:/qvisten_pipeline/qshot/qshot/apps/sm_schedule/weekly_output/')

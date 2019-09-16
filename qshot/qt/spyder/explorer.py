@@ -1219,7 +1219,7 @@ class ExplorerTreeWidget(DirView):
 		self.on_selection_changed.emit(paths)
 		super(ExplorerTreeWidget, self).selectionChanged(selection_old, selection_new)
 
-		if 'qshot-dev' in __file__ and paths:
+		if qshot.DEV and paths:
 			import qshot
 			appi = qshot.core.get_app_from_parent(self)
 			# cheap debug hack boom

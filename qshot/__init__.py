@@ -338,7 +338,7 @@ def storage(what=''):
 
 
 def PRINT(text, error_text='', flush=False, what='', dev=False):
-	if dev and 'qshot-dev' not in __file__:
+	if dev and not DEV:
 		return
 	if what:
 		what # breakpoint 2018-04-03

@@ -333,7 +333,7 @@ class Application(object):
 			raise RuntimeError("Unknown operation: '%s'" % operation)
 
 	def _execute_with_catch(self, func, *args, **kwargs):
-		if 'qshot-dev' in __file__:
+		if 'qshot-dev' in __file__: # ok
 			func(*args, **kwargs)
 		else:
 			try:

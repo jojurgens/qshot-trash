@@ -175,7 +175,7 @@ def execute(statement,
 	 """
 	# todo: Do we need to support precommit with existing connections?
 	# todo: Passing connection not working, we dont get cursor
-	# test with c:\qvisten_pipeline\qshot-dev\qshot\sql\_maintenance\maintenance_2_6_x.py
+	# test with c:\qvisten_pipeline\qshit-dev\qshot\sql\_maintenance\maintenance_2_6_x.py
 	reuse_connection = connection is not None
 	def EXECUTE(cursor, x):
 		tm = time.time()

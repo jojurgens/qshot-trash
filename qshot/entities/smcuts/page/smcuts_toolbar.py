@@ -35,7 +35,7 @@ class ToolBar(tb3.ToolBar):
 
 		bts = self.buttons
 		tip = 'Export individual audio files for each shot'
-		if 'qshot-dev' in __file__:
+		if qshot.DEV:
 			tip += ('<pre>\nqshot.programs.dragon.actions.ExportAudio > CommandThread >'
 			        '\nqshot.programs.dragon.sm_export_audio.main()</pre>')
 		bts['export_audio']   = button(self, 'Export Audio',
@@ -43,7 +43,7 @@ class ToolBar(tb3.ToolBar):
 		                               tip, self)
 
 		tip = 'Create DragonFrame X-Sheet takes for current sequence'
-		if 'qshot-dev' in __file__:
+		if qshot.DEV:
 			tip += ('<pre>\nqshot.programs.dragon.actions.CreateXsheet >'
 			        '\nqshot.programs.dragon.commands.create_xsheets()</pre>')
 

@@ -78,7 +78,7 @@ def refresh_takes(projectname, in_progress=True, ignore_task_status=False, **kwa
 				                  thumbnail_subprocess = False,
 				                  housekeeping = True)
 
-			if 'qshot-dev' in __file__:
+			if qshot.DEV:
 				do_it()
 			else:
 				try:

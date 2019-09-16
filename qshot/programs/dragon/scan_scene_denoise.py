@@ -17,6 +17,7 @@ if not os.path.exists('s:/'):
 	raise Exception('s is missing')
 # ------------------------------------------------------------------------------
 
+import qshot
 import qshot.config as CONFIG
 from qshot.config import drives
 from qshot import Path
@@ -132,7 +133,7 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	if TAKE.status in (None,'','wtg','rdy','Planned'):
 		status = ['rdy','ip'][DATA['length_real'] > 0]
 		# this ALWAYS commits!
-		if 'qshot-dev' in __file__:
+		if qshot.DEV:
 			take_commands.set_take_status(TAKE, status, shot=shot)
 		else:
 			try:
@@ -289,7 +290,7 @@ def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
 
 	"""
 
-	if 'qshot-dev' in __file__:
+	if qshot.DEV:
 		return read()
 	else:
 		try:

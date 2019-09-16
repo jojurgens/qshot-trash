@@ -8,8 +8,8 @@
     git.exe clone --progress -v "https://github.com/postrational/rest_api_demo"
     conda create --name qshot_rest  python=2.7
     activate qshot_rest
-    pip install -r C:\qvisten_pipeline\qshot-dev\examples\swagger\requirements.txt
-    python C:\qvisten_pipeline\qshot-dev\examples\swagger\app.py
+    pip install -r C:\qvisten_pipeline\qshit-dev\examples\swagger\requirements.txt
+    python C:\qvisten_pipeline\qshit-dev\examples\swagger\app.py
 
 """
 

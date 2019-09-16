@@ -16,7 +16,7 @@ class QshotApp(qshot.core.Application):
 
 	# @app-id-mess:
 	# Refactoring to use _app_id_2018 (temporary name, of course)
-	# See C:\qvisten_pipeline\qshot-dev\qshot\apps\published\test_gridConfig.py
+	# See C:\qvisten_pipeline\qshit-dev\qshot\apps\published\test_gridConfig.py
 	_app_id_2018 = ['Qshot', qshot.__id2__]
 
 	_beta = {

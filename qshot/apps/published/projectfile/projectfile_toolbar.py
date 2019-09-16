@@ -16,7 +16,7 @@ class ToolBar(ToolBar):
 	def _addToolBarItems(self):
 		lay = self.mainLayout
 		lay.setContentsMargins(0,0,0,0)
-##		if 'qshot-dev' in __file__:
+##		if 'qshit-dev' in __file__:
 ##			self.searchLine = FunkyLineEdit(self)
 ##			self.searchLine.setDelay(0.1)
 ##			self.searchLine.setPlaceholderText('')
@@ -52,7 +52,7 @@ class ToolBar(ToolBar):
 ##			self.combo.currentIndexChanged.connect(lambda *x: self.filters_changed.emit({}))
 ##			self.combo.hide()
 
-		if 'qshot-dev2' in __file__:
+		if qshot.DEV:
 			self.reloadButton = qshot.lib.debug.build_reload_button(self)
 			lay.addWidget(self.reloadButton)
 

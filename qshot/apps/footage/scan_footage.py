@@ -91,7 +91,6 @@ class Window(QtGui.QDialog):
 		                                 QtGui.QSizePolicy.Expanding)
 
 		self.horLayout.addWidget(self.processWidget)
-		##if 'qshot-dev' in __file__:
 		if len(sys.argv) > 1:
 			text = ' '.join(sys.argv)
 		else:

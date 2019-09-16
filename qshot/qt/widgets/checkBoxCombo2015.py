@@ -106,7 +106,7 @@ class CheckBoxCombo(QComboBox):
 		_LOG.nag('')
 		self.DICT = self.__dict__
 
-		if 'qshot-dev' in __file__:
+		if qshot.DEV:
 			self.setStyleSheet('border: 1px solid #ffff00;')
 
 		# Don't animate combo dropdown

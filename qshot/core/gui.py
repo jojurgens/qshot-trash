@@ -184,7 +184,7 @@ class Gui(object):
 		if not message:
 			# just keep popup hidden
 			return None
-		if dev and 'qshot-dev' not in __file__:
+		if dev and not qshot.DEV:
 			return # huh?
 
 		if timeout<100:

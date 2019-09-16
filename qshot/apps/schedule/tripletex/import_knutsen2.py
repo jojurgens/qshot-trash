@@ -36,7 +36,7 @@ def main(projectname, csv_path, entity_types=None, **kwargs):
 	reader = TruckerTexasKnutsen('knutsen2', path=csv_path, **kwargs)
 
 	updates = trip.update_db_tasks('', 'knutsen2', reader.tasks,
-	                               commit = True, #'qshot-dev' not in __file__,
+	                               commit = True, #not qshot.DEV,
 	                               csv_path = reader._csv_path,
 	                               raw_input_= trip.RAW_INPUT,
 	                               preview = False,

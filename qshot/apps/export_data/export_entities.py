@@ -5,9 +5,10 @@ import time
 import sys
 sys.path.append(r'C:\qvisten_pipeline\qshot_testing\qshot-3')
 
+import qshot
 from qshot import Path, api
 from qshot.sql.model import Asset, Shot, Task, TABLES
-ASSERTS = 'qshot-dev' in __file__
+ASSERTS = qshot.DEV
 
 DEFAULT_SAVEDIR = r'c:\qvisten_pipeline\qshot_dump'
 DEFAULT_FILENAME = '%s_%s'
