@@ -250,7 +250,7 @@ class SearchShotFolder(object):
 			LOG.debug('Renderdir: %s' % self.renderdir)
 			return self.renderdir
 		else:
-			if self.shot.path_root:
+			if getattr(self.shot, 'path_root', None):
 				# TODO: Should we have an option to set the root directly on shots?
 				# Only in use on knerten, but expected by shot_menu.setup_path_actions
 				LOG.critical('NotImplementedError: Shot.path_root') # breakpoint 2015-12
