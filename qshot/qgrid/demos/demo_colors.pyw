@@ -10,7 +10,7 @@ if os.name=='posix':
 	sys.path.append('/home/joju/Documents/qscripts_jj/qscripts/')
 	sys.path.append('/home/joju/Documents/qscripts_jj/qscripts/packages/')
 	sys.path.append('/home/joju/Documents/qscripts_jj/qscripts/packages/qpath/')
-	sys.path.append('/home/joju/Documents/qscripts_jj/qscripts/packages/qshot/qshot_1_5_3/')
+	sys.path.append('/home/joju/Documents/qscripts_jj/qscripts/packages/qshit/qshit_1_5_3/')
 else:
 	here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(__file__))))
 	for i, p in enumerate(sys.path):

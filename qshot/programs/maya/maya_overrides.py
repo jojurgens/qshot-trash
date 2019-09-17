@@ -101,7 +101,6 @@ def qshotDrop(mimedata):
 						                 '-namespace "{namespace}"'
 						                 '-options "{options}"'
 						                 '"{path}"').format(**entry))
-						#"C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_1/qshot/lib/_kube.ma";
 						#prinxt "pc.createReference('{path}', namespace={namespace}')".format(**entry)
 						#pc.createReference(entry['path'], namespace=entry['namespace'])
 
@@ -115,12 +114,6 @@ def qshotDrop(mimedata):
 
 						commands.append(('file -f -options "{options}" '
 						                 '-typ "{fileType}" -o "{path}"').format(**entry))
-
-##						# "C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_1/qshot/lib/_kube.ma";
-##						#addRecentFile("C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_1/qshot/lib/_kube.ma", "mayaAscii");
-##						1
-##					else:
-##						file -import -type "mayaAscii" -ra true -rdn -mergeNamespacesOnClash false -namespace "_kube" -options "v=0"  -pr -loadReferenceDepth "all" "C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_1/qshot/lib/_kube.ma";
 
 			print '-'*80
 			print '\n'.join(commands)
