@@ -44,6 +44,7 @@ class SideBar(sidebar.SideBar):
 		pageConf['stopMotion'] = pageConf['project']['technique'] == 'Stop Motion'
 
 		bx18 = odict()
+
 		bx18['seqlist'] = {
 		    'boxClass': sidebar_seqlist.Box_SeqList,
 		    'boxTitle': 'Sequence'}
@@ -59,10 +60,10 @@ class SideBar(sidebar.SideBar):
 			    'boxClass': Box_ShotData,
 			    'boxTitle': 'Shot Data'}
 
-		if dconf.show_render_page.getbool(self.config_page['project']['id']):
-			bx18['qube']= {
-			    'boxClass': Box_Qube,
-			    'boxTitle': 'Qube'}
+##		if dconf.show_render_page.getbool(self.config_page['project']['id']):
+##			bx18['qube']= {
+##			    'boxClass': Box_Qube,
+##			    'boxTitle': 'Qube'}
 
 		bx18['version_date']= {
 		    'boxClass': sidebar_datebox.ShotVersionDateBox,
