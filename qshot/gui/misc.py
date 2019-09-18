@@ -106,9 +106,6 @@ class ConfigMenu(QtGui.QMenu):
 		qth.makeAction(schedule, 'Tripletex Sync (Knutsen)',
 		               lambda *x: acrun.tripletex_sync('knutsen2'),
 		               icon=qicons.logos.tripletex_16)
-		qth.makeAction(schedule, 'Tripletex Sync (Reven)',
-		               lambda *x: acrun.tripletex_sync('reven'),
-		               icon=qicons.logos.tripletex_16)
 		qth.makeAction(schedule, 'Tripletex Sync (Sabeltann)',
 		               lambda *x: acrun.tripletex_sync('sabeltann'),
 		               icon=qicons.logos.tripletex_16)

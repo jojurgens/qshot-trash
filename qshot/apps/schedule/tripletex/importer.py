@@ -78,8 +78,7 @@ DEFAULT_STEPS = ['anim','light','comp']
 HOURS_DAY     = 7.5
 SEC_PER_DAY = {'layout': 40,
                'anim': 5.3,
-               'knerten4': 5,
-               'reven': 4
+               'knerten4': 5
                }
 CSV_DIR       = 'S:/Schedule'
 RAW_INPUT     = True
@@ -1770,7 +1769,7 @@ if __name__=='__main__':
 	if len(sys.argv)==2:
 		PROJECTNAME = sys.argv[1]
 	else:
-		PROJECTNAME = 'reven'
+		PROJECTNAME = 'knerten5'
 	import time
 	if os.getenv("USERNAME") == 'jo':
 		main(PROJECTNAME, '%s/tripletex_%s.csv' % (CSV_DIR, PROJECTNAME))
