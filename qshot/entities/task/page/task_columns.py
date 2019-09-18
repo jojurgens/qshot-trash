@@ -320,7 +320,10 @@ class TaskLinkColumn(entity_columns.EntityTypeColumn):
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		code = rowDataX['code'].split(':')[0]
-		code = code.replace('_'+rowDataX['step'], '') # this won't work with custom task names in the future!
+		code = code.split('_')
+		if ':' in code[-1]:
+			code[-1] = code[-1]
+		code = '_'.join(code[:-1])
 
 		if not code:
 			entry = self._empty
