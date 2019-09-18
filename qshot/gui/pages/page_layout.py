@@ -16,7 +16,6 @@ from qshot.qt.widgets.stateful import StatefulSplitter
 from qshot.qt.widgets.stateful2 import StatefulTabWidget
 
 _LOGNAME = getLogName(__file__)
-DEPRECATE_SUBTAB_METHODS = True
 _DEBUG_LABEL = False
 _DEBUG_COLORS = False
 _DEMO = False
@@ -129,8 +128,6 @@ class PageLayout(_Widget):
 			self._classes.update(classes)
 
 		self.buildPageLayout()
-		if not DEPRECATE_SUBTAB_METHODS:
-			self._setup_subtabs()
 
 	def __getitem__(self, key):
 		return self.__dict__[key]
@@ -239,21 +236,6 @@ class PageLayout(_Widget):
 							         self.centerSplitter)
 
 							_spacer(self.mainSplitter_contentLeftLayout, 1, 10)
-
-
-	if not DEPRECATE_SUBTAB_METHODS:
-		def _setup_subtabs(self, cls=None):
-			self.__debug('')
-			if cls is None and self._classes.get('subtabs'):
-				cls = self._classes['subtabs']
-			if cls is not None:
-				self._subtabs_widget = cls(self)
-				self._add_subtabs(self._subtabs_widget)
-
-		def _add_subtabs(self, widget_instance):
-			# adds the subtabs widget to the layout
-			self.__debug('')
-			self.centerSplitter_bottomContentLayout.addWidget(widget_instance)
 
 	def insertGrid(self, grid):
 		if _DEMO:
