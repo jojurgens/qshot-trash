@@ -364,8 +364,11 @@ def _set_color(widget, r,g,b):
 
 
 
-def _set_tooltip(widgets, text):
+def _set_tooltip(widgets, text, pprint_=False):
 	if GUI_TIPS and text:
+		if pprint_:
+			from pprint import pformat
+			text = pformat(text)
 		if not isinstance(widgets, (list, tuple)):
 			widgets = [widgets]
 		for wdg in widgets:

@@ -57,7 +57,7 @@ class AccordionItem(QGroupBox):
 	clear_selection = pyqtSignal()
 	def __init__( self, accordion, code, title, widget, icon=''):
 		QGroupBox.__init__( self, accordion )
-		self._log.debug('')
+		self._log.nag2('')
 
 # never mind
 ##		self.setStyleSheet('background-color:yellow')

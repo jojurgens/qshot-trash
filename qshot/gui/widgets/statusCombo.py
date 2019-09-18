@@ -1,8 +1,24 @@
+"""
+`qshot.qt.widgets.checkboxCombo.CheckBoxCombo`
+is only used by
+`qshot.gui.widgets.statusCombo.IconCheckBoxCombo`.
+But `IconCheckBoxCombo` is used by...
+ * `qshot.entities.assetfile.page.assetfile_toolbar.GalleryStatusCombo`
+ * `qshot.apps.taskstatus.gui.ToolBar`
+ * `qshot.gui.sidebar.sidebar_taskfilters.StatusCombo`
+ * `qshot.entities.version.page.version_toolbar.ToolBar.addStepCombo()`
+
+Meanwhile, `qshot.qt.widgets.checkBoxCombo2015.CheckBoxCombo2015` is used by
+ * candidate_toolbar
+ * `qshot.gui.sidebar.sidebar_comborow.ClearableComboWidget`
+
+ClearableComboWidget is used by shot sidebar and a bunch of sidebars that inherit from this.
+
+This is all quite a mess, which we WILL clean up in due time - I promise
+"""
+
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.widgets.checkBoxCombo as checkBoxCombo
-
-##steps = config_tasks.get_steps('Shot', 'solan')
-##statuses = config_tasks.get_statuses('Shot', 'solan', 'comp')
 
 import qshot.loggers2
 _LOGNAME = qshot.loggers2.getLogName(__file__)
@@ -11,15 +27,28 @@ class IconLineEdit(QtGui.QLineEdit):
 	clicked = QtCore.pyqtSignal()
 	_log = qshot.loggers2.getLogger(_LOGNAME+'.IconLineEdit')
 
-	def __init__(self, parent, statuses, separator):
+	def __init__(self, parent, values, objectName2018, separator=' ',
+	             showText=True, showCode=False):
+		"""
+		{'objectName2018': '/lineEdit', 'parent': None, 'separator': ' ', 'showText': True,
+		'values': ['',
+		             {'code': 'wav', 'name': 'Audio file', 'icon': Icon(u'c:\\qvisten_pipeline\\qshot-dev\\icons\\fileicons\\ext\\wav.png')},
+		             {'code': 'jpg', 'name': 'Jpeg Image', 'icon': Icon(u'c:\\qvisten_pipeline\\qshot-dev\\icons\\fileicons\\ext\\jpg.png')},
+		             {'code': 'ma', 'name': 'Maya Ascii', 'icon': Icon(u'c:\\qvisten_pipeline\\qshot-dev\\icons\\fileicons\\ext\\ma.png')},
+		             {'code': 'psd', 'name': 'Photoshop Image', 'icon': Icon(u'c:\\qvisten_pipeline\\qshot-dev\\icons\\fileicons\\ext\\psd.png')}
+					 ]}
+
+		"""
 		self._log.nag('')
 		super(IconLineEdit, self).__init__(parent)
-		self.values = statuses
+		self.values = values
 		self.separator = separator
-		self.showText = False
+		self.showText = True
+		self.showCode = showCode
 		self.WHY_DOESNT_FIRST_CLICK_WORK = ''
 		self.MOUSE_WAS_JUST_PRESSED = False
 		self.setFocusPolicy(Qt.NoFocus)
+		self.setObjectName(objectName2018)
 
 	def setEditText(self, x):
 		self._log.debug(x)
@@ -32,32 +61,43 @@ class IconLineEdit(QtGui.QLineEdit):
 		super(IconLineEdit, self).setText(text)
 
 	def paintEvent(self, event=None):
-		#prinxt 'lineEdit paintEvent', self.text()
-		if self.showText:
-			# only call super if we WANT to show the text, and NOT the icons
+		if self.showText or not self.values:
+			# Only call super if we WANT to show the text, and NOT the icons
 			super(IconLineEdit, self).paintEvent(event)
-		else:
-			text = self.text()
-			if not text:
-				if hasattr(self, 'WHY_DOESNT_FIRST_CLICK_WORK'):
-					text = self.WHY_DOESNT_FIRST_CLICK_WORK
-			statuses = [s.strip() for s in text.split(self.separator)]
-			icons = []
-			painter = QtGui.QPainter(self)
-			i = 0
+		text = self.text()
+		if not text and getattr(self, 'WHY_DOESNT_FIRST_CLICK_WORK'):
+			text = self.WHY_DOESNT_FIRST_CLICK_WORK
+		textList = [s.strip() for s in text.split(self.separator) if s.strip()]
+		icons = []
+		painter = QtGui.QPainter(self)
+		i = 0
 
-			icon_width = 18
-			while self.width()<len(statuses)*icon_width:
-				if icon_width == 1:
-					break
-				icon_width -= 1
+		icon_width = 18
+		while self.width()<len(textList)*icon_width:
+			if icon_width == 1:
+				break
+			icon_width -= 1
 
-			for s in statuses:
-				if s:
-					status = dict((d.code, d) for d in self.values if d).get(s)
-					if status and status.icon:
-						painter.drawPixmap((icon_width*i), 1, status.icon.getQPixmap())
-						i += 1
+		paintingIcon = False
+		entries = dict((d['code'], d) for d in self.values if d)
+
+		for s in textList:
+			entry = entries.get(s)
+			if entry and entry['icon']:
+				painter.drawPixmap(2 + (icon_width*i), 1, entry['icon'].getQPixmap())
+				paintingIcon = True
+				i += 1
+
+		if self.showText and len(textList)==1:
+			if self.showCode:
+				displayText = text
+			else:
+				displayText = entries.get(text, {}).get('name')
+				if not displayText:
+					displayText = text
+			xPos = icon_width + 2 if paintingIcon else 0
+			painter.drawText(QtCore.QRect(2 + xPos, 1, 222,222),
+			                 Qt.AlignLeft|Qt.AlignTop,  displayText)
 
 	def mousePressEvent(self,event):
 		'''If combo.singleClickExpand, opens the combo view the moment the user
@@ -71,7 +111,6 @@ class IconLineEdit(QtGui.QLineEdit):
 		# Qt.UI_AnimateCombo is False
 		self.timer = QtCore.QTimer()
 		def ShitBANG(*x):
-			#print 'IconLineEdit - STOP MOUSE_WAS_JUST_PRESSED'
 			self.MOUSE_WAS_JUST_PRESSED = False
 		self.timer = QtCore.QTimer.singleShot(100, ShitBANG)
 		super(IconLineEdit, self).mousePressEvent(event)
@@ -84,54 +123,38 @@ class IconLineEdit(QtGui.QLineEdit):
 	def focusOutEvent(self,event):
 		# what the hell is this good for
 		self._log.debug('')
-		self.showText = False # haahaha
-		print 'IconLineEdit -  ignore focusOutEvent'
-		return
-		##super(IconLineEdit, self).focusOutEvent(event)
+		self.showText = False # huh?
 
 
 class IconCheckBoxCombo(checkBoxCombo.CheckBoxCombo):
-	__debug = qshot.loggers2.getLogger(
-	    'qshot.gui.widgets.IconCheckBoxCombo.widgets.IconCheckBoxCombo').debug
+	__debug = qshot.loggers2.getLogger(__name__+'.IconCheckBoxCombo').debug
 
-	def __init__(self, parent, values=None, objectName2018=''):
+	def __init__(self, parent, values=None, objectName2018='', separator=None,
+	             showText=True, showCode=False):
 		self.DATA = []
-		super(IconCheckBoxCombo, self).__init__(parent, values,
+		super(IconCheckBoxCombo, self).__init__(parent, values, separator,
 		                                        objectName2018=objectName2018)
-
 		self.setEditable(True)
-		self.setLineEdit(IconLineEdit(self, values, self.separator))
+		if not separator is None:
+			self.separator = separator
+		self.setLineEdit(IconLineEdit(self, values, objectName2018+'/lineEdit',
+		                              self.separator, showText, showCode))
 		self.lineEdit().clicked.connect(self.showPopup)
 
 	def mouseReleaseEvent(self,event):
-		print 'IconCheckBoxCombo mouseReleaseEvent'
-		self._log.debug('')
 		event.ignore()
 		super(IconCheckBoxCombo, self).mouseReleaseEvent(event)
 
 	def wheelEvent(self, event):
 		'''Swallow scroll events'''
-		self._log.debug('Swallow scroll')
-		print 'Swallow scroll', self.view().isVisible()
 		event.ignore()
 
 
 class StepCombo(IconCheckBoxCombo):
-	class Bobby:
-		silly_billy = True
-		def __init__(self, data):
-			self.__dict__ = data
-			#self.checkBox = False
-
-		def __getitem__(self, key):
-			return self.__dict__[key]
-
 	def populate(self, entity_type, project, playableOnly=True):
 		import qshot.config.tasks as config_tasks
 		steps = config_tasks.get_steps(entity_type, project, playable=playableOnly)
-		steps = map(self.Bobby, [x.__dict__ for x in steps])
-		self.DATA = steps
-		self.addItems()
+		self._addCheckableComboItems(steps)
 		self.lineEdit().values = steps
 	_populateStepCombo = populate
 
@@ -156,16 +179,14 @@ def demo():
 
 	ICONS = [
 	    '',
-	    #'Nada',
-	    #{'name':'Cheeseburger', 'icon': qicons.filetypes.wav},
-		Entry('wav', 'Audio file', qicons.filetypes.wav),
-		Entry('jpg', 'Jpeg Image', qicons.filetypes.jpg),
-		Entry('ma',  'Maya Ascii', qicons.filetypes.ma),
-		Entry('psd', 'Photoshop Image', qicons.filetypes.psd),
-		Entry('py',  'Python Script', qicons.filetypes.py),
-	    Entry('rar', 'Rar Archive', qicons.filetypes.rar),
-	    Entry('avi', 'Video (avi)', qicons.filetypes.avi),
-		Entry('mov', 'Quicktime Movie', qicons.filetypes.mov)]
+		{'code': 'wav', 'name': 'Audio file',      'icon': qicons.filetypes.wav},
+		{'code': 'jpg', 'name': 'Jpeg Image',      'icon': qicons.filetypes.jpg},
+		{'code': 'ma',  'name': 'Maya Ascii',      'icon': qicons.filetypes.ma},
+		{'code': 'psd', 'name': 'Photoshop Image', 'icon': qicons.filetypes.psd},
+		{'code': 'py',  'name': 'Python Script',   'icon': qicons.filetypes.py},
+	    {'code': 'rar', 'name': 'Rar Archive',     'icon': qicons.filetypes.rar},
+	    {'code': 'avi', 'name': 'Video (avi}',     'icon': qicons.filetypes.avi},
+		{'code': 'mov', 'name': 'Quicktime Movie', 'icon': qicons.filetypes.mov}]
 
 	from qshot.qt.window import MainWindow
 ##	import config_tasks
@@ -192,17 +213,16 @@ def demo():
 
 			combo = IconCheckBoxCombo(widget, ICONS)
 			# setting values still unspported when passing strings
-			combo.setValues3(['ma', 'jpg'], True, False)
+			combo._setCheckboxComboValues(['ma', 'jpg'], True, False)
 			verticalLayout.addWidget(combo)
 			verticalLayout.addWidget(QtGui.QPushButton('anal'))
 
 			def onFinished(values):
-				#prinxt 'onFinished', values
-				label2.setText('final value: ' + ', '.join([v.code for v in values]))
+				label2.setText('final value: ' + ', '.join([x['code'] for x in values]))
 
 			def onCheckStateChanged(values):
-				#prinxt 'onCheckStateChanged', values
-				label1.setText('current value: ' + ', '.join([v.code for v in values]))
+				#label1.setText('current value: ' + ', '.join([v['code'] for v in values]))
+				label1.setText('current value: ' + ', '.join(values))
 
 			combo.finishedEditing.connect(onFinished)
 			combo.checkStateChanged.connect(onCheckStateChanged)
@@ -212,4 +232,18 @@ def demo():
 	Demo.launch(dark=True)
 
 if __name__ == "__main__":
+	#from qshot.icons2 import Icon
+	#app = QtGui.QApplication([])
+	#args = {'objectName2018': '/lineEdit', 'parent': None,
+	#        'values': ['',
+	#                     {'code': 'wav', 'name': 'Audio file', 'icon': Icon('c:/qvisten_pipeline/qshot-dev/icons/fileicons/ext/wav.png')},
+	#                     {'code': 'jpg', 'name': 'Jpeg Image', 'icon': Icon('c:/qvisten_pipeline/qshot-dev/icons/fileicons/ext/jpg.png')},
+	#                     {'code': 'ma', 'name': 'Maya Ascii', 'icon': Icon('c:/qvisten_pipeline/qshot-dev/icons/fileicons/ext/ma.png')},
+	#                     {'code': 'psd', 'name': 'Photoshop Image', 'icon': Icon('c:/qvisten_pipeline/qshot-dev/icons/fileicons/ext/psd.png')}
+	#                     ]}
+	#line = IconLineEdit(**args)
+	#line.setText('Audio file')
+	#line.show()
+	#combo =
+	#app.exec_()
 	demo()

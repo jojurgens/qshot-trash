@@ -291,14 +291,14 @@ class test_PathStr(unittest.TestCase):
 		if os.name == 'nt':
 			assert pw.splitall() == [u'S:/', u'scripts', u'jjScripts_beta', u'qbrain', u'suppa.txt']
 			## FUCK THIS assert pw.splitunc() == (u'', u'S:/scripts/jjScripts_beta/qbrain/suppa.txt')
-			Path(u'//qfile01/pipeline/qscripts/qscripts_current/resources/unittest').splitunc() \
-		            == (u'', u'//qfile01/pipeline/qscripts/qscripts_current/resources/unittest')
+			Path(u'//qfile02/pipeline/qscripts/qscripts_current/resources/unittest').splitunc() \
+		            == (u'', u'//qfile02/pipeline/qscripts/qscripts_current/resources/unittest')
 		else:
 			# todo: how to handle winm path spliiting on lin, etc
 			assert pw.splitall() == ['', 'S:', 'scripts', 'jjScripts_beta', 'qbrain', 'suppa.txt']
 			assert pw.splitroot() == ('', 'S:/scripts/jjScripts_beta/qbrain/suppa.txt')
 			assert pl.splitall() == ['/', 'scripts', 'jjScripts_beta', 'qbrain', 'suppa.txt']
-			assert pl.splitroot() == ('/', 'scripts/jjScripts_beta/qbrain/suppa.txt')
+			assert pl.splitroot() == ('/', 'scripts/jjScripts_beta/guiqbrain/suppa.txt')
 
 		assert pw.splitext() == (u'S:/scripts/jjScripts_beta/qbrain/suppa', u'.txt')
 		assert pw.splitpath() == (u'S:/scripts/jjScripts_beta/qbrain', u'suppa.txt')

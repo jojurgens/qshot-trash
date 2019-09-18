@@ -143,11 +143,13 @@ class SearchListWidget(QtGui.QWidget):
 
 class AssetTocMenu(QtGui.QMenu):
 	requestReload = QtCore.Signal()
-	_runClickTest = QtCore.Signal()
+	_runClickTest = QtCore.Signal(bool)
+
 	def __init__(self, parent):
 		super(AssetTocMenu, self).__init__(parent)
 		qth.makeAction(self,'Reload', self.requestReload)
-		qth.makeAction(self,'Run ClickTest', self._runClickTest)
+		qth.makeAction(self,'Run ClickTest (visible)', lambda: self._runClickTest.emit(True))
+		qth.makeAction(self,'Run ClickTest (all)', lambda: self._runClickTest.emit(False))
 
 
 class AssetTocWidget(xtree.XTreeWidget):
@@ -220,9 +222,9 @@ class AssetTocWidget(xtree.XTreeWidget):
 		globalPosition = self.viewport().mapToGlobal(position)
 		self._contextMenu.exec_(globalPosition)
 
-	def _runClickTest(self):
+	def _runClickTest(self, visibleOnly=True):
 		import qshot.gui._qt_tests as qt_tests
-		qt_tests.clickXlistWidgetTest(self)
+		qt_tests.clickXlistWidgetTest(self, visibleOnly)
 
 class QCustomDelegate (QtGui.QItemDelegate):
 	def __init__(self, parent):

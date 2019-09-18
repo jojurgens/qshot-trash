@@ -9,36 +9,36 @@ _PREFSLOG = lg.getLogger('qshot.PREFS.core_preferences')
 
 DEFAULTS = {
     'playback': {
-        'play_with':       'rv',
-            'fullscreen':      False,
-            'quicktime_in_rv': True,
-            'session_beta':    True,
-            'format':          'proxy',
-            'play_audio':      True,
-            'rvpush':          'set',
+	        'play_with':       'rv',
+	        'fullscreen':      False,
+	        'quicktime_in_rv': True,
+	        'session_beta':    True,
+	        'format':          'proxy',
+	        'play_audio':      True,
+	        'rvpush':          'set',
             'skip_omit':       False,
             'skip_subshots':   False,
             'faster_server':   False,
             #qshot.constants.RV_FAST: False,
-            'audio_offset':     0,
-            'take_version':     '1k',
-            'matte':            (None,None),
-            'playback_range':   {},
-            'handle_length':    {'default': (2,2),
-                                 'solan':   {'default': (6,6)},
-                                 'solan2': {
-                                     'animatic': (0,0),
-                                     'default': (10,10)
-                                     },
-                                 'hakkebakke': {
-                                     'animatic': (0,0),
-                                     'default': (10,10)
-                                     },
-                                 'knutsen': {
-                                     'default': (2,2),
-                                     'layout': (2,2),
-                                 }}}
-}
+	        'audio_offset':     0,
+	        'take_version':     '1k',
+	        'matte':            (None,None),
+	        'playback_range':   {},
+	        'handle_length':    {'default': (2,2),
+	                             'solan':   {'default': (6,6)},
+	                             'solan2': {
+	                                 'animatic': (0,0),
+	                                 'default': (10,10)
+	                              },
+	                             'hakkebakke': {
+	                                 'animatic': (0,0),
+	                                 'default': (10,10)
+	                              },
+	                             'knutsen': {
+	                                 'default': (2,2),
+	                                 'layout': (2,2),
+	                             }}}
+    }
 
 SEPARATE_SIDEBARS = False
 
@@ -313,12 +313,12 @@ class Preferences(object):
 
 		if 'quicktime' not in self.playPrefs:
 			self.playPrefs['quicktime'] = {
-			    'play_with_rv': False,
-			    'play_with_quicktime': True,
-			    'auto_load': False,
-			    'auto_play': True,
-			    'loop': False,
-			    'play_audio': True
+				'play_with_rv': False,
+				'play_with_quicktime': True,
+				'auto_load': False,
+				'auto_play': True,
+				'loop': False,
+				'play_audio': True
 			}
 		self.playPrefs.setdefault('play_audio', True)
 		self.playPrefs.pop('audio', None)

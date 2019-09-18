@@ -2,10 +2,10 @@ from qshot.api.cache import GigaCache
 
 def contextMenuItems(self):
 	code = self.first['kolumnConfig'].code
-	self.makeAction(self.first.columnConfig.nicename, enabled=False)
+	self.makeAction(self.first.kolumnConfig.nicename, enabled=False)
 	self.addSeparator()
 
-	menuConfig = self.first.columnConfig.get('cellContextMenu_args',{})
+	menuConfig = self.first.kolumnConfig.get('cellContextMenu_args',{})
 	if 'values' in menuConfig:
 		values = [x['code'] for x in menuConfig['values']]
 	else:

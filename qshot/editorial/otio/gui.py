@@ -3,7 +3,7 @@ try:
     import opentimelineview
 except ImportError:
     sys.path.append(r'C:\qvisten_pipeline\python\OpenTimelineIO')
-
+from PySide2 import QtWidgets
 import opentimelineview.console as console
 import opentimelineview as otioViewWidget
 from opentimelineview import settings
@@ -75,7 +75,7 @@ class Main(console.Main):
 def main(timeline):
     application = QtWidgets.QApplication([])
 
-    window = Main(None, None)
+    window = Main(None, None, None)
     font = window.details_widget.font
     font.setPointSize(10)
     window.details_widget.setFont(font)

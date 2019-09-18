@@ -174,11 +174,9 @@ class ActivityHtml(object):
 		#print '-'*80
 
 		html = []
-
 		filtered = filter_result(self.entity_type, self.entities[0], result)
 
 		tm = time.time()
-		html = []
 		for x in filtered:
 			entry = ActivityEntry(self.entities[0], x)
 			entry_html = entry.dodada()
@@ -189,7 +187,7 @@ class ActivityHtml(object):
 			html.append('<i>Generated in %s seconds</i>' % round(time.time()-tm, 3))
 			html.append('<pre>%s</pre>' % querystr)
 
-		return '\n'.join(html)
+		return '\n'.join(html)+'</body>'
 
 
 def filter_result(entity_type, first_parent, result):

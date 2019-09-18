@@ -69,7 +69,6 @@ class ViewMenu(_BaseMenu):
 	sig_setGroupingOff = QtCore.pyqtSignal()
 	sig_expandGroups = QtCore.pyqtSignal()
 	sig_collapseGroups = QtCore.pyqtSignal()
-	##sig_restoreGridDefaults = QtCore.Signal()
 	sig_addCustomColumn = QtCore.Signal()
 
 	TIMING = _loggers.MAIN_TIMING['menu']
@@ -157,12 +156,6 @@ class ViewMenu(_BaseMenu):
 			qth.makeAction(self, 'Hide '+columnConfig['nicename'],
 			               lambda: self.sig_showHideColumns.emit('hide', [userClickedColumn]))
 
-		# QGrid restore defaults doesnt really work all that well.
-		# Not important - fix later
-		##qth.makeAction(self, 'Restore Defaults',
-		##               lambda x: self.sig_restoreGridDefaults.emit(),
-		##	           icon = ima.icon2('fa.undo'))
-
 		self.addSeparator()
 
 		# Task sorting
@@ -171,7 +164,7 @@ class ViewMenu(_BaseMenu):
 		if columnConfig.get('datatype') == 'task':
 			qth.makeAction(self, 'Sort by Artist',
 		               lambda x: self.sig_sortTaskColumn.emit(
-			                                    columnConfig['step'], 'artist'),
+			                                    columnConfig['step'], 'usernames'),
 		               icon = qicons.actions.sort_az)
 			qth.makeAction(self, 'Sort by Status',
 		               lambda x: self.sig_sortTaskColumn.emit(

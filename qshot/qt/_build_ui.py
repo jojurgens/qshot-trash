@@ -1,5 +1,3 @@
-#!/usr/bin/python
-# -*- coding: utf-8-*-
 import os, sys
 from PyQt4 import QtCore, QtGui, uic
 try:
@@ -9,10 +7,7 @@ except:
 	sys.path.insert(0, opd(opd(opd(__file__))))
 	from qshot.lib.qpath import Path
 
-##PYUIC = 'C:/Python2x/Lib/site-packages/PyQt4/uic/pyuic.py'
-##if not os.path.exists(PYUIC):
 PYUIC = 'C:/Python27/Lib/site-packages/PyQt4/uic/pyuic.py'
-
 
 def build(uidir):
 	uidir = Path(uidir)
@@ -29,12 +24,6 @@ def build(uidir):
 		result.append('Generated:  ' + py.name)
 	print '-' * 80
 	print '\n'.join(result)
-
-# C:\GIGAPY\PyQt4-QtDesigner\pyrcc4.exe -o "C:\Users\Jo\AppData\Roaming\Shotgun\bundle_cache\app_store\tk-multi-pythonconsole\v1.1.2\python\app\ui\resources_rc.py" "C:\Users\Jo\AppData\Roaming\Shotgun\bundle_cache\app_store\tk-multi-pythonconsole\v1.1.2\resources\resources.qrc"
-##	print(r'"C:\Python2x\Lib\site-packages\PyQt4\pyrcc4.exe" '
-##	          r'-o "C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_1\qshot\gui\ui\qrc.py" '
-##	          r'"C:\Users\joju\SkyDrive\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_1\qshot\gui\ui\qrc.qrc"')
-
 
 def doIt(ui, py):
 	parentdir = os.path.dirname(os.path.dirname(os.path.dirname(__file__))).replace('\\','/')
@@ -74,7 +63,6 @@ class ''' + script[1]
 
 		elif not any([x in line for x in \
 	               ('self.vboxlayout', 'self.placeHolderView', 'MainWindow.resize',
-	                #'self.label', 'self.xml_lineEdit'
 	                )]):
 			# 2014
 			if 'IndianHeadTestPattern16x9' in line:
@@ -85,12 +73,8 @@ class ''' + script[1]
 			elif 'gui/resources' in line:
 				a,b = line.split('_fromUtf8(')
 				b = b.split('resources/')[1]
-				#b = b.split(')), QtGui.QIcon.Normal')[0]
-				#line = ''\t\ticon2.addPixmap(QtGui.QPixmap('
 				line = '{a}("{icondir}{b}'.format(**locals())
 
-			#if any([x in line for x in ('/qshot/project/project_type/', '/qshot/project/technique/',
-			#                            '/qshot/project/status/', 'qshot/icons/shotgun')]):
 			if '"../../../../../../qshot' in line:
 				line = line.replace('../../../../../../', 'C:/qvisten_pipeline/')
 

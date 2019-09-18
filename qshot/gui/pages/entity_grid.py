@@ -189,7 +189,7 @@ class PageGrid(qgrid_controller.Controller):
 		scrollToIndex = None
 		# todo: try to do this on first AND last row
 		# todo: Have a Controller.ensureVisible() method
-		for index in self.view3().getIndexes(): # index = self.view2().getIndexes()[0]
+		for index in self.view3().getIndexes('PageGrid.scrollToById'): # index = self.view2().getIndexes()[0]
 			item = index.internalPointer()
 			if item.isGroupingRow:
 				continue

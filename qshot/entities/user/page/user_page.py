@@ -1,37 +1,13 @@
+import logging
 from qshot.qt import QtCore, QtGui
 import qshot.icons2 as qicons
 import qshot.gui.pages.entity_page
 import qshot.gui.menus
-from qshot.loggers2 import getLogger, getLogName
-_LOGNAME = getLogName(__file__)
-
-# FIXME: DragDrop broken (thumbnail image)
-# FIXME: EntityPage broken *tries to pass project)
-
-class CustomTabTest(QtGui.QWidget):
-	_widget_namex = 'CustomTabTest'
-	def __init__(self, parent, APPX, **swallow):
-		super(CustomTabTest, self).__init__(parent)
-		self.appx = APPX
-		self._built = False
-
-	def showEvent(self, event):
-		if not self._built:
-			lay = QtGui.QVBoxLayout(self)
-			self.setLayout(lay)
-
-			##from qshot.qt.widgets._testing.imagelabel import ArtLabel
-			##self.content = ArtLabel(self)
-			##self.content.load(r"C:\qvisten_pipeline\qshot\icons\BigBuckBunny_640.png")
-			self.content = QtGui.QPushButton('Button')
-			lay.addWidget(self.content)
-			self._built = True
-		super(CustomTabTest, self).showEvent(event)
-
-
+import qshot.entities.user.page.form.user_form as form
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'User'
+	_log = logging.getLogger(__name__)
 
 	_config_overrides = {
 	    'classes': {
@@ -45,11 +21,13 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	    'pageConfig2017': {
 	        'has_right_sidebar': False,
 	        'auto_load': True,
-	        ##'side_tabs': [('CustomTabTest', {'class': CustomTabTest,
-	        ##                                 'code': 'CustomTabTest',
-	        ##                                 'name': 'CustomTabTest',
-	        ##                                 'icon': qicons.actions.edit_document,
-	        ##                                 'args': {}})]
+	        'side_tabs': [
+	            ('Form', {'class': form.Form,
+	                      'trf_pageType': 'Booooooo',
+	                      'trf_hello': '3disw',
+	                      'code': 'user',
+	                      'name': 'User Info',
+	                      'icon': 'shotgun.User'})]
 	    }
 	}
 

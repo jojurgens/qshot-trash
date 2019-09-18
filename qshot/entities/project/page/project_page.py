@@ -269,7 +269,7 @@ def pretty_number(n):
 ##		self._tm = time.time()
 ##		super(ProjectWindow, self).__init__(parent)
 ##		from qshot.gui.main_config import GuiConfig
-##		self.config_global = GuiConfig(self, FUCKFAIL)
+##		self.config_global = GuiConfig(self, FUCKINGFAILURE)
 ##		self.config_global.mainwindow_instance = self
 ##
 ##		self.page = Page(self,

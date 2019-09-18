@@ -86,7 +86,7 @@ except:
 
 
 def apply_final_maya_cleanup_2016():
-	import apps.maya.scene.sceneState as sceneState
+	import qshot.programs.maya.scene.sceneState as sceneState
 	import qshot.programs.maya.commands as qcmd
 	reload(sceneState)
 	reload(qcmd)

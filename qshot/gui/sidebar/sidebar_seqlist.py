@@ -164,7 +164,7 @@ class Box_SeqList(sidebar_box2.Box2):
 		"""
 		Gets the selected step (in the bottom combo) and sorting.
 		Saving/restoring selected list items is handled by SeqListWidget."""
-		self._log.debug('Get prefs on %s' % self)
+		self._log.nag('Get prefs on %s' % self)
 		settings = {
 		    'selected': [x['id'] for x in self.content.selectedEntities()],
 		    'step': self.content.seqlistStep,

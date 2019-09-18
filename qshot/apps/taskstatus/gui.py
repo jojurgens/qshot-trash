@@ -28,6 +28,7 @@ import qshot
 from qshot import Path
 import qshot.icons2 as qicons2
 import qshot.qt.qtwidgets as qwidgets
+import qshot.qt.widgets.checkBoxCombo as checkBoxCombo
 from qshot.qt.widgets.separator import Separator
 from qshot.lib.edl.timecode import time_pretty
 from qshot.qt.window import MainWindow
@@ -109,16 +110,6 @@ class DetailsPanel(QtGui.QWidget):
 
 class ToolBar(QtGui.QWidget):
 	requestReload = QtCore.Signal()
-
-	class Bobby(object):
-		def __init__(self, entity_type, name):
-			self.name = name
-			self.code = name
-			self.icon = [qicons2.shotgun.Asset, qicons2.shotgun.Shot][entity_type=='Shot']
-			self.checkable = False
-
-		def __getitem__(self, key):
-			return self.__dict__[key]
 
 	def __init__(self, parent, entity_type, projectname):
 		super(ToolBar, self).__init__(parent)
@@ -226,21 +217,21 @@ class ToolBar(QtGui.QWidget):
 				label = QtGui.QLabel("Ignore %ss:"%self._entity_type, self)
 		fc_layout.addWidget(label)
 
-		ENTITY_TYPE = self._entity_type
-
 		entities = shot_status._combo__get_entities(self._entity_type, self._projectname,
 		                                            ignore_asset_types)
 
 		if self._entity_type == 'Asset' and ignore_asset_types:
-			entities2 = [self.Bobby(self._entity_type, q['type']) for q in entities]
+			entities2 = checkBoxCombo.makeComboEntries(entities, icon=qicons2.shotgun.Asset,
+				                                       key='type', heyBobby='3i31ol')
 		else:
-			entities2 = [self.Bobby(self._entity_type, q['code']) for q in entities]
+			entities2 = checkBoxCombo.makeComboEntries(entities, icon=qicons2.shotgun.Shot,
+				                                       key='code', heyBobby='3i31ol')
 
 		combo = combo.IconCheckBoxCombo(self, entities2)
 
 		ignore = tsconfig.DEFAULT_IGNORE.get(self._projectname,{}).get(self._entity_type)
 		if ignore:
-			combo.setValues3(ignore, blockSignals=True, setCheckState=True)
+			combo._setCheckboxComboValues(ignore, blockSignals=True, setCheckState=True)
 
 		if ignore_asset_types:
 			self.ignore_types_combo = combo

@@ -136,7 +136,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('_path_meta',      'Path Metadata', 'str',    True,  {'wordwrap': True,
 		                                                           'html':True,
 		                                                           'hidden': True,
-		                                                           'serializeColumnValue': False
+		                                                           'includeInExport': False
 		                                                           }),
 			('url',           'Web Page',    'str',        True,  {'wordwrap': True,
 		                                                           'html':True,

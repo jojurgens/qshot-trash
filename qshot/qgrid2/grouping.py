@@ -38,7 +38,6 @@ class Grouping2018(object):
 		self.groupConf18 = groupConf18
 		self._doSetGrouping(groupConf18)
 
-
 		# Don't remember what this is:
 		##if not settings.get('task_status_changed_columns'):
 		##	if 'task' in self._grid.objectName2018.lower():
@@ -218,10 +217,11 @@ class GroupingControl(QtGui.QWidget):
 
 					qtw2.PushButton(self, fixedSize=(20,29), flat = True,
 						            icon = qicons.actions.save_grey,
-						            clicked = self.app18.preferences2018.save)
+						            clicked = self.app18.preferences2018.save_preferences)
 					qtw2.PushButton(self, fixedSize=(20,29), flat = True,
 						            icon = qicons.actions.undo_grey_16,
-						            clicked = self._grid.__restoreDefaults)
+						            #clicked = self._grid.__restoreDefaults)
+					                )
 					build_reload_button(self, self.buttonLayout)
 					build_wing_button(self, self.buttonLayout)
 

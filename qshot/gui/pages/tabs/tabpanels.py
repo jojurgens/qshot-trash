@@ -24,7 +24,7 @@ class NoteTab(PagePanel):
 		super(NoteTab, self).__init__(*args, **kwargs)
 
 	def buildPanel(self):
-		conf = self.parent_page_config
+		conf = self.trf_parentPageConfig
 		tm = time.time()
 
 		import qshot.entities.note.note_application as note_application
@@ -36,7 +36,7 @@ class NoteTab(PagePanel):
 		noteWidget.setContentsMargins(9,4,9,9)# ltrb
 		self.content = noteWidget
 
-		if self.parent_page_config.page_type == 'Note':
+		if self.trf_parentPageConfig.page_type == 'Note':
 			'''Hides the grid that is normally shown in the Note sidebar and
 			rearrange the furniture slightly. This is just a quick hack to get the
 			NodeSideBar to work with the minuimum of fuzz on the main Note page.'''
@@ -69,7 +69,7 @@ class NoteTab(PagePanel):
 			return
 		entity = parentPageData[0]
 
-		if self.parent_page_config.page_type == 'Task':
+		if self.trf_parentPageConfig.page_type == 'Task':
 			entity['linked_entity'] = {}
 			if entity['shot_id']:
 				entity['linked_entity'] = {
@@ -230,7 +230,6 @@ class LinkedVersionsTab(PagePanel):
 		self.content.widget.signal_afterGridSelectionChanged.connect(self._emitSubTabSelectionChanged)
 
 	def _on_steps_changed(self, steps):
-		##if hasattr(self.content, 'SUBTAB_PARENT_ENTITIES_HACK'):
 		parentPageSelected = self.parentSelectedEntities()
 		if parentPageSelected:
 			self.loadPanel(parentPageSelected, secretArg='strutsetryne')
@@ -247,12 +246,12 @@ class LinkedTasksTab(PagePanel):
 	def loadPanel(self, parentPageData, secretArg=''):
 		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		# todo: move these queries to reader, and use new style api.find
-		self.__debug(self._WIDGETNAMEX)
+		self.__debug(self.objectName())
 		from qshot.sql.model import Task
 		data = parentPageData
 
 		ids = [e['id'] for e in data]
-		page_type = self.parent_page_config['page_type']
+		page_type = self.trf_parentPageConfig['page_type']
 		if not ids:
 			self.content.clear()
 			return
@@ -322,18 +321,7 @@ class LinkedTasksTab(PagePanel):
 			self.content.clear()
 			return
 		result.sort_by(['link','step'], in_place=True)
-
-# todo:
-##		if CONFIG.TASK_TOTAL:
-##			from qshot.api.find import QueryResult2
-##			result = QueryResult2({
-##			    'result':    result,
-##			    'data':       extract
-##			})
-##			self.content.pageGrid.LOADER.fillGrid(result, caller='LinkedTasksTab.load')
-##		else:
 		self.content.pageGrid.LOADER.fillGrid(result, caller='LinkedTasksTab.load')
-
 
 
 class GalleryPanel(PagePanel):
@@ -405,7 +393,6 @@ class LinkedAssetsTab(PagePanel):
 		self.content.pageGrid.LOADER.load17(condition)
 
 
-
 class ShotAssetPropertyPanel(PagePanel):
 	_widget_namex = 'ShotAssetPropertyPanel'
 	def __init__(self, *args, **kwargs):
@@ -457,7 +444,7 @@ class LinkedTakesTab(PagePanel):
 
 		# stupid bug: reload signal passed directly to grid, not through this tab
 		fancyfilters = [['shots>#>Shot.id', 'is', [s['id'] for s in entities]],
-	                    #['project_id','is', self.parent_page_config['project']['id']],
+	                    #['project_id','is', self.trf_parentPageConfig['project']['id']],
 	                    ['status','is_not', 'planned']]
 		print 'take fancyfilters #9e494', fancyfilters
 		self.content.pageGrid.LOADER.load17(fancyfilters)

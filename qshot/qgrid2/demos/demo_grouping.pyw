@@ -96,11 +96,11 @@ if __name__=='__main__':
 
 	grid.load(DATA)
 	#grid.setGroupingNEW('turnOffMotherFucker')
-##	grid.setGroupingNEW([{'column': u'project'}, {'column': u'type'}])
+	#grid.setGroupingNEW([{'column': u'project'}, {'column': u'type'}])
 	#grid.setGroupingNEW([{'column': u'project'}, {'column': u'type'}, {'column': u'status'}])
 
 
-	grid.VIEW.closeEvent = lambda x: grid.savedSettings.saveGridSettings()
+	##grid.VIEW.closeEvent = lambda x: grid.savedSettings.saveGridSettings()
 
 	import sys
 	sys.exit(qapp.exec_())

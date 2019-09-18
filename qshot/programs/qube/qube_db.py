@@ -20,6 +20,7 @@ if qb.ENABLE_QUBE:
 import MySQLdb
 import MySQLdb.cursors
 import qshot
+import qshot.sql.helpers as sqh
 
 QUBE_STATUS = {
     336: 'running',
@@ -53,7 +54,7 @@ def time_to_datetime(job):
 	"""Converts qube timestamps to datetime. Also calculates total CPU time.
 
 	This is a very basic old function. There's a more advanced one in
-	qube_jobinfo, which also does agendas.
+	qube_jobinfo3, which also does agendas.
 	"""
 	timings = {}
 	timings['timesubmit'] = dt.datetime.fromtimestamp(job['timesubmit'])
@@ -112,6 +113,13 @@ def find(*args, **kwargs):
 		return qb.query.jobinfo(*args, **kwargs)
 _qube_find = find
 
+# get running agendas - maybe not completely correct?
+##job_ids=qb.jobinfo(status='running', fields=['id'])
+##jobs=qb.jobinfo(id=[j['id'] for j in job_ids], agenda=True)
+##agendas = []
+##for j in jobs:
+##	agendas.extend([ag for ag in j['agenda'] if ag['status']=='running'])
+##print(len(agendas))
 
 def jobquery_wait_retry(timeout=10, retry_rate=1, *args, **kwargs):
 	"""
@@ -148,8 +156,49 @@ def jobquery_wait_retry(timeout=10, retry_rate=1, *args, **kwargs):
 	return	qb.query.jobinfo(**kwargs)
 
 
+def get_syncpoint(group, scoped_session=False): # 424987L
+	activity = sqh.execute(("SELECT * FROM activity"
+	                       " WHERE project_id=-1 AND `group`='%s'") % group,
+	                       precommit=not scoped_session,
+	                       scoped_session=scoped_session)
+
+	if activity:
+		return activity[-1]
+	else:
+		stmnt = ("INSERT INTO `activity` (`group`, `code`, `name`, `text`, `created_at`, `updated_at`, `retired`, `project_id`)"
+		         " VALUES ('{0}','sync_point','Qube Sync point', '', '{1}', '{1}', 0, -1)"
+		         ).format(group, (dt.datetime.now()-dt.timedelta(minutes=15)).strftime('%Y-%m-%d %H:%M:%S'))
+		sqh.execute(stmnt)
+		return get_syncpoint(group, scoped_session=scoped_session)
+
+def set_syncpoint(group, date, qube_id=None, commit=True):
+	activity = get_syncpoint(group)
+	updated_at = date.strftime('%Y-%m-%d %H:%M:%S')
+	if qube_id:
+		text = 'Synced to %i at %s' % (qube_id, updated_at)
+	else:
+		text = 'Synced at %s' % updated_at
+	stmnt = ("UPDATE Activity SET `text`='%s', updated_at='%s' WHERE id=%i"
+	         % (text, updated_at, activity['id']))
+	if commit:
+		sqh.execute(stmnt, precommit=False, scoped_session=True)
+	print stmnt
+
+
+def set_syncpoint2(group, date, text, commit=True):
+	stmnt = ("INSERT INTO `activity` (`group`, `code`, `name`, `text`, `created_at`, `updated_at`, `retired`, `project_id`)"
+             " VALUES ('{0}','sync_point','Qube Sync point', \"{1}\", '{2}', '{2}', 0, -1)"
+             ).format(group, text,
+	                  (dt.datetime.now()-dt.timedelta(minutes=15)).strftime('%Y-%m-%d %H:%M:%S'))
+	sqh.execute(stmnt)
+
+#565778
 
 if __name__=='__main__':
+	sp1 = get_syncpoint('qube_cache')
+	sp2 = get_syncpoint('syncpoint')
+	spb = get_syncpoint('syncpoint')
+
 	name = '%elias: Houdini_sim q023.0_s013.0%'
 	jobs = execute_query(("SELECT * FROM job WHERE name LIKE '{name}'"
 	                      " AND status NOT IN (16,32,48)").format(name=name))

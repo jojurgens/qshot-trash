@@ -52,7 +52,7 @@ class Page(entity_page.EntityPage):
 		self.gui.verticalLayout_4.insertWidget(0, self.detailsTabHack.thumbnail)
 		self.gui.tabWidget.addTab(self.detailsTabHack, 'Project Details')
 
-		if _ENABLE_QTWEBKIT:
+		if _ENABLE_QTWEBKIT and qshot.QT_VERSION=='PyQt4':
 			self.gui.webView.page().mainFrame().setScrollBarPolicy(
 			    QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOff)
 			self.gui.webView.page().mainFrame().setScrollBarPolicy(

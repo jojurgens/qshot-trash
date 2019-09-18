@@ -1,15 +1,12 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime
 
-__version__ = '3.0-beta49y'
+__version__ = '3.0-beta50a'
 __detailed_version__ = __version__ # backwards compatibility hack
-__doc_version__ = '3.0-beta49o'
+__doc_version__ = '3.0-beta49b'
 __previous_version__ = '3.0-beta42c'
-
-
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
-__packagename__ = 'Qshot'
 __version_string__ = __version__
 _STARTED = datetime.datetime.now()
 
@@ -33,8 +30,9 @@ if 'qshot-dev' in __file__.lower():
 # If running from a pyw file, disable stdout, as this can sometimes cause
 # 'Bad File Descriptor' errors.
 # June 2018 - suddenly started getting crashes with this. Turned it off for a while
+STDUT_TO_NULLHANDLER = 'pythonw' in sys.executable.lower()
 
-if 'pythonw' in sys.executable.lower():
+if STDUT_TO_NULLHANDLER:
 	class _SwallowStdX:
 		def write(self, string):
 			string #breakpoint
@@ -63,12 +61,15 @@ _IS_RV = 'rv' in _executable
 SCHEME = 'dark'
 _PLASTIQUE = True
 ERRORLOGGER = 'rollbar'
+
+
 del(_executable)
 # =============================================================================
 
-from _init_qt import  (QT_VERSION, ROOTDIR, _PYQT, _PYQT4, _PYQT5, _PYSIDE1,
-                       _PYSIDE2, _PYSIDE, _QT5, _AVOID_QT5_ERRORS, _QWEBVIEW)
-
+QT_VERSION = os.getenv('QSHOT_QT_VERSION', 'PyQt4')
+import _init_qt
+(QT_VERSION, _PYQT, _PYQT4, _PYQT5, _PYSIDE1, _PYSIDE2, _PYSIDE,
+ _QT5, _AVOID_QT5_ERRORS) = _init_qt.set_qt_globals(QT_VERSION)
 
 _BACKGROUND_IMPORTS = False
 def background_import():
@@ -139,7 +140,7 @@ def setup_logging(level=0,
 
 		if add_stdout_handler:
 			loggers2.addStdoutHandler(logger='qshot',
-			                          format_template = format_template or loggers2.FORMATTING_TEMPLATE)
+			                          format_template = format_template or loggers2._FORMATTING_TEMPLATE)
 
 	loggers2.QSHOT_LOGGER.critical('CLEAR_LOG')
 	return level
@@ -188,9 +189,15 @@ def create_unittest_user():
 
 def _import_sqlalchemy():
 	try:
+		import MySQLdb
+	except ImportError:
+		sys.path.append(r'C:\qvisten_pipeline\python\py27-x64')
+		import MySQLdb
+	try:
 		import sqlalchemy
 	except ImportError:
-		importdir = os.path.normpath(ROOTDIR+'/external/sqlalchemy')
+		rootdir = os.path.dirname(__file__)
+		importdir = os.path.normpath(rootdir+'/external/sqlalchemy')
 		sys.path.append(importdir)
 		import sqlalchemy
 	return sqlalchemy

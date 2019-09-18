@@ -106,7 +106,7 @@ class StatusGrid(Controller):
 	def setDefaultGrouping(self, column=COL.step):
 		self.setGroupingNEW(column, caller='StatusWidget')
 
-		for index in self.VIEW.getIndexes():
+		for index in self.VIEW.getIndexes('StatusGrid.setDefaultGrouping'):
 			item = index.internalPointer()
 			if item.isGroupingRow:
 				text = self.getGroupText(index)

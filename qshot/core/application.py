@@ -100,8 +100,6 @@ class Application(object):
 
 		self._parent_app = parent_app
 
-		loc = locals().copy()
-
 		# Things from Note branch for restarting apps. Currently not supported
 		##self._preserve_attrs = ['_parent_app', '_parent_widget', 'THINGS',
 		##                        'PAGES', 'SUBPAGES', 'APP_WIDGETS', 'window',
@@ -111,7 +109,6 @@ class Application(object):
 		if parent_app:
 			self._parent_app.__dict__.setdefault('_child_apps', [])
 			self._parent_app._child_apps.append(self)
-
 
 		if not registry:
 			self.registry = _init_class('registry', self)
@@ -376,13 +373,13 @@ class Application(object):
 
 	def show_warning(self, message, title=''):
 		if self.gui:
-			self.gui._show_messagebox('error', message, title)
+			self.gui._show_messagebox('error', message=message, title=title)
 		else:
 			warnings.warn(message)
 
 	def show_info(self, message, title=''):
 		if self.gui:
-			self.gui._show_messagebox('info', message, title)
+			self.gui._show_messagebox('info', message=message, title=title)
 		else:
 			print(message)
 
@@ -401,7 +398,7 @@ class Application(object):
 		if not self._errorlogger:
 			# Add the error logger, but do NOT attach it, since that wasn't done at startup
 			self._errorlogger = self.debug.add_errorlogger(attach=False)
-		return self._errorlogger.report_rollbar_exception(**args)
+		return self._errorlogger.report_exception(**args)
 
 	def report_message(self, message, level='debug', extra_data=None,
 	                   request=None, payload_data=None, test=False):
@@ -413,7 +410,7 @@ class Application(object):
 			self._errorlogger = self.debug.add_errorlogger('rollbar', attach=False)
 		if args.pop('test'):
 			raise ArithmeticError('deprecated argument: test')
-		return self._errorlogger.report_rollbar_message(**args)
+		return self._errorlogger.report_message(**args)
 
 	def raise_exception(self, err):
 		"""Re-raise an exception with the original message and traceback."""

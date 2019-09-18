@@ -1,4 +1,3 @@
-  # -*- coding: utf-8-*-
 """
   In that Empire, the Art of Cartography attained such Perfection that the
   map of a single Province occupied the entirety of a City, and the map of
@@ -20,7 +19,7 @@ import sys as _sys
 from _qshot_bootstrap import (__version__, __doc_version__, __previous_version__,
                               __detailed_version__,
                               __id__,  __id2__, QT_VERSION, _QT5, _AVOID_QT5_ERRORS,
-                              _PYQT5, _PYSIDE, _PYSIDE1, _PYSIDE2, _QWEBVIEW)
+                              _PYQT5, _PYSIDE, _PYSIDE1, _PYSIDE2)
 from sql.database import DatabaseConfig
 database_config = DatabaseConfig()
 
@@ -148,6 +147,12 @@ def snapshot(sourcefile='', gui=True, **kwargs):
 		snap.main(sourcefile, dialog=gui, **kwargs)
 	else:
 		snap.main(sourcefile, dialog=gui, **kwargs)
+
+def rollbar():
+	import qshot.core.support
+	errlogger = qshot.core.support.ErrorLogger()
+	isinstance(errlogger, qshot.core.support.ErrorLogger)
+	return errlogger
 
 def wing():
 	import qshot.lib.debug

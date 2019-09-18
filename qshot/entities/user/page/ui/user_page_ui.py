@@ -21,7 +21,7 @@ class Ui_Form(object):
 
 		spacerItem = QtGui.QSpacerItem(0, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.horizontalLayout_9.addItem(spacerItem)
-		self.grid_details_splitter = StatefulSplitter(Form)
+		self.grid_details_splitter = QtGui.QSplitter(Form)
 		self.grid_details_splitter.setOrientation(QtCore.Qt.Horizontal)
 		self.grid_details_splitter.setOpaqueResize(False)
 		self.grid_details_splitter.setHandleWidth(5)
@@ -34,7 +34,7 @@ class Ui_Form(object):
 		self.horizontalLayout_4.setContentsMargins(-1, -1, 9, -1)
 		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
 
-		self._splitter_center_geo = StatefulSplitter(self.layoutWidget)
+		self._splitter_center_geo = QtGui.QSplitter(self.layoutWidget)
 		self._splitter_center_geo.setOrientation(QtCore.Qt.Vertical)
 		self._splitter_center_geo.setOpaqueResize(False)
 		self._splitter_center_geo.setObjectName(_fromUtf8("_splitter_center_geo"))
@@ -438,8 +438,7 @@ class Ui_Form(object):
 		self.button_save.setText(QtGui.QApplication.translate("Form", "Save", None, QtGui.QApplication.UnicodeUTF8))
 		self.tabWidget_2.setTabText(self.tabWidget_2.indexOf(self.tab_5), QtGui.QApplication.translate("Form", "Details", None, QtGui.QApplication.UnicodeUTF8))
 
-from qshot.gui.settings import StatefulSplitter
-
+ 
 if __name__ == "__main__":
 	import sys
 	app = QtGui.QApplication(sys.argv)

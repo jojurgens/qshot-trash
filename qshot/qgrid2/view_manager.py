@@ -26,7 +26,7 @@ class ViewManager(object):
 	             initialView = 'gridView',
 	             parentName2018 = '',
 	             **kwargs):
-		self._log.debug('')
+		self._log.nag('')
 
 		self._parent = parent
 		self._globalGridOptions2018 = globalGridOptions2018
@@ -92,7 +92,7 @@ class ViewManager(object):
 			self.boxView.clear()
 
 	def setupLayout(self, parent):
-		self._log.debug('')
+		self._log.nag('')
 		self.mainLayout = QtGui.QVBoxLayout()
 		self.mainLayout.setContentsMargins(0, 0, 0, 0) # left top right bottom
 		self.mainLayout.setSpacing(6)
@@ -131,7 +131,7 @@ class ViewManager(object):
 		return self.mainLayout
 
 	def setLayout(self, which):
-		self._log.debug('')
+		self._log.nag('')
 		which = which or 'gridView'
 
 		if which==self.which:
@@ -222,7 +222,7 @@ class ViewManager(object):
 	def selectRowsById(self, ids, emit_selection_changed=False, *barf,  **swallow):
 		indexes = []
 		if not all([isinstance(x, QtCore.QModelIndex) for x in ids]):
-			for index in _qgrid_methods.getViewIndexes(self.currentView):
+			for index in _qgrid_methods.getViewIndexes(self.currentView, caller='ViewManager.selectRowsById'):
 				item = index.internalPointer()
 				if not item.isGroupingRow and item.sourceData['id'] in ids:
 					indexes.append(index)

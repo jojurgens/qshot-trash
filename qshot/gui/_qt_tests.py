@@ -143,30 +143,55 @@ def cycleAllPages(window):
 	setPage(qshot.constants.GALLERY)
 	setPage('Movie')
 
-def clickXlistWidgetTest(self):
+def clickXlistWidgetTest(widget, visibleOnly=True, clicks=666):
+	from random import randint
 	items = []
-	self.progress = QtGui.QProgressDialog('Sir ClickAlot', 'Screw this',
-                                          0, len(self.lazyAssModelHack), self)
-	self.progress.setWindowTitle('Sir ClickAlot')
-	self.progress.setWindowModality(QtCore.Qt.WindowModal)
-	self.progress.show()
-	self.progress.accepted.connect(lambda: setattr(self, 'STOP'))
+	if visibleOnly:
+		length = clicks
+	else:
+		itemCount = len(widget.lazyAssModelHack)
+		length = itemCount if itemCount < clicks else clicks
+
+	widget.progress = QtGui.QProgressDialog('Sir ClickAlot', 'Screw this',
+	                                        0, length, widget)
+	widget.progress.setWindowTitle('Sir ClickAlot')
+	widget.progress.setWindowModality(QtCore.Qt.WindowModal)
+	widget.progress.show()
+	widget.progress.accepted.connect(lambda: setattr(widget, 'STOP'))
 	count = 1
-	for i in range(self.topLevelItemCount()):
-		item = self.topLevelItem(i)
-		for c in range(item.childCount()):
-			if self.progress.wasCanceled():
+
+	def doClick(item, num, count):
+		if widget.progress.wasCanceled():
+			return False
+		c = item.child(num)
+		if c is None: # KNUTSEN FUCKFAIL HERE!
+			return True
+		widget.clearSelection()
+		c.setSelected(True)
+		widget.progress.setValue(count)
+		widget.progress.setLabelText('%i of %i' % (count, length))
+		QtGui.QApplication.processEvents()
+		return True
+
+	if visibleOnly:
+		item = widget.topLevelItem(0)
+		while count < 666:
+			num = randint(1, 30)
+			if not doClick(item, num, count):
 				break
-			c = item.child(c)
-			self.clearSelection()
-			c.setSelected(True)
-			self.progress.setValue(count)
-			self.progress.setLabelText('%i of %i' % (count, len(self.lazyAssModelHack)))
-			QtGui.QApplication.processEvents()
 			count += 1
-	self.progress.hide()
-	self.progress.deleteLater()
-	del self.progress
+	else:
+		count = 1
+		for i in range(widget.topLevelItemCount()):
+			item = widget.topLevelItem(i)
+			for num in range(item.childCount()):
+				if not doClick(item, num, count):
+					break
+				count += 1
+
+	widget.progress.hide()
+	widget.progress.deleteLater()
+	del widget.progress
 
 def clickGridTest(window, clicks=100, doubleClick=False):
 	"""

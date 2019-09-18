@@ -140,20 +140,20 @@ def test_unc_path():
 	args = {'layer': 'beauty', 'version': 1, 'ext': 'jpg', 'padding': 8}
 
 	EXPECT = [
-	    {'shotpath_no_args': r'\\qfile01\feature\sabeltann\footage\q005.0\shots\q005.0_s001.0\output_block\v{version:03d}\q005.0_s001.0_block_v{version:03d}.%05d.%s',
-	     'shotpath_w_args':  r'\\qfile01\feature\sabeltann\footage\q005.0\shots\q005.0_s001.0\output_block\v001\q005.0_s001.0_block_v001.%08d.jpg',
+	    {'shotpath_no_args': r'\\qfile02\feature\sabeltann\footage\q005.0\shots\q005.0_s001.0\output_block\v{version:03d}\q005.0_s001.0_block_v{version:03d}.%05d.%s',
+	     'shotpath_w_args':  r'\\qfile02\feature\sabeltann\footage\q005.0\shots\q005.0_s001.0\output_block\v001\q005.0_s001.0_block_v001.%08d.jpg',
 	     'step': 'block'},
-	    {'shotpath_no_args': r'\\qfile01\feature\sabeltann\output\cache_anim\q005.0\shots\q005.0_s001.0\v{version:03d}\preview\q005.0_s001.0_cache_anim_v{version:03d}.%05d.%s',
-	     'shotpath_w_args':  r'\\qfile01\feature\sabeltann\output\cache_anim\q005.0\shots\q005.0_s001.0\v001\preview\q005.0_s001.0_cache_anim_v001.%08d.jpg',
+	    {'shotpath_no_args': r'\\qfile02\feature\sabeltann\output\cache_anim\q005.0\shots\q005.0_s001.0\v{version:03d}\preview\q005.0_s001.0_cache_anim_v{version:03d}.%05d.%s',
+	     'shotpath_w_args':  r'\\qfile02\feature\sabeltann\output\cache_anim\q005.0\shots\q005.0_s001.0\v001\preview\q005.0_s001.0_cache_anim_v001.%08d.jpg',
 	     'step': 'cache_anim'},
-	    {'shotpath_no_args': r'\\qfile01\feature\sabeltann\output\assetsim\q005.0\shots\q005.0_s001.0\{layer}-v{version:03d}\preview\q005.0_s001.0-assetsim-{layer}-v{version:03d}.%05d.%s',
-	     'shotpath_w_args':  r'\\qfile01\feature\sabeltann\output\assetsim\q005.0\shots\q005.0_s001.0\beauty-v001\preview\q005.0_s001.0-assetsim-beauty-v001.%08d.jpg',
+	    {'shotpath_no_args': r'\\qfile02\feature\sabeltann\output\assetsim\q005.0\shots\q005.0_s001.0\{layer}-v{version:03d}\preview\q005.0_s001.0-assetsim-{layer}-v{version:03d}.%05d.%s',
+	     'shotpath_w_args':  r'\\qfile02\feature\sabeltann\output\assetsim\q005.0\shots\q005.0_s001.0\beauty-v001\preview\q005.0_s001.0-assetsim-beauty-v001.%08d.jpg',
 	     'step': 'assetsim'},
-	    {'shotpath_no_args': r'\\qfile01\feature\sabeltann\output\render\q005.0\shots\q005.0_s001.0\{layer}-v{version:03d}\q005.0_s001.0-{layer}-v{version:03d}-{renderpass}.%05d.%s',
-	     'shotpath_w_args':  r'\\qfile01\feature\sabeltann\output\render\q005.0\shots\q005.0_s001.0\beauty-v001\q005.0_s001.0-beauty-v001-{renderpass}.%08d.jpg',
+	    {'shotpath_no_args': r'\\qfile02\feature\sabeltann\output\render\q005.0\shots\q005.0_s001.0\{layer}-v{version:03d}\q005.0_s001.0-{layer}-v{version:03d}-{renderpass}.%05d.%s',
+	     'shotpath_w_args':  r'\\qfile02\feature\sabeltann\output\render\q005.0\shots\q005.0_s001.0\beauty-v001\q005.0_s001.0-beauty-v001-{renderpass}.%08d.jpg',
 	     'step': 'render'},
-	    {'shotpath_no_args': r'\\qfile01\feature\sabeltann\footage\q005.0\shots\q005.0_s001.0\output_comp\v{version:03d}\q005.0_s001.0_comp_v{version:03d}.%05d.%s',
-	     'shotpath_w_args':  r'\\qfile01\feature\sabeltann\footage\q005.0\shots\q005.0_s001.0\output_comp\v001\q005.0_s001.0_comp_v001.%08d.jpg',
+	    {'shotpath_no_args': r'\\qfile02\feature\sabeltann\footage\q005.0\shots\q005.0_s001.0\output_comp\v{version:03d}\q005.0_s001.0_comp_v{version:03d}.%05d.%s',
+	     'shotpath_w_args':  r'\\qfile02\feature\sabeltann\footage\q005.0\shots\q005.0_s001.0\output_comp\v001\q005.0_s001.0_comp_v001.%08d.jpg',
 	     'step': 'comp'}]
 
 	assert EXPECT == _shotpath_caller(STEPS, shotpath.imgpath, None, args)

@@ -161,7 +161,7 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 		seq = seqtasks_all.values()[0]['_seq']
 
 		for step_code in sorted(seqtasks_all.keys()):
-			if step_code in ('fx', 'editorial', 'xsheet', 'edit'): # dbconfig
+			if step_code in ('fx', 'editorial', 'xsheet', 'edit', 'slap', 'colkey'): # dbconfig
 				continue
 
 			"""

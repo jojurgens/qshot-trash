@@ -61,7 +61,7 @@ class ToolBar(tb3.ToolBar,
 
 		previously_selected_steps = self.get_saved_settings()
 		if previously_selected_steps:
-			combo.setValues3(previously_selected_steps, blockSignals=True)
+			combo._setCheckboxComboValues(previously_selected_steps, blockSignals=True)
 		return combo
 
 	def _onStepsSelected(self, *x):

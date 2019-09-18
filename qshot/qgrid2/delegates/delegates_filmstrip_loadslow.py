@@ -136,7 +136,7 @@ class ThumbnailBaseClass(BaseDelegate):
 		def dooba(index):
 			self.parent().model().layoutChanged.emit()
 
-		index = self.parent().model().index(row, column)
+		index = self.parent().model().index(row, column, caller='_onPixmapLoaded')
 
 		dooba(index)
 		if QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:

@@ -1,7 +1,9 @@
 import warnings
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons2
-import qshot.qt.widgets.checkBoxCombo2015 as checkBoxCombo
+import qshot.qt.widgets.checkBoxCombo2015 as shitCombo
+import qshot.qt.widgets.checkBoxCombo as newCombo
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.qt.qtwidgets as qtw
@@ -9,6 +11,7 @@ LABEL_WIDTH = 65 # move to config
 
 import qshot.loggers2 as loggers
 LOG = loggers.getLogger('SIDEBAR.combo_row')
+NEW_COMBO = False # need more work on this
 
 class SecretClickLabel(QtGui.QLabel):
 	"""Label with mouseover. Not in use"""
@@ -154,16 +157,24 @@ class ClearableComboWidget(QtGui.QWidget):
 	def __repr__(self):
 		return '<%s at %s>' % (self.objectName(), hex(id(self)))
 
-	def setComboData(self, comboValues): # 2.6.5 tags
-		data = map(checkBoxCombo.Bobby, comboValues)
-		self.combo.clear()
-		self.combo.addItems(data)
+	def setComboData(self, comboValues):
+		if NEW_COMBO:
+			self.combo._clearCheckableCombo()
+		else:
+			self.combo.clear()
+		comboValues2 = newCombo.makeComboEntries(comboValues)
+		self.combo.addItems(comboValues2)
 
 	def _buildComboBox(self, comboValues, comboWidth, firstEmpty):
 		objname = self.objectName()
 		count = len(comboValues)
 		if self._checkableCombo:
-			self.combo = combo = checkBoxCombo.setup(self, comboValues)
+			# Build a funky checkable QComboBox
+			#
+			if NEW_COMBO:
+				self.combo = combo = newCombo.setup(self, comboValues)
+			else:
+				self.combo = combo = shitCombo.setup(self, comboValues)
 			combo.checkStateChanged.connect(
 			    lambda entries: self.setClearButtonVisibility(state=len(entries)>0))
 			combo.finishedEditing.connect(
@@ -171,13 +182,9 @@ class ClearableComboWidget(QtGui.QWidget):
 			self.setComboData(comboValues)
 		else:
 			# Build a regular QComboBox
-			##class Combo(QtGui.QComboBox):
-			##	def __repr__(self):
-			##		return super(ClearableComboWidget, self).__repr__() + ' - ' + self.objectName()
-
 			self.combo = combo = QtGui.QComboBox(self)
 			combo.setFocusPolicy(Qt.NoFocus)
-	##		combo.setSizeAdjustPolicy(QtGui.QComboBox.AdjustToContentsOnFirstShow)
+			##combo.setSizeAdjustPolicy(QtGui.QComboBox.AdjustToContentsOnFirstShow)
 			if comboValues:
 				if comboValues[0]!='' and firstEmpty:
 					combo.addItem('')
@@ -204,7 +211,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		return combo
 
 	def setValue(self, value, blockSignals=False, setClearButton=True):
-		if isinstance(self.combo, checkBoxCombo.CheckBoxCombo):
+		if isinstance(self.combo, shitCombo.CheckBoxCombo):
 			value = value or []
 			if isinstance(value, basestring):
 				# Only seen this happen when switching from old style to checkable combos
@@ -216,12 +223,14 @@ class ClearableComboWidget(QtGui.QWidget):
 				words = [x.get('name', x['code']) for x in value]
 			# todo: check that `words` actually exist in combo
 			self.combo.setCheckState(words, setText=True)
-		else:
-			if value:
+		else:# GO TO HELL
+			if NEW_COMBO:
+				self.combo._setCheckboxComboValues(value, blockSignals)
+			elif value:
 				if isinstance(value, basestring):
-					warnings.warn('ClearableComboWidget value given as string')
+					qshot.RAISE_HELL('ClearableComboWidget value given as string')
 				elif isinstance(value, bool):
-					warnings.warn('ClearableCOmboWidget value given as True/False')
+					qshot.RAISE_HELL('ClearableCOmboWidget value given as True/False')
 				else:
 					value = value.get('name', value['code'])
 				# new style asset combo - 2.5.3: setComboValue bugfix

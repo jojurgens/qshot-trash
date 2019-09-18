@@ -52,6 +52,7 @@ NEW_STYLE_BOXES = False
 
 
 class SideBarUi(sidebar.SideBarGui, ui.Ui_Form):
+	showClearButton = False
 
 	def parent(self):
 		return self.DADDY

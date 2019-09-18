@@ -913,9 +913,9 @@ def _add_locals_data(trace_data, exc_info):
                 _locals.update(arginfo.locals.items())
 
 
-                extract_more_debug_data(local_vars)
+                extract_more_debug_data(_locals) # jj
 
-        except Exception as err: 
+        except Exception as err:
             log.exception('Error while extracting arguments from frame. Ignoring.')
 
         # Finally, serialize each arg/kwarg/local separately so that we only report
@@ -1433,6 +1433,7 @@ def _wsgi_extract_user_ip(environ):
 def extract_more_debug_data(data): # jj
     import qshot
     for key, value in data.items():
+
         if hasattr(value, '_debug_info'):
             try:
                 extra = value._debug_info()
@@ -1446,21 +1447,21 @@ def extract_more_debug_data(data): # jj
                 data[key] = qshot._entity_hash(value)
             except:
                 pass # Doesnt matter
-        elif (isinstance(value, list) and value
+        elif (isinstance(value, list) and value and isinstance(value[0], basestring)
               and all([x in value[0] for x in ('code', 'entity_type', 'id')])):
             try:
                 data[key] = qshot._entity_hash(value)
             except:
-                pass # Doesnt matter
+                pass # Doesn't matter
 ##        else:
 ##            if value and isinstance(value, list)\
 ##               and isinstance(value[0], dict)\
 ##               and 'id' in value[0] and 'code' in value[0]:
-##                entities = ['{%s %s/%i}' % (x.get('entity_type'), x['code'], x['id']) 
+##                entities = ['{%s %s/%i}' % (x.get('entity_type'), x['code'], x['id'])
 ##                            for x in value]
 ##                data[key] = entities
 ##            elif isinstance(value, dict)\
 ##                and 'id' in value and 'code' in value:
-##                data[key] = '{%s %s/%i>' % (value.get('entity_type'), 
+##                data[key] = '{%s %s/%i>' % (value.get('entity_type'),
 ##                                            value['code'], value['id'])
-##        
+##

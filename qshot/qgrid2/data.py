@@ -60,8 +60,8 @@ class RowDataX(sdict):
 			tt = _TIMING['Row.getRowDataX']
 			tm = time.time()
 		rowDataX = self._rowSourceData18
-		if caller not in ('delegate', 'View._mouseMoveEvent', 'Store.sort',
-		                  'Store.getGroupValue', 'Grid._beforeLoad',
+		if caller not in ('delegate', 'View._mouseMoveEvent', 'Store.sort', 'Model.data',
+		                  'Store.getGroupValue', 'Grid._beforeLoad', '_mouseReleaseEvent',
 		                  'View._mouseReleaseEvent', 'View.cellUnderMouse'):
 			caller # breakpoint
 
@@ -207,21 +207,6 @@ class DisplayData(QtCore.QObject):
 			if qshot.debug.PRINTING.qgrid_data_inited_rows:
 				print(msg)
 			self._log.debug2(msg)
-
-			#for rowData in self.sourceData:
-			#	###row = RowDataX(rowData, self.columns)
-			#	##try:
-			#	##	data2 = row.copy()
-			#	##	data = row
-			#	##except:
-			#	##	data2 = row.__dict__.copy()
-			#	##	data = row.__dict__
-			#	##
-			#	data2 = RowDataX(rowData, self.columns)
-			#	##data2._rowSourceData18 = data
-			#	##data2._rowColumnConfig18 = self.columns
-			#	##data2._rowCachedAttributes18 = {}
-			#	self.gridRows18.append(data2)
 		else:
 			for row in self.gridRows18:
 				# _rowSourceData18 serves not purpose any longer, since we use the
@@ -286,47 +271,6 @@ class DisplayData(QtCore.QObject):
 
 	def clear(self):
 		self.gridRows18 = []
-
-##	def __highlightRows(self, rows, milliseconds=1500):
-##		self.__debug('')
-##		def setHighlight(onOff):
-##			highlighted = False
-##			for row in rows:
-##				# project creating passes lord knows what
-##				# note passes indexes
-##				if isinstance(row, QtCore.QModelIndex) and row.isValid():
-##					raise Exception("item = row.internalPointer()")
-####					if item: # CRASHED here when doing row.internalPointer().itemData!!!
-####						if not getattr(item, 'itemData', None):
-####							print item, 'has no itemData'
-####							continue
-####						for cell in item.itemData:
-####							if isinstance(cell, Ce ll):
-####								if onOff:
-####									highlighted = True
-####									cell.foregroundColor = Color2((191,110,41))
-####								else:
-####									cell.foregroundColor = None
-##				else:
-##					# project creating passes lord knows what
-##					# note passes indexes
-##					for k in row._KoLuMnS.keys():
-##						cell = row.rowGetCell(k, eager=True)
-##						if isinstance(cell, data_deprecating.Cell):
-##							if onOff:
-##								highlighted = True
-##								cell.foregroundColor = Color2((191,110,41))
-##							else:
-##								cell.foregroundColor = None
-##			return highlighted
-
-##		highlighted = setHighlight(True)
-##		if highlighted:
-##			def restore_color():
-##				setHighlight(False)
-##				# todo 2015-11-09: should Data class really have signals?
-##				self.emitLayoutChanged.emit()
-##			QtCore.QTimer.singleShot(milliseconds, restore_color)
 
 	# couple of list like methods. Don't overdo it.
 	def __len__(self):

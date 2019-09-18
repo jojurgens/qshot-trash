@@ -109,7 +109,7 @@ class Gui(object):
 
 	def _show_messagebox(self, level, message, title=''):
 		import qshot.qt.widgets.dialogs as dialogs
-		dialogs.showMessageBox(self.window, level, message, title)
+		dialogs.showMessageBox(self.window, level, title=title, message=message)
 
 	def show_info(self, message, title=''):
 		self._show_messagebox('info', message, title)

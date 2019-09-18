@@ -37,7 +37,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 			('device_type',           'Type',              'str',    EDIT,   {}),
 			('ip_address',             '',                 'str',    EDIT,   HIDDEN),
-			('last_boot_up_time',      'Last Boot',        'str',    False,  HIDDEN),
+			('last_boot_up_time',      'Last Boot',   'datetime',    False,  HIDDEN),
 			('location',               '',                 'str',    EDIT,   HIDDEN),
 			('manufacturer',           '',                 'str',    EDIT,   {}),
 			('number_of_processors',   'CPUs',             'int',    EDIT,   HIDDEN),

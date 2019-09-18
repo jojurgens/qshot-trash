@@ -41,7 +41,6 @@ class RowStore(object):
 				            % (len(items) if items is not None else None,
 				               len(displayData) if displayData is not None else None))
 		self.displayData = displayData
-		#self.rootItem = rootItem
 		self.columns = columns
 		self.columnNames = self.columns.getColumnNames()
 		self.savedSettings = savedSettings
@@ -53,14 +52,11 @@ class RowStore(object):
 		try:
 			self.items_by_id = dict((x.itemRowSourceData['id'], x) for x in self.items)
 		except:
-			self.items_by_id = 'ERROR'
+			qshot.RAISE_HELL('items_by_id')
 
 	def clear(self):
 		self._log.debug('')
 		self.items[:] = []
-
-##	def __len__(self):
-##		return len(self.data)
 
 	def createItems(self):
 		self._log.debug('')
@@ -71,6 +67,8 @@ class RowStore(object):
 				tm = time.time()
 			item = qgrid_model.TreeItem(rowObject, displayData=self.displayData,
 			                            caller='RowStore.createItems')
+			if not hasattr(item, 'parentItem'):
+				raise qgrid_model.ModelFuckFail('TreeItem has no attribute parentItem FORFUCKSAKE')
 			if _TIMING:
 				_TIMING['RowStore.createItems 1'][0] += 1
 				_TIMING['RowStore.createItems 1'][1] += time.time()-tm
@@ -89,70 +87,53 @@ class RowStore(object):
 				_TIMING['RowStore.createItems 2'][1] += time.time()-tm
 		return items
 
-	def sort(self, parent, numcol, direction, is_summary_column=False,
+	def _rowStoreSort(self, parent, numcol, direction, is_summary_column=False,
 		     sortConfigRefactoring=None):
+		"""
+		Sort the rows according to the sort value that has been set on each cellData entry."""
 		if LOGLEVELS['store.sort']:
 			self._log.nag2('')
-		self.items = SORT(self.columns.get(numcol), self.items, numcol, direction)
-	_rowStoreSort = sort
+		# Moved a lot of deprecated sorting code to qgrid2\_deprecated\model_sort.py (since deleted)
+		if len(self.items)==1:
+			##qshot.RAISE_HELL('Shouldnt have made it here!')
+			return self.items
 
-if 1:
-	def SORT(colConfig, items, numcol, direction):
-		if len(items)==1:
-			return items
-		args = locals().copy()
+		colConfig = self.columns.get(numcol)
 
-		#-----------------------------------------------------------------------
-		#colConfig = self.columns.get(numcol)
+		if _TIMING:
+			tm_total = time.time()
 
-##		def _sortRows(self, args, colConfig):
-##			"""
-##			Sort the rows according to the sort value that has been set on each cellData entry."""
-		if 1:
-##			if len(self.items) == 1:
-##				qshot.RAISE_HELL('Shouldnt have made it here!')
+		sortDict = {}
+		for i, item in enumerate(self.items):
+			if isinstance(item, qgrid_model.GroupItem):
+				raise qshot.exc.DebugError('item is GroupItem')
 
-			sortDict = {}
-			for i, item in enumerate(items):
-				if isinstance(item, qgrid_model.GroupItem):
-					raise qshot.exc.DebugError('item is GroupItem')
-				##	return self.sort(self, item, numcol, direction)
+			if _TIMING:
+				tm = time.time()
 
-				if _TIMING:
-					tm = time.time()
+			# Call getRowData directly, rather than going through item.rowInfo
+			item.rowInfo # ide navigation
+			x = item.rowObject.getRowData(None, item, colConfig, caller='Store.sort')
+			cellDataX = x[-1] # item, colConfigX, rowDataX, cellDataX
 
-				# Call getRowData directly, rather than going through item.rowInfo
-				item.rowInfo # ide navigation
-				x = item.rowObject.getRowData(None, item, colConfig, caller='Store.sort')
-				cellDataX = x[-1]
+			if _TIMING:
+				_TIMING['RowStore.sort > getRowData'][0] += 1
+				_TIMING['RowStore.sort > getRowData'][1] += time.time()-tm
 
-				if _TIMING:
-					_TIMING['RowStore.sort > getRowData'][0] += 1
-					_TIMING['RowStore.sort > getRowData'][1] += time.time()-tm
+			if hasattr(colConfig, 'sortSetter'):
+				sortValue = colConfig.sortSetter(cellDataX)
+			elif 'sort' in cellDataX:
+				sortValue = cellDataX['sort']
+			else:
+				sortValue = cellDataX['display']
+			sortDict[sortValue, i] = item
 
-				if hasattr(colConfig, 'sortSetter'):
-					sortValue = colConfig.sortSetter(args, cellDataX)
-				elif 'sort' in cellDataX:
-					sortValue = cellDataX['sort']
-				else:
-					sortValue = cellDataX['display']
+		if _TIMING:
+			_TIMING['RowStore.sort'][0] += 1
+			_TIMING['RowStore.sort'][1] += time.time()-tm_total
 
-				sortDict[sortValue, i] = item
-				# Moved a lot of deprecated sorting code to qgrid2\_deprecated\model_sort.py
-##			return sortDict, 0
-		#-----------------------------------------------------------------------
-
-##		tm = time.time()
-##		colConfig = self.columns.get(numcol)
-##		if _TIMING:
-##			tm = time.time()
-##		sortDict, xxx = _sortRows(self, args, colConfig)
-##		if _TIMING:
-##			_TIMING['RowStore.sort'][0] += 1
-##			_TIMING['RowStore.sort'][1] += time.time()-tm
-
-		##if len(sortDict)>1000:
-		##	print 'SORT %i ROWS in %s sec' % (len(sortDict), round(time.time()-tm, 3))
+		if len(sortDict)>1000:
+			print('SORT %i ROWS in %s sec' % (len(sortDict), round(time.time()-tm_total, 3)))
 
 		keys = sorted(sortDict.keys())
 
@@ -163,24 +144,17 @@ if 1:
 		elif direction == Qt.DescendingOrder:
 			keys.reverse()
 
-		"""Rearrange sorted rows so that rows where the sortValue is None or '' are shown last."""
+		# Rearrange sorted rows so that rows where the sortValue
+		# is None or '' are shown last. May want to have a user setting for this.
 		sortedList = []
 		sortedList_None = []
-
 		for k in keys:
-			if k[0] in (None, ''):
-				# push rows with value to bottom
+			if k[0] in (None, '', 'zzzZZZzzz'):
 				sortedList_None.append(sortDict[k])
 			else:
 				sortedList.append(sortDict[k])
-
 		sortedList.extend(sortedList_None)
-
-		#-----------------------------------------------------------------------
-		# Overwrite the args['parent']'s existing childItems with the sorted list
-		#args['parent'].childItems = self # refactor hack
-		#self.items = sortedList # refactor
-		return sortedList
+		self.items = sortedList
 
 class MainRowStore(RowStore):
 	pass
@@ -214,12 +188,6 @@ class GroupingStore(object):
 		if displayData and not lazy:
 			self.load()
 
-##	@property
-##	def childItems(self):
-##		if self._store:
-##			return self._store.items
-##		return []
-
 	def load(self):
 		self._log.debug('')
 		self.mainStore = MainRowStore(None, self.DATA, self.COLUMNS, self.savedSettings)
@@ -242,7 +210,6 @@ class GroupingStore(object):
 			sortGroups = sorted(groupsOnThisLevelMyGod,
 			                    key=lambda x: x.groupDefinition.groupSortValue)
 			self.rootItem._store.items = sortGroups
-
 			##print('Original:\n' + '\n'.join(['%s (groupSort: %s)' % (x, x.groupSortValue)
 			##                                for x in groupsOnThisLevelMyGod]))
 			##print('Sorted:\n' + '\n'.join(['%s (groupSort: %s)' % (x, x.groupSortValue)
@@ -263,7 +230,7 @@ class GroupingStore(object):
 		"""Sort the children in each group. """
 		self._log.debug('')
 		items = parent.childItems
-		#if all([isinstance(child, qgrid_model.GroupItem) for child in items]
+		##if all([isinstance(child, qgrid_model.GroupItem) for child in items]
 		for item in parent.childItems: # item = GroupItem
 			if item._store:
 				if all([isinstance(child, qgrid_model.GroupItem) for child in item.childItems]):
@@ -274,21 +241,19 @@ class GroupingStore(object):
 
 					# Now, sort the children of each group
 					self._sortGroupChildren(item, numcol, direction, is_summary_column)
-				else:
+				elif len(item._store.items) > 1:
 					assert isinstance(item._store, RowStore)
 					item._store._rowStoreSort(parent, numcol, direction, is_summary_column)
 
 	def setupGrouping(self, caller='GroupingStore'):
 		self._log.info('')
 		tm_total = time.time()
-##		entity_type = self.mainStore.items[0].sourceData()['entity_type']
 		parents = [self.rootItem]
 		# flatGroupList contains all groups, including subgroups inside groups, in a single, flat hierarchy
 		tm = time.time()
 		self.flatGroupList = _FlatGroupList(self.mainStore.items, self.modelGroupBy2, self.COLUMNS)
 		self._logTime.info('setupGrouping > setupGrouping {0:.2f} sec'.format(time.time()-tm))
 
-##		groupItems = []
 		_FLAT_GROUPS = self.flatGroupList.groups # debug
 
 		topGroups = [g for g in self.flatGroupList.groups.values() if g['groupLevel']==0]
@@ -348,7 +313,7 @@ class GroupingStore(object):
 			groupItem = self._createGroupItem(group, self.rootItem, caller)
 			if _TIMING:
 				_TIMING['GroupingStore 1x _createGroupItem total'][0] += 1
-				_TIMING['GroupingStore 1x _createGroupItem total'][1] += time.time()-tmg# - _TIMING['GroupingStore._doCreateGroupItem'][1]
+				_TIMING['GroupingStore 1x _createGroupItem total'][1] += time.time()-tmg
 
 		self._logTime.info('setupGrouping > _createGroupItem: {0:.2f} sec'.format(time.time()-tm))
 		self._logTime.info('setupGrouping total: {0:.2f} sec'.format(time.time()-tm_total))
@@ -368,18 +333,6 @@ class GroupingStore(object):
 		else:
 			children = groupDefinition['children'].values()
 
-		##ARGS = dict(
-		##    #groupKey        = groupDefinition['key'],
-		##    #groupValue      = groupDefinition['value'],
-		##    #groupSortValue  = 'FUCK YOU, WHORE',# implement this
-		##    #count           = len(groupDefinition['children']),
-		##    #columnNames     = self.COLUMNS.getColumnNames(),
-		##    #parents         = parentItem,
-		##    childItems      = children,
-		##    #groupLevel      = groupDefinition['groupLevel'],
-		##    groupDefinition = groupDefinition)
-        ##
-		# Wing debugging removed from here - _x_parentItem_ = [str(getattr(parentItem,'groupLevel','x'))
 		if _TIMING:
 			tm = time.time()
 
@@ -448,7 +401,6 @@ class GroupingStore(object):
 ####			#children_sorted = [children[0].getSortValue('code'])
 ####			for c in children_sorted: # sort here?
 ####				groupItem.appendChild(c)# = groupDefinition['children'].values()
-
 	def _doCreateGroupItem(self, groupDefinition, childItems):
 		if LOGLEVELS['store._doCreateGroupItem']:
 			self._log.nag('')
@@ -459,10 +411,7 @@ class GroupingStore(object):
 		GROUP_COLNAME = self.modelGroupBy2[grp['groupLevel']]['column']
 		if isinstance(GROUP_COLNAME, dict):
 			GROUP_COLNAME = GROUP_COLNAME['column']
-		#if _SKIP_QSHOT_CRAP:
-		#	frames_seconds, frames, seconds = '', None, None
-		#	itemType = 'shitfuckers'
-		#else:
+
 		try:
 			frames_seconds, frames, seconds = \
 		        _groupHeader_calculateLength(self.COLUMNS.getColumnNames(), ROWDATA) # groupColSummary
@@ -515,7 +464,6 @@ class GroupingStore(object):
 				'value': groupText,
 				'value_display': groupText,
 				'value_edit': groupText,
-			    #'value_sort': grp['groupSortValue'],
 				'editable': False,
 				'font': {'bold': True},
 				'tooltip': tooltip,
@@ -607,7 +555,6 @@ class _FlatGroupList(object):
 			self._log.nag2('')
 		if _TIMING:
 			tm = tm_total = time.time()
-		#for item in self._items:
 		if 1:
 			GROUP_COLNAME = self._modelGroupBy2[level]['column']
 			if isinstance(GROUP_COLNAME, dict):
@@ -729,8 +676,6 @@ class _FlatGroupList(object):
 		return groupValue, groupSortValue
 
 """
-
-
 	def _groupHeader_calculateLength(columnNames, ROWDATA):
 		frames_seconds, frames, seconds = '', None, None # groupColSummary
 		if 'cut_duration' in columnNames:
@@ -752,97 +697,6 @@ class _FlatGroupList(object):
 		else:
 			return '', None, None
 """
-
-if 1:
-	def sort(self, parent, numcol, direction, is_summary_column=False,
-		     sortConfigRefactoring=None):
-		# direction 0/asc: A-Z, 1/desc: Z-A
-
-		if len(self.items)==1:
-			return
-		if LOGLEVELS['store.sort']:
-			self._log.nag2('')
-		args = locals().copy()
-		del(args['self'], args['parent'])
-		#del(numcol, direction, is_summary_column, sortConfigRefactoring)
-
-		#-----------------------------------------------------------------------
-		colConfig = self.columns.get(args['numcol'])
-
-##		def _sortRows(self, args, colConfig):
-##			"""
-##			Sort the rows according to the sort value that has been set on each cellData entry."""
-		if 1:
-			if len(self.items) == 1:
-				qshot.RAISE_HELL('Shouldnt have made it here!')
-
-			sortDict = {}
-			for i, item in enumerate(self.items):
-				if isinstance(item, qgrid_model.GroupItem):
-					return self.sort(self, item, numcol, direction)
-
-				if _TIMING:
-					tm = time.time()
-
-				# Call getRowData directly, rather than going through item.rowInfo
-				item.rowInfo # ide navigation
-				x = item.rowObject.getRowData(None, item, colConfig, caller='Store.sort')
-				cellDataX = x[-1]
-
-				if _TIMING:
-					_TIMING['RowStore.sort > getRowData'][0] += 1
-					_TIMING['RowStore.sort > getRowData'][1] += time.time()-tm
-
-				if hasattr(colConfig, 'sortSetter'):
-					sortValue = colConfig.sortSetter(args, cellDataX)
-				elif 'sort' in cellDataX:
-					sortValue = cellDataX['sort']
-				else:
-					sortValue = cellDataX['display']
-
-				sortDict[sortValue, i] = item
-				# Moved a lot of deprecated sorting code to qgrid2\_deprecated\model_sort.py
-##			return sortDict, 0
-		#-----------------------------------------------------------------------
-
-##		tm = time.time()
-##		colConfig = self.columns.get(args['numcol'])
-##		if _TIMING:
-##			tm = time.time()
-##		sortDict, xxx = _sortRows(self, args, colConfig)
-##		if _TIMING:
-##			_TIMING['RowStore.sort'][0] += 1
-##			_TIMING['RowStore.sort'][1] += time.time()-tm
-
-		##if len(sortDict)>1000:
-		##	print 'SORT %i ROWS in %s sec' % (len(sortDict), round(time.time()-tm, 3))
-
-		keys = sorted(sortDict.keys())
-
-		if colConfig.datatype=='bool':
-			if args['direction'] == Qt.AscendingOrder:
-				# Put True first
-				keys.reverse()
-		elif args['direction'] == Qt.DescendingOrder:
-			keys.reverse()
-
-		"""Rearrange sorted rows so that rows where the sortValue is None or '' are shown last."""
-		sortedList = []
-		sortedList_None = []
-
-		for k in keys:
-			if k[0] in (None, ''):
-				# push rows with value to bottom
-				sortedList_None.append(sortDict[k])
-			else:
-				sortedList.append(sortDict[k])
-
-		sortedList.extend(sortedList_None)
-
-		#-----------------------------------------------------------------------
-		# Overwrite the args['parent']'s existing childItems with the sorted list
-		#args['parent'].childItems = self # refactor hack
-		self.items = sortedList # refactor
 
 def _groupHeader_entity_type(items):
 	entity_types = []

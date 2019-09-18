@@ -25,7 +25,7 @@ if __name__=='__main__':
 				try:
 					striplines(root + '/' + filename)
 				except Exception as err:
-					print('FUCKFAIL:', (root + '/' + filename))
+					print('FUCKING FAILURE:', (root + '/' + filename))
 					print(err)
 
 	print(COUNT)

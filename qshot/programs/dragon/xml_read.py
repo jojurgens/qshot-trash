@@ -118,7 +118,7 @@ def _extract_node(node, data, NOTES, xmlfile=''):
             entry = notes._attributes
             if 'name' not in entry:
                 # something strange in G:/solan3/footage/q009.0/xsheets/xsheet_q009.0.dgn/xsheet_q009.0_Take_s010-0/take.xml
-                # copied to "C:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\takefuckfail.xml"
+                # copied to "C:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\takef*ckfail.xml"
                 import qshot.core
                 msg = 'xml read fail: %s' % xmlfile
                 print msg
@@ -211,12 +211,12 @@ def _extract_camera(data):
     exposure = data['X1']
     # FixMe: Need to decide better which take to grab f-stop from
     if 'X3' in data:
-        if 'X2' in data:  
-            exposure = data['X2']  
-        else: 
-            # This bug has been there all the time, but only showed up after 
-            # this function has been run for 3 years on 5600 takes on Solan 2, 
-            # Hakkebakke and Solan 3 (q016-0_s027-0_Take_anim1-t1). 
+        if 'X2' in data:
+            exposure = data['X2']
+        else:
+            # This bug has been there all the time, but only showed up after
+            # this function has been run for 3 years on 5600 takes on Solan 2,
+            # Hakkebakke and Solan 3 (q016-0_s027-0_Take_anim1-t1).
             # At least it's fixed now...
             exposure = data['X1']
 

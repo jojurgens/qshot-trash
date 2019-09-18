@@ -145,7 +145,7 @@ class PublishApp(qshot.core.application.Application):
 	def __slots(self): pass
 
 	def _something_happened(self, operation, data):
-		print '_something_happened', h.address(self)
+		self._log.debug('_something_happened (%s)' % h.address(self))
 		window = self.window
 		if operation!='log':
 			self._log.debug(operation)

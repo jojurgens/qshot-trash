@@ -390,8 +390,8 @@ class CreateThumbnailFilmstrip(object):
 					for k,v in self._extract_error_data(locals()).items():
 						locals()[k] = v
 					del(k);del(v)
-					rollbar = qshot.get_rollbar()
-					rollbar.report_exc_info(sys.exc_info())
+					rollbar = qshot.rollbar()
+					rollbar.report_exception()
 			elif self.error_handling=='strict':
 				qshot.RAISE_HELL('CreateThumbnailFilmstrip.get_thumbnail_sourceframe')
 			else:

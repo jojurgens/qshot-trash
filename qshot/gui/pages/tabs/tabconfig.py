@@ -25,7 +25,6 @@ class TabConfig(splitTabManager.SplitTabManager):
 		self._project = self._pageConfig['project']
 		self._stopMotion = self._project.get('technique')=='Stop Motion'
 
-##		super(TabConfig, self).__init__(daddy)
 		self.tabs = {'bottom': [], 'right': []} # FIXME: make this a class with arg validation
 
 	def addBottomTabs(self):
@@ -255,6 +254,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 	def addRightTabs(self):
 		TABS = self.tabs['bottom']
 		pageConfig = self._pageConfig
+
 		if self._pageType == 'Project':
 			TABS.append(['Project Details', self._addProjectDetailsTab])
 
@@ -318,10 +318,23 @@ class TabConfig(splitTabManager.SplitTabManager):
 				          'icon': 'qicons.actions.edit_document',
 			              'trf_hello': '9er2'}])
 
+		if pageConfig.get('side_tabs'):
+			# Add tabs defined in Page._config_overrides['pageConfig2017']
+			for name, sidetabConfig in pageConfig.side_tabs:
+				TABS.append(['jobinfo',
+					         {'class': sidetabConfig['class'],
+					          'trf_pageType': 'fuckIfIKnow',
+					          'code': sidetabConfig['code'],
+					          'title': sidetabConfig['name'],
+					          'icon': sidetabConfig['icon'],
+					          'trf_hello': '253axc'}])
+
 	def _addInfoTab(self):
-		def lazyLoadMoviePanel(*x, **xx):
-			from qshot.entities.movie.page.movie_widgets import MoviePanel
-			return MoviePanel(*x, **xx)
+		def lazyLoadMoviePanel(parent, app, config_page, **kwargs):
+			from infopanel import InfoPanel
+			return InfoPanel(parent, app,
+			                 objectname = 'lskdlskdlksldkslkdlskd',
+			                 parentPageType=config_page.page_type, **kwargs)
 
 		cnf = {'class': lazyLoadMoviePanel,
 		       'trf_pageType': 'Info',

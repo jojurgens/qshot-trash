@@ -4,6 +4,7 @@ from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets.stateful2 as stateful2
 from qshot.lib.debug import typecheck
+import circlejerk
 
 import qshot.loggers2 as loggers
 _LOGNAME = loggers.getLogName(__file__)
@@ -108,26 +109,32 @@ class PagePanel(stateful2.StatefulSplitter):
 	# until we get rid of all those old attributes in all subclasses
 	@property
 	def args(self):
+		qshot.RAISE_HELL('PagePanel.args')
 		return self.trf_args
 
 	@property
 	def _page_type(self):
+		qshot.RAISE_HELL('PagePanel._page_type')
 		return self._trf_pageType
 
 	@property
 	def appx(self):
+		qshot.RAISE_HELL('PagePanel.appx')
 		return self.app18
 
 	@property
 	def _widget_namex(self):
+		qshot.RAISE_HELL('PagePanel._widget_namex')
 		return self.objectName()
 
 	@property
 	def _WIDGETNAMEX(self):
+		qshot.RAISE_HELL('PagePanel._WIDGETNAMEX')
 		return self.objectName()
 
 	@property
 	def parent_page_config(self):
+		qshot.RAISE_HELL('PagePanel.parent_page_config')
 		return self.trf_parentPageConfig
 
 	def showEvent(self, event):
@@ -143,26 +150,26 @@ class PagePanel(stateful2.StatefulSplitter):
 	def buildPanel(self):
 		self._log.debug('')
 		tm = time.time()
-		if self._page_type == 'PublishEvent':
+		if self._trf_pageType == 'PublishEvent':
 			# goddamn hack - just import explicitely when using custom module locations
 			import qshot.apps.published.publishevents_panel as page_module
-		elif self._page_type == 'QubeFramesTab':
+		elif self._trf_pageType == 'QubeFramesTab':
 			# goddamn hack - just import explicitely when using custom module locations
 			import qshot.entities.qube.page.qube_frames_tab as page_module
 		else:
-			page_module = qshot.core.get_page_module(self._page_type,
-			                                     self.parent_page_config['projectname'],
+			page_module = qshot.core.get_page_module(self._trf_pageType,
+			                                     self.trf_parentPageConfig['projectname'],
 			                                     'page')
 
 		args = dict(parent      = self,
 	                APPX        = self.app18,
-	                project     = self.parent_page_config['project'],
-	                app_id      = self.parent_page_config.get('app_id'),
-	                gridConfig  = self.args['config_page'].get('gridConfig'),
+	                project     = self.trf_parentPageConfig['project'],
+	                app_id      = self.trf_parentPageConfig.get('app_id'),
+	                gridConfig  = self.trf_args['config_page'].get('gridConfig'),
 	                subTab      = True,
 	                parentPage  = self.HACKSHIT_EntityTabWidget_Page,
-	                objectName2018 = self._WIDGETNAMEX + '/subtab_page')
-		if self._page_type=='Zabbix':
+	                objectName2018 = self.objectName() + '/subtab_page')
+		if self._trf_pageType=='Zabbix':
 			self.content = page_module.ZabbixTab(self, self.app18, **args)
 		else:
 			self.content = page_module.Page(**args)
@@ -173,14 +180,14 @@ class PagePanel(stateful2.StatefulSplitter):
 		self.content.buildPage(subtabNameHack=True)
 
 		tmm = time.time()-tm
-		msg = 'BUILT TAB %s: %.02f sec' % (self._widget_namex, tmm)
+		msg = 'BUILT TAB %s: %.02f sec' % (self.objectName(), tmm)
 		if tmm > 1: self._log.warn(msg)
 		elif tmm > 0.5: self._log.important(msg)
 		elif tmm > 0.1: self._log.info(msg)
 		else: self._log.debug(msg)
 
 	def build(self):
-		qshot.RAISE_HELL('buildPanel')
+		qshot.RAISE_HELL('PagePanel.buildPanel')
 		return self.buildPanel()
 
 	def loadPanel(self, parentPageData, secretArg=''):
@@ -190,10 +197,11 @@ class PagePanel(stateful2.StatefulSplitter):
 		data = parentPageData
 
 		if data[0]['entity_type']=='Shot': # LinkedVersionsTab
+			shot_ids = [x['id'] for x in data]
 			filters = {'conditions': {
-				'conditions': [['shot_id', 'is', [x['id'] for x in data]]],
+				'conditions': [['shot_id', 'is', shot_ids]],
 				'operator': 'and'}}
-			if 'SubTabs/Version' in self._WIDGETNAMEX or '/SubTabs/t*Version' in self._WIDGETNAMEX:
+			if 'SubTabs/%s' % circlejerk.TABNAMES.version in self.objectName():
 				# oh dear, this is SCREAMING for a refactor > extract get_filters method
 				steps = self.content.GUI.toolBar.stepCombo.getCheckedData()
 				if steps:
@@ -203,10 +211,11 @@ class PagePanel(stateful2.StatefulSplitter):
 					steps = [self.content.GUI.toolBar.stepCombo.text()]
 				if steps:
 					filters['conditions']['conditions'].append(['step', 'is', steps])
+			self.setGrouping('shotname', shot_ids)
 
-				if self.content.GUI.toolBar.skipPurged.isChecked():
-					filters['conditions']['conditions'].append(
-					    ['status', 'is_not', ['purge', 'purged']])
+			if self.content.GUI.toolBar.skipPurged.isChecked():
+				filters['conditions']['conditions'].append(
+			        ['status', 'is_not', ['purge', 'purged']])
 
 		elif data[0]['entity_type']=='Movie':
 			shot_ids = list(set([d['shot_id'] for d in data]))
@@ -227,23 +236,33 @@ class PagePanel(stateful2.StatefulSplitter):
 	def load(self, parentPageData):
 		return self.loadPanel(parentPageData, secretArg='strutsetryne')
 
+	@qshot.catch_errors
 	def setGrouping(self, colName, parentEntityIds):
+		"""Only use grouping when showing data for more than one parent entity"""
+		self._log.debug('')
 		grid = self.content.pageGrid
-		groupColumns = grid.groupColumns()
+		groupColumns = grid.gridGrouping()
+		if groupColumns:
+			if isinstance(groupColumns, basestring):
+				currentGroupBy = groupColumns
+			else:
+				currentGroupBy = groupColumns[0]['column']
+		else:
+			currentGroupBy = None
 
-		if not groupColumns and len(parentEntityIds)>1:
+		if not currentGroupBy and len(parentEntityIds)>1:
 			grid.setGroupingNEW(colName)
-		elif len(parentEntityIds)==1 \
-			 and (groupColumns==[colName]):
+		elif len(parentEntityIds)==1 and currentGroupBy==colName:
 			grid.setGroupingNEW("turnOffMotherFucker")
 
 	def clear(self):
-		self._log.debug('clear %s'%self._WIDGETNAMEX)
+		self._log.debug('clear %s'%self.objectName())
 		if self._built and hasattr(self.content, 'pageGrid'):
 			self.content.pageGrid.clear()
 			self.content.pageGrid.LOADER._current_filters = None
 
 	def mainShitWidget(self):
+		qshot.RAISE_HELL('mainShitWidget')
 		if hasattr(self, 'content'):
 			try:
 				x = self.content.pageGrid.view3()

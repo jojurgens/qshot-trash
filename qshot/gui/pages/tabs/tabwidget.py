@@ -17,7 +17,7 @@ class LazyWidget(__LazyWidgetBase):
 
 	def __init__(self, parent, build_method, tabName_tabLabel=''):#, widget_class_, **build_arguments):
 		super(LazyWidget, self).__init__(parent, objectName=tabName_tabLabel[0])
-		self._log.nag('Init LazyWidget - build_method:%s, name: %s' % (build_method, tabName_tabLabel))
+		self._log.debug('Init LazyWidget - build_method:%s, name: %s' % (build_method, tabName_tabLabel))
 		self._built = False
 		self._build_method = build_method
 		self._tabName_tabLabel = tabName_tabLabel
@@ -95,7 +95,6 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	def __init__(self, parent, APPX, SUBTAB_ARGS, HACK_SHIT_daddy_Page=None,
 	             tabConfig=None, side='bottom', **kwargs):
 		self._log.nag('')
-
 		import qshot.gui.pages.entity_page as p
 		typecheck(APPX, qshot.core.Application, True)
 		typecheck(HACK_SHIT_daddy_Page, p.EntityPage, True)
@@ -105,17 +104,16 @@ class EntityTabWidget(__EntityTabWidgetBase):
 
 		self._DICT = self.__dict__
 		self.config_page = SUBTAB_ARGS.pop('config_page')
-		self._WIDGETNAMEX = self.config_page['objectName2018'] + '/SubTabs'
 		self._side = side
 		self.app18 = qshot.core.connect_to_app2(self, APPX, 'EntityTabWidget')
 		self.HACK_SHIT_daddy_Page = HACK_SHIT_daddy_Page
 
 		if _SPLITTABWIDGET:
-			super(EntityTabWidget, self).__init__(parent, objectName=self._WIDGETNAMEX)
+			super(EntityTabWidget, self).__init__(parent)
 		else:
 			super(EntityTabWidget, self).__init__(parent)
 
-		QtGui.setObjectName2018(self, self._WIDGETNAMEX)
+		QtGui.setObjectName2018(self, self.config_page['objectName2018'] + '/SubTabs')
 		if _SPLITTABWIDGET:
 			self.splitTabCurrentChanged.connect(self._splitTabCurrentChanged)
 			self.tab_window_changed.connect(self._tab_window_changed)
@@ -141,6 +139,8 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		cnf = HACK_SHIT_daddy_Page.config_global
 		cnf = cnf.get('widgets',{}).get(self.objectName())
 
+		if tabConfig is not None:
+			qshot.RAISE_HELL('tabConfig is not None')
 		self._tabConfig = None
 		self.tabConfig(side)
 		self._buidLazyTabs()
@@ -206,7 +206,6 @@ class EntityTabWidget(__EntityTabWidgetBase):
 						fail.append(k)
 				if fail:
 					warnings.warn('Unknown tab args: '+', '.join(fail))
-
 			else:
 				function_or_config()
 
@@ -223,6 +222,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			import tabpanels
 
 			if getattr(class_, '_tabRefactor', False):
+				##qshot.RAISE_HELL('old school tab')
 				tabpanels.GalleryPanel
 				tabpanels.PagePanel.__init__
 				ARGS = {
@@ -239,12 +239,16 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				    'trf_defaultGrouping': kwargs.pop('trf_defaultGrouping', {})
 				}
 				tab = class_(**ARGS)
-				if qshot.DEV:
-					import pprint
-					ARGS['hello2'] = '2vb1'
-					tab.setToolTip(pprint.pformat(ARGS))
+				##qshot.config._set_tooltip(tab, ARGS, pprint_=True)
 			else:
 				tab = class_(self, self.app18, config_page=self.config_page, **kwargs)
+				##debugData = dict([(k, getattr(self, k, None))
+				##                  for k in ['app', 'trf_pageType', 'trf_parentPage',
+				##                            'trf_objectName', 'trf_initialView', 'trf_sortBy',
+				##                            'trf_hello', 'trf_gridConfig', 'trf_tabConfig',
+				##                            'trf_defaultGrouping']])
+				##debugData.update(kwargs)
+				##qshot.config._set_tooltip(tab, debugData, pprint_=True)
 
 			if hasattr(tab, 'signal_subtab_to_parent_2019'):
 				tab.signal_subtab_to_parent_2019.connect(
@@ -271,7 +275,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			icon = qicons.iconFromString(icon).QIcon
 
 		##if not getattr(class_, '_tabRefactor', False) and qshot.DEV:
-			# Gives a visual indication that we're using an older style class
+		##	# Gives a visual indication that we're using an older style class
 		##	label = '[%s]' % label
 
 		self.addTab(lazyWidget, icon, label)
@@ -320,6 +324,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		return tabs
 
 	def mainShitWidget(self):
+		qshot.RAISE_HELL('mainShitWidget')
 		tabs = self.visibleTabs()
 		if tabs:
 			return tabs[0].mainShitWidget()
@@ -360,11 +365,6 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			qshot.RAISE_HELL('Deprecated args passed to EntityTabWidget.loadVisibleTabs(): %s'
 			                 % (deprecated_args))
 
-		if data:
-			self._log.info('loadVisibleTabs for {entity_type}/{code} ({id})'.format(**data[0]))
-		else:
-			self._log.info('loadVisibleTabs - nothing to do')
-
 		visibleTabs = self.visibleTabs()
 		if not visibleTabs:
 			if tabPanel:
@@ -384,11 +384,12 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				if hasattr(tab, 'content') and hasattr(tab.content, 'clear'):
 					tab.content.clear()
 				else:
-					self._log.warn('no clear method on %s.content' % tab)
+					self._log.warn('No clear method on %s.content' % tab)
 			self._log.nag('No data; abort EntityTabWidget.load')
 			return
 
-		self._log.debug('len(data)=%s' % len(data))
+		self._log.debug('loadVisibleTabs for {entity_type}/{code} (id: {id}) - len(data)={0}'
+		                .format(len(data), **data[0]))
 
 		if LOAD_FIRST: # Load only the first selected entity - dbconfig
 			loadData = [data[0]]
@@ -410,15 +411,14 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				continue
 
 			tab._lastLoadArgs = self._lastLoadArgs
-			tabName = getattr(tab, '_widget_namex', tab.objectName())
 
 			self.setEnabled(True)
 			page_type = self.SUBTAB_ARGS['page_type']
 
-			if TABNAMES.explore in tabName :
+			if TABNAMES.explore in tab.objectName() :
 				DO_LOAD(tab.loadPanel, page_type=page_type, what='', parentPageData=data)
 
-			elif page_type=='Task' and tabName=='Version':
+			elif page_type=='Task' and tab.objectName()=='Version':
 				# Task > Version
 				steps    = list(set([d['step'] for d in loadData]))
 				shot_ids = list(set([d['shot_id'] for d in loadData]))
@@ -437,7 +437,10 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				DO_LOAD(tab.content.loadManager.gigaLoad,
 				    filters=filters, clear=False, caller='EntityTabWidget')
 			else:
-				DO_LOAD(tab.loadPanel, parentPageData=allData)
+				if hasattr(tab, 'loadForm'):
+					DO_LOAD(tab.loadForm, rows=allData)
+				else:
+					DO_LOAD(tab.loadPanel, parentPageData=allData)
 
 	def setDefaultSize(self, width, height):
 		self._log('Set default size: %s/%s' % (width, height))

@@ -1,0 +1,198 @@
+version: 1.0
+qshot_version: 3.0
+
+steps:
+    shot_simple: &STEPS_SIMPLE
+        [animatic, layout, block, anim, cache_anim, cloth]
+    shot_default: &STEPS_DEFAULT
+        [vfx, comp, shoot]
+    shot_detailed: &STEPS_DETAILED
+        [preview, render]
+
+
+
+project_dir: &project_dir
+    template:  '{project_dir}'
+    entity_type: 'Project'
+    type: folder
+
+# =============================================================================
+
+asset_dir: &asset_dir
+    template:  '@project_dir/asset/{asset_type}/{asset}/{step}'
+    entity_type: 'Asset'
+    type: folder
+
+asset_workdir:
+    <<: *asset_dir
+    template:  '@asset_dir/dev'
+
+asset_publishdir:
+    <<: *asset_dir
+    template:  '@asset_dir'
+
+asset_published_master:
+    template:  '@asset_publishdir/{asset}_{step}.mb'
+    entity_type: 'Asset'
+
+asset_work_master:
+    template:  '@asset_workdir/{asset}_{step}.{ext}'
+    entity_type: 'Asset'
+
+asset_output:
+    template:  '@asset_dir/output/{step}'
+    entity_type: 'Asset'
+    type: 'folder'
+    
+asset_turnaround:
+    template:  '@asset_output/turnaround-{limb}-v{version:03d}/{asset}-{step}-{limb}-v{version:03d}-beauty.{frame:05d}.{ext}'
+    entity_type: 'Asset'
+    type: 'image_sequence'
+    
+asset_still:
+    template:  '@asset_output/stills/{layer}-v{version:03d}/{asset}-{layer}-v{version:03d}.{ext}'
+    entity_type: 'Asset'
+    type: 'file'
+    
+asset_image_sequence:
+    template:  '@asset_output/{layer}-v{version:03d}/{asset}-{layer}-v{version:03d}-beauty.{frame:05d}.{ext}'
+    entity_type: 'Asset'
+    type: 'image_sequence'
+
+
+# "N:\knutsen2\asset\char\kapteinKnutsen\output\look\turnaround-face\turnaround-face-v001\kapteinKnutsen_look-turnaround-face-v001-beauty.0001.exr"
+# "N:\knutsen2\asset\char\kapteinKnutsen\output\look\v003\mouth_open.jpg"
+# "N:\knutsen2\asset\char\kapteinKnutsen\output\look\v004\face_still.jpg"
+# =============================================================================
+
+    
+seq_dir: &seq_dir
+    template: '{project_dir}/footage/{sequence}'
+    type: folder
+    sequence_workflow: true
+    entity_type: 'sequence'
+
+audio_dir: &S_AUDIO
+    template: '@seq_dir/audio'
+    type: folder
+    parent: *seq_dir
+    entity_type: 'sequence'
+
+audio_file:
+    template: '@audio_dir/{shot}-v{version:03d}-{extra}.wav'
+    type: file
+    parent: *S_AUDIO
+    entity_type: 'shot'
+# ---------------------------------------------
+
+anim_dir: &anim_dir
+    template: '@seq_dir/anim'
+    type: folder
+    sequence_workflow: true
+    entity_type: 'sequence'
+
+# While output paths have both a filename and a filepath definition, we use a
+# single definition for workfiles at the moment. Not sure what we'll end up with.
+# Also, we don't really need separate anim_dir and anim_file definitions.
+# We might need it in other places though?
+anim_file: &anim_file
+    template: '@anim_dir/{sequence}-anim-{extra}.ma'
+    type: path
+    sequence_workflow: true
+    entity_type: 'sequence'
+    parent: *anim_dir
+
+# ---------------------------------------------
+
+light_dir: &light_dir
+    <<: *anim_dir
+    template: '@seq_dir/light'
+    entity_type: 'sequence'
+
+light_file:
+    <<: *anim_file
+    template: '@light_dir/{sequence}-light-{extra}.ma'
+    parent: *light_dir
+    entity_type: 'sequence'
+
+# ============================================================================='
+
+version_dir: &version_dir
+    template: '{project_dir}/output/{step}/{shot}/{layer}-v{version:03d}'
+    type: folder
+    entity_type: 'Version'
+
+version_preview:
+    <<: *version_dir
+    template: '@version_dir/preview'
+
+version_cache:
+    <<: *version_dir
+    template: '@version_dir/preview'
+
+version_dir_mov:
+    template: '@version_dir/{shot}-{layer}-v{version:03d}.mov'
+    type: file
+    entity_type: 'Version'
+
+output_filename_simple: &output_filename_simple
+    template: '{shot}-{step}-v{version:03d}.{frame:05d}.{ext}'
+    type: file
+    entity_type: 'Version'
+
+output_filename_default: &output_filename_default
+    template: '{shot}-{step}-{layer}--v{version:03d}-{extra}.{frame:05d}.{ext}'
+    steps: *STEPS_DEFAULT
+    type: file
+    entity_type: 'Version'
+
+output_filename_detailed: &output_filename_detailed
+    template: '{shot}_{step}--{layer}-{rpass}--v{version:03d}-{extra}.{frame:05d}.{ext}'
+    steps: *STEPS_DETAILED
+    type: file
+    entity_type: 'Version'
+    examples:
+        - q001.0_s001.0_render--main-beauty--v001-preview.01001.exr
+        - q001.0_s001.0_render--fire_bg-beauty--v001-edvards_testrender.01001.exr
+        - q001.0_s001.0_render--fx_explosion_sparks-aov--v001-preview.01001.exr
+
+output_simple:
+    template: '@version_dir/@output_filename_simple'
+    steps: *STEPS_SIMPLE
+    type: path
+    key: output
+    parent:
+        folder: *version_dir
+        file: *output_filename_simple
+
+output_default:
+    template: '@version_dir/@output_filename_default'
+    steps: *STEPS_DEFAULT
+    type: path
+    key: output
+    parent:
+        folder: *version_dir
+        file: *output_filename_default
+
+output_detailed:
+    template: '@version_dir/@output_filename_detailed'
+    steps: *STEPS_DETAILED
+    type: path
+    key: output
+    parent:
+        folder: *version_dir
+        file: *output_filename_detailed
+
+## -----------------------------------------------------------------------------
+## this is a bit more tricky: Some steps have both an output folder containing
+## Alembic, sim or similar and a preview folder containing a hw render of the contents
+## eg: N:/kutoppen/output/cache_anim/q059.0/shots/q059.0_s009.0/v001/cache/
+#
+#output_files:
+#    template: '@version_dir/files/@output_filename_simple'
+#    steps: [cache_anim, cloth]
+#    type: path
+#    key: output_files
+#    parent:
+#        folder: *version_dir
+#        file: *output_filename_simple

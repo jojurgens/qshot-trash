@@ -856,19 +856,12 @@ def showHistoryWindow(parent, entity_type, entity_id, standalone=False, column='
 	histWindow.resize(1200, 400)
 	histWindow.setWindowTitle('Task History')
 	histWindow.show()
-	#grid.MODEL.sort(0,0,False) # Randi's weird bug
 
 	if standalone:
 		qapp.exec_()
 
 
 class HelpPage(QtGui.QWidget):
-	project = None
-	#_url = 'https://webix.com/widget/charts/'
-	#_url = 'https://www.jqwidgets.com/jquery-widgets-demo/demos/jqxchart/'
-	#_url = qshot.ROOT_PACKAGE + '/docs/index.html'
-	#_url = 'http://webix.com/skin-builder/06e21231'
-	#_url = 'http://heaven.internetarchaeology.org/heaven.html#bottom'
 	_url = 'file:///'+qshot.ROOT_PACKAGE + '/docs/index.html'
 	def __init__(self, parent):
 		super(HelpPage, self).__init__(parent)
@@ -887,6 +880,7 @@ class HelpPage(QtGui.QWidget):
 			layout.addWidget(self.webview)
 			#self.webview.settings().setAttribute(QWebSettings.PluginsEnabled, True);
 			self.webview.setUrl(QtCore.QUrl(self._url))
+
 
 class FontSizeMenu(QtGui.QMenu):
 	signal_setFontSize = QtCore.Signal(str)

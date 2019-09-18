@@ -55,7 +55,6 @@ class Controller(QtCore.QObject):
 	_log = loggers2.getLogger(_LOGNAME)
 	_log.setLevel(_LOGLEVEL)
 
-
 	signal_command_view = QtCore.Signal(str, dict)
 	'''Any kind of command that may be emitted from a context menu. Use this to
 	send arbitrary signals from view context _qgrid_menus to any parent gui widget.'''
@@ -108,7 +107,6 @@ class Controller(QtCore.QObject):
 		         maximumRowHeight     = None,
 		         rowHeight            = None,#_qgrid_config.delegate_defaults['minimumRowHeight'],
 		         cardWidth            = _qgrid_config.delegate_defaults['cardWidth'],
-	             #forceRowHeight       = None,
 
 		         # grid delegate
 		         showHorizontalLines  = _qgrid_config.delegate_defaults['showHorizontalLines'],
@@ -282,10 +280,6 @@ class Controller(QtCore.QObject):
 
 		model.beforeSort.connect(self.beforeSort)
 		model.afterSort.connect(self.afterSort)
-
-		if _qsconfig.debug2.modelTest:
-			import _ModelTest
-			_ModelTest.installModelTest(model)
 		return model
 
 	def beforeSort(self, numcol, order, initialSort):
@@ -494,29 +488,6 @@ class Controller(QtCore.QObject):
 		else:
 			self.MODEL.layoutChanged.emit()
 
-	def __afterInsertRows(self, rowdata):
-		self._log.debug('%s - highlight rows)' % self._logName)
-
-		# if we just inserted new rows, select them and scroll to
-		new_row_ids = [x['id'] for x in rowdata]
-		new_row_indexes = []
-		view = self.views.currentView
-		view
-		for modelIndex in view.getIndexes():
-			item = modelIndex.internalPointer()
-			#print "   item.get('id')['value']", item.get('id')['value'], item
-			if isinstance(item.get('id').get('value'), basestring):
-				warnings.warn('id is string')
-			itemId = item.get('id')
-			#print item.get('id').get('value')
-			if item.get('id').get('value') in new_row_ids:
-				new_row_indexes.append(modelIndex)
-
-		if new_row_indexes:
-			view.selectRows(new_row_indexes)
-			view.scrollTo(new_row_indexes[0], QtGui.QAbstractItemView.EnsureVisible)
-			self.DATA.highlightRows(new_row_indexes)
-
 	def clear(self):
 		if self.DATA:
 			self._log.debug('%s - clear grid' % self._logName)
@@ -678,7 +649,7 @@ class Controller(QtCore.QObject):
 		self.COLUMNS.setColumnsWidth(self.savedSettings.columnsWidth)
 		self.gridView.setColumnWidths()
 
-	def __restoreDefaults(self):
+	def __restoreDefaults(self): # deprecating
 		self._log.info('%s - Apply preferences' % self._logName)
 		self._RESTORE_DEFAULTS = True
 		self.savedSettings.setDefaults(preserve=['currentView',
@@ -739,7 +710,6 @@ class Controller(QtCore.QObject):
 	def exportGridData(self, visibleOnly=False, selectedOnly=False, setClipboard=True):
 		import weakref
 		import qshot.qgrid2.stuff.copy_data as copy_data
-		reload(copy_data)
 		dialog = copy_data.exportGridData(self, copyColumns=None, visibleOnly=False,
 		                                  selectedOnly=False, setClipboard=True,
 		                                  selectColumns=True, deleteLater=True)

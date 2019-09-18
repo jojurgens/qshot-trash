@@ -74,17 +74,15 @@ import qshot.gui.misc as misc
 import qshot.gui.main_config as main_config
 import gui_deprecated
 
-qshot.loggers2.QSHOT_LOGGER.info('Initial imports in {0:.2f} sec'.format(time.time()-_tm))
+loggers2.QSHOT_LOGGER.info('Initial imports in {0:.2f} sec'.format(time.time()-_tm))
 _timing._time_load('main packages - all', _tm)
-_LOGNAME = loggers2.getLogName(__file__)
-
-loggers2.getLogger(_LOGNAME+'.KukShit').debug2('kuk')
+_PREFSLOG = loggers2.getLogger('qshot.PREFS.gui_main')
 
 # ==============================================================================
 
 class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	_windowTitle = 'Qshot %s' % qshot.__version__.replace('_', ' ')
-	_log = loggers2.getLogger(_LOGNAME+'.QshotWindow')
+	_log = loggers2.getLogger(__name__+'.QshotWindow')
 
 	def __init__(self, parent=None, app=None):
 		self.DICT = self.__dict__
@@ -557,13 +555,13 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	def settingsWrite(self, echo=False):
 		'''Overrides ``qshot.qt.window.MainWindow.settingsWrite()``.
 		QSettings are handled by ``GuiConfig``'''
-		self._log.debug('')
+		_PREFSLOG.debug('')
 		self.app.preferences2018.save_preferences()
 		self.config_global.save()
 
 	@qshot.catch_errors
 	def restoreWindowSettings(self):
-		self._log.debug('')
+		_PREFSLOG.debug('')
 		cnf = self.config_global.get('main_window')
 		if not cnf:
 			return
@@ -709,7 +707,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 
 class PageLoader(object):
-	_log  = loggers2.getLogger(_LOGNAME+'.PageLoader')
+	_log  = loggers2.getLogger(__name__+'.PageLoader')
 	def __init__(self, window):
 		self._log.debug('')
 		self.w = window
@@ -811,7 +809,6 @@ class PageLoader(object):
 		try:
 			page = self.w.config_global.get('initial_page')
 			self._log.debug(page)
-
 			# go straight to note page if any new ones
 			##if w.gui._note_count[1]:
 			##	if page!='Help':

@@ -648,7 +648,7 @@ def getClip(s):
 
 
 def getTimelineShot(pymel=True):
-	INFO("getClip(%s)" % pymel)
+	#INFO("getClip(%s)" % pymel)
 	mayaTime = m.currentTime(q=1)
 	seqTime = m.sequenceManager(q=1, currentTime=1)
 

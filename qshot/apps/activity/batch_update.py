@@ -688,7 +688,7 @@ class TaskStatus(object):
 
 			project = ProjectCache().get(e['projectname'])
 			e['step_name'] = _get_step_name(e['task_step'])
-			e['User'] = e['user'].capitalize()
+			e['User'] = (e['user'] or 'Unknown User').capitalize()
 
 			if e['old_value']:
 				e['old_value'] = e['old_value'].replace("'",'')

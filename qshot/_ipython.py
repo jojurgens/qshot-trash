@@ -1,5 +1,3 @@
-# -*- coding: utf-8-*-
-
 # Some of this may be outdated
 
 PROPERTY_LIST_TEMPLATE = u"""

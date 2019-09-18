@@ -242,7 +242,7 @@ if 1:
 		import fnmatch
 		if (isinstance(sourceData, basestring)
 		    and fnmatch.fnmatch(sourceData, '*sabeltann*footage*')):
-			_sabelFuckFailFix(sourceData, shatapp)
+			_sabelSnapshotFailureFix(sourceData, shatapp)
 		#dates.reverse()
 
 		dates = sorted(shatapp.keys())
@@ -264,7 +264,7 @@ if 1:
 			                                     caller='loadSnapshotList')
 		return files2
 
-	def _sabelFuckFailFix(sourceData, shatapp):
+	def _sabelSnapshotFailureFix(sourceData, shatapp):
 		# From September to December on Sabel, publishevents weren't registered
 		# on shots, so need to look for them in the actual snapshot folder
 		snapshots_on_disk = {}

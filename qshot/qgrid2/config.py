@@ -38,7 +38,7 @@ CLICK = True
 DOUBLECLICK = True
 DELEGATES = True
 CONTEXT_SIGNALS = True
-MODELTEST = True
+MODELTEST = False
 THUMBNAIL_PROXY = False
 
 INSTACLICK_CHECKBOX = True
@@ -59,13 +59,14 @@ THUMBNAIL_SIZES = [
 import qshot.loggers2 as _loggers
 CRAZY_LOGGING = False
 _INSANE_LOGGING = False
+PRINT_MODEL_ERRORS = True
 
 LOGLEVELS = {
 	'controller': _loggers.NOTICE,
 	'model':      _loggers.NOTICE,
-    'view':       _loggers.DEBUG,
+    'view':       _loggers.NOTICE,
 	'store':      _loggers.NOTICE,
-	'filmstrip':  _loggers.DEBUG,
+	'filmstrip':  _loggers.NOTICE,
 
     'view_mouseMoveEvent': CRAZY_LOGGING,
     'View.getSelected': CRAZY_LOGGING,

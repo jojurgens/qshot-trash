@@ -14,11 +14,12 @@ from qshot.sql.session import SESSION
 import qshot.programs.qube._qb as qb
 import qshot.programs.qube.qube_db as qdb
 
+DRY_RUN = False
 
-def check_deleted():
+def check_deleted(dry_run=DRY_RUN):
 	"""Set status_override to 'deleted' on cache records that can no longer be found by Qube's api"""
 	tm = time.time()
-	for projectname in ('sabeltann',):
+	for projectname in ('sabeltann','knutsen2'):
 		querystr = ("SELECT id,name,status,waiting,running,fucked,complete,timesubmit FROM renderjob"
 		            " WHERE status_override='' AND status IN ('blocked','pending','running')"
 		            " AND id>210000 AND name LIKE '%{}%' ORDER BY id").format(projectname)
@@ -48,7 +49,8 @@ def check_deleted():
 					           num = i+1,
 					           count = len(jobs),
 					           name = job['name']))
-				sqh.execute(statement)
+				if not dry_run:
+					sqh.execute(statement)
 
 			if i % 500 == 0:
 				print ('/*{time} - id: {id} ({num} of {count}) */ '
@@ -56,8 +58,8 @@ def check_deleted():
 					           id = job['id'],
 					           num = i+1,
 					           count = len(jobs)))
-
-				SESSION.commit()
+				if not dry_run:
+					SESSION.commit()
 	print 'Done'
 
 if __name__=='__main__':

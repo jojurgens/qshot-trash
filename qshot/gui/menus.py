@@ -25,51 +25,26 @@ _LOGNAME = getLogName(__file__)
 
 class MainMenuBar(object):
 
-	def __init__(self, widget):
+	def __init__(self, parent, menuBar):
 		# TODO: Extract menus to separate classes - having it in ui file is stoopid
-		self.menuBar = widget.menuBar
-		widget.menuWidget.layout().addWidget(self.menuBar)
-		self._menuWidget = widget.menuWidget
-
-		#self.toolMenu = widget._menuBar_toolmenu
-		self.createMenu = widget.menuCreate
-
-		#assert isinstance(widget, Header)
-		# Hackety Boing!
-		# Very hacky: Add various stuff to the menu - whether we will have a menuBar
-		# is still being tested, so won't spend too much time on it at this point
-		#self.toolMenu.setTitle('Tools')
-		##self.toolMenu.setStyleSheet('background-color:rgb(245,245,245);color:rgb(40,40,40)')
-		#self.menuBar.addMenu(self.toolMenu)
-		#self.menuBar.addMenu(self.toolMenu.debugMenu)
+		self._parent = parent
+		self.createMenu = parent.menuCreate # already defined in ui, stupid
 
 		# Set up create actions
-		kw = {'app': widget.appx, 'parent': widget.centralwidget}
-		widget.actionCreateProject.triggered.connect(lambda: actions.createEntity('Project', **kw))
-		widget.actionCreateUser.triggered.connect(lambda: actions.createEntity('User', **kw))
-		widget.actionCreateAsset.triggered.connect(lambda: actions.createEntity('Asset', **kw))
-		widget.actionCreateSequence.triggered.connect(lambda: actions.createEntity('Sequence', **kw))
-		widget.actionCreateShot.triggered.connect(lambda: actions.createEntity('Shot', **kw))
-		widget.actionCreateTask.triggered.connect(lambda: actions.createEntity('Task', **kw))
-
-
+		parent.actionCreateProject.triggered.connect(lambda: self.createEntity('Project'))
+		parent.actionCreateUser.triggered.connect(lambda: self.createEntity('User'))
+		parent.actionCreateAsset.triggered.connect(lambda: self.createEntity('Asset'))
+		parent.actionCreateSequence.triggered.connect(lambda: self.createEntity('Sequence'))
+		parent.actionCreateShot.triggered.connect(lambda: self.createEntity('Shot'))
+		parent.actionCreateTask.triggered.connect(lambda: self.createEntity('Task'))
 		self.createMenu.addSeparator()
-
 
 		qth.makeAction(self.createMenu, 'Run Jupyter',
 			           callback = self.runJupyter,
 			           icon = qicons.qshot.cut)
-
-		self.createMenu
-
-
-		m = QtGui.QMenu(self.menuBar);
-		m.setTitle('Help');
-		self.menuBar.addMenu(m)
-
 		#widget._menuBar_toolmenu.debugMenu.setStyleSheet('background-color:rgb(245,245,245);color:rgb(40,40,40)')
 		if not qshot.core.SCHEME=='light':
-			self.menuBar.setStyleSheet(self._styleSheet)
+			parent.menuBar.setStyleSheet(self._styleSheet)
 
 
 	_styleSheet = """
@@ -141,6 +116,24 @@ class MainMenuBar(object):
 		# Windows only?
 		os.system('start %s  --notebook-dir="%s"'
 		          % (notebook_path, qshot.ROOT_PACKAGE + r'\scripts\jupyter'))
+
+	def createEntity(self, entity_type):
+		page = self._parent.appx.page()
+		if page.project['code']=='NO_PROJECT' or (entity_type=='Shot' and page.page_type != 'Shot'):
+			QtGui.QMessageBox.critical(self._parent.centralwidget,
+				                       'Stupid Qshot',
+			                           'Please do this while on the %s page' % entity_type.capitalize(),
+				                       QtGui.QMessageBox.Ok)
+			return
+		if entity_type=='Shot':
+			page.cmd_create()
+		else:
+			import qshot.gui.create_entities as cr
+			self.createDialog = cr.DialogWrapper(self._parent.centralwidget, self._parent.appx,
+				                      entity_type,
+				                      project=self._parent.appx.page().project['code'])
+			# some task hack? entityData={'link_type': 'Shot'})
+			self.createDialog.show()
 
 
 class ViewContextMenu(QtGui.QMenu):
@@ -271,7 +264,7 @@ class ViewContextMenu(QtGui.QMenu):
 		data = self.first.sourcedata
 		if (data['entity_type'] == 'Task'\
 		    and all([x.sourcedata['link_type']=='Asset' for x in self.selected])):
-			import qshot.actions.create_files_gui as create_files_gui
+			import self.createEntity.create_files_gui as create_files_gui
 			create_files_gui.taskMenu_assetCommands(self)
 
 		if self.first.kolumnConfig.datatype in ('filmstrip', 'thumbnail'):
@@ -394,15 +387,16 @@ class ViewContextMenu(QtGui.QMenu):
 			self.makeAction('m-6328')
 
 		self.addSeparator()
-		self.makeAction('Show Info Message',
-	                    partial(self.showAppMessage,'info', 'Hey!',
-		                        'A pregnant goldfish is called a twit'))
-		self.makeAction('Show Warning Message',
-	                    partial(self.showAppMessage, 'warn', 'Oh Noes!',
-		                        'Look behind you!'))
-		self.makeAction('Show Error Message',
-	                    partial(self.showAppMessage, 'error', 'Wrongness',
-		                        'You have fucked up. AGAIN. Please ask for a reduced salary this month.'))
+		if qshot.DEV:
+			self.makeAction('Show Info Message',
+				            partial(self.showAppMessage,'info', 'Hey!',
+				                    'A pregnant goldfish is called a twit'))
+			self.makeAction('Show Warning Message',
+				            partial(self.showAppMessage, 'warn', 'Oh Noes!',
+				                    'Look behind you!'))
+			self.makeAction('Show Error Message',
+				            partial(self.showAppMessage, 'error', 'Wrongness',
+				                    'You have fucked up. AGAIN. Please ask for a reduced salary this month.'))
 
 	def parent_is_subtab(self):
 		page = self.parentPage
@@ -935,7 +929,7 @@ class SelectionMenu(QtGui.QMenu):
 		self._log.debug('')
 		views = self.parent().parent().CONTROLLER.viewManager
 		slected = views.getSelectedIndexes()
-		indexes = [x for x in views.getIndexes() if x not in slected]
+		indexes = [x for x in views.getIndexes('SelectionMenu.selectOpposite') if x not in slected]
 		views.selectRows(indexes)
 
 
@@ -1352,16 +1346,16 @@ class ExportMenuController(QtCore.QObject):
 			    'label':    'Export EDL',
 			    'callback': self.exportEdl,
 			    'icon':     qicons.qshot.cut,
-			    'tooltip':  ('Export visible data to an Excel spreadsheet')},
+			    'tooltip':  ('Export editorial data to an EDL')},
 
 			c.SUBMIT_CACHE: {
 			    'label':    'Submit Cache',
 			    'callback': self.submitCache,
 			    'icon':     qicons.apps.qube,
-			    'tooltip':  ('Export visible data to an Excel spreadsheet')},
+			    'tooltip':  ('Submit cache jobs for selected shots to Qube')},
 
 		    c.EXPORT_CSV: {
-			    'label':    'Export Data 2019 funky beta',
+			    'label':    'Export to Excel',
 			    'callback': lambda: self.exportExcel2019(),
 			    'icon':     qicons.logos.MicrosoftExcel,
 			    'tooltip':  ('Export visible data to CSV, Excel and similar')},

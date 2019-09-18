@@ -28,7 +28,7 @@ class DemoWindow(QtGui.QDialog):
 		self.resize(1100, 800)
 
 def run_demo(columns, data, name=''):
-	qapp = QtGui.QApplication([])
+	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 	app = QgridDemoApp(id_2018=['QgridDemos', name or 'QgridDemo'])
 	window = DemoWindow(None, app, columns, data)
 	app.window = window

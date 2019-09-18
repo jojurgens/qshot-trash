@@ -345,7 +345,7 @@ class ToolBar(tb3.ToolBar):
 ##		if settings.get('link_type')=='Shot':
 ##			self.show_latest_version.show()
 		if settings.get('status'):
-			self.status_combo.setValues3(settings['status'], True)
+			self.status_combo._setCheckboxComboValues(settings['status'], True)
 
 		self.text_search_path.setValue(settings.get('path',''), blockSignals=True)
 ####		if settings['type']:
@@ -430,9 +430,9 @@ def knutsen_shots_w_gallery(project_id):
 
 from qshot.gui.widgets.statusCombo import IconCheckBoxCombo
 class GalleryStatusCombo(IconCheckBoxCombo):
-	def setValues3(self, items, blockSignals=False, **kwargs):
+	def setValues(self, items, blockSignals=False, **kwargs):
 		self.fitCombo(items)
-		super(GalleryStatusCombo, self).setValues3(items, blockSignals, **kwargs)
+		super(GalleryStatusCombo, self)._setCheckboxComboValues(items, blockSignals, **kwargs)
 
 	def fitCombo(self, values):
 		#c = self.status_combo
@@ -446,11 +446,11 @@ class GalleryStepCombo(GalleryStatusCombo):
 	def populate(self, entity_type, projectname):
 		if entity_type:
 			steps = config_tasks.get_steps(entity_type, projectname)
-			self.clear()
+			self._clearCheckableCombo()
 			self.DATA = steps
 			self.addItems()
 		else:
-			self.clear()
+			self._clearCheckableCombo()
 			self.DATA = None
 
 

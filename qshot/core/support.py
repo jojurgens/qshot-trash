@@ -12,7 +12,7 @@ import qshot.loggers2
 _PRINT_ERRORS = True
 _DIE_ON_ALL        = qshot.USERNAME == 'jo'
 _DIE_DONT_SWALLOW  = qshot.USERNAME == 'jo'
-_DIE_ON_RAISE_HELL = qshot.USERNAME == 'jxo'
+_DIE_ON_RAISE_HELL = qshot.USERNAME == 'jo'
 
 class Environment(object):
 	_original_env = os.environ.data.copy()
@@ -108,12 +108,12 @@ class ErrorLogger(object):
 			import qshot.lib.debug as debug
 			debug.swallow_stdout()
 
-		sys.excepthook = lambda *x: self.report_rollbar_exception(x, print_=True)
+		sys.excepthook = lambda *x: self.report_exception(x, print_=True)
 
 
-	def report_rollbar_exception(self, exc_info=None, extra_data=None,
-	                             request=None, payload_data=None, level=None,
-	                             print_=_PRINT_ERRORS, ignore_if_attached=False):
+	def report_exception(self, exc_info=None, extra_data=None,
+	                     request=None, payload_data=None, level=None,
+	                     print_=_PRINT_ERRORS, ignore_if_attached=False):
 		"""
 		Reports an exception to Rollbar, using exc_info (from calling sys.exc_info())
 
@@ -157,10 +157,11 @@ class ErrorLogger(object):
 		instance = self.rollbar
 		result = instance.report_exc_info(exc_info, extra_data=extra_data)
 		return result
+	report_rollbar_exception = report_exception
 
 
-	def report_rollbar_message(self, message, level='info', extra_data=None,
-	                           request=None, payload_data=None):
+	def report_message(self, message, level='info', extra_data=None,
+	                   request=None, payload_data=None):
 		"""
 		Reports an arbitrary string message to Rollbar.
 
@@ -187,15 +188,19 @@ class ErrorLogger(object):
 		instance = self.rollbar
 		result = instance.report_message(message, level, request, extra_data, payload_data)
 		return result
+	report_rollbar_message = report_message
 
 	def _get_extra_data(self, extra_data):
 		extra_data = extra_data or {}
 
 		if 'maya' in sys.executable.lower():
 			import pymel.all as p
-			import qscripts
+			try:
+				from qscripts import __version__
+			except ImportError:
+				__version__ = 'NA'
 			data = {'maya_scene': p.sceneName(),
-					'qscripts_version': qscripts.__version__}
+					'qscripts_version': __version__}
 
 		import qshot
 		env = qshot.get_environment()
@@ -214,10 +219,9 @@ class DebugHelpers(object):
 		self._module = qshot.lib.debug # such a lazxy import
 
 	def show_logwindow(self, *x):
+		import qshot.loggers2
 		from qshot import constants as c
 		c.CMD_SHOW_LOGWINDOW # ide helper
-
-		import qshot.loggers2
 		qshot.loggers2.showWindow()
 
 	def wing_debug(self, *x): # deprecate?
@@ -281,14 +285,15 @@ def swallow(func):
 	return swallow_wrapper
 
 _raise_hell_logger = None
-def RAISE_HELL(message):
+def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 	"""
 	Raise an exception when running in dev mode (from qshot-dev folder).
 	Otherwise, just keep on truckin'. This is mainly to catch none-critical
 	errors, for example Qshot 2 trash that should be be removed."""
-	from exceptions import DebugError
-	if _DIE_ON_RAISE_HELL:
-		raise DebugError(message)
+	if _DIE_ON_RAISE_HELL or force:
+		if exception_class is None:
+			from exceptions import DebugError as exception_class
+		raise exception_class(message)
 	else:
 		global _raise_hell_logger
 		if _raise_hell_logger is None:
@@ -296,11 +301,15 @@ def RAISE_HELL(message):
 		_raise_hell_logger._log(qshot.loggers2.error, 'Debug error: '+message, None)
 
 		errlogger = ErrorLogger()
-		errlogger.report_rollbar_message('Warning: '+message, level='warning')
+		errlogger.report_message('Warning: '+message, level='warning')
+
+		if echo:
+			print(msg)
 
 def get_rollbar():
-	from support import ErrorLogger
-	return qshot.core.ErrorLogger.rollbar
+	# this uses a DIFFERENT RollBar wrapper class. How stupid
+	#from support import ErrorLogger
+	return ErrorLogger.rollbar
 
 _MODULES = {}
 def get_page_module(page_type, projectname, what, default=None, modules=None):

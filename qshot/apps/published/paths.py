@@ -77,7 +77,7 @@ def get_default_paths(entities, steps=None):
 				else:
 					f_date = ''
 				if not getattr(f, 'step', None):
-					print 'STEP MISSING', f.__class__.__name__, f
+					#print 'STEP MISSING', f.__class__.__name__, f
 					continue
 				entry ={
 				    'thumbnail': publish_scratch._DEFAULT_THUMBNAIL,

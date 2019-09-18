@@ -344,7 +344,7 @@ class NoteStepCombo(EntityCombo):
 		else:
 			# FixMe: Set step to previous value
 			step = ''
-		self._log.debug("Populate steps: '%s'/%s" % (step, stepcodes))
+		self._log.nag("Populate steps: '%s'/%s" % (step, stepcodes))
 
 # ******************************************************************************
 

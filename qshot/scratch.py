@@ -215,11 +215,11 @@ def qtrayGAGA(parent, button):
 	#pos = QtGui.QCursor().pos()
 	pos = top.mapToGlobal(pos)
 	print 'BUTT POS', pos
+
 def setValueBlocked(widget, func, *args):
 	widget.blockSignals(True)
 	func(*args)
 	widget.blockSignals(False)
-
 
 def move_to_server(menu):
 	pass

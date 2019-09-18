@@ -2,7 +2,7 @@ import os, sys
 import datetime as dt
 import pprint
 
-sys.path.append(r'S:\pipeline\qscripts\qrender\qrender_2.7')
+##sys.path.append(r'S:\pipeline\qscripts\qrender\qrender_2.7')
 sys.path.append(r'S:\pipeline\qscripts\studio\studio-master')
 
 import qshot

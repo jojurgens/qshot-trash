@@ -190,7 +190,7 @@ class User(_b.EntityBase, DeclarativeBase,
 	settings      = sq.Column(sq.PickleType)
 
 	def __repr__(self):
-		name = self.login if self.login else (self.shorname if self.shortname else self.code)
+		name = self.login if self.login else (self.shortname if self.shortname else self.code)
 		return u"<%s(login='%s', id=%s) at %s>"\
 		       % (self.__class__.__name__, self.login, self.id,
 		          str(hex(id(self)).upper().replace('X', 'x'))[0:-1])
@@ -1241,7 +1241,10 @@ class Task(_b.EntityBase, DeclarativeBase,
 		   and value != self.status:
 			self.status_changed = dt.datetime.now()
 			if not os.getenv('DONT_SET_USER'):
-				self.status_changed_by = qshot.LoggedInUser.name
+				if _events._FUCKING_USERNAME_HACKSHIT:
+					self.status_changed_by = _events._FUCKING_USERNAME_HACKSHIT
+				else:
+					self.status_changed_by = qshot.LoggedInUser.name
 		return value
 
 	@sq.orm.validates('asset')

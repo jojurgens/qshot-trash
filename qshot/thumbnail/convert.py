@@ -233,3 +233,11 @@ def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
 			print stderr
 
 	return dest
+
+if __name__=='__main__':
+	errlogger = qshot.rollbar()
+
+	try:
+		raise ImageMagickError('oh no')
+	except:
+		errlogger.repo

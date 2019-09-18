@@ -1,8 +1,20 @@
 """
-Only used by qshot.gui.widgets.statusCombo.IconCheckBoxCombo, but that is used
-by GalleryStatusCombo, taskstatus.ToolBar, sidebar_taskfilters.StatusCombo.
+`qshot.qt.widgets.checkboxCombo.CheckBoxCombo`
+is only used by
+`qshot.gui.widgets.statusCombo.IconCheckBoxCombo`.
+But `IconCheckBoxCombo` is used by...
+ * `qshot.entities.assetfile.page.assetfile_toolbar.GalleryStatusCombo`
+ * `qshot.apps.taskstatus.gui.ToolBar`
+ * `qshot.gui.sidebar.sidebar_taskfilters.StatusCombo`
+ * `qshot.entities.version.page.version_toolbar.ToolBar.addStepCombo()`
 
-We will merge this, checkBoxCombo2015 and
+Meanwhile, `qshot.qt.widgets.checkBoxCombo2015.CheckBoxCombo2015` is used by
+ * candidate_toolbar
+ * `qshot.gui.sidebar.sidebar_comborow.ClearableComboWidget`
+
+ClearableComboWidget is used buy  shot sidebar and a bunch of sidebars that inherit from this.
+
+This is all quite a mess, which we WILL clean up in due time - I promise
 """
 import sys, random
 import qshot.config as CONFIG
@@ -85,15 +97,19 @@ class CheckBoxCombo(QComboBox):
 			QtGui.setObjectName2018(self, objectName2018)
 		self._log.nag('')
 
+		if 'qshot-dev' in __file__:
+			self.setStyleSheet('border: 1px solid #0000FF;')
+
 		# Disable combo dropdown animation (this clashes with lineEdit click open)
 		QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, False)
+		#self.setInsertPolicy(QtGui.QComboBox.NoInsert)
 
 		self.children = []
 		self.DATA = items
 		self.selected = []
 		self.texts = []
 		self.orig_data = None
-		self.separator = separator
+		self.separator = ' ' if separator is None else separator
 		self.maxHeight = 400
 		self.expandOnDoubleClick = expandOnDoubleClick
 		self.completion = completion
@@ -107,8 +123,6 @@ class CheckBoxCombo(QComboBox):
 		self.setEditable(False)
 		if objectName2018:
 			QtGui.setObjectName2018(self, objectName2018)
-		else:
-			objectName2018
 
 		if self.completion:
 			# I dont think completer is working
@@ -127,7 +141,7 @@ class CheckBoxCombo(QComboBox):
 		view = self.view()
 
 		if items:
-			self.addItems()
+			self._addCheckableComboItems()
 
 		if self.completion:
 			self.view.clicked.connect(self.onClicked)
@@ -160,80 +174,105 @@ class CheckBoxCombo(QComboBox):
 			return checked
 		return [item.DATA for item in items]
 
-	def addItems(self):
+	_addCheckableComboItems = lambda slf, *x, **xx: slf.addItems(secret='sdlk', *x, **xx)
+	def addItems(self, items=None, firstEmpty=True, secret=''):
+		if not secret:
+			qshot.RAISE_HELL('oh no')
 		if NAG: self._log.nag2('')
+		if items:
+			self.DATA = items
+		else:
+			self.DATA # breakpoint - this code is such unbearable shit
 		if not self.orig_data:
 			self.orig_data = self.DATA
+		if firstEmpty:
+			item = QtGui.QStandardItem('')
+			item.setFlags(Qt.ItemIsEnabled)
+			item.DATA = None
+			self.DATA.insert(0, None)
+			self.children.append(item)
+			self.model().appendRow(item)
 
-		item = QtGui.QStandardItem('')
-		item.setFlags(Qt.ItemIsEnabled)
-		item.DATA = None
-		self.DATA.insert(0, None)
-		self.children.append(item)
-		self.model().appendRow(item)
-
-		for row in self.DATA[1:]:
+		startAt = 1 if firstEmpty else 0
+		for row in self.DATA[startAt:]:
+			refactorUgliness = ('qshot.config.tasks.step.Step' in str(type(row))
+			                    or 'qshot.config.tasks.status.Status' in str(type(row)))
 			if not row:
 				item = QtGui.QStandardItem('')
+			elif isinstance(row, basestring) and not refactorUgliness:
+				qshot.RAISE_HELL('combo items are string')
+				item = QtGui.QStandardItem(row)
+				item.DATA = row
 			else:
-				if isinstance(row, dict):
-					qshot.RAISE_HELL('combo items are dict')
-					item = QtGui.QStandardItem(row['name'])
-					item.DATA = row
-					if row['icon']:
-						# support path and QIcon here
-						item.setIcon(row['icon'].getQIcon())
-				elif hasattr(row, 'code'):
-					item = QtGui.QStandardItem(row.name)
-					item.DATA = row
-					row.ITEM = item
-					row.item = item
-					if row.icon:
-						item.setIcon(row.icon.getQIcon())
-					#if getattr(row, 'comboItemCheckable', None) is not False:
-					#	item.setFlags(Qt.ItemIsEnabled)
-					item.setData(Qt.Unchecked, Qt.CheckStateRole)
-					item.setFlags(Qt.ItemIsUserCheckable | Qt.ItemIsEnabled)
-				elif isinstance(row, basestring):
-					qshot.RAISE_HELL('combo items are string')
-					item = QtGui.QStandardItem(row)
-					item.DATA = row
-				else:
-					raise TypeError('CheckBoxCombo item')
+				if not isinstance(row, dict) and not refactorUgliness:
+					if 'Benny' not in str(row) and 'Billy' not in str(row): # idiot refactor
+						row #breakpoint
+				#	if 'RenderTypeCombo' not in self.objectName():
+				#		qshot.RAISE_HELL('combo items are dict')
+				#	item = QtGui.QStandardItem(row['name'])
+				#	item.DATA = row
+				#	if row['icon']:
+				#		# support path and QIcon here
+				#		item.setIcon(row['icon'].getQIcon())
+				#elif hasattr(row, 'code'):
+				item = QtGui.QStandardItem(row['name'])
+				item.DATA = row
+				##row['ITEM_oh_yes_deprecate_this'] = item
+				##row['item_oh_yes_deprecate_this'] = item
+				##item.DATA_oh_yes_deprecate_this = row
+				if row['icon']:
+					item.setIcon(row['icon'].getQIcon())
+				#if getattr(row, 'comboItemCheckable', None) is not False:
+				#	item.setFlags(Qt.ItemIsEnabled)
+				item.setData(Qt.Unchecked, Qt.CheckStateRole)
+				item.setFlags(Qt.ItemIsUserCheckable | Qt.ItemIsEnabled)
+				#elif isinstance(row, basestring):
+				#	qshot.RAISE_HELL('combo items are string')
+				#	item = QtGui.QStandardItem(row)
+				#	item.DATA = row
+				#else:
+				#	raise TypeError('CheckBoxCombo item')
 			self.children.append(item)
 			self.model().appendRow(item)
 
 		self.model().childItems = self.children
 		self.fitHeight()
+		if self.lineEdit():
+			self.lineEdit().values = self.DATA
 
 	def onClicked(self, index, caller=''):
 		clickedCheckBox = self.view().CLICKED_CHECKBOX
-		self._log.debug('onClicked(%s, %s) clickedCheckBox: %s' % (index, caller, clickedCheckBox))
+		self._log.debug('clickedCheckBox: %s' % (clickedCheckBox))
 
 		rowNum = index.row()
 		item = self.children[rowNum]
 		if clickedCheckBox:
 			checked = self.getCheckedItems()
-			self.setValues3(checked, blockSignals=False, hidePopup=False)
+			self._setCheckboxComboValues(checked, blockSignals=False, hidePopup=False)
 		else:
 			# todo: should we hide popup if clicking first, empty row
-			self.setValues3([item], blockSignals=True, hidePopup=True)
+			self._setCheckboxComboValues([item], blockSignals=False, hidePopup=True)
 
-	def setValues3(self, items, blockSignals, hidePopup=False, setCheckState=True):
+	def setValues(self, items, blockSignals, hidePopup=False, setCheckState=True):
 		if NAG: self._log.nag2('')
 		values = []
 		for it in items:
+			if isinstance(it, dict):
+				it = it['code']
 			if isinstance(it, basestring):
-				entries = [e for e in self.DATA if e and e.code==it]
+				entries = [e for e in self.DATA if e and e['code']==it]
 				if entries:
 					values.append(entries[0])
-			else:
+			elif isinstance(it, QtGui.QStandardItem):
+				# ugly hack
 				values.append(it.DATA)
 		values = [x for x in values if x]
 		sep = [self.separator+' ', self.separator][self.separator==' ']
-		text = sep.join([v.code.strip() for v in values])
+		text = sep.join([v['code'].strip() for v in values])
 
-		self.lineEdit().setText(text)
+		if self.lineEdit():
+			self.lineEdit().setText(text)
+			self.lineEdit().repaint()
 		if setCheckState:
 			self.setCheckState2(values)
 		if hidePopup:
@@ -241,6 +280,7 @@ class CheckBoxCombo(QComboBox):
 
 		if not blockSignals:
 			self.checkStateChanged.emit(values)
+	_setCheckboxComboValues = setValues # unique name for easier searching
 
 	def onViewHide(self):
 		if NAG: self._log.nag2('')
@@ -265,15 +305,16 @@ class CheckBoxCombo(QComboBox):
 
 		for i, item in enumerate(checkedItems):
 			if not isinstance(item, basestring):
-				checkedItems[i] = item.code
+				checkedItems[i] = item['code']
 
 		for item in self.children:
-			if item.text():
-				if (hasattr(item, 'DATA')
-				    and getattr(item.DATA, 'code', None) in checkedItems):
-					item.setData(Qt.Checked, Qt.CheckStateRole)
-				elif item.text():
-					item.setData(Qt.Unchecked, Qt.CheckStateRole) # QVariant(Qt.Unchecked)
+			#text = item.text()
+			#if text:
+			if (getattr(item, 'DATA', None)
+			    and item.DATA['code'] in checkedItems):
+				item.setData(Qt.Checked, Qt.CheckStateRole)
+			else:
+				item.setData(Qt.Unchecked, Qt.CheckStateRole) # QVariant(Qt.Unchecked)
 		if blockSignals:
 			self.blockSignals(False)
 
@@ -304,7 +345,7 @@ class CheckBoxCombo(QComboBox):
 		one; and to uncheck items when hitting enter over checked ones.'''
 		if NAG: self._log.nag2('')
 		self.setCurrentIndex(0)
-		self.setValues3([], True)
+		self._setCheckboxComboValues([], True)
 
 	def setModel(self, model):
 		if NAG: self._log.nag2('')
@@ -352,8 +393,56 @@ class CheckBoxCombo(QComboBox):
 		super(CheckBoxCombo, self).clear()
 		self.children = []
 		self.DATA = []
+	_clearCheckableCombo = clear
 
-def comboDemo():
+def makeComboEntries(items, **kwargs):
+	newItems = []
+	for piss in items:
+		if isinstance(piss, basestring):
+			piss = {'code': piss}
+		else:
+			piss = piss.copy()
+
+		data = {'code': piss.pop('code', piss.get('name', 'Stinky Pile of Shit'))}
+
+		if 'name' in piss:
+			data['name'] = piss['name']
+		else:
+			data['name'] = ' '.join([x.capitalize()
+		                          for x in data['code'].split('_')])
+		data.update({
+		    'id':        piss.pop('id', None),
+		    'icon':      piss.pop('icon', None),
+	        'checkable': piss.pop('checkable', True),
+		    'checked':   piss.pop('checked', False),
+		    'bobby':     piss.pop('bobby', None),
+		    'type':      piss.pop('type', None), # ugly asset menu shotform config buaargs
+		    'shortName': piss.pop('shortName', piss.pop('shortname', None))
+		})
+		if kwargs:
+			for k, v in kwargs.items():
+				if k in piss:
+					qshot.RAISE_HELL('GO FUCK YOURSELF: %s' % k)
+				else:
+					data[k] = v
+
+		if piss:
+			qshot.RAISE_HELL('COMBO PISSFUCKER: %s' % piss)
+		newItems.append(data)
+
+	return newItems
+
+def setup(parent, data=None):
+	combo = CheckBoxCombo(parent, None)#, completion=True)
+	#lineEdit = _LineEdit(parent)
+	#combo.setLineEdit(lineEdit)
+	if data:
+		data = makeComboEntries(data, helloYouFucker='checkBoxCombo.setup')
+		combo._addCheckableComboItems(data)
+	return combo
+
+def _demo():
+	import qshot.icons2 as qicons
 	from qshot.lib.debug import ANIMALS
 	qapp = QtGui.QApplication(sys.argv)
 	dialog = QtGui.QDialog()
@@ -363,17 +452,18 @@ def comboDemo():
 
 	label = QtGui.QLabel(dialog)
 	verticalLayout.addWidget(label)
-
-	combo = CheckBoxCombo(dialog, ANIMALS, separator=',')
-	combo.setCheckState2(['baboon', 'aardvark'])
+	animals = [{'code': x, 'name': x, 'icon': qicons.qvisten.qvistenBlue}
+	           for x in ANIMALS]
+	combo = CheckBoxCombo(dialog, animals, separator=',')
+	combo._setCheckboxComboValues(['baboon', 'aardvark'], blockSignals=True)
 	verticalLayout.addWidget(combo)
 
 	def onCheckStateChanged(values):
-		label.setText(', '.join(values.code))
+		label.setText(', '.join(values))
 	combo.checkStateChanged.connect(onCheckStateChanged)
 
 	dialog.show()
 	sys.exit(qapp.exec_())
 
 if __name__ == "__main__":
-	comboDemo()
+	_demo()

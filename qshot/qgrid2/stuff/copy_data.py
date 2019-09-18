@@ -174,7 +174,8 @@ def getColumns(view, visibleOnly=True, exclude=None):
 
 	taskColumns = []
 	for c in view.columns().getColumns(hidden=visibleOnly is not True):
-		if getattr(c, 'serializeColumnValue', None) is False:
+		if c.includeInExport is False:
+			c
 			continue
 		code = c.code
 		if c.code in [x['code'] for x in columns]:
@@ -204,7 +205,7 @@ def getColumns(view, visibleOnly=True, exclude=None):
 			    'name': c.nicename
 			})
 			if  hasattr(c, 'serializeColumnValue'):
-				columns[-1]['serialize'] = c.serializeColumnValue
+				columns[-1]['serializeColumnValue'] = c.serializeColumnValue
 			if c.columnGroup:
 				columns[-1]['columnGroup'] = c.columnGroup
 	columns.extend(taskColumns)
@@ -218,7 +219,7 @@ def getColumns(view, visibleOnly=True, exclude=None):
 def excludeColumn(c, exclude=None):
 	exclude = exclude or []
 	code = c.code
-	return any([getattr(c, 'serializeColumnValue', None) is False,
+	return any([c.includeInExport is False,
 	           c.datatype in ('thumbnail', 'filmstrip'),
 	            code in (' ', 'code', 'name', 'id', '_thumbnail'
 	                     'Summary', 'Project/Entity', 'Auth/Date',
@@ -320,8 +321,8 @@ def doCopy(columnEntries, sourceData, encode=True, limitRows=0, limitColumns=0):
 				if colConfig['code'] not in row:
 					value = ''
 				else:
-					if colConfig.get('serialize'):
-						value = colConfig['serialize'](row)
+					if 'serializeColumnValue' in colConfig:
+						value = colConfig['serializeColumnValue'](row)
 					else:
 						value = serialize(row[colConfig['code']])
 

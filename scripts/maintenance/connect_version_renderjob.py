@@ -4,13 +4,15 @@ import datetime as dt
 import re
 from fnmatch import fnmatch
 
+SYNCPOINT_GROUP = 'connect_version_render-1.0'
+
 if __name__=='__main__':
 	import _init
 	_init.init(print_=True, called_from=__file__)
 
-	# Do this first - before importing anything else -  in case called with argument `-h`
-	import qshot.programs.qube.util as qutil
-	UPDATED_AFTER = qutil.date_args(default_minutes=None)
+	import qshot.programs.qube._qube_bootstrap as _qube_bootstrap
+	_qube_bootstrap.qshot_bootstrap()
+	UPDATED_AFTER = _qube_bootstrap.fuck_this_shit(SYNCPOINT_GROUP, False)
 
 from qshot import Path
 from qshot.sql.model import Shot, Version, Renderjob, commit
@@ -146,7 +148,11 @@ def connect_shot(shot):
 
 	commit()
 
-def run(updated_after):
+def run(updated_after=None):
+	next_syncpoint = dt.datetime.now()
+	if updated_after is None:
+		updated_after = qdb.get_syncpoint(SYNCPOINT_GROUP)['updated_at']
+
 	if not isinstance(updated_after, dt.datetime):
 		raise TypeError("'updated_after' must be a datetime instance")
 
@@ -166,14 +172,15 @@ def run(updated_after):
 
 	if shotnames:
 		shots = Shot.find(Shot.projectname=='sabeltann',
-			              Shot.code.in_(shotnames),
-		                  joinedload=['versions'])
+			              Shot.code.in_(shotnames))
 		total = time.time()
 		print('Found %i shots' % len(shots))
 		for shot in shots:
 			connect_shot(shot)
 		print('Connected {0} shots in {1:.2f} seconds'.format(len(shots), time.time()-total))
 		sys.stdout.flush()
+
+	qdb.set_syncpoint(SYNCPOINT_GROUP, next_syncpoint, None)
 
 if __name__=='__main__':
 	run(UPDATED_AFTER)

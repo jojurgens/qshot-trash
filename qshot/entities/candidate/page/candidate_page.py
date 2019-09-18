@@ -24,10 +24,22 @@ class TestPanel(QtGui.QWidget):
 			self.setLayout(lay)
 			from qshot.qt import QtWebKit
 			self.content =  QtWebKit.QWebView(self)
-			self.content.setUrl(QtCore.QUrl('https://shawnmichael3d.artstation.com/'))
+			self.content.setStyleSheet('')
+			palette = self.content.palette()
+			palette.setBrush(QtGui.QPalette.Base, QtGui.QBrush(QtGui.QColor('white')))
+			self.content.setPalette(palette)
+			self.content.setUrl(QtCore.QUrl('https://www.boring3d.com/daily_archive.htm'))
 			lay.addWidget(self.content)
 			self._built = True
 		super(TestPanel, self).showEvent(event)
+
+	def loadPanel(self, *args, **kwargs):
+		import requests
+		r = requests.get('http://www.randomtext.me/api/')
+		print(r.json()['text_out'])
+
+	def clear(self):
+		pass
 
 
 class Page(entity_page.EntityPage):

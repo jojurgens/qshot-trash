@@ -1,15 +1,27 @@
 """
-This is used quite a lot. The checkbox functionality overlaps with
-``qshot.gui.widgets.statusCombo.IconCheckBoxCombo (derrived from the original checkBoxCombo.py)
+`qshot.qt.widgets.checkboxCombo.CheckBoxCombo`
+is only used by
+`qshot.gui.widgets.statusCombo.IconCheckBoxCombo`.
+But `IconCheckBoxCombo` is used by...
+ * `qshot.entities.assetfile.page.assetfile_toolbar.GalleryStatusCombo`
+ * `qshot.apps.taskstatus.gui.ToolBar`
+ * `qshot.gui.sidebar.sidebar_taskfilters.StatusCombo`
+ * `qshot.entities.version.page.version_toolbar.ToolBar.addStepCombo()`
 
-This is all quite a mess with slightly difrent versions of the same widget.
-Will clean it all up in due time - I promise
+Meanwhile, `qshot.qt.widgets.checkBoxCombo2015.CheckBoxCombo2015` is used by
+ * candidate_toolbar
+ * `qshot.gui.sidebar.sidebar_comborow.ClearableComboWidget`
+
+ClearableComboWidget is used buy  shot sidebar and a bunch of sidebars that inherit from this.
+
+This is all quite a mess, which we WILL clean up in due time - I promise
 """
 import sys, random, time
 from qshot.qt.QtGui import *
 from qshot.qt.QtCore import *
 from qshot.qt import QtCore, QtGui
 from qshot.lib.dicts import odict
+import qshot.qt.widgets.checkBoxCombo as newCombo
 
 import qshot.loggers2
 _logname = qshot.loggers2.getLogName(__file__)
@@ -93,7 +105,10 @@ class CheckBoxCombo(QComboBox):
 		super(CheckBoxCombo, self).__init__(parent)
 		_LOG.nag('')
 		self.DICT = self.__dict__
-		self.setStyleSheet('background-color:orange')
+
+		if 'qshot-dev' in __file__:
+			self.setStyleSheet('border: 1px solid #ffff00;')
+
 		# Don't animate combo dropdown
 		QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, False)
 
@@ -220,26 +235,27 @@ class CheckBoxCombo(QComboBox):
 				self.children.append(item)
 				self.model().appendRow(item)
 			else:
-				item = QtGui.QStandardItem(row.name)
+				item = QtGui.QStandardItem(row['name'])
 				item.DATA = row
-				row.ITEM = item
-				row.item = item
-				if row.icon:
-					item.setIcon(row.icon.getQIcon())
-				if not row.checkBox:
+				# try to do without this...
+				##row.ITEM = item
+				##row.item = item
+				if row['icon']:
+					item.setIcon(row['icon'].getQIcon())
+				if not row['checkable']:
 					item.setFlags(Qt.ItemIsEnabled)
 				else:
-					checked = Qt.Checked if row.defaultChecked else Qt.Unchecked
+					checked = Qt.Checked if row.get('defaultChecked') else Qt.Unchecked
 					item.setData(checked, Qt.CheckStateRole)
 					item.setFlags(Qt.ItemIsUserCheckable | Qt.ItemIsEnabled)
-					if row.defaultChecked:
+					if row.get('defaultChecked'):
 						defaultChecked.append(row)
 				self.children.append(item)
 				self.model().appendRow(item)
 
 		self.model().childItems = self.children
 		self.fitHeight()
-		if any([row.defaultChecked for row in self.DATA[1:]]):
+		if any([row.get('defaultChecked') for row in self.DATA[1:]]):
 			self.setLineEditText(defaultChecked)
 
 	def onClicked(self, index, caller=''):
@@ -478,11 +494,11 @@ class _LineEdit(QtGui.QLineEdit):
 		        lambda: setattr(combo, '_keepShowingPopuphack', False))
 
 	def setFittableText(self, values, separator=', '):
-		"""Hacky setText method that will try to squeeze as much text as
+		"""
+		Hacky setText method that will try to squeeze as much text as
 		possible into the lineEdit - by reducing the font size, removing spaces,
 		and then removing more and more vowels until the whole thing becomes
 		unreadable."""
-		tm = time.time()
 		if separator in (' ',','):
 			separator = ', '
 		words = []
@@ -490,8 +506,8 @@ class _LineEdit(QtGui.QLineEdit):
 			if isinstance(v, basestring):
 				if v not in words:
 					words.append(v)
-			elif v.name not in ('',None):
-				words.append(v.name.strip())
+			elif v['name'] not in ('',None):
+				words.append(v['name'].strip())
 		text = separator.join(words)
 
 		font = self.font()
@@ -508,17 +524,18 @@ class _LineEdit(QtGui.QLineEdit):
 			words = []
 			for v in values:
 				if isinstance(v, basestring):
-					_LOG.warn('string, not Bobby')
+					_LOG.warn('string, not Billy')
 					if v not in ('',None):
 						words.append(v.strip())
 				else:
-					if v.name not in ('',None):
-						if v.shortText:
-							words.append(v.shortText)
+					if v['name'] not in ('',None):
+						if v['shortText']:
+							words.append(v['shortText'])
 						else:
-							words.append(v.name.strip())
+							words.append(v['name'].strip())
 			text = separator.join(words)
 
+		# make this recursable, you twat
 		if notEnough(font, text):
 			# first removing spaces and similar between words
 			##for i,w in enumerate(words):
@@ -555,75 +572,10 @@ class _LineEdit(QtGui.QLineEdit):
 									words = [w[0]+w[1:].replace('i','') for w in words]
 									text = ','.join(words)
 		self.setText(text)
-		#print 'setText', round(time.time()-tm, 3)
-
-
-def checkBoxCombo(parent, data, **kwargs):
-	'''OUTDATED helper function to build a CompleterCombo, set the model and
-	add combo items. Returns the combo object.'''
-	model = _ComboModel(parent)
-	combo = CheckBoxCombo(parent, data, **kwargs)
-	combo.setModel(model)
-	combo.setModelColumn(0)
-	#combo.addItems(data)
-	return combo
-
-from qshot.lib.helpers import address
-class Bobby:
-	"""Temp hack, gonna refactor"""
-	this_is_bobby = True
-	_none = object
-	_true_false = ['No','Yes']
-	def __init__(self, data):
-		if data in (True, False):
-			displayValue = self._true_false[1] if data else self._true_false[0]
-			self.value = data
-			self.name = self.code = displayValue
-			self.data = {'code': data, 'name': displayValue}
-		else:
-			if isinstance(data, basestring):
-				data = {'code': data}
-			self.data = data
-			self.code = data['code']
-			self.value = data['code'] # filter refactor $2017-07-11-multiChoiceCombo
-
-			if 'name' not in data:
-				self.name = ' '.join([x.capitalize()
-					                  for x in self.code.split('_')])
-			else:
-				self.name = data['name']
-
-		self.shortText = self.data.get('shortText', self.data.get('shorttext'))
-		self.icon = None # qicons.arrow.thin_right_8
-		self.checkBox = True
-		self.id = self.data.get('id')
-		self.defaultChecked = self.data.get('checked', False)
-
-	def __repr__(self):
-		return u"<Bobby code='%s', name='%s' at %s>"\
-		       % (self.code, self.name, address(self))
-
-	def __getitem__(self, key):
-		return self.__dict__[key]
-
-	def get(self, key, default=_none):
-		if default != self._none:
-			return self.__dict__.get(key, default)
-		return self.__dict__[key]
-
-	def __getstate__(self):
-		# using a class for this is just silly, so when pickling while saving
-		# qsettings, just save the dict
-		data = self.__dict__.copy()
-		data.pop('ITEM', None)
-		data.pop('item', None)
-		data.pop('data', None)
-		return data
 
 
 def setup(parent, data):
-	if data:
-		data = map(Bobby, data)
+	data = newCombo.makeComboEntries(data, helloYouFucker='checkBoxCombo.setup')
 	combo = CheckBoxCombo(parent, None)#, completion=True)
 	lineEdit = _LineEdit(parent)
 	combo.setLineEdit(lineEdit)
@@ -669,7 +621,7 @@ def _demo(parent, data):
 	sys.exit(qapp.exec_())
 
 if __name__ == "__main__":
-	DINGBATS = [{'name': 'Bobby Bang',   'code': 'bobby', 'shortText': 'Bob', 'checked': True},
+	DINGBATS = [{'name': 'Billy Bang',   'code': 'bobby', 'shortText': 'Bob', 'checked': True},
 		        {'name': 'Benny Bozo',   'code': 'benny', 'shortText': 'Ben', 'checked': True},
 		        {'name': 'Billy Bazooka','code': 'billy', 'shortText': 'Bil', 'checked': True},
 		        {'name': 'Brad Big Boom','code': 'brad',  'shortText':  'Brd'}]

@@ -416,7 +416,7 @@ class NoteGrid(grid.PageGrid):
 		# Somehow can't get QGrid's select row command to scroll correctly down
 		self._log.debug('')
 		view = self.view3()
-		indexes = view.getIndexes()
+		indexes = view.getIndexes('NoteGrid.selectLastRow')
 		if not indexes:
 			return None
 ##		#activeRows = [row for row in indexes \

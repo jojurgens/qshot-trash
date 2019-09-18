@@ -244,21 +244,33 @@ class _LayoutBase(Base):
 
 
 class HBoxLayout(QtGui.QHBoxLayout, _LayoutBase):
-	def __init__(self, parent=None, objectName='', **kwargs):
+	def __init__(self, parent=None, deprecatedArg='', **kwargs):
+		if deprecatedArg:
+			qshot.RAISE_HELL('deprecatedArg (objectName)')
 		QtGui.QHBoxLayout.__init__(self, parent)
-		_LayoutBase.__init__(self, objectName=objectName, **kwargs)
+		_LayoutBase.__init__(self, **kwargs)
 
 
 class VBoxLayout(QtGui.QVBoxLayout, _LayoutBase):
-	def __init__(self, parent=None, objectName='', **kwargs):
+	def __init__(self, parent=None, deprecatedArg='', **kwargs):
+		if deprecatedArg:
+			qshot.RAISE_HELL('deprecatedArg (objectName)')
 		QtGui.QVBoxLayout.__init__(self, parent)
-		_LayoutBase.__init__(self, objectName=objectName, **kwargs)
+		_LayoutBase.__init__(self, **kwargs)
 
 
 class Widget(Base, QtGui.QWidget):
-	def __init__(self, parent=None, objectName='', **kwargs):
+	def __init__(self, parent=None, deprecatedArg='', **kwargs):
+		if deprecatedArg:
+			qshot.RAISE_HELL('deprecatedArg (objectName)')
 		QtGui.QWidget.__init__(self, parent)
-		Base.__init__(self, objectName=objectName, **kwargs)
+		Base.__init__(self, **kwargs)
+
+
+class TabWidget(Base, QtGui.QTabWidget):
+	def __init__(self, parent=None, **kwargs):
+		QtGui.QTabWidget.__init__(self, parent)
+		Base.__init__(self, **kwargs)
 
 
 class Combo(QtGui.QComboBox, Base):

@@ -10,6 +10,7 @@ import qshot.api as api
 import qshot.config.tasks as config_tasks
 import qshot.qt.qthelpers as qth
 import qshot.gui.widgets as qswidgets
+import qshot.qt.widgets.checkBoxCombo as checkBoxCombo
 import qshot.gui.widgets.statusCombo as statusCombo
 import sidebar_box2 as box
 import sidebar_widgets as sbwidgets
@@ -135,10 +136,11 @@ class TaskFilters(QtGui.QWidget):
 		qshot.RAISE_HELL('TaskFilters.setValues2()')
 
 	def clear_selection(self, blockSignals=False):
+		qshot.RAISE_HELL('clearSelection')
 		self._log.debug('')
 		for row in self.rows.values():
 			row.artist_combo.set_value('', blockSignals=True)
-			row.status_combo.setValues3('', blockSignals=True)
+			row.status_combo._setCheckboxComboValues('', blockSignals=True)
 			row.clearButton.hide()
 		if not blockSignals:
 			self._emit_changed()
@@ -224,7 +226,7 @@ class TaskFilters(QtGui.QWidget):
 		return config_tasks.get_steps(self.entity_type, self.project['code'])
 
 	def _getSettingsData(self):
-		self._log.debug('Get prefs on %s' % self)
+		self._log.nag('Get prefs on %s' % self)
 		settings = self.getCondition(newStyleBitch=True)
 		return settings['gui']
 
@@ -369,7 +371,7 @@ class TaskFilterRow(QtGui.QWidget):
 		self.artist_combo.setCurrentIndex(0)
 		self.artist_combo.blockSignals(False)
 		self.status_combo.blockSignals(True)
-		self.status_combo.setValues3([], blockSignals=True, hidePopup=None)
+		self.status_combo._setCheckboxComboValues([], blockSignals=True, hidePopup=None)
 		self.status_combo.blockSignals(True)
 		self.clearButton.hide()
 		self.task_filters_changed.emit()
@@ -390,14 +392,14 @@ class TaskFilterRow(QtGui.QWidget):
 
 		if status != qshot._NO_VALUE:
 			status = status or ''
-			self.status_combo.setValues3(status, blockSignals=blockSignals)
+			self.status_combo._setCheckboxComboValues(status, blockSignals=blockSignals)
 		if operator != qshot._NO_VALUE:
 			self.is_not = operator=='is_not'
 			self.operatorButton.setChecked(operator=='is_not')
 			self.operatorButton.setShit()
 
 	def setStatus(self, status, blockSignals=False, setClearButton=True):
-		self.status_combo.setValues3(status, blockSignals=blockSignals)
+		self.status_combo._setCheckboxComboValues(status, blockSignals=blockSignals)
 		if setClearButton:
 			self.setClearButtonVisibility()
 
@@ -422,7 +424,6 @@ class TaskFilterRow(QtGui.QWidget):
 			self.clearButton.hide()
 
 	def _buildStatusCombo(self, step):
-		#self._log.nag('')
 		combo = StatusCombo(self, self.projectname, step)
 		combo.finishedEditing.connect(lambda *x: self.task_filters_changed.emit())
 		combo.setMinimumWidth(40)
@@ -466,27 +467,21 @@ class StatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 
 	def __init__(self, parent, projectname, step):
 		self.statuses = config_tasks.get_statuses('Task', projectname, step)
-		statuses = self.statuses[:]
 		self.statusGroups = config_tasks.get_status_groups()
 
-		class Bobby:
-			silly_billy = True
-			def __init__(self, name):
-				self.name = name
-				self.code = name
-				self.icon = qicons2.arrow.thin_right_8
-
-			def __getitem__(self, key):
-				return self.__dict__[key]
-
-		if step not in ('xsheet','editorial','convert'): # dbconfig
+		statuses = self.statuses[:]
+		if step not in ('xsheet', 'editorial', 'convert'): # dbconfig
 			i = 0
-			for shrt in self.shortcuts:
-				statuses.insert(i, Bobby(shrt)); i+= 1
+			shortcuts = [{'code': shrt} for shrt in self.shortcuts]
+			shortcuts = checkBoxCombo.makeComboEntries(shortcuts,
+			                                           icon = qicons2.arrow.thin_right_8,
+			                                           checkable=False, heyBobby='2-osk')
+			for i, shrt in enumerate(shortcuts):
+				statuses.insert(i, shrt)
+				i+= 1
 			statuses.insert(i, None)
 
 		super(StatusCombo, self).__init__(parent, statuses)
-
 		self.view().setMinimumWidth(140)
 		self.view().setMinimumHeight(len(statuses)*16)
 		self.setEnabled(len(self.statuses)>0)
@@ -517,12 +512,13 @@ class StatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 					it.setData(Qt.Checked, Qt.CheckStateRole)
 				else:
 					it.setData(Qt.Unchecked, Qt.CheckStateRole)
-		self.setValues3(self.getCheckedItems(), blockSignals=False, setCheckState=False)
+		self._setCheckboxComboValues(self.getCheckedItems(), blockSignals=False, setCheckState=False)
 
 	def getCheckedItems(self):
 		items = super(StatusCombo, self).getCheckedItems()
 		items = [it for it in items if it.text() not in self.shortcuts]
 		return items
+
 class _MatchOptions(QtGui.QWidget):
 	signal_matchOptionsChanged = QtCore.Signal()
 

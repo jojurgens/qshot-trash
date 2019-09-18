@@ -9,7 +9,7 @@ LOAD_LAST = False
 
 
 class TABNAMES:
-	prefix    = 't*'
+	prefix    = ''
 	explore   = prefix+'fileBrowser'
 	qload     = prefix+'qload'
 	version   = prefix+'Version'

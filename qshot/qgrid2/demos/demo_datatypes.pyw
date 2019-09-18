@@ -10,11 +10,12 @@ from qshot.lib.qpath import Path
 from qshot.lib.dicts import sdict
 from qshot.qt.color import Color2
 from qshot.qgrid2.controller import Controller
-
-
 class QgridDemoApp(qshot.core.Application):
 	pass
 
+
+if __name__=='__main__':
+	qapp = QtGui.QApplication([])
 
 #import gui as gui
 
@@ -36,7 +37,7 @@ COLUMNS = [
     {
         'code': 'image',
         'nicename': 'Picture',
-        'datatype': 'image',
+        'datatype': 'thumbnail',
         'editable': False,
         'width': 100,
         'thumbnail_sizes': [(64,36),(128,72),(320,180)],
@@ -50,8 +51,8 @@ COLUMNS = [
     },{
         'code': 'checkbox',
         'datatype': 'bool',
-        'iconOn':    r'C:\Users\joju\Documents\_SYNC\qscripts_jj2\qscripts\packages\gui\resources\gui\checkbox_tiny_on.png',
-        'iconOff':   r'C:\Users\joju\Documents\_SYNC\qscripts_jj2\qscripts\packages\gui\resources\gui\checkbox_tiny_off.png',
+        'iconOn':    qicons.Icon(r'C:\Users\joju\Documents\_SYNC\qscripts_jj2\qscripts\packages\gui\resources\gui\checkbox_tiny_on.png').QPixmap,
+        'iconOff':   qicons.Icon(r'C:\Users\joju\Documents\_SYNC\qscripts_jj2\qscripts\packages\gui\resources\gui\checkbox_tiny_off.png').QPixmap,
         'editable': True
     },{
         'code': 'num',

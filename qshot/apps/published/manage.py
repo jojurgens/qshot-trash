@@ -11,7 +11,7 @@ if __name__=='__main__':
 	_qapp, _splashscreen = _init_qt._show_splashscreen('qshot_loader.jpg')
 
 	import qshot.loggers2 as loggers
-	loggers.setLevel(loggers.INFO)
+	loggers.setLevel(loggers.WARN)
 	qload_logger = loggers.getLogger('qload')
 	qload_logger.setLevel(1)
 	loggers.addSocketHandler(qload_logger)

@@ -8,21 +8,26 @@ class Template(object):
 
 	def __init__(self, pairs):
 		self._keys = [x[0] for x in pairs]
-		#self._dict = dict(self._data)
-
-		for k, v in pairs:
-			self.__dict__[k] = v
-
+		
 		if 'template' in self._keys:
 			self._keys.insert(0, 'path')
-			self.path = ''
+			self.path = None
+			self.template = None
+			self.template_raw = None
+			self.parent = None
+			self.PARENT = None
+
+		for k, v in pairs:
+  			self.__dict__[k] = v
 
 	def __repr__(self):
 		address = str(hex(id(self)).upper().replace('X', 'x'))[0:-1]
-		if 'template' in self._keys:
-			return ("<Template '%s' (%s) at %s>" % (self.KEY, self.template, address))
+		if self.__dict__.get('path'):
+			return ("<Template '%s' (%s) at %s>" % (self.KEY, self.path, address))		
+		#elif 'template' in self._keys:
+		#	return ("<Template '%s' at %s>" % (self.KEY, self.template, address))
 		else:
-			return "<Template '%s' at %s>" % (self.KEY, address)
+			return "<Template NOPATHCOCK '%s' at %s>" % (self.KEY, address)
 
 	def __getitem__(self, key):
 		return self.__dict__[key]
@@ -42,18 +47,30 @@ class Template(object):
 		return [(k, self.__dict__[k]) for k in self._keys]
 
 	def format(self, **args):
-		for k in self._strings_optional:
-			if k not in args:
-				args[k] = '$'
-		if isinstance(args['version'], (int,long)):
-			args['version'] = 'v%03d' % args['version']
-		##if isinstance(args['frame'], (int,long)):
-		##	args['frame'] = '%05d' % args['frame']
-		parse1 = self.template.format(**args)
+		#try:
+		#	for k in self._strings_optional:
+		#		if k not in args:
+		#			args[k] = '$'
+		args = args.copy()
+		template = self.template
+		
+		# Stupid hacks
+		if 'projectdir' in args and 'project_dir' not in args:
+			args['project_dir'] = args['projectdir']		
+		if '{ext}' in template and 'ext' not in args:
+			args['ext'] = '%s'
+		if '{extra}' in self.template and 'extra' not in args:
+			template = self.template.replace('-{extra}', '')
+		if ('{version}' in template or '{version:' in template) and 'version' not in args:
+			args['version'] = 1
+		if ('{frame}' in template or '{frame:' in template)  and 'frame' not in args:
+			args['frame'] = 1
+			
+		parse1 = template.format(**args)
 		parse2 = parse1.replace('-$','')
 		self.path = Path(parse2)
 		return self.path
-
+	
 	def filter(self, key):
 		found = []
 		for k, entry in self.items():
@@ -109,38 +126,45 @@ def load(filepath):
 		"""
 		for key, entry in data.items():
 			if isinstance(entry, Template):
-				if 'template' in entry.keys() and '@' in entry['template']:
+				if 'template' in entry.keys() and '@' in entry['template']:					
 					tokens = entry['template'].split('/')
 					for i, tok in enumerate(tokens):
 						if tok.startswith('@'):
+							#if len(entry['template'].split('@')) > 2:
+							#	raise Exception('Only one @link allowed in template')
 							tokens[i] =  data[tok[1:]]['template']
+							entry.PARENT = data[tok[1:]]
 					entry.template_raw = entry.template
 					entry.template = '/'.join(tokens)
 		return data
-	#def to_dict(data):
-	#	if isinstance(data, OrderedDict):
-	#		data = dict(data)
-	#		for k, v in data.items():
-	#			if isinstance(v, OrderedDict):
-	#				data[k] = to_dict(v)
 	with open(filepath, 'r') as f:
 		template = ordered_load(f)
 	return resolve_hack(template)
 
 # -----------------------------------------------------------------------------
 
-def resolve_all(template, echo=False, **args):
+def resolve_all(entity_type, template, echo=False, **args):
+	if isinstance(entity_type, basestring):
+		entity_type = [entity_type]
 	resolved = {}
 	space=' '*25
 	for k, tpl in template.items():
-		if isinstance(tpl, Template) and 'template' in tpl.keys():
-			tpl.format(**args)
+		if not hasattr(tpl, 'entity_type'):
+			print('No entity_type: %s' % tpl)
+		elif isinstance(tpl, Template) and tpl.template and tpl.entity_type in entity_type:
+			try:
+				tpl.format(**args)
+			except KeyError:
+				print('Resolve error: %s' % tpl)
 			resolved[k] = tpl.path
 			if echo:
 				if 'steps' in tpl._keys:
 					print('\n{k:.<25}{tpl.template}'
-						  '\n{space}{tpl.path}'
-						  '\n{space}{tpl.steps}').format(**locals())
+					      '\n{space}{tpl.template_raw}'
+					      '\n{space}{tpl.path}'
+						  '\n{space}{tpl.steps}'
+						  '\n{space}parent: {tpl.parent}'
+						  '\n{space}        {tpl.PARENT}').format(**locals())
 				else:
 					print('\n{k:.<25}{tpl.template}\n{space}{tpl.path}').format(**locals())
 	return resolved
@@ -165,34 +189,53 @@ def get(key, step='', template=None, path_only=True, **args):
 if __name__=='__main__':
 	template = load(TEMPLATE_FILE)
 
-	ARGS = {
-		'projectdir': 'N:/kutoppen',
-		'seqname': 'q001.0',
-		'shotname': 'q001.0_s001.0',
-		'layer': 'vagina',
-		'rpass': 'beauty',
+	SHOT_ARGS = {
+		'projectdir': 'XXX',
+		'sequence': 'q001.0',
+		'shot': 'q001.0_s001.0',
 		'version': 1,
-		'frame': 1001,
-		'ext': 'exr'
+	    
+		
+	    'template': template
 	}
-	resolve_all(template, echo=True, step='render', **ARGS)
+	resolve_all(['Sequence', 'Shot', 'Version'], echo=True, step='render', **SHOT_ARGS)
 	resolve_all
 	print '-'*100
 
 	def make_args(**kwargs):
-		for k, default in ARGS.items():
+		for k, default in SHOT_ARGS.items():
 			if k not in kwargs:
 				kwargs[k] = default
 		return kwargs
 
-	print 'audiofile    ', get('audio_file', **ARGS)
-	print 'audiofile    ', get('audio_file', extra='VoMuFx', **ARGS)
-	print 'animfile     ', get('anim_file', **ARGS)
-	print 'lightfile    ', get('light_file', **ARGS)
-	print 'lightfile    ', get('light_file', extra='s001-002', **ARGS)
-	print 'output-anim  ', get('output', 'anim', **ARGS)
-	print 'output-vfx   ', get('output', 'vfx', **ARGS)
-	print 'output-render', get('output', 'render', **ARGS)
-	print 'output-comp  ', get('output', 'comp', **ARGS)
-	print 'output-comp  ', get('output', 'comp', **ARGS)
+	import time
+	print 'animfile     ', get('anim_file', **SHOT_ARGS)
+	print 'audiofile    ', get('audio_file', **SHOT_ARGS)
+	print 'audiofile    ', get('audio_file', extra='VoMuFx', **SHOT_ARGS)
+	print 'lightfile    ', get('light_file', **SHOT_ARGS)
+	print 'lightfile    ', get('light_file', extra='s001-002', **SHOT_ARGS)
+	
+	SHOT_ARGS.update({'layer': 'vagina',
+	            'rpass': 'beauty',
+	            'frame': 1001,
+	            'ext': 'exr',})
+	print 'output-anim  ', get('output', 'anim', **SHOT_ARGS)
+	print 'output-vfx   ', get('output', 'vfx', **SHOT_ARGS)
+	print 'output-render', get('output', 'render', **SHOT_ARGS)
+	print 'output-comp  ', get('output', 'comp', **SHOT_ARGS)
+	print 'output-comp  ', get('output', 'comp', **SHOT_ARGS)
 
+	ASSET_ARGS = {
+	    'projectdir': 'xXx',
+	    'asset_type': 'char',
+	    'asset': 'billy_bob',
+	    'limb': 'head',
+	    'layer': 'layer'
+	}
+	
+	print 'asset_dir             ', get('asset_dir', **ASSET_ARGS)
+	print 'asset_work_master     ', get('asset_work_master', **ASSET_ARGS)
+	print 'asset_published_master', get('asset_published_master', **ASSET_ARGS)
+	print 'asset_turnaround      ', get('asset_turnaround', **ASSET_ARGS)
+	print 'asset_image_sequence  ', get('asset_image_sequence', **ASSET_ARGS)
+	print 'asset_still           ', get('asset_still', **ASSET_ARGS)

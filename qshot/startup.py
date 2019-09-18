@@ -133,7 +133,7 @@ class LoggedInUser(object):
 	def _get_user(cls):
 		if cls._USERNAME=='qshot':
 			from qshot.sql.model import User
-			cls._USER = User.find_one(User.name=='Qshot Admin', precommit=False)
+			cls._USER = User.find_one(User.name=='Qshot Admin', precommit=False) # this causes some problems with events.py, it seems
 			return cls._USER
 
 		if cls.FAEN_I_HELVETE:
@@ -282,25 +282,25 @@ def get_environment(sys_path=True, minimal=False):
 	except:
 		pass
 
-	message = ('qshot {qshot_version})\n'
-	           '{qshot_path}\n'
-	           '\n'
-	           'Host Name: {hostname}\n'
-	           'User Name: {username}\n'
-	           'Logged in User: {user}\n'
-	           'Started: {started}\n'
-	           'Uptime: {uptime_pretty} ({uptime_seconds} seconds)\n'
-	           '\n'
-	           'DB Server: {mysql_host}'
-	           '\n'
-	           'SqlAlchemy {sqlalchemy_version}\n'
-	           '\nQt Binding: {qt_binding}\n'
-	           'Python {python_version}\n'
-	           '\nPATHS:\n'
-	           '{qshot_path}\n'
-	           '{qt_binding_path})\n'
-	           '{mysqldb_path}\n'
-	           '{sqlalchemy_path}\n\n'
+	message = (u'qshot {qshot_version})\n'
+	           u'{qshot_path}\n'
+	           u'\n'
+	           u'Host Name: {hostname}\n'
+	           u'User Name: {username}\n'
+	           u'Logged in User: {user}\n'
+	           u'Started: {started}\n'
+	           u'Uptime: {uptime_pretty} ({uptime_seconds} seconds)\n'
+	           u'\n'
+	           u'DB Server: {mysql_host}'
+	           u'\n'
+	           u'SqlAlchemy {sqlalchemy_version}\n'
+	           u'\nQt Binding: {qt_binding}\n'
+	           u'Python {python_version}\n'
+	           u'\nPATHS:\n'
+	           u'{qshot_path}\n'
+	           u'{qt_binding_path})\n'
+	           u'{mysqldb_path}\n'
+	           u'{sqlalchemy_path}\n\n'
 	           ).format(**data)
 
 	def tr(k,v):

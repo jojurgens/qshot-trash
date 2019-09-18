@@ -27,7 +27,7 @@ class ExploreTab(tabs.PagePanel):
 		self.mainLayout.setMargin(0)
 		self.setLayout(self.mainLayout)
 
-		self.content = ExplorerWidget(self, self.appx,
+		self.content = ExplorerWidget(self, self.app18,
 		                              SUBTAB_ARGS=self.trf_parentPageConfig,
 		                              objectName=self.objectName()+'/ExplorerWidget')
 		self.content.signal_subtab_to_parent_2019.connect(
