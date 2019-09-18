@@ -97,9 +97,6 @@ class CheckBoxCombo(QComboBox):
 			QtGui.setObjectName2018(self, objectName2018)
 		self._log.nag('')
 
-		if 'qshot-dev' in __file__:
-			self.setStyleSheet('border: 1px solid #0000FF;')
-
 		# Disable combo dropdown animation (this clashes with lineEdit click open)
 		QtGui.QApplication.setEffectEnabled(Qt.UI_AnimateCombo, False)
 		#self.setInsertPolicy(QtGui.QComboBox.NoInsert)
@@ -397,37 +394,37 @@ class CheckBoxCombo(QComboBox):
 
 def makeComboEntries(items, **kwargs):
 	newItems = []
-	for piss in items:
-		if isinstance(piss, basestring):
-			piss = {'code': piss}
+	for itemData in items:
+		if isinstance(itemData, basestring):
+			itemData = {'code': itemData}
 		else:
-			piss = piss.copy()
+			itemData = itemData.copy()
 
-		data = {'code': piss.pop('code', piss.get('name', 'Stinky Pile of Shit'))}
+		data = {'code': itemData.pop('code', itemData.get('name', 'Stinky Pile of Shit'))}
 
-		if 'name' in piss:
-			data['name'] = piss['name']
+		if 'name' in itemData:
+			data['name'] = itemData.pop('name')
 		else:
 			data['name'] = ' '.join([x.capitalize()
 		                          for x in data['code'].split('_')])
 		data.update({
-		    'id':        piss.pop('id', None),
-		    'icon':      piss.pop('icon', None),
-	        'checkable': piss.pop('checkable', True),
-		    'checked':   piss.pop('checked', False),
-		    'bobby':     piss.pop('bobby', None),
-		    'type':      piss.pop('type', None), # ugly asset menu shotform config buaargs
-		    'shortName': piss.pop('shortName', piss.pop('shortname', None))
+		    'id':        itemData.pop('id', None),
+		    'icon':      itemData.pop('icon', None),
+	        'checkable': itemData.pop('checkable', True),
+		    'checked':   itemData.pop('checked', False),
+		    'bobby':     itemData.pop('bobby', None),
+		    'type':      itemData.pop('type', None), # ugly asset menu shotform config buaargs
+		    'shortName': itemData.pop('shortName', itemData.pop('shortname', None))
 		})
 		if kwargs:
 			for k, v in kwargs.items():
-				if k in piss:
-					qshot.RAISE_HELL('GO FUCK YOURSELF: %s' % k)
+				if k in itemData:
+					qshot.RAISE_HELL('%s specified in item entry AND argument' % k)
 				else:
 					data[k] = v
 
-		if piss:
-			qshot.RAISE_HELL('COMBO PISSFUCKER: %s' % piss)
+		if itemData:
+			qshot.RAISE_HELL('Unknown data in item entry: %s' % itemData)
 		newItems.append(data)
 
 	return newItems

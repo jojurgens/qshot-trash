@@ -43,7 +43,7 @@ class IconLineEdit(QtGui.QLineEdit):
 		super(IconLineEdit, self).__init__(parent)
 		self.values = values
 		self.separator = separator
-		self.showText = True
+		self.showText = showText
 		self.showCode = showCode
 		self.WHY_DOESNT_FIRST_CLICK_WORK = ''
 		self.MOUSE_WAS_JUST_PRESSED = False

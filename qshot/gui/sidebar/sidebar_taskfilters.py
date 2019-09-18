@@ -424,7 +424,7 @@ class TaskFilterRow(QtGui.QWidget):
 			self.clearButton.hide()
 
 	def _buildStatusCombo(self, step):
-		combo = StatusCombo(self, self.projectname, step)
+		combo = TaskStatusCombo(self, self.projectname, step)
 		combo.finishedEditing.connect(lambda *x: self.task_filters_changed.emit())
 		combo.setMinimumWidth(40)
 		return combo
@@ -458,8 +458,7 @@ class TaskFilterRow(QtGui.QWidget):
 			print 'Missing signal: TaskFilterRow.signal_something_changed2'
 
 
-class StatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
-	_log = loggers.getLogger('qshot.SIDEBAR.StatusCombo')
+class TaskStatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 	_log = loggers.getLogger('qshot.SIDEBAR.TaskStatusCombo')
 
 	def __init__(self, parent, projectname, step):
@@ -480,7 +479,7 @@ class StatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 				i+= 1
 			statuses.insert(i, None)
 
-		super(StatusCombo, self).__init__(parent, statuses)
+		super(TaskStatusCombo, self).__init__(parent, statuses, showText=False)
 		self.view().setMinimumWidth(140)
 		self.view().setMinimumHeight(len(statuses)*16)
 		self.setEnabled(len(self.statuses)>0)
@@ -495,28 +494,37 @@ class StatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 			statusesByName = dict((st.name, st) for st in self.statusGroups[text])
 			self._setCheckedFromShortCuts(text, 'in', statusesByName)
 		else:
-			super(StatusCombo, self).onClicked(index, caller)
+			super(TaskStatusCombo, self).onClicked(index, caller)
 
 	def _setCheckedFromShortCuts(self, what, operator, selectStatuses):
 		logmsg = "_setCheckedFromShortCuts('%s', '%s', <%i statuses>" % (what, operator, len(selectStatuses))
 		self._log.info(logmsg)
+
 		for it in self.children:
-			text = it.text()
-			if text:
-				if text==what:
+			itemText = it.text()
+			if itemText:
+				if itemText==what:
 					# This is the shortcut user just clicked
+					self._log.debug("Set '%s' shortcut item to checked" % itemText)
 					it.setData(Qt.Checked, Qt.CheckStateRole)
-				elif (text not in self.shortcuts
-					   and ((operator =='in' and text in selectStatuses)\
-					        or (operator =='not_in' and text not in selectStatuses))):
+				elif (itemText not in self.statusGroupNames
+					   and ((operator =='in' and itemText in selectStatuses)\
+					        or (operator =='not_in' and itemText not in selectStatuses))):
+					self._log.nag("Set '%s' item to checked" % itemText)
 					it.setData(Qt.Checked, Qt.CheckStateRole)
 				else:
+					self._log.nag2("Set '%s' item to unchecked" % itemText)
 					it.setData(Qt.Unchecked, Qt.CheckStateRole)
-		self._setCheckboxComboValues(self.getCheckedItems(), blockSignals=False, setCheckState=False)
+
+		self._setCheckboxComboValues(self.getCheckedItems(),
+		                             blockSignals=False, setCheckState=False)
+	##def _setCheckboxComboValues(self, items, blockSignals, hidePopup=False, setCheckState=True):
+	##	super(TaskStatusCombo, self)._setCheckboxComboValues(items, blockSignals, hidePopup, setCheckState)
+	##	self.lineEdit().showText = len(items)==1
 
 	def getCheckedItems(self):
-		items = super(StatusCombo, self).getCheckedItems()
-		items = [it for it in items if it.text() not in self.shortcuts]
+		items = super(TaskStatusCombo, self).getCheckedItems()
+		items = [it for it in items if it.text() not in self.statusGroupNames]
 		return items
 
 class _MatchOptions(QtGui.QWidget):
