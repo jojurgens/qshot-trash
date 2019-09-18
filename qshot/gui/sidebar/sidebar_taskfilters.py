@@ -462,18 +462,16 @@ class StatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 	_log = loggers.getLogger('qshot.SIDEBAR.StatusCombo')
 	_log = loggers.getLogger('qshot.SIDEBAR.TaskStatusCombo')
 
-	shortcuts = ('Not started', 'Working', 'Approval',
-	             'Work/Approval', 'Work/Apr/Done',
-	             'Approval/Done', 'Not Done', 'Done')
-
 	def __init__(self, parent, projectname, step):
 		self.statuses = config_tasks.get_statuses('Task', projectname, step)
-		self.statusGroups = config_tasks.get_status_groups()
+		statusGroups = config_tasks.get_status_groups()
+		self.statusGroups = dict(x for x in statusGroups)
+		self.statusGroupNames = [statusGroup[0] for statusGroup in statusGroups]
 
 		statuses = self.statuses[:]
 		if step not in ('xsheet', 'editorial', 'convert'): # dbconfig
 			i = 0
-			shortcuts = [{'code': shrt} for shrt in self.shortcuts]
+			shortcuts = [{'code': x, 'name':x} for x in self.statusGroupNames]
 			shortcuts = checkBoxCombo.makeComboEntries(shortcuts,
 			                                           icon = qicons2.arrow.thin_right_8,
 			                                           checkable=False, heyBobby='2-osk')

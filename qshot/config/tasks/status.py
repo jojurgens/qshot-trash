@@ -39,6 +39,27 @@ STATUS_GROUPS['Work/Apr/Done'] = STATUS_GROUPS['Working'] + STATUS_GROUPS['Appro
 STATUS_GROUPS['Not Done']      = (STATUS_GROUPS['Not started'] + STATUS_GROUPS['Working']
                                   + STATUS_GROUPS['Approval'])
 
+##STATUS_GROUPS = qshot.odict()
+##STATUS_GROUPS['Not started'] =  ['wtg', 'rdy', 'smhld','urg']
+##STATUS_GROUPS['Working'] =      ['ip', 'rej', 'tfix', 'tchk', 'hld',
+##                                'pend', 'started', 'run', 'cloud_pend', 'cloud_run',
+##                                'prv_ip', 'prv_fin']
+##STATUS_GROUPS['Work/Approval'] = None
+##STATUS_GROUPS['Work/Apr/Done'] = None
+##STATUS_GROUPS['Approval/Done'] = None
+##STATUS_GROUPS['Approval']      = ['view', 'rev']
+##STATUS_GROUPS['Done']          = ['wish', 'apr', 'fin', 'omt']
+##STATUS_GROUPS['Not Done']      = None
+##
+##STATUS_GROUPS['Work/Approval'] = STATUS_GROUPS['Working'] + STATUS_GROUPS['Approval']
+##STATUS_GROUPS['Approval/Done'] = STATUS_GROUPS['Approval'] + STATUS_GROUPS['Done']
+##STATUS_GROUPS['Work/Apr/Done'] = STATUS_GROUPS['Working'] + STATUS_GROUPS['Approval'] + STATUS_GROUPS['Done']
+##STATUS_GROUPS['Not Done']      = (STATUS_GROUPS['Not started'] + STATUS_GROUPS['Working']
+##                                  + STATUS_GROUPS['Approval'])
+
+STATUS_GROUPS_ORDER = ['Not started', 'Working', 'Work/Approval', 'Work/Apr/Done',
+                       'Approval/Done', 'Approval', 'Done', 'Not Done']
+
 
 class Status(qshot.sdict):
 	entity_type = 'Status'
@@ -356,7 +377,8 @@ def get_status_groups():
 			##found.append(all_statuses[status])
 	##found = sorted(set(found))
 	##not_found = [st for st  in all_statuses.values() if st not in found]
-	return groups
+	grouplist = [(category, groups[category]) for category in STATUS_GROUPS_ORDER]
+	return grouplist
 
 
 def get_status_color(status, projectname=''):
