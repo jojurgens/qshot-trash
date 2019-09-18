@@ -19,6 +19,7 @@ logging.addLevelName(DEBUG2, "DEBUG2")
 
 _NULLHANDLER = logging.NullHandler
 FORMATTING_TEMPLATE = '%(levelname)5s %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s'# (%(levelname)s)
+EXTRA_LOGGERS = ('PREFS', 'NOTE', 'SIDEBAR', 'BUILD', 'qgrid2')
 
 class QshotLogger(logging.getLoggerClass()):
 	def __init__(self, name, level=logging.NOTSET):
@@ -371,7 +372,7 @@ def logLevelMenu(parent):
 					           checked=name==currentLevelName)
 
 			self.addSeparator()
-			for extraLogger in ('PREFS', 'NOTE', 'SIDEBAR', 'BUILD', 'qgrid2'):
+			for extraLogger in EXTRA_LOGGERS:
 				logger = getLogger('qshot.'+extraLogger)
 				currentLevel = logger.level
 				qth.makeAction(self, '%s (%s)' % (extraLogger, _levelNames.get(currentLevel)),

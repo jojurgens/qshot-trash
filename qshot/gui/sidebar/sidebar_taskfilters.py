@@ -460,6 +460,7 @@ class TaskFilterRow(QtGui.QWidget):
 
 class StatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 	_log = loggers.getLogger('qshot.SIDEBAR.StatusCombo')
+	_log = loggers.getLogger('qshot.SIDEBAR.TaskStatusCombo')
 
 	shortcuts = ('Not started', 'Working', 'Approval',
 	             'Work/Approval', 'Work/Apr/Done',
@@ -499,7 +500,8 @@ class StatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 			super(StatusCombo, self).onClicked(index, caller)
 
 	def _setCheckedFromShortCuts(self, what, operator, selectStatuses):
-		self._log.debug('')
+		logmsg = "_setCheckedFromShortCuts('%s', '%s', <%i statuses>" % (what, operator, len(selectStatuses))
+		self._log.info(logmsg)
 		for it in self.children:
 			text = it.text()
 			if text:
