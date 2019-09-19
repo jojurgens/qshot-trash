@@ -127,8 +127,7 @@ class SideBarGui(_SideBarGui_base):
 			               show_count = kwargs.get('show_count'),
 			               setHeightFromItemCount = kwargs.get('setHeightFromItemCount'),
 			               maximumHeight = kwargs.get('maximumHeight'),
-			               appPrefsPassToBox = boxPrefs,
-			               sb_secretArgument = 129129)
+			               appPrefsPassToBox = boxPrefs)
 
 		else:
 			self._log.info("Build '%s' box (Box2 - %s)" % (boxCode, boxClass))
@@ -137,7 +136,6 @@ class SideBarGui(_SideBarGui_base):
 			               config_page = self.config_page,
 			               height = boxHeight,
 			               appPrefsPassToBox = boxPrefs,
-			               sb_secretArgument = 129129,
 			               **kwargs)
 		if boxCode==c.sb_tasks:
 			self._log.critical('made box: %s' % box)

@@ -25,13 +25,10 @@ class Box2(q.QFrame):
 	_boxType = None
 
 	def __init__(self, parent, boxObjectName, config_page,
-	             appPrefsPassToBox=None, height=None,
-	             sb_secretArgument=None, **swallow):
+	             appPrefsPassToBox=None, height=None, **swallow):
 		self._log = loggers.getLogger('qshot.SIDEBAR.Box2.%s' % self.__class__.__name__)
 
 		# various debug..................................
-		if sb_secretArgument != 129129:
-			qshot.RAISE_HELL('sb_secretArgument 129129')
 		parent = qth.assertParent(parent)
 		assert isinstance(boxObjectName, basestring)
 		if 'bx/' not in boxObjectName:
@@ -45,7 +42,6 @@ class Box2(q.QFrame):
 		self.widgets = []
 
 		QtGui.setObjectName2018(self, boxObjectName)
-		#self.app18 = qshot.connect_app2018(self) # not needed
 		self._appPrefsPassToBox = appPrefsPassToBox
 		self.config_page = config_page
 
@@ -265,7 +261,6 @@ class ComboFilterBox(Box2):
 		"""Gathers up all data from gui that is needed in order to save/restore
 		settings and build filters"""
 		self._log.nag('')
-		from qshot.qt.qthelpers import getValue
 
 		values = {}
 		for entry in self.filterRowConfigs():
@@ -394,9 +389,12 @@ class ListFilterBox(Box2):
 	             setHeightFromItemCount_heightFactorDamnit = 16,
 	             maximumHeight = None,
 	             appPrefsPassToBox = None,
-	             sb_secretArgument = None,
 	             config_page = None,
 	             **swallow):
+		if not boxObjectName:
+			qshot.RAISE_HELL('not boxObjectName')
+		if 'objectName' in swallow:
+			qshot.RAISE_HELL('objectName')
 		self.DICT = self.__dict__
 		#TODO: The `what` argument decides which db column to populate list with
 		assert parent is not None
@@ -419,7 +417,6 @@ class ListFilterBox(Box2):
 		Box2.__init__(self,
 		              parent = parent, # super
 		              config_page = config_page,
-		              sb_secretArgument = sb_secretArgument,
 		              boxObjectName = boxObjectName,
 		              appPrefsPassToBox = appPrefsPassToBox)
 
@@ -477,7 +474,6 @@ class ListFilterBox(Box2):
 		return len(self.listWidget.selectedItems())>0
 
 	def selectedText(self):
-		#self._log.nag2('')
 		return [x.text() for x in self.listWidget.selectedItems()]
 
 	def buildBox(self):
@@ -583,12 +579,7 @@ class _ListFilterWidget(QtGui.QListWidget):
 				item.DADADATA = entry
 
 			if iconpath:
-				##if isinstance(iconpath, QtGui.QIcon):
-				#	icon = iconpath
-				##else:
 				icon = QtGui.QIcon()
-				##if isinstance(iconpath, QtGui.QPixmap):
-				##	icon.addPixmap(iconpath)
 				icon.addPixmap(QtGui.QPixmap(iconpath))
 				item.setIcon(icon)
 
@@ -678,30 +669,26 @@ class TaskFilterBox(Box2):
 		self.mainLayout.addWidget(self.content)
 		self.content.taskfilters_changed.connect(lambda: self.signal_boxChanged_2018.emit())
 
-	def hasFilters(self): # TaskFilterBox
-		#self._log.nag2('')
+	def hasFilters(self):
 		return self.content.hasFilters()
 
 	def setValues(self, step, user, status):
-		_PREFSLOG.nag2('')
 		self.content.setValues(step, user, status)
 
 	def clearSelection(self, blockSignals=False):
-		self._log.nag('')
-		self.content.clear_selection(blockSignals)
+		self.content.clearTaskFiltersCollection(blockSignals)
 
 	def _getSettingsData(self):
 		_PREFSLOG.nag('Get prefs on %s' % self)
 		settings = self.content._getSettingsData()
 		return settings
 
-	def appPrefs_boxApplyState(self): # TaskFilterBox
-		self._HACKFUCK_appPrefs_boxApplyState_getsCalledByShowEvent = True
+	def appPrefs_boxApplyState(self):
+		#self._HACKFUCK_appPrefs_boxApplyState_getsCalledByShowEvent = True
 		result = self.content.appPrefs_boxApplyState(self._appPrefsPassToBox)
 		return result
 
 	def getCondition(self, caller=''):
-		#self._log.nag2('')
 		filters = self.content.getCondition()
 		return filters
 
@@ -783,7 +770,7 @@ if __name__=='__main__':
 			'appPrefsPassToBox': {},
 			'height': None,
 			'maximumHeight': None,
-			'objectName': u'asd5as4d8a78d748q7d',
+			'boxObjectName': u'bx/asd5as4d8a78d748q7d',
 			'setHeightFromItemCount': True,
 			'show_count': None,
 			'values': [('Animatic', qicons.Icon(qshot.ROOT_PACKAGE+'/icons/qshot/step/cut.png')),
@@ -799,9 +786,10 @@ if __name__=='__main__':
 			'what': 'step'}
 
 
-		widget = TagFilterBox(mainWidget, objectName='skdoi0id',
+		widget = TagFilterBox(mainWidget, boxObjectName='bx/skdoi0id',
 			                  values = [(x, None) for x in ANIMALS[:10]],
 			                  what = 'fuck',
+		                      appPrefsPassToBox = {},
 			                  setHeightFromItemCount= True)
 		mainLayout.addWidget(QtGui.QLabel('TagFilterBox'))
 		mainLayout.addWidget(widget)

@@ -19,6 +19,11 @@ _DEBUG_LABEL = False
 _DEBUG_COLORS = False
 _DEMO = False
 
+# This decides space between PageSet tab and contents - usually the sidebar
+# (with the search box being the first visible widget) and whatev
+
+_TOP_SPACE = 0 #100
+
 if _DEBUG_COLORS:
 	from qshot.qt.color import namedColors as nc
 	_COLORS = {

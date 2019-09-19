@@ -89,7 +89,6 @@ class PageManager(QtGui.QWidget):
 		self.centralwidget = self
 		self.widget = self
 
-
 	def _addPage(self, project, etype, select_initial_entity=True):
 		self._log.debug('Start creating page %s/%s' % (project['code'], etype))
 		if isinstance(project, basestring):
@@ -308,6 +307,7 @@ class PageManager(QtGui.QWidget):
 			page = self.pages[page_type][project['code']]
 
 		if 'python' in qshot.EXECUTABLE:
+			# huh?
 			headerWidget = self.parent().parent().gui
 			headerWidget.setActive(False)
 		self.stackedLayout.currentWidget().hide()

@@ -130,7 +130,6 @@ class _SideBarGui_hack(sidebar.SideBarGui):
 			          height = height,
 			          setHeightFromItemCount = True,
 			          maximumHeight = maxHeight,
-			          sb_secretArgument = 129129,
 			          appPrefsPassToBox=PREFS.get('boxes', {}).get(code, {}))
 			accordion = ADD(code, label, box,
 			                collapsed=code in PREFS.get('box_collapsed', []))

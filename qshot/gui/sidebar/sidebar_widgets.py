@@ -1,4 +1,5 @@
 import datetime as dt
+import qshot
 from qshot.qt import QtGui, Qt, QtCore
 q = QtGui
 import qshot.loggers2 as loggers
@@ -92,6 +93,7 @@ class DateFilter(q.QWidget):
 
 	def getFiltersYeah(self):
 		self._debug2('')
+		qshot.RAISE_HELL('getFiltersYeah')
 		if self.dateEdit.active:
 			key = self._config['code']
 			return [key, self.menu.value, self.dateEdit.date().toPyDate()]

@@ -55,7 +55,6 @@ class PanelManager(object):
 
 	def _mainWindow(self):
 		widget = self._mainPage().app18.window
-
 		import qshot.gui.main
 		isinstance(widget, qshot.gui.main.QshotWindow)
 		return widget
@@ -265,14 +264,6 @@ class EntityPage_Gui(object):
 		                            hasMainTabs    = self.hasMainTabs(),
 		                            has_text_search = pageConfig['has_text_search'],)
 		self.page_layout = pg
-
-##		for k, v in self.page_layout.__dict__.items():
-##			if v and hasattr(v, '__dict__'):
-##				print k.ljust(40,'.'),v
-##				#if v and hasattr(v, '__dict__'):# isinstance(v, (basestring, bool)):
-##				for kk, vv in v.__dict__.items():
-##					if kk!='DICT':
-##						print ' '*44, kk.ljust(40,'.'),vv
 
 		if self.hasMainTabs() and self.isMainTab():
 			with BlockAppSignals():

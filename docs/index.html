@@ -93,6 +93,9 @@ $(document).ready(function() {
     $('#showmenu9').click(function() {
             $('.menu9').slideToggle("fast");
     });
+    $('#showmenu10').click(function() {
+            $('.menu10').slideToggle("fast");
+    });
 });
 </script>
 </head>
@@ -132,7 +135,127 @@ FISK FJERT KUK
   	<img src="../icons/gui/transparent.png" width="10" height="10"> | <img src="../icons/gui/transparent.png" width="10" height="10">
     <a href="changelog.html">Change Log</a>
 <br>
-<h1 id="qshot-">Qshot 3.0 beta 49</h1>
+<h1 id="qshot-">Qshot 3.0 beta 50</h1>
+<h3><strong>September 18:</strong></h3>
+<ul>
+  <li>Added Clear Filters button (woohoo) </li>
+  <li>The Candidate page now works in Qshot 3</li>
+  <li>Fixed problems with Qshot failing to save user settings </li>
+  <li>Hundreds of fixes and improvements. Seriously</li>
+  </ul>
+<div id="showmenu7" width=999>
+  <i><img src="../icons/shotgun/status/icon_dlvr.png" width="14" height="14">
+  Show complete list of changes</i></div>
+<div class="menu7" style="display: none;">
+  <pre style="background-color:rgb(51,51,51); font-size:11px" >
+  
+  * ClearFilters button
+* Candidate page fixes - finally works in Qshot 3.0
+* Added User form - based on Candidate form
+* Check types when saving QSettings - goddamn QVariant pickling errors making everyone's life miserable
+* Deprecating qshot.programs.nuke
+* Append '-dev' to qshot.__version__ when running from dev folder
+* Maintenance: cleanup_tasks_linktype(), cleanup_tasknames()
+* Show text and '+' icon on Add Tab tab
+* Fixed Database Connections dialog
+* Major combo refactor. Got rid of stupid item class - just use dicts!
+* Stupid line endings
+* Some reven stuff - tripletex, task statuses etc
+* Fixed Database Connections dialog
+* Show correct version label on Maya button menus
+* Qshot debug works (logging fix)
+* QTray fixes, fixing Qshot launching
+* Start supporting studio.env.
+  - This works with Studio 2.1-beta3 - lots of ugly Maya hacking.
+  - `studio.env` Environment wrapper class
+  - Use studio.env  to set envs which are then used by the QCache submit script
+* QCache submit
+  - A lot of fixing to make executing external commands work in a better way.
+  - Extracted submit_cache to separate script. Use studio.env for choosing qcache version
+* Alternative split_sequence_root/split_footage; alternative split_sequence
+* Simplified ShotForm config; added Reven
+* Deprecated Page methods: copyLink(), setUrl(), selectRows(), _toggle_views() -
+  moved to qshot\gui\gui_deprecated.py. Also removed some totally dead methods...
+  Page.panels(), details(), build(). Removed Page.hasCustomFilters() - only used once
+  Changed Rvio bitrate from 2 to 12
+* Cheap PyQode EditorPanel hack
+* Fixed fail on deferred versons - Added qshot_playlist._add_placeholder() - some bugfixes
+* Playback don't die when version is deferred
+* tripletex: Show another warning when employee_id is missing
+* Cleanup QT_VERSION and other Qt globals - only set QT_VERSION in _qshot_bootstrap.py
+* export mov:
+  - Cleaning, Logging
+  - Improve passing Rvio flags as environment variables with Qube jobs
+  - FPS fixes
+  - Avoid submitting same movie over and over again when no version exists - was using latest existing version in those cases
+
+**Maya Fixes**
+* Maya branch beta15d (2019-06-11)
+  - QCut - use EDITORIAL_IMPORTDIR env var to set xml import folder for current project
+  - Playblast wireframe
+  - Cleanup huds - restore correctly after playblast
+  - Moved `qscripts.sceneState` to Qshot
+  - Don't set filmFit & overscan while blasting
+  - Added maya/scene/sceneState.py
+
+**Qube scripts**
+* UPGRADE TO QUBE 7
+  - Replace all qb imports with qshot's wrapper. Mock Qube if not available
+  - Qube 7 upgrade went south. Completely disable Qube connection for now
+* Removed functionality for setting memorylimit and checking deleted jobs
+* Attach rollbar to Qube bacthscripts
+* Also filter by `updated_at`
+* Ugly hack to set batchscript name as user on events, task.status_changed_by
+* Separate activity entry for tasksync
+* Use qube_cache.SYNCPOINT_GROUP to get latest syncpoint
+* The new Julija
+* Megaclean agenda_info.py
+* Ugly sql.events username hack, to show batchscript group as creator of events
+* Updating Jupyter/Pandas renderstatus scripts for Sabeltann
+* Limit resolve SQL queries to id > 299000
+* Bootstrapping, mega cleaning Qube batchscripts
+* Qube batchscripts use syncpoint everywhere. Moved get_syncpoint(), set_syncpoint(); support different group names (SYNCPOINT_GROUP)
+* Deleted old Qube scripts
+* Don't joinload versions
+* dry_run option
+* DONT identify ALL renderjobs has production, you eeeediot
+* Deleted old set_rendertype.sql
+
+**Info/Activity Panel**
+* Show simplified purged version activities
+* Task & Version activities
+* Make activity_html a class
+* Deleted tiny NoteBox - used by InfoPanel in Qshot 2.x
+* Moved InfoPanel - entities.movie.page.movie_sidgets > gui.widgets.infopanel
+* Deprecated code for showing Quicktimes in Movie page's InfoPanel - using VLC
+* Deprecated tiny NoteBox - used by InfoPanel in Qshot 2.x, not yet implemented in Qshot 3
+* Separate classes for ActivityView, StatusView, MovieInfoView
+* Renamed MoviePanel > InfoPanel
+* INFO PANEL: Separate tabs for activities and status summary
+* TaskStatus cleaning
+* TaskStatus type checking - fixed error with Status/Steps objects as dict keys vs strings
+* Stupid Rv frame padding fix
+* Bulk create tasks; set status to wtg on tasks w no status
+* TaskStatus: summary_status dict must have string entries, not Status objects
+
+**Misc**
+* Fixed showing task history menu item
+* model.flags() returns Qt.NoItemFlags - not 0 - when not index.isValid()
+* Ignore slap & colkey tasks when setting seq statuses
+* Cleanup/bugfix main menuBar, 'Create' menu
+* Renamed ErrorLogger methods: report_rollbar_exception > report_exception,  report_rollbar_message > report_message
+* qshot.rollbar() function
+* ErrorLogging error fixing
+* Deprecated old TaskStatus pivot csv export thingy
+* Don't pass objectName as positional arg to qtwidgets2
+* SubTabs auto grouping - Only use grouping when showing data for more than one parent entity (was calling none-existant method on qgrid.Controller)
+* Subtabs debug ugliness
+* Subtabs debug ugliness - use obscure attr names on SubTab classes (for easier debugging in the future)
+* Fixed expand/build subtab on click - isVisibleEnough() takes default value and checks that *both* height and width are over treshold
+
+
+  </pre></div>	
+<h1>Qshot 3.0 beta 49</h1>
 <h3><strong>July/August:</strong></h3>
 <ul>
   <li>Fixed Submit Cache command</li>

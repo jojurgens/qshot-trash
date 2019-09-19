@@ -300,9 +300,9 @@ def __split_sequence(path):
 def split_sequence(path):
 	# project/footage/seq
 	root, remain = split_sequence_root(path)
-	chunks = remain.split('/')
 	if root is None and remain is None:
 		return [None, None]
+	chunks = remain.split('/') #if remain else []
 	if root.endswith('footage'):#
 		if not remain.startswith('q'):
 			raise ResolveError(path)
@@ -313,6 +313,8 @@ def split_sequence(path):
 			raise ResolveError(path)
 		return [Path(root, *chunks[:2]).fslash,
 		        '/'.join(chunks[2:])]
+if __name__=='__main__':
+	split_sequence('S:/pipeline/qshot_test_projects/big_buck_bunny/asset/char/bird')
 
 def sequence(path):
 	# project/footage/seq
