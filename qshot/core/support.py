@@ -304,7 +304,7 @@ def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 		errlogger.report_message('Warning: '+message, level='warning')
 
 		if echo:
-			print(msg)
+			print('Debug error: '+message)
 
 def get_rollbar():
 	# this uses a DIFFERENT RollBar wrapper class. How stupid
