@@ -144,12 +144,13 @@ class TaskFilters(QtGui.QWidget):
 			row.clearButton.hide()
 		if not blockSignals:
 			self._emit_changed()
+	clear = clear_selection
 
-	def clear(self, blockSignals=True):
+	def clearTaskFiltersCollection(self, blockSignals=True):
 		self._log.debug('')
 		for row in self.rows.values():
 			row.artist_combo.set_value('', blockSignals=True)
-			row.status_combo.set_value('', blockSignals=True)
+			row.status_combo._setCheckboxComboValues('', blockSignals=True)
 			row.clearButton.hide()
 		if not blockSignals:
 			self._emit_changed()

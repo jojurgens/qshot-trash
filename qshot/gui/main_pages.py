@@ -98,10 +98,9 @@ class PageManager(QtGui.QWidget):
 
 		# single pages (top bar, not project specific)
 		if etype in self.pages['standalone_pages']:
-			#if etype=='Project':
-			self._log.debug('Call add_entity_page() to build standalone page')
+			self._log.debug('Call addPage() to build standalone page')
 			page = self.pages[etype] = \
-			    self.add_entity_page(etype, CONFIG.default_projects['NO_PROJECT'])
+			    self.addPage(etype, CONFIG.default_projects['NO_PROJECT'])
 		else:
 			if etype=='emptyWidget':
 				self._log.debug('empty widget - abort')
@@ -115,8 +114,8 @@ class PageManager(QtGui.QWidget):
 			if project['code'] in self.pages[etype]:
 				raise Exception('page already added')
 
-			self._log.debug('Call add_entity_page() to build project page')
-			page = self.add_entity_page(etype, project=project,
+			self._log.debug('Call addPage() to build project page')
+			page = self.addPage(etype, project=project,
 			                            select_initial_entity=select_initial_entity)
 			self.pages[etype][project['code']] = page
 
@@ -127,7 +126,7 @@ class PageManager(QtGui.QWidget):
 			self._log.debug('Create PageSet')
 			pageSet = PageSet(self, self.app18, etype, project)
 			self.pageSets[etype].append(pageSet)
-			pageSet.addFirstTab(page.widget, ' %ss ' % etype.capitalize())
+			pageSet._addFirstTab(page.widget, ' %ss ' % etype.capitalize())
 			self.stackedLayout.addWidget(pageSet)
 			self._log.nag('Add page %s to pageSet %s' % (page, pageSet))
 			pageSet.secondaryTabAdded.connect(lambda *x: self._addPageTabThingy(*x))
@@ -170,7 +169,7 @@ class PageManager(QtGui.QWidget):
 		self._log.info('Add secondary tab (%s)' % pageType)
 		self.setCursor(Qt.BusyCursor)
 
-		page = self.add_entity_page(pageType, project, pageNumber)
+		page = self.addPage(pageType, project, pageNumber)
 		isinstance(page, entity_page.EntityPage)
 
 		layout.addWidget(page.widget)
@@ -183,7 +182,7 @@ class PageManager(QtGui.QWidget):
 
 		self.setCursor(Qt.ArrowCursor)
 
-	def add_entity_page(self, entity_type, project=None, pageNumber=0, **kwargs):
+	def addPage(self, entity_type, project=None, pageNumber=0, **kwargs):
 		tm = time.time()
 		self._log.debug('Build %s page' % entity_type)
 		if isinstance(project, basestring):
@@ -228,7 +227,7 @@ class PageManager(QtGui.QWidget):
 			# better way of doing standalone one-off pages that are shown in the
 			# Pages menu
 			args = locals().copy();del args['self']
-			return self.setPage_newStyleCustomPage2017(**args)
+			return self._setPage_newStyleCustomPage2017(**args)
 
 		if page_type=='Take' and project['code'] not in CONFIG.projects.has_takes:
 			# Just set type to Shot if we're switching from a sm to a 3d project
@@ -341,7 +340,7 @@ class PageManager(QtGui.QWidget):
 		return page
 
 	_pages2017 = {}
-	def setPage_newStyleCustomPage2017(self, project, page_type, after_switch_args=None,
+	def _setPage_newStyleCustomPage2017(self, project, page_type, after_switch_args=None,
 	             add_to_history=True, clear=False, select_initial_entity=None,
 	             caller='', newStyleCustomPage2017='why, obviously'):
 		"""
@@ -477,7 +476,7 @@ class PageSet(QtGui.QTabWidget):
 		self._contextMenu.renameTab.connect(self.renameTab)
 		self._contextMenu.deleteTab.connect(self.deleteTab)
 
-	def addFirstTab(self, widget, title):
+	def _addFirstTab(self, widget, title):
 		self._log.debug("Add first '%s' tab (%s/%s) - "
 		                % (title, self.pageType, self.project['code']))
 
@@ -497,9 +496,9 @@ class PageSet(QtGui.QTabWidget):
 		self.applyPreferences()
 
 		# Create the NEXT available tab with 'Add Tab' text
-		self.addLastTab()
+		self._addLastTab()
 
-	def addNewTab(self, tabWidget, layout):
+	def _addNewTab(self, tabWidget, layout):
 		# The *next* tab - an instance of ``SecondaryTab`` - already exists, but
 		# it is an empty placeholder with a '+' sign as its label. Once it is
 		# shown, it emits ``secondaryTabShown``, which is routed to this method.
@@ -522,7 +521,7 @@ class PageSet(QtGui.QTabWidget):
 			self.setTabIcon(i, QtGui.QIcon())
 
 		# Create the NEXT available tab with 'Add Tab' text
-		self.addLastTab()
+		self._addLastTab()
 
 		# Call processEvents so that gui redraws with the empty new tab active
 		# before we build it, to show the user that stuff is happening
@@ -534,12 +533,12 @@ class PageSet(QtGui.QTabWidget):
 
 		self._setStyleSheet()
 
-	def addLastTab(self):
+	def _addLastTab(self):
 		# Create the NEXT available tab. Again, it is an empty widget with just
 		# a '+' sign as its label, that will be turned into a real tab once user
 		# clicks it - at which point this metyhod gets called again.
 		nextTab = SecondaryTab(self, self.pageType, self.project)
-		nextTab.secondaryTabShown.connect(self.addNewTab)
+		nextTab.secondaryTabShown.connect(self._addNewTab)
 		super(PageSet, self).addTab(nextTab, self._addTabText)
 		for i in range(self.count()):
 			self.setTabIcon(i, qicons.gui.transparent.QIcon)
@@ -550,8 +549,7 @@ class PageSet(QtGui.QTabWidget):
         ##
 		self.setTabIcon(self.count()-1, ima.icon2('plus'))
 
-
-	def buildSavedTab(self, tabWidget, layout, index):
+	def _buildSavedTab(self, tabWidget, layout, index):
 		#QtGui.QApplication.processEvents() - causes crash during startup
 		self.repaint()
 		# self._nextTabIndex += 1 NO! it's already built!
@@ -633,7 +631,7 @@ class PageSet(QtGui.QTabWidget):
 				# bloody important, as that will ensure that the correct set of
 				# preferences are saved and applied to the orrect tab
 				tab.secondaryTabShown.connect(
-				    lambda tabw, lay, idx=index: self.buildSavedTab(tabw, lay, idx))
+				    lambda tabw, lay, idx=index: self._buildSavedTab(tabw, lay, idx))
 
 				objectName = self.tabObjectName(index)
 				if objectName != tabEntry['objectName']:

@@ -15,7 +15,6 @@ import qshot.qt.qtwidgets2 as qtw2
 from qshot.qt.widgets.stateful import StatefulSplitter
 from qshot.qt.widgets.stateful2 import StatefulTabWidget
 
-_LOGNAME = getLogName(__file__)
 _DEBUG_LABEL = False
 _DEBUG_COLORS = False
 _DEMO = False
@@ -93,7 +92,7 @@ class PageLayout(_Widget):
 	adds groupBoxes around most widgets, which makes it easier to figure out
 	what goes where.
 	"""
-	__debug = getLogger(_LOGNAME+'.PageLayout').debug
+	_log = getLogger(__name__+'.PageLayout')
 
 	def __init__(self, parent, APPX,
 	             classes = None,
@@ -105,7 +104,7 @@ class PageLayout(_Widget):
 	             hasMainTabs=False):
 		assert isinstance(hasMainTabs, bool), TypeError('hasMainTabs')
 		super(PageLayout, self).__init__(parent, 'PageLayout')
-		self.__debug('')
+		self._log.debug('Build PageLayout')
 
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'PageLayout')
 		QtGui.setObjectName2018(self, objectName2018)
@@ -127,14 +126,13 @@ class PageLayout(_Widget):
 		if classes:
 			self._classes.update(classes)
 
-		self.buildPageLayout()
+		self._buildPageLayout()
 
 	def __getitem__(self, key):
 		return self.__dict__[key]
 
-
-	def buildPageLayout(self):
-		self.__debug('')
+	def _buildPageLayout(self):
+		self._log.debug('')
 
 		if self._config['hasMainTabs']:
 			# this is parented later, but we need it BEFORE building grids, in order
@@ -162,11 +160,9 @@ class PageLayout(_Widget):
 				self.main_tabWidget = _Widget(self, objectName='main_tabWidget 23323')
 				self.mainPageLayout.addWidget(self.sidebarParent)
 				_debugColor(self.main_tabWidget)
+		self._addMainTabwidget()
 
-		self._add_main_tabwidget()
-
-
-	def _add_splitter_main_vertical(self):
+	def _addSplitter_mainVertical(self):
 		self.mainSplitter = StatefulSplitter(self, self.objectName2018+'/mainSplitter',
 		                                     stretchFactor = [(0,1),(1,0)],
 		                                     initialSize = _GUI_DEFAULTS['mainSplitter'],
@@ -179,23 +175,20 @@ class PageLayout(_Widget):
 			self.mainSplitter.setContentsMargins(0,0,0,0)
 		self.mainContentLayout.addWidget(self.mainSplitter)
 
-
-	def _add_splitter_main_vertical__leftSplitter(self):
+	def _addSplitter_mainVertical_leftSplitter(self):
 		self.mainSplitter_contentLeft, self.mainSplitter_contentLeftLayout = \
             _box(self, u'mainSplitter_contentLeft',
 		         self.mainSplitter, 'horizontal')
 
-
-	def _add_splitter_main_vertical__rightSplitter(self):
+	def _addSplitter_mainVertical_rightSplitter(self):
 		self.mainSplitter_contentRight = \
 		    _MainSplitterRight(self, APPX=None, objectName='mainSplitter_contentRight',
 		                       direction='vertical')
 		self.mainSplitter_contentRightLayout = self.mainSplitter_contentRight.layout()
 		self.mainSplitter.addWidget(self.mainSplitter_contentRight)
 
-
-	def _add_main_tabwidget(self):
-		self.__debug('')
+	def _addMainTabwidget(self):
+		self._log.debug('')
 		self.mainContentWidget, self.mainContentLayout = \
 		    _box(self, 'mainContent',  self.mainPageLayout, 'vertical')
 
@@ -204,11 +197,11 @@ class PageLayout(_Widget):
 			if not _DEBUG_LABEL:
 				self.mainContentLayout.setContentsMargins(10, 0, 0, 0)# ltrb
 
-			self._add_splitter_main_vertical()
+			self._addSplitter_mainVertical()
 
 			if WITH(self.mainSplitter):
-				self._add_splitter_main_vertical__leftSplitter()
-				self._add_splitter_main_vertical__rightSplitter()
+				self._addSplitter_mainVertical_leftSplitter()
+				self._addSplitter_mainVertical_rightSplitter()
 
 				if WITH(self.mainSplitter_contentLeft):
 					if WITH(self.mainSplitter_contentLeftLayout):
@@ -303,7 +296,6 @@ class PageLayout(_Widget):
 		lay.mainSplitter_contentRightLayout.addWidget(rightSplitter)
 
 
-
 def _box(parent, objectName, parentLayout, direction='vertical', tip='', _debug=_DEBUG_LABEL):
 	if _debug:
 		arrow = u'→' if direction=='vertical' else u'↓'
@@ -352,10 +344,10 @@ def _debugLabel(parentLayout, text, direction='horizontal'):
 
 
 class SidebarParentWidget(_Widget):
-	__debug = getLogger(_LOGNAME+'.SidebarParentWidget').debug
+	_log = getLogger(__name__+'.SidebarParentWidget')
 
 	def __init__(self, parent, page_type, projectname, has_text_search, sidebar_width, objectName):
-		self.__debug('')
+		self._log.debug('')
 		super(SidebarParentWidget, self).__init__(parent, objectName=objectName)
 		QtGui.setObjectName2018(self, objectName)
 
@@ -392,6 +384,8 @@ class SidebarParentWidget(_Widget):
 
 			self._buildSearchField(page_type, projectname, has_text_search)
 			self.search_layout.addWidget(self.search_lineedit_UGLY)
+
+		self.sidebar_tab.setContentsMargins(0, _TOP_SPACE, 0, 0) # ltrb
 
 
 	def _buildSearchField(self, page_type, projectname, has_text_search):

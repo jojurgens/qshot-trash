@@ -252,7 +252,7 @@ class EntityPage_Gui(object):
 
 	#--------------------------------------------------------------------------
 
-	def _build_pagelayout(self):
+	def _buildPageLayout(self):
 		"""Build a whole lot of subtabs and right sidebar stuff. This will all be
 		cleaned up and moved to the relevant entity classes and so on"""
 		self.__log.debug('')
@@ -351,7 +351,7 @@ class EntityPage_Gui(object):
 		                                  contentsMargins = (0, 0, 10, 0),
 		                                  spacing = 0)
 
-		self._build_pagelayout()
+		self._buildPageLayout()
 		self.page_layout_widget = self.page_layout
 		self.mainLayout.addWidget(self.page_layout_widget)
 
