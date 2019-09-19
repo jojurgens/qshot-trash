@@ -120,7 +120,10 @@ class PageManager(QtGui.QWidget):
 			                            select_initial_entity=select_initial_entity)
 			self.pages[etype][project['code']] = page
 
-		if qshot.config.beta.PAGESET_TEST and etype != 'Help':#and not page.gui.isSubTab():
+		if etype=='Help':
+			self.stackedLayout.addWidget(page)
+			return page
+		else:
 			self._log.debug('Create PageSet')
 			pageSet = PageSet(self, self.app18, etype, project)
 			self.pageSets[etype].append(pageSet)
@@ -130,15 +133,6 @@ class PageManager(QtGui.QWidget):
 			pageSet.secondaryTabAdded.connect(lambda *x: self._addPageTabThingy(*x))
 			self.stackedLayout.addWidget(pageSet)
 			self._afterPageAdded(pageSet, page)
-		else:
-			self._log.debug('Add standalone page to stackedLayout')
-			try:
-				self.stackedLayout.addWidget(page.widget)
-			except:
-				self.stackedLayout.addWidget(page)
-
-		if etype=='Help':
-			return page
 
 		self._connectSlots(page)
 		return page
@@ -327,10 +321,8 @@ class PageManager(QtGui.QWidget):
 				testProject = self.app18.cache.projects.get('qshot_test_project')
 				self.window().gui._update_projectbutton(testProject)
 			return page
-		elif qshot.config.beta.PAGESET_TEST:
-			self.stackedLayout.setCurrentWidget(page.PAGESET_HACK)
 		else:
-			self.stackedLayout.setCurrentWidget(page.widget)
+			self.stackedLayout.setCurrentWidget(page.PAGESET_HACK)
 
 		if clear:
 			page.clear()

@@ -1,7 +1,5 @@
 import qshot as _qshot
 API_REORGANIZE = False
-PAGESET_TEST = True
-
 SHARE_DATA = True
 
 
