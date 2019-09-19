@@ -297,7 +297,6 @@ class EntityPage(object):
 
 		self.widget = _stuff.EntityPage_mainWidget(parent, self,
 		                                           self.objectName2018+'/MainWidget-38d')
-		self.widget.setContentsMargins(1,1,0,1) # ltrb
 		self.widget.daddy = self
 		self._loadFromSubtabsKaboohm = False
 

@@ -661,10 +661,8 @@ class EntityPage_Gui(object):
 		if self.isSubTab():
 			self.page.widget.setContentsMargins(7,10,0,0)
 		else:
-			if qshot.config.beta.PAGESET_TEST:
-				self.page.widget.setContentsMargins(0,0,0,0)
-			else:
-				self.page.widget.setContentsMargins(7,0,0,0)
+			# margin between PageSet tabs and page
+			self.page.widget.setContentsMargins(0,10,0,0)
 			pg.centerSplitter.setContentsMargins(9,1,6,0)
 			pg.centerSplitter_topContentWidget.setContentsMargins(0,0,0,4)
 			pg.centerSplitter_bottomContentWidget.setContentsMargins(0,4,0,0)

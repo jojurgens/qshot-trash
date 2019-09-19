@@ -415,12 +415,13 @@ class SecondaryTab(QtGui.QWidget):
 		self.pageType = pageType
 		self.project = project
 		self._built = False
+		self.setContentsMargins(0, 0, 0, 0)
 
 	def showEvent(self, event):
 		if not self._built:
 			self._log.debug('Build SecondaryTab %s/%s' % (self.pageType, self.project['code']))
 			lay = QtGui.QVBoxLayout(self)
-			lay.setContentsMargins(0,0,0,0)
+			lay.setContentsMargins(0, 0, 0, 0)
 			self.setLayout(lay)
 			self.secondaryTabShown.emit(self, lay)
 			self._built = True
@@ -448,7 +449,7 @@ class PageSet(QtGui.QTabWidget):
 		self.app18 = qshot.connect_app2018(self, app, 'PageSet')
 		self.pageType = pageType
 		self.project = project
-		self.setTabPosition(QtGui.QTabWidget.West)
+		#self.setTabPosition(QtGui.QTabWidget.West)
 		self._tabCount = 0
 		self._tabs = []
 
