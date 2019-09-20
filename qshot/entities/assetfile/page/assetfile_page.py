@@ -222,8 +222,8 @@ class Page(entity_page.EntityPage):
 
 	def _getGalleryPageFilters(self, caller='?'):
 		self._log.debug('')
-		self._loadlog.debug('AssetFilePage.getPageFilters')
-		caller += '/AssetFilePage.getPageFilters'
+		self._loadlog.debug('AssetFilePage._getGalleryPageFilters')
+		caller += '/AssetFilePage._getGalleryPageFilters'
 		# The main Gallery page has filters in the sidebar, while the ToolBar
 		# only has the entity_type combo. When used in subtabs, on the other
 		# hand, we only get filters from the toolbar

@@ -458,6 +458,10 @@ class Application(object):
 		self.gui.__dict__ = {}
 		self.registry.__dict__ = {}
 		self.__dict__  = {}
+		import qshot.sql.session as session
+		session.SESSION.close()
+		session.EVENTLOG_SESSION.close()
+
 
 		#from qshot.qt import QtGui, QtCore
 ##		def remove_qt_refs(data):

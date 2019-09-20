@@ -304,7 +304,7 @@ def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 		errlogger.report_message('Warning: '+message, level='warning')
 
 		if echo:
-			print(msg)
+			print('Debug error: '+message)
 
 def get_rollbar():
 	# this uses a DIFFERENT RollBar wrapper class. How stupid
@@ -356,7 +356,7 @@ def get_page_module(page_type, projectname, what, default=None, modules=None):
 	##module_name = 'qshot%s.%s_%s' % (module_name, page_type, what)
 
 	module_name = shitdir.split('qshot')[-1]#.replace('/','-').replace('\\','-')
-	module_name = 'qshot%s/%s_%s' % (module_name, page_type, what)
+	module_name = 'qshot%s.%s_%s' % (module_name.replace('/', '.'), page_type, what)
 
 	if module_name in _MODULES:
 		module = _MODULES[module_name]

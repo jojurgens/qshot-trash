@@ -517,6 +517,7 @@ if 1:
 				#qgridconfig.THUMBNAIL_SIZES
 				thumbOrigHeight = { 64:  36,
 				                    128:  72,
+				                    150:  150, # pelle2 uses this
 				                    240: 135,
 				                    320: 180,
 				                    512: 288,
