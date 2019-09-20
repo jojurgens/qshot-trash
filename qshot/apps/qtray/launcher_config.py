@@ -40,114 +40,52 @@ def launch_qshot_debug():
 	bat.write(r'c:\python27\python.exe "C:\qvisten_pipeline\qshot_testing\qshot-3\qshot_debug.py"')
 	bat.startfile()
 
-
+QSTART = r'C:\python27\python.exe S:\pipeline\qscripts\studio\studio-alpha\studio\environment\environment.py'
 PROGRAMS = {
-    'nuke_versions': ['Nuke 9', 'NukeX 9', 'NukeX 9 Assist',
-                      'Nuke 9 (no scripts/plugins)',
-                      '-',
-                      'Nuke 10', 'NukeX 10', 'NukeX 10 Assist',
-                      'Nuke 10 (no scripts/plugins)',
-                      '-',
-                      'Nuke 10 Studio', 'Nuke 10 HieroPlayer',
-                      '-',
-                      'Nuke 11', 'NukeX 11', 'NukeX 11 Assist',
-                      'Nuke 11 (no scripts/plugins)',
-                      'Nuke 11 dev',
-                      '-',
-                      'Nuke Studio',
-                      'HieroPlayer'],
+    'nuke_versions': [
+        'Nuke 11', 'NukeX 11', 'NukeX 11 Assist',
+        'Nuke 11 (no scripts/plugins)',
+        '-',
+        'Nuke Studio',
+        'HieroPlayer'],
     'nuke_default': 'Nuke 11',
     'nuke': {
-        'Nuke 9':  {
-            'icon': qicons.logos.nuke9,
-            'execute': NUKE_10_BAT + ' nuke9'},
-
-        'NukeX 9': {
-            'icon': qicons.logos.nukeX9,
-            'execute': NUKE_10_BAT + ' nuke9 --nukex'},
-
-        'NukeX 9 Assist': {
-            'buttonLabel': 'Assist 9',
-            'icon': qicons.logos.nuke9,
-            'execute': NUKE_10_BAT + ' nuke9 --nukeassist'},
-
-        'Nuke 9 (no scripts/plugins)': {
-            'buttonLabel': 'N Default',
-            'icon': qicons.logos.nuke9grey,
-            'execute': NUKE_10_BAT + ' nuke9 --safe -V'},
-
-        'Nuke 10':  {
-            'icon': qicons.logos.nuke9,
-            'execute': NUKE_10_BAT + ' nuke10'},
-
-        'NukeX 10': {
-            'icon': qicons.logos.nukeX9,
-            'execute': NUKE_10_BAT + ' nuke10 --nukex'},
-
-        'NukeX 10 Assist': {
-            'buttonLabel': 'Assist 10',
-            'icon': qicons.logos.nuke9,
-            'execute': NUKE_10_BAT + ' nuke10 --nukeassist'},
-
-        'Nuke 10 (no scripts/plugins)': {
-            'buttonLabel': 'N Default',
-            'icon': qicons.logos.nuke9grey,
-            'execute': NUKE_10_BAT + ' nuke10 --safe -V'},
-
         'Nuke 11':  {
             'icon': qicons.logos.nuke7,
-            'execute': NUKE_BAT + ' nuke11'},
+            'execute': QSTART + ' nuke11 x'},
 
         'NukeX 11': {
             'icon': qicons.logos.nukeX7,
-            'execute': NUKE_BAT + ' nuke11 --nukex'},
+            'execute': QSTART + ' nuke11 x --nukex'},
 
         'NukeX 11 Assist': {
             'buttonLabel': 'Assist 11',
             'icon': qicons.logos.nuke7,
-            'execute': NUKE_BAT + ' nuke11 --nukeassist'},
-
-##        'Nuke 11-beta':  {
-##            'icon': qicons.logos.nuke7,
-##            'execute': NUKE_BAT + ' nuke11'},
-##
-##        'NukeX 11-beta': {
-##            'icon': qicons.logos.nukeX7,
-##            'execute': NUKE_BAT + ' nuke11 --nukex'},
-##
-##        'NukeX 11 Assist-beta': {
-##            'buttonLabel': 'Assist 11',
-##            'icon': qicons.logos.nuke7,
-##            'execute': NUKE_BAT + ' nuke11 --nukeassist'},
+            'execute': QSTART + ' nuke11 x --nukeassist'},
 
         'Nuke 11 (no scripts/plugins)': {
             'buttonLabel': 'N Default',
             'icon': qicons.logos.nuke9grey,
-            'execute': NUKE_10_BAT + ' nuke11 --safe -V'},
-
-        'Nuke 11 dev': {
-            'buttonLabel': 'N Dev',
-            'icon': qicons.logos.nuke9grey,
-            'execute': NUKE_DEV_BAT + ' nuke11'},
+            'execute': NUKE_10_BAT + ' nuke11 x --safe -V'},
 
         'Nuke Studio': {
             'buttonLabel': 'N Studio',
             'icon': qicons.logos.nukeStudio,
-            'execute': NUKE_BAT + ' nuke11 --studio'},
+            'execute': QSTART + ' nuke11 x --nukestudio'},
 
         'HieroPlayer': {
-            'buttonLabel': 'Hiero Pl',
+            'buttonLabel': 'HieroPl',
             'icon': qicons.logos.hiero,
-            'execute': NUKE_BAT + ' nuke11 --player'},
+            'execute': QSTART + ' nuke11 x --player'},
 
         'Nuke 11 Studio': {
             'buttonLabel': 'N Studio',
             'icon': qicons.logos.nukeStudio,
-            'execute': NUKE_BAT + ' nuke11 --studio'},
+            'execute': QSTART + ' nuke11 x --nukestudio'},
         'Nuke 11 HieroPlayer': {
             'buttonLabel': 'Hiero Pl',
             'icon': qicons.logos.hiero,
-            'execute': NUKE_BAT + ' nuke11 --player'},
+            'execute': QSTART + ' nuke11 x --player'},
 
       },
 

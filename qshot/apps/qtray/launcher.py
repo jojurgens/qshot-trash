@@ -264,13 +264,9 @@ class QLaunch(_base):
 
 	def _setupNukeMenu(self):
 		LOG.debug('')
-		self.menu_nuke = QtGui.QMenu(self)
-		oldNuke = QtGui.QMenu(self.menu_nuke)
-		oldNuke.setTitle('Old Nukes')
-		self.menu_nuke.addMenu(oldNuke)
+		menu = self.menu_nuke = QtGui.QMenu(self)
 
 		for i, version in enumerate(self.config['nuke_versions']):
-			menu = oldNuke if i < 13 else self.menu_nuke
 			if version == '-':
 				menu.addSeparator()
 				continue
@@ -479,11 +475,12 @@ def startfile(path, widget=None, write_bat=False, send_report=True):
 	path = path.replace('"','')
 	if ':' in path:
 		# Qvisten UNC hack
-		path = path.lower().replace('/','\\')\
-		    .replace('n:', r'\\qfile02')\
-		    .replace('p:', r'\\qfile02')\
-		    .replace('r:', r'\\qarchive01\archive')\
-		    .replace('s:', r'\\qfile02\pipeline')
+		if os.name=='posix':
+			path = path.lower().replace('/','\\')\
+				       .replace('n:', r'\\qfile02')\
+				       .replace('p:', r'\\qfile02')\
+				       .replace('r:', r'\\qarchive01\archive')\
+				       .replace('s:', r'\\qfile02\pipeline')
 	if write_bat:
 		bat = Path(__file__).parent / 'temp.bat'
 		bat.write(path)
