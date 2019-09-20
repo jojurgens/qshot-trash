@@ -1,3 +1,4 @@
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.gui.pages.entity_page as entity_page
 import qshot.entities.asset.page.asset_menu as asset_menu
@@ -24,38 +25,6 @@ class Page(entity_page.EntityPage):
 	    }
 	}
 	_log = getLogger(_LOGNAME)
-
-	def getPageFilters(self, caller='?'):
-		self._log.nag('')
-		filters = super(Page, self).getPageFilters(caller)
-		if self.projectname=='qvisten_assets':
-			IGNORE = ['assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',
-			          'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project',
-			          'solan', 'solan2', 'solan3', 'hakkebakke', 'dmt', 'DELETE',
-			          'hakkebakke_pilot', 'mayarigs', 'matrevolusjon',
-			          'elias_filmkam','elias_island']
-			filters['conditions'] = {'operator': 'all',
-			                         'conditions': [['projectname', 'is_not', IGNORE],
-			                                        ['tagstr', 'is_not', 'char'],
-			                                        ]}
-		elif self.projectname=='qvisten_characters':
-			IGNORE =  ['assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',
-			           'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project',
-			           'solan', 'solan2', 'solan3', 'hakkebakke', 'dmt', 'DELETE',
-			           'hakkebakke_pilot', 'mayarigs', 'matrevolusjon']
-			filters['conditions'] = {'operator': 'all',
-			                         'conditions': [['projectname', 'is_not', IGNORE],
-			                                        ['tagstr', 'is', 'char'],
-			                                        ]}
-		elif self.projectname=='qvisten_stopmotion':
-			filters['conditions'] = {'operator': 'all',
-			                         'conditions': [['projectname', 'is', ['solan','solan2','solan3','hakkebakke']]]}
-
-		if filters in ({}, {'custom_search_filter': False}):
-			filters['conditions'] = {'operator': 'all',
-			                         'conditions': [['project_id', 'is', self.project['id']]]}
-
-		return filters
 
 
 if __name__=='__main__':

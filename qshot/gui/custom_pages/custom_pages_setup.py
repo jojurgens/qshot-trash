@@ -19,15 +19,9 @@ class CustomPagesMenu(QtGui.QMenu):
 	                   lambda: self._setPageHack('ColumnSchema', None))
 		self.addSeparator()
 
-##		qth.makeAction(self, 'Qvisten Assets',
-##				       lambda: self._setPageHack('Asset',
-##				                            CONFIG.default_projects['qvisten_assets']))
-##		qth.makeAction(self, 'Qvisten Characters',
-##				       lambda: self._setPageHack('Asset',
-##				                            CONFIG.default_projects['qvisten_characters']))
-##		qth.makeAction(self, 'Qvisten Stop Motion',
-##				       lambda: self._setPageHack('Asset',
-##				                            CONFIG.default_projects['qvisten_stopmotion']))
+		qth.makeAction(self, 'Qvisten Assets',
+				       lambda: self._setPageHack('Asset',
+				                            CONFIG.default_projects['qvisten_assets']))
 ##		self.addSeparator()
 ##		qth.makeAction(self, 'Maya Rigs',
 ##				       lambda: self._setPageHack('Asset',

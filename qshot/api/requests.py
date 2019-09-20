@@ -37,36 +37,15 @@ def __asset_sidebar__get_values_and_count_1(projectname, column, asset_types):
 def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
 	LOG.debug(column)
 	ignore_projects = ''
-	if projectname.lower() in ('qvisten','qvisten characters'):
-		# Show assets from multiple projects. Broken. Should be made into its own custom page
-		# dbconf
-		qshot.RAISE_HELL('qvisten project')
-		_ASSETLIB_IGNORE = ('assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',
-	                        'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project',
-	                        'solan2', 'solan', 'hakkebakke', 'dmt', 'DELETE',
-	                        'hakkebakke_pilot', 'mayarigs', 'matrevolusjon',
-	                        'elias_filmkam','elias_island')
-
-		_ASSETLIB_CHAR_IGNORE = ('assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',
-	                             'big_buck_bunny', 'pelle1_KILL', 'sintel', 'test_project',
-	                             'solan2', 'solan', 'hakkebakke', 'dmt', 'DELETE',
-	                             'hakkebakke_pilot', 'mayarigs', 'matrevolusjon')
-
-		if projectname.lower() == 'qvisten':
-			ignore_projects =  ','.join(['"%s"'%p for p in _base._ASSETLIB_IGNORE])
-			ignore_projects = ' AND projectname NOT IN (%s) ' % ignore_projects
-		elif projectname.lower() == 'qvisten characters':
-			ignore_projects =  ','.join(['"%s"'%p for p in _base._ASSETLIB_CHAR_IGNORE])
-			ignore_projects = ' AND projectname NOT IN (%s) ' % ignore_projects
+	if projectname == 'qvisten_assets':
+		# Show assets from multiple projects.
+		ignore_projects =  ','.join(['"%s"'%p for p in qshot.config.projects.ASSETLIB_IGNORE])
+		ignore_projects = ' AND projectname NOT IN (%s) ' % ignore_projects
 
 	if column == 'tags':
-		if projectname.lower() == 'qvisten':
+		if projectname == 'qvisten_assets':
 			querystr = ('SELECT tagstr, id FROM Asset '
 			            'WHERE retired = 0 %s'
-			            'GROUP BY `tagstr`') % ignore_projects
-		elif projectname.lower() == 'qvisten characters':
-			querystr = ('SELECT tagstr, id FROM Asset '
-			            'WHERE retired = 0 %s AND type = "char"'
 			            'GROUP BY `tagstr`') % ignore_projects
 		else:
 			querystr = ('SELECT tagstr, id FROM Asset '
@@ -84,13 +63,21 @@ def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
 	else:
 		predicate = ''
 
-	if projectname.lower() in ('qvisten', 'qvisten characters'):
-		query = ('SELECT `{c}` AS value, COUNT(`{c}`) AS count FROM Asset '
-		         'WHERE retired=0 {ignore_projects} {predicate}  AND type!="Char Subasset" GROUP BY `{c}`')\
+	if projectname == 'qvisten_assets':
+		query = ('SELECT `{c}` AS value, COUNT(`{c}`) AS count FROM Asset'
+		         ' WHERE retired=0'
+		         ' {ignore_projects}'
+		         ' {predicate}'
+		         ' AND type!="Char Subasset"'
+		         ' GROUP BY `{c}`')\
 		    .format(c=column, predicate=predicate, ignore_projects=ignore_projects)
 	else:
-		query = ('SELECT `{c}` AS value, COUNT(`{c}`) AS count FROM Asset '
-		         'WHERE projectname="{prj}" {predicate} and retired=0 GROUP BY `{c}`')\
+		query = ('SELECT `{c}` AS value, COUNT(`{c}`) AS count'
+		         ' FROM Asset'
+		         ' WHERE retired=0'
+		         ' AND projectname="{prj}"'
+		         ' {predicate}'
+		         ' GROUP BY `{c}`')\
 		    .format(c=column, prj=projectname, predicate=predicate)
 	shit = execute(query, query_name = 'q::_asset_sidebar__get_stuff')
 	return shit

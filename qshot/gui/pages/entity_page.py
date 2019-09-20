@@ -74,6 +74,11 @@ class LoadManager(object):
 
 			if not filters:
 				filters = self.page.getPageFilters('load')
+			else:
+				# Too many ways to skin a horse...
+				filters2 = self.page.getPageFilters('load')
+				if filters != filters2:
+					qshot.RAISE_HELL('Filters passed mismatch')
 
 			self.page.pageGrid.LOADER.load17(filters,
 		                                     clear = clear,
@@ -478,7 +483,6 @@ class EntityPage(object):
 		# @8474874 laziness: Connect signals later
 		args = locals().copy(); del args['self']
 		self.app18.execute_command('subTabs_lazyWidgetBuilt', args)
-
 
 	def getPageFilters(self, caller='?'):
 		self._log.debug('')
