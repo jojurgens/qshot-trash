@@ -1,5 +1,6 @@
 import qshot
 import qshot.qgrid2.columns as qgrid_columns
+import qshot.gui.tagEditor2 as tagEditor
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):
 
@@ -20,24 +21,28 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('name',                  '',                  'str',    EDIT,   {}),
 			('primary_owner_name',    'Owner',             'str',    EDIT,   {}),
 			('comments',              '',                  'str',    True,   {}),
+		    tagEditor.TagColumn(nicename='Qube\nGroups'),
 
-			('comprank',              'Qube\nCompRank',    'int',    False,  {}),
-			('comprank_group',        'Qube\nRankGroup',   'int',    True,  {}),
-			('gpurank',               'Qube\nGpuRank',     'int',    False,  {}),
-			#('qbstate',               'Qube\nState',       'str',    False,  {}),
-			('qbdescription',         'Qube\nDescription', 'str',    False,  {}),
-			('qbresources',           'Qube\nResources',   'str',    False,  HIDDEN),
-			('qbproperties_str',      'Qube\nProperties',  'str',    False,  HIDDEN),
+			##('comprank',              'Qube\nCompRank',    'int',    False,  {}),
+			#('comprank_group',        'Qube\nRankGroup',   'int',    True,  {}),
+			#('gpurank',               'Qube\nGpuRank',     'int',    False,  {}),
+			##('qbstate',               'Qube\nState',       'str',    False,  {}),
+			#('qbdescription',         'Qube\nDescription', 'str',    False,  {}),
+			#('qbresources',           'Qube\nResources',   'str',    False,  HIDDEN),
+			#('qbproperties_str',      'Qube\nProperties',  'str',    False,  HIDDEN),
+
+		    #tagEditor.TagColumn('qube_groups', nicename='Qube\nGroups'),
 
 			('qshot',                  '',                 'str',   True,   {}),
 			('qshot_3',                '',                 'str',   True,   {}),
 			('qshot_maya',             'Qshot\nMaya',      'str',   True,   {}),
 			('python',                 'Python\nVersion',  'str',   True,   {}),
+			('python_deploy',          'Python\nDeploy',   'str',   True,   {}),
 			('python_benchmark',       'Python\nBenchmark','int',   False,  {}),
 
 			('device_type',           'Type',              'str',    EDIT,   {}),
 			('ip_address',             '',                 'str',    EDIT,   HIDDEN),
-			('last_boot_up_time',      'Last Boot',   'datetime',    False,  HIDDEN),
+			#('last_boot_up_time',      'Last Boot',   'datetime',    False,  HIDDEN),
 			('location',               '',                 'str',    EDIT,   HIDDEN),
 			('manufacturer',           '',                 'str',    EDIT,   {}),
 			('number_of_processors',   'CPUs',             'int',    EDIT,   HIDDEN),
