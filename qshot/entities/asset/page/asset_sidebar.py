@@ -89,10 +89,6 @@ class SideBar(sidebar.SideBar):
 		filters2 = super(SideBar, self).getSidebarFilters(caller)
 		return filters2
 
-	def has_filters(self):
-		self._log.debug('')
-		return self.get_filters('has_filters') != {}
-
 	def _setTaskStatusesSameAsTaskGui(self, steps_statuses,
 	                                            blockSignals=False): # @2qr2-1
 		"""Only used by TaskStatus window"""

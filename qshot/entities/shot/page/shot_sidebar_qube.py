@@ -114,7 +114,7 @@ class Box_Qube(sidebar_box2.Box2):
 		return scratch.getQubeFilters(self, values)
 
 	def hasFilters(self):
-		return self.getBoxFilters('has_filters') != {}
+		return self.getBoxFilters('hasFilters') != {}
 
 	def _getSettingsData(self):
 		data = self.getGuiValues()

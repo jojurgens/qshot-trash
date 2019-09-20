@@ -218,7 +218,7 @@ class TaskFilters(QtGui.QWidget):
 		return result
 
 	def hasFilters(self):
-		return len(self.getCondition('has_filters'))>0
+		return len(self.getCondition('hasFilters'))>0
 
 	def getSettings(self):
 		qshot.RAISE_HELL('TaskFilters.getSettings')

@@ -201,7 +201,7 @@ def Box_SmShotData__getCondition(self, caller):
 	entries = []
 	asset_entries, other_filters = Box_SmShotData__getClearableComboFilters(self, caller)
 	if asset_entries \
-	   and caller not in ('has_filters','save_settings>setToolTip'):
+	   and caller not in ('hasFilters','save_settings>setToolTip'):
 		# should have and/or toggle here
 		LOG.nag('Asset filter hack - call query_custom.filter_shots_by_assets')
 		entries = query_custom.filter_shots_by_assets(filters=asset_entries,
@@ -253,7 +253,7 @@ def Box_SmShotData__getCondition(self, caller):
 
 def Box_SmShotData__getClearableComboFilters(self, caller=''):
 	from qshot.qt.qthelpers import getValue
-	omit_log = ('has_filters','save_settings>setToolTip')
+	omit_log = ('hasFilters','save_settings>setToolTip')
 	if not omit_log: LOG.nag('')
 	def getClearableComboFilters(self):
 		values = {}
