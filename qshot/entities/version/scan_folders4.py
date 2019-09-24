@@ -192,7 +192,7 @@ class SearchShotFolder(object):
 
 				if self.step=='preview':
 					# cheap hack, fix soon! (January 19, 2018)
-					tpl = tpl.replace('/render/','/preview/')
+					tpl = tpl.fslash.replace('\\','/').replace('/render/','/preview/')
 				self.path_template = tpl
 
 			renderdir = Path(self.path_template.replace('\\','/').split('/VERSION/')[0])
