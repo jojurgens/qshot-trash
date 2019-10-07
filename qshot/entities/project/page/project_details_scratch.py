@@ -507,10 +507,10 @@ def get_values(self):
 		if is_enabled(widget):
 			values[name] = qth.getValue(widget)
 
-	if not self.gui.start_date_enable.checkState() and 'start_date' in values:
-		del(values['start_date'])
-	if not self.gui.due_date_enable.checkState() and 'due_date' in values:
-		del(values['due_date'])
+##	if not self.gui.start_date_enable.checkState() and 'start_date' in values:
+##		del(values['start_date'])
+##	if not self.gui.due_date_enable.checkState() and 'due_date' in values:
+##		del(values['due_date'])
 
 	if values['year']:
 		try:
@@ -533,7 +533,7 @@ def get_values(self):
 
 		cleaned[k] = v
 
-	if 'fps' in cleaned:
+	if cleaned.get('fps', None) not in ('', None):
 		cleaned['fps'] = int(cleaned['fps'])
 
 	cleaned['id'] = qth.getValue(self.gui.f_id)
