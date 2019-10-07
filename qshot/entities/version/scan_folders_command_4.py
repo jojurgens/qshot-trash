@@ -1,3 +1,4 @@
+"""
 import sys, time
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -125,3 +126,50 @@ if __name__=='__main__':
 
 	#print('Did whole thing in %i seconds' % (time.time()-TM))
 	print __file__
+"""
+
+import sys, time
+# Ugly ass brute-force hack. Just use Qshot 3
+
+sys.path.insert(0, r'C:\qvisten_pipeline\qshot_testing\qshot-3')
+import qshot.entities.version.scan_folders_command_4 as qs3_command
+
+if __name__=='__main__':
+	print '"' + '"'.join(sys.argv) + '"'
+	print '-' * 100
+	args = sys.argv
+	print '"' + '" "'.join(sys.argv) + '"'
+	print '-' * 100
+
+	tm = time.time()
+	metadata = None
+	args = sys.argv
+	if len(args)==3:
+		projects, steps = args[1:3]
+		shots = ''
+	if len(args)>5:
+		projects, steps, shots = args[1:4]
+	elif len(args)==5:
+		projects, steps, shots, metadata = sys.argv[1:]
+		try:
+			metadata = eval(metadata)
+		except:
+			pass
+	elif len(args)==4:
+		projects, steps, shots = sys.argv[1:]
+	elif len(args)==3:
+		projects, steps = sys.argv[1:]
+		shots = ''
+	else:
+		raise ValueError('No project specified')
+
+	projects = projects.split(',')
+	steps = steps and steps.split(',')
+	shotnames = shots.replace(' ','').split(',')
+	if shotnames == ['']:
+		shotnames = []
+
+	if metadata and len(shotnames)>1:
+		print 'WARNING: Metadata shouldnt be passsed with multiple shots'
+
+	qs3_command.main(projects, steps, shotnames, metadata=metadata)

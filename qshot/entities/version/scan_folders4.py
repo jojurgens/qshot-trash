@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-
+'''
 """Creates versions in Qshot by scanning a folder structure, looking for image sequneces.
 This is fairly tied up to the Qvisten pipeline."""
 SAVED_NEW = []
@@ -292,7 +292,7 @@ class SearchShotFolder(object):
 
 
 ##	def find_versiondirs(self):
-##		'''Finds all renderdirs for given shot on disk.'''
+##		"""Finds all renderdirs for given shot on disk."""
 ##		# get renderdir template - expected file/dir name, vith VERSION as placeholder
 ##		# todo: refactor use of project/self.projectdir
 ##		# eg ...q001.0/shots/q001.0_s004.0/output_render/VERSION/q001.0_s004.0-beauty.%04d.png
@@ -465,14 +465,14 @@ def get_subdir_files(subdir):
 def extract_filesystem_version(imseqs, step='',
                                metadata=None,
                                version_class=None, extract_passes=True):
-	'''Extracts version from a list of image sequences (``qpath.imseq.Imseq``),
+	"""Extracts version from a list of image sequences (``qpath.imseq.Imseq``),
 	or a list of files.
 
 	Returns a list of `qpath.imseq.FileSystemVersion`` objects, unless an alternate
 	``version_class`` is passed.
 
 	NOTE: We are assuming that the current folder only contains ONE version for ONE shot
-	'''
+	"""
 	# TODO: Handle multiple versions per folder?
 
 ##	LOG.debug(str(locals())) unicode!
@@ -1068,3 +1068,12 @@ def _VERSION_DROP_HACK_(shot, dropped):
 if __name__=='__main__':
 	LOG.info('scan_shot start')
 	scan_shot(*sys.argv[1:])
+'''
+import sys, time
+# Ugly ass brute-force hack. Just use Qshot 3
+
+sys.path.insert(0, r'C:\qvisten_pipeline\qshot_testing\qshot-3')
+import qshot.entities.version.scan_folders4 as qs3_scan_folders4
+
+if __name__=='__main__':
+	qs3_scan_folders4.scan_shot(*sys.argv[1:])
