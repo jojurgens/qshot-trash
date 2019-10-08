@@ -19,7 +19,7 @@ for pth in (qshot._QVISTEN_PYTHON,
 		sys.path.append(pth)
 
 import qtpy
-import logview
+import logview.logview as logview
 import ui
 
 # Colors for NAG, NAG2 and NOTICE steps will not be set if you run this

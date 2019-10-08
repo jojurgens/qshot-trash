@@ -102,6 +102,16 @@ default_projects = {
         'config': {},
         'hello238': 'qshot.config.default_projects'},
 
+    'reven': {
+        'code': 'reven',
+        'id': 1005,
+        'name': 'Reven og Nissen',
+        'project_type': 'Short Film',
+        'technique': '3d',
+        'status': 'Active',
+        'config': {},
+        'hello238': 'qshot.config.default_projects'},
+
     'solan2': {
         'code': 'solan2',
         'id': 409,
@@ -232,5 +242,6 @@ for x in default_projects.values():
 if os.getenv('QSHOT_SQLITE'):
 	default_projects['default'] = default_projects['qshot_test_project']
 else:
-	default_projects['default'] = default_projects['sabeltann']
-	default_projects['alternate'] = default_projects['knutsen2']
+	default_projects['default'] = default_projects['knutsen2']
+	default_projects['alternate'] = default_projects['reven']
+	

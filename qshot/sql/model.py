@@ -469,7 +469,10 @@ class Computer(_b.EntityBase, DeclarativeBase):
 	qshot_maya          = sq.Column(sq.String(24),  default='')  #lc
 	python              = sq.Column(sq.String(128),  default='')  #lc
 	python_benchmark    = sq.Column(sq.Float)
+	python_deploy       = sq.Column(sq.String(128))
 	comprank_group      = sq.Column(sq.Integer)
+	tagstr              = sq.Column(sq.Unicode(2048), default=u'')
+	qube_groups         = sq.Column(sq.String(128),   default=u'')
 
 # =============================================================================
 
