@@ -73,8 +73,10 @@ def submit_cache(entities, options=None, widget=None, show_dialog=True, env=None
 		                                         very_stupid_maya_qshot_hack=True)
 		env = os.environ.data.copy()
 		qshot.core.support.Environment.restore() # [k for k in os.environ.data if k.startswith('Q')]
-		assert os.getenv('QSCRIPTS_PATH') is None
-		assert env['QSCRIPTS_PATH']
+		# WHAAAAT:
+		##assert os.getenv('QSCRIPTS_PATH') is None
+		##assert env['QSCRIPTS_PATH']
+
 	import qshot.projectpaths as prp
 	ppaths = prp.ProjectPaths(projectname, entities[0]['seqname'])
 	animpath = ppaths.get('animdir')
