@@ -8,7 +8,6 @@ import qshot.qgrid2.columns as qgrid_columns
 from qshot.entities.version.page.version_cell import (VersionErrorsColumn, EntityCell,
                                                       VersionMasterDelegate)
 import qshot.entities.version.page.version_cell as version_cell
-import qshot.entities.shot.page.shot_columns as shot_columns
 import qshot.gui.columns.editorial_columns as editorial_columns
 from qshot.qt.color import Color2
 import qshot.config.layers as cnf_layers
@@ -187,7 +186,24 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		self.setColumnColors()
 
 	def setColumnColors(self):
-		shot_columns.setColumnColors(self)
+		##import qshot.entities.shot.page.shot_columns as shot_columns
+		##shot_columns.setColumnColors(self)
+		# same as shot_columns function, but got a strange circular import problem here
+		named = self.columns_by_name
+
+		for cn in ('edit_in edit_out edit_in_tc edit_out_tc'
+	               ' edit_in edit_out edit_in_tc edit_out_tc').split(' '):
+			if cn in named:
+				named[cn]['textColor'] = Color2('lightBlue')
+
+		for cn in ('cut_in cut_out source_in source_out'
+	               ' cut_in_tc cut_out_tc source_in_tc source_out_tc').split(' '):
+			if cn in named:
+				named[cn]['textColor'] = Color2('#99ff99')
+
+		for cn in ('cut_duration seconds length_xsheet length_real').split(' '):
+			if cn in named:
+				named[cn]['textColor'] = Color2('orange')
 
 	def _tableRow(self, k, v):
 		return ('<tr><td><b><font color=rgb(199,199,199)>%s:</font></b></td><td>'
