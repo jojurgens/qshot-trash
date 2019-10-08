@@ -390,6 +390,12 @@ def report_exc_info(exc_info=None, request=None, extra_data=None, payload_data=N
     """
     if exc_info is None:
         exc_info = sys.exc_info()
+    msg = exc_info[1]
+    if any([x in exc_info[1].message
+            for x in ('Lost connection to MySQL server during query',
+                      'MySQL server has gone away',
+                      "Can't reconnect until invalid transaction is rolled back")]):
+        level = 'debug' # bloody annoying mesasages that show up all the time
 
     try:
         return _report_exc_info(exc_info, request, extra_data, payload_data, level=level)

@@ -326,6 +326,10 @@ class _DebugMenuActions(object):
 		qth.makeAction(menu, 'Database Connections...',
 	                lambda x: self.parent.show_database_connections.emit(),
 	                qicons.icons.database)
+
+		qth.makeAction(menu, 'Kill Database Connections...',
+	                self.killDatabaseConnections,
+		            qicons.actions.kill)
 		menu.addSeparator()
 
 		qth.makeAction(menu, 'Add Tooltips',
@@ -451,6 +455,9 @@ class _DebugMenuActions(object):
 		shot.add_to_session()
 		shot.commit(auto_reconnect=False)
 
+	def killDatabaseConnections(self):
+		os.startfile(qshot.ROOT_PACKAGE+'/scripts/kill_database_connections.py')
+
 	def destroySession(self):
 		from qshot.sql.session import _make_things_fail, SESSION
 		SESSION.SHOW_DIALOG_HACK = self.appx.gui.show_info
@@ -519,8 +526,6 @@ class _DebugMenuActions(object):
 					settingss[k] = deepcopy(v)
 				except:
 					settingss[k] = str(v)
-
-
 		self._dicteditor_dialog = dicteditor.DictEditor()
 		self._dicteditor_dialog.setup(settingss)
 		self._dicteditor_dialog.show()
@@ -604,9 +609,8 @@ def show_database_error(parent, what, err, message='', raise_exception=True):
 	import qshot.qt.window as qtwin
 
 	if what=='commit':
-		message = message or ('A database error has ocurred, or Qshot lost '
-		                      'connection to the database If you were editing '
-		                      'data, this has probably not been saved.\n\n'
+		message = message or ('Qshot lost connection to the database. If you were in the middle '
+		                      'of writing something, this has probably not been saved.\n\n'
 		                      'Qshot will now try to reconnect to the database. '
 		                      'If the problem continues, please restart.')
 	elif what=='connection':
@@ -614,7 +618,7 @@ def show_database_error(parent, what, err, message='', raise_exception=True):
 		           'network error, or because the database is being restarted. \n\n'
 		           'Please wait a little, then try again. \n\n'
 		           'If the problem continues for more than 5 minutes,;'
-		           '\nplease email it@qvisten.no\n\n')
+		           '\nplease email jo@qvisten.no AND support@hovedkvarteret.no\n\n')
 
 	if isinstance(message, Exception):
 		message = repr(message)

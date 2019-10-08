@@ -5,7 +5,7 @@ from qshot.qt.color import Color2
 import qshot.config as CONFIG
 from qshot.config import dbconfig as dconf
 import qshot.config.tasks as config_tasks
-import qshot.entities.version.page.version_cell as version_columns
+import qshot.entities.version.page.version_cell as version_cell
 import qshot.entities.task.page.task_summary as task_summary
 import qshot.gui.tagEditor2 as tagEditor
 import qshot.gui.columns.status
@@ -93,9 +93,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                     'cellDelegateClass': misc_columns.TimeOfDayDelegate,
 		                                                     'wordwrap':  False,
 		                                                     'multiEdit': True}),
-		    version_columns.VersionColumn('version_latest',
-		                                  'Latest Version',
-		                                  gridConfig=gridConfig),
+		    version_cell.VersionColumn('version_latest',
+		                               'Latest Version',
+		                               gridConfig=gridConfig),
 
 			('projectname',    'Project',   'str',      _EDIT,  _audit_column),
 			('sequence_id',    '',          'int',      _EDIT,  _audit_column),
@@ -108,7 +108,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		if CONFIG.VERSIONS_IN_SHOTLIST:
 			grey = Color2('#BAA793')
-			xversion_columns = [
+			versionColumns = [
 			    ('Version>id',             'Ver Id',                'int',    False,    {'textColor':grey}),
 			    ('Version>code',           'Ver Name',              'int',    False,    {'textColor':grey}),
 			    ('Version>source_in',      'Ver In',                'int',    False,    {'textColor':grey}),
@@ -131,10 +131,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			    #('Version>movie_path',     'Ver Movie',            'str',     False, {'textColor':grey,
 			    #                                                                      'hidden': False})
 			]
-			for col in xversion_columns:
+			for col in versionColumns:
 				col[4]['hidden'] = True
 				col[4]['columnGroup'] = 'Version'
-			self._columns_config.extend(xversion_columns)
+			self._columns_config.extend(versionColumns)
 
 		if SM:
 			# Add a whole lot of stop motion specific columns
@@ -167,7 +167,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		schema = ColumnSchemaCache.get('Shot', self.project['code'])
 
 		insertIndex = [i for i,x in enumerate(self._columns_config)
-		               if isinstance(x, version_columns.VersionColumn)][0]
+		               if isinstance(x, version_cell.VersionColumn)][0]
 
 		for prop in schema:
 			code = prop.code.split('/')[-1]
