@@ -323,10 +323,7 @@ def main():
 if __name__=='__main__':
 	try:
 		import subprocess
-		if any([os.getenv('USERNAME').lower().startswith(x)
-			    for x in ('jo', 'carl', 'raymond', 'martin', 'randi', 'svein',
-			              'frode', 'henrik', 'julija', 'kristian', 'steven')]):
-			if os.path.exists(r'C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\apps\qtray\qtray.py'):
+		if os.path.exists(r'C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\apps\qtray\qtray.py'):
 				subprocess.Popen(r'C:\Python27\pythonw.exe C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\apps\qtray\qtray.py')
 	except:
 		pass
