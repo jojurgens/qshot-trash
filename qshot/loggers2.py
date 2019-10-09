@@ -270,7 +270,7 @@ def addFileHandler(logger=None, logfile='',
 
 	try:
 		if not os.path.exists(logdir):
-			os.mkdir(logdir)
+			os.makedirs(logdir)
 	except exception as err:
 		msg = 'Failed to create log output folder at %s' % logdir
 		if error_handling.startswith('warn'):
