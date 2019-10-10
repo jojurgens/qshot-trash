@@ -55,8 +55,14 @@ class Dialog(QtGui.QDialog):
 		self.ui.scenePath.setPlainText('\n\n'.join(commands))
 		return commands
 
-
 def submit_cache(entities, options=None, widget=None, show_dialog=True, env=None):
+	"""
+	Constructs command for submitting cache jobs for given list of entities,
+	and calls corresponding scripts in QCache.
+
+	If running in gui mode, passes data on to the dialog widget, which again
+	calls this function with `show_dialog=False` when user hits okay.
+	"""
 	if not len(set([x['seqname'] for x in entities]))==1:
 		# fixme 2019-08-30: optionally resolve seq from shot, or fetch seqs here,
 		#                   if not included in entity dict
@@ -93,28 +99,17 @@ def submit_cache(entities, options=None, widget=None, show_dialog=True, env=None
 		shitBalls[scenePath].append(shot['code'])
 
 	if not show_dialog:
-		return _do_submit(shitBalls, options)
+		commands = _build_command(entities[0]['projectname'], shitBalls, options)
+		return _do_submit(commands)
 	else:
 		dialog = Dialog(widget, entities[0]['projectname'], shitBalls, env)
 		if dialog.exec_():
 			commands = dialog._build_command()
-			output = []
-			#os.startfile(r'S:\pipeline\qscripts\qcache\qcache_1.6.1\scripts\submit_cache.py')
-			for cmd in commands:
-				#cmd = cmd.replace(r'S:\pipeline', r'\\qfile02\pipeline\pipeline')
-				cmd = cmd.replace('\\','/')
-				print('Execute command: %s' % cmd)
-				import subprocess
-				process = subprocess.Popen(cmd,
-				                           stdin = subprocess.PIPE,
-				                           stdout = subprocess.PIPE,
-				                           stderr = subprocess.PIPE)
-				result = process.communicate()
-				result = h.subprocess(cmd, communicate=True)#, shell=True, env=env)
-				output.extend(['\n', '-'*100, cmd, result[1]])
-				if result[2]:
-					output.append('ERROR:\n%s' % result[2])
-
+			output = _do_submit(commands)
+			# Had some code here (3dc01752c07664ad04eb61e26c95b9f900f8d19a) that
+			# caused an obscure double-submit bug that was driving Kristian.k and
+			# Henrik.l crazy. Should maybe figure out what the wrongness was, but
+			# life is short
 			import qshot.qt.widgets.dialogs as dlgs
 			textDialog = dlgs.TextDialog(widget, title='Boom Schackalacka', text='\n'.join(output))
 			textDialog.resize(800, 400)
@@ -146,8 +141,7 @@ def _build_command(projectname, shitBalls, options, env):
 		commands.append(str(cmd))
 	return commands
 
-def _do_submit(shitBalls, options):
-	commands = _build_command(entities[0]['projectname'], shitBalls, options)
+def _do_submit(commands):
 	output = []
 	for cmd in commands:
 		result = h.subprocess(cmd, communicate=True )
