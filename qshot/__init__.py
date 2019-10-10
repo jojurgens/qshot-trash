@@ -23,12 +23,15 @@ from _qshot_bootstrap import (__version__, __doc_version__, __previous_version__
 from sql.database import DatabaseConfig
 database_config = DatabaseConfig()
 
+from qshot.lib.qpath import Path, PathStr
 import qshot.startup as _startup
 from qshot.startup import (LoggedInUser, get_environment,
                            USERNAME, HOSTNAME, EXECUTABLE,
                            ROOT, ROOT_PACKAGE, ROOT_EXTERNAL,
                            DEV, _QVISTEN_PYTHON)
 from qshot.startup import LOCATION as _LOCATION
+from qshot.core.support import (wing, refresh, rollbar, report_message, report_exception,
+                                STORAGE, storage, PRINT, _entity_hash, _NO_VALUE, NULL)
 
 _startup.startup()
 del(_startup, DatabaseConfig)
@@ -50,9 +53,6 @@ _SYLVIAS_HACK = False
 _REAL_BID = False
 
 
-def __IMPORTS(): pass
-
-from qshot.lib.qpath import Path, PathStr
 import qshot.lib.helpers as helpers
 from qshot.lib.dicts import sdict, odict
 
@@ -69,24 +69,8 @@ def __SCRIPT_PATHS(): pass
 _PYTHON  = 'C:/python27/python.exe'  if _os.name=='nt' else 'python'
 _PYTHONW = 'C:/python27/pythonw.exe' if _os.name=='nt' else 'python'
 
-# ==============================================================================
+# =============================================================================
 
-def __CONSTANTS(): pass
-
-_NO_VALUE = -666.12345 # sometimes we want to use None, '' or 0; so test against this
-
-class _NULL:
-	def __nonzero__(self):
-		return False
-	def __repr__(self):
-		return '<NULL>'
-	def __getstate__(self):
-		return None
-	def __setstate__(self):
-		return NULL
-NULL = _NULL()
-
-#-------------------------------------------------------------------------------
 def __SHORTCUT_FUNCTIONS(): pass
 
 def assetdir(project, asset, step=''):
@@ -148,41 +132,6 @@ def snapshot(sourcefile='', gui=True, **kwargs):
 	else:
 		snap.main(sourcefile, dialog=gui, **kwargs)
 
-# =============================================================================
-# Debug helpers
-def rollbar():
-	import qshot.core.support
-	errlogger = qshot.core.support.ErrorLogger()
-	isinstance(errlogger, qshot.core.support.ErrorLogger)
-	return errlogger
-
-def report_message(message, level='info', extra_data=None,
-                   request=None, payload_data=None):
-	"""
-	Reports an arbitrary string message to Rollbar.
-
-	https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L420
-	"""
-	return rollbar().report_message(**locals())
-
-def report_exception(exc_info=None, extra_data=None,
-                     request=None, payload_data=None, level=None):
-	"""
-	Reports an exception to Rollbar, using exc_info (from calling sys.exc_info())
-
-	https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L392
-	"""
-	return rollbar().report_exception(**locals())
-
-def wing():
-	import qshot.lib.debug
-	qshot.lib.debug.wing()
-
-def refresh():
-	import qshot.lib.debug
-	qshot.lib.debug.reload_scripts()
-# =============================================================================
-
 def moviedrop(startfile=True):
 	import os
 	import qshot.apps.export_movie.gui as export_movie_gui
@@ -190,14 +139,6 @@ def moviedrop(startfile=True):
 		os.startfile(export_movie_gui.__file__)
 	else:
 		export_movie_gui.main()
-
-def find(*args, **kwargs):
-	import qshot.api
-	return qshot.api.find(*args, **kwargs)
-
-def find_one(*args, **kwargs):
-	import qshot.api
-	return qshot.api.find_one(*args, **kwargs)
 
 import qshot.loggers2 as loggers
 class Command(object):
@@ -316,113 +257,8 @@ class Command(object):
 		windowList = self.parent._dialogs
 		windowList[what].append(gui)
 
-
-STORAGE = 'S:/pipeline/qshot_storage2'
-
-def storage(what=''):
-	what = what or ''
-	if DEV and database_config.test_db:
-		storage = 'c:/qvisten_pipeline/qshot_storage'
-	elif 'elias' in what or _LOCATION == 'animando':
-		storage = STORAGE+'/animando'
-	elif any in ([x in what for x in ('kongsberg_dc', 'kongsberg_ics', 'kongsberg_kda',
-	                                  'kongsberg_protector', 'kongsberg_uae')]):
-		storage = 'R:/kongsberg/qshot_storage'
-	else:
-		storage = STORAGE
-
-	if what in ('placeholders', 'project_banners', 'filetypes'):
-		return Path(STORAGE + '/misc/' + what)
-	return Path(storage)
-
-
-def PRINT(text, error_text='', flush=False, what='', dev=False):
-	if dev and not DEV:
-		return
-	if what:
-		what # breakpoint 2018-04-03
-
-	##if debug.PRINTING.get(what) is False:
-	##	return
-	if isinstance(error_text, bool):
-		print('qshot.PRINT error_text is bool')
-		flush = error_text
-		error_text = ''
-	if 'pythonw' in _sys.executable:
-		# We may get `IOError: [Errno 9] Bad file descriptor` when running with
-		# pythonw - particularly if we call sys.stdout.flush(). At least this seems
-		# to happen every now and then when starting a pyw file with os.startfile
-		return
-	try:
-		print(text)
-	except UnicodeEncodeError:
-		# TODO: do something better here
-		try:
-			print(text.__repr__())
-		except:
-			if error_text:
-				print(error_text)
-			else:
-				fuckthis = []
-				for x in text:
-					fuckthis.append(str(x))
-				try:
-					print(''.join(fuckthis))
-				except:
-					print('unicode error')
-	if flush:
-		try:
-			_sys.stdout.flush()
-		except Exception as err:
-			print('Print error: ' + err.message)
-
 import constants
 import constants as C
-
-def _entity_hash(entities, update_entity=True, include_projectname=True,
-                 include_name=True, minimal=False):
-	if not entities:
-		return entities
-
-	return_one = False
-	if not isinstance(entities, (list,tuple)):
-		entities = [entities]
-		return_one = True
-
-	hashes = []
-	for entity in entities:
-		data = entity if isinstance(entity, dict) else entity.__dict__
-		if '_HASH' in data:
-			hashes.append(entity['_HASH'])
-		else:
-			if hasattr(entity, '__tablename__'):
-				etype = getattr(entity, '__tablename__')
-				#name = getattr(entity, 'name')
-			else:
-				etype = entity[C.ENTITY_TYPE]
-				#name = entity.get('name')
-
-			ent_id = entity['id']
-			hush = {
-			    C.HASH_TYPE: etype,
-			    'code': entity['code'],
-			    'id': None if ent_id is None else int(ent_id)
-			}
-			if 'name' in data and include_name:
-				hush['name'] = data['name']
-
-			if include_projectname and 'projectname' in data:
-				hush['projectname'] = data['projectname']
-
-			if update_entity and '_HASH' not in data:
-				entity['_HASH'] = hush
-			hashes.append(hush)
-	if minimal:
-		for i, woof in enumerate(hashes):
-			hashes[i] = {'type': woof['entity_type'], 'id': woof['id']}
-	if return_one:
-		return hashes[0]
-	return hashes
 
 if __name__=='__main__':
 	#import qshot
