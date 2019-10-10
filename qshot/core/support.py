@@ -355,12 +355,11 @@ def get_page_module(page_type, projectname, what, default=None, modules=None):
 	shitdir = qshot.ROOT + '/entities/{page_type}/page'.format(**locals()).lower()
 	module_path = '%s/%s_%s.py' % (shitdir, page_type, what)
 
-	# Eh.. tried changing repr to . separator instead of /
-	##module_name = ROOT_PACKAGE.split('qshot')[-1].replace('/','.').replace('\\','.')
-	##module_name = 'qshot%s.%s_%s' % (module_name, page_type, what)
-
-	module_name = shitdir.split('qshot')[-1]#.replace('/','-').replace('\\','-')
-	module_name = 'qshot%s.%s_%s' % (module_name.replace('/', '.'), page_type, what)
+	# @import_error_wtf
+	# Module name must use '/' instead of '.' - otherwise we get some strange
+	# errors when importing the same modules with standard Python `import`
+	module_name = shitdir.split('qshot')[-1]
+	module_name = 'qshot%s/%s_%s' % (module_name, page_type, what)
 
 	if module_name in _MODULES:
 		module = _MODULES[module_name]
