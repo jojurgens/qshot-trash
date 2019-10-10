@@ -125,7 +125,13 @@ class Page(entity_page.EntityPage):
 
 
 	def _add_view_HACKSCHMACK(self):
-		import qshot.entities.assetfile.page.assetfile_page as page
+		try:
+			# @import_error_wtf 2019-10-10
+			# Importing page class here suddenly started failing, then the problem was (mostly) gone after machine restart!
+			import qshot.entities.assetfile.page.assetfile_page as page
+		except AttributeError:
+			qshot.report_exception()
+			page = qshot.core.support.get_page_module('assetfile', self.projectname, 'page', None, None)
 
 		config_page = self.config_page
 		self._WIDGETNAMEX = config_page['objectName2018']

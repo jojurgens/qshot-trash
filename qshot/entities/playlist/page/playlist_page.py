@@ -6,7 +6,6 @@ import qshot.entities.playlist.page.playlist_menu as playlist_menu
 from qshot.qt import QtGui, QtCore, Qt, QtWebKit
 import qshot.icons2 as qicons
 import qshot.gui.pages.entity_page as entity_page
-import qshot.entities.asset.page.asset_page as asset_page
 
 import qshot.loggers2 as loggers
 _LOGNAME = loggers.getLogName(__file__)

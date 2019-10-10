@@ -3,7 +3,7 @@ import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
-import qshot.entities.shot.page.shot_columns as shot_columns
+import qshot.entities.shot.page.shot_columns as shot_columns  # @import_error_wtf 2019-10-10
 import qshot.gui.columns.path_columns as path_columns
 import qshot.gui.columns.editorial_columns as editorial_columns
 import qshot.entities.version.page.version_cell as version_cell

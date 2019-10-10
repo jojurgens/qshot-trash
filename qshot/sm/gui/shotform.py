@@ -305,7 +305,14 @@ class Details(QtGui.QWidget):
 
 	def _build_entity_subpage(self):
 		self._WIDGETNAMEX = 'sdjksjdkjskjdksjjdskdjksj'
-		import qshot.entities.shot.page.shot_page as shot_page
+		try:
+			# @import_error_wtf 2019-10-10
+			# Importing page class here suddenly started failing, then the problem was (mostly) gone after machine restart!
+			import qshot.entities.shot.page.shot_page as page
+		except AttributeError:
+			qshot.report_exception()
+			page = qshot.core.support.get_page_module('shot', self.projectname, 'page', None, None)
+
 		args = dict(
 		        project       = self.config_page['project'],
 		        parentPage    = self.mainPage,
@@ -321,7 +328,7 @@ class Details(QtGui.QWidget):
 		        objectName2018 = self.config_page['projectname']+'/ShotForm-ShotSubPage-o23b'
 	            )
 
-		self.entity_page = shot_page.Page(self, self.app18, **args)
+		self.entity_page = page.Page(self, self.app18, **args)
 		self.entity_page.PARENT_DETAILS_PAGE = self
 		self.entity_page.buildPage()
 		self.formGrid = self.entity_page.pageGrid
