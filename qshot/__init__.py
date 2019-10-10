@@ -148,11 +148,31 @@ def snapshot(sourcefile='', gui=True, **kwargs):
 	else:
 		snap.main(sourcefile, dialog=gui, **kwargs)
 
+# =============================================================================
+# Debug helpers
 def rollbar():
 	import qshot.core.support
 	errlogger = qshot.core.support.ErrorLogger()
 	isinstance(errlogger, qshot.core.support.ErrorLogger)
 	return errlogger
+
+def report_message(message, level='info', extra_data=None,
+                   request=None, payload_data=None):
+	"""
+	Reports an arbitrary string message to Rollbar.
+
+	https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L420
+	"""
+	return rollbar().report_message(**locals())
+
+def report_exception(exc_info=None, extra_data=None,
+                     request=None, payload_data=None, level=None):
+	"""
+	Reports an exception to Rollbar, using exc_info (from calling sys.exc_info())
+
+	https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L392
+	"""
+	return rollbar().report_exception(**locals())
 
 def wing():
 	import qshot.lib.debug
@@ -161,6 +181,7 @@ def wing():
 def refresh():
 	import qshot.lib.debug
 	qshot.lib.debug.reload_scripts()
+# =============================================================================
 
 def moviedrop(startfile=True):
 	import os
