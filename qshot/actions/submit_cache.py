@@ -29,7 +29,7 @@ class Dialog(QtGui.QDialog):
 		self.resize(525, 280)
 		commands = self._build_command()
 
-		for k in ('cache', 'hair', 'cloth'):
+		for k in ('cache', 'assetsim'):
 			self.ui.__dict__['submit_'+k].clicked.connect(self._build_command)
 		self._build_command()
 
@@ -37,14 +37,14 @@ class Dialog(QtGui.QDialog):
 		options = self.getOptions()
 		if options.values()==[False, False, False]:
 			QtGui.QMessageBox.information(self, "Nah, that's not enough",
-		                                  "Select at least one of Cache, Cloth and Hair",
+		                                  "Eable at least one option",
 		                                  QtGui.QMessageBox.Ok)
 			return
 		super(Dialog, self).accept()
 
 	def getOptions(self):
 		result = {}
-		for k in ('cache', 'hair', 'cloth'):
+		for k in ('cache', 'assetsim'):
 			result[k] = qth.getValue(self.ui.__dict__['submit_'+k])
 		return result
 
@@ -55,8 +55,14 @@ class Dialog(QtGui.QDialog):
 		self.ui.scenePath.setPlainText('\n\n'.join(commands))
 		return commands
 
-
 def submit_cache(entities, options=None, widget=None, show_dialog=True, env=None):
+	"""
+	Constructs command for submitting cache jobs for given list of entities,
+	and calls corresponding scripts in QCache.
+
+	If running in gui mode, passes data on to the dialog widget, which again
+	calls this function with `show_dialog=False` when user hits okay.
+	"""
 	if not len(set([x['seqname'] for x in entities]))==1:
 		# fixme 2019-08-30: optionally resolve seq from shot, or fetch seqs here,
 		#                   if not included in entity dict
@@ -69,12 +75,14 @@ def submit_cache(entities, options=None, widget=None, show_dialog=True, env=None
 	if not env:
 		env = qshot.core.support.Environment.get('maya',
 		                                         projectname,
-		                                         qcache='1.6.2',
+		                                         #qcache='1.6.2',
 		                                         very_stupid_maya_qshot_hack=True)
 		env = os.environ.data.copy()
 		qshot.core.support.Environment.restore() # [k for k in os.environ.data if k.startswith('Q')]
-		assert os.getenv('QSCRIPTS_PATH') is None
-		assert env['QSCRIPTS_PATH']
+		# WHAAAAT:
+		##assert os.getenv('QSCRIPTS_PATH') is None
+		##assert env['QSCRIPTS_PATH']
+
 	import qshot.projectpaths as prp
 	ppaths = prp.ProjectPaths(projectname, entities[0]['seqname'])
 	animpath = ppaths.get('animdir')
@@ -91,28 +99,17 @@ def submit_cache(entities, options=None, widget=None, show_dialog=True, env=None
 		shitBalls[scenePath].append(shot['code'])
 
 	if not show_dialog:
-		return _do_submit(shitBalls, options)
+		commands = _build_command(entities[0]['projectname'], shitBalls, options)
+		return _do_submit(commands)
 	else:
 		dialog = Dialog(widget, entities[0]['projectname'], shitBalls, env)
 		if dialog.exec_():
 			commands = dialog._build_command()
-			output = []
-			#os.startfile(r'S:\pipeline\qscripts\qcache\qcache_1.6.1\scripts\submit_cache.py')
-			for cmd in commands:
-				#cmd = cmd.replace(r'S:\pipeline', r'\\qfile02\pipeline\pipeline')
-				cmd = cmd.replace('\\','/')
-				print('Execute command: %s' % cmd)
-				import subprocess
-				process = subprocess.Popen(cmd,
-				                           stdin = subprocess.PIPE,
-				                           stdout = subprocess.PIPE,
-				                           stderr = subprocess.PIPE)
-				result = process.communicate()
-				result = h.subprocess(cmd, communicate=True)#, shell=True, env=env)
-				output.extend(['\n', '-'*100, cmd, result[1]])
-				if result[2]:
-					output.append('ERROR:\n%s' % result[2])
-
+			output = _do_submit(commands)
+			# Had some code here (3dc01752c07664ad04eb61e26c95b9f900f8d19a) that
+			# caused an obscure double-submit bug that was driving Kristian.k and
+			# Henrik.l crazy. Should maybe figure out what the wrongness was, but
+			# life is short
 			import qshot.qt.widgets.dialogs as dlgs
 			textDialog = dlgs.TextDialog(widget, title='Boom Schackalacka', text='\n'.join(output))
 			textDialog.resize(800, 400)
@@ -121,7 +118,7 @@ def submit_cache(entities, options=None, widget=None, show_dialog=True, env=None
 
 
 def _build_command(projectname, shitBalls, options, env):
-	flags = [x for x in ('cache', 'cloth', 'hair') if options.get(x)]
+	flags = [x for x in ('cache', 'assetsim') if options.get(x)]
 	argstring = '-' + (' -'.join(flags)) if flags else ''
 
 	commands = []
@@ -144,8 +141,7 @@ def _build_command(projectname, shitBalls, options, env):
 		commands.append(str(cmd))
 	return commands
 
-def _do_submit(shitBalls, options):
-	commands = _build_command(entities[0]['projectname'], shitBalls, options)
+def _do_submit(commands):
 	output = []
 	for cmd in commands:
 		result = h.subprocess(cmd, communicate=True )

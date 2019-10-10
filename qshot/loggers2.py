@@ -263,11 +263,24 @@ def addStdoutHandler(logger=None, format_template=FORMATTING_TEMPLATE):
 	logger._stdoutHandler = True
 
 def addFileHandler(logger=None, logfile='',
-                   format_template=FORMATTING_TEMPLATE):
+                   format_template=FORMATTING_TEMPLATE,
+                   error_handling='warn'):
 	logger = logger or QSHOT_LOGGER
 	logdir = os.path.dirname(logfile)
-	if not os.path.exists(logdir):
-		os.mkdir(logdir)
+
+	try:
+		if not os.path.exists(logdir):
+			os.makedirs(logdir)
+	except:
+		msg = 'Failed to create log output folder at %s' % logdir
+		if error_handling.startswith('warn'):
+			logger.warn(msg)
+			return
+		elif error_handling=='ignore':
+			return
+		else:
+			raise OSError(msg)
+
 	handler = logging.FileHandler(logfile)
 	formatter = logging.Formatter(format_template)
 	handler.setFormatter(formatter)

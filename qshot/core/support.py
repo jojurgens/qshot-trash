@@ -117,6 +117,8 @@ class ErrorLogger(object):
 		"""
 		Reports an exception to Rollbar, using exc_info (from calling sys.exc_info())
 
+		https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L392
+
 		exc_info: optional, should be the result of calling sys.exc_info(). If omitted, sys.exc_info() will be called here.
 		request: optional, a WebOb or Werkzeug-based request object.
 		extra_data: optional, will be included in the 'custom' section of the payload
@@ -164,6 +166,8 @@ class ErrorLogger(object):
 	                   request=None, payload_data=None):
 		"""
 		Reports an arbitrary string message to Rollbar.
+
+		https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L420
 
         Args:
            message (str): the string body of the message

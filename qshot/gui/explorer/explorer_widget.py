@@ -656,7 +656,7 @@ class ToolBar(QtGui.QToolBar):
 		projectname = self.SUBTAB_ARGS['projectname']
 		import qshot.config.tasks as config_tasks
 		names_codes = [('Asset','assetdir')]
-		if self.SUBTAB_ARGS['project']['technique'] == 'Stop Motion':
+		if self.SUBTAB_ARGS['project'].get('technique') == 'Stop Motion':
 			return []
 		else:
 			steps = config_tasks.get_steps('Asset', projectname)

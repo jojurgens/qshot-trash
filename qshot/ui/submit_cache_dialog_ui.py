@@ -19,7 +19,7 @@ class Ui_Dialog(object):
 
 	def setupUi(self, Dialog):
 		Dialog.setObjectName(_fromUtf8("Dialog"))
-		Dialog.resize(379, 219)
+		Dialog.resize(563, 245)
 
 		self.verticalLayout = QtGui.QVBoxLayout(Dialog)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
@@ -41,17 +41,14 @@ class Ui_Dialog(object):
 		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout.addItem(spacerItem)
 
-		self.submit_cloth = QtGui.QCheckBox(Dialog)
-		self.submit_cloth.setObjectName(_fromUtf8("submit_cloth"))
-		self.horizontalLayout.addWidget(self.submit_cloth)
-
 		self.submit_cache = QtGui.QCheckBox(Dialog)
+		self.submit_cache.setChecked(True)
 		self.submit_cache.setObjectName(_fromUtf8("submit_cache"))
 		self.horizontalLayout.addWidget(self.submit_cache)
 
-		self.submit_hair = QtGui.QCheckBox(Dialog)
-		self.submit_hair.setObjectName(_fromUtf8("submit_hair"))
-		self.horizontalLayout.addWidget(self.submit_hair)
+		self.submit_assetsim = QtGui.QCheckBox(Dialog)
+		self.submit_assetsim.setObjectName(_fromUtf8("submit_assetsim"))
+		self.horizontalLayout.addWidget(self.submit_assetsim)
 
 		self.buttonBox = QtGui.QDialogButtonBox(Dialog)
 		self.buttonBox.setOrientation(QtCore.Qt.Horizontal)
@@ -67,10 +64,9 @@ class Ui_Dialog(object):
 
 	def retranslateUi(self, Dialog):
 		Dialog.setWindowTitle(_translate("Dialog", "Dialog", None))
-		self.label.setText(_translate("Dialog", "Submit Scene", None))
-		self.submit_cloth.setText(_translate("Dialog", "Cloth", None))
+		self.label.setText(_translate("Dialog", "Submit Commands", None))
 		self.submit_cache.setText(_translate("Dialog", "Cache", None))
-		self.submit_hair.setText(_translate("Dialog", "Hair", None))
+		self.submit_assetsim.setText(_translate("Dialog", "AssetSim", None))
 
 
 if __name__ == "__main__":
