@@ -60,16 +60,9 @@
       </widget>
      </item>
      <item>
-      <widget class="QCheckBox" name="submit_cloth">
+      <widget class="QCheckBox" name="submit_assetsim">
        <property name="text">
-        <string>Cloth</string>
-       </property>
-      </widget>
-     </item>
-     <item>
-      <widget class="QCheckBox" name="submit_hair">
-       <property name="text">
-        <string>Hair</string>
+        <string>AssetSim</string>
        </property>
       </widget>
      </item>

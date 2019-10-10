@@ -29,7 +29,7 @@ class Dialog(QtGui.QDialog):
 		self.resize(525, 280)
 		commands = self._build_command()
 
-		for k in ('cache', 'hair', 'cloth'):
+		for k in ('cache', 'assetsim'):
 			self.ui.__dict__['submit_'+k].clicked.connect(self._build_command)
 		self._build_command()
 
@@ -37,14 +37,14 @@ class Dialog(QtGui.QDialog):
 		options = self.getOptions()
 		if options.values()==[False, False, False]:
 			QtGui.QMessageBox.information(self, "Nah, that's not enough",
-		                                  "Select at least one of Cache, Cloth and Hair",
+		                                  "Eable at least one option",
 		                                  QtGui.QMessageBox.Ok)
 			return
 		super(Dialog, self).accept()
 
 	def getOptions(self):
 		result = {}
-		for k in ('cache', 'hair', 'cloth'):
+		for k in ('cache', 'assetsim'):
 			result[k] = qth.getValue(self.ui.__dict__['submit_'+k])
 		return result
 
@@ -75,7 +75,7 @@ def submit_cache(entities, options=None, widget=None, show_dialog=True, env=None
 	if not env:
 		env = qshot.core.support.Environment.get('maya',
 		                                         projectname,
-		                                         qcache='1.6.2',
+		                                         #qcache='1.6.2',
 		                                         very_stupid_maya_qshot_hack=True)
 		env = os.environ.data.copy()
 		qshot.core.support.Environment.restore() # [k for k in os.environ.data if k.startswith('Q')]
@@ -118,7 +118,7 @@ def submit_cache(entities, options=None, widget=None, show_dialog=True, env=None
 
 
 def _build_command(projectname, shitBalls, options, env):
-	flags = [x for x in ('cache', 'cloth', 'hair') if options.get(x)]
+	flags = [x for x in ('cache', 'assetsim') if options.get(x)]
 	argstring = '-' + (' -'.join(flags)) if flags else ''
 
 	commands = []
