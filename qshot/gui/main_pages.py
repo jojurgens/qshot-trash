@@ -24,13 +24,14 @@ _PREFSLOG = loggers.getLogger('qshot.PREFS.main_pages')
 class PageManager(QtGui.QWidget):
 	pages = {
 	    	 'standalone_pages': ('Help', 'Project', 'MyTasks', 'Tasks', 'ColumnSchema',
-	                              'User', 'Note', 'Ticket', 'Candidate', 'Qube'),
+	                              'User', 'Note', 'Ticket', 'Candidate', 'Qube', 'Computer'),
 			 'Help': None,
 	         'Project': None,
 	         'MyTasks': None,
 	         'Ticket': None,
 	         'User': None,
 	         'Candidate': None,
+	         'Computer': None,
 	         'Qube': None,
 	         'ColumnSchema': None,
 

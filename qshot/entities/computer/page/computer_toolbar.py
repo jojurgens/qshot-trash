@@ -33,9 +33,9 @@ class ToolBar(ToolBar):
 		self._syncButton.clicked.connect(self._sync)
 		layout.addWidget(self._syncButton)
 
-		self._qubeOnly = QtGui.QCheckBox("Qube Machines Only", self)
-		self._qubeOnly.clicked.connect(self.signal_reload_grid)
-		layout.addWidget(self._qubeOnly)
+##		self._qubeOnly = QtGui.QCheckBox("Qube Machines Only", self)
+##		self._qubeOnly.clicked.connect(self.signal_reload_grid)
+##		layout.addWidget(self._qubeOnly)
 
 		if 'qshot-dev' in __file__:
 			debug.build_reload_button(self, layout)

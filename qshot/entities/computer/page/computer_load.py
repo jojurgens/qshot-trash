@@ -17,32 +17,25 @@ class ComputerLoader(object):
 	hosts = {}
 	computers = {}
 
-def load(qube_only=False, query_name='', **xx):
+def load(conditions, qube_only=False, query_name='', **xx):
 	tm = time.time()
+	conditions = conditions or {}
 	try:
-		hosts = qdb.execute_query(('SELECT name,state,description,resources,'
-			                       'properties,total_cpus FROM host'))
+		qb.hostinfo()
+		hosts = qb.hostinfo()
 		hosts = dict((x['name'].lower(),x) for x in hosts)
 		print 'HOST QUERY',round(time.time()-tm, 3)
 	except:
 		hosts = []
-	tm = time.time()
-	#if qube_only:
-	#	puters = find('Computer', ['qbstate','is_not',None])
-	#else:
-	puters = api._gui_find('Computer', query_name=query_name)
-
-	if qube_only:
-		puters = [x for x in puters if x['code'] in hosts]
-
-	#for puter in puters:
-	#	for k,v in puter.items():
-	#		if v and not isinstance(v, basestring):
-	#			puter[k] = str(v)
+	if conditions.keys()=='conditions':
+		conditions = conditions['conditions']
+	##qube_only = conditions.pop('qube_only', None)
+	puters = api._gui_find('Computer', conditions, query_name=query_name)
+	##if qube_only:
+	##	puters = [x for x in puters if x['code'].lower() in hosts]
 
 	if hosts:
 		_inject_qbhost_data(puters, hosts)
-		print 'PUTER QUERY',round(time.time()-tm, 3)
 
 	for puter in puters:
 		if puter['human_readable_memory']=='0 Bytes':
@@ -70,7 +63,7 @@ def _inject_qbhost_data(computers, hosts):
 			if qbhost['state']=='active' and qbhost['total_cpus'] == 0:
 				qbhost['state']='locked'
 
-			for k in ('description','resources','properties_str'): # 'state',
+			for k in ('description', 'resources', 'properties_str', 'state'): # 'state',
 				puter['qb'+k] = unicode(qbhost[k])
 
 			props = {}
