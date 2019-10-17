@@ -145,7 +145,7 @@ class QLaunch(_base):
 		                                'name': r'Sabeltann'}),
 		    'qshot2':        qsettings.value('qshot2', 'Qshot'),
 		    'qshot3':        qsettings.value('qshot3', 'Qshot'),
-		    'qube':         qsettings.value('qube', 'ArtistView')
+		    'qube':          qsettings.value('qube', 'ArtistView')
 		}
 
 		if not Path(data['maya']['batfile']).exists():
@@ -354,6 +354,7 @@ class QLaunch(_base):
 			##self.gui.b_qshot.setIcon(self.config['qshot3'][version][0].getQIcon())
 			self.gui.b_qube.setIcon(self.config['qube'][version][0].getQIcon())
 			self.gui.l_qube_2.setText(version)
+		QtGui.QApplication.processEvents()
 
 		if launch:
 			if what in ('qube', 'dragonframe', 'rv', 'qubelocker','qtake','status',
@@ -479,11 +480,12 @@ def startfile(path, widget=None, write_bat=False, send_report=True):
 	path = path.replace('"','')
 	if ':' in path:
 		# Qvisten UNC hack
-		path = path.lower().replace('/','\\')\
-		    .replace('n:', r'\\qfile02')\
-		    .replace('p:', r'\\qfile02')\
-		    .replace('r:', r'\\qarchive01\archive')\
-		    .replace('s:', r'\\qfile02\pipeline')
+		if os.name=='posix':
+			path = path.lower().replace('/','\\')\
+				       .replace('n:', r'\\qfile02')\
+				       .replace('p:', r'\\qfile02')\
+				       .replace('r:', r'\\qarchive01\archive')\
+				       .replace('s:', r'\\qfile02\pipeline')
 	if write_bat:
 		bat = Path(__file__).parent / 'temp.bat'
 		bat.write(path)
