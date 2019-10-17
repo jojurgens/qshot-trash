@@ -26,7 +26,7 @@ DEFAULTS = {
     'RV_CODEC': 'libx264',
     'RV_OUTPARAMS': 'pix_fmt=yuv420p vcc:b=12000000 acc:b=160000 vcc:g=30 vcc:profile=high vcc:bf=0',
     'RV_QUALITY': '0.9',
-    'RV_OUTFPS': 24,
+    'RV_OUTFPS': <<<RV_OUTFPS>>>,
     'RV_OUTGAMMA': '0.8'
 }
 FLAGS = {'RVIO': os.getenv('RVIO', 'C:/qvisten_pipeline/programfiles/rv/bin/rvio_hw.exe')}
