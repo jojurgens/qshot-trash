@@ -8,6 +8,7 @@ import qshot.icons2 as qicons
 import qshot.config as CONFIG
 from qshot.qt import QtCore
 from qshot.lib.dicts import DictMixin
+from qshot.core.preferences import check_type, set_preference_value
 
 import qshot.loggers2 as loggers
 _PREFSLOG = loggers.getLogger('qshot.PREFS.main_config')
@@ -281,20 +282,32 @@ class GuiConfig(object):
 				continue
 			elif 'Entity' in str(v):
 				if k=='initial_project':
-					qsettings.setValue(k, v['id'])
+					#if check_type(self.app18, 'GuiConfig.save.'+k, v) is not None:
+					#	qsettings.setValue(k, v['id'])
+					set_preference_value(self.app18, qsettings, 'GuiConfig.save', k, v)
 				else:
 					if k=='entitylist_selections':
 						v.pop('project',None) # fuckit
 					else:
 						raise TypeError('Cannot save Entity instance to QSettings: %s = %s' % (k,v))
 			else:
-				qsettings.setValue(k, v)
+				#if check_type(self.app18, 'GuiConfig.save %s'%k, v) is not None:
+				#	qsettings.setValue(k, v)
+				set_preference_value(self.app18, qsettings, 'GuiConfig.save', k, v)
 
 		if not self._standalone:
 			self.save_pages(qsettings)
 		self.save_widgets(qsettings)
-		qsettings.setValue('dragDrop', self.savedQsettings['dragDrop'])
-		qsettings.setValue('fontSize', getattr(self,'fontSize', None))
+
+		##if check_type(self.app18, 'GuiConfig.dragDrop', self.savedQsettings['dragDrop']) is not None:
+		##	qsettings.setValue('dragDrop', self.savedQsettings['dragDrop'])
+		##if check_type(self.app18, 'GuiConfig.fontSize', getattr(self,'fontSize', None)) is not None:
+		##	qsettings.setValue('fontSize', getattr(self,'fontSize', None))
+
+		set_preference_value(self.app18, qsettings, 'GuiConfig',
+	                         'dragDrop', self.savedQsettings['dragDrop'])
+		set_preference_value(self.app18, qsettings, 'GuiConfig',
+		                     'fontSize', getattr(self,'fontSize', None))
 		##print('Saved settings in %s seconds'%round(time.time()-tm, 4))
 		return qsettings
 
@@ -313,7 +326,9 @@ class GuiConfig(object):
 		# save task filter settings
 		# sidebars are saved differently, on a per box basis, on Shot, Version pages
 		# Fix this another day, man
-		qsettings.setValue('pages', page_settings)
+		#if check_type(self.app18, 'GuiConfig.pages', page_settings) is not None:
+		#	qsettings.setValue('pages', page_settings)
+		set_preference_value(self.app18, qsettings, 'GuiConfig.pages', 'pages', page_settings)
 
 	def save_widgets(self, qsettings=None):
 		_PREFSLOG.nag('')
@@ -356,7 +371,11 @@ class GuiConfig(object):
 			key = (cnf['project']['id'], cnf['page_type'])
 			sel_ent_lists[key] = entlist.selectedEntities()
 
-		qsettings.setValue('entitylist_selections', sel_ent_lists)
+		##if check_type(self.app18, 'GuiConfig.entitylist_selections', sel_ent_lists):
+		##	qsettings.setValue('entitylist_selections', sel_ent_lists)
+		set_preference_value(self.app18, qsettings,
+		                     'GuiConfig.entitylist_selections',
+		                     'entitylist_selections', sel_ent_lists)
 
 		for widget in widgets:
 			if hasattr(widget, 'saveSettings'):
@@ -387,6 +406,11 @@ class GuiConfig(object):
 				print 'Render prefs hack 2018', k
 				settings.pop(k)
 				qsettings.remove(k)
+
+		#if check_type(self.app18, 'GuiConfig.widgets', SAVE):
+		#	qsettings.setValue('widgets', SAVE)
+		set_preference_value(self.app18, qsettings, 'GuiConfig.widgets',
+		                     'widgets', SAVE)
 
 
 def _fix_string_bools(x):

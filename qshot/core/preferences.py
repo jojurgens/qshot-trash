@@ -359,30 +359,24 @@ class QtSettings(object):
 		return self._saved_settings
 
 	def set_preference_value(self, key, value):
-		_PREFSLOG.debug('')
-		self._qsettings.setValue(key, value)
+		#_PREFSLOG.debug('')
+		set_preference_value(self._app, self._qsettings, 'set_preference_value.%s' % key, key, value)
+		#if check_type(self._app, 'prefs.%s' % key, value) is not None:
+		#	self._qsettings.setValue(key, value)
 
 	def save(self, data):
 		_PREFSLOG.nag('Saving settings')
 		tm = time.time()
 		self._saved_settings.setdefault('children', {})
 		for k, v in data.items():
-			#self._is_pickleable(v, k)
+			saved = set_preference_value(self._app, self._qsettings, 'prefs.%s' % k, k, v)
+			self._saved_settings[k] = saved
+			##if check_type(self._app, 'prefs.%s' % k, v) is not None:
+			##	self._qsettings.setValue(k, v)
+			##	self._saved_settings[k] = v
+			##else:
+			##	self._saved_settings.pop(k, None)
 
-			##try:
-			check_type(v)
-			self._qsettings.setValue(k, v)
-			self._saved_settings[k] = v
-			##except Exception as err:
-			##	print 'Bloody prefs pickle error'
-
-##		self._qsettings.beginGroup('children')
-##		for k, v in data['children'].items():
-##				print type(v), v
-##				self._qsettings.setValue(k, v)
-##				self._saved_settings['children'][k] = v
-##			except TypeError as err:
-##				print 'Error saving children/%s: %s' % (k, repr(err))
 		_PREFSLOG.info('Saved QSettings in {:.2f} seconds'.format(time.time()-tm))
 		self.settings()
 
@@ -445,15 +439,74 @@ class DbSettings(object):
 
 # BLOODY PICKLE QVARIANT ERROR
 import cPickle
-def check_type(data):
-	if isinstance(data, (list, tuple)):
-		for x in data:
-			check_type(x)
-	elif isinstance(data, dict):
-		for k, v in data.items():
-			check_type(v)
+import datetime as dt
+def check_type(app, prefix, data):
+	from qshot.qt import QtCore
+	if data is None:
+		return None
+	if isinstance(data, (basestring, int, float, long, dt.date, dt.datetime, QtCore.QByteArray)):
+		return data
+
+	if isinstance(data, (list, tuple, dict)):
+		if isinstance(data, tuple):
+			data = list(data)
+		if isinstance(data, list):
+			cleaned = []
+			for i, v in enumerate(data):
+				result = check_type(app, '%s[%i]' % (prefix, i), v)
+				if result is not None:
+					cleaned.append(result)
+				##print("list %s[%i] = '%s'" % (prefix, i, result))
+
+		elif isinstance(data, dict):
+			cleaned = {}
+			for k, v in data.items():
+				result = check_type(app, '%s.%s' % (prefix, k), v)
+				if result is not None:
+					cleaned[k] = result
+				##if isinstance(result, QtCore.QByteArray):
+				##	print(u"dict %s['%s'] = QtCore.QByteArray" % (prefix, k))
+				##else:
+				##	print(u"dict %s['%s'] = '%s'" % (prefix, k, result))
+				#set_preference_value(app, qsettings, prefix, k, v)
+
+		# Should preferably return None when list/dict is empty,
+		# but this has a bunch of side effects, so won't bother yet
+		return cleaned
+
 	else:
-		cPickle.dumps(data)
+		if 'Bobby' in unicode(data):
+			# temp hack for goddamn Bobby. Already removed in main branch
+			return {
+			    'code': data.code,
+			    'id': data.id
+			}
+		else:
+			try:
+				cPickle.dumps(data)
+			except Exception as err:
+				msg = 'PrefsPickleFuck: %s' % prefix
+				app.report_message(msg, level='critical')
+				return None
+			print("data %s = '%s'" % (prefix, data))
+			return None
+		#if qshot.DEV:
+		#	try:
+		#		print(u"%s = %s '%s'" % (prefix, type(data), data))
+		#	except:
+		#		print(u"%s = %s '%s'" % (prefix, type(data), repr(data)))
+
+def set_preference_value(app, qsettings, prefix, key, value):
+	cleaned = check_type(app, prefix+'--'+key, value)
+	if cleaned is not None:
+		qsettings.setValue(key, cleaned)
+		print('     set {prefix} - {key} = {valuestr}'
+		      .format(valuestr=unicode(cleaned)[:100], **locals()))
+		return cleaned
+	else:
+		print('Dont set {prefix} - {key} = {valuestr}'
+		      .format(valuestr=unicode(value)[:100], **locals()))
+		return False
 
 def _demo():
 	import time
