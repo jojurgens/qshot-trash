@@ -6,38 +6,65 @@ The pipeline that ate Tokyo
 3.0 beta 50
 =====================
 
-** 3.0 beta49 fixes August-September**
+**Fixes - September/October 2019**
 
+* Just hide grid card view button - html templates are total shit
+* Close database connections when shutting down Qshot (just to be on the safe side)
+* Set SpiceWork.current_user as Computer.primary_owner_name
+* KNUTSEN: Added Redo status to all shot steps. Removed hairSim and ColKey steps. Added Qube statuses to Comp step
+* QLaunch - use studio/qstart for starting Nuke
+* Fixed setting image status/task status from Gallery viewer panel
+* Show Computer page in main Qshot gui. Added Computer SideBar, tweak loading, filter support
+* Use correct framerate when running Rv jobs locally
+* Avoid KeyError when thumbnail entry has no filmstrip data
+* Don't mess with sys.path in Nuke
+* Added Reven Tripletex command; removed Sabeltann
+* Fix BAD 'Search for New Versions' bug. Suddenly QFile02 started returning files in none-alphabetical order!
+* Replaced cache/cloth checkboxes w assetsim in Submit Cache dialog
+* Fixed double submit cache bug
+* Added qshot.report_message(), report_exception()
+* Set defaults in Jupyter import_editorial_01.ipynb to Knutsen (helping Otto)
+* Bloody annoying database connections
+
+
+**September 2019**
+
+* ClearFilters button
+* Candidate page fixes - finally works in Qshot 3.0
+* Added User form - based on Candidate form
+* Check types when saving QSettings - goddamn QVariant pickling errors making everyone's life miserable
+* Major combo refactor. Got rid of stupid item class - just use dicts!
+* Deprecating `qshot.programs.nuke`
+* Append '-dev' to `qshot.__version__` when running from dev folder
+* Maintenance: cleanup_tasks_linktype(), cleanup_tasknames()
+* PageSet tabs
+ - Show text and '+' icon on Add Tab tab
+ - Changed tab position (experimental)
+* Fixed Database Connections dialog
+* Stupid line endings
+* Some reven stuff - tripletex, task statuses etc
 * Fixed Database Connections dialog
 * Show correct version label on Maya button menus
-* RELEASE 3.0-beta49v (qtray fixes)
 * Qshot debug works (logging fix)
 * QTray fixes, fixing Qshot launching
-* RELEASE 3.0-beta49u - completely disable Qube connection
-* UPGRADE TO QUBE 7 - replace all qb imports with qshot's wrapper. Mock Qube if not available
-* RELEASE 3.0-beta49t3 to Ray. Goddamn cache submit. Start supporting studio.env. This probably works with Studio 2.1-beta3 - shitload of ugly Maya hacking.
-* Check types when saving QSettings - goddamn QVariant pickling errors making everyone's life miserable
-* Qtray fix by Jo on Frode's machine
-* RELEASE 3.0-beta49t-1 (Raymond testing QCache submitter)
-* studio.env Environment wrapper class
-* A lot of fixing to make executing external commands work in a better way. Use studio.env  to set envs which are then used by the qache submit script
-* Extracted submit_cache to separate script. Use studio.env for choosing qcache version
-* Bloody qcache command
-
-
-**August 2019**
-
-* Alternative split_sequence_root/split_footage; alternative split_sequence
+* Start supporting `studio.env`.
+  - This works with Studio 2.1-beta3 - lots of ugly Maya hacking.
+  - `studio.env` Environment wrapper class
+  - Use studio.env  to set envs which are then used by the QCache submit script
+* QCache submit
+  - A lot of fixing to make executing external commands work in a better way.
+  - Extracted submit_cache to separate script. Use studio.env for choosing qcache version
+* Alternative `split_sequence_root`/`split_footage`; alternative `split_sequence`
 * Simplified ShotForm config; added Reven
-* Deprecated Page methods: copyLink(), setUrl(), selectRows(), _toggle_views() -
+* Deprecated Page methods: `copyLink()`, `setUrl()`, `selectRows()`, `_toggle_views()` -
   moved to qshot\gui\gui_deprecated.py. Also removed some totally dead methods...
-  Page.panels(), details(), build(). Removed Page.hasCustomFilters() - only used once
+  `Page.panels()`, `details()`, `build()`. Removed `Page.hasCustomFilters()`- only used once
   Changed Rvio bitrate from 2 to 12
 * Cheap PyQode EditorPanel hack
-* Fixed fail on deferred versons - Added qshot_playlist._add_placeholder() - some bugfixes
+* Fixed fail on deferred versons - Added `qshot_playlist._add_placeholder()` - some bugfixes
 * Playback don't die when version is deferred
 * tripletex: Show another warning when employee_id is missing
-* Cleanup QT_VERSION and other Qt globals - only set QT_VERSION in _qshot_bootstrap.py
+* Cleanup `QT_VERSION` and other Qt globals - only set `QT_VERSION` in *_qshot_bootstrap.py*
 * export mov:
   - Cleaning, Logging
   - Improve passing Rvio flags as environment variables with Qube jobs
@@ -54,15 +81,18 @@ The pipeline that ate Tokyo
   - Added maya/scene/sceneState.py
 
 **Qube scripts**
+* UPGRADE TO QUBE 7
+  - Replace all qb imports with qshot's wrapper. Mock Qube if not available
+  - Qube 7 upgrade went south. Completely disable Qube connection for now
 * Removed functionality for setting memorylimit and checking deleted jobs
-* Attach rollbar to Qube bacthscripts
+* Attach Rollbar to Qube batchscripts
 * Also filter by `updated_at`
-* Ugly hack to set batchscript name as user on events, task.status_changed_by
+* Ugly hack to set batchscript name as user on events, `task.status_changed_by`
 * Separate activity entry for tasksync
-* Use qube_cache.SYNCPOINT_GROUP to get latest syncpoint
+* Use `qube_cache.SYNCPOINT_GROUP` to get latest syncpoint
 * The new Julija
 * Megaclean agenda_info.py
-* Ugly sql.events username hack, to show batchscript group as creator of events
+* Ugly `sql.events` username hack, to show batchscript group as creator of events
 * Updating Jupyter/Pandas renderstatus scripts for Sabeltann
 * Limit resolve SQL queries to id > 299000
 * Bootstrapping, mega cleaning Qube batchscripts
@@ -76,7 +106,7 @@ The pipeline that ate Tokyo
 **Info/Activity Panel**
 * Show simplified purged version activities
 * Task & Version activities
-* Make activity_html a class
+* Make `activity_html` a class
 * Deleted tiny NoteBox - used by InfoPanel in Qshot 2.x
 * Moved InfoPanel - entities.movie.page.movie_sidgets > gui.widgets.infopanel
 * Deprecated code for showing Quicktimes in Movie page's InfoPanel - using VLC

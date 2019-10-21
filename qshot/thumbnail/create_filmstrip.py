@@ -194,11 +194,11 @@ class CreateThumbnailFilmstrip(object):
 			                          self.path_thumbnail, self.entry)
 
 
-		if not self.entry['thumbnail_path'] and not self.entry['filmstrip_path']:
+		if not self.entry.get('thumbnail_path') and not self.entry.get('filmstrip_path'):
 			self.entry = ''
-		elif not self.entry['thumbnail_path']:
+		elif not self.entry.get('thumbnail_path'):
 			self.entry['MISSING'] = 1
-		elif not self.entry['filmstrip_path']:
+		elif not self.entry.get('filmstrip_path'):
 			self.entry['MISSING'] = 2
 		else:
 			self.entry.pop('MISSING',None)

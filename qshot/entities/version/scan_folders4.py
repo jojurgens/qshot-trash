@@ -336,7 +336,10 @@ def get_subdir_files(subdir):
 	import qshot.lib.qpath._scandir.scandir as scandir
 	scanner = scandir.scandir(subdir)
 	files = [x for x in scanner]
-	return files
+
+	# Suddenly the QFile02 server started returning files in none-alphabetical order!
+	files_sorted = sorted(files, key=lambda f: unicode(f))
+	return files_sorted
 
 def extract_filesystem_version(imseqs, step='',
                                metadata=None,
