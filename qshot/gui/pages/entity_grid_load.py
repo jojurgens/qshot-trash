@@ -927,7 +927,8 @@ def extract_entitylist(entitylist):
 
 	for x in entitylist:
 		if qshot._QGRID_ENTITY and not isinstance(x, api.Entity):
-			qshot.RAISE_HELL('_QGRID_ENTITY - not entity')
+			#qshot.RAISE_HELL('_QGRID_ENTITY - not entity')
+			pass # doesnt matter - this is deprecated in newer api branch
 		elif not qshot._QGRID_ENTITY and not isinstance(x, dict):
 			qshot.RAISE_HELL('_QGRID_ENTITY=False - not dict')
 	return entitylist

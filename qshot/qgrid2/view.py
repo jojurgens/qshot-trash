@@ -1899,14 +1899,15 @@ class ListView(QtGui.QListView, _ViewBase):
 	def setThumbSize(self, size):
 		self._log.debug('')
 		self.delegate.setDimensions(size)
-		firstVisible = self._visibleRowsWhenSizeSliderPressed[0]
-		firstVisible = self.model().index(*firstVisible)
-		lastRow = self.model().index(self.model().rowCount()-1, 0)
+		if hasattr(self, '_visibleRowsWhenSizeSliderPressed'):
+			firstVisible = self._visibleRowsWhenSizeSliderPressed[0]
+			firstVisible = self.model().index(*firstVisible)
+			lastRow = self.model().index(self.model().rowCount()-1, 0)
 
-		# hacky and maybe stupid: Scroll to last row first, to try to ensure that
-		# firstRow is top of view when we scroll back to it
-		self.scrollTo(lastRow)#, QtGui.QAbstractItemView.EnsureVisible)
-		self.scrollTo(firstVisible)#, QtGui.QAbstractItemView.EnsureVisible)
+			# hacky and maybe stupid: Scroll to last row first, to try to ensure that
+			# firstRow is top of view when we scroll back to it
+			self.scrollTo(lastRow)#, QtGui.QAbstractItemView.EnsureVisible)
+			self.scrollTo(firstVisible)#, QtGui.QAbstractItemView.EnsureVisible)
 		self.model().layoutChanged.emit()
 
 	def wheelEvent(self, event):

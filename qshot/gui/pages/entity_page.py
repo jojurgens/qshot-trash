@@ -318,6 +318,7 @@ class EntityPage(object):
 	def objectName(self):
 		return self.objectName2018
 
+	@qshot.catch_errors
 	def buildPage(self, subtabNameHack=False):
 		guiClass = (self._config_overrides.get('classes',{}).get('gui')\
 		            or entity_page_gui.EntityPage_Gui)
@@ -898,6 +899,7 @@ class EntityPage(object):
 
 		# ----------------------------------------------------------------------
 
+	@qshot.catch_errors
 	def _initialLoad(self, force=False):
 		"""Called by _after_page_selected() and by MainWindow._afterShow()"""
 		if self.config_page['auto_load']  == -1:

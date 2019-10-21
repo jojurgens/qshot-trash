@@ -272,8 +272,8 @@ def _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_s
 
 		if any([x not in ('uuid', 'url') for x in magic.keys()]):
 			if not any([expressions, fancyfilters, conditions, text_search]):
-				msg('Unable to extract text_search, conditions'
-				    ' or fancyfilters from first positional argument')
+				msg = ('Unable to extract text_search, conditions'
+				       ' or fancyfilters from first positional argument')
 				qshot.RAISE_HELL(msg)
 
 	elif isinstance(magic, list):
