@@ -39,6 +39,7 @@ import projects.kutoppen as conf_kutoppen
 import projects.sabeltann as conf_sabeltann
 import projects.reven as conf_reven
 import projects.knutsen2 as conf_knutsen2
+import projects.kutoppen2 as conf_kutoppen2
 import projects.olsenbanden_2016 as conf_olsen
 import projects.test_project as conf_test_project
 from projects.old_stuff import _STATUS_DEFAULT, CLEAN, VFX
@@ -159,6 +160,7 @@ STEP_STATUS_CONFIG = _(
         sabeltann = conf_sabeltann.PIPELINE_STEPS,
         reven     = conf_reven.PIPELINE_STEPS,
         knutsen2  = conf_knutsen2.PIPELINE_STEPS,
+        kutoppen2 = conf_kutoppen2.PIPELINE_STEPS,
         olsenbanden_2016 = conf_olsen.PIPELINE_STEPS,
         olsenbanden_2017 = conf_olsen.PIPELINE_STEPS,
 
@@ -202,6 +204,9 @@ STATUS_CONFIG = [
     ('ip',         'In Progress',         'qicons.qshot.sg_ip'),
     ('hld',        'Stopped',             'qicons.qshot.stop'),
     ('smhld',      'On Hold',             'qicons.shotgun.hld'),
+    #('pause',      'Paused',              'qicons.shotgun.hld'),
+    ('wait',       'Wait',               'qicons.shotgun.hld'),
+    ('cont',       'Continue',             'qicons.qshot.todo'),
     ('prv_ip',     'Preview in Progress', 'qicons.shotgun.prw'),
     ('prv_fin',    'Preview Done',        'qicons.shotgun.prw_apr'),
     ('pend',       'Pending',             'qicons.apps.qube_grey'),
@@ -221,7 +226,7 @@ STATUS_CONFIG = [
     ('omt',        'Omit',                'qicons.shotgun.omt'),
     ('Omit',       'Omit',                'qicons.shotgun.omt'), # error, just not risking anything
     ('ign',        'Ignore',              'qicons.shotgun.omt'),
-    ('paused',     'Paused',              'qicons.qshot.paused'),
+    ('stop',       'Stopped',             'qicons.qshot.stop'),
 
     ('vwd',        'Viewed',              'qicons.qshot.green_check12'),
     ('shoot_done', 'Shoot Done',          'qicons.qshot.sg_task'),

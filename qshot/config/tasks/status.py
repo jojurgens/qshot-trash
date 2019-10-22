@@ -26,8 +26,8 @@ STATUS_NOT_FINAL = STATUS_WAITING + STATUS_WORKING + ['rev']
 
 
 STATUS_GROUPS = {
-    'Not started':  ['wtg', 'rdy', 'smhld','urg'],
-    'Working':      ['ip', 'rej', 'tfix', 'tchk', 'hld',
+    'Not started':  ['wtg', 'rdy', 'smhld','urg', 'stop'],
+    'Working':      ['ip', 'wait', 'rej', 'tfix', 'tchk', 'hld',
                      'pend', 'started', 'run', 'cloud_pend', 'cloud_run',
                      'prv_ip', 'prv_fin'],
     'Approval':     ['view', 'rev'],

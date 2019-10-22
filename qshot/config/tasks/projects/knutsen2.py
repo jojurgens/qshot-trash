@@ -70,7 +70,9 @@ STATUS_ASSET = ['wtg',   # Not Ready
                 'rdy',   # Ready
                 'urg',   # Ready
                 'ip',    # In Progress
-                'smhld', # On Hold
+                #'smhld', # On Hold
+                'wait',  # Wait
+                'cont',  # Continue
                 'view',  # View
                 'rev',   # To Approval
                 'apr',   # Approved
@@ -80,7 +82,8 @@ STATUS_ASSET = ['wtg',   # Not Ready
                 'wish',  # WishList
                 'fin',   # Final
                 #'hld',  # Stopped
-                'omt'    # Omit
+                'omt',   # Omit
+                'stop',  # Stop
                 ]
 
 STATUS_SHOT = ['wtg', # Not Ready
@@ -98,7 +101,6 @@ STATUS_SHOT = ['wtg', # Not Ready
                'fin', # Final
                'omt'  # Omit
                ]
-
 
 for st in PIPELINE_STEPS.steps.Asset:
     TASK_STATUS[st] = STATUS_ASSET[:]
