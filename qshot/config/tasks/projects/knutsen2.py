@@ -60,58 +60,83 @@ PIPELINE_STEPS = _(
                           'preview',
                           'render',
                           #'slap',
-                          'comp'),
+                          'comp'
+                          ),
               ),
     status = _(Task = TASK_STATUS)
     )
 
 STATUS_ASSET = ['wtg',   # Not Ready
-                'hand',  # Handout
+                #'hand',  # Handout
                 'rdy',   # Ready
                 'urg',   # Ready
                 'ip',    # In Progress
-                #'smhld', # On Hold
                 'wait',  # Wait
-                'cont',  # Continue
+                'resum',  # Resume
                 'view',  # View
                 'rev',   # To Approval
                 'apr',   # Approved
                 'rej',   # Rejected
-                'tchk',  # TeckCheck
-                'tfix',  # TechFix
+                #'tchk',  # TeckCheck
+                #'tfix',  # TechFix
                 'wish',  # WishList
                 'fin',   # Final
                 #'hld',  # Stopped
                 'omt',   # Omit
-                'stop',  # Stop
+                'hld2',  # On Hold
+                #'stop',  # Stop
                 ]
 
-STATUS_SHOT = ['wtg', # Not Ready
-               'rdy', # Ready
-               'urg', # Ready
-               'ip',  # In Progress
-               'smhld', # Stopped/On Hold
-               'view',# View
-               'rev', # To Approval
-               'apr', # Approved
-               'rej', # Rejected
-               'redo', # Redo
-               'tchk',# TeckCheck
-               'wish',  # WishList
-               'fin', # Final
-               'omt'  # Omit
-               ]
+##STATUS_SHOT = ['wtg', # Not Ready
+##               'rdy', # Ready
+##               'urg', # Ready
+##               'ip',  # In Progress
+##               'smhld', # Stopped/On Hold
+##               'view',# View
+##               'rev', # To Approval
+##               'apr', # Approved
+##               'rej', # Rejected
+##               'redo', # Redo
+##               'tchk',# TeckCheck
+##               'wish',  # WishList
+##               'fin', # Final
+##               'omt'  # Omit
+##               ]
+STATUS_SHOT =  ['wtg',   # Not Ready
+                #'hand',  # Handout
+                'rdy',   # Ready
+                #'urg',   # Ready
+                'ip',    # In Progress
+                'wait',  # Wait
+                'resum',  # Resume
+                'view',  # View
+                'rev',   # To Approval
+                'apr',   # Approved
+                'rej',   # Rejected
+                #'tchk',  # TeckCheck
+                #'tfix',  # TechFix
+                'wish',  # WishList
+                'fin',   # Final
+                #'hld',  # Stopped
+                'omt',   # Omit
+                'hld2',  # On Hold
+                #'stop',  # Stop
+                ]
 
 for st in PIPELINE_STEPS.steps.Asset:
     TASK_STATUS[st] = STATUS_ASSET[:]
 for st in PIPELINE_STEPS.steps.Shot:
     TASK_STATUS[st] = STATUS_SHOT[:]
 
-for x in ('tchk','tfix'):
-    TASK_STATUS.design.pop(TASK_STATUS.design.index(x))
+##for x in ('tchk','tfix'):
+##    TASK_STATUS.design.pop(TASK_STATUS.design.index(x))
 
 # Add some custom statuses
 statuses = TASK_STATUS
+
+index = statuses['model'].insert(1, 'hand') # Handout status on Model
+
+
 
 index = statuses['render'].index('view') # index = position in list to insert
 statuses['render'].insert(index, 'pend')

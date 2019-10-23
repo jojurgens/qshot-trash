@@ -204,9 +204,10 @@ STATUS_CONFIG = [
     ('ip',         'In Progress',         'qicons.qshot.sg_ip'),
     ('hld',        'Stopped',             'qicons.qshot.stop'),
     ('smhld',      'On Hold',             'qicons.shotgun.hld'),
+    ('hld2',       'On Hold',             'qicons.qshot.paused'),
     #('pause',      'Paused',              'qicons.shotgun.hld'),
-    ('wait',       'Wait',               'qicons.shotgun.hld'),
-    ('cont',       'Continue',             'qicons.qshot.todo'),
+    ('wait',       'Wait',                'qicons.shotgun.hld'),
+    ('resum',       'Resume',          'qicons.qshot.resume'),
     ('prv_ip',     'Preview in Progress', 'qicons.shotgun.prw'),
     ('prv_fin',    'Preview Done',        'qicons.shotgun.prw_apr'),
     ('pend',       'Pending',             'qicons.apps.qube_grey'),
@@ -214,7 +215,7 @@ STATUS_CONFIG = [
     ('cloud_run',  'Cloud Running',       'qicons.qshot.cloud_run'),
     ('started',    'Started',             'qicons.apps.qube_green_dot'),
     ('run',        'Running',             'qicons.apps.qube'),
-    ('view',       'View',                'qicons.qshot.view'),
+    ('view',       'View',                'qicons.qshot.tv'),
     ('rev',        'To Approval',         'qicons.shotgun.rev'),
     ('apr',        'Approved',            'qicons.shotgun.apr'),
     ('rej',        'Rejected',            'qicons.shotgun.rej'),
@@ -351,7 +352,8 @@ def get_step_icon(step):
 	    'stbrd_3':       qicons2.qshot.storyboard,
 	    'vfx_3d':        qicons2.shotgun.Asset,
 	    'vfx_sim':       qicons2.tasks.fx_12,
-	    'geotrack':      qicons2.qshot.model
+	    'geotrack':      qicons2.qshot.model,
+	    'ftp':           qicons2.shotgun.dlvr
 
 	}
 	for x in ('block2d','anim2d','clean2d','color2d'):

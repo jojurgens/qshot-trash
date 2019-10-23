@@ -142,7 +142,7 @@ class Statuses(qshot.sdict):
 			self._init()
 		return self.__dict__[key]
 
-	def __contains__(self, key):
+	def __resumains__(self, key):
 		if not self._inited:
 			self._init()
 		return key in self.__dict__
