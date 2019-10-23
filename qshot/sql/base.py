@@ -690,7 +690,7 @@ class ProjectLink_mixin(object):
 	'''
 	_force_project = True
 
-	projectname = sq.Column(sq.Unicode(64), nullable=True)
+	projectname = sq.Column(sq.Unicode(64), default=u'')
 
 	# todo: maybe we should use have corresponding column on project - ie Project.shots <> Shot.project
 	# lazy though

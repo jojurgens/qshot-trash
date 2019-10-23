@@ -49,9 +49,9 @@ class Project(_b.EntityBase, DeclarativeBase,
 	# main data
 	name         = sq.Column(sq.Unicode(256),   nullable=True)
 	client       = sq.Column(sq.Unicode(256),   nullable=True)
-	project_type = sq.Column(sq.String(32),     nullable=True)
-	technique    = sq.Column(sq.String(32),     nullable=True)
-	status       = sq.Column(sq.String(32),     nullable=True)
+	project_type = sq.Column(sq.String(32),     default='')
+	technique    = sq.Column(sq.String(32),     default='')
+	status       = sq.Column(sq.String(32),     default='')
 	description  = sq.Column(sq.Unicode(2000))
 	tag_str      = sq.Column(sq.Unicode(512),   default=u'')
 	properties   = sq.Column(sq.Unicode(2048),  default=u'')
@@ -87,7 +87,6 @@ class Project(_b.EntityBase, DeclarativeBase,
 	path_online_exists  = sq.Column(sq.Boolean, default=False)
 	path_offline_exists = sq.Column(sq.Boolean, default=False)
 
-	##properties          = sq.Column(sq.Unicode(2048),   default=u'')
 	youtube             = sq.Column(sq.String(256),  nullable=True) #lc
 	vimeo               = sq.Column(sq.String(256))  #lc
 	#report              = sq.Column(sq.String(256))
@@ -162,32 +161,54 @@ class Project(_b.EntityBase, DeclarativeBase,
 
 # =============================================================================
 
+
+
+"""
+UPDATE Project SET project_type ='' WHERE  project_type IS NULL;
+UPDATE Project SET project_type ='' WHERE  project_type IS NULL;
+UPDATE Project SET technique    ='' WHERE  technique    IS NULL;
+UPDATE Project SET status       ='' WHERE  status       IS NULL;
+UPDATE Project SET tag_str      ='' WHERE  tag_str      IS NULL;
+UPDATE Project SET properties   ='' WHERE  properties   IS NULL;
+
+
+UPDATE Project SET path_root   ='' WHERE path_root    IS NULL;
+UPDATE Project SET path_movie  ='' WHERE path_movie   IS NULL;
+UPDATE Project SET path_online ='' WHERE path_online  IS NULL;
+UPDATE Project SET path_offline='' WHERE path_offline IS NULL;
+UPDATE Project SET ='' WHERE project_type IS NULL;
+
+
+"""
+
 class User(_b.EntityBase, DeclarativeBase,
            _b.Thumbnail_mixin):
 	__tablename__ =  cap('User')
 
-	firstname     = sq.Column(sq.String(64))
-	lastname      = sq.Column(sq.Unicode(64))
-	shortname     = sq.Column(sq.Unicode(64))
+	firstname     = sq.Column(sq.String(64),  default='')
+	lastname      = sq.Column(sq.Unicode(64), default=u'')
+	shortname     = sq.Column(sq.Unicode(64), default=u'')
 	ms_project_name=sq.Column(sq.Unicode(64))
 	name_os       = sq.Column(sq.Unicode(256),
+	                          default=u'',
 	                          doc=('User name in Active Directory - or similar on Linux/Mac.'))
 	login         = sq.Column(sq.String(256),
+	                          default='',
 	                          doc=('Login name in Active Directory - or similar on Linux/Mac.'))
 	employee_id   = sq.Column(sq.Integer)
-	name          = sq.Column(sq.Unicode(77))
-	active        = sq.Column(sq.Boolean, default=1)
-	assign_tasks  = sq.Column(sq.Boolean, default=1)
-	email         = sq.Column(sq.String(64))
-	email_private = sq.Column(sq.String(64))
-	shotgun_status= _DEFERRED(sq.Column(sq.String(16)))
-	retired       = sq.Column(sq.Boolean, default=0)
-	info          = sq.Column(sq.String(256))
-	location      = sq.Column(sq.String(64))
-	phone         = sq.Column(sq.String(16))
-	long_gone     = sq.Column(sq.Boolean, default=0)
+	name          = sq.Column(sq.Unicode(77), default=u'')
+	active        = sq.Column(sq.Boolean,     default=1)
+	assign_tasks  = sq.Column(sq.Boolean,     default=1)
+	email         = sq.Column(sq.String(64),  default='')
+	email_private = sq.Column(sq.String(64),  default='')
+	retired       = sq.Column(sq.Boolean,     default=0)
+	info          = sq.Column(sq.String(256), default='')
+	location      = sq.Column(sq.String(64),  default='')
+	phone         = sq.Column(sq.String(16),  default='')
+	long_gone     = sq.Column(sq.Boolean,     default=0)
 	_read_notes   = sq.Column(sq.String(6666))
-	settings      = sq.Column(sq.PickleType)
+	#shotgun_status= _DEFERRED(sq.Column(sq.String(16)))
+	#settings      = sq.Column(sq.PickleType)
 
 	def __repr__(self):
 		name = self.login if self.login else (self.shortname if self.shortname else self.code)
@@ -279,7 +300,7 @@ class Asset(_b.EntityBase, DeclarativeBase,
 		                    doc = 'Same as project.code')
 	technique   = sq.Column(sq.String(32),
 		                    doc='3d, 3d rig, stop motion, etc')
-	status      = sq.Column(sq.String(16))
+	status      = sq.Column(sq.String(16), default='')
 	description = sq.Column(sq.Unicode(9999))
 	path_root      = sq.Column(sq.Unicode(256),
 		                       doc = 'The path to the main asset folder') # defer
@@ -557,10 +578,10 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	id = sq.Column(sq.Integer, primary_key=True, doc="Primary key",
 	               info={'no_events': True})
 
-	seqname     = sq.Column(sq.String(64))
-	scenename   = sq.Column(sq.String(256),nullable=True)
-	title       = sq.Column(sq.String(256))
-	description = sq.Column(sq.Unicode(1000))
+	seqname     = sq.Column(sq.String(64), default='')
+	scenename   = sq.Column(sq.String(256), default='')
+	title       = sq.Column(sq.String(256), default='')
+	description = sq.Column(sq.Unicode(1000), default=u'')
 	tagstr      = sq.Column(sq.Unicode(512), default=u'')
 	status      = sq.Column(sq.String(64), default='')
 	priority    = sq.Column(sq.Integer, default=500)
@@ -584,11 +605,11 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	cut_data     = _DEFERRED(sq.Column(sq.PickleType))
 	fps          = _DEFERRED(sq.Column(sq.Integer, default=0))
 	rotate       = _DEFERRED(sq.Column(sq.Integer, default=0))
-	audio        = sq.Column(sq.String(256))
+	audio        = sq.Column(sq.String(256), default='')
 	audio_offset = sq.Column(sq.Integer, default=0)
 
-	dialogue           = sq.Column(sq.Unicode(1000))
-	dialogue_english   = sq.Column(sq.Unicode(1000))
+	dialogue           = _DEFERRED(sq.Column(sq.Unicode(1000), default=u''))
+	dialogue_english   = _DEFERRED(sq.Column(sq.Unicode(1000), default=u''))
 
 	parent_id = sq.Column(sq.Integer, sq.ForeignKey(id),
 	                      doc = ('Id of shot that this one is a child of.'))
@@ -1126,7 +1147,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 
 	code = sq.Column(sq.Unicode(2048))
 	step        = sq.Column(sq.String(32), default='')
-	status      = sq.Column(sq.String(10), default='') # need to count empty, so not null
+	status      = sq.Column(sq.String(10), default='wtg') # need to count empty, so not null
 	status_changed = sq.Column(sq.DateTime, nullable=True, info={'no_events': True})
 	status_changed_by = sq.Column(sq.String(62), info={'no_events': True})
 
@@ -1153,8 +1174,8 @@ class Task(_b.EntityBase, DeclarativeBase,
 	master_task = sq.Column(sq.Boolean)
 	int1        = sq.Column(sq.Integer)
 
-	duration    = _DEFERRED(sq.Column(sq.Float, nullable=True))
-	duration_str= _DEFERRED(sq.Column(sq.String(32)))
+	#duration    = _DEFERRED(sq.Column(sq.Float, nullable=True))
+	#duration_str= _DEFERRED(sq.Column(sq.String(32)))
 	_note_count = sq.Column(sq.String, nullable=True, info={'no_events': True})
 	_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True})
 
