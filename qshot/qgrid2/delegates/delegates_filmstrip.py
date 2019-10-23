@@ -10,9 +10,10 @@ import qshot.icons2 as qicons
 from qshot.config.tasks import STATUSES
 import qshot._timing
 from qshot.qgrid2 import config as qgridconfig
-from qshot.qgrid2.config import THUMBNAIL_CONFIG, QT_IMAGE_CLASS
+from qshot.qgrid2.config import THUMBNAIL_CONFIG, QT_IMAGE_CLASS, CINEMASCOPE_HACK
 import qshot.thumbnail
 from delegates_base import BaseDelegate
+from .. import constants as qgconst
 
 if qgridconfig.FAST_AND_BUGGY:
 	from delegates_filmstrip_load import _getThumbnailPath, ThumbnailBaseClass
@@ -161,7 +162,13 @@ if 1:
 			correct frame, then return that frame as a QImage/QPixMap."""
 			pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth, filmstripDebug = \
 			    _getFilmStripFrame(self, RECT, filmstrip)
-
+			#if CINEMASCOPE_HACK:
+			#	thumbOrigHeight = 135
+			#	scaleFactor = 2.39
+			#	shitSais = pixmap.size()
+			#	print(('{shitSais} - filmstrip 2892: scaleFactor:{scaleFactor}, thumbOrigHeight:{thumbOrigHeight},'
+			#		   ' thumbOrigHeight:{thumbOrigHeight}, thumbOrigWidth:{thumbOrigWidth}').format(**locals()))
+            #
 			if (pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth) == (None,None,None,None):
 				is_filmstrip = False
 				is_thumbnail = True
@@ -202,7 +209,7 @@ if 1:
 					imageHeight = thumbOrigHeight / scaleFactor
 			else:
 				imageHeight = 123
-
+			imageHeight = RECT.height()
 		try:
 			origFactor  = float(thumbOrigWidth)/float(thumbOrigHeight)
 			finalFactor = float(rectWidth)/float(imageHeight)
@@ -223,9 +230,16 @@ if 1:
 		if THUMBNAIL_CONFIG['scale']:
 			# scale the image to fit inside area
 			PIXMAP_BEFORE_TRANSFORM = pixmap
-			pixmap = _scalePixmap(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor,
-			                      scaleFactor, thumbOrigWidth, rectWidth, imageHeight,
-			                      thumbOrigHeight)
+
+			if CINEMASCOPE_HACK and is_thumbnail:
+				pixmap = _scaleThumbnail(pixmap, option.rect.width(), option.rect.height(),
+					                     thumbOrigWidth, thumbOrigHeight)
+			else:
+				pixmap = _scalePixmap(pixmap, thumbnail, is_thumbnail, origFactor, finalFactor,
+					                  scaleFactor, thumbOrigWidth, rectWidth, imageHeight,
+					                  thumbOrigHeight)
+				##if CINEMASCOPE_HACK and is_filmstrip:
+				##	print(pixmap.size())
 
 		painter.save()
 
@@ -257,7 +271,7 @@ if 1:
 			# I don't think offsetting with bordeX is correct; maybe image is squashed - fix later
 			clipRect = QtCore.QRect(x + borderX1,# - int(offset/scaleFactor),
 			                        y + borderY,
-			                        w - borderX2, h)
+			                        w - borderX2, h+40)
 
 			imageRect = QtCore.QRect(x + borderX1 + centerImageOffset,# - int(offset/scaleFactor),
 			                         y + borderY,
@@ -432,14 +446,14 @@ if 1:
 			# Appearantly no filmstrip of given size exists?
 			return None, None, None, None, None
 
-		imageHeight = filmstrip['imageHeight'] / scaleFactor
+		#imageHeight = filmstrip['imageHeight'] / scaleFactor
 
 		if crop is None:
 			LOG.warn('crop is none')
 			return
 
 		pixmap = pixmap.copy(*crop)
-		thumbOrigHeight = 180 # oh lordie lord
+		thumbOrigHeight = 180 # oh lordie lord, on IKnutsen2 (scope) it's 135!
 		thumbOrigWidth = 320
 		return (pixmap, scaleFactor, thumbOrigHeight, thumbOrigWidth, filmstripDebug)
 
@@ -468,7 +482,7 @@ if 1:
 			scaleFactor = 1
 			thumbOrigWidth, thumbOrigHeight, scaleFactor = 1,1,1
 
-		imageHeight = thumbOrigHeight / scaleFactor
+		#imageHeight = thumbOrigHeight / scaleFactor
 		return pixmap, scaleFactor, thumbOrigWidth, thumbOrigHeight
 
 
@@ -683,7 +697,7 @@ if 1:
 		rect = QtCore.QRect(option.rect.left(),
 		                    option.rect.top(),
 		                    self._delegatesSharedConfig['thumbnailWidth'],
-		                    self._delegatesSharedConfig['rowHeight'])
+		                    self._delegatesSharedConfig['delegateRowHeight'])
 		painter.save()
 		painter.drawPixmap(rect, self.PIXMAPS[pth])
 		pen = QtGui.QPen(Qt.transparent)
@@ -697,7 +711,7 @@ if 1:
 			cell['tooltip'] = '%i - rect.left/top: %s/%s - w/h: %i/%i<br>%s' \
 			    % (self.count_calls, option.rect.left(), option.rect.top(),
 			       self._delegatesSharedConfig['thumbnailWidth'],
-			       self._delegatesSharedConfig['rowHeight'], pth)
+			       self._delegatesSharedConfig['delegateRowHeight'], pth)
 
 		self.drawGrid(painter, option, index, cell._columnConfig)
 
@@ -719,9 +733,9 @@ if 1:
 				line('offset',      kw['filmstripDebug']['offset']),
 				line('scale',       round(kw['scaleFactor'], 3)),
 				line('crop',        kw['filmstripDebug']['crop']),
-				#line('centerImageOffset', kw['centerImageOffset']),
-				#line('x/y','{x}/{y}'.format(**kw)),
-				#line('origFactor/finalFactor', '%s/%s'%(kw['origFactor'],kw['finalFactor'])),
+				line('centerImageOffset', kw['centerImageOffset']),
+				line('x/y','{x}/{y}'.format(**kw)),
+				line('origFactor/finalFactor', '%s/%s'%(kw['origFactor'],kw['finalFactor'])),
 				''
 			]
 

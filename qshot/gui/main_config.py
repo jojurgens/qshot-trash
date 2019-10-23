@@ -57,16 +57,16 @@ class GuiConfig(object):
 	    },
 	    'qgrid': {
 	        'singleclick_edit': False,
-	        'pixmap_thread': True,
-	        'show_filmstrip_overlay': False,
-	        #'pixmap_thread_mousedown': True,
-	        #'pixmap_thread_scrollwheel': True,
-	        'local_cache': False,
-	        #'thumbnail_quality_high':
-	        #'thumbnail_quality_high':
-	        #'scale_thumnbnails':
-	        #'use_test_image':
-	        #'show_tooltip'
+	        #'pixmap_thread': True,
+	        #'show_filmstrip_overlay': False,
+	        ##'pixmap_thread_mousedown': True,
+	        ##'pixmap_thread_scrollwheel': True,
+	        #'local_cache': False,
+	        ##'thumbnail_quality_high':
+	        ##'thumbnail_quality_high':
+	        ##'scale_thumnbnails':
+	        ##'use_test_image':
+	        ##'show_tooltip'
 
 	    }
     }

@@ -16,6 +16,7 @@ import qshot.qt.style.config.gui as confgui
 import qshot.thumbnail
 from delegates_base import BaseDelegate
 from .. import config as qgridconfig
+from .. import constants as qgconst
 
 THUMBCONF = qgridconfig.THUMBNAIL_CONFIG
 QtImageClass = QtGui.QImage if qgridconfig.USE_QIMAGE else QtGui.QPixmap
@@ -825,7 +826,7 @@ if 1:
 		rect = QtCore.QRect(option.rect.left(),
 		                    option.rect.top(),
 		                    self._delegatesSharedConfig['thumbnailWidth'],
-		                    self._delegatesSharedConfig['rowHeight'])
+		                    self._delegatesSharedConfig['delegateRowHeight'])
 		painter.save()
 		painter.drawPixmap(rect, self.PIXMAPS[pth])
 		pen = QtGui.QPen(Qt.transparent)
@@ -839,7 +840,7 @@ if 1:
 			cell['tooltip'] = '%i - rect.left/top: %s/%s - w/h: %i/%i<br>%s' \
 			    % (self.count_calls, option.rect.left(), option.rect.top(),
 			       self._delegatesSharedConfig['thumbnailWidth'],
-			       self._delegatesSharedConfig['rowHeight'], pth)
+			       self._delegatesSharedConfig['delegateRowHeight'], pth)
 
 		self.drawGrid(painter, option, index, cell._columnConfig)
 

@@ -644,7 +644,7 @@ class _ResizeImage_mixin(object):
 		displayWidth, rowHeight, thumbSize = self.getInitialThumbnailSize()
 		self.gridConfig['delegates'].update({
 			'thumbnailWidth': displayWidth,
-			'rowHeight': rowHeight,
+			'delegateRowHeight': rowHeight,
 			'thumbSize': thumbSize
 		})
 
@@ -667,12 +667,13 @@ class _ResizeImage_mixin(object):
 		columnWidth = int(self.columnWidth(column['num']))
 
 		if any([c.code=='thumbnail' for c in self.columns().getHidden()]):
-			return (columnWidth,
-			        self.gridConfig['delegates']['minimumRowHeight'],
-			        1)
+			return (columnWidth, self.gridConfig['delegates']['minimumRowHeight'], 1)
+
 		minimumWidth = self.gridConfig['delegates']['minimumColumnWidth']# 35
 		displayWidth = ((columnWidth >= minimumWidth) \
 		                 and columnWidth or minimumWidth)
+		if _qgrid_config.CINEMASCOPE_HACK:
+			self.gridConfig['delegates']['thumbnailRatio'] = 2.39
 		ratio = self.gridConfig['delegates']['thumbnailRatio']
 
 		rowHeight = int((displayWidth/ratio))

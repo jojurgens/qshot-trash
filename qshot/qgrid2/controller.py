@@ -19,6 +19,7 @@ import columns as _qgrid_columns
 import menus as _qgrid_menus
 import grouping as _qgrid_grouping
 import preferences as _qgrid_preferences
+import constants as qgconst
 
 import qshot.loggers2 as loggers2
 _LOGNAME = loggers2.getLogName(__file__)
@@ -196,7 +197,7 @@ class Controller(QtCore.QObject):
 				'minimumColumnWidth': minimumColumnWidth,
 				'minimumRowHeight': minimumRowHeight,
 		        'maximumRowHeight': maximumRowHeight,
-				'rowHeight': rowHeight or minimumRowHeight,
+				'delegateRowHeight': rowHeight or minimumRowHeight,
 				'showGridLines': showGridLines,
 				'showColumnBorders': showColumnBorders,
 				'showTree': showTree,
