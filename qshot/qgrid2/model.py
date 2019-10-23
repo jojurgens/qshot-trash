@@ -367,7 +367,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 	def headerData(self, section, orientation, role = Qt.DisplayRole):
 		columnConfig = self.COLUMNS._columns_[section]
-		name = columnConfig['name']
+##		name = columnConfig['name']
 
 		if role==Qt.DisplayRole:
 			if 'headerName' in columnConfig:
@@ -380,6 +380,8 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		if role==Qt.DecorationRole:
 			if columnConfig.get('headerIcon'):
 				return columnConfig['headerIcon']
+			if columnConfig.get('icon'):
+				return columnConfig['icon'].QIcon
 
 		if role in (Qt.ToolTipRole, Qt.ToolTipRole):
 			return self.COLUMNS._columns_[section]['headerToolTip']
