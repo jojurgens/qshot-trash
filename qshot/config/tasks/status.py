@@ -74,7 +74,10 @@ class Status(qshot.sdict):
 			self.icon = icon
 		elif isinstance(icon, basestring) and icon.startswith('qicons'):
 			tokens = icon.split('.')
-			self.icon = getattr(_qicons, tokens[1])['.'.join(tokens[2:])]
+			try:
+				self.icon = getattr(_qicons, tokens[1])['.'.join(tokens[2:])]
+			except:
+				self.icon = _qicons.shotgun.Task
 		else:
 			# No icon defined. Usually, tasks have a lot of specific statuses,
 			# whereas shots, assets, etc have statuses which correspond with
