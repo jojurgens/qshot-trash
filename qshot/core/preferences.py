@@ -59,7 +59,6 @@ class Preferences(object):
 		if not isinstance(app.id_2018, (list, tuple)):
 			qshot.RAISE_HELL('App has no version number - settings will not be saved')
 		_PREFSLOG.info(str(app))
-		#self._save_prefs_to_db = save_prefs_to_db
 		self._app = app # app ok
 		self._cleared_settings = False
 
@@ -72,10 +71,7 @@ class Preferences(object):
 			self.sidebars = {}
 		self.widgets = {}
 
-		if save_prefs_to_db:
-			self._settings = DbSettings(self._app)
-		else:
-			self._settings = QtSettings(self._app)
+		self._settings = QtSettings(self._app)
 		for k, v in self._settings.settings().items():
 			self.__dict__[k] = v
 
@@ -95,37 +91,12 @@ class Preferences(object):
 			self.playPrefs = {}
 			self._setupPlaybackPrefs()
 
-
-##		name, version = self._id_2018 = id_2018
-##
-##		# Setting are saved with QSettings by default, or to the database.
-##		if save_prefs_to_db:
-##			self._user_settings = qshot.LoggedInUser.user.settings
-##			if not self._user_settings:
-##				# no data exists yet - first time this is run
-##				self._user_settings = {}
-##			self._user_settings.setdefault(name, {})
-##			self._user_settings[name].setdefault(version, {})
-##		else:##
-##		# The following are changed once we replace `self.__dict__` with
-##		# `self._user_settings` - we just have it here to get syntax completion
-##		self.widgets = {}
-##		self.mediaviewer = {}
-##
-##		# Apply `self._user_settings` to `self` or use defaults
-##		self.__dict__.update(self._user_settings[name][version])
-##		self._qshot_version = qshot.__version__
-##
-##		if preference_defaults:
-##			for code, data in preference_defaults.items():
-##				if not self.__dict__.get(code):
-##					self.__dict__[code] = data.copy()
-
 	_marker = object()
 	def get(self, key, default=_marker):
 		_PREFSLOG.debug("Get preferences for '%s'" % key)
 		# Hack - when creating a duplicate page, reuse prefs from first one
 		# YOU FUCKING BALL OF WOOL
+		# I don't think this works - or has even been implemented
 		##for x in '[1] [2] [3] [4] [5] [6] [7] [8] [9]'.split(' '):
 		##	if x in key:
 		##		key = key.replace(x, '[0]')
@@ -161,27 +132,27 @@ class Preferences(object):
 
 	def save_preferences(self):
 		_PREFSLOG.debug("")
-		if self._cleared_settings:
+		if self._cleared_settings: # This is usually True if user has selected "Clear P" in gui. If so, do nothing
 			return
-		current_settings = self._settings.settings()
-		data = self.__dict__.copy()
-		[data.pop(k) for k in data.keys() if k.startswith('_')]
+		current_settings = self._settings.settings() # not in use!
+		data = self.__dict__.copy() # Settings are stored on Preferences object. Should probably store it on one attr
+		[data.pop(k) for k in data.keys() if k.startswith('_')] # Remove stuff on this class that are NOT actually prefs
 
 		children = {}
-		for item in self._app.registry.connected_list:
-			if any([hasattr(item, x) for x in ('getPreferences',
-			                                   'getPreferences_grid',
+		for item in self._app.registry.connected_list: # Loop through all widgets that are known to app and call the relevant save prefs methods on those that have any
+			if any([hasattr(item, x) for x in ('getPreferences','currentState')]):
+				qshot.RAISE_HELL('getPreferences') # Really stupid method naming, to make locating things in the code easier. Will rename it all at some point
+			if any([hasattr(item, x) for x in ('mainPageGetPreferences',
+			                                   #'getPreferences_grid',
 			                                   'appPrefs_sidebarGetState',
-			                                   'currentState',
+			                                   'statefulWidgetState',
 			                                   'thisFuckingPrefsSavingRefactor')]):
 				name = self._validate_widget(item)
 
 				if name in children:
-					# stuff we dont care about
-					#if name in ('qshot_eventlog3',):
-					#	continue
-					_PREFSLOG.warn('Duplicate objectName: %s' % name)
+					qshot.RAISE_HELL('Duplicate objectName: %s' % name)
 					continue
+
 				# The save preference methods are named differently, to make
 				# them easier to locate when searching for usages.
 				if hasattr(item, 'appPrefs_sidebarGetState'):
@@ -190,11 +161,11 @@ class Preferences(object):
 					prefs = item.appPrefs_sidebarGetState()
 				elif hasattr(item, 'getPreferences_grid'):
 					prefs = item.getPreferences_grid()
-				elif hasattr(item, 'getPreferences'):
-					prefs = item.getPreferences()
+				elif hasattr(item, 'mainPageGetPreferences'):
+					prefs = item.mainPageGetPreferences()
 				else:
 					# StatefulWidget
-					prefs = item.currentState()
+					prefs = item.statefulWidgetState()
 
 				if prefs==qshot.constants.restore_defaults: # eh, forgot how this was supposed to work
 					children.pop(name, None)
@@ -210,17 +181,23 @@ class Preferences(object):
 			self.widgets[name] = widget.statefulSettings()
 
 		if SEPARATE_SIDEBARS:
-			builtSidebars = self.save_sidebars()
+			builtSidebars = self.__save_sidebars()
 			data['sidebars'].update(builtSidebars)
 		else:
-			data.pop('sidebars',None)
+			data.pop('sidebars', None)
 
 		# Parts of the prefs are still in the old GuiConfig system, so call save
-		# on that as well. The actual data will be written by this class.
+		# on that as well. The actual data will be written by that class.
 		if hasattr(self._app, 'global_config'):
 			self._app.global_config.save()
 
 		self._settings.save(data)
+		##import pprint
+		##ksjdksjdj = self.children['sabeltann/Shot-page[0]/SideBar']['boxes'].copy()
+		##ksjdksjdj.pop('taskfiltersBANANA')
+		##ksjdksjdj.pop('qube')
+		##ksjdksjdj_clean = check_type(None, '', ksjdksjdj)
+		##print(pprint.pformat(ksjdksjdj_clean))
 		_PREFSLOG.debug("")
 
 	def clear_preferences(self):
@@ -228,7 +205,7 @@ class Preferences(object):
 		self._settings.clear_preferences()
 		self._cleared_settings = True
 
-		# CLear ugly old settings as well
+		# Clear ugly old settings as well
 		from qshot.qt import QtCore
 		_QSETTINGS_ID = [qshot.__id2__, 'OLD_CONFIG']
 		settings = QtCore.QSettings(*_QSETTINGS_ID)
@@ -247,8 +224,8 @@ class Preferences(object):
 			raise TypeError('objectName')
 		return name
 
-	def save_sidebars(self, echo=False):
-		_PREFSLOG.info('save_sidebars')
+	def __save_sidebars(self, echo=False): # not used, I think
+		_PREFSLOG.info('__save_sidebars')
 		import qshot.gui.sidebar.sidebar as sidebar
 		sidebars = {}
 
@@ -265,28 +242,13 @@ class Preferences(object):
 				if hasattr(item, 'appPrefs_sidebarGetState'):
 					prefs = item.appPrefs_sidebarGetState(updateBoxPrefs=True)
 					prefs # breakpoint 2018-04-03
-##				elif hasattr(item, 'saveBoxSettings'):
-##					prefs = item.saveBoxSettings()
 
-				if prefs==qshot.constants.restore_defaults: # eh, forgot how this was supposed to work
+				if prefs==qshot.constants.restore_defaults:
+					# eh, forgot how this was supposed to work
 					sidebars.pop(name, None)
 				elif prefs:
 					sidebars[name] = prefs
 		return sidebars
-
-##	def get_widget_pref(self, widget):
-##		if hasattr(widget, '_WIDGETNAMEX'):
-##			assert widget._WIDGETNAMEX == widget.objectName()
-##		assert hasattr(widget, 'applySettings2018')
-##		assert hasattr(widget, 'app2018')
-##
-##		name = widget.objectName()
-####		if name in self._stateful_widgets and self._stateful_widgets[name] is not widget:
-####			qshot.RAISE_HELL('Stateful widget with duplicate name')
-##
-##		self.children[name] = widget
-##		self.widgets.setdefault(name, {})
-##		return self.widgets[name]
 
 	def _fix_string_bools(self, data):
 		if isinstance(data, dict):
@@ -331,7 +293,7 @@ class QtSettings(object):
 		_PREFSLOG.debug('')
 		from qshot.qt.QtCore import QSettings
 		self._app = app # Can't connect - app.registry doesn't exist yet
-		self._id_2018 = app.id_2018
+		self._id_2018 = app.id_2018 # ('qshot-3.0', 'QshotWindow'), etc
 		self._qsettings = QSettings(*self._id_2018)
 		self._saved_settings = None
 
@@ -345,8 +307,6 @@ class QtSettings(object):
 					self._saved_settings[k] = value
 				except TypeError as err:
 					msg = "app.preferences: QVariant %s" % k
-					#if qshot.DEV:
-					#	raise TypeError(msg)
 					self._app.report_message(msg, level='error')
 
 		if not self._saved_settings:
@@ -359,35 +319,17 @@ class QtSettings(object):
 		return self._saved_settings
 
 	def set_preference_value(self, key, value):
-		_PREFSLOG.debug('')
-		check_type(self._app, 'prefs.%s' % key, value)
-		self._qsettings.setValue(key, value)
+		#_PREFSLOG.debug('')
+		set_preference_value(self._app, self._qsettings, 'set_preference_value.%s' % key, key, value)
 
 	def save(self, data):
 		_PREFSLOG.nag('Saving settings')
 		tm = time.time()
 		self._saved_settings.setdefault('children', {})
-		##if qshot.DEV:
-		##	class UnPickleAbleFuckerFuck(object):
-		##		def __getstate__(self):
-		##			return FuckYou()
-		##	data['children'].values()[0]['FUCKYOU'] = UnPickleAbleFuckerFuck()
 		for k, v in data.items():
-			##self._is_pickleable(v, k)
-			check_type(self._app, 'prefs.%s' % k, v)
-			try:
-				self._qsettings.setValue(k, v)
-				self._saved_settings[k] = v
-			except Exception as err:
-				print 'Bloody prefs pickle error'
+			saved = set_preference_value(self._app, self._qsettings, 'prefs.%s' % k, k, v)
+			self._saved_settings[k] = saved
 
-##		self._qsettings.beginGroup('children')
-##		for k, v in data['children'].items():
-##				print type(v), v
-##				self._qsettings.setValue(k, v)
-##				self._saved_settings['children'][k] = v
-##			except TypeError as err:
-##				print 'Error saving children/%s: %s' % (k, repr(err))
 		_PREFSLOG.info('Saved QSettings in {:.2f} seconds'.format(time.time()-tm))
 		self.settings()
 
@@ -395,72 +337,66 @@ class QtSettings(object):
 		_PREFSLOG.debug('')
 		self._qsettings.clear()
 
-##	def _is_pickleable(self, key, data):
-##		"""Make sure pickling everything will work"""
-##		if isinstance(data, dict):
-##			import cPickle
-##			for k, v in data.items():
-##				try:
-##					cPickle.dumps(v)
-##				except Exception as err:
-##					msg = ("app.preferences: 'Pickling preferences failed on %s/%s - %s"
-##					       % (key, k, repr(err)))
-##					self._app.report_message(msg, level='error')
-##					print(msg)
-##					data.pop(k)
-
-
-class DbSettings(object):
-	def __init__(self, id_2018):
-		from qshot.qt.QtCore import QSettings
-		self._qsettings = QSettings(*self.id_2018)
-
-##		widget_values = {}
-##		for k,v in self.widgets.items():
-##			if v != {}:
-##				widget_values[k] = v
-##		data['widgets'] = widget_values
-##
-##		name, version = self._id_2018
-##
-##		saved_settings = qshot.LoggedInUser.user.settings
-##		if not saved_settings:
-##			# no data exists yet - first time this is run
-##			saved_settings = {}
-##		saved_settings.setdefault(name, {})
-##		saved_settings[name][version] = data
-##
-##		qshot.LoggedInUser.user.settings = saved_settings
-##		qshot.LoggedInUser.user.commit()
-
 
 import cPickle
 import datetime as dt
 def check_type(app, prefix, data):
-	if isinstance(data, (basestring, int, float, long, dt.date, dt.datetime)):
-		return
-	if isinstance(data, (list, tuple)):
-		for i, v in enumerate(data):
-			check_type(app, '%s[%i]' % (prefix, i), v)
-			#print("%s[%i] = '%s'" % (prefix, i, v))
-	elif isinstance(data, dict):
-		for k, v in data.items():
-			check_type(app, '%s.%s' % (prefix, k), v)
-	else:
-		try:
-			cPickle.dumps(data)
-		except Exception as err:
-			msg = 'PrefsPickleFuck: %s' % prefix
-			#if qshot.DEV:
-			#	raise type(err), err, sys.exc_info()[2]
-			#else:
-			app.report_message(msg, level='critical')
-		#if qshot.DEV:
-		#	try:
-		#		print(u"%s = %s '%s'" % (prefix, type(data), data))
-		#	except:
-		#		print(u"%s = %s '%s'" % (prefix, type(data), repr(data)))
+	from qshot.qt import QtCore
+	if data is None:
+		return None
+	if isinstance(data, (basestring, int, float, long, dt.date, dt.datetime, QtCore.QByteArray)):
+		return data
 
+	if isinstance(data, (list, tuple, dict)):
+		if isinstance(data, tuple):
+			data = list(data)
+		if isinstance(data, list):
+			cleaned = []
+			for i, v in enumerate(data):
+				result = check_type(app, '%s[%i]' % (prefix, i), v)
+				if result is not None:
+					cleaned.append(result)
+				##print("list %s[%i] = '%s'" % (prefix, i, result))
+
+		elif isinstance(data, dict):
+			cleaned = {}
+			for k, v in data.items():
+				result = check_type(app, '%s.%s' % (prefix, k), v)
+				if result is not None:
+					cleaned[k] = result
+
+		# Should preferably return None when list/dict is empty,
+		# but this has a bunch of side effects, so won't bother yet
+		return cleaned
+
+	else:
+		if 'Bobby' in unicode(data):
+			# temp hack for goddamn Bobby. Already removed in main branch
+			return {
+			    'code': data.code,
+			    'id': data.id
+			}
+		else:
+			try:
+				cPickle.dumps(data)
+			except Exception as err:
+				msg = 'PrefsPickleFuck: %s' % prefix
+				app.report_message(msg, level='critical')
+				return None
+			print("data %s = '%s'" % (prefix, data))
+			return None
+
+def set_preference_value(app, qsettings, prefix, key, value):
+	cleaned = check_type(app, prefix+'--'+key, value)
+	if cleaned is not None:
+		qsettings.setValue(key, cleaned)
+		##print('     set {prefix} - {key} = {valuestr}'
+		##      .format(valuestr=unicode(cleaned)[:100], **locals()))
+		return cleaned
+	else:
+		##print('Dont set {prefix} - {key} = {valuestr}'
+		##      .format(valuestr=unicode(value)[:100], **locals()))
+		return False
 
 def _demo():
 	import time
@@ -474,8 +410,8 @@ def _demo():
 			return 'SomeFunkyObject'
 
 		def getPreferences(self):
-			return {'dritt1': time.time(),
-			        'dritt2': str(uuid.uuid1())}
+			return {'foo': time.time(),
+			        'bar': str(uuid.uuid1())}
 
 	class AnotherObject(SomeObject):
 		objectName = 'AnotherFunkyObject'
@@ -484,7 +420,6 @@ def _demo():
 		def __init__(self, app, objectName):
 			super(HereWeGoAgain, self).__init__(app)
 			self.objectName = objectName
-
 
 	from application import Application
 	app = Application(id_2018=('AppTest', 'PrefsTest'))
@@ -497,7 +432,7 @@ def _demo():
 	prefs = app.preferences2018
 	prefs.test_pref = time.time()
 	prefs.save()
-	abs
+
 
 if __name__=='__main__':
 	_demo()

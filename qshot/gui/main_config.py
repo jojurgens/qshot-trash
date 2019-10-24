@@ -8,7 +8,7 @@ import qshot.icons2 as qicons
 import qshot.config as CONFIG
 from qshot.qt import QtCore
 from qshot.lib.dicts import DictMixin
-from qshot.core.preferences import check_type
+from qshot.core.preferences import check_type, set_preference_value
 
 import qshot.loggers2 as loggers
 _PREFSLOG = loggers.getLogger('qshot.PREFS.main_config')
@@ -57,16 +57,16 @@ class GuiConfig(object):
 	    },
 	    'qgrid': {
 	        'singleclick_edit': False,
-	        #'pixmap_thread': True,
-	        #'show_filmstrip_overlay': False,
-	        ##'pixmap_thread_mousedown': True,
-	        ##'pixmap_thread_scrollwheel': True,
-	        #'local_cache': False,
-	        ##'thumbnail_quality_high':
-	        ##'thumbnail_quality_high':
-	        ##'scale_thumnbnails':
-	        ##'use_test_image':
-	        ##'show_tooltip'
+	        'pixmap_thread': True,
+	        'show_filmstrip_overlay': False,
+	        #'pixmap_thread_mousedown': True,
+	        #'pixmap_thread_scrollwheel': True,
+	        'local_cache': False,
+	        #'thumbnail_quality_high':
+	        #'thumbnail_quality_high':
+	        #'scale_thumnbnails':
+	        #'use_test_image':
+	        #'show_tooltip'
 
 	    }
     }
@@ -113,15 +113,8 @@ class GuiConfig(object):
 		return self.savedQsettings.get(key)
 
 	def _fixStupidSettings(self):
-		# Damnit - settings are saved with different ids:
-		#  self.app_id - ('qScripts', 'qShot_3.0-beta17x')
-		#  self._QSETTINGS_ID - ['qshot', '3.0']
-		# just screw this, fix later
-
-		##qsettings1 = QtCore.QSettings(*self._QSETTINGS_ID)
 		qsettings2 = QtCore.QSettings(*self._QSETTINGS_ID)
 		try:
-			##settings1 = dict((k, qsettings1.value(k)) for k in qsettings1.allKeys())
 			settings2 = dict((k, qsettings2.value(k)) for k in qsettings2.allKeys())
 		except TypeError as err:
 			# TypeError: unable to convert a C++ 'PySide::PyObjectWrapper' instance to a Python object #
@@ -129,13 +122,9 @@ class GuiConfig(object):
 			self.app18.report_message("GuiConfig: Corrupt QSettings", level='error')
 			if qshot.DEV:
 				raise TypeError("GuiConfig: Corrupt QSettings")
-			##qsettings1.clear()
 			qsettings2.clear()
 			return
 
-		##if any(['QVariant' in str(x) for x in settings1.values()]):
-		##	warnings.warn('Saved QSettings (1) contains QVariant. Restoring to default')
-		##	qsettings1.clear()
 		if any (['QVariant' in str(x) for x in settings2.values()]):
 			if qshot.DEV:
 				raise TypeError("GuiConfig: Corrupt QSettings")
@@ -208,13 +197,9 @@ class GuiConfig(object):
 			settings.pop('initial_project', None)
 			settings.pop('initial_page', None)
 
-##		# Clear saved settings whose format has changed
-##		if len(settings.get('qgrid',{}))==1:
-##			settings.pop('qgrid')
 		_fix_string_bools(settings)
 		self.savedQsettings = settings
 
-		#self.__dict__.update(settings)
 		_PREFSLOG.debug('Read settings in %s seconds'%round(time.time()-tm, 4))
 
 	def set_defaults(self):
@@ -282,28 +267,23 @@ class GuiConfig(object):
 				continue
 			elif 'Entity' in str(v):
 				if k=='initial_project':
-					check_type(self.app18, 'GuiConfig.save.'+k, v)
-					qsettings.setValue(k, v['id'])
+					set_preference_value(self.app18, qsettings, 'GuiConfig.save', k, v)
 				else:
 					if k=='entitylist_selections':
 						v.pop('project',None) # fuckit
 					else:
-						raise TypeError('Cannot save Entity instance to QSettings: %s = %s' % (k,v))
+						raise TypeError('Cannot save  Entity instance to QSettings: %s = %s' % (k,v))
 			else:
-				check_type(self.app18, 'GuiConfig.save.'+k, v)
-				qsettings.setValue(k, v)
+				set_preference_value(self.app18, qsettings, 'GuiConfig.save', k, v)
 
 		if not self._standalone:
 			self.save_pages(qsettings)
 		self.save_widgets(qsettings)
-		self.save_grids(qsettings)
 
-		check_type(self.app18, 'GuiConfig.dragDrop', self.savedQsettings['dragDrop'])
-		check_type(self.app18, 'GuiConfig.fontSize', getattr(self,'fontSize', None))
-
-		qsettings.setValue('dragDrop', self.savedQsettings['dragDrop'])
-		qsettings.setValue('fontSize', getattr(self,'fontSize', None))
-		##print('Saved settings in %s seconds'%round(time.time()-tm, 4))
+		set_preference_value(self.app18, qsettings, 'GuiConfig',
+	                         'dragDrop', self.savedQsettings['dragDrop'])
+		set_preference_value(self.app18, qsettings, 'GuiConfig',
+		                     'fontSize', getattr(self,'fontSize', None))
 		return qsettings
 
 	def save_pages(self, qsettings):
@@ -321,12 +301,10 @@ class GuiConfig(object):
 		# save task filter settings
 		# sidebars are saved differently, on a per box basis, on Shot, Version pages
 		# Fix this another day, man
-		check_type(self.app18, 'GuiConfig.pages', page_settings)
-		qsettings.setValue('pages', page_settings)
+		set_preference_value(self.app18, qsettings, 'GuiConfig.pages', 'pages', page_settings)
 
 	def save_widgets(self, qsettings=None):
 		_PREFSLOG.nag('')
-		qsettings = qsettings or QtCore.QSettings(*self._QSETTINGS_ID)
 		import qshot.qt.widgets.stateful as stateful
 
 		def getEntitylistWidgets_HACH_JADDA_JADDA(topWidget):
@@ -365,8 +343,9 @@ class GuiConfig(object):
 			key = (cnf['project']['id'], cnf['page_type'])
 			sel_ent_lists[key] = entlist.selectedEntities()
 
-		check_type(self.app18, 'GuiConfig.entitylist_selections', sel_ent_lists)
-		qsettings.setValue('entitylist_selections', sel_ent_lists)
+		set_preference_value(self.app18, qsettings,
+		                     'GuiConfig.entitylist_selections',
+		                     'entitylist_selections', sel_ent_lists)
 
 		for widget in widgets:
 			if hasattr(widget, 'saveSettings'):
@@ -378,9 +357,8 @@ class GuiConfig(object):
 
 			elif hasattr(widget, 'saveSidebarSettings'):
 				# sidebars curretly have a silly name for the saveSettings method
-				# thats just to make searching tyhe code easier
-				if hasattr(widget, 'saveSettings'):
-					raise Exception('saveSettings')
+				# thats just to make searching the code easier
+				qshot.RAISE_HELL('saveSettings')
 				widget.saveSidebarSettings()
 			else:
 				widget.save_settings()
@@ -389,53 +367,16 @@ class GuiConfig(object):
 		SAVE = qsettings.value('widgets', {})
 		SAVE.update(widgetdata)
 
-		check_type(self.app18, 'GuiConfig.widgets', SAVE)
-		qsettings.setValue('widgets', SAVE)
-
-
-	def save_grids(self, qsettings):
-		_PREFSLOG.nag('')
-
-		def getGrids(topWidget):
-			import qshot.qgrid2.view as qgrid_view
-
-			grids = []
-			def recurse_children(widget):
-				if isinstance(widget, qgrid_view.TreeView):
-					grids.append(widget.CONTROLLER)
-				else:
-					try:
-						for c in widget.children():
-							recurse_children(c)
-					except:
-						pass
-			recurse_children(self._parent)#, is_stateful)
-			return grids
-
-##		grids = getGrids(self._parent)
-##		for grid in grids:
-##			#try:
-##			grid.savedSettings.saveGridSettings()
-##			#except Exception as err:
-##			#	print 'GuiConfig.save_grids', repr(err)
-
-	def _deleteOutdatedSettings(self, qsettings, settings):
-		from fnmatch import fnmatch
-		for k, v in settings.items():
-			if fnmatch(k, 'views:*-Render/*'):
-				print 'Render prefs hack 2018', k
-				settings.pop(k)
-				qsettings.remove(k)
+		set_preference_value(self.app18, qsettings, 'GuiConfig.widgets',
+		                     'widgets', SAVE)
 
 
 def _fix_string_bools(x):
 	if isinstance(x, dict):
 		for k,v in x.items():
 			if v in ('true','True'):
-				##print 'SETTING',k,v, '>', True
 				x[k] = True
 			elif v in ('false','False'):
-				##print 'SETTING',k,v, '>', False
 				x[k] = False
 			elif isinstance(v, dict):
 				_fix_string_bools(v)

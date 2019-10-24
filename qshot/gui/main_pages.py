@@ -603,7 +603,7 @@ class PageSet(QtGui.QTabWidget):
 		                    ','.join([t['title'] for t in prefs['tabs']])))
 		return prefs
 
-	def getPreferences(self):
+	def mainPageGetPreferences(self):
 		prefs = {
 		    'tabs': [{
 		        'persistentIndex': t['persistentIndex'],
