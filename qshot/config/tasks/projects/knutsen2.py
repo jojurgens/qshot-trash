@@ -61,7 +61,7 @@ STATUS_ASSET = ['wtg',   # Not Ready
                 #'urg',   # Ready
                 'ip',    # In Progress
                 'wait',  # Wait
-                'resum',  # Resume
+                'rsum',  # Resume
                 'view',  # View
                 'rev',   # To Approval
                 'apr',   # Approved
@@ -81,7 +81,7 @@ STATUS_SHOT =  ['wtg',   # Not Ready
                 #'urg',   # Ready
                 'ip',    # In Progress
                 'wait',  # Wait
-                'resum',  # Resume
+                'rsum',  # Resume
                 'view',  # View
                 'rev',   # To Approval
                 'apr',   # Approved

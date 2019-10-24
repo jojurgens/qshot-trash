@@ -163,17 +163,18 @@ STEP_STATUS_CONFIG = _(
         kutoppen2 = conf_kutoppen2.PIPELINE_STEPS,
         olsenbanden_2016 = conf_olsen.PIPELINE_STEPS,
         olsenbanden_2017 = conf_olsen.PIPELINE_STEPS,
+        qshot_test_project = conf_test_project.PIPELINE_STEPS,
 
-        qshot_test_project = _(
-            status = _(Task = ['wtg', 'hand', 'rdy', 'dlvr', 'slap', 'prw', 'prw_apr', 'urg', 'ip', 'hld', 'smhld',
-                               'prv_ip', 'prv_fin', 'pend', 'cloud_pend', 'cloud_run', 'started', 'run', 'view',
-                               'rev', 'apr', 'rej', 'cmpt', 'tchk', 'tfix', 'wish', 'fin', 'omt', 'Omit', 'ign',
-                               'paused', 'vwd', 'shoot_done', 'resized', 'denoised', 'stbrd_1', 'edit_1',
-                               'audio_xsheet_error', 'audio_error', 'audio_fixed', 'audio_correct', 'edit_error',
-                               'conform_error', 'conform_error_fixed', 'merge_shots', 'split_shots', 'retime',
-                               'length_change', 'tv_crowd', 'missing', 'new', 'in_edit', 'test', 'unknown', 'use_cleanup',
-                               'deflickered', 'autocrop', 'purge', 'purged', 'moved', 'redo', 'anim_ready', 'unread',
-                               'read', 'closed']))
+        #qshot_test_project = _(
+        #    status = _(Task = ['wtg', 'hand', 'rdy', 'dlvr', 'slap', 'prw', 'prw_apr', 'urg', 'ip', 'hld', 'smhld',
+        #                       'prv_ip', 'prv_fin', 'pend', 'cloud_pend', 'cloud_run', 'started', 'run', 'view',
+        #                       'rev', 'apr', 'rej', 'cmpt', 'tchk', 'tfix', 'wish', 'fin', 'omt', 'Omit', 'ign',
+        #                       'paused', 'vwd', 'shoot_done', 'resized', 'denoised', 'stbrd_1', 'edit_1',
+        #                       'audio_xsheet_error', 'audio_error', 'audio_fixed', 'audio_correct', 'edit_error',
+        #                       'conform_error', 'conform_error_fixed', 'merge_shots', 'split_shots', 'retime',
+        #                       'length_change', 'tv_crowd', 'missing', 'new', 'in_edit', 'test', 'unknown', 'use_cleanup',
+        #                       'deflickered', 'autocrop', 'purge', 'purged', 'moved', 'redo', 'anim_ready', 'unread',
+        #                       'read', 'closed']))
 
 
     ) # end tasks
@@ -204,7 +205,7 @@ STATUS_CONFIG = [
     ['ip',         'In Progress',         'qicons.qshot.sg_ip'],
     #['pause',      'Paused',              'qicons.shotgun.hld'],
     ['wait',       'Wait',                'qicons.shotgun.hld'],
-    ['resum',       'Resume',             'qicons.qshot.resume'],
+    ['rsum',       'Resume',             'qicons.qshot.resume'],
     ['prv_ip',     'Preview in Progress', 'qicons.shotgun.prw'],
     ['prv_fin',    'Preview Done',        'qicons.shotgun.prw_apr'],
     ['pend',       'Pending',             'qicons.apps.qube_grey'],
