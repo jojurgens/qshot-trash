@@ -3,25 +3,44 @@ _ = sdict
 # ------------------------------------------------------------------------------
 
 
-STATUS_DEFAULT = ['wtg', # Not Ready
-                        'hand',# Ready
-                        'rdy', # Ready
-                        'ip',  # In Progress
-                        'view',# View
-                        'rev', # To Approval
-                        'apr', # Approved
-                        'rej', # Rejected
-                        'wish', # WishList
-                        'fin', # Final
-                        'hld', # Stopped/On Hold
-                        'omt'  # Omit
-                        ]
+STATUS_DEFAULT = [
+    'wtg',   # Not Ready
+    'hand',  # Handout
+    'rdy',   # Ready
+    'urg',   # Ready
+    'ip',    # In Progress
+    'pend',
+    'started',
+    'run',
+    'wait',  # Wait
+    'rsum',  # Resume
+    'view',  # View
+    'rev',   # To Approval
+    'apr',   # Approved
+    'rej',   # Rejected
+    'tchk',  # TeckCheck
+    #'tfix',  # TechFix
+    'wish',  # WishList
+    'fin',   # Final
+    #'hld',  # Stopped
+    'omt',   # Omit
+    'hld',   # Stopped
+    'stop',  # Stop
+]
+STATUS_DEFAULT = ['wtg', 'hand', 'rdy', 'dlvr', 'slap', 'prw', 'prw_apr', 'urg', 'ip', 'hld', 'smhld',
+                  'prv_ip', 'prv_fin', 'pend', 'cloud_pend', 'cloud_run', 'started', 'run', 'view',
+                  'rev', 'apr', 'rej', 'cmpt', 'tchk', 'tfix', 'wish', 'fin', 'omt', 'Omit', 'ign',
+                  'paused', 'vwd', 'shoot_done', 'resized', 'denoised', 'stbrd_1', 'edit_1',
+                  'audio_xsheet_error', 'audio_error', 'audio_fixed', 'audio_correct', 'edit_error',
+                  'conform_error', 'conform_error_fixed', 'merge_shots', 'split_shots', 'retime',
+                  'length_change', 'tv_crowd', 'missing', 'new', 'in_edit', 'test', 'unknown', 'use_cleanup',
+                  'deflickered', 'autocrop', 'purge', 'purged', 'moved', 'redo', 'anim_ready', 'unread',
+                  'read', 'closed']
 
 TASK_STATUS = _(# SHOT steps - only overrides; anim light comp etc are same as always
                      # ASSET steps (only overrides)
                      design  = STATUS_DEFAULT[:],
                      model   = STATUS_DEFAULT[:],
-                     piss    = STATUS_DEFAULT[:],
                      texture = STATUS_DEFAULT[:],
                      look    = STATUS_DEFAULT[:],
                      fur     = STATUS_DEFAULT[:],

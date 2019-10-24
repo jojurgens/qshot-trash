@@ -342,9 +342,6 @@ class SideBar(sidebar.SideBar):
 		BoxLoader emits ``gotData``. This is picked up by ``Box.loadCallback``, which
 		populates the box with the fetched data.
 		"""
-
-		# CALLS:
-
 		# Buncha debug code to untangle this spaghetti
 		if caller=='loadDefaults':
 			# Sidebar._afterSideBarBuild > task.Sidebar._afterSideBarBuild > loadDefaults
@@ -385,8 +382,7 @@ class SideBar(sidebar.SideBar):
 		elif caller not in ('ShowWhatBoxes', '_DebugBox', 'clearSidebarFilters'):
 			qshot.RAISE_HELL('_loadFilterBoxes %s' % caller)
 
-		self._log.info("SideBar.loadFilterBoxes - caller: '%s'" % caller)
-		#print '     # ' + '\n     # '.join(qshot.lib.debug.simple_traceback()[-8:-1])
+		self._log.notice("SideBar.loadFilterBoxes - caller: '%s'" % caller)
 
 		assert forceSavedValues is None
 		forceSavedValues = forceSavedValues or {}
@@ -414,8 +410,6 @@ class SideBar(sidebar.SideBar):
 			                    restoringSettings=restoringSettings)
 		if not tsb_debug.THREADED_LOAD:
 			self._log.notice('Finished TaskFilterBox load in {0:.2f} sec'.format(time.time()-tm))
-			##print('Finished TaskFilterBox load in {0:.2f} sec # 9981'.format(time.time()-tm))
-			##print '-'*100
 
 	def reloadBox(self, code):
 		# Reload individual box. Debug only
