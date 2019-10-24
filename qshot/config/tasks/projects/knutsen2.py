@@ -1,5 +1,5 @@
 """
-To modify the statuses for a step, replace STATUS_ASSET[:] or STATUS_SHOT[:]
+To modify the TASK_STATUS for a step, replace STATUS_ASSET[:] or STATUS_SHOT[:]
 with a custom list of task. Check that it looks okay in Qwshot, then mail the list to Jo
 
 For example
@@ -14,11 +14,8 @@ _ = sdict
 # ------------------------------------------------------------------------------
 
 
-TASK_STATUS  = _()
 PIPELINE_STEPS = _(
     steps = _(Asset    = ('design',
-                          #'sculpt',
-                          #'mockup',
                           'model',
                           'look',
                           'fur',
@@ -34,103 +31,112 @@ PIPELINE_STEPS = _(
                           'anim',
                           'cache_anim',
                           'assetsim',
-                          #'clothsim',
-                          #'hairsim',
                           'vfx',
                           'prep',
-                          #'colkey',
                           'light',
                           'prodlight',
                           'preview',
                           'render',
-                          #'slap',
                           'comp'),
               Sequence = ('layout',
                           'block',
                           'anim',
                           'cache_anim',
                           'assetsim',
-                          #'clothsim',
-                          #'hairsim',
                           'vfx',
                           'prep',
-                          #'colkey',
                           'light',
                           'prodlight',
                           'preview',
                           'render',
-                          #'slap',
                           'comp'),
               ),
-    status = _(Task = TASK_STATUS)
+    status = _(Task = odict())
     )
 
+
 STATUS_ASSET = ['wtg',   # Not Ready
-                'hand',  # Handout
+                #'hand',  # Handout
                 'rdy',   # Ready
-                'urg',   # Ready
+                #'urg',   # Ready
                 'ip',    # In Progress
-                'smhld', # On Hold
+                'wait',  # Wait
+                'resum',  # Resume
                 'view',  # View
                 'rev',   # To Approval
                 'apr',   # Approved
                 'rej',   # Rejected
                 'tchk',  # TeckCheck
-                'tfix',  # TechFix
+                #'tfix',  # TechFix
                 'wish',  # WishList
                 'fin',   # Final
                 #'hld',  # Stopped
-                'omt'    # Omit
+                'omt',   # Omit
+                'hld',   # Stopped
+                #'stop',  # Stop
+                ]
+STATUS_SHOT =  ['wtg',   # Not Ready
+                #'hand',  # Handout
+                'rdy',   # Ready
+                #'urg',   # Ready
+                'ip',    # In Progress
+                'wait',  # Wait
+                'resum',  # Resume
+                'view',  # View
+                'rev',   # To Approval
+                'apr',   # Approved
+                'rej',   # Rejected
+                #'tchk',  # TeckCheck
+                #'tfix',  # TechFix
+                'wish',  # WishList
+                'fin',   # Final
+                'omt',   # Omit
+                'hld',  # On Hold
+                #'stop',  # Stop
                 ]
 
-STATUS_SHOT = ['wtg', # Not Ready
-               'rdy', # Ready
-               'urg', # Ready
-               'ip',  # In Progress
-               'smhld', # Stopped/On Hold
-               'view',# View
-               'rev', # To Approval
-               'apr', # Approved
-               'rej', # Rejected
-               'redo', # Redo
-               'tchk',# TeckCheck
-               'wish',  # WishList
-               'fin', # Final
-               'omt'  # Omit
-               ]
-
-
+TASK_STATUS = PIPELINE_STEPS.status.Task
 for st in PIPELINE_STEPS.steps.Asset:
     TASK_STATUS[st] = STATUS_ASSET[:]
 for st in PIPELINE_STEPS.steps.Shot:
     TASK_STATUS[st] = STATUS_SHOT[:]
 
-for x in ('tchk','tfix'):
-    TASK_STATUS.design.pop(TASK_STATUS.design.index(x))
+##for x in ('tchk','tfix'):
+##    TASK_STATUS.design.pop(TASK_STATUS.design._index(x))
 
-# Add some custom statuses
-statuses = TASK_STATUS
+### Add some custom TASK_STATUS
+##TASK_STATUS = TASK_STATUS
 
-index = statuses['render'].index('view') # index = position in list to insert
-statuses['render'].insert(index, 'pend')
-statuses['render'].insert(index+1, 'started')
-statuses['render'].insert(index+2, 'run')
+TASK_STATUS['model'].insert(1, 'hand') # Handout status on Model
 
-statuses['preview'] = statuses['render'][:]
-statuses['comp'] = statuses['render'][:]
+_index = TASK_STATUS['render'].index('view') # _index = position in list to insert
+TASK_STATUS['render'].insert(_index, 'pend')
+TASK_STATUS['render'].insert(_index+1, 'started')
+TASK_STATUS['render'].insert(_index+2, 'run')
 
-del(statuses)
+TASK_STATUS['preview'] = TASK_STATUS['render'][:]
+TASK_STATUS['comp'] = TASK_STATUS['render'][:]
+
+del _index
 
 
 
 if __name__=='__main__':
-    print 'STATUS_ASSET'
+    print 'Default Asset statuses:'
     print(STATUS_ASSET)
+
+    print 'Default Shot statuses:'
+    print(STATUS_SHOT)
 
     print '\nPIPELINE_STEPS - shot'
     print PIPELINE_STEPS['steps']['Shot']
 
     print '\nPIPELINE_STEPS - asset'
     print PIPELINE_STEPS['steps']['Asset']
+
+    print 'All statuses:'
+    for k, v in TASK_STATUS.items():
+        print('{:<10} {}'.format(k, v))
+
 
 

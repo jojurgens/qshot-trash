@@ -26,8 +26,8 @@ STATUS_NOT_FINAL = STATUS_WAITING + STATUS_WORKING + ['rev']
 
 
 STATUS_GROUPS = {
-    'Not started':  ['wtg', 'rdy', 'smhld','urg'],
-    'Working':      ['ip', 'rej', 'tfix', 'tchk', 'hld',
+    'Not started':  ['wtg', 'rdy', 'smhld','urg', 'stop'],
+    'Working':      ['ip', 'wait', 'rej', 'tfix', 'tchk', 'hld',
                      'pend', 'started', 'run', 'cloud_pend', 'cloud_run',
                      'prv_ip', 'prv_fin'],
     'Approval':     ['view', 'rev'],
@@ -142,7 +142,7 @@ class Statuses(qshot.sdict):
 			self._init()
 		return self.__dict__[key]
 
-	def __contains__(self, key):
+	def __resumains__(self, key):
 		if not self._inited:
 			self._init()
 		return key in self.__dict__
