@@ -89,21 +89,10 @@ def execute_query(querystr, db='pfx'):
 			x['status'] = QUBE_STATUS.get(x['status'], x['status'])
 	return records
 
+def get_latest_job():
+	return qb.jobinfo(limit=1, orderby='id DESC')[0]
 
-def find(*args, **kwargs):
-	if not qb.ENABLE_QUBE:
-		return []
-	agenda, subjobs = kwargs.pop('agenda', None), kwargs.pop('subjobs', None)
-	if agenda or subjobs:
-		jobids = qb.query.jobinfo(basicFields=['id'], *args, **kwargs)
-		if jobids:
-			return qb.query.jobinfo(filters={'id': [j['id'] for j in jobids]},
-			                        agenda=agenda, subjobs=subjobs)
-		else:
-			return []
-	else:
-		return qb.query.jobinfo(*args, **kwargs)
-_qube_find = find
+
 
 # get running agendas - maybe not completely correct?
 ##job_ids=qb.jobinfo(status='running', fields=['id'])
@@ -133,7 +122,7 @@ def jobquery_wait_retry(timeout=10, retry_rate=1, *args, **kwargs):
 	if args:
 		raise qshot.exc.ArgumentError('Only keyword arguments, please')
 	try:
-		return qb.query.jobinfo(**kwargs)
+		return qb.jobinfo2(**kwargs)
 	except Exception as err:
 		print repr(err)
 		i = 0
@@ -141,7 +130,7 @@ def jobquery_wait_retry(timeout=10, retry_rate=1, *args, **kwargs):
 			time.sleep(retry_rate)
 			i += retry_rate
 			try:
-				return qb.query.jobinfo(**kwargs)
+				return qb.jobinfo2(**kwargs)
 			except Exception as err:
 				print repr(err)
 	# Try one last time.

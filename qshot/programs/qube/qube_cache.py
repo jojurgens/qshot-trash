@@ -283,7 +283,7 @@ def run(jobids=None, updatedAfter=None, chunksize=100, **kwargs):
 		      % (dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S'),
 		         len(jobids), round(time.time()-tm, 3), updatedAfter))
 	if not jobids:
-		qube_highest = qdb.execute_query('SELECT id FROM job ORDER BY id DESC LIMIT 1')
+		qube_highest = qdb.get_latest_job()
 		qdb.set_syncpoint(SYNCPOINT_GROUP, start_sync,
 		                  qube_highest[0]['id'], commit=not DRY_RUN)
 		return
