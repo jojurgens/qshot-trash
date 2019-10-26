@@ -1,4 +1,4 @@
-ENABLE_QUBE = False
+ENABLE_QUBE = True
 
 ##from _qb_mock import *
 ##import _qb_mock as qb

@@ -9,7 +9,7 @@ import qshot.loggers2 as _loggers
 LOG = _loggers.getLogger(_loggers.getLogName(__file__))
 
 import qshot.api as api
-from qshot.api.find import find
+from qshot import api
 import qshot.programs.qube._qb
 from qshot.qt import QtGui, QtCore, Qt
 
@@ -154,14 +154,14 @@ def loadMainRenderPage(self, conditions):
 	import qshot.sql.model as m
 
 	if limit:
-		jobfind = find('Renderjob', conditions=conditions,
-		                order_by=[m.Renderjob.id.desc()],
-		                map_entity = False)
+		jobfind = api._gui_find('Renderjob', conditions=conditions,
+		                        order_by=[m.Renderjob.id.desc()],
+		                        map_entity = False)
 		# Fixme: Api should support limit and offset!
 		jobfind._queryset.query = jobfind._queryset.query.limit(limit)
 	else:
-		jobfind = find('Renderjob', conditions=conditions,
-		               map_entity=False)
+		jobfind = api._gui_find('Renderjob', conditions=conditions,
+		                        map_entity=False)
 
 	jobs = jobfind.execute()
 
