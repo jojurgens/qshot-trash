@@ -13,10 +13,10 @@ if __name__=='__main__':
 
 import qshot.programs.qube._qb as qb
 
-if qb.ENABLE_QUBE:
-	QB_TIME_EPOCH_OFFSET = qb.QB_TIME_EPOCH_OFFSET # 946702800
-	from qb.query import (MYSQL_DATE_FMT, QB_EPOCH, qb_jobStatus_id, qb_jobStatus_str,
-	                      qb_hostState_id, qb_hostState_str, qb_tallyOrder_id, qb_tallyOrder_str)
+##if qb.ENABLE_QUBE:
+##	QB_TIME_EPOCH_OFFSET = qb.QB_TIME_EPOCH_OFFSET # 946702800
+##	from qb.query import (MYSQL_DATE_FMT, QB_EPOCH, qb_jobStatus_id, qb_jobStatus_str,
+##	                      qb_hostState_id, qb_hostState_str, qb_tallyOrder_id, qb_tallyOrder_str)
 import MySQLdb
 import MySQLdb.cursors
 import qshot
@@ -67,35 +67,27 @@ def time_to_datetime(job):
 	return timings
 
 
-def execute_query(querystr, db='qube'):
-	"""Execute a database query. Database name is usually 'qube' or 'pfx_dw'"""
+def execute_query(querystr, db='pfx'):
+	"""Execute a database query directly. This will probably be deprecated for security reasons."""
 	if not qb.ENABLE_QUBE:
 		return []
-	dbconfig = qshot.database_config
-	dbconfig.init('qube_db.execute_query') # huh?
-	if hasattr(qb, 'MOCK'):
-		return []
-	try:
-		db = MySQLdb.connect(host   = dbconfig.qube_hostname,
-			                 port   = dbconfig.qube_port,
-			                 user   = dbconfig.qube_user,
-			                 passwd = dbconfig.qube_password,
-			                 db     = db,
-			                 cursorclass = MySQLdb.cursors.DictCursor)
-	except:
-		if qshot.DEV:
-			raise RuntimeError('Could not connect to Qube db')
-		else:
-			return []
-	cursor = db.cursor()
+
+	import psycopg2 as ps
+	import psycopg2.extras as psx
+	connection = ps.connect(user = "qubero",
+	                        password = "ot5eXF751d2Nq9vdrcUa",
+	                        host = "postgresql.qvisten.no",
+	                        port = "50055",
+	                        database = db)
+	cursor = connection.cursor(cursor_factory=psx.DictCursor)
 	cursor.execute(querystr)
-	result = cursor.fetchall()
+	records = cursor.fetchall()
 	cursor.close()
-	result = list(result)
-	for x in result:
+
+	for x in records:
 		if 'status' in x and isinstance(x['status'],(int,long)):
 			x['status'] = QUBE_STATUS.get(x['status'], x['status'])
-	return result
+	return records
 
 
 def find(*args, **kwargs):
