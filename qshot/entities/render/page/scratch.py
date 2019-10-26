@@ -175,17 +175,17 @@ def cleanupResult(jobs, callback=None):
 	# TODO: This should be done by RenderJob api.entity
 	# Fill in some more info about each job from Qube's pfx_dw.job_fact table
 
-	if qshot.debug.qube_queries:
-		try:
-			pfx_jobfacts = get_job_facts(jobs)
-			pfx_jobfacts = dict((x['id'],x) for x in pfx_jobfacts)
-		except MySQLdb.OperationalError:
-			# We don't have access to the Qube database. Are we running this at Qvisten?
-			pfx_jobfacts = {}
-	else:
-		pfx_jobfacts = {}
+	##if qshot.debug.qube_queries:
+	##	try:
+	##		pfx_jobfacts = get_job_facts(jobs)
+	##		pfx_jobfacts = dict((x['id'],x) for x in pfx_jobfacts)
+	##	except MySQLdb.OperationalError:
+	##		# We don't have access to the Qube database. Are we running this at Qvisten?
+	##		pfx_jobfacts = {}
+	##else:
+	##	pfx_jobfacts = {}
 
-	pfx_columns = ['week_complete','week_submit', 'cpu_hours','cpu_avg','work_avg']
+	##pfx_columns = ['week_complete','week_submit', 'cpu_hours','cpu_avg','work_avg']
 	for job in jobs:
 		job['entity_type'] = 'Renderjob'
 
@@ -204,28 +204,28 @@ def cleanupResult(jobs, callback=None):
 		else:
 			job['rendertype_override']=job['rendertype_override']#.capitalize()
 
-		if job['id'] in pfx_jobfacts:
-			for k in pfx_columns:
-				job[str(k)] = pfx_jobfacts[job['id']][k]
-			for k in ('cpu_hours','cpu_avg','work_avg'):
-				if job[k]:
-					job[k] = round(job[k],1)
-
-			if job['week_complete']:
-				if job['timecomplete']:
-					job['week'] = [job['timecomplete'].year, job['week_complete']]
-				else:
-					# Failed on (208433L, 'kutoppen: q019.0_s009.0 - custom_bg v003 (arnold, borja)')
-					job['week'] = [2018, job['week_complete']]
-			elif job['timesubmit']:
-				job['week'] = [job['timesubmit'].year, job['week_submit']]
-			else:
-				job['week'] = [2042, 666]
-		else:
-			job.update({'week': [None, None],
-						'cpu_hours': None,
-						'cpu_avg': None,
-						'work_avg': None})
+		##if job['id'] in pfx_jobfacts:
+		##	for k in pfx_columns:
+		##		job[str(k)] = pfx_jobfacts[job['id']][k]
+		##	for k in ('cpu_hours','cpu_avg','work_avg'):
+		##		if job[k]:
+		##			job[k] = round(job[k],1)
+        ##
+		##	if job['week_complete']:
+		##		if job['timecomplete']:
+		##			job['week'] = [job['timecomplete'].year, job['week_complete']]
+		##		else:
+		##			# Failed on (208433L, 'kutoppen: q019.0_s009.0 - custom_bg v003 (arnold, borja)')
+		##			job['week'] = [2018, job['week_complete']]
+		##	elif job['timesubmit']:
+		##		job['week'] = [job['timesubmit'].year, job['week_submit']]
+		##	else:
+		##		job['week'] = [2042, 666]
+		##else:
+		job.update({'week': [None, None],
+	                'cpu_hours': None,
+	                'cpu_avg': None,
+	                'work_avg': None})
 	if callback:
 		callback(jobs)
 
