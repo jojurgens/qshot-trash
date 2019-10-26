@@ -18,8 +18,7 @@ from qshot import Path
 from qshot.sql.model import Shot, Version, Renderjob, commit
 import qshot.projectpaths.version_path as version_path
 import qshot.programs.qube._qb as qb
-import qshot.programs.qube._qb.query as qb_query
-import qshot.programs.qube.qube_db
+import qshot.programs.qube.qube_db as qdb
 from qshot.programs.qube.resolve import REGEX_SHOT
 
 # Don't save info to events table, it'll just be a shitload of useless records
@@ -156,29 +155,30 @@ def run(updated_after=None):
 	if not isinstance(updated_after, dt.datetime):
 		raise TypeError("'updated_after' must be a datetime instance")
 
-	jobs = qb_query.jobinfo(basicFields=['id','name'],
-	                        updatedAfter=updated_after)
+	jobs = qb.jobinfo2(basicFields=['id','name'],
+	                   updatedAfter=updated_after)
 	print('Found %i updated jobs' % len(jobs))
 
-	shotnames = []
-	for j in jobs:
-		if (any([x in j['name'] for x in ('sabeltann', 'knutsen2', 'knerten5')])
-		    and any([x in j['name'] for x in ('ass','arnold','nuke')])):
-			shotname = re.search(REGEX_SHOT, j['name'])
-			if shotname:
-				shotname = shotname.group()
-				shotnames.append(shotname)
-	shotnames = sorted(set(shotnames))
+	for projectname in ('knutsen2','reven', 'knerten5'):
+		shotnames = []
+		for j in jobs:
+			if (projectname in j['name']
+				and any([x in j['name'] for x in ('ass','arnold','nuke')])):
+				shotname = re.search(REGEX_SHOT, j['name'])
+				if shotname:
+					shotname = shotname.group()
+					shotnames.append(shotname)
+		shotnames = sorted(set(shotnames))
 
-	if shotnames:
-		shots = Shot.find(Shot.projectname=='sabeltann',
-			              Shot.code.in_(shotnames))
-		total = time.time()
-		print('Found %i shots' % len(shots))
-		for shot in shots:
-			connect_shot(shot)
-		print('Connected {0} shots in {1:.2f} seconds'.format(len(shots), time.time()-total))
-		sys.stdout.flush()
+		if shotnames:
+			shots = Shot.find(Shot.projectname==projectname,
+				              Shot.code.in_(shotnames))
+			total = time.time()
+			print('Found %i shots' % len(shots))
+			for shot in shots:
+				connect_shot(shot)
+			print('Connected {0} shots in {1:.2f} seconds'.format(len(shots), time.time()-total))
+			sys.stdout.flush()
 
 	qdb.set_syncpoint(SYNCPOINT_GROUP, next_syncpoint, None)
 

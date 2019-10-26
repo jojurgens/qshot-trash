@@ -45,7 +45,7 @@ PICKLE_COMPLETE_SUBJOB_DATA = False
 CACHEDIR = r's:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_4\qube_db\cache'
 
 import qshot.entities.computer.page.computer_load as computer_load
-HOSTS = computer_load.load()
+HOSTS = computer_load.load(None, qube_only=True)
 HOSTS = dict((x['code'].lower(),x) for x in HOSTS)
 
 

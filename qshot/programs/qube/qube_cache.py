@@ -18,7 +18,7 @@ import datetime as dt
 import argparse
 
 DRY_RUN = False
-SYNCPOINT_GROUP = 'qube_cache-1.0'
+SYNCPOINT_GROUP = 'qube_cache-1.1'
 
 if __name__=='__main__':
 	import _qube_bootstrap
@@ -37,7 +37,7 @@ import qube_db as qdb
 import arnold_info as arnie
 
 
-SAVE_CACHE = True
+SAVE_CACHE = False
 AGENDA = True
 
 
@@ -48,7 +48,7 @@ def cache_job(qube_jobs, count_offset=0, total_count=0):
 	"""
 	tm = time.time()
 	# Fetch any jobs already cached in the renderjob table
-	cached_jobs, cached_jobs_query = _fetch_cached_jobs(qube_jobs)
+	cached_jobs, cached_jobs_query = _fetch_qshot_renderjobs(qube_jobs)
 
 	# Create new jobs in cache
 	new_jobs = _insert_new_jobs_in_cache(qube_jobs, cached_jobs)
@@ -69,8 +69,8 @@ def cache_job(qube_jobs, count_offset=0, total_count=0):
 		print '%i of %i: %s / %s' % (i+count_offset, total_count, qjob['id'], qjob['name'])
 		update_jobcache(qjob, cached_job)
 
-def _fetch_cached_jobs(qube_jobs):
-	""" Fetch any jobs already cached in the renderjob table """
+def _fetch_qshot_renderjobs(qube_jobs):
+	""" Fetch any jobs already cached in Qshot's RenderJob table """
 	ids = [x['id'] for x in qube_jobs]
 	cached_jobs_query = ("SELECT * FROM renderjob WHERE id IN (%s)"
                         % ','.join(map(str,ids)))
@@ -259,7 +259,7 @@ def run(jobids=None, updatedAfter=None, chunksize=100, **kwargs):
 	"""
 	# FixMe: Exact same code for getting jobs in qube_cache and arnold_info
 	# FixMe: Should yield job chunks
-	start_sync = dt.datetime.now()
+	start_sync = dt.datetime.now() # this is set as the new syncpoint in db
 	jobids = jobids[:] if jobids else None
 
 	# First get ids only from qb.query for jobs updated after given data,
@@ -277,22 +277,29 @@ def run(jobids=None, updatedAfter=None, chunksize=100, **kwargs):
 		jobids = qdb.jobquery_wait_retry(basicFields=['id','name', 'lastUpdate'],
 		                                 updatedAfter=updatedAfter, **kwargs) # fixme:make this a generator in qbd
 		#print('\n'.join('{id} {name}'.format(**x) for x in jobids))
-		jobids = sorted(jobids, key=lambda j: j['lastUpdate'])
+		jobids = sorted(jobids, key=lambda j: j['lastupdate'])
 		jobids = [x['id'] for x in jobids if id not in (165977,)]
 		print('qube_cache %s:  %i jobs in %s sec (updated after %s)'
 		      % (dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S'),
 		         len(jobids), round(time.time()-tm, 3), updatedAfter))
+
 	if not jobids:
 		qube_highest = qdb.get_latest_job()
 		qdb.set_syncpoint(SYNCPOINT_GROUP, start_sync,
-		                  qube_highest[0]['id'], commit=not DRY_RUN)
+		                  qube_highest['id'], commit=not DRY_RUN)
 		return
-	# Divide fetched job ids into `chunksize` number of jobs to process at a time
+
+	# Divide fetched job ids into `chunksize` number of jobs to process at a time.
+
+	# We used to only fetch the ids first, then loop through chunks of ids
+	# and get all data here - to not hammer the db too much. But the
+	# basicFields argument is gone in Qube 7, which means we now must get
+	# jobdata twice in order to fetch agendas and subjobs
 	chunks = [jobids[x:x+chunksize] for x in xrange(0, len(jobids), chunksize)]
 
 	count_offset = 0
 	for i, chunk in enumerate(chunks):
-		# Get the actual Qube jobs in this chunk.
+		# Get the Qube jobs in this chunk AGAIN, buit now with agenda and subjobs.
 		tm = time.time()
 		jobs = qb.jobinfo(id=chunk, agenda=True, subjobs=SAVE_CACHE)
 		print('\nQUBE API: %i jobs in %s sec - (chunk %i of %i, %i total)'

@@ -29,7 +29,7 @@ def run():
 
 	# Update job cache and Renderjobs table
 	try:
-		cache.run(updatedAfter=UPDATED_AFTER-dt.timedelta(minutes=2))
+		cache.run()#updatedAfter=UPDATED_AFTER-dt.timedelta(minutes=2))
 		print('Synced with Qube in {0:.2f} seconds'.format(time.time()-tm))
 	except Exception as err:
 		_handle_error('Qube batchscript fail: qube_cache', err)
@@ -53,11 +53,11 @@ def run():
 		except Exception as err:
 			_handle_error('Qube batchscript fail: qube_resolve', err)
 
-	# Let's see if the GODDAMN task script works!
-	try:
-		set_rendertask_status.run()
-	except Exception as err:
-		_handle_error('Qube batchscript fail: set_rendertask_status', err)
+##	# Let's see if the GODDAMN task script works!
+##	try:
+##		set_rendertask_status.run()
+##	except Exception as err:
+##		_handle_error('Qube batchscript fail: set_rendertask_status', err)
 
 	print('\n%s\n%s (%s)\n%s\nFinished in %s seconds.'
           % ('='*50, sys.executable, __file__, dt.datetime.now().strftime('%A %d %b, %H:%M:%S'),

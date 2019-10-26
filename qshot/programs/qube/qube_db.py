@@ -148,7 +148,7 @@ def get_syncpoint(group, scoped_session=False): # 424987L
 	else:
 		stmnt = ("INSERT INTO `activity` (`group`, `code`, `name`, `text`, `created_at`, `updated_at`, `retired`, `project_id`)"
 		         " VALUES ('{0}','sync_point','Qube Sync point', '', '{1}', '{1}', 0, -1)"
-		         ).format(group, (dt.datetime.now()-dt.timedelta(minutes=15)).strftime('%Y-%m-%d %H:%M:%S'))
+		         ).format(group, (dt.datetime.now()-dt.timedelta(days=150)).strftime('%Y-%m-%d %H:%M:%S'))
 		sqh.execute(stmnt)
 		return get_syncpoint(group, scoped_session=scoped_session)
 
