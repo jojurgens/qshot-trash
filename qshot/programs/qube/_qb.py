@@ -1,9 +1,5 @@
 ENABLE_QUBE = True
 
-##from _qb_mock import *
-##import _qb_mock as qb
-##import _qb_mock as query
-
 try:
 	from qb import *
 	import qb
@@ -11,27 +7,17 @@ try:
 except ImportError:
 	import sys as _sys
 	import os as _os
-	if '32 bit' in _sys.version:
-		_sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
-	else:
-		if _os.path.exists(r'C:\Program Files\pfx\qube\api\python'):
-			_sys.path.insert(0, r'C:\Program Files\pfx\qube\api\python')
-		else:
-			_sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
+	_sys.path.insert(0, r'C:\Program Files\pfx\qube\api\python')
 
 	try:
 		from qb import *
 		import qb
-		import _qb_query as qb
-		_sys.path.pop(0)
-		del _os, _sys
 	except ImportError:
-		ENABLE_QUBE = False
 		from _qb_mock import *
 		import _qb_mock as qb
-		import _qb_mock as query
-
-		#QB_TIME_EPOCH_OFFSET = qb.QB_TIME_EPOCH_OFFSET # 946702800
+		ENABLE_QUBE = False
+	_sys.path.pop(0)
+	del _os, _sys
 
 # C:\Program Files\pfx\qube\api\python\qb\__init__.py
 def jobinfo2(agenda=False, subjobs=False, *args, **kwargs):

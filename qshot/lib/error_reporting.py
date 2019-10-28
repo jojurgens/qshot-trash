@@ -342,6 +342,7 @@ def _send_mail(subject='', message='', recipients='',
 	tm = time.time()
 	from gmail import GMail
 	from email.mime.text import MIMEText
+	import qshot
 	from qshot.lib.gmail import GMail, Message
 
 	recipients = recipients or _DEFAULT_RECIPIENTS
@@ -370,7 +371,7 @@ def _send_mail(subject='', message='', recipients='',
 
 def stacktrace(err, stack=None, show_locals=False):
 	"""
-	Big and dirTy old function - this may be deprecated in the future.
+	Big and dirty old function - this may be deprecated in the future.
 
 	Based on ``print_exc_plus()`` -
 	http://code.activestate.com/recipes/52215-get-more-information-from-tracebacks
