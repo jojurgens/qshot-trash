@@ -53,7 +53,7 @@ PROGRAMS = {
                       '-',
                       'Nuke 11', 'NukeX 11', 'Nuke 11 Assist',
                       'Nuke 11 (no scripts/plugins)',
-                      'Nuke Dev',
+                      'Nuke dev',
                       '-',
                       'Nuke Studio',
                       'HieroPlayer'],
@@ -202,9 +202,18 @@ PROGRAMS = {
     'qshot_menuItems': ['Qshot', '-', 'Qshot Debug', '-', 'Qshot Previous Version'],
 
     'qube': {
-        'WranglerView': [qicons.logos.qube, 'sldslklskd'],
-        'ArtistView': [qicons.logos.qube_artistview, 'sldslklskd'],
-        },
+        'WranglerView': {
+            'buttonLabel': 'WranglerView',
+            'icon': qicons.logos.qube,
+            'write_bat': False,
+            'execute': r'C:\Program Files (x86)\pfx\qube\bin\qube.exe'},
+
+        'ArtistView': {
+            'buttonLabel': 'ArtistView',
+            'write_bat': False,
+            'icon': qicons.logos.qube_artistview,
+            'execute': r'C:\Program Files\pfx\qube\qubeArtistView\qubeArtistView.exe'}
+    },
 
     'web': {
         'QWiki':          [qicons.logos.google_blue,

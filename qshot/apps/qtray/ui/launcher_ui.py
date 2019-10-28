@@ -208,6 +208,7 @@ class Ui_MainWindow(object):
 		icon = QtGui.QIcon()
 		icon.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/icons/qvisten/qvistenGreen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		MainWindow.setWindowIcon(icon)
+		MainWindow.setUnifiedTitleAndToolBarOnMac(False)
 
 		self.centralwidget = QtGui.QWidget(MainWindow)
 		self.centralwidget.setMaximumSize(QtCore.QSize(16777215, 16777215))
@@ -772,7 +773,7 @@ class Ui_MainWindow(object):
 
 		self.label_3 = QtGui.QLabel(self.widget_2)
 		self.label_3.setMinimumSize(QtCore.QSize(0, 25))
-		self.label_3.setMaximumSize(QtCore.QSize(16777215, 18))
+		self.label_3.setMaximumSize(QtCore.QSize(16777215, 16777215))
 		self.label_3.setText(_fromUtf8(""))
 		self.label_3.setObjectName(_fromUtf8("label_3"))
 		self.verticalLayout_9.addWidget(self.label_3)
