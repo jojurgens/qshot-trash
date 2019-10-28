@@ -349,7 +349,7 @@ def _send_mail(subject='', message='', recipients='',
 		recipients = ','.join(recipients)
 
 	TM = tm = time.time()
-	gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
+	gmail = GMail('Qshot <%s>' % qshot.config.MAIL[0], qshot.config.MAIL[1])
 	connection = gmail.connect()
 	if print_:
 		print 'Connected to Gmail in %s seconds' % round(time.time()-tm, 3)
@@ -360,7 +360,7 @@ def _send_mail(subject='', message='', recipients='',
 	                  subject = subject,
 	                  text = message,
 	                  html = message,
-	                  sender = 'Qshot <qshotmail@gmail.com>')
+	                  sender = 'Qshot <%s>' % qshot.config.MAIL[0])
 	gmail.send(msg_obj)
 	print 'Sent mail in %s seconds' % round(time.time()-tm, 3)
 	print 'Send mail total: %s seconds' % round(time.time()-TM, 3)
