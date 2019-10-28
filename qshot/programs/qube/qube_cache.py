@@ -37,7 +37,7 @@ import qube_db as qdb
 import arnold_info as arnie
 
 
-SAVE_CACHE = False
+SAVE_CACHE = True
 AGENDA = True
 
 

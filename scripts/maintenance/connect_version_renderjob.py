@@ -4,7 +4,7 @@ import datetime as dt
 import re
 from fnmatch import fnmatch
 
-SYNCPOINT_GROUP = 'connect_version_render-1.0'
+SYNCPOINT_GROUP = 'connect_version_render-1.1'
 
 if __name__=='__main__':
 	import _init
@@ -81,17 +81,24 @@ def connect_shot(shot):
 
 				tm = time.time()
 				# Find corresponding jobs in Qube
-				qjobs = qb.jobinfo(filters={'id': [int(id) for id in job_ids]})
-				if not qjobs:
-					print('Found no Qube jobs with ids', job_ids)
+				if all([id < 400000 for id in job_ids]):
+					job_ids
 					continue
 
-				# Find all jobs with same label (in case users have resubmitted jobs in Qube gui)
-				labels = list(set([j['label'] for j in qjobs]))
-				qjobs_w_label = qb.jobinfo(filters={'label': labels}) # eg 046d0430-2414-11e9-84de-1860247dfd52
+				qjobs = qb.jobinfo(filters={'id': [int(id) for id in job_ids]})
+				if qjobs:
+					# Find all jobs with same label (in case users have resubmitted jobs in Qube gui)
+					labels = list(set([j['label'] for j in qjobs]))
+					qjobs_w_label = qb.jobinfo(filters={'label': labels}) # eg 046d0430-2414-11e9-84de-1860247dfd52
 
-				# Find the corresponding entries in the RenderJob table
-				rjobs = Renderjob.find(Renderjob.id.in_([j['id'] for j in qjobs_w_label]))
+					# Find the corresponding entries in the RenderJob table
+					rjobs = Renderjob.find(Renderjob.id.in_([j['id'] for j in qjobs_w_label]))
+				else:
+					# Jobs have probably been deleted in Qube - cannot search for labels
+					print('Found no Qube jobs with ids', job_ids)
+					rjobs = Renderjob.find(Renderjob.id.in_(job_ids))
+					qjobs_w_label = [{'id': rj.id, 'name': rj.name, 'status': rj.status} for rj in rjobs]
+					labels = []
 
 				msg = [
 					'shot:       %s' % shot,
@@ -159,7 +166,7 @@ def run(updated_after=None):
 	                   updatedAfter=updated_after)
 	print('Found %i updated jobs' % len(jobs))
 
-	for projectname in ('knutsen2','reven', 'knerten5'):
+	for projectname in ('knutsen2', ):
 		shotnames = []
 		for j in jobs:
 			if (projectname in j['name']
@@ -172,7 +179,7 @@ def run(updated_after=None):
 
 		if shotnames:
 			shots = Shot.find(Shot.projectname==projectname,
-				              Shot.code.in_(shotnames))
+			                  Shot.code.in_(shotnames))
 			total = time.time()
 			print('Found %i shots' % len(shots))
 			for shot in shots:

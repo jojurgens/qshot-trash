@@ -15,7 +15,6 @@ import qshot.programs.qube.resolve as qresolve
 import qshot.programs.qube.scripts.set_rendertask_status as set_rendertask_status
 import connect_version_renderjob
 
-
 def _handle_error(message, exception):
 	print('%s - %s' % (message, exception))
 	try:
