@@ -1,3 +1,4 @@
+from __future__ import print_function as _prnt
 import sys
 import os, sys, imp, time
 import datetime as dt
@@ -9,6 +10,35 @@ if __name__=='__main__':
 
 from qshot.sql.model import Movie, or_
 from qshot import api
+import qshot.sql.helpers as sqh
+
+def run(projectname):
+	tm = time.time()
+	steps = prj.get_steps('Shot', playable=True)
+	if 'animatic' in steps:
+		steps.pop(steps.index('animatic'))
+
+	print('='*80)
+	print('Scan %s (%s)' % (prj.code, ', '.join(steps)))
+	api.movie.scan_movies(prj.code, steps, print_=True)
+
+	MOVIES = Movie.query().filter(or_(Movie._info==None,
+		                              Movie._info=='',
+		                              Movie.info_date==None,
+		                              Movie.info_date < Movie.file_date),
+		                          Movie.project_id==prj.id).all()
+
+	api.movie.set_movie_info(MOVIES, clear=True)
+
+	print ('\n{sep}\npython {script} {projectname}\nFinished in {seconds} seconds, {date}'
+               .format(sep= '.'*100,
+                       py_exe = sys.executable,
+                       script = __file__,
+                       projectname = prj.code,
+                       date = dt.datetime.now().strftime('%A %d %b, %H:%M:%S'),
+                       seconds = round(time.time()-tm, 2)))
+
+
 
 if __name__=='__main__':
 	# huh, movie.py broke on Carl's machine if Rollbar enabled
@@ -16,41 +46,12 @@ if __name__=='__main__':
 
 	if len(sys.argv)>1:
 		projectname = sys.argv[1]
-		if len(sys.argv)>2:
-			steps = sys.argv[2].split(',')
-		else:
-			steps = ['layout', 'block', 'anim', 'output_cache', 'render', 'comp']
-
-		api.movie.scan_movies(projectname, steps)
-		MOVIES = Movie.query().filter(or_(Movie._info==None,
-		                                  Movie.info_date==None,
-		                                  Movie.info_date < Movie.file_date),
-	                                Movie.projectname==projectname).all()
+		run(projectname)
 
 	else:
-		#for prj in ('sabeltann', 'knutsen2', 'knerten5'):
-		for prj in ('knerten5',):
-			tm = time.time()
-			if prj=='knerten5':
-				steps = ['shoot', 'track', 'setup', 'block', 'anim', 'output_cache', 'render', 'comp']
-			else:
-				steps = ['layout', 'block', 'anim', 'output_cache', 'render', 'comp']
-			api.movie.scan_movies(prj,  steps)
-
-			MOVIES = Movie.query().filter(or_(Movie._info==None,
-				                              Movie._info=='',
-				                              Movie.info_date==None,
-				                              Movie.info_date < Movie.file_date),
-				                          Movie.projectname.in_(['sabeltann', 'kardemomme_pitch'])).all()
-
-			api.movie.set_movie_info(MOVIES, clear=True)
-
-			print ('\n%s\n%s (%s)\n%s\nFinished in %s seconds. Sleeping for 30 minutes'
-				   % ('='*50, sys.executable, __file__, dt.datetime.now().strftime('%A %d %b, %H:%M:%S'),
-				      round(time.time()-tm, 2)))
-			del MOVIES
-			from qshot.sql.helpers import replace_sessions
-			replace_sessions()
-			import time
-			time.sleep(60*1)
-
+		tm_total = time.time()
+		projects = api.find('Project', status='Active')
+		for prj in projects:
+			run(prj.code)
+			sqh.replace_sessions()
+		print('Updated {} projects in {:.2f} seconds'.format(len(projects), time.time()-tm_total))
