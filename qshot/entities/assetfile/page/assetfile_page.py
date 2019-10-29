@@ -214,7 +214,7 @@ class Page(entity_page.EntityPage):
 		self._internal['initialLoadDone'] = True
 
 	def _on_sidebar_filters_changed(self, caller=''):
-		if self.sidebar and not self.sidebar.isEnabled():
+		if self.sidebar and not self.sidebar.sideBarWidget.isEnabled():
 			return
 		entities = self._loadGalleryPage(self._parentEntities,
 		                                 clear = True,

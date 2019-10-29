@@ -231,21 +231,21 @@ def shot_renamed(project):
 
 	new_records = []
 	for event in events:
-		shot = shots.get(event['entity_id'])
-		if shot['retired']:
+		if event['id'] in activities:
 			continue
+		shot = shots.get(event['entity_id'])
 		if not shot:
 			continue # huh?
+		if shot['retired']:
+			continue
 
 		code = action['code'].format(projectname=project.code,
 		                             code = shot['code'], id=shot['id'])
 		text = action['text'].format(**event)
 
-		if event['id'] in activities:
-			continue
 
 		activity = 	Activity(code,
-		                        name           = action['name'],
+		                    name           = action['name'],
 		                    group          = group,
 		                    event_id       = event['id'],
 		                    created_by_str = event['user'],
@@ -278,7 +278,6 @@ def __version_fix_newest(projectname=''):
 
 	version_columns = ','.join(['id', 'newest'])
 	versions = execute(('SELECT id, newest FROM version WHERE retired=0 %s'
-	                    % (projectstr)))
 	                    % (project_clause)))
 	print('%i VERSIONS' % len(versions))
 
@@ -299,7 +298,7 @@ def __version_fix_newest(projectname=''):
 def version_created(project):
 	"""Extract activities from EventLog"""
 	qshot.sql.events .NO_EVENTS2 = True
-	group = 'version_created'
+	group = 'version_created' # version_created() and version_updated() both use group name 'version_created'. Not quite sure why
 	action = ACTIONS[group]
 
 	project = ProjectCache().get(project)
@@ -370,7 +369,7 @@ def version_updated(project):
 	# fixme: What's date1?
 	# DELETE FROM Activity WHERE  projectname='hakkebakke' AND NAME='Created Version'
 	qshot.sql.events .NO_EVENTS2 = True
-	group = 'version_created'
+	group = 'version_created' # version_created() and version_updated() both use group name 'version_created'. Not quite sure why
 	action = ACTIONS[group]
 
 	project = ProjectCache().get(project)
@@ -388,6 +387,7 @@ def version_updated(project):
 	                                     Activity.group=='version_created')
 	##from qshot.sql.helpers import print_query
 	##print_query(activities)
+	activities = dict((x.version_id, x) for x in activities.all())
 
 	print('version_updated: Found %i versions, %i activities'
 	      % (len(versions), len(activities)))
@@ -773,8 +773,8 @@ class TaskStatus(object):
 		    'event_count': len(events)}
 		return new_activities
 
-
 def asset_published():
+	print('asset_published()')
 	qshot.sql.events.NO_EVENTS2 = True
 	group = 'asset_published'
 

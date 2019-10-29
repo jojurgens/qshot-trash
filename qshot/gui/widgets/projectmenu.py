@@ -22,7 +22,6 @@ _HACK_NAME_OVERRIDES = {
     'solan2': u'Solan & Ludvig 2: Herfra til Flåklypa'}
 SHOW_OLD_PROJECTS = ['elias',
                      'hakkebakke',
-                     'hakkebakke_pilot',
                      'knerten4',
                      'knerten_03',
                      'knutsen',
@@ -37,7 +36,8 @@ SHOW_OLD_PROJECTS = ['elias',
                      'solan',
                      'solan2',
                      'solan3',
-                     'solan3'
+                     'solan3',
+                     'qvisten_archive'
                      ]
 
 class ProjectMenu(QtGui.QMenu):

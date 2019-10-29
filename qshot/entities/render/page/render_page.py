@@ -59,7 +59,7 @@ class Page(entity_page.EntityPage):
 	def reloadGridFromPage(self, *args, **kwargs):
 		if self.GUI.isSubTab():
 			entities = self._parentPage.selectedEntities()
-			if qshot.DEV:
+			if qshot.DEV and hasattr(self, '_currentEntitiesHack'):
 				if sorted([x['code'] for x in self._currentEntitiesHack]) != sorted([x['code'] for x in entities]):
 					qshot.RAISE_HELL('asldjfsdjkfjsdkjfksjdajfksjdf')
 			self.loadSubtab(entities)

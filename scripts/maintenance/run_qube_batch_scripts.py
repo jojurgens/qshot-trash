@@ -24,11 +24,10 @@ def _handle_error(message, exception):
 
 def run():
 	tm = time.time()
-	UPDATED_AFTER = _qube_bootstrap.fuck_this_shit('qshot_qube_batch-1.0', False)
 
 	# Update job cache and Renderjobs table
 	try:
-		cache.run()#updatedAfter=UPDATED_AFTER-dt.timedelta(minutes=2))
+		cache.run()
 		print('Synced with Qube in {0:.2f} seconds'.format(time.time()-tm))
 	except Exception as err:
 		_handle_error('Qube batchscript fail: qube_cache', err)
@@ -63,6 +62,4 @@ def run():
              round(time.time()-tm, 2)))
 
 if __name__=='__main__':
-	while 1:
-		run()
-		time.sleep(60)
+	run()

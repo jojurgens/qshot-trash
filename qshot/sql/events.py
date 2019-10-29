@@ -35,6 +35,8 @@ Maybe use formatted string for text: less space; allows html formatting.
 # Edit 2016-11-30: 8 million
 # Edit 2016-11-30: 8 million
 """
+from __future__ import print_function as _print_function
+
 # 2018-02, Qshot 3 beta 31: Removed a lot of old trash.
 
 import os, time
@@ -431,7 +433,7 @@ def after_commit(session):
 			# 2014-03-30 changed events on remove o2m
 			event.description = event.description \
 				% {'parent': event.PARENT_ENTITY, 'child': event.OLD_CHILD}
-			#print event.description # Apr 29, 2014
+			# print event.description # Apr 29, 2014
 			if not event.ENTITY:
 				# Apr 29, 2014:
 				# Extra trouble with shot.scene = None - but only on Shot side

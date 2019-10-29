@@ -859,5 +859,4 @@ def _commit():
 
 
 if __name__=='__main__':
-	#find_dupe_tasks()
-	update_sequence_summaries('knutsen2')
+	find_dupe_tasks()
