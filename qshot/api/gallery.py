@@ -33,6 +33,7 @@ def _log(level, text, verbosity, start_time=0):
 
 OVERWRITE = True
 LATEST_SHITBANG_VERSION = True
+from qshot.programs.qube._qb import ENABLE_QUBE
 
 
 def __qshot_2_5(): pass
@@ -425,12 +426,15 @@ def _get_thumbnail_source(f, record, filetype, start_time, verbosity):
 
 
 def _extract_qube_data(qube_label, start_time, verbosity):
+	if not ENABLE_QUBE:
+		return {}
 	def DO_EXTRACT(qube_label, start_time, verbosity):
 		#sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_current\qscripts')
+		import qshot.programs.qube._qb as qb
 		import qshot.programs.qube.qube_jobinfo as qq
 		#sys.path.pop(0)
-		jobs = qq.qb.jobinfo(fields=['agenda','subjobs'],
-		                     filters={'label': qube_label, 'kind':'arnold'})
+		jobs = qb.jobinfo2(agenda=True, subjobs=True,
+		                   filters={'label': qube_label, 'kind':'arnold'})
 		if jobs:
 			# Job query requesting for subjob/work details is required to explicitly provide job IDs
 			job = jobs[0]
@@ -453,14 +457,14 @@ def _extract_qube_data(qube_label, start_time, verbosity):
 			qshot.LoggedInUser.set_user(job['user'])
 			return qube_data
 
-	##if 'qshot-dev' in __file__:
-	data = DO_EXTRACT(qube_label, start_time, verbosity)
-	##else:
-	##	try:
-	##		data = DO_EXTRACT(qube_label, start_time, verbosity)
-	##	except Exception as err:
-	##		_log(1, 'Failed to extract Qube info for job '+qube_label, verbosity, start_time)
-	##		_log(1, 'Qube jobinfo Error: ' + repr(err), verbosity, start_time)
+	if 'qshot-dev' in __file__:
+		data = DO_EXTRACT(qube_label, start_time, verbosity)
+	else:
+		try:
+			data = DO_EXTRACT(qube_label, start_time, verbosity)
+		except Exception as err:
+			_log(1, 'Failed to extract Qube info for job '+qube_label, verbosity, start_time)
+			_log(1, 'Qube jobinfo Error: ' + repr(err), verbosity, start_time)
 	return data
 
 
