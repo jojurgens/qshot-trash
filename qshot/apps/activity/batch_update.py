@@ -253,13 +253,13 @@ def shot_renamed(project):
 		                    #created_by_id = event['created_by_id'],
 		                    text           = text)
 		data = _add_shot_data(activity, shot)
-
-		activity.add_to_session()
+		if not DRY_RUN:
+			activity.add_to_session()
 		new_records.append(activity)
 		print('shot_renamed%s: %s (created_at=%s)'% (' (dry run)' if DRY_RUN else '',
 			                                             ac, ac.created_at))
 
-	if new_records:
+	if new_records and not DRY_RUN:
 		Activity.commit()
 	qshot.sql.events .NO_EVENTS2 = False
 	return new_records
@@ -512,12 +512,14 @@ def take_shoot(projectname):
 
 			print('%s %s %s - %s' % (take.code, ac.name, ac.text))
 			if not ac.id:
-				ac.add_to_session()
+				if not DRY_RUN:
+					ac.add_to_session()
 				new_records.append(ac)
 			else:
 				updated_records.append(ac)
 
-	Activity.commit(catch_errors=False)
+	if not DRY_RUN:
+		Activity.commit(catch_errors=False)
 	qshot.sql.events.NO_EVENTS2 = False
 	return new_records, updated_records
 
@@ -567,11 +569,12 @@ def shot_length_changed(project):
 		                        created_at     = event['created_at'])
 		event['activity_created_by'] = 'batch ' + qshot.__version__
 		new_records.append(activity)
-		activity.add_to_session()
+		if not DRY_RUN:
+			activity.add_to_session()
 		print('shot_length_changed: %s - %s %s %s' % (event['created_at'], projectname, event['entity_name'],
 		                                         ACTION['text'].format(**event)))
 
-	if new_records:
+	if new_records and not DRY_RUN:
 		Activity.commit()
 	qshot.sql.events .NO_EVENTS2 = False
 	return new_records
@@ -815,12 +818,14 @@ WHERE  ( `publishevent`.retired != 1 OR `publishevent`.retired IS NULL )
 			             created_by_str = pub['created_by_str'],
 			             created_at     = pub['created_at'],
 			             created_by_id  = pub['created_by_id'])
+
 			activity = 	Activity(**data)
-			activity.add_to_session()
+			if not DRY_RUN:
+				activity.add_to_session()
 			new_records.append(activity)
 			print('%s: %s' % (group, activity))
 
-	if new_records:
+	if new_records and not DRY_RUN:
 		Activity.commit()
 	qshot.sql.events.NO_EVENTS2 = False
 	return new_records
@@ -838,15 +843,14 @@ def main(what):
 	active_projects =  [x.code for x in m.Project.find(m.Project.status=='Active')]
 	#active_projects = ['sabeltann']
 	CONFIG = {
-	    'task_status':         active_projects,
-	    'asset_published':     active_projects,
-	    'shot_created':        active_projects,
-	    'version_created':     active_projects,
-	    'version_updated':     active_projects,
-	    'shot_length_changed': active_projects,
-	    'shot_renamed':        active_projects
+	    'task_status':         active_projects[:],
+	    'asset_published':     active_projects[:],
+	    'shot_created':        active_projects[:],
+	    'version_created':     active_projects[:],
+	    'version_updated':     active_projects[:],
+	    'shot_length_changed': active_projects[:],
+	    'shot_renamed':        active_projects[:]
 	}
-
 	result = dict((k, {}) for k in CONFIG.keys())
 
 	if what==['all'] or 'task_status' in what:
@@ -870,6 +874,7 @@ def main(what):
 		print("\nACTIVITY: task_status total: {:.2f}".format(time.time()-tm_task_status))
 
 	# No more SM activities :-(
+	# ToDo 2020: Fix this for Kardemommeby
 	##if what==['all'] or 'take_shoot' in what:
 	##	for project in CONFIG['take_shoot']:
 	##		tm = time.time()
