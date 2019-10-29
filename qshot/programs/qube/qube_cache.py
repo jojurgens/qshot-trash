@@ -24,7 +24,8 @@ if __name__=='__main__':
 	import _qube_bootstrap
 	#from qshot.lib.support import ErrorLogger
 	#rb = qshot.core.ErrorLogger.rollbar
-
+	import qshot.programs.qube.util as qutil
+	qutil._date_argparse()
 	_qube_bootstrap.qshot_bootstrap()
 	UPDATED_AFTER = _qube_bootstrap.fuck_this_shit(SYNCPOINT_GROUP, DRY_RUN)
 
@@ -41,7 +42,7 @@ SAVE_CACHE = True
 AGENDA = True
 
 
-def cache_job(qube_jobs, count_offset=0, total_count=0):
+def cache_job(qube_jobs, count_offset=0, total_count=0, print_all=True):
 	"""
 	Create new jobs in cache, then run ``update_jobcache() on given jobs
 	(both new and existing entries)``
@@ -65,9 +66,9 @@ def cache_job(qube_jobs, count_offset=0, total_count=0):
 		##	print '\n%i/%i - %i/%s' % (i+1,len(qube_jobs), qjob['id'],qjob['name'])
 		# Sync cachedjob data to qubejob
 		cached_job = cached_jobs[qjob['id']] # failed 2019-01-07
-
-		print '%i of %i: %s / %s' % (i+count_offset, total_count, qjob['id'], qjob['name'])
-		update_jobcache(qjob, cached_job)
+		if print_all:
+			print '%i of %i: %s / %s' % (i+count_offset, total_count, qjob['id'], qjob['name'])
+		update_jobcache(qjob, cached_job, not print_all)
 
 def _fetch_qshot_renderjobs(qube_jobs):
 	""" Fetch any jobs already cached in Qshot's RenderJob table """
@@ -94,7 +95,7 @@ def _insert_new_jobs_in_cache(qube_jobs, cached_jobs):
 			new_jobs = True
 	return new_jobs
 
-def update_jobcache(qjob, cjob):
+def update_jobcache(qjob, cjob, print_jobname=False):
 	"""
 	* Convert Qube timestamps to datetime (should use both)
 	* Update tally columns - running, complete, waiting etc
@@ -124,39 +125,44 @@ def update_jobcache(qjob, cjob):
 		setvalue(timing, cjob, k)
 
 	# Update tally columns - running, complete, waiting etc
-	_update_tally(qjob, cjob)
-	setvalue(qjob, cjob, 'status')
-	setvalue(qjob, cjob, 'lastupdate')
+	_update_tally(qjob, cjob, print_jobname=print_jobname)
+	setvalue(qjob, cjob, 'status', print_jobname=print_jobname)
+	setvalue(qjob, cjob, 'lastupdate', print_jobname=print_jobname)
 
 	if SAVE_CACHE:
 		pickle_job(qjob)
 
 	# Get Arnold info
 	if 'arnold' in qjob['name']:
-		_extract_agenda_info(qjob, cjob)
+		_extract_agenda_info(qjob, cjob, print_jobname)
 
-def _extract_agenda_info(qjob, cjob):
+def _extract_agenda_info(qjob, cjob, print_jobname=False):
 	# read each agenda entry on job and extract a few things from the log highlights
 	arninfo = arnie.extract_arnold_info_from_agenda(qjob)
+	jobname = ('%i/%s: ' % (qjob['id'], qjob['name'])) if print_jobname else ''
 	if arninfo:
 		if cjob['peak'] != arninfo['highest_peak'] and arninfo['highest_peak'] not in (None,-1, 0):
 			statement = (("UPDATE renderjob SET peak={highest_peak}"
 		                  " WHERE id={id};").format(**arninfo))
-			print(('    Change peak on job {id} from {old_peak} to {highest_peak}')
-		          .format(old_peak=cjob['peak'], old_cpu=cjob['cpu_use'], **arninfo))
+			print(('    {jobname}Change peak on job {id} from {old_peak} to {highest_peak}')
+		          .format(jobname=jobname,
+			              old_peak=cjob['peak'],
+			              old_cpu=cjob['cpu_use'], **arninfo))
 			if not DRY_RUN:
 				sqh.execute(statement)
 
 		if cjob['cpu_use']!=arninfo['highest_cpu_use'] and arninfo['highest_cpu_use'] not in (None,-1, 0):
 			statement = (("UPDATE renderjob SET cpu_use={highest_cpu_use}"
 		                  " WHERE id={id};").format(**arninfo))
-			print(('    Change cpu_use on job {id} from {old_cpu} to {highest_cpu_use}: ')
-		          .format(old_peak=cjob['peak'], old_cpu=cjob['cpu_use'], **arninfo))
+			print(('    {jobname}Change cpu_use on job {id} from {old_cpu} to {highest_cpu_use}: ')
+		          .format(jobname=jobname,
+			              old_peak=cjob['peak'],
+			              old_cpu=cjob['cpu_use'], **arninfo))
 			if not DRY_RUN:
 				sqh.execute(statement)
 
 
-def setvalue(qjob, cjob, k, qube_column='', cache_column=''):
+def setvalue(qjob, cjob, k, qube_column='', cache_column='', print_jobname=False):
 	qk = qube_column or k
 	ck = cache_column or k
 	old_value, new_value = cjob[ck], qjob[qk]
@@ -170,10 +176,15 @@ def setvalue(qjob, cjob, k, qube_column='', cache_column=''):
 		now = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 		statement = (("UPDATE renderjob SET %s='%s', updated_at='%s'"
 			          " WHERE id=%i;") % (ck, new_value, now, cjob['id']))
-		print ('    Change `{ck}` from {old} to {new} on job {jobid}'
-		       .format(ck=ck, old=old_value, new=new_value, jobid=cjob['id']))
+
+		jobname = ('%i/%s: ' % (qjob['id'], qjob['name'])) if print_jobname else ''
+		print ('    {jobname}Change `{ck}` from {old} to {new}'
+		       .format(jobname=jobname,
+		               ck=ck, old=old_value, new=new_value))
+
 		if not DRY_RUN:
 			sqh.execute(statement)
+
 		cjob['CHANGED'].append([ck, old_value, new_value])
 		return [ck, old_value, new_value]
 	return []
@@ -212,7 +223,7 @@ def pickle_job(qbjob):
 		cache.write(jobdata, pickle=True)
 
 
-def _update_tally(qjob, cjob):
+def _update_tally(qjob, cjob, print_jobname=False):
 	"""Update tally columns - failed, running, complete, waiting, fucked, killed, pending, blocked"""
 	tally = dict((k,0) for k in ['failed', 'running', 'complete', 'waiting',
 	                             'fucked', 'killed', 'pending', 'blocked'])
@@ -246,12 +257,16 @@ def _update_tally(qjob, cjob):
 			statement = (("UPDATE renderjob SET %s='%s', dirty=1"
 					      " WHERE id=%i;") % (k , tally[k], qjob['id']))
 			if not DRY_RUN:
-				sqh.execute(statement) #
-			print ('    Change `{k}` from {old} to {new} on job {jobid}'
-			       .format(k=k, old=cjob[k], new=tally[k], jobid=qjob['id']))#, jobname=qjob['name']))
+				sqh.execute(statement)
+
+			jobname = ('%i/%s: ' % (qjob['id'], qjob['name'])) if print_jobname else ''
+			print ('    {jobname}Change `{k}` from {old} to {new} on job'
+			       .format(jobname = jobname,
+			               k=k, old=cjob[k], new=tally[k]))
 
 
-def run(jobids=None, updatedAfter=None, chunksize=100, **kwargs):
+def run(jobids=None, updatedAfter=None, chunksize=100,
+        print_all=True, set_syncpoint=True, **kwargs):
 	"""
 	Save various info about Qube jobs in Qshot's RenderJob table.
 	Either pass list of jobs/job ids, or use ``updatedAfter`` to specify a
@@ -283,7 +298,7 @@ def run(jobids=None, updatedAfter=None, chunksize=100, **kwargs):
 		      % (dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S'),
 		         len(jobids), round(time.time()-tm, 3), updatedAfter))
 
-	if not jobids:
+	if not jobids and set_syncpoint:
 		qube_highest = qdb.get_latest_job()
 		qdb.set_syncpoint(SYNCPOINT_GROUP, start_sync,
 		                  qube_highest['id'], commit=not DRY_RUN)
@@ -308,18 +323,26 @@ def run(jobids=None, updatedAfter=None, chunksize=100, **kwargs):
 		# Update relevant columns in cache. On any job that is changed, dirty is
 		# set to 1 in the cache table, so that we'll know they need more processing
 		# by whichever script does whatever
-		cache_job(jobs, count_offset=count_offset, total_count=len(jobids)) # [j['name'] for j in jobs]
+		cache_job(jobs, count_offset=count_offset, total_count=len(jobids),
+		          print_all=print_all) # [j['name'] for j in jobs]
 		count_offset += len(jobs)
-		qdb.set_syncpoint(SYNCPOINT_GROUP, start_sync,
-		                  chunk[-1], commit=not DRY_RUN)
+		if set_syncpoint:
+			qdb.set_syncpoint(SYNCPOINT_GROUP, start_sync,
+				              chunk[-1], commit=not DRY_RUN)
 main = run
 
 if __name__=='__main__':
+	ARGS = qutil._date_argparse()
+
 	if qshot.DEV:
-		main(updatedAfter=UPDATED_AFTER)
+		main(updatedAfter = UPDATED_AFTER,
+		     print_all = ARGS.print_all,
+		     set_syncpoint = ARGS.set_syncpoint)
 	else:
 		try:
-			main(updatedAfter=UPDATED_AFTER)
+			main(updatedAfter = UPDATED_AFTER,
+		     print_all = ARGS.print_all,
+		     set_syncpoint = ARGS.set_syncpoint)
 		except Exception as err:
 			print(repr(err))
 			from qshot.lib.error_reporting import send_error_mail
