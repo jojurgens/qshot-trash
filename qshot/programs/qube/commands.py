@@ -1,5 +1,5 @@
 import time
-import qshot.programs.qube._qube as qb
+import qshot.programs.qube._qb as qb
 from qshot import Path
 
 

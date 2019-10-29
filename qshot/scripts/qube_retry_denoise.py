@@ -1,7 +1,7 @@
 import sys, time
 import datetime as dt
 
-import qshot.programs.qube._qube as qb
+import qshot.programs.qube._qb as qb
 
 def JobRetryTasksInState(selectedJobids, stateFilters):
 	# checks

@@ -47,7 +47,7 @@ def play(ids, widget=None):
 	#jobinfo = render_reader.get_jobinfo(jobinfo)
 	exists = []
 	missing = []
-	import qshot.programs.qube._qube as qb
+	import qshot.programs.qube._qb as qb
 	jobs = qb.jobinfo(id=ids[:10], fields=['agenda'])
 
 	for job in jobs:

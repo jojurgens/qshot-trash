@@ -14,7 +14,7 @@ import qshot
 from qshot import Path
 import qshot.programs.qube.qube_db as qdb
 import qshot.programs.qube.qube_jobinfo as qbinfo
-import qshot.programs.qube._qube as qb
+import qshot.programs.qube._qb as qb
 from qshot.programs.qube._qube import query as qb_query
 import qshot.sql.helpers as sqh
 from qshot.sql.session import SESSION

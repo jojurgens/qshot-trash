@@ -17,7 +17,7 @@ if completed != 0:
 print jobs[0]['name'], agenda['host'], str(started), str(completed)
 """
 
-import qshot.programs.qube._qube as qb
+import qshot.programs.qube._qb as qb
 import qshot.programs.qube.arnold_info as arninf
 import qshot.programs.qube.resolve as qbresolve
 ##import qb

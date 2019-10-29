@@ -11,7 +11,7 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 # ------------------------------------------------------------------------------
 
-import qshot.programs.qube._qube as qb
+import qshot.programs.qube._qb as qb
 import qshot.programs.qube.qube_db as qdb
 from qshot.lib.prettytable import PrettyTable
 import qshot.sql.helpers as sqh
