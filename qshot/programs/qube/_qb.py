@@ -41,7 +41,7 @@ def jobinfo2(agenda=False, subjobs=False, *args, **kwargs):
 	kwargs.pop('basicFields', None)
 
 	jobs = jobinfo(**kwargs)
-	if agenda or subjobs:
+	if jobs and (agenda or subjobs):
 		jobs = jobinfo(filters={'id': [j['id'] for j in jobs]},
 		               agenda=agenda, subjobs=subjobs)
 	return jobs

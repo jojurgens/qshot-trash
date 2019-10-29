@@ -1,3 +1,4 @@
+
 # -*- coding: utf-8-*-
 _rvlink = """
 <br>
@@ -70,7 +71,7 @@ NOTE_TEMPLATE = u"""
 <br>
 <div class="donotreply" style="color:rgb(150,150,150); font-size:small">
   When replying, make sure the original author of the note is included.
-  Replies will not be added to Qshot.
+  Replies will NOT be added to Qshot.
   <br><br>
   To quickly locate the original note in Qshot, copy the Note Id above and
   paste it in the search field in the Note page.</div>

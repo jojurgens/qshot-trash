@@ -227,8 +227,10 @@ STATUS_CONFIG = [
     ['ign',        'Ignore',              'qicons.shotgun.omt'],
 
     ['hld',        'On Hold',             'qicons.qshot.paused'], # hld & smhld are the same!
-    ['hld2',        'On Hold',             'qicons.qshot.paused'], # hld & smhld are the same!
+    ['hld2',       'On Hold',             'qicons.qshot.paused'], # hld & smhld are the same!
+    ['paused',     'On Hold',             'qicons.qshot.paused'], # hld & smhld are the same!
     ['smhld',      'On Hold',             'qicons.shotgun.hld'], # hld & smhld are the same!
+
     ['stop',       'Stopped',             'qicons.qshot.stop'],
 
     ['vwd',        'Viewed',              'qicons.qshot.green_check12'],

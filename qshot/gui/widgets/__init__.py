@@ -153,7 +153,7 @@ class EntityCombo(_QtGui.QComboBox): # used in 2.6
 			if value in data_by_name:
 				_qth.setComboValue(self, data_by_name[value], blockSignals)
 				return
-		raise ValueError(value)
+		_qshot.RAISE_HELL("Failed to set value: %s on '%s' (%s)" % (value, self, self.objectName()))
 
 
 class EntityCombo2(EntityCombo): # used in 2.6

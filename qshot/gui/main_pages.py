@@ -583,8 +583,8 @@ class PageSet(QtGui.QTabWidget):
 		            QtGui.QMessageBox.Yes)
 		if reply==QtGui.QMessageBox.Yes:
 			self.removeTab(idx)
-			self._tabs.pop(idx)
 			print('Delete tab %i (%s) ' % (idx, self._tabs[idx]['title']))
+			self._tabs.pop(idx)
 
 	def _setStyleSheet(self):
 		import qshot.config._stupid_gui_config

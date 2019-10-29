@@ -181,7 +181,7 @@ if __name__=='__main__':
 	spb = get_syncpoint('syncpoint')
 
 	name = '%elias: Houdini_sim q023.0_s013.0%'
-	jobs = execute_query(("SELECT * FROM job WHERE name LIKE '{name}'"
+	jobs = execute_query(("SELECT * FROM qube.job WHERE name LIKE '{name}'"
 	                      " AND status NOT IN (16,32,48)").format(name=name))
 	if jobs:
 		text = ['q023.0_s013.0: %i Houdini sim job(s) are currently queued or running in Qube:' % len(jobs)]
