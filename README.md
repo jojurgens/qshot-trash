@@ -6,6 +6,29 @@ The pipeline that ate Tokyo
 3.0 beta 50
 =====================
 
+**Fixes - September/October 2019**
+
+* Just hide grid card view button - html templates are total shit
+* Close database connections when shutting down Qshot (just to be on the safe side)
+* Set SpiceWork.current_user as Computer.primary_owner_name
+* KNUTSEN: Added Redo status to all shot steps. Removed hairSim and ColKey steps. Added Qube statuses to Comp step
+* QLaunch - use studio/qstart for starting Nuke
+* Fixed setting image status/task status from Gallery viewer panel
+* Show Computer page in main Qshot gui. Added Computer SideBar, tweak loading, filter support
+* Use correct framerate when running Rv jobs locally
+* Avoid KeyError when thumbnail entry has no filmstrip data
+* Don't mess with sys.path in Nuke
+* Added Reven Tripletex command; removed Sabeltann
+* Fix BAD 'Search for New Versions' bug. Suddenly QFile02 started returning files in none-alphabetical order!
+* Replaced cache/cloth checkboxes w assetsim in Submit Cache dialog
+* Fixed double submit cache bug
+* Added qshot.report_message(), report_exception()
+* Set defaults in Jupyter import_editorial_01.ipynb to Knutsen (helping Otto)
+* Bloody annoying database connections
+
+
+**September 2019**
+
 * ClearFilters button
 * Candidate page fixes - finally works in Qshot 3.0
 * Added User form - based on Candidate form
@@ -419,88 +442,6 @@ The pipeline that ate Tokyo
   - Use path_root for realz when resolving version paths (downported from 3.0)
   - Carl fixed candidate script
   - Try not to die when creating filmstrip and version has just one frame
-
-
-
-March 13, 2019
-* Make WishList a default status on all projects
-* Downported fixes from dev:
-  - version_comp_output BooleanConfig
-  - Gallery - self.toolBar.getGalleryToolbarFilters()
-  - Gallery loader - don't die if no conditions
-  - Shot toolbar: Fixed open_dir_command
-  - Page._after_page_selected() no silly setUrl argument
-  - SubTabs: Try/except self.signal_subTabSelectionChanged.emit
-  - Fixed indentation error in lib.debug.wing()
-  - Added setLevel() methods to FakeLogger
-  - submit_qube use UNC path (\\qfile02\pipeline\pipeline\qscripts\studio\studio_1.0\studio)* Hide StepCombo on Seq page
-* Mega update `copyData`, with dialog (merged from Master/2.7.7)
-* Combine and use TaskFilters constant in box configs, and when getting filters
-* `Page.addImage()` - use parent page selection when dropping on subtab
-* Clean Task SideBar loading, applying prefs/bookmarks
-* Cleaned Task SideBar loading
-* Fixed auto-setting task filterbox height
-* Fixed `selectRowsById`
-* Fixed loading Shot Details form
-* Getting users by step is sloooow
-* Secret arg to SubTab loadPanel()
-* Qtray
-  - Save/restore QLaunch settings
-  - Added Maya Beta button (uses studio-dev)
-  - qstart - use new system
-
-**API**
-* Started system fr processing events with plugins
-* Deleted *api.activity*
-* Cleanup Activity batch_update - gonna make cron tasks
-* Started send_publish_mail.py
-* Fixed filtering versions by shots/tasks
-* Getting users by step is sloooow
-* qshot.config.gui
-* Cleanup qshot.config.debug2/beta
-
-**PATHS**
-* Fixed `version['path_proxy']` error that killed Rv playback
-* 5 digit padding on frame numbers
-
-**QUBE**
-* Use LAST qube_cache activity to get sync point (previous one got locked in db)
-* Mega update Qube agenda statistics extractor genie
-
-**REFACTOR**
-
-* App code cleanup
-  - Split application.App/Gui
-  - Deleted old App methods.
-    dbconfig, `__saveSettings`, `__restoreSettings`, `gui.register_app`,
-    `gui.register_widget`, `gui.qapplication`, `gui.build_reload_button`/`wing_button`,
-    `App.exec_()`
-  - Moved *core/base_application.py* > *ms_project_sync/app_base.py*
-* Renamed stuff
-  - `FILTERS_CHANGED` > `filtersChanged`
-  - ToolBar methods - `add_items_first` > `_addToolBarItemsFirst`,
-  `add_items` > `_addToolBarItems`, `add_last` > `_addLastItems` (find usages helpers)
-  - Renamed classes
-* Deleted stuff
-  - Removed trash from *qshot/lib* scripts
-  - Deleted *lib/_qscripts_config.py, _qrender_config.py, _error_handling_test.py*
-  - Extracted method getter to separate method
-  - mdkir, mkfile etc unit tests
-  - Improve/test path2str
-  - *lib/error_handling.py*
-** Debugging**
-  - Cleanup `CatchErrorContext`
-  - Added `DEBUG2` log level
-  - Make Rollbar work when running *qshot_main.pyw*
-  - core.support.DebugHelpers
-  - Cleaning `SecToStr`/`TimeString` (Struggling with microseconds)
-  - Cleanup `CatchErrorContext`
-
-**Misc**
-* Added `colkey` step
-* Kongsberg thumbnail hack
-* Versions/Rv/Qube
-  - Removed QFile02 playback hack
 * Bugfixes all over the place
 * Projectpaths improvements
 * Cleaned and improved Qube scripts, Qube job caching, Render page

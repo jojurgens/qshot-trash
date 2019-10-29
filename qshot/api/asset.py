@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-__all__ = ['AssetInfo', 'batch_create', 'create_asset']
+__all__ = ['AssetInfo',  'create_asset']
 
 import time
 import qshot
@@ -57,7 +57,7 @@ def create_asset(code, type='',
 
 	if not code:
 		raise ValueError('Code field is empty')
-	project = _base.resolve('Project', project)
+	project = _base.resolve('Project', project, precommit=qshot.constants.precommit_false)
 
 	if assert_unique:
 		if not project or project.id is None:
@@ -80,10 +80,6 @@ def create_asset(code, type='',
 		cache.AssetCache.clear()
 		AssetInfo.clear()
 	return ENTITY
-
-def create(*args, **kwargs):
-	qshot.RAISE_HELL('renamed function create')
-	return find_galleryitems(*args, **kwargs)
 
 
 class AssetInfo(object):

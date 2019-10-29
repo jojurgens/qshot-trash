@@ -65,7 +65,12 @@ class JobInfoWidget(QtGui.QWidget):
 		if qshot.debug.qube_queries:
 			job = (parentPageData[0] if isinstance(parentPageData, list)
 			       else parentPageData)
+
 			self.jobinfo = render_reader.get_jobinfo(job['id'])
+			if not self.jobinfo:
+				self.ui.webView.setHtml('')
+				return
+
 			html = self.jobinfo['html']
 
 			if job['rendertype'].lower().strip()=='ass':

@@ -25,10 +25,17 @@ def main():
 			old, new = getattr(db_cmp, k), spice_cmp[k]
 			if old != new\
 			   and not (old,new)==('',None):
-				if k != 'last_boot_up_time':
-					qshot.PRINT('%s %s: %s > %s' % (code, k, old, new),
-					            '%s %s: ? > ?' % (code, k))
+				#if k != 'last_boot_up_time':
+				qshot.PRINT('%s %s: %s > %s' % (code, k, old, new),
+				            '%s %s: ? > ?' % (code, k))
 				setattr(db_cmp, k, spice_cmp[k])
+
+		if spice_cmp['current_user']:
+			print('primary_owner_name =',  spice_cmp['current_user'].replace('QVISTEN\\',''))
+			db_cmp.primary_owner_name = spice_cmp['current_user'].replace('QVISTEN\\','')
+		else:
+			db_cmp.primary_owner_name = 'None'
+
 		db_cmp.spiceworks_id = spice_cmp.id
 		#if code in PRODUCTION_MACHINES:
 		#	db_cmp.production = True

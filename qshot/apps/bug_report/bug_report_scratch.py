@@ -209,7 +209,7 @@ class SendMailThread(NoCrashThread):
 			              text = self.text,
 			              html = self.text,
 			              attachments = self.attachments,
-			              sender = 'Qshot <qshotmail@gmail.com>')
+			              sender = 'Qshot <%s>' % qshot.config.MAIL[0])
 		self.connection.send(message)
 		self.done = True
 		print 'Sent mail in %s seconds' % round(time.time()-tm, 3)
@@ -231,7 +231,7 @@ class ConnectToGmailThread(NoCrashThread):
 
 def _connectToGmail():
 	from qshot.lib.gmail import GMail, Message
-	gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
+	gmail = GMail('Qshot <%s>' % qshot.config.MAIL[0], qshot.config.MAIL[1])
 	gmail.connect()
 	return gmail
 

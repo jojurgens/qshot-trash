@@ -143,7 +143,7 @@ def run(csvpath, updated_after=None, job_ids=None, days=None, chunksize=1000):
 		elif updated_after:
 			import util
 			updated_after = util.interpret_date_argument(updated_after)
-		job_ids = qb_query.jobinfo(basicFields=['id','name'],
+		job_ids = qb.jobinfo2(basicFields=['id','name'],
 	                              updatedAfter=updated_after)
 		job_ids = [job['id'] for job in job_ids
 		           if '(arnold' in job['name']

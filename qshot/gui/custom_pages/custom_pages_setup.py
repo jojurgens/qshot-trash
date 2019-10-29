@@ -17,6 +17,8 @@ class CustomPagesMenu(QtGui.QMenu):
 	                   lambda: self._setPageHack('Candidate', None))
 		qth.makeAction(self, 'Custom Columns',
 	                   lambda: self._setPageHack('ColumnSchema', None))
+		qth.makeAction(self, 'Computers',
+	                   lambda: self._setPageHack('Computer', None))
 		self.addSeparator()
 
 		qth.makeAction(self, 'Qvisten Assets',

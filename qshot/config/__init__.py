@@ -6,6 +6,10 @@ from projects import default_projects
 from qshot.config._stupid_gui_config import look
 ##import qshot.qt.style.stylesheet.dark as style
 
+
+MAIL = ['qshotmail@gmail.com', 'Qvisten123']
+#MAIL = ['qshotmegamailreporterwoohoo@gmail.com', 'Qvisten123']
+
 SYMLINK = 'C:/qvisten/'
 TAKES_IN_SHOTDIR = True
 

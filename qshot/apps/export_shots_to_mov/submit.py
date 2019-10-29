@@ -68,8 +68,9 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 	command_string = command_string.replace("<<<COMMAND_END>>>\'", "'.format(**FLAGS)")
 	text = (tpl.BATCH_TEMPLATE_QUBE.replace('<<<BATCH_COMMANDS>>>', command_string)
 	                               .replace('<<<QSHOT_VERSION>>>', qshot.__version__)
-                                   .replace('THIS_FILE', __file__.replace('.pyc', '.py')))
-
+                                   .replace('THIS_FILE', __file__.replace('.pyc', '.py'))
+	                               .replace('<<<RV_OUTFPS>>>', str(entry.get('fps', qshot.constants.FPS_DEFAULT)))
+	                               )
 	batchfile.write(text)
 
 	if execute_local:
@@ -132,6 +133,7 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 		return batchfile, None
 
 if __name__=='__main__':
+	qb.genchunks(1, '1-5')
 	entries = [{'command': '"{RVIO}" '+ qshot.STORAGE+'\\animando\\rv\\rv_jo\\2018-10-17\\00\\e07e0b1e-d191-11e8-991d-1860247dfd52.rv {CODEC} {OUTPARAMS} {OUTGAMMA} {QUALITY} {OUTFPS} -rthreads 6   -v  -o "\\\\qfile02.qvisten.no\\pipeline\\pipeline\\test_projects\\qshot_test_project\\dailies\\2018-10-16\\q046.0_s001.0_render.mov"<<<COMMAND_END>>>',
 	            'delete_existing': False,
 	            'movie': 'S:/pipeline/test_projects/qshot_test_project/dailies/2018-10-16/q046.0_s001.0_render.mov',
@@ -149,3 +151,5 @@ if __name__=='__main__':
 	            'version_code': u'q046.0_s002.0_render_main-v006',
 	            'version_id': 92470L},]
 	submit_batch_command('create', 'hakkebakke', qube=False, entries=entries)
+
+	# C:\qvisten_pipeline\programfiles\rv\src\python\sgtk\bundle_cache\manual\tk-core\v1.0.33\python;c:\qvisten_pipeline\qshot-dev;S:\pipeline\qscripts\studio\studio-dev

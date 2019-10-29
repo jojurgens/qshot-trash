@@ -19,21 +19,21 @@ DRY_RUN = False
 def check_deleted(dry_run=DRY_RUN):
 	"""Set status_override to 'deleted' on cache records that can no longer be found by Qube's api"""
 	tm = time.time()
-	for projectname in ('sabeltann','knutsen2'):
-		querystr = ("SELECT id,name,status,waiting,running,fucked,complete,timesubmit FROM renderjob"
-		            " WHERE status_override='' AND status IN ('blocked','pending','running')"
-		            " AND id>210000 AND name LIKE '%{}%' ORDER BY id").format(projectname)
+	for projectname in ('reven', 'knutsen2', 'kutoppen2', 'knertten5'):
+		querystr = ("SELECT id, name, status, waiting, running, fucked, complete, timesubmit FROM renderjob"
+		            " WHERE status_override='' AND status IN ('blocked', 'pending', 'running')"
+		            " AND id>400000 AND name LIKE '%{}%' ORDER BY id").format(projectname)
 		jobs = sqh.execute(querystr)
-		date_columns = ('timesubmit','timestart','timecomplete')
+		date_columns = ('timesubmit', 'timestart', 'timecomplete')
 		for i, job in enumerate(jobs):
-			qjob = qdb.execute_query('SELECT * FROM job WHERE id=%i' % job['id'])
+			qjob = qdb.execute_query('SELECT id, name, status FROM qube.job WHERE id=%i' % job['id'])
 			if not qjob:
 				print '%s: %i of %i - %s (%i)' % (projectname, i+1, len(jobs), job['name'], job['id'])
 				if 'qshot' in job['name']:
 					statement = "UPDATE renderjob SET status_override='deleted' WHERE id=%i" % job['id']
-				elif job['complete'] and not any([job['waiting'],job['running'],job['fucked']]):
+				elif job['complete'] and not any([job['waiting'], job['running'], job['fucked']]):
 					statement = "UPDATE renderjob SET status_override='complete' WHERE id=%i" % job['id']
-				elif job['waiting'] and not any([job['complete'],job['running'],job['fucked']]):
+				elif job['waiting'] and not any([job['complete'], job['running'], job['fucked']]):
 					statement = "UPDATE renderjob SET status_override='deleted' WHERE id=%i" % job['id']
 				elif not job['complete'] and job['fucked']:
 					statement = "UPDATE renderjob SET status_override='killed' WHERE id=%i" % job['id']

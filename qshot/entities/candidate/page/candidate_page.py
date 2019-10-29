@@ -106,6 +106,7 @@ class Page(entity_page.EntityPage):
 
 	def load(self, filters=None, clear=True, force=False, inject=None,
 	         maintain_selection=True, caller='EntityPage', **kwargs):
+		qshot.RAISE_HELL('candidate.Page.load')
 		if getattr(self, 'PW_FAIL', False):
 			return
 		args = locals().copy(); del(args['self'])
@@ -114,6 +115,7 @@ class Page(entity_page.EntityPage):
 
 
 	def get_filters(self, caller='?'):
+		qshot.RAISE_HELL('candidate.Page.get_filters')
 		filters = {
 		    'search_text': "self.toolBar.fil.text()",
 ##		    ##'active': self.toolBar.flt_active_only.isChecked(),

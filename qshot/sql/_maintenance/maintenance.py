@@ -616,7 +616,7 @@ def note_set_links(projectname='', skip_projects=None,
 			# todo: check if task is already linked
 			# assumes one task per step
 			if print_:
-				print(' '.join((link_type, n.step, 'shots:', n.shots, 'assets:', n.assets)))
+				print(' '.join((link_type, n.step, 'shots:', str(n.shots), 'assets:', str(n.assets))))
 			if n.shots or n.assets:
 				_link_note_to_task(link_type, n, print_=print_)
 		elif print_:
@@ -859,5 +859,5 @@ def _commit():
 
 
 if __name__=='__main__':
-	find_dupe_tasks()
-	note_set_links('sabeltann')
+	#find_dupe_tasks()
+	update_sequence_summaries('knutsen2')

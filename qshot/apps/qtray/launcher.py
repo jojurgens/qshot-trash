@@ -54,7 +54,8 @@ else:
 		pass
 
 class QLaunch(_base):
-	_buttons_with_click_command = ('qshot2','qshot3','qwiki', 'maya', 'mayaBETA', 'nuke', 'houdini')
+	_buttons_with_click_command = ('qshot2','qshot3','qwiki', 'maya', 'mayaBETA',
+	                               'nuke', 'houdini', 'qube')
 
 	def __init__(self, parent=None, standalone=POPUPWIDGET,
 	             solan=True, moveStuffLala=True, cx_freeze=False):
@@ -145,7 +146,7 @@ class QLaunch(_base):
 		                                'name': r'Sabeltann'}),
 		    'qshot2':        qsettings.value('qshot2', 'Qshot'),
 		    'qshot3':        qsettings.value('qshot3', 'Qshot'),
-		    'qube':         qsettings.value('qube', 'ArtistView')
+		    'qube':          qsettings.value('qube', 'WranglerView')
 		}
 
 		if not Path(data['maya']['batfile']).exists():
@@ -172,7 +173,7 @@ class QLaunch(_base):
 			func = partial(self.launchApplication, what=thing)
 			button.clicked.connect(func) # PySide OK
 
-		for thing in ('qube','dragonframe', 'rv', 'qubelocker','qtake','status',
+		for thing in ('dragonframe', 'rv', 'qubelocker','qtake','status',
 		              'moviedrop', 'create_project', 'qsubmit', 'qsend','qshot_3',):
 			LOG.nag("Connect click on button 'b_%s'" % thing)
 			button = getattr(self.gui, 'b_'+thing, None)
@@ -296,8 +297,8 @@ class QLaunch(_base):
 		LOG.debug('')
 		self.menu_qube = QtGui.QMenu(self)
 		for version in ['WranglerView', 'ArtistView']:
-			icon, path = self.config['qube'][version]
-			action = qth.makeAction(self.menu_qube, version, icon=icon)
+			entry = self.config['qube'][version]
+			action = qth.makeAction(self.menu_qube, version, icon=entry['icon'])
 			action.triggered[bool].connect(lambda x, v=version: \
 			                               self.setAppVersion('qube', v, True))
 		self.setAppVersion('qube', self.versions['qube'])
@@ -348,11 +349,12 @@ class QLaunch(_base):
 			self.versions['qube'] = version
 			qsettings.setValue('qube', version)
 			##self.gui.b_qshot.setIcon(self.config['qshot3'][version][0].getQIcon())
-			self.gui.b_qube.setIcon(self.config['qube'][version][0].getQIcon())
+			self.gui.b_qube.setIcon(self.config['qube'][version]['icon'].getQIcon())
 			self.gui.l_qube_2.setText(version)
+		QtGui.QApplication.processEvents()
 
 		if launch:
-			if what in ('qube', 'dragonframe', 'rv', 'qubelocker','qtake','status',
+			if what in ('dragonframe', 'rv', 'qubelocker','qtake','status',
 			            'moviedrop', 'create_project', 'qsubmit','qsend',):
 				self.launchSomething(what)
 			else:
@@ -397,7 +399,7 @@ class QLaunch(_base):
 			entry = self.config[what][version]
 			if 'name' in entry:
 				report('Start %s' % entry['name'], {'command': entry['execute']})
-			startfile(entry['execute'], write_bat=True, send_report='name' not in entry)
+			startfile(entry['execute'], write_bat=entry.get('write_bat', True), send_report='name' not in entry)
 
 		if POPUPWIDGET:
 			self.hide()
@@ -472,7 +474,7 @@ class QLaunch(_base):
 
 def startfile(path, widget=None, write_bat=False, send_report=True):
 	LOG.info(path)
-	path = path.replace('"','')
+	#path = path.replace('"','')
 	if ':' in path:
 		# Qvisten UNC hack
 		if os.name=='posix':

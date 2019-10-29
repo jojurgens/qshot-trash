@@ -16,9 +16,9 @@ from qshot import Path
 import time
 import urllib, urllib2, cookielib
 
-HOST = 'http://helpdesk:9675'
+HOST = 'http://spiceworks.qvisten.no'
 USERNAME = 'jo@qvisten.no'
-PASSWORD = 'penis'
+PASSWORD = 'Qvisten123'
 CACHE = Path(__file__).parent / 'cache'
 
 def login(host=HOST, username=USERNAME, password=PASSWORD):

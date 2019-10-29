@@ -392,7 +392,8 @@ def open_version_folders(parent, versions):
 def _action_open_version_folders(parent, versions,
                                  label='Open Version Folder', max_folders=10):
 	enabled = False
-	if versions not in (["deferred_load"],'deferred_load',[],None):
+	if (versions not in ('deferred_load', [], None)
+	    and not (isinstance(versions, list) and versions[0]=='deferred_load')):
 		if len(versions) <= max_folders:
 			for v in versions:
 				if Path(v['path_root'], v['path_base']).parent.exists():

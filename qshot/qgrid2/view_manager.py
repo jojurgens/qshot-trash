@@ -175,12 +175,12 @@ class ViewManager(object):
 				self.toolbar.columnVisButton.setEnabled(False)
 				self.toolbar.groupingButton.setEnabled(False)
 
-			# TODO: update view totally, don't crash with persistsne model pain?
+			# TODO: update view totally, don't crash with persistent model pain?
 			grouping = self.controller.gridGrouping()
 			if grouping:
 				self.controller.MODEL.clear(emitLayoutChanged=False)
 				self.controller.MODEL.modelGroupBy2 = None
-				self.controller.MODEL.setupModelData()
+				self.controller.MODEL.setupModelData(caller='ViewManager.setLayout')
 				self._treeViewGrouping = grouping
 
 	def view(self): return self.controller.VIEW

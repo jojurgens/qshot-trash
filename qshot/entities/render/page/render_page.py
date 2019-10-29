@@ -59,6 +59,9 @@ class Page(entity_page.EntityPage):
 	def reloadGridFromPage(self, *args, **kwargs):
 		if self.GUI.isSubTab():
 			entities = self._parentPage.selectedEntities()
+			if qshot.DEV and hasattr(self, '_currentEntitiesHack'):
+				if sorted([x['code'] for x in self._currentEntitiesHack]) != sorted([x['code'] for x in entities]):
+					qshot.RAISE_HELL('asldjfsdjkfjsdkjfksjdajfksjdf')
 			self.loadSubtab(entities)
 		else:
 			self.loadManager.managerReload(*args, **kwargs)
@@ -75,12 +78,6 @@ class Page(entity_page.EntityPage):
 		self._current_filters = entities
 		if self.GUI.isSubTab():
 			self._updateInfoStrip()
-
-	def reloadGrid(self, **kwargs):
-		if self.GUI.isSubTab():
-			self.loadSubtab(self._currentEntitiesHack)
-		else:
-			self.load(self._current_filters, force=True, **kwargs)
 
 	def _command_delegator(self, what, args):
 		import qshot.programs.qube.commands as qcmd
@@ -110,11 +107,11 @@ class Page(entity_page.EntityPage):
 				QtGui.QMessageBox.warning(self.widget, 'Qube',
 					                      'Nothing Happened',
 					                      QtGui.QMessageBox.Ok)
-			self.reloadGrid(clear=True)
+			self.reloadGridFromPage(clear=True)
 
 		elif what == c.qube_override_status:
 			render_actions.override_status(ids, **args)
-			self.reloadGrid(clear=True)
+			self.reloadGridFromPage(clear=True)
 
 		elif what=='qube_copy_to_clipboard':
 			render_actions.copy_to_clipboard(jobs=entities, **args)
@@ -161,7 +158,9 @@ class RenderTab(qshot.gui.pages.tabs.tabpanel.PagePanel):
 	def loadPanel(self, parentPageData, secretArg=''):
 		if secretArg!='strutsetryne':
 			qshot.RAISE_HELL('strutsetryne')
-		self.content._currentEntitiesHack = parentPageData
+		if qshot.DEV:
+			# deprecating this
+			self.content._currentEntitiesHack = parentPageData
 		self.content.loadSubtab(parentPageData)
 		self.content._updateInfoStrip()
 

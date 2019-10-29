@@ -342,6 +342,7 @@ def _send_mail(subject='', message='', recipients='',
 	tm = time.time()
 	from gmail import GMail
 	from email.mime.text import MIMEText
+	import qshot
 	from qshot.lib.gmail import GMail, Message
 
 	recipients = recipients or _DEFAULT_RECIPIENTS
@@ -349,7 +350,7 @@ def _send_mail(subject='', message='', recipients='',
 		recipients = ','.join(recipients)
 
 	TM = tm = time.time()
-	gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
+	gmail = GMail('Qshot <%s>' % qshot.config.MAIL[0], qshot.config.MAIL[1])
 	connection = gmail.connect()
 	if print_:
 		print 'Connected to Gmail in %s seconds' % round(time.time()-tm, 3)
@@ -360,7 +361,7 @@ def _send_mail(subject='', message='', recipients='',
 	                  subject = subject,
 	                  text = message,
 	                  html = message,
-	                  sender = 'Qshot <qshotmail@gmail.com>')
+	                  sender = 'Qshot <%s>' % qshot.config.MAIL[0])
 	gmail.send(msg_obj)
 	print 'Sent mail in %s seconds' % round(time.time()-tm, 3)
 	print 'Send mail total: %s seconds' % round(time.time()-TM, 3)
@@ -370,7 +371,7 @@ def _send_mail(subject='', message='', recipients='',
 
 def stacktrace(err, stack=None, show_locals=False):
 	"""
-	Big and dirTy old function - this may be deprecated in the future.
+	Big and dirty old function - this may be deprecated in the future.
 
 	Based on ``print_exc_plus()`` -
 	http://code.activestate.com/recipes/52215-get-more-information-from-tracebacks

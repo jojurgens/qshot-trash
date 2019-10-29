@@ -45,7 +45,7 @@ class Email(object):
 						  a filename and a MIME attachment craeted guessing the
 						  content-type (for detailed control of the attachment
 						  parameters create these separately)
-		sender          : Value for the 'From' header (e.g. Foo Barr <info@example.com>).
+		sender          : Value for the 'From' header (e.g. Foo Bar <info@example.com>).
 						  If specified, 'Reply-To' header is also set to this address.
 		reply_to        : Value for the 'Reply-To' header.
 
@@ -55,7 +55,8 @@ class Email(object):
 
 		mail = {
 		    'to':         ', '.join(self.recipient_addresses),
-		    'sender':     '%s/Qshot <qshotmail@gmail.com>' % qshot.LoggedInUser.user.name,
+		    'sender':     '%s/Qshot <%s>' % (qshot.LoggedInUser.user.name,
+		                                     qshot.config.MAIL[0]),
 		    'reply_to':   self.sender,
 		    'subject':    subject,
 		    'text':       body_text,
@@ -77,7 +78,7 @@ class Email(object):
 			if error_callback:
 				self.thread.error.connect(error_callback)
 		else:
-			self.gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
+			self.gmail = GMail('Qshot <%s>' % qshot.config.MAIL[0], qshot.config.MAIL[1])
 			self.text = MIMEText(self.mail_data['text'], 'plain', _charset='utf8')
 			self.message = Message(**mail_data)
 			self.gmail.send(self.message)
@@ -312,7 +313,8 @@ class _QtMailThread(object):
 						if data.get('attachments'):
 							data['attachments'] = self._encodeAttachments(data)
 
-						gmail = GMail('Qshot <qshotmail@gmail.com>','Qvisten123')
+						gmail = GMail('Qshot <%s>' % qshot.config.MAIL[0],
+						              qshot.config.MAIL[1])
 
 						self.sendingMail.emit()
 						message = Message(**data)

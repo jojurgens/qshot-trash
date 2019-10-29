@@ -9,13 +9,7 @@ if __name__=='__main__':
 import apps.qube as qb
 sys.path.pop(0)
 
-"""
-# import newer api version
-# this doesnt work: job submission denied - license resource nuke doesn't exist.
-# sys.path.insert(0, r'C:\qvisten_pipeline\python\qube_api')
-# import qb
-# sys.path.pop(0)
-"""
+
 # FIX THIS, YOU MORON
 sys.path.insert(0, _QSCRIPTS+'\packages\qrender\qrender_2_3')
 import qrender

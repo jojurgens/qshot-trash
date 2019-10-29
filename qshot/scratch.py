@@ -239,7 +239,7 @@ THUMBS = {
 }
 """
 def local_thumbnails(thumbnail, thumbOrigWidth):
-	"""Very hacky testing copy thumbnails locally. Not at all in use"""
+	'''Very hacky testing copy thumbnails locally. Not at all in use'''
 	from qshot import Path
 	tm = time.time()
 	source = thumbnail['path']

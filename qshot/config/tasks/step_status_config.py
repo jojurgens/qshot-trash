@@ -39,6 +39,7 @@ import projects.kutoppen as conf_kutoppen
 import projects.sabeltann as conf_sabeltann
 import projects.reven as conf_reven
 import projects.knutsen2 as conf_knutsen2
+import projects.kutoppen2 as conf_kutoppen2
 import projects.olsenbanden_2016 as conf_olsen
 import projects.test_project as conf_test_project
 from projects.old_stuff import _STATUS_DEFAULT, CLEAN, VFX
@@ -159,19 +160,21 @@ STEP_STATUS_CONFIG = _(
         sabeltann = conf_sabeltann.PIPELINE_STEPS,
         reven     = conf_reven.PIPELINE_STEPS,
         knutsen2  = conf_knutsen2.PIPELINE_STEPS,
+        kutoppen2 = conf_kutoppen2.PIPELINE_STEPS,
         olsenbanden_2016 = conf_olsen.PIPELINE_STEPS,
         olsenbanden_2017 = conf_olsen.PIPELINE_STEPS,
+        qshot_test_project = conf_test_project.PIPELINE_STEPS,
 
-        qshot_test_project = _(
-            status = _(Task = ['wtg', 'hand', 'rdy', 'dlvr', 'slap', 'prw', 'prw_apr', 'urg', 'ip', 'hld', 'smhld',
-                               'prv_ip', 'prv_fin', 'pend', 'cloud_pend', 'cloud_run', 'started', 'run', 'view',
-                               'rev', 'apr', 'rej', 'cmpt', 'tchk', 'tfix', 'wish', 'fin', 'omt', 'Omit', 'ign',
-                               'paused', 'vwd', 'shoot_done', 'resized', 'denoised', 'stbrd_1', 'edit_1',
-                               'audio_xsheet_error', 'audio_error', 'audio_fixed', 'audio_correct', 'edit_error',
-                               'conform_error', 'conform_error_fixed', 'merge_shots', 'split_shots', 'retime',
-                               'length_change', 'tv_crowd', 'missing', 'new', 'in_edit', 'test', 'unknown', 'use_cleanup',
-                               'deflickered', 'autocrop', 'purge', 'purged', 'moved', 'redo', 'anim_ready', 'unread',
-                               'read', 'closed']))
+        #qshot_test_project = _(
+        #    status = _(Task = ['wtg', 'hand', 'rdy', 'dlvr', 'slap', 'prw', 'prw_apr', 'urg', 'ip', 'hld', 'smhld',
+        #                       'prv_ip', 'prv_fin', 'pend', 'cloud_pend', 'cloud_run', 'started', 'run', 'view',
+        #                       'rev', 'apr', 'rej', 'cmpt', 'tchk', 'tfix', 'wish', 'fin', 'omt', 'Omit', 'ign',
+        #                       'paused', 'vwd', 'shoot_done', 'resized', 'denoised', 'stbrd_1', 'edit_1',
+        #                       'audio_xsheet_error', 'audio_error', 'audio_fixed', 'audio_correct', 'edit_error',
+        #                       'conform_error', 'conform_error_fixed', 'merge_shots', 'split_shots', 'retime',
+        #                       'length_change', 'tv_crowd', 'missing', 'new', 'in_edit', 'test', 'unknown', 'use_cleanup',
+        #                       'deflickered', 'autocrop', 'purge', 'purged', 'moved', 'redo', 'anim_ready', 'unread',
+        #                       'read', 'closed']))
 
 
     ) # end tasks
@@ -191,77 +194,88 @@ del(prj, _STATUS_DEFAULT)
 
 
 STATUS_CONFIG = [
-    ('wtg',        'Not Ready',           'qicons.qshot.waiting_to_start'),
-    ('hand',       'Handout',             'qicons.qshot.handout'),
-    ('rdy',        'Ready',               'qicons.shotgun.rdy'),
-    ('dlvr',       'Delivered',           'qicons.shotgun.dlvr'),
-    ('slap',       'Slap',                {'icon': 'qicons.qshot.handout',  'steps': ['comp']}),
-    ('prw',        'Preview',             'qicons.shotgun.prw'),
-    ('prw_apr',    'Preview Approved',     'qicons.shotgun.prw_apr'),
-    ('urg',        'Urgent',              'qicons.qshot.urgent'),
-    ('ip',         'In Progress',         'qicons.qshot.sg_ip'),
-    ('hld',        'Stopped',             'qicons.qshot.stop'),
-    ('smhld',      'On Hold',             'qicons.shotgun.hld'),
-    ('prv_ip',     'Preview in Progress', 'qicons.shotgun.prw'),
-    ('prv_fin',    'Preview Done',        'qicons.shotgun.prw_apr'),
-    ('pend',       'Pending',             'qicons.apps.qube_grey'),
-    ('cloud_pend', 'Cloud Pending',       'qicons.qshot.cloud_pend'),
-    ('cloud_run',  'Cloud Running',       'qicons.qshot.cloud_run'),
-    ('started',    'Started',             'qicons.apps.qube_green_dot'),
-    ('run',        'Running',             'qicons.apps.qube'),
-    ('view',       'View',                'qicons.qshot.view'),
-    ('rev',        'To Approval',         'qicons.shotgun.rev'),
-    ('apr',        'Approved',            'qicons.shotgun.apr'),
-    ('rej',        'Rejected',            'qicons.shotgun.rej'),
-    ('cmpt',       'Complete',            'qicons.shotgun.cmpt'),
-    ('tchk',       'TechCheck',           'qicons.qshot.techCheck'),
-    ('tfix',       'TechFix',             'qicons.qshot.techFix'),
-    ('wish',       'Wishlist',            'qicons.qshot.wish'),
-    ('fin',        'Final',               'qicons.shotgun.fin'),
-    ('omt',        'Omit',                'qicons.shotgun.omt'),
-    ('Omit',       'Omit',                'qicons.shotgun.omt'), # error, just not risking anything
-    ('ign',        'Ignore',              'qicons.shotgun.omt'),
-    ('paused',     'Paused',              'qicons.qshot.paused'),
+    ['wtg',        'Not Ready',           'qicons.qshot.waiting_to_start'],
+    ['hand',       'Handout',             'qicons.qshot.handout'],
+    ['rdy',        'Ready',               'qicons.shotgun.rdy'],
+    ['dlvr',       'Delivered',           'qicons.shotgun.dlvr'],
+    ['slap',       'Slap',                {'icon': 'qicons.qshot.handout',  'steps': ['comp']}],
+    ['prw',        'Preview',             'qicons.shotgun.prw'],
+    ['prw_apr',    'Preview Approved',     'qicons.shotgun.prw_apr'],
+    ['urg',        'Urgent',              'qicons.qshot.urgent'],
+    ['ip',         'In Progress',         'qicons.qshot.sg_ip'],
+    #['pause',      'Paused',              'qicons.shotgun.hld'],
+    ['wait',       'Wait',                'qicons.shotgun.hld'],
+    ['rsum',       'Resume',              'qicons.qshot.resume'],
+    ['prv_ip',     'Preview in Progress', 'qicons.shotgun.prw'],
+    ['prv_fin',    'Preview Done',        'qicons.shotgun.prw_apr'],
+    ['pend',       'Pending',             'qicons.apps.qube_grey'],
+    ['cloud_pend', 'Cloud Pending',       'qicons.qshot.cloud_pend'],
+    ['cloud_run',  'Cloud Running',       'qicons.qshot.cloud_run'],
+    ['started',    'Started',             'qicons.apps.qube_green_dot'],
+    ['run',        'Running',             'qicons.apps.qube'],
+    ['view',       'View',                'qicons.qshot.tv'],
+    ['rev',        'To Approval',         'qicons.shotgun.rev'],
+    ['apr',        'Approved',            'qicons.shotgun.apr'],
+    ['rej',        'Rejected',            'qicons.shotgun.rej'],
+    ['cmpt',       'Complete',            'qicons.shotgun.cmpt'],
+    ['tchk',       'TechCheck',           'qicons.qshot.techCheck'],
+    ['tfix',       'TechFix',             'qicons.qshot.techFix'],
+    ['wish',       'Wishlist',            'qicons.qshot.wish'],
+    ['fin',        'Final',               'qicons.shotgun.fin'],
+    ['omt',        'Omit',                'qicons.shotgun.omt'],
+    ['Omit',       'Omit',                'qicons.shotgun.omt'], # error, just not risking anything
+    ['ign',        'Ignore',              'qicons.shotgun.omt'],
 
-    ('vwd',        'Viewed',              'qicons.qshot.green_check12'),
-    ('shoot_done', 'Shoot Done',          'qicons.qshot.sg_task'),
-    ('resized',    'Resized',             'qicons.qshot.sg_task'),
-    ('denoised',   'Denoised',            'qicons.qshot.sg_task'),
+    ['hld',        'On Hold',             'qicons.qshot.paused'], # hld & smhld are the same!
+    ['hld2',       'On Hold',             'qicons.qshot.paused'], # hld & smhld are the same!
+    ['paused',     'On Hold',             'qicons.qshot.paused'], # hld & smhld are the same!
+    ['smhld',      'On Hold',             'qicons.shotgun.hld'], # hld & smhld are the same!
 
-    ('stbrd_1',        'Stboard 1'),
-    ('edit_1',         'Edit 1'),
-    ('audio_xsheet_error','Audio/Xsheet Error',    'qicons.qshot.audio_error'),
-    ('audio_error',    'Playback Audio Error',     'qicons.qshot.audio_skip'),
-    ('audio_fixed',    'Audio Fixed',              'qicons.qshot.audio_fx'),
-    ('audio_correct',  'Audio Correct', ''),
-    ('edit_error',     'Edit Error',               'qicons.qshot.edit_error'),
-    ('conform_error',  'Conform Error',            'qicons.qshot.conform_error'),
-    ('conform_error_fixed','Conform Error Fixed',  'qicons.qshot.conform_error_fixed'),
-    ('merge_shots',    'Merge Shots',              'qicons.qshot.shot_merge'),
-    ('split_shots',    'Split Shots',              'qicons.qshot.shot_split'),
-    ('retime',         'Retime',                   'qicons.qshot.shot_retime'),
-    ('length_change',  'Length Changed',           'qicons.qshot.shot_length_change'),
-    ('tv_crowd',       'Tv/Crowd',                 ''), # qicons.qshot.tv_crowd
+    ['stop',       'Stopped',             'qicons.qshot.stop'],
 
-    ('missing',       'Missing',         ''), #'qicons.qshot.movie_missing'),
-    ('new',           'New',             'qicons.icons.star'),
-    ('in_edit',       'In Edit',         'qicons.qshot.edit_error'),
+    ['vwd',        'Viewed',              'qicons.qshot.green_check12'],
+    ['shoot_done', 'Shoot Done',          'qicons.qshot.sg_task'],
+    ['resized',    'Resized',             'qicons.qshot.sg_task'],
+    ['denoised',   'Denoised',            'qicons.qshot.sg_task'],
 
-	('test',          'Test',            'qicons.qshot.watermark'),
-	('unknown',       'Unknown',         'qicons.icons.questionmark'),
-	('use_cleanup',   'Use Cleanup',     'qicons.tasks.cleanup_12'),
-	('deflickered',   'Deflickered',     'qicons.qshot.focus'),
-	('autocrop',      'AutoCrop',        'qicons.actions.crop_darkbg'),
-	('purge',         'Purge',           'qicons.actions.kill'),
-	('purged',        'Purged'),
-	('moved',         'Moved',           'qicons.actions.move_files'),
-	('redo',          'Redo',            'qicons.actions.redo_red'),
-	('anim_ready',    'Anim Ready',      'qicons.icons.very_happy'),
+    ['stbrd_1',        'Stboard 1', ''],
+    ['edit_1',         'Edit 1'   , ''],
+    ['audio_xsheet_error','Audio/Xsheet Error',    'qicons.qshot.audio_error'],
+    ['audio_error',    'Playback Audio Error',     'qicons.qshot.audio_skip'],
+    ['audio_fixed',    'Audio Fixed',              'qicons.qshot.audio_fx'],
+    ['audio_correct',  'Audio Correct', ''],
+    ['edit_error',     'Edit Error',               'qicons.qshot.edit_error'],
+    ['conform_error',  'Conform Error',            'qicons.qshot.conform_error'],
+    ['conform_error_fixed','Conform Error Fixed',  'qicons.qshot.conform_error_fixed'],
+    ['merge_shots',    'Merge Shots',              'qicons.qshot.shot_merge'],
+    ['split_shots',    'Split Shots',              'qicons.qshot.shot_split'],
+    ['retime',         'Retime',                   'qicons.qshot.shot_retime'],
+    ['length_change',  'Length Changed',           'qicons.qshot.shot_length_change'],
+    ['tv_crowd',       'Tv/Crowd',                 ''], # qicons.qshot.tv_crowd
 
-    ('unread',        'Unread',          'qicons.icons.star'), # note
-    ('read',          'Read',            'qicons.gui.checkbox_12_grey'), # note
-    ('closed',        'Closed',          'qicons.actions.lock'), # note
+    ['missing',       'Missing',         ''], #'qicons.qshot.movie_missing'],
+    ['new',           'New',             'qicons.icons.star'],
+    ['in_edit',       'In Edit',         'qicons.qshot.edit_error'],
+
+	['test',          'Test',            'qicons.qshot.watermark'],
+	['unknown',       'Unknown',         'qicons.icons.questionmark'],
+	['use_cleanup',   'Use Cleanup',     'qicons.tasks.cleanup_12'],
+	['deflickered',   'Deflickered',     'qicons.qshot.focus'],
+	['autocrop',      'AutoCrop',        'qicons.actions.crop_darkbg'],
+	['purge',         'Purge',           'qicons.actions.kill'],
+	['purged',        'Purged', ''],
+	['moved',         'Moved',           'qicons.actions.move_files'],
+	['redo',          'Redo',            'qicons.actions.redo_red'],
+	['anim_ready',    'Anim Ready',      'qicons.icons.very_happy'],
+
+    ['unread',        'Unread',          'qicons.icons.star'], # note
+    ['read',          'Read',            'qicons.gui.checkbox_12_grey'], # note
+    ['closed',        'Closed',          'qicons.actions.lock'], # note
 ]
+##for i, (code, name, icon) in enumerate(STATUS_CONFIG):
+##	STATUS_CONFIG[i][1] += ' (%s)' % code
+
+
 #23796 OMT OMIT
 #-------------------------------------------------------------------------------
 
@@ -346,7 +360,8 @@ def get_step_icon(step):
 	    'stbrd_3':       qicons2.qshot.storyboard,
 	    'vfx_3d':        qicons2.shotgun.Asset,
 	    'vfx_sim':       qicons2.tasks.fx_12,
-	    'geotrack':      qicons2.qshot.model
+	    'geotrack':      qicons2.qshot.model,
+	    'ftp':           qicons2.shotgun.dlvr
 
 	}
 	for x in ('block2d','anim2d','clean2d','color2d'):

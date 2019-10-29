@@ -12,6 +12,7 @@
   Beggars; in all the Land there is no other Relic of the Disciplines of
   Geography.
 """
+# import time; tm=time.time(); import qshot; print(time.time()-tm)
 from __future__ import print_function as _print_function
 import os as _os
 import sys as _sys
@@ -89,12 +90,6 @@ def playblast():
 
 def qshot(*args, **kwargs):
 	# This is kind'a broken, though works inside Maya
-	##from _qshot_bootstrap import _show_splashscreen
-	##qapp, splashscreen = _show_splashscreen()
-	##
-	##import qshot.gui.manage as manage
-	##app, window = manage.launch(splashscreen=splashscreen)
-	##qapp.exec_()
 	import qshot.gui.manage as manage
 	app, window = manage.launch()
 	return app, window
@@ -103,16 +98,6 @@ def qload():
 	print( 'import qshot; qshot.qload()')
 	import qshot.apps.published.manage as mng
 	return mng.launch()
-
-##def snapshot(sourcefile='', gui=True, **kwargs):
-##	kwargstring = (', **%s' % kwargs) if kwargs else ''
-##	PRINT(("import qshot; qshot.snapshot(sourcefile='%s', gui=%s%s)"
-##	       % (sourcefile.replace('\\','/'), gui, kwargstring)),
-##	      "import qshot;qshot.snapshot()")
-##	import qshot.apps.snapshot.snapshot as snap
-##	reload(snap)
-##	snap.refresh()
-##	snap.main(sourcefile, dialog=gui, **kwargs)
 
 def snapshot(sourcefile='', gui=True, **kwargs):
 	kwargstring = (', **%s'%kwargs) if kwargs else ''

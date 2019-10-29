@@ -9,7 +9,7 @@ import qshot.qt.widgets.lineEdit2 as lineEdit2
 import qshot.qt.widgets.checkBoxCombo2015 as cb
 import qshot.qt.qtwidgets as qtw
 import qshot.lib.helpers as h
-from qshot.qt.widgets.checkBoxCombo2015 import Billy
+#from qshot.qt.widgets.checkBoxCombo2015 import Billy
 from qshot.api.cache import GigaCache
 _LOGNAME = getLogName(__file__)
 
@@ -184,7 +184,7 @@ class __OldToolBar(ToolBar):
 		lineEdit = lineEdit2.FunkyLineEdit(combo)
 		combo.setLineEdit(lineEdit)
 		qshot.constants.BOBBY # dont think this ever gets used
-		data = map(Billy, data)
+		#data = map(Billy, data)
 		combo.addItems(data)
 		combo.view().setMinimumWidth(150)
 		wrapWidgetInWidget(self, [QtGui.QLabel(label), combo], self.mainLayout)

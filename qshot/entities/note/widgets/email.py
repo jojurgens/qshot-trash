@@ -121,6 +121,9 @@ class EmailForm(QtGui.QWidget):
 		QtGui.QMessageBox.critical(self, 'Error', repr(error),
 		                           QtGui.QMessageBox.Ok)
 
+		print(repr(error))
+		qshot.report_exception()
+
 	def clear(self):
 		if not qshot.qt._AVOID_QT5_ERRORS:
 			recipients = self.ui.email_recipients.clear()

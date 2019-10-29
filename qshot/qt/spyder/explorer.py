@@ -1220,7 +1220,6 @@ class ExplorerTreeWidget(DirView):
 		super(ExplorerTreeWidget, self).selectionChanged(selection_old, selection_new)
 
 		if qshot.DEV and paths:
-			import qshot
 			appi = qshot.core.get_app_from_parent(self)
 			# cheap debug hack boom
 			appi.entity_from_path(paths[0], caller='Explorer', errors='ignore')

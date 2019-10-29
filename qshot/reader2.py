@@ -152,7 +152,7 @@ if 1:
 
 		elif entity_type=='Computer':
 			import qshot.entities.computer.page.computer_load as computer_load
-			result = computer_load.load(query_name=query_name, **filters)
+			result = computer_load.load(filters, query_name=query_name)
 
 		# OTHERS
 		else:

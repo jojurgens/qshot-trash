@@ -49,9 +49,9 @@ class ViewButtonsController(QtCore.QObject):
 
 		if gridViews is None or len(gridViews)==1:
 			self.buttons['setView_grid'].hide()
-			self.buttons['setView_cards'].hide()
 			self.buttons['setviewLayout_box'].hide()
 			self.menuButton.hide()
+		self.buttons['setView_cards'].hide() # completely broken html templates, fuck it for now
 
 	def _setupButtons(self, viewController):
 		for butts in [self.buttonWidget.buttons, self.menuRow.buttons]:
@@ -105,6 +105,7 @@ class ViewButtonsController(QtCore.QObject):
 			menu.sig_setGroupingOff.connect( lambda *x: viewController.setGroupingNEW('turnOffMotherFucker'))
 			menu.sig_expandGroups.connect(   lambda *x: viewController.gridView.expandGroups(*x))
 			menu.sig_collapseGroups.connect( lambda *x: viewController.gridView.collapseGroups(*x))
+		self.buttons['setView_cards'].hide() # completely broken html templates, fuck it for now
 
 	def on_something_clicked(self, what):
 		self.signal_setView.emit(what)
@@ -121,6 +122,7 @@ class ViewButtonsController(QtCore.QObject):
 				butts[name].blockSignals(False)
 		self.buttonWidget.viewSlider_thumbnails.setVisible(what in ('boxView','cardView'))
 		self.menuRow.viewSlider_thumbnails.setVisible(what in ('boxView','cardView'))
+		self.buttons['setView_cards'].hide() # completely broken html templates, fuck it for now
 
 	def on_first_show(self):
 		self.menuButton.setActive(self.menuRow.isVisible())
@@ -215,10 +217,12 @@ class ViewButtonRow(QtGui.QFrame):
 		if state != 'gridView':
 			self.showSlider()
 		button.blockSignals(False)
+		self.buttons['setView_cards'].hide() # completely broken html templates, fuck it for now
 
 	def set_viewButtons_visibility(self, state):
 		for k in ('setView_grid', 'setView_cards', 'setviewLayout_box'):
 			self.buttons[k].setVisible(state)
+		self.buttons['setView_cards'].hide() # completely broken html templates, fuck it for now
 
 	def show(self):
 		if getattr(self, 'ALWAYS_HIDE_HACK', False):

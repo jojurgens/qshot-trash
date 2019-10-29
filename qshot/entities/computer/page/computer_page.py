@@ -43,7 +43,8 @@ class Page(entity_page.EntityPage):
 
 	_config_overrides = {
 	    'pageConfig2017': {
-	        'hideSidePanelFuckYouVeryMuch': True,
+	        'has_sidebar': True,
+	        #hideSidePanelFuckYouVeryMuch': True,
 	        'auto_load': True,
 	    },
 	    'classes': {

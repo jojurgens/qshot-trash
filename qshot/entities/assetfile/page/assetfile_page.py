@@ -214,7 +214,7 @@ class Page(entity_page.EntityPage):
 		self._internal['initialLoadDone'] = True
 
 	def _on_sidebar_filters_changed(self, caller=''):
-		if self.sidebar and not self.sidebar.isEnabled():
+		if self.sidebar and not self.sidebar.sideBarWidget.isEnabled():
 			return
 		entities = self._loadGalleryPage(self._parentEntities,
 		                                 clear = True,
@@ -394,6 +394,7 @@ class Page(entity_page.EntityPage):
 			self.injectValue(**args)
 		else:
 			super(Page, self)._command_delegator(what, args)
+
 	def setTaskStatus(self, step, status, entity=None):
 		args = {'link_type': entity['link_type'],
 		        'link_id':   entity[entity['link_type'].lower()+'_id'],
@@ -401,24 +402,12 @@ class Page(entity_page.EntityPage):
 		        'status':    status.code,
 				'callback':  self._on_imgviewer_set_task_value}
 		super(Page, self)._command_delegator(c.GALLERY_SET_TASK_STATUS, args)
-	"""
-	def setItemStatus(self, status, entities):
-		# 2.7.2:	entities = assetfile_actions.set_value(entities, 'status', status)
-		c.MEDIAVIEWER_STATUSCHANGED # ide navigation
-		self.pageGrid.inject_update_records('status', entities)
-		for e in entities:
-			row = self.data().find_one('id', e['id'])
-			cell = row.get('summary')
-			cell.set_data()
 
-	def setItemStatus(self, colName, entities):
+	def setItemStatus(self, status, entities):
+		entities = assetfile_actions.set_value(entities, 'status', status)
 		c.MEDIAVIEWER_STATUSCHANGED # ide navigation
-		self.GRID.inject_update_records(colName, entities)
-		for e in entities:
-			row = self.data().find_one('id', e['id'])
-			cell = row.get('summary')
-			cell.set_data()
-	"""
+		self.injectValue('status', entities)
+
 	def injectValue(self, columnName, entities):
 		import qshot.scratch
 		reload(qshot.scratch)
@@ -436,7 +425,7 @@ class Page(entity_page.EntityPage):
 		else:
 			# guess this is the main Gallery page, so attempt to reload contents
 			# of 'Related Tasks' tab
-			self.sub_tabs.tabs['Task'].reloadShitHack()
+			self.sub_tabs.tabs['Task'].content.reloadGridFromPage()
 
 	def _toggleLinkTypeHack(self):
 		"""We still use ugly old toolbar for shots etc, so enable widgets

@@ -529,7 +529,7 @@ class _LineEdit(QtGui.QLineEdit):
 						words.append(v.strip())
 				else:
 					if v['name'] not in ('',None):
-						if v['shortText']:
+						if v.get('shortText'):
 							words.append(v['shortText'])
 						else:
 							words.append(v['name'].strip())

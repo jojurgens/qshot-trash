@@ -1,3 +1,7 @@
+UPDATE renderjob SET projectname='knerten5' WHERE NAME LIKE 'knerten5%';
+UPDATE renderjob SET projectname='knutsen2' WHERE NAME LIKE 'knutsen2%';
+UPDATE renderjob SET projectname='reven' WHERE NAME LIKE 'reven%';
+
 UPDATE renderjob SET projectname='elias' WHERE NAME LIKE '%elias%';
 UPDATE renderjob SET projectname='kutoppen' WHERE NAME LIKE '%kutoppen%';
 UPDATE renderjob SET projectname='solan2' WHERE NAME LIKE 'solan2%';

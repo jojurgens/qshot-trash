@@ -24,13 +24,14 @@ _PREFSLOG = loggers.getLogger('qshot.PREFS.main_pages')
 class PageManager(QtGui.QWidget):
 	pages = {
 	    	 'standalone_pages': ('Help', 'Project', 'MyTasks', 'Tasks', 'ColumnSchema',
-	                              'User', 'Note', 'Ticket', 'Candidate', 'Qube'),
+	                              'User', 'Note', 'Ticket', 'Candidate', 'Qube', 'Computer'),
 			 'Help': None,
 	         'Project': None,
 	         'MyTasks': None,
 	         'Ticket': None,
 	         'User': None,
 	         'Candidate': None,
+	         'Computer': None,
 	         'Qube': None,
 	         'ColumnSchema': None,
 
@@ -582,8 +583,8 @@ class PageSet(QtGui.QTabWidget):
 		            QtGui.QMessageBox.Yes)
 		if reply==QtGui.QMessageBox.Yes:
 			self.removeTab(idx)
-			self._tabs.pop(idx)
 			print('Delete tab %i (%s) ' % (idx, self._tabs[idx]['title']))
+			self._tabs.pop(idx)
 
 	def _setStyleSheet(self):
 		import qshot.config._stupid_gui_config

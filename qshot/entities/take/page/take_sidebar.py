@@ -42,11 +42,13 @@ class SideBar(shot_sidebar.SideBar):
 				'boxSuper': 'ListFilterBox'
 			}
 
+		# Broken in beta 50
+		"""
 		# Shoot/camera
 		if self._projectname not in ('knerten4', 'knerten5'):
 			bx18['shoot'] = {'boxClass': Box_Shoot, 'boxTitle': 'Shoot'}
 			bx18['camera'] = {'boxClass': Box_Camera, 'boxTitle': 'Camera'}
-
+		"""
 
 		# TAGS
 		import qshot.api.requests as requests

@@ -83,8 +83,7 @@ Used by render page, Qube page
 ## qube_db
 ----------------------------------
  execute_query
-Execute a database query. Username and password is the same as for Qshot' database
-on QMan, database name is usually 'qube' or 'pfx_dw
+Execute a database query directly. This will probably be deprecated for security reasons.
 
 
 ## commands
