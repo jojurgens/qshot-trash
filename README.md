@@ -3,6 +3,39 @@ qshot
 
 The pipeline that ate Tokyo
 
+3.0 beta 51
+=====================
+
+* Fixed importing editorial - creating cutlists suddenly broke. Wtf?
+* Activity batch update: 
+  - Respect DRY_RUN
+  - pass project entity to all functions; use project_id in queries, not projectname
+  - printing & cleaning
+* Run scan_movies on all active projects
+* New statuses and icons
+* Miserable attempt at fixing CinemaScope thumbnails (Knutsen2)
+
+**GUI**
+* Fixed setting image status/task status from Gallery viewer panel
+* Hackfixed Task header icons
+* Show Computer page in main Qshot gui. Added Computer SideBar, tweak loading, filter support
+
+**Qshot/Qube**
+* A lot of cleaning and updates to make stuff work with Qube 7
+* Use PostGres for db queries
+* cleanup cache scripts
+* cleanup different jobinfo() functions
+* deprecate pfx_jobfacts
+
+**QLaunch**
+* Fixed Qube launching
+* Use studio to launch Nuke
+
+**API/SQL**
+* Set defaults on bunch of columns. Partially updated db by hand
+* Import assets AND tasks from csv
+* Update bulk_create_tasks.py - ran on Kutoppen2 assets
+
 3.0 beta 50
 =====================
 
