@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function
+from __future__ import print_function as _print_function
+
 __all__ = ['RequiredFieldMissing', 'Base', 'EntityBase', 'ProjectLink_mixin',
            'SequenceLink_mixin', 'ShotLink_mixin', 'Thumbnail_mixin']
 
@@ -110,6 +111,10 @@ class Base(object):
 
 	def __init__(self, **kwargs):
 		self._log.debug('')
+		##try:
+		##	self._log.debug(unicode(kwargs)) # unicode!
+		##except:
+		##	self._log.debug('%s.__init__(?)' % self.__class__.__name__)
 		columns = self.__table__.columns._data
 		self.DATA = self.__dict__
 
@@ -133,11 +138,6 @@ class Base(object):
 		if ('created_by_str' in columns and 'created_by_str' not in kwargs
 		    and not os.getenv('DONT_SET_USER')):
 			self.created_by_str = qshot.LoggedInUser.name
-
-		### __init__ won't be called if class inherits DeclarativeBase
-		###  BEFORE Base/EntityBase. We'll raise an exception later if that happens
-		##self.__init_called = True
-
 
 	def _set_joined_attr(self, key, value):
 		columns = self.__table__.columns._data
@@ -180,7 +180,6 @@ class Base(object):
 	@property
 	def entity_type(self):
 		return self.__tablename__
-
 
 	def extract(self, extract_thumbnails=True, simplified=False, custom_columns=False):
 		"""

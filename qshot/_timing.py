@@ -1,3 +1,4 @@
+from __future__ import print_function as _print_function
 import time
 import traceback
 import pprint
@@ -167,7 +168,7 @@ def _time_load(text, tm, print_=False):
 	if tm > 0.001:
 		MAIN_TIMING['startup'].append((text, round(tm, 4)))
 	if print_:
-		print text, round(tm, 4)
+		print('{} {:.2f}'.format(text, tm))
 	return now
 
 def timing(what, text, tm): # 2.4 only
@@ -197,7 +198,7 @@ def print_timing(what, page_type, text, tm, bugfix='',
 	timed1 = '{0:>5}'.format(round(time.time()-tm,3))
 	message = '    '+page_type+' load:  %s - %s' % (timed1, text)
 	if print_:
-		print message
+		print(message)
 ##	if CONFIG.debug['print_query_timing']:
 ##		print message
 	TIMING_LOAD.append(message)
@@ -225,7 +226,7 @@ def _timing_message(category, subcategory, text, tm, print_=False):
 	                                                     subcategory = subcategory,
 	                                                     text = text)
 	if print_:
-		print message
+		print(message)
 	return time.time(), message
 
 
@@ -254,7 +255,8 @@ class _EntityPage_load_TM(object):
 		timed1 = '{0:>5}'.format(round(time.time()-self.tm,3))
 		message = '    '+page_type+' load:  %s - %s' % (timed1, text)
 		if OPTIONS['print_entity_grid_load']:
-			print traceback.extract_stack()[-2][1], message
+			print('%s %s' % (traceback.extract_stack()[-2][1], message))
+
 		TIMING_LOAD.append(message)
 
 		self.tm = time.time()
@@ -386,11 +388,9 @@ def _print_table(label, data, show_calls=True, minimum=0.049, do_print=True):
 				skip += 1
 
 	if do_print and table_has_rows:
-		print '=' * 100
-		print '\n' + label
-		print table
-		#if  skip:
-		#	print 'Skipped %i entries with value below %s' % (skip, minimum)
+		print('{0}\n{label}\n{table}'.format('='*100, **locals()))
+		##if  skip:
+		##	print( 'Skipped %i entries with value below %s' % (skip, minimum))
 		return table
 	elif table_has_rows:
 		return table
@@ -420,15 +420,15 @@ MODEL_TIMING = {
 }
 
 def model_timing(func):
-	"""Decorartor used by qgrid.model (may be disabled)"""
+	"""Decoraror used by qgrid.model (may be disabled)"""
 	def print_line(timing, count, what):
-		print what.ljust(23, '.') + str(count).rjust(8),'/', round(timing, 4)
+		print(what.ljust(23, '.') + str(count).rjust(8) +' / ' + round(timing, 4))
 	def do_print():
 		if MODEL_TIMING['print'] and MODEL_TIMING['count'] % 5000 == 0:
 			MODEL_TIMING['count'] = 0
 			if not MODEL_TIMING['print_simple']:
-				print '-'*80
-				print 'MODEL_TIMING:'
+				print('-'*80)
+				print('MODEL_TIMING:')
 			prints = [(v[1],v[0],k) for k,v in MODEL_TIMING.items()
 			          if k not in ('count', 'print', 'print_every_n', 'print_simple') and v[1]]
 			for timing, count, what in sorted(prints):

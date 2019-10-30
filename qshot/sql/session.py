@@ -1,3 +1,5 @@
+from __future__ import print_function as _print_function
+
 import qshot.sql
 import base
 
@@ -70,7 +72,7 @@ def init(database  = _dbconfig.database,
 		import model
 		#import qshot.entities.version.model
 		base.DeclarativeBase.metadata.create_all(engine)
-		##print 'DeclarativeBase.metadata.create_all(engine)', time.time()-tm
+		## print 'DeclarativeBase.metadata.create_all(engine)', time.time()-tm
 
 	# scoped: http://stackoverflow.com/questions/9619789/sqlalchemy-proper-session-handling-in-multi-thread-applications
 	sessionmaker = sqlalchemy.orm.sessionmaker(bind=engine)
@@ -109,9 +111,9 @@ def _init_events(): # huh?
 		invocation process, including encoding errors and other statement
 		validation errors. Other areas in which the event is invoked include
 		transaction begin and end, result row fetching, cursor creation."""
-		print 'SESSION invalidate'
+		print('SESSION invalidate')
 		if str(args[0].original_exception) == "OperationalError(2006, 'MySQL server has gone away')":
-			print 'CONNECTION ERROR'
+			print('CONNECTION ERROR')
 
 
 def _make_things_fail():

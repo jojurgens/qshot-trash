@@ -1,4 +1,6 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function as _print_function
+
 __all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer',
            'Config', 'Media', 'Movie', 'Note', 'Project', 'ProjectFile', 'PublishEvent',
            'Reply', 'Retired', 'Scene', 'Sequence', 'Shot', 'Shotgroup', 'Take', 'Task',
@@ -99,7 +101,7 @@ class Project(_b.EntityBase, DeclarativeBase,
 				   % (self.__class__.__name__, self.name, self.code, self.id)
 
 	def type(self):
-		print "Warning: Use 'project_type', not 'type'"
+		print("Warning: Use 'project_type', not 'type'")
 		return self.project_type
 
 	def extract(self, extract_thumbnails=True):
@@ -154,8 +156,8 @@ class Project(_b.EntityBase, DeclarativeBase,
 				entities = getattr(self, key)
 				if entities and hasattr(entities[0], 'projectname'):
 					[setattr(x, 'projectname', value) for x in entities]
-					print 'Update projectname on %i %ss' \
-					      % (len(entities), entities[0].entity_type.lower())
+					print('Update projectname on %i %ss' \
+					      % (len(entities), entities[0].entity_type.lower()))
 		ev.NO_EVENTS2 = events
 		return value
 
@@ -731,7 +733,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 
 	@sq.orm.validates('_cache_parent_child')
 	def _validate_cache_parent_child(self, key, value):
-		##print '_cache_parent_child', self, "'%s'" % value
+		## print '_cache_parent_child', self, "'%s'" % value
 		return value
 
 	# Removed validators for parent/subshots from here. They're broken in

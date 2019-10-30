@@ -1,3 +1,5 @@
+from __future__ import print_function as _print_function
+
 import time
 import qshot.sql._sqlalchemy_imports as sq
 from qshot.sql.base import DeclarativeBase
