@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime
 
-__version__ = '3.0-beta50i'
+__version__ = '3.0-beta50i2'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta49b'
 __previous_version__ = '3.0-beta42c'
