@@ -91,8 +91,9 @@ except:
 	IGNORE, IGNORE_EMPLOYEE_IDS = [], []
 sys.path.pop(-1)
 
-NAME_CAN_START_WITH = ('asset','sequence','seq','shot','char:','char asset fx','prop:','set:')
-STEP_NAMES = ('design',)
+NAME_CAN_START_WITH = ('asset','sequence','seq','shot','char:','char asset fx',
+                       'prop:','set:', 'pre-prod: design')
+STEP_NAMES = ('design', 'pre-prod: design') # Kill me, God
 MAP_NAME_TO_TYPE = {'char:':'Asset', 'prop:':'Asset', 'set:':'Asset'}
 
 DIGITS = list('0123456789,.')
