@@ -94,7 +94,7 @@ class Menu(object):
 		ac.setDisabled(True)
 		self.menu.addSeparator()
 
-		if qshot.DEV:
+		if 'qshot-dev' in __file__:
 			self.doAddShit(self.menu, contents)
 		else:
 			try:
@@ -145,24 +145,8 @@ class StandaloneMenu(QtGui.QMenu, Menu):
 		self.menu = self
 		self.menus = {}
 		self.actions = {}
-
-##		if 'c:' in __file__.lower():
-##			systray_icon = icons.qvistenBlue
-##		elif 'beta' in __file__:
-##			self.icon = icons.qvistenYellow
-##		elif qshot.DEV:
-##			self.icon = icons.qvistenRed
-##		else:
-##			self.icon = icons.qvistenGreen
-
-##		self.icon = self.getIcon().getQIcon()
-##		self.setIcon(self.icon)
 		self.setTearOffEnabled(True)
-
 		self.createMenuItems(CONTENTS)
-
-		#self.menus['Restart/Switch'].setTitle('qTray')
-
 
 
 class TrayIcon(QtGui.QSystemTrayIcon, Menu):
@@ -181,13 +165,11 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		self.show()
 
 		icon = QtGui.QSystemTrayIcon.MessageIcon(1)
-		message = ('You are using the beta version of QTray.'
-		           ' You should always use the release version (green icon),'
-		           ' unless you have been told otherwise')
-		message = ('The beta version of Qtray has been enabled on this machine.'
-		           ' Please try to use this version (blue icon)')
-
-		self.showMessage('Annoying message', message, icon, 100)
+		if qshot.DEV:
+			message = ('You are using the beta version of QTray.'
+				       ' You should always use the release version (green icon),'
+				       ' unless you have been told otherwise')
+			self.showMessage('Annoying message', message, icon, 100)
 
 		self.menu = QtGui.QMenu()
 		self.setContextMenu(self.menu)
@@ -201,8 +183,6 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 
 		self._versionCheckThread = VersionCheckThread(self)
 		self._versionCheckThread.showUpdateWarning.connect(self._whenUpdated)
-		#    lambda: self.showMessage('Restart', 'QTray has been updated.\nPlease click this message click the green Qvisten icon and select Restart',
-		#                             icon, 1000))
 		self._versionCheckThread.start()
 
 	def _whenUpdated(self):
@@ -222,14 +202,10 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 	def getIcon(self, die=False):
 		if die:
 			return qicons.qvistenIcons.qvisten_bw
-		if 'qshot-dev' in __file__.lower(): # ok
-			systray_icon = qicons.qvistenIcons.qvistenBlue
-		elif 'beta' in __file__:
-			systray_icon = qicons.qvistenIcons.qvistenYellow
+		if 'qshot-dev' in __file__.lower():
+			systray_icon = qicons.qvistenIcons.qvistenRed
 		else:
 			systray_icon = qicons.qvistenIcons.qvistenGreen
-		# Always show blue while we test this
-		systray_icon = qicons.qvistenIcons.qvistenBlue
 		return systray_icon
 
 	def mousePressEvent(self, event):
@@ -237,15 +213,11 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 
 	def on_sysTray_activated(self, activationReason):
 		LOG.debug(str(activationReason))
-		'''
-		click: 3
-		doubleClick: 2
-		rightClick: 1
-		'''
-		if activationReason in (2,3):
-			self.loadLauncher()
-		elif activationReason==2:
-			rv(False)
+		# click: 3, doubleClick: 2, rightClick: 1
+		##if activationReason in (2, 3):
+		self.loadLauncher()
+		##elif activationReason==2:
+		##	rv(False)
 
 	def loadLauncher(self, show=True):
 		LOG.debug('')
@@ -272,7 +244,6 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		QtGui.QApplication.processEvents()
 		sys.exit(0)
 		self.qapp.exit()
-
 
 	def restart(self):
 		LOG.debug('')

@@ -554,7 +554,7 @@ def save_versions(projectdir,
 		                    size         = v.size,
 		                    # why did I do this
 		                    #master       = [False, True][master is True],
-		                    age_difference = v.dates['age_difference'].seconds
+		                    #age_difference = v.dates['age_difference'].seconds
 		                    )
 
 		UPDATES = []

@@ -220,7 +220,7 @@ def summary_statuses(return_strings=True):
 	This may be overridden in the TaskStatus gui and saved as a studio-wide
 	preference to the database
 	"""
-	groups = config_tasks.get_status_groups()
+	groups = dict(x for x in config_tasks.get_status_groups())
 	entries = {
 	    'NONE': groups['Not started'],
 	    'WORK': groups['Work/Approval'],

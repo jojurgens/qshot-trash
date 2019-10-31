@@ -208,7 +208,6 @@ class Ui_MainWindow(object):
 		icon = QtGui.QIcon()
 		icon.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/icons/qvisten/qvistenGreen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		MainWindow.setWindowIcon(icon)
-		MainWindow.setUnifiedTitleAndToolBarOnMac(False)
 
 		self.centralwidget = QtGui.QWidget(MainWindow)
 		self.centralwidget.setMaximumSize(QtCore.QSize(16777215, 16777215))
@@ -640,7 +639,7 @@ class Ui_MainWindow(object):
 		self.b_mayaBETA.setText(_fromUtf8(""))
 
 		icon10 = QtGui.QIcon()
-		icon10.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/logos/maya_beta.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon10.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/logos/maya.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_mayaBETA.setIcon(icon10)
 		self.b_mayaBETA.setIconSize(QtCore.QSize(64, 64))
 		self.b_mayaBETA.setFlat(True)
@@ -805,7 +804,7 @@ class Ui_MainWindow(object):
 		self.b_maya.setText(_fromUtf8(""))
 
 		icon13 = QtGui.QIcon()
-		icon13.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/logos/maya.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon13.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/logos/maya_grey.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_maya.setIcon(icon13)
 		self.b_maya.setIconSize(QtCore.QSize(64, 64))
 		self.b_maya.setFlat(True)
@@ -956,7 +955,7 @@ class Ui_MainWindow(object):
 		self.l_qwiki.setText(_translate("MainWindow", "QWiki", None))
 		self.l_rv.setText(_translate("MainWindow", "Rv", None))
 		self.label_16.setText(_translate("MainWindow", "Status", None))
-		self.l_mayaBETA.setText(_translate("MainWindow", "Maya New", None))
+		self.l_mayaBETA.setText(_translate("MainWindow", "Maya", None))
 		self.l_houdini.setText(_translate("MainWindow", "Houdini", None))
 		self.l_nuke.setText(_translate("MainWindow", "Nuke", None))
 		self.l_maya.setText(_translate("MainWindow", "Maya Old", None))

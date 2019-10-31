@@ -99,6 +99,13 @@ def _copy_command(command):
 		clipboard.setText(command.replace('START ', ''))
 		LOG.nag('Copied command to clipboard')
 
+def kill_database_connections(instakill=False):
+	instakill = ' -instakill 1' if instakill else ''
+	command = ('python %s/scripts/kill_database_connections.py%s'
+	           % (qshot.ROOT_PACKAGE, instakill))
+	_run(command, True)
+
+
 def _run(command, start=False):
 	command = os.path.normpath(command)
 	_copy_command(command)
