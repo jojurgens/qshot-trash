@@ -208,7 +208,6 @@ class Ui_MainWindow(object):
 		icon = QtGui.QIcon()
 		icon.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/icons/qvisten/qvistenGreen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		MainWindow.setWindowIcon(icon)
-		MainWindow.setUnifiedTitleAndToolBarOnMac(False)
 
 		self.centralwidget = QtGui.QWidget(MainWindow)
 		self.centralwidget.setMaximumSize(QtCore.QSize(16777215, 16777215))
