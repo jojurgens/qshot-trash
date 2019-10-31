@@ -585,11 +585,11 @@ def show_database_connections(parent):
 # Removed show_database_queries - last in 03594c112ae91f2e61602fce8e5cb9edb634f414
 
 def test_database_connection(parent):
-	from qshot.api.db import execute
+	from qshot import api
 	if qshot.database_config.sqlite:
 		return True
 	try:
-		processes = execute('SHOW PROCESSLIST', scoped_session=True)
+		processes = api.execute_query('SHOW PROCESSLIST', scoped_session=True)
 		LOG.debug(str(processes))
 		return True
 	except Exception as err:
@@ -760,7 +760,6 @@ class Message(QtGui.QDialog):
 
 def showHistoryWindow(parent, entity_type, entity_id, standalone=False, column=''):
 	LOG.debug(entity_type)
-	import qshot.api.db as db # lazy import
 	import qshot.qgrid2.controller as qgrid_controller
 	app = qshot.core.get_app_from_parent(parent)
 	if standalone:
@@ -816,7 +815,7 @@ def showHistoryWindow(parent, entity_type, entity_id, standalone=False, column='
 	         "\nWHERE entity_type='%s' AND entity_id=%s %s "
 	         "\nAND attribute_name NOT IN ('_thumbnail','_metadata') "
 	         "\nORDER BY ID desc") % (entity_type, entity_id, column_clause)
-	data = db.execute(query)
+	data = (query)
 
 	for d in data:
 		for k in ('old_value','new_value'):

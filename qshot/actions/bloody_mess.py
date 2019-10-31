@@ -2,8 +2,7 @@
 # been written over a period of 4 or 5 years. We're moving all the code
 # into a couple of modules, then we'll clean it all up in time for Qshot 4
 
-from qshot import Path
-import qshot.api.db as db
+from qshot import Path, api
 import qshot.projectpaths.assetpath2 as assetpath2
 
 def get_asset_paths(entities, selected_task_step, default_devfile=False):
@@ -12,7 +11,7 @@ def get_asset_paths(entities, selected_task_step, default_devfile=False):
 		entities = [entities]
 	for entity in entities:
 		if entity['entity_type']=='Task':
-			asset = db.execute('SELECT code from Asset WHERE id=%i' % entity['asset_id'])
+			asset = api.execute_query('SELECT code from Asset WHERE id=%i' % entity['asset_id'])
 			asset = asset[0]
 			asset['id'] = entity['asset_id']
 			step = entity['step']

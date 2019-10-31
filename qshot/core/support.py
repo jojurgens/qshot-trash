@@ -241,7 +241,7 @@ def PRINT(text, error_text='', flush=False, what='', dev=False):
 		print('qshot.PRINT error_text is bool')
 		flush = error_text
 		error_text = ''
-	if 'pythonw' in _sys.executable:
+	if 'pythonw' in sys.executable:
 		# We may get `IOError: [Errno 9] Bad file descriptor` when running with
 		# pythonw - particularly if we call sys.stdout.flush(). At least this seems
 		# to happen every now and then when starting a pyw file with os.startfile

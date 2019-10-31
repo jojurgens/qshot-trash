@@ -37,7 +37,7 @@ def create_sequence(code        = '',
 	project = base.resolve_entity('Project', project)
 
 	if assert_unique and project.id is not None:
-		assets_w_same_code = db.execute(
+		assets_w_same_code = db.execute_query(
 		    "SELECT id, code from Sequence where code='%s' and project_id=%s" % (code, project.id))
 		if assets_w_same_code:
 			raise base.UniqueNameError("A Sequence named '%s' already exists on project '%s'"

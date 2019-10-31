@@ -434,7 +434,7 @@ class Application(object):
 ##	def execute_query(self, *args, **kwargs):
 ##		"""Execute an Sql query.
 ##		Shortcut to ``self.api.set_value()`"""
-##		return self.api.execute(*args, **kwargs)
+##		return self.api.execute_query(*args, **kwargs)
 
 	def find(self, *args, **kwargs):
 		"""Find something. Shortcut to ``self.api.find()`"""

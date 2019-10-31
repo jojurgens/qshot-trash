@@ -93,7 +93,7 @@ def background_import():
 			import qshot.apps.published.published_window as pub
 			self._print_time(pub)
 
-			qshot.api.execute('SHOW PROCESSLIST')
+			qshot.api.execute_query('SHOW PROCESSLIST')
 			print('Qshot background import - API CONNECT: {0:<5} {1:<5}'
 			       .format(str(round(time.time()-self.tm,3)).rjust(5),
 			               '(%s)'%round(time.time()-self.tm_total,3)))

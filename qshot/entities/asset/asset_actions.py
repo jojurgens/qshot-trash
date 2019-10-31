@@ -2,7 +2,7 @@ raise DeprecationWarning('FUICK OFF')
 
 import sys
 import qshot
-from qshot import Path
+from qshot import Path, api
 import qshot.config as CONFIG
 import qshot.projectpaths.assetpath2 as assetpath2
 import qshot.actions.create_files_gui as crfgui
@@ -21,8 +21,7 @@ def _get_asset_paths(entities, selected_task_step, default_devfile=False):
 		entities = [entities]
 	for entity in entities:
 		if entity['entity_type']=='Task':
-			import qshot.api.db as db
-			asset = db.execute('SELECT code from Asset WHERE id=%i' % entity['asset_id'])
+			asset = api.execute_query('SELECT code from Asset WHERE id=%i' % entity['asset_id'])
 			asset = asset[0]
 			asset['id'] = entity['asset_id']
 			step = entity['step']

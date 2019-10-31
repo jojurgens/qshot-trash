@@ -997,8 +997,8 @@ class CommentBox(QtGui.QWidget):
 		self.cancelButton.hide()
 		if week:
 			import qshot.api.db as db
-			entry = db.execute(("SELECT code, text FROM Activity "
-				                "WHERE code='hakkebakke_schedule_week_%i'") % week)
+			entry = db.execute_query(("SELECT code, text FROM Activity "
+			                          "WHERE code='hakkebakke_schedule_week_%i'") % week)
 			if entry:
 				qth.setValue2(self.textEdit, entry[0]['text'])
 				self.textEdit.updateGeometry()

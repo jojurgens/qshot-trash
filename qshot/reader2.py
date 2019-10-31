@@ -49,9 +49,8 @@ import time
 import datetime as dt
 
 import qshot
+from qshot import api
 import qshot.config as CONFIG
-import qshot.api as api
-import qshot.api.db as db
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.config.tasks as config_tasks
@@ -192,7 +191,7 @@ def get_dbconfig(filters):
 	if predicates:
 		query += ' AND ' +  ' OR '.join(predicates)
 
-	data = db.execute(query)
+	data = api.execute_query(query)
 	for d in data:
 		d['entity_type'] = 'Config'
 	return data
@@ -201,7 +200,7 @@ def get_dbconfig(filters):
 def get_seqnames(project, task_status='',
                  order_by='code', show_omit=False):
 	# only used by SeqListWidget.fetchSequences()
-	sqh.replace_sessions(caller='get_seqnames')
+	#sqh.replace_sessions(caller='get_seqnames')
 	if isinstance(project, basestring):
 		project = api.resolve(project)
 	project_id = project['id']
@@ -215,9 +214,8 @@ def get_seqnames(project, task_status='',
 	if not show_omit:
 		seq_query = seq_query.filter(m.or_(Q.status!='omt', Q.status==None))
 
-	connection = db.ConnectionWrapper(auto_close=False)
-	seqs = connection.execute(seq_query,
-	                          query_name = 'q::reader.get_seqnames')
+	seqs = api.execute_query(sqh.format_query(seq_query),
+	                         query_name = 'q::reader.get_seqnames')
 
 	if task_status and task_status!='all':
 		task_query = (Q.query(T.sequence_id, T.status)
@@ -226,13 +224,11 @@ def get_seqnames(project, task_status='',
 		                       T.sequence_id!=None)
 		               .group_by(T.id)) # fuck slow on Julija's machine if not grouping!
 
-		tasks = connection.execute(task_query,
-		                           query_name = 'q::reader.get_seqnames (task_query)')
+		tasks = api.execute_query(sqh.format_query(task_query),
+		                          query_name = 'q::reader.get_seqnames (task_query)')
 		tasks = dict((t['sequence_id'],t['status']) for t in tasks)
 		for q in seqs:
 			q['status'] = tasks.get(q['id'])
-
-	connection.close()
 
 	if order_by == 'status':
 		ordered = []
@@ -247,6 +243,8 @@ def get_seqnames(project, task_status='',
 
 	for q in seqs:
 		q['entity_type'] = 'Sequence'
+		if not q['status']:
+			q['status'] = 'wtg'
 		#q['project'] = project
 	return seqs
 
@@ -334,8 +332,8 @@ def _fetch_linked_tasks(link_type,
 	             ids = ','.join(map(str, ids)))
 	query = query.replace('\n \n','\n')
 	tm = time.time()
-	tasks = db.execute(query,
-	                   query_name = 'q::reader._fetch_linked_tasks #348239')
+	tasks = api.execute_query(query,
+	                          query_name = 'q::reader._fetch_linked_tasks #348239')
 	if prnt:
 		print '* Linked tasks query', round(time.time()-tm, 3)
 
@@ -390,11 +388,11 @@ def _fetch_more_taskdata(task_id):
 	query = ('SELECT code, _metadata, '
 	         'start_date, due_date, duration_str, duration, worked, remaining '
 	         'FROM `Task` WHERE id = %i ' % task_id)
-	return db.execute(query)[0]
+	return api.execute_query(query)[0]
 
 
 def count_notes(task_ids): # not in use
-	db.execute('''
+	api.execute_query('''
 	SELECT Note.id, Note.type, Note.closed
 	    FROM Note
 	    INNER JOIN x_note_task
@@ -463,7 +461,7 @@ def shot_fetch_assets(shots, callback):
 		ids = ','.join([str(x['id']) for x in shots])
 		querystr =  _SHOT_ASSET_QUERY % ids
 
-	result = db.execute(querystr)#, inject={'entitytype': 'Asset'})
+	result = api.execute_query(querystr)#, inject={'entitytype': 'Asset'})
 
 	assets = {}
 	if track_by_seq:
@@ -512,7 +510,7 @@ def asset_fetch_shotcount(projectname, assets, callback):
 		       AND Shot.status != 'omt'
 		       GROUP BY x_Shot_Asset.Asset_id, Shot.id""" % ids
 
-	query_result = db.execute(query)#, inject={'entitytype': 'Asset'})
+	query_result = api.execute_query(query)#, inject={'entitytype': 'Asset'})
 	#shotcounts = dict((x['Asset_id'],0) for x in query_result)
 	#result = dict((ass['id'],{'shot_count':0}) for ass in assets)
 	result = {'shot_count': dict((ass['id'],0) for ass in assets),

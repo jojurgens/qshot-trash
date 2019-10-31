@@ -923,8 +923,8 @@ class EntityList(_List_BaseClass, _basebase):
 		                                   session = session,
 		                                   _timing=self._timing)
 
-		result = connection.execute(querystring,
-		                            query_name = query_name or self._queryset._query_name)
+		result = connection._execute_query(querystring,
+		                                   query_name = query_name or self._queryset._query_name)
 		if return_result_only:
 			return result
 		return querystring, connection, result

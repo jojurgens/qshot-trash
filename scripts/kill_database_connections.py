@@ -1,4 +1,3 @@
-#from qshot.api import execute
 import sys, time
 import socket
 sys.path.append(r'C:\qvisten_pipeline\qshot_testing\qshot-3')

@@ -38,7 +38,7 @@ SKIP_PROJECTS = ('knutsen hakkebakke odd solan2 pelle2 rulletrappen solan knerte
                  ' skyggeprosjekt prj solan3_purgatory tmp'
                  ).split(' ') # kutoppen solan3
 _SKIP_PROJECTS2 = ''.join(sorted(["'%s',"%x for x in SKIP_PROJECTS if x]))[:-1]
-SKIP_PROJECT_IDS = [int(e['id']) for e in db.execute('SELECT id FROM project WHERE code IN (%s)' % _SKIP_PROJECTS2)]
+SKIP_PROJECT_IDS = [int(e['id']) for e in api.execute_query('SELECT id FROM project WHERE code IN (%s)' % _SKIP_PROJECTS2)]
 _TIMING = {}
 
 def PRINT(x):
@@ -61,7 +61,7 @@ class MaintenanceApp(qshot.core.Application):
 		                " Project.name, Project.project_type, Project.technique, Project.fps"
 		                " FROM Project WHERE (`status`='active' OR id=943) AND retired=0"
 		                " ORDER BY NAME")
-		self.projects = api.db.execute(projectquery)
+		self.projects = api.execute_query(projectquery)
 		self.projectnames = [x['code'] for x in self.projects]
 
 		if errorlogging:
@@ -283,7 +283,7 @@ def cleanup_projectname(events=False, commit=True):
 			PRINT('\n'.join(statements))
 			if commit:
 				for statement in statements:
-					db.execute(statement)
+					api.execute_query(statement)
 
 	for table in m._PROJECTABLE:
 		clean(table)
@@ -346,7 +346,7 @@ def _project_tasks_query(projectname, precommit=True):
 				                                "WHERE Task.project_id NOT IN (%s)\n\tGROUP BY"
 		                                        % str(SKIP_PROJECT_IDS)[1:-1])
 
-	projects = db.execute(projects_query, scoped_session=precommit)
+	projects = api.execute_query(projects_query, scoped_session=precommit)
 	project_ids = [p['id'] for p in projects]
 	return projects_query, projects, project_ids
 
@@ -750,7 +750,7 @@ def __shot_set_thumbnail_from_version(projectnames=None, commit=False, events=Fa
 		if master and v._thumbnail:
 			s._thumbnail = master['_thumbnail']
 	if not projectnames:
-		projects = db.execute("SELECT projectname FROM `Version` GROUP BY projectname")
+		projects = api.execute_query("SELECT projectname FROM `Version` GROUP BY projectname")
 		projects = [pr['projectname'] for pr in projects]
 	else:
 		projects = projectnames

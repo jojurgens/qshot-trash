@@ -118,8 +118,8 @@ def create_galleryitem(
 			# When gallery items are dropped on tasks, we only know the id of the asset/shot.
 			# this needs to be refactored anyway, so that we can link to the task as well.
 			# We could use the Task.link_code property, I guess, but we're not actually passing the whole task
-			entity_db = db.execute('SELECT code FROM {entity_type} WHERE id={id}'\
-			                          .format(**entity))
+			entity_db = db.execute_query('SELECT code FROM {entity_type} WHERE id={id}'\
+			                             .format(**entity))
 			entity['code'] = entity_db[0]['code']
 		else:
 			print 'we got entity.code'

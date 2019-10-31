@@ -46,7 +46,7 @@ class ColumnSchemaCache(object):
 			querystr = ("SELECT * FROM ColumnSchema"
 				        " WHERE link_type='%s'"
 				        " AND project_id=%i AND retired=0") % (link_type, project.id)
-			schemas = db.execute(querystr)
+			schemas = db.execute_query(querystr)
 			for sch in schemas:
 				# Add some extra data to each schema record
 				sch['project'] = project
@@ -216,7 +216,7 @@ def fetch(entitylist, inject=True):
                 ).format(pk = enttype.lower()+'_id',
                          ids = ','.join([str(x['id']) for x in entitylist]))
 	tm = time.time()
-	coldata = db.execute(querystr)
+	coldata = db.execute_query(querystr)
 	#print('{0:.2f} sec: {1}'.format(time.time()-tm, querystr))
 	#print('Custom columns: {0:.2f} sec'.format(time.time()-tm))
 

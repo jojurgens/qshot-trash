@@ -349,7 +349,6 @@ class GridLoader(object):
 ##			columns = ['id',  'code',  'status', 'oldest', 'missing_frameranges',
 ##			           'size', 'length', 'path_root', 'path_base', '_filetypes',
 ##			           'source_in', 'source_out', 'project_id', 'shot_id', 'step']
-			from qshot.api import execute
 
 			#ids = map(str, loaded_versions.keys())
 			#query = 'SELECT %s FROM Version WHERE id IN (%s)' % (','.join(columns), ','.join(ids))

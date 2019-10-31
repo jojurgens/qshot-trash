@@ -51,7 +51,7 @@ def getfuckingQubeFilters(self, caller='', resolveShots=None):
 			# Seriously though - renderjobs contain shot id - not seq id  -
 			# so when filtering by seq, we need to figure out the seq ids,
 			# which isn't supported by that pice of shit qshot api
-			shots = api.execute('SELECT id FROM Shot WHERE sequence_id IN (%s)' % seq_ids)
+			shots = api.execute_query('SELECT id FROM Shot WHERE sequence_id IN (%s)' % seq_ids)
 			shot_ids = [x['id'] for x in shots]
 		else:
 			# What the hell is this. We only resolve seq ids when called from

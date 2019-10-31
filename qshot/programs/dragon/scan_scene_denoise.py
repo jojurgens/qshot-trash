@@ -20,10 +20,8 @@ if not os.path.exists('s:/'):
 import qshot
 import qshot.config as CONFIG
 from qshot.config import drives
-from qshot import Path
-import qshot.api.db as db
+from qshot import Path, api
 import qshot.api.take as api_take
-import qshot.api._base as api
 import qshot.gui.thumbnail.filmstrip as filmstrip
 import qshot.programs.dragon.config as dconfig
 import qshot.programs.dragon.paths as take_paths
@@ -49,7 +47,6 @@ def find_takes(shots):
 					except:
 						continue
 					scan_takedir(takedata)
-
 
 def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
                  start_time=0, verbosity=3, local_shoot=None, GET_RESIZED=False,
@@ -185,8 +182,8 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 				                  thumbnail_subprocess=thumbnail_subprocess)
 
 	try:
-		db.execute("UPDATE VERSION SET MASTER = 0 WHERE CODE NOT LIKE '%anim%' AND projectname='solan2' AND step='shoot'")
-		db.execute("UPDATE VERSION SET MASTER = 1 WHERE CODE     LIKE '%anim%' AND projectname='solan2' AND step='shoot';")
+		api.execute_query("UPDATE VERSION SET MASTER = 0 WHERE CODE NOT LIKE '%anim%' AND projectname='solan2' AND step='shoot'")
+		api.execute_query("UPDATE VERSION SET MASTER = 1 WHERE CODE     LIKE '%anim%' AND projectname='solan2' AND step='shoot';")
 	except:
 		pass
 	return TAKE

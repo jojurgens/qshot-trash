@@ -1,5 +1,4 @@
-
-from qshot.api.db import execute
+from _all import execute_query
 import qshot.config as CONFIG
 
 # asset search hack $9383df
@@ -47,7 +46,7 @@ def filter_shots_by_assets(filters, project_id, previous_result=None, caller='')
 				    ).format(project_id = project_id,
 				             asset_clause = asset_clause)
 
-				seqs = execute(seq_query.replace('\t','').replace('\n',''))
+				seqs = execute_query(seq_query.replace('\t','').replace('\n',''))
 				seqs = [x['id'] for x in seqs]
 				if not seqs:
 					# hack: Query result is nada, so mess up the query made by
@@ -72,7 +71,7 @@ def filter_shots_by_assets(filters, project_id, previous_result=None, caller='')
 			if print_queries:
 				print('\nfilter_shots_by_assets 2:\n%s #8e421' % shot_query)
 
-			result = execute(shot_query.replace('\t','').replace('\n',''))
+			result = execute_query(shot_query.replace('\t','').replace('\n',''))
 
 			#print 'ASS QUERY', round(time.time()-tm, 3)
 

@@ -43,13 +43,11 @@ def do_custom_search(E, condition):
 	else:
 		#raise DeprecationWarning('Old Qube resolve')
 		#return do_condition(m.Renderjob, condition, None)
-
-		from qshot.api.find import find
-		from qshot.api.db import execute
+		from _all import find, execute_query
 		renderquery = find('Renderjob', condition, map_entity=True)
 		querystr = renderquery._queryset.format_query()
 		querystr = 'SELECT shot_id FROM '+querystr.split('FROM')[1]
-		shot_ids = execute(querystr)
+		shot_ids = execute_query(querystr)
 		shot_ids = set([x['shot_id'] for x in shot_ids if x['shot_id']])
 		if qshot.debug.PRINTING.do_custom_search:
 			print '393h3', '/.'*30, 'query_condition.do_custom_search()'

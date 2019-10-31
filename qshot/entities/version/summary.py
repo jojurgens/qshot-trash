@@ -1,6 +1,6 @@
 import os
 os_path_getsize = os.path.getsize
-#from qshot import Path
+from qshot import api
 import qshot.lib.helpers as h
 import qshot.entities.version.version as _version
 import qshot.lib.qpath.pathstr as pathstr
@@ -155,10 +155,9 @@ def get_tooltip(version):
 	##	 ('<tr><td><b><font color="#808080">%s:</font></b></td><td>'
 	##	        '<font color=#C0C0C0>%s</font></td></tr>') % (k, v)
 	if 'filetypes' not in version:
-		from qshot.api.db import execute
-		more_data = execute('SELECT _filetypes, _render_passes, path_root, path_base, '
-		                    'source_in, source_out '
-		                    'FROM Version WHERE id=%i' % version['id'])
+		more_data = api.execute_query('SELECT _filetypes, _render_passes, path_root, path_base, '
+		                              'source_in, source_out '
+		                              'FROM Version WHERE id=%i' % version['id'])
 		if isinstance(version, dict):
 			version.update(more_data[0])
 		else:

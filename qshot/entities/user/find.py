@@ -1,5 +1,5 @@
 import time
-import qshot.api.db as db
+from  qshot import api
 from qshot.loggers2 import getLogger, getLogName
 _debug = getLogger(getLogName(__file__)).debug
 
@@ -21,8 +21,8 @@ class CachedQueries(object):
 
 		query = ("SELECT id, name, active, location, shortname, email, assign_tasks, login %s"
 		         " FROM User ORDER BY code") % extra_columns
-		users = db.execute(query,
-		                   query_name = 'q::user.find.CachedQueries')
+		users = api.execute_query(query,
+		                          query_name = 'q::user.find.CachedQueries')
 
 		#if print_calls['startup']:
 		#	print 'CachedQueries', round(time.time()-tm,4), query, '# 33j3j1l'
@@ -75,8 +75,8 @@ ORDER BY User.name /* 8798 */''')
 
 	query = '\n'.join(query)
 
-	result = db.execute(query,
-	                    query_name = 'q::user.find.get_step_users')
+	result = api.execute_query(query,
+	                           query_name = 'q::user.find.get_step_users')
 	for r in result:
 		r['entity_type'] = entity_type
 		r['user_task_count_conditions'] = {'step': step, 'projetname': projectname}
@@ -88,8 +88,7 @@ def get_user_task_count(entity_type='', projectname='', step='', print_timing=Fa
 	tt = '\t\t'
 	query = ['''
 SELECT	User.id AS "id", User.name AS "name", User.shortname AS "shortname",
-    User.active AS "active", COUNT(User.id) AS "task_count",
-	User.sg AS "sg", User.active AS "active", User.path_thumbnail AS "path_thumbnail"
+    User.active AS "active", COUNT(User.id) AS "task_count", User.active AS "active"
 FROM (SELECT Task.id AS `Task_id`  FROM Task
 	WHERE Task.retired = 0''']
 	if entity_type:
@@ -107,7 +106,7 @@ ORDER BY User.name /* 8798 */''')
 
 	query = '\n'.join(query)
 
-	result = db.execute(query, print_query=False, print_timing=print_timing)
+	result = api.execute_query(query, print_query=False, print_timing=print_timing)
 	for r in result:
 		r['entity_type'] = entity_type
 		r['user_task_count_conditions'] = {'step': step, 'projetname': projectname}
@@ -139,7 +138,7 @@ def get_user_task_count_by_step(entity_type, projectname, print_timing=False):
 
 if __name__=='__main__':
 	print 'first query:',
-	db.execute('SHOW PROCESSLIST', print_query=True, print_timing=True)
+	api.execute_query('SHOW PROCESSLIST', print_query=True, print_timing=True)
 
 	users = [
 	    get_user_task_count_by_step('Asset', 'pelle2', print_timing=True),

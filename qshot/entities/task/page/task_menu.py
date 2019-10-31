@@ -1,7 +1,7 @@
 import sys, time
 import datetime as dt
 import qshot
-from qshot import Path, C
+from qshot import Path, C, api
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
@@ -39,11 +39,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 	def goToShotPage(self, *x):
-		import qshot.api.db as db # lazy import
 		shot_ids = [q.sourcedata['shot_id'] for q in self.selected]
 		query = ('SELECT sequence_id from Shot '
 		         'WHERE id IN (%s) GROUP BY sequence_id') % ','.join(map(str, shot_ids))
-		seq_ids = [x['sequence_id'] for x in db.execute(query)]
+		seq_ids = [x['sequence_id'] for x in api.execute_query(query)]
 
 		self.signal_command.emit('setSelectedSequences',
 		                         {'jumpToPage': 'Shot',

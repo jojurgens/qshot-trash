@@ -47,7 +47,7 @@ def create_shot(code = '',
 			# project must be comitted in order to check uniqueness. Probably stupid
 			raise Exception('Cannot check uniqueness of asset name when no project '
 			                'specified, or project hasn\'t been comitted yet')
-		assets_w_same_code = db.execute(
+		assets_w_same_code = db.execute_query(
 		    "SELECT id, code from Shot where code='%s' and project_id=%s" % (code, project.id))
 		if assets_w_same_code:
 			raise base.UniqueNameError("A Shot named '%s' already exists in project '%s'"

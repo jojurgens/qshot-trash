@@ -316,7 +316,7 @@ def _add_data_to_versions(versions, set_project=False, get_summary=False,
 		if shot_ids:
 			shot_ids = ','.join(map(str, set(shot_ids)))
 			tm = time.time()
-			shots_on_versions = db.execute(
+			shots_on_versions = api.execute_query(
 		        'SELECT code,id,seqname,cut_duration FROM Shot WHERE id IN (%s)' % shot_ids)
 			##print '    Shots in versions query: %s sec' % round(time.time()-tm, 3)
 			shots_on_versions = dict((sv['id'], sv) for sv in shots_on_versions)

@@ -1,5 +1,5 @@
 import time
-import qshot.api.db as db
+from  qshot import api
 
 
 def getPageConfig(projectname, refresh=False):
@@ -173,16 +173,18 @@ def time_of_day(projectname):
 	                 'moon day',
 	                 'sunrise']
 
-	_tits_of_day2 = db.execute(("SELECT time_of_day FROM shot "
-	                            "WHERE projectname='%s'") % projectname)
+	_tits_of_day2 = api.execute_query(
+	    ("SELECT time_of_day FROM shot "
+	     "WHERE projectname='%s'") % projectname)
 	_tits_of_day2 = [x['time_of_day'] for x in _tits_of_day2 if x['time_of_day']]
 	return sorted(set(_tits_of_day1 + _tits_of_day2))
 
 
 def custom_light(projectname):
-	custom_light = db.execute(("SELECT sm_custom_light FROM shot "
-	                            "WHERE projectname='%s' "
-	                            "GROUP BY sm_custom_light") % projectname)
+	custom_light = api.execute_query(
+	    ("SELECT sm_custom_light FROM shot "
+	     "WHERE projectname='%s' "
+	     "GROUP BY sm_custom_light") % projectname)
 	return [x['sm_custom_light'] for x in custom_light if x['sm_custom_light']]
 
 
@@ -190,7 +192,7 @@ def get_animators(projectname):
 	if projectname=='solan3':
 		return ['Anna','Bob','Boris','Eirik','Ignacio','Marcos','Pablo',
 		        'Simon','Teresa','Todor']
-	ANIMATORS = db.execute((
+	ANIMATORS = api.execute_query((
 	    "SELECT animator FROM Take "
 	    "WHERE projectname='%s' AND retired=0 AND animator IS NOT NULL "
 	    "GROUP BY animator ORDER BY animator") % projectname)
@@ -200,10 +202,11 @@ def get_animators(projectname):
 # ------------------------------------------------------------------------------
 
 def get_assets(projectname):
-	assets = db.execute(("SELECT id, code, shortname, type FROM Asset "
-		                   "WHERE projectname='%s' AND retired=0 "
-	                       "ORDER BY code") % projectname,
-	                    query_name = 'q::%s details_config.get_assets #899dw3' % projectname)
+	assets = api.execute_query(
+	    ("SELECT id, code, shortname, type FROM Asset "
+	     "WHERE projectname='%s' AND retired=0 "
+	     "ORDER BY code") % projectname,
+	    query_name = 'q::%s details_config.get_assets #899dw3' % projectname)
 	return [x for x in assets if x['type']]
 
 def get_puppets(projectname, assets=None, newStyle=False):
@@ -247,14 +250,14 @@ def get_mattepaints(projectname):
 	         " AND sm_mattepaint IS NOT NULL and sm_mattepaint!='' AND seqname!='q666.0'"
 	         " GROUP BY sm_mattepaint ORDER BY sm_mattepaint" \
 		                      % projectname)
-	return [x['sm_mattepaint'].strip() for x in db.execute(query) if x['sm_mattepaint']]
+	return [x['sm_mattepaint'].strip() for x in api.execute_query(query) if x['sm_mattepaint']]
 
 def get_layers(projectname):
 	query = ("SELECT sm_passes FROM shot WHERE projectname='%s'"
 	         " AND sm_passes IS NOT NULL and sm_passes!='' AND seqname!='q666.0'"
 	         " GROUP BY sm_passes") % projectname
 	result = []
-	for x in db.execute(query):
+	for x in api.execute_query(query):
 		#for y in x.split('\n'):
 		result.extend([y for y in x['sm_passes'].split('\n')])
 	result = [x.strip() for x in result if x.strip()]
@@ -266,20 +269,20 @@ def get_locations(projectname):
 	query = ("SELECT location FROM shot WHERE projectname='%s'"
 	         " AND location IS NOT NULL and location!='' AND seqname!='q666.0'"
 	         " GROUP BY location ORDER BY location") % projectname
-	return [x['location'].strip() for x in db.execute(query) if x['location']]
+	return [x['location'].strip() for x in api.execute_query(query) if x['location']]
 
 def get_shoot_machines(projectname):
 	query = ("SELECT machine FROM Take WHERE projectname='%s'"
 	         " AND take.retired=0 AND machine!='' AND machine IS NOT NULL"
 	         " AND machine NOT IN ('stasjon70','stasjon75')"
 	         " GROUP BY machine ORDER  BY machine") % projectname
-	return [x['machine'].strip() for x in db.execute(query) if x['machine']]
+	return [x['machine'].strip() for x in api.execute_query(query) if x['machine']]
 
 def get_stuff(projectname, column):
 	query = ("SELECT {column} FROM Take WHERE projectname='{projectname}'"
 	         " AND take.retired=0 AND {column}!='' AND {column} IS NOT NULL"
 	         " GROUP BY {column}").format(**locals())
-	result = [x[column].strip() for x in db.execute(query)]
+	result = [x[column].strip() for x in api.execute_query(query)]
 	result.sort(key=lambda v: v.lower())
 	return [x for x in result if x]
 
@@ -362,3 +365,9 @@ GRID_VISIBLE_COLUMNS = ['thumbnail',
                         'vfx_comp',
                         'updated_by_str',
                         'updated_at']
+
+if __name__=='__main__':
+	for func in (time_of_day, get_animators, get_assets, get_puppets, get_props, get_sets,
+	             get_assets, get_other, get_mattepaints, get_layers,
+				 get_locations, get_shoot_machines): # get_assets_2018, get_stuff
+		func('solan3')

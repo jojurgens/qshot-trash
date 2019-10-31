@@ -8,8 +8,7 @@ if __name__=='__main__': # Add Qshot to sys.path hack
 	del(_x, imp)
 
 import qshot
-from qshot import Path
-from qshot import sdict, odict
+from qshot import Path, api, sdict, odict
 from qshot.config.tasks import get_steps, get_statuses
 import qshot.apps.taskstatus.config as tsconfig
 
@@ -576,24 +575,6 @@ class StatusSeqEntry(sdict):
 		return instance
 
 
-def _execute_query(querystr):
-	return qshot.api.execute(querystr)
-	##import MySQLdb
-	##import MySQLdb.cursors
-	##db = MySQLdb.connect(host = database_config.mysql_hostname,
-    ##                     port = database_config.mysql_port,
-    ##                     user = database_config.mysql_user,
-    ##                     passwd = database_config.mysql_password,
-    ##                     db = database_config.db_name,
-    ##                     cursorclass=MySQLdb.cursors.DictCursor)
-	##cursor = db.cursor()
-	##cursor.execute(querystr)
-	##result = cursor.fetchall()
-	##cursor.close()
-	##print querystr
-	##return list(result)
-
-
 class ShotQuery(object):
 	_log = _loggers.getLogger(_LOGNAME+'.ShotStatus')
 
@@ -610,8 +591,8 @@ class ShotQuery(object):
 
 	def execute(self):
 		self._log.debug('')
-		self.entities = _execute_query(self.querystr_entities)
-		self.tasks    = _execute_query(self.querystr_tasks)
+		self.entities = api.execute_query(self.querystr_entities)
+		self.tasks    = api.execute_query(self.querystr_tasks)
 		self.tits = self.tasks[:666] # debug, so that we can see contents in WingIDE Stack Data panel
 
 		# Pretend that tasks without status have status 'wtg'
@@ -664,16 +645,16 @@ class ShotQuery(object):
 
 def _combo__get_entities(entity_type, projectname, ignore_asset_types):
 	if entity_type=='Shot':
-		entities = _execute_query(('SELECT code FROM Sequence where projectname="%s" '
-		                          'AND retired=0 '
-		                          'ORDER BY code') % projectname)
+		entities = api.execute_query(('SELECT code FROM Sequence where projectname="%s" '
+		                              'AND retired=0 '
+		                              'ORDER BY code') % projectname)
 	else:
 		if ignore_asset_types:
-			entities = _execute_query(('SELECT type FROM Asset where projectname="%s" '
-			                          'AND retired=0 GROUP BY type ORDER BY type') % projectname)
+			entities = api.execute_query(('SELECT type FROM Asset where projectname="%s" '
+			                              'AND retired=0 GROUP BY type ORDER BY type') % projectname)
 		else:
-			entities = _execute_query(('SELECT code FROM Asset where projectname="%s" '
-			                          'AND retired=0 ORDER BY code') % projectname)
+			entities = api.execute_query(('SELECT code FROM Asset where projectname="%s" '
+			                              'AND retired=0 ORDER BY code') % projectname)
 	return entities
 
 

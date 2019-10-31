@@ -1,12 +1,11 @@
 import datetime as dt
 import qshot
-from qshot import constants as c
+from qshot import api, constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.loggers2 as loggers
 import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.lineEdit2 as lineEdit
-import qshot.api.db as db
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_filters as sbf
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
@@ -224,10 +223,10 @@ class TextSearchBox(shotdatabox.Box_ShotData):
 			#asset_ids = api.find('Asset', [['code', 'contains', 'lange']],
 			#                     columns=['id','code'],
 			#                     map_entity=False)
-			from qshot.api import execute
-			ids = execute(("SELECT id FROM Asset WHERE project_id={0} "
-			               " AND code LIKE '%{1}%' AND retired=0")
-			              .format(self.config_page.project['id'], filters.pop('assetname')))
+			ids = api.execute_query(("SELECT id FROM Asset WHERE project_id={0} "
+			                         " AND code LIKE '%{1}%' AND retired=0")
+			                        .format(self.config_page.project['id'],
+			                                filters.pop('assetname')))
 			filters['asset_id'] = [x['id'] for x in ids]
 
 		return {
@@ -258,7 +257,7 @@ def getFormats(project_id):
 	filetypes_query = (('SELECT `format` FROM Assetfile WHERE project_id=%s'
                       ' AND retired = 0 GROUP BY `format`')\
                        % project_id)
-	filetypes = db.execute(filetypes_query)
+	filetypes = api.execute_query(filetypes_query)
 	filetypes = sorted([x['format'] for x in filetypes])
 	return filetypes
 
