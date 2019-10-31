@@ -3,6 +3,7 @@
 import os
 import sqlalchemy
 from sqlalchemy import not_ as _not, or_ as _or, and_ as _and
+from sqlalchemy.orm import deferred as _DEFERRED
 import qshot
 import qshot.config as CONFIG
 from qshot.sql import capitalize as cap
@@ -10,9 +11,6 @@ import qshot.sql._sqlalchemy_imports as sq
 import qshot.lib.qpath as _qpath
 import qshot.sql.base as _base
 import qshot.loggers2
-
-##import qconfig as qenv
-##_ROOT_FEATURE = '%s/' % qenv.getenv('FEATURE', True).replace('\\','/')
 
 
 class Version(_base.EntityBase, _base.DeclarativeBase,
@@ -22,8 +20,6 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	_auto_set_code = False
 	_force_project = False
 
-##	_ROOT_FEATURE = _ROOT_FEATURE
-
 	# todo: why isnt't this unicode
 	name      = sq.Column(sq.VARCHAR(64))
 	shotname  = sq.Column(sq.VARCHAR(64), info={'no_events': True})
@@ -32,7 +28,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	master    = sq.Column(sq.Boolean, default=False, info={'no_events': True})
 	layer     = sq.Column(sq.String(64), default='')
 	status    = sq.Column(sq.String(16), default='')
-	current   = sq.Column(sq.Boolean)
+	current   = _DEFERRED(sq.Column(sq.Boolean))
 	source_in = sq.Column(sq.Integer)
 	source_out= sq.Column(sq.Integer)
 	length    = sq.Column(sq.Integer)
@@ -40,7 +36,6 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 
 	path_root = sq.Column(sq.VARCHAR(256))
 	path_base = sq.Column(sq.VARCHAR(256))
-	#_thumbnail = sq.Column(sq.VARCHAR(1000), info={'no_events': True})
 	movie_path = sq.Column(sq.VARCHAR(320), info={'no_events': True}, default='')
 
 	audio        = sq.Column(sq.String(128))
@@ -49,11 +44,11 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	oldest    = sq.Column(sq.DateTime)
 	newest    = sq.Column(sq.DateTime)
 	#days      = sq.Column(sq.Integer)
-	age_difference= sq.Column(sq.Integer) # defer
+	#age_difference= sq.Column(sq.Integer) # defer
 	size      = sq.Column(sq.Integer)# defer
 
-	equal_length = sq.deferred(sq.Column(sq.Boolean))
-	overshoot    = sq.deferred(sq.Column(sq.Boolean))
+	equal_length = _DEFERRED(sq.Column(sq.Boolean))
+	overshoot    = _DEFERRED(sq.Column(sq.Boolean))
 
 	comment    = sq.Column(sq.VARCHAR(2048))
 	tagstr     = sq.Column(sq.Unicode(512), default=u'')
@@ -63,7 +58,6 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	_errors         = sq.Column(sq.VARCHAR(512), info={'join': ';;', 'no_events': True})
 	_metadata       = sq.Column(sq.VARCHAR(1000), info={'no_events': True, 'eval': 'dict'})
 	missing_frameranges = sq.Column(sq.String(1000))
-
 
 	_duplicate = {
 	    'exclude': ['id','created_at','created_by_id','created_by_str',

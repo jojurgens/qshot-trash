@@ -507,6 +507,8 @@ class StatusBarInfo(object):
 		for k in ('chunks','waiting','running','fucked','complete'):
 			counts['sel-'+k] = sum([x[k] for x in self.selected if x[k]])
 			counts['tot-'+k]  = sum([x[k] for x in self.entities if x[k]])
+		counts['selected-jobs'] = len(self.selected)
+		counts['total-jobs'] = len(self.entities)
 
 		labels = {'chunks':'total',
 		          'waiting':'block/pending',
@@ -515,11 +517,11 @@ class StatusBarInfo(object):
 		          'complete':'complete'}
 
 		if self.selected:
-			text = 'Selected: {sel-chunks} of {tot-chunks} frames -'.format(**counts)
+			text = 'Selected: {selected-jobs}/{total-jobs} jobs; {sel-chunks} of {tot-chunks} frames -'.format(**counts)
 			for k in ('chunks','waiting','running','fucked','complete'):
 				text += (' {sel-%s} %s,' % (k, labels[k])).format(**counts)
 		else:
-			text = '{tot-chunks} frames -'.format(**counts)
+			text = '{total-jobs} jobs; {tot-chunks} frames -'.format(**counts)
 			for k in ('chunks','waiting','running','fucked','complete'):
 				text += (' {tot-%s} %s,' % (k, labels[k])).format(**counts)
 		return text[:-1]

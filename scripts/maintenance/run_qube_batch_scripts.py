@@ -15,7 +15,6 @@ import qshot.programs.qube.resolve as qresolve
 import qshot.programs.qube.scripts.set_rendertask_status as set_rendertask_status
 import connect_version_renderjob
 
-
 def _handle_error(message, exception):
 	print('%s - %s' % (message, exception))
 	try:
@@ -25,11 +24,10 @@ def _handle_error(message, exception):
 
 def run():
 	tm = time.time()
-	UPDATED_AFTER = _qube_bootstrap.fuck_this_shit('qshot_qube_batch-1.0', False)
 
 	# Update job cache and Renderjobs table
 	try:
-		cache.run(updatedAfter=UPDATED_AFTER-dt.timedelta(minutes=2))
+		cache.run()
 		print('Synced with Qube in {0:.2f} seconds'.format(time.time()-tm))
 	except Exception as err:
 		_handle_error('Qube batchscript fail: qube_cache', err)
@@ -53,17 +51,15 @@ def run():
 		except Exception as err:
 			_handle_error('Qube batchscript fail: qube_resolve', err)
 
-	# Let's see if the GODDAMN task script works!
-	try:
-		set_rendertask_status.run()
-	except Exception as err:
-		_handle_error('Qube batchscript fail: set_rendertask_status', err)
+##	# Let's see if the GODDAMN task script works!
+##	try:
+##		set_rendertask_status.run()
+##	except Exception as err:
+##		_handle_error('Qube batchscript fail: set_rendertask_status', err)
 
 	print('\n%s\n%s (%s)\n%s\nFinished in %s seconds.'
           % ('='*50, sys.executable, __file__, dt.datetime.now().strftime('%A %d %b, %H:%M:%S'),
              round(time.time()-tm, 2)))
 
 if __name__=='__main__':
-	while 1:
-		run()
-		time.sleep(60)
+	run()

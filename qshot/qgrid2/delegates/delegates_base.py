@@ -13,6 +13,7 @@ import qshot.icons2 as qicons2
 
 import editors as qgrid_editors
 from .. import config as qgridconfig
+from .. import constants as qgconst
 
 import qshot.loggers2 as loggers
 import qshot._timing
@@ -291,7 +292,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			# not documented; dont allow copting text (when filed is entity hash)
 			return
 
-		if self.delegateConfig['rowHeight'] > 35:
+		if self.delegateConfig['delegateRowHeight'] > 35:
 			self.eeditor = qgrid_editors.PlainTextEditor(parent,
 						                                 self.columnSingle.lineBreaks,
 						                                 readOnly = not self.editable)
@@ -802,7 +803,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 	def sizeHint(self, option, index):
 		if index.internalPointer().isGroupingRow: # This must be at beginning of all sizeHint methods
 			return QtCore.QSize(1, self._groupRow_height)
-		return QtCore.QSize(1, self.delegateConfig['rowHeight'])
+		return QtCore.QSize(1, self.delegateConfig['delegateRowHeight'])
 
 
 	def sizeHint_groupRow(self, option, index): # deprecate - use super calls

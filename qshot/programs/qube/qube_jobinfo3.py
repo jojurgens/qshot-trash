@@ -45,12 +45,12 @@ PICKLE_COMPLETE_SUBJOB_DATA = False
 CACHEDIR = r's:\pipeline\qscripts\qScripts_beta\qscripts\packages\qrender\qrender_2_4\qube_db\cache'
 
 import qshot.entities.computer.page.computer_load as computer_load
-HOSTS = computer_load.load(qube_only=True)
+HOSTS = computer_load.load(None, qube_only=True)
 HOSTS = dict((x['code'].lower(),x) for x in HOSTS)
 
 
 def get_agenda(jobid):
-	jobs = qb.find(id=jobid, agenda=True)
+	jobs = qb.jobinfo(id=jobid, agenda=True)
 	calculate_durations(jobs[0])
 	return jobs[0]['agenda']
 
@@ -63,10 +63,10 @@ def get_jobs(jobs=None, agenda=True, subjobs=False, status='', resolve_entities=
 	if not jobs:
 		if status:
 			# Fetch jobs with given `status`
-			jobs = qdb.find(status=status, agenda=agenda, subjobs=subjobs)
-		elif all([isinstance(j, (int,long)) for j in jobs]):
+			jobs = qb.jobinfo2(status=status, agenda=agenda, subjobs=subjobs)
+		elif jobs and all([isinstance(j, (int,long)) for j in jobs]):
 			# If `jobs` is list of ids; fetch jobs corresponding jobs
-			jobs = qb.find(id=jobs, agenda=agenda, subjobs=subjobs)
+			jobs = qb.jobinfo(id=jobs, agenda=agenda, subjobs=subjobs)
 		print 'Found %i jobs in %s sec' % (len(jobs), round(time.time()-tm, 1))
 
 	#jobs = [j for j in jobs if ('kutoppen' in j['name'] and 'arnold' in j['name'])]

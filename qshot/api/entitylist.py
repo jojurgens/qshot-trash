@@ -150,7 +150,7 @@ def __entities(): pass
 class ProjectEntity(Entity):
 	entity_type = 'Project'
 
-	def get_steps(self, entity_type, playable_only=False):
+	def get_steps(self, entity_type, playable=False):
 		"""
 		Returns a list of ``config_tasks.Step`` instances for the
 		pipeline steps that are in use for given ``entity_type`` on this project.
@@ -162,10 +162,10 @@ class ProjectEntity(Entity):
 		  >>> api.find_one('Project', code='big_buck_bunny').get_steps('Shot')
 		  [setup, block, anim, light, vfx, comp]
 		"""
-		if playable_only and entity_type == 'Asset':
+		if playable and entity_type == 'Asset':
 			raise qshot.exc.ArgumentError('Asset steps have no playable setting')
 		import qshot.config.tasks as config_tasks
-		return config_tasks.STEPS3.get(entity_type, self.code, playable_only)
+		return config_tasks.STEPS3.get(entity_type, self.code, playable)
 
 
 

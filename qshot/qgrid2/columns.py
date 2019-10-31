@@ -398,7 +398,7 @@ class Column(DictMixin):
 	    'cellDelegateClass': None, # ...
 	    'textColor': None,         # mixed                 Rgb values for text color, or an instance of ``qgrid.color.Color``
 	    'backgroundColor': None,   # mixed                 Rgb values for background color, or an instance of ``qgrid.color.Color``
-	    'icon': '',                #
+	    'icon': '',                #                       Seems to be used, but shouldn't it be headerIcon?
 	    'align': 'left',           # str        left       Horizontal text alignment.
 	    'html': False,             # bool       False      Use a html delegate for painting the cells.
 	    'wordwrap': False,         # bool       False      Draw the text in a QTextDocument with wordwrap.

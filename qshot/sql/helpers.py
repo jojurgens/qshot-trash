@@ -1,4 +1,6 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function as _print_function
+
 __all__ = ['execute', 'replace_sessions', 'format_query', 'print_query',
            'setup_one_to_many', 'setup_many_to_many', 'equals_or_in']
 
@@ -21,7 +23,11 @@ def execute(query_str,
             session=None,
             caller='',
             inject = None,
-            precommit = qshot.constants.precommit):
+            precommit = qshot.constants.precommit_false):
+	if not scoped_session:
+		replace_sessions(caller='sqh.execute')
+	if precommit:
+		qshot.RAISE_HELL('precommit')
 	log.info(query_str)
 	from qshot.sql.session import SESSION, init
 
@@ -53,7 +59,7 @@ def execute(query_str,
 		session = init(event_logging=False)
 		SESSION_COUNT += 1
 		##session.execute('show processlist')
-		##print 'Init session %i:' % SESSION_COUNT, round(time.time()-tm, 4)
+		## print 'Init session %i:' % SESSION_COUNT, round(time.time()-tm, 4)
 	elif not session:
 		session = SESSION
 		if precommit is not False:
@@ -93,15 +99,15 @@ def execute(query_str,
 
 	if print_query:
 		if caller:
-			print caller, round(time.time()-tm, 3), '-', query_str
+			print('%s, %s - %s' % (caller, round(time.time()-tm, 3), query_str))
 		else:
-			print query_str
+			print(query_str)
 	else:
 		query_start
 
 	if print_timing:
-		print 'executed query in %s seconds; found %i records' \
-		      % (round(time.time()-tm, 3), len(result))
+		print('executed query in %s seconds; found %i records' \
+		      % (round(time.time()-tm, 3), len(result)))
 
 	if scoped_session:
 		session.commit()
@@ -118,9 +124,8 @@ def replace_sessions(caller='', print_=True, exception=None):
 	import session
 	from base import Base
 	import events
-	if print_:
-		print 'Replacing old sessions: %s' % session.SESSION
-##	try:
+	old_session = str(session.SESSION).split(' at')[-1].split('>')[0]
+
 	# Remove all object instances from session and close it.
 	# `expunge_all()` supposedly deletes all objects, but some batch scripts
 	# are still leaking memory like crazy
@@ -128,27 +133,10 @@ def replace_sessions(caller='', print_=True, exception=None):
 		sess.expunge_all()
 		sess.close_all()
 
-##	except Exception as err:
-##		# hmm, so closing the session may fail as well?
-##		try:
-##			# Try one more time - don't know if theres any point
-##			for sess in [session.SESSION, session.EVENTLOG_SESSION]:
-##				sess.expunge_all()
-##				sess.close_all()
-##		except Exception as err:
-##			import socket
-##			if socket.gethostname().lower() in ('stasjon70','joju'):
-##				# Don't bother if this is Jo's machines
-##				pass
-##			else:
-##				errorlogger = qshot.get_rollbar()
-##				errorlogger.report_message('sql close sessions error: %s' % repr(err),
-##					                       'warning',
-##					                       extra_data = qshot.get_environment())
-
 	# Reload session, in order to reset global variables
 	SHOW_DIALOG_HACK = getattr(session.SESSION, 'SHOW_DIALOG_HACK', None)
 	reload(session)
+	session.SHOW_DIALOG_HACK = SHOW_DIALOG_HACK
 
 	if Base._SESSION:
 		Base._SESSION[0] = session.SESSION
@@ -168,8 +156,10 @@ def replace_sessions(caller='', print_=True, exception=None):
 		                    str(session.SESSION).replace('<','').replace('>',''),
 		                    str(session.EVENTLOG_SESSION).replace('<','').replace('>','')))
 	if print_:
-		print 'New session: %s - %s, %s' % (round(time.time()-tm, 3),
-	                                        session.SESSION, session.EVENTLOG_SESSION)
+		print('%s>replace_sessions(): NEW SESSION in %s sec: %s (replacing %s)'
+		      % (caller, round(time.time()-tm, 3),
+		         str(session.SESSION).split(' at')[-1].split('>')[0],
+		         old_session))
 
 	# Remove saved user from LoggedInUser, since it belongs to an expired session?
 	qshot.LoggedInUser.clear()
@@ -224,14 +214,14 @@ def setup_many_to_many(First, Second,
 
 	if print_:
 		x.update({'secondary_table_name':secondary_table_name, 'lazy':lazy_first})
-		print ('-'*80),('\n#setup_many_to_many: {first_name}.{second_attr} > '
-		                '{second_name}.{first_attr}').format(**x)
-		print '''setattr({first_name}, '{second_attr}',
+		print('{sep}\n#setup_many_to_many: {first_name}.{second_attr} > '
+		                '{second_name}.{first_attr}').format(sep='-'*80, **x)
+		print('''setattr({first_name}, '{second_attr}',
 		relationship({second_name},
 		             back_populates = '{first_attr}',
 		             secondary = '{secondary_table_name}',
 		             post_update = True,
-		             lazy = '{lazy}'))'''.format(**x)
+		             lazy = '{lazy}'))'''.format(**x))
 
 	setattr(First, x['second_attr'],
 		    relationship(x['second_name'],
@@ -244,12 +234,12 @@ def setup_many_to_many(First, Second,
 	if print_:
 		x.update({'Second':Second, 'secondary_table_name':secondary_table_name,
 		          'lazy_second':lazy_second})
-		print '''setattr({second_name}, {first_attr},
+		print('''setattr({second_name}, {first_attr},
 		relationship({second_name},
 		             back_populates = {second_attr},
 		             extension = events.AttributeExtension_ManyToMany(),
 		             secondary = {secondary_table_name},
-		             lazy = {lazy_second}))'''.format(**x)
+		             lazy = {lazy_second}))'''.format(**x))
 
 	doc = ('Relationship between ``{second_name}.{first_attr}``'
 	       'and ``{first_name}.{second_attr}``').format(**x)
@@ -345,7 +335,7 @@ def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_att
 		x['space'] = ' '*len(prent)
 		prent += ("{one_lower}_id', Integer,"
 		          "\n{space}ForeignKey('{one_name}.id'))").format(**x)
-		print ('-'*80),'\n#setup_one_to_many\n',prent
+		print('%s\n\n#setup_one_to_many\n%s' % ('-'*80), prent)
 
 	# --------------------------------------------------------------------------
 	setattr(Many, x['one_lower']+'_id',
@@ -377,7 +367,7 @@ def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_att
 		prent += ("{one_lower}_id', Integer,"
 		          "\n{space}ForeignKey('{one_name}.id', use_alter=True,"
 		          "\n{space}            name='{many_name}_{one_name}'))").format(**x)
-		print ('-'*80),'\n#setup_one_to_many\n',prent
+		print('%s\n\n#setup_one_to_many\n%s' % ('-'*80), prent)
 
 	# --------------------------------------------------------------------------
 	setattr(Many, x['one_lower']+'_id',
@@ -393,7 +383,7 @@ def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_att
 		          "\n{space}extension = _events.ChildrenAttributeExtension(),"
 		          "\n{space}post_update = True, uselist = False,"
 		          "\n{space}backref = '{many_plural}'))").format(**x)
-		print prent
+		print(prent)
 	# --------------------------------------------------------------------------
 	# TODO: Should we in fact use post_update here? The default is False.
 	# Will it affect events?
@@ -526,7 +516,7 @@ def format_query(statement, bind=None, pretty=True):
 
 def print_query(statement, bind=None):
 	"""Prints the result of ``format_query()``"""
-	print format_query(statement, bind=bind)
+	print(format_query(statement, bind=bind))
 
 
 def equals_or_in(entity_type, key, value, joinedload, extract):
@@ -570,7 +560,7 @@ def _execute_query_with_print():
 		try:
 			statement_str = (statement % parameters).replace('`','')
 			if ECHO and not ignore:
-				print '\n', statement_str + ';'
+				print(u'\n%s;' % statement_str)
 		except:
 			statement_str = 'TypeError: not all arguments converted during string formatting'
 
@@ -588,7 +578,7 @@ def _execute_query_with_print():
 
 		if ECHO:
 			try:
-				print '\ndo_executemany', self, statement
+				print('\ndo_executemany %s %s' % self, statement)
 			except:
 				pass
 		result = cursor.execute(statement, parameters)

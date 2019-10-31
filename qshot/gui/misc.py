@@ -254,6 +254,9 @@ class _DebugMenuActions(object):
 		self.parent = parent
 		mainWindow = self.mainWindow()
 
+		qth.makeAction(menu, 'InstaKill DB Connection',
+			           lambda: acrun.kill_database_connections(instakill=True),
+			           qicons.actions.kill)
 		qth.makeAction(menu, 'Page Test',  lambda: runTest('main', mainWindow))
 		qth.makeAction(menu, 'Edit Test',  lambda: runTest('edit', mainWindow))
 		qth.makeAction(menu, 'Click Test', lambda: runTest('click', mainWindow))
@@ -328,8 +331,9 @@ class _DebugMenuActions(object):
 	                qicons.icons.database)
 
 		qth.makeAction(menu, 'Kill Database Connections...',
-	                self.killDatabaseConnections,
-		            qicons.actions.kill)
+		               acrun.kill_database_connections,
+		               qicons.actions.kill)
+
 		menu.addSeparator()
 
 		qth.makeAction(menu, 'Add Tooltips',
@@ -435,7 +439,6 @@ class _DebugMenuActions(object):
 
 	def mainWindow(self):
 		return self.parent.parent()
-
 		if qshot._SYLVIAS_HACK and os.getenv('USERNAME').lower() in ('jo','sylvia'):
 			qth.makeAction(submenu, 'Funky Banana', self.doFunkyBanana)
 
@@ -454,9 +457,6 @@ class _DebugMenuActions(object):
 		shot = Shot(code=[1,2,3])
 		shot.add_to_session()
 		shot.commit(auto_reconnect=False)
-
-	def killDatabaseConnections(self):
-		os.startfile(qshot.ROOT_PACKAGE+'/scripts/kill_database_connections.py')
 
 	def destroySession(self):
 		from qshot.sql.session import _make_things_fail, SESSION

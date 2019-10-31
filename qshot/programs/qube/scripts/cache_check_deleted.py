@@ -1,3 +1,4 @@
+from __future__ import print_function as _print_function
 import os, sys, time
 import datetime as dt
 
@@ -8,7 +9,7 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
-from qshot import Path
+from qshot import Path, api
 import qshot.sql.helpers as sqh
 from qshot.sql.session import SESSION
 import qshot.programs.qube._qb as qb
@@ -19,21 +20,22 @@ DRY_RUN = False
 def check_deleted(dry_run=DRY_RUN):
 	"""Set status_override to 'deleted' on cache records that can no longer be found by Qube's api"""
 	tm = time.time()
-	for projectname in ('sabeltann','knutsen2'):
-		querystr = ("SELECT id,name,status,waiting,running,fucked,complete,timesubmit FROM renderjob"
-		            " WHERE status_override='' AND status IN ('blocked','pending','running')"
-		            " AND id>210000 AND name LIKE '%{}%' ORDER BY id").format(projectname)
+	for project in api.find('Project', status='Active'):
+		querystr = ("SELECT id, name, status, waiting, running, fucked, complete, timesubmit FROM renderjob"
+		            " WHERE status_override='' AND status IN ('blocked', 'pending', 'running')"
+		            " AND id>400000 AND name LIKE '%{}%' ORDER BY id").format(project.code)
 		jobs = sqh.execute(querystr)
-		date_columns = ('timesubmit','timestart','timecomplete')
+		print('%s: %i jobs' % (project.code, len(jobs)))
+		date_columns = ('timesubmit', 'timestart', 'timecomplete')
 		for i, job in enumerate(jobs):
-			qjob = qdb.execute_query('SELECT * FROM job WHERE id=%i' % job['id'])
+			qjob = qdb.execute_query('SELECT id, name, status FROM qube.job WHERE id=%i' % job['id'])
 			if not qjob:
-				print '%s: %i of %i - %s (%i)' % (projectname, i+1, len(jobs), job['name'], job['id'])
+				print('%s: %i of %i - %s (%i)' % (project.code, i+1, len(jobs), job['name'], job['id']))
 				if 'qshot' in job['name']:
 					statement = "UPDATE renderjob SET status_override='deleted' WHERE id=%i" % job['id']
-				elif job['complete'] and not any([job['waiting'],job['running'],job['fucked']]):
+				elif job['complete'] and not any([job['waiting'], job['running'], job['fucked']]):
 					statement = "UPDATE renderjob SET status_override='complete' WHERE id=%i" % job['id']
-				elif job['waiting'] and not any([job['complete'],job['running'],job['fucked']]):
+				elif job['waiting'] and not any([job['complete'], job['running'], job['fucked']]):
 					statement = "UPDATE renderjob SET status_override='deleted' WHERE id=%i" % job['id']
 				elif not job['complete'] and job['fucked']:
 					statement = "UPDATE renderjob SET status_override='killed' WHERE id=%i" % job['id']
@@ -43,7 +45,7 @@ def check_deleted(dry_run=DRY_RUN):
 					##print '{waiting} {running} {fucked} {complete} - {name}'.format(**job)
 					statement = "UPDATE renderjob SET status_override='deleted' WHERE id=%i" % job['id']
 
-				print ('{statement} /* {time} - {num} of {count} - {name}*/ '
+				print('{statement} /* {time} - {num} of {count} - {name}*/ '
 					   .format(time=round(time.time()-tm, 3),
 					           statement = statement,
 					           num = i+1,
@@ -53,14 +55,14 @@ def check_deleted(dry_run=DRY_RUN):
 					sqh.execute(statement)
 
 			if i % 500 == 0:
-				print ('/*{time} - id: {id} ({num} of {count}) */ '
+				print('/*{time} - id: {id} ({num} of {count}) */ '
 					   .format(time=round(time.time()-tm, 3),
 					           id = job['id'],
 					           num = i+1,
 					           count = len(jobs)))
 				if not dry_run:
 					SESSION.commit()
-	print 'Done'
+	print('Done')
 
 if __name__=='__main__':
 	check_deleted()

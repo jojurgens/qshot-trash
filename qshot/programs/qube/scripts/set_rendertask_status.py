@@ -188,7 +188,6 @@ class SetRenderStatus(object):
 			task.commit()
 
 	def get_data(self, syncpoint):
-		from qshot.api import db, find
 		import qshot.programs.qube.qube_cache as qube_cache
 
 		renderjobs_querystr = '\n '.join(("SELECT * FROM renderjob",
@@ -201,10 +200,10 @@ class SetRenderStatus(object):
 		                                 "AND rendertype LIKE 'render%%'",
 		                                 "ORDER BY id")).format(syncpoint.strftime('%Y-%m-%d %H:%M:%S'))
 
-		renderjobs = db.execute(renderjobs_querystr)
+		renderjobs = api.execute(renderjobs_querystr)
 		shot_ids = [x['shot_id'] for x in renderjobs]
 
-		shots = find('Shot', id=shot_ids)
+		shots = api.find('Shot', id=shot_ids)
 		tasks = shots.fetch_tasks(step=['preview','render'])
 		taskdict = tasks.to_dict2(('shot_id','step'))
 

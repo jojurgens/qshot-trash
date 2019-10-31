@@ -405,16 +405,13 @@ class NoteApplication(qshot.core.Application):
 
 	def send_note_mail(self, recipients, comment='', qt_widget=None, callback=None, error_callback=None):
 		note = self.context.current_note
-		try:
-			import qshot.api.mail as mail
-			mailer = mail.send_note_mail(note, recipients,
-				                         qt_widget = qt_widget,
-				                         callback = callback,
-				                         error_callback = error_callback,
-				                         comment = comment)
-			return mailer
-		except Exception as err:
-			self.gui.show_error("Sending mail failed.")
+		import qshot.api.mail as mail
+		mailer = mail.send_note_mail(note, recipients,
+	                                 qt_widget = qt_widget,
+	                                 callback = callback,
+	                                 error_callback = error_callback,
+	                                 comment = comment)
+		return mailer
 
 	def connect_signals_2018(self, name, signal):
 		"""Just trying this out"""

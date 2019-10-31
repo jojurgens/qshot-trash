@@ -13,10 +13,10 @@ if __name__=='__main__':
 
 import qshot.programs.qube._qb as qb
 
-if qb.ENABLE_QUBE:
-	QB_TIME_EPOCH_OFFSET = qb.QB_TIME_EPOCH_OFFSET # 946702800
-	from qb.query import (MYSQL_DATE_FMT, QB_EPOCH, qb_jobStatus_id, qb_jobStatus_str,
-	                      qb_hostState_id, qb_hostState_str, qb_tallyOrder_id, qb_tallyOrder_str)
+##if qb.ENABLE_QUBE:
+##	QB_TIME_EPOCH_OFFSET = qb.QB_TIME_EPOCH_OFFSET # 946702800
+##	from qb.query import (MYSQL_DATE_FMT, QB_EPOCH, qb_jobStatus_id, qb_jobStatus_str,
+##	                      qb_hostState_id, qb_hostState_str, qb_tallyOrder_id, qb_tallyOrder_str)
 import MySQLdb
 import MySQLdb.cursors
 import qshot
@@ -67,51 +67,32 @@ def time_to_datetime(job):
 	return timings
 
 
-def execute_query(querystr, db='qube'):
-	"""Execute a database query. Database name is usually 'qube' or 'pfx_dw'"""
+def execute_query(querystr, db='pfx'):
+	"""Execute a database query directly. This will probably be deprecated for security reasons."""
 	if not qb.ENABLE_QUBE:
 		return []
-	dbconfig = qshot.database_config
-	dbconfig.init('qube_db.execute_query') # huh?
-	if hasattr(qb, 'MOCK'):
-		return []
-	try:
-		db = MySQLdb.connect(host   = dbconfig.qube_hostname,
-			                 port   = dbconfig.qube_port,
-			                 user   = dbconfig.qube_user,
-			                 passwd = dbconfig.qube_password,
-			                 db     = db,
-			                 cursorclass = MySQLdb.cursors.DictCursor)
-	except:
-		if qshot.DEV:
-			raise RuntimeError('Could not connect to Qube db')
-		else:
-			return []
-	cursor = db.cursor()
+
+	import psycopg2 as ps
+	import psycopg2.extras as psx
+	connection = ps.connect(user = "qubero",
+	                        password = "ot5eXF751d2Nq9vdrcUa",
+	                        host = "postgresql.qvisten.no",
+	                        port = "50055",
+	                        database = db)
+	cursor = connection.cursor(cursor_factory=psx.DictCursor)
 	cursor.execute(querystr)
-	result = cursor.fetchall()
+	records = cursor.fetchall()
 	cursor.close()
-	result = list(result)
-	for x in result:
+
+	for x in records:
 		if 'status' in x and isinstance(x['status'],(int,long)):
 			x['status'] = QUBE_STATUS.get(x['status'], x['status'])
-	return result
+	return records
+
+def get_latest_job():
+	return qb.jobinfo(limit=1, orderby='id DESC')[0]
 
 
-def find(*args, **kwargs):
-	if not qb.ENABLE_QUBE:
-		return []
-	agenda, subjobs = kwargs.pop('agenda', None), kwargs.pop('subjobs', None)
-	if agenda or subjobs:
-		jobids = qb.query.jobinfo(basicFields=['id'], *args, **kwargs)
-		if jobids:
-			return qb.query.jobinfo(filters={'id': [j['id'] for j in jobids]},
-			                        agenda=agenda, subjobs=subjobs)
-		else:
-			return []
-	else:
-		return qb.query.jobinfo(*args, **kwargs)
-_qube_find = find
 
 # get running agendas - maybe not completely correct?
 ##job_ids=qb.jobinfo(status='running', fields=['id'])
@@ -141,7 +122,7 @@ def jobquery_wait_retry(timeout=10, retry_rate=1, *args, **kwargs):
 	if args:
 		raise qshot.exc.ArgumentError('Only keyword arguments, please')
 	try:
-		return qb.query.jobinfo(**kwargs)
+		return qb.jobinfo2(**kwargs)
 	except Exception as err:
 		print repr(err)
 		i = 0
@@ -149,7 +130,7 @@ def jobquery_wait_retry(timeout=10, retry_rate=1, *args, **kwargs):
 			time.sleep(retry_rate)
 			i += retry_rate
 			try:
-				return qb.query.jobinfo(**kwargs)
+				return qb.jobinfo2(**kwargs)
 			except Exception as err:
 				print repr(err)
 	# Try one last time.
@@ -167,7 +148,7 @@ def get_syncpoint(group, scoped_session=False): # 424987L
 	else:
 		stmnt = ("INSERT INTO `activity` (`group`, `code`, `name`, `text`, `created_at`, `updated_at`, `retired`, `project_id`)"
 		         " VALUES ('{0}','sync_point','Qube Sync point', '', '{1}', '{1}', 0, -1)"
-		         ).format(group, (dt.datetime.now()-dt.timedelta(minutes=15)).strftime('%Y-%m-%d %H:%M:%S'))
+		         ).format(group, (dt.datetime.now()-dt.timedelta(days=150)).strftime('%Y-%m-%d %H:%M:%S'))
 		sqh.execute(stmnt)
 		return get_syncpoint(group, scoped_session=scoped_session)
 
@@ -200,7 +181,7 @@ if __name__=='__main__':
 	spb = get_syncpoint('syncpoint')
 
 	name = '%elias: Houdini_sim q023.0_s013.0%'
-	jobs = execute_query(("SELECT * FROM job WHERE name LIKE '{name}'"
+	jobs = execute_query(("SELECT * FROM qube.job WHERE name LIKE '{name}'"
 	                      " AND status NOT IN (16,32,48)").format(name=name))
 	if jobs:
 		text = ['q023.0_s013.0: %i Houdini sim job(s) are currently queued or running in Qube:' % len(jobs)]

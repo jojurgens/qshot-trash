@@ -1,5 +1,5 @@
 #from qshot.api import execute
-import sys
+import sys, time
 import socket
 sys.path.append(r'C:\qvisten_pipeline\qshot_testing\qshot-3')
 import MySQLdb
@@ -27,7 +27,7 @@ def get_connections(hosts=None):
 	count.reverse()
 	return hosts, count
 
-def kill(hosts, count, my_machine=False):
+def kill(hosts, count, my_machine=False, instakill=False):
 	dbconfig = qshot.database_config
 	dbconfig.init('api.db.connect')
 	dbconfig = {
@@ -46,26 +46,54 @@ def kill(hosts, count, my_machine=False):
 
 	if my_machine:
 		name = socket.gethostname()
-		_do_kill(len(hosts[name]), name, hosts, cursor)
+		_do_kill(len(hosts[name]), name, hosts, cursor, instakill)
 		return
 	else:
 		for num, name in count:
 			_do_kill(num, name, hosts, cursor)
 
-def _do_kill(num, name, hosts, cursor):
-	print('Do you want to kill %i connections on %s?' % (num, name))
-	if raw_input('Enter 1 to kill, 0 to continue.\n') == '1':
+def _do_kill(num, name, hosts, cursor, instakill=False):
+	def killarooni(proc_id, hostname):
+		try:
+			cursor.execute('KILL %i' % proc_id)
+			print('Killed %i (%s)' % (proc_id, hostname))
+		except Exception as err:
+			print('ERROR: failed to kill %i (%s)' % (proc_id, hostname))
+			print(repr(err))
+
+	if instakill:
+		print('Found %i open connections to %s' % (len(hosts[name]), hosts[name][0]['Host']))
 		for proc in hosts[name]:
-			try:
-				cursor.execute('KILL %i' % proc['Id'])
-				print('Killed %i;' % proc['Id'])
-			except:
-				pass
+			killarooni(proc['Id'], hosts[name][0]['Host'])
+	else:
+		print('Do you want to kill %i connections on %s?' % (num, name))
+		if raw_input('Enter 1 to kill, 0 to continue.\n') == '1':
+			for proc in hosts[name]:
+				killarooni(proc['Id'], hosts[name][0]['Host'])
 
 if __name__=='__main__':
-	hosts, count = get_connections()
-	kill(hosts, count, my_machine=True)
-	while 1:
+	import argparse
+	parser = argparse.ArgumentParser()
+	parser.add_argument('-instakill', default=False)
+	#parser.add_argument('-repeat', default=0)
+	args = parser.parse_args()
+	#args.repeat = int(args.repeat)
+	if args.instakill:
+		#while 1:
 		hosts, count = get_connections()
-		kill(hosts, count, my_machine=False)
-		print('Done. Running again...\n\n\n')
+		kill(hosts, count, my_machine=True, instakill=True)
+		#if args.repeat:
+		#	time.sleep(args.repeat)
+		#else:
+		time.sleep(2)
+		#inp = raw_input('Done. Press Enter to run again.'
+		#                ' To repeat this every n second, enter a number and press Enter\n')
+		#if inp.isdigit():
+		#	args.repeat = int(inp)
+	else:
+		hosts, count = get_connections()
+		kill(hosts, count, my_machine=True)
+		while 1:
+			hosts, count = get_connections()
+			kill(hosts, count, my_machine=False)
+			print('Done. Running again...\n\n\n')

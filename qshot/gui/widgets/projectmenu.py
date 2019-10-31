@@ -22,7 +22,6 @@ _HACK_NAME_OVERRIDES = {
     'solan2': u'Solan & Ludvig 2: Herfra til Flåklypa'}
 SHOW_OLD_PROJECTS = ['elias',
                      'hakkebakke',
-                     'hakkebakke_pilot',
                      'knerten4',
                      'knerten_03',
                      'knutsen',
@@ -37,7 +36,8 @@ SHOW_OLD_PROJECTS = ['elias',
                      'solan',
                      'solan2',
                      'solan3',
-                     'solan3'
+                     'solan3',
+                     'qvisten_archive'
                      ]
 
 class ProjectMenu(QtGui.QMenu):
@@ -85,7 +85,7 @@ class ProjectMenu(QtGui.QMenu):
 
 		self.addSeparator()
 		self._add_project_actions(self, main_projects,
-		                          show_first=['knutsen2', 'knerten5', 'reven'])
+		                          show_first=['knutsen2', 'knerten5', 'reven', 'kutoppen2']) # dbconfig
 		self.addSeparator()
 
 		submenu_old_projects = QtGui.QMenu(self)

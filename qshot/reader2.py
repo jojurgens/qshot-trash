@@ -53,6 +53,7 @@ import qshot.config as CONFIG
 import qshot.api as api
 import qshot.api.db as db
 import qshot.sql.model as m
+import qshot.sql.helpers as sqh
 import qshot.config.tasks as config_tasks
 import qshot.reader_new as read3
 
@@ -68,6 +69,7 @@ if 1:
 	                 caller = '',
 	                 query_name = ''):
 		caller += 'reader.GET_FUCKSHIT > '
+		sqh.replace_sessions(caller='GET_FUCKSHIT')
 
 		if entity_type == 'Config':
 			return get_dbconfig(filters)
@@ -199,6 +201,7 @@ def get_dbconfig(filters):
 def get_seqnames(project, task_status='',
                  order_by='code', show_omit=False):
 	# only used by SeqListWidget.fetchSequences()
+	sqh.replace_sessions(caller='get_seqnames')
 	if isinstance(project, basestring):
 		project = api.resolve(project)
 	project_id = project['id']

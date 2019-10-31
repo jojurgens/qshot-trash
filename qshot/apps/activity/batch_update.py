@@ -1,3 +1,5 @@
+from __future__ import print_function as _print_function
+
 import sys
 import time
 import datetime as dt
@@ -6,8 +8,8 @@ import cPickle
 # ------------------------------------------------------------------------------
 # set sys.path
 if __name__=='__main__':
-	import os,sys,imp
-	print(' '.join(sys.argv))
+	import os, imp
+	print('python "' + '" "'.join(sys.argv) + '"')
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
 		x = os.path.dirname(x)
@@ -119,12 +121,12 @@ def create_batch_update_activity(changes, result, what, uuid='', entities=None):
 	description = entry[1].format(**locals())
 	code = '%s-%s' % (group, dt.datetime.now())
 
-	print '.'*80
-	print '{group} - {code} - {name}\n{description}'.format(**locals())
-	print '.'*80
+	print('.'*80)
+	print('{group} - {code} - {name}\n{description}'.format(**locals()))
+	print('.'*80)
 
 
-def shot_created(projectname=''):
+def shot_created(project):
 	"""Batch create Activity records for when shots are created.
 
 	Information is extracted from the EventLog, so a new Activity will not be
@@ -132,24 +134,26 @@ def shot_created(projectname=''):
 	group = 'shot_created'
 	action = ACTIONS[group]
 	qshot.sql.events .NO_EVENTS2 = True
-	if projectname:
-		projectstr = "projectname='%s' AND " % projectname
+
+	project = ProjectCache.get(project)
+	project_clause = "project_id='%s' AND " % project.id
+	print("shot_created('%s')" % project.code)
 
 	shots = execute(("SELECT id, code, project_id, projectname, created_by_str,"
 	                 " created_by_id, sequence_id, seqname, created_at"
-	                 " FROM Shot WHERE %s retired=0") % projectstr)
+	                 " FROM Shot WHERE %s retired=0") % project_clause)
 
 	activities = execute(("SELECT shot_id FROM Activity "
 	                      " WHERE %s retired=0 "
-	                      " AND `group`='%s'") % (projectstr, group))
+	                      " AND `group`='%s'") % (project_clause, group))
 	activities = [x['shot_id'] for x in activities]
-	print 'Found %i shots, %i activities' % (len(shots), len(activities))
+	print('shot_created: Found %i shots, %i activities' % (len(shots), len(activities)))
 
 	new_records = []
 	for shot in shots:
 		if shot['id'] in activities: ## shot_id in import_shot_acvtvs
 			continue
-		code = action['code'].format(projectname=projectname,
+		code = action['code'].format(projectname=project.code,
 		                             code=shot['code'], id=shot['id'])
 		activity = 	Activity(code,
 		                    group = group,
@@ -172,16 +176,16 @@ def shot_created(projectname=''):
 		new_records.append(activity)
 
 	if new_records:
-		if DRY_RUN:
-			for ac in new_records:
-				print('\n%s\n    %s (%s)'% (ac, ac.text, ac.created_at))
-			else:
-				Activity.commit()
+		for ac in new_records:
+			print('shot_created%s: %s (created_at=%s)'% (' (dry run)' if DRY_RUN else '',
+			                                             ac, ac.created_at))
+		if not DRY_RUN:
+			Activity.commit()
 	qshot.sql.events .NO_EVENTS2 = False
 	return new_records
 
 
-def shot_renamed(projectname='', events=False):
+def shot_renamed(project):
 	"""
 	Create Activity records for cases where shots are renamed.
 
@@ -190,14 +194,17 @@ def shot_renamed(projectname='', events=False):
 	qshot.sql.events .NO_EVENTS2 = True
 	group = 'shot_renamed'
 	action = ACTIONS[group]
-	if projectname:
-		projectname = " AND projectname='%s'" % projectname
+
+	project = ProjectCache().get(project)
+	print("shot_renamed('%s')" % project.code)
 
 	querystr = ("SELECT id,old_value,new_value,entity_id,user,created_at,entity_name,projectname"
-	            " FROM EventLog WHERE entity_type='Shot' AND attribute_name='code'"
+	            " FROM EventLog"
+	            " WHERE project_id=%s"
 	            " AND old_value IS NOT NULL"
-	            ' AND new_value NOT LIKE "%%RETIRED)\'"'
-	            ' AND new_value NOT LIKE "%%DELETED\'" %s' % projectname)
+	            " AND entity_type='Shot'"
+	            " AND attribute_name='code'") % project.id
+	##print(querystr)
 	events_query = execute(querystr)
 	if not events_query:
 		return []
@@ -210,35 +217,35 @@ def shot_renamed(projectname='', events=False):
 		   or e['new_value'].endswith('RETIRED'):
 			continue
 		events.append(e)
-		print '{projectname} {entity_name} - {old_value} > {new_value}'.format(**e)
+		##print('{projectname} {entity_name} - {old_value} > {new_value}'.format(**e))
 
 	shot_ids = ','.join(map(str, [x['entity_id'] for x in events]))
-	shots = execute(("SELECT id,code,projectname,project_id,seqname,sequence_id,retired "
+	shots = execute(("SELECT id, code, project_id, seqname, sequence_id, retired "
 	                 " FROM Shot WHERE id IN (%s)") % shot_ids)
 	shots = map(sdict, shots)
 	shots = dict((x.id, x) for x in shots)
 
 	activities = execute(("SELECT event_id from Activity "
-	                      "WHERE `group`='%s' %s") % (group, projectname))
+	                      "WHERE project_id=%i AND `group`='%s'") % (project.id, group))
 	activities = [x['event_id'] for x in activities]
 
 	new_records = []
 	for event in events:
-		shot = shots.get(event['entity_id'])
-		if shot['retired']:
+		if event['id'] in activities:
 			continue
+		shot = shots.get(event['entity_id'])
 		if not shot:
 			continue # huh?
+		if shot['retired']:
+			continue
 
-		code = action['code'].format(projectname=shot['projectname'],
+		code = action['code'].format(projectname=project.code,
 		                             code = shot['code'], id=shot['id'])
 		text = action['text'].format(**event)
 
-		if event['id'] in activities:
-			continue
 
 		activity = 	Activity(code,
-		                        name           = action['name'],
+		                    name           = action['name'],
 		                    group          = group,
 		                    event_id       = event['id'],
 		                    created_by_str = event['user'],
@@ -246,11 +253,13 @@ def shot_renamed(projectname='', events=False):
 		                    #created_by_id = event['created_by_id'],
 		                    text           = text)
 		data = _add_shot_data(activity, shot)
-
-		activity.add_to_session()
+		if not DRY_RUN:
+			activity.add_to_session()
 		new_records.append(activity)
+		print('shot_renamed%s: %s (created_at=%s)'% (' (dry run)' if DRY_RUN else '',
+			                                             ac, ac.created_at))
 
-	if new_records:
+	if new_records and not DRY_RUN:
 		Activity.commit()
 	qshot.sql.events .NO_EVENTS2 = False
 	return new_records
@@ -265,44 +274,49 @@ def __version_fix_newest(projectname=''):
 	action = ACTIONS[group]
 
 	if projectname:
-		projectstr = " AND projectname='%s'" % projectname
+		project_clause = " AND projectname='%s'" % projectname
 
 	version_columns = ','.join(['id', 'newest'])
 	versions = execute(('SELECT id, newest FROM version WHERE retired=0 %s'
-	                    % (projectstr)))
-	print '%i VERSIONS' % len(versions)
+	                    % (project_clause)))
+	print('%i VERSIONS' % len(versions))
 
 	activities = Activity.find(Activity.projectname==projectname,
 	                           Activity.group=='version_created')
 	activities = dict((x.version_id,x) for x in activities)
-	print '%i ACTIVITIES' % len(activities)
+	print('%i ACTIVITIES' % len(activities))
 	for i,v in enumerate(versions):
 		ac = activities.get(v['id'])
 		if ac:
 			ac.date1 = v['newest']
 			if i % 1000==0:
-				print i, len(activities)
-	print i, len(activities)
+				print('%i %i' % (i, len(activities)))
+	print('%i %i' % (i, len(activities)))
 	ac.commit()
 
 
-def version_created(projectname=''):
+def version_created(project):
 	"""Extract activities from EventLog"""
 	qshot.sql.events .NO_EVENTS2 = True
-	group = 'version_created'
+	group = 'version_created' # version_created() and version_updated() both use group name 'version_created'. Not quite sure why
 	action = ACTIONS[group]
-	if projectname:
-		projectstr = " AND projectname='%s'" % projectname
+
+	project = ProjectCache().get(project)
+	project_clause = " AND project_id='%s'" % project.id
+	print("version_created('%s')" % project.code)
 
 	version_columns = ','.join(['code', 'id', 'project_id', 'shotname', 'shot_id',
 	                            'newest','created_by_str','created_at','created_by_id',
-	                            'projectname','step', '_thumbnail', 'length'])
+	                            'step', '_thumbnail', 'length'])
 	versions = execute(('SELECT %s FROM version WHERE retired=0 %s'
-	                    % (version_columns, projectstr)))
+	                    % (version_columns, project_clause)))
 
 	activities = execute('SELECT version_id FROM activity '
-	                     "WHERE `group`='%s' %s" % (group, projectstr))
+	                     "WHERE `group`='%s' %s" % (group, project_clause))
 	activities = [x['version_id'] for x in activities]
+
+	print('version_created: Found %i versions, %i activities'
+	      % (len(versions), len(activities)))
 
 	new_records = []
 	for version in versions:
@@ -314,7 +328,7 @@ def version_created(projectname=''):
 			                                    year = version['newest'].strftime('%Y'))
 			version_data['activity_created_by'] = 'batch %s' %qshot.__version__
 
-			activity = 	Activity(action['code'].format(**version),
+			activity = 	Activity(action['code'].format(projectname=project.code, **version),
 			                        group       = group,
 			                        name        = ACTIONS[group]['name'].format(**version),
 			                        _thumbnail  = version['_thumbnail'],
@@ -322,7 +336,7 @@ def version_created(projectname=''):
 			                        entity_code = version['code'],
 			                        entity_id   = version['id'],
 			                        project_id  = version['project_id'],
-			                        projectname = version['projectname'],
+			                        projectname = project.code,
 			                        shot_code   = version['shotname'],
 			                        shotname    = version['shotname'],
 			                        shot_id     = version['shot_id'],
@@ -336,6 +350,9 @@ def version_created(projectname=''):
 			if not DRY_RUN:
 				activity.add_to_session()
 			new_records.append(activity)
+			print('version_created%s: %s (created_at=%s)'
+			      % (' (dry run)' if DRY_RUN else '',
+			         activity, activity.created_at))
 
 	if new_records and not DRY_RUN:
 		Activity.commit()
@@ -343,7 +360,7 @@ def version_created(projectname=''):
 	return new_records
 
 
-def version_updated(projectname=''):
+def version_updated(project):
 	"""Extract activities from EventLog"""
 	# We don't create a new Activity for Version updates, since this would
 	# just give us thousand of nearly identical activities. Instead, we simply
@@ -353,26 +370,34 @@ def version_updated(projectname=''):
 	# fixme: What's date1?
 	# DELETE FROM Activity WHERE  projectname='hakkebakke' AND NAME='Created Version'
 	qshot.sql.events .NO_EVENTS2 = True
-	group = 'version_created'
+	group = 'version_created' # version_created() and version_updated() both use group name 'version_created'. Not quite sure why
 	action = ACTIONS[group]
-	if projectname:
-		project_clause = " AND projectname='%s'" % projectname
+
+	project = ProjectCache().get(project)
+	project_clause = " AND project_id='%s'" % project.id
+	print("version_updated('%s')" % project.code)
+
 	version_columns = ','.join(['code', 'id', 'project_id', 'shotname', 'shot_id',
 	                            'newest','created_by_str','created_at','created_by_id',
-	                            'projectname','step', '_thumbnail', 'length'])
+	                            'step', '_thumbnail', 'length'])
 
 	versions = execute(("SELECT %s FROM VERSION WHERE newest > created_at %s")
 	                   % (version_columns, project_clause))
 
-	activities = Activity.find(Activity.projectname==projectname,
-	                           Activity.group=='version_created')
-	activities = dict((x.version_id, x) for x in activities)
+	activities = Activity.query().filter(Activity.projectname==project.code,
+	                                     Activity.group=='version_created')
+	##from qshot.sql.helpers import print_query
+	##print_query(activities)
+	activities = dict((x.version_id, x) for x in activities.all())
+
+	print('version_updated: Found %i versions, %i activities'
+	      % (len(versions), len(activities)))
 
 	updated = []
 	for version in versions: ## version=versions[0]
 		ac = activities.get(version['id'])
 		if ac and ac.date1 != version['newest']:
-			print 'update %s, %s - %s, %s' % (ac.name, version['newest'], ac.date1, ac.text)
+			print('update %s, %s - %s, %s' % (ac.name, version['newest'], ac.date1, ac.text))
 
 			ac.name = ac.name.replace('Created ','Updated ')
 			ac.code = ac.code.replace('created ','updated ')
@@ -388,7 +413,7 @@ def version_updated(projectname=''):
 
 			ac.text = ('{step} - {length} frames,'
 			           ' Newest frame: {newest_str}').format(**version_data)
-			print ac.name, ac.text
+			print('%s %s' % (ac.name, ac.text))
 
 	if updated:
 		Activity.commit()
@@ -422,7 +447,7 @@ def take_shoot(projectname):
 	by_take = {}
 	for ac in activities:
 		if ac.entity_id in by_take:
-			print 'ERROR: duplicate entries'
+			print('ERROR: duplicate entries')
 		by_take[ac.entity_id] = ac
 
 	new_records, updated_records = [], []
@@ -486,31 +511,33 @@ def take_shoot(projectname):
 
 			ac.data = data
 
-			print take.code, ac.name, '-', ac.text
+			print('%s %s %s - %s' % (take.code, ac.name, ac.text))
 			if not ac.id:
-				ac.add_to_session()
+				if not DRY_RUN:
+					ac.add_to_session()
 				new_records.append(ac)
 			else:
 				updated_records.append(ac)
 
-	Activity.commit(catch_errors=False)
+	if not DRY_RUN:
+		Activity.commit(catch_errors=False)
 	qshot.sql.events.NO_EVENTS2 = False
 	return new_records, updated_records
 
 
-
-
-def shot_length_changed(projectname):
+def shot_length_changed(project):
 	"""Extract changes to ``Shot.cut_duration`` activities from EventLog"""
+	project = ProjectCache().get(project)
+	projectname = project.code
 
 	query = """SELECT id, user,entity_name,old_value,new_value,entity_id,created_at FROM eventlog
-		WHERE projectname = '%s'
+		WHERE project_id= %i
 		AND entity_type='Shot'
 		AND attribute_name = 'cut_duration'
 		    AND old_value > 0
 		    AND new_value > -1
 		AND old_value IS NOT NULL
-		    ORDER BY entity_id, created_at""" % projectname
+		    ORDER BY entity_id, created_at""" % project.id
 	events = execute(query)
 	group = 'shot_length_changed'
 	ACTION = ACTIONS[group]
@@ -543,10 +570,12 @@ def shot_length_changed(projectname):
 		                        created_at     = event['created_at'])
 		event['activity_created_by'] = 'batch ' + qshot.__version__
 		new_records.append(activity)
-		activity.add_to_session()
-		print 'shot_length_changed:', projectname, event['entity_name'], ACTION['text'].format(**event)
+		if not DRY_RUN:
+			activity.add_to_session()
+		print('shot_length_changed: %s - %s %s %s' % (event['created_at'], projectname, event['entity_name'],
+		                                         ACTION['text'].format(**event)))
 
-	if new_records:
+	if new_records and not DRY_RUN:
 		Activity.commit()
 	qshot.sql.events .NO_EVENTS2 = False
 	return new_records
@@ -607,9 +636,10 @@ class TaskStatus(object):
      {project}{latest}
     """ # AND Task.code LIKE 'q012.0_s001.0%'
 
-	def __init__(self, projectname, link_type, dry_run=False):
+	def __init__(self, projectname, link_type, dry_run=DRY_RUN):
 		if projectname:
 			self.project = ProjectCache().get(projectname)
+			print("TaskStatus('%s', '%s', %s)" % (self.project.code, link_type, dry_run))
 		else:
 			self.project = None
 
@@ -675,7 +705,7 @@ class TaskStatus(object):
 			events = self.events or self.get_events(start_at)
 
 		if not events:
-			print 'TaskStatus: No new events'
+			print('TaskStatus: No new events')
 			return []
 
 		new_activities = []
@@ -683,7 +713,7 @@ class TaskStatus(object):
 		for i,e in enumerate(events):
 			if activities and e['id'] in activities:
 				# An Activity entry already exists for this event
-				print 'SKIP %s %s %s' % (e['task_code'], e['created_at'], e['user'])
+				print('SKIP %s %s %s' % (e['task_code'], e['created_at'], e['user']))
 				continue
 
 			project = ProjectCache().get(e['projectname'])
@@ -727,13 +757,13 @@ class TaskStatus(object):
 
 			for k in ('new_status_name','projectname','step_name','User'):
 				activity.data.pop(k,'')
-			print '\n%s\n    %s'% (activity, text)
+			print('\n%s\n    %s'% (activity, text))
 			if self.dry_run:
-				print '\n%s\n    %s (%s)'% (activity, text, e['created_at'])
+				print('\n%s\n    %s (%s)'% (activity, text, e['created_at']))
 			else:
 				activity.add_to_session()
 				if i>0 and i % 1000 == 0:
-					print i,'of',len(events)
+					print('%i of %i' % (i, len(events)))
 					activity.commit()
 
 		if not self.dry_run and new_activities:
@@ -744,8 +774,8 @@ class TaskStatus(object):
 		    'event_count': len(events)}
 		return new_activities
 
-
 def asset_published():
+	print('asset_published()')
 	qshot.sql.events.NO_EVENTS2 = True
 	group = 'asset_published'
 
@@ -771,7 +801,6 @@ WHERE  ( `publishevent`.retired != 1 OR `publishevent`.retired IS NULL )
 			text = 'Published %s' % pub['filename']
 			##_unpickle(pub)
 			new_records.append(pub['data'])
-			print 'published %s' % pub['code']
 
 			pubdata = dict((k,pub[k]) for k in ('sourcefile_date','step','message','filename',
 			                                    'software', 'path_base','snapshot_dir'))
@@ -790,30 +819,39 @@ WHERE  ( `publishevent`.retired != 1 OR `publishevent`.retired IS NULL )
 			             created_by_str = pub['created_by_str'],
 			             created_at     = pub['created_at'],
 			             created_by_id  = pub['created_by_id'])
-			activity = 	Activity(**data)
-			activity.add_to_session()
-			new_records.append(activity)
 
-	if new_records:
+			activity = 	Activity(**data)
+			if not DRY_RUN:
+				activity.add_to_session()
+			new_records.append(activity)
+			print('%s: %s' % (group, activity))
+
+	if new_records and not DRY_RUN:
 		Activity.commit()
 	qshot.sql.events.NO_EVENTS2 = False
 	return new_records
 
+
+def _print_timing(what, project, tm, count, args=''):
+	tm = time.time()-tm
+	if args:
+		args = ", '%s'" % args
+	print("Executed {what}('{project}'{args}) "
+          " in {tm:.2f} sec - {count} entries\n{sep}".format(sep='-'*100, **locals()))
 
 def main(what):
 	import qshot.sql.model as m
 	active_projects =  [x.code for x in m.Project.find(m.Project.status=='Active')]
 	#active_projects = ['sabeltann']
 	CONFIG = {
-	    'task_status':         active_projects,
-	    'asset_published':     active_projects,
-	    'shot_created':        active_projects,
-	    'version_created':     active_projects,
-	    'version_updated':     active_projects,
-	    'shot_length_changed': active_projects,
-	    'shot_renamed':        active_projects
+	    'task_status':         active_projects[:],
+	    'asset_published':     active_projects[:],
+	    'shot_created':        active_projects[:],
+	    'version_created':     active_projects[:],
+	    'version_updated':     active_projects[:],
+	    'shot_length_changed': active_projects[:],
+	    'shot_renamed':        active_projects[:]
 	}
-
 	result = dict((k, {}) for k in CONFIG.keys())
 
 	if what==['all'] or 'task_status' in what:
@@ -824,20 +862,20 @@ def main(what):
 			ts = TaskStatus(project, 'Shot', DRY_RUN)
 			result['task_status/%s/Shot' % project] = ts.execute()
 			m.Activity._replace_sessions(print_=False)
+			_print_timing('task_status', project, tm, ts.result['activity_count'], args='Shot')
 
-			print "\nACTIVITY: task_status('%s', 'Shot'): %s sec - %i entries" \
-				  % (project, round(time.time()-tm, 3), ts.result['activity_count'])
+			# .................................................................
+
 			tm = time.time()
-
 			ts = TaskStatus(project, 'Asset', DRY_RUN)
 			result['task_status/%s/Asset' % project] = ts.execute()
 			m.Activity._replace_sessions(print_=False)
+			_print_timing('task_status', project, tm, ts.result['activity_count'], args='Asset')
 
-			print "\nACTIVITY: task_status('%s', 'Asset'): %s sec - %i entries" \
-				      % (project, round(time.time()-tm, 3), ts.result['activity_count'])
-		print "\nACTIVITY: task_status total: %s" % round(time.time()-tm_task_status, 3)
+		print("\nACTIVITY: task_status total: {:.2f}".format(time.time()-tm_task_status))
 
 	# No more SM activities :-(
+	# ToDo 2020: Fix this for Kardemommeby
 	##if what==['all'] or 'take_shoot' in what:
 	##	for project in CONFIG['take_shoot']:
 	##		tm = time.time()
@@ -853,56 +891,46 @@ def main(what):
 		for project in CONFIG['shot_created']:
 			tm = time.time()
 			result['shot_created'] = shot_created(project)
-			print "\nACTIVITY: shot_created('%s'): %s sec - %i entries" \
-				  % (project, round(time.time()-tm, 3), len(result['shot_created']))
+			_print_timing('shot_created', project, tm, len(result['shot_created']))
 			m.Activity._replace_sessions(print_=False)
-
 
 	# version_created
 	if what==['all'] or 'version_created' in what:
 		for project in CONFIG['version_created']:
 			tm = time.time()
 			result['version_created'] = version_created(project)
-			print "\nACTIVITY: version_created('%s'): %s sec - %i entries" \
-				  % (project, round(time.time()-tm, 3), len(result['version_created']))
+			_print_timing('version_created', project, tm, len(result['version_created']))
 			m.Activity._replace_sessions(print_=False)
-
 
 	# version_updated
 	if what==['all'] or 'version_updated' in what:
 		for project in CONFIG['version_updated']:
 			tm = time.time()
 			result['version_updated'] = version_updated(project)
-			print round(time.time()-tm, 3)
-			print "\nACTIVITY: version_updated('%s'): %s sec - %i entries" \
-				  % (project, round(time.time()-tm, 3), len(result['version_updated']))
+			_print_timing('version_created', project, tm, len(result['version_updated']))
 			m.Activity._replace_sessions(print_=False)
 
 	if what==['all'] or 'asset_published' in what:
 		tm = time.time()
 		result['asset_published'] = asset_published()
-		print "\nACTIVITY: asset_published(): %s sec - %i entries" \
-			  % (round(time.time()-tm, 3), len(result['asset_published']))
+		_print_timing('asset_published', '', tm, len(result['asset_published']))
 		m.Activity._replace_sessions(print_=False)
 
 	if what==['all'] or 'shot_renamed' in what:
 		for project in CONFIG['shot_renamed']:
 			tm = time.time()
 			result['shot_renamed'] = shot_renamed(project)
-			print "shot_renamed('%s'): %s sec - %i entries" \
-				  % (project, round(time.time()-tm, 3), len(result['shot_renamed']))
+			_print_timing('shot_renamed', project, tm, len(result['shot_renamed']))
 			tm = time.time()
 
 	if what==['all'] or 'shot_length_changed' in what:
 		for project in CONFIG['shot_length_changed']:
 			tm = time.time()
 			result['shot_length_changed'] = shot_length_changed(project)
-			print "shot_length_changed('%s'): %s sec - %i entries" \
-				  % (project, round(time.time()-tm, 3), len(result['shot_length_changed']))
+			_print_timing('shot_length_changed', project, tm, len(result['shot_length_changed']))
 			tm = time.time()
 
 
 if __name__=='__main__':
 	what = ['all'] if len(sys.argv)==1 else sys.argv[1:]
 	main(what)
-	print sys.argv

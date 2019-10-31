@@ -39,7 +39,7 @@ class StatefulWidget(object):
 	def __exit__(self, *x):
 		pass
 
-	def currentState(self):
+	def statefulWidgetState(self):
 		data =  {'geometry': self.saveGeometry()}
 		if hasattr(self, 'saveState'):
 			data['state'] = self.saveState()
@@ -359,7 +359,7 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 			self.applyPreferences2018()
 		super(StatefulTabWidget, self).showEvent(event)
 
-	def currentState(self):
+	def statefulWidgetState(self):
 		return {'currentIndex': self.currentIndex() }
 
 

@@ -372,7 +372,7 @@ class ProjectCache(object):
 		assert refresh in (True, False, None)
 		if not cls.active_projects or refresh:
 			query = ('SELECT %s FROM Project'
-			         ' WHERE (status="Active" AND retired=0) OR id=1180'
+			         ' WHERE (status="Active" AND retired=0) OR id = 1003'
 			         ' ORDER BY name')% ', '.join(cls._columnsxxxxxxxxx)
 			result = cls._execute_query(query,
 			                            query_name = 'q::ProjectCache.get_active_projects')
@@ -386,7 +386,7 @@ class ProjectCache(object):
 		"""Returns main columns for active projects that have tasks"""
 		assert refresh in (True,False,None)
 		_INCLUDE_BUNNY=("AND Project.code!='big_buck_bunny'",
-		                "OR Project.code='big_buck_bunny'")[False]
+		                "OR Project.code='big_buck_bunny'")[qshot.DEV]
 		if not cls._active_projects_with_tasks or refresh:
 			query = """SELECT %s
 			    FROM project

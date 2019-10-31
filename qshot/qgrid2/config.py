@@ -28,7 +28,7 @@ delegate_defaults = {'alternatingRowColors': True,
                      'showGridLines': True,
                      'showHorizontalLines': True,
                      'showVerticalLines': True,
-                     'minimumColumnWidth': 30,
+                     'minimumColumnWidth': 20,
                      'minimumRowHeight': 20,
                      'cardWidth': 200}
 
@@ -40,7 +40,7 @@ DELEGATES = True
 CONTEXT_SIGNALS = True
 MODELTEST = False
 THUMBNAIL_PROXY = False
-
+CINEMASCOPE_HACK = False
 INSTACLICK_CHECKBOX = True
 
 # DELEGATE_DRAW_GRID is an attempt at painting the grid only once,

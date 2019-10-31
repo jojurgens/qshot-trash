@@ -3,6 +3,7 @@ GLOBAL_GRID_OPTIONS = {
     'show_filmstrip_overlay': False,
     'pixmap_thread': True,
     'local_cache': False,
+    'hello': 390291
 }
 import columns
 import config

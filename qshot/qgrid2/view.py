@@ -644,7 +644,7 @@ class _ResizeImage_mixin(object):
 		displayWidth, rowHeight, thumbSize = self.getInitialThumbnailSize()
 		self.gridConfig['delegates'].update({
 			'thumbnailWidth': displayWidth,
-			'rowHeight': rowHeight,
+			'delegateRowHeight': rowHeight,
 			'thumbSize': thumbSize
 		})
 
@@ -667,12 +667,13 @@ class _ResizeImage_mixin(object):
 		columnWidth = int(self.columnWidth(column['num']))
 
 		if any([c.code=='thumbnail' for c in self.columns().getHidden()]):
-			return (columnWidth,
-			        self.gridConfig['delegates']['minimumRowHeight'],
-			        1)
+			return (columnWidth, self.gridConfig['delegates']['minimumRowHeight'], 1)
+
 		minimumWidth = self.gridConfig['delegates']['minimumColumnWidth']# 35
 		displayWidth = ((columnWidth >= minimumWidth) \
 		                 and columnWidth or minimumWidth)
+		if _qgrid_config.CINEMASCOPE_HACK:
+			self.gridConfig['delegates']['thumbnailRatio'] = 2.39
 		ratio = self.gridConfig['delegates']['thumbnailRatio']
 
 		rowHeight = int((displayWidth/ratio))
@@ -1899,14 +1900,15 @@ class ListView(QtGui.QListView, _ViewBase):
 	def setThumbSize(self, size):
 		self._log.debug('')
 		self.delegate.setDimensions(size)
-		firstVisible = self._visibleRowsWhenSizeSliderPressed[0]
-		firstVisible = self.model().index(*firstVisible)
-		lastRow = self.model().index(self.model().rowCount()-1, 0)
+		if hasattr(self, '_visibleRowsWhenSizeSliderPressed'):
+			firstVisible = self._visibleRowsWhenSizeSliderPressed[0]
+			firstVisible = self.model().index(*firstVisible)
+			lastRow = self.model().index(self.model().rowCount()-1, 0)
 
-		# hacky and maybe stupid: Scroll to last row first, to try to ensure that
-		# firstRow is top of view when we scroll back to it
-		self.scrollTo(lastRow)#, QtGui.QAbstractItemView.EnsureVisible)
-		self.scrollTo(firstVisible)#, QtGui.QAbstractItemView.EnsureVisible)
+			# hacky and maybe stupid: Scroll to last row first, to try to ensure that
+			# firstRow is top of view when we scroll back to it
+			self.scrollTo(lastRow)#, QtGui.QAbstractItemView.EnsureVisible)
+			self.scrollTo(firstVisible)#, QtGui.QAbstractItemView.EnsureVisible)
 		self.model().layoutChanged.emit()
 
 	def wheelEvent(self, event):

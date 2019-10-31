@@ -318,11 +318,11 @@ class TruckerTexas(object):
 
 		if self.logentries_unresolved:
 			PRINT('-'*100)
-			PRINT( 'Unable to figure out which tasks to use for the following CSV lines:')
+			print('Unable to figure out which tasks to use for the following CSV lines:')
 			for x in self.logentries_unresolved:
 				#PRINT('\t {NAME} {DATE} {USER} {COMMENT}'.format(**x))
 				PRINT('\t {0} {1} {2} {3}'.format(x[NAME], x[DATE], x[USER], x[COMMENT]))
-			PRINT( "To get rid of this warning for any rows, add the text\n"
+			print("To get rid of this warning for any rows, add the text\n"
 			       "' QSHOT:IGNORE' to the comment in Tripletex - or edit\n"
 			       r"S:\Schedule\qshot\tripletex_ignore.py")
 
@@ -527,12 +527,12 @@ class TruckerTexas(object):
 			for x in self._task_timelogs:
 				errors.extend(x._critical_errors)
 			errors = sorted(set(errors))
-			print( '*'*100)
-			print( '\nCRITICAL ERRORS:')
-			print( '\n'.join(errors))
+			print('*'*100)
+			print('\nCRITICAL ERRORS:')
+			print('\n'.join(errors))
 			print(u'No changes made. Please make sure that all Tripletex'
 			      ' users exists in Qshot and the employee id has been set.\n')
-			print( '*'*100)
+			print('*'*100)
 			LOG.critical('; '.join(errors))
 			return True
 		return False

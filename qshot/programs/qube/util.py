@@ -26,18 +26,25 @@ def interpret_date_argument(arg):
 	else:
 		return TypeError('interpret_date_argument arg')
 
-def date_args(default_minutes=6, extra_args=None):
+def _date_argparse(default_minutes=6, extra_args=None):
 	import argparse
 	parser = argparse.ArgumentParser()
 	parser.add_argument('--minutes', default=default_minutes)
 	parser.add_argument('--hours')
 	parser.add_argument('--days')
 	parser.add_argument('--date')
+	parser.add_argument('--print_all', default='1')
+	parser.add_argument('--set_syncpoint', default='1')
 	if extra_args:
 		for arg, kwargs in extra_args:
 			parser.add_argument(arg, **kwargs)
 	args = parser.parse_args()
+	args.print_all = args.print_all in ('1', 'True', True)
+	args.set_syncpoint = args.set_syncpoint in ('1', 'True', True)
+	return args
 
+def date_args(default_minutes=6, extra_args=None):
+	args = _date_argparse(default_minutes, extra_args)
 	if args.hours:
 		updated_after = interpret_date_argument(int(args.hours)*60)
 	elif args.days:

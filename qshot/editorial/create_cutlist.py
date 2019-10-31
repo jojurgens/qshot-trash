@@ -24,7 +24,7 @@ def create_cutlist(name, project, sequence, shots, versions,
                    add_to_session = True,
                    commit = True):
 	args = locals().copy()
-	_create_list(list_type='Cutlist', **args)
+	return _create_list(list_type='Cutlist', **args)
 
 def create_playlist(name, project, sequence, shots, versions,
                     revision_number = 1,
@@ -32,7 +32,7 @@ def create_playlist(name, project, sequence, shots, versions,
                     add_to_session = True,
                     commit = True):
 	args = locals().copy()
-	_create_list('Playlist', **args)
+	return _create_list('Playlist', **args)
 
 def _create_list(list_type, name, project, sequence, shots, versions,
                  revision_number = 1,

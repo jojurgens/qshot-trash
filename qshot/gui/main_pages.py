@@ -12,6 +12,7 @@ import qshot.config as CONFIG
 import qshot.config._stupid_gui_config as config_gui
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
+import qshot.sql.helpers as sqh
 
 SPLASHSCREEN.showMessage('qshot.gui.pages.entity_page')
 tm = time.time()
@@ -183,6 +184,7 @@ class PageManager(QtGui.QWidget):
 		self.setCursor(Qt.ArrowCursor)
 
 	def addPage(self, entity_type, project=None, pageNumber=0, **kwargs):
+		sqh.replace_sessions(caller='Pagemanager.addPage')
 		tm = time.time()
 		self._log.debug('Build %s page' % entity_type)
 		if isinstance(project, basestring):
@@ -583,8 +585,8 @@ class PageSet(QtGui.QTabWidget):
 		            QtGui.QMessageBox.Yes)
 		if reply==QtGui.QMessageBox.Yes:
 			self.removeTab(idx)
-			self._tabs.pop(idx)
 			print('Delete tab %i (%s) ' % (idx, self._tabs[idx]['title']))
+			self._tabs.pop(idx)
 
 	def _setStyleSheet(self):
 		import qshot.config._stupid_gui_config
@@ -603,7 +605,7 @@ class PageSet(QtGui.QTabWidget):
 		                    ','.join([t['title'] for t in prefs['tabs']])))
 		return prefs
 
-	def getPreferences(self):
+	def mainPageGetPreferences(self):
 		prefs = {
 		    'tabs': [{
 		        'persistentIndex': t['persistentIndex'],
