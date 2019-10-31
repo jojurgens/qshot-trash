@@ -23,7 +23,11 @@ def execute(query_str,
             session=None,
             caller='',
             inject = None,
-            precommit = qshot.constants.precommit):
+            precommit = qshot.constants.precommit_false):
+	if not scoped_session:
+		replace_sessions(caller='sqh.execute')
+	if precommit:
+		qshot.RAISE_HELL('precommit')
 	log.info(query_str)
 	from qshot.sql.session import SESSION, init
 
@@ -120,9 +124,8 @@ def replace_sessions(caller='', print_=True, exception=None):
 	import session
 	from base import Base
 	import events
-	if print_:
-		print('Replacing old sessions: %s' % session.SESSION)
-##	try:
+	old_session = str(session.SESSION).split(' at')[-1].split('>')[0]
+
 	# Remove all object instances from session and close it.
 	# `expunge_all()` supposedly deletes all objects, but some batch scripts
 	# are still leaking memory like crazy
@@ -130,27 +133,10 @@ def replace_sessions(caller='', print_=True, exception=None):
 		sess.expunge_all()
 		sess.close_all()
 
-##	except Exception as err:
-##		# hmm, so closing the session may fail as well?
-##		try:
-##			# Try one more time - don't know if theres any point
-##			for sess in [session.SESSION, session.EVENTLOG_SESSION]:
-##				sess.expunge_all()
-##				sess.close_all()
-##		except Exception as err:
-##			import socket
-##			if socket.gethostname().lower() in ('stasjon70','joju'):
-##				# Don't bother if this is Jo's machines
-##				pass
-##			else:
-##				errorlogger = qshot.get_rollbar()
-##				errorlogger.report_message('sql close sessions error: %s' % repr(err),
-##					                       'warning',
-##					                       extra_data = qshot.get_environment())
-
 	# Reload session, in order to reset global variables
 	SHOW_DIALOG_HACK = getattr(session.SESSION, 'SHOW_DIALOG_HACK', None)
 	reload(session)
+	session.SHOW_DIALOG_HACK = SHOW_DIALOG_HACK
 
 	if Base._SESSION:
 		Base._SESSION[0] = session.SESSION
@@ -170,8 +156,10 @@ def replace_sessions(caller='', print_=True, exception=None):
 		                    str(session.SESSION).replace('<','').replace('>',''),
 		                    str(session.EVENTLOG_SESSION).replace('<','').replace('>','')))
 	if print_:
-		print('New session: %s - %s, %s' % (round(time.time()-tm, 3),
-	                                        session.SESSION, session.EVENTLOG_SESSION))
+		print('%s>replace_sessions(): NEW SESSION in %s sec: %s (replacing %s)'
+		      % (caller, round(time.time()-tm, 3),
+		         str(session.SESSION).split(' at')[-1].split('>')[0],
+		         old_session))
 
 	# Remove saved user from LoggedInUser, since it belongs to an expired session?
 	qshot.LoggedInUser.clear()
