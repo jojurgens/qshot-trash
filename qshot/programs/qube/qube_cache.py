@@ -13,6 +13,7 @@ cache entries and existing ones:
  * Runs arnie.extract_arnold_info_from_agenda() in order to extract max cpu
    use and total memory peak values
 """
+from __future__ import print_function as _print_function
 import os, sys, time, imp
 import datetime as dt
 import argparse
@@ -63,11 +64,12 @@ def cache_job(qube_jobs, count_offset=0, total_count=0, print_all=True):
 	for i, qjob in enumerate(qube_jobs):
 		##if i > 0 and i % 1000 == 0:
 		##	# Print every now and then
-		##	print '\n%i/%i - %i/%s' % (i+1,len(qube_jobs), qjob['id'],qjob['name'])
+		##	print('\n%i/%i - %i/%s' % (i+1,len(qube_jobs), qjob['id'],qjob['name']))
 		# Sync cachedjob data to qubejob
 		cached_job = cached_jobs[qjob['id']] # failed 2019-01-07
 		if print_all:
-			print '%i of %i: %s / %s' % (i+count_offset, total_count, qjob['id'], qjob['name'])
+			print('%i of %i: %s / %s'
+			       % (i+count_offset, total_count, qjob['id'], qjob['name']))
 		update_jobcache(qjob, cached_job, not print_all)
 
 def _fetch_qshot_renderjobs(qube_jobs):
@@ -76,7 +78,7 @@ def _fetch_qshot_renderjobs(qube_jobs):
 	cached_jobs_query = ("SELECT * FROM renderjob WHERE id IN (%s)"
                         % ','.join(map(str,ids)))
 	cached_jobs = sqh.execute(cached_jobs_query)
-	cached_jobs = dict((x['id'],x) for x in cached_jobs)
+	cached_jobs = dict((x['id'], x) for x in cached_jobs)
 	return cached_jobs, cached_jobs_query
 
 def _insert_new_jobs_in_cache(qube_jobs, cached_jobs):
@@ -89,7 +91,7 @@ def _insert_new_jobs_in_cache(qube_jobs, cached_jobs):
 		                 " (`id`, `name`, `user`, `groups`, `dirty`, `complete`)"
 		                 " VALUES ({id},'{name}','{user}','{groups}', 1, 0)").format(**qjob)
 			statement = statement.replace("'None'",'NULL').replace(' None,','NULL,')
-			print statement.replace('VALUES ','\n    VALUES ')+'\n'
+			print(statement.replace('VALUES ','\n    VALUES ')+'\n')
 			if not DRY_RUN:
 				sqh.execute(statement)
 			new_jobs = True
@@ -248,7 +250,7 @@ def _update_tally(qjob, cjob, print_jobname=False):
 
 	for k in ('blocked', 'pending', 'running', 'killed', 'failed', 'complete'):
 		if tally[k] != qjob['todotally'][k]:
-			print ('    TALLY MISMATCH {jobid} {k} agenda: {ag}, tally: {tally}'
+			print('    TALLY MISMATCH {jobid} {k} agenda: {ag}, tally: {tally}'
 			       .format(jobid=qjob['id'], k=k, ag=qjob['todotally'][k], tally=tally[k]))
 			tally # breakpoint
 
@@ -332,6 +334,7 @@ def run(jobids=None, updatedAfter=None, chunksize=100,
 main = run
 
 if __name__=='__main__':
+	## --print_all 0 --set_syncpoint 0 --days 1
 	ARGS = qutil._date_argparse()
 
 	if qshot.DEV:

@@ -350,8 +350,9 @@ def version_created(project):
 			if not DRY_RUN:
 				activity.add_to_session()
 			new_records.append(activity)
-			print('shot_created%s: %s (created_at=%s)'% (' (dry run)' if DRY_RUN else '',
-			                                             ac, ac.created_at))
+			print('version_created%s: %s (created_at=%s)'
+			      % (' (dry run)' if DRY_RUN else '',
+			         activity, activity.created_at))
 
 	if new_records and not DRY_RUN:
 		Activity.commit()
