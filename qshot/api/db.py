@@ -161,7 +161,7 @@ def execute_query(statement,
             inject = None,
             record_class = None,
 
-            # just for compatibility w sqh.execute
+            # just for compatibility w sqh._sq_exe
             print_query = False,
             print_timing = False,
             scoped_session = None,
@@ -275,7 +275,7 @@ def execute_query(statement,
 
 def execute(*args, **kwargs):
 	qshot.RAISE_HELL('api.execute')
-	return execute_query
+	return execute_query(*args, **kwargs)
 
 def _get_operation(statement, _kdowbfpo2bfol):
 	"""Figure out if query is SELECT, UPDATE, INSERT or DELETE"""

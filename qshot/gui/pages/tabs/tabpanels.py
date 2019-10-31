@@ -278,12 +278,12 @@ class LinkedTasksTab(PagePanel):
 			from qshot.sql.model import Task
 			import qshot.sql.helpers as sqh
 			seq_ids  = [e['id'] for e in data]
-			shot_ids = sqh.execute('SELECT id from Shot WHERE sequence_id IN (%s)' % ','.join(map(str, seq_ids)))
+			shot_ids = sqh._sq_exe('SELECT id from Shot WHERE sequence_id IN (%s)' % ','.join(map(str, seq_ids)))
 			shot_ids  = [e['id'] for e in shot_ids]
 
 			query = Task.query().filter(Task.shot_id.in_(shot_ids))
 			query = sqh.format_query(query)
-			records = sqh.execute(query)
+			records = sqh._sq_exe(query)
 
 			for record in records:
 				record['entity_type'] = 'Task'

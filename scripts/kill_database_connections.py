@@ -7,7 +7,7 @@ import qshot
 import qshot.sql.helpers as sqh
 
 def get_connections(hosts=None):
-	processes = sqh.execute('SHOW PROCESSLIST')
+	processes = sqh._sq_exe('SHOW PROCESSLIST')
 	print('Found %i open connections' % len(processes))
 
 	hosts = {}

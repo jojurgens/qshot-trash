@@ -64,7 +64,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		             for q in self.selected]
 		query = ('SELECT id, sequence_id from Shot '
 		         'WHERE code IN (%s) GROUP BY id') % str(map(str, shotnames))[1:-1]
-		shots = sqh.execute(query)
+		shots = sqh._sq_exe(query)
 
 		shot_ids = list(set([s['id'] for s in shots]))
 		seq_ids  = list(set([s['sequence_id'] for s in shots]))

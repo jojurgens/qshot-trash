@@ -23,7 +23,7 @@ def temp_create_thumbnail(entity_type, projectname, code, source, **kwargs):
 	querystr = ("SELECT id FROM %s WHERE code='%s' AND projectname='%s'"\
                  % (entity_type, code, projectname))
 	PRINT(querystr)
-	result = sqh.execute(querystr)
+	result = sqh._sq_exe(querystr)
 	if not result:
 		raise qshot.FindOneError('Found no matching entities')
 	if len(result) > 1:

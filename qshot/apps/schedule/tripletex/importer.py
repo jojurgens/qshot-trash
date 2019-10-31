@@ -585,7 +585,7 @@ def _get_tasks_from_db(entity_types, projectname, filters=''):
 
 def _get_users():#"""Get database records for all users with employee_id set"""
 	import qshot.sql.helpers as sqh
-	users = sqh.execute(("SELECT id,code,shortname,employee_id FROM User"
+	users = sqh._sq_exe(("SELECT id,code,shortname,employee_id FROM User"
 			             " WHERE employee_id IS NOT NULL"
 			             " AND retired=0"
 			             " ORDER BY code"))
@@ -595,7 +595,7 @@ def _get_users():#"""Get database records for all users with employee_id set"""
 
 def _get_shots(projectname):
 	import qshot.sql.helpers as sqh
-	shotdata = sqh.execute(("SELECT code,sequence_id,sec_per_day,cut_duration"
+	shotdata = sqh._sq_exe(("SELECT code,sequence_id,sec_per_day,cut_duration"
 	                        " FROM Shot"
 	                        " WHERE projectname='%s' AND retired=0"
 	                        " AND status!='omt'"

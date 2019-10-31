@@ -6,7 +6,7 @@ def _get_ignored_seqs(projectname):
 	querystr = (("SELECT id FROM Sequence"
 	             " WHERE projectname='%s' AND sequence_type != 'production'")
 	            % projectname)
-	return [x['id'] for x in sqh.execute(querystr)]
+	return [x['id'] for x in sqh._sq_exe(querystr)]
 
 DEFAULT_IGNORE = {
     'elias': {

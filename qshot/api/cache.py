@@ -486,7 +486,7 @@ class GigaCache(object):
 			            " GROUP BY {c} ORDER BY {c} "
 			            ).format(c=column, table=entity_type, project_clause=project_clause)
 
-			result = sqh.execute(querystr)
+			result = sqh._sq_exe(querystr)
 
 			if column=='tagstr':
 				# Quick hack. The tag class above is more detailed, but maybe this is all we need

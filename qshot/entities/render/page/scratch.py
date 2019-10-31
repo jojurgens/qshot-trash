@@ -130,7 +130,7 @@ def loadSubTab(self, entities, arnold_only=True, exclude_preview=False,
 	import qshot.sql.helpers as sqh
 
 	tm1 = time.time()
-	jobs = sqh.execute(jobfind._queryset.format_query())
+	jobs = sqh._sq_exe(jobfind._queryset.format_query())
 	tm1 = time.time()-tm1
 
 	if not jobs:

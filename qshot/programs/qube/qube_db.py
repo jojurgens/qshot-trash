@@ -20,7 +20,7 @@ import qshot.programs.qube._qb as qb
 import MySQLdb
 import MySQLdb.cursors
 import qshot
-import qshot.sql.helpers as sqh
+from qshot import api
 
 QUBE_STATUS = {
     336: 'running',
@@ -138,10 +138,9 @@ def jobquery_wait_retry(timeout=10, retry_rate=1, *args, **kwargs):
 
 
 def get_syncpoint(group, scoped_session=False): # 424987L
-	activity = sqh.execute(("SELECT * FROM activity"
-	                       " WHERE project_id=-1 AND `group`='%s'") % group,
-	                       precommit=not scoped_session,
-	                       scoped_session=scoped_session)
+	activity = api.execute_query(("SELECT * FROM activity"
+	                              " WHERE project_id=-1 AND `group`='%s'") % group,
+	                             scoped_session=scoped_session)
 
 	if activity:
 		return activity[-1]
@@ -149,7 +148,7 @@ def get_syncpoint(group, scoped_session=False): # 424987L
 		stmnt = ("INSERT INTO `activity` (`group`, `code`, `name`, `text`, `created_at`, `updated_at`, `retired`, `project_id`)"
 		         " VALUES ('{0}','sync_point','Qube Sync point', '', '{1}', '{1}', 0, -1)"
 		         ).format(group, (dt.datetime.now()-dt.timedelta(days=150)).strftime('%Y-%m-%d %H:%M:%S'))
-		sqh.execute(stmnt)
+		sqh._sq_exe(stmnt)
 		return get_syncpoint(group, scoped_session=scoped_session)
 
 def set_syncpoint(group, date, qube_id=None, commit=True):
@@ -162,7 +161,7 @@ def set_syncpoint(group, date, qube_id=None, commit=True):
 	stmnt = ("UPDATE Activity SET `text`='%s', updated_at='%s' WHERE id=%i"
 	         % (text, updated_at, activity['id']))
 	if commit:
-		sqh.execute(stmnt, precommit=False, scoped_session=True)
+		api.execute_query(stmnt, scoped_session=True)
 	print stmnt
 
 
@@ -171,7 +170,7 @@ def set_syncpoint2(group, date, text, commit=True):
              " VALUES ('{0}','sync_point','Qube Sync point', \"{1}\", '{2}', '{2}', 0, -1)"
              ).format(group, text,
 	                  (dt.datetime.now()-dt.timedelta(minutes=15)).strftime('%Y-%m-%d %H:%M:%S'))
-	sqh.execute(stmnt)
+	sqh._sq_exe(stmnt)
 
 #565778
 

@@ -533,7 +533,7 @@ class Api(object):
 ##	def execute_query(self, *args, **kwargs):
 ##		import qshot.sql.helpers as sqh
 ##		kwargs['_secret_arg'] = '3jkedjeie'
-##		sqh.execute(*args, **kwargs)
+##		sqh._sq_exe(*args, **kwargs)
 
 
 class Commands(object):

@@ -195,7 +195,7 @@ def getFilters(self):
 ##		querystr = sqh.format_query(query)
 ##
 ##		tm = time.time()
-##		entities = sqh.execute(querystr)
+##		entities = sqh._sq_exe(querystr)
 ##
 ##		#sqh.print_query(query)
 ##		print 'Candidate QUERY', time.time()-tm
