@@ -325,6 +325,7 @@ if __name__=='__main__':
 		import subprocess
 		if os.path.exists(r'C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\apps\qtray\qtray.py'):
 				subprocess.Popen(r'C:\Python27\pythonw.exe C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\apps\qtray\qtray.py')
+		else:
+			main()
 	except:
-		pass
-	main()
+		main()
