@@ -41,7 +41,7 @@ class Exporter(object):
 		records, tasks = [], []
 		entity_type = self.entity_type
 
-		entities = api.find('Shot', projectname=self.projectname)
+		entities = api._fnd('Shot', projectname=self.projectname)
 		self.entity_ids
 		entities.fetch_custom_columns()
 		#q = entities._queryset.query

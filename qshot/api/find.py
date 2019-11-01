@@ -32,7 +32,7 @@ class MapEntityError(qshot.exc.QshotError):
 def find_one(entity_type, *args, **kwargs):
 	"""Returns a single ``Entity`` matching filters. Raises ``qshot.exc.FindOneError``
 	if no records, or more than one record, is found in database"""
-	entitylist = find(entity_type, *args, **kwargs)
+	entitylist = _fnd(entity_type, *args, **kwargs)
 	if len(entitylist)==0:
 		raise FindOneError('Found no matching %ss' % entity_type.lower())
 	if len(entitylist)>1:
@@ -40,7 +40,7 @@ def find_one(entity_type, *args, **kwargs):
 		                   % (len(entitylist), entity_type.lower()))
 	return entitylist[0]
 
-def find(entity_type,
+def _fnd(entity_type,
          magic = None,
          fancyfilters = None,
          conditions = None,
@@ -205,6 +205,12 @@ def _raise_on_unknown_kwargs(ARGS, TABLE, k, v):
 				qshot.RAISE_HELL("No column named '%s.%s'" % (tname,k))
 	return column_kwargs
 
+def find(*args, **kwargs):
+	# The public function is `find`, but internally we use `_fnd`.
+	# This is to make it easier to locate usages in the code, since `find`
+	# is a farly standard word.
+	qshot.RAISE_HELL('api.find')
+	return _fnd(*args, **kwargs)
 
 def _check_arguments(magic, expressions, qq_linked, custom_filters, kwargs):
 	# f18: Deprecated passing SqlA expressions as positional args. Too much magic
@@ -284,7 +290,7 @@ def _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_s
 def _gui_find(*args, **kwargs):
 	"""Route all queries from Qshot gui through here, to simplify debugging"""
 	kwargs.pop('map_entity', None)
-	return find(map_entity=False, *args, **kwargs)
+	return _fnd(map_entity=False, *args, **kwargs)
 
 
 def _sanitize_find_arguments(args):

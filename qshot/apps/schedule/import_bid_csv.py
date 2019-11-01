@@ -85,7 +85,7 @@ def _resolve_all(projectname, csv_path):
 				no_data.setdefault(key, [])
 				no_data[key].append(col)
 
-	qs_tasks = api.find('Task', projectname=projectname, link_type='Asset')
+	qs_tasks = api._fnd('Task', projectname=projectname, link_type='Asset')
 	qs_tasks.assets
 
 	qs_tasks = dict(((x.asset.code.lower(), x.step.lower()), x) for x in qs_tasks)
@@ -112,7 +112,7 @@ def _validate(import_rows, qs_tasks):
 
 def create_missing_entities(entity_type, projectname, csv_path):
 	csvdata =  _read_csv(csv_path, ['asset', 'type', 'step', 'bid_days'])
-	entities = api.find(entity_type, projectname=projectname)
+	entities = api._fnd(entity_type, projectname=projectname)
 	entities = [x.code.lower() for x in entities]
 
 	missing = []

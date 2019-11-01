@@ -104,7 +104,7 @@ _OPTIONS = {'audio_offset': 0,
 ##	elif shotnames:
 ##		filters.append(['shotname','is', shotnames])
 ##
-##	versions = api.find('Version', filters)
+##	versions = api._fnd('Version', filters)
 ##	versions
 ##
 ##	print '%i versions: %s sec' % (len(versions), round(time.time()-tm, 3))
@@ -159,7 +159,7 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 		filters.append(['code','is', shotnames])
 
 	tm = time.time()
-	shots = api.find('Shot', filters)
+	shots = api._fnd('Shot', filters)
 	LOG.debug('Fetched %i shot%s: %s sec' % (len(shots), ['','s'][len(shots)>1],
 	                                         round(time.time()-tm, 3)))
 

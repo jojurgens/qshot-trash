@@ -102,7 +102,7 @@ def get_overdue_shots():
 	# ff: [[tasks.status, is, ['apr', 'fin']],
 	#      [tasks.step, is, 'shoot'],
 
-	shots = api.find('Shot',
+	shots = api._fnd('Shot',
 	                 linked=LINKED,
 	                 goddamn_linked_task_hack=True,
 	                 joinedload=['tasks'])#'takes',

@@ -148,7 +148,7 @@ def get_asset_steps(projectname):
 
 def find_asset(projectname, assetname, data_only=True):
 	import qshot.api as api
-	asset = api.find('Asset', projectname=projectname, code=assetname)
+	asset = api._fnd('Asset', projectname=projectname, code=assetname)
 
 	if data_only:
 		return asset.execute(True)

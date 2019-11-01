@@ -18,7 +18,7 @@ import qshot.reader_new as read3
 import qshot.thumbnail as thumbnail
 
 def go_baby(projectname):
-	seqs = api.find('Sequence', project=projectname)
+	seqs = api._fnd('Sequence', project=projectname)
 	seqs.fetch_shots()
 	for seq in seqs:
 		if not seq._thumbnail:

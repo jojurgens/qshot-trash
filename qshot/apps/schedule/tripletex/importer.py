@@ -1525,7 +1525,7 @@ def copy_seq_to_shot(projectname, commit=True):
 		warnings.warn('commit is False, so no changes will be applied')
 
 	tm = tm_queries = time.time()
-	seqs = api.find('Sequence', projectname=projectname)
+	seqs = api._fnd('Sequence', projectname=projectname)
 	tm = _timing('copy_seq_to_shot - queries seq', tm)
 
 	if not seqs:

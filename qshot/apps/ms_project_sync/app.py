@@ -59,7 +59,7 @@ class MsSyncApp(_base_class):
 	def get_qshot_users(self, what='users', refresh=False):
 		self._log.debug('')
 		if not self._users or refresh:
-			users = self.api.find('User', [['ms_project_name','is_not','']])
+			users = self.api._fnd('User', [['ms_project_name','is_not','']])
 			self._users = {'users': users,
                            'by_ms_name': dict((x.ms_project_name.lower(), x) for x in users),
                            'by_shortname': dict((x.shortname.lower(), x) for x in users)}

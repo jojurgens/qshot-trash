@@ -67,8 +67,8 @@ class open_takefolder(qshot.Command):
 		if entity['entity_type'] == 'Shot':
 			filters = [['shots>Shot.id', 'is', [entity['id']]],
 			           ['status', 'is_not', 'planned']]
-			takequery = api.find('Take', fancyfilters=filters)
-			#take = api.find('Shot', id=parent.first.sourcedata['id'], joinedload=['takes'])
+			takequery = api._fnd('Take', fancyfilters=filters)
+			#take = api._fnd('Shot', id=parent.first.sourcedata['id'], joinedload=['takes'])
 			if not takequery.records:
 				self.warning('This shot has no takes')
 				return False

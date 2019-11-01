@@ -85,7 +85,7 @@ def resolve_path(what, path=''):
 
 
 ##def _api(entity_type, code_or_id, project=None):
-##	from qshot.api.find import find
+##	from qshot.api._fnd import find
 ##	return find(entity_type, arg, project)
 ##
 ##def _sql(entity_type, code_or_id, project=None):

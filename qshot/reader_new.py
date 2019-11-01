@@ -4,19 +4,11 @@ All requests should go through here
 """
 import time
 import qshot
-from qshot import constants as c
-import qshot.api as api
-import qshot.api.db as db
+from qshot import api, constants as c
 import qshot.config.dbconfig as dconf
 import qshot.lib.helpers as h
 import qshot.lib.qpath.pathstr as pathstr
-import qshot.sql.model as m
-from qshot.sql.session import SESSION
-import qshot.entities.version.version as version
 import qshot.config as CONFIG
-import qshot.sql.helpers as sqh
-_NO_VALUE = qshot._NO_VALUE
-PRINT = False
 
 LOAD_COLUMNS = {
     'Version': {
@@ -84,7 +76,7 @@ class ShotVersions(object):
 
 		qtm = time.time()
 		filters = {'shot_id': [s['id'] for s in self.shots]}
-		elist = api.find('Version',
+		elist = api._fnd('Version',
 			             columns = self.columns,
 			             project = self.shots[0]['project'],
 			             query_name = 'q::reader.add_master_version_to_shot',
@@ -262,7 +254,7 @@ def READ_find_versions(filters, query_name='q::READ_find_versions'):
 		#                     secret_argument='findVersions_filterShotTasks')
 		#shot_ids = [s[0] for s in shots.query_all()]
 		#shot_ids = [s['id'] for s in shots.query_all()]
-		shots = api.find('Shot', qq_linked=qq_linked, map_entity=False)
+		shots = api._fnd('Shot', qq_linked=qq_linked, map_entity=False)
 		shot_ids = [s['id'] for s in shots]
 		filters['conditions']['conditions'].append(['shot_id', 'is', shot_ids])
 

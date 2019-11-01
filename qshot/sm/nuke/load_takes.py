@@ -52,7 +52,7 @@ def load_takes(comp=None, specific_qreads=None): # Executed when a Solan cleanup
 
 	shotname = filepath.name[:13]# @SHOTNAME_FAIL
 	# Fetch takes and versions for current shot
-	takes = api.find('Take', projectname='solan2',
+	takes = api._fnd('Take', projectname='solan2',
 	                 shotname=shotname, joinedload=['versions'])
 
 	ok, qreads, n = [], {}, None

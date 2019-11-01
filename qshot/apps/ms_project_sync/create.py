@@ -99,9 +99,9 @@ def _step_number(step, what):
 if __name__=='__main__':
 	appl, active_project = msproject.connect()
 
-##	tasks = api.find('Task', [['code','startswith', ['klara','mosk']],
+##	tasks = api._fnd('Task', [['code','startswith', ['klara','mosk']],
 ##	                          ['projectname', 'is', 'kutoppen']])
-	tasks = api.find('Task', [['link_type','is', 'Asset'],
+	tasks = api._fnd('Task', [['link_type','is', 'Asset'],
 	                          ['projectname', 'is', 'kutoppen']])
 	assets = tasks.fetch('Asset')
 

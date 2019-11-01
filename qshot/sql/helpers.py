@@ -117,6 +117,9 @@ def _sq_exe(query_str,
 	return result
 
 def execute(*args, **kwargs):
+	# The public function is `execute`, but internally we use `_sq_exe`.
+	# This is to make it easier to locate usages in the code, since `execute`
+	# is a farly standard word.
 	qshot.RAISE_HELL('sqh.execute')
 	return sqh._sq_exe(*args, **kwargs)
 

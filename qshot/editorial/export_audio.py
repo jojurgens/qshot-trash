@@ -259,7 +259,7 @@ if __name__=='__main__':
 	#AUDIO_SHOT = r'N:\kutoppen\footage\audio_test\{code}_v001-{edit_in}.wav'
 
 	from qshot import api
-	shots = api.find('Shot', [['status','is_not','omt'],
+	shots = api._fnd('Shot', [['status','is_not','omt'],
 	                          ['projectname','is','kutoppen']])
 
 	# We need to use sqa records, not qshot entities for now, so that Activity

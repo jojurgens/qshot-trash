@@ -146,7 +146,7 @@ def get_google_candidates():
 
 # ------------------------------------------------------------------------------
 def get_qshot_candidates():
-	candidates = api.find('Candidate', [['id','is_not',299]])
+	candidates = api._fnd('Candidate', [['id','is_not',299]])
 	candidates = candidates.to_dict2('email', use_list=True, lowercase=True)
 	for mail, cands in candidates.items():
 		to_dict = {}

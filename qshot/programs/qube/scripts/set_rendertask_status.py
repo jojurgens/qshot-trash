@@ -203,7 +203,7 @@ class SetRenderStatus(object):
 		renderjobs = api.execute_query(renderjobs_querystr)
 		shot_ids = [x['shot_id'] for x in renderjobs]
 
-		shots = api.find('Shot', id=shot_ids)
+		shots = api._fnd('Shot', id=shot_ids)
 		tasks = shots.fetch_tasks(step=['preview','render'])
 		taskdict = tasks.to_dict2(('shot_id','step'))
 

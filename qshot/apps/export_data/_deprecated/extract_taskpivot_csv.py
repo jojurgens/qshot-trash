@@ -31,11 +31,11 @@ class TaskPivot(object):
 		import qshot.apps.schedule.tripletex as triptrap
 		triptrap.set_seq_length('sabeltann')
 
-		SEQS = api.find('Sequence', [['status','is_not','omt'],
+		SEQS = api._fnd('Sequence', [['status','is_not','omt'],
 				                     #['code','is','q007.0'],
 				                     ['projectname','is','sabeltann'],
 				                     ['code','is_not',['q501.0','q504.0','q505.0','q901.0','q902.0','q903.0']]])
-		SHOTS = SEQS.shots#api.find('Shot', projectname='elias')
+		SHOTS = SEQS.shots#api._fnd('Shot', projectname='elias')
 		isinstance(SHOTS, api.ShotList)
 		TASKS = SHOTS.fetch_tasks(step=['layout','anim'])
 		self.seqs, self.shots, self.tasks = SEQS, SHOTS, TASKS

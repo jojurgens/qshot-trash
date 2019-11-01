@@ -20,7 +20,7 @@ DRY_RUN = False
 def check_deleted(dry_run=DRY_RUN):
 	"""Set status_override to 'deleted' on cache records that can no longer be found by Qube's api"""
 	tm = time.time()
-	for project in api.find('Project', status='Active'):
+	for project in api._fnd('Project', status='Active'):
 		querystr = ("SELECT id, name, status, waiting, running, fucked, complete, timesubmit FROM renderjob"
 		            " WHERE status_override='' AND status IN ('blocked', 'pending', 'running')"
 		            " AND id>400000 AND name LIKE '%{}%' ORDER BY id").format(project.code)

@@ -84,7 +84,7 @@ def find_project(filters, extract=True, return_query=False, count_links=True,
 		and path to Root, Online, and Movie.
 		Press Esc to clear the search field.'''
 
-	func = api._gui_find if map_entity else api.find
+	func = api._gui_find if map_entity else api._fnd
 	projects = func('Project', query_name=query_name,
 	                expressions=expressions)
 	return projects

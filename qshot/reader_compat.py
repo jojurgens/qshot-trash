@@ -1,16 +1,15 @@
 import time
-import qshot.api.find as api
+from qshot import api
 import qshot.config as QCONFIG
 
 def load_takes(self, projectname, filters, step, load_id):
 	tm = time.time()
-	import qshot.api as api
 	SHIT = {}
 	if isinstance(filters, dict) and 'fancyfilters' in filters:
 		# hmm, ShotDetails fancyfilters are wrongly formatted
 		filters['fancyfilters'].append(['status','is_not', 'planned'])
 
-	result_takes = api.find('Take', filters, load_id = load_id,
+	result_takes = api._fnd('Take', filters, load_id = load_id,
 	                        query_name='q::load_takes', map_entity=False)
 	if not result_takes:
 		self.parent.clear()
@@ -47,7 +46,7 @@ def load_takes(self, projectname, filters, step, load_id):
 
 	if projectname != 'knerten4': # Can't remember why we have this exception 2019-04-25
 		# todo 2.4 - fetching both shoot and denoise here
-		result_versions = api.find('Version',
+		result_versions = api._fnd('Version',
 			                       fancyfilters = [['take_id', 'is',  [x['id'] for x in result_takes]],
 			                                       ['step', 'is', ['shoot', 'denoise']]],
 			                       columns = columns,

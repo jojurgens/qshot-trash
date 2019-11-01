@@ -85,7 +85,7 @@ def find_tasks(projectname, seqname=None):
 	def __PRINT(x):
 		print x
 	TM = tm = time.time()
-	seqs = api.find('Sequence', projectname=projectname)
+	seqs = api._fnd('Sequence', projectname=projectname)
 
 ##	__PRINT('\nseqs timing: execute: {execute[time_total]:.3f}, init entities: {init entities:.3f}'.format(**seqs._timing))
 ##	__PRINT('     total: %s sec, %i seqs' % (round(time.time()-tm, 3), len(seqs)))

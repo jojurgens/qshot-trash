@@ -220,7 +220,7 @@ class TextSearchBox(shotdatabox.Box_ShotData):
 
 		if filters.get('assetname'):
 			#from qshot import api
-			#asset_ids = api.find('Asset', [['code', 'contains', 'lange']],
+			#asset_ids = api._fnd('Asset', [['code', 'contains', 'lange']],
 			#                     columns=['id','code'],
 			#                     map_entity=False)
 			ids = api.execute_query(("SELECT id FROM Asset WHERE project_id={0} "

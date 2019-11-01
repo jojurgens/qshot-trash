@@ -20,7 +20,7 @@ import qshot.programs.dragon.paths as takepaths
 ##ROBOCOPY_LOGGING = False
 
 def move(projectname, seqname, shotname):
-	shot = api.find('Shot', project=projectname, code=shotname,
+	shot = api._fnd('Shot', project=projectname, code=shotname,
 	                joinedload=['takes']).records[0]
 	shot_takes = [t for t in shot.takes if t.status.lower() not in ('omt','planned')]
 	if not shot_takes:
@@ -236,7 +236,7 @@ if __name__=='__main__':
                      ['step', 'is', 'shoot']],
  [shots>', 'is': [[]]]
 """
-##shots = api.find('Shot',
+##shots = api._fnd('Shot',
 ##				  linked = {
 ##                      'Task': {'conditions': [
 ##                          {'conditions': [
@@ -253,7 +253,7 @@ if __name__=='__main__':
 ##	tasks_by_week[shot.shoot_week].append(s)
 
 def get_takes_by_week():
-	takes = api.find('Take',
+	takes = api._fnd('Take',
 		              projectname = 'solan2',
 		              local_shoot = True,
 		              moved = False,
@@ -283,7 +283,7 @@ def get_takes_by_week():
 
 """ CHECK SHOTS BAABBA
 from qshot.api.find import api.find, m
-takes = api.find('Take', m.Take.status!='planned', project=projectname)
+takes = api._fnd('Take', m.Take.status!='planned', project=projectname)
 takes_by_shot = {}
 for t in takes:
 	takes_by_shot[t.shots[0].code

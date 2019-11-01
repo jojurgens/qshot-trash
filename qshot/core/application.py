@@ -438,7 +438,7 @@ class Application(object):
 
 	def find(self, *args, **kwargs):
 		"""Find something. Shortcut to ``self.api.find()`"""
-		return self.api.find(*args, **kwargs)
+		return self.api._fnd(*args, **kwargs)
 
 	def find_one(self, *args, **kwargs):
 		"""Find just one thing. Shortcut to ``self.api.find_one()`"""
@@ -488,7 +488,8 @@ class Api(object):
 		self._api = api
 		self._db = api.db
 		self._requests = api.requests
-		self._find = api.find
+		from qshot.api.find import _fnd
+		self._find = _fnd
 
 	def select(self, table, columns, where, group_by='', order_by='code'):
 		"""Execute an Sql query - table, columns, where, group_by, order_by"""

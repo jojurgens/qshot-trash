@@ -88,7 +88,7 @@ def cleanup_assetpaths(projectname, assets=None, commit=True, events=True):
 	##if assets:
 	##	assets = api.resolve_entities2(assets)
 	##else:
-	assets = api.find('Asset', projectname=projectname)
+	assets = api._fnd('Asset', projectname=projectname)
 	ass_by_code = assets.to_dict2()
 	MISS = []
 	PATHS = []
@@ -139,7 +139,7 @@ def set_shot_thumbnail(projectname, **kwargs):
 		if a in (None,'',{}) and b in (None,'',{}):
 			return True
 		return a == b
-	shots = api.find('Shot', projectname=projectname)
+	shots = api._fnd('Shot', projectname=projectname)
 	if not len(shots):
 		return
 	shots.fetch_master_versions()

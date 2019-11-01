@@ -25,7 +25,7 @@ def find_duplicates(shotlist):
 
 def check_cut_duration(projectname):
 	"""Print shots where (cut_out - cut_in + 1) doesn't match cut_duration"""
-	shots = api.find('Shot',
+	shots = api._fnd('Shot',
 	                 [['seqname','is_not', ['q100.0','q200.0','q300.0']]],
 	                  project=projectname,
 	                  query_name='q::check_cut_duration')
@@ -36,7 +36,7 @@ def check_cut_duration(projectname):
 
 ##def check_shot_version_difference(projectname):
 ##	"""Print shots where shot and version length don't match"""
-##	shots = api.find('Shot',
+##	shots = api._fnd('Shot',
 ##	                 [['seqname','is_not', ['q100.0','q200.0','q300.0']]],
 ##	                  project=projectname,
 ##	                  query_name='q::check_shot_version_difference')

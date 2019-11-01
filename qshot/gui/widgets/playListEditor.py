@@ -55,7 +55,7 @@ class Controller(object):
 			return
 		code = h.str_safe(name)
 
-		existing = api.find('Playlist', code=code, project_id=self.project['id'])
+		existing = api._fnd('Playlist', code=code, project_id=self.project['id'])
 		if existing:
 			QtGui.QMessageBox.warning(self.widget, 'No no',
 			                          u"A playlist named %s already exists" % name)

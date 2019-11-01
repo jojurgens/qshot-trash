@@ -111,7 +111,7 @@ def find_gallery(**filters):
 
 def __find_2018_w_properties(entity_type, relatives=True, **kwargs):
 	# Use api.find to compile the query, but without executing it
-	entitylist = api.find(entity_type, **kwargs)
+	entitylist = api._fnd(entity_type, **kwargs)
 
 	# Get the query, so that we can modify it
 	query = entitylist._queryset.query

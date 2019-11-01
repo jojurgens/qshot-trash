@@ -38,7 +38,7 @@ def find_galleryitems(fancyfilters=None, conditions=None,
                       query_name='q::api.gallery.find', **swallow):
 	tm = time.time() # fixme: Belongs to reader, not api
 
-	find = api.find(_GALLERY, fancyfilters=fancyfilters,
+	find = api._fnd(_GALLERY, fancyfilters=fancyfilters,
 	                conditions=conditions, query_name=query_name)
 	query = find._queryset.query
 	result = find.execute(True)

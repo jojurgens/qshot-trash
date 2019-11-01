@@ -383,7 +383,7 @@ from object_types import MsTask
 ##
 ##	import qshot.api as api
 ##	from qshot.apps.ms_project_sync.config import colname
-##	tasks = api.find('Task', [['code','startswith', ['klara','mosk']],
+##	tasks = api._fnd('Task', [['code','startswith', ['klara','mosk']],
 ##	                          ['projectname', 'is', 'kutoppen']])
 ##	assets = tasks.fetch_assets()
 ##	raw_input('sldkl')

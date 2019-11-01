@@ -62,7 +62,7 @@ def map_data(data):
 
 
 if __name__=='__main__':
-	shotdata = api.find('Shot', project_id=1006)
+	shotdata = api._fnd('Shot', project_id=1006)
 	##                    id=[42569, 42642, 42575, 42574, 42573, 42572, 42571, 42613, 42612, 42615, 42614, 42577, 42582, 42567, 42560, 42559, 42637, 42558, 42632, 42631, 42630, 42561, 42570, 42581, 42580, 42579, 42578, 42576, 42568])
 	shotdata.fetch_custom_columns()
 	all_shots = {}
