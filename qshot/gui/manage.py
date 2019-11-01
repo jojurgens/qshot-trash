@@ -55,6 +55,7 @@ def launch(parent=None, splashscreen=None, show=True, project='', errorlogger=''
 
 	if show:
 		gui.show()
+	qshot.report_message('Started Qshot %s' % qshot.__version__)
 	return appi, gui
 
 
