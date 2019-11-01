@@ -29,7 +29,7 @@ class InfoPanel(QtGui.QWidget):
 		tm = time.time()
 		self.setObjectName(objectName)
 		self.app18 = qshot.connect_app2018(self, app18)
-		self._vlcHeight = self.settings().get('vlcHeight', 200)
+		self._showVlcWidget = parentPageType in ('Shot', 'Movie', 'Cutlist')
 
 		mainLayout = QtGui.QVBoxLayout(self)
 		self.setLayout(mainLayout)
@@ -40,38 +40,43 @@ class InfoPanel(QtGui.QWidget):
 		self.splitter.setOrientation(Qt.Vertical)
 		mainLayout.addWidget(self.splitter)
 
-		from qshot.qt.mediaviewer.vlc import gui
-		self.vlcWidget = app18.gui.vlc_widget(self)
+		if self._showVlcWidget:
+			self._vlcHeight = self.settings().get('vlcHeight', 200)
+			from qshot.qt.mediaviewer.vlc import gui
+			self.vlcWidget = app18.gui.vlc_widget(self)
+			self.splitter.addWidget(self.vlcWidget)
+		else:
+			self.vlcWidget = None
 
 		self.infoTabs = WebViewPanel(self, objectName+'/InfoTabs', parentPageType)
-		self.splitter.addWidget(self.vlcWidget)
 		self.splitter.addWidget(self.infoTabs)
 		self._log.debug('Built InfoPanel in {:.2f} seconds'.format(time.time()-tm))
 
 	def showEvent(self, event):
-		if qshot.config.DESTROY_VLC:
-			if self.vlcWidget is None:
-				self.vlcWidget = self.app18.gui.vlc_widget(self)
+		if self._showVlcWidget:
+			if qshot.config.DESTROY_VLC:
+				if self.vlcWidget is None:
+					self.vlcWidget = self.app18.gui.vlc_widget(self)
+					self.splitter.insertWidget(0, self.vlcWidget)
+			elif self.vlcWidget not in self.splitter.children():
 				self.splitter.insertWidget(0, self.vlcWidget)
-		elif self.vlcWidget not in self.splitter.children():
-			self.splitter.insertWidget(0, self.vlcWidget)
 
-		if not self._shown:
-			height = self.height()
-			if self._vlcHeight > height:
-				self._vlcHeight = height - 150
-			self.splitter.setSizes([self._vlcHeight,
-			                        height-self._vlcHeight])
+			if not self._shown:
+				height = self.height()
+				if self._vlcHeight > height:
+					self._vlcHeight = height - 150
+				self.splitter.setSizes([self._vlcHeight,
+					                    height-self._vlcHeight])
 		super(InfoPanel, self).showEvent(event)
 
 	def hideEvent(self, event):
 		if self.vlcWidget:
 			self._vlcHeight = self.vlcWidget.height()
-		if qshot.config.DESTROY_VLC and self.vlcWidget:
-				self.destroyVlcWidget()
-		elif self.vlcWidget in self.splitter.children():
-			self.vlcWidget.openFile('')
-			self.vlcWidget.hide()
+			if qshot.config.DESTROY_VLC and self.vlcWidget:
+					self.destroyVlcWidget()
+			elif self.vlcWidget in self.splitter.children():
+				self.vlcWidget.openFile('')
+				self.vlcWidget.hide()
 		super(InfoPanel, self).hideEvent(event)
 
 	def destroyVlcWidget(self):
@@ -101,11 +106,12 @@ class InfoPanel(QtGui.QWidget):
 
 		#if entity['entity_type']!='Movie':
 		self.infoTabs.load(entity)
-		if entity:
-			movie = self.getMovie(entity)
-			self.vlcWidget.openFile(movie)
-		else:
-			self.vlcWidget.openFile('')
+		if self.vlcWidget:
+			if entity:
+				movie = self.getMovie(entity)
+				self.vlcWidget.openFile(movie)
+			else:
+				self.vlcWidget.openFile('')
 
 	def clear(self):
 		if self.vlcWidget:
