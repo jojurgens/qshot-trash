@@ -199,7 +199,7 @@ class TextSearchBox(shotdatabox.Box_ShotData):
 		self.mainLayout.setContentsMargins(5, 10, 5, 10) # l t r b
 		self.setLayout(self.mainLayout)
 
-		for label, key in [('File Path', 'path'), ('File Name', 'code'),
+		for label, key in [('File Path', 'path_origin'), ('File Name', 'code'),
 		                   ('Asset Name', 'assetname')]:
 			widget = lineEdit.FunkyLineEdit(self)
 			widget.setPlaceholderText(label)
@@ -211,29 +211,25 @@ class TextSearchBox(shotdatabox.Box_ShotData):
 		return dict((k, widget.text()) for k, widget in self.widgets.items())
 
 	def getCondition(self, caller='?'):
-		filters = dict((k,v) for k, v in self.getGuiValues().items() if v)
-		if not filters:
+		guiValues = dict((k,v) for k, v in self.getGuiValues().items() if v)
+		if not guiValues:
 			return {}
-		#for key in ['path', 'code', 'assetname']:
-		#	text = self.widgets[key].text()
-		#	if text:
-		#		filters[key] = text
 
-		if filters.get('assetname'):
-			#from qshot import api
-			#asset_ids = api.find('Asset', [['code', 'contains', 'lange']],
-			#                     columns=['id','code'],
-			#                     map_entity=False)
-			from qshot.api import execute
-			ids = execute(("SELECT id FROM Asset WHERE project_id={0} "
-			               " AND code LIKE '%{1}%' AND retired=0")
-			              .format(self.config_page.project['id'], filters.pop('assetname')))
-			filters['asset_id'] = [x['id'] for x in ids]
+		filters = []
+		for key, value in guiValues.items():
+			if key=='assetname':
+				from qshot.api import execute
+				ids = execute(("SELECT id FROM Asset WHERE project_id={0} "
+					           " AND code LIKE '%{1}%' AND retired=0")
+					          .format(self.config_page.project['id'], value))
+				filters.append(['asset_id', 'is', [x['id'] for x in ids]])
+			else:
+				filters.append([key, 'contains', value])
 
 		return {
 	        'operator': 'all',
 	        'hello': 'TextSearchBox.getCondition',
-	        'conditions': [ [k, 'is', v] for k,v in filters.items()]
+	        'conditions': filters
 	    }
 
 	def filterRowConfigs(self):
