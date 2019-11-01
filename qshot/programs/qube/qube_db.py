@@ -90,7 +90,12 @@ def execute_query(querystr, db='pfx'):
 	return records
 
 def get_latest_job():
-	return qb.jobinfo(limit=1, orderby='id DESC')[0]
+	try:
+		return qb.jobinfo(limit=1, orderby='id DESC')[0]
+	except IndexError: # wtf
+		jobs = qb.jobinfo(limit=100, orderby='id DESC')
+		if jobs:
+			return jobs[-1]
 
 
 
@@ -140,7 +145,7 @@ def jobquery_wait_retry(timeout=10, retry_rate=1, *args, **kwargs):
 def get_syncpoint(group, scoped_session=False): # 424987L
 	activity = sqh.execute(("SELECT * FROM activity"
 	                       " WHERE project_id=-1 AND `group`='%s'") % group,
-	                       precommit=not scoped_session,
+	                       #precommit=not scoped_session,
 	                       scoped_session=scoped_session)
 
 	if activity:
@@ -176,6 +181,7 @@ def set_syncpoint2(group, date, text, commit=True):
 #565778
 
 if __name__=='__main__':
+	get_latest_job()
 	sp1 = get_syncpoint('qube_cache')
 	sp2 = get_syncpoint('syncpoint')
 	spb = get_syncpoint('syncpoint')
