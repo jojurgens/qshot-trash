@@ -10,7 +10,7 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 from qshot import Path
-from qshot.sql.helpers import execute
+from qshot.sql.helpers import _sq_exe
 HERE = Path(__file__).parent
 WEEKS = 47
 
@@ -35,7 +35,7 @@ WHERE `Shot`.retired = 0
 	AND `Task`.link_type = 'Shot'
 GROUP BY shoot_week""" % statuses
 	result = {}
-	for row in execute(query):
+	for row in _sq_exe(query):
 		result[row['Week']] = row
 	return result
 

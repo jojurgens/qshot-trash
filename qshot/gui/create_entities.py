@@ -139,9 +139,8 @@ class CreateEntity(qtwindow.MainWindow):
 			sql_connection_error = QtCore.pyqtSignal(str)
 
 			def run(self):
-				from qshot.sql.helpers import execute
 				try:
-					execute('SHOW PROCESSLIST')
+					api.execute_query('SHOW PROCESSLIST')
 				except Exception as err:
 					err = '%s: %s' % (err.__class__.__name__, err)
 					self.sql_connection_error.emit(

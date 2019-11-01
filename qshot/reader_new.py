@@ -73,7 +73,6 @@ class ShotVersions(object):
 
 	def main(self):
 		tm = time.time()
-
 		qtm = time.time()
 		filters = {'shot_id': [s['id'] for s in self.shots]}
 		elist = api._fnd('Version',

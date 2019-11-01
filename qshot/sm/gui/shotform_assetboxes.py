@@ -3,12 +3,10 @@
 
 import time, warnings
 import qshot
+from qshot import api
 from qshot.qt import Qt, QtGui as qg, QtCore as qc
 from qshot.qt import Qt, QtGui, QtCore
 import qshot.sql.model as m
-import qshot.api.db as db
-import qshot.api.cache as api_cache
-import qshot.qt.projexui.xmultitagedit as xmultitagedit
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
 from qshot.config._stupid_gui_config import COLORS
 import qshot.qt.qthelpers as qth
@@ -149,7 +147,7 @@ def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
 
 	query = ("SELECT id,code FROM Asset WHERE project_id=%s AND code IN (%s)" \
 	         % (project_id, asset_str))
-	db_assets = [x['code'].lower() for x in execute(query)]
+	db_assets = [x['code'].lower() for x in api.execute_query(query)]
 	missing = [x for x in assets if x.lower() not in db_assets]
 	exists  = [x for x in assets if x.lower() in db_assets]
 

@@ -4,7 +4,7 @@ from functools import partial
 import qshot
 import qshot.core
 import qshot.loggers2 as loggers
-from qshot import constants as c
+from qshot import api, constants as c
 from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
@@ -558,9 +558,8 @@ def show_database_connections(parent):
 	if qshot.database_config.sqlite:
 		return
 	LOG.debug('show_database_connections')
-	from qshot.sql.helpers import execute
 	import qshot.qt.window as qtwin
-	processlist = execute('SHOW PROCESSLIST')
+	processlist = api.execute_query('SHOW PROCESSLIST')
 	hosts = {}
 	for process in processlist:
 		hostname = process['Host'].split('.')[0].split(':')[0]
