@@ -469,33 +469,37 @@ class Config(_b.EntityBase, DeclarativeBase):
 
 class Computer(_b.EntityBase, DeclarativeBase):
 	__tablename__ =  'Computer'
-	name                = sq.Column(sq.String(256),  default='')  #lc
-	category            = sq.Column(sq.String(32),  default='')  #lc
-	device_type         = sq.Column(sq.String(72),   default='')  #lc
-	primary_owner_name  = sq.Column(sq.String(128),  default='')  #lc
-	comments            = sq.Column(sq.Unicode(2048), default=u'')  #lc
-	site                = sq.Column(sq.VARCHAR(128), default='')  #lc
-	location            = sq.Column(sq.VARCHAR(128), default='')  #lc
-	manufacturer        = sq.Column(sq.String(128),  default='')  #lc
-	raw_model           = sq.Column(sq.String(128),  default='')  #lc
-	processor_type      = sq.Column(sq.String(128),  default='')  #lc
-	human_readable_memory = sq.Column(sq.String(128),default='')  #lc
-	location            = sq.Column(sq.String(128),  default='')  #lc
-	ip_address          = sq.Column(sq.String(128),  default='')  #lc
+	name                = sq.Column(sq.String(256),   default='')
+	category            = sq.Column(sq.String(32),    default='')
+	device_type         = sq.Column(sq.String(72),    default='')
+	primary_owner_name  = sq.Column(sq.String(128),   default='')
+	last_login          = sq.Column(sq.String(128),   default='')
+	comments            = sq.Column(sq.Unicode(2048), default=u'')
+	site                = sq.Column(sq.VARCHAR(128),  default='')
+	location            = sq.Column(sq.VARCHAR(128),  default='')
+	manufacturer        = sq.Column(sq.String(128),   default='')
+	raw_model           = sq.Column(sq.String(128),   default='')
+	processor_type      = sq.Column(sq.String(128),   default='')
+	human_readable_memory = sq.Column(sq.String(128), default='')
+	location            = sq.Column(sq.String(128),   default='')
+	ip_address          = sq.Column(sq.String(128),   default='')
 	last_boot_up_time   = sq.Column(sq.DateTime)
-	number_of_processors= sq.Column(sq.Integer,      default=0)
-	spiceworks_id       = sq.Column(sq.Integer,      default=0)
+	number_of_processors= sq.Column(sq.Integer,       default=0)
+	spiceworks_id       = sq.Column(sq.Integer,       default=0)
 	spiceworks_sync     = sq.Column(sq.DateTime)
-	qshot               = sq.Column(sq.String(24),  default='')  #lc
-	qshot_3             = sq.Column(sq.String(24),  default='')  #lc
-	qshot_64            = sq.Column(sq.String(24),  default='')  #lc
-	qshot_maya          = sq.Column(sq.String(24),  default='')  #lc
-	python              = sq.Column(sq.String(128),  default='')  #lc
-	python_benchmark    = sq.Column(sq.Float)
-	python_deploy       = sq.Column(sq.String(128))
-	comprank_group      = sq.Column(sq.Integer)
+	qshot               = sq.Column(sq.String(24),    default='')
+	qshot_3             = sq.Column(sq.String(24),    default='')
+	qshot_64            = sq.Column(sq.String(24),    default='')
+	qshot_maya          = sq.Column(sq.String(24),    default='')
+	python              = sq.Column(sq.String(128),   default='')
+	python_benchmark    = sq.Column(sq.Float,         default=0.0)
+	python_deploy       = sq.Column(sq.String(128),   default='')
+	comprank_group      = sq.Column(sq.Integer,       default=0)
 	tagstr              = sq.Column(sq.Unicode(2048), default=u'')
 	qube_groups         = sq.Column(sq.String(128),   default=u'')
+	env_paths      = sq.Column(sq.Unicode(2222), default=u'')
+	env_paths_main = sq.Column(sq.Unicode(2222), default=u'')
+	pythonpath     = sq.Column(sq.Unicode(2222), default=u'')
 
 # =============================================================================
 
