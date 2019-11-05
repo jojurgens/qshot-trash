@@ -8,14 +8,14 @@ _CHECK_DB_STUFF = {
 link_asset_shot = ['big_buck_bunny', 'dmt', 'knerten_02', 'sabeltann', 'knutsen2',
                    'pombar_2010_watermonster', 'solan', 'solan2', 'solan3', 'reven',
                    'odd', 'solan2_animatic35', 'test_project', 'hakkebakke',
-                   'hakkebakke_purgatory','elias']
-link_asset_seq = ['knutsen','elias', 'kutoppen','qshot_test_project']
+                   'hakkebakke_purgatory', 'elias']
+link_asset_seq = ['knutsen', 'elias', 'kutoppen', 'qshot_test_project']
 
 has_takes = ['solan', 'solan2', 'solan3', 'knerten4', 'knerten5',
              'hakkebakke_pilot', 'hakkebakke', 'goretex_lucywalker',
              'hakkebakke_purgatory', 'solan3_purgatory']
 
-has_shotform = ('solan2','solan3','hakkebakke', 'odd', 'knutsen2',
+has_shotform = ('solan2', 'solan3', 'hakkebakke', 'odd', 'knutsen2', 'kutoppen2',
                 'hakkebakke_purgatory', 'solan3_purgatory', 'reven',
                 'sabeltann', 'qshot_test_project', 'kutoppen')
 
@@ -44,7 +44,7 @@ def show_activity_panel(pagetype, project_id):
 	from qshot.api import execute
 	if pagetype=='Task':
 		return True
-	if pagetype not in ('Asset','Sequence','Shot','Version','Version'):
+	if pagetype not in ('Asset', 'Sequence', 'Shot', 'Version', 'Version'):
 		return False
 	if 'show_activity_panel' not in _CHECK_DB_STUFF:
 		querystr = 'SELECT project_id FROM Activity GROUP BY project_id'
@@ -92,6 +92,16 @@ default_projects = {
         'config': {},
         'hello238': 'qshot.config.default_projects'},
 
+    'kutoppen2': {
+        'code': 'kutoppen2',
+        'id': 1202,
+        'name': 'Kutoppen 2',
+        'project_type': 'Feature Film',
+        'technique': '3d',
+        'status': 'Active',
+        'config': {},
+        'hello238': 'qshot.config.default_projects'},
+
     'knutsen2': {
         'code': 'knutsen2',
         'id': 1005,
@@ -99,6 +109,16 @@ default_projects = {
         'project_type': 'Feature Film',
         'technique': '3d',
         'status': 'Done',
+        'config': {},
+        'hello238': 'qshot.config.default_projects'},
+
+    'kardemomme': {
+        'code': 'kardemomme',
+        'id': 1008,
+        'name': 'Kardemommeby',
+        'project_type': 'Feature Film',
+        'technique': 'Stop Motion',
+        'status': 'Active',
         'config': {},
         'hello238': 'qshot.config.default_projects'},
 
@@ -244,4 +264,3 @@ if os.getenv('QSHOT_SQLITE'):
 else:
 	default_projects['default'] = default_projects['knutsen2']
 	default_projects['alternate'] = default_projects['reven']
-	

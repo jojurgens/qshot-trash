@@ -36,6 +36,7 @@ DETAILS_CONFIG_DEFAULTS = {
 
 UI2 = not CONFIG.SOLAN_REDESIGN
 UI3 = CONFIG.SOLAN_REDESIGN
+NEW_SABEL_UI=('sabeltann', 'qshot_test_project', 'knutsen2', 'reven', 'kutoppen2')
 
 class Details(QtGui.QWidget):
 	page_type = None
@@ -136,10 +137,10 @@ class Details(QtGui.QWidget):
 		self._log.debug('Details._setupUi')
 		if self.projectname == 'knerten4':
 			import qshot.sm.gui.ui.shot_form_knerten4_ui as shot_form_ui
+		elif self.projectname in NEW_SABEL_UI:
+			import qshot.sm.gui.ui.shot_form_sabeltann_ui as shot_form_ui
 		elif self.projectname in 'kutoppen':
 			import qshot.sm.gui.ui.shot_form_kutoppen_ui as shot_form_ui
-		elif self.projectname in ('sabeltann', 'qshot_test_project', 'knutsen2', 'reven'):
-			import qshot.sm.gui.ui.shot_form_sabeltann_ui as shot_form_ui
 		elif self.projectname == 'odd':
 			import qshot.sm.gui.ui.shot_form_odd2_ui as shot_form_ui
 			import qshot.sm.gui.ui.shot_form_odd_ui as shot_form_ui
@@ -148,7 +149,7 @@ class Details(QtGui.QWidget):
 
 		self.gui = shot_form_ui.Ui_Form()
 		self.gui.setupUi(self)
-		if self.projectname in ('sabeltann', 'qshot_test_project', 'knutsen2', 'reven'):
+		if self.projectname in NEW_SABEL_UI:
 			self.gui.TOP_SHITBANG.hide()
 			self.gui.f_location.hide()
 			self.gui.f_sm_set.hide()
@@ -1080,7 +1081,7 @@ class Form(_FormBase):
 		self.gui.f_code.DADDY_PANEL = self.daddy
 
 		# More hacks and then some
-		if self.daddy.projectname=='sabeltann':
+		if self.daddy.projectname in NEW_SABEL_UI:
 			for name, widget in self.widgets().items():
 				if name.startswith('f_vfx'):
 					widget.setDisabled(True)
@@ -1267,7 +1268,7 @@ class Form(_FormBase):
 		pid = self.daddy.project['id']
 		self.gui.f_tagstr._entity_type = 'Shot'
 		self.gui.f_tagstr._project_id = pid
-		if self.daddy.projectname in ('sabeltann', 'qshot_test_project', 'knutsen2', 'reven'):
+		if self.daddy.projectname in NEW_SABEL_UI:
 			self._setupCompleters_sabeltann(self, refresh, which)
 			return
 		tags, props, puppets, sets, other = (self.gui.f_tagstr,
@@ -1311,7 +1312,7 @@ class Form(_FormBase):
 		pid = self.daddy.config_page['project']['id']
 		self.gui.f_tagstr._entity_type = 'Shot'
 		self.gui.f_tagstr._project_id = pid
-		if self.daddy.projectname in ('sabeltann', 'qshot_test_project', 'knutsen2', 'reven'):
+		if self.daddy.projectname in NEW_SABEL_UI:
 			self._setupCompleters_sabeltann(refresh, which)
 		else:
 			# older projects
