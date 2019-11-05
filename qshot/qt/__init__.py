@@ -256,8 +256,9 @@ def sipboken():
 	return module
 
 def isdeleted(widget):
-	if (not isinstance(widget, QtGui.QWidget)
-	    and '_SplashScreenDummy' not in str(widget)):
+	if '_SplashScreenDummy' in str(widget):
+		return None
+	if not isinstance(widget, QtGui.QWidget):
 		raise TypeError('%s not an instance of QWidget' % widget)
 	if _PYQT4 or _PYQT5:
 		return sipboken().isdeleted(widget)
