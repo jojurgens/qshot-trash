@@ -473,6 +473,7 @@ class Computer(_b.EntityBase, DeclarativeBase):
 	category            = sq.Column(sq.String(32),  default='')  #lc
 	device_type         = sq.Column(sq.String(72),   default='')  #lc
 	primary_owner_name  = sq.Column(sq.String(128),  default='')  #lc
+	last_login          = sq.Column(sq.String(128),  default='')  #lc
 	comments            = sq.Column(sq.Unicode(2048), default=u'')  #lc
 	site                = sq.Column(sq.VARCHAR(128), default='')  #lc
 	location            = sq.Column(sq.VARCHAR(128), default='')  #lc

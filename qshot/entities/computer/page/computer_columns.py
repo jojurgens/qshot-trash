@@ -19,7 +19,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('category',              '',                  'str',    True,   {}),
 			('code',                  '',                  'str',    EDIT,   HIDDEN),
 			('name',                  '',                  'str',    EDIT,   {}),
-			('primary_owner_name',    'Last Login',             'str',    EDIT,   {}),
+			('primary_owner_name',    'Owner',             'str',    EDIT,   {}),
+			('last_login',            'Last\nLogin',       'str',    EDIT,   {}),
 			('comments',              '',                  'str',    True,   {}),
 		    tagEditor.TagColumn(nicename='Qube\nGroups'),
 
