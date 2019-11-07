@@ -1,3 +1,32 @@
+'''
+Simple example: ::
+
+    CUT_TEMPLATE = """
+    sourceGroup{i:>06d}_source : RVFileSource (1)
+    {{
+        media
+        {{
+            string movie = [ "{source}" ]
+        }}
+
+        cut
+        {{
+            int in = {cut_in}
+            int out = {cut_out}
+        }}
+    }}
+    """
+
+    cuts = []
+    for i, (source, cut_in, cut_out) in enumerate([
+        ('N:/knutsen2/output/render/q003.0/shots/q003.0_s002.0/main-v001/q003.0_s002.0-main-v001-beauty.%04d.png', 2001, 2001),
+        ('N:/knutsen2/output/render/q003.0/shots/q003.0_s002.0/main-v002/q003.0_s002.0-main-v002-beauty.%04d.png', 2001, 2001)]):
+        cuts.append(CUT_TEMPLATE.format(**locals()))
+
+    print('GTOa (4)\nrv : RVSession (4)\n{}\n\n' + '\n\n'.join(cuts))
+
+'''
+
 from fnmatch import fnmatch
 import qshot
 from qshot import constants as c
@@ -28,16 +57,6 @@ MATTE = """
     }}
 """
 
-##"""
-##
-##		if 'solan2' in source and 'plate' in source:
-##			args['crop'] = '-crop 0 131 2102 1267'
-##
-##rv [ "\\smfile01\feature\solan2\footage\q019.0\shots\q019.0_s003.0\plate\anim1_t1\v001\q019.0_s003.0_anim1_t1_X1.#.jpeg" -crop 0 131 2102 1267 ] -fps 24 -play
-##
-##
-##"""
-
 ##    session
 ##    {{
 ##        string viewNode = "defaultSequence"
@@ -60,14 +79,6 @@ sourceGroup{i:>06d}_source : RVFileSource (1)
     }}
 }}
 """
-# what the hell was this good for
-##sourceGroup{i:>06d}_tolinPipeline_0 : RVLinearize (1)
-##{{
-##    color
-##    {{
-##        int sRGB2linear = 1
-##    }}
-##}}
 
 
 CUT_TEMPLATE = """
@@ -103,15 +114,6 @@ sourceGroup{i:>06d}_transform2D : RVTransform2D (1)
     }}
 }}
 """
-# what the hell was this good for
-##sourceGroup{i:>06d}_tolinPipeline_0 : RVLinearize (1)
-##{{
-##    color
-##    {{
-##        int sRGB2linear = 1
-##    }}
-##}}
-
 
 CUT_IN_OUT_TEMPLATE = '''
     cut
@@ -134,20 +136,6 @@ sourceGroup{i:>06d}_format : RVFormat (1)
     }}
 }}
 """
-
-##AUDIO_TEMPLATE = """
-##group
-##    {{
-##        float fps = {fps}
-##        float audioOffset = {audio_offset_seconds}
-##    }}"""
-
-##    proxy
-##    {
-##        int[2] range = [ [ {cut_in} {proxy_cut_out} ] ]
-##        int inc = 1
-##        int[2] size = [ [ {width} height} ] ]
-##    }
 
 CROP_SHIT = False # use crop instead of matte. Hard coded (I think)
 
@@ -204,26 +192,6 @@ def _session_path():
 	path = '%s/%s' % (tempdirpath, filename)
 	return path
 
-"""
-def _session_path(parentdir_name='', filename=''):
-	import os, uuid, datetime
-	if not filename:
-		now = datetime.datetime.now()
-	if not parentdir_name:
-		parentdir_name = now.strftime('%H')
-	tempdirpath = r'S:\pipeline\qube\temp\rv_%s\%s\%s' \
-	    % (os.getenv('USER', os.getenv('USERNAME')),
-	       parentdir_name, dirname)
-
-	if filename:
-		if '.rv'not in filename.lower():
-			filename += '.rv'
-	else:
-		filename = str(uuid.uuid1()) + '.rv'
-	path = '%s/%s' % (tempdirpath, filename)
-	return path
-"""
-
 
 def _do_cut(cut, options, i, rvio=False):
 	cut = cut.copy()
@@ -236,16 +204,6 @@ def _do_cut(cut, options, i, rvio=False):
 		_debug_entity = [cut_entity.get('entity_type'),
 		                 cut_entity.get('code'),cut_entity.get('id')]
 		_debug_projectname = cut_entity.get('projectname')
-
-	IS_HAKKE_MOVIE = False
-	# SHITTY HAKKE HACKFIX
-##	if cut_entity.get('projectname') == 'hakkebakke':
-##		IS_HAKKE_MOVIE = True
-##		if cut['source'].startswith('\\editorial'):
-##			cut['source'] = 'N:/hakkebakke' + cut['source'].replace('\\','/').replace('.mmov','.mov')
-##			_debug_cut_source2 = cut['source']
-##			cut['audio'] = ''
-##			cut['audio_offset_seconds'] = 'FUCK NO'
 
 	for k in ('audio', 'cut_in', 'cut_out', 'cut_in_out'):
 		if k not in cut or cut[k] is None:
@@ -297,19 +255,6 @@ def _do_cut(cut, options, i, rvio=False):
 	##	cut['source'] = unicode(newpath).replace('\\','/')
 	# -------------------------------------------------------------------------
 
-##	if IS_HAKKE_MOVIE or not cut['audio'] or cut['audio'].endswith('-1'):
-##		cut['audio'] = ''
-##	else:
-##		try:
-##			audio = Path(cut['audio'])
-##			if not audio.exists():
-##				cut['audio'] = ''
-##			#else:
-##			#	cut['audio_group'] = AUDIO_TEMPLATE.format(**cut)
-##		except:
-##			pass
-	#if rvio or ('_entity' in cut and '_version' in cut):
-	#	cut.update({'metadata': '', 'hud_bottom_left':'', 'hud_bottom_right':''})
 	if not rvio and not cut.get('entity_type')=='Playlistentry':
 		_do_hud(cut, options)
 	else:
