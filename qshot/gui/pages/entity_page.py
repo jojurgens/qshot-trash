@@ -902,11 +902,12 @@ class EntityPage(object):
 	@qshot.catch_errors
 	def _initialLoad(self, force=False):
 		"""Called by _after_page_selected() and by MainWindow._afterShow()"""
+		# FixMe 2019-11-06: auto_load and show_all_when_no_filters arguments are confusing. Which does what?
 		if self.config_page['auto_load']  == -1:
 			self._loadlog.debug('EntityPage._initialLoad - already loaded; abort')
 		else:
 			self._loadlog.debug('EntityPage._initialLoad')
-			if force or self.config_page['auto_load'] is True:
+			if force or self.config_page['auto_load']:
 				self.loadManager.gigaLoad(None, caller='_initialLoad>')
 				self.config_page['auto_load'] = -1
 			elif self.sidebar and self.sidebar.hasFilters():

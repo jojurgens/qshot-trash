@@ -46,6 +46,7 @@ class Page(entity_page.EntityPage):
 	        'has_sidebar': True,
 	        #hideSidePanelFuckYouVeryMuch': True,
 	        'auto_load': True,
+	        'show_all_when_no_filters': True
 	    },
 	    'classes': {
 	        'GridContextMenuX': computer_menu.ViewContextMenu,
