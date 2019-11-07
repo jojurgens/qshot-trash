@@ -318,7 +318,7 @@ def _exclude_existing(entity, files):
 		relation_column = getattr(AF, entity['entity_type'].lower()+'_id')
 	assetfiles = AF.find(relation_column==entity['id'],
 	                     AF.link_type==entity['entity_type'],
-	                     retired = False)
+	                     include_retired = False)
 
 	assetfiles = dict(((af.code.lower(), str(af.file_modified)), af)\
 	                  for af in assetfiles)

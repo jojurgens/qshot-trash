@@ -473,14 +473,14 @@ QMenu::indicator {
 				self.logoButton.show()
 
 		self.projectMenu.setProject(project, blockSignals=True)
-		self.logoButton.setIconSize(QtCore.QSize(60, 60))
+		#self.logoButton.setIconSize(QtCore.QSize(60, 60))
 
 		import qshot.api.project as api_project
 		icon = api_project.get_project_icon(project['code'])
 		if icon:
 			self.logoButton.setIcon(icon.QIcon)
-			if project['code'] in ('kutoppen', 'kutoppen2', 'reven'):
-				self.logoButton.setIconSize(QtCore.QSize(60, 50))
+			#if project['code'] in ('kutoppen', 'kutoppen2', 'reven'):
+			self.logoButton.setIconSize(QtCore.QSize(60, 50))
 		else:
 			self.logoButton.setIcon(qicons.qvisten.qvisten_logo_black.getQIcon())
 

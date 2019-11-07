@@ -30,11 +30,11 @@ def main():
 				            '%s %s: ? > ?' % (code, k))
 				setattr(db_cmp, k, spice_cmp[k])
 
-		if spice_cmp['current_user']:
-			print('primary_owner_name =',  spice_cmp['current_user'].replace('QVISTEN\\',''))
-			db_cmp.primary_owner_name = spice_cmp['current_user'].replace('QVISTEN\\','')
-		else:
-			db_cmp.primary_owner_name = 'None'
+		#if spice_cmp['current_user']:
+		#	#print('primary_owner_name =',  spice_cmp['current_user'].replace('QVISTEN\\',''))
+		#	db_cmp.last_login = spice_cmp['current_user'].replace('QVISTEN\\','')
+		#else:
+		#	db_cmp.last_login = 'None'
 
 		db_cmp.spiceworks_id = spice_cmp.id
 		#if code in PRODUCTION_MACHINES:
