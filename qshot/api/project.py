@@ -128,6 +128,10 @@ def get_project_icon(projectname):
 		return qicons.qvisten.kutoppen
 	elif 'reven' in projectname:
 		return qicons.qvisten.reven
+	else:
+		iconpath =  qshot.Path(qshot.STORAGE, 'misc/project_icons/%s.png' % projectname)
+		if iconpath.exists():
+			return qicons.Icon(iconpath)
 
 
 def create_default_project():
