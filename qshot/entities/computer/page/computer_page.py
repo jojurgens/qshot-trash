@@ -16,6 +16,7 @@ import qshot.core
 from qshot.qt import QtGui,QtCore,Qt
 from qshot.config import default_projects
 import qshot.qt.spyder.icon_manager as ima
+import qshot.entities.computer.page.form.computer_form as form
 
 
 if __name__=='__main__':
@@ -44,9 +45,14 @@ class Page(entity_page.EntityPage):
 	_config_overrides = {
 	    'pageConfig2017': {
 	        'has_sidebar': True,
-	        #hideSidePanelFuckYouVeryMuch': True,
-	        'auto_load': True,
 	        'show_all_when_no_filters': True
+	        'side_tabs': [
+	            ('Form', {'class': form.Form,
+	                      'trf_pageType': 'Computer',
+	                      'trf_hello': '12qdqde',
+	                      'code': 'computer',
+	                      'name': 'Machine Info',
+	                      'icon': 'shotgun.User'})]
 	    },
 	    'classes': {
 	        'GridContextMenuX': computer_menu.ViewContextMenu,

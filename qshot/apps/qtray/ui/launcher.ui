@@ -1349,7 +1349,7 @@ QPushButton::pressed {
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../icons/logos/maya_beta.png</normaloff>../../../../icons/logos/maya_beta.png</iconset>
+               <normaloff>../../../../icons/logos/maya.png</normaloff>../../../../icons/logos/maya.png</iconset>
              </property>
              <property name="iconSize">
               <size>
@@ -1378,7 +1378,7 @@ QPushButton::pressed {
  }</string>
              </property>
              <property name="text">
-              <string>Maya New</string>
+              <string>Maya</string>
              </property>
              <property name="flat">
               <bool>true</bool>
@@ -1653,7 +1653,7 @@ QPushButton::pressed {
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../icons/logos/maya.png</normaloff>../../../../icons/logos/maya.png</iconset>
+               <normaloff>../../../../icons/logos/maya_grey.png</normaloff>../../../../icons/logos/maya_grey.png</iconset>
              </property>
              <property name="iconSize">
               <size>
