@@ -11,8 +11,9 @@ if 'qshot-dev' not in __file__:
 import qshot
 from qshot import Path
 from qshot.sql.model import Asset, Shot, Task, TABLES
+from qshot.sql.schema import SCHEMA
 import qshot.sql.helpers as sqh
-ASSERTS = qshot.DEV
+ASSERTS = False
 
 DEFAULT_SAVEDIR = r'c:\qvisten_pipeline\qshot_dump'
 DEFAULT_FILENAME = '%s_%s'
@@ -22,6 +23,10 @@ DEFAULT_FILENAME = '%s_%s'
 
 class TaskExporter(object):
 	_writer_classes = {} # Important! The writer classes must be added a the end of this script!
+
+	# The following list provides mapping between database column names,
+	# gui friendly names and the specific names currently used in Microsoft Project.
+	# When exporting to Google Sheets/Excel, the `Pretty` names should probably be fine
 	_columns = [
         # tasktype  qshot              Pretty                # OmniPlan        Ms Project
         ('all',     'link_id'          , 'Entity id'      ,  'entity id'     , 'qs Entity id'       ),
@@ -57,9 +62,9 @@ class TaskExporter(object):
 	_columns = [dict(zip(('tasktype', 'qshot', 'pretty', 'omniplan', 'msproject'), x))
                 for x in _columns]
 
-	def __init__(self, link_type, projectname, limit=None, entity_ids=None):
-		self.link_type, self.projectname, self.limit, self.entity_ids \
-            = (link_type, projectname, limit, entity_ids)
+	def __init__(self, link_type, projectname, entity_ids=None, decimal_point='.'):
+		self.link_type, self.projectname, self.entity_ids \
+            = (link_type, projectname, entity_ids)
 		#if self.link_type=='Asset':
 		#	self.columns = self._columns
 		#else:
@@ -67,25 +72,27 @@ class TaskExporter(object):
 		#	self.columns.pop(self.columns.index(('asset_type', 'Asset type', 'qs Asset type')))
 
 		self.rows = None
+		self._query, self.tasks, self.entities = None, None, {}
 		self._writers = {}
+		self._decimal_point = decimal_point
 
-	def fetch(self, **filters):
+	def fetch(self, limit=None, offset=None, **filters):
 		#sqh.replace_sessions()
-		records, tasks = [], []
+		entities, tasks = [], []
 		link_type = self.link_type
 
 		table = TABLES[link_type]
 		query = table.query(joinedload=['tasks'], precommit=True)\
                      .filter(table.projectname==self.projectname)
-		if self.limit:
-			query = query.limit(self.limit)
+		if limit:
+			query = query.limit(limit)
 		if filters:
 			query = query.filter(**filters)
 		if self.entity_ids:
 			query = query.filter(table.id.in_(self.entity_ids))
 
 		##import qshot.sql.helpers as sqh; sqh.print_query(query)
-		records = query.all()
+		entities = query.all()
 
 		# Fetch tasks, since we need to eagerload users. Maybe that can be done
 		# when eagerloading tasks on Shot/Asset?
@@ -98,42 +105,176 @@ class TaskExporter(object):
 			t.ENTITY = getattr(t, self.link_type.lower())
 			t.ENTITY_ID = getattr(t, self.link_type.lower()+'_id')
 
-		if ASSERTS and not self.limit: # just chekin'
-			tasks2 = [rec for rec in records
-                      for t in rec.tasks if not t.retired]
+		if ASSERTS and not limit: # just chekin'
+			tasks2 = [entity for entity in entities
+                      for t in entity.tasks if not t.retired]
 
 			tasks3 = []
-			for rec in records:
-				tasks3.extend([t for t in rec.tasks if not t.retired])
+			for entity in entities:
+				tasks3.extend([t for t in entity.tasks if not t.retired])
 			if not len(tasks) == len(tasks2) == len(tasks3):
 				raise Exception('%i %s %s' % (len(tasks), len(tasks2), len(tasks3)))
 
-		self.table, self.query, self.records, self.tasks = (table, query, records, tasks)
+		if ASSERTS:
+			sq_table, sq_query, sq_records, sq_tasks = \
+			    self._fetch_sqlalchemy(**filters)
+
+			assert sq_table is table
+			assert str(sq_query) == str(query)
+			assert len(sq_records) == len(entities)
+			assert len(sq_tasks) == len(tasks)
+
+		self.query, self.tasks = (query, tasks)
+		self.entities[link_type] = entities
+		return self
+
+	def _fetch_sqlalchemy(self, limit=None, offset=None, **filters):
+		#sqh.replace_sessions()
+		entities, tasks = [], []
+		link_type = self.link_type
+
+		table = TABLES[link_type]
+		query = table.query(joinedload=['tasks'], precommit=True)\
+                     .filter(table.projectname==self.projectname)
+		if filters:
+			# Add filters to the query. Make sure you cast the result to a new
+			# object (or replace the existing query instance) - the original one
+			# remains unchanged
+			query = query.filter(**filters)
+		if limit:
+			query = query.limit(limit)
+
+		##if IGNORE_STEPS:
+		## IGNORE_STEPS = ('mockup', 'sculpt', 'editorial', 'animatic')
+		##	# We have a few task steps that the production managers arent't
+		##	# interested in. Should probably make a config for that somewhere
+		##	query.filter(Task.step.notin_(IGNORE_STEPS))
+
+		##if self.entity_ids:
+		##	# Note the difference between `filter_by()` above, which takes normal
+		##	# keyword arguments, and `filter()` here, which takes SqlAlchemy
+		##	# expressions as positional arguments. We need to use the latter when
+		##	# we want to construct more complex causes, such as `foo IN [1, 2, 3]`
+		##	column = getattr(Task, self.link_type+'_id')
+		##	query = query.filter(table.id.in_(self.entity_ids))
+
+		##import qshot.sql.helpers as sqh; sqh.print_query(query)
+		entities = query.all()
+
+		# Fetch tasks, since we need to eagerload users. Maybe that can be done
+		# when eagerloading tasks on Shot/Asset?
+		# Node.children.property.strategy.join_depth or something like that
+		taskquery = Task.query(joinedload=['users', link_type.lower()], precommit=False)\
+                        .filter(Task.link_type==link_type,
+                                Task.projectname==self.projectname)
+		tasks = taskquery.all()
+		for t in tasks:
+			t.ENTITY = getattr(t, self.link_type.lower())
+			t.ENTITY_ID = getattr(t, self.link_type.lower()+'_id')
+
+		if ASSERTS and not limit: # just chekin'
+			tasks2 = [entity for entity in entities
+                      for t in entity.tasks if not t.retired]
+
+			tasks3 = []
+			for entity in entities:
+				tasks3.extend([t for t in entity.tasks if not t.retired])
+			if not len(tasks) == len(tasks2) == len(tasks3):
+				raise Exception('%i %s %s' % (len(tasks), len(tasks2), len(tasks3)))
+
+		return (table, query, entities, tasks)
 		#return self
 
-	def extract_data(self, **filters):
+	def _fetch_api(self, **kwargs):
+		"""
+		Pretty much the same as ``fetch()``, but uses Qshot's api rather than
+		SqlAlchemy. ``limit`` and ``offset`` arguments not supported.
+		"""
+		raise NotImplementedError('This only works in entity-refactor branch')
+		LOG.debug('')
+		from qshot.api import find
+		filters = [['projectname', 'is', self.projectname],
+		           ['link_type', 'is', self.link_type]]
+
+		for k, v in kwargs.items():
+			filters.append([k, 'is', v])
+
+		if self.entity_ids:
+			filters.append(['asset_id', 'is_not', self.entity_ids])
+
+		if IGNORE_STEPS:
+			filters.append(['step', 'is_not', IGNORE_STEPS])
+
+		tasks = find('Task', filters, include_retired=True)
+
+		# `joinedload` argument not implemented yet, but this achieves the same:
+		tasks.users
+		tasks.assets
+		return tasks
+
+	def extract_data(self, tasks=None, **filters):
+		if tasks is None:
+			if not self.tasks:
+				self.fetch(**filters)
+			tasks = self.tasks
+
 		self.fetch(**filters)
 		rows = []
 		column_names = [x['qshot'] for x in self._columns]
+		schema = SCHEMA['Task']
 
-		for t in sorted(self.tasks, key=lambda t: t.code.lower()):#[:22]:
+		for t in sorted(tasks, key=lambda t: t.code.lower()):#[:22]:
 			if t.status=='omt' or t.step in ('mockup','sculpt'):
+				# Not quite sure how to handle omitted tasks. An omitted task is
+				# not meant to be worked on, and by default, the production
+				# managers prefer to leave them out of any Google/Excel sheets -
+				# so if the task doesn't exist in the sheet, don't create it.
+				# However, there are lots of cases where the task does exist in
+				# the sheet with a different status, as it has just been set to
+				# Omit in Qshot. In those cases the task needs to be changed in
+				# the sheet as well, so we do need to include them
 				continue
 
 			data = {}
-			for c in ['id', 'step', 'status', 'code', 'bid_days', 'days_adjust',
+			for col in ['id', 'step', 'status', 'code', 'bid_days', 'days_adjust',
                       'worked', 'remaining']:
-				v = t[c]
+				v = t[col]
 				if v is None:
-					if c in ('bid_days','days_adjust','worked','remaining',):
+					# Set default values on columns that are NULL in the database.
+					# Perhaps we should set int/float columns to empty strings
+					# in the sheet to '' as well - empty columns are easier on
+					# the eye than lots and lots of cells with value 10
+					if col in ('bid_days','days_adjust','worked','remaining',):
 						v = 0
 					else:
 						v = ''
-				elif c in ('bid_days','days_adjust','worked','remaining',):
-					v = str(v).replace('.',',')
-				data[c] = v
+
+					if schema[col]['type'] in ('Integer', 'Float'):
+						assert v == 0
+					else:
+						assert v == ''
+
+				elif col in ('bid_days','days_adjust','worked','remaining',):
+					# Eehhrrm, MsProject at least needs floats to have ',' as
+					# decimal points when parsing a csv. Probably Excel as
+					# well - no idea about how this works with Google apis.
+					# Leave a comment in this spot when you've figured it out!
+					# Benjamin says: Google requires ".", but we do it in export_gspread.
+					# Refactor required for a sane fix (putting formatting into the writers)
+					if self._decimal_point == ',':
+						v = str(v).replace('.',',')
+				data[col] = v
 
 			if t.users:
+				# There's quite a bunch of ways that names are stored in the
+				# database. `shortname` is what the users see in Qshot, but
+				# usually the most correct one is `ms_project_name`, which matches
+				# the full user name in Active Directory. I don't really remember,
+				# so feel free to ask
+				#
+				# While Task.users <-> User.tasks is an m2m relationship, we only
+				# support one user assigned to each task on shots and assets,
+				# so using the first member of the list is completely safe here
 				data['assignee'] = t.users[0].shortname # t.users[0].ms_project_name or
 				data['assignee_id'] = t.users[0].id
 			else:
@@ -143,6 +284,8 @@ class TaskExporter(object):
 			if self.link_type=='Asset':
 				data['asset_type'] = t.asset.type  # shots not implemented here yet
 			else:
+				# shots/sequences not implemented here yet
+				LKGLIGKHGKHGLHGKHGKHGKHGKHG(KKJKJKJKJKJKKJK='(*(*(*(*(*')
 				data['asset_type'] = 's'
 
 			data['link_id'] = t.ENTITY_ID  # shots not implemented here yet
@@ -370,12 +513,13 @@ class OmniPlanWriter(CsvWriter):
 
 	def _build(self):
 		column_labels  = self._omniplan_columns['Asset']
-		column_names  = [col['qshot'] for col in self.columns
-                         if col['omniplan'] in self._omniplan_columns['Asset']]
-
+		column_configs = dict((col['omniplan'], col) for col in self.columns)
+		column_codes  = [column_configs[ombi_name]['qshot'] for ombi_name in column_labels]
+		##for i, c in enumerate(column_labels):
+		##    print('%s\t%s' % (c, column_codes[i]))
 		self.raw_data = [column_labels]
 		for row in self.rows:
-			csvrow = [row[c] for c in column_names]
+			csvrow = [row[c] for c in column_codes]
 			self.raw_data.append(csvrow)
 		lines = [map(unicode, row) for row in self.raw_data]
 		self.data = '\n'.join([self.separator.join(line) for line in lines])
@@ -393,7 +537,7 @@ for w in (ExcelWriter, TableWriter, CsvWriter, OmniPlanWriter):
 
 
 if __name__=="__main__":
-	dump = TaskExporter('Asset', 'kutoppen')
+	dump = TaskExporter('Asset', 'kutoppen2')
 
 	for writerfunc in (dump.omniplan, dump.csv, dump.table, dump.excel):
 		print('\n\n{0}\n{1}\n{0}'.format('*'*300, writerfunc.__name__))
