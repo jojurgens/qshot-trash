@@ -155,12 +155,12 @@ def save_assets(self, widget, asset_type, value):
 		                          QtGui.QMessageBox.Ok)
 		return
 	assets = [tag for wdg in self.form.widgets().values()
-	          if isinstance(wdg, tagEditor2.Editor2)
+	          if isinstance(wdg, tagEditor2.Editor2) and wdg.objectName() != 'f_tagstr'
 	          for tag in wdg.tags()]
 
 	assets2 = []
 	for wdg in [w for w in self.form.widgets().values()
-	            if isinstance(w, tagEditor2.Editor2)]:
+	            if isinstance(w, tagEditor2.Editor2) and w.objectName() != 'f_tagstr']:
 		assets2.extend(wdg.tags())
 	assert assets == assets2
 	asset_type = asset_type.replace('asset_','').capitalize()
