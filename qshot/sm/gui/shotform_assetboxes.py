@@ -19,8 +19,9 @@ LOG = loggers.getLogger(loggers.getLogName(__file__))
 
 def loadAssetBoxes(self, assets):
 	LOG.debug(','.join([x['code'] for x in assets]))
+	from shotform import NEW_SABEL_UI
 	app = getattr(self, 'app18', getattr(self, 'APP', None))
-	if app.page().project['code'] in ('sabeltann', 'qshot_test_project', 'knutsen2', 'reven'):
+	if app.page().project['code'] in NEW_SABEL_UI:
 		assets_by_type = dict((x,[]) for x in ('char','prop','set',
 		                                       'setdress','vfx','vehicle'))
 		for ass in assets:

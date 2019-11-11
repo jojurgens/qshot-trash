@@ -407,7 +407,7 @@ class Details(QtGui.QWidget):
 ##			controlKeyDown = False
 		if not force:
 ##			if controlKeyDown:
-##				print 'CONTROL KEY IS DOWN; ABORT, YOU WHORE'
+##				print 'CONTROL KEY IS DOWN; ABORT'
 			if self.current_entity and self.current_entity['id'] == entity['id']:
 				return
 ##				# Angel's ShotGroup bug:
@@ -746,6 +746,17 @@ class _FormBase(object):
 				self.set_widget_value(name, widget, sourcedata)
 
 		shotform_assetboxes.loadAssetBoxes(self, sourcedata[0].get(qshot.RELX+'assets',[]))
+
+		if hasattr(self.gui, 'f_tagstr'):
+			#tags = qshot.constants.TAG_SEPARATOR.join(assets_by_type[asstype])
+			#widget = getattr(self.gui, 'f_asset_'+asstype)
+			#assets = assets_by_type.get(asstype)
+			if sourcedata[0]['tagstr']:
+				self.gui.f_tagstr.setValue(sourcedata[0]['tagstr'])
+				self.gui.f_tagstr._defaultValue = sourcedata[0]['tagstr']
+			else:
+				self.gui.f_tagstr.clear()
+				self.gui.f_tagstr._defaultValue = ''
 
 		if self.app18.preferences2018.playPrefs['quicktime']['auto_load']:
 			self.daddy.showWebView(sourcedata)
