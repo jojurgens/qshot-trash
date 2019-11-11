@@ -214,8 +214,8 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 	def on_sysTray_activated(self, activationReason):
 		LOG.debug(str(activationReason))
 		# click: 3, doubleClick: 2, rightClick: 1
-		##if activationReason in (2, 3):
-		self.loadLauncher()
+		if activationReason in (2, 3):
+			self.loadLauncher()
 		##elif activationReason==2:
 		##	rv(False)
 
