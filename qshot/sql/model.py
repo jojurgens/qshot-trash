@@ -288,6 +288,9 @@ class Candidate(_b.EntityBase, DeclarativeBase,
 class Asset(_b.EntityBase, DeclarativeBase,
             _b.ProjectLink_mixin,
             _b.Thumbnail_mixin):
+	# ALTER TABLE `qshot4`.`asset` DROP COLUMN `set_reuse`, DROP COLUMN `track_shots`, DROP COLUMN `__parents`,
+	# DROP COLUMN `__path_thumbnail`,  DROP COLUMN `__path_thumbnail_source`, DROP COLUMN `__sub_assets`, DROP COLUMN `__path_master`;
+
 	__tablename__ =  cap('Asset')
 	_force_project = True
 
@@ -312,9 +315,9 @@ class Asset(_b.EntityBase, DeclarativeBase,
 	url            = sq.Column(sq.String(256),
 		                       doc=('Link to web page.')) # defer
 	_path_meta     = sq.Column(sq.VARCHAR(666), doc='Decrepating')
-	animatable     = sq.Column(sq.String(256), default=False)
-	priority    = sq.Column(sq.Integer, default=50)
+	#animatable     = sq.Column(sq.String(256), default=False)
 
+	priority       = sq.Column(sq.Integer, default=50)
 	@property
 	def path_meta(self):
 		if self._path_meta:

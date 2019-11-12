@@ -195,15 +195,15 @@ class AssetInfo(object):
 			self.subtypes = [x['subtype'] for x in result if x['subtype']]
 		return self.subtypes
 
-	def get_techniques(self, refresh=False): # unittest 237239
-		"""Returns list of values that have been set in the Asset.techniques column
-		on all projects."""
-		if not self._techniques or refresh:
-			tm = time.time()
-			result = db.execute(('SELECT technique FROM asset '
-			                      'WHERE technique IS NOT NULL AND technique!="" '
-			                      'GROUP BY technique ORDER BY technique'),
-			                     query_name = 'q::AssetInfo.get_techniques')
-			self._techniques = [x['technique'] for x in result]
-			#print 'AssetInfo - get_techniques', round(time.time()-tm, 3)
-		return self._techniques
+	##def get_techniques(self, refresh=False): # unittest 237239
+	##	"""Returns list of values that have been set in the Asset.techniques column
+	##	on all projects."""
+	##	if not self._techniques or refresh:
+	##		tm = time.time()
+	##		result = db.execute(('SELECT technique FROM asset '
+	##		                      'WHERE technique IS NOT NULL AND technique!="" '
+	##		                      'GROUP BY technique ORDER BY technique'),
+	##		                     query_name = 'q::AssetInfo.get_techniques')
+	##		self._techniques = [x['technique'] for x in result]
+	##		#print 'AssetInfo - get_techniques', round(time.time()-tm, 3)
+	##	return self._techniques

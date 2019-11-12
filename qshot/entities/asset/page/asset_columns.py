@@ -27,8 +27,8 @@ def getAssetInfo(what, project_id, refresh=False):
 		return assinfo.get_types(project_id, refresh=refresh)
 	if what=='subtype':
 		return assinfo.get_subtypes(project_id=project_id, refresh=refresh)
-	if what=='technique':
-		return assinfo.get_techniques()
+	##if what=='technique':
+	##	return assinfo.get_techniques()
 
 def _refreshSidebar_and_invalidateCache(what, project_id, view, value):
 	types = getAssetInfo(what, project_id, refresh=True)
@@ -94,7 +94,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		       }
 		    },
 			('description',   '',           'str',      True,  {'hidden': not SM}),
-			('animatable',    '',           'str',      True,  {'hidden': not SM, 'private': not SM}),
+			#('animatable',    '',           'str',      True,  {'hidden': not SM, 'private': not SM}),
 
 		    tagEditor2.TagColumn(),
 
@@ -102,17 +102,18 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('screen_time',    SEQ_SHOT_STR+' Length',       'float',  True,  {'hidden': True,  'private': not SHOW_SHOTCOUNT, 'dataSetter': self.dataSetter_screenTime}),
 			('shotcount',      SEQ_SHOT_STR+' Count',        'int',    True,  {'hidden': True,  'private': not SHOW_SHOTCOUNT}),
 
-		    {'code': 'technique', 'editable': True, 'hidden': True,
-		     'cellDelegateClass': qgrid_delegates.CompleterDelegate,
-		     'cellDelegateArgs': {
-		         #'listGetter': get_techniques,
-		         'listGetter': lambda *x: getAssetInfo('technique', self.project['id']),
-		         'allow_custom': True,
-		         'whatsThisThing': 'Asset Technique',
-		         'after_delegate_setvalue': lambda *x: self._stuffChanged('technique', *x),
-		         'listWidth': 300
-		        },
-		    }]
+		    ##{'code': 'technique', 'editable': True, 'hidden': True,
+		    ## 'cellDelegateClass': qgrid_delegates.CompleterDelegate,
+		    ## 'cellDelegateArgs': {
+		    ##     #'listGetter': get_techniques,
+		    ##     'listGetter': lambda *x: getAssetInfo('technique', self.project['id']),
+		    ##     'allow_custom': True,
+		    ##     'whatsThisThing': 'Asset Technique',
+		    ##     'after_delegate_setvalue': lambda *x: self._stuffChanged('technique', *x),
+		    ##     'listWidth': 300
+		    ##    },
+		    ##}
+		]
 
 		if PROPTS:
 			index = columns.index(statusColumn)
