@@ -123,22 +123,32 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			columns.insert(index+1, (c.CUSTCOL_HANDS, 'Hands off', 'bool', True,  {}))
 
 		columns.extend([
-		    path_columns.AssetPathColumn(code = 'path_ref',
-		                                 nicename = 'Master File',
-		                                 html = True,
-		                                 cellContextMenu = path_columns.AssetPathMenu,
-		                                 hidden = PROPTS),
 		    path_columns.AssetPathColumn(code = 'path_root',
 		                                 nicename = 'Root Folder',
 		                                 html = True,
 		                                 cellContextMenu = path_columns.AssetPathMenu,
-		                                 hidden = PROPTS),
+		                                 hidden = PROPTS,
+		                                 columnGroup = 'Files'),
+		    path_columns.AssetPathColumn(code = 'path_ref',
+		                                 nicename = 'Master File',
+		                                 html = True,
+		                                 cellContextMenu = path_columns.AssetPathMenu,
+		                                 hidden = PROPTS,
+		                                 columnGroup = 'Files'),
 
 			('_path_meta',      'Path Metadata', 'str',    True,  {'wordwrap': True,
 		                                                           'html':True,
 		                                                           'hidden': True,
-		                                                           'includeInExport': False
+		                                                           'includeInExport': False,
+		                                                           'columnGroup': 'Files'
 		                                                           }),
+
+
+			('root_exists',   'AssetDir Exists',       'int',  True,  {'hidden': True, 'columnGroup': 'Files'}),
+			('root_default',  'AssetDir Default',      'int',  True,  {'hidden': True, 'columnGroup': 'Files'}),
+			('rig_exists',        'Rig Exists',            'int',  True,  {'hidden': True, 'columnGroup': 'Files'}),
+			('rig_default',       'Rig Default',           'int',  True,  {'hidden': True, 'columnGroup': 'Files'}),
+
 			('url',           'Web Page',    'str',        True,  {'wordwrap': True,
 		                                                           'html':True,
 		                                                           'hidden':True}),

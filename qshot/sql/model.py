@@ -318,6 +318,11 @@ class Asset(_b.EntityBase, DeclarativeBase,
 	#animatable     = sq.Column(sq.String(256), default=False)
 
 	priority       = sq.Column(sq.Integer, default=50)
+	root_exists    = sq.Column(sq.Integer, default=-1, nullable=False)
+	root_default   = sq.Column(sq.Integer, default=-1, nullable=False)
+	rig_exists     = sq.Column(sq.Integer, default=-1, nullable=False)
+	rig_default    = sq.Column(sq.Integer, default=-1, nullable=False)
+
 	@property
 	def path_meta(self):
 		if self._path_meta:

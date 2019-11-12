@@ -509,51 +509,67 @@ def note_set_thumbnail(notes=None,
 		raise MaintenanceError('note_set_thumbnail')
 
 
-def __cleanup_files(projectname, commit=True, events=False):
+def cleanup_assetpaths(projectname, assetnames=None, overwrite=True, commit=True, events=False):
 	qshot.sql.events.NO_EVENTS2 = not events
 
-	assets = m.Asset.find(m.Asset.projectname==projectname,
-		                  order_by=[m.Asset.type, m.Asset.code])
-	ass_by_code = dict((a.code, a) for a in assets)
+	query = (m.Asset.query().filter(m.Asset.projectname==projectname)
+		                     .order_by(m.Asset.type, m.Asset.code))
+	if isinstance(assetnames, basestring):
+		query = query.filter(m.Asset.code==assetnames)
+	elif isinstance(assetnames, (list, tuple)):
+		query = query.filter(m.Asset.in_(assetnames))
+	assets = query.all()
+
 	MISS = []
 	PATHS = []
 
 	for ass in assets:
 		assname = ass.code
-		if assname.endswith('_props'):
+		if assname.endswith('_props') or ass.type=='2d_anim':
 			continue
 
 		# get template path
-		dr = assetdir('sabeltann', 'langemann', 'rig', db=False)
-		default_root = ass.ppaths().root
-		default_ref  = ass.ppaths().ref
+		import qshot.projectpaths.assetpath as ap
+		assetdir = ap.assetdir(projectname, ass)
 
-		meta = ass.path_meta
+		#dr = assetdir('sabeltann', 'langemann', 'rig', db=False)
+		default_root = assetdir
+		default_ref  = assetdir.rig.published#.replace(default_root+'/', '')
+		meta = ass.path_meta or {'ref_exists': None, 'root_exists': None}
 
-		if not ass.path_root and default_root and default_root.exists():
+		if not ass.path_root:
 			ass.path_root = default_root
-			#prinxt 'DEFAULT ROOT', ass.path_root
-			meta['root_exists'] = True
-		elif ass.path_root:
-			ass.path_root = ass.path_root.replace('\\','/')
-			meta['root_exists'] = Path(ass.path_root).exists()
+		meta['root_exists'] = Path(ass.path_root).exists()
 
-		if ass.path_root and ass.path_ref:
+		if ass.path_ref and not overwrite:
 			ass.path_ref = ass.path_ref.replace('\\','/')
-			ass.path_ref = ass.path_ref.replace(ass.path_root+'/', '')
-			ass.path_ref = ass.path_ref.replace(ass.path_root, '')
+			if ass.path_ref.startswith('/'):
+				ass.path_ref = ass.path_root[1:]
+		else:
+			ass.path_ref = 'rig/' + default_ref.name #split('/rig/')[1]replace(default_root+'/', '')
+		meta['ref_exists'] = Path(ass.path_root, ass.path_ref).exists()
+		if not meta['ref_exists'] and ass.type.lower()=='vfx':
+			ass.path_ref = ''
 
-		if not ass.path_ref and default_ref and Path(ass.path_root, default_ref).exists():
-			ass.path_ref = default_ref
-			meta['ref_exists'] = True
-		elif ass.path_ref:
-			meta['ref_exists'] = Path(ass.path_root, ass.path_ref).exists()
+		# fix slashes
+		ass.path_root = ass.path_root.replace('\\','/')
+		if ass.path_root.endswith('/'):
+			ass.path_root = ass.path_root[:-1]
+
+		#ass.path_ref = ass.path_ref.replace('\\','/')
+		#if ass.path_ref.startswith('/'):
+		#	ass.path_ref = ass.path_root[1:]
 
 		ass._path_meta = str(meta)
+		print(('\n{asset[code]}\n'
+		       '{meta[root_exists]}: {asset[path_root]}\n'
+		       '{meta[ref_exists]}: {asset[path_ref]}\n').format(asset=ass.__dict__, meta=meta))
 
+	ass_by_code = dict((a.code, a) for a in assets)
 	for ass in assets:
 		isinstance(ass, m.Asset)
 		if ass.code.endswith('_props'):
+			# Not sure which movie this is a fix for
 			daddy = ass.code.replace('_props', '')
 			daddy = ass_by_code[daddy]
 			daddy_root = daddy.ppaths().root
@@ -859,4 +875,8 @@ def _commit():
 
 
 if __name__=='__main__':
-	find_dupe_tasks()
+	cleanup_assetpaths('kutoppen2')
+	cleanup_assetpaths('sabeltann', overwrite=True)#, assetnames='clothSails')
+	cleanup_assetpaths('knutsen2', overwrite=True)
+	cleanup_assetpaths('reven', overwrite=True)
+	cleanup_assetpaths('knerten5', overwrite=True)
