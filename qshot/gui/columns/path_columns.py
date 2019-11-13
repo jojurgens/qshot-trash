@@ -22,16 +22,12 @@ class PathContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction('Search/replace paths', self.searchReplacePaths)
 
 	def openFolder(self):
-		from qshot.projectpaths.resolve_path import expand_basepath
-		key = self.first.kolumnConfig.code
 		entities = self.selectedEntities()
-		project_root = entities[0]['project']['path_root']
-
 		paths = []
 		files = []
 		missing = []
 		for x in self.selectedEntities():
-			p = Path(expand_basepath(project_root, x[key]))
+			p = self.expandPath(x)
 			if p.exists():
 				if p.isfile():
 					files.append(p)
@@ -53,6 +49,14 @@ class PathContextMenu(qshot.gui.menus.ViewContextMenu):
 			QtGui.QMessageBox.warning(self, 'Missing Files',
 			                          'Could not find %s' % ', '.join(missing),
 			                          QtGui.QMessageBox.Ok)
+
+	def expandPath(self, entity):
+		from qshot.projectpaths.resolve_path import expand_basepath
+		project_root = entity['project']['path_root']
+		key = self.first.kolumnConfig.code
+		path = expand_basepath(project_root, entity[key])
+		return Path(path)
+
 
 class PathColumn(qgrid_columns.Column):
 	_defaults = {
@@ -119,3 +123,9 @@ class AssetPathMenu(PathContextMenu):
 		super(AssetPathMenu, self).add_items()
 		#self.__debug('')
 		data = self.first.sourcedata
+
+
+class AssetPathMenu2(PathContextMenu):
+	def expandPath(self, entity):
+		path = resolve_asset_db_path(entity)
+		return Path(path)

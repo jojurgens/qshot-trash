@@ -2,9 +2,38 @@
 # been written over a period of 4 or 5 years. We're moving all the code
 # into a couple of modules, then we'll clean it all up in time for Qshot 4
 
+import os
 from qshot import Path
 import qshot.api.db as db
 import qshot.projectpaths.assetpath2 as assetpath2
+
+
+
+def resolve_asset_db_path(asset, assetdir_only=False):
+	# This only uses path info stored on asset
+	# todo: Misc overriding project root location though env vars
+	projectdir = asset['project']['path_root'].replace('\\', '/')
+	root =  asset['path_root'].replace('\\', '/')
+	rig =  asset['path_ref'].replace('\\', '/')
+	if not root.startswith(projectdir) and ':' not in root:
+		root = projectdir + '/' + root
+
+	path = ''
+	if assetdir_only:
+		path = root
+	else:
+		if ':' in rig:
+			# Avoid silliness when both root and rig are complete filepaths. If so, rig wins
+			root = ''
+		if root and rig:
+			path = root + '/' + rig
+		elif root:
+			path = root
+		elif rig:
+			path = rig
+	if path:
+		path = os.path.normpath(path)
+	return path
 
 def get_asset_paths(entities, selected_task_step, default_devfile=False):
 	paths = {}
