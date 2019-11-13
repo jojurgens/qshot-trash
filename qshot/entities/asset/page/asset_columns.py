@@ -45,7 +45,7 @@ def afterTagsChanged(view, value):
 
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):
-	_insert_tasks_after_column = 'path_root'
+	_insert_tasks_after_column = 'shotcount'
 
 	def _stuffChanged(self, what, view, value):
 		_refreshSidebar_and_invalidateCache(what, self.project['id'], view, value)
@@ -123,35 +123,43 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			columns.insert(index+1, (c.CUSTCOL_HANDS, 'Hands off', 'bool', True,  {}))
 
 		columns.extend([
-		    path_columns.AssetPathColumn(code = 'path_root',
-		                                 nicename = 'Root Folder',
-		                                 html = True,
-		                                 cellContextMenu = path_columns.AssetPathMenu,
-		                                 hidden = PROPTS,
-		                                 columnGroup = 'Files'),
-		    path_columns.AssetPathColumn(code = 'path_ref',
-		                                 nicename = 'Master File',
-		                                 html = True,
-		                                 cellContextMenu = path_columns.AssetPathMenu,
-		                                 hidden = PROPTS,
-		                                 columnGroup = 'Files'),
-
-			('_path_meta',      'Path Metadata', 'str',    True,  {'wordwrap': True,
-		                                                           'html':True,
-		                                                           'hidden': True,
-		                                                           'includeInExport': False,
-		                                                           'columnGroup': 'Files'
-		                                                           }),
-
+		    ##path_columns.AssetPathColumn(code = 'path_root',
+		    ##                             nicename = 'Root Folder',
+		    ##                             html = True,
+		    ##                             cellContextMenu = path_columns.AssetPathMenu,
+		    ##                             hidden = PROPTS,
+		    ##                             columnGroup = 'Files'),
+		    ##path_columns.AssetPathColumn(code = 'path_ref',
+		    ##                             nicename = 'Master File',
+		    ##                             html = True,
+		    ##                             cellContextMenu = path_columns.AssetPathMenu,
+		    ##                             hidden = PROPTS,
+		    ##                             columnGroup = 'Files'),
+            ##
+			##('_path_meta',      'Path Metadata', 'str',    True,  {'wordwrap': True,
+		    ##                                                       'html':True,
+		    ##                                                       'hidden': True,
+		    ##                                                       'includeInExport': False,
+		    ##                                                       'columnGroup': 'Files'
+		    ##                                                       }),
+            ##
+		    path_columns.AssetPathColumn2(code = 'path',
+		                                  html = True,
+		                                  cellContextMenu = path_columns.AssetPathMenu2,
+		                                  hidden = PROPTS,
+		                                  editable = False,
+		                                  copyText = True,
+		                                  width = 200,
+		                                  columnGroup = 'Files'),
 
 			('root_exists',   'AssetDir Exists',       'int',  True,  {'hidden': True, 'columnGroup': 'Files'}),
-			('root_default',  'AssetDir Default',      'int',  True,  {'hidden': True, 'columnGroup': 'Files'}),
-			('rig_exists',        'Rig Exists',            'int',  True,  {'hidden': True, 'columnGroup': 'Files'}),
-			('rig_default',       'Rig Default',           'int',  True,  {'hidden': True, 'columnGroup': 'Files'}),
+			('root_default',  'AssetDir Default',      'int',  True,  {'hidden': True, 'private': not qshot.DEV, 'columnGroup': 'Files'}),
+			('rig_exists',    'Rig Exists',            'int',  True,  {'hidden': True, 'columnGroup': 'Files'}),
+			('rig_default',   'Rig Default',           'int',  True,  {'hidden': True, 'private': not qshot.DEV, 'columnGroup': 'Files'}),
 
-			('url',           'Web Page',    'str',        True,  {'wordwrap': True,
-		                                                           'html':True,
-		                                                           'hidden':True}),
+			('url',           '.',    'str',        True,  {'wordwrap': True,
+		                                                    'html':True,
+		                                                    'hidden':False}),
 			#('default_sort',  '',          'str',        False, {'wordwrap': True, 'hidden': not IS_DEV}),
 		])
 		return columns
