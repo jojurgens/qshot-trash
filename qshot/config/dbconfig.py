@@ -196,6 +196,15 @@ version_comp_output = \
 version_comp_output.__doc__ = """\
 Use output folder for comp"""
 
+# .............................................................................
+
+asset_show_shotcount = \
+    BooleanConfig(False, true=('elias', 'knutsen', 'odd', 'sabeltann',
+                               'kutoppen', 'kutoppen2', 'knutsen', 'knutsen2'))
+asset_show_shotcount.__doc__ = """\
+Do an extra db query to fetch shot counts etc"""
+# .............................................................................
+
 if __name__=='__main__':
 	from qshot.api.db import execute
 	execute('select * from shot where id=-1')
