@@ -54,7 +54,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		projectname, gridConfig = self.project['code'], self.gridConfig
 		SM = projectname in ('hakkebakke','solan3')
 		#SHOW_SHOTCOUNT = SM and not gridConfig.get('subtabNameHack')
-		SHOW_SHOTCOUNT = (projectname in ('elias','knutsen','odd','sabeltann') or SM)
+		SHOW_SHOTCOUNT = qshot.config.dbconfig.asset_show_shotcount.getbool(projectname)
 		SEQ_SHOT_STR = 'Seq' if projectname in ('elias','knutsen') else 'Shot'
 
 		PROPTS = self.gridConfig.get('ShotAssetPropertyPanel')
