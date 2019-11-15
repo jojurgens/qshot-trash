@@ -1,0 +1,2 @@
+C:\Windows\System32\Robocopy.exe \\storage01\pipeline\installers\Render_setup\QubeUI-beta  C:\qvisten_pipeline\programfiles\QubeUI-beta /MT:16 /E /DCOPY:T /xo /PURGE /R:0  /MT
+"C:\qvisten_pipeline\programfiles\QubeUI-beta\qubeui.exe"
