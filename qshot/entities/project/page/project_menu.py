@@ -10,7 +10,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		super(ViewContextMenu, self).add_items()
 
 		self.makeAction('Jump to Project',
-				        lambda x, kuk=self.first: self.signal_go_to_project.emit(kuk, True),
+				        lambda x, x=self.first: self.signal_go_to_project.emit(x, True),
 				        qicons.arrow.thin_right_12,
 				        enabled=self.single)
 

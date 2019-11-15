@@ -24,7 +24,7 @@ from qshot import Path
 import qshot.apps.qtray.stuff as stuff
 import qshot.apps.qtray.launcher_config as cnf
 import qshot.apps.qtray.program_env_menu as env_menu
-
+import qshot.apps.qtray.ui.launcher_ui as ui
 import qshot.loggers2 as loggers
 
 if __name__=='__main__':
@@ -32,12 +32,12 @@ if __name__=='__main__':
 	_qslogger.setLevel(1)
 LOG = loggers.getLogger('qshot.qtray.launcher')
 
-import qshot.apps.qtray.ui.launcher_ui as ui
 
 POPUPWIDGET = (__name__!='__main__'
                and not getattr(__main__, 'CX_FREEZE', False))
 POPUP_MAXIMUM_WINDOW_HEIGHT = 290
 QSETTINGS_ID = ('qscripts', 'FuckeBalje277')
+PROJECTMENU_TEST = False
 
 if POPUPWIDGET:
 	import qshot.qt.projexui.xpopupwidget as xpopupwidget
@@ -126,6 +126,9 @@ class QLaunch(_base):
 		self._setupQubeMenu()
 		self._setupQshotMenu()
 		self._setupWebMenu()
+
+		if PROJECTMENU_TEST:
+			self.projectMenuTest()
 
 	def defaults(self):
 		#thinsg = [
@@ -300,7 +303,7 @@ class QLaunch(_base):
 	def _setupQubeMenu(self):
 		LOG.debug('')
 		self.menu_qube = QtGui.QMenu(self)
-		for version in ['WranglerView', 'ArtistView']:
+		for version in ['WranglerView', 'ArtistView', 'QubeUi']:
 			entry = self.config['qube'][version]
 			action = qth.makeAction(self.menu_qube, version, icon=entry['icon'])
 			action.triggered[bool].connect(lambda x, v=version: \
@@ -475,6 +478,21 @@ class QLaunch(_base):
 			self.hide()
 		else:
 			super(QLaunch, self).keyPressEvent(event)
+
+	def projectMenuTest(self):
+		from qshot.gui.widgets import projectmenu
+		lay = QtGui.QHBoxLayout()
+		button = projectmenu.ProjectMenuButton2(self)
+		#from qshot.qt.darkscheme import applyScheme
+		#applyScheme(self)
+		import qshot.qt.style
+		qshot.qt.style.applyQshotStyle(self)
+		#button.setStyleSheet('background:rgb(55,55,55);color:white')
+		lay.setContentsMargins(10, 0, 10, 0) # ltrb
+		lay.addWidget(button)
+		self.gui.verticalLayout_18.insertLayout(1, lay)
+		self.gui.centralwidget.setMinimumHeight(self.gui.centralwidget.minimumHeight()+button.height()+6)
+		self.gui.logoButton.setIcon(qicons.qvisten.knutsen.QIcon)
 
 def startfile(path, widget=None, write_bat=False, send_report=True):
 	LOG.info(path)
