@@ -223,7 +223,7 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		LOG.debug('')
 		if not self.launcher:
 			print(launcher)
-			self.launcher = launcher.QLaunch('NO PARENT')
+			self.launcher = launcher.QLaunch('NO PARENT', trayWidget=self)
 		if show:
 			if self.launcher.isVisible():
 				self.launcher.hide()

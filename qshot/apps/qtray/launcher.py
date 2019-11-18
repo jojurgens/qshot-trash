@@ -35,7 +35,8 @@ LOG = loggers.getLogger('qshot.qtray.launcher')
 
 POPUPWIDGET = (__name__!='__main__'
                and not getattr(__main__, 'CX_FREEZE', False))
-POPUP_MAXIMUM_WINDOW_HEIGHT = 290
+POPUP_MAXIMUM_WINDOW_WIDTH = 270
+POPUP_MAXIMUM_WINDOW_HEIGHT = 590
 QSETTINGS_ID = ('qscripts', 'FuckeBalje277')
 PROJECTMENU_TEST = False
 
@@ -58,22 +59,19 @@ class QLaunch(_base):
 	                               'nuke', 'houdini', 'qube')
 
 	def __init__(self, parent=None, standalone=POPUPWIDGET,
-	             solan=True, moveStuffLala=True, cx_freeze=False):
+	             solan=True, moveStuffLala=True, cx_freeze=False, trayWidget=None):
 		super(QLaunch, self).__init__(parent)
 		LOG.info('')
 		self.layout().setMargin(0)
 		self.DICT = self.__dict__
 		self._moveStuffLala = moveStuffLala
 		self._cx_freeze = cx_freeze
+		self._trayWidget = trayWidget
 		if cx_freeze:
 			global POPUPWIDGET
 			POPUPWIDGET = False
 
 		self.platform = 'win'
-		if POPUPWIDGET:
-			self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
-			self.setMinimumHeight(POPUP_MAXIMUM_WINDOW_HEIGHT)
-			self.setMaximumHeight(POPUP_MAXIMUM_WINDOW_HEIGHT)
 		self.current_entity = None
 
 		self.gui = ui.Ui_MainWindow()
@@ -448,25 +446,63 @@ class QLaunch(_base):
 		self.hide()
 
 	def show(self):
+		super(QLaunch, self).show()
+		QtGui.QApplication.processEvents() # ok
+
 		desktop = QtGui.QApplication.desktop()
 		geometry = desktop.screenGeometry(self.gui.widget)
 		availableGeometry = desktop.availableGeometry(self)
-		if POPUPWIDGET:
-			self.setMaximumWidth(252)
-			#self.resize(252, 390)
-		#else:
-		#	self.resize(262, 390)
-		self.move(1, 2000)
-		super(QLaunch, self).show()
-		QtGui.QApplication.processEvents() # ok
+		desktopWidth, desktopHeight = availableGeometry.width(), availableGeometry.height()
 		w, h = self.width(), self.height()
+
 		LOG.debug('availableGeometry: %ix%i' %  (availableGeometry.width(), availableGeometry.height()))
 		LOG.debug('width/height: %ix%i' %  (w, h))
-		##if self._cx_freeze: self.move(0, availableGeometry.height() - h - 40)
-		self.move(availableGeometry.width()  - w - [15,1][POPUPWIDGET],
-		          availableGeometry.height() - h - [40,1][POPUPWIDGET])
+
+		self.setMinimumWidth(POPUP_MAXIMUM_WINDOW_WIDTH)
+		self.setMaximumWidth(POPUP_MAXIMUM_WINDOW_WIDTH)
+		self.setMinimumHeight(POPUP_MAXIMUM_WINDOW_HEIGHT)
+		self.setMaximumHeight(POPUP_MAXIMUM_WINDOW_HEIGHT)
+
+		self.move(desktopWidth - w - [25, 1][POPUPWIDGET],
+	              desktopHeight - h - [50, -75][POPUPWIDGET])
 		self.raise_()
 		self.setFocus()
+
+		try:
+			import datetime as dt
+			screenGrab = QtGui.QPixmap.grabWindow(QtGui.QApplication.desktop().winId(),
+				                                  desktopWidth-400, desktopHeight-150,
+				                                  400, 200)
+			screenGrab.save(
+				r'S:\pipeline\qscripts\deploy\old\qlaunch\%s_%s.png' \
+				% (os.getenv('COMPUTERNAME', 'klklkl'),
+				   dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')))
+		except:
+			pass
+
+		# Alternative approach:
+		# Position widget right above icon. Actually, we don't want that.
+		# We DO want it to show on the right monitor (sometimes it doesnt),
+		# but always in the corner, with only the tiny arrow doodah poistioned
+		# above tray icon
+		##if POPUPWIDGET:
+		##	if self._trayWidget is not None:
+		##		##if not hasattr(self, '_shown'):
+		##		##	self.move(self._trayWidget.geometry().x() - (w / 2) + 20,
+		##		##		      self._trayWidget.geometry().y() - (h - 70))
+		##		##	self._shown = True
+		##		##else:
+		##		self.move(self._trayWidget.geometry().x() - (w / 2) + 10,
+		##	              self._trayWidget.geometry().y() - (h + 5))
+		##	else:
+		##		self.move(desktopWidth  - w - [25, 1][POPUPWIDGET],
+		##		          desktopHeight - h - [50, -85][POPUPWIDGET])
+		##	self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
+		##else:
+		##	self.move(desktopWidth - w - [25, 1][POPUPWIDGET],
+		##		      desktopHeight - h - [50, -90][POPUPWIDGET])
+
+
 
 	if 'qshot-dev' in __file__:
 		def closeEvent(self, e):
