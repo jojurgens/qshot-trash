@@ -127,9 +127,7 @@ import qshot.config.tasks as config_tasks
 import preview as tx_repr
 from qshot.lib.debug import wing
 import qshot.entities.project as projectconfig
-TRIPROW_REFACTOR = True
-if TRIPROW_REFACTOR:
-	import tripleRowCleanup as tripletex_import_tripleRowCleanup
+from qconfig.naming import is_shotname
 
 from qshot._timing import _print_table
 import qshot.loggers2 as _log
@@ -147,11 +145,11 @@ PRINT(__file__)
 
 if __name__=='__main__':
 	# Check for duplicate tasks. Old Qshot bug
-	check_dupes = db.execute(("SELECT COUNT(code), code, projectname FROM  task"
-                              " WHERE projectname in ('sabeltann', 'knutsen2', 'knerten5')"
-                              " /* AND LINK_TYPE='Sequence' */"
-                              " AND retired=0"
-                              " GROUP BY projectname, code"))
+	check_dupes = api.execute_query(("SELECT COUNT(code), code, projectname FROM  task"
+	                                 " WHERE projectname in ('sabeltann', 'knutsen2', 'knerten5')"
+	                                 " /* AND LINK_TYPE='Sequence' */"
+	                                 " AND retired=0"
+	                                 " GROUP BY projectname, code"))
 	dupes = []
 	for c in check_dupes:
 		if c['COUNT(code)'] > 1:
@@ -557,7 +555,7 @@ def _get_tasks_from_db(entity_types, projectname, filters=''):
 		filters = ' AND %s ' % filters
 	else:
 		filters = ''
-	import qshot.api.db as db
+
 	querystr = ("SELECT id,code,step,link_type,"
 		        " worked AS _curent_value_worked,"
 		        " remaining AS _current_value_remaining"
@@ -568,7 +566,7 @@ def _get_tasks_from_db(entity_types, projectname, filters=''):
 	            "%s"
 		        " AND step!='stbrd_1'"
 		        " ORDER BY code") % (projectname, link_type, filters)
-	tasks = db.execute(querystr)
+	tasks = api.execute_query(querystr)
 
 	task_linked_entities = []
 	for t in tasks:
@@ -584,22 +582,20 @@ def _get_tasks_from_db(entity_types, projectname, filters=''):
 
 
 def _get_users():#"""Get database records for all users with employee_id set"""
-	import qshot.sql.helpers as sqh
-	users = sqh.execute(("SELECT id,code,shortname,employee_id FROM User"
-			             " WHERE employee_id IS NOT NULL"
-			             " AND retired=0"
-			             " ORDER BY code"))
+	users = api.execute_query(("SELECT id,code,shortname,employee_id FROM User"
+	                           " WHERE employee_id IS NOT NULL"
+	                           " AND retired=0"
+	                           " ORDER BY code"))
 	users = dict((x['employee_id'], x) for x in users)
 	return users
 
 
 def _get_shots(projectname):
-	import qshot.sql.helpers as sqh
-	shotdata = sqh.execute(("SELECT code,sequence_id,sec_per_day,cut_duration"
-	                        " FROM Shot"
-	                        " WHERE projectname='%s' AND retired=0"
-	                        " AND status!='omt'"
-	                        " ORDER BY code") % projectname)
+	shotdata = api.execute_query(("SELECT code,sequence_id,sec_per_day,cut_duration"
+	                              " FROM Shot"
+	                              " WHERE projectname='%s' AND retired=0"
+	                              " AND status!='omt'"
+	                              " ORDER BY code") % projectname)
 	shots = dict((x['sequence_id'], []) for x in shotdata)
 	for x in shotdata:
 		shots[x['sequence_id']].append(x)
@@ -668,19 +664,44 @@ class TripleRow(sdict):
 	is done by ``TripleRow``.
 	"""
 
-	def __init__(self, import_steps, tasks_all, task_linked_entities, users, data, row_number):
+	##class EntityHourEntry(object):
+	##	def __init__(self, entity, hours, word):
+	##		self.entity = entity
+	##		self.hours = hours
+	##		self.word = word
+	##	def __repr__(self):
+	##		return '<EntityHourEntry %s/%s/%s>' % entity, hours, word
+
+	def __init__(self, import_steps, tasks_all, entitynames_lower, users, data, row_number):
+		tm_total = time.time()
+
 		self._critical_errors = []
 		self._warnings = []
-		self._row_step = data[NAME].split(' ')[-1].lower()
+		# Need some method to resolve Tripletex step names against Qshot. Just hack it for now
+		if data[NAME]=='CHAR ASSET FX':
+			self._row_step = 'assfx'
+		else:
+			self._row_step = data[NAME].split(' ')[-1].lower()
+		tm = _timing('a', tm_total)
+
 		self._entities_unresolved = []
 		##self._tasks_unresolved = []
 		self._no_task_found = []
 		self._words = []
 		self._row_number = row_number
+		tm = _timing('b', tm)
+
+		self._task_linked_entities_lower = entitynames_lower # map(unicode.lower, task_linked_entities)
+		tm = _timing('c', tm)
+		self._tasks_all_lower = tasks_all # dict((k.lower(), v) for k,v in tasks_all.items()) OH GOD NO!
+		tm = _timing('d', tm)
+
 		##self._resolved_hours = None
 
 		# cast data to float or int where applicable
+		tm = time.time()
 		self._cast_to_int_or_float(data)
+		tm = _timing('_cast_to_int_or_float', tm)
 
 		self.__dict__.update(data)
 		self.data = data
@@ -689,15 +710,20 @@ class TripleRow(sdict):
 			raise Exception('no comment')
 
 		# Split comment by comma, then look for entries with or without hours specified
-		self._parse_comment(tasks_all, task_linked_entities)
+		self._parse_comment(self[COMMENT], self._tasks_all_lower, self._task_linked_entities_lower)
+		tm = _timing('_parse_comment', tm)
 
 		# Extract step and entity type from row - eg 'ASSET: 02 Model'
 		self._set_row_step_etype(import_steps)
+		tm = _timing('_set_row_step_etype', tm)
 
 		# Match employee_id in CSV to corresponding Qshot user.
 		self._set_user(users)
+		tm = _timing('_set_user', tm)
 
 		self._set_hours()
+		_timing('_set_hours', tm)
+		_timing('init', tm_total)
 		self
 
 	def __repr__(self):
@@ -714,7 +740,7 @@ class TripleRow(sdict):
 		return x
 
 
-	def _parse_comment(self, all_tasks, task_linked_entities):
+	def _parse_comment(self, comment, all_tasks, task_linked_entities):
 		"""
 		* First clean up commas - they're used as separators, but users may
 		  accidentally use commas for decimals instead of dot.
@@ -722,15 +748,39 @@ class TripleRow(sdict):
 		  For example 'seq1,seq2' - or 'seq1:1, seq2:3' - and so on
 		* Hook up tasks
 		"""
-		split_commas = self[COMMENT].strip().split(',')
 
+		# Double check goddamn Michelle tasks
+		##if 'q005' in comment:
+		##	if 'q005_003.0' in comment:
+		##		print("HGHGKGKJGK&PT(TO&O*TO")
+		##	comment = comment.replace('q005.0_s002.0, q005_003.0', 'q005.0')
+		##	print '\n',self[NAME], self[USER].split(' ')[0], comment, self[HOURS]
+        ##
+        ##
+		##"""
+		##SEQ: ANIM Yaprak   q005.0                          2.5     2.5
+		##SEQ: ANIM Michelle q009.0_s016.0, q005.0_s002.0    7.5     3.75
+		##SEQ: ANIM Michelle q005.0_s002.0, q005_003.0       7.5     7.5
+		##SEQ: ANIM Michelle q009.0, q005.0,  q005.0         7.5     3.75
+		##SEQ: ANIM Michelle q005.0                          7.5     3.75
+		##"""
+
+		if '#' in comment:
+			# Secret commenting functionality - we only use this for unit testing for now
+			secret_comment = comment.split('#')[-1].strip()
+			comment = comment.split('#')[0].strip()
+
+		# First split comment by commas, so we get 'foo,bar:2' > ['foo','bar:2']
+		split_commas =  [x.strip() for x in comment.strip().split(',') if x.strip()]
 		if len(split_commas)==1:
-			comment2 = split_commas[0]
+			comment2 = split_commas[0] # only one entry
 		else:
+			# Oh man, I don't rembember what this is good for, since we just
+			# reconstruct the comment string WITH commas again afterwards
 			comment2 = []
 			for i, chunk in enumerate(split_commas):
 				if not chunk:
-					pass
+					pass # redundant
 				elif i==len(split_commas)-1:
 					comment2.append(chunk)
 				elif chunk[-1].isdigit() and split_commas[i+1] and split_commas[i+1][0].isdigit():
@@ -746,31 +796,54 @@ class TripleRow(sdict):
 		entities_hours = {}
 		words = re.sub(' +',' ',''.join(comment2).replace(',',' '))
 		words = [x.strip() for x in words.split(' ') if x]
-		self._words = words
+
+		def _convert_shotnames(words):
+			# If user has written shotname, convert to seqname\
+			convert_shotname = False
+			for i, word in enumerate(words):
+				if is_shotname(word):
+					words[i] = word.split('_')[0]
+					convert_shotname = True
+			if convert_shotname:
+				words = h.list_unique(words)
+			return words
+
+		words2 = _convert_shotnames(words[:])
+		if words!=words2:
+			print 'Shotnames to seq:', words, '>', words2
+
+		self._words = [w.lower() for w in words2]
 		self._words_resolved, self._words_unresolved = [], []
 
-		for w in words:
+		for w in self._words:
 			if ':' in w:
 				splat = [x.strip() for x in w.lower().split(':')]
 				if len(splat)==2:
 					# hours specified in comment - eg 'seq1:1, seq2:3'
 					entity, hours = splat
 				else:
-					LOG.notice( '*'*80)
-					LOG.notice( 'WARNING')
-					LOG.notice(u"    Failed to parse comment entry '%s' in line %s."
-					      " The comment will be ignored.") % (x, self._row_number)
-					LOG.notice( '   ',self[NAME], '-', self[USER], '-', self[DATE])
-					LOG.notice( "    User comment: '%s'" % self[COMMENT].strip())
+					print '*'*80
+					print 'WARNING'
+					try:
+						msg =  (u"    Failed to parse comment entry '%s' in line %s."
+						       " The comment will be ignored.") % (x, self._row_number)
+						print(msg)
+						self._warnings.append(msg)
+					except UnicodeDecodeError:
+						msg = ("    Failed to parse comment entry in line %s, probably because certain Scandinavian letters were used. "
+						       " The comment will be ignored.") % (self._row_number)
+						print(msg)
+						self._warnings.append(msg)
+					print '   ',self[NAME], '-', self[USER], '-', self[DATE]
+					print "    User comment: '%s'" % self[COMMENT].strip()
 					entity, hours = w, None
-					self._warnings.append(u"Failed to parse comment entry '%s' in line %s"
-					                      % (x, self._row_number))
-					LOG.notice( '*'*80)
+					print '*'*80
 			else:
-				# single entity mentioned in comment
+				# Single entity mentioned in comment
 				entity, hours = w, None
 
 			if entity.endswith(self._row_step):
+				# User put task name in comment, not just entity name
 				entity = entity.replace('_'+self._row_step, '')
 
 			if entity in task_linked_entities:
@@ -795,7 +868,17 @@ class TripleRow(sdict):
 					##self._warnings.append(u'Failed to extract hours - got %s' % hours)
 					hours = None
 				else:
-					hours = float(hours)
+					if hours=='.0.5':
+						# fuuuuuuck
+						hours = '0.5'
+					try:
+						hours = float(hours)
+					except ValueError:
+						msg = ('WARNING line %i - Could not convert %s to a decimal value.'
+						       ' (%s/%s - "%s")') % (self._row_number, hours, self.dato, self.ansatt, self.kommentar)
+						self._warnings.append(msg)
+						print(msg)
+						hours = 0
 			else:
 				hours = None
 
@@ -805,18 +888,13 @@ class TripleRow(sdict):
 				try:
 					wrn = ('WARNING line %i - No matching task: %s %s, %s - "%s"'\
 					       % (self._row_number, self[NAME], self[USER], self.dato, self[COMMENT]))
-					LOG.notice( '\n'+wrn)
 				except:
 					wrn = 'WARNING line %i - No matching task: %s - "%s"' \
 					    % (self._row_number, self.dato, self[COMMENT])
-					LOG.notice( '\n'+wrn)
+				print(wrn)
 				self._warnings.append(wrn)
 
 			else:
-##				if hours:
-##					if self._resolved_hours is None:
-##						self._resolved_hours = 0
-##					self._resolved_hours += hours
 
 				self._tasks.append({'entity': entity,
 					                'hours': hours,
@@ -861,10 +939,22 @@ class TripleRow(sdict):
 		etype = words[0].replace(':','').capitalize()
 		if any([words[0].startswith(x) for x in MAP_NAME_TO_TYPE]):
 			etype = MAP_NAME_TO_TYPE[words[0]]
-		step = words[-1]
+		# Hack hack hack
+		if self._row_step=='assfx':
+			step = 'assfx'
+		else:
+			step = words[-1]
+			if step!=self._row_step:
+				qshot.RAISE_HELL('step')
 
-		if step in steps\
+		if step=='design':
+			# yet another hack. This time so we don't have to bother Sylvia with\
+			# adjusting stuff to this idiotic system
+			self._entity_type, self._row_step = 'Asset', 'design'
+		elif step in steps\
 		   and etype in ('Asset','Sequence','Seq','Shot'):
+			self._entity_type, self._row_step =  etype, step
+		elif step=='assfx' and etype in ('Char', 'Asset'):
 			self._entity_type, self._row_step =  etype, step
 		else:
 			self._entity_type, self._row_step = '', ''
@@ -928,8 +1018,6 @@ class TripleRow(sdict):
 		data.update(data_updates)
 		del(data_updates)
 
-if TRIPROW_REFACTOR:
-	TripleRow = tripletex_import_tripleRowCleanup.TripleRowClean
 
 class _IgnoredTripleRow(sdict):
 	def __repr__(self):
@@ -1700,12 +1788,12 @@ def _set_default_remaining_days():
 
 
 def hackfix_days_adjust(seqtask):
-	seq_shots = api.execute('SELECT id FROM Shot WHERE sequence_id=%i AND retired=0' % seqtask.sequence_id)
+	seq_shots = api.execute_query('SELECT id FROM Shot WHERE sequence_id=%i AND retired=0' % seqtask.sequence_id)
 	if not seq_shots:
 		return 0
 	shot_ids = ','.join(map(str, [x['id'] for x in seq_shots]))
-	shot_tasks = api.execute(("SELECT days_adjust FROM Task"
-                             " WHERE shot_id IN (%s) AND step='%s' AND retired=0") % (shot_ids, seqtask.step))
+	shot_tasks = api.execute_query(("SELECT days_adjust FROM Task"
+	                                " WHERE shot_id IN (%s) AND step='%s' AND retired=0") % (shot_ids, seqtask.step))
 	days_adjust = sorted(set([x['days_adjust'] for x in shot_tasks if x['days_adjust'] not in (None,0)]))
 	if len(days_adjust)>1:
 		warnings.warn(('%s shot-tasks on %s have different `days_adjust` values. '
@@ -1732,8 +1820,20 @@ TIMING = {
         'copy_seq_to_shot - queries shots': [0,0],
         'copy_seq_to_shot - queries tasks': [0,0],
         'copy_seq_to_shot>tasks': [0, 0],
-        'update_bid_days': [0, 0]
+        'update_bid_days': [0, 0],
+        '_cast_to_int_or_float': [0, 0],
+        '_parse_comment': [0, 0],
+        '_set_row_step_etype': [0, 0],
+        '_set_user': [0, 0],
+        '_set_hours': [0, 0],
+        'init': [0, 0],
+        'a': [0, 0],
+        'b': [0, 0],
+        'c': [0, 0],
+        'd': [0, 0],
+        'e': [0, 0],
     }
+
 def _timing(key, tm):
 	tm2 = time.time()
 	TIMING[key][0] += 1
@@ -1785,3 +1885,11 @@ if __name__=='__main__':
 			print 'I said I was sorry, okay?'
 			time.sleep(2)
 			sys.exit(0)
+
+
+##reader.tasks = [t.id for t in reader.tasks]
+##reader._tasks_by_name = sorted([t['id'] for t in reader._tasks_by_name.values()])
+##reader._task_timelogs = sorted([t.id for t in reader._task_timelogs])
+##from qshot import Path
+##Path(r'c:\qvisten_pipeline\qshot-dev\qshot\apps\schedule\tripletex\importer.new.py')\
+##    .write(pprint.pformat(reader.__dict__))
