@@ -1,19 +1,11 @@
+"""
+None of this stuff is in use, but keepigit as a reminder"""
+
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
-SHOW_LINKBUTTON_1 = True
-SHOW_LINKBUTTON_2 = True # next to ProjectMenuButton
-
-def makeTinyHeader(self):
-	self.top_navBar_scrollArea.hide()
-	self.widget.setMaximumHeight(30)
-	self.nextButton.hide()
-	self.previousButton.hide()
-	self.linkButton.hide()
-	#self.horizontalLayout_4.addWidget(self.loginButton)
-	self.horizontalLayout_4.addWidget(self.toolButton)
-	self.toolButton.setIcon(qicons.actions.config.QIcon)
-	self.appx.gui.set_widget_stylesheet('header_toolButton', self.toolButton)
+SHOW_LINKBUTTON_1 = False
+SHOW_LINKBUTTON_2 = False # next to ProjectMenuButton
 
 def setupLinkMenuButtons(self, lay):
 	for w in (self.linkButton, self.linkButton_2):
@@ -118,6 +110,13 @@ class Linkmenu(QtGui.QMenu):
 
 
 class History(object):
+	"""
+	Ths History functionality is supposed to let us go back and forth between
+	pages, but it's a bit worthless as long as we don't also allow history on
+	age filters. We'll keep it as a reminder though - the arrow buttons are
+	hidden in the gui, so the use won't have access to the functionality
+	except with alt-left, alt-right
+	"""
 	def __init__(self, loader):
 		self.loader = loader
 		self.history = []
@@ -214,8 +213,6 @@ class __BookmarkMenu(QtGui.QMenu):
 			makeAction(self, 'Add bookmark')
 			makeAction(self, 'Edit bokkmarks...')
 			self._inited = True
-
-
 
 
 class __CopyPasteLink:

@@ -41,35 +41,8 @@ def launch_qshot_debug():
 	bat.write(r'c:\python27\python.exe "C:\qvisten_pipeline\qshot_testing\qshot-3\qshot_debug.py"')
 	bat.startfile()
 
-QSTART = r'C:\python27\python.exe S:\pipeline\qscripts\studio\studio-alpha\studio\environment\environment.py'
+
 PROGRAMS = {
-<<<<<<< HEAD
-    'nuke_versions': [
-        'Nuke 11', 'NukeX 11', 'NukeX 11 Assist',
-        'Nuke 11 (no scripts/plugins)',
-        '-',
-        'Nuke Studio',
-        'HieroPlayer'],
-    'nuke_default': 'Nuke 11',
-    'nuke': {
-        'Nuke 11':  {
-            'icon': qicons.logos.nuke7,
-            'execute': QSTART + ' nuke11 x'},
-
-        'NukeX 11': {
-            'icon': qicons.logos.nukeX7,
-            'execute': QSTART + ' nuke11 x --nukex'},
-
-        'NukeX 11 Assist': {
-            'buttonLabel': 'Assist 11',
-            'icon': qicons.logos.nuke7,
-            'execute': QSTART + ' nuke11 x --nukeassist'},
-
-        'Nuke 11 (no scripts/plugins)': {
-            'buttonLabel': 'N Default',
-            'icon': qicons.logos.nuke9grey,
-            'execute': NUKE_10_BAT + ' nuke11 x --safe -V'},
-=======
     'nuke_versions': ['Nuke 9', 'NukeX 9', 'NukeX 9 Assist',
                       'Nuke 9 (no scripts/plugins)',
                       '-',
@@ -148,32 +121,15 @@ PROGRAMS = {
             'buttonLabel': 'Nk Dev',
             'icon': qicons.logos.nuke_bomb,
             'execute': QSTART_NUKE + ' nuke projectname -qnuke dev'},
->>>>>>> fix/3.0-50
 
         'Nuke Studio': {
             'buttonLabel': 'Nk Studio',
             'icon': qicons.logos.nukeStudio,
-<<<<<<< HEAD
-            'execute': QSTART + ' nuke11 x --nukestudio'},
-=======
             'execute': QSTART_NUKE + ' nukestudio projectname'},
->>>>>>> fix/3.0-50
 
         'HieroPlayer': {
-            'buttonLabel': 'HieroPl',
-            'icon': qicons.logos.hiero,
-<<<<<<< HEAD
-            'execute': QSTART + ' nuke11 x --player'},
-
-        'Nuke 11 Studio': {
-            'buttonLabel': 'N Studio',
-            'icon': qicons.logos.nukeStudio,
-            'execute': QSTART + ' nuke11 x --nukestudio'},
-        'Nuke 11 HieroPlayer': {
             'buttonLabel': 'Hiero Pl',
             'icon': qicons.logos.hiero,
-            'execute': QSTART + ' nuke11 x --player'},
-=======
             'execute': QSTART_NUKE + ' hieroplayer projectname'}
 
         # ---------------------------------------------------------------------
@@ -220,7 +176,6 @@ PROGRAMS = {
 ##                'icon': qicons.logos.hiero,
 ##                'execute': NUKE_BAT + ' nuke11 --player'},
         # ---------------------------------------------------------------------
->>>>>>> fix/3.0-50
 
         },
 

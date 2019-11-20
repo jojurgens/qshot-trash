@@ -16,6 +16,19 @@ Tripletex button shows wrongness (Knerten, not Sabel)
 are fairly identical. Don't think qshot.lib.error_reporting is used much, except by @catch_errors
 
 """
+# Observe PEP-8 - mostly. All the ususal stuff applies, except...
+#
+# * Tabs, not spaces - UNLESS spaces are already in use in that particular
+#   python script (try to avoid chaning between the two, it messes up Git Blame)
+# * Turn on `strip trailing white space` in Wing preferences
+# * Be careful not to accidentally change existing files between LF and CRLF -
+#   it messes up Git Blame.
+# * lower_case function_names - UNLESS working with apis that use camelCase
+#   (Qt, Maya, Nuke, etc)
+# * Single hashes for comments
+##  Double hashes when commenting out the code.
+# Feel free to swear a lot
+
 
 import os, sys, time
 import warnings
@@ -72,7 +85,6 @@ import qshot.gui.header as header
 import qshot.gui.main_pages
 import qshot.gui.misc as misc
 import qshot.gui.main_config as main_config
-import gui_deprecated
 
 loggers2.QSHOT_LOGGER.info('Initial imports in {0:.2f} sec'.format(time.time()-_tm))
 _timing._time_load('main packages - all', _tm)
@@ -713,7 +725,17 @@ class PageLoader(object):
 		self.w = window
 		self.pm = window.pageManager
 		isinstance(window, QshotWindow)
-		self.history = gui_deprecated.History(self)
+
+		# Ths History functionality is supposed to let us go back and forth
+		# between pages, but it's a bit worthless as long as we don't also allow
+		# history on age filters. We'll keep it as a reminder though - the arrow
+		# buttons are hidden in the gui, so the use won't have access to the
+		# functionality except with alt-left, alt-right
+		try:
+			import gui_deprecated
+			self.history = gui_deprecated.History(self)
+		except ImportError:
+			pass # Doesn't matter at all if it fails
 
 	def _setProject(self, project=None, setPage=True):
 		w = self.w

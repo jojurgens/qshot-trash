@@ -3,11 +3,89 @@ qshot
 
 The pipeline that ate Tokyo
 
+3.0 beta 52
+=====================
+
+
+* TripleTex: Mega updated TripleRow class with changes from tripleRowCleanup.py
+* Cleanup/merge different versions of `export_tasks`
+* Moved bunch'a helper functions from qshot.__init__ to qshot.core.support
+* Moved RollBar from qshot.core.support to qshot.core.error_logging
+* Remove N:/ & S:/ paths; some qvisten_pipeline/qshot_testing paths
+* Cleanup qshot.DEV, config.IS_DEV
+
+* **PREFS MEGA UPDATE...**
+ - Cleaned setting pref values
+ - Avoid unknown datatypes
+ - Added set_preference_value(), check_type()
+ - Cleaned filthy code all over. Renamed methods
+
+* Dynamically imported modules must use '/' instead of '.' - otherwise we get
+  some strange errors when importing the same modules with standard Python `import`
+* Qvisten Assets page hack
+* Removed has_filters()
+
+
+3.0 beta 51j
+=====================
+
+October 2019
+
+**3.0-beta51j3**
+* Qtray fixes
+
+**3.0-beta51j2**
+* QLaunch: Added QUbeUi beta
+* QLaunch ProjectMenu test
+* QLaunch spacing
+* Create Asset: Show resolve errors in gui
+* Funky new asset path columns on Asset page
+* Resolve asset path from data stored on asset in db
+
+
+**3.0-beta51h**
+* Fixed ShotCount on asset pages
+* Mega assetpath maintenance
+* Mega cleanup asset paths; new maintenace script; added root_exists, root_default, rig_exists, rig_default to asset table
+* Mega refactor CreateAsset; moved to new script
+* Deprecate Asset.technique; Asset.animatable
+
+**3.0-beta51g2**
+* Fixed asset/tag widget bugs on Kutoppen ShotForm
+* Merge export_tasks versions
+
+**3.0-beta51f**
+* show_all_when_no_filters option
+* Deleted old commented code from rv/session.py
+* Load project icons from qshot_storage
+* Created TaskExporter - exports tasks with various data to Csv, OmniPlan and Excel. Derrived from export_entities.py
+* Careful with replacing those database sessions, man!
+
+**3.0-beta51d**
+* Added ShotForm to Kutoppen2
+* Added Computer columns: last_login, env_paths, env_paths_main, pythonpath
+* Added cComputer form (Quick'n dirty)
+* Qube bizarro bug
+* Only show VLC widget on Shot, Movie, Cutlist pages
+* Fix stupid tab names
+
+**3.0-beta51d**
+* Set column defaults (Assetfile)
+* Fixed filtering Gallery by path, filename (code), assetname
+* KILL old qtray
+
+
+**3.0-beta51c**
+* SQL: Replace session agressively (when adding page, loading)
+* Option to kill database connections only on current machine
+* TripleHell: Fixed kutoppen2/design step
+
+
 3.0 beta 51
 =====================
 
 * Fixed importing editorial - creating cutlists suddenly broke. Wtf?
-* Activity batch update: 
+* Activity batch update:
   - Respect DRY_RUN
   - pass project entity to all functions; use project_id in queries, not projectname
   - printing & cleaning

@@ -114,10 +114,12 @@ if __name__=='__main__':
 	#funky_fred('end', 'anim', SEQNAMES)
 	#funky_fred('start', 'light', SEQNAMES)
 	#funky_fred('end', 'light', SEQNAMES)
-	import sys
-	seqnames = sys.argv[1].split(',')
-	operation, shot_step = sys.argv[2:]
-	funky_fred(operation, shot_step, seqnames)
-
+	try:
+		import sys
+		seqnames = sys.argv[1].split(',')
+		operation, shot_step = sys.argv[2:]
+		funky_fred(operation, shot_step, seqnames)
+	except:
+		funky_fred('start', 'anim', ['q064.0', 'q065.0', 'q071.0', 'q075.0', 'q076.0', 'q078.0', 'q079.0'])
 
 

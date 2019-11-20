@@ -4,17 +4,16 @@ Old shit code, still used buy gui. Proper version is in
 C:\qvisten_pipeline\qshit-dev\qshot\apps\export_data\export_tasks
 """
 from __future__ import print_function
-import os, sys, time, os.path as opd
+import sys, os.path as opd
+
+
 if 'qshot-dev' not in __file__:
 	sys.path.append(opd.normpath(opd.expandvars(r'$QSHOT_ROOTDIR/qshot3')))
 
-import qshot
-from qshot import Path
-from qshot.sql.model import Asset, Shot, Task, TABLES
+from qshot.sql.model import Task, TABLES
 from qshot.sql.schema import SCHEMA
-import qshot.sql.helpers as sqh
-from config import ASSERTS, IGNORE_STEPS, DEFAULT_SAVEDIR, DEFAULT_FILENAME
-
+import config
+import writers
 
 # -----------------------------------------------------------------------------
 # Setup logging
@@ -129,11 +128,11 @@ class TaskExporter(object):
 		##if self.entity_ids:
 		##	query = query.filter(table.id.in_(self.entity_ids))
 
-		##if IGNORE_STEPS:
-		## IGNORE_STEPS = ('mockup', 'sculpt', 'editorial', 'animatic')
+		##if config.IGNORE_STEPS:
+		## config.IGNORE_STEPS = ('mockup', 'sculpt', 'editorial', 'animatic')
 		##	# We have a few task steps that the production managers arent't
 		##	# interested in. Should probably make a config for that somewhere
-		##	query.filter(Task.step.notin_(IGNORE_STEPS))
+		##	query.filter(Task.step.notin_(config.IGNORE_STEPS))
 
 		##if self.entity_ids:
 		##	# Note the difference between `filter_by()` above, which takes normal
@@ -157,7 +156,7 @@ class TaskExporter(object):
 			t.ENTITY = getattr(t, self.link_type.lower())
 			t.ENTITY_ID = getattr(t, self.link_type.lower()+'_id')
 
-		if ASSERTS and not limit: # just chekin'
+		if config.ASSERTS and not limit: # just chekin'
 			tasks2 = [entity for entity in entities
                       for t in entity.tasks if not t.retired]
 
@@ -187,8 +186,8 @@ class TaskExporter(object):
 		if self.entity_ids:
 			filters.append(['asset_id', 'is_not', self.entity_ids])
 
-		if IGNORE_STEPS:
-			filters.append(['step', 'is_not', IGNORE_STEPS])
+		if config.IGNORE_STEPS:
+			filters.append(['step', 'is_not', config.IGNORE_STEPS])
 
 		tasks = find('Task', filters, include_retired=True)
 
@@ -210,7 +209,7 @@ class TaskExporter(object):
 		schema = SCHEMA['Task']
 
 		for t in sorted(tasks, key=lambda t: t.code.lower()):#[:22]:
-			if t.status=='omt' or t.step in IGNORE_STEPS:
+			if t.status=='omt' or t.step in config.IGNORE_STEPS:
 				# Not quite sure how to handle omitted tasks. An omitted task is
 				# not meant to be worked on, and by default, the production
 				# managers prefer to leave them out of any Google/Excel sheets -
@@ -295,231 +294,28 @@ class TaskExporter(object):
 
 	def table(self, refresh=False):
 		writer = self._get_writer('table', refresh)
-		isinstance(writer, TableWriter)
+		isinstance(writer, writers.TableWriter)
 		return writer
 
 	def csv(self, refresh=False): #msproject=False):
 		rows = self.rows or self.extract_data().rows
 		writer = self._get_writer('csv', refresh)
-		isinstance(writer, CsvWriter)
+		isinstance(writer, writers.CsvWriter)
 		return writer
 
 	def omniplan(self, refresh=False):
 		writer = self._get_writer('omniplan', refresh)
-		isinstance(writer, OmniPlanWriter)
+		isinstance(writer, writers.OmniPlanWriter)
 		return writer
 
 	def excel(self, refresh=False):
 		writer = self._get_writer('excel', refresh)
-		isinstance(writer, ExcelWriter)
+		isinstance(writer, writers.ExcelWriter)
 		return writer
 
 
-class Writer(object):
-	ext = None
-	def __init__(self, projectname, link_type, columns, rows):
-		self.projectname = projectname
-		self.link_type = link_type
-		self.columns = columns
-		self.rows = rows
-		self.data = None
-
-	def _build(self):
-		raise RuntimeError('build method must be implemented in subclass')
-
-	def print_(self):
-		data = self.data or self._build()
-		print(data)
-
-	def _build_table(self):
-		from qshot.lib.prettytable import PrettyTable
-		column_names = [x['qshot'] for x in self.columns]
-
-		t = PrettyTable(column_names)
-		t.sortby = "code"
-		t.float_format = "1.1f"
-		for c in column_names:
-			t.align[c]='r' if c in ('bid_days','days_adjust','worked','remaining','assignee_id') else 'l'
-
-		for row in self.rows:
-			row = [row[c] for c in column_names]
-			t.add_row(row)
-		return t
-
-	def print_table(self):
-		print(self._build_table())
-
-	def _filepath(self, folderpath, filename='qshot_dump', append_date=False):
-		if not filename:
-			filename = DEFAULT_FILENAME % (self.projectname, self.link_type)
-		if not folderpath:
-			folderpath = DEFAULT_SAVEDIR
-
-		filepath = Path(folderpath, filename+'.'+self.ext)
-		if append_date:
-			filepath = filepath.append_date(now=True)
-		return filepath
-
-	def save(self, folderpath='', filename='', append_date=False):
-		data = self.data or self._build()
-		self.filepath = self._filepath(folderpath, filename, append_date)
-		self.filepath.write(unicode(data))
-		return self.filepath
-
-
-class ExcelWriter(Writer):
-	ext = 'xlsx'
-	type = 'excel'
-
-	def __init__(self, *args, **kwargs):
-		super(ExcelWriter, self).__init__(*args, **kwargs)
-		self.workbook = None
-
-	def _build(self, filepath):
-		try:
-			import xlsxwriter
-		except:
-			sys.path.append(r'S:\pipeline\external\python\site-packages')
-			import xlsxwriter
-
-		self.workbook = wb = xlsxwriter.Workbook(filepath)
-		self.worksheet = worksheet = wb.add_worksheet()
-
-		bold = wb.add_format({'bold': True})
-		hidden_column = wb.add_format({'color': '#C0C0C0'})#, 'hidden': True, 'locked': True})
-		header_format = wb.add_format({'bold': True, 'bg_color': '#C0C0C0', 'color': 'green'})
-
-		column_names  = [x['qshot'] for x in self.columns]
-		column_labels = [x['pretty'] for x in self.columns]
-
-		rows = [column_labels]
-		for entry in self.rows:
-			rows.append([entry[c] for c in column_names])
-
-		# Trying to hide columns
-		for i, label in enumerate(column_labels):
-			if label.lower() in ('id', 'task id', 'entity type',
-                                 'assignee ids','entity id'):
-
-				worksheet.set_column(i, None, None, {'hidden': i})
-		wb.add_format({'bold': 0})
-
-		# Start from the first cell. Rows and columns are zero indexed.
-		startrow = 0
-		col = 0
-
-		for rownum, rowdata in enumerate(rows):
-			for i, value in enumerate(rowdata):
-				if value in ('""', None):
-					value = ''
-				if rownum==0:
-					format = header_format
-				elif column_labels[i]=='Name':
-					format = bold
-				elif column_labels[i].lower() in ('id', 'task id', 'entity type',
-                                                  'assignee ids','entity id'):
-					format = hidden_column
-				else:
-					format = None
-				worksheet.write(startrow+rownum, i, value, format)
-
-		# Freeze pane on the top row and left column.
-		worksheet.freeze_panes(1, 1)
-
-		# Set width of first column
-		worksheet.set_column(0, 0, 30)
-
-		wb.close()
-		return wb
-
-	def print_(self):
-		print(self.workbook)
-
-	def save(self, folderpath='',  filename='', append_date=False):
-		self.filepath = self._filepath(folderpath, filename, append_date)
-		self.filepath.parent.mkdir()
-		self._build(self.filepath)
-		return self.filepath
-
-class TableWriter(Writer):
-	ext = 'txt'
-	type = 'table'
-
-	def _build(self):
-		table = self._build_table()
-		self.data = table
-		return table
-
-class CsvWriter(Writer):
-	ext = 'csv'
-	separator = ';'
-	type = 'csv'
-
-	def __init__(self, *args, **kwargs):
-		self.msproject = kwargs.pop('msproject', False)
-		super(CsvWriter, self).__init__(*args, **kwargs)
-
-	def _build(self):
-		column_names = [x['qshot'] for x in self.columns]
-		column_labels = ([x['msproject'] for x in self.columns]
-                         if self.msproject else [x['pretty'] for x in self.columns])
-
-		self.raw_data = [column_labels]
-		for row in self.rows:
-			csvrow = [row[c] for c in column_names]
-			self.raw_data.append(csvrow)
-		lines = [map(unicode, row) for row in self.raw_data]
-		self.data = '\n'.join([self.separator.join(line) for line in lines])
-		return self.data
-
-
-class OmniPlanWriter(CsvWriter):
-	ext = 'csv'
-	separator = ';'
-	type = 'omniplan'
-
-	_omniplan_columns = {
-        'Asset': ('entity id',
-                  'entity type',
-                  'asset type',
-                  'entity',
-                  'task id',
-                  'task name',
-                  'step',
-                  'username',
-                  'status',
-                  'bid_days',
-                  'worked',
-                  'days_adjust',
-                  'remaining'),
-        'Sequence': ('task id', 'task name', 'step', 'username', 'status',
-                     'bid_days', 'worked', 'days_adjust', 'remaining',
-                     'seq code', 'seq id', 'seq status', 'seq title', 'priority',
-                     'type', 'seq frames', 'seq seconds', 'shot count', 'location',
-                     'time of day', 'char', 'projectName', 'tags')}
-
-	def _build(self):
-		column_labels  = self._omniplan_columns['Asset']
-		column_configs = dict((col['omniplan'], col) for col in self.columns)
-		column_codes  = [column_configs[ombi_name]['qshot'] for ombi_name in column_labels]
-		##for i, c in enumerate(column_labels):
-		##    print('%s\t%s' % (c, column_codes[i]))
-		self.raw_data = [column_labels]
-		for row in self.rows:
-			csvrow = [row[c] for c in column_codes]
-			self.raw_data.append(csvrow)
-		lines = [map(unicode, row) for row in self.raw_data]
-		self.data = '\n'.join([self.separator.join(line) for line in lines])
-		return self.data
-
-	def _filepath(self, folderpath, filename='qshot_dump', append_date=False):
-		fp = super(OmniPlanWriter, self)._filepath(folderpath, filename, append_date)
-		fp = fp.parent / 'omniplan-' + fp.name
-		return fp
-
-
 # Register writers
-for w in (ExcelWriter, TableWriter, CsvWriter, OmniPlanWriter):
+for w in (writers.ExcelWriter, writers.TableWriter, writers.CsvWriter, writers.OmniPlanWriter):
 	TaskExporter._writer_classes[w.type] = w
 
 

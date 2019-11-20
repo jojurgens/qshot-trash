@@ -200,7 +200,7 @@ def report_exception(exc_info=None, extra_data=None,
 def _print_error(prefix, exc_info=None):
 	if exc_info is None:
 		exc_info = sys.exc_info()
-
+	import qshot.lib.error_reporting
 	trace_text = qshot.lib.error_reporting.simple_traceback(exc_info[2])
 	print('{sep}\nError caught by `{prefix}`:\nTraceback: {trace}\n{err}\n{sep}'
 	      .format(sep = ('# ' + '-'*100),

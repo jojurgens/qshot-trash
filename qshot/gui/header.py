@@ -23,7 +23,6 @@ import qshot.gui.info as info
 import qshot.gui.custom_pages as custom_pages
 import qshot.core
 import qshot.ui.qshot_header2_ui as qshot_ui # use qshot_header_ui for no menuBar
-import gui_deprecated
 import menus
 
 LOG = loggers.getLogger(__name__)
@@ -107,7 +106,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.toolMenu = self._addToolMenu()
 		self.toolButton.setMenu(self.toolMenu)
 
-		self._setup_chrome()
+		self._addButtons()
 		self._setupWindowDragging()
 		self._setStyleSheet()
 
@@ -204,9 +203,16 @@ QMenu::indicator {
 			if hasattr(self, name):
 				getattr(self, name).hide()
 
-		# junior version, no top header
-		if self._parent.config_global.junior or qshot.EXECUTABLE in ('hiero','puke','rv'):
-			gui_deprecated.makeTinyHeader(self)
+		# junior version, no top header - not currently in use
+		##if self._parent.config_global.junior or qshot.EXECUTABLE in ('hiero','puke','rv'):
+		##	self.top_navBar_scrollArea.hide()
+		##	self.widget.setMaximumHeight(30)
+		##	self.nextButton.hide()
+		##	self.previousButton.hide()
+		##	self.linkButton.hide()
+		##	self.horizontalLayout_4.addWidget(self.toolButton)
+		##	self.toolButton.setIcon(qicons.actions.config.QIcon)
+		##	self.appx.gui.set_widget_stylesheet('header_toolButton', self.toolButton)
 
 	def _open_projectdir(self):
 		qscommands.open_projectdir(self._parent.project, self.widget)
@@ -287,7 +293,7 @@ QMenu::indicator {
 				if self._parent.currentPage().page_type in ('Note', 'Task'):
 					self._parent.currentPage().reloadGridFromPage()
 
-	def _setup_chrome(self):
+	def _addButtons(self):
 		LOG.nag('')
 		def button(icon, tip, clicked, fixedSize=None):
 			fixedSize = fixedSize or (30, 16)
@@ -355,7 +361,8 @@ QMenu::indicator {
 
 		lay.addWidget(self.login_button)
 
-		gui_deprecated.setupLinkMenuButtons(self, lay)
+		##import _gui_deprecated
+		##_gui_deprecated.setupLinkMenuButtons(self, lay)
 		lay.addWidget(self.toolButton)
 
 	def _add_test_db_warning(self):
@@ -415,7 +422,10 @@ QMenu::indicator {
 	def _setupWindowDragging(self, noChrome=False):
 		"""
 		Glue mouseEvent methods to the top navbar, to allow dragging it in order
-		to move the whole window."""
+		to move the whole window.
+
+		This is kind'a broken...
+		"""
 		LOG.nag('')
 		def _mousePressEvent(widget, event):
 			if event.button() == Qt.LeftButton:
@@ -484,13 +494,13 @@ QMenu::indicator {
 		else:
 			self.logoButton.setIcon(qicons.qvisten.qvisten_logo_black.getQIcon())
 
+
 class ProjectNavBar(object):
 	"""
 	HACK! The navbar contents are built along with Header,
 	but we're gradually moving functionality to this class.
-	This will eventually become a QWidget"""
-	#def __init__(self, headerWidget):
-	#	self.headerWidget = headerWidget
+	This will eventually become a QWidget
+	"""
 
 	class _ProjectMenuHackbang(projectmenu.ProjectMenu):
 		signal_select_shit = QtCore.pyqtSignal(object, str)
