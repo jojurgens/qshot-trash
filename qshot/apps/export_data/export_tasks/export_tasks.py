@@ -1,32 +1,20 @@
 # -*- coding: cp1252-*-
-# (cp1252 works better with Excel/MsProject)
+"""
+Old shit code, still used buy gui. Proper version is in
+C:\qvisten_pipeline\qshit-dev\qshot\apps\export_data\export_tasks
+"""
+from __future__ import print_function
+import os, sys, time, os.path as opd
+if 'qshot-dev' not in __file__:
+	sys.path.append(opd.normpath(opd.expandvars(r'$QSHOT_ROOTDIR/qshot3')))
 
-# Observe PEP-8 - mostly. All the ususal stuff applies, except...
-#
-# * Tabs, not spaces - UNLESS spaces are already in use in that particular
-#   python script (try to avoid chaning between the two, it messes up Git Blame)
-# * Turn on `strip trailing white space` in Wing preferences
-# * Be careful not to accidentally change existing files between LF and CRLF -
-#   it messes up Git Blame.
-# * lower_case function_names - UNLESS working with apis that use camelCase
-#   (Qt, Maya, Nuke, etc)
-# * Single hashes for comments
-##  Double hashes when commenting out the code.
-# Feel free to swear a lot
-
-if __name__=='__main__':
-	# Add current qshot folder to sys.path
-	import os, sys, imp; x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-	del(x, os, sys, imp)
-
-import sqlalchemy
-import sqlalchemy.orm as orm
-from qshot.sql.model import Task
-from qshot.sql.helpers import print_query
+import qshot
+from qshot import Path
+from qshot.sql.model import Asset, Shot, Task, TABLES
 from qshot.sql.schema import SCHEMA
-import writers
+import qshot.sql.helpers as sqh
+from config import ASSERTS, IGNORE_STEPS, DEFAULT_SAVEDIR, DEFAULT_FILENAME
+
 
 # -----------------------------------------------------------------------------
 # Setup logging
@@ -41,56 +29,76 @@ LOG = loggers.getLogger(_LOGNAME)
 loggers.addSocketHandler(loggers.QSHOT_LOGGER)
 # -----------------------------------------------------------------------------
 
-IGNORE_STEPS = ('mockup', 'sculpt', 'editorial', 'animatic')
 
-class QshotDumpTasks(object):
+# qshot columns	entity id	entity type	asset type	entity	task id	task name	step	username	status	bid_days	worked	days_adjust	remaining
+#qshot columns	task id	task name	step	username	status	bid_days	worked	days_adjust	remaining	seq code	seq id	seq status	seq title	priority	type	seq frames	seq seconds	shot count	location	time of day	char	projectName	tags
+
+class TaskExporter(object):
+	_writer_classes = {} # Important! The writer classes must be added a the end of this script!
+
 	# The following list provides mapping between database column names,
 	# gui friendly names and the specific names currently used in Microsoft Project.
 	# When exporting to Google Sheets/Excel, the `Pretty` names should probably be fine
 	_columns = [
-	    # qshot              Pretty             Ms Project
-	    ('code',             'Name',           'Name'             ),
-	    ('id',               'Task id',        'qs Task id'       ),
-	    ('link_type',        'Entity type',    'qs Entity type'   ),
-	    ('asset_type',       'Asset type',     'qs Asset type'    ),
-	    ('link_id',          'Entity id',      'qs Entity id'     ),
-	    ('link_name',        'Entity',         'qs Entity'        ),
-	    ('step',             'Step',           'qs Step'          ),
-	    ('status',           'Status',         'qs Status'        ),
-	    ('assignees',        'Assignees',      'ResourceNames'    ),
-	    ('assignee_ids',     'Assignee ids',   'qs User id'       ),
-	    ('bid_days',         'Bid Days',       'qs Bid Days'      ),
-	    ('days_adjust',      'Days Adjust',    'qs Days Adjust'   ),
-	    ('worked',           'Days Worked',    'qs Days Worked'   ),
-	    ('remaining',        'Days Remaining', 'qs Days Remaining')]
+        # tasktype  qshot              Pretty                # OmniPlan        Ms Project
+        ('all',     'link_id'          , 'Entity id'      ,  'entity id'     , 'qs Entity id'       ),
+        ('all',     'link_type'        , 'Entity type'    ,  'entity type'   , 'qs Entity type'     ),
+        ('ass',     'asset_type'       , 'Asset type'     ,  'asset type'    , 'qs Asset type'      ),
+        ('all',     'link_name'        , 'Entity'         ,  'entity'        , 'qs Entity'          ),
+        ('all',     'id'               , 'Task id'        ,  'task id'       , 'qs Task id'         ),
+        ('all',     'code'             , 'Task Name'      ,  'task name'     , 'Name'               ),
+        ('all',     'step'             , 'Step'           ,  'step'          , 'qs Step'            ),
+        ('all',     'status'           , 'Status'         ,  'status'        , 'qs Status'          ),
+        ('all',     'assignee'         , 'Assignees'      ,  'username'      , 'ResourceNames'      ),
+        ('all',     'assignee_id'      , 'Assignee ids'   ,  'user_id'       , 'qs User id'         ),
+        ('all',     'bid_days'         , 'Bid Days'       ,  'bid_days'      , 'qs Bid Days'        ),
+        ('all',     'days_adjust'      , 'Days Adjust'    ,  'days_adjust'   , 'qs Days Adjust'     ),
+        ('all',     'worked'           , 'Days Worked'    ,  'worked'        , 'qs Days Worked'     ),
+        ('all',     'remaining'        , 'Days Remaining' ,  'remaining'     , 'qs Days Remaining'  ), ]
 
-	def __init__(self, link_type, projectname, entity_ids=None, use_sqalchemy=True):
-		LOG.info("QshotDumpTasks('%s', '%s'" % (link_type, projectname))
-		if link_type != 'Asset':
-			# Arrrgggh, figuring out how to push shot and sequence data to
-			# Google is a bit more complex than assets.
-			raise NotImplementedError(link_type)
+		#('seq',     'sequence.code',                'seq code'),
+		#('seq',     'sequence.id',                  'seq id'),
+		#('seq',     'sequence.status',              'seq status'),
+		#('seq',     'sequence.code-title',          'seq title'),
+		#('seq',     'sequence.priority',            'priority'),
+		#('seq',     'sequence.sequence_type',       'type'),
+		#('seq',     'sequence.cut_duration',        'seq frames'),
+		#('seq',     'sequence.seconds',             'seq seconds'),
+		#('seq',     'sequence.shotcount',           'shot count'),
+		#('seq',     'sequence.location',            'location'),
+		#('seq',     'sequence.time_of_day',         'time of day'),
+		#('seq',     'sequence.char',                'char'),
+		#('seq',     'sequence.projectname',         'projectName'),
+		#('seq',     'sequence.tags',                'tags'),
 
+	_columns = [dict(zip(('tasktype', 'qshot', 'pretty', 'omniplan', 'msproject'), x))
+                for x in _columns]
+
+	def __init__(self, link_type, projectname, entity_ids=None, decimal_point='.', use_sqalchemy=True):
 		self.link_type, self.projectname, self.entity_ids \
-		    = (link_type, projectname, entity_ids)
+            = (link_type, projectname, entity_ids)
+		#if self.link_type=='Asset':
+		#	self.columns = self._columns
+		#else:
+		#	self.columns = self._columns[:]
+		#	self.columns.pop(self.columns.index(('asset_type', 'Asset type', 'qs Asset type')))
 
-		if self.link_type=='Asset':
-			self.columns = self._columns
-		else:
-			# Columns for shot tasks are the same, except for the asset_type column
-			self.columns = self._columns[:]
-			self.columns.pop(self.columns.index(('asset_type', 'Asset type', 'qs Asset type')))
-
-		self.writers = {}
 		self.rows = None
-		self.tasks = None
+		self._query, self.tasks, self.entities = None, None, {}
+		self._writers = {}
+		self._decimal_point = decimal_point
 		self._use_sqalchemy = use_sqalchemy
 
 	def fetch(self, limit=None, offset=None, **filters):
 		if self._use_sqalchemy:
-			self.tasks = self._fetch_sqlalchemy(limit, offset, **filters)
+			query, entities, tasks = self._fetch_sqlalchemy(limit, offset, **filters)
 		else:
-			self.tasks = self._fetch_api(**filters)
+			# self._fetch_api not supported yet, so just use SqlAlchemy
+			raise NotImplementedError('api fetching')
+			##self.tasks = self._fetch_api(**filters)
+
+		self.query, self.tasks = (query, tasks)
+		self.entities['Asset'] = entities
 		return self.tasks
 
 	def _fetch_sqlalchemy(self, limit=None, offset=None, **filters):
@@ -100,63 +108,74 @@ class QshotDumpTasks(object):
 		# operations, use the methods available on the `sqlalchemy.orm.Query` object
 		# that is returned. (https://docs.sqlalchemy.org/en/latest/orm/query.html#the-query-object)
 		#
-		# By default, retired records are excluded, but we neeed them as well in
+		# By default, retired records are excluded, but we may neeed them as well in
 		# case we want to get rid of entries in Google/Excel for tasks that have
 		# been retired in Qshot
-		LOG.debug('')
-		query = Task.query(order_by='code', include_retired=True)
 
-		# Add filters to the query. Make sure you cast the result to a new object
-		# (or replace the existing query instance) - the original one remains unchanged
-		query = query.filter_by(projectname = self.projectname,
-		                        link_type = self.link_type,
-		                        **filters)
-		if self.entity_ids:
-			# Note the difference between `filter_by()` above, which takes normal
-			# keyword arguments, and `filter()` here, which takes SqlAlchemy
-			# expressions as positional arguments. We need to use the latter when
-			# we want to construct more complex causes, such as `foo IN [1, 2, 3]`
-			column = getattr(Task, self.link_type+'_id')
-			query = query.filter(table.id.in_(self.entity_ids))
+		#sqh.replace_sessions()
+		entities, tasks = [], []
+		link_type = self.link_type
 
-		if IGNORE_STEPS:
-			# We have a few task steps that the production managers arent't
-			# interested in. Should probably make a config for that somewhere
-			query.filter(Task.step.notin_(IGNORE_STEPS))
-
-		# Fetch tasks, since we need to eagerload linked users. Maybe that can be done
-		# when eagerloading tasks on Shot/Asset?
-		# Node.children.property.strategy.join_depth or something like that
-
-		# Eager-load linked users - and assets or shots (depending on what
-		# `Task.link_type` is set to). This will construct a single big query
-		# that fetches everything in one go. Doing this *may* be quite slow, but
-		# it's the easiest way of getting everything we need.
-		# Maybe it can be done when eagerloading tasks on Shot/Asset?
-		# Node.children.property.strategy.join_depth or something like that
-		##taskquery = Task.query(joinedload=['users', link_type.lower()], precommit=False)\
-        ##                .filter(Task.link_type==link_type,
-        ##                        Task.projectname==self.projectname)
-
-		query = query.options(orm.joinedload(Task.asset))
-		query = query.options(orm.joinedload(Task.users))
-
-		# Apply limit and offset to the query if it's been specified.
+		table = TABLES[link_type]
+		query = table.query(joinedload=['tasks'], precommit=True)\
+                     .filter(table.projectname==self.projectname)
+		if filters:
+			# Add filters to the query. Make sure you cast the query to a new
+			# object (or replace the existing query instance) - the original one
+			# remains unchanged
+			query = query.filter(**filters)
 		if limit:
 			query = query.limit(limit)
-		if offset:
-			query = query.offset(offset)
+		##if self.entity_ids:
+		##	query = query.filter(table.id.in_(self.entity_ids))
 
-		# Way to go, Idaho! Now fetch the tasks from the db
-		tasks = query.all()
-		return tasks
+		##if IGNORE_STEPS:
+		## IGNORE_STEPS = ('mockup', 'sculpt', 'editorial', 'animatic')
+		##	# We have a few task steps that the production managers arent't
+		##	# interested in. Should probably make a config for that somewhere
+		##	query.filter(Task.step.notin_(IGNORE_STEPS))
+
+		##if self.entity_ids:
+		##	# Note the difference between `filter_by()` above, which takes normal
+		##	# keyword arguments, and `filter()` here, which takes SqlAlchemy
+		##	# expressions as positional arguments. We need to use the latter when
+		##	# we want to construct more complex causes, such as `foo IN [1, 2, 3]`
+		##	column = getattr(Task, self.link_type+'_id')
+		##	query = query.filter(table.id.in_(self.entity_ids))
+
+		##import qshot.sql.helpers as sqh; sqh.print_query(query)
+		entities = query.all()
+
+		# Fetch tasks, since we need to eagerload users. Maybe that can be done
+		# when eagerloading tasks on Shot/Asset?
+		# Node.children.property.strategy.join_depth or something like that
+		taskquery = Task.query(joinedload=['users', link_type.lower()], precommit=False)\
+                        .filter(Task.link_type==link_type,
+                                Task.projectname==self.projectname)
+		tasks = taskquery.all()
+		for t in tasks:
+			t.ENTITY = getattr(t, self.link_type.lower())
+			t.ENTITY_ID = getattr(t, self.link_type.lower()+'_id')
+
+		if ASSERTS and not limit: # just chekin'
+			tasks2 = [entity for entity in entities
+                      for t in entity.tasks if not t.retired]
+
+			tasks3 = []
+			for entity in entities:
+				tasks3.extend([t for t in entity.tasks if not t.retired])
+			if not len(tasks) == len(tasks2) == len(tasks3):
+				raise Exception('%i %s %s' % (len(tasks), len(tasks2), len(tasks3)))
+
+		return (query, entities, tasks)
+		#return self
 
 	def _fetch_api(self, **kwargs):
 		"""
 		Pretty much the same as ``fetch()``, but uses Qshot's api rather than
 		SqlAlchemy. ``limit`` and ``offset`` arguments not supported.
 		"""
-		raise NotImplementedError('This only works in entity-refactor branch')
+		raise NotImplementedError('This only works in api-refactor branch')
 		LOG.debug('')
 		from qshot.api import find
 		filters = [['projectname', 'is', self.projectname],
@@ -181,16 +200,17 @@ class QshotDumpTasks(object):
 	def extract_data(self, tasks=None, **filters):
 		LOG.debug('')
 		if tasks is None:
-			if self.tasks:
-				tasks = self.tasks
-			else:
-				tasks = self.fetch(**filters)
+			if not self.tasks:
+				self.fetch(**filters)
+			tasks = self.tasks
 
+		self.fetch(**filters)
 		rows = []
-		column_names = [x[0] for x in self.columns]
+		column_names = [x['qshot'] for x in self._columns]
+		schema = SCHEMA['Task']
 
-		for t in sorted(tasks, key=lambda t: t.code.lower()):
-			if t.status=='omt':
+		for t in sorted(tasks, key=lambda t: t.code.lower()):#[:22]:
+			if t.status=='omt' or t.step in IGNORE_STEPS:
 				# Not quite sure how to handle omitted tasks. An omitted task is
 				# not meant to be worked on, and by default, the production
 				# managers prefer to leave them out of any Google/Excel sheets -
@@ -199,12 +219,11 @@ class QshotDumpTasks(object):
 				# the sheet with a different status, as it has just been set to
 				# Omit in Qshot. In those cases the task needs to be changed in
 				# the sheet as well, so we do need to include them
-				pass
+				continue
 
 			data = {}
-			schema = SCHEMA['Task']
 			for col in ['id', 'step', 'status', 'code', 'bid_days', 'days_adjust',
-			            'worked', 'remaining']:
+                      'worked', 'remaining']:
 				v = t[col]
 				if v is None:
 					# Set default values on columns that are NULL in the database.
@@ -215,14 +234,22 @@ class QshotDumpTasks(object):
 						v = 0
 					else:
 						v = ''
+
+					##if schema[col]['type'] in ('Integer', 'Float'):
+					##	assert v == 0
+					##else:
+					##	assert v == ''
+
 				elif schema[col]['type']=='Float':
 					# Eehhrrm, MsProject at least needs floats to have ',' as
 					# decimal points when parsing a csv. Probably Excel as
 					# well - no idea about how this works with Google apis.
 					# Leave a comment in this spot when you've figured it out!
+					#
 					# Benjamin says: Google requires ".", but we do it in export_gspread.
 					# Refactor required for a sane fix (putting formatting into the writers)
-					v = str(v).replace('.',',')
+					if self._decimal_point == ',':
+						v = str(v).replace('.',',')
 				data[col] = v
 
 			if t.users:
@@ -234,69 +261,277 @@ class QshotDumpTasks(object):
 				#
 				# While Task.users <-> User.tasks is an m2m relationship, we only
 				# support one user assigned to each task on shots and assets,
-				# so using the first member of the list is completely safe
-				data['assignees'] = (t.users[0].ms_project_name or t.users[0].shortname)
-				data['assignee_ids'] = t.users[0].id
+				# so using the first member of the list is completely safe here
+				data['assignee'] = t.users[0].shortname # t.users[0].ms_project_name or
+				data['assignee_id'] = t.users[0].id
 			else:
-				data['assignees'] = ''
-				data['assignee_ids'] = ''
+				data['assignee'] = ''
+				data['assignee_id'] = ''
 
 			if self.link_type=='Asset':
-				data['asset_type'] = t.asset.type
+				data['asset_type'] = t.asset.type  # shots not implemented here yet
 			else:
 				# shots/sequences not implemented here yet
-				LKGLIGKHGKHGLHGKHGKHGKHGKHG(KKJKJKJKJKJKKJK='(*(*(*(*(*')
+				LKGLIGKHGKHGLHGKHGKHGKHGKHG(__KKJKJKJKJKJKKJK='(*(*(*(*(*')
+				data['asset_type'] = 's'
 
-			data['link_id'] = t.asset_id  # shots/seqs not implemented here yet
-			data['link_name'] = t.asset.code
+			data['link_id'] = t.ENTITY_ID  # shots not implemented here yet
+			data['link_name'] = t.ENTITY.code
 			data['link_type'] = t.link_type
 			rows.append(data)
-		return rows
+		self.rows = rows
+		return self
+
+	def _get_writer(self, writertype, refresh, **kwargs):
+		if not self.rows or refresh:
+			self.extract_data().rows
+
+		if writertype not in self._writers or refresh:
+			writer_class = self._writer_classes[writertype]
+			w = writer_class(self.projectname, self.link_type,
+                             self._columns, self.rows, **kwargs)
+			self._writers[writertype] = w
+		return self._writers[writertype]
+
+	def table(self, refresh=False):
+		writer = self._get_writer('table', refresh)
+		isinstance(writer, TableWriter)
+		return writer
+
+	def csv(self, refresh=False): #msproject=False):
+		rows = self.rows or self.extract_data().rows
+		writer = self._get_writer('csv', refresh)
+		isinstance(writer, CsvWriter)
+		return writer
+
+	def omniplan(self, refresh=False):
+		writer = self._get_writer('omniplan', refresh)
+		isinstance(writer, OmniPlanWriter)
+		return writer
+
+	def excel(self, refresh=False):
+		writer = self._get_writer('excel', refresh)
+		isinstance(writer, ExcelWriter)
+		return writer
+
+
+class Writer(object):
+	ext = None
+	def __init__(self, projectname, link_type, columns, rows):
+		self.projectname = projectname
+		self.link_type = link_type
+		self.columns = columns
+		self.rows = rows
+		self.data = None
+
+	def _build(self):
+		raise RuntimeError('build method must be implemented in subclass')
 
 	def print_(self):
-		self.table().print_()
+		data = self.data or self._build()
+		print(data)
 
-	def table(self):
-		if 'table' not in self.writers:
-			rows = self.rows or self.extract_data()
-			w = writers.TableWriter(self.projectname, self.link_type,
-			                        self.columns, rows)
-			self.writers['table'] = w
-		else:
-			w = self.writers['table']
-		isinstance(w, writers.TableWriter) # Wing Ide helper
-		return w
+	def _build_table(self):
+		from qshot.lib.prettytable import PrettyTable
+		column_names = [x['qshot'] for x in self.columns]
 
-	def save_csv(self, folderpath='', filename='', append_date=False, msproject=False):
-		if 'csv' not in self.writers:
-			rows = self.rows or self.extract_data()
-			w = writers.CsvWriter(self.projectname, self.link_type,
-			                      self.columns, rows, msproject=msproject)
-			self.writers['csv'] = w
-		else:
-			w = self.writers['csv']
-		isinstance(w, writers.CsvWriter) # Wing Ide helper
-		w.save(folderpath, filename, append_date)
-		return w
+		t = PrettyTable(column_names)
+		t.sortby = "code"
+		t.float_format = "1.1f"
+		for c in column_names:
+			t.align[c]='r' if c in ('bid_days','days_adjust','worked','remaining','assignee_id') else 'l'
 
-	def save_excel(self, path=''):
-		"""Saves data as an Excel file"""
-		if 'excel' not in self.writers:
-			rows = self.rows or self.extract_data()
-			w = writers.ExcelWriter(self.projectname, self.link_type, self.columns, rows)
-			self.writers['table'] = w
-		else:
-			w = self.writers['table']
-		isinstance(w, writers.ExcelWriter) # Wing Ide helper
-		w.save()
-		return w
+		for row in self.rows:
+			row = [row[c] for c in column_names]
+			t.add_row(row)
+		return t
 
-	def sync_to_google(self):
-		print('Benjamin gonna work his magic here')
+	def print_table(self):
+		print(self._build_table())
+
+	def _filepath(self, folderpath, filename='qshot_dump', append_date=False):
+		if not filename:
+			filename = DEFAULT_FILENAME % (self.projectname, self.link_type)
+		if not folderpath:
+			folderpath = DEFAULT_SAVEDIR
+
+		filepath = Path(folderpath, filename+'.'+self.ext)
+		if append_date:
+			filepath = filepath.append_date(now=True)
+		return filepath
+
+	def save(self, folderpath='', filename='', append_date=False):
+		data = self.data or self._build()
+		self.filepath = self._filepath(folderpath, filename, append_date)
+		self.filepath.write(unicode(data))
+		return self.filepath
+
+
+class ExcelWriter(Writer):
+	ext = 'xlsx'
+	type = 'excel'
+
+	def __init__(self, *args, **kwargs):
+		super(ExcelWriter, self).__init__(*args, **kwargs)
+		self.workbook = None
+
+	def _build(self, filepath):
+		try:
+			import xlsxwriter
+		except:
+			sys.path.append(r'S:\pipeline\external\python\site-packages')
+			import xlsxwriter
+
+		self.workbook = wb = xlsxwriter.Workbook(filepath)
+		self.worksheet = worksheet = wb.add_worksheet()
+
+		bold = wb.add_format({'bold': True})
+		hidden_column = wb.add_format({'color': '#C0C0C0'})#, 'hidden': True, 'locked': True})
+		header_format = wb.add_format({'bold': True, 'bg_color': '#C0C0C0', 'color': 'green'})
+
+		column_names  = [x['qshot'] for x in self.columns]
+		column_labels = [x['pretty'] for x in self.columns]
+
+		rows = [column_labels]
+		for entry in self.rows:
+			rows.append([entry[c] for c in column_names])
+
+		# Trying to hide columns
+		for i, label in enumerate(column_labels):
+			if label.lower() in ('id', 'task id', 'entity type',
+                                 'assignee ids','entity id'):
+
+				worksheet.set_column(i, None, None, {'hidden': i})
+		wb.add_format({'bold': 0})
+
+		# Start from the first cell. Rows and columns are zero indexed.
+		startrow = 0
+		col = 0
+
+		for rownum, rowdata in enumerate(rows):
+			for i, value in enumerate(rowdata):
+				if value in ('""', None):
+					value = ''
+				if rownum==0:
+					format = header_format
+				elif column_labels[i]=='Name':
+					format = bold
+				elif column_labels[i].lower() in ('id', 'task id', 'entity type',
+                                                  'assignee ids','entity id'):
+					format = hidden_column
+				else:
+					format = None
+				worksheet.write(startrow+rownum, i, value, format)
+
+		# Freeze pane on the top row and left column.
+		worksheet.freeze_panes(1, 1)
+
+		# Set width of first column
+		worksheet.set_column(0, 0, 30)
+
+		wb.close()
+		return wb
+
+	def print_(self):
+		print(self.workbook)
+
+	def save(self, folderpath='',  filename='', append_date=False):
+		self.filepath = self._filepath(folderpath, filename, append_date)
+		self.filepath.parent.mkdir()
+		self._build(self.filepath)
+		return self.filepath
+
+class TableWriter(Writer):
+	ext = 'txt'
+	type = 'table'
+
+	def _build(self):
+		table = self._build_table()
+		self.data = table
+		return table
+
+class CsvWriter(Writer):
+	ext = 'csv'
+	separator = ';'
+	type = 'csv'
+
+	def __init__(self, *args, **kwargs):
+		self.msproject = kwargs.pop('msproject', False)
+		super(CsvWriter, self).__init__(*args, **kwargs)
+
+	def _build(self):
+		column_names = [x['qshot'] for x in self.columns]
+		column_labels = ([x['msproject'] for x in self.columns]
+                         if self.msproject else [x['pretty'] for x in self.columns])
+
+		self.raw_data = [column_labels]
+		for row in self.rows:
+			csvrow = [row[c] for c in column_names]
+			self.raw_data.append(csvrow)
+		lines = [map(unicode, row) for row in self.raw_data]
+		self.data = '\n'.join([self.separator.join(line) for line in lines])
+		return self.data
+
+
+class OmniPlanWriter(CsvWriter):
+	ext = 'csv'
+	separator = ';'
+	type = 'omniplan'
+
+	_omniplan_columns = {
+        'Asset': ('entity id',
+                  'entity type',
+                  'asset type',
+                  'entity',
+                  'task id',
+                  'task name',
+                  'step',
+                  'username',
+                  'status',
+                  'bid_days',
+                  'worked',
+                  'days_adjust',
+                  'remaining'),
+        'Sequence': ('task id', 'task name', 'step', 'username', 'status',
+                     'bid_days', 'worked', 'days_adjust', 'remaining',
+                     'seq code', 'seq id', 'seq status', 'seq title', 'priority',
+                     'type', 'seq frames', 'seq seconds', 'shot count', 'location',
+                     'time of day', 'char', 'projectName', 'tags')}
+
+	def _build(self):
+		column_labels  = self._omniplan_columns['Asset']
+		column_configs = dict((col['omniplan'], col) for col in self.columns)
+		column_codes  = [column_configs[ombi_name]['qshot'] for ombi_name in column_labels]
+		##for i, c in enumerate(column_labels):
+		##    print('%s\t%s' % (c, column_codes[i]))
+		self.raw_data = [column_labels]
+		for row in self.rows:
+			csvrow = [row[c] for c in column_codes]
+			self.raw_data.append(csvrow)
+		lines = [map(unicode, row) for row in self.raw_data]
+		self.data = '\n'.join([self.separator.join(line) for line in lines])
+		return self.data
+
+	def _filepath(self, folderpath, filename='qshot_dump', append_date=False):
+		fp = super(OmniPlanWriter, self)._filepath(folderpath, filename, append_date)
+		fp = fp.parent / 'omniplan-' + fp.name
+		return fp
+
+
+# Register writers
+for w in (ExcelWriter, TableWriter, CsvWriter, OmniPlanWriter):
+	TaskExporter._writer_classes[w.type] = w
+
 
 if __name__=="__main__":
-	dump = QshotDumpTasks('Asset', 'sabeltann')
-	dump.print_()
-	dump.save_excel()
-	dump.save_csv()
-	dump.sync_to_google()
+	dump = TaskExporter('Asset', 'kutoppen2')
+
+	for writerfunc in (dump.omniplan, dump.csv, dump.table, dump.excel):
+		print('\n\n{0}\n{1}\n{0}'.format('*'*300, writerfunc.__name__))
+		writer = writerfunc()
+		writer.print_()
+		print('')
+		if writer is not dump.table:
+			writer.print_table()
+		fp = writer.save(append_date=True)
+		print(fp)
