@@ -143,6 +143,7 @@ def create_note_thumbnail(*args, **kwargs):
 	return enttyp.create_note_thumbnail(*args, **kwargs)
 
 def create_from_drop(**kwargs):
+	import create_thumbnail
 	return create_thumbnail.create(**kwargs)
 
 def create_workfile_thumbnail(**kwargs):

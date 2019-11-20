@@ -458,13 +458,15 @@ class QLaunch(_base):
 		LOG.debug('availableGeometry: %ix%i' %  (availableGeometry.width(), availableGeometry.height()))
 		LOG.debug('width/height: %ix%i' %  (w, h))
 
-		self.setMinimumWidth(POPUP_MAXIMUM_WINDOW_WIDTH)
-		self.setMaximumWidth(POPUP_MAXIMUM_WINDOW_WIDTH)
-		self.setMinimumHeight(POPUP_MAXIMUM_WINDOW_HEIGHT)
-		self.setMaximumHeight(POPUP_MAXIMUM_WINDOW_HEIGHT)
-
-		self.move(desktopWidth - w - [25, 1][POPUPWIDGET],
-	              desktopHeight - h - [50, -75][POPUPWIDGET])
+		if not hasattr(self, '_shown'):
+			self.move(desktopWidth - w - [25, 1][POPUPWIDGET],
+				      desktopHeight - h - [50, -75][POPUPWIDGET])
+			if POPUPWIDGET:
+				self.setMinimumWidth(POPUP_MAXIMUM_WINDOW_WIDTH)
+				self.setMaximumWidth(POPUP_MAXIMUM_WINDOW_WIDTH)
+				self.setMinimumHeight(POPUP_MAXIMUM_WINDOW_HEIGHT)
+				self.setMaximumHeight(POPUP_MAXIMUM_WINDOW_HEIGHT)
+			self._shown = True
 		self.raise_()
 		self.setFocus()
 
