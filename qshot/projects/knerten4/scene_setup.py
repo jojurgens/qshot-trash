@@ -89,7 +89,7 @@ def find(project, seq, shot, version=None):
 		                    projectname=project.code)
 
 	if not isinstance(version, api.Entity):
-		versions = api.find('Version',
+		versions = api._fnd('Version',
 		                    project_id = project.id,
 		                    shot_id = shot.id,
 		                    layer = 'master')

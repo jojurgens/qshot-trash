@@ -221,8 +221,8 @@ class EntityLoader(loader.LoaderThread):
 		                orderBy = self.ORDER_BY.get(self._entity_type,
 		                                           self.ORDER_BY['default'])
 		            )
-		result = api.execute(querystr, scoped_session=True,
-		                    inject={'entity_type': self._entity_type})
+		result = api.execute_query(querystr, scoped_session=True,
+		                           inject={'entity_type': self._entity_type})
 
 		self._log.debug('Fetched {0} entities in {1:.2f} sec'
 		                .format(len(result), time.time()-tm))
@@ -305,15 +305,15 @@ class ShotLoader(EntityLoader):
 		querystr_shot = ("SELECT %s FROM Shot WHERE %s AND retired=0 "
 	                     " ORDER BY code")  % (', '.join(shotColumns), projectClause)
 
-		shots = api.execute(querystr_shot, scoped_session=True,
-		                    inject={'entity_type': 'Shot'})
+		shots = api.execute_query(querystr_shot, scoped_session=True,
+		                          inject={'entity_type': 'Shot'})
 
 		seqColumns = self._columns + ['title', 'shot_count', 'cut_duration']
 		querystr_seq = ("SELECT  %s FROM Sequence WHERE %s AND retired=0 "
 		                " ORDER BY code")  % (', '.join(seqColumns), projectClause)
 
-		seqs = api.execute(querystr_seq, scoped_session=True,
-		                   inject={'entity_type': 'Sequence'})
+		seqs = api.execute_query(querystr_seq, scoped_session=True,
+		                         inject={'entity_type': 'Sequence'})
 
 		self._log.debug('Fetched {0} entities in {1:.2f} sec'
 		                .format(len(seqs + shots), time.time()-tm))

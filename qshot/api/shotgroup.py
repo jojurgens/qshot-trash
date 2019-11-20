@@ -37,7 +37,7 @@ def get_name(id):
 	"""Returns the name of a single shotgroup"""
 	querystr =  ("SELECT id, code, name FROM Shotgroup "
 	             "WHERE retired=0 and id=%i") % id
-	group = db.execute(querystr, scoped_session=True)
+	group = db.execute_query(querystr, scoped_session=True)
 	if group:
 		return group[0]['name']
 	else:

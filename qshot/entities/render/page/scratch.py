@@ -51,7 +51,7 @@ def getfuckingQubeFilters(self, caller='', resolveShots=None):
 			# Seriously though - renderjobs contain shot id - not seq id  -
 			# so when filtering by seq, we need to figure out the seq ids,
 			# which isn't supported by that pice of shit qshot api
-			shots = api.execute('SELECT id FROM Shot WHERE sequence_id IN (%s)' % seq_ids)
+			shots = api.execute_query('SELECT id FROM Shot WHERE sequence_id IN (%s)' % seq_ids)
 			shot_ids = [x['id'] for x in shots]
 		else:
 			# What the hell is this. We only resolve seq ids when called from
@@ -130,7 +130,7 @@ def loadSubTab(self, entities, arnold_only=True, exclude_preview=False,
 	import qshot.sql.helpers as sqh
 
 	tm1 = time.time()
-	jobs = sqh.execute(jobfind._queryset.format_query())
+	jobs = sqh._sq_exe(jobfind._queryset.format_query())
 	tm1 = time.time()-tm1
 
 	if not jobs:

@@ -200,10 +200,10 @@ class SetRenderStatus(object):
 		                                 "AND rendertype LIKE 'render%%'",
 		                                 "ORDER BY id")).format(syncpoint.strftime('%Y-%m-%d %H:%M:%S'))
 
-		renderjobs = api.execute(renderjobs_querystr)
+		renderjobs = api.execute_query(renderjobs_querystr)
 		shot_ids = [x['shot_id'] for x in renderjobs]
 
-		shots = api.find('Shot', id=shot_ids)
+		shots = api._fnd('Shot', id=shot_ids)
 		tasks = shots.fetch_tasks(step=['preview','render'])
 		taskdict = tasks.to_dict2(('shot_id','step'))
 

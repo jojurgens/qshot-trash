@@ -50,7 +50,7 @@ if __name__=='__main__':
 
 	else:
 		tm_total = time.time()
-		projects = api.find('Project', status='Active')
+		projects = api._fnd('Project', status='Active')
 		for prj in projects:
 			run(prj.code)
 			sqh.replace_sessions()

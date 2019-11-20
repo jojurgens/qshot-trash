@@ -14,7 +14,7 @@ from qshot.sql.schema import SCHEMA as _SCHEMA
 
 import db as _db
 from qshot import sdict as _sdict
-from find import find as _find
+from find import _fnd
 from find import find_one as _find_one
 import qshot.config.tasks as config_tasks
 from query import QuerySet
@@ -94,7 +94,7 @@ class _basebase(object):
 	                 'query_magic':  {'project': project},
 	                 'order_by':     args['order_by'],
 	                 'query_name':   'q::_fetch_one_to_many'}
-		other_side = _find(**find_args)
+		other_side = _fnd(**find_args)
 
 		prop = class_mapper(m.TABLES[self.entity_type]).get_property(attr_on_parent)
 		if isinstance(self, Entity):
@@ -137,7 +137,7 @@ class _basebase(object):
 
 		relation_column = relation_column or link_type.lower()+'_id'
 		linked_ids = [x[relation_column] for x in self if x[relation_column]]
-		other_side = _find(link_type, [['id', 'is', linked_ids]])
+		other_side = _fnd(link_type, [['id', 'is', linked_ids]])
 ##		                    ['project_id','is',x['project_id']]])
 		return other_side
 
@@ -184,7 +184,7 @@ class _basebase(object):
 		that are linked to entities on this side, without regard to which should
 		be linked to which on this side
 
-		   _find('User', ['tasks>#>Task.id', 'is', [98297,98298,98299]])
+		   _fnd('User', ['tasks>#>Task.id', 'is', [98297,98298,98299]])
 
 		produces a query like this:
 
@@ -199,7 +199,7 @@ class _basebase(object):
 		ugliness = there_backref + c.JOIN_OPERATOR + self.entity_type+'.id'
 		all_linked_entities_filters = [[ugliness, 'is', this_ids]] # join2 - eg ['tasks>#>Task.id', 'is', [98297,98298,98299]]
 
-		all_linked_entities = _find(other_type, all_linked_entities_filters,
+		all_linked_entities = _fnd(other_type, all_linked_entities_filters,
 		                            query_name='q::fetch_many_to_many')
 
 
@@ -530,7 +530,7 @@ class Entity(_basebase):
 		if use_cache and hasattr(self, RELX+link_column):
 			return self[RELX+link_column]
 
-		other_side = _find(child_type,
+		other_side = _fnd(child_type,
 		                   [[relation_column, 'is', self.id]],
 		                   query_name = 'q::fetch_children',
 		                   map_entity = True)
@@ -923,8 +923,8 @@ class EntityList(_List_BaseClass, _basebase):
 		                                   session = session,
 		                                   _timing=self._timing)
 
-		result = connection.execute(querystring,
-		                            query_name = query_name or self._queryset._query_name)
+		result = connection._execute_query(querystring,
+		                                   query_name = query_name or self._queryset._query_name)
 		if return_result_only:
 			return result
 		return querystring, connection, result

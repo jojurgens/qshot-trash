@@ -26,7 +26,7 @@ class EntityCollection(Resource):
         args = parsers.pagination_arguments.parse_args(request)
         logging.info('qshot find {entity_type}/{project_id}'.format(**args))
 
-        entities = qshot.api.find(args['entity_type'],
+        entities = qshot.api._fnd(args['entity_type'],
                                   project_id = args['project_id'],
                                   map_entity = True)
         result = [x.extract() for x in entities]

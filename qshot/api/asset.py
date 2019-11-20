@@ -64,7 +64,7 @@ def create_asset(code, type='',
 			# project must be comitted in order to check uniqueness. Probably stupid
 			raise qshot.exc.ArgumentError('Cannot check uniqueness of asset name when no project '
 			                          'specified, or project hasn\'t been comitted yet')
-		assets_w_same_code = db.execute(
+		assets_w_same_code = db.execute_query(
 		    "SELECT id, code from Asset where code='%s' and project_id=%s" % (code, project.id))
 		if assets_w_same_code:
 			raise qshot.exc.UniqueNameError("An Asset named '%s' already exists on project '%s'"
@@ -112,16 +112,16 @@ class AssetInfo(object):
 		may be passed as name or id
 		"""
 		if isinstance(projectname, (int,long)):
-			projectname = db.execute("SELECT code FROM Project WHERE id=%s" % projectname)[0]['code']
+			projectname = db.execute_query("SELECT code FROM Project WHERE id=%s" % projectname)[0]['code']
 
 		if not self._project_assets:
 			self._project_assets = {}
 
 		if not self._project_assets or projectname not in self._project_assets:
+			querystr = ("SELECT code, type, id FROM asset"
+			            " WHERE projectname = '%s' AND retired=0") % projectname
 			self._project_assets[projectname] = \
-			    db.execute(("SELECT code, type, id FROM asset"
-			                 " WHERE projectname = '%s' AND retired=0") % projectname,
-			               query_name = 'q::AssetInfo.get_assets_in_project')
+			    db.execute_query(querystr, query_name = 'q::AssetInfo.get_assets_in_project')
 		return self._project_assets[projectname]
 
 	def get_projects_with_subtypes(self, refresh=False): # unittest 237239
@@ -133,10 +133,10 @@ class AssetInfo(object):
 		"""
 		if not self._projects_with_subtypes or refresh:
 			tm = time.time()
-			result = db.execute(('SELECT projectname FROM Asset'
-			                     ' WHERE subtype IS NOT NULL AND subtype!=""'
-			                     ' GROUP BY project_id'),
-			                    query_name = 'q::AssetInfo.get_projects_with_subtypes')
+			querystr = ('SELECT projectname FROM Asset'
+			            ' WHERE subtype IS NOT NULL AND subtype!=""'
+			            ' GROUP BY project_id')
+			result = db.execute_query(querystr, query_name = 'q::AssetInfo.get_projects_with_subtypes')
 
 			self._projects_with_subtypes = [x['projectname'] for x in result]
 			LOG.debug('AssetInfo - get_projects_with_subtypes: {0:.2f}'.format(time.time()-tm))
@@ -150,11 +150,11 @@ class AssetInfo(object):
 
 		if not self._projects_with_descriptions or refresh:
 			tm = time.time()
-			result = db.execute(('SELECT projectname FROM Asset'
-			                     ' WHERE description IS NOT NULL'
-			                     ' AND description != "" AND projectname!="knutsen"'
-			                     ' GROUP BY projectname'''),
-			                    query_name = 'q::AssetInfo.get_projects_with_descriptions')
+			querystr = ('SELECT projectname FROM Asset'
+			            ' WHERE description IS NOT NULL'
+			            ' AND description != "" AND projectname!="knutsen"'
+			            ' GROUP BY projectname''')
+			result = db.execute_query(querystr, query_name='q::AssetInfo.get_projects_with_descriptions')
 
 			self._projects_with_descriptions = [x['projectname'] for x in result]
 			LOG.debug('AssetInfo - get_projects_with_descriptions: {0:.2f}'.format(time.time()-tm))
@@ -166,7 +166,7 @@ class AssetInfo(object):
 			querystr = ("SELECT `type` FROM Asset"
 			            " WHERE `type`!='' AND `type` IS NOT NULL AND project_id=%i"
 			            " GROUP BY `type` ORDER BY `type`") % project_id
-			result = db.execute(querystr, query_name = 'q::AssetInfo.get_subtypes')
+			result = db.execute_query(querystr, query_name = 'q::AssetInfo.get_subtypes')
 
 			types = [x['type'] for x in result]
 			types_lower = [x['type'] for x in result]
@@ -191,7 +191,7 @@ class AssetInfo(object):
 				            "    'Object Characters', 'Old School Characters', 'Character', 'Stationary')"
 				            "    AND subtype IS NOT NULL"
 				            " GROUP BY subtype ORDER BY subtype")
-			result = db.execute(querystr, query_name = 'q::AssetInfo.get_subtypes')
+			result = db.execute_query(querystr, query_name = 'q::AssetInfo.get_subtypes')
 			self.subtypes = [x['subtype'] for x in result if x['subtype']]
 		return self.subtypes
 
@@ -200,10 +200,10 @@ class AssetInfo(object):
 	##	on all projects."""
 	##	if not self._techniques or refresh:
 	##		tm = time.time()
-	##		result = db.execute(('SELECT technique FROM asset '
-	##		                      'WHERE technique IS NOT NULL AND technique!="" '
-	##		                      'GROUP BY technique ORDER BY technique'),
-	##		                     query_name = 'q::AssetInfo.get_techniques')
+	##		querystr = ('SELECT technique FROM asset '
+	##		            'WHERE technique IS NOT NULL AND technique!="" '
+	##		            'GROUP BY technique ORDER BY technique')
+	##		result = db.execute_query(querystr, query_name = 'q::AssetInfo.get_techniques')
 	##		self._techniques = [x['technique'] for x in result]
-	##		#print 'AssetInfo - get_techniques', round(time.time()-tm, 3)
+	##		LOG.debug('AssetInfo - get_techniques: {0:.3f}'.format(time.time()-tm))
 	##	return self._techniques

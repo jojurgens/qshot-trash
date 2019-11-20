@@ -208,7 +208,7 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 	if print_:
 		print(query)
 
-	result = sqh.execute(query, scoped_session=scoped_session)
+	result = sqh._sq_exe(query, scoped_session=scoped_session)
 
 ##	print('-'*80)
 ##	print( query)
@@ -285,7 +285,7 @@ LEFT OUTER JOIN Reply AS Reply_1 ON Note.id = Reply_1.note_id
 {join_project}
 WHERE Note.step='editorial' {project_filter} {closed}
 GROUP BY Note.id""".format(**args)
-	extra_result = sqh.execute(custom_query, scoped_session=scoped_session)
+	extra_result = sqh._sq_exe(custom_query, scoped_session=scoped_session)
 	result_ids = [x['Note_id'] for x in result]
 	for extra in extra_result:
 		if extra['Note_id'] not in result_ids:
@@ -308,7 +308,7 @@ def get_user_note_count(mark_as_read=False):
 	note_ids = map(int, [n['id'] for n in notes])
 
 	query = "SELECT id, _read_notes, code FROM User WHERE shortname='%s'" % user._USERNAME
-	user_record = sqh.execute(query,
+	user_record = sqh._sq_exe(query,
 		                      print_query=PRINT_CALLS['startup'],
 		                      caller='get_user_note_count',
 		                      scoped_session=True)
@@ -320,9 +320,9 @@ def get_user_note_count(mark_as_read=False):
 		#id = user_record[0]['id']
 		id = user._USERNAME
 		stm_user_readnotes = ( "UPDATE User SET _read_notes = '{value}' WHERE shortname='{id}'".format(**locals()))
-		FAEN = sqh.execute(stm_user_readnotes, scoped_session=True)
+		FAEN = sqh._sq_exe(stm_user_readnotes, scoped_session=True)
 
-		updated_data = sqh.execute(
+		updated_data = sqh._sq_exe(
 		    "SELECT id, _read_notes, code FROM User WHERE shortname='%s'" % user._USERNAME,
 		    scoped_session=True)
 		updated_data = eval(updated_data[0]['_read_notes'])

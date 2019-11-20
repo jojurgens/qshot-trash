@@ -10,7 +10,6 @@ import qshot.icons2 as qicons
 import qshot.entities.shot.page.shot_actions as shot_actions
 import qshot.gui.tagEditor2 as tagEditor2
 import qshot.icons2 as qicons2
-from qshot.sql.helpers import execute
 
 from qshot.loggers2 import getLogger, getLogName
 _LOGNAME = getLogName(__file__)

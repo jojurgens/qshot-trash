@@ -14,7 +14,7 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 from qshot import Path
-from qshot.api.db import execute
+from qshot.api import execute_query as execute
 REGEX_SHOT = r'q\d{3}\.\d\_s\d{3}\.\d([a-z]|)'
 
 

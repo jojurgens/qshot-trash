@@ -62,6 +62,6 @@ def export_edl(entities, filepath='', save_file=True, fps=None):
 
 if __name__=='__main__':
 	from qshot import api
-	shots = api.find('Shot', [['project_id', 'is', 1006],
+	shots = api._fnd('Shot', [['project_id', 'is', 1006],
 	                          ['tagstr', 'contains', 'anim']])
 	export_edl(shots)

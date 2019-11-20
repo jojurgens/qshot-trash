@@ -1,9 +1,8 @@
 def eventlog_restore(event_ids):
-	from qshot.sql.helpers import execute
-	import qshot.api._base as base
+	import _all as api
 
 	id_str = ','.join(map(str, event_ids))
-	events = execute('SELECT * FROM EventLog WHERE id IN (%s)' % id_str)
+	events = api.execute_query('SELECT * FROM EventLog WHERE id IN (%s)' % id_str)
 	events_by_type = {}
 	for event in events:
 		events_by_type.setdefault(event['entity_type'],{}).setdefault(event['entity_id'], [])
@@ -13,7 +12,7 @@ def eventlog_restore(event_ids):
 	for entity_type, entities in events_by_type.items():
 		# do each entity separately because im lazy
 		for entity_id, events in entities.items():
-			entity = base.resolve_one(entity_type, entity_id)
+			entity = api.resolve_one(entity_type, entity_id)
 			for event in events:
 				value = event['old_value']
 				if value[0]+value[-1] == "''":

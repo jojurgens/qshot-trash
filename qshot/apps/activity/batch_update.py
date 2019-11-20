@@ -20,9 +20,8 @@ if __name__=='__main__':
 
 import qshot
 import qshot.icons2 as qicons
-from qshot import sdict, Path
+from qshot import sdict, Path, api
 from qshot.sql.model import Activity
-from qshot.sql.helpers import execute
 import qshot.sql.events
 from qshot.api.cache import ProjectCache
 
@@ -139,13 +138,13 @@ def shot_created(project):
 	project_clause = "project_id='%s' AND " % project.id
 	print("shot_created('%s')" % project.code)
 
-	shots = execute(("SELECT id, code, project_id, projectname, created_by_str,"
-	                 " created_by_id, sequence_id, seqname, created_at"
-	                 " FROM Shot WHERE %s retired=0") % project_clause)
+	shots = api.execute_query(("SELECT id, code, project_id, projectname, created_by_str,"
+	                            " created_by_id, sequence_id, seqname, created_at"
+	                            " FROM Shot WHERE %s retired=0") % project_clause)
 
-	activities = execute(("SELECT shot_id FROM Activity "
-	                      " WHERE %s retired=0 "
-	                      " AND `group`='%s'") % (project_clause, group))
+	activities = api.execute_query(("SELECT shot_id FROM Activity "
+	                                " WHERE %s retired=0 "
+	                                " AND `group`='%s'") % (project_clause, group))
 	activities = [x['shot_id'] for x in activities]
 	print('shot_created: Found %i shots, %i activities' % (len(shots), len(activities)))
 
@@ -205,7 +204,7 @@ def shot_renamed(project):
 	            " AND entity_type='Shot'"
 	            " AND attribute_name='code'") % project.id
 	##print(querystr)
-	events_query = execute(querystr)
+	events_query = api.execute_query(querystr)
 	if not events_query:
 		return []
 
@@ -220,13 +219,14 @@ def shot_renamed(project):
 		##print('{projectname} {entity_name} - {old_value} > {new_value}'.format(**e))
 
 	shot_ids = ','.join(map(str, [x['entity_id'] for x in events]))
-	shots = execute(("SELECT id, code, project_id, seqname, sequence_id, retired "
-	                 " FROM Shot WHERE id IN (%s)") % shot_ids)
+	shots = api.execute_query(("SELECT id, code, project_id, seqname, sequence_id, retired "
+	                           " FROM Shot WHERE id IN (%s)") % shot_ids)
 	shots = map(sdict, shots)
 	shots = dict((x.id, x) for x in shots)
 
-	activities = execute(("SELECT event_id from Activity "
-	                      "WHERE project_id=%i AND `group`='%s'") % (project.id, group))
+	activities = api.execute_query(("SELECT event_id from Activity "
+	                                "WHERE project_id=%i AND `group`='%s'")
+	                               % (project.id, group))
 	activities = [x['event_id'] for x in activities]
 
 	new_records = []
@@ -277,8 +277,8 @@ def __version_fix_newest(projectname=''):
 		project_clause = " AND projectname='%s'" % projectname
 
 	version_columns = ','.join(['id', 'newest'])
-	versions = execute(('SELECT id, newest FROM version WHERE retired=0 %s'
-	                    % (project_clause)))
+	versions = api.execute_query(('SELECT id, newest FROM version WHERE retired=0 %s'
+	                              % (project_clause)))
 	print('%i VERSIONS' % len(versions))
 
 	activities = Activity.find(Activity.projectname==projectname,
@@ -308,11 +308,11 @@ def version_created(project):
 	version_columns = ','.join(['code', 'id', 'project_id', 'shotname', 'shot_id',
 	                            'newest','created_by_str','created_at','created_by_id',
 	                            'step', '_thumbnail', 'length'])
-	versions = execute(('SELECT %s FROM version WHERE retired=0 %s'
-	                    % (version_columns, project_clause)))
+	versions = api.execute_query(('SELECT %s FROM version WHERE retired=0 %s'
+	                              % (version_columns, project_clause)))
 
-	activities = execute('SELECT version_id FROM activity '
-	                     "WHERE `group`='%s' %s" % (group, project_clause))
+	activities = api.execute_query('SELECT version_id FROM activity '
+	                               "WHERE `group`='%s' %s" % (group, project_clause))
 	activities = [x['version_id'] for x in activities]
 
 	print('version_created: Found %i versions, %i activities'
@@ -381,8 +381,8 @@ def version_updated(project):
 	                            'newest','created_by_str','created_at','created_by_id',
 	                            'step', '_thumbnail', 'length'])
 
-	versions = execute(("SELECT %s FROM VERSION WHERE newest > created_at %s")
-	                   % (version_columns, project_clause))
+	versions = api.execute_query(("SELECT %s FROM VERSION WHERE newest > created_at %s")
+	                             % (version_columns, project_clause))
 
 	activities = Activity.query().filter(Activity.projectname==project.code,
 	                                     Activity.group=='version_created')
@@ -538,13 +538,13 @@ def shot_length_changed(project):
 		    AND new_value > -1
 		AND old_value IS NOT NULL
 		    ORDER BY entity_id, created_at""" % project.id
-	events = execute(query)
+	events = api.execute_query(query)
 	group = 'shot_length_changed'
 	ACTION = ACTIONS[group]
 
-	activities = execute(('SELECT shot_id, created_by_str, created_at FROM activity '
-	                      'WHERE projectname="%s" '
-	                      'AND `group` = "%s"') % (projectname, group))
+	activities = api.execute_query(('SELECT shot_id, created_by_str, created_at FROM activity '
+	                                'WHERE projectname="%s" '
+	                                'AND `group` = "%s"') % (projectname, group))
 	activities = [(x['created_at'],x['shot_id']) for x in activities]
 
 	new_records = []
@@ -661,7 +661,7 @@ class TaskStatus(object):
 		            ).format(link_type = self.link_type.lower(),
 		                     project_clause = (" AND project_id=%s " % self.project['id']
 		                                       if self.project else ''))
-		latest_logged = execute(querystr)
+		latest_logged = api.execute_query(querystr)
 
 		self.start_at_id = (latest_logged[0]['event_id']
 		                    if latest_logged else None)
@@ -675,7 +675,7 @@ class TaskStatus(object):
 		start_at = start_at or self.get_latest_activity_id()
 
 		querystr = self._eventlog_querystr(start_at)
-		events = execute(querystr.strip())
+		events = api.execute_query(querystr.strip())
 
 		self.events = events
 		return events
@@ -694,7 +694,7 @@ class TaskStatus(object):
 		if start_at or not latest_only:
 			activity_query = ('SELECT event_id FROM Activity WHERE project_id=%i AND `group`="task_status"'
 			                  % self.project['id'])
-			activities = execute(activity_query)
+			activities = api.execute_query(activity_query)
 			activities = [x['event_id'] for x in activities]
 		else:
 			activities = None
@@ -790,9 +790,9 @@ FROM   `publishevent`
 WHERE  ( `publishevent`.retired != 1 OR `publishevent`.retired IS NULL )
        AND `publishevent`.message = 'publish'
        AND `publishevent`.link_type = 'Asset'"""
-	publishes = execute(querystr)
+	publishes = api.execute_query(querystr)
 
-	activities = execute("SELECT publishevent_id FROM Activity WHERE publishevent_id IS NOT NULL")
+	activities = api.execute_query("SELECT publishevent_id FROM Activity WHERE publishevent_id IS NOT NULL")
 	activities = [x['publishevent_id'] for x in activities]
 
 	new_records = []

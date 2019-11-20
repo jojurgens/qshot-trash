@@ -460,7 +460,7 @@ def submit(take,
 ##if __name__=='__main__':
 ##	"""
 ##	import qshot.api as api
-##	takes = api.find('Take', id=[4310, 4334])
+##	takes = api._fnd('Take', id=[4310, 4334])
 ##	for take in takes.data:
 ##		submit(take, nuke=True, rvio='anim' in take['code'], qshot=True)
 ##	"""

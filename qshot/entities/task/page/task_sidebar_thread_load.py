@@ -22,9 +22,8 @@ class QueryThread(QtCore.QThread):
 
 	def run(self):
 		tm = time.time()
-		result = api.execute(self._query_string,
-		                     query_name='BoxLoader',
-		                     scoped_session=True)
+		result = api.execute_query(self._query_string,
+		                           query_name='BoxLoader', scoped_session=True)
 		tm = time.time()-tm
 		#log = _loggers2.chooseLevel(self._log, tm)
 		self._log.debug('Executed TaskBox query in {0:.2f}'.format(tm))
@@ -61,7 +60,7 @@ class BoxLoader(QtCore.QObject):
 		self._log.notice('Execute TaskFilterBox query (not threaded)')
 		tm = time.time()
 		querystr =  self.buildQuery()
-		result = api.execute(querystr, query_name='BoxLoader', scoped_session=False)
+		result = api.execute_query(querystr, query_name='BoxLoader', scoped_session=False)
 
 		# Call the cleanup methods - _entry_user, _entry_project, _entry_step, etc.
 		# Which ones get called depend on what we're currently loading. These are

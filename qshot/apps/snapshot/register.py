@@ -375,10 +375,10 @@ class RegisterDb(object):
 		self.publishevent = publish_record
 		self.write_more_jsondata()
 ##		if projectname:
-##			project = api.find('Project', code=projectname)
+##			project = api._fnd('Project', code=projectname)
 ##			project = project[0] if project else None
 ##		if entity_code:
-##			entity = api.find('Asset', code=entity_code, projectname=projectname)
+##			entity = api._fnd('Asset', code=entity_code, projectname=projectname)
 ##			entity = entity[0] if entity else None
 
 	def _resolve_entities(self):
@@ -541,10 +541,10 @@ class RegisterDb(object):
 ##	def _resolve_entities(self):
 ##		import qshot.api as api
 ##		if projectname:
-##			project = api.find('Project', code=projectname)
+##			project = api._fnd('Project', code=projectname)
 ##			project = project[0] if project else None
 ##		if entity_code:
-##			entity = api.find('Asset', code=entity_code, projectname=projectname)
+##			entity = api._fnd('Asset', code=entity_code, projectname=projectname)
 ##			entity = entity[0] if entity else None
 ##		return project, entity, step
 

@@ -45,7 +45,7 @@ def _getRenderTypes(project_id):
 	querystr = 'SELECT rendertype FROM Renderjob'
 	if project_id:
 		querystr += ' WHERE project_id=%i' % project_id
-	types = _api.execute(querystr)
+	types = _api.execute_query(querystr)
 	types = set([x['rendertype'] for x in types if x['rendertype']])
 	types = sorted([x for x in types if x.strip()])
     #                    if x['rendertype'] not in ('', 'qshot', 'movie','rvio')]))

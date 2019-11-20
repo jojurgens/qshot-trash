@@ -29,10 +29,10 @@ If ``False``, setting aperture is enabled in gui not extracted from take.xml. ""
 def get_cameras(projectname):
 	cameras = ['%02d - Canon 7d' % i for i in range(2,18)]
 	cameras.extend(['%02d - Canon 7d II' % i for i in range(21,25)])
-	from qshot.sql.helpers import execute
-	cameras2 = execute(("SELECT camera FROM take where projectname='%s' "
-	                    "and camera is not NULL and retired=0 "
-	                    "GROUP BY camera") % projectname, as_dict=False)
+	from qshot import api
+	cameras2 = api.execute_query(("SELECT camera FROM take where projectname='%s' "
+	                              "and camera is not NULL and retired=0 "
+	                              "GROUP BY camera") % projectname, as_dict=False)
 	cameras = sorted(set(cameras + [c[0] for c in cameras2 if c[0]]))
 	return cameras
 
@@ -77,10 +77,10 @@ def get_lenses():
 105 TM
 135 CM
 """.strip().split('\n')
-	from qshot.sql.helpers import execute
-	lenses2= execute(("SELECT lens FROM take where projectname='solan3' "
-	                  "and lens is not NULL and retired=0 "
-	                  "GROUP BY lens"), as_dict=False)
+	from qshot import api
+	lenses2= api.execute_query(("SELECT lens FROM take where projectname='solan3' "
+	                            "and lens is not NULL and retired=0 "
+	                            "GROUP BY lens"), as_dict=False)
 	lenses3 = set(lenses + [c[0].strip() for c in lenses2 if c[0]])
 	import qshot.lib.helpers as h
 	return h.natural_sort(lenses3)

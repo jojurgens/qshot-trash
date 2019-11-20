@@ -43,7 +43,7 @@ def main(projectname, shotname='',
 	INFO('    Nuke filepath:' + filepath)
 
 	# Fetch takes and versions for current shot
-	takes = api.find('Take', projectname=projectname, shotname=shotname)
+	takes = api._fnd('Take', projectname=projectname, shotname=shotname)
 	versions = takes.versions
 
 	# weed out omitted takes and such

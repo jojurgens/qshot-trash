@@ -6,7 +6,6 @@ import qshot.sql.model as m
 import db
 import _base
 from find import find
-execute = db.execute
 
 import qshot.loggers2 as loggers
 LOG = loggers.getLogger('qshot.api.requests')
@@ -30,7 +29,7 @@ def __asset_sidebar__get_values_and_count_1(projectname, column, asset_types):
 	         'WHERE projectname="{prj}" {predicate} '
 	         'AND retired = 0 GROUP BY `{col}`')\
 	    .format(col=column, prj=projectname, predicate=predicate)
-	shit = execute(query)
+	shit = db.execute_query(query)
 	return shit
 
 
@@ -79,7 +78,7 @@ def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
 		         ' {predicate}'
 		         ' GROUP BY `{c}`')\
 		    .format(c=column, prj=projectname, predicate=predicate)
-	shit = execute(query, query_name = 'q::_asset_sidebar__get_stuff')
+	shit = db.execute_query(query, query_name = 'q::_asset_sidebar__get_stuff')
 	return shit
 
 def getTags(entity_type, project_id, querystr=''):
@@ -87,7 +86,7 @@ def getTags(entity_type, project_id, querystr=''):
 		querystr = ('SELECT tagstr, id FROM %s '
 		            'WHERE project_id=%s AND retired = 0 '
 		            'GROUP BY `tagstr`') % (entity_type, project_id)
-	tagstrs = execute(querystr, query_name = 'q::requests._asset_sidebar__get_stuff')
+	tagstrs = db.execute_query(querystr, query_name = 'q::requests._asset_sidebar__get_stuff')
 	tags = {}
 	for entry in tagstrs:
 		if entry['tagstr']:
@@ -107,7 +106,7 @@ def _take_sidebar__get_stuff(column, projectname):
 		query = ('SELECT tagstr, id FROM Take '
 		         'WHERE projectname="%s" AND retired = 0 '
 		         'GROUP BY `tagstr`') % projectname
-		tagstrs = execute(query)
+		tagstrs = db.execute_query(query)
 		tags = {}
 		for entry in tagstrs:
 			if entry['tagstr']:
@@ -127,7 +126,7 @@ def _sidebar_get_stuff(entity_type, column, projectname): # todo: merge w above
 	query = ('SELECT tagstr, id FROM %s '
              'WHERE projectname="%s" AND retired = 0 '
              'GROUP BY `tagstr`') % (entity_type, projectname)
-	tagstrs = db.execute(query)
+	tagstrs = db.execute_query(query)
 	tags = {}
 	for entry in tagstrs:
 		if entry['tagstr']:
@@ -227,7 +226,7 @@ def get_users_per_step(entity_type='', project_id='', step='', count=True,
 	##        INNER JOIN `User` ON `User`.id = `x_Task_User_1`.`User_id`
 	##    WHERE `Task`.retired = 0
 	##        AND `Task`.project_id = {i}""" % project_id
-	##	data = db.execute(querystr)
+	##	data = db.execute_query(querystr)
 	##	#USERS_BY_STEP[project['id']] = dict((x['link_type'] for x in data)
 
 	if not isinstance(project_id, (int,long)):
@@ -262,12 +261,12 @@ def get_users_per_step(entity_type='', project_id='', step='', count=True,
 		ORDER BY User.name /* 8798 */""")
 	query = '\n'.join(query)
 
-	result = db.execute(query,
-	                    query_name = 'q::get_users_per_step #2342',
-	                    inject = {'entity_type': entity_type,
-	                              'step': step,
-	                              'hellooo': '230292',
-	                              'project_id': project_id})
+	result = db.execute_query(query,
+	                          query_name = 'q::get_users_per_step #2342',
+	                          inject = {'entity_type': entity_type,
+	                                    'step': step,
+	                                    'hellooo': '230292',
+	                                    'project_id': project_id})
 
 	##tm = time.time()-tm
 	##LOG.debug(("get_users_per_step('{entity_type}', '{project_id}', '{step}')"

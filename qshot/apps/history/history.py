@@ -11,9 +11,9 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 import datetime as dt
 import qshot
+from qshot import api
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
-import qshot.api.db as db
 import qshot.lib.helpers
 from qshot.qgrid2.controller import Controller
 
@@ -207,7 +207,7 @@ WHERE entity_type = 'Task'
 	def execute_query(self, query=''):
 		query = query or self.f_sql.text()
 		import qshot.lib.helpers as h
-		data = db.execute(query)
+		data = api.execute_query(query)
 		import datetime as dt
 		for i, d in enumerate(data):
 			if 'id' not in d:

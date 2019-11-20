@@ -145,7 +145,7 @@ SCHEMA = {
 #    {'default': False, 'code': 'vfx_5k', 'name': '5k', 'type': 'Boolean', 'project_id': }
 
 import qshot
-from  qshot.api import execute
+from qshot import api
 import qshot.sql.events
 from qshot.sql.model import Project, CustomColumn, ColumnSchema, Shot, and_
 qshot.sql.events.NO_EVENTS2 = True
@@ -195,7 +195,7 @@ def create_properties(project, column_schema, schema_only=False, commit=False):
 		querystr = querystr % "{0} IS NOT NULL AND {0}!=0".format(code)
 	else:
 		querystr = querystr  % "{0} IS NOT NULL".format(code)
-	entities = execute(querystr)
+	entities = api.execute_query(querystr)
 
 	if not entities:
 		print '%s: Found NO shots - skipping' % code
@@ -217,7 +217,6 @@ def create_properties(project, column_schema, schema_only=False, commit=False):
 	return schema, records
 
 def find_projects_with_column(column):
-	from qshot.api.db import execute
 	querystr = 'SELECT projectname, project_id, COUNT(id) FROM Shot WHERE %s GROUP BY project_id'
 	shitquery = "SELECT projectname, id, code, {0} FROM Shot WHERE %s AND projectname=''".format(column['name'])
 	if column['type'] == 'Unicode':
@@ -230,7 +229,7 @@ def find_projects_with_column(column):
 		querystr  = querystr  % ("{0} IS NOT NULL".format(column['name']))
 		shitquery = shitquery % ("{0} IS NOT NULL".format(column['name']))
 
-	result = execute(querystr)
+	result = api.execute_query(querystr)
 	return querystr, shitquery, result
 
 if __name__=='__main__':

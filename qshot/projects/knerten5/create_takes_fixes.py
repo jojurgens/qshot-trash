@@ -35,7 +35,7 @@
 from qshot import Path
 def fix_fucking_paths():
 	from qshot import api
-	versions = api.find('Version', [['project_id', 'is', 1006]])
+	versions = api._fnd('Version', [['project_id', 'is', 1006]])
 	versions
 	for v in versions:
 		if ('KnertenogSjoormen_v35_20190405_softlock_v01' in v['path_base']

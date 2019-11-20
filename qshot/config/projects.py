@@ -35,20 +35,20 @@ def show_movie_panel(pagetype, projectname):
 	if pagetype != 'Shot':
 		return False
 	##if 'show_movie_panel' not in _CHECK_DB_STUFF:
-	##	ids = [x['project_id'] for x in sqh.execute('SELECT project_id FROM Movie GROUP BY project_id')]
+	##	ids = [x['project_id'] for x in sqh._sq_exe('SELECT project_id FROM Movie GROUP BY project_id')]
 	##	_CHECK_DB_STUFF['show_movie_panel'] = ids
 	##return project_id in _CHECK_DB_STUFF['show_movie_panel']
 	return True # fix this later - need to check which projects do have movies
 
 def show_activity_panel(pagetype, project_id):
-	from qshot.api import execute
+	from qshot import api
 	if pagetype=='Task':
 		return True
 	if pagetype not in ('Asset', 'Sequence', 'Shot', 'Version', 'Version'):
 		return False
 	if 'show_activity_panel' not in _CHECK_DB_STUFF:
 		querystr = 'SELECT project_id FROM Activity GROUP BY project_id'
-		ids = [x['project_id'] for x in execute(querystr)]
+		ids = [x['project_id'] for x in api.execute_query(querystr)]
 		_CHECK_DB_STUFF['show_activity_panel'] = ids
 	return project_id in _CHECK_DB_STUFF['show_activity_panel']
 

@@ -44,7 +44,7 @@ COND_ALL = {
 
 class TheNewJulija(object):
 	def __init__(self):
-		all_tasks = api.find('Task', project_id=1003, step='slap')
+		all_tasks = api._fnd('Task', project_id=1003, step='slap')
 		for t in all_tasks:
 			t.OLD_STATUS = t.status
 			if t.status not in ('apr','fin'):
@@ -86,28 +86,28 @@ class TheNewJulija(object):
 
 
 	def sync_renderjobs(self):
-		##blocked = api.find('Renderjob', {'conditions':
+		##blocked = api._fnd('Renderjob', {'conditions':
 		##	                            [['timesubmit', 'larger_or_equal', '2019-06-16'],
 		##	                             ['status', 'is', 'blocked'],
 		##	                             ['project_id', 'is', 1003],
 		##	                             RENDER]})
 		##self.set_value(blocked, 'rdy')
 
-		##failed = api.find('Renderjob', {'conditions':
+		##failed = api._fnd('Renderjob', {'conditions':
 		##	                            [['timecomplete', 'larger_or_equal', '2019-06-16'],
 		##	                             ['status', 'is', 'failed'],
 		##	                             ['project_id', 'is', 1003],
 		##	                             RENDER]})
 		##self.set_value(failed, 'tfix')
 
-		##killed = api.find('Renderjob', {'conditions':
+		##killed = api._fnd('Renderjob', {'conditions':
 		##	                            [['timecomplete', 'larger_or_equal', '2019-06-16'],
 		##	                             ['status', 'is', 'killed'],
 		##	                             ['project_id', 'is', 1003],
 		##	                             RENDER]})
 		##self.set_value(killed, 'smhld')
 
-		self.completed = api.find('Renderjob', {'conditions':
+		self.completed = api._fnd('Renderjob', {'conditions':
 	                                       [['timecomplete', 'larger_or_equal', '2019-06-16'],
 	                                        ['status', 'is', 'complete'],
 	                                        ['project_id', 'is', 1003],
@@ -115,13 +115,13 @@ class TheNewJulija(object):
 		self.set_value(self.completed, 'view')
 
 
-		self.pending = api.find('Renderjob', {'conditions':
+		self.pending = api._fnd('Renderjob', {'conditions':
 		                                      [['status', 'is', 'pending'],
 		                                       ['project_id', 'is', 1003],
 		                                       RENDER]})
 		self.set_value(self.pending, 'pend')
 
-		self.running = api.find('Renderjob',{'conditions':
+		self.running = api._fnd('Renderjob',{'conditions':
 		                                     [['status', 'is', 'running'],
 		                                      ['project_id', 'is', 1003],
 		                                      RENDER]})
@@ -150,10 +150,10 @@ class TheNewJulija(object):
 		#print('\n'.join('{code}, {status}'.format(**t.__dict__) for t in other_tasks))
 		other_tasks = self.all_tasks.values()
 
-		##renderjobs = api.find('Renderjob', {'conditions':
+		##renderjobs = api._fnd('Renderjob', {'conditions':
 	    ##                                    [['shot_id', 'is', [t.shot_id for t in other_tasks if t.shot_id]],
 		##                                     RENDER]})
-		renderjobs = api.find('Renderjob', {'conditions':
+		renderjobs = api._fnd('Renderjob', {'conditions':
 	                                        [['shot_id', 'is', [t.shot_id for t in other_tasks if t.shot_id]],
 		                                     RENDER]})
 		jobs_by_shot = {}

@@ -395,7 +395,7 @@ class SequenceCombo(QtGui.QComboBox):
 	def mousePressEvent(self, *x):
 		if not self._sequence_names:
 			self.setCursor(Qt.BusyCursor)
-			self._sequence_names, self._shot_ids = knutsen_shots_w_gallery(self._project_id)
+			self._sequence_names, self._shot_ids = get_shots_w_gallery_items(self._project_id)
 			self.addItem('')
 			for q in self._sequence_names:
 				self.addItem(q)
@@ -403,9 +403,8 @@ class SequenceCombo(QtGui.QComboBox):
 			self.setCursor(Qt.ArrowCursor)
 		super(SequenceCombo, self).mousePressEvent(*x)
 
-def knutsen_shots_w_gallery(project_id):
+def get_shots_w_gallery_items(project_id):
 	import time
-	from qshot.sql.helpers import execute
 	tm = time.time()
 	query = """\
 	SELECT Sequence.id AS "Sequence.id", Sequence.code AS "Sequence.code",
@@ -417,8 +416,8 @@ def knutsen_shots_w_gallery(project_id):
 	  AND Shot.retired=0 AND Assetfile.retired=0
 	GROUP BY Shot.id
 	ORDER BY Sequence.code""" % project_id
-	result = execute(query)
-	print 'Seq query: %s records; %s sec' % (len(result), round(time.time()-tm, 3))
+	result = qshot.api._execute_query(query, query_name='get_shots_w_gallery_items')
+	#print 'Seq query: %s records; %s sec' % (len(result), round(time.time()-tm, 3))
 	sequence_names = ['%s - %s' % (q['Sequence.code'], q['Sequence.title']) for q in result]
 	sequence_names = sorted(set(sequence_names))
 	shot_ids = {}

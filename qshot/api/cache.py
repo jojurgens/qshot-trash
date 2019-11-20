@@ -53,7 +53,7 @@ class EntityCache(object):
 			elif project_id:
 				querystr += " WHERE project_id=%i" % project_id
 
-		data = db.execute(querystr)
+		data = db.execute_query(querystr, query_name='EntityCache.execute')
 		return data
 
 	@classmethod
@@ -210,7 +210,7 @@ class TagCache(object):
 		querystr = ("SELECT tagstr FROM %s "
 		            "WHERE %s retired=0 "
 		            "GROUP BY tagstr") % (entity_type, projectId)
-		_tags_query = sqh.execute(querystr)
+		_tags_query = db.execute_query(querystr)
 		tags = []
 		for t in _tags_query:
 			if t['tagstr']:
@@ -289,10 +289,10 @@ class ProjectCache(object):
 
 	@classmethod
 	def _execute_query(cls, querystr, query_name = ''):
-		return db.execute(querystr,
-			              query_name = query_name,
-			              record_class = CachedProject,
-			              inject = {'entity_type': 'Project'})
+		return db.execute_query(querystr,
+		                        query_name = query_name,
+		                        record_class = CachedProject,
+		                        inject = {'entity_type': 'Project'})
 
 	@classmethod
 	def _add_shit(cls, projects):
@@ -441,8 +441,8 @@ class ProjectCache(object):
 		   GROUP BY  prj.id ORDER BY entity_count DESC'''.format('Project')
 		key = 'count_' + entity_type.lower()
 		if key not in self.__dict__ or refresh:
-			result = db.execute(query % entity_type.lower(),
-			                    query_name = 'q::ProjectCache.count')
+			result = db.execute_query(query % entity_type.lower(),
+			                        query_name = 'q::ProjectCache.count')
 			self.__dict__[key] = dict((e['id'], e['entity_count']) for e in result)
 		return self.__dict__[key]
 
@@ -486,7 +486,7 @@ class GigaCache(object):
 			            " GROUP BY {c} ORDER BY {c} "
 			            ).format(c=column, table=entity_type, project_clause=project_clause)
 
-			result = sqh.execute(querystr)
+			result = sqh._sq_exe(querystr)
 
 			if column=='tagstr':
 				# Quick hack. The tag class above is more detailed, but maybe this is all we need

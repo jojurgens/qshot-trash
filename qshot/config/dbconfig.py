@@ -86,9 +86,9 @@ class BooleanConfig(object):
 		# For example: SELECT `status` FROM task GROUP BY `status`
 		# takes approx 0.002/ on 120 000 rows. When grouping by project_id,
 		# it takes 0.3 seconds!
-		from qshot.api.db import execute
+		from  qshot import api
 		tm = time.time()
-		result = execute(querystr)
+		result = api.execute_query(querystr)
 		column = result[0].keys()[0]
 		result = sorted(set([x[column] for x in result
 		                     if x[column] not in ('',None)]))
@@ -206,8 +206,8 @@ Do an extra db query to fetch shot counts etc"""
 # .............................................................................
 
 if __name__=='__main__':
-	from qshot.api.db import execute
-	execute('select * from shot where id=-1')
+	from qshot import api
+	api.execute_query('select * from shot where id=-1')
 	grid_shot__show_title.getbool('solan2')
 
 	SHITBOING = ConfigEntry(123, **{'sabeltann': 666, 'elias': 99999})

@@ -38,7 +38,7 @@ def get_projectfiles2(entities, loadWhat, filters, multi_select):
 	    .replace(']))',')))')
 
 	# execute the query
-	all_files = api.db.execute(querystr)
+	all_files = api.execute_query(querystr)
 	##print 'Result: %i files\n' % len(all_files)
 	entities = dict((x['id'],x) for x in entities)
 	for f in all_files:

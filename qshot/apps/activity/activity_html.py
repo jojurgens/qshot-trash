@@ -2,9 +2,9 @@ import time
 import cPickle
 import datetime as dt
 import qshot
+from qshot import api
 import qshot.icons2 as qicons
 import qshot.thumbnail
-from qshot.sql.helpers import execute
 from qshot.config.tasks import STATUSES, get_steps_all
 from qshot.apps.activity.batch_update import ACTIONS, _get_status_name
 STEPS = get_steps_all()
@@ -166,7 +166,7 @@ class ActivityHtml(object):
 		##return _make_ugly_html(self.entity_type, querystr)
 		##def _make_ugly_html(entity_type, querystr):
 		tm = time.time()
-		result = execute(querystr, scoped_session=True, precommit=False)
+		result = api.execute_query(querystr, scoped_session=True)
 		if not result:
 			return ''
 		#print query

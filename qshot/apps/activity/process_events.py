@@ -22,7 +22,7 @@ class ProcessEvent(object):
 		self.log.info('Running %s on event %i' % (self.__class__.__name__, event['id']))
 		self.event = event
 
-		entities = api.find(self.entity_type, id=int(self.event['entity_id']))
+		entities = api._fnd(self.entity_type, id=int(self.event['entity_id']))
 		self.entity = entities[0] if entities else None
 		if self.entity:
 			self.log.debug('Found entity %s' % self._repr_entity(self.entity))
@@ -108,7 +108,7 @@ class VersionNewestFrame(ProcessEvent):
 		self.log.debug('Handling assetsim version %s' % self.entity)
 
 		# Find clothsim task on same shot
-		tasks = api.find('Task',
+		tasks = api._fnd('Task',
 		                 shot_id = self.entity['shot_id'],
 		                 step='clothsim')
 		if tasks:

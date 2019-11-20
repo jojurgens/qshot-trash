@@ -177,8 +177,8 @@ def scan_takedir(takedata,
 
 	try:
 		import qshot.sql.helpers as sqh
-		sqh.execute("UPDATE VERSION SET MASTER = 1 WHERE CODE     LIKE '%anim1%' AND projectname='hakkebakke' AND step='shoot';")
-		sqh.execute("UPDATE VERSION SET master = 0 WHERE CODE NOT LIKE '%anim1%' AND projectname='hakkebakke' AND step='shoot'")
+		sqh._sq_exe("UPDATE VERSION SET MASTER = 1 WHERE CODE     LIKE '%anim1%' AND projectname='hakkebakke' AND step='shoot';")
+		sqh._sq_exe("UPDATE VERSION SET master = 0 WHERE CODE NOT LIKE '%anim1%' AND projectname='hakkebakke' AND step='shoot'")
 	except:
 		pass
 	return TAKE, CHANGED

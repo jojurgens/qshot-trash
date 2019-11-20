@@ -13,7 +13,7 @@ if __name__=='__main__':
 
 
 import qshot
-from qshot import Path
+from qshot import Path, api
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 from qshot.loggers2 import getLogger, getLogName
@@ -145,10 +145,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			                               " been registered in the database. Please right"
 			                               " click the project file and do that.")
 		else:
-			from qshot.api.db import execute
 			statement = ('UPDATE ProjectFile SET _thumbnail="%s" WHERE id=%i'
 						 % (publishevent['_thumbnail'],projectfile['id']))
-			execute(statement)
+			api.execute_query(statement)
 			self.APP_HACK._something_happened('shithack_copy_thumbnail', {})
 
 	def add_items_last(self):

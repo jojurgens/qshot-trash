@@ -16,7 +16,7 @@ log = loggers.getLogger('qshot.api.sql.helpers')
 SESSION_COUNT = 0
 
 
-def execute(query_str,
+def _sq_exe(query_str,
             as_dict=True,
             scoped_session=False,
             print_query=False,  print_timing=False,
@@ -25,7 +25,7 @@ def execute(query_str,
             inject = None,
             precommit = qshot.constants.precommit_false):
 	if not scoped_session:
-		replace_sessions(caller='sqh.execute')
+		replace_sessions(caller='_sq_exe')
 	if precommit:
 		qshot.RAISE_HELL('precommit')
 	log.info(query_str)
@@ -73,7 +73,7 @@ def execute(query_str,
 				if scoped_session:
 					raise type(err), err, sys.exc_info()[2]
 				else:
-					session = replace_sessions('sqh.execute', print_=True, exception=err)
+					session = replace_sessions('sqh.execute', err)
 
 	result = session.execute(query_str)
 ##	except Exception as err:
@@ -115,6 +115,13 @@ def execute(query_str,
 		session.bind.dispose()
 
 	return result
+
+def execute(*args, **kwargs):
+	# The public function is `execute`, but internally we use `_sq_exe`.
+	# This is to make it easier to locate usages in the code, since `execute`
+	# is a farly standard word.
+	qshot.RAISE_HELL('sqh.execute')
+	return sqh._sq_exe(*args, **kwargs)
 
 def replace_sessions(caller='', print_=True, exception=None):
 	log.warn("Replace SQL session (caller='%s')")

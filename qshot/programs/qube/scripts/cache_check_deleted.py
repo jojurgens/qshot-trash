@@ -20,11 +20,11 @@ DRY_RUN = False
 def check_deleted(dry_run=DRY_RUN):
 	"""Set status_override to 'deleted' on cache records that can no longer be found by Qube's api"""
 	tm = time.time()
-	for project in api.find('Project', status='Active'):
+	for project in api._fnd('Project', status='Active'):
 		querystr = ("SELECT id, name, status, waiting, running, fucked, complete, timesubmit FROM renderjob"
 		            " WHERE status_override='' AND status IN ('blocked', 'pending', 'running')"
 		            " AND id>400000 AND name LIKE '%{}%' ORDER BY id").format(project.code)
-		jobs = sqh.execute(querystr)
+		jobs = sqh._sq_exe(querystr)
 		print('%s: %i jobs' % (project.code, len(jobs)))
 		date_columns = ('timesubmit', 'timestart', 'timecomplete')
 		for i, job in enumerate(jobs):
@@ -52,7 +52,7 @@ def check_deleted(dry_run=DRY_RUN):
 					           count = len(jobs),
 					           name = job['name']))
 				if not dry_run:
-					sqh.execute(statement)
+					sqh._sq_exe(statement)
 
 			if i % 500 == 0:
 				print('/*{time} - id: {id} ({num} of {count}) */ '

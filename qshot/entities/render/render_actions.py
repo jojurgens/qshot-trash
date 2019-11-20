@@ -83,7 +83,7 @@ def override_status(jobs, status):
 		             " WHERE id IN (%s)") % (status, job_ids)
 	print statement
 	import qshot.sql.helpers as sqh
-	sqh.execute(statement)
+	sqh._sq_exe(statement)
 
 def copy_to_clipboard(what, jobs):
 	if what in ('name', 'id'):

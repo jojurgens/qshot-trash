@@ -1,5 +1,5 @@
 import qshot
-from qshot.api._base import resolve
+from qshot import api
 from qshot.qt import QtGui, Qt, QtCore, set_windows_app_id
 import qshot.icons2 as qicons
 
@@ -179,11 +179,11 @@ class Controller(object):
 
 def _fetchListOfThings(entity_type, project_id):
 	entity_type = entity_type.capitalize()
-	return execute(("SELECT id,code,name FROM %s "
-	                "WHERE project_id='%i' AND retired = 0 "
-	                "ORDER BY name") % (entity_type, project_id),
-	               scoped_session=True, precommit = False,
-	               inject = [['entity_type', entity_type]])
+	return api.execute_query(("SELECT id,code,name FROM %s "
+	                          "WHERE project_id='%i' AND retired = 0 "
+	                          "ORDER BY name") % (entity_type, project_id),
+	                         scoped_session=True,
+	                         inject = [['entity_type', entity_type]])
 
 
 class Dialog(QtGui.QDialog, ui.Ui_Dialog):

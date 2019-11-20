@@ -8,7 +8,7 @@ def _get_stuff(projectname='', link_type='', ms_tasks=None, qs_tasks=None):
 		app.load('Asset', projectname, diff=False,
 			     active_only=False, visible_only=True)
 		from qshot import api
-		qs_tasks = api.find('Task', projectname=projectname, link_type=link_type)
+		qs_tasks = api._fnd('Task', projectname=projectname, link_type=link_type)
 		ms_tasks = app.ms.ms_tasks_all
 	return ms_tasks, qs_tasks
 

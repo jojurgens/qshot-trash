@@ -17,7 +17,6 @@ def get_shots(seqname='', use_cache=_USE_CACHE):
 		SHOTS = _CACHE.read(pickle=True)
 	else:
 		from qshot.sql.model import Shot
-		from qshot.sql.helpers import execute
 		shotdata = Shot.find(Shot.projectname=='solan3',
 		                     #Shot.code.like('q001.0%'),
 		                     joinedload=['assets'])

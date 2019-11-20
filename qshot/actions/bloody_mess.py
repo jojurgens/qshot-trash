@@ -3,7 +3,7 @@
 # into a couple of modules, then we'll clean it all up in time for Qshot 4
 
 import os
-from qshot import Path
+from qshot import Path, api
 import qshot.api.db as db
 import qshot.projectpaths.assetpath2 as assetpath2
 
@@ -12,6 +12,8 @@ import qshot.projectpaths.assetpath2 as assetpath2
 def resolve_asset_db_path(asset, assetdir_only=False):
 	# This only uses path info stored on asset
 	# todo: Misc overriding project root location though env vars
+	if not asset['path_root'] and not asset['path_ref']:
+		return ''
 	projectdir = asset['project']['path_root'].replace('\\', '/')
 	root =  asset['path_root'].replace('\\', '/')
 	rig =  asset['path_ref'].replace('\\', '/')
@@ -41,7 +43,7 @@ def get_asset_paths(entities, selected_task_step, default_devfile=False):
 		entities = [entities]
 	for entity in entities:
 		if entity['entity_type']=='Task':
-			asset = db.execute('SELECT code from Asset WHERE id=%i' % entity['asset_id'])
+			asset = api.execute_query('SELECT code from Asset WHERE id=%i' % entity['asset_id'])
 			asset = asset[0]
 			asset['id'] = entity['asset_id']
 			step = entity['step']

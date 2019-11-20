@@ -179,11 +179,11 @@ PRINT(__file__)
 
 if __name__=='__main__':
 	# Check for duplicate tasks. Old Qshot bug
-	check_dupes = db.execute(("SELECT COUNT(code), code, projectname FROM  task"
-                              " WHERE projectname in ('sabeltann')"
-                              " /* AND LINK_TYPE='Sequence' */"
-                              " AND retired=0"
-                              " GROUP BY projectname, code"))
+	check_dupes = api.execute_query(("SELECT COUNT(code), code, projectname FROM  task"
+	                                 " WHERE projectname in ('sabeltann')"
+	                                 " /* AND LINK_TYPE='Sequence' */"
+	                                 " AND retired=0"
+	                                 " GROUP BY projectname, code"))
 	dupes = []
 	for c in check_dupes:
 		if c['COUNT(code)'] > 1:
@@ -582,7 +582,7 @@ def _get_tasks_from_db(entity_types, projectname, filters=''):
 		filters = ' AND %s ' % filters
 	else:
 		filters = ''
-	import qshot.api.db as db
+
 	querystr = ("SELECT id,code,step,link_type,"
 		        " worked AS _curent_value_worked,"
 		        " remaining AS _current_value_remaining"
@@ -595,7 +595,7 @@ def _get_tasks_from_db(entity_types, projectname, filters=''):
 		        " ORDER BY code") % (projectname, link_type, filters)
 	##if entity_types or filters:
 	##	print querystr
-	tasks = db.execute(querystr)
+	tasks = api.execute_query(querystr)
 
 	task_linked_entities = []
 
@@ -612,7 +612,7 @@ def _get_tasks_from_db(entity_types, projectname, filters=''):
 
 def _get_users():#"""Get database records for all users with employee_id set"""
 	import qshot.sql.helpers as sqh
-	users = sqh.execute(("SELECT id,code,shortname,employee_id FROM User"
+	users = sqh._sq_exe(("SELECT id,code,shortname,employee_id FROM User"
 			             " WHERE employee_id IS NOT NULL"
 			             " AND retired=0"
 			             " ORDER BY code"))
@@ -622,7 +622,7 @@ def _get_users():#"""Get database records for all users with employee_id set"""
 
 def _get_shots(projectname):
 	import qshot.sql.helpers as sqh
-	shotdata = sqh.execute(("SELECT code,sequence_id,sec_per_day,cut_duration"
+	shotdata = sqh._sq_exe(("SELECT code,sequence_id,sec_per_day,cut_duration"
 	                        " FROM Shot"
 	                        " WHERE projectname='%s' AND retired=0"
 	                        " AND status!='omt'"
@@ -1546,7 +1546,7 @@ def copy_seq_to_shot(projectname, commit=True):
 		warnings.warn('commit is False, so no changes will be applied')
 
 	tm = tm_queries = time.time()
-	seqs = api.find('Sequence', projectname=projectname)
+	seqs = api._fnd('Sequence', projectname=projectname)
 	tm = _timing('copy_seq_to_shot - queries seq', tm)
 
 	if not seqs:
@@ -1705,12 +1705,13 @@ def _set_default_remaining_days():
 
 
 def hackfix_days_adjust(seqtask):
-	seq_shots = api.execute('SELECT id FROM Shot WHERE sequence_id=%i AND retired=0' % seqtask.sequence_id)
+	seq_shots = api.execute_query('SELECT id FROM Shot WHERE sequence_id=%i AND retired=0' % seqtask.sequence_id)
 	if not seq_shots:
 		return 0
 	shot_ids = ','.join(map(str, [x['id'] for x in seq_shots]))
-	shot_tasks = api.execute(("SELECT days_adjust FROM Task"
-                             " WHERE shot_id IN (%s) AND step='%s' AND retired=0") % (shot_ids, seqtask.step))
+	shot_tasks = api.execute_query(("SELECT days_adjust FROM Task"
+	                                " WHERE shot_id IN (%s) AND step='%s' AND retired=0")
+	                               % (shot_ids, seqtask.step))
 	days_adjust = sorted(set([x['days_adjust'] for x in shot_tasks if x['days_adjust'] not in (None,0)]))
 	if len(days_adjust)>1:
 		warnings.warn(('%s shot-tasks on %s have different `days_adjust` values. '

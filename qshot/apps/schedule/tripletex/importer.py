@@ -1613,7 +1613,7 @@ def copy_seq_to_shot(projectname, commit=True):
 		warnings.warn('commit is False, so no changes will be applied')
 
 	tm = tm_queries = time.time()
-	seqs = api.find('Sequence', projectname=projectname)
+	seqs = api._fnd('Sequence', projectname=projectname)
 	tm = _timing('copy_seq_to_shot - queries seq', tm)
 
 	if not seqs:
@@ -1793,7 +1793,8 @@ def hackfix_days_adjust(seqtask):
 		return 0
 	shot_ids = ','.join(map(str, [x['id'] for x in seq_shots]))
 	shot_tasks = api.execute_query(("SELECT days_adjust FROM Task"
-	                                " WHERE shot_id IN (%s) AND step='%s' AND retired=0") % (shot_ids, seqtask.step))
+	                                " WHERE shot_id IN (%s) AND step='%s' AND retired=0") 
+									% (shot_ids, seqtask.step))
 	days_adjust = sorted(set([x['days_adjust'] for x in shot_tasks if x['days_adjust'] not in (None,0)]))
 	if len(days_adjust)>1:
 		warnings.warn(('%s shot-tasks on %s have different `days_adjust` values. '

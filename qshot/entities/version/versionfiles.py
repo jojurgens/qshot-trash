@@ -96,7 +96,7 @@ import os, time
 def get_shitboing():
 	import qshot.api.db as db
 	def get_shit():
-		data = db.execute("SELECT code,modified,version_id,path_base,filetype FROM Versionfiles")
+		data = db.execute_query("SELECT code,modified,version_id,path_base,filetype FROM Versionfiles")
 		vfiles = dict((x['version_id'],[]) for x in data)
 		for x in data:
 			vfiles[x['version_id']].append(x)
@@ -192,7 +192,7 @@ class VersionFilesScanner():
 	#frames = {}
 	#all_files = []
 
-	#db.execute("SELECT id,code,path_base,path_Root from Version WHERE step='comp' and projectname='solan2' and retired=0
+	#db.execute_query("SELECT id,code,path_base,path_Root from Version WHERE step='comp' and projectname='solan2' and retired=0
 	STATEMENT = ("INSERT INTO `qshot3`.`versionfiles` (`path_root`, `path_base`, `code`, "
 	             "`created`, `modified`, `filetype`, `size`, `size_mb`, `last_seen`, `version_id`, `seqname`) "
 	             "VALUES "
@@ -205,7 +205,7 @@ class VersionFilesScanner():
 		self.result = []
 
 	def run(self, commit=True):
-		self.sequences = db.execute(("SELECT id,code from Sequence WHERE projectname='solan2' "
+		self.sequences = db.execute_query(("SELECT id,code from Sequence WHERE projectname='solan2' "
 		                             " AND retired=0 AND code NOT IN ('q200.0', 'q201.0', 'q202.0', 'q203.0', 'q204.0', 'q205.0', 'q666.6') "
 		                             " ORDER BY code"))
 		for seq in self.sequences:
@@ -213,7 +213,7 @@ class VersionFilesScanner():
 
 
 	def do_sequence(self, sequence, commit=True):
-		versions = db.execute(("SELECT * From Version WHERE projectname='solan2' "
+		versions = db.execute_query(("SELECT * From Version WHERE projectname='solan2' "
 		                       " AND code LIKE '{0}%' and step='comp'").format(sequence['code']))
 		for version in versions:
 			if not version['path_root']:
@@ -260,8 +260,8 @@ class VersionFilesScanner():
 		if commit:
 			results = []
 ##			for f in frames:
-##				results.append(db.execute(f, precommit=qshot._NOCOMMIT))
-			result = db.execute(frames)
+##				results.append(db.execute_query(f, precommit=qshot._NOCOMMIT))
+			result = db.execute_query(frames)
 		self.inserts.extend(frames)
 
 		tm_insert = round(time.time()-tm, 3)
@@ -306,20 +306,20 @@ SPEED TEST
 	tt = TIMES[version['code']] = {'version': version['code'], 'files': len(frames)}
 	tm = time.time()
 	for f in frames:
-		db.execute(f, precommit=True)
+		db.execute_query(f, precommit=True)
 	tt['single/commit'] = round(time.time()-tm, 3)
 
 	tm = time.time()
 	for f in frames:
-		db.execute(f, precommit=qshot._NOCOMMIT)
+		db.execute_query(f, precommit=qshot._NOCOMMIT)
 	tt['single/none'] = round(time.time()-tm, 3)
 
 	tm = time.time()
-	db.execute('; '.join(frames), precommit=True)
+	db.execute_query('; '.join(frames), precommit=True)
 	tt['batch/commit'] = round(time.time()-tm, 3)
 
 	tm = time.time()
-	db.execute('; '.join(frames), precommit=qshot._NOCOMMIT)
+	db.execute_query('; '.join(frames), precommit=qshot._NOCOMMIT)
 	tt['batch/none'] = round(time.time()-tm, 3)
 
 import qshot.lib.prettytable as pt

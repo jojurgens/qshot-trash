@@ -234,7 +234,7 @@ class SceneOperation(object):
 				# Not creating Activities yet - need some magic (probably on context)
 				# to figure out the current seq, scene and shot
 				scene = Path(p.sceneName())
-				scene = qshot.api.find('Scene', project_id=context.project.id,
+				scene = qshot.api._fnd('Scene', project_id=context.project.id,
 				                       code=scene.stem.replace('_anim',''))
 				if scene:
 					scene = scene[0]
@@ -329,7 +329,7 @@ class SceneOperation(object):
 			return result not in (None, False)
 
 		raise NotImplementedError('create')
-		
+
 
 # Removed in Maya branch?
 def create_maya_scene(filepath, context, ignore_file_exists_error=True):

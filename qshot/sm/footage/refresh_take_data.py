@@ -45,9 +45,9 @@ def refresh_takes(projectname, in_progress=True, ignore_task_status=False, **kwa
 	shot_query = get_shots(projectname, in_progress, ignore_task_status, **kwargs)
 ####	#print 'statuses',statuses
 ####	if in_progress == 2:
-####		shots = api.find('Shot', projectname=projectname) # code='q019.0_s001.0',
+####		shots = api._fnd('Shot', projectname=projectname) # code='q019.0_s001.0',
 ####	else:
-##	shot_query = api.find('Shot', projectname = projectname, qq_linked=LINKED_ARGS) # 2017-01
+##	shot_query = api._fnd('Shot', projectname = projectname, qq_linked=LINKED_ARGS) # 2017-01
 ####	shot_query = api.QuerySet('Shot',
 ####	                          projectname = projectname,
 ####	                          qq_linked = LINKED_ARGS,
@@ -108,7 +108,7 @@ def get_shots(projectname, in_progress=True, ignore_task_status=False, **kwargs)
 			                                                   ['link_type', 'is', 'Shot']],
 			                             'operator': 'and'}],
 			                'operator': 'all'}}
-	shot_query = api.find('Shot', projectname = projectname,
+	shot_query = api._fnd('Shot', projectname = projectname,
 	                      qq_linked=LINKED_ARGS, **kwargs)
 	return shot_query
 

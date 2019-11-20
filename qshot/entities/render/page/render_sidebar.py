@@ -86,7 +86,7 @@ class Box_Step(sidebar_box2.ListFilterBox):
 ##			querystr = ('SELECT id FROM Shot'
 ##			            ' WHERE sequence_id IN (%s) AND retired=0'
 ##			            % ','.join(map(str, seq_ids)))
-##			shot_ids = [x['id'] for x in db.execute(querystr)]
+##			shot_ids = [x['id'] for x in db.exec ute(querystr)]
 ##			return [['shot_id', 'is', shot_ids]]
 ##		return []
 

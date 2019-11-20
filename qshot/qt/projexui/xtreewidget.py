@@ -81,7 +81,7 @@ def loadAssetList(widget, project, cached=False):
 			WHERE = "code='%s'" % project
 		else:
 			WHERE = "id='%s'" % project
-		project = sqh.execute(("SELECT id, code, name, path_root FROM Project WHERE retired=0"
+		project = sqh._sq_exe(("SELECT id, code, name, path_root FROM Project WHERE retired=0"
 			                  " AND %s")  % WHERE)
 		project = project[0]
 		project.update({
@@ -91,7 +91,7 @@ def loadAssetList(widget, project, cached=False):
 		    'hello': 'djdoehdo',
 		    'entity_type': 'Project'})
 
-		assets = sqh.execute(("SELECT id, code, type FROM Asset WHERE retired=0"
+		assets = sqh._sq_exe(("SELECT id, code, type FROM Asset WHERE retired=0"
 			                  " AND project_id='%s'"
 			                  " AND type != 'Char subasset'")  % project['id'])
 		if cached:

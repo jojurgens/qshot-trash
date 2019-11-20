@@ -31,7 +31,7 @@ def select(table, columns, where, group_by='', order_by='code', _secret_arg=None
 		query += ' GROUP BY '+group_by
 	if order_by:
 		query += ' ORDER BY '+order_by
-	return execute(query)
+	return execute_query(query)
 
 
 class ConnectionWrapper(object): # Will be deprecated - waste of time
@@ -77,15 +77,16 @@ class ConnectionWrapper(object): # Will be deprecated - waste of time
 			self.connect()
 
 		querystring = querystring.replace('"Asset".','Asset.')
-		result = execute(querystring,
-	                     query_name = query_name,
-	                     inject = kwargs,
-	                     cursor = self.cursor(),
-		                 timing=self._timing)
+		result = execute_query(querystring,
+		                       query_name = query_name,
+		                       inject = kwargs,
+		                       cursor = self.cursor(),
+		                       timing=self._timing)
 		if not _dbconfig.sqlite and self._auto_close:
 			self.connection.close()
 			self.connection = None
 		return result
+	_execute_query = execute
 
 	def connect(self):
 		"""Connecting with MySQLdb is slightly faster than using an SqlALchemy
@@ -149,7 +150,7 @@ def connect(dictcursor=True):
 	return connection
 
 
-def execute(statement,
+def execute_query(statement,
             query_name = '',
             connection = None,
             cursor = None,
@@ -160,9 +161,9 @@ def execute(statement,
             inject = None,
             record_class = None,
 
-            # just for compatibility w sqh.execute
+            # just for compatibility w sqh._sq_exe
             print_query = False,
-            _PRINT_TIMING = False,
+            print_timing = False,
             scoped_session = None,
             timing = None):
 	"""Executes SELECT, INSERT, or UPDATE statements.
@@ -272,7 +273,9 @@ def execute(statement,
 	_timing.TIMING_QUERY2.append((timing['time_total'], query_name, timing))
 	return result
 
-execute_query = execute
+def execute(*args, **kwargs):
+	qshot.RAISE_HELL('api.execute')
+	return execute_query(*args, **kwargs)
 
 def _get_operation(statement, _kdowbfpo2bfol):
 	"""Figure out if query is SELECT, UPDATE, INSERT or DELETE"""

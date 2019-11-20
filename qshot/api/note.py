@@ -634,9 +634,9 @@ class NoteList(UserList):
 			return self
 		notedict = dict((x['id'],x) for x in self.data)
 		connection = connection or db.ConnectionWrapper()
-		replies = connection.execute('SELECT * FROM Reply where note_id IN (%s)'\
-		                             % ','.join(map(str,notedict.keys())),
-		                             query_name = 'q::NoteList.fetch_replies')
+		replies = connection._execute_query('SELECT * FROM Reply where note_id IN (%s)'\
+		                                    % ','.join(map(str,notedict.keys())),
+		                                    query_name = 'q::NoteList.fetch_replies')
 		for note in self.data:
 			note['replies'] = []
 		for rep in replies:
@@ -736,7 +736,7 @@ def find_notes_by_linked_entity(link_type,
 		return query
 
 	#connection = db.ConnectionWrapper()
-	#notes = connection.execute(query, entity_type='Note',
+	#notes = connection._execute_query(query, entity_type='Note',
 	#                           query_name = 'q::find_notes_by_linked_entity')
 
 	# We need to do this with a full blown SqlAlchemy queries, or we just get

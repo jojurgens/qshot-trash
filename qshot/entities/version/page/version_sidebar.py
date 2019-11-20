@@ -1,10 +1,9 @@
 import qshot
-from qshot import constants as c
+from qshot import api, constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.loggers2 as loggers
 import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
-import qshot.api.db as db
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
@@ -145,7 +144,7 @@ class SideBar(sidebar.SideBar):
 		query = ("SELECT layer FROM Version WHERE project_id='%i' "
 	             "AND layer IS NOT NULL AND layer!='' AND retired=0 "
 	             "GROUP BY layer ORDER BY layer") % self.config_page['project']['id']
-		all_layers = db.execute(query, query_name='version._sidebar>get layers')
+		all_layers = api.execute_query(query, query_name='version._sidebar>get layers')
 		all_layers = [x['layer'] for x in all_layers]
 
 		for layer in all_layers:
@@ -249,7 +248,7 @@ class FileTypeBox(sidebar_box2.ListFilterBox):
 		                    " AND _filetypes!='' AND _filetypes IS NOT NULL"
 		                    " GROUP BY _filetypes")\
 	                       % project_id)
-		filetypes = db.execute(filetypes_query)
+		filetypes = api.execute_query(filetypes_query)
 		filetypes = sorted([x['_filetypes'] for x in filetypes if x])
 		return filetypes
 
@@ -270,7 +269,7 @@ class ErrorBox(sidebar_box2.ListFilterBox):
 	                      ' AND _errors IS NOT NULL AND _errors!=""'
 		                  ' GROUP BY _errors')\
 	                       % project_id)
-		result = db.execute(filetypes_query)
+		result = api.execute_query(filetypes_query)
 
 		errors = []
 		for err in result:

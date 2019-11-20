@@ -494,7 +494,7 @@ class VersionList(EntityList):
 		statement = 'SELECT * FROM %s WHERE id IN (%s)'\
 		    % (link_type, ','.join(map(str,ids)))
 
-		other_side = connection.execute(statement, entity_type=link_type)
+		other_side = connection._execute_query(statement, entity_type=link_type)
 		entitylist = return_class()._inject_data(other_side)
 		return entitylist
 
@@ -584,7 +584,7 @@ class VersionList(EntityList):
 ##
 ##		connection = connection or _db.ConnectionWrapper()
 ##
-##		other_side = connection.execute('SELECT * FROM Shot WHERE id IN (%s)'\
+##		other_side = connection._execute_query('SELECT * FROM Shot WHERE id IN (%s)'\
 ##		                                % ','.join(map(str,ids)),
 ##		                                entity_type = 'Shot')
 ##
@@ -881,8 +881,8 @@ class NoteList(EntityList):
 			return self
 		notedict = dict((x['id'],x) for x in self._raw)
 		connection = connection or _db.ConnectionWrapper()
-		replies = connection.execute('SELECT * FROM Reply where note_id IN (%s)'\
-		                             % ','.join(map(str,notedict.keys())))
+		replies = connection._execute_query('SELECT * FROM Reply where note_id IN (%s)'\
+		                                   % ','.join(map(str,notedict.keys())))
 		for rep in replies:
 			note = notedict[rep['note_id']]
 			rep['note'] = note

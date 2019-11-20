@@ -16,8 +16,8 @@ class Config(object):
 		self.qshot = {}
 
 		tm = time.time()
-		result = db.execute("SELECT * FROM config WHERE retired=0",
-		                    query_name = 'q::api.config.Config #98788')
+		result = db.execute_query("SELECT * FROM config WHERE retired=0",
+		                          query_name = 'q::api.config.Config #98788')
 		#print 'Config Query', round(time.time()-tm, 3)
 		for res in result:
 			self._do_ding_dong(res)

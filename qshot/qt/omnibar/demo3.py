@@ -41,9 +41,9 @@ class DataLoader(LoaderThread):
 
 	def run(self):
 		tm = time.time()
-		from qshot.sql.helpers import execute
-		assets = execute(("SELECT id, code, name, project_type, agency, client, "
-		                  "year, technique, status FROM Project"))
+		from qshot.sql.helpers import _sq_exe
+		assets = sqh._sq_exe(("SELECT id, code, name, project_type, agency, client, "
+		                      "year, technique, status FROM Project"))
 		for ass in assets:
 			subject = (ass['name'] or ass['code'])
 			item = QtGui.QStandardItem(subject)

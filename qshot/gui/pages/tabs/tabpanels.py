@@ -1,14 +1,12 @@
 import os, time
 import warnings
 
-from qshot import Path
+from qshot import Path, api
 from qshot import constants as c
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qgrid2 import constants as qgconst
 import qshot.icons2 as qicons
 import qshot.qt.widgets.stateful
-import qshot.api as api
-import qshot.api.db as db
 import qshot.config.projects as config_projects
 import qshot.loggers2 as loggers
 
@@ -157,7 +155,7 @@ class SeqList_on_AssPage(PagePanel):
 				GROUP BY Shot_1.sequence_id, `Asset`.id"""
 			    % (parentPageData[0]['project_id'], ', '.join(ids)))
 
-		SHITTY_HACK_result = db.execute(SHITTY_HACK)
+		SHITTY_HACK_result = api.execute_query(SHITTY_HACK)
 		seq_ids = [d['sequence_id'] for d in SHITTY_HACK_result]
 		filters = {'conditions': {'conditions': [['id', 'is', seq_ids]],
 				                  'operator': 'and'}}
@@ -188,7 +186,7 @@ class SeqTab_Linked_Assets(PagePanel):
 	          AND Shot_1.sequence_id IN (%s)
 	        GROUP BY Shot_1.sequence_id, Asset.id""" % (parentPageData[0]['project_id'], ', '.join(ids))
 
-		SHITTY_HACK_result = db.execute(SHITTY_HACK)
+		SHITTY_HACK_result = api.execute_query(SHITTY_HACK)
 		filters = {'conditions': {
 		                'conditions': [['id', 'is', [d['asset_id'] for d in SHITTY_HACK_result]]],
 		                'operator': 'and'}}
@@ -206,7 +204,7 @@ FROM `Asset` LEFT OUTER JOIN `x_Shot_Asset` AS `x_Shot_Asset_1` ON `Asset`.id = 
 LEFT OUTER JOIN `Shot` AS `Shot_1` ON `Shot_1`.id = `x_Shot_Asset_1`.`Shot_id`
 WHERE `Asset`.retired = 0
 	AND `Asset`.id IN (%s)''' % ', '.join(ids)
-		SHITTY_HACK_result = db.execute(SHITTY_HACK)
+		SHITTY_HACK_result = api.execute_query(SHITTY_HACK)
 		if not SHITTY_HACK_result \
 		   or all([a['shot_id'] is None for a in SHITTY_HACK_result]):
 			self.content.clear()
@@ -280,12 +278,12 @@ class LinkedTasksTab(PagePanel):
 			from qshot.sql.model import Task
 			import qshot.sql.helpers as sqh
 			seq_ids  = [e['id'] for e in data]
-			shot_ids = sqh.execute('SELECT id from Shot WHERE sequence_id IN (%s)' % ','.join(map(str, seq_ids)))
+			shot_ids = sqh._sq_exe('SELECT id from Shot WHERE sequence_id IN (%s)' % ','.join(map(str, seq_ids)))
 			shot_ids  = [e['id'] for e in shot_ids]
 
 			query = Task.query().filter(Task.shot_id.in_(shot_ids))
 			query = sqh.format_query(query)
-			records = sqh.execute(query)
+			records = sqh._sq_exe(query)
 
 			for record in records:
 				record['entity_type'] = 'Task'

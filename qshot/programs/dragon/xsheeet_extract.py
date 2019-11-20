@@ -12,7 +12,7 @@ if __name__=='__main__':
 import qshot.api as api
 
 if __name__=='__main__':
-	shots = api.find('Shot',
+	shots = api._fnd('Shot',
 	                  projectname='solan3',
 ##		              dialogue==''None,
 		              linked = {

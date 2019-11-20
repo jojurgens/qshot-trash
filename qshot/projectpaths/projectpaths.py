@@ -89,9 +89,9 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 				if project in self._cached_projectdirs:
 					self.projectdir = self._cached_projectdirs[project]
 				else:
-					from qshot.api.db import execute
+					from qshot import api
 					query = ("SELECT path_root FROM Project WHERE code='%s'" % project)
-					self.projectdir = execute(query)[0]['path_root']
+					self.projectdir = api.execute_query(query)[0]['path_root']
 					self._cached_projectdirs[project] = self.projectdir
 
 		self._time_get = 0

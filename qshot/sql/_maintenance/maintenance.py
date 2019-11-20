@@ -38,7 +38,7 @@ SKIP_PROJECTS = ('knutsen hakkebakke odd solan2 pelle2 rulletrappen solan knerte
                  ' skyggeprosjekt prj solan3_purgatory tmp'
                  ).split(' ') # kutoppen solan3
 _SKIP_PROJECTS2 = ''.join(sorted(["'%s',"%x for x in SKIP_PROJECTS if x]))[:-1]
-SKIP_PROJECT_IDS = [int(e['id']) for e in db.execute('SELECT id FROM project WHERE code IN (%s)' % _SKIP_PROJECTS2)]
+SKIP_PROJECT_IDS = [int(e['id']) for e in api.execute_query('SELECT id FROM project WHERE code IN (%s)' % _SKIP_PROJECTS2)]
 _TIMING = {}
 
 def PRINT(x):
@@ -61,7 +61,7 @@ class MaintenanceApp(qshot.core.Application):
 		                " Project.name, Project.project_type, Project.technique, Project.fps"
 		                " FROM Project WHERE (`status`='active' OR id=943) AND retired=0"
 		                " ORDER BY NAME")
-		self.projects = api.db.execute(projectquery)
+		self.projects = api.execute_query(projectquery)
 		self.projectnames = [x['code'] for x in self.projects]
 
 		if errorlogging:
@@ -146,9 +146,9 @@ def _cleanup_task_users_get_stuff(projectname):
 	##if _TASK_USERS_API_TEST:
 	##	tm = time.time()
 	##	if projectname:
-	##		api_tasks  = api.find('Task', [['projectname','is',projectname]])
+	##		api_tasks  = api._fnd('Task', [['projectname','is',projectname]])
 	##	else:
-	##		api_tasks  = api.find('Task', [['projectname','is_not',SKIP_PROJECTS]])
+	##		api_tasks  = api._fnd('Task', [['projectname','is_not',SKIP_PROJECTS]])
 	##	api_tasks.execute()
 	##	PRINT('Found %i api tasks in %s seconds' % (len(tasks), round(time.time()-tm, 3)))
     ##
@@ -159,7 +159,7 @@ def _cleanup_task_users_get_stuff(projectname):
 	users = dict((usr.shortname.lower(), usr) for usr in users)
 
 	##if _TASK_USERS_API_TEST:
-	##	api_users = api.find('User')
+	##	api_users = api._fnd('User')
     ##
 	##	assert len(api_tasks) == len(tasks)
 	##	assert len(api_users) == len(users)
@@ -260,7 +260,7 @@ def cleanup_projectname(events=False, commit=True):
 		changed = 0
 		if table.__tablename__ == 'media':
 			return
-		result = api.find(table.__tablename__,
+		result = api._fnd(table.__tablename__,
 				          expressions=[table.projectname == None,
 		                               m.not_(table.project_id.in_(SKIP_PROJECT_IDS))])
 		entities = result.execute()
@@ -283,7 +283,7 @@ def cleanup_projectname(events=False, commit=True):
 			PRINT('\n'.join(statements))
 			if commit:
 				for statement in statements:
-					db.execute(statement)
+					api.execute_query(statement)
 
 	for table in m._PROJECTABLE:
 		clean(table)
@@ -314,7 +314,7 @@ def sequence_set_notecount(tasks=None, prnt=True, commit=True, events=False, pre
 	set_sequence_notecount(project_ids)
 
 def set_task_code(projectname):
-	tasks = api.find('Task', projectname=projectname)
+	tasks = api._fnd('Task', projectname=projectname)
 	tasks.fetch_assets()
 	tasks.fetch_sequences()
 	tasks.fetch_shots()
@@ -346,7 +346,7 @@ def _project_tasks_query(projectname, precommit=True):
 				                                "WHERE Task.project_id NOT IN (%s)\n\tGROUP BY"
 		                                        % str(SKIP_PROJECT_IDS)[1:-1])
 
-	projects = db.execute(projects_query, scoped_session=precommit)
+	projects = api.execute_query(projects_query, scoped_session=precommit)
 	project_ids = [p['id'] for p in projects]
 	return projects_query, projects, project_ids
 
@@ -404,7 +404,7 @@ def task_set_thumbnail_shot(projectname = '',
 	# new style, just get specified or active minus skip_projects
 	project_ids = [x.id for x in _get_projects(projectname, skip_projects)]
 
-	shots = api.find('Shot', project_id=project_ids)
+	shots = api._fnd('Shot', project_id=project_ids)
 	shots.tasks
 	shots.versions
 
@@ -691,7 +691,7 @@ def __shot_set_thumbnail_from_version(projectnames=None, commit=False, events=Fa
 		if master and v._thumbnail:
 			s._thumbnail = master['_thumbnail']
 	if not projectnames:
-		projects = db.execute("SELECT projectname FROM `Version` GROUP BY projectname")
+		projects = api.execute_query("SELECT projectname FROM `Version` GROUP BY projectname")
 		projects = [pr['projectname'] for pr in projects]
 	else:
 		projects = projectnames
@@ -747,7 +747,7 @@ def version_set_shotseqname(projectname, events=False):
 def find_dupe_tasks(app=None, project_ids=None):
 	if project_ids is None:
 		projects_query, projects, project_ids = _project_tasks_query('')
-	all_tasks = api.find('Task',
+	all_tasks = api._fnd('Task',
 		                 project_id=project_ids).execute()
 	tasks = {}
 	for t in all_tasks:

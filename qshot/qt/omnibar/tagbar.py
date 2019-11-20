@@ -27,7 +27,6 @@ import os
 import sys
 import fnmatch
 from qshot.qt import QtGui,QtCore,Qt
-from qshot.sql.helpers import execute
 import qshot.qt.omnibar.constants as constants
 from qshot.qt.omnibar.loader import LoaderThread
 
@@ -322,7 +321,7 @@ class DataLoader(LoaderThread):
 
 	def run(self):
 ##		#tm = time.time()
-##		records = execute('SELECT subject, content FROM Note')
+##		records = _sq_exe('SELECT subject, content FROM Note')
 ##		words = []
 ##		for rec in records:
 ##			if rec['subject']:

@@ -1,4 +1,5 @@
 import time
+from qshot import api
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
 import qshot.icons2 as qicons
@@ -6,6 +7,7 @@ import qshot.gui.toolbar3 as tb3
 import qshot.gui.pages.playback as playback
 import qshot.gui.widgets as widgets
 import qshot.gui.tooltips
+import qshot.lib.helpers as h
 
 
 class ToolBar(tb3.ToolBar, playback.PlaybackButtons):
@@ -47,12 +49,10 @@ class TripleTexLabel(QtGui.QPushButton):
 	class TripletexThread(QtCore.QThread):
 		got_date = QtCore.Signal(str, unicode)
 		def run(self):
-			import qshot.lib.helpers as h
-			import qshot.api.db as db
 			while 1:
-				trip = db.execute("SELECT * FROM Activity"
-					              " WHERE `code` LIKE 'tripletex_update_task%'"
-				                  " ORDER BY id DESC LIMIT 1")
+				trip = api.execute_query("SELECT * FROM Activity"
+				                         " WHERE `code` LIKE 'tripletex_update_task%'"
+				                         " ORDER BY id DESC LIMIT 1")
 				if not trip:
 					return
 				import cPickle

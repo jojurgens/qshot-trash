@@ -223,11 +223,11 @@ class DataLoader(loader.LoaderThread):
 
 	def run(self):
 		tm = time.time()
-		from qshot.api.db import execute
-		entities = execute(("SELECT id, code, name, project_type, agency, client, "
-	                      "year, technique, status FROM Project"),
-	                     query_name = 'q::ProjectMenu DataLoader',
-	                     scoped_session=True)
+		from qshot import api
+		entities = api.execute_query(("SELECT id, code, name, project_type, agency, client, "
+		                              "year, technique, status FROM Project"),
+		                             query_name = 'q::ProjectMenu DataLoader',
+		                             scoped_session=True)
 
 		# bug 37839 - _completer.activated passes string, not data
 		self._DATA_HACK = entities

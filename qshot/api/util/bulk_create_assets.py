@@ -25,7 +25,7 @@ def bulk_create_assets(project, asset_data, assert_unique=True, commit=True):
 	project = api.resolve('Project', project)
 	querystr = ("SELECT code FROM Asset where project_id=%i AND retired=0 AND code IN ('%s')"
 	            % (project.id, "','".join(asset_codes)))
-	dupes = api.execute(querystr)
+	dupes = api.execute_query(querystr)
 
 	if len(dupes)==1:
 		raise CreateEntityError("An asset named '%s' already exists" % dupes[0]['code'])
