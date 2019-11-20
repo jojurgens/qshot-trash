@@ -250,9 +250,7 @@ class GridLoader(object):
 			self._loadprog.debug("Do assets")
 			assets = read.shot_fetch_assets(entity_list, self.injectAssets_callback)
 
-		if entity_type=='Asset' \
-		   and self.project['code'] in ('elias','solan','solan1','solan2','solan3',
-		                            'knutsen','odd','sabeltann','hakkebakke'): # dbconfig
+		if entity_type=='Asset' and qshot.config.dbconfig.asset_show_shotcount.getbool(self.project['code']):
 			self._loadprog.debug("Do asset/shotcount")
 			assets = read.asset_fetch_shotcount(self.project['code'], entity_list,
 			                                    self._injectShotCount_callback)

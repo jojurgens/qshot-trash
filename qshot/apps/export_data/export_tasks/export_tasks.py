@@ -124,10 +124,20 @@ class QshotDumpTasks(object):
 			# interested in. Should probably make a config for that somewhere
 			query.filter(Task.step.notin_(IGNORE_STEPS))
 
+		# Fetch tasks, since we need to eagerload linked users. Maybe that can be done
+		# when eagerloading tasks on Shot/Asset?
+		# Node.children.property.strategy.join_depth or something like that
+
 		# Eager-load linked users - and assets or shots (depending on what
 		# `Task.link_type` is set to). This will construct a single big query
 		# that fetches everything in one go. Doing this *may* be quite slow, but
 		# it's the easiest way of getting everything we need.
+		# Maybe it can be done when eagerloading tasks on Shot/Asset?
+		# Node.children.property.strategy.join_depth or something like that
+		##taskquery = Task.query(joinedload=['users', link_type.lower()], precommit=False)\
+        ##                .filter(Task.link_type==link_type,
+        ##                        Task.projectname==self.projectname)
+
 		query = query.options(orm.joinedload(Task.asset))
 		query = query.options(orm.joinedload(Task.users))
 

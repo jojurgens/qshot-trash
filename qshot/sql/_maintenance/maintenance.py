@@ -509,65 +509,6 @@ def note_set_thumbnail(notes=None,
 		raise MaintenanceError('note_set_thumbnail')
 
 
-def __cleanup_files(projectname, commit=True, events=False):
-	qshot.sql.events.NO_EVENTS2 = not events
-
-	assets = m.Asset.find(m.Asset.projectname==projectname,
-		                  order_by=[m.Asset.type, m.Asset.code])
-	ass_by_code = dict((a.code, a) for a in assets)
-	MISS = []
-	PATHS = []
-
-	for ass in assets:
-		assname = ass.code
-		if assname.endswith('_props'):
-			continue
-
-		# get template path
-		dr = assetdir('sabeltann', 'langemann', 'rig', db=False)
-		default_root = ass.ppaths().root
-		default_ref  = ass.ppaths().ref
-
-		meta = ass.path_meta
-
-		if not ass.path_root and default_root and default_root.exists():
-			ass.path_root = default_root
-			#prinxt 'DEFAULT ROOT', ass.path_root
-			meta['root_exists'] = True
-		elif ass.path_root:
-			ass.path_root = ass.path_root.replace('\\','/')
-			meta['root_exists'] = Path(ass.path_root).exists()
-
-		if ass.path_root and ass.path_ref:
-			ass.path_ref = ass.path_ref.replace('\\','/')
-			ass.path_ref = ass.path_ref.replace(ass.path_root+'/', '')
-			ass.path_ref = ass.path_ref.replace(ass.path_root, '')
-
-		if not ass.path_ref and default_ref and Path(ass.path_root, default_ref).exists():
-			ass.path_ref = default_ref
-			meta['ref_exists'] = True
-		elif ass.path_ref:
-			meta['ref_exists'] = Path(ass.path_root, ass.path_ref).exists()
-
-		ass._path_meta = str(meta)
-
-	for ass in assets:
-		isinstance(ass, m.Asset)
-		if ass.code.endswith('_props'):
-			daddy = ass.code.replace('_props', '')
-			daddy = ass_by_code[daddy]
-			daddy_root = daddy.ppaths().root
-
-			if daddy_root.exists():
-				meta['root_exists'] = True
-
-			ass._path_meta = str(meta)
-
-	if commit:
-		_commit()
-	qshot.sql.events.NO_EVENTS2 = False
-
-
 def note_set_links(projectname='', skip_projects=None,
                    commit=True, events=False, print_=False):
 	qshot.sql.events.NO_EVENTS2 = not events
@@ -859,4 +800,8 @@ def _commit():
 
 
 if __name__=='__main__':
-	find_dupe_tasks()
+	cleanup_assetpaths('kutoppen2')
+	cleanup_assetpaths('sabeltann', overwrite=True)#, assetnames='clothSails')
+	cleanup_assetpaths('knutsen2', overwrite=True)
+	cleanup_assetpaths('reven', overwrite=True)
+	cleanup_assetpaths('knerten5', overwrite=True)

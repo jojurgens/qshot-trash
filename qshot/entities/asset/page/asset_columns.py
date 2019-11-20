@@ -27,8 +27,8 @@ def getAssetInfo(what, project_id, refresh=False):
 		return assinfo.get_types(project_id, refresh=refresh)
 	if what=='subtype':
 		return assinfo.get_subtypes(project_id=project_id, refresh=refresh)
-	if what=='technique':
-		return assinfo.get_techniques()
+	##if what=='technique':
+	##	return assinfo.get_techniques()
 
 def _refreshSidebar_and_invalidateCache(what, project_id, view, value):
 	types = getAssetInfo(what, project_id, refresh=True)
@@ -45,7 +45,7 @@ def afterTagsChanged(view, value):
 
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):
-	_insert_tasks_after_column = 'path_root'
+	_insert_tasks_after_column = 'shotcount'
 
 	def _stuffChanged(self, what, view, value):
 		_refreshSidebar_and_invalidateCache(what, self.project['id'], view, value)
@@ -54,7 +54,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		projectname, gridConfig = self.project['code'], self.gridConfig
 		SM = projectname in ('hakkebakke','solan3')
 		#SHOW_SHOTCOUNT = SM and not gridConfig.get('subtabNameHack')
-		SHOW_SHOTCOUNT = (projectname in ('elias','knutsen','odd','sabeltann') or SM)
+		SHOW_SHOTCOUNT = qshot.config.dbconfig.asset_show_shotcount.getbool(projectname)
 		SEQ_SHOT_STR = 'Seq' if projectname in ('elias','knutsen') else 'Shot'
 
 		PROPTS = self.gridConfig.get('ShotAssetPropertyPanel')
@@ -94,7 +94,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		       }
 		    },
 			('description',   '',           'str',      True,  {'hidden': not SM}),
-			('animatable',    '',           'str',      True,  {'hidden': not SM, 'private': not SM}),
+			#('animatable',    '',           'str',      True,  {'hidden': not SM, 'private': not SM}),
 
 		    tagEditor2.TagColumn(),
 
@@ -102,17 +102,18 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('screen_time',    SEQ_SHOT_STR+' Length',       'float',  True,  {'hidden': True,  'private': not SHOW_SHOTCOUNT, 'dataSetter': self.dataSetter_screenTime}),
 			('shotcount',      SEQ_SHOT_STR+' Count',        'int',    True,  {'hidden': True,  'private': not SHOW_SHOTCOUNT}),
 
-		    {'code': 'technique', 'editable': True, 'hidden': True,
-		     'cellDelegateClass': qgrid_delegates.CompleterDelegate,
-		     'cellDelegateArgs': {
-		         #'listGetter': get_techniques,
-		         'listGetter': lambda *x: getAssetInfo('technique', self.project['id']),
-		         'allow_custom': True,
-		         'whatsThisThing': 'Asset Technique',
-		         'after_delegate_setvalue': lambda *x: self._stuffChanged('technique', *x),
-		         'listWidth': 300
-		        },
-		    }]
+		    ##{'code': 'technique', 'editable': True, 'hidden': True,
+		    ## 'cellDelegateClass': qgrid_delegates.CompleterDelegate,
+		    ## 'cellDelegateArgs': {
+		    ##     #'listGetter': get_techniques,
+		    ##     'listGetter': lambda *x: getAssetInfo('technique', self.project['id']),
+		    ##     'allow_custom': True,
+		    ##     'whatsThisThing': 'Asset Technique',
+		    ##     'after_delegate_setvalue': lambda *x: self._stuffChanged('technique', *x),
+		    ##     'listWidth': 300
+		    ##    },
+		    ##}
+		]
 
 		if PROPTS:
 			index = columns.index(statusColumn)
@@ -122,25 +123,43 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			columns.insert(index+1, (c.CUSTCOL_HANDS, 'Hands off', 'bool', True,  {}))
 
 		columns.extend([
-		    path_columns.AssetPathColumn(code = 'path_ref',
-		                                 nicename = 'Master File',
-		                                 html = True,
-		                                 cellContextMenu = path_columns.AssetPathMenu,
-		                                 hidden = PROPTS),
-		    path_columns.AssetPathColumn(code = 'path_root',
-		                                 nicename = 'Root Folder',
-		                                 html = True,
-		                                 cellContextMenu = path_columns.AssetPathMenu,
-		                                 hidden = PROPTS),
+		    ##path_columns.AssetPathColumn(code = 'path_root',
+		    ##                             nicename = 'Root Folder',
+		    ##                             html = True,
+		    ##                             cellContextMenu = path_columns.AssetPathMenu,
+		    ##                             hidden = PROPTS,
+		    ##                             columnGroup = 'Files'),
+		    ##path_columns.AssetPathColumn(code = 'path_ref',
+		    ##                             nicename = 'Master File',
+		    ##                             html = True,
+		    ##                             cellContextMenu = path_columns.AssetPathMenu,
+		    ##                             hidden = PROPTS,
+		    ##                             columnGroup = 'Files'),
+            ##
+			##('_path_meta',      'Path Metadata', 'str',    True,  {'wordwrap': True,
+		    ##                                                       'html':True,
+		    ##                                                       'hidden': True,
+		    ##                                                       'includeInExport': False,
+		    ##                                                       'columnGroup': 'Files'
+		    ##                                                       }),
+            ##
+		    path_columns.AssetPathColumn2(code = 'path',
+		                                  html = True,
+		                                  cellContextMenu = path_columns.AssetPathMenu2,
+		                                  hidden = PROPTS,
+		                                  editable = False,
+		                                  copyText = True,
+		                                  width = 200,
+		                                  columnGroup = 'Files'),
 
-			('_path_meta',      'Path Metadata', 'str',    True,  {'wordwrap': True,
-		                                                           'html':True,
-		                                                           'hidden': True,
-		                                                           'includeInExport': False
-		                                                           }),
-			('url',           'Web Page',    'str',        True,  {'wordwrap': True,
-		                                                           'html':True,
-		                                                           'hidden':True}),
+			('root_exists',   'AssetDir Exists',       'int',  True,  {'hidden': True, 'columnGroup': 'Files'}),
+			('root_default',  'AssetDir Default',      'int',  True,  {'hidden': True, 'private': not qshot.DEV, 'columnGroup': 'Files'}),
+			('rig_exists',    'Rig Exists',            'int',  True,  {'hidden': True, 'columnGroup': 'Files'}),
+			('rig_default',   'Rig Default',           'int',  True,  {'hidden': True, 'private': not qshot.DEV, 'columnGroup': 'Files'}),
+
+			('url',           '.',    'str',        True,  {'wordwrap': True,
+		                                                    'html':True,
+		                                                    'hidden':False}),
 			#('default_sort',  '',          'str',        False, {'wordwrap': True, 'hidden': not IS_DEV}),
 		])
 		return columns

@@ -134,8 +134,9 @@ def create_gallery_thumbnail(**kwargs):
 	return result
 
 def create_asset_thumbnail(entity, source, **kwargs):
+	import create_thumbnail
 	kwargs.pop('entity_type',None)
-	return _create_thumbnail.create(entity, entity_type='Asset', source=source, **kwargs)
+	return create_thumbnail.create(entity, entity_type='Asset', source=source, **kwargs)
 
 def create_note_thumbnail(*args, **kwargs):
 	import qshot.thumbnail.entity_types as enttyp

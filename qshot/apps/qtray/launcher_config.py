@@ -257,7 +257,13 @@ PROGRAMS = {
             'buttonLabel': 'ArtistView',
             'write_bat': False,
             'icon': qicons.logos.qube_artistview,
-            'execute': r'C:\Program Files\pfx\qube\qubeArtistView\qubeArtistView.exe'}
+            'execute': r'C:\Program Files\pfx\qube\qubeArtistView\qubeArtistView.exe'},
+
+        'QubeUi': {
+            'buttonLabel': 'QubeUi beta',
+            'write_bat': False,
+            'icon': qicons.logos.qube_artistview,
+            'execute': qshot.ROOT_PACKAGE + '/scripts/qubeui_beta.bat'}
     },
 
     'web': {

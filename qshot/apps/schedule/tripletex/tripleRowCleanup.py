@@ -63,15 +63,75 @@ TIMING = {
 
 
 class TripleRowClean(sdict):
+	"""
+	The ``TripleRow`` class takes a single csv row and extracts all relevant information from it.
 
-	class EntityHourEntry(object):
-		def __init__(self, entity, hours, word):
-			self.entity = entity
-			self.hours = hours
-			self.word = word
+	Since each row may contain hours logged on multiple tasks, a ``TripleRow`` may
+	contain task entries for the same step, but for several different tasks on multiple entities:
 
-		def __repr__(self):
-			return '<EntityHourEntry %s/%s/%s>' % entity, hours, word
+	The original TripleTex entries look like this: ::
+
+		Aktivitet navn    ansatt      timer     kommentar
+		---------------   ----------  -------   ----------------------------------------
+		SEQ: 01 Layout    Frode       7.5       q001.0
+		SEQ: 01 Layout    Frode       5         q001.0,q002.0
+		SEQ: 03 Anim      Frode       5.6       q002.0
+		SEQ: 03 Anim      Frode       7         q001.0,q002.0,q003.0
+		---------------   ----------  -------   ----------------------------------------
+
+	We use the names of Tripletex tasks to figure out which rows should be matched
+	to Qshot tasks. The naming is *'{entity_type} {weight} {step}'* - for example
+	*'ASSET 01 model'* or *'SEQ: 03 anim'*. The artist then enters the name of the
+	asset or sequence worked on in the Tripletex task's comment field.
+
+		>>> reader = TruckerTexas('kutoppen',
+		...                       'S:/schedule/tripletex_kutoppen.csv',
+		...                        steps=['layout','block','anim'])
+		>>> reader.logentries_resolved
+		[<TripleRow(layout:q002.0 - Frode, 2016-05-26)>,
+		 <TripleRow(layout:q001.0,q002.0 - Frode, 2016-05-26)>,
+		 <TripleRow(anim:q002.0 - Frode, 2016-05-26)>,
+		 <TripleRow(anim:q001.0,q002.0,q003.0 - Frode, 2016-05-26)>]
+
+
+		>>> reader.logentries_resolved[3].__dict__
+		   {'_critical_errors': [],
+			'_entities': ['q002.0', 'q003.0'],
+			'_entities_unresolved': ['q004.0'],
+			'_entity_type': 'Sequence',
+			'_hours': 3.75,
+			'_step': 'anim',
+			'_task_entries': [<_TaskWithTimeLog>, <_TaskWithTimeLog>],
+			'_tasks': [{'code': 'q002.0_anim', 'id': 65260L, 'link_type': 'Sequence', 'step': 'anim'},
+					   {'code': 'q003.0_anim', 'id': 65261L, 'link_type': 'Sequence', 'step': 'anim'}],
+			'_user': {'employee_id': 16,
+					  'id': 45,
+					  'shortname': 'Frode'},
+			'aktivitet navn': 'SEQUENCE: 02 Anim',
+			'ansatt': 'Frode Mohrsen',
+			'ansattnummer': 16,
+			'dato': '2016-05-26',
+			'kommentar': 'q002.0,q003.0,q004.0',
+			'timer': 7.5,
+			'uke': 21,
+			<...>}
+
+	Those csv rows that are resolved, and whose step is included in the
+	``step`` argument, are added to ``TruckerTexas.logentries_resolved``.
+	Each of these are instances of ``TripleRow``. ::
+
+	Most of the parsing and resolving - to connect the csv data to the relevant Qshot tasks,
+	is done by ``TripleRow``.
+	"""
+
+	##class EntityHourEntry(object):
+	##	def __init__(self, entity, hours, word):
+	##		self.entity = entity
+	##		self.hours = hours
+	##		self.word = word
+    ##
+	##	def __repr__(self):
+	##		return '<EntityHourEntry %s/%s/%s>' % entity, hours, word
 
 	def __init__(self, import_steps, tasks_all, entitynames_lower, users, data, row_number):
 		tm_total = time.time()

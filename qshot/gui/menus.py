@@ -1133,8 +1133,9 @@ class CopyMenu(QtGui.QMenu):
 					paths.append(path.replace('/','\\'))
 		elif what=='Asset':
 			for ass in self.getData():
-				if ass['path_root'] and ass['path_ref']:
-					path = (ass['path_root'] +'/'+ ass['path_ref']).replace('/','\\')
+				from qshot.actions.bloody_mess import resolve_asset_db_path
+				path = resolve_asset_db_path(ass, assetdir_only=True)
+				if path:
 					paths.append(path)
 		elif what=='Version':
 			paths = []

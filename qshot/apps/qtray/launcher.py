@@ -24,7 +24,7 @@ from qshot import Path
 import qshot.apps.qtray.stuff as stuff
 import qshot.apps.qtray.launcher_config as cnf
 import qshot.apps.qtray.program_env_menu as env_menu
-
+import qshot.apps.qtray.ui.launcher_ui as ui
 import qshot.loggers2 as loggers
 
 if __name__=='__main__':
@@ -32,12 +32,13 @@ if __name__=='__main__':
 	_qslogger.setLevel(1)
 LOG = loggers.getLogger('qshot.qtray.launcher')
 
-import qshot.apps.qtray.ui.launcher_ui as ui
 
 POPUPWIDGET = (__name__!='__main__'
                and not getattr(__main__, 'CX_FREEZE', False))
-POPUP_MAXIMUM_WINDOW_HEIGHT = 290
+POPUP_MAXIMUM_WINDOW_WIDTH = 270
+POPUP_MAXIMUM_WINDOW_HEIGHT = 590
 QSETTINGS_ID = ('qscripts', 'FuckeBalje277')
+PROJECTMENU_TEST = False
 
 if POPUPWIDGET:
 	import qshot.qt.projexui.xpopupwidget as xpopupwidget
@@ -58,22 +59,19 @@ class QLaunch(_base):
 	                               'nuke', 'houdini', 'qube')
 
 	def __init__(self, parent=None, standalone=POPUPWIDGET,
-	             solan=True, moveStuffLala=True, cx_freeze=False):
+	             solan=True, moveStuffLala=True, cx_freeze=False, trayWidget=None):
 		super(QLaunch, self).__init__(parent)
 		LOG.info('')
 		self.layout().setMargin(0)
 		self.DICT = self.__dict__
 		self._moveStuffLala = moveStuffLala
 		self._cx_freeze = cx_freeze
+		self._trayWidget = trayWidget
 		if cx_freeze:
 			global POPUPWIDGET
 			POPUPWIDGET = False
 
 		self.platform = 'win'
-		if POPUPWIDGET:
-			self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
-			self.setMinimumHeight(POPUP_MAXIMUM_WINDOW_HEIGHT)
-			self.setMaximumHeight(POPUP_MAXIMUM_WINDOW_HEIGHT)
 		self.current_entity = None
 
 		self.gui = ui.Ui_MainWindow()
@@ -126,6 +124,9 @@ class QLaunch(_base):
 		self._setupQubeMenu()
 		self._setupQshotMenu()
 		self._setupWebMenu()
+
+		if PROJECTMENU_TEST:
+			self.projectMenuTest()
 
 	def defaults(self):
 		#thinsg = [
@@ -265,9 +266,13 @@ class QLaunch(_base):
 
 	def _setupNukeMenu(self):
 		LOG.debug('')
-		menu = self.menu_nuke = QtGui.QMenu(self)
+		self.menu_nuke = QtGui.QMenu(self)
+		oldNuke = QtGui.QMenu(self.menu_nuke)
+		oldNuke.setTitle('Old Nukes')
+		self.menu_nuke.addMenu(oldNuke)
 
 		for i, version in enumerate(self.config['nuke_versions']):
+			menu = oldNuke if i < 13 else self.menu_nuke
 			if version == '-':
 				menu.addSeparator()
 				continue
@@ -296,7 +301,7 @@ class QLaunch(_base):
 	def _setupQubeMenu(self):
 		LOG.debug('')
 		self.menu_qube = QtGui.QMenu(self)
-		for version in ['WranglerView', 'ArtistView']:
+		for version in ['WranglerView', 'ArtistView', 'QubeUi']:
 			entry = self.config['qube'][version]
 			action = qth.makeAction(self.menu_qube, version, icon=entry['icon'])
 			action.triggered[bool].connect(lambda x, v=version: \
@@ -441,27 +446,67 @@ class QLaunch(_base):
 		self.hide()
 
 	def show(self):
+		super(QLaunch, self).show()
+		QtGui.QApplication.processEvents() # ok
+
 		desktop = QtGui.QApplication.desktop()
 		geometry = desktop.screenGeometry(self.gui.widget)
 		availableGeometry = desktop.availableGeometry(self)
-		if POPUPWIDGET:
-			self.setMaximumWidth(252)
-			#self.resize(252, 390)
-		#else:
-		#	self.resize(262, 390)
-		self.move(1, 2000)
-		super(QLaunch, self).show()
-		QtGui.QApplication.processEvents() # ok
+		desktopWidth, desktopHeight = availableGeometry.width(), availableGeometry.height()
 		w, h = self.width(), self.height()
+
 		LOG.debug('availableGeometry: %ix%i' %  (availableGeometry.width(), availableGeometry.height()))
 		LOG.debug('width/height: %ix%i' %  (w, h))
-		##if self._cx_freeze: self.move(0, availableGeometry.height() - h - 40)
-		self.move(availableGeometry.width()  - w - [15,1][POPUPWIDGET],
-		          availableGeometry.height() - h - [40,1][POPUPWIDGET])
+
+		if not hasattr(self, '_shown'):
+			self.move(desktopWidth - w - [25, 1][POPUPWIDGET],
+				      desktopHeight - h - [50, -75][POPUPWIDGET])
+			if POPUPWIDGET:
+				self.setMinimumWidth(POPUP_MAXIMUM_WINDOW_WIDTH)
+				self.setMaximumWidth(POPUP_MAXIMUM_WINDOW_WIDTH)
+				self.setMinimumHeight(POPUP_MAXIMUM_WINDOW_HEIGHT)
+				self.setMaximumHeight(POPUP_MAXIMUM_WINDOW_HEIGHT)
+			self._shown = True
 		self.raise_()
 		self.setFocus()
 
-	if qshot.DEV:
+		try:
+			import datetime as dt
+			screenGrab = QtGui.QPixmap.grabWindow(QtGui.QApplication.desktop().winId(),
+				                                  desktopWidth-400, desktopHeight-150,
+				                                  400, 200)
+			screenGrab.save(
+				r'S:\pipeline\qscripts\deploy\old\qlaunch\%s_%s.png' \
+				% (os.getenv('COMPUTERNAME', 'klklkl'),
+				   dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')))
+		except:
+			pass
+
+		# Alternative approach:
+		# Position widget right above icon. Actually, we don't want that.
+		# We DO want it to show on the right monitor (sometimes it doesnt),
+		# but always in the corner, with only the tiny arrow doodah poistioned
+		# above tray icon
+		##if POPUPWIDGET:
+		##	if self._trayWidget is not None:
+		##		##if not hasattr(self, '_shown'):
+		##		##	self.move(self._trayWidget.geometry().x() - (w / 2) + 20,
+		##		##		      self._trayWidget.geometry().y() - (h - 70))
+		##		##	self._shown = True
+		##		##else:
+		##		self.move(self._trayWidget.geometry().x() - (w / 2) + 10,
+		##	              self._trayWidget.geometry().y() - (h + 5))
+		##	else:
+		##		self.move(desktopWidth  - w - [25, 1][POPUPWIDGET],
+		##		          desktopHeight - h - [50, -85][POPUPWIDGET])
+		##	self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool)
+		##else:
+		##	self.move(desktopWidth - w - [25, 1][POPUPWIDGET],
+		##		      desktopHeight - h - [50, -90][POPUPWIDGET])
+
+
+
+	if 'qshot-dev' in __file__:
 		def closeEvent(self, e):
 			self.showMinimized()
 			e.ignore()
@@ -471,6 +516,21 @@ class QLaunch(_base):
 			self.hide()
 		else:
 			super(QLaunch, self).keyPressEvent(event)
+
+	def projectMenuTest(self):
+		from qshot.gui.widgets import projectmenu
+		lay = QtGui.QHBoxLayout()
+		button = projectmenu.ProjectMenuButton2(self)
+		#from qshot.qt.darkscheme import applyScheme
+		#applyScheme(self)
+		import qshot.qt.style
+		qshot.qt.style.applyQshotStyle(self)
+		#button.setStyleSheet('background:rgb(55,55,55);color:white')
+		lay.setContentsMargins(10, 0, 10, 0) # ltrb
+		lay.addWidget(button)
+		self.gui.verticalLayout_18.insertLayout(1, lay)
+		self.gui.centralwidget.setMinimumHeight(self.gui.centralwidget.minimumHeight()+button.height()+6)
+		self.gui.logoButton.setIcon(qicons.qvisten.knutsen.QIcon)
 
 def startfile(path, widget=None, write_bat=False, send_report=True):
 	LOG.info(path)
@@ -522,7 +582,7 @@ class ToolsMenu(QtGui.QMenu):
 		acs = self._qtrayMenu.actions
 
 		qth.makeAction(self, 'QPuters',
-		               lambda *x: startfile(qshot.ROOT+r'\entities\computer\page\computer_page.py', self),
+		               lambda *x: startfile(r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\entities\computer\page\computer_page.py", self),
 		               icon=qicons.actions.config_dark)
 
 		self.addSeparator()
@@ -568,8 +628,7 @@ def main(cx_freeze=False):
 	qapp = QtGui.QApplication(sys.argv)
 	window = QLaunch(cx_freeze=cx_freeze)
 	if qshot.DEV:
-		# Hide minimize/close buttons
-		window.setWindowFlags(QtCore.Qt.Window | QtCore.Qt.WindowTitleHint)
+		window.setWindowFlags(QtCore.Qt.Window | QtCore.Qt.WindowTitleHint | QtCore.Qt.CustomizeWindowHint)
 	window.show()
 	LOG.info('Loaded QLaunch in {0:.2f} seconds'.format(time.time()-TM))
 	qapp.exec_()

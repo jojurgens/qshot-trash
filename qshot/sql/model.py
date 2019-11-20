@@ -288,6 +288,9 @@ class Candidate(_b.EntityBase, DeclarativeBase,
 class Asset(_b.EntityBase, DeclarativeBase,
             _b.ProjectLink_mixin,
             _b.Thumbnail_mixin):
+	# ALTER TABLE `qshot4`.`asset` DROP COLUMN `set_reuse`, DROP COLUMN `track_shots`, DROP COLUMN `__parents`,
+	# DROP COLUMN `__path_thumbnail`,  DROP COLUMN `__path_thumbnail_source`, DROP COLUMN `__sub_assets`, DROP COLUMN `__path_master`;
+
 	__tablename__ =  cap('Asset')
 	_force_project = True
 
@@ -312,8 +315,13 @@ class Asset(_b.EntityBase, DeclarativeBase,
 	url            = sq.Column(sq.String(256),
 		                       doc=('Link to web page.')) # defer
 	_path_meta     = sq.Column(sq.VARCHAR(666), doc='Decrepating')
-	animatable     = sq.Column(sq.String(256), default=False)
-	priority    = sq.Column(sq.Integer, default=50)
+	#animatable     = sq.Column(sq.String(256), default=False)
+
+	priority       = sq.Column(sq.Integer, default=50)
+	root_exists    = sq.Column(sq.Integer, default=-1, nullable=False)
+	root_default   = sq.Column(sq.Integer, default=-1, nullable=False)
+	rig_exists     = sq.Column(sq.Integer, default=-1, nullable=False)
+	rig_default    = sq.Column(sq.Integer, default=-1, nullable=False)
 
 	@property
 	def path_meta(self):
@@ -385,24 +393,24 @@ class Assetfile(_b.EntityBase, DeclarativeBase,
                 _b.ProjectLink_mixin,
                 _b.Thumbnail_mixin):
 	__tablename__ =  'Assetfile' # two caps! case sensitive pain
-	name           = sq.Column(sq.Unicode(256))
-	type           = sq.Column(sq.Unicode(256))
-	step           = sq.Column(sq.Unicode(16))
-	status         = sq.Column(sq.Unicode(16))
-	link_type      = sq.Column(sq.Unicode(32))
-	format         = sq.Column(sq.Unicode(16))
-	path           = sq.Column(sq.Unicode(256))
-	path_origin    = sq.Column(sq.Unicode(256))
+	name           = sq.Column(sq.Unicode(256), default=u'')
+	type           = sq.Column(sq.Unicode(256), default=u'')
+	step           = sq.Column(sq.Unicode(16), default=u'')
+	status         = sq.Column(sq.Unicode(16), default=u'')
+	link_type      = sq.Column(sq.Unicode(32), default=u'')
+	format         = sq.Column(sq.Unicode(16), default=u'')
+	path           = sq.Column(sq.Unicode(256), default=u'')
+	path_origin    = sq.Column(sq.Unicode(256), default=u'')
 	file_created   = sq.Column(sq.DateTime, nullable=True)
 	file_modified  = sq.Column(sq.DateTime, nullable=True)
 	status_changed = sq.Column(sq.DateTime, nullable=True)
 	status_changed_by = sq.Column(sq.Unicode(128), default=u'')
 	file_size      = sq.Column(sq.Integer, nullable=True)
-	file_size_pretty = sq.Column(sq.Unicode(256))
-	comment        = sq.Column(sq.VARCHAR(6666))
-	link_code      = sq.Column(sq.Unicode(256))
+	file_size_pretty = sq.Column(sq.Unicode(256), default=u'')
+	comment        = sq.Column(sq.VARCHAR(6666), default=u'')
+	link_code      = sq.Column(sq.Unicode(256), default=u'')
 	frame          = sq.Column(sq.Integer, nullable=True)
-	version        = sq.Column(sq.Unicode(256))
+	version        = sq.Column(sq.Unicode(256), default=u'')
 	data           = sq.Column(sq.PickleType)
 	show_in_project_gallery = sq.Column(sq.Boolean, default=0)
 	tagstr         = sq.Column(sq.Unicode(512), default=u'')
@@ -469,33 +477,37 @@ class Config(_b.EntityBase, DeclarativeBase):
 
 class Computer(_b.EntityBase, DeclarativeBase):
 	__tablename__ =  'Computer'
-	name                = sq.Column(sq.String(256),  default='')  #lc
-	category            = sq.Column(sq.String(32),  default='')  #lc
-	device_type         = sq.Column(sq.String(72),   default='')  #lc
-	primary_owner_name  = sq.Column(sq.String(128),  default='')  #lc
-	comments            = sq.Column(sq.Unicode(2048), default=u'')  #lc
-	site                = sq.Column(sq.VARCHAR(128), default='')  #lc
-	location            = sq.Column(sq.VARCHAR(128), default='')  #lc
-	manufacturer        = sq.Column(sq.String(128),  default='')  #lc
-	raw_model           = sq.Column(sq.String(128),  default='')  #lc
-	processor_type      = sq.Column(sq.String(128),  default='')  #lc
-	human_readable_memory = sq.Column(sq.String(128),default='')  #lc
-	location            = sq.Column(sq.String(128),  default='')  #lc
-	ip_address          = sq.Column(sq.String(128),  default='')  #lc
+	name                = sq.Column(sq.String(256),   default='')
+	category            = sq.Column(sq.String(32),    default='')
+	device_type         = sq.Column(sq.String(72),    default='')
+	primary_owner_name  = sq.Column(sq.String(128),   default='')
+	last_login          = sq.Column(sq.String(128),   default='')
+	comments            = sq.Column(sq.Unicode(2048), default=u'')
+	site                = sq.Column(sq.VARCHAR(128),  default='')
+	location            = sq.Column(sq.VARCHAR(128),  default='')
+	manufacturer        = sq.Column(sq.String(128),   default='')
+	raw_model           = sq.Column(sq.String(128),   default='')
+	processor_type      = sq.Column(sq.String(128),   default='')
+	human_readable_memory = sq.Column(sq.String(128), default='')
+	location            = sq.Column(sq.String(128),   default='')
+	ip_address          = sq.Column(sq.String(128),   default='')
 	last_boot_up_time   = sq.Column(sq.DateTime)
-	number_of_processors= sq.Column(sq.Integer,      default=0)
-	spiceworks_id       = sq.Column(sq.Integer,      default=0)
+	number_of_processors= sq.Column(sq.Integer,       default=0)
+	spiceworks_id       = sq.Column(sq.Integer,       default=0)
 	spiceworks_sync     = sq.Column(sq.DateTime)
-	qshot               = sq.Column(sq.String(24),  default='')  #lc
-	qshot_3             = sq.Column(sq.String(24),  default='')  #lc
-	qshot_64            = sq.Column(sq.String(24),  default='')  #lc
-	qshot_maya          = sq.Column(sq.String(24),  default='')  #lc
-	python              = sq.Column(sq.String(128),  default='')  #lc
-	python_benchmark    = sq.Column(sq.Float)
-	python_deploy       = sq.Column(sq.String(128))
-	comprank_group      = sq.Column(sq.Integer)
+	qshot               = sq.Column(sq.String(24),    default='')
+	qshot_3             = sq.Column(sq.String(24),    default='')
+	qshot_64            = sq.Column(sq.String(24),    default='')
+	qshot_maya          = sq.Column(sq.String(24),    default='')
+	python              = sq.Column(sq.String(128),   default='')
+	python_benchmark    = sq.Column(sq.Float,         default=0.0)
+	python_deploy       = sq.Column(sq.String(128),   default='')
+	comprank_group      = sq.Column(sq.Integer,       default=0)
 	tagstr              = sq.Column(sq.Unicode(2048), default=u'')
 	qube_groups         = sq.Column(sq.String(128),   default=u'')
+	env_paths      = sq.Column(sq.Unicode(2222), default=u'')
+	env_paths_main = sq.Column(sq.Unicode(2222), default=u'')
+	pythonpath     = sq.Column(sq.Unicode(2222), default=u'')
 
 # =============================================================================
 

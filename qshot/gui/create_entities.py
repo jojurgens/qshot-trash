@@ -1,4 +1,3 @@
-# -*- coding: utf-8-*-
 import os, sys, time
 import datetime as dt
 # ------------------------------------------------------------------------------
@@ -24,13 +23,10 @@ import qshot.sql.model as m
 import qshot.lib.helpers as h
 import qshot.ui.create.create_user_ui  as create_user_ui
 import qshot.ui.create.create_task_ui  as create_task_ui
-import qshot.ui.create.create_asset_ui as create_asset_ui
 import qshot.ui.create.create_thing_ui as create_thing_ui
 import qshot.ui.create.create_shots_ui as create_shots_ui
 import qshot.ui.create.create_columnschema_ui as create_columnschema_ui
 import qshot.qt.window as qtwindow
-from qshot.config import drives
-from qshot.lib.qpath import FILETYPES_IMAGE, FILETYPES_3D
 
 
 
@@ -393,288 +389,6 @@ class CreateUsers(CreateEntity):
 			return
 		self._afterSave(entity)
 
-
-class CreateAsset(CreateEntity):
-	entity_type = 'Asset'
-	ui_file = create_asset_ui
-
-	def __init__(self, parent, APPX, project, standalone=False, app=None,
-	             entityData=None, closeWhenDone=False):
-		super(CreateAsset, self).__init__(parent, APPX, project,
-		                                  entityData=entityData,
-		                                  closeWhenDone=closeWhenDone)
-		self.setAcceptDrops(True)
-
-		# dont try to do anything smart if user has dropped a folder or file;
-		# it may be none-default
-		self.something_dropped = False
-
-	def setupUi(self, parent=None):
-		super(CreateAsset, self).setupUi(parent)
-		if hasattr(self.gui, 'f_project') and self.project:
-			self.gui.f_project.setProject(self.project)
-			self.gui.f_project.setDisabled(True)
-			def _setProject(project):
-				self.project = project
-			self.gui.f_project.changed.connect(_setProject)
-		if hasattr(self.gui, 'f_thumbnail'):
-			self.gui.f_thumbnail.setImageOnDrop = False
-			self.gui.f_thumbnail.signal_receivedDrop.connect(self.handleDrop)
-		self._fillTypeMenu()
-
-		if self._entityData:
-			for k, v in self._entityData.items():
-				widget = getattr(self.gui, 'f_'+k)
-				qth.setValue2(widget, v)
-
-	def _fillTypeMenu(self):
-		getdata = api.requests._asset_sidebar__get_stuff
-		types = api.requests._asset_sidebar__get_stuff('type', self.project['code'])
-		types = [x['value'].capitalize() for x in types]
-		self.gui.f_type.clear()
-
-		ass_defaults = self.get_config('asset_types')
-		for default in ass_defaults:
-			if default.lower() not in [x.lower() for x in types]:
-				types.append(default)
-		types.sort()
-		for typ in types:
-			self.gui.f_type.addItem(typ)
-
-	def initSlots(self):
-		super(CreateAsset, self).initSlots()
-		self.gui.f_code.textChanged.connect(self.updatePaths)
-		self.gui.f_type.lineEdit().textChanged.connect(self.updatePaths)
-
-	def updatePaths(self, *x):
-		if self.project.code == 'hakkebakke':
-			return
-		import qshot.projectpaths.assetpath as asspath
-		values = self.getValues()
-		if ',' in values['code']:
-			self.gui.f_path_root.setText('')
-			self.gui.f_path_ref.setText('')
-			return
-		if values['code'] and values['code'][0].isdigit():
-			self.showError('Error', 'Asset names cannot start with numbers')
-			return
-		code = values['code']
-		"""
-		if self.project['technique'] != 'Stop Motion':
-			for k, v in (values.items()):
-				try:
-					str(v) #"Æ-Ø-Å!"
-				except UnicodeEncodeError:
-					reply = QtGui.QMessageBox.question(self,
-						            u'ÆÆÆÆÆÆÆÆH!',
-						            (u'Asset names should not use Æ, Ø, Å and other '
-					                 u"none-standard letters.<br>"
-					                 u"Try to use only "
-					                 "{t1}A-Z{t2}, {t1}_underscore_{t2}</font> and {t1}0-9{t2}.<br>"
-					                 u"A lot of Qshot's functionality may not work correctly if you use this name.<br><br>"
-					                 u'Are you sure you want to continue?').format(t1='<b><font color=yellow>',
-					                                                               t2='</b></font>'),
-						            QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-						            QtGui.QMessageBox.Yes)
-
-					if reply==QtGui.QMessageBox.No:
-						return
-					code = h.str_safe(code, scandinavian=True)
-		"""
-
-		if 1:
-			resolved_path = asspath.AssetPath(projectdir = self.project.path_root,
-			                                  code = code,
-			                                  projectname = self.project['code'],
-			                                  project_type = self.project['project_type'],
-			                                  asset_type = values['type'] or '[ASSET_TYPE]')
-			root, name = resolved_path.parent, resolved_path.name
-			path_root = root / h.str_safe(name)
-
-			if self.something_dropped not in ('dir','file'):
-				self.gui.f_path_root.setText(path_root)
-
-			if self.something_dropped != 'file':
-				self.gui.f_path_ref.setText('rig/%s_rig.mb' % name)
-
-	def saveEntities(self):
-		kwargs = self._beforeSave()
-		if not kwargs['type']:
-			self.showError('Error', 'Type not set')
-			self.restore()
-			return
-
-		thumbnail = kwargs.pop('thumbnail')
-		code = kwargs.pop('code')
-		codes = [x.strip() for x in code.split(',')]
-
-		existing = m.Asset.find(m.Asset.code.in_(codes), m.Asset.project==self.project)
-		if len(existing)==1: # [x['code'] for x in existing]
-			self.showError('Duplicate name error', "An asset named '%s' already exists"\
-			                % existing[0].code)
-			return False
-		elif existing:
-			err1 = ', '.join(["'%s'"%e.code for e in existing[:-1]])
-			self.showError('Duplicate name error',
-			                "Assets named %s and '%s' already exist"\
-			                % (err1, existing[-1].code))
-			return
-
-		entities = []
-		for c in codes:
-			entities.append(
-			    api.asset.create_asset(code=c, **kwargs))
-
-		if thumbnail and len(entities)==1:
-			thumbArgs = {'callback': None,
-			             'entity': entities[0],
-			             'entity_id': entities[0].id,
-			             'entity_type': 'Asset',
-			             'error_callback': None,
-			             'fit': 'square',
-			             'format': '',
-			             'rotate': 0,
-			             'save_to_database': True,
-			             'source': thumbnail,
-			             'source_height': None,
-			             'source_width': None,
-			             'target': '',
-			             'target_height': 320,
-			             'target_width': 320,
-			             'thumbnail_data': None}
-			import qshot.thumbnail as thumbnail_party
-			thumbnail_party.create_asset_thumbnail(**thumbArgs)
-
-		self.clear()
-		self._afterSave(entities)
-
-	def clear(self):
-		self.gui.f_code.setText('')
-		self.gui.f_path_root.setText('')
-		self.gui.f_path_ref.setText('')
-		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap("S:/pipeline/qshot_storage/placeholders/square_163.png"))
-		self.gui.f_thumbnail.setIcon(icon)
-		self.something_dropped = False
-
-	def test(self):
-		from random import randint
-		def rand_text(join=' ', max=10):
-			return join.join([r() for i in range(1, randint(3,max))])
-
-		r = h.str_random
-		for lineEdit in self.findChildren(QtGui.QLineEdit):
-			self.setValue(lineEdit, h.str_random())
-		if hasattr(self.gui, 'f_description'):
-			self.setValue(self.gui.f_description, rand_text())
-		self.setValue(self.gui.f_path_root, drives.feature + rand_text('/',5))
-		self.setValue(self.gui.f_path_ref,  drives.feature + rand_text('/',5)+'.mb')
-		self.setValue(self.gui.f_type, randint(1,6))
-		self.setValue(self.gui.f_subtype, randint(1,len(self.gui.f_subtype.children())))
-
-		self.saveEntities()
-
-	def dragEnterEvent(self, event):
-		if event.mimeData().hasUrls:
-			event.accept()
-		else:
-			event.ignore()
-
-	def dragMoveEvent(self, event):
-		if event.mimeData().hasUrls:
-			event.accept()
-		else:
-			event.ignore()
-
-	def dropEvent(self, event):
-		if event.mimeData().hasUrls:
-			event.setDropAction(QtCore.Qt.CopyAction)
-			event.accept()
-			urls = map(Path, [url.toLocalFile()
-			                  for url in event.mimeData().urls()])
-			self.handleDrop(urls)
-			event.accept()
-		else:
-			event.ignore()
-
-	def handleDrop(self, urls):
-		urls = map(Path, urls)
-		if len(urls) > 1:
-			if len(urls)==2 \
-		       and urls[0].ext.lower()[1:] in FILETYPES_IMAGE\
-		       and urls[1].ext.lower()[1:] in ('ma','mb'):
-				self.gui.f_thumbnail.setImage(urls[0])
-				self._onDroppedSomething(urls[1])
-			elif len(urls)==2 \
-		         and urls[1].ext.lower()[1:] in FILETYPES_IMAGE\
-		         and urls[0].ext.lower()[1:] in ('ma','mb'):
-				self.gui.f_thumbnail.setImage(urls[1])
-				self._onDroppedSomething(urls[0])
-			else:
-				QtGui.QMessageBox.critical(self, 'Error',
-			                               'Please drop a single file or folder',
-			                               QtGui.QMessageBox.Ok)
-		else:
-			self._onDroppedSomething(urls[0])
-
-	def _onDroppedSomething(self, path):
-		path = Path(path)
-		if path.ext.lower()[1:] in FILETYPES_IMAGE:
-			self.gui.f_thumbnail.setImage(path)
-			return
-		assetname, category, assetdir_path, filename = resolve_asset_from_path(path)
-
-		self.gui.f_code.setText(assetname)
-		import qshot.qt.qthelpers as qth
-		qth.setValue(self.gui.f_type, category)
-		self.gui.f_path_root.setText(assetdir_path)
-		self.gui.f_path_ref.setText(filename)
-		self.something_dropped = ['dir', 'file'][filename!='']
-
-
-from qshot import Path
-def resolve_asset_from_path(path):
-	path = Path(path)
-	import qshot.projectpaths.resolve_path2 as res
-	asstype = res.asset_type(path)
-	step = res.asset_step(path, errors='warn')
-	assetname = res.asset(path)
-
-	if asstype and step and assetname:
-		dirpath = path.split(step)[0]
-		return assetname, asstype, dirpath, path.name
-	else:
-		# brute force - result will probably be wrong
-		if path.isfile():
-			dirpath, filename = path.splitpath()
-		else:
-			dirpath, filename = path, ''
-		dirpath = str(dirpath).replace('\\','/')
-
-		if 'asset' not in path.lower():
-			if 'MayaRigs' in dirpath:
-				category = 'Char'
-			else:
-				category = ''
-			return path.stem, category, dirpath, path.name
-		base = dirpath.split('/asset/')[1]
-		category = base.split('/')[0]
-		assetname = path.split('/')[-1]
-
-		if category == 'setdress':
-			category = 'SetDress'
-		else:
-			category = category.capitalize()
-
-		if path.ext.lower()[1:] in FILETYPES_3D:
-			for x in ('_model', '_rig'):
-				if path.stem.endswith(x):
-					assetname = path.stem[:-len(x)]
-
-		return assetname, category, Path(path), filename
-
-
-
 class CreateSequence(CreateEntity):
 	entity_type = 'Sequence'
 	ui_file = create_thing_ui
@@ -852,6 +566,7 @@ def show_dialog(parent, APPX, entity_type, project=None, sequence=None,
 		dialog = CreateTask(parent, APPX, project)
 		dialog.show()
 	if entity_type == 'Asset':
+		from create_asset import CreateAsset
 		dialog = CreateAsset(parent, APPX, project)
 		dialog.show()
 	if entity_type == 'ColumnSchema':
@@ -872,15 +587,17 @@ def show_dialog(parent, APPX, entity_type, project=None, sequence=None,
 
 class DialogWrapper(QtGui.QDialog):
 	_widgetClasses = {
-	    'Asset': CreateAsset,
+	    'Asset': 'create_asset.CreateAsset',
 	    'Shot': CreateShots,
 	    'ColumnSchema': CreateColumnSchema,
 	    'User': CreateUsers,
 	    }
 	def __init__(self, parent, app, entity_type='Asset', project='', **kwargs):
 		super(DialogWrapper, self).__init__(parent)
-
-		if entity_type in self._widgetClasses:
+		if entity_type=='Asset':
+			import create_asset
+			cls = create_asset.CreateAsset
+		elif entity_type in self._widgetClasses:
 			cls = self._widgetClasses[entity_type]
 		else:
 			raise NotImplementedError('no boogie')
@@ -895,7 +612,8 @@ class DialogWrapper(QtGui.QDialog):
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
-	widget = DialogWrapper(None, None, 'ColumnSchema',
-	                       project='sabeltann', entityData={'link_type': 'Shot'})
+	##widget = DialogWrapper(None, None, 'ColumnSchema',
+	##                       project='sabeltann', entityData={'link_type': 'Shot'})
+	widget = DialogWrapper(None, None, 'Asset', project='kutoppen2')
 	widget.show()
 	app.exec_()

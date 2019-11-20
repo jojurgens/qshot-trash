@@ -22,16 +22,12 @@ class PathContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction('Search/replace paths', self.searchReplacePaths)
 
 	def openFolder(self):
-		from qshot.projectpaths.resolve_path import expand_basepath
-		key = self.first.kolumnConfig.code
 		entities = self.selectedEntities()
-		project_root = entities[0]['project']['path_root']
-
 		paths = []
 		files = []
 		missing = []
 		for x in self.selectedEntities():
-			p = Path(expand_basepath(project_root, x[key]))
+			p = self.expandPath(x)
 			if p.exists():
 				if p.isfile():
 					files.append(p)
@@ -53,6 +49,14 @@ class PathContextMenu(qshot.gui.menus.ViewContextMenu):
 			QtGui.QMessageBox.warning(self, 'Missing Files',
 			                          'Could not find %s' % ', '.join(missing),
 			                          QtGui.QMessageBox.Ok)
+
+	def expandPath(self, entity):
+		from qshot.projectpaths.resolve_path import expand_basepath
+		project_root = entity['project']['path_root']
+		key = self.first.kolumnConfig.code
+		path = expand_basepath(project_root, entity[key])
+		return Path(path)
+
 
 class PathColumn(qgrid_columns.Column):
 	_defaults = {
@@ -91,27 +95,36 @@ class AssetPathColumn(PathColumn):
 		entry = super(AssetPathColumn, self).dataSetter(itemX, rowObjectX, colConfigX, rowDataX)
 		if isinstance(entry, qgrid_columns._EmptyCellValues):
 			return entry
-		# Move this to api or reader! A method for it exists on model.Asset, but not elsehwre
-		if rowDataX['_path_meta']:
-			meta = eval(rowDataX['_path_meta'])
-		else:
-			meta = {'root_exists': None, 'ref_exists': None}
 
 		code = colConfigX.code
 		color = ''
 		if code=='path_root':
-			if meta['root_exists'] is False:
-				color = 'red'
-			elif meta['root_exists'] is None:
-				color = 'grey'
-
-		elif code=='path_ref':
-			if meta['ref_exists'] is False:
-				color = 'red'
-			elif meta['ref_exists'] is None:
-				color = 'grey'
+			color = '' if rowDataX['root_exists']==1 else 'grey'
+		else:
+			color = '' if rowDataX['rig_exists']==1 else 'grey'
 		if color:
 			entry['display'] = '<font color=grey>%s</font>' % entry['display']
+		return entry
+
+import os
+from qshot.actions.bloody_mess import resolve_asset_db_path
+class AssetPathColumn2(PathColumn):
+	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		fullPath =  resolve_asset_db_path(rowDataX)
+		entry = {
+		    'value':   fullPath,
+		    'sort':    fullPath.lower(),
+		    'edit':    fullPath,
+		    'hello':  '2d2qdf2f'}
+
+		html = []
+		for ex, pth in (('root_exists', 'path_root'), ('rig_exists', 'path_ref')):
+			if rowDataX[ex]==1:
+				html.append(rowDataX[pth] or '')
+			else:
+				html.append('<font color=grey>%s</font>' % rowDataX[pth])
+
+		entry['display'] = '<br>'.join(html)
 		return entry
 
 class AssetPathMenu(PathContextMenu):
@@ -119,3 +132,9 @@ class AssetPathMenu(PathContextMenu):
 		super(AssetPathMenu, self).add_items()
 		#self.__debug('')
 		data = self.first.sourcedata
+
+
+class AssetPathMenu2(PathContextMenu):
+	def expandPath(self, entity):
+		path = resolve_asset_db_path(entity)
+		return Path(path)

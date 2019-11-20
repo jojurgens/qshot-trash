@@ -484,7 +484,7 @@ class PageSet(QtGui.QTabWidget):
 		                % (title, self.pageType, self.project['code']))
 
 		objectName = self.tabObjectName(0)
-		super(PageSet, self).addTab(widget, title)
+		super(PageSet, self).addTab(widget, self._fixStupidTabNames(title))
 		self._tabs.append({
 		    'persistentIndex': 0,
 		    'objectName': objectName,  # Don't need this, just for debug
@@ -517,7 +517,8 @@ class PageSet(QtGui.QTabWidget):
 		    'title': self.tabTitle(self._nextTabIndex+1),
 		    'objectName': self.tabObjectName(self._nextTabIndex), # not need this, but debug
 		})
-		self.setTabText(self.count()-1, self._tabs[-1]['title'])
+		self.setTabText(self.count()-1,
+		                self._fixStupidTabNames(self._tabs[-1]['title']))
 		tabWidget.setObjectName(self._tabs[-1]['objectName'])
 
 		for i in range(self.count()):
@@ -648,13 +649,22 @@ class PageSet(QtGui.QTabWidget):
 
 				super(PageSet, self).addTab(tab, tabEntry['title'])
 				tab.setObjectName(objectName)
-				self.setTabText(self.count()-1, tabEntry['title'])
+				self.setTabText(self.count()-1, self._fixStupidTabNames(tabEntry['title']))
 				self.setTabIcon(self.count()-1, QtGui.QIcon())
 
 			self._setStyleSheet()
 
 	def tabTitle(self, index=None):
-		return ' %ss %i ' % (self.pageType.capitalize(), index)
+		title = ' %ss %i ' % (self.pageType.capitalize(), index)
+		return self._fixStupidTabNames(title)
+
+	def _fixStupidTabNames(self, title):
+		return title.replace('Assetfiles', 'Gallery')\
+		            .replace('Mytaskss', 'Tasks')\
+		            .replace('Overviews', 'Overview')\
+		            .replace('Cutlists', 'Editorial')\
+		            .replace('Qubes', 'Qube')\
+		            .replace('Columnschemas', 'Custom Columns')
 
 	def tabObjectName(self, index):
 		return '%s/%s/tab[%i]' % (self.project['code'],

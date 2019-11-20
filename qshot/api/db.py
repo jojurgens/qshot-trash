@@ -1,6 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
-__all__ = ['ConnectionWrapper',  'connect', 'execute']
+__all__ = ['ConnectionWrapper',  'connect', 'execute', 'execute_query']
 
 import os, time
 import datetime as dt
@@ -271,6 +271,8 @@ def execute(statement,
 	timing['time_total'] = time.time() - timing['time_total']
 	_timing.TIMING_QUERY2.append((timing['time_total'], query_name, timing))
 	return result
+
+execute_query = execute
 
 def _get_operation(statement, _kdowbfpo2bfol):
 	"""Figure out if query is SELECT, UPDATE, INSERT or DELETE"""

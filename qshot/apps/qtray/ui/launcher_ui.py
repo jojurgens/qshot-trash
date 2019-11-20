@@ -19,8 +19,8 @@ class Ui_MainWindow(object):
 
 	def setupUi(self, MainWindow):
 		MainWindow.setObjectName(_fromUtf8("MainWindow"))
-		MainWindow.setMinimumSize(QtCore.QSize(0, 270))
-		MainWindow.setMaximumSize(QtCore.QSize(270, 16777215))
+		MainWindow.setMinimumSize(QtCore.QSize(0, 0))
+		MainWindow.setMaximumSize(QtCore.QSize(16777215, 16777215))
 
 		palette = QtGui.QPalette()
 
@@ -210,7 +210,8 @@ class Ui_MainWindow(object):
 		MainWindow.setWindowIcon(icon)
 
 		self.centralwidget = QtGui.QWidget(MainWindow)
-		self.centralwidget.setMaximumSize(QtCore.QSize(16777215, 16777215))
+		self.centralwidget.setMinimumSize(QtCore.QSize(269, 580))
+		self.centralwidget.setMaximumSize(QtCore.QSize(269, 580))
 		self.centralwidget.setObjectName(_fromUtf8("centralwidget"))
 
 		self.verticalLayout_18 = QtGui.QVBoxLayout(self.centralwidget)
@@ -614,15 +615,41 @@ class Ui_MainWindow(object):
 		self.line.setObjectName(_fromUtf8("line"))
 		self.verticalLayout_16.addWidget(self.line)
 
-		self.horizontalLayout = QtGui.QHBoxLayout()
-		self.horizontalLayout.setSpacing(12)
+		self.ROW3 = QtGui.QFrame(self.widget_2)
+		self.ROW3.setMinimumSize(QtCore.QSize(0, 144))
+		self.ROW3.setFrameShape(QtGui.QFrame.NoFrame)
+		self.ROW3.setFrameShadow(QtGui.QFrame.Raised)
+		self.ROW3.setObjectName(_fromUtf8("ROW3"))
+
+		self.verticalLayout_9 = QtGui.QVBoxLayout(self.ROW3)
+		self.verticalLayout_9.setMargin(0)
+		self.verticalLayout_9.setSpacing(0)
+		self.verticalLayout_9.setObjectName(_fromUtf8("verticalLayout_9"))
+
+		self.ROW3_icons = QtGui.QFrame(self.ROW3)
+		self.ROW3_icons.setFrameShape(QtGui.QFrame.NoFrame)
+		self.ROW3_icons.setFrameShadow(QtGui.QFrame.Raised)
+		self.ROW3_icons.setObjectName(_fromUtf8("ROW3_icons"))
+
+		self.horizontalLayout_12 = QtGui.QHBoxLayout(self.ROW3_icons)
+		self.horizontalLayout_12.setMargin(0)
+		self.horizontalLayout_12.setSpacing(0)
+		self.horizontalLayout_12.setObjectName(_fromUtf8("horizontalLayout_12"))
+
+		self.frame_maya = QtGui.QFrame(self.ROW3_icons)
+		self.frame_maya.setFrameShape(QtGui.QFrame.NoFrame)
+		self.frame_maya.setFrameShadow(QtGui.QFrame.Raised)
+		self.frame_maya.setObjectName(_fromUtf8("frame_maya"))
+
+		self.horizontalLayout = QtGui.QHBoxLayout(self.frame_maya)
+		self.horizontalLayout.setMargin(0)
+		self.horizontalLayout.setSpacing(0)
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
-		self.verticalLayout_2 = QtGui.QVBoxLayout()
-		self.verticalLayout_2.setSpacing(0)
-		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
+		spacerItem7 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout.addItem(spacerItem7)
 
-		self.b_mayaBETA = QtGui.QPushButton(self.widget_2)
+		self.b_mayaBETA = QtGui.QPushButton(self.frame_maya)
 		self.b_mayaBETA.setMinimumSize(QtCore.QSize(70, 70))
 		self.b_mayaBETA.setMaximumSize(QtCore.QSize(70, 70))
 		self.b_mayaBETA.setStyleSheet(_fromUtf8("QPushButton {\n"
@@ -644,42 +671,26 @@ class Ui_MainWindow(object):
 		self.b_mayaBETA.setIconSize(QtCore.QSize(64, 64))
 		self.b_mayaBETA.setFlat(True)
 		self.b_mayaBETA.setObjectName(_fromUtf8("b_mayaBETA"))
-		self.verticalLayout_2.addWidget(self.b_mayaBETA)
+		self.horizontalLayout.addWidget(self.b_mayaBETA)
 
-		self.l_mayaBETA = QtGui.QPushButton(self.widget_2)
-		self.l_mayaBETA.setMaximumSize(QtCore.QSize(65, 18))
-		self.l_mayaBETA.setStyleSheet(_fromUtf8("QPushButton{\n"
-"    color:white;\n"
-" }QPushButton::pressed {\n"
-"    border: 1px transparent;\n"
-" }"))
-		self.l_mayaBETA.setFlat(True)
-		self.l_mayaBETA.setObjectName(_fromUtf8("l_mayaBETA"))
-		self.verticalLayout_2.addWidget(self.l_mayaBETA)
+		spacerItem8 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout.addItem(spacerItem8)
+		self.horizontalLayout_12.addWidget(self.frame_maya)
 
-		self.l_mayaBETA2 = QtGui.QPushButton(self.widget_2)
-		self.l_mayaBETA2.setMinimumSize(QtCore.QSize(73, 25))
-		self.l_mayaBETA2.setStyleSheet(_fromUtf8("QPushButton{\n"
-"	color:grey;\n"
-" }QPushButton::pressed {\n"
-"	border: 1px transparent;\n"
-" }\n"
-"QPushButton::menu-indicator {\n"
-"	subcontrol-origin: padding;\n"
-"	subcontrol-position: right center;\n"
-"	left:21px; /* push ugly pulldown arrow out of the way */\n"
-"}"))
-		self.l_mayaBETA2.setText(_fromUtf8(""))
-		self.l_mayaBETA2.setFlat(True)
-		self.l_mayaBETA2.setObjectName(_fromUtf8("l_mayaBETA2"))
-		self.verticalLayout_2.addWidget(self.l_mayaBETA2)
-		self.horizontalLayout.addLayout(self.verticalLayout_2)
+		self.frame_houdini = QtGui.QFrame(self.ROW3_icons)
+		self.frame_houdini.setFrameShape(QtGui.QFrame.NoFrame)
+		self.frame_houdini.setFrameShadow(QtGui.QFrame.Raised)
+		self.frame_houdini.setObjectName(_fromUtf8("frame_houdini"))
 
-		self.verticalLayout_4 = QtGui.QVBoxLayout()
-		self.verticalLayout_4.setSpacing(0)
-		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
+		self.horizontalLayout_6 = QtGui.QHBoxLayout(self.frame_houdini)
+		self.horizontalLayout_6.setMargin(0)
+		self.horizontalLayout_6.setSpacing(0)
+		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
 
-		self.b_houdini = QtGui.QPushButton(self.widget_2)
+		spacerItem9 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_6.addItem(spacerItem9)
+
+		self.b_houdini = QtGui.QPushButton(self.frame_houdini)
 		self.b_houdini.setMinimumSize(QtCore.QSize(70, 70))
 		self.b_houdini.setMaximumSize(QtCore.QSize(70, 70))
 		self.b_houdini.setStyleSheet(_fromUtf8("QPushButton {\n"
@@ -701,41 +712,26 @@ class Ui_MainWindow(object):
 		self.b_houdini.setIconSize(QtCore.QSize(64, 64))
 		self.b_houdini.setFlat(True)
 		self.b_houdini.setObjectName(_fromUtf8("b_houdini"))
-		self.verticalLayout_4.addWidget(self.b_houdini)
+		self.horizontalLayout_6.addWidget(self.b_houdini)
 
-		self.l_houdini = QtGui.QPushButton(self.widget_2)
-		self.l_houdini.setMaximumSize(QtCore.QSize(65, 18))
-		self.l_houdini.setStyleSheet(_fromUtf8("QPushButton{\n"
-"    color:white;\n"
-" }QPushButton::pressed {\n"
-"    border: 1px transparent;\n"
-" }"))
-		self.l_houdini.setFlat(True)
-		self.l_houdini.setObjectName(_fromUtf8("l_houdini"))
-		self.verticalLayout_4.addWidget(self.l_houdini)
+		spacerItem10 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_6.addItem(spacerItem10)
+		self.horizontalLayout_12.addWidget(self.frame_houdini)
 
-		self.l_houdini2 = QtGui.QPushButton(self.widget_2)
-		self.l_houdini2.setMinimumSize(QtCore.QSize(73, 25))
-		self.l_houdini2.setStyleSheet(_fromUtf8("QPushButton{\n"
-"	color:grey;\n"
-" }QPushButton::pressed {\n"
-"	border: 1px transparent;\n"
-" }\n"
-"QPushButton::menu-indicator {\n"
-"	subcontrol-origin: padding;\n"
-"	subcontrol-position: right center;\n"
-"	left:21px; /* push ugly pulldown arrow out of the way */\n"
-"}"))
-		self.l_houdini2.setText(_fromUtf8(""))
-		self.l_houdini2.setFlat(True)
-		self.l_houdini2.setObjectName(_fromUtf8("l_houdini2"))
-		self.verticalLayout_4.addWidget(self.l_houdini2)
-		self.horizontalLayout.addLayout(self.verticalLayout_4)
+		self.frame_nuke = QtGui.QFrame(self.ROW3_icons)
+		self.frame_nuke.setFrameShape(QtGui.QFrame.NoFrame)
+		self.frame_nuke.setFrameShadow(QtGui.QFrame.Raised)
+		self.frame_nuke.setObjectName(_fromUtf8("frame_nuke"))
 
-		self.verticalLayout_9 = QtGui.QVBoxLayout()
-		self.verticalLayout_9.setObjectName(_fromUtf8("verticalLayout_9"))
+		self.horizontalLayout_8 = QtGui.QHBoxLayout(self.frame_nuke)
+		self.horizontalLayout_8.setMargin(0)
+		self.horizontalLayout_8.setSpacing(0)
+		self.horizontalLayout_8.setObjectName(_fromUtf8("horizontalLayout_8"))
 
-		self.b_nuke = QtGui.QPushButton(self.widget_2)
+		spacerItem11 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_8.addItem(spacerItem11)
+
+		self.b_nuke = QtGui.QPushButton(self.frame_nuke)
 		self.b_nuke.setMinimumSize(QtCore.QSize(70, 70))
 		self.b_nuke.setMaximumSize(QtCore.QSize(70, 70))
 		self.b_nuke.setStyleSheet(_fromUtf8("QPushButton {\n"
@@ -757,10 +753,115 @@ class Ui_MainWindow(object):
 		self.b_nuke.setIconSize(QtCore.QSize(64, 64))
 		self.b_nuke.setFlat(True)
 		self.b_nuke.setObjectName(_fromUtf8("b_nuke"))
-		self.verticalLayout_9.addWidget(self.b_nuke)
+		self.horizontalLayout_8.addWidget(self.b_nuke)
 
-		self.l_nuke = QtGui.QPushButton(self.widget_2)
-		self.l_nuke.setMaximumSize(QtCore.QSize(65, 18))
+		spacerItem12 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_8.addItem(spacerItem12)
+		self.horizontalLayout_12.addWidget(self.frame_nuke)
+		self.verticalLayout_9.addWidget(self.ROW3_icons)
+
+		self.ROW3_labels = QtGui.QFrame(self.ROW3)
+		self.ROW3_labels.setFrameShape(QtGui.QFrame.NoFrame)
+		self.ROW3_labels.setFrameShadow(QtGui.QFrame.Raised)
+		self.ROW3_labels.setObjectName(_fromUtf8("ROW3_labels"))
+
+		self.horizontalLayout_16 = QtGui.QHBoxLayout(self.ROW3_labels)
+		self.horizontalLayout_16.setMargin(0)
+		self.horizontalLayout_16.setSpacing(0)
+		self.horizontalLayout_16.setObjectName(_fromUtf8("horizontalLayout_16"))
+
+		self.frame_maya_2 = QtGui.QFrame(self.ROW3_labels)
+		self.frame_maya_2.setFrameShape(QtGui.QFrame.NoFrame)
+		self.frame_maya_2.setFrameShadow(QtGui.QFrame.Raised)
+		self.frame_maya_2.setObjectName(_fromUtf8("frame_maya_2"))
+
+		self.verticalLayout_23 = QtGui.QVBoxLayout(self.frame_maya_2)
+		self.verticalLayout_23.setMargin(0)
+		self.verticalLayout_23.setSpacing(0)
+		self.verticalLayout_23.setObjectName(_fromUtf8("verticalLayout_23"))
+
+		self.l_mayaBETA = QtGui.QPushButton(self.frame_maya_2)
+		self.l_mayaBETA.setMaximumSize(QtCore.QSize(16777215, 18))
+		self.l_mayaBETA.setStyleSheet(_fromUtf8("QPushButton{\n"
+"    color:white;\n"
+" }QPushButton::pressed {\n"
+"    border: 1px transparent;\n"
+" }"))
+		self.l_mayaBETA.setFlat(True)
+		self.l_mayaBETA.setObjectName(_fromUtf8("l_mayaBETA"))
+		self.verticalLayout_23.addWidget(self.l_mayaBETA)
+
+		self.l_mayaBETA2 = QtGui.QPushButton(self.frame_maya_2)
+		self.l_mayaBETA2.setMinimumSize(QtCore.QSize(0, 35))
+		self.l_mayaBETA2.setMaximumSize(QtCore.QSize(16777215, 35))
+		self.l_mayaBETA2.setStyleSheet(_fromUtf8("QPushButton{\n"
+"	color:grey;\n"
+" }QPushButton::pressed {\n"
+"	border: 1px transparent;\n"
+" }\n"
+"QPushButton::menu-indicator {\n"
+"	subcontrol-origin: padding;\n"
+"	subcontrol-position: right center;\n"
+"	left:21px; /* push ugly pulldown arrow out of the way */\n"
+"}"))
+		self.l_mayaBETA2.setText(_fromUtf8(""))
+		self.l_mayaBETA2.setFlat(True)
+		self.l_mayaBETA2.setObjectName(_fromUtf8("l_mayaBETA2"))
+		self.verticalLayout_23.addWidget(self.l_mayaBETA2)
+		self.horizontalLayout_16.addWidget(self.frame_maya_2)
+
+		self.frame_houdini_2 = QtGui.QFrame(self.ROW3_labels)
+		self.frame_houdini_2.setFrameShape(QtGui.QFrame.NoFrame)
+		self.frame_houdini_2.setFrameShadow(QtGui.QFrame.Raised)
+		self.frame_houdini_2.setObjectName(_fromUtf8("frame_houdini_2"))
+
+		self.verticalLayout_25 = QtGui.QVBoxLayout(self.frame_houdini_2)
+		self.verticalLayout_25.setMargin(0)
+		self.verticalLayout_25.setSpacing(0)
+		self.verticalLayout_25.setObjectName(_fromUtf8("verticalLayout_25"))
+
+		self.l_houdini = QtGui.QPushButton(self.frame_houdini_2)
+		self.l_houdini.setMaximumSize(QtCore.QSize(16777215, 18))
+		self.l_houdini.setStyleSheet(_fromUtf8("QPushButton{\n"
+"    color:white;\n"
+" }QPushButton::pressed {\n"
+"    border: 1px transparent;\n"
+" }"))
+		self.l_houdini.setFlat(True)
+		self.l_houdini.setObjectName(_fromUtf8("l_houdini"))
+		self.verticalLayout_25.addWidget(self.l_houdini)
+
+		self.l_houdini2 = QtGui.QPushButton(self.frame_houdini_2)
+		self.l_houdini2.setMinimumSize(QtCore.QSize(0, 35))
+		self.l_houdini2.setMaximumSize(QtCore.QSize(16777215, 35))
+		self.l_houdini2.setStyleSheet(_fromUtf8("QPushButton{\n"
+"	color:grey;\n"
+" }QPushButton::pressed {\n"
+"	border: 1px transparent;\n"
+" }\n"
+"QPushButton::menu-indicator {\n"
+"	subcontrol-origin: padding;\n"
+"	subcontrol-position: right center;\n"
+"	left:21px; /* push ugly pulldown arrow out of the way */\n"
+"}"))
+		self.l_houdini2.setText(_fromUtf8(""))
+		self.l_houdini2.setFlat(True)
+		self.l_houdini2.setObjectName(_fromUtf8("l_houdini2"))
+		self.verticalLayout_25.addWidget(self.l_houdini2)
+		self.horizontalLayout_16.addWidget(self.frame_houdini_2)
+
+		self.frame_nuke_2 = QtGui.QFrame(self.ROW3_labels)
+		self.frame_nuke_2.setFrameShape(QtGui.QFrame.NoFrame)
+		self.frame_nuke_2.setFrameShadow(QtGui.QFrame.Raised)
+		self.frame_nuke_2.setObjectName(_fromUtf8("frame_nuke_2"))
+
+		self.verticalLayout_26 = QtGui.QVBoxLayout(self.frame_nuke_2)
+		self.verticalLayout_26.setMargin(0)
+		self.verticalLayout_26.setSpacing(0)
+		self.verticalLayout_26.setObjectName(_fromUtf8("verticalLayout_26"))
+
+		self.l_nuke = QtGui.QPushButton(self.frame_nuke_2)
+		self.l_nuke.setMaximumSize(QtCore.QSize(16777215, 18))
 		self.l_nuke.setStyleSheet(_fromUtf8("QPushButton{\n"
 "    color:white;\n"
 " }QPushButton::pressed {\n"
@@ -768,16 +869,28 @@ class Ui_MainWindow(object):
 " }"))
 		self.l_nuke.setFlat(True)
 		self.l_nuke.setObjectName(_fromUtf8("l_nuke"))
-		self.verticalLayout_9.addWidget(self.l_nuke)
+		self.verticalLayout_26.addWidget(self.l_nuke)
 
-		self.label_3 = QtGui.QLabel(self.widget_2)
-		self.label_3.setMinimumSize(QtCore.QSize(0, 25))
-		self.label_3.setMaximumSize(QtCore.QSize(16777215, 16777215))
-		self.label_3.setText(_fromUtf8(""))
-		self.label_3.setObjectName(_fromUtf8("label_3"))
-		self.verticalLayout_9.addWidget(self.label_3)
-		self.horizontalLayout.addLayout(self.verticalLayout_9)
-		self.verticalLayout_16.addLayout(self.horizontalLayout)
+		self.l_nuke2 = QtGui.QPushButton(self.frame_nuke_2)
+		self.l_nuke2.setMinimumSize(QtCore.QSize(0, 35))
+		self.l_nuke2.setMaximumSize(QtCore.QSize(16777215, 35))
+		self.l_nuke2.setStyleSheet(_fromUtf8("QPushButton{\n"
+"	color:grey;\n"
+" }QPushButton::pressed {\n"
+"	border: 1px transparent;\n"
+" }\n"
+"QPushButton::menu-indicator {\n"
+"	subcontrol-origin: padding;\n"
+"	subcontrol-position: right center;\n"
+"	left:21px; /* push ugly pulldown arrow out of the way */\n"
+"}"))
+		self.l_nuke2.setText(_fromUtf8(""))
+		self.l_nuke2.setFlat(True)
+		self.l_nuke2.setObjectName(_fromUtf8("l_nuke2"))
+		self.verticalLayout_26.addWidget(self.l_nuke2)
+		self.horizontalLayout_16.addWidget(self.frame_nuke_2)
+		self.verticalLayout_9.addWidget(self.ROW3_labels)
+		self.verticalLayout_16.addWidget(self.ROW3)
 
 		self.horizontalLayout_2 = QtGui.QHBoxLayout()
 		self.horizontalLayout_2.setSpacing(12)
@@ -937,8 +1050,8 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_2.addLayout(self.verticalLayout_11)
 		self.verticalLayout_16.addLayout(self.horizontalLayout_2)
 
-		spacerItem7 = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.verticalLayout_16.addItem(spacerItem7)
+		spacerItem13 = QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.verticalLayout_16.addItem(spacerItem13)
 		self.verticalLayout_18.addWidget(self.widget_2)
 		MainWindow.setCentralWidget(self.centralwidget)
 

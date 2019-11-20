@@ -15,7 +15,7 @@ class Page(entity_page.EntityPage):
 	        'GridContextMenuX_module': asset_menu
 	    },
 	    'pageConfig2017': {
-	        'show_all_when_no_filters': True
+	        'show_all_when_no_filters': True # FixMe 2019-11-06: auto_load and show_all_when_no_filters arguments are confusing. Which does what?
 	    },
 	    'gridConfig2017': {
 	        'thumbnailRatio': 1,
