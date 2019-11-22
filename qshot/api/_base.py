@@ -497,9 +497,25 @@ def _find_one(table, key, value, project_id=None,
 			raise FindOneError(msg)
 	return result[0]
 
-
-
 def resolve_user(pattern, records=None, errors='strict'):
+	"""
+    Resolve a user from string, id or dict. Returns a User record.
+
+    If ``pattern`` is a string, this uses the same logic as ``qshot.api.user.resolve_username()``, where we search for matches on several columns, as defined in ``qshot.api.user.USERNAME_RESOLVE_ORDER``. The default order is ``('aliases', 'shortname', 'login', 'name', 'name_os')``, so that if we have the following users...
+
+
+        +------------+------------+-----------+
+        | shortname   | aliases   | login     |
+        +============+============+===========+
+        | bobby.bang | bobby      | bang      |
+        +------------+------------+-----------+
+        | bobby.bing |            | bing      |
+        +------------+------------+-----------+
+
+    ...then searching for *'bobby'* gives us user ``bobby.bang``, since the alias takes precendence.
+
+    If two users with the same name exists, a ``qshot.exc.ResolveError`` is raised. This can be avoided by adding the name to ``aliases``, since by default, that column takes precedence.
+	"""
 	if pattern is qshot.NULL:
 		return None
 	table = m.User
@@ -509,35 +525,42 @@ def resolve_user(pattern, records=None, errors='strict'):
 		return m.User.find_one(m.User.id==pattern)
 	if isinstance(pattern, dict):
 		return m.User.find_one(m.User.id==pattern['id'])
-
-	if records:
-		records_by_name = dict((r.name, r) for r in records)
-		records_by_code = dict((r.code, r) for r in records)
-		records_by_shortname = dict((r.shortname, r) for r in records)
-
-		# qvisten hacks
-		if 'Martin Skarb' in pattern:
-			pattern = 'Martin Skarbo'
-		if 'verlie' in pattern:
-			pattern = 'Morten Overlie'
-
-		if pattern in records_by_code:
-			user = records_by_code[pattern]
-		elif pattern in records_by_shortname:
-			user = records_by_shortname[pattern]
-		elif pattern in records_by_name:
-			user = records_by_name[pattern]
-		else:
-			raise Exception("User %s not found in given list of records"%pattern)
 	else:
-		for col in (table.name, table.shortname, table.email):#, table.login):
-			try:
-				user = _find_one(table, col, pattern, errors=errors)
-				return user
-			except:
-				pass
+		import user
+		user_entity = user.resolve_username(pattern)
+		if user_entity:
+			return m.User.find_one(m.User.id==user_entity.id)
+
 		raise FindOneError("No user matching pattern '%s' could be found"%pattern)
-	return user
+
+	##if records:
+	##	records_by_name = dict((r.name, r) for r in records)
+	##	records_by_code = dict((r.code, r) for r in records)
+	##	records_by_shortname = dict((r.shortname, r) for r in records)
+    ##
+	##	# qvisten hacks
+	##	if 'Martin Skarb' in pattern:
+	##		pattern = 'Martin Skarbo'
+	##	if 'verlie' in pattern:
+	##		pattern = 'Morten Overlie'
+    ##
+	##	if pattern in records_by_code:
+	##		user = records_by_code[pattern]
+	##	elif pattern in records_by_shortname:
+	##		user = records_by_shortname[pattern]
+	##	elif pattern in records_by_name:
+	##		user = records_by_name[pattern]
+	##	else:
+	##		raise Exception("User %s not found in given list of records"%pattern)
+	##else:
+	##	for col in (table.name, table.shortname, table.email):#, table.login):
+	##		try:
+	##			user = _find_one(table, col, pattern, errors=errors)
+	##			return user
+	##		except:
+	##			pass
+	##	raise FindOneError("No user matching pattern '%s' could be found"%pattern)
+	##return user
 
 
 def merge_parents_children(parents, attr_on_parent, children, attr_on_child, match_on, list_class=None):

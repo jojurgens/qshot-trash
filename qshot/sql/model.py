@@ -182,7 +182,6 @@ UPDATE Project SET ='' WHERE project_type IS NULL;
 
 
 """
-
 class User(_b.EntityBase, DeclarativeBase,
            _b.Thumbnail_mixin):
 	__tablename__ =  cap('User')
@@ -190,7 +189,12 @@ class User(_b.EntityBase, DeclarativeBase,
 	firstname     = sq.Column(sq.String(64),  default='')
 	lastname      = sq.Column(sq.Unicode(64), default=u'')
 	shortname     = sq.Column(sq.Unicode(64), default=u'')
-	ms_project_name=sq.Column(sq.Unicode(64))
+	#ms_project_name=sq.Column(sq.Unicode(64))
+	aliases       = sq.Column(sq.Unicode(256),
+	                          default=u'', nullable=False,
+	                          doc=('Alternative ways name may be written - '
+	                               'to help us resolve users from text entries. '
+	                               'Watch out for duplicates!'))
 	name_os       = sq.Column(sq.Unicode(256),
 	                          default=u'',
 	                          doc=('User name in Active Directory - or similar on Linux/Mac.'))

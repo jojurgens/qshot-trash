@@ -19,9 +19,9 @@ class CachedQueries(object):
 		else:
 			extra_columns = ''
 
-		query = ("SELECT id, name, active, location, shortname, email, assign_tasks, login %s"
+		querystr = ("SELECT id, name, active, location, shortname, email, aliases, assign_tasks, login %s"
 		         " FROM User ORDER BY code") % extra_columns
-		users = api.execute_query(query,
+		users = api.execute_query(querystr,
 		                          query_name = 'q::user.find.CachedQueries')
 
 		#if print_calls['startup']:

@@ -22,7 +22,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('name',          '',             'str',  True,     None),
 		    ('code',          '',             'str',  True,     {'hidden': True, 'multiEdit':False}),
 		    ('shortname',     'Shortname',    'str',  True,     {'hidden': False,'multiEdit':False}),
-		    ('ms_project_name','',            'str',  True,     {'hidden': True, 'multiEdit':False}),
+		    ('aliases',       '',             'str',  True,     {'hidden': True, 'multiEdit':True}),
 		    #('signature',     'Signature',    'str',  True,     {'hidden': True, 'multiEdit':False}),
 			('email',         '',            'str',   True,     {'multiEdit':True}),
 			('email_private', 'Email Private','str',  True,     {'multiEdit':True}),

@@ -130,6 +130,10 @@ class Test_live_filters(unittest.TestCase):
 		                       'when': 'on'})
 		assert [t.code for t in query._queryset.query.all()] == [u'09_tree_trunk_009_comp']
 
+class Test_ResolveUser(unittest.TestCase):
+	def test_resolve_user(self):
+		import qshot.api.user
+		qshot.api.user._resolve_username_test()
 
 def run():
 	run_test(Test_live_fetch_many_to_many)
