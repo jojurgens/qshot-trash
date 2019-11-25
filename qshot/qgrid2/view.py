@@ -556,7 +556,8 @@ class _DragDropMixin(QtCore.QObject):
 		indexAt = self.indexAt(event.pos())
 		if indexAt.isValid():
 			item = indexAt.internalPointer()
-			dataUnderCursor = item.rowInfo('row', index2017=indexAt)
+			dataUnderCursor = item.rowInfo('row', index2017=indexAt,
+			                               caller='_DragDropMixin._dropEvent')
 
 		droppedEntities = []
 		if event.mimeData().hasFormat('droppedEntities'):
@@ -825,7 +826,8 @@ class _ViewBase(_DragDropMixin):
 			if hovering:
 				item = indexAt.internalPointer()
 				colConfigX, rowDataX, cellDataX = item.rowInfo(['col','row','cell'],
-				                                               index2017=indexAt, caller='_mouseReleaseEvent')
+				                                               index2017=indexAt,
+				                                               caller='_ViewBase._mouseReleaseEvent')
 
 				if colConfigX.datatype=='bool':
 					self.model().modelDataEdited.emit({'column': colConfigX.code,
@@ -841,7 +843,9 @@ class _ViewBase(_DragDropMixin):
 		        delegates.checkBoxRect(self, self.visualRect(indexAt))
 			if hovering:
 				item = indexAt.internalPointer()
-				colConfigX, rowDataX, cellDataX = item.rowInfo(['col','row','cell'], index2017=indexAt, caller='_mouseReleaseEvent')
+				colConfigX, rowDataX, cellDataX = item.rowInfo(['col','row','cell'],
+				                                               index2017=indexAt,
+				                                               caller='_ViewBase._mouseReleaseEvent')
 
 				if colConfigX.datatype=='bool':
 					self.model().modelDataEdited.emit({'column': colConfigX.code,

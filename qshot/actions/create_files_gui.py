@@ -58,11 +58,6 @@ def taskMenu_assetCommands(parent):
 		files_missing.extend(create)
 		files_exists.extend(exists)
 
-	##if step not in ('design', 'texture', 'setdress', 'sculpt'):
-	##	qth.makeAction(parent,
-	##	               'Open %s Dev File' % step.capitalize(),
-	##	               lambda: launch_file(parent, entities[0], step),
-	##	               icon = qicons.apps.maya)
 	qth.makeAction(parent,
 	               'Open %s Folder' % step.capitalize(),
 	               lambda *x: parent.signal_command.emit('open_dir_2018',
