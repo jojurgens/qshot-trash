@@ -132,7 +132,6 @@ def scan_movies(projectname, steps, master_only=None, print_=None):
 	Check all movies in editorial folder on given project and with given steps,
 	then update database info on modified movies, and add new ones.
 	"""
-
 	print_ = True if print_ is None else print_
 	import time
 	tm = TM = time.time()

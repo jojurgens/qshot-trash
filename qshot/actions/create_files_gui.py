@@ -37,8 +37,14 @@ def taskMenu_assetCommands(parent):
 	else:
 		view = parent.parent()
 		underMouse = view.cellUnderMouse()
+
+		# Sometimes getting invalid modelIndex. Not sure when or why
+		if underMouse is None:
+			qshot.report_message('taskMenu_assetCommands failed - indexAt is invalid',
+			                     level='debug', extra_data=qshot._entity_hash(entities[0]))
+			return
+
 		cellData = underMouse['cellData']
-		#task = underMouse['cellData']
 		step = underMouse['columnConfig'].step
 
 	# Set file/folders command to enabled depending on whether things exist or not.
@@ -52,11 +58,6 @@ def taskMenu_assetCommands(parent):
 		files_missing.extend(create)
 		files_exists.extend(exists)
 
-	##if step not in ('design', 'texture', 'setdress', 'sculpt'):
-	##	qth.makeAction(parent,
-	##	               'Open %s Dev File' % step.capitalize(),
-	##	               lambda: launch_file(parent, entities[0], step),
-	##	               icon = qicons.apps.maya)
 	qth.makeAction(parent,
 	               'Open %s Folder' % step.capitalize(),
 	               lambda *x: parent.signal_command.emit('open_dir_2018',

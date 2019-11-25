@@ -62,7 +62,8 @@ class RowDataX(sdict):
 		rowDataX = self._rowSourceData18
 		if caller not in ('delegate', 'View._mouseMoveEvent', 'Store.sort', 'Model.data',
 		                  'Store.getGroupValue', 'Grid._beforeLoad', '_mouseReleaseEvent',
-		                  'View._mouseReleaseEvent', 'View.cellUnderMouse', 'editAssetDescription'):
+		                  '_ViewBase._mouseReleaseEvent', '_ViewBase.cellUnderMouse',
+		                  'editAssetDescription', '_DragDropMixin._dropEvent'):
 			caller # breakpoint
 
 		if index and not item:

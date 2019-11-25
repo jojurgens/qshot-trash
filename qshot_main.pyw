@@ -9,5 +9,4 @@ if __name__=='__main__':
 	app, gui = qshot.gui.manage.launch(parent=None,
 	                                   splashscreen=splashscreen,
 	                                   errorlogger=_qshot_bootstrap.ERRORLOGGER)
-
 	sys.exit(qapp.exec_())

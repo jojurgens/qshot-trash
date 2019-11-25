@@ -4,8 +4,8 @@ from qshot.qt import QtCore, QtGui
 Qt, QtCore.Signal = QtCore.Qt, QtCore.Signal
 
 """
-The EntityPage_mainWidget class is put here, instead of in the actual entity_page module,
-as running qshot.lib.refresh fails a lot otherwise"""
+The EntityPage_mainWidget class is put here, instead of in the actual
+entity_page module, as running `qshot.lib.refresh` fails a lot otherwise"""
 class EntityPage_mainWidget(QtGui.QWidget):
 	signal_go_to_project        = QtCore.Signal(object, bool)
 	signal_command              = QtCore.Signal(str, dict)

@@ -1436,10 +1436,32 @@ def _wsgi_extract_user_ip(environ):
     return environ['REMOTE_ADDR']
 
 
-def extract_more_debug_data(data): # jj
-    import qshot
-    for key, value in data.items():
+import qshot
+def _simplify_qshot_entities(data):
+    """
+    Only send hash dicts of Qshot entities, not all data. For example:
+    `{'code': 'angelTrumpet', 'entity_type': 'Asset', 'id': 9530, 'projectname': 'knutsen2'}`
+    """
+    got_list = not isinstance(data, dict)
+    if not got_list:
+        data = [data]
+    for i, entry in enumerate(data):
+        if '_HASH' in entry:
+            data[i] = entry['_HASH']
+        else:
+            data[i] = qshot._entity_hash(entry)
+    if got_list:
+        return data
+    else:
+        return data[0]
 
+def extract_more_debug_data(data): # jj
+    """
+    Hack that adds additional data to stack entries if any of the Qshot class
+    instances passed have a method named `_debug_info()`. Also shortens Qshot
+    entities data, so we don't drown in information (see `_simplify_qshot_entities()`).
+    """
+    for key, value in data.items():
         if hasattr(value, '_debug_info'):
             try:
                 extra = value._debug_info()
@@ -1447,27 +1469,12 @@ def extract_more_debug_data(data): # jj
                 data.update(extra)
             except Exception as err:
                 data['#_debug_info ERROR'] = err
-        elif (isinstance(value, dict)
-              and all([x in value for x in ('code', 'entity_type', 'id')])):
+        elif ((isinstance(value, dict)
+               and all([x in value for x in ('code', 'entity_type', 'id')]))
+              or (isinstance(value, list)
+                  and value and isinstance(value[0], dict)
+                  and all([x in value[0] for x in ('code', 'entity_type', 'id')]))):
             try:
-                data[key] = qshot._entity_hash(value)
-            except:
-                pass # Doesnt matter
-        elif (isinstance(value, list) and value and isinstance(value[0], basestring)
-              and all([x in value[0] for x in ('code', 'entity_type', 'id')])):
-            try:
-                data[key] = qshot._entity_hash(value)
-            except:
-                pass # Doesn't matter
-##        else:
-##            if value and isinstance(value, list)\
-##               and isinstance(value[0], dict)\
-##               and 'id' in value[0] and 'code' in value[0]:
-##                entities = ['{%s %s/%i}' % (x.get('entity_type'), x['code'], x['id'])
-##                            for x in value]
-##                data[key] = entities
-##            elif isinstance(value, dict)\
-##                and 'id' in value and 'code' in value:
-##                data[key] = '{%s %s/%i>' % (value.get('entity_type'),
-##                                            value['code'], value['id'])
-##
+                data[key] = _simplify_qshot_entities(value)
+            except Exception as err:
+                print('ErrorLogger error: '+repr(err))
