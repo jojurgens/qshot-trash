@@ -14,7 +14,7 @@ def resolve_asset_db_path(asset, assetdir_only=False):
 	# todo: Misc overriding project root location though env vars
 	projectdir = asset['project']['path_root'].replace('\\', '/')
 	root =  asset['path_root'].replace('\\', '/')
-	rig =  asset['path_ref'].replace('\\', '/')
+	rig =  asset['path_ref'].replace('\\', '/') if asset['path_ref'] else ''
 	if not root.startswith(projectdir) and ':' not in root:
 		root = projectdir + '/' + root
 
