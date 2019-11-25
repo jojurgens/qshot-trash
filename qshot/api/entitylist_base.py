@@ -232,7 +232,7 @@ class _basebase(object):
 	        '\n           INNER JOIN  `{this}` ON `{this}`.id = `{jointable}`.`{jointable_this_col}`'
 	        '\n       WHERE (`{other}`.retired != 1 OR `{other}`.retired IS NULL)'
 	        '\n           AND `{this}`.id IN ({this_side_ids})').format(**format_values)
-		m2m_result = _db.execute(m2m_query)
+		m2m_result = _db.execute_query(m2m_query)
 
 		if isinstance(self, EntityList):
 			this_by_id  = dict((x.id, x) for x in self) # all linked users, keyed by id

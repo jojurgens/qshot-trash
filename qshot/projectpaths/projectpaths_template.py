@@ -186,7 +186,7 @@ tpl['movie_shot']     = Entry('self.movie_shotdir / STEP / SHOT_STEP.[movie_form
 ##tpl['maya_cache_dir'] = Entry('self.publish / maya', 'publish')
 ##tpl['maya_cache_file']= Entry('self.publish / maya / SEQ.py', 'publish')
 
-# {projectdir}/{asset}/{category}/{assetname}/{step}/{fuckboing}/{vagina}/{version}/{assername}_{step}_{fuckboing}_{vagina}_{version}.mb
+# {projectdir}/{asset}/{category}/{assetname}/{step}/{boing}/{xxx}/{version}/{assername}_{step}_{fuckboing}_{filth}_{version}.mb
 class Template(object):
 	types = (
 	    'project',

@@ -74,11 +74,6 @@ class LoadManager(object):
 
 			if not filters:
 				filters = self.page.getPageFilters('load')
-			elif not self.pageConfig.is_subtab:
-				# Debug party
-				filters2 = self.page.getPageFilters('load')
-				if filters != filters2:
-					qshot.RAISE_HELL('Filters passed mismatch')
 
 			self.page.pageGrid.LOADER.load17(filters,
 		                                     clear = clear,

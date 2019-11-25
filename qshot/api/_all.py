@@ -132,15 +132,7 @@ from .user import create_user
 os = sys = time = x = AND = OR = NOT = DELETES = api_cache = tm = __prnt__ = 0
 del(os, sys, time, x, AND, OR, NOT, DELETES, api_cache, tm, query_condition, __prnt__)
 
-
-##if __name__=='__main__':
-##	print find('Shot',projectname='odd')
-##if __name__=='__main__':
-##	import qshot.lib.helpers as h
-##	print h.wordwrap(' '.join([x for x in sorted(globals().keys()) if not x.startswith('_')]))
-####	for x in dir(all):
-####		print x
-####	import sys
-####	print sys.argv
-####
-####	print find(*sys.argv[1:])
+## from qshot import api
+## import qshot.lib.helpers as h
+## globs = [x for x in dir(api) if not x.startswith('_')]
+## print h.wordwrap(' '.join(globs))

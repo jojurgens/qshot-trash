@@ -158,7 +158,7 @@ class ToolBar(QtGui.QWidget):
 		self.toolBarLayout.addWidget(self.reloadGridButton)
 
 
-		# None of this shit fucking WORKS goddamnit:
+		# None of this shit WORKS goddamnit:
 		"""
 		for fucker in ('snapShotLabel', 'snapshotCombo', 'displayLabel',
 		               'displayCombo', 'ignore_types_combo', 'ignore_combo',

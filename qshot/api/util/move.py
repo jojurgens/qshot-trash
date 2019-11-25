@@ -79,5 +79,3 @@ def move_shot_to_sequence(sequence_id, shot_ids):
 	'tasks': <RelationshipProperty at 0x7141c10; tasks>,
 	'versions': <RelationshipProperty at 0x7034570; versions>}
 """
-if __name__=='__main__':
-	move_shot_to_sequence(3053, [32994])

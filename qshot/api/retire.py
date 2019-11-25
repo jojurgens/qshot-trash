@@ -307,13 +307,6 @@ def purge_shots(shots, purgeproject='solan3_purgatory'):
 			x.project = purgeproject
 		m.Shot.commit(catch_errors=False)
 
-##if __name__=='__main__':
-##	for x in [24774, 25528, 25510, 25368, 25536, 25487, 25521, 25488, 25607, 25444, 25445, 25462, 25362, 25181, 25356, 24734, 25167, 25527, 25496, 25157, 25533, 25646, 24729, 25361, 25393, 25531, 25532, 25534, 25958, 25493, 25156, 25355, 25443, 25076, 25513, 25600, 25165, 25582, 25460, 25448, 25063, 25440, 25461, 25465, 25447, 25047, 25081, 25168, 25502, 25446, 25373, 25449, 25441, 25663, 25043, 25580, 25044, 25174]:
-##		purge_shot(x)
-##if __name__=='__main__':
-##	for x in [25922]:
-##		purge_shot(x)
-
 class RetireEntity(object):
 	def __init__(self, id):
 		#self.record = resolve_entity(self.entity_type, record)

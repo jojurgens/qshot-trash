@@ -8,7 +8,7 @@ class Template(object):
 
 	def __init__(self, pairs):
 		self._keys = [x[0] for x in pairs]
-		
+
 		if 'template' in self._keys:
 			self._keys.insert(0, 'path')
 			self.path = None
@@ -23,7 +23,7 @@ class Template(object):
 	def __repr__(self):
 		address = str(hex(id(self)).upper().replace('X', 'x'))[0:-1]
 		if self.__dict__.get('path'):
-			return ("<Template '%s' (%s) at %s>" % (self.KEY, self.path, address))		
+			return ("<Template '%s' (%s) at %s>" % (self.KEY, self.path, address))
 		#elif 'template' in self._keys:
 		#	return ("<Template '%s' at %s>" % (self.KEY, self.template, address))
 		else:
@@ -53,10 +53,10 @@ class Template(object):
 		#			args[k] = '$'
 		args = args.copy()
 		template = self.template
-		
+
 		# Stupid hacks
 		if 'projectdir' in args and 'project_dir' not in args:
-			args['project_dir'] = args['projectdir']		
+			args['project_dir'] = args['projectdir']
 		if '{ext}' in template and 'ext' not in args:
 			args['ext'] = '%s'
 		if '{extra}' in self.template and 'extra' not in args:
@@ -65,12 +65,12 @@ class Template(object):
 			args['version'] = 1
 		if ('{frame}' in template or '{frame:' in template)  and 'frame' not in args:
 			args['frame'] = 1
-			
+
 		parse1 = template.format(**args)
 		parse2 = parse1.replace('-$','')
 		self.path = Path(parse2)
 		return self.path
-	
+
 	def filter(self, key):
 		found = []
 		for k, entry in self.items():
@@ -126,7 +126,7 @@ def load(filepath):
 		"""
 		for key, entry in data.items():
 			if isinstance(entry, Template):
-				if 'template' in entry.keys() and '@' in entry['template']:					
+				if 'template' in entry.keys() and '@' in entry['template']:
 					tokens = entry['template'].split('/')
 					for i, tok in enumerate(tokens):
 						if tok.startswith('@'):
@@ -194,8 +194,8 @@ if __name__=='__main__':
 		'sequence': 'q001.0',
 		'shot': 'q001.0_s001.0',
 		'version': 1,
-	    
-		
+
+
 	    'template': template
 	}
 	resolve_all(['Sequence', 'Shot', 'Version'], echo=True, step='render', **SHOT_ARGS)
@@ -214,11 +214,11 @@ if __name__=='__main__':
 	print 'audiofile    ', get('audio_file', extra='VoMuFx', **SHOT_ARGS)
 	print 'lightfile    ', get('light_file', **SHOT_ARGS)
 	print 'lightfile    ', get('light_file', extra='s001-002', **SHOT_ARGS)
-	
-	SHOT_ARGS.update({'layer': 'vagina',
-	            'rpass': 'beauty',
-	            'frame': 1001,
-	            'ext': 'exr',})
+
+	SHOT_ARGS.update({'layer': 'filth',
+	                  'rpass': 'beauty',
+	                  'frame': 1001,
+	                  'ext': 'exr',})
 	print 'output-anim  ', get('output', 'anim', **SHOT_ARGS)
 	print 'output-vfx   ', get('output', 'vfx', **SHOT_ARGS)
 	print 'output-render', get('output', 'render', **SHOT_ARGS)
@@ -232,7 +232,7 @@ if __name__=='__main__':
 	    'limb': 'head',
 	    'layer': 'layer'
 	}
-	
+
 	print 'asset_dir             ', get('asset_dir', **ASSET_ARGS)
 	print 'asset_work_master     ', get('asset_work_master', **ASSET_ARGS)
 	print 'asset_published_master', get('asset_published_master', **ASSET_ARGS)

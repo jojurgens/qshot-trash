@@ -95,7 +95,7 @@ class FileSystemVersion(object):
 		    'path_base': os.path.splitext(imq.path_base)[0]+'.%s',
 		    'path_full': imq.path_full
 		})
-		# fucking bugfix - NO DONT DO IT, must be fixed in db first
+		# stupid bugfix - NO DONT DO IT, must be fixed in db first
 ##		if self.path_base == '.%s':
 ##			self.path_base = ''
 

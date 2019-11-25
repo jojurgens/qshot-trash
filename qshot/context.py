@@ -86,7 +86,8 @@ class Context(object):
 			try:
 				self.project = self.entity['project']
 			except KeyError:
-				if 'project' in qshot.sql.schema.SCHEMA[self.entity_type]:
+				if ('project' in qshot.sql.schema.SCHEMA[self.entity_type]
+				    and self.entity_type!='Config'):
 					qshot.RAISE_HELL('project not passed to context')
 				self.project = None
 
@@ -425,7 +426,7 @@ def _handle_error(message, error_level='strict'):
 def _extract_from_path(path, errors='strict', entity=True, step=True, tasks=False, caller=''):
 	tm = time.time()
 	import qshot.projectpaths.resolve_path2 as resolve
-	from qshot.api import find, find_one
+	from qshot.api import _fnd, find_one
 
 	project = resolve.project(path)
 
@@ -461,7 +462,7 @@ def _extract_from_path(path, errors='strict', entity=True, step=True, tasks=Fals
 			step2 = ''
 
 		if step2 and tasks:
-			tasks2  = find('Task', asset_id=entity['id'], step=step2, map_entity=True)
+			tasks2  = _fnd('Task', asset_id=entity['id'], step=step2, map_entity=True)
 		else:
 			tasks2 = None
 	else:

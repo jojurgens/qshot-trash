@@ -501,8 +501,6 @@ def copy_source_image(projectname, entity_type, entity_id, source,
 		_LOG.warn('Missing %s' % source)
 	return source_backup
 
-
-
 def _fix_none_ascii_names(source, error_callback):
 	try:
 		str(source)
@@ -516,8 +514,3 @@ def _fix_none_ascii_names(source, error_callback):
 			PRINT(message)
 			raise err
 	return True
-
-if __name__ == '__main__':
-	print sorted([x for x in globals().copy()\
-				  if not x.startswith('_')
-				  and callable(globals()[x])])

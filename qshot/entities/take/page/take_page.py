@@ -39,7 +39,7 @@ class Page(shot_page.Page):# EntityPage
 
 
 	def _initialLoad(self):
-		"""Buggy cocksucker - load a lot of takes if no filters"""
+		"""Buggy crap - load a lot of takes if no filters"""
 		if self.sidebar.hasFilters():
 			self.loadManager.gigaLoad(None, caller='TakePage._initialLoad()')
 

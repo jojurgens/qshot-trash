@@ -142,7 +142,7 @@ def get_google_candidates():
 			if entry[k] is None and k not in ('submitted','from_when'):
 				entry[k] = ''
 
-	return df, googdata # fucking indentation error here!
+	return df, googdata # buaaargggh, indentation error here!
 
 # ------------------------------------------------------------------------------
 def get_qshot_candidates():

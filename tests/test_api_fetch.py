@@ -15,7 +15,7 @@ import _setup_testdata
 import qshot.api as api
 import qshot.sql.model_sqlite as m
 import qshot.sql.session
-from qshot import SchemaError
+from qshot.core.exceptions import SchemaError
 
 import _setup_testdata
 
@@ -91,7 +91,7 @@ class Test_api_Entity__fetch_one_to_many(_fetchtst):
 	#  2016.06-m2m
 
 	def test_assert_is_one_to_many(self):
-		shotlist = api.find('Shot',
+		shotlist = api._fnd('Shot',
 		                    project = SESSION['data']['project'],
 		                    seqname = SESSION['data']['seq1'].code)
 		_test_assert_is_one_to_many(shotlist[0])
@@ -122,7 +122,7 @@ class Test_api_EntityList__fetch_one_to_many(_fetchtst):
 	def test_assert_is_one_to_many(self):
 		self.startSession()
 
-		shotlist = api.find('Shot',
+		shotlist = api._fnd('Shot',
 		                    project = SESSION['data']['project'],
 		                    seqname = SESSION['data']['seq1'].code)
 		_test_assert_is_one_to_many(shotlist)
@@ -142,7 +142,7 @@ class Test_api_EntityList__fetch_one_to_many(_fetchtst):
 		# Get shots, then versions connected to shots in ShotList
 		# This will use ShotList._fetch_one_to_many(), which puts
 		# backref to the parent shot on each version
-		shots = api.find('Shot',
+		shots = api._fnd('Shot',
 		                 project = SESSION['data']['project'],
 		                 seqname = SESSION['data']['seq1'].code)
 
@@ -155,10 +155,10 @@ class Test_api_EntityList__fetch_one_to_many(_fetchtst):
 		                   + [id(v) for v in shots[1]._versions])
 		assert sorted([id(v) for v in versions]) == sorted(shot1_shot2_ids)
 
-		versions_shot_1 = api.find('Shot', project = SESSION['data']['project'],
+		versions_shot_1 = api._fnd('Shot', project = SESSION['data']['project'],
 		                           code = shots[0].code)\
 		                           ._fetch_one_to_many('Version')
-		versions_shot_2 = api.find('Shot', project = SESSION['data']['project'],
+		versions_shot_2 = api._fnd('Shot', project = SESSION['data']['project'],
 		                           code = shots[1].code)\
 		                           ._fetch_one_to_many('Version')
 
@@ -170,7 +170,7 @@ class Test_api_EntityList__fetch_one_to_many(_fetchtst):
 class Test_entity_fetch_many_to_many(_fetchtst):
 
 ##	def test_assert_is_many_to_many(self):
-##		shotlist = api.find('Shot',
+##		shotlist = api._fnd('Shot',
 ##		                    project = SESSION['data']['project'],
 ##		                    seqname = SESSION['data']['seq1'].code)
 ##		_test_assert_is_one_to_many(shotlist)
@@ -185,7 +185,7 @@ class Test_entity_fetch_many_to_many(_fetchtst):
 
 	def test_fetch_one_to_many(self):
 		assert SESSION['data'] is SESSION['data']
-		tasks = api.find('Task', project = SESSION['data']['project'])
+		tasks = api._fnd('Task', project = SESSION['data']['project'])
 		users = tasks.users
 		assert sorted([x.shortname for x in users]) == ['frank','ollie']
 
@@ -211,7 +211,7 @@ class Test_entity_fetch_many_to_many(_fetchtst):
 		                                                 'seq1_shot3_comp']
 
 		_setup_testdata.assign_assets_to_shots(SESSION['data'])
-		shots = api.find('Shot')
+		shots = api._fnd('Shot')
 		shots_dict = dict((x.code, x) for x in shots)
 
 		assets = shots._fetch_many_to_many('Asset')
@@ -232,7 +232,7 @@ class Test_entity_fetch_many_to_many(_fetchtst):
 
 	def test_backref_empty(self):
 		# Also test tasks that have no users, to ensure that they get an empty users attr added
-		shots = api.find('Shot')
+		shots = api._fnd('Shot')
 		#assets = shots._fetch_many_to_many('Asset')
 
 		no_users = api.task.create_task(entity=shots[0], code='task_without_users', step='banana')
@@ -240,7 +240,7 @@ class Test_entity_fetch_many_to_many(_fetchtst):
 		no_users._fetch_many_to_many('User')
 		assert no_users.__dict__['_users'] == []
 
-		#all_tasks = api.find('Task')
+		#all_tasks = api._fnd('Task')
 		#all_tasks._fetch_many_to_many('User')
 		#no_user_task_from_entlist = [x for x in all_tasks if x.id==no_users.id][0]
 		#assert no_user_task_from_entlist.__dict__['_users'] == []
@@ -261,7 +261,7 @@ class test_Api_Take_fetch(_fetchtst):
 
 class test_Api_Task_fetch(_fetchtst):
 	def test_shot__sequences(self):
-		shots = api.find('Shot', project=SESSION['data']['project'])
+		shots = api._fnd('Shot', project=SESSION['data']['project'])
 		seqs = shots.fetch_sequences() # calls _fetch_many_other_side
 		assert seqs[0].id == SESSION['data']['seq1'].id
 		assert seqs[1].id == SESSION['data']['seq2'].id
@@ -270,7 +270,7 @@ class test_Api_Task_fetch(_fetchtst):
 	def test_shot_get_single_task(self):
 		##self.startSession()
 
-		shots = api.find('Shot', project=SESSION['data']['project'])
+		shots = api._fnd('Shot', project=SESSION['data']['project'])
 		assert all(['tasks' not in s for s in shots])
 
 		tasks = shots[0].get_tasks_by_step('anim')
@@ -288,7 +288,7 @@ class test_Api_Task_fetch(_fetchtst):
 			y._call_counter = 0
 			v._call_counter = 0
 		api.ShotEntity._call_counter
-		shots = api.find('Shot', project=SESSION['data']['project']) # x = shots[0]
+		shots = api._fnd('Shot', project=SESSION['data']['project']) # x = shots[0]
 		assert all(['_tasks' not in x.__dict__ for x in shots])
 		assert all(['tasks'  not in x._KoLuMnS for x in shots])
 
@@ -308,7 +308,7 @@ class test_Api_Task_fetch(_fetchtst):
 		assert all(['_tasks' in x.__dict__ for x in shots])
 		assert all(['tasks' in x._KoLuMnS for x in shots])
 
-		shots2 = api.find('Shot', project=SESSION['data']['project'])
+		shots2 = api._fnd('Shot', project=SESSION['data']['project'])
 		shots2._debug_task_property = False
 		tasks2 = shots2.tasks
 		assert len(tasks2) == 12 # eh... this used to be 11
@@ -321,7 +321,7 @@ class test_Api_Task_fetch(_fetchtst):
 	def test_fetch_tasks_on_assetlist(self): # same as above, but with assets
 		##self.startSession()
 
-		assets = api.find('Asset', project=SESSION['data']['project']) # x = assets[0]
+		assets = api._fnd('Asset', project=SESSION['data']['project']) # x = assets[0]
 		assert all(['_tasks' not in x.__dict__ for x in assets])
 		assert all(['tasks'  not in x._KoLuMnS for x in assets])
 
@@ -333,7 +333,7 @@ class test_Api_Task_fetch(_fetchtst):
 		assert all(['_tasks' in x.__dict__ for x in assets])
 		assert all(['tasks' in x._KoLuMnS for x in assets])
 
-		assets2 = api.find('Asset', project=SESSION['data']['project'])
+		assets2 = api._fnd('Asset', project=SESSION['data']['project'])
 		assets2._debug_task_property = False
 		tasks2 = assets2.tasks
 		assert len(tasks2) == 9
@@ -346,11 +346,11 @@ class test_Api_Task_fetch(_fetchtst):
 	def test_fetch_tasks_on_shot(self):
 		##self.startSession()
 
-		oneshot = api.find('Shot', id=SESSION['data']['shots1'][0].id)
+		oneshot = api._fnd('Shot', id=SESSION['data']['shots1'][0].id)
 		oneshot._debug_task_property =  False
 		tasks1 = oneshot.fetch_tasks()
 
-		oneshot2 = api.find('Shot', id=SESSION['data']['shots1'][0].id)
+		oneshot2 = api._fnd('Shot', id=SESSION['data']['shots1'][0].id)
 		oneshot2._debug_task_property =  False
 		tasks2 = oneshot2.tasks
 		assert tasks1[0].id == tasks2[0].id
@@ -364,13 +364,13 @@ class test_Api_Task_fetch(_fetchtst):
 		self.startSession()
 
 		# repeat, with assets
-		oneasset = api.find('Asset', id=SESSION['data']['assets']['bobby'].id)
+		oneasset = api._fnd('Asset', id=SESSION['data']['assets']['bobby'].id)
 		oneasset._debug_task_property =  False
 
 		# feth_tasks() calls reader._fetch_linked_tasks()
 		tasks1 = oneasset.fetch_tasks() # calls
 
-		oneasset2 = api.find('Asset', id=SESSION['data']['assets']['bobby'].id)
+		oneasset2 = api._fnd('Asset', id=SESSION['data']['assets']['bobby'].id)
 		oneasset2._debug_task_property =  False
 		tasks2 = oneasset2.tasks
 		assert tasks1[0].id == tasks2[0].id

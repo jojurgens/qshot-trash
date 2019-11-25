@@ -9,7 +9,6 @@ os.environ['RUNNING_UNITTEST'] = 'True'
 
 import qshot
 import qshot.api as api
-import qshot.api.find as api_find
 import qshot.sql.model as m
 from qshot.lib.helpers import assert_raises, run_test
 
@@ -35,42 +34,42 @@ class Test_api_filters(unittest.TestCase):
 
 	def test_like(self):
 		prj = _PROJECT.id #['project_id','is',self.project.id]
-		q = api.find('Shot', ['code','startswith','a'], project=prj)
+		q = api._fnd('Shot', ['code','startswith','a'], project=prj)
 		assert "code LIKE 'a%'" in  q._queryset.format_query()
 		assert [s.code for s in q] == ['A', 'a', 'ab', 'abc']
 
-		q = api.find('Shot', ['code','not_startswith','a'], project=prj)
+		q = api._fnd('Shot', ['code','not_startswith','a'], project=prj)
 		assert "code NOT LIKE 'a%'" in  q._queryset.format_query()
 		assert [s.code for s in q] == ['bac', 'bc', 'c']
 
-		q = api.find('Shot', ['code','contains','a'], project=prj)
+		q = api._fnd('Shot', ['code','contains','a'], project=prj)
 		assert "code LIKE '%a%'" in  q._queryset.format_query()
 		assert [s.code for s in q] == ['A', 'a', 'ab', 'abc', 'bac']
 
-		q = api.find('Shot', ['code','not_contains','a'], project=prj)
+		q = api._fnd('Shot', ['code','not_contains','a'], project=prj)
 		assert "code NOT LIKE '%a%'" in  q._queryset.format_query()
 		assert [s.code for s in q] == ['bc', 'c']
 
-		q = api.find('Shot', [['code','endswith','c'],
+		q = api._fnd('Shot', [['code','endswith','c'],
 		                     ['project_id','is', prj]], project=prj)
 		assert "code LIKE '%c'" in  q._queryset.format_query()
 		assert [s.code for s in q] == ['abc', 'bac', 'bc', 'c']
 
-		q = api.find('Shot', [['code','not_endswith','c']], project=prj)
+		q = api._fnd('Shot', [['code','not_endswith','c']], project=prj)
 		assert "code NOT LIKE '%c'" in  q._queryset.format_query()
 		assert [s.code for s in q] == ['A', 'a', 'ab']
 
 	def test_pass_project_and_fancyfilters(self):
 		prj = _PROJECT
 		fltr = ['code','is','abc']
-		q1 = api.find('Shot', fltr, project = prj)
-		q2 = api.find('Shot', [fltr], project = prj)
-		q3 = api.find('Shot', fltr, project = prj.id)
-		q4 = api.find('Shot', fltr, project = {'id': prj.id})
-		q5 = api.find('Shot', [fltr, ['project_id','is',prj.id]], project = {'id': prj.id})
+		q1 = api._fnd('Shot', fltr, project = prj)
+		q2 = api._fnd('Shot', [fltr], project = prj)
+		q3 = api._fnd('Shot', fltr, project = prj.id)
+		q4 = api._fnd('Shot', fltr, project = {'id': prj.id})
+		q5 = api._fnd('Shot', [fltr, ['project_id','is',prj.id]], project = {'id': prj.id})
 
-		q6 = api.find('Shot', fltr, project = prj.code)
-		q7 = api.find('Shot', [fltr, ['project_id','is',prj.id]], project = prj.code)
+		q6 = api._fnd('Shot', fltr, project = prj.code)
+		q7 = api._fnd('Shot', [fltr, ['project_id','is',prj.id]], project = prj.code)
 
 		for q in (q1,q2,q3,q4):
 			assert ('WHERE `Shot`.retired = 0 '\
@@ -86,7 +85,7 @@ class Test_api_filters(unittest.TestCase):
 			return (fnmatch(querystr, '*projectname IS NULL*')
 				    and fnmatch(querystr, "*projectname = ''*"))
 		def get_querystr(*args, **kwargs):
-			q = api.find('Shot', *args, **kwargs)
+			q = api._fnd('Shot', *args, **kwargs)
 			return q._queryset.format_query()
 
 		assert both( get_querystr('Shot', [['projectname','is', '']]) )
@@ -106,7 +105,7 @@ class Test_api_filters(unittest.TestCase):
 		assert both( get_querystr('Shot', projectname='') )
 
 	def test_kwargs(self):
-		api.find('Project', code='big_buck_bunny')
+		api._fnd('Project', code='big_buck_bunny')
 
 	def test_textsearch(self):
 		# Quick and dirty test of text search - we will clean up that code bugtime and write separate tests for it
@@ -120,12 +119,12 @@ class Test_api_filters(unittest.TestCase):
 		[s.add_to_session() for s in qvisten_shots.values()]
 		m.commit()
 
-		shots = api.find('Shot', text_search='1 1', order_by='code')
+		shots = api._fnd('Shot', text_search='1 1', order_by='code')
 		assert [s.code for s in shots] ==  ['q001.0_s001.0', 'q001.0_s001.0b', 'q001.0_s001.5']
 
-		assert api.find('Shot', text_search='1 1b', order_by='code') == []
+		assert api._fnd('Shot', text_search='1 1b', order_by='code') == []
 
-		shots = api.find('Shot', text_search='q*b', order_by='code')
+		shots = api._fnd('Shot', text_search='q*b', order_by='code')
 		assert [s.code for s in shots] ==  [u'q001.0_s001.0b', u'q017.0_s001.5b']
 
 def run():

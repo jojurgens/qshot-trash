@@ -87,7 +87,7 @@ if __name__=='__main__':
 ##	json = {u'proxyPath': u's:/pipeline/'+ qshot.STORAGE + '/attachments/qshot_test_project/Assetfile/18477/photoshop_2018-07-04_14.34.12/t_edwina_joel_lighting_and_shading_with_arnold_for_maya_wk1_1405750059_thumb.png',
 ##	        u'noteTitle': u'lionoleum',
 ##	        u'rawPath': u's:/pipeline/'+ qshot.STORAGE + '/attachments/qshot_test_project/Assetfile/18477/photoshop_2018-07-04_14.34.12/t_edwina_joel_lighting_and_shading_with_arnold_for_maya_wk1_1405750059_thumb.psd',
-##	        u'noteContent': u'vrang vagina i vladivostok',
+##	        u'noteContent': u'Vrange Vidar i Vladivostok',
 ##	        u'galleryId': 18477,
 ##	        u'outputScriptPath': u'c:/qvisten_pipeline/qshit-dev/qshot/apps/ps_edit/cmd.py'}
 ##

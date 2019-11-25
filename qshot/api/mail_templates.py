@@ -132,9 +132,3 @@ REPLY_TEMPLATE = u"""
 <br>
 
 """
-
-def dooda():
-	print 123 # set breakpoint
-
-if __name__=='__main__':
-	dooda()

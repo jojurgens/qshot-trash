@@ -15,6 +15,8 @@ class HandledError(QshotError):
 	pass
 
 # Api/db errors
+class CreateEntityError(QshotError):
+	pass
 class FindOneError(QshotError):
 	pass
 class FilterError(QshotError):

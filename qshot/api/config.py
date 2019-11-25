@@ -199,7 +199,6 @@ class Config2(Config):
 			if code == 'project_techniques':
 				return '3d,2d Digital,2d hand Drawn,Editorial,Misc,Stop Motion'.split(',')
 
-
 ##		if not projectname \
 ##		   and code not in self.config \
 ##		   and code in self.projects['default']:
@@ -223,19 +222,15 @@ class Config2(Config):
 			return value['value']
 		return value
 
-if __name__=='__main__':
+def _test():
 	pcache = Config()
-	pcache.get('rv_play_quicktime_in_rv')
-	pcache.get_all('take_tail')
-	pcache.get_userprefs('jo')
-	print pcache.get(None, 'project_types')
-	print pcache.get('project_types')
-	print pcache.get('project_techniques')
-	pass
-##	get_active_projects            = pcache.get_active_projects()
-##	get_active_projects2           = pcache.get_active_projects2()
-##	get_active_projects_with_tasks = pcache.get_active_projects_with_tasks()
-##	solan2a = pcache.get_project('solan2')
-##	solan2b  = pcache.get_project(879)
-##	solan2c  = pcache.get_project('big_buck_bunny')
-##	solan2a
+	assert pcache.get('rv_play_quicktime_in_rv') is True
+	assert pcache.get_all('take_tail') == {'-default': 6}
+	assert pcache.get_userprefs('jo') is None
+	assert pcache.get(None, 'project_types') \
+	       == pcache.get('project_types') \
+	       == ['Commercial', 'Design', 'Feature Film', 'Illustration',
+	           'Misc', 'Music Video', 'Short Film', 'Promotion',
+	           'Reversioning', 'Stills', 'Tv Series', 'Web/App']
+
+	assert pcache.get('project_techniques') == ['3d', '2d Digital', '2d hand Drawn', 'Editorial', 'Misc', 'Stop Motion']

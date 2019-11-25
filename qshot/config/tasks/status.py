@@ -192,7 +192,7 @@ class Statuses(qshot.sdict):
 		return [getattr(self, st) for st in statuses]
 
 	def get(self, key, default=None):
-		if not self._inited or '_status_by_code' not in self.__dict__: # some fucking bug
+		if not self._inited or '_status_by_code' not in self.__dict__: # some silly bug
 			self._init()
 		if default is None:
 			default = self._none

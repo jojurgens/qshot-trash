@@ -176,6 +176,3 @@ def text_search(self, entity_type, text, hacky_args=None):
 
 	sqh.print_query(q)
 	return q
-##if __name__=='__main__':
-##	_test_make_project_clause()
-##	assert 1

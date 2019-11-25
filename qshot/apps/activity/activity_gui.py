@@ -64,10 +64,10 @@ class ActivityTab(QtGui.QWidget):
 
 	def _do_load(self, thread, html):
 		if not QtWebKit._ENABLE_QTWEBKIT:
+			self.textEdit.setText(html)
+		else:
 			self.textEdit.setHtml('')
 			self.textEdit.setHtml(html)
-		else:
-			self.textEdit.setText(html)
 		thread.deleteLater()
 
 	def clear(self):
@@ -84,14 +84,14 @@ class ActivityLoadThread(QtCore.QThread):
 
 	def run(self):
 		import qshot.apps.activity.activity_html as activity_html
-		html = activity_html.html(self.entity_type, self.entities)
+		html = activity_html.get_entity_html(self.entity_type, self.entities)
 		self.result.emit(self, html)
 
 
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 	import qshot.core
-	app = qshot.core.Application(application_id=['qshot', 'ActivityTabDemo'])
+	app = qshot.core.Application(id_2018=['qshot', 'ActivityTabDemo'])
 	widget = ActivityTab(None, app, None, None)
 	app.gui.apply_dark_scheme()
 	widget.show()

@@ -1,6 +1,6 @@
 import os, time
 import qshot.apps.schedule.import_bid_csv as importer
-from qshot.api import find
+from qshot.api import _fnd
 from qshot.sql.model import Asset
 
 import qshot.loggers2 as loggers
@@ -17,7 +17,7 @@ def _reset_db(events=False, test_timing=False):
 	tasks = []
 	if test_timing:
 		tm = time.time()
-		assets = find('Asset', projectname='big_buck_bunny')#, code='acorn')
+		assets = _fnd('Asset', projectname='big_buck_bunny')#, code='acorn')
 		assets.tasks
 		log.warn('Api find {} assets with {} tasks in {:.2f}s'
 			     .format(len(assets), sum([len(a.tasks) for a in assets]), time.time()-tm))
@@ -55,7 +55,7 @@ def filter_function(qs_task, row):
 
 if __name__=='__main__':
 	tm = time.time()
-	find('Project', code='big_buck_bunny')
+	_fnd('Project', code='big_buck_bunny')
 	log.info('Connected in {0:.2f}s'.format(time.time()-tm))
 
 	tm = time.time()

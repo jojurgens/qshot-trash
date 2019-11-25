@@ -100,7 +100,9 @@ class BooleanConfig(object):
 # .............................................................................
 
 playback_by_date__exclude_steps = \
-    ConfigEntry([], odd=['color2d'], sabeltann=('vfx', 'assetsim', 'hairsim', 'clothsim'), elias=['water'])
+    ConfigEntry([], odd=['color2d'],
+                sabeltann=('vfx', 'assetsim', 'hairsim', 'clothsim'),
+                elias=['water'])
 playback_by_date__exclude_steps.__doc__ = """\
 Playable steps that should be ignored (unless nothing else is available) when
 showing versions prioritized by date in shotlist. Usually vfx, cloth sim and
@@ -205,13 +207,15 @@ asset_show_shotcount.__doc__ = """\
 Do an extra db query to fetch shot counts etc"""
 # .............................................................................
 
-if __name__=='__main__':
+def _test():
 	from qshot import api
 	api.execute_query('select * from shot where id=-1')
 	grid_shot__show_title.getbool('solan2')
 
-	SHITBOING = ConfigEntry(123, **{'sabeltann': 666, 'elias': 99999})
-	vagina1 = playback_by_date__exclude_steps()
-	vagina2 = playback_by_date__exclude_steps('sabeltann')
-	vagina3 = playback_by_date__exclude_steps('elias')
-	vagina1
+	ConfigEntry(123, **{'sabeltann': 666, 'elias': 99999})
+	assert playback_by_date__exclude_steps.getconf() == []
+	assert playback_by_date__exclude_steps.getconf('sabeltann') == ('vfx', 'assetsim', 'hairsim', 'clothsim')
+	assert playback_by_date__exclude_steps.getconf('elias') == ['water']
+
+if __name__=='__main__':
+	_test()

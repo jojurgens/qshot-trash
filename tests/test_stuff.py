@@ -24,5 +24,21 @@ class test_stuff(unittest.TestCase):
 		dtest = doctest.DocTestSuite(tc)
 		dtest.debug()
 
+	def test_dbconfig(self):
+		import qshot.config.dbconfig
+		qshot.config.dbconfig._test()
+
+
+from qshot import api
+import qshot.lib.helpers as h
+globs = [x for x in dir(api) if not x.startswith('_')]
+print h.wordwrap(' '.join(globs))
+##	for x in dir(all):
+##		print x
+##	import sys
+##	print sys.argv
+##
+##	print find(*sys.argv[1:])
+
 if __name__=='__main__':
 	unittest.main(verbosity=2)

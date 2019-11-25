@@ -1,16 +1,20 @@
-__all__ = ['CachedEntity', 'ProjectCache', 'SequenceCache', 'ShotCache',
-           'TagCache', 'GigaCache']
+# ToDo: The projects dict is shared between all cache classes,
+#       so they can't actually be used at the same time!
+#       We'll keep AssetCache, since couple of scripts use them,
+#       but this needs to be fixed!
+
+__all__ = ['CachedEntity', 'ProjectCache', 'TagCache', 'GigaCache']
 
 import time
 import datetime as dt
 import qshot
 import qshot.config as CONFIG
 from qshot.lib.dicts import BasicDict
+import qshot.sql.model as m
 import qshot.sql.helpers as sqh
 import qshot.thumbnail
 from . import _base
 from . import db
-import qshot.sql.model as m
 
 import qshot.loggers2 as loggers
 LOG = loggers.getLogger(loggers.getLogName(__file__))
@@ -140,18 +144,19 @@ class AssetCache(EntityCache):
 	entity_type = 'Asset'
 	columns = ['id', 'code', 'type', 'subtype']
 
-class SequenceCache(EntityCache):
+class __SequenceCache(EntityCache):
 	entity_type = 'Sequence'
 	columns = ['id', 'code', 'title', 'status']
 
-class ShotCache(object):
-	entity_type = 'Sequence'
+class __ShotCache(EntityCache):
+	entity_type = 'Shot'
 	columns = ['id', 'code', 'seqname', 'sequence_id']
 
 def __ApiCacheThread(parent, entity_type, project_id):
+	# Not in use, though this works
 	from qshot.qt import QtCore, NoCrashThread
 	class ApiCacheThread(NoCrashThread):
-		found_entities = QtCore.pyqtSignal(list)
+		found_entities = QtCore.pyqtSignal(object)
 
 		def __init__(self, parent, entity_type, project_id):
 			super(ApiCacheThread, self).__init__(parent)
@@ -159,31 +164,15 @@ def __ApiCacheThread(parent, entity_type, project_id):
 			self.project_id = project_id
 
 		def run(self):
+			from .find import _fnd
 			if self.entity_type=='Sequence':
-				entities = Sequence.sequences(self.project_id, scoped_session=True)
+				entities = _fnd('Sequence', project_id=self.project_id)
 				self.found_entities.emit(entities)
 			if self.entity_type=='Shot':
-				entities = Shot.shots(self.project_id, scoped_session=True)
+				entities = _fnd('Shot', project_id=self.project_id)
 				self.found_entities.emit(entities)
 
 	return ApiCacheThread(parent, entity_type, project_id)
-##if __name__=='__main__':
-##	tm = time.time()
-##	def doodah(entities):
-##		print 'got it', round(time.time()-tm, 3)
-##	from qshot.qt import QtGui
-##	qapp = QtGui.QApplication([])
-##	shotthread = __ApiCacheThread(None, 'Shot', 409)
-##	shotthread.found_entities.connect(doodah)
-##	shotthread.start(secretArgument=939202)
-##	qapp.exec_()
-##	#ss = ShotCache.shots(409)
-##	#ss
-####	# todo: move version_latest to queryset
-####	shots = find(project='rulletrappen', master_versions='render')
-####	for s in shots:
-####		print s, s.edit_in, s.edit_out, s.version_latest
-
 
 
 class TagCache(object):
@@ -508,8 +497,49 @@ class GigaCache(object):
 			                  'time_query': round(time.time()-tm, 3)}
 		return cls._data[key]['data']
 
-if __name__=='__main__':
-	#ShotCache.shots(409, scoped_session=True)
+
+def _test1():
+	p = ProjectCache()
+	from qshot.api import _fnd
+	active_projects = _fnd('Project', status='Active')
+	for prj in active_projects:
+		assert prj.code in p.projects
+		assert prj.id in p.projects_by_id
+
+
+	assert 'big_buck_bunny' not in ProjectCache.projects
+	bunny = p.get('big_buck_bunny')
+	assert 'big_buck_bunny' in ProjectCache.projects
+
+	##print 'SEQS'
+	##seqs = SequenceCache.get(project_id=bunny.id)
+	##assert sorted([q['code'] for q in seqs]) == ['08_a-team', '09_tree_trunk']
+    ##
+	##print 'SHOTS'
+	##shots = ShotCache.get(project_id=bunny.id)
+	##assert len(shots)==1
+	##shotnames  = sorted([q['c1ode'] for q in seqs]) == ['08_a-team', '09_tree_trunk']
+	##print shots
+    ##
+	##print 'TAGS'
+	##assert TagCache.get('Shot', project_id=bunny.id) == ['More Things', 'Stuff', 'stuff']
+	##print
+
+
+def _test_thread():
+	tm = time.time()
+	from qshot.qt import QtGui
+	qapp = QtGui.QApplication([])
+
+	def doodah(entities):
+		print 'got it', round(time.time()-tm, 3)
+		qapp.quit()
+	shotthread = __ApiCacheThread(None, 'Shot', 409)
+	shotthread.found_entities.connect(doodah)
+	shotthread.start(secretArgument=939202)
+	qapp.exec_()
+
+def _test2():
 	shebang = {
 	    'position': GigaCache.get_columnvalues('Candidate', 'position'),
 	    'tags': {
@@ -523,22 +553,14 @@ if __name__=='__main__':
 	        'kutoppen': GigaCache.get_columnvalues('Asset', 'type', 999)}
 	    }
 	data = GigaCache._data
-	data
 
-if __name__=='__main__':
-	p = ProjectCache()
-	for pp in p.projects.values():
-		print pp
-	bunny = p.get('big_buck_bunny')
-	bunny = p.get('big_buck_bunny')
+	assert data[('Asset', 'tagstr', 1001)]['data'] == ['DJK1', 'NEW', 'OLD', 'OMIT',
+	                                                   'PED1', 'REF', 'teaser1']
 
-	print 'SEQS'
-	seqs = SequenceCache.in_project(bunny.id)
-	print seqs
-
-	print 'SHOTS'
-	shots = ShotCache.in_project(bunny.id)
-	print shots
-
-	print 'TAGS'
-	print TagCache.get('Shot', bunny.id)
+	assert data.keys() == [('Asset', 'type', 1000),
+	                       ('Candidate', 'tagstr', None),
+	                       ('Candidate', 'position', None),
+	                       ('Asset', 'tagstr', 1001),
+	                       ('Asset', 'type', None),
+	                       ('Asset', 'type', 999),
+	                       ('Shot', 'tagstr', 1001)]

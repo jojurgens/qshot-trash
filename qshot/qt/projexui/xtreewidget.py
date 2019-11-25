@@ -151,11 +151,8 @@ class SearchListWidget(QtGui.QWidget):
 	def load(self, *args, **kwargs):
 		self.listWidget.load(*args, **kwargs)
 
-
 if __name__=='__main__':
 	app = QtGui.QApplication([])
-	#from projexui.widgets.xtreewidget.xtreewidget import _demo
-	# print round(time.time()-tm, 3)
 	widget = SearchListWidget(None)
 	loadAssetList(widget.listWidget, 'elias')
 

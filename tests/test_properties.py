@@ -1,5 +1,5 @@
 # test columns
-
+import qshot
 from qshot.api import ColumnSchemaCache
 schemas = ColumnSchemaCache.get('Shot', 'sabeltann')
 

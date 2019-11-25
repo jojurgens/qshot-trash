@@ -1,14 +1,6 @@
 __all__ = ['create_or_update', 'find_outdated_movies', 'scan_movies', 'set_movie_info']
 
 import os,sys,time
-# ------------------------------------------------------------------------------
-if __name__=='__main__':
-	import imp; x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-	del(x,imp)
-# ------------------------------------------------------------------------------
-
 import datetime as dt
 NOW = dt.datetime.now()
 import qshot

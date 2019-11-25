@@ -2,7 +2,7 @@ import unittest
 import datetime as dt
 import qshot
 import qshot.api as api
-from qshot.api import find
+from qshot.api import _fnd
 import qshot.sql.model as m
 from qshot.lib.helpers import assert_raises, run_test
 
@@ -33,14 +33,14 @@ class Test_live_fetch_many_to_many(unittest.TestCase):
 		assert names(db_takes_shots) == expect_shot_names
 
 		# API
-		api_takes = api.find('Take', projectname='hakkebakke', seqname='q010.0')
+		api_takes = api._fnd('Take', projectname='hakkebakke', seqname='q010.0')
 		assert names(api_takes) == expect_take_names
 
 		api_takes_shots = api_takes._fetch_many_to_many('Shot')
 		assert names(api_takes_shots) == expect_shot_names
 
 		# so, this actually works
-		# tisss = api.find('Shot', ['takes','is', [x.id for x in api_takes]])
+		# tisss = api._fnd('Shot', ['takes','is', [x.id for x in api_takes]])
 
 		assert api_takes[0]._shots[0].code == 'q010.0_s001.0'
 		shot1 = api_takes[0]._shots[0]
@@ -58,7 +58,7 @@ class Test_live_filters(unittest.TestCase):
 		#if not api.find_one('Version', [['code', 'is', 'a']])
 		precommit = qshot.constants.precommit
 		qshot.constants.precommit = False
-		if not api.find('Version', [['code', 'is', 'date_unittest-a']]):
+		if not api._fnd('Version', [['code', 'is', 'date_unittest-a']]):
 			versions = {
 		        '2030-04-10 22:15':    m.Version('date_unittest-a', newest=dt.datetime(2030, 4, 10, 22, 15)),
 		        '2030-04-11':          m.Version('date_unittest-b', newest=dt.datetime(2030, 4, 11)),
@@ -70,27 +70,27 @@ class Test_live_filters(unittest.TestCase):
 				v.add_to_session()
 			m.Version.commit()
 		else:
-			versions = api.find('Version', ['code', 'startswith','date_unittest-'])
+			versions = api._fnd('Version', ['code', 'startswith','date_unittest-'])
 			versions = dict((v.code, v) for v in versions)
 
 		assert api.find_one('Version', [['code', 'is', 'date_unittest-a']])
 
-		assert 1 == len(api.find('Version', [['newest', 'is', '2030-4-11 09:09:09']]))
-		assert 1 == len(api.find('Version', [['newest', 'is', '2030-4-11']]))
-		assert 3 == len(api.find('Version', [['newest', 'on', '2030-4-11']]))
-		assert 3 == len(api.find('Version', [['newest', 'on', '2030-4-11 09:09:09']]))
-		assert 4 == len(api.find('Version', [['newest', 'larger_or_equal', '2030-4-11']]))
-		assert 3 == len(api.find('Version', [['newest', 'larger_or_equal', '2030-4-11 09:09:09']]))
-		assert 2 == len(api.find('Version', [['newest', 'larger', '2030-4-11 09:09:09']]))
-		assert 1 == len(api.find('Version', [['newest', 'smaller', '2030-4-11'],
+		assert 1 == len(api._fnd('Version', [['newest', 'is', '2030-4-11 09:09:09']]))
+		assert 1 == len(api._fnd('Version', [['newest', 'is', '2030-4-11']]))
+		assert 3 == len(api._fnd('Version', [['newest', 'on', '2030-4-11']]))
+		assert 3 == len(api._fnd('Version', [['newest', 'on', '2030-4-11 09:09:09']]))
+		assert 4 == len(api._fnd('Version', [['newest', 'larger_or_equal', '2030-4-11']]))
+		assert 3 == len(api._fnd('Version', [['newest', 'larger_or_equal', '2030-4-11 09:09:09']]))
+		assert 2 == len(api._fnd('Version', [['newest', 'larger', '2030-4-11 09:09:09']]))
+		assert 1 == len(api._fnd('Version', [['newest', 'smaller', '2030-4-11'],
 	                                         ['code','startswith','date_unittest']]))
 		# When filtering by `larger than` with just a date, the query will return
 		# other dates from the same day that do have timestamps. Not perfectly intuitive,
 		# perhaps, but so be it
-		assert 3 == len(api.find('Version', [['newest', 'larger', '2030-4-11']]))
+		assert 3 == len(api._fnd('Version', [['newest', 'larger', '2030-4-11']]))
 
 	def test_bbb_conditions_1(self):
-		query = api.find('Task',
+		query = api._fnd('Task',
 		                  {'operator': 'and',
 		                   'conditions': [['projectname', 'is', [u'big_buck_bunny']],
 		                                  ['status', 'is_not', ['omt', 'hld', 'fin', 'cmpt', '$NULL', '-1']],
@@ -100,7 +100,7 @@ class Test_live_filters(unittest.TestCase):
 		assert '08_a-team_019_comp' in [x.code for x in query._queryset.query]
 
 	def test_bbb_conditions_2(self):
-		query = api.find('Task',
+		query = api._fnd('Task',
 		              {'operator': 'and',
 		               'conditions': [['projectname', 'is', [u'big_buck_bunny']],
 		                              ['status', 'is', ['ip']],
@@ -109,7 +109,7 @@ class Test_live_filters(unittest.TestCase):
 		assert query._queryset.query.one().code=='09_tree_trunk_003_comp'
 
 	def test_bbb_conditions_3(self):
-		query = find('Task',
+		query = _fnd('Task',
 		              {'operator': 'and',
 		               'conditions': [['projectname', 'is', [u'big_buck_bunny']],
 		                              ['status', 'is_not', ['omt', 'hld', 'fin', 'cmpt', '$NULL', '-1']],
@@ -120,7 +120,7 @@ class Test_live_filters(unittest.TestCase):
 		assert [t.code for t in query._queryset.query.all()] == [u'09_tree_trunk_009_comp', u'fx']
 
 	def test_bbb_conditions_4(self):
-		query = find('Task',
+		query = _fnd('Task',
 		              {'operator': 'and',
 		               'conditions': [['projectname', 'is', [u'big_buck_bunny']],
 		                              ['status', 'is_not', ['omt', 'hld', 'fin', 'cmpt', '$NULL', '-1']],
@@ -135,7 +135,25 @@ class Test_ResolveUser(unittest.TestCase):
 		import qshot.api.user
 		qshot.api.user._resolve_username_test()
 
+class TestVariousStuff(unittest.TestCase):
+	def test_api_cache_thread(self):
+		from qshot.api import cache
+		cache._test_thread()
+
+	def test_api_cache1(self):
+		from qshot.api import cache
+		cache._test1()
+
+	def test_api_cache2(self):
+		from qshot.api import cache
+		cache._test2()
+
+	def test_api_projectconfig(self):
+		import qshot.api.config
+		qshot.api.config._test()
+
 def run():
+	run_test(TestVariousStuff)
 	run_test(Test_live_fetch_many_to_many)
 	run_test(Test_live_filters)
 

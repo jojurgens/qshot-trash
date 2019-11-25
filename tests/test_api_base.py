@@ -37,7 +37,7 @@ class test_Api_Resolve(unittest.TestCase):
 	def test_resolve_user(self):
 		usr = m.User(firstname='Jo', lastname='Jurgens',
 		             name='Jo Jurgens', shortname='Jo',
-		             email='jo@qvisten.no')
+		             aliases='jo@qvisten.no')
 		usr.add_to_session()
 
 		# note: Stupid SqLite is case sensitive, unlike MySql

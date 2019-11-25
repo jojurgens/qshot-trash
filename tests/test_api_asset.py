@@ -94,9 +94,6 @@ class test_Api_Asset(unittest.TestCase):
 		get_subtypes = c.get_subtypes()
 		assert get_subtypes == ['x', 'y', 'z']
 
-		get_techniques = c.get_techniques()
-		assert get_techniques == ['knitting', 'pinscreen']
-
 		projectA_assets = c.get_assets_in_project('prjA')
 		projectB_assets = c.get_assets_in_project('prjB')
 

@@ -306,7 +306,7 @@ def create_or_update(step, entities, return_entities=False, **kwargs):
     *not* tasks, creates NEW tasks with given values. The passed values are
     set on all tasks. ::
 
-	God, this is just fucking ridiculous! When tasks exist, args are passed as... ::
+	God, this is just ridiculous! When tasks exist, args are passed as... ::
 
       {'entities': [('Task', 91968L)],
 	  'kwargs': {'status': 'apr'},

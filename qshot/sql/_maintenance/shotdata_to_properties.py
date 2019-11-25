@@ -233,19 +233,19 @@ def find_projects_with_column(column):
 	return querystr, shitquery, result
 
 if __name__=='__main__':
-	vaginas = {}
+	things = {}
 	for colname in sorted(SCHEMA.keys()):
 		querystr, shitquery, result = find_projects_with_column(SCHEMA[colname])
-		vaginas[colname] = {
+		things[colname] = {
 		    'projectnames': [x['projectname'] for x in result],
 		    'info': result,
 		    'schema': SCHEMA[colname]}
 		print '\n{name} ({type})'.format(**SCHEMA[colname])
 		#print ' ',querystr
 		print ' ',shitquery
-		for row in sorted(vaginas[colname]['info'], key=lambda x: x['COUNT(id)']):
+		for row in sorted(things[colname]['info'], key=lambda x: x['COUNT(id)']):
 			print '\t{projectname:.<25}{COUNT(id):.>5}'.format(**row)
-	vaginas
+	things
 
 	def simplify(entities):
 		return_list = True
@@ -264,8 +264,8 @@ if __name__=='__main__':
 	existing_properties = []# [x.code for x in ColumnSchema.find(precommit=False)]
 	#for
 	schemas = {}
-	for colname in sorted(vaginas):
-		entry = vaginas[colname]
+	for colname in sorted(things):
+		entry = things[colname]
 		for projectname in entry['projectnames']:
 			schema_code = '%s/%s' % (projectname, colname)
 			if schema_code not in existing_properties:
@@ -287,8 +287,8 @@ if __name__=='__main__':
 				log = Path(r'c:\qvisten_pipeline\qshot-dev\qshot\sql\_maintenance'
 				           r'\properties\%s-%s.py' % (project[0].code, colname))
 				log.write('COLUMN=%s' % pprint.pformat(entry[schema_code]))
-	vaginas
+	things
 
 	log = Path(r'c:\qvisten_pipeline\qshot-dev\qshot\sql\_maintenance'
                r'\properties\__VAGINAS.py')
-	log.write('COLUMN=%s' % pprint.pformat(vaginas))
+	log.write('COLUMN=%s' % pprint.pformat(things))

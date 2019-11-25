@@ -349,7 +349,6 @@ class DialogButtonBox(QtGui.QDialogButtonBox, Base):
 		kwargs['standardButtons'] = standardButtons
 		Base.__init__(self, **kwargs)
 
-
 ##		kwargs.update(locals())
 ##		del(kwargs['self'], kwargs['kwargs'])
 ##		_Base.__init__(self, **kwargs)
@@ -369,18 +368,7 @@ class DialogButtonBox(QtGui.QDialogButtonBox, Base):
 ##		if kwargs.get('onChanged'):
 ##			self.valueChanged.connect(kwargs['onChanged'])
 
-##if __name__=='__main__':
-##	app = QtGui.QApplication([])
-##	widget = Widget()
-##
-##	with VBoxLayout(parent=widget, objectName='1') as lay1:
-##		PushButton('a1')
-##		with HBoxLayout(objectName='2') as lay1:
-##			PushButton('b1')
-##			PushButton('b2')
-##		PushButton('a2')
-##	widget.show()
-##	app.exec_()
+
 
 class SpacerItem(QtGui.QSpacerItem, Base):
 	def __init__(self, parent, width=1, height=1, expandWidth=False, expandHeight=False, **kwargs):
@@ -429,45 +417,3 @@ if __name__=='__main__':
 		b.clicked.connect(lambda checked: onClicked(b))
 	widget.show()
 	app.exec_()
-
-
-
-# In the future, we'll implement a funky function that can build
-# a gui from something like this:
-"""
-[
-  {
-    'type': 'VBoxLayout',
-    'objectName': 'layout1',
-    'children': [
-      {
-        'type': 'PushButton',
-        'objectName': 'a1',
-        'text': 'A1',
-        'styleSheet': 'background:yellow'
-      },{
-        'type': 'HBoxLayout',
-        'objectName': 'layout2',
-        'children': [
-          {
-            'type': 'PushButton',
-            'objectName': 'b1',
-            'text': 'B1',
-            'styleSheet': 'background:orange'
-          },{
-            'type': 'PushButton',
-            'objectName': 'b2',
-            'text': 'B2',
-            'styleSheet': 'background:green'
-          }
-        ]
-      },
-      {
-        'type': 'PushButton',
-        'objectName': 'a2',
-        'text': 'A2',
-        'styleSheet': 'background:lightblue'
-      }
-    ]
-  }
-]"""

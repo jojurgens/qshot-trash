@@ -210,28 +210,28 @@ class TestApi_task__old_test(unittest.TestCase):
 		assert task.link_type == 'Asset' # link_type still not changed, it definitively should
 
 	def test_binary_expressions(self): # move to QuerySet test?
-		anim = api.find('Task', expressions=[m.Task.step=='anim'])
+		anim = api._fnd('Task', expressions=[m.Task.step=='anim'])
 		anim.execute()
 		assert [x.code for x in anim] == [u's1_anim', u's2_anim', u's3_anim']
 
-		anim_frank = api.find('Task', expressions=[m.Task.step=='anim', m.Task.usernames=='frank'])
-		anim_ollie = api.find('Task', expressions=[m.Task.step=='anim', m.Task.usernames=='ollie'])
+		anim_frank = api._fnd('Task', expressions=[m.Task.step=='anim', m.Task.usernames=='frank'])
+		anim_ollie = api._fnd('Task', expressions=[m.Task.step=='anim', m.Task.usernames=='ollie'])
 		assert len(anim_frank) == 2
 		assert len(anim_ollie) == 1
 		assert anim_frank[0].id == self.tasks['s1_anim'].id
 
 	def test_1_keywords(self): # move to QuerySet test?
-		anim = api.find('Task', step='anim')
+		anim = api._fnd('Task', step='anim')
 		anim.execute()
 
 		assert [x.code for x in anim] == [u's1_anim', u's2_anim', u's3_anim']
 
-		anim_frank = api.find('Task', step='anim', usernames='frank')
+		anim_frank = api._fnd('Task', step='anim', usernames='frank')
 		assert len(anim_frank) == 2
 		assert anim_frank[0].id == self.tasks['s1_anim'].id
 
 	def test_mix_keywords_binary(self): # move to QuerySet test?
-		anim_frank = api.find('Task',
+		anim_frank = api._fnd('Task',
 		                      expressions=[m.Task.usernames=='frank'],
 		                      step='anim',)
 		assert len(anim_frank) == 2
@@ -277,36 +277,36 @@ class TestApi_shots_filtered_by_tasks(unittest.TestCase):
 		# single status - filter by anim=fin
 		filters = self.make_filters([[['step', 'is', 'anim'],
 		                              ['status', 'is', ['fin']]]])
-		result = api.find('Shot', qq_linked=filters)
+		result = api._fnd('Shot', qq_linked=filters)
 		assert [x.code for x in result] == ['s2', 's3']
 
 		user_filter = ['task_assignees', 'is',  [{'id': 0, 'shortname': 'frank'}]]
 		filters['Task']['conditions'][0]['conditions'].append(user_filter)
 
-		result2 = api.find('Shot', qq_linked=filters)
+		result2 = api._fnd('Shot', qq_linked=filters)
 		assert [x.code for x in result2] == ['s2']
 
 	def test_multi_status_filters(self):
 		# multi status - filter by comp=wtg or rdy
 		filters = self.make_filters([[['step', 'is', 'comp'],
 		                              ['status', 'is', ['wtg','rdy']]]])
-		result = api.find('Shot', qq_linked=filters)
+		result = api._fnd('Shot', qq_linked=filters)
 		assert [x.code for x in result] == ['s1', 's2']
 
 	def test_multi_tasks__all(self):
 		filters = self.make_filters([[['step', 'is', 'anim'], ['status', 'is', ['fin']]],
 		                             [['step', 'is', 'comp'], ['status', 'is', ['wtg']]]])
-		result = api.find('Shot', qq_linked=filters)
+		result = api._fnd('Shot', qq_linked=filters)
 		assert [x.code for x in result] == ['s2']
 
 	def test_multi_tasks__any(self):
 		filters = \
 		    self.make_filters([[['step', 'is', 'light'], ['status', 'is', ['wtg']]],
 		                       [['step', 'is', 'comp'],  ['status', 'is', ['wtg']]]])
-		assert	api.find('Shot', qq_linked=filters) == []
+		assert	api._fnd('Shot', qq_linked=filters) == []
 
 		filters['Task']['operator'] = 'any'
-		result = api.find('Shot', qq_linked=filters)
+		result = api._fnd('Shot', qq_linked=filters)
 		assert [x.code for x in result] == ['s1', 's2']
 
 class TaskBoxFilters(unittest.TestCase):
@@ -371,7 +371,6 @@ def run(coverage=False):
 	run_test(TestApi_CreateTask)
 	run_test(TestApi_task__old_test)
 	run_test(TestApi_shots_filtered_by_tasks)
-	run_test(TestApi_task_conditions)
 
 	if coverage:
 		cov.stop()

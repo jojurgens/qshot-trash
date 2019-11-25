@@ -439,9 +439,6 @@ class ListFilterBox(Box2):
 		return sbf.ComboFilterBox__getCondition(self, caller, ignore=ignore,
 		                                        returnEmpty=returnEmpty)
 
-	def __join_path(self):
-		return None
-
 	def getGuiValues(self):
 		#self._log.nag2('')
 		if not self.what:

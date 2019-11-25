@@ -4,8 +4,8 @@ os.environ['QSHOT_SQLITE'] = 'True'
 import unittest
 import doctest
 
-from qshot.lib.qpath.imseq import *
-import qshot.lib.qpath.imseq as imq
+from qshot.lib.qpath.imseq_fast import *
+import qshot.lib.qpath.imseq_fast as imq
 from qshot.lib.helpers import assert_raises
 
 class Test_Functions(unittest.TestCase):

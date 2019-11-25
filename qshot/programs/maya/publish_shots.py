@@ -480,14 +480,14 @@ def validateShotNames(shotNames):
 			if ask == 'Cancel':
 				raise Exception('Wrong shot names')
 
-##	def qshot_cockSuck(self):
+##	def qshot_message(self):
 ##		p.confirmDialog(t='Go team, go',
 ##		                b='Yes Sir',
 ##		                m=("The shotlist will now be synced with qShot. "
 ##		                   "A command window will pop up. If it says 'Published shotlist' "
 ##		                   "at the end, just close it and keep on truckin'. "
 ##		                   "If it closes before that 'Publish failed' or tries to excuse itself with some bizarre "
-##		                   "Python error message, run screaming down the stairs and tell Jo."))
+##		                   "Python error message, run screaming up the stairs and tell Jo."))
 
 
 

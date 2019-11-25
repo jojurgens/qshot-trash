@@ -135,7 +135,7 @@ class CreateTakeGui(QtGui.QMainWindow):
 
 		# a bit hacky, but hey
 		if load_take:
-##			# just fetch that cocksucker take from the db over again
+##			# just fetch that bloody take from the db over again
 ##			from qshot.sql.model import Take
 ##			load_take = Take.find_one(Take.id==load_take['id'])
 ##			print 'FIND TAKE', load_take, load_take.comment

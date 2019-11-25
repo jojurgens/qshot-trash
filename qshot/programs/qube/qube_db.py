@@ -153,7 +153,7 @@ def get_syncpoint(group, scoped_session=False): # 424987L
 		stmnt = ("INSERT INTO `activity` (`group`, `code`, `name`, `text`, `created_at`, `updated_at`, `retired`, `project_id`)"
 		         " VALUES ('{0}','sync_point','Qube Sync point', '', '{1}', '{1}', 0, -1)"
 		         ).format(group, (dt.datetime.now()-dt.timedelta(days=150)).strftime('%Y-%m-%d %H:%M:%S'))
-		sqh._sq_exe(stmnt)
+		api.execute_query(stmnt)
 		return get_syncpoint(group, scoped_session=scoped_session)
 
 def set_syncpoint(group, date, qube_id=None, commit=True):
@@ -167,7 +167,6 @@ def set_syncpoint(group, date, qube_id=None, commit=True):
 	         % (text, updated_at, activity['id']))
 	if commit:
 		api.execute_query(stmnt, scoped_session=True)
-	print stmnt
 
 
 def set_syncpoint2(group, date, text, commit=True):
@@ -176,8 +175,6 @@ def set_syncpoint2(group, date, text, commit=True):
              ).format(group, text,
 	                  (dt.datetime.now()-dt.timedelta(minutes=15)).strftime('%Y-%m-%d %H:%M:%S'))
 	sqh._sq_exe(stmnt)
-
-#565778
 
 if __name__=='__main__':
 	get_latest_job()

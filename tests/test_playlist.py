@@ -107,8 +107,8 @@ class _Test_base(object):
 			print item, item.shot.code, '/', item.version.code
 
 		items2 = sorted(set(items.values()), key=lambda x: x.code.lower())
-		Playlist = m.Playlist(code='dobbel_vagina',
-		                      name = 'Dobbel vagina, hoho!',
+		Playlist = m.Playlist(code='friday_review',
+		                      name = 'Friday Review',
 		                      project = self.project,
 		                      shots = sorted(set([x.shot for x in items2])),
 		                      sequences = sorted(set([x.sequence for x in items2])),
