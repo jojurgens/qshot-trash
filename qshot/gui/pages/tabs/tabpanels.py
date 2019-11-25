@@ -125,7 +125,8 @@ class QloadTab(PagePanel):
 
 
 class SeqList_on_AssPage(PagePanel):
-	def loadPanel(self, parentPageData):
+	def loadPanel(self, parentPageData, secretArg=''):
+		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		# VERSION TAB REFACTOR THIS, MAN!
 		ids = map(str, [x['id'] for x in parentPageData])
 		if parentPageData[0]['projectname'] in config_projects.link_asset_seq:
