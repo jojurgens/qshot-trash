@@ -993,8 +993,11 @@ class _ViewBase(_DragDropMixin):
 
 	def cellUnderMouse(self):
 		indexAt = self.indexAt(self.mapFromGlobal(QtGui.QCursor.pos()))
+		if not indexAt.isValid():
+			return None
 		itemAt = indexAt.internalPointer()
-		colConfigX, rowDataX, cellDataX = itemAt.rowInfo(index2017=indexAt)
+		colConfigX, rowDataX, cellDataX = itemAt.rowInfo(index2017=indexAt,
+		                                                 caller='_ViewBase.cellUnderMouse')
 		return {'index': indexAt, 'item': itemAt, 'columnConfig': colConfigX,
 		        'rowData': rowDataX, 'cellData':cellDataX}
 
