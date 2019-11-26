@@ -214,22 +214,27 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 	def on_sysTray_activated(self, activationReason):
 		LOG.debug(str(activationReason))
 		# click: 3, doubleClick: 2, rightClick: 1
-		if activationReason in (2, 3):
+		if activationReason==3:
 			self.loadLauncher()
-		##elif activationReason==2:
-		##	rv(False)
+		elif activationReason==2:
+			cmd = r'C:\Python27\pythonw.exe %s' % Path(__file__).parent + '\\launcher_start.pyw'
+			import subprocess
+			subprocess.Popen(cmd)
+			self.loadLauncher(show=False)
 
 	def loadLauncher(self, show=True):
 		LOG.debug('')
-		if not self.launcher:
-			print(launcher)
-			self.launcher = launcher.QLaunch('NO PARENT', trayWidget=self)
 		if show:
+			if not self.launcher:
+				print(launcher)
+				self.launcher = launcher.QLaunch('NO PARENT', trayWidget=self)
 			if self.launcher.isVisible():
 				self.launcher.hide()
 			else:
 				self.launcher.show()
 				self.launcher.raise_()
+		elif self.launcher:
+			self.launcher.hide()
 
 	def keyPressEvent(self, event):
 		if event.key() == Qt.Key_Escape\
