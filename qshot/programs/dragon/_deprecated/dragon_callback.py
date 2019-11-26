@@ -110,8 +110,6 @@ Image Path    : {8}'''.format(*sys.argv))
 			log('    sys.arg '+k.ljust(1)+': '+sys.argv[i+1])
 			time.sleep(0.002)
 
-		#Path('c:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\shot.txt').write(text)
-		#log(text)
 		takedir = Path(sys.argv[-1]).parent
 		log('Takedir: '+takedir)
 
@@ -124,9 +122,6 @@ Image Path    : {8}'''.format(*sys.argv))
 
 		scan.do_take_doodah(takedata)
 		log('Handled shit in %s sec' % round(time.time()-tm, 3))
-##	except Exception as err:
-##		log('ERROR: %s' % err)
-##		Path('c:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\shot.txt').write(text)
 
 
 if __name__=='__main__':

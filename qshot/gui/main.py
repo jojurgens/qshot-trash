@@ -1069,8 +1069,8 @@ def main(*args, **kwargs):
 if __name__=='__main__':
 ##	if 'profile' in sys.argv[1] or 'snake' in sys.argv[1]:
 ##		import cProfile
-##		cProfile.run("main('cProfile')", filename=r"C:\qvisten_pipeline\qshot-dev\profile.txt")
-##		os.system(r"C:\Python27\Scripts\runsnake.exe C:\qvisten_pipeline\qshot-dev\profile.txt")
+##		cProfile.run("main('cProfile')", filename=r"C:\qvisten_pipeline\qshit-dev\profile.txt")
+##		os.system(r"C:\Python27\Scripts\runsnake.exe C:\qvisten_pipeline\qshit-dev\profile.txt")
 ##	else:
 	if 'coverage' in sys.argv:
 		from qshot import Path

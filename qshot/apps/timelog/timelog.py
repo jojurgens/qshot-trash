@@ -76,7 +76,7 @@ class StartButton(QtGui.QPushButton):
 		self.setCheckable(True)
 		icon = QtGui.QIcon()
 		icon.addPixmap(QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\qshot\apps\timelog\ui\stopwatch.png"))
-		self.setIcon(icon) 
+		self.setIcon(icon)
 
 class TimeField(QtGui.QDoubleSpinBox):
 	def __init__(self, parent):
@@ -129,7 +129,7 @@ class TimeLogWindow(QtGui.QMainWindow):
 
 		self.rows = {}
 		for step in ('Setup','Anim','Plates'):
-			self.rows[step] = TimerRow(self, step)# uic.loadUi(r"c:\qvisten_pipeline\qshot-dev\qshot\apps\timelog\ui\timelog_test.ui", self)
+			self.rows[step] = TimerRow(self, step)# uic.loadUi(r"c:\qvisten_pipeline\qshit-dev\qshit\apps\timelog\ui\timelog_test.ui", self)
 			self._mainLayout.addWidget(self.rows[step])
 
 		self.logWidget = QtGui.QListWidget(self)

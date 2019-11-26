@@ -203,14 +203,6 @@ if PUPPET_SHAPES:
 			elif ass['id'] == 5095:
 				entries.append((665, ' <img src="file:///C:/qvisten_pipeline/qshot-dev/qshot/programs/dragon/shotcards2/icons/crow.png">'))
 
-##			elif ass['id'] == 5083:
-##				(weight, shortname, shape, color) = ASS_SHORTNAMES[5083]
-##				entries.append((weight, ' <img src="file:///C:/qvisten_pipeline/qshot-dev/qshot/programs/dragon/shotcards2/icons/bearf.png">'))
-##
-##			elif ass['id'] == 5086:
-##				(weight, shortname, shape, color) = ASS_SHORTNAMES[5083]
-##				entries.append((weight, ' <img src="file:///C:/qvisten_pipeline/qshot-dev/qshot/programs/dragon/shotcards2/icons/bruin.png">'))
-
 			elif ass['id'] in ASS_SHORTNAMES:
 				(weight, shortname, shape, color) = ASS_SHORTNAMES[ass['id']]
 				if shape == 'text':

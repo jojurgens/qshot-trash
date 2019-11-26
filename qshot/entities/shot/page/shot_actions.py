@@ -523,7 +523,7 @@ def copy_shit(menu):
 
 def open_version_folders(parent, versions):
 	# 58ej31 - this function exists in two places
-	# 33893s - merge with C:\qvisten_pipeline\qshot-dev\qshot\commands.py
+	# 33893s - merge with C:\qvisten_pipeline\qshit-dev\qshit\commands.py
 	if len(versions)>10 and parent:
 		parent.signal_show_message.emit('warn', 'Too many folders selected',
 		                                'Can\'t open more than 10 folders at a time')

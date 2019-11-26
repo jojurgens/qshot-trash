@@ -1,4 +1,4 @@
-# Embedded file name: C:\qvisten_pipeline\qshot-dev\qshot\gui\tagEditor2.py
+# Embedded file name: C:\qvisten_pipeline\qshit-dev\qshit\gui\tagEditor2.py
 import qshot
 from qshot.qt import Qt, QtGui as qg, QtCore as qc
 import qshot.qt.qthelpers as qth

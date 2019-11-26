@@ -882,7 +882,7 @@ def _extract_thumbnail(entity, sql=False):
 #	try:
 #		import rollbar
 #	except:
-#		_sys.path.append('c:/qvisten_pipeline/qshot/external')
+#		_sys.path.append('c:/qvisten_pipeline/qshit/external')
 #		import rollbar
 #	rollbar.report_message('THUMNBNAIL FUCK!', 'error', None, {'thumbnail':text})
 

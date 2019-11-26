@@ -466,9 +466,6 @@ class EditScheme(QtGui.QDialog):
 ##		QtGui.QApplication.setPalette(self.scheme.palette)
 
 if __name__=='__main__':
-##	sys.path.append(r'C:\qvisten_pipeline\qshot\qshot\qt\examples')
-##	import colorSchemeGallery
-##	ploink = colorSchemeGallery.WidgetGallery(self)
 	app = QtGui.QApplication([])
 	#import colorSchemeGallery
 	#widget = colorSchemeGallery.WidgetGallery()

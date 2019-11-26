@@ -287,8 +287,8 @@ for row in TIMES.values():
 ##AGE_DIFF = {}
 ##OK = {}
 ### check for imseqs that arent just pair of hires and proxy
-##LOG_just_one = Path(r'C:\qvisten_pipeline\qshot-dev\qshot\api\versionfiles__just_one.txt')
-##LOG_more_than_two = Path(r'C:\qvisten_pipeline\qshot-dev\qshot\api\versionfiles__more_than_two.txt')
+##LOG_just_one = Path(r'C:\qvisten_pipeline\qshit-dev\qshit\api\versionfiles__just_one.txt')
+##LOG_more_than_two = Path(r'C:\qvisten_pipeline\qshit-dev\qshit\api\versionfiles__more_than_two.txt')
 ##for files in frames.values():
 ##	if len(files)==1:
 ##		LOG_just_one.write(files[0][1]+'\n', append=True)

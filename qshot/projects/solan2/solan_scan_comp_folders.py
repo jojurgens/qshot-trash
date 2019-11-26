@@ -87,7 +87,7 @@ def go_baby(projects, steps=None, shotnames=None,
 ##def convert_quicktimes(self, *x):
 ##	from qshot import Path
 ##	cmd = (r'C:\Python2x\python.exe '
-##           r'c:\qvisten_pipeline\qshot_beta\qshot\apps\export_shots_to_mov\export_shots_to_mov_command.py %s')\
+##           r'c:\qvisten_pipeline\qshit_beta\qshit\apps\export_shots_to_mov\export_shots_to_mov_command.py %s')\
 ##        % self.config_page['projectname']
 ##	bat = Path().tempfile(suffix='.bat').write(cmd)
 ##	print cmd
@@ -99,54 +99,6 @@ if __name__=='__main__':
 	from qshot.sql.helpers import execute
 	#shotnames = execute('SELECT code from Shot WHERE projectname="solan2" and retired=0')
 	go_baby(['solan2'], ['comp'], None)
-##	while 1:
-##		try:
-##			tm = time.time()
-##			go_baby(['solan2'], ['comp'], SHOTNAMES)
-##
-##			import qshot
-##			import subprocess
-##			from qshot import Path
-##
-##			cmd = 'C:/Python2x/python.exe ' + qshot.ROOT + '/api/movie.py solan2'
-##			process = subprocess.Popen(cmd)
-##			process.communicate()
-##			print 'UPDATED MOVIES'
-##
-##			cmd = (r'C:\Python2x\python.exe '
-##				   r'c:\qvisten_pipeline\qshot_beta_schmeta\qshot\apps\export_shots_to_mov\export_shots_to_mov_command.py knutsen')
-##			process = subprocess.Popen(cmd)
-##			process.communicate()
-##			print 'DONE - %i sec' % (time.time()-tm)
-##			time.sleep(600)
-##		except Exception as err:
-##			print '****************************FUCKFAIL 666', repr(err)
-##			time.sleep(60)
-
-##	print 'UPDATE MOVIES DONE'
-##	process = subprocess.Popen(cmd, shell=True,
-##	                           stdout=subprocess.PIPE,
-##	                           stderr=subprocess.STDOUT)
-##	i = 0
-##	while i < 1000000:
-##		i += 1
-##		stdout = process.stdout.readline().strip()
-##		stderr = process.stderr.readline().strip()
-##		if stdout:
-##			print stdout
-##		else:
-##			stdout
-##		if stderr:
-##			print ' FAILWHALE!', stderr
-##	#process.communicate()
-
-##	cmd = (r'C:\Python2x\python.exe '
-##		   r'c:\qvisten_pipeline\qshot_beta_schmeta\qshot\apps\export_shots_to_mov\export_shots_to_mov_command.py knutsen')
-##	#process = subprocess.Popen(cmd)
-##	#process.communicate()
-##	os.system(cmd)
-##	print 'DONE'
-
 
 
 

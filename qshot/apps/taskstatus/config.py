@@ -347,7 +347,7 @@ def _float_to_int(value, ndigits=1):
 ##		cachepath = Path('N:/elias/.config/database_snapshots')
 ##	else:
 ##		cachepath = Path('N:/%s/.config/database_snapshots/weekly')
-##	localcache = Path('C:/qvisten_pipeline/qshot_db_snapshots/%s/weekly' % projectname,
+##	localcache = Path('C:/qvisten_pipeline/qshit_db_snapshots/%s/weekly' % projectname,
 ##                      snapshot_filename + '.pcl')
 ##	if localcache.exists():
 ##		cachepath = loca
@@ -358,7 +358,7 @@ def _float_to_int(value, ndigits=1):
 ##	else:
 ##		cachepath = Path('N:/%s/.config/database_snapshots/weekly' % projectname,
 ##	                     snapshot_filename + '.pcl')
-##	localcache = Path('C:/qvisten_pipeline/qshot_db_snapshots/%s/weekly' % projectname,
+##	localcache = Path('C:/qvisten_pipeline/qshit_db_snapshots/%s/weekly' % projectname,
 ##                      snapshot_filename + '.pcl')
 ##	if localcache.exists():
 ##		cachepath = loca

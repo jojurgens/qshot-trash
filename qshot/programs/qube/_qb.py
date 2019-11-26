@@ -1,4 +1,4 @@
-ENABLE_QUBE = True
+ENABLE_QUBE = False
 
 try:
 	from qb import *

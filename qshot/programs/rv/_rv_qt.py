@@ -72,7 +72,7 @@ class InstaCrash(QtGui.QDockWidget):
 class ProjexUi(QtGui.QDockWidget):
 	def __init__(self):
 		QtGui.QDockWidget.__init__(self, None)
-		#sys.path.insert(0, r'C:\qvisten_pipeline\qshot-dev\external')
+		#sys.path.insert(0, r'C:\qvisten_pipeline\qshit-dev\external')
 
 		import wing
 

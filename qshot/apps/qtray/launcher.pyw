@@ -58,7 +58,7 @@ else:
 	class _base(QtGui.QMainWindow):#, ui.Ui_MainWindow):
 		pass
 
-##if Path('c:/qvisten_pipeline/qshot-dev').exists()\
+##if Path('c:/qvisten_pipeline/qshit-dev').exists()\
 ##   and qshot.USERNAME in ('jo','joju'):
 ##	cnf.PROGRAMS['qshot_menuItems'].insert(2, 'Qshot Dev')
 
@@ -517,31 +517,8 @@ class ToolsMenu(QtGui.QMenu):
 
 ##		qth.makeAction(self, 'ScreenGrab',
 ##		               lambda *x: os.startfile(qshot.ROOT + '/qt/tank/launch.pyw'),
-##		               icon=qicons.Icon(r"C:\qvisten_pipeline\qshot\icons\launcher\screengrab.png"))
+##		               icon=qicons.Icon(r"C:\qvisten_pipeline\qshit\icons\launcher\screengrab.png"))
 		acs = self._qtrayMenu.actions
-
-		#self.addAction(acs['Environment Setup'])
-		#self.addAction(acs['Render HealthCheck'])
-		#self.addAction(acs['Create Project'])
-
-##		self.addSeparator()
-##		qth.makeAction(self, 'Tripletex Sync',
-##		               lambda *x: os.startfile(r"C:\qvisten_pipeline\qshot_beta\qshot\apps\schedule\tripletex_import.py"),
-##		               icon=qicons.logos.tripletex_16)
-
-##		self.addSeparator()
-##		qth.makeAction(self, 'Qube Statistics',
-##		               lambda *x: os.startfile(qshot.ROOT + "/scripts/_START_JUPYTER.py"),
-##		               icon=qicons.logos.qube)
-##		self.addSeparator()
-
-##		qth.makeAction(self, 'QConfig',
-##		               lambda *x: os.startfile(r"C:\qvisten_pipeline\qshot_testing\qshot_3_0_pyside2\qshot\entities\config\page\config_page.py"),
-##		               icon=qicons.actions.config_dark)
-##
-##		qth.makeAction(self, 'QPuters',
-##		               lambda *x: os.startfile(r"C:\qvisten_pipeline\qshot_testing\qshot_3_0_pyside2\qshot\entities\computer\page\computer_page.py"),
-##		               icon=qicons.actions.config_dark)
 
 		self.addSeparator()
 		qth.makeAction(self, 'Update Qshot',

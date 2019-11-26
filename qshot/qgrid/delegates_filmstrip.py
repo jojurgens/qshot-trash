@@ -70,7 +70,7 @@ if 1:
 			tm_a = time.time()
 
 ##		thumbnail = {'imageHeight': 135,
-##		             'path': "C:/qvisten_pipeline/qshot/icons/gui/transparent.png",
+##		             'path': "C:/qvisten_pipeline/qshit/icons/gui/transparent.png",
 ##		             'sizes': [64, 128, 240, 320, 512, 720]}
 		#filmstrip = {}
 		is_filmstrip = filmstrip.get('path') and self.isUnderCursor(index)

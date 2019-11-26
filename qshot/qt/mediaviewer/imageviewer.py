@@ -316,14 +316,6 @@ class ImageViewer(QtGui.QFrame):
 		self._scene = QtGui.QGraphicsScene()
 		self._view = self._QGraphicsView_class(self._scene)
 
-		## Failed attempt at adding icon; keep it for reference
-		##item = QtGui.QGraphicsPixmapItem(
-		##    QtGui.QPixmap(r"C:\qvisten_pipeline\qshot-dev\icons\gui\windows7_close.png"))
-		##item.setFlags(QtGui.QGraphicsItem.ItemIsSelectable|QtGui.QGraphicsItem.ItemIsMovable|QtGui.QGraphicsItem.ItemIgnoresTransformations)
-		##self._scene.addItem(item)
-		##item.setZValue(1)
-		##item.setPos(10,10)
-
 		self._view.setInteractive(False)
 		#self._view.setCacheMode(QtGui.QGraphicsView.CacheBackground)
 		self._view.setViewportUpdateMode(QtGui.QGraphicsView.MinimalViewportUpdate)

@@ -236,13 +236,3 @@ def resize_height(image, size):
 	img.thumbnail((new_width, height), Image.LANCZOS)
 	img.format = img_format
 	return img
-
-# Some old functions - not supported at this time, can be found in
-# c:\qvisten_pipeline\qshot-dev\qshot\thumbnail\_deprecated\deprecated-2018.py
-## def immagick_convert(func):
-##	'''Decorator for converting images to temporary png file.
-
-##def pil_resize(source, dest, width, load=False):
-##	'''Resize an image to given width and a height proportional to the new width.'''
-
-##def batch_convert(sourcedir, destdir, resize=None, prnt=2, **kwargs):

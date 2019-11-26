@@ -66,7 +66,7 @@ def read_csv(path):
 ##
 ##    return seqs
 ##
-##seqs = read_csv(r"C:\qvisten_pipeline\qshot-dev\qshot\apps\schedule\Timeoversikt.csv")
+##seqs = read_csv(r"C:\qvisten_pipeline\qshit-dev\qshit\apps\schedule\Timeoversikt.csv")
 ##
 ##import qshot.sql.model as m
 ##shots = m.Shot.find(m.Shot.projectname=='knutsen',

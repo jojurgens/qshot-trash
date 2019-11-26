@@ -139,7 +139,7 @@ class CompleterWidget(QtGui.QWidget):
 ##		# jj
 ##		if not nodes:
 ##			if not QSHOT:
-##				self.weights = NodeWeights("C:/qvisten_pipeline/qshot/tabtabtab_weights.json")
+##				self.weights = NodeWeights("C:/qvisten_pipeline/qshit/tabtabtab_weights.json")
 ##				self.weights.load() # weights.save() called in close method
 ##			else:
 ##				self.weights = {}

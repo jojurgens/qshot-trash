@@ -13,8 +13,6 @@ def flatten(walked, win32):#, to_path=True, dirs=True, files=True):
 
 WIN32 = True
 def test():
-    #for entry in scandir(r'C:\qvisten_pipeline\qshot-dev'):
-    #    print entry
     import os
     import time
 ##    tm = time.time()
@@ -38,7 +36,7 @@ def test():
         treedir = sys.argv[1]
     else:
         treedir = r'D:\feature\vbf_pilot'
-    
+
     print 'Scanning ',treedir
     for i in [1]:
         tm = time.time()
@@ -65,10 +63,10 @@ network: 1200 files/sec
 network cached: 3-6000 files/sec
 
 
-D:\feature\vbf_pilot 
+D:\feature\vbf_pilot
   coldcall 2000 files /sec
   cached 60 000 files/sec
-N:\vbf_pilot 
+N:\vbf_pilot
   coldcall 1200 files /sec
   cached   3500, 4000, 6400 files /sec
 

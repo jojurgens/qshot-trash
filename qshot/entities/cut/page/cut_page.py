@@ -307,52 +307,6 @@ def standaloneCutlist():
 import qshot.application
 class ConformApp(qshot.application.QshotApp):
 	__id__ = ('qshot', 'ConformApp-2')
-##	def __init__(self, app, widget, project, what,
-##	             seqs=None, shots=None):
-##		self._initial_args = {'project':project,
-##		                      'WHAT': what,
-##		                      'seqs': seqs,
-##		                      'shots': shots}
-##		super(BatchGuiApp, self).__init__(app, widget)
-##		self.__dict__.update(self._initial_args)
-##		del(self._initial_args)
-##		#isinstance(self, _qshot_core.Application)
-##
-##
-##	def build_gui(self):
-##		self.qapplication()
-##		self.window = Window(self._parent_widget, self.WHAT, project=self.project,
-##		                     seqs=self.seqs, shots=self.shots)
-##		self.window.accepted.connect(self.run)
-##
-##	def compile_command(self):
-##		values = self.window.getValues()
-##		if self.WHAT=='export_movie_dialog':
-##			pyscript = r'C:\qvisten_pipeline\qshot_beta\qshot\apps\export_shots_to_mov\export_shots_to_mov2.py'
-##			commands = [[pyscript, str(values)]]
-##			return commands
-##		else:
-##			import qshot.entities.version.scan_folders_command_4 as cmd
-##			commands = cmd.scan_versions_command(self.shots, values['steps'],
-##			                                     self.project['code'], execute=False)
-##			return commands
-##
-##	def _validate_command(self):
-##		if self.WHAT=='export_movie_dialog':
-##			if self.window.outputSettings.path().lower().startswith('c:'):
-##				return self.show_question(('Your output folder appears to be on your local C drive. '
-##				                           'This will probably not work, as the movie conversion will '
-##				                           'be run on the renderfarm.\nAre you sure you want to continue?'))
-##		return True
-##
-##	def run(self):
-##		commands = self.compile_command()
-##		if not self._validate_command():
-##			return
-##
-##		self.window.processWidget.setCommands(commands)
-##		self.window.processWidget.run()
-####		self.window.info.show()
 
 if __name__=='__main__':
 	#app = QtGui.QApplication([])

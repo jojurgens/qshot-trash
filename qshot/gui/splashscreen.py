@@ -119,8 +119,6 @@ else:
 		else:
 			_splash_pix = QtGui.QPixmap()
 
-		#_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\new\happyfamily.jpg")
-
 	SPLASH = Splash(_splash_pix)
 	#SPLASH.setMask(_splash_pix.mask())
 	SPLASH.show()

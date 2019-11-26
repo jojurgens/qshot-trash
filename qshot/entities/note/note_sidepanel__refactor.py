@@ -48,9 +48,7 @@ class NewNoteBox(QtGui.QFrame):
 		if note_init.SHOW_PENCIL_ICON:
 			subjectLineLayout = QtGui.QHBoxLayout()
 			lay.addLayout(subjectLineLayout)
-			#icon = qicon.Icon(r"C:\qvisten_pipeline\qshot-dev\qshot\entities\note\ui\icons\YPS__pencil_art_draw_graphic_tool.png")
-			#icon = qicon.Icon(r"C:\qvisten_pipeline\qshot-dev\qshot\entities\note\ui\icons\pikk.png")
-			icon = qicon.Icon(r"C:\qvisten_pipeline\qshot-dev\qshot\entities\note\ui\icons\pikk-bw.png")
+			icon = qicon.Icon(r"C:\qvisten_pipeline\qshit-dev\qshit\entities\note\ui\icons\pikk-bw.png")
 			label = QtGui.QPushButton(self)
 			label.setFlat(True)
 			label.setIcon(icon.QIcon)

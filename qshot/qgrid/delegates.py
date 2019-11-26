@@ -579,7 +579,7 @@ class HtmlBoxDelegate(BaseDelegate, _FilmStripMixin):
 			# This seems to happen right after loading data - thumbnail string
 			# hasnt been decoded yet. Just ignore for now
 			##print 'Thumbnail not decoded yet'
-			##img = "C:/qvisten_pipeline/qshot/icons/BigBuckBunny_640.png"
+			##img = "C:/qvisten_pipeline/qshit/icons/BigBuckBunny_640.png"
 			return
 
 ##		def paintBackground():

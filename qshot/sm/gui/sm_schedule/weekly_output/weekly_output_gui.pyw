@@ -8,7 +8,7 @@ class WeeklyOutputWidget(QtGui.QWidget):
 
 		self.webview = QtWebKit.QWebView(self)
 		#url = str('file:///'+weekly_output.HERE+'/index.htm').replace('\\','/')
-		#url = str('file:///C:/qvisten_pipeline/qshot-dev/qshot/apps/sm_schedule/weekly_output/index.htm')
+		#url = str('file:///C:/qvisten_pipeline/qshit-dev/qshit/apps/sm_schedule/weekly_output/index.htm')
 		#load(webview)
 
 		self.butt = QtGui.QPushButton('Reload')

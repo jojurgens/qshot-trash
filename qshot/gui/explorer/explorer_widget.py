@@ -233,12 +233,6 @@ class ExplorerWidget(QtGui.QWidget):
 		splitter.setContentsMargins(0,0,0,0)
 		self.setContentsMargins(0,9,0,0)
 
-##		self.warningLabel = QtGui.QLabel(r'Missing Folder: c:\qvisten_pipeline\qshot-dev\qshot\gui\explorer_widget_scratch.py')
-##		self.warningLabel.setStyleSheet('background-color:rgb(245,234,178);color:black;margin-left:10px')
-##		self.warningLabel.setFixedHeight(30)
-##		self.warningLabel.hide()
-##		vlayout.insertWidget(1, self.warningLabel)
-
 
 	def on_selection_changed(self, paths):
 		self.__debug('')

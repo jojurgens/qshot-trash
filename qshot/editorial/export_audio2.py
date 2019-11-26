@@ -37,7 +37,7 @@ To export audio for individual shots: ::
 
 """
 # ...
-# THIS SCRIPT IS BASED ON C:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\export_audio.py
+# THIS SCRIPT IS BASED ON C:\qvisten_pipeline\qshit-dev\qshit\programs\dragon\export_audio.py
 # ...
 
 # ------------------------------------------------------------------------------

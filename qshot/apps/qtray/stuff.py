@@ -244,15 +244,7 @@ QVISTEN_TOOLS =  {
                         #'-',
                         {'label': 'Environment Setup',
                          'icon': qicons.icons.command_prompt_16,
-                         'start': QENV},
-##                        '-',
-##                        {'label': 'qShot debug',
-##                         'icon': qicons.film.clapper_blue,
-##                         'start': r'C:\qvisten_pipeline\qshot\qshot\gui\main.bat'},
-##
-##                        {'label': 'qShot 1.6.5',
-##                         'icon': qicons.Icon('S:/pipeline/qscripts/qscripts_current/qscripts/packages/gui/resources/icons/film/clapper.png'),
-##                         'start': r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qshot\qshot_1_6_5\qshot\main.pyw"}
+                         'start': QENV}
                         ]
                     }
             ]

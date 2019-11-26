@@ -31,18 +31,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items(self):
 		self.__debug('')
-##		if self.first.columnConfig.code == 'assets':
-##			import qshot.sm.gui.shotform_assetboxes as assetboxes
-##			self.makeAction("Copy Assets",
-##				            lambda: assetboxes.menu_copy_assets(self),
-##				            icon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\copy.png"))
-##			self.makeAction("Paste Assets",
-##				            lambda: assetboxes.menu_paste_assets(self),
-##				            icon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\paste.png"))
-##			self.makeAction("Clear Assets",
-##				            lambda: assetboxes.menu_clear_assets(self),
-##				            icon = qicons.actions.clear_small)
-##			self.addSeparator()
 
 		is_shot = self.first.sourcedata['entity_type']=='Shot'
 		if is_shot: # not Cut or something - CutPage hack 38292

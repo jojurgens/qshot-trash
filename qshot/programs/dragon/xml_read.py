@@ -118,7 +118,7 @@ def _extract_node(node, data, NOTES, xmlfile=''):
             entry = notes._attributes
             if 'name' not in entry:
                 # something strange in G:/solan3/footage/q009.0/xsheets/xsheet_q009.0.dgn/xsheet_q009.0_Take_s010-0/take.xml
-                # copied to "C:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\takefuckfail.xml"
+                # copied to "C:\qvisten_pipeline\qshit-dev\qshit\programs\dragon\takefuckfail.xml"
                 import _qshot_core
                 msg = 'xml read fail: %s' % xmlfile
                 print msg

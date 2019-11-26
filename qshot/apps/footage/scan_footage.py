@@ -471,5 +471,5 @@ if __name__ == "__main__":
 	app = BatchGuiApp(None, None, **ARGS)
 	app.exec_()
 
-# C:\qvisten_pipeline\qshot_beta\qshot\apps\export_shots_to_mov\export_shots_to_mov2.py
+# C:\qvisten_pipeline\qshit_beta\qshit\apps\export_shots_to_mov\export_shots_to_mov2.py
 #  {'project': u'solan3', 'overwrite_unchanged': False, 'steps': ['animatic'], 'output_dir': '', 'shots': [u'q001.0_s006.0'], 'seqs': None, 'update_changed': True, 'create_new': True}

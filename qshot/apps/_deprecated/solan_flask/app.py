@@ -17,17 +17,6 @@ from flask import render_template, jsonify
 app = Flask(__name__)#, static_folder='S:/pipeline/qshot_storageX/'
 
 from qshot.sql.model import Shot, Sequence
-"""
-EXTACT RECURSE ERROR
-PROJECT = Project.find_one(Project.code=='solan2')
-SEQS = PROJECT.sequences
-SHOTS = PROJECT.shots
-
-PROJECT.extract()
-SEQS = [q.extract() for q in SEQS]
-SHOTS = [s.extract() for s in SHOTS]
-"""
-# C:\qvisten_pipeline\qshot-dev\qshot\apps\solan_flask\static mklink /D C:\qvisten_pipeline\qshot-dev\qshot\apps\solan_flask\static\storage S:\pipeline\qshot_storageX\
 
 class CustomJSONEncoder(JSONEncoder):
 	def default(self, obj):
