@@ -1772,10 +1772,8 @@ class Activity(_b.EntityBase, DeclarativeBase,
 	#                    user_id, user_name, version_code
 	@sq.orm.validates('data')
 	def _validate_data(self, key, value):
-		# Can't pickle <class 'qshot.lib.qpath.qpath.Path'>: it's not the same
-		# object as qshot.lib.qpath.qpath.Path)
 		try:
-			from qshot.lib.qpath.qpath import path2str
+			from qshot.lib.qpath import path2str
 			return path2str(value)
 		except:
 			return value

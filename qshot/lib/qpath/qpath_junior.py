@@ -2,13 +2,10 @@
 import time
 import os, sys
 import qshot.lib.qpath.qpath as qpath
-try:
-	import qshot.lib.qpath.pathstr as _pathstr
-except:
-	import pathstr as _pathstr
+import qshot.lib.qpath.pathstr as _pathstr
 
-from qshot.lib.qpath.qpath import (FILETYPES_IMAGE, FILETYPES_MOVIE, FILETYPES_DOCUMENT,
-                                   PathWalkWarning, PathWalkWarning, _handleException)
+from qpath import (FILETYPES_IMAGE, FILETYPES_MOVIE, FILETYPES_DOCUMENT,
+                   PathWalkWarning, PathWalkWarning, _handleException)
 
 import socket as _socket
 _os = os

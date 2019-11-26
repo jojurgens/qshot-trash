@@ -1,7 +1,5 @@
 
-from  qshot.lib.qpath.qpath import (FILETYPES_DOCUMENT,
-                                    FILETYPES_IMAGE,
-                                    FILETYPES_MOVIE)
+from qshot.lib.qpath import (FILETYPES_DOCUMENT, FILETYPES_IMAGE, FILETYPES_MOVIE)
 FPS_DEFAULT = 24
 FPS_24 = 24
 FPS_25 = 25

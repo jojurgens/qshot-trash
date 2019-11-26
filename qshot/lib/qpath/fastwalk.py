@@ -271,7 +271,7 @@ def fastwalk(top, subdirs=True):
 
 
 import time
-from qshot.lib.qpath.qpath import FILETYPES_IMAGE, FILETYPES_MOVIE
+from qshot.lib.qpath import FILETYPES_IMAGE, FILETYPES_MOVIE
 def walk_images(rootdir):
     filetypes = FILETYPES_IMAGE + FILETYPES_MOVIE
     for root, dirs, files in fastwalk(rootdir):

@@ -410,8 +410,6 @@ class CreateTakeGui(QtGui.QMainWindow):
 
 	def shoot(self):
 		self.__debug('')
-		import qshot.lib.qpath.qpath as qpath
-		reload(qpath)
 		self.setCursor(QtCore.Qt.BusyCursor)
 
 		paths = self.get_paths()

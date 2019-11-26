@@ -3,7 +3,7 @@
 import time
 import qshot
 from qshot import Path
-from qshot.lib.qpath.qpath import FILETYPES_IMAGE
+from qshot.lib.qpath import FILETYPES_IMAGE
 from qshot.config import drives
 from qshot.config.tasks.step import get_steps
 
