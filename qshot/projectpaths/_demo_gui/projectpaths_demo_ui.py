@@ -22,7 +22,7 @@ class Ui_Dialog(object):
 		Dialog.resize(1126, 775)
 
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/fileicons/folder.gif")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot2/icons/fileicons/folder.gif")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		Dialog.setWindowIcon(icon)
 
 		self.verticalLayout = QtGui.QVBoxLayout(Dialog)

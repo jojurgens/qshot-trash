@@ -1,7 +1,7 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 import os,sys
-sys.path.append('C:\qvisten_pipeline\qshot\qshot\projects\hakkebakke\scripts\export_breakdown_shotlist.pyw')
+sys.path.append('C:\qvisten_pipeline\qshot\qshot2\qshot\projects\hakkebakke\scripts\export_breakdown_shotlist.pyw')
 sys.path.append(os.path.dirname(__file__))
 
 

@@ -91,7 +91,7 @@ class CropDialog(QtGui.QDialog):
 		#Dialog.resize(400, 300)
 
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/crop.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot2/icons/icons/actions/crop.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		Dialog.setWindowIcon(icon)
 
 		self.verticalLayout = QtGui.QVBoxLayout(Dialog)

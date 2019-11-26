@@ -340,7 +340,7 @@ def main(parent, callback=None,
 	win.setWindowFlags(Qt.WindowStaysOnTopHint)
 	win.setWindowTitle('Screengrab')
 	win.resize(22,22)
-	win.setWindowIcon(qicons.Icon(r"C:\qvisten_pipeline\qshot\icons\launcher\screengrab.png").getQIcon())
+	win.setWindowIcon(qicons.Icon(r"C:\qvisten_pipeline\qshot\qshot2\icons\launcher\screengrab.png").getQIcon())
 	thumbWidget = ThumbnailWidget()
 	thumbWidget.setMinimumWidth(320)
 	thumbWidget.setMinimumHeight(320)

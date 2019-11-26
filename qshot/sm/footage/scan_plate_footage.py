@@ -583,7 +583,7 @@ sm/footage/scan_plate_footage.py cleanup hakkebakke q007.0_s010.0 x x
 """
 
 """
-C:\qvisten_pipeline\qshot\qshot\entities\version\scan_folders_command_4.py  hakkebakke comp q100.0_s006.0
-C:\qvisten_pipeline\qshot\qshot\sm\footage\scan_footage.py denoise hakkebakke q100.0_s005.0 x x
-C:\qvisten_pipeline\qshot\qshot\sm\footage\scan_footage.py cleanup hakkebakke q100.0_s006.0 x x
+C:\qvisten_pipeline\qshot\qshot2\qshot\entities\version\scan_folders_command_4.py  hakkebakke comp q100.0_s006.0
+C:\qvisten_pipeline\qshot\qshot2\qshot\sm\footage\scan_footage.py denoise hakkebakke q100.0_s005.0 x x
+C:\qvisten_pipeline\qshot\qshot2\qshot\sm\footage\scan_footage.py cleanup hakkebakke q100.0_s006.0 x x
 """

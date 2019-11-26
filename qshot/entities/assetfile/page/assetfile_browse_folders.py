@@ -275,7 +275,7 @@ class QCustomDelegate (QtGui.QItemDelegate):
 		super(QCustomDelegate, self).__init__(parent)
 		self.status_icons = dict((x.code, x.icon.QPixmap)
 		                         for x in cnf_status.get_statuses('Asset',''))
-		self.asset_icon = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\icons\shotgun\entities\icon_Asset.png")
+		self.asset_icon = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\qshot2\icons\shotgun\entities\icon_Asset.png")
 
 	def paint (self, painter, option, index):
 		option.state &= ~QtGui.QStyle.State_HasFocus # Avoid selection border

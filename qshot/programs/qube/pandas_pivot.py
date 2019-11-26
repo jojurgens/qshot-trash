@@ -6,7 +6,7 @@ import ipywidgets as widgets
 
 CSV = r'C:\qvisten_pipeline\qshot-dev\scripts\ipython\cache\facts.csv'\
     if os.path.exists(r'C:\qvisten_pipeline\qshot-dev')\
-    else r'C:\qvisten_pipeline\qshot\scripts\ipython\cache\facts\facts.csv'
+    else r'C:\qvisten_pipeline\qshot\qshot2\scripts\ipython\cache\facts\facts.csv'
 
 
 

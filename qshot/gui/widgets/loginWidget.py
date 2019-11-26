@@ -134,7 +134,7 @@ class UserListMenu(QtGui.QMenu):
 "}\n"
 "QPushButton:hover{color:orange;}"))
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot2/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.loginButton.setIcon(icon)
 		self.loginButton.setIconSize(QtCore.QSize(14, 14))
 		self.loginButton.setFlat(True)

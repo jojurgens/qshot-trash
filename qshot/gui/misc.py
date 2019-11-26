@@ -349,7 +349,7 @@ class DebugMenu(QtGui.QMenu):
 
 		qth.makeAction(submenu, 'Wing Debug',
 		               lambda: self.APP.engine.wing_debug(),
-		               r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png")
+		               r"C:\qvisten_pipeline\qshot\qshot2\qshot\apps\qtray\icons\wingIDE.png")
 
 		qth.makeAction(submenu, 'Show Shell',
 		               lambda: self.APP.execute_command('show_shell'),
@@ -364,7 +364,7 @@ class DebugMenu(QtGui.QMenu):
 	                   qshot.ROOT_EXTERNAL+ '/spyderlib-dictedit.png')
 
 		qth.makeAction(submenu, 'Api Docs...',
-	                   lambda *x: os.startfile(r'"C:\qvisten_pipeline\qshot\external\spyderlib-py26\spyderlib\widgets\pydocgui.pyw"'),
+	                   lambda *x: os.startfile(r'"C:\qvisten_pipeline\qshot\qshot2\external\spyderlib-py26\spyderlib\widgets\pydocgui.pyw"'),
 	                   qicons.icons.kukmerke)
 
 

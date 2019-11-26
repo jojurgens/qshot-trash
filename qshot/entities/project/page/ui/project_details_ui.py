@@ -312,15 +312,15 @@ class Ui_Form(object):
 		self.f_status.addItem(icon1, _fromUtf8(""))
 
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_ip.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot2/icons/shotgun/status/icon_ip.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_status.addItem(icon2, _fromUtf8(""))
 
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_hld.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot2/icons/shotgun/status/icon_hld.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_status.addItem(icon3, _fromUtf8(""))
 
 		icon4 = QtGui.QIcon()
-		icon4.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/shotgun/status/icon_fin.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon4.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot2/icons/shotgun/status/icon_fin.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_status.addItem(icon4, _fromUtf8(""))
 
 		icon5 = QtGui.QIcon()
@@ -336,7 +336,7 @@ class Ui_Form(object):
 		self.f_status.addItem(icon7, _fromUtf8(""))
 
 		icon8 = QtGui.QIcon()
-		icon8.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/firebug_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon8.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot2/icons/icons/firebug_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.f_status.addItem(icon8, _fromUtf8(""))
 		self.formLayout_3.setWidget(0, QtGui.QFormLayout.FieldRole, self.f_status)
 
@@ -628,7 +628,7 @@ class Ui_Form(object):
 		self.b_open_root.setText(_fromUtf8(""))
 
 		icon27 = QtGui.QIcon()
-		icon27.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon27.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot2/icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_open_root.setIcon(icon27)
 		self.b_open_root.setFlat(True)
 		self.b_open_root.setObjectName(_fromUtf8("b_open_root"))
@@ -639,7 +639,7 @@ class Ui_Form(object):
 		self.b_select_root.setText(_fromUtf8(""))
 
 		icon28 = QtGui.QIcon()
-		icon28.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/fileicons/folders/tree.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon28.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot2/icons/fileicons/folders/tree.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_select_root.setIcon(icon28)
 		self.b_select_root.setFlat(True)
 		self.b_select_root.setObjectName(_fromUtf8("b_select_root"))

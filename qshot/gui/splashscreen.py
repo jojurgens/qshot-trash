@@ -103,7 +103,7 @@ else:
 		try:
 			from qshot import Path
 			#splashes = Path(qshot.ROOT_PACKAGE+'/splashscreens/test').files('*.jpg')
-			splashes = Path(r'C:\qvisten_pipeline\qshot\splashscreens\new').files('*.jpg')
+			splashes = Path(r'C:\qvisten_pipeline\qshot\qshot2\splashscreens\new').files('*.jpg')
 			from random import randint
 			_splash_pix = QtGui.QPixmap(splashes[randint(0,len(splashes)-1)])
 		except:
@@ -114,8 +114,8 @@ else:
 		splashdir = os.path.dirname(os.path.dirname(os.path.dirname(__file__))) + '\\splashscreens\\'
 		if os.path.exists(splashdir+f):
 			_splash_pix = QtGui.QPixmap(splashdir+f)
-		elif os.path.exists(r"C:\qvisten_pipeline\qshot\splashscreens\\"+f):
-			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\\"+f)
+		elif os.path.exists(r"C:\qvisten_pipeline\qshot\qshot2\splashscreens\\"+f):
+			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\qshot2\splashscreens\\"+f)
 		else:
 			_splash_pix = QtGui.QPixmap()
 

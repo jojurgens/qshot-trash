@@ -73,7 +73,7 @@ if __name__=='__main__':
 
     elif action=='qshot':
         cmd = ('"C:/python27/python.exe"'
-               ' "C:/qvisten_pipeline/qshot/qshot/entities/version/scan_folders_command_4.py"'
+               ' "C:/qvisten_pipeline/qshot/qshot2/qshot/entities/version/scan_folders_command_4.py"'
                ' {{projectname}} {{step}} {{shotname}}').format(**entry)
 
         process = subprocess.Popen(cmd)

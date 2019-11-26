@@ -20,7 +20,7 @@ class Ui_Form(object):
 
 		self.unicorn = QtGui.QLabel(Form)
 		self.unicorn.setText(_fromUtf8(""))
-		self.unicorn.setPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/rails_unicorn.png")))
+		self.unicorn.setPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/qshot2/icons/rails_unicorn.png")))
 		self.unicorn.setObjectName(_fromUtf8("unicorn"))
 
 		self.horizontalLayout_4.addWidget(self.unicorn)

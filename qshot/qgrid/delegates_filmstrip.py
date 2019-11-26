@@ -292,7 +292,7 @@ if 1:
 		if not cell.value or cell.value=='deferred':
 			filmstrip = {}
 			thumbnail = {'imageHeight': 135,
-		                 'path': "C:/qvisten_pipeline/qshot/icons/gui/transparent.png",
+		                 'path': "C:/qvisten_pipeline/qshot/qshot2/icons/gui/transparent.png",
 		                 'sizes': [64, 128, 240, 320, 512, 720]}
 		else:
 			filmstrip = cell.value.get('filmstrip', {})

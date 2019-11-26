@@ -220,7 +220,7 @@ QVISTEN_TOOLS =  {
         'children': [
                 {'label': 'Qshot',
                  'icon': qicons.film.clapper_blue,
-                 'start': r'C:\qvisten_pipeline\qshot\qshot\MAIN.pyw'
+                 'start': r'C:\qvisten_pipeline\qshot\qshot2\qshot\MAIN.pyw'
                 },
                 '-',
                 {'label': 'QubeLocker',            'icon': ICONS2+'lock.png',     'start': PATHS['qubelocker']},
@@ -338,7 +338,7 @@ PYTHON = {
          },
 
         {'label': 'Connect to Wing',
-         'icon': r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png",
+         'icon': r"C:\qvisten_pipeline\qshot\qshot2\qshot\apps\qtray\icons\wingIDE.png",
          'func': lambda x: wing()},
         '-',
 ##        {'label': 'qScripts_current',  'icon': qicons.folders.folder_open, 'start':  'S:/pipeline/qscripts/qscripts_current/qscripts'},

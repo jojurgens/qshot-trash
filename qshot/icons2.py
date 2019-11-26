@@ -244,7 +244,7 @@ class ProjectStatusIcons(ProjectTypeIcons):
 
 
 def noteIcons():
-	_iconpath = r'C:\qvisten_pipeline\qshot\qshot\entities\note\ui'
+	_iconpath = r'C:\qvisten_pipeline\qshot\qshot2\qshot\entities\note\ui'
 	icons = {
 		    'type': {
 		        'bug':     gui.transparent,

@@ -65,7 +65,7 @@ def main():
 	if 'qshot-dev' in __file__:
 		html = html.replace('HERE', 'file:///C:/qvisten_pipeline/qshot-dev/qshot/apps/sm_schedule/weekly_output/')
 	else:
-		html = html.replace('HERE', 'file:///C:/qvisten_pipeline/qshot/qshot/apps/sm_schedule/weekly_output/')
+		html = html.replace('HERE', 'file:///C:/qvisten_pipeline/qshot/qshot2/qshot/apps/sm_schedule/weekly_output/')
 	outfile = Path(HERE+'/index.htm').write(html)
 	return outfile
 

@@ -122,8 +122,8 @@ def getHtml(entity, detailed=True):
 		<b style="font-size:normal; color:white">{clipname}</b>
 		<br>
 		<table style="font-size:12px; color:rgb(200,200,200)" width=200px>
-		<tr> <td><img src="file:///C:/qvisten_pipeline/qshot/icons/gui/transparent.png"  width=96 height=1></td>
-		      <td></td><td><img src="file:///C:/qvisten_pipeline/qshot/icons/gui/transparent.png"  width=150 height=1></td></tr>
+		<tr> <td><img src="file:///C:/qvisten_pipeline/qshot/qshot2/icons/gui/transparent.png"  width=96 height=1></td>
+		      <td></td><td><img src="file:///C:/qvisten_pipeline/qshot/qshot2/icons/gui/transparent.png"  width=150 height=1></td></tr>
 		{info}
 		</table>
 		<!--<img src="file:///{filmstrip_path}">-->

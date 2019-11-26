@@ -46,7 +46,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			else:
 				self.main_layoutX = QtGui.QHBoxLayout(self.widget)
 				butt = QtGui.QLabel('shit ass')
-				icon = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\icons\icons\qvisten\boohoo.jpg")
+				icon = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\qshot2\icons\icons\qvisten\boohoo.jpg")
 				butt.setPixmap(icon)
 				self.main_layoutX.addWidget(butt)
 				self.PW_FAIL = True

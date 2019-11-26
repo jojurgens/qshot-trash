@@ -67,7 +67,7 @@ def print_assetlist(entities):
 	text = template.render(data=data, config=config)
 
 	from qshot import Path
-	f = Path(r'c:\qvisten_pipeline\qshot\qshot\apps\print_list\assets.html')
+	f = Path(r'C:\qvisten_pipeline\qshot\qshot2\qshot\apps\print_list\assets.html')
 	f.write(tpl_header % text)
 	f.startfile()
 	return f, tpl_header % text
@@ -138,7 +138,7 @@ def print_shotlist(entities, carls_reel_info_hack=True):
 	text = text.replace('.jpg" width=64', '.jpg" width=128 height=69')\
 	           .replace('<td width=40 height=40>', '<td width=150 height=70>')
 
-	f = Path(r'c:\qvisten_pipeline\qshot\qshot\apps\print_list\shotlist.html')
+	f = Path(r'C:\qvisten_pipeline\qshot\qshot2\qshot\apps\print_list\shotlist.html')
 	f.write(tpl_header % text)
 	f.startfile()
 	return f, tpl_header % text

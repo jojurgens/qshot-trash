@@ -636,8 +636,8 @@ class EditMenu(QtGui.QMenu):
 		self.setTearOffEnabled(True)
 		window = self.parent().topLevelWidget()
 
-		copyIcon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\copy.png")
-		pasteIcon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\paste.png")
+		copyIcon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot2\qshot\ui\icons_gui\actions\copy.png")
+		pasteIcon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot2\qshot\ui\icons_gui\actions\paste.png")
 
 
 		qth.makeAction(self, 'Copy Shot Data', lambda x: self.command('copy_shotdata'), copyIcon)
