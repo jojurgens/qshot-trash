@@ -3,13 +3,8 @@ import sys
 
 _STUDIO = False
 
-STUDIO_SCRIPTDIR = ''
+STUDIO_SCRIPTDIR = r'S:\pipeline\qscripts\studio\studio-1.0'
 STUDIO_DEV_SCRIPTDIR = r'S:\pipeline\qscripts\studio\studio-dev'
-for p in (r'S:\pipeline\qscripts\studio\studio-master',
-          r'C:\Users\Jo\QVISTENSCRIPTS\studio\studio-master'):
-	if os.path.exists(p):
-		STUDIO_SCRIPTDIR = p
-		break
 
 try:
 	import qshot
