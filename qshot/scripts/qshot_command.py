@@ -79,7 +79,7 @@ def snapshot():
 def snapshot_history(path=''):
 	sys.path.insert(0, r'C:\qvisten_pipeline\qshot_testing\qshot_3_0_pyside2')
 	import _qshot_bootstrap
-	splash = _qshot_bootstrap._show_splashscreen(r"C:\qvisten_pipeline\qshot\qshot2\splashscreens\snapshot_history.png")
+	splash = _qshot_bootstrap._show_splashscreen(r"C:\qvisten_pipeline\qshot\qshot\splashscreens\snapshot_history.png")
 	try:
 		import qshot.apps.published.publishevents_panel as panel
 	except:

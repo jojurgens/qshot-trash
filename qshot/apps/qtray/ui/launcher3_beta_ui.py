@@ -382,7 +382,7 @@ class Ui_MainWindow(object):
 		self.b_qshot_3.setText(_fromUtf8(""))
 
 		icon5 = QtGui.QIcon()
-		icon5.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/icons/rails_unicorn.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon5.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/icons/stupid/rails_unicorn.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_qshot_3.setIcon(icon5)
 		self.b_qshot_3.setIconSize(QtCore.QSize(64, 64))
 		self.b_qshot_3.setFlat(True)

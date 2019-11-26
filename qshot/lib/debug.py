@@ -50,7 +50,7 @@ def show_logwindow():
 	import qshot.loggers
 	qshot.loggers.LOGGING = True
 	import subprocess
-	subprocess.Popen(r'"%s" "C:\qvisten_pipeline\qshot_testing\qshot-3_64\external\logview\MAIN.pyw"'
+	subprocess.Popen(r'"%s" "C:\qvisten_pipeline\qshot\qshot\external\logview\MAIN.pyw"'
 	                 % qshot.PYTHONW)
 
 

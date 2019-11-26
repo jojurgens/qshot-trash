@@ -272,7 +272,7 @@ class EntityTabWidget(TearOffableTabWidget):
 			else:
 				self.tabs['Explore'] = ExploreTab(self, self.config_page)#, app_id, config_global)
 			self.addTab(self.tabs['Explore'],
-						qicons.filetypes.folders.folder_grey.getQIcon(),
+						qicons.fileicons.folder.getQIcon(),
 						"File Browser")
 
 		tmm = time.time()-tm

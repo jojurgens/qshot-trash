@@ -1065,11 +1065,11 @@ def show_splashscreen(filename=_SPLASHCREEN_FILENAME):
 					             'test db')
 			painter.end()
 
-	splashdir = os.path.dirname(__file__) + '\\splashscreens\\'
+	splashdir = r'C:/qvisten_pipeline/qshot/qshot/splashscreens/'
 	if os.path.exists(splashdir+filename):
 		splash_pix = QtGui.QPixmap(splashdir+filename)
 	else:
-		splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\\"+filename)
+		splash_pix = QtGui.QPixmap(r"C:/qvisten_pipeline/qshot/2splashscreens/"+filename)
 
 	# Resize the image if needed
 	screen = QtGui.QDesktopWidget().screenGeometry()

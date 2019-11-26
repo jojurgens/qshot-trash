@@ -341,7 +341,7 @@ class DebugMenu(QtGui.QMenu):
 		qth.makeAction(submenu, 'Run Database Maintenance',
 		               lambda *x: parent.signal_command.emit('run_database_maintenance',
 		                                                     {'caller': 'shot toolbar'}),
-		               qicons.icons.medicine)
+		               qicons.healthCheck)
 		submenu.addSeparator()
 
 		qth.makeAction(submenu, 'Page Test',

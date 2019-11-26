@@ -4,9 +4,7 @@ tm = time.time()
 from qshot.lib.dicts import sdict as _sdict
 from qshot.lib.qpath import Path
 _QSHOT_ROOT = Path(__file__).up(2)
-_ROOT = _QSHOT_ROOT + '/icons/'
-if not _os.path.exists(_ROOT):
-	_ROOT = Path(__file__).up(3) + '/icons/' # cxfreeze
+_ROOT = r'C:/qvisten_pipeline/qshot/qshot2/icons/'
 
 
 class Icon(Path):
@@ -196,7 +194,7 @@ qvistenIcons   =_Icons(ICONS + 'icons/qvisten')
 qshot_logo =  ICONS + 'icons/film/clapper_blue.png'
 qRender =     actions.render
 qrender =     actions.render
-healthCheck = ICONS + 'icons/medicine.png'
+healthCheck = ICONS + 'icons/stupid/medicine.png'
 sg_project =  ICONS + 'shotgun/entities/icon_Project.png'
 
 

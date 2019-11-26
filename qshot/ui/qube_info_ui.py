@@ -55,7 +55,7 @@ class Ui_Form(object):
 		self.b_open_source = QtGui.QPushButton(self.groupBox)
 		self.b_open_source.setText(_fromUtf8(""))
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/fileicons/folders/folder_grey.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/qshot2/folder_grey.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_open_source.setIcon(icon)
 		self.b_open_source.setFlat(True)
 		self.b_open_source.setObjectName(_fromUtf8("b_open_source"))
