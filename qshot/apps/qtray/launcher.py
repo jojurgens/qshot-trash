@@ -35,10 +35,12 @@ LOG = loggers.getLogger('qshot.qtray.launcher')
 
 POPUPWIDGET = (__name__!='__main__'
                and not getattr(__main__, 'CX_FREEZE', False))
-POPUP_MAXIMUM_WINDOW_WIDTH = 270
+##POPUP_MAXIMUM_WINDOW_WIDTH = 260
 POPUP_MAXIMUM_WINDOW_HEIGHT = 590
+
 QSETTINGS_ID = ('qscripts', 'FuckeBalje277')
 PROJECTMENU_TEST = False
+POPUPWIDGET = True
 
 if POPUPWIDGET:
 	import qshot.qt.projexui.xpopupwidget as xpopupwidget
@@ -113,9 +115,9 @@ class QLaunch(_base):
 		                              % (sys.executable, __file__, '<br>'.join(sys.path)))
 
 		self.setContentsMargins(0,0,0,0)
-		self.gui.centralwidget.setContentsMargins(0,0,0,0)
-		self.gui.centralwidget.layout().setContentsMargins(0,0,0,0)
-		self.gui.widget_2.setContentsMargins(10,10,10,10)
+		#self.gui.centralwidget.setContentsMargins(0,0,0,0)
+		#self.gui.centralwidget.layout().setContentsMargins(0,0,0,0)
+		#self.gui.widget_2.setContentsMargins(10,10,10,10)
 		self._setup_app_buttons()
 		if hasattr(self.gui, 'b_tearoff'):
 			self.gui.b_tearoff.clicked.connect(self.tearoff) # PySide OK
@@ -129,10 +131,6 @@ class QLaunch(_base):
 			self.projectMenuTest()
 
 	def defaults(self):
-		#thinsg = [
-		#    ('houdini', cnf.DEFAULT_HOUDINI_BAT),
-		#    ('nuke', 'Nuke 11'),
-		#    ('maya', 'Nuke 11'),
 		qsettings = QtCore.QSettings(*QSETTINGS_ID)
 		data = {
 		    'houdini':  qsettings.value('houdini',
@@ -462,8 +460,8 @@ class QLaunch(_base):
 			self.move(desktopWidth - w - [25, 1][POPUPWIDGET],
 				      desktopHeight - h - [50, -75][POPUPWIDGET])
 			if POPUPWIDGET:
-				self.setMinimumWidth(POPUP_MAXIMUM_WINDOW_WIDTH)
-				self.setMaximumWidth(POPUP_MAXIMUM_WINDOW_WIDTH)
+				#self.setMinimumWidth(POPUP_MAXIMUM_WINDOW_WIDTH)
+				#self.setMaximumWidth(POPUP_MAXIMUM_WINDOW_WIDTH)
 				self.setMinimumHeight(POPUP_MAXIMUM_WINDOW_HEIGHT)
 				self.setMaximumHeight(POPUP_MAXIMUM_WINDOW_HEIGHT)
 			self._shown = True
@@ -472,12 +470,13 @@ class QLaunch(_base):
 
 		try:
 			import datetime as dt
+			from qshot.apps.qtray import __version__
 			screenGrab = QtGui.QPixmap.grabWindow(QtGui.QApplication.desktop().winId(),
 				                                  desktopWidth-400, desktopHeight-150,
 				                                  400, 200)
 			screenGrab.save(
-				r'S:\pipeline\qscripts\deploy\old\qlaunch\%s_%s.png' \
-				% (os.getenv('COMPUTERNAME', 'klklkl'),
+				r'S:\pipeline\qscripts\deploy\old\qlaunch\qtray-%s__%s_%s.png' \
+				% (__version__, os.getenv('COMPUTERNAME', 'klklkl'),
 				   dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')))
 		except:
 			pass
@@ -504,12 +503,10 @@ class QLaunch(_base):
 		##	self.move(desktopWidth - w - [25, 1][POPUPWIDGET],
 		##		      desktopHeight - h - [50, -90][POPUPWIDGET])
 
-
-
-	if 'qshot-dev' in __file__:
-		def closeEvent(self, e):
-			self.showMinimized()
-			e.ignore()
+	##if 'qshot-dev' in __file__:
+	##	def closeEvent(self, e):
+	##		self.showMinimized()
+	##		e.ignore()
 
 	def keyPressEvent(self, event):
 		if event.key() == Qt.Key_Escape:
