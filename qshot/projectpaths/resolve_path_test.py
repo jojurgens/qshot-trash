@@ -153,8 +153,8 @@ def test_resolve2_split_sequence():
 	       == ['//server/feature/sabeltann/footage/q001.0', 'shots/render']
 
 	# output dir
-	assert r2.split_sequence('N:\sabeltann\output\render\q005.0\shots\q005.0_s001.0') \
-	       == ['N:/sabeltann/footage/q001.0', 'anim']
+	assert r2.split_sequence(r'N:\sabeltann\output\render\q005.0\shots\q005.0_s001.0') \
+	       == ['N:/sabeltann/output/render/q005.0', 'shots/q005.0_s001.0']
 
 def test_resolve2_shotname():
 	assert r2.shot('N:/prj/footage/q001/s001') == 's001'

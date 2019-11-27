@@ -7,30 +7,38 @@ import doctest
 from qshot.lib.qpath.imseq_fast import *
 import qshot.lib.qpath.imseq_fast as imq
 from qshot.lib.helpers import assert_raises
+from  qshot.lib.qpath._scandir.scandir import GenericDirEntry
+
+class FakeFastWalkHack(object):
+	def __init__(self, path):
+		self.path = path
 
 class Test_Functions(unittest.TestCase):
 	def test_padding(self):
-		assert imq.padding(['a01','a02','a03'])       == 2
-		assert imq.padding(['a001','a002','a003'])    == 3
-		assert imq.padding(['a1','a10','a100'], errors='ignore')  == -1
+		entr = scandir_dir_entries
+		assert imq.padding(entr('a01','a02','a03'))       == 2
+		assert imq.padding(entr('a001','a002','a003'))    == 3
+		assert imq.padding(entr('a1','a10','a100'), errors='ignore')  == -1
 		try:
-			imq.padding(['a1','a10','a100'], errors='strict')
+			imq.padding(entr('a1','a10','a100'), errors='strict')
 			raise Exception('ShouldaRaised')
 		except ValueError:
 			padding
-		assert imq.padding(['a0001','a0010','a0100']) == 4
+		assert imq.padding(entr('a0001','a0010','a0100')) == 4
 
-		assert imq.padding(['a01','a02','a03'], '#')       == '##'
-		assert imq.padding(['a001','a002','a003'], '#')    == '###'
-		#assert imq.padding(['a1','a10','a100'], '#')       == -1
-		assert imq.padding(['a0001','a0010','a0100'], '#') == '####'
+		assert imq.padding(entr('a01','a02','a03'),       '#')       == '##'
+		assert imq.padding(entr('a001','a002','a003'),    '#')    == '###'
+		#asert imq.padding(entr('a1','a10','a100'),       '#')       == -1
+		assert imq.padding(entr('a0001','a0010','a0100'), '#') == '####'
 
-		assert imq.padding(['a01','a02','a03'], '%')       == '%02d'
-		assert imq.padding(['a001','a002','a003'], '%')    == '%03d'
-		#assert imq.padding(['a1','a10','a100'], '%')       is -1
-		assert imq.padding(['a0001','a0010','a0100'], '%') == '%04d'
+		assert imq.padding(entr('a01','a02','a03'),    '%')       == '%02d'
+		assert imq.padding(entr('a001','a002','a003'), '%')    == '%03d'
+		#assertimq.padding(entr('a1','a10','a100'),    '%')       is -1
+		assert imq.padding(entr('a0001','a0010','a0100'), '%') == '%04d'
 
 	def test_extract_frameranges(self):
+		##frames = map(FakeFastWalkHack,
+		##             ['/movie/frame.%04d.exr'%i for i in (1,2,3,6,7,10,11,12)])
 		frames = ['/movie/frame.%04d.exr'%i for i in (1,2,3,6,7,10,11,12)]
 		frameranges = imq.extract_frameranges(frames)
 		for what, expect in {'existing': [1, 2, 3, 6, 7, 10, 11, 12],
@@ -131,6 +139,13 @@ class Test_Docs(unittest.TestCase):
 		doctest.testmod(imq, raise_on_error=False)
 
 
+def scandir_dir_entries(*files):
+	if len(files)==1 and isinstance(files[0], (list, tuple)):
+		files = files[0]
+	entries = []
+	for f in files:
+		entries.append(GenericDirEntry(f, os.path.basename(f)))
+	return entries
 def run():
 	def _run_test(cls):
 		suite = unittest.TestLoader().loadTestsFromTestCase(cls)

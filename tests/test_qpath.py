@@ -28,6 +28,9 @@ testfiles = Path.gettempdir()
 ##	else:
 ##		raise AssertionError("function didn't raise %s" % exception.__name__)
 
+##class test_BackSlash(unittest.TestCase):
+##	def test_constructor(self):
+
 class test_PathStr(unittest.TestCase):
 
 	def test_class_new(self):
@@ -304,7 +307,8 @@ class test_PathStr(unittest.TestCase):
 		assert pw.splitpath() == (u'S:/scripts/jjScripts_beta/qbrain', u'suppa.txt')
 
 	def test_backslash(self):
-		print('disabled test_backslash')
+		print('disabled test_backslash')                                        
+                                        
 		assert Path('xyz') == 'xyz'
 		assert Path('x','y','z') == 'x/y/z'
 		assert Path('x','y','z', backslash=True) == r'x\y\z'
@@ -314,7 +318,15 @@ class test_PathStr(unittest.TestCase):
 		assert Path('x','y','z') == 'x/y/z'
 
 		# hmmm, why is it acting like this
-		assert Path('x:','y','z') == 'x:y/z'
+		assert Path('x:','y','z') == 'x:y/z'		
+		assert Path('x:/','y','z') == 'x:/y/z'
+		assert Path('x:\\','y','z') == 'x:\\y\\z' 
+                                                                              
+		assert Path('x:\\y','z') == 'x:/y/z'
+		assert Path('x:\\y','z') == 'x:\\y\\z' # you idiot
+		assert Path('x:\\y','z') == 'x:\\y\\z' 
+		assert Path('x:\\y','z') == 'x:\\y\\z'
+
 		assert Path('x:/y/z').bslash == r'x:\y\z'
 		assert Path(r'x:\y\z') == r'x:\y\z'
 		assert Path(r'x:\y\z').fslash == r'x:\y\z'
@@ -371,8 +383,7 @@ class test_PathStr(unittest.TestCase):
 		assert Path().fnmatch('.py', pth='abc.py')
 		assert not Path().fnmatch('.py', case=True, pth='abc.PY')
 
-
-
+	
 class _test_CreateDelete_FilesFolders(unittest.TestCase):
 	def test_tempdir(self):
 		tmpdir = Path().tempdir()
