@@ -111,6 +111,10 @@ class PathStr(_base):
 	is a backslash, or when passed a unc path (eg ``\\server\myFolder`).
 	"""
 	BACKSLASH = False
+	bs_preserve = None
+	bs_convert  = None
+	bs_force    = None
+	bs_smart    = None
 
 	def __new__(class_, *args, **kwargs):
 		backslash = kwargs.pop("backslash", None)
@@ -125,11 +129,11 @@ class PathStr(_base):
 
 		args = [x for x in args if x]
 		for i, arg in enumerate(args):
-			if (i > 0 and isinstance(arg, basestring)
-			    and (arg.startswith('\\') or arg.startswith('/'))):
-				# os.path behaviour on Windows is stupid
-				warn(("qpath: '%s' starts with slash. This is interpreted "
-				      "incorrectly on Windows") % arg)
+			##if (i > 0 and isinstance(arg, basestring)
+			##    and (arg.startswith('\\') or arg.startswith('/'))):
+			##	# os.path behaviour on Windows is stupid
+			##	warn(("qpath: '%s' starts with slash. This is interpreted "
+			##	      "incorrectly on Windows") % arg)
 
 			if arg is None:
 				# normally raises an error, but converting this to '' has no side
@@ -870,6 +874,9 @@ class PathStr(_base):
 		second = [s for s in second.split('/') if s]
 
 		return first == second
+
+	def exactly(self, other):
+		return unicode(self) == unicode(other)
 
 	def contains(self, other):
 		"""Checks if ``other`` is part of ``self``, Disregards back/forward slash and case: ::
