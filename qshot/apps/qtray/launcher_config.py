@@ -5,6 +5,8 @@ _STUDIO = False
 
 STUDIO_SCRIPTDIR = r'S:\pipeline\qscripts\studio\studio-1.0'
 STUDIO_DEV_SCRIPTDIR = r'S:\pipeline\qscripts\studio\studio-dev'
+if os.getenv('USERNAME').lower() in ('jo', 'raymond', 'martin', 'randi', 'frode'):
+	STUDIO_DEV_SCRIPTDIR = r'S:\pipeline\qscripts\studio\studio-alpha'
 
 try:
 	import qshot
