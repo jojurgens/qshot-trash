@@ -94,7 +94,8 @@ class TestBackSlashes(unittest.TestCase):
 		    [('a',  '\\b'),      Path2.bs_smart,        r'\b'   ,   r'a\b'    ],                                                       
 		    [('a:\\', '/b'),     Path2.bs_smart,        r'a:\b'  ,   r'a:\b'   ],                                                        
 		    [('a',  'b', '/c'),  Path2.bs_smart,        r'/c' ,   r'a/b/c'  ],                                                         
-		    [('a:',  'b', '/c'), Path2.bs_smart,        r'a:/c',   r'a:/b/c' ],                                                          
+		    [('a:',  'b', '/c'), Path2.bs_smart,        r'a:/c',   r'a:/b/c' ],                                                        
+		    [(r'\\server\\foo\\\\\\bart\\',), Path2.bs_convert, r'\\server\\foo\\\\\\bart\\',  '//server/foo/bart/' ],                                                         
 		    ]
 	
 	def test_Path1_starting_args_with_slash(self):
@@ -107,7 +108,7 @@ class TestBackSlashes(unittest.TestCase):
 		entries = self._starting_args_with_slash()
 		self._do_test(entries, 2)
 		if self.wrongness:
-			raise AssertionError('%i errors in %i attempts' % (len(self.wrongness), i+1))
+			raise AssertionError('%i errors in %i attempts' % (len(self.wrongness), len(entries)))
 			
 			
 	def test_slash_in_wrong_place(self):
@@ -142,7 +143,10 @@ class TestBackSlashes(unittest.TestCase):
 		entries = self._slash_in_wrong_place()
 		self._do_test(entries, 2)
 		if self.wrongness:
-			raise AssertionError('%i errors in %i attempts' % (len(self.wrongness), len(entries)))		
+			raise AssertionError('%i errors in %i attempts' % (len(self.wrongness), len(entries)))	
+		
+def run():
+	run_test(TestBackSlashes)
 
 if __name__=='__main__':
 	unittest.main(verbosity=2)

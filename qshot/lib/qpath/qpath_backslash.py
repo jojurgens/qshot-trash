@@ -71,6 +71,14 @@ FILETYPES_3D = ('mb ma xgen spp sbs sbsar ztl abc vdb osl hip geo bgeo bgeo.sc'
 _AUTO_ADD_SLASH_TO_DRIVELETTER_PATH = False
 _IGNORE_SLASH_IN_COMPARISIONS = False
 
+class OPTIONS:
+	join_auto_add_slash_to_driveletters = True
+    #ignore_slash_in_comparisions = False
+	equal_ignore_case = True
+	equal_ignore_slash = True
+	fix_args_starting_with_slash = True
+	args_starting_with_slash = 'fix'
+
 class PathWalkWarning(Warning):
 	pass
 
@@ -95,21 +103,6 @@ def _handleException(exc, mode, warningObject):
 class _backslash_option(str):
 	def __new__(cls, text):
 		return str.__new__(cls, text)
-
-class Backslash:
-	#_keys =
-	preserve = _backslash_option('preserve')
-	convert  = _backslash_option('convert')
-	force    = _backslash_option('force')
-	smart    = _backslash_option('smart')
-	default  = convert
-	_values = {
-	    preserve: preserve,
-	    convert:  convert,
-	    force:    force,
-	    smart:    smart,
-	    default:  default
-	}
 
 
 class PathStr(_base):
@@ -184,58 +177,26 @@ class PathStr(_base):
 
 	"""
 
-	BACKSLASH_REFACTOR = 'qshot-dev' in __file__
-	BACKSLASH_POLICY = Backslash.default
-
-	# trying out different ways here...
-	PRESERVE_BACKSLASH = _backslash_option('preserve')
-	CONVERT_BACKSLASH  = _backslash_option('convert')
-	FORCE_BACKSLASH    = _backslash_option('force')
-	SMART_BACKSLASH    = _backslash_option('smart')
-
-	BACKSLASH_PRESERVE = _backslash_option('preserve')
-	BACKSLASH_CONVERT = _backslash_option('convert')
-	BACKSLASH_FORCE   = _backslash_option('force')
-	BACKSLASH_SMART   = _backslash_option('smart')
-
 	bs_preserve = _backslash_option('preserve')
 	bs_convert = _backslash_option('convert')
 	bs_force   = _backslash_option('force')
 	bs_smart   = _backslash_option('smart')
 
-	_shitboing_balooba = (PRESERVE_BACKSLASH, CONVERT_BACKSLASH, FORCE_BACKSLASH, SMART_BACKSLASH,
-	                      BACKSLASH_PRESERVE, BACKSLASH_CONVERT, BACKSLASH_FORCE, BACKSLASH_SMART,
-	                      bs_preserve, bs_convert, bs_force, bs_smart)
-
-
-	class backslash_policy:
-		preserve = _backslash_option('preserve')
-		convert  = _backslash_option('convert')
-		force    = _backslash_option('force')
-		smart    = _backslash_option('smart')
-		default  = convert
-		_values = {
-			preserve: preserve,
-			convert:  convert,
-			force:    force,
-			smart:    smart,
-			default:  default
-		}
+	options = OPTIONS
+	OPTIONS.backslash_policy = bs_convert
 
 	def __new__(cls, *args, **kwargs):
 		# Figure out backslash policy. This may be passed when instancing Path;
 		# otherwise, we'll use the default
 		if not args:
 			backslash = kwargs.pop('backslash',
-			                       kwargs.pop('_backslash', cls.BACKSLASH_POLICY))
-		elif (any([args[-1] is x for x in Backslash._values])
-		      or any([args[-1] is x for x in cls.backslash_policy._values])
-		      or any([args[-1] is x for x in cls._shitboing_balooba])):
+			                       kwargs.pop('_backslash', cls.options.backslash_policy))
+		elif any([args[-1] in [cls.bs_preserve, cls.bs_convert, cls.bs_force, cls.bs_smart]]):
 			backslash = args[-1]
 			args = list(args[:-1])
 		else:
 			backslash = kwargs.pop('backslash',
-			                       kwargs.pop('_backslash', cls.BACKSLASH_POLICY))
+			                       kwargs.pop('_backslash', cls.options.backslash_policy))
 			if backslash is True:
 				backslash = cls.bs_force
 			elif backslash is False:
@@ -250,14 +211,17 @@ class PathStr(_base):
 		for i, arg in enumerate(args):
 			if (i > 0 and isinstance(arg, basestring)
 			    and (arg.startswith('\\') or arg.startswith('/'))):
-				##msg = ("Argument to Path '%s' starts with slash. "
-				##       "This is interpreted incorrectly on Windows") % arg
-				### os.path behaviour on Windows is stupid
-				##if cls.BACKSLASH_REFACTOR:
-				##	raise Exception(msg)
-				##else:
-				##	warn(msg)
-				args[i] = args[i][1:]
+				#if cls.options.args_starting_with_slash:
+				policy = cls.options.args_starting_with_slash
+				msg = ("Argument to Path '%s' starts with slash") % arg
+				if policy=='raise':
+					raise ValueError(msg)
+				elif policy=='warn':
+					warn(msg)
+				else:
+					# todo - maybe have a way of using default os.path functionality,
+					# which is different on Windows and Linux. Too much hassle at this point.
+					args[i] = args[i][1:]
 
 			if arg is None:
 				# normally raises an error, but converting this to '' has no side
@@ -286,172 +250,86 @@ class PathStr(_base):
 			return _base.__new__(cls, '')
 		#-----------------------------------------------------------------------
 
-		if cls.BACKSLASH_REFACTOR:
-			"""
-			# Todo: Speedtest this
-			if len(args)==1:
-				newpath = args[0]
-			else:
-				newpath = os_path.join(*args)
-			"""
-			#joined_path = ntpath.join(*args)
-			## If paths is something like C:foo/bar, without the first slash,
-			## auto add it.
-			#if joined_path[1]==':' and joined_path[2] not in ['/', '\\']:
-			#	joined_path = joined_path[0] + ':/' + joined_path[2:]
-
-			if backslash==cls.bs_smart:
-				if any(['\\' in x for x in initial_args]):
-					joined_path = ntpath.join(*args)
-					normed_path = ntpath.normpath(joined_path)
-				else:
-					joined_path = '/'.join(args).replace('\\', '/')  # posixpath.join() is lame
-					normed_path = posixpath.normpath(joined_path)
-
-			elif backslash==cls.bs_preserve:
-				if len(args) == 1:
-					joined_path = args[0]
-				else:
-					join_wo_slash = ''.join(initial_args)
-					if '/' in join_wo_slash and '\\' in join_wo_slash:
-						# We can't be sure whether to join with / or \, so disallow this
-						raise ValueError("Cannot join path when backslash policy is 'preserve' and path contains both forward- and backslashes")
-					elif '/' in join_wo_slash:
-						joined_path = '/'.join(args)
-					elif '\\' in join_wo_slash:
-						joined_path = '\\'.join(args)
-					else:
-						joined_path = os.sep.join(args)
-
-				# Use posix normpath. This will preserve any backslashes
-				normed_path = posixpath.normpath(joined_path)
-
-				# But do get rid of double backslashes (except at beginning of unc path)
-				if normed_path.startswith('\\\\'):
-					normed_path = '\\\\' + normed_path[2:].replace('\\\\', '\\')
-
-			elif backslash==cls.bs_convert:
-				# Force forward slashes. posixpath.normpath() does NOT actually
-				# convert backslashes to forward - because people always use
-				# backslashes in their Linux file names
-				joined_path = '/'.join(args).replace('\\', '/')
-				normed_path = posixpath.normpath(joined_path)
-
-			elif backslash==cls.bs_force:
-				# Force backslashes
-				if len(args[0])==2 and args[0][1]==':':
-					args[0] += '/' # Python can go to Hell
+		if backslash==cls.bs_smart:
+			if any(['\\' in x for x in initial_args]):
 				joined_path = ntpath.join(*args)
 				normed_path = ntpath.normpath(joined_path)
-
 			else:
-				raise Exception('I hate backslashes')
+				joined_path = '/'.join(args).replace('\\', '/')  # posixpath.join() is lame
+				normed_path = posixpath.normpath(joined_path)
 
-			# Restore trailing slash after normpath if the original path had one
-			try:
-				if initial_args[-1][-1] in ('\\','/')\
-					   and normed_path[-1] not in ('\\','/'):
-					if backslash:
-						normed_path += '\\'
-					else:
-						normed_path += '/'
-			except:
-				# maybe last arg isn't a string
-				pass
+		elif backslash==cls.bs_preserve:
+			if len(args) == 1:
+				joined_path = args[0]
+			else:
+				join_wo_slash = ''.join(initial_args)
+				if '/' in join_wo_slash and '\\' in join_wo_slash:
+					# We can't be sure whether to join with / or \, so disallow this
+					raise ValueError("Cannot join path when backslash policy is 'preserve' and path contains both forward- and backslashes")
+				elif '/' in join_wo_slash:
+					joined_path = '/'.join(args)
+				elif '\\' in join_wo_slash:
+					joined_path = '\\'.join(args)
+				else:
+					joined_path = os.sep.join(args)
 
-			return _base.__new__(cls, normed_path)
-		# ----------------------------------------------------------------------
+			# Use posix normpath. This will preserve any backslashes
+			normed_path = posixpath.normpath(joined_path)
 
-		# Old, dirty version
+			# But do get rid of double backslashes (except at beginning of unc path)
+			if normed_path.startswith('\\\\'):
+				normed_path = '\\\\' + normed_path[2:].replace('\\\\', '\\')
 
-		# backslashes - the worst idea in computer history (next to case sensitivity, but that's just my opinion)
-		if backslash is None and cls.BACKSLASH is False:
-			# if any part of the original path contains backslashes
-			if any(['\\' in x for x in args]):
-				backslash = True
-			# force backslashes on unc paths
-			if newpath.startswith('//') and os.name=='nt':
-				backslash = True
+		elif backslash==cls.bs_convert:
+			# Force forward slashes. posixpath.normpath() does NOT actually
+			# convert backslashes to forward - because people always use
+			# backslashes in their Linux file names
+			joined_path = '/'.join(args).replace('\\', '/')
+			normed_path = posixpath.normpath(joined_path)
 
-		if backslash or cls.BACKSLASH:
-			newpath = newpath.replace('/','\\')
-			separator = '\\'
+		elif backslash==cls.bs_force:
+			# Force backslashes
+			if len(args[0])==2 and args[0][1]==':':
+				args[0] += '/' # Python can go to Hell
+			joined_path = ntpath.join(*args)
+			normed_path = ntpath.normpath(joined_path)
+
 		else:
-			separator ='/'
-			newpath = newpath.replace('\\','/')
-		"""
-		# simple normalize: Just get rid of double slashes
-		# skip first two slashes in case of unc paths
-		# this won;t work w THREE slashes
-		if newpath[:2] in ('//','\\\\'):
-			first, second = newpath[:2], newpath[2:]
-			if backslash:
-				while '\\\\'in second:
-					second
+			raise Exception('I hate backslashes')
 
-		if backslash and newpath[:2] == '\\\\':
-			newpath = newpath[:2] + newpath[2:].replace('\\\\','\\')
-		elif not backslash and newpath[:2] == '//':
-			newpath = newpath[:2] + newpath[2:].replace('//','/')
-		else:
-		"""
 		# Restore trailing slash after normpath if the original path had one
 		try:
 			if initial_args[-1][-1] in ('\\','/')\
-		           and newpath[-1] not in ('\\','/'):
-				if backslash:
-					newpath += '\\'
+		           and normed_path[-1] not in ('\\','/'):
+				if backslash==cls.bs_preserve:
+					normed_path += initial_args[-1][-1]
+				elif backslash==cls.bs_smart:
+					sep = '\\' if '\\' in normed_path else '/'
+					normed_path += sep
+				elif backslash==cls.bs_force:
+					normed_path += '\\'
 				else:
-					newpath += '/'
+					normed_path += '/'
 		except:
 			# maybe last arg isn't a string
 			pass
 
-		return _base.__new__(cls, newpath)
-
-	##@classmethod
-	##def _backslash_2019_refactor(class_, args, backslash, initial_args):
-	##	# normalize path - Todo: Speedtest this
-	##	newpath = os_path.normpath(os_path.join(*args))
-    ##
-	##	# oh fuck this, if backslash is True, then we'll use backslash. End of story
-    ##
-	##	if backslash and '\\' in newpath:
-	##		newpath = newpath.replace('/','\\')
-	##		# If backslash is true, we will use if any part of the original path contains backslashes
-	##		if any(['\\' in x for x in args]):
-	##			backslash = True
-	##		# force backslashes on unc paths
-	##		if newpath.startswith('//') and os.name=='nt':
-	##			backslash = True
-    ##
-	##	if backslash:
-	##		newpath = newpath.replace('/','\\')
-	##		separator = '\\'
-	##	else:
-	##		newpath = newpath.replace('\\','/')
-	##		separator ='/'
-    ##
-	##	# Restore trailing slash after normpath if the original path had one
-	##	if initial_args[-1][-1] in ('\\','/')\
-	##           and newpath[-1] not in ('\\','/'):
-	##		newpath += separator
-	##	return newpath
+		return _base.__new__(cls, normed_path)
 
 	def __init__(self, *args, **kwargs):
 		#if any([args[-1] is x for x in Backslash._values]):
 		#	self._backslash = args[-1]
 		#	args = list(args[:-1])
 		#else:
-		bs = kwargs.pop('backslash', kwargs.pop('_backslash', self.BACKSLASH_POLICY))
+		bs = kwargs.pop('backslash', kwargs.pop('_backslash', self.options.backslash_policy))
 		if bs is True:
 			bs = 'force'
 		elif bs is False:
 			bs = 'convert'
 		elif bs is None:
-			bs = self.BACKSLASH_POLICY
+			bs = self.options.backslash_policy
 
-		self._backslash = Backslash._values[bs]
+		self._backslash = str(bs)
 
 		if args and str(type(args[0])) == "<type 'scandir.DirEntry'>":
 			self._scandir = args[0]
@@ -474,7 +352,7 @@ class PathStr(_base):
 		p = map(_base, p)
 
 		#Auto-add : in drive letter paths. Too much magic, maybe...
-		if _AUTO_ADD_SLASH_TO_DRIVELETTER_PATH:
+		if class_.options.equal_ignore_case:
 			if (':' in a and ('/' not in a and '\\' not in a)
 			    and not p[0][0] in '/\\'):# drivletter:/
 				a  = a + '\\'
@@ -484,8 +362,15 @@ class PathStr(_base):
 		for b in p:
 			if isabs(b):
 				if not a=='.':
-					raise ValueError('Cannot join path with an absolute path')
-				path = b
+					policy = class_.options.args_starting_with_slash
+					msg = 'Cannot join path with an absolute path'
+					msg = ("Argument to Path.join() '%s' starts with slash") % b
+					if policy=='raise':
+						raise ValueError(msg)
+					elif policy=='warn':
+						warn(policy)
+					path = path + '/' + b
+				#path = b default behaviour
 			elif path == '' or path[-1:] in '/\\:':
 				path = path + b
 			else:
@@ -884,7 +769,7 @@ class PathStr(_base):
 			components.append(loc)
 		components.reverse()
 		components.insert(0, root)
-		return [self.__class__(x, ) for x in components]
+		return [self.__class__(x, self._backslash) for x in components]
 
 	def __ancestor(self, n):
 		p = self
@@ -1125,8 +1010,6 @@ class PathStr(_base):
 		'''Just a helper for easier IDE navigation, sorry/'''
 		pass
 
-	_equal_ignore_case = True
-	_equal_ignore_slash = True
 	def equal(self, other, ignore_slash=None, ignore_case=None):
 		'''Compares two path strings and returns True if they point to the same file/dir.
 
@@ -1138,10 +1021,10 @@ class PathStr(_base):
 		first = unicode(self)
 		second = unicode(other)
 
-		if ignore_case or (ignore_case is None and self._equal_ignore_case):
+		if ignore_case or (ignore_case is None and self.options.equal_ignore_case):
 			first, second = first.lower(), second.lower()
 
-		if ignore_slash or (ignore_slash is None and self._equal_ignore_slash):
+		if ignore_slash or (ignore_slash is None and self.options.equal_ignore_slash):
 			first = os.path.normpath(first).replace('\\','/')
 			second = os.path.normpath(second).replace('\\','/')
 			first = [f for f in first.split('/') if f]
@@ -3486,7 +3369,7 @@ if __name__=='__main__':
 		    ['\\foo', 'bar'],
 		    ['//foo', '//bar']):
 		print('\n%s\n%s\n%s' % (p, _posix_join(*p), _nt_join(*p)))
-	bs = Backslash
+
 	a, b = Path('C:', 'foo', 'bar'), Path(u'C:\\foo\\bar')
 	a, b = Path('C:/foo/bar'), Path(u'C:\\foo\\bar')
 	assert a == b

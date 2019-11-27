@@ -339,8 +339,6 @@ class test_PathStr(unittest.TestCase):
 		assert not Path('C:/a\\bc').equal('C:/a/b//c')
 
 	def test_append_date(self):
-		#Path.append_date
-		#raises(OSError, lambda: Path('hello.txt').append_date(n))
 		import datetime
 		dateString = datetime.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
 
@@ -354,10 +352,9 @@ class test_PathStr(unittest.TestCase):
 		assert dateString2, Path('hello.txt').append_date(now=True, format=formatting)
 
 	def test_abspath(self):
-		return
 		assert Path().abspath() == Path(__file__).parent
 		up = Path(__file__).up(3)
-		up.chdir()
+		os.chdir(up)
 		assert Path().abspath() == up
 
 	def test_fnmatch(self):
@@ -562,9 +559,7 @@ class test_Path(unittest.TestCase):
 		zipf.remove()
 
 	def test_age(self):
-		print('test_age disabled')
 		global TEST_FILES
-		#return
 		if not os.name == 'nt':
 			return False
 		tmp_1 = Path().tempfile()

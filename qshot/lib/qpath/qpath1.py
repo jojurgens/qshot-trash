@@ -171,6 +171,7 @@ class PathStr(_base):
 
 		return _base.__new__(class_, newpath)
 
+	_backslash = None # hack
 	def __init__(self, *args, **kwargs):
 		self._backslash = kwargs.pop('backslash', None)
 		if args and str(type(args[0])) == "<type 'scandir.DirEntry'>":

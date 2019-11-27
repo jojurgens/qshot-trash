@@ -1,4 +1,5 @@
-_BACKSLASH_REFACTOR = False
+import os
+_BACKSLASH_REFACTOR = os.getenv('BACKSLASH_REFACTOR', False)
 #_BACKSLASH_REFACTOR = 'qshot-dev' in __file__
 
 if _BACKSLASH_REFACTOR:
