@@ -222,7 +222,7 @@ def ap2_default_files(parent_dir, step, assetname,
 	"""
 	parent_dir = Path(parent_dir).normpath().fslash
 	if not parent_dir.endswith('/'+step):
-		parent_dir = parent_dir+'/'+step
+		parent_dir = parent_dir / step
 	if safe:
 		assetname = h.str_safe(assetname)
 	if step in ('design', 'texture', 'sculpt'):

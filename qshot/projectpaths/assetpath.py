@@ -715,7 +715,7 @@ def _test_all_paths():
 	ass_knutsen = {'code': u'knutsen', 'type': 'Asset', 'id': 3940, 'path_root': '', 'path_ref': ''}
 
 	knutsen_all_paths = get_all(prj_knutsen, ass_knutsen, flatten=True, qshot_gui_hack=True)
-	assert knutsen_all_paths == [
+	expect = [
 	    AssetModel(u'R:/feature/knutsen/asset/asset/knutsen/setdress'),
 	    Folder(u'R:/feature/knutsen/asset/asset/knutsen/setdress/dev'),
 	    AssetModel(u'R:/feature/knutsen/asset/asset/knutsen/model'),
@@ -743,6 +743,17 @@ def _test_all_paths():
 	    AssetPath(u'R:/feature/knutsen/asset/asset/knutsen'),
 	    MayaScene(u'R:/feature/knutsen/asset/asset/knutsen/knutsen.mb'),
 	    MayaScene(u'R:/feature/knutsen/asset/asset/knutsen/sim/dev/knutsen_sim.ma')]
+
+	fails = []
+	for i, exp in enumerate(knutsen_all_paths):
+		if knutsen_all_paths[i] != expect[i]:
+			print '\nError: %i' % i
+			print 'Expected: %s' % expect[i]
+			print '     Got: %s' % knutsen_all_paths[i]
+			fails.append(i)
+	if fails:
+		raise Exception('%i of %i had wrongness' % (len(fails), len(expect)))
+
 
 def _test_assetdir():
 	prj_knutsen = {'code': u'knutsen', 'type': 'Project', 'id': 408}
@@ -776,7 +787,7 @@ def _test_assetpath(print_=False):
 	model_DEV = ass.model.dev
 	model_MB  = ass.model.public
 	model_MA  = ass.model.master
-
+	MayaScene('anus', 'anus.mb')
 	DEMO = {
 		'asset':                 ass,
 		'asset.default_files':   ass.default_files(),
@@ -933,10 +944,10 @@ def _test_assetpath(print_=False):
 	}
 	fails = []
 	for k in sorted(expect.keys()):
-		want = expect[k]
-		got = DEMO[k]
-		if want != got:
-			print 'Mismatch on', k
+		if expect[k] != DEMO[k]:
+			print '\nError:%s' % k
+			print 'Expected: %s' % expect[k]
+			print '     Got: %s' % DEMO[k]
 			fails.append(k)
 	if fails:
 		raise Exception('%i of %i had wrongness' % (len(fails), len(expect)))

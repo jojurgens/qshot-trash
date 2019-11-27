@@ -24,7 +24,7 @@ from _qshot_bootstrap import (__version__, __doc_version__, __previous_version__
 from sql.database import DatabaseConfig
 database_config = DatabaseConfig()
 
-from qshot.lib.qpath import Path, PathStr
+from qshot.lib.qpath import Path, PathStr, Path1, Path2
 import qshot.startup as _startup
 from qshot.startup import (LoggedInUser, get_environment,
                            USERNAME, HOSTNAME, EXECUTABLE,

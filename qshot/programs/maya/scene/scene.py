@@ -127,7 +127,8 @@ class MayaScene(Path):
 		if not args:
 			# use currently open file if no path given
 			if 'maya' in sys.executable:
-				args = [sceneName().str]
+				args = [sceneName()]
+		args = map(unicode, args)
 		return Path.__new__(class_, *args)
 
 	def __init__(self, *args, **kwargs):
@@ -140,8 +141,7 @@ class MayaScene(Path):
 		self._step = kwargs.get('step') and kwargs.pop('step') or None
 		self._status = kwargs.get('status') and kwargs.pop('step') or None
 
-		self.__dict__.update(kwargs)
-		pass
+		super(MayaScene, self).__init__(*args, **kwargs)
 
 	def sceneName(self):
 		return sceneName()
