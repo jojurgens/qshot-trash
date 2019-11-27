@@ -36,6 +36,11 @@ def launch_qshot_debug():
 	bat.write(r'c:\python27\python.exe "C:\qvisten_pipeline\qshot_testing\qshot-3\qshot_debug.py"')
 	bat.startfile()
 
+def _get_existing_path_hack(*files):
+	for f in files:
+		if os.path.exists(f):
+			return f
+
 
 PROGRAMS = {
     'nuke_versions': ['Nuke 9', 'NukeX 9', 'NukeX 9 Assist',
@@ -176,7 +181,8 @@ PROGRAMS = {
 
     'qshot2': {
         'Qshot':        [qicons.film.clapper_blue,
-                        r'C:\qvisten_pipeline\qshot\qshot_main.pyw'],# % qshot.ROOT_PACKAGE],
+                        _get_existing_path_hack(r'C:\qvisten_pipeline\qshot\qshot2\qshot_main.pyw',
+                                                r'C:\qvisten_pipeline\qshot\qshot_main.pyw')],
         #'Qshot Debug':  [qicons.icons.command_prompt_16,
         #                 launch_qshot_debug],
         #'Qshot Dev':    [qicons.icons.firebug_16,
@@ -186,7 +192,8 @@ PROGRAMS = {
 
     'qshot3': {
         'Qshot':        [qicons.film.clapper_blue,
-                           r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot_main.pyw"],
+                        _get_existing_path_hack(r'C:\qvisten_pipeline\qshot\qshot\qshot_main.pyw',
+                                                r'C:\qvisten_pipeline\qshot_testing\qshot-3\qshot_main.pyw')],
 ##                        r'C:\qvisten_pipeline\qshot\qshot_main.pyw' % qshot.ROOT_PACKAGE],
         'Qshot Debug':  [qicons.icons.command_prompt_16,
                          launch_qshot_debug],

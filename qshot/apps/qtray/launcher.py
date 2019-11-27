@@ -35,7 +35,7 @@ LOG = loggers.getLogger('qshot.qtray.launcher')
 
 POPUPWIDGET = (__name__!='__main__'
                and not getattr(__main__, 'CX_FREEZE', False))
-##POPUP_MAXIMUM_WINDOW_WIDTH = 260
+POPUP_MAXIMUM_WINDOW_WIDTH = 273
 POPUP_MAXIMUM_WINDOW_HEIGHT = 590
 
 QSETTINGS_ID = ('qscripts', 'FuckeBalje277')
@@ -62,7 +62,7 @@ class QLaunch(_base):
 
 	def __init__(self, parent=None, standalone=POPUPWIDGET,
 	             solan=True, moveStuffLala=True, cx_freeze=False, trayWidget=None):
-		super(QLaunch, self).__init__(parent)
+		super(QLaunch, self).__init__(parent or 'NO PARENT')
 		LOG.info('')
 		self.layout().setMargin(0)
 		self.DICT = self.__dict__
@@ -460,8 +460,8 @@ class QLaunch(_base):
 			self.move(desktopWidth - w - [25, 1][POPUPWIDGET],
 				      desktopHeight - h - [50, -75][POPUPWIDGET])
 			if POPUPWIDGET:
-				#self.setMinimumWidth(POPUP_MAXIMUM_WINDOW_WIDTH)
-				#self.setMaximumWidth(POPUP_MAXIMUM_WINDOW_WIDTH)
+				self.setMinimumWidth(POPUP_MAXIMUM_WINDOW_WIDTH)
+				self.setMaximumWidth(POPUP_MAXIMUM_WINDOW_WIDTH)
 				self.setMinimumHeight(POPUP_MAXIMUM_WINDOW_HEIGHT)
 				self.setMaximumHeight(POPUP_MAXIMUM_WINDOW_HEIGHT)
 			self._shown = True
