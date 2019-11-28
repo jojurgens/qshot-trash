@@ -35,6 +35,11 @@ import posixpath
 import ntpath
 from warnings import warn
 import pathstr as _pathstr
+if os.name=='nt':
+	try:
+		import windows as _windows
+	except ImportError:
+		_windows = None
 
 _base = unicode # linux?
 
@@ -1447,43 +1452,16 @@ class _OrendorffPath(PathStr):
 ##	except:
 ##		pass
 ##
-##	if hasattr(os, 'link'):
-##		def link(self, newpath):
-##			""" Create a hard link at 'newpath', pointing to this file. """
-##			os.link(self, newpath)
-##
-##	if hasattr(os, 'symlink'):
-##		def symlink(self, newlink):
-##			""" Create a symbolic link at 'newlink', pointing here. """
-##			os.symlink(self, newlink)
-##
-##	if hasattr(os, 'readlink'):
-##		def readlink(self):
-##			""" Return the path to which this symbolic link points.
-##
-##            The result may be an absolute or a relative path.
-##            """
-##			return self.__class__(os.readlink(self), self._backslash)
-##
-##		def readlinkabs(self):
-##			""" Return the path to which this symbolic link points.
-##
-##            The result is always an absolute path.
-##            """
-##			p = self.readlink()
-##			if p.isabs():
-##				return p
-##			else:
-##				return (self.parent / p).abspath()
-##
-##
+
+
 ##	# --- Special stuff from os
 ##
 ##	if hasattr(os, 'chroot'):
 ##		def chroot(self):
 ##			os.chroot(self)
 
-	if hasattr(os, 'startfile'): # windows only. todo: whats the linux equivalent
+	if hasattr(os, 'startfile'):
+		# windows only. TODO: whats the linux equivalent
 		def startfile(self):
 			try:
 				os.startfile(self)
@@ -3213,23 +3191,40 @@ class Path(_OrendorffPath, _FileOperations, _ReadWrite, _WalkList, _Stat):
 		'''Purposely raise an exception. Used for debugging.'''
 		raise PathMissing('Oh dear')
 
-	def __synlinks(self): pass
+	def __links(self): pass
 
-	def hard_link_to(self, other):
-		"""Create `other` as a hard link to this file."""
-		import win32file
-		win32file.CreateHardLink(other, self)
-		return self.__class__(other, self._backslash)
+	# The Linux versions of these have not been tested yet
+	def link(self, target):
+		"""Create `target` as a hard link to this file. Requires `win32file` on Windows"""
+		if os.name=='nt':
+			_windows.hardlink(self, target)
+		else:
+			os.link(self, newpath)
+		return self.__class__(target, backslash=self._backslash)
 
-	def hard_link_from(self, other):
-		"""Create this file as a hard link from other"""
-		other = file(other)
-		wrapped(
-			win32file.CreateHardLink,
-			self._normpath,
-			other._normpath
-		)
-		return self
+	if hasattr(os, 'readlink'):
+		def symlink(self, target):
+			""" Create a symbolic link at 'target', pointing here. """
+			os.symlink(self, target)
+			return self.__class__(target, backslash=self._backslash)
+
+		def readlink(self):
+			""" Return the path to which this symbolic link points.
+
+			The result may be an absolute or a relative path.
+			"""
+			return self.__class__(os.readlink(self), self._backslash)
+
+		def readlinkabs(self):
+			""" Return the path to which this symbolic link points.
+
+			The result is always an absolute path.
+			"""
+			p = self.readlink()
+			if p.isabs():
+				return p
+			else:
+				return (self.parent / p).abspath()
 
 
 class TimeFloat(float):
