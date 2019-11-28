@@ -1,26 +1,6 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 
-"""
-Qpath is an object-oriented front end to the file/directory functions
-scattered throughout several Python library modules. It's based on Jason
-Orendorff's *path.py* and *UniPath* by Mike Orr.
-
-Qpath take a more 'Everything AND the kitchen sink' approach - even more than
-Orendorff and Orr, and has stronger support for Windows. It retains the
-naming conventions used by the os.path module, but changes the behaviour of
-several standard os.path functions, so that they behave in a more logical way
-on Windows. Qpath also implements a number of functions that rely on Windows
-APIs, mostly taken from Tim Webber's thing.
-
-The API has been streamlined to focus on what the user wants
-to do rather than on the lowest-level operations; e.g., ``.mkdir()`` succeeds
-silently if the directory already exists, and ``.rmtree()`` doesn't barf if the
-target is a file or doesn't exist.  This allows the developer to write simple
-calls that "just work" rather than entire if-stanzas to handle low-level
-details he or she doesn't care about.  This makes applications more self-documenting
-and less cluttered.
-"""
 from __future__ import print_function
 
 __all__ = ['FILELIST', '_FileOperations', 'Path', 'PathMissing', 'PathStr',
@@ -93,23 +73,7 @@ def _handleException(exc, mode, warningObject):
 
 
 class PathStr(_base):
-	"""
-	Base class for constructing paths as unicode or string objects. Uses
-	``unicode`` for Windows; ``str`` for Posix. (HUH?)
 
-	Incorporates code from ``AbstractPath`` by Mike Orr, ``path`` by Jason
-	Orendorff and ``path`` by Jurgen Uerner.
-
-	http://sluggo.scrapping.cc/python/unipath/
-
-	The ``PathStr`` class only contains methods that handle paths as strings.
-	Any method that requires accessing the file system is kept outside this class
-	(with the exception of a few border line cases, like ``abspath`` and ``cwd``.)
-
-	On Windows, unless ``Path.backslash`` is ``True`` the default behaviour is
-	to use forward slashes - except when passed strings where the *first* slash
-	is a backslash, or when passed a unc path (eg ``\\server\myFolder`).
-	"""
 	BACKSLASH = False
 	bs_preserve = None
 	bs_convert  = None
@@ -154,6 +118,8 @@ class PathStr(_base):
 
 		# normalize path
 		# Todo: Speedtest this
+		if args==[]:
+			return _base.__new__(class_, '')
 		if len(args)==1:
 			newpath = args[0]
 		else:
@@ -206,6 +172,7 @@ class PathStr(_base):
 		return _base.__new__(class_, newpath)
 
 	def __init__(self, *args, **kwargs):
+		self._backslash = kwargs.pop('backslash', None)
 		if args and str(type(args[0])) == "<type 'scandir.DirEntry'>":
 			self._scandir = args[0]
 		if kwargs:
@@ -352,7 +319,7 @@ class PathStr(_base):
 		   Example: Path('/usr/lib/libpython.so').parent => Path('/usr/lib')
 		"""
 		# bug: must cast to str first in case path contains ip number
-		pth = self.__class__(os_path.dirname(unicode(self)))
+		pth = self.__class__(os_path.dirname(unicode(self)), self._backslash)
 		isinstance(pth, Path) # WingIde completion helper
 		return pth
 
@@ -400,7 +367,7 @@ class PathStr(_base):
 		'''``os.path.normcase``: Makes all characters lowercase and turns all
 		slashes into backslashes on Windows. Probably deprecate, even if it's in
 		os.path.'''
-		return self.__class__(os_path.normcase(self))
+		return self.__class__(os_path.normcase(self), self._backslash)
 
 	def normpath(self):
 		'''``os.path.normpath``: Normalize path, eliminating double slashes,
@@ -425,7 +392,7 @@ class PathStr(_base):
 	# only those that we're likely to use
 
 	def lower(self):
-		return self.__class__(self.str.lower())
+		return self.__class__(self.str.lower(), self._backslash)
 
 	def split(self, *args):
 		'''Same as str.split, but returns a Path instance. Use Path.splitstr to get a string back.'''
@@ -438,7 +405,8 @@ class PathStr(_base):
 		return _base(self).split(*args)
 
 	def splitstr(self, splat):
-		return map(self.__class__, _base(self).split(splat))
+		return [self.__class__(p, self._backslash)
+		        for p in _base(self).split(splat)]
 
 	@property
 	def fslash(self):
@@ -453,7 +421,7 @@ class PathStr(_base):
 	def replace(self, str1, str2):
 		'''Replace first string with second in path. Returns a new path object.'''
 		pth = unicode(self).replace(str1, str2)
-		return self.__class__(pth)
+		return self.__class__(pth, self._backslash)
 
 	@property
 	def url(self, backslash=False):
@@ -465,14 +433,14 @@ class PathStr(_base):
 		url = 'file:///' + self.str.replace('\\','/').replace('//','/')
 		return url.replace('////','///')
 
-	@property
-	def trail(self, backslash=False):
-		'''Make sure there's a trailing slash at the end of the path.'''
-		# todo: maintain backslash
-		if self[-1] not in ('/','\\'):
-			return self.__class__(self+'/', backslash='\\' in self)
-		else:
-			return self.__class__(self)
+	##@property
+	##def trail(self, backslash=False):
+	##	'''Make sure there's a trailing slash at the end of the path.'''
+	##	# todo: maintain backslash
+	##	if self[-1] not in ('/','\\'):
+	##		return self.__class__(self+'/', backslash='\\' in self)
+	##	else:
+	##		return self.__class__(self)
 
 	############################################################################
 
@@ -534,17 +502,17 @@ class PathStr(_base):
 		"""
 		# TODO 2015-04-12 - This is the same as os.path.split, confusing - but better if Path.split act like str.split
 		parent, child = os_path.split(self)
-		return self.__class__(parent), child
+		return self.__class__(parent, self._backslash), child
 
 	if hasattr(os_path, 'splitunc'):
 		# BROKEN?
 		def splitunc(self):
 			unc, rest = os_path.splitunc(self)
-			return self.__class__(unc), rest
+			return self.__class__(unc, self._backslash), rest
 
 		def _get_uncshare(self):
 			unc, r = os_path.splitunc(self)
-			return self.__class__(unc)
+			return self.__class__(unc, self._backslash)
 
 		uncshare = property(
 			_get_uncshare, None, None,
@@ -562,7 +530,7 @@ class PathStr(_base):
 		(a, b) == p.splitext(), then a + b == p.
 		"""
 		filename, ext = os_path.splitext(self)
-		return self.__class__(filename), ext
+		return self.__class__(filename, self._backslash), ext
 
 	# --------------------------------------------------------------------------
 	# ABSTRACTPATH
@@ -573,26 +541,27 @@ class PathStr(_base):
 		   and the remainder is the entire path.
 		"""
 		P = self.__class__
+		kw = {'backslash': self._backslash}
 		if hasattr(self.pathlib, "splitunc"):
 			root, rest = self.pathlib.splitunc(self)
 			if root:
 				if rest.startswith(self.pathlib.sep):
 					root += self.pathlib.sep
 					rest = rest[len(self.pathlib.sep):]
-				return P(root), P(rest)
+				return P(root, **kw), P(rest, **kw)
 				# @@MO: Should test altsep too.
 		root, rest = self.pathlib.splitdrive(self)
 		if root:
 			if rest.startswith(self.pathlib.sep):
 				root += self.pathlib.sep
 				rest = rest[len(self.pathlib.sep):]
-			return P(root), P(rest)
+			return P(root, **kw), P(rest, **kw)
 			# @@MO: Should test altsep too.
 		if self.startswith(self.pathlib.sep):
-			return P(self.pathlib.sep), P(rest[len(self.pathlib.sep):])
+			return P(self.pathlib.sep, **kw), P(rest[len(self.pathlib.sep):], **kw)
 		if self.pathlib.altsep and self.startswith(self.pathlib.altsep):
-			return P(self.pathlib.altsep), P(rest[len(self.pathlib.altsep):])
-		return P(""), self
+			return P(self.pathlib.altsep, **kw), P(rest[len(self.pathlib.altsep, **kw):])
+		return P("", **kw), self
 
 	def __components(self):
 		# @@MO: Had to prevent "" components from being appended.  I don't
@@ -615,7 +584,7 @@ class PathStr(_base):
 			components.append(loc)
 		components.reverse()
 		components.insert(0, root)
-		return [self.__class__(x) for x in components]
+		return [self.__class__(x, self._backslash) for x in components]
 
 	def __ancestor(self, n):
 		p = self
@@ -721,7 +690,7 @@ class PathStr(_base):
 				root += sep
 				rest = rest[1:]
 
-		return map(self.__class__, (root, rest))
+		return (self.__class__(root, self._backslash), rest)
 
 ##		# If path starts with slash and this is Windows, we don't want root to
 ##		# just be the slash.
@@ -752,7 +721,7 @@ class PathStr(_base):
         is simply (path(''), p).  This is always the case on Unix.
         """
 		drive, rel = os_path.splitdrive(self)
-		return self.__class__(drive), rel
+		return self.__class__(drive, self._backslash), rel
 
 	def splitnum(self, numstring='', join=False):
 		# todo 2015-05-20: Deal with tar.gz, ass.gz
@@ -762,8 +731,9 @@ class PathStr(_base):
 		if splat==['','','']:
 			return (splat,'')[join]
 		if join:
-			return self.__class__(splat)
-		return [self.__class__(splat[0]), splat[1], splat[2]]
+			return self.__class__(splat, self._backslash)
+		return [self.__class__(splat[0], self._backslash),
+		        splat[1], splat[2]]
 
 	splitnum.__doc__ = _pathstr.splitnum.__doc__
 
@@ -897,7 +867,7 @@ class PathStr(_base):
 		if first:
 			return self.__class__(self.parent / string + self.name)
 		name, ext = self.splitext()
-		return self.__class__(name + string + ext)
+		return self.__class__(name + string + ext, self._backslash)
 
 	def slash(self, backslash=None): # > PathStr
 		'''Return new path object with forward or backward slashes only.
@@ -1015,7 +985,7 @@ class _OrendorffPath(PathStr):
 
 	def __getattr__(self, key, value=None):
 		if key=='realpath':
-			return self.__class__(os_path.realpath(self))
+			return self.__class__(os_path.realpath(self), self._backslash)
 
 		# Lets just be nice and allow usage of some standard os_path functions.
 		if key=='dirname':
@@ -1035,10 +1005,10 @@ class _OrendorffPath(PathStr):
 	# --- Operations on path strings.
 
 	isabs = os_path.isabs
+
 	def abspath(self):
 		'''``os.path.abspath`` - Return the absolute version of a path.'''
-		return self.__class__(os_path.abspath(self))
-	absolute = abspath
+		return self.__class__(os_path.abspath(self), self._backslash)
 
 	''' DEPRECATED
 	def realpath(self):      return self.__class__(os_path.realpath(self))
@@ -1046,10 +1016,10 @@ class _OrendorffPath(PathStr):
 	def expanduser(self):
 		'''``os.path.expanduser``
 		Expand ~ and ~user constructs, eg $HOME.'''
-		return self.__class__(os_path.expanduser(self))
+		return self.__class__(os_path.expanduser(self), self._backslash)
 
 	def expandvars(self):
-		return self.__class__(os_path.expandvars(self))
+		return self.__class__(os_path.expandvars(self), self._backslash)
 
 	def expand(self):
 		""" Clean up a filename by calling expandvars(),
@@ -1071,7 +1041,8 @@ class _OrendorffPath(PathStr):
 		"""
 		import glob
 		cls = self.__class__
-		return [cls(s) for s in glob.glob(_base(self / pattern))]
+		return [cls(s, self._backslash)
+		        for s in glob.glob(_base(self / pattern))]
 
 
 	# --- Reading or writing an entire file at once.
@@ -1171,7 +1142,7 @@ class _OrendorffPath(PathStr):
 		if os_path.dirname(new): # not if new is in current working dir
 			self.mkdir(os_path.dirname(new))
 		os.rename(self, new) # todo: OS.error doesnt include dir name
-		return self.__class__(new) #jj
+		return self.__class__(new, self._backslash) #jj
 
 	def renamefile(self, new, remove_existing=False):
 		return self.rename(self.parent/new, remove_existing)
@@ -1190,7 +1161,7 @@ class _OrendorffPath(PathStr):
 		file.
 		"""
 		os.renames(self, new)
-		return self.__class__(new)
+		return self.__class__(new, self._backslash)
 
 	def move_to(self, destination_dir, mkdir=True):
 		'''Move self to given folder.
@@ -1204,14 +1175,15 @@ class _OrendorffPath(PathStr):
 		# TODO: maybe option to skip mkdir and test. Or just use rename
 		destination = destination_dir + '/' + self.name
 		if qshot.DEV:
-			destination = self.__class__(destination)
+			destination = self.__class__(destination, self._backslash)
 			if destination.name == self.name and destination.isdir():
 				raise Exception("Cannot copy a file into a folder with the same name as the file itself. Use 'Path.copy()' to do this.")
 
 		if mkdir:
-			destination_dir = self.__class__(destination_dir) # make path
+			destination_dir = self.__class__(destination_dir, self._backslash) # make path
 			destination_dir.mkdir()
-		rename = self.__class__('%s/%s' % (destination_dir, os_path.basename(self)))
+		rename = self.__class__('%s/%s' % (destination_dir, os_path.basename(self)),
+		                        self._backslash)
 		# tododo? Handle The process cannot access the file because it is being used by another process
 		# tododo? Ignore Thumbs.db errors?
 		os.rename(self, rename)
@@ -1300,7 +1272,7 @@ class _OrendorffPath(PathStr):
 ##
 ##            The result may be an absolute or a relative path.
 ##            """
-##			return self.__class__(os.readlink(self))
+##			return self.__class__(os.readlink(self), self._backslash)
 ##
 ##		def readlinkabs(self):
 ##			""" Return the path to which this symbolic link points.
@@ -1576,7 +1548,7 @@ class _FileOperations(object):
 			raise ValueError("'Must pass 'destination'")
 
 		if not isinstance(destination, self.__class__):
-			destination = self.__class__(destination) # probably don't need this
+			destination = self.__class__(destination, self._backslash) # probably don't need this
 
 		if os.path.isdir(destination):
 			raise OSError('A folder with the name %s already exist' % destination)
@@ -1601,7 +1573,8 @@ class _FileOperations(object):
 
 			elif rename:
 				# Automatically rename the new item we're copying
-				destination = self.__class__(self._copy_autoRename(destination))
+				destination = self.__class__(self._copy_autoRename(destination),
+				                             self._backslash)
 
 			else:
 				compare_age = self._copy_compare(destination)
@@ -1646,11 +1619,12 @@ class _FileOperations(object):
 			# target file already exists. rename old target file before copy
 			# operation,then delete it after copy. This is so we don't loose the target
 			# file if the copy operation fails.
-			dest_renamed = self.__class__(destination).append_date()
+			dest_renamed = self.__class__(destination, self._backslash).append_date()
 			i = 1
 			while dest_renamed.exists():
 				splat = dest_renamed.splitext()
-				dest_renamed = self.__class__('%s (%s)%s' % (splat[0], i, splat[1]))
+				dest_renamed = self.__class__('%s (%s)%s' % (splat[0], i, splat[1]),
+				                              self._backslash)
 
 			try:
 				destination.rename(dest_renamed)
@@ -1710,7 +1684,8 @@ class _FileOperations(object):
 			shutil_copy(self, (destination + '-COPY_TEMP'))
 			copy_result = True
 			# Copy sucessful - Rename the copied file to its proper name
-			self.__class__(destination + '-COPY_TEMP').rename(destination)
+			self.__class__(destination + '-COPY_TEMP',
+			               self._backslash).rename(destination)
 			"""if os.path.exists(destination):
 				# todoL this exists check is redundant most of the time
 				os.remove(destination)
@@ -1966,7 +1941,7 @@ class _Stat(object):
 
 			datestr = modified.strftime(format)
 		new_name =  self.splitext()[0] + separator + datestr + self.ext
-		return self.__class__(self.parent, new_name)
+		return self.__class__(self.parent, new_name, self._backslash)
 
 
 class _ReadWrite(object):
@@ -2181,7 +2156,7 @@ class _ReadWrite(object):
 		##	# It is an error to specify an encoding if 'text' is an 8-bit string.
 		##	if encoding:
 		##		raise TypeError('Encoding can only be used with unicode, not strings')
-        ##
+		##
 		##	if linesep:
 		##		for end in ('\r\n', '\r', '\n'):
 		##			if end != linesep:
@@ -2518,7 +2493,7 @@ class _WalkList(object):
 		if fast:
 			return filelist
 		else:
-			return map(self.__class__, filelist)
+			return [self.__class__(f, self._backslash) for f in filelist]
 
 
 	def walk(self,
@@ -2864,7 +2839,8 @@ class Path(_OrendorffPath, _FileOperations, _ReadWrite, _WalkList, _Stat):
 	ISFILE = None
 
 	def format(self, *args, **kwargs):
-		return self.__class__(unicode(self).format(*args,**kwargs))
+		return self.__class__(unicode(self).format(*args,**kwargs),
+		                      self._backslash)
 
 	PathMissing = PathMissing
 	'''Missing path exception'''
@@ -2892,10 +2868,9 @@ class Path(_OrendorffPath, _FileOperations, _ReadWrite, _WalkList, _Stat):
 
 		raise AttributeError("class %s has no attribute '%s'" % (self.__class__.__name__, key))
 
-	@classmethod
-	def chdir(self, pth=''):#hmmmm
-		'''Set ``self`` as the current working directory.'''
-		os.chdir(pth or self)
+	##def chdir(self):#hmmmm
+	##	'''Set ``self`` as the current working directory.'''
+	##	os.chdir(pth)
 
 	def relpath(self, rel_path_to='', lowercase=True):
 		if lowercase:
@@ -3045,7 +3020,7 @@ class Path(_OrendorffPath, _FileOperations, _ReadWrite, _WalkList, _Stat):
 		self.is_temp = True
 		import tempfile
 		tempdir = tempfile.mkdtemp(suffix, prefix, dir)
-		return self.__class__(tempdir)
+		return self.__class__(tempdir, self._backslash)
 
 	@classmethod
 	def tempdelete(self):
@@ -3072,7 +3047,7 @@ class Path(_OrendorffPath, _FileOperations, _ReadWrite, _WalkList, _Stat):
 		"""Create `other` as a hard link to this file."""
 		import win32file
 		win32file.CreateHardLink(other, self)
-		return self.__class__(other)
+		return self.__class__(other, self._backslash)
 
 	def hard_link_from(self, other):
 		"""Create this file as a hard link from other"""
