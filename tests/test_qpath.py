@@ -9,7 +9,7 @@ import doctest
 import os, sys
 from random import randint
 from qshot.lib.helpers import raises, run_test
-from qshot.lib.qpath import Path, PathStr, path2str
+from qshot.lib.qpath.qpath1 import Path, PathStr, path2str
 
 testfiles = Path.gettempdir()
 
@@ -289,8 +289,8 @@ class test_PathStr(unittest.TestCase):
 		assert pw.splitpath() == (u'S:/scripts/jjScripts_beta/qbrain', u'suppa.txt')
 
 	def test_backslash(self):
-		print('disabled test_backslash')                                        
-                                        
+		print('disabled test_backslash')
+
 		assert Path('xyz') == 'xyz'
 		assert Path('x','y','z') == 'x/y/z'
 		assert Path('x','y','z', backslash=True) == r'x\y\z'
@@ -300,13 +300,13 @@ class test_PathStr(unittest.TestCase):
 		assert Path('x','y','z') == 'x/y/z'
 
 		# hmmm, why is it acting like this
-		assert Path('x:','y','z') == 'x:y/z'		
+		assert Path('x:','y','z') == 'x:y/z'
 		assert Path('x:/','y','z') == 'x:/y/z'
-		assert Path('x:\\','y','z') == 'x:\\y\\z' 
-                                                                              
+		assert Path('x:\\','y','z') == 'x:\\y\\z'
+
 		assert Path('x:\\y','z') == 'x:/y/z'
 		assert Path('x:\\y','z') == 'x:\\y\\z' # you idiot
-		assert Path('x:\\y','z') == 'x:\\y\\z' 
+		assert Path('x:\\y','z') == 'x:\\y\\z'
 		assert Path('x:\\y','z') == 'x:\\y\\z'
 
 		assert Path('x:/y/z').bslash == r'x:\y\z'
@@ -362,7 +362,7 @@ class test_PathStr(unittest.TestCase):
 		assert Path().fnmatch('.py', pth='abc.py')
 		assert not Path().fnmatch('.py', case=True, pth='abc.PY')
 
-	
+
 class _test_CreateDelete_FilesFolders(unittest.TestCase):
 	def test_tempdir(self):
 		tmpdir = Path().tempdir()

@@ -9,7 +9,7 @@ import doctest
 import os, sys
 from random import randint
 from qshot.lib.helpers import raises, run_test, assert_raises
-from qshot.lib.qpath.qpath_backslash import Path, PathStr, path2str
+from qshot.lib.qpath.qpath2 import Path, PathStr, path2str
 
 testfiles = Path.gettempdir()
 
