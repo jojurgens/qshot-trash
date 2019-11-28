@@ -332,9 +332,26 @@ class PathStr(_base):
 	__truediv__ = __div__
 
 	def __eq__(self, other):
-		this = unicode(self).replace('\\','/').split('/')
-		other = unicode(other).replace('\\','/').split('/')
-		return this == other
+		if other in [(), ('',), (None,), ([],), [''], '']:
+			return str(self) == ''
+
+
+		if Path.options.eq_ignore_slash:
+			self2 = [x for x in unicode(self).replace('\\','/').split('/') if x]
+			other2 = [x for x in unicode(other).replace('\\','/').split('/') if x]
+
+			#if 'qshot-dev' in __file__:
+			#	assert posixpath.normpath('/'.join(self2))=='/'.join(self2)
+			#	assert posixpath.normpath('/'.join(other2))=='/'.join(other2)
+			return self2 == other2
+		else:
+			##if 'qshot-dev' in __file__ and not os.getenv('RUNNING_UNITTEST'):
+			##	import qshot
+			##	qshot.RAISE_HELL('Path==x')
+			return unicode(self) == unicode(other)
+
+	def not_equal(self, other):
+		return not self.equal(other)
 
 	def __deepcopy__(self, memo): # > PathStr
 		return self.__class__(self, self._backslash)
@@ -807,8 +824,7 @@ class PathStr(_base):
 		'''Just a helper for easier IDE navigation, sorry/'''
 		pass
 
-
-	def equal(self, other, case=None):
+	def equal(self, other, ignore_slash=None, ignore_case=None):
 		'''Compares two path strings and returns True if they point to the same file/dir.
 
 		* Disregards differences in slashes.
@@ -816,21 +832,24 @@ class PathStr(_base):
 		* Case sensitive on Posix, unless case is ``False``.
 		* TODO: compare unc and drive letters
 		'''
-		first = os.path.normpath(self).replace('\\','/')
-		second = os.path.normpath(other).replace('\\','/')
+		first = unicode(self)
+		second = unicode(other)
 
-		if (os.name=='nt' and not case) or case is False:
+		if ignore_case or (ignore_case is None and self.options.equal_ignore_case):
 			first, second = first.lower(), second.lower()
 
-		first = [f for f in first.split('/') if f]
-		second = [s for s in second.split('/') if s]
+		if ignore_slash or (ignore_slash is None and self.options.equal_ignore_slash):
+			first = os.path.normpath(first).replace('\\','/')
+			second = os.path.normpath(second).replace('\\','/')
+			first = [f for f in first.split('/') if f]
+			second = [s for s in second.split('/') if s]
 
 		return first == second
 
 	def exactly(self, other):
 		return unicode(self) == unicode(other)
 
-	def contains(self, other):
+	def contains(self, other, ignore_case=None):
 		"""Checks if ``other`` is part of ``self``, Disregards back/forward slash and case: ::
 
 		   >>> 'c:/program' in 'C:\\Program Files'
@@ -838,8 +857,11 @@ class PathStr(_base):
 		   >>> Path('C:\\Program Files').contains('c:/program')
 		   True
 		"""
-		first = os.path.normpath(self).replace('\\','/').lower()
-		second = os.path.normpath(other).replace('\\','/').lower()
+		first = unicode(self).replace('\\', '/')
+		second = unicode(other).replace('\\', '/')
+
+		if ignore_case:
+			first, second = first.lower(), second.lower()
 		return second in first
 
 	def insert(self, string, first=False):
@@ -1767,26 +1789,6 @@ class _Stat(object):
 			return False
 
 		return True
-
-	def equal(self, other, case=None): # PathStr
-		'''Compares two path strings and returns True if they point to the same file/dir.
-
-		* Disregards differences in slashes.
-		* Case insensitive on Windows, unless case is True.
-		* Case sensitive on Posix, unless case is ``False``.
-		* TODO: compare unc and drive letters
-		'''
-		first = os.path.normpath(self).replace('\\','/')
-		second = os.path.normpath(other).replace('\\','/')
-
-		if (os.name=='nt' and not case) or case is False:
-			first, second = first.lower(), second.lower()
-
-		first = [f for f in first.split('/') if f]
-		second = [s for s in second.split('/') if s]
-
-		return first == second
-
 
 	def created(self):
 		'''``os.path.getctime`` - Return creation time of the file as a TimeFloat object.
