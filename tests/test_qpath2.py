@@ -82,46 +82,28 @@ class test_PathStr(unittest.TestCase):
 		assert_raises(TypeError, lambda: Path('a','b',[1,2,3,4]))
 		"""
 
-	def test_slash(self):
-		assert PathStr('c:/').slash(True) == 'c:\\' # not desired result!
-		assert PathStr('c', 'dir', 'dir2').slash(True) == r'c\dir\dir2'
-		"""
-		LOL LOL LOL
-		assert PathStr('c://\\dir\\dir2/dir3').slash(True) == r'c:\dir\dir2\dir3'
-		assert PathStr(r'\\server\dir\\dir2/dir3').slash(True) == r'\\server\dir\dir2\dir3'
-		assert PathStr(r'/lib/whatever').slash(True) == r'\lib\whatever'
-		assert PathStr('c://\\dir\\dir2/dir3//dir4', norm=False).slash(True) == 'c:\\dir\\dir2\\dir3\\dir4'
-
-		assert PathStr('c:/').slash(False) == 'c://' # not desired result!
-		assert PathStr('c', 'dir', 'dir2').slash(False) == r'c/dir/dir2'
-		assert PathStr('c://\\dir\\dir2/dir3').slash(False) == r'c:/dir/dir2/dir3'
-		assert PathStr(r'\\server\dir\\dir2/dir3').slash(False) == r'//server/dir/dir2/dir3'
-		assert PathStr(r'/lib/whatever').slash(False) == r'/lib/whatever'
-		assert PathStr('c://\\dir\\dir2/dir3//dir4', norm=False).slash(False) == 'c:/dir/dir2/dir3/dir4'
-		"""
-		
 	def test_trailing_slash(self):
-		assert PathStr('c:\\',           backslash=Path.bs_convert) == 'c:/'  
-		assert PathStr('c:\\foo/bar/',   backslash=Path.bs_convert) == 'c:/foo/bar/'  
-		assert PathStr('c:\\foo/bar/\\', backslash=Path.bs_convert) == 'c:/foo/bar/'  
-		
-		assert PathStr('c:\\',           backslash=Path.bs_preserve) == 'c:\\'  
-		assert PathStr('c:\\foo/bar/',   backslash=Path.bs_preserve) == 'c:\\foo/bar/'  
-		assert PathStr('c:\\foo/bar/\\', backslash=Path.bs_preserve) == 'c:\\foo/bar/\\'    
-		
-		assert PathStr('c:\\',           backslash=Path.bs_smart) == 'c:\\'  
-		assert PathStr('c:\\foo/bar/',   backslash=Path.bs_smart) == 'c:\\foo\\bar\\' 
-		assert PathStr('c:\\foo/bar/\\', backslash=Path.bs_smart) == 'c:\\foo\\bar\\' 
-		
-		assert PathStr('c:\\',           backslash=Path.bs_force) == 'c:\\'  
-		assert PathStr('c:\\foo/bar/',   backslash=Path.bs_force) == 'c:\\foo\\bar\\'  
-		assert PathStr('c:\\foo/bar/\\', backslash=Path.bs_force) == 'c:\\foo\\bar\\'  
-		
+		assert PathStr('c:\\',           backslash=Path.bs_convert) == 'c:/'
+		assert PathStr('c:\\foo/bar/',   backslash=Path.bs_convert) == 'c:/foo/bar/'
+		assert PathStr('c:\\foo/bar/\\', backslash=Path.bs_convert) == 'c:/foo/bar/'
+
+		assert PathStr('c:\\',           backslash=Path.bs_preserve) == 'c:\\'
+		assert PathStr('c:\\foo/bar/',   backslash=Path.bs_preserve) == 'c:\\foo/bar/'
+		assert PathStr('c:\\foo/bar/\\', backslash=Path.bs_preserve) == 'c:\\foo/bar/\\'
+
+		assert PathStr('c:\\',           backslash=Path.bs_smart) == 'c:\\'
+		assert PathStr('c:\\foo/bar/',   backslash=Path.bs_smart) == 'c:\\foo\\bar\\'
+		assert PathStr('c:\\foo/bar/\\', backslash=Path.bs_smart) == 'c:\\foo\\bar\\'
+
+		assert PathStr('c:\\',           backslash=Path.bs_force) == 'c:\\'
+		assert PathStr('c:\\foo/bar/',   backslash=Path.bs_force) == 'c:\\foo\\bar\\'
+		assert PathStr('c:\\foo/bar/\\', backslash=Path.bs_force) == 'c:\\foo\\bar\\'
+
 		assert PathStr('//server/foo/bart/',    backslash=Path.bs_convert) \
 		       == PathStr('//server/foo/bart/', backslash=Path.bs_convert) \
 		       == r'//server/foo/bart/'
 		assert PathStr('//server/foo/bart/',    backslash=Path.bs_convert)
-		
+
 
 	def test_join(self):
 		assert Path('').join('a','b','c') == u'a/b/c'
@@ -148,29 +130,29 @@ class test_PathStr(unittest.TestCase):
 		assert Path('/lib').join('a','b','c') == u'/lib/a/b/c'
 		assert Path('//unc').join('a','b','c') == u'//unc/a/b/c'
 		assert Path('//unc').join('a','b','c').bslash == u'\\\\unc\\a\\b\\c'
-		
+
 		assert p.join('/f', '', '', 'x') == 'x:/f/x'
-		
+
 	def test_args_starting_with_slash(self):
 		assert Path('foo', '/bar') == 'foo/bar'
-		
-		Path.options.args_starting_with_slash = 'raise'		
-		assert_raises(ValueError, Path, 'foo', '/bar', 
-		              error_message='*starts with slash*')		
+
+		Path.options.args_starting_with_slash = 'raise'
+		assert_raises(ValueError, Path, 'foo', '/bar',
+		              error_message='*starts with slash*')
 		Path.options.args_starting_with_slash = 'fix'
-		
+
 	def test_join_args_starting_with_slash(self):
-		p = Path('foo', '/bar')		
+		p = Path('foo', '/bar')
 		assert p.join('f') == 'foo/bar/f'
 		assert p.join('//f') == 'foo/bar/f'
 
-		Path.options.args_starting_with_slash = 'raise'		
-		assert_raises(ValueError, Path, 'foo', '/bar', 
+		Path.options.args_starting_with_slash = 'raise'
+		assert_raises(ValueError, Path, 'foo', '/bar',
 		              error_message='*starts with slash*')
 		Path.options.args_starting_with_slash = 'fix'
 
 		assert p.join('/f') == 'foo/bar/f'
-		
+
 
 	def test_add_div(self):
 		assert Path('a') + 'b' == Path(u'ab')
@@ -186,8 +168,7 @@ class test_PathStr(unittest.TestCase):
 		assert p == 'ab'
 
 
-	def test_splitall(self):
-		print('DISABLED TEST: test_splitall')
+	def test_1splitall(self):
 		return
 		if not os.name == 'nt':
 			# print 'test_splitall not testable on posix yet'
@@ -352,8 +333,8 @@ class test_PathStr(unittest.TestCase):
 		assert pw.splitpath() == (u'S:/scripts/jjScripts_beta/qbrain', u'suppa.txt')
 
 	def test_backslash(self):
-		print('disabled test_backslash')                                        
-                                        
+		print('disabled test_backslash')
+
 		assert Path('xyz') == 'xyz'
 		assert Path('x','y','z') == 'x/y/z'
 		assert Path('x','y','z', backslash=True) == r'x\y\z'
@@ -363,10 +344,10 @@ class test_PathStr(unittest.TestCase):
 		assert Path('x','y','z') == 'x/y/z'
 
 		# hmmm, why is it acting like this
-		assert Path('x:','y','z') == 'x:/y/z'		
+		assert Path('x:','y','z') == 'x:/y/z'
 		assert Path('x:/','y','z') == 'x:/y/z'
-		assert Path('x:\\','y','z') == 'x:/y/z' 
- 
+		assert Path('x:\\','y','z') == 'x:/y/z'
+
  		assert Path('x:\\y','z') == 'x:/y/z'
 		assert Path('x:\\y','z') == 'x:/y/z'
 
@@ -383,7 +364,7 @@ class test_PathStr(unittest.TestCase):
 		assert Path(first) != second
 		assert not Path(first).equal(second, ignore_slash=False)
 
-		first, second = 'C:/foo/bar', 'C:/FOO/BAR'	
+		first, second = 'C:/foo/bar', 'C:/FOO/BAR'
 		assert Path(first).equal(second, ignore_case=True)
 		assert Path(first) != second
 		assert not Path(first).equal(second, ignore_case=False)
@@ -433,7 +414,7 @@ class test_PathStr(unittest.TestCase):
 		assert Path().fnmatch('.py', pth='abc.py')
 		assert not Path().fnmatch('.py', case=True, pth='abc.PY')
 
-	
+
 class test_CreateDelete_FilesFolders(unittest.TestCase):
 	def test_tempdir(self):
 		tmpdir = Path().tempdir()
@@ -601,7 +582,7 @@ class test_Path(unittest.TestCase):
 		assert reread == 'hello, banana'
 		assert reread.abcdefg == 123456
 
-	def test_zip_files(self):
+	def __test_zip_files(self):
 		#print 'test_zip_files disabled'
 		files = [Path().tempfile() for i in range(5)]
 		zipf = Path(testfiles, files[0].stem + '.zip').zipfiles(files)

@@ -6,7 +6,10 @@ __all__ = ['FILELIST', '_FileOperations', 'Path', 'PathMissing', 'PathStr',
            'path2str', 'FILETYPES_IMAGE',
            'FILETYPES_MOVIE', 'FILETYPES_DOCUMENT']
 
+# Deleted methods that can still be found in the old QPath:
+# slash, emptydirs, walkdirs, walkfiles, walkfiles2, zipfiles, expand, images, movies
 
+import sys
 import time
 import os
 import posixpath
@@ -30,17 +33,16 @@ _split = os.path.split
 _splitext = os.path.splitext
 
 
-DEFAULT_ENCODING = 'utf-8'
-_textmode = 'r'
-##if qshot._PY2:
-##	# no idea what this is for
-##	if hasattr(file, 'newlines'):
-##		_textmode = 'U'
-##
-##	# Universal newline support
-##	_textmode = 'r'
-##	if hasattr(file, 'newlines'):
-##		_textmode = 'U'
+_TEXT_MODE = 'r'
+if qshot._PY2:
+	# no idea what this is for
+	if hasattr(file, 'newlines'):
+		_TEXT_MODE = 'U'
+
+	# Universal newline support
+	_TEXT_MODE = 'r'
+	if hasattr(file, 'newlines'):
+		_TEXT_MODE = 'U'
 
 FILETYPES_IMAGE = ['jpg','jpeg','png','psd','gif','tif','tiff','tga',
                    'dpx','exr','iff','bmp','dib','cr2','nef','dng',
@@ -50,16 +52,20 @@ FILETYPES_DOCUMENT = ('calc csv doc odf pdf rtf txt xls').split(' ')
 FILETYPES_3D = ('mb ma xgen spp sbs sbsar ztl abc vdb osl hip geo bgeo bgeo.sc'
                 ' blend sim sim.gz sim.sc rat ifd ifd.sc obj dfx fbx').split(' ')
 
-_AUTO_ADD_SLASH_TO_DRIVELETTER_PATH = False
-_IGNORE_SLASH_IN_COMPARISIONS = False
 
 class OPTIONS:
 	join_auto_add_slash_to_driveletters = True
-    #ignore_slash_in_comparisions = False
 	equal_ignore_case = True
 	equal_ignore_slash = True
+	eq_ignore_slash = False
 	fix_args_starting_with_slash = True
 	args_starting_with_slash = 'fix'
+	default_encoding = 'utf-8'
+	text_mode = 'r'
+	if sys.version[0]=='2':
+		# Universal newline support - don't ask
+		if hasattr(file, 'newlines'):
+			text_mode = 'U'
 
 
 class PathMissing(OSError):
@@ -335,21 +341,19 @@ class PathStr(_base):
 		if other in [(), ('',), (None,), ([],), [''], '']:
 			return str(self) == ''
 
-		if _IGNORE_SLASH_IN_COMPARISIONS:
-			if other in [(), ('',), (None,), ([],), [''], '']:
-				return str(self) == ''
 
-			self2 = unicode(self).replace('\\','/').split('/')
-			other2 = unicode(other).replace('\\','/').split('/')
+		if Path.options.eq_ignore_slash:
+			self2 = [x for x in unicode(self).replace('\\','/').split('/') if x]
+			other2 = [x for x in unicode(other).replace('\\','/').split('/') if x]
 
 			#if 'qshot-dev' in __file__:
 			#	assert posixpath.normpath('/'.join(self2))=='/'.join(self2)
 			#	assert posixpath.normpath('/'.join(other2))=='/'.join(other2)
 			return self2 == other2
 		else:
-			if 'qshot-dev' in __file__ and not os.getenv('RUNNING_UNITTEST'):
-				import qshot
-				qshot.RAISE_HELL('Path==x')
+			##if 'qshot-dev' in __file__ and not os.getenv('RUNNING_UNITTEST'):
+			##	import qshot
+			##	qshot.RAISE_HELL('Path==x')
 			return unicode(self) == unicode(other)
 
 	def not_equal(self, other):
@@ -516,17 +520,8 @@ class PathStr(_base):
 		  >>> Path('c:/dir/dir2/file.txt').url
 		  u'file:///c:/dir/dir2/file.txt'
 		'''
-		url = 'file:///' + self.str.replace('\\','/').replace('//','/')
-		return url.replace('////','///')
-
-	##@property
-	##def trail(self, backslash=False):
-	##	'''Make sure there's a trailing slash at the end of the path.'''
-	##	# todo: maintain backslash
-	##	if self[-1] not in ('/','\\'):
-	##		return self.__class__(self+'/', backslash='\\' in self)
-	##	else:
-	##		return self.__class__(self)
+		import urllib
+		return 'file:///' + urllib.quote(self)
 
 	############################################################################
 
@@ -851,7 +846,7 @@ class PathStr(_base):
 	def exactly(self, other):
 		return unicode(self) == unicode(other)
 
-	def contains(self, other):
+	def contains(self, other, ignore_case=None):
 		"""Checks if ``other`` is part of ``self``, Disregards back/forward slash and case: ::
 
 		   >>> 'c:/program' in 'C:\\Program Files'
@@ -862,7 +857,7 @@ class PathStr(_base):
 		first = unicode(self).replace('\\', '/')
 		second = unicode(other).replace('\\', '/')
 
-		if (os.name=='nt' and not case) or case is False:
+		if ignore_case:
 			first, second = first.lower(), second.lower()
 
 		return second in first
@@ -875,19 +870,6 @@ class PathStr(_base):
 			return self.__class__(self.parent / string + self.name)
 		name, ext = self.splitext()
 		return self.__class__(name + string + ext, self._backslash)
-
-	def slash(self, backslash=None): # > PathStr
-		'''Return new path object with forward or backward slashes only.
-		This will use the OS default, unless backslash is True or False.'''
-		# todo: maintain backslash
-		if backslash is None:
-			backslash = os.name=='nt'
-		return self.__class__(_base(self), backslash=backslash)
-##		if backslash:
-##			self = self.__class__(self.replace('/', '\\'), backslash=True)
-##		else:
-##			self = self.__class__(self.str.replace('\\', '/'))
-##		return self
 
 	#@classmethod
 	def fnmatch(self, pattern, case=None, img=False, vid=False, pth=''):
@@ -1016,16 +998,6 @@ class PathStr(_base):
 	def expandvars(self):
 		return self.__class__(os_path.expandvars(self), self._backslash)
 
-	def expand(self):
-		""" Clean up a filename by calling expandvars(),
-		expanduser(), and normpath() on it.
-
-		This is commonly everything needed to clean up a filename
-		read from a configuration file, for example.
-		"""
-		return self.expandvars().expanduser().normpath()
-
-
 	def glob(self, pattern):
 		""" Return a list of path objects that match the pattern.
 
@@ -1050,14 +1022,20 @@ class PathStr(_base):
 	islink = os_path.islink
 	ismount = os_path.ismount
 
+	@property
 	def isunc(self):
 		return (self.startswith('\\\\') or self.startswith('//')) and ':' not in self
 
 	if hasattr(os_path, 'samefile'):
+		# Supposedly available in Python 3 on Windows
+		# Python 2: http://timgolden.me.uk/python/win32_how_do_i/see_if_two_files_are_the_same_file.html
 		samefile = os_path.samefile
+	else:
+		if _windows:
+			samefile = _windows.samefile
 
 	if hasattr(os, 'access'): # todo: linux only?
-		def access(self, mode):
+		def  access(self, mode):
 			"""``os.access`` - Return true if current user has access to this path.
 
 			mode - One of the constants ``os.F_OK``, ``os.R_OK``, ``os.W_OK``, ``os.X_OK``
@@ -1105,9 +1083,10 @@ class PathStr(_base):
 	# --- Modifying operations on files and directories
 	#set_time = utime # linux only?
 
-	def chmod(self, mode):
-		'''Change the access permissions of a file. Unix only.'''
-		os.chmod(self, mode)
+	if os.name!='nt':
+		def chmod(self, mode):
+			'''Change the access permissions of a file. Unix only.'''
+			os.chmod(self, mode)
 
 	### chown  # linux only?
 
@@ -1287,7 +1266,7 @@ class PathStr(_base):
 #-------------------------------------------------------------------------------
 
 class _FileOperations(object):
-	"""Mixin for the Path class. This can NOT be used on their own. The only
+	"""Mixin for the Path class. This can NOT be used on its own. The only
 	reason this is kept in a mixin class, is to make navigating the code a
 	tiny bit easier. We should probably combine everything into one class,
 	but then we'll loose most of the Git Blame history"""
@@ -1328,7 +1307,6 @@ class _FileOperations(object):
 				folderCreated=2
 		# TODODODODODODO: Return NEW PATH
 		return self
-
 
 	def mkfile(self, name='', overwrite=False, errors='warn', mkdir=True, ignore_exists=False):
 		'''Creates ``self`` as a file.
@@ -1983,7 +1961,7 @@ class _ReadWrite(object):
 
 		if encoding is None:
 			# 8-bit
-			f = self.open(_textmode)
+			f = self.open(_TEXT_MODE)
 			try:
 				return f.read()
 			finally:
@@ -2084,7 +2062,7 @@ class _ReadWrite(object):
 		##				text = text.replace(end, linesep)
 		##	if encoding is None:
 		##		# Let's just shut up and use utf-8, rather than the system default
-		##		encoding = DEFAULT_ENCODING
+		##		encoding = _DEFAULT_ENCODING
 		##		#encoding = sys.getdefaultencoding()
 		##	bytes = text.encode(encoding, errors)
 		##	self.write_bytes(bytes, append)
@@ -2114,7 +2092,7 @@ class _ReadWrite(object):
 				text = text.replace(u'\n', linesep)
 			if encoding is None:
 				# Let's just shut up and use utf-8, rather than the system default
-				encoding = DEFAULT_ENCODING
+				encoding = Path.options.default_encoding
 				#encoding = sys.getdefaultencoding()
 			bytes = text.encode(encoding, errors)
 		else:
@@ -2151,7 +2129,7 @@ class _ReadWrite(object):
 		This uses 'U' mode in Python 2.3 and later.
 		"""
 		if encoding is None and retain:
-			f = self.open(_textmode)
+			f = self.open(_TEXT_MODE)
 			try:
 				return f.readlines()
 			finally:
@@ -2346,21 +2324,6 @@ class _WalkList(object):
 
 		return [p for p in filelist if _isfile(p)]
 
-	def images(self, pattern=None, types=None, fast=False, guess=True, **kwargs):
-		'''List of images in this directory.
-
-		Looks for files of type *jpg, jpeg, png, psd, gif, tif, tiff, tga, dpx, exr, iff*'''
-		types = types or FILETYPES_IMAGE # make this a global config
-		return self.files(pattern, types, fast, guess, **kwargs)
-
-	def movies(self, pattern=None, types=None, fast=False, guess=True, **kwargs):
-		'''List of movies in this directory.
-
-		Looks for files of type *mov, mpg, mpeg, mp4, m4v, avi, mkv.*'''
-		types = types or FILETYPES_MOVIE # make this a global config
-		return self.files(pattern, types, fast, guess, **kwargs)
-
-
 	def listdir(self, pattern=None, types=None, fast=False, **kwargs):
 		'''List of items in this directory.
 
@@ -2392,7 +2355,6 @@ class _WalkList(object):
 
 			if not all(['*' in p for p in pattern]):
 				raise ValueError('No wildcards specified in pattern strings: %s' % str(pattern))
-
 
 		if pattern or types:
 			if pattern and types:
@@ -2633,118 +2595,8 @@ class _WalkList(object):
 						yield child
 
 
-	def walkdirs(self, **kwargs):
-		""" D.walkdirs() -> iterator over subdirs, recursively.
 
-		Takes (mostly) the same arguments as ``Path.walk()``.
-		"""
-		if not self.exists():
-			raise PathMissing(self, locals())
-
-		return self.walk(files=False, **kwargs)
-
-	def emptydirs(self):
-		"""
-		Recursively yield names of *empty* directories.
-
-		These are the only paths omitted when using ``walkfiles``.
-		"""
-		if not self.exists():
-			raise PathMissing(self, locals())
-
-		if not os.listdir(thisdir):
-			# if the directory is empty.. then yield it
-			yield thisdir
-		for child in os.listdir(thisdir):
-			thischild = join(thisdir, child)
-			if isdir(thischild):
-				for emptydir in emptydirs(thischild):
-					yield emptydir
-
-	def walkfiles(self, **kwargs):
-		""" D.walkfiles() -> iterator over files, recursively.
-
-		Takes (mostly) the same arguments as ``Path.walk()``.
-		"""
-		if not self.exists():
-			raise PathMissing(self, locals())
-
-		return self.walk(dirs=False, **kwargs)
-		##		import fnmatch, re
-	##		if errors not in ('strict', 'warn', 'ignore'):
-	##			raise ValueError("invalid errors parameter")
-	##
-	##		try:
-	##			dirs = self.dirs(realpath=realpath)
-	##		except Exception, exc:
-	##			_handleException(exc,errors,PathWalkWarning("Unable to list directory '%s': %%(exc)s" % self))
-	##		else:
-	##			parent_realpath = None
-	##			for child in dirs:
-	##				if '.svn' in child:
-	##					continue
-	##				if prnt:
-	##					prinxt 'scanning', child
-	##				if ( pattern is None or child.fnmatch(pattern) ) and ( regex is None or re.match( regex, child.name ) ):
-	##					if child.islink():
-	##						if parent_realpath is None:
-	##							parent_realpath = self.realpath()
-	##						if realpath:
-	##							child_realpath = child
-	##						else:
-	##							child_realpath = child.realpath()
-	##						# check for infinite recursion
-	##						if child_realpath == parent_realpath or parent_realpath.startswith( child_realpath + os.path.sep ):
-	##							#prinxt "skipping %s to prevent infinite recursion" % child
-	##							continue
-	##						else:
-	##							yield child
-	##					else:
-	##						yield child
-	##
-	##					for subsubdir in child.walkdirs(pattern, errors=errors, realpath=realpath, regex=regex):
-	##						yield subsubdir
-
-	def walkfiles2(self, pattern=None, errors='warn', regex=None, prnt=False):
-		""" **DEPRECATED**. iterator over files in D, recursively.
-
-		The optional argument, pattern, limits the results to files
-		with names that match the pattern.  For example,
-		mydir.walkfiles('*.tmp') yields only files with the .tmp
-		extension.
-		"""
-		import datetime
-		import fnmatch, re
-		if errors not in ('strict', 'warn', 'ignore'):
-			raise ValueError("invalid errors parameter")
-
-		try:
-			childList = self.listdir()
-		except Exception as exc:
-			_handleException(exc,errors,PathWalkWarning("Unable to list directory '%s': %%(exc)s" % self))
-		else:
-			for child in childList:
-				try:
-					isfile = child.isfile()
-					isdir = not isfile and child.isdir()
-				except Exception as exc:
-					_handleException(exc,errors,PathWalkWarning("Unable to access '%s': %%(exc)s" % self) )
-				else:
-					if isfile:
-						if ( pattern is None or pattern in child ) \
-						   and ( regex is None or re.match( regex, child.name ) ):#child.fnmatch(pattern)
-							yield child
-					elif isdir:
-						if '.svn' in child:
-							continue
-						if prnt:
-							print('scanning', child)
-						for f in child.walkfiles(pattern=pattern, errors=errors, regex=regex):
-							yield f
-
-
-class Path(_OrendorffPath, _FileOperations, _ReadWrite, _WalkList, _Stat):
-	#__doc__ = qpath_lib._doc.DOC
+class Path(PathStr, _FileOperations, _ReadWrite, _WalkList, _Stat):
 	ISDIR = None
 	ISFILE = None
 
@@ -2776,7 +2628,7 @@ class Path(_OrendorffPath, _FileOperations, _ReadWrite, _WalkList, _Stat):
 		raise AttributeError("class %s has no attribute '%s'" % (self.__class__.__name__, key))
 
 	@classmethod
-	def chdir(self, pth=''):#hmmmm
+	def chdir(self, pth=''): #hmmmm
 		'''Set ``self`` as the current working directory.'''
 		os.chdir(pth or self)
 
@@ -2856,27 +2708,6 @@ class Path(_OrendorffPath, _FileOperations, _ReadWrite, _WalkList, _Stat):
 		wf.SetFileTime(x, C, A, M)
 		return self.created(), self.modified(), self.accessed()
 
-
-	def zipfiles(self, files='', prnt=False):
-		'''Zip given list of files to zip archive using ``self`` as zip file path.::
-
-		   p = Path('/happyfile.zip')
-		   p.zipfiles([Path().temp(), Path.temp()])
-		'''
-		if '.zip' not in self:
-			raise ValueError('Path object must have zip extension')
-		if self.exists():
-			raise Exception('A file named %s already exists in %s' % (self.name, self.parent))
-
-		import zipfile
-		a = zipfile.ZipFile(self, 'w', zipfile.ZIP_DEFLATED)
-		for f in files:
-			if prnt:
-				print("archiving file %s" % f)
-			a.write(f)
-		a.close()
-		return self
-
 	#@classmethod # cannot use w contextmanager
 	def tempfile(class_, prefix='python_temp_', suffix='.temp', delete=False):
 		'''Creates a temporary file using ``tempfile.NamedTemporaryFile``.
@@ -2903,11 +2734,6 @@ class Path(_OrendorffPath, _FileOperations, _ReadWrite, _WalkList, _Stat):
 		tmp_path.is_temp = True
 		#tmp_path._TemporaryFileWrapper = tmp
 		return tmp_path
-
-	def temp(self, **kwargs):
-		"""Deprecated. The ``temp()`` method has been renamed to tempfile."""
-		print('Warning: The temp method has been renamed to tempfile')
-		self.tempfile(**kwargs)
 
 	#@classmethod # cannot use w contextmanager
 	def tempdir(self, suffix="", prefix='python_temp_', dir=None):
@@ -2940,10 +2766,10 @@ class Path(_OrendorffPath, _FileOperations, _ReadWrite, _WalkList, _Stat):
 		[f.rmtree() for f in tempdir.dirs('python_temp*')]
 
 	@classmethod
-	def gettempdir(self):
+	def gettempdir(cls):
 		'''Returns the operating system's tempfile directory. Classmethod.'''
 		import tempfile
-		return Path(tempfile.gettempdir())
+		return cls(tempfile.gettempdir())
 
 	def _raise_hell(self):
 		'''Purposely raise an exception. Used for debugging.'''
@@ -2960,11 +2786,15 @@ class Path(_OrendorffPath, _FileOperations, _ReadWrite, _WalkList, _Stat):
 			os.link(self, newpath)
 		return self.__class__(target, backslash=self._backslash)
 
-	if hasattr(os, 'readlink'):
+	if hasattr(os, 'symlink'):
 		def symlink(self, target):
 			""" Create a symbolic link at 'target', pointing here. """
 			os.symlink(self, target)
 			return self.__class__(target, backslash=self._backslash)
+
+		def unlink(self):
+			os.unlink(self)
+			return self
 
 		def readlink(self):
 			""" Return the path to which this symbolic link points.
@@ -3192,25 +3022,7 @@ if __name__=='__main__':
 	except WindowsError, OSError:
 		pass
 	print(4, Path('C:/foo/bar.txt').append_date(date_of=__file__))
-"""
-http://www.python-blog.com/2010/01/02/efficient-reading-a-huge-file-in-python/
-def read_large_file(filename, mode = 'rs', size = '1024'):
-    '''
-    A lazy generator functions that reads a file with a given chunk of data
-    USAGE:
-    for data_chunk in read_large_file('/tmp/huge.file','rb',10240):
-        print(data_chunk)
-    @param filename: a filename
-    @param mode: read mode
-    @param size: size to read at one iteration
-    '''
-    with open(filename, mode) as f:
-        while 1:
-            data = f.read(size)
-            if not data:
-                break
-            yield data
-"""
+
 
 if __name__ == '__main__':
 	print(sorted([x for x in globals().copy()\

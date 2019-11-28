@@ -84,24 +84,6 @@ class test_PathStr(unittest.TestCase):
 		assert raises(TypeError, lambda: Path('a','b',[1,2,3,4]))
 		"""
 
-	def test_slash(self):
-		assert PathStr('c:/').slash(True) == 'c:\\' # not desired result!
-		assert PathStr('c', 'dir', 'dir2').slash(True) == r'c\dir\dir2'
-		"""
-		LOL LOL LOL
-		assert PathStr('c://\\dir\\dir2/dir3').slash(True) == r'c:\dir\dir2\dir3'
-		assert PathStr(r'\\server\dir\\dir2/dir3').slash(True) == r'\\server\dir\dir2\dir3'
-		assert PathStr(r'/lib/whatever').slash(True) == r'\lib\whatever'
-		assert PathStr('c://\\dir\\dir2/dir3//dir4', norm=False).slash(True) == 'c:\\dir\\dir2\\dir3\\dir4'
-
-		assert PathStr('c:/').slash(False) == 'c://' # not desired result!
-		assert PathStr('c', 'dir', 'dir2').slash(False) == r'c/dir/dir2'
-		assert PathStr('c://\\dir\\dir2/dir3').slash(False) == r'c:/dir/dir2/dir3'
-		assert PathStr(r'\\server\dir\\dir2/dir3').slash(False) == r'//server/dir/dir2/dir3'
-		assert PathStr(r'/lib/whatever').slash(False) == r'/lib/whatever'
-		assert PathStr('c://\\dir\\dir2/dir3//dir4', norm=False).slash(False) == 'c:/dir/dir2/dir3/dir4'
-		"""
-
 	def test_join(self):
 		assert Path('').join('a','b','c') == u'a/b/c'
 		assert Path('e').join('a','b','c') == u'e/a/b/c'
