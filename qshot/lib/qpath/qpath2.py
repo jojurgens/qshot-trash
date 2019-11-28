@@ -1,54 +1,34 @@
-#!/usr/bin/python
 # -*- coding: utf-8-*-
 
-"""
-Qpath is an object-oriented front end to the file/directory functions
-scattered throughout several Python library modules. It's based on Jason
-Orendorff's *path.py* and *UniPath* by Mike Orr.
-
-Qpath take a more 'Everything AND the kitchen sink' approach - even more than
-Orendorff and Orr, and has stronger support for Windows. It retains the
-naming conventions used by the os.path module, but changes the behaviour of
-several standard os.path functions, so that they behave in a more logical way
-on Windows. Qpath also implements a number of functions that rely on Windows
-APIs, mostly taken from Tim Webber's thing.
-
-The API has been streamlined to focus on what the user wants
-to do rather than on the lowest-level operations; e.g., ``.mkdir()`` succeeds
-silently if the directory already exists, and ``.rmtree()`` doesn't barf if the
-target is a file or doesn't exist.  This allows the developer to write simple
-calls that "just work" rather than entire if-stanzas to handle low-level
-details he or she doesn't care about.  This makes applications more self-documenting
-and less cluttered.
-"""
 from __future__ import print_function
-
 __all__ = ['FILELIST', '_FileOperations', 'Path', 'PathMissing', 'PathStr',
-           'PathWalkWarning', '_ReadWrite', '_Stat', 'TimeFloat', '_WalkList',
+           '_ReadWrite', '_Stat', 'TimeFloat', '_WalkList',
            'path2str', 'FILETYPES_IMAGE',
-           'FILETYPES_MOVIE', 'FILETYPES_DOCUMENT', '_handleException']
+           'FILETYPES_MOVIE', 'FILETYPES_DOCUMENT']
 
 
 import time
 import os
+import posixpath
+import ntpath
 from warnings import warn
-try:
-	import qshot.lib.qpath.pathstr as _pathstr
-except:
-	import pathstr as _pathstr
+import pathstr as _pathstr
+if os.name=='nt':
+	try:
+		import windows as _windows
+	except ImportError:
+		_windows = None
 
-import qshot
 _base = unicode # linux?
 
 FILELIST = list
 _getcwd = os.getcwd
-_os = os
 os_path = os.path
 _isfile = os.path.isfile
 _isdir = os.path.isdir
 _split = os.path.split
 _splitext = os.path.splitext
-_NT = os.name == 'nt'
+
 
 DEFAULT_ENCODING = 'utf-8'
 _textmode = 'r'
@@ -70,9 +50,17 @@ FILETYPES_DOCUMENT = ('calc csv doc odf pdf rtf txt xls').split(' ')
 FILETYPES_3D = ('mb ma xgen spp sbs sbsar ztl abc vdb osl hip geo bgeo bgeo.sc'
                 ' blend sim sim.gz sim.sc rat ifd ifd.sc obj dfx fbx').split(' ')
 
+_AUTO_ADD_SLASH_TO_DRIVELETTER_PATH = False
+_IGNORE_SLASH_IN_COMPARISIONS = False
 
-class PathWalkWarning(Warning):
-	pass
+class OPTIONS:
+	join_auto_add_slash_to_driveletters = True
+    #ignore_slash_in_comparisions = False
+	equal_ignore_case = True
+	equal_ignore_slash = True
+	fix_args_starting_with_slash = True
+	args_starting_with_slash = 'fix'
+
 
 class PathMissing(OSError):
 	def __init__(self, path, locals_=None, **kwargs):
@@ -83,36 +71,12 @@ class PathMissing(OSError):
 		return repr(self.message)
 
 
-def _handleException(exc, mode, warningObject):
-	if mode == 'ignore':
-		return
-	elif mode == 'warn':
-		warn(warningObject.__class__(warningObject.message % dict(exc=exc)))
-	else:
-		raise exc
-
-
 class _backslash_option(str):
 	def __new__(cls, text):
 		return str.__new__(cls, text)
+
+
 class PathStr(_base):
-	"""
-	Base class for constructing paths as unicode or string objects. Uses
-	``unicode`` for Windows; ``str`` for Posix. (HUH?)
-
-	Incorporates code from ``AbstractPath`` by Mike Orr, ``path`` by Jason
-	Orendorff and ``path`` by Jurgen Uerner.
-
-	http://sluggo.scrapping.cc/python/unipath/
-
-	The ``PathStr`` class only contains methods that handle paths as strings.
-	Any method that requires accessing the file system is kept outside this class
-	(with the exception of a few border line cases, like ``abspath`` and ``cwd``.)
-
-	On Windows, unless ``Path.backslash`` is ``True`` the default behaviour is
-	to use forward slashes - except when passed strings where the *first* slash
-	is a backslash, or when passed a unc path (eg ``\\server\myFolder`).
-	"""
 
 	bs_preserve = _backslash_option('preserve')
 	bs_convert = _backslash_option('convert')
@@ -267,6 +231,7 @@ class PathStr(_base):
 			bs = self.options.backslash_policy
 
 		self._backslash = str(bs)
+
 		if args and str(type(args[0])) == "<type 'scandir.DirEntry'>":
 			self._scandir = args[0]
 		if kwargs:
@@ -274,8 +239,6 @@ class PathStr(_base):
 
 	def __repr__(self):
 		return '%s(%r)' % (self.__class__.__name__, _base(self))
-
-
 
 	@classmethod
 	def _join(class_, a, *p):
@@ -331,7 +294,7 @@ class PathStr(_base):
 	# Adding a path and a string yields a path.
 	def __add__(self, more): # orendorff
 		"""
-		Adding a Path and a string yields a path. Adding a string and *then** a
+		Adding a Path and a string yields a path. Adding a string and *then* a
 		Path yields a string."""
 
 		# It's possible that this ought to be deprecated. 'very long text ' + Path will give
@@ -399,7 +362,6 @@ class PathStr(_base):
 				self.rmtree()
 			else:
 				self.remove()
-
 
 	@property
 	def str(self):
@@ -490,7 +452,6 @@ class PathStr(_base):
 	##	'''
 	##	import ntpath
 	##	return self.__class__(ntpath.normpath(self), backslas)
-
 	#---------------------------------------------------------------------------
 
 	# str like methods - these are equivalent to standard str/unicode methods,
@@ -611,7 +572,6 @@ class PathStr(_base):
 		return self.__class__(parent, self._backslash), child
 
 	if hasattr(os_path, 'splitunc'):
-		# BROKEN?
 		def splitunc(self):
 			unc, rest = os_path.splitunc(self)
 			return self.__class__(unc, self._backslash), rest
@@ -843,90 +803,6 @@ class PathStr(_base):
 
 	splitnum.__doc__ = _pathstr.splitnum.__doc__
 
-##		'''
-##		Splits a path by path, file number, extension.
-##
-##		This assumes that the frame number comes last before the file extension, and
-##		is preceeded by a non-digit character.
-##
-##		The number may be replaced by a string. Pass the replacement string through
-##		``numstring``. By default, each digit is replaced by the numstring, but you
-##		can also specify the number of replacements by passing a digit *after* the
-##		replacement string. For example, ``splitnum(p, '#1')`` to return a path with
-##		a single # replacing the frame number.
-##
-##		When passing ``'%'``, a numerical place holder - ``%04d``, for example -  is used.::
-##
-##		  >>> p = Path('P:/1881/plate/borre_hand/hand001_0000199.png')
-##		  >>> p.splitnum()
-##		  [Path(u'P:/1881/plate/borre_hand/hand001_'), u'0000199', u'.png']
-##		  >>> p.splitnum('#')
-##		  [Path(u'P:/1881/plate/borre_hand/hand001_'), u'#######', u'.png']
-##		  >>> p.splitnum('#', join=True)
-##		  Path(u'P:/1881/plate/borre_hand/hand001_#######.png')
-##		  >>> p.splitnum('#1', join=True)
-##		  Path(u'P:/1881/plate/borre_hand/hand001_#.png')
-##		  >>> p.splitnum('#2', join=True)
-##		  Path(u'P:/1881/plate/borre_hand/hand001_##.png')
-##		  >>> p.splitnum('%', join=True)
-##		  Path(u'P:/1881/plate/borre_hand/hand001_%07d.png')
-##
-##		Note that when passing ``'%'``, a numerical place holder that can be read by
-##		ffmpeg and other programs is used.
-##
-##		Whenever numstring is passed, the result is a *new* ``Path`` object, unless
-##		``join`` is False.
-##
-##		If ``numstring`` is None, result is a list of three elements, [path, number,
-##		extension], where the path chunk is a ``Path`` object.
-##
-##		TODO: Refactor '#'
-##
-##		TODO: REplace number with same padding (like in cutList)
-##		'''
-##		path = self
-##		# Split out the frame number by reading the file name backwards,
-##		# up to the first non digit character
-##		path, ext = os.path.splitext(path)
-##		reverse = path[::-1]
-##		num = ''
-##		for i, t in enumerate(reverse):
-##			if t.isdigit():
-##				num += t
-##			else:
-##				break
-##		path = path[0:(i*-1)] #i? not defined
-##		num = num[::-1]
-##
-##		# Figure out what to return
-##		if numstring:
-##			padding = len(num)
-##			if numstring=='%':
-##				# %04d
-##				num = '%0'+'%sd'%padding
-##			elif len(numstring)==2 and numstring[1].isdigit():
-##				# Specific number of hashes
-##				num = numstring[0] * int(numstring[1])
-##			elif numstring=='##':
-##				# Same number of hashes as number of digits
-##				num = '#' * padding
-##			else:
-##				num = str(numstring)
-##		if join:
-##			return self.__class__(path + num + ext)
-##		return [self.__class__(path), num, ext]
-##
-####	DEPRECATED
-####	def stripext(self):
-####		Remove one file extension from the path. ::
-####
-####          >>>path('/home/guido/python.tar.gz').stripext()
-####		  path('/home/guido/python.tar').
-####		return self.splitext()[0]
-
-	############################################################################
-
-	# misc
 	def ___misc(self):
 		'''Just a helper for easier IDE navigation, sorry/'''
 		pass
@@ -1075,23 +951,11 @@ class PathStr(_base):
 			return '3d'
 		return ''
 
-
-#-------------------------------------------------------------------------------
-#-------------------------------------------------------------------------------
-#-------------------------------------------------------------------------------
-#-------------------------------------------------------------------------------
-
-
-
-class _OrendorffPath(PathStr):
-	"""Mixin for the Path class. This can NOT be used on their own. The only
-	reason this is kept in a mixin class, is to make navigating the code a
-	tiny bit easier. We should probably combine everything into one class,
-	but then we'll loose most of the Git Blame history"""
+	# The rest of this class is mainly from Orendorff
 
 	def __getattr__(self, key, value=None):
-		if key=='realpath':
-			return self.__class__(os_path.realpath(self), self._backslash)
+		##if key=='realpath':
+		##	return self.__class__(os_path.realpath(self), self._backslash)
 
 		# Lets just be nice and allow usage of some standard os_path functions.
 		if key=='dirname':
@@ -1149,11 +1013,6 @@ class _OrendorffPath(PathStr):
 		cls = self.__class__
 		return [cls(s, self._backslash)
 		        for s in glob.glob(_base(self / pattern))]
-
-
-	# --- Reading or writing an entire file at once.
-	# MOVED TO SEPARATE MODULE
-	# --- Methods for querying the filesystem.
 
 	def exists(self):
 		return os_path.exists(self)
@@ -1315,6 +1174,11 @@ class _OrendorffPath(PathStr):
 		"""
 		os.removedirs(self)
 
+##class _OrendorffPath(PathStr):
+	"""Mixin for the Path class. This can NOT be used on their own. The only
+	reason this is kept in a mixin class, is to make navigating the code a
+	tiny bit easier. We should probably combine everything into one class,
+	but then we'll loose most of the Git Blame history"""
 
 	# --- Modifying operations on files
 
@@ -1330,10 +1194,7 @@ class _OrendorffPath(PathStr):
 
 
 ##	# --- Links
-##	# jj: moved unix only stuff
-##	def unlink(self):
-##		os.unlink(self)
-##		return self
+
 ##
 ##	if hasattr(os, 'chown'):
 ##		def chown(self, uid, gid):
@@ -1370,7 +1231,8 @@ class _OrendorffPath(PathStr):
 ##		def chroot(self):
 ##			os.chroot(self)
 
-	if hasattr(os, 'startfile'): # windows only. todo: whats the linux equivalent
+	if hasattr(os, 'startfile'):
+		# windows only. TODO: whats the linux equivalent
 		def startfile(self):
 			try:
 				os.startfile(self)
@@ -1501,11 +1363,6 @@ class _FileOperations(object):
 			else:
 				raise err
 		return True
-
-
-
-
-	#def delete_children(
 
 
 	def remove(self, errors='strict'):
@@ -1776,10 +1633,6 @@ class _FileOperations(object):
 			copy_result = err
 		return copy_result
 
-	def _copy_handleErrors(self, err):
-		#prinxt err, self, destination
-		return err
-
 	def _copy_autoRename(self, f, prefix=''):
 		i = 1
 		name, ext = os.path.splitext(f)
@@ -1797,7 +1650,7 @@ class _FileOperations(object):
 		if self.same(destination):
 			return 'destination same'
 		if self.older(destination):
-			return self._copy_handleErrors('destination newer')
+			return 'destination newer'
 		elif self.newer(destination):
 	##		prinxt '\nDestination file is older\n\t%s\n\t%s\n\t%s\n\t%s'\
 	##			   % (self.slash(), self.date().modified,
@@ -1805,7 +1658,7 @@ class _FileOperations(object):
 			return 'destination older'
 		else:
 			if os.path.getsize(self) == os.path.getsize(destination):
-				return self._copy_handleErrors('destination same')
+				return 'destination same'
 			else:
 				raise NotImplementedError
 		return False
@@ -2667,21 +2520,6 @@ class _WalkList(object):
 		  walk = [f in Path(FOLDER).walk(guess)]
 		  # 6000 files, 0.6 seconds
 		"""
-
-		'''
-		##					# if no .suffix of 3 letters or more, assume this is a dir
-		##					#  this is very very primitive
-		##					isdir = len(_splitext(child)[1]) >= 5 # jkjkkk.jpg > .jpg
-		##					name = os.path.basename(child)
-		##					if not isdir and (name[0],name[4])==(name[0],name[4])\
-		##					   and all([x.isdigit() for x in (name[1],name[2],name[3],name[5])]):
-		##						isdir = True
-		##					if isdir and _splitext(child)[1] in ('.jpeg','.tiff'):
-		##						isdir = False
-		#ext = _splitext(child)[1][1:]
-		#if ext in ('png jpg tif jpeg tiff exr dpx tga mov avi mpg mpeg'):
-		#else '''
-
 		# todo: if pattern matching files, also yields dirs
 
 		args = locals().copy()
@@ -2715,11 +2553,7 @@ class _WalkList(object):
 		if args['errors'] not in ('panic', 'strict', 'warn', 'ignore'):
 			raise ValueError("invalid errors argument. Expected 'panic', 'strict', 'warn', or 'ignore'")
 
-		#try:
 		children = self.listdir(fast=args['fast'])
-		#except Exception, exc:
-		#	_handleException(exc,errors,
-		#					 PathWalkWarning("Unable to list directory '%s': %%(exc)s" % self ))
 
 		for child in children:
 			ext = _splitext(child)[1][1:]
@@ -2729,12 +2563,6 @@ class _WalkList(object):
 				isdir = False
 			else:
 				isdir = _isdir(child)
-				##					try:
-				##						isdir = _isdir(child)
-				##					except Exception as exc:
-				##						if guess:
-				##							continue
-				##						_handleException(exc,errors,PathWalkWarning("Unable to access '%s': %%(exc)s" % self))
 
 			if isdir:
 				if args['ignore_dirs']:
@@ -2752,7 +2580,6 @@ class _WalkList(object):
 					if args['ignore']:
 						if any([fnmatch(childname, ptrn) for ptrn in ignore]):
 							continue
-
 
 ##					if args['FILES_RIGHT_AWAY']:
 ##						parentdir = child
@@ -2919,9 +2746,6 @@ class Path(_OrendorffPath, _FileOperations, _ReadWrite, _WalkList, _Stat):
 	def format(self, *args, **kwargs):
 		return self.__class__(unicode(self).format(*args,**kwargs),
 		                      self._backslash)
-
-	PathMissing = PathMissing
-	'''Missing path exception'''
 
 
 	def __getattr__(self, key):
@@ -3273,6 +3097,84 @@ def path2str(data):
 
 
 if __name__=='__main__':
+	_posix_join = posixpath.join
+	_nt_join = ntpath.join
+
+
+	assert Path('C:\\FOO/BAR') == 'C:/FOO/BAR'
+	assert Path('C:\\FOO/BAR') == 'C:/FOO/BAR'
+	assert Path('C:\\FOO', 'BAR') == 'C:/FOO/BAR'
+	assert Path('C:\\FOO', 'BAR') == 'C:/FOO/BAR'
+
+	for p in (
+		    ['C:foo', 'bar'],
+		    ['C:/foo', 'bar'],
+		    ['C:\\foo', 'bar'],
+		    ['C:\\foo', '/bar'],
+		    ['C:\\foo', '\\bar'],
+		    ['C:\\foo', 'D:/bar'],
+		    ['\\foo', 'bar'],
+		    ['\\foo', 'bar'],
+		    ['//foo', '//bar']):
+		print('\n%s\n%s\n%s' % (p, _posix_join(*p), _nt_join(*p)))
+
+	a, b = Path('C:', 'foo', 'bar'), Path(u'C:\\foo\\bar')
+	a, b = Path('C:/foo/bar'), Path(u'C:\\foo\\bar')
+	assert a == b
+
+	Path(r'C:\foo/bar', backslash='convert')
+	Path(r'C:\foo/bar', backslash='preserve')
+	Path(r'C:\foo/bar', backslash='force')
+	Path(r'C:\foo/bar', backslash='smart')
+
+	def assert_paths(arglist):
+		results = []
+		for args, expect, policy in arglist:
+			if isinstance(args, (list, tuple)):
+				pth = Path(backslash=policy, *args)
+			else:
+				pth = Path(args, backslash=policy)
+			assert pth==expect, AssertionError("Expected '%s', got '%s'" % (expect, pth))
+			results.append([args, expect, pth])
+		return results
+
+	args_convert = [
+	    ['a:/foo',       'a:/foo',      Path.bs_convert],
+	    ['a:/foo/',      'a:/foo/',     Path.bs_convert],
+	    ['b:\\foo',      'b:/foo',      Path.bs_convert],
+	    #['c:foo/bar',    'c:/foo/bar',  Path.bs_convert],
+	    ['d:\\foo/bar',  'd:/foo/bar',  Path.bs_convert],
+	    [r'\\foo\bar',   '//foo/bar',   Path.bs_convert],
+	    [r'/foo\bar',    '/foo/bar',    Path.bs_convert],
+
+	    [['k:',     'foo/bar'],    'k:/foo/bar', Path.bs_convert],
+	    [['l:',     'foo/bar'],    'l:/foo/bar', Path.bs_convert],
+	    [['l',      'foo/bar'],    'l/foo/bar',  Path.bs_convert],
+	    [['m:\\foo', 'bar'],       'm:/foo/bar', Path.bs_convert],
+	    [[r'\\foo',  'bar'],       '//foo/bar',  Path.bs_convert],
+	]
+	assert_paths(args_convert)
+
+	import copy
+	args_force = copy.deepcopy(args_convert)
+	for entry in args_force:
+		entry[1] = entry[1].replace('/', '\\')
+		entry[2] = Path.bs_force
+	assert_paths(args_force)
+
+	args_preserve = copy.deepcopy(args_convert)
+	for entry in args_force:
+		entry[1] = entry[0]
+		entry[2] = Path.bs_preserve
+	assert_paths(args_preserve)
+
+	import doctest
+	doctest.testmod(verbose=True)
+	print('tests passed')
+
+	p = Path('c:\\myProject')#, 'c:/DILDOBANANA/asset/balle/boll.mb')
+
+
 
 	p = Path(r'c:\program files')
 	print(p.contains('C:/PRO'))
