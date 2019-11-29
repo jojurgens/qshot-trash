@@ -19,7 +19,13 @@ for pth in (qshot._QVISTEN_PYTHON,
 		sys.path.append(pth)
 
 import qtpy
-import logview.logview as logview
+try:
+	# Stupid import hacking - will cleanup and rename these modules
+	from logview import MainWindow
+	del MainWindow
+	import logview
+except ImportError:
+	import logview.logview as logview
 import ui
 
 # Colors for NAG, NAG2 and NOTICE steps will not be set if you run this
