@@ -4,9 +4,7 @@ import sys
 _STUDIO = False
 
 STUDIO_SCRIPTDIR = r'S:\pipeline\qscripts\studio\studio-1.0'
-STUDIO_DEV_SCRIPTDIR = r'S:\pipeline\qscripts\studio\studio-dev'
-if os.getenv('USERNAME').lower() in ('jo', 'raymond', 'martin', 'randi', 'frode'):
-	STUDIO_DEV_SCRIPTDIR = r'S:\pipeline\qscripts\studio\studio-alpha'
+STUDIO_DEV_SCRIPTDIR = r'S:\pipeline\qscripts\studio\studio-alpha'
 
 try:
 	import qshot
@@ -15,7 +13,7 @@ except:
 	# todo: get rid of silly Qshot dependency
 	sys.path.append(Template.QSHOT)
 
-QBOOT_PATH   = os.path.normpath(STUDIO_SCRIPTDIR + '/qboot.pyw')
+#QBOOT_PATH   = os.path.normpath(STUDIO_SCRIPTDIR + '/qboot.pyw')
 NUKE_10_BAT  = r'S:\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE_10.bat'
 NUKE_BAT     = r'S:\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'
 NUKE_DEV_BAT = r'S:\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE-dev.bat'
@@ -102,16 +100,17 @@ PROGRAMS = {
         'label': 'QPuters',
         'icon': qicons.actions.config_dark,
         'executable': 'C:/python27/pythonw.exe',
-        'filepath': r'%s\qshot\entities\computer\page\computer_page.py' % qshot.ROOT_EXTERNAL,
+        'filepath': os.path.normpath('%s/entities/computer/page/computer_page.py' % qshot.ROOT)
         }, {
         'label': 'Logging',
-        'icon': "%s/logview/ui/atagar.com__section_devLog.png" % qshot.ROOT_EXTERNAL,
+        'icon': os.path.normpath("%s/logview/ui/atagar.com__section_devLog.png" % qshot.ROOT_EXTERNAL),
         'executable': 'C:/python27/pythonw.exe',
-        'filepath': r'%s/logview/ui/atagar.com__section_devLog.png' % qshot.ROOT_EXTERNAL,
+        'filepath': os.path.normpath('%s/logview/ui/atagar.com__section_devLog.png' % qshot.ROOT_EXTERNAL),
         }, {
         'label': 'Update Qshot',
         'icon': qicons.film.clapper_blue,
-        'filepath': r'%s\qshot\entities\computer\page\computer_page.py' % qshot.ROOT_EXTERNAL
+        'executable': 'C:/python27/python.exe',
+        'filepath': '//qfile02.qvisten.no/pipeline/pipeline/qscripts/deploy/deploy.py'
         },
 		# Some Raymond Sabeltann thing
 		## 'Asset Data',  subprocess.Popen(r'C:\python27\pythonw.exe s:\pipeline\qscripts\qscripts\qscripts-2.4.0\qscripts\packages\asset_tools\gui.py'),

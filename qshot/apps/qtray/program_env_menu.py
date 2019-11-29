@@ -22,7 +22,7 @@ class ProgramEnvMenu(QtGui.QMenu):
 		self.DICT = self.__dict__
 		self.studio_version = studio_version
 		self.scriptDir = self._scriptDir_old if studio_version=='master' else self._scriptDir_dev
-		self.studioDir = cnf.STUDIO_SCRIPTDIR if studio_version=='master' else 'S:\\pipeline\\qscripts\\studio\\studio-dev' # hardcoded, fuckit
+		self.studioDir = cnf.STUDIO_SCRIPTDIR if studio_version=='master' else cnf.STUDIO_DEV_SCRIPTDIR
 
 	def showEvent(self, event):
 		LOG.debug('')
@@ -42,17 +42,11 @@ class ProgramEnvMenu(QtGui.QMenu):
 
 		qth.makeAction(self, 'QBoot...',
 		               lambda: os.startfile( os.path.normpath(self.studioDir + '/qboot.pyw')),
-		               qicons.Icon(r"S:\pipeline\qscripts\studio\studio-master\studio\qboot\ui\if_command_prompt_98682.png"))
+		               qicons.Icon(self.studioDir + '/studio/qboot/ui/if_command_prompt_98682.png'))
 
 		qth.makeAction(self, 'Open LaunchScript Folder...',
 		               lambda: os.startfile(self.scriptDir),
 		               qicons.folders.folder_open)
-
-		##env_py = Path(self.studioDir).parent / 'studio/environment/environment.py'
-		##qth.makeAction(self, 'Edit environment.py',
-		##               lambda: Path(env_py).selectfile(),
-		##               qicons.fileicons.python_file_16)
-
 		super(ProgramEnvMenu, self).showEvent(event)
 
 	def _addSubdirMenu(self, parent, subdir):

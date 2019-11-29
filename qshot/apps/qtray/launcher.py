@@ -533,7 +533,6 @@ class QLaunch(_base):
 
 def startfile(path, widget=None, write_bat=False, send_report=True):
 	LOG.info(path)
-	#path = path.replace('"','')
 	if ':' in path:
 		# Qvisten UNC hack
 		if os.name=='posix':
@@ -579,7 +578,7 @@ def startfile2(executable='', filepath='', args='', widget=None,  send_report=Tr
 	#	bat.startfile()
 	#	if send_report:
 	#		report('Start %s (temp bat)' % filepath)
-	if not os.filepath.exists(filepath):
+	if not os.path.exists(filepath):
 		if widget:
 			QtGui.QMessageBox.critical(widget, 'Missing',
 			                           'Can\'t find '+filepath,
