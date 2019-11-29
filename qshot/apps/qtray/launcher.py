@@ -30,6 +30,9 @@ import qshot.loggers2 as loggers
 if __name__=='__main__':
 	_qslogger = loggers.getLogger('qshot')
 	_qslogger.setLevel(1)
+	if 'logview' in sys.argv:
+		loggers.addSocketHandler()
+
 LOG = loggers.getLogger('qshot.qtray.launcher')
 
 
@@ -40,7 +43,6 @@ POPUP_MAXIMUM_WINDOW_HEIGHT = 590
 
 QSETTINGS_ID = ('qscripts', 'FuckeBalje277')
 PROJECTMENU_TEST = False
-POPUPWIDGET = True
 
 if POPUPWIDGET:
 	import qshot.qt.projexui.xpopupwidget as xpopupwidget
@@ -62,7 +64,7 @@ class QLaunch(_base):
 
 	def __init__(self, parent=None, standalone=POPUPWIDGET,
 	             solan=True, moveStuffLala=True, cx_freeze=False, trayWidget=None):
-		super(QLaunch, self).__init__(parent or 'NO PARENT')
+		super(QLaunch, self).__init__(parent)
 		LOG.info('')
 		self.layout().setMargin(0)
 		self.DICT = self.__dict__
@@ -558,6 +560,40 @@ def startfile(path, widget=None, write_bat=False, send_report=True):
 			report('Start %s' % path)
 		os.startfile(path)
 
+
+def startfile2(executable='', filepath='', args='', widget=None,  send_report=True,
+               write_bat=False, **swallow):
+	LOG.info(filepath)
+	if ':' in filepath:
+		# Qvisten UNC hack
+		if os.name=='posix':
+			filepath = filepath.lower().replace('/','\\')\
+				       .replace('n:', r'\\qfile02')\
+				       .replace('p:', r'\\qfile02')\
+				       .replace('r:', r'\\qarchive01\archive')\
+				       .replace('s:', r'\\qfile02\pipeline')
+	command = '%s %s %s' % (executable, filepath, args)
+	#if write_bat:
+	#	bat = filepath(__file__).parent / 'temp.bat'
+	#	bat.write(filepath)
+	#	bat.startfile()
+	#	if send_report:
+	#		report('Start %s (temp bat)' % filepath)
+	if not os.filepath.exists(filepath):
+		if widget:
+			QtGui.QMessageBox.critical(widget, 'Missing',
+			                           'Can\'t find '+filepath,
+			                           QtGui.QMessageBox.Ok)
+		else:
+			raise OSError('Can\'t find\n'+filepath)
+	else:
+		if send_report:
+			report('Start %s' % filepath)
+		if not executable:
+			executable = 'C:\Python27\python.exe',
+		subprocess.Popen('%s %s %s' % (executable, filepath, args)) # should use Qt command thing here, with error reporting
+
+
 def launchSomething(what, version, widget):
 	LOG.info(what)
 	func = globals().get('launch_'+what)
@@ -578,27 +614,13 @@ class ToolsMenu(QtGui.QMenu):
 		import qshot.qt.qthelpers as qth
 		acs = self._qtrayMenu.actions
 
-		qth.makeAction(self, 'QPuters',
-		               lambda *x: startfile(r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\entities\computer\page\computer_page.py", self),
-		               icon=qicons.actions.config_dark)
-
-		self.addSeparator()
-		qth.makeAction(self, 'Update Qshot',
-		               lambda *x: startfile(r"S:\pipeline\qscripts\deploy\deploy.py"),
-		               icon = qicons.film.clapper_blue)
-
-		qth.makeAction(self, 'Restore Qshot defaults',
-		               lambda *x: qshotRestoreDefaults(self),
-		               icon = qicons.film.clapper_red)
-
-		self.addSeparator()
-		qth.makeAction(self, 'Logging',
-		               lambda *x: subprocess.Popen(r'C:\python27\pythonw.exe C:\qvisten_pipeline\qshot_testing\qshot-3\external\logview\MAIN.pyw'),
-		               icon = qicons.Icon(r"C:\qvisten_pipeline\qshot_testing\qshot-3\external\logview\ui\atagar.com__section_devLog.png").QIcon)
-
-		qth.makeAction(self, 'Asset Data',
-		               lambda *x: subprocess.Popen(r'C:\python27\pythonw.exe S:\pipeline\qscripts\qscripts\qscripts_2.2.2\qscripts\packages\asset_tools\gui.pyw'),
-		               icon = qicons.shotgun.Asset.QIcon)
+		for entry in cnf.PROGRAMS['toolsMenu']:
+			if not entry:
+				self.addSeparator()
+			else:
+				qth.makeAction(self, entry['label'],
+				               partial(startfile2, parent=self, **entry),
+				               icon=qicons.Icon(entry['icon']).QIcon)
 
 		self.addSeparator()
 		self.addMenu(self._qtrayMenu.menus['Rv'])

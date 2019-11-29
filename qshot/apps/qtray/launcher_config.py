@@ -44,61 +44,17 @@ def _get_existing_path_hack(*files):
 			return f
 
 
+
 PROGRAMS = {
-    'nuke_versions': ['Nuke 9', 'NukeX 9', 'NukeX 9 Assist',
-                      'Nuke 9 (no scripts/plugins)',
-                      '-',
-                      'Nuke 10', 'NukeX 10', 'NukeX 10 Assist',
-                      'Nuke 10 (no scripts/plugins)',
-                      '-',
-                      'Nuke 10 Studio', 'Nuke 10 HieroPlayer',
-                      '-',
-                      'Nuke 11', 'NukeX 11', 'Nuke 11 Assist',
-                      'Nuke 11 (no scripts/plugins)',
-                      'Nuke dev',
-                      '-',
-                      'Nuke Studio',
-                      'HieroPlayer'],
+    'nuke_versions': [
+        'Nuke 11', 'NukeX 11', 'Nuke 11 Assist',
+        'Nuke 11 (no scripts/plugins)',
+        'Nuke dev',
+        '-',
+        'Nuke Studio',
+        'HieroPlayer'],
     'nuke_default': 'Nuke 11',
     'nuke': {
-        'Nuke 9':  {
-            'icon': qicons.logos.nuke9,
-            'execute': NUKE_10_BAT + ' nuke9'},
-
-        'NukeX 9': {
-            'icon': qicons.logos.nukeX9,
-            'execute': NUKE_10_BAT + ' nuke9 --nukex'},
-
-        'NukeX 9 Assist': {
-            'buttonLabel': 'Assist 9',
-            'icon': qicons.logos.nuke9,
-            'execute': NUKE_10_BAT + ' nuke9 --nukeassist'},
-
-        'Nuke 9 (no scripts/plugins)': {
-            'buttonLabel': 'N Default',
-            'icon': qicons.logos.nuke9grey,
-            'execute': NUKE_10_BAT + ' nuke9 --safe -V'},
-
-        'Nuke 10':  {
-            'icon': qicons.logos.nuke9,
-            'execute': NUKE_10_BAT + ' nuke10'},
-
-        'NukeX 10': {
-            'icon': qicons.logos.nukeX9,
-            'execute': NUKE_10_BAT + ' nuke10 --nukex'},
-
-        'NukeX 10 Assist': {
-            'buttonLabel': 'Assist 10',
-            'icon': qicons.logos.nuke9,
-            'execute': NUKE_10_BAT + ' nuke10 --nukeassist'},
-
-        'Nuke 10 (no scripts/plugins)': {
-            'buttonLabel': 'N Default',
-            'icon': qicons.logos.nuke9grey,
-            'execute': NUKE_10_BAT + ' nuke10 --safe -V'},
-
-        # ---------------------------------------------------------------------
-        # NEW VERSION - waiting for Henrik before we can switch to this...
         'Nuke 11': {
             'buttonLabel': 'Nuke 11',
             'icon': qicons.logos.nuke9,
@@ -134,69 +90,37 @@ PROGRAMS = {
             'icon': qicons.logos.hiero,
             'execute': QSTART_NUKE + ' hieroplayer projectname'}
 
-        # ---------------------------------------------------------------------
-        # UGLY OLD VERSION
-##        'Nuke 11':  {
-##                'icon': qicons.logos.nuke7,
-##                'execute': NUKE_BAT + ' nuke11'},
-##
-##        'NukeX 11': {
-##                'icon': qicons.logos.nukeX7,
-##                'execute': NUKE_BAT + ' nuke11 --nukex'},
-##
-##        'NukeX 11 Assist': {
-##                'buttonLabel': 'Assist 11',
-##                'icon': qicons.logos.nuke7,
-##                'execute': NUKE_BAT + ' nuke11 --nukeassist'},
-##
-##        'Nuke 11 (no scripts/plugins)': {
-##                'buttonLabel': 'N Default',
-##                'icon': qicons.logos.nuke9grey,
-##                'execute': NUKE_10_BAT + ' nuke11 --safe -V'},
-##
-##        'Nuke Dev': { # THIS IS THE NEW SHIT ..................................
-##            'buttonLabel': 'Nuke Dev',
-##            'icon': qicons.logos.nuke_bomb,
-##            'execute': QSTART_NUKE + ' nuke projectname -qnuke dev'},
-##
-##        'Nuke Studio': {
-##                'buttonLabel': 'N Studio',
-##                'icon': qicons.logos.nukeStudio,
-##                'execute': NUKE_BAT + ' nuke11 --studio'},
-##
-##        'HieroPlayer': {
-##                'buttonLabel': 'Hiero Pl',
-##                'icon': qicons.logos.hiero,
-##                'execute': NUKE_BAT + ' nuke11 --player'},
-##
-##        'Nuke 11 Studio': {
-##                'buttonLabel': 'N Studio',
-##                'icon': qicons.logos.nukeStudio,
-##                'execute': NUKE_BAT + ' nuke11 --studio'},
-##        'Nuke 11 HieroPlayer': {
-##                'buttonLabel': 'Hiero Pl',
-##                'icon': qicons.logos.hiero,
-##                'execute': NUKE_BAT + ' nuke11 --player'},
-        # ---------------------------------------------------------------------
-
         },
 
     'qshot2': {
-        'Qshot':        [qicons.film.clapper_blue,
-                        _get_existing_path_hack(r'C:\qvisten_pipeline\qshot\qshot2\qshot_main.pyw',
-                                                r'C:\qvisten_pipeline\qshot\qshot_main.pyw')],
-        #'Qshot Debug':  [qicons.icons.command_prompt_16,
-        #                 launch_qshot_debug],
-        #'Qshot Dev':    [qicons.icons.firebug_16,
-        #                 launch_qshot_debug],
+        'Qshot': [qicons.film.clapper_blue,
+                  _get_existing_path_hack(r'C:\qvisten_pipeline\qshot\qshot2\qshot_main.pyw',
+                                          r'C:\qvisten_pipeline\qshot\qshot_main.pyw')]
         },
 
+    'toolsMenu': [{
+        'label': 'QPuters',
+        'icon': qicons.actions.config_dark,
+        'executable': 'C:/python27/pythonw.exe',
+        'filepath': r'%s\qshot\entities\computer\page\computer_page.py' % qshot.ROOT_EXTERNAL,
+        }, {
+        'label': 'Logging',
+        'icon': "%s/logview/ui/atagar.com__section_devLog.png" % qshot.ROOT_EXTERNAL,
+        'executable': 'C:/python27/pythonw.exe',
+        'filepath': r'%s/logview/ui/atagar.com__section_devLog.png' % qshot.ROOT_EXTERNAL,
+        }, {
+        'label': 'Update Qshot',
+        'icon': qicons.film.clapper_blue,
+        'filepath': r'%s\qshot\entities\computer\page\computer_page.py' % qshot.ROOT_EXTERNAL
+        },
+		# Some Raymond Sabeltann thing
+		## 'Asset Data',  subprocess.Popen(r'C:\python27\pythonw.exe s:\pipeline\qscripts\qscripts\qscripts-2.4.0\qscripts\packages\asset_tools\gui.py'),
+		##               icon = qicons.shotgun.Asset.QIcon)
+    ],
 
     'qshot3': {
         'Qshot':        [qicons.film.clapper_blue,
-                        _get_existing_path_hack(r'C:\qvisten_pipeline\qshot\qshot\qshot_main.pyw',
-                                                r'C:\qvisten_pipeline\qshot_testing\qshot-3\qshot_main.pyw')],
-##                        r'C:\qvisten_pipeline\qshot\qshot_main.pyw' % qshot.ROOT_PACKAGE],
+                         os.path.normpath(qshot.ROOT_PACKAGE + '/qshot_main.pyw')],
         'Qshot Debug':  [qicons.icons.command_prompt_16,
                          launch_qshot_debug],
         'Qshot Dev':    [qicons.icons.firebug_16,
