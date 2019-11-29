@@ -341,20 +341,12 @@ class PathStr(_base):
 		if other in [(), ('',), (None,), ([],), [''], '']:
 			return str(self) == ''
 
-
 		if Path.options.eq_ignore_slash:
-			self2 = [x for x in unicode(self).replace('\\','/').split('/') if x]
-			other2 = [x for x in unicode(other).replace('\\','/').split('/') if x]
-
-			#if 'qshot-dev' in __file__:
-			#	assert posixpath.normpath('/'.join(self2))=='/'.join(self2)
-			#	assert posixpath.normpath('/'.join(other2))=='/'.join(other2)
+			self2  = [x for x in str(self).replace('\\','/').split('/') if x]
+			other2 = [x for x in str(other).replace('\\','/').split('/') if x]
 			return self2 == other2
 		else:
-			##if 'qshot-dev' in __file__ and not os.getenv('RUNNING_UNITTEST'):
-			##	import qshot
-			##	qshot.RAISE_HELL('Path==x')
-			return unicode(self) == unicode(other)
+			return str(self) == str(other)
 
 	def not_equal(self, other):
 		return not self.equal(other)
@@ -411,6 +403,8 @@ class PathStr(_base):
 		# bug: must cast to str first in case path contains ip number
 		pth = self.__class__(os_path.dirname(unicode(self)), self._backslash)
 		isinstance(pth, Path) # WingIde completion helper
+		if pth.endswith('/') or pth.endswith('\\'):
+			pth = pth[:-1]
 		return pth
 
 	def _parent(self):
@@ -511,7 +505,11 @@ class PathStr(_base):
 	def replace(self, str1, str2):
 		'''Replace first string with second in path. Returns a new path object.'''
 		pth = unicode(self).replace(str1, str2)
-		return self.__class__(pth, self._backslash)
+		if str2 in ('/', '\\'):
+			bs = self.bs_preserve
+		else:
+			bs = self._backslash
+		return self.__class__(pth, bs)
 
 	@property
 	def url(self, backslash=False):
@@ -695,113 +693,48 @@ class PathStr(_base):
 		return self.__class__(newpath)
 
 	def splitroot(self): # AbstractPath
-		'''Split a path into root and remainder.::
+		'''Split a path into root and remainder.
 
-		  >>> Path(r'c:\projects\myProject\file').splitdrive()
-		  (Path(u'c:'), u'/projects/myProject/file')
-		  (Path(''), Path('c:\\projects\\myProject\\file')) # linux
+		This has NOT been tested propert on Linux. ::
 
-		This is almost identical to ``Path.splitdrive`` (which is the exact
-		equivalent to ``os.path.splitdrive``), except it's a bit more Windows
-		friendly in places, and works the same for Windows paths on Windows and
-		Linux.
+		  >>> Path('c:/foo').splitroot()
+		  (Path('c:'), '/foo')
+		  >>> Path('//server/shared_folder/foo').splitroot()
+		  (Path('//server/shared_folder'), '/foo')
+		  >>> Path('').splitroot()
+		  ('', '')
+		  >>> Path('.').splitroot()
+		  ('', '.')
+		  >>> Path('/foo/bar').splitroot()
+		  ('', Path('/foo/bar'))
+		  >>> Path('/foo').splitroot()
+		  ('', Path('/foo'))
+		  >>> Path('foo').splitroot()
+		  ('', Path('foo'))
 
-		Windows UNC paths are split into UNC mount point and relative path, even on
-		Linux.: ::
-
-		  >>> Path(r'\\server\projects\myProject\file').splitdrive() # same as os.splitdrive
-		  (Path(u'.'), Path(u'\\\\server\\projects\\myProject\\file'))
-		  (Path(''), Path('\\\\server\\projects\\myProject\\file')) # linux
-		  ...
-		  >>> Path(r'\\server\projects\myProject\file').splitroot()
-		  (Path(u'\\\\server\\projects'), u'\\myProject\\file')
-		  [Path('\\\\server\\projects'), Path('\\myProject\\file')]
-
-		A Windows drive letter path is split the same way on Windows and Linux: ::
-
-		  >>> Path(r'\\server\projects\myProject\file').splitdrive()
-		  (Path(''), Path('\\\\server\\projects\\myProject\\file')) # linux
-		  ...
-		  >>> Path(r'\\server\projects\myProject\file').splitroot()
-		  (Path(u'\\\\server\\projects'), u'\\myProject\\file')
-		  [Path('\\\\server\\projects'), Path('\\myProject\\file')]
-		  ...
-		  >>> Path('a/b/c').splitdrive()
-		  (Path(u''), Path(u'a/b/c'))
-		  (Path(''), Path('a/b/c')) # linux
-		  ...
-		  >>> Path('a/b/c').splitroot()
-		  (Path(u'a'), u'/b/c') # windows noooo  /////////
-		  [Path(''), Path('a/b/c')] # linux
-
-		We've kept the standard splitdrive command as ``Path.splitdrive`, to
+		We have kept the standard splitdrive command as ``Path.splitdrive`, to
 		avoid changing the behaviour of the standard function, even though
 		they overlap.
 		'''
-		# Maybe> Raises ``ValueError`` if path cannot be split, unlike
-		#``os.path.splitdrive`` which just returns '' as the first element.
-
-		root = ''
-		# if path starts with TWO slashes, this is a UNC path (or a misspelled
-		# Posix path, but screw that)
-		if self.startswith('//') or self.startswith('\\\\'):
-			import ntpath
+		# FIXME: Maybe raise Exception if path cannot be split, unlike `os.path.splitdrive`
+		#        which just returns '' as the first element.
+		if os.name!='nt':
+			raise NotImplementedError('Never tested on Linux')
+		sep = '\\' if '\\' in str(self) else '/'
+		if str(self)=='':
+			return ('', '')
+		elif str(self)=='.':
+			return ('', '.')
+		elif self.startswith(sep+sep):
 			root, rest = ntpath.splitunc(self)
-		elif self[0].isalpha() and self[1]==':' and self[2] in '\\/':
-			root, rest = self[:3], self[3:]
+		elif self[0].isalpha() and self[1]==':':
+			root, rest = self[:2], self[2:]
 		else:
 			root, rest = os_path.splitdrive(self)
-
-		# REALLY NOT SURE ABOUT THIS>
-		# FOKKIT FOR NOW, too buggy, or...
-		if root == '':
-			#prinxt 'root is ""'
-			splat = self.splitall()
-			sep = '\\' in self and '\\' or '/'
-			#[type(p) for p in splat]
-			if splat[0] in ['', '.'] and os.name=='nt':
-				raise Exception('hnggh')
-
-			if splat[0] in ['', '.']:
-				root, rest = splat[1], sep + sep.join(splat[2:])
-			else:
-				root, rest = splat[0], sep + sep.join(splat[1:])
-			if rest.startswith(sep):
-				root += sep
-				rest = rest[1:]
-
-		return (self.__class__(root, self._backslash), rest)
-
-##		# If path starts with slash and this is Windows, we don't want root to
-##		# just be the slash.
-##		# Actually, does this ever happen? And aren't we moving too far into the
-##		# magic forest now
-		#return self.__class__(root), rest
-##
-##		if root:
-##			if rest[0] == '\\':
-##				# Here we may remove sno trailing slash on drive part
-##				rest = rest[1:]
-##			return P(root), rest
-##			# @@MO: Should test altsep too.
-##		if self.startswith(os_path.sep):
-##			return P(os_path.sep), P(rest[len(os_path.sep):])
-##		if os_path.altsep and self.startswith(os_path.altsep):
-##			return P(os_path.altsep), P(rest[len(os_path.altsep):])
-##		return P(""), self
-
-
-	# replaced by AbstractPath.split_root ??
-	# TODO: rename to splitdrive, if that
-	def splitdrive(self):
-		""" p.splitdrive() -> Return (p.drive, <the rest of p>).
-
-        Split the drive specifier from this path.  If there is
-        no drive specifier, p.drive is empty, so the return value
-        is simply (path(''), p).  This is always the case on Unix.
-        """
-		drive, rel = os_path.splitdrive(self)
-		return self.__class__(drive, self._backslash), rel
+		if root:
+			return self.__class__(root, backslash=self._backslash), rest
+		else:
+			return root, self.__class__(rest, backslash=self._backslash)
 
 	def splitnum(self, numstring='', join=False):
 		# todo 2015-05-20: Deal with tar.gz, ass.gz
@@ -814,11 +747,10 @@ class PathStr(_base):
 			return self.__class__(splat, self._backslash)
 		return [self.__class__(splat[0], self._backslash),
 		        splat[1], splat[2]]
-
 	splitnum.__doc__ = _pathstr.splitnum.__doc__
 
 	def ___misc(self):
-		'''Just a helper for easier IDE navigation, sorry/'''
+		'''Just a helper for easier IDE navigation, okay?'''
 		pass
 
 	def equal(self, other, ignore_slash=None, ignore_case=None):
@@ -855,7 +787,8 @@ class PathStr(_base):
 		   True
 		"""
 		first = unicode(self).replace('\\', '/')
-		second = unicode(other).replace('\\', '/')
+		if str(other) not in ('/', '\\'):
+			second = unicode(other).replace('\\', '/')
 
 		if ignore_case:
 			first, second = first.lower(), second.lower()

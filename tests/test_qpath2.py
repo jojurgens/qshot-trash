@@ -323,18 +323,37 @@ class test_PathStr(unittest.TestCase):
 			Path(u'//qfile02/pipeline/qscripts/qscripts_current/resources/unittest').splitunc() \
 		            == (u'', u'//qfile02/pipeline/qscripts/qscripts_current/resources/unittest')
 		else:
-			# todo: how to handle winm path spliiting on lin, etc
+			# todo: how to handle winm path splitting on line, etc
 			assert pw.splitall() == ['', 'S:', 'scripts', 'jjScripts_beta', 'qbrain', 'suppa.txt']
-			assert pw.splitroot() == ('', 'S:/scripts/jjScripts_beta/qbrain/suppa.txt')
 			assert pl.splitall() == ['/', 'scripts', 'jjScripts_beta', 'qbrain', 'suppa.txt']
 			assert pl.splitroot() == ('/', 'scripts/jjScripts_beta/guiqbrain/suppa.txt')
 
 		assert pw.splitext() == (u'S:/scripts/jjScripts_beta/qbrain/suppa', u'.txt')
 		assert pw.splitpath() == (u'S:/scripts/jjScripts_beta/qbrain', u'suppa.txt')
 
-	def test_backslash(self):
-		print('disabled test_backslash')
+	def test_1splitroot(self):
+		p = Path('c:/foo/bar')
+		assert p.splitroot() \
+		       == os.path.splitdrive(p) \
+		       == ('c:', '/foo/bar')
+		assert p.parent.parent == 'c:'
 
+		p2 = Path('//server/shared_folder/foo')
+
+		assert os.path.splitdrive(p2) \
+		       == p2.splitunc() \
+		       == os.path.splitdrive(p2) \
+		       == (u'//server/shared_folder', u'/foo')
+
+		assert Path('c:/foo').splitroot()  == ('c:', '/foo')
+		assert Path('//server/shared_folder/foo').splitroot()  == ('//server/shared_folder', '/foo')
+		assert Path('').splitroot()  == ('', '')
+		assert Path('.').splitroot()  == ('', '.')
+		assert Path('/foo/bar').splitroot() == ('', '/foo/bar')
+		assert Path('/foo').splitroot() == ('', '/foo')
+		assert Path('foo').splitroot() == ('', 'foo')
+
+	def test_backslash(self):
 		assert Path('xyz') == 'xyz'
 		assert Path('x','y','z') == 'x/y/z'
 		assert Path('x','y','z', backslash=True) == r'x\y\z'
