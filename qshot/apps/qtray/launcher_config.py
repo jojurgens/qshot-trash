@@ -92,7 +92,7 @@ PROGRAMS = {
 
     'qshot2': {
         'Qshot': [qicons.film.clapper_blue,
-                  _get_existing_path_hack(r'C:\qvisten_pipeline\qshot\qshot2\qshot_main.pyw',
+                  _get_existing_path_hack(r'C:\FAEN\qshot\qshot2\qshot_main.pyw',
                                           r'C:\qvisten_pipeline\qshot\qshot_main.pyw')]
         },
 

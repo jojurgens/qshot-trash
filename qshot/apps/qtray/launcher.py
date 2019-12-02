@@ -267,14 +267,10 @@ class QLaunch(_base):
 	def _setupNukeMenu(self):
 		LOG.debug('')
 		self.menu_nuke = QtGui.QMenu(self)
-		oldNuke = QtGui.QMenu(self.menu_nuke)
-		oldNuke.setTitle('Old Nukes')
-		self.menu_nuke.addMenu(oldNuke)
 
 		for i, version in enumerate(self.config['nuke_versions']):
-			menu = oldNuke if i < 13 else self.menu_nuke
 			if version == '-':
-				menu.addSeparator()
+				self.menu_nuke.addSeparator()
 				continue
 			if version not in self.config['nuke']:
 				continue
@@ -282,11 +278,11 @@ class QLaunch(_base):
 			if isinstance(cnf, list):
 				icon, path = cnf
 				label = version
-				action = qth.makeAction(menu, version, icon=icon)
+				action = qth.makeAction(self.menu_nuke, version, icon=icon)
 				action.triggered[bool].connect(lambda x, v=version: \
 				                               self.setAppVersion('nuke', v, True))
 			else:
-				action = qth.makeAction(menu,
+				action = qth.makeAction(self.menu_nuke,
 				                        cnf.get('menuLabel', version),
 				                        icon=cnf['icon'])
 			action.triggered[bool].connect(lambda x, v=version: \
