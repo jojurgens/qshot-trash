@@ -4,7 +4,7 @@ import sys
 _STUDIO = False
 
 STUDIO_SCRIPTDIR = r'S:\pipeline\qscripts\studio\studio-1.0'
-STUDIO_DEV_SCRIPTDIR = r'S:\pipeline\qscripts\studio\studio-alpha'
+STUDIO_DEV_SCRIPTDIR = r'S:\pipeline\qscripts\studio\studio-master'
 
 try:
 	import qshot
@@ -17,7 +17,7 @@ except:
 NUKE_10_BAT  = r'S:\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE_10.bat'
 NUKE_BAT     = r'S:\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE.bat'
 NUKE_DEV_BAT = r'S:\pipeline\programfiles\robocopyFromServerToLocalAndStart_NUKE-dev.bat'
-QSTART_NUKE  = r'c:\python27\python.exe S:\pipeline\qscripts\studio\studio-dev\qstart_command.py'
+QSTART_NUKE  = r'c:\python27\python.exe S:\pipeline\qscripts\studio\studio-master\qstart_command.py'
 
 MAYA_LAUNCHSCRIPT_FOLDER        = os.path.normpath(STUDIO_SCRIPTDIR     + '/launchers')
 MAYA_DEV_LAUNCHSCRIPT_FOLDER    = os.path.normpath(STUDIO_DEV_SCRIPTDIR + '/launchers')
