@@ -25,7 +25,7 @@ get_playlist_from_shotlist = qshot_playlist.get_playlist_from_shotlist # backw c
 # blahrggh - move to global
 RV_DEFAULTS = {
     'outfps': 24,
-    'outgamma': 0.8,
+    'outgamma': 1.0,
     'rthreads': 6,
     'quality': 0.9,
     'codec': 'avc1'
