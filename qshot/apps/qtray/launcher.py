@@ -41,7 +41,7 @@ POPUPWIDGET = (__name__!='__main__'
 POPUP_MAXIMUM_WINDOW_WIDTH = 273
 POPUP_MAXIMUM_WINDOW_HEIGHT = 590
 
-QSETTINGS_ID = ('qscripts', 'FuckeBalje277')
+QSETTINGS_ID = ('qscripts', 'qlaunch-3.0-beta51o')
 PROJECTMENU_TEST = False
 
 if POPUPWIDGET:
