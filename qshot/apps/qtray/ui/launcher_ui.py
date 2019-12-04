@@ -208,6 +208,7 @@ class Ui_MainWindow(object):
 		icon = QtGui.QIcon()
 		icon.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/icons/qvisten/qvistenGreen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		MainWindow.setWindowIcon(icon)
+
 		self.centralwidget = QtGui.QWidget(MainWindow)
 		self.centralwidget.setMinimumSize(QtCore.QSize(269, 580))
 		self.centralwidget.setMaximumSize(QtCore.QSize(269, 580))
@@ -408,7 +409,7 @@ class Ui_MainWindow(object):
 		icon5 = QtGui.QIcon()
 		icon5.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/launcher/film_clapper_grey.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.b_qshot2.setIcon(icon5)
-		self.b_qshot2.setIconSize(QtCore.QSize(50, 50))
+		self.b_qshot2.setIconSize(QtCore.QSize(40, 40))
 		self.b_qshot2.setFlat(True)
 		self.b_qshot2.setObjectName(_fromUtf8("b_qshot2"))
 		self.verticalLayout_13.addWidget(self.b_qshot2)
@@ -417,7 +418,7 @@ class Ui_MainWindow(object):
 		self.l_qshot2.setMinimumSize(QtCore.QSize(65, 18))
 		self.l_qshot2.setMaximumSize(QtCore.QSize(65, 18))
 		self.l_qshot2.setStyleSheet(_fromUtf8("QPushButton{\n"
-"    color:rgb(200,200,200);\n"
+"    color:rgb(150,150,150);\n"
 " }QPushButton::pressed {\n"
 "    border: 1px transparent;\n"
 " }"))

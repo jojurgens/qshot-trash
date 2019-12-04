@@ -105,7 +105,7 @@ PROGRAMS = {
         'label': 'Logging',
         'icon': os.path.normpath("%s/logview/ui/atagar.com__section_devLog.png" % qshot.ROOT_EXTERNAL),
         'executable': 'C:/python27/pythonw.exe',
-        'filepath': os.path.normpath('%s/logview/ui/atagar.com__section_devLog.png' % qshot.ROOT_EXTERNAL),
+        'filepath': os.path.normpath('%s/logview/ui/MAIN.pyw' % qshot.ROOT_EXTERNAL),
         }, {
         'label': 'Update Qshot',
         'icon': qicons.film.clapper_blue,
