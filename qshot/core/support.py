@@ -299,13 +299,13 @@ def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 			from exceptions import DebugError as exception_class
 		raise exception_class(message)
 	else:
-		global _raise_hell_logger
-		if _raise_hell_logger is None:
-			_raise_hell_logger = qshot.loggers2.getLogger('qshot.RAISE_HELL')
-		_raise_hell_logger._log(qshot.loggers2.error, 'Debug error: '+message, None)
-
-		errlogger = ErrorLogger()
-		errlogger.report_message('Warning: '+message, level='warning')
+		##global _raise_hell_logger
+		##if _raise_hell_logger is None:
+		##	_raise_hell_logger = qshot.loggers2.getLogger('qshot.RAISE_HELL')
+		##_raise_hell_logger._log(qshot.loggers2.error, 'Debug error: '+message, None)
+        ##
+		##errlogger = ErrorLogger()
+		##errlogger.report_message('Warning: '+message, level='warning')
 
 		if echo:
 			print('Debug error: '+message)
