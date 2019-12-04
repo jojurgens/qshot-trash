@@ -1,16 +1,14 @@
-# -*- coding: utf-8-*-
-
 import os, time, sys
+# ------------------------------------------------------------------------------
+if __name__=='__main__':
+	import imp
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# ------------------------------------------------------------------------------
 from qshot.qt import QtGui, QtCore, Qt
 tm = time.time()
-# ------------------------------------------------------------------------------
-# set sys.path
-import imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-# ------------------------------------------------------------------------------
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 from qshot.lib.qpath import Path

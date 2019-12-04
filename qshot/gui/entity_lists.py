@@ -9,7 +9,7 @@ import qshot.qt
 from qshot.qt import QtGui, QtCore ,Qt
 from qshot.qt.projexui.xwidgets import xtreewidget
 import qshot.config.tasks as config_tasks
-from qshot.config import status as cnf_status
+from qshot.config.tasks import status as cnf_status
 from qshot.loggers2 import getLogger, getLogName
 
 BETA_3 = qshot.__version__.startswith('3')

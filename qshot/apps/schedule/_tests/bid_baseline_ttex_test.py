@@ -19,13 +19,13 @@ def _reset_db(events=False, test_timing=False):
 		tm = time.time()
 		assets = _fnd('Asset', projectname='big_buck_bunny')#, code='acorn')
 		assets.tasks
-		log.warn('Api find {} assets with {} tasks in {:.2f}s'
+		log.warn('Api _fnd {} assets with {} tasks in {:.2f}s'
 			     .format(len(assets), sum([len(a.tasks) for a in assets]), time.time()-tm))
 
 	tm = time.time()
 	assets = Asset.find(Asset.projectname=='big_buck_bunny',
 	                    joinedload=['tasks'], precommit=False)
-	log.warn('Sqa find {} assets with {} tasks in {:.2f}s'
+	log.warn('Sqa _fnd {} assets with {} tasks in {:.2f}s'
 	         .format(len(assets), sum([len(a.tasks) for a in assets]), time.time()-tm))
 
 

@@ -1,4 +1,3 @@
-# -*- coding: utf-8-*-
 __all__ = ['CheckBoxDelegate', 'ComboDelegate', 'CompleterDelegate', 'HtmlDelegate',
            'ImageDelegate', 'ProgressBarDelegate', 'SpinBoxDelegate', 'checkBoxRect']
 

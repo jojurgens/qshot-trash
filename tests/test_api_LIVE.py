@@ -152,6 +152,40 @@ class TestVariousStuff(unittest.TestCase):
 		import qshot.api.config
 		qshot.api.config._test()
 
+class TestVariousStuff(unittest.TestCase):
+	def test_api_cache_thread(self):
+		from qshot.api import cache
+		cache._test_thread()
+
+	def test_api_cache1(self):
+		from qshot.api import cache
+		cache._test1()
+
+	def test_api_cache2(self):
+		from qshot.api import cache
+		cache._test2()
+
+	def test_api_projectconfig(self):
+		import qshot.api.config
+		qshot.api.config._test()
+
+class TestVariousStuff(unittest.TestCase):
+	def test_api_cache_thread(self):
+		from qshot.api import cache
+		cache._test_thread()
+
+	def test_api_cache1(self):
+		from qshot.api import cache
+		cache._test1()
+
+	def test_api_cache2(self):
+		from qshot.api import cache
+		cache._test2()
+
+	def test_api_projectconfig(self):
+		import qshot.api.config
+		qshot.api.config._test()
+
 def run():
 	run_test(TestVariousStuff)
 	run_test(Test_live_fetch_many_to_many)

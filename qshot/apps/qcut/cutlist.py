@@ -19,14 +19,13 @@ import pprint
 from UserList import UserList
 
 from qshot.lib.qpath import Path
+from qshot import loggers2
 import finalcut.fcp_read as fcp_read
 import config as CONFIG
 import __init__ as _init
 #import projectpaths.projectpaths as projectpaths
 import util
 UserError = CONFIG.UserError
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
 
 def log(text):
 	pass
@@ -49,7 +48,7 @@ ZERO = 0
 FPS = int(os.getenv('FPS','24'))
 
 class CutList(object):
-	_log = register_logger(_LOGNAME+'.CutList')
+	_log = loggers2.getLogger(__name__+'.CutList')
 	_log.debug2 = _log.debug
 	__version__ = '1.1.1'
 	def __init__(self,

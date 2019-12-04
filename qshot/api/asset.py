@@ -1,4 +1,3 @@
-# -*- coding: utf-8-*-
 __all__ = ['AssetInfo',  'create_asset']
 
 import time

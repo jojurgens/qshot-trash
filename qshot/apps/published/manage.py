@@ -27,7 +27,7 @@ import application
 import actions
 import overrides
 
-_PROJECTNAME = os.getenv('PROJECTNAME', 'sabeltann')
+_PROJECTNAME = os.getenv('PROJECTNAME', 'knutsen2')
 
 def launch(parent=None, show=True, project=_PROJECTNAME):
 	if not qshot.gui.misc.test_database_connection('noparent'):

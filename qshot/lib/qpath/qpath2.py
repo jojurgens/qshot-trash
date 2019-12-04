@@ -57,7 +57,7 @@ class OPTIONS:
 	join_auto_add_slash_to_driveletters = True
 	equal_ignore_case = True
 	equal_ignore_slash = True
-	eq_ignore_slash = False
+	eq_ignore_slash = True
 	fix_args_starting_with_slash = True
 	args_starting_with_slash = 'fix'
 	default_encoding = 'utf-8'
@@ -340,6 +340,14 @@ class PathStr(_base):
 	def __eq__(self, other):
 		if other in [(), ('',), (None,), ([],), [''], '']:
 			return str(self) == ''
+
+		a, b = str(self), str(other)
+		if all(['/' in a, '\\' not in a, '\\' in b, '/' not in b]):
+			import qshot
+			qshot.RAISE_HELL(u'//\\ %s, %s' % (a, b))
+		elif all(['\\' in a, '/' not in a, '/' in b, '\\' not in b]):
+			import qshot
+			qshot.RAISE_HELL(u'//\\ %s, %s' % (a, b))
 
 		if Path.options.eq_ignore_slash:
 			self2  = [x for x in str(self).replace('\\','/').split('/') if x]
@@ -1788,7 +1796,7 @@ class _Stat(object):
 
 			datestr = modified.strftime(format)
 		new_name =  self.splitext()[0] + separator + datestr + self.ext
-		return self.__class__(self.parent, new_name, self._backslash)
+		return self.__class__(new_name, self._backslash)
 
 
 class _ReadWrite(object):

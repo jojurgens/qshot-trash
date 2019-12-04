@@ -1,4 +1,3 @@
-# -*- coding: utf-8-*-
 __all__ = ['Email', 'NoteMail', 'ReplyMail', 'send_mail_when_reply_added', 'send_note_mail']
 
 

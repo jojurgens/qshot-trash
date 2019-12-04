@@ -1,4 +1,3 @@
-# -*- coding: utf-8-*-
 import os, time, sys
 from functools import partial
 import qshot

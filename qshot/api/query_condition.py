@@ -1,4 +1,3 @@
-# -*- coding: utf-8-*-
 __all__ = ['DateQuery', '_any_or_none', 'date', 'do_condition', 'is_m2o', 'like',
            '_one_to_many', '_cleanup_condition', 'shotdata_get_filters',
            'tag_hack', 'get_days_in_week']

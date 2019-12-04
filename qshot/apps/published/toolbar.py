@@ -84,10 +84,10 @@ class ToolBar(QtGui.QToolBar):
 				               tooltip = _tooltip(HOOKS.publish,
 				                                  'Publish currently open file'))
 
-		from qshot.qt.widgets.busySpinner import Busy_Indicator_Widget
-		self._busySpinnner = Busy_Indicator_Widget(self)
-		self._busySpinnner.hide()
-		self.addWidget(self._busySpinnner)
+		##from qshot.qt.widgets.busySpinner import Busy_Indicator_Widget
+		##self._busySpinnner = Busy_Indicator_Widget(self)
+		##self._busySpinnner.hide()
+		##self.addWidget(self._busySpinnner)
 
 		self._spacer = QtGui.QWidget(self)
 		self._spacer.setSizePolicy(QtGui.QSizePolicy.Expanding,QtGui.QSizePolicy.Preferred)

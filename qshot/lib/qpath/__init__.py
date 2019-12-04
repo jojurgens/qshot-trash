@@ -1,6 +1,6 @@
 import os
 _BACKSLASH_REFACTOR = os.getenv('BACKSLASH_REFACTOR', False)
-#_BACKSLASH_REFACTOR = 'qshot-dev' in __file__
+_BACKSLASH_REFACTOR = 'qshot-dev' in __file__
 
 if _BACKSLASH_REFACTOR:
 	from qpath2 import Path, PathStr, path2str

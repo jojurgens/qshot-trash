@@ -1,5 +1,3 @@
-# -*- coding: utf-8-*-
-
 __all__ = ['apply_audio', 'create', 'get_next_shotnumber', 'linked_master_versions',
            'linked_tasks', 'linked_versions', 'shot_searchstring', 'test_clean_searchtext',
            'test_split_seq_shot', 'test_wildcard_text']

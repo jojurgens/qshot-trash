@@ -13,9 +13,8 @@ import qshot.core
 import qshot
 from qshot import Path
 from qshot.projectpaths.projectpaths import ProjectPaths
-
-import qshot.loggers
-LOG = qshot.loggers.register_logger(__name__)
+from qshot import loggers2
+LOG = loggers2.getLogger(__name__)
 
 class QcutApp(qshot.core.Application):
 	__id__ = ('qScripts','QCut_%s%sb' \

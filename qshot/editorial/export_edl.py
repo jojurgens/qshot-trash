@@ -50,6 +50,7 @@ def export_edl(entities, filepath='', save_file=True, fps=None):
 			except:
 				projectname = 'export'
 			filepath = Path('C:\qvisten_pipeline\qshot_dump', '%s.edl' % projectname).append_date(now=True)
+			filepath = filepath.append_date(now=True)
 		else:
 			filepath = Path(filepath)
 

@@ -1,5 +1,3 @@
-# -*- coding: utf-8-*-
-
 # 2019-06-09: Deleted tiny NoteBox - used by InfoPanel in Qshot 2.x
 # Last seen in 1a09956c64cd822b8152c242dde76ebfe07122d1
 

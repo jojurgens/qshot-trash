@@ -1,6 +1,4 @@
-# -*- coding: utf-8
 import os, sys, time
-from functools import partial
 import qshot
 from qshot.qt import QtCore, QtGui, Qt, isdeleted
 import qshot.qt.qthelpers as qth

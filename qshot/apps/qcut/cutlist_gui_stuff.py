@@ -4,17 +4,15 @@ import config as CONFIG
 import qshot.gui.widgets.projectmenu as projectmenu
 import qshot.lib.debug
 import qshot.qt.qtwidgets as qtw
-
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
+from qshot import loggers2
 
 
 ##class SettingsPanelMixin(object):
-##	_log = register_logger(_LOGNAME+'.SettingsPanelMixin')
+##	_log = loggers2.getLogger(__name__+'.SettingsPanelMixin')
 PROJECTBUTTON = True
 
 class ToolbarTop(QtGui.QToolBar):
-	_log = register_logger(_LOGNAME+'.ToolbarTop')
+	_log = loggers2.getLogger(__name__+'.ToolbarTop')
 	setProject = QtCore.Signal(object)
 	signal_command = QtCore.Signal(str)
 

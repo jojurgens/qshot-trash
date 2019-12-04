@@ -605,7 +605,7 @@ if __name__=='__main__':
 	    'dialog': True,
 	    'save_file': False,
 	    #'screengrab_tempfile': u'C:\\Users\\jo\\AppData\\Local\\Temp\\blast3.0085.jpg',
-	    'sourcefile': Path(r"N:\sabeltann\asset\char\pinky\model\dev\pinky_model.ma"),
+	    'sourcefile': __file__,
 	    'metadata': {'publish': True,
 	                 'fuckadoodle': True}
 	}

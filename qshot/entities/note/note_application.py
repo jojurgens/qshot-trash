@@ -1,4 +1,3 @@
-# -*- coding: utf-8-*-
 from __future__ import print_function
 """BUGS:
 * When reverting/deleting attachments, doesn't update until switch entity (sometimes)

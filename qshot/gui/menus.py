@@ -1,5 +1,3 @@
-# -*- coding: utf-8-*-
-
 import os, sys, time
 from functools import partial
 import warnings

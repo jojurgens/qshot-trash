@@ -12,7 +12,6 @@ if __name__=='__main__':
 	import _qshot_bootstrap
 	_qshot_bootstrap.LOGGING = True
 	import qshot.loggers
-	qshot.loggers.setup()
 # ------------------------------------------------------------------------------
 
 import qshot
@@ -20,6 +19,7 @@ import qshot.qt.qthelpers as qth
 from qshot.lib.qpath import Path
 import qshot.lib.helpers as h
 import cutlist_gui_displaydata as displaydata
+from qshot import loggers2
 
 from qshot.qt import QtCore as qc
 from qshot.qt import QtGui as qg
@@ -36,15 +36,12 @@ import application
 
 UserError = cutlist.UserError
 
-from qshot.loggers import register_logger, get_logname
-_LOGNAME = get_logname(__file__)
-
 
 NAME = '%s %s' % (_init.__name__, qshot.__version__)
 MAYA = 'maya' in sys.executable
 PROJECT_CODE = os.getenv('PROJECT_CODE', os.getenv('PROJECTNAME'))
 class ProjectShit(object):
-	_log = register_logger(_LOGNAME+'.ProjectShit')
+	_log = loggers2.getLogger(__name__+'.ProjectShit')
 
 	def __init__(self, project):
 		#assert not isinstance(project, basestring)
@@ -64,7 +61,7 @@ class ProjectShit(object):
 
 
 class CutListController(object):
-	_log = register_logger(_LOGNAME+'.CutListController')
+	_log = loggers2.getLogger(__name__+'.CutListController')
 
 	def __init__(self, *args, **kwargs):
 		self._log.debug('CutListController.__init__ %s, %s' % (str(args), str(kwargs)))
@@ -416,7 +413,7 @@ class CutListController(object):
 
 class CutListGui(treeview.TreeGui, CutListController):
 	'''Gui for displaying parsed FinalCut Xml'''
-	_log = register_logger(_LOGNAME+'.CutListGui')
+	_log = loggers2.getLogger(__name__+'.CutListGui')
 	_log.debug2 = _log.debug
 
 	_app_id = ('qScripts','qCut 2.0b')

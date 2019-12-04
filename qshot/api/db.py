@@ -1,4 +1,3 @@
-# -*- coding: utf-8-*-
 from __future__ import print_function
 __all__ = ['ConnectionWrapper',  'connect', 'execute', 'execute_query']
 
