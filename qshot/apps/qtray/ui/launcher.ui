@@ -469,7 +469,7 @@
       <property name="minimumSize">
        <size>
         <width>0</width>
-        <height>54</height>
+        <height>60</height>
        </size>
       </property>
       <property name="maximumSize">
@@ -483,7 +483,7 @@
       </property>
       <layout class="QHBoxLayout" name="horizontalLayout_7">
        <property name="leftMargin">
-        <number>5</number>
+        <number>11</number>
        </property>
        <property name="topMargin">
         <number>3</number>
@@ -740,7 +740,7 @@
         <number>0</number>
        </property>
        <item>
-        <layout class="QHBoxLayout" name="horizontalLayout_4">
+        <layout class="QHBoxLayout" name="ROW1">
          <property name="spacing">
           <number>12</number>
          </property>
@@ -899,8 +899,8 @@ QPushButton::pressed {
              </property>
              <property name="iconSize">
               <size>
-               <width>64</width>
-               <height>64</height>
+               <width>50</width>
+               <height>50</height>
               </size>
              </property>
              <property name="flat">
@@ -1072,7 +1072,7 @@ QPushButton::menu-indicator {
         </layout>
        </item>
        <item>
-        <layout class="QHBoxLayout" name="horizontalLayout_5">
+        <layout class="QHBoxLayout" name="ROW2">
          <property name="spacing">
           <number>12</number>
          </property>
@@ -1139,7 +1139,7 @@ QPushButton::pressed {
  }</string>
              </property>
              <property name="text">
-              <string>QWiki</string>
+              <string>Web</string>
              </property>
              <property name="flat">
               <bool>true</bool>
@@ -1866,7 +1866,7 @@ QPushButton::menu-indicator {
         </widget>
        </item>
        <item>
-        <layout class="QHBoxLayout" name="horizontalLayout_2">
+        <layout class="QHBoxLayout" name="ROW4">
          <property name="spacing">
           <number>12</number>
          </property>
@@ -1970,7 +1970,8 @@ QPushButton::menu-indicator {
 }</string>
              </property>
              <property name="text">
-              <string/>
+              <string>sdsd
+skjdksjd</string>
              </property>
              <property name="flat">
               <bool>true</bool>
@@ -2174,6 +2175,22 @@ QPushButton::pressed {
           </layout>
          </item>
         </layout>
+       </item>
+       <item>
+        <spacer name="verticalSpacer_6">
+         <property name="orientation">
+          <enum>Qt::Vertical</enum>
+         </property>
+         <property name="sizeType">
+          <enum>QSizePolicy::Fixed</enum>
+         </property>
+         <property name="sizeHint" stdset="0">
+          <size>
+           <width>10</width>
+           <height>10</height>
+          </size>
+         </property>
+        </spacer>
        </item>
        <item>
         <spacer name="horizontalSpacer_3">

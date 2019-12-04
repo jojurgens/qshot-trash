@@ -225,7 +225,7 @@ def submit_movie(take_name, exr_path, movie_path, audio, audio_offset,
 		audio_string = ' %s -ao %s ' % (audio, audio_offset)
 	rvio_command = (r'"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe" '
 		            r'[ "{exr_path}"  -crop 0 131 2102 1267 {audio_string} ] '
-		            r'-outfps 24  -codec "avc1"  -quality 1.0  -outgamma 0.8  '
+		            r'-outfps 24  -codec "avc1"  -quality 1.0  -outgamma 1.0  '
 		            '-rthreads 6 -overlay frameburn .4 1 15 -resize 1280 720 -v '
 		            r'-o "{movie_path}"').format(**locals())
 	print 'rvio command:\n%s\n' % rvio_command

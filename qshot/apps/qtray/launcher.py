@@ -30,14 +30,18 @@ import qshot.loggers2 as loggers
 if __name__=='__main__':
 	_qslogger = loggers.getLogger('qshot')
 	_qslogger.setLevel(1)
+	if 'logview' in sys.argv:
+		loggers.addSocketHandler()
+
 LOG = loggers.getLogger('qshot.qtray.launcher')
 
 
 POPUPWIDGET = (__name__!='__main__'
                and not getattr(__main__, 'CX_FREEZE', False))
-POPUP_MAXIMUM_WINDOW_WIDTH = 270
+POPUP_MAXIMUM_WINDOW_WIDTH = 273
 POPUP_MAXIMUM_WINDOW_HEIGHT = 590
-QSETTINGS_ID = ('qscripts', 'FuckeBalje277')
+
+QSETTINGS_ID = ('qscripts', 'qlaunch-3.0-beta51o')
 PROJECTMENU_TEST = False
 
 if POPUPWIDGET:
@@ -113,9 +117,9 @@ class QLaunch(_base):
 		                              % (sys.executable, __file__, '<br>'.join(sys.path)))
 
 		self.setContentsMargins(0,0,0,0)
-		self.gui.centralwidget.setContentsMargins(0,0,0,0)
-		self.gui.centralwidget.layout().setContentsMargins(0,0,0,0)
-		self.gui.widget_2.setContentsMargins(10,10,10,10)
+		#self.gui.centralwidget.setContentsMargins(0,0,0,0)
+		#self.gui.centralwidget.layout().setContentsMargins(0,0,0,0)
+		#self.gui.widget_2.setContentsMargins(10,10,10,10)
 		self._setup_app_buttons()
 		if hasattr(self.gui, 'b_tearoff'):
 			self.gui.b_tearoff.clicked.connect(self.tearoff) # PySide OK
@@ -129,10 +133,6 @@ class QLaunch(_base):
 			self.projectMenuTest()
 
 	def defaults(self):
-		#thinsg = [
-		#    ('houdini', cnf.DEFAULT_HOUDINI_BAT),
-		#    ('nuke', 'Nuke 11'),
-		#    ('maya', 'Nuke 11'),
 		qsettings = QtCore.QSettings(*QSETTINGS_ID)
 		data = {
 		    'houdini':  qsettings.value('houdini',
@@ -267,14 +267,10 @@ class QLaunch(_base):
 	def _setupNukeMenu(self):
 		LOG.debug('')
 		self.menu_nuke = QtGui.QMenu(self)
-		oldNuke = QtGui.QMenu(self.menu_nuke)
-		oldNuke.setTitle('Old Nukes')
-		self.menu_nuke.addMenu(oldNuke)
 
 		for i, version in enumerate(self.config['nuke_versions']):
-			menu = oldNuke if i < 13 else self.menu_nuke
 			if version == '-':
-				menu.addSeparator()
+				self.menu_nuke.addSeparator()
 				continue
 			if version not in self.config['nuke']:
 				continue
@@ -282,11 +278,11 @@ class QLaunch(_base):
 			if isinstance(cnf, list):
 				icon, path = cnf
 				label = version
-				action = qth.makeAction(menu, version, icon=icon)
+				action = qth.makeAction(self.menu_nuke, version, icon=icon)
 				action.triggered[bool].connect(lambda x, v=version: \
 				                               self.setAppVersion('nuke', v, True))
 			else:
-				action = qth.makeAction(menu,
+				action = qth.makeAction(self.menu_nuke,
 				                        cnf.get('menuLabel', version),
 				                        icon=cnf['icon'])
 			action.triggered[bool].connect(lambda x, v=version: \
@@ -472,12 +468,13 @@ class QLaunch(_base):
 
 		try:
 			import datetime as dt
+			from qshot.apps.qtray import __version__
 			screenGrab = QtGui.QPixmap.grabWindow(QtGui.QApplication.desktop().winId(),
 				                                  desktopWidth-400, desktopHeight-150,
 				                                  400, 200)
 			screenGrab.save(
-				r'S:\pipeline\qscripts\deploy\old\qlaunch\%s_%s.png' \
-				% (os.getenv('COMPUTERNAME', 'klklkl'),
+				r'S:\pipeline\qscripts\deploy\old\qlaunch\qtray-%s__%s_%s.png' \
+				% (__version__, os.getenv('COMPUTERNAME', 'klklkl'),
 				   dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')))
 		except:
 			pass
@@ -504,12 +501,10 @@ class QLaunch(_base):
 		##	self.move(desktopWidth - w - [25, 1][POPUPWIDGET],
 		##		      desktopHeight - h - [50, -90][POPUPWIDGET])
 
-
-
-	if 'qshot-dev' in __file__:
-		def closeEvent(self, e):
-			self.showMinimized()
-			e.ignore()
+	##if 'qshot-dev' in __file__:
+	##	def closeEvent(self, e):
+	##		self.showMinimized()
+	##		e.ignore()
 
 	def keyPressEvent(self, event):
 		if event.key() == Qt.Key_Escape:
@@ -534,7 +529,6 @@ class QLaunch(_base):
 
 def startfile(path, widget=None, write_bat=False, send_report=True):
 	LOG.info(path)
-	#path = path.replace('"','')
 	if ':' in path:
 		# Qvisten UNC hack
 		if os.name=='posix':
@@ -561,6 +555,40 @@ def startfile(path, widget=None, write_bat=False, send_report=True):
 			report('Start %s' % path)
 		os.startfile(path)
 
+
+def startfile2(executable='', filepath='', args='', widget=None,  send_report=True,
+               write_bat=False, **swallow):
+	LOG.info(filepath)
+	if ':' in filepath:
+		# Qvisten UNC hack
+		if os.name=='posix':
+			filepath = filepath.lower().replace('/','\\')\
+				       .replace('n:', r'\\qfile02')\
+				       .replace('p:', r'\\qfile02')\
+				       .replace('r:', r'\\qarchive01\archive')\
+				       .replace('s:', r'\\qfile02\pipeline')
+	command = '%s %s %s' % (executable, filepath, args)
+	#if write_bat:
+	#	bat = filepath(__file__).parent / 'temp.bat'
+	#	bat.write(filepath)
+	#	bat.startfile()
+	#	if send_report:
+	#		report('Start %s (temp bat)' % filepath)
+	if not os.path.exists(filepath):
+		if widget:
+			QtGui.QMessageBox.critical(widget, 'Missing',
+			                           'Can\'t find '+filepath,
+			                           QtGui.QMessageBox.Ok)
+		else:
+			raise OSError('Can\'t find\n'+filepath)
+	else:
+		if send_report:
+			report('Start %s' % filepath)
+		if not executable:
+			executable = 'C:\Python27\python.exe',
+		subprocess.Popen('%s %s %s' % (executable, filepath, args)) # should use Qt command thing here, with error reporting
+
+
 def launchSomething(what, version, widget):
 	LOG.info(what)
 	func = globals().get('launch_'+what)
@@ -581,27 +609,13 @@ class ToolsMenu(QtGui.QMenu):
 		import qshot.qt.qthelpers as qth
 		acs = self._qtrayMenu.actions
 
-		qth.makeAction(self, 'QPuters',
-		               lambda *x: startfile(r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot\entities\computer\page\computer_page.py", self),
-		               icon=qicons.actions.config_dark)
-
-		self.addSeparator()
-		qth.makeAction(self, 'Update Qshot',
-		               lambda *x: startfile(r"S:\pipeline\qscripts\deploy\deploy.py"),
-		               icon = qicons.film.clapper_blue)
-
-		qth.makeAction(self, 'Restore Qshot defaults',
-		               lambda *x: qshotRestoreDefaults(self),
-		               icon = qicons.film.clapper_red)
-
-		self.addSeparator()
-		qth.makeAction(self, 'Logging',
-		               lambda *x: subprocess.Popen(r'C:\python27\pythonw.exe %s\logview\MAIN.pyw' % qshot.ROOT_EXTERNAL),
-		               icon = qicons.Icon(r"%s\logview\ui\atagar.com__section_devLog.png" % qshot.ROOT_EXTERNAL).QIcon)
-
-		qth.makeAction(self, 'Asset Data',
-		               lambda *x: subprocess.Popen(r'C:\python27\pythonw.exe S:\pipeline\qscripts\qscripts\qscripts_2.2.2\qscripts\packages\asset_tools\gui.pyw'),
-		               icon = qicons.shotgun.Asset.QIcon)
+		for entry in cnf.PROGRAMS['toolsMenu']:
+			if not entry:
+				self.addSeparator()
+			else:
+				qth.makeAction(self, entry['label'],
+				               partial(startfile2, parent=self, **entry),
+				               icon=qicons.Icon(entry['icon']).QIcon)
 
 		self.addSeparator()
 		self.addMenu(self._qtrayMenu.menus['Rv'])
@@ -627,7 +641,7 @@ def main(cx_freeze=False):
 	import sys
 	qapp = QtGui.QApplication(sys.argv)
 	window = QLaunch(cx_freeze=cx_freeze)
-	if qshot.DEV:
+	if 'qshot-devs' in __file__:
 		window.setWindowFlags(QtCore.Qt.Window | QtCore.Qt.WindowTitleHint | QtCore.Qt.CustomizeWindowHint)
 	window.show()
 	LOG.info('Loaded QLaunch in {0:.2f} seconds'.format(time.time()-TM))
