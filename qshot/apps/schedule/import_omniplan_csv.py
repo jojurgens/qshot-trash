@@ -37,6 +37,8 @@ LOG.info('Running '+__file__)
 LOG.info('Imported modules in {0:.2f}s'.format(time.time()-tm))
 
 ASSETS = []
+import qshot.sql.events
+qshot.sql.events._FUCKING_USERNAME_HACKSHIT = 'OmniPlan'
 
 
 class TaskImporter(object):
@@ -56,7 +58,7 @@ class TaskImporter(object):
 		# figure out missing stuff here
 		self.sync_values()
 		if commit:
-			self.update_qshot(commit)
+			self.update_qshot()
 
 	def _column_mapping(self):
 		COLUMN_MAPPING = {
@@ -155,6 +157,8 @@ class TaskImporter(object):
 		return qs_tasks
 
 	def sync_values(self, commit=True):
+		print('--------------------------------------------------------------------------------------------')
+		print('line                                     task  column         old       new (omniplan value)')
 		qshot_mapping = dict((col['qshot_column'], col['omni_column'])
 		                     for col in self._column_mapping.values() if col['import'])
 		for row in self.qshot_rows:
@@ -172,7 +176,7 @@ class TaskImporter(object):
 				qs_value = task[qs_col]
 
 				if qs_col=='usernames':
-					self._set_assignees(qs_col, row, task)
+					self._set_users(qs_col, row, task)
 				else:
 					om_value = row[qs_col]
 					qs_value = task[qs_col]
@@ -184,7 +188,7 @@ class TaskImporter(object):
 
 		if self._changes:
 			print('Updating %i tasks in Qshot' % len(self._changes))
-			self._sql_alhchemy_update()
+			self.update_qshot()
 		else:
 			msg = 'No changes to save'
 			print(msg); LOG.info(msg)
@@ -197,7 +201,7 @@ class TaskImporter(object):
 		else:
 			return unicode(om_value).lower() != unicode(qs_value).lower()
 
-	def _set_assignees(self, qs_col, row, task):
+	def _set_users(self, qs_col, row, task):
 		om_value = row[qs_col].lower()
 		qs_value = task[qs_col].lower()
 		if om_value == qs_value:
@@ -208,8 +212,8 @@ class TaskImporter(object):
 			return
 		elif om_value == '':
 			self._changes.setdefault(task.id, {})
-			self._changes[task.id]['assignees'] = []
-			self._changes[task.id]['usernames'] = ''
+			self._changes[task.id]['users'] = []
+			#self._changes[task.id]['usernames'] = ''
 			args=locals().copy(); del args['self']; self._print_line(**args)
 		else:
 			try:
@@ -221,8 +225,8 @@ class TaskImporter(object):
 				if om_value=='simon' and qs_value=='simon.d':
 					return
 				self._changes.setdefault(task.id, {})
-				self._changes[task.id]['assignees'] = [user]
-				self._changes[task.id]['usernames'] = [user.shortname]
+				self._changes[task.id]['users'] = [user]
+				#self._changes[task.id]['usernames'] = [user.shortname]
 				args=locals().copy(); del args['self']; self._print_line(**args)
 				sum
 
@@ -230,34 +234,55 @@ class TaskImporter(object):
 		for k in ('om_value', 'qs_value'):
 			if kwargs[k] == '':
 				kwargs[k] = '<none>'
-		print('{row[_line]:4} {task[code]:>40}  {qs_col:<10} {om_value:>10} -> {qs_value}'.format(**kwargs))
+		print('{row[_line]:4} {task[code]:>40}  {qs_col:<10} {qs_value:>11} / {om_value}'.format(**kwargs))
 
 
 	def update_qshot(self):
-		for task_id, changes in self._changes:
-			changes
+		user_changes = {}
+		for task_id, changes in self._changes.items():
+			task = self.qshot_tasks[task_id]
+			for k, v in changes.items():
+				if k=='users':
+					user_changes[task_id] = v
+				else:
+					task.setattr(k, v)
+		m.commit()
 
-def import_bid(projectname, csv_path='', filter_function=None):
-	tm = time.time()
-	import_rows, qs_tasks = _resolve_all(projectname, csv_path)
-	##missing_entities, missing_tasks = find_missing(import_rows, qs_tasks)
-	print('Updating tasks...')
-	for key in sorted(import_rows.keys()):
-		if key in qs_tasks:
-			row = import_rows[key]
-			qs_task = qs_tasks[key]
-			if filter_function and not filter_function(qs_task, row):
-				continue
-			for col in ['bid_days','worked', 'remaining']:
-				if col in row:
-					if qs_task[col] != row[col] and row[col] is not qshot.NULL:
-						msg = ('%s: %s = %s > %s' % (key, col, qs_task[col], row[col]))
-						print(msg); LOG.info(msg)
-						qs_task.setattr(col, row[col])
-	msg = ('Imported ({} tasks) in {:.2f}s from {}'
-	       .format(len(qs_task._UPDATES), time.time()-tm, os.path.basename(csv_path)))
-	print(msg); LOG.notice(msg)
-	qs_task.commit()
+		if user_changes:
+			# Setting relations isn't supported in Qshot 3.0 - only in 3.1/3.5 alpha
+			# So we need to do it separately with SqlAlchemy
+			#user_ids = set([tsk[0]['id'] for tsk in user_changes.values() if x])
+			db_tasks = m.Task.find(m.Task.id.in_(user_changes.keys()),
+			                       precommit=qshot.constants.precommit_false)
+			db_tasks = dict((tsk.id, tsk) for tsk in db_tasks)
+			#db_users = m.User.find(m.User.id.in_(user_ids))
+			#db_users = dict((usr.id, usr) for usr in db_users)
+			for task_id, change in user_changes.items():
+				db_task = db_tasks[task_id]
+				db_task.users = change
+			m.commit()
+
+##def import_bid(projectname, csv_path='', filter_function=None):
+##	tm = time.time()
+##	import_rows, qs_tasks = _resolve_all(projectname, csv_path)
+##	##missing_entities, missing_tasks = find_missing(import_rows, qs_tasks)
+##	print('Updating tasks...')
+##	for key in sorted(import_rows.keys()):
+##		if key in qs_tasks:
+##			row = import_rows[key]
+##			qs_task = qs_tasks[key]
+##			if filter_function and not filter_function(qs_task, row):
+##				continue
+##			for col in ['bid_days','worked', 'remaining']:
+##				if col in row:
+##					if qs_task[col] != row[col] and row[col] is not qshot.NULL:
+##						msg = ('%s: %s = %s > %s' % (key, col, qs_task[col], row[col]))
+##						print(msg); LOG.info(msg)
+##						qs_task.setattr(col, row[col])
+##	msg = ('Imported ({} tasks) in {:.2f}s from {}'
+##	       .format(len(qs_task._UPDATES), time.time()-tm, os.path.basename(csv_path)))
+##	print(msg); LOG.notice(msg)
+##	qs_task.commit()
 
 
 def hours_to_days(value, hours_per_day=HOURS_PER_DAY):

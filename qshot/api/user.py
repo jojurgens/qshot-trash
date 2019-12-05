@@ -117,7 +117,9 @@ def resolve_username(name, userlist=None, resolve_order=None):
 
 	"""
 	# FixMe: Overlapping functionality in api.user.get_user(), api.user.resolve_username() and _base.resolve_user()
-	if not resolve_order:
+	if '@' in name:
+		resolve_order = ['email', 'email_private']
+	elif not resolve_order:
 		resolve_order = USERNAME_RESOLVE_ORDER
 	if not userlist:
 		from qshot.api.find import _fnd
@@ -176,7 +178,7 @@ def _resolve_username_test():
 	userlist = _fnd('User')
 	debug = {}
 	result1 = []
-	names = ('eilef', 'bobby',
+	names = ('eilef',
 	         'svein', 'svein.otto', 'Svein.Otto', 'Vesteng',
 	         'marcos', 'marcos valin',
 	         'martin', 'martina', 'kristian', 'kristian.k', 'karijord', 'henrik',
@@ -236,7 +238,7 @@ def _resolve_username_test():
 	                                       u'Simon Dahle Nyhus',
 	                                       u'Simon Dahle Nyhus',
 	                                       u'Simon Dahle Nyhus']
-	return result, result2
+	return result1, result2
 
 if __name__=='__main__':
 	_resolve_username_test()

@@ -813,7 +813,7 @@ def showHistoryWindow(parent, entity_type, entity_id, standalone=False, column='
 	         "\nWHERE entity_type='%s' AND entity_id=%s %s "
 	         "\nAND attribute_name NOT IN ('_thumbnail','_metadata') "
 	         "\nORDER BY ID desc") % (entity_type, entity_id, column_clause)
-	data = (query)
+	data = api.execute_query(query)
 
 	for d in data:
 		for k in ('old_value','new_value'):

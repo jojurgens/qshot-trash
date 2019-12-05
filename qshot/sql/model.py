@@ -1241,7 +1241,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 	def _set_usernames(self, caller):# test 938328 - not in use
 		# Validators on list-like attributes are called once per item in list,
 		# so can't use that for auto-setting username
-
+		# Called by events.before_insert(), before_update()
 		if self.link_type=='Sequence' or self.step=='shoot':
 			# We don't necessarily have User relations on Sequence tasks!
 			return
