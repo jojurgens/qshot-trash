@@ -6,6 +6,10 @@ from _qshot_core import _SPLASHCREEN_FILENAME
 import qshot.loggers as loggers
 _LOGNAME = loggers.get_logname(__file__)
 
+try:
+	import qshot_deploy
+except:
+	qshot_deploy = None
 
 # todo __main__ hack here to avoid Sphinx, or make this a function
 
@@ -111,11 +115,21 @@ else:
 
 	if not _splash_pix:
 		f = _SPLASHCREEN_FILENAME
-		splashdir = os.path.dirname(os.path.dirname(os.path.dirname(__file__))) + '\\splashscreens\\'
+
+		if qshot_deploy:
+			splashdir = qshot_deploy.SPLASHSCREENS + '/'
+		else:
+			splashdir = r'C:/qvisten_pipeline/qshot/qshot/splashscreens/'
+
+		if os.path.exists(splashdir+filename):
+			splash_pix = QtGui.QPixmap(splashdir+filename)
+		else:
+			splash_pix = QtGui.QPixmap(r"C:/qvisten_pipeline/qshot/2splashscreens/"+filename)
+
 		if os.path.exists(splashdir+f):
 			_splash_pix = QtGui.QPixmap(splashdir+f)
-		elif os.path.exists(r"C:\qvisten_pipeline\qshot\qshot\splashscreens\\"+f):
-			_splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\qshot\splashscreens\\"+f)
+		elif os.path.exists(splashdir+f):
+			_splash_pix = QtGui.QPixmap(splashdir+f)
 		else:
 			_splash_pix = QtGui.QPixmap()
 

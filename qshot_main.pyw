@@ -1,7 +1,12 @@
 import os, sys, time
+
+if 'qshot_deploy' in __file__:
+	deploy_dir = os.path.dirname(os.path.dirname(__file__))
+	sys.path.append(deploy_dir)
+	import qshot_deploy
+
 import _qshot_core as core
 QtCore, QtGui, Qt, qapp = core._init_qt()
-
 _MAIN = None
 
 def qshot_main():

@@ -4,7 +4,14 @@ tm = time.time()
 from qshot.lib.dicts import sdict as _sdict
 from qshot.lib.qpath import Path
 _QSHOT_ROOT = Path(__file__).up(2)
-_ROOT = r'C:/qvisten_pipeline/qshot/qshot2/icons/'
+
+
+try:
+	import qshot_deploy
+	_ROOT = qshot_deploy.ICONS + '/'
+except:
+	qshot_deploy = None
+	_ROOT = r'C:/qvisten_pipeline/qshot/qshot2/icons/'
 
 
 class Icon(Path):

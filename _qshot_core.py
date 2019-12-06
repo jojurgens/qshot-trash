@@ -4,6 +4,11 @@ import UserDict
 import inspect
 import database_config
 
+try:
+	import qshot_deploy
+except:
+	qshot_deploy = None
+
 """
 C:\qvisten_pipeline\programfiles\rv\src\python\sgtk\bundle_cache\manual\tk-multi-importcut\v1.0.33\python\tk_multi_importcut\edl_cut.py
 C:\qvisten_pipeline\programfiles\rv\src\python\sgtk\bundle_cache\manual\tk-core\v1.0.33\python\tank\context.py
@@ -1065,7 +1070,11 @@ def show_splashscreen(filename=_SPLASHCREEN_FILENAME):
 					             'test db')
 			painter.end()
 
-	splashdir = r'C:/qvisten_pipeline/qshot/qshot/splashscreens/'
+	if qshot_deploy:
+		splashdir = qshot_deploy.SPLASHSCREENS + '/'
+	else:
+		splashdir = r'C:/qvisten_pipeline/qshot/qshot/splashscreens/'
+
 	if os.path.exists(splashdir+filename):
 		splash_pix = QtGui.QPixmap(splashdir+filename)
 	else:
