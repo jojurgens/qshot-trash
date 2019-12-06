@@ -2182,8 +2182,7 @@ class _ReadWrite(object):
 		##
 		##	with open(self, 'a' if append else 'w') as f:
 		##		f.write(text)
-
-
+		bytes = None
 		if isinstance(text, unicode):
 			if linesep is not None:
 				# Convert all standard end-of-line sequences to
@@ -2210,7 +2209,12 @@ class _ReadWrite(object):
 					    .replace('\r', '\n'))
 				bytes = text.replace('\n', linesep)
 
-		self.write_bytes(bytes, append)
+		if bytes:
+			self.write_bytes(bytes, append)
+		elif not append:
+			self.parent.mkdir()
+			with open(self, 'w') as f:
+				f.write('')
 		return self #jj
 	#write = write_text
 
