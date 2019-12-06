@@ -8,7 +8,7 @@ for the splashscreen)
 This script chooses which version of Qt to use. The default is PyQt4, but
 this is switched automatically to PySide in Rv, and PySide2 inside Maya,
 Nuke, Houdini etc. To force a different Qt version with standalone Python,
-set use a QSHOT_QT_VERSION environment variable.
+set QSHOT_QT_VERSION environment variable.
 """
 from __future__ import print_function
 # setx QT_QPA_PLATFORM_PLUGIN_PATH=C:\Python27-PySide2-Jupyter\Library\plugins\platforms
@@ -16,6 +16,11 @@ from __future__ import print_function
 #
 
 import os, sys, time
+try:
+	import qshot_deploy
+except:
+	qshot_deploy = None
+
 _DEFAULT_QT_VERSION = 'PyQt4'
 _PRINT_TIMING = True
 
@@ -227,7 +232,10 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='', apply
 			super(Splash, self).hideEvent(event)
 			self.__class__.VISIBLE = False
 
-	splashdir = os.path.dirname(__file__) + '/splashscreens/'
+	if qshot_deploy:
+		splashdir = qshot_deploy.SPLASHSCREENS + '/'
+	else:
+		splashdir = os.path.dirname(__file__) + '/splashscreens/'
 	if os.path.exists(splashdir+filename):
 		splash_pix = QtGui.QPixmap(splashdir+filename)
 	else:

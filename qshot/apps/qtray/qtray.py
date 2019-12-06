@@ -165,10 +165,9 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		self.show()
 
 		icon = QtGui.QSystemTrayIcon.MessageIcon(1)
-		if qshot.DEV:
-			message = ('You are using the beta version of QTray.'
-				       ' You should always use the release version (green icon),'
-				       ' unless you have been told otherwise')
+		if 'qshot_deploy' in __file__:
+			message = (" Use the red Qtray if you're brave, and stick to"
+			           " the green one if you're a nervous little bunny")
 			self.showMessage('Annoying message', message, icon, 100)
 
 		self.menu = QtGui.QMenu()
@@ -198,11 +197,10 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		time.sleep(5)
 		self.restart()
 
-
 	def getIcon(self, die=False):
 		if die:
 			return qicons.qvistenIcons.qvisten_bw
-		if 'qshot-dev' in __file__.lower():
+		if 'qshot_deploy' in __file__.lower():
 			systray_icon = qicons.qvistenIcons.qvistenRed
 		else:
 			systray_icon = qicons.qvistenIcons.qvistenGreen
