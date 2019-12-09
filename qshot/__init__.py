@@ -17,8 +17,8 @@ from __future__ import print_function as _print_function
 import os as _os
 import sys as _sys
 
-from _qshot_bootstrap import (__version__, __doc_version__, __previous_version__,
-                              __detailed_version__,
+from _qshot_bootstrap import (__version__, __doc_version__,
+                              __detailed_version__, __deploy__,
                               __id__,  __id2__, QT_VERSION, _QT5, _AVOID_QT5_ERRORS,
                               _PYQT5, _PYSIDE, _PYSIDE1, _PYSIDE2)
 from sql.database import DatabaseConfig

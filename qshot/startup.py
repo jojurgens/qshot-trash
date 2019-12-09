@@ -244,6 +244,7 @@ def get_environment(sys_path=True, minimal=False):
 	else:
 		uptime_str = ('{0:.1f} minutes'.format(uptime / 60.0))
 	data = dict(#qshot_version_string = version1,
+	            qshot_deploy         = qshot.__deploy__,
 	            qshot_version         = qshot.__version__,
 	            started               = _qshot_bootstrap._STARTED,
 	            uptime_seconds        = uptime,
@@ -276,8 +277,9 @@ def get_environment(sys_path=True, minimal=False):
 	except:
 		pass
 
-	message = (u'qshot {qshot_version})\n'
+	message = (u'qshot {qshot_version}\n'
 	           u'{qshot_path}\n'
+	           u'Deploy: {qshot_deploy}\n'
 	           u'\n'
 	           u'Host Name: {hostname}\n'
 	           u'User Name: {username}\n'

@@ -18,7 +18,8 @@ from __future__ import print_function
 import os, sys, time
 try:
 	import qshot_deploy
-except:
+except ImportError as err:
+	print(repr(err))
 	qshot_deploy = None
 
 _DEFAULT_QT_VERSION = 'PyQt4'
@@ -68,10 +69,6 @@ def set_qt_globals(qt_version):
             qt5,
             avoid_qt5_errors)
 
-##(QT_VERSION, ROOTDIR, _PYQT, _PYQT4, _PYQT5, _PYSIDE1, _PYSIDE2, _PYSIDE,
-## _QT5, _AVOID_QT5_ERRORS) = set_qt_globals()
-
-
 def startup(applyStyle='', getQtModules=False):
 	"""
 	Quick and dirty way of importing the correct version of Qt. This is
@@ -111,8 +108,6 @@ def startup(applyStyle='', getQtModules=False):
 		for x in ('QApplication', 'QSplashScreen', 'QDesktopWidget'):
 			setattr(QtGui, x, getattr(QtWidgets, x))
 
-	Qt = QtCore.Qt
-
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 
 	if applyStyle:
@@ -123,7 +118,7 @@ def startup(applyStyle='', getQtModules=False):
 			print('IMPORT QSHOT.QT {0:.2f}'.format(time.time()-tm))
 
 	if getQtModules:
-		return QtCore, QtGui, Qt, qapp
+		return QtCore, QtGui, QtCore.Qt, qapp
 
 	return qapp
 
