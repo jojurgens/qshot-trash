@@ -9,6 +9,7 @@ if 'qshot-dev' in __file__: # ok
 	__version__ += '-dev'
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
+__copyright__ = 'Jo Jurgens 2019'
 _STARTED = datetime.datetime.now()
 
 # Used when saving qt settings. Only update this when the settings need to be cleared.

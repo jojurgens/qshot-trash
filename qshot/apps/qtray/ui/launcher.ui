@@ -899,8 +899,8 @@ QPushButton::pressed {
              </property>
              <property name="iconSize">
               <size>
-               <width>50</width>
-               <height>50</height>
+               <width>40</width>
+               <height>40</height>
               </size>
              </property>
              <property name="flat">
@@ -924,7 +924,7 @@ QPushButton::pressed {
              </property>
              <property name="styleSheet">
               <string notr="true">QPushButton{
-    color:rgb(200,200,200);
+    color:rgb(150,150,150);
  }QPushButton::pressed {
     border: 1px transparent;
  }</string>

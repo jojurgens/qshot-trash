@@ -104,11 +104,16 @@ class QLaunch(_base):
 			self.gui.centralwidget.setStyleSheet('')
 			self._dialogButton.hide()
 			self._closeButton.hide()
+
 		else:
 			if hasattr(self.gui, 'b_tearoff'):
 				self.gui.b_tearoff.hide()
 				self.gui.b_close.hide()
 			set_windows_app_id('QLaunch')
+
+			# Only show close button
+			self.setWindowFlags(self.windowFlags() | QtCore.Qt.CustomizeWindowHint)
+			self.setWindowFlags(self.windowFlags() & QtCore.Qt.WindowCloseButtonHint)
 
 		self.gui.l_qlaunch.setToolTip(('<font color=black>'
 		                               '<b>Executable:</b> %s<br><br>'
@@ -465,19 +470,22 @@ class QLaunch(_base):
 			self._shown = True
 		self.raise_()
 		self.setFocus()
+		QtGui.QApplication.processEvents()
+		# goddamn raise not working at times
+		self.raise_()
 
-		try:
-			import datetime as dt
-			from qshot.apps.qtray import __version__
-			screenGrab = QtGui.QPixmap.grabWindow(QtGui.QApplication.desktop().winId(),
-				                                  desktopWidth-400, desktopHeight-150,
-				                                  400, 200)
-			screenGrab.save(
-				r'S:\pipeline\qscripts\deploy\old\qlaunch\qtray-%s__%s_%s.png' \
-				% (__version__, os.getenv('COMPUTERNAME', 'klklkl'),
-				   dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')))
-		except:
-			pass
+		##try:
+		##	import datetime as dt
+		##	from qshot.apps.qtray import __version__
+		##	screenGrab = QtGui.QPixmap.grabWindow(QtGui.QApplication.desktop().winId(),
+		##		                                  desktopWidth-400, desktopHeight-150,
+		##		                                  400, 200)
+		##	screenGrab.save(
+		##		r'S:\pipeline\qscripts\deploy\old\qlaunch\qtray-%s__%s_%s.png' \
+		##		% (__version__, os.getenv('COMPUTERNAME', 'klklkl'),
+		##		   dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')))
+		##except:
+		##	pass
 
 		# Alternative approach:
 		# Position widget right above icon. Actually, we don't want that.
