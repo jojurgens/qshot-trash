@@ -1,3 +1,5 @@
+from __future__ import print_function as _print_function
+
 from qshot.qt import QtCore, QtGui, Qt
 import qshot
 from qshot import constants as c
@@ -5,8 +7,11 @@ import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
 import qshot.gui.widgets.statusCombo as cbCombo
 from qshot.qt.widgets.misc import FlatHoverButt
+import qshot.qt.qthelpers as qth
 import qshot.lib.helpers as h
 import qshot.gui.widgets as widgets
+import qshot.qt.widgets.checkBoxCombo
+import qshot.gui.widgets.statusCombo
 from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
 import qshot.qt.qtwidgets2 as qtw2
 import qshot.gui.toolbar3 as tb3
@@ -30,7 +35,8 @@ class ToolBar(tb3.ToolBar):
 	def _addToolBarItems(self):
 		self._log.debug('')
 		emit = self.signal_command.emit
-		if self.config_page['is_subtab']:
+		isSubTab = self._pageIsSubtab()
+		if isSubTab:
 			b1 = qtw2.PushButton(self, 'Grab',
 			                    fixedSize = (70, 25),
 			                    icon = qicons.film.camera_negative.QIcon,
@@ -53,130 +59,86 @@ class ToolBar(tb3.ToolBar):
 			self.mainLayout.addWidget(self.pasteButton)
 			self.mainLayout.addWidget(QtGui.QLabel('  '))
 
-		self._add_entity_type_combo()
+			self.filterWidget = QtGui.QWidget(self)
+			self.filterLayout = QtGui.QHBoxLayout(self.filterWidget)
+			self.filterWidget.setContentsMargins(0,0,0,0)
+			self.mainLayout.addWidget(self.filterWidget)
 
-		self.filterWidget = QtGui.QWidget(self)
-		self.filterLayout = QtGui.QHBoxLayout(self.filterWidget)
-		self.filterWidget.setContentsMargins(0,0,0,0)
-
-		# SubTab toolbar seems to be broken
-		##if self.config_page['is_subtab']:
-		##	self.filterWidget.setDisabled(True)
-		self.mainLayout.addWidget(self.filterWidget)
-
-			# deprecated type combo
-		self._add_step_combo()
-		self._add_status_combo()
-		self._add_tags_combo()
-		self._add_date_search()
-		self._add_text_search()
-
-		self.filterLayout.addWidget(self.seqShotFrame)
-
-		self.filterLayout.addWidget(QtGui.QLabel('   '))
-		self.filterLayout.addWidget(self.date_added_checkbox)
-		self.filterLayout.addWidget(self.date_added_edit)
-			"""
-			self._add_type_combo() # no longer in use, but just hide it for now
-			self._l_type.hide()
-			self.filter_type.hide()
-			"""
+			self._add_step_combo()
+			self._add_status_combo()
+			self._add_tags_combo()
 			##self._add_seq_shot_combos()
+			self._add_date_search()
+			self._add_text_search()
+		else:
+			self._add_entity_type_combo()
+			self._linkTypeChanged('') # deprecated seq/shot combo, latest version checkbox
 
-		self.filterLayout.addWidget(QtGui.QLabel('   '))
-		self.filterLayout.addWidget(self.text_search_path)
+		if isSubTab:
+			self.filterLayout.addWidget(QtGui.QLabel('   '))
+			self.filterLayout.addWidget(self.date_added_checkbox)
+			self.filterLayout.addWidget(self.date_added_edit)
 
-		self._on_link_type_changed('')
+			self.filterLayout.addWidget(QtGui.QLabel('   '))
+			self.filterLayout.addWidget(self.text_search_path)
 
 	def _add_entity_type_combo(self):
-		if not self.config_page['is_subtab']:
-			self.link_type = QtGui.QComboBox(self)
-			self.link_type.addItem('Project')
-			self.link_type.addItem('Asset')
-			self.link_type.addItem('Sequence')
-			self.link_type.addItem('Shot')
-			self.link_type.addItem('All')
-			self.link_type.setCurrentIndex(1)
-			self.link_type.currentIndexChanged.connect(self._emit_filters_changed)
-			self.link_type.currentIndexChanged[str].connect(self._on_link_type_changed)
-			self.mainLayout.addWidget(self.link_type)
-			self.mainLayout.addWidget(QtGui.QLabel('   '))
+		"""Switch between entity types on main Gallery page"""
+		self.link_type = QtGui.QComboBox(self)
+		self.link_type.addItem('Project')
+		self.link_type.addItem('Asset')
+		self.link_type.addItem('Sequence')
+		self.link_type.addItem('Shot')
+		self.link_type.addItem('All')
+		self.link_type.setCurrentIndex(1)
+		self.link_type.currentIndexChanged.connect(lambda: self._emit_filters_changed(caller='link_type'))
+		self.link_type.currentIndexChanged[str].connect(self._linkTypeChanged) # deprecated seq/shot combo, latest version checkbox
+		self.mainLayout.addWidget(self.link_type)
+		self.mainLayout.addWidget(QtGui.QLabel('   '))
 
-	# deprecated type combo
-	"""
-	def _add_type_combo(self):
-		self._l_type = QtGui.QLabel('  Type:  ')
-		self.filterLayout.addWidget(self._l_type)
-		self.filter_type = assetfile_types.TypeCombo(self,
-		                            select_items=self.saved_settings.get('type'))
-		self._setupCombo('  Type:  ', self.status_combo, setMinimumWidth=100)
-		#self.filter_type.setMinimumWidth(100)
-		#self.filter_type.view().setMinimumWidth(100)
-		#self.filter_type.view().setMinimumHeight(100)
-		#self.filter_type.signal_combo_changed.connect(self._emit_filters_changed)
-		#self.filterLayout.addWidget(self.filter_type)
-	"""
+	def _setupCombo(self, objectName, labelText, combo, fixedWidth=None, minimumWidth=None):
+		label =  QtGui.QLabel(labelText)
+		label.setObjectName(self.objectName()+'/%s_label' % objectName)
+		self.filterLayout.addWidget(label)
+		self.__dict__['label_%s' % objectName] = label
+
+		combo.setObjectName(self.objectName()+'/%s' % objectName)
+		self.filterLayout.addWidget(combo)
+
+		if hasattr(combo, 'finishedEditing'):
+			combo.finishedEditing.connect(lambda *x: _setComboWidth(combo))
+			combo.finishedEditing.connect(lambda: self._emit_filters_changed(caller=objectName))
+		else:
+			combo.currentIndexChanged.connect(lambda: self._emit_filters_changed(caller=objectName))
+
+		if fixedWidth:
+			combo.setFixedWidth(50)
+		elif minimumWidth:
+			combo.setMinimumWidth(50)
+		combo.view().setMinimumWidth(100)
+		combo.view().setMinimumHeight(100)
 
 	def _add_status_combo(self):
 		self._l_status = QtGui.QLabel('  Status:  ')
 		self.filterLayout.addWidget(self._l_status)
 		statuses = config_tasks.GALLERY_STATUSES.statuses()
-		objName = self.objectName()+'/GalleryStatusCombo'
-		self.status_combo = GalleryStatusCombo(self, statuses, objectName2018=objName)
-		def setComboWidth():
-			c = self.status_combo
-			values = c.getCheckedData()
-			width = len(values) * 20
-			if width < 50:
-				width = 50
-			c.setFixedWidth(width)
 
-		self.status_combo.finishedEditing.connect(setComboWidth)
-		self.status_combo.finishedEditing.connect(self._emit_filters_changed)
-		self.status_combo.setFixedWidth(50)
-		self.status_combo.view().setMinimumWidth(100)
-		self.status_combo.view().setMinimumHeight(100)
-		self.filterLayout.addWidget(self.status_combo)
+		self.status_combo = GalleryStatusCombo(self, statuses)
+		self._setupCombo('GalleryStatusCombo', '  Status:  ', self.status_combo, fixedWidth=50)
 
 	def _add_step_combo(self):
-		self._l_step = QtGui.QLabel('  Step:  ')
-		self.filterLayout.addWidget(self._l_step)
+		self.step_combo = GalleryStepCombo(self)
+		self._setupCombo('GalleryStepCombo', '  Step:  ',
+		                 self.step_combo, fixedWidth=50)
 
-		statuses = config_tasks.GALLERY_STATUSES.statuses()
-		self.step_combo = GalleryStepCombo(self, statuses)
-		self.filterLayout.addWidget(self.step_combo)
-		def setComboWidth():
-			c = self.status_combo
-			values = c.getCheckedData()
-			width = len(values) * 20
-			if width < 50:
-				width = 50
-			c.setFixedWidth(width)
-
-		self.step_combo.finishedEditing.connect(setComboWidth)
-		self.step_combo.finishedEditing.connect(self._emit_filters_changed)
-		self.step_combo.setFixedWidth(50)
-		self.step_combo.view().setMinimumWidth(130)
-		self.step_combo.view().setMinimumHeight(150)
-
-		#self.status_combo2.finishedEditing.connect(self._emit_filters_changed)
+		parentPage = self.parentPage()
+		self.step_combo.populate(parentPage.page_type, parentPage.projectname)
 
 	def _add_tags_combo(self):
-		self.filterLayout.addWidget(QtGui.QLabel('  Tags:  '))
-		self.tagCombo = HackyPlayListCombo(self, self.config_page['project'])
-		self.tagCombo.currentIndexChanged.connect(self._emit_filters_changed)
-		self.filterLayout.addWidget(self.tagCombo)
-
-		# @dkdl392 - Refresh combo after edit
-		self.app18.register_widget('tagListWidget', self.tagCombo)
-		#def setComboWidth():
-		#	c = self.tagCombo
-		#	values = c.getCheckedData()
-		#	width = len(values) * 20
-		#	if width < 50:
-		#		width = 50
-		#	c.setFixedWidth(width)
-
+		self.tagCombo = TagCombo(self)
+		self._setupCombo('GalleryTagCombo', '  Tags:  ', self.tagCombo, minimumWidth=70)
+		self.tagCombo.loadTags(projectname=self.project['code'])
+		##self.app18.register_widget('tagListWidget', self.tagCombo)
 	# deprecated seq/shot combo
 	"""
 	def _add_seq_shot_combos(self):
@@ -192,7 +154,7 @@ class ToolBar(tb3.ToolBar):
 
 		self.sequence_label = QtGui.QLabel('    Seqs:')
 		self.sequence_combo = self._build_entity_combo('Sequence')
-		self.sequence_combo.currentIndexChanged.connect(self._emit_filters_changed)
+		self.sequence_combo.currentIndexChanged.connect(lambda: self._emit_filters_changed())
 
 		self.shot_label = QtGui.QLabel('  Shots:')
 		self.shot_combo = self._build_entity_combo('Shot')
@@ -201,7 +163,7 @@ class ToolBar(tb3.ToolBar):
 		self.show_latest_version = QtGui.QCheckBox('Latest Only')
 		self.show_latest_version.setToolTip('Only show the most recent version for each shot')
 		self.show_latest_version.setStatusTip('Only show the most recent version for each shot')
-		self.show_latest_version.clicked.connect(self._emit_filters_changed)
+		self.show_latest_version.clicked.connect(lambda: self._emit_filters_changed())
 
 		##for widget in (self.sequence_label, self.sequence_combo,
 	    ##           self.shot_label, self.shot_combo, self.show_latest_version):
@@ -213,8 +175,10 @@ class ToolBar(tb3.ToolBar):
 	def _add_date_search(self):
 		self.date_added_checkbox = QtGui.QCheckBox('')
 		self.date_added_edit = DateEdit(self, self.date_added_checkbox)
-		self.date_added_checkbox.clicked.connect(self._emit_filters_changed)
-		self.date_added_edit.dateChanged.connect(self._emit_filters_changed)
+		self.date_added_checkbox.clicked.connect(
+		    lambda: self._emit_filters_changed(caller='date_added_checkbox'))
+		self.date_added_edit.dateChanged.connect(
+		    lambda: self._emit_filters_changed(caller='date_added_edit'))
 		self.date_added_checkbox.setToolTip('Date Added')
 		self.date_added_checkbox.setStatusTip('Date Added')
 		self.date_added_edit.setToolTip('Date Added')
@@ -222,7 +186,8 @@ class ToolBar(tb3.ToolBar):
 
 	def _add_text_search(self):
 		self.text_search_path = FunkyLineEdit(self)
-		self.text_search_path.funkyTextEditDone.connect(self._emit_filters_changed)
+		self.text_search_path.funkyTextEditDone.connect(
+		    lambda: self._emit_filters_changed(caller='text_search_path'))
 		self.text_search_path.setMaximumWidth(150)
 		self.text_search_path.setEnabled(True) # huh?
 		self.text_search_path.setPlaceholderText('File Path')
@@ -254,7 +219,7 @@ class ToolBar(tb3.ToolBar):
 ##		thread = api_cache.ApiCacheThread(self, entity_type,
 ##	                                      self.config_page['project']['id'])
 ##		thread.found_entities.connect(fill_combo)
-##		thread.start()
+			##		thread.start()
 
 		return combo
 
@@ -306,13 +271,10 @@ class ToolBar(tb3.ToolBar):
 			filters['shot_id'] = self.sequence_combo._shot_ids[seq]
 		filters['version'] = self.filter_version.currentText()
 		"""
-		else:
-			filters['link_type'] = self.link_type.currentText()
-		return filters
 
 
-	def _emit_filters_changed(self, *x):
-		self._log.debug('')
+	def _emit_filters_changed(self, caller=''):
+		self._log.nag('Gallery Toolbar _emit_filters_changed - caller: %s' % caller)
 		self.signal_assetfile_filters_changed.emit()
 
 	def _linkTypeChanged(self, entity_type):
@@ -338,17 +300,14 @@ class ToolBar(tb3.ToolBar):
 			else:
 				self.show_latest_version.hide()
 		self.step_combo.populate(entity_type, self.config_page['projectname'])
+		"""
 
 	def save_settings(self):
 		filters = self.getGalleryToolbarFilters('save_settings')
-		filters['date_checkbox'] = self.date_added_checkbox.isChecked()
+		if self._pageIsSubtab():
+			filters['date_checkbox'] = self.date_added_checkbox.isChecked()
 			# deprecated seq/shot combo, latest version checkbox
 			##filters['show_latest_version'] = self.show_latest_version.isChecked()
-
-			# deprecated type combo
-			##filters['type'] = self.filter_type.get_value()
-			##if filters['type']:
-			##	filters['type'] = filters['type']['name']
 
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self._WIDGET_NAME, filters)
@@ -357,6 +316,7 @@ class ToolBar(tb3.ToolBar):
 		settings = self.saved_settings
 		if not settings:
 			return
+
 		# deprecated seq/shot combo, latest version checkbox
 		##if hasattr(self, 'show_latest_version') and settings.get('show_latest_version'):
 		##	qth.setValue(self.show_latest_version, True, True)
@@ -365,29 +325,23 @@ class ToolBar(tb3.ToolBar):
 			# deprecated seq/shot combo, latest version checkbox
 			##if settings.get('link_type')=='Shot':
 			##	self.show_latest_version.show()
+			if settings.get('status'):
+				self.status_combo._setCheckboxComboValues(settings['status'], True)
 
-		import qshot.qt.qthelpers as qth
-		if settings.get('link_type') and hasattr(self, 'link_type'):
+			if settings.get('path'):
+				self.text_search_path.setValue(settings.get('path',''), blockSignals=True)
+
+			if settings.get('date_checkbox'):
+				qth.setValue(self.date_added_checkbox, True, True)
+				qth.setValue(self.date_added_edit, settings['date_added'], True)
+				self.date_added_edit.setEnabled(True)
+		else:
 			qth.setValue(self.link_type, settings['link_type'], True)
-		if settings.get('status'):
-			self.status_combo._setCheckboxComboValues(settings['status'], True)
-
-		self.text_search_path.setValue(settings.get('path',''), blockSignals=True)
-####		if settings['type']:
-####			qth.setValue(self.filter_type, settings['type'])
-####		if settings['status']:
-####			qth.setValue(self.status_combo, settings['status'], True)
-		if settings.get('date_checkbox'):
-			qth.setValue(self.date_added_checkbox, True, True)
-			qth.setValue(self.date_added_edit, settings['date_added'], True)
-			self.date_added_edit.setEnabled(True)
 
 		if settings.get('link_type'):
 			self._linkTypeChanged(settings['link_type']) # deprecated seq/shot combo, latest version checkbox
-##
-##		qth.setValue(self.text_search_path, settings['path'], True)
 
-
+		##qth.setValue(self.text_search_path, settings['path'], True)
 
 
 class DateEdit(QtGui.QDateEdit):
@@ -453,20 +407,20 @@ def _knutsen_shots_w_gallery(project_id):
 		shot_ids.setdefault(key, [])
 		shot_ids[key].append(q['Shot.id'])
 	return sequence_names, shot_ids
+'''
 
-from qshot.gui.widgets.statusCombo import IconCheckBoxCombo
-class GalleryStatusCombo(IconCheckBoxCombo):
+class GalleryStatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 	def setValues(self, items, blockSignals=False, **kwargs):
-		self.fitCombo(items)
 		super(GalleryStatusCombo, self)._setCheckboxComboValues(items, blockSignals, **kwargs)
+		_setComboWidth(self)
 
-	def fitCombo(self, values):
-		#c = self.status_combo
-		#values = c.getCheckedData()
-		width = len(values) * 20
-		if width < 50:
-			width = 50
-		self.setFixedWidth(width)
+	##def fitCombo(self, values):
+	##	#c = self.status_combo
+	##	#values = c.getCheckedData()
+	##	width = len(values) * 20
+	##	if width < 50:
+	##		width = 50
+	##	self.setFixedWidth(width)
 
 class GalleryStepCombo(GalleryStatusCombo):
 	def populate(self, entity_type, projectname):
@@ -478,22 +432,15 @@ class GalleryStepCombo(GalleryStatusCombo):
 		else:
 			self._clearCheckableCombo()
 			self.DATA = None
+		_setComboWidth(self)
 
 
-class HackyPlayListCombo(QtGui.QComboBox):
-	def __init__(self, parent, project):
-		super(HackyPlayListCombo, self).__init__(parent)
-		self.project = project
-		self.setFixedWidth(100)
-		self.view().setMinimumWidth(130)
-		self.view().setMinimumHeight(150)
-		self.loadTags()
-
-	def loadTags(self, tags=None):
+##class TagCombo(qshot.qt.widgets.checkBoxCombo.CheckBoxCombo):
+class TagCombo(QtGui.QComboBox):
+	def loadTags(self, tags=None, projectname=''):
 		if not tags:
 			import qshot.api.requests as requests
-			tags = requests._sidebar_get_stuff('Assetfile', 'tagstr',
-			                                   self.project['code'])
+			tags = requests._sidebar_get_stuff('Assetfile', 'tagstr', projectname)
 		self.values = tags
 
 		self.blockSignals(True)
@@ -501,29 +448,49 @@ class HackyPlayListCombo(QtGui.QComboBox):
 		self.addItem('')
 		for tag in tags:
 			self.addItem(tag)
+			self.blockSignals(False) # Don't forget this, amateur!
 		return tags
 
+def _setComboWidth(combo):
+	values = combo.getCheckedData()
+	width = len(values) * 20
+	if width < 50:
+		width = 50
+	combo.setFixedWidth(width)
 
-if __name__=='__main__':
-	qapp = QtGui.QApplication([])
-	widget = ToolBar(None,
-	                 page_type=qshot.constants.GALLERY,
-	                 project='knutsen',
-	                 config_page={'is_subtab': False,
-	                              'project': {u'code': u'knutsen',
-	                                          u'id': 408,
-	                                          u'name': u'Knutsen & Ludvigsen',
-	                                          u'project_type': u'Feature Film',
-	                                          u'status': u'Active'},
-	                              'debug': True,
-	                              'page_type': qshot.constants.GALLERY})
-
-	def on_filters_changed():
-		filters = widget.get_filters()
-		for k,v in filters.items():
-			if v:
-				print k.ljust(12),v
-	widget.signal_assetfile_filters_changed.connect(on_filters_changed)
-
-	widget.show()
-	qapp.exec_()
+# too much hassle:
+##if __name__=='__main__':
+##	import qshot.constants
+##	from qshot.core.application import Application
+##	from qshot.gui.main_config import GuiConfig
+##	qapp = QtGui.QApplication([])
+##	appx = Application(project='knutsen',  id_2018=['QsTest', 'GalleryToolbar'])
+##	class _FakePage(object):
+##		config_page = {'is_subtab': False,
+##		               'objectName2018': 'iedw3iqod0w3ie0i2',
+##		               'has_edit_entity': False,
+##		               'has_add_entity': False,
+##		               'has_open_dir': True,
+##		               'project': {u'code': u'knutsen',
+##		                           u'id': 408,
+##		                           u'name': u'Knutsen & Ludvigsen',
+##		                           u'project_type': u'Feature Film',
+##		                           u'status': u'Active'},
+##		               'debug': True,
+##		               'page_type': qshot.constants.GALLERY}
+##
+##	widget = ToolBar(parent=None, APPX=appx, page=_FakePage(),
+##	                 page_type=qshot.constants.GALLERY,
+##	                 project='knutsen2',
+##	                 config_page=_FakePage.config_page
+##	                 )
+##
+##	def on_filters_changed():
+##		filters = widget.get_filters()
+##		for k,v in filters.items():
+##			if v:
+##				print('%s%s' % (k.ljust(12), v))
+##	widget.signal_assetfile_filters_changed.connect(on_filters_changed)
+##
+##	widget.show()
+##	qapp.exec_()
