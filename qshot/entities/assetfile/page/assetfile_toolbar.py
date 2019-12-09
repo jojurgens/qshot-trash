@@ -220,59 +220,30 @@ class ToolBar(tb3.ToolBar):
 			##		thread.start()
 
 		return combo
-
 	def getGalleryToolbarFilters(self, caller='?'):
 		filters = {}
-		# deprecated type combo
-		"""
-		if hasattr(self, 'filter_type'): # deprecated
-			type = self.filter_type.get_value()
-			if type:
-				type = type['name']
-				filters['type'] = type.split(' ')
+		if self._pageIsSubtab():
+			filters['status'] = [x['code'] for x in self.statusCombo.getCheckedData()]
+			filters['step'] = self.stepCombo.getCheckedData()
+			filters['path'] = self.text_search_path.text()
+			filters['tagstr'] = self.tagCombo.currentText()
+			filters['link_type'] = self.parentPage().page_type
 
-			if hasattr(self.filter_type, 'ugly_hack_oh_no'): # huh?
-				filters['type'] = self.filter_type.ugly_hack_oh_no
-				del(self.filter_type.ugly_hack_oh_no)
-		"""
+			if self.dateAdded_checkbox.isChecked():
+				filters['date_added'] = self.dateAdded_edit.date().toPyDate()
+		else:
+			filters['link_type'] = self.linkTypeCombo.currentText()
 
-		##steps = self.step_combo.getCheckedData()
-		steps = self.step_combo.currentText()
-		if steps:
-			#steps = [x['code'] for x in steps]
-			steps = [steps]
-
-		date_added = None
-		if self.date_added_checkbox.isChecked():
-			date_added = self.date_added_edit.date().toPyDate()
-
-		filters = {
-		    'type':       type,
-			'path':       self.text_search_path.text(),
-		    'date_added': date_added,
-		    'step': steps,
-		    'tagstr': self.tagCombo.currentText(),
-		    #'hot_id': date_added,
-			#'version':    '',
-		    'status':    status
-		}
 		if hasattr(self, 'sequence_combo'):
 			seq = self.sequence_combo.currentText()
 			if seq:
 				filters['shot_id'] = self.sequence_combo._shot_ids[seq]
 
-		if self.config_page['is_subtab']:
-			filters['link_type'] = self.config_page['page_type']
-		# deprecated seq/shot combo
-		"""
-		if hasattr(self, 'sequence_combo') and self.sequence_combo.currentText():
-			filters['shot_id'] = self.sequence_combo._shot_ids[seq]
-		filters['version'] = self.filter_version.currentText()
-		"""
+		filters2 = dict((k, v) for k, v in filters.items() if v)
+		return filters2
 
-
-	def _emit_filters_changed(self, caller=''):
-		self._log.nag('Gallery Toolbar _emit_filters_changed - caller: %s' % caller)
+	def _emitFiltersChanged(self, caller=''):
+		self._log.nag('Gallery Toolbar _emitFiltersChanged - caller: %s' % caller)
 		self.signal_assetfile_filters_changed.emit()
 
 	def _linkTypeChanged(self, entity_type):

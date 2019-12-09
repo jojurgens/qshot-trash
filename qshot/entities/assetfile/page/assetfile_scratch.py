@@ -89,10 +89,10 @@ if 1:
 	                     #step=''
 	                     ):
 		self._log.info("%s.load() - caller: %s" % (self.__class__.__name__, caller))
-		is_subtab = self.config_page['is_subtab']
-		links = dict((x,[]) for x in ('asset', 'shot', 'sequence'))
+		isSubTab = self.config_page['is_subtab']
 		conditions = None
-		if not is_subtab:
+
+		if not isSubTab:
 			toolbarFilters = self.toolBar.getGalleryToolbarFilters('_loadGalleryPage')
 			conditions = self.sidebar.getSidebarFilters()
 			if not conditions:
@@ -105,6 +105,7 @@ if 1:
 			if not entities:
 				self.pageGrid.clear()
 				return
+			links = dict((x,[]) for x in ('asset', 'shot', 'sequence'))
 			if entities[0]['entity_type']=='Assetfile':
 				# This is the 'Related images' tab in the Gallery page.
 				# Show related images (other items belonging to the same Assetfile
@@ -129,8 +130,11 @@ if 1:
 					link_conditions = {'operator': 'any', 'conditions': []}
 					for typ, ids in links.items():
 						if ids:
-							link_conditions['conditions'].append(
-						        [typ+'_id', 'is', ids])
+							if len(ids)==1:
+								ids = ids[0]
+							link_conditions['conditions'].append([typ+'_id', 'is', ids])
+					if len(link_conditions['conditions'])==1:
+						link_conditions['operator'] = 'all'
 
 				toolbar_filters = self.toolBar.getGalleryToolbarFilters('_loadGalleryPage')
 				toolbar_conditions = []
@@ -143,7 +147,6 @@ if 1:
 			        ('tagstr', 'contains', 'tagstr')):
 					if toolbar_filters.get(code):
 						toolbar_conditions.append([column, operator, toolbar_filters[code]])
-
 
 				if toolbar_conditions:
 					if len(link_conditions['conditions'])==1:
@@ -158,6 +161,7 @@ if 1:
 					        'operator': 'all'}
 				else:
 					conditions = link_conditions
+
 		if not conditions:
 			self.pageGrid.clear()
 		else:
