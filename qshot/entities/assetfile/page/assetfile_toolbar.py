@@ -64,14 +64,10 @@ class ToolBar(tb3.ToolBar):
 		##	self.filterWidget.setDisabled(True)
 		self.mainLayout.addWidget(self.filterWidget)
 
-		self._add_type_combo() # no longer in use, but just hide it for now
-		self._l_type.hide()
-		self.filter_type.hide()
-
+			# deprecated type combo
 		self._add_step_combo()
 		self._add_status_combo()
 		self._add_tags_combo()
-		self._add_seq_shot_combos()
 		self._add_date_search()
 		self._add_text_search()
 
@@ -80,6 +76,12 @@ class ToolBar(tb3.ToolBar):
 		self.filterLayout.addWidget(QtGui.QLabel('   '))
 		self.filterLayout.addWidget(self.date_added_checkbox)
 		self.filterLayout.addWidget(self.date_added_edit)
+			"""
+			self._add_type_combo() # no longer in use, but just hide it for now
+			self._l_type.hide()
+			self.filter_type.hide()
+			"""
+			##self._add_seq_shot_combos()
 
 		self.filterLayout.addWidget(QtGui.QLabel('   '))
 		self.filterLayout.addWidget(self.text_search_path)
@@ -100,16 +102,20 @@ class ToolBar(tb3.ToolBar):
 			self.mainLayout.addWidget(self.link_type)
 			self.mainLayout.addWidget(QtGui.QLabel('   '))
 
+	# deprecated type combo
+	"""
 	def _add_type_combo(self):
 		self._l_type = QtGui.QLabel('  Type:  ')
 		self.filterLayout.addWidget(self._l_type)
 		self.filter_type = assetfile_types.TypeCombo(self,
-		                                select_items=self.saved_settings.get('type'))
-		self.filter_type.setMinimumWidth(100)
-		self.filter_type.view().setMinimumWidth(100)
-		self.filter_type.view().setMinimumHeight(100)
-		self.filter_type.signal_combo_changed.connect(self._emit_filters_changed)
-		self.filterLayout.addWidget(self.filter_type)
+		                            select_items=self.saved_settings.get('type'))
+		self._setupCombo('  Type:  ', self.status_combo, setMinimumWidth=100)
+		#self.filter_type.setMinimumWidth(100)
+		#self.filter_type.view().setMinimumWidth(100)
+		#self.filter_type.view().setMinimumHeight(100)
+		#self.filter_type.signal_combo_changed.connect(self._emit_filters_changed)
+		#self.filterLayout.addWidget(self.filter_type)
+	"""
 
 	def _add_status_combo(self):
 		self._l_status = QtGui.QLabel('  Status:  ')
@@ -171,6 +177,8 @@ class ToolBar(tb3.ToolBar):
 		#		width = 50
 		#	c.setFixedWidth(width)
 
+	# deprecated seq/shot combo
+	"""
 	def _add_seq_shot_combos(self):
 		# SEQ/SHOT
 		#if not self.config_page['is_subtab']:
@@ -195,10 +203,12 @@ class ToolBar(tb3.ToolBar):
 		self.show_latest_version.setStatusTip('Only show the most recent version for each shot')
 		self.show_latest_version.clicked.connect(self._emit_filters_changed)
 
-		for widget in (self.sequence_label, self.sequence_combo,
-	               self.shot_label, self.shot_combo, self.show_latest_version):
-			layout.addWidget(widget)
-			widget.hide()
+		##for widget in (self.sequence_label, self.sequence_combo,
+	    ##           self.shot_label, self.shot_combo, self.show_latest_version):
+		##	layout.addWidget(widget)
+		##	widget.hide()
+		self.mainLayout.addWidget(self.seqShotFrame)
+	"""
 
 	def _add_date_search(self):
 		self.date_added_checkbox = QtGui.QCheckBox('')
@@ -250,18 +260,18 @@ class ToolBar(tb3.ToolBar):
 
 	def getGalleryToolbarFilters(self, caller='?'):
 		filters = {}
-		type = self.filter_type.get_value()
-		if type:
-			type = type['name']
-			type = type.split(' ')
+		# deprecated type combo
+		"""
+		if hasattr(self, 'filter_type'): # deprecated
+			type = self.filter_type.get_value()
+			if type:
+				type = type['name']
+				filters['type'] = type.split(' ')
 
-		if hasattr(self.filter_type, 'ugly_hack_oh_no'):
-			type = self.filter_type.ugly_hack_oh_no
-			del(self.filter_type.ugly_hack_oh_no)
-
-		status = self.status_combo.getCheckedData()
-		if status:
-			status = [x['code'] for x in status]
+			if hasattr(self.filter_type, 'ugly_hack_oh_no'): # huh?
+				filters['type'] = self.filter_type.ugly_hack_oh_no
+				del(self.filter_type.ugly_hack_oh_no)
+		"""
 
 		##steps = self.step_combo.getCheckedData()
 		steps = self.step_combo.currentText()
@@ -290,11 +300,14 @@ class ToolBar(tb3.ToolBar):
 
 		if self.config_page['is_subtab']:
 			filters['link_type'] = self.config_page['page_type']
+		# deprecated seq/shot combo
+		"""
+		if hasattr(self, 'sequence_combo') and self.sequence_combo.currentText():
+			filters['shot_id'] = self.sequence_combo._shot_ids[seq]
+		filters['version'] = self.filter_version.currentText()
+		"""
 		else:
 			filters['link_type'] = self.link_type.currentText()
-
-##		if hasattr(self, 'filter_version'):
-##			filters['version'] = self.filter_version.currentText()
 		return filters
 
 
@@ -302,8 +315,13 @@ class ToolBar(tb3.ToolBar):
 		self._log.debug('')
 		self.signal_assetfile_filters_changed.emit()
 
-	def _on_link_type_changed(self, entity_type):
-		# Silly: Page._toggleLinkTypeHack and Toolbar._on_link_type_changed does similar things
+	def _linkTypeChanged(self, entity_type):
+		"""Update seq/shot combos etc. Currently disabled - keep this for a while
+		in case we reimplement those widgets..."""
+		pass
+		# deprecated seq/shot combo, latest version checkbox
+		"""
+		# Silly: Page._toggleLinkTypeHack and Toolbar._linkTypeChanged does similar things
 		if not self.config_page['is_subtab']:
 			for c in self.filterWidget.children():
 				if hasattr(c, 'setVisible'):
@@ -324,10 +342,13 @@ class ToolBar(tb3.ToolBar):
 	def save_settings(self):
 		filters = self.getGalleryToolbarFilters('save_settings')
 		filters['date_checkbox'] = self.date_added_checkbox.isChecked()
-		filters['show_latest_version'] = self.show_latest_version.isChecked()
-		#filters['type'] = self.filter_type.get_value()
-		#if filters['type']:
-		#	filters['type'] = filters['type']['name']
+			# deprecated seq/shot combo, latest version checkbox
+			##filters['show_latest_version'] = self.show_latest_version.isChecked()
+
+			# deprecated type combo
+			##filters['type'] = self.filter_type.get_value()
+			##if filters['type']:
+			##	filters['type'] = filters['type']['name']
 
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self._WIDGET_NAME, filters)
@@ -336,14 +357,18 @@ class ToolBar(tb3.ToolBar):
 		settings = self.saved_settings
 		if not settings:
 			return
+		# deprecated seq/shot combo, latest version checkbox
+		##if hasattr(self, 'show_latest_version') and settings.get('show_latest_version'):
+		##	qth.setValue(self.show_latest_version, True, True)
+
+		if self._pageIsSubtab():
+			# deprecated seq/shot combo, latest version checkbox
+			##if settings.get('link_type')=='Shot':
+			##	self.show_latest_version.show()
 
 		import qshot.qt.qthelpers as qth
 		if settings.get('link_type') and hasattr(self, 'link_type'):
 			qth.setValue(self.link_type, settings['link_type'], True)
-		if settings.get('show_latest_version'):
-			qth.setValue(self.show_latest_version, True, True)
-##		if settings.get('link_type')=='Shot':
-##			self.show_latest_version.show()
 		if settings.get('status'):
 			self.status_combo._setCheckboxComboValues(settings['status'], True)
 
@@ -358,7 +383,7 @@ class ToolBar(tb3.ToolBar):
 			self.date_added_edit.setEnabled(True)
 
 		if settings.get('link_type'):
-			self._on_link_type_changed(settings['link_type'])
+			self._linkTypeChanged(settings['link_type']) # deprecated seq/shot combo, latest version checkbox
 ##
 ##		qth.setValue(self.text_search_path, settings['path'], True)
 
@@ -384,7 +409,8 @@ class DateEdit(QtGui.QDateEdit):
 		if self.checkBox.isChecked():
 			self.dateChanged.emit(self.date())
 
-
+# deprecated seq/shot combo, latest version checkbox
+'''
 class SequenceCombo(QtGui.QComboBox):
 	def __init__(self, parent, project_id):
 		super(SequenceCombo, self).__init__(parent)
@@ -395,7 +421,7 @@ class SequenceCombo(QtGui.QComboBox):
 	def mousePressEvent(self, *x):
 		if not self._sequence_names:
 			self.setCursor(Qt.BusyCursor)
-			self._sequence_names, self._shot_ids = knutsen_shots_w_gallery(self._project_id)
+			self._sequence_names, self._shot_ids = _knutsen_shots_w_gallery(self._project_id)
 			self.addItem('')
 			for q in self._sequence_names:
 				self.addItem(q)
@@ -403,7 +429,7 @@ class SequenceCombo(QtGui.QComboBox):
 			self.setCursor(Qt.ArrowCursor)
 		super(SequenceCombo, self).mousePressEvent(*x)
 
-def knutsen_shots_w_gallery(project_id):
+def _knutsen_shots_w_gallery(project_id):
 	import time
 	from qshot.sql.helpers import execute
 	tm = time.time()
