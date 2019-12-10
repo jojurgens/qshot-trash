@@ -68,12 +68,14 @@ class ToolBar(tb3.ToolBar):
 				self._addStepCombo()
 				self._addStatusCombo()
 				self._addTagCombo()
-				##self._add_seq_shot_combos()
+				if self.parentPage().page_type in ('SHIT', 'Sequence'):
+					self._addSeqShotFilters()
 				self._addDateFilters()
 				self._add_text_search()
 		else:
 			self._addLinkTypeCombo()
 			##self._linkTypeChanged('') # Not in use at the moment
+
 
 		if isSubTab:
 			self.filterLayout.addWidget(QtGui.QLabel('   '))
@@ -169,6 +171,13 @@ class ToolBar(tb3.ToolBar):
 		##	widget.hide()
 		self.mainLayout.addWidget(self.seqShotFrame)
 	"""
+
+	def _addSeqShotFilters(self):
+		self.seqShotWidget = SeqShotFilters(self)
+		#self.seqCombo = self.seqShotWidget.seqCombo
+		self.seqShotWidget.seqShotFiltersChanged.connect(
+		    lambda: self._emitFiltersChanged(caller='seqShotFilters'))
+		self.filterLayout.addWidget(self.seqShotWidget)
 
 	def _addDateFilters(self):
 		self.dateAdded_checkbox = QtGui.QCheckBox('')
@@ -271,6 +280,10 @@ class ToolBar(tb3.ToolBar):
 		self.step_combo.populate(entity_type, self.config_page['projectname'])
 		"""
 
+	def entitiesLoaded(self, entities):
+		if entities[0]['entity_type']=='Sequence':
+			self.seqShotWidget.populateShotCombo(entities)
+
 	def save_settings(self):
 		filters = self.getGalleryToolbarFilters('save_settings')
 		if self._pageIsSubtab():
@@ -332,25 +345,104 @@ class DateEdit(QtGui.QDateEdit):
 		if self.checkBox.isChecked():
 			self.dateChanged.emit(self.date())
 
-# deprecated seq/shot combo, latest version checkbox
-'''
-class SequenceCombo(QtGui.QComboBox):
-	def __init__(self, parent, project_id):
-		super(SequenceCombo, self).__init__(parent)
-		self._sequence_names = None
-		self._shot_ids = None
-		self._project_id = project_id
+class SeqShotFilters(QtGui.QWidget):
+	seqShotFiltersChanged = QtCore.Signal()
 
-	def mousePressEvent(self, *x):
-		if not self._sequence_names:
-			self.setCursor(Qt.BusyCursor)
-			self._sequence_names, self._shot_ids = _knutsen_shots_w_gallery(self._project_id)
-			self.addItem('')
-			for q in self._sequence_names:
-				self.addItem(q)
-			self.view().setMinimumHeight(len(self._sequence_names*14))
-			self.setCursor(Qt.ArrowCursor)
-		super(SequenceCombo, self).mousePressEvent(*x)
+	def __init__(self, parent):
+		super(SeqShotFilters, self).__init__(parent)
+		self._currentSequence = None
+		self._shots = None
+
+		#self.seqShotWidget = SeqShotFilters(self)
+		#self.seqCombo = self.seqShotWidget.seqCombo
+		#self.shotCombo = self.seqShotWidget.seqCombo
+		self.mainLayout = QtGui.QHBoxLayout(self)
+		self.setContentsMargins(0,0,0,0)
+		self.mainLayout.setContentsMargins(0,0,0,0)
+
+		#self.seqLabel = QtGui.QLabel('  Seqs:')
+		#self.seqCombo = self._build_entity_combo('Sequence')
+		#self.seqCombo.currentIndexChanged.connect(lambda: self._emit_filters_changed())
+
+		self.shotLabel = QtGui.QLabel('  Shots:')
+		self.shotCombo = QtGui.QComboBox(self)
+		#self.shotCombo.view().setMinimumWidth(120)
+		self.shotCombo.currentIndexChanged.connect(self.seqShotFiltersChanged)
+
+		self.mainLayout.addWidget(self.shotLabel)
+		self.mainLayout.addWidget(self.shotCombo)
+
+	def populateShotCombo(self, parentEntities):
+		if self._currentSequence==parentEntities[0]['id']:
+			return
+		self._currentSequence = parentEntities[0]['id']
+
+		from qshot.api.cache import SeqShotCache
+		shots = SeqShotCache.get(parentEntities[0]['id'])
+		self._shots = dict((s['code'].split('_')[-1], s['id']) for s in shots)
+
+		with qshot.qt.BlockAppSignals('SeqShotFilters'):
+			self.shotCombo.clear()
+			self.shotCombo.addItem('')
+			for s in sorted(self._shots):
+				self.shotCombo.addItem(s)
+
+	def getSeqShotFilters(self):
+		shot = self.shotCombo.currentText()
+		if shot:
+			return {'shots': self._shots[shot]}
+
+##	def _buildCombo(self, entity_type):
+##		if entity_type=='Sequence':
+##			# won't have project id if this is actually project page - doesnt matter
+##			combo = SequenceCombo(self, self.config_page['project'].get('id'))
+##		else:
+##			combo = ShotCombo(self)
+##
+##		if entity_type=='Sequence':
+##			combo.setMinimumWidth(63)
+##			combo.setMaximumWidth(63)
+##			combo.view().setMinimumWidth(200)
+##		else:
+##			combo.setMinimumWidth(100)
+##			combo.setMaximumWidth(100)
+
+##		#import qshot.api.cache as api_cache
+##		def fill_combo(entities):
+##			for i, e in enumerate(entities):
+####				if e['entity_type'] == 'Sequence':
+####					raise Exception('
+####					combo.addItem('%s - %s' % (e['code'], e['title']))
+####				else:
+##				combo.addItem(e['code'])
+##
+##		thread = api_cache.ApiCacheThread(self, entity_type,
+##	                                      self.config_page['project']['id'])
+##		thread.found_entities.connect(fill_combo)
+			##		thread.start()
+
+##		return combo
+
+
+# deprecated seq/shot combo, latest version checkbox
+
+##class SequenceCombo(QtGui.QComboBox):
+##	def __init__(self, parent, project_id):
+##		super(SequenceCombo, self).__init__(parent)
+##		self._sequence_names = None
+##		self._shot_ids = None
+##		self._project_id = project_id
+##
+##	def mousePressEvent(self, *x):
+##		if not self._sequence_names:
+##			self.setCursor(Qt.BusyCursor)
+##			self._sequence_names, self._shot_ids = _knutsen_shots_w_gallery(self._project_id)
+##			self.addItem('')
+##			for q in self._sequence_names:
+##				self.addItem(q)
+##			self.view().setMinimumHeight(len(self._sequence_names*14))
+##			self.setCursor(Qt.ArrowCursor)
+##		super(SequenceCombo, self).mousePressEvent(*x)
 
 def _knutsen_shots_w_gallery(project_id):
 	import time
@@ -367,7 +459,7 @@ def _knutsen_shots_w_gallery(project_id):
 	GROUP BY Shot.id
 	ORDER BY Sequence.code""" % project_id
 	result = execute(query)
-	print 'Seq query: %s records; %s sec' % (len(result), round(time.time()-tm, 3))
+	#print 'Seq query: %s records; %s sec' % (len(result), round(time.time()-tm, 3))
 	sequence_names = ['%s - %s' % (q['Sequence.code'], q['Sequence.title']) for q in result]
 	sequence_names = sorted(set(sequence_names))
 	shot_ids = {}

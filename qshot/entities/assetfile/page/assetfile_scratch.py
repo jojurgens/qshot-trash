@@ -121,10 +121,16 @@ if 1:
 						if entity[pk]:
 							links[typ].append(entity[pk])
 			else:
-				for entity in entities:
-					for typ in ('Asset', 'Sequence', 'Shot'):
-						if entity['entity_type']==typ:
-							links[typ.lower()].append(entity['id'])
+				if entities[0]['entity_type']=='Sequence':
+					# Shithack - we'll fix this in Qshot 3.5 wityh proper relational queries!
+					from qshot.api.cache import SeqShotCache
+					shots = SeqShotCache.get(entities[0]['id'])
+					links['shot'].extend([s['id'] for s in shots])
+				else:
+					for entity in entities:
+						for typ in ('Asset', 'Sequence', 'Shot'):
+							if entity['entity_type']==typ:
+								links[typ.lower()].append(entity['id'])
 
 				if links:
 					link_conditions = {'operator': 'any', 'conditions': []}
@@ -144,6 +150,7 @@ if 1:
 			        ('path', 'contains', 'path_origin'),
 			        ('status', 'is',  'status'),
 			        ('step', 'is', 'step'),
+			        ('shots', 'is', 'shot_id'),
 			        ('tagstr', 'contains', 'tagstr')):
 					if toolbar_filters.get(code):
 						toolbar_conditions.append([column, operator, toolbar_filters[code]])
