@@ -166,7 +166,7 @@ class CsvWriter(Writer):
 
 class OmniPlanWriter(CsvWriter):
 	ext = 'csv'
-	separator = ';'
+	separator = ','
 	type = 'omniplan'
 
 	_omniplan_columns = {

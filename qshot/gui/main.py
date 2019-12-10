@@ -732,8 +732,8 @@ class PageLoader(object):
 		# buttons are hidden in the gui, so the use won't have access to the
 		# functionality except with alt-left, alt-right
 		try:
-			import gui_deprecated
-			self.history = gui_deprecated.History(self)
+			from qshot.gui._gui_deprecated import History
+			self.history = History(self)
 		except ImportError:
 			pass # Doesn't matter at all if it fails
 
@@ -800,7 +800,7 @@ class PageLoader(object):
 		                       newStyleCustomPage2017=newStyleCustomPage2017,
 		                       **kwargs)
 
-		if page not in (None, False) and addToHistory:
+		if page not in (None, False) and addToHistory and hasattr(self, 'history'):
 			self.history.add(pageType, project)
 		try:
 			window = page.sub_tabs._window
