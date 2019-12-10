@@ -5,6 +5,7 @@ __version__ = '3.0-beta52-beta1'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta49b'
 __previous_version__ = '3.0-beta42c'
+
 if 'qshot-dev' in __file__:
 	__version__ += '-dev'
 __author__ = 'Jo Jurgens'
@@ -22,21 +23,64 @@ if not any([x in _hostapp for x in ('python','wing')]):
 	__id2__ += '-'+_hostapp
 del _hostapp
 
-if 'qshot_deploy' in __file__:
-	deploy_dir = os.path.dirname(os.path.dirname(__file__))
-	sys.path.append(deploy_dir)
-	import qshot_deploy
-	for k in qshot_deploy._QSHOT_3_DEPLOYS:
-		if getattr(qshot_deploy, k) in __file__:
+# =============================================================================
+
+# QSHOT DEPLOY FUNKINESS 2020
+
+PACKAGE_ROOT = os.path.dirname(__file__)
+__deploy__ = 'unknown'
+if 'qshot_deploy' in PACKAGE_ROOT:
+	sys.path.append(os.path.dirname(PACKAGE_ROOT))
+	import qshot_deploy as deploy_config
+	for k in deploy_config._QSHOT_3_DEPLOYS:
+		if (getattr(deploy_config, k) or 'xxxxx') in PACKAGE_ROOT:
 			__deploy__ = k
 			break
 else:
-	if 'qshot-dev' in __file__:
+	deploy_config = None
+	if 'qshot-dev' in PACKAGE_ROOT:
 		__deploy__ = 'dev'
-	elif 'qshot_testing' in __file__:
+	elif 'qshot_testing' in PACKAGE_ROOT:
 		__deploy__ = 'qshot_testing'
+
+ROOT         = os.path.join(PACKAGE_ROOT, 'qshot')
+ICONS_DIR    = os.path.join(PACKAGE_ROOT, 'icons').replace('\\', '/')
+DOCS_DIR     = os.path.join(PACKAGE_ROOT, 'docs/').replace('\\', '/')
+DOCS_API_DIR = os.path.join(DOCS_DIR, 'docs_api').replace('\\', '/')
+VENDOR_DIR   = os.path.normpath(os.path.join(PACKAGE_ROOT, 'external'))
+EXTERNAL_C   = r'C:\qvisten_pipeline\python\py27-x64'
+EXTERNAL_S   = r'S:\pipeline\external\python\site-packages'
+
+USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
+DEV = False
+if USERNAME=='jo':
+	# Just enable various debug functionality, not features
+	if 'qshot_deploy' in __file__:
+		try:
+			sys.path.append(r'C:\qvisten_pipeline\qshot_deploy')
+			import qshot_deploy
+			if qshot_deploy.QSHOT3_MASTER not in __file__:
+				DEV = True
+		except:
+			pass
+		sys.path.pop(-1)
+	elif 'qshot-dev' in __file__ or os.name=='posix':
+		DEV = True
+
+EXECUTABLE = 'python26-32'
+if '2.7' in sys.version:
+	if '64-bit' in sys.version or '64 bit' in sys.version:
+		EXECUTABLE = 'python27-64'
 	else:
-		__deploy__ = 'unknown'
+		EXECUTABLE = 'python27-32'
+
+for k in ('maya','hiero','nuke','rv'):
+	if k in sys.executable.lower():
+		EXECUTABLE = k
+
+import socket as _socket
+HOSTNAME = _socket.gethostname().lower()
+LOCATION = 'home' if HOSTNAME=='joju' else 'oslo'
 
 # =============================================================================
 
@@ -81,8 +125,8 @@ del(_executable)
 
 QT_VERSION = os.getenv('QSHOT_QT_VERSION', 'PyQt4')
 import _init_qt
-(QT_VERSION, _PYQT, _PYQT4, _PYQT5, _PYSIDE1, _PYSIDE2, _PYSIDE,
- _QT5, _AVOID_QT5_ERRORS) = _init_qt.set_qt_globals(QT_VERSION)
+(QT_VERSION, _PYQT, _PYQT4, _PYQT5, _PYSIDE1, _PYSIDE2, _PYSIDE, _QT5) \
+    = _init_qt.set_qt_globals(QT_VERSION)
 
 _BACKGROUND_IMPORTS = False
 def background_import():
@@ -175,6 +219,7 @@ def create_unittest_user():
 	Create current user (qshot.LoggedInUser) so that tests running with an
 	empty SqLite db won't fail.
 	"""
+	global USERNAME
 	os.environ['DONT_SET_USER'] = '1'
 	if os.name=='nt':
 		os.environ['USER'] = 'unittest-user'
@@ -184,11 +229,10 @@ def create_unittest_user():
 	import qshot
 	import qshot.startup as startup
 	import qshot.sql.model as m
-	#if not startup.LoggedInUser._USER:
+
+	USERNAME = 'unittest-user'
 	qshot.USERNAME = 'unittest-user'
-	startup.USERNAME = 'unittest-user'
-	#startup.USERNAME = 'unittest-user'
-	#USERNAME = os.getenv('USER', os.getenv('USERNAME'))
+
 	user = m.User.find(m.User.login=='unittest-user', precommit=False)
 	if not user:
 		user = m.User(code='unittest-user',
@@ -200,17 +244,17 @@ def create_unittest_user():
 	del os.environ['DONT_SET_USER']
 	return user
 
-def _import_sqlalchemy():
+def bootstrap_sqalchemy():
 	try:
 		import MySQLdb
 	except ImportError:
-		sys.path.append(r'C:\qvisten_pipeline\python\py27-x64')
+		sys.path.append(EXTERNAL_C)
 		import MySQLdb
 	try:
 		import sqlalchemy
 	except ImportError:
 		rootdir = os.path.dirname(__file__)
-		importdir = os.path.normpath(rootdir+'/external/sqlalchemy')
+		importdir = os.path.normpath(VENDOR_DIR+'/sqlalchemy')
 		sys.path.append(importdir)
 		import sqlalchemy
 	return sqlalchemy

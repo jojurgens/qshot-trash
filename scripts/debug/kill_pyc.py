@@ -9,7 +9,7 @@ from qshot import Path
 
 def main():
 	tm = time.time()
-	pycs = Path(qshot.ROOT_PACKAGE).walk(pattern='*.pyc', dirs=False)
+	pycs = Path(qshot.PACKAGE_ROOT).walk(pattern='*.pyc', dirs=False)
 	#print '\r'.join(pycs.files)
 	files = []
 

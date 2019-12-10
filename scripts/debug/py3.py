@@ -12,8 +12,8 @@ import os
 from qshot import Path
 
 def get_pycs():
-	from qshot import Path, ROOT_PACKAGE
-	pycs = Path(ROOT_PACKAGE).walk(pattern='*.pyc', dirs=False)
+	from qshot import Path, PACKAGE_ROOT
+	pycs = Path(PACKAGE_ROOT).walk(pattern='*.pyc', dirs=False)
 	files = []
 	for f in pycs:
 		files.append(f.replace('.pyc','.py').str)
