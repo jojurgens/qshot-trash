@@ -22,9 +22,21 @@ if not any([x in _hostapp for x in ('python','wing')]):
 	__id2__ += '-'+_hostapp
 del _hostapp
 
-__qscripts_version__ = 'release'
-if 'qshot-dev' in __file__.lower():
-	__qscripts_version__ = 'dev'
+if 'qshot_deploy' in __file__:
+	deploy_dir = os.path.dirname(os.path.dirname(__file__))
+	sys.path.append(deploy_dir)
+	import qshot_deploy
+	for k in qshot_deploy._QSHOT_3_DEPLOYS:
+		if getattr(qshot_deploy, k) in __file__:
+			__deploy__ = k
+			break
+else:
+	if 'qshot-dev' in __file__:
+		__deploy__ = 'dev'
+	elif 'qshot_testing' in __file__:
+		__deploy__ = 'qshot_testing'
+	else:
+		__deploy__ = 'unknown'
 
 # =============================================================================
 
