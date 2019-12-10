@@ -271,7 +271,7 @@ def folder_hierarchy(conditions, flat=True):
 	Arrange all Gallery itemms in to a dict representing the actual folder
 	hierarchy for the source file location"""
 
-	files = find_galleryitems(fancyfilters=conditions, show_latest_version=False)
+	files = find_galleryitems(fancyfilters=conditions)
 	if flat:
 		by_path = {}
 		for f in files:

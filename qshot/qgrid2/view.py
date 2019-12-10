@@ -1471,7 +1471,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		   and self.DELEGATE_WITH_EDITOR[:2] != [row, col]:
 			# why are we doing this?
 			# Probably some old cheap CompleterDelegate thing or something *- dont remember
-			print 'onClicked ', self.DELEGATE_WITH_EDITOR[:2],  [row, col], self.DELEGATE_WITH_EDITOR[:2] == [row, col]
+			print 'onClicked DELEGATE_WITH_EDITOR %s %s %s' % (self.DELEGATE_WITH_EDITOR[:2],  [row, col], self.DELEGATE_WITH_EDITOR[:2] == [row, col])
 			qshot.RAISE_HELL('DELEGATE_WITH_EDITOR')
 			self.DELEGATE_WITH_EDITOR[2].widget.close()
 			self.DELEGATE_WITH_EDITOR = None

@@ -94,6 +94,9 @@ _PREFSLOG = loggers2.getLogger('qshot.PREFS.gui_main')
 
 class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	_windowTitle = 'Qshot %s' % qshot.__version__.replace('_', ' ')
+	if 'qshot_deploy' in __file__ and qshot.__deploy__!='QSHOT3_MASTER2323':
+		import qshot_deploy
+		_windowTitle += ' (%s)' % qshot.__deploy__
 	_log = loggers2.getLogger(__name__+'.QshotWindow')
 
 	def __init__(self, parent=None, app=None):
@@ -255,11 +258,11 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	def _afterShow(self):
 		self.app.gui._timing['startup'] = time.time()-TOTAL_TIME
 		if qshot.DEV:
-			windowTitle = ('Qshot {version} (startup: {startup:.1f})'
-		                   .format(version = qshot.__version__,
+			windowTitle = ('{title} (startup: {startup:.1f})'
+		                   .format(title = self._windowTitle,
 		                           startup = self.app.gui._timing['startup']))
 		else:
-			windowTitle = 'Qshot %s' % qshot.__version__
+			windowTitle = self._windowTitle
 
 		msg = ('STARTED QSHOT in {0:.2f} sec'.format(self.app.gui._timing['startup']))
 		self._log.notice(msg); print(msg)

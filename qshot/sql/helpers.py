@@ -123,7 +123,7 @@ def execute(*args, **kwargs):
 	qshot.RAISE_HELL('sqh.execute')
 	return sqh._sq_exe(*args, **kwargs)
 
-def replace_sessions(caller='', print_=True, exception=None):
+def replace_sessions(caller='', print_=False, exception=None):
 	log.warn("Replace SQL session (caller='%s')")
 	if os.getenv('QSHOT_SQLITE'):
 		return
@@ -162,11 +162,16 @@ def replace_sessions(caller='', print_=True, exception=None):
 		                 % (round(time.time()-tm, 3),
 		                    str(session.SESSION).replace('<','').replace('>',''),
 		                    str(session.EVENTLOG_SESSION).replace('<','').replace('>','')))
-	if print_:
-		print('%s>replace_sessions(): NEW SESSION in %s sec: %s (replacing %s)'
+
+	msg = ('%s>replace_sessions(): NEW SESSION in %s sec: %s (replacing %s)'
 		      % (caller, round(time.time()-tm, 3),
 		         str(session.SESSION).split(' at')[-1].split('>')[0],
 		         old_session))
+	if print_:
+		print(msg)
+		log.info(msg)
+	else:
+		log.debug(msg)
 
 	# Remove saved user from LoggedInUser, since it belongs to an expired session?
 	qshot.LoggedInUser.clear()

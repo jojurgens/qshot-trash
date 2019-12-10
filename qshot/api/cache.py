@@ -152,6 +152,17 @@ class __ShotCache(EntityCache):
 	entity_type = 'Shot'
 	columns = ['id', 'code', 'seqname', 'sequence_id']
 
+class SeqShotCache(object):
+	_cached_seqs = {}
+	@classmethod
+	def get(cls, seq_id):
+		if seq_id not in cls._cached_seqs:
+			querystr = 'SELECT id, code FROM Shot WHERE sequence_id=%i' % seq_id
+			shots = db.execute_query(querystr)
+			cls._cached_seqs[seq_id] = shots
+		return cls._cached_seqs[seq_id]
+
+
 def __ApiCacheThread(parent, entity_type, project_id):
 	# Not in use, though this works
 	from qshot.qt import QtCore, NoCrashThread

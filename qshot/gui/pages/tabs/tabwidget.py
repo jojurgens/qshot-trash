@@ -409,7 +409,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 
 		for tab in visibleTabs:
 			if self._lastLoadArgs == getattr(tab, '_lastLoadArgs', None): # and not force
-				# Don't load when already loaded
+				# Don't load when already loaded - this has a few issues!
 				self._log.nag('tabPanel already loaded with current data, skipping')
 				continue
 

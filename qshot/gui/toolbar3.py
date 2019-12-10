@@ -88,7 +88,7 @@ class ToolBar(QtGui.QToolBar):
 
 	@qshot.catch_errors
 	def _addToolBarItemsLast(self):
-		if (not self.pageIsSubtab()
+		if (not self._pageIsSubtab()
 		    and self.page_type in ('Asset', 'Shot')
 		    and dbconfig.show_render_page.getbool(self.page.project['id'])):
 			self._addTaskStatusButton()
@@ -101,12 +101,20 @@ class ToolBar(QtGui.QToolBar):
 			self._debugButton.setMenu(self._debugButton._PageDebugMenu)
 			self.addWidget(self._debugButton)
 
-	def pageIsSubtab(self):
+	def isSubTab(self):
 		return hasattr(self.page, 'HACKSHIT_EntityTab')
+	_pageIsSubtab = isSubTab # find usages helper
+
+	def parentPage(self):
+		"""Return the parent page for subtabs. Returns None if toolbar belongs to a main page"""
+		if not self._pageIsSubtab():
+			return None
+		else:
+			return self.page.HACKSHIT_EntityTabWidget_Page
 
 	@qshot.catch_errors
 	def _addTitleLabel(self):
-		if 'page_type' in self.config_page and not self.pageIsSubtab():
+		if 'page_type' in self.config_page and not self._pageIsSubtab():
 			pagetype = self.config_page['page_type']
 
 			if pagetype in ('Take', 'Movie', 'Version', qshot.constants.GALLERY,
@@ -129,7 +137,7 @@ class ToolBar(QtGui.QToolBar):
 				return widget
 
 	def _add_create_button(self, force=False, label=''):
-		if not self.pageIsSubtab():
+		if not self._pageIsSubtab():
 			if force or self.config_page['has_add_entity']:
 				b = qtw.PushButton(self,
 				                   objectName = self.objectName()+'/createButton',
@@ -157,9 +165,8 @@ class ToolBar(QtGui.QToolBar):
 		self.status_gui_button = b
 		##self.app18.gui.set_widget_stylesheet('greyButton2', self.status_gui_button)
 
-
 	def _add_edit_button(self, force=False):
-		if not self.pageIsSubtab() \
+		if not self._pageIsSubtab() \
 		   and (force or self.config_page['has_edit_entity']):
 			butt = qtw.FlatHoverButt2(self,
 			                          icon=qicons.actions.edit_document.getQIcon())
@@ -215,6 +222,8 @@ class ToolBar(QtGui.QToolBar):
 			b.setIcon(qicons.apps.rv.getQIcon())
 
 	def add_view_buttons(self):
+		if hasattr(self.page, 'fakePage'):
+			return
 		if not self.view_controller:
 			raise Exception('Cannot add view buttons unless view instance is passed to constructor')
 		self.add_spacer(1,1,True)

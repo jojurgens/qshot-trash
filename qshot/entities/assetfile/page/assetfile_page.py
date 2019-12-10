@@ -16,161 +16,10 @@ import qshot.gui.widgets.filepath_widgets as filepath_widgets
 from qshot.loggers2 import getLogName, getLogger
 _LOGNAME = getLogName(__file__)
 
-class GalleryLoadManager(qshot.gui.pages.entity_page.LoadManager):
-	def gigaLoad(self,
-	             filters = None,
-	             FILTER_GETTER_HACK = None,
-	             parentEntities=None,
-	             clear=True,
-	             force=False,
-	             inject=None,
-	             maintain_selection=True,
-	             caller='Assetfile-page',
-	             injectRows2018 = False,
-	             step=''):
-		#qshot.RAISE_HELL('GalleryLoadManager.gigaLoad')
-		kwargs = locals()
-		import qshot.entities.assetfile.page.assetfile_scratch as scr
-		reload(scr)
-		return scr.gigaLoad(**kwargs)
-		"""
-		if injectRows2018:
-			raise qshot.exc.ArgumentError('injectRows2018 not supported by this method. Call grid loader method directly')
-
-		toolbarFilters = self.PAGEDADDY.get_filters('Assetfile_build_query')
-		ugly_old_toolbar = toolbarFilters['link_type']!='Asset' or _parentEntitiesXXX
-
-		# Ugly hacking:
-		# Current _parentEntitiesXXX are whichever _parentEntitiesXXX were selected in the parent grid.
-		# If this is on the task page, it'll be the linked entity; not the task itself.
-		if _parentEntitiesXXX:
-			if _parentEntitiesXXX[0]['entity_type']=='Task':
-				self.PAGEDADDY.step = _parentEntitiesXXX[0]['step']
-				self.PAGEDADDY._parentEntitiesX2231222 = []
-				step = []
-				for e in _parentEntitiesXXX:
-					id_key = e['link_type'].lower()+'_id'
-					# man, this makes no sense
-					self.PAGEDADDY._parentEntitiesX2231222.append(
-						{'entity_type': e['link_type'],
-						 'project_id': e['project_id'],
-						 'projectname': e['projectname'],
-						 'id': e[id_key]})
-			else:
-				self.PAGEDADDY.step = ''
-				# man, this makes no sense
-				self.PAGEDADDY._parentEntitiesX2231222 = _parentEntitiesXXX
-				self.currentEntities = _parentEntitiesXXX
-
-		thisIsStupidShit = self.PAGEDADDY._parentEntitiesX2231222
-
-		# pass step, _parentEntitiesXXX, etc to query builder. This is just grotesque incompetence
-		if ugly_old_toolbar:
-			conditions = get_gallery_conditions(step = self.PAGEDADDY.step,
-				                                currentEntities = thisIsStupidShit,
-				                                filters = filters,
-				                                project_id = self.pageConfig.project['id'],
-				                                show_latest_version = self.PAGEDADDY.toolBar.show_latest_version.isChecked(),
-				                                ugly_old_toolbar = ugly_old_toolbar)
-		else:
-			assert filters is None
-			# Ugly hack - call SideBar's getFilters method here, rather than
-			# having caller do it. This makes it easier to set a breakpoint and
-			# debug this mess
-			try:
-				conditions = FILTER_GETTER_HACK()
-			except:
-				conditions = {'conditions':{'conditions': [['link_type', 'is', 'Asset']]}} # idiot
-				self._loadlog.error('FILTER_GETTER_HACK')
-
-		self.page.pageGrid.LOADER.load17(conditions,
-		                                 clear = clear,
-		                                 force = force,
-		                                 inject = inject,
-		                                 caller = caller)
-		self.page.widget.setCursor(Qt.ArrowCursor)
-		return _parentEntitiesXXX # emit on loaded
-		"""
-
-def get_gallery_conditions(step, parentEntities, filters, project_id,
-                           show_latest_version, ugly_old_toolbar):
-	if parentEntities: # self.config_page['is_subtab']
-		entity = parentEntities[0]
-		entity_type = entity['entity_type']
-		conditions = []
-		if entity_type==qshot.constants.GALLERY:
-			# Show related images (other items belonging to the same Assetfile
-			# as the selected one, perhaps also step)
-			link_type = entity['link_type']
-
-			if link_type=='Project':
-				# Appearently this belongs to Project gallery, in which case we'll
-				# want to load related images for the shot or asset this item belongs
-				# to - where available
-				if entity['asset_id']:
-					conditions.append(['asset_id', 'in', [e['asset_id'] for e in parentEntities]])
-				elif entity['shot_id']:
-					conditions.append(['shot_id', 'in', [e['shot_id'] for e in parentEntities]])
-				else:
-					conditions.append(['id','is',-1])
-			else:
-				link_id_column = link_type.lower()+'_id'
-				ids = [e[link_id_column] for e in parentEntities]
-				conditions = [[link_id_column, 'is', ids]]
-		else:
-			ids = [e['id'] for e in parentEntities]
-			conditions = [[entity_type.lower()+'_id', 'is', ids]]
-			if entity_type=='Project':
-				conditions.append(['show_in_project_gallery', 'is', [True]])
-			else:
-				conditions.append(['link_type', 'is', [entity_type]])
-
-	elif ugly_old_toolbar:
-		filters = filters or {}
-		conditions =  [# projectname
-		    ['project_id', 'is', project_id]]
-		# This is *probably* the project wide Gallery page
-		if filters.get('link_type')=='Project':
-			conditions.append(['show_in_project_gallery', 'is', True])
-		elif 'link_type' in filters and filters['link_type']!='All':
-			conditions.append(['link_type', 'is', filters['link_type']])
-
-		if filters.get('type'):
-			if filters['type']==[u'(none)']:
-				conditions.append(['type', 'is', None])
-			else:
-				conditions.append(['type', 'is', filters['type']])
-
-		if filters.get('date_added'):
-			conditions.append(['created_at', 'larger_or_equal', filters['date_added']])
-
-		if filters.get('shot_id') and filters['link_type']=='Shot':
-			conditions.append(['shot_id', 'is', filters['shot_id']])
-
-		if filters.get('status'):
-			conditions.append(['status', 'is', filters['status']]) # todo (none)
-
-		if filters.get('step'):
-			conditions.append(['step', 'is', filters['step']]) # todo (none)
-
-		if filters.get('path'):
-			conditions.append(['path_origin', 'contains', filters['path']])
-
-		if filters.get('comment'):
-			conditions.append(['comment', 'contains', filters['comment']])
-
-	conditions = {
-		'conditions': {
-		    'operator': 'and',
-		    'conditions': conditions
-		    },
-		'show_latest_version': show_latest_version
-	}
-	return conditions
+# Removed a LOT of ugly old code from here - last seen in 9f467554407f0e1c774631a66b58b07a9b273bcb
 
 class Page(entity_page.EntityPage):
 	page_type = 'Assetfile'
-	_loadManagerClass = GalleryLoadManager
 
 	_config_overrides = {
 	    'classes': {
@@ -198,7 +47,6 @@ class Page(entity_page.EntityPage):
 		self._parentEntities = []
 		super(Page, self).__init__(*args, **kwargs)
 		self.step = ''
-		isinstance(self.loadManager, GalleryLoadManager)
 
 	def buildPage(self, subtabNameHack=False):
 		super(Page, self).buildPage(subtabNameHack=subtabNameHack)
@@ -253,28 +101,7 @@ class Page(entity_page.EntityPage):
 			self.pageGrid.clear()
 
 		import qshot.entities.assetfile.page.assetfile_scratch as scr
-		reload(scr)
 		return scr._loadGalleryPage(self, entities, 'Assetfile-page._loadGalleryPage')
-		"""
-		self._log.info("%s.load() - caller: %s" % (self.__class__.__name__, caller))
-		linkType = self._toggleLinkTypeHack()
-
-		if linkType=='Asset':
-			self.sidebar.setEnabled(True)
-			self._on_sidebar_filters_changed('load2')
-
-		entities = self.loadManager.gigaLoad(clear=True, force=force,
-		                                     inject=inject, caller=caller,
-		                                     parentEntities=entities)
-		if entities:
-			# PROJECTNAME_UGLY_HACK is used by Gallery's Type menu
-			# the way that hash dict is set upstairs is very ugly
-			if entities[0]['entity_type']=='Project':
-				self.toolBar.filter_type.PROJECTNAME_UGLY_HACK = entities[0]['code']
-			else:
-				self.toolBar.filter_type.PROJECTNAME_UGLY_HACK = entities[0]['projectname']
-
-		"""
 
 	def reloadGrid(self, *args, **kwargs):
 		self._loadGalleryPage(self._parentEntities, force=True)
@@ -426,12 +253,3 @@ class Page(entity_page.EntityPage):
 			# guess this is the main Gallery page, so attempt to reload contents
 			# of 'Related Tasks' tab
 			self.sub_tabs.tabs['Task'].content.reloadGridFromPage()
-
-	def _toggleLinkTypeHack(self):
-		"""We still use ugly old toolbar for shots etc, so enable widgets
-		depending on what type is selected"""
-		# Silly: Page._toggleLinkTypeHack and Toolbar._on_link_type_changed does similar things
-		if hasattr(self.toolBar, 'link_type'):
-			linkType = self.toolBar.link_type.currentText()
-			if self.sidebar:
-				self.sidebar.setEnabled(linkType=='Asset')

@@ -17,9 +17,22 @@ __all__ = ['USERNAME',
 
 
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
-DEV   = 'qshot-dev' in __file__ or os.name=='posix'   # OK! # Just enable various debug functionality, not features
-EXECUTABLE = 'python26-32'
+DEV = False
+if USERNAME=='jo':
+	# Just enable various debug functionality, not features
+	if 'qshot_deploy' in __file__:
+		try:
+			sys.path.append(r'C:\qvisten_pipeline\qshot_deploy')
+			import qshot_deploy
+			if qshot_deploy.QSHOT3_MASTER not in __file__:
+				DEV = True
+		except:
+			pass
+		sys.path.pop(-1)
+	elif 'qshot-dev' in __file__ or os.name=='posix':
+		DEV = True
 
+EXECUTABLE = 'python26-32'
 if '2.7' in sys.version:
 	if '64-bit' in sys.version or '64 bit' in sys.version:
 		EXECUTABLE = 'python27-64'
@@ -245,6 +258,7 @@ def get_environment(sys_path=True, minimal=False):
 		uptime_str = ('{0:.1f} minutes'.format(uptime / 60.0))
 	data = dict(#qshot_version_string = version1,
 	            qshot_version         = qshot.__version__,
+	            qshot_deploy          = 'N/A',
 	            started               = _qshot_bootstrap._STARTED,
 	            uptime_seconds        = uptime,
 	            #uptime                = uptime_str,
@@ -263,6 +277,10 @@ def get_environment(sys_path=True, minimal=False):
 	            qt_binding            = '',
 	            qt_binding_path       = '',
 	            )
+	if 'qshot_deploy' in __file__:
+		import qshot_deploy
+		data['qshot_deploy'] = qshot_deploy.__version__
+
 	if os.getenv('QSHOT_SQLITE') not in ('1', 'True'):
 		import MySQLdb
 		data['mysqldb_path'] = os.path.dirname(str(MySQLdb).split("'")[3])
@@ -278,6 +296,7 @@ def get_environment(sys_path=True, minimal=False):
 
 	message = (u'qshot {qshot_version})\n'
 	           u'{qshot_path}\n'
+	           u'Qshot Deploy: {qshot_deploy}\n'
 	           u'\n'
 	           u'Host Name: {hostname}\n'
 	           u'User Name: {username}\n'

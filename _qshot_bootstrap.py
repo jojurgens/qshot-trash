@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime
 
-__version__ = '3.0-beta52-beta1'
+__version__ = '3.0-beta53-beta1'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta49b'
 __previous_version__ = '3.0-beta42c'
@@ -23,9 +23,21 @@ if not any([x in _hostapp for x in ('python','wing')]):
 	__id2__ += '-'+_hostapp
 del _hostapp
 
-__qscripts_version__ = 'release'
-if 'qshot-dev' in __file__.lower(): # ok
-	__qscripts_version__ = 'dev'
+if 'qshot_deploy' in __file__:
+	deploy_dir = os.path.dirname(os.path.dirname(__file__))
+	sys.path.append(deploy_dir)
+	import qshot_deploy
+	for k in qshot_deploy._QSHOT_3_DEPLOYS:
+		if getattr(qshot_deploy, k) in __file__:
+			__deploy__ = k
+			break
+else:
+	if 'qshot-dev' in __file__:
+		__deploy__ = 'dev'
+	elif 'qshot_testing' in __file__:
+		__deploy__ = 'qshot_testing'
+	else:
+		__deploy__ = 'unknown'
 
 # =============================================================================
 

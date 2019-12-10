@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+# Butt ugly code. This is just a quick hack that isn't really supported any longer
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.QtWebKit import _ENABLE_QTWEBKIT
@@ -148,18 +149,18 @@ class Page(entity_page.EntityPage):
 		self.content.buildPage()
 		self.content.toolBar.view_buttons.viewSlider_thumbnails.setMaximum(320)
 
-		qth.setValue(self.content.toolBar.link_type, 0, blockSignals=True)
+		qth.setValue(self.content.toolBar.linkTypeCombo, 0, blockSignals=True)
 		#self.content.toolBar.link_type.hide()
 
 		self.gui.verticalLayout_2.addWidget(self.content.widget)
 		self.gui.verticalLayout_2.setMargin(0)
 
-		self.content.loadManager.gigaLoad(step=None,
-		                                  parentEntities = [
-		                                      {'entity_type': 'Project',
-		                                       'code': self.project['code'],
-		                                       'projectname': self.project['code'], # hacky; dont rememember why exactly
-		                                       'id': self.project['id']}])
+		self.uglyOldGalleryLoadingFunction(step=None,
+		                                   parentEntities = [
+		                                       {'entity_type': 'Project',
+		                                        'code': self.project['code'],
+		                                        'projectname': self.project['code'], # hacky; dont rememember why exactly
+		                                        'id': self.project['id']}])
 
 	def reloadGrid(self, *args, **kwargs):
 		self.content.reloadGrid(*args, **kwargs)
@@ -202,12 +203,38 @@ class Page(entity_page.EntityPage):
 	def settings_save(self):
 		pass
 
+	def uglyOldGalleryLoadingFunction(self,
+		                              filters = None,
+		                              FILTER_GETTER_HACK = None,
+		                              parentEntities=None,
+		                              clear=True,
+		                              force=False,
+		                              inject=None,
+		                              maintain_selection=True,
+		                              caller='Assetfile-page',
+		                              injectRows2018 = False,
+		                              step=''):
 
+		filters = filters or {}
+		conditions =  [
+			['project_id', 'is', self.config_page.project['id']],
+			['show_in_project_gallery', 'is', True]]
 
+		conditions = {
+			'conditions': {
+			    'operator': 'and',
+			    'conditions': conditions
+			    }
+		}
 
+		self.content.pageGrid.LOADER.load17(conditions,
+			                             clear = clear,
+			                             force = force,
+			                             inject = inject,
+			                             caller = caller)
+		self.content.widget.setCursor(Qt.ArrowCursor)
+		return parentEntities # emit on loaded
 
-##import qshot.entities.project.page
-##class ProjectDetails(class SideBar(sidebar.SideBar):
 
 def demo():
 	from qshot.qt.window import MainWindow

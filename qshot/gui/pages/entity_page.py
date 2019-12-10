@@ -729,7 +729,8 @@ class EntityPage(object):
 			self._loadFromSubtabsKaboohm = False
 			view = self.pageGrid.viewManager.currentView
 			rows = view.getSelected()
-			self.pageGrid.signal_afterSelectionChanged_DATA.emit(view, rows)
+			if hasattr(self.pageGrid, 'signal_afterSelectionChanged_DATA'):
+				self.pageGrid.signal_afterSelectionChanged_DATA.emit(view, rows)
 
 	def afterGridSelectionChanged(self, gridSelectionData):
 		"""

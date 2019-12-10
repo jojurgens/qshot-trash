@@ -247,11 +247,12 @@ class QuerySet(object):
 		if fancyfilters and fancyfilters_unsullied == fancyfilters:
 			log.warn('api.QuerySet fail, fancyfilters_unsullied == fancyfilters')
 
-		query_debug.print_at_end(self)
-		querystr = self.format_query()
-		if '\nFROM' in querystr:
-			querystr = 'SELECT [...] FROM ' + querystr.split('\nFROM')[-1].replace('`','')
-		log.debug(querystr)
+		# Oh NO, you don't!
+		##query_debug.print_at_end(self)
+		##querystr = self.format_query()
+		##if '\nFROM' in querystr:
+		##	querystr = 'SELECT [...] FROM ' + querystr.split('\nFROM')[-1].replace('`','')
+		##log.debug(querystr)
 
 	def group_by(self, *criterion):
 		"""apply one or more GROUP BY criterion to the query and return
