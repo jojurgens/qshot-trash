@@ -1,5 +1,5 @@
 
-from qshot import ROOT_PACKAGE
+from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
 def tr(x, text, *xxx):
 	return text
@@ -194,7 +194,7 @@ class Ui_Form(object):
 " }"))
 		self.w_status_blocked.setText(_fromUtf8(""))
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/icons/ball/yellow.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(_fromUtf8(PACKAGE_ROOT+"/icons/icons/ball/yellow.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status_blocked.setIcon(icon)
 		self.w_status_blocked.setCheckable(True)
 		self.w_status_blocked.setObjectName(_fromUtf8("w_status_blocked"))
@@ -225,7 +225,7 @@ class Ui_Form(object):
 " }"))
 		self.w_status_pending.setText(_fromUtf8(""))
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/icons/ball/white.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(_fromUtf8(PACKAGE_ROOT+"/icons/icons/ball/white.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status_pending.setIcon(icon1)
 		self.w_status_pending.setCheckable(True)
 		self.w_status_pending.setObjectName(_fromUtf8("w_status_pending"))
@@ -256,7 +256,7 @@ class Ui_Form(object):
 " }"))
 		self.w_status_running.setText(_fromUtf8(""))
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/icons/ball/green.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(_fromUtf8(PACKAGE_ROOT+"/icons/icons/ball/green.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status_running.setIcon(icon2)
 		self.w_status_running.setCheckable(True)
 		self.w_status_running.setChecked(False)
@@ -288,7 +288,7 @@ class Ui_Form(object):
 " }"))
 		self.w_status_failed.setText(_fromUtf8(""))
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/icons/ball/red.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(_fromUtf8(PACKAGE_ROOT+"/icons/icons/ball/red.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status_failed.setIcon(icon3)
 		self.w_status_failed.setCheckable(True)
 		self.w_status_failed.setObjectName(_fromUtf8("w_status_failed"))
@@ -319,7 +319,7 @@ class Ui_Form(object):
 " }"))
 		self.w_status_complete.setText(_fromUtf8(""))
 		icon4 = QtGui.QIcon()
-		icon4.addPixmap(QtGui.QPixmap(_fromUtf8(ROOT_PACKAGE+"/icons/icons/ball/blue.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon4.addPixmap(QtGui.QPixmap(_fromUtf8(PACKAGE_ROOT+"/icons/icons/ball/blue.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.w_status_complete.setIcon(icon4)
 		self.w_status_complete.setCheckable(True)
 		self.w_status_complete.setObjectName(_fromUtf8("w_status_complete"))

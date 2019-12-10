@@ -115,7 +115,7 @@ class MainMenuBar(object):
 			return
 		# Windows only?
 		os.system('start %s  --notebook-dir="%s"'
-		          % (notebook_path, qshot.ROOT_PACKAGE + r'\scripts\jupyter'))
+		          % (notebook_path, qshot.PACKAGE_ROOT + r'\scripts\jupyter'))
 
 	def createEntity(self, entity_type):
 		page = self._parent.appx.page()

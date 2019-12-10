@@ -188,7 +188,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		#	return
 		if 'Column' not in str(colConfigX):
 			raise RuntimeError('colConfigX')
-		if DISABLE_SHIT or not self.delegateConfig['showGridLines']: #  or qshot._PYQT5
+		if DISABLE_SHIT or not self.delegateConfig['showGridLines']: #  or qshot.qt._PYQT5
 			return
 		if TIMING:
 			tm = time.time()

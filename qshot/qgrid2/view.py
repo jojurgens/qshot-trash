@@ -220,7 +220,7 @@ class _DragDropMixin(QtCore.QObject):
 					# FixMe: Having to emit dataChanged constantly while hovering
 					# checkbox columns - otherwise, cell may not refresh when
 					# mouse leaves hover area
-					if qshot._QT5:
+					if qshot.qt._QT5:
 						self.model().dataChanged.emit(indexAt, indexAt, [Qt.DisplayRole])
 					else:
 						self.model().dataChanged.emit(indexAt, indexAt)
@@ -242,7 +242,7 @@ class _DragDropMixin(QtCore.QObject):
 					if colConfigX.datatype=='filmstrip' or isinstance(self, ListView):
 						# Emit dataChanged, so that the filmstrip updates (perhaps we can use repaint?)
 						# FixMe: Should only emit from ListView if we actually have a filmstrip
-						if qshot._QT5:
+						if qshot.qt._QT5:
 							self.model().dataChanged.emit(indexAt, indexAt, [Qt.DisplayRole])
 						else:
 							self.model().dataChanged.emit(indexAt, indexAt)
@@ -376,7 +376,7 @@ class _DragDropMixin(QtCore.QObject):
 		##	Supported signatures:
 		##	PySide2.QtGui.QImage.scaled(PySide2.QtCore.QSize, PySide2.QtCore.Qt.AspectRatioMode = Qt.IgnoreAspectRatio, PySide2.QtCore.Qt.TransformationMode = Qt.FastTransformation)
 		##	PySide2.QtGui.QImage.scaled(int, int, PySide2.QtCore.Qt.AspectRatioMode = Qt.IgnoreAspectRatio, PySide2.QtCore.Qt.TransformationMode = Qt.FastTransformation)
-		if qshot._PYSIDE2:
+		if qshot.qt._PYSIDE2:
 			thumb1 = thumb1.scaled(128, 96, Qt.IgnoreAspectRatio, Qt.SmoothTransformation)
 		else:
 			thumb1 = thumb1.scaled(128, 96, Qt.IgnoreAspectRatio|Qt.SmoothTransformation)

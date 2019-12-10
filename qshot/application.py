@@ -127,7 +127,7 @@ class QshotApp(qshot.core.Application):
 		if not exit and qsettings:
 			qsettings.setValue('OVERRIDE_offset_window', True)
 
-		pyfile = (_qshot.ROOT_PACKAGE + "/qshot_main.pyw" if pyw
+		pyfile = (_qshot.PACKAGE_ROOT + "/qshot_main.pyw" if pyw
 		          else _qshot.ROOT + "/gui/main.py")
 		os.startfile(pyfile)
 		if exit:
@@ -222,7 +222,7 @@ class Gui(qshot.core.Gui):
 		project = project or entities[0]['project']
 
 		cmd = (r'{python} {root}\scripts\maintenance\scan_movies.py {projectname}'
-		       .format(python=qshot._PYTHON, root=qshot.ROOT_PACKAGE, projectname=project['code']))
+		       .format(python=qshot._PYTHON, root=qshot.PACKAGE_ROOT, projectname=project['code']))
 
 		bat = Path().tempfile(suffix='.bat').write(cmd)
 		print(bat)

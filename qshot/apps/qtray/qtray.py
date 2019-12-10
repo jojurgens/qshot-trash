@@ -258,7 +258,7 @@ class TrayIcon(QtGui.QSystemTrayIcon, Menu):
 		except:
 			pass
 		time.sleep(1)
-		pyfile = qshot.ROOT_PACKAGE + '\\qtray.pyw'
+		pyfile = qshot.PACKAGE_ROOT + '\\qtray.pyw'
 		if pyfile.endswith('.py'):
 			pyfile += 'w'
 		if pyfile.endswith('.pyc'):

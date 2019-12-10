@@ -264,8 +264,6 @@ def _get_error_reporter(): # closure, but why?
 			import rollbar
 			return rollbar
 		else:
-			if qshot.ROOT_EXTERNAL not in sys.path:
-				sys.path.append(qshot.ROOT_EXTERNAL)
 			import rollbar
 			rollbar.init(_ROLLBAR_ACCESS_TOKEN['qshot'], qshot.__version__)
 			ROLLBAR['inited'] = True

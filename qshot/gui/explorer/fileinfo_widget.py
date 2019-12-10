@@ -484,7 +484,7 @@ class CodePanel(QtGui.QWidget):
 		try:
 			import pyqode_hack
 		except:
-			sys.path.append(qshot.ROOT_EXTERNAL)
+			sys.path.append(qshot.VENDOR_DIR)
 			import pyqode_hack
 
 		self.panel = pyqode_hack.EditorPanel(self)

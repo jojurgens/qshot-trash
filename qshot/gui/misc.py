@@ -2,6 +2,7 @@
 import os, time, sys
 from functools import partial
 import qshot
+import _qshot_bootstrap
 import qshot.core
 import qshot.loggers2 as loggers
 from qshot import constants as c
@@ -70,7 +71,7 @@ class ConfigMenu(QtGui.QMenu):
 
 	def show_logwindow(self, *x):
 		self._log.debug('')
-		os.startfile(qshot.ROOT_EXTERNAL+ '/logview/logview3.pyw')
+		os.startfile(qshot.VENDOR_DIR+ '/logview/logview3.pyw')
 
 	def add_items(self):
 		self._log.debug('')
@@ -273,7 +274,7 @@ class _DebugMenuActions(object):
 
 		qth.makeAction(menu, 'Show Log Window',
 	                lambda: self.appx.execute_command(c.CMD_SHOW_LOGWINDOW),
-	                qshot.ROOT_EXTERNAL+ '/logview/ui/atagar.com__section_devLog.png')
+	                qshot.VENDOR_DIR+ '/logview/ui/atagar.com__section_devLog.png')
 
 		qth.makeAction(menu, 'Wing Debug',
 		               lambda: self.appx.debug.wing_debug(),
@@ -503,7 +504,7 @@ class _DebugMenuActions(object):
 
 	def showDictEditor(self):
 		if not any(['spyderlib-py26' in p for p in sys.path]):
-			sys.path.append(qshot.ROOT_EXTERNAL+'/spyderlib-py26')
+			sys.path.append(qshot.VENDOR_DIR+'/spyderlib-py26')
 		import spyderlib.widgets.dicteditor as dicteditor
 
 		settings = self.mainWindow().config_global.savedQsettings
@@ -663,7 +664,7 @@ def showTextDialog(parent, text, width=600, height=300):
 			print self.width(), self.height()
 
 	message = qshot.get_environment()['text']
-	##release_log = Path(qshot.ROOT_PACKAGE+'/CHANGELOG.txt').read()
+	##release_log = Path(qshot.PACKAGE_ROOT+'/CHANGELOG.txt').read()
 	###message += '\n\n' + ('-'*100) + '\nRELEASE LOG:\n' + release_log
 	dialog = AboutDialog(parent)
 	dialog.plainTextEdit1.setPlainText(text)
@@ -724,7 +725,7 @@ def show_about_qshot(parent):
 			print self.width(), self.height()
 
 	message = qshot.get_environment()['text']
-	release_log = Path(qshot.ROOT_PACKAGE+'/CHANGELOG.md').read()
+	release_log = Path(qshot.PACKAGE_ROOT+'/CHANGELOG.md').read()
 	#message += '\n\n' + ('-'*100) + '\nRELEASE LOG:\n' + release_log
 	dialog = AboutDialog(parent)
 	dialog.plainTextEdit1.setPlainText(message)
@@ -863,7 +864,7 @@ def showHistoryWindow(parent, entity_type, entity_id, standalone=False, column='
 
 
 class HelpPage(QtGui.QWidget):
-	_url = 'file:///'+qshot.ROOT_PACKAGE + '/docs/index.html'
+	_url = ('file:///%s/index.html' % _qshot_bootstrap.DOCS_DIR).replace('\\', '/')
 	def __init__(self, parent):
 		super(HelpPage, self).__init__(parent)
 		LOG.debug(self._url)

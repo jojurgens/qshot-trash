@@ -291,7 +291,7 @@ def showWindow(level=DEBUG):
 	import qshot
 	import subprocess
 	addSocketHandler()
-	cmd = '"%s" "%s/logview/MAIN.pyw"' % (qshot._PYTHONW, qshot.ROOT_EXTERNAL)
+	cmd = '"%s" "%s/logview/MAIN.pyw"' % (qshot._PYTHONW, qshot.VENDOR_DIR)
 	print(cmd)
 	subprocess.Popen(cmd)
 	setLevel(DEBUG)

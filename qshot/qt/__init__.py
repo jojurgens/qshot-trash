@@ -57,13 +57,13 @@ __all__ = ['BlockAppSignals', 'NoCrashThread',
            'PainterSaveRestore', 'Qt', 'QtCore', 'QtGui', 'QtWidgets',
            'getWindowParent', 'isValid', 'isdeleted', 'loadUi', 'mayaWindow',
            'setObjectName2018', 'setPasteBuffer', 'set_windows_app_id', 'sipboken',
-           'QT_VERSION', '_PYQT', '_PYQT4', '_PYQT5', '_PYSIDE1', '_QT5', '_AVOID_QT5_ERRORS']
+           'QT_VERSION', '_PYQT', '_PYQT4', '_PYQT5', '_PYSIDE1', '_QT5']
 
 import os as _os, sys as _sys
 import logging as _logging
 import qshot as _qshot
 from _qshot_bootstrap import (QT_VERSION, _PYQT, _PYQT4, _PYQT5,
-                              _PYSIDE1, _PYSIDE2, _PYSIDE, _QT5, _AVOID_QT5_ERRORS)
+                              _PYSIDE1, _PYSIDE2, _PYSIDE, _QT5)
 _LOG = _logging.getLogger('qshot.qt')
 
 # -----------------------------------------------------------------------------

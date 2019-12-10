@@ -7,7 +7,7 @@ import qshot.config._stupid_gui_config as config_gui
 
 MOVE_WINDOW = False
 DEFAULT_STYLE = config_gui.look['style']
-if qshot._QT5:
+if qshot.qt._QT5:
 	DEFAULT_STYLE = 'Fusion'
 
 if config_gui.SCHEME=='motif':

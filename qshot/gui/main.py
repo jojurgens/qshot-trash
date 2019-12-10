@@ -82,7 +82,7 @@ _PREFSLOG = loggers2.getLogger('qshot.PREFS.gui_main')
 
 class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	_windowTitle = 'Qshot %s' % qshot.__version__.replace('_', ' ')
-	if 'qshot_deploy' in __file__ and qshot.__deploy__!='QSHOT3_MASTER2323':
+	if qshot.deploy_config and qshot.__deploy__!='QSHOT3_MASTER':
 		import qshot_deploy
 		_windowTitle += ' (%s)' % qshot.__deploy__
 	_log = loggers2.getLogger(__name__+'.QshotWindow')

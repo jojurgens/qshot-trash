@@ -122,7 +122,7 @@ class ProcessWidget(QtGui.QWidget):
 		##self.process.readyRead.connect(self.handleOutput)
 		self.process.readyRead.connect(self.handleOutput)
 		self.process.readyReadStandardError.connect(self.handleOutput)
-		if qshot._QT5:
+		if qshot.qt._QT5:
 			# https://doc.qt.io/qt-5/qprocess-obsolete.html#setReadChannelMode
 			# https://doc.qt.io/qt-5/qprocess.html#setProcessChannelMode
 			self.process.setProcessChannelMode(QtCore.QProcess.MergedChannels)

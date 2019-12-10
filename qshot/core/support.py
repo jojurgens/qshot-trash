@@ -84,9 +84,6 @@ class ErrorLogger(object):
 			warnings.warn('Rollbar already inited')
 			return
 
-		if qshot.ROOT_EXTERNAL not in sys.path:
-			sys.path.append(qshot.ROOT_EXTERNAL) # sys.path append allowed here
-
 		import rollbar
 		if cls.environment:
 			version = cls.environment
@@ -356,7 +353,7 @@ def get_page_module(page_type, projectname, what, default=None, modules=None):
 	module_path = '%s/%s_%s.py' % (shitdir, page_type, what)
 
 	# Eh.. tried changing repr to . separator instead of /
-	##module_name = ROOT_PACKAGE.split('qshot')[-1].replace('/','.').replace('\\','.')
+	##module_name = PACKAGE_ROOT.split('qshot')[-1].replace('/','.').replace('\\','.')
 	##module_name = 'qshot%s.%s_%s' % (module_name, page_type, what)
 
 	module_name = shitdir.split('qshot')[-1]#.replace('/','-').replace('\\','-')

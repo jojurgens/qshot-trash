@@ -41,6 +41,7 @@
 ###########################################################################
 
 import qshot
+import _qshot_bootstrap
 from qshot.qt import QtCore, QtGui, QtWebKit
 if qshot.QT_VERSION=='PyQt4':
     from PyQt4 import QtNetwork
@@ -63,7 +64,8 @@ except ImportError:
         pass
 import qshot.qt.spyder.icon_manager as ima
 
-URL = 'file:///%s/docs/docs_api/index.html' % qshot.ROOT_PACKAGE
+URL = ('file:////%s/index.html'
+       % _qshot_bootstrap.DOCS_API_DIR.replace('\\', '/'))
 
 class QtBrowser(QtGui.QWidget):
     def __init__(self, parent, url):
@@ -142,20 +144,15 @@ class QtBrowser(QtGui.QWidget):
         return self._toolBar
 
 
-def main(parent, app, project, url=URL):
-    #if not url:
-    #    #url = 'file:///%s/docs/docs_api/index.html' % qshot.ROOT_PACKAGE.replace('\\','/')
-    #
-    browser = QtBrowser(parent, QtCore.QUrl(url))
-    #widget = browser.centralWidget()
-    #widget._WINDOW = browser
-    #browser.app = app
-    #browser.project = project
-    browser.setStyleSheet('')
-    return browser
+##def main(parent, app, project, url=URL):
+##    browser = QtBrowser(parent, QtCore.QUrl(url))
+##    browser.setStyleSheet('')
+##    return browser
 
 if __name__=='__main__':
     app = QtGui.QApplication([])
-    widget = QtBrowser(None, QtCore.QUrl('file:///C:/qvisten_pipeline/qshot-dev/docs/docs_api/index.html'))
+    import _qshot_bootstrap
+    url = ('file:///%s/index.html' % _qshot_bootstrap.DOCS_API_DIR).replace('\\', '/')
+    widget = QtBrowser(None, QtCore.QUrl(url))
     widget.show()
     app.exec_()

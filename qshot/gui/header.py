@@ -335,7 +335,7 @@ QMenu::indicator {
 			debugButton.setMenu(misc.DebugMenu(self.toolMenu, self.appx))
 
 		if _OPTIONS['button_logwindow']:
-			ic = qshot.ROOT_EXTERNAL+ '/logview/ui/atagar.com__section_devLog.png'
+			ic = qshot.VENDOR_DIR+ '/logview/ui/atagar.com__section_devLog.png'
 
 			logButton = button(qicons.Icon(ic).QIcon, 'Logging!', None)
 			levelMenu = loggers.logLevelMenu(self.parent())
@@ -796,7 +796,7 @@ def _setupRestartWarning(window):
 
 		def getVersion(self):
 			import qshot.core
-			files = Path(qshot.ROOT_PACKAGE).files('version_*')
+			files = Path(qshot.PACKAGE_ROOT).files('version_*')
 			if files:
 				return files[0].name
 

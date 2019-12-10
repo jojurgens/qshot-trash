@@ -122,7 +122,7 @@ class SplitterHandle(QtGui.QSplitterHandle):
 		super(SplitterHandle, self).mouseDoubleClickEvent(event)
 		splitter = self.splitter()
 		index = splitter.indexOf(self)
-		if not qshot._QT5:
+		if not qshot.qt._QT5:
 			splitter.doubleClicked.emit(index, int(event.buttons()))
 
 	def paintEvent(self, event):

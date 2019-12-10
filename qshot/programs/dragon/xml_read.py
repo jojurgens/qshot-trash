@@ -4,10 +4,7 @@
 import sys
 import qshot
 from qshot import Path
-
-if qshot.ROOT_EXTERNAL not in sys.path:
-    sys.path.append(qshot.ROOT_EXTERNAL)
-import untangle
+import untangle # path may need to be set by qshot.startup(), so import this last
 
 
 def read(xmlfile):

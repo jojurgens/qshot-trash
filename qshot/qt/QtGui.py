@@ -1,5 +1,5 @@
 import os, sys
-import _qshot_bootstrap as qs
+import _qshot_bootstrap as _qs
 ##from _qshot_bootstrap import (QT_VERSION, _QT5, _AVOID_QT5_ERRORS,
 ##                              _PYQT, _PYQT4, _PYQT5, _PYSIDE, _PYSIDE1, _PYSIDE2)
 
@@ -7,33 +7,33 @@ import _qshot_bootstrap as qs
 # Adds monitor_qobject_lifetime to all widgets
 # Last seen in 413207b51c5aec2ee6a601cfe9856425fe766317
 
-if qs._PYQT4:
+if _qs._PYQT4:
 	from PyQt4.QtGui import *
 
-elif qs._PYQT5:
+elif _qs._PYQT5:
 	from PyQt5.QtGui import *
 	from PyQt5.QtWidgets import *
 	from PyQt5 import QtCore
 
-elif qs._PYSIDE1:
+elif _qs._PYSIDE1:
 	from PySide.QtGui import *
 
-elif qs._PYSIDE2:
+elif _qs._PYSIDE2:
 	from PySide2.QtGui import *
 	from PySide2.QtWidgets import *
 	from PySide2 import QtCore
 
-if qs._QT5:
+if _qs._QT5:
 	QAbstractProxyModel = QtCore.QAbstractProxyModel
 	QSortFilterProxyModel = QtCore.QSortFilterProxyModel
 	QItemSelection = QtCore.QItemSelection
 	QItemSelectionModel = QtCore.QItemSelectionModel
 	QItemSelectionRange = QtCore.QItemSelectionRange
-	if qs.QT_VERSION=='PyQt5':
+	if _qs.QT_VERSION=='PyQt5':
 		QStringListModel = QtCore.QStringListModel
 	del(QtCore)
 
-if not qs._PYQT4:
+if not _qs._PYQT4:
 	def _setMargin(self, value):
 		"""Adds a setMargin(n) method. This is obsolete in Qt 4.3, but still available in PyQt4"""
 		self.setContentsMargins(value,value,value,value)
@@ -59,7 +59,7 @@ if not qs._PYQT4:
 	QWidget.topLevelWidget =  topLevelWidget
 
 
-if qs._QT5:
+if _qs._QT5:
 	import warnings
 	def deprecatedMethod(name, *x):
 		warnings.warn('PyQt5/PySide2 deprecated method: '+name)

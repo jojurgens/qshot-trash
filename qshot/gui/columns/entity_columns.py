@@ -6,6 +6,8 @@ import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.delegates as qgrid_delegates
 import icon_columns
 
+from colour import Color # path may need to be set by qshot.startup(), so import this last
+
 
 class EntityTypeColumn(qgrid_columns.Column):
 	_defaults = {
@@ -112,12 +114,6 @@ class AssetCodeColumn(qgrid_columns.Column):
 			return False, None, ''
 		return True, value, ''
 
-try:
-	from colour import Color
-except:
-	import sys
-	sys.path.append(qshot.ROOT_EXTERNAL)
-	from colour import Color
 
 COLORSTYLE = 3
 class PriorityDelegate(qgrid_delegates.BaseDelegate):
@@ -138,15 +134,7 @@ class PriorityDelegate(qgrid_delegates.BaseDelegate):
 ##	_colorRange = []
 ##	def defineColors(self):
 ##		self._grey = QtGui.QColor(150,150,150)
-##		try:
-##			from colour import Color
-##		except:
-##			import sys
-##			sys.path.append(qshot.ROOT_EXTERNAL)
-##			try:
-##				from colour import Color
-##			except:
-##				self._colorRange.append(QtGui.QColor('pink'))
+##		from colour import Color
 ##
 ##		start = Color("yellow")
 ##		middle = Color('orange')

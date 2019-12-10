@@ -57,7 +57,7 @@ def msproject_sync():
 def run_jupyter():
 	LOG.info('')
 
-	path = os.path.normpath('%s/scripts/jupyter' % qshot.ROOT_PACKAGE)
+	path = os.path.normpath('%s/scripts/jupyter' % qshot.PACKAGE_ROOT)
 	os.chdir(path)
 	LOG.info(NOTEBOOK_PATH);
 	_copy_command("os.chdir(r'%s');os.startfile(r'%s')" % (path, NOTEBOOK_PATH))
@@ -103,7 +103,7 @@ def _copy_command(command):
 def kill_database_connections(instakill=False):
 	instakill = ' -instakill 1' if instakill else ''
 	command = ('python %s/scripts/kill_database_connections.py%s'
-	           % (qshot.ROOT_PACKAGE, instakill))
+	           % (qshot.PACKAGE_ROOT, instakill))
 	_run(command, True)
 
 

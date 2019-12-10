@@ -221,7 +221,7 @@ class SyncLabel(QtGui.QPushButton):
 		QtGui.QApplication.processEvents()
 		QtCore.QTimer.singleShot(3000, lambda: self.setCursor(Qt.ArrowCursor))
 
-		script = os.path.normpath(qshot.ROOT_PACKAGE + '/scripts/maintenance/run_qube_batch_scripts.py')
+		script = os.path.normpath(qshot.PACKAGE_ROOT + '/scripts/maintenance/run_qube_batch_scripts.py')
 		start_sync = dt.datetime.now().strftime('Synced %H:%M')
 
 		import qshot.qt.process_dialog as prc

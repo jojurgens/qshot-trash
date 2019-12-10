@@ -525,7 +525,8 @@ if __name__=='__main__':
 	                    hostname='MyComputer')
 	tpaths = sorted(tpaths.items(), key=lambda x: x[0].lower())
 	import sys
-	sys.path.append(r'C:\qvisten_pipeline\qshot-dev\docs_api_build')
+	import _qshot_bootstrap
+	sys.path.append(_qshot_bootstrap.DOCS_API_DIR+'_build')
 	import tabulate
 	table = tabulate.tabulate(tpaths, tablefmt="rst")
 	print table

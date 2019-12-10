@@ -5,7 +5,9 @@
 # http://web.njit.edu/~kevin/rgb.txt.html
 import sys
 import socket
+
 import qshot
+import _qshot_bootstrap as _qs
 from qshot import sdict
 
 import qshot.loggers2 as loggers

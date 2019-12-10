@@ -13,7 +13,7 @@ from qshot.config import status as cnf_status
 from qshot.loggers2 import getLogger, getLogName
 
 BETA_3 = qshot.__version__.startswith('3')
-CACHE = qshot.ROOT_PACKAGE + '/_cache/pickle_%s_%s.pcl'
+CACHE = qshot.PACKAGE_ROOT + '/_cache/pickle_%s_%s.pcl'
 USE_CACHE = True
 SHOW_TASKS = False
 

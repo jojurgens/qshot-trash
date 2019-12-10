@@ -9,6 +9,7 @@ if __name__=='__main__':
 	del(x,imp)
 # ------------------------------------------------------------------------------
 
+from jinja2 import Template
 import qshot
 from qshot import constants as c
 from qshot import Path
@@ -22,13 +23,6 @@ ASSETLIST_TEMPLATE = HERE / 'tpl/assetlist.html'
 SHOT_GALLERY_TEMPLATE  = HERE / 'tpl/shot_gallery.html'
 SHOTLIST_TEMPLATE = HERE / 'tpl/shotlist.html'
 
-try:
-	import jinja2
-except:
-	# qvisten sys.path hack
-	import sys
-	sys.path.append(r'S:\pipeline\external\python\site-packages')
-from jinja2 import Template
 
 def assetlist_table(entities):
 	tpl_header = ASSET_HEADER.read()

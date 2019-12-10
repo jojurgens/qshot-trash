@@ -212,7 +212,7 @@ class DebugMenu(qshot.gui.misc.DebugMenu):
 
 		qth.makeAction(self, 'Show Log Window',
 				       lambda: self.signal_command.emit('show_logwindow',{}),
-				       qshot.ROOT_EXTERNAL + '/logview/atagar.com__section_devLog.png')
+				       qshot.VENDOR_DIR + '/logview/atagar.com__section_devLog.png')
 		self.addSeparator()
 		qth.makeAction(self, 'Restore Defaults',
 				       lambda: self.signal_command.emit('restore_defaults',{}),
