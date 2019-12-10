@@ -139,42 +139,9 @@ class ToolBar(tb3.ToolBar):
 		self._setupCombo('GalleryTagCombo', '  Tags:  ', self.tagCombo, minimumWidth=70)
 		self.tagCombo.loadTags(projectname=self.project['code'])
 		##self.app18.register_widget('tagListWidget', self.tagCombo)
-	# deprecated seq/shot combo
-	"""
-	def _add_seq_shot_combos(self):
-		# SEQ/SHOT
-		#if not self.config_page['is_subtab']:
-		# cant hide widgets in QToolBar, so put them inside a frame in order
-		# to make them hideable
-		self.seqShotFrame = QtGui.QFrame(self)
-		self.seqShotFrame.setContentsMargins(0,0,0,0)
-
-		layout = QtGui.QHBoxLayout(self.seqShotFrame)
-		layout.setContentsMargins(0,0,0,0)
-
-		self.sequence_label = QtGui.QLabel('    Seqs:')
-		self.sequence_combo = self._build_entity_combo('Sequence')
-		self.sequence_combo.currentIndexChanged.connect(lambda: self._emit_filters_changed())
-
-		self.shot_label = QtGui.QLabel('  Shots:')
-		self.shot_combo = self._build_entity_combo('Shot')
-
-		# LATEST VERSION ONLY
-		self.show_latest_version = QtGui.QCheckBox('Latest Only')
-		self.show_latest_version.setToolTip('Only show the most recent version for each shot')
-		self.show_latest_version.setStatusTip('Only show the most recent version for each shot')
-		self.show_latest_version.clicked.connect(lambda: self._emit_filters_changed())
-
-		##for widget in (self.sequence_label, self.sequence_combo,
-	    ##           self.shot_label, self.shot_combo, self.show_latest_version):
-		##	layout.addWidget(widget)
-		##	widget.hide()
-		self.mainLayout.addWidget(self.seqShotFrame)
-	"""
 
 	def _addSeqShotFilters(self):
 		self.seqShotWidget = SeqShotFilters(self)
-		#self.seqCombo = self.seqShotWidget.seqCombo
 		self.seqShotWidget.seqShotFiltersChanged.connect(
 		    lambda: self._emitFiltersChanged(caller='seqShotFilters'))
 		self.filterLayout.addWidget(self.seqShotWidget)
@@ -199,36 +166,6 @@ class ToolBar(tb3.ToolBar):
 		self.text_search_path.setEnabled(True) # huh?
 		self.text_search_path.setPlaceholderText('File Path')
 
-	def _build_entity_combo(self, entity_type):
-		if entity_type=='Sequence':
-			# won't have project id if this is actually project page - doesnt matter
-			combo = SequenceCombo(self, self.config_page['project'].get('id'))
-		else:
-			combo = QtGui.QComboBox(self)
-		#combo.addItem('')
-		if entity_type=='Sequence':
-			combo.setMinimumWidth(63)
-			combo.setMaximumWidth(63)
-			combo.view().setMinimumWidth(200)
-		else:
-			combo.setMinimumWidth(100)
-			combo.setMaximumWidth(100)
-
-##		#import qshot.api.cache as api_cache
-##		def fill_combo(entities):
-##			for i, e in enumerate(entities):
-####				if e['entity_type'] == 'Sequence':
-####					raise Exception('
-####					combo.addItem('%s - %s' % (e['code'], e['title']))
-####				else:
-##				combo.addItem(e['code'])
-##
-##		thread = api_cache.ApiCacheThread(self, entity_type,
-##	                                      self.config_page['project']['id'])
-##		thread.found_entities.connect(fill_combo)
-			##		thread.start()
-
-		return combo
 	def getGalleryToolbarFilters(self, caller='?'):
 		filters = {}
 		if self._pageIsSubtab():
@@ -243,10 +180,10 @@ class ToolBar(tb3.ToolBar):
 		else:
 			filters['link_type'] = self.linkTypeCombo.currentText()
 
-		if hasattr(self, 'sequence_combo'):
-			seq = self.sequence_combo.currentText()
-			if seq:
-				filters['shot_id'] = self.sequence_combo._shot_ids[seq]
+		if hasattr(self, 'seqShotWidget'):
+			seqShotFilters = self.seqShotWidget.getSeqShotFilters()
+			if seqShotFilters:
+				filters.update(seqShotFilters)
 
 		filters2 = dict((k, v) for k, v in filters.items() if v)
 		return filters2
@@ -254,31 +191,6 @@ class ToolBar(tb3.ToolBar):
 	def _emitFiltersChanged(self, caller=''):
 		self._log.nag('Gallery Toolbar _emitFiltersChanged - caller: %s' % caller)
 		self.signal_assetfile_filters_changed.emit()
-
-	def _linkTypeChanged(self, entity_type):
-		"""Update seq/shot combos etc. Currently disabled - keep this for a while
-		in case we reimplement those widgets..."""
-		pass
-		# deprecated seq/shot combo, latest version checkbox
-		"""
-		# Silly: Page._toggleLinkTypeHack and Toolbar._linkTypeChanged does similar things
-		if not self.config_page['is_subtab']:
-			for c in self.filterWidget.children():
-				if hasattr(c, 'setVisible'):
-					c.setVisible(entity_type!='Asset')
-
-			self.sequence_label.setVisible(entity_type=='Shot')
-			self.sequence_combo.setVisible(entity_type=='Shot')
-			self.show_latest_version.setVisible(entity_type=='Shot')
-		else:
-			daddy = self.parent().parent()
-			daddy_page = daddy.HACKSHIT_EntityTabWidget_Page
-			if daddy_page.page_type=='Shot':
-				self.show_latest_version.show()
-			else:
-				self.show_latest_version.hide()
-		self.step_combo.populate(entity_type, self.config_page['projectname'])
-		"""
 
 	def entitiesLoaded(self, entities):
 		if entities[0]['entity_type']=='Sequence':
@@ -288,8 +200,6 @@ class ToolBar(tb3.ToolBar):
 		filters = self.getGalleryToolbarFilters('save_settings')
 		if self._pageIsSubtab():
 			filters['date_checkbox'] = self.dateAdded_checkbox.isChecked()
-			# deprecated seq/shot combo, latest version checkbox
-			##filters['show_latest_version'] = self.show_latest_version.isChecked()
 
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		qsettings.setValue('widgets///'+self._WIDGET_NAME, filters)
@@ -299,14 +209,7 @@ class ToolBar(tb3.ToolBar):
 		if not settings:
 			return
 
-		# deprecated seq/shot combo, latest version checkbox
-		##if hasattr(self, 'show_latest_version') and settings.get('show_latest_version'):
-		##	qth.setValue(self.show_latest_version, True, True)
-
 		if self._pageIsSubtab():
-			# deprecated seq/shot combo, latest version checkbox
-			##if settings.get('link_type')=='Shot':
-			##	self.show_latest_version.show()
 			if settings.get('status'):
 				self.statusCombo._setCheckboxComboValues(settings['status'], True)
 
@@ -319,11 +222,6 @@ class ToolBar(tb3.ToolBar):
 				self.dateAdded_edit.setEnabled(True)
 		else:
 			qth.setValue(self.linkTypeCombo, settings['link_type'], True)
-
-		if settings.get('link_type'):
-			self._linkTypeChanged(settings['link_type']) # deprecated seq/shot combo, latest version checkbox
-
-		##qth.setValue(self.text_search_path, settings['path'], True)
 
 
 class DateEdit(QtGui.QDateEdit):
@@ -346,6 +244,7 @@ class DateEdit(QtGui.QDateEdit):
 			self.dateChanged.emit(self.date())
 
 class SeqShotFilters(QtGui.QWidget):
+	# Removed a lot of old seq/shot code - last seen in ff51f5dccebf8613cc7a6e171bc5e7aae17701c4
 	seqShotFiltersChanged = QtCore.Signal()
 
 	def __init__(self, parent):
@@ -353,17 +252,9 @@ class SeqShotFilters(QtGui.QWidget):
 		self._currentSequence = None
 		self._shots = None
 
-		#self.seqShotWidget = SeqShotFilters(self)
-		#self.seqCombo = self.seqShotWidget.seqCombo
-		#self.shotCombo = self.seqShotWidget.seqCombo
 		self.mainLayout = QtGui.QHBoxLayout(self)
 		self.setContentsMargins(0,0,0,0)
 		self.mainLayout.setContentsMargins(0,0,0,0)
-
-		#self.seqLabel = QtGui.QLabel('  Seqs:')
-		#self.seqCombo = self._build_entity_combo('Sequence')
-		#self.seqCombo.currentIndexChanged.connect(lambda: self._emit_filters_changed())
-
 		self.shotLabel = QtGui.QLabel('  Shots:')
 		self.shotCombo = QtGui.QComboBox(self)
 		#self.shotCombo.view().setMinimumWidth(120)
@@ -392,96 +283,10 @@ class SeqShotFilters(QtGui.QWidget):
 		if shot:
 			return {'shots': self._shots[shot]}
 
-##	def _buildCombo(self, entity_type):
-##		if entity_type=='Sequence':
-##			# won't have project id if this is actually project page - doesnt matter
-##			combo = SequenceCombo(self, self.config_page['project'].get('id'))
-##		else:
-##			combo = ShotCombo(self)
-##
-##		if entity_type=='Sequence':
-##			combo.setMinimumWidth(63)
-##			combo.setMaximumWidth(63)
-##			combo.view().setMinimumWidth(200)
-##		else:
-##			combo.setMinimumWidth(100)
-##			combo.setMaximumWidth(100)
-
-##		#import qshot.api.cache as api_cache
-##		def fill_combo(entities):
-##			for i, e in enumerate(entities):
-####				if e['entity_type'] == 'Sequence':
-####					raise Exception('
-####					combo.addItem('%s - %s' % (e['code'], e['title']))
-####				else:
-##				combo.addItem(e['code'])
-##
-##		thread = api_cache.ApiCacheThread(self, entity_type,
-##	                                      self.config_page['project']['id'])
-##		thread.found_entities.connect(fill_combo)
-			##		thread.start()
-
-##		return combo
-
-
-# deprecated seq/shot combo, latest version checkbox
-
-##class SequenceCombo(QtGui.QComboBox):
-##	def __init__(self, parent, project_id):
-##		super(SequenceCombo, self).__init__(parent)
-##		self._sequence_names = None
-##		self._shot_ids = None
-##		self._project_id = project_id
-##
-##	def mousePressEvent(self, *x):
-##		if not self._sequence_names:
-##			self.setCursor(Qt.BusyCursor)
-##			self._sequence_names, self._shot_ids = _knutsen_shots_w_gallery(self._project_id)
-##			self.addItem('')
-##			for q in self._sequence_names:
-##				self.addItem(q)
-##			self.view().setMinimumHeight(len(self._sequence_names*14))
-##			self.setCursor(Qt.ArrowCursor)
-##		super(SequenceCombo, self).mousePressEvent(*x)
-
-def _knutsen_shots_w_gallery(project_id):
-	import time
-	from qshot.sql.helpers import execute
-	tm = time.time()
-	query = """\
-	SELECT Sequence.id AS "Sequence.id", Sequence.code AS "Sequence.code",
-	       Sequence.title AS "Sequence.title", Shot.id AS "Shot.id" FROM Shot
-	LEFT OUTER JOIN `Assetfile` ON Assetfile.shot_id=Shot.id
-	LEFT OUTER JOIN `Sequence` ON Sequence.id=Shot.sequence_id
-	WHERE Assetfile.shot_id IS NOT NULL
-	  AND Shot.project_id=%i
-	  AND Shot.retired=0 AND Assetfile.retired=0
-	GROUP BY Shot.id
-	ORDER BY Sequence.code""" % project_id
-	result = execute(query)
-	#print 'Seq query: %s records; %s sec' % (len(result), round(time.time()-tm, 3))
-	sequence_names = ['%s - %s' % (q['Sequence.code'], q['Sequence.title']) for q in result]
-	sequence_names = sorted(set(sequence_names))
-	shot_ids = {}
-	for q in result:
-		key = '%s - %s' % (q['Sequence.code'], q['Sequence.title'])
-		shot_ids.setdefault(key, [])
-		shot_ids[key].append(q['Shot.id'])
-	return sequence_names, shot_ids
-'''
-
 class GalleryStatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 	def setValues(self, items, blockSignals=False, **kwargs):
 		super(GalleryStatusCombo, self)._setCheckboxComboValues(items, blockSignals, **kwargs)
 		_setComboWidth(self)
-
-	##def fitCombo(self, values):
-	##	#c = self.statusCombo
-	##	#values = c.getCheckedData()
-	##	width = len(values) * 20
-	##	if width < 50:
-	##		width = 50
-	##	self.setFixedWidth(width)
 
 class GalleryStepCombo(GalleryStatusCombo):
 	def populate(self, entity_type, projectname):

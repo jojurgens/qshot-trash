@@ -164,7 +164,7 @@ def get_gallery_conditions(step, parentEntities, filters, project_id,
 		    'operator': 'and',
 		    'conditions': conditions
 		    },
-		'show_latest_version': show_latest_version
+		#'show_latest_version': show_latest_version
 	}
 	return conditions
 
