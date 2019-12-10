@@ -364,9 +364,6 @@ class GalleryPanel(PagePanel):
 		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		self.content._loadGalleryPage(parentPageData)
 
-	def load_siblings(self, data):
-		self.content._loadGalleryPage(data)
-
 
 class LinkedAssetsTab(PagePanel):
 	_widget_namex = 'LinkedAssetsTab'

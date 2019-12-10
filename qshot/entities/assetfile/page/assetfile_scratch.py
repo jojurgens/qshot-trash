@@ -58,42 +58,42 @@ if 1:
 							if entity['entity_type']==typ:
 								links[typ.lower()].append(entity['id'])
 
-				if links:
-					link_conditions = {'operator': 'any', 'conditions': []}
-					for typ, ids in links.items():
-						if ids:
-							if len(ids)==1:
-								ids = ids[0]
-							link_conditions['conditions'].append([typ+'_id', 'is', ids])
-					if len(link_conditions['conditions'])==1:
-						link_conditions['operator'] = 'all'
+			if links:
+				link_conditions = {'operator': 'any', 'conditions': []}
+				for typ, ids in links.items():
+					if ids:
+						if len(ids)==1:
+							ids = ids[0]
+						link_conditions['conditions'].append([typ+'_id', 'is', ids])
+				if len(link_conditions['conditions'])==1:
+					link_conditions['operator'] = 'all'
 
-				toolbar_filters = self.toolBar.getGalleryToolbarFilters('_loadGalleryPage')
-				toolbar_conditions = []
+			toolbar_filters = self.toolBar.getGalleryToolbarFilters('_loadGalleryPage')
+			toolbar_conditions = []
 
-				for code, operator, column in (
-			        ('date_added', 'larger_or_equal', 'created_at'),
-			        ('path', 'contains', 'path_origin'),
-			        ('status', 'is',  'status'),
-			        ('step', 'is', 'step'),
-			        ('shots', 'is', 'shot_id'),
-			        ('tagstr', 'contains', 'tagstr')):
-					if toolbar_filters.get(code):
-						toolbar_conditions.append([column, operator, toolbar_filters[code]])
+			for code, operator, column in (
+		        ('date_added', 'larger_or_equal', 'created_at'),
+		        ('path', 'contains', 'path_origin'),
+		        ('status', 'is',  'status'),
+		        ('step', 'is', 'step'),
+		        ('shots', 'is', 'shot_id'),
+		        ('tagstr', 'contains', 'tagstr')):
+				if toolbar_filters.get(code):
+					toolbar_conditions.append([column, operator, toolbar_filters[code]])
 
-				if toolbar_conditions:
-					if len(link_conditions['conditions'])==1:
-						conditions = {
-					        'conditions': toolbar_conditions + link_conditions['conditions'],
-					        'operator': 'all'}
-					else:
-						conditions = {
-					        'conditions': [
-					            link_conditions,
-					            toolbar_conditions],
-					        'operator': 'all'}
+			if toolbar_conditions:
+				if len(link_conditions['conditions'])==1:
+					conditions = {
+				        'conditions': toolbar_conditions + link_conditions['conditions'],
+				        'operator': 'all'}
 				else:
-					conditions = link_conditions
+					conditions = {
+				        'conditions': [
+				            link_conditions,
+				            toolbar_conditions],
+				        'operator': 'all'}
+			else:
+				conditions = link_conditions
 
 		if not conditions:
 			self.pageGrid.clear()

@@ -36,8 +36,8 @@ class TabConfig(splitTabManager.SplitTabManager):
 				        'Movie', 'Version'):
 			self.addExplorerTab(TABS)
 
-		##if pageType=='Asset' and qshot.DEV:
-		##	self._addQload()
+		if qshot.DEV and pageType=='Asset' and qshot.DEV:
+			self._addQload()
 
 		if pageType in ('Asset','Sequence','Shot'):
 			self._addLinkedAssetSeqShot()
@@ -197,7 +197,10 @@ class TabConfig(splitTabManager.SplitTabManager):
 					          'icon': qicons.shotgun.Shot.QIcon}])
 
 	def _addGalleryTab(self):
-		label = ['Gallery',' Related Images2'][self._pageType==_GALLERY]
+		# Disabled on Gallery page for now
+		##if self._pageType==_GALLERY:
+		##	return
+		label = ['Gallery',' Related Images'][self._pageType==_GALLERY]
 		self.daddy.addLazyTab(class_ = panels.GalleryPanel,
 		                      trf_pageType = 'AssetFile',
 		                      tabname = TABNAMES.gallery,
