@@ -47,34 +47,44 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('status_changed','',          'datetime',  False,  {}),
 		    tagEditor.TagColumn(),
 		    ('format',        '',          'str',       True ,  {}),
-		    ('file_modified', 'Modified',  'datetime',  False,  {}),
-		    ('file_size_pretty', 'Size',   'str',       False,  {}),
-		    ('created_at',  'Date Added',  'datetime',  False,  {}),
+
 		    ('created_by_str', 'Added By', 'str',       False,  {}),
+			('created_at',     'Added',     'datetime',  False, {}),
+		    ('file_modified',  'File Date',  'datetime',  False,  {}),
+
+		    ('file_size_pretty', 'Size',   'str',       False,  {}),
+
 		    ('path_origin',    'Path',     'str',       False,  {'wordwrap': 1}),
 		    ('path',           'Path Qshot Cache','str',False,  {'hidden': True, 'wordwrap': 1}),
 
-			('projectname',    'Project',   'str',      False, _audit_column),
-			('created_at',     '',          'date',     False, _audit_column),
-			('created_by_id',  '',          'str',      False, _audit_column),
-			('created_by_str', '',          'str',      False, _audit_column),
 			('updated_at',     '',          'date',     False, _audit_column),
-			('updated_by_id',  '',          'str',      False, _audit_column),
 			('updated_by_str', '',          'str',      False, _audit_column),
-			('project_id',     '',          'int',      False, _audit_column),
-			('asset_id',       '',          'int',      False, _audit_column),
-			('sequence_id',    '',          'int',      False, _audit_column),
-			('shot_id',        '',          'int',      False, _audit_column),
-			('take_id',        '',          'int',      False, _audit_column),
-			('task_id',        '',          'int',      False, _audit_column),
 			('file_created',   '',          'date',     False, _audit_column),
-			('frame',          '',          'str',      False, _audit_column),
-			('link_code',      '',          'str',      False, _audit_column),
-			('link_type',      '',          'str',      False, _audit_column),
-			('file_size',      '',          'int',      False, _audit_column),
-			('show_in_project_gallery','',  'bool',     True , _audit_column),
-		    ('_thumbnail',     'Thumbnail Text','str',  True , _audit_column_wordwrap),
+
 		]
+		if qshot.DEV:
+			_columns_config.extend([
+			    ('projectname',    'Project',   'str',      False, _audit_column),
+			    ('created_by_id',  '',          'str',      False, _audit_column),
+			    ('updated_at',     '',          'date',     False, _audit_column),
+			    ('updated_by_id',  '',          'str',      False, _audit_column),
+			    ('updated_by_str', '',          'str',      False, _audit_column),
+			    ('project_id',     '',          'int',      False, _audit_column),
+			    ('asset_id',       '',          'int',      False, _audit_column),
+			    ('sequence_id',    '',          'int',      False, _audit_column),
+			    ('shot_id',        '',          'int',      False, _audit_column),
+			    ('take_id',        '',          'int',      False, _audit_column),
+			    ('task_id',        '',          'int',      False, _audit_column),
+			    ('file_created',   '',          'date',     False, _audit_column),
+			    ('frame',          '',          'str',      False, _audit_column),
+			    ('link_code',      '',          'str',      False, _audit_column),
+			    ('link_type',      '',          'str',      False, _audit_column),
+			    ('file_size',      '',          'int',      False, _audit_column),
+			    ('show_in_project_gallery','',  'bool',     True , _audit_column),
+			    ('_thumbnail',     'Thumbnail Text','str',  True , _audit_column_wordwrap)
+
+
+			])
 		_widths = {'code': 244,
 		           'comment': 278,
 		           'created_at': 111,

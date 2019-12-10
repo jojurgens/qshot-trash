@@ -53,10 +53,11 @@ TASK_STATUS = _(# SHOT steps - only overrides; anim light comp etc are same as a
 PIPELINE_STEPS = _(
     steps = _(Asset    = ('design',
                           'model',
-                          'piss',
                           'texture',
                           'look',
                           'fur',
+                          'drape',
+                          'groom',
                           'shapes',
                           'setdress',
                           'rig'),

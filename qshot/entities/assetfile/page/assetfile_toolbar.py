@@ -118,8 +118,9 @@ class ToolBar(tb3.ToolBar):
 			combo.setFixedWidth(50)
 		elif minimumWidth:
 			combo.setMinimumWidth(50)
-		combo.view().setMinimumWidth(100)
+		combo.view().setMinimumWidth(150)
 		combo.view().setMinimumHeight(100)
+		_setComboWidth(combo)
 
 	def _addStatusCombo(self):
 		statuses = config_tasks.GALLERY_STATUSES.statuses()
@@ -193,7 +194,7 @@ class ToolBar(tb3.ToolBar):
 		self.signal_assetfile_filters_changed.emit()
 
 	def entitiesLoaded(self, entities):
-		if entities[0]['entity_type']=='Sequence':
+		if hasattr(self, 'seqShotWidget') and entities and entities[0]['entity_type']=='Sequence':
 			self.seqShotWidget.populateShotCombo(entities)
 
 	def save_settings(self):
@@ -318,45 +319,59 @@ class TagCombo(QtGui.QComboBox):
 		return tags
 
 def _setComboWidth(combo):
-	values = combo.getCheckedData()
-	width = len(values) * 20
-	if width < 50:
-		width = 50
-	combo.setFixedWidth(width)
+	if hasattr(combo, 'getCheckedData'):
+		values = combo.getCheckedData()
+		width = len(values) * 20
+		if width < 50:
+			width = 50
+		combo.setFixedWidth(width)
 
-# too much hassle:
-##if __name__=='__main__':
-##	import qshot.constants
-##	from qshot.core.application import Application
-##	from qshot.gui.main_config import GuiConfig
-##	qapp = QtGui.QApplication([])
-##	appx = Application(project='knutsen',  id_2018=['QsTest', 'GalleryToolbar'])
-##	class _FakePage(object):
-##		config_page = {'is_subtab': False,
-##		               'objectName2018': 'iedw3iqod0w3ie0i2',
-##		               'has_edit_entity': False,
-##		               'has_add_entity': False,
-##		               'has_open_dir': True,
-##		               'project': {u'code': u'knutsen',
-##		                           u'id': 408,
-##		                           u'name': u'Knutsen & Ludvigsen',
-##		                           u'project_type': u'Feature Film',
-##		                           u'status': u'Active'},
-##		               'debug': True,
-##		               'page_type': qshot.constants.GALLERY}
-##
-##	widget = ToolBar(parent=None, APPX=appx, page=_FakePage(),
-##	                 page_type=qshot.constants.GALLERY,
-##	                 project='knutsen2',
-##	                 config_page=_FakePage.config_page
-##	                 )
-##
-##	def on_filters_changed():
-##		filters = widget.get_filters()
-##		for k,v in filters.items():
-##			if v:
-##				print('%s%s' % (k.ljust(12), v))
-##	widget.signal_assetfile_filters_changed.connect(on_filters_changed)
-##
-##	widget.show()
-##	qapp.exec_()
+def _demo():
+	import qshot.constants
+	from qshot.core.application import Application
+	from qshot.gui.main_config import GuiConfig
+	qapp = QtGui.QApplication([])
+
+	# Add various fake crap that the page and toolbar classes expect
+	appx = Application(project='knutsen',  id_2018=['QsTest', 'GalleryToolbar'])
+	class _FakePage(object):
+		fakePage = True
+		GUI = None
+		HACKSHIT_EntityTab = 'HACKSHIT_EntityTab'
+		page_type = 'Sequence'
+		projectname = 'knutsen'
+		project = {u'code': u'knutsen',
+		           u'id': 408,
+		           u'name': u'Knutsen & Ludvigsen',
+		           u'project_type': u'Feature Film',
+		           u'status': u'Active'}
+		config_page = {'is_subtab': False,
+		               'objectName2018': 'iedw3iqod0w3ie0i2',
+		               'has_edit_entity': False,
+		               'has_add_entity': False,
+		               'has_open_dir': True,
+		               'project': project,
+		               'debug': True,
+		               'page_type': qshot.constants.GALLERY}
+	_FakePage.HACKSHIT_EntityTabWidget_Page = _FakePage
+
+	widget = ToolBar(parent=None, APPX=appx, page=_FakePage(),
+	                 page_type=qshot.constants.GALLERY,
+	                 project=_FakePage.project,
+	                 config_page=_FakePage.config_page
+	                 )
+
+	def on_filters_changed():
+		filters = widget.getGalleryToolbarFilters()
+		for k, v in filters.items():
+			if v:
+				print('%s%s' % (k.ljust(12), v))
+	widget.signal_assetfile_filters_changed.connect(on_filters_changed)
+	from qshot.qt.style import applyQshotStyle
+
+	applyQshotStyle(widget)
+	widget.show()
+	qapp.exec_()
+
+if __name__=='__main__':
+	_demo()
