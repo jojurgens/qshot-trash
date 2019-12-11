@@ -38,9 +38,6 @@ class ErrorLogger(object):
 			warnings.warn('Rollbar already inited')
 			return
 
-		if qshot.ROOT_EXTERNAL not in sys.path:
-			sys.path.append(qshot.ROOT_EXTERNAL) # sys.path append allowed here
-
 		import rollbar
 		if cls.environment:
 			version = cls.environment

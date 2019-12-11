@@ -242,7 +242,6 @@ def _launch_parented_single_instance(parent):
 		if r'C:\qvisten_pipeline\python\py27-x64' not in sys.path:
 			print r"WARNING: Adding r'C:\qvisten_pipeline\python\py27-x64' to sys.path"
 			sys.path.append(r'C:\qvisten_pipeline\python\py27-x64')
-			sys.path.append(r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2016')
 
 		from _qshot_bootstrap import _show_splashscreen
 		splashscreen = _show_splashscreen('qshot_loader.jpg')

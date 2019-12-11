@@ -59,7 +59,7 @@ class OmnibarDelegate(QtGui.QStyledItemDelegate):
 		# QStyleOptionViewItemV4 is deprecated. Not sure what this does - let's
 		# see how it goes if we just disable it
 		# https://github.com/mottosso/Qt.py/issues/256
-		if not qshot._QT5:
+		if not qshot.qt._QT5:
 			if not isinstance(option, QtGui.QStyleOptionViewItemV4):
 				qshot.RAISE_HELL('QStyleOptionViewItemV4')
 				option = QtGui.QStyleOptionViewItemV4(option)

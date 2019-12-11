@@ -17,7 +17,7 @@ if __name__=='__main__':
 
 
 	from _init_qt import _show_splashscreen
-	_SPLASHSCREEN = qshot.ROOT_PACKAGE+'/splashscreens/sabelsync1.jpg'
+	_SPLASHSCREEN = qshot.PACKAGE_ROOT+'/splashscreens/sabelsync1.jpg'
 	_QAPP, _SPLASHSCREEN = _show_splashscreen(_SPLASHSCREEN)
 
 

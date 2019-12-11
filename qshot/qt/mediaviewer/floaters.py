@@ -437,7 +437,7 @@ if __name__=='__main__':
 	images = sys.argv[1:]
 	if not images:
 		import qshot
-		images = qshot.Path(qshot.ROOT_PACKAGE, 'splashscreens').files('*png')[:4]
+		images = qshot.Path(qshot.PACKAGE_ROOT, 'splashscreens').files('*png')[:4]
 		images = images[:10]
 
 	widget = FloatersWindow(None, False)

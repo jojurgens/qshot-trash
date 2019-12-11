@@ -1,7 +1,7 @@
 from __future__ import print_function as _print_function
 import os, sys
 import _qshot_bootstrap
-_qshot_bootstrap._import_sqlalchemy()
+_qshot_bootstrap.bootstrap_sqalchemy()
 
 TABLES_JOIN = {}
 """Filled by qshot.sql.helpers.setup_many_to_many()"""

@@ -51,7 +51,6 @@ def set_qt_globals(qt_version):
 	pyside2 = qt_version=='PySide2'
 	pyside  = pyside1 or pyside2
 	qt5     = pyqt5 or pyside2
-	avoid_qt5_errors = pyqt5 or pyside2
 
 	if qt_version =='PySide2':
 		# Strange PySide2 behaviour - it must be imported before (most) other modules
@@ -64,13 +63,7 @@ def set_qt_globals(qt_version):
             pyqt5,
             pyside1,
             pyside2,
-            pyside,
-            qt5,
-            avoid_qt5_errors)
-
-##(QT_VERSION, ROOTDIR, _PYQT, _PYQT4, _PYQT5, _PYSIDE1, _PYSIDE2, _PYSIDE,
-## _QT5, _AVOID_QT5_ERRORS) = set_qt_globals()
-
+            pyside, qt5)
 
 def startup(applyStyle='', getQtModules=False):
 	"""

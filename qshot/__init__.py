@@ -18,19 +18,17 @@ import os as _os
 import sys as _sys
 
 from _qshot_bootstrap import (__version__, __doc_version__,
-                              __detailed_version__, __deploy__,
-                              __id__,  __id2__, QT_VERSION, _QT5, _AVOID_QT5_ERRORS,
-                              _PYQT5, _PYSIDE, _PYSIDE1, _PYSIDE2)
+                              __detailed_version__, __deploy__, deploy_config,
+                              USERNAME, HOSTNAME, EXECUTABLE, DEV, __id__,  __id2__,
+                              QT_VERSION, ROOT, PACKAGE_ROOT, VENDOR_DIR,
+                              LOCATION as _LOCATION)
+
 from sql.database import DatabaseConfig
 database_config = DatabaseConfig()
 
 from qshot.lib.qpath import Path, PathStr, Path1, Path2
 import qshot.startup as _startup
-from qshot.startup import (LoggedInUser, get_environment,
-                           USERNAME, HOSTNAME, EXECUTABLE,
-                           ROOT, ROOT_PACKAGE, ROOT_EXTERNAL,
-                           DEV, _QVISTEN_PYTHON)
-from qshot.startup import LOCATION as _LOCATION
+from qshot.startup import LoggedInUser, get_environment
 from qshot.core.support import (wing, refresh, rollbar, report_message, report_exception,
                                 STORAGE, storage, PRINT, _entity_hash, _NO_VALUE, NULL)
 

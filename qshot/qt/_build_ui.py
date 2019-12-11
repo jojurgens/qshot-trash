@@ -37,7 +37,7 @@ def doIt(ui, py):
 	script = open(py, 'r').read()
 	script = script.split('\nclass ')
 	script = '''
-from qshot import ROOT_PACKAGE
+from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
 def tr(x, text, *xxx):
 	return text
@@ -81,12 +81,12 @@ class ''' + script[1]
 			else:
 				line = line.replace('import qrc_rc', 'import qshot.ui.icons.qrc')
 			if 'icons' in line:
-				line = line.replace('"../qshot/', 'ROOT_PACKAGE+"/')
-				line = line.replace('"../../qshot/', 'ROOT_PACKAGE+"/')
-				line = line.replace('"../../../qshot/', 'ROOT_PACKAGE+"/')
-				line = line.replace('"../../../../qshot/', 'ROOT_PACKAGE+"/')
-				line = line.replace('"../../../icons/', 'ROOT_PACKAGE+"/icons')
-				line = line.replace('"../../../../icons', 'ROOT_PACKAGE+"/icons')
+				line = line.replace('"../qshot/', 'PACKAGE_ROOT+"/')
+				line = line.replace('"../../qshot/', 'PACKAGE_ROOT+"/')
+				line = line.replace('"../../../qshot/', 'PACKAGE_ROOT+"/')
+				line = line.replace('"../../../../qshot/', 'PACKAGE_ROOT+"/')
+				line = line.replace('"../../../icons/', 'PACKAGE_ROOT+"/icons')
+				line = line.replace('"../../../../icons', 'PACKAGE_ROOT+"/icons')
 			code.append(line)
 	code = '\n'.join(code)
 

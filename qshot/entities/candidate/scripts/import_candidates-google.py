@@ -24,7 +24,7 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 
-from qshot import api, Path, ROOT_PACKAGE
+from qshot import api, Path, PACKAGE_ROOT
 import qshot.lib.helpers as h
 
 """

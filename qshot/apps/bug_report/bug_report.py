@@ -23,7 +23,7 @@ import qshot.apps.bug_report.ui.bug_report_ui as bug_report_ui
 import qshot.apps.bug_report.bug_report_scratch as bug_report_scratch
 
 class MainWindow(qshot.qt.window.MainWindow, bug_report_ui.Ui_MainWindow):
-	#windowIcon = "ui/icons/mail.png"
+	#windowIcon = "ui/ic ons/mail.png"
 	_app_id = ('qScripts','MailWindow_%s' % qshot.__version__)
 	signal_saved_report = QtCore.pyqtSignal(int)
 

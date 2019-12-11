@@ -302,14 +302,9 @@ class Gui(object):
 		# todo: Use Maya Scripteditor inside Maya?
 		import qshot
 		if not any(['spyderlib-py26' in p for p in sys.path]):
-			sys.path.append(qshot.ROOT_EXTERNAL+'/spyderlib-py26')
-		#commands = commands or ['from pprint import pprint']
-		#try:
-		import spyderlib.widgets.internalshell as shell
-	##	except:
-	##		parent.dialog('Error', 'spyderlib is not installed')
-	##		return
+			sys.path.insert(1, qshot.VENDOR_DIR+'/spyderlib-py26')
 
+		import spyderlib.widgets.internalshell as shell
 		if 'shell' not in self.app.registry.things:
 			import qshot
 			import qshot.icons2 as qicons

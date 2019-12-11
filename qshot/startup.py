@@ -2,54 +2,18 @@ from __future__ import print_function
 import __main__
 import os, sys
 import datetime as dt
-import socket as _socket
-__all__ = ['USERNAME',
-           'HOSTNAME',
-           'EXECUTABLE',
-           'LoggedInUser',
-           'get_environment',
-           'ROOT',
-           'ROOT_PACKAGE',
-           'ROOT_EXTERNAL',
+
+try:
+	import _qshot_bootstrap
+except ImportError:
+	opd = os.path.dirname
+	sys.path.append(opd(opd(__file__)))
+	import _qshot_bootstrap
+
+__all__ = ['LoggedInUser',
            'get_environment',
           '_set_session_data',
           ]
-
-
-USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
-DEV = False
-if USERNAME=='jo':
-	# Just enable various debug functionality, not features
-	if 'qshot_deploy' in __file__:
-		try:
-			sys.path.append(r'C:\qvisten_pipeline\qshot_deploy')
-			import qshot_deploy
-			if qshot_deploy.QSHOT3_MASTER not in __file__:
-				DEV = True
-		except:
-			pass
-		sys.path.pop(-1)
-	elif 'qshot-dev' in __file__ or os.name=='posix':
-		DEV = True
-
-EXECUTABLE = 'python26-32'
-if '2.7' in sys.version:
-	if '64-bit' in sys.version or '64 bit' in sys.version:
-		EXECUTABLE = 'python27-64'
-	else:
-		EXECUTABLE = 'python27-32'
-
-for k in ('maya','hiero','nuke','rv'):
-	if k in sys.executable.lower():
-		EXECUTABLE = k
-
-ROOT = os.path.dirname(__file__)
-ROOT_PACKAGE = os.path.dirname(ROOT)
-ROOT_EXTERNAL = ROOT_PACKAGE + os.sep + 'external'
-_QVISTEN_PYTHON = r'C:\qvisten_pipeline\python'
-
-HOSTNAME = _socket.gethostname().lower()
-LOCATION = 'home' if HOSTNAME=='joju' else 'oslo'
 
 
 def startup():
@@ -69,18 +33,11 @@ def startup():
 			FAEN.append(x.replace('/','\\'))
 		sys.path = FAEN
 
-	sys.path.insert(1, ROOT_PACKAGE)
-	sys.path.insert(2, ROOT_EXTERNAL)
-	sys.path.insert(3, _QVISTEN_PYTHON)
-	if not DEV:
-		sys.path.insert(4, os.path.join(ROOT_EXTERNAL, 'sqlalchemy'))
-
-	# We MUST import _qshot_bootstrap here, or PySide2 won't work
-	import _qshot_bootstrap
-
-##	if EXECUTABLE in ('nuke','hiero'):
-##		sys.path.insert(4, r'C:\qvisten_pipeline\python\py27-x64')
-##		sys.path.insert(5, r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2014')
+	sys.path.insert(1, _qshot_bootstrap.PACKAGE_ROOT)
+	sys.path.insert(2, _qshot_bootstrap.VENDOR_DIR)
+	sys.path.insert(3, _qshot_bootstrap.EXTERNAL_C)
+	if not _qshot_bootstrap.DEV:
+		sys.path.insert(4, os.path.join(VENDOR_DIR, 'sqlalchemy'))
 
 	sys.path = [x for x in sys.path if x]
 	__main__.__QSHOT_STARTED__ = dt.datetime.now()
@@ -91,13 +48,15 @@ def _maya_startup(maya_mel):
 	This is called from Maya's usersetup. We must pass the maya.mel module here,
 	to avoid confusion with qshot.maya. Can probably be fixed in a smarter way."""
 	# I think most of this is outdated - fixes to get PyQt to work in Maya2016 and older
+	import _qshot_bootstrap
 	for i, x in enumerate(sys.path):
 		if x in (r'C:\Python27\Lib\site-packages',
 		         r'C:\qvisten_pipeline\python\py27-x64',
-		         r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2014'):
+		         r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2014',
+		         r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2016',
+		         _qshot_bootstrap.EXTERNAL_C):
 			sys.path.pop(i)
-	sys.path.insert(0, r'C:\qvisten_pipeline\python\py27-x64\PyQt-maya2016')
-	sys.path.insert(0, r'C:\qvisten_pipeline\python\py27-x64')
+	sys.path.insert(1, _qshot_bootstrap.EXTERNAL_C)
 
 	if 'scripts/others' in maya_mel.eval('whatIs performFileDropAction'):
 		import qshot.programs.maya.maya_overrides as ovr
@@ -109,10 +68,10 @@ def _maya_startup(maya_mel):
 
 class LoggedInUser(object):
 	FAEN_I_HELVETE = True
-	if HOSTNAME=='adnoctum':
+	if _qshot_bootstrap.HOSTNAME=='adnoctum':
 		_USERNAME = 'eva'
 	else:
-		_USERNAME = USERNAME
+		_USERNAME = _qshot_bootstrap.USERNAME
  	_USER = None
 
 	USER_SIGNATURES = {
@@ -157,9 +116,9 @@ class LoggedInUser(object):
 		else:
 			if [os.getenv('QSHOT_SQLITE'), os.getenv('RUNNING_UNITTEST')]==['True', 'True']:
 				cls._USERNAME = 'unittest-user'
-				assert USERNAME == 'unittest-user'
+				assert _qshot_bootstrap.USERNAME == 'unittest-user'
 
-			if USERNAME.lower()=='birtles' or cls._USERNAME.lower()=='birtles': # GOD damnit
+			if _qshot_bootstrap.USERNAME.lower()=='birtles' or cls._USERNAME.lower()=='birtles': # GOD damnit
 				cls._USERNAME = 'Kjetil.Birtles'
 
 			if not cls._USER:# or cls._USER.shortname!=cls._USERNAME:
@@ -271,8 +230,8 @@ def get_environment(sys_path=True, minimal=False):
 	            syspath               = syspath,
 	            syspath2              = syspath2,
 	            mysql_host            = qshot.database_config.hostname,
-	            hostname              = HOSTNAME,
-	            username              = USERNAME,
+	            hostname              = _qshot_bootstrap.HOSTNAME,
+	            username              = _qshot_bootstrap.USERNAME,
 	            user                  = '',
 	            qt_binding            = '',
 	            qt_binding_path       = '',

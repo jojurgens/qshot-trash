@@ -239,7 +239,8 @@ class ExcelWriter(Writer):
 		try:
 			import xlsxwriter
 		except:
-			sys.path.append(r'S:\pipeline\external\python\site-packages')
+			import _qshot_bootstrap
+			sys.path.append(_qshot_bootstrap.EXTERNAL_S)
 			import xlsxwriter
 
 		if self.options['cleanup']:

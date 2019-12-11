@@ -95,7 +95,7 @@ def build_debug_button(what, parent, parentLayout):
 	icons = {
 	    'wing': qicons.Icon(qshot.ROOT + r"/apps/qtray/ui/wingIDE.png").QIcon,
 	    'reload': qicons.actions.refresh.getQIcon(),
-	    'log': qicons.Icon(qshot.ROOT_EXTERNAL + "/logview/ui/atagar.com__section_devLog.png").QIcon}
+	    'log': qicons.Icon(qshot.VENDOR_DIR + "/logview/ui/atagar.com__section_devLog.png").QIcon}
 	signal = {
 	    'wing': wing,
 	    'reload': reload_scripts,

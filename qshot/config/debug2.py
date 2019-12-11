@@ -1,6 +1,6 @@
 import os as _os
 from beta import API_REORGANIZE
-from qshot.startup import DEV as _DEV, LOCATION as _LOCATION
+from _qshot_bootstrap import DEV as _DEV, LOCATION as _LOCATION
 
 WARNINGS   = {'api': False}
 EXCEPTIONS = {'api': False}

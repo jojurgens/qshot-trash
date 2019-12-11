@@ -139,7 +139,7 @@ def get_task_statuses(projectname, step=''):
 	  ('wtg', 'Not Ready')
 	  ...
 	  >>> statuses[0].icon
-	  Icon('C:/qvisten_pipeline/qshot-dev/icons/qshot/status/waiting_to_start.png')
+	  Icon('C:/qvisten_pipeline/qshot-dev/ic ons/qshot/status/waiting_to_start.png')
 	"""
 	import qshot.config.tasks as config_tasks
 	return config_tasks.get_statuses('Task', projectname, step)

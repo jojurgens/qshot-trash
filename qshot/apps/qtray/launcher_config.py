@@ -103,9 +103,9 @@ PROGRAMS = {
         'filepath': os.path.normpath('%s/entities/computer/page/computer_page.py' % qshot.ROOT)
         }, {
         'label': 'Logging',
-        'icon': os.path.normpath("%s/logview/ui/atagar.com__section_devLog.png" % qshot.ROOT_EXTERNAL),
+        'icon': os.path.normpath("%s/logview/ui/atagar.com__section_devLog.png" % qshot.VENDOR_DIR),
         'executable': 'C:/python27/pythonw.exe',
-        'filepath': os.path.normpath('%s/logview/ui/MAIN.pyw' % qshot.ROOT_EXTERNAL),
+        'filepath': os.path.normpath('%s/logview/ui/MAIN.pyw' % qshot.VENDOR_DIR),
         }, {
         'label': 'Update Qshot',
         'icon': qicons.film.clapper_blue,
@@ -119,7 +119,7 @@ PROGRAMS = {
 
     'qshot3': {
         'Qshot':        [qicons.film.clapper_blue,
-                         os.path.normpath(qshot.ROOT_PACKAGE + '/qshot_main.pyw')],
+                         os.path.normpath(qshot.PACKAGE_ROOT + '/qshot_main.pyw')],
         'Qshot Debug':  [qicons.icons.command_prompt_16,
                          launch_qshot_debug],
         'Qshot Dev':    [qicons.icons.firebug_16,
@@ -145,7 +145,7 @@ PROGRAMS = {
             'buttonLabel': 'QubeUi beta',
             'write_bat': False,
             'icon': qicons.logos.qube_artistview,
-            'execute': qshot.ROOT_PACKAGE + '/scripts/qubeui_beta.bat'}
+            'execute': qshot.PACKAGE_ROOT + '/scripts/qubeui_beta.bat'}
     },
 
     'web': {

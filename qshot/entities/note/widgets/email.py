@@ -15,12 +15,12 @@ class EmailForm(QtGui.QWidget):
 		self.noteApp2018.connect_signals_2018('send_note_mail', self.sig2018_sendMail)
 
 		import qshot.entities.note.ui.mailwidget_ui as ui
-		if not qshot.qt._AVOID_QT5_ERRORS:
-			self.ui = ui.Ui_Form()
-			self.ui.setupUi(self)
-			self.ui.button_send_mail.clicked.connect(self.sendMail)
-			self.ui.button_cancel_mail.clicked.connect(self.cancelMail)
-			self.ui.spinnerWidget.hide()
+		#if not qshot.qt._AVOID_QT5_ERRORS:
+		self.ui = ui.Ui_Form()
+		self.ui.setupUi(self)
+		self.ui.button_send_mail.clicked.connect(self.sendMail)
+		self.ui.button_cancel_mail.clicked.connect(self.cancelMail)
+		self.ui.spinnerWidget.hide()
 
 		from spinner_overlay import Overlay
 		self.overlay = Overlay(self)
@@ -125,6 +125,6 @@ class EmailForm(QtGui.QWidget):
 		qshot.report_exception()
 
 	def clear(self):
-		if not qshot.qt._AVOID_QT5_ERRORS:
-			recipients = self.ui.email_recipients.clear()
-			self.ui.email_comment.setText('')
+		#if not qshot.qt._AVOID_QT5_ERRORS:
+		recipients = self.ui.email_recipients.clear()
+		self.ui.email_comment.setText('')

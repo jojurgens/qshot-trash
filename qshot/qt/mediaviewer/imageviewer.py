@@ -349,7 +349,7 @@ class ImageViewer(QtGui.QFrame):
 
 		self._view.setRenderHint(QtGui.QPainter.SmoothPixmapTransform)
 
-		if qshot._QT5:
+		if qshot.qt._QT5:
 			self._pixmapItem = QtGui.QGraphicsPixmapItem()
 		else:
 			self._pixmapItem = QtGui.QGraphicsPixmapItem(scene=self._scene)

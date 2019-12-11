@@ -11,7 +11,7 @@ from qshot import Path
 def main():
 	EXTS = {}
 	tm = time.time()
-	files = Path(qshot.ROOT_PACKAGE).walk(dirs=False)
+	files = Path(qshot.PACKAGE_ROOT).walk(dirs=False)
 	count = 0
 	errors = 0
 	for f in files:

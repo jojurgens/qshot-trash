@@ -81,16 +81,6 @@ class Template(object):
 # -----------------------------------------------------------------------------
 
 def load(filepath):
-	try:
-		from yaml import safe_dump, safe_load
-	except ImportError:
-		sys.path.append(qshot.ROOT_EXTERNAL)
-		try:
-			from yaml import safe_dump, safe_load
-		except ImportError:
-			safe_dump = None
-		sys.path.pop(-1)
-
 	import yaml
 	from collections import OrderedDict
 

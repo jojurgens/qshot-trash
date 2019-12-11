@@ -5,15 +5,6 @@ import platform
 import warnings
 import qshot
 import json
-try:
-	from yaml import safe_dump, safe_load
-except ImportError:
-	sys.path.append(qshot.ROOT_EXTERNAL)
-	try:
-		from yaml import safe_dump, safe_load
-	except ImportError:
-		safe_dump = None
-	sys.path.pop(-1)
 
 from qshot import Path, sdict
 import qshot.api._base as api_base
@@ -21,6 +12,8 @@ import qshot.projectpaths.resolve_path2 as res
 from qshot.thumbnail import DEFAULT_THUMBNAILS, DEFAULT_THUMBNAIL_FILES
 import qshot.loggers2 as _loggers
 LOG = _loggers.getLogger(_loggers.getLogName(__file__))
+
+from yaml import safe_dump, safe_load # path may need to be set by qshot.startup(), so import this last
 
 class WriteMeta(object):
 	_log = LOG

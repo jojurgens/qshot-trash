@@ -3,7 +3,7 @@ import datetime as dt
 import sys
 sys.stdout.flush()
 
-# ------------------------------------------------------------------------------
+# -----------------------------------------------------------------------------
 if __name__=='__main__':
 	# set sys.path
 	import os, imp
@@ -12,24 +12,8 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 	startup.startup()
-	del(imp, startup)
-# ------------------------------------------------------------------------------
-
-
-##sys.path.append(r'C:\qvisten_pipeline\qshot\external')
-##import argparse
-##
-##parser = argparse.ArgumentParser(description='Submit your shit.')
-##parser = argparse.ArgumentParser(prog='Submit Your Shit')
-##parser.add_argument('-project')
-##parser.add_argument('--seqs')
-##parser.parse_args('-project'.split())
-##parser.parse_args('--seqs'.split())
-##
-##
-##args = parser.parse_args()
-##print(args.accumulate(args.integers))
-##argparse
+	del(imp, startup
+# -----------------------------------------------------------------------------
 
 import qshot
 from qshot import Path
