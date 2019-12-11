@@ -120,8 +120,8 @@ def setWidgetBackground(widget, warn=False, highlight=False, color=''):# helpers
 def getComboValue(combo):
 	"""Returns the text of the currently selected combo menu item. This does *not*
 	give us whatever is written in the combo's lineEdit (if any)."""
-	import qshot.qt.widgets.checkBoxCombo2015 as cb
-	if isinstance(combo, cb.CheckBoxCombo):
+	import qshot.qt.widgets.checkBoxCombo2015 as checkBoxCombo2015 # deprecating checkBoxCombo2015
+	if isinstance(combo, checkBoxCombo2015.CheckBoxCombo):
 		return combo.getCheckedData()
 	return combo.itemText(combo.currentIndex())
 

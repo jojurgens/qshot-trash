@@ -135,7 +135,7 @@ def setTip(widget, tip):
 def getComboValue(combo):
 	"""Returns the text of the currently selected combo menu item. This does *not*
 	give us whatever is written in the combo's lineEdit (if any)."""
-	import PyQt4.widgets.checkBoxCombo2015 as cb
+	import PyQt4.widgets.checkBoxCombo2015 as cb # deprecating checkBoxCombo2015
 	if isinstance(combo, cb.CheckBoxCombo):
 		return combo.getCheckedData()
 	return combo.itemText(combo.currentIndex())
