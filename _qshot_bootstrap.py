@@ -4,7 +4,6 @@ import os, sys, socket, time, datetime
 __version__ = '3.0-beta53-beta1'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta49b'
-__previous_version__ = '3.0-beta42c'
 
 if 'qshot-dev' in __file__: # ok
 	__version__ += '-dev'

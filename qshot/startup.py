@@ -253,7 +253,7 @@ def get_environment(sys_path=True, minimal=False):
 	except:
 		pass
 
-	message = (u'qshot {qshot_version})\n'
+	message = (u'Qshot {qshot_version})\n'
 	           u'{qshot_path}\n'
 	           u'Qshot Deploy: {qshot_deploy}\n'
 	           u'\n'

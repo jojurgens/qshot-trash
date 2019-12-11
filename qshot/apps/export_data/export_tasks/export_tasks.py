@@ -6,9 +6,12 @@ C:\qvisten_pipeline\qshit-dev\qshot\apps\export_data\export_tasks
 from __future__ import print_function
 import sys, os.path as opd
 
-
-if 'qshot-dev' not in __file__:
-	sys.path.append(opd.normpath(opd.expandvars(r'$QSHOT_ROOTDIR/qshot3')))
+if __name__=='__main__':
+	import os, sys, imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
 
 from qshot.sql.model import Task, TABLES
 from qshot.sql.schema import SCHEMA
