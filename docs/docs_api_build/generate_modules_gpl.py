@@ -476,7 +476,7 @@ if __name__ == '__main__':
 		os.mkdir(destdir)
 
 	#for pth in [qshotINCLUDE:
-	recurse_tree(qshot.ROOT_PACKAGE, [],
+	recurse_tree(qshot.PACKAGE_ROOT, [],
                  sdict(
                      dryrun = None,
                      suffix = 'rst',
@@ -500,7 +500,7 @@ if __name__ == '__main__':
 	              ('qshot/sql', 'qshot.sql')
 		])
 
-##	recurse_tree(qshot.ROOT_PACKAGE, [],
+##	recurse_tree(qshot.PACKAGE_ROOT, [],
 ##                 sdict(
 ##                     dryrun = None,
 ##                     suffix = 'rst',

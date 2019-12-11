@@ -2,11 +2,17 @@ from __future__ import print_function
 import __main__
 import os, sys
 import datetime as dt
-import _qshot_bootstrap
+
+try:
+	import _qshot_bootstrap
+except ImportError:
+	opd = os.path.dirname
+	sys.path.append(opd(opd(__file__)))
+	import _qshot_bootstrap
+
 __all__ = ['LoggedInUser',
            'get_environment',
-          '_set_session_data',
-          ]
+          '_set_session_data']
 
 
 def startup():
