@@ -41,13 +41,17 @@ class ProgramEnvMenu(QtGui.QMenu):
 		self.addSeparator()
 
 		qth.makeAction(self, 'QBoot...',
-		               lambda: os.startfile( os.path.normpath(self.studioDir + '/qboot.pyw')),
+		               lambda: self.startfile( os.path.normpath(self.studioDir + '/qboot.pyw')),
 		               qicons.Icon(self.studioDir + '/studio/qboot/ui/if_command_prompt_98682.png'))
 
 		qth.makeAction(self, 'Open LaunchScript Folder...',
-		               lambda: os.startfile(self.scriptDir),
+		               lambda: self.startfile(self.scriptDir),
 		               qicons.folders.folder_open)
 		super(ProgramEnvMenu, self).showEvent(event)
+
+	def startfile(self, path):
+		print('ProgramEnvMenu.startfile: %s' % path)
+		os.startfile(path)
 
 	def _addSubdirMenu(self, parent, subdir):
 		bats = subdir.files('*.bat')
