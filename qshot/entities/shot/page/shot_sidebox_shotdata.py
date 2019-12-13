@@ -6,7 +6,6 @@ from  qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.QtGui as q
 import qshot.lib.debug
 import qshot.api.query_custom as query_custom
-import qshot.qt.widgets.checkBoxCombo2015 as checkBoxCombo2015
 import  qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 from qshot.qt.widgets import lineEdit2 as lineEdit
 from qshot.qt.widgets.separator import Separator
