@@ -10,6 +10,7 @@ from qshot import Path
 import qshot.programs.qube._qb as qb
 from studio.render_settings import RvioBatch as RVBATCH
 import templates as tpl
+import qshot.programs.rv.rv as qs_rv
 
 import qshot.loggers2 as lg
 LOG = lg.getLogger(lg.getLogName(__file__))
@@ -100,12 +101,13 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 		    'agenda':    qb.genchunks(1, range_str),
 		    'cpus':           [len(entries), 5][len(entries)>5],
 		    'env': {
+		        # the command that is executed contains env vars that are resolved with these:
 		        'RVIO': 'C:/qvisten_pipeline/programfiles/rv/bin/rvio_hw.exe',
 		        'RV_CODEC': 'libx264',
 		        'RV_OUTPARAMS': 'pix_fmt=yuv420p vcc:b=2000000 acc:b=160000 vcc:g=30 vcc:profile=high vcc:bf=0',
-		        'RV_QUALITY': '0.9',
+		        'RV_QUALITY': str(qs_rv.RV_DEFAULTS['quality']),
 		        'RV_OUTFPS': str(entry.get('fps', qshot.constants.FPS_DEFAULT)),
-		        'RV_OUTGAMMA': '0.8',
+		        'RV_OUTGAMMA': str(qs_rv.RV_DEFAULTS['outgamma']),
 		    },
 		    #'prod_show':     projectname,
 	        'notes':         '\n'.join([x['output'] for x in entries]),
