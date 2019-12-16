@@ -148,6 +148,15 @@ class Base(object):
 		if hasattr(self, 'blockSignals'):
 			self.blockSignals(False)
 
+	def __repr__(self):
+		address = str(hex(id(self)).upper().replace('X', 'x'))[0:-1]
+		if self.objectName():
+			return ("<%s (%s) object at %s>" % (self.__class__.__name__, self.objectName(), address))
+		else:
+			return ("<%s object at %s>" % (self.__class__.__name__, address))
+
+
+
 	def _getFunction(self, k, kwargs, v):
 		# Old version - keeping it for reference for a while
 		"""
@@ -316,6 +325,21 @@ class Label(QtGui.QLabel, Base):
 				parent = None
 		QtGui.QLabel.__init__(self, parent)
 		Base.__init__(self, text=text, **kwargs)
+
+
+
+class LineEdit(QtGui.QLineEdit, Base):
+	def __init__(self, parent, text='', **kwargs):
+		if isinstance(parent, basestring):
+			if text:
+				text2 = parent
+				parent = text
+				text = text2
+			else:
+				text = parent
+				parent = None
+		QtGui.QLineEdit.__init__(self, parent)
+		Base.__init__(self, parent=parent, text=text, **kwargs)
 
 
 class SpinBox(QtGui.QSpinBox, Base):
