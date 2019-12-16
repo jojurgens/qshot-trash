@@ -10,11 +10,11 @@ except:
 
 from _qt import QtCore, QtGui, Qt
 QtGui.DARKSCHEME = True # ugly hack - fix later
-import qshot
 
-for pth in (qshot._QVISTEN_PYTHON,
-            os.path.join(qshot._QVISTEN_PYTHON, 'pyqode.qt'),
-            os.path.join(qshot._QVISTEN_PYTHON, 'pyqode.core')):
+uglyPyFolderHackShit = r'C:\qvisten_pipeline\python'
+for pth in (uglyPyFolderHackShit,
+            os.path.join(uglyPyFolderHackShit, 'pyqode.qt'),
+            os.path.join(uglyPyFolderHackShit, 'pyqode.core')):
 	if pth not in sys.path:
 		sys.path.append(pth)
 

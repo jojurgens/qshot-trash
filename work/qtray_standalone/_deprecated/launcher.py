@@ -167,7 +167,7 @@ PROGRAMS  = {
 
     'qshot': {
 ##        'Qshot':        [qicons.launcher.qshot,
-##                        r'"%s\qshot_main.pyw"' % qshot.ROOT_PACKAGE],
+##                        r'"%s\qshot_main.pyw"' % qshot.PACKAGE_ROOT],
 ##        'Qshot Debug':  [qicons.launcher.qshot,
 ##                         r'"%s\gui\main.py log"' % qshot.ROOT],
         'Qshot 3 Alpha':[qicons.launcher.qshot,

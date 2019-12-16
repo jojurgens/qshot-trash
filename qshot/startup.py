@@ -3,17 +3,14 @@ import __main__
 import os, sys
 import datetime as dt
 
-try:
-	import _qshot_bootstrap
-except ImportError:
-	opd = os.path.dirname
-	sys.path.append(opd(opd(__file__)))
-	import _qshot_bootstrap
+opd = os.path.dirname
+sys.path.insert(0, opd(opd(__file__)))
+import _qshot_bootstrap
+sys.path.pop(0)
 
 __all__ = ['LoggedInUser',
            'get_environment',
-          '_set_session_data',
-          ]
+          '_set_session_data']
 
 
 def startup():
@@ -37,7 +34,7 @@ def startup():
 	sys.path.insert(2, _qshot_bootstrap.VENDOR_DIR)
 	sys.path.insert(3, _qshot_bootstrap.EXTERNAL_C)
 	if not _qshot_bootstrap.DEV:
-		sys.path.insert(4, os.path.join(VENDOR_DIR, 'sqlalchemy'))
+		sys.path.insert(4, os.path.join(_qshot_bootstrap.VENDOR_DIR, 'sqlalchemy'))
 
 	sys.path = [x for x in sys.path if x]
 	__main__.__QSHOT_STARTED__ = dt.datetime.now()

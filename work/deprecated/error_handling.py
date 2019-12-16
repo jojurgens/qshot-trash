@@ -169,8 +169,8 @@ if __name__=='__main__':
 ##		environment = get_environment()
 ##		version = __version__
 ##
-##		if ROOT_EXTERNAL not in _sys.path:
-##			_sys.path.append(ROOT_EXTERNAL)
+##		if VENDOR_DIR not in _sys.path:
+##			_sys.path.append(VENDOR_DIR)
 ##		import rollbar
 ##		rollbar.init('f976dc84a1d047af9051fe37d5dbaf1f', version)
 ##		ROLLBAR = True
@@ -189,8 +189,8 @@ if __name__=='__main__':
 ##	#	import rollbar
 ##	#	return rollbar
 ##	#else:
-##	if qshot.ROOT_EXTERNAL not in sys.path:
-##		sys.path.append(qshot.ROOT_EXTERNAL)
+##	if qshot.VENDOR_DIR not in sys.path:
+##		sys.path.append(qshot.VENDOR_DIR)
 ##	import rollbar
 ##	if project=='qshot':
 ##		environment = environment or qshot.__version__

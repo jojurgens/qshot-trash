@@ -12,7 +12,7 @@ if __name__=='__main__':
 		x = os.path.dirname(x)
 	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 	startup.startup()
-	del(imp, startup
+	del imp, startup
 # -----------------------------------------------------------------------------
 
 import qshot

@@ -851,8 +851,8 @@ class ToolBar(tb2.ToolBar):
 		self.open_movie = QtGui.QPushButton('Open Movie')
 
 		self.logging = QtGui.QPushButton('LogWindow')
-		logIcon = qicons.Icon(qshot.ROOT_EXTERNAL + '/logview/atagar.com__section_devLog.png').QIcon
-		logCommand = lambda: os.startfile(qshot.ROOT_EXTERNAL + '/external/logview/logview2.pyw')
+		logIcon = qicons.Icon(qshot.VENDOR_DIR + '/logview/atagar.com__section_devLog.png').QIcon
+		logCommand = lambda: os.startfile(qshot.VENDOR_DIR + '/external/logview/logview2.pyw')
 
 
 ##		self.play_button.setIcon(qicons.film.play_darktheme.getQIcon())

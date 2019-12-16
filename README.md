@@ -3,7 +3,9 @@ qshot
 
 The pipeline that ate Tokyo
 
-3.0 beta 52
+
+
+3.0 beta 53
 =====================
 
 
@@ -26,56 +28,67 @@ The pipeline that ate Tokyo
 * Removed has_filters()
 
 
-3.0 beta 51j
+3.0 beta 52
 =====================
 
-October 2019
+* Deprecating checkBoxCombo2015
+* Doing new Qshot Deploy - moved lots of configs to _qshot_bootstrap.py
 
-**3.0-beta51j3**
-* Qtray fixes
+* Gallery loading
+  - fixed 'Related Images' tab in Gallery
+  - removed a LOT of ugly old code
+  - moved evil old shitcode to overview.py - that's the only page that needs it (for now)
 
-**3.0-beta51j2**
-* QLaunch: Added QUbeUi beta
-* QLaunch ProjectMenu test
-* QLaunch spacing
+
+* Gallery toolbar cleanup
+  - Removed a lot of old seq/shot code
+  - shot combo
+  - fixed filters, loading
+  - renamed methods/widgets
+  - takin' out the trash; deprecated type combo; seq/shot combo, latest version checkbox
+
+
+* QLaunch 
+  - switch to studio-master (version 2.2) 
+  - Show launcher in standalone window when double clicking QTray
+* Qtray: 
+  - Use config dict for ToolsMenu
+  - gui tweaks
+* Multiple bug fixes on scan_movies.py - pass project as string or entity
+* Restore Asset path_root/path_ref columns
+* view.cellUnderMouse() sometimes getting invalid modelIndex. Not sure when or why
+* resolve_asset_db_path - don't die when asset['path_ref'] not set.
+* Reduce Qshot entities in RollBar messages - only show hash
+* Fixed ShotCount on asset pages
+* Asset paths
+  - Mega assetpath maintenance
+  - Mega cleanup asset paths.
+    New maintenace script; added root_exists, root_default, rig_exists, rig_default to asset table
+
+* Asset  
+* Mega refactor CreateAsset; moved to new script
 * Create Asset: Show resolve errors in gui
 * Funky new asset path columns on Asset page
 * Resolve asset path from data stored on asset in db
-
-
-**3.0-beta51h**
-* Fixed ShotCount on asset pages
-* Mega assetpath maintenance
-* Mega cleanup asset paths; new maintenace script; added root_exists, root_default, rig_exists, rig_default to asset table
-* Mega refactor CreateAsset; moved to new script
 * Deprecate Asset.technique; Asset.animatable
-
-**3.0-beta51g2**
-* Fixed asset/tag widget bugs on Kutoppen ShotForm
-* Merge export_tasks versions
-
-**3.0-beta51f**
-* show_all_when_no_filters option
-* Deleted old commented code from rv/session.py
+* SHitBoing
 * Load project icons from qshot_storage
-* Created TaskExporter - exports tasks with various data to Csv, OmniPlan and Excel. Derrived from export_entities.py
-* Careful with replacing those database sessions, man!
+* Fixed Path.write_bytes() error
+* RVIO outgamma=1.0
 
-**3.0-beta51d**
+
+* TaskExporter - exports tasks with various data to Csv, OmniPlan and Excel. Derrived from export_entities.py
+* Careful with replacing those database sessions, man!
 * Added ShotForm to Kutoppen2
 * Added Computer columns: last_login, env_paths, env_paths_main, pythonpath
 * Added cComputer form (Quick'n dirty)
-* Qube bizarro bug
 * Only show VLC widget on Shot, Movie, Cutlist pages
 * Fix stupid tab names
-
-**3.0-beta51d**
 * Set column defaults (Assetfile)
 * Fixed filtering Gallery by path, filename (code), assetname
 * KILL old qtray
 
 
-**3.0-beta51c**
 * SQL: Replace session agressively (when adding page, loading)
 * Option to kill database connections only on current machine
 * TripleHell: Fixed kutoppen2/design step

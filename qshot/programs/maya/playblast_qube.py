@@ -1,3 +1,6 @@
+"""
+This is TOTALLY deprecated!
+"""
 import os, sys, time
 import socket
 from fnmatch import fnmatch

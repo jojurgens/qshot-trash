@@ -37,7 +37,7 @@ import qshot.config as CONFIG
 import qshot.programs.maya.hud as qhud
 import qshot.programs.maya.commands as commands
 try:
-	import qshot.programs.maya.playblast_qube as playblast_qube
+	import qshot.programs.maya.playblast_qube as playblast_qube # This is TOTALLY deprecated!
 except:
 	print 'ERROR: import qshot.programs.maya.playblast_qube'
 import qshot.projectpaths.projectpaths as prp
