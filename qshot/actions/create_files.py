@@ -36,7 +36,7 @@ def create_mayafile(ctx_ent, step='', filepath='',
 	If not, it will use the default Maya template file
 	(qshot/projectpaths/resources/asset_startfile.ma|mb).
 
-	Note: A similar, deprecated method exists in qshot.projectpaths.assetpath.MayaScene."""
+	Note: A similar, deprecated method exists in qshot.projectpaths.assetpath_old.MayaScene."""
 	##_LOG.info("integrator.create_maya_scene('%s', %s)" % (filepath, context))
 	if filepath and ('/' not in filepath and '\\' not in filepath):
 		raise qshot.ArgumentError('filepath')

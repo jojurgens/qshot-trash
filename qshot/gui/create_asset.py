@@ -119,7 +119,7 @@ assets of the same type at the same time.
 		self.gui.f_type.lineEdit().textChanged.connect(self.updatePaths)
 
 	def updatePaths(self, *x):
-		import qshot.projectpaths.assetpath as asspath
+		import qshot.projectpaths.assetpath_old as asspath
 		values = self.getValues()
 		if ',' in values['code']:
 			self.gui.f_path_root.setText('')

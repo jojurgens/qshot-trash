@@ -298,7 +298,7 @@ class Context(object):
 		if self._projectpaths:
 			return self._projectpaths
 		if self.entity_type=='Asset':
-			import qshot.projectpaths.assetpath as asspath
+			import qshot.projectpaths.assetpath_old as asspath
 			self._projectpaths = asspath.assetdir(self.project, self.entity,
 			                               self.step, db=True)
 
@@ -347,14 +347,14 @@ class Context(object):
 		# Stupid old shit not working
 		#self._log.debug('')
 		if self.entity_type=='Asset':
-			##import qshot.projectpaths.assetpath as asspth
+			##import qshot.projectpaths.assetpath_old as asspth
 			##paths = asspth.get_all(self.project, self.entity,
 			##                       flatten=True, qshot_gui_hack=True)
 	"""
 	def get_default_paths(self, what='master', steps=None):
 		#self._log.debug('')
 		if self.entity_type=='Asset':
-			import qshot.projectpaths.assetpath as asspth
+			import qshot.projectpaths.assetpath_old as asspth
 			paths = asspth.get_all(self.project, self.entity,
 			                       flatten=True, qshot_gui_hack=True)
 			if what=='master':

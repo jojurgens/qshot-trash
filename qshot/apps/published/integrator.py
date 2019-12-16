@@ -339,7 +339,7 @@ def create_maya_scene(filepath, context, ignore_file_exists_error=True):
 	If not, it will use the default Maya template file
 	(qshot/projectpaths/resources/asset_startfile.ma|mb).
 
-	Note: A similar, deprecated method exists in qshot.projectpaths.assetpath.MayaScene."""
+	Note: A similar, deprecated method exists in qshot.projectpaths.assetpath_old.MayaScene."""
 	_LOG.info("integrator.create_maya_scene('%s', %s)" % (filepath, context))
 
 	# Run folder creation no matter what, so that folders are created even if

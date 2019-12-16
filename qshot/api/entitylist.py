@@ -199,7 +199,7 @@ class AssetEntity(Entity, _TaskMixin, _ShotParentMixin):
 	@property
 	def path(self):
 		if not self._path:
-			import qshot.projectpaths.assetpath as asp
+			import qshot.projectpaths.assetpath_old as asp
 			project = self.project
 			self._path = asp.AssetPath(projectname = project['code'],
 			                           project_type = "project['project_type']",

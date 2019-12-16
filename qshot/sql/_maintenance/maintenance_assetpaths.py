@@ -1,7 +1,6 @@
 import qshot
 from qshot import Path, api
-import qshot.projectpaths.assetpath as ap
-import qshot.projectpaths.assetpath as asspath1
+import qshot.projectpaths.assetpath_old as assetpath_old
 import qshot.projectpaths.assetpath2 as asp
 import qshot.sql.events
 import qshot.sql.model as m
@@ -26,7 +25,7 @@ def __cleanup_assetpaths(projectname, assetnames=None, overwrite=True, commit=Tr
 			continue
 
 		# get template path
-		assetdir = ap.assetdir(projectname, ass)
+		assetdir = assetpath_old.assetdir(projectname, ass)
 
 		#dr = assetdir('sabeltann', 'langemann', 'rig', db=False)
 		default_root = assetdir
@@ -135,7 +134,6 @@ def __cleanup_assetpaths2(projectname, assets=None, commit=True, events=True):
 	return updates
 
 def cleanup_assetpaths__overwrite(projectname, assets=None, assetnames=None, commit=True, events=True):
-	import qshot.projectpaths.assetpath as asspath1
 	import qshot.projectpaths.assetpath2 as asp
 	reltv = asp.relative_path
 

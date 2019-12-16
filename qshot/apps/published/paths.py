@@ -65,7 +65,7 @@ def get_default_paths(entities, steps=None):
 	paths = []
 	for entity in entities:
 		if entity['entity_type']=='Asset':
-			import qshot.projectpaths.assetpath as asspth
+			import qshot.projectpaths.assetpath_old as asspth
 			entity_paths = asspth.get_all(entity['project'], entity, steps=steps,
 			                              flatten=True, qshot_gui_hack=True)
 
