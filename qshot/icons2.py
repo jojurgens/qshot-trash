@@ -7,7 +7,6 @@ import qshot as _qshot
 from qshot.lib.dicts import sdict as _sdict
 from qshot.lib.qpath import Path
 
-_QSHOT_ROOT = Path(_qshot_bootstrap.__file__)
 _ROOT = Path(_qshot_bootstrap.ICONS_DIR+'/')
 
 class Icon(Path):
@@ -119,7 +118,7 @@ film    = _Icons(ICONS + 'icons/film/')
 nuke    = _Icons(ICONS + 'nuke/')
 qvisten = _Icons(ICONS + 'icons/qvisten')
 stupid  = _Icons(ICONS + 'icons/stupid')
-gui_checkboxes = _Icons(_QSHOT_ROOT + r'\qshot\ui\icons_gui\checkBox')
+gui_checkboxes = _Icons(_qshot_bootstrap.PACKAGE_ROOT + r'\qshot\ui\icons_gui\checkBox')
 
 # ------------------------------------------------------------------------------
 
