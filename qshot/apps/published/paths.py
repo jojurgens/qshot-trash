@@ -46,7 +46,7 @@ def get_projectfiles2(entities, loadWhat, filters, multi_select):
 		f['entity'] = entities[f['asset_id']]
 		f['entity_type'] = 'ProjectFile'
 
-		# Oh look, a hack - faen3812
+		# fuck me, what a hack - faen3812
 		# set file_exists, file_created, etc for dev file
 		f['dev'] = api.publish.get_fucking_filedata(f['code'])
 
@@ -109,7 +109,7 @@ def get_default_paths(entities, steps=None):
 					entry = DefaultFile(entry)
 					paths.append(entry)
 
-		elif qshot.debug.QLOAD_SHOW_SHOTS:
+		elif qshot.debug.QLOAD_SHOW_SHOTS:# qshot.config.beta.qload_show_shots:
 			shot = qshot._entity_dict(entities[0])
 			animfile = 'N:/knerten4/footage/{seqname}/shots/{code}/anim/{code}_anim.ma'.format(**shot)
 			paths = [{'category': 'Master',

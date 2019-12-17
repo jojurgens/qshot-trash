@@ -4,26 +4,18 @@ import qshot
 import qshot.context
 from qshot import Path
 from constants import HOOKS
+import constants as c
 import lib
 
-MAYA, NUKE, RV, PYTHON, FAKE_MAYA = False, False, False, False, False
-if qshot.EXECUTABLE == 'maya':
-	MAYA = True
+if c.MAYA:
 	import pymel.all as p
 	import pymel.core as pc
 	import qshot.programs.maya.scene as scene
 elif qshot.EXECUTABLE == 'nuke':
-	NUKE = True
 	import nuke
-elif qshot.EXECUTABLE == 'rv':
-	RV = True
-else:
-	PYTHON = True
-	FAKE_MAYA = qshot.DEV
 
 import qshot.loggers2 as _loggers
-_LOGNAME = _loggers.getLogName(__file__)
-_LOG = _loggers.getLogger(_LOGNAME)
+_LOG = _loggers.getLogger(__name__)
 # C:\tank\polly\tank\install\apps\app_store\tk-multi-workfiles2\v0.7.21\hooks\scene_operation_tk-maya.py
 
 class IntegratorError(Exception):
@@ -44,7 +36,7 @@ class SceneOperation(object):
 	Integrator called to perform an operation with the
 	current scene (equivalent to hooks in Tank)
 	"""
-	_log = _loggers.getLogger(_LOGNAME+'.SceneOperation')
+	_log = _loggers.getLogger(__name__+'.SceneOperation')
 
 	def execute(self, operation, filepath, context=None, parent_action=None,
 	            file_version=None, read_only=False, **kwargs):
@@ -100,16 +92,23 @@ class SceneOperation(object):
 
 
 	def current_path(self, filepath, context):
-		if MAYA:
+		if c.MAYA:
 			return p.sceneName()
-		if NUKE:
+		if c.NUKE:
 			return nuke.root().name()
-		if RV:
+		if c.RV:
 			# not sure - maybe return current session file?
 			pass
-		if PYTHON:
+		if c.PYTHON:
 			return ''
 		raise NotImplementedError('current_path')
+	def is_valid_operation(self, operation):
+		if operation==HOOKS.open_file:
+			if c.MAYA_VERSION > 2018:
+				raise IntegratorError("This operation is disabled in Maya 2019."
+				                      " You can right click the file and select 'Copy File Path'"
+				                      " instead, then paste that in the Maya Open box")
+		return True
 
 	# the names for the following methods are pretty clunky (integrator_create_file etc)
 	# it's just to make it easier to search for them. They will be changed eventually
@@ -118,15 +117,15 @@ class SceneOperation(object):
 		if not filepath.exists():
 			raise IntegratorFileMissingError(_ERROR_MESSAGES['file_missing'] % filepath)
 
-		if PYTHON:
+		if c.PYTHON:
 			self._log.debug("# python: Path('%s').selectfile()" % filepath)
 			return filepath.selectfile()
 
-		if MAYA:
+		if c.MAYA:
 			self._log.debug("# maya: qshot.programs.maya.scene.openFile('%s')" % filepath)
 			return scene.openFile(filepath)
 
-		if NUKE:
+		if c.NUKE:
 			self._log.debug("# nuke: nuke.scriptOpen('%s')" % filepath)
 			return nuke.scriptOpen(filepath)
 		raise NotImplementedError('open_file')
@@ -150,7 +149,7 @@ class SceneOperation(object):
 		       % (filepath, filepath.stem))
 		if not options:
 			filepath = self.ma_mb_hack(filepath)
-		if MAYA:
+		if c.MAYA:
 			import pymel.core as pc
 			pc.importFile(str(filepath),
 			              namespace=filepath.stem,
@@ -224,12 +223,12 @@ class SceneOperation(object):
 		print ("pymel.core.createReference('%s', namespace='%s', ignoreVersion=True)"
 		       % (filepath, namespace))
 
-		if MAYA or FAKE_MAYA:
+		if c.MAYA or c.MOCK_MAYA:
 			pc.createReference(str(filepath),
 			                   ignoreVersion = True,
 			                   namespace=str(namespace))
 
-		if MAYA or FAKE_MAYA:
+		if c.MAYA or c.MOCK_MAYA:
 			if 0:
 				# Not creating Activities yet - need some magic (probably on context)
 				# to figure out the current seq, scene and shot
@@ -275,14 +274,14 @@ class SceneOperation(object):
 				            created_by_id  = qshot.LoggedInUser.id, # BUGFIX ALERT!
 				            data = data)
 				ac = Activity(**ARGS)
-				if MAYA:
+				if c.MAYA:
 					ac.add_to_session(commit=True)
 			return True
 		return False
 
 
 	def integrator_save_file(self, filepath, context):
-		if NUKE:
+		if c.NUKE:
 			self._log.debug("# nuke: nuke.scriptSave()")
 			return nuke.scriptSave()
 		raise NotImplementedError('save')
@@ -290,14 +289,14 @@ class SceneOperation(object):
 
 	def integrator_save_as(self, targetpath, context):
 		"""Save currently open file as target file"""
-		if MAYA:
+		if c.MAYA:
 			Path(targetpath).parent.mkdir()
 			p.renameFile(unicode(targetpath))
 			self._log.debug("p.renameFile('%s')" % targetpath)
 			p.saveFile()
 			self._log.debug("# p.saveFile()")
 			return True
-		elif PYTHON:
+		elif c.PYTHON:
 			# This has no effect in standalone Python.... though could probably
 			# implement that we COPY the source file instead of doing Save As
 			if qshot.DEV:
@@ -310,7 +309,7 @@ class SceneOperation(object):
 	def integrator_create_file(self, filepath, context):
 		# copy default ma or nk file, depending on extension
 		if filepath.ext in ('.ma','.mb'):
-			if NUKE or RV:
+			if c.NUKE or c.RV:
 				raise IntegratorError('`integrator_create_file` only works with Maya')
 
 			self._log.debug("# python/maya: create_maya_scene(filepath, context)")

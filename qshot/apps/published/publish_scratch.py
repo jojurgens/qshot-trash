@@ -7,12 +7,10 @@ import qshot.api._base as api_base
 import qshot.api.publish as api_publish
 import qshot.thumbnail as thumb
 from constants import HOOKS
-
-MAYA = 'maya' in sys.executable
+import constants as c
 
 import qshot.loggers2 as _loggers
-_LOGNAME = _loggers.getLogName(__file__)
-LOG = _loggers.getLogger(_LOGNAME)
+LOG = _loggers.getLogger(__name__)
 
 _DEFAULT_THUMBNAIL = {'thumbnail_date': '2016-04-26 17:12:24',
                       'thumbnail_fit': '16:9',
@@ -84,6 +82,11 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 
 	elif operation=='reload_app':
 		self._reload_app()
+	elif operation=='delete_files':
+		self._death_murder_kill(files=True)
+
+	elif operation=='delete_records':
+		self._death_murder_kill(records=True)
 
 	elif operation=='restore_defaults':
 		self.window.restoreDefaults()
@@ -112,7 +115,7 @@ def screenGrab(appi, entities):
 		                      "Please right click the project file and do that.")
 		return
 
-	if MAYA:
+	if c.MAYA:
 		import qshot.programs.maya.gui as mayagui
 
 	def onGrabbedImage(dlg, filepath):
@@ -122,13 +125,13 @@ def screenGrab(appi, entities):
 		dlg.show()
 
 	def onStartGrab():
-		if MAYA:
+		if c.MAYA:
 			mayagui.toggleWindows(True, True)
 		appi.window.hide()
 		QtGui.QApplication.processEvents()
 
 	def saveImage(entities, images):
-		if MAYA:
+		if c.MAYA:
 			mayagui.toggleWindows(False, True)
 		appi.window.show()
 		dlg.hide()

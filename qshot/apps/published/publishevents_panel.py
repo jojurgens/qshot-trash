@@ -102,7 +102,7 @@ import qshot.qt.spyder.icon_manager as ima
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	#__logname = 'qgui.menus.ViewContextMenu'
-	#__debug = qshot.loggers2.getLogger(__logname).debug
+	#__debug = qshot.loggers.getLogger(__logname).debug
 
 	def add_items(self):
 		self.makeAction('Open Snapshot Folder',

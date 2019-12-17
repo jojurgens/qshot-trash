@@ -9,26 +9,22 @@ import qshot
 from qshot import Path
 import qshot.core
 from qshot.qt import QtCore, QtGui, Qt
-import qshot.loggers2 as loggers
 import qshot.icons2 as qicons
 import integrator
 import lib
+import constants as c
+import qshot.loggers2 as loggers
 import publish_scratch
 from constants import HOOKS
 
-MAYA = 'maya' in sys.executable
-if MAYA:
-	FAKE_MAYA = False
+if c.MAYA:
 	import pymel.all as p
-else:
-	FAKE_MAYA = qshot.DEV
 
 FILE_NOT_REGISTERED = 'FILE_NOT_REGISTERED'
 SNAPSHOT_SAVE_FIRST = True
 ZIP_SUBPROCESS = True
-_LOGNAME = loggers.getLogName(__file__)
 
-if MAYA:
+if c.MAYA:
 	import pymel.all as p
 
 def _tooltip(command, text):
@@ -145,7 +141,7 @@ _ACTIONS = {
 
 class CommandManager(QtCore.QObject):
 	"""Not actually an action, but using Qt signals, so has to be QObject. This gonna be refactored"""
-	_log = loggers.getLogger(_LOGNAME+'.Manager')
+	_log = loggers.getLogger(__name__+'.Manager')
 	something_happened = QtCore.Signal(str, dict)
 
 	def __init__(self, widget, APPX):
@@ -199,7 +195,7 @@ class CommandManager(QtCore.QObject):
 			yield row
 
 	def _execute_command(self, operation, filepath, context):
-		self._log.debug(operation)
+		self._log.debug('_execute_command: %s, %s' % (operation, filepath))
 
 		if operation.startswith('register'):
 			result =  self.register_file(filepath, context, operation)
@@ -216,7 +212,7 @@ class CommandManager(QtCore.QObject):
 		# sensible callback system. Just hack it for now...
 		if operation==HOOKS.save_as:
 			sourcepath = 'PYTHON BOOBS'
-			if MAYA:
+			if c.MAYA:
 				sourcepath = p.sceneName()
 
 			# Fixme: Should have a better, standardised way of telling if a file
@@ -236,7 +232,7 @@ class CommandManager(QtCore.QObject):
 		# CommandManager.something_happened.emit; dont use result from execute method
 		#if result is False:
 		if result:
-			if qshot.DEV and not MAYA and operation==HOOKS.open_file:
+			if c.MOCK_MAYA and not c.MAYA and operation==HOOKS.open_file:
 				# CURRENT_FILE is a hack used while debugging, to pretend that
 				# selected file is loaded in Maya
 				import __main__
@@ -297,16 +293,17 @@ class CommandManager(QtCore.QObject):
 	# Same code exists on App, AppCommands, CommandManager
 
 	def _execute_integrator_command(self, operation, filepath=''):
-		args =  {'filepath': filepath or self.app.context.filepath, # APP OK 2018-10-27
+		args =  {'filepath': filepath or self.app.context.filepath,
 		         'context': self.app.context}
 		return
 
 class Command(QtCore.QObject):
 	"""Not actually an action, but uses Qt signals, so it has to be a
 	QObject instance. This gonna be refactored"""
-	_log = loggers.getLogger(_LOGNAME+'.Command')
+	_log = loggers.getLogger(__name__+'.Command')
 
 	def __init__(self, widget, manager, APPX, integrator, operation='', **kwargs):
+		self._log.debug('')
 		if not widget:
 			raise Exception('no parent')
 		super(Command, self).__init__(widget)
@@ -336,7 +333,7 @@ class Command(QtCore.QObject):
 
 
 class OpenCommand(Command):
-	_log = loggers.getLogger(_LOGNAME+'.OpenCommand')
+	_log = loggers.getLogger(__name__+'.OpenCommand')
 
 	def execute(self, path, context, errors='interactive'):
 		self._log.info('%s %s' % (path, context))
@@ -377,7 +374,7 @@ class OpenCommand(Command):
 
 
 class CreateCommand(Command):
-	_log = loggers.getLogger(_LOGNAME+'.CreateCommand')
+	_log = loggers.getLogger(__name__+'.CreateCommand')
 	shit_created = QtCore.Signal(str, object) # filepath, context
 
 	def execute(self, filepath, context):
@@ -395,7 +392,7 @@ class CreateCommand(Command):
 
 
 class _SnapShot_Register_base(Command):
-	_log = loggers.getLogger(_LOGNAME+'._SnapShot_Register_base')
+	_log = loggers.getLogger(__name__+'._SnapShot_Register_base')
 	_screengrabWindowTitle = ''
 
 	def logEntry(self, operation, **args):
@@ -415,8 +412,8 @@ class _SnapShot_Register_base(Command):
 			# fixme: message is set elsewhere when doing Save As, but have to set it here for this. Fix later
 			return self._do_it(message or 'Register existing file', '')
 
-		elif MAYA and Path(p.sceneName()).equal(filepath) and show_thumbnail_dialog:
-			self.__log.debug('Show save prompt')
+		elif c.MAYA and Path(p.sceneName()).equal(filepath) and show_thumbnail_dialog:
+			self._log.debug('Show save prompt')
 			import qshot.programs.maya.scene.scene as scene
 			scene.savePrompt(ignoreEmptyScene=True)
 
@@ -466,7 +463,7 @@ class _SnapShot_Register_base(Command):
 			else:
 				dlg = self.appx.registry.things['screenGrabDialog'][-1]
 
-			if MAYA:
+			if c.MAYA:
 				if self.SCREENGRAB:
 					# We need a little bit of time to hide the main gui, so run the remaining
 					# with a QTimer that waits a tenth of a second before doing anything
@@ -545,7 +542,7 @@ class _SnapShot_Register_base(Command):
 
 
 class RegisterCommand(_SnapShot_Register_base):
-	_log = loggers.getLogger(_LOGNAME+'.RegisterCommand')
+	_log = loggers.getLogger(__name__+'.RegisterCommand')
 	_screengrabWindowTitle = 'Register File'
 
 	def execute(self, filepath, context, operation,
@@ -585,7 +582,7 @@ class RegisterCommand(_SnapShot_Register_base):
 		                                       'filepath': self.filepath})
 
 class SnapShotCommand(_SnapShot_Register_base):
-	__log = loggers.getLogger(_LOGNAME+'.SnapShotCommand')
+	_log = loggers.getLogger(__name__+'.SnapShotCommand')
 	_screengrabWindowTitle = 'Save Snapshot'
 
 	def execute(self, filepath, context):
@@ -621,7 +618,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 		                                       'filepath': self.context.filepath})
 		QtGui.QApplication.processEvents()
 
-		if save_file and MAYA:
+		if save_file and c.MAYA:
 			p.mel.eval('file -save')
 
 		scene = self.filepath = Path(self.context.filepath)
@@ -710,7 +707,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 
 
 class SaveAsCommand(Command):
-	_log = loggers.getLogger(_LOGNAME+'.SaveAsCommand')
+	_log = loggers.getLogger(__name__+'.SaveAsCommand')
 
 	def execute(self, filepath, context):
 		filepath = Path(filepath)
@@ -735,14 +732,14 @@ class SaveAsCommand(Command):
 
 
 class ImportCommand(Command):
-	_log = loggers.getLogger(_LOGNAME+'.ImportCommand')
+	_log = loggers.getLogger(__name__+'.ImportCommand')
 
 class ReferenceCommand(Command):
-	_log = loggers.getLogger(_LOGNAME+'.ReferenceCommand')
+	_log = loggers.getLogger(__name__+'.ReferenceCommand')
 
 
 class RemoveReferenceCommand(Command):
-	_log = loggers.getLogger(_LOGNAME+'.ReferenceCommand')
+	_log = loggers.getLogger(__name__+'.ReferenceCommand')
 
 	def execute(self, filepath, context):
 		self._log.info('%s - %s' % (filepath, context))
@@ -756,7 +753,7 @@ class RemoveReferenceCommand(Command):
 
 
 class LaunchFile(Command):
-	_log = loggers.getLogger(_LOGNAME+'.LaunchFile')
+	_log = loggers.getLogger(__name__+'.LaunchFile')
 
 	def execute(self, filepath, context):
 		self._log.info('%s - %s' % (filepath, context))
@@ -774,7 +771,7 @@ def enabled_actions(projectfile, context):
 	current_referenced = lib.is_referenced_in_hostapp(projectfile)
 
 	if not projectfile['id'] and projectfile['dev']['exists']:
-		if not MAYA or current_selected:
+		if not c.MAYA or current_selected:
 			enabled.extend('register')
 
 	if projectfile['dev']['exists']:
@@ -790,7 +787,7 @@ def enabled_actions(projectfile, context):
 				# Current file is referenced
 				enabled.extend(['integrator_unreference_file',
 						        HOOKS.remove_reference])
-			if MAYA or FAKE_MAYA:
+			if c.MAYA or c.MOCK_MAYA:
 				if projectfile['dev']['exists']:
 					#HOOKS.reference_file,
 					enabled.extend([HOOKS.reference_workfile,
@@ -802,7 +799,7 @@ def enabled_actions(projectfile, context):
 
 	elif projectfile['pub']['exists']:
 		enabled.append(HOOKS.create_thumbnail)
-		if MAYA or FAKE_MAYA:
+		if c.MAYA or c.MOCK_MAYA:
 			enabled.extend([HOOKS.import_file,
 			                HOOKS.reference_file,
 			                'integrator_reference_default-FUCKNO',
@@ -811,7 +808,7 @@ def enabled_actions(projectfile, context):
 			                HOOKS.save_as])
 			enabled.append(HOOKS.create_file)
 
-	if  qshot.DEV or (MAYA and p.sceneName() != context.filepath):
+	if  c.MOCK_MAYA or (c.MAYA and p.sceneName() != context.filepath):
 		enabled.append(HOOKS.save_as)
 
 	default_paths = paths.get_default_paths([context.entity])

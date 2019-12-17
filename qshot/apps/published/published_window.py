@@ -76,12 +76,11 @@ import actions
 from constants import HOOKS
 
 import qshot.loggers2 as loggers
-_LOGNAME = loggers.getLogName(__file__)
 
 SHOW_SUBTABS = True
 
 class PublishedWindow(qshot.qt.window.MainWindow):
-	_log = loggers.getLogger(_LOGNAME+'.PublishedWindow')
+	_log = loggers.getLogger(__name__+'.PublishedWindow')
 	requestUpdate = QtCore.Signal(str, dict)
 
 	def __init__(self, parent, project=None):
@@ -191,7 +190,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		# set toolbar orientation to saved or default (on the left, icons only)
 		##orientation = QtCore.QSettings(*self._app_id_refactor)\
 		##    .value('mainWindow_toolBar_orientation')
-		orientation = 1
+		orientation = 2
 		if not orientation:
 			orientation = 2 # default vertical
 		if orientation==2:
@@ -257,6 +256,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.fileList.clear()
 
 	def setContext(self, what, **kwargs):
+		"""All context changing and filelist loading happens starts here"""
 		if what=='assetListSelectionChanged':
 			entities = kwargs['entities']
 			if entities:

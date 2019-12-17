@@ -1,19 +1,25 @@
 import qshot
 import qshot.thumbnail
+import qshot.loggers2
+LOG = qshot.loggers2.getLogger(__name__)
 
 def maya_screengrab(step='', **kwargs):
 	# If this is an animation scene, we may be able to figure out which camera
 	# to use for snapshot
 	#try:
+	LOG.nag('imports')
 	import qshot.programs.maya.commands as qcm
 	import qshot.programs.maya.capture as capture
 	import pymel.all as p
+	LOG.nag('imports done')
 	camera = ''
 	shots = qcm.getCurrentShots()
+	LOG.nag('%i shots' % len(shots))
 	if shots:
 		camera = shots[0].currentCamera
 		if camera:
 			camera = camera.get().name()
+			LOG.nag('camera: %s' % camera)
 
 	if not step:
 		sceneName = p.sceneName().lower()
@@ -22,7 +28,9 @@ def maya_screengrab(step='', **kwargs):
 				step = 'model'
 			elif 'rig' in sceneName:#hack (of course)
 				step = 'rig'
+			LOG.nag('step: %s' % step)
 
+	LOG.nag('Start capture (%s)' % capture)
 	snop = capture.snap(camera = camera,
 	                    compression = 'jpg',
 	                    off_screen = True,
@@ -41,6 +49,7 @@ def maya_screengrab(step='', **kwargs):
 	                                        'joints': step=='rig'},
 	                    viewport2_options = None,
 	                    **kwargs)
+	LOG.debug('Capture done (%s)' % snop)
 	return snop
 
 def desktop_screengrab(*x, **xx):

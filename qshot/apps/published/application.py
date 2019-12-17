@@ -60,8 +60,8 @@ class PublishApp(qshot.core.application.Application):
 
 	def _install_commands(self, command_manager=None, qt_parent=None):
 		self._log.debug('')
-		# Delay adding commands until we have the gui, since CommandManager is
-		# a QObject instance. This needs to be fixed so that it works when running
+		# Delay adding commands until we have the gui, since CommandManager is a
+		# QObjet instance.This needs to be fixed so that it works when running without gui as well
 		if not self.window and not qt_parent:
 			return
 
@@ -211,7 +211,7 @@ class PublishApp(qshot.core.application.Application):
 		message = ("Are you sure you want to register the file%s."
 		           "\n\nThe pipeline step will be set to '%s' (select a"
 		           " different step in the main file list first to change this)"
-		           ) % (filestr.replace('\\','/'), self.app.context.step) # APP OK 2018-10-27
+		           ) % (filestr.replace('\\','/'), self.app.context.step)
 		reply = self.app.gui.show_question(message, 'Register Custom File')
 		result = []
 		if reply:

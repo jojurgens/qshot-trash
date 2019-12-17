@@ -20,3 +20,22 @@ class HOOKS:
 class BUGFIX:
 	pass_context_to_integrator = 'pass_context_to_integrator'
 	pass_filepath_to_integrator= 'pass_filepath_to_integrator'
+
+
+import qshot as _qshot	
+MAYA, NUKE, RV, PYTHON, FAKE_MAYA = False, False, False, False, False
+_FAKE_MAYA = _qshot.DEV
+MAYA_VERSION = None
+
+if _qshot.EXECUTABLE == 'maya':
+	MAYA = True
+	import pymel.core as pc
+	MAYA_VERSION = pc.mel.getApplicationVersionAsFloat()
+elif _qshot.EXECUTABLE == 'nuke':
+	NUKE = True
+elif _qshot.EXECUTABLE == 'rv':
+	RV = True
+else:
+	PYTHON = True
+	MAYA_VERSION = 2019
+MOCK_MAYA = PYTHON and _qshot.DEV

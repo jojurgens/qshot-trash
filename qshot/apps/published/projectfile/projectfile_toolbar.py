@@ -11,7 +11,7 @@ class ToolBar(ToolBar):
 	page_type = 'Config'
 	filters_changed = QtCore.Signal(dict)
 
-	__debug = getLogger(_LOGNAME+'.ToolBar').debug
+	_debug = getLogger(_LOGNAME+'.ToolBar').debug
 
 	def _addToolBarItems(self):
 		lay = self.mainLayout

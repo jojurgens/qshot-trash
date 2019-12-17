@@ -32,12 +32,16 @@ def _do_it(integrator, context, instance):
 ##			else:
 ##				entry[k] = v
 
+	LOG.debug('start screengrab (%s)' % qshot.apps.snapshot.screengrab)
 	image = screengrab()
+	LOG.debug('end screengrab: %s' % image)
+
 	message = 'Publish'
 	try:
 		import qpublish.qpublish as qpublish
 		if qpublish.USER_MESSAGE:
 			message = u'Publish: %s' % qpublish.USER_MESSAGE
+		LOG.debug('imported qpublish from %s' % qpublish)
 	except Exception as err:
 		LOG.error(repr(err))
 
@@ -59,6 +63,7 @@ def _do_it(integrator, context, instance):
 	            screengrab_tempfile = image,
 	            metadata = metadata
 	            )
+	LOG.debug('Start snapshot (%s)' % snap)
 	snapper = snap.SnapShot(**ARGS)
 	#snapper.dialog = None
 	#snapper.create_snapshot('Publish', message)

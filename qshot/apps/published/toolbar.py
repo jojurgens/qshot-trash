@@ -10,8 +10,7 @@ import qshot.gui.misc
 import qshot.lib.debug
 from actions import _ACTIONS, _tooltip
 from constants import HOOKS
-
-MAYA = 'maya' in sys.executable.lower() or qshot.DEV
+import constants as c
 
 
 class ToolBar(QtGui.QToolBar):
@@ -60,7 +59,7 @@ class ToolBar(QtGui.QToolBar):
 						                 callback = lambda x, op=op: emit(op),
 						                 **_ACTIONS[op])
 
-		if not MAYA:
+		if not c.MAYA:
 			actions[HOOKS.register_existing_file] = \
 				qth.makeAction(self,
 						       callback=lambda: emit(HOOKS.register_existing_file),
