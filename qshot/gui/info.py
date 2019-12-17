@@ -464,7 +464,7 @@ class StatusBarInfo(object):
 		return text
 
 	def versionText(self):
-		import qshot.lib.qpath.pathstr as pathstr
+		from qshot.lib.qpath import pathstr
 		if not self.entities:
 			return ''
 		count_all = len(self.entities)

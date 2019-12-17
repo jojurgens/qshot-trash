@@ -1,7 +1,7 @@
 #!wing
-#!version=6.0
+#!version=7.0
 ##################################################################
-# Wing IDE project file                                          #
+# Wing project file                                              #
 ##################################################################
 [project attributes]
 console.toolbox = [{'autosave': False,
@@ -4133,7 +4133,15 @@ proj.directory-list = [{'dirloc': loc('sm'),
 proj.file-list = [loc('../qshot_main.pyw'),
                   loc('../_qshot_bootstrap.py')]
 proj.file-type = 'shared'
-proj.launch-config = {loc('../../../Users/Jo/Desktop/flask-sqlacodegen/sqlacodegen/main.py'): ('p'\
+proj.launch-config = {loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/arnold/assprobe/move_to_cloud.py'): ('p'\
+        'roject',
+        (u'219291',
+         '')),
+                      loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/arnold/assprobe/move_to_hq.py'): ('p'\
+        'roject',
+        (u'220806',
+         '')),
+                      loc('../../../Users/Jo/Desktop/flask-sqlacodegen/sqlacodegen/main.py'): ('p'\
         'roject',
         (u'mysql://root:a@localhost:3306/pfx_dw',
          '')),
@@ -4196,14 +4204,6 @@ proj.launch-config = {loc('../../../Users/Jo/Desktop/flask-sqlacodegen/sqlacodeg
          '')),
                       loc('../web/django/manage.py'): ('project',
         (u'runserver',
-         '')),
-                      loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/arnold/assprobe/move_to_cloud.py'): ('p'\
-        'roject',
-        (u'219291',
-         '')),
-                      loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/arnold/assprobe/move_to_hq.py'): ('p'\
-        'roject',
-        (u'220806',
          '')),
                       loc('file:s:/pipeline/qscripts/studio/studio-dev/studio/environment/environment.py'): ('p'\
         'roject',
