@@ -1,6 +1,6 @@
 import sys
 import __main__
-from qshot import Path
+from qpath import Path
 
 def is_loaded_in_hostapp(projectfile):
 	if 'maya' in sys.executable.lower():

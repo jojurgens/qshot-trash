@@ -26,7 +26,7 @@ else:
 from qshot.core.application import Application as _Appl
 import qshot.core.gui
 from qshot.apps.published import __version__
-from qshot import Path
+from qpath import Path
 import qshot.loggers2 as loggers
 import qshot.lib.helpers as h
 from constants import HOOKS, BUGFIX

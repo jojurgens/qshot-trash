@@ -3,7 +3,7 @@ import datetime as dt
 import qshot
 import qshot.api as api
 from qshot import constants as c
-from qshot import Path
+from qpath import Path
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 from qshot.config.tasks.step import STEPS3

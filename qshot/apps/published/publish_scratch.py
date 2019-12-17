@@ -1,6 +1,6 @@
 import sys
 from copy import deepcopy
-from qshot import Path, STORAGE
+from qpath import Path, STORAGE
 from qshot.qt import QtGui,QtCore,Qt
 
 import qshot.api._base as api_base

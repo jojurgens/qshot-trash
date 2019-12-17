@@ -3,7 +3,7 @@ import sys, os
 import warnings
 
 import qshot
-from qshot import Path
+from qpath import Path
 import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth

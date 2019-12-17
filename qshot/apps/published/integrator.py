@@ -2,7 +2,7 @@ import os
 import fnmatch
 import qshot
 import qshot.context
-from qshot import Path
+from qpath import Path
 from constants import HOOKS
 import constants as c
 import lib

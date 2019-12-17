@@ -1,6 +1,6 @@
 import sys
 from qshot.qt import QtGui, QtCore, Qt
-from qshot import Path
+from qpath import Path
 import qshot.qt.qthelpers as qth
 import qshot.gui.menus
 import qshot.icons2 as qicons

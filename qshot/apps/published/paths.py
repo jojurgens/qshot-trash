@@ -1,6 +1,6 @@
 import qshot
 from qshot import constants as c
-from qshot import Path
+from qpath import Path
 import qshot.api as api
 from qshot.sql.model import ProjectFile as Prf
 from qshot.sql.model import Asset

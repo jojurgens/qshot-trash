@@ -6,7 +6,7 @@ import datetime as dt
 import warnings
 
 import qshot
-from qshot import Path
+from qpath import Path
 import qshot.core
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons

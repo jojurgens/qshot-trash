@@ -13,7 +13,7 @@ if __name__=='__main__':
 
 
 import qshot
-from qshot import Path, api
+from qpath import Path, api
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 from qshot.loggers2 import getLogger, getLogName
