@@ -5,21 +5,22 @@ GLOBAL_GRID_OPTIONS = {
     'local_cache': False,
     'hello': 390291
 }
-import columns
-import config
-import controller
-import data
-import delegates
-import gridCombo
-import grouping
-import menus
-import methods
-import model
-import store2 as store
-import toolbar
-import view
-import view_manager
-import formatters
+from . import columns
+from . import config
+from . import controller
+from . import data
+from . import delegates
+from . import gridCombo
+from . import grouping
+from . import menus
+from . import methods
+from . import model
+from . import store2 as store
+from . import toolbar
+from . import view
+from . import view_manager
+from . import formatters
+from . import preferences
 
 ##def _assert_no_dupe_names():
 ##	all_items = []
@@ -40,19 +41,20 @@ import formatters
 ##_assert_no_dupe_names()
 ##del _assert_no_dupe_names
 
-from columns import *
-from controller import *
-from data import *
-from gridCombo import *
-from grouping import *
-from menus import *
-from methods import *
-from model import *
-from store2 import *
-from toolbar import *
-from view import *
-from view_manager import *
-from delegates.htmlbox_delegate import *
-from delegates.delegates import *
-from delegates.delegates_base import *
-from delegates.delegates_filmstrip import *
+from .columns import *
+from .controller import *
+from .data import *
+from .gridCombo import *
+from .grouping import *
+from .menus import *
+from .methods import *
+from .model import *
+from .store2 import *
+from .toolbar import *
+from .view import *
+from .view_manager import *
+from .preferences import *
+from .delegates.htmlbox_delegate import *
+from .delegates.delegates import *
+from .delegates.delegates_base import *
+from .delegates.delegates_filmstrip import *
