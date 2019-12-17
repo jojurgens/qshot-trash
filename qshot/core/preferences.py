@@ -139,11 +139,15 @@ class Preferences(object):
 		[data.pop(k) for k in data.keys() if k.startswith('_')] # Remove stuff on this class that are NOT actually prefs
 
 		children = {}
-		for item in self._app.registry.connected_list: # Loop through all widgets that are known to app and call the relevant save prefs methods on those that have any
+		for item in self._app.registry.connected_list:
+			# Loop through all widgets that are known to app and call the relevant
+			# save prefs methods on those that have any.
 			if any([hasattr(item, x) for x in ('getPreferences','currentState')]):
-				qshot.RAISE_HELL('getPreferences') # Really stupid method naming, to make locating things in the code easier. Will rename it all at some point
+				qshot.RAISE_HELL('getPreferences')
+			# Really stupid method naming, to make locating things in the code
+			# easier. Will rename it all at some point:
 			if any([hasattr(item, x) for x in ('mainPageGetPreferences',
-			                                   #'getPreferences_grid',
+			                                   'getPreferences_grid',
 			                                   'appPrefs_sidebarGetState',
 			                                   'statefulWidgetState',
 			                                   'thisFuckingPrefsSavingRefactor')]):
@@ -160,6 +164,9 @@ class Preferences(object):
 						continue
 					prefs = item.appPrefs_sidebarGetState()
 				elif hasattr(item, 'getPreferences_grid'):
+					from qshot.qgrid2 import Controller, GridPreferences
+					Controller.getPreferences_grid  # navigation helper
+					GridPreferences.update  # navigation helper
 					prefs = item.getPreferences_grid()
 				elif hasattr(item, 'mainPageGetPreferences'):
 					prefs = item.mainPageGetPreferences()
@@ -219,9 +226,9 @@ class Preferences(object):
 		else:
 			name = item.objectName
 		if not name:
-			raise RuntimeError('name is empty')
+			raise RuntimeError('objectName not set')
 		if not isinstance(name, basestring):
-			raise TypeError('objectName')
+			raise TypeError('objectName must be string')
 		return name
 
 	def __save_sidebars(self, echo=False): # not used, I think
