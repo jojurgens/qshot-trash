@@ -1,5 +1,4 @@
 from qshot.qt import QtGui,QtCore,Qt
-import qshot.api as api
 import qshot.gui.pages.entity_page
 import projectfile_scratch as scratch
 from qshot.config import default_projects
@@ -18,8 +17,7 @@ _LOGNAME = _loggers.getLogName(__file__)
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'PublishFile'
-	_log = _loggers.getLogger(_LOGNAME+'.Page')
-
+	_log = _loggers.getLogger(__name__+'.Page')
 	_config_overrides = {
 	    'classes': {
 	        'GridContextMenuX': projectfile_menu.ViewContextMenu,

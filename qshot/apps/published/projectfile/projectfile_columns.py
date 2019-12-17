@@ -6,8 +6,7 @@ import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.delegates as qgrid_delegates
 import projectfile_cell
 
-from qshot.loggers2 import getLogger, getLogName
-_LOGNAME = getLogName(__file__)
+import qshot.loggers2 as loggers
 
 
 class PublishFileSummaryColumn(qgrid_columns.Column):
@@ -55,10 +54,10 @@ _SETTERS = {'toolTipSetter2019': toolTipSetter2019}
 
 class __UIP_PKPOKUHI(qgrid_columns.ColumnConfig):
 	# Long story, don't ask
-	__debug = getLogger(_LOGNAME + '.ColumnConfig').debug
+	_log = loggers.getLogger(__name__ + '.ColumnConfig')
 
 	def __init__(self, project, gridConfig):
-		self.__debug('')
+		self._log.debug('')
 		self.gridConfig = gridConfig
 		self._columnConfigSource = self.getConfig()
 		colWidths = self.getColumnWidths()

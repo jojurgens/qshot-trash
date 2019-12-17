@@ -1,8 +1,8 @@
 from qshot.entities.shot.page.shot_toolbar import *
 import qshot.qt.qtwidgets as qtw
 import qshot.lib.debug
+import qshot.loggers2 as loggers
 import qshot.gui.misc
-_LOGNAME = getLogName(__file__)
 
 class ToolBar(ToolBar):
 	"""This is NOT the main toolbar that has the Create, Open, Reference etc
@@ -11,13 +11,13 @@ class ToolBar(ToolBar):
 	page_type = 'Config'
 	filters_changed = QtCore.Signal(dict)
 
-	_debug = getLogger(_LOGNAME+'.ToolBar').debug
+	_debug = loggers.getLogger(__name__+'.ToolBar').debug
 
 	def _addToolBarItems(self):
 		lay = self.mainLayout
 		lay.setContentsMargins(0,0,0,0)
-##		if 'qshit-dev' in __file__:
-##			self.searchLine = FunkyLineEdit(self)
+##		if qshot.DEV:
+##			self.searchLine = ClearableLineEdit(self)
 ##			self.searchLine.setDelay(0.1)
 ##			self.searchLine.setPlaceholderText('')
 ##			self.searchLine.setMaximumWidth(220)

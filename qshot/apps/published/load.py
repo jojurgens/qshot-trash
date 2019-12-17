@@ -7,14 +7,15 @@ from qpath import Path
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 from qshot.config.tasks.step import STEPS3
+import qshot.apps.published as qload
 import qshot.apps.published.lib as lib
 import qshot.apps.published.paths as paths
 import qshot.sql.model as m
+import __init__ as qload
 from publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL
 
 import qshot.loggers2 as _loggers
 LOG = _loggers.getLogger(__name__)
-
 
 def load_filelist(self, entities, loadWhat, filters):
 	"""Goddamn hack"""
@@ -42,7 +43,8 @@ def load_filelist(self, entities, loadWhat, filters):
 		if base_path not in db_files_by_entity.get(f['entity']['id'], {}):
 			f['link_code'] = f['entity']['code']
 			f['assetname'] = f['entity']['code']
-			if qshot.config.beta.qload_show_shots:
+			if qload.SHOW_SHOTS:
+				qshot.config.beta.qload_show_shots
 				f['link_type'] = f['entity']['entity_type']
 			else:
 				f['link_type'] = 'Asset'
@@ -322,20 +324,19 @@ if 1:
 		if not assets_sorted:
 			return []
 
-		if qshot.config.beta.qload_show_shots and qshot.USERNAME in ('jo','joju'):
+		if qshot.config.beta.qload_show_shots and qshot.USERNAME in ('jo','joju'): # qload.SHOW_SHOTS
 			load_seqlist(projectname, widget, self)
 
 
-##		if qshot.USERNAME in ('jo','joju'):
-##			for k in ('Favorites', 'Recent', 'References'):
-##				assetItem = QtGui.QTreeWidgetItem(widget)
-##				assetItem.setIcon(0, {'Favorites': qicons.icons.heart.QIcon,
-##				                      'Recent': qicons.icons.history.QIcon,
-##				                      'References': qicons.qshot.maya3_reference.QIcon}[k])
-##				widget.setFirstItemColumnSpanned(assetItem, True)
-##				assetItem.setData(0, Qt.DisplayRole, k)
-##				assetItem.setData(1, Qt.DisplayRole, k)
-##				# that stupid item data hack keeps getting stupider, oh my
+		if qshot.USERNAME in ('jo','joju') and qload.SHOW_EXTRA_STUFF:
+			for k in ('Favorites', 'Recent', 'References'):
+				assetItem = QtGui.QTreeWidgetItem(widget)
+				assetItem.setIcon(0, {'Favorites': qicons.icons.heart.QIcon,
+				                      'Recent': qicons.icons.history.QIcon,
+				                      'References': qicons.qshot.maya3_reference.QIcon}[k])
+				widget.setFirstItemColumnSpanned(assetItem, True)
+				assetItem.setData(0, Qt.DisplayRole, k)
+				assetItem.setData(1, Qt.DisplayRole, k)
 ##				#self.lazyAssModelHack[('Asset','HACK',k)] = k
 
 		for asstype in sorted(assets_sorted.keys()):

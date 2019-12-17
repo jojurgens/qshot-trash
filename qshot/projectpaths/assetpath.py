@@ -302,11 +302,17 @@ class AssetPath(_AssetPathBase):
 	def fur(self):
 		return AssetStepDir(**self._get_data('fur'))
 	@property
+	def groom(self):
+		return AssetStepDir(**self._get_data('groom'))
+	@property
 	def hair(self):
 		return AssetLook(**self._get_data('hair'))
 	@property
 	def cloth(self):
 		return AssetStepDir(**self._get_data('cloth'))
+	@property
+	def drape(self):
+		return AssetStepDir(**self._get_data('drape'))
 	@property
 	def shading(self):
 		return AssetLook(**self._get_data('shading'))
@@ -650,7 +656,7 @@ def assetdir(project, asset, step='', db=True):
 def get_all(project, asset, steps=None, flatten=True, qshot_gui_hack=False):
 	# Very hacky.
 	#``flatten`` arg will be removed; page.load() is using it
-	import qshot.api.publish
+
 	if not steps:
 		steps = map(str, get_steps('Asset', project['code']))
 

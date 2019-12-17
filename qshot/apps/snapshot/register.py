@@ -6,7 +6,8 @@ import warnings
 import qshot
 import json
 
-from qshot import Path, sdict
+from qpath import Path
+from qshot import sdict
 import qshot.api._base as api_base
 import qshot.projectpaths.resolve_path2 as res
 from qshot.thumbnail import DEFAULT_THUMBNAILS, DEFAULT_THUMBNAIL_FILES

@@ -15,9 +15,6 @@ class DefaultFile(qshot.sdict):
 		self.is_file = True
 		self.is_dir = False
 
-class CockSucker(qshot.sdict): # so rude
-	pass
-
 def get_projectfiles2(entities, loadWhat, filters, multi_select):
 	""" Get all database records for projectfiles linked to given assets"""
 	filters = filters or {}
@@ -56,7 +53,7 @@ def get_projectfiles2(entities, loadWhat, filters, multi_select):
 
 		# HACK HACK HACK @faen3812
 		# This shit is done on default (none existing) paths as well
-	return map(CockSucker, all_files)
+	return map(qshot.sdict, all_files)
 
 
 
@@ -109,7 +106,7 @@ def get_default_paths(entities, steps=None):
 					entry = DefaultFile(entry)
 					paths.append(entry)
 
-		elif qshot.debug.QLOAD_SHOW_SHOTS:# qshot.config.beta.qload_show_shots:
+		elif qshot.QLOAD_SHOTS: # qshot.debug.QLOAD_SHOW_SHOTS
 			shot = qshot._entity_dict(entities[0])
 			animfile = 'N:/knerten4/footage/{seqname}/shots/{code}/anim/{code}_anim.ma'.format(**shot)
 			paths = [{'category': 'Master',

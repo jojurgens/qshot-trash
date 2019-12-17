@@ -8,8 +8,7 @@ import qshot.apps.published.lib as lib
 import qshot.apps.published.paths as paths
 
 import qshot.loggers2 as _loggers
-_LOGNAME = _loggers.getLogName(__file__)
-LOG = _loggers.getLogger(_LOGNAME)
+LOG = _loggers.getLogger(__name__)
 
 
 

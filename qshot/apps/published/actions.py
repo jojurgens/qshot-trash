@@ -24,9 +24,6 @@ FILE_NOT_REGISTERED = 'FILE_NOT_REGISTERED'
 SNAPSHOT_SAVE_FIRST = True
 ZIP_SUBPROCESS = True
 
-if c.MAYA:
-	import pymel.all as p
-
 def _tooltip(command, text):
 	if qshot.DEV:
 		return '<b>%s</b><br>%s <font color=grey># 83471</font>' % (command, text)
@@ -243,7 +240,6 @@ class CommandManager(QtCore.QObject):
 		elif result is None:
 			raise ValueError('%s execute method returned None' % self._commands[operation])
 
-
 	def integrator_open_file(self, filepath, context):
 		OpenCommand.execute # navigation helper
 		self._log.nag(filepath)
@@ -331,13 +327,13 @@ class Command(QtCore.QObject):
 		return self.result
 
 
-
 class OpenCommand(Command):
 	_log = loggers.getLogger(__name__+'.OpenCommand')
 
 	def execute(self, path, context, errors='interactive'):
 		self._log.info('%s %s' % (path, context))
 		if Path(path).exists():
+
 			self._integrator.execute(self._operation, path, context)
 			return True
 		else:
@@ -365,12 +361,12 @@ class OpenCommand(Command):
 				                           QtGui.QMessageBox.Yes)
 		return reply==QtGui.QMessageBox.Yes
 
-
 	def on_shit_created(self, filepath, context, command):
 		# bump the signal upstairs
 		self._log.debug('%s %s %s' % (path, context, command))
 		super(OpenCommand, self).on_shit_created(filepath, context, command)
 		self.execute(path, context, 'strict')
+
 
 
 class CreateCommand(Command):

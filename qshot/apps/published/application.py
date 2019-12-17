@@ -33,12 +33,11 @@ from constants import HOOKS, BUGFIX
 import actions
 import publish_scratch
 
-_LOGNAME = loggers.getLogName(__file__)
 MAYA = 'maya' in sys.executable
 
 class PublishApp(qshot.core.application.Application):
 	id_2018 = ['QLoad', __version__]
-	_log = loggers.getLogger(_LOGNAME+'.APP')
+	_log = loggers.getLogger(__name__+'.APP')
 	__restarts__= 0
 	__name__ = 'QLoad'
 

@@ -119,6 +119,8 @@ class ToolBar(QtGui.QToolBar):
 
 			self.wingButton = qshot.lib.debug.build_wing_button(self)
 			self.addWidget(self.wingButton)
+			self.logButton = qshot.lib.debug.build_logwindow_button(self)
+			self.addWidget(self.logButton)
 
 			self.logButton = qshot.lib.debug.build_logwindow_button(self)
 			self.addWidget(self.logButton)

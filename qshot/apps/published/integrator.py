@@ -74,8 +74,10 @@ class SceneOperation(object):
 		                                         state, otherwise False
 		                        all others     - None
 		"""
-		self._log.info("execute('{operation}', '{filepath}', {context})".format(**locals()))
 		# /tank
+		self._log.info("execute('{operation}', '{filepath}', {context})".format(**locals()))
+		if not self.is_valid_operation(operation):
+			raise IntegratorError('Invalid operation: ' % operation)
 		filepath = Path(filepath).fslash
 		if operation in (HOOKS.reference_file,
 		                 HOOKS.reference_default,
@@ -90,7 +92,6 @@ class SceneOperation(object):
 		else:
 			raise NotImplementedError(operation)
 
-
 	def current_path(self, filepath, context):
 		if c.MAYA:
 			return p.sceneName()
@@ -102,6 +103,7 @@ class SceneOperation(object):
 		if c.PYTHON:
 			return ''
 		raise NotImplementedError('current_path')
+
 	def is_valid_operation(self, operation):
 		if operation==HOOKS.open_file:
 			if c.MAYA_VERSION > 2018:
@@ -141,7 +143,6 @@ class SceneOperation(object):
 			elif errors=='warn':
 				print _ERROR_MESSAGES['file_missing'] % filepath2
 		return filepath
-
 
 	def integrator_import_file(self, filepath, context, options=None):
 		self._log.debug(HOOKS.import_file)

@@ -33,7 +33,9 @@ def _do_it(integrator, context, instance):
 ##				entry[k] = v
 
 	LOG.debug('start screengrab (%s)' % qshot.apps.snapshot.screengrab)
-	image = screengrab()
+	image = qshot.apps.snapshot.screengrab.screengrab()
+	LOG.debug('end screengrab: %s' % image)
+
 	LOG.debug('end screengrab: %s' % image)
 
 	message = 'Publish'

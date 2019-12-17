@@ -604,8 +604,8 @@ def blastSetup(panel=None,
 	# don't set filmFit & overscan while blasting. Problem is I can't
 	# remember why this is done, and don't want to risk breaking anything by
 	# disabling it on Sabeltann
-	KNERTENHACK = 'knerten' in p.sceneName()
-	sceneState.turnOffCameraDisplay(setFilmFit=not KNERTENHACK)
+	filmFit = 'knerten' not in p.sceneName() and 'reven' not in p.sceneName()
+	sceneState.turnOffCameraDisplay(setFilmFit=filmFit)
 
 	if loadReferences:
 		reference.loadAllReferences(filePrompt=False)
@@ -626,9 +626,9 @@ def blastRestore(unloadReferences=True):
 
 	state = sceneState.SceneState()
 
-	KNERTENHACK = 'knerten' in p.sceneName()
+	filmFit = 'knerten' not in p.sceneName() and 'reven' not in p.sceneName()
 	state.restore(references=unloadReferences,
-	              cameras=not KNERTENHACK)
+	              cameras=filmFit)
 
 	p.mel.eval('doSwitchPanes(1, { "@goBack", "" })')
 

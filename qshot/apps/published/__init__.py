@@ -1,4 +1,4 @@
-__version__ = '2.3'
+__version__ = '2.5'
 
 def launch():
 	from manage import launch
@@ -6,3 +6,5 @@ def launch():
 
 # A lot of crashing started happening when auto selecting first row in grid after load
 _CRAZYCRASH = True
+SHOW_EXTRA_STUFF = False
+SHOW_SHOTS = False
