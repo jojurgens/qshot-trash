@@ -330,6 +330,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self._log.debug('_onFileListDoubleClick done')
 
 	def _onFileListClicked(self, gridSelectionData):
+		self._log.debug('')
 		load._onFileListClicked(self, gridSelectionData['view'],
 		                        gridSelectionData['selectedRowsData'])
 		if self.panelVisible('explorer'):
@@ -339,6 +340,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def _onPublishEventSelected(self, view, rowdata):
 		self._log.debug('')
 	def _onContextChanged(self):
+		self._log.debug('')
 		if qshot.DEV and self.ctx and self.ctx.filepath:
 			import qshot.context
 			tm = time.time()
@@ -359,7 +361,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		return
 
 	def restoreDefaults(self):
-		warn('QSettings')
+		self._log.warn('restoreDefaults not implemented')
+
 	def _MISC_GUI(self): pass
 
 	def closeEvent(self, event):
