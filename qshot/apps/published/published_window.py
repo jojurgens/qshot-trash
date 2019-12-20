@@ -331,8 +331,31 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 	def _onFileListClicked(self, gridSelectionData):
 		self._log.debug('')
-		load._onFileListClicked(self, gridSelectionData['view'],
-		                        gridSelectionData['selectedRowsData'])
+			
+		if self.panelVisible('publishEvents'):
+			snapshotPanel = self.getTab('publishEvents')
+			snapshotPanel.clear()
+		else: 
+			snapshotPanel = None
+	
+		if not gridSelectionData['selectedRowsData']:
+			self.appx.clear_context()
+			for widget in self._toolBar._actions.values():
+				widget.setEnabled(False)
+			return
+	
+		sourceData = selectedRowsData[0]
+		self.appx.set_context(secret_argument=666, **sourceData['context_data'])
+	
+		actions._set_actions_enable(self, sourceData)
+	
+		if snapshotPanel:
+			files = load.loadSnapshotList(self, sourceData, 
+			                         fuckingHackOhMyGod=sourceData['id'])
+			snapshotPanel.content.pageGrid.LOADER.fillGrid(files,
+			                                               emit_selection_changed=True,
+			                                               caller='_onFileListClicked/load snapshots')		
+		
 		if self.panelVisible('explorer'):
 			panel = self.getPanel('explorer')
 			paths.setExplorerWidgetPath(panel, self.ctx, gridSelectionData['selectedRowsData'])

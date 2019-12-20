@@ -179,33 +179,6 @@ def _thumbnail_hack(f, is_maya_file, only_pub_exists):
 
 if 1:
 	import actions
-	def _onFileListClicked(self, view, selectedRowsData):
-		LOG.debug('')
-		publishPage, panel = None, None
-
-		if self.panelVisible('publishEvents'):
-			panel = self.getTab('publishEvents')
-			publishPage = panel.content
-			panel.clear()
-
-			if not selectedRowsData:
-				panel.clear()
-
-		if not selectedRowsData:
-			self.appx.clear_context()
-			for widget in self._toolBar._actions.values():
-				widget.setEnabled(False)
-			return
-
-		sourceData = selectedRowsData[0]
-		self.appx.set_context(secret_argument=666, **sourceData['context_data'])
-
-		actions._set_actions_enable(self, sourceData)
-
-		# what kind of AMAZING mess is this. Passing the main page to
-		# `loadSnapshotList` and then loading it from THERE
-	 	loadSnapshotList(self, sourceData, publishPage,
-		                 fuckingHackOhMyGod=sourceData['id'])
 
 
 	def loadSnapshotList(self, sourceData, publishPage, just_the_path=False,
@@ -260,14 +233,6 @@ if 1:
 			x['code'] = '%05d' % i
 			files2.append(x)
 		files2.reverse()
-		#publishevents =
-
-
-		if publishPage:
-			# What the FUCK is this for?
-			publishPage.pageGrid.LOADER.fillGrid(files2,
-			                                     emit_selection_changed=True,
-			                                     caller='loadSnapshotList')
 		return files2
 
 	def _sabelSnapshotFailureFix(sourceData, shatapp):
