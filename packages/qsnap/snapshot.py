@@ -17,7 +17,7 @@ import qshot.lib.helpers as h
 from qshot.thumbnail import DEFAULT_THUMBNAILS, DEFAULT_THUMBNAIL_FILES
 import qshot.loggers2 as loggers
 from qshot.lib.error_reporting import catch_errors
-from qshot.apps.snapshot._debug import GlobalTimer
+from qsnap._debug import GlobalTimer
 
 MAYA_SAVE_FILE = False
 SHOW_PROGRESS = not MAYA
@@ -297,7 +297,7 @@ class SnapShot(object):
 		self._log.debug('')
 		paths = self.paths
 		self._show_progress('Save metadata')
-		import qshot.apps.snapshot.register as register
+		import qsnap.register as register
 
 		args = dict(sourcefile = self.sourcefile,
 		            extra_files = self.extra_files,
@@ -598,7 +598,7 @@ if __name__=='__main__':
 	main(**ARGS)
 
 ##	import sys
-##	from qshot.apps.snapshot import SnapShot
+##	from qsnap import SnapShot
 ##	sourcefile = r'asdasdasd
 ##	snap = SnapShot(sourcefile, dialog=False)
 ##	snap.execute()

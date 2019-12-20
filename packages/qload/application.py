@@ -25,7 +25,7 @@ else:
 
 from qshot.core.application import Application as _Appl
 import qshot.core.gui
-from qshot.apps.published import __version__
+from qload import __version__
 from qpath import Path
 import qshot.loggers2 as loggers
 import qshot.lib.helpers as h
@@ -246,7 +246,7 @@ def _launch_parented_single_instance(parent):
 		from _qshot_bootstrap import _show_splashscreen
 		splashscreen = _show_splashscreen('qshot_loader.jpg')
 
-		import qshot.apps.published.application as pub_app
+		import qload.application as pub_app
 		print 'QLOAD imports {0:.3f} seconds'.format(time.time()-tm)
 		tm = time.time()
 

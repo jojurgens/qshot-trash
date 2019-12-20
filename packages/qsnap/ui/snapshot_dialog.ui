@@ -411,7 +411,7 @@ A snapshot is a quick backup of your scene, that you can go back to later.</stri
   <customwidget>
    <class>QTextEdit_w_KeyEvents</class>
    <extends>QTextEdit</extends>
-   <header>qshot.apps.snapshot.snapshot_widget</header>
+   <header>qsnap.snapshot_widget</header>
   </customwidget>
  </customwidgets>
  <resources/>

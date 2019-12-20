@@ -4,7 +4,7 @@ import qshot
 import qshot.core
 from qshot import Path
 from qshot.qt import QtGui,QtCore,Qt
-import qshot.apps.published.publishevents_panel as publishevents_panel
+import qload.publishevents_panel as publishevents_panel
 from qshot.config import default_projects
 
 def get_snapshots():

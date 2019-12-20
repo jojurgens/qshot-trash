@@ -152,7 +152,7 @@ def screenGrab(appi, entities):
 		dlg.rejected.connect(appi.window.show)
 
 		#dlg.capture()
-		from qshot.apps.snapshot.screengrab import screengrab
+		from qsnap.screengrab import screengrab
 		image = screengrab()
 
 		# Cheap hacking of the Shotgun screengrab thing. This whole
@@ -186,7 +186,7 @@ def register_new_workfile(filepath, context, operation, message='',
 
 	if screengrab_path:
 		# thumbnail will be done in QThread eventually
-		from qshot.apps.snapshot._debug import GlobalTimer
+		from qsnap._debug import GlobalTimer
 		thumbnail = thumb.create_workfile_thumbnail(entity = projectfile,
 		                                            projectname = context.project.code,
 		                                            entity_type = 'ProjectFile',
@@ -198,7 +198,7 @@ def register_new_workfile(filepath, context, operation, message='',
 		projectfile._thumbnail = str(thumbnail)
 
 	# Create an initial default snapshot of the workfile, using the funky new system
-	import qshot.apps.snapshot as snapshot
+	import qsnap as snapshot
 	snap = snapshot.SnapShot(filepath,
 	                         dialog=False,
 	                         thumbnail_data = thumbnail,
@@ -232,8 +232,8 @@ def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=No
 
 def snap(step='', **kwargs):
 	# This is supposed to be deprecated, but getting a bizarro bug, so keep it for now
-	LOG.debug('call qshot.apps.snapshot.screengrab')
-	import qshot.apps.snapshot.screengrab as screengrab
+	LOG.debug('call qsnap.screengrab')
+	import qsnap.screengrab as screengrab
 	return screengrab.screengrab(step=step, **kwargs)
 
 

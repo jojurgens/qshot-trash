@@ -2,9 +2,9 @@ __all__ = ['asset_main_files', 'create_reference', "load_sequence_assets"]
 
 import qshot
 from qshot import api
-from qshot.apps.published import application
-from qshot.apps.published import requests
-from qshot.apps.published.constants import HOOKS, BUGFIX
+from qload import application
+from qload import requests
+from qload.constants import HOOKS, BUGFIX
 
 def asset_main_files(projectname, assetname, step):
 	ent = api.find_one('Asset', code=assetname,
@@ -45,7 +45,7 @@ def load_sequence_assets(projectname, seqname, preview=False):
 	# NOT IN USE, DAMNIT
 	from qshot.qt import QtGui
 	from qshot.sql.model import Shot
-	from qshot.apps.published.lib import is_referenced_in_hostapp
+	from qload.lib import is_referenced_in_hostapp
 
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
 	APP = application.PublishApp(projectname=projectname)

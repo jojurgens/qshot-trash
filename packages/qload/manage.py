@@ -2,11 +2,6 @@ import os, sys
 import warnings
 
 if __name__=='__main__':
-	import imp; x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-	del(x,imp)
-
 	import _init_qt
 	_qapp, _splashscreen = _init_qt._show_splashscreen('qshot_loader.jpg')
 

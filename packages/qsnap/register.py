@@ -11,7 +11,7 @@ from qshot import sdict
 import qshot.api._base as api_base
 import qshot.projectpaths.resolve_path2 as res
 import qshot.loggers2 as _loggers
-from qshot.apps.published import requests
+from qload import requests
 
 _LOGNAME = 'qload.snapshot'
 
@@ -411,7 +411,7 @@ class RegisterDb(object):
 		elif self._screengrab_path and self._screengrab_path.exists():
 			# fixme: We should use WriteMeta class to create the thumbnail - no point doing it here
 			import qshot.thumbnail as thumb
-			from qshot.apps.snapshot._debug import GlobalTimer
+			from qsnap._debug import GlobalTimer
 			projectname = self._project.get('code') if self._project else 'UNKNOWN_PROJECT'
 			self._thumbnail_data = \
 			    thumb.create_workfile_thumbnail(entity = publish_record,

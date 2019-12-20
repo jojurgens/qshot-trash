@@ -269,9 +269,14 @@ class CommandManager(QtCore.QObject):
 
 
 	def on_shit_created(self, filepath, context):
-		# Called when CreateCommand.shit_created is emitted, after that class has created a file
+		"""
+		A bit confusing maybe:
 
-		# `something_happened` refreshes the gui
+		* `CreateCommand` emits `shit_created`, after that class has created a file
+		* `CommandManager` picks this up and
+		  - emits `something_happened` - for updating gui etc
+		  - calls CommandManager.register_file(), which executes `register_default_file` command
+		"""
 		self._log.debug(filepath)
 		self.something_happened.emit('create_default_file',
 		                             {'filepath':filepath,
@@ -284,6 +289,10 @@ class CommandManager(QtCore.QObject):
 		self._log.debug(filepath)
 		filepath = filepath or context.filepath
 		command = self._commands[operation]
+
+		RegisterCommand.execute # ide navigation helper
+		_SnapShot_Register_base.execute # ide navigation helper
+		from publish_scratch import register_new_workfile # ide navigation helper
 		return command.execute(filepath, context, operation, show_thumbnail_dialog, message)
 
 	# --------------------------------------------------------------------------
@@ -383,8 +392,18 @@ class CreateCommand(Command):
 		if filepath.exists():
 			self.appx.gui.show_info('File already exists: %s' % filepath)
 			return False
+
 		self.result = self._integrator.execute(self._operation, filepath, context)
+
 		if self.result is not False:
+			"""
+			A bit confusing maybe:
+
+			* `CreateCommand` emits `shit_created`, after that class has created a file
+			* `CommandManager` picks this up and
+			  - emits `something_happened` - for updating gui etc
+			  - calls CommandManager.register_file(), which executes `register_default_file` command
+			"""
 			self.shit_created.emit(filepath, context)
 		return self.result
 
@@ -447,7 +466,7 @@ class _SnapShot_Register_base(Command):
 				self.appx.registry.things['screenGrabDialog'] = []
 
 			if not self.appx.registry.things['screenGrabDialog']:
-				import qshot.apps.snapshot.snapshot_widget as snapshot_widget
+				import qsnap.snapshot_widget as snapshot_widget
 				dlg = snapshot_widget.SaveSnapShotDialog(self.parent(),
 					                                     restrict_16_9=True,
 					                                     hideParent=True,
@@ -754,7 +773,7 @@ class LaunchFile(Command):
 			return launch_mayafile(None, filepath)
 
 
-import qshot.apps.published.paths as paths
+import qload.paths as paths
 def enabled_actions(projectfile, context):
 	enabled = ['open_parent']
 	current_selected = lib.is_loaded_in_hostapp(projectfile)

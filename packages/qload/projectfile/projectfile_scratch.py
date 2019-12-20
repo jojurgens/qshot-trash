@@ -4,8 +4,8 @@ from qshot.sql.model import Asset, ProjectFile
 import qshot.icons2 as qicons
 import qshot.ui.icons_gui.gui_qrc
 from qshot.config.tasks.step import STEPS3
-import qshot.apps.published.lib as lib
-import qshot.apps.published.paths as paths
+import qload.lib as lib
+import qload.paths as paths
 
 import qshot.loggers2 as _loggers
 LOG = _loggers.getLogger(__name__)

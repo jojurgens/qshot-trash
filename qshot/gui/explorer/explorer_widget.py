@@ -787,7 +787,7 @@ def _override_create_file_manage_actions(self, fnames, actions=None):
 		if not hasattr(self, 'app'):
 			self.app = qshot.core.get_app_from_parent(self)  # APP OK 2018-10-27
 
-		import qshot.apps.published.constants as c
+		import qload.constants as c
 
 		isMayaFile = fnames[0].lower().split('.')[-1] in ('mb','ma')
 		if isMayaFile:

@@ -7,10 +7,10 @@ from qpath import Path
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 from qshot.config.tasks.step import STEPS3
-import qshot.apps.published as qload
-import qshot.apps.published.lib as lib
-import qshot.apps.published.paths as paths
-import qshot.apps.published.requests as requests
+import qload
+import qload.lib as lib
+import qload.paths as paths
+import qload.requests as requests
 import qshot.sql.model as m
 import __init__ as qload
 from publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL
@@ -181,7 +181,7 @@ if 1:
 	import actions
 
 
-	def loadSnapshotList(self, sourceData, publishPage, just_the_path=False,
+	def loadSnapshotList(self, sourceData, just_the_path=False,
 	                     fuckingHackOhMyGod=None):
 		publishevents1 = []
 		dirpath_relative = None

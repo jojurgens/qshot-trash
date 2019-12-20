@@ -342,7 +342,7 @@ class Context(object):
 	# FUCKING PILE OF POO
 	"""
 		def get_default_paths(self, what='master', steps=None):
-		import qshot.apps.published.paths as paths
+		import qload.paths as paths
 		paths = paths.get_default_paths([self.entity])
 		# Stupid old shit not working
 		#self._log.debug('')

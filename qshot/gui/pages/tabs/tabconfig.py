@@ -349,7 +349,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 		self.tabs['bottom'].append(['Info', cnf])
 
 	def _addPublishEventTab(self):
-		cnf =  {'class': 'qshot.apps.published.projectfile.projectfile_entity_tabs.PublishEventTab',
+		cnf =  {'class': 'qload.projectfile.projectfile_entity_tabs.PublishEventTab',
 		        'trf_pageType': 'PublishEvent',
 		        'code': 'PublishEvent',
 		        'title': 'Snapshots',

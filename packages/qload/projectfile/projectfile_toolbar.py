@@ -79,7 +79,7 @@ class ToolBar(ToolBar):
 ##		self.mainLayout.addWidget(self._busySpinnner)
 
 	def saveSnapshot(self):
-		import qshot.apps.published.actions as ac
+		import qload.actions as ac
 
 		def dialogCallback(files):
 			print files[-1]

@@ -5,13 +5,13 @@ import qshot.icons2 as qicons
 from qshot.config import default_projects
 import qshot.qt.spyder.icon_manager as ima
 from qshot.qgrid2.controller import Controller
-from qshot.apps.published import requests
+from qload import requests
 
 import qshot.gui.pages.tabs as tabs
 
 
 def _addPublishEventTab(self):
-	import qshot.apps.published.projectfile.projectfile_entity_tabs as tabs
+	import qload.projectfile.projectfile_entity_tabs as tabs
 	self.daddy.addLazyTab(tabs.PublishEventTab,
                           'PublishEvent', 'Publish/Save',
                           qicons.actions.save_grey.getQIcon())

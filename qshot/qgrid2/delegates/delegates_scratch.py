@@ -84,7 +84,7 @@ def getCardHtml(self, data, doc=None):
 			return HTML, data
 
 		elif data['entity_type']=='ProjectFile':
-			import qshot.apps.published.projectfile.projectfile_scratch as projectfile_scratch
+			import qload.projectfile.projectfile_scratch as projectfile_scratch
 			return projectfile_scratch._get_card_html(data)
 
 		elif data['entity_type']=='Cut':

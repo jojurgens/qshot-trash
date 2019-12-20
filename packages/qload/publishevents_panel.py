@@ -176,7 +176,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 def _standalone(filepath, parent=None, config_global=None):
 	import datetime
-	import qshot.apps.published.load as load
+	import qload.load as load
 	files = load.loadSnapshotList(None, filepath, None, True)
 
 	class SnapshotHistoryApp(qshot.core.Application):

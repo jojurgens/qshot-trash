@@ -3,14 +3,14 @@ import qshot.gui.pages.entity_page
 import projectfile_scratch as scratch
 from qshot.config import default_projects
 
-import qshot.apps.published as qload
-import qshot.apps.published.load as load
+import qload
+import qload.load as load
 import projectfile_columns
 import projectfile_entity_tabs
 import projectfile_menu
 import projectfile_toolbar
 import projectfile_scratch
-import qshot.apps.published.load as load
+import qload.load as load
 
 import qshot.loggers2 as _loggers
 _LOGNAME = _loggers.getLogName(__file__)
@@ -94,8 +94,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 	def _command_delegator(self, operation, args):
 		self._log.nag(operation)
-		# cheap hack, should use signals and fanciness
 		if 'entities' not in args:
+			# cheap hack, should use signals and fanciness
 			args['entities'] = self.selectedEntities()
 		args['page'] = self
 		self.app18.execute_command(operation, args)

@@ -2,8 +2,8 @@ import sys
 import pprint
 import logging
 LOG = logging.getLogger(__name__)
-import qshot.apps.snapshot as snap
-from qshot.apps.snapshot.screengrab import screengrab
+import qsnap as snap
+from qsnap.screengrab import screengrab
 
 
 def pyblish_snapshot(integrator, context, instance):
@@ -25,8 +25,8 @@ def _do_it(integrator, context, instance):
 	for res in context_data['results']:
 		results[res['plugin'].__name__] =  res['success']
 
-	LOG.debug('start screengrab (%s)' % qshot.apps.snapshot.screengrab)
-	image = qshot.apps.snapshot.screengrab.screengrab()
+	LOG.debug('start screengrab (%s)' % qsnap.screengrab)
+	image = qsnap.screengrab.screengrab()
 	LOG.debug('end screengrab: %s' % image)
 
 	LOG.debug('end screengrab: %s' % image)

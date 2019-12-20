@@ -243,7 +243,7 @@ class Ui_Dialog(object):
 		self.aspect_16_9.setText(_translate("Dialog", "16:9", None))
 		self.commit_label.setText(_translate("Dialog", "Description:", None))
 
-from qshot.apps.snapshot.snapshot_widget import QTextEdit_w_KeyEvents
+from qsnap.snapshot_widget import QTextEdit_w_KeyEvents
 from qshot.qt.tank.screen_grab import ScreenGrabButton
 
 if __name__ == "__main__":

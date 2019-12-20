@@ -3,7 +3,7 @@ from qpath import Path
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.loggers2 as _loggers
 import qshot.icons2 as qicons
-from qshot.apps.snapshot._debug import GlobalTimer
+from qsnap._debug import GlobalTimer
 
 MAYA = 'maya' in sys.executable
 
@@ -26,7 +26,7 @@ class ScreenGrabDialog(QtGui.QDialog): # inherited by SaveSnapShotDialog
 		self.build(showAspectRatioCheckBoxes, showTextEdit)
 
 	def build(self, showAspectRatioCheckBoxes, showTextEdit):
-		import qshot.apps.snapshot.ui.snapshot_dialog_ui as ui # avoid circular import
+		import qsnap.ui.snapshot_dialog_ui as ui # avoid circular import
 		self._gui = ui.Ui_Dialog()
 		self._gui.setupUi(self)
 
@@ -92,7 +92,7 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 	             windowTitle = 'Save Snapshot',
 	             screenGrab = False):
 		self._log.debug('')
-		import qshot.apps.published.actions as x; x._SnapShot_Register_base._show_thumbnail_dialog # IDE helper
+		import qload.actions as x; x._SnapShot_Register_base._show_thumbnail_dialog # IDE helper
 		self._timer = GlobalTimer('SaveSnapShotDialog')
 		self._screenGrab = screenGrab
 		self._snapfile = None
@@ -144,7 +144,7 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 				self.pixmap = mayagui.grabWindow()
 			else:
 				# Use playblast to create screengrab
-				import qshot.apps.snapshot.screengrab as screengrab
+				import qsnap.screengrab as screengrab
 				tm = time.time()
 				self._snapfile = screengrab.screengrab(step=step)
 				self.pixmap = QtGui.QPixmap(self._snapfile)
@@ -210,7 +210,7 @@ class MainDialog(SaveSnapShotDialog): # instanced by SnapShot.show_thumbnail_dia
 	             screenGrab = False):
 		self._maya_save_file = maya_save_file
 		kwargs = locals().copy(); del(kwargs['self'], kwargs['maya_save_file'])
-		import qshot.apps.snapshot as x; x.SnapShot.show_thumbnail_dialog # IDE helper:
+		import qsnap as x; x.SnapShot.show_thumbnail_dialog # IDE helper:
 		SaveSnapShotDialog.__init__(self, **kwargs)
 
 		self._gui.bottomLabel.hide()

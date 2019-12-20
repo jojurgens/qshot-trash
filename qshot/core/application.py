@@ -274,7 +274,7 @@ class Application(object):
 
 	def execute_command(self, operation, args=None):
 		from qshot import constants as c
-		import qshot.apps.published.constants as qload_const
+		import qload.constants as qload_const
 
 		if not isinstance(operation, basestring):
 			raise TypeError('operation')
@@ -352,7 +352,7 @@ class Application(object):
 	def _execute_qload_command(self, operation, args):
 		args = args or {}
 		if not hasattr(self, 'qload'):
-			import qshot.apps.published.application as qload_app
+			import qload.application as qload_app
 			self.qload = qload_app.PublishApp()
 			self.qload._install_commands(qt_parent=self.window)
 

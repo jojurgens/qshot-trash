@@ -5,9 +5,9 @@ import qshot.qt.qthelpers as qth
 import qshot.gui.menus
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
-from qshot.apps.published.actions import _ACTIONS
-import qshot.apps.published.lib as lib
-from qshot.apps.published.constants import HOOKS
+from qload.actions import _ACTIONS
+import qload.lib as lib
+from qload.constants import HOOKS
 MAYA = 'maya' in sys.executable or qshot.DEV
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
@@ -27,7 +27,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
                                **config)
 
 	def add_items(self):
-		from qshot.apps.published import actions
+		from qload import actions
 		conf = self.first.kolumnConfig
 		data = self.first.sourcedata
 		entity_arg = {'entities': self.selectedEntities()}

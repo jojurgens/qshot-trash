@@ -1,6 +1,6 @@
 import qshot
 from qshot.loggers2 import getLogger, getLogName
-from qshot.apps.published.projectfile import projectfile_scratch
+from qload.projectfile import projectfile_scratch
 import qshot.qgrid2.data as qgrid_data
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.delegates as qgrid_delegates

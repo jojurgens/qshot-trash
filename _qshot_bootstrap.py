@@ -151,7 +151,7 @@ def background_import():
 			self._print_time(qshot.application)
 			import qshot.gui.main
 			self._print_time(qshot.gui.main)
-			import qshot.apps.published.published_window as pub
+			import qload.published_window as pub
 			self._print_time(pub)
 
 			qshot.api.execute_query('SHOW PROCESSLIST')
