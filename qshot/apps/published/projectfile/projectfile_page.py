@@ -130,8 +130,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 def standalone(parent, config_global, config_page=None, gridConfig=None, app_id=None):
 	if not config_global:
-		from qshot.gui.main_config import Config
-		config_global = Config(parent)
+		from qshot.gui.main_config import GuiConfig
+		config_global = GuiConfig(parent)
 
 	page = Page(parent,
                 app_id = app_id or ('qScripts', 'PublishFilePage'),

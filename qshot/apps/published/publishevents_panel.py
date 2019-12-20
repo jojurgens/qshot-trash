@@ -16,18 +16,19 @@ import qshot
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
-from qshot.loggers2 import getLogger, getLogName
+from qshot.loggers2 import getLogger
 from qshot.config import default_projects as _default_projects
 import qshot.qgrid2.data as qgrid_data
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.pages.entity_page
+
+_LOGNAME = 'qload.gui'
 import projectfile.projectfile_cell as fcell
 import projectfile.projectfile_columns as fcolumns
 
 
 class ColumnConfig(fcolumns.ColumnConfig):
-	__debug = getLogger(getLogName(__file__) + '.ColumnConfig').debug
-
+	_log = getLogger(_LOGNAME + '.ColumnConfig')
 	def getConfig(self, **x):
 		columnConfig = [
 		    ('hack',          '.',        'str',   False,  {'width':15, 'hidden':True, 'private':True}),
@@ -101,8 +102,7 @@ import qshot.gui.menus
 import qshot.qt.spyder.icon_manager as ima
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-	#__logname = 'qgui.menus.ViewContextMenu'
-	#__debug = qshot.loggers.getLogger(__logname).debug
+	#_log.debug = qshot.loggers.getLogger(__logname).debug
 
 	def add_items(self):
 		self.makeAction('Open Snapshot Folder',
@@ -154,6 +154,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		pass
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
+	_log = getLogger(_LOGNAME+'.Page')
 	page_type = 'PublishEvent'
 
 	_config_overrides = {

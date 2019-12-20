@@ -8,3 +8,8 @@ def launch():
 _CRAZYCRASH = True
 SHOW_EXTRA_STUFF = False
 SHOW_SHOTS = False
+
+import qshot
+API3 = qshot.DEV
+API_ASSERT = qshot.DEV
+SHOW_SUBTABS = True

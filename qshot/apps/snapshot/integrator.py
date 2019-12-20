@@ -24,13 +24,6 @@ def _do_it(integrator, context, instance):
 	results  = {}
 	for res in context_data['results']:
 		results[res['plugin'].__name__] =  res['success']
-##		for k,v in res.items():
-##			if k in ('class','plugin'):
-##				entry[k] = v.__name__
-##			elif k in ('records','duration','asset'):
-##				continue
-##			else:
-##				entry[k] = v
 
 	LOG.debug('start screengrab (%s)' % qshot.apps.snapshot.screengrab)
 	image = qshot.apps.snapshot.screengrab.screengrab()

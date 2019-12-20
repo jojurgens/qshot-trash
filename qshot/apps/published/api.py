@@ -1,8 +1,9 @@
 __all__ = ['asset_main_files', 'create_reference', "load_sequence_assets"]
 
 import qshot
-import qshot.api as api
-import qshot.apps.published.application as application
+from qshot import api
+from qshot.apps.published import application
+from qshot.apps.published import requests
 from qshot.apps.published.constants import HOOKS, BUGFIX
 
 def asset_main_files(projectname, assetname, step):
@@ -41,6 +42,7 @@ def create_reference(projectname, assetname, step='rig'):
 	                           projectname, assetname, step='rig')
 
 def load_sequence_assets(projectname, seqname, preview=False):
+	# NOT IN USE, DAMNIT
 	from qshot.qt import QtGui
 	from qshot.sql.model import Shot
 	from qshot.apps.published.lib import is_referenced_in_hostapp
@@ -49,9 +51,8 @@ def load_sequence_assets(projectname, seqname, preview=False):
 	APP = application.PublishApp(projectname=projectname)
 	APP._install_commands(qt_parent=qapp)
 
-	shots = Shot.find(Shot.projectname==projectname,
-	                  Shot.seqname==seqname,
-	                  joined_load=['assets'])
+	shots = requests.load_sequence_assets(projectname, seqname)
+
 	assets = {}
 	for shot in shots:
 		assets.update(dict((('%s/%s' % (x.type, x.code)).lower(), x)

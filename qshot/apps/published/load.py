@@ -10,12 +10,13 @@ from qshot.config.tasks.step import STEPS3
 import qshot.apps.published as qload
 import qshot.apps.published.lib as lib
 import qshot.apps.published.paths as paths
+import qshot.apps.published.requests as requests
 import qshot.sql.model as m
 import __init__ as qload
 from publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL
 
 import qshot.loggers2 as _loggers
-LOG = _loggers.getLogger(__name__)
+LOG = _loggers.getLogger('qload.load')
 
 def load_filelist(self, entities, loadWhat, filters):
 	"""Goddamn hack"""
@@ -223,12 +224,16 @@ if 1:
 			path_full = path_full.parent
 		LOG.info('loadSnapshotList - path_full: "%s"' % path_full)
 
-		publishevents2 = m.PublishEvent.find(
-	        m.PublishEvent.path_full.like('%s%%' % path_full))
-		publishevents = publishevents1 + publishevents2
+		#publishevents2 = m.PublishEvent.find(
+	    #    m.PublishEvent.path_full.like('%s%%' % path_full))
+		publishevents = requests.publishevents_by_path(path_full)
 
 		# infinite recurse on extract() - fuck it
-		publishevents = [x.__dict__.copy() for x in publishevents]
+		if publishevents and isinstance(publishevents[0], m.PublishEvent):
+			publishevents = [x.__dict__.copy() for x in publishevents]
+		else:
+			publishevents = [x.DATA for x in publishevents]
+
 		for x in publishevents:
 			x['entity_type'] = 'PublishEvent'
 			x['PROJECTFILE_WHORE_HACK'] = sourceData
@@ -358,9 +363,8 @@ if 1:
 
 def load_seqlist(projectname, widget, self):
 	LOG.info('')
-	from qshot.api import find
-	shots = find('Shot', [['status','is_not','omt'],
-	                      ['projectname','is',projectname]])
+	shots = requests.load_seqlist_shots(projectname)
+
 	seqs = {}
 	for s in shots:
 		seq_entry = {'id': s['sequence_id'], 'code': s['seqname']}
@@ -408,9 +412,7 @@ def fetch_assets_tasks(projectname):
 		except:
 			pass
 
-
-	assets = api._gui_find('Asset', project=projectname,
-	                       query_name='fetch_assets_tasks')
+	assets = requests.fetch_assets_tasks(projectname)
 
 	assets_sorted = dict((x['type'], []) for x in assets)
 	for x in assets:

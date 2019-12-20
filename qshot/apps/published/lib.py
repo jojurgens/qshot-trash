@@ -1,8 +1,12 @@
 import sys
 import __main__
+import logging
 from qpath import Path
 
+LOG = logging.getLogger('qload.STUFF')
+
 def is_loaded_in_hostapp(projectfile):
+	LOG.debug('is_loaded_in_hostapp: %s' % projectfile)
 	if 'maya' in sys.executable.lower():
 		import pymel.all as p
 		currentScene = p.sceneName()
@@ -22,6 +26,7 @@ def is_loaded_in_hostapp(projectfile):
 
 
 def _get_references(to_dict=False):
+	LOG.debug('')
 	if 'maya' in sys.executable.lower():
 		import pymel.all as p
 		references = p.listReferences()
@@ -42,6 +47,7 @@ def _get_references(to_dict=False):
 
 
 def is_referenced_in_hostapp(projectfile):
+	LOG.debug('is_referenced_in_hostapp: %s' % projectfile)
 	references = _get_references()
 	if isinstance(projectfile, basestring):
 		filepath = Path(projectfile)
@@ -55,6 +61,7 @@ def is_referenced_in_hostapp(projectfile):
 
 
 def reference_is_loaded(projectfile):
+	LOG.debug('reference_is_loaded: %s' % projectfile)
 	filepath_dev = Path(projectfile['dev_path']).lower()
 	filepath_pub = Path(projectfile['pub_path']).lower()
 	references =  _get_references(to_dict=True)

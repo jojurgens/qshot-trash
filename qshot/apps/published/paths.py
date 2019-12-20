@@ -1,3 +1,4 @@
+import logging
 import qshot
 from qshot import constants as c
 from qpath import Path
@@ -5,6 +6,8 @@ import qshot.api as api
 from qshot.sql.model import ProjectFile as Prf
 from qshot.sql.model import Asset
 import publish_scratch
+
+LOG = logging.getLogger('qload.paths')
 
 
 class DefaultFile(qshot.sdict):
@@ -17,6 +20,7 @@ class DefaultFile(qshot.sdict):
 
 def get_projectfiles2(entities, loadWhat, filters, multi_select):
 	""" Get all database records for projectfiles linked to given assets"""
+	LOG.debug('get_projectfiles2')
 	filters = filters or {}
 	entities_by_id = dict((int(x['id']),x) for x in entities)
 	query = Prf.query(Prf,
@@ -59,6 +63,7 @@ def get_projectfiles2(entities, loadWhat, filters, multi_select):
 
 def get_default_paths(entities, steps=None):
 	"""Same as ``Context.get_default_paths()``"""
+	LOG.debug('get_default_paths')
 	paths = []
 	for entity in entities:
 		if entity['entity_type']=='Asset':
@@ -188,6 +193,7 @@ def size_pretty(path, size=None):
 			return '%s %s' % (value, suf)
 
 def setExplorerWidgetPath(panel, context, itemData):
+	LOG.debug('setExplorerWidgetPath')
 	if not itemData:
 		panel.hide_widgets()
 	else:

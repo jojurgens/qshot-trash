@@ -11,21 +11,26 @@ if __name__=='__main__':
 	_qapp, _splashscreen = _init_qt._show_splashscreen('qshot_loader.jpg')
 
 	import qshot.loggers2 as loggers
-	loggers.setLevel(loggers.WARN)
-	qload_logger = loggers.getLogger('qload')
-	qload_logger.setLevel(1)
-	loggers.addSocketHandler(qload_logger)
+	#loggers.setLevel(loggers.WARN)
+	#qload_logger = loggers.getLogger(__name__)
+	rootlogger = loggers.getLogger('')
+	rootlogger.setLevel(loggers.DEBUG)
+	loggers.addSocketHandler(rootlogger)
 
-import _qshot_bootstrap
+#import _qshot_bootstrap
+#_qshot_bootstrap.LOGGING = True
 import qshot
+import qshot.loggers2 as loggers
 import qshot.core.application
 import qshot.lib.refresh
 import qshot.qt
 import qshot.gui.misc
 import published_window
-import application
+import application as application
 import actions
 import overrides
+
+LOG = loggers.getLogger('qload.gui')
 
 _PROJECTNAME = os.getenv('PROJECTNAME', 'knutsen2')
 

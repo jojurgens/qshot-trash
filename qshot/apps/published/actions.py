@@ -28,7 +28,7 @@ def _tooltip(command, text):
 	if qshot.DEV:
 		return '<b>%s</b><br>%s <font color=grey># 83471</font>' % (command, text)
 	return text
-
+_LOGNAME = 'qload.commands'
 
 _ACTIONS = {
 
@@ -138,7 +138,7 @@ _ACTIONS = {
 
 class CommandManager(QtCore.QObject):
 	"""Not actually an action, but using Qt signals, so has to be QObject. This gonna be refactored"""
-	_log = loggers.getLogger(__name__+'.Manager')
+	_log = loggers.getLogger(_LOGNAME+'.Manager')
 	something_happened = QtCore.Signal(str, dict)
 
 	def __init__(self, widget, APPX):
@@ -182,9 +182,11 @@ class CommandManager(QtCore.QObject):
 		    HOOKS.unload_reference:   self._unload_reference,
 		    HOOKS.remove_reference:   self._remove_reference,
 		}
+		self._log.debug('inited %i commands' % len(self._commands))
 
 		self._create_file.shit_created.connect(
 			lambda *x: self.on_shit_created(*x))
+
 
 	def __iter__(self):
 		# keys = [k for k in self.rows if k not in ('_ROWNUM','_SOURCE_DATA')]:
@@ -279,7 +281,7 @@ class CommandManager(QtCore.QObject):
 
 	def register_file(self, filepath, context, operation=HOOKS.register_default_file,
 	                  show_thumbnail_dialog=True, message=''):
-		self._log.nag(filepath)
+		self._log.debug(filepath)
 		filepath = filepath or context.filepath
 		command = self._commands[operation]
 		return command.execute(filepath, context, operation, show_thumbnail_dialog, message)
@@ -296,10 +298,10 @@ class CommandManager(QtCore.QObject):
 class Command(QtCore.QObject):
 	"""Not actually an action, but uses Qt signals, so it has to be a
 	QObject instance. This gonna be refactored"""
-	_log = loggers.getLogger(__name__+'.Command')
+	_log = loggers.getLogger(_LOGNAME+'.Command')
 
 	def __init__(self, widget, manager, APPX, integrator, operation='', **kwargs):
-		self._log.debug('')
+		##self._log.debug(str(self))
 		if not widget:
 			raise Exception('no parent')
 		super(Command, self).__init__(widget)
@@ -328,7 +330,7 @@ class Command(QtCore.QObject):
 
 
 class OpenCommand(Command):
-	_log = loggers.getLogger(__name__+'.OpenCommand')
+	_log = loggers.getLogger(_LOGNAME+'.OpenCommand')
 
 	def execute(self, path, context, errors='interactive'):
 		self._log.info('%s %s' % (path, context))
@@ -370,7 +372,7 @@ class OpenCommand(Command):
 
 
 class CreateCommand(Command):
-	_log = loggers.getLogger(__name__+'.CreateCommand')
+	_log = loggers.getLogger(_LOGNAME+'.CreateCommand')
 	shit_created = QtCore.Signal(str, object) # filepath, context
 
 	def execute(self, filepath, context):
@@ -388,7 +390,7 @@ class CreateCommand(Command):
 
 
 class _SnapShot_Register_base(Command):
-	_log = loggers.getLogger(__name__+'._SnapShot_Register_base')
+	_log = loggers.getLogger(_LOGNAME+'._SnapShot_Register_base')
 	_screengrabWindowTitle = ''
 
 	def logEntry(self, operation, **args):
@@ -398,7 +400,7 @@ class _SnapShot_Register_base(Command):
 
 	def execute(self, filepath, context, operation='',
 	            show_thumbnail_dialog=True, message=''):
-		self._log.info('op=%s %s %s' % (operation, filepath, context))
+		self._log.debug('_SnapShot_Register_base - op=%s %s %s' % (operation, filepath, context))
 		assert show_thumbnail_dialog is None or isinstance(show_thumbnail_dialog, bool)
 		assert message is None or isinstance(message, basestring)
 		self.filepath = filepath
@@ -484,7 +486,6 @@ class _SnapShot_Register_base(Command):
 				dlg.show()
 				self._on_end_grab(dlg)
 
-
 	def _on_start_grab(self, dialog):
 		if not self.SCREENGRAB:
 			return
@@ -510,7 +511,6 @@ class _SnapShot_Register_base(Command):
 ##		import qshot.programs.maya.playblast as blast
 ##		blast.blastRestore()
 
-
 	def validate(self, operation, filepath, context, quiet=False):
 		self._log.debug('%s, %s, %s' % (operation, filepath, context))
 		# make sure the file actually exists
@@ -533,27 +533,25 @@ class _SnapShot_Register_base(Command):
 				self.appx.gui.show_error('Found no matching database record for file.\n'
 				                        'This may be because it hasn\'t been registered.')
 			return FILE_NOT_REGISTERED
-
 		return True
 
 
 class RegisterCommand(_SnapShot_Register_base):
-	_log = loggers.getLogger(__name__+'.RegisterCommand')
+	_log = loggers.getLogger(_LOGNAME+'.RegisterCommand')
 	_screengrabWindowTitle = 'Register File'
 
 	def execute(self, filepath, context, operation,
 	            show_thumbnail_dialog=True,
 	            message=''):
-		self._log.info('%s %s %s' % (operation, filepath, context))
+		self._log.info('RegisterCommand %s %s %s' % (operation, filepath, context))
 		self.operation = operation
 		if not self.validate('register', filepath, context):
 			return False
 		return _SnapShot_Register_base.execute(self, filepath, context, operation,
 		                                       show_thumbnail_dialog, message) # super
 
-
 	def _do_it(self, message, thumbnail_path, *x):
-		self._log.debug('%s - %s' % (message, thumbnail_path))
+		#self._log.debug('%s - %s' % (message, thumbnail_path))
 		# todo: context should be passed here, you know
 		# todo: Make snapshot of initial register?
 
@@ -570,15 +568,17 @@ class RegisterCommand(_SnapShot_Register_base):
 		                                          message, thumbnail_path)
 		self.result = {
 			'workfile_record': wf_record,
-			'publish_record': pub_record}
-
+			'publish_record': pub_record
+		}
 		self.appx.gui.setArrowCursor()
 		self._manager.something_happened.emit(self.operation,
 		                                      {'context': self.context,
 		                                       'filepath': self.filepath})
+		self._log.debug('Finished RegisterCommand')
+
 
 class SnapShotCommand(_SnapShot_Register_base):
-	_log = loggers.getLogger(__name__+'.SnapShotCommand')
+	_log = loggers.getLogger(_LOGNAME+'.SnapShotCommand')
 	_screengrabWindowTitle = 'Save Snapshot'
 
 	def execute(self, filepath, context):
@@ -590,14 +590,12 @@ class SnapShotCommand(_SnapShot_Register_base):
 			                                    ' Do you want to do that now?')
 			if reply == QtGui.QMessageBox.Yes:
 				reload(publish_scratch)
-
 				publish_scratch.register_new_workfile(filepath, context,
 				                                      HOOKS.register_existing_file,
 				                                      '', '')
 			else:
 				return False
 		return super(SnapShotCommand, self).execute(filepath, context)
-
 
 	def _do_it(self, message, thumbnail_path, save_file=SNAPSHOT_SAVE_FIRST):
 		self._log.debug('%s - %s' % (message, thumbnail_path))
@@ -631,10 +629,8 @@ class SnapShotCommand(_SnapShot_Register_base):
 		self._thumbnail_path = thumbnail_path
 		self._compress()
 
-
 	def register(self, message, thumbnail_path):
 		self._log.debug('%s - %s' % (message, thumbnail_path))
-		print 'basj'
 
 		pub_record = \
 			publish_scratch.register_snapshot(self.context.filepath,
@@ -646,7 +642,6 @@ class SnapShotCommand(_SnapShot_Register_base):
 			'publish_record': pub_record,
 			'thumbnail': pub_record.thumbnail}
 		return self.result
-
 
 	def _compress(self, qt_thread=ZIP_SUBPROCESS):
 		self._log.debug('')
@@ -677,7 +672,6 @@ class SnapShotCommand(_SnapShot_Register_base):
 			os.system(zip_command)
 			self._onFinishSave()
 
-
 	def _onFinishSave(self):
 		self._manager.something_happened.emit('zip done', {})
 
@@ -703,7 +697,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 
 
 class SaveAsCommand(Command):
-	_log = loggers.getLogger(__name__+'.SaveAsCommand')
+	_log = loggers.getLogger(_LOGNAME+'.SaveAsCommand')
 
 	def execute(self, filepath, context):
 		filepath = Path(filepath)
@@ -728,14 +722,14 @@ class SaveAsCommand(Command):
 
 
 class ImportCommand(Command):
-	_log = loggers.getLogger(__name__+'.ImportCommand')
+	_log = loggers.getLogger(_LOGNAME+'.ImportCommand')
 
 class ReferenceCommand(Command):
-	_log = loggers.getLogger(__name__+'.ReferenceCommand')
+	_log = loggers.getLogger(_LOGNAME+'.ReferenceCommand')
 
 
 class RemoveReferenceCommand(Command):
-	_log = loggers.getLogger(__name__+'.ReferenceCommand')
+	_log = loggers.getLogger(_LOGNAME+'.ReferenceCommand')
 
 	def execute(self, filepath, context):
 		self._log.info('%s - %s' % (filepath, context))
@@ -749,7 +743,7 @@ class RemoveReferenceCommand(Command):
 
 
 class LaunchFile(Command):
-	_log = loggers.getLogger(__name__+'.LaunchFile')
+	_log = loggers.getLogger(_LOGNAME+'.LaunchFile')
 
 	def execute(self, filepath, context):
 		self._log.info('%s - %s' % (filepath, context))

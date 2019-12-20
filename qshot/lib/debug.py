@@ -9,8 +9,8 @@ def wing(ignore_errors=True):
 		r'C:\Program Files (x86)\Wing Pro 7.1',
 		r'C:\Program Files (x86)\Wing Pro 7.0',
 		r'C:\Program Files (x86)\Wing IDE 6.1',
-		r'C:\Program Files (x86)\Wing IDE 6.0',
-		r'C:\qvisten_pipeline\programfiles\WingIDE'):
+        r'C:\Program Files (x86)\Wing IDE 6.0',
+        r'C:\qvisten_pipeline\programfiles\WingIDE'):
 		if os.path.exists(pth):
 			try:
 				print('Importing wingdbstub from %s' % pth)
@@ -100,7 +100,7 @@ def build_debug_button(what, parent, parentLayout):
 	signal = {
 	    'wing': wing,
 	    'reload': reload_scripts,
-	    'log': show_logwindow}
+	    'log': lambda *x: os.startfile(qshot.ROOT_EXTERNAL+ '/logview/logview3.pyw')}
 
 	button = qtw.FlatHoverButt2(parent, icon=icons[what],
 	                            flat=True, fixedSize=(30, 16),

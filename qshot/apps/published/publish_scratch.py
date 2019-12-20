@@ -11,7 +11,7 @@ from constants import HOOKS
 import constants as c
 
 import qshot.loggers2 as _loggers
-LOG = _loggers.getLogger(__name__)
+LOG = _loggers.getLogger('qload.SCRATCH')
 
 _DEFAULT_THUMBNAIL = {'thumbnail_date': '2016-04-26 17:12:24',
                       'thumbnail_fit': '16:9',
@@ -33,7 +33,7 @@ MISSING_FILES_THUMBNAIL['thumbnail'].update(
      'sizes': [64, 128, 240, 320, 512, 720]})
 
 def APP_execute_command(self, operation, args, __superclass_hack):
-	print "APP_execute_command '%s', %s" % (operation, args)
+	LOG.info("APP_execute_command '%s', %s" % (operation, args))
 	if operation not in (HOOKS.create_thumbnail, 'copy_path', 'open_parent',):
 		self._log.debug("'%s', %s" % (operation, args))
 
@@ -107,6 +107,7 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 		__superclass_hack.execute_command(self, operation, args)
 
 def screenGrab(appi, entities):
+	LOG.info('Create screengrab')
 	if not entities:
 		appi.gui.show_error('Nothing selected')
 		return
@@ -120,8 +121,6 @@ def screenGrab(appi, entities):
 		import qshot.programs.maya.gui as mayagui
 
 	def onGrabbedImage(dlg, filepath):
-		print 'GRABBED', filepath
-		#appi.window.show()
 		dlg.raise_()
 		dlg.show()
 
@@ -151,8 +150,6 @@ def screenGrab(appi, entities):
 		dlg._gui.screenGrabButton.startGrab.connect(onStartGrab)
 		dlg.grabbedImages.connect(lambda img: saveImage(entities, img))
 		dlg.rejected.connect(appi.window.show)
-		#appi.window.leftLayout.addWidget(dlg)
-##		appi.app_widgets['screen_grab'] = dlg
 
 		#dlg.capture()
 		from qshot.apps.snapshot.screengrab import screengrab
@@ -165,12 +162,11 @@ def screenGrab(appi, entities):
 		dlg._images.append(image)
 		dlg._gui.screenGrabButton.setImage(QtGui.QPixmap(image))
 		dlg.show()
-		#dlg.grabbedImages.emit(dlg._images)
 
 
 def register_new_workfile(filepath, context, operation, message='',
                           screengrab_path='', creating_snapshot=True):
-	LOG.debug("register_new_workfile: '%s' '%s'" % (filepath, context))
+	LOG.info("register_new_workfile: '%s' '%s'" % (filepath, context))
 	message = message.strip()
 	if operation==HOOKS.register_default_file:
 		message = message or 'Default file created by Qshot Loader'
@@ -214,7 +210,7 @@ def register_new_workfile(filepath, context, operation, message='',
 
 
 def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=None):
-	LOG.debug("register_new_workfile: '%s' '%s'" % (filepath, context))
+	LOG.info("register_snapshot: '%s' '%s'" % (filepath, context))
 
 	workfile = api_base.resolve_one('ProjectFile', filepath,
 		                            project=context.project)
@@ -227,8 +223,6 @@ def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=No
 		                                      message = message)
 	LOG.debug("register_snapshot done: workfile: %s, %s, publish=%s" \
 		      % (filepath, snapshot_file, pub_record))
-	#self.loadFileList([self.currentEntity]) # reload
-
 
 	if thumbnail:
 		# thumbnail will be done in QThread eventually
@@ -236,34 +230,11 @@ def register_snapshot(filepath, snapshot_file, context, message='', thumbnail=No
 
 	return pub_record
 
-"""
-def launch_maya(filepath, context):
-	# Cheap hack - we will need a default Maya bat file, use Kutoppen for now
-	startfile = r"N:\kutoppen\maya2018_kutoppen_current.bat"
-	if 'elias' in filepath:
-		if c.MAYA:
-			import apps.maya
-			if 'qscripts_beta' in str(apps.maya):
-				startfile = r"N:\elias\maya2016_elias_beta.bat"
-			else:
-				startfile = r"N:\elias\maya2016_elias.bat"
-		else:
-			startfile = r"N:\elias\maya2016_elias.bat"
-	elif 'qshot_test_project' in filepath:
-		startfile = r'S:\pipeline\test_projects\qshot_test_project\maya2018_qshot_test_project_dev.bat'
-
-	# todo: Start with correct environment
-	import subprocess
-	subprocess.Popen('%s %s' % (startfile, filepath))
-	return ('%s %s' % (startfile, filepath))
-"""
-
-
 def snap(step='', **kwargs):
 	# This is supposed to be deprecated, but getting a bizarro bug, so keep it for now
+	LOG.debug('call qshot.apps.snapshot.screengrab')
 	import qshot.apps.snapshot.screengrab as screengrab
 	return screengrab.screengrab(step=step, **kwargs)
-
 
 
 if __name__=='__main__':

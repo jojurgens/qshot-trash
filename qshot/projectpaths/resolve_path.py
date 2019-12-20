@@ -9,6 +9,7 @@ based on some kind of filepath template system.
 
 import os
 import warnings
+import qshot
 from qshot import Path
 
 class ResolveError(Exception):

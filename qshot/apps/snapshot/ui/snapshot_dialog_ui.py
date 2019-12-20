@@ -14,7 +14,7 @@ _fromUtf8 = unicode
 class Ui_Dialog(object):
 	def setupUi(self, Dialog):
 		Dialog.setObjectName(_fromUtf8("Dialog"))
-		Dialog.resize(461, 307)
+		Dialog.resize(443, 331)
 		Dialog.setMinimumSize(QtCore.QSize(0, 307))
 
 		icon = QtGui.QIcon()
@@ -35,10 +35,11 @@ class Ui_Dialog(object):
 		self.horizontalLayout_7.setObjectName(_fromUtf8("horizontalLayout_7"))
 
 		self.pushButton_2 = QtGui.QPushButton(self.frame_2)
+		self.pushButton_2.setMaximumSize(QtCore.QSize(31, 16777215))
 		self.pushButton_2.setText(_fromUtf8(""))
 
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap((r"C:\qvisten_pipeline\qshot_testing\qshot_3_0_pyside2\icons\qshot\load4.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot_deploy/qshot_maya/icons/qshot/load4.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.pushButton_2.setIcon(icon1)
 		self.pushButton_2.setIconSize(QtCore.QSize(24, 24))
 		self.pushButton_2.setFlat(True)
@@ -71,19 +72,16 @@ class Ui_Dialog(object):
 		self.verticalLayout_10.setSpacing(0)
 		self.verticalLayout_10.setObjectName(_fromUtf8("verticalLayout_10"))
 
-		self.helpButton = QtGui.QPushButton(self.frame_2)
-		self.helpButton.setMinimumWidth(50)
-		self.helpButton.setMaximumSize(QtCore.QSize(50, 16777215))
-		self.helpButton.setStyleSheet('color:grey')
-		self.helpButton.setText(_fromUtf8(""))
+		self.tollsMenuButton = QtGui.QPushButton(self.frame_2)
+		self.tollsMenuButton.setMaximumSize(QtCore.QSize(25, 16777215))
+		self.tollsMenuButton.setText(_fromUtf8(""))
 
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../icons/icons/questionmark.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.helpButton.setIcon(icon2)
-		self.helpButton.setText('Help')
-		self.helpButton.setFlat(True)
-		self.helpButton.setObjectName(_fromUtf8("helpButton"))
-		self.verticalLayout_10.addWidget(self.helpButton)
+		icon2.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot_deploy/qshot_maya/icons/icons/tango_preferences_system.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.tollsMenuButton.setIcon(icon2)
+		self.tollsMenuButton.setFlat(True)
+		self.tollsMenuButton.setObjectName(_fromUtf8("tollsMenuButton"))
+		self.verticalLayout_10.addWidget(self.tollsMenuButton)
 
 		spacerItem1 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_10.addItem(spacerItem1)
@@ -221,35 +219,29 @@ class Ui_Dialog(object):
 		spacerItem4 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_3.addItem(spacerItem4)
 
-		self.okButton = QtGui.QPushButton(self.widget)
-		self.okButton.setMinimumSize(QtCore.QSize(0, 26))
-		self.okButton.setDefault(True)
-		self.okButton.setObjectName(_fromUtf8("okButton"))
-		self.horizontalLayout_3.addWidget(self.okButton)
-
-		self.cancelButton = QtGui.QPushButton(self.widget)
-		self.cancelButton.setMinimumSize(QtCore.QSize(0, 26))
-		self.cancelButton.setObjectName(_fromUtf8("cancelButton"))
-		self.horizontalLayout_3.addWidget(self.cancelButton)
+		self.buttonBox = QtGui.QDialogButtonBox(self.widget)
+		self.buttonBox.setOrientation(QtCore.Qt.Horizontal)
+		self.buttonBox.setStandardButtons(QtGui.QDialogButtonBox.Cancel|QtGui.QDialogButtonBox.Ok)
+		self.buttonBox.setCenterButtons(False)
+		self.buttonBox.setObjectName(_fromUtf8("buttonBox"))
+		self.horizontalLayout_3.addWidget(self.buttonBox)
 		self.verticalLayout_3.addLayout(self.horizontalLayout_3)
 		self.verticalLayout_4.addWidget(self.widget)
 
 		self.retranslateUi(Dialog)
-		#QtCore.QMetaObject.connectSlotsByName(Dialog)
+		QtCore.QMetaObject.connectSlotsByName(Dialog)
 
 	def retranslateUi(self, Dialog):
 		Dialog.setWindowTitle(_translate("Dialog", "Create Snapshot", None))
 		self.l_qlaunch.setText(_translate("Dialog", "Snapshot", None))
-		self.label_3.setText(_translate("Dialog", "Do you wish to create a snapshot? A snapshot is a quick backup of your scene, that you can\n"
-"go back to later. The file will be saved even if you cancel the snapshot.", None))
+		self.label_3.setText(_translate("Dialog", "Do you wish to create a snapshot?\n"
+"A snapshot is a quick backup of your scene, that you can go back to later.", None))
 		self.label.setText(_translate("Dialog", "Click the image to create a new screengrab", None))
 		self.aspect_label.setText(_translate("Dialog", "Aspect Ratio:", None))
 		self.aspect_free.setText(_translate("Dialog", "Free", None))
 		self.aspect_1_1.setText(_translate("Dialog", "1:1", None))
 		self.aspect_16_9.setText(_translate("Dialog", "16:9", None))
 		self.commit_label.setText(_translate("Dialog", "Description:", None))
-		self.okButton.setText(_translate("Dialog", "Ok", None))
-		self.cancelButton.setText(_translate("Dialog", "Cancel", None))
 
 from qshot.apps.snapshot.snapshot_widget import QTextEdit_w_KeyEvents
 from qshot.qt.tank.screen_grab import ScreenGrabButton

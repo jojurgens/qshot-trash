@@ -41,16 +41,7 @@ skal fjerne en refference.
 from __init__ import __version__
 import os,sys,time
 import datetime as dt
-from warnings import warn
 _TM = time.time()
-# ------------------------------------------------------------------------------
-if __name__=='__main__':
-	import imp; x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-	del(x,imp)
-# ------------------------------------------------------------------------------
-
 TIME_TOTAL = time.time()
 import qshot
 import qshot.core
@@ -73,14 +64,17 @@ import sidebar
 import toolbar
 import paths
 import actions
+import requests
+import __init__ as qload
 from constants import HOOKS
 
 import qshot.loggers2 as loggers
 
-SHOW_SUBTABS = True
+SHOW_SUBTABS = False
+_LOGNAME = 'qload.gui'
 
 class PublishedWindow(qshot.qt.window.MainWindow):
-	_log = loggers.getLogger(__name__+'.PublishedWindow')
+	_log = loggers.getLogger(_LOGNAME+'.PublishedWindow')
 	requestUpdate = QtCore.Signal(str, dict)
 
 	def __init__(self, parent, project=None):
@@ -116,7 +110,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.ctx = context
 		self._onContextChanged()
 
-	def __build(self): pass
+	def __BUILD(self): pass
 
 	def _build(self):
 		testdb = (' - TEST DATABASE' if qshot.database_config.test_db\
@@ -177,7 +171,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		    lambda x: self._onFileListFiltersChanged())
 
 		self._buildToolBar()
-		if not SHOW_SUBTABS:
+		if not qload.SHOW_SUBTABS:
 			self.fileList.bottomPane.hide()
 		self._log.debug('build done')
 
@@ -242,7 +236,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def selectedEntities(self):
 		return self.projectFilesTab.content
 
-	def __slots(self): pass
+	def __SLOTS(self): pass
 
 	def keyPressEvent(self, event):
 		if event.key() == Qt.Key_Escape:
@@ -262,9 +256,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			if entities:
 				print('\nSelected %s' % entities[0]['code'])
 				if len(entities)==1:
-					self.currentEntity = self.appx.find_one(entities[0]['entity_type'],
-						                                   id=entities[0]['id'],
-					                                       map_entity=False)
+					self.currentEntity = requests.find_one(entities[0]['entity_type'],
+						                                   id=entities[0]['id'])
 					self.appx.set_context(None, secret_argument=666)
 					self.windowLoadFiles([self.currentEntity])
 				else:
@@ -273,7 +266,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 				self.clear_context()
 
 		elif what=='assetListClicked':
-			self.currentEntity = self.appx.find_one('Asset', id=kwargs['ent_id'])
+			requests.find_one('Asset', id=kwargs['ent_id'])
 			self.appx.set_context(self.currentEntity, self.currentEntity['project'])
 			self.windowLoadFiles([self.currentEntity])
 
@@ -329,7 +322,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self._log.debug('_onFileListDoubleClick')
 		item = index.internalPointer()
 		data = item.sourceData
-		self.appx.set_context(**data['context_data'])
+		self.appx.set_context(secret_argument=666, **data['context_data'])
 		filepath = data['code']
 
 		self.appx.execute_command(HOOKS.open_file, {})
@@ -345,7 +338,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 	def _onPublishEventSelected(self, view, rowdata):
 		self._log.debug('')
-
 	def _onContextChanged(self):
 		if qshot.DEV and self.ctx and self.ctx.filepath:
 			import qshot.context
@@ -360,18 +352,15 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			else:
 				self.contextLabel.setText('None')
 				self.contextLabel.setToolTip('')
-
 	def __settings(self): pass
 
 	def settingsWrite(self):
-		self._log.debug('')
-		warn('QSettings')
+		self._log.warn('settingsWrite not implemented')
 		return
 
 	def restoreDefaults(self):
 		warn('QSettings')
-
-	def __misc_gui(self): pass
+	def _MISC_GUI(self): pass
 
 	def closeEvent(self, event):
 		"""
@@ -386,7 +375,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		else:
 			self.appx.shutdown()
 			super(PublishedWindow, self).closeEvent(event)
-
 	def getTab(self, name):
 		"""Returns the tab widget for given panel.
 		Use ``getPanel()`` to get the actual panel widget."""
@@ -403,7 +391,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			return self.fileList.sub_tabs.tabs[TABNAMES.qload_eventLog]
 		else:
 			raise NotImplementedError(name)
-
 	def getPanel(self, name):
 		"""Returns the pane widget for given name.
 		Use ``getTab()`` to get the parent tab widget."""
@@ -426,7 +413,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			return panel.isVisible() and panel.width() > 20 and panel.width() > 20
 		if name in ('explorer','childFiles','log'):
 			return panel.isVisible() and panel.height() > 20 and panel.height() > 20
-
 	def _addWidgetToolTips(self):
 		qth._addWidgetToolTips(self)
 

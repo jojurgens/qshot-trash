@@ -8,6 +8,7 @@ import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
 import qshot.gui.misc
 import qshot.lib.debug
+import qshot35.lib.debug
 from actions import _ACTIONS, _tooltip
 from constants import HOOKS
 import constants as c
@@ -23,24 +24,7 @@ class ToolBar(QtGui.QToolBar):
 
 	def _addActions(self):
 		def emit(x):
-##			if x in (HOOKS.reference_workfile,
-##					 HOOKS.reference_pubfile,)
-##				and nothing selected
 			self.signal_command.emit(x)
-		maya = 3
-		if maya==1:
-			maya_open = qicons.qshot.maya1_open
-			maya_impr = qicons.qshot.maya1_import
-			maya_refr = qicons.qshot.maya1_reference
-		if maya==2:
-			maya_open = qicons.qshot.maya2_open
-			maya_impr = qicons.qshot.maya2_import
-			maya_refr = qicons.qshot.maya2_reference
-		if maya==3:
-			maya_open = qicons.qshot.maya3_open
-			maya_impr = qicons.qshot.maya3_import
-			maya_refr = qicons.qshot.maya3_reference
-		#------------------------------------------------
 		actions = self._actions = qshot.odict()
 
 		actions['open_parent'] = \
@@ -159,10 +143,8 @@ class ToolBar(QtGui.QToolBar):
 			self.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
 			self.parent().centralWidget().setContentsMargins(0,0,0,0)# ltrb
 		else:
-			#self.setToolButtonStyle(Qt.ToolButtonTextBesideIcon)
 			self.setToolButtonStyle(Qt.ToolButtonIconOnly)
 			self.parent().centralWidget().setContentsMargins(0,10,0,0)# ltbg
-
 
 	def cmd_create_MOVE_THIS_WHERE_IT_BELONGS(self):
 		appi = qshot.core.get_app_from_parent(self)
@@ -183,14 +165,8 @@ class ToolBar(QtGui.QToolBar):
 			while self.width() < self.sizeHint().width() and i<len(self._actions):
 				actions[i].setText('')
 				i += 1
-##		if self.width()<791:
-##			self.setStyleSheet('QToolBar{spacing:0px;}')
-##		else:
-##			self.setStyleSheet('')
 
 		super(ToolBar, self).resizeEvent(event)
-
-
 
 
 class DebugMenu(qshot.gui.misc.DebugMenu):

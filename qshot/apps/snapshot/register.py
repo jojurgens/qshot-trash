@@ -10,11 +10,10 @@ from qpath import Path
 from qshot import sdict
 import qshot.api._base as api_base
 import qshot.projectpaths.resolve_path2 as res
-from qshot.thumbnail import DEFAULT_THUMBNAILS, DEFAULT_THUMBNAIL_FILES
 import qshot.loggers2 as _loggers
-LOG = _loggers.getLogger(_loggers.getLogName(__file__))
+from qshot.apps.published import requests
 
-from yaml import safe_dump, safe_load # path may need to be set by qshot.startup(), so import this last
+_LOGNAME = 'qload.snapshot'
 
 class WriteMeta(object):
 	_log = LOG
@@ -24,19 +23,15 @@ class WriteMeta(object):
 	             extra_files=None,
 	             snapshot_dir='',
 	             message='',
-	             screengrab_path = '',
-	             #thumbnail_data = None,
 	             default_screengrab = False,
-	             #projectfile = None
 	             metadata = None
 	             ):
-		self._log.info('')
+		self._log.info(sourcefile)
 		self._sourcefile = Path(sourcefile).fslash
 		self._extra_files = extra_files
 		metadata = metadata or {}
 		self._context = metadata.pop('context', None)
 
-		#self._projectfile = projectfile
 		snapshot_compressed = Path(snapshot_compressed)
 		self._snapshot_dir = (Path(snapshot_dir)
 		                      if snapshot_dir else snapshot_compressed.parent)
@@ -44,20 +39,12 @@ class WriteMeta(object):
 		snapshot_dir_base = unicode(self._snapshot_dir.replace(self._sourcefile.parent+'/', ''))
 		del(sourcefile, snapshot_dir)
 
-		userdata = self._get_user()
-		##f os.getenv('PROJECT_DIR'):
-		projectdir = os.getenv('PROJECTDIR','').replace('\\','/')
-		#path_base = strip_projectdir(projectdir, self._sourcefile.parent)
-		##else:
-		##	projectdir = path_base = ''
-
 		self.data = {
 		    'filename':       self._sourcefile.name,
 		    #'path_base':      path_base,# may still be full path. Fixed with db query later on
 		    'path_full':      self._sourcefile, # full path including filename, for compatibility with ProjectFile.code
-		    #'projectdir':     projectdir,
 		    'message':        message,
-		    'user':           userdata,
+		    'user':           self._get_user(),
 		    'code':           '%s/%s' % (self._sourcefile.name, self._snapshot_dir.name),
 		    'snapshot_file':  Path(snapshot_compressed).name,
 		    'snapshot_dir':   snapshot_dir_base,
@@ -135,14 +122,7 @@ class WriteMeta(object):
 					# We should be able to etract step for layout/block/anim from Maya FileInfo
 					self.data['step'] = mayainfo.get('fileInfo',{}).get('step', '').lower()
 
-
-##		(self._project, self._entity,
-##		 self.data['step'], resolve_error) =  self._entities_from_path()
-##		if resolve_error:
-##			self.data['resolve_error'] = resolve_error
-
 	def _get_filedate(self, path):
-		##self._log.nag('')
 		if path.exists():
 			return path.modified().datetime
 		return None
@@ -183,7 +163,6 @@ class WriteMeta(object):
 
 				import qshot.programs.maya.commands as qcm
 				shots = qcm.getAllShotData()
-				shotdata = []
 				for s in shots:
 					data = {}
 					for k in keys:
@@ -199,13 +178,7 @@ class WriteMeta(object):
 							data[k] = str(data[k])
 
 					maya_info['shots'].append(data)
-			#except:
-			#	pass
 		return maya_info
-		##except Exception as err:
-		##	print repr(err)
-		##	maya_info = None
-		##return None
 
 	def _get_user(self):
 		self._log.nag('')
@@ -216,7 +189,6 @@ class WriteMeta(object):
 		except Exception as err:
 			print repr(err)
 			userdata = None
-			user_record = None
 		return userdata
 
 	def _entities_from_path(self):
@@ -239,8 +211,6 @@ class WriteMeta(object):
 				entity_type = 'Sequence'
 				if '/light/' in self._sourcefile:
 					step = 'light'
-		#except Exception as err:
-		#	print('ERROR - _entities_from_path:',repr(err))
 		self._log.debug(('Resolved path to: {projectname}, {entity_code},'
 		                 ' {entity_type}, {step}').format(**locals()))
 		return projectname, entity_code, entity_type, step
@@ -323,22 +293,6 @@ class RegisterDb(object):
 		          #'user'
 		          ]:
 			self.dbdata[k] = metadata.get(k)
-##		              dict(#projectfile      = self._sourcefile,
-##		                   filename        = metadata['filename'],
-##		                   path_full       = metadata['path_full'],
-##		                   snapshot_dir    = metadata['snapshot_dir'], # sql
-##		                   snapshot_file   = metadata['snapshot_file'],
-##		                   code            = metadata['code'],
-##		                   message         = metadata['message'],
-##		                   step            = metadata['step'],
-##		                   #link_type       = 'Asset', #metadata['link_type']
-##		                   #link_code       = metadata['entity']['code'],
-##		                   #projectname     = metadata['project']['code'],
-##		                   software        = metadata['software'],
-##		                   sourcefile_date = metadata['sourcefile_date'],
-##		                   snapshot_date   = metadata['snapshot_date'],
-##		                   qshot_version   = qshot.__version__
-##		                   )
 
 		self._resolve_entities()
 
@@ -385,9 +339,13 @@ class RegisterDb(object):
 		self._log.nag('')
 		metadata, dbdata = self.metadata, self.dbdata
 		if metadata.get('project'):
-			self._project = api_base.resolve('Project',
+			self._project = requests.snapshot_resolve_entities('Project',
+															   metadata['project']['code'],
+															   errors='warn')
+			verify_shit = api_base.resolve('Project',
 			                                 metadata['project']['code'],
 			                                 errors='warn')
+			assert self._project.id == verify_shit.id
 			dbdata['project'] = self._project
 			dbdata['path_base'] = self._get_basepath()
 		else:
@@ -395,9 +353,14 @@ class RegisterDb(object):
 
 		if metadata.get('entity'):
 ##			dbdata['link_type'] = metadata['link_type']
-			self._entity = api_base.resolve(dbdata['link_type'],
+			self._entity = requests.snapshot_resolve_entities(dbdata['link_type'],
+															  metadata['entity']['code'],
+															  project=self._project)
+			verify_shit = api_base.resolve(dbdata['link_type'],
 		                                    metadata['entity']['code'],
 		                                    project=self._project)
+			assert self._entity.id == verify_shit.id
+
 			if self._entity:
 				if dbdata['link_type']=='Asset':
 					dbdata['assets'] = [self._entity]
@@ -410,9 +373,13 @@ class RegisterDb(object):
 					# Maya files containing shots are logged as Scene, so try
 					# to find the scene corresponding to current file
 					scenename = res.scene(metadata['filename'])
-					self._scene = api_base.resolve('Scene', scenename,
-				                                   project = self._project,
-				                                   errors='ignore')
+					self._scene = requests.snapshot_resolve_entities('Scene', scenename,
+																	 project = self._project,
+																	 errors='ignore')
+					verify_shit = api_base.resolve('Scene', scenename,
+													project = self._project,
+													errors='ignore')
+					assert self._scene.id == verify_shit.id
 					if self._scene:
 						dbdata['scenes'] = [self._scene]
 ##				dbdata['link_code'] = self._entity.code
@@ -422,10 +389,13 @@ class RegisterDb(object):
 		# registered, or the user is snapshotting an arbitrary file, but that
 		# doesn't matter all that much
 ##		if not self._projectfile:
-		self._projectfile  = api_base.resolve('ProjectFile',
-		                                      self.metadata['path_full'],
-		                                      precommit=qshot._NOCOMMIT,
-		                                      errors='ignore')
+		self._projectfile  = requests.snapshot_resolve_entities('ProjectFile',
+																self.metadata['path_full'],
+																precommit=qshot._NOCOMMIT, errors='ignore')
+		verify_shit = api_base.resolve('ProjectFile',
+										self.metadata['path_full'],
+										precommit=False, errors='ignore')
+		assert self._projectfile.id == verify_shit.id
 		if self._projectfile:
 			dbdata['files'] = [self._projectfile]
 

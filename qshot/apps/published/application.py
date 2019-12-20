@@ -34,10 +34,11 @@ import actions
 import publish_scratch
 
 MAYA = 'maya' in sys.executable
+_LOGNAME = 'qload.core'
 
 class PublishApp(qshot.core.application.Application):
 	id_2018 = ['QLoad', __version__]
-	_log = loggers.getLogger(__name__+'.APP')
+	_log = loggers.getLogger(_LOGNAME+'.APP')
 	__restarts__= 0
 	__name__ = 'QLoad'
 

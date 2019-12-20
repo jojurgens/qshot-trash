@@ -13,12 +13,6 @@ class GlobalTimer(object):
 			}
 		self.__dict__ = self.__shared_state[operation]
 
-##	def start(self, ):
-##		self.operation = operation
-##		self.sourcefile = sourcefile
-##		self.time = self.total_time = time.time()
-##		return self
-
 	def log(self, message):
 		time_passed = time.time()-self.time
 		total_time_passed = time.time()-self.total_time
@@ -52,8 +46,8 @@ class GlobalTimer(object):
 			self.reset(self.operation)
 
 if __name__=='__main__':
-	logger1 = GlobalTimer('balle')
-	logger2 = GlobalTimer('pisse')
+	logger1 = GlobalTimer('foo')
+	logger2 = GlobalTimer('bar')
 	logger1.log('1a')
 	time.sleep(0.1)
 	logger1.log('1b')

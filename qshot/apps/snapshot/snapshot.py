@@ -11,20 +11,16 @@ if MAYA:
 
 import snapshot_widget # local imports first (long story)
 import qshot
-from qshot import Path
+from qpath import Path
 from qshot.qt import QtGui, QtCore, Qt, getWindowParent
 import qshot.lib.helpers as h
 from qshot.thumbnail import DEFAULT_THUMBNAILS, DEFAULT_THUMBNAIL_FILES
-
 import qshot.loggers2 as loggers
-from qshot.lib.error_reporting import catch_errors, ErrorLogger
+from qshot.lib.error_reporting import catch_errors
 from qshot.apps.snapshot._debug import GlobalTimer
-#REPORTER = ErrorLogger(environment='qshot', suppress_reinit_warning=False)
 
-PLACEHOLDER_SCREENGRAB_IMAGE = qshot.STORAGE + "/placeholders/IndianHeadTestPattern16x9.png"
 MAYA_SAVE_FILE = False
 SHOW_PROGRESS = not MAYA
-
 DEBUG = False # not MAYA
 COMPRESS_FILE = False # debug hack - NOT compressing files isnt recommended, as json data will still contain the 7zip path
 MULTI_COMPRESS = False
@@ -32,11 +28,10 @@ OPEN_SNAPDIR = DEBUG
 DIALOG = not DEBUG
 DONT_WAIT_FOR_INPUT = DEBUG
 
-def refresh():
-	import register
-	reload(register)
-
 LOG = loggers.getLogger(__name__)
+
+def refresh():
+	reload(snapshot_widget)
 
 class SnapshotPaths(object):
 	def __init__(self, sourcefile):
@@ -84,7 +79,6 @@ class SnapShot(object):
 		self._log.info('Snapshot %s' % sourcefile)
 		self.args = locals().copy(); del(self.args['self'],self.args['sourcefile'])
 		self.args['maya'] = MAYA
-		#self._log.info(str(self.args))
 
 		if MAYA and not qt_widget:
 			from qshot.qt import getWindowParent
@@ -125,7 +119,6 @@ class SnapShot(object):
 
 
 	def show_thumbnail_dialog(self, parent=None):
-##		self._log.info('')
 		if self.args['thumbnail_data']:
 			raise qshot.exc.ArgumentError('Write boring error message here')
 		self._log.debug("show_thumbnail_dialog(%s, '%s', %s)")
@@ -192,8 +185,6 @@ class SnapShot(object):
 		# Copy the script for the Snapshot History dialog to the main snapshot dir
 		self._copy_snapshot_log_pyw()
 
-		#screengrab_tempfile = Path(screengrab_tempfile)
-
 		msg = "Start create_snapshot('%s', '%s', '%s')" % (self.sourcefile, message, screengrab_tempfile)
 		self._timer.log(msg); self._log.info(msg)
 
@@ -205,11 +196,7 @@ class SnapShot(object):
 			self._timers('Save scene done')
 
 		self._copy_sourcefile(paths)
-
-		#if screengrab_tempfile and screengrab_tempfile.exists():
 		self._do_screengrab_things(screengrab_tempfile)
-		#else:
-		#	self._log.debug('no screengrab tempfile')
 
 		if self.extra_files and MULTI_COMPRESS:
 			self.multi_compress()
@@ -328,7 +315,6 @@ class SnapShot(object):
 
 		saved_data, json_file, yaml_file = self.metadata.save()
 
-		##def __init__(self, data, screengrab_path, thumbnail_dict, project, entity, lazy=False):
 		if self.args['thumbnail_data']:
 			screengrab_path = ''
 		else:
@@ -607,7 +593,7 @@ if __name__=='__main__':
 	    #'screengrab_tempfile': u'C:\\Users\\jo\\AppData\\Local\\Temp\\blast3.0085.jpg',
 	    'sourcefile': __file__,
 	    'metadata': {'publish': True,
-	                 'fuckadoodle': True}
+	                 'shaddap': True}
 	}
 	main(**ARGS)
 
