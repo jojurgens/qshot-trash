@@ -320,7 +320,7 @@ class ExplorerWidget(QtGui.QWidget):
 			while i < 20:
 				i += 1
 				self.nearest_parent = self.nearest_parent.parent
-				if self.nearest_parent.exists():
+				if os.path.exists(self.nearest_parent):
 					self.nearest_parent_exists = True
 					break
 		return self.nearest_parent

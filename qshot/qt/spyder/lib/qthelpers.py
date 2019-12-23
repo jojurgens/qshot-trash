@@ -169,3 +169,28 @@ def add_actions(target, actions, insert_before=None):
 # jj removed get_item_user_text set_item_user_text create_bookmark_action create_module_bookmark_actions
 #            create_program_action create_python_script_action
 # jj removed DialogManager get_std_icon get_filetype_icon ShowStdIcons
+
+
+
+
+def create_plugin_layout(tools_layout, main_widget=None):
+    """
+    Returns a layout for a set of controls above a main widget. This is a
+    standard layout for many plugin panes (even though, it's currently
+    more often applied not to the pane itself but with in the one widget
+    contained in the pane.
+
+    tools_layout: a layout containing the top toolbar
+    main_widget: the main widget. Can be None, if you want to add this
+        manually later on.
+    """
+    layout = QVBoxLayout()
+    layout.setContentsMargins(0, 0, 0, 0)
+    spacing = calc_tools_spacing(tools_layout)
+    if spacing is not None:
+        layout.setSpacing(spacing)
+
+    layout.addLayout(tools_layout)
+    if main_widget is not None:
+        layout.addWidget(main_widget)
+    return layout

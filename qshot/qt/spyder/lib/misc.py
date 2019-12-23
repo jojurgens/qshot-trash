@@ -184,6 +184,20 @@ def get_common_path(pathlist):
             else:
                 return osp.abspath(common)
 
+
+def getcwd_or_home():
+    """Safe version of getcwd that will fallback to home user dir.
+
+    This will catch the error raised when the current working directory
+    was removed for an external program.
+    """
+    try:
+        return os.getcwd() # py3: os.getcwdu
+    except OSError:
+        debug_print("WARNING: Current working directory was deleted, "
+                    "falling back to home dirertory")
+        return get_home_dir()
+    
 if __name__ == '__main__':
     assert get_common_path([
                             'D:\\Python\\spyder-v21\\spyderlib\\widgets',

@@ -4,6 +4,7 @@ import qtawesome as qta
 #from spyderlib.config import CONF
 import qshot
 from qshot.qt.QtGui import QIcon, QWidget, QStyle, QColor
+import qshot.icons2 as qicons
 
 
 _resource = {
@@ -238,7 +239,11 @@ def icon(name, resample=False):
                   directory=_resource['directory'])
     _resource['loaded'] = True
     args, kwargs = SPYDER_FONTS[name]
-    return qta.icon(*args, **kwargs)
+    try:
+        return qta.icon(*args, **kwargs)
+    except:
+        return qshot.icon2.icons.bug.QIcon
+
 spyderIcon = icon
 
 @qshot.catch_errors
@@ -266,8 +271,6 @@ def icon2(name, **kwargs):
         return qta.icon(*args, **kwargs2)
     else:
         return qta.icon(name, **kwargs)
-##        import qshot.icons2 as qicons
-##        return qicons.balls.yellow.QIcon
     args, kwargs2 = _qtaargs[name]
     kwargs2.update(kwargs)
     return qta.icon(*args, **kwargs2)

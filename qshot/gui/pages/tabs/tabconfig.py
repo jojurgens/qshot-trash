@@ -121,6 +121,14 @@ class TabConfig(splitTabManager.SplitTabManager):
 	                  'title': 'File Browser',
 		              'icon': ima.icon2('fa.folder'),
 		              'trf_hello': '322ras'}])
+		
+		TABS.append([TABNAMES.explore2,
+	                 {'class': 'qshot.gui.explorer2.explorer2_tab.ExploreTab2',
+	                  'trf_pageType': TABNAMES.explore2,
+		              'code': TABNAMES.explore2,
+	                  'title': 'File Browser2',
+		              'icon': ima.icon2('fa.folder'),
+		              'trf_hello': '322ras2'}])
 
 	def _addQload(self):
 		self.tabs['bottom'].append(['qload',
