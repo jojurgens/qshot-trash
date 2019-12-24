@@ -14,15 +14,16 @@ from qshot import Path
 import qshot.config as CONFIG
 from qshot.config import drives
 import qshot.projectpaths
+import qshot.loggers2 as loggers
 
-from qshot.loggers2 import getLogName, getLogger
-DEBUG = getLogger('qshot.gui.explorer.explorer_widget_scratch').debug
+import qshot.gui.explorer as ex
+_log = loggers.getLogger(ex._LOGNAME+'.scratch')
 
 if 1:
 	def set_shitfucker(self, entity_type, what, data, step='', **kwargs):
 		msg = "set_shitfucker('%s', '%s', data[len(%s)], '%s', %s" \
 		      % (entity_type, what, len(data), step, kwargs)
-		DEBUG (msg);
+		_log.debug(msg);
 
 		if what=='ThisIsTheTaskPageDamnit':
 			dev = True
@@ -104,7 +105,7 @@ if 1:
 
 
 	def set_project(self, what, data):
-		DEBUG(what)
+		_log.debug(what)
 		what = what or 'root'
 		if not data[0]['path_root']:
 			self.show_message('Project root folder not defined', timeout=2000)
@@ -115,7 +116,7 @@ if 1:
 
 
 	def set_asset(self, what, dev, data, step=''):
-		DEBUG(what)
+		_log.debug(what)
 		import qshot.projectpaths.assetpath2 as ap2
 		path = ap2.ap2_assetdir_from_entity(data[0], step, db=False)
 		return self.chdir(path, showHideWidgets=False,
@@ -123,7 +124,7 @@ if 1:
 
 	def set_sequence(self, what, data, projectname='', seqname='', shotname='',
 	                 projectpaths=None, change_shot=True, step='', caller=''):
-		DEBUG(what)
+		_log.debug(what)
 		d = data[0]
 		if 'path_root' not in d:
 			warnings.warn('path_root')
@@ -135,7 +136,7 @@ if 1:
 		                  go_up_to_existing_parent=True)
 
 	def set_take(self, what, data, step='', caller='', **swallow):
-		DEBUG(what)
+		_log.debug(what)
 		import qshot.programs.dragon.paths as take_paths
 		paths = take_paths.get_paths(**data[0])
 		"""
@@ -162,13 +163,13 @@ if 1:
 		                  go_up_to_existing_parent=True)
 
 	def set_assetfile(self, what, data, step=''):
-		DEBUG(what)
+		_log.debug(what)
 		path = Path(data[0]['path_origin']).parent
 		return self.chdir(path, showHideWidgets=False,
 		                  go_up_to_existing_parent=True)
 
 	def set_version(self, what, data):
-		DEBUG(what)
+		_log.debug(what)
 		import qshot.projectpaths.version_path as vp
 		if len(data)>1:
 			paths = [vp.get_path(x) for x in data]
@@ -182,7 +183,7 @@ if 1:
 		                  go_up_to_existing_parent=True)
 
 	def set_movie(self, what, data):# 2.4 only
-		DEBUG(what)
+		_log.debug(what)
 		path = data[0]['path_base']
 		self.treewidget.selectionModel()
 		#self.s
@@ -370,7 +371,7 @@ HACK_STEP = []
 class GetShotPath(object):
 	def __init__(self, self_what, VATT, data, projectname='', seqname='', shotname='',
 		         projectpaths=None, change_shot=True, step='', caller=''):
-		DEBUG(VATT)
+		_log.debug(VATT)
 		if VATT not in HACK_WHAT:
 			HACK_WHAT.append(VATT)
 		if VATT not in HACK_STEP:
@@ -378,7 +379,7 @@ class GetShotPath(object):
 		HACK_STEP.append(step)
 ##		len_data = len(data)
 
-		DEBUG(str([VATT, projectname, seqname, shotname, change_shot, step, caller]))
+		_log.debug(str([VATT, projectname, seqname, shotname, change_shot, step, caller]))
 
 
 		self.what = self_what
@@ -492,7 +493,7 @@ class GetShotPath(object):
 if 1:
 	def set_shot_sm(self, VATT, data, projectname='', seqname='', shotname='',
 	                    projectpaths=None, change_shot=True, step='', caller=''):
-		DEBUG(VATT)
+		_log.debug(VATT)
 		import qshot.programs.dragon.paths
 		VATT = VATT or self.what
 		self.what = VATT or 'shot_dir'

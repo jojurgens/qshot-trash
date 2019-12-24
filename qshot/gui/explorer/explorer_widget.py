@@ -1,4 +1,5 @@
 import os, time, sys
+from functools import partial
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import imp
@@ -12,27 +13,28 @@ tm = time.time()
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 from qshot.lib.qpath import Path
-import qshot.qt.spyder.explorer as ex
+import qshot.qt.spyder.lib.qthelpers as spy
+import qshot.qt.spyder.explorer as spyder_explorer
 import qshot.qt.spyder.icon_manager as ima
 import qshot.config as CONFIG
 import qshot.config.tasks as config_tasks
 import qshot.projectpaths
 import qshot.qt.widgets.stateful as stateful
+
+import qshot.gui.explorer as ex
+from qshot.gui.explorer import _x
 import qshot.gui.explorer.explorer_widget_scratch as scratch
 import qshot.gui.explorer.fileinfo_widget as fileinfo_widget
 
-import qshot.loggers2 as _loggers
-_LOGNAME = _loggers.getLogName('_EXPLORER')
-_log = _loggers.getLogger(_LOGNAME).debug
-ADRESSBAR = False
+import qshot.loggers2 as loggers
+_log = loggers.getLogger(ex._LOGNAME+'.command')
 
 
 class AdressBar(QtGui.QToolBar):
-	_info, _debug, _debug2, _debug3 = \
-	    _loggers._make_sidebar_loggers('_EXPLORER')
+	_log = loggers.getLogger(ex._LOGNAME+'.AdressBar')
 
 	def __init__(self, parent, treeWidget, SUBTAB_ARGS):
-		self._debug('')
+		self._log.debug('')
 		super(AdressBar, self).__init__(parent)
 
 		self.treewidget = treeWidget # hack
@@ -57,14 +59,13 @@ class AdressBar(QtGui.QToolBar):
 		self.addWidget(QtGui.QLabel(' '))
 		def open_dir():
 			os.startfile(self.adress_field.text())
-		self.open_folder_action = ex.create_action(self, '',
+		self.open_folder_action = spy.create_action(self, '',
 				                                   icon=qicons.folder_open.getQIcon(),
 				                                   triggered=open_dir)
 		self.addAction(self.open_folder_action)
 
-
 	def _setup_navigation_actions(self):
-		self._debug('')
+		self._log.debug('')
 		def go_to(slot):
 			# threewidget is hidden when trying to go to folders that dont exist
 			# this is a cheap hack to ensure that the widget becomes visible again
@@ -79,8 +80,8 @@ class AdressBar(QtGui.QToolBar):
 				self.parent().spacer.show()
 
 		self.previous_action =\
-			ex.create_action(self, text='',
-				             icon=ex.get_icon('previous.png'),
+			spy.create_action(self, text='',
+				             icon=spy.get_icon('previous.png'),
 				             triggered = lambda: go_to(self.treewidget.go_to_previous_directory))
 
 		self.addAction(self.previous_action)
@@ -88,8 +89,8 @@ class AdressBar(QtGui.QToolBar):
 		self.connect(self.treewidget, QtCore.SIGNAL("set_previous_enabled(bool)"),
 				     self.previous_action.setEnabled)
 
-		self.next_action = ex.create_action(self, '',
-				                            icon=ex.get_icon('next.png'),
+		self.next_action = spy.create_action(self, '',
+				                            icon=spy.get_icon('next.png'),
 				                            triggered = lambda: go_to(self.treewidget.go_to_next_directory))
 		self.addAction(self.next_action)
 		self.next_action.setEnabled(False)
@@ -99,15 +100,14 @@ class AdressBar(QtGui.QToolBar):
 		self.connect(self.treewidget, QtCore.SIGNAL("set_next_enabled(bool)"),
 				     self.next_action.setEnabled)
 
-		parent_action = ex.create_action(self, text='',
-				                         icon=ex.get_icon('up.png'),
+		parent_action = spy.create_action(self, text='',
+				                         icon=spy.get_icon('up.png'),
 				                         triggered = lambda: go_to(self.treewidget.go_to_parent_directory))
 		self.addAction(parent_action)
 
 
 class ExplorerWidget(QtGui.QWidget):
-	_info, _debug, _debug2, _debug3 = \
-	    _loggers._make_sidebar_loggers('_EXPLORER')
+	_log = loggers.getLogger(ex._LOGNAME+'.ExplorerWidget'+_x)
 
 	"""Explorer widget"""
 	sig_option_changed = QtCore.Signal(str, object)
@@ -120,7 +120,6 @@ class ExplorerWidget(QtGui.QWidget):
 		info['ERRLOG: '].update({'self.what': self.what,
 		                         'exploreTab': exploreTab._WIDGETNAMEX})
 		return info
-
 
 	# jj: added rootdir; argument; default name_filters and valid_types to None
 	def __init__(self, parent, APPX,
@@ -135,17 +134,17 @@ class ExplorerWidget(QtGui.QWidget):
 	             SUBTAB_ARGS=None,
 	             objectName = ''):
 		super(ExplorerWidget, self).__init__(parent)
-		self._debug('')
+		self._log.debug('')
 		self.DICT = self.__dict__
 		#assert parent is not None
 		assert isinstance(APPX, qshot.core.Application)
-		self.appx = qshot.core.connect_to_app2(self, APPX, 'ExplorerWidget') # only needed for popup, should fix
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'ExplorerWidget'+_x) # only needed for popup, should fix
 
 		self.setWindowTitle('suppestua')
 		if objectName:
-			objectName += '/ExplorerWidget'
+			objectName += '/ExplorerWidget'+_x
 		else:
-			objectName += 'ExplorerWidget'
+			objectName += 'ExplorerWidget'+_x
 		self.NAME = objectName
 		self.setObjectName(objectName)
 
@@ -162,8 +161,8 @@ class ExplorerWidget(QtGui.QWidget):
 		self.buildWidget(show_cd_only, show_all, name_filters, valid_types, rootdir, SUBTAB_ARGS)
 
 	def buildWidget(self, show_cd_only, show_all, name_filters, valid_types, rootdir, SUBTAB_ARGS):
-		self._debug('')
-		self.treewidget = ex.ExplorerTreeWidget(self, show_cd_only=show_cd_only)
+		self._log.debug('')
+		self.treewidget = spyder_explorer.ExplorerTreeWidget(self, show_cd_only=show_cd_only)
 		self.treewidget.setObjectName(self.NAME+'/treewidget')
 		self.treewidget.on_selection_changed.connect(self.on_selection_changed)
 		self.treewidget.setup(name_filters=name_filters,
@@ -180,10 +179,10 @@ class ExplorerWidget(QtGui.QWidget):
 		self.toolbar = ToolBar(self, self.treewidget, SUBTAB_ARGS,
 		                       objectName=self.NAME+'/toolbar')
 
-		vlayout = QtGui.QVBoxLayout()
+		vlayout = self.mainLayout = QtGui.QVBoxLayout()
 		self.setLayout(vlayout)
 
-		if ADRESSBAR:
+		if ex._ADRESSBAR:
 			self.adress_bar = AdressBar(self, self.treewidget, SUBTAB_ARGS)
 			vlayout.addWidget(self.adress_bar)
 		vlayout.addWidget(self.toolbar)
@@ -217,9 +216,8 @@ class ExplorerWidget(QtGui.QWidget):
 ##		self.warningLabel.hide()
 ##		vlayout.insertWidget(1, self.warningLabel)
 
-
 	def on_selection_changed(self, paths):
-		self._debug('')
+		self._log.debug('')
 		if paths:
 			if self.sub_panel:
 				# Removed the tabs - only have self.tab_fileinfo now. Just keeping this in case I change my mind
@@ -231,7 +229,7 @@ class ExplorerWidget(QtGui.QWidget):
 				self.tab_fileinfo.load(paths[0])
 
 	def set_url_field(self, path, blockSignals=None):
-		self._debug('')
+		self._log.debug('')
 		if blockSignals:
 			self.toolbar.adress_field.blockSignals(True)
 		self.toolbar.adress_field.setText(path)
@@ -241,7 +239,7 @@ class ExplorerWidget(QtGui.QWidget):
 		self.tab_debug.load(text)
 
 	def set_shitfucker(self, entity_type, what, data, set_button=False, **kwargs):
-		self._debug('')
+		self._log.debug('')
 		self._shitfuck_args = locals().copy()
 		self.toolbar.set_button_visibility(entity_type)
 
@@ -256,21 +254,21 @@ class ExplorerWidget(QtGui.QWidget):
 		# todo: This is all just one gigantic spaghetti code cluster fuck
 		if set_button and self.toolbar.buttons:
 			if data[0]['projectname']=='big_buck_bunny':
-				self._debug('big_buck_bunny setChecked shotdir button')
+				self._log.debug('big_buck_bunny setChecked shotdir button')
 				self.toolbar.buttons['shotdir'].setChecked(True)
 				self.what = 'shotdir'
 
 			elif entity_type in ('Shot','Task'):
 				if what in ('block','anim','light'):
-					self._debug('setChecked animdir button')
+					self._log.debug('setChecked animdir button')
 					self.toolbar.buttons['animdir'].setChecked(True)
 					self.what = 'animdir'
 				elif what == 'render':
-					self._debug('setChecked output_render button')
+					self._log.debug('setChecked output_render button')
 					self.toolbar.buttons['output_render'].setChecked(True)
 					self.what = 'output_render'
 				elif what=='comp':
-					self._debug('setChecked compdir button')
+					self._log.debug('setChecked compdir button')
 					self.toolbar.buttons['compdir'].setChecked(True)
 					self.what = 'compdir'
 		scratch.set_shitfucker(self, entity_type, what, data, **kwargs)
@@ -279,7 +277,7 @@ class ExplorerWidget(QtGui.QWidget):
 	def hide_widgets(self, yes_really_do_it_hack=True):
 		if not yes_really_do_it_hack:
 			return
-		self._debug('')
+		self._log.debug('')
 		self.toolbar.hide()
 		self.treewidget.hide()
 		if self.sub_panel:
@@ -291,7 +289,7 @@ class ExplorerWidget(QtGui.QWidget):
 	def show_widgets(self, yes_really_do_it_hack=True):
 		if not yes_really_do_it_hack:
 			return
-		self._debug('')
+		self._log.debug('')
 		self.toolbar.show()
 		self.treewidget.show()
 		if self.sub_panel:
@@ -312,7 +310,7 @@ class ExplorerWidget(QtGui.QWidget):
 		self.nearest_parent = ''
 		self.nearest_parent_exists = False
 
-		if not dirpath.exists():
+		if not os.path.exists(dirpath):
 			self.requested_path_exists = False
 			self.nearest_parent = dirpath
 			# walk up to nearest existing
@@ -330,9 +328,9 @@ class ExplorerWidget(QtGui.QWidget):
 		   and not os.path.exists(path):
 			return
 		if not path:
-			self._debug('CHDIR abort - no path')
+			self._log.debug('CHDIR abort - no path')
 			return False
-		self._debug('CHDIR '+path)
+		self._log.debug('CHDIR '+path)
 		# qvisten specific
 		if os.getenv('USERDOMAIN', os.getenv('DOMAIN', '')).lower() != 'qvisten'\
 		   and (not ':' in path.lower() or path.lower().startswith('q')):
@@ -379,9 +377,8 @@ class ExplorerWidget(QtGui.QWidget):
 				self.show_message(u'Python error:\n'+unicode(err))
 			return False
 
-
-	def show_message(self, text='Shit ass', timeout=1000, closable=True):
-		self._debug(text)
+	def show_message(self, text='', timeout=1000, closable=True):
+		self._log.debug(text)
 		self.appx.gui.hidePopupThing()
 
 		popup = self.appx.gui.showPopupThing(text,
@@ -396,9 +393,8 @@ class ExplorerWidget(QtGui.QWidget):
 		popup.updatePosition(windowPoint)
 		popup.show()
 
-
 	def _on_link_clicked(self, link):
-		self._debug(link)
+		self._log.debug(link)
 		self.appx.gui.hidePopupThing()
 		if link=='x':
 			return
@@ -422,7 +418,7 @@ class ExplorerWidget(QtGui.QWidget):
 						                  QtGui.QMessageBox.Ok)
 
 	def _fix_stupid_buttons(self, entity_type, what, data, set_button=False, **kwargs):
-		self._debug('%s %s' % (entity_type, what))
+		self._log.debug('%s %s' % (entity_type, what))
 ##		if 'Task' in daddy._WIDGETNAMEX:
 ##			# hack hack hack 2014-11-11
 ##			if what:
@@ -439,15 +435,14 @@ class ExplorerWidget(QtGui.QWidget):
 
 
 class ToolBar(QtGui.QToolBar):
-	_info, _debug, _debug2, _debug3 = \
-	    _loggers._make_sidebar_loggers('_EXPLORER')
+	_log = loggers.getLogger(ex._LOGNAME+'.ToolBar')
 
 	def __init__(self, parent, treeWidget, SUBTAB_ARGS, objectName=''):
 		super(ToolBar, self).__init__(parent)
 		self.NAME = objectName
 		self.setObjectName(objectName)
 
-		self._debug('')
+		self._log.debug('')
 		self.DICT = self.__dict__
 		self.treewidget = treeWidget # hack
 		self.SUBTAB_ARGS = SUBTAB_ARGS
@@ -459,7 +454,7 @@ class ToolBar(QtGui.QToolBar):
 			'Asset': 'assetdir'
 		}
 
-		if not ADRESSBAR:
+		if not ex._ADRESSBAR:
 			self._setup_navigation_actions()
 
 			# jj: added open folder action
@@ -475,14 +470,13 @@ class ToolBar(QtGui.QToolBar):
 				else:
 					path.startfile()
 
-			self.open_folder_action = ex.create_action(self, '',
-						                               icon=qicons2.folder_open.getQIcon(),
-						                               triggered=open_dir)
+			self.open_folder_action = spy.create_action(self, '',
+						                                icon=qicons2.folder_open.getQIcon(),
+						                                triggered=open_dir)
 			self.addAction(self.open_folder_action)
 
-
 		self.adress_field = QtGui.QLineEdit(self)
-		if ADRESSBAR:
+		if ex._ADRESSBAR:
 			self.adress_field.hide()
 		else:
 			#self.adress_field.setText(r'N:\pelle2\footage')
@@ -496,14 +490,13 @@ class ToolBar(QtGui.QToolBar):
 		else:
 			self._setup_buttons()
 
-
 	def _setup_navigation_actions(self):
 		def go_to(slot):
 			# treewidget is hidden when trying to go to folders that dont exist
 			# this is a cheap hack to ensure that the widget becomes visible again
 			# when pressing the navigation buttons
 			# actually, we may not need this
-			self._debug('go to %s'%slot)
+			self._log.debug('go to %s'%slot)
 			changed_dir = slot()
 			if changed_dir:
 				self.parent().treewidget.show()
@@ -512,8 +505,8 @@ class ToolBar(QtGui.QToolBar):
 				self.parent().treewidget.hide()
 				self.parent().spacer.show()
 
-		self.previous_action =  ex.create_action(self, text='',
-				                                 icon=ex.get_icon('previous.png'),
+		self.previous_action =  spy.create_action(self, text='',
+				                                 icon=spy.get_icon('previous.png'),
 				                                 triggered = lambda: go_to(self.treewidget.go_to_previous_directory))
 
 		self.addAction(self.previous_action)
@@ -522,8 +515,8 @@ class ToolBar(QtGui.QToolBar):
 ##		#self.connect(self.treewidget, QtCore.SI GNAL("set_previous_enabled(bool)"),
 ##	            self.previous_action.setEnabled)
 
-		self.next_action = ex.create_action(self, '',
-				                            icon=ex.get_icon('next.png'),
+		self.next_action = spy.create_action(self, '',
+				                            icon=spy.get_icon('next.png'),
 				                            triggered = lambda: go_to(self.treewidget.go_to_next_directory))
 		self.addAction(self.next_action)
 		self.next_action.setEnabled(False)
@@ -533,18 +526,17 @@ class ToolBar(QtGui.QToolBar):
 ##		self.connect(self.treewidget, QtCore.SI GNAL("set_next_enabled(bool)"),
 ##				     self.next_action.setEnabled)
 
-		parent_action = ex.create_action(self, text='',
-				                         icon=ex.get_icon('up.png'),
+		parent_action = spy.create_action(self, text='',
+				                         icon=spy.get_icon('up.png'),
 				                         triggered = lambda: go_to(self.treewidget.go_to_parent_directory))
 		self.addAction(parent_action)
-
 
 	def _setup_buttons(self):
 		self.buttons = {}
 		self.buttons2 = {'Asset': {}, 'Sequence':{}, 'Shot':{}, 'Take': {}, 'Render': {}}
 		self.addWidget(QtGui.QLabel('   '))
 
-		action = ex.create_action(self, text='TISSEFANT')
+		action = spy.create_action(self, text='TISSEFANT')
 		#action.entity_type = 'Shot'
 		self.addAction(action)
 		action.setCheckable(True)
@@ -577,7 +569,7 @@ class ToolBar(QtGui.QToolBar):
 			for (name, code) in category:
 				# @09340
 				triggered = lambda checked, e=entity_type, w=code: switch_dir(e,w)
-				action = ex.create_action(self, text=name, triggered=triggered)
+				action = spy.create_action(self, text=name, triggered=triggered)
 				action.entity_type = entity_type
 				self.addAction(action)
 				action.setCheckable(True)
@@ -666,14 +658,14 @@ class ToolBar(QtGui.QToolBar):
 		return names_codes#, switch_dir
 
 	def set_shot_enabled(self, on_off):
-		self._debug('set_shot_enabled %s'%on_off)
+		self._log.debug('set_shot_enabled %s'%on_off)
 		for widget in self.buttons.values():
 			widget.setEnabled(on_off)
 
 	def set_button_visibility(self, entity_type):
 		if not self.buttons:
 			return
-		self._debug('set_button_visibility %s'%entity_type)
+		self._log.debug('set_button_visibility %s'%entity_type)
 		for k, thing in self.buttons.items():
 			thing.setVisible(thing.entity_type==entity_type)
 
@@ -700,7 +692,7 @@ class ToolBar(QtGui.QToolBar):
 		"""Set check state on all buttons (we have buttons for all entity_types, with
 		the ones for the active type currently visible, so we need to make sure
 		that none of the none-visible ones is selected)"""
-		self._debug('')
+		self._log.debug('')
 		if not self.buttons:
 			return
 		for butt in self.buttons.values():
@@ -715,8 +707,8 @@ class ToolBar(QtGui.QToolBar):
 
 
 class SideBar(QtGui.QFrame):
-	_info, _debug, _debug2, _debug3 = \
-	    _loggers._make_sidebar_loggers('_EXPLORER')
+	_log = loggers.getLogger(ex._LOGNAME+'.SideBar')
+
 	def __init__(self, parent, objectName):
 		super(SideBar, self).__init__(parent)
 		self.NAME = objectName
@@ -748,7 +740,7 @@ class SideBar(QtGui.QFrame):
 
 def _override__create_context_menu_actions(self):
 	"""Create context menu actions"""
-	_log('')
+	_log.debug('')
 	actions = []
 	fnames = self.get_selected_filenames()
 #	new_actions = self.create_file_new_actions(fnames)
@@ -773,7 +765,7 @@ def _override__create_context_menu_actions(self):
 @qshot.core.override
 def _override_create_file_manage_actions(self, fnames, actions=None):
 	"""Return file management actions"""
-	_log('')
+	_log.debug('')
 
 	actions = actions or []
 
@@ -806,18 +798,18 @@ def _override_create_file_manage_actions(self, fnames, actions=None):
 		                          (c.HOOKS.launch_file, 'Open in New Maya')]:
 
 			callback = lambda *x: self.app.execute_command(integrator, callback_args)
-			action = ex.create_action(text=label, triggered=callback, **action_args)
+			action = spy.create_action(text=label, triggered=callback, **action_args)
 			actions.append(action)
 
 
 	actions += [None]
 	actions += [
 		None,
-		ex.create_action(self, "Open Parent Folder",
-	                     triggered=lambda fn=fnames, *x: selectfiles(fn),
+		spy.create_action(self, "Open Parent Folder",
+	                     triggered=partial(selectfiles, fnames),
 	                     icon=ima.icon2('folder')),
-		ex.create_action(self, "Copy Path to Clipboard",
-	                     triggered=lambda fn=fnames, *x: copy_path(fn))
+		spy.create_action(self, "Copy Path to Clipboard",
+	                     triggered=partial(copy_path, fnames))
 	]
 	return actions
 
@@ -828,11 +820,11 @@ def selectfiles(fnames):
 def copy_path(filenames):
 	clipboard = QtGui.QApplication.clipboard()
 	clipboard.setText('\n'.join(filenames))
-	_log(unicode(filenames))
+	_log.debug(unicode(filenames))
 
 
 ##def maya_filecommand(action, path, save=True):
-##	_log('%s %s'  %(action, path))
+##	_log.debug('%s %s'  %(action, path))
 ##	from qshot.programs.maya import MayaConnection
 ##	maya = MayaConnection()
 ##	maya.send(action, path=path, save=save)

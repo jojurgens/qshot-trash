@@ -22,7 +22,7 @@ import subprocess
 import sys
 
 # Third party imports
-from  qshot.qt import QtGui, QtCore, Qt, QtWidgets 
+from  qshot.qt import QtGui, QtCore, Qt, QtWidgets
 from qtpy.compat import getexistingdirectory, getsavefilename
 from qtpy.QtCore import (QDir, QFileInfo, QMimeData, QSize,
                          QSortFilterProxyModel, Qt, QTimer, QUrl, Signal, Slot)
@@ -35,7 +35,7 @@ from qtpy.QtWidgets import (QApplication, QFileIconProvider, QFileSystemModel,
 # Local imports
 #sys.path.insert(0, r'C:\qvisten_pipeline\gigapipe\qt\spyder')
 #from spyder.config.base import _, get_home_dir
-from explorer2019_lib import _, get_home_dir 
+from explorer2019_lib import _, get_home_dir
 
 #from spyder.config.manager import CONF
 from explorer2019_lib import get_home_dir, CONF
@@ -69,6 +69,8 @@ except:
 ##sys.path.insert(1, r'C:\qvisten_pipeline\gigapipe\qt\spyder')
 import icon_manager as ima
 sys.path.pop(0)
+
+LOG_DRAG_DROP = False
 
 def open_file_in_external_explorer(filename):
 	if sys.platform == "darwin":
@@ -202,7 +204,7 @@ class DirView(QTreeView):
 
 		# Signals
 		header.customContextMenuRequested.connect(self.show_header_menu)
-###################################################################################################		
+###################################################################################################
 		# Custom Qshot stuff
 		self.is_dragging = False
 		self.last_clicked_index = None
@@ -285,7 +287,6 @@ class DirView(QTreeView):
 			urls = [QtCore.QUrl.fromLocalFile(pathstr)]
 		else:
 			urls = map(QtCore.QUrl.fromLocalFile, paths)
-
 
 		if LOG_DRAG_DROP:
 			self.__debug('dragging %s' % str(urls))
@@ -419,7 +420,7 @@ class DirView(QTreeView):
 			if LOG_DRAG_DROP:
 				self.__debug('dropEvent ignore')
 			event.ignore()
-###################################################################################################	
+###################################################################################################
 
 	#---- Model
 	def setup_fs_model(self):
@@ -541,12 +542,12 @@ class DirView(QTreeView):
 				return osp.dirname(fname)
 
 	#---- Tree view widget
-	def setup(self, name_filters=['*.py', '*.pyw'], show_all=False,
-	          single_click_to_open=False, file_associations={}):
+	def setup(self, name_filters=None, show_all=False,
+	          single_click_to_open=False, file_associations={}): # name_filters=['*.py', '*.pyw']
 		"""Setup tree widget"""
 		self.setup_view()
 
-		self.set_name_filters(name_filters)
+		self.set_name_filters(name_filters or [])
 		self.show_all = show_all
 		self.single_click_to_open = single_click_to_open
 		self.set_file_associations(file_associations)
@@ -1732,6 +1733,9 @@ class ExplorerTreeWidget(DirView):
 	set_next_enabled = Signal(bool)
 	sig_open_dir = Signal(str)
 
+	dir_changed = QtCore.Signal(unicode) # Qshot
+	on_selection_changed = QtCore.Signal(list) # Qshot
+
 	def __init__(self, parent=None, show_cd_only=None):
 		DirView.__init__(self, parent)
 
@@ -1747,6 +1751,52 @@ class ExplorerTreeWidget(DirView):
 
 		# Enable drag events
 		self.setDragEnabled(True)
+
+	def selectionChanged(self, selection_old, selection_new): # Qshot
+		rows = self.selectionModel().selectedRows()
+		paths = map(self.model().filePath, rows)
+		self.on_selection_changed.emit(paths)
+		super(ExplorerTreeWidget, self).selectionChanged(selection_old, selection_new)
+
+		##if qshot.DEV and paths:
+		##	appi = qshot.core.get_app_from_parent(self)
+		##	# cheap debug hack boom
+		##	appi.entity_from_path(paths[0], caller='Explorer', errors='ignore')
+
+	def getSelectedItems(self): # Qshot
+		#self.__debug('')
+		return [index.internalPointer() for index in self.selectionModel().selectedRows()]
+
+
+	def getSelected(self): # Qshot
+		# TODO: ? Get selected column number. This remains the same when columns are reordered
+		# TODO: ? The last selection is returned when in fact nothing is selected
+
+		indexes = self.selectionModel().selectedRows()
+		currentIndex = self.selectionModel().currentIndex()
+		rows = []
+		for index in indexes:
+			item = index.internalPointer()
+			colnum = currentIndex.column()
+
+			rows.append(sdict(
+				item =      item,
+				row =      item,
+				treeItemx = item,
+				index =    index,
+				currentIndex = currentIndex,
+				rownum =   index.row(),
+				colnum =   colnum,
+				rowdata =  item.itemData,
+				sourcedata = {},
+				columnConfig = item.itemData[colnum]._column,
+				celldata = item.itemData[colnum]
+			))
+			if not item.isGroupingRow:
+				rows[-1]['sourcedata'] = item.itemData[0]._rowSourceData18
+			self.__debug('%i rows'%len(rows))
+
+		return rows
 
 	#---- Context menu
 	def setup_common_actions(self):
@@ -1880,13 +1930,15 @@ class ExplorerTreeWidget(DirView):
 			# See spyder-ide/spyder#5183
 			self.history.pop(self.histindex)
 
+		self.dir_changed.emit(directory) # Qshot
+
 
 class ExplorerWidget(QWidget):
 	"""Explorer widget"""
 	sig_option_changed = Signal(str, object)
 	sig_open_file = Signal(str)
 	open_dir = Signal(str)
-	
+
 	# jj: added rootdir; argument; default name_filters and valid_types to None
 
 	def __init__(self, parent=None, name_filters=['*.py', '*.pyw'],

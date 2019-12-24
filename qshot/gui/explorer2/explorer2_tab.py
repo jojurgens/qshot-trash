@@ -1,24 +1,25 @@
 import time
 import qshot
 import qshot.sql.model as m
+import qshot.loggers2 as loggers
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qtwidgets as qtw
-from qshot.gui.explorer2.explorer2_widget import ExplorerWidget2
 import qshot.gui.pages.tabs as tabs
-import qshot.loggers2 as loggers
-_LOGNAME = loggers.getLogName(__file__)
 
-CONTEXT_LABEL = False
+
+import qshot.gui.explorer2 as ex
+from qshot.gui.explorer2 import _x
+from qshot.gui.explorer2.explorer2_widget import ExplorerWidget2
 
 class ExploreTab2(tabs.PagePanel):
-	__debug = loggers.getLogger(_LOGNAME+'.ExploreTab2').debug
+	_log = loggers.getLogger(ex._LOGNAME+'.ExploreTab'+_x)
 	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
 
 	def __init__(self, *args, **kwargs):
 		super(ExploreTab2, self).__init__(*args, **kwargs)
 
 	def buildPanel(self):
-		self.__debug('')
+		self._log.debug('')
 		self.DICT = self.__dict__
 		self._qtw = {}
 		tm = time.time()
@@ -29,16 +30,16 @@ class ExploreTab2(tabs.PagePanel):
 
 		self.content = ExplorerWidget2(self, self.app18,
 		                              SUBTAB_ARGS=self.trf_parentPageConfig,
-		                              objectName=self.objectName()+'/ExplorerWidget2')
+		                              objectName=self.objectName()+'/ExplorerWidget'+_x)
 		self.content.signal_subtab_to_parent_2019.connect(
 		    lambda *x: self.signal_subtab_to_parent_2019.emit(*x))
 		self.mainLayout.addWidget(self.content)
 		#self.mainLayout.addWidget(QtGui.QPushButton('tiss'))
-		loggers.timing('Build', 'EntTab built ExploreTab2', tm)
+		loggers.timing('Build', 'EntTab built ExploreTab'+_x, tm)
 
-		if CONTEXT_LABEL:
+		if ex._CONTEXT_LABEL:
 			self.contextLabel = qtw.Label(self, 'contextLabel', text=' ')
-			self.mainLayout.addWidget(self.contextLabel)
+			self.content.mainLayout.addWidget(self.contextLabel)
 			self.contextLabel.setFixedHeight(20)
 			self.content.treewidget.on_selection_changed\
 				                   .connect(self._resolveContextTest)
@@ -46,7 +47,7 @@ class ExploreTab2(tabs.PagePanel):
 	def clear(self):
 		self.content.hide_widgets()
 
-	if CONTEXT_LABEL:
+	if ex._CONTEXT_LABEL:
 		def _resolveContextTest(self, files):
 			if not files:
 				self.contextLabel.setText(' ')
@@ -62,13 +63,13 @@ class ExploreTab2(tabs.PagePanel):
 					text = 'None'
 				else:
 					css = 'color:orange' if not context.step else 'color:lightgrey'
-					text = context.text()
+					text = context.text() or 'none'
 			except Exception as err:
 				css = 'color:red'
 				text = repr(err)
 				#self.appx.raise_exception(err)
 			self.contextLabel.setStyleSheet(css)
-			self.contextLabel.setText(text)
+			self.contextLabel.setText('context: '+text)
 
 	def loadPanel(self, page_type, parentPageData, what, secretArg):
 		if secretArg!='strutsetryne':
