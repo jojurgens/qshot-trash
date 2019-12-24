@@ -19,7 +19,8 @@ logging.addLevelName(DEBUG2, "DEBUG2")
 
 _NULLHANDLER = logging.NullHandler
 FORMATTING_TEMPLATE = '%(levelname)5s %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s'# (%(levelname)s)
-EXTRA_LOGGERS = ('PREFS', 'NOTE', 'SIDEBAR', 'BUILD', 'qgrid2')
+EXTRA_LOGGERS = ('PREFS', 'NOTE', 'SIDEBAR', 'BUILD',
+                 'qgrid2', 'EXPLORER1', 'EXPLORER2')
 
 class QshotLogger(logging.getLoggerClass()):
 	def __init__(self, name, level=logging.NOTSET):
@@ -201,21 +202,20 @@ def getLogger(name, level=0):
 	LOGGERS[name] = logger
 	return logger
 
-# Various loggers that are disabled by default, to avoid insane amounts of logging
-# on things we usually don't need to see
+# Various loggers that are disabled by default, to avoid insane amounts of
+# logging on things we usually don't need to see
 getLogger('qshot.PREFS').setLevel(WARN)
 
 LOADLOG = getLogger('qshot.LOADING.load')
 getLogger('qshot.LOADING').setLevel(WARN)
 
-getLogger('qshot.SIDEBAR').setLevel(WARN)
-getLogger('qshot.NOTE').setLevel(WARN)
-getLogger('qshot.BUILD').setLevel(WARN)
-getLogger('qshot.qgrid2').setLevel(WARN)
-getLogger('qshot.gui.pages.entity_grid.PageGrid').setLevel(WARN)
+for x in EXTRA_LOGGERS:
+	getLogger('qshot.'+x).setLevel(INFO)
 
 def getLogName(path):
 	"""Qshot/Qvisten hack"""
+	import qshot
+	#qshot.RAISE_HELL('getLogName')
 	path2 = path.replace('\\','/')
 	if '/qshot' in path2:
 		path2 = 'qshot/'+path2.split('/qshot/')[-1]
@@ -235,6 +235,7 @@ def getLogName(path):
 	return path2.replace('/','.')
 
 def setLevel(level):
+	qshot.RAISE_HELL('QSHOT_LOGGER.setLevel')
 	QSHOT_LOGGER.setLevel(level)
 
 def addSocketHandler(logger=None, format_template=FORMATTING_TEMPLATE):
@@ -294,7 +295,7 @@ def showWindow(level=DEBUG):
 	cmd = '"%s" "%s/logview/MAIN.pyw"' % (qshot._PYTHONW, qshot.VENDOR_DIR)
 	print(cmd)
 	subprocess.Popen(cmd)
-	setLevel(DEBUG)
+	QSHOT_LOGGER.setLevel(DEBUG)
 
 def chooseLevel(logger, tm, treshold=0.5):
 	if tm < treshold:
@@ -356,59 +357,96 @@ class FakeLogger(object):
 # ------------------------------------------------------------------------------
 
 def logLevelMenu(parent):
+	"""
+	Build a custom Qshot menu for enabling various loggers - both the default
+	Qshot loggers, and additional loggers listed in EXTRA_LOGGERS. Also activates
+	log broadcasting.
+	"""
+	# Main class is inside this function, so that loggers don't import Qt
+	from functools import partial
 	from logging import _levelNames
 	from qshot import constants as c
-	from qshot.qt import QtGui
+	from qshot.qt import QtGui, QtCore
 	import qshot.qt.qthelpers as qth
+	LOG = getLogger('LogLevelMenu')
+	LOG.setLevel(DEBUG)
 
 	class LogLevelMenu(QtGui.QMenu):
 		def __init__(self, parent):
 			super(LogLevelMenu, self).__init__(parent)
 
-		def populate(self):
-			self.clear()
-			qshotLogger = getLogger('qshot')
-			qth.makeAction(self, 'Show LogWindow',
-				           lambda: self.parent().app.execute_command(c.CMD_SHOW_LOGWINDOW))
-			qth.makeAction(self, 'Broadcast Log',
-				           lambda: addSocketHandler(),
-				           enabled = not getattr(qshotLogger, '_socketHandler', False),
-				           checkable = True,
-				           checked = getattr(qshotLogger, '_socketHandler', False))
-			self.addSeparator()
-
-			currentLevelName = _levelNames.get(qshotLogger.level)
-			for name in ('INFO', 'DEBUG', 'NAG', 'NAG2'):
-				qth.makeAction(self, name,
-					           lambda x, lv=name: qshotLogger.setLevel(lv),
-					           checkable = True,
-					           checked=name==currentLevelName)
-
-			self.addSeparator()
-			for extraLogger in EXTRA_LOGGERS:
-				logger = getLogger('qshot.'+extraLogger)
-				currentLevel = logger.level
-				qth.makeAction(self, '%s (%s)' % (extraLogger, _levelNames.get(currentLevel)),
-					           lambda x, lg=logger: self.toggleLogLevel(lg),
-					           checkable = True,
-					           checked = currentLevel<=qshotLogger.level
-					           )
-
 		def showEvent(self, e):
 			super(LogLevelMenu, self).showEvent(e)
 			self.populate()
 
-		def toggleLogLevel(self, logger):
-			qshotLoggerLevel = getLogger('qshot').level
-			if logger.level > qshotLoggerLevel:
-				logger.level = qshotLoggerLevel
-			else:
-				logger.level = WARN
-			print('Set level %s on %s' % (logger.level, logger.name))
-			if logger.name=='qshot.qgrid2':
-				getLogger('qshot.gui.pages.entity_grid.PageGrid').level = logger
-	return LogLevelMenu(parent)
+		def populate(self):
+			#settings = QtCore.QSettings('qlog', 'logLevels')
+			#settings = dict((k, settings.value(k) for k in settings.allKeys()))
+			self.clear()
+			qshotLogger = getLogger('qshot')
+			qth.makeAction(self, 'Show LogWindow',
+					       lambda: self.parent().app.execute_command(c.CMD_SHOW_LOGWINDOW))
+			qth.makeAction(self, 'Broadcast Log',
+					       lambda: addSocketHandler(),
+					       enabled = not getattr(qshotLogger, '_socketHandler', False),
+					       checkable = True,
+					       checked = getattr(qshotLogger, '_socketHandler', False))
+			self.addSeparator()
 
+			currentLevelName = _levelNames.get(qshotLogger.level)
+			for name in ('WARNING', 'NOTICE', 'INFO', 'DEBUG', 'NAG', 'NAG2'):
+				qth.makeAction(self, name,
+						       lambda x, lv=name: qshotLogger.setLevel(lv),
+						       checkable = True,
+						       checked=name==currentLevelName)
+
+			self.addSeparator()
+			allLevels = sorted([(k,v) for k, v in _levelNames.items() if isinstance(k, int)])[1:]
+
+			loggers = ['', 'qshot'] + ['qshot.'+x for x in EXTRA_LOGGERS]
+			for logName in loggers:
+				logger = getLogger(logName)
+				currentLevel = logger.level
+				curentLevelName = _levelNames.get(currentLevel)
+
+				logNameText = 'ROOT' if logName=='' else logName.replace('qshot.', '')
+				customLoggerMenu = QtGui.QMenu('%s (%s)' % (logNameText, curentLevelName), self)
+				self.addMenu(customLoggerMenu)
+
+				for levelValue, levelName in allLevels:
+					qth.makeAction(customLoggerMenu, levelName,
+							       partial(self.setLogLevel, logName, levelValue),
+							       checkable = True,
+							       checked = currentLevel == levelValue)
+
+			self.addSeparator()
+			allLoggersMenu = QtGui.QMenu('All', self)
+			self.addMenu(allLoggersMenu)
+			for levelValue, levelName in allLevels:
+				qth.makeAction(allLoggersMenu, levelName,
+						       partial(self.setLogLevelAll, levelValue),
+						       checkable = True,
+						       checked = qshotLogger.level == levelValue)
+
+		def setLogLevel(self, logname, level):
+			LOG.info('setLogLevel %s=%s' % (logname, level))
+			logger = getLogger(logname)
+			logger.setLevel(level)
+			if logname=='qshot.qgrid2':
+				getLogger('qshot.gui.pages.entity_grid.PageGrid').level = level
+
+			# Should maybe support restoring levels from QSettings. Deal with later
+			##from qshot.qt import QtGui, QtCore, Qt
+			##settings = QtCore.QSettings('qlog', 'logLevels')
+			##settings[logname] = level
+
+		def setLogLevelAll(self, level):
+			loggers = ['', 'qshot'] + ['qshot.'+x for x in EXTRA_LOGGERS]
+			for logname in loggers:
+				LOG.info('setLogLevelAll %s=%s' % (logname, level))
+				getLogger(logname).setLevel(level)
+
+	return LogLevelMenu(parent)
 
 def _demo(log, prefix='', echo=True):
 	def log_stuff(log):
