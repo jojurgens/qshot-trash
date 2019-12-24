@@ -149,6 +149,11 @@ def __entities(): pass
 
 class ProjectEntity(Entity):
 	entity_type = 'Project'
+	def __init__(self, data):
+		super(ProjectEntity, self).__init__(data)
+		import qshot.api.project
+		self.project_properties = qshot.api.project.ProjectProperties(data['properties'])
+
 
 	def get_steps(self, entity_type, playable=False):
 		"""

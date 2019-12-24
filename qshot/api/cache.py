@@ -248,7 +248,7 @@ _PRINT_QUERY_TIMING = True
 whore = str.capitalize
 class ProjectCache(object):
 	__shared_state__ = {}
-	_columnsxxxxxxxxx = _base.DEFAULT_PROJECT_COLUMNS
+	_columns = _base.DEFAULT_PROJECT_COLUMNS
 
 	projects            = {}
 	projects_by_id      = {}
@@ -295,15 +295,20 @@ class ProjectCache(object):
 		                        inject = {'entity_type': 'Project'})
 
 	@classmethod
-	def _add_shit(cls, projects):
+	def _do_things(cls, projects):
+		# cls._project_config uses old db Config table. This is waiting for a refactor,
+		# and shouldn't really be used at this point
 		if not cls._project_config:
 			import project as api_project
 			cls._project_config = api_project.ProjectConfig()
+		from project import ProjectProperties
 		for p in projects:
 			cnf = cls._project_config.projects
-			if not cnf:
-				print 'config empty 837e73'
 			p['config'] = cnf.get(p['code'], cnf.get('default',{}))
+
+			# Temp hack until we get a new config system in place
+			p['project_properties'] = ProjectProperties(p['properties'])
+
 			cls.projects[p['code']] = p
 			cls.projects_by_id[p['id']] = p
 
@@ -340,10 +345,10 @@ class ProjectCache(object):
 			if id not in cls.projects_by_id:
 				result = cls._execute_query(
 				                  ('SELECT %s FROM Project WHERE id=%i') \
-				                  % (', '.join(cls._columnsxxxxxxxxx), id),
+				                  % (', '.join(cls._columns), id),
 				                  query_name = 'q::ProjectCache.get')
 				if result:
-					cls._add_shit(result)
+					cls._do_things(result)
 				else:
 					raise qshot.exc.FindOneError('No project found')
 
@@ -357,10 +362,10 @@ class ProjectCache(object):
 			if code not in cls.projects:
 				result = cls._execute_query(
 				                  "SELECT %s FROM Project WHERE code='%s'"\
-				                  % (', '.join(cls._columnsxxxxxxxxx), code),
+				                  % (', '.join(cls._columns), code),
 				                  query_name = 'q::ProjectCache.get')
 				if result:
-					cls._add_shit(result)
+					cls._do_things(result)
 				else:
 					raise qshot.exc.FindOneError('No project found')
 			return cls.projects[code]
@@ -373,11 +378,11 @@ class ProjectCache(object):
 		if not cls.active_projects or refresh:
 			query = ('SELECT %s FROM Project'
 			         ' WHERE (status="Active" AND retired=0) OR id = 1003'
-			         ' ORDER BY name')% ', '.join(cls._columnsxxxxxxxxx)
+			         ' ORDER BY name')% ', '.join(cls._columns)
 			result = cls._execute_query(query,
 			                            query_name = 'q::ProjectCache.get_active_projects')
 			#cls.projects.update(dict((p['code'],p) for p in result))
-			cls._add_shit(result)
+			cls._do_things(result)
 			cls.active_projects = result
 		return cls.active_projects
 
@@ -396,7 +401,7 @@ class ProjectCache(object):
 			       AND Task.project_id=Project.id
 			       AND (Project.status='active' %s)
 			    GROUP BY Project.id
-			    ORDER BY Project.name"""% (', '.join(cls._columnsxxxxxxxxx), _INCLUDE_BUNNY)
+			    ORDER BY Project.name"""% (', '.join(cls._columns), _INCLUDE_BUNNY)
 			cls._active_projects_with_tasks = cls._execute_query(query,
 			                                                     query_name = 'q::ProjectCache.get_active_projects_with_tasks')
 
@@ -413,7 +418,7 @@ class ProjectCache(object):
 				extra_projects = ''
 			query = '''SELECT %s FROM Project
 			WHERE (year>=2018 AND status!='active') %s
-			ORDER BY name'''% (', '.join(self._columnsxxxxxxxxx), extra_projects)
+			ORDER BY name'''% (', '.join(self._columns), extra_projects)
 			self.__class__._more_projects_hack =\
 			    self._execute_query(query,
 			                       query_name = 'q::ProjectCache._get_more_projects_hack')
@@ -424,7 +429,7 @@ class ProjectCache(object):
 		if not self._testprojects or refresh:
 			query = ("SELECT %s FROM Project WHERE status = 'test' "
 			         "AND retired!=1  ORDER BY name ") \
-			         % ', '.join(self._columnsxxxxxxxxx)
+			         % ', '.join(self._columns)
 			self.__class__._testprojects =\
 			    self._execute_query(query,
 			                       query_name = 'q::ProjectCache._get_testprojects')
