@@ -4,9 +4,9 @@ import os, sys
 import datetime as dt
 
 opd = os.path.dirname
-sys.path.insert(0, opd(opd(__file__)))
+sys.path.insert(0, opd(opd(__file__))) # sys.path hack allowed
 import _qshot_bootstrap
-sys.path.pop(0)
+sys.path.pop(0) # sys.path hack allowed
 
 __all__ = ['LoggedInUser',
            'get_environment',
@@ -14,45 +14,9 @@ __all__ = ['LoggedInUser',
 
 
 def startup():
-	"""
-	* Cleanup sys.path - sometimes there are too many qshot entries
-	* Convert forward slash to backward slash in sys.path (should of course
-	  only do this to qshot related paths)
-	"""
-	if getattr(__main__, '__QSHOT_STARTED__', False):
-		return
-	if os.name=='nt':
-		FAEN = []
-		for i, x in enumerate(sys.path):
-			if not x:
-				continue
-			FAEN.append(x.replace('/','\\'))
-		sys.path = FAEN
-
-	sys.path.insert(1, _qshot_bootstrap.PACKAGE_ROOT)
-	sys.path.insert(2, _qshot_bootstrap.VENDOR_DIR)
-	sys.path.insert(3, _qshot_bootstrap.EXTERNAL_C)
-	sys.path.insert(3, _qshot_bootstrap.PACKAGES_DIR)
-
-	if _qshot_bootstrap.DEV and _qshot_bootstrap.EXTERNAL_PACKAGES:
-		# Heavy duty shithacking - one of them refactors, you know
-		# Add the Qshot specific dev versions of a few packages.
-		# For the release version, we'll use the default ones
-		sys.path.insert(3, os.path.normpath(
-		    _qshot_bootstrap.EXTERNAL_PACKAGES + '/qtemplates'))
-		sys.path.insert(3, os.path.normpath(
-		    _qshot_bootstrap.EXTERNAL_PACKAGES + '/qpath'))
-		sys.path.insert(3, os.path.normpath(
-		    _qshot_bootstrap.EXTERNAL_PACKAGES + '/studio'))
-	else:
-		# Brital hacking - figure out how to do this w studio.env later
-		sys.path.insert(3, r'S:\pipeline\qscripts\qtemplates\qtemplates')
-		sys.path.insert(3, r'S:\pipeline\qscripts\qpath\qpath-dev')
-		sys.path.insert(3, r'S:\pipeline\qscripts\studio\studio-master')
-
-	sys.path = [x for x in sys.path if x]
-	__main__.__QSHOT_STARTED__ = dt.datetime.now()
-
+	if not _qshot_bootstrap.__started__:
+		_qshot_bootstrap.set_sys_path()
+		_qshot_bootstrap.__started__ = dt.datetime.now()
 
 def _maya_startup(maya_mel):
 	"""
@@ -203,7 +167,6 @@ def get_environment(sys_path=True, minimal=False):
 	# C:\Python27\Lib\site-packages\pandas\util\_print_versions.py
 	import sys
 	import qshot
-	import _qshot_bootstrap
 	from qshot.sql.session import SESSION, EVENTLOG_SESSION
 	import sqlalchemy
 	import datetime as dt

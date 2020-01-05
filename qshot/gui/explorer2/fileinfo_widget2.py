@@ -10,7 +10,7 @@ import qshot.loggers2 as _loggers
 import qshot.projectpaths
 
 import qshot.gui.explorer2 as ex
-import qshot.gui.explorer2.explorer_widget_scratch as scratch
+import qshot.gui.explorer2.explorer2_widget_scratch as scratch
 
 class FileInfoWidget(QtGui.QWidget):
 	_log = _loggers.getLogger(ex._LOGNAME+'.FileInfoWidget')

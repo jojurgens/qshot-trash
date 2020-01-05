@@ -10,6 +10,7 @@ if 'qshot-dev' in __file__: # ok
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
 __copyright__ = 'Jo Jurgens 2019'
+__started__ = None
 
 _STARTED = datetime.datetime.now()
 
@@ -34,12 +35,12 @@ if 'qshot_deploy' in PACKAGE_ROOT:
 	sys.path.insert(0, os.path.dirname(PACKAGE_ROOT))
 	import qshot_deploy as deploy_config
 	sys.path.pop(0)
-	for k in deploy_config._QSHOT_3_DEPLOYS:
-		if (getattr(deploy_config, k) or 'xxxxx') in PACKAGE_ROOT:
-			__deploy__ = k
+	for _k in deploy_config._QSHOT_3_DEPLOYS:
+		if (getattr(deploy_config, _k) or 'xxxxx') in PACKAGE_ROOT:
+			__deploy__ = _k
 			break
 	EXTERNAL_PACKAGES = os.path.join(deploy_config.ROOT, 'packages')
-
+	del _k
 else:
 	deploy_config = None
 	if 'qshot-dev' in PACKAGE_ROOT:
@@ -48,14 +49,59 @@ else:
 		__deploy__ = 'qshot_testing'
 	EXTERNAL_PACKAGES = None
 
-ROOT         = os.path.join(PACKAGE_ROOT, 'qshot')
-ICONS_DIR    = os.path.join(PACKAGE_ROOT, 'icons').replace('\\', '/')
-DOCS_DIR     = os.path.join(PACKAGE_ROOT, 'docs/').replace('\\', '/')
-DOCS_API_DIR = os.path.join(DOCS_DIR, 'docs_api').replace('\\', '/')
-VENDOR_DIR   = os.path.normpath(os.path.join(PACKAGE_ROOT, 'external'))
-PACKAGES_DIR   = os.path.normpath(os.path.join(PACKAGE_ROOT, 'packages')) # qload, qpath, qsnap
+ROOT         = os.path.join(PACKAGE_ROOT, 'qshot')                      # C:\qvisten_pipeline\qshot_deploy\qshot3-alpha\qshot
+ICONS_DIR    = os.path.join(PACKAGE_ROOT, 'icons').replace('\\', '/')   # C:/qvisten_pipeline/qshot_deploy/qshot3-alpha/icons
+DOCS_DIR     = os.path.join(PACKAGE_ROOT, 'docs/').replace('\\', '/')   # C:/qvisten_pipeline/qshot_deploy/qshot3-alpha/docs/
+DOCS_API_DIR = os.path.join(DOCS_DIR, 'docs_api').replace('\\', '/')    # C:/qvisten_pipeline/qshot_deploy/qshot3-alpha/docs/docs_api
+VENDOR_DIR   = os.path.normpath(os.path.join(PACKAGE_ROOT, 'external')) # C:\qvisten_pipeline\qshot_deploy\qshot3-alpha\external
+PACKAGES_DIR = os.path.normpath(os.path.join(PACKAGE_ROOT, 'packages')) # qload, qpath, qsnap -  C:\qvisten_pipeline\qshot_deploy\qshot3-alpha\packages
 EXTERNAL_C   = r'C:\qvisten_pipeline\python\py27-x64'
 EXTERNAL_S   = r'S:\pipeline\external\python\site-packages'
+
+_SYS_PATH_ORIG = None
+def set_sys_path():
+	if __started__:
+		return
+	global _SYS_PATH_ORIG
+	_SYS_PATH_ORIG = sys.path[:]
+
+	syspath2 = [PACKAGE_ROOT]
+	if os.name=='nt':
+		FAEN = []
+		for i, x in enumerate(sys.path):
+			if not x:
+				continue
+			FAEN.append(x.replace('/','\\'))
+		sys.path = FAEN
+
+	syspath2.append(VENDOR_DIR)   # C:\qvisten_pipeline\qshot_deploy\qshot3-alpha\external
+	syspath2.append(EXTERNAL_C)   # C:\qvisten_pipeline\python\py27-x64
+	syspath2.append(PACKAGES_DIR) # C:\qvisten_pipeline\qshot_deploy\qshot3-alpha\packages
+
+	if DEV and EXTERNAL_PACKAGES:
+		# Heavy duty hacking - one of them refactors, you know
+		# Add the Qshot specific versions of a few packages.
+		# For the release version, we'll use the default ones
+		syspath2.append(os.path.normpath(EXTERNAL_PACKAGES + '/qtemplates'))
+		syspath2.append(os.path.normpath(EXTERNAL_PACKAGES + '/qpath'))
+		syspath2.append(os.path.normpath(EXTERNAL_PACKAGES + '/studio'))
+	else:
+		# Brutal hacking - figure out how to do this w studio.env later
+		syspath2.append(r'S:\pipeline\qscripts\qtemplates\qtemplates')
+		syspath2.append(r'S:\pipeline\qscripts\qpath\qpath-dev')
+		syspath2.append(r'S:\pipeline\qscripts\studio\studio-master')
+
+	if deploy_config:
+		qs35 = os.path.normpath(deploy_config.ROOT + '/' + deploy_config.QSHOT_API_4_EXPORT)
+		syspath2.append(qs35) # C:\qvisten_pipeline\qshot_deploy\qshot_api4-export
+
+
+	syspath3 = []
+	for p in syspath2 + sys.path:
+		p = os.path.normpath(p)
+		if p not in syspath3:
+			syspath3.append(p)
+	sys.path = syspath3
 
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
 DEV = False
@@ -80,9 +126,9 @@ if '2.7' in sys.version:
 	else:
 		EXECUTABLE = 'python27-32'
 
-for k in ('maya','hiero','nuke','rv'):
-	if k in sys.executable.lower():
-		EXECUTABLE = k
+for _k in ('maya','hiero','nuke','rv'):
+	if _k in sys.executable.lower():
+		EXECUTABLE = _k
 
 import socket as _socket
 HOSTNAME = _socket.gethostname().lower()
