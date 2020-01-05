@@ -41,8 +41,6 @@ def _get_existing_path_hack(*files):
 		if os.path.exists(f):
 			return f
 
-
-
 PROGRAMS = {
     'nuke_versions': [
         'Nuke 11', 'NukeX 11', 'Nuke 11 Assist',
@@ -105,7 +103,7 @@ PROGRAMS = {
         'label': 'Logging',
         'icon': os.path.normpath("%s/logview/ui/atagar.com__section_devLog.png" % qshot.VENDOR_DIR),
         'executable': 'C:/python27/pythonw.exe',
-        'filepath': os.path.normpath('%s/logview/ui/MAIN.pyw' % qshot.VENDOR_DIR),
+        'filepath': os.path.normpath('%s/logview/MAIN.pyw' % qshot.VENDOR_DIR),
         }, {
         'label': 'Update Qshot',
         'icon': qicons.film.clapper_blue,

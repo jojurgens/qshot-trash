@@ -3,7 +3,7 @@ import os, time
 from qshot.qt import Qt, QtCore, QtGui
 from qshot.lib.qpath import Path
 import qshot.gui.pages.entity_page as entity_page
-import qshot.lib.qpath.pathstr as pathstr
+from qshot.lib.qpath import pathstr
 from qshot.config import default_projects
 import qshot.entities.project.page.project_columns as project_columns
 import qshot.entities.project.page.project_menu as project_menu

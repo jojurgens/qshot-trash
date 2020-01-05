@@ -73,7 +73,6 @@ class QcutApp(qshot.core.Application):
 	def register_widget(self, *args, **kwargs):
 		print 'Deprecated method called: App.register_widget()'
 
-
 	def paths(self):#, seqname, shotname, cut_in):
 		ppaths = ProjectPaths(self.PROJECT['code'],
 		                      projectdir = self.PROJECT['path_root'],

@@ -149,6 +149,11 @@ def __entities(): pass
 
 class ProjectEntity(Entity):
 	entity_type = 'Project'
+	def __init__(self, data):
+		super(ProjectEntity, self).__init__(data)
+		import qshot.api.project
+		self.project_properties = qshot.api.project.ProjectProperties(data['properties'])
+
 
 	def get_steps(self, entity_type, playable=False):
 		"""
@@ -385,7 +390,7 @@ class MovieEntity(Entity):
 	@property
 	def size(self):
 		if self.size_bytes:
-			import qshot.lib.qpath.pathstr as pathstr
+			from qshot.lib.qpath import pathstr
 			return pathstr.size_pretty(None, self.size_bytes)
 
 	def set_movie_info(self):

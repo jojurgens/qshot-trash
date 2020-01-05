@@ -7,7 +7,7 @@ from qshot.lib.qpath import Path
 docroot = os.path.dirname(__file__)
 
 SOURCE = docroot
-TARGET = qshot.ROOT_PACKAGE + '/docs/docs_api'
+TARGET = qshot.PACKAGE_ROOT + '/docs/docs_api'
 
 
 def build(**kwargs):

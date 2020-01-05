@@ -708,7 +708,7 @@ class DirView(QTreeView):
 
 		for fname in fnames:
 			if Path(fname).ext[1:].lower() in ('ma','mb'):
-				import qshot.apps.published.constants as c
+				import qload.constants as c
 				app = qshot.core.get_app_from_parent(self)
 				#from qshot.actions.launch_files import launch_mayafile
 				#launch_mayafile(fname)

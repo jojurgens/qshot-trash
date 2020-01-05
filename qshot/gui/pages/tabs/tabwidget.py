@@ -418,7 +418,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			self.setEnabled(True)
 			page_type = self.SUBTAB_ARGS['page_type']
 
-			if TABNAMES.explore in tab.objectName() :
+			if TABNAMES.explore in tab.objectName() or TABNAMES.explore2 in tab.objectName() :
 				DO_LOAD(tab.loadPanel, page_type=page_type, what='', parentPageData=data)
 
 			elif page_type=='Task' and tab.objectName()=='Version':

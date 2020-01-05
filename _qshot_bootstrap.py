@@ -3,13 +3,14 @@ import os, sys, socket, time, datetime
 
 __version__ = '3.0-beta53-beta1'
 __detailed_version__ = __version__ # backwards compatibility hack
-__doc_version__ = '3.0-beta49b'
+__doc_version__ = '3.0-beta52a'
 
 if 'qshot-dev' in __file__: # ok
 	__version__ += '-dev'
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
 __copyright__ = 'Jo Jurgens 2019'
+
 _STARTED = datetime.datetime.now()
 
 # Used when saving qt settings. Only update this when the settings need to be cleared.
@@ -30,18 +31,22 @@ del _hostapp
 PACKAGE_ROOT = os.path.dirname(__file__)
 __deploy__ = 'unknown'
 if 'qshot_deploy' in PACKAGE_ROOT:
-	sys.path.append(os.path.dirname(PACKAGE_ROOT))
+	sys.path.insert(0, os.path.dirname(PACKAGE_ROOT))
 	import qshot_deploy as deploy_config
+	sys.path.pop(0)
 	for k in deploy_config._QSHOT_3_DEPLOYS:
 		if (getattr(deploy_config, k) or 'xxxxx') in PACKAGE_ROOT:
 			__deploy__ = k
 			break
+	EXTERNAL_PACKAGES = os.path.join(deploy_config.ROOT, 'packages')
+
 else:
 	deploy_config = None
 	if 'qshot-dev' in PACKAGE_ROOT:
 		__deploy__ = 'dev'
 	elif 'qshot_testing' in PACKAGE_ROOT:
 		__deploy__ = 'qshot_testing'
+	EXTERNAL_PACKAGES = None
 
 ROOT         = os.path.join(PACKAGE_ROOT, 'qshot')
 ICONS_DIR    = os.path.join(PACKAGE_ROOT, 'icons').replace('\\', '/')
@@ -67,7 +72,7 @@ if USERNAME=='jo':
 	elif 'qshot-dev' in __file__ or os.name=='posix':
 		DEV = True
 
-EXECUTABLE = 'python26-32'
+EXECUTABLE = 'python'
 if '2.7' in sys.version:
 	if '64-bit' in sys.version or '64 bit' in sys.version:
 		EXECUTABLE = 'python27-64'
@@ -146,7 +151,7 @@ def background_import():
 			self._print_time(qshot.application)
 			import qshot.gui.main
 			self._print_time(qshot.gui.main)
-			import qshot.apps.published.published_window as pub
+			import qload.published_window as pub
 			self._print_time(pub)
 
 			qshot.api.execute_query('SHOW PROCESSLIST')

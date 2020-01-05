@@ -163,25 +163,12 @@ STEP_STATUS_CONFIG = _(
         kutoppen2 = conf_kutoppen2.PIPELINE_STEPS,
         olsenbanden_2016 = conf_olsen.PIPELINE_STEPS,
         olsenbanden_2017 = conf_olsen.PIPELINE_STEPS,
-        qshot_test_project = conf_test_project.PIPELINE_STEPS,
-
-        #qshot_test_project = _(
-        #    status = _(Task = ['wtg', 'hand', 'rdy', 'dlvr', 'slap', 'prw', 'prw_apr', 'urg', 'ip', 'hld', 'smhld',
-        #                       'prv_ip', 'prv_fin', 'pend', 'cloud_pend', 'cloud_run', 'started', 'run', 'view',
-        #                       'rev', 'apr', 'rej', 'cmpt', 'tchk', 'tfix', 'wish', 'fin', 'omt', 'Omit', 'ign',
-        #                       'paused', 'vwd', 'shoot_done', 'resized', 'denoised', 'stbrd_1', 'edit_1',
-        #                       'audio_xsheet_error', 'audio_error', 'audio_fixed', 'audio_correct', 'edit_error',
-        #                       'conform_error', 'conform_error_fixed', 'merge_shots', 'split_shots', 'retime',
-        #                       'length_change', 'tv_crowd', 'missing', 'new', 'in_edit', 'test', 'unknown', 'use_cleanup',
-        #                       'deflickered', 'autocrop', 'purge', 'purged', 'moved', 'redo', 'anim_ready', 'unread',
-        #                       'read', 'closed']))
-
+        qshot_test_project = conf_test_project.PIPELINE_STEPS
 
     ) # end tasks
 )
 
 STEP_STATUS_CONFIG.tasks.update(old_stuff.MORE_OLD_PROJECTS)
-STEP_STATUS_CONFIG.tasks.qshot_test_project = _(Task=STEP_STATUS_CONFIG.tasks.all)
 
 NO_TASKS = ['assetlib','assetlib_demo', 'knutsen_animatic', 'mayarigs',
             'solan2_animatic2', 'solan2_animatic3', 'solan2_animatic4',
@@ -334,9 +321,11 @@ def get_step_icon(step):
 	    #'rig_custom':qicons2.qshot.rig,
 	    'skin':     qicons2.qshot.skin,
 	    'fur':      qicons2.qshot.fur,
+	    'groom':    qicons2.qshot.fur,
 	    'sim':      qicons2.qshot.fur,
 	    'focus':    qicons2.qshot.focus,
 	    'cloth':    qicons2.qshot.cloth,
+	    'drape':    qicons2.qshot.cloth,
 	    'setdress': qicons2.shotgun.Home,
 
 	    # solan2

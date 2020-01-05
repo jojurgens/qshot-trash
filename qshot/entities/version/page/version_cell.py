@@ -2,7 +2,7 @@ import time
 import datetime as dt
 import qshot
 from qshot import constants as c
-import qshot.lib.qpath.pathstr as pathstr
+from qshot.lib.qpath import pathstr
 from qshot.qt.color import Color2
 import qshot.icons2 as qicons
 import qshot.entities.version.summary as summary

@@ -67,14 +67,14 @@ def command_help(arg_error=False):
 
 def snapshot():
 	sys.path.insert(0, r'C:\qvisten_pipeline\qshot_testing\qshot_3_0_pyside2')
-	import qshot.apps.snapshot.snapshot as snapshot
+	import qsnap.snapshot as snapshot
 	snapshot.main(sys.argv[2])
 
 def snapshot_history(path):
 	sys.path.insert(0, r'C:\qvisten_pipeline\qshot_testing\qshot_3_0_pyside2')
 	import _qshot_bootstrap
 	splash = _qshot_bootstrap._show_splashscreen(r"C:\qvisten_pipeline\qshot\splashscreens\qload_snapshot.jpg")
-	import qshot.apps.published.publishevents_panel as panel
+	import qload.publishevents_panel as panel
 	path = path or sys.argv[2]
 	panel.standalone(path, splashscreen=splash[1])
 

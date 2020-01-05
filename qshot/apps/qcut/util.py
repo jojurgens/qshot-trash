@@ -144,7 +144,7 @@ def lockShotNodes():
 ##	return
 ##	import qshot.programs.maya.commands as qcmd
 ##	import qshot.programs.maya.sequencer_setup as setup
-##	import apps.maya.scene.sceneState as sceneState
+##	import qshot.programs.maya.scene.sceneState as sceneState
 ##
 ##	sceneState.setupCameras()
 ##	qcmd.setAspectRatio(1.777777777) # olsenbanden

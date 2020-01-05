@@ -102,8 +102,8 @@ class QloadTab(PagePanel):
 	__debug = loggers.getLogger(_LOGNAME+'.LinkedShotsTab').debug
 	def buildPanel(self):
 		#PagePanel.buildPanel(self) # super
-		import qshot.apps.published.manage as qload
-		import qshot.apps.published.published_window as qload_window
+		import qload.manage as qload
+		import qload.published_window as qload_window
 
 		app, window = qload.launch(self, show=False)
 		assert isinstance(window, qload_window.PublishedWindow)

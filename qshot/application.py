@@ -201,7 +201,7 @@ class Gui(qshot.core.Gui):
 		if self.window:
 			self.setBusyCursor(2000)
 
-		import qshot.apps.published.application as pub_app
+		import qload.application as pub_app
 		self.pubAPP = pub_app.PublishApp(self.app, self.window)
 		self.pubAPP.show()
 

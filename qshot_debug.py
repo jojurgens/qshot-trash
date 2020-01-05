@@ -14,7 +14,7 @@ QSHOT_ERRORS = LOGDIR + '/%s_QSHOT_ERRORS.txt' % NOW
 QSHOT_LOG    = LOGDIR + '/%s_QSHOT_LOG.txt' % NOW
 
 def main():
-	from qshot import loggers2, ROOT_EXTERNAL, _PYTHONW
+	from qshot import loggers2, VENDOR_DIR, _PYTHONW
 	loggers2.setLevel(loggers2.NAG)
 	loggers2.addSocketHandler()
 	loggers2.addStdoutHandler()
@@ -51,7 +51,7 @@ if __name__ == '__main__':
 	tm = time.time()
 	QtCore, QtGui, Qt, qapp = _init_qt.startup(applyStyle=False, getQtModules=True)
 	print 'Start Qt', round(time.time() - tm, 3)
-	
+
 	tm = time.time()
 	qapp, splashscreen = _init_qt.show_qshot_splashscreen()
 	print 'Show splashscreen in  {0:.2f} sec'.format(time.time() - tm)

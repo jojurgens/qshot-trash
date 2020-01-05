@@ -7,7 +7,7 @@ import qshot
 from qshot import api, constants as c
 import qshot.config.dbconfig as dconf
 import qshot.lib.helpers as h
-import qshot.lib.qpath.pathstr as pathstr
+from qshot.lib.qpath import pathstr
 import qshot.config as CONFIG
 
 LOAD_COLUMNS = {

@@ -1329,7 +1329,7 @@ class Movie(_b.EntityBase, DeclarativeBase,
 	@property
 	def size(self):
 		if self.size_bytes:
-			import qshot.lib.qpath.pathstr as pathstr
+			from qshot.lib.qpath import pathstr
 			return pathstr.size_pretty(None, self.size_bytes)
 
 	def extract(self):

@@ -44,7 +44,19 @@ def create_project(code,
 	return entity
 
 
+class ProjectProperties(object):
+	"""Temp hack until we get a new config system in place"""
+	def __init__(self, propts):
+		propts = propts or ''
+		if propts:
+			propts
+		self.show_in_main_projectmenu = 'show_in_main_projectmenu' in propts
+		self.show_in_old_projects_menu = 'show_in_old_projects_menu' in propts
+		self.qtemplate_2020 = 'qtemplate_2020' in propts
+
+
 class ProjectConfig(object):
+	"""Uses old db Config table. This is waiting for a refactor, and shouldn't really be used at this point"""
 	projects = {}
 	all = {}
 	def __init__(self, ids=None):
@@ -64,6 +76,7 @@ class ProjectConfig(object):
 		return value
 
 	def get_all(self, key, value_only=False):
+		qshot.RAISE_HELL('ProjectConfig')
 		entries = []
 		for entry in self.all:
 			if key==entry['key']:

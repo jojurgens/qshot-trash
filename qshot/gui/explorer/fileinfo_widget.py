@@ -1,41 +1,19 @@
 import os, time, sys
 from qshot.qt import QtGui, QtCore, Qt
 tm = time.time()
-# ------------------------------------------------------------------------------
-# set sys.path
-import imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
-# ------------------------------------------------------------------------------
+
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
 from qshot.lib.qpath import Path
-import qshot.qt.spyder.explorer as ex
 import qshot.config as CONFIG
+import qshot.loggers2 as _loggers
 import qshot.projectpaths
+
+import qshot.gui.explorer as ex
 import qshot.gui.explorer.explorer_widget_scratch as scratch
 
-import qshot.loggers2 as _loggers
-_LOGNAME = _loggers.getLogName(__file__)
-ADRESSBAR = False
-
-
-IMGFILES = '.jpg .jpeg .png .gif .tif .tiff .tga .exr .dpx'.split(' ')
-TEXTFILES = ('.py .pyw .mel .txt .js .html .yaml .ini .editMA .rv'
-			'.log .nfo .xml .obj .mtl .xgen .rst .md .ini').split(' ')
-MOVIES = '.mov .mp4 .m4v .mpg .mpeg .avi'.split(' ')
-SHOW_MOV = True
-
-
-
 class FileInfoWidget(QtGui.QWidget):
-	#_log = _loggers.getLogger(_LOGNAME+'.FileInfoWidget')
-	_info, _debug, _debug2, _debug3 = \
-	    _loggers._make_sidebar_loggers('_EXPLORER')
+	_log = _loggers.getLogger(ex._LOGNAME+'.FileInfoWidget')
 
 	def __init__(self, parent, app):
 		super(FileInfoWidget, self).__init__(parent)
@@ -47,9 +25,9 @@ class FileInfoWidget(QtGui.QWidget):
 		self.main_layout.setContentsMargins(0,0,0,0)
 		self.setLayout(self.main_layout)
 
-		self._debug2('build InfoTreeWidget')
+		self._log.nag('build InfoTreeWidget')
 		self.treewidget = InfoTreeWidget(self)
-		self._debug2('build InfoTreeWidget done')
+		self._log.nag('build InfoTreeWidget done')
 
 		self.codePanel = CodePanel(self)
 
@@ -90,7 +68,7 @@ class FileInfoWidget(QtGui.QWidget):
 
 
 	def load(self, path):
-		self._debug(path)
+		self._log.debug(path)
 		if os.path.isdir(path):
 			return True
 		pth = path.lower()
@@ -106,19 +84,19 @@ class FileInfoWidget(QtGui.QWidget):
 			self.text.setText(text)
 			self.showWidget('text')
 
-		elif ext in ['.py','.pyw'] or any([pth.endswith(x) for x in TEXTFILES]):
+		elif ext in ['.py','.pyw'] or any([pth.endswith(x) for x in ex.TEXTFILES]):
 			self.codePanel.openFile(path)
 			self.showWidget('codePanel')
 
-##		elif any([pth.endswith(x) for x in TEXTFILES]):
+##		elif any([pth.endswith(x) for x in ex.TEXTFILES]):
 ##			self.text.setText(path.read())
 ##			self.showWidget('text')
 
-		elif any([pth.endswith(x) for x in IMGFILES])\
-		     or any([pth.endswith(x) for x in MOVIES]):
+		elif any([pth.endswith(x) for x in ex.IMGFILES])\
+		     or any([pth.endswith(x) for x in ex.MOVIES]):
 			self.showWidget('mediaViewer')
 			# hack, no real method on MediaViewer for adding images/movies
-			self._debug('Add item to Explorer mediaViewer')
+			self._log.debug('Add item to Explorer mediaViewer')
 			self.mediaViewer.addMedia(path)
 			#self.mediaViewer.setMedia(0)
 			#self.mediaViewer.setMedia.pixmap = QtGui.QPixmap(pth)
@@ -131,7 +109,7 @@ class FileInfoWidget(QtGui.QWidget):
 			self.showWidget('treewidget')
 			self.set_nuke_info(pth)
 
-##		elif any ([pth.endswith(x) for x in MOVIES]):
+##		elif any ([pth.endswith(x) for x in ex.MOVIES]):
 ##			#self.showWidget('movie')
 ##			self.set_movie_info(pth)
 
@@ -185,7 +163,7 @@ class FileInfoWidget(QtGui.QWidget):
 
 
 	def set_maya_info(self, path):
-		self._debug(path)
+		self._log.debug(path)
 		import qshot.programs.maya.scene as scene
 		mscene = scene.MayaScene(path)
 		tm = time.time()
@@ -239,7 +217,7 @@ class FileInfoWidget(QtGui.QWidget):
 		self.text.hide()
 
 	def set_nuke_info(self, path):
-		self._debug(path)
+		self._log.debug(path)
 		from qshot.programs.nuke import nukefile
 		nf = nukefile.NukeFile(path)
 		writenodes = nf.get_writenodes()
@@ -259,7 +237,7 @@ class FileInfoWidget(QtGui.QWidget):
 ##		self.mediaViewer.hide()
 ##		self.treewidget.hide()
 ##
-##		if path.lower().endswith('.mov') and not SHOW_MOV:
+##		if path.lower().endswith('.mov') and not ex.SHOW_MOV:
 ##			from qshot.lib.video import MediaInfo
 ##			info = MediaInfo(path)
 ##			self.treewidget.clear()
@@ -293,7 +271,7 @@ class DebugTab(QtGui.QWidget):
 ROTFYLLING = False
 from qshot.lib.dicts import sdict
 class InfoTreeWidget(QtGui.QTreeWidget):
-	_log = _loggers.getLogger(_LOGNAME+'.InfoTreeWidget')
+	_log = _loggers.getLogger(ex._LOGNAME+'.InfoTreeWidget')
 
 	def __init__(self, *args, **kwargs):
 		super(InfoTreeWidget, self).__init__(*args, **kwargs)

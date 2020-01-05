@@ -22,7 +22,7 @@ from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
-import qshot.qt.widgets.checkBoxCombo2015 as checkBoxCombo2015
+import qshot.qt.widgets.checkBoxCombo2015 as checkBoxCombo2015 # deprecating checkBoxCombo2015
 from qshot.qt.color import namedColors
 import qshot.config._stupid_gui_config as guiconfig
 import qshot.qt.style.config.color as colorconf
@@ -654,7 +654,7 @@ class ToolBar(QtGui.QWidget):
 		               currentIndexChanged = self.load)
 
 		layout.addWidget(QtGui.QLabel('    Show: '))
-		self.selectColumnCombo = checkBoxCombo2015.setup(self, None)
+		self.selectColumnCombo = checkBoxCombo2015.setup(self, None) # deprecating checkBoxCombo2015
 		self.selectColumnCombo.setMinimumWidth(220)
 		self.selectColumnCombo.checkStateChanged.connect(self.load)
 		layout.addWidget(self.selectColumnCombo)
@@ -674,7 +674,7 @@ class ToolBar(QtGui.QWidget):
 		for x in columns:
 			if x['config'].get('gui') is not False and not x['config'].get('magic'):
 				# This bastard has been deprecated. Fix later, if ever
-				bobby = checkBoxCombo2015.Billy(x)
+				bobby = checkBoxCombo2015.Billy(x) # deprecating checkBoxCombo2015
 				bobby.defaultChecked = x['enabled']
 				checkBoxData.append(bobby)
 		self.selectColumnCombo.addItems(checkBoxData)

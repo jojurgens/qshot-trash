@@ -73,7 +73,7 @@ def _sq_exe(query_str,
 				if scoped_session:
 					raise type(err), err, sys.exc_info()[2]
 				else:
-					session = replace_sessions('sqh.execute', err)
+					session = replace_sessions('sqh.execute', exception=err)
 
 	result = session.execute(query_str)
 ##	except Exception as err:

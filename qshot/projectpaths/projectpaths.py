@@ -11,7 +11,6 @@ from qshot.lib.dicts import odict, sdict
 import qshot.loggers2 as loggers
 
 from qshot.lib.qpath import Path
-from qshot.lib.qpath.qpath_junior import PathJunior
 import projectpaths_template
 import _properties_mixin
 PATH = Path

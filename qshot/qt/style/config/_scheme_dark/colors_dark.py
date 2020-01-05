@@ -13,7 +13,7 @@ if _qshot.core.SCHEME == '2x':
 	_TEXT = 220
 	_BUTTON = 80
 
-	if EXECUTABLE=='rv':
+	if _qshot.EXECUTABLE=='rv':
 		_BASE = 45
 		_WINDOW = 50
 

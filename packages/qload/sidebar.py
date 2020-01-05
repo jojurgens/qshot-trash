@@ -1,0 +1,311 @@
+import time
+import sys, os
+import warnings
+
+import qshot
+from qpath import Path
+import qshot.qt
+from qshot.qt import QtGui, QtCore, Qt
+import qshot.qt.qthelpers as qth
+import qshot.icons2 as qicons
+import qshot.qt.projexui
+import projexui.widgets.xtreewidget.xtreewidget as xtree
+import qshot.config.tasks.status as cnf_status
+import qshot.gui.widgets.projectmenu as projectmenu
+from qshot.qt.widgets.lineEdit import ClearableLineEdit
+import qshot.lib.debug as qsdebug
+import load
+
+import qshot.loggers2 as loggers
+_LOGNAME = 'qload.gui'
+CACHE = Path(Path(__file__).parent, '_cache/pickle_%s_%s.pcl')
+def WITH(x):
+	return True
+
+
+class SideBar(QtGui.QWidget):
+
+	def __init__(self, parent, APPX):
+		super(SideBar, self).__init__(parent)
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'SideBar')
+		self.buildSidebar()
+
+	def buildSidebar(self):
+		project = self.appx.project
+		self.projectButton = projectmenu.ProjectMenuButton(self)
+		if project:
+			self.projectButton.setProject(project['code'])
+			self.projectButton.setText(project.get('name', project['code']))
+			self.projectButton.changed.connect(lambda project: self.appx.set_project(project))
+
+
+		self.assetList = SearchListWidget(self, self.appx)
+		if project:
+			self.assetList.load(project['code'])
+		mainLayout = QtGui.QVBoxLayout(self)
+
+		if WITH(mainLayout):
+			self.setLayout(mainLayout)
+			mainLayout.addWidget(self.projectButton)
+			mainLayout.addWidget(self.assetList)
+			mainLayout.setContentsMargins(0,0,0,0)
+			mainLayout.setSpacing(0)
+
+		if self.appx._gui_settings['sidebar_show_debug_buttons']:
+			debugButtons = QtGui.QHBoxLayout()
+			if WITH(debugButtons):
+				wingButton = qsdebug.build_reload_button(self)
+				reloadButton = qsdebug.build_wing_button(self)
+				debugButtons.addWidget(wingButton)
+				debugButtons.addWidget(reloadButton)
+				debugButtons.addItem(QtGui.QSpacerItem(1, 1,
+				                                       QtGui.QSizePolicy.Expanding,
+				                                       QtGui.QSizePolicy.Minimum))
+				mainLayout.insertLayout(0, debugButtons)
+
+		if self.appx._gui_settings['sidebar_show_workspace_combo']:
+			self._contextComboWidget = QtGui.QWidget(self)
+			if WITH(self._contextComboWidget):
+				lay = QtGui.QHBoxLayout(self._contextComboWidget)
+				lab = QtGui.QLabel('Work Context')
+
+				combo = QtGui.QComboBox(self)
+				for label in ['Asset','Animate','Light','Comp']:
+					combo.addItem(label)
+				lay.addWidget(lab)
+				lay.addWidget(combo)
+				self._contextComboWidget.setContentsMargins(0,0,5,5)
+				lay.setContentsMargins(0,0,0,0)
+				mainLayout.addWidget(self._contextComboWidget)
+
+		self.setContentsMargins(10,5,5,0)
+		self.setFixedWidth(250)
+
+
+class SearchListWidget(QtGui.QWidget):
+	itemClicked = QtCore.Signal(object, int)
+	entitySelectionChanged = QtCore.Signal(list)
+	_log = loggers.getLogger(_LOGNAME+'.SideBar')
+
+	def __init__(self, parent, APPX):
+		super(SearchListWidget, self).__init__(parent)
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'SearchListWidget')
+		self.setContentsMargins(0,0,0,0)
+		lay = QtGui.QVBoxLayout(self)
+		from qshot.qt.widgets.lineEdit import ClearableLineEdit
+
+		self.searchLine = ClearableLineEdit(self)
+		self.searchLine.setPlaceholderText('Filter Items')
+
+		widget = AssetTocWidget(self, self.appx)
+		isinstance(widget, xtree.XTreeWidget)
+
+		##widget.setSelectionMode(QtGui.QAbstractItemView.SingleSelection);
+		##widget.setDragEnabled(True);
+		##widget.viewport().setAcceptDrops(True)
+		##widget.setDropIndicatorShown(True);
+		##widget.setDragDropMode(QtGui.QAbstractItemView.InternalMove);
+
+		header = QtGui.QTreeWidgetItem(['',"Name"])
+		widget.setHeaderItem(header)
+
+		widget.setColumnWidth(0, 40)
+		widget.setMouseTracking(True)
+		widget._hoverHack = True
+		widget.setHoverMode(xtree.XTreeWidget.HoverMode.HoverItems)
+		widget.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
+		widget.setFilteredColumns([1])
+		widget.itemClicked.connect(lambda *x: self.itemClicked.emit(*x))
+		widget.entitySelectionChanged.connect(lambda x: self.entitySelectionChanged.emit(x))
+		widget._selectionChanged.connect(lambda x: self.onSelectionChanged(x))
+		self.listWidget = widget
+
+		self.searchLine.textChanged.connect(self._onTextChanged)
+		lay.addWidget(self.searchLine)
+		lay.addWidget(self.listWidget)
+
+	def _onTextChanged(self, text):
+		self._log.nag(text)
+		text = text.split(',')
+		text = ', '.join(x.strip() for x in text)
+		self._log.nag('_onTextChanged > listWidget.filterItems')
+		self.listWidget.filterItems(text, filterColumnsHack=[0])
+
+	def load(self, *args, **kwargs):
+		self._log.nag('')
+		self.listWidget.load(*args, **kwargs)
+
+	def saveSettings(self, qsettings=None):
+		self._log.nag('')
+		if qsettings is not None:
+			self.listWidget.saveSettings(qsettings)
+
+class AssetTocMenu(QtGui.QMenu):
+	requestReload = QtCore.Signal()
+	_runClickTest = QtCore.Signal(bool)
+
+	def __init__(self, parent):
+		super(AssetTocMenu, self).__init__(parent)
+		qth.makeAction(self,'Reload', self.requestReload)
+		qth.makeAction(self,'Run ClickTest (visible)', lambda: self._runClickTest.emit(True))
+		qth.makeAction(self,'Run ClickTest (all)', lambda: self._runClickTest.emit(False))
+
+
+class AssetTocWidget(xtree.XTreeWidget):
+	entitySelectionChanged = QtCore.Signal(list)
+	_log = loggers.getLogger(_LOGNAME+'.AssetTocWidget')
+
+	def __init__(self, parent, APPX):
+		super(AssetTocWidget, self).__init__(parent)
+		self.appx = qshot.core.connect_to_app2(self, APPX, 'AssetTocWidget')
+		self._log.info('')
+		self = self
+		headerItem = QtGui.QTreeWidgetItem(['',"Name"])
+		self.setHeaderItem(headerItem)
+		try:
+			self.header().setResizeMode(1, QtGui.QHeaderView.Stretch)
+		except AttributeError:
+			warnings.warn(str(self.header()) + ' - setResizeMode')
+
+		self.header().hide()
+
+		self.setColumnWidth(0, 30)
+		self.setMouseTracking(True)
+		self._hoverHack = True
+		self.setHoverMode(xtree.XTreeWidget.HoverMode.HoverRows)
+		#self.setHoverBackground
+		self.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
+		if self.appx._gui_settings['multi_select']:
+			self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
+		#self.setStyleSheet("QTreeWidget::item:hover{background-color:#999966;}")
+
+		self.setItemDelegateForColumn(0, QCustomDelegate(self))
+		self.setItemDelegateForColumn(1, QCustomDelegate(self))
+
+		self.setContextMenuPolicy(Qt.CustomContextMenu)
+		self.customContextMenuRequested.connect(self.contextMenu)
+		self._contextMenu = AssetTocMenu(self)
+		self._contextMenu.requestReload.connect(self.reload)
+		self._contextMenu._runClickTest.connect(self._runClickTest)
+
+	def reload(self):
+		self._log.nag('')
+		self.load(self.projectname)
+
+	def load(self, projectname):
+		self._log.info("AssetTocWidget.load('%s')" % projectname)
+		return load.load_assetlist(self, projectname)
+
+	def selectionChanged(self, *selection):
+		self._log.debug('')
+		items = self.selectedItems()
+		entities = []
+		for it in items: # it = items[0]
+			key = it.data(1, QtCore.Qt.EditRole)
+			if key in ('Favorites', 'Recent', 'References'):
+				self.entitySelectionChanged.emit([key])
+				return
+			if not key:
+				continue
+			if qshot.qt._PYSIDE:
+				# PySide/PyQt incompatibility - tuple is cast to list
+				key = tuple(key)
+
+			entities.append(self.lazyAssModelHack[key])
+
+		self.entitySelectionChanged.emit(entities)
+		super(AssetTocWidget, self).selectionChanged(*selection)
+
+	def contextMenu(self, position):
+		self._log.debug('')
+		globalPosition = self.viewport().mapToGlobal(position)
+		self._contextMenu.exec_(globalPosition)
+
+	def _runClickTest(self, visibleOnly=True):
+		import qshot.gui._qt_tests as qt_tests
+		qt_tests.clickXlistWidgetTest(self, visibleOnly)
+
+class QCustomDelegate (QtGui.QItemDelegate):
+	def __init__(self, parent):
+		assert parent is not None
+		super(QCustomDelegate, self).__init__(parent)
+		self.status_icons = dict((x.code, x.icon.QPixmap)
+		                         for x in cnf_status.get_statuses('Asset',''))
+		self.asset_icon = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\icons\shotgun\entities\icon_Asset.png")
+
+	def paint (self, painter, option, index):
+		option.state &= ~QtGui.QStyle.State_HasFocus # Avoid selection border
+		super(QCustomDelegate, self).paint(painter, option, index)
+
+		m = index.model()
+
+		column = index.column()
+		rect = option.rect
+		x,y = rect.x(), rect.y()
+		if column == 0:
+			pass
+			#data = m.data(index, QtCore.Qt.EditRole)
+		elif column == 1:
+			key = index.model().data(index, QtCore.Qt.EditRole)
+			if qshot.qt._PYSIDE:
+				# PySide/PyQt incmpatibility - tuple is cast to list
+				key = tuple(key)
+
+			if key in ('Favorites','Recent','References','Sequences'):
+				#painter.drawText(x+5, y+10, key)
+				return
+			# QLOAD_SHOTS
+			if key in self.parent().lazyAssModelHack:
+				data = self.parent().lazyAssModelHack[key]
+				# Set status icon on each asset representing the status each asset has.
+				# Todo: Maybe support showing task/step specific icons
+				if key[0] == 'Asset':
+					status_icon = None
+					if data['status']:
+						status_icon = self.status_icons.get(data['status'].lower())
+					if not status_icon:
+						status_icon = self.status_icons['wtg']
+
+					painter.drawPixmap(x, y, status_icon)      # asset icon
+					painter.drawText(x+20, y+12, data['code']) # text
+				elif key[0] == 'Shot':
+					painter.drawPixmap(x+12, y, qicons.shotgun.Shot.QPixmap)
+					painter.drawText(x+27, y+10, data['code'])
+				elif key[0] == 'Sequence':
+					painter.drawText(x+23, y+10, data['code'])
+				else:
+					try:
+						pixmap = data['step_icon'].QPixmap
+					except:
+						data['step_icon'].QPixmap
+
+					# paint the step icon
+					painter.drawPixmap(x+16, y, pixmap)
+
+					# paint the step text
+					painter.drawText(x+34, y+10, data['step'])
+
+					# paint the status icon (to the right)
+					offset = 100
+					if data['status_icon']:
+						painter.drawPixmap(x+offset, y, data['status_icon'].QPixmap)
+
+if __name__=='__main__':
+	from qshot.core import Application
+	class App(Application):
+		id_2018 = (qshot.__id2__, 'AssetSideBarDemo')
+		project = {'code': 'sabeltann'}
+		_gui_settings = {'multi_select': True,
+		                 'sidebar_show_debug_buttons': qshot.DEV,
+		                 'sidebar_show_workspace_combo': False}
+
+	qapp = QtGui.QApplication([])
+	app = App()
+	widget = SideBar(None, App())
+	widget.resize(400, 800)
+	widget.assetList.load('sabeltann')
+	app.window = widget
+	app.gui.apply_dark_scheme()
+
+	widget.show()
+	qapp.exec_()

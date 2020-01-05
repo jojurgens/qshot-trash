@@ -1,7 +1,14 @@
 # -*- coding: utf-8-*-
 
 import os
-import sqlalchemy
+
+try:
+	import sqlalchemy
+except ImportError:
+	# Fuck this, just hard code it
+	sys.path.append(r'C:\qvisten_pipeline\qshot_testing\qshot_3_0_pyside2\external\sqlalchemy')
+	import sqlalchemy
+
 from sqlalchemy import not_ as _not, or_ as _or, and_ as _and
 from sqlalchemy.orm import deferred as _DEFERRED
 import qshot

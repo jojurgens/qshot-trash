@@ -503,7 +503,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		if item is None:
 			return self.rootItem
 		else:
-			if item and item.__class__.__name__ not in ('TreeItem','RootItem','GroupItem'):
+			if item.__class__.__name__ not in ('TreeItem','RootItem','GroupItem'):
 				"""
 				FUCK - got...
 				2019-07-07: <class 'sqlalchemy.sql.annotation.AnnotatedSelect'>

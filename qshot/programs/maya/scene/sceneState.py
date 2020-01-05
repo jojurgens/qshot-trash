@@ -101,8 +101,8 @@ def setupCamera(cam, setFilmFit=True):
 ##	cam.attr('filmFit').lock()
 ##	cam.attr('overscan').lock()
 
-	ratio = (p.getAttr(cam + '.horizontalFilmAperture') /
-	         p.getAttr(cam + '.verticalFilmAperture'))
+##	ratio = (p.getAttr(cam + '.horizontalFilmAperture') /
+##	         p.getAttr(cam + '.verticalFilmAperture'))
 
 ##	if (ratio < 1.7 or ratio > 1.78):
 ##		# lock Fit Resolution Gate

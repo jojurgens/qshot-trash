@@ -2,7 +2,7 @@ import warnings
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons2
-import qshot.qt.widgets.checkBoxCombo2015 as shitCombo
+import qshot.qt.widgets.checkBoxCombo2015 as checkBoxCombo2015 # deprecating checkBoxCombo2015
 import qshot.qt.widgets.checkBoxCombo as newCombo
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
@@ -174,7 +174,7 @@ class ClearableComboWidget(QtGui.QWidget):
 			if NEW_COMBO:
 				self.combo = combo = newCombo.setup(self, comboValues)
 			else:
-				self.combo = combo = shitCombo.setup(self, comboValues)
+				self.combo = combo = checkBoxCombo2015.setup(self, comboValues) # deprecating checkBoxCombo2015
 			combo.checkStateChanged.connect(
 			    lambda entries: self.setClearButtonVisibility(state=len(entries)>0))
 			combo.finishedEditing.connect(
@@ -211,7 +211,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		return combo
 
 	def setValue(self, value, blockSignals=False, setClearButton=True):
-		if isinstance(self.combo, shitCombo.CheckBoxCombo):
+		if isinstance(self.combo, checkBoxCombo2015.CheckBoxCombo): # deprecating checkBoxCombo2015
 			value = value or []
 			if isinstance(value, basestring):
 				# Only seen this happen when switching from old style to checkable combos

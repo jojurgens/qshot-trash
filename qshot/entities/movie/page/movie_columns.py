@@ -4,7 +4,7 @@ import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.columns.status
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.data as qgrid_data
-import qshot.lib.qpath.pathstr as pathstr
+from qshot.lib.qpath import pathstr
 
 
 def fileSize_dataSetter(itemX, rowObjectX, colConfigX, rowDataX):

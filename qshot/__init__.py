@@ -94,7 +94,7 @@ def qshot(*args, **kwargs):
 
 def qload():
 	print( 'import qshot; qshot.qload()')
-	import qshot.apps.published.manage as mng
+	import qload.manage as mng
 	return mng.launch()
 
 def snapshot(sourcefile='', gui=True, **kwargs):
@@ -102,7 +102,7 @@ def snapshot(sourcefile='', gui=True, **kwargs):
 	PRINT(("import qshot; qshot.snapshot(sourcefile='%s', gui=%s%s)"
 	       % (sourcefile.replace('\\','/'), gui, kwargstring)),
 	      "import qshot;qshot.snapshot()")
-	import qshot.apps.snapshot.snapshot as snap
+	import qsnap.snapshot as snap
 	reload(snap)
 	snap.refresh()
 	import _qshot_bootstrap as bs

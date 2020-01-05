@@ -197,3 +197,4 @@ def create_asset_step_files(widget, assetdata, step, task=None,
 		ma_files[0].selectfile()
 	else:
 		Path(rootdir).startfile()
+	return files_create

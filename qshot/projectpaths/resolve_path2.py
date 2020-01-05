@@ -402,5 +402,6 @@ def is_shot(path):
 		return False
 
 if __name__=='__main__':
+
 	print shot(r'N:\sabeltann\footage\q005.0\shots\q005.0_s001.0\comp')
 	print shot(r'N:\sabeltann\output\render\q005.0\shots\q005.0_s001.0\main-v009\q005.0_s001.0-main-v009-beauty.1050.png')

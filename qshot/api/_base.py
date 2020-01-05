@@ -15,7 +15,7 @@ RETURN_TYPE = 2
 
 DEFAULT_PROJECT_COLUMNS = ('Project.id', 'Project.code', 'Project.status',
                            'Project.path_root', 'Project.name', 'Project.project_type',
-                           'Project.technique', 'Project.fps')
+                           'Project.technique', 'Project.fps', 'Project.properties')
 
 class Keywords:
 	is_              = 'is'

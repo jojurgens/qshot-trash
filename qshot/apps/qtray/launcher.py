@@ -469,10 +469,9 @@ class QLaunch(_base):
 				self.setMaximumHeight(POPUP_MAXIMUM_WINDOW_HEIGHT)
 			self._shown = True
 		self.raise_()
+		self.activateWindow()
 		self.setFocus()
 		QtGui.QApplication.processEvents()
-		# goddamn raise not working at times
-		self.raise_()
 
 		##try:
 		##	import datetime as dt
@@ -686,11 +685,12 @@ class Reporter(object):
 			self.rollbar.report_message(msg.strip(), 'info', extra_data=extra_data)
 
 _REPORTER = None
-def report(*args, **kwargs):
+def report(msg, *args, **kwargs):
+	print(msg)
 	global _REPORTER
 	if _REPORTER is None:
 		_REPORTER = Reporter()
-	_REPORTER.send_message(*args, **kwargs)
+	_REPORTER.send_message(msg, *args, **kwargs)
 
 if __name__ == "__main__":
 	main()
