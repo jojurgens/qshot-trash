@@ -20,7 +20,7 @@ logging.addLevelName(DEBUG2, "DEBUG2")
 _NULLHANDLER = logging.NullHandler
 FORMATTING_TEMPLATE = '%(levelname)5s %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s'# (%(levelname)s)
 EXTRA_LOGGERS = ('PREFS', 'NOTE', 'SIDEBAR', 'BUILD',
-                 'qgrid2', 'EXPLORER1', 'EXPLORER2')
+                 'qgrid2', 'EXPLORER', 'EXPLORER_OLD')
 
 class QshotLogger(logging.getLoggerClass()):
 	def __init__(self, name, level=logging.NOTSET):
@@ -76,28 +76,32 @@ class QshotLogger(logging.getLoggerClass()):
 		self.handle(record)
 
 	def nag(self, msg, *args, **kwargs):
-		if self.name.startswith('qshot') and NAG < QSHOT_LOGGER.level: # and NAG < GLOBAL_LEVEL:
+		if ((self.name.startswith('qshot') and NAG < QSHOT_LOGGER.level)
+		    and not any([self.name.startswith('qshot.'+x) for x in EXTRA_LOGGERS])): # and NAG < GLOBAL_LEVEL:
 			return
 		if self.isEnabledFor(NAG):
 			kwargs['caller_args'] = kwargs.pop('args', None)
 			self._log(NAG, msg, args, **kwargs)
 
 	def nag2(self, msg, *args, **kwargs):
-		if self.name.startswith('qshot') and NAG2 < QSHOT_LOGGER.level: # and NAG2 < GLOBAL_LEVEL:
+		if ((self.name.startswith('qshot') and NAG2 < QSHOT_LOGGER.level)
+		    and not any([self.name.startswith('qshot.'+x) for x in EXTRA_LOGGERS])): # and NAG2 < GLOBAL_LEVEL:
 			return
 		if self.isEnabledFor(NAG2):
 			kwargs['caller_args'] = kwargs.pop('args', None)
 			self._log(NAG2, msg, args, **kwargs)
 
 	def debug2(self, msg, *args, **kwargs):
-		if self.name.startswith('qshot') and DEBUG2 < QSHOT_LOGGER.level: # and DEBUG2 < GLOBAL_LEVEL:
+		if ((self.name.startswith('qshot') and DEBUG2 < QSHOT_LOGGER.level)
+		    and not any([self.name.startswith('qshot.'+x) for x in EXTRA_LOGGERS])): # and DEBUG2 < GLOBAL_LEVEL:
 			return
 		if self.isEnabledFor(DEBUG2):
 			kwargs['caller_args'] = kwargs.pop('args', None)
 			self._log(DEBUG2, msg, args, **kwargs)
 
 	def notice(self, msg, *args, **kwargs):
-		if self.name.startswith('qshot') and NOTICE < QSHOT_LOGGER.level: # and NOTICE < GLOBAL_LEVEL:
+		if ((self.name.startswith('qshot') and NOTICE < QSHOT_LOGGER.level)
+		    and not any([self.name.startswith('qshot.'+x) for x in EXTRA_LOGGERS])): # and NOTICE < GLOBAL_LEVEL:
 			return
 		if self.isEnabledFor(NOTICE):
 			kwargs['caller_args'] = kwargs.pop('args', None)
@@ -109,19 +113,22 @@ class QshotLogger(logging.getLoggerClass()):
 	# further method calls. This makes some difference speed wise when we
 	# have thousands of calls to the logger happening quickly.
 	def debug(self, msg, *args, **kwargs):
-		if self.name.startswith('qshot') and DEBUG < QSHOT_LOGGER.level: # and DEBUG < GLOBAL_LEVEL:
+		if ((self.name.startswith('qshot') and DEBUG < QSHOT_LOGGER.level)
+		    and not any([self.name.startswith('qshot.'+x) for x in EXTRA_LOGGERS])): # and DEBUG < GLOBAL_LEVEL:
 			return
 		if self.isEnabledFor(DEBUG):
 			self._log(DEBUG, msg, args, **kwargs)
 
 	def info(self, msg, *args, **kwargs):
-		if self.name.startswith('qshot') and INFO < QSHOT_LOGGER.level: # and INFO < GLOBAL_LEVEL:
+		if ((self.name.startswith('qshot') and INFO < QSHOT_LOGGER.level)
+		    and not any([self.name.startswith('qshot.'+x) for x in EXTRA_LOGGERS])): # and INFO < GLOBAL_LEVEL:
 			return
 		if self.isEnabledFor(INFO):
 			self._log(INFO, msg, args, **kwargs)
 
 	def warning(self, msg, *args, **kwargs):
-		if self.name.startswith('qshot') and WARNING < QSHOT_LOGGER.level: # and WARNING < GLOBAL_LEVEL:
+		if ((self.name.startswith('qshot') and WARNING < QSHOT_LOGGER.level)
+		    and not any([self.name.startswith('qshot.'+x) for x in EXTRA_LOGGERS])): # and WARNING < GLOBAL_LEVEL:
 			return
 		if self.isEnabledFor(WARNING):
 			self._log(WARNING, msg, args, **kwargs)
@@ -129,7 +136,8 @@ class QshotLogger(logging.getLoggerClass()):
 	warn = warning
 
 	def error(self, msg, *args, **kwargs):
-		if self.name.startswith('qshot') and ERROR < QSHOT_LOGGER.level: # and ERROR < GLOBAL_LEVEL:
+		if ((self.name.startswith('qshot') and ERROR < QSHOT_LOGGER.level)
+		    and not any([self.name.startswith('qshot.'+x) for x in EXTRA_LOGGERS])): # and ERROR < GLOBAL_LEVEL:
 			return
 		if self.isEnabledFor(ERROR):
 			self._log(ERROR, msg, args, **kwargs)
@@ -211,6 +219,7 @@ getLogger('qshot.LOADING').setLevel(WARN)
 
 for x in EXTRA_LOGGERS:
 	getLogger('qshot.'+x).setLevel(INFO)
+getLogger('qshot.EXPLORER2').setLevel(DEBUG)
 
 def getLogName(path):
 	"""Qshot/Qvisten hack"""
