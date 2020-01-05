@@ -32,6 +32,7 @@ def startup():
 	sys.path.insert(1, _qshot_bootstrap.PACKAGE_ROOT)
 	sys.path.insert(2, _qshot_bootstrap.VENDOR_DIR)
 	sys.path.insert(3, _qshot_bootstrap.EXTERNAL_C)
+	sys.path.insert(3, _qshot_bootstrap.PACKAGES_DIR)
 
 	if _qshot_bootstrap.DEV and _qshot_bootstrap.EXTERNAL_PACKAGES:
 		# Heavy duty shithacking - one of them refactors, you know

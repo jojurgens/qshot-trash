@@ -53,6 +53,7 @@ ICONS_DIR    = os.path.join(PACKAGE_ROOT, 'icons').replace('\\', '/')
 DOCS_DIR     = os.path.join(PACKAGE_ROOT, 'docs/').replace('\\', '/')
 DOCS_API_DIR = os.path.join(DOCS_DIR, 'docs_api').replace('\\', '/')
 VENDOR_DIR   = os.path.normpath(os.path.join(PACKAGE_ROOT, 'external'))
+PACKAGES_DIR   = os.path.normpath(os.path.join(PACKAGE_ROOT, 'packages')) # qload, qpath, qsnap
 EXTERNAL_C   = r'C:\qvisten_pipeline\python\py27-x64'
 EXTERNAL_S   = r'S:\pipeline\external\python\site-packages'
 
