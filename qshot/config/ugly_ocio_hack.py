@@ -9,3 +9,5 @@ try:
 		os.environ['OCIO'] = ocio
 except Exception as err:
 	print(repr(err))
+
+os.environ['OCIO_ACTIVE_VIEWS'] = "Rec.709"
