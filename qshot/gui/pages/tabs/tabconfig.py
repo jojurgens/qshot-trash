@@ -39,7 +39,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 		if qshot.DEV and pageType=='Asset' and qshot.DEV:
 			self._addQload()
 
-		if pageType in ('Asset','Sequence','Shot'):
+		if pageType in ('Asset', 'Shot'):
 			self._addLinkedAssetSeqShot()
 
 		if pageType=='Sequence':
