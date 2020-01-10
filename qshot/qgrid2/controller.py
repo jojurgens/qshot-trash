@@ -541,11 +541,14 @@ class Controller(QtCore.QObject):
 		if 'SORT_FIELD' in self.COLUMNS: # AHCK
 			self._log.nag('%s - Get sort 2' % self._logName)
 			return {'name': 'SORT_FIELD',
-			        'num':  self.COLUMNS.get('SORT_FIELD')['num'],
-			        'direction':Qt.AscendingOrder}
+			        'num': self.COLUMNS.get('SORT_FIELD')['num'],
+			        'direction': Qt.AscendingOrder}
 
 		if self.savedSettings.sort2016:
 			self._log.nag('%s - Get sort 3' % self._logName)
+			if 'direction' not in self.savedSettings.sort2016: # PySide2 issue
+				self._log.warn('direction missing from saved sortConfig')
+				self.savedSettings.sort2016['direction'] = Qt.AscendingOrder
 			return self.savedSettings.sort2016
 		else:
 			for sortKey in ('code', 'name', 'Name'):
@@ -558,7 +561,7 @@ class Controller(QtCore.QObject):
 		self._log.nag('%s - Get sort 4' % self._logName)
 		return {'name':None,
 		        'num': 0,
-		        'direction':Qt.AscendingOrder}
+		        'direction': Qt.AscendingOrder}
 
 	def refreshGrouping(self):
 		pass

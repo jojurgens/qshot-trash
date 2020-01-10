@@ -23,14 +23,14 @@ import sys
 
 # Third party imports
 from  qshot.qt import QtGui, QtCore, Qt, QtWidgets
-from qtpy.compat import getexistingdirectory, getsavefilename
-from qtpy.QtCore import (QDir, QFileInfo, QMimeData, QSize,
+#from qtpy.compat import getexistingdirectory, getsavefilename
+from qshot.qt.QtCore import (QDir, QFileInfo, QMimeData, QSize,
                          QSortFilterProxyModel, Qt, QTimer, QUrl, Signal, Slot)
-from qtpy.QtGui import QDrag, QKeySequence
-from qtpy.QtWidgets import (QApplication, QFileIconProvider, QFileSystemModel,
-                            QHBoxLayout, QInputDialog, QLabel, QLineEdit,
-                            QMenu, QMessageBox, QToolButton, QTreeView,
-                            QVBoxLayout, QWidget)
+from qshot.qt.QtGui import QDrag, QKeySequence
+from qshot.qt.QtGui import (QApplication, QFileIconProvider, QFileSystemModel,
+                                QHBoxLayout, QInputDialog, QLabel, QLineEdit,
+                                QMenu, QMessageBox, QToolButton, QTreeView,
+                                QVBoxLayout, QWidget)
 
 # Local imports
 #sys.path.insert(0, r'C:\qvisten_pipeline\gigapipe\qt\spyder')
@@ -53,11 +53,11 @@ from lib import encoding
 from lib import misc, programs, scm as vcs
 
 #from lib import misc, programs, vcs
-from spyder.utils.misc import getcwd_or_home
+#from spyder.utils.misc import getcwd_or_home
 from lib.misc import getcwd_or_home
 
-from spyder.utils.qthelpers import (add_actions, create_action,
-                                    create_plugin_layout, file_uri)
+#from spyder.utils.qthelpers import (add_actions, create_action,
+#                                    create_plugin_layout, file_uri)
 from lib.qthelpers import add_actions, create_action
 
 try:

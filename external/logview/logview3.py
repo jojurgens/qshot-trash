@@ -8,7 +8,7 @@ except:
 	sys.path.append(__file__.split('external')[0])
 	import _qshot_bootstrap
 
-from _qt import QtCore, QtGui, Qt
+from _qt import QtCore, QtGui, Qt, QT_VERSION
 QtGui.DARKSCHEME = True # ugly hack - fix later
 
 uglyPyFolderHackShit = r'C:\qvisten_pipeline\python'
@@ -18,7 +18,7 @@ for pth in (uglyPyFolderHackShit,
 	if pth not in sys.path:
 		sys.path.append(pth)
 
-import qtpy
+##import qtpy
 try:
 	# Stupid import hacking - will cleanup and rename these modules
 	from logview import MainWindow

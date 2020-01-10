@@ -36,7 +36,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 				        'Movie', 'Version'):
 			self.addExplorerTab(TABS)
 
-		if qshot.DEV and pageType=='Asset' and qshot.DEV:
+		if qshot.DEV and pageType=='Asset' and qshot.DEV and 'qshot_deploy' in __file__:
 			self._addQload()
 
 		if pageType in ('Asset','Sequence','Shot'):
@@ -121,7 +121,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 	                  'title': 'File Browser',
 		              'icon': ima.icon2('fa.folder'),
 		              'trf_hello': '322ras'}])
-		
+
 		TABS.append([TABNAMES.explore2,
 	                 {'class': 'qshot.gui.explorer2.explorer2_tab.ExploreTab2',
 	                  'trf_pageType': TABNAMES.explore2,

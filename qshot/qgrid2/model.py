@@ -610,7 +610,7 @@ class TreeModel(_TreeModelCore):
 
 		if self.modelSortConfig:
 			self._modelSort(numcol=self.modelSortConfig['num'],
-		                   order=self.modelSortConfig['direction'],
+			                order=self.modelSortConfig['direction'],
 		                   _initial_sort=True)
 
 		elif qgrid_config.MODELTEST:

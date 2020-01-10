@@ -8,6 +8,7 @@
 # WARNING! All changes made in this file will be lost!
 import sys
 from _qt import QtCore, QtGui
+
 import editor
 
 class Ui_MainWindow(object):

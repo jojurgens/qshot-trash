@@ -28,7 +28,6 @@ del _hostapp
 # =============================================================================
 
 # QSHOT DEPLOY FUNKINESS 2020
-
 PACKAGE_ROOT = os.path.dirname(__file__)
 __deploy__ = 'unknown'
 if 'qshot_deploy' in PACKAGE_ROOT:
@@ -171,14 +170,14 @@ SCHEME = 'dark'
 _PLASTIQUE = True
 ERRORLOGGER = 'rollbar'
 
-
 del(_executable)
 # =============================================================================
 
-QT_VERSION = os.getenv('QSHOT_QT_VERSION', 'PyQt4')
 import _init_qt
 (QT_VERSION, _PYQT, _PYQT4, _PYQT5, _PYSIDE1, _PYSIDE2, _PYSIDE, _QT5) \
-    = _init_qt.set_qt_globals(QT_VERSION)
+    = _init_qt.set_qt_globals()
+
+# =============================================================================
 
 _BACKGROUND_IMPORTS = False
 def background_import():

@@ -5,16 +5,7 @@
 A program to view logs sent via TCP and UDP sockets.
 """
 JJ = True
-if JJ:
-	import os, sys, time
-	import qtpy
-	os.environ.setdefault('QT_API', 'pyqt4')
-
-	#sys.path.insert(0, r'S:\pipeline\qscripts\qscripts_jj2\qscripts\packages\qshot\qshot_2_1')
-	from _qt import QtCore, QtGui, Qt
-	sys.path.insert(0, os.path.dirname(__file__))
-else:
-	from qt import QtCore, QtGui, Qt
+from _qt import QtCore, QtGui, Qt
 from ui import Ui_MainWindow
 
 import about

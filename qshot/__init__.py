@@ -73,8 +73,8 @@ _PYTHONW = 'C:/python27/pythonw.exe' if _os.name=='nt' else 'python'
 def __SHORTCUT_FUNCTIONS(): pass
 
 def assetdir(project, asset, step=''):
-	from qshot.projectpaths.assetpath import assetdir
-	return assetdir(project, asset, step)
+	import qshot.projectpaths.assetpath_old as assetpath_old
+	return assetpath_old.assetdir(project, asset, step)
 
 def playlist():
 	print( 'import qshot; qshot.playlist()')

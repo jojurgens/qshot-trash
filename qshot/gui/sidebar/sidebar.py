@@ -274,6 +274,9 @@ class SideBar(object):
 	def setObjectName(self, name): # method rename hack
 		self._objectName = name
 
+	def parent(self):
+		return self.parentWidget
+
 	def objectName(self): # method rename hack
 		return self._objectName
 

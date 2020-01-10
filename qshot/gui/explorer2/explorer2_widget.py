@@ -538,12 +538,6 @@ class ToolBar(QtGui.QToolBar):
 		self.buttons2 = {'Asset': {}, 'Sequence':{}, 'Shot':{}, 'Take': {}, 'Render': {}}
 		self.addWidget(QtGui.QLabel('   '))
 
-		action = spy.create_action(self, text='TISSEFANT')
-		#action.entity_type = 'Shot'
-		self.addAction(action)
-		action.setCheckable(True)
-		action.setVisible(False)
-
 		def switch_dir(entity_type, what):
 			self.WHAT_HACK = what
 			self.selected_buttons[entity_type] = what
@@ -564,14 +558,14 @@ class ToolBar(QtGui.QToolBar):
 				self.dev_checkBox.entity_type = 'Asset'
 				self.dev_checkBox.clicked[bool].connect(
 					lambda *x: switch_dir('Asset', self.selected_buttons['Asset']))
-				#self.dev_checkBox.hide()
+				self.dev_checkBox.hide()
 				self.addWidget(self.dev_checkBox)
 				X = True
 
 			for (name, code) in category:
 				# @09340
-				triggered = lambda checked, e=entity_type, w=code: switch_dir(e,w)
-				action = spy.create_action(self, text=name, triggered=triggered)
+				action = spy.create_action(self, text = name,
+				                           triggered = partial(switch_dir, entity_type, code))
 				action.entity_type = entity_type
 				self.addAction(action)
 				action.setCheckable(True)
@@ -671,18 +665,20 @@ class ToolBar(QtGui.QToolBar):
 		for k, thing in self.buttons.items():
 			thing.setVisible(thing.entity_type==entity_type)
 
-		if entity_type == 'Asset':
-			self.dev_checkBox.setEnabled(True)
-			self.dev_checkBox.setText('dev')
-			self.dev_checkBox.setMaximumHeight(22)
-			self.dev_checkBox.setMaximumWidth(222)
-		elif entity_type=='Shot':
-			self.dev_checkBox.setEnabled(False)
-			self.dev_checkBox.setText('')
-			self.dev_checkBox.setMaximumHeight(1)
-			self.dev_checkBox.setMaximumWidth(1)
-		else:
-			return
+		# dev checkbox disabled for now
+		##if entity_type == 'Asset':
+		##	self.dev_checkBox.setEnabled(True)
+		##	self.dev_checkBox.setText('dev')
+		##	self.dev_checkBox.setMaximumHeight(22)
+		##	self.dev_checkBox.setMaximumWidth(222)
+		##elif entity_type=='Shot':
+		##	self.dev_checkBox.setEnabled(False)
+		##	self.dev_checkBox.setText('')
+		##	self.dev_checkBox.setMaximumHeight(1)
+		##	self.dev_checkBox.setMaximumWidth(1)
+		##else:
+		##	return
+		self.dev_checkBox.hide()
 
 		select = self.selected_buttons[entity_type]
 		try:

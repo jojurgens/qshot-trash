@@ -11,39 +11,32 @@ Nuke, Houdini etc. To force a different Qt version with standalone Python,
 set QSHOT_QT_VERSION environment variable.
 """
 from __future__ import print_function
-# setx QT_QPA_PLATFORM_PLUGIN_PATH=C:\Python27-PySide2-Jupyter\Library\plugins\platforms
-# conda install -c conda-forge pyside2
-#
-
 import os, sys, time
+
 try:
 	import qshot_deploy
 except ImportError as err:
-	print(repr(err))
 	qshot_deploy = None
 
-_DEFAULT_QT_VERSION = 'PyQt4'
 _PRINT_TIMING = True
 
-def set_qt_globals(qt_version):
+def set_qt_globals(qt_version= os.getenv('QSHOT_QT_VERSION', 'PyQt4')):
 	"""
 	Chooses which version of Qt to use. The default is PyQt4, but this is
 	switched automatically to PySide when running in Rv, and PySide2 in Maya,
-	Nuke, Houdini etc. To force a different Qt version with standalone Python,
-	set ``_DEFAULT_QT_VERSION`` to 'PySide', 'PySide2' or 'PyQt5'
+	Nuke, Houdini etc.
 	"""
 	import sys, time, os
-	_executable = sys.executable.lower()
-
-	if os.getenv('FORCE_PYQT4'): # LogView needs this
-		qt_version = 'PyQt4'
-	else:
-		if _executable.endswith('rv.exe'): # os.name!
-			import qshot_rv.rv_gui # ...rv\plugins\Python\qshot_rv\rv_qshot.py
-			qt_version = qshot_rv.rv_gui.QT_VERSION
-
-		elif any([x in _executable for x in ('maya', 'nuke', 'houdini')]):
-			qt_version = 'PySide2'
+	
+	if any([x in sys.executable.lower() for x in ('maya', 'nuke', 'houdini', 'rv')]):
+		qt_version = 'PySide2'
+		
+	if qt_version=='PyQt4':
+		try:	
+			import PyQt4
+		except ImportError:
+			# Fallback to PySide if PyQt4 not available 
+			qt_version = 'PySide2'			
 
 	pyqt    = qt_version.startswith('PyQt')
 	pyqt4   = qt_version=='PyQt4'
@@ -51,8 +44,8 @@ def set_qt_globals(qt_version):
 	pyside1 = qt_version=='PySide'
 	pyside2 = qt_version=='PySide2'
 	pyside  = pyside1 or pyside2
-	qt5     = pyqt5 or pyside2
-
+	qt5     = pyqt5 or pyside2	
+	
 	if qt_version =='PySide2':
 		# Strange PySide2 behaviour - it must be imported before (most) other modules
 		# Not sure if this is still an issue (2018-11-08)
@@ -80,14 +73,18 @@ def startup(applyStyle='', getQtModules=False):
 	tm = time.time()
 
 	if QT_VERSION=='PyQt4':
-		import PyQt4
+		try:
+			import PyQt4
+		except ImportError:
+			QT_VERSION = _qshot_bootstrap.QT_VERSION = 'PySide2'
+	if QT_VERSION=='PyQt4':
 		try:
 			import sip
 			for thing in ('QDate', 'QDateTime', 'QString', 'QTextStream',
 		                  'QTime', 'QUrl', 'QVariant'):
 				sip.setapi(thing, 2)
 		except:
-			# Let's just asume this has already been done - Qt will fail soon enough otherwise
+			# Let's just assume this has already been done - Qt will fail soon enough otherwise
 			pass
 		from PyQt4 import QtCore, QtGui
 

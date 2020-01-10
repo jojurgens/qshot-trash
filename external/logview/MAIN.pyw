@@ -1,10 +1,11 @@
 import os, sys, time
 import logging
 
+from qshot.qt import QtGui, QtGui
 from logview3 import * # linux fail (pyw)
 
 # PySide2 support not implemented yet
-os.environ['FORCE_PYQT4'] = 'PyQt4'
+##os.environ['FORCE_PYQT4'] = 'PyQt4'
 from qshot.qt import QtGui, QtGui
 logging.getLogger('pyqode').setLevel(666)
 

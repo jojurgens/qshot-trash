@@ -20,9 +20,9 @@ from codecs import BOM_UTF8, BOM_UTF16, BOM_UTF32, getincrementaldecoder
 from chardet.universaldetector import UniversalDetector
 
 # Local imports
-from spyder.py3compat import (is_string, to_text_string, is_binary_string,
-                              is_unicode)
-from spyder.utils.external.binaryornot.check import is_binary
+##from spyder.py3compat import (is_string, to_text_string, is_binary_string,
+##                              is_unicode)
+##from spyder.utils.external.binaryornot.check import is_binary
 
 
 PREFERRED_ENCODING = locale.getpreferredencoding()
@@ -57,7 +57,7 @@ def getfilesystemencoding():
 
 FS_ENCODING = getfilesystemencoding()
 
-def to_unicode_from_fs(string):
+def __to_unicode_from_fs(string):
     """
     Return a unicode version of string decoded using the file system encoding.
     """
@@ -72,10 +72,10 @@ def to_unicode_from_fs(string):
             else:
                 return unic
     return string
-    
-def to_fs_from_unicode(unic):
+
+def __to_fs_from_unicode(unic):
     """
-    Return a byte string version of unic encoded using the file 
+    Return a byte string version of unic encoded using the file
     system encoding.
     """
     if is_unicode(unic):
@@ -132,7 +132,7 @@ def get_coding(text):
 
     return None
 
-def decode(text):
+def __decode(text):
     """
     Function to decode a text.
     @param text text to decode (string)
@@ -161,7 +161,7 @@ def decode(text):
     # Assume Latin-1 (behaviour before 3.7.1)
     return to_text_string(text, "latin-1"), 'latin-1-guessed'
 
-def encode(text, orig_coding):
+def __encode(text, orig_coding):
     """
     Function to encode a text.
     @param text text to encode (string)
@@ -170,7 +170,7 @@ def encode(text, orig_coding):
     """
     if orig_coding == 'utf-8-bom':
         return BOM_UTF8 + text.encode("utf-8"), 'utf-8-bom'
-    
+
     # Try saving with original encoding
     if orig_coding:
         try:
@@ -193,17 +193,17 @@ def encode(text, orig_coding):
             return text.encode(coding), coding
         except (UnicodeError, LookupError):
             pass
-    
+
     # Try saving as ASCII
     try:
         return text.encode('ascii'), 'ascii'
     except UnicodeError:
         pass
-    
+
     # Save as UTF-8 without BOM
     return text.encode('utf-8'), 'utf-8'
-    
-def to_unicode(string):
+
+def __to_unicode(string):
     """Convert a string to unicode"""
     if not is_unicode(string):
         for codec in CODECS:
@@ -216,9 +216,9 @@ def to_unicode(string):
             else:
                 return unic
     return string
-    
 
-def write(text, filename, encoding='utf-8', mode='wb'):
+
+def __write(text, filename, encoding='utf-8', mode='wb'):
     """
     Write 'text' to file ('filename') assuming 'encoding'
     Return (eventually new) encoding
@@ -228,14 +228,14 @@ def write(text, filename, encoding='utf-8', mode='wb'):
         textfile.write(text)
     return encoding
 
-def writelines(lines, filename, encoding='utf-8', mode='wb'):
+def __writelines(lines, filename, encoding='utf-8', mode='wb'):
     """
     Write 'lines' to file ('filename') assuming 'encoding'
     Return (eventually new) encoding
     """
     return write(os.linesep.join(lines), filename, encoding, mode)
 
-def read(filename, encoding='utf-8'):
+def __read(filename, encoding='utf-8'):
     """
     Read text from file ('filename')
     Return text and encoding
@@ -243,7 +243,7 @@ def read(filename, encoding='utf-8'):
     text, encoding = decode( open(filename, 'rb').read() )
     return text, encoding
 
-def readlines(filename, encoding='utf-8'):
+def __readlines(filename, encoding='utf-8'):
     """
     Read lines from file ('filename')
     Return lines and encoding
@@ -252,7 +252,7 @@ def readlines(filename, encoding='utf-8'):
     return text.split(os.linesep), encoding
 
 
-def is_text_file(filename):
+def __is_text_file(filename):
     """
     Test if the given path is a text-like file.
     """
