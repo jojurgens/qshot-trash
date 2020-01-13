@@ -900,10 +900,10 @@ class Ui_MainWindow(object):
 		self.verticalLayout_5.setSpacing(0)
 		self.verticalLayout_5.setObjectName(_fromUtf8("verticalLayout_5"))
 
-		self.b_maya = QtGui.QPushButton(self.widget_2)
-		self.b_maya.setMinimumSize(QtCore.QSize(70, 70))
-		self.b_maya.setMaximumSize(QtCore.QSize(70, 70))
-		self.b_maya.setStyleSheet(_fromUtf8("QPushButton {\n"
+		self.b_qboot = QtGui.QPushButton(self.widget_2)
+		self.b_qboot.setMinimumSize(QtCore.QSize(70, 70))
+		self.b_qboot.setMaximumSize(QtCore.QSize(70, 70))
+		self.b_qboot.setStyleSheet(_fromUtf8("QPushButton {\n"
 "   padding: 5px;\n"
 "}\n"
 "QPushButton::hover {\n"
@@ -914,21 +914,21 @@ class Ui_MainWindow(object):
 "   border: 1px solid lightBlue;\n"
 "   background-color:rgb(90,90,90)\n"
 "}"))
-		self.b_maya.setText(_fromUtf8(""))
+		self.b_qboot.setText(_fromUtf8(""))
 
 		icon13 = QtGui.QIcon()
-		icon13.addPixmap(QtGui.QPixmap(_fromUtf8(PACKAGE_ROOT+"/icons/logos/maya_grey.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.b_maya.setIcon(icon13)
-		self.b_maya.setIconSize(QtCore.QSize(64, 64))
-		self.b_maya.setFlat(True)
-		self.b_maya.setObjectName(_fromUtf8("b_maya"))
-		self.verticalLayout_5.addWidget(self.b_maya)
+		icon13.addPixmap(QtGui.QPixmap(_fromUtf8(PACKAGE_ROOT+"/icons/icons/command_prompt.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.b_qboot.setIcon(icon13)
+		self.b_qboot.setIconSize(QtCore.QSize(64, 64))
+		self.b_qboot.setFlat(True)
+		self.b_qboot.setObjectName(_fromUtf8("b_qboot"))
+		self.verticalLayout_5.addWidget(self.b_qboot)
 
 		self.l_maya = QtGui.QPushButton(self.widget_2)
 		self.l_maya.setMinimumSize(QtCore.QSize(0, 18))
 		self.l_maya.setMaximumSize(QtCore.QSize(65, 18))
 		self.l_maya.setStyleSheet(_fromUtf8("QPushButton{\n"
-"    color:grey;\n"
+"    color:white;\n"
 " }QPushButton::pressed {\n"
 "    border: 1px transparent;\n"
 " }"))
@@ -1073,9 +1073,9 @@ class Ui_MainWindow(object):
 		self.l_mayaBETA.setText(_translate("MainWindow", "Maya", None))
 		self.l_houdini.setText(_translate("MainWindow", "Houdini", None))
 		self.l_nuke.setText(_translate("MainWindow", "Nuke", None))
-		self.l_maya.setText(_translate("MainWindow", "Maya Old", None))
-		self.l_maya2.setText(_translate("MainWindow", "sdsd\n"
-"skjdksjd", None))
+		self.l_maya.setText(_translate("MainWindow", "QBoot", None))
+		self.l_maya2.setText(_translate("MainWindow", "\n"
+"", None))
 		self.l_qube.setText(_translate("MainWindow", "Qube", None))
 		self.l_qubelocker.setText(_translate("MainWindow", "QubeLocker", None))
 

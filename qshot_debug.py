@@ -1,3 +1,5 @@
+from __future__ import print_function
+
 # Embedded file name: C:\qvisten_pipeline\qshot-dev\qshot_debug.py
 import os, sys, time, datetime
 _here = os.path.dirname(__file__)
@@ -30,8 +32,8 @@ if __name__ == '__main__':
 	sys.stderr = open(QSHOT_ERRORS, 'w')
 
 	with open(QSHOT_OUTPUT, 'w') as f:
-		f.write('')
-	te = open(QSHOT_OUTPUT, 'w')
+		f.write('SHITBOING: %s\n' % datetime.datetime.now().strftime('%Y-%m-%d %H.%M.%S'))
+	STDOUT_FILE = open(QSHOT_OUTPUT, 'w')
 
 	class Unbuffered:
 		def __init__(self, stream):
@@ -40,33 +42,33 @@ if __name__ == '__main__':
 		def write(self, data):
 			self.stream.write(data)
 			self.stream.flush()
-			te.write(data)
+			STDOUT_FILE.write(data)
 
-	sys.stdout=Unbuffered(sys.stdout)
+	sys.stdout = Unbuffered(sys.stdout)
 
 	tm = time.time()
 	import _init_qt
-	print 'Imported Qt in {0:.2f} sec'.format(time.time() - tm)
+	print('Imported Qt in {0:.2f} sec'.format(time.time() - tm))
 
 	tm = time.time()
 	QtCore, QtGui, Qt, qapp = _init_qt.startup(applyStyle=False, getQtModules=True)
-	print 'Start Qt', round(time.time() - tm, 3)
+	print('Started Qt in {0:.2f} sec'.format(time.time() - tm))
 
 	tm = time.time()
 	qapp, splashscreen = _init_qt.show_qshot_splashscreen()
-	print 'Show splashscreen in  {0:.2f} sec'.format(time.time() - tm)
+	print('Showed splashscreen in  {0:.2f} sec'.format(time.time() - tm))
 
 	tm = time.time()
 	import _qshot_bootstrap as bootstrap
-	print 'Imported _qshot_bootstrap in {0:.2f}'.format(time.time() - tm)
+	print('Imported _qshot_bootstrap in {0:.2f}'.format(time.time() - tm))
 
 	tm = time.time()
 	import qshot.core
-	print 'Imported qshot.core in {0:.2f} sec'.format(time.time() - tm)
+	print('Imported qshot.core in {0:.2f} sec'.format(time.time() - tm))
 
 	tm = time.time()
 	import qshot.qt
-	print 'Imported qshot.qt in {0:.2f} sec'.format(time.time() - tm)
+	print('Imported qshot.qt in {0:.2f} sec'.format(time.time() - tm))
 
 	if os.name=='nt':
 		os.startfile(LOGDIR)

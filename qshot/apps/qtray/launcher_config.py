@@ -142,8 +142,8 @@ PROGRAMS = {
         'QubeUi': {
             'buttonLabel': 'QubeUi beta',
             'write_bat': False,
-            'icon': qicons.logos.qube_artistview,
-            'execute': qshot.PACKAGE_ROOT + '/scripts/qubeui_beta.bat'}
+            'icon': qicons.logos.qubeuibeta,
+            'execute': r"C:\qvisten_pipeline\programfiles\QubeUI\qubeui.exe"}
     },
 
     'web': {
@@ -165,7 +165,7 @@ PROGRAMS = {
                             'http://docs.pipelinefx.com/display/QUBE0610/Qube%21+Documentation'],
         'Tripletex':       [qicons.logos.tripletex,
                             'https://www.tripletex.no/'],
-        'Google Chat':     [qicons.icons.very_happy,
+        'Google Chat':     [qicons.apps.very_happy,
                             'https://chat.google.com/'],
         'Diskover':        [qicons.apps.diskover,
                             'http://10.1.0.216/dashboard.php'],

@@ -1520,12 +1520,11 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 				'thumbSize': thumbSize,
 			    'verticalHighlight': None
 			})
-		##self._log.debug('_setDelegates {0:.2f} - {1}'.format(time.time()-tm, self.objectName()))
+		##self._log.debug('_setDelegates {0:.2f} - {1}.format(time.time()-tm, self.objectName()))
 
 		for col in self.columns():
 			tm = time.time()
 			delegate = None
-			delegate_unique = None
 			args = {
 			    'parent': self,
 				'delegateConfig': self.gridConfig['delegates'],

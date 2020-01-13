@@ -1,5 +1,6 @@
 import os, sys, time
 from functools import partial
+
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -20,6 +21,8 @@ import qshot.loggers2 as loggers
 _qslogger = loggers.getLogger('qshot')
 _qslogger.setLevel(1)
 LOG = loggers.getLogger('qshot.qtray.tray')
+
+import qshot.config.ugly_ocio_hack
 
 #-------------------------------------------------------------------------------
 

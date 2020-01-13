@@ -1876,7 +1876,7 @@ QPushButton::menu-indicator {
             <number>0</number>
            </property>
            <item>
-            <widget class="QPushButton" name="b_maya">
+            <widget class="QPushButton" name="b_qboot">
              <property name="minimumSize">
               <size>
                <width>70</width>
@@ -1907,7 +1907,7 @@ QPushButton::pressed {
              </property>
              <property name="icon">
               <iconset>
-               <normaloff>../../../../icons/logos/maya_grey.png</normaloff>../../../../icons/logos/maya_grey.png</iconset>
+               <normaloff>../../../../icons/icons/command_prompt.png</normaloff>../../../../icons/icons/command_prompt.png</iconset>
              </property>
              <property name="iconSize">
               <size>
@@ -1936,13 +1936,13 @@ QPushButton::pressed {
              </property>
              <property name="styleSheet">
               <string notr="true">QPushButton{
-    color:grey;
+    color:white;
  }QPushButton::pressed {
     border: 1px transparent;
  }</string>
              </property>
              <property name="text">
-              <string>Maya Old</string>
+              <string>QBoot</string>
              </property>
              <property name="flat">
               <bool>true</bool>
@@ -1970,8 +1970,8 @@ QPushButton::menu-indicator {
 }</string>
              </property>
              <property name="text">
-              <string>sdsd
-skjdksjd</string>
+              <string>
+</string>
              </property>
              <property name="flat">
               <bool>true</bool>

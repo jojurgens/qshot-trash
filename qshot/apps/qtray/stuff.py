@@ -198,7 +198,8 @@ PATHS = {
     'conform':            r"C:\qvisten_pipeline\qshot_beta\qshot\entities\cut\page\cut_window.pyw",
     'create_project':     'S:/pipeline/qscripts/qscripts_jj2/qscripts/packages/qproject/qproject_current/qproject/qproject_gui.pyw',
     'qsend':              r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qsend\QSend.exe",
-    'qshot_3':            r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot_main.pyw"
+    'qshot_3':            r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot_main.pyw",
+	'qboot':              r"S:\pipeline\qscripts\studio\studio-master\qboot.pyw"
 }
 
 class __APP_ICONS: pass # ide navigation hack
