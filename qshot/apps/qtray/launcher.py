@@ -59,7 +59,7 @@ else:
 		pass
 
 class QLaunch(_base):
-	_buttons_with_click_command = ('qshot2','qshot3','qwiki', 'maya', 'mayaBETA',
+	_buttons_with_click_command = ('qshot2','qshot3','qwiki', 'mayaBETA',
 	                               'nuke', 'houdini', 'qube')
 
 	def __init__(self, parent=None, standalone=POPUPWIDGET,
@@ -84,8 +84,8 @@ class QLaunch(_base):
 		from qshot.apps.qtray import __version__
 		self.setWindowTitle('QLaunch %s' % __version__)
 
-		if hasattr(self.gui, 'label'):
-			self.gui.label.hide()
+		##if hasattr(self.gui, 'label'):
+		##	self.gui.label.hide()
 
 		self.toolsMenu = ToolsMenu(self)
 		self.gui.b_create_project.setMenu(self.toolsMenu)
@@ -179,7 +179,7 @@ class QLaunch(_base):
 			func = partial(self.launchApplication, what=thing)
 			button.clicked.connect(func) # PySide OK
 
-		for thing in ('dragonframe', 'rv', 'qubelocker','qtake','status',
+		for thing in ('dragonframe', 'rv', 'qubelocker','qtake','status', 'qboot',
 		              'moviedrop', 'create_project', 'qsubmit', 'qsend','qshot_3',):
 			LOG.nag("Connect click on button 'b_%s'" % thing)
 			button = getattr(self.gui, 'b_'+thing, None)
@@ -188,10 +188,10 @@ class QLaunch(_base):
 
 	def _setupButtonMenus(self, what):
 		LOG.nag("Setup menus on button 'b_%s'" % what)
-		if what=='maya':
-			menu = self.MayaEnvMenu = env_menu.MayaEnvMenu(self, 'master')
-			label, label2 = self.gui.l_maya, self.gui.l_maya2
-		elif what=='mayaBETA':
+		##if what=='maya':
+		##	menu = self.MayaEnvMenu = env_menu.MayaEnvMenu(self, 'master')
+		##	label, label2 = self.gui.l_maya, self.gui.l_maya2
+		if what=='mayaBETA':
 			menu = self.mayaBETALaunchMenu = env_menu.MayaEnvMenu(self, 'dev')
 			label, label2 = self.gui.l_mayaBETA, self.gui.l_mayaBETA2
 		else:
