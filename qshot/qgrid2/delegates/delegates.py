@@ -254,7 +254,8 @@ class HtmlDelegate(BaseDelegate):
 # =============================================================================
 
 class ImageDelegate(BaseDelegate):
-	# Subclassed by CheckBoxDelegate
+	# Subclassed by CheckBoxDelegate, VersionMasterDelegate;
+	# Used by columns with datatype 'image'
 	# FixMe: IconTextDelegate and ImageDelegate kind'a overlap
 	def __init__(self, parent, height=666, imageSize=64, sizes=None, **kwargs):
 		BaseDelegate.__init__(self, parent, **kwargs)
