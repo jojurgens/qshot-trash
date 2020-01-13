@@ -27,16 +27,16 @@ def set_qt_globals(qt_version= os.getenv('QSHOT_QT_VERSION', 'PyQt4')):
 	Nuke, Houdini etc.
 	"""
 	import sys, time, os
-	
+
 	if any([x in sys.executable.lower() for x in ('maya', 'nuke', 'houdini', 'rv')]):
 		qt_version = 'PySide2'
-		
+
 	if qt_version=='PyQt4':
-		try:	
+		try:
 			import PyQt4
 		except ImportError:
-			# Fallback to PySide if PyQt4 not available 
-			qt_version = 'PySide2'			
+			# Fallback to PySide if PyQt4 not available
+			qt_version = 'PySide2'
 
 	pyqt    = qt_version.startswith('PyQt')
 	pyqt4   = qt_version=='PyQt4'
@@ -44,8 +44,8 @@ def set_qt_globals(qt_version= os.getenv('QSHOT_QT_VERSION', 'PyQt4')):
 	pyside1 = qt_version=='PySide'
 	pyside2 = qt_version=='PySide2'
 	pyside  = pyside1 or pyside2
-	qt5     = pyqt5 or pyside2	
-	
+	qt5     = pyqt5 or pyside2
+
 	if qt_version =='PySide2':
 		# Strange PySide2 behaviour - it must be imported before (most) other modules
 		# Not sure if this is still an issue (2018-11-08)
@@ -125,7 +125,7 @@ class _SplashScreenDummy:
 	def hide(self, *x, **xx): pass
 
 SPLASHSCREEN = _SplashScreenDummy()
-_SPLASHSCREEN_PATH = 'qshot_3.0_beta50.jpg'
+_SPLASHSCREEN_PATH = 'qshot_2.3.4.jpg'
 
 def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='', applyStyle='qshot'):
 	tm = time.time()

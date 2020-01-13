@@ -334,6 +334,10 @@ def run(jobids=None, updatedAfter=None, chunksize=100,
 main = run
 
 if __name__=='__main__':
+	# usage: qube_cache.py [-h] [--minutes MINUTES] [--hours HOURS] [--days DAYS]
+    #                  [--date DATE] [--print_all PRINT_ALL]
+    #                  [--set_syncpoint SET_SYNCPOINT]
+	#
 	## --print_all 0 --set_syncpoint 0 --days 1
 	ARGS = qutil._date_argparse()
 

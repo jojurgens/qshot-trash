@@ -48,6 +48,18 @@ else:
 		__deploy__ = 'qshot_testing'
 	EXTERNAL_PACKAGES = None
 
+
+##if 'qshot_deploy' in PACKAGE_ROOT:
+##	ICONS_DIR    = deploy_config.ICONS_DIR
+##	DOCS_DIR     = deploy_config.DOCS_DIR
+##	DOCS_API_DIR = deploy_config.DOCS_API_DIR
+##	VENDOR_DIR   = deploy_config.VENDOR_DIR
+##else:
+##	ICONS_DIR    = os.path.join(PACKAGE_ROOT, 'icons').replace('\\', '/')
+##	DOCS_DIR     = os.path.join(PACKAGE_ROOT, 'docs/').replace('\\', '/')
+##	DOCS_API_DIR = os.path.join(DOCS_DIR, 'docs_api').replace('\\', '/')
+##	VENDOR_DIR   = os.path.normpath(os.path.join(PACKAGE_ROOT, 'external'))
+
 ROOT         = os.path.join(PACKAGE_ROOT, 'qshot')                      # C:\qvisten_pipeline\qshot_deploy\qshot3-alpha\qshot
 ICONS_DIR    = os.path.join(PACKAGE_ROOT, 'icons').replace('\\', '/')   # C:/qvisten_pipeline/qshot_deploy/qshot3-alpha/icons
 DOCS_DIR     = os.path.join(PACKAGE_ROOT, 'docs/').replace('\\', '/')   # C:/qvisten_pipeline/qshot_deploy/qshot3-alpha/docs/
@@ -83,12 +95,12 @@ def set_sys_path():
 		# For the release version, we'll use the default ones
 		syspath2.append(os.path.normpath(EXTERNAL_PACKAGES + '/qtemplates'))
 		syspath2.append(os.path.normpath(EXTERNAL_PACKAGES + '/qpath'))
-		syspath2.append(os.path.normpath(EXTERNAL_PACKAGES + '/studio'))
+		#syspath2.append(os.path.normpath(EXTERNAL_PACKAGES + '/studio'))
 	else:
 		# Brutal hacking - figure out how to do this w studio.env later
-		syspath2.append(r'S:\pipeline\qscripts\qtemplates\qtemplates')
+		syspath2.append(r'S:\pipeline\qscripts\qtemplates\qtemplates-dev')
 		syspath2.append(r'S:\pipeline\qscripts\qpath\qpath-dev')
-		syspath2.append(r'S:\pipeline\qscripts\studio\studio-master')
+	syspath2.append(r'S:\pipeline\qscripts\studio\studio-master')
 
 	if deploy_config:
 		qs35 = os.path.normpath(deploy_config.ROOT + '/' + deploy_config.QSHOT_API_4_EXPORT)

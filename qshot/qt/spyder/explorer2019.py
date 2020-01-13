@@ -22,10 +22,15 @@ import subprocess
 import sys
 
 # Third party imports
+import qshot.qt
 from  qshot.qt import QtGui, QtCore, Qt, QtWidgets
 #from qtpy.compat import getexistingdirectory, getsavefilename
 from qshot.qt.QtCore import (QDir, QFileInfo, QMimeData, QSize,
-                         QSortFilterProxyModel, Qt, QTimer, QUrl, Signal, Slot)
+                         Qt, QTimer, QUrl, Signal, Slot)
+if qshot.qt._QT5:
+	from qshot.qt.QtCore import QSortFilterProxyModel
+else:
+	from qshot.qt.QtGui import QSortFilterProxyModel
 from qshot.qt.QtGui import QDrag, QKeySequence
 from qshot.qt.QtGui import (QApplication, QFileIconProvider, QFileSystemModel,
                                 QHBoxLayout, QInputDialog, QLabel, QLineEdit,

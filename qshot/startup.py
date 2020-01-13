@@ -278,7 +278,7 @@ def get_environment(sys_path=True, minimal=False):
 	        tr('', data['sqlalchemy_path'])]
 
 	if sys_path:
-		message += '<br><b>SYS.PATH:</b><br>{syspath}'.format(**data)
+		message += 'SYS.PATH:\n{syspath}'.format(**data)
 		html.append(tr('sys.path:', sys.path[0]))
 		for p in sys.path[1:]:
 			html.append(tr('', p))

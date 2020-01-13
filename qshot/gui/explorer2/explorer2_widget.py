@@ -453,7 +453,8 @@ class ToolBar(QtGui.QToolBar):
 		self.setFixedHeight(30)
 		self.selected_buttons = {
 			'Shot': 'shotdir',
-			'Asset': 'assetdir'
+			'Asset': 'assetdir',
+			'Sequence': 'seqdir'
 		}
 
 		if not ex._ADRESSBAR:

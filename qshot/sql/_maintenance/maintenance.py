@@ -800,6 +800,7 @@ def _commit():
 
 
 if __name__=='__main__':
+	find_dupe_tasks()
 	cleanup_assetpaths('kutoppen2')
 	cleanup_assetpaths('sabeltann', overwrite=True)#, assetnames='clothSails')
 	cleanup_assetpaths('knutsen2', overwrite=True)
