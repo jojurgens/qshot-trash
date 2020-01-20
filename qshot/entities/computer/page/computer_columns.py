@@ -22,29 +22,27 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('primary_owner_name',    'Owner',             'str',    EDIT,     {}),
 			('last_login',            'Last\nLogin',       'str',    EDIT,     {}),
 			('comments',              '',                  'str',    True,     {}),
-		    tagEditor.TagColumn(nicename='Qube\nGroups'),
+		    tagEditor.TagColumn(nicename='Qube\nGroups', columnGroup='Qube'),
 
-			('env_paths',              'PATH\nEnv Var',    'str',    EDIT,     {'columnGroup': 'Environment', 'hidden': True}),
-			('env_paths_main',         'PATH\nMain',       'str',    EDIT,     {'columnGroup': 'Environment', 'hidden': True}),
-			('pythonpath',             'PYTHONPATH',       'str',    EDIT,     {'columnGroup': 'Environment', 'hidden': True}),
-
-			('comprank',              'Qube\nCompRank',    'int',    False,    {'columnGroup': 'Qube'}),
-			('comprank_group',        'Qube\nRankGroup',   'int',    True,     {'columnGroup': 'Qube', 'hidden': True}),
-			('gpurank',               'Qube\nGpuRank',     'int',    False,    {'columnGroup': 'Qube', 'hidden': True}),
+			('comprank',              'Qube\nCompRank',    'str',    False,    {'columnGroup': 'Qube'}),
+			#('comprank_group',        'Qube\nRankGroup',   'int',    True,     {'columnGroup': 'Qube', 'hidden': True}),
+			#('gpurank',               'Qube\nGpuRank',     'int',    False,    {'columnGroup': 'Qube', 'hidden': True}),
 			#('qbstate',               'Qube\nState',       'str',    False,   {'columnGroup': 'Qube'}),
-			('qbdescription',         'Qube\nDescription', 'str',    False,    {'columnGroup': 'Qube'}),
-			('qbresources',           'Qube\nResources',   'str',    False,    {'columnGroup': 'Qube', 'hidden': True}),
-			('qbproperties_str',      'Qube\nProperties',  'str',    False,    {'columnGroup': 'Qube', 'hidden': True}),
+			('qube_description',         'Qube\nDescription', 'str',    False,    {'columnGroup': 'Qube'}),
+			#('qbresources',           'Qube\nResources',   'str',    False,    {'columnGroup': 'Qube', 'hidden': True}),
+			#('qbproperties_str',      'Qube\nProperties',  'str',    False,    {'columnGroup': 'Qube', 'hidden': True}),
+			('linux',                 '',                  'bool',   True,     {'columnGroup': 'Qube'}),
 
-		    #tagEditor.TagColumn('qube_groups', nicename='Qube\nGroups'),
-
-			('qshot',                  '',                 'str',   EDIT,      {'columnGroup': 'Pipeline'}),
-			('qshot_3',                '',                 'str',   EDIT,      {'columnGroup': 'Pipeline'}),
+			('qshot',                  'Qshot 2',          'str',   EDIT,      {'columnGroup': 'Pipeline', 'hidden': True}),
+			('qshot_3',                'Qshot 3',          'str',   EDIT,      {'columnGroup': 'Pipeline'}),
 			('qshot_maya',             'Qshot\nMaya',      'str',   EDIT,      {'columnGroup': 'Pipeline'}),
-			('python',                 'Python\nVersion',  'str',   EDIT,      {'columnGroup': 'Pipeline'}),
-			('python_deploy',          'Python\nDeploy',   'str',   EDIT,      {'columnGroup': 'Pipeline'}),
-			('python_benchmark',       'Python\nBenchmark','int',   EDIT,      {'columnGroup': 'Pipeline'}),
+			('python',                 'Python\nVersion',  'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),
+			('python_deploy',          'Python\nDeploy',   'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),
+			('rv',                     'Rv\nVersion',      'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),
+			('maya2018',               'Maya\n2018',       'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),
+			('maya2019',               'Maya\n2019',       'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),
 
+			('python_benchmark',       'Python\nBenchmark','int',   EDIT,      {'columnGroup': 'Hardware'}),
 			('device_type',           'Type',              'str',    EDIT,     {'columnGroup': 'Hardware', 'hidden': True}),
 			('ip_address',             '',                 'str',    EDIT,     {'columnGroup': 'Hardware', 'hidden': True}),
 			('last_boot_up_time',      'Last Boot',   'datetime',    False,    {'columnGroup': 'Hardware', 'hidden': True}),
@@ -54,6 +52,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('processor_type',         'CPU type',         'str',    False,    {'columnGroup': 'Hardware', 'hidden': True}),
 			('raw_model',              '',                 'str',    False,    {'columnGroup': 'Hardware', 'hidden': True}),
 			('human_readable_memory',  'RAM',              'int',    False,    {'columnGroup': 'Hardware'}),
+
+			('env_paths',              'PATH\nEnv Var',    'str',    EDIT,     {'columnGroup': 'Environment', 'hidden': True}),
+			('env_paths_main',         'PATH\nMain',       'str',    EDIT,     {'columnGroup': 'Environment', 'hidden': True}),
+			('pythonpath',             'PYTHONPATH',       'str',    EDIT,     {'columnGroup': 'Environment', 'hidden': True}),
 		]
 		return columns
 

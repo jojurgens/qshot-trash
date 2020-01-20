@@ -25,7 +25,7 @@ if __name__=='__main__':
 	class Splash(QtGui.QSplashScreen):
 		def showMessage(self, message):
 			super(Splash, self).showMessage(message, QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeft, QtCore.Qt.blue)
-	_splash_pix = QtGui.QPixmap(qshot.ROOT_PACKAGE+"/splashscreens\qconfig.jpg")
+	_splash_pix = QtGui.QPixmap(qshot.PACKAGE_ROOT+"/splashscreens\qconfig.jpg")
 
 	SPLASH = Splash(_splash_pix)#, QtCore.Qt.WindowStaysOnTopHint)
 	SPLASH.show()
@@ -137,7 +137,7 @@ class ComputerGuiApp(qshot.core.Application):
 
 def launch():
 	qshot._QGRID_ENTITY = False
-	appx = ComputerGuiApp(id_2018=[qshot.__id2__,'QPuters'])
+	appx = ComputerGuiApp(id_2018=[qshot.__id2__,'QPuters2'])
 	gui = Window()
 	gui.bootstrap(appx)
 	appx.gui.apply_dark_scheme(widget=gui)

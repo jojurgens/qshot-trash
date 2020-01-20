@@ -506,12 +506,17 @@ class Computer(_b.EntityBase, DeclarativeBase):
 	python              = sq.Column(sq.String(128),   default='')
 	python_benchmark    = sq.Column(sq.Float,         default=0.0)
 	python_deploy       = sq.Column(sq.String(128),   default='')
-	comprank_group      = sq.Column(sq.Integer,       default=0)
+	#comprank_group      = sq.Column(sq.Integer,       default=0)
 	tagstr              = sq.Column(sq.Unicode(2048), default=u'')
-	qube_groups         = sq.Column(sq.String(128),   default=u'')
-	env_paths      = sq.Column(sq.Unicode(2222), default=u'')
-	env_paths_main = sq.Column(sq.Unicode(2222), default=u'')
-	pythonpath     = sq.Column(sq.Unicode(2222), default=u'')
+	qube_groups         = sq.Column(sq.String(128),   default='')
+	qube_description    = sq.Column(sq.String(128),   default='')
+	env_paths           = sq.Column(sq.Unicode(2222), default=u'')
+	env_paths_main      = sq.Column(sq.Unicode(2222), default=u'')
+	pythonpath          = sq.Column(sq.Unicode(2222), default=u'')
+	maya2018            = sq.Column(sq.String(3),     default='')
+	maya2019            = sq.Column(sq.String(3),     default='')
+	linux               = sq.Column(sq.Boolean,       default=0)
+	comprank            = sq.Column(sq.Integer,       default=0)
 
 # =============================================================================
 

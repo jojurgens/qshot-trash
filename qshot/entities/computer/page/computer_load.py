@@ -84,8 +84,7 @@ def _inject_qbhost_data(computers, hosts):
 			qbhost['properties'] = props
 
 		else:#'qbstate',
-			puter.update(dict((x,None) for x in ('qbdescription','qbresources',
-			                                     'qbproperties','gpurank','comprank')))
+			puter.update(dict((x,None) for x in ('qbresources', 'qbproperties')))
 
 
 if __name__=='__main__':

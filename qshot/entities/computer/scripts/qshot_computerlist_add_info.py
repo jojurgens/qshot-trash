@@ -1,5 +1,5 @@
 from __future__ import print_function
-__version__ = 1.1
+__version__ = 1.2
 import os, sys, imp, socket
 import datetime as dt
 import subprocess
@@ -8,7 +8,7 @@ if os.name!='nt':
 	sys.exit(0)
 
 sys.path.insert(0, r'C:\qvisten_pipeline\qshot_testing\qshot-3')
-from qshot.api import execute
+from qshot.api import execute_query
 
 HOSTNAME = socket.gethostname()
 USERNAME = os.getenv('USER', os.getenv('USERNAME', ''))
@@ -62,7 +62,6 @@ def get_pythonpath():
 	print('PYTHONPATH=%s' % pythonpath)
 	set_value('pythonpath', pythonpath.replace('\\', '\\\\'))
 
-
 def get_qshot_version():
 	versions = dict((k, '') for k in ('qshot','qshot_3','qshot_maya'))
 	with open(r'C:\qvisten_pipeline\qshot\VERSION.txt', 'r') as f:
@@ -80,23 +79,26 @@ def get_qshot_version():
 		print("Qshot 3: %s" % text)
 		set_value('qshot_3', text)
 
-
 def get_logged_in_user():
-	if not IS_VALID_USER:
+	if not IS_VALID_USER or USERNAME=='admin':
 		return
 	set_value('last_login', USERNAME)
+
+def get_maya_version():
+	set_value('maya2018', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2018\bin\maya.exe") else 'no')
+	set_value('maya2019', 'yes' if os.path.exists(r"C:\Program Files\Autodesk\Maya2019\bin\maya.exe") else 'no')
 
 
 def set_value(column, value):
 	now = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-	puter = execute("SELECT * FROM Computer WHERE code='%s'" % HOSTNAME)
+	puter = execute_query("SELECT * FROM Computer WHERE code='%s'" % HOSTNAME)
 	statement = ("UPDATE Computer set %s='%s',"
 	             " updated_by_str='qshot_computerlist_add_info.py (%s)',"
 	             " updated_at='%s'"
 	             " WHERE id=%i") % (column, value, __version__, now, puter[0]['id'])
 	print(statement+'\n')
 	#try:
-	execute(statement)
+	execute_query(statement)
 	#except Exception as err:
 	#	print(repr(err))
 
@@ -104,7 +106,8 @@ if __name__=='__main__':
 	# get_envvar_paths Must run as logged in user for this to make sense. Better to use Qtray maybe
 	failed = False
 	for func in (get_envvar_paths, get_rv_version, get_python_deploy,
-	             get_qshot_version, get_pythonpath, get_logged_in_user):
+	             get_qshot_version, get_pythonpath, get_logged_in_user,
+				 get_maya_version):
 		try:
 			func()
 		except Exception as err:
