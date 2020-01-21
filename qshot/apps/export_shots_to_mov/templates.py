@@ -12,26 +12,23 @@ def delete_existing_files(entry):
             print 'ERROR deleting', f
 """
 
-BATCH_TEMPLATE_QUBE = ("""# -*- coding: utf-8-*-
-# Written by THIS_FILE (BATCH_TEMPLATE_QUBE)
+BATCH_TEMPLATE_QUBE = (r"""# -*- coding: utf-8-*-
+# Written by <THIS_FILE> (BATCH_TEMPLATE_QUBE)
 # Qshot QSHOT_VERSION
 
-import sys, subprocess, pprint, datetime, time, os
+import sys, subprocess, datetime, os
 sys.path.append(r'C:\qvisten_pipeline\qshot')
 from qshot import Path
 
 print('[QSHOT] Running %s' % __file__)
 
 DEFAULTS = {
-    'RV_CODEC': 'libx264',
-    'RV_OUTPARAMS': 'pix_fmt=yuv420p vcc:b=12000000 acc:b=160000 vcc:g=30 vcc:profile=high vcc:bf=0',
-    'RV_QUALITY': '0.9',
-    'RV_OUTFPS': <<<RV_OUTFPS>>>,
-    'RV_OUTGAMMA': '0.8'
+<ENVIRONMENT_VARIABLES>
 }
-FLAGS = {'RVIO': os.getenv('RVIO', 'C:/qvisten_pipeline/programfiles/rv/bin/rvio_hw.exe')}
+FLAGS = {'RVIO': os.getenv('RVIO', DEFAULTS['RVIO'])}
 
-for k in DEFAULTS.keys():
+
+for k in ['OUTFPS', 'OUTGAMMA', 'CODEC', 'QUALITY', 'OUTPARAMS']:
     env = os.getenv(k)
     name = k.replace('RV_', '')
     value = env if env else DEFAULTS[k]
@@ -47,7 +44,7 @@ for k in DEFAULTS.keys():
 
 # -----------------------------------------------------------------------------
 
-BATCH_COMMANDS = <<<BATCH_COMMANDS>>>
+BATCH_COMMANDS = <BATCH_COMMANDS>
 DELETE_EXISTING
 
 def run_job(entry):
@@ -79,10 +76,13 @@ if __name__=='__main__':
     print('[QSHOT] flags: %s' % FLAGS)
 
     if len(sys.argv)==1:
-        # Run all jobs
+        # Running standalone. Just loop through all jobs
         for index, entry in enumerate(BATCH_COMMANDS):
             run_job(entry)
             print 'Finished %i of %i' % (index+1, len(BATCH_COMMANDS))
+        if os.name=='nt':
+            os.system('explorer /select, "%s"'
+                      % BATCH_COMMANDS[0]['output'].replace('/', '\\'))
     else:
         # When this is called with a number (usually when running in Qube),
         # execute the corresponding job in the BATCH_COMMANDS list.
@@ -93,45 +93,3 @@ if __name__=='__main__':
 
     sys.exit(0)""".replace('DELETE_EXISTING', DELETE_EXISTING)
                   .replace('QSHOT_VERSION', qshot.__version__))
-
-##__BATCH_TEMPLATE_STANDALONE = ("""# -*- coding: utf-8-*-
-### Written by THIS_FILE (BATCH_TEMPLATE_STANDALONE)
-##
-##import sys, subprocess, pprint, datetime, time, os
-##sys.path.append(r'C:\qvisten_pipeline\qshot')
-##from qshot import Path
-##FLAGS = {}
-##for k in ('codec', 'outparams', 'outgamma', 'quality', 'outfps'):
-##    if os.getenv(k):
-##        FLAGS[k.upper()] = '-%s %s' %  (k, os.getenv(k))
-##    else:
-##        FLAGS[k.upper()] = ''
-##
-##BATCH_COMMANDS = {0}
-##DELETE_EXISTING
-##
-##if __name__=='__main__':
-##    tm = time.time()
-##    for i, entry in enumerate(BATCH_COMMANDS):
-##        output = Path(entry['output'])
-##        if not entry.get('overwrite') and output.exists(): # this gonna fail on imseq %04d etc
-##            print 'Skip job %i of %i - %s' % (i+1, len(BATCH_COMMANDS), output)
-##        else:
-##            if entry.get('delete_existing'):
-##                delete_existing_files(entry['delete_existing'])
-##            output.parent.mkdir()
-##            #output.parent.startfile()
-##            print '-'*80
-##            pprint.pprint(entry)
-##            print '-'*80
-##            print 'Writing '+entry['output']
-##            process = subprocess.Popen(entry['command'])
-##            print 'RESULT:', process.communicate()
-##            print '-'*80
-##            print 'Finished %i of %i' % (i+1, len(BATCH_COMMANDS))
-##            print entry['command']
-##            print entry['output']
-##    print 'Finished all in %s seconds/%s minutes' % (round(time.time()-tm, 1),
-##                                                     round((time.time()-tm)/60, 1))
-##""".replace('DELETE_EXISTING', DELETE_EXISTING)
-##   .replace('THIS_FILE', __file__))

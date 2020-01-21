@@ -66,20 +66,26 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 	PRINT('batchfile: %s' % batchfile)
 
 	command_string = pprint.pformat(entries)
-	command_string = command_string.replace("<<<COMMAND_END>>>\'", "'.format(**FLAGS)")
-	text = (tpl.BATCH_TEMPLATE_QUBE.replace('<<<BATCH_COMMANDS>>>', command_string)
-	                               .replace('<<<QSHOT_VERSION>>>', qshot.__version__)
-                                   .replace('THIS_FILE', __file__.replace('.pyc', '.py'))
-	                               .replace('<<<RV_OUTFPS>>>', str(entry.get('fps', qshot.constants.FPS_DEFAULT)))
-	                               )
+
+	##command_string = (command_string.replace("<COMMAND_END>\'", "'.format(**os.environ.data)")
+	##				                .replace("rv {CODEC}", "rv '+\\\n                   '{CODEC}")
+	##				                .replace("-o ", "'+\\\n                   '-o "))
+	command_string = command_string.replace("<COMMAND_END>\'", "'.format(**FLAGS)")
+
+	text = (tpl.BATCH_TEMPLATE_QUBE.replace('<BATCH_COMMANDS>', command_string)
+	                               .replace('<QSHOT_VERSION>', qshot.__version__)
+                                   .replace('<THIS_FILE>', __file__.replace('.pyc', '.py'))
+	                               .replace('<RV_OUTFPS>', str(entry.get('fps', qshot.constants.FPS_DEFAULT)))
+								   .replace('<ENVIRONMENT_VARIABLES>', get_envs(entries[0], as_text=True, indent=4)))
 	batchfile.write(text)
 
 	if execute_local:
-		bat = Path(batchfile.replace('.py', '.bat'))
-		bat.write(r'C:\python27\python.exe %s' % batchfile)
-		PRINT('\nExecute bat file: %s' % bat)
-		bat.startfile()
-		return batchfile, bat
+		#bat = Path(batchfile.replace('.py', '.bat'))
+		#bat.write(r'C:\python27\python.exe %s' % batchfile)
+		#PRINT('\nExecute bat file: %s' % bat)
+		#bat.startfile()
+		os.system('start python %s' % batchfile)
+		return batchfile, None
 
 	elif qube:
 		LOG.debug('Submit job to Qube')
@@ -99,15 +105,7 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 		                % (projectname, qshot.LoggedInUser.name, what, len(entries))),
 		    'agenda':    qb.genchunks(1, range_str),
 		    'cpus':           [len(entries), 5][len(entries)>5],
-		    'env': {
-		        # the command that is executed contains env vars that are resolved with these:
-		        'RVIO': 'C:/qvisten_pipeline/programfiles/rv/bin/rvio_hw.exe',
-		        'RV_CODEC': 'libx264',
-		        'RV_OUTPARAMS': 'pix_fmt=yuv420p vcc:b=2000000 acc:b=160000 vcc:g=30 vcc:profile=high vcc:bf=0',
-		        'RV_QUALITY': str(qs_rv.RV_DEFAULTS['quality']),
-		        'RV_OUTFPS': str(entry.get('fps', qshot.constants.FPS_DEFAULT)),
-		        'RV_OUTGAMMA': str(qs_rv.RV_DEFAULTS['outgamma']),
-		    },
+		    'env':      get_envs(entry),
 		    #'prod_show':     projectname,
 	        'notes':         '\n'.join([x['output'] for x in entries]),
 		    'requirements': 'host.os=winnt',
@@ -134,9 +132,31 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 	else:
 		return batchfile, None
 
+def get_envs(entry, as_text=False, indent=0):
+	"""Environment variables are hard coded into the submit.py file - for use
+	when running in standalone mode. When jobs are submitted on the farm, we
+	pass the vars with the job.
+
+	Note that in standalone mode, movs in one job must all have the same framerate
+	"""
+	# Environment variables
+	envs = {
+		# the command that is executed contains env vars that are resolved with these:
+		'RVIO':     'C:/qvisten_pipeline/programfiles/rv/bin/rvio_hw.exe',
+		'CODEC':    'libx264',
+		'OUTPARAMS': 'pix_fmt=yuv420p vcc:b=2000000 acc:b=160000 vcc:g=30 vcc:profile=high vcc:bf=0',
+		'QUALITY':   str(qs_rv.RV_DEFAULTS['quality']),
+		'OUTFPS':    str(entry.get('fps', qshot.constants.FPS_DEFAULT)),
+		'OUTGAMMA':  str(qs_rv.RV_DEFAULTS['outgamma']),
+	}
+	if as_text:
+		return ' %s' % pprint.pformat(envs, indent=indent)[1:-1]
+	else:
+		return envs
+
 if __name__=='__main__':
 	qb.genchunks(1, '1-5')
-	entries = [{'command': '"{RVIO}" '+ qshot.STORAGE+'\\animando\\rv\\rv_jo\\2018-10-17\\00\\e07e0b1e-d191-11e8-991d-1860247dfd52.rv {CODEC} {OUTPARAMS} {OUTGAMMA} {QUALITY} {OUTFPS} -rthreads 6   -v  -o "\\\\qfile02.qvisten.no\\pipeline\\pipeline\\test_projects\\qshot_test_project\\dailies\\2018-10-16\\q046.0_s001.0_render.mov"<<<COMMAND_END>>>',
+	entries = [{'command': '"{RVIO}" '+ qshot.STORAGE+'\\animando\\rv\\rv_jo\\2018-10-17\\00\\e07e0b1e-d191-11e8-991d-1860247dfd52.rv {CODEC} {OUTPARAMS} {OUTGAMMA} {QUALITY} {OUTFPS} -rthreads 6   -v  -o "\\\\qfile02.qvisten.no\\pipeline\\pipeline\\test_projects\\qshot_test_project\\dailies\\2018-10-16\\q046.0_s001.0_render.mov"<COMMAND_END>',
 	            'delete_existing': False,
 	            'movie': 'S:/pipeline/test_projects/qshot_test_project/dailies/2018-10-16/q046.0_s001.0_render.mov',
 	            'movie_date': None,
@@ -144,7 +164,7 @@ if __name__=='__main__':
 	            'shot_id': 35663L,
 	            'version_code': u'q046.0_s001.0_render_main-v009',
 	            'version_id': 92467L},
-	           {'command': '"{RVIO}" '+ qshot.STORAGE+'\\animando\\rv\\rv_jo\\2018-10-17\\00\\e07fdfe1-d191-11e8-84c0-1860247dfd52.rv {CODEC} {OUTPARAMS} {OUTGAMMA} {QUALITY} {OUTFPS} -rthreads 6   -v  -o "\\\\qfile02.qvisten.no\\pipeline\\pipeline\\test_projects\\qshot_test_project\\dailies\\2018-10-16\\q046.0_s002.0_render.mov"<<<COMMAND_END>>>',
+	           {'command': '"{RVIO}" '+ qshot.STORAGE+'\\animando\\rv\\rv_jo\\2018-10-17\\00\\e07fdfe1-d191-11e8-84c0-1860247dfd52.rv {CODEC} {OUTPARAMS} {OUTGAMMA} {QUALITY} {OUTFPS} -rthreads 6   -v  -o "\\\\qfile02.qvisten.no\\pipeline\\pipeline\\test_projects\\qshot_test_project\\dailies\\2018-10-16\\q046.0_s002.0_render.mov"<COMMAND_END>',
 	            'delete_existing': False,
 	            'movie': 'S:/pipeline/test_projects/qshot_test_project/dailies/2018-10-16/q046.0_s002.0_render.mov',
 	            'movie_date': None,

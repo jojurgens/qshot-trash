@@ -281,7 +281,7 @@ class PlayList(sdict):
 				   '%(outres)s'
 				   ' %(overlay)s'
 				   ' -v '
-				   ' -o "%(output)s"<<<COMMAND_END>>>') % args
+				   ' -o "%(output)s"<COMMAND_END>') % args
 
 		else:
 			cmd = ('"%(executable)s" %(source)s '
