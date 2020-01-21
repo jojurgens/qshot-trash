@@ -16,8 +16,6 @@ import csv
 import math
 
 import qshot.programs.qube._qb as qb
-from qshot.programs.qube._qb import query as qb_query
-import util as qutil
 
 
 def _timestamp_to_datetime(tm):
@@ -87,6 +85,7 @@ def __get_hosts():
 def save_agenda_csv(jobs, csvfile='', updated_after=None, worked_only=True):
 	rows = []
 	columns = ['id',
+	           'name',
 	           'host',
 	           'status',
 	           'started',
@@ -110,6 +109,7 @@ def save_agenda_csv(jobs, csvfile='', updated_after=None, worked_only=True):
 
 			entry = {
 			    'id':             job['id'],
+			    'name':           job['name'],
 			    'host':           ag['host'].lower(),
 			    'status':         ag['status'],
 			    'started':       _timestamp_to_datetime(ag['timestart']) or '',
@@ -119,6 +119,9 @@ def save_agenda_csv(jobs, csvfile='', updated_after=None, worked_only=True):
 
 			rows.append(entry)
 
+	outdir = os.path.dirname(csvfile)
+	if not os.path.exists(outdir):
+		os.makedirs(outdir)
 	with open(csvfile, 'w') as csvfile:
 		write_data = []
 		writer = csv.DictWriter(csvfile, columns)
@@ -147,7 +150,7 @@ def run(csvpath, updated_after=None, job_ids=None, days=None, chunksize=1000):
 	                              updatedAfter=updated_after)
 		job_ids = [job['id'] for job in job_ids
 		           if '(arnold' in job['name']
-		           and job['name'].startswith('sabeltann q')]
+		           and job['name'].startswith('knutsen2')]
 		##job_ids = [job['id'] for job in job_ids]
 		#jobs = qb.jobinfo(id=job_ids, agenda=True, subjobs=False)
 
@@ -210,4 +213,4 @@ def iter_jobinfo(job_ids, agenda=None, subjobs=None, chunksize=100):
 
 if __name__=='__main__':
 	#
-	run('c:/qvisten_pipeline/qshot_dump/renderstats/agenda.csv', days = 30)
+	run('c:/qvisten_pipeline/qshot_dump/renderstats/agenda.csv', days = 7)

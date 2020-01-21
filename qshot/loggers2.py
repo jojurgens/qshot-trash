@@ -244,7 +244,7 @@ def getLogName(path):
 	return path2.replace('/','.')
 
 def setLevel(level):
-	qshot.RAISE_HELL('QSHOT_LOGGER.setLevel')
+	#qshot.RAISE_HELL('QSHOT_LOGGER.setLevel')
 	QSHOT_LOGGER.setLevel(level)
 
 def addSocketHandler(logger=None, format_template=FORMATTING_TEMPLATE):
