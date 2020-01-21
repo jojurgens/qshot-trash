@@ -8,7 +8,6 @@ import qshot
 from qshot import Path
 import qshot.programs.qube._qb as qb
 from studio.render_settings import RvioBatch as RVBATCH
-import templates as tpl
 import qshot.programs.rv.rv as qs_rv
 
 import qshot.loggers2 as lg
@@ -16,6 +15,8 @@ LOG = lg.getLogger(lg.getLogName(__file__))
 import qshot.loggers2 as loggers
 LOG = loggers.getLogger('qshot.apps.export_movie')
 loggers.setLevel(1)
+
+TEMPLATE_PATH =  __file__.replace('.pyc', '.py').replace('submit.py', '_template.py')
 
 def PRINT(x):
 	print(x)
@@ -72,18 +73,17 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 	##				                .replace("-o ", "'+\\\n                   '-o "))
 	command_string = command_string.replace("<COMMAND_END>\'", "'.format(**FLAGS)")
 
-	text = (tpl.BATCH_TEMPLATE_QUBE.replace('<BATCH_COMMANDS>', command_string)
-	                               .replace('<QSHOT_VERSION>', qshot.__version__)
-                                   .replace('<THIS_FILE>', __file__.replace('.pyc', '.py'))
-	                               .replace('<RV_OUTFPS>', str(entry.get('fps', qshot.constants.FPS_DEFAULT)))
-								   .replace('<ENVIRONMENT_VARIABLES>', get_envs(entries[0], as_text=True, indent=4)))
+	with open(TEMPLATE_PATH, 'r') as f:
+		template_text = f.read()
+
+	text = template_text.format(BATCH_COMMANDS = command_string,
+								QSHOT_VERSION  = qshot.__version__,
+								THIS_FILE      = __file__.replace('.pyc', '.py'),
+								RV_OUTFPS      = str(entry.get('fps', qshot.constants.FPS_DEFAULT)),
+								ENVIRONMENT_VARIABLES = get_envs(entries[0], as_text=True, indent=4))
 	batchfile.write(text)
 
 	if execute_local:
-		#bat = Path(batchfile.replace('.py', '.bat'))
-		#bat.write(r'C:\python27\python.exe %s' % batchfile)
-		#PRINT('\nExecute bat file: %s' % bat)
-		#bat.startfile()
 		os.system('start python %s' % batchfile)
 		return batchfile, None
 

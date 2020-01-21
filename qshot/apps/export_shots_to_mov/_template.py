@@ -1,20 +1,6 @@
-import qshot
-
-DELETE_EXISTING = """
-
-def delete_existing_files(entry):
-    files = Path(entry['parent_dir']).files(entry['match'])
-    for f in files:
-        try:
-            f.remove()
-            print 'Delete', f
-        except Exception as err:
-            print 'ERROR deleting', f
-"""
-
-BATCH_TEMPLATE_QUBE = (r"""# -*- coding: utf-8-*-
-# Written by <THIS_FILE> (BATCH_TEMPLATE_QUBE)
-# Qshot QSHOT_VERSION
+# -*- coding: utf-8-*-
+# Written by {THIS_FILE}
+# Qshot {QSHOT_VERSION}
 
 import sys, subprocess, datetime, os
 sys.path.append(r'C:\qvisten_pipeline\qshot')
@@ -22,10 +8,10 @@ from qshot import Path
 
 print('[QSHOT] Running %s' % __file__)
 
-DEFAULTS = {
-<ENVIRONMENT_VARIABLES>
-}
-FLAGS = {'RVIO': os.getenv('RVIO', DEFAULTS['RVIO'])}
+DEFAULTS = {{
+{ENVIRONMENT_VARIABLES}
+}}
+FLAGS = {{'RVIO': os.getenv('RVIO', DEFAULTS['RVIO'])}}
 
 
 for k in ['OUTFPS', 'OUTGAMMA', 'CODEC', 'QUALITY', 'OUTPARAMS']:
@@ -44,13 +30,21 @@ for k in ['OUTFPS', 'OUTGAMMA', 'CODEC', 'QUALITY', 'OUTPARAMS']:
 
 # -----------------------------------------------------------------------------
 
-BATCH_COMMANDS = <BATCH_COMMANDS>
-DELETE_EXISTING
+BATCH_COMMANDS = {BATCH_COMMANDS}
+
+def delete_existing_files(entry):
+    files = Path(entry['parent_dir']).files(entry['match'])
+    for f in files:
+        try:
+            f.remove()
+            print('Delete %s' % f)
+        except Exception as err:
+            print('ERROR deleting %s' % f)
 
 def run_job(entry):
     if entry.get('delete_existing'):
         delete_existing_files(entry['delete_existing'])
-    print 'Writing '+entry['output']
+    print('Writing '+entry['output'])
 
     parentdir = os.path.dirname(entry['output'])
     if not os.path.exists(parentdir):
@@ -64,7 +58,7 @@ def run_job(entry):
     sys.stdout.flush()
 
     process = subprocess.Popen(entry['command'])
-    print 'RESULT:', process.communicate()
+    print('RESULT: %s', process.communicate())
 
     print('-'*100)
     print('[QSHOT] Executed Rvio command: %s' % entry['command'])
@@ -79,7 +73,7 @@ if __name__=='__main__':
         # Running standalone. Just loop through all jobs
         for index, entry in enumerate(BATCH_COMMANDS):
             run_job(entry)
-            print 'Finished %i of %i' % (index+1, len(BATCH_COMMANDS))
+            print('Finished %i of %i' % (index+1, len(BATCH_COMMANDS)))
         if os.name=='nt':
             os.system('explorer /select, "%s"'
                       % BATCH_COMMANDS[0]['output'].replace('/', '\\'))
@@ -91,5 +85,4 @@ if __name__=='__main__':
         run_job(BATCH_COMMANDS[index])
         print('[QSHOT] Finished %i of %i' % (index+1, len(BATCH_COMMANDS)))
 
-    sys.exit(0)""".replace('DELETE_EXISTING', DELETE_EXISTING)
-                  .replace('QSHOT_VERSION', qshot.__version__))
+    sys.exit(0)
