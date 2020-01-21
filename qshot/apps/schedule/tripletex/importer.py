@@ -124,6 +124,7 @@ import qshot.api.db as db
 import qshot.sql.model as m
 import qshot._ipython
 import qshot.config.tasks as config_tasks
+import qshot.lib.helpers as h
 import preview as tx_repr
 from qshot.lib.debug import wing
 import qshot.entities.project as projectconfig
@@ -1793,7 +1794,7 @@ def hackfix_days_adjust(seqtask):
 		return 0
 	shot_ids = ','.join(map(str, [x['id'] for x in seq_shots]))
 	shot_tasks = api.execute_query(("SELECT days_adjust FROM Task"
-	                                " WHERE shot_id IN (%s) AND step='%s' AND retired=0") 
+	                                " WHERE shot_id IN (%s) AND step='%s' AND retired=0")
 									% (shot_ids, seqtask.step))
 	days_adjust = sorted(set([x['days_adjust'] for x in shot_tasks if x['days_adjust'] not in (None,0)]))
 	if len(days_adjust)>1:
