@@ -68,6 +68,19 @@ _OPTIONS = {'audio_offset': 0,
             'rvpush': 'set',
             'session_beta': True}
 
+FLAGS = {
+    'project': '',
+    'steps': '',
+    'seqs': '',
+    'shots': '',
+    'create_new': True,
+    'update_changed': True,
+    'overwrite_unchanged': False,
+    'output_dir': '',
+    'qube': QUBE,
+    'execute_local': False
+}
+
 
 # generate one movie per version, with version number
 ##def get_versions(projectname, step, seqnames=None, shotnames=None):
@@ -560,40 +573,54 @@ ex.main(project = '{project}',
 	##			print err
 
 
-# "{'project': 'knerten5', 'overwrite_unchanged': True, 'steps': ['shoot', 'anim', 'layout', 'render', 'track', 'light', 'vfx', 'cache_anim', 'comp', 'block'], 'output_dir': '', 'shots': ['q015.0_s002.0', 'q015.0_s004.0'], 'seqs': None, 'update_changed': True, 'execute_local': False, 'create_new': True}"
+# -project knutsen2 -steps anim,render,comp,preview -shots q017.0_s002.0,q017.0_s005.0,q017.0_s004.0 -overwrite_unchanged True -output_dir -update_changed True -execute_local False -create_new True
+
 if __name__=='__main__':
 	if qshot.DEV:
 		qshot.wing()
 	print '-'*80
-	print sys.argv[0]
 	LOG.info(' '.join(sys.argv))
+	print(sys.argv)
+	print('" "'.join(sys.argv))
 	print '-'*80
 	FLUSH()
-	if len(sys.argv)==1:
-		# edit these arguments to run manually
-		PROJECT = 'knerten4'
-		STEPS = ['shoot']
-		SEQNAMES = []
-		SHOTNAMES = []
-		result = main(PROJECT, STEPS, SEQNAMES, SHOTNAMES)
 
-	elif sys.argv[1].startswith('--'):
-		try:
-			import fire
-		except:
-			sys.path.append(r'C:\qvisten_pipeline\python')
-			import fire
-		fire.Fire(main)
+	import argparse
+	parser = argparse.ArgumentParser()
+	for flag, default in FLAGS.items():
+		parser.add_argument('-'+flag, nargs='?', default=default)
+	flags = parser.parse_args().__dict__
 
-	else:
-		# when am i going to learn argparse?
-		#if len(sys.argv)==2:
-		print '\n"%s"' % sys.argv[1]
-		args = eval(sys.argv[1]) # oh no, you didn't do THAT!
+	for k, v in flags.items():
+		if v=='True':
+			flags[k] = True
+		if v=='False':
+			flags[k] = False
 
-		if isinstance(args.get('shots'), basestring):
-			args['shots'] = args['shots'].split(',')
-		if isinstance(args.get('steps'), basestring):
-			args['steps'] = args['steps'].split(',')
+	for k in ('seqs', 'shots', 'steps'):
+		if flags[k]:
+			flags[k] = flags[k].replace(' ', '').split(',')
+	print ' '.join(sys.argv)
+	import pprint
+	pprint.pprint(flags)
+	result = main(**flags)
 
-		result = main(**args)
+
+"""
+['C:\\qvisten_pipeline\\qshot-dev\\qshot\\apps\\export_shots_to_mov\\export_shots_to_mov2.py',
+ '-project',
+ 'knutsen2',
+ '-steps',
+ 'comp',
+ '-shots',
+ 'q017.0_s002.0,q017.0_s003.0,q017.0_s004.0,q017.0_s005.0,q017.0_s006.0,q017.0_s007.0',
+ '-overwrite_unchanged',
+ 'False',
+ '-output_dir',
+ '-update_changed',
+ 'True',
+ '-execute_local',
+ 'False',
+ '-create_new',
+ 'True']
+"""

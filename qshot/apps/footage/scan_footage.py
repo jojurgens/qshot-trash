@@ -435,7 +435,18 @@ class BatchGuiApp(qshot.core.Application):
 		values = self.window.getValues()
 		if self.WHAT=='export_movie_dialog':
 			pyscript = qshot.ROOT + r'\apps\export_shots_to_mov\export_shots_to_mov2.py'
-			commands = [[pyscript, str(values)]]
+			flags =  [pyscript,
+					  '-project',
+					  values.pop('project')]
+			for k in ('steps', 'seqs', 'shots'):
+				v = values.pop(k)
+				if v:
+					flags.extend(['-'+k, ','.join(v)])
+
+			for k, v in values.items():
+				if v not in (None, ''):
+					flags.extend(['-'+k, str(v)])
+			commands = [flags]
 		else:
 			import qshot.entities.version.scan_folders_command_4 as cmd
 			commands = scan_versions_command(self.shots, values['steps'],
