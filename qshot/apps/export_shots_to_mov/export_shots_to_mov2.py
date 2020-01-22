@@ -486,13 +486,21 @@ def do_submit(what, projectname, project_id, entries, qube=QUBE,
                                                  execute_local = execute_local,
                                                  renderargs = renderargs)
 	if SAVE_ACTIVITY:
-		activity.description += ' (Qube id: %i)' % job['id']
+		if job:
+			activity.description += ' (Qube id: %i)' % job['id']
+		else:
+			activity.description += ' (Run locally)'
 		activity.add_to_session()
 		activity.commit()
 
+
 def main(project, steps, seqs=None, shots=None,
-         create_new=True, update_changed=True, overwrite_unchanged=False,
-         output_dir = '', qube=QUBE, execute_local=False):
+         create_new = FLAGS['create_new'],
+         update_changed = FLAGS['update_changed'],
+         overwrite_unchanged = FLAGS['overwrite_unchanged'],
+         output_dir = FLAGS['output_dir'],
+         qube = FLAGS['qube'],
+         execute_local = FLAGS['execute_local']):
 	"""
 	The qube and execute_local arguments are a bit of a mess.
 	When running local job, we'll still use qube=True, as the code for

@@ -1313,14 +1313,18 @@ class Movie(_b.EntityBase, DeclarativeBase,
 	status     = sq.Column(sq.String(32))
 	is_master  = sq.Column(sq.Boolean,    default=False)
 	link_type  = sq.Column(sq.String(32), info={'no_events': True})
-	file_date  = sq.Column(sq.DateTime)
-	file_exists= sq.Column(sq.Boolean)
+	file_date  = sq.Column(sq.DateTime,
+						   doc="Mov file's modified date")
+	file_exists= sq.Column(sq.Boolean,
+						   doc='File exists on disk. Some movs may have been registered in db but then deleted')
 	age        = sq.Column(sq.Integer, info={'no_events': True})
-	path_root  = sq.Column(sq.String(64))
-	path_base  = sq.Column(sq.String(256))
+	path_root  = sq.Column(sq.String(64), doc='projectdir')
+	path_base  = sq.Column(sq.String(256),
+						   doc='This is supposed to be relative path, but is usually the full path because Jo is lazy')
 	size_bytes = sq.Column(sq.BigInteger) # long enough?
 	_info      = sq.Column(sq.Unicode(9999), info={'no_events': True})
-	info_date  = sq.Column(sq.DateTime, info={'no_events': True})
+	info_date  = sq.Column(sq.DateTime, info={'no_events': True},
+						   doc='When was mediainfo run on mov file (to extract framecount, khz, etc)')
 
 	version_id = sq.Column(sq.Integer, sq.ForeignKey('Version.id'))
 	version    = sq.relationship("Version",

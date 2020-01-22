@@ -1,5 +1,4 @@
 import os, sys
-import datetime as dt
 import pprint
 
 sys.path.append(r'S:\pipeline\qscripts\studio\studio-master')
@@ -37,19 +36,20 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 	"""
 	Write a batch file for rendering multiple movies with just one Qube job.
 
-	[{'command': ('"S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe"'
-	              ' S:\\pipeline\\qube\\temp\\rv_jo\\2017-03-22\\22\\caff8770-0f4a-11e7-ae77-180373326c4f.rv'
-	              ' -outfps 25  -codec "avc1"  -quality 0.9  -outgamma 1.0  -rthreads 6   -v'
-	              ' -o "\\\\qfiLe02\\knerten4\\editorial\\sequences\\q001.0\\shots\\shoot\\q001.0_s001.0_shoot.mov"'),
-	  'movie': 'N:/knerten4/editorial/sequences/q001.0/shots/shoot/q001.0_s001.0_shoot.mov',
+	[{'command': ('"rvio session.rv'
+	              ' -outfps 25  -codec "avc1"  -quality 0.9  -outgamma 1.0 -rthreads 6 -v'
+	              ' -o "/production/movie.mov"'),
+	  'movie': '/production/movie.mov',
 	  'movie_date': datetime.datetime(2017, 3, 22, 22, 57, 46, 2),
 	  'shot_code': u'q001.0_s001.0',
-	  'shot_id': 30446L,
+	  'shot_id': 30446,
 	  'version_code': u'q001.0_s001.0_shoot_SC1A_2S001',
-	  'version_id': 67498L},
+	  'version_id': 67498}
+
+	With the exception of `command` and `movie`, nothing in the dict is actually in use at this point
 	"""
 	# export_quicktime > do_submit  > submit_batch_command
-	msg = ("submit_batch_command('{what}', '{projectname}', qube={qube}, entries=<{num} commands>)"
+	msg = ("submit_batch_command('{what}',` '{projectname}', qube={qube}, entries=<{num} commands>)"
 	       .format(num=len(entries), **locals()))
 	LOG.notice(msg); print(msg)
 	if not entries:
@@ -61,7 +61,7 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 	for entry in entries:
 		if 'movie' in entry:
 			LOG.nag('movie argument in entry')
-			entry['output'] = entry.pop('movie')
+			entry['output'] = entry.pop('movie') # yes it is, 2020-01-21
 
 	batchfile = Path(r'S:\pipeline\qube\qube_batch\quicktime_export.py').append_date(now=True)
 	PRINT('batchfile: %s' % batchfile)
@@ -104,14 +104,12 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 	        'name': str('%sqshot_batch_rvio (%s - %s %i versions)'\
 		                % (projectname, qshot.LoggedInUser.name, what, len(entries))),
 		    'agenda':    qb.genchunks(1, range_str),
-		    'cpus':           [len(entries), 5][len(entries)>5],
-		    'env':      get_envs(entry),
-		    #'prod_show':     projectname,
-	        'notes':         '\n'.join([x['output'] for x in entries]),
+		    'cpus':      [len(entries), 5][len(entries)>5],
+		    'env':       get_envs(entry),
+	        'notes':     '\n'.join([x['output'] for x in entries]),
 		    'requirements': 'host.os=winnt',
 	        'package' : {
-	            'cmdline':          str('%s %s QB_FRAME_NUMBER'
-		                                 % (qshot._PYTHON, batchfile)),
+	            'cmdline':          str('%s %s QB_FRAME_NUMBER' % (qshot._PYTHON, batchfile)),
 	            'priority':         30,
 	            'padding':          0,
 	            'range':            range_str,
@@ -133,15 +131,20 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 		return batchfile, None
 
 def get_envs(entry, as_text=False, indent=0):
-	"""Environment variables are hard coded into the submit.py file - for use
+	"""
+	Environment variables are hard coded into the submit.py file - for use
 	when running in standalone mode. When jobs are submitted on the farm, we
 	pass the vars with the job.
 
 	Note that in standalone mode, movs in one job must all have the same framerate
+
+	The command that is executed contains env vars that are resolved with
+	these values. The original command string looks something like this: ::
+
+	   "{RVIO}" session.rv {CODEC} {OUTPARAMS} {OUTGAMMA} {QUALITY} {OUTFPS} -rthreads 6 -v -o "movie.mov"
+
 	"""
-	# Environment variables
 	envs = {
-		# the command that is executed contains env vars that are resolved with these:
 		'RVIO':     'C:/qvisten_pipeline/programfiles/rv/bin/rvio_hw.exe',
 		'CODEC':    'libx264',
 		'OUTPARAMS': 'pix_fmt=yuv420p vcc:b=2000000 acc:b=160000 vcc:g=30 vcc:profile=high vcc:bf=0',
@@ -153,25 +156,3 @@ def get_envs(entry, as_text=False, indent=0):
 		return ' %s' % pprint.pformat(envs, indent=indent)[1:-1]
 	else:
 		return envs
-
-if __name__=='__main__':
-	qb.genchunks(1, '1-5')
-	entries = [{'command': '"{RVIO}" '+ qshot.STORAGE+'\\animando\\rv\\rv_jo\\2018-10-17\\00\\e07e0b1e-d191-11e8-991d-1860247dfd52.rv {CODEC} {OUTPARAMS} {OUTGAMMA} {QUALITY} {OUTFPS} -rthreads 6   -v  -o "\\\\qfile02.qvisten.no\\pipeline\\pipeline\\test_projects\\qshot_test_project\\dailies\\2018-10-16\\q046.0_s001.0_render.mov"<COMMAND_END>',
-	            'delete_existing': False,
-	            'movie': 'S:/pipeline/test_projects/qshot_test_project/dailies/2018-10-16/q046.0_s001.0_render.mov',
-	            'movie_date': None,
-	            'shot_code': u'q046.0_s001.0',
-	            'shot_id': 35663L,
-	            'version_code': u'q046.0_s001.0_render_main-v009',
-	            'version_id': 92467L},
-	           {'command': '"{RVIO}" '+ qshot.STORAGE+'\\animando\\rv\\rv_jo\\2018-10-17\\00\\e07fdfe1-d191-11e8-84c0-1860247dfd52.rv {CODEC} {OUTPARAMS} {OUTGAMMA} {QUALITY} {OUTFPS} -rthreads 6   -v  -o "\\\\qfile02.qvisten.no\\pipeline\\pipeline\\test_projects\\qshot_test_project\\dailies\\2018-10-16\\q046.0_s002.0_render.mov"<COMMAND_END>',
-	            'delete_existing': False,
-	            'movie': 'S:/pipeline/test_projects/qshot_test_project/dailies/2018-10-16/q046.0_s002.0_render.mov',
-	            'movie_date': None,
-	            'shot_code': u'q046.0_s002.0',
-	            'shot_id': 35664L,
-	            'version_code': u'q046.0_s002.0_render_main-v006',
-	            'version_id': 92470L},]
-	submit_batch_command('create', 'hakkebakke', qube=False, entries=entries)
-
-	# C:\qvisten_pipeline\programfiles\rv\src\python\sgtk\bundle_cache\manual\tk-core\v1.0.33\python;c:\qvisten_pipeline\qshot-dev;S:\pipeline\qscripts\studio\studio-dev
