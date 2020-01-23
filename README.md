@@ -3,117 +3,86 @@ qshot
 
 The pipeline that ate Tokyo
 
-3.0 beta 54
+3.0 beta 53
 =====================
 
+**Summary**
+* Improved Rvio movie export
+* Start upgrading Maya system
+* Implemented main parts of QShot/OmniPlan roundtrip
+* Started new Qshot deploy system; extracting Qpath and QLoad to separate packages
+* Mega cleanup db execute query functions, to avoid connection errors
+* Qpath2 - better handling of backslashes
+* Refactor & bugfix gui preference saving
 
-* 2019-12-20: Extracted QLoad & QSnap packages from qshot.apps
-* Moved `_onFileListClicked` back from scratch
+**Rvio Movie export**
+* Rvio: Use argparse for args to exporter, not any stupid hacks
+* RVIO: Read template file, rather than importing it
+* Rvio: Fixed running jobs locally. Cleanup env vars/flags
+
+**Maya stuff**
 * Manual merge from Qshot-Maya (Qshot 3 branch)
   - Logging & cleaning
-  - Cleaning
   - Fixed snapshot dialog ok/cancel buttons
-  - Takin out the trash
-  - QLoad: Moving db queries to qload/requests.py
-  - Qshot deploy / QPath
-  - Use Qpath (separate package)
-  - Logging
+* QLoad
   - Start QLoad/Qshot3 compatibility
-* Added tk-framework-qtwidgets / views.grouped_list_view
-* QLoad: Use Qpath
-* Sync Qload 2 & 3
+  - Moving db queries to qload/requests.py
+  - Use Qpath (separate package)
+
+**QPath 2 refactor**
+* Cleanup / test Path.splitroot()
+* Removed methods from QPath 2 - slash, emptydirs, walkdirs, walkfiles, walkfiles2, zipfiles, expand, images, movies
+* Improve Path.equals methods - deal with case and slashes
+* Takin' out the trash
+* Windows win32file functions (samefile, hardlink)
+* mega backslash refactor
+* All tests passed for qpath1 and qpath2, fixes & cleaning
+* Copied backslash arg to old QPath, mainly for easier diffing
+* Rename old QPath
+* handling backslahses & equals operations
+
+**Core**
+* Start new Qshot deploy system - various path hacking
+* EXTRA_LOGGERS loglevel
 * Qshot Deploy - start supporting external QPath package
-* OmniPlan import works
-* dev branch: OmniPlan csv party
+* Heavy duty hacking - moved setting sys.path from qshot.startup to _qshot_bootstrap; 
+  adding qshot35, qshot/packages; qtemplates, qpath etc to sys.path
+* Moved bunch'a helper functions from qshot.__init__ to qshot.core.support
+* Moved RollBar from qshot.core.support to qshot.core.error_logging
+* Remove N:/ & S:/ paths; some qvisten_pipeline/qshot_testing paths
+* Cleanup qshot.DEV, config.IS_DEV
+* Extracted QLoad & QSnap packages from qshot.apps
 
-2019-11-29: QPath 2 refactor**
-  - Cleanup / test Path.splitroot()
-  - Removed methods from QPath 2 - slash, emptydirs, walkdirs, walkfiles, walkfiles2, zipfiles, expand, images, movies
-  - Improve Path.equals methods - deal with case and slashes
-  - Takin' out the trash
-  - Windows win32file functions (samefile, hardlink)
-  - mega backslash refactor
-  - All tests passed for qpath1 and qpath2, fixes & cleaning
-  - Copied backslash arg to old QPath, mainly for easier diffing
-  - Rename old QPath
-  - handling backslahses & equals operations
-
-* 2019-11-22: Added `aliases` column to User; New & improved resolve_username()
-* Deleted redundant export_tasks version; moved export_gspread.py
-
+**API/DB**
 * Mega clean sqh/api execute query functions
  - Replace calls to sqh.execute() with api.execute_query()
  - Rename api.find() > api._fnd
  - Rename sqh.execute > _sq_exe
  - Rename api.execute > execute_query
-
-* Oip
-* Split writers into separate script
-
-
-* Merge export_tasks versions; deprecate previous version (the one used by the GSpread script)
-
-
-* TripleTex: Mega updated TripleRow class - from tripleRowCleanup.py (deleted)
-  - Reven TripleTex
-  - Double checked goddamn Michelle tasks
-  - Knerten Tripletex
-  - import Knutsen shots as well, some cleaning
-  - Mega clean TripleRow
-  - Fixed imports
-    
-    
-
-* @import_error_wtf - Dynamically imported modules must use '/' instead of '.' - otherwise we get some strange errors when importing the same modules with standard Python `import`
-
-
-* Merge branch 'master_3.0' into develop (3.0-beta50d)
-
-* .
-
-
+* 2019-11-22: Added `aliases` column to User; New & improved resolve_username()
+* Computer: Sync SpiceWorks better - add more Qube info to db  
+  
+*GUI*
 * Qvisten Assets page hack
-
-
-* Added python_deploy to Computer page
-
-
+* Added tk-framework-qtwidgets / views.grouped_list_view
 * Removed has_filters()
-
-
-2019-09-21: Updated QLaunch to use studio  when launching Nuke
-
-
-
-
-
-
-
-
-
-
-
-3.0 beta 53
-=====================
-
-
-* TripleTex: Mega updated TripleRow class with changes from tripleRowCleanup.py
-* Cleanup/merge different versions of `export_tasks`
-* Moved bunch'a helper functions from qshot.__init__ to qshot.core.support
-* Moved RollBar from qshot.core.support to qshot.core.error_logging
-* Remove N:/ & S:/ paths; some qvisten_pipeline/qshot_testing paths
-* Cleanup qshot.DEV, config.IS_DEV
-
-* **PREFS MEGA UPDATE...**
+* Hide new explorer in 3-b53 (dev) - new stuff is in explorer branch
+* PySide2 fixes
+* Gui preferences refactor
  - Cleaned setting pref values
  - Avoid unknown datatypes
  - Added set_preference_value(), check_type()
  - Cleaned filthy code all over. Renamed methods
-
-* Dynamically imported modules must use '/' instead of '.' - otherwise we get
-  some strange errors when importing the same modules with standard Python `import`
-* Qvisten Assets page hack
-* Removed has_filters()
+* Dynamically imported modules must use '/' instead of '.' - otherwise we 
+  get some strange errors when importing the same modules with standard Python `import`
+  
+*Qshot/OmniPlan roundtrip*
+* Split writers into separate script
+* Cleanup/merge different versions of `export_tasks`
+* deprecate previous version (the one used by the GSpread script)
+* TripleTex cleaning 
+  - Mega updated TripleRow class - from tripleRowCleanup.py (deleted)
+  - import Knutsen shots as well 
 
 
 3.0 beta 52

@@ -3,6 +3,152 @@
 
 The pipeline that ate Tokyo
 
+3.0 beta 53
+=====================
+
+**Summary**
+* Improved Rvio movie export
+* Start upgrading Maya system
+* Implemented main parts of QShot/OmniPlan roundtrip
+* Started new Qshot deploy system; extracting Qpath and QLoad to separate packages
+* Mega cleanup db execute query functions, to avoid connection errors
+* Qpath2 - better handling of backslashes
+* Refactor & bugfix gui preference saving
+
+**Rvio Movie export**
+* Rvio: Use argparse for args to exporter, not any stupid hacks
+* RVIO: Read template file, rather than importing it
+* Rvio: Fixed running jobs locally. Cleanup env vars/flags
+
+**Maya stuff**
+* Manual merge from Qshot-Maya (Qshot 3 branch)
+  - Logging & cleaning
+  - Fixed snapshot dialog ok/cancel buttons
+* QLoad
+  - Start QLoad/Qshot3 compatibility
+  - Moving db queries to qload/requests.py
+  - Use Qpath (separate package)
+
+**QPath 2 refactor**
+* Cleanup / test Path.splitroot()
+* Removed methods from QPath 2 - slash, emptydirs, walkdirs, walkfiles, walkfiles2, zipfiles, expand, images, movies
+* Improve Path.equals methods - deal with case and slashes
+* Takin' out the trash
+* Windows win32file functions (samefile, hardlink)
+* mega backslash refactor
+* All tests passed for qpath1 and qpath2, fixes & cleaning
+* Copied backslash arg to old QPath, mainly for easier diffing
+* Rename old QPath
+* handling backslahses & equals operations
+
+**Core**
+* Start new Qshot deploy system - various path hacking
+* EXTRA_LOGGERS loglevel
+* Qshot Deploy - start supporting external QPath package
+* Heavy duty hacking - moved setting sys.path from qshot.startup to _qshot_bootstrap; 
+  adding qshot35, qshot/packages; qtemplates, qpath etc to sys.path
+* Moved bunch'a helper functions from qshot.__init__ to qshot.core.support
+* Moved RollBar from qshot.core.support to qshot.core.error_logging
+* Remove N:/ & S:/ paths; some qvisten_pipeline/qshot_testing paths
+* Cleanup qshot.DEV, config.IS_DEV
+* Extracted QLoad & QSnap packages from qshot.apps
+
+**API/DB**
+* Mega clean sqh/api execute query functions
+ - Replace calls to sqh.execute() with api.execute_query()
+ - Rename api.find() > api._fnd
+ - Rename sqh.execute > _sq_exe
+ - Rename api.execute > execute_query
+* 2019-11-22: Added `aliases` column to User; New & improved resolve_username()
+* Computer: Sync SpiceWorks better - add more Qube info to db  
+  
+*GUI*
+* Qvisten Assets page hack
+* Added tk-framework-qtwidgets / views.grouped_list_view
+* Removed has_filters()
+* Hide new explorer in 3-b53 (dev) - new stuff is in explorer branch
+* PySide2 fixes
+* Gui preferences refactor
+ - Cleaned setting pref values
+ - Avoid unknown datatypes
+ - Added set_preference_value(), check_type()
+ - Cleaned filthy code all over. Renamed methods
+* Dynamically imported modules must use '/' instead of '.' - otherwise we 
+  get some strange errors when importing the same modules with standard Python `import`
+  
+*Qshot/OmniPlan roundtrip*
+* Split writers into separate script
+* Cleanup/merge different versions of `export_tasks`
+* deprecate previous version (the one used by the GSpread script)
+* TripleTex cleaning 
+  - Mega updated TripleRow class - from tripleRowCleanup.py (deleted)
+  - import Knutsen shots as well 
+
+
+3.0 beta 52
+=====================
+
+* Deprecating checkBoxCombo2015
+* Doing new Qshot Deploy - moved lots of configs to _qshot_bootstrap.py
+
+* Gallery loading
+  - fixed 'Related Images' tab in Gallery
+  - removed a LOT of ugly old code
+  - moved evil old shitcode to overview.py - that's the only page that needs it (for now)
+
+
+* Gallery toolbar cleanup
+  - Removed a lot of old seq/shot code
+  - shot combo
+  - fixed filters, loading
+  - renamed methods/widgets
+  - takin' out the trash; deprecated type combo; seq/shot combo, latest version checkbox
+
+
+* QLaunch 
+  - switch to studio-master (version 2.2) 
+  - Show launcher in standalone window when double clicking QTray
+* Qtray: 
+  - Use config dict for ToolsMenu
+  - gui tweaks
+* Multiple bug fixes on scan_movies.py - pass project as string or entity
+* Restore Asset path_root/path_ref columns
+* view.cellUnderMouse() sometimes getting invalid modelIndex. Not sure when or why
+* resolve_asset_db_path - don't die when asset['path_ref'] not set.
+* Reduce Qshot entities in RollBar messages - only show hash
+* Fixed ShotCount on asset pages
+* Asset paths
+  - Mega assetpath maintenance
+  - Mega cleanup asset paths.
+    New maintenace script; added root_exists, root_default, rig_exists, rig_default to asset table
+
+* Asset  
+* Mega refactor CreateAsset; moved to new script
+* Create Asset: Show resolve errors in gui
+* Funky new asset path columns on Asset page
+* Resolve asset path from data stored on asset in db
+* Deprecate Asset.technique; Asset.animatable
+* SHitBoing
+* Load project icons from qshot_storage
+* Fixed Path.write_bytes() error
+* RVIO outgamma=1.0
+
+
+* TaskExporter - exports tasks with various data to Csv, OmniPlan and Excel. Derrived from export_entities.py
+* Careful with replacing those database sessions, man!
+* Added ShotForm to Kutoppen2
+* Added Computer columns: last_login, env_paths, env_paths_main, pythonpath
+* Added cComputer form (Quick'n dirty)
+* Only show VLC widget on Shot, Movie, Cutlist pages
+* Fix stupid tab names
+* Set column defaults (Assetfile)
+* Fixed filtering Gallery by path, filename (code), assetname
+* KILL old qtray
+
+
+* SQL: Replace session agressively (when adding page, loading)
+* Option to kill database connections only on current machine
+* TripleHell: Fixed kutoppen2/design step
 3.0 beta 51
 =====================
 
