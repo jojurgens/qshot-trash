@@ -9,6 +9,7 @@ import qshot.loggers2 as loggers
 import qshot.config as CONFIG
 import qshot.qgrid2.methods as qgrid_methods
 import qshot.qt.qthelpers as qth
+import qshot.qt.qtwidgets2 as qtw
 import qshot.qt.widgets.lineEdit as qtline
 import qshot.lib.debug
 
@@ -710,23 +711,27 @@ class TagFilterBox(ListFilterBox):
 		self.listWidget.setViewMode(QtGui.QListWidget.IconMode)
 		self.listWidget.setSpacing(4)
 
-		from qshot.qt.qtwidgets import FlatHoverButt2
-		iconLay = QtGui.QHBoxLayout()
-		iconLay.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum))
-# Toggle displayStyle buttons. Not implemented
-##		b1 = FlatHoverButt2(self, maximumWidth=16, maximumHeight=16,
-##		                    clicked = lambda *x: self.listWidget.setViewMode(QtGui.QListWidget.ListMode),
-##		                    icon=qicons.gui.listWidget_1.QIcon,
-##		                    parentLayout=iconLay)
-##		b2 = FlatHoverButt2(self, maximumWidth=16, maximumHeight=16,
-##		                    icon=qicons.gui.listWidget_2.QIcon,
-##		                    clicked = lambda *x: self.listWidget.setViewMode(QtGui.QListWidget.IconMode),
-##		                    parentLayout=iconLay)
-####		b2 = FlatHoverButt2(self, maximumWidth=16, maximumHeight=16,
-####		                    icon=qicons.gui.listWidget_3.QIcon,
-####		                    clicked = lambda *x: self.listWidget.setViewMode(QtGui.QListWidget.IconMode),
-####		                    parentLayout=iconLay)
-##		self.mainLayout.addLayout(iconLay)
+		with qtw.HBoxLayout(parentLayout=self.mainLayout) as self.bottomLayout:
+			self.nadaCheckBox = qtw.CheckBox(self, 'Show stuff without tags',
+											 objectName='noTagsCheckbox',
+											 clicked=lambda *x: self.signal_boxChanged_2018.emit()
+											 )
+
+			# Toggle displayStyle buttons. Not implemented
+			#from  qshot.qt.qtwidgets import FlatHoverButt2
+			#import qshot.icons as qicons
+			#b1 = FlatHoverButt2(self, maximumWidth=16, maximumHeight=16,
+			#					clicked = lambda *x: self.listWidget.setViewMode(QtGui.QListWidget.ListMode),
+			#					icon=qicons.gui.listWidget_1.QIcon,
+			#					parentLayout=self.bottomLayout)
+			#b2 = FlatHoverButt2(self, maximumWidth=16, maximumHeight=16,
+			#					icon=qicons.gui.listWidget_2.QIcon,
+			#					clicked = lambda *x: self.listWidget.setViewMode(QtGui.QListWidget.IconMode),
+			#					parentLayout=self.bottomLayout)
+			#b2 = FlatHoverButt2(self, maximumWidth=16, maximumHeight=16,
+			#                    icon=qicons.gui.listWidget_3.QIcon,
+			#                    clicked = lambda *x: self.listWidget.setViewMode(QtGui.QListWidget.IconMode),
+			#                    parentLayout=self.bottomLayout)
 
 	def load(self, values):
 		if self._useTagEditor:
@@ -736,14 +741,21 @@ class TagFilterBox(ListFilterBox):
 			super(TagFilterBox, self).load(values)
 
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
-		tags = [x.text() for x in self.listWidget.selectedItems()]
-		if tags:
+		if self.nadaCheckBox.isChecked():
 			return {
 	            'operator': 'all',
-	            '_hello': '302ui202',
-	            'conditions': ['tagstr','is',tags]
+	            '_hello': '3w9u3e8u3e',
+	            'conditions': ['tagstr', 'is', '']
 	        }
-		return {}
+		else:
+			tags = [x.text() for x in self.listWidget.selectedItems()]
+			if tags:
+				return {
+					'operator': 'all',
+					'_hello': '302ui202',
+					'conditions': ['tagstr', 'is', tags]
+				}
+			return {}
 
 	def appPrefs_boxApplyState(self, *args, **kwargs):  # breakpoint
 		ListFilterBox.appPrefs_boxApplyState(self, *args, **kwargs)

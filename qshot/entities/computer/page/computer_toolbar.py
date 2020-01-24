@@ -33,10 +33,6 @@ class ToolBar(ToolBar):
 		self._syncButton.clicked.connect(self._sync)
 		layout.addWidget(self._syncButton)
 
-##		self._qubeOnly = QtGui.QCheckBox("Qube Machines Only", self)
-##		self._qubeOnly.clicked.connect(self.signal_reload_grid)
-##		layout.addWidget(self._qubeOnly)
-
 		if qshot.DEV:
 			debug.build_reload_button(self, layout)
 			debug.build_wing_button(self, layout)
@@ -50,4 +46,5 @@ class ToolBar(ToolBar):
 		spiceworks_read.main()
 		spiceworks_to_qshot.main()
 		self.page.pageGrid.LOADER.reload17()
-		print 'Spiceworks sync done'
+		QtGui.QMessageBox.information(self, 'Hot Diggedy', 'Done',
+		                              QtGui.QMessageBox.Ok)
