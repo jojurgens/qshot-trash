@@ -269,6 +269,9 @@ class _DebugMenuActions(object):
 		qth.makeAction(menu, 'Show Script Editor',
 		               lambda: self.appx.execute_command('show_scripteditor'),
 		               qicons.icons.command_prompt_16)
+		qth.makeAction(menu, 'Show USD alpha',
+		               lambda: showUsd(self.parent),
+		               qicons.icons.command_prompt_16)
 		menu.addSeparator()
 
 		qth.makeAction(menu, 'Show Log Window',
@@ -913,6 +916,23 @@ def runTest(what, window):
 		_qt_tests.editColumnTest(window)
 	elif what=='click':
 		_qt_tests.clickGridTest(window)
+
+def showUsd(parent):
+	"""
+	USD_ROOT=C:\qvisten_pipeline\USD\usd_19.11
+	PXR_PLUGINPATH_NAME=C:\qvisten_pipeline\USD\plugins\tutorialPlugin
+	PATH=C:\qvisten_pipeline\USD\usd_19.11\lib;C:\qvisten_pipeline\USD\usd_19.11\bin;C:\qvisten_pipeline\USD\usd_19.11\lib;
+	"""
+	if r'C:\qvisten_pipeline\U2SD\plugins' not in sys.path:
+		sys.path.append(r'C:\qvisten_pipeline\USD\plugins')
+		sys.path.append(r'C:\qvisten_pipeline\USD\usd_19.11\lib\python')
+		os.environ['PATH'] = os.environ['PATH'] + (';C:\qvisten_pipeline\USD\usd_19.11\lib;'
+		                                           'C:\qvisten_pipeline\USD\usd_19.11\bin;')
+		os.environ['USD_ROOT'] = r'C:\qvisten_pipeline\USD\usd_19.11'
+		os.environ['PXR_PLUGINPATH_NAME'] = r'C:\qvisten_pipeline\USD\plugins\tutorialPlugin'
+	import pxr.Usdviewq as Usdviewq
+	sys.argv = [sys.argv[0], r'c:\qvisten_pipeline\USD\usd_19.11\less_simple_light_test.usd_rop2.usd']
+	Usdviewq.Launcher().Run()
 
 if __name__=='__main__':
 	import qshot.core.application

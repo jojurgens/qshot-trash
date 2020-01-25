@@ -57,7 +57,6 @@ class Details(QtGui.QWidget):
 		self.projectname = project['code']
 		self._standalone = standalone
 
-
 		import qshot.core
 		import qshot.gui.pages.entity_page as entity_page
 		assert isinstance(APPX, qshot.core.Application)
@@ -109,6 +108,11 @@ class Details(QtGui.QWidget):
 ##			self.mainPageGrid.LOADER = self.mainPageGrid # compatibility hack
 		self._load_shot_grid(self.mainPage.ENTITY_LIST2,
 		                     self.mainPageGrid.LOADER._current_filters)
+
+		if qshot.DEV:
+			usdButton = QtGui.QPushButton('USD')
+			usdButton.clicked.connect(lambda *x: showUsd(self, 0, self.gui.verticalLayout_12, usdButton))
+			self.gui.verticalLayout_12.insertWidget(0, usdButton)
 
 	def __repr__(self):
 		rpr = super(Details, self).__repr__()
@@ -1546,6 +1550,12 @@ class Form(_FormBase):
 
 	def _debug_info(self):
 		return self.daddy._debug_info()
+
+def showUsd(parent, insertPosition, parentLayout, button):
+	import qshot.gui.usdview
+	usdapp = qshot.gui.usdview.init(minimal=True)
+	parentLayout.insertWidget(insertPosition, usdapp._mainWindow)
+	button.hide()
 
 PRINT_SET_VALUE = False
 def prent2(x, value, widget):
