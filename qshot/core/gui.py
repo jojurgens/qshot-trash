@@ -360,22 +360,19 @@ class Gui(object):
 		if not print_:
 			return widgets
 
-	def _shell_globals(self, print_=False):
+	def _shell_globals(self, get_doc=False):
 		import qshot
 		glob = {
 		    'qshot':  qshot,
-		    'gui':    self,
-		    'qs':     self.app,
 		    'app':    self.app,
 		    'window': self.window,
 		    'refreshGlobals': self._shell_globals
 		}
-		if print_:
-			print ('Welcome to the Qshot Shell.'
-			       '\nA couple of globals - press the Refresh Globals button to update:'
-			       '\napp ({app})'
-			       '\ngui ({app})'
-			       '\nwindow ({window})').format(**glob)
+		if get_doc:
+			doc = ['qshot         The main Qshot namespace (%s)' % qshot,
+			       'app           The main app instance (%s)' % self.app,
+			       'window        Main window (%s)' % self.window]
+			return glob, doc
 		return glob
 
 	_vlc_widget = None
