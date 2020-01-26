@@ -205,7 +205,7 @@ class SideBar(object):
 
 		"""
 		Notes:
-		Usually inited by EntityPage_Gui._build_sidebar
+		Usually inited by EntityPage_Gui._buildSideBar
 		SEARCH_FIELD_UGLY_HACK is passed by caller
 
 		Calls self.app18.preferences2018 to set self.sideBarPrefs
@@ -223,7 +223,7 @@ class SideBar(object):
 
 		# HACK $$af213: The search lineEdit and button are built by
 		# page_layout.SideBarWidget, but then they're connected to the sidebar by
-		# entity_page._build_sidebar()
+		# EntityPage_Gui._buildSideBar()
 		self.SEARCH_FIELD_UGLY_HACK = SEARCH_FIELD_UGLY_HACK
 		import qshot.qt.widgets.lineEdit2 as mod
 		isinstance(SEARCH_FIELD_UGLY_HACK, mod.FunkyLineEdit)

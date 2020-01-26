@@ -381,7 +381,7 @@ class SidebarParentWidget(_Widget):
 
 			# HACK $$af212: The search lineEdit and button are built by
 			# page_layout.SidebarParentWidget, but then they're connected to the sidebar by
-			# entity_page._build_sidebar()
+			# EntityPage_Gui._buildSideBar()
 			self.searchButton_UGLY = SearchIconButton(self)
 			self.searchButton_UGLY.setObjectName(self.objectName()+'/SearchButton')
 			self.search_layout.addWidget(self.searchButton_UGLY)
@@ -396,7 +396,7 @@ class SidebarParentWidget(_Widget):
 	def _buildSearchField(self, page_type, projectname, has_text_search):
 		# HACK $$af213: The search lineEdit and button are built by
 		# page_layout.SidebarParentWidget, but then they're connected to the sidebar by
-		# entity_page._build_sidebar()
+		# EntityPage_Gui._buildSideBar()
 		prj = projectname
 		if page_type in ('Shot', 'Asset') and qshot.beta.omnibar_shotsearch:
 			from qshot.qt.omnibar import entitybar

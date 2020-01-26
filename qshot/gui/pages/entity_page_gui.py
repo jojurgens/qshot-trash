@@ -18,9 +18,10 @@ import qshot.qt.widgets.stateful
 import qshot.qt.qtwidgets2 as qtw2
 import qshot.icons2 as qicons
 import qshot.gui.menus
+import qshot.loggers2 as loggers
+import qshot.gui.pages.entity_grid as entity_grid
+import qshot.gui.pages.page_layout as page_layout
 import entity_page
-import entity_grid
-import page_layout
 
 _time_load = loggers._time_load
 
@@ -279,7 +280,7 @@ class EntityPage_Gui(object):
 			pg.centerSplitter_bottomContentWidget.hide()
 		else:
 			if pageConfig['has_sidebar']:
-				self.sidebar = self._build_sidebar()
+				self.sidebar = self._buildSideBar()
 				if self.sidebar:
 					pg.sidebarParent._sidebar_layout.addWidget(self.sidebar.sideBarWidget)
 
@@ -358,7 +359,7 @@ class EntityPage_Gui(object):
 		#        ...No, I think it needs stuff from page
 		if not self.toolBar:
 			if self.config_page['has_toolbar']:
-				self.toolBar = self._set_toolbar()
+				self.toolBar = self._buildToolBar()
 			else:
 				self.page_layout.centerSplitter_topContentWidget.hide()
 
@@ -367,8 +368,8 @@ class EntityPage_Gui(object):
 
 		# The Details tab must be built last - which is silly and should be changed
 		if self.hasMainTabs() and not self.isFormTab():
-			self._build_details_tab()
-		self._hide_stuff()
+			self._buildDetailsTab()
+		self._hideStuff()
 
 		self._afterBuild() # this must be last
 
@@ -378,7 +379,7 @@ class EntityPage_Gui(object):
 		self._log.notice('Built %sPage in %s sec' % (self.page_type, ttm()-tm))
 		self._log.debug('/END Build %sPage' % self.page_type)
 
-	def _hide_stuff(self):
+	def _hideStuff(self):
 		"""Hide sidebar, subtabs parent widgets when page doesnt have it"""
 		if not self.sidebar:
 			self.page_layout.sidebarParent.hide()
@@ -410,14 +411,6 @@ class EntityPage_Gui(object):
 			self._log.nag('Dont build subtabs - this is already a subtab')
 			return
 
-		##def on_subtabs_tearoff(parentWidget):
-		##	parentWidget.hide()
-
-		##def on_subtabs_restore(parentWidget, parentLayout, widget):
-		##	parentLayout.addWidget(widget)
-		##	parentWidget.show()
-
-		tm = ttm()
 		parentWidget = self.page_layout.centerSplitter_bottomContentWidget
 
 		if self.config_page['has_subtabs']:# in ('Project', 'Asset', 'Shot'):
@@ -453,9 +446,9 @@ class EntityPage_Gui(object):
 			self._log.debug('/END _buildSubTabs')
 			return subTabs
 
-	def _build_sidebar(self):
+	def _buildSideBar(self):
 		"""Todo: Make this page and project dependent"""
-		self._log.debug('/START _build_sidebar (%s)' % (self.parentName2018))
+		self._log.debug('/START _buildSideBar (%s)' % (self.parentName2018))
 		module = self._get_module('sidebar')
 		if not module:
 			qshot.RAISE_HELL('could not find module for %s sidebar' % self.page_type)
@@ -470,7 +463,7 @@ class EntityPage_Gui(object):
 
 		# HACK $$af213: The search lineEdit and button are built by
 		# page_layout.SideBarWidget, but then they're connected to the sidebar by
-		# entity_page._build_sidebar()
+		# EntityPage_Gui._buildSideBar()
 		b = sidebar.SEARCH_BUTTON_UGLY_HACK = self.page_layout.sidebarParent.searchButton_UGLY
 
 		b.menu.copyLink_all.connect(
@@ -490,11 +483,11 @@ class EntityPage_Gui(object):
 		self._log.debug('/END _buildSubTabs (%s)' % (self.parentName2018))
 		return sidebar
 
-	def _build_details_tab(self):
-		self._log.debug('_build_details_tab (%s)' % (self.parentName2018))
+	def _buildDetailsTab(self):
+		self._log.debug('_buildDetailsTab (%s)' % (self.parentName2018))
 
 		def lazy_build(_JUNIOR_SOLAN_HACK=False):
-			self._log.debug('/START _build_details_tab > lazy_build (%s)' % (self.parentName2018))
+			self._log.debug('/START _buildDetailsTab > lazy_build (%s)' % (self.parentName2018))
 			tm = ttm()
 			module = self._get_module('details')
 			tab_details = module.DetailsTab(self.widget, self.app2018,
@@ -524,7 +517,7 @@ class EntityPage_Gui(object):
 			else:
 				tab_details.clear()
 
-			self._log.debug('/END _build_details_tab > lazy_build (%s)' % (self.parentName2018))
+			self._log.debug('/END _buildDetailsTab > lazy_build (%s)' % (self.parentName2018))
 			return tab_details
 
 		self.tab_details = LazyWidget(self.widget, lazy_build)
@@ -568,8 +561,8 @@ class EntityPage_Gui(object):
 		if self.sub_tabs:
 			self.sub_tabs.clearTabs()
 
-	def _set_toolbar(self):#, width=None, height=None):
-		self._log.debug('/START _set_toolbar (%s)' % (self.parentName2018))
+	def _buildToolBar(self):#, width=None, height=None):
+		self._log.debug('/START _buildToolBar (%s)' % (self.parentName2018))
 		toolbar_module = self._get_module('toolbar')
 		if toolbar_module:
 			toolbar = toolbar_module.ToolBar(self.widget, self.app2018, self.page,
@@ -602,7 +595,7 @@ class EntityPage_Gui(object):
 		toolbar.signal_command2.connect( lambda x: self.page._command_delegator2(x))
 		toolbar.signal_showDialog.connect(lambda x: self.widget.signal_showDialog.emit(x))
 
-		self._log.debug('/END _set_toolbar (%s)' % (self.parentName2018))
+		self._log.debug('/END _buildToolBar (%s)' % (self.parentName2018))
 		return toolbar
 
 	def _pageGui_buildGrid(self, subtabNameHack=None):
