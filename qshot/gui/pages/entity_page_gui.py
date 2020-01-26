@@ -533,8 +533,8 @@ class EntityPage_Gui(object):
 
 	def _onSwitchMainTab(self, tabnum):
 		# Some kind'a thing for switching back and forth between grid and details tabs.
-		# I think...
-		# Doesn't appear to be in use at the moment
+		# I think... - Similar to a lot of stuff that exists on main Page class
+		# Called when self.page_layout.centerTabWidget.currentChanged is emitted
 		if tabnum==0:
 			if self.tab_details and self.tab_details.__dict__.get('DIRTY'):
 				# How can we know it hasn't been built?
@@ -620,21 +620,6 @@ class EntityPage_Gui(object):
 		self.guiGrid = module.PageGrid(**args)
 		self.gridLoader = self.guiGrid.LOADER
 		self.__log.nag('Building grids done (%s)' % self.parentName2018)
-
-	@property
-	def GRID(self):
-		qshot.RAISE_HELL('EntityPage_Gui.GRID is deprecated')
-		return self.guiGrid
-
-	@property
-	def grid(self):
-		qshot.RAISE_HELL('EntityPage_Gui.grid is deprecated')
-		return self.guiGrid
-
-	@property
-	def CONTROLLER(self):
-		qshot.RAISE_HELL('EntityPage_Gui.CONTROLLER is deprecated')
-		return self.guiGrid
 
 	def _afterBuild(self):
 		#---------------------------------------------------------------------------
@@ -785,7 +770,7 @@ class EntityPage_Gui(object):
 		return not self.config_page['is_subtab']
 
 	def isFormTab(self):
-		# fuck, this is wrongs
+		# this is wrongs
 		return self.config_page['is_subtab']
 
 	def hasMainTabs(self):

@@ -54,8 +54,8 @@ class LoadManager(object):
 	             caller='', injectRows2018=False, **swallow):
 		self._loadlog.debug("gigaLoad()")
 		caller += 'gigaLoad > '
-		##if swallow:
-		##	qshot.RAISE_HELL('swallow')
+		if swallow:
+			qshot.RAISE_HELL('swallow')
 		h = self.page.pageGrid.VIEW.header()
 		h.setStyleSheet('color:grey')
 
@@ -80,7 +80,8 @@ class LoadManager(object):
 		                                     force = force,
 		                                     inject = inject,
 		                                     injectRows2018 = injectRows2018,
-		                                     limit = self.pageConfig.loadRowLimit)
+		                                     ##limit = self.pageConfig.loadRowLimit
+			                                 )
 
 		self.page.widget.setCursor(Qt.ArrowCursor)
 		h.setStyleSheet('')
@@ -98,9 +99,9 @@ class LoadManager(object):
 	                  busyCursor = True,
 	                  emit_selection_changed = False):
 		args = locals().copy(); del(args['self'],args['loadRowLimit'])
-		if loadRowLimit is not None:
-			self.pageConfig.loadRowLimit = loadRowLimit
-			args['limit'] = self.pageConfig.loadRowLimit
+		##if loadRowLimit is not None:
+		##	self.pageConfig.loadRowLimit = loadRowLimit
+		##	args['limit'] = self.pageConfig.loadRowLimit
 
 		self.page.widget.setCursor(Qt.BusyCursor)
 		#isinstance(self.page.pageGrid.LOADER, entity_gridX_load.GridLoader)
@@ -131,28 +132,6 @@ class LoadManager(object):
 			self._loadlog.nag('call load on rightPane')
 			self.page.rightPane.loadVisibleTabs(rows)
 
-	def loadRightPane(self, sourcedata): # from 2.7 - not in use here yet
-		qshot.RAISE_HELL('SKJDKSJDJSKJDKSJD')
-		if isinstance(sourcedata, (list,tuple)):
-			sourcedata = sourcedata[0]
-		if getattr(self.page, 'rightPane', None):
-			self.page.rightPane.setContext(sourcedata)
-##		rightPane = self.page.rightPane
-##		visiblePanels = rightPane.visiblePanels()
-##		if sourcedata:
-##			ctx = rightPane.noteApp18.set_context(sourcedata,
-##			                                      refresh_gui=True)
-##			notes = ctx.notes
-##			if 'Activity' in visiblePanels:
-##				rightPane.activityPanel.load(sourcedata, notes)
-##
-##			rightPane.setTitle(sourcedata)
-##		else:
-##			rightPane.noteApp18.clear_context()
-##			rightPane.activityPanel.clear()
-##			rightPane.setTitle(None)
-
-	# notebranch
 	def loadNotes(self, sourcedata):
 		# TODO: Better testing of whether it's visible (not working w subtabs)
 		noteApp = self.page.noteApp()
@@ -169,7 +148,7 @@ class LoadManager(object):
 		Generic loader method that can be used to load custom subtabs, without
 		having to add overridden Page.afterGridSelectionChangedSlot() methods.
 		"""
-		pass
+		self
 
 	def loadMoviePanel(self, sourcedata):
 		if sourcedata is None:
@@ -200,7 +179,6 @@ _DEFAULT_CLASSES = {
 }
 
 class EntityPage(object):
-	#_log = _loggers.getLogger(_LOGNAME+'.EntityPage') # not here, man
 	_loadlog = _loggers.LOADLOG
 	_log = _loggers.getLogger(_LOGNAME+'.EntityPage')
 
@@ -361,7 +339,6 @@ class EntityPage(object):
 			grid.signal_dataLoaded.connect(self.onControllerLoaded)
 			grid.signal_doubleClick.connect(self.onDoubleClicked)
 
-
 			# todo 2.0: move to subpage
 			for view in grid.views.views():
 				view.showingContextMenu.connect(
@@ -382,7 +359,7 @@ class EntityPage(object):
 			def emitSelectionChangedSignal(signal, gridSelectionData):
 				gridSelectionData[qgconst.SL_PAGE] = self
 				signal.emit(gridSelectionData)
-				self.__setPageContext(gridSelectionData['selectedRowsData'])
+				self._setPageContextTest(gridSelectionData['selectedRowsData'])
 
 			# Emit gridSelectionChanged and afterGridSelectionChanged signals
 			# These will be picked up by the MainWindow
@@ -410,7 +387,7 @@ class EntityPage(object):
 			# PlaybackMixin._mixin__init_slots_after_build()
 			self._mixin__init_slots_after_build()
 
-	def __loadGrid(self):pass
+	def __grid(self): pass
 
 	def reloadGridFromPage(self, *args, **kwargs):
 		self.loadManager.managerReload(*args, **kwargs)
@@ -418,19 +395,6 @@ class EntityPage(object):
 	def reloadPanel(self, pageType, force=False):
 		"Do a reload of any right side or bottom panel. Not fully implemented yet"""
 		print "self.GUI.sub_tabs.reloadPanel(pageType)"
-
-	if qshot.beta.SHARE_DATA:
-		@property
-		def ENTITY_LIST2(self):
-			data = self.pageGrid.DATA
-			if data:
-				return data.gridRows18
-			else:
-				return []
-	else:
-		@property
-		def ENTITY_LIST2(self):
-			return self.pageGrid.ENTITY_LIST2
 
 	def onControllerLoaded(self, sourceData):
 		"""Called when Controller emits ``signal_dataLoaded`` - sets same data in
@@ -458,6 +422,9 @@ class EntityPage(object):
 	def clearSubtabs(self):
 		# this only affects bottom subtabs, or what?
 		self._log.debug('')
+		if not self.GUI.sub_tabs is self.sub_tabs: qshot.RAISE_HELL('subtabs')
+		if not self.PANELS.bottomPane is self.sub_tabs: qshot.RAISE_HELL('subtabs')
+
 		if self.GUI.sub_tabs:
 			self.GUI.sub_tabs.clearTabs()
 		if self.GUI.rightPane:
@@ -497,20 +464,6 @@ class EntityPage(object):
 		elif hasattr(self.toolBar, 'get_filters'):
 			return self.toolBar.get_filters('Page.hasFilters')
 
-	#--------------------------------------------------------------------------
-	def __save(self): pass
-
-	def set_task_value(self, args):
-		raise DeprecationWarning('old task save system')
-
-	def set_task_multiple_values(self, step, entities, values, **swallow):
-		raise DeprecationWarning('old task save system')
-
-	def __controller(self):pass
-
-	#---------------------------------------------------------------------------
-	#---------------------------------------------------------------------------
-
 	def clear(self):
 		'''Tells the ViewManager to clear all views belonging to page'''
 		self._log.nag('')
@@ -533,7 +486,16 @@ class EntityPage(object):
 			self.GUI.detailsTab().clear()
 			self.GUI.detailsTab().clearGrid()
 
-	def __grid_rows_selected(self):pass
+	@property
+	def ENTITY_LIST2(self):
+		data = self.pageGrid.DATA
+		if data:
+			return data.gridRows18
+		else:
+			return []
+
+	def entities(self):
+		return self.ENTITY_LIST2
 
 	def selectedEntities(self, quiet=True): # refactored version, ugly one in Page
 		self._log.nag('')
@@ -596,7 +558,7 @@ class EntityPage(object):
 		                                             highlightColor = (56,132,54))
 			#modelIndexes = page.pageGrid.VIEW.getSelectedIndexes()
 
-	def __setPageContext(self, entities):
+	def _setPageContextTest(self, entities):
 		# Testing this for now to figure out how to use it
 		if self.page_type=='Qube':
 			return # blarff
@@ -615,6 +577,7 @@ class EntityPage(object):
 	def __view_signals(self):pass
 
 	def onDoubleClicked(self, view, index):
+		qshot.RAISE_HELL('This method doesnt belong here at all!')
 		self._log.nag('%i/%i' % (index.row(),index.column()))
 		if not index.isValid():
 			# The index may be invalid if page has reloaded in the meantime
@@ -637,10 +600,13 @@ class EntityPage(object):
 		for v in filters.values():
 			if isinstance(v, dict) and 'conditions' in v:
 				if v['conditions'] != []:
-					return False
+					result = False
 			elif v not in ('',None,[]):
-				return False
-		return True
+				result = False
+		result = True
+		if result != self.hasFilters():
+			print("result != self.hasFilters()")
+		return result
 
 	def _on_sidebar_filters_changed(self, caller=''):
 		self._loadlog.debug("%s page _on_sidebar_filters_changed() - caller: %s" \
@@ -732,41 +698,6 @@ class EntityPage(object):
 			if hasattr(self.pageGrid, 'signal_afterSelectionChanged_DATA'):
 				self.pageGrid.signal_afterSelectionChanged_DATA.emit(view, rows)
 
-	def afterGridSelectionChanged(self, gridSelectionData):
-		"""
-		Called when Controller.signal_afterGridSelectionChanged is emitted.
-		Loads the DetailsTab if required, The same signal is picked up by MainWindow"""
-		qshot.RAISE_HELL('Page.afterGridSelectionChanged')
-		self._log.info('afterGridSelectionChanged start')
-		sourceRows = gridSelectionData[qgconst.SL_ROWDATA]
-		if not sourceRows and hasattr(self, 'PARENT_DETAILS_PAGE'):
-			self.PARENT_DETAILS_PAGE.clear()
-			return
-
-		if self.GUI.isFormTab():
-			# This probably is never reached - project switching is done in
-			# entity_scratch.afterGridSelectionChangedSlot, and should be done in project_page
-			# Project form has same name as newer Shot Details
-			# should do this in _after_grid_selection_changed()
-			# if details loading loads more data from db
-			# should do this in _after_grid_selection_changed() if details loading loads more data from db
-			self._log.debug('load form')
-			qshot.RAISE_HELL('load form')
-			if not hasattr(self, 'PARENT_DETAILS_PAGE'):
-				warnings.warn('Page.GUI.isFormTab > PARENT_DETAILS_PAGE not set')
-			else:
-				self.PARENT_DETAILS_PAGE.load(sourceRows[0]) # breakpoint 2016-05-02
-
-		if self.toolBar:
-			self.toolBar.gridSelectionChanged(sourceRows)
-
-		if not self.GUI.isSubTab() and self.sub_tabs:
-			# todo: eventually implement loading in right panel when selecting stuff in bottom pabel
-			self.loadManager.loadSubtabs(sourceRows)
-
-		self.widget.signal_view_selection_changed_DATA.emit(self, view, items)
-		self._log.info('afterGridSelectionChanged done')
-
 	def afterGridSelectionChangedSlot(self, gridSelectionData):
 		"""
 		Expects data formatted like this (disgusting horror): ::
@@ -824,7 +755,6 @@ class EntityPage(object):
 
 		if (infoPanel and infoPanel.isVisible() and infoPanel.width() > 30):
 			infoPanel.load(firstrow, notePanel.NoteApp.context.notes)
-
 
 	def _on_received_drop(self, view, rowData, dropped):
 		"""
@@ -949,7 +879,7 @@ class EntityPage(object):
 				'project': self.project}
 		self.widget.signal_command.emit(operation, args)
 
-	def __signal_from_subtab_2019(self, what, args):
+	def _signal_from_subtab_2019(self, what, args):
 		raise NotImplementedError('signal_from_subtab_2019')
 
 	def _command_delegator(self, what, args):
@@ -1038,12 +968,6 @@ class EntityPage(object):
 		elif what in (c.THUMBNAIL_SCREENGRAB, c.GALLERY_SCREENGRAB, c.PASTE_IMAGE):
 			self.addImage(what, **args)
 
-		elif what=='updateStatusColumn':
-			raise DeprecationWarning('hakketasks')
-			import qshot.entities.hakketasks.page.hakketasks_cell as cell
-			cell.updateStatusColumn(self, **args)
-			self.reloadPanel('Task')
-
 		elif what == 'push_priority_to_tasks':
 			import qshot.api.task as api_task
 			api_task.push_priority_to_tasks(self.get_selected_entities())
@@ -1095,6 +1019,9 @@ class EntityPage(object):
 
 		else:
 			self.app18.window._command_delegator(what, args)
+
+	#--------------------------------------------------------------------------
+	def __commands(self): pass
 
 	def appCommand(self, what, args):
 		args['page'] = self
@@ -1368,7 +1295,7 @@ class PageConfig(sdict):
 		self.has_shotform = (self.page_type=='Shot' and not self.is_subtab
 		                     and self.projectname in qshot.config.projects.has_shotform)
 
-		self.setLoadLimit()
+		##self.setLoadLimit()
 
 	def _getGridConfig(self, pageConfig, config_overrides, owner, gridConfig):
 		if gridConfig:
@@ -1378,7 +1305,7 @@ class PageConfig(sdict):
 		if 'gridConfig' in config_overrides:
 			qshot.RAISE_HELL('old gridConfig')
 
-		self.gridConfig = PageGridConfig(**config_overrides.get('gridConfig2017', {}))
+		self.gridConfig = sdict(**config_overrides.get('gridConfig2017', {}))
 		self.gridConfig['gridConfig-HELLO'] = 'kedoe2'
 		# Try to get rid of old trash:
 		self.gridConfig['config_global-DISABLED!'] = owner.config_global
@@ -1387,27 +1314,6 @@ class PageConfig(sdict):
 		if gridConfig:
 			self.gridConfig.update(gridConfig)
 
-		#	def __init__(self,
-		#         initialView = '',
-		#         junior = False,
-		#
-	    #         overrideSavedGrouping = False, # grouping branch only
-	    #         defaultGrouping = None,
-		#
-	    #         sort2016 = None,
-	    #         defaultSorting = None,
-		#
-		#         colors = None, # not implemented
-	    #         dark = True,
-	    #         focusShit = True,
-		#         thumbnailRatio = 1,
-	    #         addCustomColumns = False,
-		#
-		#         lazy = False,
-	    #         objectName2018 = '',
-	    #         logName = '',
-	    #         **swallow
-		#         ):
 		grid = self._pageTypeSpecific['grid']
 		self._setGridConfig('instaLoadThumbnails', self.is_subtab)
 		self._setGridConfig('enableDragXXX', self.page_type in grid['enableDragXXX'], True)
@@ -1424,20 +1330,18 @@ class PageConfig(sdict):
 				value = 1
 			self.gridConfig[key] = value
 
-	def setLoadLimit(self, limit=None):
-		if limit is not None:
-			self.loadRowLimit = limit
-		elif self.page_type == 'Task':
-			self.loadRowLimit = 666
-		else:
-			self.loadRowLimit = None
+	##def setLoadLimit(self, limit=None):
+	##	if limit is not None:
+	##		self.loadRowLimit = limit
+	##	elif self.page_type == 'Task':
+	##		self.loadRowLimit = 666
+	##	else:
+	##		self.loadRowLimit = None
 
 	def copy(self):
 		# fuckit
 		return self.__dict__.copy()
 
-class PageGridConfig(sdict):
-	pass
 
 # From 2.7- right pane is kind'a broken in 3.0 at the moment, so leave this
 # here and see if we'll need it

@@ -203,9 +203,6 @@ class ColumnConfig2(ColumnConfig):
 			else:
 				qshot.RAISE_HELL('PageGridConfig.project should be CachedEntity')
 
-		if  '<PageGridConfig' not in str(gridConfig):
-			qshot.RAISE_HELL('ColumnConfig2.project should be CachedEntity')
-
 		self.project, self.gridConfig = project, gridConfig
 
 	def __init__(self, project, gridConfig):
