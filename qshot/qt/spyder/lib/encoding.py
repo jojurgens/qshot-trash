@@ -17,7 +17,7 @@ import locale
 import sys
 from codecs import BOM_UTF8, BOM_UTF16, BOM_UTF32, getincrementaldecoder
 
-from chardet.universaldetector import UniversalDetector
+##from chardet.universaldetector import UniversalDetector
 
 # Local imports
 ##from spyder.py3compat import (is_string, to_text_string, is_binary_string,

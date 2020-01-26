@@ -398,7 +398,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			# Negative numbers mean one thing in Python, another in Qt.
 			# Qt -1 is not the same as Python -1
 			if not qgrid_config.MODELTEST and qgrid_config.PRINT_MODEL_ERRORS:
-				print("Called Model.index() with negative numbers(%i/%i) - caller:'%s'" % (row, column))
+				print("Called Model.index() with negative numbers(%i/%i) - caller:'%s'" % (row, colNum))
 			return QtCore.QModelIndex() # breakpoint
 
 		#-----------------------------------------------------------------------

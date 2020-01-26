@@ -292,7 +292,10 @@ def getWindowParent():
 	Figures out the default parent widget for a widget or window. If gui is
 	running inside Maya, Nuke, Rv etc, the parent will be the main application
 	window. When running standalone, the default parent is ``None``."""
-	if _qshot.EXECUTABLE=='nuke':
+	if _qshot.EXECUTABLE=='rv':
+		import rv.qtutils
+		return rv.qtutils.sessionWindow()
+	elif _qshot.EXECUTABLE=='nuke':
 		return QtGui.QApplication.activeWindow()
 	elif _qshot.EXECUTABLE=='houdini':
 		import hou

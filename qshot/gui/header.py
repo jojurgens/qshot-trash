@@ -72,7 +72,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 	def _afterShow(self):
 		if self._shown:
-			raise Exception('Header._afterShow called twice')
+			#qshot.RAISE_HELL('Header._afterShow called twice')
+			return
 		self._shown = True
 		try:
 			self.noteCountLabel.setup(self.appx)

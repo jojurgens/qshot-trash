@@ -132,6 +132,8 @@ class Base(object):
 			if isinstance(v, (list,tuple)):
 				# Just stupidly attempt to call methods that may or may not take
 				# a single tuple OR a list of ints (or similar) as argument
+				if funcName=='setContentsMargins' and qshot.EXECUTABLE=='rv':
+					continue
 				try:
 					func(v)
 				except TypeError:

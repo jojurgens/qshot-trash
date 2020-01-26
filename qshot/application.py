@@ -37,7 +37,7 @@ class QshotApp(qshot.core.Application):
 	             name='', id_2018=None, **gui_args):
 		assert name==''
 		assert appx is None
-		if qshot.EXECUTABLE not in ('maya', 'nuke'):
+		if qshot.EXECUTABLE not in ('maya', 'nuke', 'rv'):
 			assert widget is None
 ##		self.app_id = self.__id__
 ##		if name:
