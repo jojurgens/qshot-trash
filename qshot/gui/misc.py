@@ -36,23 +36,6 @@ class ConfigMenu(QtGui.QMenu):
 
 		self.report_window = None
 		self.setTearOffEnabled(True)
-
-		if qshot.USERNAME=='jo':
-			qth.makeAction(self, 'Wing Debug',
-				           lambda: self.appx.debug.wing_debug(),
-			               qicons.Icon(qshot.ROOT, r"apps/qtray/icons/wingIDE.png"))
-
-			qth.makeAction(self, 'Reload Code',
-				           lambda: self.appx.debug.reload_scripts(),
-				           qicons.actions.refresh)
-
-			qth.makeAction(self, 'Add Tooltips',
-				           lambda *x: qth.addWidgetToolTips(parent),
-			               qicons.stupid.clown,
-				           tooltip = ("Add tooltips to every widget showing their"
-				                      " objectName and parent hierarchy."))
-			self.addSeparator()
-
 		self.add_items()
 
 	def get_settings(self):
@@ -194,18 +177,8 @@ class ConfigMenu(QtGui.QMenu):
 	def resize_window(self, width, height):
 		self.parent().resize(width, height)
 
-
-	def switchCSS(self):
-		if not hasattr(self, 'DARKERSTYLE'):
-			self.DARKERSTYLE = True
-		import qshot.qt.style.stylesheet.dark as dark
-		css = dark.default_stylesheet(not self.DARKERSTYLE)
-		self.DARKERSTYLE = not self.DARKERSTYLE
-		QtGui.QApplication.setStyleSheet(QtGui.QApplication.instance(), css)
-
 	def add_debug_menu(self):
 		submenu = DebugMenu(self, self.appx)
-		submenu.shitACtion.setShortcut('Alt+1')
 
 		qth.makeAction(self, 'Report Bug',
 	                   lambda *x: report_bug(self, self.parent()),
@@ -262,17 +235,16 @@ class _DebugMenuActions(object):
 		qth.makeAction(menu, 'Click Test', lambda: runTest('click', mainWindow))
 		menu.addSeparator()
 
-
-		qth.makeAction(menu, 'Show Shell',
-		               lambda: self.appx.execute_command('show_shell'),
-		               qicons.icons.command_prompt_16)
 		qth.makeAction(menu, 'Show Script Editor',
 		               lambda: self.appx.execute_command('show_scripteditor'),
 		               qicons.icons.command_prompt_16)
-		qth.makeAction(menu, 'Show USD alpha',
-		               lambda: showUsd(self.parent),
-		               qicons.icons.command_prompt_16)
-		menu.addSeparator()
+		if not qshot.qt._PYSIDE:
+			qth.makeAction(menu, 'Show Shell',
+				           lambda: self.appx.execute_command('show_shell'),
+				           qicons.icons.command_prompt_16)
+		#qth.makeAction(menu, 'Show USD alpha',
+		#               lambda: showUsd(self.parent),
+		#               qicons.icons.command_prompt_16)
 
 		qth.makeAction(menu, 'Show Log Window',
 	                lambda: self.appx.execute_command(c.CMD_SHOW_LOGWINDOW),
@@ -280,32 +252,13 @@ class _DebugMenuActions(object):
 
 		qth.makeAction(menu, 'Wing Debug',
 		               lambda: self.appx.debug.wing_debug(),
-		               r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png")
+		               qicons.Icon(qshot.ROOT + r"/apps/qtray/ui/wingIDE.png"))
 
 		qth.makeAction(menu, 'Reload Code',
 		               lambda: self.appx.debug.reload_scripts(),
 		               qicons.actions.refresh)
 
-		menu.addSeparator()
-
-		qth.makeAction(menu, 'Run Database Maintenance',
-		               lambda *x: parent.signal_command.emit('run_database_maintenance',
-		                                                     {'caller': 'shot toolbar'}),
-		               qicons.icons.medicine)
-
 		parent.addAction(menu.menuAction())
-
-		qth.makeAction(menu, 'Switch CSS',
-		               lambda: parent.switchCSS())
-
-		menu.shitACtion = qth.makeAction(menu, 'Show Timing Info',
-		                            lambda *x: self.showTimingInfo())
-
-		menu.shitACtion = qth.makeAction(menu, 'app.windows()',
-		                   	         lambda *x: self.appx.windows())
-
-		menu.shitACtion = qth.makeAction(menu, 'app.orphans()',
-		                            lambda *x: self.appx.orphans())
 
 		menu.addSeparator()
 
@@ -379,7 +332,7 @@ class _DebugMenuActions(object):
 		qth.makeAction(subMenu, 'Show Message',
 	                   lambda *x: self.appx.show_info('hello'))
 		qth.makeAction(subMenu, 'Show Warning',
-	                   lambda *x: self.appx.show_warning('warny'))
+	                   lambda *x: self.appx.show_warning('Look behind you!', 'Warny'))
 
 		def showError(*x):
 			try:
@@ -495,10 +448,6 @@ class _DebugMenuActions(object):
 ##		w = qth.findByAddress(self.parent().parent())
 ##		if w:
 ##			print w, w.objectName()
-
-	def showTimingInfo(self):
-		import qshot._timing
-		qshot._timing.showTimingInfoDialog(self.parent)
 
 	def showPaletteEditor(self, *x):
 		import qshot.qt.style.config.gui as guiconfig3
