@@ -5,9 +5,6 @@ import warnings
 from warnings import warn
 ttm = time.time
 
-import qshot.loggers2 as _loggers
-_LOGNAME = _loggers.getLogName(__file__)
-_time_load = _loggers._time_load
 
 from qshot.qt import QtCore, QtGui, BlockAppSignals
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
@@ -25,6 +22,7 @@ import entity_page
 import entity_grid
 import page_layout
 
+_time_load = loggers._time_load
 
 class PanelManager(object):
 	"""
@@ -189,11 +187,11 @@ class PanelManager(object):
 
 
 class LazyWidget(QtGui.QWidget):
-	__log = _loggers.getLogger(_LOGNAME+'.LazyWidget')
+	_log = loggers.getLogger(loggers.EXTRA_LOGGERS_NAMES['build']+'.LazyWidget')
 
 	def __init__(self, parent, build_method):
 		super(LazyWidget, self).__init__(parent)
-		self.__log.debug('')
+		self._log.nag('')
 		self._built = False
 		self._build_method = build_method
 		self._JUNIOR_SOLAN_HACK = False
@@ -201,9 +199,9 @@ class LazyWidget(QtGui.QWidget):
 	def buildLazyWidget(self, load=False):
 		SPACE = 0
 		if not self._built:
-			self.__log.debug('Build lazy widget')
+			self._log.debug('Build lazy widget')
 			self.child_widget = self._build_method()
-			self.__log.debug('Finished build lazy widget')
+			self._log.debug('Finished build lazy widget')
 			self._built = True
 			layout = QtGui.QVBoxLayout(self)
 			self.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
@@ -219,9 +217,10 @@ class LazyWidget(QtGui.QWidget):
 
 
 class EntityPage_Gui(object):
-	__log = _loggers.getLogger(_LOGNAME+'.EntityPage_Gui')
+	_log = loggers.getLogger(loggers.EXTRA_LOGGERS_NAMES['build']+'.EntityPage_Gui')
 
 	def __init__(self, page, APPX, parentName2018):
+		self._log.debug('Init EntityPage_Gui')
 		self.page = page
 		self.parentName2018 = parentName2018
 		self.objectName2018 = QtGui.setObjectName2018(self, parentName2018 + '/PageGui-t60')
@@ -254,7 +253,7 @@ class EntityPage_Gui(object):
 	def _buildPageLayout(self):
 		"""Build a whole lot of subtabs and right sidebar stuff. This will all be
 		cleaned up and moved to the relevant entity classes and so on"""
-		self.__log.debug('')
+		self._log.debug('/START _buildPageLayout (%s)' % (self.parentName2018))
 		pageConfig = self.config_page
 		pg = page_layout.PageLayout(self.widget, self.app2018,
 		                            objectName2018 = self.objectName2018+'/pageLayout-7f2',
@@ -298,10 +297,10 @@ class EntityPage_Gui(object):
 				self.rightPane = self._buildRightPane()
 			else:
 				self.page_layout.mainSplitter_contentRight.hide()
+		self._log.debug('/END _buildPageLayout (%s)' % (self.parentName2018))
 
 	def __buildSidePanel(self):
 		# This method has moved further down. Keeping this for a short while for diffing
-		self.__log.debug('')
 		cls = self._get_module('entity_tabs').EntityTabWidget
 		panel = cls(self.widget, self.app2018,
 		            side = 'right',
@@ -330,12 +329,14 @@ class EntityPage_Gui(object):
 		panel.signal_subTabs_lazyWidgetBuilt.connect(
 	        lambda *x: self.page.subTabBuilt2018(*x))
 
+		self._log.debug('/END __buildSidePanel (%s)' % (self.parentName2018))
 		return panel
+
 
 	@qshot.catch_errors # window load will die if initial page fails
 	def buildGui(self, subtabNameHack=''):
 		tm = ttm()
-		self.__log.info('Build %sPage' % self.page_type)
+		self._log.info('/START buildGui (%s)' % (self.parentName2018))
 
 		self.mainLayout = qtw2.HBoxLayout(self.widget,
 		                                  objectName = self.objectName2018+'/mainLayout',
@@ -351,7 +352,6 @@ class EntityPage_Gui(object):
 		self.guiGrid.views.currentView.show()
 
 		self._built = True
-		self.__log.debug('parent views to layout')
 
 		# We're inserting the toolbar into the grid's mainLayout, so do that last
 		# FixMe: maybe we should do the toolbar WITH the grid?
@@ -372,9 +372,11 @@ class EntityPage_Gui(object):
 
 		self._afterBuild() # this must be last
 
-		self.__log.notice('Build %sPage done - %s sec' % (self.page_type, ttm()-tm))
-		_loggers.timing('Build', 'Built page %s' % self.page_type, tm)
+		self._log.notice('END Build %sPage done - %s sec' % (self.page_type, ttm()-tm))
+		loggers.timing('Build', 'Built page %s' % self.page_type, tm)
 
+		self._log.notice('Built %sPage in %s sec' % (self.page_type, ttm()-tm))
+		self._log.debug('/END Build %sPage' % self.page_type)
 
 	def _hide_stuff(self):
 		"""Hide sidebar, subtabs parent widgets when page doesnt have it"""
@@ -384,7 +386,7 @@ class EntityPage_Gui(object):
 			self.page_layout.centerSplitter_bottomContentWidget.hide()
 
 	def _buildRightPane(self):
-		self.__log.debug('')
+		self._log.debug('/START _buildRightPane (%s)' % (self.parentName2018))
 		cls = self._get_module('entity_tabs').EntityTabWidget
 		panel = cls(self.widget, self.app2018,
 		            side = 'right',
@@ -399,12 +401,13 @@ class EntityPage_Gui(object):
 
 		panel.signal_subTabs_lazyWidgetBuilt.connect(
 	        lambda *x: self.page.subTabBuilt2018(*x))
+		self._log.debug('/END _buildRightPane (%s)' % (self.parentName2018))
 		return panel
 
 	def _buildSubTabs(self):
-		self.__log.debug('')
 		if hasattr(self, 'HACKSHIT_EntityTab'):
 			# this page already is IN a subtab
+			self._log.nag('Dont build subtabs - this is already a subtab')
 			return
 
 		##def on_subtabs_tearoff(parentWidget):
@@ -418,6 +421,8 @@ class EntityPage_Gui(object):
 		parentWidget = self.page_layout.centerSplitter_bottomContentWidget
 
 		if self.config_page['has_subtabs']:# in ('Project', 'Asset', 'Shot'):
+			tm = ttm()
+			self._log.debug('/START _buildSubTabs (%s)' % (self.parentName2018))
 			SUBTAB_ARGS = {'projectname': self.projectname,
 				           'page_type':   self.page_type,
 				           'config_page': self.config_page,
@@ -444,12 +449,13 @@ class EntityPage_Gui(object):
 			subTabs.signal_subTabSelectionChanged.connect(
 			    self.page._onSubTabSelectionChanged)
 
-			_loggers.timing('Build SubTabs', '_buildSubTabs', tm)
+			loggers.timing('Build SubTabs', '_buildSubTabs', tm)
+			self._log.debug('/END _buildSubTabs')
 			return subTabs
 
 	def _build_sidebar(self):
 		"""Todo: Make this page and project dependent"""
-		self.__log.debug('')
+		self._log.debug('/START _build_sidebar (%s)' % (self.parentName2018))
 		module = self._get_module('sidebar')
 		if not module:
 			qshot.RAISE_HELL('could not find module for %s sidebar' % self.page_type)
@@ -480,15 +486,15 @@ class EntityPage_Gui(object):
 			qth.setValue(sidebar.SEARCH_FIELD_UGLY_HACK, saved_text, True)
 			sidebar.SEARCH_FIELD_UGLY_HACK.updateClearButton(saved_text)
 
-		if qshot.debug.PRINTING.build_main_gui:
-			print('BUILD SIDEBAR: %s sec # 83jhd' % round(ttm()-tm, 3))
+		self._log.info('Built sidebar in %s sec # 83jhd' % round(ttm()-tm, 3))
+		self._log.debug('/END _buildSubTabs (%s)' % (self.parentName2018))
 		return sidebar
 
 	def _build_details_tab(self):
-		self.__log.info('')
+		self._log.debug('_build_details_tab (%s)' % (self.parentName2018))
 
 		def lazy_build(_JUNIOR_SOLAN_HACK=False):
-			self.__log.debug('lazy build details tab')
+			self._log.debug('/START _build_details_tab > lazy_build (%s)' % (self.parentName2018))
 			tm = ttm()
 			module = self._get_module('details')
 			tab_details = module.DetailsTab(self.widget, self.app2018,
@@ -502,7 +508,7 @@ class EntityPage_Gui(object):
 				qshot.qgrid2.gridCombo.connectComboToGrid(self.guiGrid,
 				                                         tab_details.gui.gridCombo)
 
-			_loggers.timing('Build', 'details_tab', tm)
+			loggers.timing('Build', 'details_tab', tm)
 
 			from qshot.qt.delayedSignalProxy import SignalProxy
 			# 3i93jd QuickScrub
@@ -518,6 +524,7 @@ class EntityPage_Gui(object):
 			else:
 				tab_details.clear()
 
+			self._log.debug('/END _build_details_tab > lazy_build (%s)' % (self.parentName2018))
 			return tab_details
 
 		self.tab_details = LazyWidget(self.widget, lazy_build)
@@ -562,7 +569,7 @@ class EntityPage_Gui(object):
 			self.sub_tabs.clearTabs()
 
 	def _set_toolbar(self):#, width=None, height=None):
-		self.__log.debug('')
+		self._log.debug('/START _set_toolbar (%s)' % (self.parentName2018))
 		toolbar_module = self._get_module('toolbar')
 		if toolbar_module:
 			toolbar = toolbar_module.ToolBar(self.widget, self.app2018, self.page,
@@ -595,10 +602,11 @@ class EntityPage_Gui(object):
 		toolbar.signal_command2.connect( lambda x: self.page._command_delegator2(x))
 		toolbar.signal_showDialog.connect(lambda x: self.widget.signal_showDialog.emit(x))
 
+		self._log.debug('/END _set_toolbar (%s)' % (self.parentName2018))
 		return toolbar
 
 	def _pageGui_buildGrid(self, subtabNameHack=None):
-		self.__log.debug('Build grids (%s)' % self.parentName2018)
+		self._log.debug('/START _pageGui_buildGrid (%s)' % self.parentName2018)
 		module = self._get_module('grid', entity_grid)
 
 		args = dict(DADDY          = self,
@@ -619,13 +627,14 @@ class EntityPage_Gui(object):
 
 		self.guiGrid = module.PageGrid(**args)
 		self.gridLoader = self.guiGrid.LOADER
-		self.__log.nag('Building grids done (%s)' % self.parentName2018)
+		self._log.debug('/END _pageGui_buildGrid (%s)' % (self.parentName2018))
 
 	def _afterBuild(self):
 		#---------------------------------------------------------------------------
 		# Cheap hack: reset margins and then set them the way we want. It's too much
 		# hassle to dig through the code and find the exact places where the values
 		# *should* be set
+		self._log.debug('_afterBuild')
 		pg = self.page_layout
 		for name, widget in pg.__dict__.items():
 			if hasattr(widget, 'setContentsMargins'):
@@ -653,7 +662,7 @@ class EntityPage_Gui(object):
 		Disable the toolbar. Run a QTimer that re-enables it after 5 seconds,
 		just in case something goes south and the method that is supposed to
 		re-enable it is never called"""
-		self.__log.nag('')
+		self._log.nag('')
 		if busycursor:
 			self.widget.setCursor(Qt.BusyCursor)
 

@@ -19,8 +19,19 @@ logging.addLevelName(DEBUG2, "DEBUG2")
 
 _NULLHANDLER = logging.NullHandler
 FORMATTING_TEMPLATE = '%(levelname)5s %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s'# (%(levelname)s)
-EXTRA_LOGGERS = ('PREFS', 'NOTE', 'SIDEBAR', 'BUILD',
-                 'qgrid2', 'EXPLORER', 'EXPLORER_OLD')
+
+
+EXTRA_LOGGERS_NAMES = {
+    'prefs': 'qshot.PREFS',
+    'note': 'qshot.NOTE',
+    'sidebar': 'qshot.SIDEBAR',
+    'build': 'qshot.BUILD',
+    'load': 'qshot.LOAD',
+    'qgrid': 'qshot.qgrid2',
+    'explorer': 'qshot.EXPLORER',
+    'explorer_old': 'qshot.EXPLORER_OLD'
+}
+EXTRA_LOGGERS = [x.replace('qshot.', '') for x in EXTRA_LOGGERS_NAMES]
 
 class QshotLogger(logging.getLoggerClass()):
 	def __init__(self, name, level=logging.NOTSET):

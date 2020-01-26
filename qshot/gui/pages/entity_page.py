@@ -26,9 +26,9 @@ import _stuff as _stuff
 import entity_page_gui as entity_page_gui
 import entity_grid_save_refactor
 
-import qshot.loggers2 as _loggers
+import qshot.loggers2 as loggers
 import qshot._timing as _timing
-_LOGNAME = _loggers.getLogName(__file__)
+__name__ = loggers.getLogName(__file__)
 _time_load = _timing._time_load
 
 # todo:
@@ -36,8 +36,8 @@ _time_load = _timing._time_load
 # RENAME get_selected_entities
 # MOVE selectRows
 class LoadManager(object):
-	_log    = _loggers.getLogger(_LOGNAME+'.LoadManager')
-	_loadlog = _loggers.getLogger('qshot.LOADING.load')
+	_log    = loggers.getLogger(__name__+'.LoadManager')
+	_logload = loggers.getLogger(loggers.EXTRA_LOGGERS_NAMES['load']+'.LoadManager')
 	LOADS = {}
 
 	def __init__(self, page):
@@ -52,7 +52,7 @@ class LoadManager(object):
 
 	def gigaLoad(self, filters=None, clear=True, force=False, inject=None,
 	             caller='', injectRows2018=False, **swallow):
-		self._loadlog.debug("gigaLoad()")
+		self._logload.debug("gigaLoad()")
 		caller += 'gigaLoad > '
 		if swallow:
 			qshot.RAISE_HELL('swallow')
@@ -62,7 +62,7 @@ class LoadManager(object):
 		if self.pageConfig.page_type=='Note':
 			# hackbang, should happen in derrived class
 			if not filters:
-				self._loadlog.warn('LoadManager not getting Note filters')
+				self._logload.warn('LoadManager not getting Note filters')
 				filters = self.page.sidebar.getSidebarFilters('load')
 
 			import qshot.entities.note.page.note_page_scratch as note_page_scratch
@@ -87,7 +87,7 @@ class LoadManager(object):
 		h.setStyleSheet('')
 		if not self.pageConfig.is_subtab and hasattr(self.page.app18.window, 'statusbar_contents'):
 			self.page.app18.window.statusbar_contents.setStatusbarInfo(self.page, None)
-		self._loadlog.debug(self.__class__.__name__+".load() done")
+		self._logload.debug(self.__class__.__name__+".load() done")
 
 	def managerReload(self, caller='',
 	                  loadRowLimit = None,
@@ -117,7 +117,7 @@ class LoadManager(object):
 	def loadSubtabs(self, rows):
 		if self.page.sub_tabs:
 			if not rows:
-				self._loadlog.debug('call clear on subtabs')
+				self._logload.debug('call clear on subtabs')
 				self.page.sub_tabs.clearTabs()
 
 				if self.page.rightPane:
@@ -129,7 +129,7 @@ class LoadManager(object):
 				self.page.sub_tabs.loadVisibleTabs(rows)
 
 		if self.page.rightPane:
-			self._loadlog.nag('call load on rightPane')
+			self._logload.nag('call load on rightPane')
 			self.page.rightPane.loadVisibleTabs(rows)
 
 	def loadNotes(self, sourcedata):
@@ -179,8 +179,9 @@ _DEFAULT_CLASSES = {
 }
 
 class EntityPage(object):
-	_loadlog = _loggers.LOADLOG
-	_log = _loggers.getLogger(_LOGNAME+'.EntityPage')
+	_logbuild = loggers.getLogger(loggers.EXTRA_LOGGERS_NAMES['build']+'.EntityPage')
+	_logload = loggers.getLogger(loggers.EXTRA_LOGGERS_NAMES['load']+'.EntityPage')
+	_log = loggers.getLogger(__name__+'.EntityPage')
 
 	_loadManagerClass = LoadManager
 	_PAGES_BY_NAMES = {}
@@ -279,7 +280,7 @@ class EntityPage(object):
 		self._loadFromSubtabsKaboohm = False
 
 		self._internal['built'] = False
-		_loggers.timing('Built', 'Init page %s' % self.page_type, tm)
+		loggers.timing('Built', 'Init page %s' % self.page_type, tm)
 
 	def _setPageConfig(self, gridConfig, config_page, initialView, subTab, pageArguments):
 		self.config_page = PageConfig(owner = self,
@@ -404,7 +405,7 @@ class EntityPage(object):
 
 		# Receiving sourceData from Grid, which is just list, not queryresult.
 		# Need to use queryResult
-		self._loadlog.debug('')
+		self._logload.debug('')
 
 		self.loadManager.onControllerLoaded(sourceData)
 		if self.GUI.hasMainTabs():
@@ -449,7 +450,7 @@ class EntityPage(object):
 
 	def getPageFilters(self, caller='?'):
 		self._log.debug('')
-		self._loadlog.debug('EntityPage.getPageFilters')
+		self._logload.debug('EntityPage.getPageFilters')
 		caller += '/EntityPage.getPageFilters'
 		if self.sidebar:
 			return self.sidebar.getSidebarFilters(caller)
@@ -458,7 +459,7 @@ class EntityPage(object):
 
 	def hasFilters(self):
 		"""Returns True if either SideBar or ToolBar has filters"""
-		self._loadlog.debug('EntityPage.hasFilters')
+		self._logload.debug('EntityPage.hasFilters')
 		if self.sidebar:
 			return self.sidebar.getSidebarFilters('Page.hasFilters')
 		elif hasattr(self.toolBar, 'get_filters'):
@@ -536,7 +537,7 @@ class EntityPage(object):
 		Normally, this will activate the custom search functionality on the
 		sidebar, but if text is ``selectSequences``, we select the specified sequences in
 		the sidebar's seqlist instead."""
-		self._loadlog.debug(text)
+		self._logload.debug(text)
 		searchWidget = self.sidebar.customSearch
 		import qshot.gui.sidebar.sidebar as sb
 		isinstance(searchWidget, sb.CustomSearchWidget)
@@ -609,7 +610,7 @@ class EntityPage(object):
 		return result
 
 	def _on_sidebar_filters_changed(self, caller=''):
-		self._loadlog.debug("%s page _on_sidebar_filters_changed() - caller: %s" \
+		self._logload.debug("%s page _on_sidebar_filters_changed() - caller: %s" \
 		                    % (self.page_type, caller))
 		caller += '/_on_sidebar_filters_changed'
 
@@ -640,7 +641,7 @@ class EntityPage(object):
 
 		if ((not filters or self._emptyFilters(filters))
 		    and not self.config_page.get('show_all_when_no_filters')):
-			self._loadlog.debug('clear page')
+			self._logload.debug('clear page')
 			self.clear()
 		else:
 			self.app18.gui.setBusyCursor(3000)
@@ -780,7 +781,7 @@ class EntityPage(object):
 			tm = ttm()
 			self.buildPage(subtabNameHack=False)
 
-			_loggers.timing('Build', '%s %s' % (self.projectname,
+			loggers.timing('Build', '%s %s' % (self.projectname,
 			                                    self.config_page['page_type']), tm)
 
 		# ----------------------------------------------------------------------
@@ -799,7 +800,7 @@ class EntityPage(object):
 			initial_load_ok = False # breakpoint 2018-10-15
 
 		if initial_load_ok:
-			self._loadlog.debug('Do initial load')
+			self._logload.debug('Do initial load')
 			self.widget.setCursor(Qt.BusyCursor)
 			QtCore.QTimer.singleShot(5000, lambda: self.widget.setCursor(Qt.ArrowCursor))
 
@@ -834,9 +835,9 @@ class EntityPage(object):
 		"""Called by _after_page_selected() and by MainWindow._afterShow()"""
 		# FixMe 2019-11-06: auto_load and show_all_when_no_filters arguments are confusing. Which does what?
 		if self.config_page['auto_load']  == -1:
-			self._loadlog.debug('EntityPage._initialLoad - already loaded; abort')
+			self._logload.debug('EntityPage._initialLoad - already loaded; abort')
 		else:
-			self._loadlog.debug('EntityPage._initialLoad')
+			self._logload.debug('EntityPage._initialLoad')
 			if force or self.config_page['auto_load']:
 				self.loadManager.gigaLoad(None, caller='_initialLoad>')
 				self.config_page['auto_load'] = -1
@@ -1236,7 +1237,7 @@ class PageConfig(sdict):
 	_defaultValues = {
 	    'sidebar_width': 280,
 	}
-	#_log = _loggers.getLogger(_LOGNAME+'.PageConfig')
+	#_log = loggers.getLogger(__name__+'.PageConfig')
 
 	def __init__(self, owner, config_page_passed, subTab,
 		         gridConfig, config_global, config_overrides, pageArguments=None):
