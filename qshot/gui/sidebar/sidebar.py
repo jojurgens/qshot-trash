@@ -160,6 +160,7 @@ class SideBarGui(_SideBarGui_base):
 		if self.clearButton.isVisible():
 			self.clearButton.hide()
 			QtGui.QApplication.processEvents()
+		self.DADDY._emit_filters_changed()
 
 	def refreshClearButtons(self): # used by task_sidebar
 		"""Show clear button in accordion header if box has any active filters."""
@@ -458,7 +459,7 @@ class SideBar(object):
 	def __signals(self): pass
 
 	def _emit_filters_changed(self, *x): # used by task_sidebar
-		self._log.debug('Sidebar._emit_filters_changed()')
+		self._log.info('Sidebar._emit_filters_changed()')
 		self.sidebar_filters_changed.emit()
 		self.gui.refreshClearButtons()
 
@@ -483,7 +484,7 @@ class SideBar(object):
 
 	def _onSidebarTextSearch(self):
 		self._log.debug('')
-		filters = self.getSidebarFilters('_build_sidebar')
+		filters = self.getSidebarFilters('_onSidebarTextSearch')
 		filters.pop('uid', None)
 		if filters == {'custom_search_filter': False, c.sidebar_textSearch: u''}:
 			self.clear()
