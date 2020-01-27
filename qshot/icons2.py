@@ -1,17 +1,19 @@
-import time
-import os as _os
-tm = time.time()
+import time as _time
+import os as _os, sys as _sys
+tm = _time.time()
 from qshot.lib.dicts import sdict as _sdict
 from qshot.lib.qpath import Path
 _QSHOT_ROOT = Path(__file__).up(2)
 
-
 try:
-	import qshot_deploy
-	_ROOT = qshot_deploy.ICONS + '/'
+	import qshot_deploy as _qshot_deploy
 except:
-	qshot_deploy = None
-	_ROOT = r'C:/qvisten_pipeline/qshot/qshot2/icons/'
+	opd = _os.path.dirname
+	_sys.path.insert(0, opd(opd(opd(__file__)))) # sys.path hack allowed
+	import qshot_deploy as _qshot_deploy
+	_sys.path.pop(0) # sys.path hack allowed
+
+_ROOT = _qshot_deploy.ICONS_DIR + '/'
 
 
 class Icon(Path):
