@@ -171,7 +171,7 @@ assets of the same type at the same time.
 		kwargs = self._beforeSave()
 		if not kwargs['type']:
 			self.showError('Error', 'Type not set')
-			self.restore()
+			self._restoreAfterSave()
 			return
 
 		thumbnail = kwargs.pop('thumbnail')
@@ -182,12 +182,14 @@ assets of the same type at the same time.
 		if len(existing)==1: # [x['code'] for x in existing]
 			self.showError('Duplicate name error', "An asset named '%s' already exists"\
 			                % existing[0].code)
+			self._restoreAfterSave()
 			return False
 		elif existing:
 			err1 = ', '.join(["'%s'"%e.code for e in existing[:-1]])
 			self.showError('Duplicate name error',
 			                "Assets named %s and '%s' already exist"\
 			                % (err1, existing[-1].code))
+			self._restoreAfterSave()
 			return
 
 		entities = []
@@ -224,6 +226,9 @@ assets of the same type at the same time.
 		self.gui.f_path_ref.setText('')
 		self.gui.f_thumbnail.setImage(self._thumbnailPlaceHolder)
 		self.something_dropped = False
+
+	def restore(self):
+		self
 
 	def test(self):
 		from random import randint
