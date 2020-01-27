@@ -23,11 +23,7 @@ SYNCPOINT_GROUP = 'qube_cache-1.1'
 
 if __name__=='__main__':
 	import _qube_bootstrap
-	#from qshot.lib.support import ErrorLogger
-	#rb = qshot.core.ErrorLogger.rollbar
-	#import qshot.programs.qube.util as qutil
-	#qutil._date_argparse()
-	#_qube_bootstrap.qshot_bootstrap()
+	_qube_bootstrap.qshot_bootstrap()
 	UPDATED_AFTER = _qube_bootstrap.fuck_this_shit(SYNCPOINT_GROUP, DRY_RUN)
 
 import _qb as qb
