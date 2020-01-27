@@ -460,10 +460,14 @@ class EntityPage(object):
 	def hasFilters(self):
 		"""Returns True if either SideBar or ToolBar has filters"""
 		self._logload.debug('EntityPage.hasFilters')
-		if self.sidebar:
-			return self.sidebar.getSidebarFilters('Page.hasFilters')
-		elif hasattr(self.toolBar, 'get_filters'):
-			return self.toolBar.get_filters('Page.hasFilters')
+		#if self.sidebar:
+		#	filters = self.sidebar.getSidebarFilters('Page.hasFilters')
+		#elif hasattr(self.toolBar, 'get_filters'):
+		#	filters = self.toolBar.get_filters('Page.hasFilters')
+		#if filters==123:
+		#	pass
+		filters = self.getPageFilters('Page.hasFilters')
+		return filters != {}
 
 	def clear(self):
 		'''Tells the ViewManager to clear all views belonging to page'''
@@ -639,7 +643,7 @@ class EntityPage(object):
 		if self.notePanel():
 			self.loadManager.loadNotes('NO_NOTES_CLEAR_PANEL') # breakpoint 2018-03-09
 
-		if ((not filters or self._emptyFilters(filters))
+		if ((not filters or not self._emptyFilters(filters))
 		    and not self.config_page.get('show_all_when_no_filters')):
 			self._logload.debug('clear page')
 			self.clear()

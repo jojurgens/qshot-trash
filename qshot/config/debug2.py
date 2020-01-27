@@ -11,7 +11,6 @@ class PRINTING:
 	qgrid_data_inited_rows = enabled
 	settings_save = enabled
 
-	build_main_gui = enabled
 	truthy_query = enabled
 	do_custom_search = enabled
 	sb_getQubeFilters = enabled

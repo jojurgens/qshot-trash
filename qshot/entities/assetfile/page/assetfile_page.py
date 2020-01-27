@@ -57,7 +57,7 @@ class Page(entity_page.EntityPage):
 
 	def _initialLoad(self, **swallow):
 		"""Called by _after_page_selected() and by MainWindow._afterShow()"""
-		self._loadlog.debug('EntityPage._initialLoad')
+		self._logload.debug('EntityPage._initialLoad')
 		self._on_sidebar_filters_changed('_initialLoad')
 		self._internal['initialLoadDone'] = True
 
@@ -70,7 +70,7 @@ class Page(entity_page.EntityPage):
 
 	def _getGalleryPageFilters(self, caller='?'):
 		self._log.debug('')
-		self._loadlog.debug('AssetFilePage._getGalleryPageFilters')
+		self._logload.debug('AssetFilePage._getGalleryPageFilters')
 		caller += '/AssetFilePage._getGalleryPageFilters'
 		# The main Gallery page has filters in the sidebar, while the ToolBar
 		# only has the entity_type combo. When used in subtabs, on the other

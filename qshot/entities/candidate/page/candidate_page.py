@@ -28,7 +28,7 @@ class TestPanel(QtGui.QWidget):
 			palette = self.content.palette()
 			palette.setBrush(QtGui.QPalette.Base, QtGui.QBrush(QtGui.QColor('white')))
 			self.content.setPalette(palette)
-			self.content.setUrl(QtCore.QUrl('https://www.boring3d.com/daily_archive.htm'))
+			self.content.setUrl(QtCore.QUrl('https://www.boring3d.com/daily_archive.htm')) # PySide2 fail
 			lay.addWidget(self.content)
 			self._built = True
 		super(TestPanel, self).showEvent(event)

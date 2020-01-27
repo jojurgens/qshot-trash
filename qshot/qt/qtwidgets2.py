@@ -52,7 +52,10 @@ All widgets allow passing (most) setters as keyword arguments. Instead of...
                         clicked = mycallback)
 """
 import qshot
+import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
+if qshot.qt.QT_VERSION=='PySide2':
+	import PySide2
 _FUNKY_PARENTING = True
 _PRINTING = False
 

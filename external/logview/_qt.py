@@ -1,7 +1,7 @@
 from qshot.qt import QtCore, QtGui, Qt, QT_VERSION
 
-if QT_VERSION=='PySide2':
-	raise Exception('PySide2 not supported')
+##if QT_VERSION=='PySide2':
+##	raise Exception('PySide2 not supported')
 ###hack to make pyqode work
 ##import os
 ##if QT_VERSION=='PySide2':

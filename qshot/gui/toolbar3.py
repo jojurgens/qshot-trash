@@ -254,7 +254,7 @@ class ToolBar(QtGui.QToolBar):
 						menuButt.setActive(True)
 
 	def gridSelectionChanged(self, sourceRows):
-		pass
+		self
 
 	def gridLoaded(self, sourceRows):
 		pass
