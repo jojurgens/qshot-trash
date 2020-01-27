@@ -130,6 +130,13 @@ class PanelManager(object):
 		return widget
 	sideBar = property(_sideBar)
 
+	def _sideBarWidget(self):
+		widget = self._sideBar().sideBarWidget
+		import qshot.gui.sidebar.sidebar as mod
+		isinstance(widget, mod.SideBarGui)
+		return widget
+	sideBarWidget = property(_sideBarWidget)
+
 	def _bottomPane(self):
 		widget = self._mainPage().GUI.sub_tabs
 		import qshot.gui.pages.tabs.tabwidget as mod
@@ -170,18 +177,23 @@ class PanelManager(object):
 		return self._centerTabWidget() is not None
 
 	def highlight(self, what, color):
-		if what == 'mainGrid':
-			self.goToMainTab()
-		elif what.startswith('details'):
-			self.goToDetailsTab()
-
-		widget = getattr(self, what)
-		if 'PageGrid' in str(widget):
-			widget = widget.view3()
-		elif what=='detailsForm':
-			widget = getattr(widget.gui, 'mainFrame_left', None)
-		elif not isinstance(widget, QtGui.QWidget):
-			widget = widget.widget
+		if isinstance(what, str):
+			if what == 'mainGrid':
+				self.goToMainTab()
+			elif what.startswith('details'):
+				self.goToDetailsTab()
+		if isinstance(what, QtGui.QWidget):
+			widget = what
+		else:
+			widget = getattr(self, what)
+			if 'PageGrid' in str(widget):
+				widget = widget.view3()
+			elif what=='detailsForm':
+				widget = getattr(widget.gui, 'mainFrame_left', None)
+			elif what=='sideBar':
+				widget = self.sideBarWidget
+			elif not isinstance(widget, QtGui.QWidget):
+				widget = widget.widget
 		widget.setStyleSheet("background-color: %s" % color)
 		widget.repaint()
 		QtCore.QTimer.singleShot(1000, lambda: widget.setStyleSheet(''))
@@ -671,45 +683,54 @@ class EntityPage_Gui(object):
 
 	# moved in 2.7 - not sure about 3.0
 	def _ensureNotepanelVisible(self):
-		if (self.sidebar_right_tabwidget\
-		   and 'qshot.entities.note' not in str(self.sidebar_right_tabwidget.currentWidget()))\
-		   or (not self.note_widget \
-			   or self.note_widget.width() < 50):
-			# Ensure that panel is showing
-			splitter = self.note_widget.parent().parent().parent().parent().parent()
+		rightPane = self.rightPane
+		notePanel = rightPane.tabs.get('NotePanelXYZ')
+		if rightPane.width() < 100:
+			splitter = self.page_layout.mainSplitter
 			sizes = splitter.sizes()
 			splitter.setSizes([sizes[0]-300, 300])
-			self.sidebar_right_tabwidget.setCurrentWidget(self.note_widget)
-			self.noteApp.set_context(self.selectedEntities()[0])
 
-	def _paneContainers(self):#, sideBarX=False, detailsX=False, editPaneX=False, subTabsX=False):
+		# This doesn't work properly - wau too much hassle with SplitTabWidget]
+		if notePanel is None:
+			# this sucks - what if panel's been moved?
+			rightPane.setCurrentIndex(0)
+		else:
+			rightPane.setCurrentWidget(notePanel)
+
+	def _paneContainer(self, sideBarX=False, detailsX=False, editPaneX=False,
+	                   subTabsX=False, all=False):
 		lay = self.page_layout
-		return {'sideBarX': lay.sidebarParent,
-		        'detailsX': None,
-		        'editPaneX': lay.mainSplitter_contentRight,
-		        'subTabsX': lay.centerSplitter_bottomContentWidget}
+		containers = {
+		    'sideBarX': lay.sidebarParent,
+		    'detailsX': self.panels.get('entityMainForm'),
+		    'editPaneX': lay.mainSplitter_contentRight,
+		    'subTabsX': lay.centerSplitter_bottomContentWidget
+		}
+		if all:
+			return containers
+		else:
+			if sideBarX:   return containers['sideBarX']
+			if detailsX:   return containers['detailsX']
+			if editPaneX:  return containers['editPaneX']
+			if subTabsX:   return containers['subTabsX']
+		raise qshot.ArgumentError('Nothing specified in call to _paneContainer()')
 
-	def _paneContainer(self, sideBarX=False, detailsX=False, editPaneX=False, subTabsX=False):
-		containers = self._paneContainers()
-		if sideBarX:   return containers['sideBarX']
-		if detailsX:   return containers['detailsX']
-		if editPaneX: return containers['editPaneX']
-		if subTabsX:   return containers['subTabsX']
-
-	def hidePane(self, sideBarX=False, detailsX=False, editPaneX=False, subTabsX=False):
+	def hidePane(self, sideBarX=False, editPaneX=False, subTabsX=False):
 		args = locals().copy(); del(args['self'])
 		if sideBarX:
 			self._paneContainer(sideBarX=True).hide()
-		if detailsX:
-			self._paneContainer(detailsX=True).hide()
 		if editPaneX:
 			self._paneContainer(editPaneX=True).hide()
 		if subTabsX:
 			self._paneContainer(subTabsX=True).hide()
 
 	def showPane(self, sideBarX=False, detailsX=False, editPaneX=False, subTabsX=False):
-		args = locals().copy(); del(args['self'])
-		self._paneContainer(**args).show()
+		args = locals().copy(); del(args['self'], args['detailsX'])
+		if detailsX:
+			tabw = self._centerTabWidget()
+			tabw.setCurrentIndex(1)
+		else:
+			self._paneContainer(**args).show()
 
 	def paneVisible(self, sideBarX=False, detailsX=False, editPaneX=False, subTabsX=False):
 		args = locals().copy(); del(args['self'])
@@ -727,7 +748,7 @@ class EntityPage_Gui(object):
 		if subTabsX:
 			return self.sub_tabs is not None
 
-	def togglePane(self, sideBarX=False, detailsX=False,
+	def togglePane(self, sideBarX=False,
 	               editPaneX=False, subTabsX=False):
 		args = locals().copy(); del(args['self'])
 		if self.hasPane(**args):
@@ -745,8 +766,8 @@ class EntityPage_Gui(object):
 		elif self.hasPane(editPaneX=True) and self.paneVisible(editPaneX=True):
 			hide = True
 
-		for name, widget in self._paneContainers().items():
-			if not widget:
+		for name, widget in self._paneContainer(all=True).items():
+			if name=='detailsX' or not widget:
 				continue
 			if hide and (sideBarX and name=='sideBarX'):
 				widget.hide()
@@ -878,105 +899,152 @@ class PageDebugMenu(QtGui.QMenu):
 		return qicons.Icon(qicons.ICONS, 'silly/%s.png' % name)
 
 	def showEvent(self, event):
-		page, ic = self.page, self._icon
-		isinstance(page.GUI, EntityPage_Gui)
-		hasDetails = self.page.PANELS.hasDetails()
-
 		self.clear()
-		if hasattr(self.page, '_NAME'):
-			qth.makeAction(self, self.page._NAME)
-		else:
-			qth.makeAction(self, str(self.page.__class__))
-		self.addSeparator()
-		if hasattr(page.GUI, 'hasPane'):
-			if page.GUI.hasPane(sideBarX=True):
-				qth.makeAction(self, 'Toggle SideBar',
-					           lambda: page.GUI.togglePane(sideBarX=True),
-				               ic('animal cachorro dog dogs icon'))
+		page, ic = self.page, self._icon
+		gui = page.GUI
+		isinstance(gui, EntityPage_Gui)
+		panels = self.page.PANELS
+		hasDetails = panels.hasDetails()
 
-				qth.makeAction(self, 'Toggle Header',
-					           lambda: self.toggleHeader(),
-				               ic('animal cachorro dog dogs icon'))
 
-				qth.makeAction(self, 'Toggle Right Pane',
-					           lambda: page.GUI.togglePane(editPaneX=True),
-				               ic('animal coelho icon rabbit rabbits'))
-
-				qth.makeAction(self, 'Toggle Bottom Pane',
-					           lambda: page.GUI.togglePane(subTabsX=True),
-				               ic('animal cow cows icon milk vaca'))
-
-				qth.makeAction(self, 'Toggle All Panes',
-					           lambda: page.GUI.toggleAllPanes(),
-				               ic('animal duck ducks icon pato'))
+		qth.makeAction(self, self.page.objectName(), enabled=False)
 		self.addSeparator()
 
+		if hasattr(gui, 'hasPane'):
+			qth.makeAction(self, 'Toggle Header',
+		                   lambda: self.toggleHeader(),
+		                   ic('animal cachorro dog dogs icon'))
+
+			qth.makeAction(self, 'Toggle SideBar',
+		                   lambda: gui.togglePane(sideBarX=True),
+		                   ic('animal cachorro dog dogs icon'),
+			               enabled=gui.hasPane(sideBarX=True))
+
+			qth.makeAction(self, 'Toggle Right Pane',
+		                   lambda: gui.togglePane(editPaneX=True),
+		                   ic('animal coelho icon rabbit rabbits'),
+		                   enabled=gui.hasPane(editPaneX=True))
+
+			qth.makeAction(self, 'Toggle Bottom Pane',
+		                   lambda: gui.togglePane(subTabsX=True),
+		                   ic('animal cow cows icon milk vaca'),
+		                   enabled=gui.hasPane(subTabsX=True))
+
+			qth.makeAction(self, 'Toggle All Panes',
+		                   lambda: gui.toggleAllPanes(),
+		                   ic('animal duck ducks icon pato'))
+		self.addSeparator()
+
+		qth.makeAction(self, 'Select MainTab',
+	                   lambda: panels.goToMainTab(),
+		               enabled=hasDetails)
+
+		qth.makeAction(self, 'Select DetailsTab',
+		               lambda: panels.goToDetailsTab(),
+		               enabled=hasDetails)
+
+		qth.makeAction(self, 'Reveal Right Pane',
+		               lambda: gui.revealRightPane(),
+		               enabled=gui.hasPane(editPaneX=True))
+
+		qth.makeAction(self, 'Reveal Right Pane',
+		               lambda: gui.collapseRightPane(),
+		               enabled=gui.hasPane(editPaneX=True))
+
+		qth.makeAction(self, 'Reveal Notes',
+		               lambda: gui._ensureNotepanelVisible(),
+		               enabled=gui.hasPane(editPaneX=True))
+		self.addSeparator()
+
+
+		self._addHighlightActions(hasDetails, ic)
+		self.addSeparator()
+
+		self._addToolActions(ic, page)
+
+		super(PageDebugMenu, self).showEvent(event)
+
+	def _addHighlightActions(self, hasDetails, ic):
+		qth.makeAction(self, 'HIGHLIGHT WIDGETS:', enabled=False)
 		qth.makeAction(self, 'centerTabWidget',
-                       lambda: self.highlightWidget('centerTabWidget', 'yellow'),
-                       ic('if_073-nauseated-face-1_3099479'),
-		               enabled = hasDetails)
+	               lambda: self.highlightWidget('centerTabWidget', 'yellow'),
+	               ic('if_073-nauseated-face-1_3099479'),
+	                   enabled = hasDetails)
 
 		qth.makeAction(self, 'mainPage',
-                       lambda: self.highlightWidget('mainPage', 'brown'),
-                       ic('if_Smile_SH_131553'))
+	               lambda: self.highlightWidget('mainPage', 'brown'),
+	               ic('if_Smile_SH_131553'))
 
 		qth.makeAction(self, 'mainGrid',
-                       lambda: self.highlightWidget('mainGrid', 'blue'),
-                       ic('christmas deco'))
+	               lambda: self.highlightWidget('mainGrid', 'blue'),
+	               ic('christmas deco'))
 		self.addSeparator()
 
 		qth.makeAction(self, 'sidebar',
-                       lambda: self.highlightWidget('sideBar', 'maroon'),
-                       ic('if_090-ghost_3099462'))
+	               lambda: self.highlightWidget('sideBar', 'maroon'),
+	               ic('if_090-ghost_3099462'))
 
 		qth.makeAction(self, 'bottomPane',
-                       lambda: self.highlightWidget('bottomPane', 'pink'),
-                       ic('if_Pumpkin_205622'))
+	               lambda: self.highlightWidget('bottomPane', 'pink'),
+	               ic('if_Pumpkin_205622'))
 
 		qth.makeAction(self, 'rightPane',
-                       lambda: self.highlightWidget('rightPane', 'orange'),
-                       ic('if_212-Santa-Claus-1_3099535'))
+	               lambda: self.highlightWidget('rightPane', 'orange'),
+	               ic('if_212-Santa-Claus-1_3099535'))
 		self.addSeparator()
 
 		qth.makeAction(self, 'detailsTab',
-                       lambda: self.highlightWidget('detailsTab', 'green'),
-                       ic('christmas clot'),
-		               enabled = hasDetails)
+	               lambda: self.highlightWidget('detailsTab', 'green'),
+	               ic('christmas clot'),
+	                   enabled = hasDetails)
 
 		qth.makeAction(self, 'detailsPage',
-                       lambda: self.highlightWidget('detailsPage', 'red'),
-                       ic('christmas deco'),
-		               enabled = hasDetails)
+	               lambda: self.highlightWidget('detailsPage', 'red'),
+	               ic('christmas deco'),
+	                   enabled = hasDetails)
 
 		qth.makeAction(self, 'detailsGrid',
-                       lambda: self.highlightWidget('detailsGrid', 'orange'),
-                       ic('if_079-clown-face_3099473'),
-		               enabled = hasDetails)
+	               lambda: self.highlightWidget('detailsGrid', 'orange'),
+	               ic('if_079-clown-face_3099473'),
+	                   enabled = hasDetails)
 
 		qth.makeAction(self, 'detailsForm',
-                       lambda: self.highlightWidget('detailsForm', 'fuchsia'),
-                       ic('if_090-ghost_3099462'),
-		               enabled = hasDetails)
+	               lambda: self.highlightWidget('detailsForm', 'fuchsia'),
+	               ic('if_090-ghost_3099462'),
+	                   enabled = hasDetails)
 
-		self.addSeparator()
+		pageLayout = self.page.GUI.page_layout
+		qth.makeAction(self, 'PAGE LAYOUT:', enabled=False)
+		qth.makeAction(self, 'mainSplitter',
+	               lambda: self.highlightWidget(pageLayout.mainSplitter, 'maroon'))
+		qth.makeAction(self, 'centerSplitter',
+	               lambda: self.highlightWidget(pageLayout.centerSplitter, 'green'))
+		qth.makeAction(self, 'centerSplitter_topContentWidget',
+	               lambda: self.highlightWidget(pageLayout.centerSplitter_topContentWidget, 'pink'))
+		qth.makeAction(self, 'centerSplitter_bottomContentWidget',
+	               lambda: self.highlightWidget(pageLayout.centerSplitter_bottomContentWidget, 'yellow'))
+		qth.makeAction(self, 'mainSplitter_contentLeft',
+	               lambda: self.highlightWidget(pageLayout.mainSplitter_contentLeft, 'brown'))
+		qth.makeAction(self, 'mainSplitter_contentRight',
+	               lambda: self.highlightWidget(pageLayout.mainSplitter_contentRight, 'red'))
 
+	def _addToolActions(self, ic, page):
+		qth.makeAction(self, 'TOOLS:', enabled=False)
 		qth.makeAction(self, 'Adjust Gui',
-	                   lambda *x: self.adjustGui(page),
-		               ic('animal ape apes icon macaco monkey monkeys'))
+	               lambda *x: self.adjustGui(page),
+	                   ic('animal ape apes icon macaco monkey monkeys'))
 
 		qth.makeAction(self, 'Show Log Window',
-	                lambda: self.page.app18.execute_command(c.CMD_SHOW_LOGWINDOW),
-	                qshot.VENDOR_DIR+ '/logview/ui/atagar.com__section_devLog.png')
+	            lambda: self.page.app18.execute_command(c.CMD_SHOW_LOGWINDOW),
+	            qshot.VENDOR_DIR+ '/logview/ui/atagar.com__section_devLog.png')
 
 		qth.makeAction(self, 'Wing Debug',
-		               lambda: self.page.app18.debug.wing_debug(),
-		               r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png")
+	                   lambda: self.page.app18.debug.wing_debug(),
+	                   r"C:\qvisten_pipeline\qshot\qshot\apps\qtray\icons\wingIDE.png")
 
 		qth.makeAction(self, 'Reload Code',
-		               lambda: self.page.app18.debug.reload_scripts(),
-		               qicons.actions.refresh)
-
-		super(PageDebugMenu, self).showEvent(event)
+	                   lambda: self.page.app18.debug.reload_scripts(),
+	                   qicons.actions.refresh)
 
 	def adjustGui(self, page):
 		import qshot.scratch
