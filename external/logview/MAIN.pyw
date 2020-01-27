@@ -1,8 +1,8 @@
 import os, sys, time
 import logging
 
-from qshot.qt import QtGui, QtGui
-from logview3 import * # linux fail (pyw)
+import logview3
+from qshot.qt import QtGui, QtGui, QtCore
 
 # PySide2 support not implemented yet
 ##os.environ['FORCE_PYQT4'] = 'PyQt4'
@@ -43,7 +43,7 @@ if __name__=='__main__':
 	qshot.loggers2.QSHOT_LOGGER.level = 0
 
 	qapp = QtGui.QApplication([])
-	window = MainWindow()
+	window = logview3.MainWindow()
 	window.resize(900, 600)
 	if QtGui.DARKSCHEME:
 		##if SHOTGUN_STYLE:
