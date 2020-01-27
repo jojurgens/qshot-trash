@@ -62,9 +62,12 @@ class Page(entity_page.EntityPage):
 	def _afterBuild(self):
 		self._initialLoad(force=True)
 
-	def reloadGridFromPage(self, caller='', *x, **xx):
-		filters = {'qube_only': self.toolBar._qubeOnly.isChecked()}
-		self.loadManager.gigaLoad(filters=filters)
+##	def reloadGridFromPage(self, caller='', *x, **xx):
+##		#if self.toolBar._qubeOnly.isChecked():
+##		#	filters = [['tagstr', 'is_not', '']]#: self.toolBar._qubeOnly.isChecked()}
+##		#else:
+##		#	filters = []
+##		self.loadManager.gigaLoad(filters=filters)
 
 
 

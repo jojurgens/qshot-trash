@@ -11,7 +11,7 @@ if __name__=='__main__':
 	_init.init(print_=True, called_from=__file__)
 
 	import qshot.programs.qube._qube_bootstrap as _qube_bootstrap
-	_qube_bootstrap.qshot_bootstrap()
+	#_qube_bootstrap.qshot_bootstrap()
 	UPDATED_AFTER = _qube_bootstrap.fuck_this_shit(SYNCPOINT_GROUP, False)
 
 from qshot import Path

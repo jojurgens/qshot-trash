@@ -25,9 +25,9 @@ if __name__=='__main__':
 	import _qube_bootstrap
 	#from qshot.lib.support import ErrorLogger
 	#rb = qshot.core.ErrorLogger.rollbar
-	import qshot.programs.qube.util as qutil
-	qutil._date_argparse()
-	_qube_bootstrap.qshot_bootstrap()
+	#import qshot.programs.qube.util as qutil
+	#qutil._date_argparse()
+	#_qube_bootstrap.qshot_bootstrap()
 	UPDATED_AFTER = _qube_bootstrap.fuck_this_shit(SYNCPOINT_GROUP, DRY_RUN)
 
 import _qb as qb
@@ -35,6 +35,7 @@ import qube_db as qdb
 import qshot
 from qshot import Path
 import qshot.sql.helpers as sqh
+import qshot.programs.qube.util as qutil
 import qube_db as qdb
 import arnold_info as arnie
 
@@ -66,6 +67,10 @@ def cache_job(qube_jobs, count_offset=0, total_count=0, print_all=True):
 		##	# Print every now and then
 		##	print('\n%i/%i - %i/%s' % (i+1,len(qube_jobs), qjob['id'],qjob['name']))
 		# Sync cachedjob data to qubejob
+		if qjob['id'] not in cached_jobs:
+			# wtf 2020-01-27
+			print('%i not found in cached jobs' % qjob['id'])
+			continue
 		cached_job = cached_jobs[qjob['id']] # failed 2019-01-07
 		if print_all:
 			print('%i of %i: %s / %s'
@@ -87,6 +92,7 @@ def _insert_new_jobs_in_cache(qube_jobs, cached_jobs):
 	for qjob in qube_jobs:
 		# Insert records in cache table for any new jobs that haven't previously been cached
 		if qjob['id'] not in cached_jobs:
+			qjob['name'] = qjob['name'].replace('\'', r"\'")
 			statement = ("INSERT INTO `renderjob`"
 		                 " (`id`, `name`, `user`, `groups`, `dirty`, `complete`)"
 		                 " VALUES ({id},'{name}','{user}','{groups}', 1, 0)").format(**qjob)
