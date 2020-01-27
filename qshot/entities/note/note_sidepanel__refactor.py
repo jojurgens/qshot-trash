@@ -166,18 +166,14 @@ class NewNoteLineEdit(QtGui.QLineEdit):
 			self.log.debug(text)
 			text = text.replace('\n', ' ').replace('\t', ' ').replace('  ', ' ')
 
-			textCursor = self.textCursor()
-			textCursor_position = textCursor.position()
-
+			cursor_position = self.cursorPosition()
 			if text.startswith(' '):
-				if textCursor_position==1:
-					textCursor_position = 0
+				if cursor_position==1:
+					cursor_position = 0
 				text = text[1:]
 
-			self.gui.f_subject.setText(text)
-
-			textCursor.setPosition(textCursor_position)#, QtGui.QTextCursor.KeepAnchor)
-			self.gui.f_subject.setTextCursor(textCursor)
+			self.setText(text)
+			self.setCursorPosition(cursor_position)#, QtGui.Qcursor.KeepAnchor)
 			return
 
 	def _checkTextLength(self, text):
