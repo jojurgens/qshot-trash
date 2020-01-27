@@ -274,8 +274,10 @@ class Application(object):
 
 	def execute_command(self, operation, args=None):
 		from qshot import constants as c
-		import qload.constants as qload_const
-
+		try:
+			import qload.constants as qload_const
+		except:
+			qload_const = None
 		if not isinstance(operation, basestring):
 			raise TypeError('operation')
 		# Very hacky way of extracting debug info from window/pages
@@ -327,7 +329,7 @@ class Application(object):
 		elif hasattr(self.debug, operation):
 			method = getattr(self.debug, operation)
 			method()
-		elif operation.replace('integrator_','') in dir(qload_const.HOOKS):
+		elif qload_const and operation.replace('integrator_','') in dir(qload_const.HOOKS):
 			self._execute_qload_command(operation, args)
 		else:
 			raise RuntimeError("Unknown operation: '%s'" % operation)
