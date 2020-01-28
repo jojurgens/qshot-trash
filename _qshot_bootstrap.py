@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime
 
-__version__ = '3.0-beta53b'
+__version__ = '3.0-beta53d'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
 
@@ -116,19 +116,19 @@ def set_sys_path():
 
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
 DEV = False
-if USERNAME=='jo':
-	# Just enable various debug functionality, not features
-	if 'qshot_deploy' in __file__:
-		try:
-			sys.path.append(r'C:\qvisten_pipeline\qshot_deploy')
-			import qshot_deploy
-			if qshot_deploy.QSHOT3_MASTER not in __file__:
-				DEV = True
-		except:
-			pass
-		sys.path.pop(-1)
-	elif 'qshot-dev' in __file__ or os.name=='posix':
-		DEV = True
+##if USERNAME=='jo':
+##	# Just enable various debug functionality, not features
+##	if 'qshot_deploy' in __file__:
+##		try:
+##			sys.path.append(r'C:\qvisten_pipeline\qshot_deploy')
+##			import qshot_deploy
+##			if qshot_deploy.QSHOT3_MASTER not in __file__:
+##				DEV = True
+##		except:
+##			pass
+##		sys.path.pop(-1)
+##	elif 'qshot-dev' in __file__ or os.name=='posix':
+##		DEV = True
 
 EXECUTABLE = 'python'
 if '2.7' in sys.version:

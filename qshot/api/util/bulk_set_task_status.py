@@ -3,7 +3,6 @@ Quick and dirty hack to create *all* non-existent tasks on given project/entity 
 """
 import sys
 sys.path.append(r'c:\qvisten_pipeline\qshot-dev')
-from qshot.api.find import find
 from qshot.api.task import create_task
 from qshot.config.tasks import get_steps
 from qshot.sql.model import Task,TABLES, or_

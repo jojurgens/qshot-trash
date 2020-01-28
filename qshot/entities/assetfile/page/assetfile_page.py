@@ -64,9 +64,9 @@ class Page(entity_page.EntityPage):
 	def _on_sidebar_filters_changed(self, caller=''):
 		if self.sidebar and not self.sidebar.sideBarWidget.isEnabled():
 			return
-		entities = self._loadGalleryPage(self._parentEntities,
-		                                 clear = True,
-		                                 caller = caller)
+		self._loadGalleryPage(self._parentEntities,
+							  clear = True,
+							  caller = caller)
 
 	def _getGalleryPageFilters(self, caller='?'):
 		self._log.debug('')

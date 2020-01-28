@@ -88,7 +88,7 @@ def __cleanup_assetpaths2(projectname, assets=None, commit=True, events=True):
 	##if assets:
 	##	assets = api.resolve_entities2(assets)
 	##else:
-	assets = api.find('Asset', projectname=projectname)
+	assets = api._fnd('Asset', projectname=projectname)
 	ass_by_code = assets.to_dict2()
 	MISS = []
 	PATHS = []
@@ -144,7 +144,7 @@ def cleanup_assetpaths__overwrite(projectname, assets=None, assetnames=None, com
 	if assetnames:
 		filters['code'] = assetnames
 
-	assets = api.find('Asset', **filters)
+	assets = api._fnd('Asset', **filters)
 	ass_by_code = assets.to_dict2()
 	MISS = []
 	PATHS = []
@@ -216,9 +216,8 @@ def deprecate_path_meta():
 			print(update)
 
 
-##if __name__=='__main__':
-##	deprecate_path_meta()
-##	#for prj in ('knerten5','knutsen2', 'sabeltann', 'reven', 'kutoppen2'):
-##	#	print(prj)
-##	#	cleanup_assetpaths__overwrite(prj)
-##	#	#
+if __name__=='__main__':
+	#deprecate_path_meta()
+	for prj in ('knutsen2', 'sabeltann', 'reven', 'kutoppen2'):
+		print(prj)
+		cleanup_assetpaths__overwrite(prj)

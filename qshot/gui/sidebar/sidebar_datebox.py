@@ -295,8 +295,8 @@ class ShotVersionDateBox(VersionDateBox):
 			    'operator': 'all'
 			}
 
-		from qshot.api.find import find
-		versions = find('Version', conditions=conditions, map_entity=False,
+		from qshot.api.find import _fnd
+		versions = _fnd('Version', conditions=conditions, map_entity=False,
 		                columns=['code','id','shotname','shot_id','newest','oldest'],
 		                query_name='q::ShotVersionDateBox')
 

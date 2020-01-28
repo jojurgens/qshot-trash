@@ -142,7 +142,7 @@ if __name__=='__main__':
 		raw_input('Error: Call script with python import_bid_csv.py <projectname> <csv_path>')
 		sys.exit(1)
 	if not os.path.exists(csv_path):
-		raw_input('cannot api.find file %s' % csv_path)
+		raw_input('cannot find file %s' % csv_path)
 
 	from qshot import Path
 	logfile = Path(csv_path.lower().replace('.csv','.LOG')).append_date(now=True)

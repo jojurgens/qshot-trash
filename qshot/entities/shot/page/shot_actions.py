@@ -155,8 +155,8 @@ def split_shot(parent, shot):
 	import qshot.ui.shot_split_ui
 	new_shotname = ''
 	if shot['code'].endswith('.0'):
-		from qshot.api.find import find
-		dot_5 = find('Shot', code=shot['code'][:-1]+'5',
+		from qshot.api.find import _fnd
+		dot_5 = _fnd('Shot', code=shot['code'][:-1]+'5',
 		             project_id=shot['project_id'])
 		if not dot_5['records']:
 			new_shotname = shot['code'][:-1] + '5'

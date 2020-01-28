@@ -473,18 +473,18 @@ class QLaunch(_base):
 		self.setFocus()
 		QtGui.QApplication.processEvents()
 
-		##try:
-		##	import datetime as dt
-		##	from qshot.apps.qtray import __version__
-		##	screenGrab = QtGui.QPixmap.grabWindow(QtGui.QApplication.desktop().winId(),
-		##		                                  desktopWidth-400, desktopHeight-150,
-		##		                                  400, 200)
-		##	screenGrab.save(
-		##		r'S:\pipeline\qscripts\deploy\old\qlaunch\qtray-%s__%s_%s.png' \
-		##		% (__version__, os.getenv('COMPUTERNAME', 'klklkl'),
-		##		   dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')))
-		##except:
-		##	pass
+		try:
+			import datetime as dt
+			from qshot.apps.qtray import __version__
+			screenGrab = QtGui.QPixmap.grabWindow(QtGui.QApplication.desktop().winId(),
+				                                  desktopWidth-400, desktopHeight-150,
+				                                  400, 200)
+			screenGrab.save(
+				r'S:\pipeline\qscripts\deploy\old\qlaunch\qtray-%s__%s_%s.png' \
+				% (__version__, os.getenv('COMPUTERNAME', 'klklkl'),
+				   dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')))
+		except:
+			pass
 
 		# Alternative approach:
 		# Position widget right above icon. Actually, we don't want that.

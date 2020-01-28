@@ -54,9 +54,9 @@ def go_baby(projectname):
 		sourcefiles = [t['thumbnail_path'] % 320 for t in shot_thumbnails]
 
 		print 'SEQ %s - %s shots > %s' % (seq.code, len(sourcefiles), filmstrip_path)
-		strip = qshot.thumbnail.filmstrip_montage(None, 320, 180, sourcefiles, filmstrip_path % 320)
+		strip = qshot.thumbnail.filmstrip_montage(None, 320, 180, sourcefiles[:50], filmstrip_path % 320)
 
-		seq_thumbnail['filmstrip_frames'] = len(sourcefiles)
+		seq_thumbnail['filmstrip_frames'] = len(sourcefiles[:50])
 		seq_thumbnail['filmstrip_gapsize'] = None
 		seq_thumbnail['filmstrip_path'] = filmstrip_path
 		seq_thumbnail.pop('filmstrip', None)
@@ -70,5 +70,5 @@ def go_baby(projectname):
 
 
 if __name__=='__main__':
-	go_baby('sabeltann')
+	go_baby('knutsen2')
 	print 'Done'
