@@ -81,7 +81,13 @@ class PathStr(_base):
 	bs_smart    = None
 
 	def __new__(class_, *args, **kwargs):
-		backslash = kwargs.pop("backslash", None)
+		if len(args)>1 and args[-1] in (True, False):
+			if 'backslash' in kwargs:
+				raise qshot.ArgumentError('backslash sucks')
+			args = list(args)
+			backslash = args.pop(-1)
+		else:
+			backslash = kwargs.pop("backslash", None)
 		initial_args = args
 
 		# If no args, return an empty PathStr(), NOT PathStr('.')

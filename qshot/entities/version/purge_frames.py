@@ -149,7 +149,7 @@ def purge_version(action, entity):
 
 	files = sourcedir.files()
 	if not ASS and not files:
-		if destdir.files():
+		if destdir.exists() and destdir.files():
 			register_already_purged_version(version, qshot_version, dest, sourcedir, destdir)
 			return
 		return 'Source folder is empty: '+sourcedir
