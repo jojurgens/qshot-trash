@@ -167,7 +167,7 @@ def purge_version(action, entity):
 
 	# --------------------------------------------------------------------------
 	# DO IT!
-	command = ('robocopy /MOVE "{sourcedir}" "{destdir}" /E /R:0 /NP'.format(**locals()))
+	command = ('C:/Windows/System32/Robocopy.exe /MOVE "{sourcedir}" "{destdir}" /E /R:0 /NP'.format(**locals()))
 	print(command)
 	go = os.system(command)
 	go = 1
