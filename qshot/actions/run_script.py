@@ -42,6 +42,15 @@ def tripletex_sync(projectname):
 	LOG.info(command)
 	_run(command, start=True)
 
+def omniplan_dump(entity_type, projectname):
+	command = os.path.normpath(
+		('{python} {qshot_root}/apps/export_data/export_tasks/export_tasks.py'
+		 ' omniplan {entity_type} {projectname} S:/schedule/qshot_dump')\
+		.format(python=qshot._PYTHON, qshot_root=qshot.ROOT, **locals()))
+	print(command)
+	LOG.info(command)
+	_run(command, start=True)
+
 def knutsen_to_google(*x):
 	# C:/qvisten_pipeline/qshit-dev/qshot/apps/export_tasks/export_gspread.py
 	path = os.path.normpath('%s/apps/export_tasks/export_gspread.py' % qshot.ROOT)
@@ -114,9 +123,9 @@ def _run(command, start=False):
 		# Open in command prompt. How do we do this on Linux?
 		command = 'START '+command
 	process = subprocess.Popen(command,
-                           shell = start,
-                           #stdin=subprocess.PIPE,
-                           #stdout=subprocess.PIPE,
-                           #stderr=subprocess.STDOUT,
-                           creationflags=0x08000000)
+							   shell = start,
+							   #stdin=subprocess.PIPE,
+							   #stdout=subprocess.PIPE,
+							   #stderr=subprocess.STDOUT,
+							   creationflags=0x08000000)
 	return process

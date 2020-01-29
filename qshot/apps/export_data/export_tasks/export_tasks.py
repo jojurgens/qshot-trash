@@ -323,14 +323,22 @@ for w in (writers.ExcelWriter, writers.TableWriter, writers.CsvWriter, writers.O
 
 
 if __name__=="__main__":
-	dump = TaskExporter('Asset', 'kutoppen2')
+	save_format, entity_type, projectname, targetdir = sys.argv[1:]
+	dump = TaskExporter(entity_type, projectname)
+	if save_format=='all':
+		writer_methods = [getattr(dump, name)
+						  for name in TaskExporter._writer_classes.keys()
+						  if name!='table']
+	else:
+		writer_methods = getattr(dump, save_format),
 
-	for writerfunc in (dump.omniplan, dump.csv, dump.table, dump.excel):
+	for writerfunc in writer_methods:
 		print('\n\n{0}\n{1}\n{0}'.format('*'*300, writerfunc.__name__))
 		writer = writerfunc()
 		writer.print_()
 		print('')
 		if writer is not dump.table:
 			writer.print_table()
-		fp = writer.save(append_date=True)
+		fp = writer.save(targetdir)
 		print(fp)
+	os.startfile(targetdir)
