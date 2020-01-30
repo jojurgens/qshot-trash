@@ -355,6 +355,9 @@ class ProjectCache(object):
 			return cls.projects_by_id[id]
 
 		elif code:
+			if not isinstance(code, basestring):
+				# Lets' just assume this is a record or entity
+				code = code['code']
 			if code in (CONFIG.default_projects['qvisten_assets']['code'],
 			            CONFIG.default_projects['qvisten_characters']['code']):
 				return CONFIG.default_projects[code]
