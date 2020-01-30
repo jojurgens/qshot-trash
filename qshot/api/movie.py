@@ -1,22 +1,17 @@
+from __future__ import print_function as _print_function
 __all__ = ['create_or_update', 'find_outdated_movies', 'scan_movies', 'set_movie_info']
 
 import os,sys,time
 import datetime as dt
 NOW = dt.datetime.now()
+
 import qshot
 from qshot import Path
-from qshot.sql.model import Shot, Movie, Sequence, Version, or_
-from qshot.programs.dragon.paths import get_paths
+from qshot.sql.model import Shot, Movie, Version
 import qshot.projectpaths.resolve_path2 as res
 
-if qshot.debug.API_REORGANIZE:
-	from .. import db
-	from .. import _base
-	from .. find import find, find_one
-else:
-	import db
-	import _all as api
-	from _all import find, find_one
+import db
+import _all as api
 
 def _set_values(record, data):
 	changes = {}
@@ -30,7 +25,7 @@ def _set_values(record, data):
 		elif old_value != value:
 			setattr(record, column, value)
 			changes[column] = (old_value, value)
-	#print 'SET VALUES', changes != {}, data['file_exists']
+	#print('SET VALUES', changes != {}, data['file_exists'])
 	return changes != {}
 
 def create_or_update(entity, step='', moviefile='', is_master=False, commit=True):
@@ -59,7 +54,7 @@ def create_or_update(entity, step='', moviefile='', is_master=False, commit=True
 		              path_base = moviefile,
 		              project_id = entity.project_id,
 		              projectname = entity.projectname)
-		print 'CREATE MOVIE ENTRY', movie
+		print('CREATE MOVIE ENTRY %s' % movie)
 		movie.add_to_session()
 		movie.NEW = True
 		updated = True
@@ -87,7 +82,7 @@ def create_or_update(entity, step='', moviefile='', is_master=False, commit=True
 	if updated:
 		# Copy thumbnail from matching version
 		_set_thumbnail(entity, step, movie)
-		print '   Updated or created database record for %s' % moviefile.stem
+		print('   Updated or created database record for %s' % moviefile.stem)
 
 	if commit:
 		movie.commit()
@@ -138,13 +133,13 @@ def scan_movies(projectname, steps, master_only=None, print_=None):
 	master_only = master_only or projectname != 'knutsen'
 	# todo: join along path; shot.movies
 	if print_:
-		print 'Fetching %s shots from database' % projectname
-	seqs = find('Sequence', [['status','is_not','omt'],
-	                         ['projectname','is',projectname]])
+		print('Fetching %s shots from database' % projectname)
+	seqs = api._fnd('Sequence', [['status','is_not','omt'],
+								 ['projectname','is',projectname]])
 	if not seqs:
 		return
 	# hack until we have join along path
-	project = find_one('Project', code=projectname)
+	project = api.find_one('Project', code=projectname)
 	shots = seqs.fetch_shots()
 	versions = shots.fetch_versions()
 	movies = shots.fetch_movies()
@@ -159,7 +154,7 @@ def scan_movies(projectname, steps, master_only=None, print_=None):
 	for seq in seqs:
 		_scan_moviedir(seq, steps, master_only, NOT_MASTER, MOVIES, result['orphans']) # separate _scan_moviedir merge down to 2.6
 	if print_:
-		print 'Found %i movies in %s sec' % (len(MOVIES), round(time.time()-tm, 3))
+		print('Found %i movies in %s sec' % (len(MOVIES), round(time.time()-tm, 3)))
 
 	# --------------------------------------------------------------------------
 	# got all new movies, now update or create database records
@@ -179,7 +174,7 @@ def scan_movies(projectname, steps, master_only=None, print_=None):
 	previous_commit = 0
 	for i, (shot, step, mov, is_master) in enumerate(MOVIES):
 		shot = db_shots[shot.id] # todo: Avoid having to fetch ALL shot records etc -
-		print 'Check %i of %i movies: %s' % (i+1, len(MOVIES), mov)
+		print('Check %i of %i movies: %s' % (i+1, len(MOVIES), mov))
 		movie, updated = create_or_update(shot, step, mov, is_master, commit=False)
 		if movie.NEW:
 			result['new'].append(movie)
@@ -193,13 +188,13 @@ def scan_movies(projectname, steps, master_only=None, print_=None):
 			previous_commit = len(result['new'])
 
 	if print_:
-		print 'Updated movies in %s sec' % round(time.time()-tm, 3)
+		print('Updated movies in %s sec' % round(time.time()-tm, 3))
 		tm = time.time()
 	Shot.commit()
 	if print_:
-		print 'Comitted movies in %s sec' % round(time.time()-tm, 3)
-		print 'Finished whole thing in %s sec' % round(time.time()-TM, 3)
-		print
+		print('Comitted movies in %s sec' % round(time.time()-tm, 3))
+		print('Finished whole thing in %s sec' % round(time.time()-TM, 3))
+		print('')
 
 	return result
 
@@ -215,7 +210,7 @@ def _scan_moviedir(seq, steps, master_only, NOT_MASTER, MOVIES, ORPHANS):
 	if not seqmov_dir.exists():
 		return
 
-	for step in steps: # step = 'anim'
+	for step in steps:
 		# Special hack to deal w Carl's silly naming
 		stepdir = seqmov_dir / step
 		if not stepdir.exists():
@@ -231,7 +226,7 @@ def _scan_moviedir(seq, steps, master_only, NOT_MASTER, MOVIES, ORPHANS):
 			try:
 				shotname = res._resolve_shotname(mov)
 			except:
-				print 'ERROR resolving shotname', mov
+				print('ERROR resolving shotname: %s' % mov)
 				continue
 			shot = seqshots.get(shotname)
 			if shot:
@@ -261,12 +256,12 @@ def set_movie_info(movies, clear=False, commit=100):
 			movie.info_date = None
 
 		info = video.MediaInfo(movie['path_base'])
-		print 'MediaInfo %i of %i: %s' % (i+1, len(movies), movie.path_base)
+		print('MediaInfo %i of %i: %s' % (i+1, len(movies), movie.path_base))
 
 		if (info['duration'],info['width']) == ('?','?'):
 			errors.append(movie)
 			movie.status = 'rej'
-			print 'CORRUPT MOVIE: %s (%i)' % (movie.code, movie.id)
+			print('CORRUPT MOVIE: %s (%i)' % (movie.code, movie.id))
 			continue
 
 		movie._info = unicode(info._info)
@@ -323,11 +318,11 @@ def _sync_movies_versions(projectname, step=qshot._NO_VALUE):
 	# movies to either denoise or cleanup, since we dont know if it's based
 	# on the denoise, cleanup or comp version
 	tm = time.time()
-	versions = find('Version', projectname=projectname, step=step).execute()
-	print 'Found %i versions in %i sec' % (len(versions), round(time.time()-tm, 3))
+	versions = api._fnd('Version', projectname=projectname, step=step).execute()
+	print('Found %i versions in %i sec' % (len(versions), round(time.time()-tm, 3)))
 	tm = time.time()
-	movies   = find('Movie',   projectname=projectname, step=movie_step)
-	print 'Found %i movies in %i sec' % (len(versions), round(time.time()-tm, 3))
+	movies   = api._fnd('Movie',   projectname=projectname, step=movie_step)
+	print('Found %i movies in %i sec' % (len(versions), round(time.time()-tm, 3)))
 
 	moviedict = dict((x['code'], x) for x in movies)
 	versiondict = dict((x['code'], x) for x in versions)
@@ -361,7 +356,7 @@ def _sync_movies_versions(projectname, step=qshot._NO_VALUE):
 			updates_movie.append({'id': mov['id'],
 			                      'version_id': ver['id']})
 		if ver['movie_path'] != mov['path_base']:
-			print ver, mov
+			print('%s %s' % (ver, mov))
 			updates_version.append({'id': ver['id'],
 			                        'movie_path': mov['path_base']})
 
@@ -383,7 +378,7 @@ def _sync_movies_versions(projectname, step=qshot._NO_VALUE):
 
 def _copy_info_lalala():
 	updates = []
-	movies = find('Movie')#, seqname='q002.0', projectname='solan2')
+	movies = api._fnd('Movie')#, seqname='q002.0', projectname='solan2')
 	for mm in movies:
 		info = mm.info
 		if info:
