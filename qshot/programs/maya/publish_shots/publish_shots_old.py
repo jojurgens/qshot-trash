@@ -11,7 +11,7 @@ This system is currently separate from ``qpublish`` and does not use ``Pyblish``
 This will be changed in Qshot 3.0.
 """
 __all__  = ['CachedShots', 'Cutlist_to_Qshot', 'MayaPublish', 'get_db_project',
-            'getLogName', 'mayaPublish', 'seq_from_path',
+            'get_logname', 'mayaPublish', 'seq_from_path',
             'validateShotNames', 'validateUniqueNames', 'publishCommand']
 
 import os, sys, imp
@@ -28,6 +28,8 @@ if 'maya' not in sys.executable.lower():
 import datetime as dt
 from pprint import pformat
 from socket import gethostname
+import qshot._config as CONFIG
+from qshot._config import FEATURE, COMMERCIAL
 
 _FORCE_CACHE_INDEX = None # for debugging - always use the same cache
 
@@ -47,10 +49,10 @@ import qshot.projectpaths.resolve_path as resolve_path
 from qshot.projectpaths.resolve_path import ResolvePathError
 from qshot.sql.model import Project, Sequence, Scene, Shot
 
-import qshot.loggers2
-from qshot.loggers2 import getLogName, getLogger
-_LOGNAME = getLogName(__file__)
-LOG = getLogger(_LOGNAME)
+import qshot.loggers
+from qshot.loggers import get_logname, register_logger
+_LOGNAME = get_logname(__file__)
+LOG = register_logger(_LOGNAME)
 import logging
 logging.getLogger('').level = 10 # hahaha
 
@@ -58,7 +60,7 @@ EXCLUDE = []
 
 
 class CachedShots(object):
-	_log = getLogger(_LOGNAME+'.CachedShots')
+	_log = register_logger(_LOGNAME+'.CachedShots')
 
 	def __init__(self, seqName):
 		self._log.debug(str(seqName))
@@ -157,7 +159,7 @@ class MayaPublish(object):
 	submitting directly from Maya to the database, in case MySQLdb doesnt work
 	inside Maya (which 	may not be a problem, but it used to back in the day).
 	"""
-	_log = getLogger(_LOGNAME+'.MayaPublish')
+	_log = register_logger(_LOGNAME+'.MayaPublish')
 
 	def __init__(self,
 	             seqName='',
@@ -379,7 +381,7 @@ class MayaPublish(object):
 		#s['aspectRatio'] = cam.horizontalFilmAperture.get()
 		s['published']     = dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
 		s['svnRevision']  = scene.get_svn_revision()
-		s['qshotVersion'] = qshot.__version__
+		s['qshotVersion'] = qshot.__detailed_version__
 
 		cam = s['currentCamera']
 		if cam not in (None, 'None'):
@@ -480,14 +482,14 @@ def validateShotNames(shotNames):
 			if ask == 'Cancel':
 				raise Exception('Wrong shot names')
 
-##	def qshot_message(self):
+##	def qshot_cockSuck(self):
 ##		p.confirmDialog(t='Go team, go',
 ##		                b='Yes Sir',
 ##		                m=("The shotlist will now be synced with qShot. "
 ##		                   "A command window will pop up. If it says 'Published shotlist' "
 ##		                   "at the end, just close it and keep on truckin'. "
 ##		                   "If it closes before that 'Publish failed' or tries to excuse itself with some bizarre "
-##		                   "Python error message, run screaming up the stairs and tell Jo."))
+##		                   "Python error message, run screaming down the stairs and tell Jo."))
 
 
 
@@ -545,7 +547,7 @@ def _maya_cache_to_cutlist(cachefile):
 
 
 class Cutlist_to_Qshot(object):
-	_log = getLogger(_LOGNAME+'.Cutlist_to_Qshot')
+	_log = register_logger(_LOGNAME+'.Cutlist_to_Qshot')
 
 	def __init__(self, project, sequence, cutlist, commit=False):
 		self._log.info('')
@@ -567,8 +569,7 @@ class Cutlist_to_Qshot(object):
 		'''Find entities matching filters.
 		If any matching record is retired, unretire it.'''
 		self._log.debug('')
-		query = table.query(include_retired=True,
-		                    precommit=qshot._NOCOMMIT, **kwargs).filter(*filters)
+		query = table.query_include_retired(precommit=False, **kwargs).filter(*filters)
 		result = query.all()
 		return result
 
@@ -780,7 +781,7 @@ def get_db_project(project):
 ##		raise Exception('No scene loaded, or current scene not saved')
 ##
 ##	path = Path(str(path).replace('\\','/'))
-##	if path.lower().startswith(drives.feature.lower()):
+##	if path.lower().startswith(FEATURE.lower()):
 ##		splat = path.splitall()
 ##		entity = _ContextEntity(entity_type = 'Project',
 ##		                       code = splat[1],
@@ -792,7 +793,7 @@ def showError(title, message, exception=None):
 	QtGui.QMessageBox.critical(getWindowParent(), title, message,
 	                           QtGui.QMessageBox.Ok)
 	if exception:
-		raise qshot.exc.HandledError(repr(exception))
+		raise qshot.HandledError(repr(exception))
 
 def resolve_projectname(path, error_handling='strict'):
 	path = Path(str(path).replace('\\','/'))
@@ -828,6 +829,34 @@ def seq_from_path(path=''):
 		showError('Path error', "Current file is not saved in a folder named 'anim' or 'light'.",
 		          ResolvePathError)
 
+
+##def batch_publish():
+##	def cachefile(seqname):
+##		files = Path(r"N:/knutsen/footage/%s/.config"%seqname).files('*.py')
+##		assert files == sorted(files)
+##		return files[-1]
+##
+##	# 'q001.0', 'q002.5',
+##	for seq in ('q005.0',):# 'q007.0', 'q010.0', 'q006.0', 'q015.5', 'q016.0', 'q016.5','q086.0'):
+##		cache = cachefile(seq)
+##		cutlist = _maya_cache_to_cutlist(cache)
+##		print '\n'.join(['%s - %s'%(cut.code, cut.sceneName) for cut in cutlist])
+##		cutlist2qshot = Cutlist_to_Qshot('knutsen', seq, cutlist, commit=True)
+##
+##		#for seq in ('q007.0', 'q010.0'):
+##		shots = cutlist2qshot.shots
+##		for name, (cut, shot) in shots.items():
+##			start, end = shot.cut_in, shot.cut_out
+##			seq = shot.seqname
+##			code = shot.code
+##			print
+##			for i in range(shot.edit_in, shot.edit_out+1):
+##				path = Path(r"N:\knutsen\editorial\animatic\{seq}\{seq}_{i:04d}.jpg".format(**locals()))
+##				dest = Path(r"N:\knutsen\footage\{seq}\shots\{code}\output_anim\v000\{code}_animatic.{i:05d}.jpg".format(**locals()))
+##				print name, path.exists(), path
+##				print name, dest, '\n'
+##				path.copy(dest)
+
 def mayaPublish():
 	"""
 	Helper function that handles the whole publishing process.
@@ -862,7 +891,7 @@ def mayaPublish():
 			except Exception as err:
 				# maybe failed because of disconnected db connection. Do it command line
 				pyfile = __file__.replace('.pyc','.py')
-				cmd = (qshot._PYTHON + r' "{pyfile}" {project} {seqName} "{cachefile}"'\
+				cmd = (qshot.PYTHON + r' "{pyfile}" {project} {seqName} "{cachefile}"'\
 				       .format(**locals()))
 
 				bat = Path().tempfile(suffix='.bat').write(cmd)
@@ -872,7 +901,7 @@ def mayaPublish():
 
 				bat.startfile()
 				import qscripts
-				qscripts.REPORTER.report_exception()
+				qscripts.REPORTER.report_eception()
 	else:
 		print 'Publish cancelled by user'
 
@@ -881,8 +910,8 @@ def mayaPublish():
 def publishCommand(): # not in use
 	"""
 	Use this when calling mayaPublish from Maya guis. Shows a confirmDialog first,
-	and sets the waitCursor
-	"""
+	and sets the waitCursor"""
+	from qshot.lib.error_reporting import CatchErrorContext
 	LOG.debug('publishCommand')
 	confirm = p.confirmDialog(m='Are you sure you want to publish?',
                               button=['Ok','Cancel'],
@@ -891,13 +920,31 @@ def publishCommand(): # not in use
                               dismissString="Cancel")
 	if confirm == 'Ok':
 		p.waitCursor(state=True)
-		# Rollbar is broken in Maya
-		##with CatchErrorContext(dialog=True):
-		##	mayaPublish()
-		mayaPublish()
+		with CatchErrorContext(dialog=True):
+			mayaPublish()
 	p.waitCursor(state=False)
 
 
 if __name__=='__main__':
-	project, seqname, cachefile = sys.argv[1:]
-	cutlist = _maya_cache_to_cutlist(cachefile)
+	from qshot.lib.error_handling import ERROR
+	DEBUG = False
+	if DEBUG:
+		project, seqname = 'knutsen', 'q002.5'
+		cachefile = r"N:\knutsen\footage\q002.5\.config\maya_shotlist_2014-03-28_02.54.23.py"
+		#cutlist = _maya_cache_to_cutlist(cachefile)
+		#cutlist2qshot = Cutlist_to_Qshot('knutsen', 'q002.5', cutlist, commit=True)
+	else:
+		project, seqname, cachefile = sys.argv[1:]
+
+	print project, seqname, cachefile
+	try:
+		print 1
+		cutlist = _maya_cache_to_cutlist(cachefile)
+		print 2
+		cutlist2qshot = Cutlist_to_Qshot(project, seqname, cutlist, commit=True)
+	except Exception as err:
+		ERROR(err, 'warn', mail=True, title='PublishShots error', message='%s, %s\n%s' % (project, seqname, cachefile))
+		print '\n', '#'*80, '\n\nERROR\n'
+		raw_input('An error has ocurred.\nqShot has not been updated.\n'
+		          'Please tell Jo immediately.\n'
+		          'You can close this window now.\n\n')
