@@ -20,16 +20,16 @@ import sys as _sys
 from _qshot_bootstrap import (__version__, __doc_version__,
                               __detailed_version__, __deploy__, deploy_config,
                               USERNAME, HOSTNAME, EXECUTABLE, DEV, __id__,  __id2__,
-                              QT_VERSION, ROOT, PACKAGE_ROOT, VENDOR_DIR,
-                              LOCATION as _LOCATION)
+                              QT_VERSION, ROOT, PACKAGE_ROOT, VENDOR_DIR, ROOT_PACKAGE,
+                              LOCATION as _LOCATION)  
 
 from sql.database import DatabaseConfig
 database_config = DatabaseConfig()
 
-from qshot.lib.qpath import Path, PathStr, Path1, Path2
-import qshot.startup as _startup
-from qshot.startup import LoggedInUser, get_environment
-from qshot.core.support import (wing, refresh, rollbar, report_message, report_exception,
+from .lib.qpath import Path, PathStr, Path1, Path2
+import startup as _startup
+from startup import LoggedInUser, get_environment
+from .core.support import (wing, refresh, rollbar, report_message, report_exception,
                                 STORAGE, storage, PRINT, _entity_hash, _NO_VALUE, NULL)
 
 _startup.startup()
@@ -52,16 +52,15 @@ _SYLVIAS_HACK = False
 _REAL_BID = False
 
 
-import qshot.lib.helpers as helpers
+from .lib import helpers as helpers
 from qshot.lib.dicts import sdict, odict
 
-import qshot.core as core
-import qshot.config.debug2 as debug
-import qshot.config.beta as beta
-import qshot.core.exceptions as exc
-from  qshot.core.exceptions import ArgumentError
-from qshot.core import (connect_to_app2, connect_app2018, RAISE_HELL, catch_errors,
-                        swallow)
+from . import core
+from .config import debug2 as debug
+from .config import beta 
+from .core import exceptions as exc
+from .core.exceptions import ArgumentError
+from .core import (connect_to_app2, connect_app2018, RAISE_HELL, catch_errors, swallow)
 
 #-------------------------------------------------------------------------------
 def __SCRIPT_PATHS(): pass
@@ -123,7 +122,7 @@ def moviedrop(startfile=True):
 	else:
 		export_movie_gui.main()
 
-import qshot.loggers2 as loggers
+from . import loggers2 as loggers
 class Command(object):
 	__log = loggers.getLogger('qshot.Command')
 	#command_run = QtCore.Signal(str, object)
