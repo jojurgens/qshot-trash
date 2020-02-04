@@ -41,10 +41,14 @@ class ErrorLogger(object):
 			token = _ROLLBAR_ACCESS_TOKEN['qscripts']
 		else:
 			token = _ROLLBAR_ACCESS_TOKEN['qshot']
-
-		import rollbar
-		rollbar.init(token, self.environment)
-		self.rollbar = rollbar
+		try:
+			import rollbar
+			rollbar.init(token, self.environment)
+			self.rollbar = rollbar
+		except ImportError as err:
+			print(repr(err))
+			print('Rollbar unavailable')
+			self.rollbar = False
 
 	def attach_rollbar(self, swallow_stdout=False):
 		"""
@@ -88,12 +92,17 @@ class ErrorLogger(object):
 		"""
 		if not self.rollbar:
 			self._connect()
-		if print_:
+		if self.rollbar is False:
+			tb = simple_traceback(tb=None)
+			print('Rollbar Exception:\n%s' % '\n'.join(sys.path))
+			return
+		if print_ or self.rollbar is False:
 			print('{0}\nROLLBAR EXCEPTION\n{1}\n{0}'.format('-'*100, exc_info))
-		payload_data = payload_data or get_payload_data()
-		result = self.rollbar.report_exc_info(exc_info, request, extra_data,
-		                                      payload_data, level)
-		return result
+		if self.rollbar :
+			payload_data = payload_data or get_payload_data()
+			result = self.rollbar.report_exc_info(exc_info, request, extra_data,
+												  payload_data, level)
+			return result
 
 
 	def report_message(self, message, level='info', extra_data=None,
@@ -112,6 +121,9 @@ class ErrorLogger(object):
            logger = ErrorLogger('Test')
            logger.report_message('Hey there, Boogie Bear', level='info')
         """
+		if self.rollbar is False:
+			print(message)
+			return
 		payload_data = get_payload_data(payload_data)
 		if not self.rollbar:
 			self._connect()
