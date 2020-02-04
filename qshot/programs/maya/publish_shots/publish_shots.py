@@ -14,6 +14,7 @@ from __future__ import print_function as _print_function
 
 import os, sys, imp
 MAYA = 'maya' in sys.executable.lower()
+QSHOT3 = True
 
 import datetime as dt
 import logging
@@ -172,12 +173,15 @@ class _Cut(sdict):
 
 class _PlaceHolder(sdict):
 	def __repr__(self):
-		return "_PlaceHolder('%s', %s, %s)" % (self.shotName, self.cut_in, self.cut_out)
+		if self.entity_type=='Shot':
+			return "_PlaceHolder('Shot', '%s', %s, %s)" % (self.code, self.cut_in, self.cut_out)
+		else:
+			return "_PlaceHolder('%s', '%s')" % (self.entity_type, self.code)
 
 
 class QshotShotList(object):
 	_log = logging.getLogger(__name__+'.QshotShotList')
-	create_missing = False
+
 	def __init__(self, project, sequence, mayashots):
 		self.missing = {
 		    'sequence': None,
@@ -186,14 +190,17 @@ class QshotShotList(object):
 		}
 		self.project  = self._get_db_project(project)
 		self.sequence = self._get_db_sequence(self.project, sequence)
-		self.scenes   = self._get_db_scenes(self.project, self.sequence, mayashots)
+		self.scene   = self._get_db_scenes(self.project, self.sequence, mayashots)
 		self.shots    = self._get_db_shots(self.project, self.sequence, mayashots)
 
 	def find(self, table, *filters, **kwargs):
 		'''Find entities matching filters.
 		If any matching record is retired, unretire it.'''
 		self._log.debug('')
-		query = table.query_include_retired(precommit=False, **kwargs).filter(*filters)
+		if QSHOT3:	
+			query = table.query(precommit=False, **kwargs).filter(*filters)
+		else:
+			query = table.query_include_retired(precommit=False, **kwargs).filter(*filters)
 		result = query.all()
 		return result
 
@@ -216,12 +223,7 @@ class QshotShotList(object):
 			                     Sequence.project==project)
 			if not sequence:
 				self.missing['sequence'] = seqname
-				if self.create_missing:
-					sequence = Sequence(code=seqname, project=project)
-					print('CREATE SEQUENCE: %s' % sequence)
-					self.new.append(sequence) # dont add to session until we commit whole thing
-				else:
-					sequence = _PlaceHolder(entity_type='Sequence', code=seqname)
+				sequence = _PlaceHolder(entity_type='Sequence', code=seqname)
 			else:
 				sequence = sequence[0]
 				self._log.debug('Found sequence: %s' % sequence)
@@ -229,33 +231,20 @@ class QshotShotList(object):
 
 	def _get_db_scenes(self, project, sequence, mayashots):
 		self._log.debug('')
-		maya_sceneNames = sorted(set([cut.sceneName for cut in mayashots]))
+		mayascenes = sorted(set([cut.sceneName for cut in mayashots]))
+		if len(mayascenes)>1:
+			raise RuntimeError('More than one scene in list of Maya shots')			
+		mayascene = mayascenes[0]
 		db_scenes = self.find(Scene, Scene.project==project,
-		                      Scene.code.in_(maya_sceneNames),
+		                      Scene.code==mayascene,
 		                      joinedload = ['sequence'])
-		db_scenes = dict((scene.code, scene) for scene in db_scenes)
 
-		scenes = {}
-		#scenes_retired = {}
-		for scenename in maya_sceneNames:
-			if scenename in (None,'','.'):
-				continue
-			if scenename in db_scenes:
-				scenes[scenename] = db_scenes[scenename]
-				print('    Found scene:   %s' % db_scenes[scenename])
-			else:
-				self.missing['sequence'] = seqName
-				if self.create_missing:
-					scenes[scenename] = Scene(code=scenename,
-						                      project=project,
-						                      sequence=sequence)
-					self.messages.append('CREATE SCENE: %s' % scenes[scenename])
-					print(self.messages[-1])
-					self.new.append(scenes[scenename]) # dont add to session until we commit whole thing
-				else:
-					scenes[scenename] = _PlaceHolder(entity_type='Scene',
-					                                 code=scenename)
-		return scenes
+		if db_scenes:			
+			return db_scenes[0]
+		else:
+			self.missing['scene'] = mayascene
+			return _PlaceHolder(entity_type='Scene',
+								code=mayascene)
 
 	def _get_db_shots(self, project, sequence, mayashots):
 		self._log.debug('')
@@ -274,19 +263,8 @@ class QshotShotList(object):
 			dbshot = db_shots.get(shotname)
 			if not dbshot:
 				self.missing['shots'].append(shotname)
-				if self.create_missing:
-					dbshot = Shot(
-						code = shotname,
-						project = project,
-						sequence = sequence
-					)
-					self.new.append(dbshot) # dont add to session until we commit whole thing
-					self.messages.append('CREATE SHOT: %s' % dbshot)
-					print(self.messages[-1])
-				else:
-					dbshot = _PlaceHolder(entity_type='Shot', code=shotname)
+				dbshot = _PlaceHolder(entity_type='Shot', code=shotname)
 			else:
-				#print '    Found shots:', dbshot
 				found.append(dbshot.code)
 			shots[shotname] = (cut, dbshot)
 		print('    Found shots:   %s' % ','.join(found))
@@ -305,10 +283,14 @@ class ShotPublisher(object):
 		self.messages = {}
 
 		self._qshot_data = QshotShotList(project, sequence, mayashots)
-		self.sequence = self._qshot_data.sequence
-		self.scenes    = self._qshot_data.scenes
+		self.project   = self._qshot_data.project
+		self.sequence  = self._qshot_data.sequence
+		self.scene     = self._qshot_data.scene
 		self.shots     = self._qshot_data.shots
 		self.missing   = self._qshot_data.missing
+		
+		self.create_new = any([isinstance(x, _PlaceHolder) for x in (self.sequence, self.scene)])
+		#if not self.create_new and any([isinstance(x[1], _PlaceHolder) for x in self.shots.values()])
 
 		self.update_shots()
 
@@ -318,7 +300,9 @@ class ShotPublisher(object):
 		attrs = ('cut_in', 'cut_out', 'edit_in', 'edit_out') #, 'aspect_ratio', 'published')
 		for mayashot, dbshot in self.shots.values():
 			if isinstance(dbshot, _PlaceHolder):
+				#self.messages[dbshot.code] = ['Create shot']
 				dbshot.update(dict((k, mayashot[k]) for k in attrs))
+				self.create_new = True
 			else:
 				for attr in attrs:
 					old_value, new_value = getattr(dbshot, attr), int(getattr(mayashot, attr))
@@ -332,14 +316,15 @@ class ShotPublisher(object):
 					self._add_change_entry('relink', mayashot, dbshot,
 					                       'sequence', dbshot.sequence, self.sequence)
 
-				db_scene = self.scenes.get(mayashot.sceneName)
-				if not db_scene and dbshot.scene:
-					self._add_change_entry('unlink', mayashot, dbshot,
-					                       'scene', db_scene, dbshot.scene)
-				elif dbshot.scene != db_scene:
+				if dbshot.scene != self.scene:
 					self._add_change_entry('link', mayashot, dbshot,
-					                       'scene', db_scene, dbshot.scene)
-
+					                       'scene', dbshot.scene, self.scene)					
+				#	self._add_change_entry('unlink', mayashot, dbshot,
+				#	                       'scene', db_scene, dbshot.scene)
+				#elif dbshot.scene != db_scene:
+				#	self._add_change_entry('link', mayashot, dbshot,
+				#	                       'scene', db_scene, dbshot.scene)
+               #
 		if self.changes:
 			changecount = sum([len(x) for x in self.changes.values()])
 			self._result_text = ('Found {0} change{1} on {2} shot{3}'
@@ -358,32 +343,52 @@ class ShotPublisher(object):
 
 		old_value_str = "''" if old_value=='' else old_value
 		new_value_str = "''" if new_value=='' else new_value
-		msg = ('{Operation} {attr} from {old_value_str} to {new_value_str}'
-		       .format(Operation=operation.capitalize(), **locals()))
+		if operation=='link':
+			if old_value:
+				msg = 'Relink {attr} from {old_value[code]} to {new_value[code]}'.format(**locals())
+			else:
+				msg = 'Link {attr} to {new_value[code]}'.format(**locals())
+		else:
+			msg = ('{Operation} {attr} from {old_value_str} to {new_value_str}'
+				   .format(Operation=operation.capitalize(), **locals()))
 		self.messages[dbshot.code].append(msg)
 		print(msg)
 		self._log._log(logging.INFO, msg, ())
 		return msg
 
 	def update_db(self):
+		if isinstance(self.sequence, _PlaceHolder):
+			self.sequence = Sequence(self.sequence.code, project=self.project)
+		if isinstance(self.scene, _PlaceHolder):
+			self.scene = Scene(self.scene.code, project=self.project, sequence=self.sequence)
+			
 		for shotname, (mayashot, dbshot) in self.shots.items():
 			if isinstance(dbshot, _PlaceHolder):
 				new_shot = Shot(shotname)
 				if not self._mock:
 					new_shot.add_to_session()
-					new_shot.project = self.project
+					new_shot.project  = self.project
 					new_shot.sequence = self.sequence
-					new_shot.scene = self.scenes.values()[0]
-				self.shots[shotname] = (mayashot, new_shot)
+					new_shot.scene    = self.scene
+				self.shots[shotname]  = (mayashot, new_shot)
 
 		for shotchanges in self.changes.values():
 			for entry in shotchanges:
 				dbshot, attr, value = (entry['dbshot'], entry['attr'], entry['new_value'])
+				if attr=='sequence':
+					value = self.sequence # in case stored value is a placeholder
+				elif attr=='scene':
+					value = self.scene # in case stored value is a placeholder
 				dbshot[attr] = value
 				print('%s.%s = %s' % (dbshot, attr, value))
 		if not self._mock:
 			Project.commit()
 			print('Saved changes to database')
+			
+	def report(self):
+		import report
+		return report.report(self)
+		
 
 def resolve_projectname(path, error_handling='strict'):
 	path = Path(str(path).replace('\\','/'))
@@ -401,7 +406,7 @@ def resolve_projectname(path, error_handling='strict'):
 	return projectname
 
 
-def mayaPublish(mock=False):
+def mayaPublish(mock=False, commit=True):
 	"""
 	Helper function that handles the whole publishing process.
 
@@ -422,14 +427,18 @@ def mayaPublish(mock=False):
 	LOG.debug('Finished getting Maya shots; now submit to Qshot')
 
 	# figure out which project this is based on scene file path, and check against PROJECTNAME env var
-	projectname = resolve_path.project(mayashots.scenePath.lower(),
-	                                   assert_match_envvar=True)
+	if os.getenv('RUNNING_UNITTEST')=='True':
+		projectname = os.getenv('PROJECTNAME')
+	else:
+		projectname = resolve_path.project(mayashots.scenePath.lower(),
+										   assert_match_envvar=True)
 
 	if mayashots.shots:
 		seqName = mayashots.seqName
 		publisher = ShotPublisher(projectname, mayashots.seqName,
 	                             mayashots.shots, mock=mock)
-		if publisher.messages:
+
+		if commit and (publisher.messages or publisher.create_new):
 			if MAYA:
 				from qshot.qt import mayaWindow
 				import weakref
@@ -440,4 +449,4 @@ def mayaPublish(mock=False):
 				print('\n'.join(report.report(publisher)))
 				publisher.update_db()
 
-	return mayashots, publisher
+	return publisher

@@ -1,8 +1,8 @@
 DEBUG = {
-		'scene': 'N:/knutsen2/footage/q666.0/anim/q666.0_anim.ma',
-		'project': 'knutsen2',
-		'seqname': 'q666.0',
-		'cachefile': r"N:\knutsen2\footage\q666.0\.config\maya_shotlist_2020-01-22_15.42.29.py"
+	'scene': 'N:/knutsen2/footage/q666.0/anim/q666.0_anim.ma',
+	'project': 'knutsen2',
+	'seqname': 'q666.0',
+	'cachefile': r"N:\knutsen2\footage\q666.0\.config\maya_shotlist_2020-01-22_15.42.29.py"
 }
 
 
@@ -117,17 +117,16 @@ SHOTS = [{'audio': False,
  ]
 
 EXTRA_SHOT = {'audio': False,
-  'audio_path': u'N:/knutsen2/footage/q058.0/audio/q058.0_s008.0_v005.wav',
-  'clip': None,
-  'currentCamera': 's008_0_cam',
-  'endFrame': 8107.0,
-  'message': 'sequencer1',
-  'sequenceEndFrame': 757.0,
-  'sequenceStartFrame': 751.0,
-  'shotName': u'q666.0_s019.0',
-  'shotNode': 'q666_0_s004_0',
-  'startFrame': 8101.0}
-
+			  'audio_path': u'N:/knutsen2/footage/q058.0/audio/q058.0_s008.0_v005.wav',
+			  'clip': None,
+			  'currentCamera': 's008_0_cam',
+			  'endFrame': 8107.0,
+			  'message': 'sequencer1',
+			  'sequenceEndFrame': 757.0,
+			  'sequenceStartFrame': 751.0,
+			  'shotName': u'q666.0_s019.0',
+			  'shotNode': 'q666_0_s004_0',
+			  'startFrame': 8101.0}
 
 
 #KEYS = ['clip',

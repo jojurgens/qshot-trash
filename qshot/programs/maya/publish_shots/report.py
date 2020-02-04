@@ -47,9 +47,11 @@ class MayaMessage(QtGui.QDialog):
 def report(publisher):
 	text = []
 	if publisher.missing['sequence']:
-		text.append('Create sequence %s' % publisher.missing['sequence'].code)
+		text.append('Create sequence %s' % publisher.missing['sequence'])
+		
 	if publisher.missing['scene']:
-		text.append('Create scene %s' % publisher.missing['scene'].code)
+		text.append('Create scene %s' % publisher.missing['scene'])
+		
 	if publisher.missing['shots']:
 		if len(publisher.missing['shots'])==1:
 			text.append('Create 1 new shot: %s' % publisher.missing['shots'][0])
