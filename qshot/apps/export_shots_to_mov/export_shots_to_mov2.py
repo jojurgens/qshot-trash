@@ -349,7 +349,7 @@ def _get_rv_session(entity, output_dir,
 			fps = qshot.constants.FPS_DEFAULT
 	else:
 		try:
-			fps = entity['project']['fps']
+			fps = entity['project']['fps'] or qshot.constants.FPS_DEFAULT
 		except:
 			fps = qshot.constants.FPS_DEFAULT
 			print('WARNING: fps has not been set on project in Qshot. Using default value (%i)' % fps)
