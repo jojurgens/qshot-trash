@@ -33,9 +33,10 @@ class MayaMessage(QtGui.QDialog):
 		self.buttonLayout.addWidget(self.cancelButt)
 
 	def getText(self):
-		tpl = Path(__file__).parent / 'ui/big_message.html'
-		messages = report(self._publisher)
-		text = tpl.read() % ('<pre>' + '\n'.join(messages)  +'</pre>')
+		#tpl = Path(__file__).parent / 'ui/big_message.html'
+		#messages = report(self._publisher)
+		#text = tpl.read() % ('<pre>' + '\n'.join(messages)  +'</pre>')
+		text = report(self._publisher, html=True)
 		return text
 
 	def accept(self):
@@ -44,32 +45,67 @@ class MayaMessage(QtGui.QDialog):
 		self.close()
 
 
-def report(publisher):
+def report(publisher, html=False):
+	htm = {}
 	text = []
 	if publisher.missing['sequence']:
 		text.append('Create sequence %s' % publisher.missing['sequence'])
-		
+		htm['create_sequence'] = ['Create sequence <b>%s</b>' % publisher.missing['sequence']]
+
 	if publisher.missing['scene']:
 		text.append('Create scene %s' % publisher.missing['scene'])
-		
+		htm['create_scene'] = ['Create scene <b>%s</b>' % publisher.missing['scene']]
+
 	if publisher.missing['shots']:
 		if len(publisher.missing['shots'])==1:
 			text.append('Create 1 new shot: %s' % publisher.missing['shots'][0])
+			htm['create_shot'] = ['Create 1 new shot <b>%s</b>' % publisher.missing['shots'][0]]
 		else:
-			text.append('Create {shotcount} new shot{s}:\n    {shotnames}\n'
-						.format(shotcount = len(publisher.missing['shots']),
-								s = 's' if len(publisher.missing['shots']) > 1 else '',
-								shotnames = ', '.join(publisher.missing['shots'])))
+			data = {
+				'shotcount': len(publisher.missing['shots']),
+				's': 's' if len(publisher.missing['shots']) > 1 else '',
+				'shotnames': ', '.join(publisher.missing['shots'])}
+			text.append('Create {shotcount} new shot{s}:\n    {shotnames}\n'.format(**data))
+			htm['create_shot'] = ['Create <font color=yellow>{shotcount}</font> new shot{s}:<br>{shotnames}\n'
+								  .format(**data)]
+
+
 	if publisher.messages:
 		changecount = sum([len(x) for x in publisher.changes.values()])
-		text.append('Make {0} update{1} on {2} shot{3}:\n'
-					.format(changecount, 's' if changecount>1 else '',
-							len(publisher.changes), 's' if len(publisher.changes)>1 else ''))
-
+		data = {
+			'count_changes': changecount,
+			's1': 's' if changecount>1 else '',
+			'count_shots': len(publisher.changes),
+			's2': 's' if len(publisher.changes)>1 else '',
+			'f': '<font color=yellow>',
+			'/f': '</font>'
+		}
+		text.append('Make {count_changes} update{s1} on {count_shots} shot{s2}:\n'.format(**data))
+		htm['update_shots'] = ['Make {f}{count_changes}{/f} update{s1} on {f}{count_shots}{/f} shot{s2}:\n'.format(**data)]
 		for shotname, entries in publisher.messages.items():
 			text.append(shotname)
+			htm['update_shots'].append('<br><b>%s</b>' % shotname)
 			for entry in entries:
 				text.append('    '+entry)
+				htm['update_shots'].append(entry)
+
+	html_text = []
+	for k in ('create_seq', 'create_scene', 'create_shot', 'update_shots'):
+		if htm.get(k):
+			html_text.append('<p>')
+			html_text.append('\n<br>'.join(htm[k]))
+			#html_text.extend(htm[k])
+			html_text.append('</p>')
+
+	for line in html_text:
+		print(line)
+
+	html_text = (
+		'<body style="color:white; background-color: rgb(55,55,55); '
+		'font-family: Helvetica, sans-serif; font-size:12px">'
+		'{}</body>').format('\n'.join(html_text))
+	if html:
+		return html_text
 	return text
 
 def showError(title, message, exception=None):
@@ -79,6 +115,12 @@ def showError(title, message, exception=None):
 	if exception:
 		raise qshot.HandledError(repr(exception))
 
+"""
+import qshot
+qshot.refresh()
+from qshot.programs.maya.publish_shots import mayaPublish
+mayaPublish()
+"""
 
 if __name__=='__main__':
 	class _FakePublisher(object):

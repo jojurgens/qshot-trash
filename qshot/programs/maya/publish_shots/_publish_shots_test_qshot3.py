@@ -187,6 +187,7 @@ def test_changed_cut(for_real=False):
 
 	assert publisher.messages == {
 		'q666.0_s001.0': ['Change edit_out from 11 to %i' % framenum]}
+	publisher.report()
 
 ##def test_validateUniqueNames():
 ##	mock.SHOTS[1]['shotName'] = mock.SHOTS[0]['shotName']
@@ -209,11 +210,11 @@ class TestPublishShots(unittest.TestCase):
 	def test_link_to_another_scene(self): test_link_to_another_scene()
 
 if __name__=='__main__':
+	test_changed_cut()
 	set_defaults()
 	test_vanilla()
 	test_new_everything()
 	test_new_shot()
-	test_changed_cut()
 	test_link_to_new_scene()
 	test_link_to_another_scene()
 	unittest.main()
