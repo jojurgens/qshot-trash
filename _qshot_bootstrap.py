@@ -29,6 +29,8 @@ del _hostapp
 
 # QSHOT DEPLOY FUNKINESS 2020
 PACKAGE_ROOT = os.path.dirname(__file__)
+ROOT_PACKAGE = PACKAGE_ROOT # needed for backwards compatibility - qscripts, for example
+
 __deploy__ = 'unknown'
 if 'qshot_deploy' in PACKAGE_ROOT:
 	sys.path.insert(0, os.path.dirname(PACKAGE_ROOT))
