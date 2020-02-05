@@ -1,18 +1,3 @@
-"""
-  In that Empire, the Art of Cartography attained such Perfection that the
-  map of a single Province occupied the entirety of a City, and the map of
-  the Empire, the entirety of a Province. In time, those Unconscionable Maps
-  no longer satisfied, and the Cartographers Guilds struck a Map of the
-  Empire whose size was that of the Empire, and which coincided point for
-  point with it. The following Generations, who were not so fond of the Study
-  of Cartography as their Forebears had been, saw that that vast Map was
-  Useless, and not without some Pitilessness was it, that they delivered it
-  up to the Inclemencies of Sun and Winters. In the Deserts of the West,
-  still today, there are Tattered Ruins of that Map, inhabited by Animals and
-  Beggars; in all the Land there is no other Relic of the Disciplines of
-  Geography.
-"""
-# import time; tm=time.time(); import qshot; print(time.time()-tm)
 from __future__ import print_function as _print_function
 import os as _os
 import sys as _sys
@@ -20,7 +5,7 @@ import sys as _sys
 from _qshot_bootstrap import (__version__, __doc_version__,
                               __detailed_version__, __deploy__, deploy_config,
                               USERNAME, HOSTNAME, EXECUTABLE, DEV, __id__,  __id2__,
-                              QT_VERSION, ROOT, PACKAGE_ROOT, VENDOR_DIR,
+                              QT_VERSION, ROOT, PACKAGE_ROOT, VENDOR_DIR, ROOT_PACKAGE,
                               LOCATION as _LOCATION)
 
 from sql.database import DatabaseConfig

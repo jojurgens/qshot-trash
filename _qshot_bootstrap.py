@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime
 
-__version__ = '3.0-beta53f'
+__version__ = '3.0-beta53e'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
 
@@ -29,6 +29,7 @@ del _hostapp
 
 # QSHOT DEPLOY FUNKINESS 2020
 PACKAGE_ROOT = os.path.dirname(__file__)
+ROOT_PACKAGE = os.path.dirname(__file__)
 __deploy__ = 'unknown'
 if 'qshot_deploy' in PACKAGE_ROOT:
 	sys.path.insert(0, os.path.dirname(PACKAGE_ROOT))
