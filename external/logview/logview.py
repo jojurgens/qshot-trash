@@ -373,7 +373,7 @@ class PropertySheetModel(QtCore.QAbstractTableModel):
 class FilterRecordModel(QtGui.QSortFilterProxyModel):
 	def __init__(self, parent):
 		super(FilterRecordModel, self).__init__(parent)
-		self.tree = parent.tree
+		self.loggerList = parent.loggerList
 		self.wanted = set([logging.DEBUG, logging.INFO, logging.WARNING,
 				           logging.ERROR, logging.CRITICAL])
 
@@ -383,7 +383,7 @@ class FilterRecordModel(QtGui.QSortFilterProxyModel):
 		if record.levelno not in self.wanted:
 			result = False
 		else:
-			tindex = self.tree.currentIndex()
+			tindex = self.loggerList.currentIndex()
 			if tindex.isValid():
 				path = tindex.internalPointer().path
 				if path:
@@ -490,7 +490,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 
 		class_ = self._classes['LogListModel']
 		self.logListModel = class_(self)
-		self.tree.setModel(self.logListModel)
+		self.loggerList.setModel(self.logListModel)
 
 		if not self.options:
 			capacity = 0
@@ -536,7 +536,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		self.recordModel.modelReset.connect(self.on_lmodel_reset)
 		self.recordModel.rowsInserted.connect(self.on_master_data_change)
 		self.logListModel.rowsInserted.connect(self.on_tree_rows_inserted)
-		self.tree.selectionModel().selectionChanged.connect(self.on_tree_selection_changed)
+		self.loggerList.selectionModel().selectionChanged.connect(self.on_tree_selection_changed)
 
 		self.propertyTable.clicked.connect(self.on_detail_click)
 		self.wantDebug.stateChanged.connect(self.on_want_changed)
@@ -809,15 +809,15 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 
 	def on_tree_rows_inserted(self, pindex, start, end):
 		if self.expand_tree:
-			tree = self.tree
+			loggerList = self.loggerList
 			tmodel = self.logListModel
-			tree.expand(pindex)
+			loggerList.expand(pindex)
 			name = tmodel.data(pindex)
 			node = pindex.internalPointer()
 			while start <= end:
 				index = tmodel.index(start, 0, pindex)
 				assert index.isValid()
-				tree.expand(index)
+				loggerList.expand(index)
 				start += 1
 			#self._log.debug('Expanded: %s (%s)', name, node.path)
 

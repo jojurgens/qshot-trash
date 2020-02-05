@@ -29,7 +29,7 @@ except ImportError:
 import ui
 
 # Colors for NAG, NAG2 and NOTICE steps will not be set if you run this
-# module directly, as Qshot's custom loging suystem will need to be
+# module directly, as Qshot's custom logging system will need to be
 # imported. Please use MAIN.pyw for that to happen
 import colors
 
@@ -69,6 +69,13 @@ DEFAULT_COLUMNS = [
 RESIZE_COLUMNS_TO_CONTENT = False
 
 class MyLogRecordModel(logview.LogRecordModel):
+	foreground_map = {} # Use defaults from colors.TEXT
+	background_map = {} # Use defaults from colors.BACKGROUND
+
+	def __init__(self, *args, **kwargs):
+		super(MyLogRecordModel, self).__init__(*args, **kwargs)
+		self.time_passed  = None
+
 	def data(self, index, role=Qt.DisplayRole):
 		result = None
 		#reload(colors)
@@ -84,7 +91,8 @@ class MyLogRecordModel(logview.LogRecordModel):
 					#logger.exception('Error')
 					pass
 			elif role == Qt.BackgroundColorRole:
-				result = colors.BACKGROUND.get(record.levelno,  colors.BACKGROUND['default'])
+				result = self.background_map.get(record.levelno,
+				                                 colors.BACKGROUND['default'])
 			elif role == Qt.TextColorRole:
 				# bunch of hacky jj color stuff
 ##				# jj highligh
@@ -101,7 +109,8 @@ class MyLogRecordModel(logview.LogRecordModel):
 ##					result = QtGui.QColor('grey')
 ##					# /jj
 ##				else:
-				result = colors.TEXT.get(record.levelno)
+				result = self.foreground_map.get(record.levelno,
+				                                 colors.TEXT.get(record.levelno))
 			elif role == Qt.FontRole: # Perhaps disable this
 				QFont = QtGui.QFont
 				result = None
