@@ -73,10 +73,7 @@ def submit_cache(entities, options=None, widget=None, show_dialog=True, env=None
 	projectname = entities[0]['project']['code']
 
 	if not env:
-		env = qshot.core.support.Environment.get('maya',
-		                                         projectname,
-		                                         #qcache='dev',
-												 HOUDINI_TEST_VAR='BOBBY LIKES TO PARTY',
+		env = qshot.core.support.Environment.get('maya', projectname,
 		                                         very_stupid_maya_qshot_hack=True)
 		env = os.environ.data.copy()
 		qshot.core.support.Environment.restore() # [k for k in os.environ.data if k.startswith('Q')]

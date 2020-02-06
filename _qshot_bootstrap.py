@@ -147,6 +147,44 @@ LOCATION = 'home' if HOSTNAME=='joju' else 'oslo'
 
 # =============================================================================
 
+def parse_args():
+	"""
+	Extract any sys.argvs to global `SYS_ARGS` variable.
+	"""
+	import argparse
+	parser = argparse.ArgumentParser()
+	parser.add_argument("-logging", nargs='?', default='0',
+	                    help='Log level pass 1 for all, 10 for debug, etc')
+	parser.add_argument("-style", nargs='?', default='qshot',
+	                    help="Gui scheme")
+	parser.add_argument("-studio", nargs='?', default='',
+	                    help="Path to alternative version of studio-env. The default one is set system wide in PYTHONPATH")
+	parser.add_argument("-studio_args", nargs='?', default='',
+	                    help="Args that are passed on to studioenv")
+
+	args = parser.parse_args().__dict__
+	args['logging'] = args['logging'] != '0'
+	args['loglevel'] = int(args['logging']) or 20
+
+	if args['studio_args']:
+		from itertools import izip
+		def pairwise(iterable):
+			a = iter(iterable)
+			return izip(a, a)
+		studio_args = {}
+		for flag, value in pairwise(args['studio_args'].split(' ')):
+			#print('%s = %s' % (flag.replace('-', ''), value))
+			studio_args[flag.replace('-', '')] = value
+		args['studio_args'] = studio_args
+	else:
+		args['studio_args'] = {}
+	return args
+
+SYS_ARGS = parse_args()
+
+# =============================================================================
+
+
 # If running from a pyw file, disable stdout, as this can sometimes cause
 # 'Bad File Descriptor' errors.
 # June 2018 - suddenly started getting crashes with this. Turned it off for a while
@@ -321,25 +359,6 @@ def bootstrap_sqalchemy():
 		sys.path.append(importdir)
 		import sqlalchemy
 	return sqlalchemy
-
-def parse_args():
-	import argparse
-	parser = argparse.ArgumentParser()
-	parser.add_argument("-logging", nargs='?', default='0',
-	                    help='Log level pass 1 for all, 10 for debug, etc')
-	parser.add_argument("-style", nargs='?', default='qshot',
-	                    help="Gui scheme")
-	parser.add_argument("-studio", nargs='?', default='',
-	                    help="Path to alternative version of studio-env. The default one is set system wide in PYTHONPATH")
-
-	return {
-	    'logging': parser.parse_args().logging != '0',
-	    'loglevel': int(parser.parse_args().logging) or 20,
-	    'style': parser.parse_args().style,
-		'studio': parser.parse_args().studio
-	}
-SYS_ARGS = parse_args()
-
 
 if __name__=='__main__':
 	from qshot.qt import QtGui,Qt,QtCore

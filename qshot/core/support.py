@@ -25,6 +25,11 @@ class Environment(object):
 	def get(cls, env_name, projectname, very_stupid_maya_qshot_hack=False, **kwargs):
 		import time
 		tm = time.time()
+
+		# Any unknown flags passed when launching QShot are passed on to studio
+		for k, v in qshot.SYS_ARGS['studio_args'].items():
+			if k not in kwargs:
+				kwargs[k] = v
 		if qshot.SYS_ARGS['studio']:
 			sys.path.insert(0, qshot.SYS_ARGS['studio'])
 			try:
