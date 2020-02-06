@@ -1186,6 +1186,9 @@ class AngryBobby(QtGui.QDialog):
 	             showDialog = True
 		         ):
 		assert parent is not None
+		# hack - window was changed from property to method
+		if callable(parent):
+			parent = parent()
 		super(AngryBobby, self).__init__(parent)
 		self.setWindowModality(QtCore.Qt.ApplicationModal)
 		self.resultText = ''

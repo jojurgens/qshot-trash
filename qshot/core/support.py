@@ -25,12 +25,19 @@ class Environment(object):
 	def get(cls, env_name, projectname, very_stupid_maya_qshot_hack=False, **kwargs):
 		import time
 		tm = time.time()
-		try:
-			import studio
-		except ImportError:
-			import sys
-			sys.path.append(r'S:\pipeline\qscripts\studio\studio-dev')
-			import studio
+		if qshot.SYS_ARGS['studio']:
+			sys.path.insert(0, qshot.SYS_ARGS['studio'])
+			try:
+				import studio
+			except ImportError:
+				raise ImportError('Failed to import the version of studio defined in command line args')
+			sys.path.pop(0)
+		else:
+			try:
+				import studio
+			except ImportError:
+				sys.path.append(r'S:\pipeline\qscripts\studio\studio-master')
+				import studio
 
 		env = studio.Environment(env_name, projectname, **kwargs)
 		env.set_envs(set_sys_path=True, check_exists=True, echo=False,
@@ -44,8 +51,6 @@ class Environment(object):
 		os.environ.data.update(cls._original_env)
 		sys.path = cls._original_syspath
 
-if __name__=='__main__':
-	studio_env('sabeltann')
 
 def extract_thumbnail(*args, **kwargs): # backwards compatibility
 	from qshot.thumbnail import extract_thumbnail

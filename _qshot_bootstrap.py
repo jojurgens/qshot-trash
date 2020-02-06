@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime
 
-__version__ = '3.0-beta53f'
+__version__ = '3.0-beta53g'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
 
@@ -327,13 +327,18 @@ def parse_args():
 	parser = argparse.ArgumentParser()
 	parser.add_argument("-logging", nargs='?', default='0',
 	                    help='Log level pass 1 for all, 10 for debug, etc')
-	parser.add_argument("-style", nargs='?', default='qshot')
+	parser.add_argument("-style", nargs='?', default='qshot',
+	                    help="Gui scheme")
+	parser.add_argument("-studio", nargs='?', default='',
+	                    help="Path to alternative version of studio-env. The default one is set system wide in PYTHONPATH")
 
 	return {
 	    'logging': parser.parse_args().logging != '0',
 	    'loglevel': int(parser.parse_args().logging) or 20,
-	    'style': parser.parse_args().style
+	    'style': parser.parse_args().style,
+		'studio': parser.parse_args().studio
 	}
+SYS_ARGS = parse_args()
 
 
 if __name__=='__main__':
