@@ -21,7 +21,7 @@ from _qshot_bootstrap import (__version__, __doc_version__,
                               __detailed_version__, __deploy__, deploy_config,
                               USERNAME, HOSTNAME, EXECUTABLE, DEV, __id__,  __id2__,
                               QT_VERSION, ROOT, PACKAGE_ROOT, VENDOR_DIR,
-                              LOCATION as _LOCATION, SYS_ARGS)
+                              LOCATION as _LOCATION)
 
 from sql.database import DatabaseConfig
 database_config = DatabaseConfig()

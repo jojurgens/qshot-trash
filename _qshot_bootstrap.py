@@ -147,10 +147,18 @@ LOCATION = 'home' if HOSTNAME=='joju' else 'oslo'
 
 # =============================================================================
 
+# SYS.ARGV DISABLED! @93483027u
+# Need to figure out way of dealing with unknown args. Using parser.parse_known_args()
+# fails when flag starts with -h. Using dirty sys.argv parsing hack for now
+# (qshot.lib.helpers.extract_sys_argv() doesn't work)
+"""
 def parse_args():
-	"""
-	Extract any sys.argvs to global `SYS_ARGS` variable.
-	"""
+	'''
+	Exctract args from sys.argv. Note that this will NOT fail if unknown args
+	are passed - they will simply be added to a separate dict. ::
+
+	  $ python qshot/gui/main.py -studio /my_custom_studio_location -studio_args "-qcache dev" -style light -hateful_arg hello hello
+	'''
 	import argparse
 	parser = argparse.ArgumentParser()
 	parser.add_argument("-logging", nargs='?', default='0',
@@ -162,9 +170,12 @@ def parse_args():
 	parser.add_argument("-studio_args", nargs='?', default='',
 	                    help="Args that are passed on to studioenv")
 
-	args = parser.parse_args().__dict__
+	parsed, unknown = parser.parse_known_args()
+
+	args = parsed.__dict__
 	args['logging'] = args['logging'] != '0'
 	args['loglevel'] = int(args['logging']) or 20
+	args['unknown_args'] = unknown
 
 	if args['studio_args']:
 		from itertools import izip
@@ -178,9 +189,8 @@ def parse_args():
 		args['studio_args'] = studio_args
 	else:
 		args['studio_args'] = {}
-	return args
-
-SYS_ARGS = parse_args()
+ 	return args
+"""
 
 # =============================================================================
 
@@ -279,9 +289,14 @@ def setup_logging(level=0,
                   stdout_to_logger = False,
                   format_template = ''):
 	# Start logging as early as possible
-	if not level:
-		args = parse_args()
-		level = parse_args()['loglevel'] or 0
+	if not level and '-logging' in sys.argv:
+		# SYS.ARGV DISABLED! @93483027u
+		try:
+			level = int(sys.argv[sys.argv.index('-logging')+1])
+		except:
+			import qshot
+			qshot.RAISE_HELL('Failed to extract level from sys.argv (%s)' % sys.argv)
+
 	import qshot.loggers2 as loggers2
 	if level:
 		loggers2.getLogger('').setLevel(level)

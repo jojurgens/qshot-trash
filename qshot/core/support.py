@@ -5,6 +5,7 @@ __all__ = ['catch_errors', 'swallow', 'RAISE_HELL',
 import os, sys
 import warnings
 import traceback
+import _qshot_bootstrap
 import qshot
 from qshot import Path
 import qshot.lib.error_reporting
@@ -26,12 +27,11 @@ class Environment(object):
 		import time
 		tm = time.time()
 
-		# Any unknown flags passed when launching QShot are passed on to studio
-		for k, v in qshot.SYS_ARGS['studio_args'].items():
-			if k not in kwargs:
-				kwargs[k] = v
-		if qshot.SYS_ARGS['studio']:
-			sys.path.insert(0, qshot.SYS_ARGS['studio'])
+		# Look for studio arguments in sys.argvs
+		studio_path, kwargs = cls._parse_sys_argv(kwargs)
+
+		if studio_path:
+			sys.path.insert(0, studio_path)
 			try:
 				import studio
 			except ImportError:
@@ -49,6 +49,32 @@ class Environment(object):
 		             very_stupid_maya_qshot_hack=very_stupid_maya_qshot_hack)
 		print('Did studio in {:.2f} sec'.format(time.time()-tm))
 		return env
+
+	@classmethod
+	def _parse_sys_argv(cls, kwargs):
+		# # SYS.ARGV DISABLED! @93483027u
+		# Need to figure out way of dealing with unknown args. Using parser.parse_known_args()
+		# fails when flag starts with -h. Using dirty sys.argv parsing hack for now
+		# (qshot.lib.helpers.extract_sys_argv() doesn't work)
+
+		studio_args = {}
+		studio_path = sys.argv[sys.argv.index('-studio')+1] if '-studio' in sys.argv else ''
+
+		if '-studio_args' in sys.argv:
+			studio_args_str = sys.argv[sys.argv.index('-studio_args')+1]
+			if studio_args_str:
+				from itertools import izip
+				def pairwise(iterable):
+					a = iter(iterable)
+					return izip(a, a)
+				for flag, value in pairwise(studio_args_str.split(' ')):
+					#print('%s = %s' % (flag.replace('-', ''), value))
+					studio_args[flag.replace('-', '')] = value
+
+			for k, v in studio_args.items():
+				if k not in kwargs:
+					kwargs[k] = v
+		return studio_path, kwargs
 
 	@classmethod
 	def restore(cls):
