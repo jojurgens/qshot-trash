@@ -108,6 +108,7 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 		    'env':       get_envs(entry),
 	        'notes':     '\n'.join([x['output'] for x in entries]),
 		    'requirements': 'host.os=winnt',
+			'omithosts':   'stasjon79,stasjon85',
 	        'package' : {
 	            'cmdline':          str('%s %s QB_FRAME_NUMBER' % (qshot._PYTHON, batchfile)),
 	            'priority':         30,
