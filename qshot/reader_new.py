@@ -49,7 +49,7 @@ class ShotVersions(object):
 	"""Fetch versions on shot"""
 	def __init__(self, shots, step, inject=False, inject_thumbnail=None,
 	             columns=None, map_entity = False, caller='', strategy='',
-	             show_selected_step_only=None, **swallow):
+	             show_selected_step_only=None, show_master_only=False, **swallow):
 		if swallow:
 			qshot.RAISE_HELL('unknown args')
 		self.shots = shots
@@ -67,20 +67,22 @@ class ShotVersions(object):
 		    'strategy': strategy,
 		    'map_entity': map_entity,
 		    'inject_thumbnail': inject_thumbnail,
-		    'show_selected_step_only': show_selected_step_only
+		    'show_selected_step_only': show_selected_step_only,
+			'show_master_only': show_master_only
 		}
 		self.data = self.main()
 
 	def main(self):
 		tm = time.time()
 		qtm = time.time()
-		filters = {'shot_id': [s['id'] for s in self.shots]}
-		elist = api._fnd('Version',
+		filters = [['shot_id', 'is', [s['id'] for s in self.shots]]]
+		if self.options['show_master_only']:
+			filters.append(['master', 'is', True])
+		elist = api._fnd('Version', filters,
 			             columns = self.columns,
 			             project = self.shots[0]['project'],
 			             query_name = 'q::reader.add_master_version_to_shot',
-			             map_entity = self.options['map_entity'],
-			             **filters)
+			             map_entity = self.options['map_entity'])
 		versions_all = elist.execute(expire=True, query_name=self.options['caller'])
 		shots_by_id = dict((s['id'],s) for s in self.shots)
 
@@ -183,6 +185,8 @@ class ShotVersions(object):
 			else:
 				# Version.master has been set to False. We only show these when no
 				# masters can be found
+				if self.options['show_master_only']:
+					self
 				versionstypes['not_master'].append(v)
 
 		for prio in priority_order:
@@ -227,6 +231,7 @@ def add_master_version_to_shot(shots,
                                caller = '',
                                map_entity = None,
                                strategy = 'all',
+							   show_master_only = False,
                                show_selected_step_only = False,
                                **swallow):
 	args = locals().copy(); del args['swallow']
