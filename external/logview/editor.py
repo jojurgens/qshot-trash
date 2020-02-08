@@ -1,11 +1,6 @@
 import os, sys
 from _qt import QtGui, QtCore, QtGui
-try:
-    import pyqode
-except ImportError:
-    # Qvisten hack
-    sys.path.append(r'C:\qvisten_pipeline\python\pyqode.core')
-    sys.path.append(r'C:\qvisten_pipeline\python\pyqode.qt')
+import logview3
 
 import pyqode.core as core
 from pyqode.core import modes
@@ -77,7 +72,7 @@ class EditorPanel(QtGui.QWidget):
         editor.file.replace_tabs_by_spaces = False
         if editor.file.path != filepath:
             editor.file.open(filepath)
-            if getattr(QtGui, 'DARKSCHEME', False):
+            if logview3.DARK_STYLE or logview3.SHOTGUN_STYLE:
                 if 'PygmentsSH' not in editor.modes.keys():
                     from pyqode.core.modes import PygmentsSH
                     sh = editor.modes.append(PygmentsSH(editor.document()))
@@ -109,7 +104,7 @@ if __name__=='__main__':
 
     # create editor and window
     window = QtWidgets.QMainWindow()
-    editor = api.CodeEdit()
+    editor = CodeEdit()
     window.setCentralWidget(editor)
 
     # start the backend as soon as possible
@@ -124,6 +119,18 @@ if __name__=='__main__':
 
     # open a file
     editor.file.open(__file__)
+
+    if logview3.DARK_STYLE:
+		# How to get this to work in standalone mode?
+		import qshot.qt.style as style
+		extraStyle = """
+	        QWidget{
+	            background-color: rgb(60, 60, 60);}
+	        QPlainTextEdit{
+	            background-color: rgb(60, 60, 60);
+	            color:rgb(100, 100, 100);}"""
+		style.applyStyle('qshot', appendCss=extraStyle)
+
 
     # run
     window.show()

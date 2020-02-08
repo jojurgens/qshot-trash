@@ -4,7 +4,6 @@
 """
 A program to view logs sent via TCP and UDP sockets.
 """
-JJ = True
 from _qt import QtCore, QtGui, Qt
 from ui import Ui_MainWindow
 
@@ -33,7 +32,7 @@ from urllib import quote, unquote
 try:
 	import zmq
 except ImportError:
-	print sys.exc_info()[1]
+	print( sys.exc_info()[1])
 	zmq = None
 
 invindex = QtCore.QModelIndex()
@@ -158,9 +157,10 @@ class LogListModel(QtCore.QAbstractItemModel):
 		return result
 
 	def clear(self):
+		self.beginResetModel()
 		self._registry = {}
 		self._root.children = []
-		self.reset()
+		self.endResetModel()
 
 class Column(object):
 	def __init__(self, name, title, visible=True):
@@ -193,8 +193,6 @@ class LogRecordModel(QtCore.QAbstractTableModel):
 		self._columns = columns
 		self.font = parent.font()
 		self._capacity = capacity
-		if JJ:
-			self.time_passed = None # jj
 
 	def columnCount(self, index):
 		if index.isValid():
@@ -266,12 +264,16 @@ class LogRecordModel(QtCore.QAbstractTableModel):
 
 	def clear(self):
 		self._log.debug('')
+		self.beginResetModel()
 		if hasattr(self._records, 'clear'):
 			self._records.clear()
 		else:
 			del self._records[:]
-		if QT_VERSION != 'PyQt5':
-			self.reset()
+		self.endResetModel()
+		#if QT_VERSION in ('PySide2', 'PyQt5'):
+		#	super(LogRecordModel, self).clear()
+		#else:
+		#	self.reset()
 
 	def get_record(self, pos):
 		return self._records[pos]
@@ -310,14 +312,13 @@ class PropertySheetModel(QtCore.QAbstractTableModel):
 		return self._record
 
 	def _set_record(self, value):
+		self.beginResetModel()
 		self._record = value
 		if value is None:
 			self._keys = []
 		else:
 			self._keys = sorted(vars(value), cmp=attrcmp)
-		if QT_VERSION != 'PyQt5':
-			self.reset()
-
+		self.endResetModel()
 	record = property(_get_record, _set_record)
 
 	def columnCount(self, index):
@@ -516,7 +517,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		self.propertyTable.setModel(self.propertySheetModel)
 
 		h = self.stretch_last(self.logRecordTable)
-		if QT_VERSION != 'PyQt5':
+		if QT_VERSION not in ('PySide2', 'PyQt5'):
 			h.setMovable(True)
 
 			h = self.propertyTable.horizontalHeader()
@@ -747,8 +748,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 	def reset_master(self):
 		self.logRecordTable.setCurrentIndex(invindex)
 		self._sindex = 0
-		if QT_VERSION != 'PyQt5':
-			self.recordModel.reset()
+		#self.recordModel.clear()
 
 	def on_text_changed(self, s):
 		self._log.debug('')
@@ -862,7 +862,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 			try:
 				self.recordModel.clear()
 				self.logListModel.clear()
-				self.propertySheetModel.reset()
+				self.propertySheetModel.clear()
 			finally:
 				self._lock.release()
 				self.validate()
@@ -875,7 +875,7 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 			self._lock.acquire()
 			try:
 				self.columns[:] = dlg.columns
-				self.recordModel.reset()
+				self.recordModel.clear()
 			finally:
 				self._lock.release()
 
@@ -940,6 +940,13 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 			self.left_collapse(self.mSplit)
 		else:
 			self.right_collapse(self.mSplit)
+
+def _clear_model(model):
+	# https://doc.qt.io/qt-5/qabstractitemmodel-obsolete.html#reset
+	if QT_VERSION in ('PySide2', 'PyQt5'):
+		model.clear()
+	else:
+		model.reset()
 
 def main():
 	parser = optparse.OptionParser()

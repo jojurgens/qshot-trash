@@ -41,11 +41,12 @@ def main(exec_=True):
 	qapp = QtGui.QApplication([])
 	window = logview3.MainWindow()
 	window.resize(900, 600)
-	if QtGui.DARKSCHEME:
-		##if SHOTGUN_STYLE:
-		##	from qshot import Path
-		##	toolkit_std_dark = Path(qshot.ROOT+r"\qt\tank\toolkit_std_dark.css").read()
-		##	qapp.setStyleSheet(toolkit_std_dark)
+	if logview3.SHOTGUN_STYLE:
+		import qshot
+		from qshot import Path
+		toolkit_std_dark = Path(qshot.ROOT+r"\qt\tank\toolkit_std_dark.css").read()
+		qapp.setStyleSheet(toolkit_std_dark)
+	elif logview3.DARK_STYLE:
 		import qshot.qt.style as style
 		extraStyle = """
 	        QWidget{

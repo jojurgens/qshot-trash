@@ -1,24 +1,37 @@
 import os, sys, time
 import logging
-sys.path.insert(0, __file__.split('external')[0])
+##sys.path.insert(0, __file__.split('external')[0])
+##
+##try:
+##	import _qshot_bootstrap
+##except:
+##	sys.path.append(__file__.split('external')[0])
+##	import _qshot_bootstrap
+##
+##from _qt import QtCore, QtGui, Qt, QT_VERSION
 
-try:
-	import _qshot_bootstrap
-except:
-	sys.path.append(__file__.split('external')[0])
-	import _qshot_bootstrap
+sys.path.append(r'C:\qvisten_pipeline\qshot-dev')
+sys.path.append(r'C:\qvisten_pipeline\python\pyqode-pyside2\pyqode.core')
+sys.path.append(r'C:\qvisten_pipeline\python\pyqode-pyside2\pyqode.qt')
 
+import qshot
+import qshot.qt
 from _qt import QtCore, QtGui, Qt, QT_VERSION
-QtGui.DARKSCHEME = True # ugly hack - fix later
+os.environ['QT_API'] = 'PySide2' #QT_VERSION.lower() # pyqode.qt needs this
+import _pyqode_patch
+logging.getLogger('pyqode').setLevel(666)
 
-uglyPyFolderHackShit = r'C:\qvisten_pipeline\python'
-for pth in (uglyPyFolderHackShit,
-            os.path.join(uglyPyFolderHackShit, 'pyqode.qt'),
-            os.path.join(uglyPyFolderHackShit, 'pyqode.core')):
-	if pth not in sys.path:
-		sys.path.append(pth)
+DARK_STYLE = True
+SHOTGUN_STYLE = False
+#QtGui.DARKSCHEME = DARK_STYLE # ugly hack - fix later
 
-##import qtpy
+##uglyPyFolderHackShit = r'C:\qvisten_pipeline\python'
+##for pth in (uglyPyFolderHackShit,
+##            os.path.join(uglyPyFolderHackShit, 'pyqode.qt'),
+##            os.path.join(uglyPyFolderHackShit, 'pyqode.core')):
+##	if pth not in sys.path:
+##		sys.path.append(pth)
+
 try:
 	# Stupid import hacking - will cleanup and rename these modules
 	from logview import MainWindow
@@ -46,7 +59,6 @@ if not hasattr(logging,'NAG'):
 	logging.DEBUG2 = qs_loggers.DEBUG2
 	logging.NOTICE = qs_loggers.NOTICE
 
-import qshot.qt
 
 
 DEFAULT_COLUMNS = [
@@ -264,8 +276,8 @@ class MainWindow(logview.MainWindow):
 		try:
 			self.logViewModel.clear()
 			##self.treeModel.clear()
-			if _qshot_bootstrap.QT_VERSION != 'PyQt5':
-				self.propertySheetModel.reset()
+			##if QT_VERSION not in ('PySide2', 'PyQt5'):
+			##	self.propertySheetModel.reset()
 		finally:
 			self._lock.release()
 			self.validate()

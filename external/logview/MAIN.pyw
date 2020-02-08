@@ -4,15 +4,16 @@ import logging
 import logview3
 from qshot.qt import QtGui, QtGui, QtCore
 
-# PySide2 support not implemented yet
-##os.environ['FORCE_PYQT4'] = 'PyQt4'
-logging.getLogger('pyqode').setLevel(666)
-
 def main(exec_=True):
 	qapp = QtGui.QApplication([])
 	window = logview3.MainWindow()
 	window.resize(900, 600)
-	if QtGui.DARKSCHEME:
+	if logview3.SHOTGUN_STYLE:
+		import qshot
+		from qshot import Path
+		toolkit_std_dark = Path(qshot.ROOT+r"\qt\tank\toolkit_std_dark.css").read()
+		qapp.setStyleSheet(toolkit_std_dark)
+	elif logview3.DARK_STYLE:
 		import qshot.qt.style as style
 		extraStyle = """
 	        QWidget{
@@ -23,12 +24,10 @@ def main(exec_=True):
 		style.applyStyle('qshot', appendCss=extraStyle)
 
 	window.show()
-
-	import qshot.qt.qthelpers as qth
-	qth.addWidgetToolTips(window)
-
 	if exec_:
 		qapp.exec_()
+	else:
+		return window
 
 if __name__=='__main__':
 	main()

@@ -1,7 +1,8 @@
 import sys
+import qshot
 from qshot.qt import QtGui, QtCore, QtGui
 
-sys.path.append(r'C:\qvisten_pipeline\python\pyqode.core')
+sys.path.append(r'C:\qvisten_pipeline\pyqode.core-source')
 sys.path.append(r'C:\qvisten_pipeline\python\pyqode.qt')
 from pyqode.core import api
 from pyqode.core import modes
@@ -82,7 +83,7 @@ class EditorPanel(QtGui.QWidget):
 		editor.file.replace_tabs_by_spaces = False
 		if editor.file.path != filepath:
 			editor.file.open(filepath)
-			if getattr(QtGui, 'DARKSCHEME', False):
+			if qshot._GUI_STYLE=='dark':
 				if 'PygmentsSH' not in editor.modes.keys():
 					from pyqode.core.modes import PygmentsSH
 					sh = editor.modes.append(PygmentsSH(editor.document()))

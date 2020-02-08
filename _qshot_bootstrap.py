@@ -168,7 +168,7 @@ class PargArse(object):
 			return value
 		return default
 
-GUI_STYLE = PargArse.get(PargArse.style, 'light')
+GUI_STYLE = PargArse.get(PargArse.style, 'dark')
 _PLASTIQUE = True
 
 # SYS.ARGV DISABLED! @93483027u
