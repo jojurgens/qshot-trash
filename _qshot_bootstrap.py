@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime
 
-__version__ = '3.0-beta54a'
+__version__ = '3.0-beta53e'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
 
@@ -149,6 +149,29 @@ LOCATION = 'home' if HOSTNAME=='joju' else 'oslo'
 
 # =============================================================================
 
+
+class PargArse(object):
+	"""ArgParse can go to Hell"""
+	logging     = 'logging'
+	style       = 'style'
+	studio      = 'studio'
+	studio_args = 'studio_args'
+
+	@classmethod
+	def get(cls, name, default=None, datatyp=None):
+		if name not in dir(cls):
+			raise KeyError('Unknown arg: %s' % name)
+		elif name in sys.argv:
+			value = sys.argv[sys.argv.index(name)]
+			if datatype is not None:
+				value = datatype(value)
+			return value
+		return default
+
+GUI_STYLE = PargArse.get(PargArse.style, 'light')
+SCHEME = GUI_STYLE
+_PLASTIQUE = True
+
 # SYS.ARGV DISABLED! @93483027u
 # Need to figure out way of dealing with unknown args. Using parser.parse_known_args()
 # fails when flag starts with -h. Using dirty sys.argv parsing hack for now
@@ -193,7 +216,21 @@ def parse_args():
 		args['studio_args'] = {}
  	return args
 """
+# DEV VERSION:
+"""
+def parse_args():
+	import argparse
+	parser = argparse.ArgumentParser()
+	parser.add_argument("-logging", nargs='?', default='0',
+	                    help='Log level pass 1 for all, 10 for debug, etc')
+	parser.add_argument("-style", nargs='?', default='qshot')
 
+	return {
+	    'logging': parser.parse_args().logging != '0',
+	    'loglevel': int(parser.parse_args().logging) or 20,
+	    'style': parser.parse_args().style
+	}
+"""
 # =============================================================================
 
 
@@ -294,7 +331,7 @@ def setup_logging(level=0,
 	if not level and '-logging' in sys.argv:
 		# SYS.ARGV DISABLED! @93483027u
 		try:
-			level = int(sys.argv[sys.argv.index('-logging')+1])
+			level = PargArse.get('logging', int, 0)
 		except:
 			import qshot
 			qshot.RAISE_HELL('Failed to extract level from sys.argv (%s)' % sys.argv)
