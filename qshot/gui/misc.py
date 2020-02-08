@@ -61,28 +61,28 @@ class ConfigMenu(QtGui.QMenu):
 
 		# TaskStatus
 		qth.makeAction(self, 'Schedule/Status',
-		               lambda *x: acdialogs.showScheduleWindow(self.mainWindow()),
+		               partial(acdialogs.showScheduleWindow, self.mainWindow()),
 				       qicons.view.calendar)
 
 		history = QtGui.QMenu(self)
 		history.setTitle('History')
 		history.setTearOffEnabled(True)
 
-		PROJECTS = ('knutsen2', 'kutoppen2', 'kardemommeby')
-		for prj in PROJECTS: # dbconfig
+		PROJECTS = ('knutsen2', 'kutoppen2')
+		for prj in ('knutsen2', 'kutoppen2', 'kardemommeby'): # dbconfig
 			qth.makeAction(history, '%s Task History' % prj.capitalize(),
-				           lambda x, prj=prj: acrun.show_history('task', prj),
+				           partial(acrun.show_history, 'task', prj),
 			               icon=qicons.icons.history.QIcon)
-		for prj in ('knutsen2', 'kutoppen2'): # dbconfig
+		for prj in PROJECTS: # dbconfig
 			qth.makeAction(history, '%s Editorial History' % prj.capitalize(),
-				           lambda x, prj=prj: acrun.show_history('editorial', prj),
+				           partial(acrun.show_history, 'editorial', prj),
 			               icon=qicons.icons.history.QIcon)
-			history.addSeparator()
+		history.addSeparator()
 
 		for prj in PROJECTS: # dbconfig
 			if qshot.beta.show_eventlog:
 				qth.makeAction(history, '%s EventLog' % prj.capitalize(),
-					           lambda x, prj=prj: acrun.show_history('eventlog', prj),
+					           partial(acrun.show_history, 'eventlog', prj),
 					           icon=qicons.icons.history.QIcon)
 
 		schedule = QtGui.QMenu(self)
@@ -91,11 +91,11 @@ class ConfigMenu(QtGui.QMenu):
 
 		for prj in PROJECTS:
 			qth.makeAction(schedule, 'Tripletex Sync (%s)' % prj.capitalize(),
-						   lambda *x: acrun.tripletex_sync('knutsen2'),
+						   partial(acrun.tripletex_sync, prj),
 						   icon=qicons.logos.tripletex_16)
 		schedule.addSeparator()
 		qth.makeAction(schedule, 'Tripletex Jupyter',
-		               lambda *x: acrun.jupyter(),
+		               partial(acrun.jupyter),
 		               icon=qicons.logos.tripletex_16)
 		schedule.addSeparator()
 		for prj in PROJECTS:
@@ -103,25 +103,6 @@ class ConfigMenu(QtGui.QMenu):
 			               partial(acrun.omniplan_dump, 'Asset', prj),
 			               icon=qicons.filetypes.excel.QIcon)
 
-		#schedule.addSeparator()
-        #
-		#for projectname, linktype in [('sabeltann',('Asset','Sequence','Shot')),
-		#                              ('knutsen2',('Asset',))]:
-		#	for typ in linktype:
-		#		qth.makeAction(schedule, ('Export %s Tasks to Excel (%s)'
-		#		                          % (typ.capitalize(), projectname.capitalize())),
-		#		               partial(self.exportData, 'excel', typ, projectname),
-		#		               icon = qicons.filetypes.excel)
-        #
-		#schedule.addSeparator()
-		#qth.makeAction(schedule, 'Export Knutsen data to Google Sheets',
-		#               acrun.knutsen_to_google,
-		#               icon=qicons.logos.google_blue)
-        #
-		#qth.makeAction(schedule, 'Export Asset Tasks to MsProject Csv (Sabeltann)',
-	    #               lambda *x: self.exportData('msproject', 'Asset', projectname),
-	    #               icon=qicons.logos.MicrosoftProject)
-        #
 		self.addMenu(schedule)
 		self.addMenu(history)
 		self.add_debug_menu()

@@ -19,8 +19,6 @@ def run(project):
 		project = api.resolve('Project', project)
 
 	steps = qshot.config.tasks.step.get_steps('Shot', project, playable=True)
-	if 'animatic' in steps:
-		steps.pop(steps.index('animatic'))
 
 	print('='*80)
 	print('Scan %s (%s)' % (project.code, ', '.join(steps)))

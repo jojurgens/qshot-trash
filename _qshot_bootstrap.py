@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime
 
-__version__ = '3.0-beta53e'
+__version__ = '3.0-beta54a'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
 
@@ -149,6 +149,54 @@ LOCATION = 'home' if HOSTNAME=='joju' else 'oslo'
 
 # =============================================================================
 
+# SYS.ARGV DISABLED! @93483027u
+# Need to figure out way of dealing with unknown args. Using parser.parse_known_args()
+# fails when flag starts with -h. Using dirty sys.argv parsing hack for now
+# (qshot.lib.helpers.extract_sys_argv() doesn't work)
+"""
+def parse_args():
+	'''
+	Exctract args from sys.argv. Note that this will NOT fail if unknown args
+	are passed - they will simply be added to a separate dict. ::
+
+	  $ python qshot/gui/main.py -studio /my_custom_studio_location -studio_args "-qcache dev" -style light -hateful_arg hello hello
+	'''
+	import argparse
+	parser = argparse.ArgumentParser()
+	parser.add_argument("-logging", nargs='?', default='0',
+	                    help='Log level pass 1 for all, 10 for debug, etc')
+	parser.add_argument("-style", nargs='?', default='qshot',
+	                    help="Gui scheme")
+	parser.add_argument("-studio", nargs='?', default='',
+	                    help="Path to alternative version of studio-env. The default one is set system wide in PYTHONPATH")
+	parser.add_argument("-studio_args", nargs='?', default='',
+	                    help="Args that are passed on to studioenv")
+
+	parsed, unknown = parser.parse_known_args()
+
+	args = parsed.__dict__
+	args['logging'] = args['logging'] != '0'
+	args['loglevel'] = int(args['logging']) or 20
+	args['unknown_args'] = unknown
+
+	if args['studio_args']:
+		from itertools import izip
+		def pairwise(iterable):
+			a = iter(iterable)
+			return izip(a, a)
+		studio_args = {}
+		for flag, value in pairwise(args['studio_args'].split(' ')):
+			#print('%s = %s' % (flag.replace('-', ''), value))
+			studio_args[flag.replace('-', '')] = value
+		args['studio_args'] = studio_args
+	else:
+		args['studio_args'] = {}
+ 	return args
+"""
+
+# =============================================================================
+
+
 # If running from a pyw file, disable stdout, as this can sometimes cause
 # 'Bad File Descriptor' errors.
 # June 2018 - suddenly started getting crashes with this. Turned it off for a while
@@ -243,9 +291,14 @@ def setup_logging(level=0,
                   stdout_to_logger = False,
                   format_template = ''):
 	# Start logging as early as possible
-	if not level:
-		args = parse_args()
-		level = parse_args()['loglevel'] or 0
+	if not level and '-logging' in sys.argv:
+		# SYS.ARGV DISABLED! @93483027u
+		try:
+			level = int(sys.argv[sys.argv.index('-logging')+1])
+		except:
+			import qshot
+			qshot.RAISE_HELL('Failed to extract level from sys.argv (%s)' % sys.argv)
+
 	import qshot.loggers2 as loggers2
 	if level:
 		loggers2.getLogger('').setLevel(level)
@@ -323,20 +376,6 @@ def bootstrap_sqalchemy():
 		sys.path.append(importdir)
 		import sqlalchemy
 	return sqlalchemy
-
-def parse_args():
-	import argparse
-	parser = argparse.ArgumentParser()
-	parser.add_argument("-logging", nargs='?', default='0',
-	                    help='Log level pass 1 for all, 10 for debug, etc')
-	parser.add_argument("-style", nargs='?', default='qshot')
-
-	return {
-	    'logging': parser.parse_args().logging != '0',
-	    'loglevel': int(parser.parse_args().logging) or 20,
-	    'style': parser.parse_args().style
-	}
-
 
 if __name__=='__main__':
 	from qshot.qt import QtGui,Qt,QtCore

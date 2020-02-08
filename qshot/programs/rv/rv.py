@@ -626,6 +626,7 @@ class PlayList(sdict):
 			return
 		if 'audio' not in cut:
 			return
+		fps = self.rv_options['outfps'] or RV_DEFAULTS['outfps']
 
 		# solan audio hack
 		try:
@@ -652,13 +653,12 @@ class PlayList(sdict):
 				# assertin'
 				if cut.get('audio_offset_seconds') is not None:
 					calculate_just_to_be_sure = \
-					    float(cut['audio_offset_frames']) / (self.rv_options['outfps'] * -1)
+					    float(cut['audio_offset_frames']) / (fps * -1)
 
 					if cut['audio_offset_seconds'] != calculate_just_to_be_sure:
 						raise ValueError('audio_offset mismatch')
 				else:
 					frames = float(cut['audio_offset_frames'])
-					fps = self.rv_options['outfps']
 					cut['audio_offset_seconds'] = frames / (fps * -1)
 			else:
 				cut['audio_offset_seconds'] = None

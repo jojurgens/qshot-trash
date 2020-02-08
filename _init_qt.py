@@ -68,8 +68,14 @@ def startup(applyStyle='', getQtModules=False):
 	"""
 	import _qshot_bootstrap
 	QT_VERSION = _qshot_bootstrap.QT_VERSION
-	if applyStyle=='':
-		applyStyle = _qshot_bootstrap.parse_args()['style']
+	
+	# # SYS.ARGV DISABLED! @93483027u
+	## parsed_args = _qshot_bootstrap.parse_args()
+	# Need to figure out way of dealing with unknown args. Using parser.parse_known_args()
+	# fails when flag starts with -h	
+	##if applyStyle=='':
+	##	applyStyle = _qshot_bootstrap.parse_args()['style']
+	
 	tm = time.time()
 
 	if QT_VERSION=='PyQt4':

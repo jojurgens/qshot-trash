@@ -270,8 +270,8 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 		super(_OutputSettingsWidget, self).__init__(parent)
 		LOG.debug('')
 
-		if qshot.DEV:
-			self.setStyleSheet('border:1px solid brown')
+		#if qshot.DEV:
+		#	self.setStyleSheet('border:1px solid brown')
 		self.project = project
 		vbox = QtGui.QVBoxLayout()
 		self.setLayout(vbox)
@@ -279,7 +279,7 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 		vbox.addLayout(hbox)
 
 		lab = QtGui.QLabel("Output Folder:")
-		lab.setStyleSheet('color:rgb(188,188,188)')
+		#lab.setStyleSheet('color:rgb(188,188,188)')
 		self.outputEditorial = QtGui.QRadioButton('Editorial (default)', self)
 		self.outputEditorial.setChecked(True)
 		self.outputDailies   = QtGui.QRadioButton('Dailies', self)
@@ -292,6 +292,8 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 	                                QtGui.QSizePolicy.Minimum))
 
 		self.customPath = pathWidget.PathWidget(self)
+		self.customPath.setEnabled(False)
+		self.customPath.setStyleSheet('')
 ##		except Exception as err:
 ##			warn(repr(err))
 ##			self.customPath = QtGui.QLineEdit(self)
@@ -306,14 +308,15 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 		LOG.debug('')
 		outType = self.outputType()
 		LOG.debug('outType=%s'%outType)
-		self.customPath.setEnabled(True)
 		if outType == 'editorial':
 			self.customPath.setEnabled(False)
-			self.customPath.setText(self.project['path_root']+'/editorial')
+			self.customPath.setText('')#self.project['path_root']+'/editorial')
 		elif outType == 'dailies':
-			self.customPath.setText(self.project['path_root']+'/dailies/%s'\
-			                        % dt.datetime.now().strftime('%Y-%m-%d'))
+			self.customPath.setEnabled(True)
+			pth = self.project['path_root']+'/dailies/%s' % dt.datetime.now().strftime('%Y-%m-%d')
+			self.customPath.setText(os.path.normpath(pth))
 		else:
+			self.customPath.setEnabled(True)
 			self.customPath.setText('')
 		self.valueChanged.emit()
 

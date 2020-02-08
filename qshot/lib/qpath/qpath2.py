@@ -47,7 +47,7 @@ if sys.version[0]=='2':
 FILETYPES_IMAGE = ['jpg','jpeg','png','psd','gif','tif','tiff','tga',
                    'dpx','exr','iff','bmp','dib','cr2','nef','dng',
                    'jp2', 'jpx', 'tx'] # Should only be formats supported by ImageMagick? - tx
-FILETYPES_MOVIE = ['mov','mpg','mpeg','mp4','m4v','avi','mkv','wmv']
+FILETYPES_MOVIE = 'mov mpg mpeg mp4 m4v avi mkv wmv mpv'.split(' ')
 FILETYPES_DOCUMENT = ('calc csv doc odf pdf rtf txt xls').split(' ')
 FILETYPES_3D = ('mb ma xgen spp sbs sbsar ztl abc vdb osl hip geo bgeo bgeo.sc'
                 ' blend sim sim.gz sim.sc rat ifd ifd.sc obj dfx fbx').split(' ')
@@ -2264,6 +2264,20 @@ class _WalkList(object):
 			print("Warning: Path.files('%s') is a lot slower than Path.listdir" % pattern)
 
 		return [p for p in filelist if _isfile(p)]
+
+	def images(self, pattern=None, types=None, fast=False, guess=True, **kwargs):
+		'''List of images in this directory.
+
+		Looks for files of type *jpg, jpeg, png, psd, gif, tif, tiff, tga, dpx, exr, iff*'''
+		types = types or FILETYPES_IMAGE # make this a global config
+		return self.files(pattern, types, fast, guess, **kwargs)
+
+	def movies(self, pattern=None, types=None, fast=False, guess=True, **kwargs):
+		'''List of movies in this directory.
+
+		Looks for files of type *mov, mpg, mpeg, mp4, m4v, avi, mkv.*'''
+		types = types or FILETYPES_MOVIE # make this a global config
+		return self.files(pattern, types, fast, guess, **kwargs)
 
 	def listdir(self, pattern=None, types=None, fast=False, **kwargs):
 		'''List of items in this directory.

@@ -5,6 +5,7 @@ __all__ = ['catch_errors', 'swallow', 'RAISE_HELL',
 import os, sys
 import warnings
 import traceback
+import _qshot_bootstrap
 import qshot
 from qshot import Path
 import qshot.lib.error_reporting
@@ -25,12 +26,23 @@ class Environment(object):
 	def get(cls, env_name, projectname, very_stupid_maya_qshot_hack=False, **kwargs):
 		import time
 		tm = time.time()
-		try:
-			import studio
-		except ImportError:
-			import sys
-			sys.path.append(r'S:\pipeline\qscripts\studio\studio-dev')
-			import studio
+
+		# Look for studio arguments in sys.argvs
+		studio_path, kwargs = cls._parse_sys_argv(kwargs)
+
+		if studio_path:
+			sys.path.insert(0, studio_path)
+			try:
+				import studio
+			except ImportError:
+				raise ImportError('Failed to import the version of studio defined in command line args')
+			sys.path.pop(0)
+		else:
+			try:
+				import studio
+			except ImportError:
+				sys.path.append(r'S:\pipeline\qscripts\studio\studio-master')
+				import studio
 
 		env = studio.Environment(env_name, projectname, **kwargs)
 		env.set_envs(set_sys_path=True, check_exists=True, echo=False,
@@ -39,13 +51,37 @@ class Environment(object):
 		return env
 
 	@classmethod
+	def _parse_sys_argv(cls, kwargs):
+		# # SYS.ARGV DISABLED! @93483027u
+		# Need to figure out way of dealing with unknown args. Using parser.parse_known_args()
+		# fails when flag starts with -h. Using dirty sys.argv parsing hack for now
+		# (qshot.lib.helpers.extract_sys_argv() doesn't work)
+
+		studio_args = {}
+		studio_path = sys.argv[sys.argv.index('-studio')+1] if '-studio' in sys.argv else ''
+
+		if '-studio_args' in sys.argv:
+			studio_args_str = sys.argv[sys.argv.index('-studio_args')+1]
+			if studio_args_str:
+				from itertools import izip
+				def pairwise(iterable):
+					a = iter(iterable)
+					return izip(a, a)
+				for flag, value in pairwise(studio_args_str.split(' ')):
+					#print('%s = %s' % (flag.replace('-', ''), value))
+					studio_args[flag.replace('-', '')] = value
+
+			for k, v in studio_args.items():
+				if k not in kwargs:
+					kwargs[k] = v
+		return studio_path, kwargs
+
+	@classmethod
 	def restore(cls):
 		os.environ.data.clear()
 		os.environ.data.update(cls._original_env)
 		sys.path = cls._original_syspath
 
-if __name__=='__main__':
-	studio_env('sabeltann')
 
 def extract_thumbnail(*args, **kwargs): # backwards compatibility
 	from qshot.thumbnail import extract_thumbnail

@@ -168,8 +168,9 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 		_found_versions, _found_shots = [], []
 		###print('Step:'+step)
 		_step_shots = [s.copy() for s in shots]
-		read.add_master_version_to_shot(_step_shots, step, inject=True,
-		                                show_selected_step_only=True,
+		read.add_master_version_to_shot(_step_shots, step, inject = True,
+		                                show_selected_step_only = True,
+		                                show_master_only = True,
 		                                caller = 'export_shots_to_mov2')
 
 		for s in _step_shots:
@@ -349,7 +350,7 @@ def _get_rv_session(entity, output_dir,
 			fps = qshot.constants.FPS_DEFAULT
 	else:
 		try:
-			fps = entity['project']['fps']
+			fps = entity['project']['fps'] or qshot.constants.FPS_DEFAULT
 		except:
 			fps = qshot.constants.FPS_DEFAULT
 			print('WARNING: fps has not been set on project in Qshot. Using default value (%i)' % fps)
