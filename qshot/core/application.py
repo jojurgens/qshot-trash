@@ -2,13 +2,13 @@
 from __future__ import print_function
 __all__ = ['Api', 'AppRegistry', 'Application', 'Cache', 'Commands', 'Gui',
            'connect_app2018', 'connect_to_app2',
-           'get_app_from_parent', 'restart_app', 'SCHEME']
+           'get_app_from_parent', 'restart_app']
 
 import os, sys
 import inspect
 import warnings
 import imp
-from _qshot_bootstrap import (_IS_MAYA, SCHEME, _PLASTIQUE)
+
 import _qshot_bootstrap
 from support import DebugHelpers
 import exceptions as exc
@@ -116,7 +116,7 @@ class Application(object):
 		else:
 			self.registry = registry
 
-		if _IS_MAYA and not parent_widget:
+		if _qshot_bootstrap._IS_MAYA and not parent_widget:
 			from qshot.qt import getWindowParent
 			self._parent_widget = getWindowParent()
 		else:

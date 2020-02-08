@@ -1,5 +1,6 @@
 import os
 os_path_getsize = os.path.getsize
+import qshot
 from qshot import api
 import qshot.lib.helpers as h
 import qshot.entities.version.version as _version
@@ -33,7 +34,7 @@ def get_version_summary(version, all_versions=None):
 
 	if code.startswith('-'):
 		code = code[1:]
-	title_color = ('lightBlue','blue')[qshot.config._stupid_gui_config.SCHEME=='light']
+	title_color = ('lightBlue','blue')[qshot._GUI_STYLE=='light']
 	if version.get(qshot.constants.VERSION_HACK_this_is_the_step_we_want) is False:
 		title_color = 'grey'
 	html = [('<font color={title_color}>{code}</font>{status}').format(**locals())]

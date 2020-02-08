@@ -4,9 +4,9 @@ when the widgets are built *or is it shown_ dont remember)
 
 3.0:
 
-from qshot.config._stupid_gui_config import look, SCHEME
+from qshot.config._stupid_gui_config import look
 
-if SCHEME=='light':
+if qshot._GUI_STYLE=='light':
 	import qshot.qt.style.stylesheet.light_stylesheet as stylesheet
 else:
 	import qshot.qt.style.stylesheet.dark_stylesheet as stylesheet

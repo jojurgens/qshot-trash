@@ -22,7 +22,7 @@ class Icon(Path):
 		return icon
 
 	def getQPixmap(self, invert=False):
-		if invert=='maybe' and _qshot.core.SCHEME=='light':
+		if invert=='maybe' and qshot._GUI_STYLE=='light':
 			invert = True
 		if invert:
 			if str(self)+'-inverted' not in self.__cached_pixmaps__:

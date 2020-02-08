@@ -716,7 +716,7 @@ class _ResizeImage_mixin(object):
 class _ViewBase(_DragDropMixin):
 	_last_under_mouse = [None]
 
-	if 'dark' in qshot.core.SCHEME:
+	if 'dark' in qshot._GUI_STYLE:
 		_focusColor = '87,102,124'
 		_noFocusColor = 'rgb(22,22,22)' # transparent
 	else:

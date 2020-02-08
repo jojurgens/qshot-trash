@@ -2,8 +2,9 @@
 # cleaning this up is a lot of work as long as we need to support Qshot 2, so
 # leave it for now.
 
+import qshot
 from qshot.qt import QtGui
-from qshot.config._stupid_gui_config import look, css_color, SCHEME
+from qshot.config._stupid_gui_config import look, css_color
 colors = look['colors']
 
 from qshot import Path
@@ -20,9 +21,6 @@ DARK_TABS      = (qss / 'QTabWidget.qss').read()
 #LIGHT_TABS     = (qss / 'QTabWidget-light.qss').read()
 SHOTGUN        = ''#(qss / 'shotgun.qss').read()
 QSPLITTER      = '' # (qss / 'trash.qss').read() > pyqt5 ugly qsplitter
-
-if SCHEME=='light':# haha, i suck
-	DARK_COMBO = (qss / 'QComboBox_light.qss').read()
 
 
 class ScrollBar(QtGui.QScrollBar):

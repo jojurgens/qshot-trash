@@ -1,6 +1,7 @@
 import sys
 import warnings
 
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.QtGui import QMessageBox
 
@@ -266,9 +267,7 @@ class Gui(object):
 
 	def set_widget_stylesheet(self, name, widget, *args, **kwargs):
 		import weakref
-		import qshot.config._stupid_gui_config
-
-		if qshot.config._stupid_gui_config.SCHEME == 'light':
+		if qshot._GUI_STYLE == 'light':
 			import qshot.qt.style.stylesheet.light_stylesheet as stylesheet
 		else:
 			import qshot.qt.style.stylesheet.dark_stylesheet as stylesheet

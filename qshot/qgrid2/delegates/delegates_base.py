@@ -88,7 +88,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		self.editable = editable
 		self.hoverImage = QtGui.QPixmap(r'S:\pipeline\qscripts\qscripts_jj\qscripts\packages\gui\resources\icons\help.jpg')
 		self._transparent_png = qicons2.gui.transparent.getQPixmap()
-		self.dark = 'dark' in qshot.core.SCHEME
+		self.dark = 'dark' in qshot._GUI_STYLE
 		self.cachedColors()
 
 		#if self._DELEGATE_DRAW_GRID:

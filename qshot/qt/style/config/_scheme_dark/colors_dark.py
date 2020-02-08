@@ -6,7 +6,7 @@ import qshot as _qshot
 from qshot import odict as _odict
 _NOISY = False
 
-if _qshot.core.SCHEME == '2x':
+if _qshot._GUI_STYLE == '2x':
 	# colors
 	_BASE = 55     # list background, tab stripe, button borders
 	_WINDOW = 65   # general background color

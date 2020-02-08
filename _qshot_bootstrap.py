@@ -169,7 +169,6 @@ class PargArse(object):
 		return default
 
 GUI_STYLE = PargArse.get(PargArse.style, 'light')
-SCHEME = GUI_STYLE
 _PLASTIQUE = True
 
 # SYS.ARGV DISABLED! @93483027u
@@ -265,8 +264,6 @@ _executable = sys.executable.lower()
 _IS_MAYA = 'maya' in _executable
 _IS_NUKE = 'nuke' in _executable
 _IS_RV = 'rv' in _executable
-SCHEME = 'dark'
-_PLASTIQUE = True
 ERRORLOGGER = 'rollbar'
 
 del(_executable)

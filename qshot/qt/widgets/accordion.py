@@ -25,6 +25,7 @@ Changes:
   #
 '''
 import os
+import qshot
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.QtCore import Qt, pyqtSignal, QRect, QEvent, QMimeData
@@ -36,12 +37,9 @@ import qshot.loggers2
 
 import qshot
 from qshot.qt.qthelpers import makeColor, makeBrush
-#import qshot.config._stupid_gui_config as config_gui
 import qshot.icons2 as qicons
-#import qshot.qt.style.stylesheet.dark_stylesheet as dark_stylesheet
-#WHITE = config_gui.SCHEME=='light'
 from qshot.config._stupid_gui_config import look, layoutPrefs
-from qshot.qt.style.config.color import SCHEME, ColorConfig2, stylesheet, stylesheetOld
+from qshot.qt.style.config.color import ColorConfig2, stylesheet, stylesheetOld
 
 LOGALOT = False
 LOGNAME = qshot.loggers2.getLogName(__file__)
@@ -539,7 +537,7 @@ class AccordionWidget( QScrollArea ):
 
 		self.setWidget( widget )
 
-		if SCHEME != 'light':
+		if qshot._GUI_STYLE != 'light':
 			self.setVerticalScrollBar(stylesheetOld.ScrollBar(self))
 			self.setHorizontalScrollBar(stylesheetOld.ScrollBar(self))
 

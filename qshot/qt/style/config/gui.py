@@ -1,8 +1,6 @@
 import qshot
-import qshot.core
-SCHEME = qshot.core.SCHEME
 
-if SCHEME=='light':
+if qshot._GUI_STYLE=='light':
 	import _scheme_light.colors_light as colors
 	import _scheme_light.stylesheet_light as stylesheet
 	from _scheme_light.colors_light import (_BASE, _WINDOW, COLORS3, miscColors)

@@ -6,7 +6,7 @@ _BASE = 255
 _WINDOW = 255
 
 
-if _qshot.core.SCHEME == '2x':
+if _qshot._GUI_STYLE == '2x':
 	pass
 else:
 	_BASE   = 255     # list background, tab stripe, button borders

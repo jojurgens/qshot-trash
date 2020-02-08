@@ -6,14 +6,14 @@ from __future__ import print_function
 import time
 from copy import deepcopy
 
+import qshot
 import qshot.core
 from qshot import odict as _odict
 from qshot.qt import QtGui,QtCore,Qt
 from qshot.qt.color import Color2
-SCHEME = qshot.core.SCHEME
 
 # py3 conversion fail
-if SCHEME=='light':
+if qshot._GUI_STYLE=='light':
 	import qshot.qt.style.config._scheme_light.colors_light as _colorconfig
 	import qshot.qt.style.config._scheme_light.stylesheet_light as stylesheet
 	import qshot.qt.style.stylesheet.dark_stylesheet as stylesheetOld
@@ -126,7 +126,7 @@ BUTTON_CSS = {
             left:21px;
             right:21px;
         }}"""}
-if qshot.core.SCHEME == 'light':
+if qshot._GUI_STYLE == 'light':
 	BUTTON_CSS['grey'] = (BUTTON_CSS['grey']
 	                            .replace('rgb(100,100,100)', 'rgb(200,200,200)')
 	                            .replace('rgb(20,20,20)', 'rgb(70,70,70)'))

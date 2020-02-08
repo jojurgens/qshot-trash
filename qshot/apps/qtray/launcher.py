@@ -523,11 +523,8 @@ class QLaunch(_base):
 		from qshot.gui.widgets import projectmenu
 		lay = QtGui.QHBoxLayout()
 		button = projectmenu.ProjectMenuButton2(self)
-		#from qshot.qt.darkscheme import applyScheme
-		#applyScheme(self)
 		import qshot.qt.style
 		qshot.qt.style.applyQshotStyle(self)
-		#button.setStyleSheet('background:rgb(55,55,55);color:white')
 		lay.setContentsMargins(10, 0, 10, 0) # ltrb
 		lay.addWidget(button)
 		self.gui.verticalLayout_18.insertLayout(1, lay)

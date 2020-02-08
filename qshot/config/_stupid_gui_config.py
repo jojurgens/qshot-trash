@@ -38,25 +38,14 @@ default_page_config = {
 
 
 
-if qshot.EXECUTABLE == 'rvXXXX':
-	SCHEME = 'darker'
-elif qshot.EXECUTABLE == 'hiero':
-	SCHEME = 'hiero'
-else:
-	if hasattr(qshot, 'SCHEME'):
-		SCHEME = qshot.core.SCHEME
-	else:
-		SCHEME = 'dark'
-
-
 # All the color config and stylesheet classes are an absolute mess, but
 # cleaning this up is a lot of work as long as we need to support Qshot 2, so
 # leave it for now.
-if SCHEME == 'dark':
+if qshot._GUI_STYLE == 'dark':
 	#from qshot.qt.style.stylesheet.dark import *
 	from qshot.qt.style.stylesheet.dark import _NOISY, _no_chrome_combo, look, css_color
 	import qshot.qt.style.stylesheet.dark as scheme
-elif SCHEME == 'light':
+elif qshot._GUI_STYLE == 'light':
 	from qshot.qt.style.stylesheet.light import *
 	import qshot.qt.style.stylesheet.light as scheme
 else:

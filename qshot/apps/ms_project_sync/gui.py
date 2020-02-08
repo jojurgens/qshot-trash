@@ -24,7 +24,6 @@ import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
 import qshot.qt.widgets.checkBoxCombo2015 as checkBoxCombo2015 # deprecating checkBoxCombo2015
 from qshot.qt.color import namedColors
-import qshot.config._stupid_gui_config as guiconfig
 import qshot.qt.style.config.color as colorconf
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.qtwidgets2 as qtw2

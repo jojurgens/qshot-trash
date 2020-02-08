@@ -18,6 +18,7 @@ DARK_TABS      = (qss / 'QTabWidget.qss').read()
 SHOTGUN        = ''#(qss / 'shotgun.qss').read()
 QSPLITTER      = '' # trash.qss > pyqt5 ugly qsplitter
 
+DARK_COMBO = (qss / 'QComboBox_light.qss').read()
 
 class ScrollBar(QtGui.QScrollBar):
 	def sliderChange(self, *x):

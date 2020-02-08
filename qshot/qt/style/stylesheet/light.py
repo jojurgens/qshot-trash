@@ -4,7 +4,6 @@
 
 from qshot.qt.style.stylesheet.dark import *
 from qshot.qt.style.stylesheet.dark import _NOISY, _no_chrome_combo, look
-import qshot.qt.style.stylesheet.dark as dark
 from qshot.qt.style.config._scheme_light.colors_light import *
 from qshot.qt.style.config._scheme_light.colors_light import COLORS3, _BASE, _WINDOW
 
@@ -39,7 +38,7 @@ TRUE_IRIS_BLUE = (3,180,204)
 	    },
 """
 
-DARKEST = qshot.core.SCHEME=='darkest'
+DARKEST = qshot._GUI_STYLE=='darkest'
 ##_BASE = 55
 ##_WINDOW = 65
 ##
@@ -199,15 +198,16 @@ look = sdict(**{
             show_status_icons = True
         ),
         'asset': sdict(
-            char        = '#eff4a7',
-##            prop_bakery = '#90EAC0',
-##            prop_morten = '#55FFAA',
+            char        = 'blue',
             prop_bakery = '#9fffaa',
             prop_morten = '#9fffaa',
-            prop        = '#9fffaa',
-            prop2       = '#94d39b', # dimmer
-            set         = '#adc9ea', #'#bddbfe',
-            set2        = '#adc9ea' # dimmer
+            prop        = 'green',
+            prop2       = 'red', # dimmer
+            set         = 'fuchsia', #'#bddbfe',
+            set2        = 'pink', # dimmer
+            vfx         = 'brown',
+            vehicle     = 'orange',
+            setdress    = 'grey',
             )
     }),
 

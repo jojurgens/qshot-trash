@@ -10,7 +10,7 @@ from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
 from qshot.qt import QtCore, QtGui
 import qshot.config
-from qshot.config._stupid_gui_config import look, SCHEME
+from qshot.config._stupid_gui_config import look
 from qshot.loggers2 import getLogger, getLogName
 LOG = getLogger(getLogName(__file__))
 
@@ -351,8 +351,7 @@ def applyScheme(gui, dark=True, style=None,
 		LOG.debug('Applied scheme in %s seconds' % round(time.time()-tm, 3))
 		tm = time.time()
 
-		if applyNewStyleSheet_yesReally\
-		   and qshot.core.SCHEME!='light':
+		if applyNewStyleSheet_yesReally and qshot._GUI_STYLE!='light':
 			tm = time.time()
 			##tm = time.time()
 			##import qshot.ui.icons_gui.gui_qrc

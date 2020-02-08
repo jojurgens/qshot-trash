@@ -8,6 +8,7 @@ import datetime as dt
 import warnings
 from  functools import partial
 
+import qshot
 from qshot.qt import QtCore, QtGui, Qt, QtWebKit
 import qshot.qgrid2.constants as qgconst
 import qshot.application
@@ -260,8 +261,7 @@ class Details(QtGui.QWidget):
 			if hasattr(w, 'styleSheet') and w.styleSheet()=='background-color: rgb(70, 70, 70);':
 				w.setStyleSheet('background-color: rgb(60, 60, 60);')
 
-		import qshot.config._stupid_gui_config
-		if qshot.config._stupid_gui_config.SCHEME == 'light':
+		if qshot._GUI_STYLE == 'light':
 			for w in self.gui.__dict__.values():
 				if isinstance(w, QtGui.QWidget):
 					styleSheet = w.styleSheet()
@@ -1067,8 +1067,7 @@ class Form(_FormBase):
 		if UI2:
 			self.gui.left_scrollArea.wheelEvent = override_wheelEvent
 
-		import qshot.config._stupid_gui_config as config_gui
-		if config_gui.SCHEME == 'light':
+		if qshot._GUI_STYLE == 'light':
 			self.gui.f_code.setStyleSheet('color: rgb(22, 22, 22);')
 			if hasattr(self.gui, 'f_title'):
 				self.gui.f_title.setStyleSheet('color: rgb(22, 22, 22);')

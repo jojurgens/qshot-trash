@@ -1,21 +1,21 @@
 __all__ = ['applyQshotStyle', 'applyQDarkStyleSheet', 'applyStyle']
 import os, sys, time
+
 import _qshot_bootstrap
-from qshot.core.application import SCHEME, _PLASTIQUE
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.loggers2 as loggers
 LOG = loggers.getLogger('qshot.STYLE')
 
-if SCHEME=='light':
+if _qshot_bootstrap.GUI_STYLE=='light':
 	import stylesheet.light
 else:
 	import stylesheet.dark as darkcss
 
 def applyQshotStyle(widget = None,
-                    scheme = SCHEME,
+                    scheme = _qshot_bootstrap.GUI_STYLE,
                     applyPalette = True,
                     applyCss = True,
-                    plastique = _PLASTIQUE,
+                    plastique = _qshot_bootstrap._PLASTIQUE,
                     appendCss = ''):
 	"""
 	Apply Qshot's stylesheet and palette. Note that this must be done as early
@@ -39,8 +39,6 @@ def applyQshotStyle(widget = None,
 	}
 
 	if scheme=='light':
-		# The light stylesheet is completely unusable. Just keeping it
-		# here as a reminder
 		LOG.info('Apply light scheme')
 		plastique = False
 		import qshot.qt.style.stylesheet.light

@@ -41,7 +41,7 @@ class MainMenuBar(object):
 			           callback = self.runJupyter,
 			           icon = qicons.qshot.cut)
 		#widget._menuBar_toolmenu.debugMenu.setStyleSheet('background-color:rgb(245,245,245);color:rgb(40,40,40)')
-		if not qshot.core.SCHEME=='light':
+		if not qshot._GUI_STYLE=='light':
 			parent.menuBar.setStyleSheet(self._styleSheet)
 
 

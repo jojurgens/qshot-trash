@@ -10,9 +10,9 @@ DEFAULT_STYLE = config_gui.look['style']
 if qshot.qt._QT5:
 	DEFAULT_STYLE = 'Fusion'
 
-if config_gui.SCHEME=='motif':
+if qshot._GUI_STYLE=='motif':
 	DEFAULT_STYLE = 'motif'
-##if config_gui.SCHEME=='white':
+##if qshot._GUI_STYLE=='white':
 ##	DEFAULT_STYLE = 'WindowsVista'
 
 def qApplication(qapp=None):
@@ -128,7 +128,7 @@ def launch(thing, parent=None, qapp=None, plastique=False, dark=False, show=True
 		if class_ is not None:
 			widget = class_(parent, *args, **kwargs)
 
-		if not qshot.core.SCHEME=='light':
+		if not qshot._GUI_STYLE=='light':
 			from darkscheme import applyScheme
 			widget.colorScheme = applyScheme(widget, dark)
 

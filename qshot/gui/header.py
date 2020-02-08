@@ -127,7 +127,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			self.menuBar.addMenu(m)
 
 			#self._menuBar_toolmenu.debugMenu.setStyleSheet('background-color:rgb(245,245,245);color:rgb(40,40,40)')
-			if not qshot.core.SCHEME=='light':
+			if not qshot._GUI_STYLE=='light':
 				self.menuBar.setStyleSheet("""
 QMenuBar {
     background-color: rgb(245,245,245);

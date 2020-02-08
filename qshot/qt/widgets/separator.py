@@ -1,5 +1,5 @@
-from qshot.qt import QtCore, QtGui
-import qshot.config._stupid_gui_config
+import qshot
+from qshot.qt import QtGui, QtCore, Qt
 
 class Separator(QtGui.QFrame):
 	def __init__(self, parent, dark=None, active = 60):
@@ -14,7 +14,7 @@ class Separator(QtGui.QFrame):
 				dark = True
 
 		#if dark:
-		if (dark or 'dark' in qshot.config._stupid_gui_config.SCHEME) and dark is not False:
+		if (dark or 'dark' in qshot._GUI_STYLE) and dark is not False:
 			self.setPalette(self.getPalette(active))
 
 		self.setFrameShape(QtGui.QFrame.HLine)
