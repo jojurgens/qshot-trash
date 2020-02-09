@@ -144,10 +144,10 @@ class QtBrowser(QtGui.QWidget):
         return self._toolBar
 
 
-##def main(parent, app, project, url=URL):
-##    browser = QtBrowser(parent, QtCore.QUrl(url))
-##    browser.setStyleSheet('')
-##    return browser
+def main(parent, app, project, url=URL):
+    browser = QtBrowser(parent, QtCore.QUrl(url))
+    browser.setStyleSheet('')
+    return browser
 
 if __name__=='__main__':
     app = QtGui.QApplication([])

@@ -28,7 +28,9 @@ del _hostapp
 # =============================================================================
 
 # QSHOT DEPLOY FUNKINESS 2020
+# This is quite a mess while we move to the new deploy system...
 PACKAGE_ROOT = os.path.dirname(__file__)
+ROOT_PACKAGE = PACKAGE_ROOT # needed for backwards compatibility - qscripts, for example
 __deploy__ = 'unknown'
 if 'qshot_deploy' in PACKAGE_ROOT:
 	sys.path.insert(0, os.path.dirname(PACKAGE_ROOT))
@@ -49,25 +51,21 @@ else:
 	EXTERNAL_PACKAGES = None
 
 
-##if 'qshot_deploy' in PACKAGE_ROOT:
-##	ICONS_DIR    = deploy_config.ICONS_DIR
-##	DOCS_DIR     = deploy_config.DOCS_DIR
-##	DOCS_API_DIR = deploy_config.DOCS_API_DIR
-##	VENDOR_DIR   = deploy_config.VENDOR_DIR
-##else:
-##	ICONS_DIR    = os.path.join(PACKAGE_ROOT, 'icons').replace('\\', '/')
-##	DOCS_DIR     = os.path.join(PACKAGE_ROOT, 'docs/').replace('\\', '/')
-##	DOCS_API_DIR = os.path.join(DOCS_DIR, 'docs_api').replace('\\', '/')
-##	VENDOR_DIR   = os.path.normpath(os.path.join(PACKAGE_ROOT, 'external'))
-
 ROOT         = os.path.join(PACKAGE_ROOT, 'qshot')                      # C:\qvisten_pipeline\qshot_deploy\qshot3-alpha\qshot
-ICONS_DIR    = os.path.join(PACKAGE_ROOT, 'icons').replace('\\', '/')   # C:/qvisten_pipeline/qshot_deploy/qshot3-alpha/icons
-DOCS_DIR     = os.path.join(PACKAGE_ROOT, 'docs/').replace('\\', '/')   # C:/qvisten_pipeline/qshot_deploy/qshot3-alpha/docs/
-DOCS_API_DIR = os.path.join(DOCS_DIR, 'docs_api').replace('\\', '/')    # C:/qvisten_pipeline/qshot_deploy/qshot3-alpha/docs/docs_api
+if 'qshot_deploy' in PACKAGE_ROOT:
+	ICONS_DIR    = deploy_config.ICONS_DIR       # c:\qvisten_pipeline\qshot_deploy\icons
+	DOCS_DIR     = deploy_config.DOCS_DIR        # c:\qvisten_pipeline\qshot_deploy\shared\docs
+	DOCS_API_DIR = deploy_config.DOCS_API_DIR    # c:\qvisten_pipeline\qshot_deploy\shared\docs\docs
+else:
+	ICONS_DIR    = os.path.join(PACKAGE_ROOT, 'icons').replace('\\', '/')   # C:/qvisten_pipeline/qshot_deploy/qshot3-alpha/icons
+	DOCS_DIR     = os.path.join(PACKAGE_ROOT, 'docs/').replace('\\', '/')   # C:/qvisten_pipeline/qshot_deploy/qshot3-alpha/docs/
+	DOCS_API_DIR = os.path.join(DOCS_DIR, 'docs_api').replace('\\', '/')    # C:/qvisten_pipeline/qshot_deploy/qshot3-alpha/docs/docs_api
+
 VENDOR_DIR   = os.path.normpath(os.path.join(PACKAGE_ROOT, 'external')) # C:\qvisten_pipeline\qshot_deploy\qshot3-alpha\external
 PACKAGES_DIR = os.path.normpath(os.path.join(PACKAGE_ROOT, 'packages')) # qload, qpath, qsnap -  C:\qvisten_pipeline\qshot_deploy\qshot3-alpha\packages
 EXTERNAL_C   = r'C:\qvisten_pipeline\python\py27-x64'
 EXTERNAL_S   = r'S:\pipeline\external\python\site-packages'
+# =============================================================================
 
 _SYS_PATH_ORIG = None
 def set_sys_path():
