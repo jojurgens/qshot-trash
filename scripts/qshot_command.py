@@ -1,6 +1,6 @@
 import os, sys, time
 opd = os.path.dirname
-#print sys.argv
+print sys.argv
 
 ROOT = opd(opd(__file__))+'\\'
 BETA = 'C:\\qvisten_pipeline\\qshot_testing\\qshot-3\\'

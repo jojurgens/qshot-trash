@@ -371,17 +371,12 @@ QMenu::indicator {
 		warnings = []
 
 		path = __file__.replace('\\','/')
-		dev = ''
-		if 'qshot/qshot/' in path:
-			pass
-		elif 'qshot/qshot-dev/' in path:
-			pass
-		else:
-			dev = Path(qshot.ROOT).up(1).name.replace('qshot-','')
+		dev_version = ''
+		if qshot.deploy_config and qshot.deploy_config.QSHOT3_MASTER not in path:
+			dev_version = os.path.split(os.path.dirname(os.path.dirname(qshot.__file__)))[-1]
+			warnings.append(dev_version)
 		if qshot.QT_VERSION != 'PyQt4':
 			warnings.append(qshot.QT_VERSION)
-		if dev:
-			warnings.append('%s %s' % (qshot.__version__, dev))
 		if qshot.database_config.test_db:
 			warnings.append('Test DB')
 		elif qshot.database_config.sqlite:
@@ -391,11 +386,11 @@ QMenu::indicator {
 			self.test_db_warning.setStyleSheet('color:red; font-size:20; '
 						                      'font-weight:bold; text-align:right')
 			self.test_db_warning.setText(' - '.join(warnings))
-		elif dev:
+		elif dev_version:
 			self.test_db_warning.setStyleSheet('color:grey; font-size:18;font-weight:bold')
 			self.test_db_warning.setText(' - '.join(warnings))
 
-		if dev or qshot.database_config.test_db:
+		if dev_version or qshot.database_config.test_db:
 			self.test_db_warning.setToolTip(path+'\n'+qshot.get_environment()['text'])
 
 	def _add_projectMenu(self):
