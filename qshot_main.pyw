@@ -1,7 +1,7 @@
 import os, sys, time
 
-import _init_qt
 import _qshot_bootstrap
+import _init_qt
 
 if __name__=='__main__':
 	qapp, splashscreen = _init_qt.show_qshot_splashscreen(qshot_version=_qshot_bootstrap.__version__)
