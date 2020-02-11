@@ -178,6 +178,7 @@ class PageManager(QtGui.QWidget):
 		page._initialLoad()
 		self._afterPageAdded(pageSet, page)
 		pageSet.currentWidget().page = page
+		self._connectSlots(page)
 
 		self.setCursor(Qt.ArrowCursor)
 
