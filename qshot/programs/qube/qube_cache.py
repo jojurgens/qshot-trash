@@ -29,8 +29,8 @@ if __name__=='__main__':
 import _qb as qb
 import qube_db as qdb
 import qshot
+from qshot import api
 from qshot import Path
-import qshot.sql.helpers as sqh
 import qshot.programs.qube.util as qutil
 import qube_db as qdb
 import arnold_info as arnie
@@ -55,7 +55,7 @@ def cache_job(qube_jobs, count_offset=0, total_count=0, print_all=True):
 
 	if new_jobs:
 		# Get jobs again from RenderJob table - including newly inserted ones (lazy bastard)
-		cached_jobs = sqh._sq_exe(cached_jobs_query)
+		cached_jobs = api.execute_query(cached_jobs_query)
 		cached_jobs = dict((x['id'],x) for x in cached_jobs)
 
 	for i, qjob in enumerate(qube_jobs):
@@ -78,7 +78,7 @@ def _fetch_qshot_renderjobs(qube_jobs):
 	ids = [x['id'] for x in qube_jobs]
 	cached_jobs_query = ("SELECT * FROM renderjob WHERE id IN (%s)"
                         % ','.join(map(str,ids)))
-	cached_jobs = sqh._sq_exe(cached_jobs_query)
+	cached_jobs = api.db._select(cached_jobs_query)
 	cached_jobs = dict((x['id'], x) for x in cached_jobs)
 	return cached_jobs, cached_jobs_query
 
@@ -95,7 +95,7 @@ def _insert_new_jobs_in_cache(qube_jobs, cached_jobs):
 			statement = statement.replace("'None'",'NULL').replace(' None,','NULL,')
 			print(statement.replace('VALUES ','\n    VALUES ')+'\n')
 			if not DRY_RUN:
-				sqh._sq_exe(statement)
+				api.db._insert(statement, scoped_session=False, commit=True)
 			new_jobs = True
 	return new_jobs
 
@@ -153,7 +153,7 @@ def _extract_agenda_info(qjob, cjob, print_jobname=False):
 			              old_peak=cjob['peak'],
 			              old_cpu=cjob['cpu_use'], **arninfo))
 			if not DRY_RUN:
-				sqh._sq_exe(statement)
+				api.db._update(statement, scoped_session=False, commit=True)
 
 		if cjob['cpu_use']!=arninfo['highest_cpu_use'] and arninfo['highest_cpu_use'] not in (None,-1, 0):
 			statement = (("UPDATE renderjob SET cpu_use={highest_cpu_use}"
@@ -163,7 +163,7 @@ def _extract_agenda_info(qjob, cjob, print_jobname=False):
 			              old_peak=cjob['peak'],
 			              old_cpu=cjob['cpu_use'], **arninfo))
 			if not DRY_RUN:
-				sqh._sq_exe(statement)
+				api.db._update(statement, scoped_session=False, commit=True)
 
 
 def setvalue(qjob, cjob, k, qube_column='', cache_column='', print_jobname=False):
@@ -187,7 +187,7 @@ def setvalue(qjob, cjob, k, qube_column='', cache_column='', print_jobname=False
 		               ck=ck, old=old_value, new=new_value))
 
 		if not DRY_RUN:
-			sqh._sq_exe(statement)
+			api.db._update(statement, scoped_session=False, commit=True)
 
 		cjob['CHANGED'].append([ck, old_value, new_value])
 		return [ck, old_value, new_value]
@@ -261,7 +261,7 @@ def _update_tally(qjob, cjob, print_jobname=False):
 			statement = (("UPDATE renderjob SET %s='%s', dirty=1"
 					      " WHERE id=%i;") % (k , tally[k], qjob['id']))
 			if not DRY_RUN:
-				sqh._sq_exe(statement)
+				api.db._update(statement, scoped_session=False, commit=True)
 
 			jobname = ('%i/%s: ' % (qjob['id'], qjob['name'])) if print_jobname else ''
 			print ('    {jobname}Change `{k}` from {old} to {new} on job'
@@ -318,7 +318,7 @@ def run(jobids=None, updatedAfter=None, chunksize=100,
 
 	count_offset = 0
 	for i, chunk in enumerate(chunks):
-		# Get the Qube jobs in this chunk AGAIN, buit now with agenda and subjobs.
+		# Get the Qube jobs in this chunk AGAIN, but now with agenda and subjobs.
 		tm = time.time()
 		jobs = qb.jobinfo(id=chunk, agenda=True, subjobs=SAVE_CACHE)
 		print('\nQUBE API: %i jobs in %s sec - (chunk %i of %i, %i total)'
