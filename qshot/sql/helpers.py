@@ -23,6 +23,7 @@ def _sq_exe(query_str,
             session=None,
             caller='',
             inject = None,
+			commit = True,
             precommit = qshot.constants.precommit_false):
 	if not scoped_session:
 		replace_sessions(caller='_sq_exe')
@@ -76,6 +77,8 @@ def _sq_exe(query_str,
 					session = replace_sessions('sqh.execute', exception=err)
 
 	result = session.execute(query_str)
+	if commit:
+		session.commit()
 ##	except Exception as err:
 ##		print repr(err)
 ##		if not scoped_session:
