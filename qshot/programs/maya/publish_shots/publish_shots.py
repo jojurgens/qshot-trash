@@ -405,10 +405,15 @@ class ShotPublisher(object):
 			Project.commit()
 			print('Saved changes to database')
 
-	def report(self):
+	def report(self, html=False):
 		import report
 		reload(report)
-		return report.report(self)
+
+		self.reporter = report.Report(self)
+		if html:
+			return self.reporter.html_text
+		else:
+			return self.reporter.text
 
 
 def resolve_projectname(path, error_handling='strict'):
@@ -468,7 +473,7 @@ def mayaPublish(mock=False, commit=True):
 				mayaWindow()._qshotPublishSHots = weakref.proxy(dialog)
 				dialog.show()
 			else:
-				print('\n'.join(report.report(publisher)))
+				print('\n'.join(publisher.report()))
 				publisher.update_db()
 
 	return publisher

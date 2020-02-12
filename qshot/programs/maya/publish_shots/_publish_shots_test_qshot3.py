@@ -116,7 +116,7 @@ def test_new_everything():
 	publisher = pub.mayaPublish()
 	assert publisher.messages=={}
 
-	assert report.report(publisher) == [
+	assert publisher.report() == [
 		'Create sequence q666.0',
 		'Create scene q666.0',
 		'Create 4 new shots:\n    q666.0_s001.0, q666.0_s002.0, q666.0_s003.0, q666.0_s004.0\n']
@@ -255,19 +255,20 @@ import unittest
 class TestPublishShots(unittest.TestCase):
 	def set_defaults(self)              : set_defaults()
 	def test_vanilla(self)              : test_vanilla()
-	def test_new_everything(self)       : test_new_everything()
-	def test_new_shot(self)             : test_new_shot()
 	def test_changed_cut(self)          : test_changed_cut()
 	def test_changed_edit(self)         : test_changed_edit()
+	def test_remove_from_scene(self):     test_remove_from_scene()
+	def test_new_everything(self)       : test_new_everything()
+	def test_new_shot(self)             : test_new_shot()
 	def test_link_to_new_scene(self)    : test_link_to_new_scene()
 	def test_link_to_another_scene(self): test_link_to_another_scene()
 
 if __name__=='__main__':
+	set_defaults()
+	test_vanilla()
 	test_changed_cut()
 	test_changed_edit()
 	test_remove_from_scene()
-	set_defaults()
-	test_vanilla()
 	test_new_everything()
 	test_new_shot()
 	test_link_to_new_scene()
