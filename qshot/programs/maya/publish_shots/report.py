@@ -50,55 +50,75 @@ def report(publisher, html=False):
 	text = []
 	if publisher.missing['sequence']:
 		text.append('Create sequence %s' % publisher.missing['sequence'])
-		htm['create_sequence'] = ['Create sequence <b>%s</b>' % publisher.missing['sequence']]
+		htm['New Sequenceuence'] = ['Create sequence <b>%s</b>' % publisher.missing['sequence']]
 
 	if publisher.missing['scene']:
 		text.append('Create scene %s' % publisher.missing['scene'])
-		htm['create_scene'] = ['Create scene <b>%s</b>' % publisher.missing['scene']]
+		htm['New Scene'] = ['Create scene <b>%s</b>' % publisher.missing['scene']]
 
 	if publisher.missing['shots']:
 		if len(publisher.missing['shots'])==1:
 			text.append('Create 1 new shot: %s' % publisher.missing['shots'][0])
-			htm['create_shot'] = ['Create 1 new shot <b>%s</b>' % publisher.missing['shots'][0]]
+			htm['New Shot'] = ['Create 1 new shot <b>%s</b>' % publisher.missing['shots'][0]]
 		else:
 			data = {
 				'shotcount': len(publisher.missing['shots']),
 				's': 's' if len(publisher.missing['shots']) > 1 else '',
 				'shotnames': ', '.join(publisher.missing['shots'])}
 			text.append('Create {shotcount} new shot{s}:\n    {shotnames}\n'.format(**data))
-			htm['create_shot'] = ['Create <font color=yellow>{shotcount}</font> new shot{s}:<br>{shotnames}\n'
+			htm['New Shot'] = ['Create <font color=yellow>{shotcount}</font> new shot{s}:<br>{shotnames}\n'
 								  .format(**data)]
 
+	if publisher.orphan_db_shots:
+		plural = len(publisher.missing) > 1
+		msg = (
+			'{a_shot__some_shots} could no longer be found in this Maya scene:'
+			'\n%s'
+			'\nIf {it_has__they_have} been deleted, please remove {it_them} in Qshot.'
+			'\nIf {it_has__they_have} been moved to another Maya scene, please'
+			 '\npublish shots from that scene as well'
+			 ).format(it_has__they_have = ['it has', 'they have'][plural],
+					  a_shot__some_shots = ['A shot', 'Some shots'][plural],
+					  it_them = ['it', 'them'][plural])
+
+		shotnames = [s.code for s in publisher.orphan_db_shots]
+		text.append(msg % ', '.join(sorted(shotnames)))
+		shotnames = ' '.join(['<font color=yellow>%s</font>, ' % s for s in shotnames])
+		htm['Removed Shots'] = msg.replace('\n', '<br>') % (shotnames+'<br>')
 
 	if publisher.messages:
-		changecount = sum([len(x) for x in publisher.changes.values()])
 		data = {
-			'count_changes': changecount,
-			's1': 's' if changecount>1 else '',
-			'count_shots': len(publisher.changes),
-			's2': 's' if len(publisher.changes)>1 else '',
+			'count_changes': publisher.CH_CH_CH_CHANGES,
+			's1': 's' if publisher.CH_CH_CH_CHANGES > 1 else '',
+			'count_shots': publisher.count_changed_shots,
+			's2': 's' if publisher.count_changed_shots > 1 else '',
 			'f': '<font color=yellow>',
 			'/f': '</font>'
 		}
 		text.append('Make {count_changes} update{s1} on {count_shots} shot{s2}:\n'.format(**data))
-		htm['update_shots'] = ['Make {f}{count_changes}{/f} update{s1} on {f}{count_shots}{/f} shot{s2}:\n'.format(**data)]
+		htm['Updated Shots'] = [('Make {f}{count_changes}{/f} update{s1}'
+								' on {f}{count_shots}{/f} shot{s2}:\n').format(**data)]
 		for shotname, entries in publisher.messages.items():
 			text.append(shotname)
-			htm['update_shots'].append('<br><b>%s</b>' % shotname)
+			htm['Updated Shots'].append('<br><b>%s</b>' % shotname)
 			for entry in entries:
 				text.append('    '+entry)
-				htm['update_shots'].append(entry)
+				htm['Updated Shots'].append(entry)
 
 	html_text = []
-	for k in ('create_seq', 'create_scene', 'create_shot', 'update_shots'):
+	for k in ('New Sequence', 'New Scene', 'New Shot',
+			  'Removed Shots', 'Updated Shots'):
 		if htm.get(k):
-			html_text.append('<p>')
-			html_text.append('\n<br>'.join(htm[k]))
+			html_text.append('<h3>%s</h3>' % k)
+			if isinstance(htm[k], (list, tuple)):
+				html_text.append('\n<br>'.join(htm[k]))
+			else:
+				html_text.append('\n'+htm[k])
 			#html_text.extend(htm[k])
-			html_text.append('</p>')
+			#html_text.append('</p>')
 
-	for line in html_text:
-		print(line)
+	#for line in html_text:
+	#	print(line)
 
 	html_text = (
 		'<body style="color:white; background-color: rgb(55,55,55); '

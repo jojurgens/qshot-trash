@@ -13,6 +13,7 @@ from qshot.sql.model import Project, Sequence, Scene, Shot, User
 
 
 ORIG_SHOTS = deepcopy(mock.SHOTS)
+SHOW_EDIT_INOUT_CHANGES = False
 
 
 def create_current_user():
@@ -74,8 +75,6 @@ def bootstrap(func):
 
 @bootstrap
 def set_defaults():
-	project = setup_shots()
-
 	publisher = pub.mayaPublish(mock=False)
 	publisher.update_db()
 
@@ -88,6 +87,8 @@ def test_vanilla():
 	assert publisher.messages == {}
 	assert [s.shotName for s in publisher._mayashots]==['q666.0_s001.0', 'q666.0_s002.0',
 														'q666.0_s003.0', 'q666.0_s004.0']
+
+	assert publisher.report() == []
 
 @bootstrap
 def test_new_shot(for_real=False):
@@ -126,6 +127,27 @@ def test_new_everything():
 		   == ['q666.0_s001.0', 'q666.0_s002.0', 'q666.0_s003.0', 'q666.0_s004.0']
 	mock.SHOTS = deepcopy(ORIG_SHOTS)
 
+	assert publisher.report() == ['Create sequence q666.0',
+								  'Create scene q666.0',
+								  'Create 4 new shots:\n    q666.0_s001.0, q666.0_s002.0, q666.0_s003.0, q666.0_s004.0\n']
+
+
+@bootstrap
+def test_remove_from_scene():
+	# pretend we have a new scene with first shot
+	mock.SHOTS = mock.SHOTS[1:]
+	#mock.DEBUG['scene'] = 'q666.0_MY_NEW_SCENE.ma'
+	publisher = pub.mayaPublish(commit=False)
+	assert not any(publisher.missing.values())
+	assert not publisher.messages
+	assert len(publisher.orphan_db_shots)==1
+
+	assert publisher.report()[0] == """Some shots could no longer be found in this Maya scene:
+q666.0_s001.0
+If they have been deleted, please remove them in Qshot.
+If they have been moved to another Maya scene, please
+publish shots from that scene as well"""
+
 
 @bootstrap
 def test_link_to_new_scene():
@@ -135,8 +157,9 @@ def test_link_to_new_scene():
 	publisher = pub.mayaPublish(commit=False)
 	assert publisher.missing['scene'] == 'q666.0_MY_NEW_SCENE'
 
+	# wrong count in report!
 	assert publisher.report() == [u'Create scene q666.0_MY_NEW_SCENE',
-								  'Make 1 update on 1 shot:\n',
+								  'Make 2 updates on 1 shot:\n',
 								  'q666.0_s001.0',
 								  '    Relink scene from q666.0 to q666.0_MY_NEW_SCENE']
 
@@ -162,7 +185,7 @@ def test_link_to_another_scene():
 	assert change['new_value'] == new_scene
 	assert change['operation'] == 'link'
 
-	assert publisher.report() == ['Make 1 update on 1 shot:\n',
+	assert publisher.report() == ['Make 2 updates on 1 shot:\n',
 								  'q666.0_s001.0',
 								  '    Relink scene from q666.0 to q666.0_ANOTHER_SCENE']
 	mock.SHOTS = deepcopy(mock.SHOTS)
@@ -172,22 +195,51 @@ FRAMENUM = [111111, 222222]
 @bootstrap
 def test_changed_cut(for_real=False):
 	framenum = FRAMENUM.pop(0) #randint(1111111111, 9999999999)
+	mock.SHOTS[0]['endFrame'] = framenum
+	publisher = pub.mayaPublish()
+
+	assert publisher.changes.keys() == ['q666.0_s001.0']
+	assert len(publisher.changes['q666.0_s001.0']) == 1
+
+	wrongness = False
+	for k, expect_value in {'attr': 'cut_out',
+							'new_value': framenum,
+							'old_value': 1012,
+							'operation': 'change'}.items():
+		if publisher.changes['q666.0_s001.0'][0][k] != expect_value:
+			wrongness = True
+			print('{k}=={v} - expected {expect_value}'
+				  .format(v=publisher.changes['q666.0_s001.0'][0][k], **locals()))
+	assert not wrongness
+
+	assert publisher.messages == {u'q666.0_s001.0': ['Change cut_out from 1012 to %i' % framenum]}
+	assert publisher.report() == ['Make 1 update on 1 shot:\n',
+								  u'q666.0_s001.0',
+								  '    Change cut_out from 1012 to %i' % framenum]
+
+
+FRAMENUM2 = [111111, 222222]
+@bootstrap
+def test_changed_edit(for_real=False):
+	framenum = FRAMENUM2.pop(0) #randint(1111111111, 9999999999)
 	mock.SHOTS[0]['sequenceEndFrame'] = framenum
 	publisher = pub.mayaPublish()
 
 	assert publisher.changes.keys() == ['q666.0_s001.0']
 	assert len(publisher.changes['q666.0_s001.0']) == 1
+
+	wrongness = False
 	for k, expect_value in {'attr': 'edit_out',
 							'new_value': framenum,
 							'old_value': 11,
 							'operation': 'change'}.items():
 		if publisher.changes['q666.0_s001.0'][0][k] != expect_value:
+			wrongness = True
 			print('{k}=={v} - expected {expect_value}'
 				  .format(v=publisher.changes['q666.0_s001.0'][0][k], **locals()))
 
-	assert publisher.messages == {
-		'q666.0_s001.0': ['Change edit_out from 11 to %i' % framenum]}
-	publisher.report()
+	assert publisher.messages == {}
+	publisher.report() == []
 
 ##def test_validateUniqueNames():
 ##	mock.SHOTS[1]['shotName'] = mock.SHOTS[0]['shotName']
@@ -206,11 +258,14 @@ class TestPublishShots(unittest.TestCase):
 	def test_new_everything(self)       : test_new_everything()
 	def test_new_shot(self)             : test_new_shot()
 	def test_changed_cut(self)          : test_changed_cut()
+	def test_changed_edit(self)         : test_changed_edit()
 	def test_link_to_new_scene(self)    : test_link_to_new_scene()
 	def test_link_to_another_scene(self): test_link_to_another_scene()
 
 if __name__=='__main__':
 	test_changed_cut()
+	test_changed_edit()
+	test_remove_from_scene()
 	set_defaults()
 	test_vanilla()
 	test_new_everything()

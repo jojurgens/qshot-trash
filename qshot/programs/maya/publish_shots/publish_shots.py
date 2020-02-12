@@ -39,6 +39,8 @@ from qshot.projectpaths.resolve_path import ResolvePathError
 import qshot.sql.model as m
 from qshot.sql.model import Project, Sequence, Scene, Shot
 
+SHOW_EDIT_CHANGES = False
+
 class PublishShotsError(Exception):
 	pass
 
@@ -191,13 +193,13 @@ class QshotShotList(object):
 		self.project  = self._get_db_project(project)
 		self.sequence = self._get_db_sequence(self.project, sequence)
 		self.scene   = self._get_db_scenes(self.project, self.sequence, mayashots)
-		self.shots    = self._get_db_shots(self.project, self.sequence, mayashots)
+		self.shots, self.orphan_db_shots = self._get_db_shots(self.project, self.sequence, mayashots)
 
 	def find(self, table, *filters, **kwargs):
 		'''Find entities matching filters.
 		If any matching record is retired, unretire it.'''
 		self._log.debug('')
-		if QSHOT3:	
+		if QSHOT3:
 			query = table.query(precommit=False, **kwargs).filter(*filters)
 		else:
 			query = table.query_include_retired(precommit=False, **kwargs).filter(*filters)
@@ -233,13 +235,13 @@ class QshotShotList(object):
 		self._log.debug('')
 		mayascenes = sorted(set([cut.sceneName for cut in mayashots]))
 		if len(mayascenes)>1:
-			raise RuntimeError('More than one scene in list of Maya shots')			
+			raise RuntimeError('More than one scene in list of Maya shots')
 		mayascene = mayascenes[0]
 		db_scenes = self.find(Scene, Scene.project==project,
 		                      Scene.code==mayascene,
 		                      joinedload = ['sequence'])
 
-		if db_scenes:			
+		if db_scenes:
 			return db_scenes[0]
 		else:
 			self.missing['scene'] = mayascene
@@ -268,8 +270,14 @@ class QshotShotList(object):
 				found.append(dbshot.code)
 			shots[shotname] = (cut, dbshot)
 		print('    Found shots:   %s' % ','.join(found))
-		return shots
 
+		# Look for dbshots registered to current dbscene that can NOT be found among cuts in maya scene
+		shots_misssing = []
+		if not isinstance(self.scene, _PlaceHolder):
+			for s in self.scene.shots:
+				if s.scene == self.scene and s.code not in shots:
+					shots_misssing.append(s)
+		return shots, shots_misssing
 
 
 class ShotPublisher(object):
@@ -288,11 +296,19 @@ class ShotPublisher(object):
 		self.scene     = self._qshot_data.scene
 		self.shots     = self._qshot_data.shots
 		self.missing   = self._qshot_data.missing
-		
+		self.count_changed_shots = []
+		self.CH_CH_CH_CHANGES = 0
+		self.orphan_db_shots = self._qshot_data.orphan_db_shots
+
 		self.create_new = any([isinstance(x, _PlaceHolder) for x in (self.sequence, self.scene)])
 		#if not self.create_new and any([isinstance(x[1], _PlaceHolder) for x in self.shots.values()])
 
 		self.update_shots()
+
+		# Some final cleanup after getting updates
+		self.count_changed_shots = len(set(self.count_changed_shots))
+		self.messages = dict((shotname, entries)
+		                     for shotname, entries in self.messages.items() if entries)
 
 	def update_shots(self):
 		self._log.debug('')
@@ -318,7 +334,7 @@ class ShotPublisher(object):
 
 				if dbshot.scene != self.scene:
 					self._add_change_entry('link', mayashot, dbshot,
-					                       'scene', dbshot.scene, self.scene)					
+					                       'scene', dbshot.scene, self.scene)
 				#	self._add_change_entry('unlink', mayashot, dbshot,
 				#	                       'scene', db_scene, dbshot.scene)
 				#elif dbshot.scene != db_scene:
@@ -348,11 +364,15 @@ class ShotPublisher(object):
 				msg = 'Relink {attr} from {old_value[code]} to {new_value[code]}'.format(**locals())
 			else:
 				msg = 'Link {attr} to {new_value[code]}'.format(**locals())
+			self.CH_CH_CH_CHANGES += 1
+			self.count_changed_shots.append(dbshot.code)
 		else:
 			msg = ('{Operation} {attr} from {old_value_str} to {new_value_str}'
 				   .format(Operation=operation.capitalize(), **locals()))
-		self.messages[dbshot.code].append(msg)
-		print(msg)
+		if SHOW_EDIT_CHANGES or attr not in ('edit_in', 'edit_out'):
+			self.messages[dbshot.code].append(msg)
+			self.CH_CH_CH_CHANGES += 1
+			self.count_changed_shots.append(dbshot.code)
 		self._log._log(logging.INFO, msg, ())
 		return msg
 
@@ -361,7 +381,7 @@ class ShotPublisher(object):
 			self.sequence = Sequence(self.sequence.code, project=self.project)
 		if isinstance(self.scene, _PlaceHolder):
 			self.scene = Scene(self.scene.code, project=self.project, sequence=self.sequence)
-			
+
 		for shotname, (mayashot, dbshot) in self.shots.items():
 			if isinstance(dbshot, _PlaceHolder):
 				new_shot = Shot(shotname)
@@ -384,11 +404,12 @@ class ShotPublisher(object):
 		if not self._mock:
 			Project.commit()
 			print('Saved changes to database')
-			
+
 	def report(self):
 		import report
+		reload(report)
 		return report.report(self)
-		
+
 
 def resolve_projectname(path, error_handling='strict'):
 	path = Path(str(path).replace('\\','/'))
@@ -420,6 +441,7 @@ def mayaPublish(mock=False, commit=True):
 	"""
 	LOG.info('MayaShotList')
 	import qshot.programs.maya.publish_shots.report as report
+	reload(report)
 
 	# Write the cache file
 	mayashots = MayaShotList()
@@ -438,7 +460,7 @@ def mayaPublish(mock=False, commit=True):
 		publisher = ShotPublisher(projectname, mayashots.seqName,
 	                             mayashots.shots, mock=mock)
 
-		if commit and (publisher.messages or publisher.create_new):
+		if commit and (publisher.messages or publisher.create_new or publisher.orphan_db_shots):
 			if MAYA:
 				from qshot.qt import mayaWindow
 				import weakref
