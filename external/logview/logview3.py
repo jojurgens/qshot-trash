@@ -1,24 +1,37 @@
 import os, sys, time
 import logging
-sys.path.insert(0, __file__.split('external')[0])
+##sys.path.insert(0, __file__.split('external')[0])
+##
+##try:
+##	import _qshot_bootstrap
+##except:
+##	sys.path.append(__file__.split('external')[0])
+##	import _qshot_bootstrap
+##
+##from _qt import QtCore, QtGui, Qt, QT_VERSION
 
-try:
-	import _qshot_bootstrap
-except:
-	sys.path.append(__file__.split('external')[0])
-	import _qshot_bootstrap
+sys.path.append(__file__.split('external')[0])
+sys.path.append(__file__.split('logview')[0]) # haha
+sys.path.append(r'C:\qvisten_pipeline\python')
+os.environ['QT_API'] = 'PyQt4' #QT_VERSION.lower() # pyqode.qt needs this
 
-from _qt import QtCore, QtGui, Qt, QT_VERSION
-QtGui.DARKSCHEME = True # ugly hack - fix later
+import qshot
+import qshot.qt
+from qshot.qt import QtCore, QtGui, Qt, QT_VERSION
+#import _pyqode_patch
+logging.getLogger('pyqode').setLevel(666)
 
-uglyPyFolderHackShit = r'C:\qvisten_pipeline\python'
-for pth in (uglyPyFolderHackShit,
-            os.path.join(uglyPyFolderHackShit, 'pyqode.qt'),
-            os.path.join(uglyPyFolderHackShit, 'pyqode.core')):
-	if pth not in sys.path:
-		sys.path.append(pth)
+DARK_STYLE = True
+SHOTGUN_STYLE = False
+#QtGui.DARKSCHEME = DARK_STYLE # ugly hack - fix later
 
-##import qtpy
+##uglyPyFolderHackShit = r'C:\qvisten_pipeline\python'
+##for pth in (uglyPyFolderHackShit,
+##            os.path.join(uglyPyFolderHackShit, 'pyqode.qt'),
+##            os.path.join(uglyPyFolderHackShit, 'pyqode.core')):
+##	if pth not in sys.path:
+##		sys.path.append(pth)
+
 try:
 	# Stupid import hacking - will cleanup and rename these modules
 	from logview import MainWindow
@@ -29,7 +42,7 @@ except ImportError:
 import ui
 
 # Colors for NAG, NAG2 and NOTICE steps will not be set if you run this
-# module directly, as Qshot's custom loging suystem will need to be
+# module directly, as Qshot's custom logging system will need to be
 # imported. Please use MAIN.pyw for that to happen
 import colors
 
@@ -46,7 +59,6 @@ if not hasattr(logging,'NAG'):
 	logging.DEBUG2 = qs_loggers.DEBUG2
 	logging.NOTICE = qs_loggers.NOTICE
 
-import qshot.qt
 
 
 DEFAULT_COLUMNS = [
@@ -69,6 +81,13 @@ DEFAULT_COLUMNS = [
 RESIZE_COLUMNS_TO_CONTENT = False
 
 class MyLogRecordModel(logview.LogRecordModel):
+	foreground_map = {} # Use defaults from colors.TEXT
+	background_map = {} # Use defaults from colors.BACKGROUND
+
+	def __init__(self, *args, **kwargs):
+		super(MyLogRecordModel, self).__init__(*args, **kwargs)
+		self.time_passed  = None
+
 	def data(self, index, role=Qt.DisplayRole):
 		result = None
 		#reload(colors)
@@ -84,7 +103,8 @@ class MyLogRecordModel(logview.LogRecordModel):
 					#logger.exception('Error')
 					pass
 			elif role == Qt.BackgroundColorRole:
-				result = colors.BACKGROUND.get(record.levelno,  colors.BACKGROUND['default'])
+				result = self.background_map.get(record.levelno,
+				                                 colors.BACKGROUND['default'])
 			elif role == Qt.TextColorRole:
 				# bunch of hacky jj color stuff
 ##				# jj highligh
@@ -101,7 +121,8 @@ class MyLogRecordModel(logview.LogRecordModel):
 ##					result = QtGui.QColor('grey')
 ##					# /jj
 ##				else:
-				result = colors.TEXT.get(record.levelno)
+				result = self.foreground_map.get(record.levelno,
+				                                 colors.TEXT.get(record.levelno))
 			elif role == Qt.FontRole: # Perhaps disable this
 				QFont = QtGui.QFont
 				result = None
@@ -255,8 +276,8 @@ class MainWindow(logview.MainWindow):
 		try:
 			self.logViewModel.clear()
 			##self.treeModel.clear()
-			if _qshot_bootstrap.QT_VERSION != 'PyQt5':
-				self.propertySheetModel.reset()
+			##if QT_VERSION not in ('PySide2', 'PyQt5'):
+			##	self.propertySheetModel.reset()
 		finally:
 			self._lock.release()
 			self.validate()

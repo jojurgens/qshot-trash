@@ -4,52 +4,16 @@ import logging
 import logview3
 from qshot.qt import QtGui, QtGui, QtCore
 
-# PySide2 support not implemented yet
-##os.environ['FORCE_PYQT4'] = 'PyQt4'
-from qshot.qt import QtGui, QtGui
-logging.getLogger('pyqode').setLevel(666)
-
-
-class LoggingThread(QtCore.QThread):
-	count = 0
-	def __init__(self, parent):
-		logging.getLogger().setLevel(1)
-		from qshot import loggers2
-		super(LoggingThread, self).__init__(parent)
-		self.logger1 = logging.getLogger('LoggingThread1')
-		loggers2.addStdoutHandler(self.logger1)
-		self.logger2 = logging.getLogger('LoggingThread2')
-		loggers2.addStdoutHandler(self.logger2)
-		loggers2.addSocketHandler(self.logger2)
-
-	def run(self):
-		from qshot import loggers2
-		while 1:
-			msg = 'Hello %i' % self.count
-			self.logger1.info('%i: LOG 1, info message (level %i)'        %  (self.count, logging.INFO))
-
-			self.logger2.nag2(    '%i: LOG 2, debug message (level %i)'   %  (self.count, loggers2.NAG2))
-			self.logger2.nag(     '%i: LOG 2, debug message (level %i)'   %  (self.count, loggers2.NAG))
-			self.logger2.debug(   '%i: LOG 2, debug message (level %i)'   %  (self.count, logging.DEBUG))
-			self.logger2.info(    '%i: LOG 2, info message (level %i)'    %  (self.count, logging.INFO))
-			self.logger2.warn(    '%i: LOG 2, warning message (level %i)' %  (self.count, logging.WARN))
-			self.logger2.error(   '%i: LOG 2, error message (level %i)'   %  (self.count, logging.ERROR))
-			self.logger2.critical('%i: LOG 2, critical message (level %i)'%  (self.count, logging.CRITICAL))
-			self.count += 1
-			time.sleep(1)
-
-if __name__=='__main__':
-	import qshot.loggers2
-	qshot.loggers2.QSHOT_LOGGER.level = 0
-
+def main(exec_=True):
 	qapp = QtGui.QApplication([])
 	window = logview3.MainWindow()
 	window.resize(900, 600)
-	if QtGui.DARKSCHEME:
-		##if SHOTGUN_STYLE:
-		##	from qshot import Path
-		##	toolkit_std_dark = Path(qshot.ROOT+r"\qt\tank\toolkit_std_dark.css").read()
-		##	qapp.setStyleSheet(toolkit_std_dark)
+	if logview3.SHOTGUN_STYLE:
+		import qshot
+		from qshot import Path
+		toolkit_std_dark = Path(qshot.ROOT+r"\qt\tank\toolkit_std_dark.css").read()
+		qapp.setStyleSheet(toolkit_std_dark)
+	elif logview3.DARK_STYLE:
 		import qshot.qt.style as style
 		extraStyle = """
 	        QWidget{
@@ -60,12 +24,10 @@ if __name__=='__main__':
 		style.applyStyle('qshot', appendCss=extraStyle)
 
 	window.show()
+	if exec_:
+		qapp.exec_()
+	else:
+		return window
 
-	# Uncomment this to start some demo logging
-	## thread = LoggingThread(window)
-	## thread.start()
-
-	import qshot.qt.qthelpers as qth
-	qth.addWidgetToolTips(window)
-
-	qapp.exec_()
+if __name__=='__main__':
+	main()
