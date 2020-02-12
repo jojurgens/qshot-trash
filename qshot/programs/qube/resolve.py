@@ -14,30 +14,30 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 from qshot import Path
-from qshot.api import execute_query as execute
+from qshot.api.db import execute_query, _update, _select
 REGEX_SHOT = r'q\d{3}\.\d\_s\d{3}\.\d([a-z]|)'
 
 
 def set_project_id():
 	count = 0
-	count += execute("UPDATE renderjob SET projectname='knutsen2'    WHERE project_id IS NULL AND name LIKE '%knutsen2%'")
-	count += execute("UPDATE renderjob SET projectname='reven'       WHERE project_id IS NULL AND name LIKE '%reven%'")
-	count += execute("UPDATE renderjob SET projectname='kutoppen2'   WHERE project_id IS NULL AND name LIKE '%kutoppen2%'")
-	count += execute("UPDATE renderjob SET projectname='knerten5'    WHERE project_id IS NULL AND name LIKE '%knerten5%'")
+	count += _update("UPDATE renderjob SET projectname='knutsen2'    WHERE project_id IS NULL AND name LIKE '%knutsen2%'")
+	count += _update("UPDATE renderjob SET projectname='reven'       WHERE project_id IS NULL AND name LIKE '%reven%'")
+	count += _update("UPDATE renderjob SET projectname='kutoppen2'   WHERE project_id IS NULL AND name LIKE '%kutoppen2%'")
+	count += _update("UPDATE renderjob SET projectname='knerten5'    WHERE project_id IS NULL AND name LIKE '%knerten5%'")
 
 	print('Updated projectname on %i jobs' % count)
 	sys.stdout.flush()
 
-	projectnames = execute('SELECT projectname FROM renderjob'
+	projectnames = _select('SELECT projectname FROM renderjob'
 	                       ' WHERE project_id IS NULL AND projectname not in ("", "Kuddle_20162") '
 	                       ' GROUP BY projectname')
 	projectnames = [x['projectname'] for x in projectnames]
 	if projectnames:
 		if len(projectnames)==1:
-			projects = execute(("SELECT code, id FROM Project"
+			projects = _select(("SELECT code, id FROM Project"
 			                    " WHERE code='%s'") % projectnames[0])
 		else:
-			projects = execute(('SELECT code, id FROM Project'
+			projects = _select(('SELECT code, id FROM Project'
 			                    ' WHERE code IN %s' % str(tuple(map(str, projectnames)))))
 
 		for proj in projects:
@@ -45,7 +45,7 @@ def set_project_id():
 			             " WHERE project_id IS NULL and projectname='{code}'").format(**proj)
 			print(statement)
 			sys.stdout.flush()
-			execute(("UPDATE RenderJob SET project_id={id}"
+			_update(("UPDATE RenderJob SET project_id={id}"
 				     " WHERE project_id IS NULL and projectname='{code}'").format(**proj))
 
 
@@ -54,14 +54,14 @@ def set_shot_id(update_database=True):
 	          'no_match':[],
 	          'not_shot': []}
 
-	projects = execute(('SELECT projectname, project_id FROM renderjob'
+	projects = _select(('SELECT projectname, project_id FROM renderjob'
 	                    ' WHERE project_id IS NOT NULL AND shot_id IS NULL AND project_done=0'
 	                    ' GROUP BY project_id'))
 	for proj in projects:
-		shots = execute('SELECT code, id FROM Shot WHERE project_id=%i ' % proj['project_id'])
+		shots = _select('SELECT code, id FROM Shot WHERE project_id=%i ' % proj['project_id'])
 
 		shots = dict((s['code'], s['id']) for s in shots)
-		jobs = execute(('SELECT id, name FROM RenderJob'
+		jobs = _select(('SELECT id, name FROM RenderJob'
 		                ' WHERE project_id={} AND name LIKE "%q%_s%"'
 		                '       AND shot_id IS NULL'
 		                '       ORDER BY name')
@@ -85,7 +85,7 @@ def set_shot_id(update_database=True):
 			statement = 'UPDATE RenderJob SET shot_id={shot_id} WHERE id={job_id};'.format(**entry)
 			print(statement)
 			sys.stdout.flush()
-			execute(statement)
+			_update(statement)
 	return result
 
 def set_rendertype():
@@ -96,7 +96,7 @@ def set_rendertype():
 	for i, statement in enumerate(sql):
 		tm = time.time()
 		#print ' '.join(statement.split()), '\n'
-		execute(statement, _kdowbfpo2bfol='ejdieje0wjeo')
+		execute_query(statement, _kdowbfpo2bfol='ejdieje0wjeo')
 		print('SQL {num} of {count} in {tm} sec - {stmnt}'
 		      .format(num=i+1, count=len(sql), tm=round(time.time()-tm, 3),
 		              stmnt= ' '.join(statement.split())))

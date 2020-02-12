@@ -39,7 +39,8 @@ UI2 = not CONFIG.SOLAN_REDESIGN
 UI3 = CONFIG.SOLAN_REDESIGN
 NEW_SABEL_UI=('sabeltann', 'qshot_test_project', 'knutsen2', 'reven', 'kutoppen2')
 
-class Details(QtGui.QWidget):
+import _shotform_base
+class Details(_shotform_base.Details):
 	page_type = None
 	_scratch = scratch
 	_thumbnail_format = '16:9'
@@ -139,9 +140,12 @@ class Details(QtGui.QWidget):
 	def _setupUi(self):
 		"""Ugly hack - all ui stuff should be moved to Form"""
 		# Note: Details.gui and Form.gui are the same (hacky)
+
 		self._log.debug('Details._setupUi')
 		if self.projectname == 'knerten4':
 			import qshot.sm.gui.ui.shot_form_knerten4_ui as shot_form_ui
+		elif self.projectname in ('knutsen2', 'kutoppen2'):
+			import qshot.sm.gui.ui.shot_form_knutstoppen2_ui as shot_form_ui
 		elif self.projectname in NEW_SABEL_UI:
 			import qshot.sm.gui.ui.shot_form_sabeltann_ui as shot_form_ui
 		elif self.projectname in 'kutoppen':
@@ -1203,7 +1207,7 @@ class Form(_FormBase):
 			self.gui.puppet_paste.clicked.connect(
 				lambda *x: shat.copyPasteAssets(self.daddy.PANELS, contr, 'paste_char'))
 
-		for typ in ('char','prop','set','other','vfx','vehicle','setdress'):
+		for typ in ('char','prop','set','other','vfx','vehicle','setdress','setprop'):
 			if hasattr(self.gui, typ+'_copy'):
 				copy, paste = getattr(self.gui, typ+'_copy'), getattr(self.gui, typ+'_paste')
 				copy.clicked.connect(
@@ -1365,10 +1369,14 @@ class Form(_FormBase):
 		#project_id=self.daddy.config_page['project']['id'],)
 
 
-		for asstype in ('char','prop','set','setdress','vfx','vehicle'):
-			widget = getattr(self.gui, 'f_asset_'+asstype)
-			widget.setCompleterClass(completerClass = details_widgets.SabelAssetCompleter2018,
-			                        assetType=asstype, assets=self.pconfig.ASSETS)
+		for asstype in ('char','prop','set','setdress', 'setprop','vfx','vehicle'):
+			widget = getattr(self.gui, 'f_asset_'+asstype, None)
+			if widget is None:
+				if asstype=='setprop':
+					widget = getattr(self.gui, 'f_asset_setdress')
+			if not widget is None:
+				widget.setCompleterClass(completerClass = details_widgets.SabelAssetCompleter2018,
+										assetType=asstype, assets=self.pconfig.ASSETS)
 
 ##			tags, char, prop, vfx, vehicle, sets, setdress = (
 ##			    self.gui.f_tagstr, self.gui.f_asset_char, self.gui.asset_prop,

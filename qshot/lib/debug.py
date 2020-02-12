@@ -6,6 +6,7 @@ from qshot import Path
 def wing(ignore_errors=True):
 	"""Connect to WingIDE's debugger."""
 	for pth in (
+		r'C:\Program Files (x86)\Wing Pro 7.2',
 		r'C:\Program Files (x86)\Wing Pro 7.1',
 		r'C:\Program Files (x86)\Wing Pro 7.0',
 		r'C:\Program Files (x86)\Wing IDE 6.1',
@@ -87,7 +88,7 @@ def build_debug_button(what, parent, parentLayout):
 	import qshot.qt.qtwidgets as qtw
 	import qshot.icons2 as qicons
 	tips = {
-	    'wing': 'Connect to WingIde 6',
+	    'wing': 'Connect to WingIde',
 	    'reload': ('Reload all scripts that have been changed since %s was started. '
 	               'Please note that this quite often will not work, and may cause '
 	               'errors that will require a restart'),
