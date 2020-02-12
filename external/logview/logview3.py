@@ -11,8 +11,9 @@ import logging
 ##from _qt import QtCore, QtGui, Qt, QT_VERSION
 
 sys.path.append(__file__.split('external')[0])
+sys.path.append(__file__.split('external')[0]+'/vendor') # temp hack until next python upgrade
 sys.path.append(__file__.split('logview')[0]) # haha
-sys.path.append(r'C:\qvisten_pipeline\python')
+#sys.path.append(r'C:\qvisten_pipeline\python')
 os.environ['QT_API'] = 'PyQt4' #QT_VERSION.lower() # pyqode.qt needs this
 
 import qshot

@@ -582,8 +582,7 @@ class EntityPage(object):
 	def __view_signals(self):pass
 
 	def onDoubleClicked(self, view, index):
-		qshot.RAISE_HELL('This method doesnt belong here at all!')
-		self._log.nag('%i/%i' % (index.row(),index.column()))
+		#qshot.RAISE_HELL('This method doesnt belong here at all!') # happens when double clicking Sequence/Title		self._log.nag('%i/%i' % (index.row(),index.column()))
 		if not index.isValid():
 			# The index may be invalid if page has reloaded in the meantime
 			return
