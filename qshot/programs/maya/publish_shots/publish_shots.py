@@ -411,7 +411,7 @@ class ShotPublisher(object):
 
 		self.reporter = report.Report(self)
 		if html:
-			return self.reporter.html_text
+			return self.reporter.html()
 		else:
 			return self.reporter.text
 
