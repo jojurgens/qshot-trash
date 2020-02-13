@@ -95,7 +95,7 @@ def build_debug_button(what, parent, parentLayout):
 	    'log': 'Show LogWindow. Logging must be enabled in qshot.logging'
 	}
 	icons = {
-	    'wing': qicons.Icon(qshot.ROOT + r"/apps/qtray/ui/wingIDE.png").QIcon,
+	    'wing': qicons.apps.wing_ide.QIcon,
 	    'reload': qicons.actions.refresh.getQIcon(),
 	    'log': qicons.Icon(qshot.VENDOR_DIR + "/logview/ui/atagar.com__section_devLog.png").QIcon}
 	signal = {

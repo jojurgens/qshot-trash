@@ -232,7 +232,7 @@ class _DebugMenuActions(object):
 
 		qth.makeAction(menu, 'Wing Debug',
 		               lambda: self.appx.debug.wing_debug(),
-		               qicons.Icon(qshot.ROOT + r"/apps/qtray/ui/wingIDE.png"))
+					   qicons.apps.wing_ide)
 
 		qth.makeAction(menu, 'Reload Code',
 		               lambda: self.appx.debug.reload_scripts(),
