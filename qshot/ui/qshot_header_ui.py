@@ -2180,7 +2180,7 @@ class Ui_MainWindow(object):
 		self.actionShow_Log_Window = QtGui.QAction(MainWindow)
 
 		icon11 = QtGui.QIcon()
-		icon11.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../external/logview/atagar.com__section_devLog.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon11.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../packages/logview/atagar.com__section_devLog.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.actionShow_Log_Window.setIcon(icon11)
 		self.actionShow_Log_Window.setObjectName(_fromUtf8("actionShow_Log_Window"))
 

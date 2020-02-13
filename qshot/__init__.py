@@ -21,7 +21,8 @@ from _qshot_bootstrap import (__version__, __doc_version__,
                               __detailed_version__, __deploy__, deploy_config,
                               USERNAME, HOSTNAME, EXECUTABLE, DEV, __id__,  __id2__,
                               QT_VERSION, ROOT, PACKAGE_ROOT, VENDOR_DIR, ROOT_PACKAGE,
-                              LOCATION as _LOCATION, GUI_STYLE as _GUI_STYLE)
+                              LOCATION as _LOCATION, GUI_STYLE as _GUI_STYLE,
+                              PACKAGES as _PACKAGES)
 
 from sql.database import DatabaseConfig
 database_config = DatabaseConfig()
@@ -57,7 +58,7 @@ from qshot.lib.dicts import sdict, odict
 
 from . import core
 from .config import debug2 as debug
-from .config import beta 
+from .config import beta
 from .core import exceptions as exc
 from .core.exceptions import ArgumentError
 from .core import (connect_to_app2, connect_app2018, RAISE_HELL, catch_errors, swallow)

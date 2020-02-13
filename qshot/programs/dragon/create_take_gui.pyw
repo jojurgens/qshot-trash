@@ -66,7 +66,7 @@ COMMAND = IMGCK + (' -background {0} -fill blue -font Arial'
                    r' label:{1}  {2}')
 here = Path(__file__).parent
 CALLBACK = here + '/dragon_callback.py'
-LOGVIEW = qshot.VENDOR_DIR + '/logview/logview2.pyw'
+LOGVIEW = qshot._PACKAGES['logview'] + '/MAIN.pyw'
 
 import qshot.config.tasks as config_tasks
 from qshot.ui.sm.create_take_ui import Ui_MainWindow

@@ -315,8 +315,8 @@ PYTHON = {
         ## 'start': r"S:\pipeline\programfiles\python\SQLyog Community\SQLyogCommunity.exe"},
         ##'-',
         ##{'label': 'Logging',
-        ## 'icon': r"C:\qvisten_pipeline\qshot_testing\qshot-3\external\logview\ui\atagar.com__section_devLog.png",
-        ## 'func': lambda *x: subprocess.Popen(r'C:\python27\pythonw.exe C:\qvisten_pipeline\qshot_testing\qshot-3\external\logview\MAIN.pyw')
+        ## 'icon': r"qshot._PACKAGES['logview']\ui\atagar.com__section_devLog.png",
+        ## 'func': lambda *x: subprocess.Popen(r'C:\python27\pythonw.exe qshot._PACKAGES['logview']\MAIN.pyw')
         ## },
 
         {'label': 'Connect to Wing',

@@ -53,7 +53,7 @@ class ConfigMenu(QtGui.QMenu):
 
 	def show_logwindow(self, *x):
 		self._log.debug('')
-		os.startfile(qshot.VENDOR_DIR+ '/logview/logview3.pyw')
+		os.startfile(qshot._PACKAGES['logview'] + '/MAIN.pyw')
 
 	def add_items(self):
 		self._log.debug('')
@@ -228,7 +228,7 @@ class _DebugMenuActions(object):
 
 		qth.makeAction(menu, 'Show Log Window',
 	                lambda: self.appx.execute_command(c.CMD_SHOW_LOGWINDOW),
-	                qshot.VENDOR_DIR+ '/logview/ui/atagar.com__section_devLog.png')
+	                qshot._PACKAGES['logview'] + 'ui/atagar.com__section_devLog.png')
 
 		qth.makeAction(menu, 'Wing Debug',
 		               lambda: self.appx.debug.wing_debug(),
@@ -304,7 +304,7 @@ class _DebugMenuActions(object):
 			for level, name in levels:
 				func = getattr(LOG, name.lower())
 				func('%s (%i)' % (name, level))
-				# Make sure LogView windiw manages to catch everything
+				# Make sure LogView window manages to catch everything
 				time.sleep(0.1)
 
 		qth.makeAction(subMenu, 'Log LogLevels', logLevels)

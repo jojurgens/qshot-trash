@@ -26,8 +26,7 @@ _LOGNAME = loggers.getLogName(__file__)
 MAIN_LOGGER = loggers.getLogger(loggers.getLogName(__file__))
 LOG = loggers.getLogger(_LOGNAME)
 
-# Enable logging over TCP socket. To see the funky Qt logging gui, run
-# qshot\external\logview\MAIN.pyw
+# Enable logging over TCP socket. To see the funky Qt logging gui, run logview
 loggers.addSocketHandler(loggers.QSHOT_LOGGER)
 # -----------------------------------------------------------------------------
 

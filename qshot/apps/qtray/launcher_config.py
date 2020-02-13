@@ -31,7 +31,7 @@ DEFAULT_HOUDINI_DEV_BAT = HOUDINI_LAUNCHSCRIPT_FOLDER + '\\houdini_16.5.323_core
 
 def launch_qshot_debug():
 	import subprocess
-	subprocess.Popen(r'c:\python27\pythonw.exe "C:\qvisten_pipeline\qshot_testing\qshot-3\external\logview\MAIN.pyw"')
+	subprocess.Popen(r'c:\python27\pythonw.exe %s\MAIN.pyw"' % qshot._PACKAGES['logview'])
 	bat = qshot.Path('').gettempdir() / 'qshot.bat'
 	bat.write(r'c:\python27\python.exe "C:\qvisten_pipeline\qshot_testing\qshot-3\qshot_debug.py"')
 	bat.startfile()
@@ -101,9 +101,9 @@ PROGRAMS = {
         'filepath': os.path.normpath('%s/entities/computer/page/computer_page.py' % qshot.ROOT)
         }, {
         'label': 'Logging',
-        'icon': os.path.normpath("%s/logview/ui/atagar.com__section_devLog.png" % qshot.VENDOR_DIR),
+        'icon': os.path.normpath("%s/ui/atagar.com__section_devLog.png" % qshot._PACKAGES['logview']),
         'executable': 'C:/python27/pythonw.exe',
-        'filepath': os.path.normpath('%s/logview/MAIN.pyw' % qshot.VENDOR_DIR),
+        'filepath': os.path.normpath('%s/MAIN.pyw' % qshot._PACKAGES['logview']),
         }, {
         'label': 'Update Qshot',
         'icon': qicons.film.clapper_blue,

@@ -342,7 +342,7 @@ QMenu::indicator {
 			debugButton.setMenu(misc.DebugMenu(self.toolMenu, self.appx))
 
 		if _OPTIONS['button_logwindow']:
-			ic = qshot.VENDOR_DIR+ '/logview/ui/atagar.com__section_devLog.png'
+			ic = qshot._PACKAGES['logview'] + '/ui/atagar.com__section_devLog.png'
 
 			logButton = button(qicons.Icon(ic).QIcon, 'Logging!', None)
 			levelMenu = loggers.logLevelMenu(self.parent())

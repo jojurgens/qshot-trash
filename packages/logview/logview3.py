@@ -10,7 +10,8 @@ import logging
 ##
 ##from _qt import QtCore, QtGui, Qt, QT_VERSION
 
-sys.path.append(r'C:\qvisten_pipeline\qshot-dev')
+if 'qshot' not in sys.path:
+	sys.path.insert(0, __file__.split('packages')[0])
 sys.path.append(r'C:\qvisten_pipeline\python\pyqode-pyside2\pyqode.core')
 sys.path.append(r'C:\qvisten_pipeline\python\pyqode-pyside2\pyqode.qt')
 

@@ -64,6 +64,9 @@ else:
 
 VENDOR_DIR   = os.path.normpath(os.path.join(PACKAGE_ROOT, 'external')) # C:\qvisten_pipeline\qshot_deploy\qshot3-alpha\external
 PACKAGES_DIR = os.path.normpath(os.path.join(PACKAGE_ROOT, 'packages')) # qload, qpath, qsnap -  C:\qvisten_pipeline\qshot_deploy\qshot3-alpha\packages
+PACKAGES = {
+    'logview': os.path.normpath(os.path.join(PACKAGES_DIR, 'logview'))
+}
 EXTERNAL_C   = r'C:\qvisten_pipeline\python\py27-x64'
 EXTERNAL_S   = r'S:\pipeline\external\python\site-packages'
 # =============================================================================

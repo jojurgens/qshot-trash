@@ -97,11 +97,11 @@ def build_debug_button(what, parent, parentLayout):
 	icons = {
 	    'wing': qicons.Icon(qshot.ROOT + r"/apps/qtray/ui/wingIDE.png").QIcon,
 	    'reload': qicons.actions.refresh.getQIcon(),
-	    'log': qicons.Icon(qshot.VENDOR_DIR + "/logview/ui/atagar.com__section_devLog.png").QIcon}
+	    'log': qicons.Icon(qshot._PACKAGES['logview'], 'ui/atagar.com__section_devLog.png').QIcon}
 	signal = {
 	    'wing': wing,
 	    'reload': reload_scripts,
-	    'log': lambda *x: os.startfile(qshot.ROOT_EXTERNAL+ '/logview/logview3.pyw')}
+	    'log': lambda *x: os.startfile(qshot._PACKAGES['logview'] + '/logview3.pyw')}
 
 	button = qtw.FlatHoverButt2(parent, icon=icons[what],
 	                            flat=True, fixedSize=(30, 16),
