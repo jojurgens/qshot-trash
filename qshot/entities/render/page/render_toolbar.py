@@ -79,7 +79,7 @@ class ToolBar(ToolBar):
 
 	def startQube(self, version):
 		import os
-		import qshot.apps.qtray.stuff as stuff
+		import qtray.stuff as stuff
 		if version == 'the_old_one_we_can_actually_use':
 			os.startfile(stuff.PATHS['qube_wranglerview'])
 		else:

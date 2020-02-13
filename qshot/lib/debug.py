@@ -76,8 +76,7 @@ def build_wing_button(parent):
 	tip = ('Reload all scripts that have been changed since the program was started. '
            'Please note that this quite often will not work, and may cause '
            'errors that will require a restart')
-	icon = qicons.Icon(r"C:\qvisten_pipeline\qshot\qshot2\qshot\apps\qtray\icons\wingIDE.png").QIcon
-	button = qtw.PushButton(parent, icon=icon,
+	button = qtw.PushButton(parent, icon=qicons.apps.wing_ide.QIcon,
 	                        flat=True, fixedSize=(30, 16),
 	                        tip = tip,
 	                        clicked = lambda: wing(ignore_errors=False))

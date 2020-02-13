@@ -5,6 +5,9 @@ import inspect
 import database_config
 
 try:
+	deploy_dir = os.path.dirname(os.path.dirname(__file__))
+	if deploy_dir not in sys.path:
+		sys.path.append(deploy_dir)
 	import qshot_deploy
 except:
 	qshot_deploy = None

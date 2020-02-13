@@ -4,7 +4,7 @@ import qshot.qt.qthelpers as qth
 import qshot.programs.dragon.paths as take_paths
 import qshot.icons2 as qicons
 from qshot import Path
-import qshot.apps.qtray.launcher_config as launcher_config
+#import qshot.apps.qtray.launcher_config as launcher_config
 
 # TODO: Merge SM and 3d nuke menus
 # FIXME: Really not sure where exactly to put this and what to call it

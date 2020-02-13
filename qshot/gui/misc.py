@@ -349,7 +349,7 @@ class DebugMenu(QtGui.QMenu):
 
 		qth.makeAction(submenu, 'Wing Debug',
 		               lambda: self.APP.engine.wing_debug(),
-		               r"C:\qvisten_pipeline\qshot\qshot2\qshot\apps\qtray\icons\wingIDE.png")
+		               qicons.apps.wing_ide)
 
 		qth.makeAction(submenu, 'Show Shell',
 		               lambda: self.APP.execute_command('show_shell'),
