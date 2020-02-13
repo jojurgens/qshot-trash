@@ -1,15 +1,15 @@
-import os
+import os, sys
 import shiboken2
+
 import maya.OpenMayaUI as mui
 import pymel.all as p
 
 from qshot.qt import QtGui, Qt, QtCore, mayaWindow
 import qshot.qt.qthelpers as qth
-import qshot.apps.qtray._launcher as launcher
+import qtray.launcher as launcher
 
 
 def parentedQtray(parent):
-	import qshot.apps.qtray._launcher as launcher
 	if not hasattr(parent, 'launcher'):
 		launch = parent.launcher = launcher.QLaunch(parent)#, moveStuffLala=False)
 		launch.setAnchor(launch.Anchor.TopCenter)

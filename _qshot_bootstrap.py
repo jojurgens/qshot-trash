@@ -54,7 +54,7 @@ except ImportError:
 	EXTERNAL_PACKAGES = None
 
 ROOT = os.path.join(PACKAGE_ROOT, 'qshot') #
-if 'qshot_deploy' in PACKAGE_ROOT:
+if deploy_config:
 	ICONS_DIR    = deploy_config.ICONS_DIR
 	DOCS_DIR     = deploy_config.DOCS_DIR
 	DOCS_API_DIR = deploy_config.DOCS_API_DIR

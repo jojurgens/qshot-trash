@@ -5,7 +5,10 @@ MAYA_EXECUTABLE = r'C:\Program Files\Autodesk\Maya2018\bin\maya.exe' # move to s
 
 
 def launch_mayafile(project, filepath, error_callback=None, execute=True):
-	"""Launch given Maya file in the correct environment, as defined in
+	"""
+	THIS IS JUST SOOOOOO DEPRECATED
+
+	Launch given Maya file in the correct environment, as defined in
 	S:\pipeline\qscripts\studio\studio_1.0\studio\qtray_maya_versions.py"""
 	def handle_error(text):
 		if error_callback:
