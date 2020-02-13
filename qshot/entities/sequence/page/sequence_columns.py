@@ -9,11 +9,8 @@ import qshot.entities.task.page.task_summary as task_summary
 import qshot.gui.columns.status
 import qshot.gui.tagEditor2 as tagEditor
 import qshot.qgrid2.columns as qgrid_columns
-
-
-
 import qshot.icons2 as qicons
-DEV = qshot.USERNAME=='jo'
+DEV = qshot.DEV
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):
 	_insert_tasks_after_column = 'location'
