@@ -32,6 +32,8 @@ del _hostapp
 # QSHOT DEPLOY FUNKINESS 2020
 # This is quite a mess while we move to the new deploy system...
 PACKAGE_ROOT = os.path.dirname(__file__)
+ROOT_PACKAGE = os.path.dirname(__file__) # Needed for backw compatibility w for example Qscripts
+
 __deploy__ = 'unknown'
 try:
 	sys.path.insert(0, os.path.dirname(PACKAGE_ROOT))
