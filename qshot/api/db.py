@@ -272,6 +272,24 @@ def execute_query(statement,
 	_timing.TIMING_QUERY2.append((timing['time_total'], query_name, timing))
 	return result
 
+# Helper functions to make locating different calls to api.execute_query easier
+def _select(stmnt, *args, **kwargs):
+	if not stmnt.lower().startswith('select'):
+		qshot.RAISE_HELL('select statement')
+	return execute_query(stmnt, *args, **kwargs)
+
+# Helper functions to make locating different calls to api.execute_query easier
+def _insert(stmnt, *args, **kwargs):
+	if not stmnt.lower().startswith('insert'):
+		qshot.RAISE_HELL('insert statement')
+	return execute_query(stmnt, *args, **kwargs)
+
+# Helper functions to make locating different calls to api.execute_query easier
+def _update(stmnt, *args, **kwargs):
+	if not stmnt.lower().startswith('update'):
+		qshot.RAISE_HELL('update statement')
+	return execute_query(stmnt, *args, **kwargs)
+
 def execute(*args, **kwargs):
 	qshot.RAISE_HELL('api.execute')
 	return execute_query(*args, **kwargs)

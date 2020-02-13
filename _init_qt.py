@@ -68,8 +68,14 @@ def startup(applyStyle='', getQtModules=False):
 	"""
 	import _qshot_bootstrap
 	QT_VERSION = _qshot_bootstrap.QT_VERSION
-	if applyStyle=='':
-		applyStyle = _qshot_bootstrap.parse_args()['style']
+
+	# # SYS.ARGV DISABLED! @93483027u
+	## parsed_args = _qshot_bootstrap.parse_args()
+	# Need to figure out way of dealing with unknown args. Using parser.parse_known_args()
+	# fails when flag starts with -h
+	##if applyStyle=='':
+	##	applyStyle = _qshot_bootstrap.parse_args()['style']
+
 	tm = time.time()
 
 	if QT_VERSION=='PyQt4':
@@ -199,18 +205,16 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='', apply
 				pass
 
 			path = __file__.replace('\\','/')
-			dev = ''
-			if 'qshot/qshot/' not in path:
-				if not os.path.dirname(__file__).endswith('qshot'):
-					dev = os.path.dirname(__file__).split('-')[-1].split('_')[-1]
+			if qshot_deploy and qshot_deploy.QSHOT3_MASTER not in path:
+				dev_version = os.path.split(os.path.dirname(__file__))[-1]
 				if TEXT_TOP:
 					painter.drawText(x + w - 80, y,  75, 15,
                                      Qt.AlignRight | Qt.AlignTop,
-                                     dev)
+                                     dev_version)
 				else:
 					painter.drawText(x + w - 80, y+h,  75, 15,
                                      Qt.AlignRight | Qt.AlignBottom,
-                                     dev)
+                                     dev_version)
 			painter.end()
 
 		def showEvent(self, event):

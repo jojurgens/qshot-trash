@@ -246,10 +246,12 @@ class GuiConfig(object):
 		qsettings = QtCore.QSettings(*self._QSETTINGS_ID)
 
 		if not self._standalone and hasattr(self.app18, 'page'):
-			SAVE['initial_page'] = self.app18.page().page_type
-			if SAVE['initial_page']=='Candidate':
-				# Avoid getting password question when starting Qshot
-				SAVE['initial_page'] = 'Help'
+			pageType = getattr(self.app18.page(), 'page_type', None)
+			if pageType:
+				SAVE['initial_page'] = getattr(self.app18.page(), 'page_type')
+				if SAVE['initial_page']=='Candidate':
+					# Avoid getting password question when starting Qshot
+					SAVE['initial_page'] = 'Help'
 
 			if hasattr(self._parent, 'project'):
 				SAVE['initial_project'] = (self._parent.project['code']

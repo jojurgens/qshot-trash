@@ -55,7 +55,7 @@ def sync_qube():
 	puter.commit()
 
 if __name__=='__main__':
-	if len(sys.argv)>1 and sys.argv[1]=='spiceworks':
-		sync_spiceworks()
-	else:
+	if len(sys.argv)>1 and sys.argv[1]=='qube':
 		sync_qube()
+	else:
+		sync_spiceworks()

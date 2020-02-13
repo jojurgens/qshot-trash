@@ -21,22 +21,23 @@ def loadAssetBoxes(self, assets):
 	app = getattr(self, 'app18', getattr(self, 'APP', None))
 	if app.page().project['code'] in NEW_SABEL_UI:
 		assets_by_type = dict((x,[]) for x in ('char','prop','set',
-		                                       'setdress','vfx','vehicle'))
+		                                       'setdress','setprop','vfx','vehicle'))
 		for ass in assets:
 			asstype = ass['type'].lower()
 			if asstype in assets_by_type:
 				assets_by_type[ass['type'].lower()].append(ass['code'])
 
-		for asstype in ('char','prop','set','setdress','vfx','vehicle'):
-			widget = getattr(self.gui, 'f_asset_'+asstype)
-			assets = assets_by_type.get(asstype)
-			if assets:
-				widget = getattr(self.gui, 'f_asset_'+asstype)
-				widget.setValue(assets_by_type[asstype])
-				widget._defaultValue = qshot.constants.TAG_SEPARATOR.join(assets_by_type[asstype])
-			else:
-				widget.clear()
-				widget._defaultValue = ''
+		for asstype in ('char','prop','set','setdress','setprop','vfx','vehicle'):
+			widget = getattr(self.gui, 'f_asset_'+asstype, None)
+			if not widget is None:
+				assets = assets_by_type.get(asstype)
+				if assets:
+					widget = getattr(self.gui, 'f_asset_'+asstype)
+					widget.setValue(assets_by_type[asstype])
+					widget._defaultValue = qshot.constants.TAG_SEPARATOR.join(assets_by_type[asstype])
+				else:
+					widget.clear()
+					widget._defaultValue = ''
 	else:
 		assets_by_type = {'char':[], 'prop': [], 'set':[], 'other': []}
 		for x in assets:

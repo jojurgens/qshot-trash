@@ -168,8 +168,9 @@ def get_shots(projectname, steps, seqnames=None, shotnames=None):
 		_found_versions, _found_shots = [], []
 		###print('Step:'+step)
 		_step_shots = [s.copy() for s in shots]
-		read.add_master_version_to_shot(_step_shots, step, inject=True,
-		                                show_selected_step_only=True,
+		read.add_master_version_to_shot(_step_shots, step, inject = True,
+		                                show_selected_step_only = True,
+		                                show_master_only = True,
 		                                caller = 'export_shots_to_mov2')
 
 		for s in _step_shots:

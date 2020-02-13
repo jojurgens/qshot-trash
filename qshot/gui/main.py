@@ -885,7 +885,7 @@ def main(splashscreen=_SPLASHSCREEN):
 	_qapp.exec_()
 
 if __name__=='__main__':
-	args = _qshot_bootstrap.parse_args()
+	#args = _qshot_bootstrap.parse_args() # SYS.ARGV DISABLED! @93483027u
 	main()
 	#import cProfile
 	#cProfile.run("main()", filename=r"C:\qvisten_pipeline\qshot-dev\profile.prof")

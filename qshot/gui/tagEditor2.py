@@ -237,9 +237,10 @@ def showTagDialog(menu, entities, column, caller):
 
 	entities = [ x.sourcedata for x in menu.selected ]
 	app = getattr(menu, 'APP', getattr(menu, 'APP_HACK'))
+	project_id = None if entities[0]['entity_type']=='Computer' else entities[0]['project_id']
 	widget = menu.tagEditor = Dialog(menu, app, column,
 	                                 entities[0]['entity_type'],
-	                                 entities[0]['project_id'])
+	                                 project_id)
 	widget.valueChanged.connect(lambda operation,
 	                            tags: editorCallback(menu, operation, tags, entities))
 	widget.show()
