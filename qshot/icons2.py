@@ -77,10 +77,14 @@ _MISSING_ICONS = []
 
 class _Icons(_sdict):
 	def __init__(self, path):
-		for ic in [ic for ic in _os.listdir(path) if ic.endswith('.png') or ic.endswith('.gif') or ic.endswith('.ico')]:
-			key = ic.split('.')[0]
-			value = _os.path.join(path, ic)
-			setattr(self, key, Icon(value))
+		if _os.path.exists(path):
+			for ic in [ic for ic in _os.listdir(path) 
+					   if ic.endswith('.png') 
+					   or ic.endswith('.gif')
+					   or ic.endswith('.ico')]:
+				key = ic.split('.')[0]
+				value = _os.path.join(path, ic)
+				setattr(self, key, Icon(value))
 
 	def __getattr__(self, k):
 		if k.startswith('.'):
