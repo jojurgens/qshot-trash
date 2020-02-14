@@ -1,25 +1,37 @@
 import os, sys, time
-opd = os.path.dirname
+from os.path import dirname, normpath, join as joinpath
 print sys.argv
 
-ROOT = opd(opd(__file__))+'\\'
+try:
+	import qshot_deploy as qs
+except ImportError:
+	i = 0
+	parentdir = dirname(__file__)
+	while 'qshot_deploy.py' not in os.listdir(parentdir) and i < 20:
+		parentdir = dirname(parentdir)
+		i += 1
+	sys.path.insert(0, parentdir)
+	import qshot_deploy as qs
+	sys.path.pop(0)
+
+ROOT = dirname(dirname(__file__))+'\\'
 BETA = 'C:\\qvisten_pipeline\\qshot_testing\\qshot-3\\'
 
 COMMANDS = {
-    'gui':     ROOT + r"\qshot_main.pyw",
-    'qshot2':  ROOT + r"'\qshot_main.pyw",
-    'qshot':   ROOT + r"'\qshot_main.pyw",
-    'qshot3':  BETA + "\qshot_main.pyw",
+    'gui':     normpath(joinpath(qs.SYS_PATH['qshot'],  "qshot_main.pyw")),
+    'qshot2':  normpath(joinpath(qs.SYS_PATH['qshot2'], "qshot_main.pyw")),
+    'qshot':   normpath(joinpath(qs.SYS_PATH['qshot'],  "qshot_main.pyw")),
+    'qshot3':  normpath(joinpath(qs.SYS_PATH['qshot'],  "qshot_main.pyw")),
     #'dev':     r"C:\qvisten_pipeline\qshot_testing\qshot-3\qshot_main.pyw",
     #'loader':  BETA + r"qshot_loader.pyw",
     #'config':  BETA + r"qshot_config.pyw",
     #'status':  ROOT + r"qshot\apps\task_status.pyw",
-    #'bug':     ROOT + r"qshot\apps\bug_report\bug_report.py",
-    'log':     BETA + r"\external\logview\MAIN.pyw",
-    'launcher':ROOT + r"\qshot\apps\qtray\launcher.pyw",
-    'launch':  ROOT + r"qshot\apps\qtray\launcher.pyw",
-    'qtray':   ROOT + r"qshot\apps\qtray\qtray.pyw",
-    'status':  r'c:\qvisten_pipeline\qshot_testing\qshot-2.7\qshot\apps\taskstatus\taskstatus.pyw',
+    #'bug':     ROOT + r"qshot\apps\bug_report\bug_report.py", 
+	'logview': normpath(joinpath(qs.SYS_PATH['logview'],  "logview/MAIN.pyw")),
+	'launcher': normpath(joinpath(qs.SYS_PATH['qtray'],  "qtray/launcher.py")),
+	'launch': normpath(joinpath(qs.SYS_PATH['qtray'],  "qtray/launcher.py")),
+	'qtray': normpath(joinpath(qs.SYS_PATH['qtray'],  "qtray/systray.py")),
+	'launch': normpath(joinpath(qs.SYS_PATH['qshot'],  r"qshot\apps\taskstatus\taskstatus.pyw")),
     #'qtake':   ROOT + r"qshot\programs\dragon\create_take_gui.pyw",
     #'qsend':   r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qsend\QSend.exe",
 
@@ -31,8 +43,15 @@ COMMANDS = {
     #'spiceworks': 'http://helpdesk:9675/dashboard',
     #'licenses':   'http://leechers/index.php',
     #'install':    'http://install/',
-    'shotgun':    'https://electricputty.shotgunstudio.com'
+    'shotgun':    'https://electricputty.shotgunstudio.com',
+	'jira': 'https://qvisten.atlassian.net/secure/BrowseProjects.jspa',
+	'confluence': 'https://qvisten.atlassian.net/wiki/spaces/QP/pages/5308421/PRODUCTION',
+	
 }
+for cmd in COMMANDS.values():
+	if cmd.endswith('.py') or cmd.endswith('.pyw'):
+		if not os.path.exists(cmd):
+			print('Missing %s' % cmd)
 
 # kill specific processes
 """
@@ -94,10 +113,6 @@ def main():
 	else:
 		arg = sys.argv[1]
 
-	if arg in ('swedish_it', 'swedish'):
-		print '\nOh, no!'
-		return
-
 	if arg =='killpython':
 		os.system("taskkill /im pythonw.exe /f")
 		os.system("taskkill /im python.exe /f")
@@ -111,6 +126,10 @@ def main():
 		os.system('explorer.exe')
 	elif arg.startswith('kill'):
 		os.system("taskkill /im %s.exe /f" % arg[4:])
+
+	elif arg.startswith('github'):
+		import webbrowser
+		webbrowser.open_new_tab('https://github.com/qvistenanimation/'+sys.argv[2])
 
 	elif arg.startswith('http'):
 		import webbrowser
