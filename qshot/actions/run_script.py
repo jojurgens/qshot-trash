@@ -97,10 +97,6 @@ def play_in_vlc(movie, fullscreen=False, loop=True, show_title=False):
 	               show_title = ' ' if show_title else ' --no-video-title-show'))
 	_run(cmd, start=True)
 
-def create_git_issue():
-	script = qshot.ROOT + '/apps/bug_report/git_issue.py'
-	_run('{} {}'.format(qshot._PYTHON, script), start=True)
-
 def _copy_command(command):
 	from qshot.qt import QtGui
 	if qshot.DEV or os.getenv('USERNAME', os.getenv('USER')) in ('jo','joju'):

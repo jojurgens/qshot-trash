@@ -14,7 +14,6 @@ COMMANDS = {
     #'loader':  BETA + r"qshot_loader.pyw",
     #'config':  BETA + r"qshot_config.pyw",
     #'status':  ROOT + r"qshot\apps\task_status.pyw",
-    #'bug':     ROOT + r"qshot\apps\bug_report\bug_report.py",
     'log':     BETA + r"\external\logview\MAIN.pyw",
     'launcher':ROOT + r"\qshot\apps\qtray\launcher.pyw",
     'launch':  ROOT + r"qshot\apps\qtray\launcher.pyw",

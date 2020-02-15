@@ -158,16 +158,7 @@ class ConfigMenu(QtGui.QMenu):
 		self.parent().resize(width, height)
 
 	def add_debug_menu(self):
-		submenu = DebugMenu(self, self.appx)
-
-		qth.makeAction(self, 'Report Bug',
-	                   lambda *x: report_bug(self, self.parent()),
-		               qicons.icons.bug.getQIcon())
-
-		qth.makeAction(self, 'GitHub Issue',
-	                   acrun.create_git_issue,
-		               ima.icon2('github'))
-		self.debugMenu = submenu
+		self.debugMenu = DebugMenu(self, self.appx)
 
 	def mainWindow(self):
 		return self.parent()
@@ -461,27 +452,6 @@ class _DebugMenuActions(object):
 		self._dicteditor_dialog = dicteditor.DictEditor()
 		self._dicteditor_dialog.setup(settingss)
 		self._dicteditor_dialog.show()
-
-
-
-def report_bug(self, window):
-	LOG.debug('')
-	import qshot.apps.bug_report.bug_report as bug_report
-	if qshot.database_config.hostname == 'localhost':
-		Path(qshot.apps.bug_report.bug_report.__file__).startfile()
-		return
-	self.report_window = bug_report.MainWindow(window, window)
-	windowPos = window.pos()
-	self.report_window.move(windowPos.x()+(window.width()-300),
-	                        windowPos.y() + 100)
-	self.report_window.show()
-	self.report_window.signal_saved_report.connect(
-        lambda note_id: on_saved_bug_report(window, note_id))
-
-def on_saved_bug_report(mainwindow, note_id):
-	LOG.debug('')
-	if mainwindow.pageManager.pages['Ticket']:
-		mainwindow.pageManager.pages['Ticket'].load(force=[note_id]) # and highlight row
 
 def show_database_connections(parent):
 	# FOUND THIS IN A STASH #834937

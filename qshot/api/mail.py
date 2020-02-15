@@ -9,11 +9,6 @@ import qshot
 from qshot import Path
 import mail_templates as tmpl
 
-
-##	from qshot.apps.bug_report.bug_report_scratch import SendMailThread
-##	widget.send_mail_thread = SendMailThread(widget, **mail)
-##	widget.send_mail_thread.start()
-
 from qshot.api._base import resolve
 class Email(object):
 	_users = None
