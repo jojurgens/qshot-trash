@@ -135,9 +135,30 @@ class Project(_b.EntityBase, DeclarativeBase,
 	@sq.orm.validates('code')
 	def _validate_code(self, key, value):
 		"""Update ``projectname`` value on all entitities that are linked to this project"""
+		# This is quite risky, but should work. Here's some code to do the same thing manually:
+		"""
+		from qshot.sql.model import Project, _PROJECTABLE
+		OLD_NAME = 'qshot_test_project'
+		NEW_NAME = 'fleskekaninen'
+		project = Project.find_one(Project.code==OLD_NAME)
+
+		#count =
+		for tbl in sorted(_PROJECTABLE, key=lambda x: str(x)):
+			records = tbl.find(tbl.project_id==project.id,
+							   tbl.projectname==OLD_NAME,
+							   precommit=False,
+							   include_retired=True)
+			if records:
+				print('Fuckup projectname on %i %ss' % (len(records), tbl.__tablename__.lower()))
+			for rec in records:
+				rec.projectname = NEW_NAME
+		print('')
+		project.code = NEW_NAME
+		project.commit()
+		"""
 		if value=='default':
 			raise qshot.exc.ArgumentError("A project's code cannot be 'default'")
-
+		old_value = self.code
 		if not self.id:
 			if not value:
 				raise qshot.exc.SchemaError('Project code is empty')
@@ -146,42 +167,24 @@ class Project(_b.EntityBase, DeclarativeBase,
 
 		from qshot.sql.schema import SCHEMA
 		import qshot.sql.events as ev
-		events = ev.NO_EVENTS2
-		ev.NO_EVENTS2 = True
+		##events = ev.NO_EVENTS2
+		##ev.NO_EVENTS2 = True
 		projectschema = SCHEMA['Project']
-		for key, data in SCHEMA['Project'].items():
-			if key in ('created_by','updated_by'):
+		for col in sorted(SCHEMA['Project'].keys()):
+			data = SCHEMA['Project'][col]
+			if col in ('created_by','updated_by'):
 				continue
 			if data['type']=='RelationshipProperty':
-				entities = getattr(self, key)
+				entities = [x for x in getattr(self, col) if x.projectname==old_value]
 				if entities and hasattr(entities[0], 'projectname'):
 					[setattr(x, 'projectname', value) for x in entities]
 					print('Update projectname on %i %ss' \
 					      % (len(entities), entities[0].entity_type.lower()))
-		ev.NO_EVENTS2 = events
+		##ev.NO_EVENTS2 = events
 		return value
 
 # =============================================================================
 
-
-
-"""
-UPDATE Project SET project_type ='' WHERE  project_type IS NULL;
-UPDATE Project SET project_type ='' WHERE  project_type IS NULL;
-UPDATE Project SET technique    ='' WHERE  technique    IS NULL;
-UPDATE Project SET status       ='' WHERE  status       IS NULL;
-UPDATE Project SET tag_str      ='' WHERE  tag_str      IS NULL;
-UPDATE Project SET properties   ='' WHERE  properties   IS NULL;
-
-
-UPDATE Project SET path_root   ='' WHERE path_root    IS NULL;
-UPDATE Project SET path_movie  ='' WHERE path_movie   IS NULL;
-UPDATE Project SET path_online ='' WHERE path_online  IS NULL;
-UPDATE Project SET path_offline='' WHERE path_offline IS NULL;
-UPDATE Project SET ='' WHERE project_type IS NULL;
-
-
-"""
 class User(_b.EntityBase, DeclarativeBase,
            _b.Thumbnail_mixin):
 	__tablename__ =  cap('User')

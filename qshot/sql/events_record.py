@@ -146,6 +146,12 @@ class EventLog(DeclarativeBase):
 		self.attribute_id = ATTRIBUTE_KEYS.get(value)
 		return value
 
+	@sq.orm.validates('entity_name')
+	def validate_attribute_name(self, key, value):
+		if value:
+			return value[:127]
+		return value
+
 	@sq.orm.validates('entity_type')
 	def validate_entity_type(self, key, value):
 		import qshot.sql.model as m
