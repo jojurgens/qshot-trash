@@ -4,7 +4,7 @@ from __future__ import print_function as _print_function
 __all__ = ['RequiredFieldMissing', 'Base', 'EntityBase', 'ProjectLink_mixin',
            'SequenceLink_mixin', 'ShotLink_mixin', 'Thumbnail_mixin']
 
-import os, time
+import os, time, sys
 import warnings
 import datetime as dt
 from sqlalchemy.orm.collections import InstrumentedList
@@ -352,7 +352,7 @@ class Base(object):
 		    :param bool scoped:
 		    :param list/str defer:
 		    :param list/str undefer:
-		    :param bool retired:
+		    :param bool include_retired:
 		    :param list/str joinedload:
 		    :param list/str lazyload:
 		    :param list/str order_by:
@@ -480,7 +480,16 @@ class Base(object):
 
 	@classmethod
 	def find_one(cls, *filters, **kwargs):
-		return cls.query(include_retired=True, **kwargs).filter(*filters).one()
+		try:
+			return cls.query(include_retired=True, **kwargs).filter(*filters).one()
+		except sq.orm.exc.MultipleResultsFound:
+				raise qshot.exc.FindOneError('Found more than one %s matching filters' % cls.__tablename__.lower())
+		except Exception as err:
+			if err.message == 'No row was found for one()':
+				raise qshot.exc.FindOneError('Could not find any %s matching filters' % cls.__tablename__.lower())
+			else:
+				raise type(err), err, sys.exc_info()[2]
+
 
 	def __misc(): pass
 
