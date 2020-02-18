@@ -20,22 +20,29 @@ def main():
 		else:
 			db_cmp = db_computers[code]
 		# 'location',
+		##		print(u'{name} "{location}" "{primary_owner_name}"'.format(**spice_cmp))
+
 		for k in ('name', 'primary_owner_name', 'ip_address',
 				  'last_boot_up_time', 'manufacturer',
-				  'processor_type', 'raw_model',
+				  'processor_type', 'raw_model', 'location',
 		          'human_readable_memory', 'device_type'):
 			value = spice_cmp[k]
 			if k=='last_boot_up_time' and value:
 				value = dateutil.parser.parse(spice_cmp[k]).strftime('%Y-%m-%d %H:%M:%S')
 			if k=='primary_owner_name' and value=='Qvisten Animation AS':
 				value = ''
+			if k=='primary_owner_name' and not value:
+				if 'server' in spice_cmp['location'].lower():
+					value = 'server room'
+				elif 'etasje' in spice_cmp['location'].lower():
+					value = value.lower().split('@').strip()
 
 			old, new = getattr(db_cmp, k), value
 			if old != new\
 			   and not (old,new)==('',None):
-				#if k != 'last_boot_up_time':
-				qshot.PRINT('%s %s: %s > %s' % (code, k, old, new),
-				            '%s %s: ? > ?' % (code, k))
+				if k != 'last_boot_up_time':
+					qshot.PRINT('%s %s: %s > %s' % (code, k, old, new),
+								'%s %s: ? > ?' % (code, k))
 				setattr(db_cmp, k, value)
 
 		db_cmp.spiceworks_id = spice_cmp.id
