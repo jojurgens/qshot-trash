@@ -84,7 +84,7 @@ class Ui_Form(object):
 		self.scrollArea.setObjectName(_fromUtf8("scrollArea"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 348, 1241))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 348, 1281))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_9 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -169,14 +169,22 @@ class Ui_Form(object):
 		self.horizontalLayout_12 = QtGui.QHBoxLayout()
 		self.horizontalLayout_12.setObjectName(_fromUtf8("horizontalLayout_12"))
 
+		self.verticalLayout_11 = QtGui.QVBoxLayout()
+		self.verticalLayout_11.setObjectName(_fromUtf8("verticalLayout_11"))
+
 		self.l_shortname_3 = QtGui.QLabel(self.groupBox_5)
 		self.l_shortname_3.setMinimumSize(QtCore.QSize(75, 0))
 		self.l_shortname_3.setMaximumSize(QtCore.QSize(75, 16777215))
 		self.l_shortname_3.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.l_shortname_3.setObjectName(_fromUtf8("l_shortname_3"))
-		self.horizontalLayout_12.addWidget(self.l_shortname_3)
+		self.verticalLayout_11.addWidget(self.l_shortname_3)
 
-		self.w_tagstr = LineEdit(self.groupBox_5)
+		spacerItem1 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_11.addItem(spacerItem1)
+		self.horizontalLayout_12.addLayout(self.verticalLayout_11)
+
+		self.w_tagstr = SgTagsEditorWidget(self.groupBox_5)
+		self.w_tagstr.setMaximumSize(QtCore.QSize(16777215, 60))
 		self.w_tagstr.setObjectName(_fromUtf8("w_tagstr"))
 		self.horizontalLayout_12.addWidget(self.w_tagstr)
 		self.verticalLayout_10.addLayout(self.horizontalLayout_12)
@@ -192,6 +200,7 @@ class Ui_Form(object):
 		self.horizontalLayout_13.addWidget(self.xlb_5)
 
 		self.w_qube_description = LineEdit(self.groupBox_5)
+		self.w_qube_description.setReadOnly(True)
 		self.w_qube_description.setObjectName(_fromUtf8("w_qube_description"))
 		self.horizontalLayout_13.addWidget(self.w_qube_description)
 		self.verticalLayout_10.addLayout(self.horizontalLayout_13)
@@ -207,6 +216,7 @@ class Ui_Form(object):
 		self.horizontalLayout_14.addWidget(self.l_email_private_3)
 
 		self.w_comprank = LineEdit(self.groupBox_5)
+		self.w_comprank.setReadOnly(True)
 		self.w_comprank.setObjectName(_fromUtf8("w_comprank"))
 		self.horizontalLayout_14.addWidget(self.w_comprank)
 		self.verticalLayout_10.addLayout(self.horizontalLayout_14)
@@ -371,8 +381,8 @@ class Ui_Form(object):
 		self.positionLabel_8.setObjectName(_fromUtf8("positionLabel_8"))
 		self.verticalLayout_6.addWidget(self.positionLabel_8)
 
-		spacerItem1 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_6.addItem(spacerItem1)
+		spacerItem2 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_6.addItem(spacerItem2)
 		self.horizontalLayout.addLayout(self.verticalLayout_6)
 
 		self.w_pythonpath = AutoResizingTextEdit(self.groupBox_2)
@@ -412,8 +422,8 @@ class Ui_Form(object):
 		self.positionLabel_6.setObjectName(_fromUtf8("positionLabel_6"))
 		self.verticalLayout_4.addWidget(self.positionLabel_6)
 
-		spacerItem2 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_4.addItem(spacerItem2)
+		spacerItem3 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_4.addItem(spacerItem3)
 		self.horizontalLayout_6.addLayout(self.verticalLayout_4)
 
 		self.w_env_paths = AutoResizingTextEdit(self.groupBox_2)
@@ -453,8 +463,8 @@ class Ui_Form(object):
 		self.positionLabel_7.setObjectName(_fromUtf8("positionLabel_7"))
 		self.verticalLayout_5.addWidget(self.positionLabel_7)
 
-		spacerItem3 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_5.addItem(spacerItem3)
+		spacerItem4 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_5.addItem(spacerItem4)
 		self.horizontalLayout_7.addLayout(self.verticalLayout_5)
 
 		self.w_env_paths_main = AutoResizingTextEdit(self.groupBox_2)
@@ -476,14 +486,14 @@ class Ui_Form(object):
 		self.verticalLayout.addLayout(self.horizontalLayout_7)
 		self.verticalLayout_9.addWidget(self.groupBox_2)
 
-		spacerItem4 = QtGui.QSpacerItem(20, 34, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_9.addItem(spacerItem4)
-
-		spacerItem5 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		spacerItem5 = QtGui.QSpacerItem(20, 34, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_9.addItem(spacerItem5)
 
 		spacerItem6 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_9.addItem(spacerItem6)
+
+		spacerItem7 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_9.addItem(spacerItem7)
 		self.scrollArea.setWidget(self.scrollAreaWidgetContents)
 		self.verticalLayout_12.addWidget(self.scrollArea)
 		self.verticalLayout_3.addLayout(self.verticalLayout_12)
@@ -539,6 +549,7 @@ class Ui_Form(object):
 		self.positionLabel_7.setText(_translate("Form", "PATH\n"
 "main", None))
 
+from qshot.qt.tank.tk_framework_qtwidgets.tags_completer import SgTagsEditorWidget
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
 from qshot.sm.gui.shotform_widgets import LineEdit
 
