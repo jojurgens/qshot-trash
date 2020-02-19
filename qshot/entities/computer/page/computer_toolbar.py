@@ -60,16 +60,9 @@ class ToolBar(ToolBar):
 				   r' update -i "\\qfile02\qb_logs_v7\qbwrk.conf" -o "%s"'
 				   ' --overwrite'
 				   ' --no-update-only-existing') % outpath
-		#dlg = QtGui.QDialog
-		#print(command)
-		##import qshot.qt.widgets.dialogs as dialogs
-		##dlg = dialogs.showQuestion2(self,
-		##							title = 'Ho Hey',
-		##							text = 'Execute Python command?',
-		##							detailed_text = command,
-		##							informative_text = command)
-		os.environ['PYTHONPATH'] = 'S:\pipeline\qscripts\studio\studio-master;C:\Program Files\pfx\qube\api\python' # fuck this
+		
 		print(command)
+		# Copy command to system clipboard
 		##clipboard = QtWidgets.QApplication.clipboard()
 		##clipboard.setText(command)
 		os.system('START '+command)

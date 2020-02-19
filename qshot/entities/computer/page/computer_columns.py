@@ -2,8 +2,8 @@ from __future__ import print_function as _print_function
 import qshot
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.gui.tagEditor2 as tagEditor
-class ColumnConfig(qgrid_columns.ColumnConfig2):
 
+class ColumnConfig(qgrid_columns.ColumnConfig2):
 	def getColumnsData(self):
 		('name','device_type','owner',
 		 'ip_address','last_boot_up_time','location','manufacturer',
@@ -19,11 +19,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('category',              '',                  'str',    True,     {}),
 			('code',                  '',                  'str',    EDIT,     HIDDEN),
 			('name',                  '',                  'str',    EDIT,     {}),
+		    tagEditor.TagColumn(nicename='Qube\nGroups', columnGroup='Qube'),
 			('primary_owner_name',    'Owner/Location',    'str',    EDIT,     {}),
 			('last_login',            'Last\nLogin',       'str',    EDIT,     {}),
 			('location',               '',                 'str',    EDIT,     {}),
 			('comments',               '',                 'str',    EDIT,     {}),
-		    tagEditor.TagColumn(nicename='Qube\nGroups', columnGroup='Qube'),
 
 			('comprank',              'Qube\nCompRank',    'str',    False,    {'columnGroup': 'Qube'}),
 			#('comprank_group',        'Qube\nRankGroup',   'int',    True,     {'columnGroup': 'Qube', 'hidden': True}),
@@ -74,7 +74,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                            'last_boot_up_time': 116,
 		                            'location': 135,
 		                            'manufacturer': 103,
-		                            'name': 85,
+									'name': 120,
+									'tagstr': 200,
 		                            'number_of_processors': 33,
 		                            'primary_owner_name': 137,
 		                            'processor_type': 170,
