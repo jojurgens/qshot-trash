@@ -6,7 +6,8 @@ def fix_goddamn_unc_paths_hackadoodle(f):
 	if os.name=='nt' and 'qfile02' in f:
 		f = os.path.normpath(f)
 		if 'qfile02' in f:
-			f = cls(os.path.join('N:\\', f.split('\\feature\\')[-1]))
+			f = f.split('qfile02.qvisten.no')[-1].split('qfile02')[-1]
+			f = cls(os.path.join('N:\\', f))
 	return f
 
 def is_unc_path(f):
