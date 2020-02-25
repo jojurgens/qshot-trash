@@ -16,6 +16,7 @@ from qshot import constants as c
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 from qshot.gui.widgets.tagEditor.tagEditor3 import TagEditor3
+from qshot.qt.tank.tk_framework_qtwidgets.tags_completer import SgTagsEditorWidget
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
 import qshot.qt.widgets.lineEdit2 as lineEdit2
 from qshot.api.cache import GigaCache
@@ -25,7 +26,7 @@ from computer_form_ui import Ui_Form as _UiClass
 _STRFTIME='%Y-%m-%d %H:%M'
 
 class Form(object):
-	entity_type = 'User'
+	entity_type = 'Computer'
 	_tabRefactor = True
 	_comboColumns = ['location']
 
@@ -141,8 +142,9 @@ class Form(object):
 			# done lazily, so that we only fetch the --
 			#det ers to show in the completer
 			# once the user enters the tag editor
-			self.formValues['tagstr'] = GigaCache.get_columnvalues(self.entity_type, 'tagstr')
-			self.widget.gui.w_tagstr.setWords(self.formValues['tagstr'])
+			self.formValues['tagstr'] = GigaCache.get_columnvalues('Computer', 'tagstr')
+			completer = QtGui.QCompleter(self.formValues['tagstr'], self.widget.gui.w_tagstr)
+			self.widget.gui.w_tagstr.setCompleter(completer)
 			#self._setupCompleters()
 
 ##	def _setupCompleters(self, refresh=False, which=None,
@@ -253,7 +255,9 @@ class FormWidget(QtGui.QFrame):
 					onOffCheckBox.setChecked(False)
 			return
 
-		if isinstance(widget, QtGui.QComboBox):
+		if isinstance(widget, SgTagsEditorWidget):
+			widget.add_tag
+		elif isinstance(widget, QtGui.QComboBox):
 			if value in (None,'',' ','  ','   '):
 				widget.setCurrentIndex(0)
 			else:
@@ -277,6 +281,8 @@ class FormWidget(QtGui.QFrame):
 			if onOffCheckBox:
 				if onOffCheckBox.isChecked():
 					values[name] = qth.getValue(widget)
+			elif isinstance(widget, SgTagsEditorWidget):
+				values[name] = c.TAG_SEPARATOR.join(widget.get_value())
 			elif isinstance(widget, TagEditor3):
 				values[name] = c.TAG_SEPARATOR.join(widget.tags())
 			elif hasattr(widget, 'getValue'):

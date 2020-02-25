@@ -5,7 +5,7 @@ import qshot.loggers2 as loggers
 import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw
-import qshot.icons as qicons
+import qshot.icons2 as qicons
 import qshot.api.db as db
 from qshot.api.cache import GigaCache
 import qshot.gui.sidebar.sidebar as sidebar
