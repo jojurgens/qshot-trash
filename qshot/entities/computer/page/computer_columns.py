@@ -2,8 +2,8 @@ from __future__ import print_function as _print_function
 import qshot
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.gui.tagEditor2 as tagEditor
-class ColumnConfig(qgrid_columns.ColumnConfig2):
 
+class ColumnConfig(qgrid_columns.ColumnConfig2):
 	def getColumnsData(self):
 		('name','device_type','owner',
 		 'ip_address','last_boot_up_time','location','manufacturer',
@@ -19,23 +19,24 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('category',              '',                  'str',    True,     {}),
 			('code',                  '',                  'str',    EDIT,     HIDDEN),
 			('name',                  '',                  'str',    EDIT,     {}),
-			('primary_owner_name',    'Owner',             'str',    EDIT,     {}),
-			('last_login',            'Last\nLogin',       'str',    EDIT,     {}),
-			('comments',              '',                  'str',    True,     {}),
 		    tagEditor.TagColumn(nicename='Qube\nGroups', columnGroup='Qube'),
+			('primary_owner_name',    'Owner/Location',    'str',    EDIT,     {}),
+			('last_login',            'Last\nLogin',       'str',    EDIT,     {}),
+			('location',               '',                 'str',    EDIT,     {}),
+			('comments',               '',                 'str',    EDIT,     {}),
 
 			('comprank',              'Qube\nCompRank',    'str',    False,    {'columnGroup': 'Qube'}),
 			#('comprank_group',        'Qube\nRankGroup',   'int',    True,     {'columnGroup': 'Qube', 'hidden': True}),
 			#('gpurank',               'Qube\nGpuRank',     'int',    False,    {'columnGroup': 'Qube', 'hidden': True}),
 			#('qbstate',               'Qube\nState',       'str',    False,   {'columnGroup': 'Qube'}),
-			('qube_description',         'Qube\nDescription', 'str',    False,    {'columnGroup': 'Qube'}),
+			('qube_description',       'Qube\nDescription', 'str',    False,    {'columnGroup': 'Qube', 'hidden': True}),
 			#('qbresources',           'Qube\nResources',   'str',    False,    {'columnGroup': 'Qube', 'hidden': True}),
 			#('qbproperties_str',      'Qube\nProperties',  'str',    False,    {'columnGroup': 'Qube', 'hidden': True}),
 			('linux',                 '',                  'bool',   True,     {'columnGroup': 'Qube'}),
 
-			('qshot',                  'Qshot 2',          'str',   EDIT,      {'columnGroup': 'Pipeline', 'hidden': True}),
-			('qshot_3',                'Qshot 3',          'str',   EDIT,      {'columnGroup': 'Pipeline'}),
-			('qshot_maya',             'Qshot\nMaya',      'str',   EDIT,      {'columnGroup': 'Pipeline'}),
+			('qshot',                  'Qshot 2\nVersion', 'str',   EDIT,      {'columnGroup': 'Pipeline', 'hidden': True}),
+			('qshot_3',                'Qshot\nVersion',   'str',   EDIT,     {'columnGroup': 'Pipeline', 'hidden': True}),
+			('qshot_maya',             'Qshot\nMaya',      'str',   EDIT,      {'columnGroup': 'Pipeline', 'hidden': True}),
 			('python',                 'Python\nVersion',  'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),
 			('python_deploy',          'Python\nDeploy',   'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),
 			('rv',                     'Rv\nVersion',      'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),
@@ -46,7 +47,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('device_type',           'Type',              'str',    EDIT,     {'columnGroup': 'Hardware', 'hidden': True}),
 			('ip_address',             '',                 'str',    EDIT,     {'columnGroup': 'Hardware', 'hidden': True}),
 			('last_boot_up_time',      'Last Boot',   'datetime',    False,    {'columnGroup': 'Hardware', 'hidden': True}),
-			#('location',               '',                 'str',    EDIT,   HIDDEN),
 			('manufacturer',           '',                 'str',    False,    {'columnGroup': 'Hardware'}),
 			#('number_of_processors',   'CPUs',             'int',    False,    {'columnGroup': 'Hardware'}),
 			('processor_type',         'CPU type',         'str',    False,    {'columnGroup': 'Hardware', 'hidden': True}),
@@ -74,7 +74,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                            'last_boot_up_time': 116,
 		                            'location': 135,
 		                            'manufacturer': 103,
-		                            'name': 85,
+									'name': 120,
+									'tagstr': 200,
 		                            'number_of_processors': 33,
 		                            'primary_owner_name': 137,
 		                            'processor_type': 170,

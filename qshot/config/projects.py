@@ -11,21 +11,21 @@ link_asset_shot = ['big_buck_bunny', 'dmt', 'knerten_02', 'sabeltann', 'knutsen2
                    'hakkebakke_purgatory', 'elias', 'kutoppen2', 'reven']
 link_asset_seq = ['knutsen', 'elias', 'kutoppen', 'qshot_test_project']
 
-has_takes = ['solan', 'solan2', 'solan3', 'knerten4', 'knerten5',
+has_takes = ['solan', 'solan2', 'solan3', 'knerten4', 'knerten5', 'kardemommeby',
              'hakkebakke_pilot', 'hakkebakke', 'goretex_lucywalker',
              'hakkebakke_purgatory', 'solan3_purgatory']
 
 has_shotform = ('solan2', 'solan3', 'hakkebakke', 'odd', 'knutsen2', 'kutoppen2',
-                'hakkebakke_purgatory', 'solan3_purgatory', 'reven',
+                'hakkebakke_purgatory', 'solan3_purgatory', 'reven', 'kardemommeby',
                 'sabeltann', 'qshot_test_project', 'kutoppen')
 
 if _beta.PLAYLISTS:
-	has_review = ['sabeltann', 'qshot_test_project', 'big_buck_bunny', 'knerten5', 'knutsen2']
+	has_review = ['sabeltann', 'qshot_test_project', 'big_buck_bunny', 'knerten5', 'knutsen2', 'kutoppen2', 'kardemommeby', ]
 else:
 	has_review = []
 
 if _beta.CUTLISTS:
-	has_cutlists = ['sabeltann', 'qshot_test_project', 'big_buck_bunny', 'knerten5', 'knutsen2']
+	has_cutlists = ['sabeltann', 'qshot_test_project', 'big_buck_bunny', 'knerten5', 'knutsen2', 'kutoppen2', 'kardemommeby', ]
 else:
 	has_cutlists = []
 
@@ -263,7 +263,7 @@ if os.getenv('QSHOT_SQLITE'):
 	default_projects['default'] = default_projects['qshot_test_project']
 else:
 	default_projects['default'] = default_projects['knutsen2']
-	default_projects['alternate'] = default_projects['reven']
+	default_projects['alternate'] = default_projects['kutoppen2']
 
 
 ASSETLIB_IGNORE = ('assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',

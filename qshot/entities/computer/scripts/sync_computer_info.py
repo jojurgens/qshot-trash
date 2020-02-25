@@ -1,4 +1,4 @@
-import sys
+import sys, time
 
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -59,3 +59,8 @@ if __name__=='__main__':
 		sync_qube()
 	else:
 		sync_spiceworks()
+	print('\nDone. This window will self destruct in 5 seconds.\n')
+	time.sleep(0.3)
+	for i in range(1, 6):
+		print(i)
+		time.sleep(1)
