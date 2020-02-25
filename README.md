@@ -15,6 +15,71 @@ The pipeline that ate Tokyo
 * Qpath2 - better handling of backslashes
 * Refactor & bugfix gui preference saving
 
+
+beta 53 - a to j (February 2020)
+
+**QPuters/Qube Groups gui**
+ - Use SG tag widget for Qube groups in QPuters form (not quite working yet)
+ - QPuters app; separate window module; gui niceness & cleaning
+ - save location from SpiceWorks
+ - Write qbwrk.conf
+
+**Qshot Deploy**
+* A lot of deployiness!
+* Use docs, splashscreen and icons dirs in main deploy folder
+* Avoid errors when attempting to import qload and we're not using new QShot deploy system 
+
+**QTemplates/QPath**
+* Ugly UNC hackfix (kardemommeby/feature)
+* Added qshot.DEBUGMODE (show various helpers in gui, but not full blown qshot.DEV)
+* Incompetent hackfix for backslash argument to QPath1 - let's try without QPath2 for a while!
+
+**Gui**
+* Qshot in Rv works
+* SetProps in shotform - https://github.com/qvistenanimation/qshot/issues/119
+* Backported LogView from dev
+* Make Arnfinn happy
+* Make Sylvia happy
+* Show count in statusbar for correct SubPage (Arnfinn request)
+* Fixed replacing text + setting cursor position in QLineEdit. 
+* Fix restoring Create Asset gui after save fail (https://rollbar.com/Svinehuset/Qshot/items/6681)
+* Possibly fixed bug with Clear Filters button -_emit_filters_changed() wasn't getting called
+  Appearently, something has changed in Qt's api. (https://rollbar.com/Svinehuset/Qshot/items/6624)
+* MegaClean gui - panels; debug menu - trying to fix revealing noteTab
+* Renamed EntityPage_Gui methods
+* Clean page, page gui classes
+* Clean ScriptEditor - setting globals & message
+* Clean the Debug menu -- removed switchCSS, Spyder Shell (if Pyside), app.windows(), app.orphans(), showTimingInfo(),
+* USD View in QShot - quick'n dirty test
+* Added Qube filters, tag box to Computer page
+
+**Api/Db**
+* Added `api.db._select()`, `_insert()`, `_update()` helper functions
+* sqh.execute() is EVIL. Added default commit() call to avoid at least SOME problems.
+* Replace old sqh.execute() with api.db.execute_query()
+
+**sys.argv**
+* Tweaking qshot.SYS_ARGS - passing args to studio.Environment through -studio_args flag
+* sys.argv > qshot.SYS_ARGS global; Added studio argument - import alternative version of studio
+* SYS.ARGV DISABLED! @93483027u - Need to figure out way of dealing with unknown args. Using parser.parse_known_args() fails when flag starts with -h. Using dirty sys.argv parsing hack for now (qshot.lib.helpers.extract_sys_argv() doesn't work either)
+
+**Movie export/scan**
+* scan_movies.py - Get animatic movies as well
+* Rvio bugfixes: Fixed exporting to custom path; stupid fps bug
+* Rvio movie export: Ignore versions that aren't master
+
+**BackEnd**
+* Logging
+* Fixed late binding variables bug
+* Run Export Tasks to OmniPlan cmdline
+* Absolute path to RoboCopy
+* Run Qube batch jobs on Stasjon70
+  (https://rollbar.com/Svinehuset/Qshot/items/6686/)
+* Restored _qshot/programs/qube/_qube_bootstrap.py; fixed Qube cache scripts
+
+------------------------------------------------------------------------------------------------------------------------------
+
+
 **Rvio Movie export**
 * Rvio: Use argparse for args to exporter, not any stupid hacks
 * RVIO: Read template file, rather than importing it
