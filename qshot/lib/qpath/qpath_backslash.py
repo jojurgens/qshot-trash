@@ -346,12 +346,12 @@ class PathStr(_base):
 			self2 = [x for x in unicode(self).replace('\\','/').split('/') if x]
 			other2 = [x for x in unicode(other).replace('\\','/').split('/') if x]
 
-			#if 'qshot-dev' in __file__:
+			#if 'qshit-dev' in __file__:
 			#	assert posixpath.normpath('/'.join(self2))=='/'.join(self2)
 			#	assert posixpath.normpath('/'.join(other2))=='/'.join(other2)
 			return self2 == other2
 		else:
-			##if 'qshot-dev' in __file__ and not os.getenv('RUNNING_UNITTEST'):
+			##if 'qshit-dev' in __file__ and not os.getenv('RUNNING_UNITTEST'):
 			##	import qshot
 			##	qshot.RAISE_HELL('Path==x')
 			return unicode(self) == unicode(other)

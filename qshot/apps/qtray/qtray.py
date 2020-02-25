@@ -97,7 +97,7 @@ class Menu(object):
 		ac.setDisabled(True)
 		self.menu.addSeparator()
 
-		if 'qshot-dev' in __file__:
+		if qshot.DEV:
 			self.doAddShit(self.menu, contents)
 		else:
 			try:

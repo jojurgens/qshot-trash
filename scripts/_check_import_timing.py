@@ -59,7 +59,7 @@ if __name__=='__main__':
 	TOTAL_TIME = ttm()
 	print __file__ + '\n'
 
-	NOTE_COUNT_THREAD = True#'qshot-dev' not in __file__
+	NOTE_COUNT_THREAD = True
 	# remember EntityList selection hack 38k39x
 
 	# ------------------------------------------------------------------------------

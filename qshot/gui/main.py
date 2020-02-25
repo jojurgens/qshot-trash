@@ -94,9 +94,6 @@ _PREFSLOG = loggers2.getLogger('qshot.PREFS.gui_main')
 
 class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	_windowTitle = 'Qshot %s' % qshot.__version__.replace('_', ' ')
-	if qshot.deploy_config and qshot.__deploy__!='QSHOT3_MASTER':
-		import qshot_deploy
-		_windowTitle += ' (%s)' % qshot.__deploy__
 	_log = loggers2.getLogger(__name__+'.QshotWindow')
 
 	def __init__(self, parent=None, app=None):
@@ -888,7 +885,7 @@ if __name__=='__main__':
 	#args = _qshot_bootstrap.parse_args() # SYS.ARGV DISABLED! @93483027u
 	main()
 	#import cProfile
-	#cProfile.run("main()", filename=r"C:\qvisten_pipeline\qshot-dev\profile.prof")
-	#os.system(r"C:\Python27\Scripts\snakeviz.exe C:\qvisten_pipeline\qshot-dev\profile.prof")
+	#cProfile.run("main()", filename=r"C:\qvisten_pipeline\qshit-dev\profile.prof")
+	#os.system(r"C:\Python27\Scripts\snakeviz.exe C:\qvisten_pipeline\qshit-dev\profile.prof")
 	#profile = True
 	#RUN()

@@ -4,7 +4,7 @@ import sys as _sys
 
 from _qshot_bootstrap import (__version__, __doc_version__,
                               __detailed_version__, __deploy__, deploy_config,
-                              USERNAME, HOSTNAME, EXECUTABLE, DEV, __id__,  __id2__,
+                              USERNAME, HOSTNAME, EXECUTABLE, DEV, DEBUGMODE, __id__,  __id2__,
                               QT_VERSION, ROOT, PACKAGE_ROOT, VENDOR_DIR, ROOT_PACKAGE,
                               LOCATION as _LOCATION, GUI_STYLE as _GUI_STYLE,
                               PACKAGES as _PACKAGES)

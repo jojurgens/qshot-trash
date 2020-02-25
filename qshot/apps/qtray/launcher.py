@@ -508,7 +508,7 @@ class QLaunch(_base):
 		##	self.move(desktopWidth - w - [25, 1][POPUPWIDGET],
 		##		      desktopHeight - h - [50, -90][POPUPWIDGET])
 
-	##if 'qshot-dev' in __file__:
+	##if qshot.DEV:
 	##	def closeEvent(self, e):
 	##		self.showMinimized()
 	##		e.ignore()
@@ -645,7 +645,7 @@ def main(cx_freeze=False):
 	import sys
 	qapp = QtGui.QApplication(sys.argv)
 	window = QLaunch(cx_freeze=cx_freeze)
-	if 'qshot-devs' in __file__:
+	if qshot.DEV:
 		window.setWindowFlags(QtCore.Qt.Window | QtCore.Qt.WindowTitleHint | QtCore.Qt.CustomizeWindowHint)
 	window.show()
 	LOG.info('Loaded QLaunch in {0:.2f} seconds'.format(time.time()-TM))

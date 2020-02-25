@@ -54,9 +54,9 @@ TASK_LIMIT_BANG = False # reader_new
 ##FLICKCHARM = False
 
 ##ASSET_SUBTASKS = False
-##TOTAL_THUMBNAIL_REFACTOR = 'qshot-dev' in __file__
-##VERSION_PATHXX_SPLIT_ROOT = 'qshot-dev' in __file__
-##THUMBNAILS_REFACTOR_2_5 = 'qshot-dev' in __file__
+##TOTAL_THUMBNAIL_REFACTOR = 'qshit-dev' in __file__
+##VERSION_PATHXX_SPLIT_ROOT = 'qshit-dev' in __file__
+##THUMBNAILS_REFACTOR_2_5 = 'qshit-dev' in __file__
 VERSIONS_IN_SHOTLIST = True # shit, this was off all this time!
 
 # page emits page_selected
@@ -114,7 +114,7 @@ LOAD_SETTINGS = {
     }
 
 debug = {
-    'sql_ignore_error_and_reconnect': 'qshot-dev' in __file__,
+    'sql_ignore_error_and_reconnect': qshot.DEV,
     'build_subtabs':      True,
     'hello':              39239309,
 
@@ -304,7 +304,7 @@ LOAD_SETTINGS = {
     }
 
 debug = {
-    'sql_ignore_error_and_reconnect': 'qshot-dev' in __file__,
+    'sql_ignore_error_and_reconnect': qshot.DEV,
     'build_subtabs':      True,
     'hello':              39239309,
 
