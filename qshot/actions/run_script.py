@@ -51,6 +51,12 @@ def omniplan_dump(entity_type, projectname):
 	LOG.info(command)
 	_run(command, start=True)
 
+def bulk_create_tasks():
+	command = os.path.normpath(qshot._PYTHON + ' ' + qshot.ROOT+ '/api/util/bulk_create_tasks.py')
+	print(command)
+	LOG.info(command)
+	_run(command, start=True)
+
 def knutsen_to_google(*x):
 	# C:/qvisten_pipeline/qshit-dev/qshot/apps/export_tasks/export_gspread.py
 	path = os.path.normpath('%s/apps/export_tasks/export_gspread.py' % qshot.ROOT)

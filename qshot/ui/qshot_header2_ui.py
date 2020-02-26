@@ -1527,6 +1527,7 @@ class Ui_MainWindow(object):
 		self.linkButton_2.setFlat(True)
 		self.linkButton_2.setObjectName(_fromUtf8("linkButton_2"))
 		self.horizontalLayout_5.addWidget(self.linkButton_2)
+		self.linkButton_2.hide()
 
 		self.login_button = QtGui.QPushButton(self.top_navBar_scrollAreaWidgetContents)
 		self.login_button.setMinimumSize(QtCore.QSize(60, 0))
@@ -1557,7 +1558,7 @@ class Ui_MainWindow(object):
 "QPushButton:hover{color:orange;}"))
 
 		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/actions/config_dark.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon7.addPixmap(QtGui.QPixmap('C:/qvisten_pipeline/qshot/icons/icons/actions/config_dark.png'))
 		self.toolButton.setIcon(icon7)
 		self.toolButton.setIconSize(QtCore.QSize(18, 18))
 		self.toolButton.setFlat(True)

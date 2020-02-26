@@ -68,8 +68,8 @@ class ConfigMenu(QtGui.QMenu):
 		history.setTitle('History')
 		history.setTearOffEnabled(True)
 
-		PROJECTS = ('knutsen2', 'kutoppen2')
-		for prj in ('knutsen2', 'kutoppen2', 'kardemommeby'): # dbconfig
+		PROJECTS = ('knutsen2', 'kutoppen2', 'kardemommeby')
+		for prj in PROJECTS: # dbconfig
 			qth.makeAction(history, '%s Task History' % prj.capitalize(),
 				           partial(acrun.show_history, 'task', prj),
 			               icon=qicons.icons.history.QIcon)
@@ -102,6 +102,10 @@ class ConfigMenu(QtGui.QMenu):
 			qth.makeAction(schedule, 'Export to OmniPlan (%s)' % prj,
 			               partial(acrun.omniplan_dump, 'Asset', prj),
 			               icon=qicons.filetypes.excel.QIcon)
+		schedule.addSeparator()
+		qth.makeAction(schedule, 'Batch create tasks...',
+					   partial(acrun.bulk_create_tasks),
+					   icon=qicons.icons.command_prompt_16.QIcon)
 
 		self.addMenu(schedule)
 		self.addMenu(history)

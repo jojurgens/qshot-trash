@@ -234,6 +234,8 @@ def list_callable(filename, public_only=True, print_names=False, all_string=Fals
 
 def pprintTooltip(widget, data, hello):
 	"""Add a prettyprinted tooltip to Qt widget."""
+	if not qshot.DEBUGMODE:
+		return
 	import pprint
 	try:
 		widget.setToolTip('<pre>%s\n%s</pre>' % (pprint.pformat(data), hello))
