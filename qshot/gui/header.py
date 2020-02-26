@@ -359,6 +359,7 @@ QMenu::indicator {
 		self.bugButton = button(qicons.icons.bug.getQIcon(), 'Report Bug',
 				                lambda *x: misc.report_bug(self._parent, self._parent),
 				                (30, 36))
+		self.bugButton.hide()
 
 		lay.addWidget(self.login_button)
 
