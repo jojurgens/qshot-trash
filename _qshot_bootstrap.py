@@ -13,7 +13,7 @@ __started__ = None
 _STARTED = datetime.datetime.now()
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
 DEV = False
-DEBUGMODE = False
+DEBUGMODE = 'deploy' in __file__.lower()
 
 # Used when saving qt settings. Only update this when the settings need to be cleared.
 # Not entirely sure if this is used, or if we just use __version__
@@ -91,7 +91,7 @@ def set_sys_path():
 	syspath2.append(EXTERNAL_C)   # C:\qvisten_pipeline\python\py27-x64
 	syspath2.append(PACKAGES_DIR) # ...qshot_deploy\qshot3-x\packages
 
-	if DEV and EXTERNAL_PACKAGES:
+	if EXTERNAL_PACKAGES:
 		# Heavy duty hacking - one of them refactors, you know
 		# Add the Qshot specific versions of a few packages.
 		# For the release version, we'll use the default ones
@@ -102,15 +102,16 @@ def set_sys_path():
 		# Brutal hacking - figure out how to do this w studio.env later
 		syspath2.append(r'S:\pipeline\qscripts\qtemplates\qtemplates-dev')
 		syspath2.append(r'S:\pipeline\qscripts\qpath\qpath-dev')
-	syspath2.append(r'S:\pipeline\qscripts\studio\studio-master')
+	if not any(['/studio/studio' in p.replace('\\', '/') for p in sys.path]):
+		print('Add studio to sys.path')
+		syspath2.append(r'S:\pipeline\qscripts\studio\studio-master')
 
 	if deploy_config:
 		qs35 = os.path.normpath(deploy_config.ROOT + '/' + deploy_config.QSHOT_API_4_EXPORT)
 		syspath2.append(qs35) # ...qshot_deploy\qshot_api4-export
 
-
 	syspath3 = []
-	for p in syspath2 + sys.path:
+	for p in sys.path + syspath2:
 		p = os.path.normpath(p)
 		if p not in syspath3:
 			syspath3.append(p)

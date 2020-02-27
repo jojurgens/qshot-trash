@@ -36,7 +36,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 				        'Movie', 'Version'):
 			self.addExplorerTab(TABS)
 
-		if qshot.DEV and pageType=='Asset' and qshot.DEV and 'qshot_deploy' in __file__:
+		if qshot.DEBUGMODE and pageType=='Asset' and qshot.DEBUGMODE and 'deploy' in __file__.lower():
 			self._addQload()
 
 		if pageType in ('Asset', 'Shot'):
@@ -64,7 +64,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 		if pageType in ('Asset','Shot', 'Take', 'Version', 'Movie', _GALLERY, 'Task'):
 			TABS.append([TABNAMES.task, self._addLinkedTasksTab])
 
-		# ShotCards
+		# LinkedTakes
 		if pageType == 'Shot':
 			if self._stopMotion or self._project['code']=='knerten4': # dbconfig
 				TABS.append([TABNAMES.take,

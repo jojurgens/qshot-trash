@@ -38,7 +38,6 @@ skal fjerne en refference.
 # Snapshot fails and window hangs when registering currently open file
 # Hide stupid tools iconButton in SnapShot dialog
 
-from __init__ import __version__
 import os,sys,time
 import datetime as dt
 _TM = time.time()
@@ -58,6 +57,7 @@ import qshot.ui.icons.qrc
 import qshot.ui.icons_gui.gui_qrc
 from qshot.gui.pages import tabs
 
+from qload import __version__
 import projectfile.projectfile_page as projectfile_page
 import load
 import sidebar

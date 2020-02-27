@@ -18,6 +18,7 @@ from qshot.lib.qpath import Path
 import qshot.config as CONFIG
 import qshot.qt.delayedSignalProxy
 import qshot.sm.gui.shotform_widgets as details_widgets
+import qshot.gui.misc
 import qshot.gui.tagEditor2 as tagEditor2
 import qshot.sm.gui.shotform_moviepanel as shotform_moviepanel
 import qshot.sm.gui.shotform_assetboxes as shotform_assetboxes
@@ -210,7 +211,6 @@ class Details(_shotform_base.Details):
 
 		self.thumbController = shotform_moviepanel.ThumbnailController(self)
 
-		import qshot.gui.misc
 		fontMenu = qshot.gui.misc.FontSizeMenu(self)
 		fontMenu.signal_setFontSize.connect(lambda x: scratch.setFontSize(self, x))
 		self.gui.fontSizeButton.setMenu(fontMenu)
