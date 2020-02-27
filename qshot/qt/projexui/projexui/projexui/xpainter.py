@@ -6,7 +6,7 @@ that supports python's notion of enter/exit contexts to begin and end painting
 on a device.  This is more reliable than using Qt's scoping as the object
 may linger in memory longer than in the C++ version.
 
-:usage      |from xqt import QtGui
+:usage      |from projexui._qt_hack import QtGui
             |from projexui.xpainter import XPainter
             |class MyWidget(QtGui.QWidget):
             |   def paintEvent(self, event):
@@ -26,7 +26,7 @@ __maintainer__      = 'Projex Software'
 __email__           = 'team@projexsoftware.com'
 
 
-from xqt import QtGui
+from projexui._qt_hack import QtGui
 
 
 class XPainter(QtGui.QPainter):

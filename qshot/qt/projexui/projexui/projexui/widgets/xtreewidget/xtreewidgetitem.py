@@ -13,7 +13,7 @@ __license__         = 'LGPL'
 __maintainer__      = 'Projex Software'
 __email__           = 'team@projexsoftware.com'
 
-from xqt import QtGui, QtCore, unwrapVariant, wrapVariant
+from projexui._qt_hack import QtGui, QtCore, unwrapVariant, wrapVariant
 
 import projex.sorting
 import projex.text

@@ -22,7 +22,7 @@ import os
 import re
 import weakref
 
-from xqt import QtGui, QtCore, Signal, Slot, Property, wrapVariant, unwrapVariant
+from projexui._qt_hack import QtGui, QtCore, Signal, Slot, Property, wrapVariant, unwrapVariant
 ##from xml.etree import ElementTree
 
 import projex.sorting

@@ -13,7 +13,7 @@ __license__         = 'LGPL'
 __maintainer__      = 'Projex Software'
 __email__           = 'team@projexsoftware.com'
 
-from xqt import QtGui, QtCore
+from projexui._qt_hack import QtGui, QtCore
 
 from projex.lazymodule import LazyModule
 from projexui.widgets.xloaderwidget import XLoaderWidget
