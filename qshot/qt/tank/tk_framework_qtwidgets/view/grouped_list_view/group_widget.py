@@ -53,7 +53,7 @@ class GroupWidget(GroupWidgetBase):
         :type model_idx:    :class:`~PySide.QtCore.QModelIndex`
         """
         label = model_idx.data()
-        self._cb.setText(label)
+        self._cb.setText('dritebolle '+label)
 
     def set_expanded(self, expand=True):
         """
