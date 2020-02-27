@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+from __future__ import division, print_function as _print_function
 
 u"""TODO
 
@@ -143,6 +144,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		layout.addWidget(self.sidebar)
 
 		# FileList (main gui area)
+		self.maintabLayout = QtGui.QTabWidget(self)
+		layout.addWidget(self.maintabLayout)
 		self.fileList = projectfile_page.Page(self, APPX = self.appx,
 		                                      objectName2018 = 'fileList',
 		                                      project = self.appx.project,
@@ -156,7 +159,14 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.appx.connect_signal(self.fileList.widget.signal_command)
 
 		self.fileList.pageGrid.signal_doubleClick.connect(self._onFileListDoubleClick)
-		layout.addWidget(self.fileList.widget)
+		self.maintabLayout.addTab(self.fileList.widget, ' Biff er Bra ')
+
+		import qshot.qt.tank.grouped_view as grview
+		w = self.groupedView = grview.ShitGunView(None)
+		w._default_item_delegate = grview.ShittyDelegate(w)
+		model = grview.ShitGunModel(w)
+		w.setModel(model)
+		self.maintabLayout.addTab(w, ' Morro med Hest ')
 
 		if qshot.DEV:
 			self.contextLabel = qtw.EllideLabel(self)
@@ -368,7 +378,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			import qshot.context
 			tm = time.time()
 			context = qshot.context.context_from_path(self.ctx.filepath)
-			print round(time.time()-tm, 3), '\n',context
+			print('{:.3f}\n{}'.format(time.time()-tm, context))
 
 		if hasattr(self, 'contextLabel'):
 			if self.ctx:

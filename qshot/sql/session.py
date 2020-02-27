@@ -1,5 +1,8 @@
 from __future__ import print_function as _print_function
 
+import time
+import logging
+
 import qshot.sql
 import base
 
@@ -28,6 +31,7 @@ else:
 
 	CHARSET = '?charset=utf8'
 
+_LOG = logging.getLogger(__name__)
 
 # ------------------------------------------------------------------------------
 _dbconfig = qshot.database_config
@@ -68,11 +72,10 @@ def init(database  = _dbconfig.database,
 	if create:
 		# todo: check if table exists
 		tm = time.time()
-		import base
 		import model
 		#import qshot.entities.version.model
 		base.DeclarativeBase.metadata.create_all(engine)
-		## print 'DeclarativeBase.metadata.create_all(engine)', time.time()-tm
+		##print('DeclarativeBase.metadata.create_all(engine) - {:.2f} sec'.format(time.time()-tm)
 
 	# scoped: http://stackoverflow.com/questions/9619789/sqlalchemy-proper-session-handling-in-multi-thread-applications
 	sessionmaker = sqlalchemy.orm.sessionmaker(bind=engine)
@@ -86,8 +89,16 @@ def init(database  = _dbconfig.database,
 		events._install_event(session, 'before_flush', None)
 
 	try:
+		if base._SESSION_TIMES_CONNECTED < 3:
+			tm = time.time()
 		session._CONNECTION_ID = session.execute('SELECT CONNECTION_ID()').fetchall()[0][0]
 		session._OPENED = dt.datetime.now()
+		if base._SESSION_TIMES_CONNECTED < 3:
+			msg = ('Connected to database in {:.2f} seconds {}'
+			       .format(time.time()-tm, base._SESSION_TIMES_CONNECTED))
+			print(msg)
+			_LOG.info(msg)
+
 	except Exception as err:
 		session._CONNECTION_ID = repr(err)
 		session._OPENED = dt.datetime.now()

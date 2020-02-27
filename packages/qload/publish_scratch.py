@@ -1,3 +1,4 @@
+from __future__ import division, print_function as _print_function
 import sys
 from copy import deepcopy
 from qpath import Path

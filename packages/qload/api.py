@@ -1,3 +1,5 @@
+from __future__ import division, print_function as _print_function
+
 __all__ = ['asset_main_files', 'create_reference', "load_sequence_assets"]
 
 import qshot

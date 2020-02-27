@@ -21,6 +21,8 @@ from qshot.sql import capitalize as cap
 import _sqlalchemy_imports as sq
 import helpers as sqh
 
+_SESSION_TIMES_CONNECTED = 0
+_SESSION_TIMES_RECONNECTED = 0
 
 if qshot.sql.FLASK_SQA_HACK:
 	# Use flask_sqlalchemy instead of Qshot's butt ugly session system.

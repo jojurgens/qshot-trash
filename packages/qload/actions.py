@@ -1,4 +1,4 @@
-from __future__ import division
+from __future__ import division, print_function as _print_function
 import os, sys, time
 import fnmatch
 import weakref
@@ -671,9 +671,9 @@ class SnapShotCommand(_SnapShot_Register_base):
 		self._time = time.time()
 
 		def handleOutput(*x):
-			print 'handleOutput', x
+			print( 'handleOutput %s' % x)
 		def handleError(*x):
-			print 'handleError', x
+			print( 'handleError %s' % x)
 
 		if qt_thread:
 			# QProcess object for external qapp
@@ -843,9 +843,9 @@ if __name__=='__main__':
 	dlg = SaveSnapShotDialog(None, restrict_16_9=True)
 	applyScheme(dlg)
 	def onCapture(image):
-		print image
+		print( image)
 	dlg._gui.screenGrabButton.grabbedImage.connect(onCapture)
 	dlg.grabImage()
 	#dlg.capture()
-	print dlg.show()
+	print( dlg.show())
 	qapp.exec_()

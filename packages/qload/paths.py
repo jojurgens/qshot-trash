@@ -1,3 +1,5 @@
+from __future__ import division, print_function as _print_function # has division
+
 import logging
 import qshot
 from qshot import constants as c
@@ -187,7 +189,7 @@ def size_pretty(path, size=None):
 		if size > lim:
 			continue
 		else:
-			value = round(size/float(lim/2**10),1)
+			value = round(size / (lim / 2**10), 1)
 			if suf in ('bytes','kb') or value > 100:
 				value = int(value)
 			return '%s %s' % (value, suf)

@@ -2,23 +2,37 @@ import os, sys
 import warnings
 
 if __name__=='__main__':
+	#sys.path.insert(1, __file__.split('packages')[0])
+	#import qshot_deploy
+	#qshot_deploy
+
 	import _init_qt
+	sys.path.append(__file__.split('packages')[0])
 	_qapp, _splashscreen = _init_qt._show_splashscreen('qshot_loader.jpg')
 
 	import qshot.loggers2 as loggers
 	#loggers.setLevel(loggers.WARN)
 	#qload_logger = loggers.getLogger(__name__)
 	rootlogger = loggers.getLogger('')
-	rootlogger.setLevel(loggers.DEBUG)
-	loggers.addSocketHandler(rootlogger)
 
-#import _qshot_bootstrap
-#_qshot_bootstrap.LOGGING = True
+	qloadLogger = loggers.getLogger('qload')
+	qloadLogger.setLevel(loggers.DEBUG)
+	loggers.addSocketHandler(qloadLogger)
+
+	qshotLogger = loggers.getLogger('qshot')
+	qshotLogger.setLevel(loggers.INFO)
+	loggers.addSocketHandler(qshotLogger)
+
+	# Add StdOut handler
+	##qshot.loggers2.addStdoutHandler(format_template='%(name)s - %(lineno)s : '
+	##                                '%(funcName)s - %(message)s (%(levelname)s) -  %(pathname)s')
+
 import qshot
 import qshot.loggers2 as loggers
 import qshot.core.application
 import qshot.lib.refresh
 import qshot.qt
+import qshot.qt.style
 import qshot.gui.misc
 import published_window
 import application as application
@@ -30,6 +44,7 @@ LOG = loggers.getLogger('qload.gui')
 _PROJECTNAME = os.getenv('PROJECTNAME', 'knutsen2')
 
 def launch(parent=None, show=True, project=_PROJECTNAME):
+	LOG.info('Launch QLoad')
 	if not qshot.gui.misc.test_database_connection('noparent'):
 		return None, None
 
@@ -63,6 +78,8 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 	# update correctly
 	appi.set_project(appi.project, force=True)
 
+	qshot.qt.style.applyQshotStyle(gui)
+
 	return appi, gui
 
 
@@ -89,15 +106,11 @@ def reload_app(current):
 	appi.config_global = cnf.GuiConfig(appi.window, appi)
 
 	for name, things in appi.registry.connected_dict.items():
-		##print 'REPLACE APP: ',name
 		for thing in things:
-			##print '\t%s' % thing
 			if hasattr(thing, 'appx'):
 				thing.appx = appi
 			elif hasattr(thing, 'APP_HACK'):
 				thing.APP_HACK = appi
-			else:
-				print('Widget %s has no appx attribute' % thing)
 
 	for  k in ['engine',
 		       '_commands',
@@ -119,7 +132,7 @@ def reload_app(current):
 	title = appi.window.windowTitle().split(' [App restart: ')[0]
 	appi.window.setWindowTitle('%s [App restart: %i]' % (title, restarts))
 
-	print 'Reloaded', appi
+	LOG.info('Reloaded %s' % appi)
 	appi.__dict__.setdefault('_deleted', [])
 	for dlg in appi.registry.things['screenGrabDialog']:
 		appi._deleted.append(dlg)
@@ -139,10 +152,6 @@ def _main():
 
 if __name__=='__main__':
 	args  = sys.argv[1:]
-	import qshot.loggers2
-	qshot.loggers2.addStdoutHandler(format_template='%(name)s - %(lineno)s : '
-	                                '%(funcName)s - %(message)s (%(levelname)s) -  %(pathname)s')
-	qshot.loggers2.setLevel(qshot.loggers2.NAG2)
 
 	if 'profile' in args or 'snake' in sys.argv:
 		if 'profile' in args or 'snake' in args:
@@ -162,8 +171,8 @@ if __name__=='__main__':
 	_main()
 
 	if 'coverage' in sys.argv:
-		print 'Writing coverage report'
+		print( 'Writing coverage report')
 		cov.stop()
 		cov.html_report(directory=cov_dir)
-		print cov_dir
+		print( cov_dir)
 		Path(cov_dir).startfile()

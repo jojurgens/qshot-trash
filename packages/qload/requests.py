@@ -1,5 +1,4 @@
-##import qshot
-##qshot._QGRID_ENTITY = True
+from __future__ import division, print_function as _print_function
 
 from qshot import api as api2
 from qshot35 import api as api3

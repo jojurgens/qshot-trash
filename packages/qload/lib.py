@@ -1,3 +1,5 @@
+from __future__ import division, print_function as _print_function
+
 import sys
 import __main__
 import logging
@@ -22,7 +24,6 @@ def is_loaded_in_hostapp(projectfile):
 
 	return filepath_dev.equal(currentScene) \
 	       or filepath_pub.equal(currentScene)
-
 
 
 def _get_references(to_dict=False):
@@ -72,7 +73,7 @@ def reference_is_loaded(projectfile):
 	elif filepath_pub in references:
 		return references[filepath_pub].isLoaded()
 	else:
-		print 'WARNING: %s is not referenced' % filepath
+		print( 'WARNING: %s is not referenced' % filepath)
 		return None
 
 def clean_path(path, path_root):

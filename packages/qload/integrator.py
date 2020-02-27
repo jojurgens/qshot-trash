@@ -1,3 +1,5 @@
+from __future__ import division, print_function as _print_function
+
 import os
 import fnmatch
 import qshot
@@ -142,7 +144,8 @@ class SceneOperation(object):
 			elif errors=='strict':
 				raise IntegratorFileMissingError(_ERROR_MESSAGES['file_missing'] % filepath2)
 			elif errors=='warn':
-				print _ERROR_MESSAGES['file_missing'] % filepath2
+				msg = _ERROR_MESSAGES['file_missing'] % filepath2
+				print(msg); _LOG.warn(msg)
 		return filepath
 
 	def integrator_import_file(self, filepath, context, options=None):
@@ -158,7 +161,6 @@ class SceneOperation(object):
 			              ignoreVersion=True)
 			return True
 		raise NotImplementedError('import_file')
-
 
 	def _get_reference(self, filepath):
 		references = lib._get_references(to_dict=True)

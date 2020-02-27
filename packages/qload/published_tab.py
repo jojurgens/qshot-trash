@@ -1,3 +1,5 @@
+from __future__ import division, print_function as _print_function
+
 import projectfile.projectfile_page as prfpage
 from qshot.gui.pages import tabs
 LOG = logging.getLogger('qload.gui.ProjectFilesTab')
