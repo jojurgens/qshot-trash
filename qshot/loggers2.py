@@ -32,6 +32,7 @@ EXTRA_LOGGERS_NAMES = {
     'explorer_old': 'qshot.EXPLORER_OLD'
 }
 EXTRA_LOGGERS = [x.replace('qshot.', '') for x in EXTRA_LOGGERS_NAMES]
+ROOTLOGGER = getLogger('')
 
 class QshotLogger(logging.getLoggerClass()):
 	def __init__(self, name, level=logging.NOTSET):
@@ -68,7 +69,6 @@ class QshotLogger(logging.getLoggerClass()):
 		if frame is not None:
 			tb = traceback.extract_stack()
 			fn, lno, func, x = tb[frame]
-			print fn, lno, func, msg
 		else:
 			fn, lno, func = self.findCaller()
 
@@ -84,74 +84,89 @@ class QshotLogger(logging.getLoggerClass()):
 				func = '%s.%s' % (locals_['self'].__class__.__name__, func)
 
 		record = self.makeRecord(self.name, level, fn, lno, msg, args, exc_info, func, extra)
+		# Todo: Replace the call to self.handle(), self.filter() and self.callHandlers()
+		# with the code from the original method, to save ourself an expensive method call.
+		# FixMe: Replace filter as well
 		self.handle(record)
 
+
+	# ------------------------------------------------------------------------------------------------
+	# A few extra log methods, and replacement of the default debug(), info() etc methods.
+	# These all repeat the same code in order to avoid the calls to  `self.isEnabledFor()`
+	# and  self.getEffectiveLevel() that the default logging methods make. This is to avoid
+	# extra method calls, as this can can make a certain amount of diference speed-wise when
+	# emitting thousands of log statements.
+	# info(), warn(), critical() and error() are called a lot less often (presumably), so we
+	# won't bother overriding them here
+
 	def nag(self, msg, *args, **kwargs):
-		if ((self.name.startswith('qshot') and NAG < QSHOT_LOGGER.level)
-		    and not any([self.name.startswith('qshot.'+x) for x in EXTRA_LOGGERS])): # and NAG < GLOBAL_LEVEL:
+		self.isEnabledFor(NAG)
+		if self.manager.disable >= NAG:
 			return
-		if self.isEnabledFor(NAG):
-			kwargs['caller_args'] = kwargs.pop('args', None)
-			self._log(NAG, msg, args, **kwargs)
+		logger = self
+		while logger:
+			if logger.level:
+				if logger.level <= NAG:
+					self._log(NAG, msg, args, **kwargs)
+				return
+			logger = logger.parent
 
 	def nag2(self, msg, *args, **kwargs):
-		if ((self.name.startswith('qshot') and NAG2 < QSHOT_LOGGER.level)
-		    and not any([self.name.startswith('qshot.'+x) for x in EXTRA_LOGGERS])): # and NAG2 < GLOBAL_LEVEL:
+		if self.manager.disable >= NAG2:
 			return
-		if self.isEnabledFor(NAG2):
-			kwargs['caller_args'] = kwargs.pop('args', None)
-			self._log(NAG2, msg, args, **kwargs)
+		logger = self
+		logger = self
+		while logger:
+			if logger.level:
+				if logger.level <= NAG2:
+					self._log(NAG2, msg, args, **kwargs)
+				return
+			logger = logger.parent
 
 	def debug2(self, msg, *args, **kwargs):
-		if ((self.name.startswith('qshot') and DEBUG2 < QSHOT_LOGGER.level)
-		    and not any([self.name.startswith('qshot.'+x) for x in EXTRA_LOGGERS])): # and DEBUG2 < GLOBAL_LEVEL:
+		if self.manager.disable >= DEBUG2:
 			return
-		if self.isEnabledFor(DEBUG2):
-			kwargs['caller_args'] = kwargs.pop('args', None)
-			self._log(DEBUG2, msg, args, **kwargs)
+		logger = self
+		while logger:
+			if logger.level:
+				if logger.level <= DEBUG2:
+					self._log(DEBUG2, msg, args, **kwargs)
+				return
+			logger = logger.parent
 
 	def notice(self, msg, *args, **kwargs):
-		if ((self.name.startswith('qshot') and NOTICE < QSHOT_LOGGER.level)
-		    and not any([self.name.startswith('qshot.'+x) for x in EXTRA_LOGGERS])): # and NOTICE < GLOBAL_LEVEL:
+		if self.manager.disable >= NOTICE:
 			return
-		if self.isEnabledFor(NOTICE):
-			kwargs['caller_args'] = kwargs.pop('args', None)
-			self._log(NOTICE, msg, args, **kwargs)
+		logger = self
+		while logger:
+			if logger.level:
+				if logger.level <= NOTICE:
+					self._log(NOTICE, msg, args, **kwargs)
+				return
+			logger = logger.parent
 	important = notice
 
-	# The remainder are copies of code from Python's original logging class,
-	# with some extra hacks to stop the logging calls early, without making
-	# further method calls. This makes some difference speed wise when we
-	# have thousands of calls to the logger happening quickly.
 	def debug(self, msg, *args, **kwargs):
-		if ((self.name.startswith('qshot') and DEBUG < QSHOT_LOGGER.level)
-		    and not any([self.name.startswith('qshot.'+x) for x in EXTRA_LOGGERS])): # and DEBUG < GLOBAL_LEVEL:
+		if self.manager.disable >= DEBUG:
 			return
-		if self.isEnabledFor(DEBUG):
-			self._log(DEBUG, msg, args, **kwargs)
+		logger = self
+		while logger:
+			if logger.level:
+				if logger.level <= DEBUG:
+					self._log(DEBUG, msg, args, **kwargs)
+				return
+			logger = logger.parent
 
 	def info(self, msg, *args, **kwargs):
-		if ((self.name.startswith('qshot') and INFO < QSHOT_LOGGER.level)
-		    and not any([self.name.startswith('qshot.'+x) for x in EXTRA_LOGGERS])): # and INFO < GLOBAL_LEVEL:
+		if self.manager.disable >= INFO:
 			return
-		if self.isEnabledFor(INFO):
-			self._log(INFO, msg, args, **kwargs)
-
-	def warning(self, msg, *args, **kwargs):
-		if ((self.name.startswith('qshot') and WARNING < QSHOT_LOGGER.level)
-		    and not any([self.name.startswith('qshot.'+x) for x in EXTRA_LOGGERS])): # and WARNING < GLOBAL_LEVEL:
-			return
-		if self.isEnabledFor(WARNING):
-			self._log(WARNING, msg, args, **kwargs)
-
-	warn = warning
-
-	def error(self, msg, *args, **kwargs):
-		if ((self.name.startswith('qshot') and ERROR < QSHOT_LOGGER.level)
-		    and not any([self.name.startswith('qshot.'+x) for x in EXTRA_LOGGERS])): # and ERROR < GLOBAL_LEVEL:
-			return
-		if self.isEnabledFor(ERROR):
-			self._log(ERROR, msg, args, **kwargs)
+		logger = self
+		while logger:
+			if logger.level:
+				if logger.level <= INFO:
+					self._log(INFO, msg, args, **kwargs)
+				return
+			logger = logger.parent
 
 	def RAISE(self, msg, *args, **kwargs):
 		"""
@@ -159,6 +174,7 @@ class QshotLogger(logging.getLoggerClass()):
 		Exception message. This is for catching none-critical errors that are
 		allowed to happen when running in production mode
 		"""
+		# Probably deprecate this. Too much of a good thing
 		import qshot.core.support
 		if qshot.core.support._DIE_ON_ALL:
 			raise qshot.exc.DebugError(msg)
@@ -167,28 +183,6 @@ class QshotLogger(logging.getLoggerClass()):
 				raise qshot.exc.DebugError(msg)
 			except exception as err:
 				self.exception(err)
-
-##	def exception(self, msg, *args, **kwargs):
-##		"""
-##		Delegate an exception call to the underlying logger, after adding
-##		contextual information from this adapter instance.
-##		"""
-##		currentLevel = self.level
-##		if currentLevel > ERROR:
-##			# Temporarily change logging level to ensure that this is shown
-##			self.level = ERROR
-##		kwargs["exc_info"] = 1
-##		self._log(ERROR, msg, args, **kwargs)
-##
-##		if currentLevel > ERROR:
-##			# Restore level, if required
-##			self.level = currentLevel
-
-	def critical(self, msg, *args, **kwargs):
-		if CRITICAL < QSHOT_LOGGER.level: # and KUK < GLOBAL_LEVEL:
-			return
-		if self.isEnabledFor(CRITICAL):
-			self._log(CRITICAL, msg, args, **kwargs)
 
 	# A few extra methods for use when redirecting print statements to the logger
 	def close(self):
@@ -248,10 +242,6 @@ def getLogName(path):
 		path2 = 'qload/snapshot/'+path2.split('/snapshot/')[-1]
 	path2 = path2.split('/site-packages/')[-1]
 	path2 = path2.split('.py')[0]
-	#for thing in ('qscripts','qshot','qload','qrender','qpublish'):
-	#	if thing in path2:
-	#		path2 = path2.split('/%s/' % thing)[-1]
-	#		print '.'+thing+path2.replace('/','.')
 	return path2.replace('/','.')
 
 def setLevel(level):
@@ -499,3 +489,34 @@ if __name__ == '__main__':
 	tm = time.time()
 	QSHOT_LOGGER.setLevel(DEBUG)
 	_demo(QSHOT_LOGGER)
+
+
+	_logger0 = getLogger('_logger0')
+	_logger0.setLevel(NAG)
+
+	_logger1 = getLogger('_logger1')
+	_logger1.setLevel(WARN)
+
+	addSocketHandler(_logger0)
+	addSocketHandler(_logger1)
+
+	# Add StdOut handler
+	addStdoutHandler(_logger0, ('%(name)s - %(lineno)s : '
+	                                       '%(funcName)s - %(message)s (%(levelname)s) -  %(pathname)s'))
+	addStdoutHandler(_logger1, ('%(name)s - %(lineno)s : '
+	                                       '%(funcName)s - %(message)s (%(levelname)s) -  %(pathname)s'))
+	_logger0.nag2(  '_logger0 nag2')
+	_logger1.nag2(  '_logger1 nag2')
+	_logger0.nag(   '_logger0 nag')
+	_logger1.nag(   '_logger1 nag')
+	_logger0.debug( '_logger0 debug')
+	_logger1.debug( '_logger1 debug')
+	_logger0.info(  '_logger0 info')
+	_logger1.info(  '_logger1 info')
+	_logger0.notice('_logger0 notice')
+	_logger1.notice('_logger1 notice')
+	_logger0.warn( '_logger0 warn')
+	_logger1.warn( '_logger1 warn')
+	_logger0.critical( '_logger0 critical')
+	_logger1.critical( '_logger1 critical')
+

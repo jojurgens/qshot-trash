@@ -16,16 +16,30 @@ if __name__=='__main__':
 	rootlogger = loggers.getLogger('')
 
 	qloadLogger = loggers.getLogger('qload')
-	qloadLogger.setLevel(loggers.DEBUG)
+	qloadLogger.setLevel(loggers.NAG)
 	loggers.addSocketHandler(qloadLogger)
 
 	qshotLogger = loggers.getLogger('qshot')
-	qshotLogger.setLevel(loggers.INFO)
+	qshotLogger.setLevel(loggers.WARN)
 	loggers.addSocketHandler(qshotLogger)
 
 	# Add StdOut handler
-	##qshot.loggers2.addStdoutHandler(format_template='%(name)s - %(lineno)s : '
-	##                                '%(funcName)s - %(message)s (%(levelname)s) -  %(pathname)s')
+	loggers.addStdoutHandler(qloadLogger, ('%(name)s - %(lineno)s : '
+	                                       '%(funcName)s - %(message)s (%(levelname)s) -  %(pathname)s'))
+	loggers.addStdoutHandler(qshotLogger, ('%(name)s - %(lineno)s : '
+	                                       '%(funcName)s - %(message)s (%(levelname)s) -  %(pathname)s'))
+	qshotLogger.nag2( 'qshot nag2')
+	qloadLogger.nag2( 'qload nag2')
+	qshotLogger.nag(  'qshot nag')
+	qloadLogger.nag(  'qload nag')
+	qshotLogger.debug('qshot debug')
+	qloadLogger.debug('qload debug')
+	qshotLogger.info( 'qshot info')
+	qloadLogger.info( 'qload info')
+	qshotLogger.notice( 'qshot notice')
+	qloadLogger.notice( 'qload notice')
+	qshotLogger.warn( 'qshot warn')
+	qloadLogger.warn( 'qload warn')
 
 import qshot
 import qshot.loggers2 as loggers
