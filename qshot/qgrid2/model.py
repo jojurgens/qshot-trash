@@ -488,13 +488,13 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			##	if qsconfig.debug2.printInvalidParentItem and not qgrid_config.MODELTEST:
 			##		qshot.RAISE_HELL('_TreeModelCore.parent() - invalid parentItem', _DIE_ON_RAISE_HELL, ModelFuckFail, True)
 			# Maya fail - https://github.com/qvistenanimation/qshot/issues/93
-			msg = 'parentItem is None'
+			msg = 'parent() > parentItem is None'
 			if _DIE_ON_EXCEPTIONS:
 				raise ModelFuckFail(msg)
 			else:
 				parentItem = childItem.parent()
-				print('ModelFuckFail - '+msg)
-
+				print('ModelFail - '+msg)
+			return QtCore.QModelIndex()
 		return self.createIndex(parentItem.childNumber(), 0, parentItem)
 
 	def getItem(self, index, caller=''):
