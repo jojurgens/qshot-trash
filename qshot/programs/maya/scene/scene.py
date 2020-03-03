@@ -11,10 +11,8 @@ mayaFileErrors = read_ascii.mayaFileErrors
 
 if 'maya' in sys.executable:
 	import pymel.all as p
-	import maya.cmds as m
-else:
-	p = None
-	m = None
+	import pymel.mel as pmel
+	import maya.cmds as mc
 
 
 def mayaFileErrors(func):
@@ -198,7 +196,7 @@ class MayaScene(Path):
 		This method will take some time with big files (for example,
 		5 seconds for a 100 mb file)!'''
 		if self.isOpen() and not self._isRead(read): # hmmmm
-			return m.ls()
+			return mc.ls()
 		return read_ascii.readNodes(self)
 
 	def getReferences(self):
@@ -319,16 +317,16 @@ class MayaScene(Path):
 
 		If ``svn`` is True, uses ``svnSave`` for files that are version controlled.
 		'''
-		if m.file(q=1, amf=1):# p?
-			if p.mel.exists('svnDoSave') and 'qscripts' not in p.mel.whatIs('svnDoSave').lower():
-				p.mel.svnDoSave(1)
+		if mc.file(q=1, amf=1):# p?
+			if pmel.exists('svnDoSave') and 'qscripts' not in pmel.whatIs('svnDoSave').lower():
+				pmel.svnDoSave(1)
 			else:
-				p.mel.FileMenu_SaveItem()
+				pmel.FileMenu_SaveItem()
 		else:
-			p.mel.warning('No changes to save')
+			pmel.warning('No changes to save')
 
 def sceneName():
-	scene = p.sceneName()
+	scene = mc.file(q=1, amf=1)
 	if scene.endswith('/untitled'):
 		# Scene hasn't been saved yet, so this class will just be an empty path.
 		scene = ''
@@ -338,7 +336,7 @@ def sceneName():
 def isEmptyScene():
 	'''Checks if current scene is empty - ie it only contains 4 cameras and at
 	most 100 nodes.'''
-	return len(m.ls(transforms=True))==4 and len(m.ls())
+	return len(mc.ls(transforms=True))==4 and len(mc.ls())
 
 
 class FileInfoRead(sdict):
@@ -476,24 +474,6 @@ def savePrompt(ignoreEmptyScene=True):#checkNeedSaving=True, checkIsEmpty=True):
 				# user probably cancelled saving new file
 				return 0
 			return 1
-
-
-
-def get_svn_revision(scene=None):
-	try:
-		scene = scene or p.sceneName()
-		revision = p.mel.system("svn info \"%s\"" % scene)
-		if 'Not a versioned' in revision:
-			return ' - svn: none'
-
-		if 'Revision: ' in revision:
-			revision = revision.split('Revision: ')[-1].split('\r')[0]
-
-		if all([x.isdigit() for x in revision]):
-			return int(revision)
-		return -1
-	except:
-		return -666
 
 
 def openFile(path):

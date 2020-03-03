@@ -10,9 +10,7 @@ import constants as c
 import lib
 
 if c.MAYA:
-	import pymel.all as p
-	import pymel.core as pc
-	import qshot.programs.maya.scene as scene
+	import maya.cmds as mc
 elif qshot.EXECUTABLE == 'nuke':
 	import nuke
 
@@ -97,7 +95,7 @@ class SceneOperation(object):
 
 	def current_path(self, filepath, context):
 		if c.MAYA:
-			return p.sceneName()
+			return _sceneName()
 		if c.NUKE:
 			return nuke.root().name()
 		if c.RV:
@@ -108,11 +106,11 @@ class SceneOperation(object):
 		raise NotImplementedError('current_path')
 
 	def is_valid_operation(self, operation):
-		if operation==HOOKS.open_file:
-			if c.MAYA_VERSION > 2018:
-				raise IntegratorError("This operation is disabled in Maya 2019."
-				                      " You can right click the file and select 'Copy File Path'"
-				                      " instead, then paste that in the Maya Open box")
+		##if operation==HOOKS.open_file:
+		##	if c.MAYA_VERSION > 2018:
+		##		raise IntegratorError("This operation is disabled in Maya 2019."
+		##		                      " You can right click the file and select 'Copy File Path'"
+		##		                      " instead, then paste that in the Maya Open box")
 		return True
 
 	# the names for the following methods are pretty clunky (integrator_create_file etc)
@@ -128,6 +126,7 @@ class SceneOperation(object):
 
 		if c.MAYA:
 			self._log.debug("# maya: qshot.programs.maya.scene.openFile('%s')" % filepath)
+			import qshot.programs.maya.scene as scene
 			return scene.openFile(filepath)
 
 		if c.NUKE:
@@ -228,6 +227,7 @@ class SceneOperation(object):
 		       % (filepath, namespace))
 
 		if c.MAYA or c.MOCK_MAYA:
+			import pymel.core as pc
 			pc.createReference(str(filepath),
 			                   ignoreVersion = True,
 			                   namespace=str(namespace))
@@ -236,9 +236,9 @@ class SceneOperation(object):
 			if 0:
 				# Not creating Activities yet - need some magic (probably on context)
 				# to figure out the current seq, scene and shot
-				scene = Path(p.sceneName())
+				scene = Path(_sceneName())
 				scene = qshot.api.findNOTINUSE('Scene', project_id=context.project.id,
-				                       code=scene.stem.replace('_anim',''))
+											   code=scene.stem.replace('_anim',''))
 				if scene:
 					scene = scene[0]
 				else:
@@ -294,11 +294,12 @@ class SceneOperation(object):
 	def integrator_save_as(self, targetpath, context):
 		"""Save currently open file as target file"""
 		if c.MAYA:
+			import pymel.core as pc
 			Path(targetpath).parent.mkdir()
-			p.renameFile(unicode(targetpath))
-			self._log.debug("p.renameFile('%s')" % targetpath)
-			p.saveFile()
-			self._log.debug("# p.saveFile()")
+			pc.renameFile(unicode(targetpath))
+			self._log.debug("pc.renameFile('%s')" % targetpath)
+			pc.saveFile()
+			self._log.debug("# pc.saveFile()")
 			return True
 		elif c.PYTHON:
 			# This has no effect in standalone Python.... though could probably
@@ -366,3 +367,6 @@ def create_maya_scene(filepath, context, ignore_file_exists_error=True):
 	else:
 		raise NotImplemented('Can only create ma files')
 	return True
+
+def _sceneName():
+	return Path(mc.file(q=True, sceneName=True))

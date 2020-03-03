@@ -4,14 +4,17 @@ import sys
 import __main__
 import logging
 from qpath import Path
+import constants as c
+
+if c.MAYA:
+	import maya.cmds as mc
 
 LOG = logging.getLogger('qload.STUFF')
 
 def is_loaded_in_hostapp(projectfile):
 	LOG.debug('is_loaded_in_hostapp: %s' % projectfile)
 	if 'maya' in sys.executable.lower():
-		import pymel.all as p
-		currentScene = p.sceneName()
+		currentScene = Path(mc.file(q=True, sceneName=True))
 	elif __main__.__dict__.get('CURRENT_FILE'):
 		# CURRENT_FILE is a hack used while debugging, to pretend that selected
 		# file is loaded in Maya
@@ -29,8 +32,8 @@ def is_loaded_in_hostapp(projectfile):
 def _get_references(to_dict=False):
 	LOG.debug('')
 	if 'maya' in sys.executable.lower():
-		import pymel.all as p
-		references = p.listReferences()
+		import pymel.core as pc
+		references = pc.listReferences()
 	else:
 		class RefHack(Path):
 			def isLoaded(self):

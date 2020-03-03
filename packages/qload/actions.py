@@ -18,7 +18,8 @@ import publish_scratch
 from constants import HOOKS
 
 if c.MAYA:
-	import pymel.all as p
+	import maya.cmds as mc
+	import maya.mel as mel
 
 FILE_NOT_REGISTERED = 'FILE_NOT_REGISTERED'
 SNAPSHOT_SAVE_FIRST = True
@@ -212,7 +213,7 @@ class CommandManager(QtCore.QObject):
 		if operation==HOOKS.save_as:
 			sourcepath = 'PYTHON BOOBS'
 			if c.MAYA:
-				sourcepath = p.sceneName()
+				sourcepath = _sceneName()
 
 			# Fixme: Should have a better, standardised way of telling if a file
 			# has been registered
@@ -429,7 +430,7 @@ class _SnapShot_Register_base(Command):
 			# fixme: message is set elsewhere when doing Save As, but have to set it here for this. Fix later
 			return self._do_it(message or 'Register existing file', '')
 
-		elif c.MAYA and Path(p.sceneName()).equal(filepath) and show_thumbnail_dialog:
+		elif c.MAYA and Path(_sceneName()).equal(filepath) and show_thumbnail_dialog:
 			self._log.debug('Show save prompt')
 			import qshot.programs.maya.scene.scene as scene
 			scene.savePrompt(ignoreEmptyScene=True)
@@ -632,7 +633,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 		QtGui.QApplication.processEvents()
 
 		if save_file and c.MAYA:
-			p.mel.eval('file -save')
+			mel.eval('file -save')
 
 		scene = self.filepath = Path(self.context.filepath)
 		self.date = dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
@@ -721,7 +722,7 @@ class SaveAsCommand(Command):
 	def execute(self, filepath, context):
 		filepath = Path(filepath)
 		try:
-			currentfile = p.sceneName().name
+			currentfile = _sceneName().name
 			message = ("Do you want to save the currently open file (%s) as '%s'?"
 			           % (currentfile, filepath.name))
 		except:
@@ -817,7 +818,7 @@ def enabled_actions(projectfile, context):
 			                HOOKS.save_as])
 			enabled.append(HOOKS.create_file)
 
-	if  c.MOCK_MAYA or (c.MAYA and p.sceneName() != context.filepath):
+	if  c.MOCK_MAYA or (c.MAYA and _sceneName() != context.filepath):
 		enabled.append(HOOKS.save_as)
 
 	default_paths = paths.get_default_paths([context.entity])
@@ -836,6 +837,9 @@ def _set_actions_enable(self, sourceData):
 			v.setEnabled(False)
 		else:
 			v.setEnabled(k in enable)
+
+def _sceneName():
+	return Path(mc.file(q=True, sceneName=True))
 
 if __name__=='__main__':
 	from qshot.qt.darkscheme import applyScheme
