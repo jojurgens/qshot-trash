@@ -200,6 +200,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		if orientation==2:
 			self.addToolBar(Qt.LeftToolBarArea, self._toolBar)
 			self._toolBar._onOrientationChanged(2)
+			self._toolBar.setStyleSheet('background-color: rgb(50,50,50)')
 		else:
 			self.addToolBar(self._toolBar)
 			self._toolBar._onOrientationChanged(1)
@@ -264,7 +265,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		if what=='assetListSelectionChanged':
 			entities = kwargs['entities']
 			if entities:
-				print('\nSelected %s' % entities[0]['code'])
+				self._log.debug('Selected %s' % entities[0]['code'])
 				if len(entities)==1:
 					self.currentEntity = requests.find_one(entities[0]['entity_type'],
 						                                   id=entities[0]['id'])

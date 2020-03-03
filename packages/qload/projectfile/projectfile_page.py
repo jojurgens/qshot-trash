@@ -66,7 +66,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		# DISABLED 2018-09-18 - This causes A LOT of crashing!
 		if qload._CRAZYCRASH:
 			if selectFirstRow and not self.pageGrid.selectedItems():
-				self._log.warn('select row')
+				self._log.debug('select row')
 				v = self.pageGrid.view3()
 				v.selectRows(0)
 				self._log.nag('select row DONE')

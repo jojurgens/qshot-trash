@@ -1,18 +1,23 @@
 from __future__ import division, print_function as _print_function
 
-from qshot import api as api2
+from qshot import api
 from qshot35 import api as api3
 import qshot.sql.model as m
-import __init__ as qload
+import qload
+
 import logging
 LOG = logging.getLogger('qload.core.requests')
 
 def do_query(entity_type, *args, **kwargs):
 	LOG.debug('find %s' % entity_type)
-	result2 = api2._fnd(entity_type, secret='qload_test', map_entity=False, *args, **kwargs)
-	result3 = api3._fnd(entity_type, *args, **kwargs)
-	assert sorted([x['id'] for x in result2]) == sorted([x['id'] for x in result3])
-	return result3
+	if qload.API3:
+		result3 = api3._fnd(entity_type, *args, **kwargs)
+		if qload.API_ASSERT:
+			result2 = api._fnd(entity_type, secret='qload_test', *args, **kwargs)
+			assert sorted([x['id'] for x in result2]) == sorted([x['id'] for x in result3])
+		return result3
+	else:
+		return api._fnd(entity_type, secret='qload_test', *args, **kwargs)
 
 def find_stuff(entity_type, *args, **kwargs):
 	return do_query(entity_type, *args, **kwargs)
@@ -73,7 +78,11 @@ def find_one_projectfile_w_publishevents(id):
 
 def snapshot_resolve_entities(entity_type, *args, **kwargs):
 	LOG.debug('snapshot_resolve_entities: %s' % entity_type)
-	result2 = api2.resolve(entity_type, *args, **kwargs)
-	result3 = api3.resolve(entity_type, *args, **kwargs)
-	assert result2['id'] == result3['id']
-	return result3
+	if qload.API3:
+		result3 = api3.resolve(entity_type, *args, **kwargs)
+		if qload.API_ASSERT:
+			result2 = api.resolve(entity_type, *args, **kwargs)
+			assert result2['id'] == result3['id']
+		return result3
+	else:
+		return api.resolve(entity_type, *args, **kwargs)

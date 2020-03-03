@@ -251,38 +251,48 @@ def update_filedata(filedata, path, prefix='file'):
 		filedata[prefix+'_ext'] = f.ext[1:]
 
 
-def get_fucking_filedata(path): # @faen3812
-	import qshot.lib.helpers as h
-	filedata = {}
-	with Path(path) as f:
-		if f.exists():
-			size = f.size_bytes()
-			filedata['exists']     = True
-			filedata['created']    = f.created().datetime
-			filedata['modified']   = f.modified().datetime
-			filedata['last_seen']  = dt.datetime.now()
-			filedata['size_bytes'] = size
-			filedata['size_mb']    = size / 1024 / 1024
-			filedata['age'] = h.time_ago(filedata['modified'])
+def get_fucking_filedata(path, check_file=True): # @faen3812
+	if not check_file:
+		filedata = dict((k, None) for k in ['age', 'created', 'created_str',
+											'created_str_short', 'exists',
+											'ext',
+											'last_seen', 'modified', 'modified_str', 'modified_str_short',
+											'path',
+											'size_bytes', 'size_mb'])
+		filedata['path'] = Path(u'N:/kutoppen/asset/char/rosa/rig/dev/rosa_rig.ma')
+		filedata['ext'] = filedata['path'].ext[1:]
+	else:
+		import qshot.lib.helpers as h
+		filedata = {}
+		with Path(path) as f:
+			if f.exists():
+				size = f.size_bytes()
+				filedata['exists']     = True
+				filedata['created']    = f.created().datetime
+				filedata['modified']   = f.modified().datetime
+				filedata['last_seen']  = dt.datetime.now()
+				filedata['size_bytes'] = size
+				filedata['size_mb']    = size / 1024 / 1024
+				filedata['age'] = h.time_ago(filedata['modified'])
 
-			if filedata['modified'].year < dt.datetime.now().year:
-				filedata['modified_str'] = filedata['modified'].strftime('%b %d, %Y')
-				filedata['modified_str_short'] = filedata['modified'].strftime('%b %d, %Y')
-			else:
-				filedata['modified_str'] = filedata['modified'].strftime('%b %d, %H:%M')
-				filedata['modified_str_short'] = filedata['modified'].strftime('%b %d')
+				if filedata['modified'].year < dt.datetime.now().year:
+					filedata['modified_str'] = filedata['modified'].strftime('%b %d, %Y')
+					filedata['modified_str_short'] = filedata['modified'].strftime('%b %d, %Y')
+				else:
+					filedata['modified_str'] = filedata['modified'].strftime('%b %d, %H:%M')
+					filedata['modified_str_short'] = filedata['modified'].strftime('%b %d')
 
-			if filedata['created'].year < dt.datetime.now().year:
-				filedata['created_str'] = filedata['created'].strftime('%b %d, %Y')
-				filedata['created_str_short'] = filedata['created'].strftime('%b %d, %Y')
+				if filedata['created'].year < dt.datetime.now().year:
+					filedata['created_str'] = filedata['created'].strftime('%b %d, %Y')
+					filedata['created_str_short'] = filedata['created'].strftime('%b %d, %Y')
+				else:
+					filedata['created_str'] = filedata['created'].strftime('%b %d, %H:%M')
+					filedata['created_str_short'] = filedata['created'].strftime('%b %d')
 			else:
-				filedata['created_str'] = filedata['created'].strftime('%b %d, %H:%M')
-				filedata['created_str_short'] = filedata['created'].strftime('%b %d')
-		else:
-			filedata['exists'] = False
-			for k in ['created','modified','modified_str','last_seen',
-			          'size_bytes','size_mb','age']:
-				filedata[k] = None
-		filedata['ext'] = f.ext[1:]
-		filedata['path'] = f
+				filedata['exists'] = False
+				for k in ['created','modified','modified_str','last_seen',
+				          'size_bytes','size_mb','age']:
+					filedata[k] = None
+			filedata['ext'] = f.ext[1:]
+			filedata['path'] = f
 	return filedata

@@ -16,12 +16,16 @@ def applyQshotStyle(widget = None,
                     applyPalette = True,
                     applyCss = True,
                     plastique = _qshot_bootstrap._PLASTIQUE,
+					force = False,
                     appendCss = ''):
 	"""
 	Apply Qshot's stylesheet and palette. Note that this must be done as early
 	as possible in the application's life cycle. If you run this after having
 	built the gui, it may take a very long time.
 	"""
+	from _qshot_bootstrap import EXECUTABLE
+	if 'python' not in _qshot_bootstrap.EXECUTABLE and not force:
+		return
 	from qshot.qt import QtGui
 	qapp = QtGui.QApplication.instance()
 	if widget is None:

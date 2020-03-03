@@ -10,6 +10,7 @@ SHOW_EXTRA_STUFF = False
 SHOW_SHOTS = False
 
 import qshot
-API3 = qshot.DEV
-API_ASSERT = qshot.DEV
+API3 = False
+API_ASSERT = False
+CHECK_FILE = True
 SHOW_SUBTABS = True
