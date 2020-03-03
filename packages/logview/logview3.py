@@ -11,14 +11,14 @@ import logging
 ##from _qt import QtCore, QtGui, Qt, QT_VERSION
 
 if 'qshot' not in sys.path:
-	sys.path.insert(0, __file__.split('packages')[0])
-sys.path.append(r'C:\qvisten_pipeline\python\pyqode-pyside2\pyqode.core')
-sys.path.append(r'C:\qvisten_pipeline\python\pyqode-pyside2\pyqode.qt')
+	sys.path.insert(0, __file__.split('external')[0])
+sys.path.append(r'C:\qvisten_pipeline\qshot\vendor\pyqode.core')
+sys.path.append(r'C:\qvisten_pipeline\qshot\vendor\pyqode.qt')
 
 import qshot
 import qshot.qt
 from _qt import QtCore, QtGui, Qt, QT_VERSION
-os.environ['QT_API'] = 'PySide2' #QT_VERSION.lower() # pyqode.qt needs this
+os.environ['QT_API'] = QT_VERSION.lower() # pyqode.qt needs this
 import _pyqode_patch
 logging.getLogger('pyqode').setLevel(666)
 

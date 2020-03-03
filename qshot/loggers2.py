@@ -197,15 +197,24 @@ logging.setLoggerClass(QshotLogger)
 
 QSHOT_LOGGER = logging.getLogger('qshot')
 
-# Set the log level crazy high as default. We have no need for calls to the log
-# methods getting any further until a handler has been added
-QSHOT_LOGGER.level = 666
+def _getDefaultLevel():
+	if os.getenv('LOGLEVEL') not in ('', '0'):
+		logLevel = os.getenv('LOGLEVEL')	
+		if all([x.isdigit() for x in str(logLevel)]):
+			logLevel = int(logLevel)
+		elif logLevel in logging._levelNames:
+			logLevel = logging._levelNames[logLevel]
+	else:
+		logLevel = WARN
+	return logLevel
+QSHOT_LOGGER.level = _getDefaultLevel()
 
-# Avoid passing log events up to the root logger, so that we don't get duplicate
-# log messages being printed in cases where both the Qshot logger and the root
-# logger have an stdout handler.
-# https://docs.python.org/2/library/logging.html#logging.Logger.propagate
-QSHOT_LOGGER.propagate = False
+if not os.getenv('QSHOT_LOGGER_PROPAGATE'):
+	# Avoid passing log events up to the root logger, so that we don't get duplicate
+	# log messages being printed in cases where both the Qshot logger and the root
+	# logger have an stdout handler.
+	# https://docs.python.org/2/library/logging.html#logging.Logger.propagate
+	QSHOT_LOGGER.propagate = False
 LOGGERS = {'qshot': QSHOT_LOGGER}
 
 def getLogger(name, level=0):

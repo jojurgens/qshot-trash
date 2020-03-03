@@ -27,10 +27,8 @@ COMMANDS = {
     #'config':  BETA + r"qshot_config.pyw",
     #'status':  ROOT + r"qshot\apps\task_status.pyw",
 	'logview': normpath(joinpath(qs.SYS_PATH['logview'],  "logview/MAIN.pyw")),
-	'launcher': normpath(joinpath(qs.SYS_PATH['qtray'],  "qtray/launcher.py")),
-	'launch': normpath(joinpath(qs.SYS_PATH['qtray'],  "qtray/launcher.py")),
-	'qtray': normpath(joinpath(qs.SYS_PATH['qtray'],  "qtray/systray.py")),
-	'launch': normpath(joinpath(qs.SYS_PATH['qshot'],  r"qshot\apps\taskstatus\taskstatus.pyw")),
+	'qlaunch': normpath(joinpath(qs.SYS_PATH['qtray'],  "start_qlaunch.pyw")),
+	'qtray': normpath(joinpath(qs.SYS_PATH['qtray'],  "start_qtray.pyw")),
     #'qtake':   ROOT + r"qshot\programs\dragon\create_take_gui.pyw",
     #'qsend':   r"S:\pipeline\qscripts\qscripts_current\qscripts\packages\qsend\QSend.exe",
 
