@@ -46,7 +46,17 @@ if __name__=='__main__':
 	# huh, movie.py broke on Carl's machine if Rollbar enabled
 	## qshot.attach_rollbar()
 
-	if len(sys.argv)>1:
+	if len(sys.argv)>1 and sys.argv[1]=='others':
+		tm_total = time.time()
+		projects = api._fnd('Project', [['code', 'is_not', ['kutoppen2', 'knutsen2']],
+										['status', 'is', 'Active']])
+		for project in projects:
+			run(project)
+			sqh.replace_sessions()
+		print('Updated {} projects in {:.2f} seconds'.format(len(projects), time.time()-tm_total))
+
+
+	elif len(sys.argv)>1:
 		project = sys.argv[1]
 		run(project)
 
