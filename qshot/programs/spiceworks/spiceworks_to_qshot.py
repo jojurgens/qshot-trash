@@ -29,13 +29,16 @@ def main():
 			value = spice_cmp[k]
 			if k=='last_boot_up_time' and value:
 				value = dateutil.parser.parse(spice_cmp[k]).strftime('%Y-%m-%d %H:%M:%S')
-			if k=='primary_owner_name' and value=='Qvisten Animation AS':
-				value = ''
-			if k=='primary_owner_name' and not value:
-				if 'server' in spice_cmp['location'].lower():
-					value = 'server room'
-				elif 'etasje' in spice_cmp['location'].lower():
-					value = value.lower().split('@').strip()
+			if k=='primary_owner_name':
+				if value.lower().startswith('hovedkvarteret'):
+					value = 'Hovedkvarteret'
+				elif value in (None, '', 'Administrator', 'Qvisten Animation AS', 'QvistenInstall'):
+					if 'server' in spice_cmp['location'].lower():
+						value = 'Server Room'
+					elif 'etasje' in spice_cmp['location'].lower():
+						value = value.lower().split('@').strip()
+					else:
+						value = spice_cmp['location']
 
 			old, new = getattr(db_cmp, k), value
 			if old != new\
