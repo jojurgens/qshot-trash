@@ -143,11 +143,13 @@ class PargArse(object):
 	studio_args = 'studio_args'
 
 	@classmethod
-	def get(cls, name, default=None, datatyp=None):
+	def get(cls, name, default=None, datatype=None):
+		if name.startswith('-'):
+			name = name[1:]
 		if name not in dir(cls):
 			raise KeyError('Unknown arg: %s' % name)
-		elif name in sys.argv:
-			value = sys.argv[sys.argv.index(name)]
+		elif '-'+name in sys.argv:
+			value = sys.argv[sys.argv.index('-'+name)+1]
 			if datatype is not None:
 				value = datatype(value)
 			return value

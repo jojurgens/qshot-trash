@@ -519,10 +519,11 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 		self.__colorWhere = 0
 
-		self._getColors2019_uglyHackCode(columnConfig, COLORS)
+		if columnConfig:
+			self._getColors2019_uglyHackCode(columnConfig, COLORS)
 
 
-		if columnConfig.textColor:
+		if columnConfig and columnConfig.textColor:
 			if 'textColor_qcolor' not in columnConfig:
 				columnConfig.textColor_qcolor = columnConfig.textColor.qcolor
 			fontColor = columnConfig.textColor_qcolor

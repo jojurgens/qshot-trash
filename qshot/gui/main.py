@@ -239,7 +239,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		self._beforeShow()
 		self._shown =  False
 		self.showNormal()
-		self._shown = True # 2.6.5x
+		self._shown = True
 		self._afterShow()
 
 	def _beforeShow(self):

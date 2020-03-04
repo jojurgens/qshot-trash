@@ -86,7 +86,7 @@ def load_filelist(self, entities, loadWhat, filters):
 		if qshot.config.beta.qload_show_shots:
 			f[STEP] = STEPS3[entity['entity_type']][f[STEP]]
 		else:
-			f[STEP] = STEPS3['Asset'][f[STEP]]
+			f[STEP] = STEPS3['Asset'].get(f[STEP], f[STEP])
 
 		#tasks_w_step = [t for t in entity['tasks'] if t['step']==f['step']]
 		f['project'] =  entity['project']

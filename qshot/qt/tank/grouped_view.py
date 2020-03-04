@@ -108,7 +108,9 @@ class ShittyGroupWidget(GroupWidgetBase):
         :param parent:    Parent for this widget
         """
         GroupWidgetBase.__init__(self, parent)
-        self.setStyleSheet('background-color:darkgrey; height:25px;padding-left:5px')
+        self.setStyleSheet('background-color:rgb(72,100,178);'
+                           'border-bottom: 1px solid darkblue;'
+                           'height:25px;padding-left:5px')
 
         # create the checkbox that indicates the toggled/expanded state for
         # the group:

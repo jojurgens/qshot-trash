@@ -75,13 +75,13 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			#qshot.RAISE_HELL('Header._afterShow called twice')
 			return
 		self._shown = True
-		try:
-			self.noteCountLabel.setup(self.appx)
-			if _OPTIONS['note_count_thread']:
-				LOG.debug('Start noteCountThread')
-				self.noteCountLabel.noteCountThread.start()
-		except Exception as err:
-			LOG.exception(err)
+		##try:
+		##	self.noteCountLabel.setup(self.appx)
+		##	if _OPTIONS['note_count_thread']:
+		##		LOG.debug('Start noteCountThread')
+		##		self.noteCountLabel.noteCountThread.start()
+		##except Exception as err:
+		##	LOG.exception(err)
 		self.noteCountLabel.hide() # this now workie
 
 	def setActive(self, state):

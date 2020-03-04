@@ -1,9 +1,10 @@
 from __future__ import division, print_function as _print_function
 
 from qshot import api
-from qshot35 import api as api3
 import qshot.sql.model as m
 import qload
+if qload.API3:
+	from qshot35 import api as api3
 
 import logging
 LOG = logging.getLogger('qload.core.requests')
