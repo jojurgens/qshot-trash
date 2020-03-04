@@ -27,7 +27,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 	def getColumnsData(self):
 		projectname, gridConfig = self.project['code'], self.gridConfig
-		SM = 'solan' in projectname or 'hakkebakke' in projectname
+		SM = self.project['technique'] == 'Stop Motion'
 		K5 = projectname=='knerten5'
 		showComments = dconf.grid_shot__show_sm_notes.getbool(projectname)
 

@@ -7,8 +7,9 @@ if 1:
 	def addSmColumns(self):
 		projectname, gridConfig = self.project['code'], self.gridConfig
 		SOLAN2  = projectname == 'solan2'
-		SM = 'solan' in projectname or 'hakkebakke' in projectname
+		SM = True
 		S12H = projectname in ('solan','solan2','hakkebakke')
+		OLD_SM = projectname in ('solan','solan2','solan3','hakkebakke')
 
 		"""Add columns that are only used on stop motion projects"""
 		for char in CONFIG.SOLAN3_PUPPET_COUNT:
@@ -59,18 +60,20 @@ if 1:
 				self._columns_config[-1][-1]['columnGroup'] \
 				        = 'Puppets' if projectname!='hakkebakke' else ''
 
+		dlg_1 = 'Dialogue Norwegian' if OLD_SM else 'Dialogue'
+		dlg_2 = 'Dialogue English' if OLD_SM else 'Dialogue Data'
 		schedule_cols = [
-		    ('dialogue',        'Dialogue Norwegian',   'str',      True,       {'hidden': not SM,
+		    ('dialogue',         dlg_1,                 'str',      True,       {'hidden': not SM,
+		                                                                         'private': not SM,
+		                                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
+		                                                                         'wordwrap': True}),
+		    ('dialogue_english', dlg_2,                 'str',      True,       {'hidden': not SM,
 		                                                         				 'private': not SM,
 		                                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
 		                                                                         'wordwrap': True}),
-		    ('dialogue_english','Dialogue English',     'str',      True,       {'hidden': not SM,
-		                                                         				 'private': not SM,
-		                                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
-		                                                                         'wordwrap': True}),
-		    ('has_dialogue',  'Dialogue',   'bool',  True,   {'hidden': True,
-                                                  'private': not SM,
-                                                  'columnGroup': 'Editorial'}),
+		    ('has_dialogue',    'Has Dialogue',         'bool',     True,   {'hidden': True,
+		                                                                     'private': not SM,
+		                                                                     'columnGroup': 'Editorial'}),
 
 		    ##('sec_per_day',      'Sec/Day', 'float',    True,   {'hidden': True,
 		    ##                                                     'columnGroup': 'Schedule Estimate'}),

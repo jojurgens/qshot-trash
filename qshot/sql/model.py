@@ -634,8 +634,8 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	audio        = sq.Column(sq.String(256), default='')
 	audio_offset = sq.Column(sq.Integer, default=0)
 
-	dialogue           = _DEFERRED(sq.Column(sq.Unicode(1000), default=u''))
-	dialogue_english   = _DEFERRED(sq.Column(sq.Unicode(1000), default=u''))
+	dialogue           = sq.Column(sq.Unicode(1000), default=u'')
+	dialogue_english   = sq.Column(sq.Unicode(1000), default=u'')
 
 	parent_id = sq.Column(sq.Integer, sq.ForeignKey(id),
 	                      doc = ('Id of shot that this one is a child of.'))
