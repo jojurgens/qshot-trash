@@ -2,7 +2,7 @@ import time
 from qshot.sm.gui.shotform_config import *
 
 TIME_OF_DAY = time_of_day('qshot_test_project')
-CUSTOM_LIGHT= custom_light('qshot_test_project')
+CUSTOM_LIGHT= []#custom_light('qshot_test_project')
 ANIMATORS   = []#get_animators('qshot_test_project')
 ASSETS      = get_assets('qshot_test_project')
 PUPPETS     = get_puppets('qshot_test_project', assets=ASSETS)

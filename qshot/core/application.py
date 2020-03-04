@@ -462,7 +462,8 @@ class Application(object):
 		self.__dict__  = {}
 		import qshot.sql.session as session
 		session.SESSION.close()
-		session.EVENTLOG_SESSION.close()
+		if session.EVENTLOG_SESSION:
+			session.EVENTLOG_SESSION.close()
 
 
 		#from qshot.qt import QtGui, QtCore

@@ -89,6 +89,8 @@ class BooleanConfig(object):
 		from  qshot import api
 		tm = time.time()
 		result = api.execute_query(querystr)
+		if not result:
+			return []
 		column = result[0].keys()[0]
 		result = sorted(set([x[column] for x in result
 		                     if x[column] not in ('',None)]))
