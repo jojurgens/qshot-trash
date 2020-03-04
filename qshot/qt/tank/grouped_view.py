@@ -100,7 +100,7 @@ class ShittyGroupWidget(GroupWidgetBase):
     """
     Default Group widget class
     """
-
+    _height = 30
     def __init__(self, parent=None):
         """
         Construction
@@ -108,9 +108,9 @@ class ShittyGroupWidget(GroupWidgetBase):
         :param parent:    Parent for this widget
         """
         GroupWidgetBase.__init__(self, parent)
-        self.setStyleSheet('background-color:rgb(72,100,178);'
-                           'border-bottom: 1px solid darkblue;'
-                           'height:25px;padding-left:5px')
+        self.setStyleSheet(('background-color:rgb(30,30,30);'
+                            'border-bottom: 1px solid rgb(72,100,178);'
+                            'height:%ipx;padding-left:5px') % self._height)
 
         # create the checkbox that indicates the toggled/expanded state for
         # the group:
@@ -122,7 +122,7 @@ class ShittyGroupWidget(GroupWidgetBase):
         self.setLayout(layout)
         layout.setContentsMargins(0,0,0,0)
         self.setContentsMargins(0,0,0,0)
-        self.setFixedHeight(25)
+        self.setFixedHeight(self._height)
 
         # connect up to the checkbox state-change:
         self._cb.stateChanged.connect(self._on_expand_checkbox_state_changed)

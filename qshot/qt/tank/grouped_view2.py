@@ -8,6 +8,7 @@ from qshot.qt.tank.tk_framework_qtwidgets.view import (
 
 import qshot.thumbnail
 import qload.projectfile.projectfile_scratch as projectfile_scratch
+import qload.projectfile.projectfile_menu as projectfile_menu
 import qshot.qgrid2.delegates.delegates_base as qgrid_delegates
 
 class ShitGunModel(QtGui.QStandardItemModel):
@@ -28,7 +29,7 @@ class ShitGunModel(QtGui.QStandardItemModel):
             contents.append({
                 'group': ent['assetname'],
                 'step': ent['step'],
-                'neger': ent['full_path'],
+                'thingamaboob': ent['full_path'],
                 'thumbnail': thumbnail,
                 'id': ent['id']
             })
@@ -45,19 +46,33 @@ class ShitGunModel(QtGui.QStandardItemModel):
                     if isinstance(shit, basestring):
                         it = QtGui.QStandardItem(shit)
                     else:
-                        it = QtGui.QStandardItem(shit['neger'])
+                        it = QtGui.QStandardItem(shit['thingamaboob'])
                         it.setData(entry, Qt.UserRole)
                     parent.setChild(parent.rowCount(), it)
                 parent = it
 
 
 class ShitGunView(grouped_view.ShitGunView):
+    somethingSelected = QtCore.Signal(list)
+    signal_command = QtCore.Signal(str, object)
+    signal_doubleClick = QtCore.Signal(object, object)
+
     def __init__(self, parent):
         super(ShitGunView, self).__init__(parent)
         self._selectedIndexes = []
         self.hoverIndex = None
         self.setMouseTracking(True)
         self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
+        self.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.customContextMenuRequested.connect(self.contextMenu)
+
+    def pageLoadFiles(self, entities):
+        model = self.model()
+        import weakref
+        self._oldModel = weakref.proxy(model)
+        newModel = model.__class__(self, entities)
+        self.setModel(newModel)
+        self._entities = dict((ent['full_path'], ent) for ent in entities)
 
     def mouseMoveEvent(self, event):
         super(ShitGunView, self).mouseMoveEvent(event)
@@ -79,20 +94,32 @@ class ShitGunView(grouped_view.ShitGunView):
             self._selectedIndexes = indexes
             self.model().layoutChanged.emit()
 
-    def pageLoadFiles(self, entities):
-        model = self.model()
-        import weakref
-        self._oldModel = weakref.proxy(model)
-        newModel = model.__class__(self, entities)
-        self.setModel(newModel)
-        self._entities = dict((ent['full_path'], ent) for ent in entities)
+            entities = []
+            for idx in indexes:
+                data = self.model().data(index, Qt.UserRole)
+                entities.append(self._entities[data['thingamaboob']])
+            self.somethingSelected.emit(entities)
+
+    def contextMenu(self, position):
+        indexes = self.selectionModel().selectedIndexes()
+        slectedEntities = []
+        for idx in indexes:
+            data = self.model().data(idx, Qt.UserRole)
+            slectedEntities.append(self._entities[data['thingamaboob']])
+        reload(projectfile_menu)
+        menu = projectfile_menu.GroupedViewMenu(self, self._entities, slectedEntities)
+        menu.signal_command.connect(self.signal_command)
+        globalPosition = self.viewport().mapToGlobal(position)
+        menu.exec_(globalPosition)
+
 
 class ShittyDelegate(GroupedListViewItemDelegate):
     def __init__(self, *args, **kwargs):
         GroupedListViewItemDelegate.__init__(self, *args, **kwargs)
-        self._leftOffset = 20
-        self._rightOffset = 20
-        self._offset = 5
+        self._leftOffset = 10
+        self._rightOffset = 10
+        self._offsetBelow = 5
+        self._margin = 5 # box margin
 
     def create_group_widget(self, parent):
         return grouped_view.ShittyGroupWidget(parent)
@@ -102,15 +129,22 @@ class ShittyDelegate(GroupedListViewItemDelegate):
         painter.save()
 
         leftOffset = self._leftOffset
-        offset = self._offset
+        rightOffset = self._rightOffset
+        leftMinusRight = leftOffset - rightOffset
+        margin = self._margin
 
-        thumbWidth = r.width() - (offset*2) - (r.width() / 2)
-        thumbWidth = 127
-        thumbRect = QtCore.QRect(leftOffset + r.x()+offset, r.y()+offset, thumbWidth, r.height()-offset*2)
+        thumbWidth = r.width() - (margin*2) - (r.width() / 2)
+        thumbWidth = 140
+        thumbRect = QtCore.QRect(leftOffset + r.x()+margin,
+                                 r.y()+margin,
+                                 thumbWidth,
+                                 r.height()-margin*2 - self._offsetBelow)
 
         # Border
-        borderRect = QtCore.QRect(leftOffset + r.x(), r.y(),
-                                  r.width(), r.height())
+        borderRect = QtCore.QRect(leftOffset + r.x(),
+                                  r.y(),
+                                  r.width() - rightOffset,
+                                  r.height()-self._offsetBelow)
 
         selected = (index.row(), index.column()) in self.parent()._selectedIndexes#slectedIndex == (index.row(), index.column())
         hover = self.parent().hoverIndex == (index.row(), index.column())
@@ -135,7 +169,7 @@ class ShittyDelegate(GroupedListViewItemDelegate):
         # Get data
         text = self.parent().model().data(index, Qt.DisplayRole)
         data = self.parent().model().data(index, Qt.UserRole)
-        fileEntry = self.parent()._entities[data['neger']]
+        fileEntry = self.parent()._entities[data['thingamaboob']]
         displayData, filedata = projectfile_scratch._get_display_data(fileEntry, siblingsHACK=None)
         html = projectfile_scratch._html(displayData, filedata, False)
 
@@ -153,11 +187,11 @@ class ShittyDelegate(GroupedListViewItemDelegate):
         ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
         painter.save()
 
-        textAreaWidth = r.width() -  (offset*3) - thumbWidth - 10
-        textRect = QtCore.QRect(leftOffset + r.x() + thumbWidth + (offset*2),
-                                r.y()+offset-5,
+        textAreaWidth = r.width() -  (margin*3) - thumbWidth - 10
+        textRect = QtCore.QRect(leftOffset + r.x() + thumbWidth + (margin*2),
+                                r.y()+margin-5,
                                 textAreaWidth,
-                                r.height()-offset*2)
+                                r.height()-margin*2)
 
         leftPoint = QtCore.QPoint(textRect.x(),  textRect.y()+5)
         painter.translate(leftPoint)#, option.rect.top());
@@ -196,6 +230,10 @@ if __name__ == '__main__':
     w.show()
     w.resize(800, 500)
     w.pageLoadFiles(grouped_view_testdata.TESTDATA)
+
+    def somethingSelected(entities):
+        print([e['name'] for e in entities])
+    w.somethingSelected.connect(somethingSelected)
     import qshot.qt.style
     qshot.qt.style.applyQshotStyle(w)
     #w.expandAll()

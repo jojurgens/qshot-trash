@@ -10,10 +10,7 @@ import qload.lib as lib
 from qload.constants import HOOKS
 MAYA = 'maya' in sys.executable or qshot.DEV
 
-class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-	__logname = 'qgui.menus.ViewContextMenu'
-	_debug = qshot.loggers2.getLogger(__logname).debug
-
+class _BaseMenu(object):
 	def createAction(self, name, enabled=True, label=''):
 		emit = self.signal_command.emit
 		entity_arg = {'entities': self.selectedEntities()}
@@ -28,10 +25,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def add_items(self):
 		from qload import actions
-		conf = self.first.kolumnConfig
-		data = self.first.sourcedata
+		conf, data = self.getStuff()
 		entity_arg = {'entities': self.selectedEntities()}
-		enabled_actions = actions.enabled_actions(data, self.APP_HACK.context)
+		enabled_actions = actions.enabled_actions(data, self._context())
 		emit = self.signal_command.emit
 
 		file_exists = Path(data['full_path']).exists()
@@ -125,19 +121,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			qth.makeAction(self, 'Remove from database', self._delete_db_record)
 			qth.makeAction(self, 'Show Spyder Form', self._show_spyder_form)
 
-
-	def add_items_first(self):
-		pass
-
-	def add_items_last(self):
-		pass
-
-	def _addCopyMenu(self):
-		pass
-
-	def _addSelectionMenu(self):
-		pass
-
 	def _set_current_file(self):
 		"""Hack used while debugging - pretend that selected file is loaded in Maya"""
 		import __main__
@@ -157,3 +140,53 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def _show_spyder_form(self):
 		import projectfile_form
 		self._formWidget = projectfile_form.create_form(self, self.first.treeItemx)
+
+
+
+class ViewContextMenu(_BaseMenu, qshot.gui.menus.ViewContextMenu):
+	__logname = 'qgui.menus.ViewContextMenu'
+	_debug = qshot.loggers2.getLogger(__logname).debug
+
+	def getStuff(self):
+		conf = self.first.kolumnConfig
+		data = self.first.sourcedata
+		return conf, data
+
+	def _context(self):
+		return self.APP_HACK.context
+
+	def add_items_first(self):
+		pass
+
+	def add_items_last(self):
+		pass
+
+	def _addCopyMenu(self):
+		pass
+
+	def _addSelectionMenu(self):
+		pass
+
+
+class GroupedViewMenu(QtGui.QMenu, _BaseMenu):
+	signal_command = QtCore.pyqtSignal(str, object)
+
+	def __init__(self, parent, allEntities, selectedEntities):
+		super(GroupedViewMenu, self).__init__(parent)
+		self.single = len(selectedEntities)==1
+		self._allEntities = allEntities
+		self._selectedEntities = selectedEntities
+		self.APP_HACK = qshot.core.get_app_from_parent(self)
+		self.add_items()
+
+	def getStuff(self):
+		conf = self._selectedEntities[0]
+		data = self._selectedEntities[0]
+		return conf, data
+
+	def selectedEntities(self):
+		return self._selectedEntities[0]
+
+	def _context(self):
+		print('new gui rightClick - %s' % self.APP_HACK.context)
+		return self.APP_HACK.context

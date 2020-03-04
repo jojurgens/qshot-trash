@@ -143,7 +143,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.sidebar = self._buildSidebar() # ads self.projectButton, self.sidebar.assetList
 		layout.addWidget(self.sidebar)
 
+		# ===============================================================================
 		# FileList (main gui area)
+		# Old QGrid widget. This may crash with PySide2 - so dangerous too use.
 		self.maintabLayout = QtGui.QTabWidget(self)
 		layout.addWidget(self.maintabLayout)
 		self.fileList = projectfile_page.Page(self, APPX = self.appx,
@@ -157,15 +159,22 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		self.appx.register_widget('fileList', self.fileList)
 		self.appx.connect_signal(self.fileList.widget.signal_command)
-
 		self.fileList.pageGrid.signal_doubleClick.connect(self._onFileListDoubleClick)
-
+		# ------------------------------------------------------------------------------
+		# new SHotGun widget. Hopefully won't crash!
 		import qshot.qt.tank.grouped_view2 as grview
 		w = self.groupedView = grview.ShitGunView(None)
+		w.somethingSelected.connect(
+		    lambda slection: self._onFileListClicked(slection, oldGui=False))
 
 		w._default_item_delegate = grview.ShittyDelegate(w)
 		model = grview.ShitGunModel(w)
 		w.setModel(model)
+
+		self.appx.register_widget('groupedView', self.groupedView)
+		self.appx.connect_signal(self.groupedView.signal_command)
+		self.groupedView.signal_doubleClick.connect(self._onFileListDoubleClick)
+		# ===============================================================================
 
 		self.maintabLayout.addTab(w, ' New Gui ')
 		self.maintabLayout.addTab(self.fileList.widget, ' Old Gui ')
@@ -176,8 +185,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			self.contextLabel.setMaximumHeight(20)
 			self.fileList.GUI.page_layout.mainContentLayout.addWidget(self.contextLabel)
 
-		self.fileList.pageGrid.signal_afterGridSelectionChanged\
-		    .connect(lambda *x: self._onFileListClicked(*x))
+		self.fileList.pageGrid.signal_afterGridSelectionChanged.connect(
+		    lambda slection: self._onFileListClicked(slection, oldGui=True))
 
 		self.fileList.toolBar.filters_changed.connect(
 		    lambda x: self._onFileListFiltersChanged())
@@ -343,8 +352,12 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		#self.fileList.reloadGridFromPage()
 		self._log.debug('_onFileListDoubleClick done')
 
-	def _onFileListClicked(self, gridSelectionData):
+	def _onFileListClicked(self, gridSelectionData, oldGui):
 		self._log.debug('')
+		if oldGui:
+			entities = gridSelectionData['selectedRowsData']
+		else:
+			entities = gridSelectionData
 
 		if self.panelVisible('publishEvents'):
 			snapshotPanel = self.getTab('publishEvents')
@@ -352,23 +365,22 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		else:
 			snapshotPanel = None
 
-		if not gridSelectionData['selectedRowsData']:
+		if not entities:
 			self.appx.clear_context()
 			for widget in self._toolBar._actions.values():
 				widget.setEnabled(False)
 			return
 
-		sourceData = gridSelectionData['selectedRowsData'][0]
-		self.appx.set_context(secret_argument=666, **sourceData['context_data'])
+		self.appx.set_context(secret_argument=666, **entities[0]['context_data'])
 
-		actions._set_actions_enable(self, sourceData)
+		actions._set_actions_enable(self, entities[0])
 
 		if snapshotPanel:
-			files = load.loadSnapshotList(self, sourceData,
-			                              fuckingHackOhMyGod=sourceData['id'])
+			files = load.loadSnapshotList(self, entities[0],
+			                              fuckingHackOhMyGod=entities[0]['id'])
 			snapshotPanel.content.pageGrid.LOADER.fillGrid(files,
 			                                               emit_selection_changed=True,
-			                                               caller='_onFileListClicked/load snapshots')
+			                                               caller='_onFileListClicked_old/load snapshots')
 
 		if self.panelVisible('explorer'):
 			panel = self.getPanel('explorer')
@@ -376,6 +388,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 	def _onPublishEventSelected(self, view, rowdata):
 		self._log.debug('')
+
 	def _onContextChanged(self):
 		self._log.debug('')
 		if qshot.DEV and self.ctx and self.ctx.filepath:
