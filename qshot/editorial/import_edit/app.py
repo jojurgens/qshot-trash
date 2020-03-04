@@ -471,15 +471,15 @@ class Importer(object):
 			changes['create_version'] = False
 			LOG.debug('Update version %s' % version)
 
-		filetype = Path(paths['movie']).ext
+		filetype = Path(paths['movie']).ext 
 		version_args = dict(code          = version_code,
 			                name          = 'animatic3.5',
 			                source_in     = cut.edit_in.frame,
 			                source_out    = cut.edit_out.frame-1,
 			                length        = cut.edit_length,
 			                _filetypes    = filetype[1:],
-			                path_root     = paths['root'],
-			                path_base     = (paths['movie']).replace(paths['root']+'/', '').replace(filetype, '.%s'),
+			                path_root     = paths['projectdir'],
+			                path_base     = (paths['movie']).replace(paths['projectdir']+'/', '').replace(filetype, '.%s'),
 			                size          = movie.size_bytes(),
 			                step          = 'animatic',
 			                project       = self.project,
@@ -521,7 +521,8 @@ class ImportEdl(object):
 	def __init__(self, project='',
 	             sequence = '',
                  version_number = None,
-	             import_dir = '',
+                 projectdir = '',
+                 import_dir = '',
                  edit_name = '',
                  cut_range = None,
                  fps = 24,
@@ -536,6 +537,7 @@ class ImportEdl(object):
 		LOG.notice('ImportEdl')
 
 		# Todo: Passing project/sequence as text, id, entity or record
+		assert isinstance(projectdir, basestring), TypeError('projectdir must be string')
 		assert isinstance(project, basestring), TypeError('project must be string')
 		assert isinstance(sequence, basestring), TypeError('sequence must be string')
 		if version_number is None:
@@ -544,6 +546,7 @@ class ImportEdl(object):
 		self.args = self._initial_args = locals().copy()
 		[self.args.pop(k) for k in ('self', 'path_movie', 'path_edl', 'path_audio',
 		                            'project', 'sequence', 'visitors', 'dry_run')]
+		self.args['projectdir'] = projectdir
 		self.args['projectname'] = project
 		self.args['seqname'] = sequence
 		self.args['path_overrides'] = {'movie': path_movie,
@@ -677,6 +680,7 @@ class ImportEdl(object):
 		cls = self._path_class
 		LOG.debug('get_editpaths with %s' % cls)
 		paths = cls(self.args['projectname'], self.args['seqname'],
+					projectdir = self.args['projectdir'], 
                     import_dir = self.args['import_dir'],
                     edit_name = self.args['edit_name'],
                     version_number = self.args['version_number'],

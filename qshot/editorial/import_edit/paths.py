@@ -40,7 +40,7 @@ class EditPaths(sdict):
 	"""
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
 
-	def __init__(self, projectname, seqname, import_dir,
+	def __init__(self, projectname, seqname, projectdir, import_dir,
 		         edit_name = '',
 		         path_overrides = None,
 		         version_number = None,
@@ -66,14 +66,17 @@ class EditPaths(sdict):
 		path_overrides = self._path_overrides
 
 		if '{' in import_dir:
-			import_dir = import_dir.format(**self._args)
+			format_args = self._args.copy()
+			for k, v in format_args.items():
+				format_args[k.upper()] = v
+			import_dir = import_dir.format(**format_args)
 		#elif not import_dir.parent.endswith('editorial/qshot_import'):
 		#	raise Exception('import_dir is not located in editorial/qshot_import')
 		LOG.debug('import_dir=%s' % import_dir)
 
 		paths = {
-		    'root':        PROJECT_ROOT_HACKBANG.get(self._args['projectname'],
-		                                             'N:/%s' % self._args['projectname']),\
+		    #'root':        PROJECT_ROOT_HACKBANG.get(self._args['projectname'],
+		    #                                         'N:/%s' % self._args['projectname']),\
 		    #'projectname': project['code'],
 		    #'seqname':     seqname,
 		    #'vers'
@@ -82,7 +85,8 @@ class EditPaths(sdict):
 		if import_dir:
 			files_by_type = self.find_files(import_dir, path_overrides)
 			paths.update({
-			    'import_dir':  import_dir,
+				'projectdir':  self._args['projectdir'],
+				'import_dir':  import_dir,
 			    'edl':         files_by_type.get('edl',''),
 			    'xml':         files_by_type.get('xml',''),
 			    'audio':       files_by_type.get('wav',''),
@@ -120,11 +124,11 @@ class EditPaths(sdict):
 		args.update(dict((k,self._args[k]) for k in ('projectname','seqname',
 		                                             'version_number','edit_name')))
 
-		paths['seq_dir']    = '{root}/editorial/sequences/{seqname}'.format(**args)
+		paths['seq_dir']    = '{projectdir}/editorial/sequences/{seqname}'.format(**args)
 
 		# audio_output path for stop motion projects is completely different and will be set elsewhere
 		#args.update({'projectname': project['code'], 'seqname':seqname, )
-		paths['audio_output']  = '{root}/footage/{seqname}/audio/SHOTNAME_v{version_number:03d}.wav'.format(**args)
+		paths['audio_output']  = '{projectdir}/footage/{seqname}/audio/SHOTNAME_v{version_number:03d}.wav'.format(**args)
 		paths['shot_output']   = '{seq_dir}/{edit_name}/SHOTNAME_v{version_number:03d}.mov'.format(seq_dir=paths['seq_dir'], **args)
 		for k, v in paths.items():
 			if v is None:
