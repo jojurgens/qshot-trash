@@ -159,14 +159,16 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.appx.connect_signal(self.fileList.widget.signal_command)
 
 		self.fileList.pageGrid.signal_doubleClick.connect(self._onFileListDoubleClick)
-		self.maintabLayout.addTab(self.fileList.widget, ' Biff er Bra ')
 
-		import qshot.qt.tank.grouped_view as grview
+		import qshot.qt.tank.grouped_view2 as grview
 		w = self.groupedView = grview.ShitGunView(None)
+
 		w._default_item_delegate = grview.ShittyDelegate(w)
 		model = grview.ShitGunModel(w)
 		w.setModel(model)
-		self.maintabLayout.addTab(w, ' Morro med Hest ')
+
+		self.maintabLayout.addTab(w, ' New Gui ')
+		self.maintabLayout.addTab(self.fileList.widget, ' Old Gui ')
 
 		if qshot.DEV:
 			self.contextLabel = qtw.EllideLabel(self)
@@ -238,7 +240,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		"""Load given list of entities into FileList"""
 		self._log.debug('')
 		page = self.fileList
-		self.fileList.pageLoadFiles(entities, self.ctx)
+		files = self.fileList.pageLoadFiles(entities, self.ctx)
+		self.groupedView.pageLoadFiles(files)
 
 	def reloadFileLists(self):
 		self._log.debug('')

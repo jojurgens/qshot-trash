@@ -14,3 +14,4 @@ API3 = False
 API_ASSERT = False
 CHECK_FILE = True
 SHOW_SUBTABS = True
+QGRID = True # crash galore in Maya

@@ -56,6 +56,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 		files = load.load_filelist(self, data, context,
 		                           filters=filters)
+		if not qload.QGRID:
+			return files
 
 		#self.pageGrid.LOADER._beforeLoad(maintain_selection=True)
 		self.pageGrid.LOADER.fillGrid(files,
@@ -70,6 +72,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 				v = self.pageGrid.view3()
 				v.selectRows(0)
 				self._log.nag('select row DONE')
+		return files
 
 	def reloadGridFromPage(self, highlight=None, caller='', busyCursor='NOT IMPLEMENTED'):
 		self._log.debug('')
