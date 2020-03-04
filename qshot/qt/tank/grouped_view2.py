@@ -1,8 +1,15 @@
 # c:\qvisten_pipeline\gigapipe\shotgun\tk-multi-workfiles2\python\tk_multi_workfiles\file_list\file_list_form.py
+import sys
 import grouped_view
 from grouped_view import *
+from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt.tank.tk_framework_qtwidgets.view import (
+    GroupedListView, GroupWidgetBase, GroupedListViewItemDelegate)
 
 import qshot.thumbnail
+import qload.projectfile.projectfile_scratch as projectfile_scratch
+import qshot.qgrid2.delegates.delegates_base as qgrid_delegates
+
 class ShitGunModel(QtGui.QStandardItemModel):
     def __init__(self, parent=None, entities=None):
         super(ShitGunModel, self).__init__(parent)
@@ -28,8 +35,6 @@ class ShitGunModel(QtGui.QStandardItemModel):
 
         for entry in contents:
             parent = self.invisibleRootItem()
-            #for word in content.split("|")[1:]:
-            #for entry in contents:
             for shit in (entry['group'], entry):
                 for i in range(parent.rowCount()):
                     item = parent.child(i)
@@ -49,29 +54,13 @@ class ShitGunModel(QtGui.QStandardItemModel):
 class ShitGunView(grouped_view.ShitGunView):
     def __init__(self, parent):
         super(ShitGunView, self).__init__(parent)
-        self.selectedIndex = None
+        self._selectedIndexes = []
         self.hoverIndex = None
         self.setMouseTracking(True)
-##        self.setStyleSheet("""* {
-##    show-decoration-selected: 1;
-##    selection-color: white;
-##    selection-background-color: #0068d9;
-##}
-##
-##*::item:selected:active:hover{
-##    background-color:red; color: white;
-##}
-##*::item:selected:active:!hover{
-##    background-color: #0068d9; color: white;
-##}
-##*::item:selected:!active{
-##    background-color:yellow; color: white;
-##}
-##*::item:!selected:hover{
-##    background-color:green; color: white;
-##    }""")
+        self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 
     def mouseMoveEvent(self, event):
+        super(ShitGunView, self).mouseMoveEvent(event)
         index = self.indexAt(event.pos())
         data = index.data(Qt.UserRole)
         hoverIndex = (index.row(), index.column())
@@ -80,31 +69,29 @@ class ShitGunView(grouped_view.ShitGunView):
             self.model().layoutChanged.emit()
 
     def mousePressEvent(self, event):
+        super(ShitGunView, self).mousePressEvent(event)
         index = self.indexAt(event.pos())
         data = index.data(Qt.UserRole)
-        selectedIndex = (index.row(), index.column())
-        if selectedIndex != self.selectedIndex:
-            self.selectedIndex = selectedIndex
+
+        indexes = self.selectionModel().selectedIndexes()
+        indexes = [(idx.row(), idx.column()) for idx in indexes]
+        if indexes != self._selectedIndexes:
+            self._selectedIndexes = indexes
             self.model().layoutChanged.emit()
-        print('mousePress: %i %i' % (index.row(), index.column()))
-        #data['isSelec']
 
     def pageLoadFiles(self, entities):
         model = self.model()
         import weakref
         self._oldModel = weakref.proxy(model)
         newModel = model.__class__(self, entities)
-        # newModel.get_contents(entities)
         self.setModel(newModel)
         self._entities = dict((ent['full_path'], ent) for ent in entities)
 
-import qload.projectfile.projectfile_scratch as projectfile_scratch
-import qshot.qgrid2.delegates.delegates_base as qgrid_delegates
-
-class ShittyDelegate(GroupedListViewItemDelegate): # , qgrid_delegates.BaseDelegate
+class ShittyDelegate(GroupedListViewItemDelegate):
     def __init__(self, *args, **kwargs):
         GroupedListViewItemDelegate.__init__(self, *args, **kwargs)
-        self._leftOffset = 10
+        self._leftOffset = 20
+        self._rightOffset = 20
         self._offset = 5
 
     def create_group_widget(self, parent):
@@ -125,7 +112,7 @@ class ShittyDelegate(GroupedListViewItemDelegate): # , qgrid_delegates.BaseDeleg
         borderRect = QtCore.QRect(leftOffset + r.x(), r.y(),
                                   r.width(), r.height())
 
-        selected = self.parent().selectedIndex == (index.row(), index.column())
+        selected = (index.row(), index.column()) in self.parent()._selectedIndexes#slectedIndex == (index.row(), index.column())
         hover = self.parent().hoverIndex == (index.row(), index.column())
         if selected:
             borderPen = QtGui.QPen(QtGui.QColor('yellow').toRgb())
@@ -179,9 +166,6 @@ class ShittyDelegate(GroupedListViewItemDelegate): # , qgrid_delegates.BaseDeleg
 
         doc.setTextWidth(textAreaWidth)
         doc.documentLayout().draw(painter, ctx)
-
-
-
         painter.restore()
 
     def sizeHint(self, style_options, model_index):
@@ -192,50 +176,10 @@ class ShittyDelegate(GroupedListViewItemDelegate): # , qgrid_delegates.BaseDeleg
         else:
             return QtCore.QSize(380, 100)
 
-##class MyMainWindow(QWidget):
-##    def __init__(self):
-##        global view
-##        QWidget.__init__(self, None)
-##
-##        self._model = SimpleListModel(["test", "tes1t", "t3est", "t5est", "t3est"])
-##
-##        vbox = QVBoxLayout()
-##        view = QListView()
-##        view.setModel(self._model)
-##        view.setMouseTracking(True)         # to catch mouseEvents
-##        view.installEventFilter(self)           # for events in ListView
-##        vbox.addWidget(view)
-##        self.setLayout(vbox)
-##
-##        view.setStyleSheet(style)
-##
-##        first = self._model.index(0, 0)
-##        view.setCurrentIndex(first)
-##        view.clicked.connect(self.setIndexStyle)    # or any other signal
-##
-##    def setIndexStyle(self, index):
-##        for i in range(0,view.model().rowCount()):
-##            style = 'color: black;'
-##            view.indexWidget(view.model().index(i,0)).setStyleSheet(style)
-##        for i in view.selectedIndexes():    # works for multiseletion too
-##            style = 'color: white;'
-##            view.indexWidget(i).setStyleSheet(style)
-##
-##    def eventFilter(self,obj,event):
-##        if event.type() == QEvent.HoverMove and isinstance(obj,QListView):
-##            i =  view.indexAt(event.pos())      # index at mouse.pos()
-##            self.setIndexStyle(i)       # selected indexWidgets still have white text
-##            style = 'color: white;'
-##            try:                # if no item on mouse.pos()
-##                view.indexWidget(i).setStyleSheet(style)
-##            except AttributeError:
-##                pass
-##            return False
-##        return QWidget.eventFilter(self,obj,event)
-
 
 if __name__ == '__main__':
     import sys
+    import grouped_view_testdata
 
     app = QtGui.QApplication(sys.argv)
 
@@ -251,7 +195,8 @@ if __name__ == '__main__':
     w.setModel(model)
     w.show()
     w.resize(800, 500)
-    #import qshot.qt.style
-    #qshot.qt.style.applyQshotStyle(w)
+    w.pageLoadFiles(grouped_view_testdata.TESTDATA)
+    import qshot.qt.style
+    qshot.qt.style.applyQshotStyle(w)
     #w.expandAll()
     sys.exit(app.exec_())
