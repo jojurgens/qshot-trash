@@ -56,7 +56,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 		files = load.load_filelist(self, data, context,
 		                           filters=filters)
-		if not qload.QGRID:
+		if qload.QGRID is False or (qload.QGRID=='whenVisible' and not self.widget.isVisible()):
 			return files
 
 		#self.pageGrid.LOADER._beforeLoad(maintain_selection=True)

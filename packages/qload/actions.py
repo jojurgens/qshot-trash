@@ -345,7 +345,6 @@ class OpenCommand(Command):
 	def execute(self, path, context, errors='interactive'):
 		self._log.info('%s %s' % (path, context))
 		if Path(path).exists():
-
 			self._integrator.execute(self._operation, path, context)
 			return True
 		else:

@@ -39,6 +39,14 @@ skal fjerne en refference.
 # Snapshot fails and window hangs when registering currently open file
 # Hide stupid tools iconButton in SnapShot dialog
 
+# Run in Maya:
+"""
+import sys
+sys.path.append(r'c:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\packages')
+sys.path.append(r'c:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev')
+import qload.manage
+qload.manage.launch()
+"""
 import os,sys,time
 import datetime as dt
 _TM = time.time()

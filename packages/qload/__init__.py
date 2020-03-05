@@ -1,4 +1,4 @@
-__version__ = '2.5'
+__version__ = '3.0-alpha1'
 
 def launch():
 	from manage import launch
@@ -14,4 +14,4 @@ API3 = False
 API_ASSERT = False
 CHECK_FILE = True
 SHOW_SUBTABS = True
-QGRID = False # crash galore in Maya
+QGRID = 'whenVisible' # crash galore in Maya
