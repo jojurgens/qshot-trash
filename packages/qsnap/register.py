@@ -6,14 +6,24 @@ import warnings
 import qshot
 import json
 
+try:
+	from yaml import safe_dump, safe_load
+except ImportError:
+	sys.path.append(qshot.ROOT_EXTERNAL)
+	try:
+		from yaml import safe_dump, safe_load
+	except ImportError:
+		safe_dump = None
+	sys.path.pop(-1)
+
 from qpath import Path
 from qshot import sdict
 import qshot.api._base as api_base
 import qshot.projectpaths.resolve_path2 as res
-import qshot.loggers2 as _loggers
+import qshot.loggers2 as loggers
 from qload import requests
 
-_LOGNAME = 'qload.snapshot'
+LOG = logging.getLogger(__name__)
 
 class WriteMeta(object):
 	_log = LOG

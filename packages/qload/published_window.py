@@ -1,6 +1,12 @@
 # -*- coding: utf-8-*-
 from __future__ import division, print_function as _print_function
 
+# TODO 2020
+# context not always set
+# toolbar use new gui
+
+
+# OLD FRODE TODO:
 u"""TODO
 
 Project-config for steps
@@ -206,7 +212,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 	def _buildToolBar(self):
 		def toolbarCommand(what):
-			self.appx.execute_command(what, {'entities': self.fileList.selectedEntities(),
+			self.appx.execute_command(what, {'entities': self.slectedFiles(),
 			                                 'caller': 'toolbar'})
 		self._toolBar = toolbar.ToolBar(self, self.appx._gui_settings)
 
@@ -256,16 +262,22 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def windowLoadFiles(self, entities):
 		"""Load given list of entities into FileList"""
 		self._log.debug('')
-		page = self.fileList
-		files = self.fileList.pageLoadFiles(entities, self.ctx)
-		self.groupedView.pageLoadFiles(files)
+		if self.maintabLayout.currentIndex()==0:
+			print('drittbolla')
+		else:
+			page = self.fileList
+			files = self.fileList.pageLoadFiles(entities, self.ctx)
+			self.groupedView.pageLoadFiles(files)
 
 	def reloadFileLists(self):
 		self._log.debug('')
 		self.projectFilesTab.reloadShit()
 
-	def selectedEntities(self):
-		return self.projectFilesTab.content
+	def slectedFiles(self):
+		if self.maintabLayout.currentIndex()==0:
+			return self.groupedView.selectedEntities()
+		else:
+			return self.projectFilesTab.content.selectedEntities()
 
 	def __SLOTS(self): pass
 

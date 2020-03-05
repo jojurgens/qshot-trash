@@ -11,14 +11,8 @@ LOG = logging.getLogger('qload.core.requests')
 
 def do_query(entity_type, *args, **kwargs):
 	LOG.debug('find %s' % entity_type)
-	if qload.API3:
-		result3 = api3._fnd(entity_type, *args, **kwargs)
-		if qload.API_ASSERT:
-			result2 = api._fnd(entity_type, secret='qload_test', *args, **kwargs)
-			assert sorted([x['id'] for x in result2]) == sorted([x['id'] for x in result3])
-		return result3
-	else:
-		return api._fnd(entity_type, secret='qload_test', *args, **kwargs)
+	result = api._fnd(entity_type, *args, **kwargs)
+	return result
 
 def find_stuff(entity_type, *args, **kwargs):
 	return do_query(entity_type, *args, **kwargs)
@@ -45,10 +39,8 @@ def load_seqlist_shots(projectname):
 
 def publishevents_by_path(path_full):
 	LOG.debug('publishevents_by_path: %s' % path_full)
-	result2 = m.PublishEvent.find(m.PublishEvent.path_full.like('%s%%' % path_full))
-	result3 = api3._fnd('PublishEvent', [['path_full', 'contains', '%s%%' % path_full]])
-	assert sorted([x['id'] for x in result2]) == sorted([x['id'] for x in result3])
-	return result3
+	result = api._fnd('PublishEvent', [['path_full', 'contains', '%s%%' % path_full]])
+	return result
 
 def load_sequence_assets(projectname, seqname):
 	LOG.debug('load_sequence_assets: %s/%s' % (projectname, seqname))
@@ -65,25 +57,19 @@ def load_sequence_assets(projectname, seqname):
 		assert sorted(ass.id for ass in shot.assets) == sorted(ass.id for ass in dritten[s.id].assets)
 	return result3
 
-def find_one_projectfile_w_publishevents(id):
-	LOG.debug('find_one_projectfile_w_publishevents: %s' % id)
-	result2 = m.ProjectFile.find_one(m.ProjectFile.id==id)
-	events2 = result2.publish_events[-1]
-
-	result3 = api3._fnd('', id=id)
-	events3 = result3.publish_events[-1]
-	assert result2.id==result3.id
-	assert events2.id==events3.id
-	return result3
+##def find_one_projectfile_w_publishevents(id):
+##	LOG.debug('find_one_projectfile_w_publishevents: %s' % id)
+##	result2 = m.ProjectFile.find_one(m.ProjectFile.id==id)
+##	events2 = result2.publish_events[-1]
+##
+##	result3 = api3._fnd('', id=id)
+##	events3 = result3.publish_events[-1]
+##	assert result2.id==result3.id
+##	assert events2.id==events3.id
+##	return result3
 
 
 def snapshot_resolve_entities(entity_type, *args, **kwargs):
 	LOG.debug('snapshot_resolve_entities: %s' % entity_type)
-	if qload.API3:
-		result3 = api3.resolve(entity_type, *args, **kwargs)
-		if qload.API_ASSERT:
-			result2 = api.resolve(entity_type, *args, **kwargs)
-			assert result2['id'] == result3['id']
-		return result3
-	else:
-		return api.resolve(entity_type, *args, **kwargs)
+	result = api.resolve(entity_type, *args, **kwargs)
+	return result

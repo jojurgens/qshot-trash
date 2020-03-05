@@ -8,7 +8,6 @@ import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
 import qshot.gui.misc
 import qshot.lib.debug
-import qshot35.lib.debug
 from actions import _ACTIONS, _tooltip
 from constants import HOOKS
 import constants as c

@@ -101,16 +101,20 @@ class ShitGunView(grouped_view.ShitGunView):
             self.somethingSelected.emit(entities)
 
     def contextMenu(self, position):
-        indexes = self.selectionModel().selectedIndexes()
-        slectedEntities = []
-        for idx in indexes:
-            data = self.model().data(idx, Qt.UserRole)
-            slectedEntities.append(self._entities[data['thingamaboob']])
         reload(projectfile_menu)
-        menu = projectfile_menu.GroupedViewMenu(self, self._entities, slectedEntities)
+        menu = projectfile_menu.GroupedViewMenu(self, self._entities, self.slected())
         menu.signal_command.connect(self.signal_command)
         globalPosition = self.viewport().mapToGlobal(position)
         menu.exec_(globalPosition)
+
+    def slected(self):
+        indexes = self.selectionModel().selectedIndexes()
+        slected = []
+        for idx in indexes:
+            data = self.model().data(idx, Qt.UserRole)
+            slected.append(self._entities[data['thingamaboob']])
+        return slected
+
 
 
 class ShittyDelegate(GroupedListViewItemDelegate):
