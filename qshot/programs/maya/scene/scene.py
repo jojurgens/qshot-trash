@@ -1,5 +1,7 @@
+# -*- coding: utf-8-*-
+
 __all__ = ['mayaFileErrors', 'MayaScene', 'sceneName', 'isEmptyScene', 'FileInfo',
-           'FileInfoRead', 'savePrompt', 'get_svn_revision', 'openFile']
+           'FileInfoRead', 'savePrompt', 'openFile']
 
 import time, sys
 import logging
@@ -11,9 +13,7 @@ mayaFileErrors = read_ascii.mayaFileErrors
 
 if 'maya' in sys.executable:
 	import pymel.all as p
-	import pymel.mel as pmel
 	import maya.cmds as mc
-
 
 def mayaFileErrors(func):
 	def wrapper(*args, **kw):
@@ -318,12 +318,12 @@ class MayaScene(Path):
 		If ``svn`` is True, uses ``svnSave`` for files that are version controlled.
 		'''
 		if mc.file(q=1, amf=1):# p?
-			if pmel.exists('svnDoSave') and 'qscripts' not in pmel.whatIs('svnDoSave').lower():
-				pmel.svnDoSave(1)
+			if p.mel.exists('svnDoSave') and 'qscripts' not in p.mel.whatIs('svnDoSave').lower():
+				p.mel.svnDoSave(1)
 			else:
-				pmel.FileMenu_SaveItem()
+				p.mel.FileMenu_SaveItem()
 		else:
-			pmel.warning('No changes to save')
+			p.mel.warning('No changes to save')
 
 def sceneName():
 	scene = mc.file(q=1, amf=1)
@@ -449,6 +449,7 @@ def savePrompt(ignoreEmptyScene=True):#checkNeedSaving=True, checkIsEmpty=True):
 	has four cameras and less than 100 nodes)."""
 	if ignoreEmptyScene and isEmptyScene():
 		#print "Scene is empty."# Don't bother saving"
+		LOG.debug("Scene is empty.")# Don't bother saving")
 		return 2
 	needsSave = p.mel.eval('file -q -amf')
 	if not needsSave:
@@ -477,8 +478,24 @@ def savePrompt(ignoreEmptyScene=True):#checkNeedSaving=True, checkIsEmpty=True):
 
 
 def openFile(path):
-	"""Uses Maya's standard ``performFileAction``, so that all
-	preferences are respected (reference loading, for example)"""
+
+	savePrompt()
+	# Frode v er vell bare om attributter skal være short name eller long name i fila som lagers, 0 er short, 1 er long.
+	# p er vell antall desimaler i tall, default er vell 17. kan ikke se en option for f
+	command = ('file -f -options "v=0;p=17;f=0"  -ignoreVersion  -typ "{ma_mb}" -o "{path}"'
+			   .format(path=path, ma_mb='.mayaBinary' if path.endswith('.mb') else 'mayaAscii'))
+	print(command)
+	p.mel.eval(command)
+	return True
+# This suddenly dies on me. Original command is in C:\Program Files\Autodesk\Maya2018\scripts\others\performFileAction.mel, line 874
+
+"""
+def openFile(path):
+	'''Uses Maya's standard ``performFileAction``, so that all
+	preferences are respected (reference loading, for example)'''
+
+	#;addRecentFile("N:/kutoppen2/asset/prop/bucket/model/bucket_model.mb", "mayaBinary");
+
 	# We should use savePrompt, which won't ask to save if scene is empty,
 	# but we're using default Maya open functionality (performFileAction),
 	# so Maya will ask no matter what
@@ -495,6 +512,7 @@ def openFile(path):
 	saveOperationMode = p.melGlobals.get('gv_operationMode', 'string')
 	p.melGlobals.set('gv_operationMode', operationMode.capitalize()) # huh?
 	try:
+		print("p.mel.performFileAction('%s', 1, '')" % path)
 		result = p.mel.performFileAction(path, 1, '')
 	except p.core.language.MelError as err:
 		from fnmatch import fnmatch
@@ -505,6 +523,12 @@ def openFile(path):
 			raise type(err), err, sys.exc_info()[2]
 	p.melGlobals.set('gv_operationMode', saveOperationMode) # is this necessary?
 	return result
+"""
+
+
+
+def get_svn_revision():
+	raise DeprecationWarning('get_svn_revision')
 
 if __name__=='__main__':
 	mf = MayaScene(r"N:\knutsen\footage\q002.0\anim\q002.0_anim.ma")
@@ -526,5 +550,3 @@ if __name__=='__main__':
 	##cameras = mf.getCameras()
 	##fileInfo = mf.fileInfo.all()
 
-
-1
