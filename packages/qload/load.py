@@ -202,10 +202,11 @@ if 1:
 		publishevents = requests.publishevents_by_path(path_full)
 
 		# infinite recurse on extract() - fuck it
-		if publishevents and isinstance(publishevents[0], m.PublishEvent):
-			publishevents = [x.__dict__.copy() for x in publishevents]
-		else:
-			publishevents = [x.DATA for x in publishevents]
+		if publishevents:
+			if isinstance(publishevents[0], m.PublishEvent):
+				publishevents = [x.__dict__.copy() for x in publishevents]
+			elif not isinstance(publishevents[0], dict):
+				publishevents = [x.DATA for x in publishevents]
 
 		for x in publishevents:
 			x['entity_type'] = 'PublishEvent'

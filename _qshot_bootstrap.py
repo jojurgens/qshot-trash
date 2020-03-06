@@ -13,7 +13,7 @@ __started__ = None
 _STARTED = datetime.datetime.now()
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
 DEV = False
-DEBUGMODE = 'deploy' in __file__.lower()
+DEBUGMODE = 'dev' in __file__.lower()
 
 # Used when saving qt settings. Only update this when the settings need to be cleared.
 # Not entirely sure if this is used, or if we just use __version__
@@ -280,7 +280,7 @@ def background_import():
 			self._print_time(qshot.application)
 			import qshot.gui.main
 			self._print_time(qshot.gui.main)
-			import qload.published_window as pub
+			import qload.gui.window as pub
 			self._print_time(pub)
 
 			qshot.api.execute_query('SHOW PROCESSLIST')
