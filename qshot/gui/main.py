@@ -5,6 +5,11 @@ __all__ = ['main','QshotWindow']
 '%Y-%m-%d %H.%M.%S'
 '%a, %B %d' - 'Fri, April 21'
 """
+# BUGS March 2020
+"""
+Creating thubnails on movie-based versions shorter than 6 frames (kutoppen q000.8_s001.0)
+"""
+
 # BUGS April 2019
 """
 qt.widgets.editDataTable kind'a broken

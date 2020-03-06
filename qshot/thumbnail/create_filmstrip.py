@@ -25,7 +25,6 @@ class CreateThumbnailFilmstrip(object):
 	             refresh = False,
 	             print_ = False,
 	             path = '',
-	             ext = None,
 	             length = None,
 	             rotate = 0,
 	             create_thumbnail = None,
@@ -34,13 +33,17 @@ class CreateThumbnailFilmstrip(object):
 	             entity_type='Version',
 	             fit = '', # MERGE
 	             lazy = False,
-	             error_handling = qshot.thumbnail.ERROR_HANDLING
+	             error_handling = qshot.thumbnail.ERROR_HANDLING,
+				 **swallow
 	             ):
 		# FIXME: Make sure this class has same arguments as create_version_thumbnails()
 		# This class has a lot of empty lines, so that we can add more comments
 		# more easily while stepping through this
 		self.__dict__ = locals().copy()
-		del(self.__dict__['self'])
+		del self.__dict__['self']
+		
+		if swallow:
+			qshot.RAISE_HELL('Deprecated or wrong args to CreateThumbnailFilmstrip')
 
 		if (create_thumbnail, create_filmstrip)==(False, False) and not refresh:
 			qshot.PRINT('Warning: create_thumbnail and create_filmstrip are both False')
@@ -60,18 +63,19 @@ class CreateThumbnailFilmstrip(object):
 		# Get path to source footage and file extension
 		self.path, self.ext = \
 		    self._get_source_path(self.entity, path)
-		del(path, ext)
+		del path 
 
 		self.is_movie = self.ext in ('mov','avi','mpg','mpeg','mv4','mp4')
 
-
-		if self.entity_type == qshot.constants.GALLERY and not self.is_movie:
-			self.create_filmstrip = False
-
+		# Only create filmstrip for versions
+		self.create_filmstrip = (self.entity_type != qshot.constants.GALLERY 
+								 and not self.is_movie)
 
 		if self.entity_type=='Version':
+			# DragonFrame take hack - hq frames are a lot smaller, so quicker conversion
 			self._dragonframe_hq_hack(ent, self.path) # hack
-
+			
+			# Figure out length of version - this decides how many frames the filmstrip will have
 			self.length = self.length or ent.length
 			if not self.length:
 				LOG.warn('Version %s has no length' % ent)
@@ -87,12 +91,14 @@ class CreateThumbnailFilmstrip(object):
 					return
 
 
-			# If self.rotate is None, use same value as has previosly been set on the Version (if any)
+			# If self.rotate is None, use same value as has previosly been set on the Version (if any). 
+			# Rotate is a SM only thing, since they often shoot with the camera upside down
 			self.rotate = ent.rotate if self.rotate is None else self.rotate
 		elif self.is_movie:
 			self.length = 400 # huh?
 		else:
 			self.length = None
+		del length
 		# removed if ent.thumbnail
 
 
@@ -109,7 +115,7 @@ class CreateThumbnailFilmstrip(object):
 
 
 		# removed ugly fix for inconsistent saving of thumbnail dates
-		# removed how the hell to do proper math
+		# removed "how the hell to do proper math"
 
 		tmm = time.time()
 
@@ -128,14 +134,25 @@ class CreateThumbnailFilmstrip(object):
 		self.targetdir = thumbpaths['path'].parent
 		self.path_thumbnail = thumbpaths['path'].replace('_%i.{0}', '_thumbnail_%i.jpg')
 		self.path_filmstrip = thumbpaths['path'].replace('_%i.{0}', '_filmstrip_%i.jpg')
+	
+		# Get 
+		# gapsize - space between frames used for filmstrip. Don't think we need this, 
+		#           but it's always been stored on thubnail entries in db, so...
+		# frames - full path to frames to use for filmstrip
+		# framenums - just the framebnumbers. Stored with filmstrip data - not sure we need it
+		
+		gapsize, self.frames, framenums \
+			= self._get_frames_framenums(self.create_filmstrip, self.length,
+										 ent, self.ext, self.path)
+		
+		#if len(self.frames) < 2:
+		#	# Too short, man
+		#	self.create_filmstrip = False
 
-
-		x = self._get_frames_framenums(self.create_filmstrip, self.length,
-		                               ent, self.ext, self.path)
-
-		if x == (0,0,0):
+		if not any([gapsize, self.frames, framenums]):
 			# todo: Some kind of error reporting here
 			qshot.PRINT('FAIL: %s' % self.entity)
+			return
 
 		else:
 			self.gapsize, self.frames, self.framenums = x
@@ -161,8 +178,8 @@ class CreateThumbnailFilmstrip(object):
 					'filmstrip_path':    self.path_filmstrip if len(self.frames)> 0 else '',
 					'filmstrip_frames':  len(self.frames),
 					'filmstrip_sizes':   '320',
-					'filmstrip_gapsize': self.gapsize,
-					'filmstrip_framenums': self.framenums,
+					'filmstrip_gapsize':  gapsize, # do we need this?
+					'filmstrip_framenums': framenums,
 					'filmstrip_created_at': datetime.datetime.now(),
 					'f-rev': qshot.__version__})
 			else:
@@ -265,6 +282,7 @@ class CreateThumbnailFilmstrip(object):
 		OFFSET_HACK = 0
 		if 'KnertenogSjoormen_v35_20190405_softlock_v01' in path:
 			OFFSET_HACK = -89900
+
 		if self.create_filmstrip:
 			#gaps = -1 # EXTRACT THIS
 			filetype = getattr(self.entity, 'format',
@@ -612,6 +630,7 @@ def create_version_thumbnails(versions,
 	# make sure this function takes same arguments as CreateThumbnailFilmstrip()
 	args = locals().copy()
 	args.pop('versions')
+	args.pop('ext')
 	# api.resolve is totally incompetent
 	try:
 		ids = [x['id'] for x in versions]
@@ -627,13 +646,95 @@ create = create_version_thumbnails
 
 
 
+##	import imp; x = os.path.dirname(__file__)
+##	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+##	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+##	del(x,imp)
+##	# ------------------------------------------------------------------------------
+##	from qshot.sql.model import Version
+##	version = Version.find_one(Version.id==44737)
+##	converter = CreateThumbnailFilmstrip(version, refresh=False)
+##	converter
+
+
 if __name__=='__main__':
-	import imp; x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-	del(x,imp)
-	# ------------------------------------------------------------------------------
-	from qshot.sql.model import Version
-	version = Version.find_one(Version.id==44737)
-	converter = CreateThumbnailFilmstrip(version, refresh=False)
-	converter
+	import datetime	
+	_version = {
+		'ID': {'code': u'q000.8_s001.0-animatic03-v001',
+			   'id': 149218L,
+			   'projectname': u'kutoppen2',
+			   'type': 'Version'},
+		'_HASH': {'code': u'q000.8_s001.0-animatic03-v001',
+				  'entity_type': 'Version',
+				  'id': 149218,
+				  'name': u'animatic3.5',
+				  'projectname': u'kutoppen2'},
+		'__i3oi230j': '2jseikwj',
+		'_errors': None,
+		'_filetypes': u'mov',
+		'_metadata': u"{'user': u'Carl', 'qshot_version': '3.0-beta53k'}",
+		'_render_passes': None,
+		'_thumbnail': None,
+		'_thumbnail2': None,
+		'audio': None,
+		'audio_offset': None,
+		'code': u'q000.8_s001.0-animatic03-v001',
+		'comment': None,
+		'created_at': datetime.datetime(2020, 3, 6, 14, 57, 27),
+		u'created_by_id': None,
+		'created_by_str': u'Carl',
+		'entity_type': 'Version',
+		'errors': [],
+		'filetypes': [u'mov'],
+		'id': 149218,
+		'layer': u'main',
+		'length': None,
+		'master': True,
+		'missing_frameranges': None,
+		'movie_path': u'',
+		'name': u'animatic3.5',
+		'newest': datetime.datetime(2020, 3, 6, 14, 56, 31),
+		'oldest': datetime.datetime(2020, 3, 6, 14, 56, 31),
+		'path_base': u'editorial\\qshot_import\\animatic03\\q000.8_animatic03_v001\\q000.8_animatic03_v001_h264.%s',
+		'path_fullres': Path(u'N:/kutoppen2/editorial/qshot_import/animatic03/q000.8_animatic03_v001/q000.8_animatic03_v001_h264.mov'),
+		'path_proxy': Path(u'N:/kutoppen2/editorial/qshot_import/animatic03/q000.8_animatic03_v001/q000.8_animatic03_v001_h264.mov'),
+		'path_root': u'N:\\kutoppen2',
+		u'project_id': 1202,
+		'projectname': u'kutoppen2',
+		'render_passes': [],
+		'retired': False,
+		'rotate': None,
+		'seqname': u'q000.8',
+		'sequence_id': 3694,
+		#'shot': Shot(code='q000.8_s001.0', id=46072),
+		'shot_id': 46072,
+		'shotname': u'q000.8_s001.0',
+		'size': 4049653,
+		'source_in': 0,
+		'source_out': 5,
+		'status': u'',
+		'step': u'animatic',
+		'tagstr': u'',
+		'take_id': None,
+		'thumbnail': {},
+		'updated_at': None,
+		u'updated_by_id': None,
+		'updated_by_str': None
+	}
+	_args = {
+		'commit': True,
+		'create_filmstrip': True,
+		'create_thumbnail': True,
+		'entity': _version,
+		'entity_type': 'Version',
+		'error_handling': 'ignore',
+		'fit': '',
+		'lazy': False,
+		'length': None,
+		'path': '',
+		'print_': False,
+		'refresh': True,
+		'rotate': None
+		}
+	CreateThumbnailFilmstrip(**_args)
+		
