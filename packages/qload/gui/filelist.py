@@ -32,7 +32,11 @@ class GroupedViewWidget(QtGui.QWidget):
 		self.mainLayout.addWidget(self.toolBar)
 		self.mainLayout.addWidget(self.splitter)
 		self.splitter.addWidget(w)
-		self.splitter.addWidget(QtGui.QPushButton('x'))
+
+		import publishevents_panel2
+		widget = publishevents_panel2.PublishEventList(-1)
+		widget.load('sabeltann')
+		self.splitter.addWidget(widget)
 
 
 class MainWidget(QtGui.QTabWidget):
