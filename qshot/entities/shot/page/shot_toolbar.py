@@ -84,6 +84,9 @@ class ToolBar(tb3.ToolBar,
 		if projectname == 'sabeltann': # dbconfig
 			self._addSetSailsButton()
 
+		if projectname == 'kardemommeby': # dbconfig
+			self._addAngelsVlcButton()
+
 	def set_rv_option(self, key, value):
 		self.app18.preferences2018.playPrefs[key] = value
 
@@ -125,6 +128,26 @@ class ToolBar(tb3.ToolBar,
 		                                qicons.icons.sailboat.QIcon, flat=False,
 		                                objectName=self.objectName()+'/TaskStatusButton')
 		self.setSailsButton = b
+
+	def _addAngelsVlcButton(self): # kardemomme temphack
+		b = widgets.createCommandButton(self.mainLayout, "Angel's VLC Button",
+		                                self._angelsPlayInVlcCommand,
+		                                qicons.apps.vlc.QIcon, flat=False,
+		                                objectName=self.objectName()+'/angelsVlcButton')
+		self.angelButton = b
+
+	def _angelsPlayInVlcCommand(self):
+		seq = self.page.ENTITY_LIST2[0]['seqname']
+		tpl = (r'N:\kardemommeby\feature\editorial\qshot_import\animatic00'
+			   r'\{0}_animatic00_v00%i\{0}_animatic00_v00%i_h264.mov').format(seq)
+		for i in [5,4,3,2,1]:
+			pth = tpl % (i, i)
+			if Path(pth).exists():
+				cmd = r'"C:\Program Files\VideoLAN\VLC\vlc.exe" %s' % pth
+				print(cmd)
+				os.system(cmd)
+				return
+		raise OSError(pth)
 
 
 class EntityCommandsMenu(QtGui.QMenu):

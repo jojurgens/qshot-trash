@@ -15,9 +15,11 @@ import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 from qshot.lib.qpath import Path
 import qshot.config as CONFIG
+import qshot.config._stupid_gui_config
 import qshot.qt.delayedSignalProxy
 import qshot.sm.gui.shotform_widgets as details_widgets
 import qshot.gui.tagEditor2 as tagEditor2
+import qshot.gui.misc
 import qshot.sm.gui.shotform_moviepanel as shotform_moviepanel
 import qshot.sm.gui.shotform_assetboxes as shotform_assetboxes
 from qshot.sm.gui.shotform_config import getPageConfig
@@ -167,6 +169,7 @@ class Details(_shotform_base.Details):
 		self.setObjectName(self.mainPage.objectName()+'/details')
 
 		if hasattr(self.gui, 'cockSucker'):
+			qshot.RAISE_HELL('self.gui.cockSucker')
 			self.gui.cockSucker.hide()
 
 		self._setupSplitters()
@@ -179,14 +182,6 @@ class Details(_shotform_base.Details):
 			self.gui.quicktimeSettingsButton.setIcon(qicons2.apps.quicktime_grey.getQIcon())
 
 		self.gui.webView.linkToFormHack(self)
-
-##			if QtGui.qt5:
-##				# this is just too much trouble - screw it
-##				from qshot.gui.widgets import qt5_videowidget
-##				self.videoWidget = qt5_videowidget.VideoPlayer(self)
-##				self.gui.verticalLayout_21.addWidget(self.videoWidget)
-##				self.videoWidget.setMinimumHeight(200)
-##				self.videoWidget.hide()
 
 		if hasattr(self.gui, 'tearOff'):
 			self.gui.tearOff.setIcon(qicons2.gui.open_in_new_window.getQIcon())
@@ -209,7 +204,6 @@ class Details(_shotform_base.Details):
 
 		self.thumbController = shotform_moviepanel.ThumbnailController(self)
 
-		import qshot.gui.misc
 		fontMenu = qshot.gui.misc.FontSizeMenu(self)
 		fontMenu.signal_setFontSize.connect(lambda x: scratch.setFontSize(self, x))
 		self.gui.fontSizeButton.setMenu(fontMenu)
@@ -264,7 +258,6 @@ class Details(_shotform_base.Details):
 			if hasattr(w, 'styleSheet') and w.styleSheet()=='background-color: rgb(70, 70, 70);':
 				w.setStyleSheet('background-color: rgb(60, 60, 60);')
 
-		import qshot.config._stupid_gui_config
 		if qshot.config._stupid_gui_config.SCHEME == 'light':
 			for w in self.gui.__dict__.values():
 				if isinstance(w, QtGui.QWidget):
@@ -384,7 +377,7 @@ class Details(_shotform_base.Details):
 
 	def disable(self, state=True):
 		if state:
-			1
+			qshot.RAISE_HELL('disable')
 
 	def _formGridSelectionChanged(self, data):
 		if data[qgconst.SL_ROWDATA]:
@@ -484,7 +477,6 @@ class Details(_shotform_base.Details):
 		self.thumbController.setThumbnail(entity)
 		if hasattr(self.gui, 'movieWarning'):
 			self.gui.movieWarning.setText('')
-
 
 	def clear(self): # from messy home version. test this!
 		self._log.debug('DetailsTab.clear_form')
