@@ -7,7 +7,6 @@ from qpath import Path
 import qshot.api as api
 import qshot.api as api
 import qshot.sql.model as m
-##import qshot35.sql.model as m3
 import publish_scratch
 import qload
 
@@ -27,48 +26,23 @@ def get_projectfiles2(entities, loadWhat, filters, multi_select):
 	LOG.debug('get_projectfiles2')
 	filters = filters or {}
 	entities_by_id = dict((int(x['id']),x) for x in entities)
-
-	query = (m.ProjectFile.query(m.ProjectFile,
-								   m.Asset.code.label('asset_path_root'),
-								   m.Asset.code.label('asset_path_base'),
-								   m.Asset.code.label('assetname'),
-								   m.Asset.id.label('asset_id'))
-			                .join((m.Asset, m.ProjectFile.assets))
-							.filter(m.ProjectFile.assets.any(id=entities_by_id.keys())))
+	ProjFile = m.ProjectFile
+	query = (ProjFile.query(ProjFile,
+	                     m.Asset.code.label('asset_path_root'),
+	                     m.Asset.code.label('asset_path_base'),
+	                     m.Asset.code.label('assetname'),
+	                     m.Asset.id.label('asset_id'))
+	                .join((m.Asset, ProjFile.assets))
+	                .filter(ProjFile.assets.any(id=entities_by_id.keys())))
 
 	# filter hack @9e4901
 	if 'step' in filters:
-		query = query.filter(Prf.step==filters['step'])
+		query = query.filter(ProjFile.step==filters['step'])
 	querystr = api.format_query(query)
 	querystr = querystr.replace('`Asset`.id = [','`Asset`.id IN (')\
 		                 .replace(']))',')))')
-
-	##query3 = (m3.ProjectFile.query(m3.ProjectFile,
-	##							   m3.Asset.code.label('asset_path_root'),
-	##							   m3.Asset.code.label('asset_path_base'),
-	##							   m3.Asset.code.label('assetname'),
-	##							   m3.Asset.id.label('asset_id'))
-	##		                .join((m3.Asset, m3.ProjectFile.assets))
-	##						.filter(m3.ProjectFile.assets.any(id=entities_by_id.keys())))
-    ##
-	### filter hack @9e4901
-	##if 'step' in filters:
-	##	query3 = query3.filter(Prf.step==filters['step'])
-	##querystr3 = api3.format_query(query3)
-	##querystr3 = querystr3.replace('`Asset`.id = [','`Asset`.id IN (')\
-	##	                 .replace(']))',')))')
-    ##
-    ##
-	### execute the query
-	##if qload.API3:
-	##	all_files = api3.execute_query(querystr3)
-	##	if qload.API_ASSERT:
-	##		all_files_api = api.db.execute(querystr)
-	##		assert sorted([x['id'] for x in all_files]) == sorted([x['id'] for x in all_files_api])
-	##else:
 	all_files = api.db.execute_query(querystr)
 
-	##print 'Result: %i files\n' % len(all_files)
 	entities = dict((x['id'],x) for x in entities)
 	for f in all_files:
 		f['HORE'] = 'siduejhde39'
