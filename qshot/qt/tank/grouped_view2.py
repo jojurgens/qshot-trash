@@ -53,18 +53,22 @@ class ShitGunModel(QtGui.QStandardItemModel):
 
 
 class ShitGunView(grouped_view.ShitGunView):
-    somethingSelected = QtCore.Signal(list)
     signal_command = QtCore.Signal(str, object)
-    signal_doubleClick = QtCore.Signal(object, object)
+    itemsSelected = QtCore.Signal(list)
+    itemDoubleClicked = QtCore.Signal(list)
 
     def __init__(self, parent):
         super(ShitGunView, self).__init__(parent)
         self._selectedIndexes = []
         self.hoverIndex = None
         self.setMouseTracking(True)
+
+        self.setEditTriggers(QtGui.QAbstractItemView.NoEditTriggers)
         self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
+
         self.setContextMenuPolicy(Qt.CustomContextMenu)
         self.customContextMenuRequested.connect(self.contextMenu)
+        self.doubleClicked.connect(self._onDoubleClicked)
 
     def pageLoadFiles(self, entities):
         model = self.model()
@@ -93,12 +97,7 @@ class ShitGunView(grouped_view.ShitGunView):
         if indexes != self._selectedIndexes:
             self._selectedIndexes = indexes
             self.model().layoutChanged.emit()
-
-            entities = []
-            for idx in indexes:
-                data = self.model().data(index, Qt.UserRole)
-                entities.append(self._entities[data['thingamaboob']])
-            self.somethingSelected.emit(entities)
+            self.itemsSelected.emit(self.slected())
 
     def contextMenu(self, position):
         reload(projectfile_menu)
@@ -114,6 +113,11 @@ class ShitGunView(grouped_view.ShitGunView):
             data = self.model().data(idx, Qt.UserRole)
             slected.append(self._entities[data['thingamaboob']])
         return slected
+
+    def _onDoubleClicked(self):
+        slection = self.slected()
+        if len(slection)==1:
+            self.itemDoubleClicked.emit(slection[0])
 
 
 

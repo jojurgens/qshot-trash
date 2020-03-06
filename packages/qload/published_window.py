@@ -159,51 +159,26 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		# ===============================================================================
 		# FileList (main gui area)
-		# Old QGrid widget. This may crash with PySide2 - so dangerous too use.
-		self.maintabLayout = QtGui.QTabWidget(self)
-		layout.addWidget(self.maintabLayout)
-		self.fileList = projectfile_page.Page(self, APPX = self.appx,
-		                                      objectName2018 = 'fileList',
-		                                      project = self.appx.project,
-		                                      #projectname = self.appx.project['code'],
-		                                      #config_global = None,
-		                                      gridConfig = {'enableDragXXX': 1,
-		                                                    'acceptDropXXX': 123,})
-		self.fileList.buildPage()
+		self.mainTab = MainWidget(self, self.appx)
+		layout.addWidget(self.mainTab)
 
-		self.appx.register_widget('fileList', self.fileList)
-		self.appx.connect_signal(self.fileList.widget.signal_command)
-		self.fileList.pageGrid.signal_doubleClick.connect(self._onFileListDoubleClick)
-		# ------------------------------------------------------------------------------
-		# new SHotGun widget. Hopefully won't crash!
-		import qshot.qt.tank.grouped_view2 as grview
-		w = self.groupedView = grview.ShitGunView(None)
-		w.somethingSelected.connect(
-		    lambda slection: self._onFileListClicked(slection, oldGui=False))
+		self.mainTab.itemDoubleClicked.connect(self._onFileListDoubleClick)
+		self.mainTab.selectionChanged.connect(self.fileSelectionChanged)
+		self.mainTab.filtersChanged.connect(self._onFileListFiltersChanged)
+		#self.mainTab.selectionChanged.connect(
+		#    lambda sel, old: self.fileSelectionChanged(sel, old))
 
-		w._default_item_delegate = grview.ShittyDelegate(w)
-		model = grview.ShitGunModel(w)
-		w.setModel(model)
 
-		self.appx.register_widget('groupedView', self.groupedView)
-		self.appx.connect_signal(self.groupedView.signal_command)
-		self.groupedView.signal_doubleClick.connect(self._onFileListDoubleClick)
+		self.fileList = self.mainTab.fileList
+		self.groupedView = self.mainTab.groupedView
+
 		# ===============================================================================
 
-		self.maintabLayout.addTab(w, ' New Gui ')
-		self.maintabLayout.addTab(self.fileList.widget, ' Old Gui ')
-
-		if qshot.DEV:
+		if qshot.DEBUGMODE:
 			self.contextLabel = qtw.EllideLabel(self)
 			self.contextLabel.setText('Context:')
 			self.contextLabel.setMaximumHeight(20)
 			self.fileList.GUI.page_layout.mainContentLayout.addWidget(self.contextLabel)
-
-		self.fileList.pageGrid.signal_afterGridSelectionChanged.connect(
-		    lambda slection: self._onFileListClicked(slection, oldGui=True))
-
-		self.fileList.toolBar.filters_changed.connect(
-		    lambda x: self._onFileListFiltersChanged())
 
 		self._buildToolBar()
 		if not qload.SHOW_SUBTABS:
@@ -257,37 +232,13 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			self.fileList.sub_tabs.expandPanel(200)
 		qth.makeAction(self, 'Show Explorer', showExplorer, shortcut='Alt+E')
 
-	def __data_loading(self):pass
-
-	def windowLoadFiles(self, entities):
-		"""Load given list of entities into FileList"""
-		self._log.debug('')
-		if self.maintabLayout.currentIndex()==0:
-			print('drittbolla')
-		else:
-			page = self.fileList
-			files = self.fileList.pageLoadFiles(entities, self.ctx)
-			self.groupedView.pageLoadFiles(files)
-
-	def reloadFileLists(self):
-		self._log.debug('')
-		self.projectFilesTab.reloadShit()
-
-	def slectedFiles(self):
-		if self.maintabLayout.currentIndex()==0:
-			return self.groupedView.selectedEntities()
-		else:
-			return self.projectFilesTab.content.selectedEntities()
-
-	def __SLOTS(self): pass
-
 	def keyPressEvent(self, event):
 		if event.key() == Qt.Key_Escape:
 			if getattr(self._toolBar, 'launcher', None) is not None:
 				self._toolBar.launcher.hide()
 		super(PublishedWindow, self).keyPressEvent(event)
 
-	def clear_context(self):
+	def clearContext(self):
 		self.currentEntity = None
 		self.appx.clear_context()
 		self.fileList.clear()
@@ -302,7 +253,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 					self.currentEntity = requests.find_one(entities[0]['entity_type'],
 						                                   id=entities[0]['id'])
 					self.appx.set_context(None, secret_argument=666)
-					self.windowLoadFiles([self.currentEntity])
+					self.mainTab.loadShit([self.currentEntity], self.ctx)
 				else:
 					self.clear_context()
 			else:
@@ -311,7 +262,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		elif what=='assetListClicked':
 			requests.find_one('Asset', id=kwargs['ent_id'])
 			self.appx.set_context(self.currentEntity, self.currentEntity['project'])
-			self.windowLoadFiles([self.currentEntity])
+			self.mainTab.loadShit([self.currentEntity], self.ctx)
 
 		elif what=='assetListClicked-clear':
 			self.clear_context()
@@ -322,62 +273,26 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		loads the FileList and subtabs"""
 		self._log.debug('')
 		self._multiLoad_entitities_refactor = entities
-		if entities and entities[0] in ('Favorites', 'Recent', 'References'):
-			# Cheap and ugly - will totally refactor later, but for now just
-			# load the relevant  stuff
-			entities = load.load_custom_filelist(self)
-		else:
-			self.setContext('assetListSelectionChanged', entities=entities)
-
-	def _onAssetListClicked(self, widget, item, column):
-		"""
-		Called when selection is changed in the sidebar's Asset list. Clears or
-		loads the FileList and subtabs"""
-		# Dude, are you shitting me? We have TWO Methods for this? (see above)
-		qshot.RAISE_HELL('_onAssetListClicked')
-		self._log.debug('')
-		if item:
-			key = item.data(1, Qt.EditRole)
-
-			if not key:
-				self.setContext('assetListClicked-clear')
-				return
-
-			if qshot.PYSIDE1:
-				# Strange bug - tuple is transformed to list
-				key = tuple(key)
-
-			# refetch the asset from db, since it may have changed since the asset toc list was loaded
-			ent_id = widget.listWidget.lazyAssModelHack[key]['id']
-			self.setContext('assetListClicked', ent_id=ent_id)
-		else:
-			self.setContext('assetListClicked-clear')
 
 	def _onFileListFiltersChanged(self):
 		self._log.debug('')
 		# filter hack @9e4901
 		# todo: Maybe just filter displayed stuff, not do full reload,
 		# but this is less work at this point
-		self.windowLoadFiles(self._multiLoad_entitities_refactor)
+		self.mainTab.loadShit(self._multiLoad_entitities_refactor, self.ctx)
 
-	def _onFileListDoubleClick(self, view, index):
+	def _onFileListDoubleClick(self, item):
 		"""Run the OpenFile command"""
 		self._log.debug('_onFileListDoubleClick')
-		item = index.internalPointer()
-		data = item.sourceData
-		self.appx.set_context(secret_argument=666, **data['context_data'])
-		filepath = data['code']
+		self.appx.set_context(secret_argument=666, **item['context_data'])
+		filepath = item['code']
 
 		self.appx.execute_command(HOOKS.open_file, {})
 		#self.fileList.reloadGridFromPage()
 		self._log.debug('_onFileListDoubleClick done')
 
-	def _onFileListClicked(self, gridSelectionData, oldGui):
+	def fileSelectionChanged(self, entities):
 		self._log.debug('')
-		if oldGui:
-			entities = gridSelectionData['selectedRowsData']
-		else:
-			entities = gridSelectionData
 
 		if self.panelVisible('publishEvents'):
 			snapshotPanel = self.getTab('publishEvents')
@@ -515,3 +430,112 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			if not hasattr(self, '_logEntriesHACK'):
 				self._logEntriesHACK = []
 			self._logEntriesHACK.append(data)
+
+##
+##class _GroupedViewWidget(QtGui.QMainWindow):
+##	def __init__(self, parent):
+##		super(_GroupedViewWidget, self).__init__(parent)
+##		widget = QtGui.QWidget(self)
+##		lay = QtGui.QHBoxLayout(self)
+##		widget.setLayout(lay)
+##		self.settoolba
+
+class _GroupedViewWidget(QtGui.QWidget):
+	def __init__(self, parent):
+		super(_GroupedViewWidget, self).__init__(parent)
+		self.mainLayout = QtGui.QVBoxLayout(self)
+		self.setLayout(self.mainLayout)
+		#toolBar
+		# new ShotGun widget. Hopefully won't crash!
+		import qshot.qt.tank.grouped_view2 as grview
+		w = self.groupedView = grview.ShitGunView(None)
+
+		w._default_item_delegate = grview.ShittyDelegate(w)
+		model = grview.ShitGunModel(w)
+		w.setModel(model)
+
+		import projectfile.projectfile_toolbar as prf_toolbar
+		self.toolBar = prf_toolbar.GroupedViewToolBar(self)
+
+		self.mainLayout.addWidget(self.toolBar)
+		self.mainLayout.addWidget(QtGui.QPushButton('Puling'))
+		self.mainLayout.addWidget(w)
+
+class MainWidget(QtGui.QTabWidget):
+	_log = loggers.getLogger(__name__+'.MainWidget')
+	itemDoubleClicked = QtCore.Signal(list) # entities
+	selectionChanged = QtCore.Signal(list) # entities
+	filtersChanged = QtCore.Signal()
+
+	def __init__(self, parent, app):
+		super(MainWidget, self).__init__(parent)
+		self.app = qshot.core.connect_to_app2(self, app, 'MainWidget')
+
+		# Old QGrid widget. This may crash with PySide2 - so dangerous too use.
+		self.fileList = projectfile_page.Page(self, self.app,
+		                                      objectName2018 = 'fileList',
+		                                      project = self.app.project,
+		                                      gridConfig = {'enableDragXXX': 1,
+		                                                    'acceptDropXXX': 123,})
+		self.fileList.buildPage()
+		app.register_widget('fileList', self.fileList)
+		app.connect_signal(self.fileList.widget.signal_command)
+
+		# -------------------------------------------------------------------------
+		self.groupedViewWidget = _GroupedViewWidget(self)
+		self.groupedView = self.groupedViewWidget.groupedView
+
+		self.app.register_widget('groupedView', self.groupedView)
+		self.app.connect_signal(self.groupedView.signal_command)
+
+		# -------------------------------------------------------------------------
+		self.addTab(self.groupedViewWidget, ' New Gui ')
+		self.addTab(self.fileList.widget, ' Old Gui ')
+
+		# -------------------------------------------------------------------------
+		self.fileList.pageGrid.signal_doubleClick.connect(self.onDoubleClick)
+		self.groupedView.itemDoubleClicked.connect(self.onDoubleClick)
+
+		self.groupedView.itemsSelected.connect(
+		    lambda slection: self.onSelectionChanged(slection))
+
+		self.fileList.pageGrid.signal_afterGridSelectionChanged.connect(
+		    lambda slection: self.onSelectionChanged(slection))
+
+		self.fileList.toolBar.filtersChanged.connect(self.filtersChanged)
+		self.groupedViewWidget.toolBar.filtersChanged.connect(self.filtersChanged)
+
+	def slectedFiles(self):
+		if self.currentIndex()==0:
+			return self.groupedView.slected()
+		else:
+			return self.fileList.content.selectedEntities()
+
+	def loadShit(self, entities, context):
+		self._log.debug('')
+		if self.currentIndex()==0:
+			files = self.fileList.pageLoadFiles(entities, context,
+			                                    self.groupedViewWidget.toolBar.getFilters(),
+			                                    actuallyLoadGridYouShithead=False)
+			self.groupedView.pageLoadFiles(files)
+		elif qload.QGRID in (True, 'whenVisible'):
+			page = self.fileList
+			files = self.fileList.pageLoadFiles(entities, context,
+			                                    self.fileList.toolBar.getFilters(),
+			                                    actuallyLoadGridYouShithead=True)
+
+	def onSelectionChanged(self, fuckyou):
+		if self.currentIndex()==0:
+			self.selectionChanged.emit(fuckyou)
+		else:
+			self.selectionChanged.emit(fuckyou['selectedRowsData'])
+
+	def onDoubleClick(self, *args):
+		if self.currentIndex()==0:
+			self.itemDoubleClicked.emit(args[0])
+		else:
+			index = args[1]
+			item = index.internalPointer()
+			data = item.sourceData
+			self.itemDoubleClicked.emit(data)
+

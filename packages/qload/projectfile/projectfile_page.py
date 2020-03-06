@@ -37,12 +37,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'hello_0': 'Page._config_overrides'
 	    }
 	}
-	def pageLoadFiles(self, parentEntities, context, selectFirstRow=True,
-	                  emit_selection_changed=True):
+	def pageLoadFiles(self, parentEntities, context, filters=None,
+	                  selectFirstRow=True, emit_selection_changed=True,
+	                  actuallyLoadGridYouShithead=False):
 		self._log.debug('')
 		self._loadArguments_hack = (parentEntities, context)
 
-		filters = self.toolBar.getFilters()
 		# filter hack @9e4901
 		# Simplify entity data so that it only contains what is needed.
 		# Not really necessary, but makes debugging easier
@@ -56,7 +56,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 
 		files = load.load_filelist(self, data, context,
 		                           filters=filters)
-		if qload.QGRID is False or (qload.QGRID=='whenVisible' and not self.widget.isVisible()):
+		if not actuallyLoadGridYouShithead:
 			return files
 
 		#self.pageGrid.LOADER._beforeLoad(maintain_selection=True)
@@ -103,7 +103,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		args['page'] = self
 		self.app18.execute_command(operation, args)
 
-
 	def _on_received_drop(self, view, cell, dropped):
 		self._log.debug('')
 		if cell is None:
@@ -122,13 +121,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		#self.app18.cmd.register_custom_file(files=dropped)
 
 		self.app18.execute_command('register_custom_file', {'files':dropped})
-
-
-
-##	def _command_dele gator2(self, what, args=None):
-##		self.app18.execute_command(what, args)
-
-
 
 
 def standalone(parent, config_global, config_page=None, gridConfig=None, app_id=None):

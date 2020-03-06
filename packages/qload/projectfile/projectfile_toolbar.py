@@ -4,13 +4,7 @@ import qshot.lib.debug
 import qshot.loggers2 as loggers
 import qshot.gui.misc
 
-class ToolBar(ToolBar):
-	"""This is NOT the main toolbar that has the Create, Open, Reference etc
-	buttons. This one has debug buttons, and will have combo for setting work
-	context"""
-	page_type = 'Config'
-	filters_changed = QtCore.Signal(dict)
-
+class ToolBarBase(object):
 	_debug = loggers.getLogger(__name__+'.ToolBar').debug
 
 	def _addToolBarItems(self):
@@ -21,7 +15,7 @@ class ToolBar(ToolBar):
 ##			self.searchLine.setDelay(0.1)
 ##			self.searchLine.setPlaceholderText('')
 ##			self.searchLine.setMaximumWidth(220)
-##			self.searchLine.textEditedDelayed.connect(self._emitChanged)
+##			self.searchLine.textEditedDelayed.connect(self._textSearchChanged)
 ##			lay.addWidget(self.searchLine)
 
 		lay.addWidget(QtGui.QLabel('  Step: '))
@@ -30,15 +24,15 @@ class ToolBar(ToolBar):
 		for step in ['','model','look','shapes','rig','fur','setdress']: # projectsteps
 			self.stepCombo.addItem(step)
 		self.stepCombo.currentIndexChanged.connect(
-		    lambda x: self.filters_changed.emit({})) # PySide OK
+		    lambda x: self.filtersChanged.emit({})) # PySide OK
 
 		self.hideMissing = QtGui.QCheckBox('Hide Missing',self)
-		self.hideMissing.clicked.connect(lambda: self.filters_changed.emit({})) # PySide OK
+		self.hideMissing.clicked.connect(lambda: self.filtersChanged.emit({})) # PySide OK
 		lay.addWidget(QtGui.QLabel(' '))
 		lay.addWidget(self.hideMissing)
 
 		self.hideUnpublished = QtGui.QCheckBox('Hide Unpublished',self)
-		self.hideUnpublished.clicked.connect(lambda: self.filters_changed.emit({})) # PySide OK
+		self.hideUnpublished.clicked.connect(lambda: self.filtersChanged.emit({})) # PySide OK
 		lay.addWidget(QtGui.QLabel(' '))
 		lay.addWidget(self.hideUnpublished)
 
@@ -49,7 +43,7 @@ class ToolBar(ToolBar):
 ##	                        ['all_releases',     'Only published assets with publisheded ub File Only'],):
 ##			self.showCombo.addItem(label)
 ##		lay.addWidget(self.showCombo)
-##			self.combo.currentIndexChanged.connect(lambda *x: self.filters_changed.emit({}))
+##			self.combo.currentIndexChanged.connect(lambda *x: self.filtersChanged.emit({}))
 ##			self.combo.hide()
 
 		if qshot.DEV:
@@ -70,27 +64,6 @@ class ToolBar(ToolBar):
 				                               flat=True, fixedSize=(20,20),
 				                               parentLayout=lay)
 
-##	def add_view_buttons(self):
-##		super(ToolBar, self).add_view_buttons()
-##
-##		from qshot.qt.widgets.busySpinner import Busy_Indicator_Widget
-##		self._busySpinnner = Busy_Indicator_Widget(self)
-##		#self._busySpinnner.hide()
-##		self.mainLayout.addWidget(self._busySpinnner)
-
-	def saveSnapshot(self):
-		import qload.actions as ac
-
-		def dialogCallback(files):
-			print files[-1]
-
-		ac.showSnapshotDialog(self, "", dialogCallback)
-
-
-	def _addToolBarItemsFirst(self):
-		pass
-
-
 	def getFilters(self):
 		ff = {
 		    'exists': self.hideMissing.isChecked(),
@@ -102,17 +75,38 @@ class ToolBar(ToolBar):
 		return ff
 
 
-	def _emitChanged(self, *x):
-		text = self.searchLine.text()
-		columns = self.searchColumnsCombo.currentText().lower()
-		if columns == 'all':
-			columns = None
-		if columns=='project':
-			columns = 'projectname'
-		filters = {'column': None, 'text': None}
-		if text:
-			filters = {
-			    'column':  columns,
-			    'text':     self.searchLine.text()
-		}
-		self.filters_changed.emit(filters)
+	##def _textSearchChanged(self, *x):
+	##	text = self.searchLine.text()
+	##	columns = self.searchColumnsCombo.currentText().lower()
+	##	if columns == 'all':
+	##		columns = None
+	##	if columns=='project':
+	##		columns = 'projectname'
+	##	filters = {'column': None, 'text': None}
+	##	if text:
+	##		filters = {
+	##		    'column':  columns,
+	##		    'text':     self.searchLine.text()
+	##	}
+	##	self.filtersChanged.emit(filters)
+
+class ToolBar(ToolBarBase, ToolBar):
+	page_type = 'Config'
+	filtersChanged = QtCore.Signal(dict)
+
+	def _addToolBarItemsFirst(self):
+		pass
+
+class GroupedViewToolBar(ToolBarBase, QtGui.QToolBar):
+	filtersChanged = QtCore.Signal(dict)
+
+	def __init__(self, parent):
+		super(GroupedViewToolBar, self).__init__(parent)
+		self.mainLayout = self
+		self.setContentsMargins(0,0,0,0)
+		self._addToolBarItems()
+
+		from qshot.qt.widgets.busySpinner import Busy_Indicator_Widget
+		self._busySpinnner = Busy_Indicator_Widget(self)
+		#self._busySpinnner.hide()
+		self.mainLayout.addWidget(self._busySpinnner)
