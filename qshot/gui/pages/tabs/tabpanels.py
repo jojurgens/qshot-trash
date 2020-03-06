@@ -103,7 +103,7 @@ class QloadTab(PagePanel):
 	def buildPanel(self):
 		#PagePanel.buildPanel(self) # super
 		import qload.manage as qload
-		import qload.published_window as qload_window
+		import qload.gui.window as qload_window
 
 		app, window = qload.launch(self, show=False)
 		assert isinstance(window, qload_window.PublishedWindow)

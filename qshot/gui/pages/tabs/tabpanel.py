@@ -152,7 +152,7 @@ class PagePanel(stateful2.StatefulSplitter):
 		tm = time.time()
 		if self._trf_pageType == 'PublishEvent':
 			# goddamn hack - just import explicitely when using custom module locations
-			import qload.publishevents_panel as page_module
+			import qload.gui.publishevents_panel as page_module
 		elif self._trf_pageType == 'QubeFramesTab':
 			# goddamn hack - just import explicitely when using custom module locations
 			import qshot.entities.qube.page.qube_frames_tab as page_module

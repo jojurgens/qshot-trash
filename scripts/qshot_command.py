@@ -43,7 +43,7 @@ COMMANDS = {
     'shotgun':    'https://electricputty.shotgunstudio.com',
 	'jira': 'https://qvisten.atlassian.net/secure/BrowseProjects.jspa',
 	'confluence': 'https://qvisten.atlassian.net/wiki/spaces/QP/pages/5308421/PRODUCTION',
-	
+
 }
 for cmd in COMMANDS.values():
 	if cmd.endswith('.py') or cmd.endswith('.pyw'):
@@ -90,7 +90,7 @@ def snapshot_history(path):
 	sys.path.insert(0, r'C:\qvisten_pipeline\qshot_testing\qshot_3_0_pyside2')
 	import _qshot_bootstrap
 	splash = _qshot_bootstrap._show_splashscreen(r"C:\qvisten_pipeline\qshot\splashscreens\qload_snapshot.jpg")
-	import qload.publishevents_panel as panel
+	import qload.gui.publishevents_panel as panel
 	path = path or sys.argv[2]
 	panel.standalone(path, splashscreen=splash[1])
 

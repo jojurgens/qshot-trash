@@ -1,20 +1,21 @@
 # c:\qvisten_pipeline\gigapipe\shotgun\tk-multi-workfiles2\python\tk_multi_workfiles\file_list\file_list_form.py
 import sys
 import grouped_view
-from grouped_view import *
 from qshot.qt import QtGui, QtCore, Qt
-from qshot.qt.tank.tk_framework_qtwidgets.view import (
-    GroupedListView, GroupWidgetBase, GroupedListViewItemDelegate)
+import qshot.qt.tank.tk_framework_qtwidgets.view as tk_view
 
 import qshot.thumbnail
 import qload.projectfile.projectfile_scratch as projectfile_scratch
 import qload.projectfile.projectfile_menu as projectfile_menu
 import qshot.qgrid2.delegates.delegates_base as qgrid_delegates
 
-class ShitGunModel(QtGui.QStandardItemModel):
+class GroupedViewModel(QtGui.QStandardItemModel):
     def __init__(self, parent=None, entities=None):
-        super(ShitGunModel, self).__init__(parent)
+        super(GroupedViewModel, self).__init__(parent)
         self.get_contents(entities)
+
+        def flags(self, index):
+            return Qt.ItemIsEnabled |  Qt.ItemIsSelectable
 
     def get_contents(self, entities):
         self.clear()
@@ -52,13 +53,13 @@ class ShitGunModel(QtGui.QStandardItemModel):
                 parent = it
 
 
-class ShitGunView(grouped_view.ShitGunView):
+class GroupedListView(tk_view.GroupedListView):
     signal_command = QtCore.Signal(str, object)
     itemsSelected = QtCore.Signal(list)
     itemDoubleClicked = QtCore.Signal(list)
 
     def __init__(self, parent):
-        super(ShitGunView, self).__init__(parent)
+        super(GroupedListView, self).__init__(parent)
         self._selectedIndexes = []
         self.hoverIndex = None
         self.setMouseTracking(True)
@@ -79,7 +80,7 @@ class ShitGunView(grouped_view.ShitGunView):
         self._entities = dict((ent['full_path'], ent) for ent in entities)
 
     def mouseMoveEvent(self, event):
-        super(ShitGunView, self).mouseMoveEvent(event)
+        super(GroupedListView, self).mouseMoveEvent(event)
         index = self.indexAt(event.pos())
         data = index.data(Qt.UserRole)
         hoverIndex = (index.row(), index.column())
@@ -88,7 +89,7 @@ class ShitGunView(grouped_view.ShitGunView):
             self.model().layoutChanged.emit()
 
     def mousePressEvent(self, event):
-        super(ShitGunView, self).mousePressEvent(event)
+        super(GroupedListView, self).mousePressEvent(event)
         index = self.indexAt(event.pos())
         data = index.data(Qt.UserRole)
 
@@ -120,17 +121,76 @@ class ShitGunView(grouped_view.ShitGunView):
             self.itemDoubleClicked.emit(slection[0])
 
 
+class GroupWidget(tk_view.GroupWidgetBase):
+    """
+    Default Group widget class
+    """
+    _height = 30
+    def __init__(self, parent=None):
+        """
+        Construction
 
-class ShittyDelegate(GroupedListViewItemDelegate):
+        :param parent:    Parent for this widget
+        """
+        tk_view.GroupWidgetBase.__init__(self, parent)
+        self.setStyleSheet(('background-color:rgb(30,30,30);'
+                            'border-bottom: 1px solid rgb(72,100,178);'
+                            'height:%ipx;padding-left:5px') % self._height)
+
+        # create the checkbox that indicates the toggled/expanded state for
+        # the group:
+        self._cb = QtGui.QCheckBox(self)
+        self._cb.hide()
+        # and add it to a basic layout:
+        layout = QtGui.QHBoxLayout(self)
+        layout.addWidget(self._cb)
+        self.setLayout(layout)
+        layout.setContentsMargins(0,0,0,0)
+        self.setContentsMargins(0,0,0,0)
+        self.setFixedHeight(self._height)
+
+        # connect up to the checkbox state-change:
+        self._cb.stateChanged.connect(self._on_expand_checkbox_state_changed)
+
+    def set_item(self, model_idx):
+        """
+        Overriden base method used to set the item this widget should be associated
+        with.
+
+        :param model_idx:   The index of the item in the model
+        :type model_idx:    :class:`~PySide.QtCore.QModelIndex`
+        """
+        label = model_idx.data()
+        self._cb.setText(label)
+
+    def set_expanded(self, expand=True):
+        """
+        Overriden base method used to set if this widget is expanded or not.
+
+        :param expand:  True if the widget should be expanded, False if it
+                        should be collapsed.
+        """
+        self._cb.setCheckState(QtCore.Qt.Checked if expand else QtCore.Qt.Unchecked)
+
+    def _on_expand_checkbox_state_changed(self, state):
+        """
+        Slot signalled when the checkbos state changes - emits the toggle_expanded
+        Signal from the base class.
+
+        :param state:    The new state of the checkbox
+        """
+        self.toggle_expanded.emit(state != QtCore.Qt.Unchecked)
+
+class GroupedListViewItemDelegate(tk_view.GroupedListViewItemDelegate):
     def __init__(self, *args, **kwargs):
-        GroupedListViewItemDelegate.__init__(self, *args, **kwargs)
+        tk_view.GroupedListViewItemDelegate.__init__(self, *args, **kwargs)
         self._leftOffset = 10
         self._rightOffset = 10
         self._offsetBelow = 5
         self._margin = 5 # box margin
 
     def create_group_widget(self, parent):
-        return grouped_view.ShittyGroupWidget(parent)
+        return GroupWidget(parent)
 
     def paint(self, painter, option, index):
         r = option.rect
@@ -214,34 +274,34 @@ class ShittyDelegate(GroupedListViewItemDelegate):
         #print model_index.column(), model.data(model_index, Qt.DisplayRole), model.parent(model_index).row()
         if model_index.parent() == self.view.rootIndex():
             # size of root/group groupWidget
-            return super(ShittyDelegate, self).sizeHint(style_options, model_index)
+            return super(GroupedListViewItemDelegate, self).sizeHint(style_options, model_index)
         else:
             return QtCore.QSize(380, 100)
 
 
 if __name__ == '__main__':
     import sys
-    import grouped_view_testdata
+    import _grouped_view_testdata
 
     app = QtGui.QApplication(sys.argv)
 
-    w = ShitGunView(None)
+    w = GroupedListView(None)
     #w._set_item_spacing(QtCore.QSize(60, 16))
     #w._set_group_spacing(100)
     #w._set_border( QtCore.QSize(60, 16))
 
     #w._default_item_delegate = widget_delegate.WidgetDelegate(w)
-    w._default_item_delegate = ShittyDelegate(w)
+    w._default_item_delegate = GroupedListViewItemDelegate(w)
 
-    model = ShitGunModel(w)
+    model = GroupedViewModel(w)
     w.setModel(model)
     w.show()
     w.resize(800, 500)
     w.pageLoadFiles(grouped_view_testdata.TESTDATA)
 
-    def somethingSelected(entities):
+    def itemsSelected(entities):
         print([e['name'] for e in entities])
-    w.somethingSelected.connect(somethingSelected)
+    w.itemsSelected.connect(itemsSelected)
     import qshot.qt.style
     qshot.qt.style.applyQshotStyle(w)
     #w.expandAll()

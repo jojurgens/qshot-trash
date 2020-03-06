@@ -202,7 +202,7 @@ def export_edl(entities):
 	return export_edl.export_edl(entities)
 
 def snapshot_history(path=''):
-	import qload.publishevents_panel as pubpanel
+	import qload.gui.publishevents_panel as pubpanel
 	reload(pubpanel)
 	if qshot.core._IS_MAYA:
 		import pymel.all as p

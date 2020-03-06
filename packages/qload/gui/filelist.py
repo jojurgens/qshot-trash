@@ -1,0 +1,114 @@
+import qshot.core
+from qshot.qt import QtGui, QtCore, QtWebKit, Qt
+import qshot.qt.widgets.stateful as stateful
+import qshot.loggers as loggers
+import qload
+import projectfile.projectfile_page as projectfile_page
+import projectfile.projectfile_toolbar as prf_toolbar
+import grouped_view
+
+
+class GroupedViewWidget(QtGui.QWidget):
+	def __init__(self, parent):
+		super(GroupedViewWidget, self).__init__(parent)
+		self.mainLayout = QtGui.QVBoxLayout(self)
+		self.setLayout(self.mainLayout)
+
+		self.splitter = stateful.StatefulSplitter(self, 'mainSplitter',
+		                                          stretchFactor = [(0,1),(1,0)],
+		                                          initialSize = (None, 500),
+		                                          collapse = True)
+
+		#toolBar
+		# new ShotGun widget. Hopefully won't crash!
+		w = self.groupedView = grouped_view.GroupedListView(None)
+
+		w._default_item_delegate = grouped_view.GroupedListViewItemDelegate(w)
+		model = grouped_view.GroupedViewModel(w)
+		w.setModel(model)
+
+		self.toolBar = prf_toolbar.GroupedViewToolBar(self)
+
+		self.mainLayout.addWidget(self.toolBar)
+		self.mainLayout.addWidget(self.splitter)
+		self.splitter.addWidget(w)
+		self.splitter.addWidget(QtGui.QPushButton('x'))
+
+
+class MainWidget(QtGui.QTabWidget):
+	_log = loggers.getLogger(__name__+'.MainWidget')
+	itemDoubleClicked = QtCore.Signal(list) # entities
+	selectionChanged = QtCore.Signal(list) # entities
+	filtersChanged = QtCore.Signal()
+
+	def __init__(self, parent, app):
+		super(MainWidget, self).__init__(parent)
+		self.app = qshot.core.connect_to_app2(self, app, 'MainWidget')
+
+		# Old QGrid widget. This may crash with PySide2 - so dangerous too use.
+		self.fileList = projectfile_page.Page(self, self.app,
+		                                      objectName2018 = 'fileList',
+		                                      project = self.app.project,
+		                                      gridConfig = {'enableDragXXX': 1,
+		                                                    'acceptDropXXX': 123,})
+		self.fileList.buildPage()
+		app.register_widget('fileList', self.fileList)
+		app.connect_signal(self.fileList.widget.signal_command)
+
+		# -------------------------------------------------------------------------
+		self.groupedViewWidget = GroupedViewWidget(self)
+		self.groupedView = self.groupedViewWidget.groupedView
+
+		self.app.register_widget('groupedView', self.groupedView)
+		self.app.connect_signal(self.groupedView.signal_command)
+
+		# -------------------------------------------------------------------------
+		self.addTab(self.groupedViewWidget, ' New Gui ')
+		self.addTab(self.fileList.widget, ' Old Gui ')
+
+		# -------------------------------------------------------------------------
+		self.fileList.pageGrid.signal_doubleClick.connect(self.onDoubleClick)
+		self.groupedView.itemDoubleClicked.connect(self.onDoubleClick)
+
+		self.groupedView.itemsSelected.connect(
+		    lambda slection: self.onSelectionChanged(slection))
+
+		self.fileList.pageGrid.signal_afterGridSelectionChanged.connect(
+		    lambda slection: self.onSelectionChanged(slection))
+
+		self.fileList.toolBar.filtersChanged.connect(self.filtersChanged)
+		self.groupedViewWidget.toolBar.filtersChanged.connect(self.filtersChanged)
+
+	def slectedFiles(self):
+		if self.currentIndex()==0:
+			return self.groupedView.slected()
+		else:
+			return self.fileList.content.selectedEntities()
+
+	def loadShit(self, entities, context):
+		self._log.debug('')
+		if self.currentIndex()==0:
+			files = self.fileList.pageLoadFiles(entities, context,
+			                                    self.groupedViewWidget.toolBar.getFilters(),
+			                                    actuallyLoadGridYouShithead=False)
+			self.groupedView.pageLoadFiles(files)
+		elif qload.QGRID in (True, 'whenVisible'):
+			page = self.fileList
+			files = self.fileList.pageLoadFiles(entities, context,
+			                                    self.fileList.toolBar.getFilters(),
+			                                    actuallyLoadGridYouShithead=True)
+
+	def onSelectionChanged(self, fuckyou):
+		if self.currentIndex()==0:
+			self.selectionChanged.emit(fuckyou)
+		else:
+			self.selectionChanged.emit(fuckyou['selectedRowsData'])
+
+	def onDoubleClick(self, *args):
+		if self.currentIndex()==0:
+			self.itemDoubleClicked.emit(args[0])
+		else:
+			index = args[1]
+			item = index.internalPointer()
+			data = item.sourceData
+			self.itemDoubleClicked.emit(data)

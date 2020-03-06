@@ -48,7 +48,7 @@ import qshot.lib.refresh
 import qshot.qt
 import qshot.qt.style
 import qshot.gui.misc
-import published_window
+import gui.window as window
 import application as application
 import actions
 import overrides
@@ -71,7 +71,7 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 	application.PublishApp._reload_app = reload_app
 
 	# Initialize the gui
-	gui = published_window.PublishedWindow(parent)
+	gui = window.PublishedWindow(parent)
 	# Connect app and gui
 	gui.bootstrap(appi)
 
