@@ -23,6 +23,8 @@ import qshot.sm.gui.shotform_assetboxes as shotform_assetboxes
 from qshot.sm.gui.shotform_config import getPageConfig
 import qshot.sm.gui.shotform_scratch as scratch
 import qshot.entities.shot.page.shot_actions as shat
+import qshot.gui.misc
+import qshot.config._stupid_gui_config
 
 import qshot.loggers2 as loggers
 _LOGNAME = loggers.getLogName(__file__)
@@ -209,7 +211,6 @@ class Details(_shotform_base.Details):
 
 		self.thumbController = shotform_moviepanel.ThumbnailController(self)
 
-		import qshot.gui.misc
 		fontMenu = qshot.gui.misc.FontSizeMenu(self)
 		fontMenu.signal_setFontSize.connect(lambda x: scratch.setFontSize(self, x))
 		self.gui.fontSizeButton.setMenu(fontMenu)
@@ -264,7 +265,6 @@ class Details(_shotform_base.Details):
 			if hasattr(w, 'styleSheet') and w.styleSheet()=='background-color: rgb(70, 70, 70);':
 				w.setStyleSheet('background-color: rgb(60, 60, 60);')
 
-		import qshot.config._stupid_gui_config
 		if qshot.config._stupid_gui_config.SCHEME == 'light':
 			for w in self.gui.__dict__.values():
 				if isinstance(w, QtGui.QWidget):
