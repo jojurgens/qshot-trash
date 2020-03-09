@@ -3,7 +3,8 @@
 # Qshot {QSHOT_VERSION}
 
 import sys, subprocess, datetime, os
-sys.path.append(r'C:\qvisten_pipeline\qshot')
+import studio
+studio.bootstrap()
 from qshot import Path
 
 print('[QSHOT] Running %s' % __file__)
