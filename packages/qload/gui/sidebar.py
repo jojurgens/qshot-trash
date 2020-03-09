@@ -15,7 +15,8 @@ import qshot.config.tasks.status as cnf_status
 import qshot.gui.widgets.projectmenu as projectmenu
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
 import qshot.lib.debug as qsdebug
-import load
+
+from qload import load
 
 import qshot.loggers2 as loggers
 _LOGNAME = 'qload.gui'

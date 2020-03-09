@@ -17,18 +17,19 @@ import qshot.qt.window
 import qshot.qt.qtwidgets as qtw
 import qshot.ui.icons.qrc
 import qshot.ui.icons_gui.gui_qrc
+import qshot.loggers2 as loggers
 from qshot.gui.pages import tabs
 
-from qload import __version__
+# Old Qshot in Maya does a lot of stupid stuff, so we can't user relative imports here:
 import qload
-import load
-import sidebar
-import toolbar
-import paths
-import actions
-import requests
-import gui.filelist
-from constants import HOOKS
+from qload import load
+from qload import paths
+from qload import actions
+from qload import requests
+from qload.gui import sidebar
+from qload.gui import toolbar
+from qload.gui import filelist
+from qload.constants import HOOKS
 
 import qshot.loggers2 as loggers
 
@@ -76,7 +77,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def _build(self):
 		testdb = (' - TEST DATABASE' if qshot.database_config.test_db\
 		          else '')
-		version = '%s (qshot %s)' % (__version__, qshot.__version__)
+		version = '%s (qshot %s)' % (qload.__version__, qshot.__version__)
 		title = ('QLoad %s%s' % (version, testdb))
 		if qshot.USERNAME=='jo':
 			title += ' '+qshot.QT_VERSION
@@ -105,7 +106,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		# ===============================================================================
 		# FileList (main gui area)
-		self.mainTab = gui.filelist.MainWidget(self, self.appx)
+		self.mainTab = filelist.MainWidget(self, self.appx)
 		layout.addWidget(self.mainTab)
 
 		self.mainTab.itemDoubleClicked.connect(self._onFileListDoubleClick)
@@ -306,7 +307,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def getTab(self, name):
 		"""Returns the tab widget for given panel.
 		Use ``getPanel()`` to get the actual panel widget."""
-		from projectfile.projectfile_entity_tabs import TABNAMES
+		from qload.projectfile.projectfile_entity_tabs import TABNAMES
 		if name=='notes':
 			return  self.fileList.rightPane.tabs[TABNAMES.notes]
 		if name=='publishEvents':

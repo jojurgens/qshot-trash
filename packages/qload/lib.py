@@ -4,7 +4,7 @@ import sys
 import __main__
 import logging
 from qpath import Path
-import constants as c
+from qload import constants as c
 
 if c.MAYA:
 	import maya.cmds as mc

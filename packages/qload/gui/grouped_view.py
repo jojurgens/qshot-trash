@@ -1,13 +1,12 @@
 # c:\qvisten_pipeline\gigapipe\shotgun\tk-multi-workfiles2\python\tk_multi_workfiles\file_list\file_list_form.py
 import sys
-import grouped_view
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.qt.tank.tk_framework_qtwidgets.view as tk_view
 
 import qshot.thumbnail
 import qload.projectfile.projectfile_scratch as projectfile_scratch
 import qload.projectfile.projectfile_menu as projectfile_menu
 import qshot.qgrid2.delegates.delegates_base as qgrid_delegates
+import qshot.qt.tank.tk_framework_qtwidgets.view as tk_view
 
 class GroupedViewModel(QtGui.QStandardItemModel):
     def __init__(self, parent=None, entities=None):

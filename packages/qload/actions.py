@@ -10,12 +10,13 @@ from qpath import Path
 import qshot.core
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
-import integrator
-import lib
-import constants as c
+
+from qload import integrator
+from qload import lib
+from qload import constants as c
 import qshot.loggers2 as loggers
-import publish_scratch
-from constants import HOOKS
+from qload import publish_scratch
+from qload.constants import HOOKS
 
 if c.MAYA:
 	import maya.cmds as mc

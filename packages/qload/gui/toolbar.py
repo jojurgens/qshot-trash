@@ -8,9 +8,10 @@ import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
 import qshot.gui.misc
 import qshot.lib.debug
-from actions import _ACTIONS, _tooltip
-from constants import HOOKS
-import constants as c
+
+from qload.actions import _ACTIONS, _tooltip
+from qload.constants import HOOKS
+import qload.constants as c
 
 
 class ToolBar(QtGui.QToolBar):

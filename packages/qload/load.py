@@ -2,12 +2,13 @@ import os, sys, time
 import datetime as dt
 import qshot
 import qshot.api as api
-from qshot import constants as c
+import qshot.constants as c
 from qpath import Path
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 from qshot.config.tasks.step import STEPS3
 import qload
+from qload import actions
 import qload.lib as lib
 import qload.paths as paths
 import qload.requests as requests
@@ -178,7 +179,6 @@ def _thumbnail_hack(f, is_maya_file, only_pub_exists):
 
 
 if 1:
-	import actions
 
 
 	def loadSnapshotList(self, sourceData, just_the_path=False,

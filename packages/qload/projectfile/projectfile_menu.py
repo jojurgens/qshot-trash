@@ -5,16 +5,18 @@ import qshot.qt.qthelpers as qth
 import qshot.gui.menus
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
-from qload.actions import _ACTIONS
+
+from qload import actions
 import qload.lib as lib
 from qload.constants import HOOKS
+
 MAYA = 'maya' in sys.executable or qshot.DEV
 
 class _BaseMenu(object):
 	def createAction(self, name, enabled=True, label=''):
 		emit = self.signal_command.emit
 		entity_arg = {'entities': self.selectedEntities()}
-		config = _ACTIONS[name].copy()
+		config = actions._ACTIONS[name].copy()
 		config.pop('shortcut', '')
 		if label:
 			config['label'] = label
@@ -24,7 +26,6 @@ class _BaseMenu(object):
                                **config)
 
 	def add_items(self):
-		from qload import actions
 		conf, data = self.getStuff()
 		entity_arg = {'entities': self.selectedEntities()}
 		enabled_actions = actions.enabled_actions(data, self._context())

@@ -1,13 +1,17 @@
 import os, sys
 import warnings
 
-if __name__=='__main__':
-	#sys.path.insert(1, __file__.split('packages')[0])
-	#import qshot_deploy
-	#qshot_deploy
+try:
+	import sqlalchemy
+except ImportError:
+	sys.path.append(r'C:\qvisten_pipeline\qshot\qshot_2.7.9\external\sqlalchemy')
+	import sqlalchemy
 
+
+if __name__=='__main__':
+	sys.path.pop(0)
+	sys.path.insert(1, __file__.split('packages')[0]) # sys.path.insert allowed
 	import _init_qt
-	sys.path.append(__file__.split('packages')[0])
 	_qapp, _splashscreen = _init_qt._show_splashscreen('qshot_loader.jpg')
 
 	import qshot.loggers2 as loggers
@@ -48,10 +52,11 @@ import qshot.lib.refresh
 import qshot.qt
 import qshot.qt.style
 import qshot.gui.misc
-import gui.window as window
-import application as application
-import actions
-import overrides
+
+from qload.gui import window
+from qload import application
+from qload import actions
+from qload import overrides
 
 LOG = loggers.getLogger('qload.gui')
 

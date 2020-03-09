@@ -50,6 +50,7 @@ class PublishEventList(xtree.XTreeWidget):
 	def load(self, rows):
 		#self._log.info("PublishEventList.load('%s')" % projectname)
 		#return qload.load.load_assetlist(self, projectname)
+		return
 		columns = {}
 		for c, i in enumerate(self._columns):
 			columns[c['code']] = i

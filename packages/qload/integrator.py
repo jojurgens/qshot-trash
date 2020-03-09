@@ -5,9 +5,10 @@ import fnmatch
 import qshot
 import qshot.context
 from qpath import Path
-from constants import HOOKS
-import constants as c
-import lib
+
+from qload.constants import HOOKS
+from qload import constants as c
+from qload import lib
 
 if c.MAYA:
 	import maya.cmds as mc

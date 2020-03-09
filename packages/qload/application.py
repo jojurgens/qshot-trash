@@ -30,9 +30,10 @@ from qload import __version__
 from qpath import Path
 import qshot.loggers2 as loggers
 import qshot.lib.helpers as h
-from constants import HOOKS, BUGFIX
-import actions
-import publish_scratch
+
+from qload.constants import HOOKS, BUGFIX
+from qload import actions
+from qload import publish_scratch
 
 MAYA = 'maya' in sys.executable
 _LOGNAME = 'qload.core'

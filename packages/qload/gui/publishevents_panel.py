@@ -24,8 +24,8 @@ import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.pages.entity_page
 
 _LOGNAME = 'qload.gui'
-import projectfile.projectfile_cell as fcell
-import projectfile.projectfile_columns as fcolumns
+import qload.projectfile.projectfile_cell as fcell
+import qload.projectfile.projectfile_columns as fcolumns
 
 
 class ColumnConfig(fcolumns.ColumnConfig):

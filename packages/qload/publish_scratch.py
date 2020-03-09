@@ -8,8 +8,8 @@ from qshot.qt import QtGui,QtCore,Qt
 import qshot.api._base as api_base
 import qshot.api.publish as api_publish
 import qshot.thumbnail as thumb
-from constants import HOOKS
-import constants as c
+from qload.constants import HOOKS
+from qload import constants as c
 
 import qshot.loggers2 as _loggers
 LOG = _loggers.getLogger('qload.SCRATCH')

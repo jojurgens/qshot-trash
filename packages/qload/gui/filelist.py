@@ -2,10 +2,11 @@ import qshot.core
 from qshot.qt import QtGui, QtCore, QtWebKit, Qt
 import qshot.qt.widgets.stateful as stateful
 import qshot.loggers as loggers
+
 import qload
-import projectfile.projectfile_page as projectfile_page
-import projectfile.projectfile_toolbar as prf_toolbar
-import grouped_view
+from qload.projectfile import projectfile_page as projectfile_page
+from qload.projectfile import projectfile_toolbar as prf_toolbar
+from qload.gui import grouped_view
 
 
 class GroupedViewWidget(QtGui.QWidget):

@@ -2,12 +2,12 @@ from __future__ import division, print_function as _print_function # has divisio
 
 import logging
 import qshot
-from qshot import constants as c
+import qshot.constants as c
 from qpath import Path
 import qshot.api as api
 import qshot.api as api
 import qshot.sql.model as m
-import publish_scratch
+from qload import publish_scratch
 import qload
 
 LOG = logging.getLogger('qload.paths')
