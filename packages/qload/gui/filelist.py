@@ -4,6 +4,7 @@ import qshot.qt.widgets.stateful as stateful
 import qshot.loggers as loggers
 
 import qload
+from qload import load
 from qload.projectfile import projectfile_page as projectfile_page
 from qload.projectfile import projectfile_toolbar as prf_toolbar
 from qload.gui import grouped_view
@@ -35,15 +36,14 @@ class GroupedViewWidget(QtGui.QWidget):
 		self.splitter.addWidget(w)
 
 		import publishevents_panel2
-		widget = publishevents_panel2.PublishEventList(-1)
-		widget.load('sabeltann')
-		self.splitter.addWidget(widget)
+		self.publishEvents = publishevents_panel2.PublishEventList(-1)
+		self.splitter.addWidget(self.publishEvents)
 
 
 class MainWidget(QtGui.QTabWidget):
 	_log = loggers.getLogger(__name__+'.MainWidget')
 	itemDoubleClicked = QtCore.Signal(list) # entities
-	selectionChanged = QtCore.Signal(list) # entities
+	slectionChanged = QtCore.Signal(list) # entities
 	filtersChanged = QtCore.Signal()
 
 	def __init__(self, parent, app):
@@ -84,6 +84,12 @@ class MainWidget(QtGui.QTabWidget):
 		self.fileList.toolBar.filtersChanged.connect(self.filtersChanged)
 		self.groupedViewWidget.toolBar.filtersChanged.connect(self.filtersChanged)
 
+
+
+		#self.setCurrentIndex(1)
+
+
+
 	def slectedFiles(self):
 		if self.currentIndex()==0:
 			return self.groupedView.slected()
@@ -97,18 +103,52 @@ class MainWidget(QtGui.QTabWidget):
 			                                    self.groupedViewWidget.toolBar.getFilters(),
 			                                    actuallyLoadGridYouShithead=False)
 			self.groupedView.pageLoadFiles(files)
+
 		elif qload.QGRID in (True, 'whenVisible'):
 			page = self.fileList
 			files = self.fileList.pageLoadFiles(entities, context,
 			                                    self.fileList.toolBar.getFilters(),
 			                                    actuallyLoadGridYouShithead=True)
 
-	def onSelectionChanged(self, fuckyou):
-		if self.currentIndex()==0:
-			self.selectionChanged.emit(fuckyou)
-		else:
-			self.selectionChanged.emit(fuckyou['selectedRowsData'])
+	def window(self):
+		return self.parent().parent() # huh?
 
+	def panelVisible(self, name):
+		if self.currentIndex()==0:
+			return True
+		else:
+			return self.window().panelVisible(name)
+
+	def getTab(self, name):
+		if self.currentIndex()==0:
+			return None
+		else:
+			return self.window().getTab(name)
+
+	def onSelectionChanged(self, rows):
+		if self.currentIndex()==0:
+			self.slectionChanged.emit(rows)
+		else:
+			self.slectionChanged.emit(rows['selectedRowsData'])
+
+		if self.panelVisible('publishEvents'):
+			self.loadPublishEvents(rows)
+
+	def loadPublishEvents(self, rows):
+		snapshotPanel = self.getTab('publishEvents')
+		if self.currentIndex()==1:
+			rows = rows['selectedRowsData']
+
+		publishEvents = load.loadSnapshotList(self, rows[0],
+		                                      fuckingHackOhMyGod=rows[0]['id'])
+
+		if self.currentIndex()==0:
+			self.groupedViewWidget.publishEvents.load(publishEvents)
+		else:
+			snapshotPanel.clear()
+			snapshotPanel.content.pageGrid.LOADER.fillGrid(publishEvents,
+		                                                   emit_selection_changed=True,
+		                                                   caller='_onFileListClicked_old/load snapshots')
 	def onDoubleClick(self, *args):
 		if self.currentIndex()==0:
 			self.itemDoubleClicked.emit(args[0])

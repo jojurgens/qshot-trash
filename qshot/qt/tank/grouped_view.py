@@ -115,7 +115,7 @@ class ShittyGroupWidget(GroupWidgetBase):
         # create the checkbox that indicates the toggled/expanded state for
         # the group:
         self._cb = QtGui.QCheckBox(self)
-
+        self._cb.hide()
         # and add it to a basic layout:
         layout = QtGui.QHBoxLayout(self)
         layout.addWidget(self._cb)

@@ -110,7 +110,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		layout.addWidget(self.mainTab)
 
 		self.mainTab.itemDoubleClicked.connect(self._onFileListDoubleClick)
-		self.mainTab.selectionChanged.connect(self.fileSelectionChanged)
+		self.mainTab.slectionChanged.connect(self.fileSelectionChanged)
 		self.mainTab.filtersChanged.connect(self._onFileListFiltersChanged)
 		#self.mainTab.selectionChanged.connect(
 		#    lambda sel, old: self.fileSelectionChanged(sel, old))
@@ -240,13 +240,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 	def fileSelectionChanged(self, entities):
 		self._log.debug('')
-
-		if self.panelVisible('publishEvents'):
-			snapshotPanel = self.getTab('publishEvents')
-			snapshotPanel.clear()
-		else:
-			snapshotPanel = None
-
 		if not entities:
 			self.appx.clear_context()
 			for widget in self._toolBar._actions.values():
@@ -256,13 +249,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.appx.set_context(secret_argument=666, **entities[0]['context_data'])
 		print( self.appx.context)
 		actions._set_actions_enable(self, entities[0])
-
-		if snapshotPanel:
-			files = load.loadSnapshotList(self, entities[0],
-			                              fuckingHackOhMyGod=entities[0]['id'])
-			snapshotPanel.content.pageGrid.LOADER.fillGrid(files,
-			                                               emit_selection_changed=True,
-			                                               caller='_onFileListClicked_old/load snapshots')
 
 		if self.panelVisible('explorer'):
 			panel = self.getPanel('explorer')

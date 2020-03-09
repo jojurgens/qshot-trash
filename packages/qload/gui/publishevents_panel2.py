@@ -1,17 +1,22 @@
+from __future__ import print_function, division
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.loggers2 as loggers
 import qshot.qt.projexui
+import qshot.thumbnail
+
 import projexui.widgets.xtreewidget.xtreewidget as xtree
 import qload.load
+from qload import publish_scratch
+import qload.gui.publishevents_panel
 
 class PublishEventList(xtree.XTreeWidget):
 	entitySelectionChanged = QtCore.Signal(list)
 	_log = loggers.getLogger(__name__+'.PublishEventList')
 	_columns = [
 	    {'name': 'Thumbnail', 'code': 'thumbnail', 'width': 40},
-	    {'name': 'Type', 'code': 'code', 'width': 30},
-	    {'name': 'Date', 'code': 'created_at', 'width': 50},
-	    {'name': 'Message', 'code': 'message', 'width': 20}
+	    {'name': 'Info', 'code': 'code', 'width': 630},
+	    #{'name': 'Date', 'code': 'created_at', 'width': 50},
+	    #{'name': 'Message', 'code': 'message', 'width': 20}
 	    ]
 
 	def __init__(self, parent):
@@ -30,16 +35,16 @@ class PublishEventList(xtree.XTreeWidget):
 		self.setHoverMode(xtree.XTreeWidget.HoverMode.HoverRows)
 		#self.setHoverBackground
 		self.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
-		#self.setStyleSheet("QTreeWidget::item:hover{background-color:#999966;}")
+		self.header().setStretchLastSection(True)
 
-		self.setItemDelegateForColumn(0, QCustomDelegate(self))
-		self.setItemDelegateForColumn(1, QCustomDelegate(self))
-		self.setItemDelegateForColumn(2, QCustomDelegate(self))
-		self.setItemDelegateForColumn(3, QCustomDelegate(self))
+		self.setItemDelegateForColumn(0, ThumbnailDelegate(self))
+		self.setItemDelegateForColumn(1, PublishSummaryDelegate(self))
+		self.header().sectionResized.connect(lambda *x: self.model().layoutChanged.emit())
 
+		self._contextMenu = ContextMenu(self)
 		self.setContextMenuPolicy(Qt.CustomContextMenu)
 		self.customContextMenuRequested.connect(self.contextMenu)
-		##self._contextMenu = AssetTocMenu(self)
+
 		##self._contextMenu.requestReload.connect(self.reload)
 		##self._contextMenu._runClickTest.connect(self._runClickTest)
 
@@ -48,18 +53,15 @@ class PublishEventList(xtree.XTreeWidget):
 		self.load(self.projectname)
 
 	def load(self, rows):
-		#self._log.info("PublishEventList.load('%s')" % projectname)
-		#return qload.load.load_assetlist(self, projectname)
-		return
+		self._rows = dict((x['id'], x) for x in rows)
 		columns = {}
-		for c, i in enumerate(self._columns):
+		for i, c in enumerate(self._columns):
 			columns[c['code']] = i
 		self.clear()
-		for row in rows:
+		for i, row in enumerate(rows):
 			item = QtGui.QTreeWidgetItem(self)
-			assetItem.setData(1, Qt.DisplayRole, row['code'])
-			assetItem.setData(2, Qt.DisplayRole, row['created_at'])
-			assetItem.setData(3, Qt.DisplayRole, row['message'])
+			for i in range(len(self._columns)):
+				item.setData(i, Qt.UserRole, row['id'])
 		self.expandToDepth(0)
 
 	def selectionChanged(self, *selection):
@@ -91,75 +93,63 @@ class PublishEventList(xtree.XTreeWidget):
 		import qshot.gui._qt_tests as qt_tests
 		qt_tests.clickXlistWidgetTest(self, visibleOnly)
 
+class ContextMenu(qload.gui.publishevents_panel.ViewContextMenu):
+	def __init__(self, parent):
+		QtGui.QMenu.__init__(self, parent)
+		self.makeAction('Open Snapshot Folder',
+		                None,
+		                icon = None)
+
+	def showEvent(self, e):
+		super(ContextMenu, self).showEvent(e)
+		self.clear()
+		self.add_items()
+
+
+
+class ThumbnailDelegate(QtGui.QItemDelegate):
+	def paint(self, painter, option, index):
+		option.state &= ~QtGui.QStyle.State_HasFocus # Avoid selection border
+		super(ThumbnailDelegate, self).paint(painter, option, index)
+
+		m = index.model()
+		column = index.column()
+		rowId = self.parent().model().data(index, Qt.UserRole)
+		data = self.parent()._rows[rowId]
+
+		# Draw thumbnail
+		if data.get('thumbnail'):
+			pth = data['thumbnail']['thumbnail_path']
+		elif '_thumbnail' in data and data['_thumbnail']:
+			qshot.thumbnail.extract_thumbnail(data, inject=True)
+			pth = data['thumbnail']['thumbnail_path']
+		else:
+			pth = publish_scratch._DEFAULT_THUMBNAIL['thumbnail_path']
+
+		with qshot.qt.PainterSaveRestore(painter):
+			pixmap = QtGui.QPixmap(pth)
+			painter.drawPixmap(option.rect, pixmap)
+
+	def sizeHint(self, option, index):
+		w = self.parent().columnWidth(0)
+		ratio = 320 / w
+		h = 180 / ratio
+		return QtCore.QSize(w, h)
 
 
 import qshot.config.tasks.status as cnf_status
-class QCustomDelegate (QtGui.QItemDelegate):
+class PublishSummaryDelegate (QtGui.QItemDelegate):
 	def __init__(self, parent):
 		assert parent is not None
-		super(QCustomDelegate, self).__init__(parent)
+		super(PublishSummaryDelegate, self).__init__(parent)
 		self.status_icons = dict((x.code, x.icon.QPixmap)
 		                         for x in cnf_status.get_statuses('Asset',''))
 		self.asset_icon = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\icons\shotgun\entities\icon_Asset.png")
 
-	def paint (self, painter, option, index):
-		option.state &= ~QtGui.QStyle.State_HasFocus # Avoid selection border
-		super(QCustomDelegate, self).paint(painter, option, index)
-
-		m = index.model()
-
-		column = index.column()
-		rect = option.rect
-		x,y = rect.x(), rect.y()
-		if column == 0:
-			pass
-			#data = m.data(index, QtCore.Qt.EditRole)
-		elif column == 1:
-			key = index.model().data(index, QtCore.Qt.EditRole)
-			if qshot.qt._PYSIDE:
-				# PySide/PyQt incmpatibility - tuple is cast to list
-				key = tuple(key)
-
-			if key in ('Favorites','Recent','References','Sequences'):
-				#painter.drawText(x+5, y+10, key)
-				return
-			# QLOAD_SHOTS
-			if key in self.parent().lazyAssModelHack:
-				data = self.parent().lazyAssModelHack[key]
-				# Set status icon on each asset representing the status each asset has.
-				# Todo: Maybe support showing task/step specific icons
-				if key[0] == 'Asset':
-					status_icon = None
-					if data['status']:
-						status_icon = self.status_icons.get(data['status'].lower())
-					if not status_icon:
-						status_icon = self.status_icons['wtg']
-
-					painter.drawPixmap(x, y, status_icon)      # asset icon
-					painter.drawText(x+20, y+12, data['code']) # text
-				elif key[0] == 'Shot':
-					painter.drawPixmap(x+12, y, qicons.shotgun.Shot.QPixmap)
-					painter.drawText(x+27, y+10, data['code'])
-				elif key[0] == 'Sequence':
-					painter.drawText(x+23, y+10, data['code'])
-				else:
-					try:
-						pixmap = data['step_icon'].QPixmap
-					except:
-						data['step_icon'].QPixmap
-
-					# paint the step icon
-					painter.drawPixmap(x+16, y, pixmap)
-
-					# paint the step text
-					painter.drawText(x+34, y+10, data['step'])
-
-					# paint the status icon (to the right)
-					offset = 100
-					if data['status_icon']:
-						painter.drawPixmap(x+offset, y, data['status_icon'].QPixmap)
-
-
+	def paint(self, painter, option, index):
+		super(PublishSummaryDelegate, self).paint(painter, option, index)
+		with qshot.qt.PainterSaveRestore(painter):
+			publish_scratch.PAINT_DELEGATAROONI(self, painter, option, index)
 
 
 if __name__=='__main__':
