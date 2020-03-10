@@ -835,15 +835,19 @@ def scan_shot(project,
 ##	      % (shot.code, step, round(time.time()-tm,1)))
 
 	if callable(callback_after):
-		callback_after(shot, db_versions)
+		callback_after(shot, db_versions_new + db_versions_updated)
 
 	if create_thumbnails or refresh_thumbnail:
 		import qshot.thumbnail as thumbnail_party
-		for version in db_versions:
+		for version in db_versions_new + db_versions_updated:
 			LOG.debug('Call create_filmstrip')
-			thumbnail_party.create_filmstrip([version],
-				                             refresh=refresh_thumbnail)
-			sys.stdout.flush()
+			try:
+				thumbnail_party.create_filmstrip([version],
+												 refresh=refresh_thumbnail)
+				sys.stdout.flush()
+			except Exception as err:
+				print(repr(err))
+				# report_+exception here!
 
 	return db_versions_new + db_versions_updated
 

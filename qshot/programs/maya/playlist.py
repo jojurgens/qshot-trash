@@ -15,7 +15,6 @@ import qshot.icons2 as qicons
 
 import qshot.programs.maya.commands as qmc
 reload(qmc)
-import apps.maya.debug.refresh_modules as rfr
 
 import qshot.loggers2 as _loggers
 _logger = _loggers.getLogger('qshot.maya.playlist')

@@ -162,8 +162,7 @@ def project(path, projectdir='', assert_match_envvar=False):
 	if assert_match_envvar:
 		envvar = os.getenv('PROJECTNAME', os.getenv('PROJECT_CODE'))
 		if projectname.lower() != envvar:
-			raise ResolvePathError(ResolvePathError._messages.envvar_projectdir_mismatch
-			                       % (projectname, envvar))
+			print('ERROR: ' + ResolvePathError._messages.envvar_projectdir_mismatch % (projectname, envvar))
 	return projectname
 
 if __name__=='__main__':

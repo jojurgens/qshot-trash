@@ -33,6 +33,7 @@ class CreateThumbnailFilmstrip(object):
 	             entity_type='Version',
 	             fit = '', # MERGE
 	             lazy = False,
+				 ##ext = None,
 	             error_handling = qshot.thumbnail.ERROR_HANDLING,
 				 **swallow
 	             ):
@@ -41,7 +42,7 @@ class CreateThumbnailFilmstrip(object):
 		# more easily while stepping through this
 		self.__dict__ = locals().copy()
 		del self.__dict__['self']
-		
+
 		if swallow:
 			qshot.RAISE_HELL('Deprecated or wrong args to CreateThumbnailFilmstrip')
 
@@ -56,25 +57,25 @@ class CreateThumbnailFilmstrip(object):
 		ent = self.entity = api.resolve_entity(self.entity_type, self.entity)
 		del(entity_type)
 
-		if ext is not None:
-			# why would we pass this? Dont think it's done
-			qshot.RAISE_HELL('ext')
+		##if ext is not None:
+		##	# why would we pass this? Dont think it's done
+		##	qshot.RAISE_HELL('ext')
 
 		# Get path to source footage and file extension
 		self.path, self.ext = \
 		    self._get_source_path(self.entity, path)
-		del path 
+		del path
 
 		self.is_movie = self.ext in ('mov','avi','mpg','mpeg','mv4','mp4')
 
 		# Only create filmstrip for versions
-		self.create_filmstrip = (self.entity_type != qshot.constants.GALLERY 
+		self.create_filmstrip = (self.entity_type != qshot.constants.GALLERY
 								 and not self.is_movie)
 
 		if self.entity_type=='Version':
 			# DragonFrame take hack - hq frames are a lot smaller, so quicker conversion
 			self._dragonframe_hq_hack(ent, self.path) # hack
-			
+
 			# Figure out length of version - this decides how many frames the filmstrip will have
 			self.length = self.length or ent.length
 			if not self.length:
@@ -91,7 +92,7 @@ class CreateThumbnailFilmstrip(object):
 					return
 
 
-			# If self.rotate is None, use same value as has previosly been set on the Version (if any). 
+			# If self.rotate is None, use same value as has previosly been set on the Version (if any).
 			# Rotate is a SM only thing, since they often shoot with the camera upside down
 			self.rotate = ent.rotate if self.rotate is None else self.rotate
 		elif self.is_movie:
@@ -134,17 +135,17 @@ class CreateThumbnailFilmstrip(object):
 		self.targetdir = thumbpaths['path'].parent
 		self.path_thumbnail = thumbpaths['path'].replace('_%i.{0}', '_thumbnail_%i.jpg')
 		self.path_filmstrip = thumbpaths['path'].replace('_%i.{0}', '_filmstrip_%i.jpg')
-	
-		# Get 
-		# gapsize - space between frames used for filmstrip. Don't think we need this, 
+
+		# Get
+		# gapsize - space between frames used for filmstrip. Don't think we need this,
 		#           but it's always been stored on thubnail entries in db, so...
 		# frames - full path to frames to use for filmstrip
 		# framenums - just the framebnumbers. Stored with filmstrip data - not sure we need it
-		
+
 		gapsize, self.frames, framenums \
 			= self._get_frames_framenums(self.create_filmstrip, self.length,
 										 ent, self.ext, self.path)
-		
+
 		#if len(self.frames) < 2:
 		#	# Too short, man
 		#	self.create_filmstrip = False
@@ -155,7 +156,6 @@ class CreateThumbnailFilmstrip(object):
 			return
 
 		else:
-			self.gapsize, self.frames, self.framenums = x
 			self.entry = ent.thumbnail.copy()
 			self.entry.update({'source': self.path,
 				               'ext': self.ext})
@@ -658,7 +658,7 @@ create = create_version_thumbnails
 
 
 if __name__=='__main__':
-	import datetime	
+	import datetime
 	_version = {
 		'ID': {'code': u'q000.8_s001.0-animatic03-v001',
 			   'id': 149218L,
@@ -737,4 +737,3 @@ if __name__=='__main__':
 		'rotate': None
 		}
 	CreateThumbnailFilmstrip(**_args)
-		

@@ -5,6 +5,7 @@ import platform
 import warnings
 import qshot
 import json
+import logging
 
 try:
 	from yaml import safe_dump, safe_load

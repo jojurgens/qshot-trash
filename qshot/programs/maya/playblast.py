@@ -24,12 +24,13 @@ if 'maya' in sys.executable.lower():
 	import pymel.all as p
 	import maya.cmds as m
 	import qshot.programs.maya.scene.sceneState as sceneState
-	import apps.maya.scene.reference as reference
+##	import apps.maya.scene.reference as reference
 else:
 	import qshot.programs.maya._fake_pymel.pymel.all as p
 	import qshot.programs.maya._fake_pymel.maya.cmds as m
 
 from qshot.lib.qpath import Path
+
 
 import qscripts
 import qshot
@@ -375,7 +376,6 @@ class PlayBlast(object):
 		# Fix this: with qscripts.CatchErrorContext(dialog=True):
 		if qshot.USERNAME == 'jo':
 			import qshot.entities.version.scan_folders4 as scan_folders4
-			reload(scan_folders4)
 			scan_folders4.scan_shot(projectname, shotName, self.step,
 		                            refresh_thumbnail=self.config['updateThumbnails'])
 		else:
@@ -607,8 +607,8 @@ def blastSetup(panel=None,
 	filmFit = 'knerten' not in p.sceneName() and 'reven' not in p.sceneName()
 	sceneState.turnOffCameraDisplay(setFilmFit=filmFit)
 
-	if loadReferences:
-		reference.loadAllReferences(filePrompt=False)
+##	if loadReferences:
+##		reference.loadAllReferences(filePrompt=False)
 
 	p.mel.eval('doSwitchPanes(1, {"single", "%s"})' % panel)
 
