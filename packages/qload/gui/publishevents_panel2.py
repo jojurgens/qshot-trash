@@ -29,7 +29,7 @@ class PublishEventList(xtree.XTreeWidget):
 		except AttributeError:
 			print(str(self.header()) + ' - setResizeMode')
 
-		self.setColumnWidth(0, 30)
+		self.setColumnWidth(0, 75)
 		self.setMouseTracking(True)
 		self._hoverHack = True
 		self.setHoverMode(xtree.XTreeWidget.HoverMode.HoverRows)
@@ -58,6 +58,8 @@ class PublishEventList(xtree.XTreeWidget):
 		for i, c in enumerate(self._columns):
 			columns[c['code']] = i
 		self.clear()
+		rows = sorted(rows, key=lambda x: x['created_at'])
+
 		for i, row in enumerate(rows):
 			item = QtGui.QTreeWidgetItem(self)
 			for i in range(len(self._columns)):

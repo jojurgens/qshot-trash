@@ -13,12 +13,13 @@ from qload.gui import grouped_view
 class GroupedViewWidget(QtGui.QWidget):
 	def __init__(self, parent):
 		super(GroupedViewWidget, self).__init__(parent)
+		self._firstShown = False
 		self.mainLayout = QtGui.QVBoxLayout(self)
 		self.setLayout(self.mainLayout)
 
 		self.splitter = stateful.StatefulSplitter(self, 'mainSplitter',
 		                                          stretchFactor = [(0,1),(1,0)],
-		                                          initialSize = (None, 500),
+		                                          initialSize = (None, 10),
 		                                          collapse = True)
 
 		#toolBar
@@ -38,6 +39,12 @@ class GroupedViewWidget(QtGui.QWidget):
 		import publishevents_panel2
 		self.publishEvents = publishevents_panel2.PublishEventList(-1)
 		self.splitter.addWidget(self.publishEvents)
+
+	def showEvent(self, event):
+		super(GroupedViewWidget, self).showEvent(event)
+		if not self._firstShown:
+			self.splitter.setSizes([self.width(), 0])
+			self._firstShown = True
 
 
 class MainWidget(QtGui.QTabWidget):

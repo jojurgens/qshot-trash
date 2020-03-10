@@ -1,6 +1,6 @@
 # c:\qvisten_pipeline\gigapipe\shotgun\tk-multi-workfiles2\python\tk_multi_workfiles\file_list\file_list_form.py
 import sys
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, QtCore, Qt, PainterSaveRestore
 
 import qshot.thumbnail
 import qload.projectfile.projectfile_scratch as projectfile_scratch
@@ -55,7 +55,7 @@ class GroupedViewModel(QtGui.QStandardItemModel):
 class GroupedListView(tk_view.GroupedListView):
     signal_command = QtCore.Signal(str, object)
     itemsSelected = QtCore.Signal(list)
-    itemDoubleClicked = QtCore.Signal(list)
+    itemDoubleClicked = QtCore.Signal(object)
 
     def __init__(self, parent):
         super(GroupedListView, self).__init__(parent)
@@ -193,7 +193,6 @@ class GroupedListViewItemDelegate(tk_view.GroupedListViewItemDelegate):
 
     def paint(self, painter, option, index):
         r = option.rect
-        painter.save()
 
         leftOffset = self._leftOffset
         rightOffset = self._rightOffset
@@ -215,23 +214,26 @@ class GroupedListViewItemDelegate(tk_view.GroupedListViewItemDelegate):
 
         selected = (index.row(), index.column()) in self.parent()._selectedIndexes#slectedIndex == (index.row(), index.column())
         hover = self.parent().hoverIndex == (index.row(), index.column())
-        if selected:
-            borderPen = QtGui.QPen(QtGui.QColor('yellow').toRgb())
-            c = 50
-            painter.fillRect(borderRect, QtGui.QColor(c,c,c))
-        elif hover:
-            borderPen = QtGui.QPen(QtGui.QColor('lightblue').toRgb())
-            c = 45
-            painter.fillRect(borderRect, QtGui.QColor(c,c,c))
-        else:
-            borderPen = QtGui.QPen(QtGui.QColor(88, 88, 88).toRgb())
-            c = 40
-            painter.fillRect(borderRect, QtGui.QColor(c,c,c))
 
-        borderPen.setWidthF(0.3)
-        painter.setPen(borderPen)
-        painter.setRenderHints(QtGui.QPainter.Antialiasing, True)
-        painter.drawRoundedRect(borderRect, 5.0, 5.0)
+
+        with PainterSaveRestore(painter):
+            if selected:
+                borderPen = QtGui.QPen(QtGui.QColor('yellow').toRgb())
+                c = 50
+                painter.fillRect(borderRect, QtGui.QColor(c,c,c))
+            elif hover:
+                borderPen = QtGui.QPen(QtGui.QColor('lightblue').toRgb())
+                c = 45
+                painter.fillRect(borderRect, QtGui.QColor(c,c,c))
+            else:
+                borderPen = QtGui.QPen(QtGui.QColor(88, 88, 88).toRgb())
+                c = 40
+                painter.fillRect(borderRect, QtGui.QColor(c,c,c))
+
+            borderPen.setWidthF(0.3)
+            painter.setPen(borderPen)
+            painter.setRenderHints(QtGui.QPainter.Antialiasing, True)
+            painter.drawRoundedRect(borderRect, 5.0, 5.0)
 
         # Get data
         text = self.parent().model().data(index, Qt.DisplayRole)
@@ -244,7 +246,8 @@ class GroupedListViewItemDelegate(tk_view.GroupedListViewItemDelegate):
         if data.get('thumbnail'):
             pth = data['thumbnail']['thumbnail_path']
             pixmap = QtGui.QPixmap(pth)
-            painter.drawPixmap(thumbRect, pixmap)
+            with PainterSaveRestore(painter):
+                painter.drawPixmap(thumbRect, pixmap)
 
         # Darw html
         doc = QtGui.QTextDocument(self)
@@ -252,7 +255,6 @@ class GroupedListViewItemDelegate(tk_view.GroupedListViewItemDelegate):
         doc.setHtml(html)
 
         ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
-        painter.save()
 
         textAreaWidth = r.width() -  (margin*3) - thumbWidth - 10
         textRect = QtCore.QRect(leftOffset + r.x() + thumbWidth + (margin*2),
@@ -261,13 +263,13 @@ class GroupedListViewItemDelegate(tk_view.GroupedListViewItemDelegate):
                                 r.height()-margin*2)
 
         leftPoint = QtCore.QPoint(textRect.x(),  textRect.y()+5)
-        painter.translate(leftPoint)#, option.rect.top());
 
-        painter.setClipRect(textRect.translated(-textRect.topLeft()))
+        with PainterSaveRestore(painter):
+            painter.translate(leftPoint)#, option.rect.top());
+            painter.setClipRect(textRect.translated(-textRect.topLeft()))
 
-        doc.setTextWidth(textAreaWidth)
-        doc.documentLayout().draw(painter, ctx)
-        painter.restore()
+            doc.setTextWidth(textAreaWidth)
+            doc.documentLayout().draw(painter, ctx)
 
     def sizeHint(self, style_options, model_index):
         #print model_index.column(), model.data(model_index, Qt.DisplayRole), model.parent(model_index).row()
@@ -280,7 +282,7 @@ class GroupedListViewItemDelegate(tk_view.GroupedListViewItemDelegate):
 
 if __name__ == '__main__':
     import sys
-    import _grouped_view_testdata
+    import qload.gui._grouped_view_testdata as testdata
 
     app = QtGui.QApplication(sys.argv)
 
@@ -296,7 +298,7 @@ if __name__ == '__main__':
     w.setModel(model)
     w.show()
     w.resize(800, 500)
-    w.pageLoadFiles(grouped_view_testdata.TESTDATA)
+    w.pageLoadFiles(testdata.TESTDATA)
 
     def itemsSelected(entities):
         print([e['name'] for e in entities])

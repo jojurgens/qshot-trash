@@ -251,6 +251,7 @@ from  qshot.qt import QtGui, QtCore, Qt
 import qshot.thumbnail
 import qshot.qgrid2.formatters
 import qshot.icons2 as qicons
+
 def PAINT_DELEGATAROONI(self, painter, option, index):
 	#return super(QCustomDelegate, self).paint(painter, option, index)
 	option.state &= ~QtGui.QStyle.State_HasFocus # Avoid selection border
@@ -263,11 +264,23 @@ def PAINT_DELEGATAROONI(self, painter, option, index):
 	doc = QtGui.QTextDocument(self)
 	doc.setDefaultFont(option.font)
 
+	message = data['message']
+	if message=='Publish':
+		icon = 'qload/qpublish'
+	elif message.startswith('Publish:'):
+		message = message.replace('Publish:', '')
+		icon = 'qload/qpublish'
+	elif message=='Registered existing file' or message.startswith('Save as of'):
+		icon = 'qload/database_add'
+	else:
+		icon = 'qload/save_grey'
+	#<img src=":/icons/transparent.png">
+
 	html = """
-	<img src=":/filetypes/mb"> <img src=":/icons/transparent.png"> {message}<br>
+	<img src=":/{icon}">  {message}<br>
 	 <font color=#A9A9A9><b>{created_by_str}</b>, {created_at_pretty}</font><br>
 
-	""".format(icon = '<img src="file:///{icon}"',
+	""".format(icon = icon,
 	           message = data['message'],
 	           created_at_pretty = qshot.qgrid2.formatters.prettyDate('created_at', data['created_at']),
 	           created_by_str = data['created_by_str'].capitalize())
