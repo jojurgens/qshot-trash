@@ -8,7 +8,7 @@ else:
 
 import qshot
 import qshot.programs.maya.playblast as plb
-import qshot.programs.maya.maya_gui as wdg
+import qshot.programs.maya.playblast_gui_lib as wdg
 import qshot.programs.maya.commands as qcm
 
 reload(plb)
