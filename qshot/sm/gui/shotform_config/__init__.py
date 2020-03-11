@@ -21,6 +21,8 @@ def getPageConfig(projectname, refresh=False):
 		import qshot.sm.gui.shotform_config .shotform_cnf_knutsen2 as pageConfig
 	elif projectname=='reven':
 		import qshot.sm.gui.shotform_config .shotform_cnf_reven as pageConfig
+	elif projectname=='kardemommeby':
+		import qshot.sm.gui.shotform_config .shotform_cnf_kardemommeby as pageConfig
 	else:
 		import qshot.sm.gui.shotform_config.shotform_cnf_hitler as pageConfig
 	if refresh:
