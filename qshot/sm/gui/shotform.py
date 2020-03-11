@@ -82,7 +82,7 @@ class Details(_shotform_base.Details):
 		elif self.projectname in ('knutsen2', 'kutoppen2'):
 			import qshot.sm.gui.ui.shot_form_knutstoppen2_ui as shot_form_ui
 		elif self.projectname == 'kardemommeby':
-			import qshot.sm.gui.ui.shot_form_sabeltann_ui as shot_form_ui
+			import qshot.sm.gui.ui.shot_form_kardemommeby_ui as shot_form_ui
 		elif self.projectname in NEW_SABEL_UI:
 			import qshot.sm.gui.ui.shot_form_sabeltann_ui as shot_form_ui
 		elif self.projectname in 'kutoppen':
