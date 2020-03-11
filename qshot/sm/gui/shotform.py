@@ -95,7 +95,7 @@ class Details(_shotform_base.Details):
 
 		self.gui = shot_form_ui.Ui_Form()
 		self.gui.setupUi(self)
-		if self.projectname in NEW_SABEL_UI and not MOMME:
+		if self.projectname in NEW_SABEL_UI:# and not MOMME:
 			self.gui.TOP_SHITBANG.hide()
 			self.gui.f_location.hide()
 			self.gui.f_sm_set.hide()

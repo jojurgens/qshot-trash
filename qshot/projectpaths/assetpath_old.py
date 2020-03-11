@@ -27,7 +27,7 @@ projectdir
 					  asset_publish
 """
 
-def projectdir(project=None, project_type, **swallow):
+def projectdir(project=None, project_type=None, **swallow):
 	projectname, root_dir, project_type = \
 		_resolve_project_arguments(project, project_type)
 
