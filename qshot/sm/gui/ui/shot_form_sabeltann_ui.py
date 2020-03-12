@@ -19,7 +19,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(1020, 796)
+		Form.resize(1296, 1100)
 		Form.setStyleSheet(_fromUtf8(""))
 
 		self.horizontalLayout_8 = QtGui.QHBoxLayout(Form)
@@ -108,7 +108,7 @@ class Ui_Form(object):
 		self.TOP_SHITBANG.setObjectName(_fromUtf8("TOP_SHITBANG"))
 
 		self.filmStripAndWebView_scrollAreaWidgetContents = QtGui.QWidget()
-		self.filmStripAndWebView_scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 298, 90))
+		self.filmStripAndWebView_scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 491, 127))
 		self.filmStripAndWebView_scrollAreaWidgetContents.setStyleSheet(_fromUtf8(""))
 		self.filmStripAndWebView_scrollAreaWidgetContents.setObjectName(_fromUtf8("filmStripAndWebView_scrollAreaWidgetContents"))
 
@@ -563,7 +563,7 @@ class Ui_Form(object):
 		self.left_scrollArea.setObjectName(_fromUtf8("left_scrollArea"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 691, 707))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 774, 1011))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_12 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -575,12 +575,15 @@ class Ui_Form(object):
 		self.widget.setStyleSheet(_fromUtf8(""))
 		self.widget.setObjectName(_fromUtf8("widget"))
 
-		self.verticalLayout_26 = QtGui.QVBoxLayout(self.widget)
-		self.verticalLayout_26.setContentsMargins(0, 0, 8, 0)
-		self.verticalLayout_26.setSpacing(6)
-		self.verticalLayout_26.setObjectName(_fromUtf8("verticalLayout_26"))
+		self.verticalLayout_4 = QtGui.QVBoxLayout(self.widget)
+		self.verticalLayout_4.setMargin(0)
+		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
 
-		self.frame_1_layers_anim_notes = QtGui.QFrame(self.widget)
+		self.splitter = QtGui.QSplitter(self.widget)
+		self.splitter.setOrientation(QtCore.Qt.Vertical)
+		self.splitter.setObjectName(_fromUtf8("splitter"))
+
+		self.frame_1_layers_anim_notes = QtGui.QFrame(self.splitter)
 		self.frame_1_layers_anim_notes.setMinimumSize(QtCore.QSize(0, 200))
 		self.frame_1_layers_anim_notes.setMaximumSize(QtCore.QSize(16777215, 300))
 		self.frame_1_layers_anim_notes.setStyleSheet(_fromUtf8(""))
@@ -697,9 +700,8 @@ class Ui_Form(object):
 		self.verticalLayout_11.addWidget(self.f_sm_anim)
 		self.verticalLayout_14.addWidget(self.box_animation)
 		self.horizontalLayout_6.addLayout(self.verticalLayout_14)
-		self.verticalLayout_26.addWidget(self.frame_1_layers_anim_notes)
 
-		self.frame_2_set_prop_camera_puppet_vfx = QtGui.QFrame(self.widget)
+		self.frame_2_set_prop_camera_puppet_vfx = QtGui.QFrame(self.splitter)
 		self.frame_2_set_prop_camera_puppet_vfx.setMinimumSize(QtCore.QSize(0, 201))
 		self.frame_2_set_prop_camera_puppet_vfx.setStyleSheet(_fromUtf8(""))
 		self.frame_2_set_prop_camera_puppet_vfx.setFrameShape(QtGui.QFrame.NoFrame)
@@ -1106,7 +1108,7 @@ class Ui_Form(object):
 		self.verticalLayout_6.addLayout(self.horizontalLayout_3)
 		self.horizontalLayout_7.addWidget(self.box_sets_props)
 		self.verticalLayout.addLayout(self.horizontalLayout_7)
-		self.verticalLayout_26.addWidget(self.frame_2_set_prop_camera_puppet_vfx)
+		self.verticalLayout_4.addWidget(self.splitter)
 		self.verticalLayout_12.addWidget(self.widget)
 		self.left_scrollArea.setWidget(self.scrollAreaWidgetContents)
 		self.verticalLayout_24.addWidget(self.left_scrollArea)

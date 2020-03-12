@@ -130,7 +130,9 @@ class LoadManager(object):
 
 		if self.page.rightPane:
 			self._logload.nag('call load on rightPane')
-			self.page.rightPane.loadVisibleTabs(rows)
+			# page should be passed from loader, or sub panels may not load correctly
+			# when showing Details subpage
+			self.page.rightPane.loadVisibleTabs(rows, passPageWholeWay=self.page)
 
 	def loadNotes(self, sourcedata):
 		# TODO: Better testing of whether it's visible (not working w subtabs)

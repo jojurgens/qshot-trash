@@ -1,7 +1,11 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime
 
+<<<<<<< HEAD
 __version__ = '3.0-beta53m2'
+=======
+__version__ = '3.0-beta54e'
+>>>>>>> fix/qshot3_deploy
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
 
