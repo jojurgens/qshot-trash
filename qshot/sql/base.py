@@ -59,6 +59,7 @@ class Base(object):
 	_log = loggers.getLogger('qshot.api.sql.model')
 	_SESSION = []
 	EXCEPTION_CALLBACK = None
+	_force_project = None # maya backwards compatibility hack
 
 	# The default columns - code, created_by, retired, etc shouldnt really be on
 	# this class - as we have some tables, such as Renderjob, that don't need

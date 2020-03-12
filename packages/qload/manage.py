@@ -89,7 +89,7 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 	# Show it
 	if show:
 		gui.show()
-	gui.resize(1120, 650)
+	gui.resize(1180, 650)
 
 	# Due to a generally depressing level of laziness among the QLoad
 	# programmers (me), we need to set the project *first* when initing the
