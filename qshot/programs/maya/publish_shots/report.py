@@ -1,4 +1,4 @@
-from qshot import Path
+from qshot import Path, __version__
 import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt, QtWebKit
 
@@ -8,7 +8,7 @@ class MayaMessage(QtGui.QDialog):
 		super(MayaMessage, self).__init__(parent)
 		self._publisher = publisher
 
-		self.setWindowTitle('Qshot Naggy Nanny')
+		self.setWindowTitle('Publish Shots %s' % __version__)
 		self.setWindowIcon(qicons.qshot_logo.QIcon)
 
 		self.verticalLayout = QtGui.QVBoxLayout(self)

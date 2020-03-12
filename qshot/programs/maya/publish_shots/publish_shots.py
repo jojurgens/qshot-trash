@@ -24,11 +24,11 @@ if MAYA:
 	import pymel.all as p
 	import qshot.programs.maya.commands as commands
 	DEBUG = {}
-else:
-	import _publish_shots_mock as mock
-	p = mock._MockPyMel()
-	commands = mock
-	DEBUG = mock.DEBUG
+##else:
+##	import _publish_shots_mock as mock
+##	p = mock._MockPyMel()
+##	commands = mock
+##	DEBUG = mock.DEBUG
 
 import qshot
 from qshot import Path, sdict, odict
@@ -47,10 +47,29 @@ class PublishShotsError(Exception):
 
 class MayaShotList(object):
 	"""
-	Saves shot data from Maya to a cache file. This file can then be submitted to
-	the database by ``ShotPublisher()``. We do it this way, rather than
-	submitting directly from Maya to the database, in case MySQLdb doesnt work
-	inside Maya (which 	may not be a problem, but it used to back in the day).
+	Extracts info about all shots in current Maya scene.
+    Guesses seq based on filename, and shot names using the shotName attribute on cut nodes. ::
+
+    {'sceneName': u'q666.1',
+     'scenePath': Path(u'N:/knutsen2/footage/q666.0/anim/q666.1_anim.ma'),
+     'seqName': u'q666.1',
+     'shots': [_CUT(**{'aspect_ratio': 2.386951332714494,
+                       'audio': u'N:/knutsen2/footage/q058.0/audio/q058.0_s001.0_v001.wav',
+                       'audio_offset': -1,
+                       'camera': 's001_0_cam',
+                       'code': u'q666.1_s001.0',
+                       'cut_in': 1001.0,
+                       'cut_out': 1012.0,
+                       'edit_in': 0.0,
+                       'edit_out': 11.0,
+                       'height': 778,
+                       'published': '2020-03-12 12.10.36',
+                       'qshotVersion': '3.0-beta55-dev3',
+                       'ratio': 2.386951332714494,
+                       'sceneName': u'q666.1',
+                       'shotName': u'q666.1_s001.0'},
+                ...]
+            }
 	"""
 	_log = logging.getLogger(__name__+'.MayaShotList')
 
@@ -66,7 +85,7 @@ class MayaShotList(object):
 
 		if not p.sceneName():
 			raise Exception('Current file must be saved first')
-
+		# Figure out seq and scene from filename. Note that we *only* look at the filename, so a seq in a incorrect folder will still be registered. FIXME: Check seqnames in shotnames vs
 		self.scenePath = scenePath or Path(p.sceneName())
 		self.sceneName = sceneName or resolve_path.scene(self.scenePath)
 		self.seqName = seqName or self.sceneName.split('_')[0]
@@ -87,13 +106,13 @@ class MayaShotList(object):
 		# TODO 2015-08-13: DONT use deleted shots from cache!
 		self._log.debug('MayaShotList.getShots()')
 
-		# get shots in current maya scene
+		# Get shots in current maya scene - list of dicts with all attr values on all shotNodes
 		shots_in_scene = commands.getAllShotData(skipMuted=True)
 		shotNames = [s['shotName'] for s in shots_in_scene]
 
-		shots_in_scene = sdict(dict([(s['shotName'],s) for s in shots_in_scene]))
+		shots_in_scene = sdict(dict([(s['shotName'], s) for s in shots_in_scene]))
 
-		# add more data, stringify PyMel entries
+		# Add more data, stringify PyMel entries
 		for s in shots_in_scene.values():
 			self.update_shot(s)
 
@@ -176,7 +195,8 @@ class _Cut(sdict):
 class _PlaceHolder(sdict):
 	def __repr__(self):
 		if self.entity_type=='Shot':
-			return "_PlaceHolder('Shot', '%s', %s, %s)" % (self.code, self.cut_in, self.cut_out)
+			d = self.__dict__
+			return "_PlaceHolder('Shot', '%s', %s, %s)" % (self.code, d.get('cut_in'), d.get('cut_out'))
 		else:
 			return "_PlaceHolder('%s', '%s')" % (self.entity_type, self.code)
 
@@ -317,6 +337,7 @@ class ShotPublisher(object):
 		for mayashot, dbshot in self.shots.values():
 			if isinstance(dbshot, _PlaceHolder):
 				#self.messages[dbshot.code] = ['Create shot']
+				print(dbshot)
 				dbshot.update(dict((k, mayashot[k]) for k in attrs))
 				self.create_new = True
 			else:
@@ -384,6 +405,8 @@ class ShotPublisher(object):
 
 		for shotname, (mayashot, dbshot) in self.shots.items():
 			if isinstance(dbshot, _PlaceHolder):
+				# Any shots found in scene with no match in Qshot, have been added as a _PlaceHolder instance
+				# Turn these into real shots
 				new_shot = Shot(shotname)
 				if not self._mock:
 					new_shot.add_to_session()

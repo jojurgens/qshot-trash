@@ -11,6 +11,13 @@ else:
 	commands = mock
 	DEBUG = mock.DEBUG
 
+def validate_seq_location(scenepath):
+	"""NOT IMPLEMENTED: Assert that the sequence is in the correct folder"""
+	pass
+
+def valdidate_seq_shotnames(seqname, shotnames):
+	"""NOT IMPLEMENTED: Assert that the sequence part of each shot name matches given ``seqname``"""
+	pass
 
 def validate_unique_shotnames(shotNames):
 	"""

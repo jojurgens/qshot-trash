@@ -88,6 +88,7 @@ class NodeList(UserList):
 
 
 def getAllShotData(skipMuted=False):
+	'''Returns list of dicts with all attr values on all shotNodes'''
 	DEBUG('  getAllShotData')
 	shots = p.sequenceManager(listShots=True)
 	if not shots:

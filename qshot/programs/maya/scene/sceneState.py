@@ -241,6 +241,9 @@ class SceneState(object):
 	def getCameraDisplay(self):
 		self.cameraSettings = {}
 		for cam in getShotCameras():
+			if cam is None:
+				raise Exception('ERROR: Some shots have no camera assigned')
+
 			camSettings = self.cameraSettings[cam.name()] = {}
 			for attr in self.cameraAttrs:
 				camSettings[attr] = p.getAttr('%s.%s' % (cam, attr))

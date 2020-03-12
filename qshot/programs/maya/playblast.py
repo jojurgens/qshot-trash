@@ -373,17 +373,11 @@ class PlayBlast(object):
 		print '-'*80
 		print 'UPDATE QSHOT VERSION'
 
-		# Fix this: with qscripts.CatchErrorContext(dialog=True):
 		if qshot.USERNAME == 'jo':
 			import qshot.entities.version.scan_folders4 as scan_folders4
 			scan_folders4.scan_shot(projectname, shotName, self.step,
 		                            refresh_thumbnail=self.config['updateThumbnails'])
-		else:
-			# Rollbar is broken inside Maya
-			#with qscripts.CatchErrorContext(dialog=False):
-			#	import qshot.entities.version.scan_folders4 as scan_folders4
-			#	scan_folders4.scan_shot(projectname, shotName, self.step,
-			#		                    refresh_thumbnail=self.config['updateThumbnails'])
+		else:	
 			try:
 				import qshot.entities.version.scan_folders4 as scan_folders4
 				scan_folders4.scan_shot(projectname, shotName, self.step,
