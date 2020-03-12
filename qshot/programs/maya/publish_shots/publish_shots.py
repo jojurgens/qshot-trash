@@ -24,11 +24,11 @@ if MAYA:
 	import pymel.all as p
 	import qshot.programs.maya.commands as commands
 	DEBUG = {}
-##else:
-##	import _publish_shots_mock as mock
-##	p = mock._MockPyMel()
-##	commands = mock
-##	DEBUG = mock.DEBUG
+else:
+	import _publish_shots_mock as mock
+	p = mock._MockPyMel()
+	commands = mock
+	DEBUG = mock.DEBUG
 
 import qshot
 from qshot import Path, sdict, odict
@@ -85,7 +85,8 @@ class MayaShotList(object):
 
 		if not p.sceneName():
 			raise Exception('Current file must be saved first')
-		# Figure out seq and scene from filename. Note that we *only* look at the filename, so a seq in a incorrect folder will still be registered. FIXME: Check seqnames in shotnames vs
+		# Figure out seq and scene from filename. Note that we *only* look at the filename,
+		# so a seq in a incorrect folder will still be registered.
 		self.scenePath = scenePath or Path(p.sceneName())
 		self.sceneName = sceneName or resolve_path.scene(self.scenePath)
 		self.seqName = seqName or self.sceneName.split('_')[0]
@@ -124,14 +125,14 @@ class MayaShotList(object):
 		#self._log.debug('update_shot '+s['shotName'])
 		for k in ('clip', 'currentCamera', 'message', 'shotNode'):
 			s[k] = str(s[k])
-		# should include shotNode
-		#shotNode = p.PyNode(s['shotNode'])
-		#cam = p.PyNode(shotNode.getCurrentCamera())
+		## should include shotNode
+		##shotNode = p.PyNode(s['shotNode'])
+		##cam = p.PyNode(shotNode.getCurrentCamera())
 
 		s['sceneName'] = resolve_path.scene(p.sceneName())
 		s['scenePath'] = p.sceneName() # fix that
-		#s['scene_path'] = self.sceneName
-		#s['aspectRatio'] = cam.horizontalFilmAperture.get()
+		##s['scene_path'] = self.sceneName
+		##s['aspectRatio'] = cam.horizontalFilmAperture.get()
 		s['published']     = dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S')
 		s['qshotVersion'] = qshot.__detailed_version__
 
@@ -210,6 +211,7 @@ class QshotShotList(object):
 		    'scene': None,
 		    'shots': []
 		}
+		m.Project.commit() # important!
 		self.project  = self._get_db_project(project)
 		self.sequence = self._get_db_sequence(self.project, sequence)
 		self.scene   = self._get_db_scenes(self.project, self.sequence, mayashots)
@@ -224,7 +226,7 @@ class QshotShotList(object):
 		else:
 			query = table.query_include_retired(precommit=False, **kwargs).filter(*filters)
 		result = query.all()
-		return result
+		return result # import qshot.sql.helpers as sqh; sqh.print_query(query)
 
 	def _get_db_project(self, project):
 		LOG.info(project)
@@ -282,8 +284,13 @@ class QshotShotList(object):
 		found = []
 		for cut in mayashots:
 			shotname = cut.code
+			# See if shot exists in db already
 			dbshot = db_shots.get(shotname)
 			if not dbshot:
+				# It didn't - create a placeholder, which will be turned into an actual
+				# Shot record a bit later. We do it like this so that we can preview
+				# changes without dirtying the session with shot objects that the user
+				# chooses to *not* commit
 				self.missing['shots'].append(shotname)
 				dbshot = _PlaceHolder(entity_type='Shot', code=shotname)
 			else:
@@ -291,7 +298,8 @@ class QshotShotList(object):
 			shots[shotname] = (cut, dbshot)
 		print('    Found shots:   %s' % ','.join(found))
 
-		# Look for dbshots registered to current dbscene that can NOT be found among cuts in maya scene
+		# Look for dbshots registered to current dbscene that can NOT be found 
+		# among cuts in Maya scene. We'll show a gui warning to the user about these
 		shots_misssing = []
 		if not isinstance(self.scene, _PlaceHolder):
 			for s in self.scene.shots:
@@ -336,14 +344,16 @@ class ShotPublisher(object):
 		attrs = ('cut_in', 'cut_out', 'edit_in', 'edit_out') #, 'aspect_ratio', 'published')
 		for mayashot, dbshot in self.shots.values():
 			if isinstance(dbshot, _PlaceHolder):
-				#self.messages[dbshot.code] = ['Create shot']
-				print(dbshot)
-				dbshot.update(dict((k, mayashot[k]) for k in attrs))
+				# Add the usual values - cut in/out etc to the placeholder
+				##print(dbshot)
+				##dbshot.update(dict((k, mayashot[k]) for k in attrs))
 				self.create_new = True
+				for attr in ('cut_in', 'cut_out', 'edit_in', 'edit_out', 'audio', 'audio_offset'):
+					dbshot[attr] = getattr(mayashot, attr)
 			else:
 				for attr in attrs:
-					old_value, new_value = getattr(dbshot, attr), int(getattr(mayashot, attr))
-					if getattr(dbshot, attr) != getattr(mayashot, attr):
+					old_value, new_value = getattr(dbshot, attr, None), int(getattr(mayashot, attr))
+					if old_value != new_value:
 						self._add_change_entry('change', mayashot, dbshot,
 						                       attr, old_value, new_value)
 
@@ -413,6 +423,9 @@ class ShotPublisher(object):
 					new_shot.project  = self.project
 					new_shot.sequence = self.sequence
 					new_shot.scene    = self.scene
+
+				for attr in ('cut_in', 'cut_out', 'edit_in', 'edit_out'):#:, 'audio', 'audio_offset'):
+					new_shot[attr] = getattr(mayashot, attr)
 				self.shots[shotname]  = (mayashot, new_shot)
 
 		for shotchanges in self.changes.values():
@@ -457,16 +470,7 @@ def resolve_projectname(path, error_handling='strict'):
 
 def mayaPublish(mock=False, commit=True):
 	"""
-	Helper function that handles the whole publishing process.
-
-	It first calls ``MayaShotList()``, which saves shot data from Maya to a cache
-	file.
-
-	The shotlist is then submitted to the database by ``ShotPublisher()``.
-	We call this directly from here, but if the MySql connection fails (sometimes
-	MySQLdb isn't working, or the SqlAlchemy session is locked), we try again by
-	calling this file command line.
-	"""
+	Helper function that handles the whole publishing process."""
 	LOG.info('MayaShotList')
 	import qshot.programs.maya.publish_shots.report as report
 	reload(report)

@@ -842,8 +842,14 @@ def scan_shot(project,
 		for version in db_versions_new + db_versions_updated:
 			LOG.debug('Call create_filmstrip')
 			try:
-				thumbnail_party.create_filmstrip([version],
-												 refresh=refresh_thumbnail)
+				# Damnit - some bug with having function in thumbnail/__init__.py
+				# with same name as module (create_filmstrip)
+				thumbnail_party.create_filmstrip2([version],
+												  refresh=refresh_thumbnail)
+			except:
+				try:
+					thumbnail_party.create_filmstrip.create([version],
+													  refresh=refresh_thumbnail)
 				sys.stdout.flush()
 			except Exception as err:
 				print(repr(err))
