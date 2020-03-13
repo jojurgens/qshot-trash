@@ -73,3 +73,6 @@ def snapshot_resolve_entities(entity_type, *args, **kwargs):
 	LOG.debug('snapshot_resolve_entities: %s' % entity_type)
 	result = api.resolve(entity_type, *args, **kwargs)
 	return result
+
+def execute_query(*args, **kwargs):
+	api.execute_query(*args, **kwargs)
