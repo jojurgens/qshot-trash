@@ -737,7 +737,7 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 		tm = time.time()
 		log('Create thumbnail')
 		for version in db_versions:
-			thumbnail_party.create_filmstrip(version,
+			thumbnail_party.create_filmstrip2(version,
 			                                 refresh = True,
 			                                 rotate = rotate)
 

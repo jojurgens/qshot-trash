@@ -72,7 +72,7 @@ def main(projects, steps=None, shotnames=None,
 				        scan.scan_shot(None, shot, step, metadata=metadata))
 	if do_thumbnails:
 		if found_versions:
-			thumbnail_party.create_filmstrip(found_versions, refresh=REFRESH_THUMBNAIL)
+			thumbnail_party.create_filmstrip2(found_versions, refresh=REFRESH_THUMBNAIL)
 
 	print('.'*100)
 	LOG.important('FINISHED SCANNING IN %i SECONDS' % (time.time()-tm))

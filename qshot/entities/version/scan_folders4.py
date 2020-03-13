@@ -847,13 +847,9 @@ def scan_shot(project,
 				thumbnail_party.create_filmstrip2([version],
 												  refresh=refresh_thumbnail)
 			except:
-				try:
-					thumbnail_party.create_filmstrip.create([version],
-													  refresh=refresh_thumbnail)
-				sys.stdout.flush()
-			except Exception as err:
 				print(repr(err))
 				# report_+exception here!
+			sys.stdout.flush()
 
 	return db_versions_new + db_versions_updated
 

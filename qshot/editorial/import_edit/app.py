@@ -735,14 +735,14 @@ class ImportEdl(object):
 			shots = self.importer.shots.values()
 
 		tm_total = time.time()
-		from qshot.thumbnail import create_filmstrip
+		from qshot.thumbnail import create_filmstrip2
 		for i, s in enumerate(shots): # new shots, changed shots?
 			for v in s.versions:
 				if not v._thumbnail:# or overwrite:
 					tm = time.time()
 					if not self.dry_run:
 						# DO IT!
-						result = create_filmstrip(v, refresh=overwrite, print_=False)
+						result = create_filmstrip2(v, refresh=overwrite, print_=False)
 
 					msg = ('Created %s thumbnails in %s sec (%i of %i)'
                            % (s.code, round(time.time()-tm, 1), i+1, len(shots)))

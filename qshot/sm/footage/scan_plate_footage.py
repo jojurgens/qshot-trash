@@ -592,7 +592,7 @@ def _create_thumbnail(project, TAKE, db_versions, refresh,
 	if not has_thumbnails or refresh:# or TAKE.length_real > 1:
 		tm = time.time()
 		log('Create thumbnail')
-		shitamaboob = thumbnail_party.create_filmstrip(db_versions,
+		shitamaboob = thumbnail_party.create_filmstrip2(db_versions,
 		                                               rotate=rotate,
 		                                               refresh=refresh)
 		log('Created thumbnails in %s seconds' % round(time.time()-tm, 3))

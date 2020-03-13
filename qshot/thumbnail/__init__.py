@@ -121,7 +121,7 @@ def clear_filmstrips(*args, **kwargs):
 	import modify_thumbnail
 	return modify_thumbnail.clear_filmstrips(*args, **kwargs)
 
-def create_filmstrip(*args, **kwargs):
+def create_filmstrip2(*args, **kwargs):
 	import create_filmstrip
 	return create_filmstrip.create(*args, **kwargs)
 
