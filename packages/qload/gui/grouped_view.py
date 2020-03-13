@@ -62,6 +62,7 @@ class GroupedListView(tk_view.GroupedListView):
         self._selectedIndexes = []
         self.hoverIndex = None
         self.setMouseTracking(True)
+        self._cache = {}
 
         self.setEditTriggers(QtGui.QAbstractItemView.NoEditTriggers)
         self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
@@ -71,6 +72,7 @@ class GroupedListView(tk_view.GroupedListView):
         self.doubleClicked.connect(self._onDoubleClicked)
 
     def pageLoadFiles(self, entities):
+        self._cache = {}
         model = self.model()
         import weakref
         self._oldModel = weakref.proxy(model)
@@ -239,7 +241,14 @@ class GroupedListViewItemDelegate(tk_view.GroupedListViewItemDelegate):
         text = self.parent().model().data(index, Qt.DisplayRole)
         data = self.parent().model().data(index, Qt.UserRole)
         fileEntry = self.parent()._entities[data['thingamaboob']]
-        displayData, filedata = projectfile_scratch._get_display_data(fileEntry, siblingsHACK=None)
+
+        # Dirt hack - move this upstairs: Caching display data
+        if fileEntry['full_path'] not in self.parent()._cache:
+            displayData, filedata = \
+                projectfile_scratch._get_display_data(fileEntry, siblingsHACK=None)
+            self.parent()._cache[fileEntry['full_path']] = displayData, filedata
+        displayData, filedata = self.parent()._cache[fileEntry['full_path']]
+
         html = projectfile_scratch._html(displayData, filedata, False)
 
         # Draw thumbnail
