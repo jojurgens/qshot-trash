@@ -35,7 +35,7 @@ from qshot import Path, sdict, odict
 import qshot.programs.maya.scene as scene
 import qshot.projectpaths.resolve_path as resolve_path
 from qshot.projectpaths.resolve_path import ResolvePathError
-
+import qshot.sql.helpers as sqh
 import qshot.sql.model as m
 from qshot.sql.model import Project, Sequence, Scene, Shot
 
@@ -211,7 +211,6 @@ class QshotShotList(object):
 		    'scene': None,
 		    'shots': []
 		}
-		m.Project.commit() # important!
 		self.project  = self._get_db_project(project)
 		self.sequence = self._get_db_sequence(self.project, sequence)
 		self.scene   = self._get_db_scenes(self.project, self.sequence, mayashots)
@@ -298,7 +297,7 @@ class QshotShotList(object):
 			shots[shotname] = (cut, dbshot)
 		print('    Found shots:   %s' % ','.join(found))
 
-		# Look for dbshots registered to current dbscene that can NOT be found 
+		# Look for dbshots registered to current dbscene that can NOT be found
 		# among cuts in Maya scene. We'll show a gui warning to the user about these
 		shots_misssing = []
 		if not isinstance(self.scene, _PlaceHolder):
@@ -472,6 +471,7 @@ def mayaPublish(mock=False, commit=True):
 	"""
 	Helper function that handles the whole publishing process."""
 	LOG.info('MayaShotList')
+	sqh.replace_sessions(caller=__name__+'.mayaPublish')
 	import qshot.programs.maya.publish_shots.report as report
 	reload(report)
 

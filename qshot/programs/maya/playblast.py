@@ -43,6 +43,7 @@ except:
 	print 'ERROR: import qshot.programs.maya.playblast_qube'
 import qshot.projectpaths.projectpaths as prp
 import qshot.projectpaths.resolve_path as resolve_path
+import qshot.sql.helpers as sqh
 
 reload(qhud)
 reload(commands)
@@ -83,6 +84,9 @@ class PlayBlast(object):
 	             tail = 0,
 	             **swallow):
 		self.__log.info('INIT PLAYBLAST CLASS')
+
+		sqh.replace_sessions(caller=__name__+'.PlayBlast')
+
 		self.rvpush_tag = str(randint(1000, 9999))
 		self.blasts = []
 		self.TEST = test
@@ -377,7 +381,7 @@ class PlayBlast(object):
 			import qshot.entities.version.scan_folders4 as scan_folders4
 			scan_folders4.scan_shot(projectname, shotName, self.step,
 		                            refresh_thumbnail=self.config['updateThumbnails'])
-		else:	
+		else:
 			try:
 				import qshot.entities.version.scan_folders4 as scan_folders4
 				scan_folders4.scan_shot(projectname, shotName, self.step,
