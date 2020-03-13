@@ -58,7 +58,7 @@ from qload import application
 from qload import actions
 from qload import overrides
 
-LOG = loggers.getLogger('qload.gui')
+LOG = loggers.getLogger(__name__)
 
 _PROJECTNAME = os.getenv('PROJECTNAME', 'knutsen2')
 
@@ -71,9 +71,9 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 		parent = qshot.qt.getWindowParent()
 
 	# First initialize the application
-	appi = application.PublishApp(overrides=overrides.OVERRIDES,
+	appi = application.QloadApp(overrides=overrides.OVERRIDES,
 	                             project=_PROJECTNAME)
-	application.PublishApp._reload_app = reload_app
+	application.QloadApp._reload_app = reload_app
 
 	# Initialize the gui
 	gui = window.PublishedWindow(parent)
@@ -105,14 +105,14 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 def reload_app(current):
 	from qshot.qt import QtCore
 	qshot.lib.refresh.refresh()
-	restarts = application.PublishApp.__restarts__
+	restarts = application.QloadApp.__restarts__
 
-	appi = application.PublishApp(parent_app = current._parent_app,
+	appi = application.QloadApp(parent_app = current._parent_app,
 		                          parent_widget = current._parent_widget,
 		                          projectname = current._default_project,
 	                              registry=current.registry,
 	                              overrides=overrides.OVERRIDES)
-	application.PublishApp.__restarts__ = restarts + 1
+	application.QloadApp.__restarts__ = restarts + 1
 
 	for k in ('registry', 'window', 'project', 'context'):
 		setattr(appi, k, getattr(current, k))

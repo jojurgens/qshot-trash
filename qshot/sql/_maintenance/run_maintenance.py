@@ -52,7 +52,7 @@ def main():
 	APP = maint.MaintenanceApp(projectnames=PROJECTNAME)
 	def replace_sessions():
 		if what==['all']:
-			sqh.replace_sessions(print_=False)
+			sqh.replace_sessions(print_=False, _log_warning=False)
 			qshot.LoggedInUser.set_user('qclean(%s)' % what[0])
 
 	if what!=['all']:

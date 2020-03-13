@@ -12,7 +12,7 @@ def asset_main_files(projectname, assetname, step):
 	ent = api.find_one('Asset', code=assetname,
 		               projectname=projectname)
 
-	APP = application.PublishApp(projectname=projectname)
+	APP = application.QloadApp(projectname=projectname)
 
 	context = APP.set_context(ent, step=step)
 	return [
@@ -26,7 +26,7 @@ def _execute_integrator(operation, projectname, assetname, step='rig'):
 	ent = api.find_one('Asset', code=assetname,
 		               projectname=projectname)
 
-	APP = application.PublishApp(projectname=projectname)
+	APP = application.QloadApp(projectname=projectname)
 	APP._install_commands(qt_parent=qapp)
 
 	context = APP.set_context(ent, step=step)
@@ -50,7 +50,7 @@ def load_sequence_assets(projectname, seqname, preview=False):
 	from qload.lib import is_referenced_in_hostapp
 
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-	APP = application.PublishApp(projectname=projectname)
+	APP = application.QloadApp(projectname=projectname)
 	APP._install_commands(qt_parent=qapp)
 
 	shots = requests.load_sequence_assets(projectname, seqname)

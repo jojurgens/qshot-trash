@@ -30,8 +30,7 @@ def _tooltip(command, text):
 	if qshot.DEV:
 		return '<b>%s</b><br>%s <font color=grey># 83471</font>' % (command, text)
 	return text
-_LOGNAME = 'qload.commands'
-
+_LOGNAME = __name__
 _ACTIONS = {
 
     HOOKS.launch_file:          {'label': 'Launch',
@@ -777,8 +776,8 @@ class LaunchFile(Command):
 import qload.paths as paths
 def enabled_actions(projectfile, context):
 	enabled = ['open_parent']
-	current_selected = lib.is_loaded_in_hostapp(projectfile)
-	current_referenced = lib.is_referenced_in_hostapp(projectfile)
+	current_selected = lib.is_loaded_in_hostapp(projectfile, caller='enabled_actions')
+	current_referenced = lib.is_referenced_in_hostapp(projectfile, caller='gui_display')
 
 	if not projectfile['id'] and projectfile['dev']['exists']:
 		if not c.MAYA or current_selected:

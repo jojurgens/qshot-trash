@@ -9,10 +9,12 @@ from qload import constants as c
 if c.MAYA:
 	import maya.cmds as mc
 
-LOG = logging.getLogger('qload.STUFF')
+LOG = logging.getLogger(__name__)
 
-def is_loaded_in_hostapp(projectfile):
-	LOG.debug('is_loaded_in_hostapp: %s' % projectfile)
+def is_loaded_in_hostapp(projectfile, caller=''):
+	"""Gui display helper - highlight entry if it's actually open in Maya"""
+	if caller!='gui_display':
+		LOG.nag('is_loaded_in_hostapp: %s' % projectfile['code'])
 	if 'maya' in sys.executable.lower():
 		currentScene = Path(mc.file(q=True, sceneName=True))
 	elif __main__.__dict__.get('CURRENT_FILE'):
@@ -29,8 +31,10 @@ def is_loaded_in_hostapp(projectfile):
 	       or filepath_pub.equal(currentScene)
 
 
-def _get_references(to_dict=False):
-	LOG.debug('')
+def _get_references(to_dict=False, caller=''):
+	"""Same as p.listReferences()"""
+	if caller!='gui_display':
+		LOG.nag('')
 	if 'maya' in sys.executable.lower():
 		import pymel.core as pc
 		references = pc.listReferences()
@@ -50,9 +54,11 @@ def _get_references(to_dict=False):
 	return references
 
 
-def is_referenced_in_hostapp(projectfile):
-	LOG.debug('is_referenced_in_hostapp: %s' % projectfile)
-	references = _get_references()
+def is_referenced_in_hostapp(projectfile, caller=''):
+	"""Gui display helper - highlight entry if it's actually references into currently open Maya scene"""
+	if caller!='gui_display':
+		LOG.nag('is_referenced_in_hostapp: %s' % projectfile['code'])
+	references = _get_references(caller=caller)
 	if isinstance(projectfile, basestring):
 		filepath = Path(projectfile)
 		return any([filepath.equal(unicode(ref).split('{')[0]) for ref in references])
@@ -68,7 +74,7 @@ def reference_is_loaded(projectfile):
 	LOG.debug('reference_is_loaded: %s' % projectfile)
 	filepath_dev = Path(projectfile['dev_path']).lower()
 	filepath_pub = Path(projectfile['pub_path']).lower()
-	references =  _get_references(to_dict=True)
+	references =  _get_references(to_dict=True, caller='gui_display')
 
 	# todo: if BOTH ma and mb are loaded, we might get the wrong result
 	if filepath_dev in references:

@@ -78,8 +78,8 @@ class _BaseMenu(object):
 		for entry in open_reference_import:
 			entry[1] = entry[0] in enabled_actions
 
-		if lib.is_referenced_in_hostapp(data):
-			if lib.reference_is_loaded(data):
+		if lib.is_referenced_in_hostapp(data, caller='gui_display'):
+			if lib.reference_is_loaded(data, caller='gui_display'):
 				open_reference_import.append([HOOKS.unload_reference,
                                               True, 'Unload Reference'])
 			else:

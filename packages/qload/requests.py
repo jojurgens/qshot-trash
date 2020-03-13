@@ -7,7 +7,7 @@ if qload.API3:
 	from qshot35 import api as api3
 
 import logging
-LOG = logging.getLogger('qload.core.requests')
+LOG = logging.getLogger(__name__)
 
 def do_query(entity_type, *args, **kwargs):
 	LOG.debug('find %s' % entity_type)

@@ -17,13 +17,15 @@ import __init__ as qload
 from publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL
 
 import qshot.loggers2 as _loggers
-LOG = _loggers.getLogger('qload.load')
+LOG = _loggers.getLogger(__name__)
 
-def load_filelist(self, entities, loadWhat, filters):
+def load_filelist(self, entities, filters):
 	"""Goddamn hack"""
-	LOG.debug("%i entities, loadWhat='%s'" % (len(entities), loadWhat))
+	LOG.info('load_filelist - %i entities (%i filters)'
+	         % (len(entities), len([x for x in filters.values() if x])))
+
 	filters = filters or {}
-	db_files = paths.get_projectfiles2(entities, loadWhat, filters, multi_select=True)
+	db_files = paths.get_projectfiles2(entities, filters)
 	db_files_by_entity = {}
 	for f in db_files:
 		db_files_by_entity.setdefault(f['asset_id'], {})
@@ -147,8 +149,7 @@ def load_custom_filelist(window):
 
 	files = []
 	for step, entities in entities_by_step.items():
-		step_records = load_filelist(window, entities, None,
-		                             {'step': u'model'})
+		step_records = load_filelist(window, entities, {'step': u'model'})
 		files.extend(step_records)
 
 	selectFirstRow = True
@@ -195,7 +196,7 @@ if 1:
 		path_full = Path(path_full).fslash
 		if path_full.isfile():
 			path_full = path_full.parent
-		LOG.info('loadSnapshotList - path_full: "%s"' % path_full)
+		LOG.info('loadSnapshotList for "%s"' % path_full)
 
 		#publishevents2 = m.PublishEvent.find(
 	    #    m.PublishEvent.path_full.like('%s%%' % path_full))

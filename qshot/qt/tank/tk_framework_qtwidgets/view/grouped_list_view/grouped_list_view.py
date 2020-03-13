@@ -970,6 +970,10 @@ class GroupedListView(QtGui.QAbstractItemView):
         while index.isValid() and index != self.rootIndex():
             rows.append(index.row())
             index = index.parent()
+        if not rows:
+            # joju hack
+            print('GroupedListView._get_item_rect: no rows')
+            return QtCore.QRect(0,0,0,0)
 
         # find the info for the root item:
         root_row = rows[-1]

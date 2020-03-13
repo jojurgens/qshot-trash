@@ -161,9 +161,9 @@ class PlayblastGui():
 				p.separator(w=w, h=5)
 				p.separator(st='none', h=5)
 
-				self.cb_loadRefs      = p.checkBox(l='Load all References', v=0)
-				self.cb_unloadRefs    = p.checkBox(l='Unload References', v=1)
-				p.text(l='      when Done')
+				self.cb_loadRefs      = p.checkBox(l='Load all References', v=0, en=0)
+				self.cb_unloadRefs    = p.checkBox(l='Unload References', v=0, en=0)
+				p.text(l='      when Done', en=0)
 
 				p.separator(st='none', h=5)
 				p.separator(w=w, h=5)
@@ -187,7 +187,7 @@ class PlayblastGui():
 
 				self.cb_play    = p.checkBox(l='Play in Rv (each shot)', v=False)
 				self.cb_play_after = p.checkBox(l='Play in Rv when Done', v=False, vis=0)
-				self.cb_rvio    = p.checkBox(l='Submit Movie to Qube', v=True)
+				self.cb_rvio    = p.checkBox(l='Submit Movie to Qube', v=True, vis=0)
 				self.cb_test    = p.checkBox(l='Test Mode', v=False,
 				                             ann="Only submit first two frames of each shot, with the word 'test' added to the name of each file")
 

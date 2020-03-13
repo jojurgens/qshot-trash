@@ -50,7 +50,7 @@ def _get_display_data(data, siblingsHACK=None):
 
 	data['file_icon'] = _getFileIcon(data)
 
-	if lib.is_loaded_in_hostapp(data):
+	if lib.is_loaded_in_hostapp(data, caller='gui_display'):
 		data['name_color'] = 'yellow'
 		data['file_loaded'] = '<font color=grey> (Loaded)</font>'
 	elif lib.is_referenced_in_hostapp(data):

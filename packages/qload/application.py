@@ -38,7 +38,7 @@ from qload import publish_scratch
 MAYA = 'maya' in sys.executable
 _LOGNAME = 'qload.core'
 
-class PublishApp(qshot.core.application.Application):
+class QloadApp(qshot.core.application.Application):
 	id_2018 = ['QLoad', __version__]
 	_log = loggers.getLogger(_LOGNAME+'.APP')
 	__restarts__= 0
@@ -55,7 +55,7 @@ class PublishApp(qshot.core.application.Application):
 
 
 	def __init__(self, *args, **kwargs):
-		super(PublishApp, self).__init__(*args, **kwargs)
+		super(QloadApp, self).__init__(*args, **kwargs)
 		if not self.project:
 			self.set_project()
 		isinstance(self.gui, qshot.core.gui.Gui)
@@ -80,7 +80,7 @@ class PublishApp(qshot.core.application.Application):
 		if project and project is getattr(self, 'project', None) and not force:
 			# bug: projectButton.changed is emitted twice
 			return
-		super(PublishApp, self).set_project(project)
+		super(QloadApp, self).set_project(project)
 		_Appl.set_project # ide helper
 
 		if self.window:
@@ -119,7 +119,7 @@ class PublishApp(qshot.core.application.Application):
 			else:
 				filepath = context.filepath
 
-			return super(PublishApp, self).execute_command(operation,
+			return super(QloadApp, self).execute_command(operation,
 			                                               {'filepath': filepath,
 			                                                'context': context})
 
@@ -252,7 +252,7 @@ def _launch_parented_single_instance(parent):
 		print( 'QLOAD imports {0:.3f} seconds'.format(time.time()-tm))
 		tm = time.time()
 
-		appx = pub_app.PublishApp()
+		appx = pub_app.QloadApp()
 		appx.show()
 
 		splashscreen.hide()

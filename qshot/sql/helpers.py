@@ -11,7 +11,7 @@ from qshot.sql import capitalize
 from qshot.sql import TABLES_JOIN
 
 import qshot.loggers2 as loggers
-log = loggers.getLogger('qshot.api.sql.helpers')
+_LOG = loggers.getLogger('qshot.api.sql.helpers')
 
 SESSION_COUNT = 0
 
@@ -29,7 +29,7 @@ def _sq_exe(query_str,
 		replace_sessions(caller='_sq_exe')
 	if precommit:
 		qshot.RAISE_HELL('precommit')
-	log.info(query_str)
+	_LOG.info(query_str)
 	from qshot.sql.session import SESSION, init
 
 	typecheck(query_str, basestring)
@@ -70,11 +70,11 @@ def _sq_exe(query_str,
 			try:
 				session.commit()
 			except Exception as err:
-				log.warn(err.message)
+				_LOG.warn(err.message)
 				if scoped_session:
 					raise type(err), err, sys.exc_info()[2]
 				else:
-					session = replace_sessions('sqh.execute', exception=err)
+					session = replace_sessions('_sq_exe', exception=err)
 
 	result = session.execute(query_str)
 	if commit:
@@ -126,8 +126,9 @@ def execute(*args, **kwargs):
 	qshot.RAISE_HELL('sqh.execute')
 	return sqh._sq_exe(*args, **kwargs)
 
-def replace_sessions(caller='', print_=False, exception=None):
-	log.warn("Replace SQL session (caller='%s')")
+def replace_sessions(caller='', print_=False, exception=None, _log_warning=True):
+	if _log_warning:
+		_LOG.warn("Replace SQL session (caller='%s')")
 	if os.getenv('QSHOT_SQLITE'):
 		return
 	tm = time.time()
@@ -172,9 +173,9 @@ def replace_sessions(caller='', print_=False, exception=None):
 		         old_session))
 	if print_:
 		print(msg)
-		log.info(msg)
+		_LOG.info(msg)
 	else:
-		log.debug(msg)
+		_LOG.debug(msg)
 
 	# Remove saved user from LoggedInUser, since it belongs to an expired session?
 	qshot.LoggedInUser.clear()

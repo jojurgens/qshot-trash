@@ -23,13 +23,12 @@ import qshot.qgrid2.data as qgrid_data
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.pages.entity_page
 
-_LOGNAME = 'qload.gui'
 import qload.projectfile.projectfile_cell as fcell
 import qload.projectfile.projectfile_columns as fcolumns
 
 
 class ColumnConfig(fcolumns.ColumnConfig):
-	_log = getLogger(_LOGNAME + '.ColumnConfig')
+	_log = getLogger(__name__ + '.ColumnConfig')
 	def getConfig(self, **x):
 		columnConfig = [
 		    ('hack',          '.',        'str',   False,  {'width':15, 'hidden':True, 'private':True}),
@@ -155,7 +154,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		pass
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
-	_log = getLogger(_LOGNAME+'.Page')
+	_log = getLogger(__name__+'.Page')
 	page_type = 'PublishEvent'
 
 	_config_overrides = {

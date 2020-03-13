@@ -68,7 +68,7 @@ if 1:
 	                 caller = '',
 	                 query_name = ''):
 		caller += 'reader.GET_FUCKSHIT > '
-		sqh.replace_sessions(caller='GET_FUCKSHIT')
+		sqh.replace_sessions(caller='GET_FUCKSHIT', print_=False, _log_warning=False)
 
 		if entity_type == 'Config':
 			return get_dbconfig(filters)

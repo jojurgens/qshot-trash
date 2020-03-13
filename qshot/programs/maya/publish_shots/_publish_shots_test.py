@@ -18,12 +18,12 @@ ORIG_SHOTS = deepcopy(mock.SHOTS)
 ##	mock.SHOTS = ORIG_SHOTS
 
 def set_defaults():
-	sqh.replace_sessions(print_=False)
+	sqh.replace_sessions(print_=False, _log_warning=False)
 	mayashots, publisher = pub.mayaPublish(mock=False)
 	publisher.update_db()
 
 def test_vanilla():
-	sqh.replace_sessions(print_=False)
+	sqh.replace_sessions(print_=False, _log_warning=False)
 	#mayashots, publisher = pub.mayaPublish(mock=False)
 	mayashots, publisher = pub.mayaPublish(mock=True)
 
@@ -33,7 +33,7 @@ def test_vanilla():
 												   'q666.0_s003.0', 'q666.0_s004.0']
 
 def test_new_shot(for_real=False):
-	sqh.replace_sessions(print_=False)
+	sqh.replace_sessions(print_=False, _log_warning=False)
 	extra_shot = deepcopy(mock.EXTRA_SHOT)
 	extra_shot['shotName'] = 'shot-%i' % randint(11111, 99999)
 	mock.SHOTS.append(extra_shot)
@@ -42,7 +42,7 @@ def test_new_shot(for_real=False):
 
 
 def test_changed_cut(for_real=False):
-	sqh.replace_sessions(print_=False)
+	sqh.replace_sessions(print_=False, _log_warning=False)
 	randnum = randint(1111111111, 9999999999)
 	mock.SHOTS[0]['sequenceEndFrame'] = randnum
 	mayashots, publisher = pub.mayaPublish(mock=not for_real)

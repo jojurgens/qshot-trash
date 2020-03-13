@@ -10,7 +10,7 @@ import qshot.sql.model as m
 from qload import publish_scratch
 import qload
 
-LOG = logging.getLogger('qload.paths')
+LOG = logging.getLogger(__name__)
 
 
 class DefaultFile(qshot.sdict):
@@ -21,12 +21,18 @@ class DefaultFile(qshot.sdict):
 		self.is_file = True
 		self.is_dir = False
 
-def get_projectfiles2(entities, loadWhat, filters, multi_select):
-	""" Get all database records for projectfiles linked to given assets"""
-	LOG.debug('get_projectfiles2')
+def get_projectfiles2(entities, filters):
+	""" Get all database records for projectfiles linked to given assets.
+
+	`filters`: Dict with options for *exists*, *published* *step*
+	"""
 	filters = filters or {}
 	entities_by_id = dict((int(x['id']),x) for x in entities)
 	ProjFile = m.ProjectFile
+
+	LOG.debug('get_projectfiles from db for %i entities (%i filters)'
+			  % (len(entities), len([x for x in filters.values() if x])))
+
 	query = (ProjFile.query(ProjFile,
 	                     m.Asset.code.label('asset_path_root'),
 	                     m.Asset.code.label('asset_path_base'),
