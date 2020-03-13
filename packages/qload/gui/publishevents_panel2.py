@@ -107,6 +107,15 @@ class ContextMenu(qload.gui.publishevents_panel.ViewContextMenu):
 		self.clear()
 		self.add_items()
 
+	def selectedEntities(self):
+		items = self.parent().selectedItems()
+		ids = [it.data(0, Qt.UserRole) for it in items]
+		entities = [self.parent()._rows[idx] for idx in ids]
+		return entities
+
+	def entities(self):
+		return self.parent()._rows.values()
+
 
 
 class ThumbnailDelegate(QtGui.QItemDelegate):

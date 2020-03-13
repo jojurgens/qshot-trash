@@ -23,6 +23,8 @@ import qshot.qgrid2.data as qgrid_data
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.pages.entity_page
 
+import qload.application
+import qload.requests
 import qload.projectfile.projectfile_cell as fcell
 import qload.projectfile.projectfile_columns as fcolumns
 
@@ -102,18 +104,17 @@ import qshot.gui.menus
 import qshot.qt.spyder.icon_manager as ima
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-	#_log.debug = qshot.loggers.getLogger(__logname).debug
 
 	def add_items(self):
-		self.makeAction('Open Snapshot Folder',
-		                self._openDir,
-		                icon = ima.icon2('folder-open'))
-		self.makeAction('Load Snapshot',
-		                self._loadSnapshot,
-		                icon = qicons.qshot.maya3_open)
 		self.makeAction('Assign Thumbnail to main file',
 		                self._assignThumbnail,
 		                icon = qicons.gui.thumbnail_fit_square)
+		self.makeAction('Open Snapshot Folder',
+		                self._openDir,
+		                icon = ima.icon2('folder-open'))
+		##self.makeAction('Load Snapshot',
+		##                self._loadSnapshot,
+		##                icon = qicons.qshot.maya3_open)
 
 	def _openDir(self):
 		ents = self.selectedEntities()
@@ -128,12 +129,14 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			if f.isdir():
 				Path(f).startfile()
 
-	def _loadSnapshot(self):
-		msg = 'This has not been implemented yet. Please extract the 7zip file in the snapshot folder and load that'
-		self.APP_HACK.gui.show_info(msg, title='Nope, sorry')
-		self._openDir()
+	##def _loadSnapshot(self):
+	##	msg = 'This has not been implemented yet. Please extract the 7zip file in the snapshot folder and load that'
+	##	self.APP_HACK.gui.show_info(msg, title='Nope, sorry')
+	##	self._openDir()
 
 	def _assignThumbnail(self):
+		app = qshot.core.get_app_from_parent(self)
+		isinstance(app, qload.application.QloadApp)
 		publishevent = self.selectedEntities()[0]
 		assert publishevent['entity_type']=='PublishEvent'
 		projectfile = publishevent['PROJECTFILE_WHORE_HACK']
@@ -141,14 +144,14 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		pub_id, prf_id = publishevent['id'], projectfile['id']
 		if not prf_id:
-			self.APP_HACK.gui.show_warning("Cannot add thumbnail to a file that hasn't"
-			                               " been registered in the database. Please right"
-			                               " click the project file and do that.")
+			app.show_warning("Cannot add thumbnail to a file that hasn't"
+							 " been registered in the database. Please right"
+							 " click the project file and do that.")
 		else:
 			statement = ('UPDATE ProjectFile SET _thumbnail="%s" WHERE id=%i'
 						 % (publishevent['_thumbnail'],projectfile['id']))
-			api.execute_query(statement)
-			self.APP_HACK._something_happened('shithack_copy_thumbnail', {})
+			qload.requests.execute_query(statement)
+			app._something_happened('shithack_copy_thumbnail', {})
 
 	def add_items_last(self):
 		pass
