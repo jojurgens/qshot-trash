@@ -45,8 +45,8 @@ class QloadApp(qshot.core.application.Application):
 	__restarts__= 0
 	__name__ = 'QLoad'
 
-	_default_preferences = qshot.core.Application._default_preferences.copy()
-	_default_preferences.update({'pref_from_QloadApp': 'barf'})
+	_preference_defaults = qshot.core.Application._preference_defaults.copy()
+	_preference_defaults.update({'pref_from_QloadApp': 'barf'})
 
 	_gui_settings = {
 	    'multi_select': True,
@@ -232,7 +232,7 @@ class QloadApp(qshot.core.application.Application):
 
 class QloadPreferences(qshot.core.preferences.Preferences):
 	_FUNKY_PREFS_REFACTOR_2020 = True
-	_preferences_default = {'prefs_from_QloadPreferences': 'nissetisse'}
+	_preference_defaults = {'prefs_from_QloadPreferences': 'nissetisse'}
 
 	def __init__(self, *args, **kwargs):
 		self.window_width = 1180

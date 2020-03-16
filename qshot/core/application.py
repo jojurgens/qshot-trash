@@ -54,7 +54,7 @@ class Application(object):
 	    'debug': 'Debug',
 	}
 	_cls_preferences = prefs.Preferences
-	_default_preferences = {'pref_from_core.App': 'foo'}
+	_preference_defaults = {'pref_from_core.App': 'foo'}
 
 	def __init__(self,
 	             parent_app = None,
@@ -93,7 +93,7 @@ class Application(object):
 		if parent_app:
 			self.preferences2018 = None
 		else:
-			defaults = getattr(self, '_default_preferences', {}) 
+			defaults = getattr(self, '_preference_defaults', {})
 			self.preferences2018 = self._cls_preferences(self, defaults, save_prefs_to_db)
 			#isinstance(self.preferences2018, prefs.Preferences)
 
@@ -468,7 +468,7 @@ class Application(object):
 		session.SESSION.close()
 		if session.EVENTLOG_SESSION:
 			session.EVENTLOG_SESSION.close()
-			
+
 
 
 		#from qshot.qt import QtGui, QtCore

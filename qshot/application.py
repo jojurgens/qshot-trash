@@ -15,7 +15,7 @@ class QshotApp(qshot.core.Application):
 	_beta = {
 	    'use_view_under_mouse': False
 	}
-	_default_preferences = {'pref_from_QshotApp': 'barf'}
+	_preference_defaults = {'pref_from_QshotApp': 'barf'}
 
 	def __init__(self, appx=None, widget=None, projectname='', errorlogger='',
 	             name='', id_2018=None, **gui_args):
@@ -267,7 +267,7 @@ import qshot.core.preferences
 
 _PREFSLOG = loggers.getLogger('qshot.PREFS.qshot.application')
 class QshotPreferences(qshot.core.preferences.Preferences):
-	_default_preferences = {
+	_preference_defaults = {
 	    'mediaviewer': {
 	        'volume': 0,
 	        'play_audio': True,

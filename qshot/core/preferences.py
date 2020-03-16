@@ -22,7 +22,7 @@ class Preferences(object):
 	Note that *parts* of the settings are saved by the old main_config.GuiConfig
 	class. As usual, this class here comes from a refactor that wasn't finished.
 	"""
-	_preferences_default = {'prefs_from_core_Preferences': 'puke'}
+	_preference_defaults = {'prefs_from_core_Preferences': 'puke'}
 	"""Defaults may be stored here or on the app""" # perhaps use only one
 
 	_FUNKY_PREFS_REFACTOR_2020 = False # qload only, for now
@@ -55,11 +55,11 @@ class Preferences(object):
 
 		if preference_defaults: # Set any defaults that have no saved value
 			preference_defaults = deepcopy(preference_defaults)
-			for k, v in deepcopy(self._preferences_default).items():
+			for k, v in deepcopy(self._preference_defaults).items():
 				if k not in preference_defaults:
 					preference_defaults[k] = v
 		else:
-			preference_defaults = deepcopy(self._preferences_default)
+			preference_defaults = deepcopy(self._preference_defaults)
 
 		self._apply_defaults(self.__dict__, preference_defaults)
 
@@ -86,8 +86,10 @@ class Preferences(object):
 		# Todo: When creating a NEW MultiPage, reuse the prefs for the CURRENTLY visible page
 		if key in self.__dict__:
 			x = self.__dict__[key]
-		elif key in self.children.keys():
+		elif hasattr(self, 'children') and key in self.children.keys():
 			x = self.children[key]
+		elif hasattr(self, 'widgets') and key in self.widgets.keys():
+			x = self.widgets[key]
 		elif default != self._marker:
 			x = default
 		else:
@@ -273,7 +275,9 @@ class QtSettings(object):
 		_PREFSLOG.debug('')
 		from qshot.qt.QtCore import QSettings
 		self._app = app # Can't connect - app.registry doesn't exist yet
-		self._id_2018 = app.id_2018 # ('qshot-3.0', 'QshotWindow'), etc
+		self._id_2018 = app.id_2018
+		self._id_2018 = ('foo', 'barf')
+
 		self._qsettings = QSettings(*self._id_2018)
 		self._saved_settings = None
 
