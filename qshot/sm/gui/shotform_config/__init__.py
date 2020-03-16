@@ -135,14 +135,7 @@ CONFIG = {
         'help': u'Rv and Quicktime<br>playback settings',
         'offset_x': -33,
         'offset_y': 15
-    },
-
-    # more things used by columns
-    'edit_in': ('The in point of the shot, relative to the whole sequence.'),
-    'edit_out': ('The out point of the shot, relative to the whole sequence.'),
-    'cut_in': ('The in point of the shot, excluding handles. On Solan2, each shot has 10 frames '
-               'handles, so the real starting frame is always 11.'),
-    'cut_out': ('The out point of the shot, excluding handles.'),
+    }
 }
 
 

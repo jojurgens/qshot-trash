@@ -1,3 +1,4 @@
+import re as _re
 _DEV = 'qshot-dev' in __file__ # ok
 
 #--------------------------------------------------
@@ -232,6 +233,158 @@ from qshot.lib.helpers import wordwrap
 for k,v in globals().items():
 	if isinstance(v, basestring):
 		globals()[k] = wordwrap(v, 50, True)
+
+class ColumnTips:
+	class _tip(object):
+		@classmethod
+		def get(cls, name):
+			text = getattr(cls, name, '')
+			if text:
+				text1 = '\n'.join([line.strip() for line in text.split('\n')])
+				text2 = text.replace('\n\n', '@#@').replace('\n', ' ')
+				#text2 = _re.sub(r"(?<!\n)\n(?!\n)", " ", text1b)
+				text3 = _re.sub(r"\s+", " ", text2).replace('@#@', '<br><br>')
+				return text3
+			return ''
+
+	class Shot(_tip):
+		_editorial = """
+			The in/out points of the shot.
+			<br><br>
+			On 3d productions that use the Camera Sequencer in Maya, Cut In/Out is
+			equivalent to the frame numbers in the Maya timeline - while Edit in/Out
+			match the frame numbers in the Premiere editorial project. The frame
+			numbers used when rendering and comping usually match the Cut In/Out values.
+			<br><br>
+			The first shot in each sequence will have usually have <i>Cut In</i> 1001 and <i>Edit In</i> 0"""
+			##source_in | <-------------------------------------------------------------------------------> | source_out
+			##  head_in |----> <-------cut_in  --------------------------------------  cut_out-----> | <----| tail_out
+			##		  |      <-------edit_in --------------------------------------  edit_out----->|
+			##					   |--------------|------------------------------------------------|-------------|
+			##					   |--------------|------------------------------------------------|-------------|"""
+		cut_in = cut_out = edit_in = edit_out = _editorial
+
+		cut_duration = """
+		The length of the shot in frames, excluding handles.
+		This is set automatically whenever Cut In/Out is changed"""
+
+		seconds = """
+		The length of the shot in seconds, excluding handles.
+		This is set automatically whenever Cut In/Out is changed"""
+
+		dialogue_english ="""
+		The shot's dialogue. This is extracted from the Dragon xsheet"""
+
+		sched_unit =  """
+		The unit that the shot is supposed to be shot in."""
+
+		sched_date = """
+		The date that the shot is supposed to start shooting.
+		This may be different from the <i>Shoot Started</i>,
+		which is set automatically when the first frame is taken"""
+
+		shoot_week = """
+		The date that the shot is supposed to start shooting.
+		This is set by Hugo in the Schedule editor.
+		This may be different from the <i>Shoot Started</i>,
+		which is set automatically when the first frame is taken"""
+
+		comp_week = """
+		The week that the comp was finished. This must be set manually"""
+
+		shoot_started = """
+		The time the <b>first</b> frame was taken on the shot.
+		This is set automatically by Qshot, and should not be confused
+		with <i>Scheduled Start</i>, which is set by Hugo"""
+
+		shoot_finished = """
+		The time the <b>last</b> frame was taken the shot."""
+
+		version_latest = """
+		The most recent playblast/render of the shot, depending on what
+		is set in the Playback Step menu. This decides which version is loaded in Rv.
+		If a specific step is selected, this column will display the newest version
+		for that step. If playback is set to Date, Qshot will simply load the
+		most recent version, no matter which step. If it is set to Step, Qshot will
+		use the highest step for which a version exists, even if a newer version exist
+		for lower steps"""
+
+		scenename = 'The Maya scene file that contains this shot'
+
+	class Task(_tip):
+		_bid_days = """
+		The estimated time each task should take. For shot tasks, this indicates the
+		total amount of work for the entire sequence - not each individual shot. This
+		estimate is usually made by the production manager."""
+
+		_days_adjust  = """
+		Adds or subtracts time from the Bid Days value. The total amount of time given
+		to a task is <i>Bid Days + Days Adjust.</i>"""
+
+		_worked = """
+		The number of days that has been spent on a task  - or on the corresonding
+		step for <i>all</i> shots in a sequence. These numbers are extracted from Tripletex."""
+
+		_remaining = """
+		The number of days that remain on a task step - or on that step for <i>all</i> shots in a
+		sequence. This is calculated by subtracting the number of <i>Worked</i>
+		days from the value of <i>Bid Days + Days Adjust.</i>.
+		"""
+
+		bid_days = ('<hr>'
+			'<b><font color=red>Bid Days:</font></b><br>{_bid_days}<br><br>'
+			'<b>Days Adjust:</b><br>{_days_adjust}<br><br>'
+			'<b>Worked Days:</b><br>{_worked}<br><br>'
+			'<b>Remaining Days:</b><br>{_remaining}').format(**locals())
+
+		days_adjust = ('<hr>'
+			'<b>Bid Days:</b><br>{_bid_days}<br><br>'
+			'<b><font color=red>Days Adjust:</font></b><br>{_days_adjust}<br><br>'
+			'<b>Worked Days:</b><br>{_worked}<br><br>'
+			'<b>Remaining Days:</b><br>{_remaining}').format(**locals())
+
+		worked = ('<hr>'
+			'<b>Bid Days:</b><br>{_bid_days}<br><br>'
+			'<b>Days Adjust:</b><br>{_days_adjust}<br><br>'
+			'<b><font color=red>Worked Days:</font></b><br>{_worked}<br><br>'
+			'<b>Remaining Days:</b><br>{_remaining}').format(**locals())
+
+		remaining = ('<hr>'
+			'<b>Bid Days:</b><br>{_bid_days}<br><br>'
+			'<b>Days Adjust:</b><br>{_days_adjust}<br><br>'
+			'<b>Worked Days:</b><br>{_worked}<br><br>'
+			'<b><font color=red>Remaining Days:</font></b><br>{_remaining}').format(**locals())
+
+		_scheduling  = """<hr><b>Bid Days:</b><br>
+		The estimated time each task should take. For shot tasks, this indicates the
+		total amount of work for the entire sequence - not each individual shot. This
+		estimate is usually made by the production manager.
+		<br>
+		<br>
+		<b>Days Adjust:</b><br>
+		Adds or subtracts time from the Bid Days value. The total amount of time given
+		to a task is <i>Bid Days + Days Adjust.</i><br>
+		<br>
+		<br>
+		<b>Worked Days:</b>
+		The number of days that has been spent on a task  - or on the corresonding
+		step for <i>all</i> shots in a sequence. These numbers are extracted from Tripletex.
+		<br>
+		<br>
+		<b>Remaining Days:</b>
+		The number of days that remain on a task step - or on that step for <i>all</i> shots in a
+		sequence. This is calculated by subtracting the number of <i>Worked</i>
+		days from the value of <i>Bid Days + Days Adjust.</i>.
+		"""
+		#bid_days = days_adjust = worked = remaining = _scheduling
+
+
+for k in dir(ColumnTips.Shot):
+	v = getattr(ColumnTips.Shot, k)
+	if isinstance(v, basestring):
+		getattr(ColumnTips.Shot, k, wordwrap(v, 50, True))
+
+
 ##		print '-'*80
 ##		print k
 ##		print globals()[k]

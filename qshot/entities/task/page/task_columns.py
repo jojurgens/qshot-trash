@@ -15,7 +15,7 @@ import qshot.entities.task.page.task_menu as task_menu
 import qshot.entities.task.page.task_summary as task_summary
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):
-
+	entity_type = 'Task'
 	def getColumnsData(self):
 		gridConfig = self.gridConfig
 
@@ -111,32 +111,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                            'usernames': 65,
 		                            'worked': 36}}
 		return settings
-
-	def setHeaderToolTips(self):
-		schedule = """<hr><b>Bid Days:</b><br>
-The estimated time each task should take. For shot tasks, this indicates the
-total amount of work for the entire sequence - not each individual shot. This
-estimate is usually made by the production manager.
-<br>
-<br>
-<b>Days Adjust:</b><br>
-Adds or subtracts time from the Bid Days value. The total amount of time given
-to a task is <i>Bid Days + Days Adjust.</i><br>
-<br>
-<br>
-<b>Worked Days:</b>
-The number of days that has been spent on a task  - or on the corresonding
-step for <i>all</i> shots in a sequence. These numbers are extracted from Tripletex.
-
-<b>Remaining Days:</b>
-The number of days that remain on a task step - or on that step for <i>all</i> shots in a
-sequence. This is calculated by subtracting the number of <i>Worked</i>
-days from the value of <i>Bid Days + Days Adjust.</i>.
-"""
-		columns = self.columns_by_name
-		for code in ('bid_days', 'days_adjust', 'worked', 'remaining'):
-			columns[code]['headerToolTip'] = schedule
-			columns[code]['tooltip'] = schedule
 
 	def _remaining2_getter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		data = {'value': rowDataX['remaining']}

@@ -24,6 +24,7 @@ WORDWRAP = True
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):
 	_insert_tasks_after_column = 'audio_offset'
+	entity_type = 'Shot'
 
 	def getColumnsData(self):
 		projectname, gridConfig = self.project['code'], self.gridConfig
@@ -403,82 +404,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 	def setColumnColors(self):
 		setColumnColors(self)
-
-	# -------------------------------------------------------------------------
-
-	def setHeaderToolTips(self):
-		columns = self.columns_by_name
-		TIPS = {
-		    'version_latest': ('The most recent playblast/render of the shot, depending on what '
-		                       'is set in the Playback Step menu. This decides which version is loaded in Rv.'
-		                       'If a specific step is selected, this column will display the newest version '
-		                       'for that step.  If playback is set to Date, Qshot will simply load the '
-		                       'most recent version, no matter which step. If it is set to Step, Qshot will '
-		                       'use the highest step for which a version exists, even if newer version exist for lower steps'),
-
-		    'cut_duration': ('The length of the shot in frames, excluding handles. '
-		                     'This is set automatically whenever Cut In/Out is changed'),
-
-		    'seconds':     ('The length of the shot in seconds (at 24 fps), excluding handles. '
-		                    'This is set automatically whenever Cut In/Out is changed'),
-
-		    'cut_in':  ('The in point of the shot. On 3d productions that use the Camera Sequencer in Maya, '
-		                'this is the same as the frame numbers in the Maya timeline. The first shot in each '
-		                'sequence will have usually have <i>Cut In</i> 1001 and <i>Edit In</i> 0'),
-
-		    'cut_out':  ('The out point of the shot. On 3d productions that use the Camera Sequencer in Maya, '
-		                 'this is the same as the frame numbers in the Maya timeline.'),
-
-		    'edit_in':  ('The in point of the shot, relative to the whole sequence. '
-		                 'On 3d productions that use the Camera Sequencer in Maya, '
-		                 'this is the same as the frame numbers in the Sequencer timeline. The first shot in each '
-		                 'sequence will have usually have <i>Cut In</i> 1001 and <i>Edit In</i> 0'),
-
-		    'edit_out':  ('The out point of the shot, relative to the whole sequence. '
-		                  'On 3d productions that use the Camera Sequencer in Maya, '
-		                  'this is the same as the frame numbers in the Sequencer timeline.')}
-
-		for code, coldata in columns.items():
-			if code in TIPS.keys():
-				columns[code]['headerToolTip'] = TIPS[code]
-
-		# Editorial columns
-		_tip = '''\
-	    The in/out point of the shot in the Maya timeline.
-
-	    The Maya frame numbers will (normally) correspond with
-	    the frame numbering when rendering.
-
-	    source_in | <-------------------------------------------------------------------------------> | source_out
-	      head_in |----> <-------cut_in  --------------------------------------  cut_out-----> | <----| tail_out
-	              |      <-------edit_in --------------------------------------  edit_out----->|
-	                           |--------------|------------------------------------------------|-------------|
-	                           |--------------|------------------------------------------------|-------------|
-	    '''
-
-		if 'cut_in' in self.columns_by_name:
-			_tip = '''\
-The in/out point of the shot in the Maya timeline. These are usually
-different than the frame numbers in the final edit (Premiere/FinalCut)
-and Maya's Camera Sequencer. They are usually the same as the frame
-numbers that are used when rendering.'''
-			self.columns_by_name['cut_in']['headerToolTip'] = _tip
-			self.columns_by_name['cut_out']['headerToolTip'] = _tip
-
-		if 'edit_in' in self.columns_by_name:
-			_tip = '''\
-The shot's in/out in the sequence. These numbers
-are used in the Maya Camera Sequencer.'''
-			self.columns_by_name['edit_in']['headerToolTip'] = _tip
-			self.columns_by_name['edit_out']['headerToolTip'] = _tip
-
-		if 'scenename' in self.columns_by_name:
-			self.columns_by_name['scenename']['headerToolTip'] = 'The Maya scene file that contains this shot'
-
-		if self.project['technique']=='Stop Motion':
-			from qshot.sm.gui.extend import columns_shot
-			columns_shot.setHeaderToolTips(self)
-
 
 	def dataSetter_anim_days(self, item, rowObject, colConfig, rowData):
 		fps = rowData['project'].get('fps') or qshot.constants.FPS_DEFAULT

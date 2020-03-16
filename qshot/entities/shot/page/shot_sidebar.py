@@ -105,7 +105,8 @@ class _Box_SmShoot(sidebar_box2.ComboFilterBox):
 	def _getFilterRowConfigs(self): #
 		weeks = [str(i) for i in range(1, 15)]
 		weeks.append('666')
-		import qshot.entities.shot.shot_help as hlp
+		# Broken - fix later...
+		import qshot.gui.tooltips
 		def tip(key):
 			return hlp.COLUMNS.get(key, '')
 

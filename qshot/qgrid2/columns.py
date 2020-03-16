@@ -188,7 +188,14 @@ class ColumnConfig(object):
 		pass
 
 	def setHeaderToolTips(self):
-		pass
+		if hasattr(self, 'entity_type'):
+			from qshot.gui.tooltips import ColumnTips
+			tipclass = getattr(ColumnTips, self.entity_type, None)
+			if tipclass:
+				for name, col in self.columns_by_name.items():
+					tip = tipclass.get(name)
+					if tip:
+						col['headerToolTip'] = tip
 
 
 class ColumnConfig2(ColumnConfig):

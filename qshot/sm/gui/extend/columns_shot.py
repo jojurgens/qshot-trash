@@ -92,26 +92,14 @@ if 1:
 
 		    ('sched_unit',      'Unit',                 'int',      True,       {'hidden': not S12H,
 		                                                                         'private': not S12H,
-		                                                                         'tooltip': ('The unit that the shot is supposed to be shot in. This is set '
-		                                                                                     'by Hugo in the TinyBoard Schedule editor'),
 		                                                                         'columnGroup': 'Schedule'}),
 		    ('sched_date',      'Sceduled Start',       'date',     True,       {'wordwrap': False,
-		                                                                         'tooltip': ('The date that the shot is supposed to start shooting. '
-		                                                                                     'This is set by Hugo in the Schedule editor. '
-		                                                                                     "This may be different from the <i>Shoot Started</i>, "
-		                                                                                     'which is set automatically when the first frame is taken'),
 		                                                                         'hidden': not S12H,
 		                                                                         'private': not S12H,
 		                                                                         'columnGroup': 'Schedule',
 		                                                                         'width':80}),
 		    ('shoot_week',      'Week Shoot',           'int',      True,       {'hidden': True,
 		                                                                         'private': not SM,
-		                                                                         'tooltip': ('By default, the week that the shoot was started. This is used to '
-		                                                                                     'figure out the weekly output, so it is very important '
-		                                                                                     'that this value is correct. The week number is set '
-		                                                                                     'automatically when the first frame is taken, so when a '
-		                                                                                     'shoot continues over the weekend, it may be necessary to '
-		                                                                                     'edit it manually.'),
 		                                                                         'hideZero': True,
 		                                                                         'columnGroup': 'Shooting'}),
 ##		    ('comp_week',       'Week Comp',     'int',      True, {'hidden': True,
@@ -120,9 +108,6 @@ if 1:
 ##		                                                            'hideZero': True,,
 ##		                                                            'columnGroup': 'Schedule'}),
 		    ('shoot_started',   '',                     'date',     True,       {'wordwrap': True,
-		                                                                         'tooltip': ('The time the <b>first</b> frame was taken on the shot. This is set '
-		                                                                                     'automatically by Qshot, and should not be confused with <i>Scheduled Start</i>, '
-		                                                                                     'which is set by the production manager'),
 		                                                                         'hidden': True, 'private': not SM,
 		                                                                         'columnGroup': 'Shooting',
 		                                                                         'width':80}),
@@ -131,7 +116,6 @@ if 1:
 ##		                                                    'columnGroup': 'Schedule',
 ##		                                                    'width':80}),
 		    ('shoot_finished',  '',                     'date',     True,       {'wordwrap': True,
-		                                                                         'tooltip': ('The time the <b>last</b> frame was taken the shot.'),
 		                                                                         'hidden': True, 'private': not SM,
 		                                                                         'columnGroup': 'Shooting',
 		                                                                         'width':80}),
@@ -179,25 +163,6 @@ def addSmStuff(self):
 	if self.gridConfig.get('thisIsGoddamnFormGrid'):
 		for c in self.columns:
 			c['hidden'] = c['code'] not in GRID_VISIBLE_COLUMNS
-
-
-def setHeaderToolTips(self):
-	columns = self.columns_by_name
-	from qshot.sm.gui.shotform_config import CONFIG as sm
-	for code, coldata in columns.items():
-		tip = ''
-		entry = sm.get(code, sm.get('f_'+code))
-		if isinstance(entry, dict):
-			tip = entry.get('help')
-		elif isinstance(entry, basestring):
-			tip = entry
-		if tip:
-			columns[code]['headerToolTip'] = tip
-
-	import qshot.sm.gui.shotform_config as cnf
-	for code, col in self.columns_by_name.items():
-		if 'f_'+code in cnf.CONFIG:
-			col['tooltip'] = cnf.CONFIG['f_'+code].get('help', '')
 
 
 # ASSET COLUMNS:
