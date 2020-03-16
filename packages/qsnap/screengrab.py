@@ -1,7 +1,7 @@
 import qshot
 import qshot.thumbnail
 import qshot.loggers2 as loggers
-LOG = loggers(__name__)
+LOG = loggers.getLogger(__name__)
 
 def maya_screengrab(step='', **kwargs):
 	# If this is an animation scene, we may be able to figure out which camera

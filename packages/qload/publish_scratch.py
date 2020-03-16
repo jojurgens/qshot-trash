@@ -1,5 +1,5 @@
 from __future__ import division, print_function as _print_function
-import sys
+import os, sys
 from copy import deepcopy
 from qpath import Path
 from qshot import STORAGE
@@ -55,10 +55,12 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 	elif operation=='copy_path':
 		self._log.info("'%s', %s" % (operation, args))
 		# todo: support multi selection
+
 		if args['what']=='parent':
-			path = Path(self.context.filepath).parent.slash()
+			path = Path(self.context.filepath).parent
 		else:
-			path = Path(self.context.filepath).slash()
+			path = Path(self.context.filepath)
+		path = path.bslash if os.name=='nt' else path.fslash
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(path)
 

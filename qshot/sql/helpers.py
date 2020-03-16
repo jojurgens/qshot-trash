@@ -141,8 +141,9 @@ def replace_sessions(caller='', print_=False, exception=None, _log_warning=True)
 	# `expunge_all()` supposedly deletes all objects, but some batch scripts
 	# are still leaking memory like crazy
 	for sess in [session.SESSION, session.EVENTLOG_SESSION]:
-		sess.expunge_all()
-		sess.close_all()
+		if not sess is None:
+			sess.expunge_all()
+			sess.close_all()
 
 	# Reload session, in order to reset global variables
 	SHOW_DIALOG_HACK = getattr(session.SESSION, 'SHOW_DIALOG_HACK', None)

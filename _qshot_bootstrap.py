@@ -390,14 +390,14 @@ def bootstrap_sqalchemy():
 		sys.path.append(EXTERNAL_C)
 		import MySQLdb
 	try:
-		sys.path.insert(0, r'C:\qvisten_pipeline\qshot35\qshot_2.7.9\external\sqlalchemy')
+		sys.path.insert(0, r'C:\qvisten_pipeline\qs'+'hot\qshot_2.7.9\external\sqlalchemy')
 		import sqlalchemy
 		sys.path.pop(0)
 	except ImportError as err:
 		if _IS_MAYA or _IS_NUKE:
 			# SqlAlchemy 1.x crashes in Maya and Nuke, unless it has been built against it.
 			# So for now, we'll use 0.9.8
-			sys.path.append(r'C:\qvisten_pipeline\qshot35\qshot_2.7.9\external\sqlalchemy')
+			sys.path.append(r'C:\qvisten_pipeline\qs'+'hot\qshot_2.7.9\external\sqlalchemy')
 			import sqlalchemy
 		else:
 			raise err

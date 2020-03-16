@@ -189,11 +189,12 @@ class ActivityView(QtWebKit.QWebView):
 		self.config_page = config_page
 		self._webView_current_size = (0,0)
 
-		self.webView = self#QtWebKit.QWebView(self)
-		if hasattr(self.webView, 'settings'): # not in Maya
+		try:
 			self.settings().setAttribute(QtWebKit.QWebSettings.PluginsEnabled, True)
 			self.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOn)
 			self.page().mainFrame().setScrollBarPolicy(QtCore.Qt.Horizontal, QtCore.Qt.ScrollBarAlwaysOff)
+		except:
+			self._log.debug('PySide2 can go to hell')
 
 	def loadInfoPanel(self, entities, page):
 		self._log.nag('')

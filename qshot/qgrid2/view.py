@@ -402,7 +402,7 @@ class _DragDropMixin(QtCore.QObject):
 		offsetX, offsetY = 0, 0
 		for thumbnail_path in thumbnails:
 			thumb = QImage(thumbnail_path)
-			thumb = thumb.scaled(128, 96, Qt.IgnoreAspectRatio|Qt.SmoothTransformation)
+			thumb = thumb.scaled(128, 96, Qt.IgnoreAspectRatio|Qt.SmoothTransformation) # Maya PySide2 fail
 
 			painter.setCompositionMode(QPainter.CompositionMode_SourceOver)
 			painter.drawImage(offsetX, offsetY, thumb)

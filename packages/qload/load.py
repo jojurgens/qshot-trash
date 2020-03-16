@@ -21,10 +21,10 @@ LOG = _loggers.getLogger(__name__)
 
 def load_filelist(self, entities, filters):
 	"""Goddamn hack"""
+	filters = filters or {}
 	LOG.info('load_filelist - %i entities (%i filters)'
 	         % (len(entities), len([x for x in filters.values() if x])))
 
-	filters = filters or {}
 	db_files = paths.get_projectfiles2(entities, filters)
 	db_files_by_entity = {}
 	for f in db_files:

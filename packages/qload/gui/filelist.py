@@ -102,7 +102,7 @@ class MainWidget(QtGui.QTabWidget):
 		if self.currentIndex()==0:
 			return self.groupedView.slected()
 		else:
-			return self.fileList.content.selectedEntities()
+			return self.fileList.selectedEntities()
 
 	def loadShit(self, entities, context):
 		self._log.debug('')
