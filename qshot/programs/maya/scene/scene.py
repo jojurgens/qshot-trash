@@ -478,17 +478,22 @@ def savePrompt(ignoreEmptyScene=True):#checkNeedSaving=True, checkIsEmpty=True):
 
 
 def openFile(path):
+	if savePrompt()==0:
+		return False
+	# Maybe this fixes that Martina bug...
+	p.mel.eval('file -f -new')
 
-	savePrompt()
-	# Frode v er vell bare om attributter skal være short name eller long name i fila som lagers, 0 er short, 1 er long.
-	# p er vell antall desimaler i tall, default er vell 17. kan ikke se en option for f
+	# Frode: er vell bare om attributter skal være short name eller long name i fila som lagers,
+	# 0 er short, 1 er long.  p er vell antall desimaler i tall, default er vell 17.
+	# kan ikke se en option for f
 	command = ('file -f -options "v=0;p=17;f=0"  -ignoreVersion  -typ "{ma_mb}" -o "{path}"'
 			   .format(path=path, ma_mb='.mayaBinary' if path.endswith('.mb') else 'mayaAscii'))
 	print(command)
 	p.mel.eval(command)
 	return True
-# This suddenly dies on me. Original command is in C:\Program Files\Autodesk\Maya2018\scripts\others\performFileAction.mel, line 874
 
+# Original openFile function suddenly died on me.
+# Original command is in C:\Program Files\Autodesk\Maya2018\scripts\others\performFileAction.mel, line 874
 """
 def openFile(path):
 	'''Uses Maya's standard ``performFileAction``, so that all
