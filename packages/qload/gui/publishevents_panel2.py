@@ -19,9 +19,12 @@ class PublishEventList(xtree.XTreeWidget):
 	    #{'name': 'Message', 'code': 'message', 'width': 20}
 	    ]
 
-	def __init__(self, parent):
+	def __init__(self, parent, app):
 		super(PublishEventList, self).__init__(parent)
 		self._log.info('')
+		self.app = qshot.core.connect_to_app2020(self, app, 'PublishEventList')
+		prefs = self.app.preferences2018
+
 		headerItem = QtGui.QTreeWidgetItem([x['name'] for x in self._columns])
 		self.setHeaderItem(headerItem)
 		try:
@@ -29,11 +32,10 @@ class PublishEventList(xtree.XTreeWidget):
 		except AttributeError:
 			print(str(self.header()) + ' - setResizeMode')
 
-		self.setColumnWidth(0, 75)
+		self.setColumnWidth(0, prefs.publishevents_thumbnail_width)
 		self.setMouseTracking(True)
 		self._hoverHack = True
 		self.setHoverMode(xtree.XTreeWidget.HoverMode.HoverRows)
-		#self.setHoverBackground
 		self.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
 		self.header().setStretchLastSection(True)
 
@@ -165,7 +167,7 @@ class PublishSummaryDelegate (QtGui.QItemDelegate):
 
 if __name__=='__main__':
 	qapp = QtGui.QApplication([])
-	widget = PublishEventList(-1)
+	widget = PublishEventList(-1, None)
 	widget.resize(400, 800)
 	widget.load('sabeltann')
 	widget.show()

@@ -1,46 +1,13 @@
 __all__ = ['Preferences']
 import time
 import warnings
+from copy import deepcopy
+
 import qshot
 import qshot.loggers2 as lg
 
 #_LOG = lg.getLogger(__name__)
 _PREFSLOG = lg.getLogger('qshot.PREFS.core_preferences')
-
-DEFAULTS = {
-    'playback': {
-	        'play_with':       'rv',
-	        'fullscreen':      False,
-	        'quicktime_in_rv': True,
-	        'session_beta':    True,
-	        'format':          'proxy',
-	        'play_audio':      True,
-	        'rvpush':          'set',
-            'skip_omit':       False,
-            'skip_subshots':   False,
-            'faster_server':   False,
-            #qshot.constants.RV_FAST: False,
-	        'audio_offset':     0,
-	        'take_version':     '1k',
-	        'matte':            (None,None),
-	        'playback_range':   {},
-	        'handle_length':    {'default': (2,2),
-	                             'solan':   {'default': (6,6)},
-	                             'solan2': {
-	                                 'animatic': (0,0),
-	                                 'default': (10,10)
-	                              },
-	                             'hakkebakke': {
-	                                 'animatic': (0,0),
-	                                 'default': (10,10)
-	                              },
-	                             'knutsen': {
-	                                 'default': (2,2),
-	                                 'layout': (2,2),
-	                             }}}
-    }
-
-SEPARATE_SIDEBARS = False
 
 class _Constants:
 	PROJECT = 'project2018'
@@ -55,6 +22,11 @@ class Preferences(object):
 	Note that *parts* of the settings are saved by the old main_config.GuiConfig
 	class. As usual, this class here comes from a refactor that wasn't finished.
 	"""
+	_preferences_default = {'prefs_from_core_Preferences': 'puke'}
+	"""Defaults may be stored here or on the app""" # perhaps use only one
+
+	_FUNKY_PREFS_REFACTOR_2020 = False # qload only, for now
+
 	def __init__(self, app, preference_defaults, save_prefs_to_db):
 		if not isinstance(app.id_2018, (list, tuple)):
 			qshot.RAISE_HELL('App has no version number - settings will not be saved')
@@ -64,38 +36,48 @@ class Preferences(object):
 
 		# The following are set when reading prefs - but we set them here to help
 		# with code completion in Wing/PyCharm. Note that these are QshotGui only - need to refactor
-		#if app.id_2018[0]=='Qshot':
-		self.children = {}
+		if not self._FUNKY_PREFS_REFACTOR_2020:
+			self.children = {}
 
-		if SEPARATE_SIDEBARS:
-			self.sidebars = {}
 		self.widgets = {}
 
+		# Get saved settings. Currently, only QSettings are supported
 		self._settings = QtSettings(self._app)
+
+		# Add all saved settings to this class. Note that the default values may
+		# have been set already, to faciliate code completion and such. This has
+		# the same effect as just defining defaults in a dict, so the saved
+		# settings will always win
 		for k, v in self._settings.settings().items():
 			self.__dict__[k] = v
 
 		self._stateful_widgets = {}
-		this = self.__dict__
-		if preference_defaults:
-			for k, v in preference_defaults.items():
-				if k not in this and k!='_meta':
-					this[k] = v
-		else: # stupid, I know
-			for k, v in DEFAULTS.items():
-				if k not in this and k!='_meta':
-					this[k] = v
 
-		if (app.id_2018[1] in ('QshotWindow','EntityWindowApp')
-		    or app.id_2018[0]=='MsSync'):
-			self.playPrefs = {}
-			self._setupPlaybackPrefs()
+		if preference_defaults: # Set any defaults that have no saved value
+			preference_defaults = deepcopy(preference_defaults)
+			for k, v in deepcopy(self._preferences_default).items():
+				if k not in preference_defaults:
+					preference_defaults[k] = v
+		else:
+			preference_defaults = deepcopy(self._preferences_default)
+
+		self._apply_defaults(self.__dict__, preference_defaults)
+
+	def _apply_defaults(self, prefs, defaults):
+		for k, v in defaults.items():
+			if isinstance(v, dict):
+				if k in prefs:
+					self._apply_defaults(prefs[k], v)
+				else:
+					prefs[k] = v
+			elif k not in prefs and k!='_meta':
+				prefs[k] = v
 
 	_marker = object()
 	def get(self, key, default=_marker):
 		_PREFSLOG.debug("Get preferences for '%s'" % key)
 		# Hack - when creating a duplicate page, reuse prefs from first one
-		# YOU FUCKING BALL OF WOOL
+		# YOU STUPID BALL OF WOOL
 		# I don't think this works - or has even been implemented
 		##for x in '[1] [2] [3] [4] [5] [6] [7] [8] [9]'.split(' '):
 		##	if x in key:
@@ -106,8 +88,6 @@ class Preferences(object):
 			x = self.__dict__[key]
 		elif key in self.children.keys():
 			x = self.children[key]
-		elif SEPARATE_SIDEBARS and key in self.sidebars.keys():
-			x = self.sidebars[key]
 		elif default != self._marker:
 			x = default
 		else:
@@ -131,6 +111,8 @@ class Preferences(object):
 		self._settings.set_preference_value(key, value)
 
 	def save_preferences(self):
+		if self._FUNKY_PREFS_REFACTOR_2020:
+			return self.save_preferences_2020()
 		_PREFSLOG.debug("")
 		if self._cleared_settings: # This is usually True if user has selected "Clear P" in gui. If so, do nothing
 			return
@@ -159,9 +141,9 @@ class Preferences(object):
 
 				# The save preference methods are named differently, to make
 				# them easier to locate when searching for usages.
-				if hasattr(item, 'appPrefs_sidebarGetState'):
-					if SEPARATE_SIDEBARS:
-						continue
+				if hasattr(item, 'getPrefs2020'):
+					prefs = item.getPrefs2020()
+				elif hasattr(item, 'appPrefs_sidebarGetState'):
 					prefs = item.appPrefs_sidebarGetState()
 				elif hasattr(item, 'getPreferences_grid'):
 					from qshot.qgrid2 import Controller, GridPreferences
@@ -186,25 +168,68 @@ class Preferences(object):
 			qshot.RAISE_HELL('_stateful_widgets')
 		for name, widget in self._stateful_widgets.items():
 			self.widgets[name] = widget.statefulSettings()
-
-		if SEPARATE_SIDEBARS:
-			builtSidebars = self.__save_sidebars()
-			data['sidebars'].update(builtSidebars)
-		else:
-			data.pop('sidebars', None)
+		if 'sidebars' in data:
+			qshot.RAISE_HELL('PREFS SIDEBAR')
+		data.pop('sidebars', None) # huh?
 
 		# Parts of the prefs are still in the old GuiConfig system, so call save
 		# on that as well. The actual data will be written by that class.
 		if hasattr(self._app, 'global_config'):
 			self._app.global_config.save()
 
+		# Okay... So, the current system is to write prefs for
+		# each widget/objectName. But what if we want to write directly to prefs
+		# Maybe above should be getWidgetState and writing directly should be getPreferences
+		#- or something along those lines
+		# Just trying this out for now...
+		for item in self._app.registry.connected_list:
+			if hasattr(item, 'getPrefs2020'):
+				prefs = item.getPrefs2020()
+			if any([k in data.keys() for k in prefs.keys()]):
+				qshot.RAISE_HELL('Duplicate prefs entry: %s' % k)
+
 		self._settings.save(data)
-		##import pprint
-		##ksjdksjdj = self.children['sabeltann/Shot-page[0]/SideBar']['boxes'].copy()
-		##ksjdksjdj.pop('taskfiltersBANANA')
-		##ksjdksjdj.pop('qube')
-		##ksjdksjdj_clean = check_type(None, '', ksjdksjdj)
-		##print(pprint.pformat(ksjdksjdj_clean))
+		_PREFSLOG.debug("")
+
+	def save_preferences_2020(self):
+		_PREFSLOG.debug("")
+
+		if self._cleared_settings:
+			# This is usually True if user has selected "Clear Preferences" in gui. If so, do nothing
+			return
+
+		# Auto save state for widgets that have a getWidgetState method.
+		# These are saved to the `widgets` dict, keyed by objectName
+		widgets = {}
+		for item in self._app.registry.connected_list:
+			# Loop through all widgets that are known to app and call the relevant
+			# getWidgetState on those that have that method.
+
+			if hasattr(item, 'getWidgetState'):
+				name = self._validate_widget(item)
+
+				if name in widgets:
+					qshot.RAISE_HELL('Duplicate objectName: %s' % name)
+					continue
+
+				state = item.getWidgetState()
+
+				if state==qshot.constants.restore_defaults: # eh, forgot how this was supposed to work
+					self.widgets.pop(name, None)
+				elif prefs:
+					self.widgets[name] = state
+
+		for item in self._app.registry.connected_list:
+			if hasattr(item, 'getPrefs2020'):
+				prefs = item.getPrefs2020()
+				#if any([k in self.__dict__.keys() for k in prefs.keys()]):
+				#	qshot.RAISE_HELL('Duplicate prefs entry: %s' % k)
+				for k, v in prefs.items():
+					setattr(self, k, v)
+
+		data = self.__dict__.copy() # Settings are stored on Preferences object. Should probably store it on one attr
+		[data.pop(k) for k in data.keys() if k.startswith('_')] # Remove stuff on this class that are NOT actually prefs
+		self._settings.save(data)
 		_PREFSLOG.debug("")
 
 	def clear_preferences(self):
@@ -231,32 +256,6 @@ class Preferences(object):
 			raise TypeError('objectName must be string')
 		return name
 
-	def __save_sidebars(self, echo=False): # not used, I think
-		_PREFSLOG.info('__save_sidebars')
-		import qshot.gui.sidebar.sidebar as sidebar
-		sidebars = {}
-
-		for item in self._app.registry.connected_list:
-			if any([hasattr(item, x) for x in ('appPrefs_sidebarGetState',
-			                                   #'saveBoxSettings',
-			                                   #'thisFuckingPrefsSavingRefactor'
-			                                   )]):
-
-				name = self._validate_widget(item)
-				if name in sidebars:
-					raise RuntimeError('Duplicate objectName: %s' % name)
-
-				if hasattr(item, 'appPrefs_sidebarGetState'):
-					prefs = item.appPrefs_sidebarGetState(updateBoxPrefs=True)
-					prefs # breakpoint 2018-04-03
-
-				if prefs==qshot.constants.restore_defaults:
-					# eh, forgot how this was supposed to work
-					sidebars.pop(name, None)
-				elif prefs:
-					sidebars[name] = prefs
-		return sidebars
-
 	def _fix_string_bools(self, data):
 		if isinstance(data, dict):
 			for k,v in data.items():
@@ -268,32 +267,6 @@ class Preferences(object):
 					data[k] = False
 				elif isinstance(v, dict):
 					self._fix_string_bools(v)
-
-	def _setupPlaybackPrefs(self):
-		_PREFSLOG.nag('')
-		this = self.__dict__
-		for k,v in DEFAULTS['playback'].items():
-			if k not in self.playPrefs:
-				self.playPrefs[k] = v
-
-		handle_length = self.playPrefs.get('handle_length')
-		if not handle_length or isinstance(handle_length, (int,long)):
-			self.playPrefs['handle_length'] = DEFAULTS['playback']['handle_length']
-
-		if 'quicktime' not in self.playPrefs:
-			self.playPrefs['quicktime'] = {
-				'play_with_rv': False,
-				'play_with_quicktime': True,
-				'auto_load': False,
-				'auto_play': True,
-				'loop': False,
-				'play_audio': True
-			}
-		self.playPrefs.setdefault('play_audio', True)
-		self.playPrefs.pop('audio', None)
-		self.playPrefs['quicktime'].setdefault('play_audio', True)
-		self.playPrefs['play_with'] = 'rv'
-		self.playPrefs['audio_offset'] = 0
 
 class QtSettings(object):
 	def __init__(self, app):

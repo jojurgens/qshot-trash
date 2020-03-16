@@ -24,8 +24,9 @@ if __name__=='__main__':
 else:
 	_splashscreen = None
 
-from qshot.core.application import Application as _Appl
+import qshot.core.application
 import qshot.core.gui
+import qshot.core.preferences
 from qload import __version__
 from qpath import Path
 import qshot.loggers2 as loggers
@@ -44,7 +45,9 @@ class QloadApp(qshot.core.application.Application):
 	__restarts__= 0
 	__name__ = 'QLoad'
 
-	_preference_defaults = None
+	_default_preferences = qshot.core.Application._default_preferences.copy()
+	_default_preferences.update({'pref_from_QloadApp': 'barf'})
+
 	_gui_settings = {
 	    'multi_select': True,
 	    'show_snapshot_action': False,
@@ -59,6 +62,7 @@ class QloadApp(qshot.core.application.Application):
 		if not self.project:
 			self.set_project()
 		isinstance(self.gui, qshot.core.gui.Gui)
+		isinstance(self.preferences2018, QloadPreferences)
 
 	def _install_commands(self, command_manager=None, qt_parent=None):
 		self._log.debug('')
@@ -81,7 +85,7 @@ class QloadApp(qshot.core.application.Application):
 			# bug: projectButton.changed is emitted twice
 			return
 		super(QloadApp, self).set_project(project)
-		_Appl.set_project # ide helper
+		qshot.core.application.Application.set_project # ide helper
 
 		if self.window:
 			self.window.logEntry('set_project',
@@ -224,6 +228,22 @@ class QloadApp(qshot.core.application.Application):
 				                                        f, self.app.context)
 				result.append(x)
 			return result
+
+
+class QloadPreferences(qshot.core.preferences.Preferences):
+	_FUNKY_PREFS_REFACTOR_2020 = True
+	_preferences_default = {'prefs_from_QloadPreferences': 'nissetisse'}
+
+	def __init__(self, *args, **kwargs):
+		self.window_width = 1180
+		self.window_height = 650
+		self.publishevents_thumbnail_width = 75
+		self.toolbar_orientation = 1 # Qt.Orientation.Vertical
+		#self.DRITOGFAEN = 123
+
+		super(QloadPreferences, self).__init__(*args, **kwargs)
+
+QloadApp._cls_preferences = QloadPreferences
 
 
 def screenGrab(APPX, entities):

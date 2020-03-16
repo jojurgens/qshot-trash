@@ -8,30 +8,14 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.commands as _qshot_commands
 from qshot import Path
 import qshot.loggers2 as loggers
-_LOGNAME = loggers.getLogName(__file__)
 
 class QshotApp(qshot.core.Application):
-	#__id__ = ('qScripts','QshotApp_%s%s-b' \
-	#           % (_qshot.__version__, ('', '_maya')['maya' in sys.executable]))
-
-	# @app-id-mess:
-	# Refactoring to use _app_id_2018 (temporary name, of course)
-	# See C:\qvisten_pipeline\qshit-dev\qshot\apps\published\test_gridConfig.py
 	_app_id_2018 = ['Qshot', qshot.__id2__]
 
 	_beta = {
 	    'use_view_under_mouse': False
 	}
-
-	_preference_defaults = {
-	    'widgets':{},
-	    'mediaviewer': {
-	        'volume': 0,
-	        'play_audio': True,
-	        'auto_play': True,
-	        'loop': True
-	    },
-	}
+	_default_preferences = {'pref_from_QshotApp': 'barf'}
 
 	def __init__(self, appx=None, widget=None, projectname='', errorlogger='',
 	             name='', id_2018=None, **gui_args):
@@ -39,10 +23,7 @@ class QshotApp(qshot.core.Application):
 		assert appx is None
 		if qshot.EXECUTABLE not in ('maya', 'nuke', 'rv'):
 			assert widget is None
-##		self.app_id = self.__id__
-##		if name:
-##			self.__name__ = name
-##		self.id = self.__id__
+
 		self.gui_args = gui_args
 		qshot.core.Application.__init__(self, appx, widget, projectname,
 		                                errorlogger=errorlogger, id_2018=id_2018) # super
@@ -282,10 +263,66 @@ class Gui(qshot.core.Gui):
 
 QshotApp._gui_class = Gui
 
+import qshot.core.preferences
+
+_PREFSLOG = loggers.getLogger('qshot.PREFS.qshot.application')
+class QshotPreferences(qshot.core.preferences.Preferences):
+	_default_preferences = {
+	    'mediaviewer': {
+	        'volume': 0,
+	        'play_audio': True,
+	        'auto_play': True,
+	        'loop': True,
+	        'drittkula': 123
+	    },
+	    'dritesuppa': 123,
+	    'tryne': {
+	        'basje': 'rompe'
+	    },
+	    'playPrefs': {
+	            'play_with':       'rv',
+	            'FOO': 1,
+	            'FOOBARF': [1,2,3],
+	            'fullscreen':      False,
+	            'quicktime_in_rv': True,
+	            'session_beta':    True,
+	            'format':          'proxy',
+	            'play_audio':      True,
+	            'rvpush':          'set',
+	            'skip_omit':       False,
+	            'skip_subshots':   False,
+	            'faster_server':   False,
+	            #qshot.constants.RV_FAST: False,
+	            'audio_offset':     0,
+	            'take_version':     '1k',
+	            'matte':            (None,None),
+	            'playback_range':   {},
+	            'handle_length':    {'default': (2,2),
+	                                 'solan':   {'default': (6,6)},
+	                                 'solan2': {
+	                                     'animatic': (0,0),
+	                                     'default': (10,10)
+	                                  },
+	                                 'hakkebakke': {
+	                                     'animatic': (0,0),
+	                                     'default': (10,10)
+	                                  },
+	                                 'knutsen': {
+	                                     'default': (2,2),
+	                                     'layout': (2,2),
+	                                 }}}
+	    }
+
+	##def __init__(self, *args, **kwargs):
+	##	super(QshotPreferences, self).__init__(*args, **kwargs)
+
+QshotApp._cls_preferences = QshotPreferences
+
 
 class EntityWindowApp(QshotApp):
 	id_2018 = qshot.__id2__, 'EntityWindowApp'
 	name = 'AssetWindow'
+EntityWindowApp._cls_preferences = QshotPreferences
 
 class EntityWindow(QtGui.QMainWindow):
 	def __init__(self, parent, pageClass, conditions=None, **kwargs):

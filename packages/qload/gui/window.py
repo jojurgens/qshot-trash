@@ -138,13 +138,11 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			                                 'caller': 'toolbar'})
 		self._toolBar = toolbar.ToolBar(self, self.appx._gui_settings)
 
-		# set toolbar orientation to saved or default (on the left, icons only)
-		##orientation = QtCore.QSettings(*self._app_id_refactor)\
-		##    .value('mainWindow_toolBar_orientation')
-		orientation = 2
+		# set toolbar orientation to saved or default (top with icons+text, or on the left with icons only)
+		orientation = self.appx.preferences2018.toolbar_orientation
 		if not orientation:
 			orientation = 2 # default vertical
-		if orientation==2:
+		if orientation==2: # Qt.Orientation.Vertical
 			self.addToolBar(Qt.LeftToolBarArea, self._toolBar)
 			self._toolBar._onOrientationChanged(2)
 			self._toolBar.setStyleSheet('background-color: rgb(50,50,50)')
@@ -287,7 +285,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			self.hide()
 			event.ignore()
 		else:
-			self.appx.shutdown()
+			self.appx.shutdown(_savePreferencesOnShitdonw2020=True)
 			super(PublishedWindow, self).closeEvent(event)
 
 	def getTab(self, name):
@@ -360,3 +358,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 				self._logEntriesHACK = []
 			self._logEntriesHACK.append(data)
 
+	def getPrefs2020(self):
+		return {
+		    'window_width': self.width(),
+		    'window_height': self.height(),
+		    'toolbar_orientation': int(self._toolBar.orientation())
+		}

@@ -11,8 +11,9 @@ from qload.gui import grouped_view
 
 
 class GroupedViewWidget(QtGui.QWidget):
-	def __init__(self, parent):
+	def __init__(self, parent, app):
 		super(GroupedViewWidget, self).__init__(parent)
+		self.app = qshot.core.connect_to_app2020(self, app, 'GroupedViewWidget')
 		self._firstShown = False
 		self.mainLayout = QtGui.QVBoxLayout(self)
 		self.setLayout(self.mainLayout)
@@ -37,7 +38,7 @@ class GroupedViewWidget(QtGui.QWidget):
 		self.splitter.addWidget(w)
 
 		import publishevents_panel2
-		self.publishEvents = publishevents_panel2.PublishEventList(-1)
+		self.publishEvents = publishevents_panel2.PublishEventList(self, app)
 		self.splitter.addWidget(self.publishEvents)
 
 	def showEvent(self, event):
@@ -68,7 +69,7 @@ class MainWidget(QtGui.QTabWidget):
 		app.connect_signal(self.fileList.widget.signal_command)
 
 		# -------------------------------------------------------------------------
-		self.groupedViewWidget = GroupedViewWidget(self)
+		self.groupedViewWidget = GroupedViewWidget(self, self.app)
 		self.groupedView = self.groupedViewWidget.groupedView
 
 		self.app.register_widget('groupedView', self.groupedView)

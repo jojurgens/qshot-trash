@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
 __all__ = ['Api', 'AppRegistry', 'Application', 'Cache', 'Commands', 'Gui',
-           'connect_app2018', 'connect_to_app2',
+           'connect_app2018', 'connect_to_app2', 'connect_to_app2020',
            'get_app_from_parent', 'restart_app']
 
 import os, sys
@@ -51,9 +51,10 @@ class Application(object):
 	_classes = {
 	    'api': 'Api',
 	    'registry': AppRegistry,
-	    'debug': 'Debug'
+	    'debug': 'Debug',
 	}
-	_preferences_default = {}
+	_cls_preferences = prefs.Preferences
+	_default_preferences = {'pref_from_core.App': 'foo'}
 
 	def __init__(self,
 	             parent_app = None,
@@ -92,8 +93,9 @@ class Application(object):
 		if parent_app:
 			self.preferences2018 = None
 		else:
-			defaults = getattr(self, '_preference_defaults', {})
-			self.preferences2018 = prefs.Preferences(self, defaults, save_prefs_to_db)
+			defaults = getattr(self, '_default_preferences', {}) 
+			self.preferences2018 = self._cls_preferences(self, defaults, save_prefs_to_db)
+			#isinstance(self.preferences2018, prefs.Preferences)
 
 		if save_settings_on_close:
 			self.gui.save_on_close(True)
@@ -453,10 +455,12 @@ class Application(object):
 	def restart(self):
 		pass
 
-	def shutdown(self):
+	def shutdown(self, _savePreferencesOnShitdonw2020=False):
 		# Reset self.__dict__ to remove any references to Qt objects,
 		# in order to avoid crashes when Python exits.
 		# Todo? Close threads?
+		if _savePreferencesOnShitdonw2020 and self.preferences2018:
+			self.preferences2018.save_preferences()
 		self.gui.__dict__ = {}
 		self.registry.__dict__ = {}
 		self.__dict__  = {}
@@ -464,6 +468,7 @@ class Application(object):
 		session.SESSION.close()
 		if session.EVENTLOG_SESSION:
 			session.EVENTLOG_SESSION.close()
+			
 
 
 		#from qshot.qt import QtGui, QtCore
@@ -636,7 +641,7 @@ def connect_to_app2(widget, app=None, name='', persistent=True):
 		name = str(widget).split(' ')[0][1:]
 	app.register_widget(name, widget, persistent)
 	return app
-
+connect_to_app2020 = connect_to_app2
 
 def connect_app2018(thing, app=None, name='', signals=None,
                     get_from_parent=True, persistent=True):
