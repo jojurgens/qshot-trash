@@ -10,7 +10,7 @@ import qshot.sql.model as m
 
 import qload
 from qload import publish_scratch
-from qload import request
+from qload import requests
 
 LOG = logging.getLogger(__name__)
 
@@ -49,7 +49,7 @@ def get_projectfiles2(entities, filters):
 	querystr = api.format_query(query)
 	querystr = querystr.replace('`Asset`.id = [','`Asset`.id IN (')\
 		                 .replace(']))',')))')
-	all_files = request.execute_query(querystr)
+	all_files = requests.execute_query(querystr)
 
 	entities = dict((x['id'],x) for x in entities)
 	for f in all_files:

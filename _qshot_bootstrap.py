@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime
 
-__version__ = '3.0-beta55-dev3'
+__version__ = '3.0-beta55-dev4'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
 
@@ -390,12 +390,24 @@ def bootstrap_sqalchemy():
 		sys.path.append(EXTERNAL_C)
 		import MySQLdb
 	try:
+		sys.path.insert(0, r'C:\qvisten_pipeline\qshot35\qshot_2.7.9\external\sqlalchemy')
 		import sqlalchemy
-	except ImportError:
-		rootdir = os.path.dirname(__file__)
-		importdir = os.path.normpath(VENDOR_DIR+'/sqlalchemy')
-		sys.path.append(importdir)
-		import sqlalchemy
+		sys.path.pop(0)
+	except ImportError as err:
+		if _IS_MAYA or _IS_NUKE:
+			# SqlAlchemy 1.x crashes in Maya and Nuke, unless it has been built against it.
+			# So for now, we'll use 0.9.8
+			sys.path.append(r'C:\qvisten_pipeline\qshot35\qshot_2.7.9\external\sqlalchemy')
+			import sqlalchemy
+		else:
+			raise err
+
+	# Swallow annoying SqlAlchemy unicode warning
+	import warnings
+	annoying_warning = 'Unicode type received non-unicode bind param value'
+	if not ('SRE_Pattern' in str(warnings.filters[0][1])
+		        and warnings.filters[0][1].pattern == annoying_warning):
+		warnings.filterwarnings("ignore", message=annoying_warning)
 	return sqlalchemy
 
 if __name__=='__main__':

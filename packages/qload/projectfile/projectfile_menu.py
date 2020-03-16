@@ -143,7 +143,6 @@ class _BaseMenu(object):
 		self._formWidget = projectfile_form.create_form(self, self.first.treeItemx)
 
 
-
 class ViewContextMenu(_BaseMenu, qshot.gui.menus.ViewContextMenu):
 	__logname = 'qgui.menus.ViewContextMenu'
 	_debug = qshot.loggers2.getLogger(__logname).debug

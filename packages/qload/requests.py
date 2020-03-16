@@ -75,4 +75,4 @@ def snapshot_resolve_entities(entity_type, *args, **kwargs):
 	return result
 
 def execute_query(*args, **kwargs):
-	api.execute_query(*args, **kwargs)
+	return api.execute_query(*args, **kwargs)

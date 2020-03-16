@@ -141,7 +141,7 @@ shotgun = Shotgun()
 
 
 class Qshot(_Icons):
-	def __init__(self, rootpath=ICONS + 'qshot/'):
+	def __init__(self, rootpath=ICONS + 'qs'+'hot/'):
 		for subdir in ('', 'entities', 'status', 'step', 'solan'):
 			path = rootpath+subdir
 			if _os.path.exists(path):
