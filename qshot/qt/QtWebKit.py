@@ -3,22 +3,38 @@ import _qshot_bootstrap
 from _qshot_bootstrap import QT_VERSION
 _ENABLE_QTWEBKIT = True
 
+
 if QT_VERSION.lower() == 'pyside':
 	from PySide.QtWebKit import *
 	import PySide.QtWebKit as PyQt_or_PySide
+
+	
 elif QT_VERSION.lower() == 'pyside2':
+	# Different versions of PySide2 have different names for the web modules,
+	# just to make everyone's life even MORE miserable than it already is. (March 16, 2020)
 	try:
-		from PySide2.QtWebEngineWidgets import QWebEngineView as QWebView
-		import PySide2.QtWebEngineWidgets as PyQt_or_PySide
+		import PySide.QtWebKit as PyQt_or_PySide
+		from PySide2.QtWebKit import *
+		#from PySide2.QtWebKit import QWebSettings as QWebEngineSettings
+		#from PySide2.QtWebKit import QWebView as QWebEngineView
+		QWebSettings = None
 	except ImportError:
-		# Anaconda
-		# Silly hack - just avoid sadness when importing classes that inherit QWebView
-		# Of course any use of QWebView methods will produce errors
-		from PySide2.QtWidgets import QWidget as _QWidget
-		class QWebView(_QWidget):
-			def setHtml(self, *x):
-				print('QWebView fuckBoing')
-		_ENABLE_QTWEBKIT = False
+		try:
+			import PySide.QtWebEngineWidgets as PyQt_or_PySide
+			from PySide2.QtWebEngineWidgets import *
+			from PySide2.QtWebKit import QWebEngineView as QWebView
+			from PySide2.QtWebKit import QWebEngineSettings as QWebSettings
+		except ImportError:
+			# Ugly hack - just to avoid errors when importing classes that inherit
+			# QWebView/QWebEngineView. Of course any actual attempt to use this widget
+			# with QWebView methods will produce errors
+			from PySide2.QtWidgets import QTextBrowser as _faen_ta
+			class QWebView(_faen_ta):
+				pass
+				#def setHtml(self, html):
+				#	self.setHtml(html)
+			_ENABLE_QTWEBKIT = False
+			
 else:
 	if QT_VERSION=='PyQt5':
 		from PyQt5.QtWebKit import *
@@ -31,6 +47,7 @@ else:
 		except ImportError:
 			from PyQt4.QtGui import QWidget as QWebView
 			_ENABLE_QTWEBKIT = False
+	
 
 if _ENABLE_QTWEBKIT:
 	__file_original__ = PyQt_or_PySide.__file__
