@@ -103,6 +103,10 @@ class ConfigMenu(QtGui.QMenu):
 			               partial(acrun.omniplan_dump, 'Asset', prj),
 			               icon=qicons.filetypes.excel.QIcon)
 		schedule.addSeparator()
+		qth.makeAction(schedule, 'Export Kardemomme Asset/Shots',
+					   acrun.kardemomme_asset_shots,
+					   icon=qicons.filetypes.excel.QIcon)
+		schedule.addSeparator()
 		qth.makeAction(schedule, 'Batch create tasks...',
 					   partial(acrun.bulk_create_tasks),
 					   icon=qicons.icons.command_prompt_16.QIcon)
