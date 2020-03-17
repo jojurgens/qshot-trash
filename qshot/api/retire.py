@@ -247,20 +247,22 @@ def retire_shot(rec, commit=True):
 	                         'tasks': [x.id for x in rec.tasks],
 	                         'notes': [x.id for x in rec.notes],
 	                         'versions': [x.id for x in rec.versions],
-	                         'project_id': rec.project_id,
+							 'project_id': rec.project_id,
 	                         'environment': qshot.get_environment(minimal=True) })
+	if hasattr(rec, 'scene_id'):
+		retire.data['scene_id'] = rec.scene_id
 	retire.add_to_session()
 	_prnt(rec)
 
 	seqname = rec.seqname
 	seq = rec.sequence
 	assert rec in seq.shots
-	#rec.sequence = None
+	##rec.sequence = None
 
 	_unlink_parents(rec)
 
-	if rec.parent:
-		rec.parent
+	##if rec.parent:
+	##	rec.parent
 	parent = rec.parent
 
 	rec.parent = None
