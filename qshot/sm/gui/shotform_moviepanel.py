@@ -39,21 +39,22 @@ class _AutoResizeScrollArera(QtGui.QScrollArea):
 
 	def resizeEvent(self, event):
 		super(_AutoResizeScrollArera, self).resizeEvent(event)
-		w,h = self.width(), self.height()-WEBVIEW_ADD_HEIGHT
-		h2 = int(w / 1.777777)
-		if h2 > h:
-			w2 = int(h * 1.777777)
-##			print '@2w/h: %i/%i - w2/h2: %i/%i  -- rz: %ix%i' % (w,h,w2,h2,w2, h)
-			self.thumbSucker.resize(w2, h)
-			self.thumbSucker.setMaximumWidth(w2)
-			self.thumbSucker.setMaximumHeight(h)
-		else:
-			self.thumbSucker.resize(w, h2)
+		if hasattr(self, 'thumbSucker'): #deprecated
+			w,h = self.width(), self.height()-WEBVIEW_ADD_HEIGHT
+			h2 = int(w / 1.777777)
+			if h2 > h:
+				w2 = int(h * 1.777777)
+	##			print '@2w/h: %i/%i - w2/h2: %i/%i  -- rz: %ix%i' % (w,h,w2,h2,w2, h)
+				self.thumbSucker.resize(w2, h)
+				self.thumbSucker.setMaximumWidth(w2)
+				self.thumbSucker.setMaximumHeight(h)
+			else:
+				self.thumbSucker.resize(w, h2)
 		self.resized.emit()
 
 
 	def _delayedResizeEvent(self):
-		if self.webView.isVisible():
+		if hasattr(self, 'webView') and self.webView.isVisible():
 			self.webView.set_webview(None, True)
 
 

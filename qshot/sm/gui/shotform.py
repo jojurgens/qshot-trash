@@ -34,12 +34,13 @@ _LOGNAME = loggers.getLogName(__file__)
 RELOAD = CONFIG.debug['reload_details_scratch']
 AUTO_SAVE = True
 
-UI2 = not CONFIG.SOLAN_REDESIGN
-UI3 = CONFIG.SOLAN_REDESIGN
+UI2 = True
 NEW_SABEL_UI=['sabeltann', 'qshot_test_project', 'knutsen2', 'reven',
               'kutoppen2', 'kardemommeby']
 MOMME = 'kardemommeby'
 NEW_MOMME_UI = NEW_SABEL_UI + [MOMME]
+_ASSET_TYPES = ['char', 'prop', 'set', 'setdress',
+				'setprop', 'setext', 'vfx', 'vehicle']
 
 import _shotform_base
 
@@ -98,17 +99,14 @@ class Details(_shotform_base.Details):
 		self.gui = shot_form_ui.Ui_Form()
 		self.gui.setupUi(self)
 		if self.projectname in NEW_SABEL_UI:# and not MOMME:
-			self.gui.TOP_SHITBANG.hide()
-			self.gui.f_location.hide()
-			self.gui.f_sm_set.hide()
-			self.gui.hideMe.hide()
+			for name in ('TOP_SHITBANG', 'f_location', 'f_sm_set', 'stupidStuff',
+						 'hideMe', 'cockSucker', 'titleWidget'):
+				widget = getattr(self.gui, name, None)
+				if widget:
+					widget.hide()
 
 		# set objectName AFTER loading ui, so we override default from ui file
 		self.setObjectName(self.mainPage.objectName()+'/details')
-
-		if hasattr(self.gui, 'cockSucker'):
-			qshot.RAISE_HELL('self.gui.cockSucker')
-			self.gui.cockSucker.hide()
 
 		self._setupSplitters()
 
@@ -359,8 +357,8 @@ class Details(_shotform_base.Details):
 ##					print "Angel's bug ShotGroup bug!"
 ##				else:
 ##					return
-			if UI2 and not self.gui.widget.isVisible():
-				return # breakpoint 2015-09-08
+##			if UI2 and not self.gui.widget.isVisible():
+##				return # breakpoint 2015-09-08
 
 		self.current_entity = entity
 		if entity:
@@ -998,7 +996,7 @@ class Form(_FormBase):
 			if event.modifiers() == Qt.ControlModifier:
 				return
 			QtGui.QScrollArea.wheelEvent(self.gui.left_scrollArea, event)
-		if UI2:
+		if UI2 and hasattr(self.gui, 'left_scrollArea'):
 			self.gui.left_scrollArea.wheelEvent = override_wheelEvent
 
 		import qshot.config._stupid_gui_config as config_gui
@@ -1009,9 +1007,6 @@ class Form(_FormBase):
 
 		if hasattr(self.gui, 'button_cameraAttachment'):
 			self.gui.button_cameraAttachment.hide()
-
-		if UI3:
-			self.gui.shitScroll.hide()
 
 		if self.sm and hasattr(self, 'shot_group'):
 			self.shotGroup = details_widgets.ShotGroupHackParty(self)
@@ -1138,7 +1133,7 @@ class Form(_FormBase):
 			self.gui.puppet_paste.clicked.connect(
 				lambda *x: shat.copyPasteAssets(self.daddy.PANELS, contr, 'paste_char'))
 
-		for typ in ('char','prop','set','other','vfx','vehicle','setdress','setprop'):
+		for typ in _ASSET_TYPES:
 			if hasattr(self.gui, typ+'_copy'):
 				copy, paste = getattr(self.gui, typ+'_copy'), getattr(self.gui, typ+'_paste')
 				copy.clicked.connect(
@@ -1293,6 +1288,7 @@ class Form(_FormBase):
 ##(self, completerClass=None, column=None,
 ##	                      instaLoad=False, **kwargs):
 
+
 	def _setupCompleters_sabeltann(self, refresh, which):
 		self.gui.f_tagstr.setCompleterClass(tagEditor2.TagCompleter,
 		                                    entity_type='Shot',
@@ -1300,11 +1296,10 @@ class Form(_FormBase):
 		#project_id=self.daddy.config_page['project']['id'],)
 
 
-		for asstype in ('char','prop','set','setdress', 'setprop','vfx','vehicle'):
+		for asstype in _ASSET_TYPES:
 			widget = getattr(self.gui, 'f_asset_'+asstype, None)
-			if widget is None:
-				if asstype=='setprop':
-					widget = getattr(self.gui, 'f_asset_setdress', None)
+			if widget is None and asstype=='setprop':
+				widget = getattr(self.gui, 'f_asset_setdress', None)
 			if not widget is None:
 				widget.setCompleterClass(completerClass = details_widgets.SabelAssetCompleter2018,
 										assetType=asstype, assets=self.pconfig.ASSETS)
