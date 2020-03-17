@@ -371,7 +371,7 @@ def fetch_assets_tasks(projectname):
 	LOG.info('')
 	# caching assets, used when developing gui
 	if USE_CACHE:
-		cache = Path(r'C:\qvisten_pipeline\qshot-dev\qshot\qt\projexui\assets_pickle_%s.pcl' % projectname)
+		cache = Path(r'C:\qvisten_pipeline\qshot\.cache\assets_pickle_%s.pcl' % projectname)
 		try:
 			assets_sorted = cache.read(pickle=True)
 			return assets_sorted
@@ -385,6 +385,6 @@ def fetch_assets_tasks(projectname):
 		assets_sorted[x['type']].append(x)
 
 	if USE_CACHE is not False:
-		cache = Path(r'C:\qvisten_pipeline\qshot-dev\qshot\qt\projexui\assets_pickle_%s.pcl' % projectname)
+		cache = Path(r'C:\qvisten_pipeline\qshot\.cache\assets_pickle_%s.pcl' % projectname)
 		cache.write(assets_sorted, pickle=True)
 	return assets_sorted

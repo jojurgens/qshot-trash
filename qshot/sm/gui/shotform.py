@@ -16,31 +16,36 @@ import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 from qshot.lib.qpath import Path
 import qshot.config as CONFIG
+import qshot.config._stupid_gui_config
 import qshot.qt.delayedSignalProxy
 import qshot.sm.gui.shotform_widgets as details_widgets
 import qshot.gui.misc
 import qshot.gui.tagEditor2 as tagEditor2
+import qshot.gui.misc
 import qshot.sm.gui.shotform_moviepanel as shotform_moviepanel
 import qshot.sm.gui.shotform_assetboxes as shotform_assetboxes
 from qshot.sm.gui.shotform_config import getPageConfig
 import qshot.sm.gui.shotform_scratch as scratch
 import qshot.entities.shot.page.shot_actions as shat
+import qshot.gui.misc
+import qshot.config._stupid_gui_config
 
 import qshot.loggers2 as loggers
 _LOGNAME = loggers.getLogName(__file__)
 
 RELOAD = CONFIG.debug['reload_details_scratch']
 AUTO_SAVE = True
-DETAILS_CONFIG_DEFAULTS = {
-    'has_webview': True,
-    'has_taskbox': False
-}
 
-UI2 = not CONFIG.SOLAN_REDESIGN
-UI3 = CONFIG.SOLAN_REDESIGN
-NEW_SABEL_UI=('sabeltann', 'qshot_test_project', 'knutsen2', 'reven', 'kutoppen2')
+UI2 = True
+NEW_SABEL_UI=['sabeltann', 'qshot_test_project', 'knutsen2', 'reven',
+              'kutoppen2', 'kardemommeby']
+MOMME = 'kardemommeby'
+NEW_MOMME_UI = NEW_SABEL_UI + [MOMME]
+_ASSET_TYPES = ['char', 'prop', 'set', 'setdress',
+				'setprop', 'setext', 'vfx', 'vehicle']
 
 import _shotform_base
+
 class Details(_shotform_base.Details):
 	page_type = None
 	_scratch = scratch
@@ -52,71 +57,6 @@ class Details(_shotform_base.Details):
 	_details_config_overides = {}
 	_resized  = QtCore.pyqtSignal()
 
-	def __init__(self, parent, APPX, project, mainPage, standalone=False):
-		self._log.debug('')
-		self.DICT = self.__dict__
-		super(Details, self).__init__(parent) # reload fail
-		self.project = project
-		self.projectname = project['code']
-		self._standalone = standalone
-
-		import qshot.core
-		import qshot.gui.pages.entity_page as entity_page
-		assert isinstance(APPX, qshot.core.Application)
-		assert isinstance(mainPage, entity_page.EntityPage)
-
-		self.mainPage = mainPage
-
-		# Resuse same object as on main page, for getting to all the different
-		# panels and grid on both mainpage and this page, and so on. There's a
-		# lot of trash code all over the place that attempts to get hold of
-		# various panels, grids and widgets, that can all be accessed much more
-		# easily by using this class instead
-		self.PANELS = mainPage.PANELS
-
-		self.app18 = qshot.core.connect_to_app2(self, APPX, 'Details')
-		isinstance(self.app18, qshot.application.QshotApp)
-
-		self.config_page = self.mainPage.config_page
-		self.current_entity = None
-		self._current_quicktime = None
-##		self._webView_current_size = [0,0]
-		self.pconfig = getPageConfig(self.projectname)
-
-		self.CONFIG = DETAILS_CONFIG_DEFAULTS.copy()
-		for k,v in self._details_config_overides.items():
-			self.CONFIG[k] = v
-
-		self.form = Form(self, self.app18, self.pconfig)
-
-		self.dirty = False
-		self.initial_values = {}
-		self.setting_initial_values = True
-
-		# Build gui stuff on form. This all should  probably be moved down to form class
-		self.gui = self._setupUi()
-		self.form.gui = self.gui
-
-		qshot.core.connect_to_app2(self.gui.f_tagstr, self.app18, 'TagEditor2')
-
-		self.setting_initial_values = False
-		self.form.main()
-##		self._signalProxy_resized = \
-##	        qshot.qt.delayedSignalProxy.Signal Proxy(self._resized,
-##		                                         delay=0.2,
-##		                                         slot=self._delayed_resizeEvent)
-
-##		if qshot.__version__.startswith('2'):
-##			self.formGrid.LOADER = self.formGrid # compatibility hack
-##			self.mainPageGrid.LOADER = self.mainPageGrid # compatibility hack
-		self._load_shot_grid(self.mainPage.ENTITY_LIST2,
-		                     self.mainPageGrid.LOADER._current_filters)
-
-		if qshot.DEV:
-			usdButton = QtGui.QPushButton('USD')
-			usdButton.clicked.connect(lambda *x: showUsd(self, 0, self.gui.verticalLayout_12, usdButton))
-			self.gui.verticalLayout_12.insertWidget(0, usdButton)
-
 	def __repr__(self):
 		rpr = super(Details, self).__repr__()
 		try:
@@ -124,7 +64,6 @@ class Details(_shotform_base.Details):
 		except:
 			pass
 		return rpr
-
 
 	def _entityStr(self):
 		if self.current_entity:
@@ -147,6 +86,8 @@ class Details(_shotform_base.Details):
 			import qshot.sm.gui.ui.shot_form_knerten4_ui as shot_form_ui
 		elif self.projectname in ('knutsen2', 'kutoppen2'):
 			import qshot.sm.gui.ui.shot_form_knutstoppen2_ui as shot_form_ui
+		elif self.projectname == 'kardemommeby':
+			import qshot.sm.gui.ui.shot_form_kardemommeby_ui as shot_form_ui
 		elif self.projectname in NEW_SABEL_UI:
 			import qshot.sm.gui.ui.shot_form_sabeltann_ui as shot_form_ui
 		elif self.projectname in 'kutoppen':
@@ -159,17 +100,15 @@ class Details(_shotform_base.Details):
 
 		self.gui = shot_form_ui.Ui_Form()
 		self.gui.setupUi(self)
-		if self.projectname in NEW_SABEL_UI:
-			self.gui.TOP_SHITBANG.hide()
-			self.gui.f_location.hide()
-			self.gui.f_sm_set.hide()
-			self.gui.hideMe.hide()
+		if self.projectname in NEW_SABEL_UI:# and not MOMME:
+			for name in ('TOP_SHITBANG', 'f_location', 'f_sm_set', 'stupidStuff',
+						 'hideMe', 'cockSucker', 'titleWidget'):
+				widget = getattr(self.gui, name, None)
+				if widget:
+					widget.hide()
 
 		# set objectName AFTER loading ui, so we override default from ui file
 		self.setObjectName(self.mainPage.objectName()+'/details')
-
-		if hasattr(self.gui, 'cockSucker'):
-			self.gui.cockSucker.hide()
 
 		self._setupSplitters()
 
@@ -181,14 +120,6 @@ class Details(_shotform_base.Details):
 			self.gui.quicktimeSettingsButton.setIcon(qicons2.apps.quicktime_grey.getQIcon())
 
 		self.gui.webView.linkToFormHack(self)
-
-##			if QtGui.qt5:
-##				# this is just too much trouble - screw it
-##				from qshot.gui.widgets import qt5_videowidget
-##				self.videoWidget = qt5_videowidget.VideoPlayer(self)
-##				self.gui.verticalLayout_21.addWidget(self.videoWidget)
-##				self.videoWidget.setMinimumHeight(200)
-##				self.videoWidget.hide()
 
 		if hasattr(self.gui, 'tearOff'):
 			self.gui.tearOff.setIcon(qicons2.gui.open_in_new_window.getQIcon())
@@ -384,7 +315,7 @@ class Details(_shotform_base.Details):
 
 	def disable(self, state=True):
 		if state:
-			1
+			qshot.RAISE_HELL('disable')
 
 	def _formGridSelectionChanged(self, data):
 		if data[qgconst.SL_ROWDATA]:
@@ -428,8 +359,8 @@ class Details(_shotform_base.Details):
 ##					print "Angel's bug ShotGroup bug!"
 ##				else:
 ##					return
-			if UI2 and not self.gui.widget.isVisible():
-				return # breakpoint 2015-09-08
+##			if UI2 and not self.gui.widget.isVisible():
+##				return # breakpoint 2015-09-08
 
 		self.current_entity = entity
 		if entity:
@@ -484,7 +415,6 @@ class Details(_shotform_base.Details):
 		self.thumbController.setThumbnail(entity)
 		if hasattr(self.gui, 'movieWarning'):
 			self.gui.movieWarning.setText('')
-
 
 	def clear(self): # from messy home version. test this!
 		self._log.debug('DetailsTab.clear_form')
@@ -1068,7 +998,7 @@ class Form(_FormBase):
 			if event.modifiers() == Qt.ControlModifier:
 				return
 			QtGui.QScrollArea.wheelEvent(self.gui.left_scrollArea, event)
-		if UI2:
+		if UI2 and hasattr(self.gui, 'left_scrollArea'):
 			self.gui.left_scrollArea.wheelEvent = override_wheelEvent
 
 		if qshot._GUI_STYLE == 'light':
@@ -1079,10 +1009,7 @@ class Form(_FormBase):
 		if hasattr(self.gui, 'button_cameraAttachment'):
 			self.gui.button_cameraAttachment.hide()
 
-		if UI3:
-			self.gui.shitScroll.hide()
-
-		if self.sm:
+		if self.sm and hasattr(self, 'shot_group'):
 			self.shotGroup = details_widgets.ShotGroupHackParty(self)
 			self.gui.button_create_take.clicked[bool].connect(self.create_take)
 		else:
@@ -1207,7 +1134,7 @@ class Form(_FormBase):
 			self.gui.puppet_paste.clicked.connect(
 				lambda *x: shat.copyPasteAssets(self.daddy.PANELS, contr, 'paste_char'))
 
-		for typ in ('char','prop','set','other','vfx','vehicle','setdress','setprop'):
+		for typ in _ASSET_TYPES:
 			if hasattr(self.gui, typ+'_copy'):
 				copy, paste = getattr(self.gui, typ+'_copy'), getattr(self.gui, typ+'_paste')
 				copy.clicked.connect(
@@ -1286,7 +1213,7 @@ class Form(_FormBase):
 		pid = self.daddy.project['id']
 		self.gui.f_tagstr._entity_type = 'Shot'
 		self.gui.f_tagstr._project_id = pid
-		if self.daddy.projectname in NEW_SABEL_UI:
+		if self.daddy.projectname in NEW_MOMME_UI:
 			self._setupCompleters_sabeltann(self, refresh, which)
 			return
 		tags, props, puppets, sets, other = (self.gui.f_tagstr,
@@ -1330,7 +1257,7 @@ class Form(_FormBase):
 		pid = self.daddy.config_page['project']['id']
 		self.gui.f_tagstr._entity_type = 'Shot'
 		self.gui.f_tagstr._project_id = pid
-		if self.daddy.projectname in NEW_SABEL_UI:
+		if self.daddy.projectname in NEW_MOMME_UI:
 			self._setupCompleters_sabeltann(refresh, which)
 		else:
 			# older projects
@@ -1362,6 +1289,7 @@ class Form(_FormBase):
 ##(self, completerClass=None, column=None,
 ##	                      instaLoad=False, **kwargs):
 
+
 	def _setupCompleters_sabeltann(self, refresh, which):
 		self.gui.f_tagstr.setCompleterClass(tagEditor2.TagCompleter,
 		                                    entity_type='Shot',
@@ -1369,11 +1297,10 @@ class Form(_FormBase):
 		#project_id=self.daddy.config_page['project']['id'],)
 
 
-		for asstype in ('char','prop','set','setdress', 'setprop','vfx','vehicle'):
+		for asstype in _ASSET_TYPES:
 			widget = getattr(self.gui, 'f_asset_'+asstype, None)
-			if widget is None:
-				if asstype=='setprop':
-					widget = getattr(self.gui, 'f_asset_setdress')
+			if widget is None and asstype=='setprop':
+				widget = getattr(self.gui, 'f_asset_setdress', None)
 			if not widget is None:
 				widget.setCompleterClass(completerClass = details_widgets.SabelAssetCompleter2018,
 										assetType=asstype, assets=self.pconfig.ASSETS)

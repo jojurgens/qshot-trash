@@ -1,3 +1,5 @@
+from  __future__ import print_function as _pr
+
 # 2019-06-09: Deleted tiny NoteBox - used by InfoPanel in Qshot 2.x
 # Last seen in 1a09956c64cd822b8152c242dde76ebfe07122d1
 
@@ -86,14 +88,14 @@ class InfoPanel(QtGui.QWidget):
 		icon in Windows TaskBar"""
 		# Oh lordie Lord, I hope this works...
 		if self.vlcWidget:
-			print 'DESTROYED vlcWidget', self.vlcWidget.mediaPlayer
+			self._log.debug('Destroyed vlcWidget %s' % self.vlcWidget.mediaPlayer)
 			self.vlcWidget.hide()
 			if self.vlcWidget.mediaPlayer is not None:
 				self.vlcWidget.mediaPlayer.release()
 				self.vlcWidget.deleteLater()
 			self.vlcWidget =  None
 
-	def loadPanel(self, parentPageData, notes=None, secretArg=''):
+	def loadPanel(self, parentPageData, notes=None, passPageWholeWay=None, secretArg=''):
 		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
 		if parentPageData:
 			if isinstance(parentPageData, (list,tuple)):
@@ -104,8 +106,8 @@ class InfoPanel(QtGui.QWidget):
 		else:
 			entity = None
 
-		#if entity['entity_type']!='Movie':
-		self.infoTabs.load(entity)
+		_entity_name = entity['code'] # debug
+		self.infoTabs.load([entity], passPageWholeWay=passPageWholeWay)
 		if self.vlcWidget:
 			if entity:
 				movie = self.getMovie(entity)
@@ -147,6 +149,7 @@ class InfoPanel(QtGui.QWidget):
 
 
 class WebViewPanel(QtGui.QTabWidget): # removed in 2.7 branch
+	_log = logging.getLogger(__name__+'.WebViewPanel')
 	def __init__(self, parent, objectName, parentPageType):
 		super(WebViewPanel, self).__init__(parent)
 		self.setObjectName(objectName)
@@ -163,22 +166,27 @@ class WebViewPanel(QtGui.QTabWidget): # removed in 2.7 branch
 				self.statusView = StatusView(self, objectName+'/statusView')
 				self.addTab(self.statusView, ' Summary ')
 
-	def load(self, entity):
-		if entity is None:
+	def load(self, entities, passPageWholeWay=None):
+		if not entities:
 			self.activityView.setHtml('')
 			if self.statusView:
 				self.statusView.setHtml('')
 			return
 
-		app = qshot.core.get_app_from_parent(self)
-		page = app.page() # fuckit 2.7.2
-		entities = page.selectedEntities()
+		if passPageWholeWay:
+			# page should be passed from loader, or sub panels may not
+			# load correctly when showing Details subpage
+			page = passPageWholeWay
+		else:
+			app = qshot.core.get_app_from_parent(self)
+			page = app.page() # fuckit 2.7.2
+			entities = page.selectedEntities()
 
 		tm = time.time()
 		self.activityView.loadInfoPanel(entities, page)
 		if self.statusView:
 			self.statusView.loadInfoPanel(entities, page)
-		print 'Load panel:', round(time.time()-tm, 3)
+		self._log.debug('Load panel: {:.2f}'.format(time.time()-tm, 3))
 
 
 class ActivityView(QtWebKit.QWebView):

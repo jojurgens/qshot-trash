@@ -17,17 +17,17 @@ LOG = loggers.getLogger(loggers.getLogName(__file__))
 
 def loadAssetBoxes(self, assets):
 	LOG.debug(','.join([x['code'] for x in assets]))
-	from shotform import NEW_SABEL_UI
+	from shotform import NEW_SABEL_UI, _ASSET_TYPES
 	app = getattr(self, 'app18', getattr(self, 'APP', None))
+
 	if app.page().project['code'] in NEW_SABEL_UI:
-		assets_by_type = dict((x,[]) for x in ('char','prop','set',
-		                                       'setdress','setprop','vfx','vehicle'))
+		assets_by_type = dict((x,[]) for x in _ASSET_TYPES)
 		for ass in assets:
 			asstype = ass['type'].lower()
 			if asstype in assets_by_type:
 				assets_by_type[ass['type'].lower()].append(ass['code'])
 
-		for asstype in ('char','prop','set','setdress','setprop','vfx','vehicle'):
+		for asstype in _ASSET_TYPES:
 			widget = getattr(self.gui, 'f_asset_'+asstype, None)
 			if not widget is None:
 				assets = assets_by_type.get(asstype)
@@ -39,6 +39,7 @@ def loadAssetBoxes(self, assets):
 					widget.clear()
 					widget._defaultValue = ''
 	else:
+		# Old shit gui
 		assets_by_type = {'char':[], 'prop': [], 'set':[], 'other': []}
 		for x in assets:
 			asstype = x['type'].lower()

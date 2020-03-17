@@ -362,7 +362,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		if self.width() > 100 or self.height() > 100:
 			self.loadVisibleTabs(**self._lastLoadArgs)
 
-	def loadVisibleTabs(self, data=None, tabPanel=None, **deprecated_args):
+	def loadVisibleTabs(self, data=None, tabPanel=None, passPageWholeWay=None, **deprecated_args):
 		self._lastLoadArgs = {'data': data}
 		if deprecated_args:
 			qshot.RAISE_HELL('Deprecated args passed to EntityTabWidget.loadVisibleTabs(): %s'
@@ -443,7 +443,10 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				if hasattr(tab, 'loadForm'):
 					DO_LOAD(tab.loadForm, rows=allData)
 				else:
-					DO_LOAD(tab.loadPanel, parentPageData=allData)
+					if passPageWholeWay:
+						DO_LOAD(tab.loadPanel, parentPageData=allData, passPageWholeWay=passPageWholeWay)
+					else:
+						DO_LOAD(tab.loadPanel, parentPageData=allData)
 
 	def setDefaultSize(self, width, height):
 		self._log('Set default size: %s/%s' % (width, height))

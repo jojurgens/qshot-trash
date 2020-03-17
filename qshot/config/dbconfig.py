@@ -203,7 +203,7 @@ Use output folder for comp"""
 # .............................................................................
 
 asset_show_shotcount = \
-    BooleanConfig(False, true=('elias', 'knutsen', 'odd', 'sabeltann',
+    BooleanConfig(False, true=('elias', 'knutsen', 'odd', 'sabeltann', 'kardemommeby',
                                'kutoppen', 'kutoppen2', 'knutsen', 'knutsen2'))
 asset_show_shotcount.__doc__ = """\
 Do an extra db query to fetch shot counts etc"""

@@ -1,13 +1,11 @@
+from __future__ import print_function
 import os, sys
-from PyQt4 import QtCore, QtGui, uic
-try:
-	from qshot.lib.qpath import Path
-except:
-	opd = os.path.dirname
-	sys.path.insert(0, opd(opd(opd(__file__))))
-	from qshot.lib.qpath import Path
 
-PYUIC = 'C:/Python27/Lib/site-packages/PyQt4/uic/pyuic.py'
+if __name__=='__main__':
+	sys.path.append('../../')
+
+from qshot import Path
+from qshot.qt import QtGui, QtCore, QT_VERSION
 
 def build(uidir):
 	uidir = Path(uidir)
@@ -20,19 +18,31 @@ def build(uidir):
 		if py.exists() and py.newer(ui):
 			result.append('Up to date: ' + py.name)
 			continue
-		doIt(ui, py)
+		doIt(str(ui), py)
 		result.append('Generated:  ' + py.name)
-	print '-' * 80
-	print '\n'.join(result)
+	print('-' * 80)
+	print('\n'.join(result))
 
 def doIt(ui, py):
 	parentdir = os.path.dirname(os.path.dirname(os.path.dirname(__file__))).replace('\\','/')
 	icondir = parentdir + '/icons/'
 	icondir = icondir.replace('\\','/')
 	icondir = icondir.replace('qshot-dev','qshot')
-	command = ('c:\python27\python.exe "%s" "%s" --execute --debug --indent 0 --output "%s"' % (PYUIC, ui, py))
-	print command
-	os.system(command)
+	if QT_VERSION=='PyQt4':
+		if os.path.exists('C:/Python27/Lib/site-packages/PyQt4/uic/pyuic.py'):
+			command = ('c:\python27\python.exe "C:/Python27/Lib/site-packages/PyQt4/uic/pyuic.py"'
+					   ' "%s" --execute --debug --indent 0 --output "%s"') % (ui, py)
+		else:
+			raise OSError('Could not find pyuic')
+		print(command)
+		os.system(command)
+	else:
+		import pyside2uic
+		ui_file = open(ui, 'r')
+		py_file = open(py, 'w')
+		pyside2uic.compileUi(ui, py, execute=True, indent=0)
+		ui_file.close()
+		py_file.close()
 
 	script = open(py, 'r').read()
 	script = script.split('\nclass ')
@@ -62,8 +72,8 @@ class ''' + script[1]
 		return self.__dict__[key]\n\n"""+line)
 
 		elif not any([x in line for x in \
-	               ('self.vboxlayout', 'self.placeHolderView', 'MainWindow.resize',
-	                )]):
+					  ('self.vboxlayout', 'self.placeHolderView', 'MainWindow.resize',
+					)]):
 			# 2014
 			if 'IndianHeadTestPattern16x9' in line:
 				line = '\t\ticon.addPixmap(QtGui.QPixmap("S:/pipeline/qshot_storage/placeholders/IndianHeadTestPattern16x9.png"))'
@@ -93,3 +103,6 @@ class ''' + script[1]
 	FILE = open(py, 'w')
 	FILE.write(code)
 	FILE.close()
+
+if __name__=='__main__':
+	build(r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\sm\gui\ui')
