@@ -219,7 +219,7 @@ class _ComboLineEdit(QtGui.QLineEdit):
 def connectComboToGrid(grid, combo, key='code'):
 	LOG.nag('connectComboToGrid %s' % key)
 	def onComboSelectionChanged(value):
-		log('onComboSelectionChanged %s' % value)
+		LOG.debug('onComboSelectionChanged %s' % value)
 		indexes = grid.VIEW.getIndexes('connectComboToGrid')
 		for index in indexes:
 			itemX = index.internalPointer()
