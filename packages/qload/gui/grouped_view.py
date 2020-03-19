@@ -1,4 +1,16 @@
 # c:\qvisten_pipeline\gigapipe\shotgun\tk-multi-workfiles2\python\tk_multi_workfiles\file_list\file_list_form.py
+"""
+# *** Sort Warning ***
+# Signals and slots in QMetaObject 'GroupedListView' are not ordered correctly, this may lead to issues.
+# 1  Slot   contextMenu(QPoint)
+# 2  Slot   _onDoubleClicked()
+# 3! Signal signal_command(QString,PyObject)
+# 4! Signal itemDoubleClicked(PyObject)
+# 5! Signal itemsSelected(PyObject)
+# 6! Slot   _on_group_expanded_toggled(bool)
+, at line 188, in "c:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\packages\qload\gui\grouped_view.py
+"""
+
 import sys
 from qshot.qt import QtGui, QtCore, Qt, PainterSaveRestore
 
@@ -91,6 +103,7 @@ class GroupedListView(tk_view.GroupedListView):
 
     def mousePressEvent(self, event):
         super(GroupedListView, self).mousePressEvent(event)
+        #print('mousePressEvent')
         index = self.indexAt(event.pos())
         data = index.data(Qt.UserRole)
 
@@ -99,11 +112,15 @@ class GroupedListView(tk_view.GroupedListView):
         if indexes != self._selectedIndexes:
             self._selectedIndexes = indexes
             self.model().layoutChanged.emit()
-            self.itemsSelected.emit(self.slected())
+            slected = self.slected()
+            #print('mousePressEvent: %s' % ','.join([x['name'] for x in slected]))
+            self.itemsSelected.emit(slected)
 
     def contextMenu(self, position):
         reload(projectfile_menu)
-        menu = projectfile_menu.GroupedViewMenu(self, self._entities, self.slected())
+        slected = self.slected()
+        #print('contextMenu: %s' % ','.join([x['name'] for x in slected]))
+        menu = projectfile_menu.GroupedViewMenu(self, self._entities, slected)
         menu.signal_command.connect(self.signal_command)
         globalPosition = self.viewport().mapToGlobal(position)
         menu.exec_(globalPosition)

@@ -56,7 +56,7 @@ class GroupedViewWidget(QtGui.QWidget):
 
 class MainWidget(QtGui.QTabWidget):
 	_log = loggers.getLogger(__name__+'.MainWidget')
-	itemDoubleClicked = QtCore.Signal(list) # entities
+	itemDoubleClicked = QtCore.Signal(object) # entities
 	slectionChanged = QtCore.Signal(list) # entities
 	filtersChanged = QtCore.Signal()
 
@@ -87,7 +87,7 @@ class MainWidget(QtGui.QTabWidget):
 
 		# -------------------------------------------------------------------------
 		self.fileList.pageGrid.signal_doubleClick.connect(self.onDoubleClick)
-		self.groupedView.itemDoubleClicked.connect(self.onDoubleClick)
+		self.groupedView.itemDoubleClicked.connect(lambda x: self.onDoubleClick(x))
 
 		self.groupedView.itemsSelected.connect(
 		    lambda slection: self.onSelectionChanged(slection))

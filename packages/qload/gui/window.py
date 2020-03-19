@@ -114,9 +114,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.mainTab = filelist.MainWidget(self, self.appx)
 		layout.addWidget(self.mainTab)
 
-		self.mainTab.itemDoubleClicked.connect(self._onFileListDoubleClick)
-		self.mainTab.slectionChanged.connect(self.fileSelectionChanged)
-		self.mainTab.filtersChanged.connect(self._onFileListFiltersChanged)
+		self.mainTab.itemDoubleClicked.connect(lambda *x: self._onFileListDoubleClick(*x))
+		self.mainTab.slectionChanged.connect(lambda *x: self.fileSelectionChanged(*x))
+		self.mainTab.filtersChanged.connect(lambda *x: self._onFileListFiltersChanged(*x))
 		#self.mainTab.selectionChanged.connect(
 		#    lambda sel, old: self.fileSelectionChanged(sel, old))
 
