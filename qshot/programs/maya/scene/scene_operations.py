@@ -113,7 +113,8 @@ def savePrompt(ignoreEmptyScene=True):#checkNeedSaving=True, checkIsEmpty=True):
 		#print "Scene is empty."# Don't bother saving"
 		LOG.debug("Scene is empty.")# Don't bother saving")
 		return 2
-	needsSave = p.mel.eval('file -q -amf')
+
+	needsSave = p.mel.eval('file -q -modified')
 	if not needsSave:
 		LOG.debug("Scene doesn't need saving")
 		return 2
