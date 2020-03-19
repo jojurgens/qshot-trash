@@ -124,11 +124,13 @@ class _BaseMenu(object):
                        lambda: self.signal_command.emit('copy_path', {'what': 'file'}),
                        ima.icon2('paste'))
 
-		if qshot.DEV:
+		if qshot.DEBUGMODE:
 			self.addSeparator()
 			qth.makeAction(self, 'Set as current file', self._set_current_file)
 			qth.makeAction(self, 'Remove from database', self._delete_db_record)
 			qth.makeAction(self, 'Show Spyder Form', self._show_spyder_form)
+			self.addSeparator()
+			qth.makeAction(self, str(self.APP_HACK.context.dirpath_relative))
 
 	def _set_current_file(self):
 		"""Hack used while debugging - pretend that selected file is loaded in Maya"""

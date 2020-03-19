@@ -77,6 +77,7 @@
     <file alias="cache_anim">step/document_12.png</file>
     <file alias="light">step/light_12.png</file>
     <file alias="render">step/render_12.png</file>
+    <file alias="assfx">step/fx_12.png</file>
     <file alias="fx">step/fx_12.png</file>
     <file alias="vfx">step/fx_12.png</file>
     <file alias="comp">step/comp_12.png</file>
@@ -95,9 +96,11 @@
     <file alias="rig">step/rig.png</file>
     <file alias="skin">step/skin.png</file>
     <file alias="fur">step/fur.png</file>
+    <file alias="groom">step/fur.png</file>
     <file alias="sim">step/fur.png</file>
     <file alias="focus">step/focus.png</file>
     <file alias="cloth">step/cloth.png</file>
+    <file alias="drape">step/cloth.png</file>
     <file alias="look">step/shading.png</file>
   </qresource>
   <qresource prefix="filetypes">

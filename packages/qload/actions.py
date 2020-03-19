@@ -432,7 +432,7 @@ class _SnapShot_Register_base(Command):
 		elif c.MAYA and Path(_sceneName()).equal(filepath) and show_thumbnail_dialog:
 			self._log.debug('Show save prompt')
 			import qshot.programs.maya.scene.scene as scene
-			scene.savePrompt(ignoreEmptyScene=True)
+			scene.savePrompt(ignoreEmptyScene=True) # FixMe: Do we really wanna save?
 
 			if not message and operation==HOOKS.register_existing_file:
 				message = 'Registered existing file'
@@ -827,6 +827,7 @@ def enabled_actions(projectfile, context):
 	if  c.MOCK_MAYA or (c.MAYA and _sceneName() != context.filepath):
 		enabled.append(HOOKS.save_as)
 
+	# FixMe: This fails if right click happens before context has been set
 	default_paths = paths.get_default_paths([context.entity])
 	rigfile = [x for x in default_paths if x['step'] == 'rig']
 	if rigfile and rigfile!=projectfile and rigfile[0]['pub']['exists']:
@@ -838,12 +839,14 @@ def enabled_actions(projectfile, context):
 def _set_actions_enable(self, sourceData, enable=None):
 	if not enable:
 		enable = enabled_actions(sourceData, self.context)
-	for k,v in self._toolBar._actions.items():
+	for k, ac in self._toolBar._actions.items():
 		if k==HOOKS.save_snapshot\
 		   and hasattr(self, 'SAVING_SNAPSHOT_DONT_ENABLE_BUTTON'):
-			v.setEnabled(False)
+			ac.setEnabled(False)
+		elif k in enable:
+			ac.setEnabled(True)
 		else:
-			v.setEnabled(k in enable)
+			ac.setEnabled(False)
 
 def _sceneName():
 	return Path(mc.file(q=True, sceneName=True))

@@ -27,6 +27,7 @@ from qload import load
 from qload import paths
 from qload import actions
 from qload import requests
+from qload import constants
 from qload.gui import sidebar
 from qload.gui import toolbar
 from qload.gui import filelist

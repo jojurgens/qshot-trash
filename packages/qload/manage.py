@@ -7,20 +7,14 @@ except ImportError:
 	sys.path.append(r'C:\qvisten_pipeline\qshot\qshot_2.7.9\external\sqlalchemy')
 	import sqlalchemy
 
-
-if __name__=='__main__':
-	sys.path.pop(0)
-	sys.path.insert(1, __file__.split('packages')[0]) # sys.path.insert allowed
-	import _init_qt
-	_qapp, _splashscreen = _init_qt._show_splashscreen('qshot_loader.jpg')
-
+def _setup_logging():
 	import qshot.loggers2 as loggers
 	#loggers.setLevel(loggers.WARN)
 	#qload_logger = loggers.getLogger(__name__)
 	rootlogger = loggers.getLogger('')
 
 	qloadLogger = loggers.getLogger('qload')
-	qloadLogger.setLevel(loggers.NAG)
+	qloadLogger.setLevel(loggers.DEBUG)
 	loggers.addSocketHandler(qloadLogger)
 
 	qshotLogger = loggers.getLogger('qshot')
@@ -45,6 +39,12 @@ if __name__=='__main__':
 	##qshotLogger.warn( 'qshot warn')
 	##qloadLogger.warn( 'qload warn')
 
+if __name__=='__main__':
+	sys.path.pop(0)
+	sys.path.insert(1, __file__.split('packages')[0]) # sys.path.insert allowed
+	import _init_qt
+	_qapp, _splashscreen = _init_qt._show_splashscreen('qshot_loader.jpg')
+
 import qshot
 import qshot.loggers2 as loggers
 import qshot.core.application
@@ -59,6 +59,8 @@ from qload import actions
 from qload import overrides
 
 LOG = loggers.getLogger(__name__)
+if 'dev' in __file__:
+	_setup_logging()
 
 _PROJECTNAME = os.getenv('PROJECTNAME', 'knutsen2')
 

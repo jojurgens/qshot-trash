@@ -1,5 +1,6 @@
 import qshot.core
 from qshot.qt import QtGui, QtCore, QtWebKit, Qt
+import qshot.qt.qtwidgets as qtw
 import qshot.qt.widgets.stateful as stateful
 import qshot.loggers as loggers
 
@@ -110,6 +111,8 @@ class MainWidget(QtGui.QTabWidget):
 
 	def loadShit(self, entities, context):
 		self._log.debug('')
+		if not isinstance(entities, (list, tuple)):
+			raise TypeError('entities should be list')
 		if self.currentIndex()==0:
 			files = self.fileList.pageLoadFiles(entities, context,
 			                                    self.groupedViewWidget.toolBar.getFilters(),
@@ -133,7 +136,8 @@ class MainWidget(QtGui.QTabWidget):
 
 	def getTab(self, name):
 		if self.currentIndex()==0:
-			return None
+			if name=='publishEvents':
+				return self.groupedViewWidget.publishEvents
 		else:
 			return self.window().getTab(name)
 
@@ -148,8 +152,13 @@ class MainWidget(QtGui.QTabWidget):
 
 	def loadPublishEvents(self, rows):
 		snapshotPanel = self.getTab('publishEvents')
+		if snapshotPanel is None:
+			return
 		if self.currentIndex()==1:
 			rows = rows['selectedRowsData']
+		if not rows:
+			snapshotPanel.clear()
+			return
 
 		publishEvents = load.loadSnapshotList(self, rows[0],
 		                                      fuckingHackOhMyGod=rows[0]['id'])
