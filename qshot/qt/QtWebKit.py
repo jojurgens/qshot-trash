@@ -8,19 +8,19 @@ if QT_VERSION.lower() == 'pyside':
 	from PySide.QtWebKit import *
 	import PySide.QtWebKit as PyQt_or_PySide
 
-	
+
 elif QT_VERSION.lower() == 'pyside2':
 	# Different versions of PySide2 have different names for the web modules,
 	# just to make everyone's life even MORE miserable than it already is. (March 16, 2020)
 	try:
-		import PySide.QtWebKit as PyQt_or_PySide
+		import PySide2.QtWebKit as PyQt_or_PySide
 		from PySide2.QtWebKit import *
 		#from PySide2.QtWebKit import QWebSettings as QWebEngineSettings
 		#from PySide2.QtWebKit import QWebView as QWebEngineView
 		QWebSettings = None
 	except ImportError:
 		try:
-			import PySide.QtWebEngineWidgets as PyQt_or_PySide
+			import PySide2.QtWebEngineWidgets as PyQt_or_PySide
 			from PySide2.QtWebEngineWidgets import *
 			from PySide2.QtWebKit import QWebEngineView as QWebView
 			from PySide2.QtWebKit import QWebEngineSettings as QWebSettings
@@ -34,7 +34,7 @@ elif QT_VERSION.lower() == 'pyside2':
 				#def setHtml(self, html):
 				#	self.setHtml(html)
 			_ENABLE_QTWEBKIT = False
-			
+
 else:
 	if QT_VERSION=='PyQt5':
 		from PyQt5.QtWebKit import *
@@ -47,7 +47,7 @@ else:
 		except ImportError:
 			from PyQt4.QtGui import QWidget as QWebView
 			_ENABLE_QTWEBKIT = False
-	
+
 
 if _ENABLE_QTWEBKIT:
 	__file_original__ = PyQt_or_PySide.__file__
