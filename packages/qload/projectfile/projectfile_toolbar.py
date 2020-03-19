@@ -3,6 +3,7 @@ import qshot.qt.qtwidgets as qtw
 import qshot.lib.debug
 import qshot.loggers2 as loggers
 import qshot.gui.misc
+import qshot.gui.widgets.statusCombo
 
 class ToolBarBase(object):
 	_debug = loggers.getLogger(__name__+'.ToolBar').debug
@@ -19,12 +20,10 @@ class ToolBarBase(object):
 ##			lay.addWidget(self.searchLine)
 
 		lay.addWidget(QtGui.QLabel('  Step: '))
-		self.stepCombo = QtGui.QComboBox(self)
+		self.stepCombo = qshot.gui.widgets.statusCombo.StepCombo(self)
 		lay.addWidget(self.stepCombo)
-		for step in ['','model','look','shapes','rig','fur','setdress']: # projectsteps
-			self.stepCombo.addItem(step)
-		self.stepCombo.currentIndexChanged.connect(
-		    lambda x: self.filtersChanged.emit({})) # PySide OK
+		self.stepCombo.view().setMinimumWidth(65)
+		self.stepCombo.checkStateChanged.connect(lambda x: self.filtersChanged.emit({}))
 
 		self.hideMissing = QtGui.QCheckBox('Hide Missing',self)
 		self.hideMissing.clicked.connect(lambda: self.filtersChanged.emit({})) # PySide OK
@@ -70,8 +69,8 @@ class ToolBarBase(object):
 		    'published': self.hideUnpublished.isChecked()
 		}
 		step = self.stepCombo.currentText()
-		if step:
-			ff['step'] = step
+		if step :
+			ff['step'] = step.split(' ')
 		return ff
 
 
@@ -110,3 +109,20 @@ class GroupedViewToolBar(ToolBarBase, QtGui.QToolBar):
 		self._busySpinnner = Busy_Indicator_Widget(self)
 		#self._busySpinnner.hide()
 		self.mainLayout.addWidget(self._busySpinnner)
+
+
+##class StepCombo(IconCheckBoxCombo):
+##	def populate(self, entity_type, project, playableOnly=True):
+##		import qshot.config.tasks as config_tasks
+##		steps = config_tasks.get_steps(entity_type, project, playable=playableOnly)
+##		self._addCheckableComboItems(steps)
+##		self.lineEdit().values = steps
+##	_populateStepCombo = populate
+##
+##class StepCombo(QtGui.QComboBox):
+##	def showEvent(self, event):
+##		super(StepCombo, self).showEvent(event)
+
+
+##		for step in ['','model','look','shapes','rig','fur','setdress']: # projectsteps
+##			self.stepCombo.addItem(step)
