@@ -56,16 +56,14 @@ class FormDialog(formlayout.FormDialog):
 			icon = QtGui.QWidget().style().standardIcon(QtGui.QStyle.SP_MessageBoxQuestion)
 		self.setWindowIcon(icon)
 
-def create_form(parent, item):
+def create_form(parent, row):
 	data = []
-	row = item.rowObject
-	columns = row._columns
-	for k in columns.getColumnNames(hidden=True):
-		if k in (' ','hack'):
+	for k in sorted(row.keys()):
+		if k in ('thumbnail _thumbnail _thumbnail2 context_data dev pub').split(' '):
 			continue
-		cell = item.getRowCell(k, eager=True) # deprecated method, fix later
-		conf = columns.get(k)
-		value = cell.value
+		value = row[k]
+		if not isinstance(value, (basestring, int, float, long)):
+			value = str(value)
 		if isinstance(value, long):
 			value = int(value)
 		data.append((k, value))

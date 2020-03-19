@@ -140,7 +140,7 @@ class _BaseMenu(object):
 
 	def _show_spyder_form(self):
 		import projectfile_form
-		self._formWidget = projectfile_form.create_form(self, self.first.treeItemx)
+		self._formWidget = projectfile_form.create_form(self, self._selectedEntities[0])
 
 
 class ViewContextMenu(_BaseMenu, qshot.gui.menus.ViewContextMenu):
