@@ -125,12 +125,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		# ===============================================================================
 
-		if qshot.DEBUGMODE:
-			self.contextLabel = qtw.EllideLabel(self)
-			self.contextLabel.setText('Context:')
-			self.contextLabel.setMaximumHeight(20)
-			self.fileList.GUI.page_layout.mainContentLayout.addWidget(self.contextLabel)
-
 		self._buildToolBar()
 		if not qload.SHOW_SUBTABS:
 			self.fileList.bottomPane.hide()

@@ -41,6 +41,12 @@ class GroupedViewWidget(QtGui.QWidget):
 		self.publishEvents = publishevents_panel2.PublishEventList(self, app)
 		self.splitter.addWidget(self.publishEvents)
 
+		if qshot.DEBUGMODE:
+			self.contextLabel = qtw.EllideLabel(self)
+			self.contextLabel.setText('Context:')
+			self.contextLabel.setMaximumHeight(20)
+			self.mainLayout.addWidget(self.contextLabel)
+
 	def showEvent(self, event):
 		super(GroupedViewWidget, self).showEvent(event)
 		if not self._firstShown:
