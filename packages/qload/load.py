@@ -40,7 +40,7 @@ def load_filelist(self, entities, filters):
 	files2 = db_files[:]
 	default_paths = paths.get_default_paths(entities)
 	for f in default_paths:
-		if 'step' in filters and f['step'] != filters['step']:
+		if 'step' in filters and f['step'] not in filters['step']:
 			continue
 		path_root = f['entity']['project'].path_root
 		base_path = lib.clean_path(f['code'], path_root)
@@ -114,8 +114,12 @@ def load_filelist(self, entities, filters):
 	# TODO: Check file exists/date in thread if not filtering by file exists/published
 
 	for f in files:
-		f['code'] = '%s/%04d' % (f['entity']['code'].lower(),
-		                         f['step'].weight)
+		step = f['step']
+		try:
+			weight = f['step'].weight
+		except AttributeError:
+			weight = 666
+		f['code'] = '%s/%04d' % (f['entity']['code'].lower(), weight)
 	files = sorted(files,key=lambda x: x['code'])
 
 	for f in files:

@@ -45,7 +45,11 @@ def get_projectfiles2(entities, filters):
 
 	# filter hack @9e4901
 	if 'step' in filters:
-		query = query.filter(ProjFile.step==filters['step'])
+		if isinstance(filters['step'], basestring):
+			qshot.RAISE_HELL('step argument should be list')
+			query = query.filter(ProjFile.step==filters['step'])
+		else:
+			query = query.filter(ProjFile.step.in_(filters['step']))
 	querystr = api.format_query(query)
 	querystr = querystr.replace('`Asset`.id = [','`Asset`.id IN (')\
 		                 .replace(']))',')))')
