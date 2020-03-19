@@ -91,6 +91,7 @@ class QloadApp(qshot.core.application.Application):
 			self.window.logEntry('set_project',
 				                 {'context': '%s/%s' % (self.project['code'],self.project['id'])})
 			self._log.info(str(project))
+			self.window.setProject(project)
 			self.window.sidebar.assetList.load(project['code'])
 
 

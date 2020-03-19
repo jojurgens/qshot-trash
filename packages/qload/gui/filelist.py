@@ -92,11 +92,9 @@ class MainWidget(QtGui.QTabWidget):
 		self.fileList.toolBar.filtersChanged.connect(self.filtersChanged)
 		self.groupedViewWidget.toolBar.filtersChanged.connect(self.filtersChanged)
 
-
-
-		#self.setCurrentIndex(1)
-
-
+	def setProject(self, project):
+		self.groupedViewWidget.toolBar.stepCombo.populate('Asset', project, blockSignals=True)
+		self.fileList.toolBar.stepCombo.populate('Asset', project, blockSignals=True)
 
 	def slectedFiles(self):
 		if self.currentIndex()==0:

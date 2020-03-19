@@ -72,6 +72,10 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.ctx = context
 		self._onContextChanged()
 
+	def setProject(self, project):
+		# Called by app.set_project
+		self.mainTab.setProject(project)
+
 	def __BUILD(self): pass
 
 	def _build(self):
