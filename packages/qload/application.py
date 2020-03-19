@@ -174,8 +174,7 @@ class QloadApp(qshot.core.application.Application):
 			if self.window:
 				self.window.logEntry(data.pop('operation'), data)
 			return
-		if self.window:
-			self.window.logEntry(operation, data)
+
 		if operation in (HOOKS.create_file,
 		                 HOOKS.open_file,
 		                 HOOKS.save_as,
@@ -193,7 +192,13 @@ class QloadApp(qshot.core.application.Application):
 		                 'shithack_copy_thumbnail'):
 			# FIXME: may get two reloads on integrator_create_file/register_workfile
 			if self.window:
-				self.window.fileList.reloadGridFromPage(highlight=1000)
+				# I've worked very hard to make this as confusing as possible.
+				# Did I do a good job?
+				context = data['context'] or self.context # huh?
+				##self.window.mainTab.loadShit([data['entity']], context)
+				self.window.mainTab.loadShit([context.entity], context)
+		else:
+			self._log.debug("operation='%s' - dont reload window" % operation)
 
 
 	def _on_assets_created(self, records):
