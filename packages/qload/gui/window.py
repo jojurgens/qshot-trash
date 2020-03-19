@@ -9,6 +9,7 @@ TIME_TOTAL = time.time()
 
 import qshot
 import qshot.core
+import qshot.context
 from qshot.qt import QtGui, QtCore, QtWebKit, Qt, set_windows_app_id
 
 import qshot.icons2 as qicons
@@ -68,9 +69,9 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def context(self):
 		return self.appx.context
 
-	def _set_context(self, context):
-		self.ctx = context
-		self._onContextChanged()
+	##def _set_context(self, context):
+	##	self.ctx = context
+	##	self._onContextChanged()
 
 	def setProject(self, project):
 		# Called by app.set_project
@@ -183,44 +184,51 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 				self._toolBar.launcher.hide()
 		super(PublishedWindow, self).keyPressEvent(event)
 
-	def clearContext(self):
-		self.currentEntity = None
-		self.appx.clear_context()
-		self.fileList.clear()
-		actions._set_actions_enable(self, None, None)
-
-	def setContext(self, what, **kwargs):
+	def _onAssetListSelectionChanged(self, entities):
 		"""All context changing and filelist loading happens starts here"""
-		if what=='assetListSelectionChanged':
-			entities = kwargs['entities']
-			if entities:
-				self._log.debug('Selected %s' % entities[0]['code'])
-				if len(entities)==1:
-					self.currentEntity = requests.find_one(entities[0]['entity_type'],
-						                                   id=entities[0]['id'])
-					self.appx.set_context(None, secret_argument=666)
-					self.mainTab.loadShit([self.currentEntity], self.ctx)
-					actions._set_actions_enable(self, None, [constants.HOOKS.open_file])
-				else:
-					self.clearContext()
-			else:
-				self.clearContext()
+		# TODO: Context is ONLY set when switching assets, not when selecting steps.
 
-		elif what=='assetListClicked':
-			requests.find_one('Asset', id=kwargs['ent_id'])
-			self.appx.set_context(self.currentEntity, self.currentEntity['project'])
+		self._multiLoad_entitities_refactor = entities # what's this?
+		if entities and len(entities)==1:
+			self._log.debug('Selected %s' % entities[0]['code'])
+			self.currentEntity = requests.find_one(entities[0]['entity_type'],
+		                                           id=entities[0]['id'])
+			context_data = {'entity': {'code': self.currentEntity['code'],
+			                           'entity_type': 'Asset',
+			                           'id': self.currentEntity['id'],
+			                           'path_ref': None,
+			                           'path_root': None,
+			                           'project':self.currentEntity['project'],
+			                           'type': self.currentEntity['type']},
+			                'filepath': None,
+			                'project': self.currentEntity['project'],
+			                'step': {'code': None, 'name': None}}
+			self.ctx = self.appx.set_context(secret_argument=666, **context_data)
 			self.mainTab.loadShit([self.currentEntity], self.ctx)
 			actions._set_actions_enable(self, None, [constants.HOOKS.open_file])
+		else:
+			self.currentEntity = None
+			self.appx.clear_context()
+			self.fileList.clear()
+			actions._set_actions_enable(self, None, None)
+		self._afterSetContext()
 
-		elif what=='assetListClicked-clear':
-			self.clearContext()
 
-	def _onAssetListSelectionChanged(self, entities):
-		"""
-		Called when selection is changed in the sidebar's Asset list. Clears or
-		loads the FileList and subtabs"""
-		self._multiLoad_entitities_refactor = entities
-		self.setContext('assetListSelectionChanged', entities=entities)
+	##	elif what=='assetListClicked':
+	##		requests.find_one('Asset', id=kwargs['ent_id'])
+	##		self.appx.set_context(self.currentEntity, self.currentEntity['project'])
+	##		self.mainTab.loadShit([self.currentEntity], self.ctx)
+	##		actions._set_actions_enable(self, None, [constants.HOOKS.open_file])
+    ##
+	##	elif what=='assetListClicked-clear':
+	##		self.clearContext()
+    ##
+	##def _onAssetListSelectionChanged(self, entities):
+	##	"""
+	##	Called when selection is changed in the sidebar's Asset list. Clears or
+	##	loads the FileList and subtabs"""
+	##	self._multiLoad_entitities_refactor = entities
+	##	self.setContext('assetListSelectionChanged', entities=entities)
 
 	def _onFileListFiltersChanged(self):
 		self._log.debug('')
@@ -232,7 +240,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def _onFileListDoubleClick(self, item):
 		"""Run the OpenFile command"""
 		self._log.debug('_onFileListDoubleClick')
-		self.appx.set_context(secret_argument=666, **item['context_data'])
+		self.ctx = self.appx.set_context(secret_argument=666, **item['context_data'])
+		self._afterSetContext()
 		filepath = item['code']
 
 		self.appx.execute_command(HOOKS.open_file, {})
@@ -247,32 +256,49 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 				widget.setEnabled(False)
 			return
 
-		self.appx.set_context(secret_argument=666, **entities[0]['context_data'])
-		print( self.appx.context)
+		self.ctx = self.appx.set_context(secret_argument=666, **entities[0]['context_data'])
+		#print( self.appx.context)
 		actions._set_actions_enable(self, entities[0])
 
 		if self.panelVisible('explorer'):
 			panel = self.getPanel('explorer')
 			paths.setExplorerWidgetPath(panel, self.ctx, gridSelectionData['selectedRowsData'])
+		self._afterSetContext()
 
-	def _onPublishEventSelected(self, view, rowdata):
-		self._log.debug('')
-
-	def _onContextChanged(self):
+	def _afterSetContext(self):
 		self._log.debug('')
 		if qshot.DEV and self.ctx and self.ctx.filepath:
-			import qshot.context
 			tm = time.time()
 			context = qshot.context.context_from_path(self.ctx.filepath)
 			print('{:.3f}\n{}'.format(time.time()-tm, context))
 
-		if hasattr(self, 'contextLabel'):
+		if hasattr(self.mainTab.groupedViewWidget, 'contextLabel'):
+			label = self.mainTab.groupedViewWidget.contextLabel
 			if self.ctx:
-				self.contextLabel.setText(self.ctx.info(html=False))
-				self.contextLabel.setToolTip(self.ctx.info(html=True))
+				label.setText(self.ctx.info(html=False))
+				label.setToolTip(self.ctx.info(html=True))
 			else:
-				self.contextLabel.setText('None')
-				self.contextLabel.setToolTip('')
+				label.setText('None')
+				label.setToolTip('')
+
+	def _onPublishEventSelected(self, view, rowdata):
+		self._log.debug('')
+
+	##def _onContextChanged(self):
+	##	self._log.debug('')
+	##	if qshot.DEV and self.ctx and self.ctx.filepath:
+	##		import qshot.context
+	##		tm = time.time()
+	##		context = qshot.context.context_from_path(self.ctx.filepath)
+	##		print('{:.3f}\n{}'.format(time.time()-tm, context))
+    ##
+	##	if hasattr(self.mainTab, 'contextLabel'):
+	##		if self.ctx:
+	##			self.mainTab.contextLabel.setText(self.ctx.info(html=False))
+	##			self.mainTab.contextLabel.setToolTip(self.ctx.info(html=True))
+	##		else:
+	##			self.mainTab.contextLabel.setText('None')
+	##			self.mainTab.contextLabel.setToolTip('')
 
 
 	def _MISC_GUI(self): pass
