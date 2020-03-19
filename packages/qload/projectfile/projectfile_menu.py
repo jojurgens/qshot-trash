@@ -15,7 +15,11 @@ MAYA = 'maya' in sys.executable or qshot.DEV
 class _BaseMenu(object):
 	def createAction(self, name, enabled=True, label=''):
 		emit = self.signal_command.emit
-		entity_arg = {'entities': self.selectedEntities()}
+		try:
+			entity_arg = {'entities': self.selectedEntities_RETURN_LIST_FOR_CHRISTS_SAKE()}
+		except:
+			entity_arg = {'entities': self.selectedEntities()}
+
 		config = actions._ACTIONS[name].copy()
 		config.pop('shortcut', '')
 		if label:
@@ -27,7 +31,11 @@ class _BaseMenu(object):
 
 	def add_items(self):
 		conf, data = self.getStuff()
-		entity_arg = {'entities': self.selectedEntities()}
+		try:
+			entity_arg = {'entities': self.selectedEntities_RETURN_LIST_FOR_CHRISTS_SAKE()}
+		except:
+			entity_arg = {'entities': self.selectedEntities()}
+
 		enabled_actions = actions.enabled_actions(data, self._context())
 		emit = self.signal_command.emit
 
@@ -125,7 +133,10 @@ class _BaseMenu(object):
 	def _set_current_file(self):
 		"""Hack used while debugging - pretend that selected file is loaded in Maya"""
 		import __main__
-		__main__.CURRENT_FILE = self.first.sourcedata['full_path']
+		try:
+			__main__.CURRENT_FILE = self.first.sourcedata['full_path']
+		except:
+			__main__.CURRENT_FILE = self.selectedEntities_RETURN_LIST_FOR_CHRISTS_SAKE()[0]
 		self.signal_command.emit('reload', {'what':'filelist'})
 
 	def _delete_db_record(self):
@@ -187,6 +198,8 @@ class GroupedViewMenu(QtGui.QMenu, _BaseMenu):
 	def selectedEntities(self):
 		return self._selectedEntities[0]
 
+	def selectedEntities_RETURN_LIST_FOR_CHRISTS_SAKE(self):
+		return self._selectedEntities
+
 	def _context(self):
-		print('new gui rightClick - %s' % self.APP_HACK.context)
 		return self.APP_HACK.context
