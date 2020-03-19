@@ -775,12 +775,14 @@ class LaunchFile(Command):
 
 import qload.paths as paths
 def enabled_actions(projectfile, context):
+	if not projectfile:
+		return []
 	enabled = ['open_parent']
 	current_selected = lib.is_loaded_in_hostapp(projectfile, caller='enabled_actions')
 	current_referenced = lib.is_referenced_in_hostapp(projectfile, caller='gui_display')
 
 	if not projectfile['id'] and projectfile['dev']['exists']:
-		if not c.MAYA or current_selected:
+		if not c.MAYA or current_selected: # maybe enable on all files that exist?
 			enabled.extend('register')
 
 	if projectfile['dev']['exists']:
@@ -792,10 +794,6 @@ def enabled_actions(projectfile, context):
 			                HOOKS.open_file,
 			                HOOKS.save_snapshot,])
 		else:
-			if current_referenced:
-				# Current file is referenced
-				enabled.extend(['integrator_unreference_file',
-						        HOOKS.remove_reference])
 			if c.MAYA or c.MOCK_MAYA:
 				if projectfile['dev']['exists']:
 					#HOOKS.reference_file,
@@ -815,7 +813,16 @@ def enabled_actions(projectfile, context):
 			                HOOKS.reference_pubfile,
 			                HOOKS.open_file,
 			                HOOKS.save_as])
-			enabled.append(HOOKS.create_file)
+
+	if not projectfile['dev']['exists']:
+		enabled.append(HOOKS.create_file)
+
+	if current_referenced:
+		# Current file is referenced
+		enabled.extend(['integrator_unreference_file',
+						HOOKS.remove_reference])
+
+	#if projectfile['dev']['exists'] or projectfile['pub']['exists']
 
 	if  c.MOCK_MAYA or (c.MAYA and _sceneName() != context.filepath):
 		enabled.append(HOOKS.save_as)
@@ -828,8 +835,9 @@ def enabled_actions(projectfile, context):
 	return enabled
 
 
-def _set_actions_enable(self, sourceData):
-	enable = enabled_actions(sourceData, self.context)
+def _set_actions_enable(self, sourceData, enable=None):
+	if not enable:
+		enable = enabled_actions(sourceData, self.context)
 	for k,v in self._toolBar._actions.items():
 		if k==HOOKS.save_snapshot\
 		   and hasattr(self, 'SAVING_SNAPSHOT_DONT_ENABLE_BUTTON'):

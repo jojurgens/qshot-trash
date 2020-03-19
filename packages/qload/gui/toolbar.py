@@ -38,7 +38,13 @@ class ToolBar(QtGui.QToolBar):
 				   HOOKS.launch_file,
 				   HOOKS.open_file,
 				   HOOKS.import_file,
-				   HOOKS.reference_default):
+				   HOOKS.reference_workfile,
+				   HOOKS.reference_pubfile):
+			ac = _ACTIONS[op]
+			if op==HOOKS.reference_workfile:
+				ac['label'] =  'Ref ma'
+			elif op==HOOKS.reference_pubfile:
+				ac['label'] =  'Ref mb'
 			actions[op] = qth.makeAction(self,
 						                 callback = lambda x, op=op: emit(op),
 						                 **_ACTIONS[op])

@@ -162,6 +162,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 				lambda *x: self.appx.execute_command(*x))
 			self.fileList.toolBar.debugButton.setMenu(self._debugMenu)
 
+		actions._set_actions_enable(self, None)
+
 	def _buildSidebar(self):
 		self._log.debug('_buildSidebar start')
 		bar = sidebar.SideBar(self, self.appx)
@@ -191,6 +193,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.currentEntity = None
 		self.appx.clear_context()
 		self.fileList.clear()
+		actions._set_actions_enable(self, None, None)
 
 	def setContext(self, what, **kwargs):
 		"""All context changing and filelist loading happens starts here"""
@@ -203,6 +206,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 						                                   id=entities[0]['id'])
 					self.appx.set_context(None, secret_argument=666)
 					self.mainTab.loadShit([self.currentEntity], self.ctx)
+					actions._set_actions_enable(self, None, [constants.HOOKS.open_file])
 				else:
 					self.clearContext()
 			else:
@@ -212,6 +216,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			requests.find_one('Asset', id=kwargs['ent_id'])
 			self.appx.set_context(self.currentEntity, self.currentEntity['project'])
 			self.mainTab.loadShit([self.currentEntity], self.ctx)
+			actions._set_actions_enable(self, None, [constants.HOOKS.open_file])
 
 		elif what=='assetListClicked-clear':
 			self.clearContext()
