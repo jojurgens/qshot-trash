@@ -172,10 +172,13 @@ class CheckBoxCombo(QComboBox):
 		return [item.DATA for item in items]
 
 	_addCheckableComboItems = lambda slf, *x, **xx: slf.addItems(secret='sdlk', *x, **xx)
-	def addItems(self, items=None, firstEmpty=True, secret=''):
+	def addItems(self, items=None, firstEmpty=True, secret='', blockSignals=False):
 		if not secret:
 			qshot.RAISE_HELL('oh no')
 		if NAG: self._log.nag2('')
+		if blockSignals:
+			signalsBlocked = self.signalsBlocked()
+			self.blockSignals(True)
 		if items:
 			self.DATA = items
 		else:
@@ -236,6 +239,9 @@ class CheckBoxCombo(QComboBox):
 		self.fitHeight()
 		if self.lineEdit():
 			self.lineEdit().values = self.DATA
+
+		if blockSignals and not signalsBlocked:
+			self.blockSignals(False)
 
 	def onClicked(self, index, caller=''):
 		clickedCheckBox = self.view().CLICKED_CHECKBOX

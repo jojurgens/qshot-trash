@@ -152,10 +152,10 @@ class IconCheckBoxCombo(checkBoxCombo.CheckBoxCombo):
 
 
 class StepCombo(IconCheckBoxCombo):
-	def populate(self, entity_type, project, playableOnly=True):
+	def populate(self, entity_type, project, playableOnly=True, blockSignals=False):
 		import qshot.config.tasks as config_tasks
 		steps = config_tasks.get_steps(entity_type, project, playable=playableOnly)
-		self._addCheckableComboItems(steps)
+		self._addCheckableComboItems(steps, blockSignals=blockSignals)
 		self.lineEdit().values = steps
 	_populateStepCombo = populate
 
