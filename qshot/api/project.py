@@ -46,13 +46,45 @@ def create_project(code,
 
 class ProjectProperties(object):
 	"""Temp hack until we get a new config system in place"""
+	_defaults = {
+		'show_in_main_projectmenu': False,
+		'show_in_old_projects_menu': False,
+		'show_first_in_projectmenu': False,
+		'path_template': 2019
+	}
 	def __init__(self, propts):
-		propts = propts or ''
-		if propts:
-			propts
-		self.show_in_main_projectmenu = 'show_in_main_projectmenu' in propts
-		self.show_in_old_projects_menu = 'show_in_old_projects_menu' in propts
-		self.qtemplate_2020 = 'qtemplate_2020' in propts
+		self._property_str = propts
+		self.show_in_main_projectmenu = None
+		self.show_in_old_projects_menu = None
+		self.path_template = None
+
+		property_dict = self._parse_properties(propts or '')
+		self.__dict__.update(property_dict)
+
+	def _parse_properties(self, property_str):
+		data = {}
+		for k in self._defaults.keys():
+			data[k] = k in property_str
+		data =  {
+			'path_template': 2020 if 'path_template_2020' in property_str else 2019
+		}
+		return data
+
+	def overrides(self):
+		data = {}
+		for k, v in self.__dict__.items():
+			if not k.startswith('_'):
+				if self._defaults[k] != v:
+					data[k] = v
+		return data
+
+	def add(self, prop):
+		raise NotImplemented('add')
+
+	def remove(self, prop):
+		raise NotImplemented('remove')
+
+
 
 
 class ProjectConfig(object):

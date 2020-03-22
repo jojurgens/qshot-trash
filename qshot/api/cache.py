@@ -257,6 +257,7 @@ class ProjectCache(object):
 	_testprojects       = None
 	_project_config     = None
 	_active_projects_with_tasks = None
+	_show_first         = None
 
 	def __init__(self):
 		self.__dict__ = self.__shared_state__
@@ -413,31 +414,36 @@ class ProjectCache(object):
 				cls.projects[p['id']] = p
 		return cls._active_projects_with_tasks
 
-	def _get_more_projects_hack(self, refresh=False, extra_projects=None):
+	def _get_more_projects_hack(self, refresh=False):
 		if not self._more_projects_hack or refresh:
-			if extra_projects:
-				extra_projects = 'OR code IN %s' % str(tuple(extra_projects))
-			else:
-				extra_projects = ''
-			query = '''SELECT %s FROM Project
-			WHERE (year>=2018 AND status!='active') %s
-			ORDER BY name'''% (', '.join(self._columns), extra_projects)
+			query =  ("SELECT {columns},year FROM Project"
+					  " WHERE ((year>={year} AND status!='active')"
+					  " OR properties LIKE '%show_in_old_projects_menu%')"
+			          " AND properties NOT LIKE '%test_project%'"
+			          " AND retired=0"
+					  " ORDER BY name").format(columns=', '.join(self._columns),
+			                                   year=dt.datetime.now().year-1)
 			self.__class__._more_projects_hack =\
-			    self._execute_query(query,
-			                       query_name = 'q::ProjectCache._get_more_projects_hack')
+			    self._execute_query(query)
 			self.projects.update(dict((p['code'],p) for p in self._more_projects_hack))
 		return self._more_projects_hack
 
 	def _get_testprojects(self, refresh=False):
 		if not self._testprojects or refresh:
-			query = ("SELECT %s FROM Project WHERE status = 'test' "
+			query = ("SELECT {} FROM Project WHERE properties LIKE '%test_project%' "
 			         "AND retired!=1  ORDER BY name ") \
-			         % ', '.join(self._columns)
+			         .format(', '.join(self._columns))
 			self.__class__._testprojects =\
 			    self._execute_query(query,
 			                       query_name = 'q::ProjectCache._get_testprojects')
 			self.projects.update(dict((p['code'],p) for p in self._testprojects))
 		return self._testprojects
+
+	def _get_first_projects(self, refresh=False):
+		if not self._show_first or refresh:
+			query = "SELECT code FROM Project WHERE properties LIKE '%show_first_in_projectmenu%' AND retired!=1"
+			self.__class__._show_first = [x['code'] for x in db.execute_query(query)]
+		return self._show_first
 
 	def count(self, entity_type, refresh=False):
 		if entity_type=='User':

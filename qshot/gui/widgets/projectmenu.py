@@ -20,25 +20,6 @@ _HACK_NAME_OVERRIDES = {
     'pelle2': u'Pelle Politibil 2: på Sporet',
     'solan': u'Solan & Ludvig 1: Jul i Flåklypa',
     'solan2': u'Solan & Ludvig 2: Herfra til Flåklypa'}
-SHOW_OLD_PROJECTS = ['elias',
-                     'hakkebakke',
-                     'knerten4',
-                     'knerten_03',
-                     'knutsen',
-                     'kurt',
-                     'kutoppen',
-                     'odd',
-                     'olsenbanden_2017',
-                     'pelle1',
-                     'pelle2',
-                     'rulletrappen',
-                     'tatanka',
-                     'solan',
-                     'solan2',
-                     'solan3',
-                     'solan3',
-                     'qvisten_archive'
-                     ]
 
 class ProjectMenu(QtGui.QMenu):
 	#changed = QtCore.pyqtSignal(object)
@@ -80,26 +61,28 @@ class ProjectMenu(QtGui.QMenu):
 		main_projects = [x for x in main_projects
 						 if x['code'] and 'delete' not in x['code']
 		                 and x['code'] not in ('z delete','delete','kill')]
-		more_projects = project_cache._get_more_projects_hack(extra_projects=SHOW_OLD_PROJECTS)
+
+		more_projects = project_cache._get_more_projects_hack()
 		test_projects = project_cache._get_testprojects()
+		show_first = project_cache._get_first_projects()
 
 		self.addSeparator()
-		self._add_project_actions(self, main_projects,
-		                          show_first=['knutsen2', 'knerten5', 'reven', 'kutoppen2']) # dbconfig
+		self._add_project_actions(self, main_projects, show_first) # dbconfig
 		self.addSeparator()
 
 		submenu_old_projects = QtGui.QMenu(self)
 		submenu_old_projects.setTearOffEnabled(True)
 		submenu_old_projects.setTitle('Old Projects')
 		self.addMenu(submenu_old_projects)
-		self._add_project_actions(submenu_old_projects, more_projects)
-		##                         ['knutsen','solan','solan2','hakkebakke','odd'])
+		self._add_project_actions(submenu_old_projects, more_projects,
+		                         ['solan','solan2','solan3','hakkebakke'])
 
 		testProjectsMenu = QtGui.QMenu(self)
 		testProjectsMenu.setTearOffEnabled(True)
 		testProjectsMenu.setTitle('Tests')
 		self.addMenu(testProjectsMenu)
-		self._add_project_actions(testProjectsMenu, test_projects)
+		self._add_project_actions(testProjectsMenu, test_projects,
+								  ['qshot_test_project', 'big_buck_bunny'])
 
 	def setProject(self, project,  blockSignals=True):
 		if isinstance(project, basestring):
@@ -136,6 +119,8 @@ class ProjectMenu(QtGui.QMenu):
 			name = prj['name'] or prj['code']
 			name = _HACK_NAME_OVERRIDES.get(name, name)
 			name = name.replace('&', '&&')
+			if 'year' in prj:
+				name += ' (%s)' % prj['year']
 			icon = self._get_icon(prj)
 
 			callback = lambda x, p=prj, ic=icon: self._on_project_selected(p, ic)
