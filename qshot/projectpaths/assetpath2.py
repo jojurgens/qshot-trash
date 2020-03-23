@@ -235,24 +235,31 @@ def ap2_default_files(parent_dir, step, assetname,
 		return sorted(paths)
 
 
-def ap2_default_files2(asset, step): # , safe=True
+def ap2_default_files2(asset, steps): # , safe=True
 	"""
 	Yet another attempt - trying to figure out what's the best interface for
 	this. Takes the entity as it's argument - not the parent dir.
 	Always does a database lookup of given asset.
 	"""
-	parent_dir = ap2_assetdir_from_entity(asset, step)
-	##if safe:
-	##	assetname = h.str_safe(assetname)
-	if step in ('design', 'texture', 'sculpt'):
-		paths = {'dev': [], 'publish': {}}
+	paths = {'dev': [], 'publish': {}}
+	if isinstance(steps, (list, tuple)):
+		# FixMe: This probably entails multiple db lookups. Need to optimize
+		for step in steps:
+			files = ap2_default_files2(asset, step)
+			paths['dev'].extend(files['dev'])
+			paths['publish'].extend(files['publish'])
 	else:
-		paths = {}
-		format_args = {'ass': asset['code'],
-		               'step': step,
-		               'sep': constants.STEP_SEPARATOR}
-		paths['dev']     = [Path(parent_dir, 'dev/{ass}{sep}{step}.ma'.format(**format_args))]
-		paths['publish'] = [Path(parent_dir, '{ass}{sep}{step}.mb'.format(**format_args))]
+		step = steps
+		del steps
+		parent_dir = ap2_assetdir_from_entity(asset, step)
+		##if safe:
+		##	assetname = h.str_safe(assetname)
+		if step not in ('design', 'texture', 'sculpt'):
+			format_args = {'ass': asset['code'],
+				           'step': step,
+				           'sep': constants.STEP_SEPARATOR}
+			paths['dev']     = [Path(parent_dir, 'dev/{ass}{sep}{step}.ma'.format(**format_args))]
+			paths['publish'] = [Path(parent_dir, '{ass}{sep}{step}.mb'.format(**format_args))]
 	return paths
 
 def _test_default_files():
