@@ -37,17 +37,17 @@ class ToolBar(QtGui.QToolBar):
 		for op in (HOOKS.create_file,
 				   HOOKS.launch_file,
 				   HOOKS.open_file,
-				   HOOKS.import_file,
+				   #HOOKS.import_file,
 				   HOOKS.reference_workfile,
 				   HOOKS.reference_pubfile):
-			ac = _ACTIONS[op]
+			ac = _ACTIONS[op].copy()
 			if op==HOOKS.reference_workfile:
 				ac['label'] =  'Ref ma'
 			elif op==HOOKS.reference_pubfile:
 				ac['label'] =  'Ref mb'
 			actions[op] = qth.makeAction(self,
 						                 callback = lambda x, op=op: emit(op),
-						                 **_ACTIONS[op])
+						                 **ac)
 
 		if not c.MAYA:
 			actions[HOOKS.register_existing_file] = \

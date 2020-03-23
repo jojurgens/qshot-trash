@@ -74,7 +74,7 @@ class _BaseMenu(object):
 		##    ['','','']]
 		open_reference_import = [
             [HOOKS.open_file,          None, ''],
-            [HOOKS.import_file,        None, ''],
+            ##[HOOKS.import_file,        None, ''],
             ['','',''],
             ##[HOOKS.reference_file,    not is_current_file],
             ##[HOOKS.reference_default,  None,  'Reference rig.mb'],

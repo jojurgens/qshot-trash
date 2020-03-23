@@ -121,7 +121,7 @@ class SceneOperation(object):
 		if not filepath.exists():
 			raise IntegratorFileMissingError(_ERROR_MESSAGES['file_missing'] % filepath)
 
-		if c.PYTHON:
+		if c.PYTHON or c.MOCK_MAYA:
 			self._log.debug("# python: Path('%s').selectfile()" % filepath)
 			return filepath.selectfile()
 
@@ -201,7 +201,7 @@ class SceneOperation(object):
 			# simply figure out what the default file would be and reference that.
 			# TODO: When referencing multiple files, this method will called be for
 			# each reference, and we just change what ``context`` is set to.
-			files = context.get_default_paths('public', context.step)
+			files = context._context_default_files('public', context.step)
 			assert len(files)==1
 			try:
 				filepath = files[0]['pub']['path']
@@ -228,10 +228,13 @@ class SceneOperation(object):
 		       % (filepath, namespace))
 
 		if c.MAYA or c.MOCK_MAYA:
-			import pymel.core as pc
-			pc.createReference(str(filepath),
-			                   ignoreVersion = True,
-			                   namespace=str(namespace))
+			if not c.MAYA:
+				Path(filepath).selectfile()
+			else:
+				import pymel.core as pc
+				pc.createReference(str(filepath),
+					               ignoreVersion = True,
+					               namespace=str(namespace))
 
 		if c.MAYA or c.MOCK_MAYA:
 			if 0:
