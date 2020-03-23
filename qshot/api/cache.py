@@ -277,6 +277,17 @@ class ProjectCache(object):
 		elif tmm > 0.5: LOG.debug(msg)
 		elif tmm > 0.1: LOG.nag(msg)
 		else: pass
+		
+	def clear(cls):
+		cls.projects.clear()
+		cls.projects_by_id.clear()
+		cls.active_projects     = None
+		cls._more_projects_hack = None
+		cls._testprojects       = None
+		cls._project_config     = None
+		cls._active_projects_with_tasks = None
+		cls._show_first         = None
+		
 
 	@property
 	def project_config(self):
