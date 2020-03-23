@@ -339,53 +339,22 @@ class Context(object):
 				text = text.replace(x, '')
 		return text
 
-	# FUCKING PILE OF POO
-	"""
-		def get_default_paths(self, what='master', steps=None):
-		import qload.paths as paths
-		paths = paths.get_default_paths([self.entity])
-		# Stupid old shit not working
+	def default_files(self, what='master', steps=None):
 		#self._log.debug('')
 		if self.entity_type=='Asset':
-			##import qshot.projectpaths.assetpath_old as asspth
-			##paths = asspth.get_all(self.project, self.entity,
-			##                       flatten=True, qshot_gui_hack=True)
-	"""
-	def get_default_paths(self, what='master', steps=None):
-		#self._log.debug('')
-		if self.entity_type=='Asset':
-			import qshot.projectpaths.assetpath_old as asspth
-			paths = asspth.get_all(self.project, self.entity,
-			                       flatten=True, qshot_gui_hack=True)
+			import qshot.projectpaths.assetpath2 as asspth
+			files = asspth.ap2_default_files2(self.entity, steps)
 			if what=='master':
-				for f in paths:
-					if not hasattr(f, 'is_master'):
-						print type(f), f
-				paths = [f for f in paths if f['is_master']]
-			elif what=='public':
-				for f in paths:
-					if not hasattr(f, 'is_public'):
-						print type(f), f
-				paths = [f for f in paths if f['is_public']]
-
-			if steps:
-				if isinstance(steps, basestring):
-					steps = [steps]
-				paths = [f for f in paths if f['step'] in steps]
+				paths = files['public']
+			else:
+				paths = files['dev']
 		else:
 			raise NotImplementedError(self.entity_type)
 		return paths
+	_context_default_files = default_files
 
 	def _debug_info(self):
-		self
-
-	#@property
-	#def paths2(self):
-	#	#if not self._contextpath2018:
-	#	#	self._contextpath2018 = AssetContextPaths(self.entity)
-	#	#isinstance(self._contextpath2018, AssetContextPaths) # ide helper
-	#	#return self._contextpath2018
-	#	return AssetContextPaths(self.entity)
+		return {'ERRLOG:context': self._ID}
 
 
 class AssetContextPaths(object):
