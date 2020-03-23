@@ -108,6 +108,9 @@ class QloadApp(qshot.core.application.Application):
 		elif operation=='register_custom_file':
 			self.register_custom_file(**args)
 
+		elif operation=='reloadAfterSettingCurrentFile':
+			self.window._reloadWindow()
+
 		elif operation in self._commands \
 		   or operation.startswith('register'):
 			if not self.context:

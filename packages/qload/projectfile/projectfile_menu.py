@@ -138,8 +138,8 @@ class _BaseMenu(object):
 		try:
 			__main__.CURRENT_FILE = self.first.sourcedata['full_path']
 		except:
-			__main__.CURRENT_FILE = self.selectedEntities_RETURN_LIST_FOR_CHRISTS_SAKE()[0]
-		self.signal_command.emit('reload', {'what':'filelist'})
+			__main__.CURRENT_FILE = self.selectedEntities_RETURN_LIST_FOR_CHRISTS_SAKE()[0]['full_path']
+		self.signal_command.emit('reloadAfterSettingCurrentFile', {})
 
 	def _delete_db_record(self):
 		if self.APP_HACK.gui.show_question('Are you really sure you want to do this? This can not be undone!'):
