@@ -564,6 +564,12 @@ class odict(sdict):
 
 	def values(self):
 		return map(self.get, self._keys)
+	
+	def pprint(self):
+		from pprint import pformat
+		d = self.__dict__.copy()
+		d.pop('_keys')
+		print(pformat(d))
 
 
 
