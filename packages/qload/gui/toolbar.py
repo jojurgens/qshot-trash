@@ -126,10 +126,11 @@ class ToolBar(QtGui.QToolBar):
 			##	                                parentLayout=self,
 			##	                                clicked=lambda: self.signal_command.emit('reload_app'))
 
-			self.debugButton =  qtw.PushButton(self, '',
-				                               qicons.icons.firebug_16.QIcon,
-				                               flat=True, fixedSize=(20,20),
-				                               parentLayout=self)
+		self.reloadButton =  qtw2.PushButton(self, ' Reload',
+		                                     clicked=lambda *x: emit('pleaseReloadDearSir'),
+		                                     icon=qicons.actions.reload.QIcon,
+		                                     flat=True, fixedSize=(60,20),
+		                                     parentLayout=self)
 
 	def _addCreateReferenceAction(self, emit, actions):
 		menu = QtGui.QMenu(self)

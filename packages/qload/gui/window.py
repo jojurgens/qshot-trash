@@ -134,9 +134,12 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 	def _buildToolBar(self):
 		def toolbarCommand(what):
-			self.appx.execute_command(what, {'entities': self.mainTab.slectedFiles(),
-			                                 'caller': 'toolbar'})
-		self._toolBar = toolbar.ToolBar(self, self.appx._gui_settings)
+			if what=='pleaseReloadDearSir':
+				self.mainTab.loadShit([self.currentEntity], self.ctx)
+			else:
+				self.appx.execute_command(what, {'entities': self.mainTab.slectedFiles(),
+					                             'caller': 'toolbar'})
+		self._toolBar = toolbar.QLoadToolBar(self, self.appx._gui_settings)
 
 		# set toolbar orientation to saved or default (top with icons+text, or on the left with icons only)
 		orientation = self.appx.preferences2018.toolbar_orientation
