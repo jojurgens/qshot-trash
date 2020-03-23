@@ -3,6 +3,7 @@ import sys
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qtwidgets as qtw
+import qshot.qt.qtwidgets2 as qtw2
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
@@ -14,11 +15,11 @@ from qload.constants import HOOKS
 import qload.constants as c
 
 
-class ToolBar(QtGui.QToolBar):
+class QLoadToolBar(QtGui.QToolBar):
 	signal_command = QtCore.Signal(str)
 	def __init__(self, parent, options):
 		assert parent is not None
-		super(ToolBar, self).__init__(parent)
+		super(QLoadToolBar, self).__init__(parent)
 		self._options = options
 		self._addActions()
 
@@ -88,8 +89,7 @@ class ToolBar(QtGui.QToolBar):
 			                   self.cmd_create_MOVE_THIS_WHERE_IT_BELONGS,
 			                   qicons.actions.new,
 			                   shortcut = 'Ctrl+N',
-			                   tooltip = _tooltip('',
-			                                      'Create a new Asset in Qshot'))
+			                   tooltip = _tooltip('', 'Create a new Asset in Qshot'))
 
 		actions[HOOKS.create_thumbnail] = \
 			qth.makeAction(self, 'Thumbnail',
@@ -178,7 +178,7 @@ class ToolBar(QtGui.QToolBar):
 				actions[i].setText('')
 				i += 1
 
-		super(ToolBar, self).resizeEvent(event)
+		super(QLoadToolBar, self).resizeEvent(event)
 
 
 class DebugMenu(qshot.gui.misc.DebugMenu):

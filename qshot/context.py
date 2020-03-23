@@ -65,11 +65,12 @@ class Context(object):
 			raise TypeError('entity')
 		else:
 			self.entity = entity
+		# ......................................................................
 		self.entity_type = self.entity['entity_type']
-
 		if self.entity['entity_type'] in self._IGNORE:
 			return
 
+		# Figure out project....................................................
 		if self.entity_type=='Project':
 			self.project = None
 		elif project:
@@ -91,6 +92,7 @@ class Context(object):
 					qshot.RAISE_HELL('project not passed to context')
 				self.project = None
 
+		# Figure out task (if any)..............................................
 		if task and isinstance(task, list):
 			self.task = {
 			    c.HASH_TYPE: task[0],
@@ -100,6 +102,7 @@ class Context(object):
 		else:
 			self.task = task
 
+		# Figure out version (if any)..............................................
 		if version and isinstance(version, list):
 			self.version = {
 			    c.HASH_TYPE: version[0],

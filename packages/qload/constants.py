@@ -38,4 +38,4 @@ elif _qshot.EXECUTABLE == 'rv':
 else:
 	PYTHON = True
 	MAYA_VERSION = 2019
-MOCK_MAYA = PYTHON and _qshot.DEV
+MOCK_MAYA = PYTHON and 'dev' in __file__

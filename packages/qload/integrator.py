@@ -305,13 +305,12 @@ class SceneOperation(object):
 			pc.saveFile()
 			self._log.debug("# pc.saveFile()")
 			return True
-		elif c.PYTHON:
+		elif c.MOCK_MAYA:
 			# This has no effect in standalone Python.... though could probably
 			# implement that we COPY the source file instead of doing Save As
-			if qshot.DEV:
-				import __main__
-				Path(__main__.CURRENT_FILE).copy(targetpath)
-				return True
+			import __main__
+			Path(__main__.CURRENT_FILE).copy(targetpath)
+			return True
 		raise NotImplementedError('save')
 
 

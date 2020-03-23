@@ -61,17 +61,6 @@ class _BaseMenu(object):
 		if data['dev']['exists']:
 			self.createAction(HOOKS.launch_file)
 
-		##if MAYA:
-		##dev_exists = data['dev']['exists']
-		##pub_exists = data['pub']['exists']
-		##open_reference_import = [
-		##    [HOOKS.open_file,          dev_exists, ''],
-		##    [HOOKS.import_file,        not is_current_file and pub_exists, ''],
-		##    #[HOOKS.reference_file,    not is_current_file],
-		##    [HOOKS.reference_default,  not is_current_file and pub_exists,  'Reference rig.mb'],
-		##    [HOOKS.reference_workfile, not is_current_file and dev_exists, ''],
-		##    [HOOKS.reference_pubfile,  not is_current_file and pub_exists, 'Reference Published File (mb)'],
-		##    ['','','']]
 		open_reference_import = [
             [HOOKS.open_file,          None, ''],
             ##[HOOKS.import_file,        None, ''],
@@ -113,8 +102,6 @@ class _BaseMenu(object):
 
 		if self.APP_HACK._gui_settings['show_snapshot_action']:
 			self.createAction(HOOKS.save_snapshot, self.single and file_exists)
-##		if MAYA:
-##			self.createAction(HOOKS.save_as, self.single and not is_current_file)
 			self.addSeparator()
 
 		qth.makeAction(self, 'Copy Folder Path',
@@ -198,6 +185,7 @@ class GroupedViewMenu(QtGui.QMenu, _BaseMenu):
 		return conf, data
 
 	def selectedEntities(self):
+		qshot.RAISE_HELL('selectedEntities')
 		return self._selectedEntities[0]
 
 	def selectedEntities_RETURN_LIST_FOR_CHRISTS_SAKE(self):

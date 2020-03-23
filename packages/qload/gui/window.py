@@ -135,7 +135,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def _buildToolBar(self):
 		def toolbarCommand(what):
 			if what=='pleaseReloadDearSir':
-				self.mainTab.loadShit([self.currentEntity], self.ctx)
+				self._reloadWindow()
 			else:
 				self.appx.execute_command(what, {'entities': self.mainTab.slectedFiles(),
 					                             'caller': 'toolbar'})
@@ -397,3 +397,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		    'window_height': self.height(),
 		    'toolbar_orientation': int(self._toolBar.orientation())
 		}
+
+	def reload(self):
+		self.mainTab.loadShit([self.currentEntity], self.ctx)
+	_reloadWindow = reload

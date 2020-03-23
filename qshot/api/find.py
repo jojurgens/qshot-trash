@@ -209,7 +209,7 @@ def find(*args, **kwargs):
 	# The public function is `find`, but internally we use `_fnd`.
 	# This is to make it easier to locate usages in the code, since `find`
 	# is a farly standard word.
-	qshot.RAISE_HELL('api.find')
+	##qshot.RAISE_HELL('api.find') make a config for this!
 	return _fnd(*args, **kwargs)
 
 def _check_arguments(magic, expressions, qq_linked, custom_filters, kwargs):

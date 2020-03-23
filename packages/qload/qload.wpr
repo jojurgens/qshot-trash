@@ -127,6 +127,12 @@ proj.directory-list = [{'dirloc': loc('.'),
                         'filter': '*',
                         'include_hidden': False,
                         'recursive': True,
+                        'watch_for_changes': True},
+                       {'dirloc': loc('../../../qtemplates'),
+                        'excludes': (),
+                        'filter': u'*',
+                        'include_hidden': False,
+                        'recursive': True,
                         'watch_for_changes': True}]
 proj.file-list = [loc('../../../gigapipe/shotgun/tk-multi-workfiles2/python/tk_multi_workfiles/file_list/file_list_form.py'),
                   loc('../../qshot/application.py'),
@@ -140,5 +146,6 @@ proj.file-list = [loc('../../../gigapipe/shotgun/tk-multi-workfiles2/python/tk_m
                   loc('../../qshot/programs/maya/publish_shots/report.py'),
                   loc('../../qshot/programs/maya/publish_shots/_publish_shots_test.py'),
                   loc('../../qshot/qgrid2/view.py'),
-                  loc('../../qshot/qt/tank/grouped_view2.py')]
+                  loc('../../qshot/qt/tank/grouped_view2.py'),
+                  loc('file:S:/pipeline/qscripts/studio/studio-master/studio/environment/environment.py')]
 proj.file-type = 'shared'
