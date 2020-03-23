@@ -201,9 +201,9 @@ class CommandManager(QtCore.QObject):
 			result =  self.register_file(filepath, context, operation)
 			command = None
 		else:
-			filepath = filepath or context.filepath
+			filepath2 = filepath or context.filepath
 			command = self._commands[operation]
-			result = command.execute(filepath, context)
+			result = command.execute(filepath2, context)
 
 		# This is a bit clunky... After executing the command, we *may* want to
 		# do additional stuff - such as registering something in the db.
@@ -768,9 +768,20 @@ class LaunchFile(Command):
 		self._log.info('%s - %s' % (filepath, context))
 		from qshot.actions.launch_files import launch_mayafile
 		if context:
-			return launch_mayafile(context.project, filepath)
+			import qshot.core.support
+			env = qshot.core.support.Environment()
+			mayaenv = env.get('maya', context.project['code'])
+			try:
+				mayaenv.execute('maya', filepath=filepath)
+			except Exception as err:
+				env.restore()
+				self.appx.show_error(str(err), err.__class__.__name__,
+				                     report_exception=False)
+				return False
 		else:
-			return launch_mayafile(None, filepath)
+			MAYA_EXECUTABLE = r'C:\Program Files\Autodesk\Maya2018\bin\maya.exe'
+			cmd = '%s -file %s ' % (executable, filepath)
+			os.system('start '+command)
 
 
 import qload.paths as paths
