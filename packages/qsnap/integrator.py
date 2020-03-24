@@ -2,7 +2,7 @@ import sys
 import pprint
 import logging
 LOG = logging.getLogger(__name__)
-import qsnap as snap
+import qsnap
 from qsnap.screengrab import screengrab
 
 
@@ -27,8 +27,6 @@ def _do_it(integrator, context, instance):
 
 	LOG.debug('start screengrab (%s)' % qsnap.screengrab)
 	image = qsnap.screengrab.screengrab()
-	LOG.debug('end screengrab: %s' % image)
-
 	LOG.debug('end screengrab: %s' % image)
 
 	message = 'Publish'
@@ -58,9 +56,7 @@ def _do_it(integrator, context, instance):
 	            screengrab_tempfile = image,
 	            metadata = metadata
 	            )
-	LOG.debug('Start snapshot (%s)' % snap)
-	snapper = snap.SnapShot(**ARGS)
-	#snapper.dialog = None
-	#snapper.create_snapshot('Publish', message)
+	LOG.debug('Start snapshot (%s)' % qsnap)
+	snapper = qsnap.SnapShot(**ARGS)
 
 	LOG.info('qshot pyblish_snapshot done')

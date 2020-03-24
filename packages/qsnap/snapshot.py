@@ -555,6 +555,7 @@ def main(sourcefile='', **kwargs):
 	snap.execute()
 	if not MAYA:
 		app.exec_()
+create = main
 
 ##if __name__=='__main__':
 ##	print(sys.argv)
