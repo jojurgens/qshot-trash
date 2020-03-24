@@ -13,7 +13,10 @@ class MayaMessage(QtGui.QDialog):
 
 		self.verticalLayout = QtGui.QVBoxLayout(self)
 
-		self.webView = QtWebKit.QWebView(self)
+		try:
+			self.webView = QtWebKit.QWebView(self)
+		except:
+			self.webView = QtGui.QTextBrowser(self)
 		self.webView.setHtml(self.getText())
 		self.verticalLayout.addWidget(self.webView)
 
@@ -31,6 +34,7 @@ class MayaMessage(QtGui.QDialog):
 
 		self.buttonLayout.addWidget(self.okButt)
 		self.buttonLayout.addWidget(self.cancelButt)
+		self.resize(500, 450)
 
 	def getText(self):
 		#tpl = Path(__file__).parent / 'ui/big_message.html'

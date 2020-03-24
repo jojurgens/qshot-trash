@@ -107,7 +107,7 @@ class PlayBlast(object):
 			msg =  ("It looks like Maya isn't set to the project that this file"
 			        " belongs to.\n\n'"
 			        "The files will be saved in the project '%s'."
-			        "\nIf this is wrong, restart Maya with the correct project settings."
+			        "\nIPlease restart Maya with the correct project settings."
 			        "\nDo you want to continue playblasting?") % self.projectname
 			reply = QtGui.QMessageBox.question(getWindowParent(), 'Project Name?',
 			                                   msg, QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,

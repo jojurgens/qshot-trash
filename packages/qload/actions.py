@@ -773,6 +773,7 @@ class LaunchFile(Command):
 			mayaenv = env.get('maya', context.project['code'])
 			try:
 				mayaenv.execute('maya', filepath=filepath)
+				env.restore()
 			except Exception as err:
 				env.restore()
 				self.appx.show_error(str(err), err.__class__.__name__,
@@ -782,6 +783,7 @@ class LaunchFile(Command):
 			MAYA_EXECUTABLE = r'C:\Program Files\Autodesk\Maya2018\bin\maya.exe'
 			cmd = '%s -file %s ' % (executable, filepath)
 			os.system('start '+command)
+		return True
 
 
 import qload.paths as paths

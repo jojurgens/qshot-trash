@@ -70,8 +70,9 @@ def is_referenced_in_hostapp(projectfile, caller=''):
 	    any([filepath_pub.equal(unicode(ref).split('{')[0]) for ref in references])])
 
 
-def reference_is_loaded(projectfile):
-	LOG.debug('reference_is_loaded: %s' % projectfile)
+def reference_is_loaded(projectfile, caller=''):
+	if caller!='gui_display':
+		LOG.debug('reference_is_loaded: %s' % projectfile)
 	filepath_dev = Path(projectfile['dev_path']).lower()
 	filepath_pub = Path(projectfile['pub_path']).lower()
 	references =  _get_references(to_dict=True, caller='gui_display')
