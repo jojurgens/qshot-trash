@@ -37,6 +37,7 @@ import projects.knerten4 as conf_k4
 import projects.elias as conf_elias
 import projects.kutoppen as conf_kutoppen
 import projects.sabeltann as conf_sabeltann
+import projects.kardemommeby as conf_kardemommeby
 import projects.reven as conf_reven
 import projects.knutsen2 as conf_knutsen2
 import projects.kutoppen2 as conf_kutoppen2
@@ -158,6 +159,7 @@ STEP_STATUS_CONFIG = _(
         elias     = conf_elias.ELIAS_PIPELINE_STEPS,
         kutoppen  = conf_kutoppen.PIPELINE_STEPS,
         sabeltann = conf_sabeltann.PIPELINE_STEPS,
+		kardemommeby = conf_kardemommeby.PIPELINE_STEPS,
         reven     = conf_reven.PIPELINE_STEPS,
         knutsen2  = conf_knutsen2.PIPELINE_STEPS,
         kutoppen2 = conf_kutoppen2.PIPELINE_STEPS,
