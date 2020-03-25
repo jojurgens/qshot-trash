@@ -38,6 +38,7 @@ def load_filelist(self, entities, filters):
 	# Can't use context.get_default_paths(), since we may have multiple
 	# entities selected
 	files2 = db_files[:]
+	# This is such shit
 	default_paths = paths.get_default_paths(entities)
 	for f in default_paths:
 		if 'step' in filters and f['step'] not in filters['step']:

@@ -841,10 +841,10 @@ def enabled_actions(projectfile, context):
 		enabled.append(HOOKS.save_as)
 
 	# FixMe: This fails if right click happens before context has been set
-	default_paths = paths.get_default_paths([context.entity])
-	rigfile = [x for x in default_paths if x['step'] == 'rig']
-	if rigfile and rigfile!=projectfile and rigfile[0]['pub']['exists']:
-		enabled.append('integrator_reference_default-FUCKNO')
+	##default_paths = paths.get_default_paths([context.entity])
+	##rigfile = [x for x in default_paths if x['step'] == 'rig']
+	##if rigfile and rigfile!=projectfile and rigfile[0]['pub']['exists']:
+	##	enabled.append('integrator_reference_default-FUCKNO')
 
 	return enabled
 

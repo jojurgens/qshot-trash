@@ -490,7 +490,7 @@ class AssetStepDir(_AssetPathBase):
 	def default_files(self):
 		files = map(MayaScene, [
 			'{root}/{step}/dev/{code}_{step}.ma'.format(**self.__dict__),
-			#'{root}/{step}/{code}_{step}.mb'.format(**self.__dict__)
+			'{root}/{step}/{code}_{step}.mb'.format(**self.__dict__) # Jesus
 		])
 		return self._apply_dict(files)
 
