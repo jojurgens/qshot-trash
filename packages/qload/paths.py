@@ -28,6 +28,9 @@ def get_projectfiles2(entities, filters):
 
 	`filters`: Dict with options for *exists*, *published* *step*
 	"""
+	# called by:
+	import qload.load; qload.load.load_filelist
+
 	filters = filters or {}
 	entities_by_id = dict((int(x['id']),x) for x in entities)
 	ProjFile = m.ProjectFile
@@ -81,12 +84,17 @@ def get_default_paths(entities, steps=None):
 	paths = []
 	for entity in entities:
 		if entity['entity_type']=='Asset':
-			import qshot.projectpaths.assetpath_old as asspth
-			entity_paths = asspth.get_all(entity['project'], entity, steps=steps,
-			                              flatten=True, qshot_gui_hack=True)
+			# FUCK this incompetent shit code!
+			#import qshot.projectpaths.assetpath_old as asspth
+			#entity_paths = asspth.get_all(entity['project'], entity, steps=steps,
+			#                              flatten=True, qshot_gui_hack=True)
+			# Just use new qtemplate and hope for the best!
+			import qtemplates.asset as asp
+			entity_paths = asp.default_files(entity, flatten=True)
 
 			# from 3.0 beta - probably deleted - list of files should be dict, not AssetPath instances
 			for f in entity_paths:
+				# Construct dicts containing same data as ProjectFile entries
 				f_exists = f.exists()
 				if f_exists:
 					f_date = f.modified().str
@@ -95,7 +103,11 @@ def get_default_paths(entities, steps=None):
 				if not getattr(f, 'step', None):
 					#print 'STEP MISSING', f.__class__.__name__, f
 					continue
-				entry ={
+
+				# Ugly backwards compat hacking while switching to qtemplates
+				is_file = getattr(f, '_is_file', getattr(f, 'is_file', True))
+				is_dir  = getattr(f, '_is_dir', getattr(f, 'isdir', True))
+				entry = {
 				    'thumbnail': publish_scratch._DEFAULT_THUMBNAIL,
 				    'entity_type': 'ProjectFile',
 				    'code':        f.str,
@@ -105,12 +117,13 @@ def get_default_paths(entities, steps=None):
 				    'master':      '.ma' in f, # hacketi
 				    'public':      '.mb' in f, # hop
 				    'category':    'Master' if f.is_master else ('Public' if f.is_public else ''),
-				    'type':        'File'   if f.isfile    else ('Folder' if f.isdir else ''),
+				    'type':        'File'   if is_file else ('Folder' if is_dir else ''),
 				    'path':         f,
 				    'hello':        'sodio9wsdo9',
+					'THIS_IS_SHITTY_HACK': 'oh no',
 				    'obj':          f}
 
-				if f.isfile:
+				if 1:# f.isfile - it ALWAYS is now
 					# fuck me, what a hack - faen3812
 					# set file_exists, file_created, etc for dev file
 					#data[-1]['file_type'] = f.ext[1:]
