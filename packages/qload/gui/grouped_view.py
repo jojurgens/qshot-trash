@@ -91,6 +91,8 @@ class GroupedListView(tk_view.GroupedListView):
         newModel = model.__class__(self, entities)
         self.setModel(newModel)
         self._entities = dict((ent['full_path'], ent) for ent in entities)
+        self._selectedIndexes = []
+        self.hoverIndex = None
 
     def mouseMoveEvent(self, event):
         super(GroupedListView, self).mouseMoveEvent(event)
