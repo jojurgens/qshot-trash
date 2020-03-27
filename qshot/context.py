@@ -342,17 +342,23 @@ class Context(object):
 				text = text.replace(x, '')
 		return text
 
-	def default_files(self, what='master', steps=None):
+	def default_files(self, what='', steps=None):
 		#self._log.debug('')
-		if self.entity_type=='Asset':
-			import qshot.projectpaths.assetpath2 as asspth
-			files = asspth.ap2_default_files2(self.entity, steps)
-			if what=='master':
-				paths = files['public']
-			else:
-				paths = files['dev']
-		else:
+		if self.entity_type!='Asset':
 			raise NotImplementedError(self.entity_type)
+		##	import qshot35.projectpaths.assetpath2 as asspth
+		##	files = asspth.ap2_default_files2(self.entity, steps)
+		##	if what=='master':
+		##		paths = files['public']
+		##	else:
+		##		paths = files['dev']
+		##else:
+		import qtemplates.asset as asp
+		paths = asp.default_files(self.entity, steps=steps, flatten=True)
+		if what in ('master', 'work', 'dev'):
+			return [f for f in paths if f.is_master]
+		elif what in ('pub', 'public', 'publish'):
+			return [f for f in paths if f.is_public]
 		return paths
 	_context_default_files = default_files
 

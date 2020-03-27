@@ -203,13 +203,15 @@ class SceneOperation(object):
 			# each reference, and we just change what ``context`` is set to.
 			files = context._context_default_files('public', context.step)
 			assert len(files)==1
-			try:
-				filepath = files[0]['pub']['path']
-				filepath # breakpoint
-			except:
-				# where the hell does this bug come from, suddenly get_default_paths
-				# returns just the pathsl, and not... whatever it used to return
-				filepath = files[0]
+			assert isinstance(files[0], basestring)
+			filepath = files[0]
+			##try:
+			##	filepath = files[0]['pub']['path']
+			##	filepath # breakpoint
+			##except:
+			##	# where the hell does this bug come from, suddenly get_default_paths
+			##	# returns just the pathsl, and not... whatever it used to return
+			##	filepath = files[0]
 			operation = HOOKS.reference_pubfile
 
 		filepath = Path(filepath)
