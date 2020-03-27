@@ -339,7 +339,7 @@ def resolve_entities(entity_type, patterns, project=None, records=None,
 			                errors, joinedload, precommit, declarative, connection)
 			resolved.append(ent)
 
-		elif isinstance(pattern, dict):
+		elif isinstance(pattern, (dict, qshot.odict, qshot.sdict)):
 			if pattern.get('entity_type') not in (None, entity_type):
 				raise ValueError("pattern['entity_type'] != entity_type")
 			# handle NothingFoundError, FindOneError

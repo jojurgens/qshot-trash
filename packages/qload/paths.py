@@ -120,7 +120,7 @@ def get_default_paths(entities, steps=None):
 				    'type':        'File'   if is_file else ('Folder' if is_dir else ''),
 				    'path':         f,
 				    'hello':        'sodio9wsdo9',
-					'THIS_IS_SHITTY_HACK': 'oh no',
+					'_DEFAULT_PLACEHOLDER': True,
 				    'obj':          f}
 
 				if 1:# f.isfile - it ALWAYS is now
