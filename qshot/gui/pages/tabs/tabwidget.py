@@ -405,7 +405,11 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		def DO_LOAD(func, **kwargs):
 			# Just route calls to various tab load methods through here so
 			# we can set breakpoints in one place
-			func(secretArg='strutsetryne', **kwargs)
+			try:
+				func(secretArg='strutsetryne', **kwargs)
+			except TypeError:
+				kwargs.pop('passPageWholeWay')
+				func(secretArg='strutsetryne', **kwargs)
 
 		for tab in visibleTabs:
 			if self._lastLoadArgs == getattr(tab, '_lastLoadArgs', None): # and not force
