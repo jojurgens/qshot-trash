@@ -217,23 +217,6 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			actions._set_actions_enable(self, None, None)
 		self._afterSetContext()
 
-
-	##	elif what=='assetListClicked':
-	##		requests.find_one('Asset', id=kwargs['ent_id'])
-	##		self.appx.set_context(self.currentEntity, self.currentEntity['project'])
-	##		self.mainTab.loadShit([self.currentEntity], self.ctx)
-	##		actions._set_actions_enable(self, None, [constants.HOOKS.open_file])
-    ##
-	##	elif what=='assetListClicked-clear':
-	##		self.clearContext()
-    ##
-	##def _onAssetListSelectionChanged(self, entities):
-	##	"""
-	##	Called when selection is changed in the sidebar's Asset list. Clears or
-	##	loads the FileList and subtabs"""
-	##	self._multiLoad_entitities_refactor = entities
-	##	self.setContext('assetListSelectionChanged', entities=entities)
-
 	def _onFileListFiltersChanged(self):
 		self._log.debug('')
 		# filter hack @9e4901

@@ -192,10 +192,11 @@ class SceneOperation(object):
 
 	def integrator_reference_file(self, filepath, context, operation=HOOKS.reference_default):
 		# C:\Program Files\Autodesk\Maya2018\Python\Lib\site-packages\pymel\core\system.py
-		if operation==HOOKS.reference_pubfile and '/dev/' in filepath:
-			# goddamnit - the filepath that is set on Context is the default dev ma file
-			operation = 'FUCKING_CONTEXT_PATH_HACK'
-		if operation in (HOOKS.reference_default, 'FUCKING_CONTEXT_PATH_HACK'):
+		##if operation==HOOKS.reference_pubfile and '/dev/' in filepath:
+		##	# goddamnit - the filepath that is set on Context is the default dev ma file
+		##	operation = 'FUCKING_CONTEXT_PATH_HACK'
+		if operation==HOOKS.reference_default or (operation==HOOKS.reference_pubfile
+												  and '/dev/' in filepath):
 			# Reference the rig mb file, for the active asset, regardless of which
 			# file happens to be selected in the gui. This is a cheap hack - we
 			# simply figure out what the default file would be and reference that.
@@ -213,6 +214,13 @@ class SceneOperation(object):
 			##	# returns just the pathsl, and not... whatever it used to return
 			##	filepath = files[0]
 			operation = HOOKS.reference_pubfile
+		##elif filepath in (None, '', '.'):
+		##	# What the Hell - it's suppsoed to be set on context, but sometimes it isnt
+		##	# Something to do with selecting first cell after load
+		##	files = context._context_default_files('work', context.step)
+		##	assert len(files)==1
+		##	assert isinstance(files[0], basestring)
+		##	filepath = files[0]
 
 		filepath = Path(filepath)
 		if not filepath.exists():

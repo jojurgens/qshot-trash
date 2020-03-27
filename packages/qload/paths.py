@@ -95,11 +95,11 @@ def get_default_paths(entities, steps=None):
 			# from 3.0 beta - probably deleted - list of files should be dict, not AssetPath instances
 			for f in entity_paths:
 				# Construct dicts containing same data as ProjectFile entries
-				f_exists = f.exists()
-				if f_exists:
-					f_date = f.modified().str
-				else:
-					f_date = ''
+				##f_exists = f.exists()
+				##if f_exists:
+				##	f_date = f.modified().str
+				##else:
+				##	f_date = ''
 				if not getattr(f, 'step', None):
 					#print 'STEP MISSING', f.__class__.__name__, f
 					continue
@@ -123,15 +123,15 @@ def get_default_paths(entities, steps=None):
 					'_DEFAULT_PLACEHOLDER': True,
 				    'obj':          f}
 
-				if 1:# f.isfile - it ALWAYS is now
-					# fuck me, what a hack - faen3812
-					# set file_exists, file_created, etc for dev file
-					#data[-1]['file_type'] = f.ext[1:]
-					entry['dev'] = api.publish.get_fucking_filedata(f, check_file=qload.CHECK_FILE)
+				##if 1:# f.isfile - it ALWAYS is now
+				# fuck me, what a hack - faen3812
+				# set file_exists, file_created, etc for dev file
+				#data[-1]['file_type'] = f.ext[1:]
+				entry['dev'] = api.publish.get_fucking_filedata(f, check_file=qload.CHECK_FILE)
 
-					# same for published file
-					f = f.replace('/dev/','/').replace('.ma','.mb')
-					entry['pub'] = api.publish.get_fucking_filedata(f, check_file=qload.CHECK_FILE)
+				# same for published file
+				f = f.replace('/dev/','/').replace('.ma','.mb')
+				entry['pub'] = api.publish.get_fucking_filedata(f, check_file=qload.CHECK_FILE)
 
 				if entry['master']:
 					entry['entity'] = entity
