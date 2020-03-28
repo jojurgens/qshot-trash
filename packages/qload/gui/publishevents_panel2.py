@@ -162,8 +162,50 @@ class PublishSummaryDelegate (QtGui.QItemDelegate):
 
 	def paint(self, painter, option, index):
 		super(PublishSummaryDelegate, self).paint(painter, option, index)
+		option.state &= ~QtGui.QStyle.State_HasFocus # Avoid selection border
+
+		m = index.model()
+		column = index.column()
+		rowId = self.parent().model().data(index, Qt.UserRole)
+		data = self.parent()._rows[rowId]
+		doc = QtGui.QTextDocument(self)
+		doc.setDefaultFont(option.font)
+
+		message = data['message']
+		if message=='Publish':
+			icon = 'qload/qpublish'
+		elif message.startswith('Publish:'):
+			message = message.replace('Publish:', '')
+			icon = 'qload/qpublish'
+		elif message=='Registered existing file' or message.startswith('Save as of'):
+			icon = 'qload/database_add'
+		else:
+			icon = 'qload/save_grey'
+		#<img src=":/icons/transparent.png">
+
+		html = """
+		<img src=":/{icon}">  {message}<br>
+		 <font color=#A9A9A9><b>{created_by_str}</b>, {created_at_pretty}</font><br>
+
+		""".format(icon = icon,
+				   message = data['message'],
+				   created_at_pretty = qshot.qgrid2.formatters.prettyDate('created_at', data['created_at']),
+				   created_by_str = data['created_by_str'].capitalize())
+		doc.setHtml(html)
+		#({created_at})
+
+
+		ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
+		leftPoint = QtCore.QPoint(option.rect.x(),  option.rect.y()+1)
+
 		with qshot.qt.PainterSaveRestore(painter):
-			publish_scratch.PAINT_DELEGATAROONI(self, painter, option, index)
+			#painter.setClipRect(option.rect.translated(-option.rect.topLeft()))
+			painter.setClipRect(option.rect)
+			doc.setTextWidth(option.rect.width())
+			painter.translate(leftPoint)
+
+			doc.documentLayout().draw(painter, ctx)
+
 
 
 if __name__=='__main__':

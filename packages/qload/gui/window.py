@@ -77,6 +77,10 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 	def setProject(self, project):
 		# Called by app.set_project
+		self.appx.clear_context()
+		self._customSelection = None
+		self.fileList.clear()
+		actions._set_actions_enable(self, None, None)
 		self.mainTab.setProject(project)
 
 	def __BUILD(self): pass
@@ -222,7 +226,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		else:
 			self.currentEntity = None
 			self.appx.clear_context()
-			self.fileList.clear()
+			self.mainTab.clear()
 			actions._set_actions_enable(self, None, None)
 		self._afterSetContext()
 

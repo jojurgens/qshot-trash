@@ -86,6 +86,7 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 
 	elif operation=='reload_app':
 		self._reload_app()
+
 	elif operation=='delete_files':
 		self._death_murder_kill(files=True)
 
@@ -249,105 +250,103 @@ if __name__=='__main__':
 		              'big_blinky_look_29292.292.zip',
 		              context, '', 'Hello you person')
 
-from  qshot.qt import QtGui, QtCore, Qt
-import qshot.thumbnail
-import qshot.qgrid2.formatters
-import qshot.icons2 as qicons
+##from  qshot.qt import QtGui, QtCore, Qt
+##import qshot.thumbnail
+##import qshot.qgrid2.formatters
+##import qshot.icons2 as qicons
 
-def PAINT_DELEGATAROONI(self, painter, option, index):
-	#return super(QCustomDelegate, self).paint(painter, option, index)
-	option.state &= ~QtGui.QStyle.State_HasFocus # Avoid selection border
-	#super(QCustomDelegate, self).paint(painter, option, index)
-
-	m = index.model()
-	column = index.column()
-	rowId = self.parent().model().data(index, Qt.UserRole)
-	data = self.parent()._rows[rowId]
-	doc = QtGui.QTextDocument(self)
-	doc.setDefaultFont(option.font)
-
-	message = data['message']
-	if message=='Publish':
-		icon = 'qload/qpublish'
-	elif message.startswith('Publish:'):
-		message = message.replace('Publish:', '')
-		icon = 'qload/qpublish'
-	elif message=='Registered existing file' or message.startswith('Save as of'):
-		icon = 'qload/database_add'
-	else:
-		icon = 'qload/save_grey'
-	#<img src=":/icons/transparent.png">
-
-	html = """
-	<img src=":/{icon}">  {message}<br>
-	 <font color=#A9A9A9><b>{created_by_str}</b>, {created_at_pretty}</font><br>
-
-	""".format(icon = icon,
-	           message = data['message'],
-	           created_at_pretty = qshot.qgrid2.formatters.prettyDate('created_at', data['created_at']),
-	           created_by_str = data['created_by_str'].capitalize())
-	doc.setHtml(html)
-	#({created_at})
-
-
-	ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
-	leftPoint = QtCore.QPoint(option.rect.x(),  option.rect.y()+1)
-	#painter.setClipRect(option.rect.translated(-option.rect.topLeft()))
-	painter.setClipRect(option.rect)
-	doc.setTextWidth(option.rect.width())
-	painter.translate(leftPoint)
-
-	doc.documentLayout().draw(painter, ctx)
-
-	#	return super(QCustomDelegate, self).paint(painter, option, index)
-	return
-	rect = option.rect
-
-	x, y = rect.x(), rect.y()
-	if column == 0:
-		pass
-		#data = m.data(index, QtCore.Qt.EditRole)
-	elif column == 1:
-		#key = index.model().data(index, QtCore.Qt.EditRole)
-		#if qshot.qt._PYSIDE:
-		#	# PySide/PyQt incmpatibility - tuple is cast to list
-		#	key = tuple(key)
-		#
-		#if key in ('Favorites','Recent','References','Sequences'):
-		#	#painter.drawText(x+5, y+10, key)
-		#	return
-		## QLOAD_SHOTS
-		if key in self.parent().lazyAssModelHack:
-			data = self.parent().lazyAssModelHack[key]
-			# Set status icon on each asset representing the status each asset has.
-			# Todo: Maybe support showing task/step specific icons
-			if key[0] == 'Asset':
-				status_icon = None
-				if data['status']:
-					status_icon = self.status_icons.get(data['status'].lower())
-				if not status_icon:
-					status_icon = self.status_icons['wtg']
-
-				painter.drawPixmap(x, y, status_icon)      # asset icon
-				painter.drawText(x+20, y+12, data['code']) # text
-			elif key[0] == 'Shot':
-				painter.drawPixmap(x+12, y, qicons.shotgun.Shot.QPixmap)
-				painter.drawText(x+27, y+10, data['code'])
-			elif key[0] == 'Sequence':
-				painter.drawText(x+23, y+10, data['code'])
-			else:
-				try:
-					pixmap = data['step_icon'].QPixmap
-				except:
-					data['step_icon'].QPixmap
-
-				# paint the step icon
-				painter.drawPixmap(x+16, y, pixmap)
-
-				# paint the step text
-				painter.drawText(x+34, y+10, data['step'])
-
-				# paint the status icon (to the right)
-				offset = 100
-				if data['status_icon']:
-					painter.drawPixmap(x+offset, y, data['status_icon'].QPixmap)
+##def PAINT_DELEGATAROONI(self, painter, option, index):
+##	option.state &= ~QtGui.QStyle.State_HasFocus # Avoid selection border
+##
+##	m = index.model()
+##	column = index.column()
+##	rowId = self.parent().model().data(index, Qt.UserRole)
+##	data = self.parent()._rows[rowId]
+##	doc = QtGui.QTextDocument(self)
+##	doc.setDefaultFont(option.font)
+##
+##	message = data['message']
+##	if message=='Publish':
+##		icon = 'qload/qpublish'
+##	elif message.startswith('Publish:'):
+##		message = message.replace('Publish:', '')
+##		icon = 'qload/qpublish'
+##	elif message=='Registered existing file' or message.startswith('Save as of'):
+##		icon = 'qload/database_add'
+##	else:
+##		icon = 'qload/save_grey'
+##	#<img src=":/icons/transparent.png">
+##
+##	html = """
+##	<img src=":/{icon}">  {message}<br>
+##	 <font color=#A9A9A9><b>{created_by_str}</b>, {created_at_pretty}</font><br>
+##
+##	""".format(icon = icon,
+##	           message = data['message'],
+##	           created_at_pretty = qshot.qgrid2.formatters.prettyDate('created_at', data['created_at']),
+##	           created_by_str = data['created_by_str'].capitalize())
+##	doc.setHtml(html)
+##	#({created_at})
+##
+##
+##	ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
+##	leftPoint = QtCore.QPoint(option.rect.x(),  option.rect.y()+1)
+##	#painter.setClipRect(option.rect.translated(-option.rect.topLeft()))
+##	painter.setClipRect(option.rect)
+##	doc.setTextWidth(option.rect.width())
+##	painter.translate(leftPoint)
+##
+##	doc.documentLayout().draw(painter, ctx)
+##
+##	#	return super(QCustomDelegate, self).paint(painter, option, index)
+##	return
+##	rect = option.rect
+##
+##	x, y = rect.x(), rect.y()
+##	if column == 0:
+##		pass
+##		#data = m.data(index, QtCore.Qt.EditRole)
+##	elif column == 1:
+##		#key = index.model().data(index, QtCore.Qt.EditRole)
+##		#if qshot.qt._PYSIDE:
+##		#	# PySide/PyQt incmpatibility - tuple is cast to list
+##		#	key = tuple(key)
+##		#
+##		#if key in ('Favorites','Recent','References','Sequences'):
+##		#	#painter.drawText(x+5, y+10, key)
+##		#	return
+##		## QLOAD_SHOTS
+##		if key in self.parent().lazyAssModelHack:
+##			data = self.parent().lazyAssModelHack[key]
+##			# Set status icon on each asset representing the status each asset has.
+##			# Todo: Maybe support showing task/step specific icons
+##			if key[0] == 'Asset':
+##				status_icon = None
+##				if data['status']:
+##					status_icon = self.status_icons.get(data['status'].lower())
+##				if not status_icon:
+##					status_icon = self.status_icons['wtg']
+##
+##				painter.drawPixmap(x, y, status_icon)      # asset icon
+##				painter.drawText(x+20, y+12, data['code']) # text
+##			elif key[0] == 'Shot':
+##				painter.drawPixmap(x+12, y, qicons.shotgun.Shot.QPixmap)
+##				painter.drawText(x+27, y+10, data['code'])
+##			elif key[0] == 'Sequence':
+##				painter.drawText(x+23, y+10, data['code'])
+##			else:
+##				try:
+##					pixmap = data['step_icon'].QPixmap
+##				except:
+##					data['step_icon'].QPixmap
+##
+##				# paint the step icon
+##				painter.drawPixmap(x+16, y, pixmap)
+##
+##				# paint the step text
+##				painter.drawText(x+34, y+10, data['step'])
+##
+##				# paint the status icon (to the right)
+##				offset = 100
+##				if data['status_icon']:
+##					painter.drawPixmap(x+offset, y, data['status_icon'].QPixmap)

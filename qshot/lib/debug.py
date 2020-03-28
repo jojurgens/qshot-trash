@@ -85,6 +85,7 @@ def build_debug_button(what, parent, parentLayout):
 	"""
 	Create Qt buttons that can be added to any gui for Wing debug, reloading
 	scripts and showing the log window."""
+	import qshot_deploy
 	import qshot.qt.qtwidgets as qtw
 	import qshot.icons2 as qicons
 	tips = {
@@ -97,11 +98,12 @@ def build_debug_button(what, parent, parentLayout):
 	icons = {
 	    'wing': qicons.apps.wing_ide.QIcon,
 	    'reload': qicons.actions.refresh.getQIcon(),
-	    'log': qicons.Icon(qshot._PACKAGES['logview'], 'ui/atagar.com__section_devLog.png').QIcon}
+	    'log': qicons.Icon(qshot_deploy.SYS_PATH['logview'],
+						   'logview/ui/atagar.com__section_devLog.png').QIcon}
 	signal = {
 	    'wing': wing,
 	    'reload': reload_scripts,
-	    'log': lambda *x: os.startfile(qshot._PACKAGES['logview'] + '/logview3.pyw')}
+	    'log': lambda *x: os.startfile(qshot_deploy.SYS_PATH['logview'] + '/logview/MAIN.pyw')}
 
 	button = qtw.FlatHoverButt2(parent, icon=icons[what],
 	                            flat=True, fixedSize=(30, 16),

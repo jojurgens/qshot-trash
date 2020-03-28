@@ -54,7 +54,6 @@ class GroupedViewWidget(QtGui.QWidget):
 			self.splitter.setSizes([self.width(), 0])
 			self._firstShown = True
 
-
 class MainWidget(QtGui.QTabWidget):
 	_log = loggers.getLogger(__name__+'.MainWidget')
 	itemDoubleClicked = QtCore.Signal(object) # entities
@@ -102,6 +101,7 @@ class MainWidget(QtGui.QTabWidget):
 	def setProject(self, project):
 		self.groupedViewWidget.toolBar.stepCombo.populate('Asset', project, blockSignals=True)
 		self.fileList.toolBar.stepCombo.populate('Asset', project, blockSignals=True)
+		self.clear()
 
 	def slectedFiles(self):
 		if self.currentIndex()==0:
@@ -130,6 +130,11 @@ class MainWidget(QtGui.QTabWidget):
 			files = self.fileList.pageLoadFiles(entities, context,
 			                                    self.fileList.toolBar.getFilters(),
 			                                    actuallyLoadGridYouShithead=True)
+
+	def clear(self):
+		self.groupedView.pageLoadFiles([])
+		self.fileList.clear()
+		self.groupedViewWidget.publishEvents.clear()
 
 	def window(self):
 		return self.parent().parent() # huh?
