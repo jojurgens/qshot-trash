@@ -54,7 +54,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 			          'project', 'path_root', 'path_ref'):
 				entry[k] = ent.get(k)
 
-		files = load.load_filelist(self, data, filters)
+		files = load.load_filelist(data, filters)
 		if not actuallyLoadGridYouShithead:
 			return files
 

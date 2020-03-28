@@ -39,7 +39,7 @@ class GroupedViewModel(QtGui.QStandardItemModel):
             else:
                 thumbnail = qshot.thumbnail.extract_thumbnail(ent, inject=False)
             contents.append({
-                'group': ent['assetname'],
+                'group': ent['entity_type'],
                 'step': ent['step'],
                 'thingamaboob': ent['full_path'],
                 'thumbnail': thumbnail,

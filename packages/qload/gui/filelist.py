@@ -114,9 +114,15 @@ class MainWidget(QtGui.QTabWidget):
 		if not isinstance(entities, (list, tuple)):
 			raise TypeError('entities should be list')
 		if self.currentIndex()==0:
-			files = self.fileList.pageLoadFiles(entities, context,
-			                                    self.groupedViewWidget.toolBar.getFilters(),
-			                                    actuallyLoadGridYouShithead=False)
+			self.window
+			if ((entities and entities[0] in ('Favorites', 'Recent', 'References'))
+				or self.window()._customSelection):
+				reload(load)
+				files = load.load_custom_filelist(self.app, self.window()._customSelection[0])
+			else:
+				files = self.fileList.pageLoadFiles(entities, context,
+													self.groupedViewWidget.toolBar.getFilters(),
+													actuallyLoadGridYouShithead=False)
 			self.groupedView.pageLoadFiles(files)
 
 		elif qload.QGRID in (True, 'whenVisible'):

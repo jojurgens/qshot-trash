@@ -2,7 +2,7 @@ import os, sys, time
 import datetime as dt
 import qshot
 import qshot.api as api
-import qshot.constants as c
+import qshot.constants as qc
 from qpath import Path
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
@@ -15,11 +15,12 @@ import qload.requests as requests
 import qshot.sql.model as m
 import __init__ as qload
 from publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL
+from qload import constants as c
 
 import qshot.loggers2 as _loggers
 LOG = _loggers.getLogger(__name__)
 
-def load_filelist(self, entities, filters):
+def load_filelist(entities, filters):
 	"""Goddamn hack"""
 	filters = filters or {}
 	LOG.info('load_filelist - %i entities (%i filters)'
@@ -86,7 +87,7 @@ def load_filelist(self, entities, filters):
 			f['name'] += '.'+f['file_ext']
 
 		entity = f['entity']
-		STEP = c.qload.pf_step
+		STEP = qc.qload.pf_step
 		if qshot.config.beta.qload_show_shots:
 			f[STEP] = STEPS3[entity['entity_type']][f[STEP]]
 		else:
@@ -134,39 +135,31 @@ def load_filelist(self, entities, filters):
 
 	return files
 
-def load_custom_filelist(window):
-	LOG.info('')
-	import qshot.api.cache as cache
-	prj = cache.ProjectCache.get('qshot_test_project')
-	entities = [
-	    {'code': u'arild',      'step':'model', 'entity_type': 'Asset', 'path_root': None, 'project': prj, 'type': u'Char', 'id': 6658L, 'path_ref': None},
-	    {'code': u'dog',        'step':'rig',   'entity_type': 'Asset', 'path_root': None, 'project': prj, 'type': u'Animal', 'id': 7048L, 'path_ref': u'fitta'},
-	    {'code': u'bartek',     'step':'look',  'entity_type': 'Asset', 'path_root': None, 'project': prj, 'type': u'Char', 'id': 6659L, 'path_ref': None},
-	    {'code': u'billy',      'step':'look',  'entity_type': 'Asset', 'path_root': None, 'project': prj, 'type': u'Char', 'id': 6666L, 'path_ref': None},
-	    {'code': u'bob',        'step':'model', 'entity_type': 'Asset', 'path_root': None, 'project': prj, 'type': u'Char', 'id': 6665L, 'path_ref': None},
-	    {'code': u'jaran',      'step':'rig',   'entity_type': 'Asset', 'path_root': None, 'project': prj, 'type': u'Char', 'id': 6657L, 'path_ref': None},
-	    {'code': u'leif',       'step':'rig',   'entity_type': 'Asset', 'path_root': None, 'project': prj, 'type': u'Char', 'id': 6594L, 'path_ref': u'leif.mb'}
-	]
-	entities_by_step = {}
-	for ent in entities:
-		entities_by_step.setdefault(ent['step'],[])
-		entities_by_step[ent['step']].append(ent)
+def load_custom_filelist(app, what):
+	LOG.info('load_custom_filelist %s' % what)
+	if what=='Recent':
+		files = app.preferences2018.recent_files.get(app.project.id, [])
+	elif what=='Favorites':
+		files = app.preferences2018.favorites.get(app.project.id, [])
+	else:
+		if c.MAYA:
+			import pymel.core as pc
+			refs = [ref.path for ref in pc.listReferences()]
+			files = map(str, sorted(set(refs)))
+		else:
+			files = ['N:/kutoppen2/asset/char/gauteWinter/rig/gauteWinter_rig.mb',
+			         'N:/kutoppen2/asset/char/horseyHorseson/rig/horseyHorseson_rig.mb',
+			         'N:/kutoppen2/asset/char/moskWinter/rig/moskWinter_rig.mb',
+			         'N:/kutoppen2/asset/vehicle/carMorKari/rig/carMorKari_rig.mb',
+			         'N:/kutoppen2/asset/vehicle/tractor/rig/tractor_rig.mb']
 
-	files = []
-	for step, entities in entities_by_step.items():
-		step_records = load_filelist(window, entities, {'step': u'model'})
-		files.extend(step_records)
-
-	selectFirstRow = True
-	window.fileList.pageGrid.LOADER.fillGrid(files,
-	                                     emit_selection_changed = not selectFirstRow,
-	                                     caller = 'load_custom_filelist')
-
-
-	# Select first, unless a previously saved selection has already been applied
-	if selectFirstRow and not window.fileList.pageGrid.selectedItems():
-		v = window.fileList.pageGrid.view3()
-		v.selectRows(0)
+	entries = []
+	for f in files:
+		ctx = qshot.context.context_from_path(f)
+		ctx_files = load_filelist([ctx.entity], filters={'step': [ctx.step]})
+		entries.extend(ctx_files)
+	entries = sorted(entries, key=lambda x: x['dev_path'])
+	return entries
 
 
 def _thumbnail_hack(f, is_maya_file, only_pub_exists):
@@ -304,16 +297,15 @@ if 1:
 		if qshot.config.beta.qload_show_shots and qshot.USERNAME in ('jo','joju'): # qload.SHOW_SHOTS
 			load_seqlist(projectname, widget, self)
 
-##		if qshot.USERNAME in ('jo','joju') and qload.SHOW_EXTRA_STUFF:
-##			for k in ('Favorites', 'Recent', 'References'):
-##				assetItem = QtGui.QTreeWidgetItem(widget)
-##				assetItem.setIcon(0, {'Favorites': qicons.icons.heart.QIcon,
-##				                      'Recent': qicons.icons.history.QIcon,
-##				                      'References': qicons.qshot.maya3_reference.QIcon}[k])
-##				widget.setFirstItemColumnSpanned(assetItem, True)
-##				assetItem.setData(0, Qt.DisplayRole, k)
-##				assetItem.setData(1, Qt.DisplayRole, k)
-####				#self.lazyAssModelHack[('Asset','HACK',k)] = k
+		if qshot.USERNAME in ('jo','joju'):# and qload.SHOW_EXTRA_STUFF:
+			for k in ('Favorites', 'Recent', 'References'):
+				assetItem = QtGui.QTreeWidgetItem(widget)
+				assetItem.setIcon(0, {'Favorites': qicons.icons.heart.QIcon,
+				                      'Recent': qicons.icons.history.QIcon,
+				                      'References': qicons.qshot.maya3_reference.QIcon}[k])
+				widget.setFirstItemColumnSpanned(assetItem, True)
+				assetItem.setData(0, Qt.DisplayRole, k)
+				assetItem.setData(1, Qt.DisplayRole, k)
 
 		for asstype in sorted(assets_sorted.keys()):
 			assets = assets_sorted[asstype]
@@ -323,8 +315,6 @@ if 1:
 			for ass in assets:
 				stupidHack = ('Asset',ass['id'],ass['code'])
 				assetItem = QtGui.QTreeWidgetItem(typeItem)
-##				assetItem.setData(0, Qt.DisplayRole, "Qt.DisplayRole")
-##				assetItem.setData(0, Qt.EditRole,    "Qt.EditRole")
 				assetItem.setData(1, Qt.DisplayRole, ass['code'])
 				assetItem.setData(1, Qt.EditRole, stupidHack)
 				self.lazyAssModelHack[stupidHack] = ass

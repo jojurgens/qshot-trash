@@ -98,6 +98,10 @@ class QLoadToolBar(QtGui.QToolBar):
 				           shortcut = 'Ctrl+T',
 				           tooltip = _tooltip(HOOKS.create_thumbnail,
 				                              'Create a screengrab to use as thumbnail'))
+
+		actions['add_favorite'] = qth.makeAction(self, 'Add to Favorites',
+												 lambda: emit('add_favorite'),
+												 ima.icon2('heart', scale_factor=0.8))
 		for ac in actions.values():
 			ac._TEXT = ac.text()
 

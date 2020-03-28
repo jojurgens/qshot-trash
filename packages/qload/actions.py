@@ -790,7 +790,7 @@ import qload.paths as paths
 def enabled_actions(projectfile, context):
 	if not projectfile:
 		return []
-	enabled = ['open_parent']
+	enabled = ['open_parent', 'add_favorite']
 	current_selected = lib.is_loaded_in_hostapp(projectfile, caller='enabled_actions')
 	current_referenced = lib.is_referenced_in_hostapp(projectfile, caller='gui_display')
 

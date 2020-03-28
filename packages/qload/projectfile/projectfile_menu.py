@@ -100,9 +100,21 @@ class _BaseMenu(object):
                        enabled = self.single)
 		self.addSeparator()
 
-		if self.APP_HACK._gui_settings['show_snapshot_action']:
+		app = self.APP_HACK
+		if app._gui_settings['show_snapshot_action']:
 			self.createAction(HOOKS.save_snapshot, self.single and file_exists)
 			self.addSeparator()
+
+		self.addSeparator()
+		favorites = app.preferences2018.favorites.get(app.project.id, [])
+		if app.context.filepath in favorites:
+			qth.makeAction(self, 'Remove from Favorites',
+						   lambda: self.signal_command.emit('remove_favorite', {'context': app.context}),
+						   ima.icon2('remove'))
+		else:
+			qth.makeAction(self, 'Add to Favorites',
+						   lambda: self.signal_command.emit('add_favorite', {'context': app.context}),
+						   ima.icon2('heart'))
 
 		qth.makeAction(self, 'Copy Folder Path',
                        lambda: self.signal_command.emit('copy_path', {'what': 'parent'}),
@@ -111,13 +123,14 @@ class _BaseMenu(object):
                        lambda: self.signal_command.emit('copy_path', {'what': 'file'}),
                        ima.icon2('paste'))
 
+
 		if qshot.DEBUGMODE:
 			self.addSeparator()
 			qth.makeAction(self, 'Set as current file', self._set_current_file)
 			qth.makeAction(self, 'Remove from database', self._delete_db_record)
 			qth.makeAction(self, 'Show Spyder Form', self._show_spyder_form)
 			self.addSeparator()
-			qth.makeAction(self, str(self.APP_HACK.context.dirpath_relative))
+			qth.makeAction(self, str(app.context.dirpath_relative))
 
 	def _set_current_file(self):
 		"""Hack used while debugging - pretend that selected file is loaded in Maya"""

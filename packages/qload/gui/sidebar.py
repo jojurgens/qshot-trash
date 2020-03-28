@@ -40,7 +40,6 @@ class SideBar(QtGui.QWidget):
 			self.projectButton.setText(project.get('name', project['code']))
 			self.projectButton.changed.connect(lambda project: self.appx.set_project(project))
 
-
 		self.assetList = SearchListWidget(self, self.appx)
 		if project:
 			self.assetList.load(project['code'])
@@ -291,6 +290,14 @@ class QCustomDelegate (QtGui.QItemDelegate):
 					offset = 100
 					if data['status_icon']:
 						painter.drawPixmap(x+offset, y, data['status_icon'].QPixmap)
+
+	def sizeHint(self, options, index):
+		hint =  super(QCustomDelegate, self).sizeHint(options, index)
+		key = index.model().data(index, QtCore.Qt.EditRole)
+		if key in ('Favorites','Recent','References','Sequences'):
+			return QtCore.QSize(hint.width(), 20)
+		return hint
+
 
 if __name__=='__main__':
 	from qshot.core import Application

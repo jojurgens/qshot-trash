@@ -49,6 +49,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		self.DICT = self.__dict__
 		self.page_type = 'Asset'
 		self.currentEntity = None
+		self._customSelection = None
 
 		## auto completion helper
 		import qshot.context
@@ -189,9 +190,17 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		super(PublishedWindow, self).keyPressEvent(event)
 
 	def _onAssetListSelectionChanged(self, entities):
-		"""All context changing and filelist loading happens starts here"""
+		"""All context changing and filelist loading starts here"""
 		# TODO: Context is ONLY set when switching assets, not when selecting steps.
+		if entities and  entities[0] in ('Favorites', 'Recent', 'References'):
+			self._customSelection = entities
+			self.mainTab.loadShit(entities, None)
+			self.appx.clear_context()
+			self.fileList.clear()
+			actions._set_actions_enable(self, None, None)
+			return
 
+		self._customSelection = None
 		self._multiLoad_entitities_refactor = entities # what's this?
 		if entities and len(entities)==1:
 			self._log.debug('Selected %s' % entities[0]['code'])

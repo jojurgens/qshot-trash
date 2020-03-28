@@ -111,6 +111,16 @@ class QloadApp(qshot.core.application.Application):
 		elif operation=='reloadAfterSettingCurrentFile':
 			self.window._reloadWindow()
 
+		elif operation=='add_favorite':
+			self.preferences2018.add_favorite(self.context)
+
+		elif operation=='remove_favorite':
+			self.preferences2018.remove_favorite(self.context)
+			from qshot.qt import QtCore
+			slected = self.window.sidebar.assetList.listWidget.selectedItems()[0].data(1, QtCore.Qt.EditRole)
+			if slected=='Favorites':
+				self.window._reloadWindow()
+
 		elif operation in self._commands \
 		   or operation.startswith('register'):
 			if not self.context:
@@ -203,6 +213,13 @@ class QloadApp(qshot.core.application.Application):
 		else:
 			self._log.debug("operation='%s' - dont reload window" % operation)
 
+		if operation in (HOOKS.create_file,
+						 HOOKS.open_file,
+						 HOOKS.reference_file,
+						 HOOKS.reference_workfile,
+						 HOOKS.reference_default,
+						 HOOKS.reference_pubfile):
+			self.preferences2018.add_to_recent(data['context'])
 
 	def _on_assets_created(self, records):
 		self._log.debug('')
@@ -248,9 +265,37 @@ class QloadPreferences(qshot.core.preferences.Preferences):
 		self.window_height = 650
 		self.publishevents_thumbnail_width = 75
 		self.toolbar_orientation = 1 # Qt.Orientation.Vertical
-		#self.DRITOGFAEN = 123
-
+		self.recent_files = {}
+		self.favorites = {}
+		self.recent_files_max_length = 20
 		super(QloadPreferences, self).__init__(*args, **kwargs)
+
+	def add_to_recent(self, context):
+		project = context.project.id
+		filepath = context.filepath
+		self.recent_files.setdefault(project, [])
+		if filepath in self.recent_files[project]:
+			idx = self.recent_files[project].index(filepath)
+			self.recent_files[project].pop(idx)
+		self.recent_files[project].insert(0, filepath)
+		self.recent_files[project] = self.recent_files[project][:self.recent_files_max_length]
+
+	def add_favorite(self, context):
+		project = context.project.id
+		filepath = context.filepath
+		self.favorites.setdefault(project, [])
+		if filepath in self.favorites[project]:
+			raise Exception('Favorite already added')
+		self.favorites[int(project)].append(str(filepath))
+
+	def remove_favorite(self, context):
+		project = context.project.id
+		filepath = context.filepath
+		self.favorites.setdefault(project, [])
+		if filepath not in self.favorites[project]:
+			raise Exception('Not a favorite')
+		idx = self.favorites[project].index(filepath)
+		self.favorites[project].pop(idx)
 
 QloadApp._cls_preferences = QloadPreferences
 
