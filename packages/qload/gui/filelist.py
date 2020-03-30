@@ -42,11 +42,12 @@ class GroupedViewWidget(QtGui.QWidget):
 		self.publishEvents = publishevents_panel2.PublishEventList(self, app)
 		self.splitter.addWidget(self.publishEvents)
 
-		if qshot.DEBUGMODE:
-			self.contextLabel = qtw.EllideLabel(self)
-			self.contextLabel.setText('Context:')
-			self.contextLabel.setMaximumHeight(20)
-			self.mainLayout.addWidget(self.contextLabel)
+		#if qshot.DEBUGMODE:
+		self.contextLabel = qtw.EllideLabel(self)
+		self.contextLabel.setText('Context:')
+		self.contextLabel.setMaximumHeight(20)
+		self.contextLabel.setStyleSheet('color:grey')
+		self.mainLayout.addWidget(self.contextLabel)
 
 	def showEvent(self, event):
 		super(GroupedViewWidget, self).showEvent(event)
@@ -83,7 +84,15 @@ class MainWidget(QtGui.QTabWidget):
 
 		# -------------------------------------------------------------------------
 		self.addTab(self.groupedViewWidget, ' New Gui ')
-		self.addTab(self.fileList.widget, ' Old Gui ')
+		crashyWidget = QtGui.QWidget(self)
+		lay = QtGui.QVBoxLayout()
+		crashyWidget.setLayout(lay)
+		lab = QtGui.QLabel('Debug only - stay away. This tab may crash Maya!')
+		lab.setStyleSheet('color:yellow')
+		lab.setFixedHeight(20)
+		lay.addWidget(lab)
+		lay.addWidget(self.fileList.widget)
+		self.addTab(crashyWidget, ' Old Gui ')
 
 		# -------------------------------------------------------------------------
 		self.fileList.pageGrid.signal_doubleClick.connect(self.onDoubleClick)

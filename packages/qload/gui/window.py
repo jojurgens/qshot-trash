@@ -257,7 +257,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			return
 
 		self.ctx = self.appx.set_context(secret_argument=666, **entities[0]['context_data'])
-		#print( self.appx.context)
+		print(self.appx.context)
 		actions._set_actions_enable(self, entities[0])
 
 		if self.panelVisible('explorer'):
@@ -275,7 +275,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		if hasattr(self.mainTab.groupedViewWidget, 'contextLabel'):
 			label = self.mainTab.groupedViewWidget.contextLabel
 			if self.ctx:
-				label.setText(self.ctx.info(html=False))
+				info = self.ctx.info(html=False) + ' - %s' % self.ctx.filepath
+				label.setText(info)
 				label.setToolTip(self.ctx.info(html=True))
 			else:
 				label.setText('None')
