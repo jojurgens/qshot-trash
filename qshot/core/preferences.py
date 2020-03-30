@@ -42,7 +42,7 @@ class Preferences(object):
 		self.widgets = {}
 
 		# Get saved settings. Currently, only QSettings are supported
-		self._settings = QtSettings(self._app)
+		self._settings = self._get_settings()
 
 		# Add all saved settings to this class. Note that the default values may
 		# have been set already, to faciliate code completion and such. This has
@@ -108,6 +108,9 @@ class Preferences(object):
 
 	def __setitem__(self, key, value):
 		self.__dict__[key] = value
+
+	def _get_settings(self):
+		return QtSettings(self._app)
 
 	def set_preference_value(self, key, value):
 		self._settings.set_preference_value(key, value)

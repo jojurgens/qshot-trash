@@ -4,7 +4,7 @@ from __future__ import division, print_function as _print_function
 import os, sys, time
 import datetime as dt
 import weakref
-
+import json
 _TM = time.time()
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -255,42 +255,89 @@ class QloadPreferences(qshot.core.preferences.Preferences):
 		self.window_height = 650
 		self.publishevents_thumbnail_width = 75
 		self.toolbar_orientation = 1 # Qt.Orientation.Vertical
-		self.recent_files = {}
-		self.favorites = {}
-		self.recent_files_max_length = 20
+		self._recent_files_max_saved_length = 1000
+		self._recent_files_max_length = 20
 		super(QloadPreferences, self).__init__(*args, **kwargs)
-		for k in ('recent_files', 'favorites'):
-			if getattr(self, k) is None:
-				setattr(self, k, {})
 
+	def _get_settings(self):
+		settings = qshot.core.preferences.QtSettings(self._app)
+		settings.settings()
+		for k in ('recent_files', 'favorites',
+				  'recent_files_max_length', '_recent_files_max_length'):
+			if k in settings._qsettings.allKeys():
+				settings._qsettings.remove(k)
+		return settings
 
+	def _prefsfile(self, what):
+		prefdir = Path(os.getenv('USERPROFILE'), '.qshot')
+		if not prefdir.exists():
+			prefdir.mkdir()
+		jsonfile = prefdir / ('qload_%s.json' % what)
+		return jsonfile
 
-	def add_to_recent(self, context):
-		project = context.project.id
-		filepath = context.filepath
-		self.recent_files.setdefault(project, [])
-		if filepath in self.recent_files[project]:
-			idx = self.recent_files[project].index(filepath)
-			self.recent_files[project].pop(idx)
-		self.recent_files[project].insert(0, filepath)
-		self.recent_files[project] = self.recent_files[project][:self.recent_files_max_length]
+	def recent_files(self, project_id=None): # favorites() and recent_files() are almost the same
+		jsonfile = self._prefsfile('recent_files')
+		if jsonfile.exists():
+			with open(jsonfile, 'r') as f:
+				data = json.load(f)
+			if data:
+				if project_id:
+					entries = data.get(str(project_id), [])
+					return entries[:self._recent_files_max_saved_length]
+			return data
+		return {}
+
+	def add_to_recent(self, context, operation='x'):
+		project = str(context.project.id)
+		filepath = str(context.filepath)
+
+		entry = [filepath, operation,
+				 dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')]
+
+		recent_files = self.recent_files()
+		recent_files.setdefault(project, [])
+		recent_files[project].insert(0, entry)
+		recent_files[project] = recent_files[project][:self._recent_files_max_length]
+
+		jsonfile = self._prefsfile('recent_files')
+		with open(jsonfile, 'w') as f:
+			json.dump(recent_files, f, indent=4)
+
+	def favorites(self, project_id=None): # favorites() and recent_files() are almost the same
+		jsonfile = self._prefsfile('favorites')
+		if jsonfile.exists():
+			with open(jsonfile, 'r') as f:
+				data = json.load(f)
+			if data:
+				if project_id:
+					return data.get(str(project_id), [])
+			return data
+		return {}
 
 	def add_favorite(self, context):
-		project = context.project.id
-		filepath = context.filepath
-		self.favorites.setdefault(project, [])
-		if filepath in self.favorites[project]:
+		project = str(context.project.id)
+		filepath = str(context.filepath)
+		favorites = self.favorites()
+		favorites.setdefault(project, [])
+		if filepath in favorites[project]:
 			raise Exception('Favorite already added')
-		self.favorites[int(project)].append(str(filepath))
+		favorites[project].append(filepath)
+
+		jsonfile = self._prefsfile('favorites')
+		with open(jsonfile, 'w') as f:
+			json.dump(favorites, f, indent=4)
 
 	def remove_favorite(self, context):
-		project = context.project.id
+		project = str(context.project.id)
 		filepath = context.filepath
-		self.favorites.setdefault(project, [])
-		if filepath not in self.favorites[project]:
+		favorites = self.favorites()
+		if filepath not in favorites[project]:
 			raise Exception('Not a favorite')
-		idx = self.favorites[project].index(filepath)
-		self.favorites[project].pop(idx)
+		idx = favorites[project].index(filepath)
+		favorites[project].pop(idx)
+		jsonfile = self._prefsfile('favorites')
+		with open(jsonfile, 'w') as f:
+			json.dump(favorites, f, indent=4)
 
 QloadApp._cls_preferences = QloadPreferences
 

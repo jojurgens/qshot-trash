@@ -106,7 +106,7 @@ class _BaseMenu(object):
 			self.addSeparator()
 
 		self.addSeparator()
-		favorites = app.preferences2018.favorites.get(app.project.id, [])
+		favorites = app.preferences2018.favorites(app.project.id)
 		if app.context.filepath in favorites:
 			qth.makeAction(self, 'Remove from Favorites',
 						   lambda: self.signal_command.emit('remove_favorite', {'context': app.context}),

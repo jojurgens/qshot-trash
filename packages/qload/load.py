@@ -20,7 +20,7 @@ from qload import constants as c
 import qshot.loggers2 as _loggers
 LOG = _loggers.getLogger(__name__)
 
-def load_filelist(entities, filters):
+def load_filelist(entities, filters, order_by='code'):
 	"""Goddamn hack"""
 	filters = filters or {}
 	LOG.info('load_filelist - %i entities (%i filters)'
@@ -122,7 +122,9 @@ def load_filelist(entities, filters):
 		except AttributeError:
 			weight = 666
 		f['code'] = '%s/%04d' % (f['entity']['code'].lower(), weight)
-	files = sorted(files,key=lambda x: x['code'])
+
+	if order_by:
+		files = sorted(files,key=lambda x: x[order_by])
 
 	for f in files:
 		for k,v in f['dev'].items():
@@ -138,9 +140,12 @@ def load_filelist(entities, filters):
 def load_custom_filelist(app, what):
 	LOG.info('load_custom_filelist %s' % what)
 	if what=='Recent':
-		files = app.preferences2018.recent_files.get(app.project.id, [])
+		files = []
+		for f in [x[0] for x in app.preferences2018.recent_files(app.project.id)]:
+			if f not in files:
+				files.append(f)
 	elif what=='Favorites':
-		files = app.preferences2018.favorites.get(app.project.id, [])
+		files = app.preferences2018.favorites(app.project.id)
 	else:
 		if c.MAYA:
 			import pymel.core as pc
@@ -156,9 +161,11 @@ def load_custom_filelist(app, what):
 	entries = []
 	for f in files:
 		ctx = qshot.context.context_from_path(f)
-		ctx_files = load_filelist([ctx.entity], filters={'step': [ctx.step]})
+		ctx_files = load_filelist([ctx.entity],
+		                          filters={'step': [ctx.step]})
 		entries.extend(ctx_files)
-	entries = sorted(entries, key=lambda x: x['dev_path'])
+	if what!='Recent':
+		entries = sorted(entries, key=lambda x: x['dev_path'])
 	return entries
 
 
@@ -257,15 +264,15 @@ if 1:
 		if qshot.config.beta.qload_show_shots and qshot.USERNAME in ('jo','joju'): # qload.SHOW_SHOTS
 			load_seqlist(projectname, widget, self)
 
-		if qshot.USERNAME in ('jo','joju'):# and qload.SHOW_EXTRA_STUFF:
-			for k in ('Favorites', 'Recent', 'References'):
-				assetItem = QtGui.QTreeWidgetItem(widget)
-				assetItem.setIcon(0, {'Favorites': qicons.icons.heart.QIcon,
-				                      'Recent': qicons.icons.history.QIcon,
-				                      'References': qicons.qshot.maya3_reference.QIcon}[k])
-				widget.setFirstItemColumnSpanned(assetItem, True)
-				assetItem.setData(0, Qt.DisplayRole, k)
-				assetItem.setData(1, Qt.DisplayRole, k)
+		##if qshot.USERNAME in ('jo','joju'):# and qload.SHOW_EXTRA_STUFF:
+		for k in ('Favorites', 'Recent', 'References'):
+			assetItem = QtGui.QTreeWidgetItem(widget)
+			assetItem.setIcon(0, {'Favorites': qicons.icons.heart.QIcon,
+		                          'Recent': qicons.icons.history.QIcon,
+		                          'References': qicons.qshot.maya3_reference.QIcon}[k])
+			widget.setFirstItemColumnSpanned(assetItem, True)
+			assetItem.setData(0, Qt.DisplayRole, k)
+			assetItem.setData(1, Qt.DisplayRole, k)
 
 		for asstype in sorted(assets_sorted.keys()):
 			assets = assets_sorted[asstype]
