@@ -658,9 +658,20 @@ class EntityBase(Base):
 		super(EntityBase, self).init_on_load()
 		self.ID = _set_id(self.__tablename__, self.__dict__)
 
-	def __repr__(self):
-		return u"%s(code='%s', id=%s)"\
+	def __repr__(self, columns=None):
+		text = u"%s(code='%s', id=%s"\
 	           % (self.__class__.__name__, self.code, self.id)
+		if columns:
+			columns_str = []
+			for c in columns:
+				v = self[c]
+				if isinstance(v, basestring):
+					v = "'%s'" % v
+				columns_str.append('%s=%s' % (c, v))
+			text += ', %s)' % ', '.join(columns_str)
+		else:
+			text += ')'
+		return text
 	__str__ = __repr__
 
 
