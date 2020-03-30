@@ -244,112 +244,77 @@ def snap(step='', **kwargs):
 	return screengrab.screengrab(step=step, **kwargs)
 
 
-if __name__=='__main__':
-	from qshot.core import Context
-	context = Context(['Project', u'elias', 1001],
-		              ['Asset', u'big_blinky', 6632], [], [],
-		              'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')
-	register_snapshot('N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma',
-		              'big_blinky_look_29292.292.zip',
-		              context, '', 'Hello you person')
+##if __name__=='__main__':
+##	from qshot.core import Context
+##	context = Context(['Project', u'elias', 1001],
+##		              ['Asset', u'big_blinky', 6632], [], [],
+##		              'look', 'N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma')
+##	register_snapshot('N:/elias/asset/char/big_blinky/look/dev/big_blinky_look.ma',
+##		              'big_blinky_look_29292.292.zip',
+##		              context, '', 'Hello you person')
 
-##from  qshot.qt import QtGui, QtCore, Qt
-##import qshot.thumbnail
-##import qshot.qgrid2.formatters
-##import qshot.icons2 as qicons
 
-##def PAINT_DELEGATAROONI(self, painter, option, index):
-##	option.state &= ~QtGui.QStyle.State_HasFocus # Avoid selection border
+
+##def _sabelSnapshotFailureFix(workdir, step):
+##	# From September to December on Sabel, publishevents weren't registered
+##	# on shots, so need to look for them in the actual snapshot folder
+##	import datetime as dt
+##	from qshot.lib.qpath.fastwalk import fastwalk
+##	snaps = []
+##	snapshots_root = Path(workdir+'/_snapshots')
+##	if not snapshots_root.exists():
+##		return
+##	for filedir in Path(workdir+'/_snapshots').dirs():
+##		if filedir.ext2 in ('ma', 'mb'):
+##			snapdirs = [x for x in filedir.dirs() if '.mb' in x or '.ma' in x]
+##			for snapdir in snapdirs:
+##				snapfiles = snapdir.files()
+##				mayafile = [x for x in snapfiles if x.endswith('.ma') or x.endswith('.mb')]
+##				if mayafile:
+##					mayafile = mayafile[0]
+##					date = mayafile.modified().datetime# dt.datetime.strptime(mayafile, '%Y-%m-%d_%H.%M.%S')
+##					if date < dt.datetime(2018, 9, 14):
+##						continue
+##					link_name = mayafile.name.split('_')[0]
+##				else:
+##					mayafile = None
+##					date = None
+##					link_name = filedir.name
 ##
-##	m = index.model()
-##	column = index.column()
-##	rowId = self.parent().model().data(index, Qt.UserRole)
-##	data = self.parent()._rows[rowId]
-##	doc = QtGui.QTextDocument(self)
-##	doc.setDefaultFont(option.font)
+##				snaps.append({#.strftime('%Y-%m-%d_%H.%M.%S')] = {
+##					'code': '{0}/{1}'.format(*snapdir.splitall()[-2:]),
+##					'source_name':  filedir.name,
+##					'snapdir': str(snapdir),
+##					'created_at': date,
+##					'step': step,
+##					'link_name': link_name,
+##					'screengrab': any(['screengrab' in f for f in snapfiles]),
+##					'json': any(['json' in f for f in snapfiles]),
+##					'yaml': any(['yaml' in f for f in snapfiles])
+##					})
+##			snaps.append(snaps)
+##	return snaps
 ##
-##	message = data['message']
-##	if message=='Publish':
-##		icon = 'qload/qpublish'
-##	elif message.startswith('Publish:'):
-##		message = message.replace('Publish:', '')
-##		icon = 'qload/qpublish'
-##	elif message=='Registered existing file' or message.startswith('Save as of'):
-##		icon = 'qload/database_add'
-##	else:
-##		icon = 'qload/save_grey'
-##	#<img src=":/icons/transparent.png">
+##def sabelFix():
+##	seqs = [u'q001.0', u'q002.0', u'q005.0', u'q006.0', u'q007.0', u'q008.0', u'q009.0', u'q010.0', u'q011.0', u'q011.5', u'q012.0', u'q013.0', u'q014.0', u'q016.0', u'q017.0', u'q018.0', u'q019.0', u'q021.0', u'q022.0', u'q023.0', u'q024.0', u'q025.0', u'q026.0', u'q027.0', u'q028.0', u'q029.0', u'q030.0', u'q031.0', u'q033.0', u'q034.0', u'q035.0', u'q036.0', u'q038.0', u'q039.0', u'q041.0', u'q042.0', u'q043.0', u'q044.0', u'q045.0', u'q045.5', u'q046.0', u'q047.0', u'q048.0', u'q049.0', u'q050.0', u'q051.0', u'q052.0', u'q053.0', u'q054.0', u'q055.0', u'q056.0', u'q058.0', u'q059.0', u'q060.0', u'q061.0', u'q062.0', u'q063.0', u'q064.0', u'q065.0', u'q066.0', u'q067.0', u'q068.0', u'q069.0', u'q070.0', u'q071.0', u'q072.0', u'q073.0', u'q075.0', u'q076.0', u'q078.0', u'q079.0', u'q080.0', u'q085.0', u'q088.0', u'q089.0', u'q090.0', u'q092.0', u'q093.0', u'q094.0', u'q095.0', u'q096.0', u'q098.0', u'q099.0', u'q100.0', u'q102.0', u'q103.0', u'q104.0', u'q105.0', u'q107.0', u'q108.0', u'q115.0', u'q116.0', u'q118.0', u'q119.0', u'q120.0', u'q121.0', u'q122.0', u'q125.0', u'q126.0', u'q127.0', u'q128.0', u'q129.0', u'q133.0', u'q133.5', u'q134.0', u'q135.0', u'q136.0', u'q137.0', u'q138.0', u'q139.0', u'q139.5', u'q140.0', u'q141.0', u'q142.0', u'q143.0', u'q144.0', u'q146.0', u'q149.0', u'q151.0', u'q151.9', u'q153.0', u'q154.0', u'q155.0', u'q156.0', u'q157.0', u'q158.0', u'q159.0', u'q160.0', u'q200.0', u'q501.0', u'q502.0', u'q502.2', u'q502.4', u'q502.6', u'q502.8', u'q502.9', u'q503.0', u'q504.0', u'q666.0', u'q901.0', u'q910.0', u'q911.0', u'q912.0', u'q920', u'q920.0', u'q921', u'q921.0', u'q922.0', u'q999.9']
+##	for seq in seqs:
+##		for step in ('light', 'anim'):
+##			if 1:
+##				seqdir = Path(r'N:\sabeltann\footage\{seq}\{step}'.format(**locals()))
+##				cachefile = Path(r'S:\pipeline\resources\qload\{seq}-{step}.pickle'.format(**locals()))
+##				if not seqdir.exists():
+##					continue
+##				if cachefile.exists():
+##					continue
 ##
-##	html = """
-##	<img src=":/{icon}">  {message}<br>
-##	 <font color=#A9A9A9><b>{created_by_str}</b>, {created_at_pretty}</font><br>
+##				snaps = _sabelSnapshotFailureFix(seqdir, step)
+##				if not snaps:
+##					continue
+##				cachefile.write(snaps, pickle=True)
+##				x = cachefile.read(pickle=True)
+##				print(cachefile)
+##			#except Exception as err:
+##			#	print(err)
 ##
-##	""".format(icon = icon,
-##	           message = data['message'],
-##	           created_at_pretty = qshot.qgrid2.formatters.prettyDate('created_at', data['created_at']),
-##	           created_by_str = data['created_by_str'].capitalize())
-##	doc.setHtml(html)
-##	#({created_at})
-##
-##
-##	ctx = QtGui.QAbstractTextDocumentLayout.PaintContext()
-##	leftPoint = QtCore.QPoint(option.rect.x(),  option.rect.y()+1)
-##	#painter.setClipRect(option.rect.translated(-option.rect.topLeft()))
-##	painter.setClipRect(option.rect)
-##	doc.setTextWidth(option.rect.width())
-##	painter.translate(leftPoint)
-##
-##	doc.documentLayout().draw(painter, ctx)
-##
-##	#	return super(QCustomDelegate, self).paint(painter, option, index)
-##	return
-##	rect = option.rect
-##
-##	x, y = rect.x(), rect.y()
-##	if column == 0:
-##		pass
-##		#data = m.data(index, QtCore.Qt.EditRole)
-##	elif column == 1:
-##		#key = index.model().data(index, QtCore.Qt.EditRole)
-##		#if qshot.qt._PYSIDE:
-##		#	# PySide/PyQt incmpatibility - tuple is cast to list
-##		#	key = tuple(key)
-##		#
-##		#if key in ('Favorites','Recent','References','Sequences'):
-##		#	#painter.drawText(x+5, y+10, key)
-##		#	return
-##		## QLOAD_SHOTS
-##		if key in self.parent().lazyAssModelHack:
-##			data = self.parent().lazyAssModelHack[key]
-##			# Set status icon on each asset representing the status each asset has.
-##			# Todo: Maybe support showing task/step specific icons
-##			if key[0] == 'Asset':
-##				status_icon = None
-##				if data['status']:
-##					status_icon = self.status_icons.get(data['status'].lower())
-##				if not status_icon:
-##					status_icon = self.status_icons['wtg']
-##
-##				painter.drawPixmap(x, y, status_icon)      # asset icon
-##				painter.drawText(x+20, y+12, data['code']) # text
-##			elif key[0] == 'Shot':
-##				painter.drawPixmap(x+12, y, qicons.shotgun.Shot.QPixmap)
-##				painter.drawText(x+27, y+10, data['code'])
-##			elif key[0] == 'Sequence':
-##				painter.drawText(x+23, y+10, data['code'])
-##			else:
-##				try:
-##					pixmap = data['step_icon'].QPixmap
-##				except:
-##					data['step_icon'].QPixmap
-##
-##				# paint the step icon
-##				painter.drawPixmap(x+16, y, pixmap)
-##
-##				# paint the step text
-##				painter.drawText(x+34, y+10, data['step'])
-##
-##				# paint the status icon (to the right)
-##				offset = 100
-##				if data['status_icon']:
-##					painter.drawPixmap(x+offset, y, data['status_icon'].QPixmap)
+##if __name__=='__main__':
+##	sabelFix()
