@@ -169,7 +169,7 @@ def screenGrab(appi, entities):
 
 
 def register_new_workfile(filepath, context, operation, message='',
-                          screengrab_path='', creating_snapshot=True):
+                          screengrab_path='', create_snapshot=True):
 	LOG.info("register_new_workfile: '%s' '%s'" % (filepath, context))
 	message = message.strip()
 	if operation==HOOKS.register_default_file:
@@ -197,18 +197,21 @@ def register_new_workfile(filepath, context, operation, message='',
 		                                            source = screengrab_path,
 		                                            save_to_database = True,
 		                                            TIMER = GlobalTimer('thumbnail'))
-	else:
-		thumbnail = _DEFAULT_THUMBNAIL
-		projectfile._thumbnail = str(thumbnail)
+	elif not projectfile._thumbnail:
+		projectfile._thumbnail = str(_DEFAULT_THUMBNAIL)
+		projectfile.commit()
 
 	# Create an initial default snapshot of the workfile, using the funky new system
-	import qsnap as snapshot
-	snap = snapshot.SnapShot(filepath,
-	                         dialog=False,
-	                         thumbnail_data = thumbnail,
-	                         projectfile = projectfile,
-	                         message = message,
-	                         metadata = {'context': context})
+	if create_snapshot:
+		import qsnap as snapshot
+		snap = snapshot.SnapShot(filepath,
+								 dialog=False,
+								 thumbnail_data = thumbnail,
+								 projectfile = projectfile,
+								 message = message,
+								 metadata = {'context': context})
+	else:
+		snap = None
 
 	return projectfile, snap
 

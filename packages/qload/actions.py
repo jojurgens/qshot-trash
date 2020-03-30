@@ -286,7 +286,7 @@ class CommandManager(QtCore.QObject):
 
 
 	def register_file(self, filepath, context, operation=HOOKS.register_default_file,
-	                  show_thumbnail_dialog=True, message=''):
+	                  show_thumbnail_dialog=True, message='', create_snapshot=False):
 		self._log.debug(filepath)
 		filepath = filepath or context.filepath
 		command = self._commands[operation]
@@ -294,7 +294,8 @@ class CommandManager(QtCore.QObject):
 		RegisterCommand.execute # ide navigation helper
 		_SnapShot_Register_base.execute # ide navigation helper
 		from publish_scratch import register_new_workfile # ide navigation helper
-		return command.execute(filepath, context, operation, show_thumbnail_dialog, message)
+		return command.execute(filepath, context, operation, show_thumbnail_dialog,
+							   message, create_snapshot)
 
 	# --------------------------------------------------------------------------
 	# Just testing the following to see how it looks - not in use yet.
@@ -418,7 +419,7 @@ class _SnapShot_Register_base(Command):
 
 
 	def execute(self, filepath, context, operation='',
-	            show_thumbnail_dialog=True, message=''):
+	            show_thumbnail_dialog=True, message='', create_snapshot=True):
 		self._log.debug('_SnapShot_Register_base - op=%s %s %s' % (operation, filepath, context))
 		assert show_thumbnail_dialog is None or isinstance(show_thumbnail_dialog, bool)
 		assert message is None or isinstance(message, basestring)
@@ -438,7 +439,7 @@ class _SnapShot_Register_base(Command):
 				message = 'Registered existing file'
 			self._show_thumbnail_dialog(message)
 		else:
-			self._do_it(message, '')
+			self._do_it(message, '', create_snapshot=create_snapshot)
 
 		# CommandManager expects to get the result back from execute() and will
 		# emit signals depending on the result. But since we're using a dialog
@@ -561,15 +562,15 @@ class RegisterCommand(_SnapShot_Register_base):
 
 	def execute(self, filepath, context, operation,
 	            show_thumbnail_dialog=True,
-	            message=''):
+	            message='', create_snapshot=True):
 		self._log.info('RegisterCommand %s %s %s' % (operation, filepath, context))
 		self.operation = operation
 		if not self.validate('register', filepath, context):
 			return False
 		return _SnapShot_Register_base.execute(self, filepath, context, operation,
-		                                       show_thumbnail_dialog, message) # super
+		                                       show_thumbnail_dialog, message, create_snapshot) # super
 
-	def _do_it(self, message, thumbnail_path, *x):
+	def _do_it(self, message, thumbnail_path, create_snapshot=True):
 		#self._log.debug('%s - %s' % (message, thumbnail_path))
 		# todo: context should be passed here, you know
 		# todo: Make snapshot of initial register?
@@ -584,7 +585,9 @@ class RegisterCommand(_SnapShot_Register_base):
 		wf_record, pub_record = \
 			publish_scratch.register_new_workfile(self.filepath, self.context,
 		                                          self.operation,
-		                                          message, thumbnail_path)
+		                                          message=message,
+												  screengrab_path=thumbnail_path,
+												  create_snapshot=create_snapshot)
 		self.result = {
 			'workfile_record': wf_record,
 			'publish_record': pub_record
