@@ -1,4 +1,5 @@
 import datetime as dt
+import logging
 import qshot
 from qshot import Path
 import qshot.sql.model as m
@@ -6,12 +7,10 @@ from qshot.sql.model import PublishEvent, ProjectFile, Project
 import qshot.projectpaths.resolve_path as resolve_path
 import qshot.projectpaths.resolve_path2 as resolve_path2
 
-if qshot.debug.API_REORGANIZE:
-	from .. entitylist import EntityList
-	from .. _base import resolve, resolve_one
-else:
-	from entitylist import EntityList
-	import _base
+LOG = logging.getLogger(__name__)
+
+from entitylist import EntityList
+import _base
 
 def register_workfile(entity_type='', project='', entity='', category='', step='',
                       workfile='',  data=None, thumbnail='', parent_file=None,
@@ -113,11 +112,15 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 				workfile.assets = entity
 			elif entity_type == 'Shot':
 				workfile.shots = entity
+			print('\n%s\n%s' % (workfile.assets[0],
+								workfile.__repr__(['step', 'link_code'])))
 
 	if parent_file:
+		# 2016:
 		# Should workfiles have parent files? If the file is v002, should v001
 		# be the parent, or should that be the original parent file? Oh, and what
 		# if the workfile has been defined previously? Decisions, decisions...
+		# 2020-03: Still haven't figured this out...
 		if parent_file not in workfile.parents:
 			if not isinstance(parent_file, ProjectFile):
 				raise TypeError(parent_file)
@@ -131,14 +134,13 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 
 	if commit:
 		workfile.commit()
-		print 'COMMIT WORKFILE'
 
 	try:
 		_msg = ("register_workfile('{entity_type}', {project.code}, {entity[0].code}, "
 		        "'{category}', '{step}, '{workfile.code}')")
-		print(_msg.format(**locals()))
+		LOG.info(_msg.format(**locals()))
 	except:
-		print("register_workfile(<{workfile}>)".format(**locals()))
+		LOG.info("register_workfile(<{workfile}>)".format(**locals()))
 
 	return workfile
 
@@ -157,14 +159,14 @@ def register_publish(workfile, release_files, public_files, snapshot_file='',
 	"""
 	if snapshot_file and '/' in snapshot_file or '\\' in snapshot_file:
 		snapshot_file = Path(snapshot_file).name
-		print(("WARNING: 'snapshot_file' should be filename only, not complete path. "
+		LOG.info(("WARNING: 'snapshot_file' should be filename only, not complete path. "
 		       "Extracting filename '%s' from path") % snapshot_file)
 	try:
 		_msg = ("register_publish('{workfile.code}', {release_files}, {public_files}, "
 		        "'{snapshot_file}', '{name}', '{message}, '{step}')")
-		print(_msg.format(**locals()))
+		LOG.info(_msg.format(**locals()))
 	except:
-		print("register_workfile(<{workfile}>)".format(**locals()))
+		LOG.info("register_workfile(<{workfile}>)".format(**locals()))
 
 	# expects user to pass path_base; need to handle full paths:
 	workfile  = _base.resolve('ProjectFile', workfile, precommit=qshot._NOCOMMIT)
@@ -230,7 +232,6 @@ def register_publish(workfile, release_files, public_files, snapshot_file='',
 		pub.add_to_session()
 	if commit:
 		pub.commit()
-		print 'COMMIT PUBLISH'
 	return pub
 
 

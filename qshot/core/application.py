@@ -175,10 +175,10 @@ class Application(object):
 	def set_context(self, entity, project=None, task=None, version=None,
 	                step='', path='', **swallow):
 		#self._log.debug('set_context %s' % entity)
-		if not swallow.get('secret_argument')==666:
-			import qshot
-			qshot.RAISE_HELL('Set context on app')
-		if entity is None:
+		from qshot.context import Context
+		if isinstance(entity, Context):
+			self.context = entity
+		elif entity is None:
 			self.context = None
 		else:
 			self.context = self.get_context(entity, project, task, version,
@@ -214,14 +214,20 @@ class Application(object):
 		#self._log.debug('')
 		self.context = None
 
-	def context_from_path(self, path, caller='', errors='strict'):
+	def context_from_path(self, path, caller='', errors='strict', set_context=False):
 		# maybe all this context stuff belongs in qshot.__init__
 		import qshot.context
-		return qshot.context.context_from_path(path, caller=caller, errors=errors)
+		ctx = qshot.context.context_from_path(path, caller=caller, errors=errors)
+		if set_context:
+			self.set_context(ctx)
+		return ctx
 
-	def entity_from_path(self, path, errors='strict', caller=''):
+	def entity_from_path(self, path, errors='strict', caller='', set_context=False):
 		import qshot.context
-		return qshot.context.context_from_path(path, caller=caller, errors=errors)
+		ctx = qshot.context.context_from_path(path, caller=caller, errors=errors)
+		if set_context:
+			self.set_context(ctx)
+		return ctx
 
 	def set_project(self, project=None, set_default=False):
 		if set_default:
@@ -442,10 +448,13 @@ class Application(object):
 
 	def find(self, *args, **kwargs):
 		"""Find something. Shortcut to ``self.api.find()`"""
+		import qshot
+		qshot.RAISE_HELL('app.find')
 		return self.api._fnd(*args, **kwargs)
 
 	def find_one(self, *args, **kwargs):
 		"""Find just one thing. Shortcut to ``self.api.find_one()`"""
+		qshot.RAISE_HELL('app.find_one')
 		return self.api.find_one(*args, **kwargs)
 
 	def validate(self, *args, **kwargs):

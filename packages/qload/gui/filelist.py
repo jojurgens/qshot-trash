@@ -171,7 +171,7 @@ class MainWidget(QtGui.QTabWidget):
 			snapshotPanel.clear()
 			return
 
-		publishEvents = load.loadSnapshotList(self, rows[0],
+		publishEvents = load.loadSnapshotList(rows[0],
 		                                      fuckingHackOhMyGod=rows[0]['id'])
 
 		if self.currentIndex()==0:

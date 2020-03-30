@@ -167,6 +167,8 @@ class QLoadToolBar(QtGui.QToolBar):
 		import qshot.gui.create_entities as cr
 		gui = cr.show_dialog(self, 'Asset', project=self.parent().appi.project['code'])
 		gui.after_save.connect(lambda x: appi._on_assets_created(x))
+
+		self.window.assetList.load(self.project['code'])
 		self.createEntity = []
 		self.createEntity.append(gui)
 

@@ -2,7 +2,7 @@ from __future__ import division, print_function as _print_function
 import os, sys
 from copy import deepcopy
 from qpath import Path
-from qshot import STORAGE
+import qshot
 from qshot.qt import QtGui,QtCore,Qt
 
 import qshot.api._base as api_base
@@ -17,9 +17,9 @@ LOG = _loggers.getLogger(__name__)
 _DEFAULT_THUMBNAIL = {'thumbnail_date': '2016-04-26 17:12:24',
                       'thumbnail_fit': '16:9',
                       'thumbnail_origin': 'bofaa_boffa.png',
-                      'thumbnail_path': STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
+                      'thumbnail_path': qshot.STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_16.9.jpg',
                       'thumbnail_sizes': [(320, 180)],
-                      'thumbnail_source': STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_1680.png',
+                      'thumbnail_source': qshot.STORAGE + '/animando/misc/placeholders/maya_default_thumbnail_1680.png',
                       'thumbnail_source_date': '2016-04-26 17:12:19',
                       'thumbnail_source_dimensions': (1679, 944),
                       'thumbnail_source_filesize': 126.8}
@@ -30,7 +30,7 @@ _DEFAULT_THUMBNAIL['filmstrip'] = {}
 MISSING_FILES_THUMBNAIL = deepcopy(_DEFAULT_THUMBNAIL)
 MISSING_FILES_THUMBNAIL['thumbnail'].update(
     {'imageHeight': 135,
-     'path': STORAGE + '/animando/misc/placeholders/x.png',
+     'path': qshot.STORAGE + '/animando/misc/placeholders/x.png',
      'sizes': [64, 128, 240, 320, 512, 720]})
 
 def APP_execute_command(self, operation, args, __superclass_hack):
@@ -79,10 +79,8 @@ def APP_execute_command(self, operation, args, __superclass_hack):
 	elif operation in (HOOKS.open_file, HOOKS.import_file,
 		               HOOKS.reference_file, HOOKS.launch_file,
 		               HOOKS.create_file, HOOKS.register_existing_file):
+		qshot.RAISE_HELL('app should have done this')
 		self._commands._execute_command(operation, self.context.filepath, self.context)
-
-	elif operation == HOOKS.register_existing_file:
-		self._commands.register_file('', self.context, HOOKS.register_existing_file)
 
 	elif operation=='reload_app':
 		self._reload_app()

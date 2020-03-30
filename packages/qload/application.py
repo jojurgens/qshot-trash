@@ -78,7 +78,6 @@ class QloadApp(qshot.core.application.Application):
 		self._commands.something_happened.connect(
 		    lambda *x: self._something_happened(*x))
 
-
 	def set_project(self, project=None, force=False):
 		self._log.debug('')
 		if project and project is getattr(self, 'project', None) and not force:
@@ -93,7 +92,6 @@ class QloadApp(qshot.core.application.Application):
 			self._log.info(str(project))
 			self.window.setProject(project)
 			self.window.sidebar.assetList.load(project['code'])
-
 
 	def execute_command(self, operation, args=None):
 		self._log.info(operation)
@@ -152,7 +150,6 @@ class QloadApp(qshot.core.application.Application):
 			publish_scratch.APP_execute_command(self, operation, args,
 		                                    qshot.core.application.Application)
 
-
 	def show_qpublish(self):
 		import qpublish.qpublish as qp
 		widget = qp.QPublish()
@@ -160,7 +157,6 @@ class QloadApp(qshot.core.application.Application):
 		widget.show()
 		self.registry.things['qpublish'].append(weakref.proxy(widget))
 		return widget
-
 
 	def __slots(self): pass
 
@@ -221,11 +217,6 @@ class QloadApp(qshot.core.application.Application):
 						 HOOKS.reference_pubfile):
 			self.preferences2018.add_to_recent(data['context'])
 
-	def _on_assets_created(self, records):
-		self._log.debug('')
-		self.window.assetList.load(self.project['code'])
-
-
 	def reload(self, **args):
 		if args['what'] == 'filelist':
 			self.window.fileList.reloadGridFromPage(highlight=1000)
@@ -234,8 +225,7 @@ class QloadApp(qshot.core.application.Application):
 		import manage
 		manage.reload_app(self)
 
-
-	def register_custom_file(self, **kwargs):
+	def __register_custom_file(self, **kwargs):
 		#self._log.info('')
 		files = kwargs['files']
 		filestr = "', '".join([Path(f).name for f in files])
@@ -269,6 +259,11 @@ class QloadPreferences(qshot.core.preferences.Preferences):
 		self.favorites = {}
 		self.recent_files_max_length = 20
 		super(QloadPreferences, self).__init__(*args, **kwargs)
+		for k in ('recent_files', 'favorites'):
+			if getattr(self, k) is None:
+				setattr(self, k, {})
+
+
 
 	def add_to_recent(self, context):
 		project = context.project.id
@@ -298,6 +293,40 @@ class QloadPreferences(qshot.core.preferences.Preferences):
 		self.favorites[project].pop(idx)
 
 QloadApp._cls_preferences = QloadPreferences
+
+##class _Commands(object):
+##	# Not in use - just trying to figure this out...
+##
+##	def import_file             (self): pass
+##	def reference_pubfile       (self): pass
+##	def launch_file             (self): pass
+##	def create_file             (self): pass
+##	def save_as                 (self): pass
+##	def save_snapshot           (self): pass
+##	def remove_reference        (self): pass
+##	def load_reference          (self): pass
+##	def reference_default       (self): pass
+##	def unload_reference        (self): pass
+##	def reference_workfile      (self): pass
+##	def open_file               (self): pass
+##	def publish                 (self): pass
+##	def reference_file          (self): pass
+##	def register_existing_file  (self): pass
+##	def register_default_file   (self): pass
+##	def create_thumbnail        (self): pass
+##	copy_path
+##	open_parent
+##	reload_app
+##	delete_files
+##	delete_records
+##
+##
+##	def add_to_recent(self): pass
+##	def add_favorite(self): pass
+##	def remove_favorite(self): pass
+##
+##class _WindowCommands(object):
+
 
 
 def screenGrab(APPX, entities):

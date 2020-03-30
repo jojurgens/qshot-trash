@@ -236,6 +236,8 @@ class Gui(object):
 		restored there"""
 		if widget is None:
 			widget = self.window
+			if widget is None:
+				return
 		widget.setCursor(Qt.BusyCursor)
 		QtGui.QApplication.processEvents()
 		if restore:
@@ -249,6 +251,8 @@ class Gui(object):
 	def setArrowCursor(self, widget=None):
 		if widget is None:
 			widget = self.window
+			if widget is None:
+				return
 		widget.setCursor(Qt.ArrowCursor)
 
 	def apply_dark_scheme(self, *args, **kwargs):

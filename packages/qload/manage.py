@@ -62,7 +62,8 @@ LOG = loggers.getLogger(__name__)
 if 'dev' in __file__:
 	_setup_logging()
 
-_PROJECTNAME = os.getenv('PROJECTNAME', 'knutsen2')
+_PROJECTNAME = os.getenv('PROJECTNAME', 'kutoppen2')
+
 
 def launch(parent=None, show=True, project=_PROJECTNAME):
 	LOG.info('Launch QLoad')
@@ -74,7 +75,7 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 
 	# First initialize the application
 	appi = application.QloadApp(overrides=overrides.OVERRIDES,
-	                             project=_PROJECTNAME)
+								project=_PROJECTNAME)
 	application.QloadApp._reload_app = reload_app
 
 	# Initialize the gui
