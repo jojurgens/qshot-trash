@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime
 
-__version__ = '3.0-beta54h'
+__version__ = '3.0-beta54i'
 
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
@@ -350,19 +350,11 @@ def bootstrap_sqalchemy():
 		import MySQLdb
 
 	if _IS_MAYA or _IS_NUKE:
+		# SqlAlchemy 1.x crashes in Maya and Nuke, unless it has been built against it.
+		# So for now, we'll use 0.9.8
 		sys.path.insert(1, r'C:\qvisten_pipeline\qs'+'hot\qshot_2.7.9\external\sqlalchemy')
 
-	try:
-		import sqlalchemy
-		sys.path.pop(0)
-	except ImportError as err:
-		if _IS_MAYA or _IS_NUKE:
-			# SqlAlchemy 1.x crashes in Maya and Nuke, unless it has been built against it.
-			# So for now, we'll use 0.9.8
-			sys.path.append(r'C:\qvisten_pipeline\qs'+'hot\qs'+'hot_2.7.9\external\sqlalchemy')
-			import sqlalchemy
-		else:
-			raise err
+	import sqlalchemy
 
 	# Swallow annoying SqlAlchemy unicode warning
 	import warnings

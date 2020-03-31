@@ -73,7 +73,6 @@ except:
 ##sys.path.insert(0, r'C:\qvisten_pipeline\gigapipe\qt\spyder\spyder\utils')
 ##sys.path.insert(1, r'C:\qvisten_pipeline\gigapipe\qt\spyder')
 import icon_manager as ima
-sys.path.pop(0)
 
 LOG_DRAG_DROP = False
 
