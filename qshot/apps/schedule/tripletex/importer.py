@@ -109,7 +109,6 @@ from UserList import UserList
 import warnings
 warnings.simplefilter('ignore', UnicodeWarning)
 # ------------------------------------------------------------------------------
-goddamnit = sys.path[0] # Department of ugoy hacks
 
 if __name__=='__main__':
 	# Add qshot to sys.path
