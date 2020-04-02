@@ -471,7 +471,8 @@ def mayaPublish(mock=False, commit=True):
 	"""
 	Helper function that handles the whole publishing process."""
 	LOG.info('MayaShotList')
-	sqh.replace_sessions(caller=__name__+'.mayaPublish')
+	if not qshot.DEBUGMODE:
+		sqh.replace_sessions(caller=__name__+'.mayaPublish') # Reconnect before publishing shots
 	import qshot.programs.maya.publish_shots.report as report
 	reload(report)
 

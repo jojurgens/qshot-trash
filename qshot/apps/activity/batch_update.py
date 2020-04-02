@@ -23,6 +23,7 @@ import qshot.icons2 as qicons
 from qshot import sdict, Path, api
 from qshot.sql.model import Activity
 import qshot.sql.events
+import qshot.sql.helpers as sqh
 from qshot.api.cache import ProjectCache
 
 from qshot.config.tasks import STATUSES, get_steps_all
@@ -861,7 +862,7 @@ def main(what):
 
 			ts = TaskStatus(project, 'Shot', DRY_RUN)
 			result['task_status/%s/Shot' % project] = ts.execute()
-			m.Activity._replace_sessions(print_=False)
+			sqh.replace_sessions(caller=__name__)
 			_print_timing('task_status', project, tm, ts.result['activity_count'], args='Shot')
 
 			# .................................................................
@@ -869,7 +870,7 @@ def main(what):
 			tm = time.time()
 			ts = TaskStatus(project, 'Asset', DRY_RUN)
 			result['task_status/%s/Asset' % project] = ts.execute()
-			m.Activity._replace_sessions(print_=False)
+			sqh.replace_sessions(caller=__name__)
 			_print_timing('task_status', project, tm, ts.result['activity_count'], args='Asset')
 
 		print("\nACTIVITY: task_status total: {:.2f}".format(time.time()-tm_task_status))
@@ -884,7 +885,7 @@ def main(what):
 	##			  % (project, round(time.time()-tm, 3),
 	##			     len(result['take_shoot'][0]),
 	##			     len(result['take_shoot'][1]))
-	##		m.Activity._replace_sessions(print_=False)
+	##		sqh.replace_sessions(caller=__name__)
 
 	# shot_created
 	if what==['all'] or 'shot_created' in what:
@@ -892,7 +893,7 @@ def main(what):
 			tm = time.time()
 			result['shot_created'] = shot_created(project)
 			_print_timing('shot_created', project, tm, len(result['shot_created']))
-			m.Activity._replace_sessions(print_=False)
+			sqh.replace_sessions(caller=__name__)
 
 	# version_created
 	if what==['all'] or 'version_created' in what:
@@ -900,7 +901,7 @@ def main(what):
 			tm = time.time()
 			result['version_created'] = version_created(project)
 			_print_timing('version_created', project, tm, len(result['version_created']))
-			m.Activity._replace_sessions(print_=False)
+			sqh.replace_sessions(caller=__name__)
 
 	# version_updated
 	if what==['all'] or 'version_updated' in what:
@@ -908,13 +909,13 @@ def main(what):
 			tm = time.time()
 			result['version_updated'] = version_updated(project)
 			_print_timing('version_created', project, tm, len(result['version_updated']))
-			m.Activity._replace_sessions(print_=False)
+			sqh.replace_sessions(caller=__name__)
 
 	if what==['all'] or 'asset_published' in what:
 		tm = time.time()
 		result['asset_published'] = asset_published()
 		_print_timing('asset_published', '', tm, len(result['asset_published']))
-		m.Activity._replace_sessions(print_=False)
+		sqh.replace_sessions(caller=__name__)
 
 	if what==['all'] or 'shot_renamed' in what:
 		for project in CONFIG['shot_renamed']:

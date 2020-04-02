@@ -21,8 +21,15 @@ AUTO_COMMIT = True
 CONNECTION_POOLING = True
 """Impose a limit on the number of open connections"""
 
-CHECK_CONNECTION_BEFORE_QUERY = False
-"""Hack to test for broken SQL connections before executing a query."""
+##CHECK_CONNECTION_BEFORE_QUERY = False
+##"""Hack to test for broken SQL connections before executing a query."""
+
+
+AUTO_REPLACE_SESSION = True
+
+MAX_ALLOWED_SESSION_AGE = 600
+"""Seconds between each automatic session recycle"""
+_SESSION_TIMES_CONNECTED = 0
 
 PRINT_SESSION_ID = False
 

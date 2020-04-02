@@ -530,6 +530,9 @@ class SeqListWidget(QtGui.QListWidget):
 		self._log.debug('')
 		self.fetchEntities(show_omit=show_omit)
 		self.clear()
+		if not qshot.DEBUGMODE:
+			import qshot.sql.helpers
+			qshot.sql.helpers.replace_sessions(caller='SeqListWidget.reload')
 		self.loadListWidget(self.sequences, self.seqlistStep, self.seqlistOrderBy)
 
 	def contextMenuEvent(self, event):

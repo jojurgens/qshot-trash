@@ -85,7 +85,8 @@ class PlayBlast(object):
 	             **swallow):
 		self.__log.info('INIT PLAYBLAST CLASS')
 
-		sqh.replace_sessions(caller=__name__+'.PlayBlast')
+		if not qshot.DEBUGMODE:
+			sqh.replace_sessions(caller=__name__+'.PlayBlast') # Reconnect before showing playblast gui
 
 		self.rvpush_tag = str(randint(1000, 9999))
 		self.blasts = []
@@ -376,6 +377,10 @@ class PlayBlast(object):
 
 		print '-'*80
 		print 'UPDATE QSHOT VERSION'
+
+		if not qshot.DEBUGMODE:
+			import qshot.sql.helpers as sqh
+			sqh.replace_sessions(caller='PLAYBLAST REPLACE SESSIONS', print_=True) # Reconnect before updating Qshot while playblasting
 
 		if qshot.USERNAME == 'jo':
 			import qshot.entities.version.scan_folders4 as scan_folders4

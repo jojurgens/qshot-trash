@@ -127,10 +127,18 @@ def execute(*args, **kwargs):
 	return sqh._sq_exe(*args, **kwargs)
 
 def replace_sessions(caller='', print_=False, exception=None, _log_warning=True):
+	if caller not in ('qload.gui.filelistMainWidget.loadShit', 'Pagemanager.addPage',
+					  'GET_FUCKSHIT' 'api._update_declara2tive'):
+		caller # breakpoint helper
 	if _log_warning:
 		_LOG.warn("Replace SQL session (caller='%s')")
 	if os.getenv('QSHOT_SQLITE'):
 		return
+
+	assert exception is None or isinstance(exception, Exception), TypeError
+	assert caller is None or isinstance(caller, basestring), TypeError
+	assert print_ is None or isinstance(print_, bool), TypeError
+
 	tm = time.time()
 	import session
 	from base import Base
@@ -142,8 +150,11 @@ def replace_sessions(caller='', print_=False, exception=None, _log_warning=True)
 	# are still leaking memory like crazy
 	for sess in [session.SESSION, session.EVENTLOG_SESSION]:
 		if not sess is None:
-			sess.expunge_all()
-			sess.close_all()
+			try:
+				sess.expunge_all()
+				sess.close_all()
+			except Exception as err:
+				print(repr(err))
 
 	# Reload session, in order to reset global variables
 	SHOW_DIALOG_HACK = getattr(session.SESSION, 'SHOW_DIALOG_HACK', None)

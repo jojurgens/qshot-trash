@@ -21,8 +21,6 @@ from qshot.sql import capitalize as cap
 import _sqlalchemy_imports as sq
 import helpers as sqh
 
-_SESSION_TIMES_CONNECTED = 0
-_SESSION_TIMES_RECONNECTED = 0
 
 if qshot.sql.FLASK_SQA_HACK:
 	# Use flask_sqlalchemy instead of Qshot's butt ugly session system.
@@ -264,7 +262,28 @@ class Base(object):
 	def scoped_session(cls):
 		import qshot.sql.session
 		session = qshot.sql.session(scoped=True)
-		return session
+
+	@classmethod
+	def _auto_replace_session(cls):
+		if cls._SESSION and not cls._SESSION[0].is_active:
+			pass #cls._replace_sessions(caller='query', print_=True)
+		elif not qshot.sql.AUTO_REPLACE_SESSION:
+			return
+
+		# OH MY GOD I HOPE THIS WORKS!!!!! 2020-01-22
+		if cls._SESSION:
+			session = cls._SESSION[0]
+
+			if not session.is_active:
+				sqh.replace_sessions(caller='Base._auto_replace_session 2', print_=True)
+
+			# How long has the session been open?
+			session_age = (dt.datetime.now() - session._OPENED).seconds
+			if session_age > qshot.sql.MAX_ALLOWED_SESSION_AGE:
+				# Database connection has been open longer than what is allowed.
+				# Replace with a new one
+				print('_auto_replace_session() - session age: %i sec', session_age)
+				sqh.replace_sessions(caller='Base._auto_replace_session 1', print_=True)
 
 	@classmethod
 	def commit(cls, auto_reconnect=True, quiet=False,
@@ -276,6 +295,8 @@ class Base(object):
 		when running in a web app or desktop gui, since nothing will work as long
 		as we have a dirty session.
 		"""
+		cls._auto_replace_session()
+
 		if is_precommit:
 			cls._log.nag('commit', classname=cls.__name__)
 		else:
@@ -311,7 +332,7 @@ class Base(object):
 					qshot.sql.EXCEPTION_CALLBACK('commit', err)
 
 				if auto_reconnect:
-					cls._replace_sessions(caller='commit', exception=err)
+					sqh.replace_sessions(caller='commit', exception=err, print_=True)
 
 		if events is not None:
 			qshot.sql.events.NO_EVENTS2 = current_event_state
@@ -323,29 +344,28 @@ class Base(object):
 		if commit:
 			self.commit()
 
-	@classmethod
-	def _replace_sessions(cls, exception=None, print_=True,
-	                      caller='Base._replace_sessions'):
-		cls._log.info('')
-		assert not isinstance(exception, basestring), TypeError
-		assert isinstance(caller, basestring), TypeError
-		assert isinstance(print_, bool), TypeError
-		return sqh.replace_sessions(caller, print_=print_, exception=exception)
+	##@classmethod
+	##def _replace_sessions(cls, exception=None, print_=True,
+	##                      caller='Base._replace_sessions'):
+	##	cls._log.info('')
+	##	assert not isinstance(exception, basestring), TypeError
+	##	assert isinstance(caller, basestring), TypeError
+	##	assert isinstance(print_, bool), TypeError
+	##	return sqh.replace_sessions(caller, print_=print_, exception=exception)
 
-
-	@classmethod
-	def test_connection(cls):
-		"""
-		Hacky way to test for broken SQL connections before executing a query.
-		We need to ensure that the connection hasn't timed out - which isn't
-		covered by ``session.is_active()``. This is necessary because Qvisten's
-		VPN connection is terribly unstable, but may be removed in the future.
-		"""
-		try:
-			cls._SESSION[0].execute("SHOW PROCESSLIST")
-		except Exception as err:
-			# Create a new session. No point committing, since it's - you know - new
-			cls._replace_sessions(caller='query', exception=err)
+	##@classmethod
+	##def test_connection(cls):
+	##	"""
+	##	Hacky way to test for broken SQL connections before executing a query.
+	##	We need to ensure that the connection hasn't timed out - which isn't
+	##	covered by ``session.is_active()``. This is necessary because Qvisten's
+	##	VPN connection is terribly unstable, but may be removed in the future.
+	##	"""
+	##	try:
+	##		cls._SESSION[0].execute("SHOW PROCESSLIST")
+	##	except Exception as err:
+	##		# Create a new session. No point committing, since it's - you know - new
+	##		sqh.replace_sessions(caller='query>test_connection', exception=err)
 
 	def __query(): pass
 
@@ -361,6 +381,8 @@ class Base(object):
 		    :param list/str order_by:
 
 		"""
+		cls._auto_replace_session()
+
 		# assert that user isn't passing filters to query - eg Table.query(Table.id==1)
 		if any([isinstance(a, sq.expression._BinaryExpression) for a in args]):
 			raise TypeError("Can't pass filter arguments to query.")
@@ -368,13 +390,10 @@ class Base(object):
 			qshot.RAISE_HELL('include_retired')
 			include_retired = kwargs['retired']
 
-		if cls._SESSION and not cls._SESSION[0].is_active:
-			cls._replace_sessions(caller='query', print_=True)
-
-		elif (qshot.sql.CHECK_CONNECTION_BEFORE_QUERY
-		    and not qshot.database_config.sqlite
-		    and not kwargs.get('scoped')):
-			cls.test_connection()
+		##elif (qshot.sql.CHECK_CONNECTION_BEFORE_QUERY
+		##    and not qshot.database_config.sqlite
+		##    and not kwargs.get('scoped')):
+		##	cls.test_connection()
 
 		# use existing session or create scoped one
 		session = cls.scoped_session() if kwargs.get('scoped') else cls.session

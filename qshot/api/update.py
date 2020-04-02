@@ -4,16 +4,18 @@ __all__ = ['batch_update', 'batch_update2', 'set_column_value']
 
 import os, time
 import datetime as dt
-import warnings
+
 if os.getenv('QSHOT_SQLITE') not in ('1', 'True'):
 	import MySQLdb
 	import MySQLdb.cursors
 
 import qshot
 _dbconfig = qshot.database_config
-import qshot.sql.model as m
 from qshot.config.debug2 import api_db_print_timing as _PRINT_TIMING
 from qshot.lib.debug import typecheck
+import qshot.sql.model as m
+import qshot.sql.events
+import qshot.sql.helpers as sqh
 
 import qshot.loggers2 as _loggers
 import qshot._timing as _timing
@@ -209,11 +211,9 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 	# Todo: Option to pass actual SqlAlchemy records, in cases where we've
 	# already fetched those in script calling this function
 	# Todo: Maybe merge this with set_value()
+	sqh.replace_sessions(caller='api._update_declarative')
 	kwargs = locals().copy()
 	del(entity_type, changes, events, commit)
-
-	import qshot.sql.model as m
-	import qshot.sql.events
 
 	if kwargs['events'] is not None:
 		# This might be redundant - it's done by qshot.sql.base.Base.commit already.

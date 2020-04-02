@@ -2,6 +2,7 @@ from __future__ import print_function as _print_function
 
 import time
 import logging
+import datetime as dt
 
 import qshot.sql
 import base
@@ -73,7 +74,6 @@ def init(database  = _dbconfig.database,
 		# todo: check if table exists
 		tm = time.time()
 		import model
-		#import qshot.entities.version.model
 		base.DeclarativeBase.metadata.create_all(engine)
 		##print('DeclarativeBase.metadata.create_all(engine) - {:.2f} sec'.format(time.time()-tm)
 
@@ -83,23 +83,27 @@ def init(database  = _dbconfig.database,
 	session._ENGINE = engine
 
 	if event_logging and not create:
-		##sqlalchemy.event.listen(mapper, 'before_insert', before_insert)
 		import qshot.sql.events as events
 		events._install_event(session, 'after_commit', events.after_commit)
 		events._install_event(session, 'before_flush', None)
 
 	try:
-		if base._SESSION_TIMES_CONNECTED < 3:
+		if qshot.sql._SESSION_TIMES_CONNECTED < 3:
 			tm = time.time()
 		session._CONNECTION_ID = session.execute('SELECT CONNECTION_ID()').fetchall()[0][0]
 		session._OPENED = dt.datetime.now()
-		if base._SESSION_TIMES_CONNECTED < 3:
+
+		if qshot.sql._SESSION_TIMES_CONNECTED < 3:
+			# Only log the first couple of connects, as the initial connect is often
+			# slower as subsequent connects.
+			# FIXME: Should log slow connects later on as well
 			msg = ('Connected to database in {:.2f} seconds {}'
-			       .format(time.time()-tm, base._SESSION_TIMES_CONNECTED))
+			       .format(time.time()-tm, qshot.sql._SESSION_TIMES_CONNECTED))
 			print(msg)
 			_LOG.info(msg)
 
 	except Exception as err:
+		qshot.RAISE_HELL('skjksiduw9udsw')
 		session._CONNECTION_ID = repr(err)
 		session._OPENED = dt.datetime.now()
 

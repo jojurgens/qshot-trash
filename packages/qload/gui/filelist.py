@@ -9,6 +9,7 @@ from qload import load
 from qload.projectfile import projectfile_page as projectfile_page
 from qload.projectfile import projectfile_toolbar as prf_toolbar
 from qload.gui import grouped_view
+import qshot.sql.helpers as sqh
 
 
 class GroupedViewWidget(QtGui.QWidget):
@@ -120,6 +121,9 @@ class MainWidget(QtGui.QTabWidget):
 
 	def loadShit(self, entities, context):
 		self._log.debug('')
+		if not qshot.DEBUGMODE:
+			sqh.replace_sessions(caller=__name__+'MainWidget.loadShit') # Reconnect before loading files in qload
+
 		if not isinstance(entities, (list, tuple)):
 			raise TypeError('entities should be list')
 		if self.currentIndex()==0:

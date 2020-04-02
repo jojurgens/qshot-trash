@@ -68,7 +68,8 @@ if 1:
 	                 caller = '',
 	                 query_name = ''):
 		caller += 'reader.GET_FUCKSHIT > '
-		sqh.replace_sessions(caller='GET_FUCKSHIT', print_=False, _log_warning=False)
+		if not qshot.DEBUGMODE:
+			sqh.replace_sessions(caller='GET_FUCKSHIT', print_=False, _log_warning=False) # reconnect before running main QShot gui load
 
 		if entity_type == 'Config':
 			return get_dbconfig(filters)
@@ -199,7 +200,7 @@ def get_dbconfig(filters):
 def get_seqnames(project, task_status='',
                  order_by='code', show_omit=False):
 	# only used by SeqListWidget.fetchSequences()
-	#sqh.replace_sessions(caller='get_seqnames')
+	#sqh.replace_sessions(caller='get_seqnames') # reconnect before fetching seqnames
 	if isinstance(project, basestring):
 		project = api.resolve(project)
 	project_id = project['id']
