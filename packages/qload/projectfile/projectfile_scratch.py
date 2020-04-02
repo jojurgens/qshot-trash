@@ -100,9 +100,9 @@ def _get_display_data(data, siblingsHACK=None):
 			#			if god_what_a_hack:
 			#				data['thumbnail'] = god_what_a_hack[0]
             #
-			data['warnings'] += '<font color=grey> - Published only, no ma file</font>'
+			data['warnings'] += '<font color=grey> - No ma file</font>'
 		if not data['pub']['exists']:
-			data['warnings'] += '<font color=grey> - Dev only, no mb file</font>'
+			data['warnings'] += '<font color=grey> - No mb file</font>'
 		if not data['id']:
 			data['warnings'] += '<font color=grey> - Not registered</font>'
 

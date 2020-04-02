@@ -80,12 +80,13 @@ def batch_update(entity_type,
 	typecheck(precommit, bool)
 
 	if events is True and qshot.sql.events.NO_EVENTS2 is True:
-		warnings.warn('batch_update2() was called with events=True,'
-		              'but events are currently disabled')
+		LOG.warn('batch_update2() was called with events=True,'
+		         'but events are currently disabled')
 
 	if not changes:
-		warnings.warn('batch_update %s: No changes to save' % entity_type)
+		LOG.warn('batch_update %s: No changes to save' % entity_type)
 		return
+
 	if not declarative and events:
 		raise qshot.exc.ArgumentError('events cannot be used when declarative is False')
 

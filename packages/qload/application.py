@@ -269,7 +269,7 @@ class QloadPreferences(qshot.core.preferences.Preferences):
 		return settings
 
 	def _prefsfile(self, what):
-		prefdir = Path(os.getenv('USERPROFILE'), '.qshot')
+		prefdir = Path(os.getenv('USERPROFILE'), '.qs'+'hot')
 		if not prefdir.exists():
 			prefdir.mkdir()
 		jsonfile = prefdir / ('qload_%s.json' % what)

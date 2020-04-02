@@ -80,6 +80,7 @@ import qshot.application
 import qshot.config as CONFIG
 import qshot.commands
 import qshot.icons2 as qicons
+
 import qshot.ui.icons.qrc
 _timing._time_load('main packages', _tm)
 

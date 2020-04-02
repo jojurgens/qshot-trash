@@ -41,8 +41,10 @@ class SideBar(QtGui.QWidget):
 			self.projectButton.changed.connect(lambda project: self.appx.set_project(project))
 
 		self.assetList = SearchListWidget(self, self.appx)
-		if project:
-			self.assetList.load(project['code'])
+
+		# Don't load assetlist here - we need to set project explicitely anyway
+		# after gui has been loaded #if project: #
+		##self.assetList.load(project['code'])
 		mainLayout = QtGui.QVBoxLayout(self)
 
 		if WITH(mainLayout):

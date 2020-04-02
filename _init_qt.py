@@ -37,7 +37,11 @@ def set_qt_globals(qt_version= os.getenv('QSHOT_QT_VERSION', 'PyQt4')):
 			import PyQt4
 		except ImportError:
 			# Fallback to PySide if PyQt4 not available
-			qt_version = 'PySide2'
+			try:
+				import PySide
+				qt_version = 'PySide'
+			except ImportError:
+				qt_version = 'PySide2'
 
 	pyqt    = qt_version.startswith('PyQt')
 	pyqt4   = qt_version=='PyQt4'
