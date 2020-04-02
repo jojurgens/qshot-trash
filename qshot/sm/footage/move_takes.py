@@ -102,7 +102,6 @@ def move(projectname, seqname, shotname):
 def submit_move_job(projectname, shotname):
 	import sys, time, subprocess, uuid
 	import qb
-	sys.path.pop(0)
 	this_file = __file__.replace('.pyc','.py').replace('qshot-dev','qshot')#hack
 	args = {
 		    'name': '%s move %s' % ([projectname,'hakke'][projectname=='hakkebakke'],

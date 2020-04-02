@@ -78,14 +78,7 @@ def set_sys_path():
 	global _SYS_PATH_ORIG
 	_SYS_PATH_ORIG = sys.path[:]
 
-	syspath2 = [PACKAGE_ROOT]
-	if os.name=='nt':
-		FAEN = []
-		for i, x in enumerate(sys.path):
-			if not x:
-				continue
-			FAEN.append(x.replace('/','\\'))
-		sys.path = FAEN
+	syspath2 = [sys.path[0], PACKAGE_ROOT]
 
 	syspath2.append(VENDOR_DIR)   # ...qshot_deploy\qshot3-x\external
 	syspath2.append(EXTERNAL_C)   # C:\qvisten_pipeline\python\py27-x64
@@ -95,9 +88,10 @@ def set_sys_path():
 		# Heavy duty hacking - one of them refactors, you know
 		# Add the Qshot specific versions of a few packages.
 		# For the release version, we'll use the default ones
-		syspath2.append(os.path.normpath(EXTERNAL_PACKAGES + '/qtemplates'))
-		syspath2.append(os.path.normpath(EXTERNAL_PACKAGES + '/qpath'))
-		#syspath2.append(os.path.normpath(EXTERNAL_PACKAGES + '/studio'))
+		if not any(['qtemplates' in f for f in sys.path]):
+			syspath2.append(os.path.normpath(EXTERNAL_PACKAGES + '/qtemplates'))
+		if not any(['qpath' in f for f in sys.path]):
+			syspath2.append(os.path.normpath(EXTERNAL_PACKAGES + '/qpath'))
 	else:
 		# Brutal hacking - figure out how to do this w studio.env later
 		syspath2.append(r'S:\pipeline\qscripts\qtemplates\qtemplates-dev')
@@ -108,13 +102,14 @@ def set_sys_path():
 
 	if deploy_config:
 		qs35 = os.path.normpath(deploy_config.ROOT + '/' + deploy_config.QSHOT_API_4_EXPORT)
-		syspath2.append(qs35) # ...qshot_deploy\qshot_api4-export
+		syspath2.append(qs35)
 
 	syspath3 = []
-	for p in sys.path + syspath2:
-		p = os.path.normpath(p)
-		if p not in syspath3:
-			syspath3.append(p)
+	for p in syspath2 + sys.path:
+		if p:
+			p = os.path.normpath(p)
+			if p not in syspath3:
+				syspath3.append(p)
 	sys.path = syspath3
 
 EXECUTABLE = 'python'
@@ -389,18 +384,13 @@ def bootstrap_sqalchemy():
 	except ImportError:
 		sys.path.append(EXTERNAL_C)
 		import MySQLdb
-	try:
-		sys.path.insert(0, r'C:\qvisten_pipeline\qs'+'hot\qshot_2.7.9\external\sqlalchemy')
-		import sqlalchemy
-		sys.path.pop(0)
-	except ImportError as err:
-		if _IS_MAYA or _IS_NUKE:
-			# SqlAlchemy 1.x crashes in Maya and Nuke, unless it has been built against it.
-			# So for now, we'll use 0.9.8
-			sys.path.append(r'C:\qvisten_pipeline\qs'+'hot\qshot_2.7.9\external\sqlalchemy')
-			import sqlalchemy
-		else:
-			raise err
+
+	if _IS_MAYA or _IS_NUKE:
+		# SqlAlchemy 1.x crashes in Maya and Nuke, unless it has been built against it.
+		# So for now, we'll use 0.9.8
+		sys.path.insert(1, r'C:\qvisten_pipeline\qs'+'hot\qshot_2.7.9\external\sqlalchemy')
+
+	import sqlalchemy
 
 	# Swallow annoying SqlAlchemy unicode warning
 	import warnings

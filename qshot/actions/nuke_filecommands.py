@@ -21,16 +21,16 @@ except:
 class NukeActions(QtCore.QObject):
 	signal_command = QtCore.pyqtSignal(str, object)
 	# dbconfig
-	_nukeVersions_sm = [(9,False, False), (9,True,False), (9,False,True),
-	                    '',
-	                    (10,False, False), (10,True,False), (10,False,True),
-	                    '',
+	_nukeVersions_sm = [#(9,False, False), (9,True,False), (9,False,True),
+	                    #'',
+	                    #(10,False, False), (10,True,False), (10,False,True),
+	                    #'',
 	                    (11,False, False), (11,True,False), (11,False,True)]
 
 	_nukeVersions = [
 	                (11,False, False), (11,True,False), (11,False,True),
-	                '',
-	                (10,False, False), (10,True,False), (10,False,True),
+	                #'',
+	                #(10,False, False), (10,True,False), (10,False,True),
 	                ]
 	_nukeVersions_11 = [
 	                (11,False, False), (11,True,False), (11,False,True)
@@ -255,6 +255,7 @@ class NukeActions(QtCore.QObject):
 				        'files': files,
 				        'filepath': files[-1] if files else [],
 				        'assist': v[2],
+						'projectname': self.first_shot['projectname']
 				        #'beta': beta
 				}
 				if args['assist']:
@@ -323,9 +324,10 @@ def create_nuke_files(what, data, paths, **args):
 	return target
 
 
-def _open_commands(what, filepath, nuke_version=9, nukeX=False, assist=False, beta=False, **swallow):
+def _open_commands(what, filepath, nuke_version=9, nukeX=False, assist=False, beta=False,
+				   projectname='', **swallow):
 	if what in ('startfile'):
-		launch_nukefile(filepath, nuke_version, nukeX, assist, beta=beta)
+		launch_nukefile(filepath, nuke_version, nukeX, assist, beta=beta, projectname=projectname)
 	elif what=='open_compdir':
 		open_dir(filepath['comp_dir'])
 	elif what=='open_comp_outdir':
@@ -338,7 +340,8 @@ def _open_commands(what, filepath, nuke_version=9, nukeX=False, assist=False, be
 		raise ArithmeticError(what)
 
 
-def launch_nukefile(filepath, nuke_version=9, nukeX=False, assist=False, beta=False, **swallow):
+def launch_nukefile(filepath, nuke_version=9, nukeX=False, assist=False, beta=False,
+					projectname='no_project', **swallow):
 	try:
 		# this no workie
 		mainWindow = [x for x in QtGui.QApplication.instance().topLevelWidgets()
@@ -352,17 +355,14 @@ def launch_nukefile(filepath, nuke_version=9, nukeX=False, assist=False, beta=Fa
 		pass # probably not running in gui in the first place
 
 	import subprocess
+	what = 'nuke'
+	if nukeX:
+		what = 'nukex'
+	elif assist:
+		what = 'nukeassist'
 
-	nukeX = 'X' if (nukeX or assist) else ''
-	if assist:
-		nuke_version = '%s Assist' % nuke_version
-	what = 'Nuke%s %s' % (nukeX, nuke_version)
-	if beta:
-		batfile = launcher_config.PROGRAMS['nuke'][what+'-beta']['execute']
-	else:
-		batfile = launcher_config.PROGRAMS['nuke'][what]['execute']
-
-	cmd = r'%s "%s"' % (batfile, filepath)
+	env_script = r'S:\pipeline\qscripts\studio\studio-qshotdeploy\studio\environment\environment.py'
+	cmd = 'python {env_script} {what} {projectname} -file "{filepath}"'.format(**locals())
 	print cmd
 	subprocess.Popen(cmd)
 

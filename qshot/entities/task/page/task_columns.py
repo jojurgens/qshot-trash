@@ -51,19 +51,19 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('status_changed_by', '',   'str',       False  , {'hidden':False}),
 		    ('status_changed',   '',    'date',      False  , {'hidden':False, 'width':75}),
 
-			('start_date',    '',       'datetime',        False,
-		            {'wordwrap': True,
-		             'hidden': True,
-		             'cellDelegateClass': icon_columns.IconTextDelegate,
-		             'cellContextMenu': task_menu.TaskDateMenu,
-		             'showMenuOnDoubleClick': True,
-		             }),
-
-			('due_date',      'Deadline',          'datetime', False,
-		            {'wordwrap': True,
-		             'cellDelegateClass': icon_columns.IconTextDelegate,
-		             'cellContextMenu': task_menu.TaskDateMenu,
-		             'showMenuOnDoubleClick': True}),
+			##('start_date',    '',       'datetime',        False,
+		    ##        {'wordwrap': True,
+		    ##         'hidden': True,
+		    ##         'cellDelegateClass': icon_columns.IconTextDelegate,
+		    ##         'cellContextMenu': task_menu.TaskDateMenu,
+		    ##         'showMenuOnDoubleClick': True,
+		    ##         }),
+            ##
+			##('due_date',      'Deadline',          'datetime', False,
+		    ##        {'wordwrap': True,
+		    ##         'cellDelegateClass': icon_columns.IconTextDelegate,
+		    ##         'cellContextMenu': task_menu.TaskDateMenu,
+		    ##         'showMenuOnDoubleClick': True}),
 		]
 
 		if qshot._SYLVIAS_HACK:

@@ -209,7 +209,7 @@ class ThumbnailBaseClass(BaseDelegate):
 		LOADLOG.nag('Reset RefreshThread timer')
 		if self._pixmapRefreshThread.timePassed == 0:
 			self._pixmapRefreshThread.timePassed = time.time()
-			print('START THREAD')
+			##print('START THREAD')
 			self._pixmapRefreshThread.start()
 		else:
 			self._pixmapRefreshThread.timePassed = time.time()
