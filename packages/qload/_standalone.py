@@ -17,42 +17,46 @@ class StandaloneAppTest(application.QloadApp):
 		#self.execute_command(projectfiole)
 		# set context and get projetfile, if we wanna pass a path
 		if set_context:
-			ctx = app.context_from_path(filepath, set_context=True)
-		return self._commands.register_file(filepath, self.context,
-											HOOKS.register_existing_file,
+			ctx = self.context_from_path(filepath, set_context=True)
+		if ctx:
+			return self._commands.register_file(filepath, self.context,
+												HOOKS.register_existing_file,
 											create_snapshot=0)
+		else:
+			print('    Failed to set context from path: %s' % filepath)
 
 
-##	pipple
-##	nsb_app_2017
-##	knerten5
-##	pondus
-##	kardemomme_pitch
-##	knutsen2_pitch
-##	extw_rigs
-##	rulletrappen
-##	kongsberg_protector
-##	kongsberg_norconsult
-##	pode
-##	assetlib_demo
-##	reven
-##	odd
-##	olsenbanden_2017
-##	olsenbanden_2016
-##	qshot_test_project
-##	kutoppen
-##	knerten4
-if __name__=='__main__':
-	projects = '''
-elias
-knutsen2
+
+
+PROJECTS = """delete989898
+pipple
+kardemommeby
+nsb_app_2017
+knerten5
+kardemomme_pitch
+pondus
+knutsen2_pitch
+extw_rigs
+rulletrappen
+kongsberg_protector
+kongsberg_norconsult
+pode
+assetlib_demo
+reven
+odd
+olsenbanden_2017
+olsenbanden_2016
+qshot_test_project
 kutoppen2
-sabeltann'''.split('\n')
+knutsen2
+kutoppen
+elias
+knerten4
+sabeltann""".split('\n')
+PROJECTS = ['knutsen2', 'kutoppen2']
 
-
-	import qtemplates.asset as assp
+def batch_assign_projectfile_thumbnails(projects):
 	from qshot import api
-	from qshot.api import find
 	from qload import actions, load
 	actions.CommandManager.register_file
 	actions.RegisterCommand.execute
@@ -76,6 +80,11 @@ AND projectname='{}'""".format(projectname)
 							 % (pubs[0]['_thumbnail'], pf['id']))
 				api.execute_query(statement)
 
+def batch_register_projectfiles(projects):
+	from qshot.api import find
+	import qshot.projectpaths.resolve_path2 as resolve_path2
+	import qtemplates.asset as assp
+
 	class FakeGui(object):
 		# HackFix: Some stuff epects there to be a Qt gui around
 		def show_error(self, *x, **xx):
@@ -85,26 +94,39 @@ AND projectname='{}'""".format(projectname)
 		def setArrowCursor(self, *x, **xx):
 			pass
 
-##	import qshot.projectpaths.resolve_path2 as resolve_path2
-##	app = StandaloneAppTest('reven')
-##	app.gui = FakeGui()
-##	# [Asset(code='elge', id=9706)]
-##	for projectname in ('knuts2en2', 'sabel2tann', 'elias'):
-##		assets = find('Asset', projectname=projectname)
-##		assets = sorted(assets, key=lambda x: '%s/%s' % (x['type'], x['code']))
-##		for i, ass in enumerate(assets):
-##			print('DO ASSET %i of %i: %s: %s (%s)' % (i+1, len(assets), ass['projectname'], ass['code'], ass['id']))
-##			files = assp.default_files(ass, flatten=True)
-##			for f in files:
-##				if f.is_master:
-##					#print('    %s' % f)
-##					try:
-##						db_projectfile = app.register_file(f, set_context=True)
-##					except resolve_path2.ResolveError as err:
-##						print(err)
-##						continue
-##					db_projectfile
+	app = StandaloneAppTest('reven')
+	app.gui = FakeGui()
 
-##	app = StandaloneAppTest('kutoppen2')
-##	filepath = r"N:\kutoppen2\asset\char\klaraBackpack\model\dev\klaraBackpack_model.ma"
-##	app.register_file(filepath, set_context=True)
+	for projectname in projects:
+		assets = find('Asset', projectname=projectname)
+		assets = sorted(assets, key=lambda x: '%s/%s' % (x['type'], x['code']))
+		if not assets:
+			continue
+		print('%s: %i assets' % (projectname, len(assets)))
+		for i, ass in enumerate(assets):
+			if i % 20 == 0 and i>0:
+				print('')
+			print(i+1),
+			#print('DO ASSET %i of %i: %s: %s (%s)' % (i+1, len(assets), ass['projectname'], ass['code'], ass['id']))
+			files = assp.default_files(ass, flatten=True)
+			for f in files:
+				if f.is_master:
+					#print('    %s' % f)
+					try:
+						db_projectfile = app.register_file(f, set_context=True)
+					except resolve_path2.ResolveError as err:
+						print(err)
+						continue
+					db_projectfile
+		print('\n' + ('-' *100))
+
+if __name__=='__main__':
+	#app = StandaloneAppTest('kutoppen2')
+	#filepath = r"N:\kutoppen2\asset\char\klaraBackpack\model\dev\klaraBackpack_model.ma"
+	#app.register_file(filepath, set_context=True)
+	import sys
+	projects = sys.argv[1:] or PROJECTS
+	batch_register_projectfiles(PROJECTS)
+	batch_assign_projectfile_thumbnails(PROJECTS)
+
+

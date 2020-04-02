@@ -291,9 +291,16 @@ class CommandManager(QtCore.QObject):
 		filepath = filepath or context.filepath
 		command = self._commands[operation]
 
-		RegisterCommand.execute # ide navigation helper
-		_SnapShot_Register_base.execute # ide navigation helper
-		from publish_scratch import register_new_workfile # ide navigation helper
+		# Most of the methods that are called during register. This is just so we can use Go To in IDE
+		RegisterCommand.execute
+		_SnapShot_Register_base.execute
+		_SnapShot_Register_base.validate
+		RegisterCommand._do_it
+		publish_scratch.register_new_workfile
+		qshot.api.publish.register_workfile
+		import qload.application
+		qload.application.QloadApp._something_happened
+
 		return command.execute(filepath, context, operation, show_thumbnail_dialog,
 							   message, create_snapshot)
 
@@ -570,7 +577,7 @@ class RegisterCommand(_SnapShot_Register_base):
 		return _SnapShot_Register_base.execute(self, filepath, context, operation,
 		                                       show_thumbnail_dialog, message, create_snapshot) # super
 
-	def _do_it(self, message, thumbnail_path, create_snapshot=True):
+	def _do_it(self, message, thumbnail_path, create_snapshot=False):
 		#self._log.debug('%s - %s' % (message, thumbnail_path))
 		# todo: context should be passed here, you know
 		# todo: Make snapshot of initial register?
