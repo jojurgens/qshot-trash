@@ -129,7 +129,7 @@ class MainWidget(QtGui.QTabWidget):
 		if self.currentIndex()==0:
 			self.window
 			if ((entities and entities[0] in ('Favorites', 'Recent', 'References'))
-				or self.window()._customSelection):
+				or getattr(self.window(), '_customSelection', None)):
 				reload(load)
 				files = load.load_custom_filelist(self.app, self.window()._customSelection[0])
 			else:

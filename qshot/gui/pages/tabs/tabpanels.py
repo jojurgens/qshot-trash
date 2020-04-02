@@ -118,8 +118,7 @@ class QloadTab(PagePanel):
 
 	def loadPanel(self, parentPageData, secretArg=''):
 		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
-		self.qloadWindow.setContext('assetListSelectionChanged',
-		                            entities = [parentPageData[0]])
+		self.qloadWindow._onAssetListSelectionChanged(parentPageData)
 
 
 class SeqList_on_AssPage(PagePanel):
