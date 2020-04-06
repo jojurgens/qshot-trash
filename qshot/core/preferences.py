@@ -314,7 +314,7 @@ class QtSettings(object):
 					self._saved_settings[k] = value
 				except TypeError as err:
 					msg = "app.preferences: QVariant %s" % k
-					self._app.report_message(msg, level='error')
+					self._app.report_message(msg, level='error', add_traceback=True)
 
 		if not self._saved_settings:
 			self._saved_settings = {}
@@ -388,7 +388,7 @@ def check_type(app, prefix, data):
 				cPickle.dumps(data)
 			except Exception as err:
 				msg = 'PrefsPickleFuck: %s' % prefix
-				app.report_message(msg, level='critical')
+				app.report_message(msg, level='critical', add_traceback=True)
 				return None
 			print("data %s = '%s'" % (prefix, data))
 			return None

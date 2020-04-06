@@ -201,7 +201,7 @@ class Command(object):
 					extra_data[k] = getattr(self, k)
 
 		import rollbar
-		rollbar.report_message(message, level, None, extra_data)
+		rollbar.report_message(message, level, None, extra_data, add_traceback=True)
 
 	def raise_exception(self, err):
 		self.__log.error(repr(err))
