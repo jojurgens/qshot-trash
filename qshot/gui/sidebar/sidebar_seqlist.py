@@ -530,6 +530,7 @@ class SeqListWidget(QtGui.QListWidget):
 		self._log.debug('')
 		self.fetchEntities(show_omit=show_omit)
 		self.clear()
+		import qshot
 		if not qshot.DEBUGMODE:
 			import qshot.sql.helpers
 			qshot.sql.helpers.replace_sessions(caller='SeqListWidget.reload')

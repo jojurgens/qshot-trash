@@ -1331,7 +1331,7 @@ class PageConfig(sdict):
 	def _setGridConfig(self, key, value, warnIfSet=False):
 		if key in self.gridConfig:
 			if warnIfSet:
-				key # breakpoint 2018-09-11
+				key # breakpoint 2018-09-11 - 2020: huh?
 		else:
 			if key=='thumbnailRatio' and value is False:
 				qshot.RAISE_HELL('thumbnailRatio')
