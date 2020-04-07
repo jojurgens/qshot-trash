@@ -484,17 +484,22 @@ def filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0, print_=False):
 		if Path(f.split('[')[0]).exists():
 			existing_frames.append(f)
 	if len(existing_frames) < 2:
-		LOG.warn("Not enough frames for filmstrip: %s" % Path(frames[0]))
+		LOG.debug("Not enough frames for filmstrip: %s" % Path(frames[0]))
 		return
 
-	montage_cmd = ('{imagemagick}/montage -geometry {w}x{h}>+4+300 '
+	geometry_str = '{w}x{h}>+4+300'.format(w=w, h=h)
+	if qshot.EXECUTABLE=='maya':
+		geometry_str = '{w}x{h}>+0+0'.format(w=w, h=h)
+	geometry_str = '{w}x{h}>+0+0'.format(w=w, h=h)
+
+	montage_cmd = ('{imagemagick}/montage -geometry {geometry_str} '
 	               '-background rgb(57,57,57) '
 	               '-tile x1 '
 	               '-quality 80 '
 	               '{rotate}'
 	               '{frame_string}  {out_path}')\
 	    .format(imagemagick=IMAGEMAGICK,
-	            w=w, h=h,
+				geometry_str = geometry_str,
 	            rotate       =  ['','-rotate %s '%rotate][rotate>0],
 	            frame_string = ' '.join(existing_frames),
 	            out_path     = path_filmstrip).strip()
@@ -511,10 +516,11 @@ def filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0, print_=False):
 	then the filmstrip is cropped wrong! # Changing to shell=False fixed it
 	"""
 	process = subprocess.Popen(montage_cmd,
-	                           shell=True,
+	                           shell=qshot.EXECUTABLE != 'maya',
 	                           stdin=subprocess.PIPE,
 	                           stdout=subprocess.PIPE,
-	                           stderr=subprocess.STDOUT)
+	                           stderr=subprocess.STDOUT,
+							   creationflags=0x08000000)
 	stdout, stderr = process.communicate()
 
 	if stdout.strip()=='Access is denied.':
