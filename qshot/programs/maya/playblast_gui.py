@@ -193,6 +193,7 @@ class PlayblastGui():
 
 				p.separator(st='none', h=5)
 				self.cb_qshot      = p.checkBox(l='Update Qshot', v=1, vis=QSHOT)
+				self.cb_qshot_standalone = p.checkBox(l='Separate process (beta)', v=0, vis=qshot.DEBUGMODE)
 				self.cb_thumbnails = p.checkBox(l='Update thumbnails', v=1, vis=QSHOT)
 				p.separator(w=w, h=5)
 				p.separator(st='none', h=5)
@@ -287,7 +288,8 @@ class PlayblastGui():
 		        movie            = p.checkBox(self.cb_rvio, q=1, v=0),
 		        rvPlay           = p.checkBox(self.cb_play, q=1, v=1),
 		        rvPlayAfter      = p.checkBox(self.cb_play_after, q=1, v=1),
-		        updateQshot      = [False,p.checkBox(self.cb_qshot, q=1, v=1)][QSHOT],
+				updateQshot      = [False,p.checkBox(self.cb_qshot, q=1, v=1)][QSHOT],
+				qshotStandalone  = [False,p.checkBox(self.cb_qshot_standalone, q=1, v=1)][QSHOT],
 		        updateThumbnails = [False,p.checkBox(self.cb_thumbnails, q=1, v=1)][QSHOT],
 		        head             = p.intFieldGrp(self.intf_head, q=1, v=1)[0],
 		        tail             = p.intFieldGrp(self.intf_tail, q=1, v=1)[0],

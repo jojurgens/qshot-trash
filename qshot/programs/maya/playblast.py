@@ -78,7 +78,8 @@ class PlayBlast(object):
 	             movie = False,
 	             rvPlay = False,
 	             rvPlayAfter = False,
-	             updateQshot = True,
+				 updateQshot = True,
+				 qshotStandalone = True,
 	             updateThumbnails = True,
 	             head = 0,
 	             tail = 0,
@@ -145,6 +146,7 @@ class PlayBlast(object):
 		    'rvPlay':           rvPlay,
 		    'rvPlayAfter':      rvPlayAfter,
 		    'updateQshot':      updateQshot,
+			'qshotStandalone':  qshotStandalone,
 		    'updateThumbnails': updateThumbnails,
 		    'resolution':       [(1280,720),(1332,720)][self.projectname=='knutsen'],
 		    'head':             head or 0,
@@ -300,12 +302,12 @@ class PlayBlast(object):
 		start -= self.config['head']
 		end += self.config['tail']
 
-		try:
+		"""try:
 			remove_redundant_frames(filepath, start, real_end, end, real_start)
 		except Exception as err:
 			qscripts.REPORTER.report_exception()
 			print 'ERROR 309i30 remove_redundant_frames: %s' % repr(err)
-			self.__log.error('309i30 '+ repr(err))
+			self.__log.error('309i30 '+ repr(err))"""
 
 		cmd = self.getBlastCommand(start, end, filepath.str, IMFORMAT[1])
 
@@ -370,8 +372,10 @@ class PlayBlast(object):
 		''' % locals())
 		return command
 
-
 	def updateQshot(self, projectname, shotName):
+		if self.config['qshotStandalone']:
+			return self.updateQshotStandalone(projectname, shotName)
+
 		self.__log.debug("PlayBlast.updateQshot('%s')" % shotName)
 		print ("PlayBlast.updateQshot('%s')") % shotName
 
@@ -397,7 +401,34 @@ class PlayBlast(object):
 		print 'UPDATE QSHOT DONE'
 		print '-'*80
 
-
+	def updateQshotStandalone(self, projectname, shotName):
+		import qshot.entities.version.scan_folders_command_4 as pyscript
+		pyscript = pyscript.__file__.replace('.pyc', '.py')
+		#pyscript = r"C:\qvisten_pipeline\qshot_testing\qshot_3_0_pyside2\qshot\entities\version\scan_folders_command_4.py"
+		cmd = 'python {pyscript} {projectname} {step} {shotName}'.format(step=self.step, **locals())
+		##os.system('start '+cmd)
+		##print(cmd)
+		##bat = Path().tempfile(prefix='playblast_%s', suffix='.bat').write(cmd)
+		##print('WHAT THE FUCK: %s' % bat)
+		print('Run standalone: %s' % cmd)
+		##print('WHAT THE FUCK3: %s' % 'fuck')
+		##os.system('start '+bat)
+		import subprocess
+		SHELL = True
+		##print("EXECUTE FUCKING SHIT BAT", SHELL, bat)
+		tm = time.time()
+		process = subprocess.Popen(cmd,
+								   shell=SHELL,
+								   stdin=subprocess.PIPE,
+								   stdout=subprocess.PIPE,
+								   stderr=subprocess.STDOUT,
+								   creationflags=0x08000000)
+		##stdout, stderr = process.communicate()
+		##print stderr
+		##print('thumbnail done in %s sec' % (time.time()-tm))
+		####print stdout
+		##print stderr
+		##stdout, stderr
 
 	@qshot.catch_errors
 	def submitQube(self, projectname, shot, seqname, shotName, start, end, step, version, blasted):
