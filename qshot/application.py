@@ -69,9 +69,6 @@ class QshotApp(qshot.core.Application):
 		elif operation in ('clear', 'clear_thumbnail'):
 			return thm.clear_thumbnails(entities)
 
-		elif operation=='clear_filmstrip':
-			return thm.clear_filmstrips(entities)
-
 		elif operation=='refresh':
 			return thm.refresh_thumbnails(entity_type, entities)
 

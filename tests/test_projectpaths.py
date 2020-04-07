@@ -8,7 +8,6 @@ import os
 import unittest
 os.environ['RUNNING_UNITTEST'] = 'True'
 
-import qshot.projectpaths.assetpath as asp
 import qshot.projectpaths.assetpath2 as asp2
 import qshot.projectpaths.resolve_path as r1
 import qshot.projectpaths.resolve_path2 as r2
@@ -18,14 +17,17 @@ from qshot.lib.helpers import run_test
 
 class test_AssetPath(unittest.TestCase):
 
-	def test_assetpath(self):
-		asp._test_assetpath()
-
-	def test_assetpath_all_paths(self):
-		asp._test_all_paths()
-
-	def test_assetpath_assetdir(self):
-		asp._test_assetdir()
+	##def test_assetpath(self):
+	##	import qshot.projectpaths.assetpath as asp
+	##	asp._test_assetpath()
+    ##
+	##def test_assetpath_all_paths(self):
+	##	import qshot.projectpaths.assetpath as asp
+	##	asp._test_all_paths()
+    ##
+	##def test_assetpath_assetdir(self):
+	##	import qshot.projectpaths.assetpath as asp
+	##	asp._test_assetdir()
 
 	# -------------------------------------------------------------------------
 	def test_assetpath2_expand(self):
