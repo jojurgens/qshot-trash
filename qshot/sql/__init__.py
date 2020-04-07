@@ -27,7 +27,7 @@ CONNECTION_POOLING = True
 
 AUTO_REPLACE_SESSION = True
 
-MAX_ALLOWED_SESSION_AGE = 600
+MAX_ALLOWED_SESSION_AGE = 60 * 30
 """Seconds between each automatic session recycle"""
 _SESSION_TIMES_CONNECTED = 0
 
