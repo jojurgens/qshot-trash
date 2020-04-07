@@ -125,6 +125,10 @@ def create_filmstrip(*args, **kwargs):
 	import create_filmstrip
 	return create_filmstrip.create(*args, **kwargs)
 
+def create_filmstrip2(*args, **kwargs):
+	import create_filmstrip
+	return create_filmstrip.create(*args, **kwargs)
+
 def create_gallery_thumbnail(**kwargs):
 	import time
 	import create_thumbnail

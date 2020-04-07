@@ -839,10 +839,16 @@ def scan_shot(project,
 
 	if create_thumbnails or refresh_thumbnail:
 		import qshot.thumbnail as thumbnail_party
-		for version in db_versions:
+		for version in db_versions_new + db_versions_updated:
 			LOG.debug('Call create_filmstrip')
-			thumbnail_party.create_filmstrip([version],
-				                             refresh=refresh_thumbnail)
+			try:
+				# Damnit - some bug with having function in thumbnail/__init__.py
+				# with same name as module (create_filmstrip)
+				thumbnail_party.create_filmstrip2([version],
+												  refresh=refresh_thumbnail)
+			except Exception as err:
+				print(repr(err))
+				# report_+exception here!
 			sys.stdout.flush()
 
 	return db_versions_new + db_versions_updated

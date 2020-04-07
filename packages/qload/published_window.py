@@ -37,6 +37,7 @@ skal fjerne en refference.
 # bugs 2018:
 # Snapshot fails and window hangs when registering currently open file
 # Hide stupid tools iconButton in SnapShot dialog
+# Maya 2020/PySide2 - errors with signal/slot ordering (works in 2018/2019)
 
 from __init__ import __version__
 import os,sys,time
