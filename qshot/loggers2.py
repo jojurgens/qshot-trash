@@ -205,7 +205,7 @@ QSHOT_LOGGER = logging.getLogger('qshot')
 
 def _getDefaultLevel():
 	if os.getenv('LOGLEVEL') not in ('', '0'):
-		logLevel = os.getenv('LOGLEVEL')	
+		logLevel = os.getenv('LOGLEVEL')
 		if all([x.isdigit() for x in str(logLevel)]):
 			logLevel = int(logLevel)
 		elif logLevel in logging._levelNames:
@@ -321,7 +321,8 @@ def showWindow(level=DEBUG):
 	import qshot
 	import subprocess
 	addSocketHandler()
-	cmd = '"%s" "%s/logview/MAIN.pyw"' % (qshot._PYTHONW, qshot.VENDOR_DIR)
+	#cmd = '"%s" "%s/logview/MAIN.pyw"' % (qshot._PYTHONW, qshot.VENDOR_DIR)
+	cmd = '%s %s' % (qshot._PYTHONW, r'C:\qvisten_pipeline\qshot\packages\logview\logview\MAIN.pyw')
 	print(cmd)
 	subprocess.Popen(cmd)
 	QSHOT_LOGGER.setLevel(DEBUG)

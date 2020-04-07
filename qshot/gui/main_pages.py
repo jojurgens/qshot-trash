@@ -397,7 +397,6 @@ class PageManager(QtGui.QWidget):
 		return page
 
 	def currentPage(self):
-		self._log.nag('')
 		widget = self.stackedLayout.currentWidget()
 		if isinstance(widget, PageSet):
 			currentTab = widget.currentWidget() # EntityPage_mainWidget
@@ -409,6 +408,7 @@ class PageManager(QtGui.QWidget):
 				page = self.stackedLayout.currentWidget()
 		import qshot.gui.pages.entity_page as x
 		isinstance(page, x.EntityPage)
+		self._log.nag(str(page))
 		return page
 
 

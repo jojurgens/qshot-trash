@@ -216,7 +216,7 @@ def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
 
 	if not stderr and not Path(dest).exists():
 		stderr = 'Output file doesnt exist'
-	if not stderr and Path(dest).size_kb() < 1:
+	if not stderr and Path(dest).size_kb() == 0:
 		stderr = 'Output file too small'
 
 	if stderr:
@@ -233,7 +233,7 @@ def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
 		print(cmd)
 		print(stderr)
 	else:
-		LOG.info('Created thumbnail %s in {:.2f} seconds}'.format(dest.name, time.time()-tm))
+		LOG.info('Created thumbnail {} in {:.2f} seconds'.format(dest.name, time.time()-tm))
 
 	return dest
 

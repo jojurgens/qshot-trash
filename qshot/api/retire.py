@@ -1,26 +1,18 @@
-# -*- coding: utf-8-*-
-
-
-##print = sorted([x for x in dir(xx) if x.startswith('retire')
-##                  or x.startswith('purge')
-##                  or x.startswith('restore')])
-
-
 # todo 2015-09-04: Ensure no fuckups in the future if children can be linked to multiple things
+from __future__ import print_function as _pr
+import logging
 import qshot
 from qshot.sql.model import *
 import qshot.sql.model as m
 from qshot.sql.model import Retired
 from qshot.lib.helpers import unicode_hack
+from _base import resolve_entity, resolve_entities
 
-if qshot.debug.API_REORGANIZE:
-	from .. _base import resolve_entity, resolve_entities
-else:
-	from _base import resolve_entity, resolve_entities
+LOG = logging.getLogger(__name__)
 
 """
 import qshot.api.retire as xx;
-print [x for x in dir(xx) if x.startswith('retire') or x.startswith('purge')]
+print([x for x in dir(xx) if x.startswith('retire') or x.startswith('purge')]
 """
 
 
@@ -51,11 +43,12 @@ config = {
 
 DELETES = []
 def _prnt(rec):
-	#if rec.__tablename__=='Task':
+	msg = unicode('Delete ' + unicode_hack(rec.__repr__()))
+	LOG._log(logging.INFO, msg, None)
 	try:
-		print 'Delete ' + unicode_hack(rec.__repr__())
+		print(msg)
 	except:
-		pass
+		print('Delete %s %i' % (rec.entity_type, rec.id))
 	DELETES.append(rec)
 
 def _unlink_parents(rec):
@@ -67,7 +60,7 @@ def _unlink_parents(rec):
 		projectname_before = rec.projectname
 		rec.project = None
 		if hasattr(rec, 'projectname') and rec.projectname:
-			print 'Error: projectname not set to NULL'
+			print('Error: projectname not set to NULL')
 			rec.projectname = None
 	if 'Sequence' in parents:
 		rec.sequence = None
@@ -165,13 +158,14 @@ def retire_asset(rec, commit=True):
 	_prnt(rec)
 
 	_retire_children(rec)
+
 	# GOD DAMN YOU, Jo Jurgens - this will delete a bunch of shots
 	for shot in rec.shots[:]:
-		print '\nSHOT: ',shot.code
-		print shot.assets
+		print('\nSHOT: %s' % shot.code)
+		print(shot.assets)
 		shot.assets.pop(shot.assets.index(rec))
 		#shot.assets = shot.assets.pop(shot.assets.index(rec))
-		print shot.assets
+		print(shot.assets)
 
 
 	for x in rec.files[:]:
@@ -197,13 +191,10 @@ def retire_assetfile(rec, commit=True):
 	retire.add_to_session()
 	_prnt(rec)
 
-	#for children in
 	_unlink_parents(rec)
 	rec.retired = True
 	rec.code =  rec.code+'(RETIRED)'
 	rec.commit(catch_errors=False)
-
-
 
 
 def retire_sequence(rec, commit=True):
@@ -420,7 +411,7 @@ class RetireTask(RetireEntity):
 	def restore(self, commit=True):
 		retiree = self.get_retiree()
 		if not retiree:
-			print 'fuick'
+			print('Found no retiree')
 			return
 		if retiree.restored:
 			raise qshot.exc.QshotError('Record is retired already')
@@ -639,7 +630,7 @@ def retire_message(entity_type, code, operation='delete', wrap_length=79):
 	return wordwrap(message, wrap_length)
 
 
-
+"""
 def restore_shots():
 	from qshot.sql.model import Shot, Version, Retired, or_
 	retards = Retired.query().filter(Retired.projectname=='hakkebakke',
@@ -650,7 +641,7 @@ def restore_shots():
 	                                                   'q003.0_s003.0','q003.0_s002.0',
 	                                                   'q003.0_s001.0','q001.0_s002.0']))
 	for r in retards:
-		print (r.projectname, r.entity_type, r.code)
+		print('%s %s %s' %  (r.projectname, r.entity_type, r.code))
 
 	for r in retards:
 		data = r.data
@@ -667,7 +658,7 @@ def restore_shots():
 
 	##	for k in ('project_id', 'sequence_id'):
 	##		if k in data:
-	##			print '   ',k,data[k]
+	##			print('   ',k,data[k]
 	##			setattr(shot, k, data[k])
 	##			shot.retired = False
 	##			shot.code = shot.code.replace('(RETIRED)','')
@@ -676,16 +667,18 @@ def restore_shots():
 			version.shot = shot
 			version.code = version.code.replace('(RETIRED)','')
 			version.retired = False
-			print shot.code, version
+			print(shot.code, version)
 		r.restored = True
 		Shot.commit(catch_errors=False)
-
+"""
 
 
 __all__ = sorted([x for x in globals().copy() if x.startswith('retire')
                   or x.startswith('purge')
                   or x.startswith('restore')])
 
+if __name__=='__main__':
+	retire_version(151431)
 
 ##if __name__=='__main__':
 ##	from qshot.sql.model import Task
