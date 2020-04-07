@@ -106,7 +106,7 @@ class ErrorLogger(object):
 
 
 	def report_message(self, message, level='info', extra_data=None,
-                       request=None, payload_data=None, return_all_data=False):
+                       request=None, payload_data=None, return_all_data=False, add_traceback=False):
 		"""
         Reports an arbitrary string message to Rollbar.
 
@@ -128,7 +128,7 @@ class ErrorLogger(object):
 		if not self.rollbar:
 			self._connect()
 		result = self.rollbar.report_message(message, level, request,
-		                                     extra_data, payload_data)
+		                                     extra_data, payload_data, add_traceback=add_traceback)
 		return result
 	send_message = report_message
 

@@ -160,8 +160,7 @@ if __name__=='__main__':
 		print 'DUPLICATE TASKS:'
 		print '\n'.join(map(str, dupes))
 		print('Found duplicate tasks. Please tell Jo immediately, and delete'
-		          ' them manually from Qshot.')
-		raw_input('Press Enter to continue')
+		      ' them manually from Qshot.')
 
 _SEQUENCE = '' # in case we want to test on just one sequence
 

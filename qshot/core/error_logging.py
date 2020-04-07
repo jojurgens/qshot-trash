@@ -114,7 +114,7 @@ class ErrorLogger(object):
 
 
 	def report_message(self, message, level='info', extra_data=None,
-	                   request=None, payload_data=None):
+	                   request=None, payload_data=None, add_traceback=False):
 		"""
 		Reports an arbitrary string message to Rollbar.
 
@@ -131,10 +131,10 @@ class ErrorLogger(object):
            logger = ErrorLogger('Test')
            logger.report_message('Hey there, Boogie Bear', level='info')
 		"""
-		extra_data = self._get_extra_data(extra_data)
+		extra_data = self._get_extra_data(extra_data, add_traceback)
 
-		from qshot.lib.debug import simple_traceback
-		extra_data['x-traceback'] = '\n'.join(simple_traceback())
+		##from qshot.lib.debug import simple_traceback
+		##extra_data['x-traceback'] = '\n'.join(simple_traceback())
         #
 		#payload_data = extra_data.copy()
 		#extra_data = dict(('ed:'+k,v) for k,v in extra_data.items())
@@ -145,7 +145,7 @@ class ErrorLogger(object):
 		return result
 	report_rollbar_message = report_message
 
-	def _get_extra_data(self, extra_data):
+	def _get_extra_data(self, extra_data, add_traceback=False):
 		extra_data = extra_data or {}
 
 		if 'maya' in sys.executable.lower():
@@ -159,11 +159,15 @@ class ErrorLogger(object):
 
 		import qshot
 		env = qshot.get_environment()
-		extra_data = dict((k,env[k]) for k in ('qshot_version', 'username',
-	                                           'python_version'))
-		extra_data['uptime'] = env['uptime_pretty']
+		extra_data.update(dict((k, env[k]) for k in ('qshot_version', 'username')))
+		#extra_data['uptime'] = env['uptime_pretty']
 		##extra_data['qshot_version'] = extra_data.pop('qshot_version')
 		extra_data['started'] = env['started'].strftime('%Y-%m-%d %H.%M.%S')
+
+		if add_traceback:
+			from qshot.lib.debug import simple_traceback
+			extra_data['x-traceback'] = '\n'.join(simple_traceback())
+
 		return extra_data
 
 def get_rollbar():
@@ -172,6 +176,7 @@ def get_rollbar():
 	return ErrorLogger.rollbar
 
 def rollbar():
+	import qshot
 	errlogger = ErrorLogger()
 	isinstance(errlogger, qshot.core.support.ErrorLogger)
 	return errlogger

@@ -846,7 +846,7 @@ def scan_shot(project,
 				# with same name as module (create_filmstrip)
 				thumbnail_party.create_filmstrip2([version],
 												  refresh=refresh_thumbnail)
-			except:
+			except Exception as err:
 				print(repr(err))
 				# report_+exception here!
 			sys.stdout.flush()

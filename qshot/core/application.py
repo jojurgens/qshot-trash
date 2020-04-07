@@ -411,7 +411,7 @@ class Application(object):
 		return self._errorlogger.report_exception(**args)
 
 	def report_message(self, message, level='debug', extra_data=None,
-	                   request=None, payload_data=None, test=False):
+	                   request=None, payload_data=None, test=False, add_traceback=False):
 		"""Helper method for calling ``App.debug.errorlogger.report_rollbar_message``"""
 		args = locals().copy()
 		del(args['self'])

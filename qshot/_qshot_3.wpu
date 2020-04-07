@@ -2793,18 +2793,6 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'top-node': [('function def',
                       loc('file://stasjon70/qvisten_pipeline/qshot-maint-3.0-beta50b1/qshot/programs/qube/_qube_bootstrap.py'),
                       'qshot_bootstrap')]},
-        loc('../../../qshot/qshot-master/qshot/config/dbconfig.py'): {'expan'\
-        'ded-nodes': [],
-        'selected-nodes': [],
-        'top-node': [('class def',
-                      loc('../../../qshot/qshot-master/qshot/config/dbconfig.py'),
-                      'ConfigEntry')]},
-        loc('../../../qshot/qshot-master/qshot/config/projects.py'): {'expan'\
-        'ded-nodes': [],
-        'selected-nodes': [],
-        'top-node': [('function def',
-                      loc('../../../qshot/qshot-master/qshot/config/projects.py'),
-                      'show_movie_panel')]},
         loc('file:S:/Schedule/tripletex_Kutoppen2.csv'): {'expanded-nodes': [],
         'selected-nodes': [],
         'top-node': None},
@@ -4448,6 +4436,13 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                             'top-node': [('function def',
         loc('startup.py'),
         'startup')]},
+        loc('thumbnail/create_filmstrip.py'): {'expanded-nodes': [],
+        'selected-nodes': [[('function def',
+                             loc('thumbnail/create_filmstrip.py'),
+                             'filmstrip_montage')]],
+        'top-node': [('class def',
+                      loc('thumbnail/create_filmstrip.py'),
+                      'CreateThumbnailFilmstrip')]},
         loc('thumbnail/maintenance/sequence_thumbnails.py'): {'expanded-node'\
         's': [],
         'selected-nodes': [],
@@ -4562,6 +4557,18 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'top-node': [('function def',
                       loc('../../../qshot/qshot-master/_qshot_bootstrap.py'),
                       'set_sys_path')]},
+        loc('../../../qshot/qshot-master/qshot/config/dbconfig.py'): {'expan'\
+        'ded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('class def',
+                      loc('../../../qshot/qshot-master/qshot/config/dbconfig.py'),
+                      'ConfigEntry')]},
+        loc('../../../qshot/qshot-master/qshot/config/projects.py'): {'expan'\
+        'ded-nodes': [],
+        'selected-nodes': [],
+        'top-node': [('function def',
+                      loc('../../../qshot/qshot-master/qshot/config/projects.py'),
+                      'show_movie_panel')]},
         loc('../../../qshot/qshot-master/qshot/entities/asset/page/asset_columns.py'): {'e'\
         'xpanded-nodes': [],
         'selected-nodes': [],
@@ -4658,24 +4665,24 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'top-node': [('function def',
                       loc('file:s:/pipeline/qscripts/studio/studio-dev/studio/environment/pythonpath.py'),
                       'get_pythonpath')]},
-        loc('unknown:<untitled> #480'): {'expanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': None},
-        loc('unknown:<untitled> #479'): {'expanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': None},
-        loc('unknown:<untitled> #481'): {'expanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': None},
-        loc('unknown:<untitled> #483'): {'expanded-nodes': [],
-        'selected-nodes': [],
-        'top-node': [('class def',
-                      loc('unknown:<untitled> #482'),
-                      'PanelManager')]},
-        loc('unknown:untitled-1.py'): {'expanded-nodes': [],
+        loc('unknown:<untitled> #1'): {'expanded-nodes': [],
                                        'selected-nodes': [],
                                        'top-node': None},
-        loc('unknown:untitled-2.py'): {'expanded-nodes': [],
+        loc('unknown:<untitled> #2'): {'expanded-nodes': [],
+                                       'selected-nodes': [],
+                                       'top-node': None},
+        loc('unknown:<untitled> #3'): {'expanded-nodes': [],
+                                       'selected-nodes': [],
+                                       'top-node': None},
+        loc('unknown:<untitled> #5'): {'expanded-nodes': [],
+                                       'selected-nodes': [],
+                                       'top-node': [('class def',
+        loc('unknown:<untitled> #4'),
+        'PanelManager')]},
+        loc('unknown:<untitled> #6'): {'expanded-nodes': [],
+                                       'selected-nodes': [],
+                                       'top-node': None},
+        loc('unknown:<untitled> #7'): {'expanded-nodes': [],
                                        'selected-nodes': [],
                                        'top-node': None}},
                                 'browse_mode': u'Current Module',
@@ -4709,7 +4716,7 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                  'primary_view_state': {'area': 'wide',
         'constraint': None,
         'current_pages': [9],
-        'notebook_display': 'normal',
+        'notebook_display': 'tabs only',
         'notebook_percent': 0.1744097486671744,
         'override_title': None,
         'pagelist': [('debug-exceptions',
@@ -4851,63 +4858,19 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                       'wide',
                       1,
                       {})],
-        'primary_view_state': {'editor_states': ({'bookmarks': ([[loc('config/projects.py'),
-        {'attrib-starts': [],
-         'code-line': 'import os\r\n',
-         'first-line': 0L,
+        'primary_view_state': {'editor_states': ({'bookmarks': ([[loc('config/dbconfig.py'),
+        {'attrib-starts': [('_test|0|',
+                            209)],
+         'code-line': "\tConfigEntry(123, **{'sabeltann': 666, 'elias': 9999"\
+                      "9})\r\n",
+         'first-line': 177L,
          'folded-linenos': [],
-         'sel-line': 0L,
-         'sel-line-start': 0L,
-         'selection_end': 0L,
-         'selection_start': 0L,
+         'sel-line': 214L,
+         'sel-line-start': 8993L,
+         'selection_end': 9024L,
+         'selection_start': 9015L,
          'zoom': 0L},
-        1584445197.091],
-        [loc('unknown:untitled-2.py'),
-         {'attrib-starts': [],
-          'code-line': 'tobias 5.1   q001.0   q001.0_s002.0  townSquare\r\n',
-          'first-line': 0L,
-          'folded-linenos': [],
-          'sel-line': 1L,
-          'sel-line-start': 49L,
-          'selection_end': 96L,
-          'selection_start': 96L,
-          'zoom': 0L},
-         1584445273.264],
-        [loc('../../../qshot/qshot-master/qshot/config/dbconfig.py'),
-         {'attrib-starts': [],
-          'code-line': 'asset_show_shotcount = \\\r\n',
-          'first-line': 179L,
-          'folded-linenos': [],
-          'sel-line': 202L,
-          'sel-line-start': 8492L,
-          'selection_end': 8516L,
-          'selection_start': 8516L,
-          'zoom': 0L},
-         1584445376.27],
-        [loc('unknown:untitled-2.py'),
-         {'attrib-starts': [],
-          'code-line': '"""',
-          'first-line': 0L,
-          'folded-linenos': [],
-          'sel-line': 6L,
-          'sel-line-start': 156L,
-          'selection_end': 159L,
-          'selection_start': 159L,
-          'zoom': 0L},
-         1584445376.273],
-        [loc('config/dbconfig.py'),
-         {'attrib-starts': [('_test|0|',
-                             209)],
-          'code-line': "\tConfigEntry(123, **{'sabeltann': 666, 'elias': 999"\
-                       "99})\r\n",
-          'first-line': 177L,
-          'folded-linenos': [],
-          'sel-line': 214L,
-          'sel-line-start': 8993L,
-          'selection_end': 9024L,
-          'selection_start': 9015L,
-          'zoom': 0L},
-         1584445376.275],
+        1584445376.275],
         [loc('gui/pages/tabs/tabpanels.py'),
          {'attrib-starts': [('ShotList_on_AssPage|0|',
                              196)],
@@ -4996,8 +4959,8 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                        "\xc3\xa6\xc2\xbb0hhji\xc3\xab\xc3\xa8\xc3\xaa\xc3\xa9"\
                        "\xc2\xbb\xc2\xba\xc2\xb9{xzy\x1b\xc2\x90\xc3\xa17\0"\
                        "!41\xc3\x83\x1c\xc2\x9b\xc3\x8b\xc2\xa4\0\0\0%tEXtda"\
-                       "te:create\02016-06-21T12:53:18+02:00\xc3\x9d\x7f\xc3"\
-                       "\x8a\x04\0\0\0%tEXtdate:modify\02017-09-25T02:02:43+"\
+                       "te:create\x1016-06-21T12:53:18+02:00\xc3\x9d\x7f\xc3"\
+                       "\x8a\x04\0\0\0%tEXtdate:modify\x1017-09-25T02:02:43+"\
                        "02:00e\xc3\x99\xc2\xb0\xc2\xa5\0\0\0\0IEND\xc2\xaeB`"\
                        "\xc2\x82",
           'first-line': 0L,
@@ -5017,8 +4980,8 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                        "\x9e\xc3\xa2\t\xc3\x8f\xc2\x95\xc2\x8d\xc3\x80\xc2\x83"\
                        "\xc3\x90\xc2\xbd\xc3\xban\x18p\xc3\x99\x08\xc3\x80\""\
                        "~3y\xc3\x84\xc3\x9e\xc2\x9f}\x01>\xc2\x97\x1b\xc3\x98"\
-                       "@d\xc3\xbb_\0\0\0%tEXtdate:create\02016-08-29T16:08:"\
-                       "10+02:00@\xc3\xb00\xc2\x99\0\0\0%tEXtdate:modify\020"\
+                       "@d\xc3\xbb_\0\0\0%tEXtdate:create\x1016-08-29T16:08:"\
+                       "10+02:00@\xc3\xb00\xc2\x99\0\0\0%tEXtdate:modify\x10"\
                        "17-09-25T02:03:17+02:006\xc2\xb4\xc3\xb1\xc3\xac\0\0"\
                        "\0\x19tEXtSoftware\0Adobe ImageReadyq\xc3\x89e<\0\0"\
                        "\0\0IEND\xc2\xaeB`\xc2\x82",
@@ -5033,7 +4996,7 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         [loc('../../packages/qtray/qtray/ui/lock.png'),
          {'attrib-starts': [],
           'code-line': 'u5\xc2\xa0$\0Y\xc2\x99p\xc3\x97\xc2\xaf\xc3\xbb\xc3'\
-                       '\x94!\0\0\0%tEXtdate:create\02016-06-21T12:53:34+02:'\
+                       '\x94!\0\0\0%tEXtdate:create\x1016-06-21T12:53:34+02:'\
                        '00X\xc3\xba\xc2\xa7\r',
           'first-line': 0L,
           'folded-linenos': [],
@@ -5057,9 +5020,9 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                        '\xc2\x86\xc3\x9e3\xc2\xb9\xc2\xa4jvH]X:n7\xc3\xb0\xc2'\
                        '\xadd\xc3\x9f\xc2\xa5:i\x03\xc2\xaf7oL\xc2\x99\xc3\x97'\
                        '\x11\xc2\xb5\xc3\x82\x1fl\xc3\xb1\0\xc3\xb7\xc2\x83'\
-                       'Y[\x1a\xc2\x9c~\xc2\xb7\0\0\0%tEXtdate:create\02016-'\
+                       'Y[\x1a\xc2\x9c~\xc2\xb7\0\0\0%tEXtdate:create\x1016-'\
                        '06-21T12:53:50+02:00j\xc3\x9a\xc2\x8a\xc2\x99\0\0\0'\
-                       '%tEXtdate:modify\02017-09-25T02:03:19+02:00f\xc2\x8b'\
+                       '%tEXtdate:modify\x1017-09-25T02:03:19+02:00f\xc2\x8b'\
                        '\xc2\x8a\xc2\xb1\0\0\0\0IEND\xc2\xaeB`\xc2\x82',
           'first-line': 0L,
           'folded-linenos': [],
@@ -5123,34 +5086,77 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
           'selection_end': 2069L,
           'selection_start': 2069L,
           'zoom': 0L},
-         1584452279.042]],
+         1584452279.042],
+        [loc('../../packages/logview/logview/ui/atagar.com__section_devLog.png'),
+         {'attrib-starts': [],
+          'code-line': 'a7\x0bh;\tT \0\xc2\xba\xc2\x97h\xc3\xbf\xc3\xbf\xc3'\
+                       '\xa6\xc2\x95vU\xc3\x8b\xc2\xa4\xc2\x8c\xc2\x9b\0\0\0'\
+                       'LtRNS\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0'\
+                       '\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0'\
+                       'D\xc3\xbauvpC\x02\xc2\x8fFi\x1c<#)b\x18A\xc2\x97\xc3'\
+                       '\xb4,4q\xc2\x8d\xc2\xb1\xc2\xb2\xc2\xb4]\x12x\x02\xc2'\
+                       '\x9e\0\0\0\x01bKGD\0\xc2\x88\x05\x1dH\0\0\0\tpHYs\0'\
+                       '\0\x0b\x13\0\0\x0b\x13\x01\0\xc2\x9a\xc2\x9c\x18\0\0'\
+                       '\0\xc2\xb9IDAT\x18\xc3\x93c` \x1d021\xc2\xb3\xc2\xb0'\
+                       '\xc2\xb2\xc2\xb1s\x18\x1a\x19srq\xc3\xb3\xc3\xb02\xc3'\
+                       '\xb0\xc3\xb1\x0b\x08rfilmstr',
+          'first-line': 0L,
+          'folded-linenos': [],
+          'sel-line': 5L,
+          'sel-line-start': 669L,
+          'selection_end': 888L,
+          'selection_start': 888L,
+          'zoom': 0L},
+         1586259792.38],
+        [loc('thumbnail/create_filmstrip.py'),
+         {'attrib-starts': [],
+          'code-line': 'from __future__ import print_function as _print_func'\
+                       'tion\r\n',
+          'first-line': 0L,
+          'folded-linenos': [],
+          'sel-line': 0L,
+          'sel-line-start': 0L,
+          'selection_end': 0L,
+          'selection_start': 0L,
+          'zoom': 0L},
+         1586259796.677],
+        [loc('../../packages/logview/logview/ui/atagar.com__section_devLog.png'),
+         {'attrib-starts': [],
+          'code-line': 'a7\x0bh;\tT \0\xc2\xba\xc2\x97h\xc3\xbf\xc3\xbf\xc3'\
+                       '\xa6\xc2\x95vU\xc3\x8b\xc2\xa4\xc2\x8c\xc2\x9b\0\0\0'\
+                       'LtRNS\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0'\
+                       '\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0'\
+                       'D\xc3\xbauvpC\x02\xc2\x8fFi\x1c<#)b\x18A\xc2\x97\xc3'\
+                       '\xb4,4q\xc2\x8d\xc2\xb1\xc2\xb2\xc2\xb4]\x12x\x02\xc2'\
+                       '\x9e\0\0\0\x01bKGD\0\xc2\x88\x05\x1dH\0\0\0\tpHYs\0'\
+                       '\0\x0b\x13\0\0\x0b\x13\x01\0\xc2\x9a\xc2\x9c\x18\0\0'\
+                       '\0\xc2\xb9IDAT\x18\xc3\x93c` \x1d021\xc2\xb3\xc2\xb0'\
+                       '\xc2\xb2\xc2\xb1s\x18\x1a\x19srq\xc3\xb3\xc3\xb02\xc3'\
+                       '\xb0\xc3\xb1\x0b\x08rfilmstr',
+          'first-line': 0L,
+          'folded-linenos': [],
+          'sel-line': 5L,
+          'sel-line-start': 669L,
+          'selection_end': 888L,
+          'selection_start': 888L,
+          'zoom': 0L},
+         1586259860.563],
+        [loc('thumbnail/create_filmstrip.py'),
+         {'attrib-starts': [('filmstrip_montage|0|',
+                             468)],
+          'code-line': "\tmsg = ('Created filmstrip in %s sec: Exists: %s, P"\
+                       "ath: %s'\r\n",
+          'first-line': 508L,
+          'folded-linenos': [],
+          'sel-line': 551L,
+          'sel-line-start': 19839L,
+          'selection_end': 19839L,
+          'selection_start': 19839L,
+          'zoom': 0L},
+         1586259863.706]],
         20),
-        'current-loc': loc('../../packages/logview/logview/ui/atagar.com__section_devLog.png'),
-        'editor-state-list': [(loc('../../packages/logview/logview/ui/atagar.com__section_devLog.png'),
-                               {'attrib-starts': [],
-                                'code-line': "\t\xc2\x8b\xc2\x88\xc3\xba\xc3"\
-        "\xb8\xc3\xba\xc2\x89\xc2\x89KHJ1H\xc2\x9b\xc2\x98\xc2\x9a\xc2\x99\xc3"\
-        "\x8b\xc3\x88Z\xc3\xb8\x07X\xc3\x8a\xc3\x89\x0b)(2X\x05\x06\x05\xc2"\
-        "\x87\xc2\x84\xc2\x86\xc2\x85GDZ\xc3\x9b\xc3\x98*)\xc2\xab0DE\xc3\x87"\
-        "\xc3\x84\xc3\x86\xc3\x85'$&%\xc2\xa7\xc2\xa4\xc2\xa6\xc2\xa5g\xc3\x98"\
-        "1dfe\xc3\xa7\xc3\xa4\xc3\xa6\xc3\xa5\x17\x14\x16\x15\xc2\x97\xc2\x94"\
-        "\xc2\x96\xc2\x95W0TVU\xc3\x97\xc3\x94\xc3\x96\xc3\x957465\xc2\xb7\xc2"\
-        "\xb4\xc2\xb6\xc2\xb5w0\xc3\x98wvu\xc3\xb7\xc3\xb4\xc3\xb6\xc3\xb5O"\
-        "\xc2\x988i\xc3\xb2\xc2\x94\xc2\xa9\xc3\x93\xc2\xa63\xc2\xa8\xc2\xaa"\
-        "\xc2\xa9;8:9\xc3\x8f\xc2\x989k\xc3\xb6\xc2\x9c\xc2\xb9\xc3\xb3\xc3"\
-        "\xa6\xc2\xbb0hhji\xc3\xab\xc3\xa8\xc3\xaa\xc3\xa9\xc2\xbb\xc2\xba\xc2"\
-        "\xb9{xzy\x1b\xc2\x90\xc3\xa17\0!41\xc3\x83\x1c\xc2\x9b\xc3\x8b\xc2"\
-        "\xa4\0\0\0%tEXtdate:create\02016-06-21T12:53:18+02:00\xc3\x9d\x7f\xc3"\
-        "\x8a\x04\0\0\0%tEXtdate:modify\02017-09-25T02:02:43+02:00e\xc3\x99"\
-        "\xc2\xb0\xc2\xa5\0\0\0\0IEND\xc2\xaeB`\xc2\x82",
-                                'first-line': 0L,
-                                'folded-linenos': [],
-                                'sel-line': 6L,
-                                'sel-line-start': 881L,
-                                'selection_end': 1242L,
-                                'selection_start': 1242L,
-                                'zoom': 0L}),
-                              (loc('sm/shotcards2/icons/b-blue.png'),
+        'current-loc': loc('gui/main.py'),
+        'editor-state-list': [(loc('sm/shotcards2/icons/b-blue.png'),
                                {'attrib-starts': [],
                                 'code-line': "f\x08\xc3\xb3X\x1c\xc3\xb2\\\xc2"\
         "\xb6\xc2\x8d\x08\x0b\xc2\x8b~[\xc2\x96\xc2\x80\xc2\x8e\xc3\xab}\xc3"\
@@ -5158,8 +5164,8 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         "Q\0\xc3\xaa\xc2\x87c\xc3\x95'&\xc3\xa0|)\xc2\x9e\xc3\xa2\t\xc3\x8f"\
         "\xc2\x95\xc2\x8d\xc3\x80\xc2\x83\xc3\x90\xc2\xbd\xc3\xban\x18p\xc3"\
         "\x99\x08\xc3\x80\"~3y\xc3\x84\xc3\x9e\xc2\x9f}\x01>\xc2\x97\x1b\xc3"\
-        "\x98@d\xc3\xbb_\0\0\0%tEXtdate:create\02016-08-29T16:08:10+02:00@\xc3"\
-        "\xb00\xc2\x99\0\0\0%tEXtdate:modify\02017-09-25T02:03:17+02:006\xc2"\
+        "\x98@d\xc3\xbb_\0\0\0%tEXtdate:create\x1016-08-29T16:08:10+02:00@\xc3"\
+        "\xb00\xc2\x99\0\0\0%tEXtdate:modify\x1017-09-25T02:03:17+02:006\xc2"\
         "\xb4\xc3\xb1\xc3\xac\0\0\0\x19tEXtSoftware\0Adobe ImageReadyq\xc3\x89"\
         "e<\0\0\0\0IEND\xc2\xaeB`\xc2\x82",
                                 'first-line': 0L,
@@ -5168,6 +5174,18 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                                 'sel-line-start': 726L,
                                 'selection_end': 998L,
                                 'selection_start': 998L,
+                                'zoom': 0L}),
+                              (loc('thumbnail/create_filmstrip.py'),
+                               {'attrib-starts': [('filmstrip_montage|0|',
+        468)],
+                                'code-line': "\tmsg = ('Created filmstrip in"\
+        " %s sec: Exists: %s, Path: %s'\r\n",
+                                'first-line': 508L,
+                                'folded-linenos': [],
+                                'sel-line': 551L,
+                                'sel-line-start': 19839L,
+                                'selection_end': 19839L,
+                                'selection_start': 19839L,
                                 'zoom': 0L}),
                               (loc('file:s:/pipeline/qscripts/deploy/deploy.py'),
                                {'attrib-starts': [],
@@ -5182,7 +5200,7 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                               (loc('../../packages/qtray/qtray/ui/lock.png'),
                                {'attrib-starts': [],
                                 'code-line': 'u5\xc2\xa0$\0Y\xc2\x99p\xc3\x97'\
-        '\xc2\xaf\xc3\xbb\xc3\x94!\0\0\0%tEXtdate:create\02016-06-21T12:53:3'\
+        '\xc2\xaf\xc3\xbb\xc3\x94!\0\0\0%tEXtdate:create\x1016-06-21T12:53:3'\
         '4+02:00X\xc3\xba\xc2\xa7\r',
                                 'first-line': 0L,
                                 'folded-linenos': [],
@@ -5193,12 +5211,11 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                                 'zoom': 0L}),
                               (loc('gui/main.py'),
                                {'attrib-starts': [],
-                                'code-line': 'import qshot.qgrid2.constants '\
-        'as qgconst\r\n',
+                                'code-line': '_tm = time.time()\r\n',
                                 'first-line': 61L,
                                 'folded-linenos': [],
-                                'sel-line': 71L,
-                                'sel-line-start': 2335L,
+                                'sel-line': 70L,
+                                'sel-line-start': 2325L,
                                 'selection_end': 2336L,
                                 'selection_start': 2336L,
                                 'zoom': 0L}),
@@ -5214,8 +5231,8 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         '\xc2\xb8\xc2\xb2&\xc3\xa3\xc3\x8e\xc2\x86\xc3\x9e3\xc2\xb9\xc2\xa4'\
         'jvH]X:n7\xc3\xb0\xc2\xadd\xc3\x9f\xc2\xa5:i\x03\xc2\xaf7oL\xc2\x99'\
         '\xc3\x97\x11\xc2\xb5\xc3\x82\x1fl\xc3\xb1\0\xc3\xb7\xc2\x83Y[\x1a\xc2'\
-        '\x9c~\xc2\xb7\0\0\0%tEXtdate:create\02016-06-21T12:53:50+02:00j\xc3'\
-        '\x9a\xc2\x8a\xc2\x99\0\0\0%tEXtdate:modify\02017-09-25T02:03:19+02:'\
+        '\x9c~\xc2\xb7\0\0\0%tEXtdate:create\x1016-06-21T12:53:50+02:00j\xc3'\
+        '\x9a\xc2\x8a\xc2\x99\0\0\0%tEXtdate:modify\x1017-09-25T02:03:19+02:'\
         '00f\xc2\x8b\xc2\x8a\xc2\xb1\0\0\0\0IEND\xc2\xaeB`\xc2\x82',
                                 'first-line': 0L,
                                 'folded-linenos': [],
@@ -5257,8 +5274,8 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
                                 'zoom': 0L})],
         'has-focus': True,
         'locked': False},
-        [loc('../../packages/logview/logview/ui/atagar.com__section_devLog.png'),
-         loc('sm/shotcards2/icons/b-blue.png'),
+        [loc('sm/shotcards2/icons/b-blue.png'),
+         loc('thumbnail/create_filmstrip.py'),
          loc('file:s:/pipeline/qscripts/deploy/deploy.py'),
          loc('../../packages/qtray/qtray/ui/lock.png'),
          loc('gui/main.py'),
@@ -5266,15 +5283,15 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
          loc('../_qshot_bootstrap.py'),
          loc('../../../qshot/qshot-master/_qshot_bootstrap.py'),
          loc('../../qshot_deploy.py')]),
-                               'open_files': [u'gui/main.py',
-        u'sm/shotcards2/icons/b-blue.png',
-        u'../../packages/qtray/qtray/ui/lock.png',
+                               'open_files': [u'../../packages/qtray/qtray/ui/lock.png',
+        u'../_qshot_bootstrap.py',
         u'qt/mediaviewer/icons/previous.png',
+        u'sm/shotcards2/icons/b-blue.png',
         u'../../qshot_deploy.py',
         u'../../../qshot/qshot-master/_qshot_bootstrap.py',
-        u'../_qshot_bootstrap.py',
         u's:/pipeline/qscripts/deploy/deploy.py',
-        u'../../packages/logview/logview/ui/atagar.com__section_devLog.png']},
+        u'thumbnail/create_filmstrip.py',
+        u'gui/main.py']},
         'saved_notebook_display': None,
         'split_percents': {0: 0.5},
         'splits': 1,
@@ -5294,7 +5311,7 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
         'window-alloc': (52,
                          71,
                          1021,
-                         1052)},
+                         1056)},
         {'name': 'I69NabyJ7G6HJy8gUHEG2fBoRMprELnF',
          'size-state': '',
          'type': 'panel-tall',
@@ -5316,37 +5333,17 @@ guimgr.overall-gui-state = {'windowing-policy': 'combined-window',
          'window-alloc': (1099,
                           0,
                           691,
-                          1145)}]}
-guimgr.recent-documents = [loc('../../packages/logview/logview/ui/atagar.com__section_devLog.png'),
+                          1149)}]}
+guimgr.recent-documents = [loc('gui/main.py'),
+                           loc('thumbnail/create_filmstrip.py'),
                            loc('file:s:/pipeline/qscripts/deploy/deploy.py'),
                            loc('../_qshot_bootstrap.py'),
                            loc('../../../qshot/qshot-master/_qshot_bootstrap.py'),
                            loc('../../qshot_deploy.py'),
                            loc('qt/mediaviewer/icons/previous.png'),
                            loc('../../packages/qtray/qtray/ui/lock.png'),
-                           loc('sm/shotcards2/icons/b-blue.png'),
-                           loc('gui/main.py')]
-guimgr.visual-state = {loc('../../../qshot/qshot-master/qshot/config/dbconfig.py'): {'a'\
-        'ttrib-starts': [],
-        'code-line': 'asset_show_shotcount = \\\r\n',
-        'first-line': 179L,
-        'folded-linenos': [],
-        'sel-line': 202L,
-        'sel-line-start': 8492L,
-        'selection_end': 8516L,
-        'selection_start': 8516L,
-        'zoom': 0L},
-                       loc('../../../qshot/qshot-master/qshot/config/projects.py'): {'a'\
-        'ttrib-starts': [],
-        'code-line': 'import os\r\n',
-        'first-line': 0L,
-        'folded-linenos': [],
-        'sel-line': 0L,
-        'sel-line-start': 0L,
-        'selection_end': 0L,
-        'selection_start': 0L,
-        'zoom': 0L},
-                       loc('file:S:/Schedule/tripletex_Kutoppen2.csv'): {'at'\
+                           loc('sm/shotcards2/icons/b-blue.png')]
+guimgr.visual-state = {loc('file:S:/Schedule/tripletex_Kutoppen2.csv'): {'at'\
         'trib-starts': [],
         'first-line': 191L,
         'folded-linenos': [],
@@ -5524,6 +5521,26 @@ guimgr.visual-state = {loc('../../../qshot/qshot-master/qshot/config/dbconfig.py
         'sel-line-start': 1345L,
         'selection_end': 1345L,
         'selection_start': 1345L,
+        'zoom': 0L},
+                       loc('../../packages/logview/logview/ui/atagar.com__section_devLog.png'): {'a'\
+        'ttrib-starts': [],
+        'code-line': 'a7\x0bh;\tT \0\xc2\xba\xc2\x97h\xc3\xbf\xc3\xbf\xc3\xa6'\
+                     '\xc2\x95vU\xc3\x8b\xc2\xa4\xc2\x8c\xc2\x9b\0\0\0LtRNS'\
+                     '\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0'\
+                     '\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0D\xc3\xba'\
+                     'uvpC\x02\xc2\x8fFi\x1c<#)b\x18A\xc2\x97\xc3\xb4,4q\xc2'\
+                     '\x8d\xc2\xb1\xc2\xb2\xc2\xb4]\x12x\x02\xc2\x9e\0\0\0\x01'\
+                     'bKGD\0\xc2\x88\x05\x1dH\0\0\0\tpHYs\0\0\x0b\x13\0\0\x0b'\
+                     '\x13\x01\0\xc2\x9a\xc2\x9c\x18\0\0\0\xc2\xb9IDAT\x18\xc3'\
+                     '\x93c` \x1d021\xc2\xb3\xc2\xb0\xc2\xb2\xc2\xb1s\x18\x1a'\
+                     '\x19srq\xc3\xb3\xc3\xb02\xc3\xb0\xc3\xb1\x0b\x08rfilms'\
+                     'tr',
+        'first-line': 0L,
+        'folded-linenos': [],
+        'sel-line': 5L,
+        'sel-line-start': 669L,
+        'selection_end': 888L,
+        'selection_start': 888L,
         'zoom': 0L},
                        loc('../../packages/qtemplates/demo_gui.py'): {'attri'\
         'b-starts': [('DemoGui|0|',
@@ -7590,6 +7607,26 @@ guimgr.visual-state = {loc('../../../qshot/qshot-master/qshot/config/dbconfig.py
         'sel-line-start': 0L,
         'selection_end': 46L,
         'selection_start': 46L,
+        'zoom': 0L},
+                       loc('../../../qshot/qshot-master/qshot/config/dbconfig.py'): {'a'\
+        'ttrib-starts': [],
+        'code-line': 'asset_show_shotcount = \\\r\n',
+        'first-line': 179L,
+        'folded-linenos': [],
+        'sel-line': 202L,
+        'sel-line-start': 8492L,
+        'selection_end': 8516L,
+        'selection_start': 8516L,
+        'zoom': 0L},
+                       loc('../../../qshot/qshot-master/qshot/config/projects.py'): {'a'\
+        'ttrib-starts': [],
+        'code-line': 'import os\r\n',
+        'first-line': 0L,
+        'folded-linenos': [],
+        'sel-line': 0L,
+        'sel-line-start': 0L,
+        'selection_end': 0L,
+        'selection_start': 0L,
         'zoom': 0L},
                        loc('../../../qshot/qshot-master/qshot/entities/asset/page/asset_columns.py'): {'a'\
         'ttrib-starts': [('ColumnConfig|0|',

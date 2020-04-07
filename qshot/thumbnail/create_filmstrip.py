@@ -1,3 +1,4 @@
+from __future__ import print_function as _print_function
 __all__ = ['CreateThumbnailFilmstrip', 'create_version_thumbnails',
            'filmstrip_montage', 'extract_movie_frames']
 # 2.5
@@ -413,7 +414,7 @@ class CreateThumbnailFilmstrip(object):
 			elif self.error_handling=='strict':
 				qshot.RAISE_HELL('CreateThumbnailFilmstrip.get_thumbnail_sourceframe')
 			else:
-				print 'FilmStrip source missing: %s' % source
+				print('FilmStrip source missing: %s' % source)
 
 
 			return
@@ -501,47 +502,124 @@ def filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0, print_=False):
 		if Path(f.split('[')[0]).exists():
 			existing_frames.append(f)
 	if len(existing_frames) < 2:
-		LOG.warn("Not enough frames for filmstrip: %s" % Path(frames[0]))
+		LOG.debug("Not enough frames for filmstrip: %s" % Path(frames[0]))
 		return
 
-	montage_cmd = ('{imagemagick}/montage -geometry {w}x{h}>+4+300 '
+	geometry_str = '{w}x{h}>+4+300'.format(w=w, h=h)
+	if qshot.EXECUTABLE=='maya':
+		geometry_str = '{w}x{h}>+0+0'.format(w=w, h=h)
+	geometry_str = '{w}x{h}>+0+0'.format(w=w, h=h)
+
+	montage_cmd = ('{imagemagick}/montage -geometry {geometry_str} '
 	               '-background rgb(57,57,57) '
 	               '-tile x1 '
 	               '-quality 80 '
 	               '{rotate}'
 	               '{frame_string}  {out_path}')\
 	    .format(imagemagick=IMAGEMAGICK,
-	            w=w, h=h,
+				geometry_str = geometry_str,
 	            rotate       =  ['','-rotate %s '%rotate][rotate>0],
 	            frame_string = ' '.join(existing_frames),
-	            out_path     = path_filmstrip)
-
+	            out_path     = path_filmstrip).strip()
 	LOG.nag('.'*100)
-	LOG.nag(montage_cmd.strip())
+	LOG.nag(montage_cmd)
 	tm = time.time()
-	import subprocess
-	process = subprocess.Popen(montage_cmd.strip(),
-	                           shell=True,
+
+	"""
+	2020-04
+
+	Suddenly got "Access is denied errors" when calling imagemagick/montage from
+	Maya or Qube - but NOT from Python standalone. This is with code that hasn't
+	changed since 2016! Changing to `shell=False` fixes the access error, but
+	then the filmstrip is cropped wrong! # Changing to shell=False fixed it
+	"""
+	process = subprocess.Popen(montage_cmd,
+	                           shell=qshot.EXECUTABLE != 'maya',
 	                           stdin=subprocess.PIPE,
 	                           stdout=subprocess.PIPE,
-	                           stderr=subprocess.STDOUT)
-	#creationflags=0x08000000)
-	# http://bugs.python.org/msg73408
-	result = process.communicate()
-	if result[0] or result[1]:
-		result
-	process.stdin.close()
+	                           stderr=subprocess.STDOUT,
+							   creationflags=0x08000000)
+	stdout, stderr = process.communicate()
+
+	if stdout.strip()=='Access is denied.':
+		_send_message('error', 'Filmstrip access denied', path_filmstrip)
+	else:
+		_send_message('debug', 'Filmstrip', path_filmstrip)
 
 	if not Path(path_filmstrip).exists():
-		Path
-	LOG.nag(result)
+		_send_message('error', 'Filmstrip missing', path_filmstrip)
+	##LOG.nag(result)
 	msg = ('Created filmstrip in %s sec: Exists: %s, Path: %s'
 			 % (round(time.time()-tm, 3), Path(path_filmstrip).exists(), path_filmstrip))
-	if print_:
-		PRINT(msg)
+	##if print_:
+	PRINT(msg)
 	LOG.info(msg)
 	LOG.nag('.'*100)
 	return path_filmstrip
+
+##def _ugly_montage_bugfixes(subprocess, montage_cmd, path_filmstrip):
+##	print("montage: Got 'Access is denied' error")
+##	_send_message('Access denied')
+##	# Once more, with feeling...
+##	process2 = subprocess.Popen(montage_cmd,
+##	                            shell=False,
+##	                            stdin=subprocess.PIPE,
+##	                            stdout=subprocess.PIPE,
+##	                            stderr=subprocess.STDOUT,
+##	                            creationflags=0x08000000)
+##	stdout, stderr = process2.communicate()
+##	process2.stdin.close()
+##
+##	print("Once more, with feeling...")
+##	print('Maybe thumbnails will work now? No waffles for Jo otherwise!')
+##	print(montage_cmd)
+##	print('stdout: %s\nstderr: %s' % (str(stdout).strip(), str(stderr).strip()))
+##
+##	# Absolutely bizarre behavior when this is called from Maya all of a sudden - filmstrip has wrong crop
+##	MAGICK = 'C:/qvisten_pipeline/programfiles/graphics/ImageMagick-6.7.6-OpenEXR-1.6.1/'
+##	faen = MAGICK+'identify -format "%%h" %s' % path_filmstrip
+##	process3 = subprocess.Popen(faen,
+##	                            shell=False,
+##	                            stdin=subprocess.PIPE,
+##	                            stdout=subprocess.PIPE,
+##	                            stderr=subprocess.STDOUT,
+##	                            creationflags=0x08000000)
+##	if subprocess.check_output(faen).strip() != '180':
+##		Path(path_filmstrip).copy(path_filmstrip+'-FAEN.jpg', overwrite=True)
+##		#fitte = MAGICK+'identify -format "%%w" %s' % path_filmstrip
+##		#width = subprocess.check_output(faen)
+##		helvete = MAGICK+'convert {0} -gravity Center +repage -crop x180+0+0 {0}'.format(path_filmstrip)#, width)
+##		process3 = subprocess.Popen(helvete)
+##		stdout, stderr = process3.communicate()
+##		#process3.stdin.close()
+##		print('Adjust wrong ImageMagcick crop')
+##		print(helvete)
+##
+##	#print('-'*80)
+##	##error_handling = 'ignore'
+##	##if stdout:
+##	##	# montage finishes quietly, unless theres an error - in which case it's printed to stdout!
+##	##	stderr = stdout.strip()
+##	##if stderr:
+##	##	qshot.thumbnail._ERRORS['ImageMagickError'].append([stderr, locals()])
+##	##	if error_handling=='report':
+##	##		rollbar = qshot.get_rollbar()
+##	##		try:
+##	##			raise ImageMagickError(stderr)
+##	##		except:
+##	##			rollbar.report_exc_info(sys.exc_info())
+##	##	elif error_handling=='strict':
+##	##		raise ImageMagickError(stderr)
+##	##	LOG.error(stderr)
+##	##	print(montage_cmd.strip())
+##	##	print stderr
+##    ##
+##    ##
+##	##if stderr:
+##	##	result
+##
+##	# {'filmstrip_sizes': '320', 't-rev': '3.0-beta55-dev10', 'thumbnail_created_at': '2020-04-03 20:41:30.458000', 'thumbnail_sizes': '64,128,240,320,512,720', 'f-rev': '3.0-beta55-dev10', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/kutoppen2/Version/151000/150922/q075.0_s001.0_filmstrip_%i.jpg', 'ext': 'jpg', 'filmstrip_framenums': [999, 1013, 1027, 1041, 1055, 1069, 1083, 1097, 1111, 1125, 1139, 1153, 1167, 1181, 1195, 1209], 'source': u'N:/kutoppen2/footage/q075.0/shots/q075.0_s001.0/output_anim/v001/q075.0_s001.0_anim_v001.%05d.jpg', 'source_in': 999L, 'filmstrip_gapsize': 14L, 'thumbnail_sourceframe': 1111, 'filmstrip_created_at': '2020-04-03 20:41:30.458000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/kutoppen2/Version/151000/150922/q075.0_s001.0_thumbnail_%i.jpg', 'source_out': 1214L, 'filmstrip_frames': 16}
+
 
 
 def extract_movie_frames(movie, frames, scale='', fps=24, whole_shitbang=False, print_=True):
@@ -644,7 +722,22 @@ def create_version_thumbnails(versions,
 
 create = create_version_thumbnails
 
-
+def _send_message(level, what, path_filmstrip):
+	import socket, qshot
+	extra_data = {
+		##'x-traceback': '\n'.join(tb),
+		'path': path_filmstrip.split('Version/')[-1]
+		}
+	rollbar = qshot.rollbar()
+	prefix = ''
+	if qshot.EXECUTABLE=='maya':
+		prefix = 'maya: '
+	msg = '%s%s on %s' % (prefix, what, socket.gethostname())
+	try:
+		rollbar.report_message(msg, level=level,
+							   extra_data=extra_data, add_traceback=True)
+	except:
+		pass
 
 ##	import imp; x = os.path.dirname(__file__)
 ##	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)

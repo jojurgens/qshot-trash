@@ -140,7 +140,13 @@ class ThumbnailBaseClass(BaseDelegate):
 		index = self.parent().model().index(row, column, caller='_onPixmapLoaded')
 
 		dooba(index)
-		if QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
+
+		# Maya2020: How do we tell whether this was a leftclick or right click,
+		#           the QApplication.mouseButtons() method has been removed
+		# https://bugreports.qt.io/browse/QTBUG-33161
+		# Just emit, regardless of which mousebutton is pressed - for now
+		qapp = QtGui.QApplication.instance()
+		if hasattr(qapp, 'mouseButtons') and qapp.mouseButtons() == Qt.LeftButton:
 			QtCore.QTimer.singleShot(250, lambda: dooba(index))
 			QtCore.QTimer.singleShot(500, lambda: dooba(index))
 			QtCore.QTimer.singleShot(1000, lambda: dooba(index))

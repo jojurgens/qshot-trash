@@ -70,10 +70,12 @@ def main(projects, steps=None, shotnames=None,
 
 					found_versions.extend(
 				        scan.scan_shot(None, shot, step, metadata=metadata))
-	if do_thumbnails:
-		if found_versions:
-			thumbnail_party.create_filmstrip2(found_versions, refresh=REFRESH_THUMBNAIL)
 
+	if do_thumbnails and found_versions:
+		print('thumbnail_party.create_filmstrip2')
+		thumbnail_party.create_filmstrip2(found_versions, refresh=REFRESH_THUMBNAIL)
+		#print('DRA TIL HELVETE')
+		#thumbnail_party.refresh_thumbnails('Version', found_versions)
 	print('.'*100)
 	LOG.important('FINISHED SCANNING IN %i SECONDS' % (time.time()-tm))
 
