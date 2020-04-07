@@ -215,7 +215,7 @@ def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
 
 	if not stderr and not Path(dest).exists():
 		stderr = 'Output file doesnt exist'
-	if not stderr and Path(dest).size_kb() < 1:
+	if not stderr and Path(dest).size_kb()==0:
 		stderr = 'Output file too small'
 
 	if stderr:
@@ -228,9 +228,9 @@ def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
 				rollbar.report_exc_info(sys.exc_info())
 		elif error_handling=='strict':
 			raise ImageMagickError(stderr)
-		else:
-			LOG.error(stderr)
-			print stderr
+		LOG.error(stderr)
+		print(cmd)
+		print(stderr)
 
 	return dest
 
