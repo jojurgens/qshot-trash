@@ -259,8 +259,8 @@ class _Box_SmVfx(sidebar_box2.Box2):
 
 if __name__ == '__main__':
 	import qshot
-	sidebar._demo(SideBar, qshot.sdict(**{'projectname': 'kutoppen',
-	                                      'project': {'code':'kutoppen','id':999,
+	sidebar._demo(SideBar, qshot.sdict(**{'projectname': 'kutoppen2',
+	                                      'project': {'code':'kutoppen2','id':1202,
 	                                                  'technique':'3d'},
-	                                      'name':'kutoppen',
+	                                      'name':'kutoppen2',
 	                                      'page_type':'Shot'}))

@@ -173,9 +173,6 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		        'value': tags}
 		return values
 
-	def getCondition(self, caller='?'):
-		return Box_SmShotData__getCondition(self, caller)
-
 	def clearSelection(self, blockSignals=False):
 		if hasattr(self, 'textSearchColumns'):
 			textSearch = qth.getValue(self.textSearchColumns)
@@ -183,6 +180,122 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		if hasattr(self, 'textSearchColumns'):
 			# Restore value in TextSearch combo
 			qth.setComboValue(self.textSearchColumns, textSearch, True)
+
+	def getCondition(self, caller='?'):
+		LOG.nag('')
+		entries = []
+
+		# Get filters for assets
+		asset_entries, other_filters = self._getClearableComboFilters(caller)
+
+		if asset_entries \
+		   and caller not in ('hasFilters','save_settings>setToolTip'):
+			# should have and/or toggle here
+			LOG.nag('Asset filter hack - call query_custom.filter_shots_by_assets')
+			entries = query_custom.filter_shots_by_assets(filters=asset_entries,
+														  project_id=self._project_id,
+														  previous_result=None,
+														  caller=caller)
+		if other_filters:
+			entries.extend(other_filters)
+
+		# filter refactor $2017-07-11-multiChoiceCombo
+		if hasattr(self, 'textSearch'):
+			searchText = self.textSearch.text()
+			if searchText:
+				name = qth.getValue(self.textSearchColumns)
+				code = [c for n,c in self._textSearchColumnNames if n==name][0]
+
+				if searchText=='/':
+					entries.append([code, 'is_null', None])
+				else:
+					entries.append([code, 'contains', searchText])
+
+		# filter refactor $2017-07-11-multiChoiceCombo
+		if hasattr(self, 'TAGS_2016'):
+			TAGS_2016 = self._getClearableComboFilters_tags(self.TAGS_2016)
+			if TAGS_2016:
+				entries.append(TAGS_2016)
+
+		if hasattr(self, 'TAGS_2016_vfx'):
+			# Alvaro's vfx tag filters
+			TAGS_2016_vfx = self._getClearableComboFilters_tags(self.TAGS_2016_vfx)
+			if TAGS_2016_vfx:
+				entries.append(TAGS_2016_vfx)
+
+		if entries:
+			filters = {
+				'operator': 'all',
+				'-hello/Box_SmShotData.getCondition': ('3iu393wuh9', self.objectName()),
+				'conditions': entries
+			}
+		else:
+			filters = {}
+
+		##if filters and caller not in ('hasFilters','save_settings>setToolTip'):
+		##	print 'Box_SmShotData.filters:'
+		##	import pprint
+		##	pprint.pprint(filters)
+		return filters
+
+	def _getClearableComboFilters(self, caller=''):
+		_dont_log = caller in ('hasFilters','save_settings>setToolTip')
+		if not _dont_log: LOG.nag('')
+
+		def getClearableComboFilters(self):
+			values = {}
+			for k in [x['code'] for x in self.filterRowConfigs()]:
+				widget = getattr(self, 'f_'+k)
+				operator = 'is'
+				if hasattr(widget, 'operator'):
+					operator = widget.operator
+				else:
+					operator = 'is'
+				value = widget.getValue()
+				if value=='yes':
+					value = True
+				elif value == 'no':
+					value = False
+				values[k] = [operator, value]
+
+			entries = []
+			for k, (operator, value) in values.items():
+				if value not in ('',None):
+					entries.append([k, operator, value])
+			return entries
+
+		entries = getClearableComboFilters(self)
+		entries_cleaned	= []
+		entries_cleaned2 = []
+		other_filters = []
+
+		if entries:
+			assets_contains = []
+			assets_not_contains = []
+			for i, entry in enumerate(entries):
+				if entry[2]:
+					if (entry[0] in ('sm_puppet', 'sm_prop_anim', 'location') or entry[0].startswith('assets:')):
+						# Fixed Hugo's request (no idea what it was, 2017-07-11)
+						if entry[1] in ('is', 'contains'):
+							assets_contains.extend(entry[2])
+							entries_cleaned2.append(['assets', 'contains', entry[2]])
+						else:
+							assets_not_contains.extend(entry[2])
+							entries_cleaned2.append(['assets', 'not_contains', entry[2]])
+					else:
+						other_filters.append(entry)
+
+			if assets_contains:
+				entries_cleaned.append(['assets', 'contains', assets_contains])
+			if assets_not_contains:
+				entries_cleaned.append(['assets', 'not_contains', sorted(set(assets_not_contains))])
+
+		if not _dont_log:
+			if entries_cleaned2:
+				LOG.nag('ShotData asset filters: %s' % entries_cleaned2)
+			if other_filters:
+				LOG.nag('ShotData other filters: %s' % other_filters)
+		return entries_cleaned2, other_filters
 
 	def appPrefs_boxApplyState(self, *args, **kwargs): # self._appPrefsPassToBox, self.objectName()
 		if qshot.debug.PRINTING.Box_ShotData_applyPrefs and self._appPrefsPassToBox:
@@ -194,157 +307,31 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 					print('   {:.<15}{}'.format(k, v['value']))
 		super(Box_ShotData, self).appPrefs_boxApplyState(*args, **kwargs)
 
-
-def Box_SmShotData__getCondition(self, caller):
-	LOG.nag('')
-	entries = []
-	asset_entries, other_filters = Box_SmShotData__getClearableComboFilters(self, caller)
-	if asset_entries \
-	   and caller not in ('hasFilters','save_settings>setToolTip'):
-		# should have and/or toggle here
-		LOG.nag('Asset filter hack - call query_custom.filter_shots_by_assets')
-		entries = query_custom.filter_shots_by_assets(filters=asset_entries,
-		                                              project_id=self._project_id,
-		                                              previous_result=None,
-		                                              caller=caller)
-	if other_filters:
-		entries.extend(other_filters)
-
-	# filter refactor $2017-07-11-multiChoiceCombo
-	if hasattr(self, 'textSearch'):
-		searchText = self.textSearch.text()
-		if searchText:
-			name = qth.getValue(self.textSearchColumns)
-			code = [c for n,c in self._textSearchColumnNames if n==name][0]
-
-			if searchText=='/':
-				entries.append([code, 'is_null', None])
-			else:
-				entries.append([code, 'contains', searchText])
-
-	# filter refactor $2017-07-11-multiChoiceCombo
-	if hasattr(self, 'TAGS_2016'):
-		TAGS_2016 = _getTAGS_clearableComboFilters(self, self.TAGS_2016)
-		if TAGS_2016:
-			entries.append(TAGS_2016)
-
-	if hasattr(self, 'TAGS_2016_vfx'):
-		# Alvaro's vfx tag filters
-		TAGS_2016_vfx = _getTAGS_clearableComboFilters(self, self.TAGS_2016_vfx)
-		if TAGS_2016_vfx:
-			entries.append(TAGS_2016_vfx)
-
-	if entries:
-		filters = {
-			'operator': 'all',
-			'-hello/Box_SmShotData.getCondition': ('3iu393wuh9', self.objectName()),
-			'conditions': entries
-		}
-	else:
-		filters = {}
-
-	##if filters and caller not in ('hasFilters','save_settings>setToolTip'):
-	##	print 'Box_SmShotData.filters:'
-	##	import pprint
-	##	pprint.pprint(filters)
-	return filters
+	def _getClearableComboFilters_tags(self, widget):
+		LOG.nag('')
 
 
-def Box_SmShotData__getClearableComboFilters(self, caller=''):
-	from qshot.qt.qthelpers import getValue
-	omit_log = ('hasFilters','save_settings>setToolTip')
-	if not omit_log: LOG.nag('')
-	def getClearableComboFilters(self):
 		values = {}
-		for k in [x['code'] for x in self.filterRowConfigs()]:
-			widget = getattr(self, 'f_'+k)
+		if hasattr(widget, 'operator'):
+			operator = widget.operator
+		else:
 			operator = 'is'
-			if hasattr(widget, 'operator'):
-				operator = widget.operator
-			else:
-				operator = 'is'
-			value = widget.getValue()
-			if value=='yes':
-				value = True
-			elif value == 'no':
-				value = False
-			values[k] = [operator, value]
+
+		value = widget.getValue()
+		if not value:
+			return []
+
+		value = [x['code'] for x in value]
+		if value=='yes':
+			value = True
+		elif value == 'no':
+			value = False
+		values['tagstr'] = [operator, value]
 
 		entries = []
+		url = []
+
 		for k, (operator, value) in values.items():
 			if value not in ('',None):
 				entries.append([k, operator, value])
-		return entries
-
-	entries = getClearableComboFilters(self)
-	entries_cleaned	= []
-	entries_cleaned2 = []
-	other_filters = []
-
-	if entries:
-		assets_contains = []
-		assets_not_contains = []
-		for i, entry in enumerate(entries):
-			if entry[2]:
-				##if entry[0] in ('sm_passes','time_of_day', 'sm_puppet_count'):
-				##	entry[2] = [x.code for x in entry[2]]
-				##
-				if entry[0] == 'sm_puppet_not':
-					assets_not_contains.extend(entry[2])
-					entries_cleaned2.append(['assets', 'not_contains', entry[2]])
-				##elif entry[0] == 'location':
-				##	if entry[1] == 'is':
-				##		assets_contains.append(entry[2])
-				##	else:
-				##		assets_not_contains.append(entry[2])
-				elif (entry[0] in ('sm_puppet', 'sm_prop_anim', 'location') or entry[0].startswith('assets:')):
-					# Fixed Hugo's request (no idea what it was, 2017-07-11)
-					if entry[1] in ('is', 'contains'):
-						assets_contains.extend(entry[2])
-						entries_cleaned2.append(['assets', 'contains', entry[2]])
-					else:
-						assets_not_contains.extend(entry[2])
-						entries_cleaned2.append(['assets', 'not_contains', entry[2]])
-				else:
-					other_filters.append(entry)
-
-		if assets_contains:
-			entries_cleaned.append(['assets', 'contains', assets_contains])
-		if assets_not_contains:
-			entries_cleaned.append(['assets', 'not_contains', sorted(set(assets_not_contains))])
-
-	if not omit_log:
-		if entries_cleaned2:
-			LOG.debug('ShotData asset filters: %s' % entries_cleaned2)
-		if other_filters:
-			LOG.debug('ShotData other filters: %s' % other_filters)
-	return entries_cleaned2, other_filters
-
-def _getTAGS_clearableComboFilters(self, widget):
-	LOG.nag('')
-	from qshot.qt.qthelpers import getValue
-
-	values = {}
-	if hasattr(widget, 'operator'):
-		operator = widget.operator
-	else:
-		operator = 'is'
-
-	value = widget.getValue()
-	if not value:
-		return []
-
-	value = [x['code'] for x in value]
-	if value=='yes':
-		value = True
-	elif value == 'no':
-		value = False
-	values['tagstr'] = [operator, value]
-
-	entries = []
-	url = []
-
-	for k, (operator, value) in values.items():
-		if value not in ('',None):
-			entries.append([k, operator, value])
-	return entries[0] # bug hack boom
+		return entries[0] # bug hack boom
