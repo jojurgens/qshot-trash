@@ -88,22 +88,22 @@ class test_Api_Asset(unittest.TestCase):
 		get_projects_with_subtypes = c.get_projects_with_subtypes()
 		assert get_projects_with_subtypes == ['prjA']
 
-		get_projects_with_descriptions = c.get_projects_with_descriptions()
+		get_projects_with_descriptions = c._get_projects_with_descriptions()
 		assert get_projects_with_descriptions == ['prjB']
 
 		get_subtypes = c.get_subtypes()
 		assert get_subtypes == ['x', 'y', 'z']
 
-		projectA_assets = c.get_assets_in_project('prjA')
-		projectB_assets = c.get_assets_in_project('prjB')
+		projectA_assets = c._get_assets_in_project('prjA')
+		projectB_assets = c._get_assets_in_project('prjB')
 
 		assert [c['code'] for c in projectA_assets] == ['a1', 'a2', 'a3']
 		assert [c['code'] for c in projectB_assets] == ['b1', 'b2', 'b3']
 
 		c = AssetInfo()
 		c.clear()
-		projectA_assets2 = c.get_assets_in_project(projectA.id)
-		projectB_assets2 = c.get_assets_in_project(projectB.id)
+		projectA_assets2 = c._get_assets_in_project(projectA.id)
+		projectB_assets2 = c._get_assets_in_project(projectB.id)
 
 		assert [c['code'] for c in projectA_assets] == ['a1', 'a2', 'a3']
 		assert [c['code'] for c in projectB_assets] == ['b1', 'b2', 'b3']

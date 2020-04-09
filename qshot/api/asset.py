@@ -76,7 +76,8 @@ def create_asset(code, type='',
 	if commit:
 		ENTITY.commit()
 		from . import cache
-		cache.AssetCache.clear()
+		cache.AssetCache._clear_cache()
+		cache.AssetCache2._clear_cache()
 		AssetInfo.clear()
 	return ENTITY
 
@@ -103,11 +104,11 @@ class AssetInfo(object):
 		"""Remove all cached data from class"""
 		for k in cls.__shared_state__.keys():
 			cls.__shared_state__[k] = None
-##		self._assets = {}
+	_clear_cache = clear
 
-	def get_assets_in_project(self, projectname):  # unittest 237239
+	def _get_assets_in_project(self, projectname):  # unittest 237239
 		"""
-		Get code, type and id of all assets belonging to given project. Project
+		DEPRECATED - use api.cache.AssetCache. Get code, type and id of all assets belonging to given project. Project
 		may be passed as name or id
 		"""
 		if isinstance(projectname, (int,long)):
@@ -141,8 +142,8 @@ class AssetInfo(object):
 			LOG.debug('AssetInfo - get_projects_with_subtypes: {0:.2f}'.format(time.time()-tm))
 		return self._projects_with_subtypes
 
-	def get_projects_with_descriptions(self, refresh=False): # unittest 237239
-		"""Returns list of projects that have the description field set."""
+	def _get_projects_with_descriptions(self, refresh=False): # unittest 237239
+		"""NOT IN USE. Returns list of projects that have the description field set."""
 		# This is meant to be used by asset_columns to decide whether to show the
 		# description column. Should probably be extracted to separate function and
 		# used in a lot more places.
@@ -160,7 +161,7 @@ class AssetInfo(object):
 		return self._projects_with_descriptions
 
 	def get_types(self, project_id, refresh=False):
-		"""Returns list of all asset types on given project"""
+		"""DEPRECATED - use api.cache.AssetCache. Returns list of all asset types on given project"""
 		if project_id not in self._types or refresh:
 			querystr = ("SELECT `type` FROM Asset"
 			            " WHERE `type`!='' AND `type` IS NOT NULL AND project_id=%i"
@@ -177,7 +178,7 @@ class AssetInfo(object):
 		return self._types[project_id]
 
 	def get_subtypes(self, refresh=False, project_id=None): # unittest 237239
-		"""Returns list of all asset subtypes on all projects."""
+		"""DEPRECATED - use api.cache.AssetCache. Returns list of all asset subtypes on all projects."""
 		if not self._subtypes or refresh:
 			tm = time.time()
 			if project_id:
