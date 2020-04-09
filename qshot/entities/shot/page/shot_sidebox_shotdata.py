@@ -1,12 +1,13 @@
 from __future__ import print_function
 
 import qshot
+from qshot import api
 import qshot.qt.qthelpers as qth
 from  qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.QtGui as q
 import qshot.lib.debug
 import qshot.api.query_custom as query_custom
-import  qshot.gui.sidebar.sidebar_box2 as sidebar_box2
+import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 from qshot.qt.widgets import lineEdit2 as lineEdit
 from qshot.qt.widgets.separator import Separator
 from qshot.sm.gui import shotform_config as dconfig
@@ -67,10 +68,39 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 				{'code':'time_of_day'    , 'label':'Time of Day'  , 'operator': ['is','is_not'],                 'values': self.dconfig.TIME_OF_DAY },
 			]
 		else:
-			filterRowConfigs = [
-				{'code': 'sm_puppet',      'label': 'Char',        'operator': ['contains','not_contains'],     'values': self.dconfig.PUPPETS2},
-				{'code': 'sm_prop_anim',   'label': 'Prop',        'operator': ['contains','not_contains'],     'values': self.dconfig.PROPS2},
-				{'code': 'location',       'label': 'Set',         'operator': ['contains','not_contains'],     'values': self.dconfig.SETS2}]
+			#filterRowConfigs = [
+			#	{'code': 'sm_puppet',      'label': 'Char',        'operator': ['contains','not_contains'],     'values': self.dconfig.PUPPETS2},
+			#	{'code': 'sm_prop_anim',   'label': 'Prop',        'operator': ['contains','not_contains'],     'values': self.dconfig.PROPS2},
+			#	{'code': 'location',       'label': 'Set',         'operator': ['contains','not_contains'],     'values': self.dconfig.SETS2}]
+			filterRowConfigs = []
+			assets = api.cache.AssetCache2.get(prj['id'])
+			assets_by_type = {}
+			for ass in assets:
+				assets_by_type.setdefault(ass['type'].capitalize(), [])
+				assets_by_type[ass['type'].capitalize()].append(ass)
+
+			other = [] # hack
+			for typ in sorted(assets_by_type.keys()):
+				if ((prj['code']=='kutoppen2' and str(typ).lower() in ('colourkeys', 'elements', 'mattpaint', 'mattepaint'))
+					or (prj['code']=='knutsen2' and str(typ).lower() in ('2d_anim', 'mattepaint'))):
+					# Quick hack to not get too many combos on some projects
+					## SELECT projectname, type, COUNT(id) FROM asset WHERE projectname IN ('sabeltann', 'kutoppen2', 'knutsen2', 'kardemommeby') GROUP BY projectname, type
+					other.extend(assets_by_type[typ])
+					other.append('')
+				elif typ and 'test' not in typ.lower() and assets_by_type[typ]:
+					filterRowConfigs.append({
+						'code': 'assets:%s' % typ,
+						'label': typ.capitalize(),
+						'operator': ['contains','not_contains'],
+						'values': sorted(assets_by_type[typ], key=lambda x: x['code'].lower())})
+			if other:
+				other.pop(-1)
+				filterRowConfigs.append({
+					'code': 'assets:other',
+					'label': 'Other',
+					'operator': ['contains','not_contains'],
+					'values': other})
+
 		for entry in filterRowConfigs:
 			# Searching for records with or without given values is too hard on Asset search
 			entry['anyNoneClauses'] = False
@@ -188,16 +218,18 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		# Get filters for assets
 		asset_entries, other_filters = self._getClearableComboFilters(caller)
 
-		if asset_entries \
-		   and caller not in ('hasFilters','save_settings>setToolTip'):
+		if asset_entries and caller=='hasFilters':
+			# Just return som dummy data to assert that filters are active
+			return {'foo': 'barf'}
+		elif asset_entries and caller!='save_settings>setToolTip':
 			# should have and/or toggle here
 			LOG.nag('Asset filter hack - call query_custom.filter_shots_by_assets')
 			entries = query_custom.filter_shots_by_assets(filters=asset_entries,
 														  project_id=self._project_id,
 														  previous_result=None,
-														  caller=caller)
-		if other_filters:
-			entries.extend(other_filters)
+															  caller=caller)
+			if other_filters:
+				entries.extend(other_filters)
 
 		# filter refactor $2017-07-11-multiChoiceCombo
 		if hasattr(self, 'textSearch'):
@@ -286,9 +318,15 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 						other_filters.append(entry)
 
 			if assets_contains:
+				assets_contains2 = dict((x['id'], x) for x in assets_contains)
+				if len(assets_contains2) != len(assets_contains):
+					qshot.RAISE_HELL('yes, we do need this')
 				entries_cleaned.append(['assets', 'contains', assets_contains])
 			if assets_not_contains:
-				entries_cleaned.append(['assets', 'not_contains', sorted(set(assets_not_contains))])
+				assets_not_contains2 = dict((x['id'], x) for x in assets_not_contains)
+				if len(assets_not_contains) != len(assets_not_contains2):
+					qshot.RAISE_HELL('yes, we do need this')
+				entries_cleaned.append(['assets', 'not_contains', assets_not_contains2.values()])
 
 		if not _dont_log:
 			if entries_cleaned2:

@@ -49,13 +49,8 @@ class SideBar(sidebar.SideBar):
 		    'boxClass': sidebar_seqlist.Box_SeqList,
 		    'boxTitle': 'Sequence'}
 
-		if pageConf['stopMotion'] \
-		   or pageConf['projectname'] in ('kutoppen','elias','odd','sabeltann'):
-			bx18['sm_misc']  = {
-			    'boxClass': Box_ShotData,
-			    'boxTitle': 'Shot Data'}
-
-		elif config_projects.link_asset_seq or config_projects.link_asset_shot:
+		if (pageConf['projectname'] in config_projects.link_asset_seq
+			or pageConf['projectname'] in config_projects.link_asset_shot):
 			bx18['sm_misc'] = {
 			    'boxClass': Box_ShotData,
 			    'boxTitle': 'Shot Data'}

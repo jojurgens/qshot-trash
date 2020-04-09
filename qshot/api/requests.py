@@ -11,8 +11,7 @@ import qshot.loggers2 as loggers
 LOG = loggers.getLogger('qshot.api.requests')
 
 
-def __asset_sidebar(): pass
-
+"""
 def __asset_sidebar__get_values_and_count_1(projectname, column, asset_types):
 	if asset_types and len(asset_types)==1:
 		predicate = "AND type='%s'"%asset_types[0]
@@ -31,7 +30,7 @@ def __asset_sidebar__get_values_and_count_1(projectname, column, asset_types):
 	    .format(col=column, prj=projectname, predicate=predicate)
 	shit = db.execute_query(query)
 	return shit
-
+"""
 
 def _asset_sidebar__get_stuff(column, projectname, asset_types=None):
 	LOG.debug(column)

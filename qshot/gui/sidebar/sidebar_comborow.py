@@ -137,10 +137,11 @@ class ClearableComboWidget(QtGui.QWidget):
 		                   clicked = lambda x: self.clearSelection() if showClearButton else None,
 		                   enabled = showClearButton,
 		                   parentLayout = layout,
-		                   objectName = '%s-clearButton' % objectName,
+		                   objectName = '%s-ComboClearButton' % objectName,
 		                   flat = True,
 		                   fixedSize = (15, 20),
-		                   noFocus=True,)
+		                   noFocus=True,
+						   visible=False)
 
 		# operator button (is / is_not)
 		self.operatorButton = OperatorButton(self,
