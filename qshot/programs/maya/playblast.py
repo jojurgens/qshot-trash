@@ -404,18 +404,10 @@ class PlayBlast(object):
 	def updateQshotStandalone(self, projectname, shotName):
 		import qshot.entities.version.scan_folders_command_4 as pyscript
 		pyscript = pyscript.__file__.replace('.pyc', '.py')
-		#pyscript = r"C:\qvisten_pipeline\qshot_testing\qshot_3_0_pyside2\qshot\entities\version\scan_folders_command_4.py"
 		cmd = 'python {pyscript} {projectname} {step} {shotName}'.format(step=self.step, **locals())
-		##os.system('start '+cmd)
-		##print(cmd)
-		##bat = Path().tempfile(prefix='playblast_%s', suffix='.bat').write(cmd)
-		##print('WHAT THE FUCK: %s' % bat)
 		print('Run standalone: %s' % cmd)
-		##print('WHAT THE FUCK3: %s' % 'fuck')
-		##os.system('start '+bat)
 		import subprocess
 		SHELL = True
-		##print("EXECUTE FUCKING SHIT BAT", SHELL, bat)
 		tm = time.time()
 		process = subprocess.Popen(cmd,
 								   shell=SHELL,
@@ -423,12 +415,6 @@ class PlayBlast(object):
 								   stdout=subprocess.PIPE,
 								   stderr=subprocess.STDOUT,
 								   creationflags=0x08000000)
-		##stdout, stderr = process.communicate()
-		##print stderr
-		##print('thumbnail done in %s sec' % (time.time()-tm))
-		####print stdout
-		##print stderr
-		##stdout, stderr
 
 	@qshot.catch_errors
 	def submitQube(self, projectname, shot, seqname, shotName, start, end, step, version, blasted):

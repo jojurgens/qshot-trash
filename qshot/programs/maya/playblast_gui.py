@@ -53,56 +53,11 @@ def setFileInfo(key, value):
 	return info
 
 
-class PlayblastSettings(object):
-
-	RENDER_QUALITY = {
-		        'Default Quality': 'base_OpenGL_Renderer',
-		        'High Quality':    'hwRender_OpenGL_Renderer',
-		        'ViewPort 2.0':    'viewport20'}
-	"""
-	shots            = shots,
-	step             = step,
-	smoothing        = p.checkBox(self.cb_smoothing, q=1, v=1),
-	textures         = [0,1][p.checkBox(self.cb_textures, q=1, v=1)],
-	lights           = p.checkBox(self.cb_lights, q=1, v=1),
-	quality          = self.getQuality(),
-	test             = p.checkBox(self.cb_test, q=1, v=1),
-	loadReferences   = p.checkBox(self.cb_loadRefs, q=1, v=1),
-	unloadReferences = p.checkBox(self.cb_unloadRefs, q=1, v=1),
-	hud              = p.checkBox(self.cb_hud, q=1, v=1),
-	movie            = p.checkBox(self.cb_rvio, q=1, v=1),
-	rvPlay           = p.checkBox(self.cb_play, q=1, v=1),
-	rvPlayAfter      = p.checkBox(self.cb_play_after, q=1, v=1),
-	updateQshot      = [False,p.checkBox(self.cb_qshot, q=1, v=1)][QSHOT],
-	updateThumbnails = [False,p.checkBox(self.cb_thumbnails, q=1, v=1)][QSHOT],
-	head             = p.intFieldGrp(self.intf_head, q=1, v=1)[0],
-	tail             = p.intFieldGrp(self.intf_tail, q=1, v=1)[0],
-	"""
-	def __init__(self):
-		self.__dict__ = {
-			'quality': self.getRenderQuality()[0],
-			'step': getFileInfo('step', 'Test'),
-			'smoothing': True, # make saveable
-			'textures': getFileInfo('displayTextures', 1),
-			#getFileInfo('displayTextures', 1)
-			'lights': getFileInfo('displayLights', 'default'),
-			'loadReferences': False,
-			'unloadReferences': True
-		}
-
-	@classmethod
-	def getRenderQuality(cls):
-		saved = getFileInfo('quality', 'ViewPort 2.0')
-		return cls.RENDER_QUALITY[saved], saved
-
-
-
 class PlayblastGui():
 	__log = LOG
 
-	def __init__(self):
-		self.__log.debug('DEBUG qshot.programs.maya.PlayblastGui()')
-		self.__log.info('INFO qshot.programs.maya.PlayblastGui()')
+	def __init__(self, lazy=False):
+		self.__log.info('qshot.programs.maya.PlayblastGui()')
 		w = 180
 
 		self.saved_settings = {
@@ -111,11 +66,14 @@ class PlayblastGui():
 		    'displayTextures': getFileInfo('displayTextures', 1),
 		    'displayLights':   getFileInfo('displayLights', 'default'),
 		    'head':            getFileInfo('head', 2),
-		    'tail':            getFileInfo('tail', 2),
+		    'tail':            getFileInfo('tail', 2)
 		}
 		if self.saved_settings['step'] == 'Test':
 			self.saved_settings['step'] = ''
+		if not lazy:
+			self.build()
 
+	def build(self):
 		if p.window('qPlayBlastOptions', ex=1):
 			p.deleteUI('qPlayBlastOptions')
 
@@ -192,9 +150,15 @@ class PlayblastGui():
 				                             ann="Only submit first two frames of each shot, with the word 'test' added to the name of each file")
 
 				p.separator(st='none', h=5)
-				self.cb_qshot      = p.checkBox(l='Update Qshot', v=1, vis=QSHOT)
-				self.cb_qshot_standalone = p.checkBox(l='Separate process (beta)', v=0, vis=qshot.DEBUGMODE)
-				self.cb_thumbnails = p.checkBox(l='Update thumbnails', v=1, vis=QSHOT)
+				for name, label, default in [('blast_qshot_search',     'Update Qshot', True),
+											 ('blast_qshot_standalone', 'Separate process (beta)', False),
+											 ('blast_qshot_thumbnail',  'Update thumbnails', True)]:
+					checkBoxValue = p.optionVar.get(name, default)
+					checkbox = p.checkBox(l=label,
+										  v=checkBoxValue,
+										  cc=lambda value, n=name: self.setOptionVar(n, value))
+					setattr(self, name, checkbox)
+
 				p.separator(w=w, h=5)
 				p.separator(st='none', h=5)
 
@@ -208,12 +172,10 @@ class PlayblastGui():
 			self.onSetQuality()
 			self.onSetTextures()
 
-
 	def onSetHandles(self, what):
 		values = {'head': self.intf_head.getValue()[0],
 		         'tail': self.intf_tail.getValue()[0]}
 		setFileInfo(what, values[what])
-
 
 	def onSetQuality(self, *x):
 		panel = plb.getBlastPanel(silent=True)
@@ -225,14 +187,12 @@ class PlayblastGui():
 				p.mel.setRendererInModelPanel('vp2Renderer', panel)
 		setFileInfo('renderer', self.opmn_quality.getValue())
 
-
 	def onSetTextures(self, *x):
 		displayTextures = [0,1][p.checkBox(self.cb_textures, q=1, v=1)]
 		panel = plb.getBlastPanel(silent=True)
 		if panel:
 			p.modelEditor(panel, e=1, displayTextures=displayTextures)
 		setFileInfo('displayTextures', displayTextures)
-
 
 	def onSetLights(self, *x):
 		displayLights = ['default','all'][p.checkBox(self.cb_lights, q=1, v=1)]
@@ -241,10 +201,11 @@ class PlayblastGui():
 			p.modelEditor(panel, e=1, displayLights=displayLights)
 		setFileInfo('displayLights', displayLights)
 
+	def setOptionVar(self, name, value):
+		p.optionVar[name] = value
 
 	def onSetStep(self, *x):
 		setFileInfo('step', x[0])
-
 
 	def getQuality(self):
 		quality = {
@@ -252,7 +213,6 @@ class PlayblastGui():
 			'High Quality':    'hwRender_OpenGL_Renderer',
 			'ViewPort 2.0':    'viewport20'}
 		return quality[self.opmn_quality.getValue().strip()]
-
 
 	def go(self, selectedOnly=False):
 		shots = getBlastShots(selectedOnly=selectedOnly)
@@ -269,8 +229,6 @@ class PlayblastGui():
 			                m='Please select pipeline step (from the first menu)',
 			                b='Sorry')
 			return
-
-		TEST_SETTINGS_REFACTOR = PlayblastSettings()
 		reload(plb)
 
 		args = dict(
@@ -288,9 +246,9 @@ class PlayblastGui():
 		        movie            = p.checkBox(self.cb_rvio, q=1, v=0),
 		        rvPlay           = p.checkBox(self.cb_play, q=1, v=1),
 		        rvPlayAfter      = p.checkBox(self.cb_play_after, q=1, v=1),
-				updateQshot      = [False,p.checkBox(self.cb_qshot, q=1, v=1)][QSHOT],
-				qshotStandalone  = [False,p.checkBox(self.cb_qshot_standalone, q=1, v=1)][QSHOT],
-		        updateThumbnails = [False,p.checkBox(self.cb_thumbnails, q=1, v=1)][QSHOT],
+				updateQshot      = p.checkBox(self.blast_qshot_search, q=1, v=1),
+				qshotStandalone  = p.checkBox(self.blast_qshot_standalone, q=1, v=1),
+		        updateThumbnails = p.checkBox(self.blast_qshot_thumbnail, q=1, v=1),
 		        head             = p.intFieldGrp(self.intf_head, q=1, v=1)[0],
 		        tail             = p.intFieldGrp(self.intf_tail, q=1, v=1)[0],
 		)
