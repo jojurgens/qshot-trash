@@ -51,10 +51,6 @@ class ConfigMenu(QtGui.QMenu):
 		return settings
 	settings = get_settings
 
-	def show_logwindow(self, *x):
-		self._log.debug('')
-		os.startfile(qshot._PACKAGES['logview'] + '/MAIN.pyw')
-
 	def add_items(self):
 		self._log.debug('')
 		settings = self.get_settings()

@@ -111,15 +111,10 @@ def refresh_thumbnails(*args, **kwargs):
 	import modify_thumbnail
 	return modify_thumbnail.refresh_thumbnails2(*args, **kwargs)
 
-def clear_thumbnails(*args, **kwargs):
-	# FilmStrip delegate fails when thumbnail is missing but filmstrip exists
-	# Deal with later
-	return [modify_thumbnail.clear_thumbnails(*args, **kwargs),
-	        modify_thumbnail.clear_filmstrips(*args, **kwargs)]
-
-def clear_filmstrips(*args, **kwargs):
+def clear_thumbnails(entities, thumbnail=True, filmstrip=True, delete_files=True):
+	args = locals().copy()
 	import modify_thumbnail
-	return modify_thumbnail.clear_filmstrips(*args, **kwargs)
+	return modify_thumbnail.clear_thumbnails(**args)
 
 def create_filmstrip2(*args, **kwargs):
 	import create_filmstrip

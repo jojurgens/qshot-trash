@@ -78,8 +78,8 @@ class EntityCache(object):
 				x['project'] = ProjectCache.get(pid)
 				x['projectname'] = x['code']
 
-				cls.projects.setdefault(x['project_id'], [])
-				cls.projects[x['project_id']].append(x)
+				cls.projects.setdefault(pid, [])
+				cls.projects[pid].append(x)
 		return data
 
 	@classmethod
@@ -126,8 +126,9 @@ class EntityCache(object):
 		elif project_id:
 			if project_id not in cls.projects or refresh:
 				data = cls.execute(columns, project_id=project_id)
-
-		data = cls._make_nice(data, project_id)
+				data = cls._make_nice(data, project_id)
+			else:
+				data = cls.projects[project_id]
 
 		if arg:
 			assert len(data)==1
@@ -139,10 +140,31 @@ class EntityCache(object):
 	def clear(cls):
 		cls.projects.clear()
 		cls.entities.clear()
+	_clear_cache = clear
 
 class AssetCache(EntityCache):
 	entity_type = 'Asset'
 	columns = ['id', 'code', 'type', 'subtype']
+
+
+class AssetCache2(AssetCache):
+	columns = ['id', 'code', 'type', 'subtype']
+	projects = {}
+	entities = {}
+
+	@classmethod
+	def get(cls, project, refresh=False):
+		# Simplified version, with a lot less magic. I really don't remember how the original works
+		if isinstance(project, (int, long)):
+			project_id = project
+		else:
+			project = ProjectCache.get(project)
+			project_id = project.id
+		if project_id not in cls.projects or refresh:
+			entities = cls.execute(cls.columns, project_id=project_id)
+			cls._make_nice(entities, project_id=project_id)
+
+		return cls.projects[project_id]
 
 class __SequenceCache(EntityCache):
 	entity_type = 'Sequence'

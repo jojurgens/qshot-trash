@@ -1,12 +1,12 @@
 __all__ = ['convert_thumbnail', 'imagemagick_convert', 'ImageMagickError']
 
-import sys
+import sys, time
 import qshot
 from qshot.lib.qpath import Path
 import qshot.thumbnail
 from config_thumbnail import IMAGEMAGICK
-from qshot.loggers2 import getLogName, getLogger
-LOG = getLogger(getLogName(__file__))
+import qshot.loggers2 as loggers
+LOG = loggers.getLogger(__name__)
 
 class ImageMagickError(Exception):
 	pass
@@ -22,8 +22,8 @@ def convert_thumbnail(source, target,
                       rotate=0,
                       print_=True,
                       error_handling=qshot.thumbnail.ERROR_HANDLING):
-	LOG.debug('convert_thumbnail: %s, %s, %s' % (source, target, fit))
-	msg = ("convert_image_25('{source}', '{target}', '{fit}', {source_width}, "
+	#LOG.debug('convert_thumbnail: %s, %s, %s' % (source, target, fit))
+	msg = ("convert_thumbnail('{source}', '{target}', '{fit}', {source_width}, "
 	       "{source_height}, {target_width}, {target_height}, fill={fill}, "
 	       "crop={crop}, rotate={rotate}) # 3ui3j3").format(**locals())
 	LOG.debug(msg)
@@ -54,7 +54,7 @@ def convert_thumbnail(source, target,
 					flagstring = (' -thumbnail 320x -gravity center '
 					              '-crop 320x320+0+0 {rotate} ').format(**locals())
 
-					LOG.debug('Call imagemagick_convert (1)')
+					LOG.nag('Call imagemagick_convert (1)')
 					imagemagick_convert(source, target,
 					                    define = 'jpeg:size=720x720',
 					                    print_ = print_,
@@ -80,7 +80,7 @@ def convert_thumbnail(source, target,
 			#if rotate:
 			#	flagstring += ' -rotate %i' % rotate
 
-			LOG.debug('Call imagemagick_convert (2)')
+			LOG.nag('Call imagemagick_convert (2)')
 			imagemagick_convert(source, target,
 			                    define = 'jpeg:size=720x720',
 			                    flagstring = flagstring,
@@ -122,7 +122,7 @@ def convert_thumbnail(source, target,
 			              '-extent {extent}')\
 			    .format(size=size, extent=extent)
 
-			LOG.debug('Call imagemagick_convert (3)')
+			LOG.nag('Call imagemagick_convert (3)')
 			imagemagick_convert(source, target,
 			                    #define = 'jpeg:size=640x480',
 			                    flagstring = FLAGSTRING,
@@ -154,6 +154,7 @@ def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
 
 	'''
 	# todo: How to handle overwrite/existing file_
+	tm = time.time()
 	source = Path(source)
 	dest = Path(dest)
 	flagString = flagstring + ' ' + ' '.join([('-%s %s ' % (k,v)) for k, v in flags.items()])
@@ -231,6 +232,8 @@ def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
 		LOG.error(stderr)
 		print(cmd)
 		print(stderr)
+	else:
+		LOG.info('Created thumbnail {} in {:.2f} seconds'.format(dest.name, time.time()-tm))
 
 	return dest
 

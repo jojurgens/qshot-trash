@@ -12,7 +12,7 @@ if __name__=='__main__':
 
 	import _qshot_bootstrap
 	#_qshot_bootstrap.STDOUT_TO_LOGGING = True
-	_qshot_bootstrap.setup_logging(level=10,
+	_qshot_bootstrap.setup_logging(level=20,
 	                               add_socket_handler=True,
 	                               add_stdout_handler=True,
 	                               format_template='%(levelname)6s: %(funcName)s: %(message)s')

@@ -49,13 +49,8 @@ class SideBar(sidebar.SideBar):
 		    'boxClass': sidebar_seqlist.Box_SeqList,
 		    'boxTitle': 'Sequence'}
 
-		if pageConf['stopMotion'] \
-		   or pageConf['projectname'] in ('kutoppen','elias','odd','sabeltann'):
-			bx18['sm_misc']  = {
-			    'boxClass': Box_ShotData,
-			    'boxTitle': 'Shot Data'}
-
-		elif config_projects.link_asset_seq or config_projects.link_asset_shot:
+		if (pageConf['projectname'] in config_projects.link_asset_seq
+			or pageConf['projectname'] in config_projects.link_asset_shot):
 			bx18['sm_misc'] = {
 			    'boxClass': Box_ShotData,
 			    'boxTitle': 'Shot Data'}
@@ -260,8 +255,8 @@ class _Box_SmVfx(sidebar_box2.Box2):
 
 if __name__ == '__main__':
 	import qshot
-	sidebar._demo(SideBar, qshot.sdict(**{'projectname': 'kutoppen',
-	                                      'project': {'code':'kutoppen','id':999,
+	sidebar._demo(SideBar, qshot.sdict(**{'projectname': 'kutoppen2',
+	                                      'project': {'code':'kutoppen2','id':1202,
 	                                                  'technique':'3d'},
-	                                      'name':'kutoppen',
+	                                      'name':'kutoppen2',
 	                                      'page_type':'Shot'}))

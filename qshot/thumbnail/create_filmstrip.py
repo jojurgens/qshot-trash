@@ -534,7 +534,7 @@ def filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0, print_=False):
 	then the filmstrip is cropped wrong! # Changing to shell=False fixed it
 	"""
 	process = subprocess.Popen(montage_cmd,
-	                           shell=qshot.EXECUTABLE != 'maya',
+	                           shell=False,
 	                           stdin=subprocess.PIPE,
 	                           stdout=subprocess.PIPE,
 	                           stderr=subprocess.STDOUT,

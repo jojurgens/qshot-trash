@@ -429,8 +429,6 @@ def makeComboEntries(items, **kwargs):
 				else:
 					data[k] = v
 
-		if itemData:
-			qshot.RAISE_HELL('Unknown data in item entry: %s' % itemData)
 		newItems.append(data)
 
 	return newItems

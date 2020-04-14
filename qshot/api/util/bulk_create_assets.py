@@ -54,8 +54,9 @@ def bulk_create_assets(project, asset_data, assert_unique=True, commit=True):
 	##	[ass.add_to_session() for ass in db_assets]
 	if commit and db_assets:
 		db_assets[0].commit()
-		api.cache.AssetCache.clear()
-		api.asset.AssetInfo.clear()
+		api.cache.AssetCache._clear_cache()
+		api.cache.AssetCache2._clear_cache()
+		api.asset.AssetInfo._clear_cache()
 
 	return db_assets
 

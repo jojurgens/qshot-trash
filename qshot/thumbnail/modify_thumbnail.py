@@ -1,4 +1,4 @@
-__all__ = ['clear_filmstrip', 'clear_thumbnails', 'refresh_thumbnails2']
+__all__ = ['clear_thumbnails', 'refresh_thumbnails2']
 import time, os
 import subprocess
 import warnings
@@ -155,11 +155,10 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 			thumbnail_data = cr_thumb.create(**args)
 
 		RESULT.append(thumbnail_data)# breakpoint 2015-08-14
-	if ERRORS:
-		ERRORS
+
 	return RESULT
 
-def clear_thumbnails(entities):
+def clear_thumbnails(entities, thumbnail=True, filmstrip=True, delete_files=True):
 	entity_type = list(set([e['entity_type'] for e in entities]))
 	if len(entity_type) != 1:
 		raise Exception(str(entity_type))
@@ -172,28 +171,21 @@ def clear_thumbnails(entities):
 	records = table.find(table.id.in_(ids))
 	for rec in records:
 		thumbnail = extract_thumbnail(rec)
-		for k in thumbnail.keys():
-			if k.startswith('thumbnail'):
-				del(thumbnail[k])
-		rec._thumbnail = str(thumbnail)
-	table.commit()
+		thumbfiles = Path(thumbnail['thumbnail_path']).parent.files()
+		if delete_files and thumbnail:
+			[f.remove() for f in thumbfiles if 'thumbnail' in f]
+		if delete_files and filmstrip:
+			[f.remove() for f in thumbfiles if 'filmstrip' in f]
 
-
-def clear_filmstrips(entities):
-	entity_type = list(set([e['entity_type'] for e in entities]))
-	if len(entity_type) != 1:
-		raise Exception(str(entity_type))
-	ids = [e['id'] for e in entities]
-
-	import qshot.sql.model as m
-	import datetime
-	from qshot import Path
-	table = m.TABLES[entity_type[0]]
-	records = table.find(table.id.in_(ids))
-	for rec in records:
-		thumbnail = extract_thumbnail(rec)
-		for k in thumbnail.keys():
-			if k.startswith('filmstrip'):
-				del(thumbnail[k])
-		rec._thumbnail = str(thumbnail)
+		if thumbnail and filmstrip:
+			rec._thumbnail = None
+		else:
+			what = (['thumbnail', 'filmstrip']
+					if (filmstrip and thumbnail)\
+					else (['thumbnail'] if 'thumbnail' else 'filmstrip'))
+			for k in thumbnail.keys():
+				for thing in what:
+					if k.startswith(thing):
+						del(thumbnail[k])
+			rec._thumbnail = str(thumbnail)
 	table.commit()
