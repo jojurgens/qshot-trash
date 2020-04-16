@@ -7,8 +7,7 @@ if __name__=='__main__':
 	del(x,imp)
 
 from qshot import Path
-import qshot.apps.schedule.tripletex as trip
-import qshot.apps.schedule.tripletex.importer import setup_ipython
+import qshot.apps.schedule.tripletex.importer as trip
 
 class TruckerTexas(trip.TruckerTexas):
 	def _ignore_row(self, row):
@@ -175,7 +174,7 @@ def main(projectname, csv_path, entity_types=None, **kwargs):
 		assert row.timer == TRIPLEDATA[i]['total']
 		assert row._words_resolved == TRIPLEDATA[i]['words_resolved']
 		##else:
-		FUCKDIDDLE = {
+		ding_dang_dong = {
 	        'entities': [t.entity for t in row._task_entries],
 		    'hours': [t.hours for t in row._task_entries],
 		    'total': row.timer,
@@ -183,12 +182,18 @@ def main(projectname, csv_path, entity_types=None, **kwargs):
 		    'comment': "'%s'" % row.kommentar
 		}
 		if row._words_unresolved:
-			FUCKDIDDLE['words_unresolved'] = row._words_unresolved
-		for k in sorted(FUCKDIDDLE.keys()):
-			print "\t  '%s': %s," % (k, FUCKDIDDLE[k])
+			ding_dang_dong['words_unresolved'] = row._words_unresolved
+		for k in sorted(ding_dang_dong.keys()):
+			print "\t  '%s': %s," % (k, ding_dang_dong[k])
 		print '\t},{'
 
 	return reader
+
+import unittest
+class TripleTest(unittest.TestCase):
+	def test_tripletex(self):
+		testfile = Path(__file__).parent / 'tripletex_test_Sabeltann.csv'
+		reader = main('sabeltann', testfile)
 
 if __name__=='__main__':
 	testfile = Path(__file__).parent / 'tripletex_test_Sabeltann.csv'

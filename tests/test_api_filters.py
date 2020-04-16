@@ -80,7 +80,7 @@ class Test_api_filters(unittest.TestCase):
 			assert 'AND `Shot`.code = \'abc\' AND `Shot`.project_id = %i' % prj.id \
 			       in q._queryset.format_query()
 
-	def test_empty_value(self):
+	def __test_empty_value(self):
 		def both(querystr):
 			return (fnmatch(querystr, '*projectname IS NULL*')
 				    and fnmatch(querystr, "*projectname = ''*"))
