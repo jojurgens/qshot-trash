@@ -3,6 +3,165 @@ qshot
 
 The pipeline that ate Tokyo
 
+55 - since 2020-02-03
+
+THUMBNAIL
+* Avoid annoying "Output file too small" print - had wrongness in it
+* Fix for thumbnail.create_filmstrip being both a function and a module
+
+PLAYBLAST
+* Run playblast Qshot update in separate process (dangerous!)
+* Playblast: Standalone qshot refresh works
+* Maya: Replace sql sessions before blasting and publishing shots
+
+* Publish shots: Even classier
+* Publish shots: Made report() a class
+* Publish shots: Improve reporting; synced with Maya
+* Maya Publish shots: Html reports
+* MAYA BOOTSTRAP:  Use relative imports in qshot/__init__.py
+* MAYA BOOTSTRAP:  PACKAGE_ROOT needed for backwards compatibility - qscripts, for example
+* MAYA BOOTSTRAP: Don't die if importing Rollbar fails (missing requests module etc)
+* MAYA publish shots: Improve creating seqs and scenes - mega unit testing
+* Mertge new publish_shots from Maya branch
+
+
+## QLOAD
+
+* Total refactor of most gui stuff - uses SgGroupedView and XTreeWidget instead of QGrid due to PySide2 crashing
+* Uses new QTemplates functionality for getting default paths
+* Added Recent Files, Favorites, References
+* Batch register projectfiles
+* openFile() - Create NEW file before opening a new one
+* PySide2 signals sorting problem in Maya
+
+### Lots more Qload fixes...
+* QLoad 3.0-alpha4b - Save recent_files, favorites to json files
+* QLoad standalone app hack, to register all existing files
+* Sabel snapshot fix
+* Make creating snapshot optional when registering files
+* Sort PublishEvents, newest first
+* QLoad Maya fixes
+* QSnap: Fixed integration with QPublish
+* ProjectPath: Updated, cleaned ap2_default_files2() - will be replaced by Qtemplates, but using in QLoad for now
+* Context.default_files() - deprecated stupid oldness; now using assetpath2. Will be replaced with QTemplates
+* Launch Maya files properly using studio.env
+* Maya: Separate scene.py & scene_operations.py
+* Maya: Change deprecated flag - file -q -amf > file -q -modified
+* Filter by multiple steps
+* Fixed Spyder form
+* Use proper StepCombo in toolbar
+* Clean setting enabled actions; show separate ref ma & mb actions in toolbar
+* window.setProject()
+* Clean/fix PublishEvents contextMenu
+* Use qload.requests.execute_query() - don't use api directly
+* Removed api 2/3 query debug
+* Extracted ProjectFile page/fileList and GroupedView to separate widget
+* QLOad: Just use file -o, not performFileAction
+* QLoad GroupedView - context menu, signals, delegate tweaks - most stuff works
+* QLoad/Maya: Use PyMel less
+
+
+* RELEASE 3.0-beta54j, 3.0-beta55-dev11, 3.5_alpha16 - 1.0-beta10
+* Set max session age to half hour
+* UsdView hacking - kind'a works with PyQt4
+* SQL: Auto replace db sessions agressively
+
+* Fix odict.pprint()
+* ProjectCache.clear()
+* Project.properties; use properties to decide contents of ProjectMenu
+* write_qshot_projects.py
+* 3.0-beta55-dev6 (deploy 1.0-beta6g)
+
+* PySide2 QtWebKit bugfix
+* Different versions of PySide2 have different names for the web modules, just to make everyone's life even MORE miserable than it already is.
+* CheckBoxCombo - blockSignals option when adding items
+* QGrid: Cleanup column header tooltips
+* Shotgun grouped_view works more or less
+* Ceanup ProjexUi qt imports
+
+* Apply _preference_defaults from app and/or Preferences class
+* 3.0-beta55-dev4
+* Mega Preferences cleanup - separate class for QLoad prefs; refactory party
+* Qshot deploy 1.0-beta6c/Qshot 3.0-beta55-dev3
+* Clean, log, fix
+* Maya fixes
+* 3.0-beta55-dev4
+* Maya: Fixed some William bugs on plublish shots, playblast
+* Maya: Added old crap gui script from Qscripts
+* 3.0-beta55-dev3
+* Qgrid grouped view: Multi selection
+* Setup dialog/srt test for Benjamin w gui support
+* Setup dialog/srt test for Benjamin w gui support
+* Dialogue column
+* Make gui work with SqLite unittests
+* QGrid: Model.parent() - return empty QModelIndex() when parentItem is None
+* scan_movies.py - `others` arguments to scan movies on other projects than default
+* qputers: More user friendly primary_owner_name - use location, etc
+* Cleanup qshot.loggers - repeat the same code in order to avoid the calls to  `self.isEnabledFor()` and  self.getEffectiveLevel() that the default logging methods make. This is to avoid extra method calls, as this can can make a certain amount of diference speed-wise when emitting thousands of log statements.
+* Stress test changing Project.code - had to do it on kardemommeBY
+* User friendly error messages if find_one() matches zero or multiple
+* Deprecated Bug Report/Create Git Issue
+* Cleaning: Deleted outdated Note reply mail
+* Moved LogView
+* LogView PySide2 fixes; upgrade PyQode version; patch pyqode.qt
+* Cleanup -style, SCHEME, GUI_STYLE, stupid_gui_config.py
+* LogView: Rename widgets, some cleaning; separate demo.py
+
+
+54 
+* 3.0-beta54n
+* Tripletex: Fixed Days Adjust/Days Remaining bug
+* Unittests
+* Tripletex: Takin' out the trash
+* 3.0-beta54m2
+* Search Versions: Toggle step checkboxes
+* Smarter qpath1/qpath2 selecting - make qpath2 default for dev
+* Project icons fixes
+* 3.0-beta54m
+* Refactor shot sidebar asset filtering
+* Simplified version of AssetCache
+* Remove scratches
+* Logging
+* Clear thumbnail command
+* 3.0-beta54k
+* Change imagemagick/montage gemoetry argument - trying to get thumbnails to work correctly in Maya 2020
+* Maya 2020/PySide2 - errors with signal/slot ordering (works in 2018/2019)
+* Maya 2020/PySide2 bug: QApplication.mouseButtons() method has been removed
+* Filmstrip debug/reporting. Suddenly got "Access is denied errors" when calling imagemagick/montage from Maya or Qube - but NOT from Python standalone. This is with code that hasn't changed since 2016! Changing to `shell=False` fixes the access error, but then the filmstrip is cropped wrong! # Changing to shell=False fixed it
+* Make adding traceback to RollBar messages optional
+* RELEASE 3.0-beta54j
+* Nuke crashfix - use new studio version when launching Nuke (studio-qshotdeploy)
+* Fixed sys.path.pop(0) stupidity
+* 3.0-beta54h
+* pop passPage argument when not supported
+* Fixed first item being popped from sys.path
+* 3.0-beta54g3 / Qshot deploy 1.0-beta6h - Kardemomme steps
+* 3.0-beta54g - CSV dump of assets/shots on Kardemomme
+* Store scene_id when retiring shots
+* RELEASE 3.0-beta54f (deploy 1.0-beta6d)
+* RELEASE 3.0-beta54f (deploy 1.0-beta6d)
+* Gui: Enable shotcount, asset/shot tabs on kardemomme
+* Gui: Vary sleep between version checks
+* Kardemomme shotform
+* PySide2 copile ui
+* Qshot deploy 1.0-beta6c
+
+
+
+53 - feb march 2020
+* 3.0-beta53m2 - ShotForm bugfix
+* RELEASE 3.0-beta53m
+* EDITORIAL: Updated animatic importer for new feature folder structure (Kardemomme)
+* EDITORIAL: Simplified args in Jupyter script
+* EDITORIAL: Just one version of import_editorial.ipynb, with version history
+* Set default qshot loglevel, env var for propagating log (needed by QScripts)
+* Only add studio to sys.path if it isn't set alreay
+* 3.0-beta53k
+* Hide some silly debug stuff from gui
+* Bulk crate tasks script
+
+
+
 3.0 beta 53
 =====================
 
