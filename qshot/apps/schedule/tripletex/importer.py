@@ -213,11 +213,6 @@ class TruckerTexas(object):
 
 	def read(self):
 		self._rows = self._read_csv()
-		##for trow in self._rows:
-		##	if trow['aktivitet navn'] not in ('PRODUSENT','PRE-PROD: STORYBOARD/ANIMATIC',
-		##	                                  'PRE-PROD: PROSJEKTLEDER/LINE PRODUCER','ASSET SUPERVISOR','PRODUSENT'):
-		##		data = dict((k, trow[k]) for k in ('aktivitet nummer','ansattnummer','dato','aktivitet navn','ansatt','kommentar','timer'))
-		##		print data,','
 
 		# Get database records for all users with employee_id set
 		self._users = _get_users()
@@ -324,10 +319,6 @@ class TruckerTexas(object):
 			       "' QSHOT:IGNORE' to the comment in Tripletex - or edit\n"
 			       r"S:\Schedule\qshot\tripletex_ignore.py")
 
-		##if qshot.DEV:
-		##	_print_table('reader', TIMING)
-		##	_print_table('triplerow', tripletex_import_tripleRowCleanup.TIMING)
-
 	def _read_csv(self):
 		"""Extract each row in the csv to a dict"""
 		with open(self._csv_path, 'rt') as f:
@@ -421,7 +412,6 @@ class TruckerTexas(object):
 			del(task_id, tasksum_data, task_summary)
 		return summaries
 
-
 	def print_logentries(self):
 		for entry in self.logentries_resolved:
 			entry.print_()
@@ -430,13 +420,11 @@ class TruckerTexas(object):
 		LOG.notice( 'UNRESOLVED: %i' % len(self.logentries_unresolved))
 		LOG.notice( 'IGNORED:    %i' % len(self.logentries_no_step))
 
-
 	def get_task(self, code):
 		if self._critical_errors():
 			return
 		tasks = dict((x.code, x) for x in self.tasks)
 		return tasks[code]
-
 
 	def print_tasks(self):
 		tasks_all = dict((x['id'],x) for x in self._tasks_by_name.values())
@@ -445,10 +433,8 @@ class TruckerTexas(object):
 			LOG.notice( task['code'], '-', round(data['summary']['total_task_hours'],0), 'h')
 			LOG.notice( '\t' + '\n\t'.join(data['summary']['text']))
 
-
 	def _repr_html_(self):
 		return tx_repr.repr_tripletext_reader(self)
-
 
 	def rows(self, order_by='date_newest',
 	         step=None, user=None, entity='', link_type='', unresolved=False,
@@ -512,12 +498,7 @@ class TruckerTexas(object):
 			if x._warnings:
 				warns.extend(x._warnings)
 		if warns:
-##			print '*'*100
-##			print '\nWARNINGS:'
-##			print '\n'.join(warns)
-##			print '*'*100
 			warnings.warn('None-critical errors - some tasks may not be imported correctly. Please see the script output for details')
-
 
 	def _critical_errors(self):
 		if any([x._critical_errors for x in self._task_timelogs]):
@@ -581,14 +562,14 @@ def _get_tasks_from_db(entity_types, projectname, filters=''):
 	return tasks_by_name, steps, task_linked_entities
 
 
-def _get_users():#"""Get database records for all users with employee_id set"""
+def _get_users():
+	"""Get database records for all users with employee_id set"""
 	users = api.execute_query(("SELECT id,code,shortname,employee_id FROM User"
 	                           " WHERE employee_id IS NOT NULL"
 	                           " AND retired=0"
 	                           " ORDER BY code"))
 	users = dict((x['employee_id'], x) for x in users)
 	return users
-
 
 def _get_shots(projectname):
 	shotdata = api.execute_query(("SELECT code,sequence_id,sec_per_day,cut_duration"
@@ -600,7 +581,6 @@ def _get_shots(projectname):
 	for x in shotdata:
 		shots[x['sequence_id']].append(x)
 	return shots
-
 
 class TripleRow(sdict):
 	"""
@@ -664,14 +644,6 @@ class TripleRow(sdict):
 	is done by ``TripleRow``.
 	"""
 
-	##class EntityHourEntry(object):
-	##	def __init__(self, entity, hours, word):
-	##		self.entity = entity
-	##		self.hours = hours
-	##		self.word = word
-	##	def __repr__(self):
-	##		return '<EntityHourEntry %s/%s/%s>' % entity, hours, word
-
 	def __init__(self, import_steps, tasks_all, entitynames_lower, users, data, row_number):
 		tm_total = time.time()
 
@@ -695,8 +667,6 @@ class TripleRow(sdict):
 		tm = _timing('c', tm)
 		self._tasks_all_lower = tasks_all # dict((k.lower(), v) for k,v in tasks_all.items()) OH GOD NO!
 		tm = _timing('d', tm)
-
-		##self._resolved_hours = None
 
 		# cast data to float or int where applicable
 		tm = time.time()
@@ -724,7 +694,6 @@ class TripleRow(sdict):
 		self._set_hours()
 		_timing('_set_hours', tm)
 		_timing('init', tm_total)
-		self
 
 	def __repr__(self):
 		x = self
@@ -748,23 +717,6 @@ class TripleRow(sdict):
 		  For example 'seq1,seq2' - or 'seq1:1, seq2:3' - and so on
 		* Hook up tasks
 		"""
-
-		# Double check goddamn Michelle tasks
-		##if 'q005' in comment:
-		##	if 'q005_003.0' in comment:
-		##		print("HGHGKGKJGK&PT(TO&O*TO")
-		##	comment = comment.replace('q005.0_s002.0, q005_003.0', 'q005.0')
-		##	print '\n',self[NAME], self[USER].split(' ')[0], comment, self[HOURS]
-        ##
-        ##
-		##"""
-		##SEQ: ANIM Yaprak   q005.0                          2.5     2.5
-		##SEQ: ANIM Michelle q009.0_s016.0, q005.0_s002.0    7.5     3.75
-		##SEQ: ANIM Michelle q005.0_s002.0, q005_003.0       7.5     7.5
-		##SEQ: ANIM Michelle q009.0, q005.0,  q005.0         7.5     3.75
-		##SEQ: ANIM Michelle q005.0                          7.5     3.75
-		##"""
-
 		if '#' in comment:
 			# Secret commenting functionality - we only use this for unit testing for now
 			secret_comment = comment.split('#')[-1].strip()
@@ -895,33 +847,16 @@ class TripleRow(sdict):
 				self._warnings.append(wrn)
 
 			else:
-
 				self._tasks.append({'entity': entity,
 					                'hours': hours,
 					                'step': self._row_step,
 					                'date': self.data[DATE]})
 				if task_code in all_tasks.keys():
 					self._tasks[-1].update(all_tasks[task_code])
-				##print self.kommentar, '-', entity, '/', hours, '-', self['aktivitet navn'], self._row_step
-
-##		if self._resolved_hours and self[HOURS] != self._resolved_hours:
-##			print '-'*80
-##			print 'WARNING'
-##			print (u"    Failed to resolve all hour entries in line %s." % self._row_number)
-##			print self[HOURS] , self._resolved_hours
-##			print '   ',self[NAME], '-', self[USER], '-', self[DATE]
-##			print "    User comment: '%s'" % self[COMMENT].strip()
-##			self._warnings.append("Failed to resolve all hour entries in line %s." % self._row_number)
-##			print '-'*80
-		self
 
 	def _highlight_comment_words(self):
 		# Hack to highlight unresolved words in Ipython table
 		# I'm so sorry for this being ugly
-		"""
-		crate_kjapp_model:added lanterns bunting_model:scale fix gaffeltruck1_model:publish fix planks_model:publish fix bolt_and_nut_model:scale fix barnehagetante_model:uv fix
-		crate_kjapp_model:added lanterns, bunting_model:scale fix, gaffeltruck1_model:publish fix, planks_model:publish fix, bolt_and_nut_model:scale fix, barnehagetante_model:uv fix,
-		"""
 		fy_faen = self[COMMENT].strip().replace(',',', ').replace('   ',' ').replace('  ',' ').split(' ')
 		for x in self._words_unresolved:
 			for i, w in enumerate(fy_faen):
@@ -930,7 +865,6 @@ class TripleRow(sdict):
 		self._wordstring = self[COMMENT] + '<br>' + ' '.join(fy_faen)
 		self._wordstring = ' '.join(fy_faen)
 		return self._wordstring
-
 
 	def _set_row_step_etype(self, steps):
 		"""Extract step and entity type from row - eg 'ASSET: 02 Model'"""
@@ -961,7 +895,6 @@ class TripleRow(sdict):
 		if self._entity_type=='Seq':
 			self._entity_type = 'Sequence'
 
-
 	def _set_hours(self):
 		"""
 		Handle entries without hours entered in comment, including where OTHER
@@ -980,7 +913,6 @@ class TripleRow(sdict):
 		for entry in entries_wo_hours:
 			entry['hours'] = remaining_hours
 
-
 	def _set_user(self, users):
 		"""
 		Match employee_id in CSV to corresponding Qshot user.
@@ -997,7 +929,6 @@ class TripleRow(sdict):
 			message = ('Could not find matching user for %semployee id %s.') % (username, self.ansattnummer)
 			self._critical_errors.append(message)
 
-
 	def _cast_to_int_or_float(self, data):
 		data_updates = {}
 		for k,v in data.items():
@@ -1006,9 +937,6 @@ class TripleRow(sdict):
 				continue
 			elif k==COMMENT:
 				continue
-
-			##if k==HOURS:
-			##	data_updates[HOURS] = float(data[HOURS].replace(',','.')) # hour entry for whole record
 
 			if v and all([x.isdigit() for x in v]):
 				data_updates[k] = int(v)
@@ -1133,11 +1061,9 @@ class TaskSummary(sdict):
 		self.summary = sorted(self.summary, key=lambda x: x['start'])
 
 		for i, day in enumerate(self.days):
-##			day = self.days[i] = day.copy()
 			for k, v in day.items():
 				if k.startswith('_'):
 					del(day[k])
-##		self.data = dict((k,v) for k,v in self.__dict__.items())
 
 	def __repr__(self):
 		# eg <_TaskData(herring_model:62262) Henrik, Ola.Haldor - 4 days/5.86 hours at 0x779C870>
@@ -1156,12 +1082,9 @@ class TaskSummaryList(UserList):
 		           'Current<br>Worked', 'Update<br>Worked', 'Current<br>Remaining', 'Change']
 		rows = []
 		for task in self:
-##			current_worked_days = task['current_values']['worked']
 			total_task_hours    = task['total_task_hours']
 			total_task_days     = round(total_task_hours / HOURS_DAY, ROUND)
 			change              = task['current_values']['worked'] != total_task_days
-##			change = round(current_worked_days * HOURS_DAY, ROUND) != round(total_task_hours, ROUND)
-##			change = round(current_worked_days * HOURS_DAY, ROUND) != round(total_task_hours, ROUND)
 			rows.append([task['code'],
 			             task['id'],
 			             ', '.join(task.users.keys()),
@@ -1269,18 +1192,8 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 	if not options['commit'] and not options['preview']:
 		warnings.warn('commit is False, so no changes will be applied')
 
-	#---------------------------------------------------------------------------
-
-	#UPDATES = {}
 	BATCH_UPDATES = {}
 	ADD_BATCH_ENTRY = _add_batch_entry
-	#updates_text = []
-	##def _stupidprnt(x):
-	##	LOG.notice( x)
-##	assert isinstance(steps, (list,tuple)), TypeError('steps should be list')
-
-	#---------------------------------------------------------------------------
-
 	task_ids = [x['id'] for x in task_summaries]
 
 	# `task_summaries` is dict of `TaskSummary` entries, keyed by dbtask id
@@ -1309,7 +1222,6 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 
 	#---------------------------------------------------------------------------
 
-
 	for i, dbtask in enumerate(db_tasks):
 		#LOG.nag2('Update %s' % dbtask)
 		# `tasksummary` is a `TaskSummary` instance, which contains
@@ -1325,14 +1237,6 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 			worked = round(tasksummary['total_task_hours'] / HOURS_DAY, ROUND)
 			if worked != dbtask.worked:
 				ADD_BATCH_ENTRY(dbtask, 'worked', worked, BATCH_UPDATES)
-##				dbtask.worked = worked # shouldnt set this on task now
-##			# On tasks that have no worked days, we should still have bid_days
-##			# (initial/default number of days alotted to task).
-##			# But if bid_days haven't been set, there's nothing more to do
-##			# TODO: Not entirely sure about this
-##			if not dbtask.bid_days or not dbtask.worked:
-##				dbtask # breakpoint 2016-06-01
-##				continue
 
 			# BID DAYS ---------------------------------------------------------
 			if dbtask.link_type == 'Asset':
@@ -1357,18 +1261,7 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 				# Use default for layout; Shot.sec_per_day OR default for anim
 				if dbtask.step=='layout':
 					# 2019-06-11 change: This is done by update_bid_days
-					"""
-					sec_per_day = projectconfig.sec_per_day(projectname, 'layout')
-					bid_days = seq.cut_duration / fps / sec_per_day
-					if (not dbtask.bid_days \
-						or round(dbtask.bid_days, ROUND) != round(bid_days, ROUND))\
-						and not (dbtask.bid_days==0 and bid_days==0):
-						LOG.nag('Auto change bid_days on %s from %s to %s - %s/%s/%s (length/fps/sec_per_day)'
-							      % (dbtask.code, dbtask.bid_days, bid_days, seq.cut_duration, fps, sec_per_day))
-					else:
-						LOG.nag2('Dont change bid days (%s) on %s' % (bid_days, dbtask.code))
-					"""
-
+					pass
 				elif dbtask.step=='anim':
 					seq_shots = shots.get(seq.id)
 					if seq_shots:
@@ -1423,7 +1316,6 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 				# of days exceed the bid days, it means the task is overdue and
 				# it will be marked as such in the gui
 				remaining = round((bid_days + days_adjust - worked), ROUND)
-				# ((dbtask.bid_days,bid_days), (dbtask.days_adjust,days_adjust), (dbtask.worked,worked))
 
 				if remaining != round(dbtask.remaining or 0, ROUND):
 					LOG.nag('Change remaining on %s from %s to %s'
@@ -1452,42 +1344,7 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 			else:
 				ADD_BATCH_ENTRY(dbtask, '_metadata', str(metadata), BATCH_UPDATES)
 			del(tasksummary, metadata)
-
-
-##			bid_days    = dbtask.bid_days or 0
-##			days_adjust = dbtask.days_adjust or 0
-##			# No Tripletex data exists, so just copy Task.bid_days value to
-##			# Task.remaining, since appearently no work has been done.
-##			# Do not do this if the task is final/omit - usually this happens with
-##			# tasks that were finished before we started logging hours on each
-##			# seq/step in Tripletex
-##			# breakpoint 2016-11-23
-##			if round(dbtask.remaining or 0, ROUND) != bid_days \
-##			   and dbtask.status not in ('fin','omt'):
-##				step_changes.append('Copy bid_days to remaining (%s)' % (bid_days + days_adjust))
-##				UPDATES.append({'entity_type': 'Task',
-##				                'id': dbtask.id,
-##				                'remaining': bid_days + days_adjust}) # deprecate
-##
-##			if step_changes:
-##				task_code = dbtask.code[:6]+'_'+dbtask.step
-##				if task_code != dbtask.code: # breakpoint 2016-06-01
-##					print 'Wrong task name: %s - should be %s' % (dbtask.code,task_code)
-##				changes[task_code] = step_changes
-##		# end loop
 		del(i)
-
-	# Strip all update entries that don't contain any actual updates
-	#UPDATES = [x for x in UPDATES.values() if len(x)>3] # deprecate
-##	UPDATES2 = [] # not in use
-##	for batch_entry in BATCH_UPDATES.values():
-##		changes = dict((k,v) for k,v in batch_entry.items()
-##		                   if not k.startswith('__')
-##		                   and k not in ('_metadata','id','entity_type'))
-##		if changes:
-##			changes['code'] = batch_entry['__entity_code']
-##			UPDATES2.append(changes)
-##		del(batch_entry, changes)
 
 	if not options['preview']:
 		if not BATCH_UPDATES:
@@ -1540,8 +1397,6 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 					                          'changes': updates_text})
 				activity.add_to_session()
 
-
-	##		result = db.batch_update2(UPDATES)
 			LOG.notice( '\n' + '-'*80)
 			LOG.notice( 'Updating database...\n')
 			for key, entry in BATCH_UPDATES.items():
@@ -1550,10 +1405,7 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 						setattr(entry['__record'], k, v)
 						if entry['entity_type'] == 'Task' and k!='_metadata':
 							LOG.nag2('UPDATE Task SET `%s` = "%s" WHERE id=%s;' % (k, v, entry['id']))
-
 			m.Task.commit()
-		else:
-			result = None
 
 	return tx_repr.UpdatePreview(BATCH_UPDATES.values())
 
@@ -1637,9 +1489,6 @@ def copy_seq_to_shot(projectname, commit=True):
 	          % (len(shot_tasks), round(time.time()-tm, 3)))
 	_timing('copy_seq_to_shot - queries total', tm_queries)
 
-##	# todo:
-##	Shot.tasks > find_matching_task('Sequence')
-##	Seq.tasks > find_matching_task('Shot')
 	def compare_float(a, b, rounding=ROUND):
 		if a is None or b is None or round(a, rounding) != round(b, rounding):
 			return True
@@ -1667,17 +1516,6 @@ def copy_seq_to_shot(projectname, commit=True):
 				UPDATES.append(shotchange)
 		_timing('copy_seq_to_shot>tasks', tm)
 
-####		         or shottask['bid_days'] != seqtasks[0].bid_days\
-######		         or shottask['days_adjust'] != seqtasks[0].days_adjust\
-####		         or shottask['worked'] != seqtasks[0].worked\
-####		         or shottask['remaining'] != seqtasks[0].remaining):
-##			UPDATES.append({'entity_type': 'Task',
-##			                'id':        shottask.id,
-##			                'bid_days':  seqtasks[0].bid_days,
-####			                'days_adjust':  seqtasks[0].days_adjust,
-##			                '_metadata':  seqtasks[0]._metadata,
-##			                'worked':    seqtasks[0].worked,
-##			                'remaining': seqtasks[0].remaining})
 	if not UPDATES:
 		LOG.debug('No changes to shot tasks')
 	elif commit and UPDATES:
@@ -1706,7 +1544,6 @@ def update_bid_days(projectname, commit=True):
 	      % (len(seqs), len(shot_ids), round(time.time()-tm, 3)))
 	set_seq_length(projectname, seqs)
 
-	#shottasks = m.Task.find(m.Task.projectname==projectname, m.Task.shot_id!=None, precommit=qshot._NOCOMMIT)
 	changes = []
 	layout_sec_per_day = projectconfig.sec_per_day(projectname, 'layout')
 	for i, seq in enumerate(seqs):
@@ -1775,8 +1612,6 @@ def update_bid_days(projectname, commit=True):
 	PRINT('\nFinished update_bid_days in %s sec' % round(time.time()-tm, 3))
 	LOG.debug('Finished update_bid_days in %s sec' % round(time.time()-tm, 3))
 
-
-
 def _set_default_remaining_days():
 	tasks = m.Task.find(m.Task.projectname==projectname,
 	                    m.Task.remaining==None,
@@ -1785,7 +1620,6 @@ def _set_default_remaining_days():
 		LOG.notice('Set remaining: %s %s' % (t, t.bid_days))
 		t.remaining = t.bid_days
 	#m.Task.commit()
-
 
 def hackfix_days_adjust(seqtask):
 	seq_shots = api.execute_query('SELECT id FROM Shot WHERE sequence_id=%i AND retired=0' % seqtask.sequence_id)
@@ -1841,7 +1675,6 @@ def _timing(key, tm):
 	TIMING[key][1] += tm2 - tm
 	return tm2
 
-
 RAW_INPUT = True
 def main(projectname, csv_path, entity_types=None, **kwargs):
 	kwargs = {}
@@ -1886,11 +1719,3 @@ if __name__=='__main__':
 			print 'I said I was sorry, okay?'
 			time.sleep(2)
 			sys.exit(0)
-
-
-##reader.tasks = [t.id for t in reader.tasks]
-##reader._tasks_by_name = sorted([t['id'] for t in reader._tasks_by_name.values()])
-##reader._task_timelogs = sorted([t.id for t in reader._task_timelogs])
-##from qshot import Path
-##Path(r'c:\qvisten_pipeline\qshot-dev\qshot\apps\schedule\tripletex\importer.new.py')\
-##    .write(pprint.pformat(reader.__dict__))

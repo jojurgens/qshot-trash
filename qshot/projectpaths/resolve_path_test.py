@@ -168,6 +168,27 @@ def test_resolve2_shotname():
 	assert r2.shot(r'\\server\feature\sabeltann\footage\q001.0//shots/q001.0_s001.0') == 'q001.0_s001.0'
 	assert r2._resolve_shot(r'\\server\feature\sabeltann\footage\q001.0//shots/q001.0_s001.0') == 'q001.0_s001.0'
 
+import unittest
+class ResolvePathTest(unittest.TestCase):
+	def test_project_r1(self)                  : test_project(r1)
+	def test_asset_r1(self)                    : test_asset(r1)
+	def test_footage_r1(self)                  : test_footage(r1)
+	def test_sequence_r1(self)                 : test_sequence(r1)
+	def test_shot_r1(self)                     : test_shot(r1)
+	def test_is_what_r1(self)                  : test_is_what(r1)
+	def test_project_r2(self)                  : test_project(r2)
+	def test_asset_r2(self)                    : test_asset(r2)
+	def test_footage_r2(self)                  : test_footage(r2)
+	def test_sequence_r2(self)                 : test_sequence(r2)
+	def test_shot_r2(self)                     : test_shot(r2)
+	def test_is_what_r2(self)                  : test_is_what(r2)
+	def test_resolve2_projectname(self)        : test_resolve2_projectname()
+	def test_resolve2_assetname(self)          : test_resolve2_assetname()
+	def test_resolve2_asset_step(self)         : test_resolve2_asset_step()
+	def test_resolve2_split_sequence_root(self): test_resolve2_split_sequence_root()
+	def test_resolve2_split_sequence(self)     : test_resolve2_split_sequence()
+	def test_resolve2_shotname(self)	       : test_resolve2_shotname()
+
 if __name__=='__main__':
 	test_project(r1)
 	test_asset(r1)

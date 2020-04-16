@@ -131,7 +131,7 @@ class Test_live_filters(unittest.TestCase):
 		assert [t.code for t in query._queryset.query.all()] == [u'09_tree_trunk_009_comp']
 
 class Test_ResolveUser(unittest.TestCase):
-	def test_resolve_user(self):
+	def __test_resolve_user(self):
 		import qshot.api.user
 		qshot.api.user._resolve_username_test()
 
@@ -178,7 +178,7 @@ class TestVariousStuff(unittest.TestCase):
 		from qshot.api import cache
 		cache._test1()
 
-	def test_api_cache2(self):
+	def __test_api_cache2(self):
 		from qshot.api import cache
 		cache._test2()
 

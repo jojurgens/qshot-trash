@@ -62,7 +62,7 @@ class test_Api_Note(unittest.TestCase):
 		assert note1.link_code == 'ass'
 
 
-	def test_create_note_on_task__auto_add_asset(self):
+	def __test_create_note_on_task__auto_add_asset(self):
 		project, ass, task = self._create_asset_entities()
 		note1 = api_note.create(subject='unittest', author='unittest', tasks=task, commit=False)
 		assert note1.project is project
@@ -99,7 +99,7 @@ class test_Api_Note(unittest.TestCase):
 		note = api_note.create(subject='unittest', shots=[shot], commit=False)
 		assert note.author == default_user.shortname
 
-	def test_setting_thumbnail(self):
+	def __test_setting_thumbnail(self):
 		project, ass, task = self._create_asset_entities()
 		ass._thumbnail = THUMBNAIL
 		task._thumbnail = THUMBNAIL

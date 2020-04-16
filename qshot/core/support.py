@@ -16,7 +16,7 @@ import qshot.constants as c
 
 _DIE_ON_ALL        = qshot.USERNAME == 'jo'
 _DIE_DONT_SWALLOW  = qshot.USERNAME == 'jo'
-_DIE_ON_RAISE_HELL = qshot.USERNAME == 'jo'
+_DIE_ON_RAISE_HELL = qshot.USERNAME == 'jo' and not os.getenv('RUNNING_UNITTEST')
 
 class Environment(object):
 	_original_env = os.environ.data.copy()

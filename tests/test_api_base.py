@@ -37,13 +37,13 @@ class test_Api_Resolve(unittest.TestCase):
 	def test_resolve_user(self):
 		usr = m.User(firstname='Jo', lastname='Jurgens',
 		             name='Jo Jurgens', shortname='Jo',
-		             aliases='jo@qvisten.no')
+					 aliases = 'MrBonanza')
 		usr.add_to_session()
 
 		# note: Stupid SqLite is case sensitive, unlike MySql
 		usr1 = base.resolve_one('User', 'Jo')
 		usr2 = base.resolve_one('User', 'Jo Jurgens')
-		usr3 = base.resolve_one('User', 'jo@qvisten.no')
+		usr3 = base.resolve_one('User', 'MrBonanza')
 		assert usr1 is usr2 is usr3
 
 

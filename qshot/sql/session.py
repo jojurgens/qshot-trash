@@ -90,7 +90,10 @@ def init(database  = _dbconfig.database,
 	try:
 		if qshot.sql._SESSION_TIMES_CONNECTED < 3:
 			tm = time.time()
-		session._CONNECTION_ID = session.execute('SELECT CONNECTION_ID()').fetchall()[0][0]
+		if os.getenv('QSHOT_SQLITE'):
+			session._CONNECTION_ID = 1234567890
+		else:
+			session._CONNECTION_ID = session.execute('SELECT CONNECTION_ID()').fetchall()[0][0]
 		session._OPENED = dt.datetime.now()
 
 		if qshot.sql._SESSION_TIMES_CONNECTED < 3:

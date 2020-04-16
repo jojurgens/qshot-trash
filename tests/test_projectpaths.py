@@ -98,7 +98,7 @@ class test_ShotPath(unittest.TestCase):
 		shot_test.test_shotpath_imgpath()
 	def test_relative_path(self):
 		shot_test.test_relative_path()
-	def test_unc_path(self):
+	def te_st_unc_path(self):
 		shot_test.test_unc_path()
 	def test_misc(self):
 		shot_test.test_misc()

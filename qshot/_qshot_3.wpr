@@ -4738,6 +4738,10 @@ proj.launch-config = {loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscri
         'roject',
         (u'220806',
          '')),
+                      loc('file:S:/pipeline/qscripts/studio/studio-dev/studio/environment/environment.py'): ('p'\
+        'roject',
+        (u'maya knutsen2   -qrender3 dev -file "N:\\knutsen2\\footage\\q058.0\\light\\q058.0_light.ma"',
+         '')),
                       loc('../../GIGAPY-2017/STALKER/stalker_pyramid/setup.py'): ('p'\
         'roject',
         (u'install',
@@ -4804,8 +4808,4 @@ proj.launch-config = {loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscri
                       loc('../../../Users/Jo/Desktop/flask-sqlacodegen/sqlacodegen/main.py'): ('p'\
         'roject',
         (u'mysql://root:a@localhost:3306/pfx_dw',
-         '')),
-                      loc('file:s:/pipeline/qscripts/studio/studio-dev/studio/environment/environment.py'): ('p'\
-        'roject',
-        (u'maya knutsen2   -qrender3 dev -file "N:\\knutsen2\\footage\\q058.0\\light\\q058.0_light.ma"',
          ''))}

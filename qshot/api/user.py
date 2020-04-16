@@ -181,29 +181,28 @@ def _resolve_username_test():
 	names = ('eilef',
 	         'svein', 'svein.otto', 'Svein.Otto', 'Vesteng',
 	         'marcos', 'marcos valin',
-	         'martin', 'martina', 'kristian', 'kristian.k', 'karijord', 'henrik',
+	         'martin', 'martina', 'kristian', 'kristian.k', 'henrik',
 	         'simon', 'simon.d', 'Simon Dahle Nyhus', 'Simon.Nyhus')
 	for name in names:
 		resolve_key, user = resolve_username(name, userlist)
 		result1.append(user)
 		debug[name] = (resolve_key, user)
 	assert [usr.name for usr in result1] == [u'Eilef Sandnaes',
-	                                         u'Vesteng',
-	                                         u'Vesteng',
-	                                         u'Vesteng',
-	                                         u'Vesteng',
-	                                         u'Marcos Valin',
-	                                         u'Marcos Valin',
-	                                         u'Martin Andersson',
-	                                         u'Martin Andersson',
-	                                         u'Kristian Arntzen Karijord',
-	                                         u'Kristian Arntzen Karijord',
-	                                         u'Kristian Arntzen Karijord',
-	                                         u'Henrik Linnes',
-	                                         u'Simon Dahle Nyhus',
-	                                         u'Simon Dahle Nyhus',
-	                                         u'Simon Dahle Nyhus',
-	                                         u'Simon Dahle Nyhus']
+											 u'Vesteng',
+											 u'Vesteng',
+											 u'Vesteng',
+											 u'Vesteng',
+											 u'Marcos Valin',
+											 u'Marcos Valin',
+											 u'Martin Andersson',
+											 u'Martin Andersson',
+											 u'Kristian Arntzen Karijord',
+											 u'Kristian Arntzen Karijord',
+											 u'Henrik Linnes',
+											 u'Simon Dahle Nyhus',
+											 u'Simon Dahle Nyhus',
+											 u'Simon Dahle Nyhus',
+											 u'Simon Dahle Nyhus']
 
 	from qshot.api._base import resolve_user
 	_RESOLVE_USERNAME_DEBUG = False
