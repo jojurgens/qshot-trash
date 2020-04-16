@@ -108,6 +108,8 @@ class ProjectConfig(object):
 		self.__class__.projects.setdefault(pname, {})
 		self.__class__.projects[pname][res['key']] = res['value']
 
+
+PROJECT_ICONS = qshot.Path(qshot.STORAGE, 'misc/project_icons').files('*png')
 def get_project_icon(projectname):
 	import qshot.icons2 as qicons
 	projectname = projectname.lower()
@@ -123,7 +125,7 @@ def get_project_icon(projectname):
 		return qicons.qvisten.sabeltann
 	elif 'knutsen' in projectname:
 		return qicons.qvisten.knutsen
-	elif 'solan' in projectname:
+	elif 'solan' in projectname or 'aukrust' in projectname:
 		return qicons.qvisten.ludvig
 	elif projectname == 'odd':
 		return qicons.qvisten.odd
@@ -141,10 +143,12 @@ def get_project_icon(projectname):
 		return qicons.qvisten.kutoppen
 	elif 'reven' in projectname:
 		return qicons.qvisten.reven
+	elif 'kardemommeby' in projectname:
+		return qicons.qvisten.kardemommeby
 	else:
-		iconpath =  qshot.Path(qshot.STORAGE, 'misc/project_icons/%s.png' % projectname)
-		if iconpath.exists():
-			return qicons.Icon(iconpath)
+		icon = [f for f in PROJECT_ICONS if f.stem in projectname]
+		if icon:
+			return qicons.Icon(icon[0])
 
 
 def create_default_project():
