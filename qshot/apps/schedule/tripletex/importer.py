@@ -97,6 +97,7 @@ STEP_NAMES = ('design', 'pre-prod: design') # Kill me, God
 MAP_NAME_TO_TYPE = {'char:':'Asset', 'prop:':'Asset', 'set:':'Asset'}
 
 DIGITS = list('0123456789,.')
+DONT_ADJUST_REMAINING_FOR_CHRISTS_SAKE = True
 
 print 'Running Tripletex Sync'
 print '-'*80
@@ -1305,24 +1306,29 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 				raise Exception('Unknown entity type')
 
 			# DAYS ADJUST-------------------------------------------------------
-			if dbtask.step in ('layout','anim'):
-				days_adjust = hackfix_days_adjust(dbtask)
-			else:
-				days_adjust = 0
+			# WHAT THE FLYING FUUUUUUUCCCKKKK
+			# This has been set to 0 since 2017-03?
+			# WHAT WHY OH GOD
+			# Dont set remaining at all - model does that FOR THE LOVE OF EVERYTHING THAT IS PINK
+			if not DONT_ADJUST_REMAINING_FOR_CHRISTS_SAKE:
+				if dbtask.step in ('layout','anim'):
+					days_adjust = hackfix_days_adjust(dbtask)
+				else:
+					days_adjust = 0
 
-			if bid_days and (days_adjust or worked):
-				# Calculate work remaining on task. This is done by taking the
-				# logged days and subtracting it from the bid days. If the number
-				# of days exceed the bid days, it means the task is overdue and
-				# it will be marked as such in the gui
-				remaining = round((bid_days + days_adjust - worked), ROUND)
+				if bid_days and (days_adjust or worked):
+					# Calculate work remaining on task. This is done by taking the
+					# logged days and subtracting it from the bid days. If the number
+					# of days exceed the bid days, it means the task is overdue and
+					# it will be marked as such in the gui
+					remaining = round((bid_days + days_adjust - worked), ROUND)
 
-				if remaining != round(dbtask.remaining or 0, ROUND):
-					LOG.nag('Change remaining on %s from %s to %s'
-							      % (dbtask.code, dbtask.remaining, remaining))
-					ADD_BATCH_ENTRY(dbtask, 'remaining', remaining, BATCH_UPDATES)
-				del(remaining)
-			del(days_adjust, worked)
+					if remaining != round(dbtask.remaining or 0, ROUND):
+						LOG.nag('Change remaining on %s from %s to %s'
+									  % (dbtask.code, dbtask.remaining, remaining))
+						ADD_BATCH_ENTRY(dbtask, 'remaining', remaining, BATCH_UPDATES)
+					del(remaining)
+				del(days_adjust, worked)
 
 			metadata = {'total_hours': tasksummary['total_task_hours'],
 			            'days': tasksummary['days'][:],
