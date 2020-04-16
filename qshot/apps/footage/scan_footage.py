@@ -185,6 +185,24 @@ class Window(QtGui.QDialog):
 			self.checkBoxes[step] = cb
 			cb.clicked.connect(self.valueChanged) # PySide OK
 
+		with qtw.HBoxLayout(parentLayout=lay2) as lay3:
+			qtw.Label('Select:', width=35)
+			combo = qtw.Combo(self)
+			combo.addItem('')
+			combo.addItem('None')
+			combo.addItem('All')
+
+			def _toggleCheckBoxes(idx):
+				if idx==0:
+					return
+				for step in self.steps:
+					cb = self.checkBoxes[step]
+					if cb.isEnabled():
+						cb.setChecked(idx==2)
+				combo.setCurrentIndex(0)
+			combo.currentIndexChanged.connect(_toggleCheckBoxes)
+
+
 	def getValues(self):
 		LOG.debug('')
 		steps = []
