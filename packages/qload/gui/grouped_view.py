@@ -79,9 +79,26 @@ class GroupedListView(tk_view.GroupedListView):
         self.setEditTriggers(QtGui.QAbstractItemView.NoEditTriggers)
         self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 
+        # Very annoying bug: Having both doubleClicked and customContextMenuRequested
+        # does not work in Maya 2020/PySide 5.12.5
+        ##self.doubleClicked.connect(self._onDoubleClicked)
+
         self.setContextMenuPolicy(Qt.CustomContextMenu)
         self.customContextMenuRequested.connect(self.contextMenu)
-        self.doubleClicked.connect(self._onDoubleClicked)
+
+    def mousePressEvent(self, event):
+        QtGui.QAbstractItemView.mouseDoubleClickEvent
+        return super(GroupedListView, self).mousePressEvent(event)
+
+    def mouseDoubleClickEvent(self, event):
+        #if event.button() == QtCore.Qt.LeftButton:
+        #    ix = self.indexAt(event.pos())
+        #    print(ix.data())
+        #QtGui.QListView.mouseDoubleClickEvent(self, event)
+        slection = self.slected()
+        if len(slection)==1:
+            self.itemDoubleClicked.emit(slection[0])
+        return super(GroupedListView, self).mouseDoubleClickEvent(event)
 
     def pageLoadFiles(self, entities):
         self._cache = {}
@@ -135,7 +152,7 @@ class GroupedListView(tk_view.GroupedListView):
             slected.append(self._entities[data['thingamaboob']])
         return slected
 
-    def _onDoubleClicked(self):
+    def _onDoubleClicked(self, index):
         slection = self.slected()
         if len(slection)==1:
             self.itemDoubleClicked.emit(slection[0])
