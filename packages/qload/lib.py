@@ -3,11 +3,14 @@ from __future__ import division, print_function as _print_function
 import sys
 import __main__
 import logging
+import qshot
 from qpath import Path
 from qload import constants as c
 
 if c.MAYA:
 	import maya.cmds as mc
+elif c.MAYAPY:
+	import pymel.core as pc
 
 LOG = logging.getLogger(__name__)
 
@@ -15,8 +18,11 @@ def is_loaded_in_hostapp(projectfile, caller=''):
 	"""Gui display helper - highlight entry if it's actually open in Maya"""
 	if caller!='gui_display':
 		LOG.nag('is_loaded_in_hostapp: %s' % projectfile['code'])
-	if 'maya' in sys.executable.lower():
+	if c.MAYA:
 		currentScene = Path(mc.file(q=True, sceneName=True))
+	elif c.MAYAPY:
+		currentScene = Path(pc.sceneName())
+
 	elif __main__.__dict__.get('CURRENT_FILE'):
 		# CURRENT_FILE is a hack used while debugging, to pretend that selected
 		# file is loaded in Maya

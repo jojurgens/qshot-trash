@@ -25,17 +25,14 @@ class BUGFIX:
 import qshot as _qshot
 MAYA, NUKE, RV, PYTHON, FAKE_MAYA = False, False, False, False, False
 _FAKE_MAYA = _qshot.DEV
-MAYA_VERSION = None
 
 if _qshot.EXECUTABLE == 'maya':
 	MAYA = True
-	import maya.mel
-	MAYA_VERSION = maya.mel.eval('getApplicationVersionAsFloat()')
 elif _qshot.EXECUTABLE == 'nuke':
 	NUKE = True
 elif _qshot.EXECUTABLE == 'rv':
 	RV = True
 else:
 	PYTHON = True
-	MAYA_VERSION = 2019
 MOCK_MAYA = PYTHON and 'dev' in __file__
+MAYAPY = _qshot.EXECUTABLE=='mayapy'

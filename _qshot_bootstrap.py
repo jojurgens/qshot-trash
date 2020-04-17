@@ -119,9 +119,12 @@ if '2.7' in sys.version:
 	else:
 		EXECUTABLE = 'python27-32'
 
-for _k in ('maya','hiero','nuke','rv'):
-	if _k in sys.executable.lower():
-		EXECUTABLE = _k
+if 'mayapy' in sys.executable.lower():
+	EXECUTABLE = 'mayapy'
+else:
+	for _k in ('maya','hiero','nuke','rv'):
+		if _k in sys.executable.lower():
+			EXECUTABLE = _k
 
 import socket as _socket
 HOSTNAME = _socket.gethostname().lower()
