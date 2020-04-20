@@ -26,14 +26,20 @@ def sync_qube():
 	hosts = qb.hostinfo()
 	hosts = dict((x['name'].lower(), x) for x in hosts)
 
+	def set_qube_attr(puter, attr, value):
+		old_value =  getattr(puter, attr)
+		if old_value != value:
+			print("%s.%s: %s > %s" % (puter.code, attr, old_value, value))
+			puter.setattr(attr, value)
+
 	for puter in computers:
 		qbhost = hosts.get(puter['code'].lower(),'')
 
 		if qbhost:
 			groups = [x.strip() for x in sorted(qbhost['groups'].split(',')) if x.strip()]
-			puter.setattr('qube_groups', '#'.join(groups))
-			puter.setattr('tagstr', '#'.join(groups))
-			puter.setattr('qube_description', qbhost['description'])
+			set_qube_attr(puter, 'qube_groups', '#'.join(groups))
+			set_qube_attr(puter, 'tagstr', '#'.join(groups))
+			set_qube_attr(puter, 'qube_description', qbhost['description'])
 
 			props = {}
 			for entry in qbhost['properties'].split(','):
@@ -44,14 +50,14 @@ def sync_qube():
 						props[k] = int(v)
 					else:
 						props[k] = unicode(v)
-			puter.setattr('comprank', props.get('comprank'))
-			puter.setattr('linux', props.get('os')=='linux')
+			#set_qube_attr(puter, 'comprank', props.get('comprank'))
+			set_qube_attr(puter, 'linux', props.get('os')=='linux')
 		else:
-			puter.setattr('qube_groups', '')
-			puter.setattr('tagstr', '')
-			puter.setattr('qube_description', '')
-			#puter.setattr('linux', None)
-			puter.setattr('comprank', '')
+			set_qube_attr(puter, 'qube_groups', '')
+			set_qube_attr(puter, 'tagstr', '')
+			set_qube_attr(puter, 'qube_description', '')
+			set_qube_attr(puter, 'linux', 0)
+			#set_qube_attr(puter, 'comprank', '')
 	puter.commit()
 
 if __name__=='__main__':
