@@ -2,9 +2,9 @@
 
 __all__ = ['find', 'create'] # not extract_video_thumbnail, copy_source
 
-# fail rb16 rb25
+import os, sys
 if __name__=='__main__':
-	import os, sys, imp
+	import imp
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
 		x = os.path.dirname(x)
