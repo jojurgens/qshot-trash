@@ -122,6 +122,7 @@ class Controller(QtCore.QObject):
 	             focusShit = True,
 		         thumbnailRatio = 1,
 	             addCustomColumns = False,
+	             htmlHeaders = False,
 
 		         lazy = False,
 	             objectName2018 = '',
@@ -174,6 +175,7 @@ class Controller(QtCore.QObject):
 		self.gridConfig = {
 			'acceptDropXXX': acceptDropXXX,
 			'enableDragXXX': enableDragXXX,
+			'htmlHeaders': htmlHeaders,
 
 		    #'grouping2016': grouping2016,
 		    'defaultGrouping': defaultGrouping,

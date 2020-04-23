@@ -402,7 +402,8 @@ class Column(DictMixin):
 	    'lineBreaks': False,       # bool       False      Allow line breaks when editing the cell's value.
 	    'image_ratio': 1.0,        # float      1.0        Aspect ratio when displaying thumbnails. For example 1.77777 for images in 16:9 format
 	    'hoverImage': None,        # str                   Path to image to display when mouse is over cell.
-	    'headerIcon': None,        # str                   Path to icon to show in the column header
+		'headerIcon': None,        # QPixMap               QPixmap for icon to show in the column header
+		'headerIconPath': None,    # str                   Path to icon to show in the column header
 
 	    'isGroupingRow': False,    # bool       False      Internal use only.
 	    'cellContextMenu': None,   # class                 Class to use for context menu.

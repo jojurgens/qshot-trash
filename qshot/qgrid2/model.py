@@ -378,9 +378,11 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			return Qt.AlignLeft
 
 		if role==Qt.DecorationRole:
-			if columnConfig.get('headerIcon'):
+			if columnConfig.get('headerIconPath'):
+				return columnConfig['headerIconPath']
+			elif columnConfig.get('headerIcon'):
 				return columnConfig['headerIcon']
-			if columnConfig.get('icon'):
+			elif columnConfig.get('icon'):
 				return columnConfig['icon'].QIcon
 
 		if role in (Qt.ToolTipRole, Qt.ToolTipRole):
