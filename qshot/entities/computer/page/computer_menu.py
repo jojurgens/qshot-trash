@@ -35,14 +35,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##		                icon = qicons.actions.kill)
 
 		self.addSeparator()
-		self.makeAction("qshot update",
-		                #lambda x: __executeCommand(self),
-		                icon = qicons.icons.command_prompt_16)
-		self.makeAction("qshot switch to beta",
-		                #lambda x: __executeCommand(self),
-		                icon = qicons.icons.command_prompt_16)
-		self.makeAction("do something funky",
-		                #lambda x: __executeCommand(self),
+		self.makeAction("ssh",
+		                lambda x: ssh([c['code'] for c in self.selectedEntities()]),
 		                icon = qicons.icons.command_prompt_16)
 		self.addSeparator()
 ##
@@ -65,6 +59,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		puter.commit()
 		self.signal_reloadData.emit()
 
+
+def ssh(hosts):
+	import os
+	cmd = os.path.expandvars('start ssh admin@{}.qvisten.no -i %USERPROFILE%/.ssh/qvisten')
+	for host in hosts:
+		os.system(cmd.format(host))
 
 class Example(QtGui.QDialog):
 	go = QtCore.Signal(str)
