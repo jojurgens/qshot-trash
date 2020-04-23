@@ -25,6 +25,9 @@ class Page(entity_page.EntityPage):
 	        'GridContextMenuX': computer_menu.ViewContextMenu,
 	        'GridContextMenuX_module': computer_menu
 	    },
+	    'gridConfig2017': {
+	        'htmlHeaders': True
+	    }
 	}
 	def _afterBuild(self):
 		self._initialLoad(force=True)

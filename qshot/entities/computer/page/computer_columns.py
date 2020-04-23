@@ -1,5 +1,6 @@
 from __future__ import print_function as _print_function
 import qshot
+import qshot.icons2 as qicons
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.gui.tagEditor2 as tagEditor
 
@@ -11,6 +12,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		 'human_readable_memory',)
 		EDIT = qshot.DEV
 		HIDDEN = {'hidden':True}
+
+		qubeIcon = qicons.apps.qube_grey
 		columns = [
 			('hack',                   '.',                'str',    False,    {'hidden':True, 'private':True}),
 			('id',                    'Qshot id',          'int',    False,    HIDDEN),
@@ -19,28 +22,28 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('category',              '',                  'str',    True,     {}),
 			('code',                  '',                  'str',    EDIT,     HIDDEN),
 			('name',                  '',                  'str',    EDIT,     {}),
-		    tagEditor.TagColumn(nicename='Qube\nGroups', columnGroup='Qube'),
+		    tagEditor.TagColumn(nicename='Qube\nGroups', columnGroup='Qube', headerIconPath=qubeIcon),
 			('primary_owner_name',    'Owner/Location',    'str',    EDIT,     {}),
 			('last_login',            'Last\nLogin',       'str',    EDIT,     {}),
 			('location',               '',                 'str',    EDIT,     {}),
 			('comments',               '',                 'str',    EDIT,     {}),
 
-			('comprank',              'Qube\nCompRank',    'str',    False,    {'columnGroup': 'Qube'}),
-			#('comprank_group',        'Qube\nRankGroup',   'int',    True,     {'columnGroup': 'Qube', 'hidden': True}),
-			#('gpurank',               'Qube\nGpuRank',     'int',    False,    {'columnGroup': 'Qube', 'hidden': True}),
-			#('qbstate',               'Qube\nState',       'str',    False,   {'columnGroup': 'Qube'}),
-			('qube_description',       'Qube\nDescription', 'str',    False,    {'columnGroup': 'Qube', 'hidden': True}),
-			#('qbresources',           'Qube\nResources',   'str',    False,    {'columnGroup': 'Qube', 'hidden': True}),
-			#('qbproperties_str',      'Qube\nProperties',  'str',    False,    {'columnGroup': 'Qube', 'hidden': True}),
+			('comprank',              'Qube\nCompRank',    'str',    False,    {'columnGroup': 'Qube', 'headerIconPath': qubeIcon}),
+			#('comprank_group',        'Qube\nRankGroup',   'int',    True,     {'columnGroup': 'Qube', 'hidden': True, 'headerIconPath': qubeIcon}),
+			#('gpurank',               'Qube\nGpuRank',     'int',    False,    {'columnGroup': 'Qube', 'hidden': True, 'headerIconPath': qubeIcon}),
+			#('qbstate',               'Qube\nState',       'str',    False,   {'columnGroup': 'Qube', 'headerIconPath': qubeIcon}),
+			('qube_description',       'Qube\nDescription', 'str',    False,    {'columnGroup': 'Qube', 'hidden': True, 'headerIconPath': qubeIcon}),
+			#('qbresources',           'Qube\nResources',   'str',    False,    {'columnGroup': 'Qube', 'hidden': True, 'headerIconPath': qubeIcon}),
+			#('qbproperties_str',      'Qube\nProperties',  'str',    False,    {'columnGroup': 'Qube', 'hidden': True, 'headerIconPath': qubeIcon}),
 			('linux',                 '',                  'bool',   True,     {'columnGroup': 'Qube'}),
 
-			('qshot',                  'Qshot 2\nVersion', 'str',   EDIT,      {'columnGroup': 'Pipeline', 'hidden': True}),
-			('qshot_3',                'Qshot\nVersion',   'str',   EDIT,     {'columnGroup': 'Pipeline', 'hidden': True}),
-			('qshot_maya',             'Qshot\nMaya',      'str',   EDIT,      {'columnGroup': 'Pipeline', 'hidden': True}),
-			('python',                 'Python\nVersion',  'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),
-			('python_deploy',          'Python\nDeploy',   'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),
-			('rv',                     'Rv\nVersion',      'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),
-			('maya2018',               'Maya\n2018',       'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),
+			#('qshot',                  'Qshot 2\nVersion', 'str',   EDIT,      {'columnGroup': 'Pipeline', 'hidden': True}),
+			('qshot_3',                'Qshot\nVersion',   'str',   EDIT,     {'columnGroup': 'Pipeline', 'hidden': False, 'headerIconPath': qicons.film.clapper_blue}),
+			#('qshot_maya',             'Qshot\nMaya',      'str',   EDIT,      {'columnGroup': 'Pipeline', 'hidden': True}),
+			('python',                 'Python\nVersion',  'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),# 'headerIconPath': qicons.logos.python}),
+			('python_deploy',          'Python\nDeploy',   'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),# 'headerIconPath': qicons.logos.python}),
+			('rv',                     'Rv\nVersion',      'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),#, 'headerIconPath': qicons.logos.rv}),
+			('maya2018',               'Maya\n2018',       'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),#, 'headerIconPath': qicons.logos.maya}),
 			('maya2019',               'Maya\n2019',       'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),
 
 			('python_benchmark',       'Python\nBenchmark','int',   EDIT,      {'columnGroup': 'Hardware'}),
@@ -61,33 +64,40 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 	def getSettingsData(self):
 		args = {
-			'defaultColumnWidths': {' ': 0,
-		                            'category': 105,
-		                            'code': 90,
-		                            'created_at': 64,
-		                            'created_by_str': 51,
-		                            'device_type': 65,
-		                            'hack': 0,
-		                            'human_readable_memory': 54,
-		                            'id': 50,
-		                            'ip_address': 65,
-		                            'last_boot_up_time': 116,
-		                            'location': 135,
-		                            'manufacturer': 103,
+			'defaultColumnWidths': {'category': 95,
+									'code': 107,
+									'comments': 60,
+									'comprank': 62,
+									'created_at': 64,
+									'created_by_str': 64,
+									'device_type': 65,
+									'env_paths': 50,
+									'env_paths_main': 50,
+									'human_readable_memory': 54,
+									'id': 50,
+									'ip_address': 65,
+									'last_boot_up_time': 116,
+									'last_login': 38,
+									'linux': 50,
+									'location': 102,
+									'manufacturer': 103,
+									'maya2018': 50,
+									'maya2019': 50,
 									'name': 120,
+									'primary_owner_name': 126,
+									'processor_type': 170,
+									'python': 39,
+									'python_benchmark': 50,
+									'python_deploy': 64,
+									'pythonpath': 50,
+									'qshot_3': 63,
+									'qube_description': 55,
+									'raw_model': 122,
+									'rv': 50,
+									'spiceworks_id': 57,
 									'tagstr': 200,
-		                            'number_of_processors': 33,
-		                            'primary_owner_name': 137,
-		                            'processor_type': 170,
-		                            'python': 50,
-		                            'qrender': 50,
-		                            'qshot': 71,
-		                            'qshot_64': 71,
-		                            'qshot_beta': 71,
-		                            'raw_model': 122,
-		                            'spiceworks_id': 50,
-		                            'updated_at': 143,
-		                            'updated_by_str': 33}}
+									'updated_at': 84,
+									'updated_by_str': 51}}
 		return args
 
 

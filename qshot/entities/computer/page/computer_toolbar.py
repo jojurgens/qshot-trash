@@ -59,8 +59,9 @@ class ToolBar(ToolBar):
 		command = (r'C:\python27\python.exe "S:\pipeline\qscripts\qblib\qblib\wrkconf_util\wrkconf_util.py"'
 				   r' update -i "\\qfile02\qb_logs_v7\qbwrk.conf" -o "%s"'
 				   ' --overwrite'
+				   ' --no-diff'
 				   ' --no-update-only-existing') % outpath
-		
+
 		print(command)
 		# Copy command to system clipboard
 		##clipboard = QtWidgets.QApplication.clipboard()

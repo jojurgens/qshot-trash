@@ -34,10 +34,17 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##		                self.retire,
 ##		                icon = qicons.actions.kill)
 
-
-##		self.makeAction("Execute Command",
-##		                lambda x: __executeCommand(self),
-##		                icon = qicons.icons.command_prompt_16)
+		self.addSeparator()
+		self.makeAction("qshot update",
+		                #lambda x: __executeCommand(self),
+		                icon = qicons.icons.command_prompt_16)
+		self.makeAction("qshot switch to beta",
+		                #lambda x: __executeCommand(self),
+		                icon = qicons.icons.command_prompt_16)
+		self.makeAction("do something funky",
+		                #lambda x: __executeCommand(self),
+		                icon = qicons.icons.command_prompt_16)
+		self.addSeparator()
 ##
 ##		self.makeAction("Execute listdir",
 ##		                lambda x: __executeListdir(self),
