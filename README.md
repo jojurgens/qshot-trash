@@ -1,7 +1,60 @@
-qshot
+qshot 
 =====
 
 The pipeline that ate Tokyo
+
+
+54 
+* 3.0-beta54n
+* Tripletex: Fixed Days Adjust/Days Remaining bug
+* Unittests
+* Tripletex: Takin' out the trash
+* 3.0-beta54m2
+* Search Versions: Toggle step checkboxes
+* Smarter qpath1/qpath2 selecting - make qpath2 default for dev
+* Project icons fixes
+* 3.0-beta54m
+* Refactor shot sidebar asset filtering
+* Simplified version of AssetCache
+* Remove scratches
+* Logging
+* Clear thumbnail command
+* 3.0-beta54k
+* Change imagemagick/montage gemoetry argument - trying to get thumbnails to work correctly in Maya 2020
+* Maya 2020/PySide2 - errors with signal/slot ordering (works in 2018/2019)
+* Maya 2020/PySide2 bug: QApplication.mouseButtons() method has been removed
+* Filmstrip debug/reporting. Suddenly got "Access is denied errors" when calling imagemagick/montage from Maya or Qube - but NOT from Python standalone. This is with code that hasn't changed since 2016! Changing to `shell=False` fixes the access error, but then the filmstrip is cropped wrong! # Changing to shell=False fixed it
+* Make adding traceback to RollBar messages optional
+* RELEASE 3.0-beta54j
+* Nuke crashfix - use new studio version when launching Nuke (studio-qshotdeploy)
+* Fixed sys.path.pop(0) stupidity
+* 3.0-beta54h
+* pop passPage argument when not supported
+* Fixed first item being popped from sys.path
+* 3.0-beta54g3 / Qshot deploy 1.0-beta6h - Kardemomme steps
+* 3.0-beta54g - CSV dump of assets/shots on Kardemomme
+* Store scene_id when retiring shots
+* RELEASE 3.0-beta54f (deploy 1.0-beta6d)
+* RELEASE 3.0-beta54f (deploy 1.0-beta6d)
+* Gui: Enable shotcount, asset/shot tabs on kardemomme
+* Gui: Vary sleep between version checks
+* Kardemomme shotform
+* PySide2 copile ui
+* Qshot deploy 1.0-beta6c
+
+
+
+53 - feb march 2020
+* 3.0-beta53m2 - ShotForm bugfix
+* RELEASE 3.0-beta53m
+* EDITORIAL: Updated animatic importer for new feature folder structure (Kardemomme)
+* EDITORIAL: Simplified args in Jupyter script
+* EDITORIAL: Just one version of import_editorial.ipynb, with version history
+* Set default qshot loglevel, env var for propagating log (needed by QScripts)
+* Only add studio to sys.path if it isn't set alreay
+* 3.0-beta53k
+* Hide some silly debug stuff from gui
+* Bulk crate tasks script
 
 3.0 beta 53
 =====================

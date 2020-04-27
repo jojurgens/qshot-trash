@@ -112,11 +112,11 @@ class PathStr(_base):
 			elif isinstance(arg, class_):
 				args[i] = _base(arg)
 			elif not isinstance(arg, (basestring, int, long, float)):
-				if str(type(arg)) == "<type 'scandir.DirEntry'>":
+				if 'scandir' in str(type(arg)):
 					args[i] = arg.path
 				else:
-					m = "Arguments must be str, unicode, int, long, float or %s"
-					raise TypeError(m % class_.__name__)
+					m = "Arguments must be str, unicode, int, long, float or Path instance - got %s"
+					raise TypeError(m % type(args[i]))
 			elif isinstance(arg, (int, long, float)):
 				args[i] = _base(arg)
 			elif isinstance(arg, list):

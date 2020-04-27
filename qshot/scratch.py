@@ -44,7 +44,6 @@ def headerPaintEvent(self, painter, r, logicalIndex):
 	rect = r
 	if not rect.isValid():
 		return
-	print logicalIndex, rect
 
 	#------------------------------ paint section (without the label) ----
 
@@ -85,7 +84,7 @@ def headerPaintEvent(self, painter, r, logicalIndex):
 		if icon:
 			doc.addResource(QtGui.QTextDocument.ImageResource,
 							icon.QUrl, icon.QPixmap)
-			html = '<img src="file:///{icon}"> {text}'.format(icon=icon, text=text)
+			html = '<img src="file:///{icon}"> {text}'.format(icon=icon.fslash, text=text)
 		else:
 			html = text.replace('\n', ' ')
 		doc.setHtml(html)   #//m_TextDoc is of type QTextDocument
