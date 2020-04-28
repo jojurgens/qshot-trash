@@ -124,7 +124,7 @@ def show_logwindow():
 	import qshot.loggers2
 	qshot.loggers2.showWindow()
 
-def build_debugbar(parent, app):
+def build_debugbar(parent, app=None):
 	from qshot.qt import QtGui, QtCore, Qt
 	import qshot.qt.qtwidgets2 as qtw2
 	import qshot.qt.qthelpers as qth

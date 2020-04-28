@@ -18,7 +18,17 @@ def save_qube_config(widget=None, outpath='', wait_for_it=False):
 	#	clipboard = Qtg.QApplication.clipboard()
 	#	clipboard.setText(command)
 	if wait_for_it:
-		os.system(command)
+		import subprocess
+		process = subprocess.Popen(command, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+		stdout, stderr = process.communicate()
+		if stderr:
+			if widget:
+				from qshot.qt import QtGui
+				QtGui.QMessageBox.critical(widget, 'Total fail', stderr,
+										   QtGui.QMessageBox.Ok)
+			print(stderr)
+			raise RuntimeError('save_qube_config')
+
 	else:
 		os.system('START '+command)
 
@@ -26,7 +36,7 @@ def selectOutputPath(widget, fileMode='AnyFile', startdir=r'\\qfile02\qb_logs_v7
 	if os.path.exists(startdir):
 		os.chdir(str(startdir))
 
-	from qshot.qt import QtGui, QtCore, Qt
+	from qshot.qt import QtGui
 	fd = QtGui.QFileDialog(widget, 'Select output file or write the name of a new one', startdir)
 	fd.setFileMode(QtGui.QFileDialog.AnyFile)
 	fd.setViewMode(QtGui.QFileDialog.Detail)
@@ -55,7 +65,7 @@ def sync_computer_info(widget=None):
 	os.system(cmd)
 
 def ssh_reconfigure_qube(widget=None):
-	save_qube_config(None, r'\\qfile02\qb_logs_v7\qbwrk.conf', wait_for_it=True)
+	save_qube_config(widget, r'\\qfile02\qb_logs_v7\qbwrk.conf', wait_for_it=True)
 	cmd = os.path.expandvars('ssh root@qube.qvisten.no -i %USERPROFILE%/.ssh/qube')
 	os.system('start '+cmd)
 	if widget:
