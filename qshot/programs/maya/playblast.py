@@ -94,28 +94,13 @@ class PlayBlast(object):
 		self.TEST = test
 		self.step = step
 
-		self.projectname = os.getenv('PROJECTNAME',os.getenv('PROJECT_CODE'))
-		projectdir = os.getenv('PROJECTDIR', '')
+		self.projectname = os.getenv('PROJECTNAME')
+		projectdir = os.getenv('PROJECTDIR')
 		if not self.projectname or not projectdir:
-			p.confirmDialog(t='Ehhh...',
+			p.confirmDialog(t='Environment error,
 			                m=('Not sure which project this is. Please restart'
 			                   ' Maya with the correct project settings'))
 			return
-		sceneNameLower = p.sceneName().lower().replace('\\','')
-		resolved_projectname = resolve_path.project(sceneNameLower)
-
-		if resolved_projectname != self.projectname:
-			from  qshot.qt import QtGui, getWindowParent
-			msg =  ("It looks like Maya isn't set to the project that this file"
-			        " belongs to.\n\n'"
-			        "The files will be saved in the project '%s'."
-			        "\nIPlease restart Maya with the correct project settings."
-			        "\nDo you want to continue playblasting?") % self.projectname
-			reply = QtGui.QMessageBox.question(getWindowParent(), 'Project Name?',
-			                                   msg, QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-			                                   QtGui.QMessageBox.Yes)
-			if reply==QtGui.QMessageBox.No:
-				return
 
 		self.seqname = seqname or str(Path(p.sceneName()).stem.split('_')[0])
 
