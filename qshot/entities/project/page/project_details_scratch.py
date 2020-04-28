@@ -524,8 +524,6 @@ def get_values(self):
 		if self.initial_values and self.initial_values[0].get(k) == v:
 			continue
 
-		if v==-1:
-			qshot.RAISE_HELL('value is -1')
 		if v in (-1, '', qshot._NO_VALUE):
 			v = None
 
@@ -591,8 +589,8 @@ def save(self, values):
 		if not new_projects:
 			return
 		assert isinstance(new_projects, list)
-		self._sig_detailpage_save_new.emit(new_projects)
-		return None
+		#self._sig_detailpage_save_new.emit(new_projects)
+		return new_projects
 	else:
 		db_ids = map(int, db_ids.split(','))
 

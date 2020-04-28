@@ -365,6 +365,10 @@ class ProjectDetails(QtGui.QWidget):
 		self._sig_show_info_popup.emit(result_text, 6000)
 		self._sig_detailpage_save_new.emit([e.extract() for e in entities])
 
+		# hack
+		page = self.appx.page()
+		page.reloadGridFromPage()
+
 
 	def restore(self):
 		self.setting_initial_values = True

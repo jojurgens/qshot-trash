@@ -408,7 +408,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			try:
 				func(secretArg='strutsetryne', **kwargs)
 			except TypeError:
-				kwargs.pop('passPageWholeWay')
+				kwargs.pop('passPageWholeWay', None)
 				func(secretArg='strutsetryne', **kwargs)
 
 		for tab in visibleTabs:
