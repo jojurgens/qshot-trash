@@ -481,16 +481,16 @@ def mayaPublish(mock=False, commit=True):
 	mayashots.prnt()
 	LOG.debug('Finished getting Maya shots; now submit to Qshot')
 
-	# figure out which project this is based on scene file path, and check against PROJECTNAME env var
-	if os.getenv('RUNNING_UNITTEST')=='True':
-		projectname = os.getenv('PROJECTNAME')
-	else:
-		projectname = resolve_path.project(mayashots.scenePath.lower(),
-										   assert_match_envvar=True)
+	## figure out which project this is based on scene file path, and check against PROJECTNAME env var
+	#if os.getenv('RUNNING_UNITTEST')=='True':
+	#	projectname = os.getenv('PROJECTNAME')
+	#else:
+	#	projectname = resolve_path.project(mayashots.scenePath.lower(),
+	#									   assert_match_envvar=True)
 
 	if mayashots.shots:
 		seqName = mayashots.seqName
-		publisher = ShotPublisher(projectname, mayashots.seqName,
+		publisher = ShotPublisher(os.getenv('PROJECTNAME'), mayashots.seqName,
 	                             mayashots.shots, mock=mock)
 
 		if commit and (publisher.messages or publisher.create_new or publisher.orphan_db_shots):
