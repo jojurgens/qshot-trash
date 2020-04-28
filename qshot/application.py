@@ -331,6 +331,11 @@ class EntityWindow(QtGui.QMainWindow):
 		cls.launch(page.Page, **kwargs)
 
 	@classmethod
+	def project(cls, **kwargs):
+		import qshot.entities.project.page.project_page as page
+		cls.launch(page.Page, **kwargs)
+
+	@classmethod
 	def asset(cls, **kwargs):
 		import qshot.entities.asset.page.asset_page as page
 		cls.launch(page.Page, **kwargs)
@@ -354,6 +359,9 @@ class EntityWindow(QtGui.QMainWindow):
 	def candidate(cls, **kwargs):
 		import qshot.entities.candidate.page.candidate_page as page
 		cls.launch(page.Page, **kwargs)
+
+	def currentPage(self):
+		return self.page
 
 
 if __name__=='__main__':

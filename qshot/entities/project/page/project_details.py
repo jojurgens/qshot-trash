@@ -209,6 +209,12 @@ class ProjectDetails(QtGui.QWidget):
 		dateCombo.addItem('')
 		for y in years:
 			dateCombo.addItem(y)
+
+		import qshot
+		if qshot.DEBUGMODE:
+			import qshot.lib.debug
+			bar = qshot.lib.debug.build_debugbar(self, None)
+			gui.verticalLayout_3.addWidget(bar)
 		return gui
 
 
@@ -338,7 +344,9 @@ class ProjectDetails(QtGui.QWidget):
 		if RELOAD: reload(scratch)
 		changes = scratch.save(self, values)
 		if changes:
-			self._sig_detailpage_save_updates.emit(changes)
+			# hack
+			page = self.appx.page()
+			page.reloadGridFromPage()
 		self.set_dirty(False, 'save')
 
 
@@ -414,7 +422,7 @@ class ProjectDetails(QtGui.QWidget):
 			self.appx.gui.hidePopupThing()
 
 
-	def load(self, rows, check_for_unsaved_changes=True):
+	def loadForm(self, rows, check_for_unsaved_changes=True, **swallow):
 		self.setCursor(Qt.BusyCursor)
 		self.__debug('')
 		self.INITIAL_VALUES_LALALA = rows
