@@ -29,11 +29,11 @@ import qshot
 import qshot.core
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.config import default_projects
+import qshot.lib.debug
 import qshot.qt.spyder.icon_manager as ima
 import qshot.icons2 as qicons
 import qshot.gui.main_config as main_config
 import qshot.qt.darkscheme as scheme
-
 import qshot.entities.computer.page.computer_page as page
 TM_IMPORT = round(time.time()-TM_IMPORT, 3)
 
@@ -61,11 +61,13 @@ class Window(QtGui.QMainWindow):
 		scheme.applyScheme(self)
 		self.setCentralWidget(self.page.widget)
 		self.setWindowTitle('QPuters - Qshot %s' % qshot.__version__)
-		#self.setWindowIcon(ima.icon2('desktop', color=QtGui.QColor(166, 166, 166)))
-		self.setWindowIcon(self.style().standardIcon(QtGui.QStyle.SP_ComputerIcon))
+		##self.setWindowIcon(self.style().standardIcon(QtGui.QStyle.SP_ComputerIcon))
+		self.setWindowIcon(qicons.launcher.computer.QIcon)
 
-		# Temp hide right tabs until form actually works
-		self.page.GUI.page_layout.mainSplitter_contentRight.hide()
+		if not qshot.DEBUGMODE:
+			# Temp hide right tabs until form actually works
+			self.page.GUI.page_layout.mainSplitter_contentRight.hide()
+
 
 	def view(self):
 		return self.page.pageGrid.view3()

@@ -756,6 +756,8 @@ def showHistoryWindow(parent, entity_type, entity_id, standalone=False, column='
 
 	import weakref
 	ref = weakref.proxy(histWindow)
+	if not hasattr(mainWindow, '_dialogs'):
+		mainWindow._dialogs = {qshot.constants.DLG_TASKHISTORY:[]}
 	mainWindow._dialogs[qshot.constants.DLG_TASKHISTORY].append(ref)
 
 	histWindow.resize(1200, 400)

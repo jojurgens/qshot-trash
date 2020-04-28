@@ -504,10 +504,11 @@ def get_values(self):
 		if is_enabled(widget):
 			values[name] = qth.getValue(widget)
 
-	if not self.gui.start_date_enable.checkState() and 'start_date' in values:
-		del(values['start_date'])
-	if not self.gui.due_date_enable.checkState() and 'due_date' in values:
-		del(values['due_date'])
+	if hasattr(self.gui, 'start_date_enable'):
+		if not self.gui.start_date_enable.checkState() and 'start_date' in values:
+			del(values['start_date'])
+		if not self.gui.due_date_enable.checkState() and 'due_date' in values:
+			del(values['due_date'])
 
 	if values['year']:
 		try:
@@ -523,14 +524,12 @@ def get_values(self):
 		if self.initial_values and self.initial_values[0].get(k) == v:
 			continue
 
-		if v==-1:
-			qshot.RAISE_HELL('value is -1')
 		if v in (-1, '', qshot._NO_VALUE):
 			v = None
 
 		cleaned[k] = v
 
-	if 'fps' in cleaned:
+	if cleaned.get('fps'):
 		cleaned['fps'] = int(cleaned['fps'])
 
 	cleaned['id'] = qth.getValue(self.gui.f_id)
@@ -590,8 +589,8 @@ def save(self, values):
 		if not new_projects:
 			return
 		assert isinstance(new_projects, list)
-		self._sig_detailpage_save_new.emit(new_projects)
-		return None
+		#self._sig_detailpage_save_new.emit(new_projects)
+		return new_projects
 	else:
 		db_ids = map(int, db_ids.split(','))
 
@@ -651,8 +650,10 @@ def save(self, values):
 			result_text = result_text[:10]
 		result_text.append('%i more...'%(result_text_length-10))
 		result_text.insert(0, 'Saved %i values'%result_text_length)
-	self.appx.gui.showPopupThing(result_text, 2000)
-
+	try:
+		self.appx.gui.showPopupThing(result_text, 2000)
+	except:
+		pass
 	self.set_dirty(False, 'save done')
 
 	return changed

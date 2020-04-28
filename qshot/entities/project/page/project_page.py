@@ -111,19 +111,19 @@ class Page(entity_page.EntityPage):
 		HAHAHAH._on_show_contextmenu(self, menu)
 
 
-	def afterGridSelectionChangedSlot(self, gridSelectionData):
-		rows = gridSelectionData[qgconst.SL_ROWDATA]
-		if not self.details:
-			return
-
-		if 'LazyWidget' in str(self.details):
-			if rows:
-				self.widget.signal_go_to_project.emit(rows[0], False)
-		elif rows:
-			self.details.load(rows)
-			self.widget.signal_go_to_project.emit(rows[0], False)
-		else:
-			self.details.clear()
+##	def afterGridSelectionChangedSlot(self, gridSelectionData):
+##		rows = gridSelectionData[qgconst.SL_ROWDATA]
+##		if not self.details:
+##			return
+##
+##		if 'LazyWidget' in str(self.details):
+##			if rows:
+##				self.widget.signal_go_to_project.emit(rows[0], False)
+##		elif rows:
+##			self.details.load(rows)
+##			self.widget.signal_go_to_project.emit(rows[0], False)
+##		else:
+##			self.details.clear()
 
 
 	def _startfile(self, what):
@@ -303,14 +303,9 @@ def pretty_number(n):
 
 if __name__=='__main__':
 	import qshot.application
-	qshot.application.EntityWindow.asset(
-	    conditions = {
-	        'conditions': {
-	            'conditions': [['type', 'is', [u'Prop']]],
-	            'operator': 'all'
-	        }
-	    },
-	    has_sidebar = True,
+	qshot.application.EntityWindow.project(
+		has_sidebar = True,
+		has_details = True,
 	    has_notes = False,
 	    has_movie = False,
 	    auto_load = False,

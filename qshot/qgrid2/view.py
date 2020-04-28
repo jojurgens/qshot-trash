@@ -1297,6 +1297,14 @@ class _TreeViewHeader(QtGui.QHeaderView):
 			def sizeHint(self):
 				return QtCore.QSize(1, 37)
 
+	def paintSection(self, painter, rect, logicalIndex):
+		v = self.parent()
+		if v.gridConfig['htmlHeaders']:
+			import qshot.scratch
+			qshot.scratch.headerPaintEvent(self, painter, rect, logicalIndex)
+		else:
+			super(_TreeViewHeader, self).paintSection(painter, rect, logicalIndex)
+
 # ==============================================================================
 
 

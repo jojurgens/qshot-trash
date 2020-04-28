@@ -367,9 +367,13 @@ class TabConfig(splitTabManager.SplitTabManager):
 
 	def _addProjectDetailsTab(self):
 		import qshot.entities.project.page.project_details as project_details
-		self.daddy.addLazyTab(project_details.ProjectDetails,
-	                          'Fuxk UO', 'Shickamaboing',
-	                          qicons.actions.edit_document.getQIcon())
+
+		self.daddy.addLazyTab(class_ = project_details.ProjectDetails,
+		                      trf_pageType = 'Project',
+		                      tabname = 'ProjectDetails',
+		                      label = 'Project Details',
+		                      icon = qicons.actions.edit_document.QIcon,
+		                      trf_hello = 'f3442')
 
 
 

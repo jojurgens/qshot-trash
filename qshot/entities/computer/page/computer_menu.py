@@ -1,11 +1,10 @@
+from qshot import Path
 from qshot.qt import QtCore, QtGui
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.config.tasks as config_tasks
-import qshot.entities.assetfile.page.assetfile_actions as actions
-import qshot.entities.assetfile.page.assetfile_types as assetfile_types
-from qshot import Path
+import qshot.entities.computer.page.computer_actions as actions
 
 from qshot.loggers2 import getLogName, getLogger
 _LOGNAME = getLogName(__file__)
@@ -34,10 +33,14 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##		                self.retire,
 ##		                icon = qicons.actions.kill)
 
-
-##		self.makeAction("Execute Command",
-##		                lambda x: __executeCommand(self),
-##		                icon = qicons.icons.command_prompt_16)
+		self.addSeparator()
+		self.makeAction("ssh",
+		                lambda x: actions.ssh([c['code'] for c in self.selectedEntities()]),
+		                icon = qicons.icons.command_prompt_16)
+		self.makeAction("qshot update",
+		                lambda x: actions.ssh([c['code'] for c in self.selectedEntities()], 'qshot update'),
+		                icon = qicons.icons.command_prompt_16)
+		self.addSeparator()
 ##
 ##		self.makeAction("Execute listdir",
 ##		                lambda x: __executeListdir(self),
@@ -57,7 +60,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			puter.retired = True
 		puter.commit()
 		self.signal_reloadData.emit()
-
 
 class Example(QtGui.QDialog):
 	go = QtCore.Signal(str)
