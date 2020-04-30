@@ -109,7 +109,12 @@ class ProjectConfig(object):
 		self.__class__.projects[pname][res['key']] = res['value']
 
 
-PROJECT_ICONS = qshot.Path(qshot.STORAGE, 'misc/project_icons').files('*png')
+_icondir = qshot.Path(qshot.STORAGE, 'misc/project_icons')
+if _icondir.exists():
+	PROJECT_ICONS = _icondir.files('*png')
+else:
+	PROJECT_ICONS = []
+
 def get_project_icon(projectname):
 	import qshot.icons2 as qicons
 	projectname = projectname.lower()

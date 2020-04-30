@@ -1,4 +1,10 @@
 import time
+try:
+	import qshot
+except ImportError:
+	import studio
+	studio.bootstrap()
+	import qshot
 from qshot.core.exceptions import SchemaError
 import qshot.sql.model as m
 from sqlalchemy import inspect

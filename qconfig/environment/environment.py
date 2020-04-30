@@ -128,8 +128,8 @@ def getenv(key, default=-666, check_exists=False, errors='warn'):
 	elif value.endswith('/'):
 		value = value[:-1]
 
-	if check_exists and errors=='warn' and not os.path.exists(value):
-		print 'error %s: does not exist, man: %s' % (key, value)
+	##if check_exists and errors=='warn' and not os.path.exists(value):
+	##	print 'error %s: does not exist, man: %s' % (key, value)
 
 	return value
 
