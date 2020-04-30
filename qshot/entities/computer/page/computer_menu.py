@@ -40,6 +40,15 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction("qshot update",
 		                lambda x: actions.ssh([c['code'] for c in self.selectedEntities()], 'qshot update'),
 		                icon = qicons.icons.command_prompt_16)
+		self.makeAction("qshot swith master",
+		                lambda x: actions.ssh([c['code'] for c in self.selectedEntities()], 'qshot update'),
+		                icon = qicons.icons.command_prompt_16)
+		self.makeAction("qshot swith beta",
+		                lambda x: actions.ssh([c['code'] for c in self.selectedEntities()], 'qshot update'),
+		                icon = qicons.icons.command_prompt_16)
+		self.makeAction("git pull",
+		                lambda x: actions.ssh([c['code'] for c in self.selectedEntities()], 'git pull'),
+		                icon = qicons.icons.command_prompt_16)
 		self.addSeparator()
 ##
 ##		self.makeAction("Execute listdir",

@@ -10,13 +10,13 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		 'ip_address','last_boot_up_time','location','manufacturer',
 		 'number_of_processors','processor_type','raw_model',
 		 'human_readable_memory',)
-		EDIT = qshot.DEV
+		EDIT = True
 		HIDDEN = {'hidden':True}
 
 		qubeIcon = qicons.apps.qube_grey
 		columns = [
 			('hack',                   '.',                'str',    False,    {'hidden':True, 'private':True}),
-			('id',                    'Qshot id',          'int',    False,    HIDDEN),
+			('id',                     'Qshot id',          'int',    False,    HIDDEN),
 			('spiceworks_id',         'SpiceWorks id',     'int',    False,    HIDDEN),
 			#('site',                  '',                  'str',    True,     {}),
 			('category',              '',                  'str',    True,     {}),
@@ -37,14 +37,16 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			#('qbproperties_str',      'Qube\nProperties',  'str',    False,    {'columnGroup': 'Qube', 'hidden': True, 'headerIconPath': qubeIcon}),
 			('linux',                 '',                  'bool',   True,     {'columnGroup': 'Qube'}),
 
-			#('qshot',                  'Qshot 2\nVersion', 'str',   EDIT,      {'columnGroup': 'Pipeline', 'hidden': True}),
-			('qshot_3',                'Qshot\nVersion',   'str',   EDIT,     {'columnGroup': 'Pipeline', 'hidden': False, 'headerIconPath': qicons.film.clapper_blue}),
+			('qshot',                  'Qshot\nVersion',    'str',   EDIT,      {'columnGroup': 'Pipeline', 'hidden': True}),
+			('qshot_branch',           'Qshot\nBranch',     'str',   True,      {'columnGroup': 'Pipeline', 'hidden': True}),
+			#('qshot_3',                'Qshot\nVersion',   'str',   EDIT,     {'columnGroup': 'Pipeline', 'hidden': False, 'headerIconPath': qicons.film.clapper_blue}),
 			#('qshot_maya',             'Qshot\nMaya',      'str',   EDIT,      {'columnGroup': 'Pipeline', 'hidden': True}),
 			('python',                 'Python\nVersion',  'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),# 'headerIconPath': qicons.logos.python}),
 			('python_deploy',          'Python\nDeploy',   'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),# 'headerIconPath': qicons.logos.python}),
 			('rv',                     'Rv\nVersion',      'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),#, 'headerIconPath': qicons.logos.rv}),
 			('maya2018',               'Maya\n2018',       'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),#, 'headerIconPath': qicons.logos.maya}),
 			('maya2019',               'Maya\n2019',       'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),
+			('maya2020',               'Maya\n2020',       'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),
 
 			('python_benchmark',       'Python\nBenchmark','int',   EDIT,      {'columnGroup': 'Hardware'}),
 			('device_type',           'Type',              'str',    EDIT,     {'columnGroup': 'Hardware', 'hidden': True}),
