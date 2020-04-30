@@ -478,11 +478,12 @@ def get_path_template(projectname, seqname, shotname, step, version='VERSION',
 	                                                projectdir=projectdir)
 
 	import qshot.config.dbconfig as dbconfig
-	if step == 'comp' and dbconfig.version_comp_output.getbool(projectname):
-		pth = projectpaths.get('image_sequence_comp_sabeltann',
-		                       seqname=seqname, shotname=shotname, step=step,
-		                       version=version)
-	elif 'image_sequence_' + step in projectpaths.paths: # ie 'image_sequence_animatic'
+	# Deprecated older comp output template (footage/.../output_comp), so new one is default eveywhere
+	##if step == 'comp' and dbconfig.version_comp_output.getbool(projectname):
+	##	pth = projectpaths.get('image_sequence_comp_sabeltann',
+	##	                       seqname=seqname, shotname=shotname, step=step,
+	##	                       version=version)
+	if 'image_sequence_' + step in projectpaths.paths: # ie 'image_sequence_animatic'
 		msg = ("projectpaths.get('image_sequence_{step}', '{seqname}',"
 		       " '{shotname}', step='{step}', version='{version}')").format(**locals())
 		LOG.nag(msg)

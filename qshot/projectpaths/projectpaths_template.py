@@ -109,8 +109,12 @@ tpl['output_anim']        = Entry('self.shotdir / output_anim', 'footage')
 
 # The new Kutoppen/Sabeltann folder structure
 tpl['output_render']      = Entry('self.output / render/SEQ/shots/SHOT', 'output')
-tpl['output_comp']        = Entry('self.shotdir/output_comp', 'footage')
-tpl['output_comp_sabeltann'] = Entry('self.output/comp/SEQ/shots/SHOT', 'output')
+
+#old version with comp output to footage folder
+##tpl['output_comp']        = Entry('self.shotdir/output_comp', 'footage')
+
+tpl['output_comp']           = Entry('self.output/comp/SEQ/shots/SHOT', 'output')
+##tpl['output_comp_sabeltann'] = Entry('self.output/comp/SEQ/shots/SHOT', 'output')
 tpl['output_cache_anim']  = Entry('self.output / cache_anim/SEQ/shots/SHOT', 'output')
 tpl['output_track']       = Entry('self.output / track/SEQ/shots/SHOT', 'output')
 tpl['output_water_dir']   = Entry('self.output/water/SEQ/shots/SHOT', 'output')
@@ -148,8 +152,12 @@ tpl['image_sequence_cache_anim']=Entry('self.output_cache_anim / VERSION / previ
 tpl['image_sequence_track']    = Entry('self.output_track / VERSION / SHOT_track_VERSION[framenum].jpg', 'output')
 tpl['image_sequence_light']    = Entry('self.output_render / VERSION / SHOT-beauty[sep][framenum].[imformat_render]', 'output')
 tpl['image_sequence_render']   = Entry(tpl['image_sequence_light'], 'output')
-tpl['image_sequence_comp']     = Entry('self.shotdir / output_comp / VERSION / SHOT_comp_VERSION[sep][framenum].[imformat_comp]', 'footage')
-tpl['image_sequence_comp_sabeltann'] = Entry('self.output_comp_sabeltann / VERSION / SHOT_comp_VERSION[sep][framenum].[imformat_comp]', 'output')
+
+# old version with comp output to footage folder
+##tpl['image_sequence_comp']     = Entry('self.shotdir / output_comp / VERSION / SHOT_comp_VERSION[sep][framenum].[imformat_comp]', 'footage')
+tpl['image_sequence_comp']           = Entry('self.output_comp / VERSION / SHOT_comp_VERSION[sep][framenum].[imformat_comp]', 'output')
+##tpl['image_sequence_comp_sabeltann'] = Entry('self.output_comp_sabeltann / VERSION / SHOT_comp_VERSION[sep][framenum].[imformat_comp]', 'output')
+
 tpl['image_sequence_slap']           = Entry('self.output_slap_dir / VERSION / SHOT_slap-VERSION[sep][framenum].jpg', 'output')
 tpl['image_sequence_vfx']      = Entry('self.output_vfx_dir / SHOT_vfx_VERSION[sep][framenum].[imformat_comp]', 'output')
 tpl['image_sequence_assetsim'] = Entry('self.output_assetsim_dir / SHOT_assetsim-{layer}-VERSION[sep][framenum].[imformat_blast]', 'footage')
