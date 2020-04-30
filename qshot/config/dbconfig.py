@@ -194,11 +194,12 @@ grid_shot__show_set.__doc__ = """\
 Show the Task Status button in the Asset and Shot page toolbars"""
 # .............................................................................
 
-# PATHS
-version_comp_output = \
-    BooleanConfig(False, true=('sabeltann','kongsberg_norconsult', 'knutsen2','knerten5'))
-version_comp_output.__doc__ = """\
-Use output folder for comp"""
+### PATHS
+### Comp should go to output folder. This should be the default for all projects since 2018
+##version_comp_output = \
+##    BooleanConfig(False, true_query=("SELECT `code` FROM Project WHERE `year` IS NOT NULL AND `year`>=2018"))
+##version_comp_output.__doc__ = """\
+##Use output folder for comp"""
 
 # .............................................................................
 

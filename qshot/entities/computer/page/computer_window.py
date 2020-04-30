@@ -27,6 +27,7 @@ else:
 
 import qshot
 import qshot.core
+import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.config import default_projects
 import qshot.lib.debug
@@ -42,6 +43,7 @@ class Window(QtGui.QMainWindow):
 		super(Window, self).__init__(None)#app_id = qshot.__id__)
 		tm = time.time()
 		self.DICT = self.__dict__
+		qshot.qt.set_windows_app_id('qputers')
 
 	def bootstrap(self, APPX):
 		self.app18 = qshot.connect_app2018(self, APPX, 'Window')
