@@ -673,6 +673,16 @@ class ThumbnailMenu(QtGui.QMenu):
 			           icon = ima.icon2('fa.paste'))
 			self.addSeparator()
 
+		self.addSeparator()
+		makeAction(self, 'Clear Thumbnail Cache (Beer Beta)',
+				   self.clearCache,
+				   icon = qicons.actions.kill.QIcon)
+
+	def clearCache(self):
+		# dirty beta attempt
+		dlg = self.parent().parent().CONTROLLER.gridView.delegates['thumbnail']
+		dlg._loadedPixmaps.clear()
+
 	def open_thumbnail_parent(self, what):
 		self._log.debug(what)
 		import datetime # *may* need it for thummbnail eval

@@ -52,6 +52,9 @@ The same goes for finding the main Maya window: ::
    # Result: <PySide.QtGui.QMainWindow object at 0x000000001FB53548> #
 
 When importing PyQt4, Qshot automatically sets ``sip.api`` to version 2.
+
+* Maya 2020: 5.12.5
+* Maya 2019: 2.0.0~alpha0
 """
 __all__ = ['BlockAppSignals', 'NoCrashThread',
            'PainterSaveRestore', 'Qt', 'QtCore', 'QtGui', 'QtWidgets',
