@@ -1231,6 +1231,12 @@ class _OrendorffPath(PathStr):
 		load = startfile
 
 	def selectfile(self):
+		if not os.name=='nt':
+			warn('The selectfile command is Windows only')
+			"""
+			dbus-send --session --dest=org.freedesktop.FileManager1 --type=method_call /org/freedesktop/FileManager1 org.freedesktop.FileManager1.ShowItems array:string:"file://foo/bar/" string:""
+			"""
+			return
 		if self.exists():
 			import subprocess
 			subprocess.Popen(r'explorer /select, "%s"' % self.bslash)
