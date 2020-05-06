@@ -32,7 +32,7 @@ def add_timeout(args):
 	})
 
 def submit_batch_command(what='create', projectname='', qube=True, entries=None,
-                         execute_local=False, renderargs=None):
+						 execute_local=False, execute_local_main_thread=False, renderargs=None):
 	"""
 	Write a batch file for rendering multiple movies with just one Qube job.
 
@@ -84,8 +84,32 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 	batchfile.write(text)
 
 	if execute_local:
-		os.system('start python %s' % batchfile)
-		return batchfile, None
+		if execute_local_main_thread:
+			print('.'*100)
+			print('Running movie conversion. This may take a while...')
+			import subprocess
+			process = subprocess.Popen('python '+batchfile, stdout=subprocess.PIPE)
+			output = []
+			##while 1:
+			##	stdout = process.stdout.readline().strip()
+			##	if stdout:
+			##		output.append(stdout)
+			##		print(stdout) # this doesnt show up until process is done
+			##		sys.stdout.flush()
+			##	else:##		break
+
+			for ln in process.stdout:
+				output.append(ln)
+				print(ln.strip())
+				sys.stdout.flush()
+			print(process.communicate())
+##
+##
+##			result = subprocess.check_output('python '+batchfile)
+			return batchfile, '\n'.join(output)
+		else:
+			os.system('start python %s' % batchfile)
+			return batchfile, None
 
 	elif qube:
 		LOG.debug('Submit job to Qube')

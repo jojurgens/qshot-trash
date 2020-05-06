@@ -203,6 +203,7 @@ def export_quicktime(entity_type,
                      overwrite_unchanged = False,
                      qube = QUBE,
                      execute_local = False,
+                     execute_local_main_thread = False,
                      error_callback = None,
                      playback_settings = _OPTIONS,
                      renderargs=None):
@@ -281,7 +282,8 @@ ex.export_quicktime('{etyp}', {ent_ids},
 		else:
 			PRINT('Execute on local machine')
 			do_submit('execute_local', projectname, project_id,
-			          entries=movs, qube=False, execute_local=True)
+			          entries=movs, qube=False, execute_local=True,
+			          execute_local_main_thread=execute_local_main_thread)
 	else:
 		# FixMe: Is there any reason why we're submitting update, new and
 		# overwrite as separate jobs - other than showing what it is in the Job Name?
@@ -321,7 +323,8 @@ ex.export_quicktime('{etyp}', {ent_ids},
 		if kwargs['overwrite_unchanged']:
 			print('Re-rendering %i identical movies' % len(result['same']))
 
-		print 'Running local jobs in separate process. You can close this window now'
+		if not execute_local_main_thread:
+			print( 'Running local jobs in separate process. You can close this window now')
 	else:
 		print('\n'.join(did_what))
 		print('-'*80)
@@ -429,7 +432,8 @@ def _get_movie_path(version, entity, prpaths):
 	return outpath
 
 def do_submit(what, projectname, project_id, entries, qube=QUBE,
-              execute_local=False, renderargs=None):
+              execute_local=False, execute_local_main_thread=False,
+              renderargs=None):
 	# export_quicktime > do_submit  > submit_batch_command
 	TEXT = []
 	PATHS = []
@@ -484,7 +488,8 @@ def do_submit(what, projectname, project_id, entries, qube=QUBE,
 	batchfile, job = submit.submit_batch_command(what, projectname,
                                                  entries = BATCH_COMMANDS,
 	                                             qube = qube,
-                                                 execute_local = execute_local,
+	                                             execute_local = execute_local,
+	                                             execute_local_main_thread = execute_local_main_thread,
                                                  renderargs = renderargs)
 	if SAVE_ACTIVITY:
 		if job:
@@ -501,7 +506,8 @@ def main(project, steps, seqs=None, shots=None,
          overwrite_unchanged = FLAGS['overwrite_unchanged'],
          output_dir = FLAGS['output_dir'],
          qube = FLAGS['qube'],
-         execute_local = FLAGS['execute_local']):
+         execute_local = FLAGS['execute_local'],
+         execute_local_main_thread = False):
 	"""
 	The qube and execute_local arguments are a bit of a mess.
 	When running local job, we'll still use qube=True, as the code for
@@ -555,7 +561,7 @@ ex.main(project = '{project}',
 
 	result = export_quicktime('Shot', shotrecords, output_dir,
 	                          create_new, update_changed, overwrite_unchanged,
-	                          qube, execute_local,
+	                          qube, execute_local, execute_local_main_thread,
 	                          renderargs = renderargs)
 	return result
 
