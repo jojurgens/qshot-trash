@@ -9,12 +9,14 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 def sync_spiceworks():
+	print('sync_spiceworks')
 	import qshot.programs.spiceworks.spiceworks_read as spice_read
 	import qshot.programs.spiceworks.spiceworks_to_qshot as spiceworks_to_qshot
 	spice_read.main()
 	spiceworks_to_qshot.main()
 
-def sync_qube():
+def sync_qube(dry_run=False):
+	print('sync_qube')
 	try:
 		import qb
 	except ImportError:
@@ -30,7 +32,8 @@ def sync_qube():
 		old_value =  getattr(puter, attr)
 		if old_value != value:
 			print("%s.%s: %s > %s" % (puter.code, attr, old_value, value))
-			puter.setattr(attr, value)
+			if not dry_run:
+				puter.setattr(attr, value)
 
 	for puter in computers:
 		qbhost = hosts.get(puter['code'].lower(),'')
@@ -58,7 +61,8 @@ def sync_qube():
 			set_qube_attr(puter, 'qube_description', '')
 			set_qube_attr(puter, 'linux', 0)
 			#set_qube_attr(puter, 'comprank', '')
-	puter.commit()
+	if not dry_run:
+		puter.commit()
 
 if __name__=='__main__':
 	if len(sys.argv)>1 and sys.argv[1]=='qube':

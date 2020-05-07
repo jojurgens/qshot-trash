@@ -88,7 +88,7 @@ if __name__=='__main__':
 
     # Wiseguys dailies hack
     if 'wiseguy' in BATCH_COMMANDS[0]['output']:
-        sys.path.append(r'c:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-master\qshot\projects\wiseguys')
+        sys.path.append(r'c:\qvisten_pipeline\qshot\qshot-master\qshot\projects\wiseguys')
         import export_dailies
         export_dailies.copy_dailies(dry_run=False)
 

@@ -1,3 +1,4 @@
+import os
 from qshot import Path
 from qshot.qt import QtCore, QtGui
 import qshot.qt.qthelpers as qth
@@ -50,6 +51,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		                lambda x: actions.ssh([c['code'] for c in self.selectedEntities()], 'git pull'),
 		                icon = qicons.icons.command_prompt_16)
 		self.addSeparator()
+		self.makeAction('Open in Explorer',
+		                lambda x: actions.explorer([c['code'] for c in self.selectedEntities()], self),
+						qshot.icons2.folder_open)
 ##
 ##		self.makeAction("Execute listdir",
 ##		                lambda x: __executeListdir(self),
