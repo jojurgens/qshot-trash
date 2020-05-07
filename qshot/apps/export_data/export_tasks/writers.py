@@ -148,13 +148,13 @@ class CsvWriter(Writer):
 	type = 'csv'
 
 	def __init__(self, *args, **kwargs):
-		self._msproject = kwargs.pop('msproject', False)
+		self.msproject = kwargs.pop('msproject', False)
 		super(CsvWriter, self).__init__(*args, **kwargs)
 
 	def _build(self):
 		column_names = [x['qshot'] for x in self.columns]
 		column_labels = ([x['msproject'] for x in self.columns]
-                         if self._msproject else [x['pretty'] for x in self.columns])
+                         if self.msproject else [x['pretty'] for x in self.columns])
 
 		self.raw_data = [column_labels]
 		for row in self.rows:

@@ -1,5 +1,8 @@
 # -*- coding: cp1252-*-
-
+"""
+Old shit code, still used buy gui. Proper version is in
+C:\qvisten_pipeline\qshit-dev\qshot\apps\export_data\export_tasks
+"""
 from __future__ import print_function
 import sys, os.path as opd
 
@@ -33,27 +36,10 @@ loggers.addSocketHandler(loggers.QSHOT_LOGGER)
 #qshot columns	task id	task name	step	username	status	bid_days	worked	days_adjust	remaining	seq code	seq id	seq status	seq title	priority	type	seq frames	seq seconds	shot count	location	time of day	char	projectName	tags
 
 class TaskExporter(object):
-	"""
-	We have a bunch of writer classes - ``ExcelWriter``, ``TableWriter``,
-	``CsvWriter``, ``OmniPlanWriter`` with corresponding methods on
-	``TaskExporter`` - ``excel()``, ``csv()``, etc. The writers will use task
-	data extracted by ``TaskExporter`` to write a file in the desired format.
-
-	The main work is done by ``TaskExporter.extract_data()``.
-
-	Args:
-		link_type (link_type): *Asset, Seq* or *Shot*.
-		projectname (str): The project's code.
-		entity_id (list): Optional list of entities (assets, seqs or shots) to etract data for.
-			The default is to use all entities of given ``link_type`` on given project
-		decimal_point (str): '.' or ','
-		use_sqalchemy (bool): Use full SqlAlchemy, not api. Api usage is ojnly supported in Qshot 3.5
-	"""
 	_writer_classes = {} # Important! The writer classes must be added a the end of this script!
-	"""List of available writers - Excel, OmniPlan, etc"""
 
 	# The following list provides mapping between database column names,
-	# gui friendly names and the specific names currently used in OmniPlan.
+	# gui friendly names and the specific names currently used in Microsoft Project.
 	# When exporting to Google Sheets/Excel, the `Pretty` names should probably be fine
 	_columns = [
         # tasktype  qshot              Pretty                # OmniPlan        Ms Project
@@ -71,13 +57,30 @@ class TaskExporter(object):
         ('all',     'days_adjust'      , 'Days Adjust'    ,  'days_adjust'   , 'qs Days Adjust'     ),
         ('all',     'worked'           , 'Days Worked'    ,  'worked'        , 'qs Days Worked'     ),
         ('all',     'remaining'        , 'Days Remaining' ,  'remaining'     , 'qs Days Remaining'  ), ]
+
+		#('seq',     'sequence.code',                'seq code'),
+		#('seq',     'sequence.id',                  'seq id'),
+		#('seq',     'sequence.status',              'seq status'),
+		#('seq',     'sequence.code-title',          'seq title'),
+		#('seq',     'sequence.priority',            'priority'),
+		#('seq',     'sequence.sequence_type',       'type'),
+		#('seq',     'sequence.cut_duration',        'seq frames'),
+		#('seq',     'sequence.seconds',             'seq seconds'),
+		#('seq',     'sequence.shotcount',           'shot count'),
+		#('seq',     'sequence.location',            'location'),
+		#('seq',     'sequence.time_of_day',         'time of day'),
+		#('seq',     'sequence.char',                'char'),
+		#('seq',     'sequence.projectname',         'projectName'),
+		#('seq',     'sequence.tags',                'tags'),
+
 	_columns = [dict(zip(('tasktype', 'qshot', 'pretty', 'omniplan', 'msproject'), x))
                 for x in _columns]
 
 	def __init__(self, link_type, projectname, entity_ids=None, decimal_point='.', use_sqalchemy=True):
 		self.link_type, self.projectname, self.entity_ids \
             = (link_type, projectname, entity_ids)
-		#if self.link_type=='Asset':#	self.columns = self._columns
+		#if self.link_type=='Asset':
+		#	self.columns = self._columns
 		#else:
 		#	self.columns = self._columns[:]
 		#	self.columns.pop(self.columns.index(('asset_type', 'Asset type', 'qs Asset type')))
@@ -151,9 +154,6 @@ class TaskExporter(object):
 		taskquery = Task.query(joinedload=['users', link_type.lower()], precommit=False)\
                         .filter(Task.link_type==link_type,
                                 Task.projectname==self.projectname)
-		if self.entity_ids:
-			raise NotImplementedError('entity_ids')
-
 		tasks = taskquery.all()
 		for t in tasks:
 			t.ENTITY = getattr(t, self.link_type.lower())
@@ -206,9 +206,9 @@ class TaskExporter(object):
 				self.fetch(**filters)
 			tasks = self.tasks
 
-		## self.fetch(**filters) huh, why twice?
+		self.fetch(**filters)
 		rows = []
-		##column_names = [x['qshot'] for x in self._columns]
+		column_names = [x['qshot'] for x in self._columns]
 		schema = SCHEMA['Task']
 
 		for t in sorted(tasks, key=lambda t: t.code.lower()):#[:22]:
@@ -236,6 +236,11 @@ class TaskExporter(object):
 						v = 0
 					else:
 						v = ''
+
+					##if schema[col]['type'] in ('Integer', 'Float'):
+					##	assert v == 0
+					##else:
+					##	assert v == ''
 
 				elif schema[col]['type']=='Float':
 					# Eehhrrm, MsProject at least needs floats to have ',' as
@@ -316,62 +321,24 @@ class TaskExporter(object):
 for w in (writers.ExcelWriter, writers.TableWriter, writers.CsvWriter, writers.OmniPlanWriter):
 	TaskExporter._writer_classes[w.type] = w
 
-def run(save_format, entity_type, projectname, targetdir=config.DEFAULT_SAVEDIR,
-		entity_ids=None, show_file=True):
-	# Init the exporter, but don't fetch any data.
-	exporter = TaskExporter(entity_type, projectname, entity_ids=entity_ids)
 
-	# Fetch all tasks
-	exporter.extract_data()
-
-	# The writers are separate classes - ExcelWriter, TableWriter, CsvWriter, OmniPlanWriter, etc
-	# We will call the corresponding method on `TaskExporter` method for the writers we want to run
+if __name__=="__main__":
+	save_format, entity_type, projectname, targetdir = sys.argv[1:]
+	dump = TaskExporter(entity_type, projectname)
 	if save_format=='all':
-		writer_methods = [getattr(exporter, name)
+		writer_methods = [getattr(dump, name)
 						  for name in TaskExporter._writer_classes.keys()
 						  if name!='table']
 	else:
-		writer_methods = getattr(exporter, save_format),
+		writer_methods = getattr(dump, save_format),
 
 	for writerfunc in writer_methods:
 		print('\n\n{0}\n{1}\n{0}'.format('*'*300, writerfunc.__name__))
-		writer = writerfunc() # eg TaskExporter.omniplan()
-		#writer.print_()
+		writer = writerfunc()
+		writer.print_()
 		print('')
-		if writer is not exporter.table:
+		if writer is not dump.table:
 			writer.print_table()
 		fp = writer.save(targetdir)
 		print(fp)
-	if show_file:
-		from qshot import Path
-		Path.selectfile(fp)
-	return exporter, writer, fp
-
-def _test_omniplan_writer():
-	# dirty unittest hack - just assert that the text is what we expect
-	exporter, writer, filepath = run('omniplan', 'Asset', 'reven',
-									 config.DEFAULT_SAVEDIR+'/unittests', show_file=1)
-	import csv
-	with open(filepath, 'rt') as f:
-		reader = csv.reader(f)#, dialect='tabarooni')
-		raw_rows = [row for row in reader]
-	headers = raw_rows[0]
-	rows = [dict(zip(headers, [x for x in row])) for row in raw_rows[1:] if row]
-	nisse_rows = [row for row in rows if row['entity']=='nisse']
-	assert nisse_rows == [
-		{'username': '', 'task id': '171899', 'asset type': 'Char', 'entity id': '9542', 'days_adjust': '0', 'bid_days': '0', 'entity': 'nisse', 'step': 'assfx', 'status': 'fin', 'entity type': 'Asset', 'worked': '0', 'task name': 'nisse_assfx', 'remaining': '0'},
-		{'username': '', 'task id': '155547', 'asset type': 'Char', 'entity id': '9542', 'days_adjust': '0', 'bid_days': '0', 'entity': 'nisse', 'step': 'design', 'status': 'fin', 'entity type': 'Asset', 'worked': '0', 'task name': 'nisse_design', 'remaining': '0'},
-		{'username': 'Henrik', 'task id': '161571', 'asset type': 'Char', 'entity id': '9542', 'days_adjust': '0', 'bid_days': '0', 'entity': 'nisse', 'step': 'groom', 'status': 'fin', 'entity type': 'Asset', 'worked': '0', 'task name': 'nisse_groom', 'remaining': '0'},
-		{'username': 'Julian', 'task id': '155563', 'asset type': 'Char', 'entity id': '9542', 'days_adjust': '0', 'bid_days': '0', 'entity': 'nisse', 'step': 'look', 'status': 'fin', 'entity type': 'Asset', 'worked': '5.87', 'task name': 'nisse_look', 'remaining': '-5.87'},
-		{'username': 'Julian', 'task id': '155555', 'asset type': 'Char', 'entity id': '9542', 'days_adjust': '0', 'bid_days': '0', 'entity': 'nisse', 'step': 'model', 'status': 'fin', 'entity type': 'Asset', 'worked': '7.0', 'task name': 'nisse_model', 'remaining': '-7.0'},
-		{'username': 'Frode', 'task id': '152716', 'asset type': 'Char', 'entity id': '9542', 'days_adjust': '0', 'bid_days': '0', 'entity': 'nisse', 'step': 'rig', 'status': 'fin', 'entity type': 'Asset', 'worked': '4.61', 'task name': 'nisse_rig', 'remaining': '-4.61'},
-		{'username': '', 'task id': '155571', 'asset type': 'Char', 'entity id': '9542', 'days_adjust': '0', 'bid_days': '0', 'entity': 'nisse', 'step': 'shapes', 'status': 'fin', 'entity type': 'Asset', 'worked': '4.8', 'task name': 'nisse_shapes', 'remaining': '-4.8'}]
-
-
-
-if __name__=="__main__":
-	if sys.argv[1]=='test':
-		_test_omniplan_writer()
-	else:
-		save_format, entity_type, projectname, targetdir = sys.argv[1:]
-	run(save_format, entity_type, projectname, targetdir)#, entity_ids=[9565, 9566, 9564, 9540, 9562, 9541, 9542])
+	os.startfile(targetdir)
