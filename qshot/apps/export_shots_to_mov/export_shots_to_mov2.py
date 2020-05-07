@@ -206,10 +206,11 @@ def export_quicktime(entity_type,
                      execute_local_main_thread = False,
                      error_callback = None,
                      playback_settings = _OPTIONS,
-                     renderargs=None):
+                     renderargs = None,
+                     dry_run = False):
 
 	# export_quicktime > do_submit  > submit_batch_command
-	##print """import qshot.apps.export_shots_to_mov
+	##print( """import qshot.apps.export_shots_to_mov)
 	kwargs = locals().copy()
 	kwargs.pop('entities')
 	LOG.info('export_quicktime')
@@ -219,7 +220,10 @@ ex.export_quicktime('{etyp}', {ent_ids},
                  create_new = {create_new},
                  update_changed = {update_changed},
                  overwrite_unchanged = {overwrite_unchanged},
-                 qube = {qube}"""
+                 qube = {qube},
+	             execute_local={execute_local}, execute_local_main_thread={execute_local_main_thread},
+	             error_callback={error_callback}, playback_settings={playback_settings},
+	             dry_run={dry_run}, renderargs={renderargs})"""
 	       .format(etyp=entity_type, ent_ids=map(int, [x['id'] for x in entities]), **locals()))
 
 	if not entities:
@@ -283,7 +287,8 @@ ex.export_quicktime('{etyp}', {ent_ids},
 			PRINT('Execute on local machine')
 			do_submit('execute_local', projectname, project_id,
 			          entries=movs, qube=False, execute_local=True,
-			          execute_local_main_thread=execute_local_main_thread)
+			          execute_local_main_thread=execute_local_main_thread,
+			          dry_run=dry_run)
 	else:
 		# FixMe: Is there any reason why we're submitting update, new and
 		# overwrite as separate jobs - other than showing what it is in the Job Name?
@@ -293,7 +298,8 @@ ex.export_quicktime('{etyp}', {ent_ids},
 		    'projectname': projectname,
 		    'project_id': project_id,
 		    'qube': QUBE,
-		    'renderargs': renderargs
+		    'renderargs': renderargs,
+		    'dry_run': dry_run
 		}
 		if NEW and kwargs['create_new']: # QUBE SUBMIT NEW
 			do_submit('create', entries=NEW, **args)
@@ -433,7 +439,7 @@ def _get_movie_path(version, entity, prpaths):
 
 def do_submit(what, projectname, project_id, entries, qube=QUBE,
               execute_local=False, execute_local_main_thread=False,
-              renderargs=None):
+              renderargs=None, dry_run=False):
 	# export_quicktime > do_submit  > submit_batch_command
 	TEXT = []
 	PATHS = []
@@ -474,7 +480,10 @@ def do_submit(what, projectname, project_id, entries, qube=QUBE,
 		description = ('{username} submitted {count} Quicktime '
 			           '{what} job{s} on {projectname}').format(**args)
 
-		activity = m.Activity(code        = code,
+		if dry_run:
+			print("Save Actvity - name='{name}', group='{group}', description='{description}'".format(**locals()))
+		else:
+			activity = m.Activity(code        = code,
 	                          name        = name,
 	                          group       = 'quicktime',
 	                          text        = text,
@@ -490,8 +499,9 @@ def do_submit(what, projectname, project_id, entries, qube=QUBE,
 	                                             qube = qube,
 	                                             execute_local = execute_local,
 	                                             execute_local_main_thread = execute_local_main_thread,
-                                                 renderargs = renderargs)
-	if SAVE_ACTIVITY:
+                                                 renderargs = renderargs,
+	                                             dry_run = dry_run)
+	if SAVE_ACTIVITY and not dry_run:
 		if job:
 			activity.description += ' (Qube id: %i)' % job['id']
 		else:
@@ -507,7 +517,8 @@ def main(project, steps, seqs=None, shots=None,
          output_dir = FLAGS['output_dir'],
          qube = FLAGS['qube'],
          execute_local = FLAGS['execute_local'],
-         execute_local_main_thread = False):
+         execute_local_main_thread = False,
+         dry_run = False):
 	"""
 	The qube and execute_local arguments are a bit of a mess.
 	When running local job, we'll still use qube=True, as the code for
@@ -561,8 +572,11 @@ ex.main(project = '{project}',
 
 	result = export_quicktime('Shot', shotrecords, output_dir,
 	                          create_new, update_changed, overwrite_unchanged,
-	                          qube, execute_local, execute_local_main_thread,
-	                          renderargs = renderargs)
+	                          qube = qube,
+	                          execute_local = execute_local,
+	                          execute_local_main_thread = execute_local_main_thread,
+	                          renderargs = renderargs,
+	                          dry_run=dry_run)
 	return result
 
 	# Quick'n dirty hack to test which machines can render DNxHR

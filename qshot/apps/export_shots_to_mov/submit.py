@@ -32,7 +32,8 @@ def add_timeout(args):
 	})
 
 def submit_batch_command(what='create', projectname='', qube=True, entries=None,
-						 execute_local=False, execute_local_main_thread=False, renderargs=None):
+						 execute_local=False, execute_local_main_thread=False,
+						 renderargs=None, dry_run=False):
 	"""
 	Write a batch file for rendering multiple movies with just one Qube job.
 
@@ -86,29 +87,36 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 	if execute_local:
 		if execute_local_main_thread:
 			print('.'*100)
-			print('Running movie conversion. This may take a while...')
-			import subprocess
-			process = subprocess.Popen('python '+batchfile, stdout=subprocess.PIPE)
-			output = []
-			##while 1:
-			##	stdout = process.stdout.readline().strip()
-			##	if stdout:
-			##		output.append(stdout)
-			##		print(stdout) # this doesnt show up until process is done
-			##		sys.stdout.flush()
-			##	else:##		break
+			if dry_run:
+				print('DRY RUN: Would have run the movie conversion here')
+				output = []
+			else:
+				print('Running movie conversion. This may take a while...')
+				import subprocess
+				process = subprocess.Popen('python '+batchfile, stdout=subprocess.PIPE)
+				output = []
+				##while 1:
+				##	stdout = process.stdout.readline().strip()
+				##	if stdout:
+				##		output.append(stdout)
+				##		print(stdout) # this doesnt show up until process is done
+				##		sys.stdout.flush()
+				##	else:##		break
 
-			for ln in process.stdout:
-				output.append(ln)
-				print(ln.strip())
-				sys.stdout.flush()
-			print(process.communicate())
+				for ln in process.stdout:
+					output.append(ln)
+					print(ln.strip())
+					sys.stdout.flush()
+				print(process.communicate())
 ##
 ##
 ##			result = subprocess.check_output('python '+batchfile)
 			return batchfile, '\n'.join(output)
 		else:
-			os.system('start python %s' % batchfile)
+			if dry_run:
+				print('DRY RUN: Would have run batchfile here')
+			else:
+				os.system('start python %s' % batchfile)
 			return batchfile, None
 
 	elif qube:
@@ -130,9 +138,9 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 		    'agenda':    qb.genchunks(1, range_str),
 		    'cpus':      [len(entries), 5][len(entries)>5],
 		    'env':       get_envs(entry),
-	        'notes':     '\n'.join([x['output'] for x in entries]),
+	        'notes':     '%s\n\n%s' % ('\n'.join([x['output'] for x in entries]),
+		                               batchfile),
 		    'requirements': 'host.os=winnt',
-			'omithosts':   'stasjon79,stasjon85',
 	        'package' : {
 	            'cmdline':          str('%s %s QB_FRAME_NUMBER' % (qshot._PYTHON, batchfile)),
 	            'priority':         30,
@@ -148,10 +156,15 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 			ARGS.update(renderargs)
 		RVBATCH.add_defaults(ARGS)
 
-		job = qb.submit(ARGS)[0]
-		PRINT("Submitted batch file to Qube: '%s'" % batchfile)
-		PRINT('Qube job: %i' % job['id'])
-		return batchfile, job
+		if dry_run:
+			print('DRY RUN: Would have submitted the Qube job here:')
+			pprint.pprint(ARGS)
+			return batchfile, None
+		else:
+			job = qb.submit(ARGS)[0]
+			PRINT("Submitted batch file to Qube: '%s'" % batchfile)
+			PRINT('Qube job: %i' % job['id'])
+			return batchfile, job
 	else:
 		return batchfile, None
 
