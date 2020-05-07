@@ -1,3 +1,8 @@
+"""
+TODO 2020:
+dry_run
+"""
+from __future__ import print_function as _print_function
 import time
 import datetime as dt
 import sys
@@ -104,15 +109,15 @@ FLAGS = {
 ##	versions = api._fnd('Version', filters)
 ##	versions
 ##
-##	print '%i versions: %s sec' % (len(versions), round(time.time()-tm, 3))
+##	print( '%i versions: %s sec' % (len(versions), round(time.time()-tm, 3)))
 ##
 ##	tm = time.time()
 ##	version_shots = versions.fetch_shots()
-##	print '%i shots: %s sec' % (len(version_shots), round(time.time()-tm, 3))
+##	print( '%i shots: %s sec' % (len(version_shots), round(time.time()-tm, 3)))
 ##
 ##	tm = time.time()
 ##	version_movies = versions.fetch_movies()
-##	print '%i movies w shots: %s sec' % (len(version_movies), round(time.time()-tm, 3))
+##	print( '%i movies w shots: %s sec' % (len(version_movies), round(time.time()-tm, 3)))
 ##
 ##	# In order to use the rv functionality, we need to set the latest_version
 ##	# field on each shot, since that's the way it works with QshotWindow. Note
@@ -269,7 +274,7 @@ ex.export_quicktime('{etyp}', {ent_ids},
 		print('\nOVERWRITE MOVIES\n  ' +
 	          '\n  '.join(['%s > %s' % (x['version_code'],x['movie']) for x in UPDATE]))
 
-	print '-' * 100
+	print( '-' * 100)
 
 	if kwargs.get('execute_local'):
 		movs = []
@@ -465,7 +470,7 @@ def do_submit(what, projectname, project_id, entries, qube=QUBE,
 
 ##	text = '\n'.join([e['movie'] for e in entries])
 	text += '\n\n' + '\n\n'.join(TEXT)
-	print text
+	print( text)
 	FLUSH()
 	if SAVE_ACTIVITY:
 		args = {'projectname': projectname,
@@ -599,7 +604,7 @@ ex.main(project = '{project}',
 	##				                      renderargs = renderargs,
 	##				                      extra_rv_args_hack = {'movie_name': str(puter)})
 	##		except Exception as err:
-	##			print err
+	##			print( err)
 
 
 # -project knutsen2 -steps anim,render,comp,preview -shots q017.0_s002.0,q017.0_s005.0,q017.0_s004.0 -overwrite_unchanged True -output_dir -update_changed True -execute_local False -create_new True
@@ -607,11 +612,11 @@ ex.main(project = '{project}',
 if __name__=='__main__':
 	if qshot.DEV:
 		qshot.wing()
-	print '-'*80
+	print( '-'*80)
 	LOG.info(' '.join(sys.argv))
 	print(sys.argv)
 	print('" "'.join(sys.argv))
-	print '-'*80
+	print( '-'*80)
 	FLUSH()
 
 	import argparse
@@ -629,7 +634,7 @@ if __name__=='__main__':
 	for k in ('seqs', 'shots', 'steps'):
 		if flags[k]:
 			flags[k] = flags[k].replace(' ', '').split(',')
-	print ' '.join(sys.argv)
+	print( ' '.join(sys.argv))
 	import pprint
 	pprint.pprint(flags)
 	result = main(**flags)
