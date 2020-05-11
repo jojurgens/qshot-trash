@@ -24,6 +24,7 @@ def extract_edit_info(version, separator=''):
 		                 tc_edit_out = f2t(s.edit_out or 0),
 		                 tc_s_in     = f2t(s.cut_in or 0),
 		                 tc_s_out    = f2t(s.cut_out or 0)))
+		# Print both shot and version in/out when frame ranges are different
 		text = \
 		    """{code}
 Shot/Version Start: {s_in}/{v_in} - {tc_s_in} / {tc_v_in}
@@ -38,6 +39,7 @@ Shot Edit Out:      {edit_out} - {tc_edit_out}""".format(**data)
 		else:
 			text += '\n\tLength: %s' % s.cut_duration
 	else:
+		# Version & shot have same in/out, so print something simpler
 		text = \
 		    """{code}
 Version Start:  {v_in} - {tc_v_in}

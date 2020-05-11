@@ -520,14 +520,32 @@ def main(project, steps, seqs=None, shots=None,
          update_changed = FLAGS['update_changed'],
          overwrite_unchanged = FLAGS['overwrite_unchanged'],
          output_dir = FLAGS['output_dir'],
-         qube = FLAGS['qube'],
+         #qube = FLAGS['qube'],
          execute_local = FLAGS['execute_local'],
          execute_local_main_thread = False,
          dry_run = False):
+	""" :
+
+	    from qshot.apps.export_shots_to_mov import export_shots_to_mov2 as ex
+	    ex.main('2020_partnertrailer',
+	            'anim,layout,render,light,cache_anim,comp,block'.split(','),
+	            seqs=None,
+	            shots=('q001.0_s001.0','q001.0_s005.0'),#q001.0_s019.0,q001.0_s010.0,q001.0_s012.0,q001.0_s014.0,q001.0_s004.0,q001.0_s018.0,q001.0_s007.0,q001.0_s009.0,q001.0_s003.0,q001.0_s006.0,q001.0_s011.0,q001.0_s017.0,q001.0_s013.0,q001.0_s002.0,q001.0_s015.0,q001.0_s016.0,q001.0_s008.0,q001.0_s020.0'.split(','),
+	            create_new = True,
+	            update_changed = True,
+	            overwrite_unchanged = False,
+	            #output_dir = FLAGS['output_dir'],
+	            #qube = FLAGS['qube'],
+	            execute_local = True,
+	            execute_local_main_thread = True,
+	            dry_run = dry_run
+	            )
 	"""
-	The qube and execute_local arguments are a bit of a mess.
-	When running local job, we'll still use qube=True, as the code for
-	none-qube jobs is outdated"""
+
+	# FixMe: The qube and execute_local arguments are a bit of a mess.
+	# When running local job, we'll still use qube=True, as the code for
+	# none-qube jobs is outdated"""
+	qube = True
 	if isinstance(shots, basestring):
 		shots = [shots]
 
