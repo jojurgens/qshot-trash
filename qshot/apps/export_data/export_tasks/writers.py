@@ -10,6 +10,7 @@ class Writer(object):
 		self.projectname = projectname
 		self.link_type = link_type
 		self.columns = columns
+		self.column_names = [row[c] for c in column_names if row['link_type'] in (self.link_type, 'all')]
 		self.rows = rows
 		self.data = None
 
@@ -31,7 +32,7 @@ class Writer(object):
 			t.align[c]='r' if c in ('bid_days','days_adjust','worked','remaining','assignee_id') else 'l'
 
 		for row in self.rows:
-			row = [row[c] for c in column_names]
+			row = [row[c] for c in column_names if row['link_type'] in (self.link_type, 'all')]
 			t.add_row(row)
 		return t
 

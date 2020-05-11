@@ -11,6 +11,7 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 
+import qshot
 from qshot.sql.model import Task, TABLES
 from qshot.sql.schema import SCHEMA
 import config
@@ -47,7 +48,6 @@ class TaskExporter(object):
 		entity_id (list): Optional list of entities (assets, seqs or shots) to etract data for.
 			The default is to use all entities of given ``link_type`` on given project
 		decimal_point (str): '.' or ','
-		use_sqalchemy (bool): Use full SqlAlchemy, not api. Api usage is ojnly supported in Qshot 3.5
 	"""
 	_writer_classes = {} # Important! The writer classes must be added a the end of this script!
 	"""List of available writers - Excel, OmniPlan, etc"""
@@ -56,10 +56,10 @@ class TaskExporter(object):
 	# gui friendly names and the specific names currently used in OmniPlan.
 	# When exporting to Google Sheets/Excel, the `Pretty` names should probably be fine
 	_columns = [
-        # tasktype  qshot              Pretty                # OmniPlan        Ms Project
+        # link_type qshot                Pretty              # OmniPlan        Ms Project
         ('all',     'link_id'          , 'Entity id'      ,  'entity id'     , 'qs Entity id'       ),
         ('all',     'link_type'        , 'Entity type'    ,  'entity type'   , 'qs Entity type'     ),
-        ('ass',     'asset_type'       , 'Asset type'     ,  'asset type'    , 'qs Asset type'      ),
+        ('Asset',   'asset_type'       , 'Asset type'     ,  'asset type'    , 'qs Asset type'      ),
         ('all',     'link_name'        , 'Entity'         ,  'entity'        , 'qs Entity'          ),
         ('all',     'id'               , 'Task id'        ,  'task id'       , 'qs Task id'         ),
         ('all',     'code'             , 'Task Name'      ,  'task name'     , 'Name'               ),
@@ -70,11 +70,21 @@ class TaskExporter(object):
         ('all',     'bid_days'         , 'Bid Days'       ,  'bid_days'      , 'qs Bid Days'        ),
         ('all',     'days_adjust'      , 'Days Adjust'    ,  'days_adjust'   , 'qs Days Adjust'     ),
         ('all',     'worked'           , 'Days Worked'    ,  'worked'        , 'qs Days Worked'     ),
-        ('all',     'remaining'        , 'Days Remaining' ,  'remaining'     , 'qs Days Remaining'  ), ]
-	_columns = [dict(zip(('tasktype', 'qshot', 'pretty', 'omniplan', 'msproject'), x))
+        ('all',     'remaining'        , 'Days Remaining' ,  'remaining'     , 'qs Days Remaining'  ),
+ 		('Shot',     ''                , 'seq id'         ,  'seq id'        ,  ''),
+		('Shot',     ''                , 'seq status'     ,  'seq status'    ,  ''),
+		('Shot',     ''                , 'seq title'      ,  'seq title'     ,  ''),
+		('Shot',     ''                , 'type'           ,  'type'          ,  ''),
+		('Shot',     ''                , 'seq frames'     ,  'seq frames'    ,  ''),
+		('Shot',     ''                , 'seq seconds'    ,  'seq seconds'   ,  ''),
+		('Shot',     ''                , 'shot count'     ,  'shot count'    ,  ''),
+		('Shot',     ''                , 'seq location'   ,  'seq location'  ,  ''),
+		('Shot',     ''                , 'time of day'    ,  'time of day'   ,  ''),
+		]
+	_columns = [dict(zip(('link_type', 'qshot', 'pretty', 'omniplan', 'msproject'), x))
                 for x in _columns]
 
-	def __init__(self, link_type, projectname, entity_ids=None, decimal_point='.', use_sqalchemy=True):
+	def __init__(self, link_type, projectname, entity_ids=None, decimal_point='.'):
 		self.link_type, self.projectname, self.entity_ids \
             = (link_type, projectname, entity_ids)
 		#if self.link_type=='Asset':#	self.columns = self._columns
@@ -86,21 +96,8 @@ class TaskExporter(object):
 		self._query, self.tasks, self.entities = None, None, {}
 		self._writers = {}
 		self._decimal_point = decimal_point
-		self._use_sqalchemy = use_sqalchemy
 
 	def fetch(self, limit=None, offset=None, **filters):
-		if self._use_sqalchemy:
-			query, entities, tasks = self._fetch_sqlalchemy(limit, offset, **filters)
-		else:
-			# self._fetch_api not supported yet, so just use SqlAlchemy
-			raise NotImplementedError('api fetching')
-			##self.tasks = self._fetch_api(**filters)
-
-		self.query, self.tasks = (query, tasks)
-		self.entities['Asset'] = entities
-		return self.tasks
-
-	def _fetch_sqlalchemy(self, limit=None, offset=None, **filters):
 		# Construct the SqlAlchemy query. `Task.query` is a helper method that
 		# does the same as calling `Task.session.query(Task)`. It takes several
 		# arguments - order_by, limit, offset, joinedload, etc. For more advanced
@@ -116,7 +113,8 @@ class TaskExporter(object):
 		link_type = self.link_type
 
 		table = TABLES[link_type]
-		query = table.query(joinedload=['tasks'], precommit=True)\
+		joinload = ['tasks', 'sequence'] if link_type=='Shot' else ['tasks']
+		query = table.query(joinedload=joinload, precommit=True)\
                      .filter(table.projectname==self.projectname)
 		if filters:
 			# Add filters to the query. Make sure you cast the query to a new
@@ -150,6 +148,7 @@ class TaskExporter(object):
 		# Node.children.property.strategy.join_depth or something like that
 		taskquery = Task.query(joinedload=['users', link_type.lower()], precommit=False)\
                         .filter(Task.link_type==link_type,
+								Task.step.notin_(['animatic']),\
                                 Task.projectname==self.projectname)
 		if self.entity_ids:
 			raise NotImplementedError('entity_ids')
@@ -169,8 +168,9 @@ class TaskExporter(object):
 			if not len(tasks) == len(tasks2) == len(tasks3):
 				raise Exception('%i %s %s' % (len(tasks), len(tasks2), len(tasks3)))
 
-		return (query, entities, tasks)
-		#return self
+		self.query, self.tasks = (query, tasks)
+		self.entities = entities
+		return tasks
 
 	def _fetch_api(self, **kwargs):
 		"""
@@ -212,70 +212,9 @@ class TaskExporter(object):
 		schema = SCHEMA['Task']
 
 		for t in sorted(tasks, key=lambda t: t.code.lower()):#[:22]:
-			if t.status=='omt' or t.step in config.IGNORE_STEPS:
-				# Not quite sure how to handle omitted tasks. An omitted task is
-				# not meant to be worked on, and by default, the production
-				# managers prefer to leave them out of any Google/Excel sheets -
-				# so if the task doesn't exist in the sheet, don't create it.
-				# However, there are lots of cases where the task does exist in
-				# the sheet with a different status, as it has just been set to
-				# Omit in Qshot. In those cases the task needs to be changed in
-				# the sheet as well, so we do need to include them
-				continue
-
-			data = {}
-			for col in ['id', 'step', 'status', 'code', 'bid_days', 'days_adjust',
-                      'worked', 'remaining']:
-				v = t[col]
-				if v is None:
-					# Set default values on columns that are NULL in the database.
-					# Perhaps we should set int/float columns to empty strings
-					# in the sheet to '' as well - empty columns are easier on
-					# the eye than lots and lots of cells with value 10
-					if schema[col]['type'] in ('Integer', 'Float'):
-						v = 0
-					else:
-						v = ''
-
-				elif schema[col]['type']=='Float':
-					# Eehhrrm, MsProject at least needs floats to have ',' as
-					# decimal points when parsing a csv. Probably Excel as
-					# well - no idea about how this works with Google apis.
-					# Leave a comment in this spot when you've figured it out!
-					#
-					# Benjamin says: Google requires ".", but we do it in export_gspread.
-					# Refactor required for a sane fix (putting formatting into the writers)
-					if self._decimal_point == ',':
-						v = str(v).replace('.',',')
-				data[col] = v
-
-			if t.users:
-				# There's quite a bunch of ways that names are stored in the
-				# database. `shortname` is what the users see in Qshot, but
-				# usually the most correct one is `ms_project_name`, which matches
-				# the full user name in Active Directory. I don't really remember,
-				# so feel free to ask
-				#
-				# While Task.users <-> User.tasks is an m2m relationship, we only
-				# support one user assigned to each task on shots and assets,
-				# so using the first member of the list is completely safe here
-				data['assignee'] = t.users[0].shortname # t.users[0].ms_project_name or
-				data['assignee_id'] = t.users[0].id
-			else:
-				data['assignee'] = ''
-				data['assignee_id'] = ''
-
-			if self.link_type=='Asset':
-				data['asset_type'] = t.asset.type  # shots not implemented here yet
-			else:
-				# shots/sequences not implemented here yet
-				LKGLIGKHGKHGLHGKHGKHGKHGKHG(__KKJKJKJKJKJKKJK='(*(*(*(*(*')
-				data['asset_type'] = 's'
-
-			data['link_id'] = t.ENTITY_ID  # shots not implemented here yet
-			data['link_name'] = t.ENTITY.code
-			data['link_type'] = t.link_type
-			rows.append(data)
+			entry = TaskEntry(self.link_type, t, self._decimal_point)
+			if not entry._ignore:
+				rows.append(entry.data)
 		self.rows = rows
 		return self
 
@@ -310,6 +249,91 @@ class TaskExporter(object):
 		writer = self._get_writer('excel', refresh)
 		isinstance(writer, writers.ExcelWriter)
 		return writer
+
+
+class TaskEntry(qshot.sdict):
+	def __init__(self, link_type, task, decimal_point):
+		self._task = task
+		self._link_type = link_type
+		self._ignore = False
+		self._decimal_point = decimal_point
+
+		self.main()
+
+	def main(self):
+		t = self._task
+		schema = SCHEMA['Task']
+		if t.status=='omt' or t.step in config.IGNORE_STEPS:
+			# Not quite sure how to handle omitted tasks. An omitted task is
+			# not meant to be worked on, and by default, the production
+			# managers prefer to leave them out of any Google/Excel sheets -
+			# so if the task doesn't exist in the sheet, don't create it.
+			# However, there are lots of cases where the task does exist in
+			# the sheet with a different status, as it has just been set to
+			# Omit in Qshot. In those cases the task needs to be changed in
+			# the sheet as well, so we do need to include them
+			self._ignore = True
+			return
+
+		data = self.data = {}
+		for col in ['id', 'step', 'status', 'code', 'bid_days', 'days_adjust',
+					'worked', 'remaining']:
+			v = t[col]
+			if v is None:
+				# Set default values on columns that are NULL in the database.
+				# Perhaps we should set int/float columns to empty strings
+				# in the sheet to '' as well - empty columns are easier on
+				# the eye than lots and lots of cells with value 10
+				if schema[col]['type'] in ('Integer', 'Float'):
+					v = 0
+				else:
+					v = ''
+
+			elif schema[col]['type']=='Float':
+				# Eehhrrm, MsProject at least needs floats to have ',' as
+				# decimal points when parsing a csv. Probably Excel as
+				# well - no idea about how this works with Google apis.
+				# Leave a comment in this spot when you've figured it out!
+				#
+				# Benjamin says: Google requires ".", but we do it in export_gspread.
+				# Refactor required for a sane fix (putting formatting into the writers)
+				if self._decimal_point == ',':
+					v = str(v).replace('.',',')
+			data[col] = v
+
+		if t.users:
+			# There's quite a bunch of ways that names are stored in the
+			# database. `shortname` is what the users see in Qshot, but
+			# usually the most correct one is `ms_project_name`, which matches
+			# the full user name in Active Directory. I don't really remember,
+			# so feel free to ask
+			#
+			# While Task.users <-> User.tasks is an m2m relationship, we only
+			# support one user assigned to each task on shots and assets,
+			# so using the first member of the list is completely safe here
+			data['assignee'] = t.users[0].shortname # t.users[0].ms_project_name or
+			data['assignee_id'] = t.users[0].id
+		else:
+			data['assignee'] = ''
+			data['assignee_id'] = ''
+
+		if self._link_type=='Asset':
+			data['asset_type'] = t.asset.type  # shots not implemented here yet
+		else:
+			seq = t.shot.sequence
+			data['seq id']      = seq.id
+			data['seq status']  = seq.status
+			data['seq title']   = '%s - %s' % (seq.code, seq.title)
+			data['type']        = seq.sequence_type
+			data['seq frames']  = seq.cut_duration
+			data['seq seconds'] = seq.seconds
+			data['shot count']  = seq.shot_count
+			data['seq location']= seq.location
+			data['time of day'] = seq.time_of_day
+
+		data['link_id'] = t.ENTITY_ID  # shots not implemented here yet
+		data['link_name'] = t.ENTITY.code
+		data['link_type'] = t.link_type
 
 
 # Register writers
@@ -347,9 +371,14 @@ def run(save_format, entity_type, projectname, targetdir=config.DEFAULT_SAVEDIR,
 		Path.selectfile(fp)
 	return exporter, writer, fp
 
-def _test_omniplan_writer():
+def _test_omniplan_writer__assets():
 	# dirty unittest hack - just assert that the text is what we expect
 	exporter, writer, filepath = run('omniplan', 'Asset', 'reven',
+									 config.DEFAULT_SAVEDIR+'/unittests', show_file=1)
+
+def _test_omniplan_writer__shot():
+	# dirty unittest hack - just assert that the text is what we expect
+	exporter, writer, filepath = run('omniplan', 'Shot', 'reven',
 									 config.DEFAULT_SAVEDIR+'/unittests', show_file=1)
 	import csv
 	with open(filepath, 'rt') as f:
@@ -364,14 +393,15 @@ def _test_omniplan_writer():
 		{'username': 'Henrik', 'task id': '161571', 'asset type': 'Char', 'entity id': '9542', 'days_adjust': '0', 'bid_days': '0', 'entity': 'nisse', 'step': 'groom', 'status': 'fin', 'entity type': 'Asset', 'worked': '0', 'task name': 'nisse_groom', 'remaining': '0'},
 		{'username': 'Julian', 'task id': '155563', 'asset type': 'Char', 'entity id': '9542', 'days_adjust': '0', 'bid_days': '0', 'entity': 'nisse', 'step': 'look', 'status': 'fin', 'entity type': 'Asset', 'worked': '5.87', 'task name': 'nisse_look', 'remaining': '-5.87'},
 		{'username': 'Julian', 'task id': '155555', 'asset type': 'Char', 'entity id': '9542', 'days_adjust': '0', 'bid_days': '0', 'entity': 'nisse', 'step': 'model', 'status': 'fin', 'entity type': 'Asset', 'worked': '7.0', 'task name': 'nisse_model', 'remaining': '-7.0'},
-		{'username': 'Frode', 'task id': '152716', 'asset type': 'Char', 'entity id': '9542', 'days_adjust': '0', 'bid_days': '0', 'entity': 'nisse', 'step': 'rig', 'status': 'fin', 'entity type': 'Asset', 'worked': '4.61', 'task name': 'nisse_rig', 'remaining': '-4.61'},
-		{'username': '', 'task id': '155571', 'asset type': 'Char', 'entity id': '9542', 'days_adjust': '0', 'bid_days': '0', 'entity': 'nisse', 'step': 'shapes', 'status': 'fin', 'entity type': 'Asset', 'worked': '4.8', 'task name': 'nisse_shapes', 'remaining': '-4.8'}]
+		{'username': 'Frode',  'task id': '152716', 'asset type': 'Char', 'entity id': '9542', 'days_adjust': '0', 'bid_days': '0', 'entity': 'nisse', 'step': 'rig', 'status': 'fin', 'entity type': 'Asset', 'worked': '4.61', 'task name': 'nisse_rig', 'remaining': '-4.61'},
+		{'username': '',       'task id': '155571', 'asset type': 'Char', 'entity id': '9542', 'days_adjust': '0', 'bid_days': '0', 'entity': 'nisse', 'step': 'shapes', 'status': 'fin', 'entity type': 'Asset', 'worked': '4.8', 'task name': 'nisse_shapes', 'remaining': '-4.8'}]
 
 
 
 if __name__=="__main__":
 	if sys.argv[1]=='test':
-		_test_omniplan_writer()
+		_test_omniplan_writer__shot()
+		_test_omniplan_writer__assets()
 	else:
 		save_format, entity_type, projectname, targetdir = sys.argv[1:]
-	run(save_format, entity_type, projectname, targetdir)#, entity_ids=[9565, 9566, 9564, 9540, 9562, 9541, 9542])
+		run(save_format, entity_type, projectname, targetdir)#, entity_ids=[9565, 9566, 9564, 9540, 9562, 9541, 9542])
