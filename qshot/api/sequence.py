@@ -60,3 +60,50 @@ def create_sequence(code        = '',
 def create(*args, **kwargs):
 	qshot.RAISE_HELL('renamed function create')
 	return create_sequence(*args, **kwargs)
+
+def set_length(projectname, seqs=None, preview=False, commit=True, precommit=False, dry_run=False):
+	# FixMe: Make this a maintenance script
+	# ToDo: Use api
+	# ToDo: Support filters
+	tm = time.time()
+	changes = []
+	if not seqs:
+		seqs = m.Sequence.find(m.Sequence.projectname==projectname,
+			                   joinedload=['shots'],
+							   precommit=precommit)
+	_log.debug('Update sequence length & shot count on %i seqs' % len(seqs))
+
+	for seq in seqs:
+		shots = [s for s in seq.shots
+		         if s.cut_duration and not s.retired and s.status!='omt']
+		shot_count = len(shots)
+		seq_length = sum([s.cut_duration for s in shots])
+
+		if seq_length != seq.cut_duration:
+			_log.debug( '%s: Change length from %s to %s' % (seq.code, seq.cut_duration, seq_length))
+			changes.append([seq, 'cut_duration', seq_length])
+
+		if shot_count != seq.shot_count:
+			_log.debug( '%s: Change shotcount from %s to %s' % (seq.code, seq.shot_count, shot_count))
+			changes.append([seq, 'shot_count', shot_count])
+
+		# Just to be on the safe side - no wait, this is covered already
+		if seq.cut_duration is None and not seq_length and shots:
+			qshot.RAISE_HELL('UPDATE Sequence SET cut_duration = 0 WHERE id=%s;' % seq.id)
+			changes.append([seq, 'cut_duration', 0])
+		if seq.shot_count is None and not shot_count and shots:
+			qshot.RAISE_HELL('UPDATE Sequence SET shot_count = 0 WHERE id=%s;' % seq.id)
+			changes.append([seq, 'shot_count', 0])
+
+	if changes:
+		if preview:
+			raise qshot.exc.ArgumentError("Cannot update database when 'preview' is True")
+
+		if not dry_run:
+			for seq, attr, value in changes:
+				setattr(seq, attr, value)
+		if commit:
+			_log.debug('Commit changes')
+			m.Sequence.commit()
+	else:
+		_log.nag('No changes')

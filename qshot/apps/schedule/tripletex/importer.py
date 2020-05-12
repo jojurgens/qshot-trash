@@ -51,7 +51,7 @@ Update Qshot
 """
 
 from __future__ import division
-__all__ = ('TruckerTexas set_seq_length main TIMING update_db_tasks'
+__all__ = ('TruckerTexas main TIMING update_db_tasks'
            ' setup_ipython update_bid_days copy_seq_to_shot RAW_INPUT CSV_DIR').split(' ')
 
 ENCODING = 'cp1252'
@@ -1177,56 +1177,6 @@ class TaskSummaryList(UserList):
 		return TaskSummaryList(tasks)
 
 
-def set_seq_length(projectname, seqs=None, preview=False, commit=True): # fixme: Move this to maintenance
-	tm = time.time()
-	changes = []
-	if not seqs:
-		seqs = m.Sequence.find(m.Sequence.projectname==projectname,
-			                   joinedload=['shots'])
-	LOG.debug('Update sequence length & shot count on %i seqs' % len(seqs))
-
-	for seq in seqs:
-		shots = [s for s in seq.shots
-		         if s.cut_duration and not s.retired and s.status!='omt']
-		shot_count = len(shots)
-		seq_length = sum([s.cut_duration for s in shots])
-
-		if seq_length != seq.cut_duration:
-			msg = (('%s: '%seq.code) + CYAN +
-				   ('Change length from %s to %s'
-					% (seq.cut_duration, seq_length)) + RESET)
-			LOG.nag(msg)
-			print(msg)
-			changes.append([seq, 'cut_duration', seq_length])
-
-		if shot_count != seq.shot_count:
-			msg = (('%s: '%seq.code) + CYAN +
-				   ('Change shotcount from %s to %s'
-					% (seq.shot_count, shot_count)) + RESET)
-			LOG.nag(msg)
-			print(msg)
-			changes.append([seq, 'shot_count', shot_count])
-
-		# Just to be on the safe side - no wait, this is covered already
-		if seq.cut_duration is None and not seq_length and shots:
-			qshot.RAISE_HELL('UPDATE Sequence SET cut_duration = 0 WHERE id=%s;' % seq.id)
-			changes.append([seq, 'cut_duration', 0])
-		if seq.shot_count is None and not shot_count and shots:
-			qshot.RAISE_HELL('UPDATE Sequence SET shot_count = 0 WHERE id=%s;' % seq.id)
-			changes.append([seq, 'shot_count', 0])
-
-	if changes and commit:
-		if preview:
-			raise qshot.exc.ArgumentError("Cannot update database when 'preview' is True")
-
-		for seq, attr, value in changes:
-			setattr(seq, attr, value)
-		LOG.debug('Commit changes to sequence lengths')
-		m.Sequence.commit()
-	else:
-		LOG.debug('No changes to sequence lengths')
-
-
 def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_path='',
                     raw_input_=False, print_changes=True, preview=False):
 	"""
@@ -1614,7 +1564,7 @@ def update_bid_days(projectname, commit=True):
 
 	LOG.debug('SQL: Found %i sequences with %i shots in %s sec' \
 	      % (len(seqs), len(shot_ids), round(time.time()-tm, 3)))
-	set_seq_length(projectname, seqs)
+	api.sequence.set_length(projectname, seqs)
 
 	changes = []
 	layout_sec_per_day = projectconfig.sec_per_day(projectname, 'layout')
