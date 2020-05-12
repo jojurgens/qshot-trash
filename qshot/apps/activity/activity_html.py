@@ -14,11 +14,11 @@ _TODAY = dt.date.today()
 STYLE = {
     'headline': 'color:#B3CFFF; font-weight:bold',
     'light': 'color:rgb(230,230,230);',
-    'greyspan': '<span style="color:#b7b7bb">',
-    'nowrap': '<span style="white-space: nowrap;">',
-    'box': '<div style="margin-bottom:10px;">',
-    'box2': ('<div style="margin-bottom:10px; padding:5px;'+
-            'border:1px solid rgb(80,80,80);">')
+    'greyspan': '<SPAN style="color:#b7b7bb" id="greyspan">',
+    'nowrap': '<SPAN style="white-space: nowrap; id="nowrap"">',
+    'box': '<DIV style="margin-bottom:10px;" id="box">',
+    'box2': ('<DIV style="margin-bottom:10px; padding:5px;'+
+            'border:1px solid rgb(80,80,80);" id="box2">')
 }
 TEMPLATE_VERSION_W_THUMBNAIL = """
 	%(box)s
@@ -281,7 +281,9 @@ class ActivityEntry(object):
 			                 ' to {status_icon} {new_status_name}').format(**x)
 
 
-		if x['group'] == 'task_status':
+		if x['group'] == 'export_dailies':
+			return export_dailies(x)
+		elif x['group'] == 'task_status':
 			TASK_ENTRY(x)
 		elif (self.parent_type=='Version'
 		      and '(%s)' % self.first_parent['step'] in x['name']):
@@ -375,6 +377,37 @@ class ActivityEntry(object):
 		html_text = TEMPLATE_1.format(**x)
 		return html_text
 
+def export_dailies(ac):
+	_unpickle(ac)
+	data = ac.copy()
+	data.update(STYLE)
+	data['text'] = 'Source date: %s' % ac['data']['source_date'].strftime('%Y-%m-%d %H:%M:%S')
+	data['target_name'] = qshot.Path(ac['data']['target']).name
+
+
+	html = """
+{box}
+    {nowrap}
+        <SPAN style={headline} id=headline>
+            <b>Export to dailies</b>
+        </span> <! end headline>
+        {greyspan}
+            ({ago})
+            <BR>
+        </span><! end greyspan>
+    </span>
+    <div style="{light}; font-family:arial; font-size:12px; margin-left:10px; white-space: wrap;">
+        <b>{target_name}</b> -
+            {greyspan}
+                {prettyday}
+                </font><br>
+                <SPAN style="{light}; font-size:11px">
+                    {text}
+				</span>
+			</span> <! end greyspan>
+    </div>
+</div>""".format(**data)
+	return [html]
 
 def nice_day_lalala(day):
 	import datetime as dt

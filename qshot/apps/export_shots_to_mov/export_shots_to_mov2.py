@@ -1,3 +1,8 @@
+"""
+TODO 2020:
+dry_run
+"""
+from __future__ import print_function as _print_function
 import time
 import datetime as dt
 import sys
@@ -104,15 +109,15 @@ FLAGS = {
 ##	versions = api._fnd('Version', filters)
 ##	versions
 ##
-##	print '%i versions: %s sec' % (len(versions), round(time.time()-tm, 3))
+##	print( '%i versions: %s sec' % (len(versions), round(time.time()-tm, 3)))
 ##
 ##	tm = time.time()
 ##	version_shots = versions.fetch_shots()
-##	print '%i shots: %s sec' % (len(version_shots), round(time.time()-tm, 3))
+##	print( '%i shots: %s sec' % (len(version_shots), round(time.time()-tm, 3)))
 ##
 ##	tm = time.time()
 ##	version_movies = versions.fetch_movies()
-##	print '%i movies w shots: %s sec' % (len(version_movies), round(time.time()-tm, 3))
+##	print( '%i movies w shots: %s sec' % (len(version_movies), round(time.time()-tm, 3)))
 ##
 ##	# In order to use the rv functionality, we need to set the latest_version
 ##	# field on each shot, since that's the way it works with QshotWindow. Note
@@ -203,12 +208,14 @@ def export_quicktime(entity_type,
                      overwrite_unchanged = False,
                      qube = QUBE,
                      execute_local = False,
+                     execute_local_main_thread = False,
                      error_callback = None,
                      playback_settings = _OPTIONS,
-                     renderargs=None):
+                     renderargs = None,
+                     dry_run = False):
 
 	# export_quicktime > do_submit  > submit_batch_command
-	##print """import qshot.apps.export_shots_to_mov
+	##print( """import qshot.apps.export_shots_to_mov)
 	kwargs = locals().copy()
 	kwargs.pop('entities')
 	LOG.info('export_quicktime')
@@ -218,7 +225,10 @@ ex.export_quicktime('{etyp}', {ent_ids},
                  create_new = {create_new},
                  update_changed = {update_changed},
                  overwrite_unchanged = {overwrite_unchanged},
-                 qube = {qube}"""
+                 qube = {qube},
+	             execute_local={execute_local}, execute_local_main_thread={execute_local_main_thread},
+	             error_callback={error_callback}, playback_settings={playback_settings},
+	             dry_run={dry_run}, renderargs={renderargs})"""
 	       .format(etyp=entity_type, ent_ids=map(int, [x['id'] for x in entities]), **locals()))
 
 	if not entities:
@@ -264,7 +274,7 @@ ex.export_quicktime('{etyp}', {ent_ids},
 		print('\nOVERWRITE MOVIES\n  ' +
 	          '\n  '.join(['%s > %s' % (x['version_code'],x['movie']) for x in UPDATE]))
 
-	print '-' * 100
+	print( '-' * 100)
 
 	if kwargs.get('execute_local'):
 		movs = []
@@ -281,7 +291,9 @@ ex.export_quicktime('{etyp}', {ent_ids},
 		else:
 			PRINT('Execute on local machine')
 			do_submit('execute_local', projectname, project_id,
-			          entries=movs, qube=False, execute_local=True)
+			          entries=movs, qube=False, execute_local=True,
+			          execute_local_main_thread=execute_local_main_thread,
+			          dry_run=dry_run)
 	else:
 		# FixMe: Is there any reason why we're submitting update, new and
 		# overwrite as separate jobs - other than showing what it is in the Job Name?
@@ -291,7 +303,8 @@ ex.export_quicktime('{etyp}', {ent_ids},
 		    'projectname': projectname,
 		    'project_id': project_id,
 		    'qube': QUBE,
-		    'renderargs': renderargs
+		    'renderargs': renderargs,
+		    'dry_run': dry_run
 		}
 		if NEW and kwargs['create_new']: # QUBE SUBMIT NEW
 			do_submit('create', entries=NEW, **args)
@@ -321,7 +334,8 @@ ex.export_quicktime('{etyp}', {ent_ids},
 		if kwargs['overwrite_unchanged']:
 			print('Re-rendering %i identical movies' % len(result['same']))
 
-		print 'Running local jobs in separate process. You can close this window now'
+		if not execute_local_main_thread:
+			print( 'Running local jobs in separate process. You can close this window now')
 	else:
 		print('\n'.join(did_what))
 		print('-'*80)
@@ -429,7 +443,8 @@ def _get_movie_path(version, entity, prpaths):
 	return outpath
 
 def do_submit(what, projectname, project_id, entries, qube=QUBE,
-              execute_local=False, renderargs=None):
+              execute_local=False, execute_local_main_thread=False,
+              renderargs=None, dry_run=False):
 	# export_quicktime > do_submit  > submit_batch_command
 	TEXT = []
 	PATHS = []
@@ -455,7 +470,7 @@ def do_submit(what, projectname, project_id, entries, qube=QUBE,
 
 ##	text = '\n'.join([e['movie'] for e in entries])
 	text += '\n\n' + '\n\n'.join(TEXT)
-	print text
+	print( text)
 	FLUSH()
 	if SAVE_ACTIVITY:
 		args = {'projectname': projectname,
@@ -470,7 +485,10 @@ def do_submit(what, projectname, project_id, entries, qube=QUBE,
 		description = ('{username} submitted {count} Quicktime '
 			           '{what} job{s} on {projectname}').format(**args)
 
-		activity = m.Activity(code        = code,
+		if dry_run:
+			print("Save Actvity - name='{name}', group='{group}', description='{description}'".format(**locals()))
+		else:
+			activity = m.Activity(code        = code,
 	                          name        = name,
 	                          group       = 'quicktime',
 	                          text        = text,
@@ -484,9 +502,11 @@ def do_submit(what, projectname, project_id, entries, qube=QUBE,
 	batchfile, job = submit.submit_batch_command(what, projectname,
                                                  entries = BATCH_COMMANDS,
 	                                             qube = qube,
-                                                 execute_local = execute_local,
-                                                 renderargs = renderargs)
-	if SAVE_ACTIVITY:
+	                                             execute_local = execute_local,
+	                                             execute_local_main_thread = execute_local_main_thread,
+                                                 renderargs = renderargs,
+	                                             dry_run = dry_run)
+	if SAVE_ACTIVITY and not dry_run:
 		if job:
 			activity.description += ' (Qube id: %i)' % job['id']
 		else:
@@ -500,12 +520,32 @@ def main(project, steps, seqs=None, shots=None,
          update_changed = FLAGS['update_changed'],
          overwrite_unchanged = FLAGS['overwrite_unchanged'],
          output_dir = FLAGS['output_dir'],
-         qube = FLAGS['qube'],
-         execute_local = FLAGS['execute_local']):
+         #qube = FLAGS['qube'],
+         execute_local = FLAGS['execute_local'],
+         execute_local_main_thread = False,
+         dry_run = False):
+	""" :
+
+	    from qshot.apps.export_shots_to_mov import export_shots_to_mov2 as ex
+	    ex.main('2020_partnertrailer',
+	            'anim,layout,render,light,cache_anim,comp,block'.split(','),
+	            seqs=None,
+	            shots=('q001.0_s001.0','q001.0_s005.0'),#q001.0_s019.0,q001.0_s010.0,q001.0_s012.0,q001.0_s014.0,q001.0_s004.0,q001.0_s018.0,q001.0_s007.0,q001.0_s009.0,q001.0_s003.0,q001.0_s006.0,q001.0_s011.0,q001.0_s017.0,q001.0_s013.0,q001.0_s002.0,q001.0_s015.0,q001.0_s016.0,q001.0_s008.0,q001.0_s020.0'.split(','),
+	            create_new = True,
+	            update_changed = True,
+	            overwrite_unchanged = False,
+	            #output_dir = FLAGS['output_dir'],
+	            #qube = FLAGS['qube'],
+	            execute_local = True,
+	            execute_local_main_thread = True,
+	            dry_run = dry_run
+	            )
 	"""
-	The qube and execute_local arguments are a bit of a mess.
-	When running local job, we'll still use qube=True, as the code for
-	none-qube jobs is outdated"""
+
+	# FixMe: The qube and execute_local arguments are a bit of a mess.
+	# When running local job, we'll still use qube=True, as the code for
+	# none-qube jobs is outdated"""
+	qube = True
 	if isinstance(shots, basestring):
 		shots = [shots]
 
@@ -555,8 +595,11 @@ ex.main(project = '{project}',
 
 	result = export_quicktime('Shot', shotrecords, output_dir,
 	                          create_new, update_changed, overwrite_unchanged,
-	                          qube, execute_local,
-	                          renderargs = renderargs)
+	                          qube = qube,
+	                          execute_local = execute_local,
+	                          execute_local_main_thread = execute_local_main_thread,
+	                          renderargs = renderargs,
+	                          dry_run=dry_run)
 	return result
 
 	# Quick'n dirty hack to test which machines can render DNxHR
@@ -579,7 +622,7 @@ ex.main(project = '{project}',
 	##				                      renderargs = renderargs,
 	##				                      extra_rv_args_hack = {'movie_name': str(puter)})
 	##		except Exception as err:
-	##			print err
+	##			print( err)
 
 
 # -project knutsen2 -steps anim,render,comp,preview -shots q017.0_s002.0,q017.0_s005.0,q017.0_s004.0 -overwrite_unchanged True -output_dir -update_changed True -execute_local False -create_new True
@@ -587,11 +630,11 @@ ex.main(project = '{project}',
 if __name__=='__main__':
 	if qshot.DEV:
 		qshot.wing()
-	print '-'*80
+	print( '-'*80)
 	LOG.info(' '.join(sys.argv))
 	print(sys.argv)
 	print('" "'.join(sys.argv))
-	print '-'*80
+	print( '-'*80)
 	FLUSH()
 
 	import argparse
@@ -609,7 +652,7 @@ if __name__=='__main__':
 	for k in ('seqs', 'shots', 'steps'):
 		if flags[k]:
 			flags[k] = flags[k].replace(' ', '').split(',')
-	print ' '.join(sys.argv)
+	print( ' '.join(sys.argv))
 	import pprint
 	pprint.pprint(flags)
 	result = main(**flags)

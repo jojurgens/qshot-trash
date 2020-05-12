@@ -91,3 +91,17 @@ def ssh(hosts, command=''):
 		print(cmd.format(host))
 		os.system(cmd.format(host))
 
+def explorer(hosts, widget=None):
+	missing = []
+	for host in hosts:
+		if os.path.exists('\\\\'+host+'\\qvisten_pipeline'):
+			os.startfile('\\\\'+host+'\\qvisten_pipeline')
+		else:
+			missing.append(host)
+	if missing:
+		msg = 'Could not find\n%s' % '\n'.join(missing)
+		if widget:
+			from qshot.qt import QtGui
+			QtGui.QMessageBox.warning(widget, 'Missing Puters', msg, QtGui.QMessageBox.Ok)
+		else:
+			raise OSError(msg)

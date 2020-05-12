@@ -4730,28 +4730,20 @@ proj.directory-list = [{'dirloc': loc('qgrid2/demos'),
 proj.file-list = [loc('../qshot_main.pyw'),
                   loc('../_qshot_bootstrap.py')]
 proj.file-type = 'shared'
-proj.launch-config = {loc('../../GIGAPY-2017/STALKER/stalker_pyramid/setup.py'): ('p'\
-        'roject',
-        (u'install',
-         '')),
-                      loc('../../knutsen2.bat'): ('project',
-        (u'kutoppen  S:/pipeline/test_projects/qshot_test_project/asset/animal/dog/model/dev/dog_model.ma',
-         '')),
-                      loc('../../qshot-stable/qshot/sm/footage/refresh_take_data.py'): ('p'\
-        'roject',
-        (u' hakkebakke 1',
-         '')),
-                      loc('../../../Users/Jo/Desktop/flask-sqlacodegen/sqlacodegen/main.py'): ('p'\
-        'roject',
-        (u'mysql://root:a@localhost:3306/pfx_dw',
-         '')),
-                      loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/arnold/assprobe/move_to_cloud.py'): ('p'\
+proj.launch-config = {loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/arnold/assprobe/move_to_cloud.py'): ('p'\
         'roject',
         (u'219291',
          '')),
                       loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscripts/apps/arnold/assprobe/move_to_hq.py'): ('p'\
         'roject',
         (u'220806',
+         '')),
+                      loc('../../GIGAPY-2017/STALKER/stalker_pyramid/setup.py'): ('p'\
+        'roject',
+        (u'install',
+         '')),
+                      loc('../../knutsen2.bat'): ('project',
+        (u'kutoppen  S:/pipeline/test_projects/qshot_test_project/asset/animal/dog/model/dev/dog_model.ma',
          '')),
                       loc('../_run_coverage.py'): ('project',
         (u'test',
@@ -4804,6 +4796,14 @@ proj.launch-config = {loc('../../GIGAPY-2017/STALKER/stalker_pyramid/setup.py'):
          '')),
                       loc('../web/django/manage.py'): ('project',
         (u'runserver',
+         '')),
+                      loc('../../qshot-stable/qshot/sm/footage/refresh_take_data.py'): ('p'\
+        'roject',
+        (u' hakkebakke 1',
+         '')),
+                      loc('../../../Users/Jo/Desktop/flask-sqlacodegen/sqlacodegen/main.py'): ('p'\
+        'roject',
+        (u'mysql://root:a@localhost:3306/pfx_dw',
          '')),
                       loc('file:s:/pipeline/qscripts/studio/studio-dev/studio/environment/environment.py'): ('p'\
         'roject',

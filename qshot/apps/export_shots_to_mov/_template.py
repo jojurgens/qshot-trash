@@ -58,8 +58,11 @@ def run_job(entry):
     print('')
     sys.stdout.flush()
 
-    process = subprocess.Popen(entry['command'])
-    print('RESULT: %s', process.communicate())
+    process = subprocess.Popen(entry['command'],
+                               stderr=subprocess.PIPE)
+    # Don't connect stdout - we want printing while process runs. Fix later
+	#                           stdout=subprocess.PIPE,
+    process.communicate() # FIXME: Handle stderr here
 
     print('-'*100)
     print('[QSHOT] Executed Rvio command: %s' % entry['command'])
@@ -70,11 +73,23 @@ if __name__=='__main__':
     print('[QSHOT] sys.argv: %s' % sys.argv)
     print('[QSHOT] flags: %s' % FLAGS)
 
+    # Wiseguys dailies hack
+    if 'wiseguy' in BATCH_COMMANDS[0]['output']:
+		os.system('qshot pull')
+        sys.path.append(r'\\storage01\commercial\wiseguy\2020_partnertrailer\editorial')
+        import export_dailies
+
     if len(sys.argv)==1:
         # Running standalone. Just loop through all jobs
         for index, entry in enumerate(BATCH_COMMANDS):
+            print('Sync to dailies folder')
             run_job(entry)
             print('Finished %i of %i' % (index+1, len(BATCH_COMMANDS)))
+
+            # Wiseguys dailies hack
+            if 'wiseguy' in entry['output']:
+                export_dailies.copy_dailies(entry['output'], dry_run=False)
+
         if os.name=='nt':
             os.system('explorer /select, "%s"'
                       % BATCH_COMMANDS[0]['output'].replace('/', '\\'))
@@ -82,8 +97,14 @@ if __name__=='__main__':
         # When this is called with a number (usually when running in Qube),
         # execute the corresponding job in the BATCH_COMMANDS list.
         index = int(sys.argv[1])
+        entry = BATCH_COMMANDS[index]
+
         print('[QSHOT] Run job %i of %i' % (index+1, len(BATCH_COMMANDS)))
-        run_job(BATCH_COMMANDS[index])
+        run_job(entry)
         print('[QSHOT] Finished %i of %i' % (index+1, len(BATCH_COMMANDS)))
+
+        if 'wiseguy' in BATCH_COMMANDS[0]['output']:
+            print('[QSHOT] Sync to dailies folder')
+            export_dailies.copy_dailies(entry['output'], dry_run=False)
 
     sys.exit(0)

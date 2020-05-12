@@ -4,6 +4,7 @@ Old shit code, still used buy gui. Proper version is in
 C:\qvisten_pipeline\qshit-dev\qshot\apps\export_data\export_tasks
 """
 from __future__ import print_function
+print(__file__)
 import sys, os.path as opd
 
 if __name__=='__main__':

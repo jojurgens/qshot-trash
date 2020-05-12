@@ -8,6 +8,8 @@ __all__ = ['FILELIST', '_FileOperations', 'Path', 'PathMissing', 'PathStr',
 
 # Deleted methods that can still be found in the old QPath:
 # slash, emptydirs, walkdirs, walkfiles, walkfiles2, zipfiles, expand, images, movies
+# TODOs:
+# walk: Having dir_pattern AND patterm is confusing
 
 import sys
 import time
@@ -2496,8 +2498,9 @@ class _WalkList(object):
 						continue
 
 				# pattern matching on dir specifically
+				# fixme: Having dir_pattern AND pattern arguments is confusing
 				childname = os.path.basename(child)
-				if (not args['dir_pattern'] or fnmatch(childname, dir_pattern)) \
+				if (not args['dir_pattern'] or fnmatch(childname, args['dir_pattern'])) \
 				   and (not args['dir_regex'] or re.match(regex, childname)):
 					if args['ignore']:
 						if any([fnmatch(childname, ptrn) for ptrn in ignore]):
