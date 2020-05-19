@@ -129,7 +129,7 @@ PIPELINE_STEPS = _(
                           #'mockup',
                           'model',
                           'look',
-                          #'fur',
+                          'groom',
                           #'shapes',
                           'setdress',
                           'rig',
