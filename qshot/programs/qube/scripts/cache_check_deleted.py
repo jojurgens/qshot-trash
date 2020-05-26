@@ -17,6 +17,7 @@ import qshot.programs.qube.qube_db as qdb
 
 DRY_RUN = False
 
+COMPLETE, WAITING, RUNNING, FUCKED = 'complete', 'waiting', 'running', 'fucked'
 def check_deleted(dry_run=DRY_RUN):
 	"""Set status_override to 'deleted' on cache records that can no longer be found by Qube's api"""
 	tm = time.time()
@@ -28,29 +29,32 @@ def check_deleted(dry_run=DRY_RUN):
 		print('%s: %i jobs' % (project.code, len(jobs)))
 		date_columns = ('timesubmit', 'timestart', 'timecomplete')
 		for i, job in enumerate(jobs):
+			old_status = job['status']
 			qjob = qdb.execute_query('SELECT id, name, status FROM qube.job WHERE id=%i' % job['id'])
 			if not qjob:
-				print('%s: %i of %i - %s (%i)' % (project.code, i+1, len(jobs), job['name'], job['id']))
+				#print('%s: %i of %i - %s (%i)' % (project.code, i+1, len(jobs), job['name'], job['id']))
 				if 'qshot' in job['name']:
 					statement = "UPDATE renderjob SET status_override='deleted' WHERE id=%i" % job['id']
-				elif job['complete'] and not any([job['waiting'], job['running'], job['fucked']]):
+				elif job[COMPLETE] and not any([job[WAITING], job[RUNNING], job[FUCKED]]):
 					statement = "UPDATE renderjob SET status_override='complete' WHERE id=%i" % job['id']
-				elif job['waiting'] and not any([job['complete'], job['running'], job['fucked']]):
+				elif job[WAITING] and not any([job[COMPLETE], job[RUNNING], job[FUCKED]]):
 					statement = "UPDATE renderjob SET status_override='deleted' WHERE id=%i" % job['id']
-				elif not job['complete'] and job['fucked']:
+				elif not job[COMPLETE] and job[FUCKED]:
 					statement = "UPDATE renderjob SET status_override='killed' WHERE id=%i" % job['id']
-				elif not job['complete']:
+				elif not job[COMPLETE]:
 					statement = "UPDATE renderjob SET status_override='deleted' WHERE id=%i" % job['id']
-				else:
+				else: # fixme:maybe set to aborted or something if some frames are completed
 					##print '{waiting} {running} {fucked} {complete} - {name}'.format(**job)
 					statement = "UPDATE renderjob SET status_override='deleted' WHERE id=%i" % job['id']
 
-				print('{statement} /* {time} - {num} of {count} - {name}*/ '
+				if 'qshot' not in job['name']:
+					print('{statement} /* {time} - {num} of {count} - {name} - old status: {old_status} */ '
 					   .format(time=round(time.time()-tm, 3),
 					           statement = statement,
 					           num = i+1,
 					           count = len(jobs),
-					           name = job['name']))
+					           name = job['name'],
+					           old_status = old_status))
 				if not dry_run:
 					sqh._sq_exe(statement)
 
