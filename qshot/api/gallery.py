@@ -635,7 +635,7 @@ def get_paths(items):
 			paths.append(source)
 	return paths
 
-if __name__=='__main__':
+def main():
 	# works on rws02,sm06,stasjon54,rws04,stasjon52,smunit04,sm02,rws04
 	start_time = time.time()
 	_log(1, str(sys.argv), 1, start_time)
@@ -700,3 +700,6 @@ if __name__=='__main__':
 	           start_time = start_time,
 	           refresh = True)
 	_log(1, 'Done', 1, start_time)
+	
+if __name__=='__main__':
+	main()
