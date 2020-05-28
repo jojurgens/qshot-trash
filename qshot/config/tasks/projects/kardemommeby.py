@@ -121,20 +121,16 @@ statuses['slap'] = ['wtg',
 statuses['comp'].insert(-4, 'redo')
 
 del(statuses)
-
-
 PIPELINE_STEPS = _(
     steps = _(Asset    = ('design',
-                          #'sculpt',
-                          #'mockup',
                           'model',
                           'look',
+                          'cloth',
                           'groom',
-                          #'shapes',
-                          'setdress',
+                          'shapes',
+                          'assfx',
                           'rig',
-                          #'cloth',
-                          'assfx'
+                          'setdress',
                           ),
               Shot     = (#'editorial',
                           #'animatic',
