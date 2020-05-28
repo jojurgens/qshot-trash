@@ -520,10 +520,10 @@ def main(project, steps, seqs=None, shots=None,
          update_changed = FLAGS['update_changed'],
          overwrite_unchanged = FLAGS['overwrite_unchanged'],
          output_dir = FLAGS['output_dir'],
-         #qube = FLAGS['qube'],
          execute_local = FLAGS['execute_local'],
          execute_local_main_thread = False,
-         dry_run = False):
+         dry_run = False, 
+         **swallow):
 	""" :
 
 	    from qshot.apps.export_shots_to_mov import export_shots_to_mov2 as ex

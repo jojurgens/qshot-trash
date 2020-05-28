@@ -97,7 +97,8 @@ STEP_STATUS_CONFIG = _(
             status = _STATUS_DEFAULT,
             # The following is used to set the weight on each step, so that
             # they're sorted chronologically:
-            steps = _( # fixme 2.7.2 - assfx mockup
+            steps = _(
+                # Absolutely ALL steps on each entity type
                 Asset    = conf2017.STEP2017.keys(),
 
                 Sequence = ('animatic', 'animatic1', 'animatic2', 'animatic3', 'editorial',
@@ -131,7 +132,16 @@ STEP_STATUS_CONFIG = _(
         default = _(
             status = _STATUS_DEFAULT,
             steps = _(
-                Asset    = ('design', 'model', 'look', 'shapes', 'rig'),
+                Asset    = ('design',
+                            'model',
+                            'look',
+                            'cloth',
+                            'groom',
+                            'shapes',
+                            'assfx',
+                            'rig',
+                            'setdress',
+                            ),
                 Shot     = ('animatic', 'editorial', 'layout', 'block', 'anim', 'cache_anim', 'light', 'render', 'comp'),
                 Sequence = ('animatic', 'editorial', 'layout', 'block', 'anim', 'cache_anim', 'light', 'render', 'comp'),
                 Cut      = ('shoot', 'anim', 'light', 'render', 'comp', 'offline'),
