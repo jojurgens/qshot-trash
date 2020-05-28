@@ -5,14 +5,6 @@ import qshot.programs.dragon.paths as take_paths
 import qshot.icons2 as qicons
 from qshot import Path
 
-try:
-	import qshot.apps.qtray.launcher_config as launcher_config
-except:
-	import sys
-	sys.path.insert(0, r'C:\qvisten_pipeline\qshot\packages\qtray\qtray')
-	import launcher_config
-	sys.path.pop(0)
-
 
 # TODO: Merge SM and 3d nuke menus
 # FIXME: Really not sure where exactly to put this and what to call it
@@ -21,17 +13,12 @@ except:
 class NukeActions(QtCore.QObject):
 	signal_command = QtCore.pyqtSignal(str, object)
 	# dbconfig
-	_nukeVersions_sm = [#(9,False, False), (9,True,False), (9,False,True),
-	                    #'',
-	                    #(10,False, False), (10,True,False), (10,False,True),
-	                    #'',
-	                    (11,False, False), (11,True,False), (11,False,True)]
+	_nukeVersions_sm = [
+		('12.1v1', False, False), ('12.1v1', True, False), ('12.1v1', False, True)]
 
 	_nukeVersions = [
-	                (11,False, False), (11,True,False), (11,False,True),
-	                #'',
-	                #(10,False, False), (10,True,False), (10,False,True),
-	                ]
+		('12.1v1', False, False), ('12.1v1', True, False), ('12.1v1', False, True),
+		('11.3',   False, False), ('11.3',   True, False), ('11.3',   False, True)]
 	_nukeVersions_11 = [
 	                (11,False, False), (11,True,False), (11,False,True)
 	                ]
@@ -361,10 +348,10 @@ def launch_nukefile(filepath, nuke_version=9, nukeX=False, assist=False, beta=Fa
 	elif assist:
 		what = 'nukeassist'
 
-	env_script = r'S:\pipeline\qscripts\studio\studio-qshotdeploy\studio\environment\environment.py'
-	cmd = 'python {env_script} {what} {projectname} -file "{filepath}"'.format(**locals())
+	env_script = r'S:\pipeline\qscripts\studio\studio-master\studio\environment\environment.py'
+	cmd = 'qstart {what} {projectname} -file "{filepath}" --NUKE_VERSION {nuke_version}'.format(**locals())
 	print cmd
-	subprocess.Popen(cmd)
+	subprocess.Popen(cmd, shell=True)
 
 
 def open_dir(path):

@@ -75,7 +75,7 @@ if __name__=='__main__':
 
     # Wiseguys dailies hack
     if 'wiseguy' in BATCH_COMMANDS[0]['output']:
-		os.system('qshot pull')
+        os.system('qshot pull')
         sys.path.append(r'\\storage01\commercial\wiseguy\2020_partnertrailer\editorial')
         import export_dailies
 

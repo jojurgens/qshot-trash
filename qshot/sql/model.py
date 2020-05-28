@@ -749,6 +749,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 			# Bad idea! None + 123 will fail. Should set to 0, but think about
 			# side effects first
 			self.cut_duration = None
+		# todo: Run api.set_seq_length here (might be slow if making a lot of changes)
 
 	@sq.orm.validates('sched_unit')
 	def _validate_sched_unit(self, key, value):
