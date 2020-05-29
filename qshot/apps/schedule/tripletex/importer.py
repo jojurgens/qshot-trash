@@ -207,7 +207,8 @@ class TruckerTexas(object):
 		 self.logentries_unresolved,
 		 self.logentries_no_step,
 		 self.logentries_ignored,
-		 self._task_timelogs) = [], [], [], [], []
+		 self._task_timelogs,
+		 self._missing_employee_id) = [], [], [], [], [], []
 
 		if not lazy:
 			self.read()
@@ -332,9 +333,7 @@ class TruckerTexas(object):
 
 	def _ignore_row(self, row):
 		ignore_entry = (self._projectname, row[NAME], row[DATE], row[USER])
-		if not row[EMPLOYEE_ID]:
-			raise Exception('Employee id missing for user %s' % row[USER])
-		if int(row[EMPLOYEE_ID]) in IGNORE_EMPLOYEE_IDS:
+		if int(row[EMPLOYEE_ID] or -666) in IGNORE_EMPLOYEE_IDS:
 			return True
 		if ignore_entry in IGNORE:
 			##print('ignore',ignore_entry)
@@ -350,6 +349,11 @@ class TruckerTexas(object):
 		      and row[NAME].lower() not in STEP_NAMES):
 			# Ignore rows where the Activity name doesnt start with
 			# ('asset','sequence','seq','shot','char:','prop:','set:')
+			return True
+		elif not row[EMPLOYEE_ID]:
+			# Only check for missing id after weeding out everything else, since we
+			# dont't care about users that arent working on production tasks
+			self._missing_employee_id.append(row[USER])
 			return True
 		return False
 
