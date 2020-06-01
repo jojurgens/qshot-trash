@@ -59,6 +59,7 @@ class _ComboView(QtGui.QListView):
 
 	def event(self, event):
 		if (event.type()==QEvent.KeyPress) and (event.key()==Qt.Key_Tab):
+			# MAYA CRASH: AttributeError: 'PySide2.QtWidgets.QWidgetItem' object has no attribute 'type'
 			_LOG.nag('emit tabKeyPressed')
 			self.tabKeyPressed.emit(event)
 			return True

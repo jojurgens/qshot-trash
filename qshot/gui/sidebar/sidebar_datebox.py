@@ -10,33 +10,9 @@ import qshot.loggers2 as _loggers
 class DateBox(sidebar_box2.Box2):
 	signal_box_is_dirty = QtCore.pyqtSignal(bool)
 	signal_box_changed_2015 = QtCore.pyqtSignal()
-	import qshot.ui.sidebar_task_date_ui as _ui_file
+	import qshot.ui.sidebar_datebox.sidebar_task_date_ui as _ui_file
 
 	_log = _loggers.getLogger('qshot.SIDEBAR.taskbox.DateBox')
-
-##	def __init__(self, parent, *args, **kwargs):
-##		super(DateBox, self).__init__(parent)
-##		self.DICT = self.__dict__
-##		self.config_page = config_page
-##		self._appPrefsPassToBox = appPrefsPassToBox
-##		self.build()
-
-	# Old style, in case we need it when restoring this box
-	"""
-	class DateBox(QtGui.QWidget):
-	signal_box_is_dirty = QtCore.pyqtSignal(bool)
-	signal_boxfilters2_changed = QtCore.pyqtSignal()
-	signal_reloadBox = QtCore.Signal(str) # not in use
-	import qshot.ui.sidebar_task_date_ui as _ui_file
-
-	_log = _loggers.getLogger('qshot.SIDEBAR.taskbox.DateBox')
-
-	def __init__(self, parent, what, APPX, **swallow):
-		super(DateBox, self).__init__(parent)
-		self.appx = qshot.core.connect_to_app2(self, APPX, 'DateBox')
-		self.what = what
-		self.build()
-	"""
 
 	def buildBox(self):
 		self._log.debug('')
@@ -54,16 +30,16 @@ class DateBox(sidebar_box2.Box2):
 				v.toggled.connect(self._emitSignal)
 		self.gui.comboBox.currentIndexChanged.connect(self._emitSignal)
 		self.gui.calendarWidget.selectionChanged.connect(self._emitSignal)
-		self.gui.enable_filters.clicked[bool].connect(self._emitSignal)
-		self.gui.selectToday.clicked[bool].connect(self.select_today)
+		self.gui.enableFilters.cbClicked.connect(self._emitSignal)
+		self.gui.selectToday.cbClicked.connect(self.select_today)
 		self._buildDebugBar()
 
-	def _emitSignal(self, *x):
-		self.signal_box_is_dirty.emit(self.gui.enable_filters.isChecked())
+	def _emitSignal(self):
+		self.signal_box_is_dirty.emit(self.gui.enableFilters.isChecked())
 		self.signal_boxfilters2_changed.emit()
 
 	def getCondition(self, caller='?'):
-		if not self.gui.enable_filters.isChecked():
+		if not self.gui.enableFilters.isChecked():
 			return {}
 		start = self.gui.start.isChecked()
 		end   = self.gui.end.isChecked()
@@ -109,12 +85,12 @@ class DateBox(sidebar_box2.Box2):
 		today = dt.date.today()
 		self.gui.calendarWidget.setSelectedDate(
 			QtCore.QDate(today.year, today.month, today.day))
-		self.gui.enable_filters.setChecked(True)
+		self.gui.enableFilters.setChecked(True)
 
 	def clearSelection(self, blockSignals=True):
-		self.gui.enable_filters.blockSignals(blockSignals)
-		self.gui.enable_filters.setChecked(False)
-		self.gui.enable_filters.blockSignals(False)
+		self.gui.enableFilters.blockSignals(blockSignals)
+		self.gui.enableFilters.setChecked(False)
+		self.gui.enableFilters.blockSignals(False)
 		if not blockSignals:
 			self._emitSignal()
 
@@ -135,8 +111,7 @@ class DateBox(sidebar_box2.Box2):
 
 class VersionDateBox(DateBox):
 	signal_box_changed_2015 = QtCore.pyqtSignal()
-	#import qshot.ui.sidebar_version_date_simplified_ui as _ui_file
-	import qshot.ui.sidebar_version_date_ui as _ui_file
+	import qshot.ui.sidebar_datebox.sidebar_version_date_ui as _ui_file
 
 	def buildBox(self):
 		self._log.debug('')
@@ -144,21 +119,23 @@ class VersionDateBox(DateBox):
 		self.gui.setupUi(self)
 		self.mainLayout = self.gui.verticalLayout_2
 
-		self.gui.enable_filters.clicked.connect(lambda state: self.setActive(state))
+		self.gui.enableFilters.cbClicked[bool].connect(lambda state: self.setActive(state))
 		self.gui.w_start_date.setDate(QtCore.QDate.currentDate())
 		self.gui.w_end_date.setDate(QtCore.QDate.currentDate())
 
 		for k, v in self.gui.__dict__.items():
-			if isinstance(v, (QtGui.QCheckBox, QtGui.QRadioButton)):
-				v.clicked.connect(lambda: self._emitSignal())
+			if isinstance(v, QtGui.QCheckBox):
+				v.cbClicked.connect(self._emitSignal)
+			if isinstance(v, QtGui.QRadioButton):
+				v.rbClicked.connect(self._emitSignal)
 			if isinstance(v, (QtGui.QDateEdit)):
 				v.dateChanged.connect(lambda: self._emitSignal())
 			if isinstance(v, (QtGui.QComboBox)):
 				v.currentIndexChanged.connect(lambda: self._emitSignal())
 		self._buildDebugBar()
 
-	def _emitSignal(self):
-		self.signal_box_is_dirty.emit(self.gui.enable_filters.isChecked())
+	def _emitSignal(self, *x):
+		self.signal_box_is_dirty.emit(self.gui.enableFilters.isChecked())
 		self.signal_box_changed_2015.emit()
 
 	def getCondition(self, caller='?'):
@@ -238,19 +215,20 @@ class VersionDateBox(DateBox):
 				qth.setValue2(widget, v)
 
 	def setActive(self, state):
+		assert isinstance(state, bool)
 		self.gui.widget.setEnabled(state)
-		qth.setValue2(self.gui.enable_filters, state)
+		qth.setValue2(self.gui.enableFilters, state)
 		self.gui.w_before_after.setEnabled(state)
 		self.gui.w_end_date_enable.setEnabled(state)
 		self.gui.w_end_date.setEnabled(state and self.gui.w_end_date_enable.isChecked())
-		qth.setValue2(self.gui.enable_filters, state)
-		##layout = QtGui.QHBoxLayout(self)
+		qth.setValue2(self.gui.enableFilters, state)
 
 	def setInactive(self, state):
+		assert isinstance(state, bool)
 		self.setActive(not state)
 
 	def isActive(self):
-		return self.gui.enable_filters.isChecked()
+		return self.gui.enableFilters.isChecked()
 
 	def clearSelection(self, blockSignals=True):
 		self.blockSignals(blockSignals)
@@ -308,7 +286,7 @@ class ShotVersionDateBox(VersionDateBox):
 
 
 class GalleryDateBox(VersionDateBox):
-	import qshot.ui.sidebar_assetfile_date_ui as _ui_file
+	import qshot.ui.sidebar_datebox.sidebar_assetfile_date_ui as _ui_file
 
 	def _fromDateClause(self, column, start_date, end_date, before_after, **swallow):
 		column = {

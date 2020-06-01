@@ -25,10 +25,10 @@ class Ui_Form(object):
 		self.verticalLayout_2 = QtGui.QVBoxLayout(Form)
 		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
 
-		self.enable_filters = QtGui.QCheckBox(Form)
-		self.enable_filters.setChecked(False)
-		self.enable_filters.setObjectName(_fromUtf8("enable_filters"))
-		self.verticalLayout_2.addWidget(self.enable_filters)
+		self.enableFilters = QtGui.QCheckBox(Form)
+		self.enableFilters.setChecked(False)
+		self.enableFilters.setObjectName(_fromUtf8("enableFilters"))
+		self.verticalLayout_2.addWidget(self.enableFilters)
 
 		self.line = QtGui.QFrame(Form)
 		self.line.setFrameShape(QtGui.QFrame.HLine)
@@ -126,14 +126,15 @@ class Ui_Form(object):
 
 		self.retranslateUi(Form)
 		self.w_before_after.setCurrentIndex(2)
-		QtCore.QObject.connect(self.w_end_date_enable, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_end_date.setEnabled)
-		QtCore.QObject.connect(self.w_end_date_enable, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_before_after.setDisabled)
-		QtCore.QObject.connect(self.enable_filters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.widget.setEnabled)
+		self.w_end_date_enable.cbClicked[bool].connect(self.w_end_date.setEnabled)
+		self.w_end_date_enable.cbClicked[bool].connect(self.w_before_after.setDisabled)
+		self.enableFilters.clicked[bool].connect(self.widget.setEnabled)
+
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
-		self.enable_filters.setText(_translate("Form", "Search by frame date", None))
+		self.enableFilters.setText(_translate("Form", "Search by frame date", None))
 		self.l_step.setText(_translate("Form", "Step", None))
 		self.w_oldest.setToolTip(_translate("Form", "Filter by oldest frame in Version", None))
 		self.w_oldest.setText(_translate("Form", "Oldest", None))

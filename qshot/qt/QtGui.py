@@ -1,7 +1,4 @@
-import os, sys
 import _qshot_bootstrap as _qs
-##from _qshot_bootstrap import (QT_VERSION, _QT5, _AVOID_QT5_ERRORS,
-##                              _PYQT, _PYQT4, _PYQT5, _PYSIDE, _PYSIDE1, _PYSIDE2)
 
 # Deleted various debugging functionality, mainly borrowed from Tank.
 # Adds monitor_qobject_lifetime to all widgets
@@ -60,12 +57,9 @@ if not _qs._PYQT4:
 
 
 if _qs._QT5:
-	import warnings
-	def deprecatedMethod(name, *x):
-		warnings.warn('PyQt5/PySide2 deprecated method: '+name)
-
-	QHeaderView.setMovable = lambda *x: deprecatedMethod('QHeaderView.setMovable', *x)
-	QHeaderView.setClickable = lambda *x: deprecatedMethod('QHeaderView.setClickable', *x)
+	QHeaderView.setMovable = QHeaderView.setSectionsMovable	#lambda *x: deprecatedMethod('QHeaderView.setMovable', *x)
+	QHeaderView.setClickable = QHeaderView.setSectionsClickable #lambda *x: deprecatedMethod('QHeaderView.setClickable', *x)
+	QHeaderView.setResizeMode = QHeaderView.setSectionResizeMode #lambda *x: deprecatedMethod('QHeaderView.setClickable', *x)
 
 	# Monkeypatch a few things. This is safer than subclassing, to avoid wrong
 	# results when calling isinstance(x, QApplication) etc
@@ -76,4 +70,7 @@ if _qs._QT5:
 		return text
 	QApplication.translate = translate
 
-del os
+# Somw widgets' clicked signal is causing a lot of grief.
+# We add an alias to `clicked` to make it easier to locate in the code
+QCheckBox.cbClicked = QCheckBox.clicked
+QRadioButton.rbClicked = QRadioButton.clicked

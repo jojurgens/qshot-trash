@@ -25,8 +25,8 @@ class ModelFuckFail(Exception):
 	pass
 
 
-_DIE_ON_EXCEPTIONS = False
-_DIE_ON_RAISE_HELL = False
+_DIE_ON_EXCEPTIONS = qshot.USERNAME=='jo'
+_DIE_ON_RAISE_HELL = qshot.USERNAME=='jo'
 
 class TreeItem(object):
 	def __init__(self, rowObject, parent=None, root=False, displayData=None,
@@ -181,8 +181,8 @@ class TreeItem(object):
 				##		pass
 				if qgrid_config.PRINT_MODEL_ERRORS:
 					print("""
-  model.childNumber() # BUG 3873874
-  parent: %s, parent.children: %s, self: %s""" % (self.parentItem, self.parentItem.childItems, self))
+# model.childNumber() # BUG 3873874
+#     parent: %s, parent.children: %s, self: %s""" % (self.parentItem, self.parentItem.childItems, self))
 				return 0
 
 	def columnCount(self):

@@ -517,14 +517,13 @@ class MainWindow(QtGui.QMainWindow, Ui_MainWindow):
 		self.propertyTable.setModel(self.propertySheetModel)
 
 		h = self.stretch_last(self.logRecordTable)
-		if QT_VERSION not in ('PySide2', 'PyQt5'):
-			h.setMovable(True)
 
-			h = self.propertyTable.horizontalHeader()
-			h.setResizeMode(1, QtGui.QHeaderView.Stretch)
-			h.setResizeMode(2, QtGui.QHeaderView.Fixed)
-			h.resizeSection(2, 30)
-			h.resizeSection(0, 120)
+		h.setMovable(True) # Qt5: setSectionsMovable
+		h = self.propertyTable.horizontalHeader()
+		h.setResizeMode(1, QtGui.QHeaderView.Stretch) # Qt5: setSectionResizeMode
+		h.setResizeMode(2, QtGui.QHeaderView.Fixed)   # Qt5: setSectionResizeMode
+		h.resizeSection(2, 30)
+		h.resizeSection(0, 120)
 
 		self.tbtree.hide() # not sure what this is... jj
 

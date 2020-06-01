@@ -15,9 +15,8 @@ elif QT_VERSION.lower() == 'pyside2':
 	try:
 		import PySide2.QtWebKit as PyQt_or_PySide
 		from PySide2.QtWebKit import *
-		#from PySide2.QtWebKit import QWebSettings as QWebEngineSettings
-		#from PySide2.QtWebKit import QWebView as QWebEngineView
-		QWebSettings = None
+		from PySide2.QtWebKitWidgets import QWebView
+		from PySide2.QtWebKitWidgets import QWebSettings
 	except ImportError:
 		try:
 			import PySide2.QtWebEngineWidgets as PyQt_or_PySide

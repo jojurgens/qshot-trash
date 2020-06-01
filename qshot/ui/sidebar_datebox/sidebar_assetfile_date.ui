@@ -21,7 +21,7 @@
   </property>
   <layout class="QVBoxLayout" name="verticalLayout_4">
    <item>
-    <widget class="QCheckBox" name="enable_filters">
+    <widget class="QCheckBox" name="enableFilters">
      <property name="text">
       <string>Search by date</string>
      </property>
@@ -618,7 +618,7 @@
  <resources/>
  <connections>
   <connection>
-   <sender>enable_filters</sender>
+   <sender>enableFilters</sender>
    <signal>clicked(bool)</signal>
    <receiver>widget</receiver>
    <slot>setEnabled(bool)</slot>
@@ -634,7 +634,7 @@
    </hints>
   </connection>
   <connection>
-   <sender>enable_filters</sender>
+   <sender>enableFilters</sender>
    <signal>clicked(bool)</signal>
    <receiver>l_column</receiver>
    <slot>setEnabled(bool)</slot>
@@ -650,7 +650,7 @@
    </hints>
   </connection>
   <connection>
-   <sender>enable_filters</sender>
+   <sender>enableFilters</sender>
    <signal>clicked(bool)</signal>
    <receiver>w_column</receiver>
    <slot>setEnabled(bool)</slot>

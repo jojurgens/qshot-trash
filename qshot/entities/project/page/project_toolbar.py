@@ -91,7 +91,7 @@ class ToolBar(qshot.gui.toolbar3.ToolBar):
 		self.checkBox_fullscreen.setToolTip(  'Start VLC movies fullscreen (Press Esc to revert to normal player, or Control-Q to quit)')
 		self.checkBox_fullscreen.setStatusTip('Start VLC movies fullscreen (Press Esc to revert to normal player, or Control-Q to quit)')
 		self.mainLayout.addWidget(self.checkBox_fullscreen)
-		self.checkBox_vlc.clicked[bool].connect(lambda x: self.checkBox_fullscreen.setEnabled(x))
+		self.checkBox_vlc.cbClicked[bool].connect(lambda x: self.checkBox_fullscreen.setEnabled(x))
 
 
 ##import qshot.entities.project.page.ui.project_toolbar_ui as project_toolbar_ui

@@ -19,7 +19,7 @@ class SplitterWidget(QtGui.QPushButton):
 
 	def paintEvent(self, event):
 		super(SplitterWidget, self).paintEvent(event)
-		#FIXME MAYA:
+		# FIXME MAYA:
 		#TypeError: 'PySide2.QtWidgets.QPushButton.paintEvent' called with wrong argument types:
 		painter = QtGui.QPainter(self)
 		painter.save()

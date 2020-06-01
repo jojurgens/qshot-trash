@@ -328,7 +328,7 @@ class QtSettings(object):
 import cPickle
 import datetime as dt
 def check_type(app, prefix, data):
-	from qshot.qt import QtCore
+	from qshot.qt import QtCore, Qt
 	if data is None:
 		return None
 	if isinstance(data, (basestring, int, float, long, dt.date, dt.datetime, QtCore.QByteArray)):
@@ -356,22 +356,27 @@ def check_type(app, prefix, data):
 		# but this has a bunch of side effects, so won't bother yet
 		return cleaned
 
+	elif isinstance(data, Qt.SortOrder):
+			return data
+
+	elif 'Bobby' in unicode(data):
+		qshot.RAISE_HELL('Bobby')
+
+		# temp hack for goddamn Bobby. Already removed in main branch
+		return {
+	        'code': data.code,
+	        'id': data.id
+	    }
 	else:
-		if 'Bobby' in unicode(data):
-			# temp hack for goddamn Bobby. Already removed in main branch
-			return {
-			    'code': data.code,
-			    'id': data.id
-			}
-		else:
-			try:
-				cPickle.dumps(data)
-			except Exception as err:
-				msg = 'PrefsPickleFuck: %s' % prefix
-				app.report_message(msg, level='critical', add_traceback=True)
-				return None
-			print("data %s = '%s'" % (prefix, data))
+		try:
+			cPickle.dumps(data)
+		except Exception as err:
+			msg = 'PrefsPickleFuck: %s' % prefix
+			app.report_message(msg, level='critical', add_traceback=True)
+			qshot.RAISE_HELL(msg)
 			return None
+		print("data %s = '%s'" % (prefix, data))
+		return None
 
 def set_preference_value(app, qsettings, prefix, key, value):
 	cleaned = check_type(app, prefix+'--'+key, value)

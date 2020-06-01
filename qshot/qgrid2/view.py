@@ -1267,7 +1267,7 @@ class _TreeViewHeader(QtGui.QHeaderView):
 
 	def __init__(self, *x):
 		super(_TreeViewHeader, self).__init__(*x)
-		self.setMovable(True)
+		self.setMovable(True) # Qt5: setSectionsMovable
 		self.setStretchLastSection(True)
 		self._styleSheet = None
 

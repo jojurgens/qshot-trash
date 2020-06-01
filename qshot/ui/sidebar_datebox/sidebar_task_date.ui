@@ -21,7 +21,7 @@
   </property>
   <layout class="QVBoxLayout" name="verticalLayout_2">
    <item>
-    <widget class="QCheckBox" name="enable_filters">
+    <widget class="QCheckBox" name="enableFilters">
      <property name="text">
       <string>Search by date</string>
      </property>
@@ -202,7 +202,7 @@
  <resources/>
  <connections>
   <connection>
-   <sender>enable_filters</sender>
+   <sender>enableFilters</sender>
    <signal>clicked(bool)</signal>
    <receiver>calendarWidget</receiver>
    <slot>setEnabled(bool)</slot>
@@ -218,7 +218,7 @@
    </hints>
   </connection>
   <connection>
-   <sender>enable_filters</sender>
+   <sender>enableFilters</sender>
    <signal>clicked(bool)</signal>
    <receiver>comboBox</receiver>
    <slot>setEnabled(bool)</slot>
@@ -234,7 +234,7 @@
    </hints>
   </connection>
   <connection>
-   <sender>enable_filters</sender>
+   <sender>enableFilters</sender>
    <signal>clicked(bool)</signal>
    <receiver>ip</receiver>
    <slot>setEnabled(bool)</slot>
@@ -250,7 +250,7 @@
    </hints>
   </connection>
   <connection>
-   <sender>enable_filters</sender>
+   <sender>enableFilters</sender>
    <signal>clicked(bool)</signal>
    <receiver>end</receiver>
    <slot>setEnabled(bool)</slot>
@@ -266,7 +266,7 @@
    </hints>
   </connection>
   <connection>
-   <sender>enable_filters</sender>
+   <sender>enableFilters</sender>
    <signal>clicked(bool)</signal>
    <receiver>selectToday</receiver>
    <slot>setEnabled(bool)</slot>
@@ -282,7 +282,7 @@
    </hints>
   </connection>
   <connection>
-   <sender>enable_filters</sender>
+   <sender>enableFilters</sender>
    <signal>clicked(bool)</signal>
    <receiver>start</receiver>
    <slot>setEnabled(bool)</slot>

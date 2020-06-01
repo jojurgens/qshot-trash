@@ -65,7 +65,7 @@ def presetMenuChanged(self):
 			taskBox.content.appPrefs_boxApplyState(preset['task'])
 
 		# DATE STUFF - move this to class
-		if not dateBox.gui.enable_filters.isChecked():
+		if not dateBox.gui.enableFilters.isChecked():
 			#today
 			#monday = h.days_in_week(offset=0)[0]
 			#previous_monday = QtCore.QDate(previous_monday)
@@ -73,7 +73,7 @@ def presetMenuChanged(self):
 
 			dateBox.gui.w_from_date.setDate(date)
 			dateBox.gui.w_until_date.setDate(dt.datetime.now())
-			qth.setValue2(dateBox.gui.enable_filters, True)
+			qth.setValue2(dateBox.gui.enableFilters, True)
 			qth.setValue2(dateBox.gui.w_before_after, 2)
 			qth.setValue2(dateBox.gui.w_finished, True)
 			dateBox.setActive(True)

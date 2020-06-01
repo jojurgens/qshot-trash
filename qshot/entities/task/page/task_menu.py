@@ -527,8 +527,6 @@ class _TaskMenu_DateUi(QtGui.QWidget):
 				self.setDate(dt.datetime.now())
 				self.checkBox = checkBox
 
-				## self.lineEdit().clcked.connect(lambda: self.setEnabled(True))
-
 			def focusInEvent(self, event):
 				super(DateEdit, self).focusInEvent(event)
 				self.setEnabled(True)
@@ -547,12 +545,12 @@ class _TaskMenu_DateUi(QtGui.QWidget):
 
 		self.startDateLabel = QtGui.QCheckBox(Form)
 		self.f_start_date = DateEdit(Form, self.startDateLabel)
-		self.startDateLabel.clicked.connect(lambda x: self.f_start_date.setEnabled(x))
+		self.startDateLabel.cbClicked[bool].connect(lambda x: self.f_start_date.setEnabled(x))
 		self.f_start_date.setEnabled(False)
 
 		self.deadlineLabel = QtGui.QCheckBox(Form)
 		self.f_due_date = DateEdit(Form, self.deadlineLabel)
-		self.deadlineLabel.clicked.connect(lambda x: self.f_due_date.setEnabled(x))
+		self.deadlineLabel.cbClicked[bool].connect(lambda x: self.f_due_date.setEnabled(x))
 		self.f_due_date.setEnabled(False)
 
 		self.formLayout.setWidget(2, QtGui.QFormLayout.LabelRole, self.bid_days_label)

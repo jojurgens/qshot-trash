@@ -55,8 +55,8 @@ class ToolBar(tb3.ToolBar):
 		date.setEnabled(False)
 		self.filterWidgets['submitted'] = self.w.submitted
 
-		self.w.submittedCheckBox.clicked.connect(lambda x: self.w.submitted.setEnabled(x))
-		self.w.submittedCheckBox.clicked.connect(lambda *x: self.filtersChanged.emit())
+		self.w.submittedCheckBox.cbClicked[bool].connect(lambda x: self.w.submitted.setEnabled(x))
+		self.w.submittedCheckBox.clicked.connect(lambda: self.filtersChanged.emit())
 		date.dateChanged.connect(lambda *x: self.filtersChanged.emit())
 		wrapWidgetInWidget(self, [self.w.submittedCheckBox, self.w.submitted], self.mainLayout)
 

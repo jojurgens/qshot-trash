@@ -15,11 +15,11 @@ class Ui_Form(object):
 		self.verticalLayout_2 = QtGui.QVBoxLayout(Form)
 		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
 
-		self.enable_filters = QtGui.QCheckBox(Form)
-		self.enable_filters.setChecked(False)
-		self.enable_filters.setObjectName(_fromUtf8("enable_filters"))
+		self.enableFilters = QtGui.QCheckBox(Form)
+		self.enableFilters.setChecked(False)
+		self.enableFilters.setObjectName(_fromUtf8("enableFilters"))
 
-		self.verticalLayout_2.addWidget(self.enable_filters)
+		self.verticalLayout_2.addWidget(self.enableFilters)
 		self.horizontalLayout = QtGui.QHBoxLayout()
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
@@ -91,18 +91,18 @@ class Ui_Form(object):
 		self.verticalLayout_2.addLayout(self.horizontalLayout_5)
 
 		self.retranslateUi(Form)
-		self.enable_filters.clicked.connect(self.calendarWidget.setEnabled)
-		self.enable_filters.clicked.connect(self.comboBox.setEnabled)
-		self.enable_filters.clicked.connect(self.ip.setEnabled)
-		self.enable_filters.clicked.connect(self.end.setEnabled)
-		self.enable_filters.clicked.connect(self.selectToday.setEnabled)
-		self.enable_filters.clicked.connect(self.start.setEnabled)
+		self.enableFilters.clicked[bool].connect(self.calendarWidget.setEnabled)
+		self.enableFilters.clicked[bool].connect(self.comboBox.setEnabled)
+		self.enableFilters.clicked[bool].connect(self.ip.setEnabled)
+		self.enableFilters.clicked[bool].connect(self.end.setEnabled)
+		self.enableFilters.clicked[bool].connect(self.selectToday.setEnabled)
+		self.enableFilters.clicked[bool].connect(self.start.setEnabled)
 
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(QtGui.QApplication.translate("Form", "Form", None))
-		self.enable_filters.setText(QtGui.QApplication.translate("Form", "Search by date", None))
+		self.enableFilters.setText(QtGui.QApplication.translate("Form", "Search by date", None))
 		self.start.setText(QtGui.QApplication.translate("Form", "Start", None))
 		self.end.setText(QtGui.QApplication.translate("Form", "End", None))
 		self.ip.setText(QtGui.QApplication.translate("Form", "In Progress", None))

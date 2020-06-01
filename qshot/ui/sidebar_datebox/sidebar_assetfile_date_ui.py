@@ -25,10 +25,10 @@ class Ui_Form(object):
 		self.verticalLayout_4 = QtGui.QVBoxLayout(Form)
 		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
 
-		self.enable_filters = QtGui.QCheckBox(Form)
-		self.enable_filters.setChecked(False)
-		self.enable_filters.setObjectName(_fromUtf8("enable_filters"))
-		self.verticalLayout_4.addWidget(self.enable_filters)
+		self.enableFilters = QtGui.QCheckBox(Form)
+		self.enableFilters.setChecked(False)
+		self.enableFilters.setObjectName(_fromUtf8("enableFilters"))
+		self.verticalLayout_4.addWidget(self.enableFilters)
 
 		self.widget = QtGui.QWidget(Form)
 		self.widget.setEnabled(False)
@@ -294,15 +294,16 @@ class Ui_Form(object):
 
 		self.retranslateUi(Form)
 		self.w_before_after.setCurrentIndex(2)
-		QtCore.QObject.connect(self.enable_filters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.widget.setEnabled)
-		QtCore.QObject.connect(self.enable_filters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.l_column.setEnabled)
-		QtCore.QObject.connect(self.enable_filters, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_column.setEnabled)
-		QtCore.QObject.connect(self.w_end_date_enable, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_end_date.setEnabled)
+		self.enableFilters.clicked[bool].connect(self.widget.setEnabled)
+		self.enableFilters.clicked[bool].connect(self.l_column.setEnabled)
+		self.enableFilters.clicked[bool].connect(self.w_column.setEnabled)
+		self.w_end_date_enable.clicked[bool].connect(self.w_end_date.setEnabled)
+
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
-		self.enable_filters.setText(_translate("Form", "Search by date", None))
+		self.enableFilters.setText(_translate("Form", "Search by date", None))
 		self.l_column.setText(_translate("Form", "Search for", None))
 		self.w_column.setItemText(0, _translate("Form", "Status Changed", None))
 		self.w_column.setItemText(1, _translate("Form", "File Saved", None))

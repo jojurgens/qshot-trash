@@ -152,8 +152,8 @@ class StatusBox(sidebar_box2.ListFilterBox):
 		super(StatusBox, self).buildBox()
 		self.hidePurgedCheckbox = QtGui.QCheckBox('Hide purge/omit')
 		self.mainLayout.addWidget(self.hidePurgedCheckbox)
-		self.hidePurgedCheckbox.clicked.connect(
-		    lambda *x: self.signal_box_changed_2015.emit())
+		self.hidePurgedCheckbox.cbClicked.connect(
+		    lambda: self.signal_box_changed_2015.emit())
 
 	def getCondition(self, caller='?', ignore=None, returnEmpty=False):
 		statuses = [config_tasks.STATUSES.get(x.text()).code \
