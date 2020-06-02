@@ -125,17 +125,14 @@ class VersionDateBox(DateBox):
 	signal_box_changed_2015 = QtCore.pyqtSignal()
 	import qshot.ui.sidebar_datebox.sidebar_version_date_ui as _ui_file
 
-	def _emitSignal(self):
-		self.signal_box_is_dirty.emit(self.gui.enableFilters.isChecked())
-		self.signal_boxfilters2_changed.emit()
-
-	def hasFilters(self):
-		cond = self.getCondition()
-		return cond is not None and len(self.getCondition()) > 0
-
-	def _emitSignal(self, *x):
+	def _emitSignal(self, caller='?'):
+		if hasattr(self, '_blockingSignal'):
+			return
 		self.signal_box_is_dirty.emit(self.gui.enableFilters.isChecked())
 		self.signal_box_changed_2015.emit()
+
+	def hasFilters(self):
+		return self.isActive()
 
 	def getCondition(self, caller='?'):
 		self._log.nag('dateBox_get_filters - caller:%s' % caller)
@@ -210,12 +207,13 @@ class VersionDateBox(DateBox):
 			##if k.startswith('-hello'):
 			##	pass # debug data
 			if k == 'enabled':
+				qth.setValue2(self.gui.enableFilters, v, blockSignals=blockSignals)
 				self.setActive(v)
 			elif not k.startswith('-hello'):
 				widget = getattr(self.gui, 'w_'+k)
-				qth.setValue2(widget, v)
+				qth.setValue2(widget, v, blockSignals=blockSignals)
 
-	def setActive(self, state):
+	def setActiveOld(self, state):
 		#print('setACtiobe', state)
 		assert isinstance(state, bool)
 
@@ -226,25 +224,21 @@ class VersionDateBox(DateBox):
 		self.gui.w_end_date.setEnabled(state and self.gui.w_end_date_enable.isChecked())
 		qth.setValue2(self.gui.enableFilters, state)
 
-	def setActive2(self, state):
+	def setActive(self, state):
 		# Maybe better to just dim the widgets while search is inactive, so we
 		# can change the values without firing off nassive searches
-		print('setACtiobe', state)
+		print('setActive', state)
 		assert isinstance(state, bool)
+		self.gui.widget.setEnabled(True)
 		for k, w in self.gui.__dict__.items():
 			if k=='enableFilters':
 				continue
-			if isinstance(w, (QtGui.QCheckBox, QtGui.QRadioButton, QtGui.QLabel)):
+			if isinstance(w, QtGui.QWidget):
 				if state:
 					w.setStyleSheet('')
 				else:
 					w.setStyleSheet('color:grey')
-		#self.gui.widget.setEnabled(state)
-		#qth.setValue2(self.gui.enableFilters, state)
-		#self.gui.w_before_after.setEnabled(state)
-		#self.gui.w_end_date_enable.setEnabled(state)
 		self.gui.w_end_date.setEnabled(state and self.gui.w_end_date_enable.isChecked())
-		#qth.setValue2(self.gui.enableFilters, state)
 
 	def setInactive(self, state):
 		assert isinstance(state, bool)
