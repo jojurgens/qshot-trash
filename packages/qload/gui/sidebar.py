@@ -19,7 +19,6 @@ import qshot.lib.debug as qsdebug
 from qload import load
 
 import qshot.loggers2 as loggers
-_LOGNAME = 'qload.gui'
 CACHE = Path(Path(__file__).parent, '_cache/pickle_%s_%s.pcl')
 def WITH(x):
 	return True
@@ -88,7 +87,7 @@ class SideBar(QtGui.QWidget):
 class SearchListWidget(QtGui.QWidget):
 	itemClicked = QtCore.Signal(object, int)
 	entitySelectionChanged = QtCore.Signal(list)
-	_log = loggers.getLogger(_LOGNAME+'.SideBar')
+	_log = loggers.getLogger(__name__+'.SideBar')
 
 	def __init__(self, parent, APPX):
 		super(SearchListWidget, self).__init__(parent)
@@ -156,7 +155,7 @@ class AssetTocMenu(QtGui.QMenu):
 
 class AssetTocWidget(xtree.XTreeWidget):
 	entitySelectionChanged = QtCore.Signal(list)
-	_log = loggers.getLogger(_LOGNAME+'.AssetTocWidget')
+	_log = loggers.getLogger(__name__+'.AssetTocWidget')
 
 	def __init__(self, parent, APPX):
 		super(AssetTocWidget, self).__init__(parent)

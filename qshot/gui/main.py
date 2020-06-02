@@ -12,6 +12,14 @@ Creating thubnails on movie-based versions shorter than 6 frames (kutoppen q000.
 
 # BUGS April 2019
 """
+import sys
+print('\n'.join(sys.path))
+sys.path.append(r'c:\qvisten_pipeline\qshot_deploy-dev\qshot-dev')
+
+import qshot # qshot.wing()
+qshot.qshot()
+
+
 qt.widgets.editDataTable kind'a broken
 multi-edit > tags doesn update grid
 Task Rv playback broken
@@ -19,6 +27,22 @@ Tripletex button shows wrongness (Knerten, not Sabel)
 
 `qshot.core.support.ErrorLogger` and `qshot.lib.error_reporting.ErrorLogging`
 are fairly identical. Don't think qshot.lib.error_reporting is used much, except by @catch_errors
+
+"""
+
+# MAYA BUGS
+"""
+requests missing
+VLC fail
+
+Launch:
+# # c:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\qshot\gui\sidebar\sidebar_box2.py:405: UserWarning: Unknown arguments to ListFilterBox: ['boxSuper', 'projectname', 'entity_type']
+
+def get_project_template_path(project):
+    ... elif 'path_template_2020' in project['properties']:
+TypeError: argument of type 'NoneType' is not iterable
+
+
 
 """
 # Observe PEP-8 - mostly. All the ususal stuff applies, except...

@@ -5,24 +5,26 @@ The pipeline that ate Tokyo
 
 55 - since 2020-02-03
 
+May 2020
+* ArntzenSync - export WiseGuys movs to dailies folder, for syncing with Frame.io
+* QPuters: SSH command to update Qshot and switch branch. Added qshot_branch column
+* QPath walk dir_pattern
+
 THUMBNAIL
 * Avoid annoying "Output file too small" print - had wrongness in it
 * Fix for thumbnail.create_filmstrip being both a function and a module
+* QGrid: Clear thumbnail cache
 
-PLAYBLAST
-* Run playblast Qshot update in separate process (dangerous!)
-* Playblast: Standalone qshot refresh works
-* Maya: Replace sql sessions before blasting and publishing shots
-
-* Publish shots: Even classier
-* Publish shots: Made report() a class
-* Publish shots: Improve reporting; synced with Maya
-* Maya Publish shots: Html reports
-* MAYA BOOTSTRAP:  Use relative imports in qshot/__init__.py
-* MAYA BOOTSTRAP:  PACKAGE_ROOT needed for backwards compatibility - qscripts, for example
-* MAYA BOOTSTRAP: Don't die if importing Rollbar fails (missing requests module etc)
-* MAYA publish shots: Improve creating seqs and scenes - mega unit testing
-* Mertge new publish_shots from Maya branch
+MAYA
+  * PlayBlast
+    - Run playblast Qshot update in separate process (dangerous!)
+    - Playblast: Standalone qshot refresh works
+    - Maya: Replace sql sessions before blasting and publishing shots
+  * 
+    - Even classier
+    - Improve reporting; synced with Maya, made it a class
+    - MAYA publish shots: Improve creating seqs and scenes - mega unit testing
+    - Merged new publish_shots from Maya branch
 
 
 ## QLOAD
@@ -35,7 +37,7 @@ PLAYBLAST
 * PySide2 signals sorting problem in Maya
 
 ### Lots more Qload fixes...
-* QLoad 3.0-alpha4b - Save recent_files, favorites to json files
+* Save recent_files, favorites to json files
 * QLoad standalone app hack, to register all existing files
 * Sabel snapshot fix
 * Make creating snapshot optional when registering files
