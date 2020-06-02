@@ -1,3 +1,4 @@
+import time
 import pprint
 import qshot
 import qshot.api as api
@@ -156,8 +157,8 @@ class VersionDateBox(DateBox):
 			    'conditions': clauses,
 			    'operator': 'all'
 			}
-		if PRINT_CONDITIONS:
-			pprint.pprint(conditions)
+		##if PRINT_CONDITIONS:
+		##	pprint.pprint(conditions)
 		return conditions
 
 	def _fromDateClause(self, oldest, newest, oldest_or_newest,
@@ -254,6 +255,11 @@ class VersionDateBox(DateBox):
 			self.blockSignals(False)
 
 class ShotVersionDateBox(VersionDateBox):
+	def __init__(self, *args, **kwargs):
+		self._previousConditions = None
+		self._previousResult = None
+		self._previousCall = None
+		super(ShotVersionDateBox, self).__init__(*args, **kwargs)
 
 	def buildBox(self):
 		super(ShotVersionDateBox, self).buildBox()
@@ -264,6 +270,7 @@ class ShotVersionDateBox(VersionDateBox):
 
 	def getCondition(self, caller='?'):
 		conditions = VersionDateBox.getCondition(self)
+		#print('dateBox_get_filters - caller:%s' % caller)
 		if not conditions:
 			return
 
@@ -289,22 +296,32 @@ class ShotVersionDateBox(VersionDateBox):
 			        }],
 			    'operator': 'all'
 			}
-		if PRINT_CONDITIONS:
-			print('VERSIONS PRE-QUERY')
-			pprint.pprint(conditions)
+		if self._previousConditions==conditions:
+			if self._previousCall and time.time()-self._previousCall < 1:
+				#print('RESUSE PREVIOUS RESULT')
+				# Avoid firing several identical querues in a row
+				self._previousCall = time.time()
+				return self._previousResult
+		self._previousConditions = conditions
+		##if PRINT_CONDITIONS:
+		##	print('VERSIONS PRE-QUERY')
+		##	pprint.pprint(conditions)
 
-		from qshot.api.find import _fnd
-		versions = _fnd('Version', conditions=conditions, map_entity=False,
-		                columns=['code','id','shotname','shot_id','newest','oldest'],
-		                query_name='q::ShotVersionDateBox')
+		versions = api._fnd('Version', conditions=conditions, map_entity=False,
+		                    columns=['code','id','shotname','shot_id','newest','oldest'],
+		                    query_name='q::ShotVersionDateBox')
 
 		if versions:
+			if PRINT_CONDITIONS:
+				print('Ugly ass query with %i versions' % len(versions['data']))
 			result = ['id', 'is', [v['shot_id'] for v in versions['data']]]
 		else:
 			# Hack, ensure query will return nothing
 			result = ['id', 'is', -1]
-		if PRINT_CONDITIONS:
-			pprint.pprint(result)
+		##if PRINT_CONDITIONS:
+		##	pprint.pprint(result)
+		self._previousResult = result
+		self._previousCall = time.time()
 		return result
 
 
