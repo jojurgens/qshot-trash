@@ -294,12 +294,12 @@ class Ui_Form(object):
 
 		self.retranslateUi(Form)
 		self.w_before_after.setCurrentIndex(2)
-		self.enableFilters.clicked[bool].connect(self.widget.setEnabled)
-		self.enableFilters.clicked[bool].connect(self.l_column.setEnabled)
-		self.enableFilters.clicked[bool].connect(self.w_column.setEnabled)
-		self.w_end_date_enable.clicked[bool].connect(self.w_end_date.setEnabled)
+##		self.enableFilters.clicked[bool].connect(self.widget.setEnabled)
+##		self.enableFilters.clicked[bool].connect(self.l_column.setEnabled)
+##		self.enableFilters.clicked[bool].connect(self.w_column.setEnabled)
+##		self.w_end_date_enable.clicked[bool].connect(self.w_end_date.setEnabled)
 
-		QtCore.QMetaObject.connectSlotsByName(Form)
+##		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))

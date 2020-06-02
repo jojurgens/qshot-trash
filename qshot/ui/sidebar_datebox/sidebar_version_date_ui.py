@@ -125,12 +125,13 @@ class Ui_Form(object):
 		self.verticalLayout_2.addWidget(self.widget)
 
 		self.retranslateUi(Form)
-		self.w_before_after.setCurrentIndex(2)
-		self.w_end_date_enable.cbClicked[bool].connect(self.w_end_date.setEnabled)
-		self.w_end_date_enable.cbClicked[bool].connect(self.w_before_after.setDisabled)
-		self.enableFilters.clicked[bool].connect(self.widget.setEnabled)
+		#QtCore.QMetaObject.connectSlotsByName(Form)
 
-		QtCore.QMetaObject.connectSlotsByName(Form)
+		self.buttonGroup = QtGui.QButtonGroup(Form)
+
+		self.buttonGroup.addButton(self.w_oldest)
+		self.buttonGroup.addButton(self.w_newest)
+		self.buttonGroup.addButton(self.w_oldest_or_newest)
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))

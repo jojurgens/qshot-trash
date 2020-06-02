@@ -25,42 +25,30 @@ class DateBox(sidebar_box2.Box2):
 		self.mainLayout = QtGui.QHBoxLayout(self)
 		self.setLayout(self.mainLayout)
 
-		"""
-		def onClick1(*x):
-			print('enableFilters clicked1 %s' % x)
-		def onClick2(*x):
-			print('enableFilters clicked2 %s' % x)
+		def enableFiltersClicked():
+			state = self.gui.enableFilters.isChecked()
+			self.setActive(state)
+			self._emitSignal(caller='enableFiltersClicked')
+		self.gui.enableFilters.cbClicked.connect(enableFiltersClicked)
 
-		# bizarro behaviour - at least with PySide2,  clicked[bool] signal
-		# does NOT work with ShotVersionDateBox - and often not with version or gallery boxes
-		# yes:
-		self.gui.enableFilters.cbClicked.connect(
-		    lambda: onClick1(self.gui.enableFilters.isChecked()))
-		# no:
-		self.gui.enableFilters.cbClicked[bool].connect(onClick2)
-		"""
-		##def onClick1(*x):
-		##	print('enableFilters clicked1 %s' % x)
-		##self.gui.enableFilters.cbClicked.connect(
-		##    lambda: self.setActive(self.gui.enableFilters.isChecked()))
-		self.gui.enableFilters.cbClicked.connect(
-		    lambda: onClick1(self.gui.enableFilters.isChecked()))
-
-		self.gui.enableFilters.cbClicked.connect(
-		    lambda: self.setActive(self.gui.enableFilters.isChecked()))
 		self.gui.w_start_date.setDate(QtCore.QDate.currentDate())
 		self.gui.w_end_date.setDate(QtCore.QDate.currentDate())
+		self._blockingSignal = True
 
 		for k, v in self.gui.__dict__.items():
 			if isinstance(v, QtGui.QCheckBox):
-				#print('cb click:', k, v.objectName())
-				v.cbClicked.connect(self._emitSignal)
-			if isinstance(v, QtGui.QRadioButton):
-				v.rbClicked.connect(self._emitSignal)
-			if isinstance(v, (QtGui.QDateEdit)):
-				v.dateChanged.connect(lambda: self._emitSignal())
-			if isinstance(v, (QtGui.QComboBox)):
-				v.currentIndexChanged.connect(lambda: self._emitSignal())
+				if k!='enableFilters':
+					v.cbClicked.connect(lambda: self._emitSignal(caller=k))
+			#elif isinstance(v, QtGui.QRadioButton):
+			#	v.clicked.connect(lambda: self._emitSignal(caller=k))
+			elif isinstance(v, (QtGui.QDateEdit)):
+				v.dateChanged.connect(lambda: self._emitSignal(caller=k))
+			elif isinstance(v, (QtGui.QComboBox)):
+				v.currentIndexChanged.connect(lambda: self._emitSignal(caller=k))
+		if hasattr(self.gui, 'buttonGroup'):
+			self.gui.buttonGroup.buttonToggled.connect(
+			    lambda *x: self._emitSignal(caller='buttonGroup'))
+		del self._blockingSignal
 		self._buildDebugBar()
 
 	def getCondition(self, caller='?'):
