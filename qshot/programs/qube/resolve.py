@@ -21,9 +21,7 @@ REGEX_SHOT = r'q\d{3}\.\d\_s\d{3}\.\d([a-z]|)'
 def set_project_id():
 	count = 0
 	count += _update("UPDATE renderjob SET projectname='knutsen2'    WHERE project_id IS NULL AND name LIKE '%knutsen2%'")
-	count += _update("UPDATE renderjob SET projectname='reven'       WHERE project_id IS NULL AND name LIKE '%reven%'")
 	count += _update("UPDATE renderjob SET projectname='kutoppen2'   WHERE project_id IS NULL AND name LIKE '%kutoppen2%'")
-	count += _update("UPDATE renderjob SET projectname='knerten5'    WHERE project_id IS NULL AND name LIKE '%knerten5%'")
 
 	print('Updated projectname on %i jobs' % count)
 	sys.stdout.flush()

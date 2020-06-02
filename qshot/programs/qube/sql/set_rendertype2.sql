@@ -10,7 +10,7 @@ UPDATE `renderjob` SET `chunks` = `waiting` +`running` +`fucked` +`complete`  WH
 
 
 # somehow this silly thing happened
-UPDATE renderjob SET rendertype = '' WHERE rendertype='0' OR rendertype IS NULL;
+UPDATE renderjob SET rendertype = '' WHERE project_done=0 AND (rendertype='0' OR rendertype IS NULL);
 #select * from renderjob where rendertype=''
 
 # ---------------------------------------------------------------------------
@@ -40,6 +40,13 @@ WHERE id > 400000
         OR `name` LIKE 'jojo_test'
         OR `name` LIKE 'JOPS TEST%'
         OR `name` LIKE 'echoTEST %');
+/*
+SELECT `name`, rendertype FROM renderjob
+	  WHERE project_done = 0
+	  AND rendertype NOT IN ('command', 'qshot', 'test', 'command', 'arnold', 'comp', 'ass')
+	  AND `name` NOT LIKE '% move%'
+	  AND `name` NOT LIKE '%render%'
+*/
 
 # ---------------------------------------------------------------------------
 # STILL
@@ -75,6 +82,7 @@ WHERE id > 400000
 UPDATE renderjob
 SET    rendertype = 'render_still'
 WHERE  id > 400000
+       AND project_done = 0
        AND deleted = 0
        AND chunks = 1
        AND rendertype = ''
@@ -122,6 +130,7 @@ WHERE  id > 400000
 UPDATE renderjob
 SET rendertype='render_preview'
 WHERE  id > 400000
+        AND project_done = 0
 	AND deleted=0
 	AND chunks>1
 	AND `name` LIKE '%main%arnold%'

@@ -367,7 +367,7 @@ def get_hosts_agendas(hostinfo=True, all_hosts=True, resolve_entities=False):
 	# Get complete list of Qube hosts - combining data from Qube and a whole
 	# lot of data registered about each host in Qshot through Spiceworks
 	import qshot.entities.computer.page.computer_load as computer_load
-	hosts = computer_load.load(qube_only=True)
+	hosts = computer_load.load(None, qube_only=True)
 	hosts = dict((x['code'].lower(),x) for x in hosts)
 
 	# Combine job and agenda data
