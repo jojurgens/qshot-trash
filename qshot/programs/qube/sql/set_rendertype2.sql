@@ -41,11 +41,11 @@ WHERE id > 400000
         OR `name` LIKE 'JOPS TEST%'
         OR `name` LIKE 'echoTEST %');
 /*
-SELECT `name`, rendertype FROM renderjob
-	  WHERE project_done = 0
-	  AND rendertype NOT IN ('command', 'qshot', 'test', 'command', 'arnold', 'comp', 'ass')
-	  AND `name` NOT LIKE '% move%'
-	  AND `name` NOT LIKE '%render%'
+#SELECT `name`, rendertype FROM renderjob
+#	  WHERE project_done = 0
+#	  AND rendertype NOT IN ('command', 'qshot', 'test', 'command', 'arnold', 'comp', 'ass')
+#	  AND `name` NOT LIKE '% move%'
+#	  AND `name` NOT LIKE '%render%'
 */
 
 # ---------------------------------------------------------------------------
@@ -63,21 +63,21 @@ SELECT `name`, rendertype FROM renderjob
 #              OR `name` LIKE '% still %'
 #              OR `name` LIKE '% still %arnold%'
 #              OR `name` LIKE '%highres still%arnold%' );
-*/
-/*
+
+
 # ......................................................
 # Still jobs have 'still' in the job name. But we also have a shitbunch of none-still
 # jobs consisting of just one frame. Do we wanna set those to still as well?
 # Well... (Here I'm answering myself)... What if it is a single frame job but an
 # actual render layer? Better to not have so much secret stuff goig on.
 
-select id,name,status,waiting, fucked, running,complete,chunks from renderjob
-WHERE id > 400000
-       AND deleted = 0
-       AND chunks = 1
-       AND rendertype != 'render_still'
-       AND `name` LIKE '%arnold%'
-       AND `name` NOT LIKE '%test%';
+#select id,name,status,waiting, fucked, running,complete,chunks from renderjob
+#WHERE id > 400000
+#       AND deleted = 0
+#       AND chunks = 1
+#       AND rendertype != 'render_still'
+#       AND `name` LIKE '%arnold%'
+#       AND `name` NOT LIKE '%test%';
 */
 UPDATE renderjob
 SET    rendertype = 'render_still'
@@ -100,14 +100,14 @@ WHERE  id > 400000
        AND (`name` LIKE '%preview%arnold%' OR `name` LIKE '%main%arnold%')
        AND `name` NOT LIKE '%test%' ;
 /*
-UPDATE renderjob
-SET    rendertype = 'render_main'
-WHERE  id > 400000
-       AND project_id != 1003
-       AND project_done = 0
-       AND rendertype in  ('', 'render_preview')
-       AND (`name` LIKE '%main%arnold%')
-       AND `name` NOT LIKE '%test%' ;
+#UPDATE renderjob
+#SET    rendertype = 'render_main'
+#WHERE  id > 400000
+#       AND project_id != 1003
+#       AND project_done = 0
+#       AND rendertype in  ('', 'render_preview')
+#       AND (`name` LIKE '%main%arnold%')
+#       AND `name` NOT LIKE '%test%' ;
 */
 # ---------------------------------------------------------------------------
 # MAIN
@@ -203,15 +203,15 @@ WHERE  id > 400000
 # ---------------------------------------------------------------------------
 # OTHERS
 /*
-UPDATE renderjob
-SET    rendertype = 'render_misc'
-WHERE  id > 400000
-       AND project_done = 0
-       AND rendertype IN ('', 'render', 'render_extra')
-       AND ( `name` LIKE '%(arnold%'
-              OR `name` LIKE '%(houdini%'
-              OR `name` LIKE '%(redshift%'
-              OR `name` LIKE '%(mantra%' );
+#UPDATE renderjob
+#SET    rendertype = 'render_misc'
+#WHERE  id > 400000
+#       AND project_done = 0
+#       AND rendertype IN ('', 'render', 'render_extra')
+#       AND ( `name` LIKE '%(arnold%'
+#              OR `name` LIKE '%(houdini%'
+#              OR `name` LIKE '%(redshift%'
+#              OR `name` LIKE '%(mantra%' );
 */
 UPDATE renderjob SET rendertype='qshot'    WHERE `name`  LIKE '%(qshot%'      AND rendertype!='qshot'   AND project_done=0 AND id > 400000 ;
 UPDATE renderjob SET rendertype='ass'      WHERE `name`  LIKE '%(ass%'        AND rendertype!='ass'     AND project_done=0 AND id > 400000 ;
