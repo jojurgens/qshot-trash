@@ -1,3 +1,4 @@
+import pprint
 import qshot
 import qshot.api as api
 import qshot.config as CONFIG
@@ -6,11 +7,13 @@ import qshot.qt.qthelpers as qth
 from qshot.qt.widgets.separator import Separator
 from qshot.gui.sidebar import sidebar_box2 as sidebar_box2
 import qshot.loggers2 as _loggers
-
+PRINT_CONDITIONS = False
+# todo: Kind of a mess what methods are on DateBox and which are on VersionBox
+#       A lot of this is remnants from the old Task data box
+#       Will clean this up once we fix the task date box
 class DateBox(sidebar_box2.Box2):
 	signal_box_is_dirty = QtCore.pyqtSignal(bool)
 	signal_box_changed_2015 = QtCore.pyqtSignal()
-	import qshot.ui.sidebar_datebox.sidebar_task_date_ui as _ui_file
 
 	_log = _loggers.getLogger('qshot.SIDEBAR.taskbox.DateBox')
 
@@ -22,21 +25,43 @@ class DateBox(sidebar_box2.Box2):
 		self.mainLayout = QtGui.QHBoxLayout(self)
 		self.setLayout(self.mainLayout)
 
-		self.gui.verticalLayout_2.insertWidget(1, Separator(self))
-		self.gui.verticalLayout_2.insertWidget(3, Separator(self))
+		"""
+		def onClick1(*x):
+			print('enableFilters clicked1 %s' % x)
+		def onClick2(*x):
+			print('enableFilters clicked2 %s' % x)
+
+		# bizarro behaviour - at least with PySide2,  clicked[bool] signal
+		# does NOT work with ShotVersionDateBox - and often not with version or gallery boxes
+		# yes:
+		self.gui.enableFilters.cbClicked.connect(
+		    lambda: onClick1(self.gui.enableFilters.isChecked()))
+		# no:
+		self.gui.enableFilters.cbClicked[bool].connect(onClick2)
+		"""
+		##def onClick1(*x):
+		##	print('enableFilters clicked1 %s' % x)
+		##self.gui.enableFilters.cbClicked.connect(
+		##    lambda: self.setActive(self.gui.enableFilters.isChecked()))
+		self.gui.enableFilters.cbClicked.connect(
+		    lambda: onClick1(self.gui.enableFilters.isChecked()))
+
+		self.gui.enableFilters.cbClicked.connect(
+		    lambda: self.setActive(self.gui.enableFilters.isChecked()))
+		self.gui.w_start_date.setDate(QtCore.QDate.currentDate())
+		self.gui.w_end_date.setDate(QtCore.QDate.currentDate())
 
 		for k, v in self.gui.__dict__.items():
+			if isinstance(v, QtGui.QCheckBox):
+				#print('cb click:', k, v.objectName())
+				v.cbClicked.connect(self._emitSignal)
 			if isinstance(v, QtGui.QRadioButton):
-				v.toggled.connect(self._emitSignal)
-		self.gui.comboBox.currentIndexChanged.connect(self._emitSignal)
-		self.gui.calendarWidget.selectionChanged.connect(self._emitSignal)
-		self.gui.enableFilters.cbClicked.connect(self._emitSignal)
-		self.gui.selectToday.cbClicked.connect(self.select_today)
+				v.rbClicked.connect(self._emitSignal)
+			if isinstance(v, (QtGui.QDateEdit)):
+				v.dateChanged.connect(lambda: self._emitSignal())
+			if isinstance(v, (QtGui.QComboBox)):
+				v.currentIndexChanged.connect(lambda: self._emitSignal())
 		self._buildDebugBar()
-
-	def _emitSignal(self):
-		self.signal_box_is_dirty.emit(self.gui.enableFilters.isChecked())
-		self.signal_boxfilters2_changed.emit()
 
 	def getCondition(self, caller='?'):
 		if not self.gui.enableFilters.isChecked():
@@ -108,31 +133,17 @@ class DateBox(sidebar_box2.Box2):
 			self.debugWidget = sbwidgets.DebugWidget(self)
 			self.mainLayout.addWidget(self.debugWidget)
 
-
 class VersionDateBox(DateBox):
 	signal_box_changed_2015 = QtCore.pyqtSignal()
 	import qshot.ui.sidebar_datebox.sidebar_version_date_ui as _ui_file
 
-	def buildBox(self):
-		self._log.debug('')
-		self.gui = self._ui_file.Ui_Form()
-		self.gui.setupUi(self)
-		self.mainLayout = self.gui.verticalLayout_2
+	def _emitSignal(self):
+		self.signal_box_is_dirty.emit(self.gui.enableFilters.isChecked())
+		self.signal_boxfilters2_changed.emit()
 
-		self.gui.enableFilters.cbClicked[bool].connect(lambda state: self.setActive(state))
-		self.gui.w_start_date.setDate(QtCore.QDate.currentDate())
-		self.gui.w_end_date.setDate(QtCore.QDate.currentDate())
-
-		for k, v in self.gui.__dict__.items():
-			if isinstance(v, QtGui.QCheckBox):
-				v.cbClicked.connect(self._emitSignal)
-			if isinstance(v, QtGui.QRadioButton):
-				v.rbClicked.connect(self._emitSignal)
-			if isinstance(v, (QtGui.QDateEdit)):
-				v.dateChanged.connect(lambda: self._emitSignal())
-			if isinstance(v, (QtGui.QComboBox)):
-				v.currentIndexChanged.connect(lambda: self._emitSignal())
-		self._buildDebugBar()
+	def hasFilters(self):
+		cond = self.getCondition()
+		return cond is not None and len(self.getCondition()) > 0
 
 	def _emitSignal(self, *x):
 		self.signal_box_is_dirty.emit(self.gui.enableFilters.isChecked())
@@ -160,6 +171,8 @@ class VersionDateBox(DateBox):
 			    'conditions': clauses,
 			    'operator': 'all'
 			}
+		if PRINT_CONDITIONS:
+			pprint.pprint(conditions)
 		return conditions
 
 	def _fromDateClause(self, oldest, newest, oldest_or_newest,
@@ -206,22 +219,44 @@ class VersionDateBox(DateBox):
 
 	def appPrefs_boxApplyState(self, blockSignals=True):
 		for k, v in self._appPrefsPassToBox.items():
-			if k.startswith('-hello'):
-				pass # debug data
-			elif k == 'enabled':
+			##if k.startswith('-hello'):
+			##	pass # debug data
+			if k == 'enabled':
 				self.setActive(v)
-			else:
+			elif not k.startswith('-hello'):
 				widget = getattr(self.gui, 'w_'+k)
 				qth.setValue2(widget, v)
 
 	def setActive(self, state):
+		#print('setACtiobe', state)
 		assert isinstance(state, bool)
+
 		self.gui.widget.setEnabled(state)
 		qth.setValue2(self.gui.enableFilters, state)
 		self.gui.w_before_after.setEnabled(state)
 		self.gui.w_end_date_enable.setEnabled(state)
 		self.gui.w_end_date.setEnabled(state and self.gui.w_end_date_enable.isChecked())
 		qth.setValue2(self.gui.enableFilters, state)
+
+	def setActive2(self, state):
+		# Maybe better to just dim the widgets while search is inactive, so we
+		# can change the values without firing off nassive searches
+		print('setACtiobe', state)
+		assert isinstance(state, bool)
+		for k, w in self.gui.__dict__.items():
+			if k=='enableFilters':
+				continue
+			if isinstance(w, (QtGui.QCheckBox, QtGui.QRadioButton, QtGui.QLabel)):
+				if state:
+					w.setStyleSheet('')
+				else:
+					w.setStyleSheet('color:grey')
+		#self.gui.widget.setEnabled(state)
+		#qth.setValue2(self.gui.enableFilters, state)
+		#self.gui.w_before_after.setEnabled(state)
+		#self.gui.w_end_date_enable.setEnabled(state)
+		self.gui.w_end_date.setEnabled(state and self.gui.w_end_date_enable.isChecked())
+		#qth.setValue2(self.gui.enableFilters, state)
 
 	def setInactive(self, state):
 		assert isinstance(state, bool)
@@ -239,7 +274,7 @@ class VersionDateBox(DateBox):
 class ShotVersionDateBox(VersionDateBox):
 
 	def buildBox(self):
-		VersionDateBox.buildBox(self)
+		super(ShotVersionDateBox, self).buildBox()
 		self.gui.w_step._populateStepCombo(self.config_page.page_type,
 		                                   self.config_page.project,
 		                                   playableOnly=False)
@@ -272,6 +307,9 @@ class ShotVersionDateBox(VersionDateBox):
 			        }],
 			    'operator': 'all'
 			}
+		if PRINT_CONDITIONS:
+			print('VERSIONS PRE-QUERY')
+			pprint.pprint(conditions)
 
 		from qshot.api.find import _fnd
 		versions = _fnd('Version', conditions=conditions, map_entity=False,
@@ -279,10 +317,13 @@ class ShotVersionDateBox(VersionDateBox):
 		                query_name='q::ShotVersionDateBox')
 
 		if versions:
-			return ['id', 'is', [v['shot_id'] for v in versions['data']]]
+			result = ['id', 'is', [v['shot_id'] for v in versions['data']]]
 		else:
 			# Hack, ensure query will return nothing
-			return ['id', 'is', -1]
+			result = ['id', 'is', -1]
+		if PRINT_CONDITIONS:
+			pprint.pprint(result)
+		return result
 
 
 class GalleryDateBox(VersionDateBox):
@@ -303,6 +344,17 @@ class GalleryDateBox(VersionDateBox):
 		return clauses
 
 
+class __TaskDateBox(DateBox): # not in use
+	import qshot.ui.sidebar_datebox.sidebar_task_date_ui as _ui_file
+	def buildBox(self):
+		super(TaskDateBox, self).buildBox()
+		self.gui.verticalLayout_2.insertWidget(1, Separator(self))
+		self.gui.verticalLayout_2.insertWidget(3, Separator(self))
+
+		self.gui.select_today.cbClicked.connect(self.select_today)
+		self.gui.calendarWidget.selectionChanged.connect(self._emitSignal)
+
+
 def date_clause(column, operator, date, end_date=None):
 	if operator=='is':
 		clauses = [[column, 'larger_or_equal',  str(date)+' 00:00:00']]
@@ -314,4 +366,4 @@ def date_clause(column, operator, date, end_date=None):
 			clauses.append([column, 'smaller_or_equal',  str(end_date)+' 23:59:59'])
 	else:
 		clauses = [[column, 'smaller_or_equal', str(date)+' 23:59:59']]
-	return clauses#[{'conditions': clauses, 'operator': 'all'}]
+	return clauses

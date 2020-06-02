@@ -179,7 +179,7 @@ class SideBar(sidebar.SideBar):
 		boxes[c.t_users]       = {'boxClass': taskbox.UserBox,    'boxTitle': 'Assignees',    'boxHeight': 200}
 		boxes[c.t_status]      = {'boxClass': taskbox.StatusBox,  'boxTitle': 'Status'}
 		if qshot.beta.task_datefilters:
-			boxes[c.t_dates]       = {'boxClass': sidebar_datebox.DateBox, 'boxTitle': 'Date'}
+			boxes[c.t_dates]       = {'boxClass': sidebar_datebox.__TaskDateBox, 'boxTitle': 'Date'}
 		boxes[c.t_steps_asset] = {'boxClass': taskbox.StepBox,    'boxTitle': 'Asset Steps'}
 		boxes[c.t_steps_shot]  = {'boxClass': taskbox.StepBox,    'boxTitle': 'Shot Steps'}
 
