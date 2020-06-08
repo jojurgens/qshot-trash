@@ -64,7 +64,7 @@ class SetRenderStatus(object):
 			if not jobs:
 				# Only have jobs for other steps, not this one
 				continue
-			if PRINTALOT:
+			if PRINTALOT>1:
 				msg1, msg2 = ('{code}/{status}'.format(**task),
 				              ', '.join(['{id}/{status}'.format(**j) for j in jobs]))
 				print('%s\n%s - %s' % ('-'*100, msg1, msg2))
@@ -84,15 +84,29 @@ class SetRenderStatus(object):
 				# Kan fort bli mange jobber som vises som pending mens de EGENTLIG
 				# bare er gamle blocka drittjobber - så foreløbig kjører jeg at det
 				# er først når Arnold jobben er unblocked at task settes til pending
-				if PRINTALOT:
+				if PRINTALOT: # rendundant? same as below? @i3093u309
 					print('All jobs blocked - ignore')
 				continue
 			del j, key
 
+			def makemessage(text, task, new_status, jobs, hello):
+				text = text.format(task = task['code'],
+								   old_status = task['status'],
+								   new_status = new_status,
+								   count = len(jobs),
+								   s = '' if len(jobs)==1 else 's',
+								   ids = map(str, [j['id'] for j in jobs]))
+				if task['status'] == new_status:
+					print('%s #%s - No change' % (text, hello))
+				else:
+					changestr = ("\n\tChange task from {old_status} to '{new_status}'"
+								 .format(old_status=task['status'], new_status=new_status))
+					print('%s #%s%s' % (text, hello, changestr))
+				return text
+
 			if jobs:
-				# by_status: jobs that have been updated since syncpoint for
-				# one particular shot/rendertype (preview or render), keyed
-				# by type and Qube status
+				# by_status: jobs that have been updated since syncpoint for one particular
+				# shot/rendertype (preview or render), keyed by type and Qube status
 				by_status = dict((j['status'],[]) for j in jobs)
 
 				# HMMM: If we have some that are blocked and some that are running,
@@ -100,7 +114,7 @@ class SetRenderStatus(object):
 				##if QB_RUN in by_status:
 				##	for k in (QB_BLOCK, QB_PEND, QB_
 				if by_status.keys()==['blocked']:
-					if PRINTALOT:
+					if PRINTALOT: # rendundant? same as above? @i3093u309
 						print('All jobs blocked 2 - ignore')
 					continue
 
@@ -115,6 +129,7 @@ class SetRenderStatus(object):
 				del j, x; j, st, prnt = None, None, None
 
 				for st in (QB_BLOCK, QB_PEND, QB_RUN, QB_COMPL):
+					# print/log a bunch'a stuff
 					if st in by_status:
 						prnt = [SPACE+("{rendertype:<15} {id} - {status}/{tstatus} ({name})"
 						               ).format(tstatus=task['status'] or 'None', **j)
@@ -126,26 +141,29 @@ class SetRenderStatus(object):
 
 				if by_status.get(QB_RUN):
 					# Any of the jobs have status running, so set Qshot status to 'run'
-					self.update_task(QS_RUN, task, by_status[QB_RUN],
-					                 dry_run=dry_run, hello=1)
+					msg = makemessage("{task} - Qube 'running' on {count} job{s} ({ids})",
+									  task, QS_RUN, by_status.get(QB_RUN), 1)
+					self.update_task(QS_RUN, task, by_status[QB_RUN], dry_run=dry_run, hello=1)
 
 				elif by_status.get(QB_PEND):
+
 					if any([j.get(QB_COMPL) for j in by_status[QB_PEND]]):
-						# Pending job, but with completed frames
-						# Set Qshot status to 'started'.
-						self.update_task(QS_START, task, by_status[QB_PEND],
-						                 dry_run=dry_run, hello=2)
+						msg = makemessage("{task} - Qube 'pending' on {count} job{s}, some frames completed ({ids})",
+										  task, QS_START, by_status.get(QB_PEND), 2)
+
+						self.update_task(QS_START, task, by_status[QB_PEND], dry_run=dry_run, hello=2)
 					else:
-						# Pending job with no completed frames - set Qshot status to 'pending'
-						self.update_task(QS_PEND, task, by_status[QB_PEND],
-						                 dry_run=dry_run, hello=3)
+						msg = makemessage("{task} - Qube 'pending' on {count} job{s}, no completed frames  ({ids})",
+										  task, QS_PEND, by_status[QB_PEND], 3)
+						#print(msg)
+						self.update_task(QS_PEND, task, by_status[QB_PEND], dry_run=dry_run, hello=3)
 
 				elif by_status.get(QB_COMPL):
 					# Set complete jobs to view, if this'n that
 					## ['wtg', 'rdy', 'urg', 'ip', 'smhld', QS_VIEW, 'rev', 'apr', 'rej', 'tchk', 'tfix', 'fin', 'omt']
 					if task['status'] in ['', None, 'wtg', 'smhld', 'rdy', 'urg',
 					                      'ip', QS_PEND, QS_START, QS_RUN]:
-						ok = False
+						ok = False # Maximum deviation from syncpoint when setting statuses to view
 						for j in by_status[QB_COMPL]:
 							if not ok and j['timecomplete'] > self.syncpoint:
 								# Jobs have completed since last syncpoint.
@@ -241,15 +259,15 @@ class SetRenderStatus(object):
 			return
 		self.result.append([task, jobs, value])
 
-		msg=("UPDATE TASK {code} '{old}' > '{new}' - jobs: {jobs}) *"
-		     .format(code = task['code'],
-		             old = task['status'],
-		             new = value,
-		             jobs = '; '.join(['{id}/{name} ({status})'.format(**x) for x in jobs])))
-		self._messages[-1].append(msg)
-		self._changes.append(msg)
-		if echo:
-			print(msg)
+##		msg=("UPDATE TASK {code} '{old}' > '{new}' - jobs: {jobs}) *"
+##		     .format(code = task['code'],
+##		             old = task['status'],
+##		             new = value,
+##		             jobs = '; '.join(['{id}/{name} ({status})'.format(**x) for x in jobs])))
+##		self._messages[-1].append(msg)
+##		self._changes.append(msg)
+##		if echo:
+##			print(msg)
 
 		self.resolved.append(task['code'])
 		if not dry_run:
