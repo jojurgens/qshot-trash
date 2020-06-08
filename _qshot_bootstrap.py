@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime
 
-__version__ = '3.0-beta54v'
+__version__ = '3.0-beta54x'
 
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
@@ -10,7 +10,7 @@ if 'qshot-dev' in __file__: # ok
 	__version__ += '-dev'
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
-__copyright__ = 'Jo Jurgens 2019'
+__copyright__ = 'Jo Jurgens 2012-20'
 __started__ = None
 
 _STARTED = datetime.datetime.now()

@@ -19,6 +19,8 @@ are fairly identical. Don't think qshot.lib.error_reporting is used much, except
 # 2020
 """
 Query frames if total_frames not defined in TaskStatus config
+Tags not updating until refresh
+Stupid checkboxcombo not showing selection first time
 """
 
 # Observe PEP-8 - mostly. All the ususal stuff applies, except...
