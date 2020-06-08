@@ -31,7 +31,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 			('asset_id',           '',          'int',       False,   {'columnGroup':'Auditing', 'hidden': True}),
 			('shot_id',            '',          'int',       False,   {'columnGroup':'Auditing', 'hidden': True}),
-			('int1',            'Ms Unique Id', 'int',       True,   {'columnGroup':'Auditing', 'hidden': True}),
+			('int1',            'Ms Unique Id', 'int',       True,    {'columnGroup':'Auditing', 'hidden': True}),
+			('_metadata',          'Data',      'str',       True,    {'columnGroup':'Auditing', 'hidden': True}),
 			#('sequence_id',            '',          'id',       False,   {'hidden': True}),
 
 		    TaskCodeColumn('code', 'Name', gridConfig=gridConfig, textColor=(28, 197, 89)),

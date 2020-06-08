@@ -37,7 +37,7 @@ if __name__=='__main__':
 		import qshot.loggers2
 		qshot.loggers2.addSocketHandler()
 		qshot.loggers2.setLevel(qshot.loggers2.DEBUG)
-	app = app.StatusApp(errorlogger='rollbar' if not qshot.DEV else '')
+	app = app.StatusApp()
 	window = app.build_gui()
 	app.gui.apply_dark_scheme()
 	_splashscreen.hide()
