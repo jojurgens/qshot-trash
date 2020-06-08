@@ -16,6 +16,11 @@ Tripletex button shows wrongness (Knerten, not Sabel)
 are fairly identical. Don't think qshot.lib.error_reporting is used much, except by @catch_errors
 
 """
+# 2020
+"""
+Query frames if total_frames not defined in TaskStatus config
+"""
+
 # Observe PEP-8 - mostly. All the ususal stuff applies, except...
 #
 # * Tabs, not spaces - UNLESS spaces are already in use in that particular

@@ -90,7 +90,7 @@ class ToolBar(QtGui.QToolBar):
 	def _addToolBarItemsLast(self):
 		if (not self._pageIsSubtab()
 		    and self.page_type in ('Asset', 'Shot')
-		    and dbconfig.show_render_page.getbool(self.page.project['id'])):
+		    and dbconfig.show_taskstatus.getbool(self.page.project['id'])):
 			self._addTaskStatusButton()
 
 		if qshot.DEV:
