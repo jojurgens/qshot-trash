@@ -22,6 +22,7 @@ import stopwatch
 import qshot.core
 import qshot
 from qshot import Path
+from qshot import api
 import qshot.icons2 as qicons
 import qshot.config.tasks as config_tasks
 from qshot.lib.edl.timecode import time_pretty
@@ -82,16 +83,12 @@ class StatusApp(qshot.core.Application):
 		window = gui.StatusWindow(parent, app=self,
 				                  defaultWidth=700,
 				                  defaultHeight=900)
-		tabs = [
-			['Asset', 'sabeltann', 'Sabeltann Assets', qicons.shotgun.Asset.QIcon],
-	        ['Shot',  'sabeltann', 'Sabeltann Seqs', qicons.shotgun.Shot.QIcon],
-	        ['Asset', 'knutsen2', 'Knutsen Assets', qicons.shotgun.Asset.QIcon],
-	        ['Shot',  'knutsen2', 'Knutsen Seqs', qicons.shotgun.Shot.QIcon],
-	        ['Shot',  'knerten5', 'Knerten Seqs', qicons.shotgun.Shot.QIcon],
-	        ['Shot',  'reven',    'Reven Seqs', qicons.shotgun.Shot.QIcon],
-	        #['Shot',  'kutoppen', 'Kutoppen Seqs', qicons.shotgun.Shot.QIcon],
-			#['Shot',  'elias', 'Elias Seqs', qicons.shotgun.Shot.QIcon]
-		]
+		projects = api.execute_query("SELECT code FROM Project WHERE properties LIKE '%show_taskStatusGui%' ORDER BY code")
+		tabs = []
+		for prj in projects:
+			tabs.extend((
+				['Asset', prj['code'], prj['code'].capitalize() + ' Assets', qicons.shotgun.Asset.QIcon],
+				['Shot', prj['code'], prj['code'].capitalize() + ' Seqs', qicons.shotgun.Asset.QIcon]))
 
 		for i, (entity_type, projectname, label, icon) in enumerate(tabs):
 			window.addTab(entity_type, projectname, label, icon)
