@@ -74,8 +74,14 @@ TESTDATA = {
                      { 'code': 't33', 'status': QS_RUN, 'expect': 'wtg'}],
 }
 
+y = 0
 for x in TESTDATA.values():
-	x[1]['projectname'] = 'sabeltann'
+	for j in x[0]:
+		j['rendertype'] = 'RenderBender'
+		j['id'] = y
+		y += 1
+	x[1]['projectname'] = 'kutoppen2'
+	x[1]['b'] = 'b'
 
 ##class SetRenderStatusTest(set_rendertask_status.SetRenderStatus):
 ##	def update_task(self, value, task, jobs, dry_run=False, hello=''):
@@ -99,6 +105,9 @@ for x in TESTDATA.values():
 if __name__=='__main__':
 	class MockTask(qshot.sdict):
 		setattr = qshot.sdict.__setattr__
+
+		def commit(self):
+			self
 
 	renderjobs = dict((k, v[0]) for k, v in TESTDATA.items())
 	taskdict   = dict((k, MockTask(v[1])) for k, v in TESTDATA.items())
