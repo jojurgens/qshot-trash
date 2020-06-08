@@ -36,6 +36,7 @@ EXTRA_LOGGERS = [x.replace('qshot.', '') for x in EXTRA_LOGGERS_NAMES]
 class QshotLogger(logging.getLoggerClass()):
 	def __init__(self, name, level=logging.NOTSET):
 		super(QshotLogger, self).__init__(name, level)
+		self._print = 666
 
 		# Hack: Set emittedNoHandlerWarning to 1, to avoid that annoying
 		# 'No handlers could be found for logger...' message until
@@ -52,6 +53,8 @@ class QshotLogger(logging.getLoggerClass()):
 		Low-level logging routine which creates a LogRecord and then calls
 		all the handlers of this logger to handle the record.
 		"""
+		if self._print <= level:
+			print(msg)
 
 		# Hack: Set this emittedNoHandlerWarning to 1, to avoid that annyoing
 		# 'No handlers could be found for logger...' message until
