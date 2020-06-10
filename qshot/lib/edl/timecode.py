@@ -314,24 +314,26 @@ def f2t(frames, fps=FPS):
 	"""
 	From frames to timecode.
 	"""
-	if not frames is not None and isinstance(frames, int):
+	if frames in (None, ''):
+		return ''
+	if isinstance(frames, (basestring, float)):
 		try:
 			frames == int(frames)
 		except:
-			raise TypeError("'frames': expected int")
+			raise TypeError("'frames': expected number")
 
 	if frames is None:
 		timecode = ''
 	else:
-		try:
+		if 1:
 			timecode = ''
 			hours   = frames / 3600 / fps
 			minutes = (frames -  hours  * 3600 * fps) / 60 / fps
 			seconds = (frames - (hours  * 3600 * fps) - (minutes * 60 * fps)) / fps
 			frames  =  frames - (hours  * 3600 * fps) - (minutes * 60 * fps) - (seconds * fps)
 			timecode = '{0:02d}:{1:02d}:{2:02d}:{3:02d}'.format(hours, minutes, seconds, frames)
-		except:
-			print 'ERROR: Bad frame number format? %s <- This should be integer.' % frames
+		#except:
+		#	print 'ERROR: Bad frame number format? %s <- This should be integer.' % frames
 	return timecode
 
 def time_pretty(duration):

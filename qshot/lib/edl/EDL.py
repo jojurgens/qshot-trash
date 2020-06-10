@@ -468,7 +468,7 @@ class Parser(object):
 			line = ' '.join(line.split()).strip() # strip spaces
 			#lines = [] # all lines belonging to this cut
 
-			if line=='IGNORE': # skip whatever
+			if line in ('IGNORE', 'FCM: NON-DROP FRAME'): # skip whatever
 				continue
 
 			if self.is_clip_start(line): # line is the beginning of a new cut
@@ -1036,7 +1036,8 @@ class _M2(object):
 
 
 if __name__=='__main__':
-	edlFile = r"N:\knutsen\editorial\publish\edl_reels\Knutsen Reel1 (q1-q20) - 2015-05-26.edl"
+	edlFile = r'C:\qvisten_pipeline\qshot_dump\kardemommeby_2020-06-10_14.49.35_2020-06-10_14.49.35.edl'
+	#edlFile = r"N:\kutoppen2\editorial\qshot_import\animatic01\q017.0_animatic02_v001\q017.0_animatic01_v001.edl"
 	edl = EditList(edlFile, skip_black=False)
 
 ##	for cut in edl[:10]:
