@@ -137,6 +137,14 @@ LOG = _log.getLogger('qshot.tripletex', 1)
 _log.setLevel(1)
 _log.addSocketHandler(LOG)
 
+try:
+	import colorama
+	from colorama import Fore
+	colorama.init(autoreset=True)
+	RED, CYAN, YELLOW, RESET = Fore.LIGHTRED_EX, Fore.LIGHTCYAN_EX, Fore.LIGHTYELLOW_EX, Fore.RESET
+except ImportError:
+	RED = CYAN = YELLOW = RESET = ''
+
 def PRINT(x):
 	print(x)
 
@@ -207,7 +215,8 @@ class TruckerTexas(object):
 		 self.logentries_unresolved,
 		 self.logentries_no_step,
 		 self.logentries_ignored,
-		 self._task_timelogs) = [], [], [], [], []
+		 self._task_timelogs,
+		 self._missing_employee_id) = [], [], [], [], [], []
 
 		if not lazy:
 			self.read()
@@ -303,22 +312,12 @@ class TruckerTexas(object):
 			raw_input('Damn')
 			sys.exit(0)
 
-		self._warnings()
-
 		tasks = self._make_summary()
 		self.tasks = TaskSummaryList(tasks)
 		LOG.info( 'Parsed %i lines in TruckerTexas csv' % len(self._rows))
 		LOG.info( "Identified %i relevant Trucker entries\n" % len(self.logentries_resolved))
 
-		if self.logentries_unresolved:
-			PRINT('-'*100)
-			print('Unable to figure out which tasks to use for the following CSV lines:')
-			for x in self.logentries_unresolved:
-				#PRINT('\t {NAME} {DATE} {USER} {COMMENT}'.format(**x))
-				PRINT('\t {0} {1} {2} {3}'.format(x[NAME], x[DATE], x[USER], x[COMMENT]))
-			print("To get rid of this warning for any rows, add the text\n"
-			       "' QSHOT:IGNORE' to the comment in Tripletex - or edit\n"
-			       r"S:\Schedule\qshot\tripletex_ignore.py")
+		self._print_warnings()
 
 	def _read_csv(self):
 		"""Extract each row in the csv to a dict"""
@@ -332,9 +331,7 @@ class TruckerTexas(object):
 
 	def _ignore_row(self, row):
 		ignore_entry = (self._projectname, row[NAME], row[DATE], row[USER])
-		if not row[EMPLOYEE_ID]:
-			raise Exception('Employee id missing for user %s' % row[USER])
-		if int(row[EMPLOYEE_ID]) in IGNORE_EMPLOYEE_IDS:
+		if int(row[EMPLOYEE_ID] or -666) in IGNORE_EMPLOYEE_IDS:
 			return True
 		if ignore_entry in IGNORE:
 			##print('ignore',ignore_entry)
@@ -350,6 +347,11 @@ class TruckerTexas(object):
 		      and row[NAME].lower() not in STEP_NAMES):
 			# Ignore rows where the Activity name doesnt start with
 			# ('asset','sequence','seq','shot','char:','prop:','set:')
+			return True
+		elif not row[EMPLOYEE_ID]:
+			# Only check for missing id after weeding out everything else, since we
+			# dont't care about users that arent working on production tasks
+			self._missing_employee_id.append(row[USER])
 			return True
 		return False
 
@@ -490,16 +492,7 @@ class TruckerTexas(object):
 				warnings.warn("'week' argument is ignored when 'this week' is True")
 			y,w,dow = dt.datetime.now().isocalendar() # DOW = day of week
 			filters['week'] = w
-
 		return tx_repr.ReaderRowsPreview(self.logentries_resolved, **filters)
-
-	def _warnings(self):
-		warns = []
-		for x in self.logentries_resolved:
-			if x._warnings:
-				warns.extend(x._warnings)
-		if warns:
-			warnings.warn('None-critical errors - some tasks may not be imported correctly. Please see the script output for details')
 
 	def _critical_errors(self):
 		if any([x._critical_errors for x in self._task_timelogs]):
@@ -517,6 +510,32 @@ class TruckerTexas(object):
 			return True
 		return False
 
+	def _print_warnings(self):
+		warns = []
+		for x in self.logentries_resolved:
+			if x._warnings:
+				warns.extend(x._warnings)
+		if warns:
+			print(YELLOW+'None-critical errors occurred - some tasks may not be imported correctly. Please see the script output for details')
+
+		if self.logentries_unresolved:
+			PRINT('-'*100)
+			print(YELLOW+'Unable to figure out which tasks to use for the following CSV lines:')
+			for x in self.logentries_unresolved:
+				#PRINT('\t {NAME} {DATE} {USER} {COMMENT}'.format(**x))
+				PRINT(CYAN+'   {0} {1} {2} {3}'.format(x[NAME], x[DATE], x[USER], x[COMMENT]))
+			print("To get rid of this warning for any rows, add the text " +\
+				   CYAN + 'QSHOT:IGNORE' + RESET +" to the comment in Tripletex,\n" +\
+				  r"or edit S:\Schedule\qshot\tripletex_ignore.py")
+
+		if self._missing_employee_id:
+			PRINT('-'*100)
+			self._missing_employee_id = sorted(set(self._missing_employee_id))
+			print(YELLOW+'MISSING EMPLOYEE ID:')
+			print(YELLOW+u'Employee id is missing in QShot for %s ' % ', '.join(self._missing_employee_id))
+			print(YELLOW+'No tasks will be synced for %s user%s. Please update the user data in Qshot\n'
+				  % ('these' if len(self._missing_employee_id)>1 else 'this',
+					 's' if len(self._missing_employee_id)>1 else ''))
 	@property
 	def shot_tasks(self):
 		return self.tasks.shot_tasks()
@@ -1356,7 +1375,7 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 		if not BATCH_UPDATES:
 			LOG.notice( 'No changes to save on asset or sequence tasks')
 			print('\n' + '-'*80)
-			print('No changes to save on asset or sequence tasks')
+			print(YELLOW+'No changes to save on asset or sequence tasks')
 			if options['raw_input'] and (not options['entity_type']
 				                         or options['entity_type']=='Sequence'):
 
@@ -1378,14 +1397,15 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 			if options['print_changes']:
 				# Glitch: Metadata gets written no matter what, even if it doesn't
 				# have any changes. 2017-08-13: may have been fixed now
-				PRINT('CHANGES:' if options['commit'] else 'PREVIEW:')
+				PRINT(YELLOW+'\nCHANGES:' if options['commit'] else 'PREVIEW:')
 	##			print '\n'.join(sorted([x for x in updates_text if 'remaining' not in x]))
-				PRINT('\n'.join(sorted(updates_text)))
+				PRINT('  ' + CYAN + '\n  '.join(sorted(updates_text)))
 
 			if updates_text and options['raw_input'] \
 			   and options['raw_input'] and not options['entity_type']:
 				PRINT('\n' + '-'*80)
-				raw_input('\nPress Enter to submit changes to the database (%s)' % projectname)
+				print(YELLOW + '\nPress Enter to submit changes to the database (%s)' % projectname)
+				raw_input('')
 
 		if BATCH_UPDATES and options['commit']:
 			if updates_text:

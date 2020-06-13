@@ -1303,15 +1303,16 @@ class ExportMenu(QtGui.QMenu):
 			makeAction(self, **actions[c.EXPORT_EDL])
 			self.addSeparator()
 
-		if entity_type in ('Shot','Sequence'):
+		if entity_type in ('Shot',):#'Sequence'):
 			self.addSeparator()
 			makeAction(self, **actions[c.SUBMIT_CACHE])
-			self.addSeparator()
-			makeAction(self, **actions[c.EXPORT_FREDSFUNKYFLYER+'_anim_start'])
-			makeAction(self, **actions[c.EXPORT_FREDSFUNKYFLYER+'_anim_end'])
-			makeAction(self, **actions[c.EXPORT_FREDSFUNKYFLYER+'_light_start'])
-			makeAction(self, **actions[c.EXPORT_FREDSFUNKYFLYER+'_light_end'])
-			self.addSeparator()
+		##if entity_type in ('Shot','Sequence'):
+		##	self.addSeparator()
+		##	makeAction(self, **actions[c.EXPORT_FREDSFUNKYFLYER+'_anim_start'])
+		##	makeAction(self, **actions[c.EXPORT_FREDSFUNKYFLYER+'_anim_end'])
+		##	makeAction(self, **actions[c.EXPORT_FREDSFUNKYFLYER+'_light_start'])
+		##	makeAction(self, **actions[c.EXPORT_FREDSFUNKYFLYER+'_light_end'])
+		##	self.addSeparator()
 
 		self.addSeparator()
 

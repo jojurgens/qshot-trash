@@ -28,6 +28,8 @@ if __name__=='__main__':
 
 GROUPING = True
 SHOW_TEXT = False
+SHOW_IGNORE_COMBO = False
+SHOW_TOOLBAR = False # ignore combos don't work
 
 import MySQLdb
 import MySQLdb.cursors
@@ -443,17 +445,18 @@ class StatusWidget(QtGui.QWidget):
 		self.verticalLayout = QtGui.QVBoxLayout(self)
 		self.setLayout(self.verticalLayout)
 
-		self.toolBarLayout = QtGui.QHBoxLayout()
-		self._add_spacer(self.toolBarLayout)
-		if self._entity_type == 'Asset':
-			fc_layout = self._build_ignore_combo(True)
-			self.toolBarLayout.addLayout(fc_layout)
+		if SHOW_TOOLBAR:
+			self.toolBarLayout = QtGui.QHBoxLayout()
+			self._add_spacer(self.toolBarLayout)
+			if self._entity_type == 'Asset':
+				fc_layout = self._build_ignore_combo(True)
+				self.toolBarLayout.addLayout(fc_layout)
 
-		fc_layout = self._build_ignore_combo()
-		self.toolBarLayout.addLayout(fc_layout)
-		self.refreshButton = QtGui.QPushButton('Reload')
-		self.refreshButton.clicked.connect(self.refresh) # PySide OK
-		self.toolBarLayout.addWidget(self.refreshButton)
+			fc_layout = self._build_ignore_combo()
+			self.toolBarLayout.addLayout(fc_layout)
+			self.refreshButton = QtGui.QPushButton('Reload')
+			self.refreshButton.clicked.connect(self.refresh) # PySide OK
+			self.toolBarLayout.addWidget(self.refreshButton)
 
 		self.gridParent = QtGui.QVBoxLayout()
 		#self.setCentralWidget(self.centralwidget)
@@ -489,8 +492,8 @@ class StatusWidget(QtGui.QWidget):
 			button = QtGui.QPushButton('Show Text')
 			label_hbox.addWidget(button)
 			button.clicked[bool].connect(self.show_text)
-
-		self.verticalLayout.addLayout(self.toolBarLayout)
+		if SHOW_TOOLBAR:
+			self.verticalLayout.addLayout(self.toolBarLayout)
 		self.verticalLayout.addWidget(self.grid.views.gridView)
 		self.verticalLayout.addWidget(self.grid.views.boxView)
 		self.verticalLayout.addLayout(label_hbox)
@@ -546,6 +549,9 @@ class StatusWidget(QtGui.QWidget):
 				assets = execute_query(('SELECT type FROM Asset where projectname="%s" '
 				                        'AND retired=0 GROUP BY type ORDER BY type') % self._projectname)
 				key = 'type'
+				for ass in assets:
+					ass['code'] = ass['type']
+					ass['name'] = ass['type'].capitalize()
 			else:
 				assets = execute_query(('SELECT code FROM Asset where projectname="%s" '
 				                        'AND retired=0 ORDER BY code') % self._projectname)
@@ -567,6 +573,12 @@ class StatusWidget(QtGui.QWidget):
 
 		combo.view().setMinimumWidth([150,100][self._entity_type=='Shot'])
 		fc_layout.addWidget(combo)
+
+		if not SHOW_IGNORE_COMBO:
+			# This no workie
+			combo.hide()
+			label.hide()
+
 		return fc_layout
 
 

@@ -3,6 +3,44 @@ qshot
 
 The pipeline that ate Tokyo
 
+54x
+* Fixed setting render task statuses for Kutoppen
+* TaskStatus gui
+  - Updated for Kutoppen2
+  - Use dbconfig/properties query to decide which projects to show
+* Print log statements if logger instance has `_print` >= level
+* Show Versions panel in Deadline  - more hassle with PyQt5 compatibility
+  
+54 
+p q r s t u v w
+
+* RELEASE 3.0-beta54v
+
+
+* Tripletex: 
+  - Improved printing, added colors, moved warnings
+  - Don't die when employee_id is missing
+* Check deleted Qube jobs
+* Nuke 11/12 launch commands
+* ArntzenSync 
+  - hack to run "\\storage01\commercial\wiseguy\2020_partnertrailer\editorial\export_dailies.py"
+  - Save activities; some cleaning
+  - Continuous version numbers, save Activity info
+* Export mov
+  - WiseGuys dailies hack
+  - dry_run option
+  - Added option to execute in main thread, not separate process
+
+
+* QPath walk dir_pattern, selectfile() linux command
+* OmniPlan: Docs & unittest
+* Clear thumbnail cache
+* QPuters: SSH command to update Qshot and switch branch. Added qshot_branch column
+* Renamed branch: 3.0_master > master
+* Repaired Project Details form
+  a bit buggy, but doesnt matter. We're switching to the Arntzen FileMaker system - so this is just to be able to see stuff
+  
+
 55 - since 2020-02-03
 
 May 2020

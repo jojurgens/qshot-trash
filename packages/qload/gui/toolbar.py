@@ -84,6 +84,8 @@ class QLoadToolBar(QtGui.QToolBar):
 		self.addWidget(self._spacer)
 
 		if self._options['show_new_asset_action']:
+			# Probably not in use
+			qshot.RAISE_HELL('show_new_asset_action')
 			actions['new_asset'] = \
 			    qth.makeAction(self, 'New Asset',
 			                   self.cmd_create_MOVE_THIS_WHERE_IT_BELONGS,

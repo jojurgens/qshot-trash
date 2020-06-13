@@ -45,6 +45,13 @@ TypeError: argument of type 'NoneType' is not iterable
 
 
 """
+# 2020
+"""
+Query frames if total_frames not defined in TaskStatus config
+Tags not updating until refresh
+Stupid checkboxcombo not showing selection first time
+"""
+
 # Observe PEP-8 - mostly. All the ususal stuff applies, except...
 #
 # * Tabs, not spaces - UNLESS spaces are already in use in that particular

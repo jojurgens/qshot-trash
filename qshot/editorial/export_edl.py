@@ -22,9 +22,8 @@ from qshot.lib.edl import f2t
 def export_edl(entities, filepath='', save_file=True, fps=None):
 	# FixMe - only works with shots now. Should work with other types as well
 	if not fps:
-		try:
-			fps = entities[0]['project']['fps']
-		except:
+		fps = entities[0]['project']['fps']
+		if not fps:
 			fps = constants.FPS_DEFAULT
 
 	text = [HEADER]
@@ -34,12 +33,13 @@ def export_edl(entities, filepath='', save_file=True, fps=None):
 			errors.append('Missing cut/edit numbers on %s' % ent['code'])
 			continue
 
-		text.append(CUT.format(num = i+1,
-		                       shotname = ent['code'],
-		                       edit_in  = f2t(ent['edit_in'], fps),
-		                       edit_out = f2t(ent['edit_out']+1, fps),
-		                       cut_in   = f2t(ent['cut_in'], fps),
-		                       cut_out  = f2t(ent['cut_out']+1, fps)))
+		format_values = dict(num = i+1,
+						   shotname = ent['code'],
+						   edit_in  = f2t(ent['edit_in'], fps),
+						   edit_out = f2t(ent['edit_out']+1, fps),
+						   cut_in   = f2t(ent['cut_in'], fps),
+						   cut_out  = f2t(ent['cut_out']+1, fps))
+		text.append(CUT.format(**format_values))
 	if errors:
 		raise TypeError('\n'.join(errors))
 
@@ -63,6 +63,6 @@ def export_edl(entities, filepath='', save_file=True, fps=None):
 
 if __name__=='__main__':
 	from qshot import api
-	shots = api._fnd('Shot', [['project_id', 'is', 1006],
-	                          ['tagstr', 'contains', 'anim']])
+	shots = api._fnd('Shot', [['projectname', 'is', 'kardemommeby'],
+	                          ['seqname', 'is', 'q092.0']])
 	export_edl(shots)

@@ -31,8 +31,10 @@ TOTAL_SHOTS = {
 }
 TOTAL_FRAMES = { # elias debug?
     'elias': 107014,
-    'kutoppen': 89280,
-    'knutsen2': 100000,
+	'kutoppen': 89280,
+	'kutoppen2': 89280,
+	'knutsen2': 100000,
+	'2020_partnertrailer': 100000,
     'reven': 10708,
     'knerten5': 12056,
     'sabeltann': 115549

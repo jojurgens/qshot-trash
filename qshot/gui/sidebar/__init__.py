@@ -3,6 +3,7 @@ import qshot.qt.widgets.stateful as _stateful
 
 class _SideBarGui_base(_stateful.StatefulScrollArea):
 	"""Put the init for this Qt class in another file, to make code refresh work"""
+	# FIXME: StatefulScrollArea appears to fail in PyQt5 (Deadline)
 
 	def __init__(self, parent, daddy=None, settings=_qshot.NULL,
 	             boxConfig=None, objectName2018='', config_page=None, app=None):

@@ -7,13 +7,13 @@ __doc_version__ = '3.0-beta52a'
 
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
-__copyright__ = 'Jo Jurgens 2019'
+__copyright__ = 'Jo Jurgens 2012-20'
 __started__ = None
 
 _STARTED = datetime.datetime.now()
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
 DEV = False
-DEBUGMODE = 'dev' in __file__.lower()
+DEBUGMODE = USERNAME=='jo' and 'dev' in __file__.lower()
 
 # Used when saving qt settings. Only update this when the settings need to be cleared.
 # Not entirely sure if this is used, or if we just use __version__

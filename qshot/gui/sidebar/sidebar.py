@@ -544,7 +544,7 @@ class CustomSearchWidget(QtGui.QWidget):
 		#self._log.nag2('')
 		return self.lineEdit.text().strip()
 
-def _demo(sidebar_class, config_page, launch=True, exec_=True, **kwargs):
+def _demo(sidebar_class, config_page, launch=True, exec_=True, parent=None, embed=None, **kwargs):
 	import pprint
 	import qshot
 	import qshot.icons2 as qicons
@@ -553,7 +553,6 @@ def _demo(sidebar_class, config_page, launch=True, exec_=True, **kwargs):
 	from qshot.qt.style import applyQshotStyle
 	import qshot.lib.debug
 	import qshot.loggers as loggers
-	import qshot.entities.task.page.task_sidebar_debug as tsb_debug
 
 	loggers.setLevel(loggers.NAG2)
 	for logname in  ('qshot', 'qshot.SIDEBAR'):
@@ -563,7 +562,8 @@ def _demo(sidebar_class, config_page, launch=True, exec_=True, **kwargs):
 		loggers.addSocketHandler(qslogger)
 
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-	applyQshotStyle()
+	if not embed:
+		applyQshotStyle()
 
 	class DemoWindow(QtGui.QMainWindow):
 		def __init__(self, parent):
@@ -623,14 +623,15 @@ def _demo(sidebar_class, config_page, launch=True, exec_=True, **kwargs):
 	#sideBarDemoApp = Application(id_2018=[qshot.__id2__,
 	#                                      'SideBarDemo-'+config_page['page_type']])
 
-	window = DemoWindow(None)
+	window = DemoWindow(parent)
 	#window.bootstrap(sideBarDemoApp)
 	window.setupUi()
 	window.resize(300, 900)
-	debugRow = qshot.lib.debug.build_debugbar(window, None)
-	window.mainLayout.insertWidget(0, debugRow)
-	window.show()
-	#if exec_:
-	qapp.exec_()
-	#else:
-	#	return window
+	#debugRow = qshot.lib.debug.build_debugbar(window, None)
+	#window.mainLayout.insertWidget(0, debugRow)
+	if not embed:
+		window.show()
+	if exec_:
+		qapp.exec_()
+	else:
+		return window

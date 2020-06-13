@@ -698,6 +698,7 @@ class SettingsWidget(QtGui.QDialog):
 
 
 if __name__=='__main__':
+	qapp = QtGui.QApplication([])
 	import qshot.apps.taskstatus.app as app
 	app = app.StatusApp()
-	app.exec_()
+	qapp.exec_()

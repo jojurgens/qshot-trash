@@ -29,12 +29,12 @@ def interpret_date_argument(arg):
 def _date_argparse(default_minutes=6, extra_args=None):
 	import argparse
 	parser = argparse.ArgumentParser()
-	parser.add_argument('--minutes', default=default_minutes)
-	parser.add_argument('--hours')
-	parser.add_argument('--days')
-	parser.add_argument('--date')
-	parser.add_argument('--print_all', default='1')
-	parser.add_argument('--set_syncpoint', default='1')
+	parser.add_argument('-minutes', default=default_minutes)
+	parser.add_argument('-hours')
+	parser.add_argument('-days')
+	parser.add_argument('-date')
+	parser.add_argument('-print_all', default='1')
+	parser.add_argument('-set_syncpoint', default='1')
 	if extra_args:
 		for arg, kwargs in extra_args:
 			parser.add_argument(arg, **kwargs)

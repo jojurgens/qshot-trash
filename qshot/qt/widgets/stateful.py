@@ -338,6 +338,7 @@ class StatefulFrame(QtGui.QFrame, StatefulWidget):
 class StatefulScrollArea(QtGui.QScrollArea, StatefulWidget):
 	"""There is no point having a QScrollArea that saves state, but some children
 	(like SideBar) are expecting _WIDGETNAMEX to have been set, so keep this for now"""
+	# FIXME: StatefulScrollArea appears to fail in PyQt5 (Deadline)
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		QtGui.QScrollArea.__init__(self, parent)
 		self.setObjectName(_WIDGETNAMEX)
