@@ -407,7 +407,7 @@ class SeqListWidget(QtGui.QListWidget):
 	def selectionChanged(self, *x):
 		self._log.debug('')
 		super(SeqListWidget, self).selectionChanged(*x)
-		if QtGui.QApplication.instance().mouseButtons()==Qt.LeftButton:
+		if QtGui.QApplication.mouseButtons()==Qt.LeftButton:
 			# Left mouse button is still down, which means that user is probably
 			# drag selecting, so don't emit anything
 			return

@@ -944,16 +944,21 @@ class _ViewBase(_DragDropMixin):
 			raise Exception('_isEditingCell')
 		if self._drag['mouseDown'] and not self._drag['isDragging']:
 			return
-		qapp = QtGui.QApplication.instance()
-		if hasattr(qapp, 'mouseButtons'):
-			if qapp.mouseButtons() == Qt.LeftButton:
-				self._emitSelectionChange('emitSelectionChanged', '_selectionChanged')
-		else:
-			# Maya2020: How do we tell whether this was a leftclick or right click,
-			#           the QApplication.mouseButtons() method has been removed
-			# https://bugreports.qt.io/browse/QTBUG-33161
-			# Just emit, regardless of which mousebutton is pressed - for now
+
+		# PySide2/Maya2020: Someone suddenly decided to remove a lot of methods
+		# from QtGui.QApplication.instance(). They're only available on QtGui.QApplication
+		# https://bugreports.qt.io/browse/QTBUG-33161
+		if QtGui.QApplication.mouseButtons() == Qt.LeftButton:
 			self._emitSelectionChange('emitSelectionChanged', '_selectionChanged')
+		##if hasattr(qapp, 'mouseButtons'):
+		##	if qapp.mouseButtons() == Qt.LeftButton:
+		##		self._emitSelectionChange('emitSelectionChanged', '_selectionChanged')
+		##else:
+		##	# Maya2020: How do we tell whether this was a leftclick or right click,
+		##	#           the QApplication.mouseButtons() method has been removed
+		##	# https://bugreports.qt.io/browse/QTBUG-33161
+		##	# Just emit, regardless of which mousebutton is pressed - for now
+		##	self._emitSelectionChange('emitSelectionChanged', '_selectionChanged')
 
 	if qshotConfig.HIGHLIGHT_ACTIVE_CELL:
 		def setActiveCell(self, index):

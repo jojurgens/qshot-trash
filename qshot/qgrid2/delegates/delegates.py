@@ -46,7 +46,9 @@ class HtmlDelegate(BaseDelegate):
 			                          rowDataX, cellDataX, fontColor)
 		else:
 			if CONFIG.DONT_PAINT_WHILE_MOUSE_DOWN\
-			   and QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
+			   and QtGui.QApplication.mouseButtons() == Qt.MiddleButton:
+				# Scrolling can be slow because of time spent painting cells. This is
+				# just for testing how fast we can scroll with less paint
 				return
 			# Paint text with QTextDocument
 			self._paintText_Qdoc(painter, option, colConfigX, fontColor, cellDataX['display'])

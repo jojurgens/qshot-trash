@@ -1,6 +1,6 @@
+import os, time, sys
 import datetime
 import datetime as dt
-import os, time
 from random import randint
 import qshot
 import pprint
@@ -101,10 +101,18 @@ class TaskSummaryDelegate(qgrid_delegates.BaseDelegate):
 		if item.isGroupingRow:
 			return self.paintGroupRow(painter, option, index)
 
-		if 'tasks' in CONFIG.DONT_PAINT_WHILE_MOUSE_DOWN\
-		   and QtGui.QApplication.instance().mouseButtons() == Qt.LeftButton:
-			self.paintEmptyCell(painter, option, index, colConfig, r)
-			return
+		if 'tasks' in CONFIG.DONT_PAINT_WHILE_MOUSE_DOWN:
+			# Scrolling can be slow because of time spent painting cells. This is just
+			# for testing how fast we can scroll with less paint
+			if 'maya2020' in sys.executable.lower():
+				mouseButtons = QtGui.QApplication.instance().mouseButtons()
+			else:
+				mouseButtons = QtGui.QApplication.instance().mouseButtons()
+				if mouseButtons != QtGui.QApplication.mouseButtons():
+					qshot.RAISE_HELL('I hate PySide2')
+			if mouseButtons == Qt.MiddleButton:
+				self.paintEmptyCell(painter, option, index, colConfig, r)
+				return
 
 		if not task:
 			self.paintEmptyCell(painter, option, index, colConfig, r)
