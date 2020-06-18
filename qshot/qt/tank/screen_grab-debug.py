@@ -89,7 +89,7 @@ class ScreenGrabber(QtGui.QDialog):
 		self.setCursor(QtCore.Qt.CrossCursor)
 		self.setMouseTracking(True)
 
-		desktop = QtGui.QApplication.instance().desktop()
+		desktop = QtGui.QApplication.desktop()
 		desktop.resized.connect(self._fit_screen_geometry)
 		desktop.screenCountChanged.connect(self._fit_screen_geometry)
 		##self.log.nag('ScreenGrabber 4')
@@ -295,7 +295,7 @@ class ScreenGrabber(QtGui.QDialog):
 
 	def _fit_screen_geometry(self):
 		# Compute the union of all screen geometries, and resize to fit.
-		desktop = QtGui.QApplication.instance().desktop()
+		desktop = QtGui.QApplication.desktop()
 		workspace_rect = QtCore.QRect()
 		for i in range(desktop.screenCount()):
 			workspace_rect = workspace_rect.united(desktop.screenGeometry(i))
@@ -404,7 +404,7 @@ def get_desktop_pixmap(rect):
 	:rtype: :class:`~PySide.QtGui.QPixmap`
 	"""
 	LOG.debug('')
-	desktop = QtGui.QApplication.instance().desktop()
+	desktop = QtGui.QApplication.desktop()
 	result = QtGui.QPixmap.grabWindow(desktop.winId(), rect.x(), rect.y(),
 		                              rect.width(), rect.height())
 	##LOG.debug('get_desktop_pixmap 7')

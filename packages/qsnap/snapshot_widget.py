@@ -150,7 +150,7 @@ class SaveSnapShotDialog(ScreenGrabDialog):
 				self.pixmap = QtGui.QPixmap(self._snapfile)
 				self._log.info('Made screengrab in {:.2f} seconds'.format(time.time()-tm))
 		else:
-			winId = QtGui.QApplication.instance().desktop().winId()
+			winId = QtGui.QApplication.desktop().winId()
 			self.pixmap = QtGui.QPixmap.grabWindow(winId)
 		self._gui.screenGrabButton.setImage(self.pixmap)
 

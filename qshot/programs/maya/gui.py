@@ -85,7 +85,7 @@ def grabWindow(filepath=''): # grabWindow()
 ##		qshot_loader._LOADER.window.setWindowOpacity(0)
 	QtGui.QApplication.processEvents()
 
-	winId = QtGui.QApplication.instance().desktop().winId()
+	winId = QtGui.QApplication.desktop().winId()
 	pixmap = QtGui.QPixmap.grabWindow(winId)
 
 	toggleWindows(False, True)

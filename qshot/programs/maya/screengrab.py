@@ -5,7 +5,7 @@ from qshot import Path
 import qshot.programs.maya.playblast as blast
 
 MAYAWINDOW = qt.mayaWindow()
-WINDOW_ID = QtGui.QApplication.instance().desktop().winId()
+WINDOW_ID = QtGui.QApplication.desktop().winId()
 THUMBDIR = 'C:/qvisten_pipeline/elias/'
 PROJECT = r'N:\elias\preproduction\Elias Assets\Assets Norway Filmkameratene\assets\02_movie01\model'
 
