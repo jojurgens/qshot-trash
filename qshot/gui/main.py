@@ -353,7 +353,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		cnf = self.config_global
 		if not getattr(QtGui, 'qApp', None):
 			return # pyside
-		font = QtGui.QApplication.instance().font();
+		font = QtGui.QApplication.font();
 		size = font.pixelSize()
 		if not x:
 			if getattr(cnf, 'fontSize', None):

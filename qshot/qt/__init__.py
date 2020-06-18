@@ -1,7 +1,5 @@
 
 """
-**Most of this is out of date!**
-
 Qshot's ``qt`` module wraps PyQt and PySide, to minimize incompatibilities
 between the two. By default, it will select PyQt4 - except when running
 inside Maya, Rv or Nuke/Hiero, in which case PySide or PySide2 will be
@@ -12,32 +10,27 @@ library like ``Qt.py``. Its only purpose is to allow running Qshot with
 PyQt5 or PySide without having to make any changes to the code. This is
 done by merging the contents of QtWidgets and QtGui into one module.
 
-    >>> import qshot.qt
-    >>> from qshot.qt import QtGui, QtWidgets, QtCore, Qt
-    >>> qshot.qt.__version__
-    'PyQt4 4.11.4 (Qt 4.8.7)'
-    >>>
-    >>> qshot.qt._binding
-    <module 'PyQt4' from 'C:\Python27\lib\site-packages\PyQt4\__init__.pyc'>
+* PyQt4 is the only officially supported Qt binding.
+* PySide probably works, but should be avoided.
+* PySide2 pretty much works, but is less stable than PyQt4
+* PyQt5 will be supported once QShot is ported to Python 3
+
+   >>> import _qshot_bootstrap
+   >>> import qshot.qt
+   >>> qshot.qt.__version__
+   'PyQt4 4.11.4 (Qt 4.8.7)'
 
 You can change the default, as long as you do it *before* importing any part of Qshot: ::
 
-    >>> import _qshot_bootstrap
-    >>> _qshot_bootstrap.QT_VERSION = 'PySide2'
-	>>> # or...
-	>>> _os.environ['QSHOT_QT_VERSION'] = 'PySide2'
-    >>> import qshot.qt
-    >>> from qshot.qt import QtGui, QtWidgets, QtCore, Qt
-    >>> qshot.qt.__version__
-    'PySide2 5.9.0a1.dev1528389443 (Qt 5.9.6)'
-    >>>
-    >>> qshot.qt._binding
-    <module 'PySide2' from 'C:\Python27\lib\site-packages\PySide2\__init__.pyc'>
+   >>> _qshot_bootstrap.QT_VERSION = 'PySide2'
+   >>> # or...
+   >>> _os.environ['QSHOT_QT_VERSION'] = 'PySide2'
+   ...
+   >>> import qshot.qt
+   >>> import qshot.qt
+   >>> qshot.qt.__version__
+   'PySide2 5.9.0a1.dev1528389443 (Qt 5.9.6)' # or something like that
 
-* PyQt4 is the only oficially supported Qt binding.
-* PySide probably works, but is not tested.
-* PySide2 is more or less supported - though not much tested outside Maya
-* PyQt5 will be supported once QShot is ported to Python 3
 
 To load ui files, qshot provides a wrapper function that uses the appropiate
 PySide or PyQt equivalent (``QtUiTools.QUiLoader`` for PySide, ``uic`` for PyQt). ::

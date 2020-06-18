@@ -690,6 +690,9 @@ class SplitTabWidget(QtGui.QSplitter):
 
 		# Get the bounding rect of the cloned QTbarBar.
 		top_widget = QtGui.QApplication.instance().topLevelAt(global_pos)
+		top_widget2 = QtGui.QApplication.topLevelAt(global_pos)
+		if top_widget != top_widget2:
+			qshot.RAISE_HELL('topLevelAt')
 		if isinstance(top_widget, QtGui.QTabBar):
 			cloned_rect = top_widget.frameGeometry()
 		else:
@@ -698,6 +701,11 @@ class SplitTabWidget(QtGui.QSplitter):
 		# Determine which visible SplitTabWi)dget, if any, is under the cursor
 		# (compensating for the cloned QTabBar that may be rendered over it).
 		split_widget = None
+		topLevelWidgets = QtGui.QApplication.topLevelWidgets()
+		topLevelWidgets2 = self._qApp.topLevelWidgets()
+		if topLevelWidgets != topLevelWidgets2:
+			# Just assertin'
+			qshot.RAISE_HELL('topLevelWidgets')
 		for top_widget in self._qApp.topLevelWidgets():
 			for split_widget in top_widget.findChildren(SplitTabWidget, None):
 				visible_region = split_widget.visibleRegion()

@@ -331,7 +331,7 @@ def launch_nukefile(filepath, nuke_version=9, nukeX=False, assist=False, beta=Fa
 					projectname='no_project', **swallow):
 	try:
 		# this no workie
-		mainWindow = [x for x in QtGui.QApplication.instance().topLevelWidgets()
+		mainWindow = [x for x in QtGui.QApplication.topLevelWidgets()
 		              if isinstance(x, QtGui.QMainWindow)]
 		if mainWindow:
 			mainWindow[0].setCursor(Qt.BusyCursor)
