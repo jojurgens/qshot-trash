@@ -56,7 +56,12 @@ class GroupedViewWidget(QtGui.QWidget):
 			self.splitter.setSizes([self.width(), 0])
 			self._firstShown = True
 
-class MainWidget(QtGui.QTabWidget):
+if HIDE_OLD:
+	_mainWidgetBase = QtGui.QStackedWidget
+else:
+	_mainWidgetBase = QtGui.QTabWidget
+
+class MainWidget(_mainWidgetBase):
 	_log = loggers.getLogger(__name__+'.MainWidget')
 	itemDoubleClicked = QtCore.Signal(object) # entities
 	slectionChanged = QtCore.Signal(list) # entities
@@ -101,6 +106,12 @@ class MainWidget(QtGui.QTabWidget):
 
 		self.groupedView.itemsSelected.connect(
 		    lambda slection: self.onSelectionChanged(slection))
+		if isinstance(self, QtGui.QTabWidget):
+			self.addTab(self.groupedViewWidget, ' New Gui ')
+			self.addTab(crashyWidget, ' Old Gui ')
+		else:
+			self.addWidget(self.groupedViewWidget)
+			self.addWidget(crashyWidget)
 
 		self.fileList.pageGrid.signal_afterGridSelectionChanged.connect(
 		    lambda slection: self.onSelectionChanged(slection))
