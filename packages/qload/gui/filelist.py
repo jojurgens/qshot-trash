@@ -106,6 +106,18 @@ class MainWidget(QtGui.QTabWidget):
 		    lambda slection: self.onSelectionChanged(slection))
 
 		self.fileList.toolBar.filtersChanged.connect(self.filtersChanged)
+		# Bloody Maya2020 nightmare here
+		def ITEMS_SELECTED(x):
+			self._log.debug('groupedView.ITEMS_SELECTED > MainWidget.onSelectionChanged')
+			self.onSelectionChanged(x)
+		def ITEM_DOUBLECLICK(x):
+			self._log.debug('groupedView.ITEM_DOUBLECLICK > MainWidget.onDoubleClick')
+			self.onDoubleClick(x)
+		def SIGNAL_COMMAND(x):
+			self._log.debug('SIGNAL_COMMAND')
+		self.groupedView.ITEMS_SELECTED.connect(ITEMS_SELECTED)
+		self.groupedView.ITEM_DOUBLECLICK.connect(ITEM_DOUBLECLICK)
+		self.groupedView.SIGNAL_COMMAND.connect(SIGNAL_COMMAND)
 		self.groupedViewWidget.toolBar.filtersChanged.connect(self.filtersChanged)
 
 	def setProject(self, project):

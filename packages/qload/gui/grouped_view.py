@@ -1,14 +1,44 @@
 # c:\qvisten_pipeline\gigapipe\shotgun\tk-multi-workfiles2\python\tk_multi_workfiles\file_list\file_list_form.py
 """
+# # RuntimeWarning:
+#
 # *** Sort Warning ***
 # Signals and slots in QMetaObject 'GroupedListView' are not ordered correctly, this may lead to issues.
 # 1  Slot   contextMenu(QPoint)
-# 2  Slot   _onDoubleClicked()
-# 3! Signal signal_command(QString,PyObject)
-# 4! Signal itemDoubleClicked(PyObject)
-# 5! Signal itemsSelected(PyObject)
-# 6! Slot   _on_group_expanded_toggled(bool)
-, at line 188, in "c:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\packages\qload\gui\grouped_view.py
+# 2! Signal signal_command(QString,PyObject)
+, at line 173, in "C:\qvisten_pipeline\qshot\qshot-3.5-alpha\qshot35\core\application.py"
+# # RuntimeWarning:
+#
+#
+# *** Sort Warning ***
+# Signals and slots in QMetaObject 'GroupedListView' are not ordered correctly, this may lead to issues.
+# 1  Slot   contextMenu(QPoint)
+# 2! Signal signal_command(QString,PyObject)
+# 3! Signal itemDoubleClicked(PyObject)
+#, at line 100, in "C:\qvisten_pipeline\qshot\qshot-3.5-alpha\packages\qload\gui\filelist.py"
+#
+#
+# # RuntimeWarning:
+#
+# *** Sort Warning ***
+# Signals and slots in QMetaObject 'GroupedListView' are not ordered correctly, this may lead to issues.
+# 1  Slot   contextMenu(QPoint)
+# 2! Signal signal_command(QString,PyObject)
+# 3! Signal itemDoubleClicked(PyObject)
+# 4! Signal itemsSelected(PyObject)
+#, at line 103, in "C:\qvisten_pipeline\qshot\qshot-3.5-alpha\packages\qload\gui\filelist.py"
+#
+#
+# # RuntimeWarning:
+#
+# *** Sort Warning ***
+# Signals and slots in QMetaObject 'GroupedListView' are not ordered correctly, this may lead to issues.
+# 1  Slot   contextMenu(QPoint)
+# 2! Signal signal_command(QString,PyObject)
+# 3! Signal itemDoubleClicked(PyObject)
+# 4! Signal itemsSelected(PyObject)
+# 5! Slot   _on_group_expanded_toggled(bool)
+# , at line 219, in "C:\qvisten_pipeline\qshot\qshot-3.5-alpha\packages\qload\gui\grouped_view.py"
 """
 
 import sys
@@ -65,9 +95,14 @@ class GroupedViewModel(QtGui.QStandardItemModel):
 
 
 class GroupedListView(tk_view.GroupedListView):
-    signal_command = QtCore.Signal(str, object)
-    itemsSelected = QtCore.Signal(list)
-    itemDoubleClicked = QtCore.Signal(object)
+
+    ## GODDAMN
+    #ITEM_DOUBLECLICK = QtCore.Signal(list)
+    #ITEMS_SELECTED = QtCore.Signal(list)
+    #
+    #signal_command = QtCore.Signal(str, object)
+    ##itemsSelected = QtCore.Signal(list)
+    ##itemDoubleClicked = QtCore.Signal(object)
 
     def __init__(self, parent):
         super(GroupedListView, self).__init__(parent)
@@ -97,7 +132,8 @@ class GroupedListView(tk_view.GroupedListView):
         #QtGui.QListView.mouseDoubleClickEvent(self, event)
         slection = self.slected()
         if len(slection)==1:
-            self.itemDoubleClicked.emit(slection[0])
+            ##self.itemDoubleClicked.emit(slection[0])
+            self.ITEM_DOUBLECLICK.emit(slection[0])
         return super(GroupedListView, self).mouseDoubleClickEvent(event)
 
     def pageLoadFiles(self, entities):
@@ -133,14 +169,15 @@ class GroupedListView(tk_view.GroupedListView):
             self.model().layoutChanged.emit()
             slected = self.slected()
             #print('mousePressEvent: %s' % ','.join([x['name'] for x in slected]))
-            self.itemsSelected.emit(slected)
+            #self.itemsSelected.emit(slected)
+            self.ITEMS_SELECTED.emit(slected)
 
     def contextMenu(self, position):
         reload(projectfile_menu)
         slected = self.slected()
         #print('contextMenu: %s' % ','.join([x['name'] for x in slected]))
         menu = projectfile_menu.GroupedViewMenu(self, self._entities, slected)
-        menu.signal_command.connect(self.signal_command)
+        menu.signal_command.connect(self.SIGNAL_COMMAND)
         globalPosition = self.viewport().mapToGlobal(position)
         menu.exec_(globalPosition)
 
@@ -155,7 +192,7 @@ class GroupedListView(tk_view.GroupedListView):
     def _onDoubleClicked(self, index):
         slection = self.slected()
         if len(slection)==1:
-            self.itemDoubleClicked.emit(slection[0])
+            self.ITEM_DOUBLECLICK.emit(slection[0])
 
 
 class GroupWidget(tk_view.GroupWidgetBase):

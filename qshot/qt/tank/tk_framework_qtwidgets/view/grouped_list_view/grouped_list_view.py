@@ -14,6 +14,56 @@ from .grouped_list_view_item_delegate import GroupedListViewItemDelegate
 
 
 class GroupedListView(QtGui.QAbstractItemView):
+
+    # GODDAMN PySide2 in Maya 2020. These signals were on
+    # qload.grouped_view.GroupedListView, but they kept failing ONLY in
+    # Maya 2020 until we moved them here
+
+    SIGNAL_COMMAND = QtCore.Signal(str, object)
+    ITEM_DOUBLECLICK = QtCore.Signal(object)
+    ITEMS_SELECTED = QtCore.Signal(list)
+
+    # # RuntimeWarning:
+    #
+    # *** Sort Warning ***
+    # Signals and slots in QMetaObject 'GroupedListView' are not ordered correctly, this may lead to issues.
+    # 1  Slot   contextMenu(QPoint)
+    # 2! Signal signal_command(QString,PyObject)
+    # , at line 173, in "C:\qvisten_pipeline\qshot\qshot-3.5-alpha\qshot35\core\application.py"
+    # # RuntimeWarning:
+    #
+    #
+    # *** Sort Warning ***
+    # Signals and slots in QMetaObject 'GroupedListView' are not ordered correctly, this may lead to issues.
+    # 1  Slot   contextMenu(QPoint)
+    # 2! Signal signal_command(QString,PyObject)
+    # 3! Signal itemDoubleClicked(PyObject)
+    #, at line 100, in "C:\qvisten_pipeline\qshot\qshot-3.5-alpha\packages\qload\gui\filelist.py"
+    #
+    #
+    # # RuntimeWarning:
+    #
+    # *** Sort Warning ***
+    # Signals and slots in QMetaObject 'GroupedListView' are not ordered correctly, this may lead to issues.
+    # 1  Slot   contextMenu(QPoint)
+    # 2! Signal signal_command(QString,PyObject)
+    # 3! Signal itemDoubleClicked(PyObject)
+    # 4! Signal itemsSelected(PyObject)
+    #, at line 103, in "C:\qvisten_pipeline\qshot\qshot-3.5-alpha\packages\qload\gui\filelist.py"
+    #
+    #
+    # # RuntimeWarning:
+    #
+    # *** Sort Warning ***
+    # Signals and slots in QMetaObject 'GroupedListView' are not ordered correctly, this may lead to issues.
+    # 1  Slot   contextMenu(QPoint)
+    # 2! Signal signal_command(QString,PyObject)
+    # 3! Signal itemDoubleClicked(PyObject)
+    # 4! Signal itemsSelected(PyObject)
+    # 5! Slot   _on_group_expanded_toggled(bool)
+    # , at line 219, in "C:\qvisten_pipeline\qshot\qshot-3.5-alpha\packages\qload\gui\grouped_view.py"
+
+
     """
     Custom Qt View that displays items as a grouped list.  The view works with any tree
     based model with the first level of the hierarchy defining the groups and the second
