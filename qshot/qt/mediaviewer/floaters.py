@@ -151,8 +151,8 @@ class _NoChromeGraphicsView(im.SynchableGraphicsView):
 ##				parent.resize(w+)
 ##		if event.button()==Qt.RightButton:
 ##		prinxt ('self.mousePressPos',self.mousePressPos)
-		qapp = QtGui.QApplication
-		if qapp.mouseButtons() == Qt.LeftButton|Qt.RightButton:
+		mouseButtons = QtGui.QApplication.mouseButtons()
+		if mouseButtons == Qt.LeftButton|Qt.RightButton:
 			distanceTravelled = (event.globalPos().x() - self.__mouseMovePos.x(),
 			                     event.globalPos().y() - self.__mouseMovePos.y())
 			parent = self.parent()
@@ -161,7 +161,8 @@ class _NoChromeGraphicsView(im.SynchableGraphicsView):
 			              )
 			self.__mouseMovePos = event.globalPos()
 
-		elif self.mousePressPos is not None: # right click zoom
+		elif self.mousePressPos is not None and mouseButtons!=Qt.MiddleButton:
+			# right click zoom
 			distanceTravelled = event.pos().x() - self.mousePressPos
 ##			print ('distanceTravelled =',event.pos().x() - self.mousePressPos)
 ##			if distanceTravelled > 0:
@@ -170,9 +171,12 @@ class _NoChromeGraphicsView(im.SynchableGraphicsView):
 ##			   self.wheelNotches.emit(-0.1)
 			self.mousePressPos  = event.pos().x()
 
-		elif (qapp.mouseButtons()==Qt.LeftButton
-		     and qapp.keyboardModifiers() in (QtCore.Qt.AltModifier, Qt.ControlModifier))\
-		     or qapp.mouseButtons()==Qt.MiddleButton:
+		elif mouseButtons==Qt.MiddleButton:
+			# Trying to get pan towork with middle button. No big deal
+			QtGui.QGraphicsView.mouseMoveEvent(self, event)
+
+		elif (mouseButtons==Qt.LeftButton
+		     and QtGui.QApplication.keyboardModifiers() in (QtCore.Qt.AltModifier, Qt.ControlModifier)):
 			super(_NoChromeGraphicsView, self).mouseMoveEvent(event)
 
 		elif event.buttons() == QtCore.Qt.LeftButton:
@@ -346,7 +350,15 @@ class NoChromeImageViewer(im.ImageViewer):
 		text = """Move panel: Left mouse button.
 Resize panel: Left + Right mouse button.
 Zoom image: Right Mouse button
-Pan Image: Middle mouse button / Control + Left Mouse button"""
+Pan Image: Control + Left Mouse button
+
+Hotkeys...
+F: Fit image to window
+W: Fit width
+H: Fit height
+C: Center image
+A: Actual size
+"""
 		QtGui.QMessageBox.information(self, 'Help', text,
 		                              QtGui.QMessageBox.Ok)
 
@@ -426,7 +438,7 @@ class FloatersWindow(QtGui.QDialog):
 # tank
 ##	def _fit_screen_geometry(self):
 ##		# Compute the union of all screen geometries, and resize to fit.
-##		desktop = QtGui.QApplication.instance().desktop()
+##		desktop = QtGui.QApplication.desktop()
 ##		workspace_rect = QtCore.QRect()
 ##		for i in range(desktop.screenCount()):
 ##			workspace_rect = workspace_rect.united(desktop.screenGeometry(i))
