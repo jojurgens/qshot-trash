@@ -176,6 +176,8 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'thumbnailRatio': 1.77777777,
 	    }
 	}
+	def __init__(self, *args, **kwargs):
+		super(Page, self).__init__(*args, **kwargs)
 
 def _standalone(filepath, parent=None, config_global=None):
 	import datetime

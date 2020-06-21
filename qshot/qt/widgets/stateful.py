@@ -181,6 +181,9 @@ class _SplitterWithCustomHandle(QtGui.QSplitter):
 		return SplitterHandle(self.orientation(), self)
 
 class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
+	# tabpanel.PagePanel is stateful2.StatefulSplitter
+	# everyhthing else uses stateful1
+	# Looks like difference is mainly in how prefs are saved
 	_log   = qshot.loggers2.getLogger(_LOGNAME+'.SplitterHandle')
 	_lazyInit = True
 
@@ -324,37 +327,35 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 
 class StatefulFrame(QtGui.QFrame, StatefulWidget):
 	"""There is no point having a QFrame that saves state, but some children
-	(like SideBar) are expecting _WIDGETNAMEX to have been set, so keep this for now"""
+	(like SideBar) are expecting _WIDGETNAMEX to have been set, so keep this for now
+
+	Actually, looks like it's only RenderExplorerPanel"""
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		QtGui.QFrame.__init__(self, parent)
 		self.setObjectName(_WIDGETNAMEX)
-##		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
-##
-##	def showEvent(self, event):
-##		self._log.debug('SHOWEVENT '+str(self))
-##		self._settings_apply()
-##		super(StatefulFrame, self).showEvent(event)
+
 
 class StatefulScrollArea(QtGui.QScrollArea, StatefulWidget):
 	"""There is no point having a QScrollArea that saves state, but some children
-	(like SideBar) are expecting _WIDGETNAMEX to have been set, so keep this for now"""
+	(like SideBar) are expecting _WIDGETNAMEX to have been set, so keep this for now.
+
+	Actually, looks like it's only SideBar widget that uses it
+
 	# FIXME: StatefulScrollArea appears to fail in PyQt5 (Deadline)
+	"""
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		QtGui.QScrollArea.__init__(self, parent)
 		self.setObjectName(_WIDGETNAMEX)
 		self._WIDGETNAMEX = _WIDGETNAMEX
 ##		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
-##
-##	def showEvent(self, event):
-##		self._log.debug('SHOWEVENT '+str(self))
-##		#self._settings_apply()
-##		super(StatefulScrollArea, self).showEvent(event)
+
 
 import qshot.core
 class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 	_log   = qshot.loggers2.getLogger(_LOGNAME+'.SplitterHandle')
 
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
+		qshot.RAISE_HELL('StatefulTabWidget')
 		QtGui.QTabWidget.__init__(self, parent)
 		StatefulWidget.__init__(self, parent, _WIDGETNAMEX, config_page)
 		self.setDocumentMode(look['documentMode'])

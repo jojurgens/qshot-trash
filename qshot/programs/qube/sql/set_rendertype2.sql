@@ -213,11 +213,12 @@ WHERE  id > 400000
 #              OR `name` LIKE '%(redshift%'
 #              OR `name` LIKE '%(mantra%' );
 */
-UPDATE renderjob SET rendertype='qshot'    WHERE `name`  LIKE '%(qshot%'      AND rendertype!='qshot'   AND project_done=0 AND id > 400000 ;
-UPDATE renderjob SET rendertype='ass'      WHERE `name`  LIKE '%(ass%'        AND rendertype!='ass'     AND project_done=0 AND id > 400000 ;
-UPDATE renderjob SET rendertype='cache'    WHERE `name`  LIKE '% cache %'     AND rendertype!='cache'   AND project_done=0 AND id > 400000 ;
-#UPDATE renderjob SET rendertype='sim'      WHERE `name`  LIKE '%Houdini_sim%' AND rendertype!='sim'     AND project_done=0 AND id > 400000 ;
-UPDATE renderjob SET rendertype='movie'    WHERE (`name` LIKE '%rvio%')       AND rendertype!='movie'   AND project_done=0 AND id > 400000 ;
+UPDATE renderjob SET rendertype='qshot'  WHERE project_done=0 AND id > 400000    AND rendertype!='qshot' AND `name` LIKE '%(qshot%'        ;
+UPDATE renderjob SET rendertype='ass'    WHERE project_done=0 AND id > 400000    AND rendertype!='ass'   AND `name` LIKE '%(ass%'          ;
+UPDATE renderjob SET rendertype='cache'  WHERE project_done=0 AND id > 400000    AND rendertype!='cache' AND `name` LIKE '% cache %'       ;
+UPDATE renderjob SET rendertype='sim'    WHERE project_done=0 AND id > 400000    AND rendertype!='sim'   AND `name` LIKE '%Houdini_sim%'   ;
+UPDATE renderjob SET rendertype='cloth'  WHERE project_done=0 AND id > 400000  AND rendertype!='cloth' AND `name` LIKE '%Houdini%cloth%' ;
+UPDATE renderjob SET rendertype='movie'  WHERE project_done=0 AND id > 400000    AND rendertype!='movie' AND `name` LIKE '%rvio%'          ;
 
 
 UPDATE renderjob

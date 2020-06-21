@@ -356,7 +356,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 		       'trf_hello': '56qd'}
 		self.tabs['bottom'].append(['Info', cnf])
 
-	def _addPublishEventTab(self):
+	def _addPublishEventTab(self): # used by QLoad
 		cnf =  {'class': 'qload.projectfile.projectfile_entity_tabs.PublishEventTab',
 		        'trf_pageType': 'PublishEvent',
 		        'code': 'PublishEvent',

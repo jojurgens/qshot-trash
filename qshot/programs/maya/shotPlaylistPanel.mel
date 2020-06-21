@@ -1248,7 +1248,8 @@ global proc createPlaylistMenus(string $parent)
 //
 {
 	global int $gPlayListJunior;
-	python("reload(qc_menus); qc_menus.qPlayerMenu('qPlaylistWindow', "+$gPlayListJunior+")");
+	// Removed reload(qc_menus) from here - killed unittests
+	python("qc_menus.qPlayerMenu('qPlaylistWindow', "+$gPlayListJunior+")");
 }
 
 global proc string[] qPlaylistWindow(int $junior){

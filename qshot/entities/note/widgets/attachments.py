@@ -330,7 +330,6 @@ class ThumbnailButton(QtGui.QPushButton):
 		if QtGui.QApplication.mouseButtons() == Qt.RightButton:
 			return
 		self._log.debug('')
-		# allAttachments = self.ALL_ATTACHMENTS
 		images, startAt = [], 0
 		for i, attachment in enumerate(self.ALL_ATTACHMENTS):
 			if attachment[-1] == self.THUMBNAIL:

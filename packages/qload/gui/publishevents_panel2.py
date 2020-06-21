@@ -1,3 +1,6 @@
+# Qload uses publishevents_panel2
+# QSnap and Snapshot history window uses publishevents_panel
+
 from __future__ import print_function, division
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.loggers2 as loggers

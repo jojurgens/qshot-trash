@@ -47,7 +47,8 @@ class DateBox(sidebar_box2.Box2):
 			elif isinstance(v, (QtGui.QComboBox)):
 				v.currentIndexChanged.connect(lambda: self._emitSignal(caller=k))
 		if hasattr(self.gui, 'buttonGroup'):
-			self.gui.buttonGroup.buttonToggled.connect(
+			# Was using buttonTogggled w PySide2, but that won't work with PyQt4. Test this!
+			self.gui.buttonGroup.buttonClicked.connect(
 			    lambda *x: self._emitSignal(caller='buttonGroup'))
 		del self._blockingSignal
 		self._buildDebugBar()
@@ -213,17 +214,6 @@ class VersionDateBox(DateBox):
 			elif not k.startswith('-hello'):
 				widget = getattr(self.gui, 'w_'+k)
 				qth.setValue2(widget, v, blockSignals=blockSignals)
-
-	def setActiveOld(self, state):
-		#print('setACtiobe', state)
-		assert isinstance(state, bool)
-
-		self.gui.widget.setEnabled(state)
-		qth.setValue2(self.gui.enableFilters, state)
-		self.gui.w_before_after.setEnabled(state)
-		self.gui.w_end_date_enable.setEnabled(state)
-		self.gui.w_end_date.setEnabled(state and self.gui.w_end_date_enable.isChecked())
-		qth.setValue2(self.gui.enableFilters, state)
 
 	def setActive(self, state):
 		# Maybe better to just dim the widgets while search is inactive, so we

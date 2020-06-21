@@ -50,7 +50,7 @@ class Ui_Form(object):
 		self.verticalLayout_2.addLayout(self.horizontalLayout_3)
 
 		self.widget = QtGui.QWidget(Form)
-		self.widget.setEnabled(False)
+		#self.widget.setEnabled(False)
 		self.widget.setObjectName(_fromUtf8("widget"))
 
 		self.verticalLayout_4 = QtGui.QVBoxLayout(self.widget)
@@ -88,6 +88,7 @@ class Ui_Form(object):
 		self.w_before_after.addItem(_fromUtf8(""))
 		self.w_before_after.addItem(_fromUtf8(""))
 		self.w_before_after.addItem(_fromUtf8(""))
+		self.w_before_after.setCurrentIndex(2)
 		self.verticalLayout.addWidget(self.w_before_after)
 
 		self.horizontalLayout_2 = QtGui.QHBoxLayout()

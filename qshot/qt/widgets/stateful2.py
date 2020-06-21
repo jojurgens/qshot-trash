@@ -165,7 +165,9 @@ class _SplitterWithCustomHandle(QtGui.QSplitter):
 		return SplitterHandle(self.orientation(), self)
 
 class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
-##	_instances = []
+	# tabpanel.PagePanel is stateful2.StatefulSplitter
+	# everyhthing else uses stateful1
+	# Looks like difference is mainly in how prefs are saved
 	__debug   = qshot.loggers2.getLogger(_LOGNAME+'.SplitterHandle').debug
 	_lazyInit = True
 
