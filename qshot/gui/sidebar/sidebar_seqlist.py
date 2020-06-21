@@ -1,7 +1,7 @@
 import warnings
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
-from qshot.qt.widgets.splitterWidget import SplitterWidget
+from qshot.qt.widgets.splitterButton import SplitterButton
 from qshot.qt.widgets.misc import FlatHoverButt
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons2
@@ -91,7 +91,7 @@ class Box_SeqList(sidebar_box2.Box2):
 		selectMenu.seqSelectionMenuChanged.connect(self.selectByType)
 		self.content.seqListLoaded.connect(selectMenu.setSequences)
 
-		gui['button_resize'] = SplitterWidget(self, self.objectName()+'/resizeButton')
+		gui['button_resize'] = SplitterButton(self, self.objectName()+'/resizeButton')
 		gui['mainLayout'].addWidget(self.gui['button_resize'])
 		self._buildDebugBar()
 

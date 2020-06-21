@@ -1,10 +1,11 @@
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 
-class SplitterWidget(QtGui.QPushButton):
+class SplitterButton(QtGui.QPushButton):
+	"""Fake QSplitWidget handle. Used by seqlist"""
 	def __init__(self, parent, objectName='', stateful=True):
 		"""Creates a button that emulates a QSplitter. Moving it will resize the parent widget"""
-		super(SplitterWidget, self).__init__(parent)
+		super(SplitterButton, self).__init__(parent)
 		self.setMouseTracking(True)
 		self._mouseDown = False
 		self._mouseOver = False
@@ -18,7 +19,7 @@ class SplitterWidget(QtGui.QPushButton):
 		self.setFocusPolicy(Qt.NoFocus)
 
 	def paintEvent(self, event):
-		super(SplitterWidget, self).paintEvent(event)
+		super(SplitterButton, self).paintEvent(event)
 		# FIXME MAYA:
 		#TypeError: 'PySide2.QtWidgets.QPushButton.paintEvent' called with wrong argument types:
 		painter = QtGui.QPainter(self)
@@ -64,7 +65,7 @@ class SplitterWidget(QtGui.QPushButton):
 		if not self._shown:
 			self.apply_settings()
 		self._shown = True
-		super(SplitterWidget, self).showEvent(event)
+		super(SplitterButton, self).showEvent(event)
 
 	def apply_settings(self):
 		settings = QtCore.QSettings(*qshot.__id__)\
@@ -78,13 +79,3 @@ class SplitterWidget(QtGui.QPushButton):
 		qsettings = QtCore.QSettings(*qshot.__id__)
 		QtCore.QSettings(*qshot.__id__)\
 		    .setValue('widgets///'+self.objectName(),  data)
-
-##if __name__=='__main__':
-##	qapp = QtGui.QApplication([])
-##	mainWidget = QtGui.QWidget()
-##	layout = QtGui.QVBoxLayout(mainWidget)
-##	layout.addWidget(QtGui.QPushButton('A'))
-##	w
-##
-##	layout.addWidget(widget)
-##	qapp.exec_()
