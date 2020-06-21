@@ -56,10 +56,18 @@ class GroupedViewWidget(QtGui.QWidget):
 			self.splitter.setSizes([self.width(), 0])
 			self._firstShown = True
 
+DEPR_OLD = False
+HIDE_OLD = False
 if HIDE_OLD:
 	_mainWidgetBase = QtGui.QStackedWidget
 else:
 	_mainWidgetBase = QtGui.QTabWidget
+
+if DEPR_OLD:
+	class _OldGuiPlaceholder(QtGui.QWidget):
+		def __init__(self, parent, *x, **xx):
+			super(_OldGuiPlaceholder, self).__init__(parent)
+			self.widget = self
 
 class MainWidget(_mainWidgetBase):
 	_log = loggers.getLogger(__name__+'.MainWidget')
@@ -72,24 +80,30 @@ class MainWidget(_mainWidgetBase):
 		self.app = qshot.core.connect_to_app2(self, app, 'MainWidget')
 
 		# Old QGrid widget. This may crash with PySide2 - so dangerous too use.
-		self.fileList = projectfile_page.Page(self, self.app,
-		                                      objectName2018 = 'fileList',
-		                                      project = self.app.project,
-		                                      gridConfig = {'enableDragXXX': 1,
-		                                                    'acceptDropXXX': 123,})
-		self.fileList.buildPage()
-		app.register_widget('fileList', self.fileList)
-		app.connect_signal(self.fileList.widget.signal_command)
+		if DEPR_OLD:
+			self.fileList = _OldGuiPlaceholder(self)
+		else:
+			self.fileList = projectfile_page.Page(self, self.app,
+												  objectName2018 = 'fileList',
+												  project = self.app.project,
+												  gridConfig = {'enableDragXXX': 1,
+																'acceptDropXXX': 123,})
+			self.fileList.buildPage()
+			app.register_widget('fileList', self.fileList)
+			app.connect_signal(self.fileList.widget.signal_command)
+			self.fileList.pageGrid.signal_doubleClick.connect(self.onDoubleClick)
+			self.fileList.pageGrid.signal_afterGridSelectionChanged.connect(
+				lambda slection: self.onSelectionChanged(slection))
+			self.fileList.toolBar.filtersChanged.connect(self.filtersChanged)
 
 		# -------------------------------------------------------------------------
 		self.groupedViewWidget = GroupedViewWidget(self, self.app)
 		self.groupedView = self.groupedViewWidget.groupedView
 
 		self.app.register_widget('groupedView', self.groupedView)
-		self.app.connect_signal(self.groupedView.signal_command)
+		self.app.connect_signal(self.groupedView.SIGNAL_COMMAND)
 
 		# -------------------------------------------------------------------------
-		self.addTab(self.groupedViewWidget, ' New Gui ')
 		crashyWidget = QtGui.QWidget(self)
 		lay = QtGui.QVBoxLayout()
 		crashyWidget.setLayout(lay)
@@ -98,25 +112,16 @@ class MainWidget(_mainWidgetBase):
 		lab.setFixedHeight(20)
 		lay.addWidget(lab)
 		lay.addWidget(self.fileList.widget)
-		self.addTab(crashyWidget, ' Old Gui ')
 
-		# -------------------------------------------------------------------------
-		self.fileList.pageGrid.signal_doubleClick.connect(self.onDoubleClick)
-		self.groupedView.itemDoubleClicked.connect(lambda x: self.onDoubleClick(x))
-
-		self.groupedView.itemsSelected.connect(
-		    lambda slection: self.onSelectionChanged(slection))
-		if isinstance(self, QtGui.QTabWidget):
-			self.addTab(self.groupedViewWidget, ' New Gui ')
-			self.addTab(crashyWidget, ' Old Gui ')
-		else:
+		if HIDE_OLD:
 			self.addWidget(self.groupedViewWidget)
 			self.addWidget(crashyWidget)
+		else:
+			self.addTab(self.groupedViewWidget, ' New Gui ')
+			self.addTab(crashyWidget, ' Old Gui ')
 
-		self.fileList.pageGrid.signal_afterGridSelectionChanged.connect(
-		    lambda slection: self.onSelectionChanged(slection))
+		# -------------------------------------------------------------------------
 
-		self.fileList.toolBar.filtersChanged.connect(self.filtersChanged)
 		# Bloody Maya2020 nightmare here
 		def ITEMS_SELECTED(x):
 			self._log.debug('groupedView.ITEMS_SELECTED > MainWidget.onSelectionChanged')
@@ -133,11 +138,12 @@ class MainWidget(_mainWidgetBase):
 
 	def setProject(self, project):
 		self.groupedViewWidget.toolBar.stepCombo.populate('Asset', project, blockSignals=True)
-		self.fileList.toolBar.stepCombo.populate('Asset', project, blockSignals=True)
+		if not DEPR_OLD:
+			self.fileList.toolBar.stepCombo.populate('Asset', project, blockSignals=True)
 		self.clear()
 
 	def slectedFiles(self):
-		if self.currentIndex()==0:
+		if DEPR_OLD or self.currentIndex()==0:
 			return self.groupedView.slected()
 		else:
 			return self.fileList.selectedEntities()
@@ -150,15 +156,17 @@ class MainWidget(_mainWidgetBase):
 		if not isinstance(entities, (list, tuple)):
 			raise TypeError('entities should be list')
 		if self.currentIndex()==0:
-			self.window
 			if ((entities and entities[0] in ('Favorites', 'Recent', 'References'))
 				or getattr(self.window(), '_customSelection', None)):
 				reload(load)
 				files = load.load_custom_filelist(self.app, self.window()._customSelection[0])
-			else:
+			elif not DEPR_OLD:
+				# Oh man, we still use the load method on the old gui. Ugly-party
 				files = self.fileList.pageLoadFiles(entities, context,
 													self.groupedViewWidget.toolBar.getFilters(),
 													actuallyLoadGridYouShithead=False)
+			else:
+				files = None
 			self.groupedView.pageLoadFiles(files)
 
 		elif qload.QGRID in (True, 'whenVisible'):
@@ -169,7 +177,8 @@ class MainWidget(_mainWidgetBase):
 
 	def clear(self):
 		self.groupedView.pageLoadFiles([])
-		self.fileList.clear()
+		if not DEPR_OLD:
+			self.fileList.clear()
 		self.groupedViewWidget.publishEvents.clear()
 
 	def window(self):

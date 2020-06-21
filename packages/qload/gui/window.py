@@ -79,7 +79,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		# Called by app.set_project
 		self.appx.clear_context()
 		self._customSelection = None
-		self.fileList.clear()
+		if not filelist.DEPR_OLD:
+			self.fileList.clear()
 		actions._set_actions_enable(self, None, None)
 		self.mainTab.setProject(project)
 
@@ -133,7 +134,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		# ===============================================================================
 
 		self._buildToolBar()
-		if not qload.SHOW_SUBTABS:
+		if not qload.SHOW_SUBTABS and not filelist.DEPR_OLD:
 			self.fileList.bottomPane.hide()
 		self._log.debug('build done')
 
@@ -160,7 +161,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 
 		self._toolBar.signal_command.connect(lambda x: toolbarCommand(x))
 
-		if qshot.DEV and hasattr(self.fileList.toolBar, 'debugButton'):
+		if qshot.DEV and not filelist.DEPR_OLD and hasattr(self.fileList.toolBar, 'debugButton'):
 			self._debugMenu = toolbar.DebugMenu(self)
 			self._debugMenu.signal_command.connect(
 				lambda *x: self.appx.execute_command(*x))
@@ -183,9 +184,10 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		return bar
 
 	def _setupHotkeys(self):
-		def showExplorer():
-			self.fileList.sub_tabs.expandPanel(200)
-		qth.makeAction(self, 'Show Explorer', showExplorer, shortcut='Alt+E')
+		if not filelist.DEPR_OLD:
+			def showExplorer():
+				self.fileList.sub_tabs.expandPanel(200)
+			qth.makeAction(self, 'Show Explorer', showExplorer, shortcut='Alt+E')
 
 	def keyPressEvent(self, event):
 		if event.key() == Qt.Key_Escape:
@@ -200,7 +202,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 			self._customSelection = entities
 			self.mainTab.loadShit(entities, None)
 			self.appx.clear_context()
-			self.fileList.clear()
+			if not filelist.DEPR_OLD:
+				self.fileList.clear()
 			actions._set_actions_enable(self, None, None)
 			return
 
@@ -364,7 +367,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def _onSubtabBuilt(self, tabLayout, tabName, tabLabel, lazyWidget, tabWidget):
 		# @8474874 goddamm laziness: Connect signals later
 		self._log.debug('')
-		if tabName == 'log' and hasattr(self, '_logEntriesHACK'):
+		if tabName == 'log' and hasattr(self, '_logEntriesHACK') and not filelist.DEPR_OLD:
 			for entry in self._logEntriesHACK:
 				self.fileList.sub_tabs.tabs['log'].load(entry)
 			del(self._logEntriesHACK)
@@ -372,6 +375,8 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def __misc(self): pass
 
 	def logEntry(self, operation, data):
+		if filelist.DEPR_OLD:
+			return
 		self._log.nag2('logEntry %s' % operation)
 		data = data or {}
 		data = data.copy()
