@@ -17,7 +17,7 @@ class ToolBar(shot_toolbar.ToolBar):
 		import qshot.icons2 as qicons
 		self._addDebugLabel()
 
-		butt = widgets.FlatHoverButt(self,
+		butt = widgets.FlatHoverButt(self, 'QTake',
 		                             icon=qicons.film.camera_negative.getQIcon(), # camera_red_circle_16
 		                             #icon=qicons.film.camera_negative.getQIcon(),
 		                             tip = ("Open Qtake. If a take is selected below, "

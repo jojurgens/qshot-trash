@@ -14,7 +14,7 @@ http://en.wikipedia.org/wiki/Lock_convoy
 http://en.wikipedia.org/wiki/Thundering_herd_problem
 """
 
-VERSION = '1.1.3'
+VERSION = '1.1.4'
 # ------------------------------------------------------------------------------
 # set sys.path
 import imp, os, sys
@@ -27,11 +27,13 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 DEMO = False
+import subprocess
 from socket import gethostname
 import qshot
 from qshot import Path
 import qshot.api.shot as api_shot
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
+import qshot.entities.shot.page.shot_actions as shot_actions
 
 class CreateTakeError(Exception):
 	pass
@@ -117,6 +119,7 @@ class CreateTakeGui(window2.MainWindow):
 		super(CreateTakeGui, self).__init__(parent, app_id=('qshot', 'CreateTakeGui'))
 		set_windows_app_id('Qtake')
 		self.__debug('CLEAR_LOGVIEW!')
+		self._enableTestShoot = False
 
 		self.DICT = self.__dict__
 
@@ -136,7 +139,7 @@ class CreateTakeGui(window2.MainWindow):
 		}
 		if not lazy:
 			self.build()
-		self.setWindowTitle('Qtake %s'%VERSION)
+		self.setWindowTitle('Qtake %s (Qshot %s' % (VERSION, qshot.__version__))
 		self.setWindowIcon(qicons2.film.camera.getQIcon())
 
 		# a bit hacky, but hey
@@ -154,7 +157,7 @@ class CreateTakeGui(window2.MainWindow):
 		self.__debug('')
 		self.form = Form(self)
 		self.form.signal_save.connect(self.save)
-		self.form.signal_shoot_frame.connect(self.shoot)
+		self.form.signal_shoot_frame.connect(self.fakeShoot)
 		self.form.signal_set_status.connect(self.set_status)
 		self.form.set_values_from_shot(**self.args)
 
@@ -314,7 +317,7 @@ class CreateTakeGui(window2.MainWindow):
 			if reply == QtGui.QMessageBox.No:
 				return
 
-		if 'q666' not in self.args['seqname']:
+		if 'q666' not in self.args['seqname'] and self.args['projectname'] != qshot.KARDEMOMMEBY:
 			# Stupid SubShot hack - no time to dfeal with this properly
 			if not self._validate_xsheet(paths['xsheet']):# and :
 				return
@@ -416,7 +419,17 @@ class CreateTakeGui(window2.MainWindow):
 		return True
 
 
-	def shoot(self):
+	def fakeShoot(self):
+		if not self._enableTestShoot:
+			ask = QtGui.QMessageBox.question(self, 'Testy',
+						                     'Do you want to enable creating test frames?',
+						                     QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+						                     QtGui.QMessageBox.Yes)
+			if ask == QtGui.QMessageBox.No:
+				return False
+			else:
+				self._enableTestShoot = True
+
 		self.__debug('')
 		import qshot.lib.qpath.qpath as qpath
 		reload(qpath)
@@ -747,15 +760,9 @@ class Form(QtCore.QObject, shotform._FormBase):
 		self.gui.cb_local_shoot.clicked[bool].connect(
 			self._on_localshoot_button_clicked) # 1.0.3
 
-		#if DEMO:
-		if 'qshot-dev' in __file__:
-			try:
-				from qshot.qt.phonon import Phonon
-				self.click = Click(self)
-				self.gui.button_shoot.clicked[bool].connect(
-					lambda *x: self.signal_shoot_frame.emit())
-			except:
-				pass
+		self.click = Click(self)
+		self.gui.button_shoot.clicked[bool].connect(
+						lambda *x: self.signal_shoot_frame.emit())
 
 ##		self.gui.f_comment.valueChanged.connect(
 ##		    lambda *x: self.set_dirty(True))
@@ -1167,7 +1174,6 @@ class Click(QtCore.QObject):
 		self.mediaObject.setCurrentSource(self.mediaSource)
 
 	def play(self):
-		return
 		self.mediaObject.stop()
 		self.mediaObject.seek(0)
 		self.mediaObject.play()
