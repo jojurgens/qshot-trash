@@ -60,7 +60,8 @@ _FUNKY_PARENTING = True
 _PRINTING = False
 
 class Base(object):
-	LAYOUTS = []
+	_LAYOUTS = []
+	_CURRENT_WIDGET = None
 
 	def __init__(self, objectName='', parentLayout=None, tip='', signals=None, **kwargs):
 		self._validateArguments()
@@ -78,14 +79,14 @@ class Base(object):
 					parentLayout.addLayout(self)
 			else:
 				parentLayout.addWidget(self)
-		elif _FUNKY_PARENTING and self.LAYOUTS:
+		elif _FUNKY_PARENTING and self._LAYOUTS:
 			if isinstance(self, QtGui.QLayout):
-				self.LAYOUTS[-1].addLayout(self)
+				self._LAYOUTS[-1].addLayout(self)
 			else:
 				if isinstance(self, QtGui.QSpacerItem):
-					self.LAYOUTS[-1].addItem(self)
+					self._LAYOUTS[-1].addItem(self)
 				else:
-					self.LAYOUTS[-1].addWidget(self)
+					self._LAYOUTS[-1].addWidget(self)
 
 		if tip:
 			self.setToolTip(tip)
@@ -155,7 +156,7 @@ class Base(object):
 
 	def __repr__(self):
 		address = str(hex(id(self)).upper().replace('X', 'x'))[0:-1]
-		if self.objectName():
+		if getattr(self, 'objectName', None):
 			return ("<%s (%s) object at %s>" % (self.__class__.__name__, self.objectName(), address))
 		else:
 			return ("<%s object at %s>" % (self.__class__.__name__, address))
@@ -208,7 +209,7 @@ class Base(object):
 		if _PRINTING:
 			print("{depth}{prefix}<{className} '{objectName}'>{text}"
 				  .format(prefix=prefix,
-				          depth=('  '*len(self.LAYOUTS)),
+				          depth=('  '*len(self._LAYOUTS)),
 				          className=self.__class__.__name__,
 				          objectName=self.objectName(), text=text))
 
@@ -241,6 +242,12 @@ class Base(object):
 
 
 class _LayoutBase(Base):
+	##def __init__(self, **kwargs):
+	##	super(_LayoutBase, self).__init__(**kwargs)
+	##	if Base._CURRENT_WIDGET:
+	##		Base._CURRENT_WIDGET.setLayout(self)
+	##		Base._CURRENT_WIDGET = None
+
 	def addWidgets(self, *widgets):
 		if len(widgets)==1 and isinstance(widgets[0], (list,tuple)):
 			widgets = widgets[0]
@@ -248,17 +255,20 @@ class _LayoutBase(Base):
 			self.addWidget(w)
 
 	def __enter__(self):
-		##self._print(" ENTER (%i layouts)" % len(Base.LAYOUTS))
-		Base.LAYOUTS.append(self)
+		##self._print(" ENTER (%i _LAYOUTS)" % len(Base._LAYOUTS))
+		Base._LAYOUTS.append(self)
 		return self
 
 	def __exit__(self, *x):
-		Base.LAYOUTS.pop(-1)
-		##self._print(" LEAVE (%i layouts)" % len(Base.LAYOUTS))
+		Base._LAYOUTS.pop(-1)
+		##self._print(" LEAVE (%i _LAYOUTS)" % len(Base._LAYOUTS))
 
 
 class HBoxLayout(QtGui.QHBoxLayout, _LayoutBase):
 	def __init__(self, parent=None, deprecatedArg='', **kwargs):
+		if parent is None and Base._CURRENT_WIDGET:
+			parent = Base._CURRENT_WIDGET
+			#Base._CURRENT_WIDGET = None
 		if deprecatedArg:
 			qshot.RAISE_HELL('deprecatedArg (objectName)')
 		QtGui.QHBoxLayout.__init__(self, parent)
@@ -267,6 +277,13 @@ class HBoxLayout(QtGui.QHBoxLayout, _LayoutBase):
 
 class VBoxLayout(QtGui.QVBoxLayout, _LayoutBase):
 	def __init__(self, parent=None, deprecatedArg='', **kwargs):
+		if parent is None and Base._CURRENT_WIDGET:
+			parent = Base._CURRENT_WIDGET
+			#Base._CURRENT_WIDGET = None
+##		if Base._CURRENT_WIDGET:
+##			Base._CURRENT_WIDGET.setLayout(self)
+##			Base._CURRENT_WIDGET = None
+
 		if deprecatedArg:
 			qshot.RAISE_HELL('deprecatedArg (objectName)')
 		QtGui.QVBoxLayout.__init__(self, parent)
@@ -279,7 +296,7 @@ class Widget(Base, QtGui.QWidget):
 			qshot.RAISE_HELL('deprecatedArg (objectName)')
 		QtGui.QWidget.__init__(self, parent)
 		Base.__init__(self, **kwargs)
-
+		Base._CURRENT_WIDGET = self
 
 class TabWidget(Base, QtGui.QTabWidget):
 	def __init__(self, parent=None, **kwargs):
@@ -317,6 +334,7 @@ class PushButton(QtGui.QPushButton, Base):
 				parent = None
 		QtGui.QPushButton.__init__(self, parent)
 		Base.__init__(self, text=text, **kwargs)
+
 
 class Label(QtGui.QLabel, Base):
 	def __init__(self, parent, text='', **kwargs):
@@ -400,7 +418,10 @@ class DialogButtonBox(QtGui.QDialogButtonBox, Base):
 
 
 class SpacerItem(QtGui.QSpacerItem, Base):
-	def __init__(self, parent, width=1, height=1, expandWidth=False, expandHeight=False, **kwargs):
+	def __init__(self, parent=None, width=1, height=1, expandWidth=False, expandHeight=False, **kwargs):
+		if parent is None and Base._CURRENT_WIDGET: # new parent funkiness
+			parent = Base._CURRENT_WIDGET
+
 		if (expandWidth, expandHeight) == (False, False):
 			raise qshot.exc.ArgumentError("Width and height can't both be False")
 		if expandWidth is True:
@@ -419,30 +440,31 @@ class SpacerItem(QtGui.QSpacerItem, Base):
 
 		QtGui.QSpacerItem.__init__(self, width, height, horPolicy, vertPolicy)
 		Base.__init__(self, **kwargs)
+		#QtGui.QSpacerItem
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
-	widget = Widget()
 
 	def onClicked(*x):
 		print 'clicked button', x
 
-	with VBoxLayout(parent=widget, objectName='1') as lay1:
-		PushButton('a1', objectName='a1',
-		           styleSheet='background:yellow',
-		           width=30, height=20,
-		           clicked=onClicked)
-		with HBoxLayout(objectName='2') as lay1:
-			PushButton('b1', objectName='b1',
-			           styleSheet='background:orange',
-			           checkable = True,
-			           size = (30, 20),
-			           signals = ['clicked',onClicked])
-			PushButton('b2', objectName='b2',
-			           styleSheet='background:green',
-			           signals = [['clicked',onClicked]])
-		b = PushButton('a2', objectName='a2',
-		               styleSheet='background:lightblue')
-		b.clicked.connect(lambda checked: onClicked(b))
+	with Widget() as widget:
+		with VBoxLayout(objectName='1') as lay1:
+			PushButton('a1', objectName='a1',
+					   styleSheet='background:yellow',
+					   width=30, height=20,
+					   clicked=onClicked)
+			with HBoxLayout(objectName='2') as lay2:
+				PushButton('b1', objectName='b1',
+						   styleSheet='background:orange',
+						   checkable = True,
+						   size = (30, 20),
+						   signals = ['clicked',onClicked])
+				PushButton('b2', objectName='b2',
+						   styleSheet='background:green',
+						   signals = [['clicked',onClicked]])
+			b = PushButton('a2', objectName='a2',
+						   styleSheet='background:lightblue')
+			b.clicked.connect(lambda checked: onClicked(b))
 	widget.show()
 	app.exec_()
