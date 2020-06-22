@@ -1,7 +1,7 @@
 import qshot.core
 from qshot.qt import QtGui, QtCore, QtWebKit, Qt
 import qshot.qt.qtwidgets as qtw
-import qshot.qt.widgets.stateful as stateful
+import qshot.qt.widgets.stateful2 as stateful2
 import qshot.loggers as loggers
 
 import qload
@@ -11,6 +11,7 @@ from qload.projectfile import projectfile_toolbar as prf_toolbar
 from qload.gui import grouped_view
 import qshot.sql.helpers as sqh
 
+_RIGHTPANEL_TABS = True
 
 class GroupedViewWidget(QtGui.QWidget):
 	def __init__(self, parent, app):
@@ -20,9 +21,9 @@ class GroupedViewWidget(QtGui.QWidget):
 		self.mainLayout = QtGui.QVBoxLayout(self)
 		self.setLayout(self.mainLayout)
 
-		self.splitter = stateful.StatefulSplitter(self, 'mainSplitter',
+		self.splitter = stateful2.StatefulSplitter(self, self.app, 'qload/mainSplitter',
 		                                          stretchFactor = [(0,1),(1,0)],
-		                                          initialSize = (None, 10),
+		                                          initialSize = (None, 30),
 		                                          collapse = True)
 
 		#toolBar
@@ -41,20 +42,34 @@ class GroupedViewWidget(QtGui.QWidget):
 
 		import publishevents_panel2
 		self.publishEvents = publishevents_panel2.PublishEventList(self, app)
-		self.splitter.addWidget(self.publishEvents)
 
-		#if qshot.DEBUGMODE:
+		if _RIGHTPANEL_TABS:
+			self.rightTabPanel = stateful2.StatefulTabWidget(self, self.app, 'QLOAD/RIGHTpANEL')
+			self.rightTabPanel.addTab(self.publishEvents, 'Snapshots')
+			self.rightTabPanel.setTabPosition(QtGui.QTabWidget.East)
+			self.splitter.addWidget(self.rightTabPanel)
+			self.splitManager = stateful2.SplitterManager(self, self.splitter,
+														  self.rightTabPanel,
+														  collapsed=True)
+
+		else:
+			self.splitter.addWidget(self.publishEvents)
+
 		self.contextLabel = qtw.EllideLabel(self)
 		self.contextLabel.setText('Context:')
 		self.contextLabel.setMaximumHeight(20)
 		self.contextLabel.setStyleSheet('color:grey')
 		self.mainLayout.addWidget(self.contextLabel)
+		self.contextLabel.setVisible(qshot.DEBUGMODE)
+
 
 	def showEvent(self, event):
 		super(GroupedViewWidget, self).showEvent(event)
-		if not self._firstShown:
-			self.splitter.setSizes([self.width(), 0])
-			self._firstShown = True
+		if getattr(self, '_firstShown', None) is False:
+			# Splitter east tabWidget has already been collapsed, but doing
+			# this on show helps getting margins correct
+			self.splitter.setSizes([self.width()-20, 20])
+			del self._firstShown
 
 DEPR_OLD = False
 HIDE_OLD = False
