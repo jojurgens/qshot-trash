@@ -34,9 +34,16 @@ def _eval_old_thumbnail(text):
 	if text in ('None',''):
 		return {}
 	if text.startswith('{') and text.endswith('}'):
-		return eval(text)
-	else:
-		raise DebugError('thumbnail')
+		try:
+			return eval(text)
+		except ValueError:
+			text2 = text.replace('\\', '/')
+			try:
+				return eval(text2)
+			except:
+				print(text)
+				print(repr(err))
+				return {}
 
 def extract_thumbnail(entity, sql=False, inject=False):
 	"""Old version from Qshot 2 - creating thumbnails broke"""
