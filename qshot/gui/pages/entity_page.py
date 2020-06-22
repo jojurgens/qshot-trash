@@ -1009,6 +1009,7 @@ class EntityPage(object):
 		elif what == c.EXPORT_EDL:
 			entities = args.pop('entities', self.selectedEntities())
 			try:
+				import qshot.commands
 				edlpath = qshot.commands.export_edl(entities)
 				self.showAppMessage('popup', '',
 				    ' Exported EDL of currently displayed shots to\n%s ' % edlpath)
