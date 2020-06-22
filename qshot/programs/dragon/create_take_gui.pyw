@@ -771,54 +771,53 @@ class Form(QtCore.QObject, shotform._FormBase):
 				self.signal_save.emit()
 		self.gui.f_comment.looseFocus.connect(comment_lost_focus)
 
+		self.gui.b_dragon.clicked.connect(self.dragon_launch)
+		self.gui.cb_force_launch.clicked[bool].connect(self.set_force_launch)
 
-		def dragon_launch(what):
-			if not what:
-				if not self.current_take:
-					what = 'Shot'
+	def dragon_launch(self, what, kill_dragon=None):
+		if not what:
+			if not self.current_take:
+				what = 'Shot'
 
-			if what=='Shot':
-				path = self.DADDY.get_paths()['scene_dir']
-			else:
-				path = self.DADDY.get_paths()['take_dir']
+		if what=='Shot':
+			path = self.DADDY.get_paths()['scene_dir']
+		else:
+			path = self.DADDY.get_paths()['take_dir']
 
-			if not path.exists():
-				QtGui.QMessageBox.warning(self.gui.centralwidget, 'Error',
-								          'Cannot find %s.\nMaybe the take hasnt been created yet?'%path,
-								          QtGui.QMessageBox.Ok)
-			else:
-				import subprocess
-				subprocess.Popen('"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' % path)
+		if not path.exists():
+			QtGui.QMessageBox.warning(self.gui.centralwidget, 'Error',
+									  'Cannot find %s.\nMaybe the take hasnt been created yet?'%path,
+									  QtGui.QMessageBox.Ok)
+		else:
+			if kill_dragon is None:
+				kill_dragon = self.gui.cb_force_launch.isChecked()
 
-		self.gui.b_dragon.clicked.connect(dragon_launch)
+			dragon_running = 'Dragonframe.exe' in subprocess.check_output('TASKLIST')
+			if dragon_running:
+				if kill_dragon:
+					shot_actions.kill_dragonframe()
+				else:
+					if 'Dragonframe.exe' in tasklist:
+						QtGui.QMessageBox.warning(self.gui.centralwidget, 'DragonFrame already running',
+												  ("Cannot launch a take in DragonFrame as long as it is already running."
+												   " You can choose to kill it before launching the next take by enabling 'Force Launch'."),
+												  QtGui.QMessageBox.Ok)
+						return
 
-		import qshot.entities.shot.page.shot_actions as shtac
-		def kill_and_load(*x):
-			#shtac.kill_dragonframe(self.gui.centralwidget)
-			reply = QtGui.QMessageBox.question(widget,
-						                       'DragonSlayer', u'Are you sure you want to kill DragonFrame?',
-						                       QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-						                       QtGui.QMessageBox.No)
+			subprocess.Popen('"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' % path)
+
+	def set_force_launch(self, state):
+		if state:
+			reply = QtGui.QMessageBox.question(self.gui.centralwidget,
+											   'DragonSlayer',
+											   ('Are you sure you want to enable killing DragonFrame in order to launch takes more quickly?'
+												' DragomnFrame auto saves every minute, so this is usually safe'),
+											   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+											   QtGui.QMessageBox.No)
 			if reply==QtGui.QMessageBox.No:
+				self.gui.cb_force_launch.blockSignals(True)
+				self.gui.cb_force_launch.setChecked(False)
 				return
-			os.system("taskkill /im dragonframe.exe /f")
-			dragon_launch('')
-			time.sleep(0.1)
-			# what a joke
-			try:
-				Path(r'C:\Users\joju\AppData\Local\Temp\DZED\Dragonframe\Dragonframe.txt').remove()
-			except Exception as err:
-				print repr(err)
-			dragon_launch('')
-
-		def contextMenuEvent(event):
-			import qshot.qt.qthelpers as qth
-			menu = QtGui.QMenu(self.gui.b_dragon)
-##			action = qth.makeAction(menu, u'Kill Dragon',
-##			                        lambda *x: shtac.kill_dragonframe(self.gui.centralwidget))
-			action = qth.makeAction(menu, u"Force Open in Dragonframe",kill_and_load)
-			menu.exec_(event.globalPos())
-		self.gui.b_dragon.contextMenuEvent = contextMenuEvent
 
 	def _handle_commands(self, what):
 		self.__debug('')
