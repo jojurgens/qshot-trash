@@ -309,7 +309,9 @@ def get_paths(projectname = '',
 	args['xml']            = args['take_dir'] + '/take.xml'
 
 	# hack haha
-	if projectname=='hakkebakke':
+	if projectname==qshot.KARDEMOMMEBY:
+		get_audio = False
+	elif projectname=='hakkebakke':
 		args['nuke_denoise_template']    = "G:/hakkebakke/footage/templates/hakkebakke_denoise_template_J_OPS_v002.nk"
 		args['nuke_denoise_template_5k'] = "G:/hakkebakke/footage/templates/hakkebakke_denoise_template_J_OPS_5k_v001.nk"
 		args['nuke_cleanup_template']    = "G:/hakkebakke/footage/templates/hakkebakke_cleanup_template_v001.nk"
@@ -463,7 +465,7 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	# Stupid Solan/Knerten incompatibility hack
 	if x['local_shoot']:
 		# Let's just assume this is Solan, and improve for next sm movie
-		x['projectname'] = 'solan3'
+		x['projectname'] = qshot.KARDEMOMMEBY
 
 	x['name'] = x['code'][14:].lower()
 
