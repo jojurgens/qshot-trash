@@ -568,17 +568,18 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
                     step='shoot',
                     verbosity=3, start_time=0):
 	# todo: alway use hq for proxy - maybe have fullres, proxy, lowres or something?
-
-	import qshot.entities.version.scan_folders4 as scan
+	sys.path.insert(0, r'C:\qvisten_pipeline\qshot\qshot-3.5-alpha')
+	import qshot35.entities.version.scan_folders4 as scan
+	sys.path.pop(0)
 	args = dict(step = step,
 	            render_subdirs = exposure_dir,
 	            metadata       = None,
-	            cut_in         = 1,
-	            cut_out        = TAKE.length_real,
+	            #cut_in         = 1,
+	            #cut_out        = TAKE.length_real,
 	            minimum_length = 1,
 	            get_dates      = True,
 	            get_size       = True,
-	            prnt           = True,
+	            #prnt           = True,
 	            exclude_filetypes = ['dng','xmp'])
 	# todo 2.3.7 - exclude +300 files
 	# IMPORTANT: This gives us the *real* frames on disk, not the frames

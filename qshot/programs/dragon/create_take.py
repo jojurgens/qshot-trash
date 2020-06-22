@@ -494,7 +494,8 @@ def create_xsheets(xsheet_path,
 				callback('warn', 'Already exists: %s' % xsheet_path.parent.name)
 			return xsheet_path
 
-	args = {'endFrame'    : take_out,
+	args = {'projectname': shot.projectname,
+			'endFrame'    : take_out,
 	        'clipLength'  : length_audio_ms,
 	        'shot_in'     : shot_in,
 	        'shot_out'    : shot_out,

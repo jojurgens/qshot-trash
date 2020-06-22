@@ -1072,8 +1072,8 @@ if __name__=='__main__':
 import sys, time
 # Ugly ass brute-force hack. Just use Qshot 3
 
-sys.path.insert(0, r'C:\qvisten_pipeline\qshot_testing\qshot-3')
-import qshot.entities.version.scan_folders4 as qs3_scan_folders4
+sys.path.insert(0, r'C:\qvisten_pipeline\qshot\qshot-3.5-alpha')
+import qshot35.entities.version.scan_folders4 as qs3_scan_folders4
 
 if __name__=='__main__':
 	qs3_scan_folders4.scan_shot(*sys.argv[1:])
