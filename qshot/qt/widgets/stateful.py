@@ -395,14 +395,8 @@ def getStatefulWidgets(topWidget):
 				recurse_children(c)
 		except:
 			pass
-##		return stateful
-##
-##	def is_stateful(w):
-##		return isinstance(w, qshot.gui.widgets.StatefulWidget)
-
-	recurse_children(topWidget)#, is_stateful)
+	recurse_children(topWidget)
 	return stateful
-
 
 def getStates(topWidget):
 	widgets = getStatefulWidgets(topWidget)
