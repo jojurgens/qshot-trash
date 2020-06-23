@@ -259,6 +259,15 @@ CONFIG = _(
                         'cleanup', 'geotrack', 'vfx', 'vfx_3d', 'vfx_sim','camshake',
                         'comp', 'textless'),)),
 
+        kardemommeby = _(
+            status = _(
+                Task = _TASK_STATUS_SOLAN3
+                ),
+            steps = _(
+                Asset = ('design', ),
+                Sequence = ('shoot', ),
+                Shot = ('animatic', 'shoot', 'denoise'))),
+
 
         hakkebakke = _(
             steps = _(

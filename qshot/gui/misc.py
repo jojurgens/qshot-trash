@@ -836,7 +836,7 @@ class HelpPage(QtGui.QWidget):
 	project = None
 	_url = 'https://webix.com/widget/charts/'
 	_url = 'https://www.jqwidgets.com/jquery-widgets-demo/demos/jqxchart/'
-	_url = 'file:///%s/docs/index.html' % qshot.ROOT_PACKAGE
+	_url = 'file:///C:/qvisten_pipeline/qshot/shared/docs/intro.html'
 	def __init__(self, parent):
 		super(HelpPage, self).__init__(parent)
 		LOG.debug(self._url)

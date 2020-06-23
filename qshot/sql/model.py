@@ -118,8 +118,11 @@ class Project(_b.EntityBase, DeclarativeBase,
 	##tape           = sq.Column(sq.String(32), nullable=True) DEPRECATE 2019
 
 	def __repr__(self):
-		return "%s(name='%s', code='%s', id=%s)" \
-				   % (self.__class__.__name__, self.name, self.code, self.id)
+		##return "%s(name='%s', code='%s', id=%s)" \
+		##		   % (self.__class__.__name__, self.name, self.code, self.id)
+		return "%s(code='%s', id=%s)" \
+				   % (self.__class__.__name__, self.code, self.id)
+
 
 	def extract(self, extract_thumbnails=True):
 		data = super(Project, self).extract(extract_thumbnails)

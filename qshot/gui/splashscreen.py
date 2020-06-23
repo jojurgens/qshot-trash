@@ -99,41 +99,9 @@ else:
 			super(Splash, self).hideEvent(event)
 			self.__class__.VISIBLE = False
 
-	_splash_pix = None
-	RANDOM_SPLASH = False
-	if RANDOM_SPLASH:
-		import qshot, socket
+	splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\shared\splashscreens\qshot_2.7.7.jpg")
 
-		try:
-			from qshot import Path
-			#splashes = Path(qshot.ROOT_PACKAGE+'/splashscreens/test').files('*.jpg')
-			splashes = Path(r'C:\qvisten_pipeline\qshot\qshot\splashscreens\\new').files('*.jpg')
-			from random import randint
-			_splash_pix = QtGui.QPixmap(splashes[randint(0,len(splashes)-1)])
-		except:
-			pass
-
-	if not _splash_pix:
-		f = _SPLASHCREEN_FILENAME
-
-		if qshot_deploy:
-			splashdir = qshot_deploy.SPLASHSCREENS + '/'
-		else:
-			splashdir = r'C:/qvisten_pipeline/qshot/qshot/splashscreens/'
-
-		if os.path.exists(splashdir+filename):
-			splash_pix = QtGui.QPixmap(splashdir+filename)
-		else:
-			splash_pix = QtGui.QPixmap(r"C:/qvisten_pipeline/qshot/2splashscreens/"+filename)
-
-		if os.path.exists(splashdir+f):
-			_splash_pix = QtGui.QPixmap(splashdir+f)
-		elif os.path.exists(splashdir+f):
-			_splash_pix = QtGui.QPixmap(splashdir+f)
-		else:
-			_splash_pix = QtGui.QPixmap()
-
-	SPLASH = Splash(_splash_pix)
+	SPLASH = Splash(splash_pix)
 	#SPLASH.setMask(_splash_pix.mask())
 	SPLASH.show()
 	app.processEvents()

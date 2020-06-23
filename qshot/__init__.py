@@ -9,6 +9,7 @@ USERNAME = _os.getenv('USERNAME', _os.getenv('USER')).lower()
 _SYLVIAS_HACK = False
 _REAL_BID = USERNAME == 'jo' or USERNAME.startswith('sylvia')
 _I_HATE_THIS_SHIT = False
+KARDEMOMMEBY = 'kardemommeby' # last couple of hacks
 # -----------------------------------------------------------------------------
 
 
