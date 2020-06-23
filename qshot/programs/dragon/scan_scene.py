@@ -127,7 +127,7 @@ def scan_takedir(takedata,
 	files_fullres = []
 	exposure_dir = paths['exposure_dir']
 	tm = time.time()
-	if exposure_dir.exists():
+	if exposure_dir.exists(): # FixMe: 2020 - do a demo hack for testshoot if folder not shared
 		files_fullres = exposure_dir.listdir('*.jpg')
 
 		# Check for raw frames if no jpg files found

@@ -154,8 +154,8 @@ def project(path, projectdir=''):
 		return projectdir.split('/')[-1]
 
 	# Temp goddamn Solan3 local shoot hack
-	if 'qvisten/solan3/shooting' in path:
-		return 'solan3'
+	if 'qvisten/kardemommeby/shooting' in path:
+		return 'kardemommeby'
 
 	if ':/' not in path:
 		raise ResolvePathError('Windows drive letter paths only')

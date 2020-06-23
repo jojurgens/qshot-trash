@@ -29,7 +29,7 @@ The update process is run automatically every
 5 minutes, so you only need to do this if Qshot
 isn't updating the info."""[1:]
 if _DEV:
-	take_refresh_take_data = '<b>TakeMenu.scan_scene > qshot.programs.dragon.scan_scene</b> - ' + take_refresh_take_data
+	take_refresh_take_data = '<b>TakeMenu.scan_scene > qshot.programs.dragon.scan_scene.scan_takedir()</b> - ' + take_refresh_take_data
 
 #--------------------------------------------------
 
