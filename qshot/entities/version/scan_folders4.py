@@ -1,5 +1,4 @@
 # -*- coding: utf-8-*-
-'''
 """Creates versions in Qshot by scanning a folder structure, looking for image sequneces.
 This is fairly tied up to the Qvisten pipeline."""
 SAVED_NEW = []
@@ -1001,6 +1000,8 @@ def scan_shot(project,
 
 	# Resolve name strings, id ints, dicts to db_records, or use given db_record
 	project = api.resolve('Project', project)
+	if project.code!='kardemommeby':
+		raise Exception('Please use Qshot 3 for this')
 	shot = api.resolve('Shot', shot,
 	                   project=project, joinedload=['versions'])
 	if not project:
@@ -1068,12 +1069,3 @@ def _VERSION_DROP_HACK_(shot, dropped):
 if __name__=='__main__':
 	LOG.info('scan_shot start')
 	scan_shot(*sys.argv[1:])
-'''
-import sys, time
-# Ugly ass brute-force hack. Just use Qshot 3
-
-sys.path.insert(0, r'C:\qvisten_pipeline\qshot\qshot-3.5-alpha')
-import qshot35.entities.version.scan_folders4 as qs3_scan_folders4
-
-if __name__=='__main__':
-	qs3_scan_folders4.scan_shot(*sys.argv[1:])

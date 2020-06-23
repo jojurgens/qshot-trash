@@ -568,8 +568,7 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
                     step='shoot',
                     verbosity=3, start_time=0):
 	# todo: alway use hq for proxy - maybe have fullres, proxy, lowres or something?
-	sys.path.insert(0, r'C:\qvisten_pipeline\qshot\qshot-3.5-alpha')
-	import qshot35.entities.version.scan_folders4 as scan
+	import qshot.entities.version.scan_folders4 as scan
 	sys.path.pop(0)
 	args = dict(step = step,
 	            render_subdirs = exposure_dir,
