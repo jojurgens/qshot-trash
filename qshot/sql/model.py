@@ -106,8 +106,12 @@ class Project(_b.EntityBase, DeclarativeBase,
 									 doc=tooltips.ProjectColumns.maya_version.replace('\n', ' '))
 
 	def __repr__(self):
-		return "%s(name='%s', code='%s', id=%s)" \
-				   % (self.__class__.__name__, self.name, self.code, self.id)
+		try:
+			return "%s(name='%s', code='%s', id=%s)" \
+					   % (self.__class__.__name__, self.name, self.code, self.id)
+		except:
+			return "%s(code='%s', id=%s)" \
+					   % (self.__class__.__name__, self.code, self.id)
 
 	def type(self):
 		print("Warning: Use 'project_type', not 'type'")

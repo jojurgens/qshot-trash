@@ -769,7 +769,8 @@ def showHistoryWindow(parent, entity_type, entity_id, standalone=False, column='
 
 
 class HelpPage(QtGui.QWidget):
-	_url = ('file:///%s/index.html' % _qshot_bootstrap.DOCS_DIR).replace('\\', '/')
+	_url = ('file:///%s/intro.html' % _qshot_bootstrap.DOCS_DIR).replace('\\', '/')
+
 	def __init__(self, parent):
 		super(HelpPage, self).__init__(parent)
 		LOG.debug(self._url)
