@@ -222,7 +222,7 @@ def pickle_job(qbjob):
 			jobdata['subjobs'].append(subjob_data)
 
 	if not DRY_RUN:
-		cache = Path(r'S:\pipeline\resources\qube_cache\%i\%i.pickle'
+		cache = Path(r'\\STORAGE01\pipeline\pipeline\resources\qube_cache\%i\%i.pickle'
 		             % (int(round(jobdata['id']/1000)*1000), jobdata['id']))
 		cache.write(jobdata, pickle=True)
 
