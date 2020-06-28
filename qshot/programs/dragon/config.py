@@ -2,7 +2,7 @@ HEAD = 10
 TAIL = 10
 DESKTOP_INI = False
 FPS = 24
-RAW_EXT = 'cr2'
+RAW_EXT = 'nef'
 CAMERA = 'Canon EOS 7D'
 
 # dragon starts on frame 1, premiere/qshot on 0, what to do

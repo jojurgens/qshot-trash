@@ -32,6 +32,7 @@ from socket import gethostname
 import qshot
 from qshot import Path
 import qshot.api.shot as api_shot
+import qshot.programs.dragon.config as dconfig
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.entities.shot.page.shot_actions as shot_actions
 
@@ -242,12 +243,6 @@ class CreateTakeGui(window2.MainWindow):
 			return self.form.gui.cb_local_shoot.isChecked()
 
 
-##	def get_takedata(self):
-##		self.__debug('')
-##		takepaths = self.get_paths()
-##		return paths.resolve_takedata_from_path2(takepaths['take_dir'])
-
-
 	def load_take(self):
 		self.form.set_edit_mode(edit, reload_takes=True, select_take=load_take)
 
@@ -298,8 +293,6 @@ class CreateTakeGui(window2.MainWindow):
 		paths = self.get_paths()
 
 		# test database connection here, BUT MAKE IT WORK ANYWAY!!!
-
-
 		if paths['xml'].exists():
 			# 1.0.4 DANGER: Test both local and server, or database
 			AngryBobby(self, message='Take already exists', showCancel=False)
@@ -379,6 +372,8 @@ class CreateTakeGui(window2.MainWindow):
 			if self.args['_show_messageboxes']:
 				self.showInformation('Happy', 'Take created')
 
+			if self.form.gui.cb_auto_launch.isChecked():
+				self.form.dragon_launch('take')
 
 	def keyPressEvent(self, event):
 		try:
@@ -599,7 +594,7 @@ class Form(QtCore.QObject, shotform._FormBase):
 				if hasattr(self.gui, k):
 					getattr(self.gui, k).hide()
 
-		for k in ('b_copy_path', 'b_sync_server', 'shotStatusLabel', 'b_open_dir',
+		for k in ('b_copy_path', 'b_sync_server', 'shotStatusLabel',
 				  'b_refresh_qshot', 'f_status'):
 			if hasattr(self.gui, k):
 				getattr(self.gui, k).hide()
@@ -627,7 +622,17 @@ class Form(QtCore.QObject, shotform._FormBase):
 
 
 	def _fill_combos(self):
-		cameras = dragon_config.get_cameras()
+		#cameras = dragon_config.get_cameras()
+		cameras = [
+			'Canon 7D Mk2',
+			'Canon 7D MgLantern',
+			'Canon 90D',
+			'Canon 77D',
+			'Canon EOS-R',
+			'Nikon Z50',
+			'Sony A6600',
+			'Olympus'
+		]
 		lenses = dragon_config.get_lenses()
 
 		self.gui.f_shutter.addItem('')
@@ -772,6 +777,7 @@ class Form(QtCore.QObject, shotform._FormBase):
 		self.gui.f_comment.looseFocus.connect(comment_lost_focus)
 
 		self.gui.b_dragon.clicked.connect(self.dragon_launch)
+		self.gui.b_open_dir.clicked.connect(self.DADDY.open_dir)
 		self.gui.cb_force_launch.clicked[bool].connect(self.set_force_launch)
 
 	def dragon_launch(self, what, kill_dragon=None):
@@ -797,14 +803,17 @@ class Form(QtCore.QObject, shotform._FormBase):
 				if kill_dragon:
 					shot_actions.kill_dragonframe()
 				else:
-					if 'Dragonframe.exe' in tasklist:
-						QtGui.QMessageBox.warning(self.gui.centralwidget, 'DragonFrame already running',
-												  ("Cannot launch a take in DragonFrame as long as it is already running."
-												   " You can choose to kill it before launching the next take by enabling 'Force Launch'."),
-												  QtGui.QMessageBox.Ok)
-						return
+					QtGui.QMessageBox.warning(self.gui.centralwidget, 'DragonFrame already running',
+											  ("Cannot launch a take in DragonFrame as long as it is already running."
+											   " You can choose to kill it before launching the next take by enabling 'Force Launch'."),
+											  QtGui.QMessageBox.Ok)
+					return
 
-			subprocess.Popen('"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' % path)
+			version = self.form.gui.combo_dragonframe_version.currentText()
+			if version=='DragonFrame 4':
+				subprocess.Popen(r'"C:\Program Files\DZED\Dragonframe 4\Dragonframe.exe" "%s"' % path)
+			else:
+				subprocess.Popen(r'"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' % path)
 
 	def set_force_launch(self, state):
 		if state:
@@ -1291,9 +1300,10 @@ def show_cuts(parent, shotname):
 def shoot_test_frame(paths):
 	files = paths['exposure_dir'].files('*.jpg')
 	i = len(files)+1
+	raw_ext = dconfig.RAW_EXT
 	jpg = Path(paths['frame'] % (i, 'jpg'))
-	cr2 = Path(paths['frame'] % (i, 'cr2'))
-	hq  = Path(paths['frame'] % (i, 'cr2'))
+	raw = Path(paths['frame'] % (i, raw_ext))
+	hq  = Path(paths['frame'] % (i, raw_ext))
 
 	for color, type, path in [('lightblue','jpg', paths['frame'] % (i, 'jpg')),
 		                      ('yellow',    'hq',  paths['frame_hq'] % (i, 'jpg'))]:
@@ -1307,9 +1317,9 @@ def shoot_test_frame(paths):
 		process.communicate()
 		#if 'JPEG' in path:
 		#	path.rename(path.replace('.JPEG','.cr2'))
-	Path(paths['frame'] % (i, 'cr2')).write('')
+	Path(paths['frame'] % (i, raw_ext)).write('')
 	jpg.copy(Path(paths['frame_feed'] % (i, 'jpg')), overwrite=True)
-	cr2.write('')
+	raw.write('')
 	_write_xml(paths, i)
 
 

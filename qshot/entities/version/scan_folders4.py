@@ -54,7 +54,7 @@ for k, v in sorted(os.environ.items()):
 		print('%s: %s' % (k,v))
 
 FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png',
-             'tga',  'cr2', 'nef', 'tif', 'tiff') #  todo: move to config
+             'tga',  'cr2', 'nef', 'arw', 'tif', 'tiff') #  todo: move to config
 
 EMPTY_DIRS = []
 TOO_SHORT = []

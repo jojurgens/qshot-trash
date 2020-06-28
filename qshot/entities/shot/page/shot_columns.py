@@ -71,7 +71,7 @@ class ColumnConfig(qshot.qgrid.columns.ColumnConfig):
 		                                                        'font': {'bold': True},
 		                                                        'columnGroup': 'Main'}),
 
-		    ('title',          '',         'str',      True,    {'hidden': dconf.grid_shot__show_title.getbool(projectname),
+		    ('title',          '',         'str',      True,    {'hidden': not dconf.grid_shot__show_title.getbool(projectname),
 		                                                         'wordwrap': WORDWRAP,
 		                                                         'multiEdit': True,
 		                                                         'columnGroup': 'Main'}),

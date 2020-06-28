@@ -61,7 +61,7 @@ if hasattr(file, 'newlines'):
 	_textmode = 'U'
 
 FILETYPES_IMAGE =['jpg','jpeg','png','psd','gif','tif','tiff','tga',
-                  'dpx','exr','iff','bmp','dib','cr2','nef','dng',
+                  'dpx','exr','iff','bmp','dib','cr2','nef','arw','dng',
                   'jp2', 'jpx', 'tx'] # Should only be formats supported by ImageMagick? - tx
 FILETYPES_MOVIE = ['mov','mpg','mpeg','mp4','m4v','avi','mkv','wmv'] # Should only be formats supported by FfMpeg?
 FILETYPES_DOCUMENT = ('calc csv doc odf pdf rtf txt xls').split(' ')
