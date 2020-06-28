@@ -653,7 +653,7 @@
               <item row="3" column="0">
                <widget class="QLabel" name="l_local_shoot">
                 <property name="enabled">
-                 <bool>true</bool>
+                 <bool>false</bool>
                 </property>
                 <property name="text">
                  <string>Local Shoot</string>
@@ -663,7 +663,7 @@
               <item row="3" column="1">
                <widget class="QCheckBox" name="cb_local_shoot">
                 <property name="enabled">
-                 <bool>true</bool>
+                 <bool>false</bool>
                 </property>
                 <property name="checked">
                  <bool>false</bool>
@@ -1221,14 +1221,18 @@ QPushButton::disabled {
             <string notr="true">QPushButton {
 	padding: 7px;
 	font-weight: bold;
-    background: #4479BA;
-    color:  white;
+    background: rgb(100,100,100);
+    color: #FFF;
     border: solid 1px #20538D;
     border-radius: 4px;
  }
 QPushButton::hover {
     background: orange;
 	color: black;
+ }
+QPushButton::checked {
+    background: green;
+	color: white;
  }
 QPushButton::disabled {
     background:  rgb(85,85,85);
@@ -1242,6 +1246,20 @@ QPushButton::disabled {
             <iconset>
              <normaloff>../../../../../qshot/icons/logos/dragonframe.png</normaloff>../../../../../qshot/icons/logos/dragonframe.png</iconset>
            </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QComboBox" name="combo_dragonframe_version">
+           <item>
+            <property name="text">
+             <string>DragonFrame 3</string>
+            </property>
+           </item>
+           <item>
+            <property name="text">
+             <string>DragonFrame 4</string>
+            </property>
+           </item>
           </widget>
          </item>
          <item>
@@ -1276,6 +1294,110 @@ QPushButton::disabled {
            </property>
            <property name="text">
             <string>Force Launch</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="b_open_dir">
+           <property name="enabled">
+            <bool>true</bool>
+           </property>
+           <property name="minimumSize">
+            <size>
+             <width>80</width>
+             <height>30</height>
+            </size>
+           </property>
+           <property name="focusPolicy">
+            <enum>Qt::NoFocus</enum>
+           </property>
+           <property name="toolTip">
+            <string>Open the take folder</string>
+           </property>
+           <property name="statusTip">
+            <string>Open the take folder</string>
+           </property>
+           <property name="styleSheet">
+            <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: rgb(100,100,100);
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: orange;
+	color: black;
+ }
+QPushButton::checked {
+    background: green;
+	color: white;
+ }
+QPushButton::disabled {
+    background:  rgb(85,85,85);
+	color:  rgb(125,125,125);
+ }</string>
+           </property>
+           <property name="text">
+            <string>Open Folder</string>
+           </property>
+           <property name="checkable">
+            <bool>false</bool>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="b_approve_3">
+           <property name="enabled">
+            <bool>false</bool>
+           </property>
+           <property name="minimumSize">
+            <size>
+             <width>80</width>
+             <height>30</height>
+            </size>
+           </property>
+           <property name="focusPolicy">
+            <enum>Qt::NoFocus</enum>
+           </property>
+           <property name="toolTip">
+            <string>Play current take in Rv</string>
+           </property>
+           <property name="statusTip">
+            <string>Play current take in Rv</string>
+           </property>
+           <property name="styleSheet">
+            <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: rgb(100,100,100);
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: orange;
+	color: black;
+ }
+QPushButton::checked {
+    background: green;
+	color: white;
+ }
+QPushButton::disabled {
+    background:  rgb(85,85,85);
+	color:  rgb(125,125,125);
+ }</string>
+           </property>
+           <property name="text">
+            <string>Play</string>
+           </property>
+           <property name="icon">
+            <iconset>
+             <normaloff>../../../../../qshot/icons/logos/rv.png</normaloff>../../../../../qshot/icons/logos/rv.png</iconset>
+           </property>
+           <property name="checkable">
+            <bool>true</bool>
            </property>
           </widget>
          </item>
@@ -1436,6 +1558,9 @@ QPushButton::disabled {
          </item>
          <item>
           <widget class="QPushButton" name="b_finish_shot">
+           <property name="enabled">
+            <bool>false</bool>
+           </property>
            <property name="minimumSize">
             <size>
              <width>80</width>
@@ -1539,110 +1664,6 @@ QPushButton::disabled {
           </widget>
          </item>
          <item>
-          <widget class="QPushButton" name="b_approve_2">
-           <property name="enabled">
-            <bool>false</bool>
-           </property>
-           <property name="minimumSize">
-            <size>
-             <width>80</width>
-             <height>30</height>
-            </size>
-           </property>
-           <property name="focusPolicy">
-            <enum>Qt::NoFocus</enum>
-           </property>
-           <property name="toolTip">
-            <string>Open the take folder</string>
-           </property>
-           <property name="statusTip">
-            <string>Open the take folder</string>
-           </property>
-           <property name="styleSheet">
-            <string notr="true">QPushButton {
-	padding: 7px;
-	font-weight: bold;
-    background: rgb(100,100,100);
-    color: #FFF;
-    border: solid 1px #20538D;
-    border-radius: 4px;
- }
-QPushButton::hover {
-    background: orange;
-	color: black;
- }
-QPushButton::checked {
-    background: green;
-	color: white;
- }
-QPushButton::disabled {
-    background:  rgb(85,85,85);
-	color:  rgb(125,125,125);
- }</string>
-           </property>
-           <property name="text">
-            <string>Open Folder</string>
-           </property>
-           <property name="checkable">
-            <bool>true</bool>
-           </property>
-          </widget>
-         </item>
-         <item>
-          <widget class="QPushButton" name="b_approve_3">
-           <property name="enabled">
-            <bool>false</bool>
-           </property>
-           <property name="minimumSize">
-            <size>
-             <width>80</width>
-             <height>30</height>
-            </size>
-           </property>
-           <property name="focusPolicy">
-            <enum>Qt::NoFocus</enum>
-           </property>
-           <property name="toolTip">
-            <string>Play current take in Rv</string>
-           </property>
-           <property name="statusTip">
-            <string>Play current take in Rv</string>
-           </property>
-           <property name="styleSheet">
-            <string notr="true">QPushButton {
-	padding: 7px;
-	font-weight: bold;
-    background: rgb(100,100,100);
-    color: #FFF;
-    border: solid 1px #20538D;
-    border-radius: 4px;
- }
-QPushButton::hover {
-    background: orange;
-	color: black;
- }
-QPushButton::checked {
-    background: green;
-	color: white;
- }
-QPushButton::disabled {
-    background:  rgb(85,85,85);
-	color:  rgb(125,125,125);
- }</string>
-           </property>
-           <property name="text">
-            <string>Play</string>
-           </property>
-           <property name="icon">
-            <iconset>
-             <normaloff>../../../../../qshot/icons/logos/rv.png</normaloff>../../../../../qshot/icons/logos/rv.png</iconset>
-           </property>
-           <property name="checkable">
-            <bool>true</bool>
-           </property>
-          </widget>
-         </item>
-         <item>
           <spacer name="verticalSpacer_6">
            <property name="orientation">
             <enum>Qt::Vertical</enum>
@@ -1659,8 +1680,6 @@ QPushButton::disabled {
        </item>
       </layout>
       <zorder>frame</zorder>
-      <zorder>groupBox</zorder>
-      <zorder>groupBox_2</zorder>
       <zorder>horizontalSpacer</zorder>
      </widget>
     </item>

@@ -298,12 +298,12 @@ class Ui_MainWindow(object):
 		self.formLayout.setWidget(2, QtGui.QFormLayout.FieldRole, self.f_takenum)
 
 		self.l_local_shoot = QtGui.QLabel(self.groupBox)
-		self.l_local_shoot.setEnabled(True)
+		self.l_local_shoot.setEnabled(False)
 		self.l_local_shoot.setObjectName(_fromUtf8("l_local_shoot"))
 		self.formLayout.setWidget(3, QtGui.QFormLayout.LabelRole, self.l_local_shoot)
 
 		self.cb_local_shoot = QtGui.QCheckBox(self.groupBox)
-		self.cb_local_shoot.setEnabled(True)
+		self.cb_local_shoot.setEnabled(False)
 		self.cb_local_shoot.setChecked(False)
 		self.cb_local_shoot.setObjectName(_fromUtf8("cb_local_shoot"))
 		self.formLayout.setWidget(3, QtGui.QFormLayout.FieldRole, self.cb_local_shoot)
@@ -480,14 +480,18 @@ class Ui_MainWindow(object):
 		self.b_dragon.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
-"    background: #4479BA;\n"
-"    color:  white;\n"
+"    background: rgb(100,100,100);\n"
+"    color: #FFF;\n"
 "    border: solid 1px #20538D;\n"
 "    border-radius: 4px;\n"
 " }\n"
 "QPushButton::hover {\n"
 "    background: orange;\n"
 "	color: black;\n"
+" }\n"
+"QPushButton::checked {\n"
+"    background: green;\n"
+"	color: white;\n"
 " }\n"
 "QPushButton::disabled {\n"
 "    background:  rgb(85,85,85);\n"
@@ -500,6 +504,12 @@ class Ui_MainWindow(object):
 		self.b_dragon.setObjectName(_fromUtf8("b_dragon"))
 		self.verticalLayout_10.addWidget(self.b_dragon)
 
+		self.combo_dragonframe_version = QtGui.QComboBox(self.widget)
+		self.combo_dragonframe_version.setObjectName(_fromUtf8("combo_dragonframe_version"))
+		self.combo_dragonframe_version.addItem(_fromUtf8(""))
+		self.combo_dragonframe_version.addItem(_fromUtf8(""))
+		self.verticalLayout_10.addWidget(self.combo_dragonframe_version)
+
 		self.cb_auto_launch = QtGui.QCheckBox(self.widget)
 		self.cb_auto_launch.setEnabled(True)
 		self.cb_auto_launch.setChecked(True)
@@ -510,6 +520,66 @@ class Ui_MainWindow(object):
 		self.cb_force_launch.setEnabled(True)
 		self.cb_force_launch.setObjectName(_fromUtf8("cb_force_launch"))
 		self.verticalLayout_10.addWidget(self.cb_force_launch)
+
+		self.b_open_dir = QtGui.QPushButton(self.widget)
+		self.b_open_dir.setEnabled(True)
+		self.b_open_dir.setMinimumSize(QtCore.QSize(80, 30))
+		self.b_open_dir.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.b_open_dir.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background: rgb(100,100,100);\n"
+"    color: #FFF;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: orange;\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::checked {\n"
+"    background: green;\n"
+"	color: white;\n"
+" }\n"
+"QPushButton::disabled {\n"
+"    background:  rgb(85,85,85);\n"
+"	color:  rgb(125,125,125);\n"
+" }"))
+		self.b_open_dir.setCheckable(False)
+		self.b_open_dir.setObjectName(_fromUtf8("b_open_dir"))
+		self.verticalLayout_10.addWidget(self.b_open_dir)
+
+		self.b_approve_3 = QtGui.QPushButton(self.widget)
+		self.b_approve_3.setEnabled(False)
+		self.b_approve_3.setMinimumSize(QtCore.QSize(80, 30))
+		self.b_approve_3.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.b_approve_3.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background: rgb(100,100,100);\n"
+"    color: #FFF;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: orange;\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::checked {\n"
+"    background: green;\n"
+"	color: white;\n"
+" }\n"
+"QPushButton::disabled {\n"
+"    background:  rgb(85,85,85);\n"
+"	color:  rgb(125,125,125);\n"
+" }"))
+
+		icon3 = QtGui.QIcon()
+		icon3.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../qshot/icons/logos/rv.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.b_approve_3.setIcon(icon3)
+		self.b_approve_3.setCheckable(True)
+		self.b_approve_3.setObjectName(_fromUtf8("b_approve_3"))
+		self.verticalLayout_10.addWidget(self.b_approve_3)
 
 		self.line_3 = QtGui.QFrame(self.widget)
 		self.line_3.setFrameShape(QtGui.QFrame.HLine)
@@ -604,6 +674,7 @@ class Ui_MainWindow(object):
 		self.verticalLayout_10.addWidget(self.b_approve)
 
 		self.b_finish_shot = QtGui.QPushButton(self.widget)
+		self.b_finish_shot.setEnabled(False)
 		self.b_finish_shot.setMinimumSize(QtCore.QSize(80, 30))
 		self.b_finish_shot.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.b_finish_shot.setStyleSheet(_fromUtf8("QPushButton {\n"
@@ -664,72 +735,10 @@ class Ui_MainWindow(object):
 		self.b_approve_4.setObjectName(_fromUtf8("b_approve_4"))
 		self.verticalLayout_10.addWidget(self.b_approve_4)
 
-		self.b_approve_2 = QtGui.QPushButton(self.widget)
-		self.b_approve_2.setEnabled(False)
-		self.b_approve_2.setMinimumSize(QtCore.QSize(80, 30))
-		self.b_approve_2.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.b_approve_2.setStyleSheet(_fromUtf8("QPushButton {\n"
-"	padding: 7px;\n"
-"	font-weight: bold;\n"
-"    background: rgb(100,100,100);\n"
-"    color: #FFF;\n"
-"    border: solid 1px #20538D;\n"
-"    border-radius: 4px;\n"
-" }\n"
-"QPushButton::hover {\n"
-"    background: orange;\n"
-"	color: black;\n"
-" }\n"
-"QPushButton::checked {\n"
-"    background: green;\n"
-"	color: white;\n"
-" }\n"
-"QPushButton::disabled {\n"
-"    background:  rgb(85,85,85);\n"
-"	color:  rgb(125,125,125);\n"
-" }"))
-		self.b_approve_2.setCheckable(True)
-		self.b_approve_2.setObjectName(_fromUtf8("b_approve_2"))
-		self.verticalLayout_10.addWidget(self.b_approve_2)
-
-		self.b_approve_3 = QtGui.QPushButton(self.widget)
-		self.b_approve_3.setEnabled(False)
-		self.b_approve_3.setMinimumSize(QtCore.QSize(80, 30))
-		self.b_approve_3.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.b_approve_3.setStyleSheet(_fromUtf8("QPushButton {\n"
-"	padding: 7px;\n"
-"	font-weight: bold;\n"
-"    background: rgb(100,100,100);\n"
-"    color: #FFF;\n"
-"    border: solid 1px #20538D;\n"
-"    border-radius: 4px;\n"
-" }\n"
-"QPushButton::hover {\n"
-"    background: orange;\n"
-"	color: black;\n"
-" }\n"
-"QPushButton::checked {\n"
-"    background: green;\n"
-"	color: white;\n"
-" }\n"
-"QPushButton::disabled {\n"
-"    background:  rgb(85,85,85);\n"
-"	color:  rgb(125,125,125);\n"
-" }"))
-
-		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../qshot/icons/logos/rv.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.b_approve_3.setIcon(icon3)
-		self.b_approve_3.setCheckable(True)
-		self.b_approve_3.setObjectName(_fromUtf8("b_approve_3"))
-		self.verticalLayout_10.addWidget(self.b_approve_3)
-
 		spacerItem5 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_10.addItem(spacerItem5)
 		self.horizontalLayout_2.addLayout(self.verticalLayout_10)
 		self.frame.raise_()
-		self.groupBox.raise_()
-		self.groupBox_2.raise_()
 		self.verticalLayout_7.addWidget(self.widget)
 
 		self.groupBox_3 = QtGui.QGroupBox(self.centralwidget)
@@ -985,12 +994,20 @@ class Ui_MainWindow(object):
 		self.b_dragon.setToolTip(_translate("MainWindow", "Launch take in DragonFrame", None))
 		self.b_dragon.setStatusTip(_translate("MainWindow", "Launch take in DragonFrame", None))
 		self.b_dragon.setText(_translate("MainWindow", "Launch", None))
+		self.combo_dragonframe_version.setItemText(0, _translate("MainWindow", "DragonFrame 3", None))
+		self.combo_dragonframe_version.setItemText(1, _translate("MainWindow", "DragonFrame 4", None))
 		self.cb_auto_launch.setToolTip(_translate("MainWindow", "Launch take in Dragonframe as soon as it has been created", None))
 		self.cb_auto_launch.setStatusTip(_translate("MainWindow", "Launch take in Dragonframe as soon as it has been created", None))
 		self.cb_auto_launch.setText(_translate("MainWindow", "Auto Launch", None))
 		self.cb_force_launch.setToolTip(_translate("MainWindow", "Crash Dragonframe in order to force launching the new take when it has been created", None))
 		self.cb_force_launch.setStatusTip(_translate("MainWindow", "Crash Dragonframe in order to force launching the new take when it has been created", None))
 		self.cb_force_launch.setText(_translate("MainWindow", "Force Launch", None))
+		self.b_open_dir.setToolTip(_translate("MainWindow", "Open the take folder", None))
+		self.b_open_dir.setStatusTip(_translate("MainWindow", "Open the take folder", None))
+		self.b_open_dir.setText(_translate("MainWindow", "Open Folder", None))
+		self.b_approve_3.setToolTip(_translate("MainWindow", "Play current take in Rv", None))
+		self.b_approve_3.setStatusTip(_translate("MainWindow", "Play current take in Rv", None))
+		self.b_approve_3.setText(_translate("MainWindow", "Play", None))
 		self.b_reject.setToolTip(_translate("MainWindow", "Set the current take to Rejected", None))
 		self.b_reject.setStatusTip(_translate("MainWindow", "Set the current take to Rejected", None))
 		self.b_reject.setText(_translate("MainWindow", "Reject", None))
@@ -1006,12 +1023,6 @@ class Ui_MainWindow(object):
 		self.b_approve_4.setToolTip(_translate("MainWindow", "Refresh take info in Qshot (count frames, update thumbnail, etc)", None))
 		self.b_approve_4.setStatusTip(_translate("MainWindow", "Refresh take info in Qshot (count frames, update thumbnail, etc)", None))
 		self.b_approve_4.setText(_translate("MainWindow", "Refresh Qshot", None))
-		self.b_approve_2.setToolTip(_translate("MainWindow", "Open the take folder", None))
-		self.b_approve_2.setStatusTip(_translate("MainWindow", "Open the take folder", None))
-		self.b_approve_2.setText(_translate("MainWindow", "Open Folder", None))
-		self.b_approve_3.setToolTip(_translate("MainWindow", "Play current take in Rv", None))
-		self.b_approve_3.setStatusTip(_translate("MainWindow", "Play current take in Rv", None))
-		self.b_approve_3.setText(_translate("MainWindow", "Play", None))
 		self.groupBox_3.setTitle(_translate("MainWindow", "Shoot Notes ", None))
 		self.f_comment.setStatusTip(_translate("MainWindow", "Write something nice", None))
 		self.f_comment.setHtml(_translate("MainWindow", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"

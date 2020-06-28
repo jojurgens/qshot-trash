@@ -133,7 +133,12 @@ def scan_takedir(takedata,
 
 		# Check for raw frames if no jpg files found
 		if not files_fullres:
-			files_fullres = exposure_dir.listdir('*.'+dconfig.RAW_EXT)
+			files_fullres = exposure_dir.listdir('*.cr3')
+			if not files_fullres:
+				files_fullres = exposure_dir.listdir('*.cr2')
+				if not files_fullres:
+					files_fullres = exposure_dir.listdir('*.nef')
+
 		print ('    scan_takedir: check folder - %s sec; %i jpg frames'
 	           % (round(time.time()-tm, 3), len(files_fullres)))
 	else:
