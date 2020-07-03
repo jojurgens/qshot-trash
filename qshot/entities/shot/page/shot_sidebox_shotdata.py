@@ -71,10 +71,6 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 			if prj['code']=='kardemommeby':
 				filterRowConfigs[1]['label'] = 'Char'
 		else:
-			#filterRowConfigs = [
-			#	{'code': 'sm_puppet',      'label': 'Char',        'operator': ['contains','not_contains'],     'values': self.dconfig.PUPPETS2},
-			#	{'code': 'sm_prop_anim',   'label': 'Prop',        'operator': ['contains','not_contains'],     'values': self.dconfig.PROPS2},
-			#	{'code': 'location',       'label': 'Set',         'operator': ['contains','not_contains'],     'values': self.dconfig.SETS2}]
 			filterRowConfigs = []
 			assets = api.cache.AssetCache2.get(prj['id'])
 			assets_by_type = {}
@@ -231,8 +227,8 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 														  project_id=self._project_id,
 														  previous_result=None,
 															  caller=caller)
-			if other_filters:
-				entries.extend(other_filters)
+		if other_filters:
+			entries.extend(other_filters)
 
 		# filter refactor $2017-07-11-multiChoiceCombo
 		if hasattr(self, 'textSearch'):
@@ -267,13 +263,14 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		else:
 			filters = {}
 
-		##if filters and caller not in ('hasFilters','save_settings>setToolTip'):
-		##	print 'Box_SmShotData.filters:'
-		##	import pprint
-		##	pprint.pprint(filters)
+		if filters and caller not in ('hasFilters','save_settings>setToolTip'):
+			print('Box_SmShotData.filters:')
+			import pprint
+			pprint.pprint(filters)
 		return filters
 
 	def _getClearableComboFilters(self, caller=''):
+		# Removed a lot of rdundant code; last seen in 931da36ed15d69fad13457882163d2f0ddff2656
 		_dont_log = caller in ('hasFilters','save_settings>setToolTip')
 		if not _dont_log: LOG.nag('')
 
@@ -300,46 +297,35 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 			return entries
 
 		entries = getClearableComboFilters(self)
-		entries_cleaned	= []
-		entries_cleaned2 = []
+
+		asset_filters = []
 		other_filters = []
 
 		if entries:
-			assets_contains = []
-			assets_not_contains = []
 			for i, entry in enumerate(entries):
 				code, operator, values = entry
 				if code=='same_as':
 					if values:
 						values = [x['id'] for x in values] if len(values)>1 else values[0]['id']
 						other_filters.append(['shotgroup_id', operator, values])
+				elif values:
+					if (code in ('sm_puppet', 'sm_prop_anim', 'location') or code.startswith('assets:')):
 						# Fixed Hugo's request (no idea what it was, 2017-07-11)
-						if entry[1] in ('is', 'contains'):
-							assets_contains.extend(entry[2])
-							entries_cleaned2.append(['assets', 'contains', entry[2]])
+						if operator in ('is', 'contains'):
+							##assets_contains.extend(values)
+							asset_filters.append(['assets', 'contains', values])
 						else:
-							assets_not_contains.extend(entry[2])
-							entries_cleaned2.append(['assets', 'not_contains', entry[2]])
+							##assets_not_contains.extend(values)
+							asset_filters.append(['assets', 'not_contains', values])
 					else:
 						other_filters.append(entry)
 
-			if assets_contains:
-				assets_contains2 = dict((x['id'], x) for x in assets_contains)
-				if len(assets_contains2) != len(assets_contains):
-					qshot.RAISE_HELL('yes, we do need this')
-				entries_cleaned.append(['assets', 'contains', assets_contains])
-			if assets_not_contains:
-				assets_not_contains2 = dict((x['id'], x) for x in assets_not_contains)
-				if len(assets_not_contains) != len(assets_not_contains2):
-					qshot.RAISE_HELL('yes, we do need this')
-				entries_cleaned.append(['assets', 'not_contains', assets_not_contains2.values()])
-
 		if not _dont_log:
-			if entries_cleaned2:
-				LOG.nag('ShotData asset filters: %s' % entries_cleaned2)
+			if asset_filters:
+				LOG.nag('ShotData asset filters: %s' % asset_filters)
 			if other_filters:
 				LOG.nag('ShotData other filters: %s' % other_filters)
-		return entries_cleaned2, other_filters
+		return asset_filters, other_filters
 
 	def appPrefs_boxApplyState(self, *args, **kwargs): # self._appPrefsPassToBox, self.objectName()
 		if qshot.debug.PRINTING.Box_ShotData_applyPrefs and self._appPrefsPassToBox:
@@ -353,7 +339,6 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 
 	def _getClearableComboFilters_tags(self, widget):
 		LOG.nag('')
-
 
 		values = {}
 		if hasattr(widget, 'operator'):
