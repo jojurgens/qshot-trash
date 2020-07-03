@@ -281,6 +281,12 @@ def get_stuff(projectname, column):
 	result.sort(key=lambda v: v.lower())
 	return [x for x in result if x]
 
+def get_same_as(projectname):
+	query = "SELECT id, name FROM shotgroup WHERE projectname='%s' ORDER BY name" % projectname
+	result = api.execute_query(query)
+	return [x for x in result if x]
+
+
 LUT = ['Interior', 'Exterior', 'Night']
 MOCO = '''
 crane

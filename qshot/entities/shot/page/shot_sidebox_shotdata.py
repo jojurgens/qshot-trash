@@ -66,7 +66,10 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 				#{'code':'sm_puppet_count', 'label':'Pup. Count'   , 'operator': ['is','is_not'],                 'values': map(str, range(0,15)) },
 				#{'code':'sm_passes'     , 'label':'Layers'       , 'operator': ['contains','not_contains'],     'values': self.dconfig.LAYERS },
 				{'code':'time_of_day'    , 'label':'Time of Day'  , 'operator': ['is','is_not'],                 'values': self.dconfig.TIME_OF_DAY },
+				{'code':'same_as'        , 'label':'Same As'      , 'operator': ['is','is_not'],                 'values': self.dconfig.SAME_AS},
 			]
+			if prj['code']=='kardemommeby':
+				filterRowConfigs[1]['label'] = 'Char'
 		else:
 			#filterRowConfigs = [
 			#	{'code': 'sm_puppet',      'label': 'Char',        'operator': ['contains','not_contains'],     'values': self.dconfig.PUPPETS2},
@@ -305,8 +308,11 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 			assets_contains = []
 			assets_not_contains = []
 			for i, entry in enumerate(entries):
-				if entry[2]:
-					if (entry[0] in ('sm_puppet', 'sm_prop_anim', 'location') or entry[0].startswith('assets:')):
+				code, operator, values = entry
+				if code=='same_as':
+					if values:
+						values = [x['id'] for x in values] if len(values)>1 else values[0]['id']
+						other_filters.append(['shotgroup_id', operator, values])
 						# Fixed Hugo's request (no idea what it was, 2017-07-11)
 						if entry[1] in ('is', 'contains'):
 							assets_contains.extend(entry[2])

@@ -15,6 +15,7 @@ MATTEPAINT  = get_mattepaints('solan3')
 LAYERS      = get_layers('solan3')
 LOCATIONS   = get_locations('solan3')
 SHOOT_MACHINES= get_shoot_machines('solan3')
+SAME_AS     = get_same_as('solan3')
 
 
 from qshot.config import SOLAN3_PUPPET_COUNT
