@@ -14,22 +14,12 @@ from qshot.projectpaths import assetpath2
 
 import bloody_mess as mess
 import create_files
-import launch_files
 
-def taskMenu_assetCommands(parent):
+def taskMenu_assetCommands(parent): create_asset_step_files
 	"""
 	Asset related commands shown in top of Task summary menu.
 	Called by Asset contextmenu when right clicking tasks, and by Task context menu.
 	"""
-	def launch_file(parent, entity, step):
-		mayafile = mess.get_asset_paths(entities[0], step,
-		                           default_devfile=True).values()[0][2]
-		if not mayafile.exists():
-			create_asset_step_files(parent, parent.selected)
-		if mayafile.exists():
-			launch_files.launch_mayafile(entity['project'],
-			                             mayafile, execute=True)
-
 	entities = parent.selectedEntities()
 	if entities[0]['entity_type']=='Task':
 		task = entities[0]
