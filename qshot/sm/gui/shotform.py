@@ -994,6 +994,7 @@ class Form(_FormBase):
 
 		if hasattr(self.gui, 'f_title'):
 			self.gui.f_title.setFocus()
+		self.gui.button_loadShotGroup.hide()
 		self.clear()
 
 		def override_wheelEvent(event):

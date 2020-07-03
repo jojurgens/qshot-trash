@@ -257,6 +257,8 @@ def execute_query(statement,
 		timing['fetchall'] = time.time() - tm
 
 		if inject:
+			if isinstance(inject, (list, tuple)):
+				inject = dict(*zip(inject))
 			for k,v in inject.items():
 				for res in result:
 					res[k] = v

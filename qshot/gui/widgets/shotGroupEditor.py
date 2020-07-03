@@ -231,7 +231,6 @@ class Dialog(QtGui.QDialog, ui.Ui_Dialog):
 
 		self._add_grid()
 		self.layout().insertWidget(3, self.grid.gridView)
-		self.gui.button_loadShotGroup.hide()
 
 		#self.f_search.autoClose = False
 		#self.f_select_shot.autoClose = False

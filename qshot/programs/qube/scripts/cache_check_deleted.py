@@ -63,7 +63,7 @@ def check_deleted(dry_run=DRY_RUN):
 					           num = i+1,
 					           count = len(jobs),
 					           name = job['name'],
-					           old_status = old_status))
+					           old_status = job['status']))
 				if not dry_run:
 					sqh._sq_exe(statement)
 
