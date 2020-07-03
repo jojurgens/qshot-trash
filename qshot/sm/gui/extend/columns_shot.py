@@ -5,38 +5,40 @@ import qshot.gui.columns.misc_columns as misc_columns
 
 if 1:
 	def addSmColumns(self):
+		"""Add columns that are only used on stop motion projects"""
 		projectname, gridConfig = self.project['code'], self.gridConfig
 		SOLAN2  = projectname == 'solan2'
 		SM = True
 		S12H = projectname in ('solan','solan2','hakkebakke')
 		OLD_SM = projectname in ('solan','solan2','solan3','hakkebakke')
 
-		"""Add columns that are only used on stop motion projects"""
-		for char in CONFIG.SOLAN3_PUPPET_COUNT:
-			self._columns_config.append([char, char, 'bool', False,
-			                             {'columnGroup': 'Puppets',
-			                              'cellDelegateClass': misc_columns.AssetCheckBoxDelegate,
-			                              'width': 30}])
-		for code in ('sm_puppet_count',
+		if projectname=='solan3':
+			for char in CONFIG.SOLAN3_PUPPET_COUNT:
+				self._columns_config.append([char, char, 'bool', False,
+											 {'columnGroup': 'Puppets',
+											  'cellDelegateClass': misc_columns.AssetCheckBoxDelegate,
+											  'width': 30}])
+		for code in (#'sm_puppet_count',
 		             'sm_set',
 		             'sm_rig',
 		             'sm_camera',
 		             'sm_moco',
-		             'sm_custom_light',
+		             #'sm_custom_light',
 		             'sm_passes',
 		             'sm_mattepaint',
 		             'sm_vfx',
-		             'vfx_chromakey',
-		             'vfx_mattepainting',
-		             'vfx_backdrop',
-		             'vfx_setextension',
-		             'vfx_rigremoval',
-		             'vfx_tracking',
-		             'vfx_cg',
-		             'vfx_roto',
-		             'vfx_prep',
-		             'vfx_deflicker',
-		             'vfx_comp'):
+		             #'vfx_chromakey',
+		             #'vfx_mattepainting',
+		             #'vfx_backdrop',
+		             #'vfx_setextension',
+		             #'vfx_rigremoval',
+		             #'vfx_tracking',
+		             #'vfx_cg',
+		             #'vfx_roto',
+		             #'vfx_prep',
+		             #'vfx_deflicker',
+		             #'vfx_comp'
+					 ):
 			name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
 			name = {
 			    'sm_set': 'Set Comments',
@@ -64,15 +66,15 @@ if 1:
 		dlg_2 = 'Dialogue English' if OLD_SM else 'Dialogue Data'
 		schedule_cols = [
 		    ('dialogue',         dlg_1,                 'str',      True,       {'hidden': not SM,
-		                                                                         'private': not SM,
+		                                                                         'private': not OLD_SM,
 		                                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
 		                                                                         'wordwrap': True}),
 		    ('dialogue_english', dlg_2,                 'str',      True,       {'hidden': not SM,
-		                                                         				 'private': not SM,
+		                                                         				 'private': not OLD_SM,
 		                                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
 		                                                                         'wordwrap': True}),
 		    ('has_dialogue',    'Has Dialogue',         'bool',     True,   {'hidden': True,
-		                                                                     'private': not SM,
+		                                                                     'private': not OLD_SM,
 		                                                                     'columnGroup': 'Editorial'}),
 
 		    ##('sec_per_day',      'Sec/Day', 'float',    True,   {'hidden': True,
@@ -90,18 +92,18 @@ if 1:
 ##		                                                         'hidden': True,
 ##		                                                         'columnGroup': 'Schedule Estimate'}),
 
-		    ('sched_unit',      'Unit',                 'int',      True,       {'hidden': not S12H,
-		                                                                         'private': not S12H,
-		                                                                         'columnGroup': 'Schedule'}),
-		    ('sched_date',      'Sceduled Start',       'date',     True,       {'wordwrap': False,
-		                                                                         'hidden': not S12H,
-		                                                                         'private': not S12H,
-		                                                                         'columnGroup': 'Schedule',
-		                                                                         'width':80}),
-		    ('shoot_week',      'Week Shoot',           'int',      True,       {'hidden': True,
-		                                                                         'private': not SM,
-		                                                                         'hideZero': True,
-		                                                                         'columnGroup': 'Shooting'}),
+##		    ('sched_unit',      'Unit',                 'int',      True,       {'hidden': not S12H,
+##		                                                                         'private': not S12H,
+##		                                                                         'columnGroup': 'Schedule'}),
+##		    ('sched_date',      'Sceduled Start',       'date',     True,       {'wordwrap': False,
+##		                                                                         'hidden': not S12H,
+##		                                                                         'private': not S12H,
+##		                                                                         'columnGroup': 'Schedule',
+##		                                                                         'width':80}),
+##		    ('shoot_week',      'Week Shoot',           'int',      True,       {'hidden': True,
+##		                                                                         'private': not SM,
+##		                                                                         'hideZero': True,
+##		                                                                         'columnGroup': 'Shooting'}),
 ##		    ('comp_week',       'Week Comp',     'int',      True, {'hidden': True,
 ##		                                                            'private': not SM,
 ##		                                                            'tooltip': ('The week that the comp was finished. This must be set manually'),
@@ -115,16 +117,16 @@ if 1:
 ##		                                                    'hidden': True, 'private': not SM,
 ##		                                                    'columnGroup': 'Schedule',
 ##		                                                    'width':80}),
-		    ('shoot_finished',  '',                     'date',     True,       {'wordwrap': True,
-		                                                                         'hidden': True, 'private': not SM,
-		                                                                         'columnGroup': 'Shooting',
-		                                                                         'width':80}),
-		    ('sched_anim',      'Animator',             'str',      True,       {'hidden': True,
-		                                                                         'private': not SM,
-		                                                                         'columnGroup': 'Shooting'}),
-			('sched_dop',       'D.O.P.',               'str',      True,       {'hidden': not SM,
-		                                                                         'private': not SM,
-		                                                                         'columnGroup': 'Shooting'}),
+##		    ('shoot_finished',  '',                     'date',     True,       {'wordwrap': True,
+##		                                                                         'hidden': True, 'private': not SM,
+##		                                                                         'columnGroup': 'Shooting',
+##		                                                                         'width':80}),
+##		    ('sched_anim',      'Animator',             'str',      True,       {'hidden': True,
+##		                                                                         'private': not SM,
+##		                                                                         'columnGroup': 'Shooting'}),
+##			('sched_dop',       'D.O.P.',               'str',      True,       {'hidden': not SM,
+##		                                                                         'private': not SM,
+##		                                                                         'columnGroup': 'Shooting'}),
 
 ##			('shotgroup_id',              'Group Id',        'str',       False,   {'columnGroup': 'Schedule',
 ##		                                                                            'hidden': True,'private': not SM}),
