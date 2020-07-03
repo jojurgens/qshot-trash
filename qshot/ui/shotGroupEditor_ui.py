@@ -1,17 +1,26 @@
 
+from qshot import PACKAGE_ROOT
 from qshot.qt import QtCore, QtGui
 def tr(x, text, *xxx):
 	return text
+
 _translate = tr
+
 utf8 = unicode
+
 utf = unicode
+
 _fromUtf8 = unicode
 
 class Ui_Dialog(object):
+
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
 	def setupUi(self, Dialog):
 		Dialog.setObjectName(_fromUtf8("Dialog"))
+		Dialog.resize(323, 479)
 
-		Dialog.resize(323, 526)
 		self.verticalLayout = QtGui.QVBoxLayout(Dialog)
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
@@ -22,9 +31,10 @@ class Ui_Dialog(object):
 		self.label_2.setMinimumSize(QtCore.QSize(0, 0))
 		self.label_2.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.label_2.setObjectName(_fromUtf8("label_2"))
-
 		self.horizontalLayout.addWidget(self.label_2)
+
 		self.combo_group = QtGui.QComboBox(Dialog)
+
 		sizePolicy = QtGui.QSizePolicy(QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Fixed)
 		sizePolicy.setHorizontalStretch(0)
 		sizePolicy.setVerticalStretch(0)
@@ -32,56 +42,43 @@ class Ui_Dialog(object):
 		self.combo_group.setSizePolicy(sizePolicy)
 		self.combo_group.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.combo_group.setObjectName(_fromUtf8("combo_group"))
-
 		self.horizontalLayout.addWidget(self.combo_group)
+
 		self.button_create = QtGui.QPushButton(Dialog)
 		self.button_create.setMaximumSize(QtCore.QSize(45, 16777215))
 		self.button_create.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_create.setObjectName(_fromUtf8("button_create"))
-
 		self.horizontalLayout.addWidget(self.button_create)
 		self.verticalLayout.addLayout(self.horizontalLayout)
+
 		self.horizontalLayout_6 = QtGui.QHBoxLayout()
 		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
 
 		self.button_find_group = QtGui.QPushButton(Dialog)
 		self.button_find_group.setObjectName(_fromUtf8("button_find_group"))
-
 		self.horizontalLayout_6.addWidget(self.button_find_group)
-		self.button_add_current_shot = QtGui.QPushButton(Dialog)
-		self.button_add_current_shot.setObjectName(_fromUtf8("button_add_current_shot"))
 
+		self.button_remove_shot = QtGui.QPushButton(Dialog)
+		self.button_remove_shot.setObjectName(_fromUtf8("button_remove_shot"))
+		self.horizontalLayout_6.addWidget(self.button_remove_shot)
+
+		self.button_add_current_shot = QtGui.QPushButton(Dialog)
+		self.button_add_current_shot.setWhatsThis(_fromUtf8(""))
+		self.button_add_current_shot.setObjectName(_fromUtf8("button_add_current_shot"))
 		self.horizontalLayout_6.addWidget(self.button_add_current_shot)
 		self.verticalLayout.addLayout(self.horizontalLayout_6)
-		self.verticalLayout_2 = QtGui.QVBoxLayout()
-		self.verticalLayout_2.setObjectName(_fromUtf8("verticalLayout_2"))
 
-		self.horizontalLayout_5 = QtGui.QHBoxLayout()
-		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
-
-		self.label_3 = QtGui.QLabel(Dialog)
-		self.label_3.setMinimumSize(QtCore.QSize(0, 0))
-		self.label_3.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.label_3.setObjectName(_fromUtf8("label_3"))
-
-		self.horizontalLayout_5.addWidget(self.label_3)
-		self.f_search_placeholder = ShotBar(Dialog)
-		self.f_search_placeholder.setPlaceholderText(_fromUtf8(""))
-		self.f_search_placeholder.setObjectName(_fromUtf8("f_search_placeholder"))
-
-		self.horizontalLayout_5.addWidget(self.f_search_placeholder)
-		self.verticalLayout_2.addLayout(self.horizontalLayout_5)
-		self.verticalLayout.addLayout(self.verticalLayout_2)
 		self.horizontalLayout_4 = QtGui.QHBoxLayout()
 		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
 
 		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_4.addItem(spacerItem)
+
 		self.label = QtGui.QLabel(Dialog)
 		self.label.setEnabled(False)
 		self.label.setObjectName(_fromUtf8("label"))
-
 		self.horizontalLayout_4.addWidget(self.label)
+
 		self.spinBox = QtGui.QSpinBox(Dialog)
 		self.spinBox.setEnabled(False)
 		self.spinBox.setMinimumSize(QtCore.QSize(30, 0))
@@ -91,12 +88,7 @@ class Ui_Dialog(object):
 		self.spinBox.setMaximum(9999)
 		self.spinBox.setProperty("value", -1)
 		self.spinBox.setObjectName(_fromUtf8("spinBox"))
-
 		self.horizontalLayout_4.addWidget(self.spinBox)
-		self.button_remove_shot = QtGui.QPushButton(Dialog)
-		self.button_remove_shot.setObjectName(_fromUtf8("button_remove_shot"))
-
-		self.horizontalLayout_4.addWidget(self.button_remove_shot)
 		self.verticalLayout.addLayout(self.horizontalLayout_4)
 
 		self.retranslateUi(Dialog)
@@ -106,24 +98,25 @@ class Ui_Dialog(object):
 		Dialog.setWindowTitle(_translate("Dialog", "Dialog", None))
 		self.label_2.setText(_translate("Dialog", "Group", None))
 		self.button_create.setText(_translate("Dialog", "New", None))
-		self.button_find_group.setToolTip(_translate("Dialog", "Load the group that contains the currently selected shot", None))
-		self.button_find_group.setStatusTip(_translate("Dialog", "Load the group that contains the currently selected shot", None))
+		self.button_find_group.setToolTip(_translate("Dialog", "Load group that current shot belongs to (if any)", None))
+		self.button_find_group.setStatusTip(_translate("Dialog", "Load group that current shot belongs to (if any)", None))
 		self.button_find_group.setText(_translate("Dialog", "Find Group", None))
-		self.button_add_current_shot.setStatusTip(_translate("Dialog", "Add the shots that are selected in the main shotlist to the current group", None))
+		self.button_remove_shot.setToolTip(_translate("Dialog", "Remove shot(s) selected in this panel from group", None))
+		self.button_remove_shot.setStatusTip(_translate("Dialog", "Remove shot(s) selected in this panel from group", None))
+		self.button_remove_shot.setText(_translate("Dialog", "Remove", None))
 		self.button_add_current_shot.setToolTip(_translate("Dialog", "Add the shots that are selected in the main shotlist to the current group", None))
-		self.button_add_current_shot.setText(_translate("Dialog", "Add Selected Shots ", None))
-		self.label_3.setText(_translate("Dialog", "Add Shot", None))
-		self.f_search_placeholder.setToolTip(_translate("Dialog", "Enter a shot name to search for collections", None))
-		self.f_search_placeholder.setStatusTip(_translate("Dialog", "Enter a shot name to search for collections", None))
+		self.button_add_current_shot.setStatusTip(_translate("Dialog", "Add the shots that are selected in the main shotlist to the current group", None))
+		self.button_add_current_shot.setText(_translate("Dialog", "Add", None))
 		self.label.setText(_translate("Dialog", "Group Id:", None))
-		self.button_remove_shot.setText(_translate("Dialog", " Remove Selected ", None))
 
-from qshot.qt.omnibar.entitybar import ShotBar
 
 if __name__ == "__main__":
 	import sys
+
 	app = QtGui.QApplication(sys.argv)
+
 	Dialog = QtGui.QDialog()
+
 	ui = Ui_Dialog()
 	ui.setupUi(Dialog)
 	Dialog.show()

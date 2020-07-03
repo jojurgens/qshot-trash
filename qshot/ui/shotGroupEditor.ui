@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>323</width>
-    <height>526</height>
+    <height>479</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -68,10 +68,10 @@
      <item>
       <widget class="QPushButton" name="button_find_group">
        <property name="toolTip">
-        <string>Load the group that contains the shots selected in the main shotlist</string>
+        <string>Load group that current shot belongs to (if any)</string>
        </property>
        <property name="statusTip">
-        <string>Load the group that contains the shots selected in the main shotlist</string>
+        <string>Load group that current shot belongs to (if any)</string>
        </property>
        <property name="text">
         <string>Find Group</string>
@@ -79,54 +79,33 @@
       </widget>
      </item>
      <item>
+      <widget class="QPushButton" name="button_remove_shot">
+       <property name="toolTip">
+        <string>Remove shot(s) selected in this panel from group</string>
+       </property>
+       <property name="statusTip">
+        <string>Remove shot(s) selected in this panel from group</string>
+       </property>
+       <property name="text">
+        <string>Remove</string>
+       </property>
+      </widget>
+     </item>
+     <item>
       <widget class="QPushButton" name="button_add_current_shot">
+       <property name="toolTip">
+        <string>Add the shots that are selected in the main shotlist to the current group</string>
+       </property>
        <property name="statusTip">
         <string>Add the shots that are selected in the main shotlist to the current group</string>
        </property>
        <property name="whatsThis">
-        <string>Add the shots that are selected in the main shotlist to the current group</string>
+        <string/>
        </property>
        <property name="text">
-        <string>Add Current Shot </string>
+        <string>Add</string>
        </property>
       </widget>
-     </item>
-    </layout>
-   </item>
-   <item>
-    <layout class="QVBoxLayout" name="verticalLayout_2">
-     <item>
-      <layout class="QHBoxLayout" name="horizontalLayout_5">
-       <item>
-        <widget class="QLabel" name="label_3">
-         <property name="minimumSize">
-          <size>
-           <width>0</width>
-           <height>0</height>
-          </size>
-         </property>
-         <property name="text">
-          <string>Add Shot</string>
-         </property>
-         <property name="alignment">
-          <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-         </property>
-        </widget>
-       </item>
-       <item>
-        <widget class="ShotOmnibar" name="f_search_placeholder">
-         <property name="toolTip">
-          <string>Enter a shot name to search for collections</string>
-         </property>
-         <property name="statusTip">
-          <string>Enter a shot name to search for collections</string>
-         </property>
-         <property name="placeholderText">
-          <string/>
-         </property>
-        </widget>
-       </item>
-      </layout>
      </item>
     </layout>
    </item>
@@ -186,24 +165,10 @@
        </property>
       </widget>
      </item>
-     <item>
-      <widget class="QPushButton" name="button_remove_shot">
-       <property name="text">
-        <string> Remove Selected </string>
-       </property>
-      </widget>
-     </item>
     </layout>
    </item>
   </layout>
  </widget>
- <customwidgets>
-  <customwidget>
-   <class>ShotOmnibar</class>
-   <extends>QLineEdit</extends>
-   <header>qshot.qt.omnibar.omnibar_shots</header>
-  </customwidget>
- </customwidgets>
  <resources/>
  <connections/>
 </ui>

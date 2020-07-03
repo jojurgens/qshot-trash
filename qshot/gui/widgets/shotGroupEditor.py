@@ -46,15 +46,19 @@ class Controller(object):
 		"""Called through ``signal_createCollection``, which is emitted by
 		``Dialog.button_create.clicked``"""
 		self.log.info('')
+		# First see if there are any empty groups already. If so, reuse it
+		#from qshot.api import shotgroup
+		#group = shotgroup.find_empty_groups(self.project, one=True)
+
 
 		from qshot.sql.model import Shotgroup
 		coll = Shotgroup(code='[Empty Group]',
 		                 name = '[Empty Group]',
-		                 project_id = shot['project_id'],
-		                 projectname = shot['projectname'])
+		                 project_id = self.project['id'],
+		                 projectname = self.project['code'])
 		coll.add_to_session()
 		coll.commit()
-		self._fillCombo(coll.extract())
+		self._fillCombo(coll.id)
 
 	def addEntities(self, shots):
 		self.log.debug('')
@@ -69,9 +73,9 @@ class Controller(object):
 			            QtGui.QMessageBox.Ok)
 			return
 
-		self.widget.signal_collection_name_changed.emit(collection['name'])
-		self._fillCombo(collection)
-		self.loadGrid(collection['id']) # Load may happen twicei we get signalled from parent gui
+		#self.widget.signal_collection_name_changed.emit(collection['name'])
+		self._fillCombo(collection['id'])
+		self.loadGrid(collection['id']) # Load may happen twice if we get signalled from parent gui
 		self.widget.signal_entity_added.emit(collection, shot)
 
 	def showDialog(self):
@@ -79,8 +83,8 @@ class Controller(object):
 		self.log.debug('')
 		self.widget = Dialog(self.parent, self.app, self.project, self.daddy)
 
-		self.app.window = self.widget
-		self.app.gui.apply_dark_scheme()
+		#self.app.window = self.widget # FUCK no!
+		#self.app.gui.apply_dark_scheme()
 		self.widget.show()
 		# signal_createCollection - Emitted by Dialog.button_create; calls self.createCollection()
 		self.widget.signal_createCollection.connect(  lambda *x: self.createCollection(*x))
@@ -92,26 +96,26 @@ class Controller(object):
 		self.widget._signal_add_current_entity.connect(   lambda *x: self._addCurrentEntity(*x))
 		self.widget.signal_receivedDrop.connect(          lambda *x: self._receivedDrop(*x))
 
-		self._fillCombo(initialLoad=True)
+		self._fillCombo(None)
 		return self.widget
 
-	def _fillCombo(self, initialLoad=False):
+	def _fillCombo(self, selectGroup):
 		"""Fills the combo - called by createCollection(), _removeEntity(), addEntities()
 		findGroupWithEntity() - maybe use """
 		self.log.debug('')
+		if selectGroup:
+			assert isinstance(selectGroup, (int, long)), Typee
 
-		self.listsOfThings = _fetchListOfThings('ShotGroup', self.project['id']) # silly name for easy diffing of playlist/shotgroup editors
+		self.groups = _getGroups('ShotGroup', self.project['id']) # silly name for easy diffing of playlist/shotgroup editors
+		self.widget.fillCombo(self.groups)
+		if selectGroup:
+			self.selectGroup(selectGroup)
 
-		if self.listsOfThings:
-			self.widget.fillCombo(self.listsOfThings)
-			if initialLoad:
-				self.selectGroup(self.listsOfThings[0])
-
-	def selectGroup(self, group, blockSignals=False):
+	def selectGroup(self, groupId, blockSignals=False):
 		self.log.debug('')
 		index = 0
-		for i, c in enumerate(self.listsOfThings):
-			if c['id'] == group['id']:
+		for i, c in enumerate(self.groups):
+			if c['id'] == groupId:
 				index = i+1
 				break
 		self.widget.combo_group.setCurrentIndex(index)
@@ -120,19 +124,25 @@ class Controller(object):
 		self.log.debug(str(num))
 		if num==0:
 			self.currentGroup = None
-			self.signal_collection_selected.emit('')
+			#self.signal_collection_selected.emit('')
+			self.loadGrid(None)
 		else:
-			self.currentGroup = self.listsOfThings[num-1]
-
-		self.loadGrid(self.currentGroup['id'])
-		self.widget.spinBox.setValue(self.currentGroup['id'])
+			self.currentGroup = self.groups[num-1]
+			self.loadGrid(self.currentGroup['id'])
+			if self.currentGroup:
+				self.widget.spinBox.setValue(self.currentGroup['id'])
 
 	def loadGrid(self, playlist_id):
-		from qshot.sql.model import Shotgroup
-		coll = Shotgroup.find_one(Shotgroup.id==self.currentGroup['id'])
-		shots = [s.extract() for s in coll.shots]
-		shots = sorted(shots, key=lambda s: s['code']) # @3922 order_by doesnt work
-		self.widget.grid.load(shots)
+		self.log.debug(str(playlist_id))
+		if playlist_id is None:
+			self.widget.grid.clear()
+		else:
+			from qshot.sql.model import Shotgroup
+			coll = Shotgroup.find_one(Shotgroup.id==self.currentGroup['id'])
+			shots = [s.extract() for s in coll.shots]
+			shots = sorted(shots, key=lambda s: s['code']) # @3922 order_by doesnt work
+			self.widget.grid.load(shots)
+
 	def _receivedDrop(self, view, dataUnderCursor, dropData):
 		self.addEntities(dropData['droppedEntities'])
 
@@ -140,17 +150,16 @@ class Controller(object):
 		self.log.debug('')
 		v = self.daddy.formGrid.view3()
 		selected = v.getSelectedItems()
-		for sel in selected:
-			self.addEntities(sel.itemRowSourceData)
+		self.addEntities([sel.itemRowSourceData for sel in selected])
 
 	def _removeEntity(self, *x):
 		self.log.debug('')
 		shots = [s['sourcedata'] for s in self.widget.grid.viewManager.getSelected()]
-		collection = api_sgroup.remove_entities(self.currentGroup, shots)
+		group = api_sgroup.remove_entities(self.currentGroup, shots)
 		self.widget.signal_entity_removed.emit()
 
-		self.widget.signal_collection_name_changed.emit(collection.name)
-		self._fillCombo(collection)
+		#self.widget.signal_collection_name_changed.emit(group.name)
+		self._fillCombo(self.currentGroup['id'])
 
 	def findGroupWithEntity(self, shot):
 		self.log.debug(str(shot))
@@ -163,23 +172,23 @@ class Controller(object):
 			collection = None
 		if collection:
 			collection = collection.extract()
-			for i, col in enumerate(self.listsOfThings):
+			for i, col in enumerate(self.groups):
 				if col['id'] == collection['id']:
 					self.widget.combo_group.setCurrentIndex(i+1)
 					break
 			else:
 				# why refilling combo. Maybe if new collections have been created in the meantime?
 				# breakpoint 2015-09-10
-				self._fillCombo(collection)
+				self._fillCombo(collection['id'])
 		else:
 			QtGui.QMessageBox.information(self.widget, 'Error',
 			                              shot['code'] + ' is not linked to any collection',
 			                              QtGui.QMessageBox.Ok)
 
 
-def _fetchListOfThings(entity_type, project_id):
+def _getGroups(entity_type, project_id):
 	entity_type = entity_type.capitalize()
-	return api.execute_query(("SELECT id,code,name FROM %s "
+	return api.execute_query(("SELECT id,name FROM %s "
 	                          "WHERE project_id='%i' AND retired = 0 "
 	                          "ORDER BY name") % (entity_type, project_id),
 	                         scoped_session=True,
@@ -199,7 +208,7 @@ class Dialog(QtGui.QDialog, ui.Ui_Dialog):
 	signal_gui_show            = QtCore.Signal()
 	_signal_add_current_entity = QtCore.Signal()
 	signal_receivedDrop        = QtCore.Signal(object, object, dict)
-	signal_collection_name_changed = QtCore.Signal(str)
+	#signal_collection_name_changed = QtCore.Signal(str)
 
 	log = loggers.getLogger(__name__+'.Dialog')
 
@@ -222,6 +231,7 @@ class Dialog(QtGui.QDialog, ui.Ui_Dialog):
 
 		self._add_grid()
 		self.layout().insertWidget(3, self.grid.gridView)
+		self.gui.button_loadShotGroup.hide()
 
 		#self.f_search.autoClose = False
 		#self.f_select_shot.autoClose = False
@@ -232,13 +242,16 @@ class Dialog(QtGui.QDialog, ui.Ui_Dialog):
 ##		self.horizontalLayout_3.addWidget(self.f_search)
 
 		#self.label_3.hide()
-		self.f_search_placeholder.hide()
+##		self.f_search_placeholder.hide()
 ##		self.f_select_shot_placeholder.hide()
 
-		self.loader2 = entity_bar.ShotLoader(project=self.project['code'])
-		self.f_select_shot = entity_bar.ShotBar(self, self.loader2, autoClose=False)
-		#, showSearchButton=True)
-		self.horizontalLayout_5.addWidget(self.f_select_shot)
+		# OmniBar
+		##self.loader2 = entity_bar.ShotLoader(project=self.project['code'])
+		##self.f_select_shot = entity_bar.ShotBar(self, self.loader2, autoClose=False)
+		###, showSearchButton=True)
+		##self.horizontalLayout_5.addWidget(self.f_select_shot)
+		##self.f_select_shot.somethingSelected.connect(
+		##    self.signal_entity_selected)
 
 		self.combo_group.currentIndexChanged.connect(
 		    self.signal_collection_selected)
@@ -257,9 +270,6 @@ class Dialog(QtGui.QDialog, ui.Ui_Dialog):
 
 ##		self.f_search.somethingSelected.connect(
 ##		    self.signal_find_group_w_entity)
-
-		self.f_select_shot.somethingSelected.connect(
-		    self.signal_entity_selected)
 
 		#self.f_search.setFocus()
 		#self.grid.setFocus()
@@ -315,6 +325,7 @@ class Dialog(QtGui.QDialog, ui.Ui_Dialog):
 		self.grid.page_type = 'ShotGroup'
 		self.grid.views.gridView.receivedDropShit.connect(self.signal_receivedDrop)
 		self.grid.views.boxView.receivedDropShit.connect(self.signal_receivedDrop)
+
 	def fillCombo(self, listsOfThings):
 		combo = self.combo_group
 		combo.blockSignals(True)
@@ -354,4 +365,9 @@ def _demo():
 	qapp.exec_()
 
 if __name__=='__main__':
+	#from qshot.api import shotgroup
+	#for prj in ('hakkebakke','knerten4','solan2','solan2_animatic35','solan3','kardemommeby'):
+	#	groups = shotgroup.find_empty_groups(prj, one=False)
+	#	for gr in groups:
+	#		gr.session.delete(gr)
 	_demo()
