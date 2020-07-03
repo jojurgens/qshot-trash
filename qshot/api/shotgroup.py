@@ -5,12 +5,8 @@ from qshot.sql.helpers import print_query
 import qconfig.naming as qname
 from qconfig.naming import shotnum
 
-if qshot.debug.API_REORGANIZE:
-	from .. import _base as base
-	from .. import db
-else:
-	import _base as base
-	import db
+import _base as base
+import db
 
 def create(first, *others):
 	'''Add all ``others`` shot to the same collections as ``first``.
@@ -145,4 +141,18 @@ def remove_entities(group, shots, commit=True):
 		group.commit()
 	return group
 
-
+def find_empty_groups(project, one=True):
+	"""
+	Find one or multiple ShotGroups with no shots"""
+	project = base.resolve('Project', project)
+	shotgroups = m.Shotgroup.find(m.Shotgroup.project_id==project.id,
+	                              joined_load=['shots'])
+	groups = []
+	for gr in shotgroups:
+		shots = gr.shots
+		if not shots:
+			if one:
+				return gr
+			else:
+				groups.append(gr)
+	return groups
