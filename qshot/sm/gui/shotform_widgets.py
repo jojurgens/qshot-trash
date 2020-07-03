@@ -428,7 +428,7 @@ class ShotGroupHackParty(object): # ShotGroupController
 			form.gui.button_loadShotGroup.setIcon(qicons2.arrow.thin_right_8.getQIcon())
 			form.gui.button_loadShotGroup.CLEAR_SEARCH_hackhackhack = False
 
-			sidebar = form.DADDY.DADDY.sidebar
+			sidebar = form.daddy.mainPage.sidebar
 			sidebar.customSearch.checkBox.setVisible(False)
 			sidebar.custom_search.setText('')
 			sidebar.customSearch.checkBox.setChecked(False)
@@ -442,10 +442,10 @@ class ShotGroupHackParty(object): # ShotGroupController
 
 			#current_entity__shotgroup_id = form.DADDY.current_entity
 			#if current_entity__shotgroup_id:
-			current_entity__shotgroup_id = form.DADDY.current_entity.get('shotgroup_id')
+			current_entity__shotgroup_id = form.daddy.current_entity.get('shotgroup_id')
 
 			if current_entity__shotgroup_id:
-				sidebar = form.DADDY.DADDY.sidebar
+				sidebar = form.daddy.mainPage.sidebar
 				sidebar.customSearch.checkBox.setVisible(True)
 				sidebar.customSearch.lineEdit.setText('shotgroup_id:%s' % current_entity__shotgroup_id)
 				sidebar.customSearch.checkBox.setChecked(True)
@@ -465,7 +465,8 @@ class ShotGroupHackParty(object): # ShotGroupController
 
 		import qshot.gui.widgets.shotGroupEditor as editor
 
-		self.editor = editor.Controller(form.gui.widget, form.app18,
+		self.editor = editor.Controller(form.gui.scrollArea,
+										form.app18,
 		                                project = self.form.daddy.project,
 		                                daddy = form.daddy)
 		self.dialog = self.editor.showDialog()

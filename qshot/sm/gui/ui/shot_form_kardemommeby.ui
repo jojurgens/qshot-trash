@@ -22,14 +22,29 @@
      <property name="orientation">
       <enum>Qt::Horizontal</enum>
      </property>
-     <widget class="QWidget" name="">
+     <widget class="QWidget" name="layoutWidget">
       <layout class="QVBoxLayout" name="verticalLayout_12">
        <item>
         <widget class="QFrame" name="mainFrame_header">
+         <property name="maximumSize">
+          <size>
+           <width>16777215</width>
+           <height>50</height>
+          </size>
+         </property>
          <property name="frameShape">
-          <enum>QFrame::Box</enum>
+          <enum>QFrame::NoFrame</enum>
          </property>
          <layout class="QHBoxLayout" name="horizontalLayout_3">
+          <property name="leftMargin">
+           <number>0</number>
+          </property>
+          <property name="topMargin">
+           <number>0</number>
+          </property>
+          <property name="rightMargin">
+           <number>0</number>
+          </property>
           <item>
            <layout class="QHBoxLayout" name="horizontalLayout_22">
             <property name="spacing">
@@ -41,19 +56,10 @@
                <widget class="QWidget" name="titleHeader_widget" native="true">
                 <layout class="QHBoxLayout" name="horizontalLayout_2">
                  <property name="spacing">
-                  <number>7</number>
+                  <number>6</number>
                  </property>
-                 <property name="leftMargin">
+                 <property name="margin">
                   <number>0</number>
-                 </property>
-                 <property name="topMargin">
-                  <number>7</number>
-                 </property>
-                 <property name="rightMargin">
-                  <number>0</number>
-                 </property>
-                 <property name="bottomMargin">
-                  <number>10</number>
                  </property>
                  <item>
                   <widget class="QLabel" name="f_code">
@@ -290,487 +296,6 @@ QPushButton::menu-indicator {
                 </layout>
                </widget>
               </item>
-              <item>
-               <widget class="QWidget" name="titleWidget" native="true">
-                <property name="maximumSize">
-                 <size>
-                  <width>720</width>
-                  <height>33</height>
-                 </size>
-                </property>
-                <layout class="QHBoxLayout" name="horizontalLayout_5">
-                 <property name="margin">
-                  <number>0</number>
-                 </property>
-                 <item>
-                  <widget class="LineEdit" name="f_title">
-                   <property name="minimumSize">
-                    <size>
-                     <width>345</width>
-                     <height>0</height>
-                    </size>
-                   </property>
-                   <property name="palette">
-                    <palette>
-                     <active>
-                      <colorrole role="WindowText">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>230</red>
-                         <green>230</green>
-                         <blue>230</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="Button">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>67</red>
-                         <green>67</green>
-                         <blue>67</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="Light">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>100</red>
-                         <green>100</green>
-                         <blue>100</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="Midlight">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>83</red>
-                         <green>83</green>
-                         <blue>83</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="Dark">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>33</red>
-                         <green>33</green>
-                         <blue>33</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="Mid">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>44</red>
-                         <green>44</green>
-                         <blue>44</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="Text">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>230</red>
-                         <green>230</green>
-                         <blue>230</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="BrightText">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>255</red>
-                         <green>255</green>
-                         <blue>255</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="ButtonText">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>230</red>
-                         <green>230</green>
-                         <blue>230</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="Base">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>0</red>
-                         <green>0</green>
-                         <blue>0</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="Window">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>67</red>
-                         <green>67</green>
-                         <blue>67</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="Shadow">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>0</red>
-                         <green>0</green>
-                         <blue>0</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="AlternateBase">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>33</red>
-                         <green>33</green>
-                         <blue>33</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="ToolTipBase">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>255</red>
-                         <green>255</green>
-                         <blue>220</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="ToolTipText">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>0</red>
-                         <green>0</green>
-                         <blue>0</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                     </active>
-                     <inactive>
-                      <colorrole role="WindowText">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>230</red>
-                         <green>230</green>
-                         <blue>230</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="Button">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>67</red>
-                         <green>67</green>
-                         <blue>67</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="Light">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>100</red>
-                         <green>100</green>
-                         <blue>100</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="Midlight">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>83</red>
-                         <green>83</green>
-                         <blue>83</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="Dark">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>33</red>
-                         <green>33</green>
-                         <blue>33</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="Mid">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>44</red>
-                         <green>44</green>
-                         <blue>44</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="Text">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>230</red>
-                         <green>230</green>
-                         <blue>230</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="BrightText">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>255</red>
-                         <green>255</green>
-                         <blue>255</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="ButtonText">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>230</red>
-                         <green>230</green>
-                         <blue>230</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="Base">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>0</red>
-                         <green>0</green>
-                         <blue>0</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="Window">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>67</red>
-                         <green>67</green>
-                         <blue>67</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="Shadow">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>0</red>
-                         <green>0</green>
-                         <blue>0</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="AlternateBase">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>33</red>
-                         <green>33</green>
-                         <blue>33</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="ToolTipBase">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>255</red>
-                         <green>255</green>
-                         <blue>220</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="ToolTipText">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>0</red>
-                         <green>0</green>
-                         <blue>0</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                     </inactive>
-                     <disabled>
-                      <colorrole role="WindowText">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>230</red>
-                         <green>230</green>
-                         <blue>230</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="Button">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>67</red>
-                         <green>67</green>
-                         <blue>67</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="Light">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>100</red>
-                         <green>100</green>
-                         <blue>100</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="Midlight">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>83</red>
-                         <green>83</green>
-                         <blue>83</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="Dark">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>33</red>
-                         <green>33</green>
-                         <blue>33</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="Mid">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>44</red>
-                         <green>44</green>
-                         <blue>44</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="Text">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>230</red>
-                         <green>230</green>
-                         <blue>230</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="BrightText">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>255</red>
-                         <green>255</green>
-                         <blue>255</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="ButtonText">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>230</red>
-                         <green>230</green>
-                         <blue>230</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="Base">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>67</red>
-                         <green>67</green>
-                         <blue>67</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="Window">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>67</red>
-                         <green>67</green>
-                         <blue>67</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="Shadow">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>0</red>
-                         <green>0</green>
-                         <blue>0</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="AlternateBase">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>67</red>
-                         <green>67</green>
-                         <blue>67</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="ToolTipBase">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>255</red>
-                         <green>255</green>
-                         <blue>220</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                      <colorrole role="ToolTipText">
-                       <brush brushstyle="SolidPattern">
-                        <color alpha="255">
-                         <red>0</red>
-                         <green>0</green>
-                         <blue>0</blue>
-                        </color>
-                       </brush>
-                      </colorrole>
-                     </disabled>
-                    </palette>
-                   </property>
-                   <property name="statusTip">
-                    <string>Alt+I</string>
-                   </property>
-                   <property name="whatsThis">
-                    <string>Ql</string>
-                   </property>
-                   <property name="autoFillBackground">
-                    <bool>false</bool>
-                   </property>
-                   <property name="styleSheet">
-                    <string notr="true">font-size:12pt; color:rgb(230,230,230)</string>
-                   </property>
-                   <property name="frame">
-                    <bool>false</bool>
-                   </property>
-                   <property name="alignment">
-                    <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
-                   </property>
-                  </widget>
-                 </item>
-                 <item>
-                  <spacer name="horizontalSpacer_2">
-                   <property name="orientation">
-                    <enum>Qt::Horizontal</enum>
-                   </property>
-                   <property name="sizeHint" stdset="0">
-                    <size>
-                     <width>209</width>
-                     <height>20</height>
-                    </size>
-                   </property>
-                  </spacer>
-                 </item>
-                 <item>
-                  <widget class="QLabel" name="label_length">
-                   <property name="styleSheet">
-                    <string notr="true">font-size:11pt; color:rgb(230,230,230)</string>
-                   </property>
-                   <property name="text">
-                    <string/>
-                   </property>
-                  </widget>
-                 </item>
-                </layout>
-               </widget>
-              </item>
              </layout>
             </item>
             <item>
@@ -828,8 +353,8 @@ QPushButton::menu-indicator {
            <rect>
             <x>0</x>
             <y>0</y>
-            <width>651</width>
-            <height>762</height>
+            <width>641</width>
+            <height>815</height>
            </rect>
           </property>
           <layout class="QVBoxLayout" name="verticalLayout_4">
@@ -1230,9 +755,17 @@ p, li { white-space: pre-wrap; }
              </widget>
              <widget class="QTabWidget" name="tabWidget">
               <property name="currentIndex">
-               <number>2</number>
+               <number>0</number>
+              </property>
+              <property name="documentMode">
+               <bool>true</bool>
               </property>
               <widget class="QWidget" name="Assets">
+               <attribute name="icon">
+                <iconset>
+                 <normalon>../../../../../../qshot/icons/shotgun/entities/icon_Asset.png</normalon>
+                </iconset>
+               </attribute>
                <attribute name="title">
                 <string>Assets</string>
                </attribute>
@@ -1253,13 +786,13 @@ p, li { white-space: pre-wrap; }
                        <widget class="QLabel" name="focalLengthLabel_37">
                         <property name="font">
                          <font>
-                          <pointsize>9</pointsize>
+                          <pointsize>12</pointsize>
                           <weight>75</weight>
                           <bold>true</bold>
                          </font>
                         </property>
                         <property name="styleSheet">
-                         <string notr="true">font-size:9pt; font-weight:bold</string>
+                         <string notr="true">color: rgb(0, 170, 255); font-size: 12pt; font-weight: bold</string>
                         </property>
                         <property name="text">
                          <string>Char</string>
@@ -1424,13 +957,13 @@ p, li { white-space: pre-wrap; }
                        <widget class="QLabel" name="label_9">
                         <property name="font">
                          <font>
-                          <pointsize>9</pointsize>
+                          <pointsize>12</pointsize>
                           <weight>75</weight>
                           <bold>true</bold>
                          </font>
                         </property>
                         <property name="styleSheet">
-                         <string notr="true">font-size:9pt; font-weight:bold</string>
+                         <string notr="true">color: rgb(0, 170, 255); font-size: 12pt; font-weight: bold</string>
                         </property>
                         <property name="text">
                          <string>Props</string>
@@ -1573,13 +1106,13 @@ p, li { white-space: pre-wrap; }
                         </property>
                         <property name="font">
                          <font>
-                          <pointsize>9</pointsize>
+                          <pointsize>12</pointsize>
                           <weight>75</weight>
                           <bold>true</bold>
                          </font>
                         </property>
                         <property name="styleSheet">
-                         <string notr="true">font-size:9pt; font-weight:bold</string>
+                         <string notr="true">color: rgb(0, 170, 255); font-size: 12pt; font-weight: bold</string>
                         </property>
                         <property name="text">
                          <string>Set</string>
@@ -1713,7 +1246,7 @@ p, li { white-space: pre-wrap; }
                        <widget class="QLabel" name="label_10">
                         <property name="font">
                          <font>
-                          <pointsize>9</pointsize>
+                          <pointsize>12</pointsize>
                           <weight>75</weight>
                           <bold>true</bold>
                          </font>
@@ -1725,7 +1258,7 @@ p, li { white-space: pre-wrap; }
                          <string>Assign Vehicles, SetDress, Vfx etc to selected shot</string>
                         </property>
                         <property name="styleSheet">
-                         <string notr="true">font-size:9pt; font-weight:bold</string>
+                         <string notr="true">color: rgb(0, 170, 255); font-size: 12pt; font-weight: bold</string>
                         </property>
                         <property name="text">
                          <string>SetProps</string>
@@ -1851,7 +1384,7 @@ p, li { white-space: pre-wrap; }
                        <widget class="QLabel" name="label_11">
                         <property name="font">
                          <font>
-                          <pointsize>9</pointsize>
+                          <pointsize>12</pointsize>
                           <weight>75</weight>
                           <bold>true</bold>
                          </font>
@@ -1863,7 +1396,7 @@ p, li { white-space: pre-wrap; }
                          <string>Assign Vehicles, SetDress, Vfx etc to selected shot</string>
                         </property>
                         <property name="styleSheet">
-                         <string notr="true">font-size:9pt; font-weight:bold</string>
+                         <string notr="true">color: rgb(0, 170, 255); font-size: 12pt; font-weight: bold</string>
                         </property>
                         <property name="text">
                          <string>3d SetExtensions</string>
@@ -1999,13 +1532,13 @@ p, li { white-space: pre-wrap; }
                        <widget class="QLabel" name="focalLengthLabel_36">
                         <property name="font">
                          <font>
-                          <pointsize>9</pointsize>
+                          <pointsize>12</pointsize>
                           <weight>75</weight>
                           <bold>true</bold>
                          </font>
                         </property>
                         <property name="styleSheet">
-                         <string notr="true">font-size:9pt; font-weight:bold</string>
+                         <string notr="true">color: rgb(0, 170, 255); font-size: 12pt; font-weight: bold</string>
                         </property>
                         <property name="text">
                          <string>Vfx</string>
@@ -2134,13 +1667,13 @@ p, li { white-space: pre-wrap; }
                        <widget class="QLabel" name="focalLengthLabel_38">
                         <property name="font">
                          <font>
-                          <pointsize>9</pointsize>
+                          <pointsize>12</pointsize>
                           <weight>75</weight>
                           <bold>true</bold>
                          </font>
                         </property>
                         <property name="styleSheet">
-                         <string notr="true">font-size:9pt; font-weight:bold</string>
+                         <string notr="true">color: rgb(0, 170, 255); font-size: 12pt; font-weight: bold</string>
                         </property>
                         <property name="text">
                          <string>Vehicles</string>
@@ -2266,6 +1799,11 @@ p, li { white-space: pre-wrap; }
                </layout>
               </widget>
               <widget class="QWidget" name="Shoot">
+               <attribute name="icon">
+                <iconset>
+                 <normalon>../../../../../../qshot/icons/icons/film/camera_negative.png</normalon>
+                </iconset>
+               </attribute>
                <attribute name="title">
                 <string>Shoot</string>
                </attribute>
@@ -2333,6 +1871,35 @@ p, li { white-space: pre-wrap; }
                           </size>
                          </property>
                         </spacer>
+                       </item>
+                       <item>
+                        <widget class="QPushButton" name="button_loadShotGroup">
+                         <property name="maximumSize">
+                          <size>
+                           <width>20</width>
+                           <height>16777215</height>
+                          </size>
+                         </property>
+                         <property name="focusPolicy">
+                          <enum>Qt::NoFocus</enum>
+                         </property>
+                         <property name="toolTip">
+                          <string>Load all shots belonging to same Shot Group as current</string>
+                         </property>
+                         <property name="statusTip">
+                          <string>Load all shots belonging to same Shot Group as current</string>
+                         </property>
+                         <property name="text">
+                          <string>&gt;</string>
+                         </property>
+                         <property name="icon">
+                          <iconset>
+                           <normaloff>../../icons/icons/arrow/thin_right_8.png</normaloff>../../icons/icons/arrow/thin_right_8.png</iconset>
+                         </property>
+                         <property name="flat">
+                          <bool>true</bool>
+                         </property>
+                        </widget>
                        </item>
                        <item>
                         <widget class="QPushButton" name="button_cameraAttachment">
@@ -2448,7 +2015,7 @@ p, li { white-space: pre-wrap; }
                            <widget class="QPushButton" name="button_showShotGroup">
                             <property name="maximumSize">
                              <size>
-                              <width>20</width>
+                              <width>16777215</width>
                               <height>16777215</height>
                              </size>
                             </property>
@@ -2460,38 +2027,13 @@ p, li { white-space: pre-wrap; }
                             </property>
                             <property name="statusTip">
                              <string>Add shots to Shot Groups</string>
-                            </property>
-                            <property name="text">
-                             <string>+</string>
-                            </property>
-                            <property name="flat">
-                             <bool>true</bool>
-                            </property>
-                           </widget>
-                          </item>
-                          <item>
-                           <widget class="QPushButton" name="button_loadShotGroup">
-                            <property name="maximumSize">
-                             <size>
-                              <width>20</width>
-                              <height>16777215</height>
-                             </size>
-                            </property>
-                            <property name="focusPolicy">
-                             <enum>Qt::NoFocus</enum>
-                            </property>
-                            <property name="toolTip">
-                             <string>Load all shots belonging to same Shot Group as current</string>
-                            </property>
-                            <property name="statusTip">
-                             <string>Load all shots belonging to same Shot Group as current</string>
                             </property>
                             <property name="text">
                              <string/>
                             </property>
                             <property name="icon">
                              <iconset>
-                              <normaloff>../../icons/icons/arrow/thin_right_8.png</normaloff>../../icons/icons/arrow/thin_right_8.png</iconset>
+                              <normaloff>../../../../../../qshot/icons/icons/actions/edit_document.png</normaloff>../../../../../../qshot/icons/icons/actions/edit_document.png</iconset>
                             </property>
                             <property name="flat">
                              <bool>true</bool>
@@ -2760,19 +2302,6 @@ p, li { white-space: pre-wrap; }
                     </layout>
                    </widget>
                   </item>
-                  <item>
-                   <spacer name="verticalSpacer_6">
-                    <property name="orientation">
-                     <enum>Qt::Vertical</enum>
-                    </property>
-                    <property name="sizeHint" stdset="0">
-                     <size>
-                      <width>20</width>
-                      <height>40</height>
-                     </size>
-                    </property>
-                   </spacer>
-                  </item>
                  </layout>
                 </item>
                 <item>
@@ -2791,6 +2320,11 @@ p, li { white-space: pre-wrap; }
                </layout>
               </widget>
               <widget class="QWidget" name="Post">
+               <attribute name="icon">
+                <iconset>
+                 <normalon>../../../../../../qshot/icons/icons/tasks/comp_12.png</normalon>
+                </iconset>
+               </attribute>
                <attribute name="title">
                 <string>Post</string>
                </attribute>
@@ -2799,6 +2333,9 @@ p, li { white-space: pre-wrap; }
                  <layout class="QVBoxLayout" name="verticalLayout_30">
                   <item>
                    <widget class="QFrame" name="box_post">
+                    <property name="enabled">
+                     <bool>false</bool>
+                    </property>
                     <property name="styleSheet">
                      <string notr="true">background-color: rgb(70, 70, 70);</string>
                     </property>
@@ -3206,7 +2743,7 @@ p, li { white-space: pre-wrap; }
         <rect>
          <x>0</x>
          <y>0</y>
-         <width>436</width>
+         <width>647</width>
          <height>873</height>
         </rect>
        </property>
@@ -3403,7 +2940,7 @@ p, li { white-space: pre-wrap; }
                 <rect>
                  <x>0</x>
                  <y>0</y>
-                 <width>429</width>
+                 <width>640</width>
                  <height>261</height>
                 </rect>
                </property>
@@ -3730,6 +3267,487 @@ p, li { white-space: pre-wrap; }
               <item>
                <layout class="QHBoxLayout" name="horizontalLayout_11">
                 <item>
+                 <widget class="QWidget" name="titleWidget" native="true">
+                  <property name="maximumSize">
+                   <size>
+                    <width>720</width>
+                    <height>33</height>
+                   </size>
+                  </property>
+                  <layout class="QHBoxLayout" name="horizontalLayout_5">
+                   <property name="margin">
+                    <number>0</number>
+                   </property>
+                   <item>
+                    <widget class="LineEdit" name="f_title">
+                     <property name="minimumSize">
+                      <size>
+                       <width>345</width>
+                       <height>0</height>
+                      </size>
+                     </property>
+                     <property name="palette">
+                      <palette>
+                       <active>
+                        <colorrole role="WindowText">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>230</red>
+                           <green>230</green>
+                           <blue>230</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Button">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>67</red>
+                           <green>67</green>
+                           <blue>67</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Light">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>100</red>
+                           <green>100</green>
+                           <blue>100</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Midlight">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>83</red>
+                           <green>83</green>
+                           <blue>83</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Dark">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>33</red>
+                           <green>33</green>
+                           <blue>33</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Mid">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>44</red>
+                           <green>44</green>
+                           <blue>44</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Text">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>230</red>
+                           <green>230</green>
+                           <blue>230</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="BrightText">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>255</red>
+                           <green>255</green>
+                           <blue>255</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="ButtonText">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>230</red>
+                           <green>230</green>
+                           <blue>230</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Base">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>0</red>
+                           <green>0</green>
+                           <blue>0</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Window">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>67</red>
+                           <green>67</green>
+                           <blue>67</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Shadow">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>0</red>
+                           <green>0</green>
+                           <blue>0</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="AlternateBase">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>33</red>
+                           <green>33</green>
+                           <blue>33</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="ToolTipBase">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>255</red>
+                           <green>255</green>
+                           <blue>220</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="ToolTipText">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>0</red>
+                           <green>0</green>
+                           <blue>0</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                       </active>
+                       <inactive>
+                        <colorrole role="WindowText">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>230</red>
+                           <green>230</green>
+                           <blue>230</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Button">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>67</red>
+                           <green>67</green>
+                           <blue>67</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Light">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>100</red>
+                           <green>100</green>
+                           <blue>100</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Midlight">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>83</red>
+                           <green>83</green>
+                           <blue>83</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Dark">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>33</red>
+                           <green>33</green>
+                           <blue>33</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Mid">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>44</red>
+                           <green>44</green>
+                           <blue>44</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Text">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>230</red>
+                           <green>230</green>
+                           <blue>230</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="BrightText">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>255</red>
+                           <green>255</green>
+                           <blue>255</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="ButtonText">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>230</red>
+                           <green>230</green>
+                           <blue>230</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Base">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>0</red>
+                           <green>0</green>
+                           <blue>0</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Window">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>67</red>
+                           <green>67</green>
+                           <blue>67</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Shadow">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>0</red>
+                           <green>0</green>
+                           <blue>0</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="AlternateBase">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>33</red>
+                           <green>33</green>
+                           <blue>33</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="ToolTipBase">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>255</red>
+                           <green>255</green>
+                           <blue>220</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="ToolTipText">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>0</red>
+                           <green>0</green>
+                           <blue>0</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                       </inactive>
+                       <disabled>
+                        <colorrole role="WindowText">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>230</red>
+                           <green>230</green>
+                           <blue>230</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Button">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>67</red>
+                           <green>67</green>
+                           <blue>67</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Light">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>100</red>
+                           <green>100</green>
+                           <blue>100</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Midlight">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>83</red>
+                           <green>83</green>
+                           <blue>83</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Dark">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>33</red>
+                           <green>33</green>
+                           <blue>33</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Mid">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>44</red>
+                           <green>44</green>
+                           <blue>44</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Text">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>230</red>
+                           <green>230</green>
+                           <blue>230</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="BrightText">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>255</red>
+                           <green>255</green>
+                           <blue>255</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="ButtonText">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>230</red>
+                           <green>230</green>
+                           <blue>230</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Base">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>67</red>
+                           <green>67</green>
+                           <blue>67</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Window">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>67</red>
+                           <green>67</green>
+                           <blue>67</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Shadow">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>0</red>
+                           <green>0</green>
+                           <blue>0</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="AlternateBase">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>67</red>
+                           <green>67</green>
+                           <blue>67</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="ToolTipBase">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>255</red>
+                           <green>255</green>
+                           <blue>220</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="ToolTipText">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>0</red>
+                           <green>0</green>
+                           <blue>0</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                       </disabled>
+                      </palette>
+                     </property>
+                     <property name="statusTip">
+                      <string>Alt+I</string>
+                     </property>
+                     <property name="whatsThis">
+                      <string>Ql</string>
+                     </property>
+                     <property name="autoFillBackground">
+                      <bool>false</bool>
+                     </property>
+                     <property name="styleSheet">
+                      <string notr="true">font-size:12pt; color:rgb(230,230,230)</string>
+                     </property>
+                     <property name="frame">
+                      <bool>false</bool>
+                     </property>
+                     <property name="alignment">
+                      <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <spacer name="horizontalSpacer_2">
+                     <property name="orientation">
+                      <enum>Qt::Horizontal</enum>
+                     </property>
+                     <property name="sizeHint" stdset="0">
+                      <size>
+                       <width>209</width>
+                       <height>20</height>
+                      </size>
+                     </property>
+                    </spacer>
+                   </item>
+                   <item>
+                    <widget class="QLabel" name="label_length">
+                     <property name="styleSheet">
+                      <string notr="true">font-size:11pt; color:rgb(230,230,230)</string>
+                     </property>
+                     <property name="text">
+                      <string/>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
+                 </widget>
+                </item>
+                <item>
                  <widget class="QPushButton" name="breakdown_same">
                   <property name="focusPolicy">
                    <enum>Qt::NoFocus</enum>
@@ -3888,14 +3906,14 @@ QPushButton::pressed {
  </widget>
  <customwidgets>
   <customwidget>
-   <class>TagEditor</class>
-   <extends>QListWidget</extends>
-   <header>qshot.gui.tagEditor2</header>
-  </customwidget>
-  <customwidget>
    <class>FilmStripButton</class>
    <extends>QPushButton</extends>
    <header>qshot.thumbnail.widgets</header>
+  </customwidget>
+  <customwidget>
+   <class>ComboBox</class>
+   <extends>QComboBox</extends>
+   <header>qshot.sm.gui.shotform_widgets</header>
   </customwidget>
   <customwidget>
    <class>CompletionTextEdit</class>
@@ -3911,6 +3929,11 @@ QPushButton::pressed {
    <class>GridSelectCombo</class>
    <extends>QComboBox</extends>
    <header>qshot.qgrid2.gridCombo</header>
+  </customwidget>
+  <customwidget>
+   <class>TagEditor</class>
+   <extends>QListWidget</extends>
+   <header>qshot.gui.tagEditor2</header>
   </customwidget>
   <customwidget>
    <class>WebView</class>
@@ -3935,18 +3958,13 @@ QPushButton::pressed {
    <extends>QLabel</extends>
    <header>qshot.sm.gui.shotform_moviepanel</header>
   </customwidget>
-  <customwidget>
-   <class>ComboBox</class>
-   <extends>QComboBox</extends>
-   <header>qshot.sm.gui.shotform_widgets</header>
-  </customwidget>
  </customwidgets>
  <tabstops>
   <tabstop>f_title</tabstop>
  </tabstops>
  <resources>
-  <include location="../icons/qrc.qrc"/>
-  <include location="../icons_gui/gui.qrc"/>
+  <include location="../../../ui/icons/qrc.qrc"/>
+  <include location="../../../ui/icons_gui/gui.qrc"/>
   <include location="../../../ui/icons_gui/gui.qrc"/>
  </resources>
  <connections/>

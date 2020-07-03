@@ -100,9 +100,11 @@ class Details(_shotform_base.Details):
 
 		self.gui = shot_form_ui.Ui_Form()
 		self.gui.setupUi(self)
+
 		if self.projectname in NEW_SABEL_UI:# and not MOMME:
 			for name in ('TOP_SHITBANG', 'f_location', 'f_sm_set', 'stupidStuff',
-						 'hideMe', 'cockSucker', 'titleWidget'):
+						 'hideMe', 'cockSucker', 'titleWidget',
+						 'shotList_header'):
 				widget = getattr(self.gui, name, None)
 				if widget:
 					widget.hide()
@@ -128,9 +130,9 @@ class Details(_shotform_base.Details):
 		if hasattr(self.gui, 'button_revert'):
 			self.gui.button_revert.hide()
 
-		if hasattr(self.gui, 'thumbSucker23'):
-			self.gui.thumbSucker23.clicked.connect(lambda *x: self.showWebView())
-			self.gui.thumbSucker23.config_page = self.config_page
+##		if hasattr(self.gui, 'thumbSucker23'):
+##			self.gui.thumbSucker23.clicked.connect(lambda *x: self.showWebView())
+##			self.gui.thumbSucker23.config_page = self.config_page
 
 		self._build_entity_subpage()
 
@@ -438,7 +440,7 @@ class Details(_shotform_base.Details):
 		if reloadGrid and currentEntity:
 			self.grid.LOADER.reload17(select_rows=[currentEntity['id']])
 		elif reloadGrid:
-			self.formGrid.reload(caller=caller)
+			self.formGrid.LOADER.reload17(caller=caller)
 
 		# Make the grid emit selectionChanged, which will force reloading entity in gui everywhere
 		self.controller().viewManager.currentView._emitSelectionChange('afterSelectionChanged',
@@ -696,10 +698,10 @@ class _FormBase(object):
 				self.gui.f_tagstr.clear()
 				self.gui.f_tagstr._defaultValue = ''
 
-		if self.app18.preferences2018.playPrefs['quicktime']['auto_load']:
-			self.daddy.showWebView(sourcedata)
-		else:
-			self.daddy.showThumbnail() # always hide webview when loading new entity
+		##if self.app18.preferences2018.playPrefs['quicktime']['auto_load']:
+		##	self.daddy.showWebView(sourcedata)
+		##else:
+		self.daddy.showThumbnail() # always hide webview when loading new entity
 		self.daddy.multi_selected = len(sourcedata)>1 # deprecate
 		self.daddy.initial_values = sourcedata
 
@@ -1009,7 +1011,7 @@ class Form(_FormBase):
 		if hasattr(self.gui, 'button_cameraAttachment'):
 			self.gui.button_cameraAttachment.hide()
 
-		if self.sm and hasattr(self, 'shot_group'):
+		if self.sm:# and hasattr(self, 'shot_group'):
 			self.shotGroup = details_widgets.ShotGroupHackParty(self)
 			self.gui.button_create_take.clicked[bool].connect(self.create_take)
 		else:
@@ -1026,7 +1028,7 @@ class Form(_FormBase):
 		self.gui.f_code.DADDY_PANEL = self.daddy
 
 		# More hacks and then some
-		if self.daddy.projectname in NEW_SABEL_UI:
+		if self.daddy.projectname in NEW_SABEL_UI and not MOMME:
 			for name, widget in self.widgets().items():
 				if name.startswith('f_vfx'):
 					widget.setDisabled(True)
@@ -1374,10 +1376,10 @@ class Form(_FormBase):
 		self.daddy.setCursor(Qt.ArrowCursor)
 
 		assert self.daddy.mainPage.config_global == self.app18.global_config
-		if self.app18.preferences2018.playPrefs['quicktime']['auto_load']:
-			self.daddy.showWebView(sourcedata)
-		else:
-			self.daddy.showThumbnail() # always hide webview when loading new entity
+		##if self.app18.preferences2018.playPrefs['quicktime']['auto_load']:
+		##	self.daddy.showWebView(sourcedata)
+		##else:
+		self.daddy.showThumbnail() # always hide webview when loading new entity
 
 	def clear(self, save=False):
 		super(Form, self).clear(save)
