@@ -282,7 +282,7 @@ def get_stuff(projectname, column):
 	return [x for x in result if x]
 
 def get_same_as(projectname):
-	query = "SELECT id, name FROM shotgroup WHERE projectname='%s' ORDER BY name" % projectname
+	query = "SELECT id, name FROM shotgroup WHERE projectname='%s' AND retired=0 ORDER BY name" % projectname
 	result = api.execute_query(query)
 	return [x for x in result if x]
 
