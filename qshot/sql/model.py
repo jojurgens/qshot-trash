@@ -47,6 +47,8 @@ class Project(_b.EntityBase, DeclarativeBase,
 	``User`` are children of projects.
 	"""
 	__tablename__ =  cap('Project')
+	_cache_columns = ('code', 'name', 'id', 'technique', 'project_type', 'path_root', 'status',
+					  'fps', 'resolution', '_thumbnail', 'properties', 'projectunc', 'maya_version')
 
 	# main data
 	name         = sq.Column(sq.Unicode(256),   nullable=True)

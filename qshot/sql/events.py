@@ -457,6 +457,21 @@ def after_commit(session):
 		_set_ids_names(event, event.CHILD_ENTITY) # breakpoint 2016-08
 	EventLog.commit()
 
+	# Finally, run some script if we want to write cache
+	# This has only been implemented for projects
+	if not qshot.database_config.test_db:
+		write_cache(pending_events['create'] + pending_events['update'])
+
+def write_cache(events):
+	for event in events:
+		if event.entity_type=='Project':
+			from qshot.sql.model import Project
+			if event.attribute_name in Project._cache_columns:
+				cmd = 'python %s/scripts/write_qshot_projects.py' % qshot.ROOT_PACKAGE
+				import subprocess
+				subprocess.Popen(cmd)
+				return True
+
 
 def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, meta=None):
 	eventlog_key = unicode('%(event_type)s %(entity)s.%(attribute_name)s: %(old_value)s > %(new_value)s' \
