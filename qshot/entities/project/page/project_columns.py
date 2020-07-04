@@ -2,7 +2,9 @@ import qshot
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.icons2 as qicons
 from qshot.loggers2 import getLogger
+from qshot.gui.columns.path_columns import PathColumn
 import qshot.gui.columns.icon_columns as icon_columns
+import qshot.gui.tooltips as tooltips
 _LOGNAME = 'qshot.entities.project.page.project_page'
 
 
@@ -32,6 +34,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 			('resolution',       '',            'str',       True,  {'hidden': False}),
 			('fps',               '',           'int',       True,  {'hidden': False}),
+			PathColumn(code='path_root', wordwrap=True),
+			PathColumn(code='projectunc', nicename='UNC root', wordwrap=True),
 
 
 		    #('tag_str',           'Tags',        'str',      True,  {'wordwrap':True}),
@@ -64,24 +68,29 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ##                                                         'cellClass': ProjectFileCountCell}),
 		    ##('tape',              '',            'str',      True,  {'columnGroup': 'Files'}),
 		    ('path_root',         '',            'str',      True,  {'wordwrap':True, 'columnGroup': 'Files'}),
+		    ('projectunc',        'UNC path',    'str',      True,  {'wordwrap':True, 'columnGroup': 'Files'}),
 			('path_movie',        '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
 			('path_online',       '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
 			('path_offline',      '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
 
-			('path_archive',       '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
+			##('path_archive',       '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
 			##('path_tape',          '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
 
 			('path_root_exists',  '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
 			('path_movie_exists', '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
-			('path_online_exists','',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
-			('path_offline_exists','',           'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
+
+
+			('maya_version',  '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
+			('path_movie_exists', '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
+			##('path_online_exists','',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
+			##('path_offline_exists','',           'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
 			#('_thumbnail_source_exists','',   'bool',     False,    {'hidden': True, 'private':not IS_DEV}),
 
 
 			##('online_verified','',               'bool',     True,     {'hidden': True, 'columnGroup': 'Files'}),
-			('count_sequence', 'Sequence Count', 'int',      False,    {'hidden':True, 'width': 30}),
-			('count_shot',     'Shot Count',     'int',      False,    {'hidden':True, 'width': 30}),
-			('count_task',     'Task Count',     'int',      False,    {'width': 30}),
+			##('count_sequence', 'Sequence Count', 'int',      False,    {'hidden':True, 'width': 30}),
+			##('count_shot',     'Shot Count',     'int',      False,    {'hidden':True, 'width': 30}),
+			##('count_task',     'Task Count',     'int',      False,    {'width': 30}),
 			#('count_user',     'User Count', 'int',      False,    {'hidden':True, 'width': 30}),
 
 			('hack2',          ' ',           'str',      False,   {'width':1})
@@ -116,7 +125,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 					'datatype': datatype,
 					'editable': editable,
 					'hidden':   config.get('hidden', False),
-					#'tooltip':  config.get('tooltip', tooltips.get(code, ''))
+					'headerToolTip':  getattr(tooltips.ProjectColumns, code, '')
 				}
 				if config:
 					col.update(config)

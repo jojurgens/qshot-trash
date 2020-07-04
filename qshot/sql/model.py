@@ -29,6 +29,7 @@ from base import DeclarativeBase, Base
 import events as _events
 import helpers as sqh
 from qshot.entities.version.model import Version
+import qshot.gui.tooltips as tooltips
 
 import warnings as _warnings
 _warnings.filterwarnings('ignore',
@@ -63,7 +64,7 @@ class Project(_b.EntityBase, DeclarativeBase,
 	# production info
 	start_date   = sq.Column(sq.Date) # default can't be '' because SqLite will fail
 	due_date     = sq.Column(sq.Date) # default can't be '' because SqLite will fail
-	year         = sq.Column(sq.Integer,         nullable=True)
+	year         = sq.Column(sq.Integer,         default=dt.datetime.now().year)
 	agency       = sq.Column(sq.Unicode(256),    nullable=True)
 	pitch        = sq.Column(sq.Boolean,         nullable=True)
 
@@ -84,19 +85,25 @@ class Project(_b.EntityBase, DeclarativeBase,
 	path_movie          = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_online         = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_offline        = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
-	online_verified     = sq.Column(sq.Boolean, default=False)
+	##online_verified     = sq.Column(sq.Boolean, default=False)
 
 	path_root_exists    = sq.Column(sq.Boolean, default=False)
 	path_movie_exists   = sq.Column(sq.Boolean, default=False)
-	path_online_exists  = sq.Column(sq.Boolean, default=False)
-	path_offline_exists = sq.Column(sq.Boolean, default=False)
+	##path_online_exists  = sq.Column(sq.Boolean, default=False)
+	##path_offline_exists = sq.Column(sq.Boolean, default=False)
 
-	youtube             = sq.Column(sq.String(256),  nullable=True) #lc
-	vimeo               = sq.Column(sq.String(256))  #lc
-	#report              = sq.Column(sq.String(256))
-	#size                = sq.Column(sq.Integer, nullable=True)
-	#file_count          = sq.Column(sq.Integer, nullable=True)
-	#tape                = sq.Column(sq.String(32))   #force lcx
+	##youtube             = sq.Column(sq.String(256),  nullable=True) #lc
+	##vimeo               = sq.Column(sq.String(256))  #lc
+	##report              = sq.Column(sq.String(256))
+	##size                = sq.Column(sq.Integer, nullable=True)
+	##file_count          = sq.Column(sq.Integer, nullable=True)
+	##tape                = sq.Column(sq.String(32))   #force lcx
+
+	# PXR_AR_DEFAULT_SEARCH_PATH?
+	projectunc           = sq.Column(sq.String(256), default='',
+									 doc=tooltips.ProjectColumns.projectunc.replace('\n', ' '))
+	maya_version         = sq.Column(sq.String(16), default='',
+									 doc=tooltips.ProjectColumns.maya_version.replace('\n', ' '))
 
 	def __repr__(self):
 		return "%s(name='%s', code='%s', id=%s)" \
@@ -118,8 +125,21 @@ class Project(_b.EntityBase, DeclarativeBase,
 		value = value.replace('\\','/')
 		while value.endswith('/'): # strip trailing slash
 			value = value[:-1]
-		if os.name=='nt' and value[1]==':': # upper case drive letter
+		if value[1]==':': # upper case drive letter
 			value = value[0].upper() + value[1:]
+		return value
+
+	@sq.orm.validates('projectunc')
+	def validate_projectunc(self, key, value):
+		if not value:
+			return ''
+		value = os.path.normpath(value).replace('\\','/')
+		while value.endswith('/'): # strip trailing slash
+			value = value[:-1]
+		if value.startswith('//qfile02/'):
+			value = value.replace('//qfile02/', '//qfile02.qvisten.no/')
+		elif value.startswith('//storage01/'):
+			value = value.replace('//storage01/', '//storage01.qvisten.no/')
 		return value
 
 	@sq.orm.validates('fps')
