@@ -6,7 +6,7 @@ from random import randint
 
 import qshot
 BETA = qshot.__version__.startswith('3')
-
+import qshot.constants as c
 import qshot.scratch
 import qshot.config as CONFIG
 if BETA:
@@ -31,6 +31,7 @@ RV_DEFAULTS = {
     'codec': 'avc1'
 }
 def get_playlist_from_tasks(tasks, proxy, error_callback=None):
+	# Todo: Get rid of ugly hacks with Qshot 3.5 api
 	entity_type = tasks[0]['entity_type']
 	from qshot.entities.version import version
 	if entity_type=='Note':
@@ -43,10 +44,16 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 		shot.versions
 		shot = shot.extract()
 	else:
+		map_entity = qshot._QGRID_ENTITY
+		qshot._QGRID_ENTITY = True
 		shot_ids = [t['shot_id'] for t in tasks if t['shot_id']]
+		shots = qshot.api.find('Shot', id=shot_ids)
+		shots.fetch_tasks()
+		shots.fetch_versions()
+		qshot._QGRID_ENTITY = map_entity
 ##		shots = qshot.api.find_by_id('Shot',
 ##		                             shot_ids, ['versions','tasks'], True)
-		shots = dict((s['id'], s) for s in shots)
+		shots = dict((s.id, s) for s in shots)
 
 	versions = []
 	step = None
@@ -65,11 +72,11 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 
 		if step=='light':
 			step= 'render'
-		latest_version = version.get_latest_version(step, shot['versions'],
-		                                            master_only=True)
+		all_versions = shot[qshot.RELX+'versions']._raw
+		latest_version = version.get_latest_version(step, all_versions, master_only=True)
 
 		if latest_version:
-			latest_version['shot'] = shot
+			latest_version.set_relationship_attr('shot', shot)
 			latest_version['TASK'] = t # todo: link versions and tasks?
 			versions.append(latest_version)
 		else:
