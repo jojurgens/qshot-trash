@@ -273,11 +273,14 @@ class CheckBoxCombo(QComboBox):
 		sep = [self.separator+' ', self.separator][self.separator==' ']
 		text = sep.join([v['code'].strip() for v in values])
 
+
+		if setCheckState:
+			self.setCheckState2(values)
+
 		if self.lineEdit():
 			self.lineEdit().setText(text)
 			self.lineEdit().repaint()
-		if setCheckState:
-			self.setCheckState2(values)
+
 		if hidePopup:
 			self.hidePopup()
 
@@ -311,8 +314,6 @@ class CheckBoxCombo(QComboBox):
 				checkedItems[i] = item['code']
 
 		for item in self.children:
-			#text = item.text()
-			#if text:
 			if (getattr(item, 'DATA', None)
 			    and item.DATA['code'] in checkedItems):
 				item.setData(Qt.Checked, Qt.CheckStateRole)
@@ -456,14 +457,20 @@ def _demo():
 	animals = [{'code': x, 'name': x, 'icon': qicons.qvisten.qvistenBlue}
 	           for x in ANIMALS]
 	combo = CheckBoxCombo(dialog, animals, separator=',')
-	combo._setCheckboxComboValues(['baboon', 'aardvark'], blockSignals=True)
+	combo.setEditable(True)
 	verticalLayout.addWidget(combo)
 
 	def onCheckStateChanged(values):
+		print('onCheckStateChanged')
 		label.setText(', '.join(values))
+	def onFinishedEditing(values):
+		print('finishedEditing')
+
 	combo.checkStateChanged.connect(onCheckStateChanged)
+	combo.finishedEditing.connect(onFinishedEditing)
 
 	dialog.show()
+	combo._setCheckboxComboValues(['baboon', 'aardvark'], blockSignals=True)
 	sys.exit(qapp.exec_())
 
 if __name__ == "__main__":

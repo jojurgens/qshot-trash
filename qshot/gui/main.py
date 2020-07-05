@@ -50,6 +50,7 @@ TypeError: argument of type 'NoneType' is not iterable
 Query frames if total_frames not defined in TaskStatus config
 Tags not updating until refresh
 Stupid checkboxcombo not showing selection first time
+XMultiTagEdit - shitty, tabbing is broken (focusNextPrevChild)
 Refresh checkBoxCombo on select (eg tags, asset combos need to show newly created items)
 """
 

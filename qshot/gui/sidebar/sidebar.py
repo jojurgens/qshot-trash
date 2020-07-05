@@ -1,3 +1,4 @@
+from __future__ import print_function as _print_function
 import datetime as dt
 from warnings import warn
 
@@ -263,9 +264,10 @@ class SideBar(object):
 		               'getPreferences_grid',
 		               'appPrefs_sidebarGetState',
 		               'statefulWidgetState',
+		               'currentState',
+		               'mainPageGetPreferences',
 		               'thisFuckingPrefsSavingRefactor'):
-			key # breakpoint 2018-10-30
-		qshot.RAISE_HELL('Sidebar > sideBarWidget')
+			qshot.RAISE_HELL('Sidebar > sideBarWidget')
 		return getattr(self.sideBarWidget, key)
 
 	@property
@@ -477,7 +479,7 @@ class SideBar(object):
 				self.accordions[code].clear_selection.connect(
 				    lambda b=box: b.clearSelection(blockSignals=False))
 			else:
-				print 'Missing accordion:', code
+				print('Missing accordion: %s' % code)
 
 		self.SEARCH_FIELD_UGLY_HACK.funkyTextEditDone.connect(
 	                            lambda x: self._onSidebarTextSearch())
@@ -553,6 +555,7 @@ def _demo(sidebar_class, config_page, launch=True, exec_=True, parent=None, embe
 	from qshot.qt.style import applyQshotStyle
 	import qshot.lib.debug
 	import qshot.loggers as loggers
+	import qshot.entities.task.page.task_sidebar_debug as tsb_debug
 
 	loggers.setLevel(loggers.NAG2)
 	for logname in  ('qshot', 'qshot.SIDEBAR'):
@@ -600,12 +603,12 @@ def _demo(sidebar_class, config_page, launch=True, exec_=True, parent=None, embe
 				self.sidebar.gui.mainLayout.insertLayout(0, lay)
 
 		def sequence_selected(self, selected):
-			print 'sequence_selected', map(str, selected)
+			print('sequence_selected: %s' % map(str, selected))
 
 		def onChanged_filters(self, *x):
-			print '-'*80
+			print('-'*80)
 			filters = self.sidebar.getSidebarFilters('DemoWindow.onChanged_filters')
-			print pprint.pformat(filters)
+			print(pprint.pformat(filters))
 
 		def bootstrap(self, APPX):
 			self._app_id_refactor = APPX.__id__ # damnit

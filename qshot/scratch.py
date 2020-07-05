@@ -241,7 +241,12 @@ def openFileComand2016(entity, force_external_app=False, rv=False):
 
 	path = Path(entity['path'])
 
-	if rv or str(entity['format']) == 'imseq':
+	if path.ext2.lower()=='rv':
+		cmd = 'start "C:\qvisten_pipeline\programfiles\rv\bin\rv.exe" %s' % path
+		os.system(cmd)
+		return True, path
+
+	elif rv or str(entity['format']) == 'imseq':
 		rv = qenv.get_rv()
 		if str(entity['format']) == 'imseq':
 			path = fix_paths.join_projectdir(entity['project'], entity['path_origin'])

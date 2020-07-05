@@ -1,45 +1,36 @@
-import time
+# -*- coding: utf-8-*-
+
+import os, sys, time
+import datetime as dt
 import pprint
 tm = time.time()
+
+sys.path.insert(1, os.path.dirname(os.path.dirname(__file__)))
+
+from qshot.sql.model import Project
 from qshot.api import _fnd
 from qshot.api.project import ProjectProperties
 import _qshot_bootstrap
 
-COLUMNS = ('code', 'name', 'id', 'technique',
-		   'project_type', 'path_root', 'status',
-		   'client', 'fps', 'resolution', '_thumbnail',
-		   'properties')
 
-NO_PROJECT = dict((k, '') for k in COLUMNS)
+NO_PROJECT = dict((k, '') for k in Project._cache_columns)
 NO_PROJECT.update({
 		'code': 'NO_PROJECT',
 		'name': 'NO_PROJECT',
 		'id': -1,
 		'technique': 'NO_PROJECT',
-		'properties': {},
+		#'properties': {},
 		'project_type': '3d'
 	})
 PROJECTS = {
 	'NO_PROJECT': NO_PROJECT}
 
-PROJECTNAMES = ['NO_PROJECT', 'assetlib_demo', 'big_buck_bunny', 'elias', 'hakkebakke',
-				 'knutsen', 'knutsen2', 'knutsen2', 'kutoppen', 'kutoppen2',
-				 'mayarigs', 'odd', 'olsenbanden_2016', 'qshot_test_project',
-				 'qvisten_assets', 'qvisten_characters', 'qvisten_stopmotion',
-				 'reven', 'sabeltann', 'solan2', 'solan3']
-
 if __name__=='__main__':
-	db_projects = _fnd('Project', {'operator': 'any',
-								   'conditions': [['code', 'is', PROJECTNAMES],
-												  ['status', 'is', 'Active'],
-												  ['year', 'is', [2018, 2019, 2020]]]})
+	db_projects = _fnd('Project', [['year', 'larger', 2018]])
 
 	for prj in db_projects:
 		PROJECTS[str(prj['code'])] = entry = {}
-		for k in ('code', 'name', 'id', 'technique',
-				  'project_type', 'path_root', 'status',
-				  'client', 'fps', 'resolution', '_thumbnail',
-				  'properties'):
+		for k in Project._cache_columns:
 			v = prj[k]
 			if isinstance(v, unicode):
 				try:
@@ -49,9 +40,32 @@ if __name__=='__main__':
 			elif isinstance(v, long):
 				v = int(v)
 			entry[k] = v
-		entry['properties'] = prj.properties.overrides()
 
-	print time.time()-tm
+		if entry['_thumbnail']:
+			entry['thumbnail'] = '$%s$' % entry.pop('_thumbnail').replace('Path', '')
+		else:
+			entry['thumbnail'] = {}
+			entry.pop('_thumbnail')
+		#entry['properties'] = prj.properties.overrides()
+
+	datastr = pprint.pformat(PROJECTS)
+	datastr = datastr.replace('"$', '').replace('$"', '')
+	# make sure this is importable
+	test = eval(datastr)
+
 	from qshot import PACKAGE_ROOT, Path
-	f = Path(PACKAGE_ROOT, '_qshot_projects.py')
-	f.write('PROJECTS = %s' % pprint.pformat(PROJECTS))
+	text = u'\n'.join([
+		'# -*- coding: utf-8-*-',
+		'# %s' % dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S'),
+		u'\nPROJECTS = %s' % datastr,
+		"""\n\nif __name__=='__main__':
+    for prj in sorted(PROJECTS):
+        print('\\n'+prj)
+        for k, v in PROJECTS[prj].items():
+            print(u'    {:.<15}{}'.format(k, v))"""])
+
+	Path(PACKAGE_ROOT, '_qshot_projects.py').write(text)
+	Path(r'S:\pipeline\qscripts\studio\studio-master\studio\qshot_projects.py').write(text)
+	Path(r'S:\pipeline\qscripts\studio\studio-dev\studio\qshot_projects.py').write(text)
+
+	print('Saved _qshot_projects.py in {:.05f}'.format(time.time()-tm))

@@ -176,6 +176,8 @@ class ColumnConfig(object):
 		if not name:
 			name = code
 			name = ' '.join([x.capitalize() for x in name.split('_')])
+		elif not code:
+			name = ' '.join([x.capitalize() for x in name.split('_')])
 
 		if (name!='.' and hasattr(self, 'gridConfig')
 		    and self.gridConfig and self.gridConfig.get('doubleTallHeader')):

@@ -293,9 +293,10 @@ def save(self, widget, colname, value):
 
 		# update sidebar filters tag combo
 		if colname=='tagstr':
-			self.app18.gui.tags_updated(colname, self.current_entity,
-			                            value.split(qshot.constants.TAG_SEPARATOR))
-			#self.gui.f_tagstr.setCompleter(tags, 'Shot', caller='Details._setup_completers')
+			# 2020-07-05 @tags-refactor/cleanup
+			import qshot.gui.tagEditor2 as tageditor
+			tageditor.application_refreshTagWidgets(self.app18, colname, self.current_entity,
+													value.split(qshot.constants.TAG_SEPARATOR))
 
 ##	except Exception as err:
 ##		message = ('Failed to save data. A debug report has been sent to Jo.\n\n'

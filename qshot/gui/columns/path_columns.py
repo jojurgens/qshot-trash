@@ -5,6 +5,7 @@ import qshot.icons2 as qicons
 import qshot.qgrid2.data as qgrid_data
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.gui.menus
+from qshot.projectpaths.resolve_path import _normpath
 
 
 class PathContextMenu(qshot.gui.menus.ViewContextMenu):
@@ -52,6 +53,8 @@ class PathContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def expandPath(self, entity):
 		from qshot.projectpaths.resolve_path import expand_basepath
+		if entity['entity_type']=='Project':
+			return Path(entity[self.first.kolumnConfig.code])
 		project_root = entity['project']['path_root']
 		key = self.first.kolumnConfig.code
 		path = expand_basepath(project_root, entity[key])
@@ -67,7 +70,7 @@ class PathColumn(qgrid_columns.Column):
 	    'wordwrap': True,
 	}
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
-		value = rowDataX[colConfigX.code]
+		value = rowDataX[colConfigX.code] or ''
 		if value:
 			entry = {'value':   value,
 			         'display': value,
@@ -76,7 +79,12 @@ class PathColumn(qgrid_columns.Column):
 			         'hello':  '0diw0id0iw'}
 			if not getattr(colConfigX, 'isFileName', None):
 				from qshot.projectpaths.resolve_path import expand_basepath
-				entry['edit'] = expand_basepath(rowDataX['project']['path_root'], value)
+				projectdir = (rowDataX['path_root'] if rowDataX['entity_type']=='Project'
+							  else rowDataX['project']['path_root'])
+				entry['edit'] = expand_basepath(projectdir, value)
+				if value.startswith('//') and os.name=='nt':
+					# Show UNC paths with backward slash when double clicking (for easier pasting in Windows Explorer)
+					entry['edit'] = entry['edit'].replace('/', '\\')
 		else:
 			entry = self._empty
 		return entry
@@ -84,9 +92,10 @@ class PathColumn(qgrid_columns.Column):
 	def validateColumn(self, widget, rowData, value):
 		if getattr(self, 'isFileName', None):
 			return True, value, ''
-		from qshot.projectpaths.resolve_path import _normpath
-		project_root = _normpath(rowData['project']['path_root'])
-		path = _normpath(value).replace(project_root+'/', '')
+
+		projectdir = (rowData['path_root'] if rowData['entity_type']=='Project'
+					  else rowData['project']['path_root']).replace('\\', '/')
+		path = _normpath(value).replace(projectdir+'/', '')
 		return True, path, ''
 
 

@@ -15,7 +15,7 @@ from qshot.projectpaths import assetpath2
 import bloody_mess as mess
 import create_files
 
-def taskMenu_assetCommands(parent): create_asset_step_files
+def taskMenu_assetCommands(parent):
 	"""
 	Asset related commands shown in top of Task summary menu.
 	Called by Asset contextmenu when right clicking tasks, and by Task context menu.

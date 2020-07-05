@@ -382,6 +382,8 @@ def set_widget_value(self, name, widget, rows, blockSignals=False):
 		if isinstance(widget, QtGui.QComboBox):
 			if value is None:
 				value = '' # set to empty (first) combo item
+			if isinstance(value, (int, long)):
+				value = str(value)
 			qth.setValue(widget, value, True)#._QCombo_setMultiValue(widget, False)
 			widget.blockSignals(blockSignals)
 

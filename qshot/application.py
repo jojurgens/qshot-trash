@@ -215,10 +215,11 @@ class Gui(qshot.core.Gui):
 	def __gui_commands(self): pass
 
 	# callbacks
-	def tags_updated(self, colname, rowdata, values):
-		"""Called from TagColumn and TagEditor after saving tags"""
-		import qshot.gui.tagEditor2 as tageditor
-		tageditor.application_refreshTagWidgets(self.app, colname, rowdata, values)
+	## 2020-07-05 @tags-refactor/cleanup
+	##def tags_updated(self, colname, rowdata, values):
+	##	"""Called from TagColumn and TagEditor after saving tags"""
+	##	import qshot.gui.tagEditor2 as tageditor
+	##	tageditor.application_refreshTagWidgets(self.app, colname, rowdata, values)
 
 	def _shell_globals(self, get_doc=False):
 		if get_doc:

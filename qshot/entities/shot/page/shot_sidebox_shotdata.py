@@ -134,8 +134,8 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 
 	def _buildTagsRow(self):
 		import qshot.api.cache as api_cache
-		tags = api_cache.Tags.get(self.config_page['page_type'],
-		                          self.config_page.project['id'])
+		tags = api_cache.TagCache.get_tags(self.config_page['page_type'],
+										   self.config_page.project['id'])
 
 		if self.config_page.projectname=='solan3':
 			# Alvaro's Vfx tags hack
@@ -216,6 +216,8 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 
 		# Get filters for assets
 		asset_entries, other_filters = self._getClearableComboFilters(caller)
+		if other_filters:
+			entries.extend(other_filters)
 
 		if asset_entries and caller=='hasFilters':
 			# Just return som dummy data to assert that filters are active
@@ -226,9 +228,7 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 			entries = query_custom.filter_shots_by_assets(filters=asset_entries,
 														  project_id=self._project_id,
 														  previous_result=None,
-															  caller=caller)
-		if other_filters:
-			entries.extend(other_filters)
+														  caller=caller)
 
 		# filter refactor $2017-07-11-multiChoiceCombo
 		if hasattr(self, 'textSearch'):

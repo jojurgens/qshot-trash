@@ -21,7 +21,7 @@ class DataDildo(object):
 class DictionaryCompleter(object):
 
 	def cachedData(self):
-		return api_cache.Tags.get(self._entity_type, self._project_id, refresh=True)
+		return api_cache.TagCache.get_tags(self._entity_type, self._project_id, refresh=True)
 
 
 class Editor(object):
@@ -196,7 +196,7 @@ class AfterSave(object):
 			self.view.topLevelWidget().currentPage().sidebar.boxes['tags'].load(currentTags)
 
 	def refreshCache(self):
-		api_cache.Tags.clear()
+		api_cache.TagCache.clear_cache()
 
 ##def refresh_tags():
 ##	global SHOT_TAGS

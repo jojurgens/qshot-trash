@@ -223,6 +223,15 @@ Search for text in given field.
 <br> - Enter / to search for all shots with no text in selected field.
 """[1:]
 
+class ProjectColumns:
+	path_root = """
+The project root folder. Equivalent to the PROJECTDIR environment variable.
+This should be the folder where the asset, footage, output, etc folders are located.
+This is set as the project's PROJEDTDIR variable.""".strip()
+	projectunc = "UNC equivalent to path_root. This is set as the projects's PROJECTUNC environment variable"
+	maya_version = 'Value for MAYA_VERSION environment variable'
+
+
 def strip_html(text):
 	text = text.replace('<br>', ' -- ')
 	text = text.replace('<li>', ' -- ')

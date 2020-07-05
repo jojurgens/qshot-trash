@@ -98,7 +98,7 @@ if 1:
 		import qshot
 		import qshot.config as CONFIG
 		import qshot.projectpaths.hacks as prp_hacks
-		import qshot.api.gallery as api_gallery
+##		import qshot.api.gallery as api_gallery
 
 		if not dropped:
 			self._log.warn('%sPage received drop, but it was empty' % self.page_type)

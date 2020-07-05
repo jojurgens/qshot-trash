@@ -43,6 +43,13 @@ class Step(str):
 		self.weight = self.__class__.STEP_IDS
 		self.__class__.STEP_IDS += 1
 
+	_memo = object()
+	def get(self, key, default=_memo):
+		if key in self.__dict__:
+			return self.__dict__[key]
+		elif default is not self._memo:
+			return default
+
 	@property
 	def qicon(self):
 		from qshot.qt import QtGui

@@ -2532,7 +2532,7 @@ Move all of Sm QuickFilters to single file - also refactored in 3.0 branch
   - Hide whole editPanel on initial show (when no entity loaded)
   - Deprecated all old shitty height hacking - auto resize height works (I think)
   - Fixed save attachment, remove attachments
-  - doing visibility, re[lies, saving etc
+  - doing visibility, relies, saving etc
   - Saving works
   - Fix popup on step missing
   - visibility pretty good, pretty good
@@ -2543,9 +2543,9 @@ Move all of Sm QuickFilters to single file - also refactored in 3.0 branch
   - isCreating(), isEditing(), debug colors, visibility fixes,
   - Renamed edit note text fields to f_subject_edit, f_content_edit
   - Removed all pre UI4/redesign code, remove commented code; remove several visibility methods and a lot of code
-  - Delete _note_edit_scratch.py, _note_sidepanel_scratch.py, _note_widgets_scratch.py
+  - Delete `_note_edit_scratch.py`, `_note_sidepanel_scratch.py`, `_note_widgets_scratch.py`
   - Refactored visibility switching - everything ggoes through set_create_note_mode()
-  - Moved _check_subject_text() to NewNoteLineEdit; show_popup_message() to note_widgets
+  - Moved` _check_subject_text()` to NewNoteLineEdit; show_popup_message() to note_widgets
   - Total refactor set_create_note_mode(); temp moved from note_edit to notepanel_vis
   - Renamed a lot of note widgets; using note_widgets QtGui override widgets (for debug)
   - REDESIGN UI4

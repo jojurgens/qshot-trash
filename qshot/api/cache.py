@@ -208,20 +208,22 @@ def __ApiCacheThread(parent, entity_type, project_id):
 	return ApiCacheThread(parent, entity_type, project_id)
 
 
+# 2020-07-05 @tags-refactor/cleanup
 class TagCache(object):
-	_tags = {}
+	_tags = {'all': {}}
 
 	@classmethod
-	def get(class_, entity_type, project_id, refresh=False):
-		class_._tags.setdefault(entity_type, {})
-		if 	entity_type not in class_._tags.get(project_id, {}) or refresh:
-			class_._tags[project_id] = class_.get_tags(entity_type, project_id)
-		return class_._tags[entity_type][project_id]
+	def get_tags(class_, entity_type, project_id, refresh=False):
+		cache = class_._tags.setdefault(project_id, {})
+		if 	entity_type not in cache or refresh:
+			cache[entity_type] = class_.get_tags(entity_type, project_id)
+		return cache[entity_type]
 
 	@classmethod
-	def clear(class_):#, entity_type=Nonproject_id):
+	def clear_cache(class_):#, entity_type=Nonproject_id):
 		#if project_id and project_id in class_:
 		class_._tags.clear()
+		class_._tags['all'] = {}
 
 	@classmethod
 	def get_tags(class_, entity_type, project_id):
@@ -230,40 +232,57 @@ class TagCache(object):
 		if project_id:
 			projectId = 'project_id=%s AND ' % project_id
 		querystr = ("SELECT tagstr FROM %s "
-		            "WHERE %s retired=0 "
-		            "GROUP BY tagstr") % (entity_type, projectId)
+		            "WHERE %s retired=0") % (entity_type, projectId)
 		_tags_query = db.execute_query(querystr)
 		tags = []
 		for t in _tags_query:
 			if t['tagstr']:
 				tags.extend(t['tagstr'].split(qshot.constants.TAG_SEPARATOR))
-
-		class_._tags.setdefault(entity_type, {})
-		class_._tags[entity_type][project_id] = sorted(set(tags), key=lambda x: x.lower())
-
-		return class_._tags[entity_type][project_id]
-
-	@classmethod
-	def add(class_, entity_type, project_id, tags):
-		class_._tags[entity_type][project_id].extend(tags)
-		class_._tags[entity_type][project_id] = sorted(set(class_._tags[project_id]))
-		return class_._tags[entity_type][project_id]
+		return sorted(set(tags), key=lambda x: x.lower())
+		#class_._tags.setdefault(entity_type, {})
+		#class_._tags[project_id][entity_type] = sorted(set(tags), key=lambda x: x.lower())
+        #
+		#return class_._tags[project_id][entity_type]
 
 	@classmethod
-	def insert(class_, entity_type, project_id, values): # 2.6.5 tags
-		class_._tags.setdefault(entity_type, {})
-		class_._tags[entity_type].setdefault(project_id, [])
-		tags = class_._tags[entity_type][project_id]
+	def add_tag(class_, entity_type, project_id, tags):
+		class_._tags.setdefault(project_id, {})
+		cache = class_._tags[project_id]
+		cache[entity_type].extend(tags)
+		cache[entity_type] = sorted(set(cache[entity_type], key=lambda x: x.lower()))
+		return class_._tags[project_id][entity_type]
+
+	@classmethod
+	def insert_tags(class_, entity_type, project_id, values): # 2.6.5 tags
+		class_._tags.setdefault(project_id, {})
+		cache = class_._tags[project_id].setdefault(entity_type, [])
+		#class_._tags[entity_type].setdefault(project_id, [])
+		#tags = class_._tags[project_id][entity_type]
 		inserted = False
 		for v in values:
-			if v not in tags:
-				tags.append(v)
+			if v not in cache:
+				cache.append(v)
 				inserted = True
 		if inserted:
-			class_._tags[entity_type][project_id] = sorted(set(tags), key=lambda x: x.lower()) # 2.6.5 tags
-		return class_._tags[entity_type][project_id]
+			class_._tags[project_id][entity_type] = sorted(set(cache), key=lambda x: x.lower()) # 2.6.5 tags
+		return class_._tags[project_id][entity_type]
 
-Tags = TagCache
+	@classmethod
+	def get(*args, **kwargs):
+		qshot.RAISE_HELL('TagCache.get')
+		TagCache.get_tags(*args, **kwargs)
+	@classmethod
+	def clear(*args, **kwargs):
+		qshot.RAISE_HELL('TagCache.clear')
+		TagCache.clear_cache(*args, **kwargs)
+	@classmethod
+	def insert(*args, **kwargs):
+		qshot.RAISE_HELL('TagCache.insert')
+		TagCache.insert_tags(*args, **kwargs)
+	@classmethod
+	def add(*args, **kwargs):
+		qshot.RAISE_HELL('TagCache.add')
+		TagCache.add_tag(*args, **kwargs)
 
 
 _PRINT_QUERY_TIMING = True
