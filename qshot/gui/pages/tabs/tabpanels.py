@@ -239,6 +239,25 @@ class LinkedVersionsTab(PagePanel):
 		except Exception as err:
 			print(err)
 
+	def loadPanel(self, parentPageData, secretArg=''):
+		if parentPageData[0]['entity_type']=='Task':
+			# fixme: Support multi-selection
+			conditions = {
+				'project': parentPageData[0]['project']['code'],
+				'conditions': {
+					'operator': 'all',
+					'hello': 'LinkedVersionsTab.loadPanel',
+					'conditions': [['shot_id', 'is', parentPageData[0]['shot_id']],
+								   ['step', 'is', parentPageData[0]['step']]]
+				}
+			}
+			self.content.loadManager.gigaLoad(conditions, clear=False,
+											  caller='LinkedVersionsTab')
+			self.content.SUBTAB_PARENT_ENTITIES_HACK = parentPageData
+		else:
+			super(LinkedVersionsTab, self).loadPanel(parentPageData, secretArg)
+
+
 class LinkedTasksTab(PagePanel):
 	__debug = loggers.getLogger(_LOGNAME+'.LinkedTasks').debug
 
