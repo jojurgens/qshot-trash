@@ -555,18 +555,19 @@ class Cache(object):
 	def tags(self):
 		if not self.registry.things['tags']:
 			import qshot.api.cache as api_cache
-			self.registry.things['tags'] = api_cache.Tags
+			self.registry.things['tags'] = api_cache.TagCache
 		return self.registry.things['tags']
 
-	# notebranch
-	def update_and_get_and_stuff(self, what, insert_values=None):
-		if what=='tags':
-			if not self.registry.things['tags'] or insert_values:
-				import qshot.api.cache as api_cache
-				self.registry.things['tags'] = api_cache.Tags
-				if insert_values:
-					api_cache.Tags.insert(**insert_values)
-			return self.registry.things['tags']
+	# 2020-07-05 @tags-refactor/cleanup
+	### notebranch
+	##def update_and_get_and_stuff(self, what, insert_values=None):
+	##	if what=='tags':
+	##		if not self.registry.things['tags'] or insert_values:
+	##			import qshot.api.cache as api_cache
+	##			self.registry.things['tags'] = api_cache.TagCache
+	##			if insert_values:
+	##				api_cache.TagCache.insert_tags(**insert_values)
+	##		return self.registry.things['tags']
 
 	def ensure_we_have_the_cache_hohey(self, project):
 		self

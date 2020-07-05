@@ -135,8 +135,8 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 
 	def _buildTagsRow(self):
 		import qshot.api.cache as api_cache
-		tags = api_cache.Tags.get(self.config_page['page_type'],
-		                          self.config_page.project['id'])
+		tags = api_cache.TagCache.get_tags(self.config_page['page_type'],
+										   self.config_page.project['id'])
 
 		if self.config_page.projectname=='solan3':
 			# Alvaro's Vfx tags hack

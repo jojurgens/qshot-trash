@@ -1,5 +1,6 @@
 # Please see shotform_assetboxes.py for some leftover code
 import qshot
+from qshot import api
 from qshot.qt import Qt, QtGui as qg, QtCore as qc
 import qshot.qt.qthelpers as qth
 import qshot.constants as c
@@ -36,7 +37,7 @@ class Completer(qg.QCompleter):
 
 class TagCompleter(Completer):
 	def __init__(self, words, parent, APP, entity_type='', project_id=None, **swallow):
-		words = APP.cache.tags.get(entity_type, project_id)
+		words = api.TagCache.get_tags(entity_type, project_id)
 		super(TagCompleter, self).__init__(words, parent, APP)
 
 
@@ -310,13 +311,14 @@ class TagColumn(qgrid_columns.Column):
 			}
 		return entry
 
-	def _onDelegateSetModelData(self, view, editor, index, values):
-		# good god, this is ugly, but just want to get this to work.
-		# This needs to be refactored to using signals as soon as possible
-		view.APP_HACK.execute_command('tags_updated',
-		                              {'colname': self.code,
-		                               'rowdata': index.internalPointer().itemRowSourceData,
-		                               'values': values})
+	# 2020-07-05 @tags-refactor/cleanup
+	##def _onDelegateSetModelData(self, view, editor, index, values):
+	##	# good god, this is ugly, but just want to get this to work.
+	##	# This needs to be refactored to using signals as soon as possible
+	##	view.APP_HACK.execute_command('tags_updated',
+	##	                              {'colname': self.code,
+	##	                               'rowdata': index.internalPointer().itemRowSourceData,
+	##	                               'values': values})
 
 	def serializeColumnValue(self, row):
 		values = self.dataSetter(None, None, None, row)
@@ -463,17 +465,22 @@ def application_refreshTagWidgets(APP, colname, rowdata, values):
 	pid = rowdata['project_id']
 	if etype=='Shot':
 		# Refresh the tag cache if any new values inserted
-		cache = APP.cache.update_and_get_and_stuff('tags', {'entity_type': etype,
-		                                                    'project_id': pid,
-		                                                    'values': values})
-		tags = cache.get(etype, pid)
+		from qshot.api import TagCache
+		TagCache.insert_tags(etype, pid, values)
+		# 2020-07-05 @tags-refactor/cleanup
+		##tags = cache.get(etype, pid)
 
-		widgets = APP.registry.things['tagCombo'].get((etype, pid))
-		for combo in widgets:
-			try:
-				combo.setComboData(tags)
-			except:
-				qshot.RAISE_HELL('TAG ERROR: combo.setComboData()')
+		##if 'tagCombo' in APP.registry.things:
+		##	widgets = APP.registry.things['tagCombo'].get((etype, pid))
+		##	for combo in widgets:
+		##		try:
+		##			combo.setComboData(tags)
+		##		except:
+		##			qshot.RAISE_HELL('TAG ERROR: combo.setComboData()')
+		##else:
+		##	tagCache = APP.registry.things['tags']
+		##	tagCache.clear()
+
 	elif etype=='Asset':
 		listWidgets = APP.registry.pagewidgets['tagListWidget'][(etype, pid)]
 		import qshot.api.requests as api_requests
