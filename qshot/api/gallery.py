@@ -88,19 +88,28 @@ def create_galleryitem(
 
 	records = []
 	temp = []
+
+	# Skip any 0kb items
 	for i, f in enumerate(new_files):
 		_log(1, f, verbosity, start_time)
 		if f.size_bytes()==0:
 			_log(1, f.name+' is 0 kb; skipping', verbosity, start_time)
 		else:
 			temp.append(f)
+	if not temp:
+		message = 'Cannot add empty files. That would be silly'
+		_log(1, message, verbosity, start_time)
+		return records, existing_files, message
+
 	new_files = temp
 
 	for f in new_files:
 		# Make database entry *before* creating thumbnail. We'll need to know the
 		# database id when saving the thumbnail, and the gui will update faster
-		code = name = f.stem
-		##link_name = ''
+		if f.ext2.lower() not in ('jpg', 'jpeg', 'png'):
+			code = name = f.name
+		else:
+			code = name = f.stem
 
 		if entity['entity_type']=='Project':
 			project_id = entity['id']
@@ -124,6 +133,8 @@ def create_galleryitem(
 		else:
 			print 'we got entity.code'
 
+
+		# data that will be saved to db:
 		args = dict(
 		    code          = code,
 		    name          = name,
@@ -146,6 +157,7 @@ def create_galleryitem(
 		args.update(kwargs)
 
 		if prp_hacks.is_local(f):
+			# Add original local unc path to comment
 			from socket import gethostname
 			args['comment'] = '\\\\%s\%s' % (gethostname(), str(f).replace(':','').replace('/','\\'))
 
@@ -228,6 +240,8 @@ def create_galleryitem(
 
 				# Set thumbnail on database record
 				record._thumbnail = str(thumb)
+			else:
+				copy_source(f, record, None, thumbnail_source, filetype, start_time, verbosity)
 
 		record.commit()
 
@@ -243,7 +257,7 @@ def create_galleryitem(
 	elif existing_files:
 		message = ('File already added', 'Files already added')[len(existing_files)>1]
 	else:
-		message = (u"Something didn't work. Maybe the file is corrupt, or the path contains Æ Ø Å")
+		message = (u"Something didn't work. Maybe the file is corrupt, or the path contains illegal characters")
 
 	_log(1, message, verbosity, start_time)
 	return records, existing_files, message
@@ -363,12 +377,12 @@ def _get_thumbnail_source(f, record, filetype, start_time, verbosity):
 	file type (txt, doc, pdf, etc)"""
 	ext = Path(f).ext[1:].lower()
 	# use default thumbnail for pdf, doc, etc
-	if ext in ('calc pdf doc xls csv odf txt rtf ma mb').split(' '):
-		# no-thumbnail file type
-		_log(2, 'Use filetype icon as thumbnail', verbosity, start_time)
-		thumbnail_source = qshot.storage('filetypes') + '/%s.png' % ext
-
-	elif filetype == 'movie':
+	#if ext in ('calc pdf doc xls csv odf txt rtf ma mb').split(' '):
+	#	# no-thumbnail file type
+	#	_log(2, 'Use filetype icon as thumbnail', verbosity, start_time)
+	#	thumbnail_source = qshot.storage('filetypes') + '/%s.png' % ext
+    #
+	if filetype == 'movie':
 		_log(2, 'extract_video_thumbnail()', verbosity, start_time)
 		thumbnail_source = extract_video_thumbnail(f)
 
@@ -391,17 +405,26 @@ def extract_video_thumbnail(f):
 	return movie_image
 
 
-def copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbosity):
+def copy_source(f, record, thumb, sourcefile, filetype, start_time, verbosity):
 	import qshot.thumbnail as thumbnail # avoid importing Qt
-	if filetype=='movie':
+	if not thumb:
+		# No thumbnail exists for file - probably because it's of an unknown format.
+		# We still want to copy it to the cache though
+		source_copy = thumbnail.copy_source_image_th25(_GALLERY,
+													   record.projectname, record.id,
+													   sourcefile)
+		record.path = source_copy
+		record.path_origin = f
+
+	elif filetype=='movie':
 		# For movies, thumbnail source is the extracted image
 		# this is copied from the users local temp folder
 		if thumb: # this should be handled same way as when dropping local images
-			thumbnail_source_copy = \
+			sourcefile_copy = \
 			    thumbnail.copy_source_image_th25(_GALLERY,
 			                                     record.projectname, record.id,
-			                                     thumbnail_source)
-			thumb['thumbnail_source'] = thumbnail_source_copy
+			                                     sourcefile)
+			thumb['sourcefile'] = sourcefile_copy
 
 		# Copy movies to storage if theyre smaller than 100 mb (Make
 		# this a user setting?). If movie is local, it's been copied
@@ -426,7 +449,7 @@ def copy_source(f, record, thumb, thumbnail_source, filetype, start_time, verbos
 			LOG.debug('Source file is local')
 			# if local file, use source copy as original source path
 			if thumb:
-				thumb['thumbnail_source'] = source_copy
+				thumb['sourcefile'] = source_copy
 			record.path = source_copy
 			record.path_origin = f
 		else:
