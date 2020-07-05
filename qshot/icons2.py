@@ -451,3 +451,21 @@ def iconFromString(text):
 		if i > 10:
 			return Icon(ICONS + 'gui/grey_16.png')
 	return y
+
+_ALL_ICONS = {}
+_RANDOM_ICONS = []
+def randomIcon():
+	global _ALL_ICONS, _RANDOM_ICONS
+	if not _ALL_ICONS:
+		for k, v in globals().items():
+			if isinstance(v, Icon):
+				_ALL_ICONS[k] = v
+			elif isinstance(v, _Icons):
+				for k2, v2 in v.__dict__.items():
+					if isinstance(v2, Icon):
+						_ALL_ICONS[k2] = v2
+	if not _RANDOM_ICONS:
+		_RANDOM_ICONS = _ALL_ICONS.values()
+	from random import randint
+	rand = randint(0, len(_RANDOM_ICONS)-1)
+	return _RANDOM_ICONS.pop(randint(0, rand))

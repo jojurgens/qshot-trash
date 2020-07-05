@@ -80,8 +80,11 @@ class XMultiTagItem(QListWidgetItem):
         super(XMultiTagItem, self).setText(text)
         font = self.font()
         # cheap hack to compensate for global fontSize. Doesnt work too well
-        if self._globalConfig and self._globalConfig.savedQsettings['fontSize']:
-            font.setPointSize(self._globalConfig.fontSize)
+        try:
+            if self._globalConfig and self._globalConfig.savedQsettings['fontSize']:
+                font.setPointSize(self._globalConfig.fontSize)
+        except AttributeError as err:
+           print(repr(err))
 
         metrics = QFontMetrics(font)
 
@@ -286,15 +289,16 @@ class XMultiTagEdit(XListWidget):
     tagRemoved = Signal(str)
     _log = getLogger('XMultiTagEdit')
 
-# jj
-    def focusNextPrevChild(self, next, force=False):
-        if self._uglyTabHack:
-            self._log.info('focusNextPrevChild(next=%s, force=%s) # UGLY TAB HACK' % (next, force))
-            import qshot.qt.projexui as projexui
-            return projexui.COMMMMMPLETER_TAB_FUCKSHIT(self, next, force, XMultiTagEdit)
-        else:
-            self._log.info('focusNextPrevChild(next=%s, force=%s' % (next, force))
-            return super(XMultiTagEdit, self).focusNextPrevChild(next)
+    # jj
+    # Not sure what this was meant to do.  projexui.COMMMMMPLETER_TAB_FUCKSHIT no longer exists
+##    def __focusNextPrevChild(self, next, force=False):
+##        if self._uglyTabHack:
+##            self._log.info('focusNextPrevChild(next=%s, force=%s) # UGLY TAB HACK' % (next, force))
+##            import qshot.qt.projexui as projexui
+##            return projexui.COMMMMMPLETER_TAB_FUCKSHIT(self, next, force, XMultiTagEdit)
+##        else:
+##            self._log.info('focusNextPrevChild(next=%s, force=%s' % (next, force))
+##            return super(XMultiTagEdit, self).focusNextPrevChild(next)
 ##    def focusNextChild(self, next):
 ##        print 'focusNextChild'
 ##        return False
@@ -310,7 +314,7 @@ class XMultiTagEdit(XListWidget):
             print 'keyPress 3', event.key()
             if event.key() == Qt.Key_Tab:
                 self._log.info('keyPress TAB')
-                self.focusNextPrevChild(True, True)
+                self.focusNextPrevChild(True)#, True)
                 return True
         return super(XMultiTagEdit, self).event(event)
 #/jj

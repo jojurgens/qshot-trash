@@ -21,6 +21,7 @@ are fairly identical. Don't think qshot.lib.error_reporting is used much, except
 Query frames if total_frames not defined in TaskStatus config
 Tags not updating until refresh
 Stupid checkboxcombo not showing selection first time
+XMultiTagEdit - shitty, tabbing is broken (focusNextPrevChild)
 """
 
 # Observe PEP-8 - mostly. All the ususal stuff applies, except...

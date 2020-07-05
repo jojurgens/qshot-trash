@@ -217,6 +217,8 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 
 		# Get filters for assets
 		asset_entries, other_filters = self._getClearableComboFilters(caller)
+		if other_filters:
+			entries.extend(other_filters)
 
 		if asset_entries and caller=='hasFilters':
 			# Just return som dummy data to assert that filters are active
@@ -228,8 +230,6 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 														  project_id=self._project_id,
 														  previous_result=None,
 															  caller=caller)
-			if other_filters:
-				entries.extend(other_filters)
 
 		# filter refactor $2017-07-11-multiChoiceCombo
 		if hasattr(self, 'textSearch'):
