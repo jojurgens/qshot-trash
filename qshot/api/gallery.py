@@ -165,7 +165,7 @@ def create_galleryitem(
 		if entity['entity_type']=='Task':
 			link_type = entity['link_type'].lower()
 			args['%s_id' % link_type] = entity['%s_id' % link_type]
-			args['type'] = entity['step']
+			args['step'] = entity['step']
 			args['link_type']    = entity['link_type']
 
 			# linkname will be wrong - need query, but fix that later

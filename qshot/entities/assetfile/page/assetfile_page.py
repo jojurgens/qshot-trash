@@ -98,6 +98,7 @@ class Page(entity_page.EntityPage):
 			entities = self.HACKSHIT_EntityTabWidget_Page.selectedEntities()
 		self._parentEntities = entities
 		if clear:
+			# fixMe: @3038309230 - why are we doing this here? Causes troube if filters haven't changed?
 			self.pageGrid.clear()
 
 		import qshot.entities.assetfile.page.assetfile_scratch as scr
