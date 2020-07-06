@@ -674,6 +674,7 @@ class _FormBase(object):
 		self.daddy.setting_initial_values = True # dont signal set_dirty while setting values
 
 		if not sourcedata:
+			qshot.RAISE_HELL('Shouldnt have made it here')
 			self.daddy.clear_form()
 			return
 
@@ -994,7 +995,8 @@ class Form(_FormBase):
 
 		if hasattr(self.gui, 'f_title'):
 			self.gui.f_title.setFocus()
-		self.gui.button_loadShotGroup.hide()
+		if hasattr(self.gui, 'button_loadShotGroup'):
+			self.gui.button_loadShotGroup.hide()
 		self.clear()
 
 		def override_wheelEvent(event):
@@ -1352,15 +1354,18 @@ class Form(_FormBase):
 			elif key == 'sm_prop_anim' and (widget._defaultValue or value):
 				print 'SKIP %s: old/new value: %s/%s' % (key, widget._defaultValue, value)
 
-
 	def __load(): pass
 
 	def loadShotForm(self, sourcedata):
 		super(Form, self).loadShotForm(sourcedata)
+
 		ent = sourcedata[0]
 		if not ent:
-			self.clearForm()
+			qshot.RAISE_HELL('Shouldnt have made it here')
+			self._clearEntityData_NOT_USED()
 			return
+		self.setEnabled(True)
+
 		self.gui.f_id.setText(str(ent['id']))
 		self._set_framelength_label(sourcedata)
 
@@ -1444,8 +1449,24 @@ class Form(_FormBase):
 		else:
 			self.gui.f_asset_char.addTag(name)
 
+	def clear(self, save=False):
+		super(Form, self).clear(save)
+		self.gui.thumbSucker23._thumbnail = None
+		self.gui.thumbSucker23.repaint()
+		self.gui.webView.setHtml('')
+		self.setEnabled(False)
 
-	def clearForm(self, *x):
+	def setEnabled(self, state):
+		soManySTupidWidgetNames = ('mainFrame_header', 'scrollArea', 'titleHeader_widget',
+								   'left_scrollArea', 'mainFrame_left')
+		for w in soManySTupidWidgetNames:
+			if hasattr(self.gui, w):
+				getattr(self.gui, w).setEnabled(state)
+
+	def _clearEntityData_NOT_USED(self, *x):
+		#Pretty sure this is some old code for delting all data on entity
+		qshot.RAISE_HELL('clearEntityData')
+		return
 		commit = False
 		for ent in self.daddyGrid.views().getSelected():
 			ent = ent.sourcedata
