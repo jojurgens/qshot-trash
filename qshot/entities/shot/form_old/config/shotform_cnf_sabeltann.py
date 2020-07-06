@@ -1,5 +1,5 @@
 import time
-from qshot.sm.gui.shotform_config import *
+from qshot.entities.shot.form_old.config import *
 
 TIME_OF_DAY = time_of_day('sabeltann')
 CUSTOM_LIGHT= custom_light('sabeltann')

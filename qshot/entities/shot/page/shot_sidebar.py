@@ -13,7 +13,7 @@ import qshot.loggers2 as loggers
 import qshot._timing
 import qshot.qt.QtGui as q
 import qshot.qt.qthelpers as qth
-import qshot.sm.gui.shotform_config as dconfig
+import qshot.entities.shot.form_old.config as dconfig
 from qshot import constants as c
 from qshot.qt import QtCore
 import qshot.config.projects as config_projects
@@ -145,7 +145,7 @@ class _Box_SmVfx(sidebar_box2.Box2):
 	def buildBox(self):
 		self._log.nag('')
 		super(_Box_SmVfx, self).buildBox()
-		import qshot.sm.gui.ui.search_vfx_box_ui as ui
+		import qshot.entities.shot.form_old.ui.search_vfx_box_ui as ui
 
 		Frame = q.QWidget()
 		self.mainLayout.addWidget(Frame)

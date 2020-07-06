@@ -6,7 +6,7 @@ import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.config.tasks as config_tasks
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
-import qshot.sm.gui.shotform_config as cnf
+import qshot.entities.shot.form_old.config as cnf
 import qshot.loggers2 as loggers
 _LOGNAME = loggers.getLogName(__file__)
 import qshot.api.requests as api_requests

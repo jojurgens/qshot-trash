@@ -884,7 +884,7 @@ def _terrible_version_light_render_step_hack(value):
 		textSearch = guiValues['textSearch']
 		tagstr = guiValues['tagstr']
 		entries = []
-		import qshot.sm.gui.shotform_config as dconfig
+		import qshot.s m.gui.shotform_config as dconfig
 
 		if textSearch['value']:
 			name = qth.getValue(self.textSearchColumns)

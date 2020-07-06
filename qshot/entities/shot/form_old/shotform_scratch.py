@@ -10,9 +10,9 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.gpl.message  as message
 from qshot.lib.qpath import Path
 import qshot.sql.model as m
-import qshot.sm.gui.shotform_widgets as details_widgets
+import qshot.entities.shot.form_old.shotform_widgets as details_widgets
 import qshot.gui.tagEditor2 as tagEditor2
-import qshot.sm.gui.shotform_assetboxes as shotform_assetboxes
+import qshot.entities.shot.form_old.shotform_assetboxes as shotform_assetboxes
 import pprint
 
 from qshot.loggers2 import getLogger
@@ -189,7 +189,7 @@ def save_assets(self, widget, asset_type, value):
 ##	              'location': 'Set'}[colname]
 
 	# Do save (and create new assest if user wants to)
-	import qshot.sm.gui.shotform_assetboxes as assetboxes
+	import qshot.entities.shot.form_old.shotform_assetboxes as assetboxes
 	saved, created_new = assetboxes.save(self,
 	                                     project_id = self.config_page['project']['id'],
 	                                     shot_id = int(self.gui.f_id.text()),

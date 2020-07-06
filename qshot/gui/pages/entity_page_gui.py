@@ -96,7 +96,7 @@ class PanelManager(object):
 	def _detailsTab(self):
 		page = self._mainPage()
 		widget = page.GUI.panels.get('entityMainForm')
-		import qshot.sm.gui.shotform as mod
+		import qshot.entities.shot.form_old.shotform as mod
 		isinstance(widget, mod.Details)
 		return widget
 	detailsTab = property(_detailsTab)
@@ -874,8 +874,8 @@ class EntityPage_Gui(object):
 			return module
 
 		if self.page_type=='Shot' and what=='details':
-			import qshot.sm.gui.shotform
-			return qshot.sm.gui.shotform
+			import qshot.entities.shot.form_old.shotform
+			return qshot.entities.shot.form_old.shotform
 
 		if what in self.config_page.classes:
 			return self.config_page.classes[what]

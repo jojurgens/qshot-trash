@@ -520,7 +520,7 @@ def rename_shots(daddy, daddyWidget=None):
 
 def copyPasteAssets(panelManager, controller, what):
 	LOG.info('')
-	import qshot.sm.gui.shotform_assetboxes as assetboxes
+	import qshot.entities.shot.form_old.shotform_assetboxes as assetboxes
 	import qshot.gui.pages.entity_page_gui as entity_page_gui
 	isinstance(panelManager, entity_page_gui.PanelManager)
 

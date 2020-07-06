@@ -551,7 +551,7 @@ class Ui_Form(object):
 
 from qshot.qt.tank.tk_framework_qtwidgets.tags_completer import SgTagsEditorWidget
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
-from qshot.sm.gui.shotform_widgets import LineEdit
+from qshot.entities.shot.form_old.shotform_widgets import LineEdit
 
 if __name__ == "__main__":
 	import sys

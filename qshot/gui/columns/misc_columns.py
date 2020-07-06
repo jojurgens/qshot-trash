@@ -27,7 +27,7 @@ class TimeOfDayDelegate(qgrid_delegates.BaseDelegate):
 		showSquare = True # dbconfig
 		#if rowDataX.get('projectname')=='solan3':
 		# solan3 time of day color
-		import qshot.sm.gui.shotform_config.shotform_cnf_solan3 as solan3
+		import qshot.entities.shot.form_old.config.shotform_cnf_solan3 as solan3
 		if cellDataX['display'] and cellDataX['display'] .lower() in solan3.ANGEL_COLORS:
 			fontColor = QtGui.QColor(solan3.ANGEL_COLORS[cellDataX['display'].lower()])
 		else:

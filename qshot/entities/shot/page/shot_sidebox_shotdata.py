@@ -10,7 +10,7 @@ import qshot.api.query_custom as query_custom
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 from qshot.qt.widgets import lineEdit2 as lineEdit
 from qshot.qt.widgets.separator import Separator
-from qshot.sm.gui import shotform_config as dconfig
+import qshot.entities.shot.form_old.config as dconfig
 
 import qshot.loggers2 as _loggers
 LOG = _loggers.getLogger(_loggers.getLogName(__file__))

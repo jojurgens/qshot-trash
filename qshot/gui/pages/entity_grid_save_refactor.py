@@ -213,7 +213,7 @@ def PAGE_command_delegator(self, what, args):
 
 	elif what=='save_multiple':
 		if self.page_type=='Shot':
-			import qshot.sm.gui.shotform_scratch as scratch
+			import qshot.entities.shot.form_old.shotform_scratch as scratch
 			scratch.save_MULTI_SHITBANG(self, **args)
 		else:
 			data = []
@@ -243,7 +243,7 @@ def PAGE_command_delegator(self, what, args):
 		'value': 'hand'}
 		"""
 ##		if self.page_type=='Shot':
-##			import qshot.sm.gui.shotform_scratch as scratch
+##			import qshot.entities.shot.form_old.shotform_scratch as scratch
 ##			scratch.save_MULTI_SHITBANG(self, **args)
 		GRID_onDataChanged(self.pageGrid, caller='save'+'_multiple_jan2017', **args)
 		if 'tm' in args:

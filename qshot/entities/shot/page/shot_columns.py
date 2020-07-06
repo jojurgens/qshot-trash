@@ -139,7 +139,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		if SM:
 			# Add a whole lot of stop motion specific columns
-			from qshot.sm.gui.extend import columns_shot
+			from qshot.entities.shot.form_old.extend import columns_shot
 			columns_shot.addSmColumns(self)
 		else:
 			index = [i for i,x in enumerate(self._columns_config)
@@ -282,11 +282,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			extra = extras.ShotColumns().shot(self.columns)
 
 		if self.project['technique']=='Stop Motion':
-			from qshot.sm.gui.extend import columns_shot
+			from qshot.entities.shot.form_old.extend import columns_shot
 			columns_shot.addSmStuff(self)
 
 	def getSettingsData(self):
-		# This includes the sm columns, which are defined in qshot.sm.gui.extend
+		# This includes the sm columns, which are defined in qshot.entities.shot.form_old.extend
 		settings = {
 		    'no_grouping': ['id','project_id', 'sequence_id',
 		                    #'seconds','cut_in', 'cut_out', 'edit_in', 'edit_out',
@@ -310,9 +310,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		return settings
 	"""
 	def addContextMenus(self):
-		import qshot.sm.gui.shotform_widgets as det
+		import qshot.entities.shot.form_old.shotform_widgets as det
 		if 'solan' in self.project['code'] or 'hakkebakke' in self.project['code']: # SM
-			import qshot.sm.gui.shotform_widgets as det
+			import qshot.entities.shot.form_old.shotform_widgets as det
 			contextmenus = {
 	            'sm_custom_light': det.AssetContextMenu ,
 	            'sm_mattepaint':   det.AssetContextMenu ,
@@ -328,7 +328,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			##self.columns_by_name['dialogue_english']['textColor'] = Color2((245,240,197))
 
 			if self.gridConfig.get('thisIsGoddamnFormGrid'):
-				from qshot.sm.gui.shotform_config import GRID_VISIBLE_COLUMNS
+				from qshot.entities.shot.form_old.config import GRID_VISIBLE_COLUMNS
 				for x in self.columns:
 					x['hidden'] = x['code'] not in GRID_VISIBLE_COLUMNS
 

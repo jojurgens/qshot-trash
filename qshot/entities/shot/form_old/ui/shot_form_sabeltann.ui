@@ -2519,12 +2519,12 @@ p, li { white-space: pre-wrap; }
   <customwidget>
    <class>CompletionTextEdit</class>
    <extends>QTextEdit</extends>
-   <header location="global">qshot.sm.gui.shotform_widgets</header>
+   <header location="global">qshot.entities.shot.form_old.shotform_widgets</header>
   </customwidget>
   <customwidget>
    <class>LineEdit</class>
    <extends>QLineEdit</extends>
-   <header>qshot.sm.gui.shotform_widgets</header>
+   <header>qshot.entities.shot.form_old.shotform_widgets</header>
   </customwidget>
   <customwidget>
    <class>GridSelectCombo</class>
@@ -2539,7 +2539,7 @@ p, li { white-space: pre-wrap; }
   <customwidget>
    <class>WebView</class>
    <extends>QWidget</extends>
-   <header>qshot.sm.gui.shotform_moviepanel</header>
+   <header>qshot.entities.shot.form_old.shotform_moviepanel</header>
    <container>1</container>
   </customwidget>
   <customwidget>
@@ -2551,13 +2551,13 @@ p, li { white-space: pre-wrap; }
   <customwidget>
    <class>_AutoResizeScrollArera</class>
    <extends>QScrollArea</extends>
-   <header>qshot.sm.gui.shotform_moviepanel</header>
+   <header>qshot.entities.shot.form_old.shotform_moviepanel</header>
    <container>1</container>
   </customwidget>
   <customwidget>
    <class>MovieAgeWarning</class>
    <extends>QLabel</extends>
-   <header>qshot.sm.gui.shotform_moviepanel</header>
+   <header>qshot.entities.shot.form_old.shotform_moviepanel</header>
   </customwidget>
  </customwidgets>
  <tabstops>

@@ -739,7 +739,7 @@ class EntityPage(object):
 		if self.GUI.detailsTabActive():#
 			if not thisSuckerIsCalledByDetailsTab:
 				# 3i93jd QuickScrub
-				import qshot.sm.gui.shotform_scratch as details_scratch
+				import qshot.entities.shot.form_old.shotform_scratch as details_scratch
 				details_scratch._after_grid_selection_changed(self, view, rows)
 				return
 
@@ -902,11 +902,11 @@ class EntityPage(object):
 			self.reloadGrid(**args)
 
 		elif what=='rename_shots':
-			import qshot.sm.gui.shotform_scratch as details_scratch
+			import qshot.entities.shot.form_old.shotform_scratch as details_scratch
 			details_scratch.rename_shots(self)
 
 		elif what=='move_shots':
-			import qshot.sm.gui.shotform_scratch as details_scratch
+			import qshot.entities.shot.form_old.shotform_scratch as details_scratch
 			details_scratch.move_shots(self)
 
 		elif what == 'open_dir':

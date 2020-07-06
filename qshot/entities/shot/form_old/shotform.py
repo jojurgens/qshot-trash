@@ -18,14 +18,14 @@ from qshot.lib.qpath import Path
 import qshot.config as CONFIG
 import qshot.config._stupid_gui_config
 import qshot.qt.delayedSignalProxy
-import qshot.sm.gui.shotform_widgets as details_widgets
+import qshot.entities.shot.form_old.shotform_widgets as details_widgets
 import qshot.gui.misc
 import qshot.gui.tagEditor2 as tagEditor2
 import qshot.gui.misc
-import qshot.sm.gui.shotform_moviepanel as shotform_moviepanel
-import qshot.sm.gui.shotform_assetboxes as shotform_assetboxes
-from qshot.sm.gui.shotform_config import getPageConfig
-import qshot.sm.gui.shotform_scratch as scratch
+import qshot.entities.shot.form_old.shotform_moviepanel as shotform_moviepanel
+import qshot.entities.shot.form_old.shotform_assetboxes as shotform_assetboxes
+from qshot.entities.shot.form_old.config import getPageConfig
+import qshot.entities.shot.form_old.shotform_scratch as scratch
 import qshot.entities.shot.page.shot_actions as shat
 import qshot.gui.misc
 import qshot.config._stupid_gui_config
@@ -76,20 +76,20 @@ class Details(_shotform_base.Details):
 
 		self._log.debug('Details._setupUi')
 		if self.projectname == 'knerten4':
-			import qshot.sm.gui.ui.shot_form_knerten4_ui as shot_form_ui
+			import qshot.entities.shot.form_old.ui.shot_form_knerten4_ui as shot_form_ui
 		elif self.projectname in ('knutsen2', 'kutoppen2'):
-			import qshot.sm.gui.ui.shot_form_knutstoppen2_ui as shot_form_ui
+			import qshot.entities.shot.form_old.ui.shot_form_knutstoppen2_ui as shot_form_ui
 		elif self.projectname == 'kardemommeby':
-			import qshot.sm.gui.ui.shot_form_kardemommeby_ui as shot_form_ui
+			import qshot.entities.shot.form_old.ui.shot_form_kardemommeby_ui as shot_form_ui
 		elif self.projectname in NEW_SABEL_UI:
-			import qshot.sm.gui.ui.shot_form_sabeltann_ui as shot_form_ui
+			import qshot.entities.shot.form_old.ui.shot_form_sabeltann_ui as shot_form_ui
 		elif self.projectname in 'kutoppen':
-			import qshot.sm.gui.ui.shot_form_kutoppen_ui as shot_form_ui
+			import qshot.entities.shot.form_old.ui.shot_form_kutoppen_ui as shot_form_ui
 		elif self.projectname == 'odd':
-			import qshot.sm.gui.ui.shot_form_odd2_ui as shot_form_ui
-			import qshot.sm.gui.ui.shot_form_odd_ui as shot_form_ui
+			import qshot.entities.shot.form_old.ui.shot_form_odd2_ui as shot_form_ui
+			import qshot.entities.shot.form_old.ui.shot_form_odd_ui as shot_form_ui
 		else:
-			import qshot.sm.gui.ui.shot_form_ui as shot_form_ui
+			import qshot.entities.shot.form_old.ui.shot_form_ui as shot_form_ui
 
 		self.gui = shot_form_ui.Ui_Form()
 		self.gui.setupUi(self)

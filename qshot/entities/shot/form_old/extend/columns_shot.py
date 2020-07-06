@@ -1,6 +1,6 @@
 from qshot.qt.color import Color2
 import qshot.config as CONFIG
-from qshot.sm.gui.shotform_config import GRID_VISIBLE_COLUMNS
+from qshot.entities.shot.form_old.config import GRID_VISIBLE_COLUMNS
 import qshot.gui.columns.misc_columns as misc_columns
 
 if 1:
@@ -145,7 +145,7 @@ if 1:
 
 def addSmStuff(self):
 	columns_by_name  = self.columns_by_name
-	import qshot.sm.gui.shotform_widgets as det
+	import qshot.entities.shot.form_old.shotform_widgets as det
 	contextmenus = {
 	    'sm_custom_light': det.AssetContextMenu ,
         'sm_mattepaint':   det.AssetContextMenu,
