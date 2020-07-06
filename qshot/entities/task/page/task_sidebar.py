@@ -247,7 +247,8 @@ class SideBar(sidebar.SideBar):
 	def getSidebarFilters(self, caller, guiValues=None):
 		assert caller
 		filters = self.get_standard_filters(caller)
-		if filters.get('custom_search_filter', None):
+		if filters.get('custom_search_filter'):
+			# Custom search active, so all other filters are disabled
 			return filters
 		log = self._log.debug if caller!='hasDefaultFilters' else self._log.nag
 		log('%s-SideBar.get_filters() - called from: %s' \

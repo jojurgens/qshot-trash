@@ -265,9 +265,11 @@ class SideBar(object):
 		               'appPrefs_sidebarGetState',
 		               'statefulWidgetState',
 		               'currentState',
+					   'customSearch',
 		               'mainPageGetPreferences',
 		               'thisFuckingPrefsSavingRefactor'):
-			qshot.RAISE_HELL('Sidebar > sideBarWidget')
+			#qshot.RAISE_HELL('Sidebar > sideBarWidget')
+			key # breakpoint 2020-07
 		return getattr(self.sideBarWidget, key)
 
 	@property
@@ -315,24 +317,25 @@ class SideBar(object):
 		# both SideBar.get_standard_filters() and sidebar_filters.getSidebarFilters().
 		# Should only happen in one place
 		filters = {'custom_search_filter': False}
-		customSearch = getattr(self.gui, 'customSearch', None)
-		if not customSearch:
-			return filters
-		if customSearch.checkBox.isChecked():
-			qshot.RAISE_HELL('custom_search_filter')
-			if customSearch.text().startswith('qshot://'):
-				filters.update({
-				    'url': True,
-					'custom_search_filter': True,
-				    c.sidebar_textSearch: customSearch.text()})
-				return filters
-			else:
-				key, value = customSearch.text().split(':')
-				filters.update({
-					'conditions': {'operator': 'all',
-				                   'conditions': [[key, 'is', value.split(',')]]}
-					           })
-				return filters
+		##customSearch = getattr(self.gui, 'customSearch', None)
+		##if not customSearch:
+		##	qshot.RAISE_HELL('not customSearch')
+		##	return filters
+		##if customSearch.checkBox.isChecked():
+		##	#qshot.RAISE_HELL('custom_search_filter')
+		##	if customSearch.text().startswith('qshot://'):
+		##		filters.update({
+		##		    'url': True,
+		##			'custom_search_filter': True,
+		##		    c.sidebar_textSearch: customSearch.text()})
+		##		return filters
+		##	else:
+		##		key, value = customSearch.text().split(':')
+		##		filters.update({
+		##			'conditions': {'operator': 'all',
+		##		                   'conditions': [[key, 'is', value.split(',')]]}
+		##			           })
+		##		return filters
 
 		if self.SEARCH_FIELD_UGLY_HACK.text():
 			filters[c.sidebar_textSearch] = self.SEARCH_FIELD_UGLY_HACK.text()
@@ -521,6 +524,7 @@ class CustomSearchWidget(QtGui.QWidget):
 		layout.addWidget(self.lineEdit)
 
 	def setActive(self, state, text, label='Custom Filter', blockSignals=False):
+		#if self.parent().config_page['page_type'] not in ('Sequence', 'Asset', 'Take', 'Version', 'Assetfile'):
 		self._log.debug('')
 		qth.setValue(self.checkBox, state, True)
 		qth.setValue(self.lineEdit, text, True)
