@@ -301,7 +301,7 @@
   <customwidget>
    <class>ComboBox</class>
    <extends>QComboBox</extends>
-   <header>qshot.entities.shot.form_old.shotform_widgets</header>
+   <header>qshot.entities.shot.form_old.shitform_widgets</header>
   </customwidget>
   <customwidget>
    <class>ClearableLineEdit</class>

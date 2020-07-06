@@ -346,7 +346,7 @@ class Ui_Form(object):
 		self.positionLabel_6.setText(_translate("Form", "Info", None))
 
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
-from qshot.entities.shot.form_old.shotform_widgets import LineEdit
+from qshot.entities.shot.form_old.shitform_widgets import LineEdit
 
 if __name__ == "__main__":
 	import sys

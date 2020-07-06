@@ -626,7 +626,7 @@ Username</string>
   <customwidget>
    <class>LineEdit</class>
    <extends>QLineEdit</extends>
-   <header>qshot.entities.shot.form_old.shotform_widgets</header>
+   <header>qshot.entities.shot.form_old.shitform_widgets</header>
   </customwidget>
  </customwidgets>
  <resources/>

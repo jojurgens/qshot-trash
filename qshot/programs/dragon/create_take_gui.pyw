@@ -74,7 +74,7 @@ import qshot.programs.dragon.paths as paths
 import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.config as dragon_config
 import qshot.entities.shot.form_old.config as details_config
-import qshot.entities.shot.form_old.shotform as shotform
+import qshot.entities.shot.form_old.shitform as shotform
 
 IGNORE_AUDIO_DEBUG_HACKALOOBA = True
 import qshot.loggers2 as loggers
@@ -520,7 +520,7 @@ class CreateTakeGui(QtGui.QMainWindow):
 
 
 
-import qshot.entities.shot.form_old.shotform as shotform
+import qshot.entities.shot.form_old.shitform as shotform
 class Form(QtCore.QObject, shotform._FormBase):
 	signal_shoot_frame = QtCore	.pyqtSignal()
 	signal_save = QtCore.pyqtSignal()

@@ -145,7 +145,7 @@ if 1:
 
 def addSmStuff(self):
 	columns_by_name  = self.columns_by_name
-	import qshot.entities.shot.form_old.shotform_widgets as det
+	import qshot.entities.shot.form_old.shitform_widgets as det
 	contextmenus = {
 	    'sm_custom_light': det.AssetContextMenu ,
         'sm_mattepaint':   det.AssetContextMenu,

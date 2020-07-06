@@ -5,7 +5,7 @@ from qshot.qt import QtGui,QtCore,Qt
 import qshot.icons2 as qicons
 from qshot import Path
 import qshot.qt.color as color3
-import qshot.entities.shot.form_old.config.shotform_cnf_solan3 as config_solan3
+import qshot.entities.shot.form_old.config.shitform_cnf_solan3 as config_solan3
 
 CACHE = Path(__file__).parent / 'shot_cache.pcl'
 

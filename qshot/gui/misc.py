@@ -359,8 +359,8 @@ class _DebugMenuActions(object):
 	                   lambda x: parent.resize_window(2560, 1160))
 
 		def angelsQuickFix():
-			import qshot.entities.shot.form_old.shotform_scratch
-			menu.x = qshot.entities.shot.form_old.shotform_scratch.AngelsQuickFix(self.mainWindow())
+			import qshot.entities.shot.form_old.shitform_scratch
+			menu.x = qshot.entities.shot.form_old.shitform_scratch.AngelsQuickFix(self.mainWindow())
 		qth.makeAction(subMenu, "Angel's WidthFix", lambda x: angelsQuickFix())
 
 	def showColorEditor(self):

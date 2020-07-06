@@ -1033,7 +1033,7 @@ wolf wolverine wombat woodchuck'''
 TAGS = TAGS.replace('\n', ' ').split(' ')
 TAGS = sorted([w.strip().replace('@',' ') for w in TAGS if w], key=str.lower)
 if __name__=='__main__':
-    import qshot.entities.shot.form_old.shotform_widgets as dw
+    import qshot.entities.shot.form_old.shitform_widgets as dw
     from qshot.qt import QtGui
     qapp = QtGui.QApplication([])
     widget = XMultiTagEdit(None)

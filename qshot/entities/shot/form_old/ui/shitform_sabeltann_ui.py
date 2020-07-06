@@ -19,7 +19,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(1020, 796)
+		Form.resize(1296, 1100)
 		Form.setStyleSheet(_fromUtf8(""))
 
 		self.horizontalLayout_8 = QtGui.QHBoxLayout(Form)
@@ -108,7 +108,7 @@ class Ui_Form(object):
 		self.TOP_SHITBANG.setObjectName(_fromUtf8("TOP_SHITBANG"))
 
 		self.filmStripAndWebView_scrollAreaWidgetContents = QtGui.QWidget()
-		self.filmStripAndWebView_scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 298, 90))
+		self.filmStripAndWebView_scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 491, 127))
 		self.filmStripAndWebView_scrollAreaWidgetContents.setStyleSheet(_fromUtf8(""))
 		self.filmStripAndWebView_scrollAreaWidgetContents.setObjectName(_fromUtf8("filmStripAndWebView_scrollAreaWidgetContents"))
 
@@ -563,7 +563,7 @@ class Ui_Form(object):
 		self.left_scrollArea.setObjectName(_fromUtf8("left_scrollArea"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 691, 707))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 774, 1011))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_12 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -575,12 +575,15 @@ class Ui_Form(object):
 		self.widget.setStyleSheet(_fromUtf8(""))
 		self.widget.setObjectName(_fromUtf8("widget"))
 
-		self.verticalLayout_26 = QtGui.QVBoxLayout(self.widget)
-		self.verticalLayout_26.setContentsMargins(0, 0, 8, 0)
-		self.verticalLayout_26.setSpacing(6)
-		self.verticalLayout_26.setObjectName(_fromUtf8("verticalLayout_26"))
+		self.verticalLayout_4 = QtGui.QVBoxLayout(self.widget)
+		self.verticalLayout_4.setMargin(0)
+		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
 
-		self.frame_1_layers_anim_notes = QtGui.QFrame(self.widget)
+		self.splitter = QtGui.QSplitter(self.widget)
+		self.splitter.setOrientation(QtCore.Qt.Vertical)
+		self.splitter.setObjectName(_fromUtf8("splitter"))
+
+		self.frame_1_layers_anim_notes = QtGui.QFrame(self.splitter)
 		self.frame_1_layers_anim_notes.setMinimumSize(QtCore.QSize(0, 200))
 		self.frame_1_layers_anim_notes.setMaximumSize(QtCore.QSize(16777215, 300))
 		self.frame_1_layers_anim_notes.setStyleSheet(_fromUtf8(""))
@@ -697,9 +700,8 @@ class Ui_Form(object):
 		self.verticalLayout_11.addWidget(self.f_sm_anim)
 		self.verticalLayout_14.addWidget(self.box_animation)
 		self.horizontalLayout_6.addLayout(self.verticalLayout_14)
-		self.verticalLayout_26.addWidget(self.frame_1_layers_anim_notes)
 
-		self.frame_2_set_prop_camera_puppet_vfx = QtGui.QFrame(self.widget)
+		self.frame_2_set_prop_camera_puppet_vfx = QtGui.QFrame(self.splitter)
 		self.frame_2_set_prop_camera_puppet_vfx.setMinimumSize(QtCore.QSize(0, 201))
 		self.frame_2_set_prop_camera_puppet_vfx.setStyleSheet(_fromUtf8(""))
 		self.frame_2_set_prop_camera_puppet_vfx.setFrameShape(QtGui.QFrame.NoFrame)
@@ -1016,36 +1018,36 @@ class Ui_Form(object):
 		spacerItem10 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_9.addItem(spacerItem10)
 
-		self.setprop_copy = QtGui.QPushButton(self.box_sets_props)
-		self.setprop_copy.setMaximumSize(QtCore.QSize(14, 14))
-		self.setprop_copy.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.setprop_copy.setText(_fromUtf8(""))
-		self.setprop_copy.setIcon(icon2)
-		self.setprop_copy.setFlat(True)
-		self.setprop_copy.setObjectName(_fromUtf8("setprop_copy"))
-		self.horizontalLayout_9.addWidget(self.setprop_copy)
+		self.setdress_copy = QtGui.QPushButton(self.box_sets_props)
+		self.setdress_copy.setMaximumSize(QtCore.QSize(14, 14))
+		self.setdress_copy.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.setdress_copy.setText(_fromUtf8(""))
+		self.setdress_copy.setIcon(icon2)
+		self.setdress_copy.setFlat(True)
+		self.setdress_copy.setObjectName(_fromUtf8("setdress_copy"))
+		self.horizontalLayout_9.addWidget(self.setdress_copy)
 
-		self.setprop_paste = QtGui.QPushButton(self.box_sets_props)
-		self.setprop_paste.setMaximumSize(QtCore.QSize(14, 14))
-		self.setprop_paste.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.setprop_paste.setText(_fromUtf8(""))
-		self.setprop_paste.setIcon(icon3)
-		self.setprop_paste.setFlat(True)
-		self.setprop_paste.setObjectName(_fromUtf8("setprop_paste"))
-		self.horizontalLayout_9.addWidget(self.setprop_paste)
+		self.setdress_paste = QtGui.QPushButton(self.box_sets_props)
+		self.setdress_paste.setMaximumSize(QtCore.QSize(14, 14))
+		self.setdress_paste.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.setdress_paste.setText(_fromUtf8(""))
+		self.setdress_paste.setIcon(icon3)
+		self.setdress_paste.setFlat(True)
+		self.setdress_paste.setObjectName(_fromUtf8("setdress_paste"))
+		self.horizontalLayout_9.addWidget(self.setdress_paste)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_9)
 
-		self.f_asset_setprop = TagEditor(self.box_sets_props)
-		self.f_asset_setprop.setMinimumSize(QtCore.QSize(0, 71))
-		self.f_asset_setprop.setMaximumSize(QtCore.QSize(16777215, 16777215))
+		self.f_asset_setdress = TagEditor(self.box_sets_props)
+		self.f_asset_setdress.setMinimumSize(QtCore.QSize(0, 71))
+		self.f_asset_setdress.setMaximumSize(QtCore.QSize(16777215, 16777215))
 
 		font = QtGui.QFont()
 		font.setPointSize(8)
-		self.f_asset_setprop.setFont(font)
-		self.f_asset_setprop.setFocusPolicy(QtCore.Qt.StrongFocus)
-		self.f_asset_setprop.setStyleSheet(_fromUtf8("background-color: rgb(57, 57, 57)"))
-		self.f_asset_setprop.setObjectName(_fromUtf8("f_asset_setprop"))
-		self.verticalLayout_2.addWidget(self.f_asset_setprop)
+		self.f_asset_setdress.setFont(font)
+		self.f_asset_setdress.setFocusPolicy(QtCore.Qt.StrongFocus)
+		self.f_asset_setdress.setStyleSheet(_fromUtf8("background-color: rgb(57, 57, 57)"))
+		self.f_asset_setdress.setObjectName(_fromUtf8("f_asset_setdress"))
+		self.verticalLayout_2.addWidget(self.f_asset_setdress)
 		self.horizontalLayout_3.addLayout(self.verticalLayout_2)
 
 		self.verticalLayout_3 = QtGui.QVBoxLayout()
@@ -1106,7 +1108,7 @@ class Ui_Form(object):
 		self.verticalLayout_6.addLayout(self.horizontalLayout_3)
 		self.horizontalLayout_7.addWidget(self.box_sets_props)
 		self.verticalLayout.addLayout(self.horizontalLayout_7)
-		self.verticalLayout_26.addWidget(self.frame_2_set_prop_camera_puppet_vfx)
+		self.verticalLayout_4.addWidget(self.splitter)
 		self.verticalLayout_12.addWidget(self.widget)
 		self.left_scrollArea.setWidget(self.scrollAreaWidgetContents)
 		self.verticalLayout_24.addWidget(self.left_scrollArea)
@@ -1184,13 +1186,13 @@ class Ui_Form(object):
 		self.set_paste.setStatusTip(_translate("Form", "Paste props", None))
 		self.label_10.setToolTip(_translate("Form", "Assign Vehicles, SetDress, Vfx etc to selected shot", None))
 		self.label_10.setStatusTip(_translate("Form", "Assign Vehicles, SetDress, Vfx etc to selected shot", None))
-		self.label_10.setText(_translate("Form", "SetProps", None))
-		self.setprop_copy.setToolTip(_translate("Form", "Copy ALL assets", None))
-		self.setprop_copy.setStatusTip(_translate("Form", "Copy ALL assets", None))
-		self.setprop_paste.setToolTip(_translate("Form", "Paste Vehicles, SetDress, Vfx, etc", None))
-		self.setprop_paste.setStatusTip(_translate("Form", "Paste Vehicles, SetDress, Vfx, etc", None))
-		self.f_asset_setprop.setToolTip(_translate("Form", "Assign Vehicles, SetDress, Vfx etc to selected shot", None))
-		self.f_asset_setprop.setStatusTip(_translate("Form", "Assign Vehicles, SetDress, Vfx etc to selected shot", None))
+		self.label_10.setText(_translate("Form", "Setdress", None))
+		self.setdress_copy.setToolTip(_translate("Form", "Copy ALL assets", None))
+		self.setdress_copy.setStatusTip(_translate("Form", "Copy ALL assets", None))
+		self.setdress_paste.setToolTip(_translate("Form", "Paste Vehicles, SetDress, Vfx, etc", None))
+		self.setdress_paste.setStatusTip(_translate("Form", "Paste Vehicles, SetDress, Vfx, etc", None))
+		self.f_asset_setdress.setToolTip(_translate("Form", "Assign Vehicles, SetDress, Vfx etc to selected shot", None))
+		self.f_asset_setdress.setStatusTip(_translate("Form", "Assign Vehicles, SetDress, Vfx etc to selected shot", None))
 		self.label_9.setText(_translate("Form", "Props", None))
 		self.prop_copy.setToolTip(_translate("Form", "Copy ALL assets", None))
 		self.prop_copy.setStatusTip(_translate("Form", "Copy ALL assets", None))
@@ -1202,8 +1204,8 @@ class Ui_Form(object):
 from qshot.gui.tagEditor2 import TagEditor
 from qshot.qgrid2.gridCombo import GridSelectCombo
 from qshot.qt.widgets.stateful import StatefulSplitter
-from qshot.entities.shot.form_old.shotform_moviepanel import MovieAgeWarning, WebView, _AutoResizeScrollArera
-from qshot.entities.shot.form_old.shotform_widgets import CompletionTextEdit, LineEdit
+from qshot.entities.shot.form_old.shitform_moviepanel import MovieAgeWarning, WebView, _AutoResizeScrollArera
+from qshot.entities.shot.form_old.shitform_widgets import CompletionTextEdit, LineEdit
 from qshot.thumbnail.widgets import FilmStripButton
 import qshot.ui.icons_gui.gui_qrc
 import qshot.ui.icons.qrc
