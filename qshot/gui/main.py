@@ -52,6 +52,9 @@ Tags not updating until refresh
 Stupid checkboxcombo not showing selection first time
 XMultiTagEdit - shitty, tabbing is broken (focusNextPrevChild)
 Refresh checkBoxCombo on select (eg tags, asset combos need to show newly created items)
+Selection lost when sorting
+Fix Show Selected
+"Mark" shots
 """
 
 # Observe PEP-8 - mostly. All the ususal stuff applies, except...

@@ -46,6 +46,22 @@ _ASSET_TYPES = ['char', 'prop', 'set', 'setdress',
 
 import _shotform_base
 
+if 0:
+	# Navigation helpers...
+	# This is where the Form panel is inited from
+	import qshot.gui.pages.entity_page_gui as __x
+	__x.EntityPage_Gui._buildDetailsTab
+	# if
+	qshot.config.projects.has_shotform
+
+	# Some helper methdos here and there
+	__x.EntityPage_Gui.detailsTabActive
+	__x.EntityPage_Gui._detailsTab
+	__x.EntityPage_Gui._detailsPage
+
+	__x.EntityPage_Gui.hasMainTabs() and not self.isFormTab()
+
+
 class Details(_shotform_base.Details):
 	page_type = None
 	_scratch = scratch
@@ -58,7 +74,7 @@ class Details(_shotform_base.Details):
 	_resized  = QtCore.pyqtSignal()
 
 	def __repr__(self):
-		rpr = super(Details, self).__repr__()
+		rpr = _shotform_base.Details.__repr__(self)
 		if self.current_entity:
 			try:
 				rpr += ' (%s/%s)' % (self.current_entity['projectname'],

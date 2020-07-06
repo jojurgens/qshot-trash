@@ -1,6 +1,4 @@
 # -*- coding: utf-8-*-
-"""This is still in use, but it's old shitcode that should be completely rewritten"""
-
 __all__ = ['Details', 'Form', 'prent2']
 
 import os
@@ -45,6 +43,21 @@ _ASSET_TYPES = ['char', 'prop', 'set', 'setdress',
 				'setprop', 'setext', 'vfx', 'vehicle']
 
 import _shotform_base
+
+if 0:
+	# Navigation helpers...
+	# This is where the Form panel is inited from
+	import qshot.gui.pages.entity_page_gui as __x
+	__x.EntityPage_Gui._buildDetailsTab
+	# if
+	qshot.config.projects.has_shotform
+
+	# Some helper methdos here and there
+	__x.EntityPage_Gui.detailsTabActive
+	__x.EntityPage_Gui._detailsTab
+	__x.EntityPage_Gui._detailsPage
+
+	__x.EntityPage_Gui.hasMainTabs() and not self.isFormTab()
 
 class Details(_shotform_base.Details):
 	page_type = None

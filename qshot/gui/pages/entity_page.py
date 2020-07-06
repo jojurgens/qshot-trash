@@ -1302,9 +1302,10 @@ class PageConfig(sdict):
 		del(pageArguments_novalue)
 
 		self.has_shotform = (self.page_type=='Shot' and not self.is_subtab
-		                     and self.projectname in qshot.config.projects.has_shotform)
-
-		##self.setLoadLimit()
+		                     and (self.projectname in qshot.config.projects.has_shotform
+								  or self.projectname in qshot.config.projects.has_shotform_2020))
+		if self.has_shotform:
+			self.has_shotform_2020 = self.projectname in qshot.config.projects.has_shotform_2020
 
 	def _getGridConfig(self, pageConfig, config_overrides, owner, gridConfig):
 		if gridConfig:

@@ -96,7 +96,9 @@ class PanelManager(object):
 	def _detailsTab(self):
 		page = self._mainPage()
 		widget = page.GUI.panels.get('entityMainForm')
-		import qshot.entities.shot.form_old.shitform as mod
+		# Help Wing with syntax completion. Note that older movies use the old
+		# ShitForm, so this will give wrong results in som cases maybe but so be it
+		import qshot.entities.shot.form.shotform as mod
 		isinstance(widget, mod.Details)
 		return widget
 	detailsTab = property(_detailsTab)
@@ -207,7 +209,6 @@ class LazyWidget(QtGui.QWidget):
 		self._log.nag('')
 		self._built = False
 		self._build_method = build_method
-		self._JUNIOR_SOLAN_HACK = False
 
 	def buildLazyWidget(self, load=False):
 		SPACE = 0
@@ -498,10 +499,15 @@ class EntityPage_Gui(object):
 	def _buildDetailsTab(self):
 		self._log.debug('_buildDetailsTab (%s)' % (self.parentName2018))
 
-		def lazy_build(_JUNIOR_SOLAN_HACK=False):
-			self._log.debug('/START _buildDetailsTab > lazy_build (%s)' % (self.parentName2018))
+		def lazy_build():
+			self._log.info('/START _buildDetailsTab > lazy_build (%s)' % (self.parentName2018))
 			tm = ttm()
-			module = self._get_module('details')
+			if self.config_page.has_shotform_2020 or 'dev' in __file__:
+				import qshot.entities.shot.form.shotform as module
+			else:
+				import qshot.entities.shot.form_old.shitform as module
+
+
 			tab_details = module.DetailsTab(self.widget, self.app2018,
 			                                self.project, self.page)
 			self.mainTabs['entityForm'] = tab_details
@@ -872,10 +878,6 @@ class EntityPage_Gui(object):
 			if module is None:
 				import qshot.gui.pages.tabs as module
 			return module
-
-		if self.page_type=='Shot' and what=='details':
-			import qshot.entities.shot.form_old.shitform
-			return qshot.entities.shot.form_old.shitform
 
 		if what in self.config_page.classes:
 			return self.config_page.classes[what]

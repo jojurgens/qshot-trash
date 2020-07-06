@@ -4657,6 +4657,14 @@ proj.launch-config = {loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscri
                       loc('../../knutsen2.bat'): ('project',
         (u'kutoppen  S:/pipeline/test_projects/qshot_test_project/asset/animal/dog/model/dev/dog_model.ma',
          '')),
+                      loc('../../qshot-stable/qshot/sm/footage/refresh_take_data.py'): ('p'\
+        'roject',
+        (u' hakkebakke 1',
+         '')),
+                      loc('../../../Users/Jo/Desktop/flask-sqlacodegen/sqlacodegen/main.py'): ('p'\
+        'roject',
+        (u'mysql://root:a@localhost:3306/pfx_dw',
+         '')),
                       loc('../_run_coverage.py'): ('project',
         (u'test',
          '')),
@@ -4708,14 +4716,6 @@ proj.launch-config = {loc('file:S:/pipeline/qscripts/qscripts/qscripts-dev/qscri
          '')),
                       loc('../web/django/manage.py'): ('project',
         (u'runserver',
-         '')),
-                      loc('../../qshot-stable/qshot/sm/footage/refresh_take_data.py'): ('p'\
-        'roject',
-        (u' hakkebakke 1',
-         '')),
-                      loc('../../../Users/Jo/Desktop/flask-sqlacodegen/sqlacodegen/main.py'): ('p'\
-        'roject',
-        (u'mysql://root:a@localhost:3306/pfx_dw',
          '')),
                       loc('file:s:/pipeline/qscripts/studio/studio-dev/studio/environment/environment.py'): ('p'\
         'roject',
