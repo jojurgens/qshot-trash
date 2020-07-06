@@ -59,20 +59,13 @@ class Details(_shotform_base.Details):
 
 	def __repr__(self):
 		rpr = super(Details, self).__repr__()
-		try:
-			rpr += self._entityStr()
-		except:
-			pass
-		return rpr
-
-	def _entityStr(self):
 		if self.current_entity:
 			try:
-				return ' (%s/%s)' % (self.current_entity['projectname'],
+				rpr += ' (%s/%s)' % (self.current_entity['projectname'],
 				                     self.current_entity['code'])
 			except:
 				pass
-		return ' (%s/None)' % self.projectname
+		return rpr
 
 	def __build():pass
 
@@ -315,14 +308,11 @@ class Details(_shotform_base.Details):
 
 	def __load(): pass
 
-	def disable(self, state=True):
-		if state:
-			qshot.RAISE_HELL('disable')
-
 	def _formGridSelectionChanged(self, data):
-		if data[qgconst.SL_ROWDATA]:
+		if data[qgconst.SL_ROWDATA]: # da fokk
 			self.load(data[qgconst.SL_ROWDATA][0])
-
+		else:
+			self.load(None)
 
 	def load(self, entity, force=False):
 		self._log.debug('DetailsTab.load')
@@ -342,13 +332,8 @@ class Details(_shotform_base.Details):
 			return
 		else:
 			entity = entity[0]
-##		sg = entity['code'],entity['shotgroup_id']
-##		controlKeyDown =  QtGui.QApplication.keyboardModifiers() & Qt.ControlModifier
-##		if force:
-##			controlKeyDown = False
+
 		if not force:
-##			if controlKeyDown:
-##				print 'CONTROL KEY IS DOWN; ABORT'
 			if self.current_entity and self.current_entity['id'] == entity['id']:
 				return
 ##				# Angel's ShotGroup bug:
@@ -643,20 +628,17 @@ class _FormBase(object):
 		self._connect_slots()
 		self._setupCompleters()
 		self._fill_combos()
+		self.__repr__()
 
 		for name, widget in self.gui.__dict__.items():
 			if hasattr(widget, 'setStatusTip'):
 				help = self._getHelpText(name, True)
 				widget.setStatusTip(help)
 
-
 	def __repr__(self):
 		rpr = super(_FormBase, self).__repr__()
-		try:
-			rpr += self.daddy._entityStr()
-		except:
-			pass
-		return rpr
+		proj_ent = self.daddy.__repr__().split('(')[-1]
+		return '%s (%s' % (rpr, proj_ent)
 
 	def widgets(self):
 		widgets = dict((name[2:], widget) \
@@ -706,10 +688,8 @@ class _FormBase(object):
 		self.daddy.multi_selected = len(sourcedata)>1 # deprecate
 		self.daddy.initial_values = sourcedata
 
-
 	def set_widget_value(self, name, widget, rows):
-		if name in ('task_shoot_start','_dialogueYes', '_dialogueNo',
-		            '_dialogueUnknown','sm_breakdown_status',
+		if name in ('task_shoot_start', 'sm_breakdown_status',
 		            'sm_puppet', 'sm_prop_anim', 'location'):
 			return
 		if rows in ([{}], {}):
@@ -770,7 +750,6 @@ class _FormBase(object):
 			prent2('w6', value, widget)
 			qth.setValue(widget, value, True)
 
-
 	def set_widget_value_qtake(self, widget, value, prnt=False):
 		"""Used by Qtake"""
 		def prent(x):
@@ -825,7 +804,6 @@ class _FormBase(object):
 		else:
 			prent2('w6', value, widget)
 			qth.setValue(widget, value, True)
-
 
 	def clear(self, save=False):
 		self._log.debug('')
@@ -889,7 +867,6 @@ class _FormBase(object):
 				print 'no default value:',w
 		return False
 
-
 	def set_dirty(self, dirty=None, caller=''):
 		#self._log.debug('')
 		if dirty is None:
@@ -898,7 +875,6 @@ class _FormBase(object):
 		self._log.debug('set_dirty %s caller: %s' % (dirty, caller))
 ##		if dirty:
 ##		self.app18.gui.hidePopupThing()
-
 
 	def check_for_unsaved_changes(self):
 		self._log.debug('')
@@ -914,7 +890,6 @@ class _FormBase(object):
 			if reply==QtGui.QMessageBox.Yes:
 				self.daddy.save()
 
-
 	def show_message(self, lines, timeout=1000, force=False):
 		if not qshot.DEV:
 			return
@@ -926,7 +901,6 @@ class _FormBase(object):
 		self._saved_popupmessage = PopupMessageWidget(w)
 		self._saved_popupmessage.showMessage('<br>'.join(lines), timeout=timeout)
 		self._saved_popupmessage.updatePosition(QtCore.QPoint((w.x()+w.width()/2),0))
-
 
 	def show_help(self, force):
 		self._log.debug('')
@@ -953,7 +927,6 @@ class _FormBase(object):
 			self._popup_messages_showing = False
 			for pop in self._popup_messages:
 				pop.hide()
-
 
 	def _getHelpText(self, name, stripHtml=True):
 		config = self.pconfig.CONFIG.get(name, {})
@@ -1071,7 +1044,6 @@ class Form(_FormBase):
 ##			self.gui.f_time_of_day.fill(self.pconfig.TIME_OF_DAY, firstEmpty=True)
 ##			self.gui.f_sm_mattepaint.fill(self.pconfig.MATTEPAINT, firstEmpty=True)
 
-
 	def create_take(self, *x):
 		# The take page is child of the Shot > Take subtab page, so it's the same
 		# when CreateTake is launched from Details ta, from the Take subtab or when
@@ -1089,12 +1061,11 @@ class Form(_FormBase):
 	def _on_take_edited(self, *x):
 		scr.on_take_created(self, *x)
 
-
 	def _connect_slots(self):
 		daddy = self.daddy
 
 		self._connect_help(daddy)
-		self._connect_tabbing()
+		##self._connect_tabbing()
 		self._connect_editSignal_to_setDirty(daddy)
 		self._connect_copyPasteButtons()
 		self._connect_puppet_widgets()
@@ -1106,7 +1077,6 @@ class Form(_FormBase):
 			self.gui.button_loadShotGroup.clicked.connect(
 				lambda: self.shotGroup.loadGroupInGrid())
 
-
 	def _connect_help(self, daddy):
 		action = QtGui.QAction(daddy)
 		action.setShortcut('F1')
@@ -1115,10 +1085,9 @@ class Form(_FormBase):
 		action.triggered[bool].connect(show_help)
 		daddy.addAction(action)
 		self.gui.helpButton.clicked.connect(lambda *x: show_help(daddy))
-
-
+	"""
 	def _connect_tabbing(self):
-		pass
+		self
 ##		for previous, current, next in [
 ##	        [self.gui.f_title, self.gui.f_sm_passes, self.gui.f_sm_anim],
 ##	        [self.gui.f_sm_set, self.gui.f_sm_prop_anim, self.gui.f_sm_camera],
@@ -1129,8 +1098,7 @@ class Form(_FormBase):
 ##	        ]:
 ##			current.focusPrevious.connect(previous.setFocus)
 ##			current.focusNext.connect(next.setFocus)
-
-
+	"""
 	def _connect_copyPasteButtons(self):
 		contr = self.daddy.controller()
 		if hasattr(self.gui, 'puppet_copy'):
@@ -1149,7 +1117,6 @@ class Form(_FormBase):
 				if qshot.DEV:
 					copy.setToolTip(copy.toolTip()+'\ncopy_assets/paste_'+typ)
 
-	# obfuscate fails here
 	def _connect_editSignal_to_setDirty(self, daddy):
 		self._log.debug('Connect edited signals on widgets to self.set_dirty')
 		for name, widget in self.widgets().items():
@@ -1193,13 +1160,6 @@ class Form(_FormBase):
 			else:
 				print TypeError("98981 - unsupported widget type: '%s' (%s)" \
 					            % (name, str(widget)))
-
-		if hasattr(self.gui, 'rb_dialogueUnknown'):
-			for rb, value in [(self.gui.rb_dialogueUnknown, None),
-				              (self.gui.rb_dialogueNo, False),
-				              (self.gui.rb_dialogueYes, True)]:
-				rb.clicked.connect(lambda w=rb, v=value, *x:
-					               scratch.save(DADDY, w, 'has_dialogue', v))
 
 	def _connect_puppet_widgets(self):
 		for name, widget in self.gui.__dict__.items():
@@ -1301,7 +1261,6 @@ class Form(_FormBase):
 		                                    project_id=self.daddy.config_page['project']['id'])
 		#project_id=self.daddy.config_page['project']['id'],)
 
-
 		for asstype in _ASSET_TYPES:
 			widget = getattr(self.gui, 'f_asset_'+asstype, None)
 			if widget is None and asstype=='setprop':
@@ -1309,26 +1268,6 @@ class Form(_FormBase):
 			if not widget is None:
 				widget.setCompleterClass(completerClass = details_widgets.SabelAssetCompleter2018,
 										assetType=asstype, assets=self.pconfig.ASSETS)
-
-##			tags, char, prop, vfx, vehicle, sets, setdress = (
-##			    self.gui.f_tagstr, self.gui.f_asset_char, self.gui.asset_prop,
-##		                                     self.gui.f_sm_prop_anim,
-##		                                     self.gui.f_sm_puppet,
-##		                                     getattr(self.gui, 'f_sets', None),
-##		                                     getattr(self.gui, 'f_asset_other', None))
-
-##			if not which or 'prop' in which:
-##				props.setCompleterClass(details_widgets.SmAssetCompleter, 'prop', pconfig=self.pconfig)
-##
-##			if not which or 'puppet' in which:
-##				puppets.setCompleterClass(details_widgets.SmAssetCompleter, 'puppet', pconfig=self.pconfig)
-##
-##			if sets is not None and (not which or 'sets' in which):
-##				sets.setCompleterClass(details_widgets.SmAssetCompleter, 'sets', pconfig=self.pconfig)
-##
-##			if sets is not None and (not which or 'other' in which):
-##				other.setCompleterClass(details_widgets.SmAssetCompleter, 'other', pconfig=self.pconfig)
-
 
 	def _on_widget_lost_focus(self, widget, value):
 		"""Called when ``looseFocus`` is emitted by the EditWidgets.
@@ -1369,10 +1308,6 @@ class Form(_FormBase):
 		self.gui.f_id.setText(str(ent['id']))
 		self._set_framelength_label(sourcedata)
 
-		# dialogue radioButtons
-		if hasattr(self.gui, 'rb_dialogueUnknown') and 'has_dialogue' in ent:
-			self._set_dialogue_radioButtons(ent['has_dialogue'])
-
 		if self.shotGroup:
 			self.shotGroup.setText(sourcedata[0])
 		self.daddy.setting_initial_values = None
@@ -1387,20 +1322,6 @@ class Form(_FormBase):
 		##else:
 		self.daddy.showThumbnail() # always hide webview when loading new entity
 
-	def clear(self, save=False):
-		super(Form, self).clear(save)
-		self.gui.thumbSucker23._thumbnail = None
-		self.gui.thumbSucker23.repaint()
-		self.gui.webView.setHtml('')
-
-	def _set_dialogue_radioButtons(self, dialogue):
-		if dialogue is None:
-			self.gui.rb_dialogueUnknown.setChecked(True)
-		elif dialogue:
-			self.gui.rb_dialogueYes.setChecked(True)
-		else:
-			self.gui.rb_dialogueNo.setChecked(True)
-
 	def _set_framelength_label(self, sourcedata):
 		if sourcedata[0].get('cut_duration'):# is not None and ent['cut_out'] is not None:
 			self.gui.label_length.show()
@@ -1410,30 +1331,6 @@ class Form(_FormBase):
 		else:
 			self.gui.label_length.hide()
 		self.daddy.setting_initial_values = None
-
-
-	def _set_breakdown_status_buttons(self, same, reject, missing):
-		values = [e.sourcedata['sm_breakdown_status']\
-		          for e in self.daddyGrid.views().getSelected()]
-		if len(set(values))>1:
-			same,reject,missing = False, False, False
-		for name, value in [('same',same),('reject',reject), ('missing',missing)]:
-			butt = getattr(self.gui, 'breakdown_'+name)
-			butt.blockSignals(True)
-			butt.setChecked(value)
-			butt.blockSignals(False)
-
-	def _save_breakdown_status(self, what):
-		self.set_widget_value('sm_breakdown_status',
-	                          self.gui.f_sm_breakdown_status,
-	                          [{'sm_breakdown_status': what}])
-		self._set_breakdown_status_buttons(reject=what=='reject',
-		                                   missing=what=='missing',
-		                                   same=what=='same')
-		if RELOAD: reload(scratch) # ok
-		ids = [e.sourcedata['id'] for e in self.daddyGrid.views().getSelected()]
-		scratch.save_MULTI_SHITBANG(self.daddy, 'sm_breakdown_status', ids, what)
-
 
 	def add_puppet(self, widget):
 		'''Insert puppet names when user clicks the tiny *Re, So, Lu* etc buttons'''
@@ -1503,8 +1400,6 @@ class Form(_FormBase):
 		self.daddy.set_entity(current_entity, force=True)
 		if hasattr(self.gui, 'f_title'):
 			self.gui.f_title.setFocus()
-
-		self._set_breakdown_status_buttons(False, False, False)
 
 	def _debug_info(self):
 		return self.daddy._debug_info()

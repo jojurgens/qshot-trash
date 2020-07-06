@@ -52,7 +52,6 @@ class LineEdit(QtGui.QLineEdit):
 		super(LineEdit, self).setText(text)
 		self._defaultValue = text
 		self.blockSignals(False)
-		#if not text:
 		self.setDirty(False)
 
 	def focusOutEvent(self, event):
