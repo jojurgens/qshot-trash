@@ -50,6 +50,7 @@ class PlaybackMixin(object):
 
 		if hasattr(menu, 'export'):
 			qshot.RAISE_HELL('export command')
+			# Take page at least uses this
 			menu.export.connect(lambda: self.cmd_export())
 
 	def _mixin_onDoubleClick(self, view, index):

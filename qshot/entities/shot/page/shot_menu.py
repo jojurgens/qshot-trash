@@ -43,7 +43,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			                enabled = len(self.selectedEntities())==1)
 
 		stopMotion = self.first.sourcedata['project'].get('technique').lower()=='stop motion'
-		if stopMotion:
+		if stopMotion and self.parentPage.page_type != 'Movie':
 			self.addSeparator()
 			#shot_actions._create_xsheets_action(self)
 			shot_actions._create_take_action(self)
