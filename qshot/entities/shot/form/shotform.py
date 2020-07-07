@@ -99,7 +99,6 @@ class Details(_shotform_base.Details):
 		elif self.projectname in 'kutoppen':
 			import qshot.entities.shot.form.ui.shot_form_kutoppen_ui as shot_form_ui
 		elif self.projectname == 'odd':
-			import qshot.entities.shot.form.ui.shot_form_odd2_ui as shot_form_ui
 			import qshot.entities.shot.form.ui.shot_form_odd_ui as shot_form_ui
 		else:
 			import qshot.entities.shot.form.ui.shot_form_ui as shot_form_ui
@@ -120,25 +119,12 @@ class Details(_shotform_base.Details):
 
 		self._setupSplitters()
 
-		# deprecate:
-		if hasattr(self.gui, 'quicktimeMenu'):
-			self.gui.quicktimeMenu = \
-				shotform_moviepanel.QuicktimeSettingsMenu(self, self.mainPage.config_global)
-			self.gui.quicktimeSettingsButton.setMenu(self.gui.quicktimeMenu)
-			self.gui.quicktimeSettingsButton.setIcon(qicons2.apps.quicktime_grey.getQIcon())
-
-		self.gui.webView.linkToFormHack(self)
-
 		if hasattr(self.gui, 'tearOff'):
 			self.gui.tearOff.setIcon(qicons2.gui.open_in_new_window.getQIcon())
 			self.gui.tearOff.hide()
 
 		if hasattr(self.gui, 'button_revert'):
 			self.gui.button_revert.hide()
-
-##		if hasattr(self.gui, 'thumbSucker23'):
-##			self.gui.thumbSucker23.clicked.connect(lambda *x: self.showWebView())
-##			self.gui.thumbSucker23.config_page = self.config_page
 
 		self._build_entity_subpage()
 
@@ -231,8 +217,8 @@ class Details(_shotform_base.Details):
 		return self.gui
 
 	def _setupSplitters(self):
-		self.gui.TOP_SHITBANG._setup(self, self.gui.previewSplitter)
-
+		print('Deprecated _setupSplitters')
+		return
 		if hasattr(self.gui, 'previewSplitter'):
 			previewSplitter = self.gui.previewSplitter
 			previewSplitter._setWidgetName(self.objectName()+'/previewSplitter')
@@ -368,9 +354,6 @@ class Details(_shotform_base.Details):
 		else:
 			self._log.info('No entity to load in Shot Form')
 
-		if UI2 and hasattr(self.gui, 'thumbSucker23'):
-			if entity and entity.get('_thumbnail'):
-				self.setThumbnail(entity)
 		self.form.loadShotForm([entity])
 
 		if UI2 and hasattr(self.gui, 'gridCombo') and not self._standalone:
@@ -386,41 +369,8 @@ class Details(_shotform_base.Details):
 
 	set_entity = load
 
-	def showWebView(self, rows=None):
-		return
-		if UI2:
-			self._log.debug('DetailsTab.showWebView')
-			rows = rows or self.initial_values
-			self.gui.thumbSucker23.hide()
-			self.gui.webView.load(rows)
-
-	def showThumbnail(self):
-		self.thumbController.show()
-
-##	def setThumbnail__HACK(self, entity):
-####		# goddamn bizarrro bug 2015-09-21
-####		if not entity['thumbnail'] and entity['_thumbnail']:
-####			try:
-####				import qshot.sql.base as base
-####				entity['thumbnail'] = qshot.core.extract_thumbnail(entity, sql=True)
-####			except:
-####				entity = None
-##
-##		self.setThumbnail(entity, secretArgument=938398383)
-##		#self.showThumbnail()
-
-	def setThumbnail(self, entity, secretArgument=None):
-		if secretArgument!=938398383:
-			secretArgument = 'breakpoint 2016-02-05'
-		self.thumbController.setThumbnail(entity)
-		if hasattr(self.gui, 'movieWarning'):
-			self.gui.movieWarning.setText('')
-
 	def clear(self): # from messy home version. test this!
 		self._log.debug('DetailsTab.clear_form')
-		if hasattr(self.gui, 'webView'):
-			self.gui.webView.setHtml('')
-			self._current_quicktime = None
 		self.current_entity = None
 		self.form.clear()
 
@@ -463,9 +413,6 @@ class Details(_shotform_base.Details):
 			# so, do we need this, yes we do. gotta fix reload though?
 			return
 
-		self.gui.thumbSucker23.setSource(None,None,None)
-		self.gui.webView.setHtml('')
-
 		sourcedata = self.mainPageGrid.sourceData()
 		#self.formGrid.load(sourcedata)
 		self.formGrid.LOADER.fillGrid(sourcedata)
@@ -503,10 +450,7 @@ class Details(_shotform_base.Details):
 
 	def _on_parent_grid_injected_column(self, colname, data):
 		"""Called when Controller.shotlist signal_injectedColumn is emitted"""
-		if colname=='thumbnail' and self.current_entity:
-			self.setThumbnail(self.current_entity)
-		else:
-			self.formGrid.inject_column(colname, data)
+		self.formGrid.inject_column(colname, data)
 
 	def _on_parentGrid_delayedLoad(self, colname, data):
 		# Called when Controller.signal_delayedLoad is emitted - for example when
@@ -694,10 +638,6 @@ class _FormBase(object):
 				self.gui.f_tagstr.clear()
 				self.gui.f_tagstr._defaultValue = ''
 
-		##if self.app18.preferences2018.playPrefs['quicktime']['auto_load']:
-		##	self.daddy.showWebView(sourcedata)
-		##else:
-		self.daddy.showThumbnail() # always hide webview when loading new entity
 		self.daddy.multi_selected = len(sourcedata)>1 # deprecate
 		self.daddy.initial_values = sourcedata
 
@@ -1324,16 +1264,7 @@ class Form(_FormBase):
 		if self.shotGroup:
 			self.shotGroup.setText(sourcedata[0])
 		self.daddy.setting_initial_values = None
-
-		# Refresh gui and end busyCursor before loading webView.
-		# It feels faster
 		self.daddy.setCursor(Qt.ArrowCursor)
-
-		assert self.daddy.mainPage.config_global == self.app18.global_config
-		##if self.app18.preferences2018.playPrefs['quicktime']['auto_load']:
-		##	self.daddy.showWebView(sourcedata)
-		##else:
-		self.daddy.showThumbnail() # always hide webview when loading new entity
 
 	def _set_framelength_label(self, sourcedata):
 		if sourcedata[0].get('cut_duration'):# is not None and ent['cut_out'] is not None:
@@ -1361,9 +1292,6 @@ class Form(_FormBase):
 
 	def clear(self, save=False):
 		super(Form, self).clear(save)
-		self.gui.thumbSucker23._thumbnail = None
-		self.gui.thumbSucker23.repaint()
-		self.gui.webView.setHtml('')
 		self.setEnabled(False)
 
 	def setEnabled(self, state):

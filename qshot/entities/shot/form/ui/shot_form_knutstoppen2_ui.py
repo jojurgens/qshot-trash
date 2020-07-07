@@ -98,51 +98,6 @@ class Ui_Form(object):
 		self.previewSplitter.setOrientation(QtCore.Qt.Vertical)
 		self.previewSplitter.setObjectName(_fromUtf8("previewSplitter"))
 
-		self.TOP_SHITBANG = _AutoResizeScrollArera(self.previewSplitter)
-		self.TOP_SHITBANG.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.TOP_SHITBANG.setStyleSheet(_fromUtf8(""))
-		self.TOP_SHITBANG.setFrameShape(QtGui.QFrame.NoFrame)
-		self.TOP_SHITBANG.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAsNeeded)
-		self.TOP_SHITBANG.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-		self.TOP_SHITBANG.setWidgetResizable(True)
-		self.TOP_SHITBANG.setObjectName(_fromUtf8("TOP_SHITBANG"))
-
-		self.filmStripAndWebView_scrollAreaWidgetContents = QtGui.QWidget()
-		self.filmStripAndWebView_scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 298, 90))
-		self.filmStripAndWebView_scrollAreaWidgetContents.setStyleSheet(_fromUtf8(""))
-		self.filmStripAndWebView_scrollAreaWidgetContents.setObjectName(_fromUtf8("filmStripAndWebView_scrollAreaWidgetContents"))
-
-		self.verticalLayout_21 = QtGui.QVBoxLayout(self.filmStripAndWebView_scrollAreaWidgetContents)
-		self.verticalLayout_21.setMargin(0)
-		self.verticalLayout_21.setSpacing(0)
-		self.verticalLayout_21.setObjectName(_fromUtf8("verticalLayout_21"))
-
-		self.thumbnailContainer = QtGui.QFrame(self.filmStripAndWebView_scrollAreaWidgetContents)
-		self.thumbnailContainer.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.thumbnailContainer.setStyleSheet(_fromUtf8("background-color: rgb(66, 66, 66);"))
-		self.thumbnailContainer.setFrameShape(QtGui.QFrame.NoFrame)
-		self.thumbnailContainer.setFrameShadow(QtGui.QFrame.Raised)
-		self.thumbnailContainer.setObjectName(_fromUtf8("thumbnailContainer"))
-
-		self.verticalLayout_22 = QtGui.QVBoxLayout(self.thumbnailContainer)
-		self.verticalLayout_22.setMargin(0)
-		self.verticalLayout_22.setObjectName(_fromUtf8("verticalLayout_22"))
-
-		self.thumbSucker23 = FilmStripButton(self.thumbnailContainer)
-		self.thumbSucker23.setMaximumSize(QtCore.QSize(720, 16777215))
-		self.thumbSucker23.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.thumbSucker23.setText(_fromUtf8(""))
-		self.thumbSucker23.setFlat(True)
-		self.thumbSucker23.setObjectName(_fromUtf8("thumbSucker23"))
-		self.verticalLayout_22.addWidget(self.thumbSucker23)
-		self.verticalLayout_21.addWidget(self.thumbnailContainer)
-
-		self.webView = WebView(self.filmStripAndWebView_scrollAreaWidgetContents)
-		self.webView.setStyleSheet(_fromUtf8("background-color: rgb(66, 66, 66);"))
-		self.webView.setObjectName(_fromUtf8("webView"))
-		self.verticalLayout_21.addWidget(self.webView)
-		self.TOP_SHITBANG.setWidget(self.filmStripAndWebView_scrollAreaWidgetContents)
-
 		self.layoutWidget = QtGui.QWidget(self.previewSplitter)
 		self.layoutWidget.setObjectName(_fromUtf8("layoutWidget"))
 
@@ -1129,12 +1084,6 @@ class Ui_Form(object):
 		self.movieWarning.setToolTip(_translate("Form", "Render date for currently displayed Version", None))
 		self.movieWarning.setStatusTip(_translate("Form", "Render date for currently displayed Version", None))
 		self.movieWarning.setWhatsThis(_translate("Form", "lines:1", None))
-		self.thumbnailContainer.setToolTip(_translate("Form", "thumbnailContainer", None))
-		self.thumbnailContainer.setStatusTip(_translate("Form", "Filmstrip thumbnail. Drag mouse horizontally to \"scrub\" the shot. Click to see the Quicktime", None))
-		self.thumbSucker23.setToolTip(_translate("Form", "filmStripButton", None))
-		self.thumbSucker23.setStatusTip(_translate("Form", "filmStripButton", None))
-		self.webView.setToolTip(_translate("Form", "webView", None))
-		self.webView.setStatusTip(_translate("Form", "webView", None))
 		self.placeholder_shot_tab.setText(_translate("Form", "PLACEHOLDER SHOT TAB", None))
 		self.f_sm_set.setStatusTip(_translate("Form", "Alt+E - Set comments", None))
 		self.f_sm_set.setHtml(_translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
@@ -1202,9 +1151,8 @@ class Ui_Form(object):
 from qshot.gui.tagEditor2 import TagEditor
 from qshot.qgrid2.gridCombo import GridSelectCombo
 from qshot.qt.widgets.stateful import StatefulSplitter
-from qshot.entities.shot.form.shotform_moviepanel import MovieAgeWarning, WebView, _AutoResizeScrollArera
-from qshot.entities.shot.form.shotform_widgets import CompletionTextEdit, LineEdit
-from qshot.thumbnail.widgets import FilmStripButton
+from qshot.sm.gui.shotform_moviepanel import MovieAgeWarning
+from qshot.sm.gui.shotform_widgets import CompletionTextEdit, LineEdit
 import qshot.ui.icons_gui.gui_qrc
 import qshot.ui.icons.qrc
 

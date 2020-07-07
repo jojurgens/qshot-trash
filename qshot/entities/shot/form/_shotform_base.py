@@ -34,8 +34,6 @@ class Details(QtGui.QWidget):
 
 		self.config_page = self.mainPage.config_page
 		self.current_entity = None
-		self._current_quicktime = None
-##		self._webView_current_size = [0,0]
 		self.pconfig = getPageConfig(self.projectname)
 
 		self.CONFIG = DETAILS_CONFIG_DEFAULTS.copy()

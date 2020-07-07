@@ -318,12 +318,6 @@ def _resize_thumb_webview(parentWidget, size='auto'):
 	width,height = thumb.width(), thumb.height()
 	w,h = 12, WEBVIEW_ADD_HEIGHT
 
-##	resized = False
-##	if (width, height) != parentWidget._webView_current_size:
-##		if not SHITBANG_SPLITTER:
-##			parentWidget.gui.TOP_SHITBANG.setMinimumHeight(height+20)
-##			parentWidget.gui.TOP_SHITBANG.setMaximumHeight(height+20)
-	#parentWidget.gui.webView.setMinimumSize(QtCore.QSize(width+w, height+h))
 	parentWidget.gui.webView.setMaximumSize(QtCore.QSize(width+w, height+WEBVIEW_ADD_HEIGHT))
 	resized = True
 	parentWidget._webView_current_size = (width, height)

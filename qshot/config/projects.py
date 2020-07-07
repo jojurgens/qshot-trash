@@ -15,10 +15,9 @@ has_takes = ['solan', 'solan2', 'solan3', 'knerten4', 'knerten5', 'kardemommeby'
              'hakkebakke_pilot', 'hakkebakke', 'goretex_lucywalker',
              'hakkebakke_purgatory', 'solan3_purgatory']
 
-has_shotform = ('solan2', 'solan3', 'hakkebakke', 'odd', 'knutsen2', 'kutoppen2',
-                'hakkebakke_purgatory', 'solan3_purgatory', 'reven',
-                'sabeltann', 'qshot_test_project', 'kutoppen')
-has_shotform_2020 = ('kardemommeby',)
+has_shotform = ['solan2', 'solan3', 'hakkebakke', 'odd', 'knutsen2', 'kutoppen2',
+                'hakkebakke_purgatory', 'solan3_purgatory', 'reven', 'sabeltann']
+has_shotform_2020 = ('kardemommeby', 'big_buck_bunnny', 'qshot_test_project')
 
 if _beta.PLAYLISTS:
 	has_review = ['sabeltann', 'qshot_test_project', 'big_buck_bunny', 'knerten5', 'knutsen2', 'kutoppen2', 'kardemommeby', ]

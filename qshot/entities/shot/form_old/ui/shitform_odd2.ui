@@ -2376,7 +2376,7 @@ QPushButton::pressed {
                        <string/>
                       </property>
                       <property name="icon">
-                       <iconset resource="../icons_gui/gui.qrc">
+                       <iconset resource="../../../../ui/icons_gui/gui.qrc">
                         <normaloff>:/icons/actions/paste.png</normaloff>:/icons/actions/paste.png</iconset>
                       </property>
                       <property name="flat">
@@ -2417,7 +2417,7 @@ QPushButton::pressed {
                        <string/>
                       </property>
                       <property name="icon">
-                       <iconset resource="../icons_gui/gui.qrc">
+                       <iconset resource="../../../../ui/icons_gui/gui.qrc">
                         <normaloff>:/icons/actions/copy.png</normaloff>:/icons/actions/copy.png</iconset>
                       </property>
                       <property name="flat">
@@ -2458,7 +2458,7 @@ QPushButton::pressed {
                        <string/>
                       </property>
                       <property name="icon">
-                       <iconset resource="../icons_gui/gui.qrc">
+                       <iconset resource="../../../../ui/icons_gui/gui.qrc">
                         <normaloff>:/icons/actions/paste.png</normaloff>:/icons/actions/paste.png</iconset>
                       </property>
                       <property name="flat">
@@ -2499,7 +2499,7 @@ QPushButton::pressed {
                        <string/>
                       </property>
                       <property name="icon">
-                       <iconset resource="../icons_gui/gui.qrc">
+                       <iconset resource="../../../../ui/icons_gui/gui.qrc">
                         <normaloff>:/icons/actions/copy.png</normaloff>:/icons/actions/copy.png</iconset>
                       </property>
                       <property name="flat">
@@ -2534,7 +2534,7 @@ QPushButton::pressed {
                        <string/>
                       </property>
                       <property name="icon">
-                       <iconset resource="../icons_gui/gui.qrc">
+                       <iconset resource="../../../../ui/icons_gui/gui.qrc">
                         <normaloff>:/icons/actions/copy.png</normaloff>:/icons/actions/copy.png</iconset>
                       </property>
                       <property name="flat">
@@ -2572,7 +2572,7 @@ QPushButton::pressed {
                        <string/>
                       </property>
                       <property name="icon">
-                       <iconset resource="../icons_gui/gui.qrc">
+                       <iconset resource="../../../../ui/icons_gui/gui.qrc">
                         <normaloff>:/icons/actions/paste.png</normaloff>:/icons/actions/paste.png</iconset>
                       </property>
                       <property name="flat">
@@ -3384,7 +3384,7 @@ p, li { white-space: pre-wrap; }
                        <string/>
                       </property>
                       <property name="icon">
-                       <iconset resource="../icons_gui/gui.qrc">
+                       <iconset resource="../../../../ui/icons_gui/gui.qrc">
                         <normaloff>:/icons/view/fontsize.png</normaloff>:/icons/view/fontsize.png</iconset>
                       </property>
                       <property name="checkable">
@@ -3797,8 +3797,8 @@ p, li { white-space: pre-wrap; }
   <tabstop>f_sm_vfx</tabstop>
  </tabstops>
  <resources>
-  <include location="../icons/qrc.qrc"/>
-  <include location="../icons_gui/gui.qrc"/>
+  <include location="../../../../ui/icons/qrc.qrc"/>
+  <include location="../../../../ui/icons_gui/gui.qrc"/>
  </resources>
  <connections/>
 </ui>

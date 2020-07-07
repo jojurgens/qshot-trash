@@ -318,7 +318,7 @@ class ProjectCache(object):
 		elif tmm > 0.5: LOG.debug(msg)
 		elif tmm > 0.1: LOG.nag(msg)
 		else: pass
-		
+
 	def clear(cls):
 		cls.projects.clear()
 		cls.projects_by_id.clear()
@@ -328,7 +328,7 @@ class ProjectCache(object):
 		cls._project_config     = None
 		cls._active_projects_with_tasks = None
 		cls._show_first         = None
-		
+
 
 	@property
 	def project_config(self):
@@ -427,14 +427,20 @@ class ProjectCache(object):
 			return cls.projects[code]
 		raise ArithmeticError('Failed to figure out project')
 
+	_SHOW_MORE_PROJECTS_FOR_DEBUG_HACK = ('solan','solan2','solan3','hakkebakke','odd','sabeltann','kutoppen','qshot_test_project', 'big_buck_bunny')
 	@classmethod
 	def get_active_projects(cls, refresh=False):
 		"""Returns main data for projects projects with status *active*"""
 		assert refresh in (True, False, None)
 		if not cls.active_projects or refresh:
+			if 'dev' in __file__:
+				showOldProjeCtsHAclk = " OR code IN %s" % str(cls._SHOW_MORE_PROJECTS_FOR_DEBUG_HACK)
+			else:
+				showOldProjeCtsHAclk = ''
 			query = ('SELECT %s FROM Project'
-			         ' WHERE (status="Active" AND retired=0) OR id = 1003'
-			         ' ORDER BY name')% ', '.join(cls._columns)
+			         ' WHERE (status="Active" AND retired=0) OR id = 1003%s'
+			         ' ORDER BY name') % (', '.join(cls._columns), showOldProjeCtsHAclk)
+
 			result = cls._execute_query(query,
 			                            query_name = 'q::ProjectCache.get_active_projects')
 			#cls.projects.update(dict((p['code'],p) for p in result))
@@ -495,6 +501,8 @@ class ProjectCache(object):
 		if not self._show_first or refresh:
 			query = "SELECT code FROM Project WHERE properties LIKE '%show_first_in_projectmenu%' AND retired!=1"
 			self.__class__._show_first = [x['code'] for x in db.execute_query(query)]
+			if 'dev' in __file__:
+				self.__class__._show_first.extend(self._SHOW_MORE_PROJECTS_FOR_DEBUG_HACK)
 		return self._show_first
 
 	def count(self, entity_type, refresh=False):
