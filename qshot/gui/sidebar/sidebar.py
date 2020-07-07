@@ -524,13 +524,14 @@ class CustomSearchWidget(QtGui.QWidget):
 		layout.addWidget(self.lineEdit)
 
 	def setActive(self, state, text, label='Custom Filter', blockSignals=False):
-		#if self.parent().config_page['page_type'] not in ('Sequence', 'Asset', 'Take', 'Version', 'Assetfile'):
-		self._log.debug('')
-		qth.setValue(self.checkBox, state, True)
-		qth.setValue(self.lineEdit, text, True)
-		if not blockSignals:
-			self.setCustomSearchState.emit(True)
-		self.show()
+		pageType = self.parent().config_page['page_type']
+		if config_gui.menu_selection(pageType):
+			self._log.debug('')
+			qth.setValue(self.checkBox, state, True)
+			qth.setValue(self.lineEdit, text, True)
+			if not blockSignals:
+				self.setCustomSearchState.emit(True)
+			self.show()
 
 	def isChecked(self):
 		#self._log.nag2('')
