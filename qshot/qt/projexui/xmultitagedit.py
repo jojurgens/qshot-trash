@@ -241,7 +241,7 @@ class XMultiTagEdit(XListWidget):
 ##    __designer_icon__ = resources.find('img/ui/tags.png')
 
     def __init__( self, parent = None ):
-        super(XMultiTagEdit, self).__init__(parent)
+        XListWidget.__init__(self, parent)
         self._log.debug('')
 
         # define custom properties
@@ -336,7 +336,7 @@ class XMultiTagEdit(XListWidget):
         blocked = self.signalsBlocked()
         if blockSignals:
             self.blockSignals(True)
-        super(XMultiTagEdit, self).clear()
+        XListWidget.clear(self) # super
         self._createItem = None
         self.blockSignals(blocked)
 
@@ -406,7 +406,7 @@ class XMultiTagEdit(XListWidget):
         elif ( tags ):
             event.acceptProposedAction()
         else:
-            super(XMultiTagEdit, self).dragEnterEvent(event)
+            XListWidget.dragEnterEvent(self, event) # super
 
     def dragMoveEvent( self, event ):
         """
@@ -422,7 +422,7 @@ class XMultiTagEdit(XListWidget):
         elif ( tags ):
             event.acceptProposedAction()
         else:
-            super(XMultiTagEdit, self).dragMoveEvent(event)
+            XListWidget.dragMoveEvent(self, event) # super
 
     def dropEvent( self, event ):
         """
@@ -652,7 +652,7 @@ class XMultiTagEdit(XListWidget):
                 self.takeItem(self.count() - 2)
                 self.setFocus()
 
-        super(XMultiTagEdit, self).keyPressEvent(event)
+        XListWidget.keyPressEvent(self, event) # super
 
     def mimeData( self, items ):
         """
@@ -704,7 +704,7 @@ class XMultiTagEdit(XListWidget):
                 event.ignore()
                 return
 
-        super(XMultiTagEdit, self).mousePressEvent(event)
+        XListWidget.mousePressEvent(self, event) # super
 
     def options( self ):
         """
@@ -737,7 +737,7 @@ class XMultiTagEdit(XListWidget):
         curr_item = self.currentItem()
         self.closePersistentEditor(curr_item)
 
-        super(XMultiTagEdit, self).resizeEvent(event)
+        XListWidget.resizeEvent(self, event) # super
 
     def setCompleter( self, completer ):
         """
@@ -838,7 +838,7 @@ class XMultiTagEdit(XListWidget):
         :param      viewMode | <QListWidget.ViewMode>
         """
         ddrop_mode = self.dragDropMode()
-        super(XMultiTagEdit, self).setViewMode(viewMode)
+        XListWidget.setViewMode(self, viewMode) # super
         self.setDragDropMode(ddrop_mode)
 
     def tagColor( self ):
