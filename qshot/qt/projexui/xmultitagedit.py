@@ -493,6 +493,11 @@ class XMultiTagEdit(XListWidget):
                 self.finishEditing(object.text())
                 return True
 
+            elif (COPY_PASTE_TAGS
+                  and  event.key() == Qt.Key_C
+                  and event.modifiers() == Qt.ControlModifier ):
+                self.copy()
+                return True
         return False
 
     def finishEditing(self, tag):
