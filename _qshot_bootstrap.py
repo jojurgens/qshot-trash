@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime
 
-__version__ = '3.0-beta54z'
+__version__ = '3.0-beta54zz'
 
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
@@ -15,8 +15,8 @@ __started__ = None
 
 _STARTED = datetime.datetime.now()
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
-DEV = False
-DEBUGMODE = USERNAME=='jo' and 'dev' in __file__.lower()
+DEV = False # USERNAME=='jo' and 'dev' in __file__.lower()
+DEBUGMODE = False # USERNAME=='jo' and 'dev' in __file__#.lower()
 
 # Used when saving qt settings. Only update this when the settings need to be cleared.
 # Not entirely sure if this is used, or if we just use __version__

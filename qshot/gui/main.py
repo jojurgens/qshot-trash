@@ -18,6 +18,7 @@ are fairly identical. Don't think qshot.lib.error_reporting is used much, except
 """
 # 2020
 """
+Streamline edit changes - should update frames, seconds, bid days etc in gui immediately
 Query frames if total_frames not defined in TaskStatus config
 Tags not updating until refresh
 Stupid checkboxcombo not showing selection first time
