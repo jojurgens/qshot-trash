@@ -1614,7 +1614,8 @@ def update_bid_days(projectname, commit=True):
 
 		if seq_animtask:
 			task = seq_animtask[0]
-			shot_bid_days = [(s.cut_duration / s.project.fps) / s.sec_per_day
+			fps = s.project.fps or qshot.constants.FPS_DEFAULT
+			shot_bid_days = [(s.cut_duration / fps) / s.sec_per_day
 		                     for s in seqshots]
 			bid_days = sum(shot_bid_days)
 
@@ -1640,7 +1641,8 @@ def update_bid_days(projectname, commit=True):
 				                          m.Task.step=='layout', precommit=False)
 			if seq_layouttask:
 				task = seq_layouttask[0]
-				bid_days = seq.cut_duration / 24 / layout_sec_per_day
+				fps = task.project.fps or qshot.constants.FPS_DEFAULT
+				bid_days = seq.cut_duration / fps / layout_sec_per_day
 				if (not task.bid_days \
 					or round(task.bid_days, 4) != round(bid_days, 4))\
 					and not (task.bid_days==0 and bid_days==0):
