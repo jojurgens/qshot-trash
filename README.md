@@ -3,6 +3,20 @@ qshot
 
 The pipeline that ate Tokyo
 
+54y-z
+* Fixed Rv playback from Task page
+* Fix Version tab on Task page (kind'a)
+* Fixed Gallery tab on Task page (load & save - auto set step on Gallery items)
+* Fixed showing CheckBoxCombo value on initial load/first select
+* Improve adding to gallery - better Rv support, copy non-image/movie file types to cache; more filetype icons
+* Fixed *Show Selected Only/Hide Selected* functionality 
+* Fix setting QGrid header names
+* PathColumn fixes - Show UNC paths with backward slash when double clicking (for easier pasting in Windows Explorer)
+* SQL: Added some project columns - projectunc, maya_version; deprecated some old ones
+* Write project cache
+* Tripletex hack on Kasper hours for Sylvia
+
+
 54x
 * Fixed setting render task statuses for Kutoppen
 * TaskStatus gui
@@ -15,7 +29,6 @@ The pipeline that ate Tokyo
 p q r s t u v w
 
 * RELEASE 3.0-beta54v
-
 
 * Tripletex: 
   - Improved printing, added colors, moved warnings
@@ -30,7 +43,6 @@ p q r s t u v w
   - WiseGuys dailies hack
   - dry_run option
   - Added option to execute in main thread, not separate process
-
 
 * QPath walk dir_pattern, selectfile() linux command
 * OmniPlan: Docs & unittest

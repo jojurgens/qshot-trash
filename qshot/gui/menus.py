@@ -283,8 +283,7 @@ class ViewContextMenu(QtGui.QMenu):
 			self.addSeparator()
 
 		self._addCopyMenu()
-		# Selection menu commands are too broken at the moment
-		## self._addSelectionMenu()
+		self._addSelectionMenu()
 		self._addPushMenus()
 
 	def _addCopyMenu(self):

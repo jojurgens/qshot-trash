@@ -80,6 +80,20 @@ SEC_PER_DAY = {'layout': 40,
                'anim': 5.3,
                'knerten4': 5
                }
+SHOTS_PER_DAY = {
+	'kutoppen2': {
+		'light': 5,
+		'comp': 7
+		},
+	'kardemommeby': {
+		'light': 0,
+		'comp': 0
+		},
+	'default': {
+		'light': 7.5,
+		'comp': 7.5
+		}
+	}
 CSV_DIR       = 'S:/Schedule'
 RAW_INPUT     = True
 ROUND = 2
@@ -1326,8 +1340,16 @@ def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_
 						and not (dbtask.bid_days==0 and bid_days==0):
 						ADD_BATCH_ENTRY(dbtask, 'bid_days', bid_days, BATCH_UPDATES)
 				else:
+					if dbtask.step not in ('light', 'comp'):
+						assert qshot._BREAKPOINT
+						continue
 					# comp/light
-					bid_days = (seq.shot_count / 7.5)
+					if projectname in SHOTS_PER_DAY:
+						shots_per_day = SHOTS_PER_DAY[projectname][dbtask.step]
+					else:
+						shots_per_day = SHOTS_PER_DAY['default'][dbtask.step]
+
+					bid_days = (seq.shot_count / shots_per_day)
 					if (not dbtask.bid_days \
 						or round(dbtask.bid_days, ROUND) != round(bid_days, ROUND))\
 						and not (dbtask.bid_days==0 and bid_days==0):
@@ -1592,7 +1614,8 @@ def update_bid_days(projectname, commit=True):
 
 		if seq_animtask:
 			task = seq_animtask[0]
-			shot_bid_days = [(s.cut_duration / s.project.fps) / s.sec_per_day
+			fps = s.project.fps or qshot.constants.FPS_DEFAULT
+			shot_bid_days = [(s.cut_duration / fps) / s.sec_per_day
 		                     for s in seqshots]
 			bid_days = sum(shot_bid_days)
 
@@ -1618,7 +1641,8 @@ def update_bid_days(projectname, commit=True):
 				                          m.Task.step=='layout', precommit=False)
 			if seq_layouttask:
 				task = seq_layouttask[0]
-				bid_days = seq.cut_duration / 24 / layout_sec_per_day
+				fps = task.project.fps or qshot.constants.FPS_DEFAULT
+				bid_days = seq.cut_duration / fps / layout_sec_per_day
 				if (not task.bid_days \
 					or round(task.bid_days, 4) != round(bid_days, 4))\
 					and not (task.bid_days==0 and bid_days==0):
@@ -1632,6 +1656,7 @@ def update_bid_days(projectname, commit=True):
 				LOG.warn('No layout task on %s' % seq)
 
 	if changes:
+		print('set_layout_anim_bid...\n\t%s' % '\n\t'.join(sorted(changes)))
 		if commit:
 			msg='Updating %i sequence tasks' % len(changes); PRINT('\n'+msg); LOG.info(msg)
 			PRINT('Now updating shots')

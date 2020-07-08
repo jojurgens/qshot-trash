@@ -5,6 +5,8 @@ from qshot import Path
 
 def wing(ignore_errors=True):
 	"""Connect to WingIDE's debugger."""
+	if os.getenv('WINGDB_ACTIVE'):
+		return
 	for pth in (
 		r'C:\Program Files (x86)\Wing IDE 6.1',
         r'C:\Program Files (x86)\Wing IDE 6.0',
