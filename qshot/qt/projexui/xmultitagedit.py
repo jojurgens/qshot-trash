@@ -1,4 +1,6 @@
 """ Defines a multi-taggable widget object, like a magnet board. """
+# Deleted  failed attempts at using tab from completion - last version in a68531aa88cdd95560adccf601e31fa71122a3e1
+
 
 # define authorship information
 __authors__         = ['Eric Hulser']
@@ -90,32 +92,6 @@ class XMultiTagItem(QListWidgetItem):
         hint = QSize(metrics.width(text) + SIZEHINT, 18)
         self.setSizeHint(hint)
 
-##    def keyPressEvent( self, event ):
-##        print 'A.keyPressEvent', event.key()
-##        if event.key() == Qt.Key_Tab:
-##            self._log.debug('Qt.Key_Tab')
-##            self.completer.complete()
-##            self.finishEditing(object.text())
-##            return True
-##        return super(XMultiTagItem, self).keyPressEvent(event)
-##
-##    def eventFilter(self, object, event):
-##        if event.type() == event.KeyPress:
-##            print 'A.eventFilter', event.key()
-##            if event.key() == Qt.Key_Tab:
-##                self._log.debug('Qt.Key_Tab')
-##                self.completer.complete()
-##                self.finishEditing(object.text())
-##                return True
-##        return False
-##
-##    def event(self, event):
-##        if event.type() == QtCore.QEvent.KeyPress:
-##            print 'A.event', event.key()
-##            if event.key() == Qt.Key_Tab:
-##                print 'TABBE 1'#self.tabPressed.emit()
-##                return True
-##        return super(XMultiTagCreateItem, self).event(event)
 #------------------------------------------------------------------------------
 
 class XMultiTagCreateItem(QListWidgetItem):
@@ -131,33 +107,6 @@ class XMultiTagCreateItem(QListWidgetItem):
         self.setFlags( Qt.ItemIsEnabled | Qt.ItemIsEditable )
         self.setTextAlignment(Qt.AlignLeft | Qt.AlignVCenter)
         self.setSizeHint(QSize(30, 18))
-
-##    def keyPressEvent( self, event ):
-##        print 'B.keyPressEvent', event.key()
-##        if event.key() == Qt.Key_Tab:
-##            self._log.debug('Qt.Key_Tab')
-##            self.completer.complete()
-##            self.finishEditing(object.text())
-##            return True
-##        return super(XMultiTagCreateItem, self).keyPressEvent(event)
-##
-##    def eventFilter(self, object, event):
-##        if event.type() == event.KeyPress:
-##            print 'B.eventFilter', event.key()
-##            if event.key() == Qt.Key_Tab:
-##                self._log.debug('Qt.Key_Tab')
-##                self.completer.complete()
-##                self.finishEditing(object.text())
-##                return True
-##        return False
-##
-##    def event(self, event):
-##        if event.type() == QtCore.QEvent.KeyPress:
-##            print 'keyPress 2', event.key()
-##            if event.key() == Qt.Key_Tab:
-##                print 'TABBE 2'#self.tabPressed.emit()
-##                return True
-##        return super(XMultiTagCreateItem, self).event(event)
 
 #------------------------------------------------------------------------------
 
@@ -288,34 +237,6 @@ class XMultiTagEdit(XListWidget):
     tagRemoved = Signal(str)
     _log = getLogger('XMultiTagEdit')
 
-    # jj
-    # Not sure what this was meant to do.  projexui.COMMMMMPLETER_TAB_FUCKSHIT no longer exists
-##    def __focusNextPrevChild(self, next, force=False):
-##        if self._uglyTabHack:
-##            self._log.info('focusNextPrevChild(next=%s, force=%s) # UGLY TAB HACK' % (next, force))
-##            import qshot.qt.projexui as projexui
-##            return projexui.COMMMMMPLETER_TAB_FUCKSHIT(self, next, force, XMultiTagEdit)
-##        else:
-##            self._log.info('focusNextPrevChild(next=%s, force=%s' % (next, force))
-##            return super(XMultiTagEdit, self).focusNextPrevChild(next)
-##    def focusNextChild(self, next):
-##        print 'focusNextChild'
-##        return False
-##
-##    def focusPreviousChild(self, next):
-##        print 'focusPreviousChild'
-##        return False
-
-    def event(self, event):
-        if self._uglyTabHack \
-           and event.type() == QtCore.QEvent.KeyPress:
-            self._log.info('keyPress %s' % event.key())
-            print 'keyPress 3', event.key()
-            if event.key() == Qt.Key_Tab:
-                self._log.info('keyPress TAB')
-                self.focusNextPrevChild(True)#, True)
-                return True
-        return super(XMultiTagEdit, self).event(event)
 #/jj
 ##    __designer_icon__ = resources.find('img/ui/tags.png')
 
@@ -367,12 +288,7 @@ class XMultiTagEdit(XListWidget):
         self.setSpacing(3)
         self.setAcceptDrops(True)
         self.clear('init')
-
-##      self.setTabKeyNavigation(False)
-##        self.setFocusPolicy(Qt.NoFocus)
         self.setSelectionMode(QtGui.QTreeWidget.ExtendedSelection)
-
-
 
         # track changes to items
         self.itemChanged.connect(self.handleTagChange)
@@ -577,28 +493,6 @@ class XMultiTagEdit(XListWidget):
                 self.finishEditing(object.text())
                 return True
 
-##            elif event.key() in (Qt.Key_Tab, Qt.Key_Backtab):
-##                self._log.debug('Qt.Key_Tab')
-##                self.completer.complete()
-##                self.finishEditing(object.text())
-##                return True
-##
-##            elif COPY_PASTE_TAGS:
-##                if ( event.key() == Qt.Key_A and \
-##                     event.modifiers() == Qt.ControlModifier ):
-##                    self._log.debug('keyPressEvent Control+A')
-##                    self.selectAll()
-##                    #event.accept()
-##                    return True
-##
-##                elif ( event.key() == Qt.Key_C and \
-##                     event.modifiers() == Qt.ControlModifier ):
-##                    #self._log.debug('keyPressEvent Control+A')
-##                    self.copy()
-##                    #event.accept()
-##                    return True
-
-
         return False
 
     def finishEditing(self, tag):
@@ -729,20 +623,12 @@ class XMultiTagEdit(XListWidget):
 
         :param      event | <QKeyEvent>
         """
-##        print 'X.keyPressEvent', event.key(), event.key() in (Qt.Key_Tab, Qt.Key_Backtab)
         if ( event.key() == Qt.Key_C and \
              event.modifiers() == Qt.ControlModifier ):
             self._log.debug('keyPressEvent Control+C')
             self.copy()
             event.accept()
             return
-
-##        elif ( event.key() == Qt.Key_A and \
-##             event.modifiers() == Qt.ControlModifier ):
-##            self._log.debug('keyPressEvent Control+A')
-##            self.selectAll()
-##            event.accept()
-##            return
 
         elif ( event.key() == Qt.Key_V and \
                event.modifiers() == Qt.ControlModifier ):
@@ -765,12 +651,6 @@ class XMultiTagEdit(XListWidget):
             if self.count() > 1:
                 self.takeItem(self.count() - 2)
                 self.setFocus()
-
-##        elif event.key() == Qt.Key_Tab:
-##            self._log.debug('Qt.Key_Tab')
-##            self.completer.complete()
-##            self.finishEditing(object.text())
-##            return True
 
         super(XMultiTagEdit, self).keyPressEvent(event)
 
