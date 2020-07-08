@@ -175,7 +175,7 @@ class TaskHtmlTooltip(object):
 	    `tr^{tdr}{f}Status Changed: {/f}`/td^`td^{status_changed_str} `/td^`/tr^
 	    `!-- xxx --^
 
-	    `tr^{tdr}{f}Bid: {/f}`/td^`td^ {bid_days} days`/td^`/tr^
+	    `tr^{tdr}{f}Bid: {/f}`/td^`td^ {bid_days:.1f} days`/td^`/tr^
 	    `tr^{tdr}{f}Adjust: {/f}`/td^`td^ {days_adjust:.1f} days`/td^`/tr^
 	    `tr^{tdr}{f}Worked: {/f}`/td^`td^ {worked:.1f} days`/td^`/tr^
 	    `tr^{tdr}{f}Remaining: {/f}`/td^`td^ {remaining:.1f} days`/td^`/tr^
@@ -245,24 +245,22 @@ class TaskHtmlTooltip(object):
 		else:
 			data['status_changed_str'] = ''
 
-		#html = self._htmlSummary
-
-		# standard tooltip
 		if not metadata: # , 'start_date', 'due_date'
+			# Basic tooltip
 			html = self._htmlBasic
-			if qshot.DEV:
-				html += '`font color=grey^#akk71`/font^ id: %s' % task['id']
 		else:
 			html = self._htmlSummary
 			if 'summary' in metadata:
 				if len(metadata['summary'])>1:
 					html += '`tr^{tdr}{f}All Artists:{/f}`/td^`td^'
 					for entry in metadata['summary']:
-						html += '{user} ({days} days)`br^'.format(**entry)
-			if 'days' in metadata and qshot.DEV:
-				html += '</table><br><b>Tripletex entries:</b><br>'
+						html += '{user} ({days:.1f} days)`br^'.format(**entry)
+			if 'days' in metadata:# and qshot.DEV:
+				html += '</table><br><br><b>Tripletex entries:</b><br>'
 				for d in metadata['days']:
-					html += '{date}: {user} - {hours} hr<br>'.format(**d)
+					html += '{date}, {user}: {hours:.1f} hr<br>'.format(**d)
+		if qshot.DEBUGMODE:
+			html += '`font color=grey^#akk71` id: %s/font^' % task['id']
 
 		status_rows = []
 		if not webpage:
@@ -283,6 +281,7 @@ class TaskHtmlTooltip(object):
 
 		tooltip = html.format(**data)
 		tooltip = tooltip.replace('`','<').replace('^','>')
+		tooltip = tooltip.replace('.0 ', ' ')
 		##if qshot.DEV:
 		##	import cgi
 		##	tooltip =  '%s<pre>%s</pre>' % (tooltip, cgi.escape(tooltip))
