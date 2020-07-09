@@ -121,7 +121,7 @@ debug = {
     'print_load_time':     PRINT_TIMING,
     'print_build_timing':  PRINT_TIMING, # deprecated in 2.4
 
-    'reload_details_scratch': False,
+    'reload_details_scratch': True,
     'reload_model_sort':   False,
     'reload_paint_task':   False,
     'reload_projectpaths': False,

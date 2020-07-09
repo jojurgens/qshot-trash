@@ -15,6 +15,79 @@ import qshot.gui.pages.entity_page
 import qshot.loggers2 as loggers
 LOG = loggers.getLogger(loggers.getLogName(__file__))
 
+class AssetTab(QtGui.QWidget):
+	""" The asset ab is still part of the main gui, but we're gradually spliting
+	it out to it's own class, rather than havingg everything under the Form
+	class"""
+	pass
+
+class AssetBox(QtGui.QWidget):
+	def __init__(self, parent):
+		QtGui.QWidget.__init__(self, parent)
+		self.setMouseTracking(True)
+		self._inited = False
+		#self.assetType = self.whatsThis()
+		#if not self.whatsThis():
+		#	raise Exception('Asset type not set')
+
+	def setup(self, assets):
+		self.headerLabel = self.getWidget('headerLabel')
+		self.selectCombo = self.getWidget('selectCombo')
+		self.pasteAssets = self.getWidget('pasteAsset')
+		self.clearAssets = self.getWidget('clearAssetBox')
+		self._inited = True
+
+		combo = self.selectCombo
+		combo.view().setMinimumWidth(200)
+		combo.blockSignals(True)
+		combo.clear()
+		combo.addItem('')
+		##comboModel=self.combo.model()
+		##for i in range(3):
+		##	item = QtGui.QStandardItem(str(i))
+		##	comboModel.appendRow(item)
+		##	self.combo.setItemData(i,'MY DATA' + str(i))
+
+		for ass in assets:
+			combo.addItem(ass['code'])
+		self.setInactive()
+
+	_setupAssetBox = setup
+
+	def getWidget(self, prefix):
+		widget = [w for w in self.children() if w.objectName().startswith(prefix)]
+		if not widget:
+			raise KeyError(prefix)
+		return widget[0]
+
+	def setActive(self, state=True):
+		self.selectCombo.setVisible(state)
+		self.pasteAssets.setVisible(state)
+		self.clearAssets.setVisible(state)
+		if state:
+			self.headerLabel.setStyleSheet('color: rgb(0, 170, 255)')
+		else:
+			self.headerLabel.setStyleSheet('color: rgb(200, 200, 200)')
+
+	def setInactive(self):
+		self.setActive(False)
+
+	def enterEvent(self, event):
+		self.setActive()
+		QtGui.QWidget.enterEvent(self, event)
+
+	def leaveEvent(self, event):
+		#pos = QtGui.QCursor.pos()
+		#self.visibleRegion()
+		#if not self.underMouse():
+		#	self.setActive(False)
+		pos = QtGui.QCursor.pos()
+		pos = self.mapFromGlobal(pos)
+		if not self.rect().contains(pos):
+			self.setActive(False)
+		QtGui.QWidget.leaveEvent(self, event)
+
+
 def loadAssetBoxes(self, assets):
 	LOG.debug(','.join([x['code'] for x in assets]))
 	from shotform import NEW_SABEL_UI, _ASSET_TYPES

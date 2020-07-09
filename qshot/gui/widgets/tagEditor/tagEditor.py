@@ -43,6 +43,7 @@ class TagCompleter(Completer):
 
 class TagEditor(xmultitagedit.XMultiTagEdit):
 	valueChanged = qc.pyqtSignal(object, unicode)
+	tagEditorChanged = qc.pyqtSignal(object, unicode) # easer to find this, so enit both but try to connect to this
 	__debug = getLogger(_LOGNAME + '.TagEditor').debug
 
 	def __init__(self, parent, APPX=None):## , column=None):#, completer_class, entity_type=None, project_id=None):
@@ -90,6 +91,7 @@ class TagEditor(xmultitagedit.XMultiTagEdit):
 	def _emitValueChanged(self, *x):
 		self.__debug('')
 		self.valueChanged.emit(self, c.TAG_SEPARATOR.join(self.tags()))
+		self.tagEditorChanged.emit(self, c.TAG_SEPARATOR.join(self.tags()))
 
 	def setupCopyPaste(self, copyButton, pasteButton):
 		if copyButton:

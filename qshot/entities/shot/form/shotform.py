@@ -18,7 +18,7 @@ import qshot.config._stupid_gui_config
 import qshot.qt.delayedSignalProxy
 import qshot.entities.shot.form.shotform_widgets as details_widgets
 import qshot.gui.misc
-import qshot.gui.widgets.tagEditor as tagEditor2
+import qshot.gui.widgets.tagEditor as tagEditor
 import qshot.gui.misc
 import qshot.entities.shot.form.shotform_moviepanel as shotform_moviepanel
 import qshot.entities.shot.form.shotform_assetboxes as shotform_assetboxes
@@ -82,7 +82,6 @@ class Details(_shotform_base.Details):
 
 	def __build():pass
 
-
 	def _setupUi(self):
 		"""Ugly hack - all ui stuff should be moved to Form"""
 		# Note: Details.gui and Form.gui are the same (hacky)
@@ -107,7 +106,7 @@ class Details(_shotform_base.Details):
 		self.gui.setupUi(self)
 
 		if self.projectname in NEW_SABEL_UI:# and not MOMME:
-			for name in ('TOP_SHITBANG', 'f_location', 'f_sm_set', 'stupidStuff',
+			for name in ('TOP_SHITBANG', 'f_sm_set', 'stupidStuff',
 						 'hideMe', 'cockSucker', 'titleWidget',
 						 'shotList_header'):
 				widget = getattr(self.gui, name, None)
@@ -132,7 +131,6 @@ class Details(_shotform_base.Details):
 		if hasattr(self.gui, 'f_sm_breakdown_status'):
 			self.gui.f_sm_breakdown_status.setVisible(qshot.DEV)
 		self.gui.f_id.setMinimumWidth(80)
-		self.gui.puppet_combo.view().setMinimumWidth(120)
 
 		self.thumbController = shotform_moviepanel.ThumbnailController(self)
 
@@ -540,7 +538,7 @@ class Details(_shotform_base.Details):
 		                                  if self.current_entity else None)
 		return data
 
-	def _set_multi_value(entity_type, ids, key, value, append=False, separator=''):
+	def _set_multi_value(self, entity_type, ids, key, value, append=False, separator=''):
 		"""
 		Sets given value on matching entity/entities. ``ids`` can be a single int,
 		in which case only a single record is updated, or a list of entities to update.
@@ -584,7 +582,8 @@ class _FormBase(object):
 		self._setupUi()
 		self._connect_slots()
 		self._setupCompleters()
-		self._fill_combos()
+		self._setupCombos()
+		self._setupAssetBoxes()
 		self.__repr__()
 
 		for name, widget in self.gui.__dict__.items():
@@ -622,7 +621,7 @@ class _FormBase(object):
 		editWidgets = self.widgets()
 
 		for name, widget in editWidgets.items():
-			if not isinstance(widget, tagEditor2.TagEditor):
+			if not isinstance(widget, tagEditor.TagEditor):
 				self.set_widget_value(name, widget, sourcedata)
 
 		shotform_assetboxes.loadAssetBoxes(self, sourcedata[0].get(qshot.RELX+'assets',[]))
@@ -782,7 +781,7 @@ class _FormBase(object):
 				qth.setValue2(widget, -1)
 			elif isinstance(widget, QtGui.QLabel):
 				widget.setText('')
-			elif isinstance(widget, (tagEditor2.TagEditor)):
+			elif isinstance(widget, tagEditor.TagEditor):
 				widget.clear()
 		self.set_dirty(False, 'clear')
 		self.daddy.setting_initial_values = False
@@ -962,11 +961,10 @@ class Form(_FormBase):
 				if name.startswith('f_vfx'):
 					widget.setDisabled(True)
 
-	def _fill_combos(self):
+	def _setupCombos(self):
 		def fillCombo(name, data):
 			if hasattr(self.gui, name):
 				widget = getattr(self.gui, name, None)
-				#if widget:# and isinstance(widget, QtGui.QComboBox):
 				if name in ('f_time_of_day', 'f_sm_mattepaint', 'f_sm_custom_light'):
 					widget.fill(data)
 				else:
@@ -977,9 +975,9 @@ class Form(_FormBase):
 						widget.addItem(x)
 					widget.blockSignals(False)
 
-		fillCombo('f_location', self.pconfig.SETS)
+		#fillCombo('f_location', self.pconfig.SETS)
 		fillCombo('f_sm_custom_light', self.pconfig.CUSTOM_LIGHT)
-		fillCombo('puppet_combo', self.pconfig.PUPPETS)
+		#fillCombo('puppet_combo', self.pconfig.PUPPETS)
 		fillCombo('f_time_of_day', self.pconfig.TIME_OF_DAY)
 		fillCombo('f_sm_mattepaint', self.pconfig.MATTEPAINT)
 ##		else:
@@ -996,6 +994,24 @@ class Form(_FormBase):
 ##
 ##			self.gui.f_time_of_day.fill(self.pconfig.TIME_OF_DAY, firstEmpty=True)
 ##			self.gui.f_sm_mattepaint.fill(self.pconfig.MATTEPAINT, firstEmpty=True)
+
+
+	def _setupAssetBoxes(self):
+		boxes = dict((w.whatsThis(), w)
+					 for w in self.gui.__dict__.values()
+					 if isinstance(w, shotform_assetboxes.AssetBox))
+		assets_by_type = {}
+		for ass in self.pconfig.get_assets(self.daddy.projectname):
+			k = ass['type'].lower()
+			if not k.lower().startswith('z') and 'test' not in k.lower():
+				assets_by_type.setdefault(k, [])
+				assets_by_type[k].append(ass)
+
+		for typ, box in boxes.items():
+			if not box._inited:
+				assets = assets_by_type.get(typ, [])
+				box._setupAssetBox(assets)
+
 
 	def create_take(self, *x):
 		# The take page is child of the Shot > Take subtab page, so it's the same
@@ -1020,8 +1036,6 @@ class Form(_FormBase):
 		self._connect_help(daddy)
 		##self._connect_tabbing()
 		self._connect_editSignal_to_setDirty(daddy)
-		self._connect_copyPasteButtons()
-		self._connect_puppet_widgets()
 
 		if self.shotGroup:
 			self.gui.button_showShotGroup.clicked.connect(
@@ -1038,21 +1052,9 @@ class Form(_FormBase):
 		action.triggered[bool].connect(show_help)
 		daddy.addAction(action)
 		self.gui.helpButton.clicked.connect(lambda *x: show_help(daddy))
-	"""
-	def _connect_tabbing(self):
-		self
-##		for previous, current, next in [
-##	        [self.gui.f_title, self.gui.f_sm_passes, self.gui.f_sm_anim],
-##	        [self.gui.f_sm_set, self.gui.f_sm_prop_anim, self.gui.f_sm_camera],
-##	        [self.gui.f_sm_anim, self.gui.f_sm_notes, self.gui.f_sm_set],
-##	        [self.gui.f_time_of_day, self.gui.f_sm_moco, self.gui.f_sm_puppet],
-##	        [self.gui.f_sm_moco, self.gui.f_sm_puppet, self.gui.f_sm_rig],
-##	        [self.gui.f_sm_puppet, self.gui.f_sm_rig, self.gui.f_sm_vfx]
-##	        ]:
-##			current.focusPrevious.connect(previous.setFocus)
-##			current.focusNext.connect(next.setFocus)
-	"""
-	def _connect_copyPasteButtons(self):
+
+	def ____connect_copyPasteButtons(self):
+		return
 		contr = self.daddy.controller()
 		if hasattr(self.gui, 'puppet_copy'):
 			self.gui.puppet_copy.clicked.connect(
@@ -1107,20 +1109,12 @@ class Form(_FormBase):
 			elif isinstance(widget, (QtGui.QCheckBox)):
 				widget.toggled[bool].connect(lambda x, w=widget: DADDY.save(w, x))
 
-			elif isinstance(widget, (tagEditor2.TagEditor)):
-				widget.valueChanged.connect(lambda *x: self._on_widget_lost_focus(*x))
+			elif isinstance(widget, tagEditor.TagEditor):
+				widget.tagEditorChanged.connect(lambda *x: self._on_widget_lost_focus(*x))
 
 			else:
 				print TypeError("98981 - unsupported widget type: '%s' (%s)" \
 					            % (name, str(widget)))
-
-	def _connect_puppet_widgets(self):
-		for name, widget in self.gui.__dict__.items():
-			if name.startswith('add_puppet_'):
-				widget.clicked[bool].connect(lambda x, w=widget: self.add_puppet(w))
-
-		self.gui.puppet_combo.currentIndexChanged.connect(
-	        lambda *x: self.add_puppet(self.gui.puppet_combo))
 
 	def _setupCompleters(self, refresh=False, which=None,
 	                     caller='Details._setupCompleters'):
@@ -1186,7 +1180,7 @@ class Form(_FormBase):
 			                                     getattr(self.gui, 'f_asset_other', None))
 			tags.APP = props.APP = puppets.APP = self.app18
 			if not which or 'tags' in which:
-				tags.setCompleterClass(tagEditor2.TagCompleter, entity_type='Shot', project_id=pid)
+				tags.setCompleterClass(tagEditor.TagCompleter, entity_type='Shot', project_id=pid)
 
 			if not which or 'prop' in which:
 				props.setCompleterClass(details_widgets.SmAssetCompleter,
@@ -1209,7 +1203,7 @@ class Form(_FormBase):
 
 
 	def _setupCompleters_sabeltann(self, refresh, which):
-		self.gui.f_tagstr.setCompleterClass(tagEditor2.TagCompleter,
+		self.gui.f_tagstr.setCompleterClass(tagEditor.TagCompleter,
 		                                    entity_type='Shot',
 		                                    project_id=self.daddy.config_page['project']['id'])
 		#project_id=self.daddy.config_page['project']['id'],)
@@ -1276,33 +1270,14 @@ class Form(_FormBase):
 			self.gui.label_length.hide()
 		self.daddy.setting_initial_values = None
 
-	def add_puppet(self, widget):
-		'''Insert puppet names when user clicks the tiny *Re, So, Lu* etc buttons'''
-		if isinstance(widget, QtGui.QComboBox):
-			name = qth.getValue(widget)
-			widget.blockSignals(True)
-			widget.setCurrentIndex(0)
-			widget.blockSignals(False)
-		else:
-			name = widget.whatsThis()
-		if hasattr(self.gui, 'f_sm_puppet'):
-			self.gui.f_sm_puppet.addTag(name)
-		else:
-			self.gui.f_asset_char.addTag(name)
-
 	def clear(self, save=False):
 		super(Form, self).clear(save)
 		self.setEnabled(False)
 
 	def setEnabled(self, state):
-		soManySTupidWidgetNames = ('mainFrame_header', 'scrollArea', 'titleHeader_widget',
-								   'left_scrollArea', 'mainFrame_left')
-		for w in soManySTupidWidgetNames:
-			if hasattr(self.gui, w):
-				getattr(self.gui, w).setEnabled(state)
-		##for w in self.widgets():
-		##	if isinstance(w, tagEditor2.TagEditor):
-		##		w.repaint()
+		for k, w in self.gui.__dict__.items():
+			if isinstance(w, (QtGui.QPushButton, QtGui.QLabel, QtGui.QComboBox)):
+				w.setEnabled(state)
 
 	def _clearEntityData_NOT_USED(self, *x):
 		#Pretty sure this is some old code for delting all data on entity

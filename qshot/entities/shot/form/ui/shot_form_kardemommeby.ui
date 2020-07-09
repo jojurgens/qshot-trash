@@ -6,8 +6,8 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>829</width>
-    <height>753</height>
+    <width>1202</width>
+    <height>827</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -16,9 +16,9 @@
   <property name="styleSheet">
    <string notr="true"/>
   </property>
-  <layout class="QHBoxLayout" name="horizontalLayout_12">
+  <layout class="QVBoxLayout" name="verticalLayout_21">
    <item>
-    <widget class="QSplitter" name="splitter_5">
+    <widget class="QSplitter" name="mainSplitter">
      <property name="orientation">
       <enum>Qt::Horizontal</enum>
      </property>
@@ -132,34 +132,88 @@
                      <property name="palette">
                       <palette>
                        <active>
+                        <colorrole role="Button">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="10">
+                           <red>0</red>
+                           <green>0</green>
+                           <blue>0</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
                         <colorrole role="Base">
                          <brush brushstyle="SolidPattern">
-                          <color alpha="255">
-                           <red>65</red>
-                           <green>65</green>
-                           <blue>65</blue>
+                          <color alpha="10">
+                           <red>0</red>
+                           <green>0</green>
+                           <blue>0</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Window">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="10">
+                           <red>0</red>
+                           <green>0</green>
+                           <blue>0</blue>
                           </color>
                          </brush>
                         </colorrole>
                        </active>
                        <inactive>
+                        <colorrole role="Button">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="10">
+                           <red>0</red>
+                           <green>0</green>
+                           <blue>0</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
                         <colorrole role="Base">
                          <brush brushstyle="SolidPattern">
-                          <color alpha="255">
-                           <red>65</red>
-                           <green>65</green>
-                           <blue>65</blue>
+                          <color alpha="10">
+                           <red>0</red>
+                           <green>0</green>
+                           <blue>0</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Window">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="10">
+                           <red>0</red>
+                           <green>0</green>
+                           <blue>0</blue>
                           </color>
                          </brush>
                         </colorrole>
                        </inactive>
                        <disabled>
+                        <colorrole role="Button">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="10">
+                           <red>0</red>
+                           <green>0</green>
+                           <blue>0</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
                         <colorrole role="Base">
                          <brush brushstyle="SolidPattern">
-                          <color alpha="255">
-                           <red>240</red>
-                           <green>240</green>
-                           <blue>240</blue>
+                          <color alpha="10">
+                           <red>0</red>
+                           <green>0</green>
+                           <blue>0</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Window">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="10">
+                           <red>0</red>
+                           <green>0</green>
+                           <blue>0</blue>
                           </color>
                          </brush>
                         </colorrole>
@@ -194,6 +248,13 @@
                     </size>
                    </property>
                   </spacer>
+                 </item>
+                 <item>
+                  <widget class="QLabel" name="fooBarf">
+                   <property name="text">
+                    <string>v1</string>
+                   </property>
+                  </widget>
                  </item>
                  <item>
                   <widget class="QPushButton" name="button_create_take">
@@ -353,8 +414,8 @@ QPushButton::menu-indicator {
            <rect>
             <x>0</x>
             <y>0</y>
-            <width>577</width>
-            <height>675</height>
+            <width>699</width>
+            <height>749</height>
            </rect>
           </property>
           <layout class="QVBoxLayout" name="verticalLayout_4">
@@ -686,7 +747,7 @@ p, li { white-space: pre-wrap; }
               <property name="documentMode">
                <bool>true</bool>
               </property>
-              <widget class="QWidget" name="Assets">
+              <widget class="AssetTab" name="Assets">
                <attribute name="icon">
                 <iconset>
                  <normalon>../../../../../../qshot/icons/shotgun/entities/icon_Asset.png</normalon>
@@ -695,1031 +756,1755 @@ p, li { white-space: pre-wrap; }
                <attribute name="title">
                 <string>Assets</string>
                </attribute>
-               <layout class="QHBoxLayout" name="horizontalLayout_7">
+               <layout class="QVBoxLayout" name="horizontalLayout_7_noItsVertical">
+                <property name="margin">
+                 <number>0</number>
+                </property>
                 <item>
-                 <widget class="QSplitter" name="splitter">
-                  <property name="orientation">
-                   <enum>Qt::Vertical</enum>
-                  </property>
-                  <widget class="QWidget" name="mainFrame_char" native="true">
-                   <layout class="QVBoxLayout" name="verticalLayout_2">
-                    <property name="margin">
-                     <number>0</number>
-                    </property>
-                    <item>
-                     <layout class="QHBoxLayout" name="horizontalLayout_16">
-                      <item>
-                       <widget class="QLabel" name="focalLengthLabel_37">
-                        <property name="font">
-                         <font>
-                          <pointsize>11</pointsize>
-                          <weight>75</weight>
-                          <bold>true</bold>
-                         </font>
-                        </property>
-                        <property name="styleSheet">
-                         <string notr="true">color: rgb(0, 170, 255); font-weight: bold</string>
-                        </property>
-                        <property name="text">
-                         <string>Char</string>
-                        </property>
-                       </widget>
-                      </item>
-                      <item>
-                       <spacer name="horizontalSpacer_9">
-                        <property name="orientation">
-                         <enum>Qt::Horizontal</enum>
-                        </property>
-                        <property name="sizeHint" stdset="0">
-                         <size>
-                          <width>40</width>
-                          <height>20</height>
-                         </size>
-                        </property>
-                       </spacer>
-                      </item>
-                      <item>
-                       <widget class="QComboBox" name="puppet_combo">
-                        <property name="minimumSize">
-                         <size>
-                          <width>68</width>
-                          <height>0</height>
-                         </size>
-                        </property>
-                        <property name="maximumSize">
-                         <size>
-                          <width>69</width>
-                          <height>16777215</height>
-                         </size>
-                        </property>
-                        <property name="focusPolicy">
-                         <enum>Qt::NoFocus</enum>
-                        </property>
-                        <property name="styleSheet">
-                         <string notr="true">font-size:8pt;</string>
-                        </property>
-                        <property name="maxVisibleItems">
-                         <number>50</number>
-                        </property>
-                        <item>
-                         <property name="text">
-                          <string/>
-                         </property>
-                        </item>
-                       </widget>
-                      </item>
-                      <item>
-                       <widget class="QPushButton" name="puppet_copy">
-                        <property name="minimumSize">
-                         <size>
-                          <width>14</width>
-                          <height>14</height>
-                         </size>
-                        </property>
-                        <property name="maximumSize">
-                         <size>
-                          <width>16</width>
-                          <height>16777215</height>
-                         </size>
-                        </property>
-                        <property name="focusPolicy">
-                         <enum>Qt::NoFocus</enum>
-                        </property>
-                        <property name="toolTip">
-                         <string>Copy ALL assets</string>
-                        </property>
-                        <property name="statusTip">
-                         <string>Copy ALL assets</string>
-                        </property>
-                        <property name="text">
-                         <string/>
-                        </property>
-                        <property name="icon">
-                         <iconset resource="../../../../ui/icons_gui/gui.qrc">
-                          <normaloff>:/icons/actions/copy.png</normaloff>:/icons/actions/copy.png</iconset>
-                        </property>
-                        <property name="flat">
-                         <bool>true</bool>
-                        </property>
-                       </widget>
-                      </item>
-                      <item>
-                       <widget class="QPushButton" name="puppet_paste">
-                        <property name="minimumSize">
-                         <size>
-                          <width>16</width>
-                          <height>14</height>
-                         </size>
-                        </property>
-                        <property name="maximumSize">
-                         <size>
-                          <width>16</width>
-                          <height>16777215</height>
-                         </size>
-                        </property>
-                        <property name="focusPolicy">
-                         <enum>Qt::NoFocus</enum>
-                        </property>
-                        <property name="toolTip">
-                         <string>Paste puppets</string>
-                        </property>
-                        <property name="statusTip">
-                         <string>Paste puppets</string>
-                        </property>
-                        <property name="text">
-                         <string/>
-                        </property>
-                        <property name="icon">
-                         <iconset resource="../../../../ui/icons_gui/gui.qrc">
-                          <normaloff>:/icons/actions/paste.png</normaloff>:/icons/actions/paste.png</iconset>
-                        </property>
-                        <property name="flat">
-                         <bool>true</bool>
-                        </property>
-                       </widget>
-                      </item>
-                     </layout>
-                    </item>
-                    <item>
-                     <widget class="TagEditor" name="f_asset_char">
-                      <property name="minimumSize">
-                       <size>
-                        <width>0</width>
-                        <height>50</height>
-                       </size>
-                      </property>
-                      <property name="maximumSize">
-                       <size>
-                        <width>16777215</width>
-                        <height>200</height>
-                       </size>
-                      </property>
-                      <property name="font">
-                       <font>
-                        <pointsize>8</pointsize>
-                       </font>
-                      </property>
-                      <property name="focusPolicy">
-                       <enum>Qt::StrongFocus</enum>
-                      </property>
-                      <property name="styleSheet">
-                       <string notr="true">background-color: rgb(57, 57, 57)</string>
-                      </property>
-                     </widget>
-                    </item>
-                   </layout>
-                  </widget>
-                  <widget class="QWidget" name="container_prop" native="true">
-                   <layout class="QVBoxLayout" name="verticalLayout_6">
-                    <property name="margin">
-                     <number>0</number>
-                    </property>
-                    <item>
-                     <layout class="QHBoxLayout" name="horizontalLayout_25">
-                      <property name="spacing">
-                       <number>6</number>
-                      </property>
-                      <item>
-                       <widget class="QLabel" name="label_9">
-                        <property name="font">
-                         <font>
-                          <pointsize>11</pointsize>
-                          <weight>75</weight>
-                          <bold>true</bold>
-                         </font>
-                        </property>
-                        <property name="styleSheet">
-                         <string notr="true">color: rgb(0, 170, 255); font-weight: bold</string>
-                        </property>
-                        <property name="text">
-                         <string>Props</string>
-                        </property>
-                        <property name="alignment">
-                         <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
-                        </property>
-                       </widget>
-                      </item>
-                      <item>
-                       <spacer name="horizontalSpacer_11">
-                        <property name="orientation">
-                         <enum>Qt::Horizontal</enum>
-                        </property>
-                        <property name="sizeHint" stdset="0">
-                         <size>
-                          <width>40</width>
-                          <height>20</height>
-                         </size>
-                        </property>
-                       </spacer>
-                      </item>
-                      <item>
-                       <widget class="QPushButton" name="prop_copy">
-                        <property name="maximumSize">
-                         <size>
-                          <width>14</width>
-                          <height>14</height>
-                         </size>
-                        </property>
-                        <property name="focusPolicy">
-                         <enum>Qt::NoFocus</enum>
-                        </property>
-                        <property name="toolTip">
-                         <string>Copy ALL assets</string>
-                        </property>
-                        <property name="statusTip">
-                         <string>Copy ALL assets</string>
-                        </property>
-                        <property name="text">
-                         <string/>
-                        </property>
-                        <property name="icon">
-                         <iconset resource="../../../../ui/icons_gui/gui.qrc">
-                          <normaloff>:/icons/actions/copy.png</normaloff>:/icons/actions/copy.png</iconset>
-                        </property>
-                        <property name="flat">
-                         <bool>true</bool>
-                        </property>
-                       </widget>
-                      </item>
-                      <item>
-                       <widget class="QPushButton" name="prop_paste">
-                        <property name="maximumSize">
-                         <size>
-                          <width>14</width>
-                          <height>14</height>
-                         </size>
-                        </property>
-                        <property name="focusPolicy">
-                         <enum>Qt::NoFocus</enum>
-                        </property>
-                        <property name="toolTip">
-                         <string>Paste props</string>
-                        </property>
-                        <property name="statusTip">
-                         <string>Paste props</string>
-                        </property>
-                        <property name="text">
-                         <string/>
-                        </property>
-                        <property name="icon">
-                         <iconset resource="../../../../ui/icons_gui/gui.qrc">
-                          <normaloff>:/icons/actions/paste.png</normaloff>:/icons/actions/paste.png</iconset>
-                        </property>
-                        <property name="flat">
-                         <bool>true</bool>
-                        </property>
-                       </widget>
-                      </item>
-                     </layout>
-                    </item>
-                    <item>
-                     <widget class="TagEditor" name="f_asset_prop">
-                      <property name="minimumSize">
-                       <size>
-                        <width>110</width>
-                        <height>71</height>
-                       </size>
-                      </property>
-                      <property name="maximumSize">
-                       <size>
-                        <width>16777215</width>
-                        <height>16777215</height>
-                       </size>
-                      </property>
-                      <property name="font">
-                       <font>
-                        <family>MS Shell Dlg 2</family>
-                        <pointsize>8</pointsize>
-                       </font>
-                      </property>
-                      <property name="focusPolicy">
-                       <enum>Qt::StrongFocus</enum>
-                      </property>
-                      <property name="styleSheet">
-                       <string notr="true">background-color: rgb(57, 57, 57)</string>
-                      </property>
-                      <property name="horizontalScrollBarPolicy">
-                       <enum>Qt::ScrollBarAlwaysOff</enum>
-                      </property>
-                     </widget>
-                    </item>
-                   </layout>
-                  </widget>
+                 <widget class="QWidget" name="assetToolbarWidget" native="true">
+                  <layout class="QHBoxLayout" name="horizontalLayout_12">
+                   <property name="leftMargin">
+                    <number>0</number>
+                   </property>
+                   <property name="rightMargin">
+                    <number>0</number>
+                   </property>
+                   <property name="bottomMargin">
+                    <number>0</number>
+                   </property>
+                   <item>
+                    <widget class="QLabel" name="label">
+                     <property name="text">
+                      <string>Asset Groups</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QComboBox" name="setAssetGroupCombo"/>
+                   </item>
+                   <item>
+                    <spacer name="horizontalSpacer_18">
+                     <property name="orientation">
+                      <enum>Qt::Horizontal</enum>
+                     </property>
+                     <property name="sizeHint" stdset="0">
+                      <size>
+                       <width>40</width>
+                       <height>20</height>
+                      </size>
+                     </property>
+                    </spacer>
+                   </item>
+                   <item>
+                    <widget class="QPushButton" name="clearAssetButton">
+                     <property name="text">
+                      <string>Clear Assets</string>
+                     </property>
+                     <property name="icon">
+                      <iconset resource="../../../../ui/icons_gui/gui.qrc">
+                       <normaloff>:/icons/close.png</normaloff>:/icons/close.png</iconset>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QPushButton" name="copyAssetButton">
+                     <property name="text">
+                      <string>Copy Assets</string>
+                     </property>
+                     <property name="icon">
+                      <iconset resource="../../../../ui/icons_gui/gui.qrc">
+                       <normaloff>:/icons/actions/copy.png</normaloff>:/icons/actions/copy.png</iconset>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QPushButton" name="pasteAssetButton">
+                     <property name="text">
+                      <string>Paste Assets</string>
+                     </property>
+                     <property name="icon">
+                      <iconset resource="../../../../ui/icons_gui/gui.qrc">
+                       <normaloff>:/icons/actions/paste.png</normaloff>:/icons/actions/paste.png</iconset>
+                     </property>
+                    </widget>
+                   </item>
+                  </layout>
                  </widget>
                 </item>
                 <item>
-                 <widget class="QSplitter" name="splitter_2">
-                  <property name="orientation">
-                   <enum>Qt::Vertical</enum>
+                 <widget class="Line" name="line_2">
+                  <property name="palette">
+                   <palette>
+                    <active>
+                     <colorrole role="WindowText">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>255</red>
+                        <green>255</green>
+                        <blue>255</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="Button">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>63</red>
+                        <green>63</green>
+                        <blue>63</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="Light">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>94</red>
+                        <green>94</green>
+                        <blue>94</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="Midlight">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>78</red>
+                        <green>78</green>
+                        <blue>78</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="Dark">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>31</red>
+                        <green>31</green>
+                        <blue>31</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="Mid">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>42</red>
+                        <green>42</green>
+                        <blue>42</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="Text">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>255</red>
+                        <green>255</green>
+                        <blue>255</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="BrightText">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>255</red>
+                        <green>255</green>
+                        <blue>255</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="ButtonText">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>255</red>
+                        <green>255</green>
+                        <blue>255</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="Base">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>0</red>
+                        <green>0</green>
+                        <blue>0</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="Window">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>63</red>
+                        <green>63</green>
+                        <blue>63</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="Shadow">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>0</red>
+                        <green>0</green>
+                        <blue>0</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="AlternateBase">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>31</red>
+                        <green>31</green>
+                        <blue>31</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="ToolTipBase">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>255</red>
+                        <green>255</green>
+                        <blue>220</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="ToolTipText">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>0</red>
+                        <green>0</green>
+                        <blue>0</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                    </active>
+                    <inactive>
+                     <colorrole role="WindowText">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>255</red>
+                        <green>255</green>
+                        <blue>255</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="Button">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>63</red>
+                        <green>63</green>
+                        <blue>63</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="Light">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>94</red>
+                        <green>94</green>
+                        <blue>94</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="Midlight">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>78</red>
+                        <green>78</green>
+                        <blue>78</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="Dark">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>31</red>
+                        <green>31</green>
+                        <blue>31</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="Mid">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>42</red>
+                        <green>42</green>
+                        <blue>42</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="Text">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>255</red>
+                        <green>255</green>
+                        <blue>255</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="BrightText">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>255</red>
+                        <green>255</green>
+                        <blue>255</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="ButtonText">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>255</red>
+                        <green>255</green>
+                        <blue>255</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="Base">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>0</red>
+                        <green>0</green>
+                        <blue>0</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="Window">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>63</red>
+                        <green>63</green>
+                        <blue>63</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="Shadow">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>0</red>
+                        <green>0</green>
+                        <blue>0</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="AlternateBase">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>31</red>
+                        <green>31</green>
+                        <blue>31</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="ToolTipBase">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>255</red>
+                        <green>255</green>
+                        <blue>220</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="ToolTipText">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>0</red>
+                        <green>0</green>
+                        <blue>0</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                    </inactive>
+                    <disabled>
+                     <colorrole role="WindowText">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>31</red>
+                        <green>31</green>
+                        <blue>31</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="Button">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>63</red>
+                        <green>63</green>
+                        <blue>63</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="Light">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>94</red>
+                        <green>94</green>
+                        <blue>94</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="Midlight">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>78</red>
+                        <green>78</green>
+                        <blue>78</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="Dark">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>31</red>
+                        <green>31</green>
+                        <blue>31</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="Mid">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>42</red>
+                        <green>42</green>
+                        <blue>42</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="Text">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>31</red>
+                        <green>31</green>
+                        <blue>31</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="BrightText">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>255</red>
+                        <green>255</green>
+                        <blue>255</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="ButtonText">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>31</red>
+                        <green>31</green>
+                        <blue>31</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="Base">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>63</red>
+                        <green>63</green>
+                        <blue>63</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="Window">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>63</red>
+                        <green>63</green>
+                        <blue>63</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="Shadow">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>0</red>
+                        <green>0</green>
+                        <blue>0</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="AlternateBase">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>63</red>
+                        <green>63</green>
+                        <blue>63</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="ToolTipBase">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>255</red>
+                        <green>255</green>
+                        <blue>220</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                     <colorrole role="ToolTipText">
+                      <brush brushstyle="SolidPattern">
+                       <color alpha="255">
+                        <red>0</red>
+                        <green>0</green>
+                        <blue>0</blue>
+                       </color>
+                      </brush>
+                     </colorrole>
+                    </disabled>
+                   </palette>
                   </property>
-                  <widget class="QWidget" name="container_set" native="true">
-                   <layout class="QVBoxLayout" name="verticalLayout_3">
-                    <property name="margin">
-                     <number>0</number>
-                    </property>
-                    <item>
-                     <layout class="QHBoxLayout" name="horizontalLayout_26">
-                      <property name="spacing">
-                       <number>6</number>
-                      </property>
-                      <item>
-                       <widget class="QLabel" name="label_4">
-                        <property name="minimumSize">
-                         <size>
-                          <width>0</width>
-                          <height>20</height>
-                         </size>
-                        </property>
-                        <property name="font">
-                         <font>
-                          <pointsize>11</pointsize>
-                          <weight>75</weight>
-                          <bold>true</bold>
-                         </font>
-                        </property>
-                        <property name="styleSheet">
-                         <string notr="true">color: rgb(0, 170, 255); font-weight: bold</string>
-                        </property>
-                        <property name="text">
-                         <string>Set</string>
-                        </property>
-                       </widget>
-                      </item>
-                      <item>
-                       <widget class="QComboBox" name="f_location">
-                        <property name="enabled">
-                         <bool>false</bool>
-                        </property>
-                        <property name="focusPolicy">
-                         <enum>Qt::NoFocus</enum>
-                        </property>
-                        <property name="styleSheet">
-                         <string notr="true">font-size:8pt;</string>
-                        </property>
-                        <property name="editable">
-                         <bool>false</bool>
-                        </property>
-                        <property name="currentIndex">
-                         <number>0</number>
-                        </property>
-                        <property name="maxVisibleItems">
-                         <number>20</number>
-                        </property>
-                        <property name="insertPolicy">
-                         <enum>QComboBox::InsertAtTop</enum>
-                        </property>
-                        <item>
-                         <property name="text">
-                          <string/>
-                         </property>
-                        </item>
-                       </widget>
-                      </item>
-                      <item>
-                       <widget class="QPushButton" name="set_copy">
-                        <property name="maximumSize">
-                         <size>
-                          <width>14</width>
-                          <height>14</height>
-                         </size>
-                        </property>
-                        <property name="focusPolicy">
-                         <enum>Qt::NoFocus</enum>
-                        </property>
-                        <property name="toolTip">
-                         <string>Copy ALL assets</string>
-                        </property>
-                        <property name="statusTip">
-                         <string>Copy ALL assets</string>
-                        </property>
-                        <property name="text">
-                         <string/>
-                        </property>
-                        <property name="icon">
-                         <iconset resource="../../../../ui/icons_gui/gui.qrc">
-                          <normaloff>:/icons/actions/copy.png</normaloff>:/icons/actions/copy.png</iconset>
-                        </property>
-                        <property name="flat">
-                         <bool>true</bool>
-                        </property>
-                       </widget>
-                      </item>
-                      <item>
-                       <widget class="QPushButton" name="set_paste">
-                        <property name="maximumSize">
-                         <size>
-                          <width>14</width>
-                          <height>14</height>
-                         </size>
-                        </property>
-                        <property name="focusPolicy">
-                         <enum>Qt::NoFocus</enum>
-                        </property>
-                        <property name="toolTip">
-                         <string>Paste props</string>
-                        </property>
-                        <property name="statusTip">
-                         <string>Paste props</string>
-                        </property>
-                        <property name="text">
-                         <string/>
-                        </property>
-                        <property name="icon">
-                         <iconset resource="../../../../ui/icons_gui/gui.qrc">
-                          <normaloff>:/icons/actions/paste.png</normaloff>:/icons/actions/paste.png</iconset>
-                        </property>
-                        <property name="flat">
-                         <bool>true</bool>
-                        </property>
-                       </widget>
-                      </item>
-                     </layout>
-                    </item>
-                    <item>
-                     <widget class="TagEditor" name="f_asset_set">
-                      <property name="minimumSize">
-                       <size>
-                        <width>0</width>
-                        <height>71</height>
-                       </size>
-                      </property>
-                      <property name="maximumSize">
-                       <size>
-                        <width>16777215</width>
-                        <height>16777215</height>
-                       </size>
-                      </property>
-                      <property name="font">
-                       <font>
-                        <pointsize>8</pointsize>
-                       </font>
-                      </property>
-                      <property name="focusPolicy">
-                       <enum>Qt::StrongFocus</enum>
-                      </property>
-                      <property name="styleSheet">
-                       <string notr="true">background-color: rgb(57, 57, 57)</string>
-                      </property>
-                     </widget>
-                    </item>
-                   </layout>
-                  </widget>
-                  <widget class="QWidget" name="container_setprop" native="true">
-                   <layout class="QVBoxLayout" name="verticalLayout_8">
-                    <item>
-                     <layout class="QHBoxLayout" name="horizontalLayout_9">
-                      <item>
-                       <widget class="QLabel" name="label_10">
-                        <property name="font">
-                         <font>
-                          <pointsize>11</pointsize>
-                          <weight>75</weight>
-                          <bold>true</bold>
-                         </font>
-                        </property>
-                        <property name="toolTip">
-                         <string>Assign Vehicles, SetDress, Vfx etc to selected shot</string>
-                        </property>
-                        <property name="statusTip">
-                         <string>Assign Vehicles, SetDress, Vfx etc to selected shot</string>
-                        </property>
-                        <property name="styleSheet">
-                         <string notr="true">color: rgb(0, 170, 255); font-weight: bold</string>
-                        </property>
-                        <property name="text">
-                         <string>SetProps</string>
-                        </property>
-                        <property name="alignment">
-                         <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
-                        </property>
-                       </widget>
-                      </item>
-                      <item>
-                       <spacer name="horizontalSpacer_12">
-                        <property name="orientation">
-                         <enum>Qt::Horizontal</enum>
-                        </property>
-                        <property name="sizeHint" stdset="0">
-                         <size>
-                          <width>40</width>
-                          <height>20</height>
-                         </size>
-                        </property>
-                       </spacer>
-                      </item>
-                      <item>
-                       <widget class="QPushButton" name="setdress_copy">
-                        <property name="maximumSize">
-                         <size>
-                          <width>14</width>
-                          <height>14</height>
-                         </size>
-                        </property>
-                        <property name="focusPolicy">
-                         <enum>Qt::NoFocus</enum>
-                        </property>
-                        <property name="toolTip">
-                         <string>Copy ALL assets</string>
-                        </property>
-                        <property name="statusTip">
-                         <string>Copy ALL assets</string>
-                        </property>
-                        <property name="text">
-                         <string/>
-                        </property>
-                        <property name="icon">
-                         <iconset resource="../../../../ui/icons_gui/gui.qrc">
-                          <normaloff>:/icons/actions/copy.png</normaloff>:/icons/actions/copy.png</iconset>
-                        </property>
-                        <property name="flat">
-                         <bool>true</bool>
-                        </property>
-                       </widget>
-                      </item>
-                      <item>
-                       <widget class="QPushButton" name="setdress_paste">
-                        <property name="maximumSize">
-                         <size>
-                          <width>14</width>
-                          <height>14</height>
-                         </size>
-                        </property>
-                        <property name="focusPolicy">
-                         <enum>Qt::NoFocus</enum>
-                        </property>
-                        <property name="toolTip">
-                         <string>Paste Vehicles, SetDress, Vfx, etc</string>
-                        </property>
-                        <property name="statusTip">
-                         <string>Paste Vehicles, SetDress, Vfx, etc</string>
-                        </property>
-                        <property name="text">
-                         <string/>
-                        </property>
-                        <property name="icon">
-                         <iconset resource="../../../../ui/icons_gui/gui.qrc">
-                          <normaloff>:/icons/actions/paste.png</normaloff>:/icons/actions/paste.png</iconset>
-                        </property>
-                        <property name="flat">
-                         <bool>true</bool>
-                        </property>
-                       </widget>
-                      </item>
-                     </layout>
-                    </item>
-                    <item>
-                     <widget class="TagEditor" name="f_asset_setprop">
-                      <property name="minimumSize">
-                       <size>
-                        <width>0</width>
-                        <height>71</height>
-                       </size>
-                      </property>
-                      <property name="maximumSize">
-                       <size>
-                        <width>16777215</width>
-                        <height>16777215</height>
-                       </size>
-                      </property>
-                      <property name="font">
-                       <font>
-                        <pointsize>8</pointsize>
-                       </font>
-                      </property>
-                      <property name="focusPolicy">
-                       <enum>Qt::StrongFocus</enum>
-                      </property>
-                      <property name="toolTip">
-                       <string>Assign Vehicles, SetDress, Vfx etc to selected shot</string>
-                      </property>
-                      <property name="statusTip">
-                       <string>Assign Vehicles, SetDress, Vfx etc to selected shot</string>
-                      </property>
-                      <property name="styleSheet">
-                       <string notr="true">background-color: rgb(57, 57, 57)</string>
-                      </property>
-                     </widget>
-                    </item>
-                   </layout>
-                  </widget>
-                  <widget class="QWidget" name="container_setext" native="true">
-                   <layout class="QVBoxLayout" name="verticalLayout_9">
-                    <item>
-                     <layout class="QHBoxLayout" name="horizontalLayout_10">
-                      <item>
-                       <widget class="QLabel" name="label_11">
-                        <property name="font">
-                         <font>
-                          <pointsize>11</pointsize>
-                          <weight>75</weight>
-                          <bold>true</bold>
-                         </font>
-                        </property>
-                        <property name="toolTip">
-                         <string>Assign Vehicles, SetDress, Vfx etc to selected shot</string>
-                        </property>
-                        <property name="statusTip">
-                         <string>Assign Vehicles, SetDress, Vfx etc to selected shot</string>
-                        </property>
-                        <property name="styleSheet">
-                         <string notr="true">color: rgb(0, 170, 255); font-weight: bold</string>
-                        </property>
-                        <property name="text">
-                         <string>3d SetExtensions</string>
-                        </property>
-                        <property name="alignment">
-                         <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
-                        </property>
-                       </widget>
-                      </item>
-                      <item>
-                       <spacer name="horizontalSpacer_13">
-                        <property name="orientation">
-                         <enum>Qt::Horizontal</enum>
-                        </property>
-                        <property name="sizeHint" stdset="0">
-                         <size>
-                          <width>40</width>
-                          <height>20</height>
-                         </size>
-                        </property>
-                       </spacer>
-                      </item>
-                      <item>
-                       <widget class="QPushButton" name="setext_copy">
-                        <property name="maximumSize">
-                         <size>
-                          <width>14</width>
-                          <height>14</height>
-                         </size>
-                        </property>
-                        <property name="focusPolicy">
-                         <enum>Qt::NoFocus</enum>
-                        </property>
-                        <property name="toolTip">
-                         <string>Copy ALL assets</string>
-                        </property>
-                        <property name="statusTip">
-                         <string>Copy ALL assets</string>
-                        </property>
-                        <property name="text">
-                         <string/>
-                        </property>
-                        <property name="icon">
-                         <iconset resource="../../../../ui/icons_gui/gui.qrc">
-                          <normaloff>:/icons/actions/copy.png</normaloff>:/icons/actions/copy.png</iconset>
-                        </property>
-                        <property name="flat">
-                         <bool>true</bool>
-                        </property>
-                       </widget>
-                      </item>
-                      <item>
-                       <widget class="QPushButton" name="setext_paste">
-                        <property name="maximumSize">
-                         <size>
-                          <width>14</width>
-                          <height>14</height>
-                         </size>
-                        </property>
-                        <property name="focusPolicy">
-                         <enum>Qt::NoFocus</enum>
-                        </property>
-                        <property name="toolTip">
-                         <string>Paste Vehicles, SetDress, Vfx, etc</string>
-                        </property>
-                        <property name="statusTip">
-                         <string>Paste Vehicles, SetDress, Vfx, etc</string>
-                        </property>
-                        <property name="text">
-                         <string/>
-                        </property>
-                        <property name="icon">
-                         <iconset resource="../../../../ui/icons_gui/gui.qrc">
-                          <normaloff>:/icons/actions/paste.png</normaloff>:/icons/actions/paste.png</iconset>
-                        </property>
-                        <property name="flat">
-                         <bool>true</bool>
-                        </property>
-                       </widget>
-                      </item>
-                     </layout>
-                    </item>
-                    <item>
-                     <widget class="TagEditor" name="f_asset_setext">
-                      <property name="minimumSize">
-                       <size>
-                        <width>0</width>
-                        <height>71</height>
-                       </size>
-                      </property>
-                      <property name="maximumSize">
-                       <size>
-                        <width>16777215</width>
-                        <height>16777215</height>
-                       </size>
-                      </property>
-                      <property name="font">
-                       <font>
-                        <pointsize>8</pointsize>
-                       </font>
-                      </property>
-                      <property name="focusPolicy">
-                       <enum>Qt::StrongFocus</enum>
-                      </property>
-                      <property name="toolTip">
-                       <string>Assign Vehicles, SetDress, Vfx etc to selected shot</string>
-                      </property>
-                      <property name="statusTip">
-                       <string>Assign Vehicles, SetDress, Vfx etc to selected shot</string>
-                      </property>
-                      <property name="styleSheet">
-                       <string notr="true">background-color: rgb(57, 57, 57)</string>
-                      </property>
-                     </widget>
-                    </item>
-                   </layout>
-                  </widget>
+                  <property name="orientation">
+                   <enum>Qt::Horizontal</enum>
+                  </property>
                  </widget>
                 </item>
                 <item>
-                 <widget class="QSplitter" name="splitter_3">
-                  <property name="orientation">
-                   <enum>Qt::Vertical</enum>
+                 <widget class="QWidget" name="assetSplitters" native="true">
+                  <property name="minimumSize">
+                   <size>
+                    <width>0</width>
+                    <height>79</height>
+                   </size>
                   </property>
-                  <widget class="QWidget" name="container_vfx" native="true">
-                   <layout class="QVBoxLayout" name="verticalLayout_10">
-                    <property name="margin">
-                     <number>0</number>
-                    </property>
-                    <item>
-                     <layout class="QHBoxLayout" name="horizontalLayout_14">
-                      <item>
-                       <widget class="QLabel" name="focalLengthLabel_36">
-                        <property name="font">
-                         <font>
-                          <pointsize>11</pointsize>
-                          <weight>75</weight>
-                          <bold>true</bold>
-                         </font>
-                        </property>
-                        <property name="styleSheet">
-                         <string notr="true">color: rgb(0, 170, 255); font-weight: bold</string>
-                        </property>
-                        <property name="text">
-                         <string>Vfx</string>
-                        </property>
-                       </widget>
-                      </item>
-                      <item>
-                       <spacer name="horizontalSpacer_6">
-                        <property name="orientation">
-                         <enum>Qt::Horizontal</enum>
-                        </property>
-                        <property name="sizeHint" stdset="0">
-                         <size>
-                          <width>40</width>
-                          <height>20</height>
-                         </size>
-                        </property>
-                       </spacer>
-                      </item>
-                      <item>
-                       <widget class="QPushButton" name="vfx_copy">
-                        <property name="minimumSize">
-                         <size>
-                          <width>14</width>
-                          <height>14</height>
-                         </size>
-                        </property>
-                        <property name="maximumSize">
-                         <size>
-                          <width>16</width>
-                          <height>16777215</height>
-                         </size>
-                        </property>
-                        <property name="focusPolicy">
-                         <enum>Qt::NoFocus</enum>
-                        </property>
-                        <property name="toolTip">
-                         <string>Copy ALL assets</string>
-                        </property>
-                        <property name="statusTip">
-                         <string>Copy ALL assets</string>
-                        </property>
-                        <property name="text">
-                         <string/>
-                        </property>
-                        <property name="icon">
-                         <iconset resource="../../../../ui/icons_gui/gui.qrc">
-                          <normaloff>:/icons/actions/copy.png</normaloff>:/icons/actions/copy.png</iconset>
-                        </property>
-                        <property name="flat">
-                         <bool>true</bool>
-                        </property>
-                       </widget>
-                      </item>
-                      <item>
-                       <widget class="QPushButton" name="vfx_paste">
-                        <property name="minimumSize">
-                         <size>
-                          <width>16</width>
-                          <height>14</height>
-                         </size>
-                        </property>
-                        <property name="maximumSize">
-                         <size>
-                          <width>16</width>
-                          <height>16777215</height>
-                         </size>
-                        </property>
-                        <property name="focusPolicy">
-                         <enum>Qt::NoFocus</enum>
-                        </property>
-                        <property name="toolTip">
-                         <string>Paste puppets</string>
-                        </property>
-                        <property name="statusTip">
-                         <string>Paste puppets</string>
-                        </property>
-                        <property name="text">
-                         <string/>
-                        </property>
-                        <property name="icon">
-                         <iconset resource="../../../../ui/icons_gui/gui.qrc">
-                          <normaloff>:/icons/actions/paste.png</normaloff>:/icons/actions/paste.png</iconset>
-                        </property>
-                        <property name="flat">
-                         <bool>true</bool>
-                        </property>
-                       </widget>
-                      </item>
-                     </layout>
-                    </item>
-                    <item>
-                     <widget class="TagEditor" name="f_asset_vfx">
-                      <property name="minimumSize">
-                       <size>
-                        <width>0</width>
-                        <height>0</height>
-                       </size>
+                  <layout class="QHBoxLayout" name="horizontalLayout_7">
+                   <property name="margin">
+                    <number>0</number>
+                   </property>
+                   <item>
+                    <widget class="QSplitter" name="assetSplitter1">
+                     <property name="maximumSize">
+                      <size>
+                       <width>16777215</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="orientation">
+                      <enum>Qt::Vertical</enum>
+                     </property>
+                     <widget class="AssetBox" name="container_char" native="true">
+                      <property name="whatsThis">
+                       <string>char</string>
                       </property>
-                      <property name="maximumSize">
-                       <size>
-                        <width>16777215</width>
-                        <height>16777215</height>
-                       </size>
-                      </property>
-                      <property name="font">
-                       <font>
-                        <pointsize>8</pointsize>
-                       </font>
-                      </property>
-                      <property name="focusPolicy">
-                       <enum>Qt::StrongFocus</enum>
-                      </property>
-                      <property name="styleSheet">
-                       <string notr="true">background-color: rgb(57, 57, 57)</string>
-                      </property>
+                      <layout class="QVBoxLayout" name="verticalLayout_2">
+                       <property name="margin">
+                        <number>0</number>
+                       </property>
+                       <item>
+                        <layout class="QHBoxLayout" name="horizontalLayout_16">
+                         <item>
+                          <widget class="QLabel" name="headerLabel_char">
+                           <property name="font">
+                            <font>
+                             <pointsize>11</pointsize>
+                             <weight>75</weight>
+                             <bold>true</bold>
+                            </font>
+                           </property>
+                           <property name="styleSheet">
+                            <string notr="true">/*color: rgb(0, 170, 255);*/ color: rgb(200, 200, 200); font-weight: bold;</string>
+                           </property>
+                           <property name="text">
+                            <string>Char</string>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <spacer name="horizontalSpacer_9">
+                           <property name="orientation">
+                            <enum>Qt::Horizontal</enum>
+                           </property>
+                           <property name="sizeHint" stdset="0">
+                            <size>
+                             <width>40</width>
+                             <height>20</height>
+                            </size>
+                           </property>
+                          </spacer>
+                         </item>
+                         <item>
+                          <widget class="QComboBox" name="selectCombo_char">
+                           <property name="minimumSize">
+                            <size>
+                             <width>60</width>
+                             <height>0</height>
+                            </size>
+                           </property>
+                           <property name="maximumSize">
+                            <size>
+                             <width>80</width>
+                             <height>16777215</height>
+                            </size>
+                           </property>
+                           <property name="focusPolicy">
+                            <enum>Qt::NoFocus</enum>
+                           </property>
+                           <property name="styleSheet">
+                            <string notr="true">font-size:8pt;</string>
+                           </property>
+                           <property name="maxVisibleItems">
+                            <number>50</number>
+                           </property>
+                           <item>
+                            <property name="text">
+                             <string/>
+                            </property>
+                           </item>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QPushButton" name="clearAssetBox_2">
+                           <property name="minimumSize">
+                            <size>
+                             <width>14</width>
+                             <height>14</height>
+                            </size>
+                           </property>
+                           <property name="maximumSize">
+                            <size>
+                             <width>16</width>
+                             <height>16777215</height>
+                            </size>
+                           </property>
+                           <property name="focusPolicy">
+                            <enum>Qt::NoFocus</enum>
+                           </property>
+                           <property name="toolTip">
+                            <string>Clear assets</string>
+                           </property>
+                           <property name="statusTip">
+                            <string>Clear assets</string>
+                           </property>
+                           <property name="text">
+                            <string/>
+                           </property>
+                           <property name="icon">
+                            <iconset resource="../../../../ui/icons_gui/gui.qrc">
+                             <normaloff>:/icons/close.png</normaloff>:/icons/close.png</iconset>
+                           </property>
+                           <property name="flat">
+                            <bool>true</bool>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QPushButton" name="pasteAsset_1">
+                           <property name="minimumSize">
+                            <size>
+                             <width>16</width>
+                             <height>14</height>
+                            </size>
+                           </property>
+                           <property name="maximumSize">
+                            <size>
+                             <width>16</width>
+                             <height>16777215</height>
+                            </size>
+                           </property>
+                           <property name="focusPolicy">
+                            <enum>Qt::NoFocus</enum>
+                           </property>
+                           <property name="toolTip">
+                            <string>Paste puppets</string>
+                           </property>
+                           <property name="statusTip">
+                            <string>Paste puppets</string>
+                           </property>
+                           <property name="text">
+                            <string/>
+                           </property>
+                           <property name="icon">
+                            <iconset resource="../../../../ui/icons_gui/gui.qrc">
+                             <normaloff>:/icons/actions/paste.png</normaloff>:/icons/actions/paste.png</iconset>
+                           </property>
+                           <property name="flat">
+                            <bool>true</bool>
+                           </property>
+                          </widget>
+                         </item>
+                        </layout>
+                       </item>
+                       <item>
+                        <widget class="TagEditor" name="f_asset_char">
+                         <property name="minimumSize">
+                          <size>
+                           <width>0</width>
+                           <height>50</height>
+                          </size>
+                         </property>
+                         <property name="maximumSize">
+                          <size>
+                           <width>16777215</width>
+                           <height>200</height>
+                          </size>
+                         </property>
+                         <property name="font">
+                          <font>
+                           <pointsize>8</pointsize>
+                          </font>
+                         </property>
+                         <property name="focusPolicy">
+                          <enum>Qt::StrongFocus</enum>
+                         </property>
+                         <property name="styleSheet">
+                          <string notr="true">background-color: rgb(57, 57, 57)</string>
+                         </property>
+                        </widget>
+                       </item>
+                      </layout>
                      </widget>
-                    </item>
-                   </layout>
-                  </widget>
-                  <widget class="QWidget" name="container_vehicle" native="true">
-                   <layout class="QVBoxLayout" name="verticalLayout_16">
-                    <item>
-                     <layout class="QHBoxLayout" name="horizontalLayout_17">
-                      <item>
-                       <widget class="QLabel" name="focalLengthLabel_38">
-                        <property name="font">
-                         <font>
-                          <pointsize>11</pointsize>
-                          <weight>75</weight>
-                          <bold>true</bold>
-                         </font>
-                        </property>
-                        <property name="styleSheet">
-                         <string notr="true">color: rgb(0, 170, 255); font-weight: bold</string>
-                        </property>
-                        <property name="text">
-                         <string>Vehicles</string>
-                        </property>
-                       </widget>
-                      </item>
-                      <item>
-                       <spacer name="horizontalSpacer_10">
-                        <property name="orientation">
-                         <enum>Qt::Horizontal</enum>
-                        </property>
-                        <property name="sizeHint" stdset="0">
-                         <size>
-                          <width>40</width>
-                          <height>20</height>
-                         </size>
-                        </property>
-                       </spacer>
-                      </item>
-                      <item>
-                       <widget class="QPushButton" name="vehicle_copy">
-                        <property name="minimumSize">
-                         <size>
-                          <width>14</width>
-                          <height>14</height>
-                         </size>
-                        </property>
-                        <property name="maximumSize">
-                         <size>
-                          <width>16</width>
-                          <height>16777215</height>
-                         </size>
-                        </property>
-                        <property name="focusPolicy">
-                         <enum>Qt::NoFocus</enum>
-                        </property>
-                        <property name="toolTip">
-                         <string>Copy ALL assets</string>
-                        </property>
-                        <property name="statusTip">
-                         <string>Copy ALL assets</string>
-                        </property>
-                        <property name="text">
-                         <string/>
-                        </property>
-                        <property name="icon">
-                         <iconset resource="../../../../ui/icons_gui/gui.qrc">
-                          <normaloff>:/icons/actions/copy.png</normaloff>:/icons/actions/copy.png</iconset>
-                        </property>
-                        <property name="flat">
-                         <bool>true</bool>
-                        </property>
-                       </widget>
-                      </item>
-                      <item>
-                       <widget class="QPushButton" name="vehicle_paste">
-                        <property name="minimumSize">
-                         <size>
-                          <width>16</width>
-                          <height>14</height>
-                         </size>
-                        </property>
-                        <property name="maximumSize">
-                         <size>
-                          <width>16</width>
-                          <height>16777215</height>
-                         </size>
-                        </property>
-                        <property name="focusPolicy">
-                         <enum>Qt::NoFocus</enum>
-                        </property>
-                        <property name="toolTip">
-                         <string>Paste puppets</string>
-                        </property>
-                        <property name="statusTip">
-                         <string>Paste puppets</string>
-                        </property>
-                        <property name="text">
-                         <string/>
-                        </property>
-                        <property name="icon">
-                         <iconset resource="../../../../ui/icons_gui/gui.qrc">
-                          <normaloff>:/icons/actions/paste.png</normaloff>:/icons/actions/paste.png</iconset>
-                        </property>
-                        <property name="flat">
-                         <bool>true</bool>
-                        </property>
-                       </widget>
-                      </item>
-                     </layout>
-                    </item>
-                    <item>
-                     <widget class="TagEditor" name="f_asset_vehicle">
-                      <property name="minimumSize">
-                       <size>
-                        <width>0</width>
-                        <height>40</height>
-                       </size>
+                     <widget class="AssetBox" name="container_prop" native="true">
+                      <property name="whatsThis">
+                       <string>prop</string>
                       </property>
-                      <property name="maximumSize">
-                       <size>
-                        <width>16777215</width>
-                        <height>50</height>
-                       </size>
-                      </property>
-                      <property name="font">
-                       <font>
-                        <pointsize>8</pointsize>
-                       </font>
-                      </property>
-                      <property name="focusPolicy">
-                       <enum>Qt::StrongFocus</enum>
-                      </property>
-                      <property name="styleSheet">
-                       <string notr="true">background-color: rgb(57, 57, 57)</string>
-                      </property>
+                      <layout class="QVBoxLayout" name="verticalLayout_6">
+                       <property name="margin">
+                        <number>0</number>
+                       </property>
+                       <item>
+                        <layout class="QHBoxLayout" name="horizontalLayout_25">
+                         <property name="spacing">
+                          <number>6</number>
+                         </property>
+                         <item>
+                          <widget class="QLabel" name="headerLabel_prop">
+                           <property name="font">
+                            <font>
+                             <pointsize>11</pointsize>
+                             <weight>75</weight>
+                             <bold>true</bold>
+                            </font>
+                           </property>
+                           <property name="styleSheet">
+                            <string notr="true">/*color: rgb(0, 170, 255);*/ color: rgb(200, 200, 200); font-weight: bold;</string>
+                           </property>
+                           <property name="text">
+                            <string>Props</string>
+                           </property>
+                           <property name="alignment">
+                            <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <spacer name="horizontalSpacer_11">
+                           <property name="orientation">
+                            <enum>Qt::Horizontal</enum>
+                           </property>
+                           <property name="sizeHint" stdset="0">
+                            <size>
+                             <width>40</width>
+                             <height>20</height>
+                            </size>
+                           </property>
+                          </spacer>
+                         </item>
+                         <item>
+                          <widget class="QComboBox" name="selectCombo_prop">
+                           <property name="minimumSize">
+                            <size>
+                             <width>60</width>
+                             <height>0</height>
+                            </size>
+                           </property>
+                           <property name="maximumSize">
+                            <size>
+                             <width>80</width>
+                             <height>16777215</height>
+                            </size>
+                           </property>
+                           <property name="focusPolicy">
+                            <enum>Qt::NoFocus</enum>
+                           </property>
+                           <property name="styleSheet">
+                            <string notr="true">font-size:8pt;</string>
+                           </property>
+                           <property name="maxVisibleItems">
+                            <number>50</number>
+                           </property>
+                           <item>
+                            <property name="text">
+                             <string/>
+                            </property>
+                           </item>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QPushButton" name="clearAssetBox_5">
+                           <property name="maximumSize">
+                            <size>
+                             <width>14</width>
+                             <height>14</height>
+                            </size>
+                           </property>
+                           <property name="focusPolicy">
+                            <enum>Qt::NoFocus</enum>
+                           </property>
+                           <property name="toolTip">
+                            <string>Clear assets</string>
+                           </property>
+                           <property name="statusTip">
+                            <string>Clear assets</string>
+                           </property>
+                           <property name="text">
+                            <string/>
+                           </property>
+                           <property name="icon">
+                            <iconset resource="../../../../ui/icons_gui/gui.qrc">
+                             <normaloff>:/icons/close.png</normaloff>:/icons/close.png</iconset>
+                           </property>
+                           <property name="flat">
+                            <bool>true</bool>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QPushButton" name="pasteAsset_7">
+                           <property name="maximumSize">
+                            <size>
+                             <width>14</width>
+                             <height>14</height>
+                            </size>
+                           </property>
+                           <property name="focusPolicy">
+                            <enum>Qt::NoFocus</enum>
+                           </property>
+                           <property name="toolTip">
+                            <string>Paste props</string>
+                           </property>
+                           <property name="statusTip">
+                            <string>Paste props</string>
+                           </property>
+                           <property name="text">
+                            <string/>
+                           </property>
+                           <property name="icon">
+                            <iconset resource="../../../../ui/icons_gui/gui.qrc">
+                             <normaloff>:/icons/actions/paste.png</normaloff>:/icons/actions/paste.png</iconset>
+                           </property>
+                           <property name="flat">
+                            <bool>true</bool>
+                           </property>
+                          </widget>
+                         </item>
+                        </layout>
+                       </item>
+                       <item>
+                        <widget class="TagEditor" name="f_asset_prop">
+                         <property name="minimumSize">
+                          <size>
+                           <width>110</width>
+                           <height>71</height>
+                          </size>
+                         </property>
+                         <property name="maximumSize">
+                          <size>
+                           <width>16777215</width>
+                           <height>16777215</height>
+                          </size>
+                         </property>
+                         <property name="font">
+                          <font>
+                           <family>MS Shell Dlg 2</family>
+                           <pointsize>8</pointsize>
+                          </font>
+                         </property>
+                         <property name="focusPolicy">
+                          <enum>Qt::StrongFocus</enum>
+                         </property>
+                         <property name="styleSheet">
+                          <string notr="true">background-color: rgb(57, 57, 57)</string>
+                         </property>
+                         <property name="horizontalScrollBarPolicy">
+                          <enum>Qt::ScrollBarAlwaysOff</enum>
+                         </property>
+                        </widget>
+                       </item>
+                      </layout>
                      </widget>
-                    </item>
-                   </layout>
-                  </widget>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QSplitter" name="assetSplitter2">
+                     <property name="maximumSize">
+                      <size>
+                       <width>16777215</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="orientation">
+                      <enum>Qt::Vertical</enum>
+                     </property>
+                     <widget class="AssetBox" name="container_set" native="true">
+                      <property name="whatsThis">
+                       <string>set</string>
+                      </property>
+                      <layout class="QVBoxLayout" name="verticalLayout_3">
+                       <property name="margin">
+                        <number>0</number>
+                       </property>
+                       <item>
+                        <layout class="QHBoxLayout" name="horizontalLayout_26">
+                         <property name="spacing">
+                          <number>6</number>
+                         </property>
+                         <item>
+                          <widget class="QLabel" name="headerLabel_set">
+                           <property name="minimumSize">
+                            <size>
+                             <width>0</width>
+                             <height>20</height>
+                            </size>
+                           </property>
+                           <property name="font">
+                            <font>
+                             <pointsize>11</pointsize>
+                             <weight>75</weight>
+                             <bold>true</bold>
+                            </font>
+                           </property>
+                           <property name="styleSheet">
+                            <string notr="true">/*color: rgb(0, 170, 255);*/ color: rgb(200, 200, 200); font-weight: bold;</string>
+                           </property>
+                           <property name="text">
+                            <string>Set</string>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QComboBox" name="selectCombo_set">
+                           <property name="enabled">
+                            <bool>true</bool>
+                           </property>
+                           <property name="minimumSize">
+                            <size>
+                             <width>60</width>
+                             <height>0</height>
+                            </size>
+                           </property>
+                           <property name="maximumSize">
+                            <size>
+                             <width>80</width>
+                             <height>16777215</height>
+                            </size>
+                           </property>
+                           <property name="focusPolicy">
+                            <enum>Qt::NoFocus</enum>
+                           </property>
+                           <property name="styleSheet">
+                            <string notr="true">font-size:8pt;</string>
+                           </property>
+                           <property name="editable">
+                            <bool>false</bool>
+                           </property>
+                           <property name="currentIndex">
+                            <number>0</number>
+                           </property>
+                           <property name="maxVisibleItems">
+                            <number>20</number>
+                           </property>
+                           <property name="insertPolicy">
+                            <enum>QComboBox::InsertAtTop</enum>
+                           </property>
+                           <item>
+                            <property name="text">
+                             <string/>
+                            </property>
+                           </item>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QPushButton" name="clearAssetBox_3">
+                           <property name="maximumSize">
+                            <size>
+                             <width>14</width>
+                             <height>14</height>
+                            </size>
+                           </property>
+                           <property name="focusPolicy">
+                            <enum>Qt::NoFocus</enum>
+                           </property>
+                           <property name="toolTip">
+                            <string>Clear assets</string>
+                           </property>
+                           <property name="statusTip">
+                            <string>Clear assets</string>
+                           </property>
+                           <property name="text">
+                            <string/>
+                           </property>
+                           <property name="icon">
+                            <iconset resource="../../../../ui/icons_gui/gui.qrc">
+                             <normaloff>:/icons/close.png</normaloff>:/icons/close.png</iconset>
+                           </property>
+                           <property name="flat">
+                            <bool>true</bool>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QPushButton" name="pasteAsset_2">
+                           <property name="maximumSize">
+                            <size>
+                             <width>14</width>
+                             <height>14</height>
+                            </size>
+                           </property>
+                           <property name="focusPolicy">
+                            <enum>Qt::NoFocus</enum>
+                           </property>
+                           <property name="toolTip">
+                            <string>Paste props</string>
+                           </property>
+                           <property name="statusTip">
+                            <string>Paste props</string>
+                           </property>
+                           <property name="text">
+                            <string/>
+                           </property>
+                           <property name="icon">
+                            <iconset resource="../../../../ui/icons_gui/gui.qrc">
+                             <normaloff>:/icons/actions/paste.png</normaloff>:/icons/actions/paste.png</iconset>
+                           </property>
+                           <property name="flat">
+                            <bool>true</bool>
+                           </property>
+                          </widget>
+                         </item>
+                        </layout>
+                       </item>
+                       <item>
+                        <widget class="TagEditor" name="f_asset_set">
+                         <property name="minimumSize">
+                          <size>
+                           <width>0</width>
+                           <height>71</height>
+                          </size>
+                         </property>
+                         <property name="maximumSize">
+                          <size>
+                           <width>16777215</width>
+                           <height>16777215</height>
+                          </size>
+                         </property>
+                         <property name="font">
+                          <font>
+                           <pointsize>8</pointsize>
+                          </font>
+                         </property>
+                         <property name="focusPolicy">
+                          <enum>Qt::StrongFocus</enum>
+                         </property>
+                         <property name="styleSheet">
+                          <string notr="true">background-color: rgb(57, 57, 57)</string>
+                         </property>
+                        </widget>
+                       </item>
+                      </layout>
+                     </widget>
+                     <widget class="AssetBox" name="container_setprop" native="true">
+                      <property name="whatsThis">
+                       <string>setprop</string>
+                      </property>
+                      <layout class="QVBoxLayout" name="verticalLayout_8">
+                       <item>
+                        <layout class="QHBoxLayout" name="horizontalLayout_9">
+                         <item>
+                          <widget class="QLabel" name="headerLabel_setprop">
+                           <property name="font">
+                            <font>
+                             <pointsize>11</pointsize>
+                             <weight>75</weight>
+                             <bold>true</bold>
+                            </font>
+                           </property>
+                           <property name="toolTip">
+                            <string>Assign Vehicles, SetDress, Vfx etc to selected shot</string>
+                           </property>
+                           <property name="statusTip">
+                            <string>Assign Vehicles, SetDress, Vfx etc to selected shot</string>
+                           </property>
+                           <property name="styleSheet">
+                            <string notr="true">/*color: rgb(0, 170, 255);*/ color: rgb(200, 200, 200); font-weight: bold;</string>
+                           </property>
+                           <property name="text">
+                            <string>SetProps</string>
+                           </property>
+                           <property name="alignment">
+                            <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <spacer name="horizontalSpacer_12">
+                           <property name="orientation">
+                            <enum>Qt::Horizontal</enum>
+                           </property>
+                           <property name="sizeHint" stdset="0">
+                            <size>
+                             <width>40</width>
+                             <height>20</height>
+                            </size>
+                           </property>
+                          </spacer>
+                         </item>
+                         <item>
+                          <widget class="QComboBox" name="selectCombo_setprop">
+                           <property name="enabled">
+                            <bool>true</bool>
+                           </property>
+                           <property name="minimumSize">
+                            <size>
+                             <width>60</width>
+                             <height>0</height>
+                            </size>
+                           </property>
+                           <property name="maximumSize">
+                            <size>
+                             <width>80</width>
+                             <height>16777215</height>
+                            </size>
+                           </property>
+                           <property name="focusPolicy">
+                            <enum>Qt::NoFocus</enum>
+                           </property>
+                           <property name="styleSheet">
+                            <string notr="true">font-size:8pt;</string>
+                           </property>
+                           <property name="editable">
+                            <bool>false</bool>
+                           </property>
+                           <property name="currentIndex">
+                            <number>0</number>
+                           </property>
+                           <property name="maxVisibleItems">
+                            <number>20</number>
+                           </property>
+                           <property name="insertPolicy">
+                            <enum>QComboBox::InsertAtTop</enum>
+                           </property>
+                           <item>
+                            <property name="text">
+                             <string/>
+                            </property>
+                           </item>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QPushButton" name="clearAssetBox_setprop">
+                           <property name="maximumSize">
+                            <size>
+                             <width>14</width>
+                             <height>14</height>
+                            </size>
+                           </property>
+                           <property name="focusPolicy">
+                            <enum>Qt::NoFocus</enum>
+                           </property>
+                           <property name="toolTip">
+                            <string>Clear assets</string>
+                           </property>
+                           <property name="statusTip">
+                            <string>Clear assets</string>
+                           </property>
+                           <property name="text">
+                            <string/>
+                           </property>
+                           <property name="icon">
+                            <iconset resource="../../../../ui/icons_gui/gui.qrc">
+                             <normaloff>:/icons/close.png</normaloff>:/icons/close.png</iconset>
+                           </property>
+                           <property name="flat">
+                            <bool>true</bool>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QPushButton" name="pasteAsset_setprop">
+                           <property name="maximumSize">
+                            <size>
+                             <width>14</width>
+                             <height>14</height>
+                            </size>
+                           </property>
+                           <property name="focusPolicy">
+                            <enum>Qt::NoFocus</enum>
+                           </property>
+                           <property name="toolTip">
+                            <string>Paste Vehicles, SetDress, Vfx, etc</string>
+                           </property>
+                           <property name="statusTip">
+                            <string>Paste Vehicles, SetDress, Vfx, etc</string>
+                           </property>
+                           <property name="text">
+                            <string/>
+                           </property>
+                           <property name="icon">
+                            <iconset resource="../../../../ui/icons_gui/gui.qrc">
+                             <normaloff>:/icons/actions/paste.png</normaloff>:/icons/actions/paste.png</iconset>
+                           </property>
+                           <property name="flat">
+                            <bool>true</bool>
+                           </property>
+                          </widget>
+                         </item>
+                        </layout>
+                       </item>
+                       <item>
+                        <widget class="TagEditor" name="f_asset_setprop">
+                         <property name="minimumSize">
+                          <size>
+                           <width>0</width>
+                           <height>71</height>
+                          </size>
+                         </property>
+                         <property name="maximumSize">
+                          <size>
+                           <width>16777215</width>
+                           <height>16777215</height>
+                          </size>
+                         </property>
+                         <property name="font">
+                          <font>
+                           <pointsize>8</pointsize>
+                          </font>
+                         </property>
+                         <property name="focusPolicy">
+                          <enum>Qt::StrongFocus</enum>
+                         </property>
+                         <property name="toolTip">
+                          <string>Assign Vehicles, SetDress, Vfx etc to selected shot</string>
+                         </property>
+                         <property name="statusTip">
+                          <string>Assign Vehicles, SetDress, Vfx etc to selected shot</string>
+                         </property>
+                         <property name="styleSheet">
+                          <string notr="true">background-color: rgb(57, 57, 57)</string>
+                         </property>
+                        </widget>
+                       </item>
+                      </layout>
+                     </widget>
+                     <widget class="AssetBox" name="container_setext" native="true">
+                      <property name="whatsThis">
+                       <string>setext</string>
+                      </property>
+                      <layout class="QVBoxLayout" name="verticalLayout_9">
+                       <item>
+                        <layout class="QHBoxLayout" name="horizontalLayout_10">
+                         <item>
+                          <widget class="QLabel" name="headerLabel_setext">
+                           <property name="font">
+                            <font>
+                             <pointsize>11</pointsize>
+                             <weight>75</weight>
+                             <bold>true</bold>
+                            </font>
+                           </property>
+                           <property name="toolTip">
+                            <string>Assign Vehicles, SetDress, Vfx etc to selected shot</string>
+                           </property>
+                           <property name="statusTip">
+                            <string>Assign Vehicles, SetDress, Vfx etc to selected shot</string>
+                           </property>
+                           <property name="styleSheet">
+                            <string notr="true">/*color: rgb(0, 170, 255);*/ color: rgb(200, 200, 200); font-weight: bold;</string>
+                           </property>
+                           <property name="text">
+                            <string>3d SetExt</string>
+                           </property>
+                           <property name="alignment">
+                            <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <spacer name="horizontalSpacer_13">
+                           <property name="orientation">
+                            <enum>Qt::Horizontal</enum>
+                           </property>
+                           <property name="sizeHint" stdset="0">
+                            <size>
+                             <width>40</width>
+                             <height>20</height>
+                            </size>
+                           </property>
+                          </spacer>
+                         </item>
+                         <item>
+                          <widget class="QComboBox" name="selectCombo_setext">
+                           <property name="minimumSize">
+                            <size>
+                             <width>60</width>
+                             <height>0</height>
+                            </size>
+                           </property>
+                           <property name="maximumSize">
+                            <size>
+                             <width>80</width>
+                             <height>16777215</height>
+                            </size>
+                           </property>
+                           <property name="focusPolicy">
+                            <enum>Qt::NoFocus</enum>
+                           </property>
+                           <property name="styleSheet">
+                            <string notr="true">font-size:8pt;</string>
+                           </property>
+                           <property name="maxVisibleItems">
+                            <number>50</number>
+                           </property>
+                           <item>
+                            <property name="text">
+                             <string/>
+                            </property>
+                           </item>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QPushButton" name="clearAssetBox_7">
+                           <property name="maximumSize">
+                            <size>
+                             <width>14</width>
+                             <height>14</height>
+                            </size>
+                           </property>
+                           <property name="focusPolicy">
+                            <enum>Qt::NoFocus</enum>
+                           </property>
+                           <property name="toolTip">
+                            <string>Clear assets</string>
+                           </property>
+                           <property name="statusTip">
+                            <string>Clear assets</string>
+                           </property>
+                           <property name="text">
+                            <string/>
+                           </property>
+                           <property name="icon">
+                            <iconset resource="../../../../ui/icons_gui/gui.qrc">
+                             <normaloff>:/icons/close.png</normaloff>:/icons/close.png</iconset>
+                           </property>
+                           <property name="flat">
+                            <bool>true</bool>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QPushButton" name="pasteAsset_5">
+                           <property name="maximumSize">
+                            <size>
+                             <width>14</width>
+                             <height>14</height>
+                            </size>
+                           </property>
+                           <property name="focusPolicy">
+                            <enum>Qt::NoFocus</enum>
+                           </property>
+                           <property name="toolTip">
+                            <string>Paste Vehicles, SetDress, Vfx, etc</string>
+                           </property>
+                           <property name="statusTip">
+                            <string>Paste Vehicles, SetDress, Vfx, etc</string>
+                           </property>
+                           <property name="text">
+                            <string/>
+                           </property>
+                           <property name="icon">
+                            <iconset resource="../../../../ui/icons_gui/gui.qrc">
+                             <normaloff>:/icons/actions/paste.png</normaloff>:/icons/actions/paste.png</iconset>
+                           </property>
+                           <property name="flat">
+                            <bool>true</bool>
+                           </property>
+                          </widget>
+                         </item>
+                        </layout>
+                       </item>
+                       <item>
+                        <widget class="TagEditor" name="f_asset_setext">
+                         <property name="minimumSize">
+                          <size>
+                           <width>0</width>
+                           <height>71</height>
+                          </size>
+                         </property>
+                         <property name="maximumSize">
+                          <size>
+                           <width>16777215</width>
+                           <height>16777215</height>
+                          </size>
+                         </property>
+                         <property name="font">
+                          <font>
+                           <pointsize>8</pointsize>
+                          </font>
+                         </property>
+                         <property name="focusPolicy">
+                          <enum>Qt::StrongFocus</enum>
+                         </property>
+                         <property name="toolTip">
+                          <string>Assign Vehicles, SetDress, Vfx etc to selected shot</string>
+                         </property>
+                         <property name="statusTip">
+                          <string>Assign Vehicles, SetDress, Vfx etc to selected shot</string>
+                         </property>
+                         <property name="styleSheet">
+                          <string notr="true">background-color: rgb(57, 57, 57)</string>
+                         </property>
+                        </widget>
+                       </item>
+                      </layout>
+                     </widget>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QSplitter" name="assetSplitter3">
+                     <property name="maximumSize">
+                      <size>
+                       <width>16777215</width>
+                       <height>16777215</height>
+                      </size>
+                     </property>
+                     <property name="orientation">
+                      <enum>Qt::Vertical</enum>
+                     </property>
+                     <widget class="AssetBox" name="container_vfx" native="true">
+                      <property name="whatsThis">
+                       <string>vfx</string>
+                      </property>
+                      <layout class="QVBoxLayout" name="verticalLayout_10">
+                       <property name="margin">
+                        <number>0</number>
+                       </property>
+                       <item>
+                        <layout class="QHBoxLayout" name="horizontalLayout_14">
+                         <item>
+                          <widget class="QLabel" name="headerLabel_vfx">
+                           <property name="font">
+                            <font>
+                             <pointsize>11</pointsize>
+                             <weight>75</weight>
+                             <bold>true</bold>
+                            </font>
+                           </property>
+                           <property name="styleSheet">
+                            <string notr="true">/*color: rgb(0, 170, 255);*/ color: rgb(200, 200, 200); font-weight: bold;</string>
+                           </property>
+                           <property name="text">
+                            <string>Vfx</string>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <spacer name="horizontalSpacer_6">
+                           <property name="orientation">
+                            <enum>Qt::Horizontal</enum>
+                           </property>
+                           <property name="sizeHint" stdset="0">
+                            <size>
+                             <width>40</width>
+                             <height>20</height>
+                            </size>
+                           </property>
+                          </spacer>
+                         </item>
+                         <item>
+                          <widget class="QComboBox" name="selectCombo_vfx">
+                           <property name="minimumSize">
+                            <size>
+                             <width>60</width>
+                             <height>0</height>
+                            </size>
+                           </property>
+                           <property name="maximumSize">
+                            <size>
+                             <width>80</width>
+                             <height>16777215</height>
+                            </size>
+                           </property>
+                           <property name="focusPolicy">
+                            <enum>Qt::NoFocus</enum>
+                           </property>
+                           <property name="styleSheet">
+                            <string notr="true">font-size:8pt;</string>
+                           </property>
+                           <property name="maxVisibleItems">
+                            <number>50</number>
+                           </property>
+                           <item>
+                            <property name="text">
+                             <string/>
+                            </property>
+                           </item>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QPushButton" name="clearAssetBox_4">
+                           <property name="minimumSize">
+                            <size>
+                             <width>14</width>
+                             <height>14</height>
+                            </size>
+                           </property>
+                           <property name="maximumSize">
+                            <size>
+                             <width>16</width>
+                             <height>16777215</height>
+                            </size>
+                           </property>
+                           <property name="focusPolicy">
+                            <enum>Qt::NoFocus</enum>
+                           </property>
+                           <property name="toolTip">
+                            <string>Clear assets</string>
+                           </property>
+                           <property name="statusTip">
+                            <string>Clear assets</string>
+                           </property>
+                           <property name="text">
+                            <string/>
+                           </property>
+                           <property name="icon">
+                            <iconset resource="../../../../ui/icons_gui/gui.qrc">
+                             <normaloff>:/icons/close.png</normaloff>:/icons/close.png</iconset>
+                           </property>
+                           <property name="flat">
+                            <bool>true</bool>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QPushButton" name="pasteAsset_3">
+                           <property name="minimumSize">
+                            <size>
+                             <width>16</width>
+                             <height>14</height>
+                            </size>
+                           </property>
+                           <property name="maximumSize">
+                            <size>
+                             <width>16</width>
+                             <height>16777215</height>
+                            </size>
+                           </property>
+                           <property name="focusPolicy">
+                            <enum>Qt::NoFocus</enum>
+                           </property>
+                           <property name="toolTip">
+                            <string>Paste puppets</string>
+                           </property>
+                           <property name="statusTip">
+                            <string>Paste puppets</string>
+                           </property>
+                           <property name="text">
+                            <string/>
+                           </property>
+                           <property name="icon">
+                            <iconset resource="../../../../ui/icons_gui/gui.qrc">
+                             <normaloff>:/icons/actions/paste.png</normaloff>:/icons/actions/paste.png</iconset>
+                           </property>
+                           <property name="flat">
+                            <bool>true</bool>
+                           </property>
+                          </widget>
+                         </item>
+                        </layout>
+                       </item>
+                       <item>
+                        <widget class="TagEditor" name="f_asset_vfx">
+                         <property name="minimumSize">
+                          <size>
+                           <width>0</width>
+                           <height>0</height>
+                          </size>
+                         </property>
+                         <property name="maximumSize">
+                          <size>
+                           <width>16777215</width>
+                           <height>16777215</height>
+                          </size>
+                         </property>
+                         <property name="font">
+                          <font>
+                           <pointsize>8</pointsize>
+                          </font>
+                         </property>
+                         <property name="focusPolicy">
+                          <enum>Qt::StrongFocus</enum>
+                         </property>
+                         <property name="styleSheet">
+                          <string notr="true">background-color: rgb(57, 57, 57)</string>
+                         </property>
+                        </widget>
+                       </item>
+                      </layout>
+                     </widget>
+                     <widget class="AssetBox" name="container_vehicle" native="true">
+                      <property name="whatsThis">
+                       <string>vehicle</string>
+                      </property>
+                      <layout class="QVBoxLayout" name="verticalLayout_16">
+                       <item>
+                        <layout class="QHBoxLayout" name="horizontalLayout_17">
+                         <item>
+                          <widget class="QLabel" name="headerLabel_vehicle">
+                           <property name="font">
+                            <font>
+                             <pointsize>11</pointsize>
+                             <weight>75</weight>
+                             <bold>true</bold>
+                            </font>
+                           </property>
+                           <property name="styleSheet">
+                            <string notr="true">/*color: rgb(0, 170, 255);*/ color: rgb(200, 200, 200); font-weight: bold;</string>
+                           </property>
+                           <property name="text">
+                            <string>Vehicles</string>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <spacer name="horizontalSpacer_10">
+                           <property name="orientation">
+                            <enum>Qt::Horizontal</enum>
+                           </property>
+                           <property name="sizeHint" stdset="0">
+                            <size>
+                             <width>40</width>
+                             <height>20</height>
+                            </size>
+                           </property>
+                          </spacer>
+                         </item>
+                         <item>
+                          <widget class="QComboBox" name="selectCombo_vehicle">
+                           <property name="minimumSize">
+                            <size>
+                             <width>60</width>
+                             <height>0</height>
+                            </size>
+                           </property>
+                           <property name="maximumSize">
+                            <size>
+                             <width>80</width>
+                             <height>16777215</height>
+                            </size>
+                           </property>
+                           <property name="focusPolicy">
+                            <enum>Qt::NoFocus</enum>
+                           </property>
+                           <property name="styleSheet">
+                            <string notr="true">font-size:8pt;</string>
+                           </property>
+                           <property name="maxVisibleItems">
+                            <number>50</number>
+                           </property>
+                           <item>
+                            <property name="text">
+                             <string/>
+                            </property>
+                           </item>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QPushButton" name="clearAssetBox_1">
+                           <property name="minimumSize">
+                            <size>
+                             <width>14</width>
+                             <height>14</height>
+                            </size>
+                           </property>
+                           <property name="maximumSize">
+                            <size>
+                             <width>16</width>
+                             <height>16777215</height>
+                            </size>
+                           </property>
+                           <property name="focusPolicy">
+                            <enum>Qt::NoFocus</enum>
+                           </property>
+                           <property name="toolTip">
+                            <string>Clear assets</string>
+                           </property>
+                           <property name="statusTip">
+                            <string>Clear assets</string>
+                           </property>
+                           <property name="text">
+                            <string/>
+                           </property>
+                           <property name="icon">
+                            <iconset resource="../../../../ui/icons_gui/gui.qrc">
+                             <normaloff>:/icons/close.png</normaloff>:/icons/close.png</iconset>
+                           </property>
+                           <property name="flat">
+                            <bool>true</bool>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QPushButton" name="pasteAsset_6">
+                           <property name="minimumSize">
+                            <size>
+                             <width>16</width>
+                             <height>14</height>
+                            </size>
+                           </property>
+                           <property name="maximumSize">
+                            <size>
+                             <width>16</width>
+                             <height>16777215</height>
+                            </size>
+                           </property>
+                           <property name="focusPolicy">
+                            <enum>Qt::NoFocus</enum>
+                           </property>
+                           <property name="toolTip">
+                            <string>Paste puppets</string>
+                           </property>
+                           <property name="statusTip">
+                            <string>Paste puppets</string>
+                           </property>
+                           <property name="text">
+                            <string/>
+                           </property>
+                           <property name="icon">
+                            <iconset resource="../../../../ui/icons_gui/gui.qrc">
+                             <normaloff>:/icons/actions/paste.png</normaloff>:/icons/actions/paste.png</iconset>
+                           </property>
+                           <property name="flat">
+                            <bool>true</bool>
+                           </property>
+                          </widget>
+                         </item>
+                        </layout>
+                       </item>
+                       <item>
+                        <widget class="TagEditor" name="f_asset_vehicle">
+                         <property name="minimumSize">
+                          <size>
+                           <width>0</width>
+                           <height>40</height>
+                          </size>
+                         </property>
+                         <property name="maximumSize">
+                          <size>
+                           <width>16777215</width>
+                           <height>50</height>
+                          </size>
+                         </property>
+                         <property name="font">
+                          <font>
+                           <pointsize>8</pointsize>
+                          </font>
+                         </property>
+                         <property name="focusPolicy">
+                          <enum>Qt::StrongFocus</enum>
+                         </property>
+                         <property name="styleSheet">
+                          <string notr="true">background-color: rgb(57, 57, 57)</string>
+                         </property>
+                        </widget>
+                       </item>
+                      </layout>
+                     </widget>
+                    </widget>
+                   </item>
+                  </layout>
                  </widget>
                 </item>
                </layout>
@@ -2670,7 +3455,7 @@ p, li { white-space: pre-wrap; }
          <x>0</x>
          <y>0</y>
          <width>647</width>
-         <height>733</height>
+         <height>807</height>
         </rect>
        </property>
        <layout class="QHBoxLayout" name="horizontalLayout_8">
@@ -3610,12 +4395,24 @@ QPushButton::pressed {
   <customwidget>
    <class>TagEditor</class>
    <extends>QListWidget</extends>
-   <header>qshot.gui.widgets.tagEditor</header>
+   <header>qshot.gui.tagEditor2</header>
   </customwidget>
   <customwidget>
    <class>StatefulSplitter</class>
    <extends>QSplitter</extends>
    <header location="global">qshot.qt.widgets.stateful</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>AssetBox</class>
+   <extends>QWidget</extends>
+   <header>qshot.entities.shot.form.shotform_assetboxes</header>
+   <container>1</container>
+  </customwidget>
+  <customwidget>
+   <class>AssetTab</class>
+   <extends>QWidget</extends>
+   <header>qshot.entities.shot.form.shotform_assetboxes</header>
    <container>1</container>
   </customwidget>
  </customwidgets>
