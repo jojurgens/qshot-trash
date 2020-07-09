@@ -8,7 +8,7 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.icons2 as qicons
 import qshot.entities.shot.page.shot_actions as shot_actions
-import qshot.gui.tagEditor2 as tagEditor2
+import qshot.gui.widgets.tagEditor as tagEditor2
 import qshot.icons2 as qicons2
 
 from qshot.loggers2 import getLogger, getLogName
@@ -24,7 +24,7 @@ HIGHLIGHT_COLOR = 119, 148, 174
 SET_STYLESHEET = False
 RELOAD = CONFIG.debug['reload_details_scratch']
 
-TagWidget = tagEditor2.Editor2
+TagWidget = tagEditor2.TagEditor
 
 class LineEdit(QtGui.QLineEdit):
 	valueChanged = QtCore.pyqtSignal(object, unicode)

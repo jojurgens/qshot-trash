@@ -2,7 +2,7 @@
 from qshot.qgrid2.columns import Column
 import qshot.qgrid2.columns as qgrid_columns
 from qshot.loggers2 import getLogger
-import qshot.gui.tagEditor2 as tagEditor2
+import qshot.gui.widgets.tagEditor as tagEditor2
 from qshot.gui.columns.misc_columns import InterestDelegate
 from qshot.api.cache import GigaCache
 import qshot.entities.candidate

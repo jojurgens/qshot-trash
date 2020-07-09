@@ -20,7 +20,7 @@ import qshot.config._stupid_gui_config
 import qshot.qt.delayedSignalProxy
 import qshot.entities.shot.form_old.shitform_widgets as details_widgets
 import qshot.gui.misc
-import qshot.gui.tagEditor2 as tagEditor2
+import qshot.gui.widgets.tagEditor as tagEditor
 import qshot.gui.misc
 import qshot.entities.shot.form_old.shitform_moviepanel as shotform_moviepanel
 import qshot.entities.shot.form_old.shitform_assetboxes as shotform_assetboxes
@@ -681,7 +681,7 @@ class _FormBase(object):
 		editWidgets = self.widgets()
 
 		for name, widget in editWidgets.items():
-			if not isinstance(widget, tagEditor2.TagEditor):
+			if not isinstance(widget, tagEditor.TagEditor):
 				self.set_widget_value(name, widget, sourcedata)
 
 		shotform_assetboxes.loadAssetBoxes(self, sourcedata[0].get(qshot.RELX+'assets',[]))
@@ -845,7 +845,7 @@ class _FormBase(object):
 				qth.setValue2(widget, -1)
 			elif isinstance(widget, QtGui.QLabel):
 				widget.setText('')
-			elif isinstance(widget, (tagEditor2.TagEditor)):
+			elif isinstance(widget, (tagEditor.TagEditor)):
 				widget.clear()
 		self.set_dirty(False, 'clear')
 		self.daddy.setting_initial_values = False
@@ -1170,7 +1170,7 @@ class Form(_FormBase):
 			elif isinstance(widget, (QtGui.QCheckBox)):
 				widget.toggled[bool].connect(lambda x, w=widget: DADDY.save(w, x))
 
-			elif isinstance(widget, (tagEditor2.TagEditor)):
+			elif isinstance(widget, (tagEditor.TagEditor)):
 				widget.valueChanged.connect(lambda *x: self._on_widget_lost_focus(*x))
 
 			else:
@@ -1249,7 +1249,7 @@ class Form(_FormBase):
 			                                     getattr(self.gui, 'f_asset_other', None))
 			tags.APP = props.APP = puppets.APP = self.app18
 			if not which or 'tags' in which:
-				tags.setCompleterClass(tagEditor2.TagCompleter, entity_type='Shot', project_id=pid)
+				tags.setCompleterClass(tagEditor.TagCompleter, entity_type='Shot', project_id=pid)
 
 			if not which or 'prop' in which:
 				props.setCompleterClass(details_widgets.SmAssetCompleter,
@@ -1272,7 +1272,7 @@ class Form(_FormBase):
 
 
 	def _setupCompleters_sabeltann(self, refresh, which):
-		self.gui.f_tagstr.setCompleterClass(tagEditor2.TagCompleter,
+		self.gui.f_tagstr.setCompleterClass(tagEditor.TagCompleter,
 		                                    entity_type='Shot',
 		                                    project_id=self.daddy.config_page['project']['id'])
 		#project_id=self.daddy.config_page['project']['id'],)

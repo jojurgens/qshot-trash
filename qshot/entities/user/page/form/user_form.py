@@ -17,7 +17,7 @@ from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
 from qshot.entities.user.page.form.user_form_ui import Ui_Form as _UiClass
 import qshot.entities.user.page.form.user_form_scratch as scratch
-from qshot.gui.widgets.tagEditor.tagEditor3 import TagEditor3
+from qshot.gui.widgets.tagEditor import TagEditor3
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
 import qshot.qt.widgets.lineEdit2 as lineEdit2
 from qshot.api.cache import GigaCache

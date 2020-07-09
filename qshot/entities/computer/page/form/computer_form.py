@@ -15,7 +15,7 @@ import qshot
 from qshot import constants as c
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
-from qshot.gui.widgets.tagEditor.tagEditor3 import TagEditor3
+from qshot.gui.widgets.tagEditor import TagEditor3
 from qshot.qt.tank.tk_framework_qtwidgets.tags_completer import SgTagsEditorWidget
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
 import qshot.qt.widgets.lineEdit2 as lineEdit2

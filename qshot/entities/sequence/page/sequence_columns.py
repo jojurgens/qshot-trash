@@ -7,7 +7,7 @@ import qshot.gui.columns.current_step as current_step
 import qshot.gui.columns.entity_columns as entity_columns
 import qshot.entities.task.page.task_summary as task_summary
 import qshot.gui.columns.status
-import qshot.gui.tagEditor2 as tagEditor
+import qshot.gui.widgets.tagEditor as tagEditor
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.icons2 as qicons
 DEV = qshot.DEV

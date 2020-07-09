@@ -3,7 +3,7 @@ from qshot import Path
 from qshot.qt import QtGui
 import qshot.entities.shot.form_old.shitform_widgets as details_widgets
 import qshot.entities.shot.form_old.shitform_scratch as scratch
-from qshot.gui.widgets.tagEditor.tagEditor3 import TagEditor3
+from qshot.gui.widgets.tagEditor import TagEditor3
 import qshot.qt.widgets.auto_resizing_text_edit as auto_resizing_text_edit
 from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
 

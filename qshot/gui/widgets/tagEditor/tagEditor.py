@@ -41,12 +41,12 @@ class TagCompleter(Completer):
 		super(TagCompleter, self).__init__(words, parent, APP)
 
 
-class Editor2(xmultitagedit.XMultiTagEdit):
+class TagEditor(xmultitagedit.XMultiTagEdit):
 	valueChanged = qc.pyqtSignal(object, unicode)
-	__debug = getLogger(_LOGNAME + '.Editor2').debug
+	__debug = getLogger(_LOGNAME + '.TagEditor').debug
 
 	def __init__(self, parent, APPX=None):## , column=None):#, completer_class, entity_type=None, project_id=None):
-		super(Editor2, self).__init__(parent)
+		super(TagEditor, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.__debug('')
 		if APPX:
@@ -106,14 +106,14 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 			completer = self._completerClass(words=None, parent=self,
 			                                 APP=self.app18,
 			                                 **self._completerArguments)
-		super(Editor2, self).setCompleter(completer)
+		super(TagEditor, self).setCompleter(completer)
 
 	def focusInEvent(self, event):
 		if not self._instaLoad:
 			self.setCompleter()
-		super(Editor2, self).focusInEvent(event)
+		super(TagEditor, self).focusInEvent(event)
 
-TagEditor = Editor2
+
 
 class TagDialog(qg.QDialog):
 	"""Dialog for editing tags (usually on multiple selected grid rows),
@@ -152,7 +152,7 @@ class TagDialog(qg.QDialog):
 		self.f_clear.setText('Clear')
 		self.horizontalLayout.addWidget(self.f_clear)
 
-		self.tagEdit = Editor2(self, self.appx)
+		self.tagEdit = TagEditor(self, self.appx)
 		self.tagEdit.setObjectName('TagDialog/TagEditor')
 		self.tagEdit.setCompleterClass(None, column=column,
 		                               instaLoad=True,
@@ -362,7 +362,7 @@ class AssetColumn(TagColumn):
 
 class TagDelegate(qgrid_delegates.HtmlDelegate):
 	_cachedTags = {}
-	_editorClass = Editor2
+	_editorClass = TagEditor
 
 	def createEditor(self, parent, option, index):
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)

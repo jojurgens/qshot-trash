@@ -11,7 +11,7 @@ import qshot.qt.gpl.message  as message
 from qshot.lib.qpath import Path
 import qshot.sql.model as m
 import qshot.entities.shot.form.shotform_widgets as details_widgets
-import qshot.gui.tagEditor2 as tagEditor2
+import qshot.gui.widgets.tagEditor as tagEditor2
 import qshot.entities.shot.form.shotform_assetboxes as shotform_assetboxes
 import pprint
 
@@ -155,12 +155,12 @@ def save_assets(self, widget, asset_type, value):
 		                          QtGui.QMessageBox.Ok)
 		return
 	assets = [tag for wdg in self.form.widgets().values()
-	          if isinstance(wdg, tagEditor2.Editor2) and wdg.objectName() != 'f_tagstr'
+	          if isinstance(wdg, tagEditor2.TagEditor) and wdg.objectName() != 'f_tagstr'
 	          for tag in wdg.tags()]
 
 	assets2 = []
 	for wdg in [w for w in self.form.widgets().values()
-	            if isinstance(w, tagEditor2.Editor2) and w.objectName() != 'f_tagstr']:
+	            if isinstance(w, tagEditor2.TagEditor) and w.objectName() != 'f_tagstr']:
 		assets2.extend(wdg.tags())
 	assert assets == assets2
 	asset_type = asset_type.replace('asset_','').capitalize()
@@ -294,7 +294,7 @@ def save(self, widget, colname, value):
 		# update sidebar filters tag combo
 		if colname=='tagstr':
 			# 2020-07-05 @tags-refactor/cleanup
-			import qshot.gui.tagEditor2 as tageditor
+			import qshot.gui.widgets.tagEditor as tageditor
 			tageditor.application_refreshTagWidgets(self.app18, colname, self.current_entity,
 													value.split(qshot.constants.TAG_SEPARATOR))
 

@@ -3859,7 +3859,7 @@ QPushButton::pressed {
   <customwidget>
    <class>TagEditor</class>
    <extends>QListWidget</extends>
-   <header>qshot.gui.tagEditor2</header>
+   <header>qshot.gui.widgets.tagEditor</header>
   </customwidget>
   <customwidget>
    <class>WebView</class>

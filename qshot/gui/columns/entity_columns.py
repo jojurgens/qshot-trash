@@ -76,6 +76,8 @@ class AssetCodeColumn(qgrid_columns.Column):
 				html = '<font color=%s>%s</font>' % (COLORS.asset.prop, text)
 			elif 'set' in asstype:
 				html = '<font color=%s>%s</font>' % (COLORS.asset.set, text)
+			elif 'vfx' in asstype:
+				html = '<font color=%s>%s</font>' % ('orange', text)
 			else:
 				html = '<font color=lightgrey>%s</font>' % text
 		else:

@@ -10,7 +10,7 @@ from qshot.qt.color import Color2
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
 import qshot.config.tasks as config_tasks
-import qshot.gui.tagEditor2 as tagEditor
+import qshot.gui.widgets.tagEditor as tagEditor
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.columns.editorial_columns as editorial_columns
 from qshot.entities.version.page.version_cell import VersionErrorsColumn, EntityCell, VersionMasterDelegate, VersionColumn

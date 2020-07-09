@@ -3,8 +3,8 @@ from qshot.qt import Qt, QtGui, QtCore
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.api.cache as api_cache
-import qshot.gui.widgets.tagEditor.projex_multitagedit as projex
 from qshot.config._stupid_gui_config import COLORS
+import projex_multitagedit as projex
 from qshot.loggers2 import getLogger, getLogName
 _LOGNAME = getLogName(__file__)
 COMPLETER_DEFAULT_MINIMUMWIDTH = 200

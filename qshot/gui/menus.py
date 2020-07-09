@@ -411,7 +411,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 	def show_multi_edit_gui(self, dataType='', columnName=''):
 		self._log.debug('%s/%s' % (dataType, columnName))
-		import qshot.gui.tagEditor2 as tagEditor2
+		import qshot.gui.widgets.tagEditor as tagEditor2
 		if dataType=='tags':
 			tagEditor2.showTagDialog(self, self.selectedEntities(),
 			                         columnName or self.first.kolumnConfig.code,

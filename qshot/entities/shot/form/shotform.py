@@ -18,7 +18,7 @@ import qshot.config._stupid_gui_config
 import qshot.qt.delayedSignalProxy
 import qshot.entities.shot.form.shotform_widgets as details_widgets
 import qshot.gui.misc
-import qshot.gui.tagEditor2 as tagEditor2
+import qshot.gui.widgets.tagEditor as tagEditor2
 import qshot.gui.misc
 import qshot.entities.shot.form.shotform_moviepanel as shotform_moviepanel
 import qshot.entities.shot.form.shotform_assetboxes as shotform_assetboxes

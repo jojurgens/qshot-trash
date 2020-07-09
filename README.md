@@ -3,6 +3,12 @@ qshot
 
 The pipeline that ate Tokyo
 
+55 
+June-July
+Copy paste tags. 
+Add multiple tags by separating each with a comma
+Mutiple Shot Details improvements for Kardemommeby
+
 54y-z
 * Fixed Rv playback from Task page
 * Fix Version tab on Task page (kind'a)

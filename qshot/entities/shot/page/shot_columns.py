@@ -7,7 +7,7 @@ from qshot.config import dbconfig as dconf
 import qshot.config.tasks as config_tasks
 import qshot.entities.version.page.version_cell as version_cell
 import qshot.entities.task.page.task_summary as task_summary
-import qshot.gui.tagEditor2 as tagEditor
+import qshot.gui.widgets.tagEditor as tagEditor
 import qshot.gui.columns.status
 import qshot.gui.columns.path_columns as path_columns
 import qshot.gui.columns.editorial_columns as editorial_columns

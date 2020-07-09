@@ -981,7 +981,7 @@ class Ui_Frame(object):
 		self.positionLabel_5.setText(_translate("Frame", "How did you find us", None))
 		self.positionLabel_4.setText(_translate("Frame", "Job Ad Text", None))
 
-from qshot.gui.widgets.tagEditor.tagEditor3 import TagEditor3
+from qshot.gui.widgets.tagEditor import TagEditor3
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
 from qshot.qt.widgets.datewidgets import DateLineEdit
 from qshot.entities.shot.form_old.shitform_widgets import ComboBox, LineEdit

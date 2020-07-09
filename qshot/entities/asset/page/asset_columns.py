@@ -6,7 +6,7 @@ import qshot.qt as qt
 import qshot.api as api
 from qshot.api.asset import AssetInfo
 import qshot.config.tasks as config_tasks
-import qshot.gui.tagEditor2 as tagEditor2
+import qshot.gui.widgets.tagEditor as tagEditor2
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.columns.status as stepstatus_columns
 import qshot.entities.task.page.task_summary as task_summary

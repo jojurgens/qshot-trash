@@ -9,7 +9,7 @@ import qshot.gui.columns.status as stepstatus_columns
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.data as qgrid_data
 import qshot.entities.task.page.task_menu as task_menu
-import qshot.gui.tagEditor2 as tagEditor
+import qshot.gui.widgets.tagEditor as tagEditor
 from qshot.gui.columns.status import StatusColumn
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.columns.entity_columns as entity_columns

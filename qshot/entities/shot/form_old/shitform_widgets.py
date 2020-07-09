@@ -8,7 +8,7 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.icons2 as qicons
 import qshot.entities.shot.page.shot_actions as shot_actions
-import qshot.gui.tagEditor2 as tagEditor2
+import qshot.gui.widgets.tagEditor as tagEditor
 import qshot.icons2 as qicons2
 
 from qshot.loggers2 import getLogger, getLogName
@@ -24,7 +24,6 @@ HIGHLIGHT_COLOR = 119, 148, 174
 SET_STYLESHEET = False
 RELOAD = CONFIG.debug['reload_details_scratch']
 
-TagWidget = tagEditor2.Editor2
 
 class LineEdit(QtGui.QLineEdit):
 	valueChanged = QtCore.pyqtSignal(object, unicode)
@@ -634,7 +633,7 @@ class EditMenu(QtGui.QMenu):
 		daddy.reloadPanels(reloadGrid=True)
 
 
-class SmAssetCompleter(tagEditor2.Completer):
+class SmAssetCompleter(tagEditor.Completer):
 	def __init__(self, words, parent, APP, column, pconfig, **swallow):
 		self.APP = APP
 		if column=='prop':
@@ -649,7 +648,7 @@ class SmAssetCompleter(tagEditor2.Completer):
 		super(SmAssetCompleter, self).__init__(words, parent, APP, column)
 
 
-class SabelAssetCompleter2018(tagEditor2.Completer):
+class SabelAssetCompleter2018(tagEditor.Completer):
 	def __init__(self, words, parent, APP, assetType, assets):
 		words = [x['code'] for x in assets if x['type'].lower()==assetType]
 		super(SabelAssetCompleter2018, self).__init__(words, parent, APP)
