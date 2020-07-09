@@ -82,7 +82,6 @@ class Details(_shotform_base.Details):
 
 	def __build():pass
 
-
 	def _setupUi(self):
 		"""Ugly hack - all ui stuff should be moved to Form"""
 		# Note: Details.gui and Form.gui are the same (hacky)
@@ -540,7 +539,7 @@ class Details(_shotform_base.Details):
 		                                  if self.current_entity else None)
 		return data
 
-	def _set_multi_value(entity_type, ids, key, value, append=False, separator=''):
+	def _set_multi_value(self, entity_type, ids, key, value, append=False, separator=''):
 		"""
 		Sets given value on matching entity/entities. ``ids`` can be a single int,
 		in which case only a single record is updated, or a list of entities to update.
@@ -1295,14 +1294,9 @@ class Form(_FormBase):
 		self.setEnabled(False)
 
 	def setEnabled(self, state):
-		soManySTupidWidgetNames = ('mainFrame_header', 'scrollArea', 'titleHeader_widget',
-								   'left_scrollArea', 'mainFrame_left')
-		for w in soManySTupidWidgetNames:
-			if hasattr(self.gui, w):
-				getattr(self.gui, w).setEnabled(state)
-		##for w in self.widgets():
-		##	if isinstance(w, tagEditor2.TagEditor):
-		##		w.repaint()
+		for k, w in self.gui.__dict__.items():
+			if isinstance(w, (QtGui.QPushButton, QtGui.QLabel, QtGui.QComboBox)):
+				w.setEnabled(state)
 
 	def _clearEntityData_NOT_USED(self, *x):
 		#Pretty sure this is some old code for delting all data on entity
