@@ -3,6 +3,8 @@ from  qshot import api
 
 
 def getPageConfig(projectname, refresh=False):
+	if projectname=='kardemommeby':
+		raise PIHUPOHLHOLHH
 	if 'solan3' in projectname:
 		import qshot.entities.shot.form_old.config.shitform_cnf_solan3 as pageConfig
 	elif 'solan' in projectname:
@@ -21,8 +23,6 @@ def getPageConfig(projectname, refresh=False):
 		import qshot.entities.shot.form_old.config .shitform_cnf_knutsen2 as pageConfig
 	elif projectname=='reven':
 		import qshot.entities.shot.form_old.config .shitform_cnf_reven as pageConfig
-	elif projectname=='kardemommeby':
-		import qshot.entities.shot.form_old.config .shitform_cnf_kardemommeby as pageConfig
 	else:
 		import qshot.entities.shot.form_old.config.shitform_cnf_hitler as pageConfig
 	if refresh:

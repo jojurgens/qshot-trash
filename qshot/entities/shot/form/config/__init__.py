@@ -3,28 +3,11 @@ from  qshot import api
 
 
 def getPageConfig(projectname, refresh=False):
-	if 'solan3' in projectname:
-		import qshot.entities.shot.form.config.shotform_cnf_solan3 as pageConfig
-	elif 'solan' in projectname:
-		import qshot.entities.shot.form.config.shotform_cnf_solan2 as pageConfig
-	elif 'hakke' in projectname:
-		import qshot.entities.shot.form.config.shotform_cnf_hakke as pageConfig
-	elif 'elias' in projectname:
-		import qshot.entities.shot.form.config.shotform_cnf_elias as pageConfig
-	elif 'kutoppen' in projectname:
-		import qshot.entities.shot.form.config.shotform_cnf_kutoppen as pageConfig
-	elif 'sabeltann' in projectname:
-		import qshot.entities.shot.form.config.shotform_cnf_sabeltann as pageConfig
-	elif projectname=='odd':
-		import qshot.entities.shot.form.config.shotform_cnf_odd as pageConfig
-	elif projectname=='knutsen2':
-		import qshot.entities.shot.form.config .shotform_cnf_knutsen2 as pageConfig
-	elif projectname=='reven':
-		import qshot.entities.shot.form.config .shotform_cnf_reven as pageConfig
-	elif projectname=='kardemommeby':
-		import qshot.entities.shot.form.config .shotform_cnf_kardemommeby as pageConfig
+	if 'kardemommeby' in projectname:
+		import qshot.entities.shot.form.config.shotform_cnf_kardemommeby as pageConfig
 	else:
-		import qshot.entities.shot.form.config.shotform_cnf_hitler as pageConfig
+		raise OUIPOYYPYUY
+
 	if refresh:
 		reload(pageConfig) # ok
 	return pageConfig
@@ -87,7 +70,7 @@ CONFIG = {
         'name': 'Set Comments',
         'help': 'Set comments',
     },
-    'f_location':{
+    'selectCombo_set':{
         'name': 'Location',
         'help': 'Which set to use',
     },

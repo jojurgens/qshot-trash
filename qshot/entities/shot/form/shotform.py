@@ -34,11 +34,10 @@ _LOGNAME = loggers.getLogName(__file__)
 RELOAD = CONFIG.debug['reload_details_scratch']
 AUTO_SAVE = True
 
-UI2 = True
-NEW_SABEL_UI=['sabeltann', 'qshot_test_project', 'knutsen2', 'reven',
-              'kutoppen2', 'kardemommeby']
-MOMME = 'kardemommeby'
-NEW_MOMME_UI = NEW_SABEL_UI + [MOMME]
+_ENABLE_GRIDCOMBO = False
+_ENABLE_WHEEL_NAV = False
+
+
 _ASSET_TYPES = ['char', 'prop', 'set', 'setdress',
 				'setprop', 'setext', 'vfx', 'vehicle']
 
@@ -87,31 +86,13 @@ class Details(_shotform_base.Details):
 		# Note: Details.gui and Form.gui are the same (hacky)
 
 		self._log.debug('Details._setupUi')
-		if self.projectname == 'knerten4':
-			import qshot.entities.shot.form.ui.shot_form_knerten4_ui as shot_form_ui
-		elif self.projectname in ('knutsen2', 'kutoppen2'):
-			import qshot.entities.shot.form.ui.shot_form_knutstoppen2_ui as shot_form_ui
-		elif self.projectname == 'kardemommeby':
-			import qshot.entities.shot.form.ui.shot_form_kardemommeby_ui as shot_form_ui
-		elif self.projectname in NEW_SABEL_UI:
-			import qshot.entities.shot.form.ui.shot_form_sabeltann_ui as shot_form_ui
-		elif self.projectname in 'kutoppen':
-			import qshot.entities.shot.form.ui.shot_form_kutoppen_ui as shot_form_ui
-		elif self.projectname == 'odd':
-			import qshot.entities.shot.form.ui.shot_form_odd_ui as shot_form_ui
-		else:
-			import qshot.entities.shot.form.ui.shot_form_ui as shot_form_ui
+		import qshot.entities.shot.form.ui.shot_form_kardemommeby_ui as shot_form_ui
 
 		self.gui = shot_form_ui.Ui_Form()
 		self.gui.setupUi(self)
 
-		if self.projectname in NEW_SABEL_UI:# and not MOMME:
-			for name in ('TOP_SHITBANG', 'f_sm_set', 'stupidStuff',
-						 'hideMe', 'cockSucker', 'titleWidget',
-						 'shotList_header'):
-				widget = getattr(self.gui, name, None)
-				if widget:
-					widget.hide()
+		for name in ('stupidStuff', 'titleWidget', 'shotList_header', 'gridCombo'):
+			getattr(self.gui, name).hide()
 
 		# set objectName AFTER loading ui, so we override default from ui file
 		self.setObjectName(self.mainPage.objectName()+'/details')
@@ -147,8 +128,6 @@ class Details(_shotform_base.Details):
 			if getattr(widget, 'whatsThis', None) == 'HIDE':
 				print 'DETAILS HIDE WIDGET', k
 				widget.hide()
-		if self.projectname=='knerten4':
-			self.gui.frame_2_set_prop_camera_puppet_vfx.hide()
 
 		if hasattr(self.gui, 'button_loadShotGroup'):
 			self.gui.button_loadShotGroup.setIcon(qicons2.arrow.thin_right_8.getQIcon())
@@ -280,15 +259,8 @@ class Details(_shotform_base.Details):
 		self.gui.placeholder_shot_tab.hide()
 
 		self.gui.grid_mainLayout = self.formGrid.views.setupLayout(self)
-		if UI2:
-			layout.addWidget(self.entity_page.toolBar)
-			layout.addLayout(self.gui.grid_mainLayout)
-		else:
-			self.mainPage.sidebar.mainLayout.insertWidget(2, self.formGrid.VIEW)
-			self.mainPage.sidebar.mainLayout.setContentsMargins(20,10,0,0)# ltrb
-			self.mainPage.sidebar.mainLayout.setSpacing(10)
-			self.mainPage.sidebar.accordion_widget.hide()
-			self.formGrid.VIEW.header().hide()
+		layout.addWidget(self.entity_page.toolBar)
+		layout.addLayout(self.gui.grid_mainLayout)
 
 		tb = self.entity_page.toolBar
 		tb.playback_menu_button.setText('Rv Settings')
@@ -955,12 +927,6 @@ class Form(_FormBase):
 
 		self.gui.f_code.DADDY_PANEL = self.daddy
 
-		# More hacks and then some
-		if self.daddy.projectname in NEW_SABEL_UI and not MOMME:
-			for name, widget in self.widgets().items():
-				if name.startswith('f_vfx'):
-					widget.setDisabled(True)
-
 	def _setupCombos(self):
 		def fillCombo(name, data):
 			if hasattr(self.gui, name):
@@ -1122,91 +1088,13 @@ class Form(_FormBase):
 			self.pconfig = getPageConfig(self.daddy.projectname, True)
 			self.daddy.pconfig = self.pconfig
 
-		pid = self.daddy.project['id']
+		pid = self.daddy.project['id']# self.daddy.config_page['project']['id']
 		self.gui.f_tagstr._entity_type = 'Shot'
 		self.gui.f_tagstr._project_id = pid
-		if self.daddy.projectname in NEW_MOMME_UI:
-			self._setupCompleters_sabeltann(self, refresh, which)
-			return
-		tags, props, puppets, sets, other = (self.gui.f_tagstr,
-		                                     self.gui.f_sm_prop_anim,
-		                                     self.gui.f_sm_puppet,
-		                                     getattr(self.gui, 'f_sets', None),
-		                                     getattr(self.gui, 'f_asset_other', None))
 
-		props.appx = qshot.core.connect_to_app2(props, self.app18, 'DetailsForm/propsCompleter')
-		puppets.appx = qshot.core.connect_to_app2(puppets, self.app18, 'DetailsForm/puppetsCompleter')
-		if sets is not None:
-			sets.appx = qshot.core.connect_to_app2(sets, self.app18, 'DetailsForm/setCompleter')
-		if other is not None:
-			other.appx = qshot.core.connect_to_app2(other, self.app18, 'DetailsForm/setCompleter')
-
-		if not which or 'tags' in which:
-			tags.setCompleterClass(column='tagstr', entity_type='Shot', project_id=pid)
-
-		if not which or 'prop' in which:
-			props.setCompleterClass(details_widgets.SmAssetCompleter, 'prop',
-			                       pconfig=self.pconfig, instaLoad=True)
-		if not which or 'puppet' in which:
-			puppets.setCompleterClass(details_widgets.SmAssetCompleter, 'puppet',
-			                       pconfig=self.pconfig, instaLoad=False) # instaLoad huh - I dont understand
-
-		if sets is not None and (not which or 'sets' in which):
-			sets.setCompleterClass(details_widgets.SmAssetCompleter, 'sets',
-			                       pconfig=self.pconfig, instaLoad=True)
-		if sets is not None and (not which or 'other' in which):
-			other.setCompleterClass(details_widgets.SmAssetCompleter, 'other', pconfig=self.pconfig)
-
-		if sets is not None and (not which or 'other' in which):
-			other.setCompleterClass(details_widgets.SmAssetCompleter, 'other', pconfig=self.pconfig)
-
-	def _setupCompleters(self, refresh=False, which=None,
-	                     caller='Details._setupCompleters'):
-		if refresh:
-			self.pconfig = getPageConfig(self.daddy.projectname, True)
-			self.daddy.pconfig = self.pconfig
-
-		pid = self.daddy.config_page['project']['id']
-		self.gui.f_tagstr._entity_type = 'Shot'
-		self.gui.f_tagstr._project_id = pid
-		if self.daddy.projectname in NEW_MOMME_UI:
-			self._setupCompleters_sabeltann(refresh, which)
-		else:
-			# older projects
-			tags, props, puppets, sets, other = (self.gui.f_tagstr,
-			                                     self.gui.f_sm_prop_anim,
-			                                     self.gui.f_sm_puppet,
-			                                     getattr(self.gui, 'f_sets', None),
-			                                     getattr(self.gui, 'f_asset_other', None))
-			tags.APP = props.APP = puppets.APP = self.app18
-			if not which or 'tags' in which:
-				tags.setCompleterClass(tagEditor.TagCompleter, entity_type='Shot', project_id=pid)
-
-			if not which or 'prop' in which:
-				props.setCompleterClass(details_widgets.SmAssetCompleter,
-				                        column='prop', pconfig=self.pconfig)
-
-			if not which or 'puppet' in which:
-				puppets.setCompleterClass(details_widgets.SmAssetCompleter,
-				                          column='puppet', pconfig=self.pconfig)
-
-			if sets is not None and (not which or 'sets' in which):
-				sets.setCompleterClass(details_widgets.SmAssetCompleter,
-				                       column='sets', pconfig=self.pconfig)
-
-			if sets is not None and (not which or 'other' in which):
-				other.setCompleterClass(details_widgets.SmAssetCompleter,
-				                        column='other', pconfig=self.pconfig)
-
-##(self, completerClass=None, column=None,
-##	                      instaLoad=False, **kwargs):
-
-
-	def _setupCompleters_sabeltann(self, refresh, which):
 		self.gui.f_tagstr.setCompleterClass(tagEditor.TagCompleter,
 		                                    entity_type='Shot',
-		                                    project_id=self.daddy.config_page['project']['id'])
-		#project_id=self.daddy.config_page['project']['id'],)
+		                                    project_id=pid)
 
 		for asstype in _ASSET_TYPES:
 			widget = getattr(self.gui, 'f_asset_'+asstype, None)

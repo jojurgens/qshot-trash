@@ -14,11 +14,6 @@ import qshot.icons2 as qicons2
 from qshot.loggers2 import getLogger, getLogName
 _LOGNAME = getLogName(__file__)
 
-STARTTEXT = ('This TextEdit provides autocompletions for words that have ' +
-'more than MINIMUM_LENGTH characters.\nYou can trigger autocompletion using %s\n\n'''% (
-QtGui.QKeySequence("Ctrl+E").toString(QtGui.QKeySequence.NativeText)))
-
-STARTTEXT = ''
 MINIMUM_LENGTH = 2
 HIGHLIGHT_COLOR = 119, 148, 174
 SET_STYLESHEET = False
@@ -574,12 +569,8 @@ class EditMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Paste Assets',  lambda x: self.command('paste_assets'), pasteIcon)
 		self.addSeparator()
 
-		if parent.projectname == 'hakkebakke':
-			qth.makeAction(self, 'Paste Puppets', lambda x: self.command('paste_char'), pasteIcon)
-			qth.makeAction(self, 'Paste Set',     lambda x: self.command('paste_set'), pasteIcon)
-		else:
-			qth.makeAction(self, 'Paste Chars', lambda x: self.command('paste_char'), pasteIcon)
-			qth.makeAction(self, 'Paste Set',   lambda x: self.command('paste_set'), pasteIcon)
+		qth.makeAction(self, 'Paste Chars', lambda x: self.command('paste_char'), pasteIcon)
+		qth.makeAction(self, 'Paste Set',   lambda x: self.command('paste_set'), pasteIcon)
 		qth.makeAction(self, 'Paste Props',     lambda x: self.command('paste_prop'), pasteIcon)
 		self.addSeparator()
 
@@ -588,19 +579,6 @@ class EditMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Clear VFX Data',      lambda x: self.command('clear_vfxdata'), qicons.actions.clear_small)
 		qth.makeAction(self, 'Clear Assets',        lambda x: self.command('clear_assets'), qicons.actions.clear_small)
 		self.addSeparator()
-
-		if parent.projectname == 'hakkebakke':
-			def showSchedBoard(*x):
-				import qshot.actions.dialogs as acdialogs
-				acdialogs.showScheduleWindow(
-				    window, entity_type='Weekly',
-				    projectname='hakkebakke')
-
-			qth.makeAction(self, 'Schedule Board',showSchedBoard,
-			               qicons.view.calendar.getQIcon())
-
-			qth.makeAction(self, 'Export Html Shotlist',
-			               lambda x: self.command('export_html_shotlist'), qicons.shotgun.dlvr)
 
 	def command(self, what):
 		# should move this up up up

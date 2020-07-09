@@ -90,93 +90,26 @@ class AssetBox(QtGui.QWidget):
 
 def loadAssetBoxes(self, assets):
 	LOG.debug(','.join([x['code'] for x in assets]))
-	from shotform import NEW_SABEL_UI, _ASSET_TYPES
+	from shotform import _ASSET_TYPES
 	app = getattr(self, 'app18', getattr(self, 'APP', None))
 
-	if app.page().project['code'] in NEW_SABEL_UI:
-		assets_by_type = dict((x,[]) for x in _ASSET_TYPES)
-		for ass in assets:
-			asstype = ass['type'].lower()
-			if asstype in assets_by_type:
-				assets_by_type[ass['type'].lower()].append(ass['code'])
+	assets_by_type = dict((x,[]) for x in _ASSET_TYPES)
+	for ass in assets:
+		asstype = ass['type'].lower()
+		if asstype in assets_by_type:
+			assets_by_type[ass['type'].lower()].append(ass['code'])
 
-		for asstype in _ASSET_TYPES:
-			widget = getattr(self.gui, 'f_asset_'+asstype, None)
-			if not widget is None:
-				assets = assets_by_type.get(asstype)
-				if assets:
-					widget = getattr(self.gui, 'f_asset_'+asstype)
-					widget.setValue(assets_by_type[asstype])
-					widget._defaultValue = qshot.constants.TAG_SEPARATOR.join(assets_by_type[asstype])
-				else:
-					widget.clear()
-					widget._defaultValue = ''
-	else:
-		# Old shit gui
-		assets_by_type = {'char':[], 'prop': [], 'set':[], 'other': []}
-		for x in assets:
-			asstype = x['type'].lower()
-			# goddamn monkey cant name things right
-			if 'prop' in asstype:
-				asstype = 'prop'
-			elif asstype in ('sets','set'):
-				asstype = 'set'
-			elif asstype == 'char':
-				asstype = 'char'
-			elif asstype in ('delete', 'removed'):
-				continue
-			else:
-				asstype = 'other'
-			assets_by_type[asstype].append(x['code'])
-
-		if hasattr(self.gui, 'f_sm_puppet'):
-			self.gui.f_sm_puppet.setValue(assets_by_type.get('char'))
-			self.gui.f_sm_prop_anim.setValue(assets_by_type['prop'])
-			if hasattr(self.gui, 'f_assets_set'):
-				self.gui.f_assets_set.setValue(assets_by_type['set'])
-			if hasattr(self.gui, 'f_sets'):
-				self.gui.f_sets.setValue(assets_by_type['set'])
-			else:
-				if assets_by_type['set']:
-					qth.setValue2(self.gui.f_location, assets_by_type['set'][0])
-				else:
-					qth.setValue2(self.gui.f_location, '')
-			if hasattr(self.gui, 'f_asset_other'):
-				self.gui.f_asset_other.setValue(assets_by_type['other'])
-
-
-# Nice idea: but not gonna use it now - different asset boxes per asset type,
-# using obujectName tag
-
-
-"""
-def setValue_assetBoxes_ODD(self, assets):
-	asset_types = set([x['type'].lower() for x in assets])
-	asset_types = dict((x,[]) for x in asset_types)
-	asset_widgets = {}
-	for widget in [x for x in self.form.widgets().values()
-	                if x.whatsThis().startswith('asset:')]:
-		asstype = widget.whatsThis().lower().split(':')[1]
-		asset_widgets[asstype] = widget
-
-	for x in assets:
-		asset_types[x['type'].lower()].append(x)
-
-	if asset_types:
-		for asstype, widget in asset_widgets.items():
-			if asstype in asset_types:
-				ass_strings = [x['code'] for x in asset_types[asstype]]
-				widget.setValue(ass_strings)
+	for asstype in _ASSET_TYPES:
+		widget = getattr(self.gui, 'f_asset_'+asstype, None)
+		if not widget is None:
+			assets = assets_by_type.get(asstype)
+			if assets:
+				widget = getattr(self.gui, 'f_asset_'+asstype)
+				widget.setValue(assets_by_type[asstype])
+				widget._defaultValue = qshot.constants.TAG_SEPARATOR.join(assets_by_type[asstype])
 			else:
 				widget.clear()
-	else:
-		for widget in asset_widgets.values():
-			widget.clear()
-
-
-
-
-"""
+				widget._defaultValue = ''
 
 
 def clear(parent, shot_ids, commit=True, refreshGui=True):
@@ -304,47 +237,6 @@ def _refrshGuiAfterSave(SHOT, shot_id, parent, refreshGui):
 ##	# Make the grid emit selectionChanged, which will force reloading entity in gui everywhere
 ##	controller.viewManager.currentView._emit_ALL_sele ctionChanged()
 
-
-##def menu_copy_assets(menu):
-##	assetcodes = [x['code'] for x in menu.first.sourcedata['assets']]
-##	qg.QApplication.clipboard().setText(','.join(assetcodes))
-##
-##def copy_assets(slected):
-##	assetcodes = [x['code'] for x in menu.first.sourcedata['assets']]
-##	qg.QApplication.clipboard().setText(','.join(assetcodes))
-##
-##
-##def menu_paste_assets(menu):
-##	assets = qg.QApplication.clipboard().text().split(',')
-##	for shot in menu.selectedEntities():
-##		assets_on_shot = [x['code'] for x in shot.get('assets', [])]
-##		assets_on_shot.extend(assets)
-##		assets_on_shot = list(sorted(assets_on_shot))
-##		save(menu.parent().topLevelWidget().currentPage(),
-##			project_id = shot['project_id'],
-##			shot_id = shot['id'],
-##			assets = assets_on_shot,
-##			auto_create = False,
-##		    commit = False)
-##	from qshot.sql.model import Asset
-##	Asset.commit()
-##
-##def menu_clear_assets(menu):
-##	reply = qg.QMessageBox.question(menu, "Remove assets from shot",
-##	                                'Do you want to remove puppets, set and prop from the selected shots?',
-##	                                qg.QMessageBox.Ok | qg.QMessageBox.Cancel,
-##	                                qg.QMessageBox.Ok)
-##	if reply==qg.QMessageBox.Ok:
-##		shot_ids = [x['id'] for x in menu.selectedEntities()]
-##		shots = m.Shot.find(m.Shot.id.in_(shot_ids))
-##		for s in shots:
-##			s.assets = []
-##		m.Shot.commit()
-##		menu.parent().topLevelWidget().currentPage().pageGrid.reload()
-##
-##
-##
-##
 def shotPanel_copy_assets(shotPanel):
 	qshot.RAISE_HELL('This IS used')
 	assetcodes = [x['code'] for x in menu.first.sourcedata['assets']]
