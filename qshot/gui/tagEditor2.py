@@ -124,10 +124,10 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 
 TagEditor = Editor2
 
-class Dialog(qg.QDialog):
+class TagDialog(qg.QDialog):
 	"""Dialog for editing tags (usually on multiple selected grid rows),
 	with Add, remove and Replace radioButtons"""
-	valueChanged = qc.Signal(str, list)
+	tagDialogValueChanged = qc.Signal(str, list)
 
 	def __init__(self, parent, APPX,
 	             column = None,
@@ -135,7 +135,7 @@ class Dialog(qg.QDialog):
 	             project_id = None,
 	             dataClass = None,
 	             setDefaultCompleter = True, **kwargs):
-		super(Dialog, self).__init__(parent)
+		super(TagDialog, self).__init__(parent)
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'TagDialog')
 ##		self._project_id = project_id
 ##
@@ -148,26 +148,32 @@ class Dialog(qg.QDialog):
 		self.setWindowTitle('Edit Tags')
 		self.verticalLayout = qg.QVBoxLayout(self)
 		self.horizontalLayout = qg.QHBoxLayout()
+		self.verticalLayout.addLayout(self.horizontalLayout)
+
 		self.f_add = qg.QRadioButton(self)
 		self.f_add.setText('Add')
 		self.f_add.setChecked(True)
 		self.horizontalLayout.addWidget(self.f_add)
+
 		self.f_replace = qg.QRadioButton(self)
 		self.f_replace.setText('Replace')
 		self.horizontalLayout.addWidget(self.f_replace)
+
 		self.f_remove = qg.QRadioButton(self)
 		self.f_remove.setText('Remove')
 		self.horizontalLayout.addWidget(self.f_remove)
-		self.verticalLayout.addLayout(self.horizontalLayout)
+
+		self.f_clear = qg.QRadioButton(self)
+		self.f_clear.setText('Clear')
+		self.horizontalLayout.addWidget(self.f_clear)
+
 		self.tagEdit = Editor2(self, self.appx)
 		self.tagEdit.setObjectName('TagDialog/TagEditor')
 		self.tagEdit.setCompleterClass(None, column=column,
 		                               instaLoad=True,
 		                               entity_type=entity_type,
 		                               project_id=project_id)
-		#self.tagEdit.setCompleter
-##				, project_id,
-##		                      dataClass, setDefaultCompleter, **kwargs)
+
 		self.verticalLayout.addWidget(self.tagEdit)
 		self.buttonBox = qg.QDialogButtonBox(self)
 		self.buttonBox.setOrientation(qc.Qt.Horizontal)
@@ -175,27 +181,22 @@ class Dialog(qg.QDialog):
 		self.verticalLayout.addWidget(self.buttonBox)
 		self.buttonBox.accepted.connect(self.accept)
 		self.buttonBox.rejected.connect(self.reject)
-##		return
 
-
-##		self.setCompleter()
-##
-##	def setCompleter(self):
-##		completer = DictionaryCompleter(None, self,
-##		                                self._entity_type, self._project_id)
-##		self.tagEdit.setCompleter(completer)
-##		#self.tagEdit.minimumCompletionLength = 1
+		def enableTagEdit(*x):
+			self.tagEdit.setDisabled(self.f_clear.isChecked())
+		for w in (self.f_clear, self.f_remove, self.f_add, self.f_replace):
+			w.clicked.connect(enableTagEdit)
 
 	def accept(self, *x):
-		for k in ('f_add', 'f_replace', 'f_remove'):
+		for k in ('f_add', 'f_replace', 'f_remove', 'f_clear'):
 			if getattr(self, k).isChecked():
 				operation = k[2:]
 		# bug: If user clicks Ok, but the editor is active, we may not get hold of that tag
 		tg = self.tagEdit
 		#QtGui.QApplication.processEvents()
 		self.f_remove.setFocus()
-		self.valueChanged.emit(operation, self.tagEdit.tags())
-		super(Dialog, self).accept(*x)
+		self.tagDialogValueChanged.emit(operation, self.tagEdit.tags())
+		super(TagDialog, self).accept(*x)
 
 
 def showTagDialog(menu, entities, column, caller):
@@ -206,44 +207,63 @@ def showTagDialog(menu, entities, column, caller):
 		import qshot.api._base as api
 		tags = [t.strip() for t in tags]
 
-		entities = api.resolve_entities2(entities[0]['entity_type'], entities)
-		taglist = []
+		# 2020-07 - Do NOT set values here! that will be handled when save_multiple_sep2014 is emitted
+		# Should use api entity resolve here
+		###records = api.resolve_entities2(entities[0]['entity_type'], entities)
+		###entitydict = dict((e['id'], e) for e in entities)
+		###taglist = []
+		###for rec in records:
+		###	tagstr = rec.tagstr or ''
+		###	if operation == 'replace':
+		###		rec.tagstr = SEPATATOR.join([t.strip() for t in tags if t])
+		###	else:
+		###		taglist = [t.strip() for t in tagstr.split(SEPATATOR) if t]
+		###		for t in tags:
+		###			if operation == 'add' and t not in taglist:
+		###				taglist.append(t)
+		###			elif operation == 'remove' and t in taglist:
+		###				taglist.pop(taglist.index(t))
+		###		rec.tagstr = SEPATATOR.join(taglist)
+		###	entitydict[rec.id]['tagstr'] = rec.tagstr
+        ###
+		###records[0].commit()
+
 		for e in entities:
-			tagstr = e.tagstr or ''
-			if operation == 'replace':
-				e.tagstr = SEPATATOR.join([t.strip() for t in tags if t])
+			# hacky ha ha
+			if operation=='clear':
+				tagstr = ''
+			elif operation == 'replace':
+				tagstr = SEPATATOR.join([t.strip() for t in tags if t])
 			else:
-				taglist = [t.strip() for t in tagstr.split(SEPATATOR) if t]
+				taglist = [t.strip() for t in e['tagstr'].split(SEPATATOR) if t]
 				for t in tags:
 					if operation == 'add' and t not in taglist:
 						taglist.append(t)
 					elif operation == 'remove' and t in taglist:
 						taglist.pop(taglist.index(t))
-				e.tagstr = SEPATATOR.join(taglist)
+				tagstr = SEPATATOR.join(taglist)
 
-		entities[0].commit()
-		for e in entities:
-			# hacky ha ha
-			menu.signal_command.emit('save_multiple_sep2014',
-				                     {'entities':[(e['entity_type'], e['id'])],
-				                      'key':'tagstr',
-				                      'value': e['tagstr'],
-			                          'hello': 'tagDialog/editorCallback-2e13'})
+			if tagstr != e['tagstr']:
+				menu.signal_command.emit('save_multiple_sep2014',
+					                     {'entities':[(e['entity_type'], e['id'])],
+					                      'key':'tagstr',
+					                      'value': tagstr,
+					                      'hello': 'tagDialog/editorCallback-2e13'})
 
-		#import qshot.entit ies.qgr id as qgrid
 		try:
 			afterDelegateSetValue(menu.parent(), taglist)
+			afterDelegateSetValue
 		except Exception as err:
 			print repr(err)
 
 	entities = [ x.sourcedata for x in menu.selected ]
 	app = getattr(menu, 'APP', getattr(menu, 'APP_HACK'))
 	project_id = None if entities[0]['entity_type']=='Computer' else entities[0]['project_id']
-	widget = menu.tagEditor = Dialog(menu, app, column,
-	                                 entities[0]['entity_type'],
-	                                 project_id)
-	widget.valueChanged.connect(lambda operation,
-	                            tags: editorCallback(menu, operation, tags, entities))
+	widget = menu.tagEditor = TagDialog(menu, app, column,
+										entities[0]['entity_type'],
+										project_id)
+	widget.tagDialogValueChanged.connect(lambda operation,
+										 tags: editorCallback(menu, operation, tags, entities))
 	widget.show()
 	#menu.tagEditor.tagEdit.setFocus()
 
