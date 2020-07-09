@@ -2724,34 +2724,6 @@ p, li { white-space: pre-wrap; }
                </layout>
               </item>
               <item>
-               <widget class="MovieAgeWarning" name="movieWarning">
-                <property name="minimumSize">
-                 <size>
-                  <width>170</width>
-                  <height>0</height>
-                 </size>
-                </property>
-                <property name="toolTip">
-                 <string>Render date for currently displayed Version</string>
-                </property>
-                <property name="statusTip">
-                 <string>Render date for currently displayed Version</string>
-                </property>
-                <property name="whatsThis">
-                 <string>lines:1</string>
-                </property>
-                <property name="styleSheet">
-                 <string notr="true">color:grey</string>
-                </property>
-                <property name="text">
-                 <string/>
-                </property>
-                <property name="alignment">
-                 <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-                </property>
-               </widget>
-              </item>
-              <item>
                <spacer name="horizontalSpacer_4">
                 <property name="orientation">
                  <enum>Qt::Horizontal</enum>
@@ -3616,14 +3588,19 @@ QPushButton::pressed {
  </widget>
  <customwidgets>
   <customwidget>
+   <class>ComboBox</class>
+   <extends>QComboBox</extends>
+   <header>qshot.entities.shot.form.shotform_widgets</header>
+  </customwidget>
+  <customwidget>
    <class>CompletionTextEdit</class>
    <extends>QTextEdit</extends>
-   <header location="global">qshot.sm.gui.shotform_widgets</header>
+   <header location="global">qshot.entities.shot.form.shotform_widgets</header>
   </customwidget>
   <customwidget>
    <class>LineEdit</class>
    <extends>QLineEdit</extends>
-   <header>qshot.sm.gui.shotform_widgets</header>
+   <header>qshot.entities.shot.form.shotform_widgets</header>
   </customwidget>
   <customwidget>
    <class>GridSelectCombo</class>
@@ -3640,16 +3617,6 @@ QPushButton::pressed {
    <extends>QSplitter</extends>
    <header location="global">qshot.qt.widgets.stateful</header>
    <container>1</container>
-  </customwidget>
-  <customwidget>
-   <class>ComboBox</class>
-   <extends>QComboBox</extends>
-   <header>qshot.sm.gui.shotform_widgets</header>
-  </customwidget>
-  <customwidget>
-   <class>MovieAgeWarning</class>
-   <extends>QLabel</extends>
-   <header>qshot.sm.gui.shotform_moviepanel</header>
   </customwidget>
  </customwidgets>
  <tabstops>

@@ -53,14 +53,6 @@ class Ui_Form(object):
 		self.horizontalLayout_23.setObjectName(_fromUtf8("horizontalLayout_23"))
 		self.horizontalLayout.addLayout(self.horizontalLayout_23)
 
-		self.movieWarning = MovieAgeWarning(self.hideMe)
-		self.movieWarning.setMinimumSize(QtCore.QSize(170, 0))
-		self.movieWarning.setStyleSheet(_fromUtf8("color:grey"))
-		self.movieWarning.setText(_fromUtf8(""))
-		self.movieWarning.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.movieWarning.setObjectName(_fromUtf8("movieWarning"))
-		self.horizontalLayout.addWidget(self.movieWarning)
-
 		self.fontSizeButton = QtGui.QPushButton(self.hideMe)
 		self.fontSizeButton.setMinimumSize(QtCore.QSize(16, 0))
 		self.fontSizeButton.setMaximumSize(QtCore.QSize(20, 20))
@@ -1081,9 +1073,6 @@ class Ui_Form(object):
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
-		self.movieWarning.setToolTip(_translate("Form", "Render date for currently displayed Version", None))
-		self.movieWarning.setStatusTip(_translate("Form", "Render date for currently displayed Version", None))
-		self.movieWarning.setWhatsThis(_translate("Form", "lines:1", None))
 		self.placeholder_shot_tab.setText(_translate("Form", "PLACEHOLDER SHOT TAB", None))
 		self.f_sm_set.setStatusTip(_translate("Form", "Alt+E - Set comments", None))
 		self.f_sm_set.setHtml(_translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
@@ -1148,11 +1137,10 @@ class Ui_Form(object):
 		self.actionSetFocus_anim.setText(_translate("Form", "setFocus_anim", None))
 		self.actionSetFocus_anim.setShortcut(_translate("Form", "Alt+A", None))
 
+from qshot.entities.shot.form.shotform_widgets import CompletionTextEdit, LineEdit
 from qshot.gui.tagEditor2 import TagEditor
 from qshot.qgrid2.gridCombo import GridSelectCombo
 from qshot.qt.widgets.stateful import StatefulSplitter
-from qshot.sm.gui.shotform_moviepanel import MovieAgeWarning
-from qshot.sm.gui.shotform_widgets import CompletionTextEdit, LineEdit
 import qshot.ui.icons_gui.gui_qrc
 import qshot.ui.icons.qrc
 

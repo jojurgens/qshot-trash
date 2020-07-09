@@ -1091,10 +1091,10 @@ class Ui_Form(object):
 		self.actionSetFocus_anim.setText(_translate("Form", "setFocus_anim", None))
 		self.actionSetFocus_anim.setShortcut(_translate("Form", "Alt+A", None))
 
+from qshot.entities.shot.form.shotform_widgets import CompletionTextEdit, LineEdit
 from qshot.gui.tagEditor2 import TagEditor
 from qshot.qgrid2.gridCombo import GridSelectCombo
 from qshot.qt.widgets.stateful import StatefulSplitter
-from qshot.sm.gui.shotform_widgets import CompletionTextEdit, LineEdit
 import qshot.ui.icons_gui.gui_qrc
 import qshot.ui.icons.qrc
 
