@@ -1287,14 +1287,6 @@ class Ui_Form(object):
 		self.horizontalLayout_23.setObjectName(_fromUtf8("horizontalLayout_23"))
 		self.horizontalLayout.addLayout(self.horizontalLayout_23)
 
-		self.movieWarning = MovieAgeWarning(self.widget_2)
-		self.movieWarning.setMinimumSize(QtCore.QSize(170, 0))
-		self.movieWarning.setStyleSheet(_fromUtf8("color:grey"))
-		self.movieWarning.setText(_fromUtf8(""))
-		self.movieWarning.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.movieWarning.setObjectName(_fromUtf8("movieWarning"))
-		self.horizontalLayout.addWidget(self.movieWarning)
-
 		spacerItem15 = QtGui.QSpacerItem(469, 19, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout.addItem(spacerItem15)
 
@@ -1729,9 +1721,6 @@ class Ui_Form(object):
 		self.prop_copy.setStatusTip(_translate("Form", "Copy ALL assets", None))
 		self.prop_paste.setToolTip(_translate("Form", "Paste props", None))
 		self.prop_paste.setStatusTip(_translate("Form", "Paste props", None))
-		self.movieWarning.setToolTip(_translate("Form", "Render date for currently displayed Version", None))
-		self.movieWarning.setStatusTip(_translate("Form", "Render date for currently displayed Version", None))
-		self.movieWarning.setWhatsThis(_translate("Form", "lines:1", None))
 		self.quicktimeSettingsButton.setText(_translate("Form", "Quicktime Settings", None))
 		self.placeholder_shot_tab.setText(_translate("Form", "PLACEHOLDER SHOT TAB", None))
 		self.breakdown_same.setText(_translate("Form", "  Same  ", None))
@@ -1747,11 +1736,10 @@ class Ui_Form(object):
 		self.actionSetFocus_anim.setText(_translate("Form", "setFocus_anim", None))
 		self.actionSetFocus_anim.setShortcut(_translate("Form", "Alt+A", None))
 
-from qshot.gui.widgets.tagEditor import TagEditor
+from qshot.entities.shot.form.shotform_widgets import ComboBox, CompletionTextEdit, LineEdit
+from qshot.gui.tagEditor2 import TagEditor
 from qshot.qgrid2.gridCombo import GridSelectCombo
 from qshot.qt.widgets.stateful import StatefulSplitter
-from qshot.sm.gui.shotform_moviepanel import MovieAgeWarning
-from qshot.sm.gui.shotform_widgets import ComboBox, CompletionTextEdit, LineEdit
 import qshot.ui.icons_gui.gui_qrc
 import qshot.ui.icons.qrc
 

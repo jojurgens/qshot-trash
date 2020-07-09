@@ -59,34 +59,6 @@
            </layout>
           </item>
           <item>
-           <widget class="MovieAgeWarning" name="movieWarning">
-            <property name="minimumSize">
-             <size>
-              <width>170</width>
-              <height>0</height>
-             </size>
-            </property>
-            <property name="toolTip">
-             <string>Render date for currently displayed Version</string>
-            </property>
-            <property name="statusTip">
-             <string>Render date for currently displayed Version</string>
-            </property>
-            <property name="whatsThis">
-             <string>lines:1</string>
-            </property>
-            <property name="styleSheet">
-             <string notr="true">color:grey</string>
-            </property>
-            <property name="text">
-             <string/>
-            </property>
-            <property name="alignment">
-             <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-            </property>
-           </widget>
-          </item>
-          <item>
            <widget class="QPushButton" name="fontSizeButton">
             <property name="minimumSize">
              <size>
@@ -2414,12 +2386,12 @@ p, li { white-space: pre-wrap; }
   <customwidget>
    <class>CompletionTextEdit</class>
    <extends>QTextEdit</extends>
-   <header location="global">qshot.sm.gui.shotform_widgets</header>
+   <header location="global">qshot.entities.shot.form.shotform_widgets</header>
   </customwidget>
   <customwidget>
    <class>LineEdit</class>
    <extends>QLineEdit</extends>
-   <header>qshot.sm.gui.shotform_widgets</header>
+   <header>qshot.entities.shot.form.shotform_widgets</header>
   </customwidget>
   <customwidget>
    <class>GridSelectCombo</class>
@@ -2436,11 +2408,6 @@ p, li { white-space: pre-wrap; }
    <extends>QSplitter</extends>
    <header location="global">qshot.qt.widgets.stateful</header>
    <container>1</container>
-  </customwidget>
-  <customwidget>
-   <class>MovieAgeWarning</class>
-   <extends>QLabel</extends>
-   <header>qshot.sm.gui.shotform_moviepanel</header>
   </customwidget>
  </customwidgets>
  <tabstops>

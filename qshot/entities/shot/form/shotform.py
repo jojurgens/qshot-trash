@@ -1300,6 +1300,9 @@ class Form(_FormBase):
 		for w in soManySTupidWidgetNames:
 			if hasattr(self.gui, w):
 				getattr(self.gui, w).setEnabled(state)
+		##for w in self.widgets():
+		##	if isinstance(w, tagEditor2.TagEditor):
+		##		w.repaint()
 
 	def _clearEntityData_NOT_USED(self, *x):
 		#Pretty sure this is some old code for delting all data on entity

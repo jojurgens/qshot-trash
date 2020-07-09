@@ -1833,12 +1833,12 @@ p, li { white-space: pre-wrap; }
   <customwidget>
    <class>CompletionTextEdit</class>
    <extends>QTextEdit</extends>
-   <header location="global">qshot.sm.gui.shotform_widgets</header>
+   <header location="global">qshot.entities.shot.form.shotform_widgets</header>
   </customwidget>
   <customwidget>
    <class>LineEdit</class>
    <extends>QLineEdit</extends>
-   <header>qshot.sm.gui.shotform_widgets</header>
+   <header>qshot.entities.shot.form.shotform_widgets</header>
   </customwidget>
   <customwidget>
    <class>GridSelectCombo</class>

@@ -1016,7 +1016,7 @@ QPushButton::menu-indicator {
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>624</width>
+               <width>666</width>
                <height>727</height>
               </rect>
              </property>
@@ -2803,35 +2803,6 @@ p, li { white-space: pre-wrap; }
               </spacer>
              </item>
              <item>
-              <widget class="QPushButton" name="quicktimeSettingsButton">
-               <property name="minimumSize">
-                <size>
-                 <width>130</width>
-                 <height>0</height>
-                </size>
-               </property>
-               <property name="maximumSize">
-                <size>
-                 <width>35</width>
-                 <height>16777215</height>
-                </size>
-               </property>
-               <property name="focusPolicy">
-                <enum>Qt::NoFocus</enum>
-               </property>
-               <property name="text">
-                <string>Quicktime Settings</string>
-               </property>
-               <property name="icon">
-                <iconset>
-                 <normaloff>../../../icons/applications/quicktime_grey.png</normaloff>../../../icons/applications/quicktime_grey.png</iconset>
-               </property>
-               <property name="flat">
-                <bool>true</bool>
-               </property>
-              </widget>
-             </item>
-             <item>
               <widget class="QPushButton" name="helpButton">
                <property name="minimumSize">
                 <size>
@@ -2892,7 +2863,7 @@ p, li { white-space: pre-wrap; }
               <rect>
                <x>0</x>
                <y>0</y>
-               <width>531</width>
+               <width>489</width>
                <height>705</height>
               </rect>
              </property>
@@ -2906,74 +2877,6 @@ p, li { white-space: pre-wrap; }
               <property name="margin">
                <number>0</number>
               </property>
-              <item>
-               <widget class="QFrame" name="thumbnailContainer">
-                <property name="focusPolicy">
-                 <enum>Qt::NoFocus</enum>
-                </property>
-                <property name="toolTip">
-                 <string>thumbnailContainer</string>
-                </property>
-                <property name="statusTip">
-                 <string>Filmstrip thumbnail. Drag mouse horizontally to &quot;scrub&quot; the shot. Click to see the Quicktime</string>
-                </property>
-                <property name="styleSheet">
-                 <string notr="true"/>
-                </property>
-                <property name="frameShape">
-                 <enum>QFrame::NoFrame</enum>
-                </property>
-                <property name="frameShadow">
-                 <enum>QFrame::Raised</enum>
-                </property>
-                <layout class="QVBoxLayout" name="verticalLayout_22">
-                 <property name="margin">
-                  <number>7</number>
-                 </property>
-                 <item>
-                  <widget class="FilmStripButton" name="thumbSucker23">
-                   <property name="maximumSize">
-                    <size>
-                     <width>720</width>
-                     <height>16777215</height>
-                    </size>
-                   </property>
-                   <property name="focusPolicy">
-                    <enum>Qt::NoFocus</enum>
-                   </property>
-                   <property name="toolTip">
-                    <string>filmStripButton</string>
-                   </property>
-                   <property name="statusTip">
-                    <string>filmStripButton</string>
-                   </property>
-                   <property name="text">
-                    <string/>
-                   </property>
-                   <property name="flat">
-                    <bool>true</bool>
-                   </property>
-                   <property name="pixmap" stdset="0">
-                    <pixmap/>
-                   </property>
-                  </widget>
-                 </item>
-                </layout>
-               </widget>
-              </item>
-              <item>
-               <widget class="WebView" name="webView" native="true">
-                <property name="toolTip">
-                 <string>webView</string>
-                </property>
-                <property name="statusTip">
-                 <string>webView</string>
-                </property>
-                <property name="styleSheet">
-                 <string notr="true">background-color: rgb(0, 255, 0);</string>
-                </property>
-               </widget>
-              </item>
              </layout>
             </widget>
            </widget>
@@ -3481,35 +3384,24 @@ QPushButton::pressed {
  </widget>
  <customwidgets>
   <customwidget>
-   <class>FilmStripButton</class>
-   <extends>QPushButton</extends>
-   <header>qshot.thumbnail.widgets</header>
-  </customwidget>
-  <customwidget>
    <class>ComboBox</class>
    <extends>QComboBox</extends>
-   <header>qshot.sm.gui.shotform_widgets</header>
+   <header>qshot.entities.shot.form.shotform_widgets</header>
   </customwidget>
   <customwidget>
    <class>CompletionTextEdit</class>
    <extends>QTextEdit</extends>
-   <header location="global">qshot.sm.gui.shotform_widgets</header>
+   <header location="global">qshot.entities.shot.form.shotform_widgets</header>
   </customwidget>
   <customwidget>
    <class>LineEdit</class>
    <extends>QLineEdit</extends>
-   <header>qshot.sm.gui.shotform_widgets</header>
+   <header>qshot.entities.shot.form.shotform_widgets</header>
   </customwidget>
   <customwidget>
    <class>GridSelectCombo</class>
    <extends>QComboBox</extends>
    <header>qshot.qgrid2.gridCombo</header>
-  </customwidget>
-  <customwidget>
-   <class>WebView</class>
-   <extends>QWidget</extends>
-   <header>qshot.sm.gui.shotform_moviepanel</header>
-   <container>1</container>
   </customwidget>
   <customwidget>
    <class>LayersToShoot</class>
