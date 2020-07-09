@@ -505,12 +505,16 @@ class XMultiTagEdit(XListWidget):
         Finishes editing the current item.
         """
         self._log.debug(tag)
+        tag = tag.strip()
         curr_item = self.currentItem()
         create_item = self.createItem()
         self.closePersistentEditor(curr_item)
 
         if curr_item == create_item:
-            self.addTag(tag)
+            tags = tag.split(',')
+            for t in tags:
+                if t:
+                    self.addTag(t.strip())
 
         elif self.isTagValid(tag):
             curr_item.setText(tag)
