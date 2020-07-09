@@ -363,18 +363,6 @@ class CompletionTextEdit(QtGui.QTextEdit):
 
 
 
-class AssetTextWidget(QtGui.QWidget):
-	focusPrevious = QtCore.Signal()
-	focusNext = QtCore.Signal()
-	def setTabChangesFocus(self, *x):
-		pass
-	def setAcceptRichText(self, *x):
-		pass
-	def setHtml(self, *x):
-		pass
-
-
-
 class ShotGroupHackParty(object): # ShotGroupController
 	"""
 	Hacky and much too deeply coupled manager of both the ShotGroup dialog and
@@ -610,24 +598,3 @@ class EditMenu(QtGui.QMenu):
 			shot_actions.copyPasteAssets(daddy.PANELS, daddy.formGrid, what)
 
 		daddy.reloadPanels(reloadGrid=True)
-
-
-class SmAssetCompleter(tagEditor2.Completer):
-	def __init__(self, words, parent, APP, column, pconfig, **swallow):
-		self.APP = APP
-		if column=='prop':
-			words = pconfig.PROPS
-		elif column=='other':
-			words = [x['code'] for x in pconfig.OTHER]
-		elif column=='puppet':
-			words = pconfig.PUPPETS
-		elif column in ('set','sets'):
-			words = pconfig.SETS
-
-		super(SmAssetCompleter, self).__init__(words, parent, APP, column)
-
-
-class SabelAssetCompleter2018(tagEditor2.Completer):
-	def __init__(self, words, parent, APP, assetType, assets):
-		words = [x['code'] for x in assets if x['type'].lower()==assetType]
-		super(SabelAssetCompleter2018, self).__init__(words, parent, APP)

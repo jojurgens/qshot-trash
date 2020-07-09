@@ -8,20 +8,72 @@ from qshot.qt import Qt, QtGui as qg, QtCore as qc
 from qshot.qt import Qt, QtGui, QtCore
 import qshot.sql.model as m
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
+import qshot.gui.widgets.tagEditor
 from qshot.config._stupid_gui_config import COLORS
 import qshot.qt.qthelpers as qth
 import qshot.gui.pages.entity_page
+
 
 import qshot.loggers2 as loggers
 LOG = loggers.getLogger(loggers.getLogName(__file__))
 
 class AssetTab(QtGui.QWidget):
-	""" The asset ab is still part of the main gui, but we're gradually spliting
-	it out to it's own class, rather than havingg everything under the Form
+	""" The asset tab is still part of the main gui, but we're gradually spliting
+	it out to it's own class, rather than having everything under the Form
 	class"""
-	pass
+	assetBoxChanged = QtCore.Signal(QtGui.QWidget, unicode, list)
+
+	def setup(self, form):
+		self.FORM = form
+		self.DADDY = form.daddy
+		self.boxes = {}
+		for w in form.gui.__dict__.values():
+			if isinstance(w, AssetBox):
+				assetType = w.whatsThis()
+				if not assetType:
+					raise Exception('Asset type has not been set on box %s' % w.objectName())
+				self.boxes[assetType] = w
+
+		self.assets = self.FORM.pconfig.get_assets(self.DADDY.projectname)
+
+		assets_by_type = {}
+		for ass in self.assets:
+			k = ass['type'].lower()
+			if not k.lower().startswith('z') and 'test' not in k.lower():
+				assets_by_type.setdefault(k, [])
+				assets_by_type[k].append(ass)
+
+		for typ, box in self.boxes.items():
+			if not box._inited:
+				assets = assets_by_type.get(typ, [])
+				box._setupAssetBox(typ, assets)
+				box.assetBoxChanged.connect(self._emitAssetBoxChanged)
+
+	def _emitAssetBoxChanged(self, *x):
+		self.assetBoxChanged.emit(*x)
+
+	def ____connect_copyPasteButtons(self):
+		return
+		contr = self.daddy.controller()
+		if hasattr(self.gui, 'puppet_copy'):
+			self.gui.puppet_copy.clicked.connect(
+				lambda *x: shat.copyPasteAssets(self.daddy.PANELS, contr, 'copy_assets'))
+			self.gui.puppet_paste.clicked.connect(
+				lambda *x: shat.copyPasteAssets(self.daddy.PANELS, contr, 'paste_char'))
+
+		for typ in _ASSET_TYPES:
+			if hasattr(self.gui, typ+'_copy'):
+				copy, paste = getattr(self.gui, typ+'_copy'), getattr(self.gui, typ+'_paste')
+				copy.clicked.connect(
+				    lambda *x: shat.copyPasteAssets(self.daddy.PANELS, contr, 'copy_assets'))
+				paste.clicked.connect(
+				    partial(shat.copyPasteAssets, self.daddy.PANELS, contr, 'paste_'+typ))
+				if qshot.DEV:
+					copy.setToolTip(copy.toolTip()+'\ncopy_assets/paste_'+typ)
 
 class AssetBox(QtGui.QWidget):
+	assetBoxChanged = QtCore.Signal(QtGui.QWidget, unicode, list)
+
 	def __init__(self, parent):
 		QtGui.QWidget.__init__(self, parent)
 		self.setMouseTracking(True)
@@ -30,12 +82,25 @@ class AssetBox(QtGui.QWidget):
 		#if not self.whatsThis():
 		#	raise Exception('Asset type not set')
 
-	def setup(self, assets):
+	def setup(self, assetType, assets):
+		if self._inited:
+			return
+		self.assetType = assetType
+		self._inited = True
 		self.headerLabel = self.getWidget('headerLabel')
 		self.selectCombo = self.getWidget('selectCombo')
 		self.pasteAssets = self.getWidget('pasteAsset')
 		self.clearAssets = self.getWidget('clearAssetBox')
-		self._inited = True
+
+		self.assetTagEditor = self.getWidget('assetTagEditor')
+		isinstance(self.assetTagEditor, qshot.gui.widgets.tagEditor.TagEditor)
+
+		self.assetTagEditor.tagListChanged.connect(
+			lambda tags: self.assetBoxChanged.emit(self, assetType, tags))
+
+		self.assetTagEditor.setCompleterClass(AssetCompleter,
+											  assetType=assetType,
+											  assets=assets)
 
 		combo = self.selectCombo
 		combo.view().setMinimumWidth(200)
@@ -88,6 +153,13 @@ class AssetBox(QtGui.QWidget):
 		QtGui.QWidget.leaveEvent(self, event)
 
 
+import qshot.gui.widgets.tagEditor as tagEditor
+class AssetCompleter(tagEditor.Completer):
+	def __init__(self, words, parent, APP, assetType, assets):
+		words = [x['code'] for x in assets if x['type'].lower()==assetType.lower()]
+		tagEditor.Completer.__init__(self, words, parent, APP) # super
+
+
 def loadAssetBoxes(self, assets):
 	LOG.debug(','.join([x['code'] for x in assets]))
 	from shotform import _ASSET_TYPES
@@ -137,8 +209,15 @@ def clear(parent, shot_ids, commit=True, refreshGui=True):
 	return True
 
 
-def save(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
-         refreshGui=True, **swallow):
+def save_asset_mainfunction(parent, project_id, shot_id, assets, asset_type='', auto_create=True,
+							refreshGui=True, **swallow):
+	# ToDo. This stuff should be moved to assetBox itself maybe?
+	# With signals to main gui for showing dialogs and refreshing list?
+
+	"""
+	TagEditor.tagListChanged.emit > AssetBox.assetBoxChanged.emit > AssetTab.assetBoxChanged.emit...
+		Details.saveAssets > scratch.save_assets_scratch > assetboxes.save_asset_mainfunction()
+	"""
 	LOG.info('')
 	tm = time.time()
 	from qshot.sql.helpers import execute
@@ -272,7 +351,6 @@ def shotPanel_clear_assets(shotPanel):
 			s.assets = []
 		m.Shot.commit()
 		menu.parent().topLevelWidget().currentPage().pageGrid.reload()
-
 
 
 def afterDelegateSetValue(view, tags):

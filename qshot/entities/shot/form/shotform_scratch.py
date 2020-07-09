@@ -147,53 +147,24 @@ def load_shitbang(self, data):
 		self.page.clear()
 
 
-def save_assets(self, widget, asset_type, value):
+def save_assets_scratch(self, widget, asset_type, value):
+	#TagEditor.tagListChanged.emit > AssetBox.assetBoxChanged.emit > AssetTab.assetBoxChanged.emit...
+	#	Details.saveAssets > scratch.save_assets_scratch > assetboxes.save_asset_mainfunction()
 	LOG('')
 	if not self.gui.f_id.text():
 		QtGui.QMessageBox.warning(widget, 'Has hecho algo mal',
 		                          '-     No shot selected     -',
 		                          QtGui.QMessageBox.Ok)
 		return
-	assets = [tag for wdg in self.form.widgets().values()
-	          if isinstance(wdg, tagEditor2.TagEditor) and wdg.objectName() != 'f_tagstr'
-	          for tag in wdg.tags()]
 
-	assets2 = []
-	for wdg in [w for w in self.form.widgets().values()
-	            if isinstance(w, tagEditor2.TagEditor) and w.objectName() != 'f_tagstr']:
-		assets2.extend(wdg.tags())
-	assert assets == assets2
-	asset_type = asset_type.replace('asset_','').capitalize()
-# Old stop motion movies - fix later
-##	# Need to pass all assets to save function, so gather'em up
-##	assets = self.gui.f_sm_puppet.tags() +  self.gui.f_sm_prop_anim.tags()
-##	if hasattr( self.gui, 'f_asset_other'):
-##		assets.extend(self.gui.f_asset_other.tags())
-##	if hasattr(self.gui, 'f_sets'):
-##		assets.extend(self.gui.f_sets.tags())
-##	else:
-##		if hasattr(self.gui, 'f_assets_set'):
-##			assets.extend(self.gui.f_assets_set.tags())
-##		else:
-##			assets.append(self.gui.f_location.currentText())
-##	assets = [x for x in assets if x]
-##
-##
-##	# if user entered a NEW name into the box, we need to create an asset of
-##	# that type, so figure out the type based on which box user typed into
-##	asset_type = {'sm_puppet': 'Char',
-##	              'sm_prop_anim': 'Prop',
-##	              'assets_set': 'Set',
-##	              'sets': 'Set',
-##	              'asset_other': 'UNKNOWN TYPE, PLEASE FIX',
-##	              'location': 'Set'}[colname]
+##	# Do save (and create new assest if user wants to
 
-	# Do save (and create new assest if user wants to)
+
 	import qshot.entities.shot.form.shotform_assetboxes as assetboxes
-	saved, created_new = assetboxes.save(self,
+	saved, created_new = assetboxes.save_asset_mainfunction(self,
 	                                     project_id = self.config_page['project']['id'],
 	                                     shot_id = int(self.gui.f_id.text()),
-	                                     assets = assets,
+	                                     assets = value,
 	                                     asset_type=asset_type)
 	if not saved:
 		#self.reloadPanels(reloadGrid=True)
@@ -223,8 +194,6 @@ def _tagEditor_setFocus(widget):
 			widget.editItem(editItem)
 
 
-
-# TODO: look at user_details_save; only setting changed values etc
 def save(self, widget, colname, value):
 	LOG('')
 	if not self.current_entity: # Bugfix #3484

@@ -433,6 +433,8 @@ class Details(_shotform_base.Details):
 
 	def __save():pass
 
+	def saveAssets(self, widget, assetType, value):
+		scratch.save_assets_scratch(self, widget, assetType, value)
 
 	def save(self, widget, value):
 		self._log.debug('')
@@ -555,7 +557,7 @@ class _FormBase(object):
 		self._connect_slots()
 		self._setupCompleters()
 		self._setupCombos()
-		self._setupAssetBoxes()
+		self.gui.Assets.setup(self)
 		self.__repr__()
 
 		for name, widget in self.gui.__dict__.items():
@@ -1019,25 +1021,6 @@ class Form(_FormBase):
 		daddy.addAction(action)
 		self.gui.helpButton.clicked.connect(lambda *x: show_help(daddy))
 
-	def ____connect_copyPasteButtons(self):
-		return
-		contr = self.daddy.controller()
-		if hasattr(self.gui, 'puppet_copy'):
-			self.gui.puppet_copy.clicked.connect(
-				lambda *x: shat.copyPasteAssets(self.daddy.PANELS, contr, 'copy_assets'))
-			self.gui.puppet_paste.clicked.connect(
-				lambda *x: shat.copyPasteAssets(self.daddy.PANELS, contr, 'paste_char'))
-
-		for typ in _ASSET_TYPES:
-			if hasattr(self.gui, typ+'_copy'):
-				copy, paste = getattr(self.gui, typ+'_copy'), getattr(self.gui, typ+'_paste')
-				copy.clicked.connect(
-				    lambda *x: shat.copyPasteAssets(self.daddy.PANELS, contr, 'copy_assets'))
-				paste.clicked.connect(
-				    partial(shat.copyPasteAssets, self.daddy.PANELS, contr, 'paste_'+typ))
-				if qshot.DEV:
-					copy.setToolTip(copy.toolTip()+'\ncopy_assets/paste_'+typ)
-
 	def _connect_editSignal_to_setDirty(self, daddy):
 		self._log.debug('Connect edited signals on widgets to self.set_dirty')
 		for name, widget in self.widgets().items():
@@ -1075,12 +1058,18 @@ class Form(_FormBase):
 			elif isinstance(widget, (QtGui.QCheckBox)):
 				widget.toggled[bool].connect(lambda x, w=widget: DADDY.save(w, x))
 
+			#elif isinstance(widget, shotform_assetboxes.AssetBox):
+			#	widget.assetBoxChanged.connect(lambda *x: self._on_widget_lost_focus(*x))
+
 			elif isinstance(widget, tagEditor.TagEditor):
-				widget.tagEditorChanged.connect(lambda *x: self._on_widget_lost_focus(*x))
+				widget.tagStringChanged.connect(lambda *x: self._on_widget_lost_focus(*x))
 
 			else:
 				print TypeError("98981 - unsupported widget type: '%s' (%s)" \
 					            % (name, str(widget)))
+
+
+		self.gui.Assets.assetBoxChanged.connect(lambda *x: self.daddy.saveAssets(*x))
 
 	def _setupCompleters(self, refresh=False, which=None,
 	                     caller='Details._setupCompleters'):
@@ -1095,14 +1084,6 @@ class Form(_FormBase):
 		self.gui.f_tagstr.setCompleterClass(tagEditor.TagCompleter,
 		                                    entity_type='Shot',
 		                                    project_id=pid)
-
-		for asstype in _ASSET_TYPES:
-			widget = getattr(self.gui, 'f_asset_'+asstype, None)
-			if widget is None and asstype=='setprop':
-				widget = getattr(self.gui, 'f_asset_setdress', None)
-			if not widget is None:
-				widget.setCompleterClass(completerClass = details_widgets.SabelAssetCompleter2018,
-										assetType=asstype, assets=self.pconfig.ASSETS)
 
 	def _on_widget_lost_focus(self, widget, value):
 		"""Called when ``looseFocus`` is emitted by the EditWidgets.
