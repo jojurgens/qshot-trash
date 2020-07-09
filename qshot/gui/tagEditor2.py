@@ -113,15 +113,6 @@ class Editor2(xmultitagedit.XMultiTagEdit):
 			self.setCompleter()
 		super(Editor2, self).focusInEvent(event)
 
-	"""
-	def focusOutEvent(self, event):
-		if not self._finishOnFocusOut:
-			print 'CANCEL FOCUS OUT'
-		else:
-			print 'FOCUS OUT'
-			super(Editor2, self).focusOutEvent(event)
-	"""
-
 TagEditor = Editor2
 
 class TagDialog(qg.QDialog):
@@ -137,12 +128,6 @@ class TagDialog(qg.QDialog):
 	             setDefaultCompleter = True, **kwargs):
 		super(TagDialog, self).__init__(parent)
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'TagDialog')
-##		self._project_id = project_id
-##
-##		if dataClass:
-##			self._data
-##		else:
-##			self._data = scratch.DataDildo(entity_type, project_id)
 
 		self.resize(197, 143)
 		self.setWindowTitle('Edit Tags')
@@ -207,27 +192,6 @@ def showTagDialog(menu, entities, column, caller):
 		import qshot.api._base as api
 		tags = [t.strip() for t in tags]
 
-		# 2020-07 - Do NOT set values here! that will be handled when save_multiple_sep2014 is emitted
-		# Should use api entity resolve here
-		###records = api.resolve_entities2(entities[0]['entity_type'], entities)
-		###entitydict = dict((e['id'], e) for e in entities)
-		###taglist = []
-		###for rec in records:
-		###	tagstr = rec.tagstr or ''
-		###	if operation == 'replace':
-		###		rec.tagstr = SEPATATOR.join([t.strip() for t in tags if t])
-		###	else:
-		###		taglist = [t.strip() for t in tagstr.split(SEPATATOR) if t]
-		###		for t in tags:
-		###			if operation == 'add' and t not in taglist:
-		###				taglist.append(t)
-		###			elif operation == 'remove' and t in taglist:
-		###				taglist.pop(taglist.index(t))
-		###		rec.tagstr = SEPATATOR.join(taglist)
-		###	entitydict[rec.id]['tagstr'] = rec.tagstr
-        ###
-		###records[0].commit()
-
 		for e in entities:
 			# hacky ha ha
 			if operation=='clear':
@@ -272,11 +236,6 @@ def showTagDialog(menu, entities, column, caller):
 		widget.tagEdit.setCurrentItem(editItem)
 		widget.tagEdit.editItem(editItem)
 
-##	from qshot.qt.QtGui import QBrush, QPalette, QColor
-##	palette = widget.tagEdit.palette()
-##	palette.setBrush(QPalette.Highlight, QBrush(QColor(60,60,60)))
-##	widget.tagEdit.setPalette(palette)
-
 
 # ------------------------------------------------------------------------------
 # QGRID TAG CELLS
@@ -285,8 +244,6 @@ class TagColumn(qgrid_columns.Column):
 	def __init__(self, *args, **kwargs):
 		self._defaults = self._defaults()
 		super(TagColumn, self).__init__(*args, **kwargs)
-##		if not ('cellClass' in kwargs and self.cellClass is kwargs['cellClass']):
-##			raise AssertionError
 
 	def _defaults(self):
 		return {'datatype': 'tags',
@@ -398,24 +355,9 @@ class AssetColumn(TagColumn):
 	    }
 		return entry
 
-	def __TOOOOOOOOLTIP(self):
-		assets = sorted(self.value, key=lambda x: (x['type'], x['code'].lower()))
-		text = [u'<table>']
-		text = []
-		for ass in assets:
-			# todo: none-ascii html chars
-			typ = u'<td nowrap style="color:rgb(77,77,77)">{type}</td>'
-			code = u'<td nowrap><b>{code}</b></td></tr>'
-			#text.append(('<tr>' + code + typ + '</tr>').format(**ass))
-			text.append(u'<b>{code}</b> <font color=grey>({type})</font>'.format(**ass))
-
-		#text.append('</table>')
-		return u'<br>'.join(text)
-
 	def serializeColumnValue(self, row):
 		values = self.dataSetter(None, None, None, row)
 		return ', '.join([x['code'] for x in values['value']])
-
 
 
 class TagDelegate(qgrid_delegates.HtmlDelegate):
@@ -435,7 +377,6 @@ class TagDelegate(qgrid_delegates.HtmlDelegate):
 		self.eeditor.setVerticalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 		self.eeditor.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 
-		self.eeditor._uglyTabHack = False
 		self.eeditor._autoResizeToContents = True
 		self.eeditor._showSelectionBorder = True
 		self.eeditor.setCompleterClass(completerClass=None, column='tagstr',
@@ -525,7 +466,7 @@ def application_refreshTagWidgets(APP, colname, rowdata, values):
 
 
 if __name__=='__main__':
-	class Test(Dialog):
+	class Test(TagDialog):
 		def __init__(self, *x):
 			super(Test, self).__init__(*x)
 			self.label = qg.QLabel('')
@@ -546,5 +487,5 @@ if __name__=='__main__':
 	def cb(*x):
 		print x
 
-	widget.valueChanged.connect(cb)
+	widget.tagDialogValueChanged.connect(cb)
 	qapp.exec_()

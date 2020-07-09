@@ -14,16 +14,15 @@ __email__           = 'team@projexsoftware.com'
 
 # qshot changes
 ROUNDED_RECT = 5
-PAINT_UGLY_BORDER = False
 
-# set tag width to font metrics + SIZEHINT
-SIZEHINT = 14
+# set tag width to font metrics + SIZEHINT_OFFSET
+SIZEHINT_OFFSET = 14
 
 TEXT_OFFSET_LEFT = 5
 TEXT_BORDER_RIGHT = (3, 11)
-X_OFFSET_RIGHT = 11 # originally 14
+X_OFFSET_RIGHT = 14 # originally 14
 X_COLOR = (181, 209, 244)
-COPY_PASTE_TAGS = False
+COPY_PASTE_TAGS = True
 
 LOGGING = True
 from qshot.loggers2 import getLogger, getLogName
@@ -47,7 +46,6 @@ from qshot.qt.QtGui import QListWidgetItem,\
      QColor,\
      QApplication
 
-##from projexui import resources
 from qshot.qt.projexui.xlistwidget import XListWidget
 
 #------------------------------------------------------------------------------
@@ -83,16 +81,17 @@ class XMultiTagItem(QListWidgetItem):
         font = self.font()
 
         # cheap hack to compensate for global fontSize. Doesnt work too well
-        if self._globalConfig and self._globalConfig.savedQsettings['fontSize']:
-            fontSize = getattr(self._globalConfig, 'fontSize',
-                               self._globalConfig.savedQsettings['fontSize'])
-            font.setPointSize(int(fontSize))
+        #if self._globalConfig and self._globalConfig.savedQsettings['fontSize']:
+        #    fontSize = getattr(self._globalConfig, 'fontSize', self._globalConfig.savedQsettings['fontSize'])
+        #    font.setPointSize(int(fontSize))
 
         metrics = QFontMetrics(font)
-        hint = QSize(metrics.width(text) + SIZEHINT, 18)
+        hint = QSize(metrics.width(text) + SIZEHINT_OFFSET, 18)
         self.setSizeHint(hint)
 
 #------------------------------------------------------------------------------
+
+
 
 class XMultiTagCreateItem(QListWidgetItem):
     """An empty QListWidgetItem for typing into. instanced by XMultiTagEdit.createItem()"""
@@ -222,7 +221,7 @@ class XMultiTagDelegate(QItemDelegate):
                 painter.fillRect(paintRect, color)#QtGui.QColor('blue'))
 
                 painter.setPen(QColor(*X_COLOR))
-                painter.drawText(xRect, Qt.AlignCenter, 'x')
+                painter.drawText(xRect, Qt.AlignCenter, ' x')
 
     def setModelData(self, editor, model, index):
         super(XMultiTagDelegate, self).setModelData(editor, model, index)
@@ -249,30 +248,15 @@ class XMultiTagEdit(XListWidget):
         self._completer      = None
         self._itemsRemovable = True
         self._unique         = True
-        """
-        self._highlightColor = QColor(181, 209, 244)
-        self._tagColor       = QColor(181, 209, 244, 50)
-        self._borderColor    = QColor(150, 178, 213)
-
-        self._highlightColor = QColor(255, 0, 0)
-        self._tagColor       = QColor(0, 255, 0, 50)
-        self._borderColor    = QColor(0, 0, 255)
-        """
 
         self._highlightColor = QColor(150, 150, 150)
         self._tagColor       = QColor(75, 75, 75)
         self._borderColor    = QColor(80, 80, 80)
         self._showSelectionBorder = False
-        self._uglyTabHack = True
 
         self._options        = None
         self._insertAllowed  = False
         self._editable       = True
-
-##        # make sure the highlighting works # huh?
-##        palette = self.palette()
-##        palette.setColor(palette.Highlight, self._highlightColor)
-##        self.setPalette(palette)
 
         # setup default options
         self.setItemDelegate(XMultiTagDelegate(self))
@@ -381,17 +365,6 @@ class XMultiTagEdit(XListWidget):
 
         return self._createItem
 
-##    def enterEvent(self, event):
-##        super(XMultiTagEdit, self).enterEvent(event)
-##        self._underMouse = True
-##        self.repaint()
-##
-##    def leaveEvent(self, event):
-##        super(XMultiTagEdit, self).leaveEvent(event)
-##        self._underMouse = False
-##        self.repaint()
-
-
     def dragEnterEvent( self, event ):
         """
         Handles the drag enter event.
@@ -479,7 +452,6 @@ class XMultiTagEdit(XListWidget):
         :return     <bool> | consumed
         """
         if event.type() == event.KeyPress:
-##            print 'X.eventFilter.keyPress', event.key(), event.key() in (Qt.Key_Tab, Qt.Key_Backtab)
             if event.key() == Qt.Key_Backspace:
                 self._log.debug('Qt.Key_Backspace')
                 is_line_edit = isinstance(object, QLineEdit)
@@ -903,32 +875,16 @@ class XMultiTagEdit(XListWidget):
 
 __designer_plugins__ = [XMultiTagEdit]
 
-TAGS = '''aardvark alligator anteater antelope ape armadillo ass
-badger bat bear bear beaver bighorn bison boar buffalo bull bunny burro camel
-canary cat chameleon chamois cheetah chimpanzee chinchilla chipmunk cow
-coyote crocodile crow deer dingo doe dog donkey dromedary duckbill
-elephant elk fawn ferret finch fish fox frog gazelle giraffe gnu goat
-gopher gorilla grizzly@bear ground@hog guanaco guinea@pig hamster hare
-hedgehog hippopotamus hog horse hyena ibex iguana impala jackal jaguar
-jerboa kangaroo kid kitten koala koodoo lamb lemur leopard lion lizard
-llama lovebird lynx mandrill mare mink mole mongoose monkey moose
-mountain@goat mouse mule musk@deer musk@ox muskrat mustang mynah@bird
-newt ocelot opossum orangutan otter ox panda panther parakeet parrot
-peccary pig platypus polar pony porcupine porpoise prairie@dog puma
-puppy rabbit raccoon ram rat reindeer reptile rhinoceros salamander seal
-sheep silver@fox skunk sloth snake springbok squirrel stallion steer
-tapir tiger toad turtle walrus warthog waterbuck weasel whale wildcat
-wolf wolverine wombat woodchuck'''
-TAGS = TAGS.replace('\n', ' ').split(' ')
-TAGS = sorted([w.strip().replace('@',' ') for w in TAGS if w], key=str.lower)
+
 if __name__=='__main__':
+    from qshot.lib.debug import ANIMALS
     import qshot.entities.shot.form_old.shitform_widgets as dw
     from qshot.qt import QtGui
     qapp = QtGui.QApplication([])
     widget = XMultiTagEdit(None)
     widget.setTags(['kangaroo','kid','kitten','koala'])
-    widget.setCompleter(QtGui.QCompleter(TAGS, widget))
+    widget.setCompleter(QtGui.QCompleter(ANIMALS, widget))
+    from qshot.qt.style import applyQshotStyle
+    applyQshotStyle(widget)
     widget.show()
     qapp.exec_()
-
-    # aardvark,alligator,anteater,antelope
