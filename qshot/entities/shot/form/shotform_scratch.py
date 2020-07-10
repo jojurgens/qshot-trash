@@ -231,6 +231,26 @@ def _restorePreviousSelection(self):
 	self.reloadPanels()
 
 
+def save_MULTI_SHITBANG(self, colname, ids, value):
+	LOG('')
+	data = []
+	for id in ids:
+		data.append({'entity_type': 'Shot', 'id': id})
+
+	self.formGrid._onDataChanged(column = colname,
+	                             rowdata = data,
+	                             value = value,
+	                             caller = 'details_scratch.save_MULTI_SHITBANG')
+	name = self.formGrid.COLUMNS[colname]['nicename']
+	try:
+		if len(ids)==1:
+			self.form.show_message(['Saved %s on 1 shot' % name])
+		else:
+			self.form.show_message(['Saved %s on %i shots' % (name, len(ids))])
+	except Exception as err:
+		print err
+
+
 
 
 ##def _refresh_tags_after_save(self, value):
@@ -258,29 +278,6 @@ def _restorePreviousSelection(self):
 ##			self.gui.f_tagstr.setCompleter(tags, 'Shot', caller='Details._setup_completers')
 ##		except:
 ##			print "FAIL: self.gui.f_tagstr.setCompleter"
-
-
-
-
-
-def save_MULTI_SHITBANG(self, colname, ids, value):
-	LOG('')
-	data = []
-	for id in ids:
-		data.append({'entity_type': 'Shot', 'id': id})
-
-	self.formGrid._onDataChanged(column = colname,
-	                             rowdata = data,
-	                             value = value,
-	                             caller = 'details_scratch.save_MULTI_SHITBANG')
-	name = self.formGrid.COLUMNS[colname]['nicename']
-	try:
-		if len(ids)==1:
-			self.form.show_message(['Saved %s on 1 shot' % name])
-		else:
-			self.form.show_message(['Saved %s on %i shots' % (name, len(ids))])
-	except Exception as err:
-		print err
 
 
 def wheelEvent(self, event):

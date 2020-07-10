@@ -259,13 +259,15 @@ class Ui_Form(object):
 		self.verticalLayout_13.setObjectName(_fromUtf8("verticalLayout_13"))
 
 		self.label_8 = QtGui.QLabel(self.box_notes)
+		self.label_8.setEnabled(True)
 
 		font = QtGui.QFont()
 		font.setPointSize(10)
 		font.setBold(True)
 		font.setWeight(75)
 		self.label_8.setFont(font)
-		self.label_8.setStyleSheet(_fromUtf8("color: rgb(200, 200, 200); font-weight: bold;"))
+		self.label_8.setStyleSheet(_fromUtf8("QLabel {color: rgb(200, 200, 200)}\n"
+"QLabel::disabled {color: rgb(120, 120, 120)}"))
 		self.label_8.setObjectName(_fromUtf8("label_8"))
 		self.verticalLayout_13.addWidget(self.label_8)
 
@@ -321,13 +323,15 @@ class Ui_Form(object):
 		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
 
 		self.label_2 = QtGui.QLabel(self.box_animation)
+		self.label_2.setEnabled(True)
 
 		font = QtGui.QFont()
 		font.setPointSize(10)
 		font.setBold(True)
 		font.setWeight(75)
 		self.label_2.setFont(font)
-		self.label_2.setStyleSheet(_fromUtf8("color: rgb(200, 200, 200); font-weight: bold;"))
+		self.label_2.setStyleSheet(_fromUtf8("QLabel {color: rgb(200, 200, 200)}\n"
+"QLabel::disabled {color: rgb(120, 120, 120)}"))
 		self.label_2.setObjectName(_fromUtf8("label_2"))
 		self.horizontalLayout_4.addWidget(self.label_2)
 
@@ -363,13 +367,15 @@ class Ui_Form(object):
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
 
 		self.label_7 = QtGui.QLabel(self.box_layers)
+		self.label_7.setEnabled(True)
 
 		font = QtGui.QFont()
 		font.setPointSize(10)
 		font.setBold(True)
 		font.setWeight(75)
 		self.label_7.setFont(font)
-		self.label_7.setStyleSheet(_fromUtf8("color: rgb(200, 200, 200); font-weight: bold;"))
+		self.label_7.setStyleSheet(_fromUtf8("QLabel {color: rgb(200, 200, 200)}\n"
+"QLabel::disabled {color: rgb(120, 120, 120)}"))
 		self.label_7.setObjectName(_fromUtf8("label_7"))
 		self.verticalLayout.addWidget(self.label_7)
 
@@ -393,14 +399,14 @@ class Ui_Form(object):
 		self.tabWidget.setDocumentMode(True)
 		self.tabWidget.setObjectName(_fromUtf8("tabWidget"))
 
-		self.Assets = AssetTab()
-		self.Assets.setObjectName(_fromUtf8("Assets"))
+		self.assetTab = AssetTab()
+		self.assetTab.setObjectName(_fromUtf8("assetTab"))
 
-		self.horizontalLayout_7_noItsVertical = QtGui.QVBoxLayout(self.Assets)
+		self.horizontalLayout_7_noItsVertical = QtGui.QVBoxLayout(self.assetTab)
 		self.horizontalLayout_7_noItsVertical.setMargin(0)
 		self.horizontalLayout_7_noItsVertical.setObjectName(_fromUtf8("horizontalLayout_7_noItsVertical"))
 
-		self.assetToolbarWidget = QtGui.QWidget(self.Assets)
+		self.assetToolbarWidget = QtGui.QWidget(self.assetTab)
 		self.assetToolbarWidget.setObjectName(_fromUtf8("assetToolbarWidget"))
 
 		self.horizontalLayout_12 = QtGui.QHBoxLayout(self.assetToolbarWidget)
@@ -447,7 +453,7 @@ class Ui_Form(object):
 		self.horizontalLayout_12.addWidget(self.pasteAssetButton)
 		self.horizontalLayout_7_noItsVertical.addWidget(self.assetToolbarWidget)
 
-		self.line_2 = QtGui.QFrame(self.Assets)
+		self.line_2 = QtGui.QFrame(self.assetTab)
 
 		palette = QtGui.QPalette()
 
@@ -636,7 +642,7 @@ class Ui_Form(object):
 		self.line_2.setObjectName(_fromUtf8("line_2"))
 		self.horizontalLayout_7_noItsVertical.addWidget(self.line_2)
 
-		self.assetSplitters = QtGui.QWidget(self.Assets)
+		self.assetSplitters = QtGui.QWidget(self.assetTab)
 		self.assetSplitters.setMinimumSize(QtCore.QSize(0, 79))
 		self.assetSplitters.setObjectName(_fromUtf8("assetSplitters"))
 
@@ -661,13 +667,15 @@ class Ui_Form(object):
 		self.horizontalLayout_16.setObjectName(_fromUtf8("horizontalLayout_16"))
 
 		self.headerLabel_char = QtGui.QLabel(self.container_char)
+		self.headerLabel_char.setEnabled(True)
 
 		font = QtGui.QFont()
 		font.setPointSize(10)
 		font.setBold(True)
 		font.setWeight(75)
 		self.headerLabel_char.setFont(font)
-		self.headerLabel_char.setStyleSheet(_fromUtf8("color: rgb(200, 200, 200)"))
+		self.headerLabel_char.setStyleSheet(_fromUtf8("QLabel {color: rgb(200, 200, 200)}\n"
+"QLabel::disabled {color: rgb(120, 120, 120)}"))
 		self.headerLabel_char.setObjectName(_fromUtf8("headerLabel_char"))
 		self.horizontalLayout_16.addWidget(self.headerLabel_char)
 
@@ -706,17 +714,17 @@ class Ui_Form(object):
 		self.horizontalLayout_16.addWidget(self.pasteAsset_1)
 		self.verticalLayout_2.addLayout(self.horizontalLayout_16)
 
-		self.assetTagEditor_char = TagEditor(self.container_char)
-		self.assetTagEditor_char.setMinimumSize(QtCore.QSize(0, 50))
-		self.assetTagEditor_char.setMaximumSize(QtCore.QSize(16777215, 200))
+		self.tagEditor_char = TagEditor(self.container_char)
+		self.tagEditor_char.setMinimumSize(QtCore.QSize(0, 50))
+		self.tagEditor_char.setMaximumSize(QtCore.QSize(16777215, 200))
 
 		font = QtGui.QFont()
 		font.setPointSize(8)
-		self.assetTagEditor_char.setFont(font)
-		self.assetTagEditor_char.setFocusPolicy(QtCore.Qt.StrongFocus)
-		self.assetTagEditor_char.setStyleSheet(_fromUtf8("background-color: rgb(50, 50, 50)"))
-		self.assetTagEditor_char.setObjectName(_fromUtf8("assetTagEditor_char"))
-		self.verticalLayout_2.addWidget(self.assetTagEditor_char)
+		self.tagEditor_char.setFont(font)
+		self.tagEditor_char.setFocusPolicy(QtCore.Qt.StrongFocus)
+		self.tagEditor_char.setStyleSheet(_fromUtf8("background-color: rgb(50, 50, 50)"))
+		self.tagEditor_char.setObjectName(_fromUtf8("tagEditor_char"))
+		self.verticalLayout_2.addWidget(self.tagEditor_char)
 
 		self.container_prop = AssetBox(self.assetSplitter1)
 		self.container_prop.setObjectName(_fromUtf8("container_prop"))
@@ -730,13 +738,15 @@ class Ui_Form(object):
 		self.horizontalLayout_25.setObjectName(_fromUtf8("horizontalLayout_25"))
 
 		self.headerLabel_prop = QtGui.QLabel(self.container_prop)
+		self.headerLabel_prop.setEnabled(True)
 
 		font = QtGui.QFont()
 		font.setPointSize(10)
 		font.setBold(True)
 		font.setWeight(75)
 		self.headerLabel_prop.setFont(font)
-		self.headerLabel_prop.setStyleSheet(_fromUtf8("color: rgb(200, 200, 200)"))
+		self.headerLabel_prop.setStyleSheet(_fromUtf8("QLabel {color: rgb(200, 200, 200)}\n"
+"QLabel::disabled {color: rgb(120, 120, 120)}"))
 		self.headerLabel_prop.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignVCenter)
 		self.headerLabel_prop.setObjectName(_fromUtf8("headerLabel_prop"))
 		self.horizontalLayout_25.addWidget(self.headerLabel_prop)
@@ -774,19 +784,19 @@ class Ui_Form(object):
 		self.horizontalLayout_25.addWidget(self.pasteAsset_7)
 		self.verticalLayout_6.addLayout(self.horizontalLayout_25)
 
-		self.assetTagEditor_prop = TagEditor(self.container_prop)
-		self.assetTagEditor_prop.setMinimumSize(QtCore.QSize(110, 71))
-		self.assetTagEditor_prop.setMaximumSize(QtCore.QSize(16777215, 16777215))
+		self.tagEditor_prop = TagEditor(self.container_prop)
+		self.tagEditor_prop.setMinimumSize(QtCore.QSize(110, 71))
+		self.tagEditor_prop.setMaximumSize(QtCore.QSize(16777215, 16777215))
 
 		font = QtGui.QFont()
 		font.setFamily(_fromUtf8("MS Shell Dlg 2"))
 		font.setPointSize(8)
-		self.assetTagEditor_prop.setFont(font)
-		self.assetTagEditor_prop.setFocusPolicy(QtCore.Qt.StrongFocus)
-		self.assetTagEditor_prop.setStyleSheet(_fromUtf8("background-color: rgb(50, 50, 50)"))
-		self.assetTagEditor_prop.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
-		self.assetTagEditor_prop.setObjectName(_fromUtf8("assetTagEditor_prop"))
-		self.verticalLayout_6.addWidget(self.assetTagEditor_prop)
+		self.tagEditor_prop.setFont(font)
+		self.tagEditor_prop.setFocusPolicy(QtCore.Qt.StrongFocus)
+		self.tagEditor_prop.setStyleSheet(_fromUtf8("background-color: rgb(50, 50, 50)"))
+		self.tagEditor_prop.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+		self.tagEditor_prop.setObjectName(_fromUtf8("tagEditor_prop"))
+		self.verticalLayout_6.addWidget(self.tagEditor_prop)
 		self.horizontalLayout_7.addWidget(self.assetSplitter1)
 
 		self.assetSplitter2 = QtGui.QSplitter(self.assetSplitters)
@@ -806,6 +816,7 @@ class Ui_Form(object):
 		self.horizontalLayout_26.setObjectName(_fromUtf8("horizontalLayout_26"))
 
 		self.headerLabel_set = QtGui.QLabel(self.container_set)
+		self.headerLabel_set.setEnabled(True)
 		self.headerLabel_set.setMinimumSize(QtCore.QSize(0, 20))
 
 		font = QtGui.QFont()
@@ -813,7 +824,8 @@ class Ui_Form(object):
 		font.setBold(True)
 		font.setWeight(75)
 		self.headerLabel_set.setFont(font)
-		self.headerLabel_set.setStyleSheet(_fromUtf8("color: rgb(200, 200, 200)"))
+		self.headerLabel_set.setStyleSheet(_fromUtf8("QLabel {color: rgb(200, 200, 200)}\n"
+"QLabel::disabled {color: rgb(120, 120, 120)}"))
 		self.headerLabel_set.setObjectName(_fromUtf8("headerLabel_set"))
 		self.horizontalLayout_26.addWidget(self.headerLabel_set)
 
@@ -850,17 +862,17 @@ class Ui_Form(object):
 		self.horizontalLayout_26.addWidget(self.pasteAsset_2)
 		self.verticalLayout_3.addLayout(self.horizontalLayout_26)
 
-		self.assetTagEditor_set = TagEditor(self.container_set)
-		self.assetTagEditor_set.setMinimumSize(QtCore.QSize(0, 71))
-		self.assetTagEditor_set.setMaximumSize(QtCore.QSize(16777215, 16777215))
+		self.tagEditor_set = TagEditor(self.container_set)
+		self.tagEditor_set.setMinimumSize(QtCore.QSize(0, 71))
+		self.tagEditor_set.setMaximumSize(QtCore.QSize(16777215, 16777215))
 
 		font = QtGui.QFont()
 		font.setPointSize(8)
-		self.assetTagEditor_set.setFont(font)
-		self.assetTagEditor_set.setFocusPolicy(QtCore.Qt.StrongFocus)
-		self.assetTagEditor_set.setStyleSheet(_fromUtf8("background-color: rgb(50, 50, 50)"))
-		self.assetTagEditor_set.setObjectName(_fromUtf8("assetTagEditor_set"))
-		self.verticalLayout_3.addWidget(self.assetTagEditor_set)
+		self.tagEditor_set.setFont(font)
+		self.tagEditor_set.setFocusPolicy(QtCore.Qt.StrongFocus)
+		self.tagEditor_set.setStyleSheet(_fromUtf8("background-color: rgb(50, 50, 50)"))
+		self.tagEditor_set.setObjectName(_fromUtf8("tagEditor_set"))
+		self.verticalLayout_3.addWidget(self.tagEditor_set)
 
 		self.container_setprop = AssetBox(self.assetSplitter2)
 		self.container_setprop.setObjectName(_fromUtf8("container_setprop"))
@@ -873,13 +885,15 @@ class Ui_Form(object):
 		self.horizontalLayout_9.setObjectName(_fromUtf8("horizontalLayout_9"))
 
 		self.headerLabel_setprop = QtGui.QLabel(self.container_setprop)
+		self.headerLabel_setprop.setEnabled(True)
 
 		font = QtGui.QFont()
 		font.setPointSize(10)
 		font.setBold(True)
 		font.setWeight(75)
 		self.headerLabel_setprop.setFont(font)
-		self.headerLabel_setprop.setStyleSheet(_fromUtf8("color: rgb(200, 200, 200)"))
+		self.headerLabel_setprop.setStyleSheet(_fromUtf8("QLabel {color: rgb(200, 200, 200)}\n"
+"QLabel::disabled {color: rgb(120, 120, 120)}"))
 		self.headerLabel_setprop.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignVCenter)
 		self.headerLabel_setprop.setObjectName(_fromUtf8("headerLabel_setprop"))
 		self.horizontalLayout_9.addWidget(self.headerLabel_setprop)
@@ -920,17 +934,17 @@ class Ui_Form(object):
 		self.horizontalLayout_9.addWidget(self.pasteAsset_setprop)
 		self.verticalLayout_8.addLayout(self.horizontalLayout_9)
 
-		self.assetTagEditor_setprop = TagEditor(self.container_setprop)
-		self.assetTagEditor_setprop.setMinimumSize(QtCore.QSize(0, 71))
-		self.assetTagEditor_setprop.setMaximumSize(QtCore.QSize(16777215, 16777215))
+		self.tagEditor_setprop = TagEditor(self.container_setprop)
+		self.tagEditor_setprop.setMinimumSize(QtCore.QSize(0, 71))
+		self.tagEditor_setprop.setMaximumSize(QtCore.QSize(16777215, 16777215))
 
 		font = QtGui.QFont()
 		font.setPointSize(8)
-		self.assetTagEditor_setprop.setFont(font)
-		self.assetTagEditor_setprop.setFocusPolicy(QtCore.Qt.StrongFocus)
-		self.assetTagEditor_setprop.setStyleSheet(_fromUtf8("background-color: rgb(50, 50, 50)"))
-		self.assetTagEditor_setprop.setObjectName(_fromUtf8("assetTagEditor_setprop"))
-		self.verticalLayout_8.addWidget(self.assetTagEditor_setprop)
+		self.tagEditor_setprop.setFont(font)
+		self.tagEditor_setprop.setFocusPolicy(QtCore.Qt.StrongFocus)
+		self.tagEditor_setprop.setStyleSheet(_fromUtf8("background-color: rgb(50, 50, 50)"))
+		self.tagEditor_setprop.setObjectName(_fromUtf8("tagEditor_setprop"))
+		self.verticalLayout_8.addWidget(self.tagEditor_setprop)
 
 		self.container_setext = AssetBox(self.assetSplitter2)
 		self.container_setext.setObjectName(_fromUtf8("container_setext"))
@@ -943,13 +957,15 @@ class Ui_Form(object):
 		self.horizontalLayout_10.setObjectName(_fromUtf8("horizontalLayout_10"))
 
 		self.headerLabel_setext = QtGui.QLabel(self.container_setext)
+		self.headerLabel_setext.setEnabled(True)
 
 		font = QtGui.QFont()
 		font.setPointSize(10)
 		font.setBold(True)
 		font.setWeight(75)
 		self.headerLabel_setext.setFont(font)
-		self.headerLabel_setext.setStyleSheet(_fromUtf8("color: rgb(200, 200, 200)"))
+		self.headerLabel_setext.setStyleSheet(_fromUtf8("QLabel {color: rgb(200, 200, 200)}\n"
+"QLabel::disabled {color: rgb(120, 120, 120)}"))
 		self.headerLabel_setext.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignVCenter)
 		self.headerLabel_setext.setObjectName(_fromUtf8("headerLabel_setext"))
 		self.horizontalLayout_10.addWidget(self.headerLabel_setext)
@@ -987,17 +1003,17 @@ class Ui_Form(object):
 		self.horizontalLayout_10.addWidget(self.pasteAsset_5)
 		self.verticalLayout_9.addLayout(self.horizontalLayout_10)
 
-		self.assetTagEditor_setext = TagEditor(self.container_setext)
-		self.assetTagEditor_setext.setMinimumSize(QtCore.QSize(0, 71))
-		self.assetTagEditor_setext.setMaximumSize(QtCore.QSize(16777215, 16777215))
+		self.tagEditor_setext = TagEditor(self.container_setext)
+		self.tagEditor_setext.setMinimumSize(QtCore.QSize(0, 71))
+		self.tagEditor_setext.setMaximumSize(QtCore.QSize(16777215, 16777215))
 
 		font = QtGui.QFont()
 		font.setPointSize(8)
-		self.assetTagEditor_setext.setFont(font)
-		self.assetTagEditor_setext.setFocusPolicy(QtCore.Qt.StrongFocus)
-		self.assetTagEditor_setext.setStyleSheet(_fromUtf8("background-color: rgb(50, 50, 50)"))
-		self.assetTagEditor_setext.setObjectName(_fromUtf8("assetTagEditor_setext"))
-		self.verticalLayout_9.addWidget(self.assetTagEditor_setext)
+		self.tagEditor_setext.setFont(font)
+		self.tagEditor_setext.setFocusPolicy(QtCore.Qt.StrongFocus)
+		self.tagEditor_setext.setStyleSheet(_fromUtf8("background-color: rgb(50, 50, 50)"))
+		self.tagEditor_setext.setObjectName(_fromUtf8("tagEditor_setext"))
+		self.verticalLayout_9.addWidget(self.tagEditor_setext)
 		self.horizontalLayout_7.addWidget(self.assetSplitter2)
 
 		self.assetSplitter3 = QtGui.QSplitter(self.assetSplitters)
@@ -1016,13 +1032,15 @@ class Ui_Form(object):
 		self.horizontalLayout_14.setObjectName(_fromUtf8("horizontalLayout_14"))
 
 		self.headerLabel_vfx = QtGui.QLabel(self.container_vfx)
+		self.headerLabel_vfx.setEnabled(True)
 
 		font = QtGui.QFont()
 		font.setPointSize(10)
 		font.setBold(True)
 		font.setWeight(75)
 		self.headerLabel_vfx.setFont(font)
-		self.headerLabel_vfx.setStyleSheet(_fromUtf8("color: rgb(200, 200, 200)"))
+		self.headerLabel_vfx.setStyleSheet(_fromUtf8("QLabel {color: rgb(200, 200, 200)}\n"
+"QLabel::disabled {color: rgb(120, 120, 120)}"))
 		self.headerLabel_vfx.setObjectName(_fromUtf8("headerLabel_vfx"))
 		self.horizontalLayout_14.addWidget(self.headerLabel_vfx)
 
@@ -1061,17 +1079,17 @@ class Ui_Form(object):
 		self.horizontalLayout_14.addWidget(self.pasteAsset_3)
 		self.verticalLayout_10.addLayout(self.horizontalLayout_14)
 
-		self.assetTagEditor_vfx = TagEditor(self.container_vfx)
-		self.assetTagEditor_vfx.setMinimumSize(QtCore.QSize(0, 0))
-		self.assetTagEditor_vfx.setMaximumSize(QtCore.QSize(16777215, 16777215))
+		self.tagEditor_vfx = TagEditor(self.container_vfx)
+		self.tagEditor_vfx.setMinimumSize(QtCore.QSize(0, 0))
+		self.tagEditor_vfx.setMaximumSize(QtCore.QSize(16777215, 16777215))
 
 		font = QtGui.QFont()
 		font.setPointSize(8)
-		self.assetTagEditor_vfx.setFont(font)
-		self.assetTagEditor_vfx.setFocusPolicy(QtCore.Qt.StrongFocus)
-		self.assetTagEditor_vfx.setStyleSheet(_fromUtf8("background-color: rgb(50, 50, 50)"))
-		self.assetTagEditor_vfx.setObjectName(_fromUtf8("assetTagEditor_vfx"))
-		self.verticalLayout_10.addWidget(self.assetTagEditor_vfx)
+		self.tagEditor_vfx.setFont(font)
+		self.tagEditor_vfx.setFocusPolicy(QtCore.Qt.StrongFocus)
+		self.tagEditor_vfx.setStyleSheet(_fromUtf8("background-color: rgb(50, 50, 50)"))
+		self.tagEditor_vfx.setObjectName(_fromUtf8("tagEditor_vfx"))
+		self.verticalLayout_10.addWidget(self.tagEditor_vfx)
 
 		self.container_vehicle = AssetBox(self.assetSplitter3)
 		self.container_vehicle.setObjectName(_fromUtf8("container_vehicle"))
@@ -1084,13 +1102,15 @@ class Ui_Form(object):
 		self.horizontalLayout_17.setObjectName(_fromUtf8("horizontalLayout_17"))
 
 		self.headerLabel_vehicle = QtGui.QLabel(self.container_vehicle)
+		self.headerLabel_vehicle.setEnabled(True)
 
 		font = QtGui.QFont()
 		font.setPointSize(10)
 		font.setBold(True)
 		font.setWeight(75)
 		self.headerLabel_vehicle.setFont(font)
-		self.headerLabel_vehicle.setStyleSheet(_fromUtf8("color: rgb(200, 200, 200)"))
+		self.headerLabel_vehicle.setStyleSheet(_fromUtf8("QLabel {color: rgb(200, 200, 200)}\n"
+"QLabel::disabled {color: rgb(120, 120, 120)}"))
 		self.headerLabel_vehicle.setObjectName(_fromUtf8("headerLabel_vehicle"))
 		self.horizontalLayout_17.addWidget(self.headerLabel_vehicle)
 
@@ -1129,23 +1149,23 @@ class Ui_Form(object):
 		self.horizontalLayout_17.addWidget(self.pasteAsset_6)
 		self.verticalLayout_16.addLayout(self.horizontalLayout_17)
 
-		self.assetTagEditor_vehicle = TagEditor(self.container_vehicle)
-		self.assetTagEditor_vehicle.setMinimumSize(QtCore.QSize(0, 40))
-		self.assetTagEditor_vehicle.setMaximumSize(QtCore.QSize(16777215, 50))
+		self.tagEditor_vehicle = TagEditor(self.container_vehicle)
+		self.tagEditor_vehicle.setMinimumSize(QtCore.QSize(0, 40))
+		self.tagEditor_vehicle.setMaximumSize(QtCore.QSize(16777215, 50))
 
 		font = QtGui.QFont()
 		font.setPointSize(8)
-		self.assetTagEditor_vehicle.setFont(font)
-		self.assetTagEditor_vehicle.setFocusPolicy(QtCore.Qt.StrongFocus)
-		self.assetTagEditor_vehicle.setStyleSheet(_fromUtf8("background-color: rgb(50, 50, 50)"))
-		self.assetTagEditor_vehicle.setObjectName(_fromUtf8("assetTagEditor_vehicle"))
-		self.verticalLayout_16.addWidget(self.assetTagEditor_vehicle)
+		self.tagEditor_vehicle.setFont(font)
+		self.tagEditor_vehicle.setFocusPolicy(QtCore.Qt.StrongFocus)
+		self.tagEditor_vehicle.setStyleSheet(_fromUtf8("background-color: rgb(50, 50, 50)"))
+		self.tagEditor_vehicle.setObjectName(_fromUtf8("tagEditor_vehicle"))
+		self.verticalLayout_16.addWidget(self.tagEditor_vehicle)
 		self.horizontalLayout_7.addWidget(self.assetSplitter3)
 		self.horizontalLayout_7_noItsVertical.addWidget(self.assetSplitters)
 
 		icon4 = QtGui.QIcon()
 		icon4.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/shotgun/entities/icon_Asset.png")), QtGui.QIcon.Normal, QtGui.QIcon.On)
-		self.tabWidget.addTab(self.Assets, icon4, _fromUtf8(""))
+		self.tabWidget.addTab(self.assetTab, icon4, _fromUtf8(""))
 
 		self.Shoot = QtGui.QWidget()
 		self.Shoot.setObjectName(_fromUtf8("Shoot"))
@@ -2090,8 +2110,8 @@ class Ui_Form(object):
 		self.clearAssetBox_setprop.setStatusTip(_translate("Form", "Clear assets", None))
 		self.pasteAsset_setprop.setToolTip(_translate("Form", "Paste Vehicles, SetDress, Vfx, etc", None))
 		self.pasteAsset_setprop.setStatusTip(_translate("Form", "Paste Vehicles, SetDress, Vfx, etc", None))
-		self.assetTagEditor_setprop.setToolTip(_translate("Form", "Assign Vehicles, SetDress, Vfx etc to selected shot", None))
-		self.assetTagEditor_setprop.setStatusTip(_translate("Form", "Assign Vehicles, SetDress, Vfx etc to selected shot", None))
+		self.tagEditor_setprop.setToolTip(_translate("Form", "Assign Vehicles, SetDress, Vfx etc to selected shot", None))
+		self.tagEditor_setprop.setStatusTip(_translate("Form", "Assign Vehicles, SetDress, Vfx etc to selected shot", None))
 		self.container_setext.setWhatsThis(_translate("Form", "setext", None))
 		self.headerLabel_setext.setToolTip(_translate("Form", "Assign Vehicles, SetDress, Vfx etc to selected shot", None))
 		self.headerLabel_setext.setStatusTip(_translate("Form", "Assign Vehicles, SetDress, Vfx etc to selected shot", None))
@@ -2100,8 +2120,8 @@ class Ui_Form(object):
 		self.clearAssetBox_7.setStatusTip(_translate("Form", "Clear assets", None))
 		self.pasteAsset_5.setToolTip(_translate("Form", "Paste Vehicles, SetDress, Vfx, etc", None))
 		self.pasteAsset_5.setStatusTip(_translate("Form", "Paste Vehicles, SetDress, Vfx, etc", None))
-		self.assetTagEditor_setext.setToolTip(_translate("Form", "Assign Vehicles, SetDress, Vfx etc to selected shot", None))
-		self.assetTagEditor_setext.setStatusTip(_translate("Form", "Assign Vehicles, SetDress, Vfx etc to selected shot", None))
+		self.tagEditor_setext.setToolTip(_translate("Form", "Assign Vehicles, SetDress, Vfx etc to selected shot", None))
+		self.tagEditor_setext.setStatusTip(_translate("Form", "Assign Vehicles, SetDress, Vfx etc to selected shot", None))
 		self.container_vfx.setWhatsThis(_translate("Form", "vfx", None))
 		self.headerLabel_vfx.setText(_translate("Form", "Vfx", None))
 		self.clearAssetBox_4.setToolTip(_translate("Form", "Clear assets", None))
@@ -2114,7 +2134,7 @@ class Ui_Form(object):
 		self.clearAssetBox_1.setStatusTip(_translate("Form", "Clear assets", None))
 		self.pasteAsset_6.setToolTip(_translate("Form", "Paste puppets", None))
 		self.pasteAsset_6.setStatusTip(_translate("Form", "Paste puppets", None))
-		self.tabWidget.setTabText(self.tabWidget.indexOf(self.Assets), _translate("Form", "Assets", None))
+		self.tabWidget.setTabText(self.tabWidget.indexOf(self.assetTab), _translate("Form", "Assets", None))
 		self.label_3.setText(_translate("Form", "Camera", None))
 		self.button_loadShotGroup.setToolTip(_translate("Form", "Load all shots belonging to same Shot Group as current", None))
 		self.button_loadShotGroup.setStatusTip(_translate("Form", "Load all shots belonging to same Shot Group as current", None))

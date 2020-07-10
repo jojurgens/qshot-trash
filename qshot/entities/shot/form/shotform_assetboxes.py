@@ -23,8 +23,12 @@ class AssetTab(QtGui.QWidget):
 	class"""
 	assetBoxChanged = QtCore.Signal(QtGui.QWidget, unicode, list)
 
+	def __init__(self, parent=None):
+		QtGui.QWidget.__init__(self, parent)
+		self._blockSignals = False
+
+	_setupAssetBox = lambda slf, *x: slf.setup(*x)
 	def setup(self, form):
-		self.FORM = form
 		self.DADDY = form.daddy
 		self.boxes = {}
 		for w in form.gui.__dict__.values():
@@ -34,10 +38,10 @@ class AssetTab(QtGui.QWidget):
 					raise Exception('Asset type has not been set on box %s' % w.objectName())
 				self.boxes[assetType] = w
 
-		self.assets = self.FORM.pconfig.get_assets(self.DADDY.projectname)
+		assets = form.pconfig.get_assets(form.daddy.projectname) # hack
 
-		assets_by_type = {}
-		for ass in self.assets:
+		assets_by_type = self._assets_by_type = {}
+		for ass in assets:
 			k = ass['type'].lower()
 			if not k.lower().startswith('z') and 'test' not in k.lower():
 				assets_by_type.setdefault(k, [])
@@ -47,10 +51,46 @@ class AssetTab(QtGui.QWidget):
 			if not box._inited:
 				assets = assets_by_type.get(typ, [])
 				box._setupAssetBox(typ, assets)
-				box.assetBoxChanged.connect(self._emitAssetBoxChanged)
+				box.assetBoxChanged.connect(self.boxChanged)
 
-	def _emitAssetBoxChanged(self, *x):
-		self.assetBoxChanged.emit(*x)
+		form.gui.copyAssetButton.clicked.connect(self.copyAllAssets)
+		form.gui.pasteAssetButton.clicked.connect(self.pasteAllAssets)
+		form.gui.clearAssetButton.clicked.connect(self.clearAllAssets)
+
+	def boxChanged(self, box, assetType, *x):
+		assets = self.getAssets()
+		self.assetBoxChanged.emit(box, assetType, assets)
+
+	def getAssets(self):
+		assets = []
+		for box in self.boxes.values():
+			isinstance(box, AssetBox)
+			assets.extend(box._getBoxAssets())
+		return assets
+
+	def setAssets(self, assets):
+		LOG.debug(','.join([x['code'] for x in assets]))
+
+		assets_by_type = dict((ass['type'].lower(),[]) for ass in assets)
+		[assets_by_type[ass['type'].lower()].append(ass) for ass in assets]
+
+		for typ, box in self.boxes.items():
+			isinstance(box, AssetBox)
+			if assets_by_type.get(typ):
+				box.tagEditor.setTags([ass['code'] for ass in assets_by_type[typ]])
+			else:
+				box.tagEditor.clear()
+
+	def copyAllAssets(self):
+		import qshot.entities.shot.page.shot_actions as shat
+		shat.copyPasteAssets(self.DADDY.PANELS, self.DADDY.controller(),
+							 'copy_assets')
+
+	def pasteAllAssets(self):
+		self
+
+	def clearAllAssets(self):
+		self
 
 	def ____connect_copyPasteButtons(self):
 		return
@@ -71,6 +111,37 @@ class AssetTab(QtGui.QWidget):
 				if qshot.DEV:
 					copy.setToolTip(copy.toolTip()+'\ncopy_assets/paste_'+typ)
 
+
+	def ____pasteAllAssets(shotPanel):
+		qshot.RAISE_HELL('This IS used')
+		assets = qg.QApplication.clipboard().text().split(',')
+		for shot in menu.selectedEntities():
+			assets_on_shot = [x['code'] for x in shot.get('assets', [])]
+			assets_on_shot.extend(assets)
+			assets_on_shot = list(sorted(assets_on_shot))
+			save(menu.parent().topLevelWidget().currentPage(),
+				project_id = shot['project_id'],
+				shot_id = shot['id'],
+				assets = assets_on_shot,
+				auto_create = False,
+				commit = False)
+		from qshot.sql.model import Asset
+		Asset.commit()
+
+	def ____clearAllAssets(shotPanel):
+		reply = qg.QMessageBox.question(menu, "Remove assets from shot",
+										'Do you want to remove puppets, set and prop from the selected shots?',
+										qg.QMessageBox.Ok | qg.QMessageBox.Cancel,
+										qg.QMessageBox.Ok)
+		if reply==qg.QMessageBox.Ok:
+			shot_ids = [x['id'] for x in menu.selectedEntities()]
+			shots = m.Shot.find(m.Shot.id.in_(shot_ids))
+			for s in shots:
+				s.assets = []
+			m.Shot.commit()
+			menu.parent().topLevelWidget().currentPage().pageGrid.reload()
+
+
 class AssetBox(QtGui.QWidget):
 	assetBoxChanged = QtCore.Signal(QtGui.QWidget, unicode, list)
 
@@ -79,39 +150,84 @@ class AssetBox(QtGui.QWidget):
 		self.setMouseTracking(True)
 		self._inited = False
 
+	def _comboAddAsset(self, *x):
+		comboValue = self.selectCombo.currentText()
+		if comboValue:
+			self.tagEditor.addTag(comboValue)
+
+	def pasteAssets(self):
+		self
+
+	def clearAssets(self):
+		reply = qg.QMessageBox.question(self,
+										"Just in case you pressed the wrong button...",
+										'Do you want to remove the %s assets from this shot?' % self.whatsThis().capitalize(),
+										qg.QMessageBox.Yes | qg.QMessageBox.No,
+										qg.QMessageBox.Yes)
+		if reply==qg.QMessageBox.Yes:
+			self.tagEditor.clear()
+
+	def assets(self):
+		tags = self.tagEditor.tags()
+		return tags
+	_getBoxAssets = assets
+
 	def setup(self, assetType, assets):
 		if self._inited:
 			return
+		if not self.whatsThis():
+			raise Exception('Asset type not set')
+
 		self.assetType = assetType
 		self._inited = True
+
 		self.headerLabel = self.getWidget('headerLabel')
 		self.selectCombo = self.getWidget('selectCombo')
-		self.pasteAssets = self.getWidget('pasteAsset')
-		self.clearAssets = self.getWidget('clearAssetBox')
+		self.pasteButton = self.getWidget('pasteAsset')
+		self.clearButton = self.getWidget('clearAssetBox')
+		self.tagEditor   = self.getWidget('tagEditor')
 
-		self.assetTagEditor = self.getWidget('assetTagEditor')
-		isinstance(self.assetTagEditor, qshot.gui.widgets.tagEditor.TagEditor)
+		isinstance(self.headerLabel, QtGui.QLabel)
+		isinstance(self.selectCombo, QtGui.QComboBox)
+		isinstance(self.pasteButton, QtGui.QPushButton)
+		isinstance(self.clearButton, QtGui.QPushButton)
+		isinstance(self.tagEditor,   tagEditor.TagEditor)
+		# .......................................................................
 
-		self.assetTagEditor.tagListChanged.connect(
+		# setup tag editor (the main bunny)
+		self.tagEditor = self.getWidget('tagEditor')
+		isinstance(self.tagEditor, qshot.gui.widgets.tagEditor.TagEditor)
+
+		self.tagEditor.tagListChanged.connect(
 			lambda tags: self.assetBoxChanged.emit(self, assetType, tags))
 
-		self.assetTagEditor.setCompleterClass(AssetCompleter,
-											  assetType=assetType,
-											  assets=assets)
+		self.tagEditor.setCompleterClass(AssetCompleter,
+										 assetType=assetType,
+										 assets=assets)
+		# .......................................................................
 
+		# Setup combo
 		combo = self.selectCombo
 		combo.view().setMinimumWidth(200)
-		combo.blockSignals(True)
 		combo.clear()
 		combo.addItem('')
-		##comboModel=self.combo.model()
-		##for i in range(3):
+
+		def swallow(*x):
+			pass
+		#combo.wheelEvent = swallow # otherwise we risk adding everything just by scrolling!
 		##	item = QtGui.QStandardItem(str(i))
-		##	comboModel.appendRow(item)
+		##	self.combo.model().appendRow(item)
 		##	self.combo.setItemData(i,'MY DATA' + str(i))
 
 		for ass in assets:
 			combo.addItem(ass['code'])
+		combo.currentIndexChanged.connect(self._comboAddAsset)
+		# .......................................................................
+
+		# Paste/Clear button
+		self.clearButton.clicked.connect(self.clearAssets)
+		self.pasteButton.clicked.connect(self.pasteAssets)
+
 		self.setInactive()
 
 	_setupAssetBox = setup
@@ -124,8 +240,8 @@ class AssetBox(QtGui.QWidget):
 
 	def setActive(self, state=True):
 		self.selectCombo.setVisible(state)
-		self.pasteAssets.setVisible(state)
-		self.clearAssets.setVisible(state)
+		self.pasteButton.setVisible(state)
+		self.clearButton.setVisible(state)
 		if state:
 			self.headerLabel.setStyleSheet('color: rgb(0, 170, 255)')
 		else:
@@ -186,6 +302,8 @@ def save_asset_mainfunction(parent, project_id, shot_id, assets, asset_type='', 
 							refreshGui=True, **swallow):
 	# ToDo. This stuff should be moved to assetBox itself maybe?
 	# With signals to main gui for showing dialogs and refreshing list?
+	# This receives complete list of all assets, but also asset_type for the box that was changed.
+	#  Tis is so we can create a new asset of the correct type. It's pretty clumsy - will figure out a better way later
 
 	"""
 	TagEditor.tagListChanged.emit > AssetBox.assetBoxChanged.emit > AssetTab.assetBoxChanged.emit...

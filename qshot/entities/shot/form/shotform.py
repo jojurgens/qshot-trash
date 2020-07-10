@@ -214,7 +214,7 @@ class Details(_shotform_base.Details):
 
 		self.form.loadShotForm([entity])
 
-		if UI2 and hasattr(self.gui, 'gridCombo') and not self._standalone:
+		if _ENABLE_GRIDCOMBO and hasattr(self.gui, 'gridCombo') and not self._standalone:
 			self._log.debug('set gridCombo')
 			self.gui.gridCombo.setValue(entity['code'])
 
@@ -251,7 +251,6 @@ class Details(_shotform_base.Details):
 		# Make the grid emit selectionChanged, which will force reloading entity in gui everywhere
 		self.controller().viewManager.currentView._emitSelectionChange('afterSelectionChanged',
 		                                                               'Details.reloadPanels')
-
 
 	#---------------------------------------------------------------------------
 
@@ -450,19 +449,21 @@ class _FormBase(object):
 	def __init__(self, daddy, APPX, pconfig):
 		self._log.debug('_FormBase.__init__')
 		self.daddy = daddy
+		isinstance(self.daddy, Details)
 		self.app18 = qshot.core.connect_to_app2(self, APPX, 'DetailsForm')
 		self.pconfig = pconfig
 		self._popup_messages = []
 		self._popup_messages_showing = False
 		self._saved_popupmessage = None
 		self.sm = self.daddy.config_page['project']['technique'] == 'Stop Motion'
+		self.gui = None
 
 	def main(self):
 		self._setupUi()
 		self._connect_slots()
 		self._setupCompleters()
 		self._setupCombos()
-		self.gui.Assets.setup(self)
+		self.gui.assetTab._setupAssetBox(self)
 		self.__repr__()
 
 		for name, widget in self.gui.__dict__.items():
@@ -503,7 +504,7 @@ class _FormBase(object):
 			if not isinstance(widget, tagEditor.TagEditor):
 				self.set_widget_value(name, widget, sourcedata)
 
-		shotform_assetboxes.loadAssetBoxes(self, sourcedata[0].get(qshot.RELX+'assets',[]))
+		self.gui.assetTab.setAssets(sourcedata[0].get(qshot.RELX+'assets',[]))
 
 		if hasattr(self.gui, 'f_tagstr'):
 			if sourcedata[0]['tagstr']:
@@ -942,7 +943,7 @@ class Form(_FormBase):
 					            % (name, str(widget)))
 
 
-		self.gui.Assets.assetBoxChanged.connect(lambda *x: self.daddy.saveAssets(*x))
+		self.gui.assetTab.assetBoxChanged.connect(lambda *x: self.daddy.saveAssets(*x))
 
 	def _setupCompleters(self, refresh=False, which=None,
 	                     caller='Details._setupCompleters'):

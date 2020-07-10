@@ -836,6 +836,13 @@ p, li { white-space: pre-wrap; }
                     </widget>
                    </item>
                    <item>
+                    <widget class="QCheckBox" name="checkBox">
+                     <property name="text">
+                      <string>CheckBox</string>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
                     <widget class="QPushButton" name="copyAssetButton">
                      <property name="focusPolicy">
                       <enum>Qt::NoFocus</enum>
@@ -860,6 +867,20 @@ p, li { white-space: pre-wrap; }
                      <property name="icon">
                       <iconset resource="../../../../ui/icons_gui/gui.qrc">
                        <normaloff>:/icons/actions/paste.png</normaloff>:/icons/actions/paste.png</iconset>
+                     </property>
+                    </widget>
+                   </item>
+                   <item>
+                    <widget class="QPushButton" name="optionsButton">
+                     <property name="text">
+                      <string/>
+                     </property>
+                     <property name="icon">
+                      <iconset resource="../../../../ui/icons/qrc.qrc">
+                       <normaloff>:/status_qshot/processing</normaloff>:/status_qshot/processing</iconset>
+                     </property>
+                     <property name="flat">
+                      <bool>true</bool>
                      </property>
                     </widget>
                    </item>
@@ -1470,7 +1491,7 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                         </layout>
                        </item>
                        <item>
-                        <widget class="TagEditor" name="assetTagEditor_char">
+                        <widget class="TagEditor" name="tagEditor_char">
                          <property name="minimumSize">
                           <size>
                            <width>0</width>
@@ -1648,7 +1669,7 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                         </layout>
                        </item>
                        <item>
-                        <widget class="TagEditor" name="assetTagEditor_prop">
+                        <widget class="TagEditor" name="tagEditor_prop">
                          <property name="minimumSize">
                           <size>
                            <width>110</width>
@@ -1845,7 +1866,7 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                         </layout>
                        </item>
                        <item>
-                        <widget class="TagEditor" name="assetTagEditor_set">
+                        <widget class="TagEditor" name="tagEditor_set">
                          <property name="minimumSize">
                           <size>
                            <width>0</width>
@@ -2038,7 +2059,7 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                         </layout>
                        </item>
                        <item>
-                        <widget class="TagEditor" name="assetTagEditor_setprop">
+                        <widget class="TagEditor" name="tagEditor_setprop">
                          <property name="minimumSize">
                           <size>
                            <width>0</width>
@@ -2225,7 +2246,7 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                         </layout>
                        </item>
                        <item>
-                        <widget class="TagEditor" name="assetTagEditor_setext">
+                        <widget class="TagEditor" name="tagEditor_setext">
                          <property name="minimumSize">
                           <size>
                            <width>0</width>
@@ -2428,7 +2449,7 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                         </layout>
                        </item>
                        <item>
-                        <widget class="TagEditor" name="assetTagEditor_vfx">
+                        <widget class="TagEditor" name="tagEditor_vfx">
                          <property name="minimumSize">
                           <size>
                            <width>0</width>
@@ -2612,7 +2633,7 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                         </layout>
                        </item>
                        <item>
-                        <widget class="TagEditor" name="assetTagEditor_vehicle">
+                        <widget class="TagEditor" name="tagEditor_vehicle">
                          <property name="minimumSize">
                           <size>
                            <width>0</width>
