@@ -1,18 +1,14 @@
 # -*- coding: utf-8-*-
 __all__ = ['Details', 'Form', 'prent2']
 
-import os
-import datetime as dt
 import warnings
-from  functools import partial
 
 import qshot
-from qshot.qt import QtCore, QtGui, Qt, QtWebKit
+from qshot.qt import QtCore, QtGui, Qt
 import qshot.qgrid2.constants as qgconst
 import qshot.application
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
-from qshot.lib.qpath import Path
 import qshot.config as CONFIG
 import qshot.config._stupid_gui_config
 import qshot.qt.delayedSignalProxy
@@ -24,9 +20,9 @@ import qshot.entities.shot.form.shotform_moviepanel as shotform_moviepanel
 import qshot.entities.shot.form.shotform_assetboxes as shotform_assetboxes
 from qshot.entities.shot.form.config import getPageConfig
 import qshot.entities.shot.form.shotform_scratch as scratch
-import qshot.entities.shot.page.shot_actions as shat
 import qshot.gui.misc
 import qshot.config._stupid_gui_config
+import _shotform_base
 
 import qshot.loggers2 as loggers
 _LOGNAME = loggers.getLogName(__file__)
@@ -36,12 +32,6 @@ AUTO_SAVE = True
 
 _ENABLE_GRIDCOMBO = False
 _ENABLE_WHEEL_NAV = False
-
-
-_ASSET_TYPES = ['char', 'prop', 'set', 'setdress',
-				'setprop', 'setext', 'vfx', 'vehicle']
-
-import _shotform_base
 
 if 0:
 	# Navigation helpers...
@@ -56,12 +46,10 @@ if 0:
 	__x.EntityPage_Gui._detailsTab
 	__x.EntityPage_Gui._detailsPage
 
-	__x.EntityPage_Gui.hasMainTabs() and not self.isFormTab()
+	__x.EntityPage_Gui.hasMainTabs()
 
 class Details(_shotform_base.Details):
 	page_type = None
-	_scratch = scratch
-	_thumbnail_format = '16:9'
 	signal_detailsPageLoaded = QtCore.Signal(list) # 3i93jd QuickScrub
 
 	_log = loggers.getLogger(_LOGNAME+'.Details')
@@ -97,122 +85,28 @@ class Details(_shotform_base.Details):
 		# set objectName AFTER loading ui, so we override default from ui file
 		self.setObjectName(self.mainPage.objectName()+'/details')
 
-		self._setupSplitters()
-
-		if hasattr(self.gui, 'tearOff'):
-			self.gui.tearOff.setIcon(qicons2.gui.open_in_new_window.getQIcon())
-			self.gui.tearOff.hide()
-
-		if hasattr(self.gui, 'button_revert'):
-			self.gui.button_revert.hide()
-
 		self._build_entity_subpage()
 
-		self.gui.f_id.setVisible(False)# qshot.DEV)
-		if hasattr(self.gui, 'f_sm_breakdown_status'):
-			self.gui.f_sm_breakdown_status.setVisible(qshot.DEV)
+		self.gui.f_id.setVisible(False)
 		self.gui.f_id.setMinimumWidth(80)
 
 		self.thumbController = shotform_moviepanel.ThumbnailController(self)
 
-		fontMenu = qshot.gui.misc.FontSizeMenu(self)
-		fontMenu.signal_setFontSize.connect(lambda x: scratch.setFontSize(self, x))
-		self.gui.fontSizeButton.setMenu(fontMenu)
-
-		# hide stupid stuff as indicated in ui file
-		# Of course this is incompetent, but I dont have time to refactkr the code so that
-		# it checks whether widgets exist or not
-		# THIS DOESNT WORK
 		for k,widget in self.gui.__dict__.items():
-			print k, widget
 			if getattr(widget, 'whatsThis', None) == 'HIDE':
-				print 'DETAILS HIDE WIDGET', k
 				widget.hide()
 
 		if hasattr(self.gui, 'button_loadShotGroup'):
 			self.gui.button_loadShotGroup.setIcon(qicons2.arrow.thin_right_8.getQIcon())
 
-		# why this not workie
-		def editWidgetPalette(w):
-			palette = w.palette()
-			palette = QtGui.QPalette()
-			brush = QtGui.QBrush(QtGui.QColor(1, 170, 0))
-			brush.setStyle(QtCore.Qt.SolidPattern)
-			palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Light, brush)
-			brush = QtGui.QBrush(QtGui.QColor(62, 62, 62))
-			brush.setStyle(QtCore.Qt.SolidPattern)
-			palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Base, brush)
-			brush = QtGui.QBrush(QtGui.QColor(170, 170, 0))
-			brush.setStyle(QtCore.Qt.SolidPattern)
-			palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Light, brush)
-			brush = QtGui.QBrush(QtGui.QColor(62, 62, 62))
-			brush.setStyle(QtCore.Qt.SolidPattern)
-			palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Base, brush)
-			brush = QtGui.QBrush(QtGui.QColor(170, 170, 0))
-			brush.setStyle(QtCore.Qt.SolidPattern)
-			palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Light, brush)
-			brush = QtGui.QBrush(QtGui.QColor(240, 240, 240))
-			brush.setStyle(QtCore.Qt.SolidPattern)
-			palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Base, brush)
-			w.setPalette(palette)
-
-		if hasattr(self.gui, 'f_sm_moco'):
-			editWidgetPalette(self.gui.f_sm_moco)
-		if hasattr(self.gui, 'f_sm_puppet'):
-			editWidgetPalette(self.gui.f_sm_puppet)
-
 		for w in self.gui.__dict__.values():
-			if isinstance(w, QtGui.QWidget):
+			if _ENABLE_WHEEL_NAV and isinstance(w, QtGui.QWidget):
 				w.wheelEvent = lambda e: self._onChildWheelEvent(e, w)
 			if hasattr(w, 'styleSheet') and w.styleSheet()=='background-color: rgb(70, 70, 70);':
-				w.setStyleSheet('background-color: rgb(60, 60, 60);')
+				w.setStyleSheet('background-color: rgb(220, 60, 60);')
 
-		if qshot._GUI_STYLE == 'light':
-			for w in self.gui.__dict__.values():
-				if isinstance(w, QtGui.QWidget):
-					styleSheet = w.styleSheet()
-					if 'rgb(70, 70, 70)' in styleSheet:
-						w.setStyleSheet(
-							styleSheet.replace('rgb(70, 70, 70)', 'rgb(245, 245, 245);'))
-					if 'rgb(57, 57, 57);' in styleSheet:
-						w.setStyleSheet(
-							styleSheet.replace('rgb(57, 57, 57)', 'rgb(250, 250, 250);'))
-		else:
-			for w in self.gui.__dict__.values():
-				if hasattr(w, 'styleSheet'):
-					if 'rgb(70, 70, 70)' in w.styleSheet():
-						w.setStyleSheet('background-color: rgb(60, 60, 60);')
-					if 'rgb(57, 57, 57)' in w.styleSheet():
-						w.setStyleSheet('background-color: rgb(50, 50, 50);')
-
-		if self.projectname=='kutoppen':
-			self.gui.demoWarningLabel = QtGui.QLabel(self)
-			self.gui.demoWarningLabel.setText("This is just a demo. Please don't change anything here")
-			self.gui.demoWarningLabel.setStyleSheet('color:yellow')
-			self.gui.verticalLayout_23.addWidget(self.gui.demoWarningLabel)
-
+		self._setStyle()
 		return self.gui
-
-	def _setupSplitters(self):
-		print('Deprecated _setupSplitters')
-		return
-		if hasattr(self.gui, 'previewSplitter'):
-			previewSplitter = self.gui.previewSplitter
-			previewSplitter._setWidgetName(self.objectName()+'/previewSplitter')
-			if not previewSplitter.hasState():
-				# no saved state exists for widget, so assume this is the first
-				# time it's shown. Force setting initial size of widget
-				if self.projectname=='hakkebakke':
-					self.gui.TOP_SHITBANG.setDefaultSize(None,250)
-				else:
-					self.gui.TOP_SHITBANG.setDefaultSize(None,350)
-			applySavedSettings = previewSplitter.applySettings()
-
-		if hasattr(self.gui, 'formSplitter'):
-			formSplitter = self.gui.formSplitter
-			formSplitter._setWidgetName(self.objectName()+'/splitter2')
-			applySavedSettings = formSplitter.applySettings()
-
 
 	def _build_entity_subpage(self):
 		self._WIDGETNAMEX = 'sdjksjdkjskjdksjjdskdjksj'
@@ -250,8 +144,6 @@ class Details(_shotform_base.Details):
 		    self._on_parent_grid_injected_column)
 		self.mainPageGrid.signal_delayedLoad.connect(
 		    self._on_parentGrid_delayedLoad)
-
-		views = self.formGrid.views
 
 		self.formGrid.STEPSTEPSTEP = 'animatic2'
 
@@ -313,10 +205,6 @@ class Details(_shotform_base.Details):
 ##				# just have a hack for it now
 ##				if entity['shotgroup_id'] and not self.current_entity['shotgroup_id']:
 ##					print "Angel's bug ShotGroup bug!"
-##				else:
-##					return
-##			if UI2 and not self.gui.widget.isVisible():
-##				return # breakpoint 2015-09-08
 
 		self.current_entity = entity
 		if entity:
@@ -384,24 +272,9 @@ class Details(_shotform_base.Details):
 			return
 
 		sourcedata = self.mainPageGrid.sourceData()
-		#self.formGrid.load(sourcedata)
 		self.formGrid.LOADER.fillGrid(sourcedata)
 		self.formGrid.LOADER._current_filters = daddyGrid_currentFilters
 		self.select_rows_like_daddy()
-		# scroll to row
-##		view = self.formGrid.views().boxView
-##		for index in view.getRows(indexes=True):
-##			item = index.internalPointer()
-##			id = item.get('id')['value']
-##			if id == currentRows[0]['id']:
-##				#view.selectRows([index], blockSignals=True)
-##				view.setCurrentIndex(index)
-##				view.visualRect(index).y()
-##				#if index not in view.visibleIndexes():
-##				#view.setVerticalScrollMode(QtGui.QAbstractItemView.ScrollPerPixel)
-##				view.setAutoScroll(True)
-##				view.scrollTo(index, QtGui.QAbstractItemView.EnsureVisible)
-
 
 	def select_rows_like_daddy(self):
 		selected_in_daddy_grid = self.mainPage.selectedEntities(quiet=True)
@@ -443,20 +316,6 @@ class Details(_shotform_base.Details):
 		if RELOAD: reload(scratch) # ok
 		scratch.save(self, widget, widget.objectName().replace('f_',''), value)
 
-##	def _after_save_new(self, entities):
-##		e = entities[0]
-##		e._set_id() # todo: do this in post insert event
-##		result_text = [(u'Saved new item: <b>%s</b>' % e)]
-##
-##		for k, v in e.extract().items():
-##			if k == 'ID':
-##				continue
-##			if v is None:
-##				continue
-##			result_text.append('<i>%s</i> = %s' % (k,v))
-##		self._sig_show_info_p opup.emit(result_text, 6000)
-##		self._sig_detailpage_save_new.emit([e.extract() for e in entities])
-
 
 	def __gui_misc(): pass
 
@@ -472,12 +331,12 @@ class Details(_shotform_base.Details):
 	def controller(self):
 		return self.formGrid
 
-	def wheelEvent(self, event):
-		return scratch.wheelEvent(self, event)
+	if _ENABLE_WHEEL_NAV:
+		def wheelEvent(self, event):
+			return scratch.wheelEvent(self, event)
 
-	def _onChildWheelEvent(self, event, widget):
-		#print 'wheelEvent', widget.objectName()
-		return scratch.wheelEvent(self, event)
+		def _onChildWheelEvent(self, event, widget):
+			return scratch.wheelEvent(self, event)
 
 	def _on_hotkey_pressed(self, hotkey):
 		return scratch._on_hotkey_pressed(self, hotkey)
@@ -534,9 +393,55 @@ class Details(_shotform_base.Details):
 		cls.commit()
 		return [r.extract() for r in records]
 
+	def _setStyle(self):
+		# why this not workie
+		def editWidgetPalette(w):
+			palette = w.palette()
+			palette = QtGui.QPalette()
+			brush = QtGui.QBrush(QtGui.QColor(1, 170, 0))
+			brush.setStyle(QtCore.Qt.SolidPattern)
+			palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Light, brush)
+			brush = QtGui.QBrush(QtGui.QColor(62, 62, 62))
+			brush.setStyle(QtCore.Qt.SolidPattern)
+			palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Base, brush)
+			brush = QtGui.QBrush(QtGui.QColor(170, 170, 0))
+			brush.setStyle(QtCore.Qt.SolidPattern)
+			palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Light, brush)
+			brush = QtGui.QBrush(QtGui.QColor(62, 62, 62))
+			brush.setStyle(QtCore.Qt.SolidPattern)
+			palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Base, brush)
+			brush = QtGui.QBrush(QtGui.QColor(170, 170, 0))
+			brush.setStyle(QtCore.Qt.SolidPattern)
+			palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Light, brush)
+			brush = QtGui.QBrush(QtGui.QColor(240, 240, 240))
+			brush.setStyle(QtCore.Qt.SolidPattern)
+			palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Base, brush)
+			w.setPalette(palette)
+
+		if hasattr(self.gui, 'f_sm_moco'):
+			editWidgetPalette(self.gui.f_sm_moco)
+		if hasattr(self.gui, 'f_sm_puppet'):
+			editWidgetPalette(self.gui.f_sm_puppet)
+
+		if qshot._GUI_STYLE == 'light':
+			self.gui.f_code.setStyleSheet('color: rgb(22, 22, 22);')
+			if hasattr(self.gui, 'f_title'):
+				self.gui.f_title.setStyleSheet('color: rgb(22, 22, 22);')
+			# This no workie:
+			for w in self.gui.__dict__.values():
+				if isinstance(w, QtGui.QWidget):
+					styleSheet = w.styleSheet()
+					change = False
+					for light, dark in (('rgb(50, 50, 50)', 'rgb(245, 245, 245)'),
+										('rgb(60, 60, 60)', 'rgb(250, 250, 250)')):
+						if dark in styleSheet:
+							styleSheet = styleSheet.replace(dark, light)
+							change = True
+					if change:
+						w.setStyleSheet(styleSheet)
+
 
 DetailsTab = Details
-DetailsForm = Details # wtf
 
 
 class _FormBase(object):
@@ -601,9 +506,6 @@ class _FormBase(object):
 		shotform_assetboxes.loadAssetBoxes(self, sourcedata[0].get(qshot.RELX+'assets',[]))
 
 		if hasattr(self.gui, 'f_tagstr'):
-			#tags = qshot.constants.TAG_SEPARATOR.join(assets_by_type[asstype])
-			#widget = getattr(self.gui, 'f_asset_'+asstype)
-			#assets = assets_by_type.get(asstype)
 			if sourcedata[0]['tagstr']:
 				self.gui.f_tagstr.setValue(sourcedata[0]['tagstr'])
 				self.gui.f_tagstr._defaultValue = sourcedata[0]['tagstr']
@@ -624,7 +526,6 @@ class _FormBase(object):
 			print 'set_widget_value error:', name
 			return
 		value = rows[0][name]
-		multiple_values = False
 
 		if isinstance(widget, basestring):
 			widget = getattr(self.gui, 'f_'+widget)
@@ -898,20 +799,12 @@ class Form(_FormBase):
 			self.gui.button_loadShotGroup.hide()
 		self.clear()
 
-		def override_wheelEvent(event):
-			if event.modifiers() == Qt.ControlModifier:
-				return
-			QtGui.QScrollArea.wheelEvent(self.gui.left_scrollArea, event)
-		if UI2 and hasattr(self.gui, 'left_scrollArea'):
-			self.gui.left_scrollArea.wheelEvent = override_wheelEvent
-
-		if qshot._GUI_STYLE == 'light':
-			self.gui.f_code.setStyleSheet('color: rgb(22, 22, 22);')
-			if hasattr(self.gui, 'f_title'):
-				self.gui.f_title.setStyleSheet('color: rgb(22, 22, 22);')
-
-		if hasattr(self.gui, 'button_cameraAttachment'):
-			self.gui.button_cameraAttachment.hide()
+		if _ENABLE_WHEEL_NAV:
+			def override_wheelEvent(event):
+				if event.modifiers() == Qt.ControlModifier:
+					return
+				QtGui.QScrollArea.wheelEvent(self.gui.left_scrollArea, event)
+				self.gui.left_scrollArea.wheelEvent = override_wheelEvent
 
 		if self.sm:# and hasattr(self, 'shot_group'):
 			self.shotGroup = details_widgets.ShotGroupHackParty(self)
@@ -943,26 +836,11 @@ class Form(_FormBase):
 						widget.addItem(x)
 					widget.blockSignals(False)
 
-		#fillCombo('f_location', self.pconfig.SETS)
 		fillCombo('f_sm_custom_light', self.pconfig.CUSTOM_LIGHT)
-		#fillCombo('puppet_combo', self.pconfig.PUPPETS)
 		fillCombo('f_time_of_day', self.pconfig.TIME_OF_DAY)
 		fillCombo('f_sm_mattepaint', self.pconfig.MATTEPAINT)
-##		else:
-##			def fillCombo(combo, data):
-##				combo.blockSignals(True)
-##				combo.clear()
-##				combo.addItem('')
-##				for x in data:
-##					combo.addItem(x)
-##				combo.blockSignals(False)
-##
-##			fillCombo(self.gui.f_location, self.pconfig.SETS)
-##			fillCombo(self.gui.puppet_combo, self.pconfig.PUPPETS)
-##
-##			self.gui.f_time_of_day.fill(self.pconfig.TIME_OF_DAY, firstEmpty=True)
-##			self.gui.f_sm_mattepaint.fill(self.pconfig.MATTEPAINT, firstEmpty=True)
 
+		isinstance(self.gui.assetTab, shotform_assetboxes.AssetTab)
 
 	def _setupAssetBoxes(self):
 		boxes = dict((w.whatsThis(), w)
@@ -979,7 +857,6 @@ class Form(_FormBase):
 			if not box._inited:
 				assets = assets_by_type.get(typ, [])
 				box._setupAssetBox(assets)
-
 
 	def create_take(self, *x):
 		# The take page is child of the Shot > Take subtab page, so it's the same
@@ -1002,7 +879,6 @@ class Form(_FormBase):
 		daddy = self.daddy
 
 		self._connect_help(daddy)
-		##self._connect_tabbing()
 		self._connect_editSignal_to_setDirty(daddy)
 
 		if self.shotGroup:
@@ -1058,9 +934,6 @@ class Form(_FormBase):
 			elif isinstance(widget, (QtGui.QCheckBox)):
 				widget.toggled[bool].connect(lambda x, w=widget: DADDY.save(w, x))
 
-			#elif isinstance(widget, shotform_assetboxes.AssetBox):
-			#	widget.assetBoxChanged.connect(lambda *x: self._on_widget_lost_focus(*x))
-
 			elif isinstance(widget, tagEditor.TagEditor):
 				widget.tagStringChanged.connect(lambda *x: self._on_widget_lost_focus(*x))
 
@@ -1098,7 +971,7 @@ class Form(_FormBase):
 		if not hasattr(widget, '_defaultValue'):
 			warnings.warn("widget has no property '_defaultValue'")
 			if key == 'sm_prop_anim':# and (widget._defaultValue or value):
-				warnings.warn('SKIP %s: old/new value: %s/%s' % (key, widget._defaultValue, value))
+				qshot.RAISE_HELL('SKIP %s: old/new value: %s/%s' % (key, widget._defaultValue, value))
 			else:
 				self.daddy.save(widget, value)
 		else:
@@ -1107,7 +980,7 @@ class Form(_FormBase):
 			if widget._defaultValue != value:
 				self.daddy.save(widget, value)
 			elif key == 'sm_prop_anim' and (widget._defaultValue or value):
-				print 'SKIP %s: old/new value: %s/%s' % (key, widget._defaultValue, value)
+				qshot.RAISE_HELL('SKIP %s: old/new value: %s/%s' % (key, widget._defaultValue, value))
 
 	def __load(): pass
 
@@ -1147,47 +1020,6 @@ class Form(_FormBase):
 		for k, w in self.gui.__dict__.items():
 			if isinstance(w, (QtGui.QPushButton, QtGui.QLabel, QtGui.QComboBox)):
 				w.setEnabled(state)
-
-	def _clearEntityData_NOT_USED(self, *x):
-		#Pretty sure this is some old code for delting all data on entity
-		qshot.RAISE_HELL('clearEntityData')
-		return
-		commit = False
-		for ent in self.daddyGrid.views().getSelected():
-			ent = ent.sourcedata
-			id   = ent['id']
-			code = ent['code']
-			from qshot.sql.model import Shot
-			this = Shot.find_one(Shot.id==id)
-			#other = Shot.find(Shot.projectname=='solan2', Shot.code==code)
-
-			for key in this.columns():
-				if key in ('sm_match', 'sm_anm_cuts'):
-					continue
-				if key.startswith('sm_'):
-					this[key] = ''
-				elif key.startswith('vfx_'):
-					this[key] = False
-
-			this.title = ''
-			this.time_of_day = ''
-			this.location = ''
-			this.has_dialogue = None
-			commit = True
-
-		if commit:
-			Shot.commit()
-
-		self.clear()
-		self.daddy.current_entity = None
-		self.daddy.entity_page.GRID.reload(caller='copy_solan_data', busyCursor=True)
-		self.daddy.entity_page.GRID.select_rows_by_id([this.id],
-			                                          emit_selection_changed=True)
-		current_entity = [e for e in self.daddy.entity_page.GRID.ENTITY_LIST2 \
-			              if e['id']==this.id][0]
-		self.daddy.set_entity(current_entity, force=True)
-		if hasattr(self.gui, 'f_title'):
-			self.gui.f_title.setFocus()
 
 	def _debug_info(self):
 		return self.daddy._debug_info()

@@ -78,9 +78,6 @@ class AssetBox(QtGui.QWidget):
 		QtGui.QWidget.__init__(self, parent)
 		self.setMouseTracking(True)
 		self._inited = False
-		#self.assetType = self.whatsThis()
-		#if not self.whatsThis():
-		#	raise Exception('Asset type not set')
 
 	def setup(self, assetType, assets):
 		if self._inited:
@@ -158,30 +155,6 @@ class AssetCompleter(tagEditor.Completer):
 	def __init__(self, words, parent, APP, assetType, assets):
 		words = [x['code'] for x in assets if x['type'].lower()==assetType.lower()]
 		tagEditor.Completer.__init__(self, words, parent, APP) # super
-
-
-def loadAssetBoxes(self, assets):
-	LOG.debug(','.join([x['code'] for x in assets]))
-	from shotform import _ASSET_TYPES
-	app = getattr(self, 'app18', getattr(self, 'APP', None))
-
-	assets_by_type = dict((x,[]) for x in _ASSET_TYPES)
-	for ass in assets:
-		asstype = ass['type'].lower()
-		if asstype in assets_by_type:
-			assets_by_type[ass['type'].lower()].append(ass['code'])
-
-	for asstype in _ASSET_TYPES:
-		widget = getattr(self.gui, 'f_asset_'+asstype, None)
-		if not widget is None:
-			assets = assets_by_type.get(asstype)
-			if assets:
-				widget = getattr(self.gui, 'f_asset_'+asstype)
-				widget.setValue(assets_by_type[asstype])
-				widget._defaultValue = qshot.constants.TAG_SEPARATOR.join(assets_by_type[asstype])
-			else:
-				widget.clear()
-				widget._defaultValue = ''
 
 
 def clear(parent, shot_ids, commit=True, refreshGui=True):
@@ -315,42 +288,6 @@ def _refrshGuiAfterSave(SHOT, shot_id, parent, refreshGui):
 ##
 ##	# Make the grid emit selectionChanged, which will force reloading entity in gui everywhere
 ##	controller.viewManager.currentView._emit_ALL_sele ctionChanged()
-
-def shotPanel_copy_assets(shotPanel):
-	qshot.RAISE_HELL('This IS used')
-	assetcodes = [x['code'] for x in menu.first.sourcedata['assets']]
-	qg.QApplication.clipboard().setText(','.join(assetcodes))
-
-
-def __shotPanel_paste_assets(shotPanel):
-	qshot.RAISE_HELL('This IS used')
-	assets = qg.QApplication.clipboard().text().split(',')
-	for shot in menu.selectedEntities():
-		assets_on_shot = [x['code'] for x in shot.get('assets', [])]
-		assets_on_shot.extend(assets)
-		assets_on_shot = list(sorted(assets_on_shot))
-		save(menu.parent().topLevelWidget().currentPage(),
-			project_id = shot['project_id'],
-			shot_id = shot['id'],
-			assets = assets_on_shot,
-			auto_create = False,
-		    commit = False)
-	from qshot.sql.model import Asset
-	Asset.commit()
-
-def shotPanel_clear_assets(shotPanel):
-	qshot.RAISE_HELL('This IS used')
-	reply = qg.QMessageBox.question(menu, "Remove assets from shot",
-	                                'Do you want to remove puppets, set and prop from the selected shots?',
-	                                qg.QMessageBox.Ok | qg.QMessageBox.Cancel,
-	                                qg.QMessageBox.Ok)
-	if reply==qg.QMessageBox.Ok:
-		shot_ids = [x['id'] for x in menu.selectedEntities()]
-		shots = m.Shot.find(m.Shot.id.in_(shot_ids))
-		for s in shots:
-			s.assets = []
-		m.Shot.commit()
-		menu.parent().topLevelWidget().currentPage().pageGrid.reload()
 
 
 def afterDelegateSetValue(view, tags):
