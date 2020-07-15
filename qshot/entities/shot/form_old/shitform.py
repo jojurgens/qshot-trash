@@ -26,7 +26,7 @@ import qshot.entities.shot.form_old.shitform_moviepanel as shotform_moviepanel
 import qshot.entities.shot.form_old.shitform_assetboxes as shotform_assetboxes
 from qshot.entities.shot.form_old.config import getPageConfig
 import qshot.entities.shot.form_old.shitform_scratch as scratch
-import qshot.entities.shot.page.shot_actions as shat
+import qshot.entities.shot.form_old.shitform_actions as shat
 import qshot.gui.misc
 import qshot.config._stupid_gui_config
 
