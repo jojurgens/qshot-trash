@@ -12,6 +12,7 @@ import qshot.gui.widgets.tagEditor
 from qshot.config._stupid_gui_config import COLORS
 import qshot.qt.qthelpers as qth
 import qshot.gui.pages.entity_page
+import shotform_actions
 
 
 import qshot.loggers2 as loggers
@@ -106,17 +107,17 @@ class AssetTab(QtGui.QWidget):
 		contr = self.daddy.controller()
 		if hasattr(self.gui, 'puppet_copy'):
 			self.gui.puppet_copy.clicked.connect(
-				lambda *x: shat.copyPasteAssets(self.daddy.PANELS, contr, 'copy_assets'))
+				lambda *x: shotform_actions.copyPasteAssets(self.daddy.PANELS, contr, 'copy_assets'))
 			self.gui.puppet_paste.clicked.connect(
-				lambda *x: shat.copyPasteAssets(self.daddy.PANELS, contr, 'paste_char'))
+				lambda *x: shotform_actions.copyPasteAssets(self.daddy.PANELS, contr, 'paste_char'))
 
 		for typ in _ASSET_TYPES:
 			if hasattr(self.gui, typ+'_copy'):
 				copy, paste = getattr(self.gui, typ+'_copy'), getattr(self.gui, typ+'_paste')
 				copy.clicked.connect(
-				    lambda *x: shat.copyPasteAssets(self.daddy.PANELS, contr, 'copy_assets'))
+				    lambda *x: shotform_actions.copyPasteAssets(self.daddy.PANELS, contr, 'copy_assets'))
 				paste.clicked.connect(
-				    partial(shat.copyPasteAssets, self.daddy.PANELS, contr, 'paste_'+typ))
+				    partial(shotform_actions.copyPasteAssets, self.daddy.PANELS, contr, 'paste_' + typ))
 				if qshot.DEV:
 					copy.setToolTip(copy.toolTip()+'\ncopy_assets/paste_'+typ)
 

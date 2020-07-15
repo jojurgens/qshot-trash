@@ -2,7 +2,6 @@
 
 
 # http://rowinggolfer.blogspot.no/2010/08/qtextedit-with-autocompletion-using.html
-
 from qshot.qt import Qt, QtGui, QtCore
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
@@ -10,6 +9,7 @@ import qshot.icons2 as qicons
 import qshot.entities.shot.page.shot_actions as shot_actions
 import qshot.gui.widgets.tagEditor as tagEditor2
 import qshot.icons2 as qicons2
+import shotform_actions
 
 from qshot.loggers2 import getLogger, getLogName
 _LOGNAME = getLogName(__file__)
@@ -589,12 +589,12 @@ class EditMenu(QtGui.QMenu):
 				daddy.app18.gui.show_warning('No shot in paste buffer')
 				return
 			source_shot_id = int(text.split(' ')[-1])
-			shot_actions.pasteShotData(daddy, source_shot_id, current_shot,
-			                           tags_only = (what=='paste_tags'))
+			shotform_actions.pasteShotData(daddy, source_shot_id, current_shot,
+                                                                    tags_only = (what=='paste_tags'))
 
 		elif what in ('clear_all_shotdata', 'clear_shotdata', 'clear_vfxdata','clear_assets'):
-			shot_actions.clearShotData(daddy, daddy.formGrid, what)
+			shotform_actions.clearShotData(daddy, daddy.formGrid, what)
 		else:
-			shot_actions.copyPasteAssets(daddy.PANELS, daddy.formGrid, what)
+			shotform_actions.copyPasteAssets(daddy.PANELS, daddy.formGrid, what)
 
 		daddy.reloadPanels(reloadGrid=True)
