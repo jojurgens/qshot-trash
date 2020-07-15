@@ -15,7 +15,7 @@ has_takes = ['solan', 'solan2', 'solan3', 'knerten4', 'knerten5', 'kardemommeby'
              'hakkebakke_pilot', 'hakkebakke', 'goretex_lucywalker',
              'hakkebakke_purgatory', 'solan3_purgatory']
 
-has_shotform = ['solan2', 'solan3', 'hakkebakke', 'odd', 'knutsen2', 'kutoppen2',
+has_shotform = ['solan2', 'solan3', 'hakkebakke', 'knutsen2', 'kutoppen2',
                 'hakkebakke_purgatory', 'solan3_purgatory', 'reven', 'sabeltann']
 has_shotform_2020 = ('kardemommeby', 'big_buck_bunnny', 'qshot_test_project')
 

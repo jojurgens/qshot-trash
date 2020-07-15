@@ -99,8 +99,6 @@ class Details(_shotform_base.Details):
 			import qshot.entities.shot.form_old.ui.shitform_sabeltann_ui as shot_form_ui
 		elif self.projectname in 'kutoppen':
 			import qshot.entities.shot.form_old.ui.shitform_kutoppen_ui as shot_form_ui
-		elif self.projectname == 'odd':
-			import qshot.entities.shot.form_old.ui.shitform_odd_ui as shot_form_ui
 		else:
 			import qshot.entities.shot.form_old.ui.shitform_ui as shot_form_ui
 
