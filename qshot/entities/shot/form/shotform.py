@@ -16,7 +16,6 @@ import qshot.entities.shot.form.shotform_widgets as details_widgets
 import qshot.gui.misc
 import qshot.gui.widgets.tagEditor as tagEditor
 import qshot.gui.misc
-import qshot.entities.shot.form.shotform_moviepanel as shotform_moviepanel
 import qshot.entities.shot.form.shotform_assetboxes as shotform_assetboxes
 from qshot.entities.shot.form.config import getPageConfig
 import qshot.entities.shot.form.shotform_scratch as scratch
@@ -89,8 +88,6 @@ class Details(_shotform_base.Details):
 
 		self.gui.f_id.setVisible(False)
 		self.gui.f_id.setMinimumWidth(80)
-
-		self.thumbController = shotform_moviepanel.ThumbnailController(self)
 
 		for k,widget in self.gui.__dict__.items():
 			if getattr(widget, 'whatsThis', None) == 'HIDE':
