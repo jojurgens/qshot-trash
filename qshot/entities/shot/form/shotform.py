@@ -167,13 +167,14 @@ class Details(_shotform_base.Details):
 	def __load(): pass
 
 	def _formGridSelectionChanged(self, data):
+		self.gui.multiSelectWarning.setVisible(len(data['selectedRowsData'])>1)
 		if data[qgconst.SL_ROWDATA]: # da fokk
-			self.load(data[qgconst.SL_ROWDATA][0])
+			self._loadShotPanel(data[qgconst.SL_ROWDATA][0])
 		else:
-			self.load(None)
+			self._loadShotPanel(None)
 
-	def load(self, entity, force=False):
-		self._log.debug('DetailsTab.load')
+	def _loadShotPanel(self, entity, force=False):
+		self._log.debug('DetailsTab._loadShotPanel')
 		# 3i93jd QuickScrub
 		"""Normally, this method is called through
 		       Controller.signal_afterGridSelectionChanged >
@@ -186,7 +187,7 @@ class Details(_shotform_base.Details):
 		"""
 		entity = self.formGrid.selectedData()
 		if not entity:
-			self.clear()
+			self._clearShotPanel()
 			return
 		else:
 			entity = entity[0]
@@ -222,12 +223,14 @@ class Details(_shotform_base.Details):
 		}
 		self.signal_detailsPageLoaded.emit([gridSelectionData]) # 3i93jd crappy fix for quick scrubbing
 
-	set_entity = load
+	def load(self, *args, **kwargs):
+		self._loadShotPanel(*args, **kwargs)
 
-	def clear(self): # from messy home version. test this!
+	def _clearShotPanel(self): # from messy home version. test this!
 		self._log.debug('DetailsTab.clear_form')
 		self.current_entity = None
-		self.form.clear()
+		self.form.clearForm()
+	clear = _clearShotPanel
 
 	def clearGrid(self):
 		self.entity_page.clear()
@@ -235,7 +238,7 @@ class Details(_shotform_base.Details):
 	def reloadPanels(self, reloadGrid=False, caller=''):
 		caller += 'Details.reloadPanels >'
 
-		# Clear current_entity, so that when set_entity() is called, it will
+		# Clear current_entity, so that when load() is called, it will
 		# reload the gui for current entity
 		currentEntity = self.current_entity
 		self.current_entity = None
@@ -276,12 +279,12 @@ class Details(_shotform_base.Details):
 		selected_in_daddy_grid = self.mainPage.selectedEntities(quiet=True)
 		if selected_in_daddy_grid:
 			self.formGrid.select_rows_by_id([x['id'] for x in selected_in_daddy_grid])
-			self.set_entity(selected_in_daddy_grid[0])
+			self._loadShotPanel(selected_in_daddy_grid[0])
 		else:
 			#self.formGrid.viewManager.selectRows([0])
 			self.formGrid._views.selectRows(0, blockSignals=False)
 			try:
-				self.set_entity(self.mainPage.ENTITY_LIST2[0], force=True)
+				self._loadShotPanel(self.mainPage.ENTITY_LIST2[0], force=True)
 			except:
 				pass
 
@@ -479,8 +482,7 @@ class _FormBase(object):
 		               if name.startswith('f_') or name.startswith('rb_'))
 		return widgets
 
-	def loadShotForm(self, sourcedata):
-		self._log.debug('_FormBase.loadShotForm')
+	def _loadShotForm(self, sourcedata): # parent
 		self._log.debug('set values on %i sourcedata'%len(sourcedata))
 
 		self.set_dirty(False, '_load_form')
@@ -630,7 +632,7 @@ class _FormBase(object):
 			prent2('w6', value, widget)
 			qth.setValue(widget, value, True)
 
-	def clear(self, save=False):
+	def clearForm(self, save=False, disableGui=True):
 		self._log.debug('')
 		self.check_for_unsaved_changes()
 		# 'setting_initial_values' cancels set_dirty() while setting values
@@ -795,7 +797,7 @@ class Form(_FormBase):
 			self.gui.f_title.setFocus()
 		if hasattr(self.gui, 'button_loadShotGroup'):
 			self.gui.button_loadShotGroup.hide()
-		self.clear()
+		self.clearForm()
 
 		if _ENABLE_WHEEL_NAV:
 			def override_wheelEvent(event):
@@ -1009,10 +1011,6 @@ class Form(_FormBase):
 		else:
 			self.gui.label_length.hide()
 		self.daddy.setting_initial_values = None
-
-	def clear(self, save=False):
-		super(Form, self).clear(save)
-		self.setEnabled(False)
 
 	def setEnabled(self, state):
 		for k, w in self.gui.__dict__.items():

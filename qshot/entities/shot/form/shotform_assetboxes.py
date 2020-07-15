@@ -141,6 +141,14 @@ class AssetTab(QtGui.QWidget):
 			m.Shot.commit()
 			menu.parent().topLevelWidget().currentPage().pageGrid.reload()
 
+	def clear(self):
+		if not hasattr(self, 'boxes'):
+			# gui not completely built yet
+			return
+		for box in self.boxes.values():
+			box._clearAssetBox()
+	_clearAssetTab = clear
+
 
 class AssetBox(QtGui.QWidget):
 	assetBoxChanged = QtCore.Signal(QtGui.QWidget, unicode, list)
@@ -231,6 +239,10 @@ class AssetBox(QtGui.QWidget):
 		self.setInactive()
 
 	_setupAssetBox = setup
+
+	def clear(self):
+		self.tagEditor.clear(blockSignals=True)
+	_clearAssetBox = clear
 
 	def getWidget(self, prefix):
 		widget = [w for w in self.children() if w.objectName().startswith(prefix)]

@@ -519,6 +519,7 @@ def rename_shots(daddy, daddyWidget=None):
 
 
 def copyPasteAssets(panelManager, controller, what):
+	# Used by old ShitForm only, I think
 	LOG.info('')
 	import qshot.entities.shot.form_old.shitform_assetboxes as assetboxes
 	import qshot.gui.pages.entity_page_gui as entity_page_gui
@@ -683,7 +684,7 @@ def addAssets(page, shot, assets):
 	if detailsGrid:
 		detailsGrid.gridUpdater.injectColumn2017(**updateArgs)
 		details = page.PANELS._detailsTab()
-		details.set_entity(details.current_entity, force=True)
+		details._loadShotPanel(details.current_entity, force=True)
 
 	# Reload LinkedAssetsTab subtab
 	from qshot.gui.pages.tabs import TABNAMES, LazyWidget

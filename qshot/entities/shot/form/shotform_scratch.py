@@ -64,7 +64,7 @@ def _after_grid_selection_changed(self, view, rows):
 		# completely.
 		##self._parentPage.GRID.select_rows_by_id(selection_ids,
 		##                                        emit_selection_changed=True)
-		self.PARENT_DETAILS_PAGE.set_entity(rows[0].sourcedata)
+		self.PARENT_DETAILS_PAGE._loadShotPanel(rows[0].sourcedata)
 		pass
 	else:
 		#elif hasattr(self, 'tab_details') and hasattr(self.tab_details, 'GRID'):
@@ -83,7 +83,7 @@ def _after_grid_selection_changed(self, view, rows):
 		if len(rows)>1:
 			self.tab_details.disable()
 		else:
-			self.tab_details.set_entity(rows[0].sourcedata)
+			self.tab_details._loadShotPanel(rows[0].sourcedata)
 
 		# 3i93jd QuickScrub
 		self._after_grid_selection_changed_DATA(view, rows,
@@ -107,7 +107,7 @@ def save_assets_scratch(self, widget, asset_type, value):
 	                                     asset_type=asset_type)
 	if not saved:
 		#self.reloadPanels(reloadGrid=True)
-		#self.set_entity(self.current_entity, force=True)
+		#self._loadShotForm(self.current_entity, force=True)
 		self.setCursor(Qt.ArrowCursor)
 		#self.gui.f_sm_puppet.takeTag(value)
 		if self.current_entity.get('assets'):
