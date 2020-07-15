@@ -40,6 +40,7 @@ class AssetTab(QtGui.QWidget):
 
 		assets = form.pconfig.get_assets(form.daddy.projectname) # hack
 
+		self.assets_by_code = dict((ass['code'], ass) for ass in assets)
 		assets_by_type = self._assets_by_type = {}
 		for ass in assets:
 			k = ass['type'].lower()
@@ -58,14 +59,16 @@ class AssetTab(QtGui.QWidget):
 		form.gui.clearAssetButton.clicked.connect(self.clearAllAssets)
 
 	def boxChanged(self, box, assetType, *x):
-		assets = self.getAssets()
+		assets = [ass['code'] for ass in self.getAssets()]
 		self.assetBoxChanged.emit(box, assetType, assets)
 
 	def getAssets(self):
 		assets = []
 		for box in self.boxes.values():
 			isinstance(box, AssetBox)
-			assets.extend(box._getBoxAssets())
+			tags = box._getBoxAssets()
+			assetEntries = [self.assets_by_code[ass] for ass in tags]
+			assets.extend(assetEntries)
 		return assets
 
 	def setAssets(self, assets):
@@ -78,16 +81,22 @@ class AssetTab(QtGui.QWidget):
 			isinstance(box, AssetBox)
 			if assets_by_type.get(typ):
 				box.tagEditor.setTags([ass['code'] for ass in assets_by_type[typ]])
+				#box.tagEditor.setTags([ass for ass in assets_by_type[typ]])
 			else:
 				box.tagEditor.clear()
 
 	def copyAllAssets(self):
-		import qshot.entities.shot.page.shot_actions as shat
-		shat.copyPasteAssets(self.DADDY.PANELS, self.DADDY.controller(),
-							 'copy_assets')
+		#import qshot.entities.shot.page.shot_actions as shat
+		#shat.copyPasteAssets(self.DADDY.PANELS, self.DADDY.controller(),
+		#					 'copy_assets')
+		self._copiedAssets = self.getAssets()
 
 	def pasteAllAssets(self):
-		self
+		byType = dict((ass['type'], ass) for ass in self._copiedAssets)
+		for ass in self._copiedAssets:
+			byType[ass['type']].append(ass['code'])
+		for assType, assets in byType.items():
+			box[assType].tagEditor.setTags(assets)
 
 	def clearAllAssets(self):
 		self
