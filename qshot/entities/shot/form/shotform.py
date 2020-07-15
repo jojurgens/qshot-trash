@@ -210,7 +210,7 @@ class Details(_shotform_base.Details):
 		else:
 			self._log.info('No entity to load in Shot Form')
 
-		self.form.loadShotForm([entity])
+		self.form._loadShotForm([entity])
 
 		if _ENABLE_GRIDCOMBO and hasattr(self.gui, 'gridCombo') and not self._standalone:
 			self._log.debug('set gridCombo')
@@ -483,7 +483,15 @@ class _FormBase(object):
 		return widgets
 
 	def _loadShotForm(self, sourcedata): # parent
+		assert isinstance(sourcedata, list)
+		self._log.debug('_FormBase._loadShotForm')
 		self._log.debug('set values on %i sourcedata'%len(sourcedata))
+
+		if len(sourcedata)>1:
+			self._setMultiSelectMode()
+			return
+		else:
+			self._setSingleSelectMode()
 
 		self.set_dirty(False, '_load_form')
 
@@ -515,6 +523,42 @@ class _FormBase(object):
 
 		self.daddy.multi_selected = len(sourcedata)>1 # deprecate
 		self.daddy.initial_values = sourcedata
+		self._loadShotForm2(sourcedata)
+
+	def _loadShotForm2(self, sourcedata): # child
+		#assert isinstance(sourcedata, list)
+		#_FormBase._loadShotForm(self, sourcedata) # super
+		#if len(sourcedata)>1:
+		#	return
+
+		ent = sourcedata[0]
+		if not ent:
+			qshot.RAISE_HELL('Shouldnt have made it here')
+			self._clearEntityData_NOT_USED()
+			return
+		self.setEnabled(True)
+
+		self.gui.f_id.setText(str(ent['id']))
+		self._set_framelength_label(sourcedata)
+
+		if self.shotGroup:
+			self.shotGroup.setText(sourcedata[0])
+		self.daddy.setting_initial_values = None
+		self.daddy.setCursor(Qt.ArrowCursor)
+
+	def _setMultiSelectMode(self):
+		# shot1: billy, bobby
+		# shot2: billy
+		# shot3: billy, benny
+		# muti select: billy, bobby*, benny*
+
+		self.gui.multiSelectWarning.setText('Multiple Shots\nSelected')
+		self.gui.singleShot.setChecked(False)
+		self.clearForm(disableGui=False)
+
+	def _setSingleSelectMode(self):
+		self.gui.multiSelectWarning.setText('')
+		self.gui.singleShot.setChecked(True)
 
 	def set_widget_value(self, name, widget, rows):
 		if name in ('task_shoot_start', 'sm_breakdown_status',
@@ -639,6 +683,7 @@ class _FormBase(object):
 		# Make sure you also set this in clear() methods on child classes
 
 		self.daddy.setting_initial_values = True
+		self.gui.assetTab._clearAssetTab()
 
 		fields = dict((name[2:], widget) for name, widget in self.gui.__dict__.items() \
                   if name.startswith('f_'))
@@ -664,6 +709,9 @@ class _FormBase(object):
 		for name,widget in self.widgets().items():
 			if hasattr(widget, 'setDirty'):
 				widget.setDirty(False)
+
+		if disableGui:
+			self.setEnabled(False)
 
 	def is_dirty(self, widgets=None):
 		self._log.debug('')
@@ -797,6 +845,7 @@ class Form(_FormBase):
 			self.gui.f_title.setFocus()
 		if hasattr(self.gui, 'button_loadShotGroup'):
 			self.gui.button_loadShotGroup.hide()
+		self.gui.multiSelectWarning.setText('')
 		self.clearForm()
 
 		if _ENABLE_WHEEL_NAV:
@@ -984,23 +1033,26 @@ class Form(_FormBase):
 
 	def __load(): pass
 
-	def loadShotForm(self, sourcedata):
-		super(Form, self).loadShotForm(sourcedata)
-
-		ent = sourcedata[0]
-		if not ent:
-			qshot.RAISE_HELL('Shouldnt have made it here')
-			self._clearEntityData_NOT_USED()
-			return
-		self.setEnabled(True)
-
-		self.gui.f_id.setText(str(ent['id']))
-		self._set_framelength_label(sourcedata)
-
-		if self.shotGroup:
-			self.shotGroup.setText(sourcedata[0])
-		self.daddy.setting_initial_values = None
-		self.daddy.setCursor(Qt.ArrowCursor)
+	#def _loadShotForm(self, sourcedata): # child
+	#	assert isinstance(sourcedata, list)
+	#	_FormBase._loadShotForm(self, sourcedata) # super
+	#	if len(sourcedata)>1:
+	#		return
+    #
+	#	ent = sourcedata[0]
+	#	if not ent:
+	#		qshot.RAISE_HELL('Shouldnt have made it here')
+	#		self._clearEntityData_NOT_USED()
+	#		return
+	#	self.setEnabled(True)
+    #
+	#	self.gui.f_id.setText(str(ent['id']))
+	#	self._set_framelength_label(sourcedata)
+    #
+	#	if self.shotGroup:
+	#		self.shotGroup.setText(sourcedata[0])
+	#	self.daddy.setting_initial_values = None
+	#	self.daddy.setCursor(Qt.ArrowCursor)
 
 	def _set_framelength_label(self, sourcedata):
 		if sourcedata[0].get('cut_duration'):# is not None and ent['cut_out'] is not None:
