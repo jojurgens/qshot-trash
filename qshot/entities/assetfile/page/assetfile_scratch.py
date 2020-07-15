@@ -16,9 +16,10 @@ if 1:
 		if not isSubTab:
 			# main Gallery oage. Get filters from sidebar
 			toolbarFilters = self.toolBar.getGalleryToolbarFilters('_loadGalleryPage')
-			conditions = self.sidebar.getSidebarFilters()
+			conditions = self.sidebar.getSidebarFilters() if self.sidebar else {}
 			if not conditions:
 				conditions = {'conditions': {'conditions': [], 'operator': 'all'}}
+
 			conditions['conditions']['conditions'].extend([
 			    ['project_id', 'is', self.project['id']],
 			    ['link_type', 'is', toolbarFilters['link_type']]])

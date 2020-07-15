@@ -19,7 +19,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(1202, 827)
+		Form.resize(1461, 827)
 		Form.setStyleSheet(_fromUtf8(""))
 
 		self.verticalLayout_21 = QtGui.QVBoxLayout(Form)
@@ -75,65 +75,19 @@ class Ui_Form(object):
 		spacerItem = QtGui.QSpacerItem(13, 20, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_2.addItem(spacerItem)
 
-		self.verticalLayout_7 = QtGui.QVBoxLayout()
-		self.verticalLayout_7.setObjectName(_fromUtf8("verticalLayout_7"))
+		spacerItem1 = QtGui.QSpacerItem(84, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_2.addItem(spacerItem1)
 
-		spacerItem1 = QtGui.QSpacerItem(0, 7, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
-		self.verticalLayout_7.addItem(spacerItem1)
+		self.singleShot = QtGui.QCheckBox(self.titleHeader_widget)
+		self.singleShot.setText(_fromUtf8(""))
+		self.singleShot.setChecked(True)
+		self.singleShot.setObjectName(_fromUtf8("singleShot"))
+		self.horizontalLayout_2.addWidget(self.singleShot)
 
-		self.gridCombo = GridSelectCombo(self.titleHeader_widget)
-		self.gridCombo.setMinimumSize(QtCore.QSize(165, 0))
-
-		palette = QtGui.QPalette()
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 10))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Button, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 10))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Base, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 10))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Window, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 10))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Button, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 10))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Base, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 10))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Window, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 10))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Button, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 10))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Base, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 10))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Window, brush)
-		self.gridCombo.setPalette(palette)
-		self.gridCombo.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.gridCombo.setStyleSheet(_fromUtf8("font-size: 8pt"))
-		self.gridCombo.setObjectName(_fromUtf8("gridCombo"))
-		self.verticalLayout_7.addWidget(self.gridCombo)
-		self.horizontalLayout_2.addLayout(self.verticalLayout_7)
-
-		spacerItem2 = QtGui.QSpacerItem(84, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_2.addItem(spacerItem2)
-
-		self.fooBarf = QtGui.QLabel(self.titleHeader_widget)
-		self.fooBarf.setObjectName(_fromUtf8("fooBarf"))
-		self.horizontalLayout_2.addWidget(self.fooBarf)
+		self.multiSelectWarning = QtGui.QLabel(self.titleHeader_widget)
+		self.multiSelectWarning.setStyleSheet(_fromUtf8("color:yellow"))
+		self.multiSelectWarning.setObjectName(_fromUtf8("multiSelectWarning"))
+		self.horizontalLayout_2.addWidget(self.multiSelectWarning)
 
 		self.button_create_take = QtGui.QPushButton(self.titleHeader_widget)
 		self.button_create_take.setMinimumSize(QtCore.QSize(80, 30))
@@ -212,8 +166,8 @@ class Ui_Form(object):
 		self.verticalLayout_19.setSpacing(7)
 		self.verticalLayout_19.setObjectName(_fromUtf8("verticalLayout_19"))
 
-		spacerItem3 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
-		self.verticalLayout_19.addItem(spacerItem3)
+		spacerItem2 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
+		self.verticalLayout_19.addItem(spacerItem2)
 		self.horizontalLayout_22.addWidget(self.frame_aboveScrollBar)
 		self.horizontalLayout_3.addLayout(self.horizontalLayout_22)
 		self.verticalLayout_12.addWidget(self.mainFrame_header)
@@ -224,7 +178,7 @@ class Ui_Form(object):
 		self.scrollArea.setObjectName(_fromUtf8("scrollArea"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 699, 749))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 854, 749))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_4 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -335,8 +289,8 @@ class Ui_Form(object):
 		self.label_2.setObjectName(_fromUtf8("label_2"))
 		self.horizontalLayout_4.addWidget(self.label_2)
 
-		spacerItem4 = QtGui.QSpacerItem(28, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_4.addItem(spacerItem4)
+		spacerItem3 = QtGui.QSpacerItem(28, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_4.addItem(spacerItem3)
 		self.verticalLayout_11.addLayout(self.horizontalLayout_4)
 
 		self.f_sm_anim = CompletionTextEdit(self.box_animation)
@@ -422,8 +376,8 @@ class Ui_Form(object):
 		self.setAssetGroupCombo.setObjectName(_fromUtf8("setAssetGroupCombo"))
 		self.horizontalLayout_12.addWidget(self.setAssetGroupCombo)
 
-		spacerItem5 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_12.addItem(spacerItem5)
+		spacerItem4 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_12.addItem(spacerItem4)
 
 		self.clearAssetButton = QtGui.QPushButton(self.assetToolbarWidget)
 		self.clearAssetButton.setFocusPolicy(QtCore.Qt.NoFocus)
@@ -451,6 +405,16 @@ class Ui_Form(object):
 		self.pasteAssetButton.setIcon(icon3)
 		self.pasteAssetButton.setObjectName(_fromUtf8("pasteAssetButton"))
 		self.horizontalLayout_12.addWidget(self.pasteAssetButton)
+
+		self.optionsButton = QtGui.QPushButton(self.assetToolbarWidget)
+		self.optionsButton.setText(_fromUtf8(""))
+
+		icon4 = QtGui.QIcon()
+		icon4.addPixmap(QtGui.QPixmap(_fromUtf8(":/status_qshot/processing")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.optionsButton.setIcon(icon4)
+		self.optionsButton.setFlat(True)
+		self.optionsButton.setObjectName(_fromUtf8("optionsButton"))
+		self.horizontalLayout_12.addWidget(self.optionsButton)
 		self.horizontalLayout_7_noItsVertical.addWidget(self.assetToolbarWidget)
 
 		self.line_2 = QtGui.QFrame(self.assetTab)
@@ -679,8 +643,8 @@ class Ui_Form(object):
 		self.headerLabel_char.setObjectName(_fromUtf8("headerLabel_char"))
 		self.horizontalLayout_16.addWidget(self.headerLabel_char)
 
-		spacerItem6 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_16.addItem(spacerItem6)
+		spacerItem5 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_16.addItem(spacerItem5)
 
 		self.selectCombo_char = QtGui.QComboBox(self.container_char)
 		self.selectCombo_char.setMinimumSize(QtCore.QSize(60, 0))
@@ -751,8 +715,8 @@ class Ui_Form(object):
 		self.headerLabel_prop.setObjectName(_fromUtf8("headerLabel_prop"))
 		self.horizontalLayout_25.addWidget(self.headerLabel_prop)
 
-		spacerItem7 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_25.addItem(spacerItem7)
+		spacerItem6 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_25.addItem(spacerItem6)
 
 		self.selectCombo_prop = QtGui.QComboBox(self.container_prop)
 		self.selectCombo_prop.setMinimumSize(QtCore.QSize(60, 0))
@@ -898,8 +862,8 @@ class Ui_Form(object):
 		self.headerLabel_setprop.setObjectName(_fromUtf8("headerLabel_setprop"))
 		self.horizontalLayout_9.addWidget(self.headerLabel_setprop)
 
-		spacerItem8 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_9.addItem(spacerItem8)
+		spacerItem7 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_9.addItem(spacerItem7)
 
 		self.selectCombo_setprop = QtGui.QComboBox(self.container_setprop)
 		self.selectCombo_setprop.setEnabled(True)
@@ -970,8 +934,8 @@ class Ui_Form(object):
 		self.headerLabel_setext.setObjectName(_fromUtf8("headerLabel_setext"))
 		self.horizontalLayout_10.addWidget(self.headerLabel_setext)
 
-		spacerItem9 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_10.addItem(spacerItem9)
+		spacerItem8 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_10.addItem(spacerItem8)
 
 		self.selectCombo_setext = QtGui.QComboBox(self.container_setext)
 		self.selectCombo_setext.setMinimumSize(QtCore.QSize(60, 0))
@@ -1044,8 +1008,8 @@ class Ui_Form(object):
 		self.headerLabel_vfx.setObjectName(_fromUtf8("headerLabel_vfx"))
 		self.horizontalLayout_14.addWidget(self.headerLabel_vfx)
 
-		spacerItem10 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_14.addItem(spacerItem10)
+		spacerItem9 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_14.addItem(spacerItem9)
 
 		self.selectCombo_vfx = QtGui.QComboBox(self.container_vfx)
 		self.selectCombo_vfx.setMinimumSize(QtCore.QSize(60, 0))
@@ -1114,8 +1078,8 @@ class Ui_Form(object):
 		self.headerLabel_vehicle.setObjectName(_fromUtf8("headerLabel_vehicle"))
 		self.horizontalLayout_17.addWidget(self.headerLabel_vehicle)
 
-		spacerItem11 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_17.addItem(spacerItem11)
+		spacerItem10 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_17.addItem(spacerItem10)
 
 		self.selectCombo_vehicle = QtGui.QComboBox(self.container_vehicle)
 		self.selectCombo_vehicle.setMinimumSize(QtCore.QSize(60, 0))
@@ -1163,9 +1127,9 @@ class Ui_Form(object):
 		self.horizontalLayout_7.addWidget(self.assetSplitter3)
 		self.horizontalLayout_7_noItsVertical.addWidget(self.assetSplitters)
 
-		icon4 = QtGui.QIcon()
-		icon4.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/shotgun/entities/icon_Asset.png")), QtGui.QIcon.Normal, QtGui.QIcon.On)
-		self.tabWidget.addTab(self.assetTab, icon4, _fromUtf8(""))
+		icon5 = QtGui.QIcon()
+		icon5.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/shotgun/entities/icon_Asset.png")), QtGui.QIcon.Normal, QtGui.QIcon.On)
+		self.tabWidget.addTab(self.assetTab, icon5, _fromUtf8(""))
 
 		self.Shoot = QtGui.QWidget()
 		self.Shoot.setObjectName(_fromUtf8("Shoot"))
@@ -1202,16 +1166,16 @@ class Ui_Form(object):
 		self.label_3.setObjectName(_fromUtf8("label_3"))
 		self.horizontalLayout_18.addWidget(self.label_3)
 
-		spacerItem12 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_18.addItem(spacerItem12)
+		spacerItem11 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_18.addItem(spacerItem11)
 
 		self.button_loadShotGroup = QtGui.QPushButton(self.box_camera)
 		self.button_loadShotGroup.setMaximumSize(QtCore.QSize(20, 16777215))
 		self.button_loadShotGroup.setFocusPolicy(QtCore.Qt.NoFocus)
 
-		icon5 = QtGui.QIcon()
-		icon5.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/arrow/thin_right_8.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.button_loadShotGroup.setIcon(icon5)
+		icon6 = QtGui.QIcon()
+		icon6.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/arrow/thin_right_8.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.button_loadShotGroup.setIcon(icon6)
 		self.button_loadShotGroup.setFlat(True)
 		self.button_loadShotGroup.setObjectName(_fromUtf8("button_loadShotGroup"))
 		self.horizontalLayout_18.addWidget(self.button_loadShotGroup)
@@ -1263,9 +1227,9 @@ class Ui_Form(object):
 		self.button_showShotGroup.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_showShotGroup.setText(_fromUtf8(""))
 
-		icon6 = QtGui.QIcon()
-		icon6.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/icons/actions/edit_document.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.button_showShotGroup.setIcon(icon6)
+		icon7 = QtGui.QIcon()
+		icon7.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/icons/actions/edit_document.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.button_showShotGroup.setIcon(icon7)
 		self.button_showShotGroup.setFlat(True)
 		self.button_showShotGroup.setObjectName(_fromUtf8("button_showShotGroup"))
 		self.horizontalLayout_20.addWidget(self.button_showShotGroup)
@@ -1394,12 +1358,12 @@ class Ui_Form(object):
 		self.verticalLayout_27.addWidget(self.box_camera)
 		self.horizontalLayout_28.addLayout(self.verticalLayout_27)
 
-		spacerItem13 = QtGui.QSpacerItem(298, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_28.addItem(spacerItem13)
+		spacerItem12 = QtGui.QSpacerItem(298, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_28.addItem(spacerItem12)
 
-		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/icons/film/camera_negative.png")), QtGui.QIcon.Normal, QtGui.QIcon.On)
-		self.tabWidget.addTab(self.Shoot, icon7, _fromUtf8(""))
+		icon8 = QtGui.QIcon()
+		icon8.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/icons/film/camera_negative.png")), QtGui.QIcon.Normal, QtGui.QIcon.On)
+		self.tabWidget.addTab(self.Shoot, icon8, _fromUtf8(""))
 
 		self.Post = QtGui.QWidget()
 		self.Post.setObjectName(_fromUtf8("Post"))
@@ -1435,8 +1399,8 @@ class Ui_Form(object):
 		self.label_14.setObjectName(_fromUtf8("label_14"))
 		self.horizontalLayout_24.addWidget(self.label_14)
 
-		spacerItem14 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_24.addItem(spacerItem14)
+		spacerItem13 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_24.addItem(spacerItem13)
 		self.verticalLayout_24.addLayout(self.horizontalLayout_24)
 
 		self.horizontalLayout_27 = QtGui.QHBoxLayout()
@@ -1485,8 +1449,8 @@ class Ui_Form(object):
 		self.f_vfx_prep.setObjectName(_fromUtf8("f_vfx_prep"))
 		self.verticalLayout_26.addWidget(self.f_vfx_prep)
 
-		spacerItem15 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_26.addItem(spacerItem15)
+		spacerItem14 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_26.addItem(spacerItem14)
 		self.horizontalLayout_27.addLayout(self.verticalLayout_26)
 
 		self.verticalLayout_28 = QtGui.QVBoxLayout()
@@ -1510,8 +1474,8 @@ class Ui_Form(object):
 		self.f_vfx_cg.setObjectName(_fromUtf8("f_vfx_cg"))
 		self.verticalLayout_28.addWidget(self.f_vfx_cg)
 
-		spacerItem16 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_28.addItem(spacerItem16)
+		spacerItem15 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_28.addItem(spacerItem15)
 		self.horizontalLayout_27.addLayout(self.verticalLayout_28)
 
 		self.verticalLayout_29 = QtGui.QVBoxLayout()
@@ -1535,12 +1499,12 @@ class Ui_Form(object):
 		self.f_vfx_mattepainting.setObjectName(_fromUtf8("f_vfx_mattepainting"))
 		self.verticalLayout_29.addWidget(self.f_vfx_mattepainting)
 
-		spacerItem17 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_29.addItem(spacerItem17)
+		spacerItem16 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_29.addItem(spacerItem16)
 		self.horizontalLayout_27.addLayout(self.verticalLayout_29)
 
-		spacerItem18 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_27.addItem(spacerItem18)
+		spacerItem17 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_27.addItem(spacerItem17)
 		self.verticalLayout_24.addLayout(self.horizontalLayout_27)
 
 		self.f_sm_mattepaint = ComboBox(self.box_post)
@@ -1572,16 +1536,16 @@ class Ui_Form(object):
 		self.verticalLayout_24.addWidget(self.f_sm_vfx)
 		self.verticalLayout_30.addWidget(self.box_post)
 
-		spacerItem19 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_30.addItem(spacerItem19)
+		spacerItem18 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_30.addItem(spacerItem18)
 		self.horizontalLayout_15.addLayout(self.verticalLayout_30)
 
-		spacerItem20 = QtGui.QSpacerItem(252, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_15.addItem(spacerItem20)
+		spacerItem19 = QtGui.QSpacerItem(252, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_15.addItem(spacerItem19)
 
-		icon8 = QtGui.QIcon()
-		icon8.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/icons/tasks/comp_12.png")), QtGui.QIcon.Normal, QtGui.QIcon.On)
-		self.tabWidget.addTab(self.Post, icon8, _fromUtf8(""))
+		icon9 = QtGui.QIcon()
+		icon9.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/icons/tasks/comp_12.png")), QtGui.QIcon.Normal, QtGui.QIcon.On)
+		self.tabWidget.addTab(self.Post, icon9, _fromUtf8(""))
 		self.verticalLayout_4.addWidget(self.splitter_4)
 		self.scrollArea.setWidget(self.scrollAreaWidgetContents)
 		self.verticalLayout_12.addWidget(self.scrollArea)
@@ -1595,7 +1559,7 @@ class Ui_Form(object):
 		self.shotList_scrollArea.setObjectName(_fromUtf8("shotList_scrollArea"))
 
 		self.shotList_scrollArea_2 = QtGui.QWidget()
-		self.shotList_scrollArea_2.setGeometry(QtCore.QRect(0, 0, 647, 807))
+		self.shotList_scrollArea_2.setGeometry(QtCore.QRect(0, 0, 578, 807))
 		self.shotList_scrollArea_2.setObjectName(_fromUtf8("shotList_scrollArea_2"))
 
 		self.horizontalLayout_8 = QtGui.QHBoxLayout(self.shotList_scrollArea_2)
@@ -1626,8 +1590,8 @@ class Ui_Form(object):
 		self.horizontalLayout_23.setObjectName(_fromUtf8("horizontalLayout_23"))
 		self.horizontalLayout.addLayout(self.horizontalLayout_23)
 
-		spacerItem21 = QtGui.QSpacerItem(469, 19, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout.addItem(spacerItem21)
+		spacerItem20 = QtGui.QSpacerItem(469, 19, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout.addItem(spacerItem20)
 
 		self.fontSizeButton = QtGui.QPushButton(self.shotList_header)
 		self.fontSizeButton.setMinimumSize(QtCore.QSize(16, 0))
@@ -1638,9 +1602,9 @@ class Ui_Form(object):
 "}"))
 		self.fontSizeButton.setText(_fromUtf8(""))
 
-		icon9 = QtGui.QIcon()
-		icon9.addPixmap(QtGui.QPixmap(_fromUtf8(":/icons/view/fontsize.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.fontSizeButton.setIcon(icon9)
+		icon10 = QtGui.QIcon()
+		icon10.addPixmap(QtGui.QPixmap(_fromUtf8(":/icons/view/fontsize.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.fontSizeButton.setIcon(icon10)
 		self.fontSizeButton.setCheckable(False)
 		self.fontSizeButton.setFlat(True)
 		self.fontSizeButton.setObjectName(_fromUtf8("fontSizeButton"))
@@ -1652,10 +1616,10 @@ class Ui_Form(object):
 		self.helpButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.helpButton.setText(_fromUtf8(""))
 
-		icon10 = QtGui.QIcon()
-		icon10.addPixmap(QtGui.QPixmap(_fromUtf8(":/icons/help.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		icon10.addPixmap(QtGui.QPixmap(_fromUtf8(PACKAGE_ROOT+"/iconsicons/kukmerke.png")), QtGui.QIcon.Normal, QtGui.QIcon.On)
-		self.helpButton.setIcon(icon10)
+		icon11 = QtGui.QIcon()
+		icon11.addPixmap(QtGui.QPixmap(_fromUtf8(":/icons/help.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon11.addPixmap(QtGui.QPixmap(_fromUtf8(PACKAGE_ROOT+"/iconsicons/kukmerke.png")), QtGui.QIcon.Normal, QtGui.QIcon.On)
+		self.helpButton.setIcon(icon11)
 		self.helpButton.setCheckable(True)
 		self.helpButton.setFlat(True)
 		self.helpButton.setObjectName(_fromUtf8("helpButton"))
@@ -1744,7 +1708,7 @@ class Ui_Form(object):
 		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
 
 		self.f_title = LineEdit(self.titleWidget)
-		self.f_title.setMinimumSize(QtCore.QSize(345, 0))
+		self.f_title.setMinimumSize(QtCore.QSize(0, 0))
 
 		palette = QtGui.QPalette()
 
@@ -1936,8 +1900,61 @@ class Ui_Form(object):
 		self.f_title.setObjectName(_fromUtf8("f_title"))
 		self.horizontalLayout_5.addWidget(self.f_title)
 
-		spacerItem22 = QtGui.QSpacerItem(209, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_5.addItem(spacerItem22)
+		spacerItem21 = QtGui.QSpacerItem(209, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_5.addItem(spacerItem21)
+
+		self.verticalLayout_7 = QtGui.QVBoxLayout()
+		self.verticalLayout_7.setObjectName(_fromUtf8("verticalLayout_7"))
+
+		spacerItem22 = QtGui.QSpacerItem(0, 7, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
+		self.verticalLayout_7.addItem(spacerItem22)
+
+		self.gridCombo = GridSelectCombo(self.titleWidget)
+		self.gridCombo.setMinimumSize(QtCore.QSize(165, 0))
+
+		palette = QtGui.QPalette()
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 10))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Button, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 10))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Base, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 10))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Window, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 10))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Button, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 10))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Base, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 10))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Window, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 10))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Button, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 10))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Base, brush)
+
+		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 10))
+		brush.setStyle(QtCore.Qt.SolidPattern)
+		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Window, brush)
+		self.gridCombo.setPalette(palette)
+		self.gridCombo.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.gridCombo.setStyleSheet(_fromUtf8("font-size: 8pt"))
+		self.gridCombo.setObjectName(_fromUtf8("gridCombo"))
+		self.verticalLayout_7.addWidget(self.gridCombo)
+		self.horizontalLayout_5.addLayout(self.verticalLayout_7)
 
 		self.label_length = QtGui.QLabel(self.titleWidget)
 		self.label_length.setStyleSheet(_fromUtf8("font-size:11pt; color:rgb(230,230,230)"))
@@ -1945,93 +1962,6 @@ class Ui_Form(object):
 		self.label_length.setObjectName(_fromUtf8("label_length"))
 		self.horizontalLayout_5.addWidget(self.label_length)
 		self.horizontalLayout_11.addWidget(self.titleWidget)
-
-		self.breakdown_same = QtGui.QPushButton(self.stupidStuff)
-		self.breakdown_same.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.breakdown_same.setStyleSheet(_fromUtf8("QPushButton {\n"
-"	padding: 7px;\n"
-"	font-weight: bold;\n"
-"    background: rgb(100,100,100);\n"
-"    color: #FFF;\n"
-"    border: solid 1px #20538D;\n"
-"    border-radius: 4px;\n"
-" }\n"
-"QPushButton::hover {\n"
-"    background: orange;\n"
-"	color: black;\n"
-" }\n"
-"QPushButton::checked {\n"
-"    background: green;\n"
-"	color: white;\n"
-" }"))
-		self.breakdown_same.setCheckable(True)
-		self.breakdown_same.setObjectName(_fromUtf8("breakdown_same"))
-		self.horizontalLayout_11.addWidget(self.breakdown_same)
-
-		self.breakdown_reject = QtGui.QPushButton(self.stupidStuff)
-		self.breakdown_reject.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.breakdown_reject.setStyleSheet(_fromUtf8("QPushButton {\n"
-"	padding: 7px;\n"
-"	font-weight: bold;\n"
-"    background: rgb(100,100,100);\n"
-"    color: #FFF;\n"
-"    border: solid 1px #20538D;\n"
-"    border-radius: 4px;\n"
-" }\n"
-"QPushButton::hover {\n"
-"    background: orange;\n"
-"	color: black;\n"
-" }\n"
-"QPushButton::checked {\n"
-"    background: red;\n"
-"	color: white;\n"
-" }"))
-		self.breakdown_reject.setCheckable(True)
-		self.breakdown_reject.setObjectName(_fromUtf8("breakdown_reject"))
-		self.horizontalLayout_11.addWidget(self.breakdown_reject)
-
-		self.breakdown_missing = QtGui.QPushButton(self.stupidStuff)
-		self.breakdown_missing.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.breakdown_missing.setStyleSheet(_fromUtf8("QPushButton {\n"
-"	padding: 7px;\n"
-"	font-weight: bold;\n"
-"    background: rgb(100,100,100);\n"
-"    color: #FFF;\n"
-"    border: solid 1px #20538D;\n"
-"    border-radius: 4px;\n"
-" }\n"
-"QPushButton::hover {\n"
-"    background:rgb(140,140,140);\n"
-"	color: black;\n"
-" }\n"
-"QPushButton::checked {\n"
-"    background: orange;\n"
-"	color: white;\n"
-" }"))
-		self.breakdown_missing.setCheckable(True)
-		self.breakdown_missing.setObjectName(_fromUtf8("breakdown_missing"))
-		self.horizontalLayout_11.addWidget(self.breakdown_missing)
-
-		self.breakdown_clear = QtGui.QPushButton(self.stupidStuff)
-		self.breakdown_clear.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.breakdown_clear.setStyleSheet(_fromUtf8("QPushButton {\n"
-"	padding: 7px;\n"
-"	font-weight: bold;\n"
-"    background: #4479BA;\n"
-"    color: #FFF;\n"
-"    border: solid 1px #20538D;\n"
-"    border-radius: 4px;\n"
-" }\n"
-"QPushButton::hover {\n"
-"    background: orange;\n"
-"	color: black;\n"
-" }\n"
-"QPushButton::pressed {\n"
-"    background: yellow;\n"
-"	color: black;\n"
-" }"))
-		self.breakdown_clear.setObjectName(_fromUtf8("breakdown_clear"))
-		self.horizontalLayout_11.addWidget(self.breakdown_clear)
 
 		spacerItem23 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_11.addItem(spacerItem23)
@@ -2050,13 +1980,20 @@ class Ui_Form(object):
 		self.selectCombo_setprop.setCurrentIndex(0)
 		self.f_sm_custom_light.setCurrentIndex(-1)
 		self.f_time_of_day.setCurrentIndex(0)
+		QtCore.QObject.connect(self.singleShot, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.box_notes.setEnabled)
+		QtCore.QObject.connect(self.singleShot, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.box_animation.setEnabled)
+		QtCore.QObject.connect(self.singleShot, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.box_layers.setEnabled)
+		QtCore.QObject.connect(self.singleShot, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.box_camera.setEnabled)
+		QtCore.QObject.connect(self.singleShot, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.button_create_take.setEnabled)
+		QtCore.QObject.connect(self.singleShot, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.box_post.setEnabled)
+		QtCore.QObject.connect(self.singleShot, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.assetSplitters.setDisabled)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
 		self.f_code.setText(_translate("Form", "q001.0_s001.0", None))
-		self.gridCombo.setStatusTip(_translate("Form", "Select shot to display, out of the list of shots that match the current filters.", None))
-		self.fooBarf.setText(_translate("Form", "v1", None))
+		self.multiSelectWarning.setText(_translate("Form", "Multiple Shots\n"
+"Selected", None))
 		self.button_create_take.setText(_translate("Form", " QTake", None))
 		self.button_edit.setText(_translate("Form", "Edit", None))
 		self.label_8.setText(_translate("Form", "Notes/Tags", None))
@@ -2197,10 +2134,7 @@ class Ui_Form(object):
 		self.placeholder_shot_tab.setText(_translate("Form", "PLACEHOLDER SHOT TAB", None))
 		self.f_title.setStatusTip(_translate("Form", "Alt+I", None))
 		self.f_title.setWhatsThis(_translate("Form", "Ql", None))
-		self.breakdown_same.setText(_translate("Form", "  Same  ", None))
-		self.breakdown_reject.setText(_translate("Form", "  Reject  ", None))
-		self.breakdown_missing.setText(_translate("Form", "  Missing  ", None))
-		self.breakdown_clear.setText(_translate("Form", "  Clear  ", None))
+		self.gridCombo.setStatusTip(_translate("Form", "Select shot to display, out of the list of shots that match the current filters.", None))
 		self.actionSetFocus_anim.setText(_translate("Form", "setFocus_anim", None))
 		self.actionSetFocus_anim.setShortcut(_translate("Form", "Alt+A", None))
 

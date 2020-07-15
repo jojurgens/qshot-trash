@@ -521,7 +521,7 @@ def rename_shots(daddy, daddyWidget=None):
 def copyPasteAssets(panelManager, controller, what):
 	# Used by old ShitForm only, I think
 	LOG.info('')
-	import qshot.entities.shot.form_old.shitform_assetboxes as assetboxes
+	import qshot.entities.shot.form.shotform_assetboxes as assetboxes
 	import qshot.gui.pages.entity_page_gui as entity_page_gui
 	isinstance(panelManager, entity_page_gui.PanelManager)
 

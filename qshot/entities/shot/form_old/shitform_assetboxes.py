@@ -7,7 +7,6 @@ from qshot import api
 from qshot.qt import Qt, QtGui as qg, QtCore as qc
 from qshot.qt import Qt, QtGui, QtCore
 import qshot.sql.model as m
-import qshot.qt.projexui.xmultitagedit as xmultitagedit
 from qshot.config._stupid_gui_config import COLORS
 import qshot.qt.qthelpers as qth
 import qshot.gui.pages.entity_page
@@ -17,7 +16,7 @@ LOG = loggers.getLogger(loggers.getLogName(__file__))
 
 def loadAssetBoxes(self, assets):
 	LOG.debug(','.join([x['code'] for x in assets]))
-	from shotform import NEW_SABEL_UI, _ASSET_TYPES
+	from shitform import NEW_SABEL_UI, _ASSET_TYPES
 	app = getattr(self, 'app18', getattr(self, 'APP', None))
 
 	if app.page().project['code'] in NEW_SABEL_UI:
@@ -326,3 +325,4 @@ def afterDelegateSetValue(view, tags):
 	if len(currentTags) != currentTagsLen:
 		# this won't remove tags
 		view.topLevelWidget().currentPage().sidebar.boxes['tags'].load(currentTags)
+

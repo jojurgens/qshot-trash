@@ -16,11 +16,11 @@ import qshot.entities.shot.form.shotform_widgets as details_widgets
 import qshot.gui.misc
 import qshot.gui.widgets.tagEditor as tagEditor
 import qshot.gui.misc
-import qshot.entities.shot.form.shotform_assetboxes as shotform_assetboxes
 from qshot.entities.shot.form.config import getPageConfig
 import qshot.entities.shot.form.shotform_scratch as scratch
 import qshot.gui.misc
 import qshot.config._stupid_gui_config
+import shotform_assetboxes
 import _shotform_base
 
 import qshot.loggers2 as loggers
@@ -78,7 +78,8 @@ class Details(_shotform_base.Details):
 		self.gui = shot_form_ui.Ui_Form()
 		self.gui.setupUi(self)
 
-		for name in ('stupidStuff', 'titleWidget', 'shotList_header', 'gridCombo'):
+		for name in ('stupidStuff', 'titleWidget', 'shotList_header', 'gridCombo',
+					 'singleShot', 'multiSelectWarning'):
 			getattr(self.gui, name).hide()
 
 		# set objectName AFTER loading ui, so we override default from ui file
@@ -582,9 +583,9 @@ class _FormBase(object):
 		if isinstance(widget, QtGui.QRadioButton):
 			return
 		try:
-			self._log.debug('set_widget_value %s %s' % (widget.objectName(), value))
+			self._log.nag('set_widget_value %s %s' % (widget.objectName(), value))
 		except UnicodeDecodeError:
-			self._log.debug('set_widget_value %s %s' % (widget.objectName(), 'UNICODE'))
+			self._log.nag('set_widget_value %s %s' % (widget.objectName(), 'UNICODE'))
 
 		if details_widgets.SET_STYLESHEET:
 			widget.setStyleSheet('')
@@ -820,25 +821,14 @@ class _FormBase(object):
 			return p.sub(' ', help).replace('  ',' ')
 		return help
 
-
-
 class Form(_FormBase):
 	__debug = loggers.getLogger(_LOGNAME+'.Form').debug
 
 	def _setupUi(self):
-		# Do this in ui to toggle sides:
-		#
-		## self.verticalLayout_24.addWidget(self.left_scrollArea)
-		## +self.horizontalLayout_8.addWidget(self.mainFrame_left)
-		## self.mainFrame_right = QtGui.QWidget(self.scrollAreaWidgetContents_3)
-
-		## # jj
-		## self.horizontalLayout_8.addWidget(self.mainFrame_right)
-		## self.horizontalLayout_8.addWidget(self.mainFrame_left)
-
 		for thing in ('clear','same','reject','missing'):
 			widget = getattr(self.gui, 'breakdown_'+thing, None)
 			if widget:
+				qshot.RAISE_HELL('old widget')
 				widget.setVisible(False)
 
 		if hasattr(self.gui, 'f_title'):
@@ -869,7 +859,9 @@ class Form(_FormBase):
 			self.shotMenu = details_widgets.EditMenu(self.daddy)
 			self.gui.button_shot.setMenu(self.editMenu)
 
-		self.gui.f_code.DADDY_PANEL = self.daddy
+		if hasattr(self.gui, 'optionsButton'):
+			menu = DebugMenu(self.gui.optionsButton, self)
+			self.gui.optionsButton.setMenu(menu)
 
 	def _setupCombos(self):
 		def fillCombo(name, data):
@@ -1071,6 +1063,14 @@ class Form(_FormBase):
 
 	def _debug_info(self):
 		return self.daddy._debug_info()
+
+
+
+class DebugMenu(QtGui.QMenu):
+	def __init__(self, parent, form):
+		QtGui.QMenu.__init__(self, parent)
+		isinstance(form, Form)
+		qth.makeAction(self, 'Clear Form', lambda: form.clearForm(disableGui=False))
 
 def showUsd(parent, insertPosition, parentLayout, button):
 	import qshot.gui.usdview
