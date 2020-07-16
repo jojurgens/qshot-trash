@@ -276,7 +276,7 @@ class Details(_shotform_base.Details):
 		                                                    'task:comp', 'task:light', 'frames',
 		                                                    'version_latest','version_latest']},
 		            },
-		        objectName2018 = self.config_page['projectname']+'/ShotForm-ShotSubPage-o23b'
+		        objectName2018 = self.config_page['projectname']+'/ShitForm-ShotSubPage-o23b'
 	            )
 
 		self.entity_page = page.Page(self, self.app18, **args)
