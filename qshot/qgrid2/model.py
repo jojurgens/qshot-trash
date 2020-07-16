@@ -392,8 +392,15 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 
 	##@_timing.model_timing
 	def index(self, row, colNum, parent=QtCore.QModelIndex(), caller=''):
-		if parent.isValid() and parent.column() != 0 and qgrid_config.PRINT_MODEL_ERRORS:
-			print("Exception('index called with invalid parent.column()==1')") #return QtCore.QModelIndex()
+		if parent.isValid():
+			if parent.column() != 0 and qgrid_config.PRINT_MODEL_ERRORS:
+				if parent.internalPointer().isGroupingRow:
+					if qgrid_config.PRINT_MODEL_ERRORS > 1:
+						# Really not sure about this
+						print("ModelFuckFail: groupRow child index called with invalid parent column (%i)" % colNum) #return QtCore.QModelIndex()
+				else:
+					parent.column()
+					print("ModelFuckFail: index called with invalid parent column (%i)" % colNum) #return QtCore.QModelIndex()
 
 		if row < 0 or colNum < 0:
 			# Return empty index when called with negative row and column numbers.
@@ -418,10 +425,15 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 		# The following duplicates the functionaliy of TreeItem.child
 		# This is to avoid thousands of calls to parentItem.child(row)
 		if parentItem.childItems:
-			if row >= len(parentItem.childItems):  # ModelTest
+			parentChildCount = len(parentItem.childItems)
+			if row >= parentChildCount:  # ModelTest
 				if not qgrid_config.MODELTEST and qgrid_config.PRINT_MODEL_ERRORS:
-					print('Called Model.index() with too high row number (%i/%i) - caller: %s' \
-				          % (row, len(parentItem.childItems), caller))
+					if parentItem.isGroupingRow:
+						print('ModelFuckFail - groupRow child: Called Model.index() with too high row number (%i/%i) - caller: %s' \
+							  % (row, parentChildCount, caller))
+					else:
+						print('ModelFuckFail - Called Model.index() with too high row number (%i/%i) - caller: %s' \
+							  % (row, parentChildCount, caller))
 				return QtCore.QModelIndex() # this shouldnt happen, but avoid IndexError - breakpoint
 
 			childItem = parentItem.childItems[row]
