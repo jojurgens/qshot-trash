@@ -381,11 +381,11 @@ class Details(_shotform_base.Details):
 
 		# Clear current_entity, so that when set_entity() is called, it will
 		# reload the gui for current entity
-		currentEntity = self.current_entity
 		self.current_entity = None
 
-		if reloadGrid and currentEntity:
-			self.grid.LOADER.reload17(select_rows=[currentEntity['id']])
+		currentSelection = [x['id'] for x in self.formGrid.selectedData()]
+		if reloadGrid and currentSelection:
+			self.formGrid.LOADER.reload17(select_rows=currentSelection)
 		elif reloadGrid:
 			self.formGrid.LOADER.reload17(caller=caller)
 
