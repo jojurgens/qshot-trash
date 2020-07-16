@@ -666,6 +666,10 @@ class GridLoader(object):
 		else:
 			grid._selected_rows = []
 
+		# Simplified 2020
+		grid._selectedRowIds = [x['id'] for x in grid.selectedData()]
+		if sorted(grid._selected_rows) != sorted(grid._selectedRowIds):
+			qshot.RAISE_HELL('preserve row selection mismatch')
 		if clear:
 			# Clear grids. If loading incrementally in the future, this may not
 			# be desired
@@ -759,9 +763,10 @@ class GridLoader(object):
 		# ======================================================================
 
 		if selectRows or (grid._selected_rows and not inject):
-			selectRows = selectRows or grid._selected_rows
-			grid.select_rows_by_id(selectRows, emit_selection_changed,
-			                       highlight, highlightColor)
+			selectRows = selectRows or grid._selectedRowIds
+			grid.select_rows_by_id
+			grid.viewManager.selectRowsById(selectRows, emit_selection_changed,
+											highlight, highlightColor)
 			grid._selected_rows = None
 			message = _printtime_2415(self, tm)
 

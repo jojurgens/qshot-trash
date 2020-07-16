@@ -220,17 +220,28 @@ class ViewManager(object):
 		self.currentView.selectRows(*args, **kwargs)
 
 	def selectRowsById(self, ids, emit_selection_changed=False, *barf,  **swallow):
+		# TODO 2020: Clean this, make a generic function to get indexes in groups; make recursive
+		model = self.currentView.model()
 		indexes = []
 		if not all([isinstance(x, QtCore.QModelIndex) for x in ids]):
-			for index in _qgrid_methods.getViewIndexes(self.currentView, caller='ViewManager.selectRowsById'):
+			allIndexes = _qgrid_methods.getViewIndexes(self.currentView, caller='ViewManager.selectRowsById')
+			for index in allIndexes:
 				item = index.internalPointer()
-				if not item.isGroupingRow and item.sourceData['id'] in ids:
+				if item.isGroupingRow:
+					for i in range(model.rowCount(index)):
+						childIndex = index.child(i, 0)
+						childItem = childIndex.internalPointer()
+						if childItem.isGroupingRow:
+							raise NotImplemented('Multi grouping')
+						elif childItem.sourceData['id'] in ids:
+							indexes.append(childIndex)
+				elif item.sourceData['id'] in ids:
 					indexes.append(index)
 		else:
 			indexes = ids
 		_qgrid_methods.selectIndexes(self.currentView, indexes,
 		                             blockSignals=not emit_selection_changed)
-		#highlight, highlightColor)
+
 
 	def selectRowsByKey(self, key, values, blockSignals=False):
 		_qgrid_methods.selectRows(self, key, values, blockSignals)
