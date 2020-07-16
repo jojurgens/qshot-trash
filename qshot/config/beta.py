@@ -10,12 +10,6 @@ copy_paste_hotkeys = False
 omnibar_shotsearch = False
 ##text_search_delay = None
 
-
-grid_save_refactor = True
-"""There have been multiple different implementations of how to save the grid
-- in both Qshot 2 and 3. We're collecting all the different functionality in
-one script, to try to make sense of them and reduce everything down to  ONE method."""
-
 show_eventlog = _qshot.DEV
 task_datefilters = False
 
