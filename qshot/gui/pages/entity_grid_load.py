@@ -764,9 +764,7 @@ class GridLoader(object):
 
 		if selectRows or (grid._selected_rows and not inject):
 			selectRows = selectRows or grid._selectedRowIds
-			grid.select_rows_by_id
-			grid.viewManager.selectRowsById(selectRows, emit_selection_changed,
-											highlight, highlightColor)
+			grid._slectRowsById(selectRows, emit_selection_changed, highlight, highlightColor)
 			grid._selected_rows = None
 			message = _printtime_2415(self, tm)
 

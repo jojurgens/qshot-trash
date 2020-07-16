@@ -219,8 +219,16 @@ class ViewManager(object):
 		"""Select rows by index or row number"""
 		self.currentView.selectRows(*args, **kwargs)
 
-	def selectRowsById(self, ids, emit_selection_changed=False, *barf,  **swallow):
+	def selectRowsById(self, ids, emitSelectionChanged=False,
+					   highlight = None, # not implemented
+					   highlightColor = None, # not implemented
+					   *barf,  **swallow):
 		# TODO 2020: Clean this, make a generic function to get indexes in groups; make recursive
+		if barf:
+			qshot.RAISE_HELL('wrong arguments to selectRowsById')
+		if swallow:
+			qshot.RAISE_HELL('wrong arguments to selectRowsById')
+			emitSelectionChanged = swallow['emit_selection_changed']
 		model = self.currentView.model()
 		indexes = []
 		if not all([isinstance(x, QtCore.QModelIndex) for x in ids]):
@@ -240,7 +248,7 @@ class ViewManager(object):
 		else:
 			indexes = ids
 		_qgrid_methods.selectIndexes(self.currentView, indexes,
-		                             blockSignals=not emit_selection_changed)
+		                             blockSignals=not emitSelectionChanged)
 
 
 	def selectRowsByKey(self, key, values, blockSignals=False):

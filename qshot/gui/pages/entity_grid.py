@@ -89,8 +89,6 @@ class PageGrid(qgrid_controller.Controller):
 		                                     addCustomColumns = addCustomColumns,
 		                                     **self.gridConfig)
 		self.signal_modelDataEdited.connect(lambda x: self._onDataChanged(**x))
-		self._views = self.viewManager
-		self.select_rows_by_id = self.viewManager.selectRowsById # deprecate, rename, or move to Controller!
 
 	def __repr__(self):
 		rpr = super(PageGrid, self).__repr__()

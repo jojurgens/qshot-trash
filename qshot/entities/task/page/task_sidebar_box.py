@@ -207,7 +207,7 @@ class TaskFilterBox(QtGui.QFrame):
 
 	def _loadGrid(self, restoreSelection=True):
 		self._log.debug('[%s] TaskFilterBox._loadGrid' % self.what)
-		self.grid.vm.blockSignals(True)
+		self.grid.viewManager.blockSignals(True)
 		self.grid.VIEW.setDisabled(False)
 
 		self.grid.load(self.taskBoxData)
@@ -217,9 +217,9 @@ class TaskFilterBox(QtGui.QFrame):
 		# where user has already selected something.
 		if restoreSelection and self.previous_selection_by_id:
 			ids = self.previous_selection_by_id.keys()
-			self.boxGridController.viewManager.selectRowsById(ids, False)
+			self.boxGridController._slectRowsById(ids, emitSelectionChanged=False)
 
-		self.grid.vm.blockSignals(False)
+		self.grid.viewManager.blockSignals(False)
 
 	def hasFilters(self):
 		#self._log.nag2('')

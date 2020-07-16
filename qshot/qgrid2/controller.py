@@ -330,6 +330,9 @@ class Controller(QtCore.QObject):
 	def selectedItems(self):
 		return self.viewManager.currentView.getSelectedItems()
 
+	def _slectRowsById(self, *args, **kwargs):
+		self.viewManager.selectRowsById(*args, **kwargs)
+
 	def selectedData(self):
 		# doesnt work w grouping
 		return [x.itemRowSourceData
@@ -358,9 +361,8 @@ class Controller(QtCore.QObject):
 		else:
 			args['initialView'] = self.args['initialView']
 
-		self.viewManager = _view_manager.ViewManager(**args)
+		vm = self.viewManager = _view_manager.ViewManager(**args)
 		self.views = self.viewManager
-		vm = self.vm = self.viewManager
 
 		for view in self.viewManager.views():
 			view.signal_gridSelectionChanged.connect(self.signal_gridSelectionChanged)
@@ -485,9 +487,8 @@ class Controller(QtCore.QObject):
 			# but might get issues with sorting and grouping otherwise
 			self._onDisplayDataBuilt(self.DATA)
 			selectRows = [x['id'] for x in new] if new else currentSelection
-			self.vm.selectRowsById(selectRows,
-				                   emit_selection_changed=len(new)>0,
-				                   highlight=1, highlightColor=None)
+			self.viewManager.selectRowsById(selectRows, emitSelectionChanged=len(new)>0,
+											highlight=1, highlightColor=None)
 		else:
 			self.MODEL.layoutChanged.emit()
 
