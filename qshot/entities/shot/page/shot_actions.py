@@ -591,12 +591,12 @@ def copyPasteAssets(panelManager, controller, what):
 			                shot_id = slectedShot['id'],
 			                assets = assign_assets,
 			                auto_create = False,
-			                commit = False,
+			                ##commit = False,
 			                refreshGui = False)
 
-		from qshot.sql.model import Asset
-		Asset.commit()
-
+		##from qshot.sql.model import Asset
+		##Asset.commit()
+        ##
 		if detailsTab:
 			detailsTab.reloadPanels()
 			detailsTab.repaint()

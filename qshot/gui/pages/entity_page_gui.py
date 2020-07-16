@@ -502,7 +502,7 @@ class EntityPage_Gui(object):
 		def lazy_build():
 			self._log.info('/START _buildDetailsTab > lazy_build (%s)' % (self.parentName2018))
 			tm = ttm()
-			if self.config_page.has_shotform_2020 or 'dev' in __file__:
+			if self.config_page.has_shotform_2020:
 				import qshot.entities.shot.form.shotform as module
 			else:
 				import qshot.entities.shot.form_old.shitform as module

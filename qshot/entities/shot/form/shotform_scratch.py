@@ -292,11 +292,11 @@ def save(self, widget, colname, value):
 			cnf.MATTEPAINT.append(value)
 
 		# update sidebar filters tag combo
-		if colname=='tagstr':
-			# 2020-07-05 @tags-refactor/cleanup
-			import qshot.gui.widgets.tagEditor as tageditor
-			tageditor.application_refreshTagWidgets(self.app18, colname, self.current_entity,
-													value.split(qshot.constants.TAG_SEPARATOR))
+		##if colname=='tagstr':
+		##	# 2020-07-05 @tags-refactor/cleanup
+		##	import qshot.gui.widgets.tagEditor as tageditor
+		##	tageditor.application_refreshTagWidgets(self.app18, colname, self.current_entity,
+		##											value.split(qshot.constants.TAG_SEPARATOR))
 
 ##	except Exception as err:
 ##		message = ('Failed to save data. A debug report has been sent to Jo.\n\n'
