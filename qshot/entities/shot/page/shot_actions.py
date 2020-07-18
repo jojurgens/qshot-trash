@@ -83,7 +83,7 @@ class open_takefolder(qshot.Command):
 		return paths
 
 
-class export_html_shotlist(qshot.Command):
+class __export_html_shotlist(qshot.Command):
 	LOG.info('')
 	def main(self):
 		pth = qshot.ROOT+ "/projects/hakkebakke/scripts/export_breakdown_shotlist.pyw"

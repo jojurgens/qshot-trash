@@ -306,6 +306,10 @@ class Details(_shotform_base.Details):
 
 	def __save():pass
 
+	def copyPasteClear(self, operation):
+		reload(scratch)
+		scratch.copyPasteClear(self, operation)
+
 	def saveAssets(self, widget, assetType, value):
 		scratch.save_assets_scratch(self, widget, assetType, value)
 
@@ -929,6 +933,12 @@ class Form(_FormBase):
 			self.gui.button_loadShotGroup.clicked.connect(
 				lambda: self.shotGroup.loadGroupInGrid())
 
+		self.gui.assetTab.assetBoxChanged.connect(lambda *x: self.daddy.saveAssets(*x))
+		self.gui.assetTab.copyPasteClear.connect(lambda x: self.daddy.copyPasteClear(x))
+
+		if hasattr(self, 'editMenu'):
+			self.editMenu._copyPasteClear.connect(self.daddy.copyPasteClear)
+
 	def _connect_help(self, daddy):
 		action = QtGui.QAction(daddy)
 		action.setShortcut('F1')
@@ -981,9 +991,6 @@ class Form(_FormBase):
 			else:
 				print TypeError("98981 - unsupported widget type: '%s' (%s)" \
 					            % (name, str(widget)))
-
-
-		self.gui.assetTab.assetBoxChanged.connect(lambda *x: self.daddy.saveAssets(*x))
 
 	def _setupCompleters(self, refresh=False, which=None,
 	                     caller='Details._setupCompleters'):

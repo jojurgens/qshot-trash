@@ -2,6 +2,7 @@
 
 
 # http://rowinggolfer.blogspot.no/2010/08/qtextedit-with-autocompletion-using.html
+import qshot
 from qshot.qt import Qt, QtGui, QtCore
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
@@ -544,58 +545,27 @@ class EditMenu(QtGui.QMenu):
 		self.setTearOffEnabled(True)
 		window = self.parent().topLevelWidget()
 
-		copyIcon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\copy.png")
-		pasteIcon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\paste.png")
+		copyIcon = qicons.Icon(qshot.ROOT + '/ui/icons_gui/actions/copy.png')
+		pasteIcon = qicons.Icon(qshot.ROOT + '/ui/icons_gui/actions/paste.png')
 
-
-		qth.makeAction(self, 'Copy Shot Data', lambda x: self._copyPasteClear.emit(ac.COPY_SHOTDATA), copyIcon)
-		qth.makeAction(self, 'Paste Shot Data',lambda x: self._copyPasteClear.emit(ac.PASTE_SHOTDATA), pasteIcon)
-		qth.makeAction(self, 'Paste Vfx Data', lambda x: self._copyPasteClear.emit(ac.PASTE_VFXDATA), pasteIcon)
-		qth.makeAction(self, 'Paste Tags', lambda x: self._copyPasteClear.emit(ac.PASTE_TAGS), pasteIcon)
+		emit = self._copyPasteClear.emit
+		makeAction = lambda *x: qth.makeAction(self, *x)
+		makeAction('Copy Shot Data',  lambda x: emit(ac.COPY_SHOTDATA), copyIcon)
+		makeAction('Paste Shot Data', lambda x: emit(ac.PASTE_SHOTDATA), pasteIcon)
+		makeAction('Paste Vfx Data',  lambda x: emit(ac.PASTE_VFXDATA), pasteIcon)
+		makeAction('Paste Tags', lambda x: emit(ac.PASTE_TAGS), pasteIcon)
 		self.addSeparator()
 
-		qth.makeAction(self, 'Copy Assets',   lambda x: self._copyPasteClear.emit(ac.COPY_ASSETS), copyIcon)
-		qth.makeAction(self, 'Paste Assets',  lambda x: self._copyPasteClear.emit(ac.PASTE_ASSETS), pasteIcon)
+		makeAction('Copy Assets',   lambda x: emit(ac.COPY_ASSETS), copyIcon)
+		makeAction('Paste Assets',  lambda x: emit(ac.PASTE_ASSETS), pasteIcon)
 		self.addSeparator()
 
-		##qth.makeAction(self, 'Paste Chars', lambda x: self._copyPasteClear.emit(ac.PASTE_CHAR), pasteIcon)
-		##qth.makeAction(self, 'Paste Set',   lambda x: self._copyPasteClear.emit('paste_set'), pasteIcon)
-		##qth.makeAction(self, 'Paste Props',     lambda x: self._copyPasteClear.emit('paste_prop'), pasteIcon)
+		##qth.makeAction(self, 'Paste Chars', lambda x: emit(ac.PASTE_CHAR), pasteIcon)
+		##qth.makeAction(self, 'Paste Set',   lambda x: emit('paste_set'), pasteIcon)
+		##qth.makeAction(self, 'Paste Props',     lambda x: emit('paste_prop'), pasteIcon)
 		##self.addSeparator()
 
-		qth.makeAction(self, 'Clear All Shot Data', lambda x: self._copyPasteClear.emit(ac.CLEAR_ALL_SHOTDATA), qicons.actions.clear_small)
-		qth.makeAction(self, 'Clear Shot Info',     lambda x: self._copyPasteClear.emit(ac.CLEAR_SHOTDATA), qicons.actions.clear_small)
-		qth.makeAction(self, 'Clear VFX Data',      lambda x: self._copyPasteClear.emit(ac.CLEAR_VFXDATA), qicons.actions.clear_small)
-		qth.makeAction(self, 'Clear Assets',        lambda x: self._copyPasteClear.emit(ac.CLEAR_ASSETS), qicons.actions.clear_small)
-		self.addSeparator()
-
-	def command(self, what):
-		# should move this up up up
-		daddy = self.parent()
-		current_shot = daddy.current_entity
-		if what==ac.COPY_SHOTDATA:
-			if not current_shot:
-				daddy.app18.gui.show_warning('No shot loaded')
-				return
-			QtGui.QApplication.clipboard().setText('PASTE SHOT: %s' % current_shot['id'])
-			return
-
-		elif what=='export_html_shotlist':
-			shot_actions.export_html_shotlist()
-			return
-
-		elif what in (ac.PASTE_SHOTDATA, ac.PASTE_VFXDATA, ac.PASTE_TAGS):
-			text = QtGui.QApplication.clipboard().text()
-			if not text.startswith('PASTE SHOT:'):
-				daddy.app18.gui.show_warning('No shot in paste buffer')
-				return
-			source_shot_id = int(text.split(' ')[-1])
-			shotform_actions.pasteShotData(daddy, source_shot_id,
-										   current_shot, tags_only = (what==ac.PASTE_TAGS))
-
-		elif what in (ac.CLEAR_ALL_SHOTDATA, ac.CLEAR_SHOTDATA, ac.CLEAR_VFXDATA,ac.CLEAR_ASSETS):
-			shotform_actions.clearShotData(daddy, daddy.formGrid, what)
-		else:
-			shotform_actions.copyPasteAssets(daddy.PANELS, daddy.formGrid, what)
-
-		daddy.reloadPanels(reloadGrid=True)
+		makeAction('Clear All Shot Data', lambda x: emit(ac.CLEAR_ALL_SHOTDATA), qicons.actions.clear_small)
+		makeAction('Clear Shot Info',     lambda x: emit(ac.CLEAR_SHOTDATA), qicons.actions.clear_small)
+		makeAction('Clear VFX Data',      lambda x: emit(ac.CLEAR_VFXDATA), qicons.actions.clear_small)
+		makeAction('Clear Assets',        lambda x: emit(ac.CLEAR_ASSETS), qicons.actions.clear_small)

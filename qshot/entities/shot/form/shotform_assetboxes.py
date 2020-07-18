@@ -23,6 +23,7 @@ class AssetTab(QtGui.QWidget):
 	it out to it's own class, rather than having everything under the Form
 	class"""
 	assetBoxChanged = QtCore.Signal(QtGui.QWidget, unicode, list)
+	copyPasteClear = QtCore.Signal(str)
 
 	def __init__(self, parent=None):
 		QtGui.QWidget.__init__(self, parent)
@@ -55,9 +56,10 @@ class AssetTab(QtGui.QWidget):
 				box._setupAssetBox(typ, assets)
 				box.assetBoxChanged.connect(self.boxChanged)
 
-		form.gui.copyAssetButton.clicked.connect(self.copyAllAssets)
-		form.gui.pasteAssetButton.clicked.connect(self.pasteAllAssets)
-		form.gui.clearAssetButton.clicked.connect(self.clearAllAssets)
+		import shotform_actions as ac
+		form.gui.copyAssetButton.clicked.connect(lambda:  self.copyPasteClear.emit(ac.COPY_ASSETS))
+		form.gui.pasteAssetButton.clicked.connect(lambda: self.copyPasteClear.emit(ac.PASTE_ASSETS))
+		form.gui.clearAssetButton.clicked.connect(lambda: self.copyPasteClear.emit(ac.CLEAR_ASSETS))
 
 	def boxChanged(self, box, assetType, *x):
 		assets = [ass['code'] for ass in self.getAssets()]
@@ -86,57 +88,48 @@ class AssetTab(QtGui.QWidget):
 			else:
 				box.tagEditor.clear()
 
-	def copyAllAssets(self):
-		#import qshot.entities.shot.page.shot_actions as shat
-		#shat.copyPasteAssets(self.DADDY.PANELS, self.DADDY.controller(),
-		#					 'copy_assets')
-		self._copiedAssets = self.getAssets()
+	#def pasteAllAssets(self):
+	#	byType = dict((ass['type'], ass) for ass in self._copiedAssets)
+	#	for ass in self._copiedAssets:
+	#		byType[ass['type']].append(ass['code'])
+	#	for assType, assets in byType.items():
+	#		box[assType].tagEditor.setTags(assets)
 
-	def pasteAllAssets(self):
-		byType = dict((ass['type'], ass) for ass in self._copiedAssets)
-		for ass in self._copiedAssets:
-			byType[ass['type']].append(ass['code'])
-		for assType, assets in byType.items():
-			box[assType].tagEditor.setTags(assets)
-
-	def clearAllAssets(self):
-		self
-
-	def ____connect_copyPasteButtons(self):
-		return
-		contr = self.daddy.controller()
-		if hasattr(self.gui, 'puppet_copy'):
-			self.gui.puppet_copy.clicked.connect(
-				lambda *x: shotform_actions.copyPasteAssets(self.daddy.PANELS, contr, 'copy_assets'))
-			self.gui.puppet_paste.clicked.connect(
-				lambda *x: shotform_actions.copyPasteAssets(self.daddy.PANELS, contr, 'paste_char'))
-
-		for typ in _ASSET_TYPES:
-			if hasattr(self.gui, typ+'_copy'):
-				copy, paste = getattr(self.gui, typ+'_copy'), getattr(self.gui, typ+'_paste')
-				copy.clicked.connect(
-				    lambda *x: shotform_actions.copyPasteAssets(self.daddy.PANELS, contr, 'copy_assets'))
-				paste.clicked.connect(
-				    partial(shotform_actions.copyPasteAssets, self.daddy.PANELS, contr, 'paste_' + typ))
-				if qshot.DEV:
-					copy.setToolTip(copy.toolTip()+'\ncopy_assets/paste_'+typ)
+	##def ____connect_copyPasteButtons(self):
+	##	return
+	##	contr = self.daddy.controller()
+	##	if hasattr(self.gui, 'puppet_copy'):
+	##		self.gui.puppet_copy.clicked.connect(
+	##			lambda *x: shotform_actions.copyPasteAssets(self.daddy.PANELS, contr, 'copy_assets'))
+	##		self.gui.puppet_paste.clicked.connect(
+	##			lambda *x: shotform_actions.copyPasteAssets(self.daddy.PANELS, contr, 'paste_char'))
+    ##
+	##	for typ in _ASSET_TYPES:
+	##		if hasattr(self.gui, typ+'_copy'):
+	##			copy, paste = getattr(self.gui, typ+'_copy'), getattr(self.gui, typ+'_paste')
+	##			copy.clicked.connect(
+	##			    lambda *x: shotform_actions.copyPasteAssets(self.daddy.PANELS, contr, 'copy_assets'))
+	##			paste.clicked.connect(
+	##			    partial(shotform_actions.copyPasteAssets, self.daddy.PANELS, contr, 'paste_' + typ))
+	##			if qshot.DEV:
+	##				copy.setToolTip(copy.toolTip()+'\ncopy_assets/paste_'+typ)
 
 
-	def ____pasteAllAssets(shotPanel):
-		qshot.RAISE_HELL('This IS used')
-		assets = qg.QApplication.clipboard().text().split(',')
-		for shot in menu.selectedEntities():
-			assets_on_shot = [x['code'] for x in shot.get('assets', [])]
-			assets_on_shot.extend(assets)
-			assets_on_shot = list(sorted(assets_on_shot))
-			save(menu.parent().topLevelWidget().currentPage(),
-				project_id = shot['project_id'],
-				shot_id = shot['id'],
-				assets = assets_on_shot,
-				auto_create = False,
-				commit = False)
-		from qshot.sql.model import Asset
-		Asset.commit()
+	##def ____pasteAllAssets(shotPanel):
+	##	qshot.RAISE_HELL('This IS used')
+	##	assets = qg.QApplication.clipboard().text().split(',')
+	##	for shot in menu.selectedEntities():
+	##		assets_on_shot = [x['code'] for x in shot.get('assets', [])]
+	##		assets_on_shot.extend(assets)
+	##		assets_on_shot = list(sorted(assets_on_shot))
+	##		save(menu.parent().topLevelWidget().currentPage(),
+	##			project_id = shot['project_id'],
+	##			shot_id = shot['id'],
+	##			assets = assets_on_shot,
+	##			auto_create = False,
+	##			commit = False)
+	##	from qshot.sql.model import Asset
+	##	Asset.commit()
 
 	def ____clearAllAssets(shotPanel):
 		reply = qg.QMessageBox.question(menu, "Remove assets from shot",

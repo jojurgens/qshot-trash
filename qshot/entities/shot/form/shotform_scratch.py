@@ -299,3 +299,46 @@ def _on_hotkey_pressed(self, hotkey):
 		self.formGrid.selectPrevious()
 	else:
 		self.formGrid.selectNext()
+
+def copyPasteClear(self, operation):
+	import shotform_actions as ac
+	# should move this up up up
+	currentShot = self.current_entity
+	slectedShots = self.formGrid.selectedData()
+
+	if operation==ac.COPY_SHOTDATA:
+		if not slectedShots:
+			self.app18.gui.show_warning('No shot loaded')
+			return
+		QtGui.QApplication.clipboard().setText('%s %s' % (ac.COPY_SHOTDATA_HACK, currentShot['id']))
+		return
+
+	elif operation in (ac.PASTE_SHOTDATA,
+					   ac.PASTE_VFXDATA,
+					   ac.PASTE_TAGS):
+		text = QtGui.QApplication.clipboard().text()
+		if not text.startswith(ac.COPY_SHOTDATA_HACK):
+			self.app18.gui.show_warning('No shot in paste buffer')
+			return
+		source_shot_id = int(text.split(' ')[-1])
+		ac.pasteShotData(self, source_shot_id,
+						 current_shot,
+						 tags_only = (operation==ac.PASTE_TAGS))
+
+	elif operation in (ac.CLEAR_ALL_SHOTDATA,
+					   ac.CLEAR_SHOTDATA,
+					   ac.CLEAR_VFXDATA,
+					   ac.CLEAR_ASSETS):
+		ac.clearShotData(self, self.formGrid, operation)
+
+	elif operation in (ac.COPY_ASSETS,
+					   ac.PASTE_ASSETS):
+		#ac.copyPasteAssets(operation, slectedShots, self.window())
+		ac.copyPasteAssets(self.PANELS, self.formGrid, operation)
+	else:
+		raise KeyError('Unknown operation: %s' % operation)
+
+	if operation.startswith('paste') or operation.startswith('clear'):
+		#assetboxes.clear(widget, [x['id'] for x in slected], refreshGui=True)
+		self.reloadPanels()
+		self.repaint()

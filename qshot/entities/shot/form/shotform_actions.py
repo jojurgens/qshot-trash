@@ -16,6 +16,41 @@ CLEAR_SHOTDATA = 'clear_shotdata'
 CLEAR_VFXDATA  = 'clear_vfxdata'
 CLEAR_ASSETS   = 'clear_assets'
 CLEAR_ALL_SHOTDATA = 'clear_all_shotdata'
+COPY_SHOTDATA_HACK = 'PASTE SHOT'
+
+"""
+PASTE_BUFFER = {}
+
+def copyPasteAssets(operation, shots, widget):
+	LOG.info('')
+	#import qshot.gui.pages.entity_page_gui as entity_page_gui
+	#isinstance(panelManager, entity_page_gui.PanelManager)
+	what = operation
+
+	#page = panelManager._currentPage()
+	#mainWindow = panelManager._mainWindow()
+	#detailsTab = panelManager._detailsTab()
+
+	projectname = shots[0]['projectname']
+	#pasteBuffer = mainWindow.pasteBuffer
+	#if pasteBuffer is None:
+	#	LOG.warn('MainWindow.pasteBuffer is None')
+	#	pasteBuffer = mainWindow.pasteBuffer = {}
+
+	### Incompatible with silliness
+	##if not PASTE_BUFFER:
+	##	# Incompatibility with Copy Shot Data command
+	##	text = QtGui.QApplication.clipboard().text()
+	##	if text.startswith(COPY_SHOTDATA_HACK):
+	##		import qshot.api._base as api
+	##		source_shot_id = int(text.split(' ')[-1])
+	##		shot = api.resolve('Shot', source_shot_id, joinedload=['assets'])
+	##		PASTE_BUFFER[projectname] = {'shot_assets': shot.assets}
+
+	PASTE_BUFFER.setdefault(projectname, {})
+	PASTE_BUFFER[projectname].setdefault('Shot', {})
+	#pasteBuffer = pasteBuffer[projectname]['Shot']
+"""
 
 def copyPasteAssets(panelManager, controller, what):
 	LOG.info('')
@@ -39,36 +74,39 @@ def copyPasteAssets(panelManager, controller, what):
 	if not pasteBuffer:
 		# Incompatibility with Copy Shot Data command
 		text = QtGui.QApplication.clipboard().text()
-		if text.startswith('PASTE SHOT:'):
+		if text.startswith(COPY_SHOTDATA_HACK):
 			import qshot.api._base as api
 			source_shot_id = int(text.split(' ')[-1])
 			shot = api.resolve('Shot', source_shot_id, joinedload=['assets'])
-			pasteBuffer = {'assets': shot.assets}
+			pasteBuffer = {'shot_assets': shot.assets}
 
 	slected = page.pageGrid.selectedData()
 	if what=='copy_assets':
-		assets = []
+		shot_assets = []
 		if qshot.RELX+'assets' not in slected[0]:
 			QtGui.QMessageBox.information(mainWindow, 'Error',
 		                                  'No assets have been assigned to selected shot',
 		                                  QtGui.QMessageBox.Ok)
 			return
-		for x in slected[0][qshot.RELX+'assets']:
-			assets.append({'code': x['code'], 'type': x['type'], 'id': x['id']})
-		pasteBuffer['assets'] = assets
+		for shot in slected:
+			for ass in shot[qshot.RELX+'assets']:
+				entry = {'code': ass['code'], 'type': ass['type'], 'id': ass['id']}
+				if entry not in shot_assets:
+					shot_assets.append(entry)
+		pasteBuffer['shot_assets'] = shot_assets
 
 	elif what.startswith('paste'):
 		if what==PASTE_ASSETS:
 			paste_assets = dict((x['id'],x)
-		                        for x in pasteBuffer.get('assets'))
-		elif what=='paste_other':
-			paste_assets = dict((x['id'],x)
-		                        for x in pasteBuffer.get('assets')
-		                        if x['type'].lower() not in ('char','prop','set'))
+		                        for x in pasteBuffer.get('shot_assets'))
+		##elif what=='paste_other':
+		##	paste_assets = dict((x['id'],x)
+		##                        for x in pasteBuffer.get('shot_assets')
+		##                        if x['type'].lower() not in ('char','prop','set'))
 		else:
 			typ = what.split('_')[1]
 			paste_assets = dict((x['id'],x)
-		                        for x in pasteBuffer.get('assets')
+		                        for x in pasteBuffer.get('shot_assets')
 		                        if x['type'].lower()==typ)
 
 		if not paste_assets:
@@ -92,19 +130,8 @@ def copyPasteAssets(panelManager, controller, what):
 											   commit = False,
 											   refreshGui = False)
 
-		from qshot.sql.model import Asset
-		Asset.commit()
-
-		if detailsTab:
-			detailsTab.reloadPanels()
-			detailsTab.repaint()
-
-	elif what==CLEAR_ASSETS:
-		assetboxes.clear(widget, [x['id'] for x in slected], refreshGui=True)
-		if detailsTab:
-			detailsTab.reloadPanels()
-			detailsTab.repaint()
-
+		#from qshot.sql.model import Asset
+		#Asset.commit()
 
 
 def pasteShotData(widget, source_shot, target_shot, vfx=False, tags_only=False):
