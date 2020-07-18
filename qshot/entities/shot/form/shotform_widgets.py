@@ -10,6 +10,7 @@ import qshot.entities.shot.page.shot_actions as shot_actions
 import qshot.gui.widgets.tagEditor as tagEditor2
 import qshot.icons2 as qicons2
 import shotform_actions
+import shotform_actions as ac
 
 from qshot.loggers2 import getLogger, getLogName
 _LOGNAME = getLogName(__file__)
@@ -536,7 +537,7 @@ def AssetContextMenu(*args, **kwargs):
 
 
 class EditMenu(QtGui.QMenu):
-	signal_command = QtCore.pyqtSignal(str)
+	_copyPasteClear = QtCore.pyqtSignal(str)
 
 	def __init__(self, parent):
 		super(EditMenu, self).__init__(parent)
@@ -547,32 +548,32 @@ class EditMenu(QtGui.QMenu):
 		pasteIcon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\paste.png")
 
 
-		qth.makeAction(self, 'Copy Shot Data', lambda x: self.command('copy_shotdata'), copyIcon)
-		qth.makeAction(self, 'Paste Shot Data',lambda x: self.command('paste_shotdata'), pasteIcon)
-		qth.makeAction(self, 'Paste Vfx Data', lambda x: self.command('paste_vfxdata'), pasteIcon)
-		qth.makeAction(self, 'Paste Tags', lambda x: self.command('paste_tags'), pasteIcon)
+		qth.makeAction(self, 'Copy Shot Data', lambda x: self._copyPasteClear.emit(ac.COPY_SHOTDATA), copyIcon)
+		qth.makeAction(self, 'Paste Shot Data',lambda x: self._copyPasteClear.emit(ac.PASTE_SHOTDATA), pasteIcon)
+		qth.makeAction(self, 'Paste Vfx Data', lambda x: self._copyPasteClear.emit(ac.PASTE_VFXDATA), pasteIcon)
+		qth.makeAction(self, 'Paste Tags', lambda x: self._copyPasteClear.emit(ac.PASTE_TAGS), pasteIcon)
 		self.addSeparator()
 
-		qth.makeAction(self, 'Copy Assets',   lambda x: self.command('copy_assets'), copyIcon)
-		qth.makeAction(self, 'Paste Assets',  lambda x: self.command('paste_assets'), pasteIcon)
+		qth.makeAction(self, 'Copy Assets',   lambda x: self._copyPasteClear.emit(ac.COPY_ASSETS), copyIcon)
+		qth.makeAction(self, 'Paste Assets',  lambda x: self._copyPasteClear.emit(ac.PASTE_ASSETS), pasteIcon)
 		self.addSeparator()
 
-		qth.makeAction(self, 'Paste Chars', lambda x: self.command('paste_char'), pasteIcon)
-		qth.makeAction(self, 'Paste Set',   lambda x: self.command('paste_set'), pasteIcon)
-		qth.makeAction(self, 'Paste Props',     lambda x: self.command('paste_prop'), pasteIcon)
-		self.addSeparator()
+		##qth.makeAction(self, 'Paste Chars', lambda x: self._copyPasteClear.emit(ac.PASTE_CHAR), pasteIcon)
+		##qth.makeAction(self, 'Paste Set',   lambda x: self._copyPasteClear.emit('paste_set'), pasteIcon)
+		##qth.makeAction(self, 'Paste Props',     lambda x: self._copyPasteClear.emit('paste_prop'), pasteIcon)
+		##self.addSeparator()
 
-		qth.makeAction(self, 'Clear All Shot Data', lambda x: self.command('clear_all_shotdata'), qicons.actions.clear_small)
-		qth.makeAction(self, 'Clear Shot Info',     lambda x: self.command('clear_shotdata'), qicons.actions.clear_small)
-		qth.makeAction(self, 'Clear VFX Data',      lambda x: self.command('clear_vfxdata'), qicons.actions.clear_small)
-		qth.makeAction(self, 'Clear Assets',        lambda x: self.command('clear_assets'), qicons.actions.clear_small)
+		qth.makeAction(self, 'Clear All Shot Data', lambda x: self._copyPasteClear.emit(ac.CLEAR_ALL_SHOTDATA), qicons.actions.clear_small)
+		qth.makeAction(self, 'Clear Shot Info',     lambda x: self._copyPasteClear.emit(ac.CLEAR_SHOTDATA), qicons.actions.clear_small)
+		qth.makeAction(self, 'Clear VFX Data',      lambda x: self._copyPasteClear.emit(ac.CLEAR_VFXDATA), qicons.actions.clear_small)
+		qth.makeAction(self, 'Clear Assets',        lambda x: self._copyPasteClear.emit(ac.CLEAR_ASSETS), qicons.actions.clear_small)
 		self.addSeparator()
 
 	def command(self, what):
 		# should move this up up up
 		daddy = self.parent()
 		current_shot = daddy.current_entity
-		if what=='copy_shotdata':
+		if what==ac.COPY_SHOTDATA:
 			if not current_shot:
 				daddy.app18.gui.show_warning('No shot loaded')
 				return
@@ -583,16 +584,16 @@ class EditMenu(QtGui.QMenu):
 			shot_actions.export_html_shotlist()
 			return
 
-		elif what in ('paste_shotdata', 'paste_vfxdata', 'paste_tags'):
+		elif what in (ac.PASTE_SHOTDATA, ac.PASTE_VFXDATA, ac.PASTE_TAGS):
 			text = QtGui.QApplication.clipboard().text()
 			if not text.startswith('PASTE SHOT:'):
 				daddy.app18.gui.show_warning('No shot in paste buffer')
 				return
 			source_shot_id = int(text.split(' ')[-1])
-			shotform_actions.pasteShotData(daddy, source_shot_id, current_shot,
-                                                                    tags_only = (what=='paste_tags'))
+			shotform_actions.pasteShotData(daddy, source_shot_id,
+										   current_shot, tags_only = (what==ac.PASTE_TAGS))
 
-		elif what in ('clear_all_shotdata', 'clear_shotdata', 'clear_vfxdata','clear_assets'):
+		elif what in (ac.CLEAR_ALL_SHOTDATA, ac.CLEAR_SHOTDATA, ac.CLEAR_VFXDATA,ac.CLEAR_ASSETS):
 			shotform_actions.clearShotData(daddy, daddy.formGrid, what)
 		else:
 			shotform_actions.copyPasteAssets(daddy.PANELS, daddy.formGrid, what)

@@ -6,6 +6,17 @@ import qshot.entities.shot.form.shotform_assetboxes as assetboxes
 import qshot.loggers2 as loggers
 LOG = loggers.getLogger(loggers.getLogName(__file__))
 
+COPY_SHOTDATA  = 'copy_shotdata'
+COPY_ASSETS    = 'copy_assets'
+PASTE_SHOTDATA = 'paste_shotdata'
+PASTE_ASSETS   = 'paste_assets'
+PASTE_VFXDATA  = 'paste_vfxdata'
+PASTE_TAGS     = 'paste_tags'
+CLEAR_SHOTDATA = 'clear_shotdata'
+CLEAR_VFXDATA  = 'clear_vfxdata'
+CLEAR_ASSETS   = 'clear_assets'
+CLEAR_ALL_SHOTDATA = 'clear_all_shotdata'
+
 def copyPasteAssets(panelManager, controller, what):
 	LOG.info('')
 	import qshot.gui.pages.entity_page_gui as entity_page_gui
@@ -47,7 +58,7 @@ def copyPasteAssets(panelManager, controller, what):
 		pasteBuffer['assets'] = assets
 
 	elif what.startswith('paste'):
-		if what=='paste_assets':
+		if what==PASTE_ASSETS:
 			paste_assets = dict((x['id'],x)
 		                        for x in pasteBuffer.get('assets'))
 		elif what=='paste_other':
@@ -88,7 +99,7 @@ def copyPasteAssets(panelManager, controller, what):
 			detailsTab.reloadPanels()
 			detailsTab.repaint()
 
-	elif what=='clear_assets':
+	elif what==CLEAR_ASSETS:
 		assetboxes.clear(widget, [x['id'] for x in slected], refreshGui=True)
 		if detailsTab:
 			detailsTab.reloadPanels()
@@ -112,12 +123,12 @@ def clearShotData(widget, controller, what):
 	import qshot.api._base as api
 	shot = api.resolve('Shot', widget.current_entity)
 
-	if what in ('clear_assets', 'clear_all_shotdata'):
+	if what in (CLEAR_ASSETS, CLEAR_ALL_SHOTDATA):
 		shot.assets = []
-		if what=='clear_assets':
+		if what==CLEAR_ASSETS:
 			return
 
-	if what in ('clear_shotdata', 'clear_all_shotdata'):
+	if what in (CLEAR_SHOTDATA, CLEAR_ALL_SHOTDATA):
 		for k in ['sm_anim',
 		          'sm_camera',
 		          'sm_moco',
@@ -129,7 +140,7 @@ def clearShotData(widget, controller, what):
 			shot[k] = ''
 		shot.shotgroup_id = None
 
-	if what in ('clear_vfxdata', 'clear_all_shotdata'):
+	if what in (CLEAR_VFXDATA, CLEAR_ALL_SHOTDATA):
 		for k in ['vfx_5k',
 		          'vfx_backdrop',
 		          'vfx_cg',
