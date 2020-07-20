@@ -145,42 +145,193 @@ def pasteShotData(widget, source_shot, target_shot, vfx=False, tags_only=False):
 	                       columns=None)
 
 
-def clearShotData(widget, controller, what):
-	LOG.info('')
-	import qshot.api._base as api
-	shot = api.resolve('Shot', widget.current_entity)
+class ClearShotData(object):#(QtGui.Dialog):
+	"""
+	Remove breakdown data from shot - meaning all stuff we edit in the
+	ShotForm panel - not editorial, tasks, etc.
+	"""
+	_debugMode = 'dev' in __file__
+	_dry_run = False
 
-	if what in (CLEAR_ASSETS, CLEAR_ALL_SHOTDATA):
-		shot.assets = []
-		if what==CLEAR_ASSETS:
+	def __init__(self, operation, shots, widget, callback=None):
+		self._operation = operation
+		self._shots = shots
+		self._shots_resolved = None
+		self._undo = {}
+		self._widget = widget
+		self._running = False
+		self._callback = callback
+
+	def _resolve(self):
+		self._shots_resolved = api.resolve('Shot', self._shots)
+
+	def execute(self):
+		LOG.info('')
+		self._running = True
+
+		if not self._shots_resolved:
+			self._resolve()
+		operation, shots = self._operation, self._shots_resolved
+
+		for shot in shots:
+			undo = self._undo.setdefault(shot.id, {})
+
+			if operation==CLEAR_ASSETS:
+				self.setattr(shot, 'assets', [])
+				#undo['assets'] = shot.assets
+				#if not self._dry_run:
+				#	shot.assets = []
+			else:
+				if operation==CLEAR_ALL_SHOTDATA:
+					self.setattr(shot, 'assets', [])
+					#undo['assets'] = shot.assets
+					#shot.assets = []
+
+			if operation in (CLEAR_SHOTDATA, CLEAR_ALL_SHOTDATA, CLEAR_VFXDATA):
+				for typ, key, default in [
+					('main', 'sm_anim',         ''),
+					('main', 'sm_camera',       ''),
+					('main', 'sm_moco',         ''),
+					('main', 'sm_notes',        ''),
+					('main', 'sm_passes',       ''),
+					('main', 'sm_rig',          ''),
+					('main', 'sm_set',          ''),
+					('main', 'time_of_day',     ''),
+					('main', 'shotgroup_id',    None),
+
+					('vfx', 'vfx_5k',            False),
+					('vfx', 'vfx_backdrop',      False),
+					('vfx', 'vfx_cg',            False),
+					('vfx', 'vfx_chromakey',     False),
+					('vfx', 'vfx_comp',          False),
+					('vfx', 'vfx_deflicker',     False),
+					('vfx', 'vfx_mattepainting', False),
+					('vfx', 'vfx_prep',          False),
+					('vfx', 'vfx_rigremoval',    False),
+					('vfx', 'vfx_roto',          False),
+					('vfx', 'vfx_setextension',  False),
+					('vfx', 'vfx_tracking',      False),
+					('vfx', 'sm_vfx',            ''),
+					('vfx', 'sm_mattepaint'      '')]:
+					if (CLEAR_ALL_SHOTDATA
+						or (typ=='main' and CLEAR_SHOTDATA)
+						or (typ=='vfx' and CLEAR_VFXDATA)):
+						self.setattr(shot, k, default)
+					#if shot[k] != default:
+					#	undo[k] = shot[k]
+					#	shot[k] = default
+		if not self._dry_run:
+			shots[0].commit()
+		if self._callback:
+			self._callback(self)
+
+	def setattr(self, shot, column, default):
+		undo = self._undo.setdefault(shot.id, {})
+		current_value = shot[column]
+		if current_value != default:
+			if isinstance(current_value, list):
+				undo[column] = (current_value[0].entity_type, [x.id for x in current_value])
+			else:
+				try:
+					# Brute force attempt to store entity
+					undo[column] = (current_value['entity_type'], current_value['id'])
+				except:
+					# nah, never mind
+					undo[column] = current_value
+			if not self._dry_run:
+				shot[column] = default
+
+	def undo(self):
+		#self._resolve() # do it over again in case sessions has expired
+		if not self._undo:
 			return
+		for shot_id, entries in self._undo.items():
+			shot = api.resolve_one('Shot', shot_id)
+			for colname, entry in entries.items():
+				if isinstance(entry, list):
+					#if isinstance(entry[1], (int, long)):
+					entity = api.resolve_one(*entry)
+					shot[colname] = entity
+				else:
+					#entities = m.TABLES[entry[0], m.TABLES.id.in_
+					entities = api.resolve(*entry)
+					shot[colname] = entities
+		m.Shot.commit()
+		if self._callback:
+			self._callback(self)
 
-	if what in (CLEAR_SHOTDATA, CLEAR_ALL_SHOTDATA):
-		for k in ['sm_anim',
-		          'sm_camera',
-		          'sm_moco',
-		          'sm_notes',
-		          'sm_passes',
-		          'sm_rig',
-		          'sm_set',
-		          'time_of_day',]:
-			shot[k] = ''
-		shot.shotgroup_id = None
 
-	if what in (CLEAR_VFXDATA, CLEAR_ALL_SHOTDATA):
-		for k in ['vfx_5k',
-		          'vfx_backdrop',
-		          'vfx_cg',
-		          'vfx_chromakey',
-		          'vfx_comp',
-		          'vfx_deflicker',
-		          'vfx_mattepainting',
-		          'vfx_prep',
-		          'vfx_rigremoval',
-		          'vfx_roto',
-		          'vfx_setextension',
-		          'vfx_tracking']:
-				shot[k] = False
-		shot.sm_vfx = ''
-		shot.sm_mattepaint = ''
-	shot.commit()
+	def report(self):
+		op = self._operation
+		msg = ['Cleared']
+		if self._operation == CLEAR_ALL_SHOTDATA:
+			msg.append('assets, breakdown and vfx data')
+		elif op==CLEAR_ASSETS:
+			msg.append('assets')
+		elif op==CLEAR_SHOTDATA:
+			msg.append('breakdown data')
+		elif op==CLEAR_VFXDATA:
+			msg.append('vfx data')
+		else:
+			raise KeyError(op)
+		msg.append('from %i shot%s' % (len(self._shots), '' if len(self._shots)==1 else 's'))
+		return ' '.join(msg)
+
+	def show_popup(self, text='', timeout=None, closable=True):
+		from qshot.qt.gpl.message import PopupMessageWidget
+		text = self.report() + ' <a href="undo">Undo</a> <a href="close"><img src=":/icons/transparent.png"><img src=":/icons/close.png"><img src=":/icons/transparent.png"></a>'
+
+		popup = self._popup = PopupMessageWidget(self._widget)
+		popup.linkClicked.connect(lambda x: self._popup_link_clicked(x))
+		popup.showMessage(text, timeout=timeout)
+
+		wdg = self._widget#.gui.mainSplitter
+		from qshot.qt import QtCore
+		popup.updatePosition(QtCore.QPoint((wdg.x()+wdg.width()/2)-50, 0))
+
+		# goddamnit, this was hard:
+		#pos_x = (self._widget.width()/2)-(popup.width()/2)
+		#globalPoint = self._widget.mapToGlobal(QtCore.QPoint(pos_x, 30))
+		#windowPoint = self.window().mapFromGlobal(globalPoint)
+		#popup.updatePosition(windowPoint)
+		popup.show()
+
+	def _popup_link_clicked(self, link):
+		#self._log.debug(link)
+		if link=='undo':
+			self.undo()
+		self._close()
+
+	def _close(self):
+		if hasattr(self, '_popup'):
+			self._popup.close()
+			self._popup.hide()
+		self._running = False
+
+def _refresh_gui_callback(cmd):
+	if cmd._operation.startswith('paste') or cmd._operation.startswith('clear'):
+		#assetboxes.clear(widget, [x['id'] for x in slected], refreshGui=True)
+		#grid.gridUpdater.injectColumn2017(**updateArgs)
+		cmd._widget.reloadPanels(reloadGrid=True)
+		cmd._widget.repaint()
+
+def _run_command(class_, *args, **kwargs):
+	widget = kwargs.get('widget')
+	if widget:
+		import weakref
+		widget.__dict__.setdefault('_commands2020', [])
+		for cmd in widget._commands2020:
+			if cmd._running:
+				cmd._close()
+
+	cmd = class_(callback=_refresh_gui_callback, *args, **kwargs)
+	cmd.execute()
+	txt = cmd.report()
+	cmd.show_popup()
+
+	if widget:
+		widget._commands2020.append(weakref.proxy(cmd))
+	return cmd
+
+def clear_shotdata(operation, shots, widget):
+	_run_command(ClearShotData, operation, shots, widget=widget)
