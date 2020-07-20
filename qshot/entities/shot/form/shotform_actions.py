@@ -138,12 +138,7 @@ def pasteShotData(widget, source_shot, target_shot, vfx=False, tags_only=False):
 	                       copy_versions=True,
 	                       columns=None)
 
-
-class ClearShotData(object):#(QtGui.Dialog):
-	"""
-	Remove breakdown data from shot - meaning all stuff we edit in the
-	ShotForm panel - not editorial, tasks, etc.
-	"""
+class ShotFormCommand(object):
 	_debugMode = 'dev' in __file__
 	_dry_run = False
 
@@ -158,66 +153,6 @@ class ClearShotData(object):#(QtGui.Dialog):
 
 	def _resolve(self):
 		self._shots_resolved = api.resolve('Shot', self._shots)
-
-	def execute(self):
-		LOG.info('')
-		self._running = True
-
-		if not self._shots_resolved:
-			self._resolve()
-		operation, shots = self._operation, self._shots_resolved
-
-		for shot in shots:
-			undo = self._undo.setdefault(shot.id, {})
-
-			if operation==CLEAR_ASSETS:
-				self.setattr(shot, 'assets', [])
-				#undo['assets'] = shot.assets
-				#if not self._dry_run:
-				#	shot.assets = []
-			else:
-				if operation==CLEAR_ALL_SHOTDATA:
-					self.setattr(shot, 'assets', [])
-					#undo['assets'] = shot.assets
-					#shot.assets = []
-
-			if operation in (CLEAR_SHOTDATA, CLEAR_ALL_SHOTDATA, CLEAR_VFXDATA):
-				for typ, key, default in [
-					('main', 'sm_anim',         ''),
-					('main', 'sm_camera',       ''),
-					('main', 'sm_moco',         ''),
-					('main', 'sm_notes',        ''),
-					('main', 'sm_passes',       ''),
-					('main', 'sm_rig',          ''),
-					('main', 'sm_set',          ''),
-					('main', 'time_of_day',     ''),
-					('main', 'shotgroup_id',    None),
-
-					('vfx', 'vfx_5k',            False),
-					('vfx', 'vfx_backdrop',      False),
-					('vfx', 'vfx_cg',            False),
-					('vfx', 'vfx_chromakey',     False),
-					('vfx', 'vfx_comp',          False),
-					('vfx', 'vfx_deflicker',     False),
-					('vfx', 'vfx_mattepainting', False),
-					('vfx', 'vfx_prep',          False),
-					('vfx', 'vfx_rigremoval',    False),
-					('vfx', 'vfx_roto',          False),
-					('vfx', 'vfx_setextension',  False),
-					('vfx', 'vfx_tracking',      False),
-					('vfx', 'sm_vfx',            ''),
-					('vfx', 'sm_mattepaint'      '')]:
-					if (CLEAR_ALL_SHOTDATA
-						or (typ=='main' and CLEAR_SHOTDATA)
-						or (typ=='vfx' and CLEAR_VFXDATA)):
-						self.setattr(shot, k, default)
-					#if shot[k] != default:
-					#	undo[k] = shot[k]
-					#	shot[k] = default
-		if not self._dry_run:
-			shots[0].commit()
-		if self._callback:
-			self._callback(self)
 
 	def setattr(self, shot, column, default):
 		undo = self._undo.setdefault(shot.id, {})
@@ -236,40 +171,25 @@ class ClearShotData(object):#(QtGui.Dialog):
 				shot[column] = default
 
 	def undo(self):
-		#self._resolve() # do it over again in case sessions has expired
 		if not self._undo:
 			return
 		for shot_id, entries in self._undo.items():
 			shot = api.resolve_one('Shot', shot_id)
 			for colname, entry in entries.items():
-				if isinstance(entry, list):
-					#if isinstance(entry[1], (int, long)):
-					entity = api.resolve_one(*entry)
-					shot[colname] = entity
-				else:
-					#entities = m.TABLES[entry[0], m.TABLES.id.in_
-					entities = api.resolve(*entry)
+				if isinstance(entry, (tuple, list)):
+					if isinstance(entry[1], (list, tuple)):
+						entities = api.resolve(entry[0], entry[1])
+					else:
+						entities = api.resolve_one(*entry)
 					shot[colname] = entities
+				else:
+					shot[colname] = entry
 		m.Shot.commit()
 		if self._callback:
 			self._callback(self)
 
-
 	def report(self):
-		op = self._operation
-		msg = ['Cleared']
-		if self._operation == CLEAR_ALL_SHOTDATA:
-			msg.append('assets, breakdown and vfx data')
-		elif op==CLEAR_ASSETS:
-			msg.append('assets')
-		elif op==CLEAR_SHOTDATA:
-			msg.append('breakdown data')
-		elif op==CLEAR_VFXDATA:
-			msg.append('vfx data')
-		else:
-			raise KeyError(op)
-		msg.append('from %i shot%s' % (len(self._shots), '' if len(self._shots)==1 else 's'))
-		return ' '.join(msg)
+		return 'Did stuff'
 
 	def show_popup(self, text='', timeout=None, closable=True):
 		from qshot.qt.gpl.message import PopupMessageWidget
@@ -302,6 +222,80 @@ class ClearShotData(object):#(QtGui.Dialog):
 			self._popup.hide()
 		self._running = False
 
+
+class ClearShotData(ShotFormCommand):#(QtGui.Dialog):
+	"""
+	Remove breakdown data from shot - meaning all stuff we edit in the
+	ShotForm panel - not editorial, tasks, etc.
+	"""
+	_breakdown_columns = [
+		('tagstr',       ''),
+		('sm_anim',      ''),
+		('sm_camera',    ''),
+		('sm_moco',      ''),
+		('sm_notes',     ''),
+		('sm_passes',    ''),
+		('sm_prop_anim', ''),
+		('sm_rig',       ''),
+		('sm_set',       ''),
+		('time_of_day',  ''),
+		('title',        ''),
+	]
+	_vfx_columns = [
+		('sm_vfx',      ''),
+		('sm_mattepaint', '')
+		]
+
+	def execute(self):
+		LOG.info('')
+		self._running = True
+
+		if not self._shots_resolved:
+			self._resolve()
+		operation, shots = self._operation, self._shots_resolved
+
+		for shot in shots:
+			undo = self._undo.setdefault(shot.id, {})
+
+			if operation==CLEAR_ASSETS:
+				self.setattr(shot, 'assets', [])
+			else:
+				if operation==CLEAR_ALL_SHOTDATA:
+					self.setattr(shot, 'assets', [])
+
+			if operation in (CLEAR_SHOTDATA, CLEAR_ALL_SHOTDATA, CLEAR_VFXDATA):
+				columns = []
+
+				for col, default in self._breakdown_columns:
+					columns.append(('main', col, default))
+				for col, default in self._vfx_columns:
+					columns.append(('vfx', col, default))
+
+				for typ, col, default in columns:
+					if (CLEAR_ALL_SHOTDATA
+						or (typ=='main' and CLEAR_SHOTDATA)
+						or (typ=='vfx' and CLEAR_VFXDATA)):
+						self.setattr(shot, col, default)
+		if not self._dry_run:
+			shots[0].commit()
+		if self._callback:
+			self._callback(self)
+
+	def report(self):
+		op = self._operation
+		msg = ['Cleared']
+		if self._operation == CLEAR_ALL_SHOTDATA:
+			msg.append('assets, breakdown and vfx data')
+		elif op==CLEAR_ASSETS:
+			msg.append('assets')
+		elif op==CLEAR_SHOTDATA:
+			msg.append('breakdown data')
+		elif op==CLEAR_VFXDATA:
+			msg.append('vfx data')
+		else:
+			raise KeyError(op)
+		msg.append('from %i shot%s' % (len(self._shots), '' if len(self._shots)==1 else 's'))
+		return ' '.join(msg)
 def _refresh_gui_callback(cmd):
 	if cmd._operation.startswith('paste') or cmd._operation.startswith('clear'):
 		#assetboxes.clear(widget, [x['id'] for x in slected], refreshGui=True)
