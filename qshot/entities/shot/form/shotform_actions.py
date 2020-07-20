@@ -1,5 +1,9 @@
 import qshot
 from qshot.qt import QtGui
+
+from qshot import api
+import qshot.sql.model as m
+
 #from qshot.entities.shot.page.shot_actions import *
 import qshot.entities.shot.form.shotform_assetboxes as assetboxes
 
@@ -18,14 +22,14 @@ CLEAR_ASSETS   = 'clear_assets'
 CLEAR_ALL_SHOTDATA = 'clear_all_shotdata'
 COPY_SHOTDATA_HACK = 'PASTE SHOT'
 
-"""
 PASTE_BUFFER = {}
+"""
 
 def copyPasteAssets(operation, shots, widget):
 	LOG.info('')
 	#import qshot.gui.pages.entity_page_gui as entity_page_gui
 	#isinstance(panelManager, entity_page_gui.PanelManager)
-	what = operation
+	operation = operation
 
 	#page = panelManager._currentPage()
 	#mainWindow = panelManager._mainWindow()
@@ -52,79 +56,69 @@ def copyPasteAssets(operation, shots, widget):
 	#pasteBuffer = pasteBuffer[projectname]['Shot']
 """
 
-def copyPasteAssets(panelManager, controller, what):
-	LOG.info('')
-	import qshot.gui.pages.entity_page_gui as entity_page_gui
-	isinstance(panelManager, entity_page_gui.PanelManager)
+def copyPasteAssets(operation, shots, page):
+	LOG.info(operation)
+	operation = operation
 
-	page = panelManager._currentPage()
-	mainWindow = panelManager._mainWindow()
-	detailsTab = panelManager._detailsTab()
+	projectname = shots[0]['projectname']
 
-	projectname = page.projectname
-	pasteBuffer = mainWindow.pasteBuffer
-	if pasteBuffer is None:
-		LOG.warn('MainWindow.pasteBuffer is None')
-		pasteBuffer = mainWindow.pasteBuffer = {}
+	PASTE_BUFFER.setdefault(projectname, {})
+	PASTE_BUFFER[projectname].setdefault('Shot', {})
 
-	pasteBuffer.setdefault(projectname, {})
-	pasteBuffer[projectname].setdefault('Shot', {})
-	pasteBuffer = pasteBuffer[projectname]['Shot']
+	if not PASTE_BUFFER:
+		qshot.RAISE_HELL('PASTE_BUFFER')
+		### Incompatibility with Copy Shot Data command
+		##text = QtGui.QApplication.clipboard().text()
+		##if text.startswith(COPY_SHOTDATA_HACK):
+		##	import qshot.api._base as api
+		##	source_shot_id = int(text.split(' ')[-1])
+		##	shot = api.resolve('Shot', source_shot_id, joinedload=['assets'])
+		##	pasteBuffer = {'shot_assets': shot.assets}
 
-	if not pasteBuffer:
-		# Incompatibility with Copy Shot Data command
-		text = QtGui.QApplication.clipboard().text()
-		if text.startswith(COPY_SHOTDATA_HACK):
-			import qshot.api._base as api
-			source_shot_id = int(text.split(' ')[-1])
-			shot = api.resolve('Shot', source_shot_id, joinedload=['assets'])
-			pasteBuffer = {'shot_assets': shot.assets}
-
-	slected = page.pageGrid.selectedData()
-	if what=='copy_assets':
+	if operation==COPY_ASSETS:
 		shot_assets = []
-		if qshot.RELX+'assets' not in slected[0]:
-			QtGui.QMessageBox.information(mainWindow, 'Error',
+		if qshot.RELX+'assets' not in shots[0]:
+			QtGui.QMessageBox.information(page.widget, 'Error',
 		                                  'No assets have been assigned to selected shot',
 		                                  QtGui.QMessageBox.Ok)
 			return
-		for shot in slected:
+		for shot in shots:
 			for ass in shot[qshot.RELX+'assets']:
 				entry = {'code': ass['code'], 'type': ass['type'], 'id': ass['id']}
 				if entry not in shot_assets:
 					shot_assets.append(entry)
-		pasteBuffer['shot_assets'] = shot_assets
+		PASTE_BUFFER['shot_assets'] = shot_assets
 
-	elif what.startswith('paste'):
-		if what==PASTE_ASSETS:
+	elif operation.startswith('paste'):
+		if operation==PASTE_ASSETS:
 			paste_assets = dict((x['id'],x)
-		                        for x in pasteBuffer.get('shot_assets'))
-		##elif what=='paste_other':
+		                        for x in PASTE_BUFFER.get('shot_assets'))
+		##elif operation=='paste_other':
 		##	paste_assets = dict((x['id'],x)
-		##                        for x in pasteBuffer.get('shot_assets')
+		##                        for x in PASTE_BUFFER.get('shot_assets')
 		##                        if x['type'].lower() not in ('char','prop','set'))
 		else:
-			typ = what.split('_')[1]
+			typ = operation.split('_')[1]
 			paste_assets = dict((x['id'],x)
-		                        for x in pasteBuffer.get('shot_assets')
+		                        for x in PASTE_BUFFER.get('shot_assets')
 		                        if x['type'].lower()==typ)
 
 		if not paste_assets:
-			QtGui.QMessageBox.warning(mainWindow, 'Error', 'Nothing to paste',
+			QtGui.QMessageBox.warning(page.widget, 'Error', 'Nothing to paste',
 		                              QtGui.QMessageBox.Ok)
 			return
 
-		for slectedShot in slected:
+		for shot in shots:
 			# Get assets that are already assigned to shot
-			shot_assets = [x for x in slectedShot.get(qshot._RELX+'assets', [])
+			shot_assets = [x for x in shot.get(qshot._RELX+'assets', [])
 			               if x['id'] not in paste_assets]
 
 			# Add paste assets to existing assets
 			assign_assets = shot_assets + paste_assets.values()
 
 			assetboxes.save_asset_mainfunction(page,
-											   project_id = slectedShot['project_id'],
-											   shot_id = slectedShot['id'],
+											   project_id = shot['project_id'],
+											   shot_id = shot['id'],
 											   assets = assign_assets,
 											   auto_create = False,
 											   commit = False,
