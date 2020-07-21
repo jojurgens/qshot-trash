@@ -308,7 +308,7 @@ def clear(parent, shot_ids, commit=True, refreshGui=True):
 
 	self.grid.gridUpdater.injectColumn2017('assets', refreshData, 'shotform_assetboxes.clear', highlight=True)
 	if refreshGui:
-		parent.reloadPanels()#injectColumn = {'assets', refreshData}, highlight=True)
+		parent.reloadPanels(reloadGrid=False)#injectColumn = {'assets', refreshData}, highlight=True)
 
 	return True
 
@@ -410,7 +410,7 @@ def _refrshGuiAfterSave(SHOT, shot_id, parent, refreshGui):
 	grid.gridUpdater.injectColumn2017(**updateArgs)
 	grid.VIEW.repaint()
 	if refreshGui:
-		parent.reloadPanels()
+		parent.reloadPanels(reloadGrid=False)
 
 
 ##def afterSave(widget, controller):

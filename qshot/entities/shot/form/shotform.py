@@ -961,32 +961,33 @@ class Form(_FormBase):
 				if hotkey:
 					def focusBunny(widget):
 						widget.setFocus()
-					action = QtGui.QAction(DADDY)
+					action = QtGui.QAction(self.daddy)
 					action.setShortcut(hotkey)
 					action.triggered[bool].connect(lambda x, w=widget: focusBunny(w)) # pyobfuscate
-					DADDY.addAction(action)
+					self.daddy.addAction(action)
 
 			if isinstance(widget, details_widgets.ComboBox):
 				# The ComboBox custom widgets emits signals for changes to lineEdit as well.
 				# Use this for all editable combos
 				# do we need editFinished or does it emit currentIndexChanged
 				widget.valueChanged.connect(
-					lambda combo, value, key=name: scratch.save(DADDY, combo, key, value))
+					lambda combo, value, key=name: scratch.save(self.daddy, combo, key, value))
 
 			elif isinstance(widget, QtGui.QComboBox):
 				widget.currentIndexChanged[str].connect(
-					lambda value, n=name, w=widget: scratch.save(DADDY, w, n, value))
+					lambda value, n=name, w=widget: scratch.save(self.daddy, w, n, value))
 
 			elif isinstance(widget, (details_widgets.CompletionTextEdit,
 				                     details_widgets.LineEdit)):
 				widget.valueChanged.connect(lambda w=widget: self.set_dirty(True, w))
-				widget.looseFocus.connect(lambda *x: self._on_widget_lost_focus(*x))
+				widget.looseFocus.connect(lambda widget, value: self._widgetLostFocus(widget, value))
 
 			elif isinstance(widget, (QtGui.QCheckBox)):
-				widget.toggled[bool].connect(lambda x, w=widget: DADDY.save(w, x))
+				widget.toggled[bool].connect(lambda x, w=widget: self.daddy.save(w, x))
 
 			elif isinstance(widget, tagEditor.TagEditor):
-				widget.tagStringChanged.connect(lambda *x: self._on_widget_lost_focus(*x))
+				widget.tagStringChanged.connect(
+				    lambda value, widget: self._widgetLostFocus(widget, value))
 
 			else:
 				print TypeError("98981 - unsupported widget type: '%s' (%s)" \
@@ -1006,9 +1007,11 @@ class Form(_FormBase):
 		                                    entity_type='Shot',
 		                                    project_id=pid)
 
-	def _on_widget_lost_focus(self, widget, value):
+	def _widgetLostFocus(self, widget, value):
 		"""Called when ``looseFocus`` is emitted by the EditWidgets.
 		This fires off ``save``."""
+		assert isinstance(widget, QtGui.QWidget), TypeError('widget')
+		assert not isinstance(value, QtGui.QWidget), TypeError('value')
 		key = widget.objectName()[2:]
 		self._log.debug(key)
 
@@ -1031,27 +1034,6 @@ class Form(_FormBase):
 				qshot.RAISE_HELL('SKIP %s: old/new value: %s/%s' % (key, widget._defaultValue, value))
 
 	def __load(): pass
-
-	#def _loadShotForm(self, sourcedata): # child
-	#	assert isinstance(sourcedata, list)
-	#	_FormBase._loadShotForm(self, sourcedata) # super
-	#	if len(sourcedata)>1:
-	#		return
-    #
-	#	ent = sourcedata[0]
-	#	if not ent:
-	#		qshot.RAISE_HELL('Shouldnt have made it here')
-	#		self._clearEntityData_NOT_USED()
-	#		return
-	#	self.setEnabled(True)
-    #
-	#	self.gui.f_id.setText(str(ent['id']))
-	#	self._set_framelength_label(sourcedata)
-    #
-	#	if self.shotGroup:
-	#		self.shotGroup.setText(sourcedata[0])
-	#	self.daddy.setting_initial_values = None
-	#	self.daddy.setCursor(Qt.ArrowCursor)
 
 	def _set_framelength_label(self, sourcedata):
 		if sourcedata[0].get('cut_duration'):# is not None and ent['cut_out'] is not None:

@@ -228,7 +228,7 @@ def save(self, widget, colname, value):
 
 def _restorePreviousSelection(self):
 	self.formGrid.reload(select_rows=[self.current_entity['id']])
-	self.reloadPanels()
+	self.reloadPanels(reloadGrid=False)
 
 
 def save_MULTI_SHITBANG(self, colname, ids, value):
