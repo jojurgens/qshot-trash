@@ -22,112 +22,6 @@ CLEAR_ASSETS   = 'clear_assets'
 CLEAR_ALL_SHOTDATA = 'clear_all_shotdata'
 COPY_SHOTDATA_HACK = 'PASTE SHOT'
 
-PASTE_BUFFER = {}
-"""
-
-def copyPasteAssets(operation, shots, widget):
-	LOG.info('')
-	#import qshot.gui.pages.entity_page_gui as entity_page_gui
-	#isinstance(panelManager, entity_page_gui.PanelManager)
-	operation = operation
-
-	#page = panelManager._currentPage()
-	#mainWindow = panelManager._mainWindow()
-	#detailsTab = panelManager._detailsTab()
-
-	projectname = shots[0]['projectname']
-	#pasteBuffer = mainWindow.pasteBuffer
-	#if pasteBuffer is None:
-	#	LOG.warn('MainWindow.pasteBuffer is None')
-	#	pasteBuffer = mainWindow.pasteBuffer = {}
-
-	### Incompatible with silliness
-	##if not PASTE_BUFFER:
-	##	# Incompatibility with Copy Shot Data command
-	##	text = QtGui.QApplication.clipboard().text()
-	##	if text.startswith(COPY_SHOTDATA_HACK):
-	##		import qshot.api._base as api
-	##		source_shot_id = int(text.split(' ')[-1])
-	##		shot = api.resolve('Shot', source_shot_id, joinedload=['assets'])
-	##		PASTE_BUFFER[projectname] = {'shot_assets': shot.assets}
-
-	PASTE_BUFFER.setdefault(projectname, {})
-	PASTE_BUFFER[projectname].setdefault('Shot', {})
-	#pasteBuffer = pasteBuffer[projectname]['Shot']
-"""
-
-def copyPasteAssets(operation, shots, page):
-	LOG.info(operation)
-	operation = operation
-
-	projectname = shots[0]['projectname']
-
-	PASTE_BUFFER.setdefault(projectname, {})
-	PASTE_BUFFER[projectname].setdefault('Shot', {})
-
-	if not PASTE_BUFFER:
-		qshot.RAISE_HELL('PASTE_BUFFER')
-		### Incompatibility with Copy Shot Data command
-		##text = QtGui.QApplication.clipboard().text()
-		##if text.startswith(COPY_SHOTDATA_HACK):
-		##	import qshot.api._base as api
-		##	source_shot_id = int(text.split(' ')[-1])
-		##	shot = api.resolve('Shot', source_shot_id, joinedload=['assets'])
-		##	pasteBuffer = {'shot_assets': shot.assets}
-
-	if operation==COPY_ASSETS:
-		shot_assets = []
-		if qshot.RELX+'assets' not in shots[0]:
-			QtGui.QMessageBox.information(page.widget, 'Error',
-		                                  'No assets have been assigned to selected shot',
-		                                  QtGui.QMessageBox.Ok)
-			return
-		for shot in shots:
-			for ass in shot[qshot.RELX+'assets']:
-				entry = {'code': ass['code'], 'type': ass['type'], 'id': ass['id']}
-				if entry not in shot_assets:
-					shot_assets.append(entry)
-		PASTE_BUFFER['shot_assets'] = shot_assets
-
-	elif operation.startswith('paste'):
-		if operation==PASTE_ASSETS:
-			paste_assets = dict((x['id'],x)
-		                        for x in PASTE_BUFFER.get('shot_assets'))
-		##elif operation=='paste_other':
-		##	paste_assets = dict((x['id'],x)
-		##                        for x in PASTE_BUFFER.get('shot_assets')
-		##                        if x['type'].lower() not in ('char','prop','set'))
-		else:
-			typ = operation.split('_')[1]
-			paste_assets = dict((x['id'],x)
-		                        for x in PASTE_BUFFER.get('shot_assets')
-		                        if x['type'].lower()==typ)
-
-		if not paste_assets:
-			QtGui.QMessageBox.warning(page.widget, 'Error', 'Nothing to paste',
-		                              QtGui.QMessageBox.Ok)
-			return
-
-		for shot in shots:
-			# Get assets that are already assigned to shot
-			shot_assets = [x for x in shot.get(qshot._RELX+'assets', [])
-			               if x['id'] not in paste_assets]
-
-			# Add paste assets to existing assets
-			assign_assets = shot_assets + paste_assets.values()
-
-			assetboxes.save_asset_mainfunction(page,
-											   project_id = shot['project_id'],
-											   shot_id = shot['id'],
-											   assets = assign_assets,
-											   auto_create = False,
-											   commit = False,
-											   refreshGui = False)
-
-		#from qshot.sql.model import Asset
-		#Asset.commit()
-
-
 def pasteShotData(widget, source_shot, target_shot, vfx=False, tags_only=False):
 	LOG.info('')
 	import qshot.api.shot as api_shot
@@ -149,42 +43,77 @@ class ShotFormCommand(object):
 		self._undo = {}
 		self._widget = widget
 		self._running = False
+		self._result = qshot.NULL
 		self._callback = callback
 
 	def _resolve(self):
 		self._shots_resolved = api.resolve('Shot', self._shots)
 
-	def setattr(self, shot, column, default):
+	def execute(self):
+		# remember to include this when subclassing:
+		"""
+		LOG.debug('Execute %s' % self.__class__.__name__)
+		self._running = True # IMPORTANT! - but should find another way to ensure popup gets hidden
+		if self._callback:
+			self._callback(self)
+		LOG.info(self.report())
+		"""
+		raise NotImplementedError('%s.execute() must be implemented on child class' % self.__class__.__name__)
+
+	def setattr(self, shot, colname, value):
 		undo = self._undo.setdefault(shot.id, {})
-		current_value = shot[column]
-		if current_value != default:
+		current_value = shot[colname]
+		if current_value != value:
+			self._result.append(shot)
 			if isinstance(current_value, list):
-				undo[column] = (current_value[0].entity_type, [x.id for x in current_value])
+				undo[colname] = [{'entity_type': x['entity_type'], 'id': x.id} for x in current_value]
 			else:
 				try:
 					# Brute force attempt to store entity
-					undo[column] = (current_value['entity_type'], current_value['id'])
+					undo[colname] = (current_value['entity_type'], current_value['id'])
 				except:
 					# nah, never mind
-					undo[column] = current_value
+					undo[colname] = current_value
 			if not self._dry_run:
-				shot[column] = default
+				shot[colname] = value
+
+			log_value = ("'%s'" % value) if isinstance(value, basestring) else value
+			LOG.debug("setattr %s = %s on %s" % (colname, log_value, shot))
+			return True
+		return False
 
 	def undo(self):
 		if not self._undo:
 			return
+		LOG.debug('Undo %s' % self.__class__.__name__)
+
 		for shot_id, entries in self._undo.items():
 			shot = api.resolve_one('Shot', shot_id)
-			for colname, entry in entries.items():
-				if isinstance(entry, (tuple, list)):
-					if isinstance(entry[1], (list, tuple)):
-						entities = api.resolve(entry[0], entry[1])
-					else:
-						entities = api.resolve_one(*entry)
-					shot[colname] = entities
+			for colname, values in entries.items():
+				if values == []:
+					set_value = []
+					LOG.debug("restore %s = [], on shot %s" % (colname, shot.code))
+				elif isinstance(values, (tuple, list)):
+					entity_type = values[0]['entity_type']
+					#entity_ids = [x['id'] for x in values]
+					set_value = api.resolve(entity_type, values)
+					LOG.debug("restore %s = %s, on shot %s"
+							  % (colname, [x['id'] for x in values], shot.code))
+				elif isinstance(values, dict):
+					set_value = api.resolve_one(values['entity_type'], values['id'])
+					LOG.debug("restore %s = %s, on shot %s" % (colname, values['id'], shot.code))
 				else:
-					shot[colname] = entry
-		m.Shot.commit()
+					set_value = values
+					log_value = ("'%s'" % values) if isinstance(values, basestring) else values
+					LOG.debug("restore %s = %s on shot %s" % (colname, log_value, shot.code))
+
+				if not self._dry_run:
+					shot[colname] = set_value
+
+		if not self._dry_run:
+			m.Shot.commit()
+			self._undo = {}
+
 		if self._callback:
 			self._callback(self)
 
@@ -193,7 +122,13 @@ class ShotFormCommand(object):
 
 	def show_popup(self, text='', timeout=None, closable=True):
 		from qshot.qt.gpl.message import PopupMessageWidget
-		text = self.report() + ' <a href="undo">Undo</a> <a href="close"><img src=":/icons/transparent.png"><img src=":/icons/close.png"><img src=":/icons/transparent.png"></a>'
+		if not self.report():
+			text = 'No changes made'
+			timeout = 2000
+		else:
+			text = self.report() + ' <a href="undo">Undo</a> <a href="close"><img src=":/icons/transparent.png"><img src=":/icons/close.png"><img src=":/icons/transparent.png"></a>'
+		if 'dev' in __file__:
+			text += '<br>%s' % str(self)
 
 		popup = self._popup = PopupMessageWidget(self._widget)
 		popup.linkClicked.connect(lambda x: self._popup_link_clicked(x))
@@ -202,12 +137,6 @@ class ShotFormCommand(object):
 		wdg = self._widget#.gui.mainSplitter
 		from qshot.qt import QtCore
 		popup.updatePosition(QtCore.QPoint((wdg.x()+wdg.width()/2)-50, 0))
-
-		# goddamnit, this was hard:
-		#pos_x = (self._widget.width()/2)-(popup.width()/2)
-		#globalPoint = self._widget.mapToGlobal(QtCore.QPoint(pos_x, 30))
-		#windowPoint = self.window().mapFromGlobal(globalPoint)
-		#popup.updatePosition(windowPoint)
 		popup.show()
 
 	def _popup_link_clicked(self, link):
@@ -247,16 +176,14 @@ class ClearShotData(ShotFormCommand):#(QtGui.Dialog):
 		]
 
 	def execute(self):
-		LOG.info('')
+		LOG.debug('Execute %s' % self.__class__.__name__)
 		self._running = True
-
 		if not self._shots_resolved:
 			self._resolve()
 		operation, shots = self._operation, self._shots_resolved
+		self._result = []
 
 		for shot in shots:
-			undo = self._undo.setdefault(shot.id, {})
-
 			if operation==CLEAR_ASSETS:
 				self.setattr(shot, 'assets', [])
 			else:
@@ -276,8 +203,12 @@ class ClearShotData(ShotFormCommand):#(QtGui.Dialog):
 						or (typ=='main' and CLEAR_SHOTDATA)
 						or (typ=='vfx' and CLEAR_VFXDATA)):
 						self.setattr(shot, col, default)
+
 		if not self._dry_run:
 			shots[0].commit()
+
+		self._result = sorted(set(self._result))
+		LOG.info(self.report())
 		if self._callback:
 			self._callback(self)
 
@@ -294,17 +225,111 @@ class ClearShotData(ShotFormCommand):#(QtGui.Dialog):
 			msg.append('vfx data')
 		else:
 			raise KeyError(op)
-		msg.append('from %i shot%s' % (len(self._shots), '' if len(self._shots)==1 else 's'))
+		msg.append('from %i shot%s' % (len(self._result), '' if len(self._shots)==1 else 's'))
 		return ' '.join(msg)
+
+class CopyPasteShotData(ShotFormCommand):
+	_paste_assets = None
+	_paste_shotdata = None
+
+	def execute(self, operation=''):
+		LOG.debug('Execute %s' % self.__class__.__name__)
+		self._running = True
+		operation = operation or self._operation
+		if operation==COPY_ASSETS:
+			self.copy_assets()
+		elif operation==PASTE_ASSETS:
+			self.paste_assets()
+
+		LOG.info(self.report())
+		if self._callback:
+			self._callback(self)
+
+	def resolve(self, assets=False):
+		joinedload = ['assets'] if assets else None
+		shot_ids = [s['id'] for s in self._shots]
+		self._shots_resolved = m.Shot.find(m.Shot.id.in_(shot_ids), joinedload=joinedload)
+		return self._shots_resolved
+
+	def copy_assets(self):
+		shot_ids = [s['id'] for s in self._shots]
+		self._shots_resolved = m.Shot.find(m.Shot.id.in_(shot_ids), joinedload=['assets'])
+
+		shot_assets = []
+		for shot in self._shots:
+			# We'll assume this is an entity with attr Shot._assets - meaning Entity, not sql record
+			# This won't be a problem in Qshot 3.5 - both have same column name
+			for ass in shot[qshot.RELX+'assets']:
+				entry = {'code': ass['code'], 'id': ass['id']}
+				if entry not in shot_assets:
+					shot_assets.append(entry)
+		self.__class__._paste_assets = shot_assets
+
+	def paste_assets(self):
+		self._result = {'shots': [], 'assets': []}
+
+		def _get_paste():
+			paste = {}
+			all_assets = []
+			for shot in self._shots:
+				shot_assets = [{'code': ass['code'], 'id': ass['id']} for ass in shot[qshot.RELX+'assets']]
+				stuff_to_paste = False
+				for ass in self.__class__._paste_assets:
+					#entry = {'code': ass['code'], 'id': ass['id']}
+					if ass not in shot_assets:
+						shot_assets.append(ass)
+						if ass not in self._result['assets']:
+							self._result['assets'].append(ass)
+						if shot not in self._result['shots']:
+							self._result['shots'].append(shot)
+						stuff_to_paste = True
+
+				if stuff_to_paste:
+					all_assets.extend(shot_assets)
+					paste[shot['id']] = sorted(shot_assets, key=lambda x: x['code'])
+			return paste, all_assets
+		paste, all_assets = _get_paste()
+
+		if not paste:
+			self._result = {}
+			return
+
+		if paste:
+			asset_ids = sorted(set([ass['id']
+									for shot_assets in paste.values()
+									for ass in shot_assets]))
+
+			# Get all assets we're pasting from db, and shots we're pasting on
+			assets_db = dict((x.id, x) for x in m.Asset.find(m.Asset.id.in_(asset_ids)))
+			shots_db  = dict((x.id, x) for x in m.Shot.find(m.Shot.id.in_(paste.keys()), joinedload=['assets']))
+
+			#if not self._dry_run:
+			for shot_id, assets_to_paste in paste.items():
+				shot_db = shots_db[shot_id]
+				assets_to_paste_db = [assets_db[ass['id']] for ass in assets_to_paste]
+
+				# Store currently assigned assets on shot
+				self._undo.setdefault(shot_db.id, {})
+				self._undo[shot_db.id]['assets'] = [{'entity_type': 'Asset', 'id': ass.id}
+													for ass in shot_db.assets]
+				if not self._dry_run:
+					shot_db.assets = assets_to_paste_db
+
+			if not self._dry_run:
+				shot_db.commit()
+
+	def report(self):
+		if self._result:
+			return 'Added %i assets to %i shots' % (len(self._result['assets']), len(self._result['shots']))
+
+
 def _refresh_gui_callback(cmd):
+	LOG.debug('Executing callback from '+str(cmd))
 	if cmd._operation.startswith('paste') or cmd._operation.startswith('clear'):
-		#assetboxes.clear(widget, [x['id'] for x in slected], refreshGui=True)
-		#grid.gridUpdater.injectColumn2017(**updateArgs)
 		cmd._widget.reloadPanels(reloadGrid=True)
 		cmd._widget.repaint()
 
-def _run_command(class_, *args, **kwargs):
-	widget = kwargs.get('widget')
+def _run_command(class_, operation, shots, widget=None):
 	if widget:
 		import weakref
 		widget.__dict__.setdefault('_commands2020', [])
@@ -312,14 +337,18 @@ def _run_command(class_, *args, **kwargs):
 			if cmd._running:
 				cmd._close()
 
-	cmd = class_(callback=_refresh_gui_callback, *args, **kwargs)
+	cmd = class_(operation, shots, widget, callback=_refresh_gui_callback)
 	cmd.execute()
-	txt = cmd.report()
-	cmd.show_popup()
 
-	if widget:
-		widget._commands2020.append(weakref.proxy(cmd))
+	if widget and operation.startswith('paste') or operation.startswith('clear') and cmd._result:
+		cmd.show_popup()
+		widget._commands2020.append(weakref.proxy(cmd)) # maybe just the popup
 	return cmd
 
 def clear_shotdata(operation, shots, widget):
+	LOG.debug(operation)
 	_run_command(ClearShotData, operation, shots, widget=widget)
+
+def copy_paste(operation, shots, widget):
+	LOG.debug(operation)
+	_run_command(CopyPasteShotData, operation, shots, widget=widget)

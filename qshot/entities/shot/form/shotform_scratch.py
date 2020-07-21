@@ -329,16 +329,10 @@ def copyPasteClear(self, operation):
 					   ac.CLEAR_SHOTDATA,
 					   ac.CLEAR_VFXDATA,
 					   ac.CLEAR_ASSETS):
-		ac.clearShotData(self, self.formGrid, operation)
+		ac.clear_shotdata(operation, slectedShots, self)
 
 	elif operation in (ac.COPY_ASSETS,
 					   ac.PASTE_ASSETS):
-		#ac.copyPasteAssets(operation, slectedShots, self.window())
-		ac.copyPasteAssets(self.PANELS, self.formGrid, operation)
+		ac.copy_paste(operation, slectedShots, self)
 	else:
 		raise KeyError('Unknown operation: %s' % operation)
-
-	if operation.startswith('paste') or operation.startswith('clear'):
-		#assetboxes.clear(widget, [x['id'] for x in slected], refreshGui=True)
-		self.reloadPanels()
-		self.repaint()
