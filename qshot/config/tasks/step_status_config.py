@@ -53,7 +53,7 @@ STEP_STATUS_CONFIG = _(
                       'layout','block','anim','sim','light','render',CLEAN,
                       'denoise', VFX,'comp','geotrack','plate','mocap',
                       'shoot', 'clean','slap', 'offline', 'color2d',
-                      'water','cache_anim','assetsim', 'preview',
+                      'water','cache_anim','assetsim', 'preview', 'previz',
                       'clothsim', 'hairsim', 'prep', 'prodlight', 'colkey'],
 
     playable_steps_2 = _( # @049231
