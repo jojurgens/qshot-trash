@@ -152,9 +152,9 @@ class MainWidget(_mainWidgetBase):
 		self.groupedViewWidget.toolBar.filtersChanged.connect(self.filtersChanged)
 
 	def setProject(self, project):
-		self.groupedViewWidget.toolBar.stepCombo.populate('Asset', project, blockSignals=True)
+		self.groupedViewWidget.toolBar.stepCombo._populateStepCombo('Asset', project)
 		if not DEPR_OLD:
-			self.fileList.toolBar.stepCombo.populate('Asset', project, blockSignals=True)
+			self.fileList.toolBar.stepCombo.populate('Asset', project)
 		self.clear()
 
 	def slectedFiles(self):
