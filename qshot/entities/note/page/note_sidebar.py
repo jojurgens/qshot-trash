@@ -59,16 +59,9 @@ class SideBarUi(sidebar.SideBarGui, ui.Ui_Form):
 
 	def buildSidebar(self):
 		self.setFrameShape(QtGui.QFrame.Panel)
-		#mainWidget = QtGui.QWidget(self)
-		#mainWidget.setFixedWidth(190)
-		##mainLayout = QtGui.QHBoxLayout(mainWidget)
 
 		self.setupUi(self)
 		self.DADDY.setObjectName(self.DADDY._WIDGETNAMEX) # hack
-
-##		layout = QtGui.QVBoxLayout(self)
-##		self = self
-##		self.mainLayout.insertLayout(0, layout)
 
 		self.pushButton_type_todo.setIcon(qicons.qshot.todo.getQIcon())
 		self.pushButton_type_sticky.setIcon(qicons.qshot.sticky.getQIcon())
@@ -79,23 +72,24 @@ class SideBarUi(sidebar.SideBarGui, ui.Ui_Form):
 		for butt in (self.button_inBox, self.button_sentNotes, self.button_allNotes,
 		             self.checkBox_showClosedNotes, self.checkBox_activeProjectsOnly,
 		             self.pushButton_type_todo, self.pushButton_type_sticky, self.pushButton_type_info):
-			butt.clicked.connect(lambda: self.DADDY.sidebar_filters_changed.emit())
+			butt.clicked.connect(lambda *x: emit())
 
-		self.projectMenuButton.changed.connect(emit)
+		self.projectMenuButton.changed.connect(lambda *x: emit())
 		self.clearProjectButton.clicked.connect(self.projectMenuButton.clearProject)
 
-		self.checkBox_noteCreated.clicked.connect(emit)
-		self.combo_noteCreatedWhen.currentIndexChanged.connect(emit)
-		self.noteDate.dateChanged.connect(emit)
+		self.checkBox_noteCreated.clicked.connect(lambda *x: emit())
+		self.combo_noteCreatedWhen.currentIndexChanged.connect(lambda *x: emit())
+		self.noteDate.dateChanged.connect(lambda *x: emit())
 
 		for lineEdit in (self.f_subject, self.f_author,
 		                 self.f_link_code, self.f_step):
-			lineEdit.funkyTextEditDone.connect(
-			    lambda x: self.DADDY.sidebar_filters_changed.emit())
-			##if CONFIG.debug2.text_search_delay:
-			##	lineEdit.setDelay(1)
-			##	lineEdit.textEditedDelayed.connect(
-			##	    lambda x: self.DADDY.sidebar_filters_changed.emit())
+			lineEdit.funkyTextEditDone.connect(lambda *x: emit())
+
+		self.button_sentNotes.clicked[bool].connect(self.f_author.setDisabled)
+		self.button_sentNotes.clicked[bool].connect(self.f_author.setEnabled)
+		self.button_allNotes.clicked[bool].connect(self.f_author.setEnabled)
+		self.checkBox_noteCreated.clicked[bool].connect(self.combo_noteCreatedWhen.setEnabled)
+		self.checkBox_noteCreated.clicked[bool].connect(self.noteDate.setEnabled)
 
 
 class SideBar(sidebar.SideBar):
