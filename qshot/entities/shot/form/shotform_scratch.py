@@ -316,14 +316,15 @@ def copyPasteClear(self, operation):
 	elif operation in (ac.PASTE_SHOTDATA,
 					   ac.PASTE_VFXDATA,
 					   ac.PASTE_TAGS):
-		text = QtGui.QApplication.clipboard().text()
-		if not text.startswith(ac.COPY_SHOTDATA_HACK):
-			self.app18.gui.show_warning('No shot in paste buffer')
-			return
-		source_shot_id = int(text.split(' ')[-1])
-		ac.pasteShotData(self, source_shot_id,
-						 current_shot,
-						 tags_only = (operation==ac.PASTE_TAGS))
+		##text = QtGui.QApplication.clipboard().text()
+		##if not text.startswith(ac.COPY_SHOTDATA_HACK):
+		##	self.app18.gui.show_warning('No shot in paste buffer')
+		##	return
+		##source_shot_id = int(text.split(' ')[-1])
+		##ac.pasteShotData(self, source_shot_id,
+		##				 current_shot,
+		##				 tags_only = (operation==ac.PASTE_TAGS))
+		ac.copy_paste(operation, slectedShots, self)
 
 	elif operation in (ac.CLEAR_ALL_SHOTDATA,
 					   ac.CLEAR_SHOTDATA,

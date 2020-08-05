@@ -855,11 +855,15 @@ class Form(_FormBase):
 		else:
 			self.shotGroup = None
 
-		if hasattr(self.gui, 'button_edit'):
-			self.editMenu = details_widgets.EditMenu(self.daddy)
-			self.gui.button_edit.setMenu(self.editMenu)
+		self.editMenus = {}
+		for k in ('all', 'paste', 'clear'):
+			editButton = getattr(self.gui, 'editButton_'+ k, None)
+			if editButton:
+				self.editMenus[k] = details_widgets.EditMenu(self.daddy, k)
+				editButton.setMenu(self.editMenus[k])
 
 		if hasattr(self.gui, 'button_shot'):
+			qshot.RAISE_HELL('button_shot')
 			self.shotMenu = details_widgets.EditMenu(self.daddy)
 			self.gui.button_shot.setMenu(self.editMenu)
 
@@ -936,7 +940,7 @@ class Form(_FormBase):
 		self.gui.assetTab.assetBoxChanged.connect(lambda *x: self.daddy.saveAssets(*x))
 		self.gui.assetTab.copyPasteClear.connect(lambda x: self.daddy.copyPasteClear(x))
 
-		if hasattr(self, 'editMenu'):
+		for menu in self.editMenus.values():
 			self.editMenu._copyPasteClear.connect(self.daddy.copyPasteClear)
 
 	def _connect_help(self, daddy):

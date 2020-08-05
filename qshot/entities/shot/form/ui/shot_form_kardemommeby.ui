@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>1461</width>
-    <height>827</height>
+    <height>412</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -141,11 +141,11 @@ Selected</string>
                   </widget>
                  </item>
                  <item>
-                  <widget class="QPushButton" name="button_create_take">
+                  <widget class="QPushButton" name="editButton_clear">
                    <property name="minimumSize">
                     <size>
-                     <width>80</width>
-                     <height>30</height>
+                     <width>60</width>
+                     <height>25</height>
                     </size>
                    </property>
                    <property name="maximumSize">
@@ -179,24 +179,24 @@ QPushButton::menu-indicator {
     subcontrol-origin: padding;
     subcontrol-position: right center;
     left:0px;
-    right:7px;
+    right:2px;
 }</string>
                    </property>
                    <property name="text">
-                    <string> QTake</string>
+                    <string>Clear   </string>
                    </property>
                    <property name="icon">
-                    <iconset>
-                     <normaloff>../../icons/icons/film/camera_negative.png</normaloff>../../icons/icons/film/camera_negative.png</iconset>
+                    <iconset resource="../../../../ui/icons_gui/gui.qrc">
+                     <normaloff>:/icons/close.png</normaloff>:/icons/close.png</iconset>
                    </property>
                   </widget>
                  </item>
                  <item>
-                  <widget class="QPushButton" name="button_edit">
+                  <widget class="QPushButton" name="editButton_copy">
                    <property name="minimumSize">
                     <size>
                      <width>60</width>
-                     <height>30</height>
+                     <height>25</height>
                     </size>
                    </property>
                    <property name="maximumSize">
@@ -230,7 +230,109 @@ QPushButton::menu-indicator {
     subcontrol-origin: padding;
     subcontrol-position: right center;
     left:0px;
-    right:7px;
+    right:2px;
+}</string>
+                   </property>
+                   <property name="text">
+                    <string>Copy</string>
+                   </property>
+                   <property name="icon">
+                    <iconset resource="../../../../ui/icons_gui/gui.qrc">
+                     <normaloff>:/icons/actions/copy.png</normaloff>:/icons/actions/copy.png</iconset>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QPushButton" name="editButton_paste">
+                   <property name="minimumSize">
+                    <size>
+                     <width>75</width>
+                     <height>25</height>
+                    </size>
+                   </property>
+                   <property name="maximumSize">
+                    <size>
+                     <width>80</width>
+                     <height>16777215</height>
+                    </size>
+                   </property>
+                   <property name="focusPolicy">
+                    <enum>Qt::NoFocus</enum>
+                   </property>
+                   <property name="styleSheet">
+                    <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+	font-size: 8pt;
+    background: rgb(100,100,100);
+   /* background: rgb(69,121,186);	#4479BA*/
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    /*background:  rgb(90,158,242); 5a9ef2*/
+	background:  rgb(69,121,186);	/*#4479BA*/
+ }
+QPushButton::pressed {
+    background:  rgb(47,109,186); /*2f6dba*/
+ }
+QPushButton::menu-indicator {
+    subcontrol-origin: padding;
+    subcontrol-position: right center;
+    left:0px;
+    right:2px;
+}</string>
+                   </property>
+                   <property name="text">
+                    <string>Paste  </string>
+                   </property>
+                   <property name="icon">
+                    <iconset resource="../../../../ui/icons_gui/gui.qrc">
+                     <normaloff>:/icons/actions/paste.png</normaloff>:/icons/actions/paste.png</iconset>
+                   </property>
+                  </widget>
+                 </item>
+                 <item>
+                  <widget class="QPushButton" name="editButton_all">
+                   <property name="minimumSize">
+                    <size>
+                     <width>60</width>
+                     <height>25</height>
+                    </size>
+                   </property>
+                   <property name="maximumSize">
+                    <size>
+                     <width>80</width>
+                     <height>16777215</height>
+                    </size>
+                   </property>
+                   <property name="focusPolicy">
+                    <enum>Qt::NoFocus</enum>
+                   </property>
+                   <property name="styleSheet">
+                    <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+	font-size: 8pt;
+    background: rgb(100,100,100);
+   /* background: rgb(69,121,186);	#4479BA*/
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    /*background:  rgb(90,158,242); 5a9ef2*/
+	background:  rgb(69,121,186);	/*#4479BA*/
+ }
+QPushButton::pressed {
+    background:  rgb(47,109,186); /*2f6dba*/
+ }
+QPushButton::menu-indicator {
+    subcontrol-origin: padding;
+    subcontrol-position: right center;
+    left:0px;
+    right:2px;
 }</string>
                    </property>
                    <property name="text">
@@ -264,22 +366,6 @@ QPushButton::menu-indicator {
                <property name="margin">
                 <number>7</number>
                </property>
-               <item>
-                <spacer name="verticalSpacer_2">
-                 <property name="orientation">
-                  <enum>Qt::Vertical</enum>
-                 </property>
-                 <property name="sizeType">
-                  <enum>QSizePolicy::Fixed</enum>
-                 </property>
-                 <property name="sizeHint" stdset="0">
-                  <size>
-                   <width>20</width>
-                   <height>40</height>
-                  </size>
-                 </property>
-                </spacer>
-               </item>
               </layout>
              </widget>
             </item>
@@ -301,8 +387,8 @@ QPushButton::menu-indicator {
            <rect>
             <x>0</x>
             <y>0</y>
-            <width>854</width>
-            <height>749</height>
+            <width>782</width>
+            <height>518</height>
            </rect>
           </property>
           <layout class="QVBoxLayout" name="verticalLayout_4">
@@ -1647,7 +1733,7 @@ QLabel::disabled {color: rgb(120, 120, 120)}</string>
                            </property>
                            <property name="minimumSize">
                             <size>
-                             <width>60</width>
+                             <width>30</width>
                              <height>0</height>
                             </size>
                            </property>
@@ -3467,8 +3553,8 @@ p, li { white-space: pre-wrap; }
         <rect>
          <x>0</x>
          <y>0</y>
-         <width>578</width>
-         <height>807</height>
+         <width>633</width>
+         <height>392</height>
         </rect>
        </property>
        <layout class="QHBoxLayout" name="horizontalLayout_8">
@@ -3601,6 +3687,57 @@ p, li { white-space: pre-wrap; }
                 </property>
                 <property name="flat">
                  <bool>true</bool>
+                </property>
+               </widget>
+              </item>
+              <item>
+               <widget class="QPushButton" name="button_create_take">
+                <property name="minimumSize">
+                 <size>
+                  <width>80</width>
+                  <height>30</height>
+                 </size>
+                </property>
+                <property name="maximumSize">
+                 <size>
+                  <width>80</width>
+                  <height>16777215</height>
+                 </size>
+                </property>
+                <property name="focusPolicy">
+                 <enum>Qt::NoFocus</enum>
+                </property>
+                <property name="styleSheet">
+                 <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+	font-size: 8pt;
+    background: rgb(100,100,100);
+   /* background: rgb(69,121,186);	#4479BA*/
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    /*background:  rgb(90,158,242); 5a9ef2*/
+	background:  rgb(69,121,186);	/*#4479BA*/
+ }
+QPushButton::pressed {
+    background:  rgb(47,109,186); /*2f6dba*/
+ }
+QPushButton::menu-indicator {
+    subcontrol-origin: padding;
+    subcontrol-position: right center;
+    left:0px;
+    right:7px;
+}</string>
+                </property>
+                <property name="text">
+                 <string> QTake</string>
+                </property>
+                <property name="icon">
+                 <iconset>
+                  <normaloff>../../icons/icons/film/camera_negative.png</normaloff>../../icons/icons/film/camera_negative.png</iconset>
                 </property>
                </widget>
               </item>
@@ -4446,7 +4583,6 @@ p, li { white-space: pre-wrap; }
  </tabstops>
  <resources>
   <include location="../../../../ui/icons/qrc.qrc"/>
-  <include location="../../../../ui/icons_gui/gui.qrc"/>
   <include location="../../../../ui/icons_gui/gui.qrc"/>
  </resources>
  <connections>

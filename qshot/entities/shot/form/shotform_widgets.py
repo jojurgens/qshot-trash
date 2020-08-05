@@ -539,33 +539,42 @@ def AssetContextMenu(*args, **kwargs):
 
 class EditMenu(QtGui.QMenu):
 	_copyPasteClear = QtCore.pyqtSignal(str)
+	_what = 'all'
 
-	def __init__(self, parent):
+	def __init__(self, parent, what):
 		super(EditMenu, self).__init__(parent)
 		self.setTearOffEnabled(True)
-		window = self.parent().topLevelWidget()
+		self._what = what
+		self.populate()
 
+	def populate(self):
+		emit = self._copyPasteClear.emit
+		makeAction = lambda *x: qth.makeAction(self, *x)
 		copyIcon = qicons.Icon(qshot.ROOT + '/ui/icons_gui/actions/copy.png')
 		pasteIcon = qicons.Icon(qshot.ROOT + '/ui/icons_gui/actions/paste.png')
 
-		emit = self._copyPasteClear.emit
-		makeAction = lambda *x: qth.makeAction(self, *x)
-		makeAction('Copy Shot Data',  lambda x: emit(ac.COPY_SHOTDATA), copyIcon)
-		makeAction('Paste Shot Data', lambda x: emit(ac.PASTE_SHOTDATA), pasteIcon)
-		makeAction('Paste Vfx Data',  lambda x: emit(ac.PASTE_VFXDATA), pasteIcon)
-		makeAction('Paste Tags', lambda x: emit(ac.PASTE_TAGS), pasteIcon)
-		self.addSeparator()
+		if self._what=='all':
+			makeAction('Copy',  lambda x: emit(ac.COPY_SHOTDATA), copyIcon)
+			self.addSeparator()
 
-		makeAction('Copy Assets',   lambda x: emit(ac.COPY_ASSETS), copyIcon)
-		makeAction('Paste Assets',  lambda x: emit(ac.PASTE_ASSETS), pasteIcon)
-		self.addSeparator()
+		if self._what in ('paste', 'all'):
+			makeAction('Paste Shot Data', lambda x: emit(ac.PASTE_SHOTDATA), pasteIcon)
+			makeAction('Paste Vfx Data',  lambda x: emit(ac.PASTE_VFXDATA), pasteIcon)
+			makeAction('Paste Tags', lambda x: emit(ac.PASTE_TAGS), pasteIcon)
+			self.addSeparator()
+
+		##makeAction('Copy Assets',   lambda x: emit(ac.COPY_ASSETS), copyIcon)
+		##makeAction('Paste Assets',  lambda x: emit(ac.PASTE_ASSETS), pasteIcon)
+		##self.addSeparator()
 
 		##qth.makeAction(self, 'Paste Chars', lambda x: emit(ac.PASTE_CHAR), pasteIcon)
 		##qth.makeAction(self, 'Paste Set',   lambda x: emit('paste_set'), pasteIcon)
 		##qth.makeAction(self, 'Paste Props',     lambda x: emit('paste_prop'), pasteIcon)
 		##self.addSeparator()
 
-		makeAction('Clear All Shot Data', lambda x: emit(ac.CLEAR_ALL_SHOTDATA), qicons.actions.clear_small)
-		makeAction('Clear Shot Info',     lambda x: emit(ac.CLEAR_SHOTDATA), qicons.actions.clear_small)
-		makeAction('Clear VFX Data',      lambda x: emit(ac.CLEAR_VFXDATA), qicons.actions.clear_small)
-		makeAction('Clear Assets',        lambda x: emit(ac.CLEAR_ASSETS), qicons.actions.clear_small)
+		if self._what in ('clear', 'all'):
+			makeAction('Clear All Shot Data', lambda x: emit(ac.CLEAR_ALL_SHOTDATA), qicons.actions.clear_small)
+			makeAction('Clear Shot Info',     lambda x: emit(ac.CLEAR_SHOTDATA), qicons.actions.clear_small)
+			makeAction('Clear VFX Data',      lambda x: emit(ac.CLEAR_VFXDATA), qicons.actions.clear_small)
+			##makeAction('Clear Assets',        lambda x: emit(ac.CLEAR_ASSETS), qicons.actions.clear_small)
+
