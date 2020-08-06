@@ -1,16 +1,15 @@
 QComboBox {
-    /*selection-background-color: #3d8ec9;*/
-    background-color: rgb(80, 80, 80);
+    background-color: rgb(75, 75, 75);
     border-style: solid;
     border: 1px solid rgb(55, 55, 55);
     border-radius: 2px;
     padding: 1px;
     padding-left: 4px;
-    /*min-width: 75px;*/
 }
 
 QComboBox:disabled {
-    background-color: rgb(65,65,65);
+    background-color: rgb(60,60,60);
+    border: 1px solid rgb(60, 60, 60);
 }
 
 QComboBox:hover{
@@ -35,27 +34,26 @@ QComboBox::drop-down {
     subcontrol-position: top right;
     width: 15px;
 
-    border-left: 1px solid rgb(60, 60, 60);
+    border-left: 1px solid rgb(55, 55, 55);
     border-top-right-radius: 3px;
     border-bottom-right-radius: 3px;
 }
 
 QComboBox::drop-down:disabled {
-
     border-left: 1px solid rgb(45,45,45);
 }
 
-QComboBox::down-arrow {
+QComboBox::down-arrow:disabled {
     image: url(:/qss_icons/rc/down_arrow_disabled.png);
+}
+
+QComboBox::down-arrow:on,
+QComboBox::down-arrow:hover,
+QComboBox::down-arrow:focus {
+    image: url(:/qss_icons/rc/down_arrow.png);
 }
 
 QComboBox QLineEdit {
     background-color: [BASE];
     border: 1px solid rgb(40,40,40);
-}
-
-QComboBox::down-arrow:on, 
-QComboBox::down-arrow:hover,
-QComboBox::down-arrow:focus {
-    image: url(:/qss_icons/rc/down_arrow.png);
 }

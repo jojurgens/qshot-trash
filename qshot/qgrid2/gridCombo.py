@@ -1,4 +1,6 @@
 __all__ = ['GridSelectCombo', 'connectComboToGrid']
+
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.config._stupid_gui_config as gui
@@ -142,10 +144,13 @@ class GridSelectCombo(QtGui.QWidget):
 		print 'selectNext', currIdx
 		#self.combo.blockSignals(False)
 
+	@qshot.swallow
 	def setValue(self, value, blockSignals=True):
+		if self.items is None:
+			return
 		LOG.debug('')
 		currentSeqIndex = 0
-		if value!='':
+		if value != '':
 			for i, q in enumerate(self.items):
 				if q==value:
 					currentSeqIndex = i + self.firstEmpty # ugly bugly

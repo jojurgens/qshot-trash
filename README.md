@@ -5,9 +5,14 @@ The pipeline that ate Tokyo
 
 55 
 June-July
-Copy paste tags. 
-Add multiple tags by separating each with a comma
-Mutiple Shot Details improvements for Kardemommeby
+
+* TagEditor fixes
+  - Copy paste tags
+  - Moved tagEditor
+  - Add multiple tags by separating each with a comma
+  - Clear tags option in dialog
+  - Removed a lot of trash
+* Multiple Shot Details improvements for Kardemommeby
 
 54y-z
 * Fixed Rv playback from Task page

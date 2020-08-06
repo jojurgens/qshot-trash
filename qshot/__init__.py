@@ -28,6 +28,7 @@ _tm = _time.time()
 
 _QGRID_ENTITY = True
 _NOCOMMIT = False
+_BREAKPOINT = None
 RELX = '_' # backwards compatibility stupidity
 _RELX = '_' # backwards compatibility stupidity
 

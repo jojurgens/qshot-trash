@@ -76,12 +76,6 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 	  'entities': [{'code': u'09_tree_trunk_002', 'id': 1778L, ...}],
 	  'value': u'asdad'}
 	"""
-	if caller not in ('Model.setData', 'save'+'_multiple_jan2017',
-                      '_command_delegator>save'+'_multiple_sep2014',
-	                  'details_scratch.save', 'setSails-buttonCallback'):
-		qshot.RAISE_HELL("_onDataChanged caller='%s'" % caller)
-##	if hello not in (:
-##		qshot.RAISE_HELL('GRID_onDataChanged hello')
 	assert isinstance(column, basestring),  TypeError("'column' must be string")
 	assert isinstance(entities, (list, tuple)), TypeError("'entities' must be list")
 	assert isinstance(caller, basestring),  TypeError("'caller' must be string")

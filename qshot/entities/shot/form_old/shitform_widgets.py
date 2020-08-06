@@ -12,6 +12,8 @@ import qshot.gui.widgets.tagEditor as tagEditor
 import qshot.icons2 as qicons2
 import shitform_actions
 
+from qshot.gui.widgets.tagEditor.tagEditor import TagEditor as TagWidget
+
 from qshot.loggers2 import getLogger, getLogName
 _LOGNAME = getLogName(__file__)
 
@@ -531,6 +533,18 @@ def AssetContextMenu(*args, **kwargs):
 				for entry in self.pconfig.LAYERS:
 					callback = lambda x, value=entry: \
 					    self.save_MULTI_SHITBANG('sm_passes', value)
+					self.makeAction(entry, callback)
+
+			if code =='sm_moco':
+				for entry in ('', 'Fixed', 'Overscan', 'Pan/Tilt', 'Track'):
+					callback = lambda x, value=entry: \
+					    self.save_MULTI_SHITBANG('sm_moco', value)
+					self.makeAction(entry, callback)
+
+			if code =='sm_framing':
+				for thing in ('', 'ECU', 'CU', 'MCU', 'MS', 'WS', 'LS', 'ELS'):
+					callback = lambda x, value=entry: \
+					    self.save_MULTI_SHITBANG('sm_moco', value)
 					self.makeAction(entry, callback)
 
 			self.addSeparator()

@@ -250,6 +250,7 @@ class DisplayData(QtCore.QObject):
 
 		if newRows:
 			self.addRows(newRows)
+		self.emitLayoutChanged.emit()
 		return newRows, existingRows
 
 	def addRows(self, sourceData):

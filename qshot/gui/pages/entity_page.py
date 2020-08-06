@@ -556,14 +556,9 @@ class EntityPage(object):
 		page.sidebar.accordions['seqlist'].setShowClearButton(True, repaint=True)
 
 		page.sidebar.boxes['seqlist'].content.selectSequences(sequences)
-		filters = page.getPageFilters('load')
 		page.loadManager.gigaLoad(caller='setSelectedSequences')
 		if shot_ids:
-			page.pageGrid.viewManager.selectRowsById(shot_ids,
-		                                             emit_selection_changed = True,
-		                                             highlight = 1000,
-		                                             highlightColor = (56,132,54))
-			#modelIndexes = page.pageGrid.VIEW.getSelectedIndexes()
+			page.pageGrid._slectRowsById(shot_ids, emitSelectionChanged=True, highlight=1000, highlightColor=(56,132,54))
 
 	def _setPageContextTest(self, entities):
 		# Testing this for now to figure out how to use it

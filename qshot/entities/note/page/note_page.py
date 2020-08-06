@@ -63,7 +63,7 @@ class EntityPage_Gui(entity_page_gui.EntityPage_Gui):
 ##		self._notePanel._set_show_closed_notes_visibility(False)
 
 		self.pageGrid.view3().setSelectionMode(QtGui.QAbstractItemView.SingleSelection)
-		self.toolBar.sig_note_filters_changed.connect(self.page.load) # deprecate!
+		self.toolBar.sig_note_filters_changed.connect(self.page.load) # deprecate this
 
 ##		layout, TAB = self._hacky_sidebar_right_tabs(self.GUI.page_layout)
 ##		import qshot.entities.note.note_edit as note_edit
@@ -176,7 +176,7 @@ class Page(entity_page.EntityPage, playback.PlaybackMixin):
 
 	def buildPageGui(self, subtabNameHack=False):
 		super(Page, self).buildPageGui(subtabNameHack=subtabNameHack)
-		self.toolBar.sig_note_filters_changed.connect(self.load)
+		self.toolBar.sig_note_filters_changed.connect(self.load)# deprecate this
 		"""
 					warnings.warn(repr(err))
 			tm = time.time()

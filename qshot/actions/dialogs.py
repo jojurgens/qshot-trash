@@ -54,8 +54,7 @@ class showScheduleWindow(qshot.Command):
 		page = self.parent.page()
 		if page.page_type == 'Shot' and page.projectname == 'hakkebakke'\
 			and shot['id'] in [x['id'] for x in page.ENTITY_LIST2]:
-				page.GRID.select_rows_by_id([shot['id']],
-				                             emit_selection_changed=True)
+				page.GRID._slectRowsById([shot['id']], emitSelectionChanged=True)
 
 		else:
 			args = {'sequences': [shot.seqname],

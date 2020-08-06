@@ -520,9 +520,9 @@ class Computer(_b.EntityBase, DeclarativeBase):
 	human_readable_memory = sq.Column(sq.String(128), default='')
 	location            = sq.Column(sq.String(128),   default='')
 	ip_address          = sq.Column(sq.String(128),   default='')
-	last_boot_up_time   = sq.Column(sq.DateTime)
+	last_boot_up_time   = sq.Column(sq.DateTime, info={'no_events': True})
 	number_of_processors= sq.Column(sq.Integer,       default=0)
-	spiceworks_id       = sq.Column(sq.Integer,       default=0)
+	spiceworks_id       = sq.Column(sq.Integer,       default=0, info={'no_events': True})
 	spiceworks_sync     = sq.Column(sq.DateTime)
 	qshot               = sq.Column(sq.String(24),    default='')
 	qshot_branch        = sq.Column(sq.String(24),    default='master')
@@ -543,6 +543,7 @@ class Computer(_b.EntityBase, DeclarativeBase):
 	maya2019            = sq.Column(sq.String(3),     default='')
 	linux               = sq.Column(sq.Boolean,       default=0)
 	comprank            = sq.Column(sq.Integer,       default=0)
+	# DELETE FROM eventlog WHERE entity_type = 'Computer' AND attribute_name IN ('last_boot_up_time', 'spiceworks_id')
 
 # =============================================================================
 
@@ -557,7 +558,7 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 	projectname = sq.Column(sq.Unicode(64))
 	status      = sq.Column(sq.String(16), default='') # NULL damnit!
 
-	location    = sq.Column(sq.String(64))
+	location    = sq.Column(sq.String(512))
 	char_names  = sq.Column(sq.String(888))
 	tagstr      = sq.Column(sq.Unicode(512), default=u'')
 
@@ -674,19 +675,25 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	# GODDAMN IDIOT! 2018-11-02
 	##if not qshot._CUSTOM_COLUMNS:
 	## The remaining are stop motion columns. We'll just hide most of them in Qshot 3
-	sm_passes          = sq.Column(sq.Unicode(400),  default=u'', info={'name': 'Layers to shoot'})
-	sm_notes           = sq.Column(sq.Unicode(800),  default=u'')
-	sm_anim            = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Animation notes'})
-	sm_set             = sq.Column(sq.Unicode(512),  default=u'', info={'name': 'Set notes'})
-	sm_prop_anim       = sq.Column(sq.Unicode(256),  default=u'')
+	sm_passes          = sq.Column(sq.Unicode(400),  default=u'', info={'name': 'Layers'})
+	sm_notes           = sq.Column(sq.Unicode(800),  default=u'', info={'name': 'Comments'})
+	sm_anim            = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Anim Comments'})
+	sm_set             = sq.Column(sq.Unicode(512),  default=u'', info={'name': 'Set Notes'})
+	#sm_prop_anim       = sq.Column(sq.Unicode(256),  default=u'') solan2
 	##sm_puppet_count    = sq.Column(sq.Integer,       default=0)
 	sm_rig             = sq.Column(sq.Unicode(1111), default=u'', info={'name': 'Rig notes'})
 	sm_camera          = sq.Column(sq.Unicode(260),  default=u'', info={'name': 'Camera notes'})
-	sm_moco            = sq.Column(sq.Unicode(200), default=u'', info={'name': 'Moco'})
-	sm_vfx             = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Vfx notes'})
-	sm_mattepaint      = sq.Column(sq.Unicode(256),  default=u'')
 
-##		sm_custom_light    = sq.Column(sq.Unicode(128),  default=u'')
+	# sm_moco: used a little bit on Hakkebakke, and for storing lenses on Knerten 4.
+	# Used for storing camera info from previz on Hakkebakke
+	sm_moco            = sq.Column(sq.Unicode(200), default=u'', info={'name': 'Camera Move'})
+	sm_framing         = sq.Column(sq.Unicode(8),   default=u'', info={'name': 'Camera Framing'})
+	sm_focuspull       = sq.Column(sq.Boolean,      default=False, info={'name': 'Focus Pull'})
+
+	sm_vfx             = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Vfx Notes'})
+	sm_mattepaint      = sq.Column(sq.Unicode(256),  default=u'', info={'name': 'Matte Paint'})
+
+##		sm_custom_light    = sq.Column(sq.Unicode(128),  default=u'') # hardly used at all
 ##		sm_shoot_comment   = _DEFERRED(sq.Column(sq.Unicode(32), default=u''))
 ##
 ##		vfx_chromakey      = sq.Column(sq.Boolean, default=False)

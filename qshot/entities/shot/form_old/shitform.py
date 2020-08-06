@@ -271,7 +271,7 @@ class Details(_shotform_base.Details):
 		                                                    'task:comp', 'task:light', 'frames',
 		                                                    'version_latest','version_latest']},
 		            },
-		        objectName2018 = self.config_page['projectname']+'/ShotForm-ShotSubPage-o23b'
+		        objectName2018 = self.config_page['projectname']+'/ShitForm-ShotSubPage-o23b'
 	            )
 
 		self.entity_page = page.Page(self, self.app18, **args)
@@ -489,11 +489,11 @@ class Details(_shotform_base.Details):
 	def select_rows_like_daddy(self):
 		selected_in_daddy_grid = self.mainPage.selectedEntities(quiet=True)
 		if selected_in_daddy_grid:
-			self.formGrid.select_rows_by_id([x['id'] for x in selected_in_daddy_grid])
+			self.formGrid._slectRowsById([x['id'] for x in selected_in_daddy_grid], emitSelectionChanged=False)
 			self.set_entity(selected_in_daddy_grid[0])
 		else:
 			#self.formGrid.viewManager.selectRows([0])
-			self.formGrid._views.selectRows(0, blockSignals=False)
+			self.formGrid.viewManager.selectRows(0, blockSignals=False)
 			try:
 				self.set_entity(self.mainPage.ENTITY_LIST2[0], force=True)
 			except:
@@ -1406,8 +1406,7 @@ class Form(_FormBase):
 		self.clear()
 		self.daddy.current_entity = None
 		self.daddy.entity_page.GRID.reload(caller='copy_solan_data', busyCursor=True)
-		self.daddy.entity_page.GRID.select_rows_by_id([this.id],
-			                                          emit_selection_changed=True)
+		self.daddy.entity_page.GRID._slectRowsById([this.id], emitSelectionChanged=True)
 		current_entity = [e for e in self.daddy.entity_page.GRID.ENTITY_LIST2 \
 			              if e['id']==this.id][0]
 		self.daddy.set_entity(current_entity, force=True)

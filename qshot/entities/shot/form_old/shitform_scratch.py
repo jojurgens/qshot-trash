@@ -83,8 +83,7 @@ def _after_grid_selection_changed(self, view, rows):
 			codes = [r.sourcedata['code'] for r in rows]
 			right_rows = [e['id'] for e in self.solan_hacktab.page.ENTITY_LIST2
 				          if e['code'] in codes]
-			self.solan_hacktab.page.GRID.select_rows_by_id(right_rows,
-				                                           emit_selection_changed=True)
+			self.solan_hacktab.page.GRID._slectRowsById(right_rows, emitSelectionChanged=True)
 		except:
 			pass
 
@@ -94,8 +93,7 @@ def _after_grid_selection_changed(self, view, rows):
 		# we end up emptying the Details page grid. Just disable it for now -
 		# syncing beween the main shotlist and the details page needs to be redone
 		# completely.
-		##self._parentPage.GRID.select_rows_by_id(selection_ids,
-		##                                        emit_selection_changed=True)
+		##self._parentPage.GRID._slectRowsById(selection_ids, emitSelectionChanged=True)
 		self.PARENT_DETAILS_PAGE.set_entity(rows[0].sourcedata)
 		pass
 	else:
@@ -108,7 +106,7 @@ def _after_grid_selection_changed(self, view, rows):
 		                         for x in self.tab_details.GRID.view3().getSelectedItems()]
 		same_selection = sorted(selection_ids) == sorted(other_side_selection)
 		if not same_selection:
-			self.tab_details.GRID.select_rows_by_id(selection_ids, emit_selection_changed=False)
+			self.tab_details.GRID._slectRowsById(selection_ids, emitSelectionChanged=False)
 
 		# set-entity is called in other ways too, but we need this for the gridCombo
 		# TODO: this will set the entity when page isnt visible, fix that (visibility)
@@ -356,23 +354,26 @@ def _restorePreviousSelection(self):
 
 
 def save_MULTI_SHITBANG(self, colname, ids, value):
+	# Worthless shit code, gonna refactor
 	LOG('')
 	data = []
 	for id in ids:
 		data.append({'entity_type': 'Shot', 'id': id})
 
-	self.formGrid._onDataChanged(column = colname,
-	                             rowdata = data,
-	                             value = value,
-	                             caller = 'details_scratch.save_MULTI_SHITBANG')
-	name = self.formGrid.COLUMNS[colname]['nicename']
+	goToHellYouPieceOfShit = getattr(self, 'formGrid', self.pageGrid)
+	goToHellYouPieceOfShit._onDataChanged(colname, data, value,
+										  caller = 'details_scratch.save_MULTI_SHITBANG')
 	try:
-		if len(ids)==1:
-			self.form.show_message(['Saved %s on 1 shot' % name])
-		else:
-			self.form.show_message(['Saved %s on %i shots' % (name, len(ids))])
-	except Exception as err:
-		print err
+		name = self.formGrid.COLUMNS[colname]['nicename']
+		try:
+			if len(ids)==1:
+				self.form.show_message(['Saved %s on 1 shot' % name])
+			else:
+				self.form.show_message(['Saved %s on %i shots' % (name, len(ids))])
+		except Exception as err:
+			print err
+	except:
+		pass
 
 
 def wheelEvent(self, event):
@@ -425,8 +426,7 @@ def Form_copy_solan_data(self, entities=None):
 
 	self.mainPage.current_entity = None
 	self.mainPage.entity_page.GRID.reload(caller='copy_solan_data', busyCursor=True)
-	self.mainPage.entity_page.GRID.select_rows_by_id([this.id],
-                                                  emit_selection_changed=True)
+	self.mainPage.entity_page.GRID._slectRowsById([this.id], emitSelectionChanged=True)
 	current_entity = [e for e in self.mainPage.entity_page.GRID.ENTITY_LIST2 \
                       if e['id']==this.id][0]
 	self.mainPage.set_entity(current_entity, force=True)
@@ -461,8 +461,7 @@ def Form__drag_drop_solan_data(self, that_id, this_id):
 
 	self.mainPage.current_entity = None
 	self.mainPage.entity_page.GRID.reload(caller='copy_solan_data', busyCursor=True)
-	self.mainPage.entity_page.GRID.select_rows_by_id([this.id],
-                                                  emit_selection_changed=True)
+	self.mainPage.entity_page.GRID._slectRowsById([this.id], emitSelectionChanged=True)
 	current_entity = [e for e in self.mainPage.entity_page.GRID.ENTITY_LIST2 \
                       if e['id']==this.id][0]
 	self.mainPage.set_entity(current_entity, force=True)

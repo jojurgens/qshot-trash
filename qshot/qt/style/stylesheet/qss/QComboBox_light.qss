@@ -1,7 +1,8 @@
 QComboBox
 {
     /*selection-background-color: #3d8ec9;*/
-    background-color: rgb(220,220,220); /*rgb(80, 80, 80);*/
+   color: fuchsia; /*rgb(80, 80, 80);*/
+    background-color: yellow; /*rgb(80, 80, 80);*/
     border-style: solid;
     border: 1px solid rgb(155, 155, 155);
     border-radius: 2px;
@@ -50,6 +51,9 @@ QComboBox:editable{
 
 QComboBox:editable{
     background-color: [BASE];
+}
+QComboBox:!editable{
+    background-color: orange;
 }
 
 QComboBox:disabled{

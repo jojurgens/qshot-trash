@@ -241,11 +241,11 @@ class Details(_shotform_base.Details):
 
 		# Clear current_entity, so that when load() is called, it will
 		# reload the gui for current entity
-		currentEntity = self.current_entity
 		self.current_entity = None
 
-		if reloadGrid and currentEntity:
-			self.grid.LOADER.reload17(select_rows=[currentEntity['id']])
+		currentSelection = [x['id'] for x in self.formGrid.selectedData()]
+		if reloadGrid and currentSelection:
+			self.formGrid.LOADER.reload17(select_rows=currentSelection)
 		elif reloadGrid:
 			self.formGrid.LOADER.reload17(caller=caller)
 
@@ -279,11 +279,11 @@ class Details(_shotform_base.Details):
 	def select_rows_like_daddy(self):
 		selected_in_daddy_grid = self.mainPage.selectedEntities(quiet=True)
 		if selected_in_daddy_grid:
-			self.formGrid.select_rows_by_id([x['id'] for x in selected_in_daddy_grid])
+			self.formGrid._slectRowsById([x['id'] for x in selected_in_daddy_grid], emitSelectionChanged=False)
 			self._loadShotPanel(selected_in_daddy_grid[0])
 		else:
 			#self.formGrid.viewManager.selectRows([0])
-			self.formGrid._views.selectRows(0, blockSignals=False)
+			self.formGrid.viewManager.selectRows(0, blockSignals=False)
 			try:
 				self._loadShotPanel(self.mainPage.ENTITY_LIST2[0], force=True)
 			except:
@@ -927,8 +927,8 @@ class Form(_FormBase):
 	def _connect_slots(self):
 		daddy = self.daddy
 
-		self._connect_help(daddy)
-		self._connect_editSignal_to_setDirty(daddy)
+		self._connect_help()
+		self._connect_editSignal_to_setDirty()
 
 		if self.shotGroup:
 			self.gui.button_showShotGroup.clicked.connect(
@@ -943,17 +943,18 @@ class Form(_FormBase):
 		for menu in self.editMenus.values():
 			self.editMenu._copyPasteClear.connect(self.daddy.copyPasteClear)
 
-	def _connect_help(self, daddy):
-		action = QtGui.QAction(daddy)
+	def _connect_help(self):
+		action = QtGui.QAction(self.daddy)
 		action.setShortcut('F1')
 		def show_help(*x):
 			self.show_help(not self._popup_messages_showing)
 		action.triggered[bool].connect(show_help)
-		daddy.addAction(action)
-		self.gui.helpButton.clicked.connect(lambda *x: show_help(daddy))
+		self.daddy.addAction(action)
+		self.gui.helpButton.clicked.connect(lambda *x: show_help(self.daddy))
 
-	def _connect_editSignal_to_setDirty(self, daddy):
+	def _connect_editSignal_to_setDirty(self):
 		self._log.debug('Connect edited signals on widgets to self.set_dirty')
+		DADDY = self.daddy
 		for name, widget in self.widgets().items():
 			if 'thumbnail' in name:
 				continue
@@ -1051,6 +1052,8 @@ class Form(_FormBase):
 
 	def setEnabled(self, state):
 		for k, w in self.gui.__dict__.items():
+			if isinstance(w, (QtGui.QPushButton, QtGui.QLabel, QtGui.QComboBox)):
+				getattr(self.gui, w).setEnabled(state)
 			if isinstance(w, (QtGui.QPushButton, QtGui.QLabel, QtGui.QComboBox)):
 				w.setEnabled(state)
 

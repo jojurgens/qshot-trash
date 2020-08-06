@@ -89,9 +89,14 @@ class PageGrid(qgrid_controller.Controller):
 		                                     addCustomColumns = addCustomColumns,
 		                                     **self.gridConfig)
 		self.signal_modelDataEdited.connect(lambda x: self._onDataChanged(**x))
-		self._views = self.viewManager
-		self.select_rows_by_id = self.viewManager.selectRowsById
 
+	def __repr__(self):
+		rpr = super(PageGrid, self).__repr__()
+		try:
+			return rpr.replace(' at ',
+							   str(' (%s/%s) at ' % (self.projectname, self.page_type)))
+		except:
+			return rpr
 
 	if qshot.beta.SHARE_DATA:
 		@property
@@ -103,63 +108,20 @@ class PageGrid(qgrid_controller.Controller):
 
 	def _onDataChanged(self, column, rows, value, caller='', highlight=False, hello=''):
 		"""
+		2020: Does anything other than ShotForm actually use this?
+
 		Usually signalled by Controller.signal_modelDataEdited - as well as Page
 		'save _multiple`', 'save _multiple_sep2014', 'save _multiple_jan2017'.
 		This calls APP.set_column_value(), then passes the result on to updateRows().
 		"""
-		# We really need a mthod like this on Page itself, to make it easy to
-		# to set values without having to dig throigh obscure private methods.
+		# We really need a method like this on Page itself, to make it easy to
+		# to set values without having to dig through obscure private methods.
 		# Like when we want a custom gui to set values and have the grid update immediately.
 		self._log.debug('%s - Data changed (%s)' % (self._logName, column))
-		if qshot.config.beta.grid_save_refactor:
-			import entity_grid_save_refactor as save
-			return save.GRID_onDataChanged(self, column, rows, value,
-			                               caller, highlight, hello)
 
-		if caller not in ('Model.setData', 'save'+'_multiple_jan2017',
-		                  '_command_delegator>save'+'_multiple_sep2014'):
-			qshot.RAISE_HELL("_onDataChanged caller='%s'" % caller)
-		assert isinstance(column, basestring),  TypeError("'column' must be string")
-		assert isinstance(rows, (list, tuple)), TypeError("'rows' must be list")
-		assert isinstance(caller, basestring),  TypeError("'caller' must be string")
-		assert isinstance(highlight, (bool, type(None))),       TypeError("'highlight' must be bool")
-		assert isinstance(value, (basestring,int,float,bool)), TypeError("value")
-
-		self.appx.window.setCursor(Qt.BusyCursor)
-
-		if rows[0]['entity_type'] == 'Take'\
-	       and (column=='status'\
-	            or isinstance(column, dict) and column.get('code')=='status'):
-			#228b status
-			import qshot.programs.dragon.commands as take_commands
-			changed = False
-			for row in rows:
-				changed_shot, changed_status = \
-			        take_commands.set_take_status(row, value, widget=self.view3())
-				if changed_shot or changed_status:
-					changed = True
-			if not changed:
-				return
-
-		result = self.appx.set_column_value(entity_type = rows[0]['entity_type'],
-		                                    ids = [d['id'] for d in rows],
-		                                    column = column,
-		                                    value = value,
-		                                    return_type='dict')
-
-		# Move this to app: Returning only the changed columns AS WELL AS any
-		# other affected columns - eg frames/seconds when changing cut_in/out
-		changed = []
-		for x in result:
-			changed.append({'entity_type': x['entity_type'], 'id': x['id'],
-			                column: x[column]})
-
-		# Update the source data and delete any cached attributes on each row.
-		# Todo: highligh cells
-		self.gridUpdater.updateRows(changed, highlight=len(changed)>1, caller='PageGrid.onDataChanged')
-
-		self.appx.window.setCursor(Qt.ArrowCursor)
-		#self._emit_layoutChanged()
+		import entity_grid_save_refactor as save
+		return save.GRID_onDataChanged(self, column, rows, value,
+									   caller, highlight, hello)
 
 	def _emit_layoutChanged(self):
 		self._log.debug('')
@@ -305,58 +267,8 @@ class GridInject(object):
 		self.daddyGrid.DATA.updateRows(updatedEntities)
 		sourceData = self.daddyGrid.sourceData()
 
-	def updateRows_OLD_STYLE(self, updatedEntities, highlight=False,
-	                         caller='', destroyCache=True, blockSignals=False):
-
-		for entry in updatedEntities:
-			currentData = [e for e in sourceData if e['id']==entry['id']][0]
-
-			for key, value in entry.items():
-				# Handle injecting assets/tasks. Copied from injectColumn2017 - not in use yet
-				if key=='tasks':
-					qshot.RAISE_HELL('Copied this from injectColumn2017 - not in use yet')
-					if qshot._QGRID_ENTITY: # breakpoint 2018-05-14
-						rowdata.set_relationship_attr(key, inject_data, use_list=False)
-					else:
-						rowdata[qshot.RELX+key] = inject_data
-				elif key=='assets':
-					qshot.RAISE_HELL('Copied this from injectColumn2017 - not in use yet')
-					# Cheap hack. We used to have separate html colors for this
-					# but that has to wait
-					inject_data = c.TAG_SEPARATOR.join([x['code'] for x in inject_data])
-					if qshot._QGRID_ENTITY:
-						rowdata.set_relationship_attr(key, inject_data, use_list=False)
-					else:
-						rowdata[qshot.RELX+key] = inject_data
-				elif key not in ('id', 'entity_type'):
-					currentData[key] = value
-
-			# Find grid rows with ids matching those we want to update
-			gridRows = self.daddyGrid.DATA.find('id', currentData['id'])
-			if not gridRows:
-				# Handle missing rows. Copied from injectColumn2017 - not in use yet
-				# The row we're supposed to inject can't be found.
-				# That's probably because the grid contents have changed in the
-				# meantime, so just pretend like nothing happened and move on
-				#
-				# FixMe: Guess this should be done above when getting currentData,
-				# but need to test that currentData doesn't contain entities that
-				# are no longer displayed in the grid
-				self._log.warn(u"Nothing to inject for '{key}' on {entity_type} {id}/{code}"
-				               .format(key=key, **rowdata))
-				continue
-
-			for row in gridRows:
-				for k, v in entry.items():
-					if destroyCache:
-						row._rowCachedAttributes18.clear()
-					elif k in row._rowCachedAttributes18:
-						row._rowCachedAttributes18.pop(k)
-
-		if not highlight and not blockSignals:
-			self.daddyGrid.MODEL.layoutChanged.emit()
-		# Temporarily deprecated updateOthers functionality - Look for any
-		# other cells that may have changed and update those
+	## Deleted GridInject.updateRows_OLD_STYLE()
+	##  last seen in a74e5548fc3f0e7fb499d387faa53d1e68632af3 - last changed May 2018
 
 	def updateThumbnail(self, id, thumbnail):
 		row = {'id': id}
@@ -366,7 +278,7 @@ class GridInject(object):
 		else:
 			row['_thumbnail'] = str(thumbnail)
 			row['thumbnail'] = thumbnail
-		self.daddyGrid.updateRows([row])
+		self.daddyGrid.updateRows([row]) # pretty much only use of this method on Controller
 		self.daddyGrid.VIEW.delegates['thumbnail']._loadedPixmaps.clear()
 
 	def injectColumn2017(self, key, new_data, caller, highlight=NotImplemented):
@@ -393,8 +305,8 @@ class GridInject(object):
 		data = {28272: False, 28277: False}
 		"""
 		self._log.nag('injectColumn2017 (%s on %i entities) - caller: %s' % (key, len(new_data), caller))
-		if not caller.startswith('GridLoader') and caller not in ('reader.load_takes','assetboxes.save'):
-			caller # breakpoint 2018-06-01
+		if not caller.startswith('GridLoader') and caller not in ('reader.load_takes','assetboxes.save', 'shotform_assetboxes.save'):
+			qshot._BREAKPOINT # breakpoint 2018-06-01
 		dataNewStyle = []
 		if key in ('tasks', 'assets'):
 			# api.EntityList stupidity hack
@@ -404,61 +316,8 @@ class GridInject(object):
 		self.daddyGrid.DATA.updateRows(dataNewStyle)
 		return
 
-	def __injectColumn2017_OLD_STYLE(self, key, new_data, caller, highlight=NotImplemented):
-		DATA = {}
-		loaded_rows = dict((x['id'],x) for x in self.daddyGrid.ENTITY_LIST2)
-		if isinstance(new_data, list):
-			new_data = dict((x['id'],x) for x in new_data)
-
-		for row in self.daddyGrid.DATA.gridRows18:
-			if row._rowCachedAttributes18:
-				# If any of the columns being injected are already stored as
-				# cached attributes (on task columns, for example), remove them
-				# so that they are set again with the new data
-				cache = row._rowCachedAttributes18
-				if key=='tasks':
-					[cache.pop(k) for k in cache.keys() if k.startswith('task:')]
-				else:
-					cache.pop(key, None) # 'assets' or '_assets'?
-
-		for id, inject_data in new_data.items():
-			if isinstance(inject_data, dict) and key!='version_latest':
-				raise TypeError('new_data')
-			rowdata = loaded_rows.get(id)
-
-			if not rowdata:
-				# The row we're supposed to inject can't be found.
-				# That's probably because the grid contents have changed in the
-				# meantime, so just pretend like nothing happened and move on
-				##warnings.warn(u"Nothing to inject for '%s' on %s %s/%s"
-				##              % (key, rowdata['entity_type'], rowdata['id'], rowdata['code']))
-				continue
-
-			# Stupid: We should have some way of knowing how the data should be
-			# injected - probably set that in the grid's column config.
-
-			if key=='tasks':
-				# 2.6.8:
-				# for name in ['task:'+step, 'task:%s.status_changed'%step,
-				# 'task:%s.status_changed_by'%step]:
-				#for entry in inject_data:
-				if qshot._QGRID_ENTITY:
-					rowdata.set_relationship_attr(key, inject_data, use_list=False)
-				else:
-					rowdata[qshot.RELX+key] = inject_data
-
-			elif key=='assets':
-				# Cheap hack. We used to have separate html colors for this
-				# but that has to wait
-				inject_data = c.TAG_SEPARATOR.join([x['code'] for x in inject_data])
-				if qshot._QGRID_ENTITY:
-					rowdata.set_relationship_attr(key, inject_data, use_list=False)
-				else:
-					rowdata[qshot.RELX+key] = inject_data
-				continue
-			else:
-				C.grSave_saveTask # debugging
-				rowdata[key] = inject_data
+	## Deleted GridInject.__injectColumn2017_OLD_STYLE()
+	##  last seen in a74e5548fc3f0e7fb499d387faa53d1e68632af3 - last changed May 2018
 
 
 	##def destroyCache(self, column, ids):#, load_id=None, highlight=False):
