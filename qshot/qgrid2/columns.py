@@ -465,7 +465,7 @@ class Column(DictMixin):
 			    and k not in ('tooltip', 'dataGetter', 'dataSetter',
 			                  'validateColumn', 'forceVisible', 'visible',
 			                  'cellContextMenu_args', 'showTooltip', 'customColumn',
-			                  'delegate', 'yet_another_color_config')):
+			                  'delegate', 'yet_another_color_config', 'showMenuOnSingleClick')):
 				qshot.RAISE_HELL('Unknown argument to Column: %s' % k)
 		if datatype == 'image':
 			qshot.RAISE_HELL('deprecated column datatype: image')

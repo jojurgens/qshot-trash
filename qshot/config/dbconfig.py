@@ -137,12 +137,18 @@ grid_shot__show_title = \
 grid_shot__show_title.__doc__ = """Make the title column in ShotList visible by default"""
 # .............................................................................
 
-grid_shot__show_description = \
-    BooleanConfig(False, true_query=(
-        "SELECT projectname FROM Shot"
-        " WHERE project_id NOT IN (999,1003, 408) AND retired=0"
-        " AND description !='' AND description IS NOT NULL"))
-grid_shot__show_description.__doc__ = """Make the title column in ShotList visible by default"""
+##grid_shot__show_description = \
+##    BooleanConfig(False, true_query=(
+##        "SELECT projectname FROM Shot"
+##        " WHERE project_id NOT IN (999,1003, 408) AND retired=0"
+##        " AND description !='' AND AND description NOT LIKE '% AX %'"))
+##grid_shot__show_description.__doc__ = """Make the title column in ShotList visible by default"""
+
+grid_shot__show_description = BooleanConfig(False, true=['big_buck_bunny', 'dmt', 'elias', 'elkjop_2010_jul', 'hakkebakke', 'hunderfossen_felleskjopet',
+														 'jotun', 'knerten4', 'knerten5', 'knerten_02', 'knutsen', 'kongsberg_ics', 'kutoppen', 'kutoppen_tv',
+														 'pelle1', 'pelle2', 'pombar_2010_watermonster', 'qshot_test_project', 'sabeltann', 'sintel', 'solan',
+														 'solan2', 'solan2_animatic', 'solan2_animatic2x', 'solan2_animatic4', 'solan3', 'solan_temp', 'test_project']
+)
 
 grid_shot__show_sm_notes = \
     BooleanConfig(False, true_query=(

@@ -354,23 +354,26 @@ def _restorePreviousSelection(self):
 
 
 def save_MULTI_SHITBANG(self, colname, ids, value):
+	# Worthless shit code, gonna refactor
 	LOG('')
 	data = []
 	for id in ids:
 		data.append({'entity_type': 'Shot', 'id': id})
 
-	self.formGrid._onDataChanged(column = colname,
-	                             rowdata = data,
-	                             value = value,
-	                             caller = 'details_scratch.save_MULTI_SHITBANG')
-	name = self.formGrid.COLUMNS[colname]['nicename']
+	goToHellYouPieceOfShit = getattr(self, 'formGrid', self.pageGrid)
+	goToHellYouPieceOfShit._onDataChanged(colname, data, value,
+										  caller = 'details_scratch.save_MULTI_SHITBANG')
 	try:
-		if len(ids)==1:
-			self.form.show_message(['Saved %s on 1 shot' % name])
-		else:
-			self.form.show_message(['Saved %s on %i shots' % (name, len(ids))])
-	except Exception as err:
-		print err
+		name = self.formGrid.COLUMNS[colname]['nicename']
+		try:
+			if len(ids)==1:
+				self.form.show_message(['Saved %s on 1 shot' % name])
+			else:
+				self.form.show_message(['Saved %s on %i shots' % (name, len(ids))])
+		except Exception as err:
+			print err
+	except:
+		pass
 
 
 def wheelEvent(self, event):

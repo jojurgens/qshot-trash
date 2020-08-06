@@ -79,17 +79,20 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ##('rotate', '', 'int', True, {'hidden': True, 'private': not SM, 'hideZero': True, 'columnGroup': 'Editorial'}),
 
 		    ('description',     '',          'str', True,   {'hidden': not dconf.grid_shot__show_description.getbool(projectname),
+		                                                     'private': not dconf.grid_shot__show_description.getbool(projectname),
 		                                                     'wordwrap': True,
 		                                                     'showCellTooltip': True}),
 		    ('sm_notes',     'Comments',    'str',  True,   {'hidden': not showComments,
 		                                                     'private': not showComments,
 		                                                     'wordwrap': True,
-		                                                     'showCellTooltip': True}),
-		    ('sm_anim',     'Anim Comments','str',  True,   {'hidden': not showComments,
+		                                                     'showCellTooltip': True,
+															 'columnGroup': 'Stop Motion'}),
+		    ('sm_anim',     'Anim Comments', 'str',  True,   {'hidden': not showComments,
 		                                                     'private': not showComments,
 		                                                     'wordwrap':  False,
 		                                                     'wordwrap': True,
-		                                                     'showCellTooltip': True}),
+		                                                     'showCellTooltip': True,
+															 'columnGroup': 'Stop Motion'}),
 		    ('time_of_day',      'Time of Day','str',True,  {'hidden': not dconf.grid_shot__show_time_of_day.getbool(projectname),
 		                                                     'cellDelegateClass': misc_columns.TimeOfDayDelegate,
 		                                                     'wordwrap':  False,
@@ -139,8 +142,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		if SM:
 			# Add a whole lot of stop motion specific columns
-			from qshot.entities.shot.form_old.extend import columns_shot
-			columns_shot.addSmColumns(self)
+			import qshot.entities.shot.page.shot_columns_sm as shot_columns_sm
+			shot_columns_sm.addSmColumns(self)
 		else:
 			index = [i for i,x in enumerate(self._columns_config)
 				     if isinstance(x, (list, tuple)) and x[0] == 'time_of_day']
@@ -262,6 +265,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			    path_columns.PathColumn('audio',  hidden='audio' not in visible),
 			    ('audio_offset',      '',       'int',  True,    {'hidden': True})
 			])
+		#if not dconf.grid_shot__show_description.getbool(self.project['code']):
+		#	columns.append(('description', 'Edl', 'str', False, {'hidden': True}))
 
 		for c in columns:
 			if isinstance(c, (list, tuple)):
@@ -275,15 +280,15 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			self.insertColumns(columns, insertBefore, insertAfter)
 		return columns
 
-	def _addStuffLast(self):
+	def addExtraStuff(self):
 		if self.project['code'] == 'elias':
 			# woohoo, just trying this new way out
 			import qshot.projects.elias.elias_gui_extras as extras
 			extra = extras.ShotColumns().shot(self.columns)
 
 		if self.project['technique']=='Stop Motion':
-			from qshot.entities.shot.form_old.extend import columns_shot
-			columns_shot.addSmStuff(self)
+			import qshot.entities.shot.page.shot_columns_sm as shot_columns_sm
+			shot_columns_sm.addSmContextMenus(self)
 
 	def getSettingsData(self):
 		# This includes the sm columns, which are defined in qshot.entities.shot.form_old.extend

@@ -534,6 +534,18 @@ def AssetContextMenu(*args, **kwargs):
 					    self.save_MULTI_SHITBANG('sm_passes', value)
 					self.makeAction(entry, callback)
 
+			if code =='sm_moco':
+				for entry in ('', 'Fixed', 'Overscan', 'Pan/Tilt', 'Track'):
+					callback = lambda x, value=entry: \
+					    self.save_MULTI_SHITBANG('sm_moco', value)
+					self.makeAction(entry, callback)
+
+			if code =='sm_framing':
+				for thing in ('', 'ECU', 'CU', 'MCU', 'MS', 'WS', 'LS', 'ELS'):
+					callback = lambda x, value=entry: \
+					    self.save_MULTI_SHITBANG('sm_moco', value)
+					self.makeAction(entry, callback)
+
 			self.addSeparator()
 			self.makeAction('Clear', callback = \
 			                lambda *x: self.save_MULTI_SHITBANG(code, ''))

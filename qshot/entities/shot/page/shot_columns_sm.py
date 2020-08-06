@@ -1,12 +1,15 @@
 from qshot.qt.color import Color2
 import qshot.config as CONFIG
+import qshot.sql.schema
 from qshot.entities.shot.form_old.config import GRID_VISIBLE_COLUMNS
 import qshot.gui.columns.misc_columns as misc_columns
+
 
 if 1:
 	def addSmColumns(self):
 		"""Add columns that are only used on stop motion projects"""
 		projectname, gridConfig = self.project['code'], self.gridConfig
+		schema = qshot.sql.schema.SCHEMA['Shot']
 		SOLAN2  = projectname == 'solan2'
 		SM = True
 		S12H = projectname in ('solan','solan2','hakkebakke')
@@ -18,72 +21,93 @@ if 1:
 											 {'columnGroup': 'Puppets',
 											  'cellDelegateClass': misc_columns.AssetCheckBoxDelegate,
 											  'width': 30}])
-		for code in (#'sm_puppet_count',
-		             'sm_set',
-		             'sm_rig',
-		             'sm_camera',
-		             'sm_moco',
-		             #'sm_custom_light',
-		             'sm_passes',
-		             'sm_mattepaint',
-		             'sm_vfx',
-		             #'vfx_chromakey',
-		             #'vfx_mattepainting',
-		             #'vfx_backdrop',
-		             #'vfx_setextension',
-		             #'vfx_rigremoval',
-		             #'vfx_tracking',
-		             #'vfx_cg',
-		             #'vfx_roto',
-		             #'vfx_prep',
-		             #'vfx_deflicker',
-		             #'vfx_comp'
-					 ):
-			name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
-			name = {
-			    'sm_set': 'Set Comments',
-			    'sm_passes': 'Extra Layers'}.get(code, name)
+		start_at = 0
+		for i, col in enumerate(self._columns_config):
+			if isinstance(col, (list,tuple)) and col[0]=='time_of_day':
+				start_at = i+1
+				break
 
-			datatype = ['str','bool'][code.startswith('vfx_')]
-			self._columns_config.append([code, name, datatype, True,
-			                             {'private': not SM,
-			                              'hidden': True,
-			                              'wordwrap': False,
-			                              'customColumn': True,
-			                              'columnGroup': ['Breakdown', 'Vfx']['vfx' in code],
-			                              #'cellContextMenu': contextmenus.get(code),
-			                              'lineBreaks': code.startswith('sm_'),
-			                              'showCellTooltip': code.startswith('sm_'),
-			                              ##'cellClass': cellClass,
-			                              'width': 50}])
+##		    ('sm_notes',     'SM Notes',    'str',  True,   {'hidden': not showComments,
+##		                                                     'private': not showComments,
+##		                                                     'wordwrap': True,
+##		                                                     'showCellTooltip': True,
+##															 'columnGroup': 'Stop Motion'}),
+##		    ('sm_anim',     'SM Anim Notes', 'str',  True,   {'hidden': not showComments,
+##		                                                     'private': not showComments,
+##		                                                     'wordwrap':  False,
+##		                                                     'wordwrap': True,
+##		                                                     'showCellTooltip': True,
+##															 'columnGroup': 'Stop Motion'}),
+
+		for i, code in enumerate(('sm_set',
+								  'sm_set',
+								  'sm_rig',
+								  'sm_camera',
+								  'sm_moco',
+								  'sm_focuspull',
+								  'sm_framing',
+								  'sm_passes',
+								  'sm_mattepaint',
+								  'sm_vfx',
+								  #'vfx_chromakey',
+								  #'vfx_mattepainting',
+								  #'vfx_backdrop',
+								  #'vfx_setextension',
+								  #'vfx_rigremoval',
+								  #'vfx_tracking',
+								  #'vfx_cg',
+								  #'vfx_roto',
+								  #'vfx_prep',
+								  #'vfx_deflicker',
+								  #'vfx_comp'
+								  )):
+			name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
+			if schema[code].get('column_info'):
+				name = schema[code]['column_info'].get('name', name)
+			datatype = 'bool' if schema[code]['type']=='Boolean' else 'str'
+			self._columns_config.insert(start_at+i, [code, name, datatype, True,
+													 {'hidden': code not in ('sm_notes', 'sm_anim'),
+													  'wordwrap': datatype=='str',
+													  'customColumn': True,
+													  'columnGroup': 'Stop Motion', #['Stop Motion', 'Vfx']['vfx' in code],
+													  #'cellContextMenu': contextmenus.get(code),
+													  'lineBreaks': code.startswith('sm_'),
+													  'showCellTooltip': code.startswith('sm_'),
+													  #'yet_another_color_config': Color2((34,61,78)),
+													  ##'cellClass': cellClass,
+													  'width': 50}])
 
 			if code=='sm_puppet_count':
 				self._columns_config[-1][3] = 'int'
 				self._columns_config[-1][-1]['columnGroup'] \
 				        = 'Puppets' if projectname!='hakkebakke' else ''
 
-		dlg_1 = 'Dialogue Norwegian' if OLD_SM else 'Dialogue'
-		dlg_2 = 'Dialogue English' if OLD_SM else 'Dialogue Data'
-		schedule_cols = [
-		    ('dialogue',         dlg_1,                 'str',      True,       {'hidden': not SM,
-		                                                                         'private': not OLD_SM,
-		                                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
-		                                                                         'wordwrap': True}),
-		    ('dialogue_english', dlg_2,                 'str',      True,       {'hidden': not SM,
-		                                                         				 'private': not OLD_SM,
-		                                                                         'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
-		                                                                         'wordwrap': True}),
-		    ('has_dialogue',    'Has Dialogue',         'bool',     True,   {'hidden': True,
-		                                                                     'private': not OLD_SM,
-		                                                                     'columnGroup': 'Editorial'}),
+		if projectname!='kardemommeby':
+			dlg_1 = 'Dialogue Norwegian' if OLD_SM else 'Dialogue'
+			dlg_2 = 'Dialogue English' if OLD_SM else 'Dialogue Data'
+			self._columns_config(30, ('dialogue', dlg_1, 'str',  True, {'hidden': not SM,
+																	'private': not OLD_SM,
+																	'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
+																	'wordwrap': True}))
 
-		    ##('sec_per_day',      'Sec/Day', 'float',    True,   {'hidden': True,
-		    ##                                                     'columnGroup': 'Schedule Estimate'}),
-            ##
-		    ##('anim_days',        '',        'float',    False,  {'hidden': False,
-		    ##                                                     'cellClass': qgrid.AnimDaysCell,
-		    ##                                                     'columnGroup': 'Schedule Estimate'}),
-            ##
+			self._columns_config(31, ('dialogue_english', dlg_2,  'str', True, {'hidden': not SM,
+																			 'private': not OLD_SM,
+																			 'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
+																			 'wordwrap': True}))
+
+			#columns_by_name['dialogue']['textColor'] = Color2((245,240,197))
+			#columns_by_name['dialogue_english']['textColor'] = Color2((245,240,197))
+			##('has_dialogue',    'Has Dialogue',         'bool',     True,   {'hidden': True,
+			##                                                                 'private': not OLD_SM,
+			##                                                                 'columnGroup': 'Editorial'}),
+			##
+			##('sec_per_day',      'Sec/Day', 'float',    True,   {'hidden': True,
+			##                                                     'columnGroup': 'Schedule Estimate'}),
+			##
+			##('anim_days',        '',        'float',    False,  {'hidden': False,
+			##                                                     'cellClass': qgrid.AnimDaysCell,
+			##                                                     'columnGroup': 'Schedule Estimate'}),
+			##
 ##		    ('sched_setup_time', 'Setup Time','float',  True,   {'private': True,
 ##		                                                         'hidden': True,
 ##		                                                         'columnGroup': 'Schedule Estimate'}),
@@ -109,10 +133,10 @@ if 1:
 ##		                                                            'tooltip': ('The week that the comp was finished. This must be set manually'),
 ##		                                                            'hideZero': True,,
 ##		                                                            'columnGroup': 'Schedule'}),
-		    ('shoot_started',   '',                     'date',     True,       {'wordwrap': True,
-		                                                                         'hidden': True, 'private': not SM,
-		                                                                         'columnGroup': 'Shooting',
-		                                                                         'width':80}),
+##		    ('shoot_started',   '',                     'date',     True,       {'wordwrap': True,
+##		                                                                         'hidden': True, 'private': not SM,
+##		                                                                         'columnGroup': 'Shooting',
+##		                                                                         'width':80}),
 ##		    ('shoot_approved',  '',  'datetime',  True,    {'wordwrap': True,
 ##		                                                    'hidden': True, 'private': not SM,
 ##		                                                    'columnGroup': 'Schedule',
@@ -133,34 +157,27 @@ if 1:
 
 ##			('sched_animator',  'Animator',  'str',    True,    {'hidden': not SM, 'private': not SM,
 ##		                                                         'columnGroup': 'Schedule'}),
-		]
-		start_at = 0
-		for i, col in enumerate(self._columns_config):
-			if isinstance(col, (list,tuple)) and col[0]=='audio_offset':
-				start_at = i+1
-		for i, col in enumerate(schedule_cols):
-			col[-1]['customColumn'] = True
-			self._columns_config.insert(start_at+i, col)
+
+##		for i, col in enumerate(sm_columns):
+##			#col[-1]['customColumn'] = True
+##			self._columns_config.insert(start_at+i, col)
 
 
-def addSmStuff(self):
+def addSmContextMenus(self):
 	columns_by_name  = self.columns_by_name
 	import qshot.entities.shot.form_old.shitform_widgets as det
 	contextmenus = {
-	    'sm_custom_light': det.AssetContextMenu ,
         'sm_mattepaint':   det.AssetContextMenu,
-	    'sm_passes':       det.AssetContextMenu,
         'time_of_day':     det.AssetContextMenu,
-	    'location':        det.AssetContextMenu,
+        'sm_moco':         det.AssetContextMenu,
+        'sm_framing':      det.AssetContextMenu,
     }
 
 	for code, col in columns_by_name.items():
 		if not columns_by_name[code].get('cellContextMenu')\
 	       and contextmenus.get(code):
 			columns_by_name[code]['cellContextMenu'] = contextmenus[code]
-
-	columns_by_name['dialogue']['textColor'] = Color2((245,240,197))
-	columns_by_name['dialogue_english']['textColor'] = Color2((245,240,197))
+			columns_by_name[code]['showMenuOnSingleClick'] = True
 
 	if self.gridConfig.get('thisIsGoddamnFormGrid'):
 		for c in self.columns:
