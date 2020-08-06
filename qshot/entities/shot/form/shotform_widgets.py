@@ -128,9 +128,10 @@ class ComboBox(QtGui.QComboBox):
 		self._data = None
 
 	def onIndexChanged(self, value):
-		text = self.lineEdit().text()
-		self.__debug(text)
-		self.valueChanged.emit(self, text)
+		if self.lineEdit():
+			text = self.lineEdit().text()
+			self.__debug(text)
+			self.valueChanged.emit(self, text)
 
 	def onEditingFinished(self, *x):
 		# this is ugly since it's fired when looses focus; should detect enter/return KeyEvents

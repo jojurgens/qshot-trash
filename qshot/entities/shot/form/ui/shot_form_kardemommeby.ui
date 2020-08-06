@@ -14,18 +14,74 @@
    <string>Form</string>
   </property>
   <property name="styleSheet">
-   <string notr="true"/>
+   <string notr="true">QComboBox {
+    background-color: rgb(80, 80, 80);
+    border-style: solid;
+    border: 1px solid rgb(55, 55, 55);
+    border-radius: 2px;
+    padding: 1px;
+    padding-left: 4px;
+}
+
+QComboBox:disabled {
+    background-color: rgb(65,65,65);
+}
+
+QComboBox:hover{
+    border: 1px solid #148CD2;
+}
+
+QComboBox:on {
+    background-color: rgb(85, 85, 85);
+}
+
+QComboBox::drop-down {
+    subcontrol-origin: padding;
+    subcontrol-position: top right;
+    width: 15px;
+    border-left: 1px solid rgb(60, 60, 60);
+    border-top-right-radius: 3px;
+    border-bottom-right-radius: 3px;
+}
+
+QComboBox::drop-down:disabled {
+    border-left: 1px solid rgb(45,45,45);
+}
+
+QComboBox::down-arrow {
+    image: url(:/qss_icons/rc/down_arrow_disabled.png);
+}
+
+QComboBox QLineEdit {
+    background-color: [BASE];
+    border: 1px solid rgb(40,40,40);
+}
+
+QComboBox::down-arrow:on,
+QComboBox::down-arrow:hover,
+QComboBox::down-arrow:focus {
+    image: url(:/qss_icons/rc/down_arrow.png);
+}</string>
   </property>
   <layout class="QHBoxLayout" name="horizontalLayout_12">
    <item>
     <widget class="QSplitter" name="splitter_5">
+     <property name="enabled">
+      <bool>true</bool>
+     </property>
      <property name="orientation">
       <enum>Qt::Horizontal</enum>
      </property>
      <widget class="QWidget" name="layoutWidget">
+      <property name="enabled">
+       <bool>true</bool>
+      </property>
       <layout class="QVBoxLayout" name="verticalLayout_12">
        <item>
         <widget class="QFrame" name="mainFrame_header">
+         <property name="enabled">
+          <bool>true</bool>
+         </property>
          <property name="maximumSize">
           <size>
            <width>16777215</width>
@@ -54,6 +110,9 @@
              <layout class="QVBoxLayout" name="verticalLayout_23">
               <item>
                <widget class="QWidget" name="titleHeader_widget" native="true">
+                <property name="enabled">
+                 <bool>true</bool>
+                </property>
                 <layout class="QHBoxLayout" name="horizontalLayout_2">
                  <property name="spacing">
                   <number>6</number>
@@ -63,6 +122,9 @@
                  </property>
                  <item>
                   <widget class="QLabel" name="f_code">
+                   <property name="enabled">
+                    <bool>true</bool>
+                   </property>
                    <property name="minimumSize">
                     <size>
                      <width>200</width>
@@ -89,6 +151,9 @@
                  </item>
                  <item>
                   <spacer name="horizontalSpacer_8">
+                   <property name="enabled">
+                    <bool>true</bool>
+                   </property>
                    <property name="orientation">
                     <enum>Qt::Horizontal</enum>
                    </property>
@@ -107,6 +172,9 @@
                   <layout class="QVBoxLayout" name="verticalLayout_7">
                    <item>
                     <spacer name="verticalSpacer">
+                     <property name="enabled">
+                      <bool>true</bool>
+                     </property>
                      <property name="orientation">
                       <enum>Qt::Vertical</enum>
                      </property>
@@ -123,6 +191,9 @@
                    </item>
                    <item>
                     <widget class="GridSelectCombo" name="gridCombo">
+                     <property name="enabled">
+                      <bool>true</bool>
+                     </property>
                      <property name="minimumSize">
                       <size>
                        <width>165</width>
@@ -132,17 +203,73 @@
                      <property name="palette">
                       <palette>
                        <active>
+                        <colorrole role="Button">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>80</red>
+                           <green>80</green>
+                           <blue>80</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
                         <colorrole role="Base">
                          <brush brushstyle="SolidPattern">
                           <color alpha="255">
-                           <red>65</red>
-                           <green>65</green>
-                           <blue>65</blue>
+                           <red>80</red>
+                           <green>80</green>
+                           <blue>80</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Window">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>80</red>
+                           <green>80</green>
+                           <blue>80</blue>
                           </color>
                          </brush>
                         </colorrole>
                        </active>
                        <inactive>
+                        <colorrole role="Button">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>80</red>
+                           <green>80</green>
+                           <blue>80</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Base">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>80</red>
+                           <green>80</green>
+                           <blue>80</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                        <colorrole role="Window">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>80</red>
+                           <green>80</green>
+                           <blue>80</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
+                       </inactive>
+                       <disabled>
+                        <colorrole role="Button">
+                         <brush brushstyle="SolidPattern">
+                          <color alpha="255">
+                           <red>65</red>
+                           <green>65</green>
+                           <blue>65</blue>
+                          </color>
+                         </brush>
+                        </colorrole>
                         <colorrole role="Base">
                          <brush brushstyle="SolidPattern">
                           <color alpha="255">
@@ -152,14 +279,12 @@
                           </color>
                          </brush>
                         </colorrole>
-                       </inactive>
-                       <disabled>
-                        <colorrole role="Base">
+                        <colorrole role="Window">
                          <brush brushstyle="SolidPattern">
                           <color alpha="255">
-                           <red>240</red>
-                           <green>240</green>
-                           <blue>240</blue>
+                           <red>65</red>
+                           <green>65</green>
+                           <blue>65</blue>
                           </color>
                          </brush>
                         </colorrole>
@@ -181,6 +306,9 @@
                  </item>
                  <item>
                   <spacer name="horizontalSpacer_14">
+                   <property name="enabled">
+                    <bool>true</bool>
+                   </property>
                    <property name="orientation">
                     <enum>Qt::Horizontal</enum>
                    </property>
@@ -197,6 +325,9 @@
                  </item>
                  <item>
                   <widget class="QPushButton" name="button_create_take">
+                   <property name="enabled">
+                    <bool>true</bool>
+                   </property>
                    <property name="minimumSize">
                     <size>
                      <width>80</width>
@@ -248,6 +379,9 @@ QPushButton::menu-indicator {
                  </item>
                  <item>
                   <widget class="QPushButton" name="button_edit">
+                   <property name="enabled">
+                    <bool>true</bool>
+                   </property>
                    <property name="minimumSize">
                     <size>
                      <width>60</width>
@@ -300,6 +434,9 @@ QPushButton::menu-indicator {
             </item>
             <item>
              <widget class="QFrame" name="frame_aboveScrollBar">
+              <property name="enabled">
+               <bool>true</bool>
+              </property>
               <property name="minimumSize">
                <size>
                 <width>25</width>
@@ -321,6 +458,9 @@ QPushButton::menu-indicator {
                </property>
                <item>
                 <spacer name="verticalSpacer_2">
+                 <property name="enabled">
+                  <bool>true</bool>
+                 </property>
                  <property name="orientation">
                   <enum>Qt::Vertical</enum>
                  </property>
@@ -345,6 +485,9 @@ QPushButton::menu-indicator {
        </item>
        <item>
         <widget class="QScrollArea" name="scrollArea">
+         <property name="enabled">
+          <bool>true</bool>
+         </property>
          <property name="widgetResizable">
           <bool>true</bool>
          </property>
@@ -360,10 +503,16 @@ QPushButton::menu-indicator {
           <layout class="QVBoxLayout" name="verticalLayout_4">
            <item>
             <widget class="QSplitter" name="splitter_4">
+             <property name="enabled">
+              <bool>true</bool>
+             </property>
              <property name="orientation">
               <enum>Qt::Vertical</enum>
              </property>
              <widget class="QFrame" name="frame_1_layers_anim_notes">
+              <property name="enabled">
+               <bool>true</bool>
+              </property>
               <property name="styleSheet">
                <string notr="true"/>
               </property>
@@ -382,6 +531,9 @@ QPushButton::menu-indicator {
                </property>
                <item>
                 <widget class="QFrame" name="box_notes">
+                 <property name="enabled">
+                  <bool>true</bool>
+                 </property>
                  <property name="minimumSize">
                   <size>
                    <width>300</width>
@@ -412,6 +564,9 @@ QPushButton::menu-indicator {
                   </property>
                   <item>
                    <widget class="QLabel" name="label_8">
+                    <property name="enabled">
+                     <bool>true</bool>
+                    </property>
                     <property name="font">
                      <font>
                       <pointsize>9</pointsize>
@@ -423,12 +578,15 @@ QPushButton::menu-indicator {
                      <string notr="true">font-size:9pt; font-weight:bold</string>
                     </property>
                     <property name="text">
-                     <string>Notes/Tags</string>
+                     <string>Comments/Tags</string>
                     </property>
                    </widget>
                   </item>
                   <item>
                    <widget class="CompletionTextEdit" name="f_sm_notes">
+                    <property name="enabled">
+                     <bool>true</bool>
+                    </property>
                     <property name="font">
                      <font>
                       <family>MS Shell Dlg 2</family>
@@ -472,6 +630,9 @@ p, li { white-space: pre-wrap; }
                     </property>
                     <item>
                      <widget class="TagEditor" name="f_tagstr">
+                      <property name="enabled">
+                       <bool>true</bool>
+                      </property>
                       <property name="minimumSize">
                        <size>
                         <width>0</width>
@@ -509,6 +670,9 @@ p, li { white-space: pre-wrap; }
                  </property>
                  <item>
                   <widget class="QFrame" name="box_animation">
+                   <property name="enabled">
+                    <bool>true</bool>
+                   </property>
                    <property name="styleSheet">
                     <string notr="true">background-color: rgb(70, 70, 70)</string>
                    </property>
@@ -529,6 +693,9 @@ p, li { white-space: pre-wrap; }
                      <layout class="QHBoxLayout" name="horizontalLayout_4">
                       <item>
                        <widget class="QLabel" name="label_2">
+                        <property name="enabled">
+                         <bool>true</bool>
+                        </property>
                         <property name="font">
                          <font>
                           <pointsize>9</pointsize>
@@ -540,12 +707,15 @@ p, li { white-space: pre-wrap; }
                          <string notr="true">font-size:9pt; font-weight:bold</string>
                         </property>
                         <property name="text">
-                         <string>Animation</string>
+                         <string>Animation Comments</string>
                         </property>
                        </widget>
                       </item>
                       <item>
                        <spacer name="horizontalSpacer_5">
+                        <property name="enabled">
+                         <bool>true</bool>
+                        </property>
                         <property name="orientation">
                          <enum>Qt::Horizontal</enum>
                         </property>
@@ -561,6 +731,9 @@ p, li { white-space: pre-wrap; }
                     </item>
                     <item>
                      <widget class="CompletionTextEdit" name="f_sm_anim">
+                      <property name="enabled">
+                       <bool>true</bool>
+                      </property>
                       <property name="minimumSize">
                        <size>
                         <width>0</width>
@@ -626,6 +799,9 @@ p, li { white-space: pre-wrap; }
                     </property>
                     <item>
                      <widget class="QLabel" name="label_7">
+                      <property name="enabled">
+                       <bool>true</bool>
+                      </property>
                       <property name="font">
                        <font>
                         <weight>75</weight>
@@ -639,6 +815,9 @@ p, li { white-space: pre-wrap; }
                     </item>
                     <item>
                      <widget class="CompletionTextEdit" name="f_sm_passes">
+                      <property name="enabled">
+                       <bool>true</bool>
+                      </property>
                       <property name="minimumSize">
                        <size>
                         <width>0</width>
@@ -680,8 +859,11 @@ p, li { white-space: pre-wrap; }
               </layout>
              </widget>
              <widget class="QTabWidget" name="tabWidget">
+              <property name="enabled">
+               <bool>true</bool>
+              </property>
               <property name="currentIndex">
-               <number>0</number>
+               <number>1</number>
               </property>
               <property name="documentMode">
                <bool>true</bool>
@@ -718,7 +900,7 @@ p, li { white-space: pre-wrap; }
                          </font>
                         </property>
                         <property name="styleSheet">
-                         <string notr="true">color: rgb(0, 170, 255); font-weight: bold</string>
+                         <string notr="true">color: rgb(170, 170, 170); font-weight: bold</string>
                         </property>
                         <property name="text">
                          <string>Char</string>
@@ -756,7 +938,49 @@ p, li { white-space: pre-wrap; }
                          <enum>Qt::NoFocus</enum>
                         </property>
                         <property name="styleSheet">
-                         <string notr="true">font-size:8pt;</string>
+                         <string notr="true">QComboBox {
+    background-color: rgb(75, 75, 75);
+    border-style: solid;
+    border: 1px solid rgb(55, 55, 55);
+    border-radius: 2px;
+    padding: 1px;
+    padding-left: 4px;
+}
+
+QComboBox:disabled {
+    background-color: rgb(60,60,60);
+    border: 1px solid rgb(60, 60, 60);
+}
+
+QComboBox:hover{
+    border: 1px solid #148CD2;
+}
+
+QComboBox:on {
+    background-color: rgb(85, 85, 85);
+}
+QComboBox::drop-down {
+    subcontrol-origin: padding;
+    subcontrol-position: top right;
+    width: 15px;
+    border-left: 1px solid rgb(55, 55, 55);
+    border-top-right-radius: 3px;
+    border-bottom-right-radius: 3px;
+}
+
+QComboBox::drop-down:disabled {
+    border-left: 1px solid rgb(45,45,45);
+}
+
+QComboBox::down-arrow:disabled {
+    image: url(:/qss_icons/rc/down_arrow_disabled.png);
+}
+
+QComboBox::down-arrow:on,
+QComboBox::down-arrow:hover,
+QComboBox::down-arrow:focus {
+    image: url(:/qss_icons/rc/down_arrow.png);
+}</string>
                         </property>
                         <property name="maxVisibleItems">
                          <number>50</number>
@@ -889,7 +1113,7 @@ p, li { white-space: pre-wrap; }
                          </font>
                         </property>
                         <property name="styleSheet">
-                         <string notr="true">color: rgb(0, 170, 255); font-weight: bold</string>
+                         <string notr="true">color: rgb(170, 170, 170); font-weight: bold</string>
                         </property>
                         <property name="text">
                          <string>Props</string>
@@ -1038,7 +1262,7 @@ p, li { white-space: pre-wrap; }
                          </font>
                         </property>
                         <property name="styleSheet">
-                         <string notr="true">color: rgb(0, 170, 255); font-weight: bold</string>
+                         <string notr="true">color: rgb(170, 170, 170); font-weight: bold</string>
                         </property>
                         <property name="text">
                          <string>Set</string>
@@ -1184,7 +1408,7 @@ p, li { white-space: pre-wrap; }
                          <string>Assign Vehicles, SetDress, Vfx etc to selected shot</string>
                         </property>
                         <property name="styleSheet">
-                         <string notr="true">color: rgb(0, 170, 255); font-weight: bold</string>
+                         <string notr="true">color: rgb(170, 170, 170); font-weight: bold</string>
                         </property>
                         <property name="text">
                          <string>SetProps</string>
@@ -1322,7 +1546,7 @@ p, li { white-space: pre-wrap; }
                          <string>Assign Vehicles, SetDress, Vfx etc to selected shot</string>
                         </property>
                         <property name="styleSheet">
-                         <string notr="true">color: rgb(0, 170, 255); font-weight: bold</string>
+                         <string notr="true">color: rgb(170, 170, 170); font-weight: bold</string>
                         </property>
                         <property name="text">
                          <string>3d SetExtensions</string>
@@ -1464,7 +1688,7 @@ p, li { white-space: pre-wrap; }
                          </font>
                         </property>
                         <property name="styleSheet">
-                         <string notr="true">color: rgb(0, 170, 255); font-weight: bold</string>
+                         <string notr="true">color: rgb(170, 170, 170); font-weight: bold</string>
                         </property>
                         <property name="text">
                          <string>Vfx</string>
@@ -1599,7 +1823,7 @@ p, li { white-space: pre-wrap; }
                          </font>
                         </property>
                         <property name="styleSheet">
-                         <string notr="true">color: rgb(0, 170, 255); font-weight: bold</string>
+                         <string notr="true">color: rgb(170, 170, 170); font-weight: bold</string>
                         </property>
                         <property name="text">
                          <string>Vehicles</string>
@@ -1740,7 +1964,7 @@ p, li { white-space: pre-wrap; }
                    <widget class="QFrame" name="box_camera">
                     <property name="minimumSize">
                      <size>
-                      <width>300</width>
+                      <width>335</width>
                       <height>0</height>
                      </size>
                     </property>
@@ -1778,7 +2002,7 @@ p, li { white-space: pre-wrap; }
                           </font>
                          </property>
                          <property name="styleSheet">
-                          <string notr="true">color: rgb(0, 170, 255); font-size: 12pt; font-weight: bold</string>
+                          <string notr="true">color: rgb(170, 170, 170); font-size: 12pt; font-weight: bold</string>
                          </property>
                          <property name="text">
                           <string>Camera</string>
@@ -1983,105 +2207,6 @@ p, li { white-space: pre-wrap; }
                        <item>
                         <layout class="QVBoxLayout" name="verticalLayout_18">
                          <item>
-                          <widget class="QLabel" name="focalLengthLabel_5">
-                           <property name="font">
-                            <font>
-                             <pointsize>9</pointsize>
-                             <weight>75</weight>
-                             <bold>true</bold>
-                            </font>
-                           </property>
-                           <property name="styleSheet">
-                            <string notr="true">font-size:9pt; font-weight:bold</string>
-                           </property>
-                           <property name="text">
-                            <string>Custom Light</string>
-                           </property>
-                           <property name="alignment">
-                            <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
-                           </property>
-                          </widget>
-                         </item>
-                         <item>
-                          <widget class="ComboBox" name="f_sm_custom_light">
-                           <property name="font">
-                            <font>
-                             <pointsize>9</pointsize>
-                            </font>
-                           </property>
-                           <property name="focusPolicy">
-                            <enum>Qt::ClickFocus</enum>
-                           </property>
-                           <property name="statusTip">
-                            <string>Alt+D - Time of day</string>
-                           </property>
-                           <property name="whatsThis">
-                            <string>Alt+D</string>
-                           </property>
-                           <property name="styleSheet">
-                            <string notr="true">background-color: rgb(57, 57, 57);font-size:9pt;</string>
-                           </property>
-                           <property name="editable">
-                            <bool>true</bool>
-                           </property>
-                           <property name="currentIndex">
-                            <number>-1</number>
-                           </property>
-                          </widget>
-                         </item>
-                         <item>
-                          <widget class="QLabel" name="label_15">
-                           <property name="font">
-                            <font>
-                             <pointsize>9</pointsize>
-                             <weight>75</weight>
-                             <bold>true</bold>
-                            </font>
-                           </property>
-                           <property name="styleSheet">
-                            <string notr="true">font-size:9pt; font-weight:bold</string>
-                           </property>
-                           <property name="text">
-                            <string>Camera/Light</string>
-                           </property>
-                           <property name="alignment">
-                            <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
-                           </property>
-                          </widget>
-                         </item>
-                         <item>
-                          <widget class="CompletionTextEdit" name="f_sm_camera">
-                           <property name="font">
-                            <font>
-                             <pointsize>9</pointsize>
-                            </font>
-                           </property>
-                           <property name="focusPolicy">
-                            <enum>Qt::StrongFocus</enum>
-                           </property>
-                           <property name="statusTip">
-                            <string>Alt+C - Notes for the camera crew</string>
-                           </property>
-                           <property name="styleSheet">
-                            <string notr="true">background-color: rgb(57, 57, 57);</string>
-                           </property>
-                           <property name="tabChangesFocus">
-                            <bool>true</bool>
-                           </property>
-                           <property name="html">
-                            <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
-&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
-p, li { white-space: pre-wrap; }
-&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
-&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;&lt;br /&gt;&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
-                           </property>
-                          </widget>
-                         </item>
-                        </layout>
-                       </item>
-                       <item>
-                        <layout class="QVBoxLayout" name="verticalLayout_20">
-                         <item>
                           <widget class="QLabel" name="focalLengthLabel_4">
                            <property name="font">
                             <font>
@@ -2174,6 +2299,58 @@ p, li { white-space: pre-wrap; }
                           </widget>
                          </item>
                          <item>
+                          <widget class="QLabel" name="label_15">
+                           <property name="font">
+                            <font>
+                             <pointsize>9</pointsize>
+                             <weight>75</weight>
+                             <bold>true</bold>
+                            </font>
+                           </property>
+                           <property name="styleSheet">
+                            <string notr="true">font-size:9pt; font-weight:bold</string>
+                           </property>
+                           <property name="text">
+                            <string>Camera/Light Notes</string>
+                           </property>
+                           <property name="alignment">
+                            <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="CompletionTextEdit" name="f_sm_camera">
+                           <property name="font">
+                            <font>
+                             <pointsize>9</pointsize>
+                            </font>
+                           </property>
+                           <property name="focusPolicy">
+                            <enum>Qt::StrongFocus</enum>
+                           </property>
+                           <property name="statusTip">
+                            <string>Alt+C - Notes for the camera crew</string>
+                           </property>
+                           <property name="styleSheet">
+                            <string notr="true">background-color: rgb(57, 57, 57);</string>
+                           </property>
+                           <property name="tabChangesFocus">
+                            <bool>true</bool>
+                           </property>
+                           <property name="html">
+                            <string>&lt;!DOCTYPE HTML PUBLIC &quot;-//W3C//DTD HTML 4.0//EN&quot; &quot;http://www.w3.org/TR/REC-html40/strict.dtd&quot;&gt;
+&lt;html&gt;&lt;head&gt;&lt;meta name=&quot;qrichtext&quot; content=&quot;1&quot; /&gt;&lt;style type=&quot;text/css&quot;&gt;
+p, li { white-space: pre-wrap; }
+&lt;/style&gt;&lt;/head&gt;&lt;body style=&quot; font-family:'MS Shell Dlg 2'; font-size:9pt; font-weight:400; font-style:normal;&quot;&gt;
+&lt;p style=&quot; margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;&quot;&gt;&lt;span style=&quot; font-size:8pt;&quot;&gt;&lt;br /&gt;&lt;/span&gt;&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</string>
+                           </property>
+                          </widget>
+                         </item>
+                        </layout>
+                       </item>
+                       <item>
+                        <layout class="QVBoxLayout" name="verticalLayout_20">
+                         <item>
                           <widget class="QLabel" name="label_12">
                            <property name="font">
                             <font>
@@ -2194,7 +2371,241 @@ p, li { white-space: pre-wrap; }
                           </widget>
                          </item>
                          <item>
-                          <widget class="CompletionTextEdit" name="f_sm_moco">
+                          <widget class="QComboBox" name="f_sm_moco">
+                           <property name="toolTip">
+                            <string>- Fixed (Stationary locked camera)
+- Overscan (Same as fixed but shot wider with overscan for 2D pans/tilts/zooms)
+- Pantilt (Fixed camera, only rotation)
+- Track (Camera moves in, out, up, down or sideways like on a dolly or jib)</string>
+                           </property>
+                           <property name="styleSheet">
+                            <string notr="true">QComboBox {
+    background-color: rgb(75, 75, 75);
+    border-style: solid;
+    border: 1px solid rgb(55, 55, 55);
+    border-radius: 2px;
+    padding: 1px;
+    padding-left: 4px;
+}
+
+QComboBox:disabled {
+    background-color: rgb(60,60,60);
+    border: 1px solid rgb(60, 60, 60);
+}
+
+QComboBox:hover{
+    border: 1px solid #148CD2;
+}
+
+QComboBox:on {
+    background-color: rgb(85, 85, 85);
+}
+QComboBox::drop-down {
+    subcontrol-origin: padding;
+    subcontrol-position: top right;
+    width: 15px;
+    border-left: 1px solid rgb(55, 55, 55);
+    border-top-right-radius: 3px;
+    border-bottom-right-radius: 3px;
+}
+
+QComboBox::drop-down:disabled {
+    border-left: 1px solid rgb(45,45,45);
+}
+
+QComboBox::down-arrow:disabled {
+    image: url(:/qss_icons/rc/down_arrow_disabled.png);
+}
+
+QComboBox::down-arrow:on,
+QComboBox::down-arrow:hover,
+QComboBox::down-arrow:focus {
+    image: url(:/qss_icons/rc/down_arrow.png);
+}</string>
+                           </property>
+                           <property name="editable">
+                            <bool>false</bool>
+                           </property>
+                           <item>
+                            <property name="text">
+                             <string/>
+                            </property>
+                           </item>
+                           <item>
+                            <property name="text">
+                             <string>Fixed</string>
+                            </property>
+                           </item>
+                           <item>
+                            <property name="text">
+                             <string>Overscan</string>
+                            </property>
+                           </item>
+                           <item>
+                            <property name="text">
+                             <string>Pan/Tilt</string>
+                            </property>
+                           </item>
+                           <item>
+                            <property name="text">
+                             <string>Track</string>
+                            </property>
+                           </item>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QLabel" name="label_16">
+                           <property name="font">
+                            <font>
+                             <pointsize>9</pointsize>
+                             <weight>75</weight>
+                             <bold>true</bold>
+                            </font>
+                           </property>
+                           <property name="styleSheet">
+                            <string notr="true">font-size:9pt; font-weight:bold</string>
+                           </property>
+                           <property name="text">
+                            <string>Camera Framing</string>
+                           </property>
+                           <property name="alignment">
+                            <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QComboBox" name="f_sm_framing">
+                           <property name="toolTip">
+                            <string>- Fixed (Stationary locked camera)
+- Overscan (Same as fixed but shot wider with overscan for 2D pans/tilts/zooms)
+- Pantilt (Fixed camera, only rotation)
+- Track (Camera moves in, out, up, down or sideways like on a dolly or jib)</string>
+                           </property>
+                           <property name="styleSheet">
+                            <string notr="true">QComboBox {
+    background-color: rgb(75, 75, 75);
+    border-style: solid;
+    border: 1px solid rgb(55, 55, 55);
+    border-radius: 2px;
+    padding: 1px;
+    padding-left: 4px;
+}
+
+QComboBox:disabled {
+    background-color: rgb(60,60,60);
+    border: 1px solid rgb(60, 60, 60);
+}
+
+QComboBox:hover{
+    border: 1px solid #148CD2;
+}
+
+QComboBox:on {
+    background-color: rgb(85, 85, 85);
+}
+QComboBox::drop-down {
+    subcontrol-origin: padding;
+    subcontrol-position: top right;
+    width: 15px;
+    border-left: 1px solid rgb(55, 55, 55);
+    border-top-right-radius: 3px;
+    border-bottom-right-radius: 3px;
+}
+
+QComboBox::drop-down:disabled {
+    border-left: 1px solid rgb(45,45,45);
+}
+
+QComboBox::down-arrow:disabled {
+    image: url(:/qss_icons/rc/down_arrow_disabled.png);
+}
+
+QComboBox::down-arrow:on,
+QComboBox::down-arrow:hover,
+QComboBox::down-arrow:focus {
+    image: url(:/qss_icons/rc/down_arrow.png);
+}</string>
+                           </property>
+                           <property name="editable">
+                            <bool>false</bool>
+                           </property>
+                           <item>
+                            <property name="text">
+                             <string/>
+                            </property>
+                           </item>
+                           <item>
+                            <property name="text">
+                             <string>ECU</string>
+                            </property>
+                           </item>
+                           <item>
+                            <property name="text">
+                             <string>CU</string>
+                            </property>
+                           </item>
+                           <item>
+                            <property name="text">
+                             <string>MCU</string>
+                            </property>
+                           </item>
+                           <item>
+                            <property name="text">
+                             <string>MS</string>
+                            </property>
+                           </item>
+                           <item>
+                            <property name="text">
+                             <string>WS</string>
+                            </property>
+                           </item>
+                           <item>
+                            <property name="text">
+                             <string>LS</string>
+                            </property>
+                           </item>
+                           <item>
+                            <property name="text">
+                             <string>ELS</string>
+                            </property>
+                           </item>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QCheckBox" name="f_sm_focuspull">
+                           <property name="text">
+                            <string>Focus Pull</string>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="QLabel" name="label_17">
+                           <property name="enabled">
+                            <bool>false</bool>
+                           </property>
+                           <property name="font">
+                            <font>
+                             <pointsize>9</pointsize>
+                             <weight>75</weight>
+                             <bold>true</bold>
+                            </font>
+                           </property>
+                           <property name="styleSheet">
+                            <string notr="true">font-size:9pt; font-weight:bold</string>
+                           </property>
+                           <property name="text">
+                            <string>Moco Notes</string>
+                           </property>
+                           <property name="alignment">
+                            <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
+                           </property>
+                          </widget>
+                         </item>
+                         <item>
+                          <widget class="CompletionTextEdit" name="f_sm_mocoXXX">
+                           <property name="enabled">
+                            <bool>false</bool>
+                           </property>
                            <property name="font">
                             <font>
                              <pointsize>9</pointsize>
@@ -2237,7 +2648,7 @@ p, li { white-space: pre-wrap; }
                   </property>
                   <property name="sizeHint" stdset="0">
                    <size>
-                    <width>298</width>
+                    <width>215</width>
                     <height>20</height>
                    </size>
                   </property>
@@ -2260,7 +2671,7 @@ p, li { white-space: pre-wrap; }
                   <item>
                    <widget class="QFrame" name="box_post">
                     <property name="enabled">
-                     <bool>false</bool>
+                     <bool>true</bool>
                     </property>
                     <property name="styleSheet">
                      <string notr="true">background-color: rgb(70, 70, 70);</string>
@@ -2279,6 +2690,9 @@ p, li { white-space: pre-wrap; }
                       <layout class="QHBoxLayout" name="horizontalLayout_24">
                        <item>
                         <widget class="QLabel" name="label_14">
+                         <property name="enabled">
+                          <bool>true</bool>
+                         </property>
                          <property name="font">
                           <font>
                            <pointsize>12</pointsize>
@@ -2287,7 +2701,7 @@ p, li { white-space: pre-wrap; }
                           </font>
                          </property>
                          <property name="styleSheet">
-                          <string notr="true">color: rgb(0, 170, 255); font-size: 12pt; font-weight: bold</string>
+                          <string notr="true">color: rgb(170, 170, 170); font-size: 12pt; font-weight: bold</string>
                          </property>
                          <property name="text">
                           <string>Post</string>
@@ -2296,6 +2710,9 @@ p, li { white-space: pre-wrap; }
                        </item>
                        <item>
                         <spacer name="horizontalSpacer_16">
+                         <property name="enabled">
+                          <bool>true</bool>
+                         </property>
                          <property name="orientation">
                           <enum>Qt::Horizontal</enum>
                          </property>
@@ -2315,6 +2732,9 @@ p, li { white-space: pre-wrap; }
                         <layout class="QVBoxLayout" name="verticalLayout_25">
                          <item>
                           <widget class="QCheckBox" name="f_vfx_chromakey">
+                           <property name="enabled">
+                            <bool>false</bool>
+                           </property>
                            <property name="focusPolicy">
                             <enum>Qt::NoFocus</enum>
                            </property>
@@ -2328,6 +2748,9 @@ p, li { white-space: pre-wrap; }
                          </item>
                          <item>
                           <widget class="QCheckBox" name="f_vfx_setextension">
+                           <property name="enabled">
+                            <bool>false</bool>
+                           </property>
                            <property name="focusPolicy">
                             <enum>Qt::NoFocus</enum>
                            </property>
@@ -2341,6 +2764,9 @@ p, li { white-space: pre-wrap; }
                          </item>
                          <item>
                           <widget class="QCheckBox" name="f_vfx_rigremoval">
+                           <property name="enabled">
+                            <bool>false</bool>
+                           </property>
                            <property name="focusPolicy">
                             <enum>Qt::NoFocus</enum>
                            </property>
@@ -2358,6 +2784,9 @@ p, li { white-space: pre-wrap; }
                         <layout class="QVBoxLayout" name="verticalLayout_26">
                          <item>
                           <widget class="QCheckBox" name="f_vfx_roto">
+                           <property name="enabled">
+                            <bool>false</bool>
+                           </property>
                            <property name="focusPolicy">
                             <enum>Qt::NoFocus</enum>
                            </property>
@@ -2371,6 +2800,9 @@ p, li { white-space: pre-wrap; }
                          </item>
                          <item>
                           <widget class="QCheckBox" name="f_vfx_tracking">
+                           <property name="enabled">
+                            <bool>false</bool>
+                           </property>
                            <property name="focusPolicy">
                             <enum>Qt::NoFocus</enum>
                            </property>
@@ -2384,6 +2816,9 @@ p, li { white-space: pre-wrap; }
                          </item>
                          <item>
                           <widget class="QCheckBox" name="f_vfx_prep">
+                           <property name="enabled">
+                            <bool>false</bool>
+                           </property>
                            <property name="focusPolicy">
                             <enum>Qt::NoFocus</enum>
                            </property>
@@ -2397,6 +2832,9 @@ p, li { white-space: pre-wrap; }
                          </item>
                          <item>
                           <spacer name="verticalSpacer_3">
+                           <property name="enabled">
+                            <bool>true</bool>
+                           </property>
                            <property name="orientation">
                             <enum>Qt::Vertical</enum>
                            </property>
@@ -2414,6 +2852,9 @@ p, li { white-space: pre-wrap; }
                         <layout class="QVBoxLayout" name="verticalLayout_28">
                          <item>
                           <widget class="QCheckBox" name="f_vfx_deflicker">
+                           <property name="enabled">
+                            <bool>false</bool>
+                           </property>
                            <property name="focusPolicy">
                             <enum>Qt::NoFocus</enum>
                            </property>
@@ -2427,6 +2868,9 @@ p, li { white-space: pre-wrap; }
                          </item>
                          <item>
                           <widget class="QCheckBox" name="f_vfx_5k">
+                           <property name="enabled">
+                            <bool>false</bool>
+                           </property>
                            <property name="focusPolicy">
                             <enum>Qt::NoFocus</enum>
                            </property>
@@ -2440,6 +2884,9 @@ p, li { white-space: pre-wrap; }
                          </item>
                          <item>
                           <widget class="QCheckBox" name="f_vfx_cg">
+                           <property name="enabled">
+                            <bool>false</bool>
+                           </property>
                            <property name="focusPolicy">
                             <enum>Qt::NoFocus</enum>
                            </property>
@@ -2453,6 +2900,9 @@ p, li { white-space: pre-wrap; }
                          </item>
                          <item>
                           <spacer name="verticalSpacer_4">
+                           <property name="enabled">
+                            <bool>true</bool>
+                           </property>
                            <property name="orientation">
                             <enum>Qt::Vertical</enum>
                            </property>
@@ -2470,6 +2920,9 @@ p, li { white-space: pre-wrap; }
                         <layout class="QVBoxLayout" name="verticalLayout_29">
                          <item>
                           <widget class="QCheckBox" name="f_vfx_comp">
+                           <property name="enabled">
+                            <bool>false</bool>
+                           </property>
                            <property name="focusPolicy">
                             <enum>Qt::NoFocus</enum>
                            </property>
@@ -2483,6 +2936,9 @@ p, li { white-space: pre-wrap; }
                          </item>
                          <item>
                           <widget class="QCheckBox" name="f_vfx_backdrop">
+                           <property name="enabled">
+                            <bool>false</bool>
+                           </property>
                            <property name="focusPolicy">
                             <enum>Qt::NoFocus</enum>
                            </property>
@@ -2496,6 +2952,9 @@ p, li { white-space: pre-wrap; }
                          </item>
                          <item>
                           <widget class="QCheckBox" name="f_vfx_mattepainting">
+                           <property name="enabled">
+                            <bool>false</bool>
+                           </property>
                            <property name="focusPolicy">
                             <enum>Qt::NoFocus</enum>
                            </property>
@@ -2509,6 +2968,9 @@ p, li { white-space: pre-wrap; }
                          </item>
                          <item>
                           <spacer name="verticalSpacer_5">
+                           <property name="enabled">
+                            <bool>true</bool>
+                           </property>
                            <property name="orientation">
                             <enum>Qt::Vertical</enum>
                            </property>
@@ -2524,6 +2986,9 @@ p, li { white-space: pre-wrap; }
                        </item>
                        <item>
                         <spacer name="horizontalSpacer_17">
+                         <property name="enabled">
+                          <bool>true</bool>
+                         </property>
                          <property name="orientation">
                           <enum>Qt::Horizontal</enum>
                          </property>
@@ -2538,7 +3003,30 @@ p, li { white-space: pre-wrap; }
                       </layout>
                      </item>
                      <item>
+                      <widget class="QLabel" name="label_18">
+                       <property name="font">
+                        <font>
+                         <pointsize>9</pointsize>
+                         <weight>75</weight>
+                         <bold>true</bold>
+                        </font>
+                       </property>
+                       <property name="styleSheet">
+                        <string notr="true">font-size:9pt; font-weight:bold</string>
+                       </property>
+                       <property name="text">
+                        <string>Mattepaint</string>
+                       </property>
+                       <property name="alignment">
+                        <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
                       <widget class="ComboBox" name="f_sm_mattepaint">
+                       <property name="enabled">
+                        <bool>true</bool>
+                       </property>
                        <property name="font">
                         <font>
                          <pointsize>9</pointsize>
@@ -2548,10 +3036,52 @@ p, li { white-space: pre-wrap; }
                         <enum>Qt::ClickFocus</enum>
                        </property>
                        <property name="styleSheet">
-                        <string notr="true">background-color: rgb(57, 57, 57);font-size:9pt;</string>
+                        <string notr="true">QComboBox {
+    background-color: rgb(75, 75, 75);
+    border-style: solid;
+    border: 1px solid rgb(55, 55, 55);
+    border-radius: 2px;
+    padding: 1px;
+    padding-left: 4px;
+}
+
+QComboBox:disabled {
+    background-color: rgb(60,60,60);
+    border: 1px solid rgb(60, 60, 60);
+}
+
+QComboBox:hover{
+    border: 1px solid #148CD2;
+}
+
+QComboBox:on {
+    background-color: rgb(85, 85, 85);
+}
+QComboBox::drop-down {
+    subcontrol-origin: padding;
+    subcontrol-position: top right;
+    width: 15px;
+    border-left: 1px solid rgb(55, 55, 55);
+    border-top-right-radius: 3px;
+    border-bottom-right-radius: 3px;
+}
+
+QComboBox::drop-down:disabled {
+    border-left: 1px solid rgb(45,45,45);
+}
+
+QComboBox::down-arrow:disabled {
+    image: url(:/qss_icons/rc/down_arrow_disabled.png);
+}
+
+QComboBox::down-arrow:on,
+QComboBox::down-arrow:hover,
+QComboBox::down-arrow:focus {
+    image: url(:/qss_icons/rc/down_arrow.png);
+}</string>
                        </property>
                        <property name="editable">
-                        <bool>true</bool>
+                        <bool>false</bool>
                        </property>
                        <property name="sizeAdjustPolicy">
                         <enum>QComboBox::AdjustToMinimumContentsLength</enum>
@@ -2579,7 +3109,30 @@ p, li { white-space: pre-wrap; }
                       </widget>
                      </item>
                      <item>
+                      <widget class="QLabel" name="label_19">
+                       <property name="font">
+                        <font>
+                         <pointsize>9</pointsize>
+                         <weight>75</weight>
+                         <bold>true</bold>
+                        </font>
+                       </property>
+                       <property name="styleSheet">
+                        <string notr="true">font-size:9pt; font-weight:bold</string>
+                       </property>
+                       <property name="text">
+                        <string>Vfx Notes</string>
+                       </property>
+                       <property name="alignment">
+                        <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
+                       </property>
+                      </widget>
+                     </item>
+                     <item>
                       <widget class="CompletionTextEdit" name="f_sm_vfx">
+                       <property name="enabled">
+                        <bool>true</bool>
+                       </property>
                        <property name="font">
                         <font>
                          <pointsize>9</pointsize>
@@ -2611,6 +3164,9 @@ p, li { white-space: pre-wrap; }
                   </item>
                   <item>
                    <spacer name="verticalSpacer_7">
+                    <property name="enabled">
+                     <bool>true</bool>
+                    </property>
                     <property name="orientation">
                      <enum>Qt::Vertical</enum>
                     </property>
@@ -2626,6 +3182,9 @@ p, li { white-space: pre-wrap; }
                 </item>
                 <item>
                  <spacer name="horizontalSpacer">
+                  <property name="enabled">
+                   <bool>true</bool>
+                  </property>
                   <property name="orientation">
                    <enum>Qt::Horizontal</enum>
                   </property>
@@ -2649,6 +3208,9 @@ p, li { white-space: pre-wrap; }
       </layout>
      </widget>
      <widget class="QScrollArea" name="shotList_scrollArea">
+      <property name="enabled">
+       <bool>true</bool>
+      </property>
       <property name="focusPolicy">
        <enum>Qt::NoFocus</enum>
       </property>
@@ -2691,6 +3253,9 @@ p, li { white-space: pre-wrap; }
         </property>
         <item>
          <widget class="QWidget" name="mainFrame_shotList" native="true">
+          <property name="enabled">
+           <bool>true</bool>
+          </property>
           <property name="focusPolicy">
            <enum>Qt::NoFocus</enum>
           </property>
@@ -2700,6 +3265,9 @@ p, li { white-space: pre-wrap; }
            </property>
            <item>
             <widget class="QWidget" name="shotList_header" native="true">
+             <property name="enabled">
+              <bool>true</bool>
+             </property>
              <property name="minimumSize">
               <size>
                <width>0</width>
@@ -2725,6 +3293,9 @@ p, li { white-space: pre-wrap; }
               </item>
               <item>
                <spacer name="horizontalSpacer_4">
+                <property name="enabled">
+                 <bool>true</bool>
+                </property>
                 <property name="orientation">
                  <enum>Qt::Horizontal</enum>
                 </property>
@@ -2738,6 +3309,9 @@ p, li { white-space: pre-wrap; }
               </item>
               <item>
                <widget class="QPushButton" name="fontSizeButton">
+                <property name="enabled">
+                 <bool>true</bool>
+                </property>
                 <property name="minimumSize">
                  <size>
                   <width>16</width>
@@ -2775,6 +3349,9 @@ p, li { white-space: pre-wrap; }
               </item>
               <item>
                <widget class="QPushButton" name="helpButton">
+                <property name="enabled">
+                 <bool>true</bool>
+                </property>
                 <property name="minimumSize">
                  <size>
                   <width>16</width>
@@ -2811,13 +3388,22 @@ p, li { white-space: pre-wrap; }
            </item>
            <item>
             <widget class="StatefulSplitter" name="previewSplitter">
+             <property name="enabled">
+              <bool>true</bool>
+             </property>
              <property name="orientation">
               <enum>Qt::Vertical</enum>
              </property>
              <widget class="QWidget" name="layoutWidget">
+              <property name="enabled">
+               <bool>true</bool>
+              </property>
               <layout class="QVBoxLayout" name="BOTTOM_SHITBANG">
                <item>
                 <widget class="QLabel" name="placeholder_shot_tab">
+                 <property name="enabled">
+                  <bool>true</bool>
+                 </property>
                  <property name="text">
                   <string>PLACEHOLDER SHOT TAB</string>
                  </property>
@@ -2825,6 +3411,9 @@ p, li { white-space: pre-wrap; }
                </item>
                <item>
                 <widget class="QLineEdit" name="f_id">
+                 <property name="enabled">
+                  <bool>true</bool>
+                 </property>
                  <property name="maximumSize">
                   <size>
                    <width>66</width>
@@ -2942,6 +3531,9 @@ p, li { white-space: pre-wrap; }
            </item>
            <item>
             <widget class="QWidget" name="stupidStuff" native="true">
+             <property name="enabled">
+              <bool>true</bool>
+             </property>
              <layout class="QVBoxLayout" name="verticalLayout_15">
               <property name="margin">
                <number>0</number>
@@ -2950,6 +3542,9 @@ p, li { white-space: pre-wrap; }
                <layout class="QHBoxLayout" name="horizontalLayout_11">
                 <item>
                  <widget class="QWidget" name="titleWidget" native="true">
+                  <property name="enabled">
+                   <bool>true</bool>
+                  </property>
                   <property name="maximumSize">
                    <size>
                     <width>720</width>
@@ -2962,6 +3557,9 @@ p, li { white-space: pre-wrap; }
                    </property>
                    <item>
                     <widget class="LineEdit" name="f_title">
+                     <property name="enabled">
+                      <bool>true</bool>
+                     </property>
                      <property name="minimumSize">
                       <size>
                        <width>345</width>
@@ -3405,6 +4003,9 @@ p, li { white-space: pre-wrap; }
                    </item>
                    <item>
                     <spacer name="horizontalSpacer_2">
+                     <property name="enabled">
+                      <bool>true</bool>
+                     </property>
                      <property name="orientation">
                       <enum>Qt::Horizontal</enum>
                      </property>
@@ -3418,6 +4019,9 @@ p, li { white-space: pre-wrap; }
                    </item>
                    <item>
                     <widget class="QLabel" name="label_length">
+                     <property name="enabled">
+                      <bool>true</bool>
+                     </property>
                      <property name="styleSheet">
                       <string notr="true">font-size:11pt; color:rgb(230,230,230)</string>
                      </property>
@@ -3431,6 +4035,9 @@ p, li { white-space: pre-wrap; }
                 </item>
                 <item>
                  <widget class="QPushButton" name="breakdown_same">
+                  <property name="enabled">
+                   <bool>true</bool>
+                  </property>
                   <property name="focusPolicy">
                    <enum>Qt::NoFocus</enum>
                   </property>
@@ -3462,6 +4069,9 @@ QPushButton::checked {
                 </item>
                 <item>
                  <widget class="QPushButton" name="breakdown_reject">
+                  <property name="enabled">
+                   <bool>true</bool>
+                  </property>
                   <property name="focusPolicy">
                    <enum>Qt::NoFocus</enum>
                   </property>
@@ -3493,6 +4103,9 @@ QPushButton::checked {
                 </item>
                 <item>
                  <widget class="QPushButton" name="breakdown_missing">
+                  <property name="enabled">
+                   <bool>true</bool>
+                  </property>
                   <property name="focusPolicy">
                    <enum>Qt::NoFocus</enum>
                   </property>
@@ -3524,6 +4137,9 @@ QPushButton::checked {
                 </item>
                 <item>
                  <widget class="QPushButton" name="breakdown_clear">
+                  <property name="enabled">
+                   <bool>true</bool>
+                  </property>
                   <property name="focusPolicy">
                    <enum>Qt::NoFocus</enum>
                   </property>
@@ -3552,6 +4168,9 @@ QPushButton::pressed {
                 </item>
                 <item>
                  <spacer name="horizontalSpacer_7">
+                  <property name="enabled">
+                   <bool>true</bool>
+                  </property>
                   <property name="orientation">
                    <enum>Qt::Horizontal</enum>
                   </property>

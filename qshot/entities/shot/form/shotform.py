@@ -1016,9 +1016,9 @@ class Form(_FormBase):
 	def _connect_slots(self):
 		daddy = self.daddy
 
-		self._connect_help(daddy)
+		self._connect_help()
 		##self._connect_tabbing()
-		self._connect_editSignal_to_setDirty(daddy)
+		self._connect_editSignal_to_setDirty()
 		self._connect_copyPasteButtons()
 		self._connect_puppet_widgets()
 
@@ -1029,14 +1029,14 @@ class Form(_FormBase):
 			self.gui.button_loadShotGroup.clicked.connect(
 				lambda: self.shotGroup.loadGroupInGrid())
 
-	def _connect_help(self, daddy):
-		action = QtGui.QAction(daddy)
+	def _connect_help(self):
+		action = QtGui.QAction(self.daddy)
 		action.setShortcut('F1')
 		def show_help(*x):
 			self.show_help(not self._popup_messages_showing)
 		action.triggered[bool].connect(show_help)
-		daddy.addAction(action)
-		self.gui.helpButton.clicked.connect(lambda *x: show_help(daddy))
+		self.daddy.addAction(action)
+		self.gui.helpButton.clicked.connect(lambda *x: show_help(self.daddy))
 	"""
 	def _connect_tabbing(self):
 		self
@@ -1069,8 +1069,9 @@ class Form(_FormBase):
 				if qshot.DEV:
 					copy.setToolTip(copy.toolTip()+'\ncopy_assets/paste_'+typ)
 
-	def _connect_editSignal_to_setDirty(self, daddy):
+	def _connect_editSignal_to_setDirty(self):
 		self._log.debug('Connect edited signals on widgets to self.set_dirty')
+		DADDY = self.daddy
 		for name, widget in self.widgets().items():
 			if 'thumbnail' in name:
 				continue
