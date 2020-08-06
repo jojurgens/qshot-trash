@@ -23,7 +23,7 @@ _PREFSLOG = loggers.getLogger('qshot.PREFS.main_pages')
 class PageManager(QtGui.QWidget):
 	pages = {
 	    	 'standalone_pages': ('Help', 'Project', 'MyTasks', 'Tasks', 'ColumnSchema',
-	                              'User', 'Note', 'Ticket', 'Candidate', 'Qube', 'Computer'),
+	                              'User', 'Note', 'Ticket', 'Candidate', 'Computer'),
 			 'Help': None,
 	         'Project': None,
 	         'MyTasks': None,
@@ -31,7 +31,6 @@ class PageManager(QtGui.QWidget):
 	         'User': None,
 	         'Candidate': None,
 	         'Computer': None,
-	         'Qube': None,
 	         'ColumnSchema': None,
 
 	         'Note': {},
@@ -202,6 +201,11 @@ class PageManager(QtGui.QWidget):
 			import qshot.core
 			page_module = qshot.core.get_page_module(entity_type, project['code'], 'page')
 
+		if page_module is None:
+			# Hmm.., Maybe user is trying to load some page that has been removed?
+			# just revert to showing default page
+			return self.addPage('Project', CONFIG.default_projects['NO_PROJECT'], pageNumber, **kwargs)
+
 		SPLASHSCREEN.showMessage('Build %s page' % entity_type, True)
 
 		name = '%s/%s-page[%i]' %  (project['code'], entity_type, pageNumber)
@@ -298,7 +302,7 @@ class PageManager(QtGui.QWidget):
 
 		if page_type in standalone_pages:
 			if not self.pages[page_type]:
-				page = self._addPage({'code': 'NO_PROJECT'}, page_type)
+				page = self._addPage(CONFIG.default_projects['NO_PROJECT'], page_type)
 			else:
 				page = self.pages[page_type]
 		else:

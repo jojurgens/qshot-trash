@@ -303,11 +303,6 @@ QMenu::indicator {
 						  toolTip = tip,
 						  clicked = clicked,
 						  parentLayout = lay)
-		if hasattr(self, 'window_closeButton'):
-			self.window_closeButton.hide()
-			self.window_minimizeButton.hide()
-			self.window_maximizeButton.hide()
-
 		lay = self.horizontalLayout_3
 		Button = qtw.PushButton
 
@@ -794,11 +789,11 @@ def _setupRestartWarning(window):
 	update warning in the gui header. We don't use the actual Qshot version
 	number, since we may not need the users to restart after some tiny update
 	was deployed."""
-	# Vary the time between each check. This is so that when we deploy to everyone, 
+	# Vary the time between each check. This is so that when we deploy to everyone,
 	# they won't all restart Qshot at the same time - in case there's an error
 	import random
-	SLEEP = random.randint(60, 600) 
-	
+	SLEEP = random.randint(60, 600)
+
 	class VersionCheckThread(QtCore.QThread):
 		showUpdateWarning = QtCore.Signal()
 		def __init__(self, parent):

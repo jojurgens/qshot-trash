@@ -80,7 +80,7 @@ class Ui_MainWindow(object):
 		self.logoButton.setText(_fromUtf8(""))
 
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/qvisten/rulletrappen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot/icons/icons/qvisten/rulletrappen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.logoButton.setIcon(icon1)
 		self.logoButton.setIconSize(QtCore.QSize(48, 48))
 		self.logoButton.setFlat(True)
@@ -997,219 +997,6 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_7.addWidget(self.noteCountLabel)
 		self.horizontalLayout_2.addLayout(self.horizontalLayout_7)
 
-		self.pageLink_Qube = QtGui.QPushButton(self.top_navBar_scrollAreaWidgetContents)
-		self.pageLink_Qube.setMaximumSize(QtCore.QSize(57, 24))
-
-		palette = QtGui.QPalette()
-
-		brush = QtGui.QBrush(QtGui.QColor(74, 74, 74))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.WindowText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Button, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Light, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Midlight, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Dark, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Mid, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(74, 74, 74))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Text, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.BrightText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(74, 74, 74))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.ButtonText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Base, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Window, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.Shadow, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 127))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.AlternateBase, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 220))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.ToolTipBase, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Active, QtGui.QPalette.ToolTipText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(74, 74, 74))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.WindowText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Button, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Light, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Midlight, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Dark, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Mid, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(74, 74, 74))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Text, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.BrightText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(74, 74, 74))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.ButtonText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Base, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Window, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.Shadow, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 127))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.AlternateBase, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 220))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.ToolTipBase, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Inactive, QtGui.QPalette.ToolTipText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(74, 74, 74))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.WindowText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Button, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Light, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Midlight, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Dark, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Mid, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(74, 74, 74))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Text, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 255))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.BrightText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(74, 74, 74))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.ButtonText, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Base, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Window, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Shadow, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.AlternateBase, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(255, 255, 220))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.ToolTipBase, brush)
-
-		brush = QtGui.QBrush(QtGui.QColor(0, 0, 0))
-		brush.setStyle(QtCore.Qt.SolidPattern)
-		palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.ToolTipText, brush)
-		self.pageLink_Qube.setPalette(palette)
-
-		font = QtGui.QFont()
-		font.setPointSize(12)
-		font.setBold(False)
-		font.setWeight(50)
-		font.setKerning(True)
-		self.pageLink_Qube.setFont(font)
-		self.pageLink_Qube.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.pageLink_Qube.setStyleSheet(_fromUtf8("QPushButton{\n"
-"	color:rgb(74,74,74);\n"
-"	background-color: transparent;\n"
-"}\n"
-"QPushButton:hover{\n"
-"	color:orange;\n"
-"}\n"
-"QPushButton:checked{\n"
-"    color:rgb(1,1,1);\n"
-"}\n"
-"QPushButton:focus:pressed {\n"
-"	 color:orange;\n"
-"}\n"
-""))
-		self.pageLink_Qube.setCheckable(True)
-		self.pageLink_Qube.setChecked(False)
-		self.pageLink_Qube.setFlat(True)
-		self.pageLink_Qube.setObjectName(_fromUtf8("pageLink_Qube"))
-		self.horizontalLayout_2.addWidget(self.pageLink_Qube)
-
 		self.pageLink_Pages = QtGui.QPushButton(self.top_navBar_scrollAreaWidgetContents)
 		self.pageLink_Pages.setMinimumSize(QtCore.QSize(63, 0))
 		self.pageLink_Pages.setMaximumSize(QtCore.QSize(60, 24))
@@ -1443,48 +1230,6 @@ class Ui_MainWindow(object):
 
 		spacerItem5 = QtGui.QSpacerItem(68, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_3.addItem(spacerItem5)
-
-		self.window_minimizeButton = QtGui.QPushButton(self.top_navBar_scrollAreaWidgetContents)
-		self.window_minimizeButton.setMinimumSize(QtCore.QSize(27, 20))
-		self.window_minimizeButton.setMaximumSize(QtCore.QSize(27, 20))
-		self.window_minimizeButton.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.window_minimizeButton.setText(_fromUtf8(""))
-
-		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/gui/windows7_minimize.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.window_minimizeButton.setIcon(icon2)
-		self.window_minimizeButton.setIconSize(QtCore.QSize(29, 20))
-		self.window_minimizeButton.setFlat(True)
-		self.window_minimizeButton.setObjectName(_fromUtf8("window_minimizeButton"))
-		self.horizontalLayout_3.addWidget(self.window_minimizeButton)
-
-		self.window_maximizeButton = QtGui.QPushButton(self.top_navBar_scrollAreaWidgetContents)
-		self.window_maximizeButton.setMinimumSize(QtCore.QSize(27, 20))
-		self.window_maximizeButton.setMaximumSize(QtCore.QSize(27, 20))
-		self.window_maximizeButton.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.window_maximizeButton.setText(_fromUtf8(""))
-
-		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/gui/windows7_maximize.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.window_maximizeButton.setIcon(icon3)
-		self.window_maximizeButton.setIconSize(QtCore.QSize(27, 20))
-		self.window_maximizeButton.setFlat(True)
-		self.window_maximizeButton.setObjectName(_fromUtf8("window_maximizeButton"))
-		self.horizontalLayout_3.addWidget(self.window_maximizeButton)
-
-		self.window_closeButton = QtGui.QPushButton(self.top_navBar_scrollAreaWidgetContents)
-		self.window_closeButton.setMinimumSize(QtCore.QSize(49, 20))
-		self.window_closeButton.setMaximumSize(QtCore.QSize(49, 20))
-		self.window_closeButton.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.window_closeButton.setText(_fromUtf8(""))
-
-		icon4 = QtGui.QIcon()
-		icon4.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/gui/windows7_close.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.window_closeButton.setIcon(icon4)
-		self.window_closeButton.setIconSize(QtCore.QSize(49, 20))
-		self.window_closeButton.setFlat(True)
-		self.window_closeButton.setObjectName(_fromUtf8("window_closeButton"))
-		self.horizontalLayout_3.addWidget(self.window_closeButton)
 		self.verticalLayout_5.addLayout(self.horizontalLayout_3)
 
 		spacerItem6 = QtGui.QSpacerItem(22, 29, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
@@ -1520,14 +1265,13 @@ class Ui_MainWindow(object):
 "}\n"
 "QPushButton:hover{color:orange;}"))
 
-		icon5 = QtGui.QIcon()
-		icon5.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/link24.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.linkButton_2.setIcon(icon5)
+		icon2 = QtGui.QIcon()
+		icon2.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/link24.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.linkButton_2.setIcon(icon2)
 		self.linkButton_2.setIconSize(QtCore.QSize(18, 18))
 		self.linkButton_2.setFlat(True)
 		self.linkButton_2.setObjectName(_fromUtf8("linkButton_2"))
 		self.horizontalLayout_5.addWidget(self.linkButton_2)
-		self.linkButton_2.hide()
 
 		self.login_button = QtGui.QPushButton(self.top_navBar_scrollAreaWidgetContents)
 		self.login_button.setMinimumSize(QtCore.QSize(60, 0))
@@ -1540,9 +1284,9 @@ class Ui_MainWindow(object):
 "}\n"
 "QPushButton:hover{color:orange;}"))
 
-		icon6 = QtGui.QIcon()
-		icon6.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.login_button.setIcon(icon6)
+		icon3 = QtGui.QIcon()
+		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.login_button.setIcon(icon3)
 		self.login_button.setIconSize(QtCore.QSize(14, 14))
 		self.login_button.setFlat(True)
 		self.login_button.setObjectName(_fromUtf8("login_button"))
@@ -1557,9 +1301,9 @@ class Ui_MainWindow(object):
 "}\n"
 "QPushButton:hover{color:orange;}"))
 
-		icon7 = QtGui.QIcon()
-		icon7.addPixmap(QtGui.QPixmap('C:/qvisten_pipeline/qshot/icons/icons/actions/config_dark.png'))
-		self.toolButton.setIcon(icon7)
+		icon4 = QtGui.QIcon()
+		icon4.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/actions/config_dark.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.toolButton.setIcon(icon4)
 		self.toolButton.setIconSize(QtCore.QSize(18, 18))
 		self.toolButton.setFlat(True)
 		self.toolButton.setObjectName(_fromUtf8("toolButton"))
@@ -1589,9 +1333,9 @@ class Ui_MainWindow(object):
 		self.previousButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.previousButton.setText(_fromUtf8(""))
 
-		icon8 = QtGui.QIcon()
-		icon8.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/arrow/chrome_left.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.previousButton.setIcon(icon8)
+		icon5 = QtGui.QIcon()
+		icon5.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/arrow/chrome_left.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.previousButton.setIcon(icon5)
 		self.previousButton.setFlat(True)
 		self.previousButton.setObjectName(_fromUtf8("previousButton"))
 		self.horizontalLayout_4.addWidget(self.previousButton)
@@ -1602,9 +1346,9 @@ class Ui_MainWindow(object):
 		self.nextButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.nextButton.setText(_fromUtf8(""))
 
-		icon9 = QtGui.QIcon()
-		icon9.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/arrow/chrome_right.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.nextButton.setIcon(icon9)
+		icon6 = QtGui.QIcon()
+		icon6.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/arrow/chrome_right.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.nextButton.setIcon(icon6)
 		self.nextButton.setFlat(True)
 		self.nextButton.setObjectName(_fromUtf8("nextButton"))
 		self.horizontalLayout_4.addWidget(self.nextButton)
@@ -2054,9 +1798,9 @@ class Ui_MainWindow(object):
 		self.button_open_projectdir.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_open_projectdir.setText(_fromUtf8(""))
 
-		icon10 = QtGui.QIcon()
-		icon10.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.button_open_projectdir.setIcon(icon10)
+		icon7 = QtGui.QIcon()
+		icon7.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.button_open_projectdir.setIcon(icon7)
 		self.button_open_projectdir.setFlat(True)
 		self.button_open_projectdir.setObjectName(_fromUtf8("button_open_projectdir"))
 		self.horizontalLayout_4.addWidget(self.button_open_projectdir)
@@ -2071,9 +1815,9 @@ class Ui_MainWindow(object):
 "QPushButton:hover{color:orange;}"))
 		self.linkButton.setText(_fromUtf8(""))
 
-		icon11 = QtGui.QIcon()
-		icon11.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/link.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.linkButton.setIcon(icon11)
+		icon8 = QtGui.QIcon()
+		icon8.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/link.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.linkButton.setIcon(icon8)
 		self.linkButton.setObjectName(_fromUtf8("linkButton"))
 		self.horizontalLayout_4.addWidget(self.linkButton)
 		self.verticalLayout_3.addWidget(self.subTopBar)
@@ -2099,9 +1843,9 @@ class Ui_MainWindow(object):
 		self.restartButton_2.setMaximumSize(QtCore.QSize(66, 25))
 		self.restartButton_2.setStyleSheet(_fromUtf8("color:black"))
 
-		icon12 = QtGui.QIcon()
-		icon12.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/actions/undo_grey_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.restartButton_2.setIcon(icon12)
+		icon9 = QtGui.QIcon()
+		icon9.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/actions/undo_grey_16.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.restartButton_2.setIcon(icon9)
 		self.restartButton_2.setFlat(True)
 		self.restartButton_2.setObjectName(_fromUtf8("restartButton_2"))
 		self.horizontalLayout_11.addWidget(self.restartButton_2)
@@ -2273,9 +2017,9 @@ class Ui_MainWindow(object):
 
 		self.actionRestore_Defaults = QtGui.QAction(MainWindow)
 
-		icon13 = QtGui.QIcon()
-		icon13.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/actions/undo_grey_14.gif")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.actionRestore_Defaults.setIcon(icon13)
+		icon10 = QtGui.QIcon()
+		icon10.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot/icons/icons/actions/undo_grey_14.gif")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.actionRestore_Defaults.setIcon(icon10)
 		self.actionRestore_Defaults.setObjectName(_fromUtf8("actionRestore_Defaults"))
 
 		self.actionExport_Csv = QtGui.QAction(MainWindow)
@@ -2286,16 +2030,16 @@ class Ui_MainWindow(object):
 
 		self.actionShow_Log_Window = QtGui.QAction(MainWindow)
 
-		icon14 = QtGui.QIcon()
-		icon14.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../packages/logview/atagar.com__section_devLog.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.actionShow_Log_Window.setIcon(icon14)
+		icon11 = QtGui.QIcon()
+		icon11.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../external/logview/atagar.com__section_devLog.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.actionShow_Log_Window.setIcon(icon11)
 		self.actionShow_Log_Window.setObjectName(_fromUtf8("actionShow_Log_Window"))
 
 		self.actionShow_Database_Connections = QtGui.QAction(MainWindow)
 
-		icon15 = QtGui.QIcon()
-		icon15.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/qshot/icons/icons/database.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.actionShow_Database_Connections.setIcon(icon15)
+		icon12 = QtGui.QIcon()
+		icon12.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot/icons/icons/database.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.actionShow_Database_Connections.setIcon(icon12)
 		self.actionShow_Database_Connections.setObjectName(_fromUtf8("actionShow_Database_Connections"))
 
 		self.actionSubmit_Slap = QtGui.QAction(MainWindow)
@@ -2414,7 +2158,6 @@ class Ui_MainWindow(object):
 		self.menuBar.addAction(self.menuCreate.menuAction())
 
 		self.retranslateUi(MainWindow)
-		self.window_closeButton.clicked.connect(MainWindow.close)
 		QtCore.QMetaObject.connectSlotsByName(MainWindow)
 
 	def retranslateUi(self, MainWindow):
@@ -2433,8 +2176,6 @@ class Ui_MainWindow(object):
 		self.pageLink_Note.setWhatsThis(_translate("MainWindow", "top", None))
 		self.pageLink_Note.setText(_translate("MainWindow", "Notes", None))
 		self.noteCountLabel.setText(_translate("MainWindow", "1", None))
-		self.pageLink_Qube.setWhatsThis(_translate("MainWindow", "top", None))
-		self.pageLink_Qube.setText(_translate("MainWindow", "Qube", None))
 		self.pageLink_Pages.setWhatsThis(_translate("MainWindow", "top", None))
 		self.pageLink_Pages.setText(_translate("MainWindow", "Pages", None))
 		self.linkButton_2.setText(_translate("MainWindow", "Links", None))
