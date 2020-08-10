@@ -80,15 +80,19 @@ class PlayblastGui():
 		with p.window('qPlayBlastOptions', title='Submit Qshot Blast', toolbox=True) as self.window:
 			with p.columnLayout(columnOffset=('left',5)) as col:
 				p.separator(st='none', h=5)
+				defaultStep = self.saved_settings['step']
+				if os.getenv('PROJECTNAME')=='kardemommeby' and defaultStep=='Layout':
+					defaultStep = 'Previz'
 				self.opmn_step = wdg.Field2('optionMenu',
                         ('',
+				         'Previz',
 				         'Layout',
                          'Block                     ',
                          'Anim'),
                         cc = self.onSetStep,
-				        default = self.saved_settings['step'],
+				        default = defaultStep,
 				        width = w,
-                        ann = 'Select Playblast Quality')
+                        ann = 'Select Playblast Step')
 				p.separator(st='none', h=5)
 
 				self.cb_smoothing = p.checkBox(l='Smoothing', v=0, en=0)
