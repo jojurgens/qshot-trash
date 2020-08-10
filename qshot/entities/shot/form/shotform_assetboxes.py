@@ -23,7 +23,7 @@ class AssetTab(QtGui.QWidget):
 	it out to it's own class, rather than having everything under the Form
 	class"""
 	assetBoxChanged = QtCore.Signal(QtGui.QWidget, unicode, list)
-	copyPasteClear = QtCore.Signal(str)
+	copyPasteClear = QtCore.Signal(str, dict)
 
 	def __init__(self, parent=None):
 		QtGui.QWidget.__init__(self, parent)
@@ -50,16 +50,21 @@ class AssetTab(QtGui.QWidget):
 				assets_by_type.setdefault(k, [])
 				assets_by_type[k].append(ass)
 
+		import shotform_actions as ac
+		form.gui.copyAssetButton.clicked.connect(lambda:  self.copyPasteClear.emit(ac.COPY_ASSETS, {}))
+		form.gui.pasteAssetButton.clicked.connect(lambda: self.copyPasteClear.emit(ac.PASTE_ASSETS, {}))
+		form.gui.clearAssetButton.clicked.connect(lambda: self.copyPasteClear.emit(ac.CLEAR_ASSETS, {}))
+
 		for typ, box in self.boxes.items():
 			if not box._inited:
 				assets = assets_by_type.get(typ, [])
 				box._setupAssetBox(typ, assets)
 				box.assetBoxChanged.connect(self.boxChanged)
+				box.assetBoxClear.connect(
+				    lambda assetType: self.copyPasteClear.emit(ac.CLEAR_ASSETS, {'asset_type': assetType}))
+				box.assetBoxPaste.connect(
+				    lambda assetType: self.copyPasteClear.emit(ac.PASTE_ASSETS, {'asset_type': assetType}))
 
-		import shotform_actions as ac
-		form.gui.copyAssetButton.clicked.connect(lambda:  self.copyPasteClear.emit(ac.COPY_ASSETS))
-		form.gui.pasteAssetButton.clicked.connect(lambda: self.copyPasteClear.emit(ac.PASTE_ASSETS))
-		form.gui.clearAssetButton.clicked.connect(lambda: self.copyPasteClear.emit(ac.CLEAR_ASSETS))
 
 	def boxChanged(self, box, assetType, *x):
 		assets = [ass['code'] for ass in self.getAssets()]
@@ -155,6 +160,8 @@ class AssetTab(QtGui.QWidget):
 
 class AssetBox(QtGui.QWidget):
 	assetBoxChanged = QtCore.Signal(QtGui.QWidget, unicode, list)
+	assetBoxClear = QtCore.Signal(str)
+	assetBoxPaste = QtCore.Signal(str)
 
 	def __init__(self, parent):
 		QtGui.QWidget.__init__(self, parent)
@@ -165,18 +172,6 @@ class AssetBox(QtGui.QWidget):
 		comboValue = self.selectCombo.currentText()
 		if comboValue:
 			self.tagEditor.addTag(comboValue)
-
-	def pasteAssets(self):
-		self
-
-	def clearAssets(self):
-		reply = qg.QMessageBox.question(self,
-										"Just in case you pressed the wrong button...",
-										'Do you want to remove the %s assets from this shot?' % self.whatsThis().capitalize(),
-										qg.QMessageBox.Yes | qg.QMessageBox.No,
-										qg.QMessageBox.Yes)
-		if reply==qg.QMessageBox.Yes:
-			self.tagEditor.clear()
 
 	def assets(self):
 		tags = self.tagEditor.tags()
@@ -236,8 +231,8 @@ class AssetBox(QtGui.QWidget):
 		# .......................................................................
 
 		# Paste/Clear button
-		self.clearButton.clicked.connect(self.clearAssets)
-		self.pasteButton.clicked.connect(self.pasteAssets)
+		self.clearButton.clicked.connect(lambda: self.assetBoxClear.emit(self.assetType))
+		self.pasteButton.clicked.connect(lambda: self.assetBoxPaste.emit(self.assetType))
 
 		self.setInactive()
 

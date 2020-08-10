@@ -298,7 +298,7 @@ def _on_hotkey_pressed(self, hotkey):
 	else:
 		self.formGrid.selectNext()
 
-def copyPasteClear(self, operation):
+def copyPasteClear(self, operation, args=None):
 	import shotform_actions as ac
 	# should move this up up up
 	slectedShots = self.formGrid.selectedData()
@@ -311,17 +311,17 @@ def copyPasteClear(self, operation):
 					   ac.PASTE_BREAKDOWN,
 					   ac.PASTE_VFXDATA,
 					   ac.PASTE_TAGS):
-		ac.copy_paste(operation, slectedShots, self)
+		ac.copy_paste(operation, slectedShots, self, args)
 
 	elif operation in (ac.CLEAR_ALL_SHOTDATA,
 					   ac.CLEAR_BREAKDOWN,
 					   ac.CLEAR_VFXDATA,
 					   ac.CLEAR_ASSETS):
-		ac.clear_shotdata(operation, slectedShots, self)
+		ac.clear_shotdata(operation, slectedShots, self, args)
 
 	elif operation in (ac.COPY_SHOTDATA,
 					   ac.COPY_ASSETS,
 					   ac.PASTE_ASSETS):
-		ac.copy_paste(operation, slectedShots, self)
+		ac.copy_paste(operation, slectedShots, self, args)
 	else:
 		raise KeyError('Unknown operation: %s' % operation)

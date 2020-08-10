@@ -29,7 +29,7 @@ class ShotFormCommand(object):
 	_dry_run = False
 	_log = LOG
 
-	def __init__(self, operation, shots, widget, callback=None):
+	def __init__(self, operation, shots, widget, callback=None, **kwargs):
 		self._log.debug('init %s - operation=%s, %i shots' % (self.__class__.__name__, operation, len(shots)))
 		self._operation = operation
 		self._shots = shots
@@ -38,6 +38,7 @@ class ShotFormCommand(object):
 		self._widget = widget
 		self._running = False
 		self._callback = callback
+		self._args = kwargs
 
 	def _resolve(self):
 		self._shots_resolved = api.resolve('Shot', self._shots)
@@ -70,7 +71,7 @@ class ShotFormCommand(object):
 				undo[colname] = current_value
 			else:
 				# Brute force attempt to store entity
-				undo[colname] = qshot._entity_hash(current_value)
+				undo[colname] = _entity_hash(current_value)
 			if not self._dry_run:
 				shot[colname] = value
 
@@ -188,6 +189,7 @@ class ClearShotData(ShotFormCommand):#(QtGui.Dialog):
 	def execute(self):
 		self._log.debug('Execute %s' % self.__class__.__name__)
 		self._before_execute()
+		asstype = self._args.get('asset_type')
 
 		if not self._shots_resolved:
 			self._resolve()
@@ -196,8 +198,18 @@ class ClearShotData(ShotFormCommand):#(QtGui.Dialog):
 		for shot in shots:
 			if operation==CLEAR_ASSETS:
 				if shot.assets:
-					self._result.add(shot.assets)
-					self.setattr(shot, 'assets', [])
+					if asstype:
+						assets = [ass for ass in shot.assets if ass.type.lower()!=asstype.lower()]
+						removed_assets = [ass for ass in shot.assets if ass.type.lower()==asstype.lower()]
+						if removed_assets:
+							self._result.add(removed_assets)
+						else:
+							continue
+					else:
+						assets = []
+						self._result.add(shot.assets)
+
+					self.setattr(shot, 'assets', assets)
 			##else:
 			##	if operation==CLEAR_ALL_SHOTDATA:
 			##		self.setattr(shot, 'assets', [])
@@ -358,7 +370,7 @@ class CopyPasteShotData(ShotFormCommand):
 			# We'll assume this is an entity with attr Shot._assets - meaning Entity, not sql record
 			# This won't be a problem in Qshot 3.5 - both have same column name
 			for ass in shot[qshot.RELX+'assets']:
-				entry = qshot._entity_hash(ass)
+				entry = _entity_hash(ass)
 				if entry not in shot_assets:
 					shot_assets.append(entry)
 		self.__class__._paste_assets = shot_assets
@@ -367,11 +379,14 @@ class CopyPasteShotData(ShotFormCommand):
 		def _get_paste():
 			paste = {}
 			all_assets = []
+			assettype = self._args.get('asset_type')
 			for shot in self._shots:
 				shot_assets = [{'code': ass['code'], 'id': ass['id']} for ass in shot[qshot.RELX+'assets']]
 				stuff_to_paste = False
 				for ass in self.__class__._paste_assets:
 					#entry = {'code': ass['code'], 'id': ass['id']}
+					if assettype and ass['type'].lower() != assettype.lower():
+						continue
 					if ass not in shot_assets:
 						shot_assets.append(ass)
 						self._result.add(ass)
@@ -423,7 +438,7 @@ class Result(object):
 
 		etype = entities[0]['entity_type']
 		entries = self.__dict__.setdefault(etype, [])
-		hashes = qshot._entity_hash(entities)
+		hashes = _entity_hash(entities)
 		for ehash in hashes:
 			if ehash not in entries:
 				entries.append(ehash)
@@ -492,6 +507,21 @@ class Result(object):
 						   #plural_shots  = '' if count_shots==1 else 's'
 						   )
 
+def _entity_hash(entities):
+	return_list = True
+	if not isinstance(entities, (tuple, list)):
+		entities = [entities]
+		return_list = False
+	enthashes = qshot._entity_hash(entities, update_entity=False)
+	for i, entity in enumerate(entities):
+		try:
+			enthashes[i]['type'] = entity['type']
+		except:
+			pass
+	if return_list:
+		return enthashes
+	else:
+		return enthashes[0]
 
 def _refresh_gui_callback(cmd):
 	LOG.debug('Executing callback from '+str(cmd))
@@ -499,7 +529,7 @@ def _refresh_gui_callback(cmd):
 		cmd._widget.reloadPanels(reloadGrid=True)
 		cmd._widget.repaint()
 
-def _run_command(class_, operation, shots, widget=None):
+def _run_command(class_, operation, shots, widget=None, args=None):
 	if widget:
 		# When running in gui, store a refeference to the command instance, so that
 		# we can hide the popuplabel net time a command is run
@@ -508,8 +538,8 @@ def _run_command(class_, operation, shots, widget=None):
 		for cmd in widget._commands2020:
 			if cmd._running:
 				cmd._close()
-
-	cmd = class_(operation, shots, widget, callback=_refresh_gui_callback)
+	args = args or {}
+	cmd = class_(operation, shots, widget, callback=_refresh_gui_callback, **args)
 	cmd.execute()
 
 	if widget and cmd._result and (operation.startswith('paste') or operation.startswith('clear')):
@@ -518,10 +548,10 @@ def _run_command(class_, operation, shots, widget=None):
 	return cmd
 
 
-def clear_shotdata(operation, shots, widget):
+def clear_shotdata(operation, shots, widget, args):
 	LOG.info("clear_shotdata('%s', %s" % (operation, map(str, [s['id'] for s in shots])))
-	_run_command(ClearShotData, operation, shots, widget=widget)
+	_run_command(ClearShotData, operation, shots, widget, args)
 
-def copy_paste(operation, shots, widget):
+def copy_paste(operation, shots, widget, args):
 	LOG.info("copy_paste('%s', %s" % (operation, map(str, [s['id'] for s in shots])))
-	_run_command(CopyPasteShotData, operation, shots, widget=widget)
+	_run_command(CopyPasteShotData, operation, shots, widget, args)

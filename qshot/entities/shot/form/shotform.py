@@ -307,9 +307,9 @@ class Details(_shotform_base.Details):
 
 	def __save():pass
 
-	def copyPasteClear(self, operation):
+	def copyPasteClear(self, operation, args=None):
 		reload(scratch)
-		scratch.copyPasteClear(self, operation)
+		scratch.copyPasteClear(self, operation, args)
 
 	def saveAssets(self, widget, assetType, value):
 		scratch.save_assets_scratch(self, widget, assetType, value)
@@ -939,7 +939,7 @@ class Form(_FormBase):
 				lambda: self.shotGroup.loadGroupInGrid())
 
 		self.gui.assetTab.assetBoxChanged.connect(lambda *x: self.daddy.saveAssets(*x))
-		self.gui.assetTab.copyPasteClear.connect(lambda x: self.daddy.copyPasteClear(x))
+		self.gui.assetTab.copyPasteClear.connect(lambda *x: self.daddy.copyPasteClear(*x))
 
 		for menu in self.editMenus.values():
 			menu._copyPasteClear.connect(lambda x: self.daddy.copyPasteClear(x))
@@ -997,7 +997,7 @@ class Form(_FormBase):
 
 			elif isinstance(widget, tagEditor.TagEditor):
 				widget.tagStringChanged.connect(
-				    lambda value, widget: self._widgetLostFocus(widget, value))
+				    lambda value, widget=widget: self._widgetLostFocus(widget, value))
 
 			else:
 				print TypeError("98981 - unsupported widget type: '%s' (%s)" \
