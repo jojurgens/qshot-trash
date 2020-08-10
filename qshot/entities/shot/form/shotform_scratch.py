@@ -301,36 +301,26 @@ def _on_hotkey_pressed(self, hotkey):
 def copyPasteClear(self, operation):
 	import shotform_actions as ac
 	# should move this up up up
-	currentShot = self.current_entity
 	slectedShots = self.formGrid.selectedData()
 
-	if operation==ac.COPY_SHOTDATA:
-		if not slectedShots:
-			self.app18.gui.show_warning('No shot loaded')
-			return
-		QtGui.QApplication.clipboard().setText('%s %s' % (ac.COPY_SHOTDATA_HACK, currentShot['id']))
+	if not slectedShots:
+		self.app18.gui.show_warning('No shot loaded')
 		return
 
 	elif operation in (ac.PASTE_SHOTDATA,
+					   ac.PASTE_BREAKDOWN,
 					   ac.PASTE_VFXDATA,
 					   ac.PASTE_TAGS):
-		##text = QtGui.QApplication.clipboard().text()
-		##if not text.startswith(ac.COPY_SHOTDATA_HACK):
-		##	self.app18.gui.show_warning('No shot in paste buffer')
-		##	return
-		##source_shot_id = int(text.split(' ')[-1])
-		##ac.pasteShotData(self, source_shot_id,
-		##				 current_shot,
-		##				 tags_only = (operation==ac.PASTE_TAGS))
 		ac.copy_paste(operation, slectedShots, self)
 
 	elif operation in (ac.CLEAR_ALL_SHOTDATA,
-					   ac.CLEAR_SHOTDATA,
+					   ac.CLEAR_BREAKDOWN,
 					   ac.CLEAR_VFXDATA,
 					   ac.CLEAR_ASSETS):
 		ac.clear_shotdata(operation, slectedShots, self)
 
-	elif operation in (ac.COPY_ASSETS,
+	elif operation in (ac.COPY_SHOTDATA,
+					   ac.COPY_ASSETS,
 					   ac.PASTE_ASSETS):
 		ac.copy_paste(operation, slectedShots, self)
 	else:

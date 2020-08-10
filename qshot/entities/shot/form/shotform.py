@@ -941,7 +941,11 @@ class Form(_FormBase):
 		self.gui.assetTab.copyPasteClear.connect(lambda x: self.daddy.copyPasteClear(x))
 
 		for menu in self.editMenus.values():
-			self.editMenu._copyPasteClear.connect(self.daddy.copyPasteClear)
+			menu._copyPasteClear.connect(lambda x: self.daddy.copyPasteClear(x))
+		if hasattr(self.gui, 'editButton_copy'):
+			import shotform_actions as ac
+			self.gui.editButton_copy.clicked.connect(
+				lambda *x: self.daddy.copyPasteClear(ac.COPY_SHOTDATA))
 
 	def _connect_help(self):
 		action = QtGui.QAction(self.daddy)

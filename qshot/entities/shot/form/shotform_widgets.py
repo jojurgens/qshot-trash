@@ -10,7 +10,6 @@ import qshot.icons2 as qicons
 import qshot.entities.shot.page.shot_actions as shot_actions
 import qshot.gui.widgets.tagEditor as tagEditor2
 import qshot.icons2 as qicons2
-import shotform_actions
 import shotform_actions as ac
 
 from qshot.loggers2 import getLogger, getLogName
@@ -559,23 +558,16 @@ class EditMenu(QtGui.QMenu):
 			self.addSeparator()
 
 		if self._what in ('paste', 'all'):
-			makeAction('Paste Shot Data', lambda x: emit(ac.PASTE_SHOTDATA), pasteIcon)
+			makeAction('Paste All', lambda x: emit(ac.PASTE_SHOTDATA), pasteIcon)
+			makeAction('Paste Breakdown Data', lambda x: emit(ac.PASTE_BREAKDOWN), pasteIcon)
 			makeAction('Paste Vfx Data',  lambda x: emit(ac.PASTE_VFXDATA), pasteIcon)
 			makeAction('Paste Tags', lambda x: emit(ac.PASTE_TAGS), pasteIcon)
 			self.addSeparator()
 
-		##makeAction('Copy Assets',   lambda x: emit(ac.COPY_ASSETS), copyIcon)
-		##makeAction('Paste Assets',  lambda x: emit(ac.PASTE_ASSETS), pasteIcon)
-		##self.addSeparator()
-
-		##qth.makeAction(self, 'Paste Chars', lambda x: emit(ac.PASTE_CHAR), pasteIcon)
-		##qth.makeAction(self, 'Paste Set',   lambda x: emit('paste_set'), pasteIcon)
-		##qth.makeAction(self, 'Paste Props',     lambda x: emit('paste_prop'), pasteIcon)
-		##self.addSeparator()
-
 		if self._what in ('clear', 'all'):
 			makeAction('Clear All Shot Data', lambda x: emit(ac.CLEAR_ALL_SHOTDATA), qicons.actions.clear_small)
-			makeAction('Clear Shot Info',     lambda x: emit(ac.CLEAR_SHOTDATA), qicons.actions.clear_small)
+			makeAction('Clear Breakdown Data',lambda x: emit(ac.CLEAR_BREAKDOWN), qicons.actions.clear_small)
 			makeAction('Clear VFX Data',      lambda x: emit(ac.CLEAR_VFXDATA), qicons.actions.clear_small)
-			##makeAction('Clear Assets',        lambda x: emit(ac.CLEAR_ASSETS), qicons.actions.clear_small)
+			self.addSeparator()
+			makeAction('Clear Assets',        lambda x: emit(ac.CLEAR_ASSETS), qicons.actions.clear_small)
 

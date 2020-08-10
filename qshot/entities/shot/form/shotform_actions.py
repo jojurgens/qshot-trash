@@ -1,3 +1,4 @@
+import datetime as dt
 import qshot
 from qshot.qt import QtGui
 
@@ -13,24 +14,15 @@ LOG = loggers.getLogger(__name__)
 COPY_SHOTDATA  = 'copy_shotdata'
 COPY_ASSETS    = 'copy_assets'
 PASTE_SHOTDATA = 'paste_shotdata'
+PASTE_BREAKDOWN= 'paste_breakdown'
 PASTE_ASSETS   = 'paste_assets'
 PASTE_VFXDATA  = 'paste_vfxdata'
 PASTE_TAGS     = 'paste_tags'
-CLEAR_SHOTDATA = 'clear_shotdata'
+CLEAR_BREAKDOWN = 'clear_shotdata'
 CLEAR_VFXDATA  = 'clear_vfxdata'
 CLEAR_ASSETS   = 'clear_assets'
 CLEAR_ALL_SHOTDATA = 'clear_all_shotdata'
 COPY_SHOTDATA_HACK = 'PASTE SHOT'
-
-##def pasteShotData(widget, source_shot, target_shot, vfx=False, tags_only=False):
-##	self._log.info('')
-##	import qshot.api.shot as api_shot
-##	api_shot.copy_shotdata(source_shot, target_shot, vfx, tags_only,
-##	                       copy_tasks=None,
-##	                       copy_notes=True,
-##	                       copy_asset_assignments=True,
-##	                       copy_versions=True,
-##	                       columns=None)
 
 class ShotFormCommand(object):
 	_debugMode = 'dev' in __file__
@@ -45,19 +37,25 @@ class ShotFormCommand(object):
 		self._undo = {}
 		self._widget = widget
 		self._running = False
-		self._result = qshot.NULL
 		self._callback = callback
 
 	def _resolve(self):
 		self._shots_resolved = api.resolve('Shot', self._shots)
 
+	def _before_execute(self):
+		self._running = True
+		self._result = Result()
+
+	def _after_execute(self):
+		if self._callback:
+			self._callback(self)
+
 	def execute(self):
 		# remember to include this when subclassing:
 		"""
-		self._log.debug('Execute %s' % self.__class__.__name__)
-		self._running = True # IMPORTANT! - but should find another way to ensure popup gets hidden
-		if self._callback:
-			self._callback(self)
+		self._before_execute()
+		doingMyThingsHere()
+		self._after_execute()
 		self._log.info(self.report())
 		"""
 		raise NotImplementedError('%s.execute() must be implemented on child class' % self.__class__.__name__)
@@ -66,16 +64,13 @@ class ShotFormCommand(object):
 		undo = self._undo.setdefault(shot.id, {})
 		current_value = shot[colname]
 		if current_value != value:
-			self._result.append(shot)
-			if isinstance(current_value, list):
-				undo[colname] = [{'entity_type': x['entity_type'], 'id': x.id} for x in current_value]
+			self._result.add(shot)
+
+			if isinstance(current_value, (basestring, int, long, float, dt.date, dt.datetime)) or current_value is None:
+				undo[colname] = current_value
 			else:
-				try:
-					# Brute force attempt to store entity
-					undo[colname] = (current_value['entity_type'], current_value['id'])
-				except:
-					# nah, never mind
-					undo[colname] = current_value
+				# Brute force attempt to store entity
+				undo[colname] = qshot._entity_hash(current_value)
 			if not self._dry_run:
 				shot[colname] = value
 
@@ -139,6 +134,7 @@ class ShotFormCommand(object):
 
 	def _do_show_popup(self, text, timeout):
 		# Flask.app.pushPopup()
+		from qshot.qt.gpl.message import PopupMessageWidget
 		popup = self._popup = PopupMessageWidget(self._widget)
 		popup.linkClicked.connect(lambda x: self._popup_link_clicked(x))
 		popup.showMessage(text, timeout=timeout)
@@ -169,13 +165,13 @@ class ClearShotData(ShotFormCommand):#(QtGui.Dialog):
 	ShotForm panel - not editorial, tasks, etc.
 	"""
 	_breakdown_columns = [
-		('tagstr',       ''),
+		#('tagstr',       ''),
 		('sm_anim',      ''),
 		('sm_camera',    ''),
 		('sm_moco',      ''),
 		('sm_notes',     ''),
 		('sm_passes',    ''),
-		('sm_prop_anim', ''),
+		#('sm_prop_anim', ''),
 		('sm_rig',       ''),
 		('sm_set',       ''),
 		('time_of_day',  ''),
@@ -185,40 +181,46 @@ class ClearShotData(ShotFormCommand):#(QtGui.Dialog):
 		('sm_vfx',      ''),
 		('sm_mattepaint', '')
 		]
+	_main_columns = [
+		('tagstr',      ''),
+		]
 
 	def execute(self):
 		self._log.debug('Execute %s' % self.__class__.__name__)
-		self._running = True
+		self._before_execute()
+
 		if not self._shots_resolved:
 			self._resolve()
 		operation, shots = self._operation, self._shots_resolved
-		self._result = []
 
 		for shot in shots:
 			if operation==CLEAR_ASSETS:
-				self.setattr(shot, 'assets', [])
-			else:
-				if operation==CLEAR_ALL_SHOTDATA:
+				if shot.assets:
+					self._result.add(shot.assets)
 					self.setattr(shot, 'assets', [])
+			##else:
+			##	if operation==CLEAR_ALL_SHOTDATA:
+			##		self.setattr(shot, 'assets', [])
 
-			if operation in (CLEAR_SHOTDATA, CLEAR_ALL_SHOTDATA, CLEAR_VFXDATA):
+			if operation in (CLEAR_BREAKDOWN, CLEAR_ALL_SHOTDATA, CLEAR_VFXDATA):
 				columns = []
 
-				for col, default in self._breakdown_columns:
+				for col, default in self._main_columns:
 					columns.append(('main', col, default))
+				for col, default in self._breakdown_columns:
+					columns.append(('breakdown', col, default))
 				for col, default in self._vfx_columns:
 					columns.append(('vfx', col, default))
 
 				for typ, col, default in columns:
-					if (CLEAR_ALL_SHOTDATA
-						or (typ=='main' and CLEAR_SHOTDATA)
-						or (typ=='vfx' and CLEAR_VFXDATA)):
+					if (operation==CLEAR_ALL_SHOTDATA
+						or (typ=='breakdown' and operation==CLEAR_BREAKDOWN)
+						or (typ=='vfx' and operation==CLEAR_VFXDATA)):
 						self.setattr(shot, col, default)
 
 		if not self._dry_run:
 			shots[0].commit()
 
-		self._result = sorted(set(self._result))
 		self._log.info(self.report())
 		if self._callback:
 			self._callback(self)
@@ -228,14 +230,14 @@ class CopyPasteShotData(ShotFormCommand):
 
 	_breakdown_columns = [
 		#'description', # used for edl
-		'shotgroup_id', # ?
+		#'shotgroup_id', # ?
 		'tagstr',
 		'sm_anim',
 		'sm_camera',
 		'sm_moco',
 		'sm_notes',
 		'sm_passes',
-		'sm_prop_anim',
+		#'sm_prop_anim',
 		'sm_rig',
 		'sm_set',
 		'time_of_day',
@@ -249,10 +251,10 @@ class CopyPasteShotData(ShotFormCommand):
 	_paste_assets = None
 	_paste_shotdata = None
 
-
 	def execute(self, operation=''):
 		self._log.debug('Execute %s' % self.__class__.__name__)
-		self._running = True
+		self._before_execute()
+
 		operation = operation or self._operation
 		if operation==COPY_ASSETS:
 			self.copy_assets()
@@ -260,10 +262,15 @@ class CopyPasteShotData(ShotFormCommand):
 			self.paste_assets()
 		elif operation==COPY_SHOTDATA:
 			self.copy_shotdata()
+		elif operation in (PASTE_BREAKDOWN, PASTE_SHOTDATA, PASTE_TAGS, PASTE_VFXDATA):
+			# 	def paste_shotdata(self, shotdata=True, vfx=True, tags=True):
+			self.paste_shotdata(breakdown = operation in (PASTE_SHOTDATA, PASTE_BREAKDOWN),
+								vfx = operation in (PASTE_SHOTDATA, PASTE_VFXDATA),
+								tags = operation in (PASTE_SHOTDATA, PASTE_TAGS))
 
-		self._log.info(self.report())
-		if self._callback:
-			self._callback(self)
+		if operation.startswith('clear') or operation.startswith('paste'):
+			self._log.info(self.report())
+		self._after_execute()
 
 	def resolve(self, assets=False):
 		joinedload = ['assets'] if assets else None
@@ -272,60 +279,75 @@ class CopyPasteShotData(ShotFormCommand):
 		return self._shots_resolved
 
 	def copy_shotdata(self):
-		source_shot = base.resolve('Shot', source_shot)
-		target_shot = base.resolve('Shot', target_shot)
-		# sm_prop_anim
-		if tags_only:
-			# Free surprise gift for Angel
-			columns = ['tagstr']
+		shot = self._shots[0]
+		data = self.__class__._paste_shotdata = {}
 
-		for col in columns:
-			if not target_shot[col]:# and source_shot[col] not in (None,''):
-				qshot.PRINT("%s.%s = '%s'" % (target_shot, col, source_shot[col]),
-							"%s.%s" % (target_shot, col))
-				#print("%s.%s" % (target_shot, col)), target_shot[col]
-				setattr(target_shot, col, source_shot[col])
+		for col in self._breakdown_columns + self._vfx_columns:
+			data[col] = shot.get(col) or ''
 
-		shot_info = 'Shot info copied from %s' % source_shot.code
-		if shot_info not in target_shot.sm_notes:
-			if target_shot.sm_notes:
-				target_shot.sm_notes += '\n\nShot info copied from %s' % source_shot.code
-			else:
-				target_shot.sm_notes = 'Shot info copied from %s' % source_shot.code
+		shot_info = 'Shot info copied from %s' % shot[col]
+		if shot_info not in data['sm_notes']:
+			if data['sm_notes']:
+				data['sm_notes'] += '\n\n'
+			data['sm_notes'] += 'Shot info copied from %s' % shot['code']
 
-		target_shot.commit()
+	def paste_shotdata(self, breakdown=True, vfx=True, tags=True):
+		paste = {}
+		def add_value(shot, col):
+			paste_value, current_value = self._paste_shotdata[col], shot[col]
+			if paste_value != current_value:
+				paste.setdefault(shot['id'], {})
+				paste[shot['id']][col] = paste_value
 
-		if source_shot.notes:
-			for note in source_shot.notes:
-				new_note = m.Note()
-				for col in ['_thumbnail',
-							'attachment',
-							'author',
-							'closed',
-							'code',
-							'content',
-							'created_at',
-							'created_by_id',
-							'created_by_str',
-							'linked_entity_type',
-							'project_id',
-							'projectname',
-							'retired',
-							'status',
-							'step',
-							'subject',
-							'type',
-							'updated_at',
-							'updated_by_id',
-							'updated_by_str']:
-					new_note[col] = note[col]
-				new_note.link_code = target_shot.code
-				new_note.shots = [target_shot]
-				new_note.add_to_session()
-				new_note.commit()
+		for s in self._shots:
+			if breakdown:
+				[add_value(s, col) for col in self._breakdown_columns]
+			if vfx:
+				[add_value(s, col) for col in self._vfx_columns]
+			if tags: # merge or overwrite?
+				add_value(s, 'tagstr')
 
+		if not paste:
+			self._result = 'Nothing to paste'
+		else:
+			shots = api.resolve('Shot', paste.keys())
+			for s in shots:
+				paste_shotdata = paste.get(s['id'], {})
+				for col, value in paste_shotdata.items():
+					self.setattr(s, col, value)
+			if not self._dry_run:
+				shots[0].commit()
+		if self._callback:
+			self._callback(self)
 
-
+	def __copy_notes(self):
+		for note in source_shot.notes:
+			new_note = m.Note()
+			for col in ['_thumbnail',
+						'attachment',
+						'author',
+						'closed',
+						'code',
+						'content',
+						'created_at',
+						'created_by_id',
+						'created_by_str',
+						'linked_entity_type',
+						'project_id',
+						'projectname',
+						'retired',
+						'status',
+						'step',
+						'subject',
+						'type',
+						'updated_at',
+						'updated_by_id',
+						'updated_by_str']:
+				new_note[col] = note[col]
+			new_note.link_code = target_shot.code
+			new_note.shots = [target_shot]
+			new_note.add_to_session()
+			new_note.commit()
 
 	def copy_assets(self):
 		shot_ids = [s['id'] for s in self._shots]
@@ -336,7 +358,7 @@ class CopyPasteShotData(ShotFormCommand):
 			# We'll assume this is an entity with attr Shot._assets - meaning Entity, not sql record
 			# This won't be a problem in Qshot 3.5 - both have same column name
 			for ass in shot[qshot.RELX+'assets']:
-				entry = {'code': ass['code'], 'id': ass['id']}
+				entry = qshot._entity_hash(ass)
 				if entry not in shot_assets:
 					shot_assets.append(entry)
 		self.__class__._paste_assets = shot_assets
@@ -479,6 +501,8 @@ def _refresh_gui_callback(cmd):
 
 def _run_command(class_, operation, shots, widget=None):
 	if widget:
+		# When running in gui, store a refeference to the command instance, so that
+		# we can hide the popuplabel net time a command is run
 		import weakref
 		widget.__dict__.setdefault('_commands2020', [])
 		for cmd in widget._commands2020:
@@ -488,10 +512,11 @@ def _run_command(class_, operation, shots, widget=None):
 	cmd = class_(operation, shots, widget, callback=_refresh_gui_callback)
 	cmd.execute()
 
-	if widget and operation.startswith('paste') or operation.startswith('clear') and cmd._result:
+	if widget and cmd._result and (operation.startswith('paste') or operation.startswith('clear')):
 		cmd.show_popup()
 		widget._commands2020.append(weakref.proxy(cmd)) # maybe just the popup
 	return cmd
+
 
 def clear_shotdata(operation, shots, widget):
 	LOG.info("clear_shotdata('%s', %s" % (operation, map(str, [s['id'] for s in shots])))

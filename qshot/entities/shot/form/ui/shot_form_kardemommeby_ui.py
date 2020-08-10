@@ -19,7 +19,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(1461, 412)
+		Form.resize(974, 745)
 		Form.setStyleSheet(_fromUtf8(""))
 
 		self.verticalLayout_21 = QtGui.QVBoxLayout(Form)
@@ -158,7 +158,7 @@ class Ui_Form(object):
 		self.horizontalLayout_2.addWidget(self.editButton_copy)
 
 		self.editButton_paste = QtGui.QPushButton(self.titleHeader_widget)
-		self.editButton_paste.setMinimumSize(QtCore.QSize(75, 25))
+		self.editButton_paste.setMinimumSize(QtCore.QSize(80, 25))
 		self.editButton_paste.setMaximumSize(QtCore.QSize(80, 16777215))
 		self.editButton_paste.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.editButton_paste.setStyleSheet(_fromUtf8("QPushButton {\n"
@@ -190,36 +190,6 @@ class Ui_Form(object):
 		self.editButton_paste.setIcon(icon2)
 		self.editButton_paste.setObjectName(_fromUtf8("editButton_paste"))
 		self.horizontalLayout_2.addWidget(self.editButton_paste)
-
-		self.editButton_all = QtGui.QPushButton(self.titleHeader_widget)
-		self.editButton_all.setMinimumSize(QtCore.QSize(60, 25))
-		self.editButton_all.setMaximumSize(QtCore.QSize(80, 16777215))
-		self.editButton_all.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.editButton_all.setStyleSheet(_fromUtf8("QPushButton {\n"
-"	padding: 7px;\n"
-"	font-weight: bold;\n"
-"	font-size: 8pt;\n"
-"    background: rgb(100,100,100);\n"
-"   /* background: rgb(69,121,186);	#4479BA*/\n"
-"    color: #FFF;\n"
-"    border: solid 1px #20538D;\n"
-"    border-radius: 4px;\n"
-" }\n"
-"QPushButton::hover {\n"
-"    /*background:  rgb(90,158,242); 5a9ef2*/\n"
-"	background:  rgb(69,121,186);	/*#4479BA*/\n"
-" }\n"
-"QPushButton::pressed {\n"
-"    background:  rgb(47,109,186); /*2f6dba*/\n"
-" }\n"
-"QPushButton::menu-indicator {\n"
-"    subcontrol-origin: padding;\n"
-"    subcontrol-position: right center;\n"
-"    left:0px;\n"
-"    right:2px;\n"
-"}"))
-		self.editButton_all.setObjectName(_fromUtf8("editButton_all"))
-		self.horizontalLayout_2.addWidget(self.editButton_all)
 		self.verticalLayout_23.addWidget(self.titleHeader_widget)
 		self.horizontalLayout_22.addLayout(self.verticalLayout_23)
 
@@ -243,7 +213,7 @@ class Ui_Form(object):
 		self.scrollArea.setObjectName(_fromUtf8("scrollArea"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 782, 518))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 574, 674))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_4 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -1214,11 +1184,12 @@ class Ui_Form(object):
 		self.label_3 = QtGui.QLabel(self.box_camera)
 
 		font = QtGui.QFont()
-		font.setPointSize(12)
+		font.setPointSize(10)
 		font.setBold(True)
 		font.setWeight(75)
 		self.label_3.setFont(font)
-		self.label_3.setStyleSheet(_fromUtf8("color: rgb(0, 170, 255); font-size: 12pt; font-weight: bold"))
+		self.label_3.setStyleSheet(_fromUtf8("QLabel {color: rgb(200, 200, 200)}\n"
+"QLabel::disabled {color: rgb(120, 120, 120)}"))
 		self.label_3.setObjectName(_fromUtf8("label_3"))
 		self.horizontalLayout_18.addWidget(self.label_3)
 
@@ -1304,28 +1275,38 @@ class Ui_Form(object):
 		self.verticalLayout_18 = QtGui.QVBoxLayout()
 		self.verticalLayout_18.setObjectName(_fromUtf8("verticalLayout_18"))
 
-		self.focalLengthLabel_5 = QtGui.QLabel(self.box_camera)
+		self.focalLengthLabel_4 = QtGui.QLabel(self.box_camera)
 
 		font = QtGui.QFont()
 		font.setPointSize(9)
 		font.setBold(True)
 		font.setWeight(75)
-		self.focalLengthLabel_5.setFont(font)
-		self.focalLengthLabel_5.setStyleSheet(_fromUtf8("font-size:9pt; font-weight:bold"))
-		self.focalLengthLabel_5.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignVCenter)
-		self.focalLengthLabel_5.setObjectName(_fromUtf8("focalLengthLabel_5"))
-		self.verticalLayout_18.addWidget(self.focalLengthLabel_5)
+		self.focalLengthLabel_4.setFont(font)
+		self.focalLengthLabel_4.setStyleSheet(_fromUtf8("font-size:9pt; font-weight:bold"))
+		self.focalLengthLabel_4.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignVCenter)
+		self.focalLengthLabel_4.setObjectName(_fromUtf8("focalLengthLabel_4"))
+		self.verticalLayout_18.addWidget(self.focalLengthLabel_4)
 
-		self.f_sm_custom_light = ComboBox(self.box_camera)
+		self.f_time_of_day = ComboBox(self.box_camera)
 
 		font = QtGui.QFont()
 		font.setPointSize(9)
-		self.f_sm_custom_light.setFont(font)
-		self.f_sm_custom_light.setFocusPolicy(QtCore.Qt.ClickFocus)
-		self.f_sm_custom_light.setStyleSheet(_fromUtf8("background-color: rgb(50, 50, 50);font-size:9pt;"))
-		self.f_sm_custom_light.setEditable(True)
-		self.f_sm_custom_light.setObjectName(_fromUtf8("f_sm_custom_light"))
-		self.verticalLayout_18.addWidget(self.f_sm_custom_light)
+		self.f_time_of_day.setFont(font)
+		self.f_time_of_day.setFocusPolicy(QtCore.Qt.ClickFocus)
+		self.f_time_of_day.setStyleSheet(_fromUtf8("background-color: rgb(50, 50, 50);font-size:9pt;"))
+		self.f_time_of_day.setEditable(True)
+		self.f_time_of_day.setObjectName(_fromUtf8("f_time_of_day"))
+		self.f_time_of_day.addItem(_fromUtf8(""))
+		self.f_time_of_day.setItemText(0, _fromUtf8(""))
+		self.f_time_of_day.addItem(_fromUtf8(""))
+		self.f_time_of_day.addItem(_fromUtf8(""))
+		self.f_time_of_day.addItem(_fromUtf8(""))
+		self.f_time_of_day.addItem(_fromUtf8(""))
+		self.f_time_of_day.addItem(_fromUtf8(""))
+		self.f_time_of_day.addItem(_fromUtf8(""))
+		self.f_time_of_day.addItem(_fromUtf8(""))
+		self.f_time_of_day.addItem(_fromUtf8(""))
+		self.verticalLayout_18.addWidget(self.f_time_of_day)
 
 		self.label_15 = QtGui.QLabel(self.box_camera)
 
@@ -1354,38 +1335,144 @@ class Ui_Form(object):
 		self.verticalLayout_20 = QtGui.QVBoxLayout()
 		self.verticalLayout_20.setObjectName(_fromUtf8("verticalLayout_20"))
 
-		self.focalLengthLabel_4 = QtGui.QLabel(self.box_camera)
+		self.label_17 = QtGui.QLabel(self.box_camera)
 
 		font = QtGui.QFont()
 		font.setPointSize(9)
 		font.setBold(True)
 		font.setWeight(75)
-		self.focalLengthLabel_4.setFont(font)
-		self.focalLengthLabel_4.setStyleSheet(_fromUtf8("font-size:9pt; font-weight:bold"))
-		self.focalLengthLabel_4.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignVCenter)
-		self.focalLengthLabel_4.setObjectName(_fromUtf8("focalLengthLabel_4"))
-		self.verticalLayout_20.addWidget(self.focalLengthLabel_4)
+		self.label_17.setFont(font)
+		self.label_17.setStyleSheet(_fromUtf8("font-size:9pt; font-weight:bold"))
+		self.label_17.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignVCenter)
+		self.label_17.setObjectName(_fromUtf8("label_17"))
+		self.verticalLayout_20.addWidget(self.label_17)
 
-		self.f_time_of_day = ComboBox(self.box_camera)
+		self.f_sm_moco = QtGui.QComboBox(self.box_camera)
+		self.f_sm_moco.setStyleSheet(_fromUtf8("QComboBox {\n"
+"    background-color: rgb(75, 75, 75);\n"
+"    border-style: solid;\n"
+"    border: 1px solid rgb(55, 55, 55);\n"
+"    border-radius: 2px;\n"
+"    padding: 1px;\n"
+"    padding-left: 4px;\n"
+"}\n"
+"\n"
+"QComboBox:disabled {\n"
+"    background-color: rgb(60,60,60);\n"
+"    border: 1px solid rgb(60, 60, 60);\n"
+"}\n"
+"\n"
+"QComboBox:hover{\n"
+"    border: 1px solid #148CD2;\n"
+"}\n"
+"\n"
+"QComboBox:on {\n"
+"    background-color: rgb(85, 85, 85);\n"
+"}\n"
+"QComboBox::drop-down {\n"
+"    subcontrol-origin: padding;\n"
+"    subcontrol-position: top right;\n"
+"    width: 15px;\n"
+"    border-left: 1px solid rgb(55, 55, 55);\n"
+"    border-top-right-radius: 3px;\n"
+"    border-bottom-right-radius: 3px;\n"
+"}\n"
+"\n"
+"QComboBox::drop-down:disabled {\n"
+"    border-left: 1px solid rgb(45,45,45);\n"
+"}\n"
+"\n"
+"QComboBox::down-arrow:disabled {\n"
+"    image: url(:/qss_icons/rc/down_arrow_disabled.png);\n"
+"}\n"
+"\n"
+"QComboBox::down-arrow:on,\n"
+"QComboBox::down-arrow:hover,\n"
+"QComboBox::down-arrow:focus {\n"
+"    image: url(:/qss_icons/rc/down_arrow.png);\n"
+"}"))
+		self.f_sm_moco.setEditable(False)
+		self.f_sm_moco.setObjectName(_fromUtf8("f_sm_moco"))
+		self.f_sm_moco.addItem(_fromUtf8(""))
+		self.f_sm_moco.setItemText(0, _fromUtf8(""))
+		self.f_sm_moco.addItem(_fromUtf8(""))
+		self.f_sm_moco.addItem(_fromUtf8(""))
+		self.f_sm_moco.addItem(_fromUtf8(""))
+		self.f_sm_moco.addItem(_fromUtf8(""))
+		self.verticalLayout_20.addWidget(self.f_sm_moco)
+
+		self.label_16 = QtGui.QLabel(self.box_camera)
 
 		font = QtGui.QFont()
 		font.setPointSize(9)
-		self.f_time_of_day.setFont(font)
-		self.f_time_of_day.setFocusPolicy(QtCore.Qt.ClickFocus)
-		self.f_time_of_day.setStyleSheet(_fromUtf8("background-color: rgb(50, 50, 50);font-size:9pt;"))
-		self.f_time_of_day.setEditable(True)
-		self.f_time_of_day.setObjectName(_fromUtf8("f_time_of_day"))
-		self.f_time_of_day.addItem(_fromUtf8(""))
-		self.f_time_of_day.setItemText(0, _fromUtf8(""))
-		self.f_time_of_day.addItem(_fromUtf8(""))
-		self.f_time_of_day.addItem(_fromUtf8(""))
-		self.f_time_of_day.addItem(_fromUtf8(""))
-		self.f_time_of_day.addItem(_fromUtf8(""))
-		self.f_time_of_day.addItem(_fromUtf8(""))
-		self.f_time_of_day.addItem(_fromUtf8(""))
-		self.f_time_of_day.addItem(_fromUtf8(""))
-		self.f_time_of_day.addItem(_fromUtf8(""))
-		self.verticalLayout_20.addWidget(self.f_time_of_day)
+		font.setBold(True)
+		font.setWeight(75)
+		self.label_16.setFont(font)
+		self.label_16.setStyleSheet(_fromUtf8("font-size:9pt; font-weight:bold"))
+		self.label_16.setAlignment(QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft|QtCore.Qt.AlignVCenter)
+		self.label_16.setObjectName(_fromUtf8("label_16"))
+		self.verticalLayout_20.addWidget(self.label_16)
+
+		self.f_sm_framing = QtGui.QComboBox(self.box_camera)
+		self.f_sm_framing.setStyleSheet(_fromUtf8("QComboBox {\n"
+"    background-color: rgb(75, 75, 75);\n"
+"    border-style: solid;\n"
+"    border: 1px solid rgb(55, 55, 55);\n"
+"    border-radius: 2px;\n"
+"    padding: 1px;\n"
+"    padding-left: 4px;\n"
+"}\n"
+"\n"
+"QComboBox:disabled {\n"
+"    background-color: rgb(60,60,60);\n"
+"    border: 1px solid rgb(60, 60, 60);\n"
+"}\n"
+"\n"
+"QComboBox:hover{\n"
+"    border: 1px solid #148CD2;\n"
+"}\n"
+"\n"
+"QComboBox:on {\n"
+"    background-color: rgb(85, 85, 85);\n"
+"}\n"
+"QComboBox::drop-down {\n"
+"    subcontrol-origin: padding;\n"
+"    subcontrol-position: top right;\n"
+"    width: 15px;\n"
+"    border-left: 1px solid rgb(55, 55, 55);\n"
+"    border-top-right-radius: 3px;\n"
+"    border-bottom-right-radius: 3px;\n"
+"}\n"
+"\n"
+"QComboBox::drop-down:disabled {\n"
+"    border-left: 1px solid rgb(45,45,45);\n"
+"}\n"
+"\n"
+"QComboBox::down-arrow:disabled {\n"
+"    image: url(:/qss_icons/rc/down_arrow_disabled.png);\n"
+"}\n"
+"\n"
+"QComboBox::down-arrow:on,\n"
+"QComboBox::down-arrow:hover,\n"
+"QComboBox::down-arrow:focus {\n"
+"    image: url(:/qss_icons/rc/down_arrow.png);\n"
+"}"))
+		self.f_sm_framing.setEditable(False)
+		self.f_sm_framing.setObjectName(_fromUtf8("f_sm_framing"))
+		self.f_sm_framing.addItem(_fromUtf8(""))
+		self.f_sm_framing.setItemText(0, _fromUtf8(""))
+		self.f_sm_framing.addItem(_fromUtf8(""))
+		self.f_sm_framing.addItem(_fromUtf8(""))
+		self.f_sm_framing.addItem(_fromUtf8(""))
+		self.f_sm_framing.addItem(_fromUtf8(""))
+		self.f_sm_framing.addItem(_fromUtf8(""))
+		self.f_sm_framing.addItem(_fromUtf8(""))
+		self.f_sm_framing.addItem(_fromUtf8(""))
+		self.verticalLayout_20.addWidget(self.f_sm_framing)
+
+		self.f_sm_focuspull = QtGui.QCheckBox(self.box_camera)
+		self.f_sm_focuspull.setObjectName(_fromUtf8("f_sm_focuspull"))
+		self.verticalLayout_20.addWidget(self.f_sm_focuspull)
 
 		self.label_12 = QtGui.QLabel(self.box_camera)
 
@@ -1399,16 +1486,16 @@ class Ui_Form(object):
 		self.label_12.setObjectName(_fromUtf8("label_12"))
 		self.verticalLayout_20.addWidget(self.label_12)
 
-		self.f_sm_moco = CompletionTextEdit(self.box_camera)
+		self.f_sm_mocoXXXX = CompletionTextEdit(self.box_camera)
 
 		font = QtGui.QFont()
 		font.setPointSize(9)
-		self.f_sm_moco.setFont(font)
-		self.f_sm_moco.setFocusPolicy(QtCore.Qt.StrongFocus)
-		self.f_sm_moco.setStyleSheet(_fromUtf8("background-color: rgb(50, 50, 50);"))
-		self.f_sm_moco.setTabChangesFocus(True)
-		self.f_sm_moco.setObjectName(_fromUtf8("f_sm_moco"))
-		self.verticalLayout_20.addWidget(self.f_sm_moco)
+		self.f_sm_mocoXXXX.setFont(font)
+		self.f_sm_mocoXXXX.setFocusPolicy(QtCore.Qt.StrongFocus)
+		self.f_sm_mocoXXXX.setStyleSheet(_fromUtf8("background-color: rgb(50, 50, 50);"))
+		self.f_sm_mocoXXXX.setTabChangesFocus(True)
+		self.f_sm_mocoXXXX.setObjectName(_fromUtf8("f_sm_mocoXXXX"))
+		self.verticalLayout_20.addWidget(self.f_sm_mocoXXXX)
 		self.horizontalLayout_13.addLayout(self.verticalLayout_20)
 		self.verticalLayout_17.addLayout(self.horizontalLayout_13)
 		self.verticalLayout_27.addWidget(self.box_camera)
@@ -1447,11 +1534,12 @@ class Ui_Form(object):
 		self.label_14 = QtGui.QLabel(self.box_post)
 
 		font = QtGui.QFont()
-		font.setPointSize(12)
+		font.setPointSize(10)
 		font.setBold(True)
 		font.setWeight(75)
 		self.label_14.setFont(font)
-		self.label_14.setStyleSheet(_fromUtf8("color: rgb(0, 170, 255); font-size: 12pt; font-weight: bold"))
+		self.label_14.setStyleSheet(_fromUtf8("QLabel {color: rgb(200, 200, 200)}\n"
+"QLabel::disabled {color: rgb(120, 120, 120)}"))
 		self.label_14.setObjectName(_fromUtf8("label_14"))
 		self.horizontalLayout_24.addWidget(self.label_14)
 
@@ -1615,7 +1703,7 @@ class Ui_Form(object):
 		self.shotList_scrollArea.setObjectName(_fromUtf8("shotList_scrollArea"))
 
 		self.shotList_scrollArea_2 = QtGui.QWidget()
-		self.shotList_scrollArea_2.setGeometry(QtCore.QRect(0, 0, 633, 392))
+		self.shotList_scrollArea_2.setGeometry(QtCore.QRect(0, 0, 371, 725))
 		self.shotList_scrollArea_2.setObjectName(_fromUtf8("shotList_scrollArea_2"))
 
 		self.horizontalLayout_8 = QtGui.QHBoxLayout(self.shotList_scrollArea_2)
@@ -2068,7 +2156,6 @@ class Ui_Form(object):
 		self.tabWidget.setCurrentIndex(0)
 		self.selectCombo_set.setCurrentIndex(0)
 		self.selectCombo_setprop.setCurrentIndex(0)
-		self.f_sm_custom_light.setCurrentIndex(-1)
 		self.f_time_of_day.setCurrentIndex(0)
 		QtCore.QObject.connect(self.singleShot, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.box_notes.setEnabled)
 		QtCore.QObject.connect(self.singleShot, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.box_animation.setEnabled)
@@ -2086,8 +2173,7 @@ class Ui_Form(object):
 "Selected", None))
 		self.editButton_clear.setText(_translate("Form", "Clear   ", None))
 		self.editButton_copy.setText(_translate("Form", "Copy", None))
-		self.editButton_paste.setText(_translate("Form", "Paste  ", None))
-		self.editButton_all.setText(_translate("Form", "Edit", None))
+		self.editButton_paste.setText(_translate("Form", "Paste    ", None))
 		self.label_8.setText(_translate("Form", "Notes/Tags", None))
 		self.f_sm_notes.setStatusTip(_translate("Form", "Alt+N - This will be converted into Notes - equivalent to ActionPoints in FilmTracker", None))
 		self.f_sm_notes.setHtml(_translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
@@ -2171,16 +2257,6 @@ class Ui_Form(object):
 		self.label_13.setText(_translate("Form", "Same as", None))
 		self.button_showShotGroup.setToolTip(_translate("Form", "Add shots to Shot Groups", None))
 		self.button_showShotGroup.setStatusTip(_translate("Form", "Add shots to Shot Groups", None))
-		self.focalLengthLabel_5.setText(_translate("Form", "Custom Light", None))
-		self.f_sm_custom_light.setStatusTip(_translate("Form", "Alt+D - Time of day", None))
-		self.f_sm_custom_light.setWhatsThis(_translate("Form", "Alt+D", None))
-		self.label_15.setText(_translate("Form", "Camera/Light", None))
-		self.f_sm_camera.setStatusTip(_translate("Form", "Alt+C - Notes for the camera crew", None))
-		self.f_sm_camera.setHtml(_translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
-"<html><head><meta name=\"qrichtext\" content=\"1\" /><style type=\"text/css\">\n"
-"p, li { white-space: pre-wrap; }\n"
-"</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:9pt; font-weight:400; font-style:normal;\">\n"
-"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\"><br /></span></p></body></html>", None))
 		self.focalLengthLabel_4.setText(_translate("Form", "Time of day", None))
 		self.f_time_of_day.setStatusTip(_translate("Form", "Alt+D - Time of day", None))
 		self.f_time_of_day.setWhatsThis(_translate("Form", "Alt+D", None))
@@ -2192,9 +2268,38 @@ class Ui_Form(object):
 		self.f_time_of_day.setItemText(6, _translate("Form", "Sunset", None))
 		self.f_time_of_day.setItemText(7, _translate("Form", "Evening", None))
 		self.f_time_of_day.setItemText(8, _translate("Form", "Night", None))
-		self.label_12.setText(_translate("Form", "Camera Move", None))
-		self.f_sm_moco.setStatusTip(_translate("Form", "Alt+M - Camera moves", None))
-		self.f_sm_moco.setHtml(_translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
+		self.label_15.setText(_translate("Form", "Camera/Light", None))
+		self.f_sm_camera.setStatusTip(_translate("Form", "Alt+C - Notes for the camera crew", None))
+		self.f_sm_camera.setHtml(_translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
+"<html><head><meta name=\"qrichtext\" content=\"1\" /><style type=\"text/css\">\n"
+"p, li { white-space: pre-wrap; }\n"
+"</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:9pt; font-weight:400; font-style:normal;\">\n"
+"<p style=\" margin-top:0px; margin-bottom:0px; margin-left:0px; margin-right:0px; -qt-block-indent:0; text-indent:0px;\"><span style=\" font-size:8pt;\"><br /></span></p></body></html>", None))
+		self.label_17.setText(_translate("Form", "Camera Move", None))
+		self.f_sm_moco.setToolTip(_translate("Form", "- Fixed (Stationary locked camera)\n"
+"- Overscan (Same as fixed but shot wider with overscan for 2D pans/tilts/zooms)\n"
+"- Pantilt (Fixed camera, only rotation)\n"
+"- Track (Camera moves in, out, up, down or sideways like on a dolly or jib)", None))
+		self.f_sm_moco.setItemText(1, _translate("Form", "Fixed", None))
+		self.f_sm_moco.setItemText(2, _translate("Form", "Overscan", None))
+		self.f_sm_moco.setItemText(3, _translate("Form", "Pan/Tilt", None))
+		self.f_sm_moco.setItemText(4, _translate("Form", "Track", None))
+		self.label_16.setText(_translate("Form", "Camera Framing", None))
+		self.f_sm_framing.setToolTip(_translate("Form", "- Fixed (Stationary locked camera)\n"
+"- Overscan (Same as fixed but shot wider with overscan for 2D pans/tilts/zooms)\n"
+"- Pantilt (Fixed camera, only rotation)\n"
+"- Track (Camera moves in, out, up, down or sideways like on a dolly or jib)", None))
+		self.f_sm_framing.setItemText(1, _translate("Form", "ECU", None))
+		self.f_sm_framing.setItemText(2, _translate("Form", "CU", None))
+		self.f_sm_framing.setItemText(3, _translate("Form", "MCU", None))
+		self.f_sm_framing.setItemText(4, _translate("Form", "MS", None))
+		self.f_sm_framing.setItemText(5, _translate("Form", "WS", None))
+		self.f_sm_framing.setItemText(6, _translate("Form", "LS", None))
+		self.f_sm_framing.setItemText(7, _translate("Form", "ELS", None))
+		self.f_sm_focuspull.setText(_translate("Form", "Focus Pull", None))
+		self.label_12.setText(_translate("Form", "Moco Comments", None))
+		self.f_sm_mocoXXXX.setStatusTip(_translate("Form", "Alt+M - Camera moves", None))
+		self.f_sm_mocoXXXX.setHtml(_translate("Form", "<!DOCTYPE HTML PUBLIC \"-//W3C//DTD HTML 4.0//EN\" \"http://www.w3.org/TR/REC-html40/strict.dtd\">\n"
 "<html><head><meta name=\"qrichtext\" content=\"1\" /><style type=\"text/css\">\n"
 "p, li { white-space: pre-wrap; }\n"
 "</style></head><body style=\" font-family:\'MS Shell Dlg 2\'; font-size:9pt; font-weight:400; font-style:normal;\">\n"
