@@ -1058,8 +1058,6 @@ class Form(_FormBase):
 	def setEnabled(self, state):
 		for k, w in self.gui.__dict__.items():
 			if isinstance(w, (QtGui.QPushButton, QtGui.QLabel, QtGui.QComboBox)):
-				getattr(self.gui, w).setEnabled(state)
-			if isinstance(w, (QtGui.QPushButton, QtGui.QLabel, QtGui.QComboBox)):
 				w.setEnabled(state)
 
 	def _debug_info(self):
