@@ -120,7 +120,10 @@ class ShotFormCommand(object):
 			self._callback(self)
 
 	def report(self):
-		return 'Did stuff'
+		if isinstance(self._result, basestring):
+			return self._result
+		else:
+			return self._result.message(self._operation)
 
 	def show_popup(self, timeout=None, closable=True):
 		self._log.nag('')
@@ -220,21 +223,6 @@ class ClearShotData(ShotFormCommand):#(QtGui.Dialog):
 		if self._callback:
 			self._callback(self)
 
-	def report(self):
-		op = self._operation
-		msg = ['Cleared']
-		if self._operation == CLEAR_ALL_SHOTDATA:
-			msg.append('assets, breakdown and vfx data')
-		elif op==CLEAR_ASSETS:
-			msg.append('assets')
-		elif op==CLEAR_SHOTDATA:
-			msg.append('breakdown data')
-		elif op==CLEAR_VFXDATA:
-			msg.append('vfx data')
-		else:
-			raise KeyError(op)
-		msg.append('from %i shot%s' % (len(self._result), '' if len(self._shots)==1 else 's'))
-		return ' '.join(msg)
 
 class CopyPasteShotData(ShotFormCommand):
 
@@ -354,8 +342,6 @@ class CopyPasteShotData(ShotFormCommand):
 		self.__class__._paste_assets = shot_assets
 
 	def paste_assets(self):
-		self._result = {'shots': [], 'assets': []}
-
 		def _get_paste():
 			paste = {}
 			all_assets = []
@@ -366,10 +352,8 @@ class CopyPasteShotData(ShotFormCommand):
 					#entry = {'code': ass['code'], 'id': ass['id']}
 					if ass not in shot_assets:
 						shot_assets.append(ass)
-						if ass not in self._result['assets']:
-							self._result['assets'].append(ass)
-						if shot not in self._result['shots']:
-							self._result['shots'].append(shot)
+						self._result.add(ass)
+						self._result.add(shot)
 						stuff_to_paste = True
 
 				if stuff_to_paste:
@@ -379,7 +363,7 @@ class CopyPasteShotData(ShotFormCommand):
 		paste, all_assets = _get_paste()
 
 		if not paste:
-			self._result = {}
+			self._result = 'Nothing to paste'
 			return
 
 		if paste:
@@ -406,9 +390,85 @@ class CopyPasteShotData(ShotFormCommand):
 			if not self._dry_run:
 				shot_db.commit()
 
-	def report(self):
-		if self._result:
-			return 'Added %i assets to %i shots' % (len(self._result['assets']), len(self._result['shots']))
+
+class Result(object):
+	def __init__(self):
+		self.all_entities = []
+
+	def add(self, entities):
+		if not isinstance(entities, (list, api.EntityList)):
+			entities = [entities]
+
+		etype = entities[0]['entity_type']
+		entries = self.__dict__.setdefault(etype, [])
+		hashes = qshot._entity_hash(entities)
+		for ehash in hashes:
+			if ehash not in entries:
+				entries.append(ehash)
+			if ehash not in self.all_entities:
+				self.all_entities.append(ehash)
+
+	def count(self, entity_type):
+		return len(self.__dict__.get(entity_type, []))
+
+	def message(self, operation):
+		if operation.startswith('clear'):
+			return self._message_clear(operation)
+		elif operation.startswith('paste'):
+			return self._message_paste(operation)
+		else:
+			qshot.RAISE_HELL('Unknown operation: %s' % operation)
+		return 'Did stuff'
+
+	def _message_paste(self, operation):
+		if self.all_entities:
+			if operation==PASTE_ASSETS:
+				msg = ('Added {count_assets} {assets}'
+					   ' to {count_shots} {shots}')
+			elif operation.startswith('paste_'):
+				msg = 'Pasted data on {count_shots} {shots}'
+			else:
+				qshot.RAISE_HELL('Unknown paste operation: %s' % self._operation)
+			return self._format_message(msg)
+		return 'Nothing to paste'
+
+	def _message_clear(self, operation): # clear
+		op = operation
+		msg = ['Cleared']
+		count_shots = self.count('Shot')
+		if op == CLEAR_ALL_SHOTDATA:
+			##if self['assets']:
+			##	msg.append('assets, breakdown and vfx data')# % len(self['assets']))
+			msg.append('all shot data')
+		elif op==CLEAR_ASSETS:
+			if self.count('Asset'):
+				msg.append('{count_assets} {assets}')
+		elif op==CLEAR_BREAKDOWN:
+			if count_shots:
+				msg.append('breakdown data')
+		elif op==CLEAR_VFXDATA:
+			if count_shots:
+				msg.append('vfx data')
+		else:
+			raise KeyError(op)
+
+		if count_shots:
+			msg.append('from {count_shots} {shots}')
+			msg = self._format_message(' '.join(msg))
+			return msg
+		else:
+			return ''
+
+	def _format_message(self, text):
+		count_assets = self.count('Asset')
+		count_shots = self.count('Shot')
+		return text.format(count_assets = count_assets,
+						   count_shots = count_shots,
+						   assets = 'asset' + ('' if count_assets==1 else 's'),
+						   shots  = 'shot' + ('' if count_shots==1 else 's'),
+						   #plural_assets = '' if count_assets==1 else 's',
+						   #plural_shots  = '' if count_shots==1 else 's'
+						   )
 
 
 def _refresh_gui_callback(cmd):
