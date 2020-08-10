@@ -42,7 +42,9 @@ class TagCompleter(Completer):
 
 
 class TagEditor(xmultitagedit.XMultiTagEdit):
-	valueChanged = qc.pyqtSignal(object, unicode)
+	valueChanged = qc.Signal(object, unicode)
+	tagStringChanged = qc.Signal(unicode)
+	tagListChanged = qc.Signal(list) # emits ulist of tags, not joined string
 	__debug = getLogger(_LOGNAME + '.TagEditor').debug
 
 	def __init__(self, parent, APPX=None):## , column=None):#, completer_class, entity_type=None, project_id=None):
@@ -90,6 +92,8 @@ class TagEditor(xmultitagedit.XMultiTagEdit):
 	def _emitValueChanged(self, *x):
 		self.__debug('')
 		self.valueChanged.emit(self, c.TAG_SEPARATOR.join(self.tags()))
+		self.tagStringChanged.emit(c.TAG_SEPARATOR.join(self.tags()))
+		self.tagListChanged.emit(self.tags())
 
 	def setupCopyPaste(self, copyButton, pasteButton):
 		if copyButton:

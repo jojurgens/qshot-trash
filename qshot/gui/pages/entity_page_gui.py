@@ -503,10 +503,9 @@ class EntityPage_Gui(object):
 			self._log.info('/START _buildDetailsTab > lazy_build (%s)' % (self.parentName2018))
 			tm = ttm()
 			if self.config_page.has_shotform_2020:
-				import qshot.entities.shot.form.shotform as module
+				import qshot.entities.shot.form.shotform as module # Kardemomme (2020) only for now - soon more
 			else:
-				import qshot.entities.shot.form_old.shitform as module
-
+				import qshot.entities.shot.form_old.shitform as module # Kutoppen2 (2020) and older
 
 			tab_details = module.DetailsTab(self.widget, self.app2018,
 			                                self.project, self.page)
@@ -529,11 +528,11 @@ class EntityPage_Gui(object):
 
 			selected = self.page.get_selected_entities(quiet=True)
 			if selected:
-				tab_details.set_entity(selected[0], force=True)
+				tab_details._loadShotPanel(selected[0], force=True)
 			elif self.page.ENTITY_LIST2:
-				tab_details.set_entity(self.page.ENTITY_LIST2[0])
+				tab_details._loadShotPanel(self.page.ENTITY_LIST2[0])
 			else:
-				tab_details.clear()
+				tab_details._clearShotPanel()
 
 			self._log.debug('/END _buildDetailsTab > lazy_build (%s)' % (self.parentName2018))
 			return tab_details
@@ -556,7 +555,7 @@ class EntityPage_Gui(object):
 		if tabnum==0:
 			if self.tab_details and self.tab_details.__dict__.get('DIRTY'):
 				# How can we know it hasn't been built?
-				self.tab_details.clear()
+				self.tab_details._clearShotPanel()
 				if self.tab_details.DIRTY:
 					self.page.reloadGridFromPage('_onSwitchMainTab')
 					self.tab_details.DIRTY = False

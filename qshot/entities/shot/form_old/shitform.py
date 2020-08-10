@@ -26,7 +26,7 @@ import qshot.entities.shot.form_old.shitform_moviepanel as shotform_moviepanel
 import qshot.entities.shot.form_old.shitform_assetboxes as shotform_assetboxes
 from qshot.entities.shot.form_old.config import getPageConfig
 import qshot.entities.shot.form_old.shitform_scratch as scratch
-import qshot.entities.shot.page.shot_actions as shat
+import qshot.entities.shot.form_old.shitform_actions as shat
 import qshot.gui.misc
 import qshot.config._stupid_gui_config
 
@@ -95,15 +95,10 @@ class Details(_shotform_base.Details):
 			import qshot.entities.shot.form_old.ui.shitform_knerten4_ui as shot_form_ui
 		elif self.projectname in ('knutsen2', 'kutoppen2'):
 			import qshot.entities.shot.form_old.ui.shitform_knutstoppen2_ui as shot_form_ui
-		elif self.projectname == 'kardemommeby':
-			import qshot.entities.shot.form_old.ui.shitform_kardemommeby_ui as shot_form_ui
 		elif self.projectname in NEW_SABEL_UI:
 			import qshot.entities.shot.form_old.ui.shitform_sabeltann_ui as shot_form_ui
 		elif self.projectname in 'kutoppen':
 			import qshot.entities.shot.form_old.ui.shitform_kutoppen_ui as shot_form_ui
-		elif self.projectname == 'odd':
-			import qshot.entities.shot.form_old.ui.shitform_odd2_ui as shot_form_ui
-			import qshot.entities.shot.form_old.ui.shitform_odd_ui as shot_form_ui
 		else:
 			import qshot.entities.shot.form_old.ui.shitform_ui as shot_form_ui
 
@@ -388,6 +383,7 @@ class Details(_shotform_base.Details):
 		self.signal_detailsPageLoaded.emit([gridSelectionData]) # 3i93jd crappy fix for quick scrubbing
 
 	set_entity = load
+	_loadShotPanel = load
 
 	def showWebView(self, rows=None):
 		return
@@ -419,13 +415,14 @@ class Details(_shotform_base.Details):
 		if hasattr(self.gui, 'movieWarning'):
 			self.gui.movieWarning.setText('')
 
-	def clear(self): # from messy home version. test this!
+	def _clearShotPanel(self): # from messy home version. test this!
 		self._log.debug('DetailsTab.clear_form')
 		if hasattr(self.gui, 'webView'):
 			self.gui.webView.setHtml('')
 			self._current_quicktime = None
 		self.current_entity = None
 		self.form.clear()
+	clear = _clearShotPanel
 
 	def clearGrid(self):
 		self.entity_page.clear()

@@ -26,38 +26,6 @@ import qshot.ui.icons_gui.gui_qrc
 
 class SaveError(Exception):
 	pass
-##import qshot.qt
-##class OddStatefulSplitter(QtGui.StatefulSplitter):
-##	__debug   = qshot.loggers2.getLogger(_LOGNAME+'.SplitterHandle').debug
-##	_UI_HACK_HAHAHAHAHAHA_ = 'OH MY GOD HOW MUCH DO I SUCK'
-
-##def resizeButtFucker(self):
-##	w,h = self.width(), self.height()-10
-##
-##
-####	w,h = self.rect().width(), self.rect().height()-10
-####	w,h = self.viewport().width(), self.viewport().height()
-####	w,h = self.viewport().width(), self.viewport().height()
-##
-##	#vis = self.visibleRegion().boundingRect()
-##	#w,h = vis.width(), vis.height()
-##	h2 = int(w / 1.777777)
-##	if h2 > h:
-##		w2 = int(h * 1.777777)
-##		#print '@2w/h: %i/%i - w2/h2: %i/%i  -- rz: %ix%i' % (w,h,w2,h2,w2, h)
-##		self.thumbSucker.resize(w2, h)
-##		self.thumbSucker.setMaximumWidth(w2)
-##		self.thumbSucker.setMaximumHeight(h)
-##		#self.thumbSucker.setIconSize(QtCore.QSize(w2, h))
-##	else:
-##		#print 'FUCK YOUR UGLY FACE',  w, h
-##		self.thumbSucker.resize(w, h2)
-##	self.resized.emit()
-
-##def _delayedResizeEvent(self):
-##	if self.webView.isVisible():
-##		#if QtGui.QApplication.mouseButtons() != Qt.LeftButton:
-##		self.webView.set_webview(None, True)
 
 
 def _after_grid_selection_changed(self, view, rows):
@@ -94,7 +62,7 @@ def _after_grid_selection_changed(self, view, rows):
 		# syncing beween the main shotlist and the details page needs to be redone
 		# completely.
 		##self._parentPage.GRID._slectRowsById(selection_ids, emitSelectionChanged=True)
-		self.PARENT_DETAILS_PAGE.set_entity(rows[0].sourcedata)
+		self.PARENT_DETAILS_PAGE._loadShotPanel(rows[0].sourcedata)
 		pass
 	else:
 		#elif hasattr(self, 'tab_details') and hasattr(self.tab_details, 'GRID'):
@@ -113,89 +81,31 @@ def _after_grid_selection_changed(self, view, rows):
 		if len(rows)>1:
 			self.tab_details.disable()
 		else:
-			self.tab_details.set_entity(rows[0].sourcedata)
+			self.tab_details._loadShotPanel(rows[0].sourcedata)
 
 		# 3i93jd QuickScrub
 		self._after_grid_selection_changed_DATA(view, rows,
 		                                        thisSuckerIsCalledByDetailsTab=True)
 
-
-def load_shitbang(self, data):
-	LOG('')
-	raise Exception('load_shitbang')
-	if not self.isVisible():
-		return
-	daddy_filters = self.parent_page.get_filters('load_shitbang')
-	if daddy_filters.get('fancyfilters') or daddy_filters.get('text_search'):
-		shotnames = [s['code'] for s in self.parent_page.ENTITY_LIST2]
-		self.page.load({'fancyfilters': ['code','is', shotnames]})
-		return
-
-	if not daddy_filters.get('sequences'):
-		self.page.clear()
-		return
-
-	from qshot.sql.model import Sequence
-	seqs = [q['code'] for q in daddy_filters['sequences']]
-	seqss = Sequence.find(Sequence.projectname==self.other_project['code'],
-                          Sequence.code.in_(seqs))
-	if seqss:
-		self.page.load({'sequences': [q.extract() for q in seqss]})
-	else:
-		self.page.clear()
-
-
-def save_assets(self, widget, asset_type, value):
+def save_assets_scratch(self, widget, asset_type, value):
+	#TagEditor.tagListChanged.emit > AssetBox.assetBoxChanged.emit > AssetTab.assetBoxChanged.emit...
+	#	Details.saveAssets > scratch.save_assets_scratch > assetboxes.save_asset_mainfunction()
 	LOG('')
 	if not self.gui.f_id.text():
 		QtGui.QMessageBox.warning(widget, 'Has hecho algo mal',
 		                          '-     No shot selected     -',
 		                          QtGui.QMessageBox.Ok)
 		return
-	assets = [tag for wdg in self.form.widgets().values()
-	          if isinstance(wdg, tagEditor2.TagEditor) and wdg.objectName() != 'f_tagstr'
-	          for tag in wdg.tags()]
 
-	assets2 = []
-	for wdg in [w for w in self.form.widgets().values()
-	            if isinstance(w, tagEditor2.TagEditor) and w.objectName() != 'f_tagstr']:
-		assets2.extend(wdg.tags())
-	assert assets == assets2
-	asset_type = asset_type.replace('asset_','').capitalize()
-# Old stop motion movies - fix later
-##	# Need to pass all assets to save function, so gather'em up
-##	assets = self.gui.f_sm_puppet.tags() +  self.gui.f_sm_prop_anim.tags()
-##	if hasattr( self.gui, 'f_asset_other'):
-##		assets.extend(self.gui.f_asset_other.tags())
-##	if hasattr(self.gui, 'f_sets'):
-##		assets.extend(self.gui.f_sets.tags())
-##	else:
-##		if hasattr(self.gui, 'f_assets_set'):
-##			assets.extend(self.gui.f_assets_set.tags())
-##		else:
-##			assets.append(self.gui.f_location.currentText())
-##	assets = [x for x in assets if x]
-##
-##
-##	# if user entered a NEW name into the box, we need to create an asset of
-##	# that type, so figure out the type based on which box user typed into
-##	asset_type = {'sm_puppet': 'Char',
-##	              'sm_prop_anim': 'Prop',
-##	              'assets_set': 'Set',
-##	              'sets': 'Set',
-##	              'asset_other': 'UNKNOWN TYPE, PLEASE FIX',
-##	              'location': 'Set'}[colname]
-
-	# Do save (and create new assest if user wants to)
 	import qshot.entities.shot.form.shotform_assetboxes as assetboxes
-	saved, created_new = assetboxes.save(self,
+	saved, created_new = assetboxes.save_asset_mainfunction(self,
 	                                     project_id = self.config_page['project']['id'],
 	                                     shot_id = int(self.gui.f_id.text()),
-	                                     assets = assets,
+	                                     assets = value,
 	                                     asset_type=asset_type)
 	if not saved:
 		#self.reloadPanels(reloadGrid=True)
-		#self.set_entity(self.current_entity, force=True)
+		#self._loadShotForm(self.current_entity, force=True)
 		self.setCursor(Qt.ArrowCursor)
 		#self.gui.f_sm_puppet.takeTag(value)
 		if self.current_entity.get('assets'):
@@ -221,8 +131,6 @@ def _tagEditor_setFocus(widget):
 			widget.editItem(editItem)
 
 
-
-# TODO: look at user_details_save; only setting changed values etc
 def save(self, widget, colname, value):
 	LOG('')
 	if not self.current_entity: # Bugfix #3484
@@ -318,7 +226,27 @@ def save(self, widget, colname, value):
 
 def _restorePreviousSelection(self):
 	self.formGrid.reload(select_rows=[self.current_entity['id']])
-	self.reloadPanels()
+	self.reloadPanels(reloadGrid=False)
+
+
+def save_MULTI_SHITBANG(self, colname, ids, value):
+	LOG('')
+	data = []
+	for id in ids:
+		data.append({'entity_type': 'Shot', 'id': id})
+
+	self.formGrid._onDataChanged(column = colname,
+	                             rowdata = data,
+	                             value = value,
+	                             caller = 'details_scratch.save_MULTI_SHITBANG')
+	name = self.formGrid.COLUMNS[colname]['nicename']
+	try:
+		if len(ids)==1:
+			self.form.show_message(['Saved %s on 1 shot' % name])
+		else:
+			self.form.show_message(['Saved %s on %i shots' % (name, len(ids))])
+	except Exception as err:
+		print err
 
 
 
@@ -350,29 +278,6 @@ def _restorePreviousSelection(self):
 ##			print "FAIL: self.gui.f_tagstr.setCompleter"
 
 
-
-
-
-def save_MULTI_SHITBANG(self, colname, ids, value):
-	LOG('')
-	data = []
-	for id in ids:
-		data.append({'entity_type': 'Shot', 'id': id})
-
-	self.formGrid._onDataChanged(column = colname,
-	                             rowdata = data,
-	                             value = value,
-	                             caller = 'details_scratch.save_MULTI_SHITBANG')
-	name = self.formGrid.COLUMNS[colname]['nicename']
-	try:
-		if len(ids)==1:
-			self.form.show_message(['Saved %s on 1 shot' % name])
-		else:
-			self.form.show_message(['Saved %s on %i shots' % (name, len(ids))])
-	except Exception as err:
-		print err
-
-
 def wheelEvent(self, event):
 	LOG('')
 	# Cheap hack to ensure that anything currently being edited is saved
@@ -384,7 +289,6 @@ def wheelEvent(self, event):
 		else:
 			self.formGrid.selectPrevious()
 
-
 def _on_hotkey_pressed(self, hotkey):
 	LOG('')
 	# Cheap hack to ensure that anything currently being edited is saved
@@ -394,123 +298,30 @@ def _on_hotkey_pressed(self, hotkey):
 	else:
 		self.formGrid.selectNext()
 
+def copyPasteClear(self, operation):
+	import shotform_actions as ac
+	# should move this up up up
+	slectedShots = self.formGrid.selectedData()
 
-def Form_copy_solan_data(self, entities=None):
-	entities = entities or self.mainPageGrid.views().getSelected()
-	for ent in entities:
-		if not isinstance(ent, dict):
-			ent = ent.sourcedata
+	if not slectedShots:
+		self.app18.gui.show_warning('No shot loaded')
+		return
 
-		id   = ent['id']
-		code = ent['code']
-		from qshot.sql.model import Shot
-		this = Shot.find_one(Shot.id==id)
-		other = Shot.find(Shot.projectname=='solan2', Shot.code==code)
+	elif operation in (ac.PASTE_SHOTDATA,
+					   ac.PASTE_BREAKDOWN,
+					   ac.PASTE_VFXDATA,
+					   ac.PASTE_TAGS):
+		ac.copy_paste(operation, slectedShots, self)
 
-		if other:
-			other = other[0]
-			keys, skip = [],[]
-			keys = sorted([k for k in other.columns() if k.startswith('sm_') or k.startswith('vfx_')])
-			skip = sorted([k for k in other.columns() if not k.startswith('sm_') and not k.startswith('vfx_')])
-			keys.extend(['title','time_of_day','location','has_dialogue'])
-			for k in keys:
-				if k in ('sm_breakdown_status', 'sm_match', 'sm_anm_cuts'):
-					continue
-				#print k, getattr(other, k)
-				setattr(this, k, getattr(other, k))
-			this.commit()
-			self.clear()
+	elif operation in (ac.CLEAR_ALL_SHOTDATA,
+					   ac.CLEAR_BREAKDOWN,
+					   ac.CLEAR_VFXDATA,
+					   ac.CLEAR_ASSETS):
+		ac.clear_shotdata(operation, slectedShots, self)
 
-	self.mainPage.current_entity = None
-	self.mainPage.entity_page.GRID.reload(caller='copy_solan_data', busyCursor=True)
-	self.mainPage.entity_page.GRID._slectRowsById([this.id], emitSelectionChanged=True)
-
-	current_entity = [e for e in self.mainPage.entity_page.GRID.ENTITY_LIST2 \
-                      if e['id']==this.id][0]
-	self.mainPage.set_entity(current_entity, force=True)
-	self.gui.f_title.setFocus()
-
-def Form__drag_drop_solan_data(self, that_id, this_id):
-	from qshot.sql.model import Shot
-	this = Shot.find_one(Shot.id==this_id)
-	other = Shot.find_one(Shot.id==that_id)
-
-	if other:
-		animatic_name = other.projectname.replace('solan2_animatic','')
-
-		keys, skip = [],[]
-		keys = sorted([k for k in other.columns() if k.startswith('sm_') or k.startswith('vfx_')])
-		skip = sorted([k for k in other.columns() if not k.startswith('sm_') and not k.startswith('vfx_')])
-		keys.extend(['title','time_of_day','location','has_dialogue'])
-		for k in keys:
-			if k in ('sm_breakdown_status', 'sm_match', 'sm_anm_cuts'):
-				continue
-			print k, getattr(other, k)
-			setattr(this, k, getattr(other, k))
-##		if not other.sm_notes or 'Breakdown data copied from' not in other.sm_notes:
-##			message = 'Breakdown data copied from Animatic %s/%s' % (animatic_name, other.code)
-##			if this.sm_notes:
-##				this.sm_notes += '\n\n' + message
-##			else:
-##				this.sm_notes = message
-
-		this.commit()
-		self.clear()
-
-	self.mainPage.current_entity = None
-	self.mainPage.entity_page.GRID.reload(caller='copy_solan_data', busyCursor=True)
-	self.mainPage.entity_page.GRID._slectRowsById([this.id], emitSelectionChanged=True)
-
-	current_entity = [e for e in self.mainPage.entity_page.GRID.ENTITY_LIST2 \
-                      if e['id']==this.id][0]
-	self.mainPage.set_entity(current_entity, force=True)
-	self.gui.f_title.setFocus()
-
-
-
-
-def Form__set_shotgroup_field(self):
-	self
-
-def setFontSize(self, x=''):
-	LOG('')
-	cnf = self.mainPage.config_global
-	cnf['panelFontSize'].setdefault(self.projectname, None)
-
-	size = cnf['panelFontSize'][self.projectname]
-	DEFAULT_SIZE = 11
-
-	if (x == '-' and  cnf.fontSize==DEFAULT_SIZE+1)\
-       or (x == '+' and cnf.fontSize==DEFAULT_SIZE-1):
-		x = 'restore'
-
-	if x in (-1, '', 'restore'):
-		styleSheet = self.gui.mainFrame_left.styleSheet()
-		if styleSheet:
-			styleSheet = styleSheet.replace('font-size:%ipx' % size, '')
-			self.gui.mainFrame_left.setStyleSheet(styleSheet)
-		cnf['panelFontSize'][self.projectname] = None
+	elif operation in (ac.COPY_SHOTDATA,
+					   ac.COPY_ASSETS,
+					   ac.PASTE_ASSETS):
+		ac.copy_paste(operation, slectedShots, self)
 	else:
-		if x and not cnf['panelFontSize'][self.projectname]:
-			size = DEFAULT_SIZE
-		if x=='+':
-			size += 1
-		elif x=='-':
-			size -= 1
-
-		if size:
-			self.gui.mainFrame_left.setStyleSheet('font-size:%ipx' % size)
-		cnf['panelFontSize'][self.projectname] = size
-
-
-def AngelsQuickFix(mainWidnow):
-	text, ok = QtGui.QInputDialog.getText(mainWidnow, 'Ayudar a los pobres y humildes emigran gallego',
-                                          'Enter desired width. Default is 650.                                                                        .')
-	if ok:
-		w = int(text)
-		p = mainWidnow.page()
-		p.tab_details.gui.mainFrame_left.setFixedWidth(w)
-		if w < 650:
-			p.tab_details.gui.left_scrollArea.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOn)
-		else:
-			p.tab_details.gui.left_scrollArea.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
+		raise KeyError('Unknown operation: %s' % operation)

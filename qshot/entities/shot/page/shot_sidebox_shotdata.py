@@ -10,7 +10,8 @@ import qshot.api.query_custom as query_custom
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 from qshot.qt.widgets import lineEdit2 as lineEdit
 from qshot.qt.widgets.separator import Separator
-import qshot.entities.shot.form_old.config as dconfig
+import qshot.entities.shot.form_old.config as shotform_config_old
+import qshot.entities.shot.form.config as shotform_config
 
 import qshot.loggers2 as _loggers
 LOG = _loggers.getLogger(_loggers.getLogName(__file__))
@@ -20,12 +21,15 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 	_info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('sidebar.Box_ShotData')
 
 	def __init__(self, *args, **kwargs):
-		self.dconfig = dconfig.getPageConfig(kwargs['config_page']['projectname'])
+		if kwargs['config_page'].has_shotform_2020:
+			self.shotform_conf = shotform_config.getPageConfig(kwargs['config_page']['projectname'])
+		else:
+			self.shotform_conf = shotform_config_old.getPageConfig(kwargs['config_page']['projectname'])
 		super(Box_ShotData, self).__init__(*args, **kwargs)
 		self._project = self.config_page['project']
 		self._project_id = self.config_page['project']['id']
 		self.setToolTip('%s (ComboRows) - %s' % (self, __file__))
-		self._textSearchColumnNames = dconfig.TEXTSEARCH_COLUMNS
+		self._textSearchColumnNames = self.shotform_conf.TEXTSEARCH_COLUMNS
 
 	def buildBox(self):
 		self._log.nag('')
@@ -49,24 +53,24 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		elif prj['code']=='elias':
 			filterRowConfigs =  [
 				{'code':'sm_puppet', 'label':'Chars', 'operator': ['contains','not_contains'],
-			     'values': self.dconfig.PUPPETS2 }]
+			     'values': self.shotform_conf.PUPPETS2 }]
 		elif prj['code']=='sabeltann':
 			filterRowConfigs = [
-				{'code': 'sm_puppet',       'label': 'Char',        'operator': ['contains','not_contains'],     'values': self.dconfig.PUPPETS2},
-				{'code': 'sm_prop_anim',    'label': 'Prop',        'operator': ['contains','not_contains'],     'values': self.dconfig.PROPS2},
-				{'code': 'location',        'label': 'Set',         'operator': ['contains','not_contains'],     'values': self.dconfig.SETS2},
-				{'code': 'assets:setdress', 'label': 'SetDress',    'operator': ['contains','not_contains'],     'values': self.dconfig.SETDRESS},
-				{'code': 'assets:vehicles', 'label': 'Vehicles',    'operator': ['contains','not_contains'],     'values': self.dconfig.VEHICLES},
-				{'code': 'assets:vfx',      'label': 'Vfx',         'operator': ['contains','not_contains'],     'values': self.dconfig.VFX}]
+				{'code': 'sm_puppet',       'label': 'Char',        'operator': ['contains','not_contains'],     'values': self.shotform_conf.PUPPETS2},
+				{'code': 'sm_prop_anim',    'label': 'Prop',        'operator': ['contains','not_contains'],     'values': self.shotform_conf.PROPS2},
+				{'code': 'location',        'label': 'Set',         'operator': ['contains','not_contains'],     'values': self.shotform_conf.SETS2},
+				{'code': 'assets:setdress', 'label': 'SetDress',    'operator': ['contains','not_contains'],     'values': self.shotform_conf.SETDRESS},
+				{'code': 'assets:vehicles', 'label': 'Vehicles',    'operator': ['contains','not_contains'],     'values': self.shotform_conf.VEHICLES},
+				{'code': 'assets:vfx',      'label': 'Vfx',         'operator': ['contains','not_contains'],     'values': self.shotform_conf.VFX}]
 		elif prj['technique'] == 'Stop Motion':
 			filterRowConfigs =  [
-				{'code':'location'       , 'label':'Set'          , 'operator': ['contains','not_contains'],     'values': self.dconfig.SETS2 },
-				{'code':'sm_puppet'      , 'label':'Puppet'       , 'operator': ['contains','not_contains'],     'values': self.dconfig.PUPPETS2 },
-				{'code':'sm_prop_anim'   , 'label':'Prop'         , 'operator': ['contains','not_contains'],     'values': self.dconfig.PROPS2 },
+				{'code':'location'       , 'label':'Set'          , 'operator': ['contains','not_contains'],     'values': self.shotform_conf.SETS2 },
+				{'code':'sm_puppet'      , 'label':'Puppet'       , 'operator': ['contains','not_contains'],     'values': self.shotform_conf.PUPPETS2 },
+				{'code':'sm_prop_anim'   , 'label':'Prop'         , 'operator': ['contains','not_contains'],     'values': self.shotform_conf.PROPS2 },
 				#{'code':'sm_puppet_count', 'label':'Pup. Count'   , 'operator': ['is','is_not'],                 'values': map(str, range(0,15)) },
-				#{'code':'sm_passes'     , 'label':'Layers'       , 'operator': ['contains','not_contains'],     'values': self.dconfig.LAYERS },
-				{'code':'time_of_day'    , 'label':'Time of Day'  , 'operator': ['is','is_not'],                 'values': self.dconfig.TIME_OF_DAY },
-				{'code':'same_as'        , 'label':'Same As'      , 'operator': ['is','is_not'],                 'values': self.dconfig.SAME_AS},
+				#{'code':'sm_passes'     , 'label':'Layers'       , 'operator': ['contains','not_contains'],     'values': self.shotform_conf.LAYERS },
+				{'code':'time_of_day'    , 'label':'Time of Day'  , 'operator': ['is','is_not'],                 'values': self.shotform_conf.TIME_OF_DAY },
+				{'code':'same_as'        , 'label':'Same As'      , 'operator': ['is','is_not'],                 'values': self.shotform_conf.SAME_AS},
 			]
 			if prj['code']=='kardemommeby':
 				filterRowConfigs[1]['label'] = 'Char'

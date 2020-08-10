@@ -10,6 +10,7 @@ import qshot.icons2 as qicons
 import qshot.entities.shot.page.shot_actions as shot_actions
 import qshot.gui.widgets.tagEditor as tagEditor
 import qshot.icons2 as qicons2
+import shitform_actions
 
 from qshot.gui.widgets.tagEditor.tagEditor import TagEditor as TagWidget
 
@@ -636,13 +637,13 @@ class EditMenu(QtGui.QMenu):
 				daddy.app18.gui.show_warning('No shot in paste buffer')
 				return
 			source_shot_id = int(text.split(' ')[-1])
-			shot_actions.pasteShotData(daddy, source_shot_id, current_shot,
-			                           tags_only = (what=='paste_tags'))
+			shitform_actions.pasteShotData(daddy, source_shot_id, current_shot,
+										   tags_only = (what=='paste_tags'))
 
 		elif what in ('clear_all_shotdata', 'clear_shotdata', 'clear_vfxdata','clear_assets'):
-			shot_actions.clearShotData(daddy, daddy.formGrid, what)
+			shitform_actions.clearShotData(daddy, daddy.formGrid, what)
 		else:
-			shot_actions.copyPasteAssets(daddy.PANELS, daddy.formGrid, what)
+			shitform_actions.copyPasteAssets(daddy.PANELS, daddy.formGrid, what)
 
 		daddy.reloadPanels(reloadGrid=True)
 

@@ -123,7 +123,7 @@ class Page(entity_page.EntityPage):
 ##			self.details.load(rows)
 ##			self.widget.signal_go_to_project.emit(rows[0], False)
 ##		else:
-##			self.details.clear()
+##			self.details._clearShotPanel()
 
 
 	def _startfile(self, what):

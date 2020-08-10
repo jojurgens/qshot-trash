@@ -2,7 +2,7 @@
 
 
 # http://rowinggolfer.blogspot.no/2010/08/qtextedit-with-autocompletion-using.html
-
+import qshot
 from qshot.qt import Qt, QtGui, QtCore
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
@@ -10,15 +10,11 @@ import qshot.icons2 as qicons
 import qshot.entities.shot.page.shot_actions as shot_actions
 import qshot.gui.widgets.tagEditor as tagEditor2
 import qshot.icons2 as qicons2
+import shotform_actions as ac
 
 from qshot.loggers2 import getLogger, getLogName
 _LOGNAME = getLogName(__file__)
 
-STARTTEXT = ('This TextEdit provides autocompletions for words that have ' +
-'more than MINIMUM_LENGTH characters.\nYou can trigger autocompletion using %s\n\n'''% (
-QtGui.QKeySequence("Ctrl+E").toString(QtGui.QKeySequence.NativeText)))
-
-STARTTEXT = ''
 MINIMUM_LENGTH = 2
 HIGHLIGHT_COLOR = 119, 148, 174
 SET_STYLESHEET = False
@@ -369,18 +365,6 @@ class CompletionTextEdit(QtGui.QTextEdit):
 
 
 
-class AssetTextWidget(QtGui.QWidget):
-	focusPrevious = QtCore.Signal()
-	focusNext = QtCore.Signal()
-	def setTabChangesFocus(self, *x):
-		pass
-	def setAcceptRichText(self, *x):
-		pass
-	def setHtml(self, *x):
-		pass
-
-
-
 class ShotGroupHackParty(object): # ShotGroupController
 	"""
 	Hacky and much too deeply coupled manager of both the ShotGroup dialog and
@@ -554,103 +538,36 @@ def AssetContextMenu(*args, **kwargs):
 
 
 class EditMenu(QtGui.QMenu):
-	signal_command = QtCore.pyqtSignal(str)
+	_copyPasteClear = QtCore.pyqtSignal(str)
+	_what = 'all'
 
-	def __init__(self, parent):
+	def __init__(self, parent, what):
 		super(EditMenu, self).__init__(parent)
 		self.setTearOffEnabled(True)
-		window = self.parent().topLevelWidget()
+		self._what = what
+		self.populate()
 
-		copyIcon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\copy.png")
-		pasteIcon = qicons2.Icon(r"C:\qvisten_pipeline\qshot\qshot\ui\icons_gui\actions\paste.png")
+	def populate(self):
+		emit = self._copyPasteClear.emit
+		makeAction = lambda *x: qth.makeAction(self, *x)
+		copyIcon = qicons.Icon(qshot.ROOT + '/ui/icons_gui/actions/copy.png')
+		pasteIcon = qicons.Icon(qshot.ROOT + '/ui/icons_gui/actions/paste.png')
 
+		if self._what=='all':
+			makeAction('Copy',  lambda x: emit(ac.COPY_SHOTDATA), copyIcon)
+			self.addSeparator()
 
-		qth.makeAction(self, 'Copy Shot Data', lambda x: self.command('copy_shotdata'), copyIcon)
-		qth.makeAction(self, 'Paste Shot Data',lambda x: self.command('paste_shotdata'), pasteIcon)
-		qth.makeAction(self, 'Paste Vfx Data', lambda x: self.command('paste_vfxdata'), pasteIcon)
-		qth.makeAction(self, 'Paste Tags', lambda x: self.command('paste_tags'), pasteIcon)
-		self.addSeparator()
+		if self._what in ('paste', 'all'):
+			makeAction('Paste All', lambda x: emit(ac.PASTE_SHOTDATA), pasteIcon)
+			makeAction('Paste Breakdown Data', lambda x: emit(ac.PASTE_BREAKDOWN), pasteIcon)
+			makeAction('Paste Vfx Data',  lambda x: emit(ac.PASTE_VFXDATA), pasteIcon)
+			makeAction('Paste Tags', lambda x: emit(ac.PASTE_TAGS), pasteIcon)
+			self.addSeparator()
 
-		qth.makeAction(self, 'Copy Assets',   lambda x: self.command('copy_assets'), copyIcon)
-		qth.makeAction(self, 'Paste Assets',  lambda x: self.command('paste_assets'), pasteIcon)
-		self.addSeparator()
+		if self._what in ('clear', 'all'):
+			makeAction('Clear All Shot Data', lambda x: emit(ac.CLEAR_ALL_SHOTDATA), qicons.actions.clear_small)
+			makeAction('Clear Breakdown Data',lambda x: emit(ac.CLEAR_BREAKDOWN), qicons.actions.clear_small)
+			makeAction('Clear VFX Data',      lambda x: emit(ac.CLEAR_VFXDATA), qicons.actions.clear_small)
+			self.addSeparator()
+			makeAction('Clear Assets',        lambda x: emit(ac.CLEAR_ASSETS), qicons.actions.clear_small)
 
-		if parent.projectname == 'hakkebakke':
-			qth.makeAction(self, 'Paste Puppets', lambda x: self.command('paste_char'), pasteIcon)
-			qth.makeAction(self, 'Paste Set',     lambda x: self.command('paste_set'), pasteIcon)
-		else:
-			qth.makeAction(self, 'Paste Chars', lambda x: self.command('paste_char'), pasteIcon)
-			qth.makeAction(self, 'Paste Set',   lambda x: self.command('paste_set'), pasteIcon)
-		qth.makeAction(self, 'Paste Props',     lambda x: self.command('paste_prop'), pasteIcon)
-		self.addSeparator()
-
-		qth.makeAction(self, 'Clear All Shot Data', lambda x: self.command('clear_all_shotdata'), qicons.actions.clear_small)
-		qth.makeAction(self, 'Clear Shot Info',     lambda x: self.command('clear_shotdata'), qicons.actions.clear_small)
-		qth.makeAction(self, 'Clear VFX Data',      lambda x: self.command('clear_vfxdata'), qicons.actions.clear_small)
-		qth.makeAction(self, 'Clear Assets',        lambda x: self.command('clear_assets'), qicons.actions.clear_small)
-		self.addSeparator()
-
-		if parent.projectname == 'hakkebakke':
-			def showSchedBoard(*x):
-				import qshot.actions.dialogs as acdialogs
-				acdialogs.showScheduleWindow(
-				    window, entity_type='Weekly',
-				    projectname='hakkebakke')
-
-			qth.makeAction(self, 'Schedule Board',showSchedBoard,
-			               qicons.view.calendar.getQIcon())
-
-			qth.makeAction(self, 'Export Html Shotlist',
-			               lambda x: self.command('export_html_shotlist'), qicons.shotgun.dlvr)
-
-	def command(self, what):
-		# should move this up up up
-		daddy = self.parent()
-		current_shot = daddy.current_entity
-		if what=='copy_shotdata':
-			if not current_shot:
-				daddy.app18.gui.show_warning('No shot loaded')
-				return
-			QtGui.QApplication.clipboard().setText('PASTE SHOT: %s' % current_shot['id'])
-			return
-
-		elif what=='export_html_shotlist':
-			shot_actions.export_html_shotlist()
-			return
-
-		elif what in ('paste_shotdata', 'paste_vfxdata', 'paste_tags'):
-			text = QtGui.QApplication.clipboard().text()
-			if not text.startswith('PASTE SHOT:'):
-				daddy.app18.gui.show_warning('No shot in paste buffer')
-				return
-			source_shot_id = int(text.split(' ')[-1])
-			shot_actions.pasteShotData(daddy, source_shot_id, current_shot,
-			                           tags_only = (what=='paste_tags'))
-
-		elif what in ('clear_all_shotdata', 'clear_shotdata', 'clear_vfxdata','clear_assets'):
-			shot_actions.clearShotData(daddy, daddy.formGrid, what)
-		else:
-			shot_actions.copyPasteAssets(daddy.PANELS, daddy.formGrid, what)
-
-		daddy.reloadPanels(reloadGrid=True)
-
-
-class SmAssetCompleter(tagEditor2.Completer):
-	def __init__(self, words, parent, APP, column, pconfig, **swallow):
-		self.APP = APP
-		if column=='prop':
-			words = pconfig.PROPS
-		elif column=='other':
-			words = [x['code'] for x in pconfig.OTHER]
-		elif column=='puppet':
-			words = pconfig.PUPPETS
-		elif column in ('set','sets'):
-			words = pconfig.SETS
-
-		super(SmAssetCompleter, self).__init__(words, parent, APP, column)
-
-
-class SabelAssetCompleter2018(tagEditor2.Completer):
-	def __init__(self, words, parent, APP, assetType, assets):
-		words = [x['code'] for x in assets if x['type'].lower()==assetType]
-		super(SabelAssetCompleter2018, self).__init__(words, parent, APP)
