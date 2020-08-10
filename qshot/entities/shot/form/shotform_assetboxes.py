@@ -75,7 +75,13 @@ class AssetTab(QtGui.QWidget):
 		for box in self.boxes.values():
 			isinstance(box, AssetBox)
 			tags = box._getBoxAssets()
-			assetEntries = [self.assets_by_code[ass] for ass in tags]
+			assetEntries = []
+			for ass in tags:
+				if ass in self.assets_by_code:
+					assetEntries.append(self.assets_by_code[ass])
+				else:
+					# We'll ask user whether she wants to create this as a new asset
+					assetEntries.append({'code': ass, 'id': None, 'type': box.assetType})
 			assets.extend(assetEntries)
 		return assets
 
@@ -369,6 +375,7 @@ def save_asset_mainfunction(parent, project_id, shot_id, assets, asset_type='', 
 		for code in missing:
 			createDialog = cr.DialogWrapper(parent, parent.app18, 'Asset',
 			                                project=project_id,
+			                                closeWhenDone=True,
 			                                entityData = {'code': code,
 			                                              'type': asset_type})
 			createDialog.exec_()

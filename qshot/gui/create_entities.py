@@ -194,11 +194,11 @@ class CreateEntity(qtwindow.MainWindow):
 			typ = self.entity_type + 's'
 			text = u'Created {0}: {1}'.format(
 				typ, ', '.join([x.code for x in entities]))
-			self.showMessage('Created '+typ, text)
 
 		if self._closeWhenDone:
 			self.close()
 		else:
+			self.showMessage('Created '+typ, text)
 			self._restoreAfterSave()
 
 	def _restoreAfterSave(self):
@@ -591,7 +591,7 @@ class DialogWrapper(QtGui.QDialog):
 	    'ColumnSchema': CreateColumnSchema,
 	    'User': CreateUsers,
 	    }
-	def __init__(self, parent, app, entity_type='Asset', project='', **kwargs):
+	def __init__(self, parent, app, entity_type='Asset', project='', closeWhenDone=False, **kwargs):
 		super(DialogWrapper, self).__init__(parent)
 		if entity_type=='Asset':
 			import create_asset
@@ -602,7 +602,7 @@ class DialogWrapper(QtGui.QDialog):
 			raise NotImplementedError('no boogie')
 
 		self._window = cls(self, app, project, closeWhenDone=False, **kwargs)
-		if kwargs.get('closeWhenDone'):
+		if closeWhenDone:
 			self._window.after_save.connect(lambda *x: self.close())
 		lay = QtGui.QVBoxLayout(self)
 		lay.addWidget(self._window.centralWidget())

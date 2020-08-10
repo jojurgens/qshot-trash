@@ -45,8 +45,8 @@ class CreateAsset(create_entities.CreateEntity):
 			self.gui.f_thumbnail.signal_receivedDrop.connect(self.handleDrop)
 
 		self._fillTypeMenu()
-		self.gui.f_type.view().setMinimumWidth(100)
-		self.gui.f_subtype.view().setMinimumWidth(100)
+		self.gui.f_type.view().setMinimumWidth(150)
+		self.gui.f_subtype.view().setMinimumWidth(200)
 		self.gui.f_subtype.view().setMinimumHeight(300)
 
 		if self._entityData:
