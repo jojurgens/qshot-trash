@@ -436,8 +436,15 @@ QMenu::indicator {
 
 		bar = self.top_navBar_scrollAreaWidgetContents
 		bar.moving = False
+
+		def toggleMaximize(window, restorePosition=True):
+			if window.isMaximized():
+				window.showNormal()
+			else:
+				window.showMaximized()
+
 		bar.mouseDoubleClickEvent = \
-			lambda *x: self._parent.toggleMaximize(restorePosition=True)
+			lambda *x: toggleMaximize(self._parent, restorePosition=True)
 		bar.mousePressEvent = lambda event: _mousePressEvent(bar, event)
 		bar.mouseMoveEvent = lambda event: _mouseMoveEvent(bar, event, self._parent)
 

@@ -833,13 +833,6 @@ class CopyMenu(QtGui.QMenu):
 			makeAction(self, 'Copy Shot Names (comma separated)',
 				       lambda *x: self.copyNames('shotname', ', '))
 		self.addSeparator()
-		makeAction(self, 'Copy Column Data...',
-	               lambda *x: QtGui.QMessageBox.information(self, 'bah', 'This command has been moved to the export menu'),
-		           icon = qicons.gui.columns)
-
-##		makeAction(self, 'Copy All Columns',
-##		           lambda *x: self._copyColumns(visibleOnly=False))
-		self.addSeparator()
 
 		# tasks
 		if self.page_type in ('Shot','Sequence','Asset'):

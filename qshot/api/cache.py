@@ -427,13 +427,13 @@ class ProjectCache(object):
 			return cls.projects[code]
 		raise ArithmeticError('Failed to figure out project')
 
-	_SHOW_MORE_PROJECTS_FOR_DEBUG_HACK = ('solan','solan2','solan3','hakkebakke','odd','sabeltann','kutoppen','qshot_test_project', 'big_buck_bunny')
+	_SHOW_MORE_PROJECTS_FOR_DEBUG_HACK = ()#('solan','solan2','solan3','hakkebakke','odd','sabeltann','kutoppen','qshot_test_project', 'big_buck_bunny')
 	@classmethod
 	def get_active_projects(cls, refresh=False):
 		"""Returns main data for projects projects with status *active*"""
 		assert refresh in (True, False, None)
 		if not cls.active_projects or refresh:
-			if 'dev' in __file__:
+			if 'dev' in __file__ and cls._SHOW_MORE_PROJECTS_FOR_DEBUG_HACK:
 				showOldProjeCtsHAclk = " OR code IN %s" % str(cls._SHOW_MORE_PROJECTS_FOR_DEBUG_HACK)
 			else:
 				showOldProjeCtsHAclk = ''

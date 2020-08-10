@@ -71,13 +71,14 @@ class Details(_shotform_base.Details):
 	_resized  = QtCore.pyqtSignal()
 
 	def __repr__(self):
-		rpr = super(Details, self).__repr__()
+		rpr = '<%s ' % self.__class__.__name__
 		if self.current_entity:
 			try:
 				rpr += ' (%s/%s)' % (self.current_entity['projectname'],
 				                     self.current_entity['code'])
 			except:
 				pass
+		rpr +=' at %s>' % hex(id(self))
 		return rpr
 
 	def __build():pass
@@ -1108,7 +1109,7 @@ class Form(_FormBase):
 				widget.toggled[bool].connect(lambda x, w=widget: DADDY.save(w, x))
 
 			elif isinstance(widget, (tagEditor2.TagEditor)):
-				widget.valueChanged.connect(lambda *x: self._on_widget_lost_focus(*x))
+				    widget.valueChanged.connect(lambda v, w=widget: self._widgetLostFocus(w, v))
 
 			else:
 				print TypeError("98981 - unsupported widget type: '%s' (%s)" \
