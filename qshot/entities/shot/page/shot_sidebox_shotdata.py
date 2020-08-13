@@ -21,7 +21,7 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 	_info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('sidebar.Box_ShotData')
 
 	def __init__(self, *args, **kwargs):
-		if kwargs['config_page'].has_shotform_2020:
+		if kwargs['config_page'].get('has_shotform_2020'):
 			self.shotform_conf = shotform_config.getPageConfig(kwargs['config_page']['projectname'])
 		else:
 			self.shotform_conf = shotform_config_old.getPageConfig(kwargs['config_page']['projectname'])

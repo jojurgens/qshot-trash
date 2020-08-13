@@ -85,15 +85,18 @@ if 1:
 		if projectname!='kardemommeby':
 			dlg_1 = 'Dialogue Norwegian' if OLD_SM else 'Dialogue'
 			dlg_2 = 'Dialogue English' if OLD_SM else 'Dialogue Data'
-			self._columns_config(30, ('dialogue', dlg_1, 'str',  True, {'hidden': not SM,
-																	'private': not OLD_SM,
-																	'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
-																	'wordwrap': True}))
+			self._columns_config.insert(30,
+										('dialogue', dlg_1, 'str',  True,
+										 {'hidden': not SM,
+										  'private': not OLD_SM,
+										  'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
+										  'wordwrap': True}))
 
-			self._columns_config(31, ('dialogue_english', dlg_2,  'str', True, {'hidden': not SM,
-																			 'private': not OLD_SM,
-																			 'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
-																			 'wordwrap': True}))
+			self._columns_config.insert(31, ('dialogue_english', dlg_2,  'str', True,
+											 {'hidden': not SM,
+											  'private': not OLD_SM,
+											  'tooltip': "The shot's dialogue. This is extracted from the Dragon xsheet",
+											  'wordwrap': True}))
 
 			#columns_by_name['dialogue']['textColor'] = Color2((245,240,197))
 			#columns_by_name['dialogue_english']['textColor'] = Color2((245,240,197))

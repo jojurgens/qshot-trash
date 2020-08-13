@@ -1069,7 +1069,9 @@ class DebugMenu(QtGui.QMenu):
 	def __init__(self, parent, form):
 		QtGui.QMenu.__init__(self, parent)
 		isinstance(form, Form)
-		qth.makeAction(self, 'Clear Form', lambda: form.clearForm(disableGui=False))
+		qth.makeAction(self, 'Destroy Everything (beta)')#, lambda: form.clearForm(disableGui=False))
+		if not qshot.DEBUGMODE:
+			parent.hide()
 
 def showUsd(parent, insertPosition, parentLayout, button):
 	import qshot.gui.usdview
