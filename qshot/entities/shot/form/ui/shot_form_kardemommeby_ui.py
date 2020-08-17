@@ -213,7 +213,7 @@ class Ui_Form(object):
 		self.scrollArea.setObjectName(_fromUtf8("scrollArea"))
 
 		self.scrollAreaWidgetContents = QtGui.QWidget()
-		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 574, 674))
+		self.scrollAreaWidgetContents.setGeometry(QtCore.QRect(0, 0, 561, 674))
 		self.scrollAreaWidgetContents.setObjectName(_fromUtf8("scrollAreaWidgetContents"))
 
 		self.verticalLayout_4 = QtGui.QVBoxLayout(self.scrollAreaWidgetContents)
@@ -1475,6 +1475,7 @@ class Ui_Form(object):
 		self.verticalLayout_20.addWidget(self.f_sm_focuspull)
 
 		self.label_12 = QtGui.QLabel(self.box_camera)
+		self.label_12.setEnabled(False)
 
 		font = QtGui.QFont()
 		font.setPointSize(9)
@@ -1487,6 +1488,7 @@ class Ui_Form(object):
 		self.verticalLayout_20.addWidget(self.label_12)
 
 		self.f_sm_mocoXXXX = CompletionTextEdit(self.box_camera)
+		self.f_sm_mocoXXXX.setEnabled(False)
 
 		font = QtGui.QFont()
 		font.setPointSize(9)
@@ -1703,7 +1705,7 @@ class Ui_Form(object):
 		self.shotList_scrollArea.setObjectName(_fromUtf8("shotList_scrollArea"))
 
 		self.shotList_scrollArea_2 = QtGui.QWidget()
-		self.shotList_scrollArea_2.setGeometry(QtCore.QRect(0, 0, 371, 725))
+		self.shotList_scrollArea_2.setGeometry(QtCore.QRect(0, 0, 384, 725))
 		self.shotList_scrollArea_2.setObjectName(_fromUtf8("shotList_scrollArea_2"))
 
 		self.horizontalLayout_8 = QtGui.QHBoxLayout(self.shotList_scrollArea_2)
@@ -2153,7 +2155,7 @@ class Ui_Form(object):
 		self.actionSetFocus_anim.setObjectName(_fromUtf8("actionSetFocus_anim"))
 
 		self.retranslateUi(Form)
-		self.tabWidget.setCurrentIndex(0)
+		self.tabWidget.setCurrentIndex(1)
 		self.selectCombo_set.setCurrentIndex(0)
 		self.selectCombo_setprop.setCurrentIndex(0)
 		self.f_time_of_day.setCurrentIndex(0)

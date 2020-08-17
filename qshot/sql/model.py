@@ -689,6 +689,8 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	sm_moco            = sq.Column(sq.Unicode(200), default=u'', info={'name': 'Camera Move'})
 	sm_framing         = sq.Column(sq.Unicode(8),   default=u'', info={'name': 'Camera Framing'})
 	sm_focuspull       = sq.Column(sq.Boolean,      default=False, info={'name': 'Focus Pull'})
+	sm_focallength     = sq.Column(sq.Float,        default=0, info={'name': 'Focal Length'})
+	sm_cameradata      = _DEFERRED(sq.Column(sq.Text, doc='Maya camera data as json')) # Kardemommeby only
 
 	sm_vfx             = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Vfx Notes'})
 	sm_mattepaint      = sq.Column(sq.Unicode(256),  default=u'', info={'name': 'Matte Paint'})

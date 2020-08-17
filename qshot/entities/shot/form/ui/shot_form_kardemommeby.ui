@@ -340,7 +340,7 @@ QPushButton::menu-indicator {
            <rect>
             <x>0</x>
             <y>0</y>
-            <width>574</width>
+            <width>561</width>
             <height>674</height>
            </rect>
           </property>
@@ -687,7 +687,7 @@ p, li { white-space: pre-wrap; }
                <enum>Qt::NoFocus</enum>
               </property>
               <property name="currentIndex">
-               <number>0</number>
+               <number>1</number>
               </property>
               <property name="documentMode">
                <bool>true</bool>
@@ -3194,6 +3194,9 @@ QComboBox::down-arrow:focus {
                          </item>
                          <item>
                           <widget class="QLabel" name="label_12">
+                           <property name="enabled">
+                            <bool>false</bool>
+                           </property>
                            <property name="font">
                             <font>
                              <pointsize>9</pointsize>
@@ -3214,6 +3217,9 @@ QComboBox::down-arrow:focus {
                          </item>
                          <item>
                           <widget class="CompletionTextEdit" name="f_sm_mocoXXXX">
+                           <property name="enabled">
+                            <bool>false</bool>
+                           </property>
                            <property name="font">
                             <font>
                              <pointsize>9</pointsize>
@@ -3689,7 +3695,7 @@ p, li { white-space: pre-wrap; }
         <rect>
          <x>0</x>
          <y>0</y>
-         <width>371</width>
+         <width>384</width>
          <height>725</height>
         </rect>
        </property>

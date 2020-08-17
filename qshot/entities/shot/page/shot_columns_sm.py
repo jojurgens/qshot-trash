@@ -39,42 +39,59 @@ if 1:
 ##		                                                     'showCellTooltip': True,
 ##															 'columnGroup': 'Stop Motion'}),
 
-		for i, code in enumerate(('sm_set',
-								  'sm_set',
-								  'sm_rig',
-								  'sm_camera',
-								  'sm_moco',
-								  'sm_focuspull',
-								  'sm_framing',
-								  'sm_passes',
-								  'sm_mattepaint',
-								  'sm_vfx',
-								  #'vfx_chromakey',
-								  #'vfx_mattepainting',
-								  #'vfx_backdrop',
-								  #'vfx_setextension',
-								  #'vfx_rigremoval',
-								  #'vfx_tracking',
-								  #'vfx_cg',
-								  #'vfx_roto',
-								  #'vfx_prep',
-								  #'vfx_deflicker',
-								  #'vfx_comp'
-								  )):
+
+		sm_colums = [
+			('sm_set',        'Stop Motion'),
+			('sm_set',        'Stop Motion'),
+			('sm_rig',        'Stop Motion'),
+			('sm_passes',     'Stop Motion'),
+			('sm_mattepaint', 'Stop Motion'),
+			('sm_vfx',        'Stop Motion'),
+
+			('sm_camera',     'Camera'),
+			('sm_moco',       'Camera'),
+			('sm_framing',     'Camera'),
+			('sm_focuspull',   'Camera'),
+			('sm_focallength', 'Camera'),
+			#('sm_cameradata',  'Camera'),
+			]
+		noWordWrap = ('sm_moco', 'sm_framing')
+		#'vfx_chromakey',
+		#'vfx_mattepainting',
+		#'vfx_backdrop',
+		#'vfx_setextension',
+		#'vfx_rigremoval',
+		#'vfx_tracking',
+		#'vfx_cg',
+		#'vfx_roto',
+		#'vfx_prep',
+		#'vfx_deflicker',
+		#'vfx_comp'
+		for i, (code, columnGroup) in enumerate(sm_colums):
 			name = code.replace('sm_', '').replace('vfx_', '').replace('_', ' ').capitalize()
 			if schema[code].get('column_info'):
 				name = schema[code]['column_info'].get('name', name)
-			datatype = 'bool' if schema[code]['type']=='Boolean' else 'str'
-			self._columns_config.insert(start_at+i, [code, name, datatype, True,
+
+			datatype = schema[code]['type']
+			if datatype=='Boolean':
+				datatype = 'bool'
+			elif datatype=='Integer':
+				datatype = 'int'
+			elif datatype=='Float':
+				datatype = 'float'
+			else:
+				datatype = 'str'
+
+			editable =  columnGroup != 'Camera' and code!='sm_camera'
+			self._columns_config.insert(start_at+i, [code, name, datatype, editable,
 													 {'hidden': code not in ('sm_notes', 'sm_anim'),
-													  'wordwrap': datatype=='str',
+													  'wordwrap': datatype=='str' and code not in noWordWrap,
 													  'customColumn': True,
-													  'columnGroup': 'Stop Motion', #['Stop Motion', 'Vfx']['vfx' in code],
+													  'columnGroup': columnGroup,
 													  #'cellContextMenu': contextmenus.get(code),
 													  'lineBreaks': code.startswith('sm_'),
 													  'showCellTooltip': code.startswith('sm_'),
 													  #'yet_another_color_config': Color2((34,61,78)),
-													  ##'cellClass': cellClass,
 													  'width': 50}])
 
 			if code=='sm_puppet_count':
