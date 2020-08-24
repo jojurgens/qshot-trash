@@ -9,6 +9,7 @@ called commandline with the path to an existing shotlist file.
 
 This system is currently separate from ``qpublish`` and does not use ``Pyblish``.
 This will be changed in Qshot 3.0.
+2020: yea right
 """
 from __future__ import print_function as _print_function
 
@@ -480,13 +481,6 @@ def mayaPublish(mock=False, commit=True):
 	mayashots = MayaShotList()
 	mayashots.prnt()
 	LOG.debug('Finished getting Maya shots; now submit to Qshot')
-
-	## figure out which project this is based on scene file path, and check against PROJECTNAME env var
-	#if os.getenv('RUNNING_UNITTEST')=='True':
-	#	projectname = os.getenv('PROJECTNAME')
-	#else:
-	#	projectname = resolve_path.project(mayashots.scenePath.lower(),
-	#									   assert_match_envvar=True)
 
 	if mayashots.shots:
 		seqName = mayashots.seqName

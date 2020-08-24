@@ -97,8 +97,6 @@ HIGHLIGHT_ACTIVE_CELL = False
 DESTROY_VLC = True
 # ------------------------------------------------------------------------------
 
-JODEV = os.getenv('USER', os.getenv('USERNAME')).lower()=='jo'
-
 
 # more debug and beta settings
 
@@ -286,8 +284,6 @@ BETA_DELAYED_THUMBNAIL_DECODE = False
 
 DESTROY_VLC = True
 # ------------------------------------------------------------------------------
-
-JODEV = os.getenv('USER', os.getenv('USERNAME')).lower()=='jo'
 
 
 # more debug and beta settings

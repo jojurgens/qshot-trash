@@ -64,7 +64,6 @@ python "import qshot.programs.maya.menus as qc_menus";
 python "import qshot.programs.maya.playlist as qplaylist";
 
 python "reload(qmc)";
-python "reload(qc_menus)";
 python "reload(qplaylist)";
 
 python "qmc.refresh()";

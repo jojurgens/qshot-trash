@@ -97,7 +97,7 @@ class PlayBlast(object):
 		self.projectname = os.getenv('PROJECTNAME')
 		projectdir = os.getenv('PROJECTDIR')
 		if not self.projectname or not projectdir:
-			p.confirmDialog(t='Environment error,
+			p.confirmDialog(t='Environment error',
 			                m=('Not sure which project this is. Please restart'
 			                   ' Maya with the correct project settings'))
 			return
@@ -381,7 +381,9 @@ class PlayBlast(object):
 	def updateQshotStandalone(self, projectname, shotName):
 		import qshot.entities.version.scan_folders_command_4 as pyscript
 		pyscript = pyscript.__file__.replace('.pyc', '.py')
-		cmd = 'python {pyscript} {projectname} {step} {shotName}'.format(step=self.step, **locals())
+		# huh - this suddenly failed on some machines unless calling with full path to Python.
+		cmd = 'C:/Python27/python.exe {pyscript} {projectname} {step} {shotName}'.format(step=self.step, **locals())
+		##cmd = 'python {pyscript} {projectname} {step} {shotName}'.format(step=self.step, **locals())
 		print('Run standalone: %s' % cmd)
 		import subprocess
 		SHELL = True
