@@ -21,10 +21,11 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 	_info, _debug, _debug2, _debug3 = _loggers._make_sidebar_loggers('sidebar.Box_ShotData')
 
 	def __init__(self, *args, **kwargs):
-		if kwargs['config_page'].get('has_shotform_2020'):
-			self.shotform_conf = shotform_config.getPageConfig(kwargs['config_page']['projectname'])
+		projectname = kwargs['config_page']['projectname']
+		if kwargs['config_page'].get('has_shotform_2020') or projectname=='kardemommeby': # this was failing on Kardemomme Gallery page
+			self.shotform_conf = shotform_config.getPageConfig(projectname)
 		else:
-			self.shotform_conf = shotform_config_old.getPageConfig(kwargs['config_page']['projectname'])
+			self.shotform_conf = shotform_config_old.getPageConfig(projectname)
 		super(Box_ShotData, self).__init__(*args, **kwargs)
 		self._project = self.config_page['project']
 		self._project_id = self.config_page['project']['id']
