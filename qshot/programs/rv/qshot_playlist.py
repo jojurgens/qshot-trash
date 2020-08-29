@@ -2,9 +2,11 @@ from __future__ import print_function
 import qshot
 from qshot import Path, constants
 from qshot.lib.error_reporting import report_message
+from qshot.programs.rv import _AudioPath, _AudioOffset
 
 PLAY_QUICKTIME_HACK = qshot.HOSTNAME in ('virtuell01',) # 2016-01-12 13:33:20
 DEFAULT_FPS = 24 # dbconfig
+
 
 def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
                                quicktime_TEMP_HACK=False,
@@ -45,9 +47,10 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			# silly billy 2014-06-13: normally offset is negative, but on takes
 			# it is positive. This needs mega improve, man
 			if take.audio_offset:
-				audio_offset_hack = take.audio_offset * -1
+				audio_offset_hack = _AudioOffset(take.audio_offset * -1, 'take-hack1')
+
 			else:
-				audio_offset_hack = 0
+				audio_offset_hack = _AudioOffset(0, 'take-hack2')
 
 			playback_shots.append({
 			    '_entity': take,
@@ -57,8 +60,9 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			    'cut_out': v['source_out'],
 			    'rotate':  v['rotate'],
 			    'source':  v.pathXX(),
-			    'audio':   take.audio,
+			    'audio':   _AudioPath(take.audio, 'take'),
 			    # todo 2014-06-13: cleanup audio_offset
+			    # todo 2020-08-29: maybe it's time to cleanup audio_offset now
 			    'audio_offset_frames': audio_offset_hack,
 			    'hello-2sd2': '234122mk'
 			})
@@ -97,11 +101,13 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 
 				source = ''
 				version = e.get('version_latest', {})
-				# Get the audio path and the default offset from shot.
-				audio, audio_offset = e['audio'], e['audio_offset']
-				if audio and ':' not in audio:
+
+				# Get the audio path and the default offset from shot data.
+				audio = _AudioPath(e['audio'], 'shot-audio')
+				audio_offset = _AudioOffset(e['audio_offset'] or 0, 'shot-audio')
+				if audio and ':' not in audio and not audio.startswith('//'):
 					# Cheap fix for project-relative paths
-					audio = '%s/%s' % (e['project']['path_root'], audio)
+					audio = _AudioPath('%s/%s' % (e['project']['path_root'], audio), 'audio-2')
 				no_handles = False
 
 				if not version or version=='deferred_load':
@@ -135,8 +141,8 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					# perhaps this ought to be the default
 					no_handles = True
 					# oh lord
-					audio = ''
-					audio_offset = 0
+					audio = _AudioPath('', 'animatic-hack')
+					audio_offset = _AudioOffset(0, 'animatic-hack')
 					cut_in = version['source_in']
 					cut_out = version['source_out']
 
@@ -170,11 +176,14 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				else:
 					source = version['path_proxy']
 
-				if audio_offset is None:
-					audio_offset = 0
-				audio_offset += OPTIONS['audio_offset']
-				if audio_offset!=0:
-					print('GODDAMN AUDIO_OFFSET %s' % audio_offset)
+				##if audio_offset is None:
+				##	audio_offset = 0
+				if OPTIONS['audio_offset']:
+					# Audio offset set in preferences - used at Q when playing on TV where audio goes out of sync
+					audio_offset += _AudioOffset(audio_offset + OPTIONS['audio_offset'],
+												 audio_offset._hello + '/offset')
+				##if audio_offset!=0:
+				##	print('GODDAMN AUDIO_OFFSET %s' % audio_offset)
 
 				if not no_handles and not (version['projectname']=='knerten5'
 				                           and version['step'] in ('shoot', 'track', 'layout')): # hack
@@ -192,7 +201,8 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				                     cut_in, cut_out,
 				                     e['play_in'], e['play_out'],
 				                     audio_offset,
-				                     single_cut = listlength==1)
+				                     single_cut = len(entities)==1)
+					audio_offset = _AudioOffset(audio_offset, 'audio offset with handles')
 
 				rotate = version.get('rotate', 0)
 				playback_shots.append({
@@ -220,8 +230,8 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			    'cut_in':  e['source_in'],
 			    'cut_out': e['source_out'],
 			    'source':  e['path_fullres'] if OPTIONS['format']=='fullres' else e['path_proxy'],
-			    'audio':   e['audio'],
-			    'audio_offset_frames': e['audio_offset'],
+			    'audio':   _AudioPath(e['audio'] or '', 'version-audio'),
+			    'audio_offset_frames': _AudioOffset(e['audio_offset'], 'version-audio'),
 			    'hello-2sd2': '23-dmk'
 			})
 
@@ -267,7 +277,8 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 		cut['fps'] = _set_fps(cut, OPTIONS)
 		if cut['audio']:
 			if ':' not in cut['audio']:
-				cut['audio'] = cut['_entity']['project']['path_root'] + '/' + cut['audio']
+				# same as above?
+				cut['audio'] = +_AudioPath(cut['_entity']['project']['path_root'] + '/' + cut['audio'], 'audio-4')
 	return OPTIONS, playback_shots
 
 def _add_placeholder(e):
@@ -294,7 +305,8 @@ def _add_placeholder(e):
         'cut_out': cut_in + 10,
         'rotate':  0,
         'source':  e['code'],
-        'audio':'', 'audio_offset_frames': 0,
+        'audio': _AudioPath('', 'placeholder'),
+		'audio_offset_frames': _AudioOffset(0, 'placeholder'),
         'hello-get_playlist_from_shotlist': '34e34'}
 
 

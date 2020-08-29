@@ -13,6 +13,7 @@ import qshot.loggers2
 from qshot.lib.qpath import Path
 from qshot.lib.dicts import sdict
 import qshot.lib.qrender_util as util
+from qshot.programs.rv import _AudioPath
 
 IN_OUT_REFACTOR = True
 if IN_OUT_REFACTOR:
@@ -89,14 +90,14 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 	playlist = []
 	for v in versions:
 		if v['audio']:
-			audio = v['audio']
+			audio = _AudioPath(v['audio'], 'aud-v')
 			audio_offset = v['audio_offset']
 		elif v.get('shot'):
-			audio = v['shot']['audio']
+			audio = _AudioPath(v['shot']['audio'], 'aud-s')
 			audio_offset = v['shot']['audio_offset'] or 0
 			audio_offset = audio_offset - (v['shot']['cut_in']-v['source_in'])
 		else:
-			audio, audio_offset = None,None
+			audio, audio_offset = _AudioPath('', 'gegege'), None
 
 		entry = {
 		    '_entity': v['shot'],

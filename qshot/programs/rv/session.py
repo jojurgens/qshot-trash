@@ -35,6 +35,7 @@ OVERLAY = True
 import qshot.config as CONFIG
 from qshot import Path
 from random import randint
+import qshot.programs.rv
 import qshot.programs.rv.overlay as overlay_hud
 
 HEADER = """GTOa (4)
@@ -206,11 +207,16 @@ def _do_cut(cut, options, i, rvio=False):
 		_debug_projectname = cut_entity.get('projectname')
 
 	for k in ('audio', 'cut_in', 'cut_out', 'cut_in_out'):
-		if k not in cut or cut[k] is None:
+		if k not in cut or cut[k] in ('', None, '-1',-1):
+			if k != 'cut_in_out':
+				qshot.RAISE_HELL(k+' is None')
 			cut[k] = ''
 
 	if cut.get('audio_offset_seconds') in ('', None, '-1',-1):
+		qshot.RAISE_HELL('audio_offset_seconds is None')
 		cut['audio_offset_seconds'] = 0
+	if not isinstance(cut['audio'], qshot.programs.rv._AudioPath):
+		qshot.RAISE_HELL('cut.audio should be _AudioPath')
 
 ##		if cut.get('audio') in ('',None, '-1',-1)\
 ##		   or options.get('play_audio') is False:
