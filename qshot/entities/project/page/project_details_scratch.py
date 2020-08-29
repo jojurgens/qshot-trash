@@ -561,17 +561,25 @@ def create(self, values):
 		return
 
 	values = dict((k,v) for k,v in values.items() if v not in (None,''))
-	import qshot.sql.model as m
-	self._table = m.Project # FIX THIS, IS SO STUPID
+	if 'code' not in values:
+		import qshot.lib.helpers as h
+		values['code'] = h.str_safe(values['name'], scandinavian=True).lower()
 
-	ENTITY = self._table(**values)
+	import qshot.sql.model as m
+	projectnames = m.Project.find(m.Project.code==values['code'])
+	if projectnames:
+		QtGui.QMessageBox.warning(self,
+	                    'Duplicate name', "A project with the code '%s' already exists. Please choose something else" % values['code'],
+	                    QtGui.QMessageBox.Ok)
+		return
+
+	ENTITY = m.Project(**values)
 
 	for key, value in values.items():
 		if getattr(ENTITY, key, None) != value:
 			LOG.critical('Possibly not saved: %s (%s)' % (key,value))
 
-	self._table.session.add(ENTITY)
-	self._table.session.commit()
+	ENTITY.add_to_session(True)
 
 	self.gui.f_id.setText(str(ENTITY.id))
 

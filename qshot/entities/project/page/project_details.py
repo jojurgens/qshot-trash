@@ -347,7 +347,7 @@ class ProjectDetails(QtGui.QWidget):
 			# hack
 			page = self.appx.page()
 			page.reloadGridFromPage()
-		self.set_dirty(False, 'save')
+			self.set_dirty(False, 'save')
 
 
 	def _after_save_new(self, entities):

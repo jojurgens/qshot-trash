@@ -49,7 +49,7 @@ class DetailsForm(details.ProjectDetails):
 			os.startfile(path)
 		else:
 			QtGui.QMessageBox.critical(self, u'Error',
-		                           (u'Could not find file/folder.\n%s'%s),
+		                           (u'Could not find file/folder.\n%s' % path),
 			                       QtGui.QMessageBox.Ok)
 
 

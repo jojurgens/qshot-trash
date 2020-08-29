@@ -792,7 +792,7 @@ class Ui_Form(object):
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
-		self.productLabel_2.setText(_translate("Form", "Product", None))
+		self.productLabel_2.setText(_translate("Form", "Client", None))
 		self.agencyLabel.setText(_translate("Form", "Agency", None))
 		self.nameLabel.setText(_translate("Form", "Name", None))
 		self.codeLabel.setText(_translate("Form", "Code", None))

@@ -22,7 +22,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 ##			('project_id',        'Project id',   'int',      True,   None), # qvisten project number; deprecated, or remame it
 
 			ProjectTypeColumn(gridConfig=gridConfig), # project_type
-			('client',            'Product',     'str',      True,   None),
+			('client',            'Client',     'str',      True,   None),
 			('agency',            '',            'str',      True,   None),
 			('name',              'Name',        'str',      True,   None),
 			('code',              'Code',        'str',      True,   {'hidden': True}),
