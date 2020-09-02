@@ -22,7 +22,8 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 
 	def __init__(self, *args, **kwargs):
 		projectname = kwargs['config_page']['projectname']
-		if kwargs['config_page'].get('has_shotform_2020') or projectname=='kardemommeby': # this was failing on Kardemomme Gallery page
+		#if kwargs['config_page'].get('has_shotform_2020') or projectname=='kardemommeby': # this was failing on Kardemomme Gallery page
+		if projectname=='kardemommeby': # this was failing on Kardemomme Gallery page
 			self.shotform_conf = shotform_config.getPageConfig(projectname)
 		else:
 			self.shotform_conf = shotform_config_old.getPageConfig(projectname)

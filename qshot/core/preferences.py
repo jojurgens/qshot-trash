@@ -279,7 +279,6 @@ class QtSettings(object):
 		from qshot.qt.QtCore import QSettings
 		self._app = app # Can't connect - app.registry doesn't exist yet
 		self._id_2018 = app.id_2018
-		self._id_2018 = ('foo', 'barf')
 
 		self._qsettings = QSettings(*self._id_2018)
 		self._saved_settings = None

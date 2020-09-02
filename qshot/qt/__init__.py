@@ -157,7 +157,7 @@ def set_windows_app_id(name):
 			pass
 
 def setPasteBuffer(command, force=False):
-	if force or _qshot.USERNAME in ('jo','jo,jurgens'):
+	if force or _qshot.USERNAME in ('jo','jo.jurgens'):
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(command)
 

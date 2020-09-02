@@ -49,7 +49,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                         'private': not SM,}),
 			('scenename',      'Scene',     'str',      True,   {'hidden': not _MAYA,
 		                                                         'wordwrap': WORDWRAP,
-		                                                         'private': SM,
 		                                                         'columnGroup': 'Main'}),
 		    ('code',            'Name',     'str',      True,  	{'wordwrap': False,
 		                                                        'cellDelegateClass': entity_columns.ShotNameDelegate,

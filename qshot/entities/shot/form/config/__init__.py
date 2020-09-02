@@ -1,12 +1,13 @@
 import time
-from  qshot import api
+from  qshot import api, RAISE_HELL
 
 
 def getPageConfig(projectname, refresh=False):
 	if 'kardemommeby' in projectname:
 		import qshot.entities.shot.form.config.shotform_cnf_kardemommeby as pageConfig
 	else:
-		raise OUIPOYYPYUY
+		RAISE_HELL('new getPageConfig')
+		import qshot.entities.shot.form.config.shotform_cnf_kardemommeby as pageConfig
 
 	if refresh:
 		reload(pageConfig) # ok
