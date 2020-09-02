@@ -1,21 +1,29 @@
+import datetime as dt
 import qshot
 from qshot import odict
 import qshot.lib.helpers as h
 import json
 
+# first value is size, then line spacing
 FONT_SIZES = {
+    'huge':   [0.0030, 0.06],
+    'large':  [0.0020, 0.05],
     'medium': [0.0017, 0.04],
     'small':  [0.0013, 0.034],
     'tiny':   [0.001,  0.025]
 }
-SIZE = 'tiny'
+SIZE = 'large'
 # width: 0 is middle of screen, knutsen 0.925 is outer edge
-POSITION = {
-    'default-right': {'medium': [0.72, -0.49],
+POSITIONS = {
+    'default-right': {'huge':   [0.72, -0.49],
+                      'large':  [0.72, -0.49],
+                      'medium': [0.72, -0.49],
                       'small':  [0.77, -0.49],
                       'tiny':   [0.81, -0.49]},
 
-    'default-left':  {'medium': [-0.91, -0.49],
+    'default-left':  {'huge':   [-0.91, -0.49],
+                      'large':  [-0.91, -0.49],
+                      'medium': [-0.91, -0.49],
                       'small':  [-0.91, -0.49],
                       'tiny':   [-0.91, -0.49]},
 
@@ -32,6 +40,24 @@ POSITION = {
                       'tiny':   [-0.88, -0.49]}
 }
 
+# Redoing this shit for Kardemomme, since its larger res and Scope
+
+# width: 0 is middle of screen, knutsen 0.925 is outer edge
+POSITIONS_CINEMASCOPE = {
+    'default-left':  {'huge':   [-1.17, -0.49],
+                      'large':  [-1.17, -0.49],
+                      'medium': [-1.17, -0.49],
+                      'small':  [-1.17, -0.49],
+                      'tiny':   [-1.17, -0.49]},
+
+    'default-right': {'huge':   [0.84, -0.49],
+                      'large':  [0.91, -0.49],
+                      'medium': [0.95, -0.49],
+                      'small':  [1.0, -0.49],
+                      'tiny':   [1.05, -0.49]},
+	}
+
+
 SIZE_BETA = True
 
 class Huds(object):
@@ -41,19 +67,18 @@ class Huds(object):
 		self.version = cut['_version'] or {}
 		self.projectname = self.entity['projectname']
 		self.step = self.version.get('step')
-		self.task = {}
+		self.positions = (POSITIONS_CINEMASCOPE if self.projectname in ('kardemommeby', 'knutsen2')
+						  	else POSITIONS)
 
-		if 'qshot.sql.model.Take' not in str(type(self.entity))\
-		   and 'tasks' in self.entity\
-		   and isinstance(self.entity['tasks'], list): # 2.3.8 maybe sometimes it's text?
-			self.task = [t for t in self.entity['tasks'] if t['step'] == self.step]
-			self.task = self.task[0] if self.task else {}
+		tasks = self.entity.get('_tasks', self.entity.get('tasks', []))
+		tasks = [t for t in tasks if t['step'] == self.step]
+		self.task = tasks[0] if tasks else {}
 
 		self.text = {
 		    'metadata': self.get_metadata(cut, options),
 		    'hud_bottom_left': self.get_bottom_left(),
 		    'hud_bottom_right': self.get_bottom_right(),
-		    'positions': self.get_positions() # not in use, i think
+		    #'positions': self.get_positions() # not in use, i think
 		}
 
 	def compile(self, name, values):
@@ -99,11 +124,11 @@ class Huds(object):
 		entity, version = cut.get('_entity'), cut.get('_version')
 		if entity:
 			self.metadata.update({
-			    'project_id':  entity['project_id'],
-			    'entity_type': entity['entity_type'],
 			    'entity_id':   entity['id'],
 			    'entity_code': entity['code'],
-			    'anim_comments': ''})
+				'anim_comments': ''})
+			for k in ('sm_focallength','sm_focuspull','sm_framing','sm_moco','entity_type','project_id'):
+				self.metadata[k] = entity.get(k, '')
 
 			if cut['_entity'].get('sm_anim'):
 				import qshot.lib.helpers as h
@@ -121,7 +146,7 @@ class Huds(object):
 			return ''
 
 		date = version['newest']
-		if '2015' in str(date): # hack
+		if str(dt.datetime.now().year) in str(date): # hack
 			date = date.strftime('%b %d')
 		else:
 			date = date.strftime('%b %d, %Y')
@@ -131,17 +156,18 @@ class Huds(object):
 
 	def get_bottom_left(self):
 		d = self.hud_bottom_left = odict()
-		d['pos'] = POSITION['default-left']
-		if self.step in ('layout','block','anim'):
-			d['pos'] = POSITION['maya-left'] # compensate for text in maya hud
-		if self.step == 'animatic':
-			d['pos'] = POSITION['animatic'] # solan3
-##		elif self.step in ('shoot',):#'denoise','cleanup'):
-##			d['pos'] = '-0.85,-0.49'
 
-		d['Name']    = self.cut['code']
+		d['pos'] = self.positions['default-left']
+		if self.step in ('animatic', 'layout','block','anim') and 'maya-left' in self.positions:
+			d['pos'] = self.positions['maya-left'] # compensate for text in maya hud
+
+		d['Name'] = self.cut['code']
 		if self.task.get('status'):
 			d['Step']  = '%s (%s)' % (self.step, self.task['status'])
+		else:
+			d['Step']  = self.step
+		if self.task.get('usernames'):
+			d['Artist']  = self.task.get('usernames')
 		else:
 			d['Step']  = self.step
 		#d['Version'] = self.version.get('code', self.entity['code'])
@@ -151,10 +177,11 @@ class Huds(object):
 		return text
 
 	def get_bottom_right(self):
-		#if self.projectname=='thishackwontworkyet':
-		#	return ''
 		d = self.hud_bottom_right = odict()
-		d['pos'] = POSITION['default-right']
+
+		d['pos'] = self.positions['default-right']
+		if self.step in ('layout','block','anim') and 'maya-right' in self.positions:
+			d['pos'] = self.positions['maya-right'] # compensate for text in maya hud
 
 		if self.entity['entity_type']=='Version':
 			e = self.entity
@@ -171,13 +198,11 @@ class Huds(object):
 		elif self.projectname in ('solan2','solan3','hakkebakke'):
 			return self.get_bottom_right_stopmotion()
 
-		tasks = self.entity.get('tasks', [])
+		tasks = self.entity.get('_tasks', self.entity.get('tasks', []))
 		if tasks == 'deferred_load':
 			tasks = []
 		tasks = dict((t['step'],t) for t in tasks)
 
-		if self.step in ('layout','block','anim'):
-			d['pos'] = POSITION['maya-right'] # compensate for text in maya hud
 
 		# todo: lame to show animator if we're looking at layout
 ##		anim_label = 'Anim'
@@ -192,7 +217,10 @@ class Huds(object):
 ##					anim_label = 'Layout'
 ##					anim_artist += ' (layout)'
 
-		STEPS = ['anim','light','rend','vfx','comp']
+		if self.projectname=='kardemommeby':
+			STEPS = []#['previz']
+		else:
+			STEPS = ['anim','light','rend','vfx','comp']
 		data = {}
 		for step in STEPS:
 			Step = step.capitalize()
@@ -206,11 +234,20 @@ class Huds(object):
 			else:
 				d[Step] = ''
 
+		if self.projectname=='kardemommeby':
+			e = self.entity
+			for label, column in (
+				('FocalLength', 'sm_focallength'),
+				('CameraMove', 'sm_moco'),
+				('Framing', 'sm_framing'),
+				('FocusPull', 'sm_focuspull')):
+				d[label] = e[column]
+
 		return self.compile('hud_bottom_right', d)
 
 	def get_bottom_right_stopmotion(self):
 		d = self.hud_bottom_right = odict()#'shutter',
-		d['pos'] = POSITION['default-right']
+		d['pos'] = self.positions['default-right']
 
 		if self.entity['entity_type'] == 'Take':
 			# 'camera', 'machine','status', ('Shot>shoot_week','week')
@@ -252,7 +289,7 @@ class Huds(object):
 		return {
 		    'bottom_left_x': -0.88,
 		    'bottom_left_y': -0.49,
-		    'bottom_right_x': 0.6,
+		    'bottom_right_x': 1.6,
 		    #'bottom_right_y':-0.49,
 		    'bottom_right_y':-0.49,
 		}

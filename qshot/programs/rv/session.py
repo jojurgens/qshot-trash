@@ -213,7 +213,7 @@ def _do_cut(cut, options, i, rvio=False):
 			cut[k] = ''
 
 	if cut.get('audio_offset_seconds') in ('', None, '-1',-1):
-		qshot.RAISE_HELL('audio_offset_seconds is None')
+		#qshot.RAISE_HELL('audio_offset_seconds is None')
 		cut['audio_offset_seconds'] = 0
 	if not isinstance(cut['audio'], qshot.programs.rv._AudioPath):
 		qshot.RAISE_HELL('cut.audio should be _AudioPath')
