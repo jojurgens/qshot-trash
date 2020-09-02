@@ -21,7 +21,7 @@ def purge(widget, action, versions):
 		bat.startfile()
 		print bat
 
-	if USERNAME in ('jo','joju'):
+	if USERNAME == 'jo.jurgens':
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(command)
 

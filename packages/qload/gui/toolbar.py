@@ -109,7 +109,7 @@ class QLoadToolBar(QtGui.QToolBar):
 
 		self.orientationChanged.connect(self._onOrientationChanged)
 
-		if qshot.USERNAME == 'jo':
+		if qshot.DEBUGMODE:
 			def labl():
 				l = QtGui.QLabel(' ')
 				l.setMaximumHeight(10)

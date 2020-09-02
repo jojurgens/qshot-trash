@@ -25,10 +25,7 @@ except ImportError:
     import pandas as pd
     import numpy as np
 
-if os.getenv('USER', os.getenv('USERNAME'))=='jo':
-    CSV = r"S:\Schedule\jo\job-application-2018-08-31.csv"
-else:
-    CSV = raw_input('\nEnter path to csv - or drag and drop it here - then press Enter\n')
+CSV = raw_input('\nEnter path to csv - or drag and drop it here - then press Enter\n')
 CSV = CSV.replace('"','')
 
 sys.path.insert(0, r'C:\qvisten_pipeline\qshot_testing\qshot-3')

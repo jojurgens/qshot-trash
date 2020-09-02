@@ -19,7 +19,7 @@ _LOGNAME = qshot.loggers2.getLogName(__file__)
 DEV = qshot.DEV
 LAYERS_CACHE = {}
 
-_EDIT = qshot.USERNAME.lower() in ('carl','arnfinn','jo','joju')
+_EDIT = qshot.USERNAME.lower() in ('carl','arnfinn.moseng','jo.jurgens') # dbconfig
 
 
 def get_layers(parent, option, index):

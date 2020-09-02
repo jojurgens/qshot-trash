@@ -113,7 +113,7 @@ def play_in_vlc(movie, fullscreen=False, loop=True, show_title=False):
 
 def _copy_command(command):
 	from qshot.qt import QtGui
-	if qshot.DEV or os.getenv('USERNAME', os.getenv('USER')) in ('jo','joju'):
+	if qshot.DEBUGMODE:
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(command.replace('START ', ''))
 		LOG.nag('Copied command to clipboard')

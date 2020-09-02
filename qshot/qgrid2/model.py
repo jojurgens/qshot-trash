@@ -25,8 +25,8 @@ class ModelFuckFail(Exception):
 	pass
 
 
-_DIE_ON_EXCEPTIONS = qshot.USERNAME=='jo'
-_DIE_ON_RAISE_HELL = qshot.USERNAME=='jo'
+_DIE_ON_EXCEPTIONS = qshot.USERNAME=='jo.jurgens'
+_DIE_ON_RAISE_HELL = qshot.USERNAME=='jo.jurgens'
 
 class TreeItem(object):
 	def __init__(self, rowObject, parent=None, root=False, displayData=None,

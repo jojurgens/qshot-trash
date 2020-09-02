@@ -62,8 +62,6 @@ class EntityMenu(_QtGui.QMenu): # used in 2.6
 				print 'EntityMenu error: Action has no entity attribute'
 				return
 			if ac.ENTITY is None:
-				#if _qshot.USERNAME in ('jo','joju'):
-				#	raise Exception('sdkjskdjskjdsj')
 				ac.ENTITY
 			else:
 				ac.setChecked(ac.ENTITY['id'] == entity['id'])

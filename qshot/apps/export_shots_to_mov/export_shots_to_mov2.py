@@ -46,7 +46,7 @@ loggers.addSocketHandler()
 ##ch.setFormatter(formatter)
 ##logging.getLogger().addHandler(ch)
 
-if qshot.USERNAME=='jo':
+if qshot.USERNAME=='jo.jurgens':
 	LOG.debug('Connect to Wing')
 	qshot.wing()
 
@@ -522,7 +522,7 @@ def main(project, steps, seqs=None, shots=None,
          output_dir = FLAGS['output_dir'],
          execute_local = FLAGS['execute_local'],
          execute_local_main_thread = False,
-         dry_run = False, 
+         dry_run = False,
          **swallow):
 	""" :
 

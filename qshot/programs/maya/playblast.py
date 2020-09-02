@@ -363,7 +363,7 @@ class PlayBlast(object):
 			import qshot.sql.helpers as sqh
 			sqh.replace_sessions(caller='PLAYBLAST REPLACE SESSIONS', print_=True) # Reconnect before updating Qshot while playblasting
 
-		if qshot.USERNAME == 'jo':
+		if qshot.DEBUGMODE:
 			import qshot.entities.version.scan_folders4 as scan_folders4
 			scan_folders4.scan_shot(projectname, shotName, self.step,
 		                            refresh_thumbnail=self.config['updateThumbnails'])

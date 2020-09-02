@@ -47,7 +47,7 @@ class _BaseMenu(object):
                            lambda: emit(HOOKS.create_thumbnail, entity_arg),
                            qicons.film.camera_negative,
                            enabled = self.single and HOOKS.create_thumbnail in enabled_actions)
-			if qshot.USERNAME in ('jo','joju'):
+			if qshot.DEBUGMODE:
 				self._addThumbnailMenu()
 			self.addSeparator()
 

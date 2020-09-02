@@ -14,4 +14,4 @@ show_eventlog = _qshot.DEV
 task_datefilters = False
 
 PLAYLISTS = _qshot.USERNAME == 'jso'
-CUTLISTS  = _qshot.USERNAME in ('jo','carl','svein.otto.vesteng')
+CUTLISTS  = _qshot.USERNAME in ('jo.jurgens','carl','svein.otto.vesteng')

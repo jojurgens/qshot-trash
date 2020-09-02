@@ -5,7 +5,7 @@ ICONS_ROOT = qshot.STORAGE + '/misc/filetypes'
 import qconfig.environment as _env
 
 
-PILLOW = False #os.getenv('USERNAME', 'jo')
+PILLOW = False
 IMAGEMAGICK =  _env.getenv('IMAGEMAGICK_LOCAL', _env.getenv('IMAGEMAGICK', True), True, 'warn')
 
 IMAGEMAGICK_FILETYPES = ['dng','exr']

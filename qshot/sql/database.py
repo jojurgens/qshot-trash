@@ -174,9 +174,9 @@ class DatabaseConfig(object):
 				# Make ansolutely sure that we're actually supposed to run with
 				# test_db. Having the entire studio using the test db for two
 				# days is a bad idea (only happened once, though)
-				if not (self._username in ('jo', 'carl', 'benjamin')
+				if not (self._username in ('jo.jurgens', 'benjamin.bruheim')
 						and '-dev' in __file__.lower()
-				         and self._hostname in ['stasjon70', 'stasjon85', 'stasjon60', 'stasjon109']):
+				         and self._hostname in ['stasjon70', 'stasjon60', 'stasjon109']):
 					TESTDB = False
 		return TESTDB
 

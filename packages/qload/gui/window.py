@@ -91,7 +91,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		          else '')
 		version = '%s (qshot %s)' % (qload.__version__, qshot.__version__)
 		title = ('QLoad %s%s' % (version, testdb))
-		if qshot.USERNAME=='jo':
+		if qshot.DEBUGMODE:
 			title += ' '+qshot.QT_VERSION
 		self.setWindowTitle(title)
 

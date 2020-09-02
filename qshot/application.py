@@ -204,7 +204,7 @@ class Gui(qshot.core.Gui):
 
 		bat = Path().tempfile(suffix='.bat').write(cmd)
 		print(bat)
-		if _qshot.USERNAME in ('jo','joju'):
+		if _qshot.DEBUGMODE:
 			clipboard = QtGui.QApplication.clipboard()
 			clipboard.setText(cmd)
 		bat.startfile()

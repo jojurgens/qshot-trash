@@ -65,7 +65,7 @@ class qPlayerMenu(object): # junior = 1
 		# ----------------------------------------------------------------------
 
 		p.radioMenuItemCollection()
-		if qshot.USERNAME in ('jo', 'joju'):
+		if qshot.DEBUGMODE:
 			def doDiddleDiddle(wat):
 				import qshot.programs.maya.shotPlaylistPanel as shotPlaylistPanel
 				reload(shotPlaylistPanel)

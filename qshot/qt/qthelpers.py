@@ -561,6 +561,6 @@ def assertParent(parent):
 	return parent
 
 def setPasteBuffer(command, force=False):
-	if force or qshot.USERNAME in ('jo','joju'):
+	if force or qshot.USERNAME in ('jo','jo.jurgens'):
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(command)

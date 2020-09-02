@@ -261,10 +261,9 @@ if 1:
 		if not assets_sorted:
 			return []
 
-		if qshot.config.beta.qload_show_shots and qshot.USERNAME in ('jo','joju'): # qload.SHOW_SHOTS
+		if qshot.config.beta.qload_show_shots and qshot.DEBUGMODE: # qload.SHOW_SHOTS
 			load_seqlist(projectname, widget, self)
 
-		##if qshot.USERNAME in ('jo','joju'):# and qload.SHOW_EXTRA_STUFF:
 		for k in ('Favorites', 'Recent', 'References'):
 			assetItem = QtGui.QTreeWidgetItem(widget)
 			assetItem.setIcon(0, {'Favorites': qicons.icons.heart.QIcon,
