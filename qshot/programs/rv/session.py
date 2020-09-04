@@ -206,17 +206,19 @@ def _do_cut(cut, options, i, rvio=False):
 		                 cut_entity.get('code'),cut_entity.get('id')]
 		_debug_projectname = cut_entity.get('projectname')
 
-	for k in ('audio', 'cut_in', 'cut_out', 'cut_in_out'):
+	for k in ('cut_in', 'cut_out', 'cut_in_out'):
 		if k not in cut or cut[k] in ('', None, '-1',-1):
 			if k != 'cut_in_out':
 				qshot.RAISE_HELL(k+' is None')
-			cut[k] = ''
+			cut[k] = 0
 
 	if cut.get('audio_offset_seconds') in ('', None, '-1',-1):
 		#qshot.RAISE_HELL('audio_offset_seconds is None')
 		cut['audio_offset_seconds'] = 0
-	if not isinstance(cut['audio'], qshot.programs.rv._AudioPath):
-		qshot.RAISE_HELL('cut.audio should be _AudioPath')
+##	if not isinstance(cut['audio_offset_frames'], qshot.programs.rv._AudioOffset):
+##		qshot.RAISE_HELL('cut.audio_offset_frames should be _AudioOffset')
+##	if not isinstance(cut['audio'], qshot.programs.rv._AudioPath):
+##		qshot.RAISE_HELL('cut.audio should be _AudioPath')
 
 ##		if cut.get('audio') in ('',None, '-1',-1)\
 ##		   or options.get('play_audio') is False:

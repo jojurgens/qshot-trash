@@ -814,28 +814,29 @@ class Rv(object):
 		print cmd
 		print '.'*80
 		self.command = cmd
+		os.system(cmd)
 
-		import subprocess
-		process = subprocess.Popen(cmd, shell=False,
-		                           stdout=subprocess.PIPE,
-		                           stderr=subprocess.STDOUT,
-		                           creationflags=0x08000000)
-		import time
-		tm = time.time()
-		i = 0
-		while time.time()-tm < 0.5:
-			stdout = process.stdout.readline().strip()
-			if 'cannot connect to any running RV, starting new one' in stdout:
-				return self
-
-		try:
-			cmd2 = "%(rvpush_exe)s -tag %(tag)s mu-eval \"play()\"" % locals()
-			subprocess.Popen(cmd2, shell=False,
-			                 stdout=subprocess.PIPE,
-			                 stderr=subprocess.STDOUT,
-			                 creationflags=0x08000000)
-		except:
-			print 'rvpush command failed'
+##		import subprocess
+##		process = subprocess.Popen(cmd, shell=False,
+##		                           stdout=subprocess.PIPE,
+##		                           stderr=subprocess.STDOUT,
+##		                           creationflags=0x08000000)
+##		import time
+##		tm = time.time()
+##		i = 0
+##		while time.time()-tm < 0.5:
+##			stdout = process.stdout.readline().strip()
+##			if 'cannot connect to any running RV, starting new one' in stdout:
+##				return self
+##
+##		try:
+##			cmd2 = "%(rvpush_exe)s -tag %(tag)s mu-eval \"play()\"" % locals()
+##			subprocess.Popen(cmd2, shell=False,
+##			                 stdout=subprocess.PIPE,
+##			                 stderr=subprocess.STDOUT,
+##			                 creationflags=0x08000000)
+##		except:
+##			print 'rvpush command failed'
 
 		return self
 
