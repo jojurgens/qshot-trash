@@ -742,8 +742,8 @@ class Rv(object):
 		if 'rv/bin' in sys.executable.replace('\\','/').lower():
 			# Play command executed inside Rv
 			qshot.scratch.rv_play(input_string)
-		#elif self.args['rvpush']:
-		#	return self._rvpush(input_string)
+		elif self.args['rvpush']:
+			return self._rvpush(input_string)
 		else:
 			self._boring_play(input_string)
 
@@ -770,12 +770,14 @@ class Rv(object):
 		if get_command:
 			return cmd
 		self.command = cmd
-		os.system('start '+cmd)
-		#import subprocess
-		#process = subprocess.Popen(cmd, shell=False,
-		#                           stdout = subprocess.PIPE,
-		#                           stderr = subprocess.STDOUT,
-		#                           creationflags = 0x08000000)
+
+		import subprocess
+		# Grabbing stdout caused a number of problems in Rv 7, that have never happened before.
+		# Just running straight Popen here instead and not worrying about the output
+		process = subprocess.Popen(cmd, shell=False,
+		                           #stdout = subprocess.STDOUT,
+		                           #stderr = subprocess.STDERR,
+		                           creationflags = 0x08000000)
 		return self
 
 	def use_session(self):
@@ -814,29 +816,14 @@ class Rv(object):
 		print cmd
 		print '.'*80
 		self.command = cmd
-		os.system(cmd)
 
-##		import subprocess
-##		process = subprocess.Popen(cmd, shell=False,
-##		                           stdout=subprocess.PIPE,
-##		                           stderr=subprocess.STDOUT,
-##		                           creationflags=0x08000000)
-##		import time
-##		tm = time.time()
-##		i = 0
-##		while time.time()-tm < 0.5:
-##			stdout = process.stdout.readline().strip()
-##			if 'cannot connect to any running RV, starting new one' in stdout:
-##				return self
-##
-##		try:
-##			cmd2 = "%(rvpush_exe)s -tag %(tag)s mu-eval \"play()\"" % locals()
-##			subprocess.Popen(cmd2, shell=False,
-##			                 stdout=subprocess.PIPE,
-##			                 stderr=subprocess.STDOUT,
-##			                 creationflags=0x08000000)
-##		except:
-##			print 'rvpush command failed'
+		import subprocess
+		# Grabbing stdout caused a number of problems in Rv 7, that have never happened before.
+		# Just running straight Popen here instead and not worrying about the output
+		process = subprocess.Popen(cmd, shell=False,
+		                           #stdout=subprocess.STDOUT,
+		                           #stderr=subprocess.PIPE,
+		                           creationflags=0x08000000)
 
 		return self
 
