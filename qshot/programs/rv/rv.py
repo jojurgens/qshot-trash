@@ -742,8 +742,8 @@ class Rv(object):
 		if 'rv/bin' in sys.executable.replace('\\','/').lower():
 			# Play command executed inside Rv
 			qshot.scratch.rv_play(input_string)
-		elif self.args['rvpush']:
-			return self._rvpush(input_string)
+		#elif self.args['rvpush']:
+		#	return self._rvpush(input_string)
 		else:
 			self._boring_play(input_string)
 
@@ -770,12 +770,12 @@ class Rv(object):
 		if get_command:
 			return cmd
 		self.command = cmd
-
-		import subprocess
-		process = subprocess.Popen(cmd, shell=False,
-		                           stdout = subprocess.PIPE,
-		                           stderr = subprocess.STDOUT,
-		                           creationflags = 0x08000000)
+		os.system('start '+cmd)
+		#import subprocess
+		#process = subprocess.Popen(cmd, shell=False,
+		#                           stdout = subprocess.PIPE,
+		#                           stderr = subprocess.STDOUT,
+		#                           creationflags = 0x08000000)
 		return self
 
 	def use_session(self):
