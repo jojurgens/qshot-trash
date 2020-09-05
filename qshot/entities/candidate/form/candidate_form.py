@@ -173,7 +173,7 @@ class FormWidget(QtGui.QFrame):
 		self._popupMessageWidget = None
 		self._loadingForm = False
 
-		self.gui = _UiClass()
+		self.gui = form_ui.Ui_Frame()
 		self.gui.setupUi(self)
 		self.gui.messageBox.hide()
 		for w in self.gui.__dict__.values():

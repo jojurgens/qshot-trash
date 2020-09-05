@@ -103,7 +103,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				version = e.get('version_latest', {})
 
 				# Get the audio path and the default offset from shot data.
-				audio = _AudioPath(e['audio'], 'shot-audio')
+				audio = _AudioPath(e['audio'] or '', 'shot-audio')
 				audio_offset = _AudioOffset(e['audio_offset'] or 0, 'shot-audio')
 				if audio and ':' not in audio and not audio.startswith('//'):
 					# Cheap fix for project-relative paths

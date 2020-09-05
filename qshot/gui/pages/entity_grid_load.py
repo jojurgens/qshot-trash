@@ -46,7 +46,7 @@ class GridLoader(object):
 		self._logTiming = _LogTiming(self.pageType)
 		isinstance(self.app18, qshot.application.QshotApp)
 
-	def s(self,
+	def load17(self,
 	           filters = None,
 	           clear = False,
 	           force = False,

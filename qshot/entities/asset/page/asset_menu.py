@@ -15,34 +15,3 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		# ...but we bypass that and call App directly - for now, anyway
 		# No... we ought to pass along page, which gets a bit tricky pretty fast with subtabs and all
 		self.signal_command.emit('open_dir_2018', {})
-
-def __checkPaths():
-	import qshot.sql._maintenance.maintenance_2_6_x as maint
-	ents = self.selectedEntities()
-	maint.check_assetpaths(ents[0]['projectname'],
-                           [x['id'] for x in ents])
-	self.signal_reloadData.emit()
-
-
-def __assetmenu_file_operations_TRASH(self):
-	if self.first.columnConfig.code == 'path_root':
-		def changePaths(parent):
-			if not getattr(parent,'_changePathsAction', None):
-				from qshot.gui.widgets.filepath_widgets import ChangePathsAction
-				parent.changePathsAction = ChangePathsAction(parent.APP, 'Asset', 'path_root',
-				                                             getEntitiesFunction=parent.selectedEntities)
-			parent.changePathsAction.showGui(self)
-
-		qth.makeAction(self,
-		               'Search/Replace Paths',
-		               lambda *x: changePaths(self),
-		               icon = qicons.filetypes.folder)
-
-	qth.makeAction(self, 'Check paths', checkPaths)
-
-	def __changePaths(parent):
-		if not getattr(parent,'_changePathsAction', None):
-			from qshot.gui.widgets.filepath_widgets import ChangePathsAction
-			parent.changePathsAction = ChangePathsAction(parent.APP, 'Asset', 'path_root',
-				                                         getEntitiesFunction=parent.selectedEntities)
-		parent.changePathsAction.showGui(self)

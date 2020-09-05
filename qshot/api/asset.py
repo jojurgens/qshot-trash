@@ -162,6 +162,8 @@ class AssetInfo(object):
 
 	def get_types(self, project_id, refresh=False):
 		"""DEPRECATED - use api.cache.AssetCache. Returns list of all asset types on given project"""
+		if self._types is None:
+			self._types = {}
 		if project_id not in self._types or refresh:
 			querystr = ("SELECT `type` FROM Asset"
 			            " WHERE `type`!='' AND `type` IS NOT NULL AND project_id=%i"

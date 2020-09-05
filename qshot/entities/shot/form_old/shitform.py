@@ -467,7 +467,6 @@ class Details(_shotform_base.Details):
 		self.gui.webView.setHtml('')
 
 		sourcedata = self.mainPageGrid.sourceData()
-		#self.formGrid.load(sourcedata)
 		self.formGrid.LOADER.fillGrid(sourcedata)
 		assert qshot._BREAKPOINT
 		self.formGrid.LOADER._setCurrentFilters(daddyGrid_currentFilters, caller='ShitForm.load_shot_grid')

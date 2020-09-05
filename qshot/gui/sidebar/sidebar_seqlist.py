@@ -299,16 +299,9 @@ class SeqListButtons(QtGui.QWidget):
 		steps = [x for x in steps
 		         if x['name'] not in ('Animatic','Editorial','Denoise','Textless')]
 
-
-		if self.config_page['project']['technique'] == 'Stop Motion':
-			steps = [st for st in steps if st.code in ('xsheet','shoot','cleanup','comp')] # dbconfig
-			qth.makeAction(menu, 'All',
-			               lambda *x: self.DADDY.changeLoadPref('step', 'shoot'),
-			               objectName=name+'show_all_action')
-		else:
-			qth.makeAction(menu, 'All',
-				           lambda *x: self.DADDY.changeLoadPref('step', 'all'),
-				           objectName=name+'show_all_action')
+		qth.makeAction(menu, 'All',
+		               lambda *x: self.DADDY.changeLoadPref('step', 'all'),
+		               objectName=name+'show_all_action')
 		menu.addSeparator()
 		for st in steps:
 			qth.makeAction(menu, st.capitalize(),

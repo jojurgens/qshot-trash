@@ -482,7 +482,6 @@ class EntityPage(object):
 		# figure out that filters haven't changed, in order to avoid reloading the
 		# exact same data. Set to None to make sure we do load stuff if calling
 		# it next time with the same filters as before.
-		assert qshot._BREAKPOINT
 		self.pageGrid.LOADER._setCurrentFilters(None, caller='EntityPage.clear')
 
 		self.pageGrid.clear()
@@ -511,6 +510,7 @@ class EntityPage(object):
 		if not self.ENTITY_LIST2:
 			if quiet:
 				return []
+			qshot.RAISE_HELL('quiet arg was used')
 			self.appCommand(c.signal_showAppMessage,
 			                {'level': 'warn',
 			                 'message': 'No %ss loaded' % self.page_type.lower()})

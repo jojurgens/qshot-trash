@@ -14,9 +14,9 @@ from error_logging import *
 from error_logging import _PRINT_ERRORS, _print_error
 import qshot.constants as c
 
-_DIE_ON_ALL        = qshot.USERNAME == 'jo.jurgens'
-_DIE_DONT_SWALLOW  = qshot.USERNAME == 'jo.jurgens'
-_DIE_ON_RAISE_HELL = qshot.USERNAME == 'jo.jurgens' and not os.getenv('RUNNING_UNITTEST')
+_DIE_ON_ALL        = qshot.USERNAME  in ('jo', 'jo.jurgens')
+_DIE_DONT_SWALLOW  = qshot.USERNAME  in ('jo', 'jo.jurgens')
+_DIE_ON_RAISE_HELL = qshot.USERNAME  in ('jo', 'jo.jurgens' and not os.getenv('RUNNING_UNITTEST'))
 
 class Environment(object):
 	_original_env = os.environ.data.copy()

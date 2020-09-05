@@ -4,6 +4,7 @@ from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets.stateful2 as stateful2
 from qshot.lib.debug import typecheck
+from qshot.gui.pages.entity_page import EntityPage
 import circlejerk
 
 import qshot.loggers2 as loggers
@@ -50,7 +51,6 @@ class PagePanel(stateful2.StatefulSplitter):
 	             trf_gridConfig=None,
 	             lazy = False,
 	             **swallow):
-		from qshot.gui.pages.entity_page import EntityPage
 		typecheck(parent, QtGui.QWidget, True)
 		typecheck(app, qshot.core.Application, True)
 		typecheck(trf_parentPage, EntityPage, True)
@@ -174,6 +174,7 @@ class PagePanel(stateful2.StatefulSplitter):
 			self.content = page_module.ZabbixTab(self, self.app18, **args)
 		else:
 			self.content = page_module.Page(**args)
+		isinstance(self.content, EntityPage)
 
 		self.content.HACKSHIT_EntityTabWidget_Page = self.HACKSHIT_EntityTabWidget_Page
 		self.content.HACKSHIT_EntityTabWidget = self.HACKSHIT_EntityTabWidget

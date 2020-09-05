@@ -28,7 +28,7 @@ import menus
 LOG = loggers.getLogger(__name__)
 SHOW_MENUBAR = False
 
-_extra_debug_buttons = qshot.USERNAME == 'jo.jurgens'
+_extra_debug_buttons = qshot.USERNAME in ('jo', 'jo.jurgens')
 _OPTIONS = {
     'button_duplicate':  _extra_debug_buttons,
     'button_logwindow':  _extra_debug_buttons,

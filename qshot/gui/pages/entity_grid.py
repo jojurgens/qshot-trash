@@ -163,7 +163,7 @@ class PageGrid(qgrid_controller.Controller):
 			self.view3().scrollTo(scrollToIndex, QtGui.QAbstractItemView.EnsureVisible)
 
 	def _debug_info(self):
-		errlog = {'ERRLOG:current_filters': self._current_filters,
+		errlog = {'ERRLOG:current_filters': self.LOADER._currentFilters,
 		          'ERRLOG:entitylist': [x.get('ID') for x in self.ENTITY_LIST2],
 		          'ERRLOG:selected': [x.treeItemx.get('id')['value']\
 		                              for x in self.view3().getSelected()\
@@ -306,7 +306,7 @@ class GridInject(object):
 		"""
 		self._log.nag('injectColumn2017 (%s on %i entities) - caller: %s' % (key, len(new_data), caller))
 		if not caller.startswith('GridLoader') and caller not in ('reader.load_takes','assetboxes.save', 'shotform_assetboxes.save'):
-			qshot._BREAKPOINT # breakpoint 2018-06-01
+			assert qshot._BREAKPOINT # breakpoint 2018-06-01
 		dataNewStyle = []
 		if key in ('tasks', 'assets'):
 			# api.EntityList stupidity hack
