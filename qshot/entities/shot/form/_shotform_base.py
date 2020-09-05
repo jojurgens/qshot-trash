@@ -55,16 +55,8 @@ class Details(QtGui.QWidget):
 
 		self.setting_initial_values = False
 		self.form.main()
-##		self._signalProxy_resized = \
-##	        qshot.qt.delayedSignalProxy.Signal Proxy(self._resized,
-##		                                         delay=0.2,
-##		                                         slot=self._delayed_resizeEvent)
-
-##		if qshot.__version__.startswith('2'):
-##			self.formGrid.LOADER = self.formGrid # compatibility hack
-##			self.mainPageGrid.LOADER = self.mainPageGrid # compatibility hack
 		self._load_shot_grid(self.mainPage.ENTITY_LIST2,
-		                     self.mainPageGrid.LOADER._current_filters)
+		                     self.mainPageGrid.LOADER._currentFilters)
 
 		if qshot.DEV:
 			usdButton = QtGui.QPushButton('USD')

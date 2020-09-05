@@ -1,6 +1,6 @@
 import time
 import pprint
-import warnings
+from copy import deepcopy
 
 import qshot
 from qshot import constants as c
@@ -42,11 +42,11 @@ class GridLoader(object):
 		self.parent = parent
 		self.pageType = pageType
 		self.DADDY = DADDY
-		self._current_filters = qshot._NO_VALUE
+		self._setCurrentFilters(qshot.NULL, caller='GridLoader.__init__')
 		self._logTiming = _LogTiming(self.pageType)
 		isinstance(self.app18, qshot.application.QshotApp)
 
-	def load17(self,
+	def s(self,
 	           filters = None,
 	           clear = False,
 	           force = False,
@@ -70,18 +70,16 @@ class GridLoader(object):
 		if filters in (None, qshot._NO_VALUE, qshot.NULL):
 			filters = {}
 			if self.DADDY.isSubTab() and self.DADDY.page_type=='Take':
-				# PageGrid reload BUG: `_current_filters` may not be set on page if it's a subtab.
+				# PageGrid reload BUG: `_currentFilters` may not be set on page if it's a subtab.
 				# It is also set on GridLoader. This caused Take subtab to load ALL takes ever created!
 				raise Exception('Take subtab filter hack')
 
-		if filters == self._current_filters and not force:
+		if filters == self._currentFilters and not force:
 			# If filters haven't changed, normally we don't want to initiate a load.
 			# When reloading with current filters, pass `force=True`
 			#  todo: make sure we're passing `force` when doing reload from gui
 			self._loadlog.debug('filters havent changed- abort load')
 			return
-		elif not injectRows2018:
-			self._current_filters = filters
 
 		# Deprecating ugly old stuff -------------------------------------------
 		_stupid_load_debug(kwargs, filters)
@@ -94,6 +92,7 @@ class GridLoader(object):
 			                 maintain_selection = maintain_selection,
 			                 clear_subtabs = clear_subtabs,
 			                 select_rows = select_rows)
+			self._setCurrentFilters(filters)
 
 		CONFIG.debug['load_time_total'] = time.time()
 		if self.pageType in ('Asset', 'Shot', 'Sequence'): # , 'Sequence'
@@ -106,7 +105,7 @@ class GridLoader(object):
 				# No filters, so clear grid and subtabs. Sequence page doesnt
 				# currently have filters, so only if page is Asset/Shot.
 				# Fixme: Clearing the page FROM HERE is completely incompetent and should NEVER happen
-				self.DADDY.page.clear()
+				self.DADDY.page._clearPage()
 				return
 			if injectRows2018:
 				raise NotImplementedError('injectRows2018 on  progressively loaded suckers')
@@ -138,8 +137,13 @@ class GridLoader(object):
 				              emit_selection_changed=emit_selection_changed)
 
 			_print_timing_3145(self, entity_list2)
-			return entity_list2
 
+	def _setCurrentFilters(self, filters, caller=''):
+		if isinstance(filters, (list, dict)):
+			# Sometimes the filters object is cleared during load,
+			# so store a copy of it rather than the original object
+			filters = deepcopy(filters)
+		self._currentFilters = filters
 
 	def _loadProgressively(self, entity_type, filters,
 	                       injectDataIntoRows = None,
@@ -158,7 +162,7 @@ class GridLoader(object):
 
 		if not entity_list:
 			self._loadprog.debug('Nothing found; clear grid and abort')
-			self.DADDY.page.clear()
+			self.DADDY.page._clearPage()
 			return
 		#-----------------------------------------------------------------------
 
@@ -603,7 +607,7 @@ class GridLoader(object):
 	             limit = CONFIG.TASK_TOTAL):
 		"""
 		:param bool clear:         Clear grid before reloading. Default ``False``.
-		:param list filters:       Usually none, then we use ``self._current_filters``.
+		:param list filters:       Usually none, then we use ``self._currentFilters``.
 		:param list force_load:    Decrepating. List of ids for shit that MUST be loaded. Useful if change excludes filters haha
 		:param list include_ids:   List of ids for entities that *must* be loaded,
 								   regardless of what other entities are returned by the query.
@@ -617,10 +621,10 @@ class GridLoader(object):
 		if busyCursor:
 			grid.view3().setCursor(Qt.BusyCursor)
 		caller = ('reload', 'reload called by '+caller)[caller!='']
-		filters = filters or self._current_filters
+		filters = filters or self._currentFilters
 		if filters==qshot._NO_VALUE:
 			filters
-		# _current_filters isnt set on Note page
+		# _currentFilters isnt set on Note page
 
 		if not filters or filters==qshot._NO_VALUE and getattr(self, 'entityList', None):
 			# just reload ids. Maybe this should be a specific argument and raise hell if filters is none
@@ -670,13 +674,14 @@ class GridLoader(object):
 		grid._selectedRowIds = [x['id'] for x in grid.selectedData()]
 		if sorted(grid._selected_rows) != sorted(grid._selectedRowIds):
 			qshot.RAISE_HELL('preserve row selection mismatch')
+
 		if clear:
 			# Clear grids. If loading incrementally in the future, this may not
 			# be desired
-			self.DADDY.page.clear()
-			grid.view3().setCursor(Qt.ArrowCursor)
+			self.DADDY.page._clearPage(clearSubtabs=clear_subtabs)
 
 		if clear_subtabs and hasattr(self.DADDY, 'clear_subtabs'):
+			qshot.RAISE_HELL('self.DADDY.clearSubtabs')
 			self.DADDY.clearSubtabs()
 
 

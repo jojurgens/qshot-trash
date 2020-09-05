@@ -66,7 +66,7 @@ class Details(QtGui.QWidget):
 ##			self.formGrid.LOADER = self.formGrid # compatibility hack
 ##			self.mainPageGrid.LOADER = self.mainPageGrid # compatibility hack
 		self._load_shot_grid(self.mainPage.ENTITY_LIST2,
-		                     self.mainPageGrid.LOADER._current_filters)
+		                     self.mainPageGrid.LOADER._currentFilters)
 
 		if qshot.DEV:
 			usdButton = QtGui.QPushButton('USD')

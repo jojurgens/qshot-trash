@@ -2,7 +2,7 @@
 Temp moved functionality here, to facilitate live code reload
 """
 # Removed a LOT of ugly old code from here - last seen in 9f467554407f0e1c774631a66b58b07a9b273bcb
-
+import qshot
 if 1:
 	def _loadGalleryPage(self,
 	                     entities=None,
@@ -113,6 +113,5 @@ if 1:
 		else:
 			# fixMe: @3038309230 Page._loadGalleryPage has already cleared page
 			#        so need to force load even if filters haven't changed
-			self.pageGrid.LOADER._current_filters = None
-			self.pageGrid.LOADER.load17(conditions)
+			self.pageGrid.LOADER.load17(conditions, force=True)
 		self.toolBar.entitiesLoaded(entities)

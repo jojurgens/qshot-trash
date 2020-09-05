@@ -274,7 +274,8 @@ class Details(_shotform_base.Details):
 
 		sourcedata = self.mainPageGrid.sourceData()
 		self.formGrid.LOADER.fillGrid(sourcedata)
-		self.formGrid.LOADER._current_filters = daddyGrid_currentFilters
+		assert qshot._BREAKPOINT
+		self.formGrid.LOADER._setCurrentFilters(daddyGrid_currentFilters, caller='ShotForm.load_shot_grid')
 		self.select_rows_like_daddy()
 
 	def select_rows_like_daddy(self):

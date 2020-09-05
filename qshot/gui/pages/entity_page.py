@@ -173,7 +173,7 @@ class LoadManager(object):
 		page = self.page
 		if page.GUI.mainTabs.get('entityForm'):
 			page.GUI.mainTabs['entityForm']._load_shot_grid(page.ENTITY_LIST2,
-						                                    page.pageGrid.LOADER._current_filters)
+						                                    page.pageGrid.LOADER._currentFilters)
 
 _DEFAULT_CLASSES = {
     'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
@@ -417,7 +417,7 @@ class EntityPage(object):
 				# probably not built yet
 				return
 			self.GUI.tab_details._load_shot_grid(self.ENTITY_LIST2,
-			                                     self.pageGrid.LOADER._current_filters)
+			                                     self.pageGrid.LOADER._currentFilters)
 		if self.toolBar:
 			self.toolBar.gridLoaded(sourceData)
 
@@ -478,11 +478,12 @@ class EntityPage(object):
 		if not self._internal['built']:
 			return
 
-		# Normally, GridLoader._current_filters is used by GridLoader.load() to
+		# Normally, GridLoader._currentFilters is used by GridLoader.load() to
 		# figure out that filters haven't changed, in order to avoid reloading the
 		# exact same data. Set to None to make sure we do load stuff if calling
 		# it next time with the same filters as before.
-		self.pageGrid.LOADER._current_filters = None
+		assert qshot._BREAKPOINT
+		self.pageGrid.LOADER._setCurrentFilters(None, caller='EntityPage.clear')
 
 		self.pageGrid.clear()
 		##self.pageGrid.view3().setCursor(Qt.ArrowCursor)
@@ -1194,7 +1195,7 @@ class EntityPage(object):
 				  '# is_subtab':   self.GUI.isSubTab(),
 				  '# is_subtab':   self.GUI.isFormTab()}
 		if detailed:
-			errlog.update({'# current_filters': self.pageGrid._current_filters,
+			errlog.update({'# current_filters': self.pageGrid.LOADER._currentFilters,
 						   '# entitylist': [x.get('ID') for x in self.pageGrid.ENTITY_LIST2],
 						   '# selected': [x['id'] for x in self.selectedEntities()]})
 		return errlog

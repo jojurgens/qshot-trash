@@ -258,9 +258,8 @@ class PagePanel(stateful2.StatefulSplitter):
 
 	def clear(self):
 		self._log.debug('clear %s'%self.objectName())
-		if self._built and hasattr(self.content, 'pageGrid'):
-			self.content.pageGrid.clear()
-			self.content.pageGrid.LOADER._current_filters = None
+		if self._built and hasattr(self.content, '_clearPage'):
+			self.content._clearPage()
 
 	def mainShitWidget(self):
 		qshot.RAISE_HELL('mainShitWidget')
