@@ -18,7 +18,7 @@ class _BaseMenu(object):
 		try:
 			entity_arg = {'entities': self.selectedEntities_RETURN_LIST_FOR_CHRISTS_SAKE()}
 		except:
-			entity_arg = {'entities': self.selectedEntities()}
+			entity_arg = {'entities': self._menuSelectedEntities()}
 
 		config = actions._ACTIONS[name].copy()
 		config.pop('shortcut', '')
@@ -34,7 +34,7 @@ class _BaseMenu(object):
 		try:
 			entity_arg = {'entities': self.selectedEntities_RETURN_LIST_FOR_CHRISTS_SAKE()}
 		except:
-			entity_arg = {'entities': self.selectedEntities()}
+			entity_arg = {'entities': self._menuSelectedEntities()}
 
 		enabled_actions = actions.enabled_actions(data, self._context())
 		emit = self.signal_command.emit

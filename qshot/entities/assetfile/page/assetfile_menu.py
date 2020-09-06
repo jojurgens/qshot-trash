@@ -27,7 +27,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		filetype = Path(self.first.sourcedata['path']).filetype
 
 		qth.makeAction(self, 'Show in New Window',
-		               lambda: self.showInNewWindow.emit(self.selectedEntities()),
+		               lambda: self.showInNewWindow.emit(self._menuSelectedEntities()),
 		               icon = ima.icon2('fa.window-restore'))
 
 		self.makeAction("Floaters (beta)", self.showFloaters,
@@ -39,7 +39,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.__debug('')
 		self.addSeparator()
 		filetype = Path(self.first.sourcedata['path']).filetype
-		entities = self.selectedEntities()
+		entities = self._menuSelectedEntities()
 
 		self.status_menu = QtGui.QMenu(self)
 		self.status_menu.setTitle('Set Image Status')
@@ -152,10 +152,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def __fixPaths(self):
 		from qshot.gui.widgets.filepath_widgets import fixPaths_guiCommand
-		fixPaths_guiCommand(self, 'Assetfile', self.selectedEntities())
+		fixPaths_guiCommand(self, 'Assetfile', self._menuSelectedEntities())
 
 	def add_remove_project_gallery(self, state):
-		entities = self.selectedEntities()
+		entities = self._menuSelectedEntities()
 		actions.set_value(entities, 'show_in_project_gallery', state)
 
 		if self.APP_HACK.page().page_type=='Overview':
@@ -173,7 +173,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		                                'projectname': entities[0]['projectname']})
 
 	##def __project_gallery_add_remove(widget, entities, operation, uuid): # 3.0
-	##	entities = entities or widget.selectedEntities()
+	##	entities = entities or widget._menuSelectedEntities()
 	##	updates = [{'id': x['id'],
 	##                'show_in_project_gallery': operation=='add'} for x in entities]
 	##
@@ -188,21 +188,21 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def openSourceFile(self):
 		reload(actions)
 		actions.open_sourcefile(widget=self,
-		                                  entities=self.selectedEntities())
+		                                  entities=self._menuSelectedEntities())
 
 	def openParentFolder(self):
 		reload(actions)
 		actions.open_sourcefile(widget=self,
-		                                  entities=self.selectedEntities(),
+		                                  entities=self._menuSelectedEntities(),
 		                                  parentdir=True)
 	def openCacheDir(self):
 		reload(actions)
 		actions.open_cachedir(widget=self,
-		                      entities=self.selectedEntities())
+		                      entities=self._menuSelectedEntities())
 
 	def setValue(self, columnName, value):
 		reload(actions)
-		entities = actions.set_value(self.selectedEntities(), columnName, value)
+		entities = actions.set_value(self._menuSelectedEntities(), columnName, value)
 		if entities:
 			self.signal_command.emit(c.MEDIAVIEWER_INJECT_VALUE,
 			                         {'entities': entities,
@@ -210,19 +210,19 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def retire(self):
 		reload(actions)
-		result = actions.retire(self.selectedEntities(), self)
+		result = actions.retire(self._menuSelectedEntities(), self)
 		if result:
 			self.signal_reloadData.emit()
 
 	def showFloaters(self):
-		entities = self.selectedEntities()
+		entities = self._menuSelectedEntities()
 		import qshot.entities.assetfile.page.gallery_viewer as gallery_viewer
 		gallery_viewer.showFloaters(self.APP_HACK.window, entities)
 		self.signal_reloadData.emit()
 
 	def editInPhotoshop(self):
 		import qshot.entities.assetfile.page.assetfile_actions as ac
-		ac.edit_in_photoshop(self.selectedEntities()[0], self)
+		ac.edit_in_photoshop(self._menuSelectedEntities()[0], self)
 
 
 

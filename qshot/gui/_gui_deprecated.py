@@ -22,7 +22,7 @@ def setupLinkMenuButtons(self, lay):
 class Page:
 	def copyLink(self, slectedOnly=False):
 		if slectedOnly:
-			ids = [x['id'] for x in self.get_selected_entities()]
+			ids = [x['id'] for x in self._pageSelectedEntities()]
 		else:
 			ids = [x['id'] for x in self.ENTITY_LIST2]
 		try:
@@ -242,7 +242,7 @@ class __CopyPasteLink:
 		if page.pageGrid.view3().isEditing:
 			return
 		if not entities:
-			entities = page.selectedEntities()
+			entities = page._pageSelectedEntities()
 
 		if setClipboard and not entities:
 			self.show_warning('Nothing Selected', 'Copy Error')
@@ -255,7 +255,7 @@ class __CopyPasteLink:
 ##			' .-.-.-. copyLink start', round(time.time()-kwargs['time_called'])
 ##		tm = time.time()
 ##		if not entities:
-##			entities = widget.page().get_selected_entities()
+##			entities = widget.page()._pageSelectedEntities()
 		if not entities:
 			return ''
 		entity_type = set([x['entity_type'] for x in entities])

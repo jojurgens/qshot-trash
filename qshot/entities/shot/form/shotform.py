@@ -235,7 +235,7 @@ class Details(_shotform_base.Details):
 	clear = _clearShotPanel
 
 	def clearGrid(self):
-		self.entity_page.clear()
+		self.entity_page._clearPage()
 
 	def reloadPanels(self, reloadGrid=False, caller=''):
 		caller += 'Details.reloadPanels >'
@@ -278,7 +278,7 @@ class Details(_shotform_base.Details):
 		self.select_rows_like_daddy()
 
 	def select_rows_like_daddy(self):
-		selected_in_daddy_grid = self.mainPage.selectedEntities(quiet=True)
+		selected_in_daddy_grid = self.mainPage._pageSelectedEntities()
 		if selected_in_daddy_grid:
 			self.formGrid._slectRowsById([x['id'] for x in selected_in_daddy_grid], emitSelectionChanged=False)
 			self._loadShotPanel(selected_in_daddy_grid[0])

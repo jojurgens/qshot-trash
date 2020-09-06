@@ -578,7 +578,7 @@ class ProgressBarDelegate(BaseDelegate):
 		editor.setValue(value)
 
 		# temp hack while editor is lineEdit
-		value = index.model().data(index, QtCore.Qt.EditRole)
+		value = index.model()._modelData(index, QtCore.Qt.EditRole)
 		if value == '':
 			value = 0
 		editor.set_value(int(value))

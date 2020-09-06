@@ -24,7 +24,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	_qubePlugins = {}
 
 	def add_items_first(self):
-		s = 's' if len(self.selectedEntities()) > 1 else ''
+		s = 's' if len(self._menuSelectedEntities()) > 1 else ''
 		self._actions = {}
 		self.overrideMenu = QtGui.QMenu(self)
 		self.overrideMenu.setTitle('Override Status')
@@ -100,7 +100,7 @@ class RenderTypeContextMenu(qshot.gui.menus.ViewContextMenu):
 	def save_MULTI_SHITBANG(self, value):
 		args = {
 		    'column': self.first.kolumnConfig.code,
-		    'entities': qshot._entity_hash(self.selectedEntities()),
+		    'entities': qshot._entity_hash(self._menuSelectedEntities()),
 		    'hello': 98987,
 		    'value': value
 		}

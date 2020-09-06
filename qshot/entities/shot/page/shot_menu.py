@@ -72,7 +72,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			self.addSeparator()
 			editMenu = self.addActions_editShot()
 			editMenu.addSeparator()
-			if self.selectedEntities()[0]['projectname'] == 'solan3': # dbconfig
+			if self._menuSelectedEntities()[0]['projectname'] == 'solan3': # dbconfig
 				makeAction(editMenu, "Move to Purgatory",
 					       self.purge,
 					       qicons2.actions.kill,
@@ -334,9 +334,9 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 	def selectedEntities(self):
 		parent = self.parent()
 		if hasattr(parent, 'page'):
-			return parent.page.selectedEntities()
+			return parent.page._pageSelectedEntities()
 		else:
-			return self.parent().selectedEntities()
+			return self.parent()._menuSelectedEntities()
 
 
 

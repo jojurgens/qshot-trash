@@ -82,7 +82,7 @@ def show_edit_gui(page, noisy=True):
 	import qshot.api.shot as api_shot
 
 	# get selected take to edit - or just the take if it's only one
-	slected = page.get_selected_entities(quiet=True)
+	slected = page._pageSelectedEntities()
 	if slected:
 		take = slected[0]
 	else:
@@ -127,7 +127,7 @@ def show_qtake__called_from_takepage(page, noisy=True):
 	from qshot.qt import QtGui
 
 	# get selected take to edit - or just the take if it's only one
-	slected = page.get_selected_entities(quiet=True)
+	slected = page._pageSelectedEntities()
 	shot, take = None, None
 	if slected:
 		take = slected[0]
@@ -143,7 +143,7 @@ def show_qtake__called_from_takepage(page, noisy=True):
 
 		if not got_it and hasattr(page, 'HACKSHIT_EntityTabWidget_Page'):
 			# if this is subtab of shot page, load Create mode for selected shot
-			shots = page.HACKSHIT_EntityTabWidget_Page.get_selected_entities()
+			shots = page.HACKSHIT_EntityTabWidget_page._pageSelectedEntities()
 			if not shots:
 				QtGui.QMessageBox.critical(page.widget, 'Error',
 				                           'No shot selected', QtGui.QMessageBox.Ok)

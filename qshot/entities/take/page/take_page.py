@@ -57,7 +57,7 @@ class Page(shot_page.Page):# EntityPage
 		if hasattr(self, 'current_shots'):
 			shots = self.current_shots
 		else:
-			shots = self.HACKSHIT_EntityTabWidget_Page.get_selected_entities()
+			shots = self.HACKSHIT_EntityTabWidget_page._pageSelectedEntities()
 		if not shots:
 			import qshot.qt.widgets.dialogs as dialogs
 			return dialogs.showMessageBox(self.widget, 'warn', 'No shot selected')
@@ -67,7 +67,7 @@ class Page(shot_page.Page):# EntityPage
 
 
 	def cmd_create(self): # deprecate
-		shots = self.HACKSHIT_EntityTabWidget_Page.get_selected_entities()
+		shots = self.HACKSHIT_EntityTabWidget_page._pageSelectedEntities()
 		if not shots:
 			import qshot.qt.widgets.dialogs as dialogs
 			dialogs.showMessageBox(self.widget, 'warn', 'No shot selected')
@@ -79,7 +79,7 @@ class Page(shot_page.Page):# EntityPage
 		if CONFIG.reload_dragon:
 			reload(take_actions) # ok
 		if shot == {}:
-			shots = self.get_selected_entities(quiet=True)
+			shots = self._pageSelectedEntities()
 			shot = shots[0] if shots else None
 		gui = take_actions.show_create_gui__receive_shot_arg(self.widget, self, shot)
 

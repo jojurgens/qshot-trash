@@ -741,7 +741,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 		elif what in (c.EXPORT_GALLERY_HTML, c.EXPORT_ENTITYLIST_HTML,
 		              c.EXPORT_FREDSFUNKYFLYER):
-			entities = (page.selectedEntities()
+			entities = (page._pageSelectedEntities()
 			            if what==c.EXPORT_FREDSFUNKYFLYER else page.ENTITY_LIST2)
 			qshot.commands.export_webpage(what, entities, **args)
 

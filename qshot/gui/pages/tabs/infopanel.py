@@ -180,7 +180,7 @@ class WebViewPanel(QtGui.QTabWidget): # removed in 2.7 branch
 		else:
 			app = qshot.core.get_app_from_parent(self)
 			page = app.page() # fuckit 2.7.2
-			entities = page.selectedEntities()
+			entities = page._pageSelectedEntities()
 
 		tm = time.time()
 		self.activityView.loadInfoPanel(entities, page)
@@ -234,7 +234,7 @@ class ActivityView(QtWebKit.QWebView):
 		import qshot.gui.info as info
 		html = []
 		hack = info.StatusBarInfo(page.page_type, page.ENTITY_LIST2,
-	                              page.selectedEntities())
+	                              page._pageSelectedEntities())
 		text = hack.selectionInfoText(detailed=True)
 		html.append('<b>' + text[0] + '</font></b>')
 

@@ -58,7 +58,7 @@ class Page(entity_page.EntityPage):
 
 	def reloadGridFromPage(self, *args, **kwargs):
 		if self.GUI.isSubTab():
-			entities = self._parentPage.selectedEntities()
+			entities = self._parentPage._pageSelectedEntities()
 			if qshot.DEV and hasattr(self, '_currentEntitiesHack'):
 				if sorted([x['code'] for x in self._currentEntitiesHack]) != sorted([x['code'] for x in entities]):
 					qshot.RAISE_HELL('asldjfsdjkfjsdkjfksjdajfksjdf')
@@ -81,7 +81,7 @@ class Page(entity_page.EntityPage):
 
 	def _command_delegator(self, what, args):
 		import qshot.programs.qube.commands as qcmd
-		entities = self.selectedEntities()
+		entities = self._pageSelectedEntities()
 		ids = [x['id'] for x in entities]
 
 		if what==c.qube_open_sourcedir:
@@ -139,7 +139,7 @@ class Page(entity_page.EntityPage):
 		self.GUI.page_layout.grid_mainLayout.addWidget(self.infoStrip)
 
 	def _updateInfoStrip(self):
-		text = info.StatusBarInfo('Render', self.ENTITY_LIST2, self.selectedEntities())
+		text = info.StatusBarInfo('Render', self.ENTITY_LIST2, self._pageSelectedEntities())
 		text = text.text()
 		self.infoStrip.setText(text)
 

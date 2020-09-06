@@ -333,7 +333,7 @@ class PageManager(QtGui.QWidget):
 			self.stackedLayout.setCurrentWidget(page.PAGESET_HACK)
 
 		if clear:
-			page.clear()
+			page._clearPage()
 		self.stackedLayout.currentWidget().show()
 
 		after_switch_args = after_switch_args or {}

@@ -118,7 +118,7 @@ class GridDelegate(QItemDelegate):
 
 	def drawGrid(self, painter, style, index):
 		""" draw gridlines for this item """
-		data = index.model().data(index, Qt.UserRole)
+		data = index.model()._modelData(index, Qt.UserRole)
 		painter.setBrush(Qt.NoBrush)
 		painter.setPen(self.pen())
 		# draw the lines

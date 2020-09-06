@@ -64,7 +64,7 @@ def _after_grid_selection_changed(self, view, rows):
 	LOG('')
 	if not rows:
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):
-			self.PARENT_DETAILS_PAGE.clear() # breakpoint 2015-09-12
+			self.PARENT_DETAILS_PAGE._clearPage() # breakpoint 2015-09-12
 		elif hasattr(self, 'tab_details') and hasattr(self.tab_details, 'child_widget'):
 			qshot.RAISE_HELL('self.solan_hacktab')
 			self.solan_hacktab.page.GRID
@@ -132,7 +132,7 @@ def load_shitbang(self, data):
 		return
 
 	if not daddy_filters.get('sequences'):
-		self.page.clear()
+		self.page._clearPage()
 		return
 
 	from qshot.sql.model import Sequence
@@ -142,7 +142,7 @@ def load_shitbang(self, data):
 	if seqss:
 		self.page.load({'sequences': [q.extract() for q in seqss]})
 	else:
-		self.page.clear()
+		self.page._clearPage()
 
 
 def save_assets(self, widget, asset_type, value):

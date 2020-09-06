@@ -194,7 +194,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.__debug('')
 
 		makeAction(self, 'Open Shot Folder',
-				   lambda: take_actions.open_shot_folder(self, self.selectedEntities()),
+				   lambda: take_actions.open_shot_folder(self, self._menuSelectedEntities()),
 				   icon = qicons.filetype_folder_open,
 				   tooltip = 'Open the main shot folder on the server, if it exists.')
 
@@ -279,7 +279,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			raise type(err), err, sys.exc_info()[2]
 
 	def check_conform(self):
-		take_actions.check_conform(self.parent(), self.selectedEntities())
+		take_actions.check_conform(self.parent(), self._menuSelectedEntities())
 
 	def after_save_callback_hack(self, grid, data, **kwargs):
 		self
@@ -288,6 +288,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.emit_save('main', True, after_save_NEW_callback=self.after_save_callback_hack)
 
 	def move_to_server(self, *x):
-		shotnames = set([x['shotname'] for x in self.selectedEntities()])
-		projectname = self.selectedEntities()[0]['projectname']
+		shotnames = set([x['shotname'] for x in self._menuSelectedEntities()])
+		projectname = self._menuSelectedEntities()[0]['projectname']
 		take_actions.move_to_server_guicommand(self, projectname, shotnames)

@@ -95,7 +95,7 @@ class Page(entity_page.EntityPage):
 		if (self.config_page['is_subtab']
 		    and not entities
 		    and caller=='toolbar.signal_assetfile_filters_changed'):
-			entities = self.HACKSHIT_EntityTabWidget_Page.selectedEntities()
+			entities = self.HACKSHIT_EntityTabWidget_Page._pageSelectedEntities()
 		self._parentEntities = entities
 		if clear:
 			# fixMe: @3038309230 - why are we doing this here? Causes troube if filters haven't changed?
@@ -132,7 +132,7 @@ class Page(entity_page.EntityPage):
 		self._log.debug('')
 		if hasattr(self, 'HACKSHIT_EntityTabWidget_Page')\
 		   and self.HACKSHIT_EntityTabWidget_Page.page_type == 'Task':
-			return self.HACKSHIT_EntityTabWidget_Page.selectedEntities()
+			return self.HACKSHIT_EntityTabWidget_Page._pageSelectedEntities()
 		else:
 			return self._parentEntities
 
@@ -167,7 +167,7 @@ class Page(entity_page.EntityPage):
 				return
 
 		self._log.debug('%i/%i' % (index.row(),index.column()))
-		currSelection = self.get_selected_entities()
+		currSelection = self._pageSelectedEntities()
 		sel = currSelection[0]
 
 		import qshot.scratch
@@ -210,7 +210,7 @@ class Page(entity_page.EntityPage):
 
 		if what=='copyUrl':
 			import qshot.scratch
-			qshot.scratch.copyGalleryRvLinkShitHack(self.selectedEntities()[0], self.widget)
+			qshot.scratch.copyGalleryRvLinkShitHack(self._pageSelectedEntities()[0], self.widget)
 
 		elif what==c.GALLERY_SET_TASK_STATUS:
 			self.setTaskStatus(**args)

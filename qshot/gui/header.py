@@ -642,7 +642,7 @@ class StatusBarContents(object):
 		if clear:
 			text = ''
 		elif page:
-			text = info.StatusBarInfo(page.page_type, page.ENTITY_LIST2, page.selectedEntities())
+			text = info.StatusBarInfo(page.page_type, page.ENTITY_LIST2, page._pageSelectedEntities())
 			text = text.text()
 		self.infoLabel.setText(text+'  ')
 

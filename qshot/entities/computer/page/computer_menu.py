@@ -36,23 +36,23 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 		self.addSeparator()
 		self.makeAction("ssh",
-		                lambda x: actions.ssh([c['code'] for c in self.selectedEntities()]),
+		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()]),
 		                icon = qicons.icons.command_prompt_16)
 		self.makeAction("qshot update",
-		                lambda x: actions.ssh([c['code'] for c in self.selectedEntities()], 'qshot update'),
+		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()], 'qshot update'),
 		                icon = qicons.icons.command_prompt_16)
 		self.makeAction("qshot swith master",
-		                lambda x: actions.ssh([c['code'] for c in self.selectedEntities()], 'qshot update'),
+		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()], 'qshot update'),
 		                icon = qicons.icons.command_prompt_16)
 		self.makeAction("qshot swith beta",
-		                lambda x: actions.ssh([c['code'] for c in self.selectedEntities()], 'qshot update'),
+		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()], 'qshot update'),
 		                icon = qicons.icons.command_prompt_16)
 		self.makeAction("git pull",
-		                lambda x: actions.ssh([c['code'] for c in self.selectedEntities()], 'git pull'),
+		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()], 'git pull'),
 		                icon = qicons.icons.command_prompt_16)
 		self.addSeparator()
 		self.makeAction('Open in Explorer',
-		                lambda x: actions.explorer([c['code'] for c in self.selectedEntities()], self),
+		                lambda x: actions.explorer([c['code'] for c in self._menuSelectedEntities()], self),
 						qshot.icons2.folder_open)
 ##
 ##		self.makeAction("Execute listdir",
@@ -66,7 +66,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def retire(self):
 		from qshot.api import find, resolve_entities
-		names = [x['code'] for x in self.selectedEntities()]
+		names = [x['code'] for x in self._menuSelectedEntities()]
 		computers = find('Computer', [['code','is', names]])
 		computers = resolve_entities('Computer', computers)
 		for puter in computers:

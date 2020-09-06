@@ -27,7 +27,7 @@ class __ShotPage:
 		if what == 'ROTATE:180':
 			import qshot.entities.shot.shot_commands as shtcmd
 
-			shtcmd.rotate_shots(self.get_selected_entities())
+			shtcmd.rotate_shots(self._pageSelectedEntities())
 			self.reloadGridFromPage('ROTATE:180', emit_selection_changed=True)
 
 		elif what=='finish_shoot_command':
@@ -46,7 +46,7 @@ class __ShotPage:
 
 	def _set_shoot_finished(self, value):
 		"""Stop Motion only: Automatically set take status when shoot task is set to Final. Currently unsupported"""
-		slected = self.get_selected_entities() # if not slected
+		slected = self._pageSelectedEntities() # if not slected
 		if len(slected)>1:
 			what = ['approved','finished'][value=='fin']
 			QtGui.QMessageBox.warning(self.widget, 'Easy there, tiger',
@@ -89,7 +89,7 @@ class __App:
 def after_shoot_finished(parent):
 	#def do_it():
 	page = parent.page()
-	slected = page.get_selected_entities()
+	slected = page._pageSelectedEntities()
 	# todo: check that qtake's shot/take is actually showing
 	page.pageGrid.LOADER.reload('after_shoot_finished',
 	                        busyCursor=False,

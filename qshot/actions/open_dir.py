@@ -16,11 +16,11 @@ def open_dir(app, window, page, entities, selected_task_step=''): # app/gui depe
 		if entity_type == 'Shot' \
 	       and entities[0]['project']['technique'] == 'Stop Motion':
 			import qshot.entities.take.page.take_actions as take_actions
-			take_actions.open_shot_folder(page.widget, page.get_selected_entities())
+			take_actions.open_shot_folder(page.widget, page._pageSelectedEntities())
 			return
 		elif entity_type == 'Cut': # CutPage hack 38292
 			import qshot.entities.take.page.take_actions as take_actions
-			entities = [x['shot'] for x in page.get_selected_entities()]
+			entities = [x['shot'] for x in page._pageSelectedEntities()]
 			take_actions.open_shot_folder(window, entities)
 			return
 		missing = []

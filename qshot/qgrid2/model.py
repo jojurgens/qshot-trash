@@ -249,7 +249,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 	beforeSort = QtCore.pyqtSignal(int, int, bool)
 	afterSort = QtCore.pyqtSignal(int, int, bool)
 
-	def data(self, index, role, secretArgument=''):
+	def data(self, index, role):
 		# Most data() functionality is unused. This is never called with DisplayRole
 		# or EditRole - only tooltip role. We're changing this to use
 		#``item.rowInfo``, and should probably allow using this
@@ -306,6 +306,7 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			else:
 				return ''
 		return None
+	_modelData = data
 
 	def setData(self, index, newValue, role):
 		self._log.debug('')

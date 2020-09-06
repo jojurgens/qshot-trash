@@ -413,7 +413,7 @@ class ViewContextMenu(QtGui.QMenu):
 		self._log.debug('%s/%s' % (dataType, columnName))
 		import qshot.gui.widgets.tagEditor as tagEditor2
 		if dataType=='tags':
-			tagEditor2.showTagDialog(self, self.selectedEntities(),
+			tagEditor2.showTagDialog(self, self._menuSelectedEntities(),
 			                         columnName or self.first.kolumnConfig.code,
 			                         'show_multi_edit_gui')
 		else:
@@ -424,7 +424,7 @@ class ViewContextMenu(QtGui.QMenu):
 		self._log.debug(operation)
 		import qshot.api.retire as retire
 
-		slected = self.selectedEntities()
+		slected = self._menuSelectedEntities()
 		entity_type = slected[0]['entity_type']
 
 		message = retire.retire_message(entity_type,
@@ -473,11 +473,11 @@ class ViewContextMenu(QtGui.QMenu):
 		appi = qshot.core.get_app_from_parent(self)
 		if not getattr(self, '_searchReplacePathsWidget', None):
 			from qshot.gui.widgets.filepath_widgets import ChangePathsAction
-			entities = self.selectedEntities()
+			entities = self._menuSelectedEntities()
 			self.searchReplacePathsAction = \
 			    ChangePathsAction(appi, self.first.sourcedata['entity_type'],
 			                      self.first.kolumnConfig.code,
-			                      getEntitiesFunction=self.selectedEntities)
+			                      getEntitiesFunction=self._menuSelectedEntities)
 		self.searchReplacePathsAction.showGui(self)
 
 	def showHistoryWindow(self):
@@ -528,9 +528,10 @@ class ViewContextMenu(QtGui.QMenu):
 			# this menu is shown anywhere else than in the grid - such as
 			# the toolbar Folders button
 			page = self.toolbarParentPage
-			return page.selectedEntities()
+			return page._pageSelectedEntities()
 		except: # ok
 			return [x.sourcedata for x in self.parent().getSelected()]
+	_menuSelectedEntities = selectedEntities
 
 	def selectedRows(self):
 		return self.selected
@@ -815,7 +816,7 @@ class CopyMenu(QtGui.QMenu):
 			                                    lambda x: self.signal_copyUrl.emit('rv'),
 			                                    icon = qicons.apps.rv)
 		elif self.page_type=='Assetfile':
-			ent = self.parent().selectedEntities()[0]
+			ent = self.parent()._menuSelectedEntities()[0]
 			##if ent['format'] in ('imseq', 'movie'):
 			self._copyRvLinkAction = makeAction(self, "Copy Rv Link",#  (Control+R)",
 		                                        lambda x: self.signal_copyUrl.emit('rv'),

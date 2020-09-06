@@ -33,7 +33,7 @@ _time_load = _timing._time_load
 
 # todo:
 # REMOVE signal_set_task_value, set_task_multiple_values, etc
-# RENAME get_selected_entities
+# RENAME _pageSelectedEntities
 # MOVE selectRows
 class LoadManager(object):
 	_log    = loggers.getLogger(__name__+'.LoadManager')
@@ -471,7 +471,7 @@ class EntityPage(object):
 		filters = self.getPageFilters('Page.hasFilters')
 		return filters != {}
 
-	def clear(self):
+	def clear(self, clearSubtabs=True):
 		'''Tells the ViewManager to clear all views belonging to page'''
 		self._log.nag('')
 
@@ -492,6 +492,7 @@ class EntityPage(object):
 		if self.GUI.detailsTabActive() and self.GUI.detailsTab():
 			self.GUI.detailsTab().clear()
 			self.GUI.detailsTab().clearGrid()
+	_clearPage = clear
 
 	@property
 	def ENTITY_LIST2(self):
@@ -504,22 +505,14 @@ class EntityPage(object):
 	def entities(self):
 		return self.ENTITY_LIST2
 
-	def selectedEntities(self, quiet=True): # refactored version, ugly one in Page
-		self._log.nag('')
-		tm = ttm()
+	def selectedEntities(self):
+		##tm = ttm()
 		if not self.ENTITY_LIST2:
-			if quiet:
-				return []
-			qshot.RAISE_HELL('quiet arg was used')
-			self.appCommand(c.signal_showAppMessage,
-			                {'level': 'warn',
-			                 'message': 'No %ss loaded' % self.page_type.lower()})
 			return []
-
 		rows = self.pageGrid.view3().getSelected() # something selected signal
-		self._log.nag('got selection in %s sec' % (ttm()-tm))
+		##self._log.nag('got selection in %s sec' % (ttm()-tm))
 		return [row.sourcedata for row in rows]
-	get_selected_entities = selectedEntities
+	_pageSelectedEntities = selectedEntities
 
 	def hideRows(self, ids=None, selected=False):
 		searchWidget = self.sidebar.customSearch
@@ -528,7 +521,7 @@ class EntityPage(object):
 		#	return
 		#if ids:
 		#	print 'hideRows() sksdkjskjskjskjf'
-		selected_ids =  [x['id'] for x in self.get_selected_entities()]
+		selected_ids =  [x['id'] for x in self._pageSelectedEntities()]
 		unselected_ids = [x['id'] for x in self.ENTITY_LIST2\
 		                  if x['id'] not in selected_ids]
 
@@ -877,7 +870,7 @@ class EntityPage(object):
 			self._command_delegator(qshot.C.EXPORT_CSV, {})
 
 	def _command_delegator2(self, operation):
-		args = {'entities': self.selectedEntities(),
+		args = {'entities': self._pageSelectedEntities(),
 				'page': self,
 				'command2': True,
 				'project': self.project}
@@ -912,7 +905,7 @@ class EntityPage(object):
 			self.cmd_open_dir(args)
 
 		elif what == 'open_dir_2018':
-			entities = args.pop('entities', self.selectedEntities())
+			entities = args.pop('entities', self._pageSelectedEntities())
 			if not entities:
 				self.app18.gui.show_warning('Nothing selected.')
 				return
@@ -951,7 +944,7 @@ class EntityPage(object):
 			ac.create_xsheets(self, args)
 
 		elif what == 'show_qtake__selected_shot':
-			slected = self.get_selected_entities()
+			slected = self._pageSelectedEntities()
 			if slected:
 				shot = slected[0]
 				what_was_passed = 'selected shot'
@@ -974,13 +967,13 @@ class EntityPage(object):
 
 		elif what == 'push_priority_to_tasks':
 			import qshot.api.task as api_task
-			api_task.push_priority_to_tasks(self.get_selected_entities())
+			api_task.push_priority_to_tasks(self._pageSelectedEntities())
 			from qshot.gui.pages.tabs.circlejerk import TABNAMES
 			self.sub_tabs.tabs[TABNAMES.task].reloadShitHack()
 
 		elif what == 'push_priority_to_shots':
 			import qshot.api.shot as api_shot
-			api_shot.push_priority_to_shots(self.get_selected_entities(), **args)
+			api_shot.push_priority_to_shots(self._pageSelectedEntities(), **args)
 			for x in ('Shot','Task'):
 				try:
 					self.sub_tabs.tabs[x].reloadShitHack()
@@ -1005,7 +998,7 @@ class EntityPage(object):
 			                             setClipboard = True)
 
 		elif what == c.EXPORT_EDL:
-			entities = args.pop('entities', self.selectedEntities())
+			entities = args.pop('entities', self._pageSelectedEntities())
 			try:
 				import qshot.commands
 				edlpath = qshot.commands.export_edl(entities)
@@ -1015,7 +1008,7 @@ class EntityPage(object):
 				self.app18.window.show_traceback(err, raise_exception=True)
 
 		elif what == c.SUBMIT_CACHE:
-			entities = args.pop('entities', self.selectedEntities())
+			entities = args.pop('entities', self._pageSelectedEntities())
 			try:
 				import qshot.actions.submit_cache
 				qshot.actions.submit_cache.submit_cache(entities, widget=self.widget)
@@ -1085,7 +1078,7 @@ class EntityPage(object):
 
 	def cmd_thumbnail_command(self, operation):
 		self._log.info('Thumbnail command: %s' % operation)
-		entities = self.selectedEntities()
+		entities = self._pageSelectedEntities()
 		try:
 			for ent in entities:
 				callback = (self.pageGrid.gridUpdater.updateThumbnail
@@ -1161,8 +1154,6 @@ class EntityPage(object):
 		self._log.debug('')
 		self.GUI.page_layout.sidebarParent.search_lineedit_UGLY.setFocus()
 
-	selectedEntities = get_selected_entities
-
 	def notePanel(self, lazy=False):
 		if lazy:
 			warnings.warn('notePanel lazy not implemented')
@@ -1197,7 +1188,7 @@ class EntityPage(object):
 		if detailed:
 			errlog.update({'# current_filters': self.pageGrid.LOADER._currentFilters,
 						   '# entitylist': [x.get('ID') for x in self.pageGrid.ENTITY_LIST2],
-						   '# selected': [x['id'] for x in self.selectedEntities()]})
+						   '# selected': [x['id'] for x in self._pageSelectedEntities()]})
 		return errlog
 
 class PageConfig(sdict):
@@ -1353,7 +1344,7 @@ class PageConfig(sdict):
 # here and see if we'll need it
 def __onSwitchTabsRight(self, tabnum):
 	activeTab = self.sidebar_right_tabwidget.currentWidget()
-	selected = self.get_selected_entities(quiet=True)
+	selected = self._pageSelectedEntities()
 	className = activeTab.__class__.__name__
 	if className == 'NoteWidget':
 		if selected:

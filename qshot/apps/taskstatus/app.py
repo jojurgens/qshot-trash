@@ -174,7 +174,7 @@ class StatusApp(qshot.core.Application):
 	def selectedEntities(self, page=None):
 		if not page:
 			page = self.window.page()
-		return page.selectedEntities()
+		return page._pageSelectedEntities()
 
 
 

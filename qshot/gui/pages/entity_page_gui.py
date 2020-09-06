@@ -526,7 +526,7 @@ class EntityPage_Gui(object):
 			                                        tab_details.signal_detailsPageLoaded,
 			                                        0.3, lambda *x: self.page.loadManager.delayedLoadPanels(*x))
 
-			selected = self.page.get_selected_entities(quiet=True)
+			selected = self.page._pageSelectedEntities()
 			if selected:
 				tab_details._loadShotPanel(selected[0], force=True)
 			elif self.page.ENTITY_LIST2:
@@ -843,7 +843,7 @@ class EntityPage_Gui(object):
 
 	# get stuff from Page object
 	def selectedEntities(self, *args, **kwargs):
-		return self.page.selectedEntities()
+		return self.page._pageSelectedEntities()
 
 	def __crapshit(self): pass
 

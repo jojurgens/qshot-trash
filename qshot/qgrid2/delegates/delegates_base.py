@@ -740,8 +740,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 			self._doc.setDefaultFont(option.font)
 			option.displayAlignment = Qt.AlignTop
 
-			text = model.data(index, QtCore.Qt.DisplayRole, 'DisplayRole')
-			#text += ': ' + str(index.internalPointer()).split(' ')[-1][:-1]
+			text = model._modelData(index, QtCore.Qt.DisplayRole)
 			self._doc.setHtml(text)
 
 			pen = QtGui.QPen(self.cachedColors('groupRowLine'))

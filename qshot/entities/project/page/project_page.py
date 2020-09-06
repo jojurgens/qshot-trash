@@ -146,7 +146,7 @@ class Page(entity_page.EntityPage):
 
 	def _cmd_open_thing(self, what):
 		self._log.debug(what)
-		entities = self.get_selected_entities()
+		entities = self._pageSelectedEntities()
 
 		def thing_exists(thing):
 			if not Path(thing).exists():

@@ -75,7 +75,7 @@ class PlaybackMixin(object):
 	def cmd_play(self, slectedOnly=False, step='', play_neighbors=False,
 				 do_play=True, showBusyCursor=True):
 		self._log.debug('PLAY')
-		slected = self.get_selected_entities()
+		slected = self._pageSelectedEntities()
 		if self.page_type=='Task':
 			slected = [x for x in slected if x['shot_id']]
 			if not slected:
@@ -87,17 +87,17 @@ class PlaybackMixin(object):
 			self.showAppMessage('warn', 'Rv Playback', 'No shots loaded')
 			return
 
-		if slectedOnly and not self.get_selected_entities():
+		if slectedOnly and not self._pageSelectedEntities():
 			self.showAppMessage('warn', 'Rv Playback', 'Nothing selected')
 			return
 
 		if play_neighbors:
-			entities = self.get_selected_entities()
+			entities = self._pageSelectedEntities()
 			import qshot.api.shot as api_shot
 			neighbors = api_shot.get_neighbors(entities[0], versions=True)
 			entities = [neighbors[0], entities[0], neighbors[1]]
 		else:
-			entities = self.get_selected_entities() \
+			entities = self._pageSelectedEntities() \
 			    if slectedOnly else self.ENTITY_LIST2
 
 		if all([x.get('version_latest') == 'deferred_load' for x in entities]): # not None, you idiot - this isn't just shots

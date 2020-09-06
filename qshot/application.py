@@ -91,7 +91,7 @@ class QshotApp(qshot.core.Application):
 	def selectedEntities(self, page=None):
 		if not page:
 			page = self.window.currentPage()
-		return page.selectedEntities()
+		return page._pageSelectedEntities()
 
 	def restart(self, exit=True, pyw=None, caller=''):
 		self.window.setCursor(Qt.BusyCursor)

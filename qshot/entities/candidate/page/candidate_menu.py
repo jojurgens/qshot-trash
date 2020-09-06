@@ -14,7 +14,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		qth.makeAction(self, 'Hide', self.hide, icon)
 
 	def hide(self):
-		entities = [('Candidate',x['id']) for x in self.selectedEntities()]
+		entities = [('Candidate',x['id']) for x in self._menuSelectedEntities()]
 		self.signal_command.emit('save_multiple_sep2014',
 		                         {'after_save_NEW_callback': None,
 		                          'entities': entities,

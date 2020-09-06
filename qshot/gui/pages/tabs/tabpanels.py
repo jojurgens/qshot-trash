@@ -451,7 +451,7 @@ class LinkedTakesTab(PagePanel):
 		# Some kind of bug here, not always reproducible. It seems that after take
 		# is created, we may be passed the first row in shotlist, not the actual one
 		passed_id = entities[0]['id']
-		parentPageSelection = self.HACKSHIT_EntityTabWidget.HACK_SHIT_daddy_Page.get_selected_entities()
+		parentPageSelection = self.HACKSHIT_EntityTabWidget.HACK_SHIT_daddy_page._pageSelectedEntities()
 		if parentPageSelection[0]['id'] != entities[0]['id']:
 			entities = parentPageSelection
 			raise Exception('Take tab AFTER CREATED mismatch')

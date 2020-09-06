@@ -54,7 +54,7 @@ def showSetSailsWindow(parent, pageSet):
 	def buttonCallback(dlg, letter, state):
 		page = pageSet.currentPage()
 		assert page.pageType=='Shot' and page.project['code']=='sabeltann'
-		rows = page.selectedEntities()
+		rows = page._pageSelectedEntities()
 		if not rows:
 			QtGui.QMessageBox.warning(page.widget, 'Nothing selected',
 			                          'Please select at least one shot in the main shotlist',
@@ -62,7 +62,7 @@ def showSetSailsWindow(parent, pageSet):
 			return
 		dlg.setCursor(Qt.BusyCursor)
 		page.pageGrid._onDataChanged(column = 'sail_'+letter,
-		                             rows = page.selectedEntities(),
+		                             rows = page._pageSelectedEntities(),
 		                             value = state,
 		                             caller = 'setSails-buttonCallback')
 		page.pageGrid.view3().repaint()

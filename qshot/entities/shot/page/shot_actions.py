@@ -546,5 +546,5 @@ def addAssets(page, shot, assets):
 	tab = page.PANELS._bottomPane().tabs[TABNAMES.shotPage_linkedAssets]
 	# No point reloading unless the shot we added assets to is actually selected
 	if not isinstance(tab, LazyWidget):
-		if any([s['id']==shot.id for s in page.selectedEntities()]):
-			tab.loadPanel(page.selectedEntities())
+		if any([s['id']==shot.id for s in page._pageSelectedEntities()]):
+			tab.loadPanel(page._pageSelectedEntities())

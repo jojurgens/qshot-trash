@@ -19,7 +19,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 
 	def add_items_first(self):
-		slected = self.selectedEntities()
+		slected = self._menuSelectedEntities()
 
 		import qshot.gui.widgets as entity_widgets
 		self.stepMenu = entity_widgets.EntityMenu(self)
@@ -75,7 +75,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				                      'sequences': seq_ids})
 
 	def openCloseCommand(self, what):
-		note_ids = [x['id'] for x in self.selectedEntities()]
+		note_ids = [x['id'] for x in self._menuSelectedEntities()]
 		api.set_column_value('Note', note_ids, 'closed', what=='close')
 		if what=='open':
 			self.signal_note_opened.emit(note_ids, 'Menu.openCloseCommand')
@@ -84,7 +84,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def closeSelectedCommand(self):
 		from qshot.sql.model import Note
-		notes = Note.find(Note.id.in_([x.id for x in self.selectedEntities()]))
+		notes = Note.find(Note.id.in_([x.id for x in self._menuSelectedEntities()]))
 		for note in notes:
 			note.closed = True
 		Note.commit()

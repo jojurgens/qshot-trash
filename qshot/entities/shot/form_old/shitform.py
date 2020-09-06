@@ -425,7 +425,7 @@ class Details(_shotform_base.Details):
 	clear = _clearShotPanel
 
 	def clearGrid(self):
-		self.entity_page.clear()
+		self.entity_page._clearPage()
 
 	def reloadPanels(self, reloadGrid=False, caller=''):
 		caller += 'Details.reloadPanels >'
@@ -468,7 +468,6 @@ class Details(_shotform_base.Details):
 
 		sourcedata = self.mainPageGrid.sourceData()
 		self.formGrid.LOADER.fillGrid(sourcedata)
-		assert qshot._BREAKPOINT
 		self.formGrid.LOADER._setCurrentFilters(daddyGrid_currentFilters, caller='ShitForm.load_shot_grid')
 		self.select_rows_like_daddy()
 		# scroll to row

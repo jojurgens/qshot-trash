@@ -108,7 +108,7 @@ class EntityListDelegate (QtGui.QItemDelegate):
 			pass
 			#data = m.data(index, QtCore.Qt.EditRole)
 		elif column == 1:
-			key = index.model().data(index, QtCore.Qt.EditRole)
+			key = index.model()._modelData(index, QtCore.Qt.EditRole)
 			if qshot.qt._PYSIDE:
 				# PySide/PyQt incmpatibility - tuple is cast to list
 				key = tuple(key)
