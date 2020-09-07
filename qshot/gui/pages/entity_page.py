@@ -505,7 +505,7 @@ class EntityPage(object):
 	def entities(self):
 		return self.ENTITY_LIST2
 
-	def selectedEntities(self):
+	def selectedEntities(self, *x, **xx):
 		##tm = ttm()
 		if not self.ENTITY_LIST2:
 			return []
