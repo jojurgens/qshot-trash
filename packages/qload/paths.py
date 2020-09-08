@@ -79,16 +79,16 @@ def get_projectfiles2(entities, filters):
 
 
 def get_default_paths(entities, steps=None):
-	"""Same as ``Context.get_default_paths()``"""
+	"""Same as ``Context.get_default_paths()`` - cheap hack that returns all expected files on an asset"""
 	LOG.debug('get_default_paths')
 	paths = []
 	for entity in entities:
 		if entity['entity_type']=='Asset':
-			# FUCK this incompetent shit code!
-			#import qshot.projectpaths.assetpath_old as asspth
-			#entity_paths = asspth.get_all(entity['project'], entity, steps=steps,
-			#                              flatten=True, qshot_gui_hack=True)
-			# Just use new qtemplate and hope for the best!
+##			# FUCK this incompetent shit code!
+##			#import qshot.projectpaths.assetpath_old as asspth
+##			#entity_paths = asspth.get_all(entity['project'], entity, steps=steps,
+##			#                              flatten=True, qshot_gui_hack=True)
+##			# Just use new qtemplate and hope for the best!
 			import qtemplates.asset as asp
 			entity_paths = asp.default_files(entity, flatten=True)
 

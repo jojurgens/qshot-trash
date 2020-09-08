@@ -168,7 +168,7 @@ def reload_app(current):
 	return appi
 
 def _main():
-	appi, gui = launch(project='knerten4')
+	appi, gui = launch(project='kardemommeby')
 	_splashscreen.hide()
 	_splashscreen.deleteLater()
 	if 'coverage' in sys.argv:

@@ -34,41 +34,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'hello_0': 'Page._config_overrides'
 	    }
 	}
-	def pageLoadFiles(self, parentEntities, context, filters=None,
-	                  selectFirstRow=True, emit_selection_changed=True,
-	                  actuallyLoadGridYouShithead=False):
-		self._log.debug('')
-		self._loadArguments_hack = (parentEntities, context)
-
-		# filter hack @9e4901
-		# Simplify entity data so that it only contains what is needed.
-		# Not really necessary, but makes debugging easier
-		data = []
-		for ent in parentEntities:
-			entry = {}
-			data.append(entry)
-			for k in ('id','code','type','type','entity_type',
-			          'project', 'path_root', 'path_ref'):
-				entry[k] = ent.get(k)
-
-		files = load.load_filelist(data, filters)
-		if not actuallyLoadGridYouShithead:
-			return files
-
-		#self.pageGrid.LOADER._beforeLoad(maintain_selection=True)
-		self.pageGrid.LOADER.fillGrid(files,
-									  #emit_selection_changed = not selectFirstRow,
-									  caller = 'publishfile_page.Page.load')
-
-		# Select first, unless a previously saved selection has already been applied
-		# DISABLED 2018-09-18 - This causes A LOT of crashing!
-		##if qload._CRAZYCRASH:
-		##	if selectFirstRow and not self.pageGrid.selectedItems():
-		##		self._log.debug('select row')
-		##		v = self.pageGrid.view3()
-		##		v.selectRows(0)
-		##		self._log.nag('select row DONE')
-		return files
 
 	def reloadGridFromPage(self, highlight=None, caller='', busyCursor='NOT IMPLEMENTED'):
 		self._log.debug('')

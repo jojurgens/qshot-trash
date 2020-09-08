@@ -41,7 +41,7 @@ def _get_references(to_dict=False, caller=''):
 	"""Same as p.listReferences()"""
 	if caller!='gui_display':
 		LOG.nag('')
-	if 'maya' in sys.executable.lower():
+	if c.MAYA:
 		import pymel.core as pc
 		references = pc.listReferences()
 	else:

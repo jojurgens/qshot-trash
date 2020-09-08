@@ -137,7 +137,7 @@ class ThumbnailDelegate(QtGui.QItemDelegate):
 		data = self.parent()._rows[rowId]
 
 		# Draw thumbnail
-		if data.get('thumbnail'):
+		if data.get('thumbnail', None):
 			pth = data['thumbnail']['thumbnail_path']
 		elif '_thumbnail' in data and data['_thumbnail']:
 			qshot.thumbnail.extract_thumbnail(data, inject=True)
