@@ -26,27 +26,40 @@ def load_filelist(entities, filters, order_by='code'):
 	LOG.info('load_filelist - %i entities (%i filters)'
 	         % (len(entities), len([x for x in filters.values() if x])))
 
-	db_files = paths.get_projectfiles2(entities, filters)
-	db_files_by_entity = {}
-	for f in db_files:
+	# Get all database records for projectfiles linked to given assets.
+	files1_db = paths.get_projectfiles2(entities, filters)
+
+	db_files_by_entity, path_root, path_base = {}, '', ''
+	for f in files1_db:
+		# Arrange into dict, keyed by entity id and path to asset file
 		db_files_by_entity.setdefault(f['asset_id'], {})
 		path_root = f['entity']['project'].path_root
 		path_base = lib.clean_path(f['path_base'], path_root)
+
+		if path_root.endswith('/feature') and path_base.startswith('feature/'):
+			# Ugly hack to deal with new style folder structure - like on Kardemomme
+			# This should be handled by qtemplates, but no time to fi that at the moment
+			path_base = path_base[len('feature/'):]
 		db_files_by_entity[f['asset_id']][path_base] = f
 
-	dict((f['path_base'],f) for f in db_files)
+	dict((f['path_base'],f) for f in files1_db)
 
 	# Can't use context.get_default_paths(), since we may have multiple
 	# entities selected
-	files2 = db_files[:]
-	# This is such shit
+
+	# This is such shit...
+
+	# paths.get_default_paths is the same as ``Context.get_default_paths()`` -
+	# cheap hack that returns all expected files on an asset
 	default_paths = paths.get_default_paths(entities)
+	files2 = files1_db[:] # put each version of the file list into new vars, for debugging
+
 	for f in default_paths:
 		if 'step' in filters and f['step'] not in filters['step']:
 			continue
 		path_root = f['entity']['project'].path_root
-		base_path = lib.clean_path(f['code'], path_root)
-		if base_path not in db_files_by_entity.get(f['entity']['id'], {}):
+		path_base = lib.clean_path(f['code'], path_root) # Add entries for any expected default file that is not included list of database ProjectFile records
+		if path_base not in db_files_by_entity.get(f['entity']['id'], {}):
 			f['link_code'] = f['entity']['code']
 			f['assetname'] = f['entity']['code']
 			f['link_type'] = 'Asset'
@@ -100,15 +113,11 @@ def load_filelist(entities, filters, order_by='code'):
 		    'project': entity['project']
 		}
 		files3.append(f)
-	del(files2)
-	files = files3
-	del(files3)
 
 	"""HACKY CODE ALERT 2"""
-
 	# TODO: Check file exists/date in thread if not filtering by file exists/published
 
-	for f in files:
+	for f in files3:
 		step = f['step']
 		try:
 			weight = f['step'].weight
@@ -117,9 +126,9 @@ def load_filelist(entities, filters, order_by='code'):
 		f['code'] = '%s/%04d' % (f['entity']['code'].lower(), weight)
 
 	if order_by:
-		files = sorted(files,key=lambda x: x[order_by])
+		files3 = sorted(files3,key=lambda x: x[order_by])
 
-	for f in files:
+	for f in files3:
 		for k,v in f['dev'].items():
 			f['dev_'+k] = v
 		for k,v in f['pub'].items():
@@ -128,7 +137,7 @@ def load_filelist(entities, filters, order_by='code'):
 			if k in f['entity']:
 				f['asset_'+k] = f['entity'][k]
 
-	return files
+	return files3
 
 def load_custom_filelist(app, what):
 	LOG.info('load_custom_filelist %s' % what)

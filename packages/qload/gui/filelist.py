@@ -72,7 +72,7 @@ class GroupedViewWidget(QtGui.QWidget):
 			del self._firstShown
 
 DEPR_OLD = False
-HIDE_OLD = False
+HIDE_OLD = True
 if HIDE_OLD:
 	_mainWidgetBase = QtGui.QStackedWidget
 else:
@@ -173,22 +173,25 @@ class MainWidget(_mainWidgetBase):
 		if self.currentIndex()==0:
 			if ((entities and entities[0] in ('Favorites', 'Recent', 'References'))
 				or getattr(self.window(), '_customSelection', None)):
-				reload(load)
 				files = load.load_custom_filelist(self.app, self.window()._customSelection[0])
-			elif not DEPR_OLD:
-				# Oh man, we still use the load method on the old gui. Ugly-party
-				files = self.fileList.pageLoadFiles(entities, context,
-													self.groupedViewWidget.toolBar.getFilters(),
-													actuallyLoadGridYouShithead=False)
 			else:
-				files = None
-			self.groupedView.pageLoadFiles(files)
+				filters = self.groupedViewWidget.toolBar.getFilters()
+				self.fileList._loadArguments_hack = (entities, context) # probably redundant
 
-		elif qload.QGRID in (True, 'whenVisible'):
-			page = self.fileList
-			files = self.fileList.pageLoadFiles(entities, context,
-			                                    self.fileList.toolBar.getFilters(),
-			                                    actuallyLoadGridYouShithead=True)
+				# filter hack @9e4901
+				# Simplify entity data so that it only contains what is needed.
+				# Not really necessary, but makes debugging easier
+				data = []
+				for ent in entities:
+					entry = {}
+					data.append(entry)
+					for k in ('id','code','type','type','entity_type',
+							  'project', 'path_root', 'path_ref'):
+						entry[k] = ent.get(k)
+
+				files = load.load_filelist(data, filters)
+
+			self.groupedView.pageLoadFiles(files)
 
 	def clear(self):
 		self.groupedView.pageLoadFiles([])
