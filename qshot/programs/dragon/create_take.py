@@ -72,9 +72,6 @@ def quick_create(shot, text):
 	from qshot.sql.model import Take
 	shot = resolve_entity('Shot', shot, joinedload=['takes', 'sequence', 'project'])
 
-##	            _thumbnail = str({'thumbnail_sizes': [(320, 320)],
-##	                              'thumbnail_path': 'S:/pipeline/qshot_storageX/thumbnails/Assetfile/4970/thumbnail_320.png'}),
-
 	args = dict(code     = '%s - x%i' % (shot.code, len(shot.takes)+1),
 	            name     = 'x%i' % (len(shot.takes)+1),
 	            description = text,
@@ -90,8 +87,6 @@ def quick_create(shot, text):
 	return take
 
 
-#228b save animator etc
-#  TODO: Pass length
 def create_take_db(arg1, seqname='', shotname='',
                    layer='', takenum=1, exposure_num=1,
                    animator='', lighting_camera='', camera_assistant='',
@@ -100,12 +95,9 @@ def create_take_db(arg1, seqname='', shotname='',
                    overwrite=False,
                    include_audio = None,
                    copy_xsheet = None,
-                   #require_xsheet = None,
                    require_audio = False,
                    local_shoot = False,
                    hostname = None,
-                   #error_callback = None,
-                   #IGNORE_AUDIO_DEBUG_HACKALOOBA = False,
                    **swallow):
 	"""
 	Calls ``create_take()`` with database values for given shot. Saves a ``Take``
@@ -116,8 +108,6 @@ def create_take_db(arg1, seqname='', shotname='',
 	:param bool require_audio:  Raise exception if ``Shot.has_audio`` or the shot has an x-sheet task - and no audio file can be found.
 	"""
 	loc = locals().copy()
-	#del(loc['arg1'])
-	import qshot.api.take as take_api
 	import qshot.programs.dragon.cuts as take_cuts
 
 	shot = _resolve_first_arg(arg1, seqname, shotname,
@@ -133,7 +123,6 @@ def create_take_db(arg1, seqname='', shotname='',
 
 	#---------------------------------------------------------------------------
 	# AUDIO/XSHEET
-	#if not IGNORE_AUDIO_DEBUG_HACKALOOBA:
 	audio_shot = shot.audio_file
 	if audio_shot:
 		audio_shot = shot.audio_file.path
@@ -146,21 +135,6 @@ def create_take_db(arg1, seqname='', shotname='',
 	if include_audio is not False \
        and (audio_shot or shot.has_dialogue) and layer.startswith('anim'):
 		include_audio = True
-
-##		# Kinda temp'ish
-##		if include_audio or copy_xsheet:
-##			validate = _verify_things(paths)
-
-##		if include_audio and copy_xsheet is not False:
-##			# or xsheet exists, alalala
-##			ok = _verify_xsheet(paths['xsheet'], error_callback)
-##			if not ok:
-##				return False
-##			copy_xsheet = True
-##		if include_audio:
-##			ok = _verify_audio(audio_shot, error_callback)
-##			if not ok:
-##				return False
 	#---------------------------------------------------------------------------
 
 	args = locals().copy()
@@ -215,9 +189,6 @@ def create_take_db(arg1, seqname='', shotname='',
 	                   ('comment',comment)):
 		if value:
 			setattr(take, key, value)
-##	shoot_task = [t for t in take.shots[0].tasks if t.step=='shoot']
-##	if shoot_task and shoot_task[0].status in (None,'','wtg'):
-##		shoot_task[0].status = 'rdy'
 	return take
 
 """
@@ -313,130 +284,6 @@ shot   pre_silence  head   cut_in   cut_out   tail   post_silence
 def create_audio(projectname, seqname):
 	import qshot.programs.dragon.sm_export_audio as sm_export_audio
 	sm_export_audio.main(projectname, seqname)
-
-"""
-##def create_xsheets(projectname='', seqname='', shotname='',
-##                  paths=None,
-##                  overwrite=False, db=True, **swallow):
-##	from qshot.api._base import resolve_entity
-##	reload(take_paths)
-##
-##	shot = _resolve_first_arg(arg1, seqname, shotname, **swallow)
-##	cut
-##
-##	if not shot.audio_file or overwrite:
-##		create_audio(shot.projectname, shot.seqname)
-##		#raise OSError('audio does not exist') # hack
-##
-##	paths = paths or take_paths.get_paths(shot.projectname, shot.seqname,
-##	                                      shot.code, **swallow)
-##	audio = shot.audio_file
-##	audio_length = int((audio.length / 24.0) * 1000000)
-##
-##	#(takedir, length, head=0, tail=0,
-##	# audio='', audio_length=0, overwrite=False, **swallow):
-##
-##	# AUDIO HELL
-##	write_take_xml(takedir = paths['xsheet'],
-##	               take_in = 1,
-##		           take_out = audio.length + post_silence,
-##		           head = audio.head,
-##		           tail = audio.tail,
-##		           audio_file = audio.path,
-##		           audio_length = audio_length,
-##		           overwrite = True)
-##	return Path(paths['xsheet'])
-
-
-def create_xsheets(projectname='', seqname='', shotname='',
-                  audio_file = '',
-                  audio_length = 0,
-                  fps=24,
-                  overwrite=False, db=True, **swallow):
-	from qshot.api._base import resolve_entity
-	reload(take_paths)
-
-	shot = _resolve_first_arg(arg1, seqname, shotname, **swallow)
-	cut
-
-	if not Path(audio_file).exists():
-		raise OSError('audio does not exist')
-
-	paths = paths or take_paths.get_paths(shot.projectname, shot.seqname,
-	                                      shot.code, **swallow)
-	#audio = shot.audio_file
-	audio_length = int((audio.length / float(fps))) * 1000000)
-
-	#(takedir, length, head=0, tail=0,
-	# audio='', audio_length=0, overwrite=False, **swallow):
-
-	# AUDIO HELL
-	write_take_xml(takedir = paths['xsheet'],
-	               take_in = 1,
-		           take_out = audio_length,
-		           head = audio.head,
-		           tail = audio.tail,
-		           audio_file = audio.path,
-		           audio_length = audio_length,
-		           overwrite = True)
-	return Path(paths['xsheet'])
-"""
-
-##def create_xsheets(xsheet_path=None,
-##                   is_xsheet = False,
-##                   #layer = '',
-##                   #takenum = 1,
-##                   #exposure_num = 1,
-##
-##                   #include_audio = None,
-##                   #copy_xsheet = None,
-##                   audio_shot = '',
-##                   length_audio = 0,
-##                   pre_silence = 0,
-##                   #shot_audio_in = 0,
-##                   #shot_audio_out = -1,
-##
-##                   #take_in = 1,
-##                   shot_in = -1,
-##                   shot_out = -1,
-##                   #tail = dconfig.TAIL,
-##                   #post_silence = 0,
-##                   take_out = -1,
-##                   fps = 24,
-##                   #paths = None,
-##                   overwrite=False,
-##                   backup= False,
-##                   callback=None,
-##                   **swallow):
-##
-##	if not Path(audio_shot).exists():
-##		#if callback:
-##		#	return error_callback('Audio file missing: %s' % Path(audio_shot).name)
-##		raise OSError('Audio file missing: %s' % Path(audio_shot).name)
-##
-##	return write_take_xml(**locals())
-####	length_audio_ms = int((length_audio / float(fps)) * 1000000)
-####	pre_silence_ms = int((pre_silence / float(fps)) * 1000000)
-####
-####	xml = Path(xsheet_takedir, 'take.xml')
-####	if not overwrite and xml.exists():
-####		if error_callback:
-####			return error_callback('Error: %s already exists' % xml.parent.name)
-####		raise OSError('%s already exists' % xml.parent.name)
-####
-####	text = xml_template.take_xml(endFrame    = take_out,
-####	                    clipLength  = length_audio_ms,
-####	                    shot_in     = shot_in,
-####	                    shot_out    = shot_out,
-####	                    soundFile   = audio_shot,
-####	                    microsecondOffset = pre_silence_ms)
-####	xml.write(text)
-####	return xml
-
-##
-##def create_xsheet_tasks(shots):
-##	shots
-
 
 def create_xsheets(xsheet_path,
                    is_xsheet = False,

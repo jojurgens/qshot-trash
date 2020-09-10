@@ -133,55 +133,6 @@ def _create_xsheet_activity(created, seq, dry_run=False):
 		activity.commit()
 
 
-### 2.3.7
-##def _create_xsheets_command(projectname, seqname, callback=None, bat=False):
-##	'''Build a commandline string to call ``create_xsheets``'''
-####	dragondir = Path(__file__).parent
-##	import qshot.programs.dragon.commands as dommand
-##	create_xsheets(projectname, seqname, callback)
-####	#else:
-####		dommand.create_xsheets(projectname, seqname, callback)
-####	command = '{pyfile} create_xsheets -projectname {projectname} -seqname {seqname} {overwrite}'\
-####        .format(pyfile=dragondir+'/commands.py',
-####                projectname='solan2',
-####                overwrite = ['','-overwrite True'][CONFIG.IS_DEV],
-####                seqname=seqname)
-##
-####	print command
-####	if bat:
-####		bat = Path().tempfile(suffix='.bat').write(command)
-####		bat.startfile()
-####	return command
-
-
-##def export_audio(projectname, seqname,
-##                 overwrite=False, skip_existing=False,
-##                 callback=None):
-##
-##	aud.main(projectname, seqname,
-##	         overwrite=overwrite,
-##	         skip_existing=skip_existing,
-##	         callback=callback)
-##if __name__=='__main__':
-##	create_xsheets('solan_temp', 'q001.0', overwrite=False)
-
-
-##def _export_audio_command(projectname, seqname, callback=None, bat=False):
-##	'''Build a commandline string to call ``export_audio``'''
-##	dragondir = Path(__file__).parent
-##
-##	command = '{pyfile} export_audio -projectname {projectname} -seqname {seqname} {overwrite}'\
-##	    .format(pyfile=dragondir+'/commands.py',
-##	            projectname='solan2',
-##	            overwrite = ['','-overwrite True'][CONFIG.IS_DEV],
-##	            seqname=seqname)
-##	print command
-##	if bat:
-##		bat = Path().tempfile(suffix='.bat').write(command)
-##		bat.startfile()
-##	return command
-
-
 def extract_args_from_shot(shot):
 	"""Extracts the arguments required by CreateTakeGui from a shot"""
 	shot = api.resolve('Shot', shot)
@@ -579,31 +530,7 @@ def approve_take(take, widget=None, ask=True):
 	if shoot_tasks:
 		shoot_tasks[0].status = 'apr'
 		return True
-	return None
-
-
-##def __validate_conform(takes):
-##	for t in takes:
-##		if t.retired or (not t.layer and not t.takenum):
-##					continue
-##				if needs_conform(t):
-##					not_conformed.append(t.code)
-##	if not_conformed and widget:
-##		message = ('It looks like %i take%s %s not been conformed. Please fix this.\n\n'
-##	               'You can ignore this message if you know for a fact that everything\n'
-##	               'has been conformed, and you\'re certain that Qshot is wrong about this.\n\n'
-##	               'Do you want to finish the shoot without conforming?') % (len(not_conformed),
-##	                                                     ['','s'][len(not_conformed)>1],
-##	                                                     ['has','have'][len(not_conformed)>1])
-##		from qshot.qt import QtGui
-##		ask = QtGui.QMessageBox.question(self.widget, 'Conform', message,
-##	                           QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-##	                           QtGui.QMessageBox.No)
-##		if ask == QtGui.QMessageBox.No:
-##			return False
-
-def verify_take_status(take, new_status):
-	pass
+	return
 
 @qshot.catch_errors
 def needs_conform(take):
