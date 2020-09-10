@@ -37,8 +37,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			#('qbproperties_str',      'Qube\nProperties',  'str',    False,    {'columnGroup': 'Qube', 'hidden': True, 'headerIconPath': qubeIcon}),
 			('linux',                 '',                  'bool',   True,     {'columnGroup': 'Qube'}),
 
-			('qshot',                  'Qshot\nVersion',    'str',   EDIT,      {'columnGroup': 'Pipeline', 'hidden': True}),
-			('qshot_branch',           'Qshot\nBranch',     'str',   True,      {'columnGroup': 'Pipeline', 'hidden': True}),
+			('qshot',                  'Qshot\nVersion',    'str',   EDIT,      {'columnGroup': 'Pipeline'}),
+			('qshot_branch',           'Qshot\nBranch',     'str',   True,      {'columnGroup': 'Pipeline'}),
 			#('qshot_3',                'Qshot\nVersion',   'str',   EDIT,     {'columnGroup': 'Pipeline', 'hidden': False, 'headerIconPath': qicons.film.clapper_blue}),
 			#('qshot_maya',             'Qshot\nMaya',      'str',   EDIT,      {'columnGroup': 'Pipeline', 'hidden': True}),
 			('python',                 'Python\nVersion',  'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),# 'headerIconPath': qicons.logos.python}),

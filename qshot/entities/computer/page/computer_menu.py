@@ -41,12 +41,15 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction("qshot update",
 		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()], 'qshot update'),
 		                icon = qicons.icons.command_prompt_16)
-		self.makeAction("qshot swith master",
-		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()], 'qshot update'),
+		self.makeAction("rv update",
+		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()], 'qshot rvupdate'),
 		                icon = qicons.icons.command_prompt_16)
-		self.makeAction("qshot swith beta",
-		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()], 'qshot update'),
-		                icon = qicons.icons.command_prompt_16)
+##		self.makeAction("qshot swith master",
+##		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()], 'qshot update'),
+##		                icon = qicons.icons.command_prompt_16)
+##		self.makeAction("qshot swith beta",
+##		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()], 'qshot update'),
+##		                icon = qicons.icons.command_prompt_16)
 		self.makeAction("git pull",
 		                lambda x: actions.ssh([c['code'] for c in self._menuSelectedEntities()], 'git pull'),
 		                icon = qicons.icons.command_prompt_16)
