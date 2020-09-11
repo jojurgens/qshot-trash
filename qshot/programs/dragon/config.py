@@ -32,8 +32,8 @@ def get_cameras(projectname):
 	from qshot import api
 	cameras2 = api.execute_query(("SELECT camera FROM take where projectname='%s' "
 	                              "and camera is not NULL and retired=0 "
-	                              "GROUP BY camera") % projectname, as_dict=False)
-	cameras = sorted(set(cameras + [c[0] for c in cameras2 if c[0]]))
+	                              "GROUP BY camera") % projectname)
+	cameras = sorted(set(cameras + [c['camera'] for c in cameras2 if c['camera']]))
 	return cameras
 
 def get_lenses():
@@ -78,10 +78,10 @@ def get_lenses():
 135 CM
 """.strip().split('\n')
 	from qshot import api
-	lenses2= api.execute_query(("SELECT lens FROM take where projectname='solan3' "
+	lenses2= api.execute_query(("SELECT lens FROM take where projectname='kardemommeby' "
 	                            "and lens is not NULL and retired=0 "
-	                            "GROUP BY lens"), as_dict=False)
-	lenses3 = set(lenses + [c[0].strip() for c in lenses2 if c[0]])
+	                            "GROUP BY lens"))
+	lenses3 = set(lenses + [c['lens'].strip() for c in lenses2 if c['lens']])
 	import qshot.lib.helpers as h
 	return h.natural_sort(lenses3)
 

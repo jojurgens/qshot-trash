@@ -70,7 +70,7 @@ class ExportAudio(qshot.Command):
 		QtGui.QApplication.processEvents() # ok
 
 		import qshot.programs.dragon.sm_export_audio as sm_export_audio
-		self.thread = CommandThread(self.parent,
+		self.thread = _CommandThread(self.parent,
 		                            func = sm_export_audio.main,
 		                            projectname = widget.config_page['projectname'],
 		                            seqname = widget.SEQNAME,
@@ -127,15 +127,9 @@ class _CommandThread(NoCrashThread):
 		self.progress.emit(num, total, message)
 
 
-
-class ExportAudioThread(QtCore.QThread):
+class _ExportAudioThread(QtCore.QThread):
 	progress = QtCore.Signal(int, int, str)
 	done = QtCore.Signal(dict)
-
-##	def __init__(self, parent):
-##		super(ExportAudioThread, self).__init__(parent)
-##		self._args = args
-
 
 	def run(self):
 		import qshot.programs.dragon.sm_export_audio as sm_export_audio

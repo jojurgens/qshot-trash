@@ -90,6 +90,7 @@ if 1:
 													  'columnGroup': columnGroup,
 													  #'cellContextMenu': contextmenus.get(code),
 													  'lineBreaks': code.startswith('sm_'),
+													  'grouping': True,
 													  'showCellTooltip': code.startswith('sm_'),
 													  #'yet_another_color_config': Color2((34,61,78)),
 													  'width': 50}])

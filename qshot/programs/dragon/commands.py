@@ -239,8 +239,6 @@ class FinishShoot(object):
 					                     status=status, length=take.length_real):
 						take.status = 'Shoot Done'
 
-
-
 	def submit_denoise(self):
 		from qshot.qt import QtGui, Qt
 		# Solan 3 hack - Alvaro wanted to make the clipped denoise template default
@@ -498,14 +496,14 @@ def set_take_status(take, status, shot=None, widget=None):
 ##		                              QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 ##		                              QtGui.QMessageBox.Yes)
 ##		if reply == QtGui.QMessageBox.Yes:
-		changed_shot = approve_take(take)
+		changed_shot = _approve_take(take)
 	return changed_shot, changed_status
 
 
 
 
 #228b status
-def approve_take(take, widget=None, ask=True):
+def _approve_take(take, widget=None, ask=True):
 	from qshot.qt import QtGui
 	#shot = api.resolve('Shot', shot, joinedload=['takes','tasks'])
 	take = api.resolve('Take', take)

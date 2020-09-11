@@ -77,13 +77,12 @@ FULLRES_FORMAT = 'cr2' # nef, tif etc
 TAKE_PADDING = 1
 ROOT = 'G:/solan3/'
 
-def get_drive(projectname):
+def _get_drive(projectname):
 	"""Hack - return ``c:/qvisten`` for Solan2, otherwise ``G:/``. """
 	if projectname == 'solan2':
 		return SYMLINK
 	else:
 		return drives.grini
-
 
 
 def get_db_audio(paths, shot, replacement_string):
@@ -133,7 +132,7 @@ def __get_db_audio2(paths, shot, x):
 # todo: FIX: Wrong if not shotname passed. Either raise or set everything below shotdir to none
 
 
-class TakePathCache(object):
+class _TakePathCache(object):
 	_cached_shots = {}
 	def __init__(self):
 		self.__dict__ = self._cached_shots
@@ -152,7 +151,7 @@ class TakePathCache(object):
 		self._cached_shots.setdefault(projectname, {})
 		self._cached_shots[projectname][shotname] = data
 
-CACHE = TakePathCache()
+CACHE = _TakePathCache()
 
 def get_paths(projectname = '',
               seqname = '',
@@ -171,7 +170,7 @@ def get_paths(projectname = '',
               dont_use_db = False,
               **swallow):
 	if use_path_cache:
-		cached = get_cached_paths(**locals())
+		cached = _get_cached_paths(**locals())
 		if cached:
 			return cached
 
@@ -218,7 +217,7 @@ def get_paths(projectname = '',
 		args['shot_shortname'] = args['scene_name'] = 'SHOTNAME'
 
 	# qvisten dgn_parent dir
-	args['drive']          = get_drive(projectname)
+	args['drive']          = _get_drive(projectname)
 	args['project_root']   = '{drive}{projectname}'.format(**args)
 
 # qvisten pipeline specific
@@ -394,7 +393,7 @@ def get_paths(projectname = '',
 #G:\solan2\footage\q349.8\dragon_audio_test_01\xsheet_q349.8_Take_s001-0\xsheet_q349.8_s001-0_X1
 
 
-def get_cached_paths(**kwargs):
+def _get_cached_paths(**kwargs):
 	cached = CACHE.get(kwargs['projectname'], kwargs['shotname'])
 	if cached and not (kwargs['get_audio'] is True and 'audio_seq' not in cached):
 		cached['_cache_accessed'] = cached['_cache_accessed'] + 1

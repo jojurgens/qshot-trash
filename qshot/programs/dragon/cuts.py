@@ -72,8 +72,7 @@ HELP = {
     'audio_shot':    'Penis i pilsen'
 }
 
-
-def get_frameshit(projectname, seqname, shotname, seq_in, seq_out,
+def _get_lotsa_data(projectname, seqname, shotname, seq_in, seq_out,
                   projectdir = '',
                   head=HEAD, tail=TAIL, fps=FPS,
                   seq_offset=0, shot_offset=OFFSET,
@@ -208,7 +207,7 @@ def get_cutlist(projectname='', seqname='', shots=None, use_path_cache=True):#, 
 		# UNLESS the fucker is a split seq. This is so hacky it hurts
 		is_first = i == 0 and s.sequence.seq_grouping not in ('middle','last')
 		is_last = (i==len(shots)-1) and s.sequence.seq_grouping not in ('first', 'middle')
-		cut = get_frameshit(s.projectname,
+		cut = _get_lotsa_data(s.projectname,
 				            s.seqname,
 				            s.code,
 				            s.edit_in,
