@@ -15,6 +15,7 @@ import qshot.config as CONFIG
 from qshot.config import drives
 import qshot.projectpaths
 import qshot.loggers2 as loggers
+from qshot import api
 
 import qshot.gui.explorer as ex
 _log = loggers.getLogger(ex._LOGNAME+'.scratch')
@@ -398,16 +399,19 @@ class GetShotPath(object):
 		   or all([projectname==self.projectname, seqname==self.seqname, shotname==self.shotname]):
 			same = True
 
-##		if projectpaths:
-##			prpaths = projectpaths
-##		elif not same or not prpaths:
 		# todo: need access to sequence? seqdir
+		projectdir = ''
+		if 'project' in data[0]:
+			project = data[0]['project']
+		else:
+			# tasks dont have project entry. why?
+			project = api.ProjectCache.get(data[0]['projectname'])
+
 		_prpaths_args = {
 	        'projectname': self.projectname,
 	        'seqname': self.seqname,
 	        'shotname': self.shotname,
-	        'projectdir': data[0]['project']['path_root'],
-	        #'custom_shotdir': data[0].get('path_root') # 39265 custom_shotdir - deprecated in sql.model)
+	        'projectdir': project['path_root']
 		}
 		prpaths = qshot.projectpaths.ProjectPaths(**_prpaths_args)
 
@@ -462,7 +466,7 @@ class GetShotPath(object):
 			if VATT == 'comp_dir':
 				VATT = 'compdir'
 
-		if VATT=='animdir' and data[0]['project']['project_type']=='Commercial':
+		if VATT=='animdir' and project['project_type']=='Commercial':
 			# use dbconfig for this: Whether shit is seq or shot based
 			path = prpaths.get('shotdir')+'/anim'
 			if not path.exists() and (prpaths.get('seqdir')+'/anim').exists():
