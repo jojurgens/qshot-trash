@@ -553,6 +553,8 @@ class GigaCache(object):
 				cls._column_defaults[key] = result[0]
 			else:
 				cls._column_defaults[key] = None
+		if not cls._column_defaults[key]:
+			return None
 		if get_values:
 			return cls._column_defaults[key]['values']
 		else:
@@ -597,7 +599,7 @@ class GigaCache(object):
 						tags.extend(t['tagstr'].split(qshot.constants.TAG_SEPARATOR))
 				result = set(tags)
 			else:
-				result = set([x[column] for x in result])
+				result = sorted(set([x[column] for x in result]))
 
 			if column=='sm_moco' and 'missing' in result:
 				result.pop(result.index('missing'))

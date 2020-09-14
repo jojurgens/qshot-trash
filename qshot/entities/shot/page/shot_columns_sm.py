@@ -184,13 +184,15 @@ if 1:
 
 
 def addSmContextMenus(self):
+	#return
 	columns_by_name  = self.columns_by_name
-	import qshot.entities.shot.form_old.shitform_widgets as det
+	import qshot.entities.shot.form.shotform_widgets as formwidgets
+	from qshot.gui.widgets.value_widgets import CellValueMenu
 	contextmenus = {
-        'sm_mattepaint':   det.AssetContextMenu,
-        'time_of_day':     det.AssetContextMenu,
-        'sm_moco':         det.AssetContextMenu,
-        'sm_framing':      det.AssetContextMenu,
+        'sm_mattepaint':   CellValueMenu,
+        'time_of_day':     CellValueMenu,
+        'sm_moco':         CellValueMenu,
+        'sm_framing':      CellValueMenu,
     }
 
 	for code, col in columns_by_name.items():

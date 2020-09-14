@@ -253,7 +253,7 @@ class _DragDropMixin(QtCore.QObject):
 		if self._resizingColumns:
 			self._updateThumbnailSize()
 
-		selectedIndexes = self.getSelectedIndexes('_DragDropMixin._mouseMoveEvent')
+##		selectedIndexes = self.getSelectedIndexes('_DragDropMixin._mouseMoveEvent')
 ##		self._selectedRowsOnMouseDown = [idx.row() for idx in selectedIndexes]
 
 	def _startDragging(self, event):
