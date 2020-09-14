@@ -11,6 +11,7 @@ import qshot
 import qshot.config as CONFIG
 from qshot.lib.dicts import BasicDict
 import qshot.sql.model as m
+from qshot.sql.schema import SCHEMA
 import qshot.sql.helpers as sqh
 import qshot.thumbnail
 from . import _base
@@ -531,6 +532,32 @@ class ProjectCache(object):
 
 class GigaCache(object):
 	_data = {}
+	_column_defaults = {}
+
+	@classmethod
+	def get_column_defaults(cls, project_id, entity_type, column_name, refresh=False, get_values=True):
+		# Just a farly quick hack at this point - this will be refactored and improved once Kardemomme shoot is up and running
+		key = (entity_type, column_name, project_id)
+		if key not in cls._column_defaults or refresh:
+			querystr = (
+			    "SELECT * FROM SchemaColumnDefault WHERE retired!=1 AND project_id={project_id}"
+			            " AND entity_type='{entity_type}' AND column_name='{column_name}'"
+			            ).format(**locals())
+			result = sqh._sq_exe(querystr)
+			if result:
+				if result[0]['datatype']=='json':
+					import json
+					result[0]['values'] = json.loads(result[0]['values'])
+				##elif result[0]['datatype']=='int': and so on
+				##	result[0]['values'] = json.loads(result[0]['values'])
+				cls._column_defaults[key] = result[0]
+			else:
+				cls._column_defaults[key] = None
+		if get_values:
+			return cls._column_defaults[key]['values']
+		else:
+			return cls._column_defaults[key]
+
 
 	@classmethod
 	def get_columnvalues(cls, entity_type, column, project_id=None,
@@ -571,6 +598,9 @@ class GigaCache(object):
 				result = set(tags)
 			else:
 				result = set([x[column] for x in result])
+
+			if column=='sm_moco' and 'missing' in result:
+				result.pop(result.index('missing'))
 
 			# Should check schema if result is strings
 			if all([isinstance(x, basestring) for x in result]):

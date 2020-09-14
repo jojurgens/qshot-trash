@@ -687,8 +687,8 @@ class Shot(_b.EntityBase, DeclarativeBase,
 
 	# sm_moco: used a little bit on Hakkebakke, and for storing lenses on Knerten 4.
 	# Used for storing camera info from previz on Hakkebakke
-	sm_moco            = sq.Column(sq.Unicode(200), default=u'', info={'name': 'Camera Move'})
-	sm_framing         = sq.Column(sq.Unicode(8),   default=u'', info={'name': 'Camera Framing'})
+	sm_moco            = sq.Column(sq.Unicode(200), default=u'', info={'name': 'Cam Move'})
+	sm_framing         = sq.Column(sq.Unicode(8),   default=u'', info={'name': 'Cam Framing'})
 	sm_focuspull       = sq.Column(sq.Boolean,      default=False, info={'name': 'Focus Pull'})
 	sm_focallength     = sq.Column(sq.Float,        default=0, info={'name': 'Focal Length'})
 	sm_cameradata      = _DEFERRED(sq.Column(sq.Text, doc='Maya camera data as json')) # Kardemommeby only
@@ -1980,6 +1980,13 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 sqh.setup_one_to_many(ColumnSchema, CustomColumn, one_attr='schema')
 sqh.setup_one_to_many(Shot, CustomColumn)
 ##sqh.setup_one_to_many(Asset, CustomColumn)
+
+class SchemaColumnDefault(Base, DeclarativeBase, _b.ProjectLink_mixin):
+	__tablename__ =  'SchemaColumnDefault'
+	entity_type = sq.Column(sq.String(32))
+	column_name = sq.Column(sq.String(64))
+	datatype    = sq.Column(sq.String(64))
+	values      = sq.Column(sq.Text)
 
 
 # *****************************************************************************
