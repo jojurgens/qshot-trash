@@ -288,8 +288,9 @@ def _add_placeholder(e):
 	#   * Play whole range (for audio)?
 	# 2014-09-30 - Add empty cuts when no version - this is godamn failing
 	# 2015-08-24 - Goddamn fail
-	report_message('Version deferred load', level='debug',
-	               extra_data=qshot._entity_hash(e))
+	# 2020-09-15 - Seriously!
+	##report_message('Version deferred load', level='debug',
+	##               extra_data=qshot._entity_hash(e))
 
 	# If play_in/out has been set on the shot, that takes precedence over cut_in/out
 	cut_in  = e['play_in']  or e['cut_in']
