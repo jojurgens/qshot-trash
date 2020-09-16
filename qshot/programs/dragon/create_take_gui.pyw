@@ -27,6 +27,7 @@ import qshot.programs.dragon.config as dconfig
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.entities.shot.page.shot_actions as shot_actions
 import qshot.qt.style.config.color as colorconf
+import qshot.entities.shot.form_old.shitform as shotform
 
 class CreateTakeError(Exception):
 	pass
@@ -252,9 +253,7 @@ class CreateTakeGui(QtGui.QMainWindow):
 
 	def create_take(self, create_db=True, create_files=True):
 		self.__debug('')
-		##if CONFIG.CREATE_TAKE_REFACTOR:
-		##import qshot.sm.take.create_take as create
-		import qshot.programs.dragon.create_take as create
+		# TODO: Extract this to a separate script/method
 
 		paths = self.get_paths()
 
@@ -269,7 +268,7 @@ class CreateTakeGui(QtGui.QMainWindow):
 
 		if not local_shoot and LOCAL_SHOOT: # 1.0.3
 			reply = QtGui.QMessageBox.question(self, 'Creating take on server',
-			                                   ('Local shoot is off. Are you sure you want to\n'
+			                                   ('Local shoot is disabled. Are you sure you want to\n'
 			                                   'create a take on the server?'),
 			                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 			                                   QtGui.QMessageBox.No)
@@ -292,6 +291,7 @@ class CreateTakeGui(QtGui.QMainWindow):
 
 			# 2.3.7
 			def do_create():
+				import qshot.programs.dragon.create_take as create
 				new_take = create.create_take_db(
 					self.args['projectname'],
 					self.args['seqname'],
@@ -299,24 +299,23 @@ class CreateTakeGui(QtGui.QMainWindow):
 					layer        = self.form.gui.f_layer.currentText(),
 					takenum      = self.form.gui.f_takenum.value(),
 
-					# 1.3.4
+					lens         = self.form.get('lens'),
+					camera       = self.form.get('camera'),
+					comment      = self.form.get('comment'),
+					aperture     = self.form.get('aperture'),
+					shutter      = self.form.get('shutter'),
+					iso          = self.form.get('iso'),
+
 					animator         = self.form.get('animator'),
 					lighting_camera  = self.form.get('lighting_camera'),
 					camera_assistant = self.form.get('camera_assistant'),
 
-					lens             = self.form.get('lens'),
-					camera           = self.form.get('camera'),
-					comment          = self.form.get('comment'),
-					aperture         = self.form.get('aperture'),
-					shutter          = self.form.get('shutter'),
-					iso              = self.form.get('iso'),
-
 					create_files = create_files,
 					paths        = paths,
 					copy_xsheet  = paths['xsheet'].exists(),
-					local_shoot  = local_shoot, # 1.1
-
-					error_callback=_on_error)
+					local_shoot  = local_shoot,
+					error_callback=_on_error
+				)
 				return new_take
 
 			try:
@@ -327,7 +326,6 @@ class CreateTakeGui(QtGui.QMainWindow):
 				# raise original exception, for proper logging and such
 				raise CreateTakeError, err, sys.exc_info()[2]
 				return
-				# /2.3.7
 
 			if not new_take:
 				return
@@ -336,7 +334,7 @@ class CreateTakeGui(QtGui.QMainWindow):
 			self.form.set_edit_mode('edit', reload_takes=True,
 						            select_take=new_take)
 			if self.args['_show_messageboxes']:
-				self.showInformation('Happy', 'Take created')
+				QtGui.QMessageBox.information(self, 'Happy', 'Take created')
 
 			if self.form.gui.cb_auto_launch.isChecked():
 				self.form.dragon_launch('take')
@@ -469,7 +467,7 @@ class CreateTakeGui(QtGui.QMainWindow):
 				   'shooting, but please alert Jo immediately.<br><br>'
 				   '\nIn either case, please email the complete message below to jo@qvisten.no')\
 			% str(err)
-		from qshot.lib.error_handling import stacktrace
+		from qshot.lib.error_reporting import stacktrace
 		trace = stacktrace(err)
 		print '\n'.join(trace)
 
@@ -483,11 +481,8 @@ class CreateTakeGui(QtGui.QMainWindow):
 				                                showDetails=True,
 				                                showYes = False, showCancel=False, showOk=True)
 		self.errorMessage.show()
-		# /2.3.7
 
 
-
-import qshot.entities.shot.form_old.shitform as shotform
 class Form(QtCore.QObject, shotform._FormBase):
 	signal_shoot_frame = QtCore	.pyqtSignal()
 	signal_save = QtCore.pyqtSignal()
@@ -1105,28 +1100,6 @@ class AngryBobby(QtGui.QDialog):
 		clipboard.setText(self.gui.plainTextEdit.toPlainText())
 
 
-def show_cuts(parent, shotname):
-	page_config = {'app_id': ('qScripts', 'Qshot_2.2.3'),
-		           'config_global': {},
-		           'project': {u'code': u'hakkebakke',
-		                       u'id': 958,
-		                       u'name': u'Hakkebakkeskogen',
-		                       u'project_type': u'Feature Film',
-		                       u'status': u'Active'},
-		           'projectname': u'hakkebakke',
-		           'viewLayout_box': False,
-		           'viewLayout_card': False}
-	from qshot.entities.smcuts.page.smcuts_tab import SmCutsTab
-
-	dialog = QtGui.QDialog(parent)
-	lay = QtGui.QVBoxLayout(dialog)
-	widget = SmCutsTab(dialog, page_config, 'qtake')
-	lay.addWidget(widget)
-	dialog.resize(1100, 500)
-	dialog.show()
-	widget.load(shotname.split('_')[0])
-
-
 def shoot_test_frame(paths):
 	files = paths['exposure_dir'].files('*.jpg')
 	i = len(files)+1
@@ -1205,11 +1178,32 @@ if __name__=='__main__':
 		                  'thumbnail': {'imageHeight': 288,
 		                                'path':  qshot.storage('hakkebakke')+r'thumbnails\hakkebakke\Version\44858\q003.0_s002.0_thumbnail_%i.jpg',
 		                                'sizes': [64, 128, 240, 320, 512, 720]}}}
+	ARGS = {
+		'load_take': None,
+		'projectname': u'kardemommeby',
+		'seqname': u'q666.0',
+		'shot_id': 46063L,
+		'shot_length': 72L,
+		'shot_seconds': '3 sec',
+		'shotname': u'q666.0_s002.0',
+		'thumbnail': {'ext': 'jpg',
+					  'f-rev': '3.5_alpha21',
+					  'filmstrip': {
+							 'frames': 16,
+							 'gapsize': 5L,
+							 'path': u'S:/pipeline/qshot_storage2/thumbnails/kardemommeby/Version/167000/166542/q666.0_s002.0_filmstrip_%i.jpg',
+							 'sizes': '320'},
+			   'thumbnail': {'created_at': '2020-09-07 15:48:13.236000',
+							 'path': u'S:/pipeline/qshot_storage2/thumbnails/kardemommeby/Version/167000/166542/q666.0_s002.0_thumbnail_%i.jpg',
+							 'sizes': [64, 128, 240, 320, 512, 720],
+							 'sourceframe': 2039}
+			   }
+		}
 
-	import qshot.programs.dragon.commands as take_commands
-	ARGS = {}
-	if qshot.DEV:
-		ARGS = take_commands.extract_args_from_shot(SHOT)
+	#import qshot.programs.dragon.commands as take_commands
+	#ARGS = {}
+	#if qshot.DEV:
+	#	ARGS = take_commands.extract_args_from_shot(SHOT)
 	from qshot.qt.darkscheme import applyScheme
 
 	window = CreateTakeGui(**ARGS)

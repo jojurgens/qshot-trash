@@ -177,6 +177,46 @@ def _get_lotsa_data(projectname, seqname, shotname, seq_in, seq_out,
 	return data
 
 def get_cutlist(projectname='', seqname='', shots=None, use_path_cache=True):#, creating_xsheet_anm6_HACK=False):
+	"""
+	Fetch shotlist from Qshot, and extract all data that may be required to create a take,
+	including heads and tail, audio, etc. ::
+
+        {'all_data': {'is_last': False,
+                      'length_shot': 41L,
+                      'length_take': 41L,
+                      'offset_sec_str': '-0.000',
+                      'post_silence': 0,
+                      'seq_audio_in': 0L,
+                      'seq_audio_out': 40L,
+                      'seq_in': 0L,
+                      'seq_out': 40L,
+                      'shot_audio_in': 0,
+                      'shot_audio_out': 40L,
+                      'shot_offset': 0,
+                      'take_in': 0},
+         'calculations': {'length_shot': '0 + 41 = 41',
+                          'length_take': '40 - 0 + 1 = 41',
+                          'offset_sec': '(0 - 0) / -24 = -0.000',
+                          'seq_audio_in': 'seq_in - head - seq_offset: 0 - 0 - 0 = 0',
+                          'seq_audio_out': 'seq_out + tail - seq_offset: 40 + 0 - 0 = 40',
+                          'shot_audio_in': 'take_in + pre_silence: 0 + 0 = 0',
+                          'shot_audio_out': 'take_out - post_silence: 40 - 0 = 40',
+                          'shot_in': '0 + 0 + 0 = 0',
+                          'shot_out': '0 + 41 = 40',
+                          'take_out': 'shot_out + tail + post_silence:  40 + 0 + 0 = 40'},
+         'fps': 24,
+         'head': 0,
+         'is_first': True,
+         'length_audio': 41L,
+         'offset_sec': -0.0,
+         'pre_silence': 0,
+         'shot': Shot(code='q666.0_s001.0', id=46062),
+         'shot_in': 0,
+         'shot_out': 40L,
+         'shotname': u'q666.0_s001.0',
+         'tail': 0,
+         'take_out': 40L}
+	"""
 	# todo 2015-03-06: All kinds of overrides - audio, for example
 	# 2016-01-07 modded to work with Odd
 	from qshot.sql.model import Shot

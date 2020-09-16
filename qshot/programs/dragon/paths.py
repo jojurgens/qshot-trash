@@ -81,6 +81,8 @@ def _get_drive(projectname):
 	"""Hack - return ``c:/qvisten`` for Solan2, otherwise ``G:/``. """
 	if projectname == 'solan2':
 		return SYMLINK
+	elif projectname == 'kardemommeby':
+		return 'N:/kardemommeby/feature' # fix this later
 	else:
 		return drives.grini
 

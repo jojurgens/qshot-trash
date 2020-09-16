@@ -130,11 +130,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig3):
 		    ('aperture',                '',                 'str',      True,   SHOW,   {'columnGroup': 'Camera', 'align':'right'}),
 		    ('shutter',                 '',                 'str',      True,   HIDE,   {'columnGroup': 'Camera', 'align':'right', 'private': NOT_SM}),
 		    ('rotate',                  '',                 'int',      True,   NOT_SM, {'columnGroup': 'Camera', 'align':'right', 'private': NOT_SM}),
-		    # Deprecated until next SM movie
-		    #('local_shoot',            '',                 'bool',     True,   HIDE,  {'private': NOT_SM, 'columnGroup': 'Files'}),
-		    #('moved',                  '',                 'bool',     True,   SHOW,  {'private': NOT_SM, 'columnGroup': 'Files'}),
-		    #('machine',                '',                 'str',      True,   SHOW,  {'private': NOT_SM, 'columnGroup': 'Files'}),
-		    #('local_purged',           '',                 'bool',     True,   HIDE,  {'private': NOT_SM, 'columnGroup': 'Files'}),
+
+			('local_shoot',            '',                 'bool',     True,   HIDE,  {'private': NOT_SM, 'columnGroup': 'Files'}),
+		    ('moved',                  '',                 'bool',     True,   SHOW,  {'private': NOT_SM, 'columnGroup': 'Files'}),
+		    ('machine',                '',                 'str',      True,   SHOW,  {'private': NOT_SM, 'columnGroup': 'Files'}),
+		    ('local_purged',           '',                 'bool',     True,   HIDE,  {'private': NOT_SM, 'columnGroup': 'Files'}),
 		    ('started',                 colName['started'], 'datetime', EDIT,   SHOW),
 		    ##('oldest_frame',          'Oldest Frame',     'datetime', EDIT,   HIDE,  {'private': NOT_SM}),
 		    ('description',             colName['descr'],  'str',      True,    HIDE,  {'private': NOT_SM,

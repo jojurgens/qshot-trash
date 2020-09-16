@@ -86,26 +86,26 @@ def update(take,
            status       = qshot.NULL,
            created      = qshot.NULL,
 
-           image_quality= qshot.NULL,
+           #image_quality= qshot.NULL,
            length_full  = qshot.NULL,
            length_real  = qshot.NULL,
            length_xsheet= qshot.NULL,
 
-           head         = qshot.NULL,
+           #head         = qshot.NULL,
            cut_in       = qshot.NULL,
            cut_out      = qshot.NULL,
-           tail         = qshot.NULL,
+           #tail         = qshot.NULL,
 
            animator     = qshot.NULL,
            lighting_camera = qshot.NULL,
            camera_assistant = qshot.NULL,
            camera       = qshot.NULL,
            lens         = qshot.NULL,
-           iso          = qshot.NULL,
+           #iso          = qshot.NULL,
            aperture     = qshot.NULL,
            shutter      = qshot.NULL,
            camera_motion= qshot.NULL,
-           aspect       = qshot.NULL,
+           #aspect       = qshot.NULL,
            rotate       = qshot.NULL,
            comment      = qshot.NULL,
            # path_root    = qshot.NULL,
@@ -126,6 +126,8 @@ def update(take,
 	del(args['take'], args['commit'])
 	changed = []
 	for k, v in args.items():
+		if not hasattr(take, k):
+			print k
 		current_value = getattr(take, k)
 		if v != qshot.NULL and v != current_value:
 			if v in ('',None) and current_value in ('', None):

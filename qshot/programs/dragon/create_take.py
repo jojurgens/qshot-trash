@@ -118,28 +118,31 @@ def create_take_db(arg1, seqname='', shotname='',
 	    take_paths.get_paths(shot.projectname, shot.seqname, shot.code, layer, takenum,
 	                         local_shoot=local_shoot,  hostname=hostname)
 
+	# Fetch shotlist from Qshot, and extract all data that may be required to
+	# create a take, including heads and tail, audio, etc.
 	cutlist = take_cuts.get_cutlist(shot.projectname, shot.seqname)
 	cut = [c for c in cutlist if c['shotname'] == shot.code][0]
 
 	#---------------------------------------------------------------------------
-	# AUDIO/XSHEET
-	audio_shot = shot.audio_file
-	if audio_shot:
-		audio_shot = shot.audio_file.path
-	if not audio_shot:
-		# paths['audio_shot'] is just them template path; we need to use `cuts` as
-		# long as it includes the heasd/tail numbers. Do we actually need that, or
-		# should we just use basic filename?
-		audio_shot = cut['audio_shot']
+	# AUDIO/XSHEET (not needed on kardemommeby)
+	if shot.projectname != qshot.KARDEMOMMEBY:
+		audio_shot = shot.audio_file
+		if audio_shot:
+			audio_shot = shot.audio_file.path
+		if not audio_shot:
+			# paths['audio_shot'] is just them template path; we need to use `cuts` as
+			# long as it includes the heasd/tail numbers. Do we actually need that, or
+			# should we just use basic filename?
+			audio_shot = cut['audio_shot']
 
-	if include_audio is not False \
-       and (audio_shot or shot.has_dialogue) and layer.startswith('anim'):
-		include_audio = True
+		if include_audio is not False \
+		   and (audio_shot or shot.has_dialogue) and layer.startswith('anim'):
+			include_audio = True
 	#---------------------------------------------------------------------------
 
 	args = locals().copy()
 
-	create_scene_folder(paths['scene_dir'])
+
 	create_take_folder(paths=paths)
 
 	if copy_xsheet:
@@ -162,13 +165,14 @@ def create_take_db(arg1, seqname='', shotname='',
 	# Run scan_scene right away after creating folders, in order to create the
 	# actual take. This is just a dirty old hack.
 	import qshot.programs.dragon.scan_scene as scan
-	if CONFIG.reload_dragon:
-		reload(scan)
+##	if CONFIG.reload_dragon:
+##		reload(scan)
 
 	# TODO: Dont use resolve_takedata_from_path - just pass the exact values
 	takedata = take_paths.resolve_takedata_from_path(paths['take_dir']) # fixme: resolves takenum wrong
 
-	# scan the take in order to create actual Take database record. This is kinda ugly
+	# Scan the take in order to create actual Take database record. This is kinda ugly
+	# No, seriously, it's VERY ugly! Gotta fix this - NO WAIT, IT'S BRILLIANT - not having the take in db will help us when connection to db fails (stupid 5g)
 	take = scan.scan_takedir(takedata, local_shoot=local_shoot, refresh_thumbnail=False, commit=True)
 
 	# set shot's shoot status to Ready if its not set
@@ -266,7 +270,7 @@ def create_take_folder(arg1='', seqname='', shotname='',
 		os.system('attrib +s "%s"' % paths['exposure_dir'])
 	else:
 	"""
-	paths['take_dir'].mkdir()
+##	paths['take_dir'].mkdir()
 	paths['exposure_dir'].mkdir()
 	return paths['take_dir']
 
