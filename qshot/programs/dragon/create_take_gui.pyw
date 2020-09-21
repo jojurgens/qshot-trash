@@ -103,7 +103,7 @@ class CreateTakeGui(QtGui.QMainWindow):
 		         # unittest hacks
 		         _show_messageboxes = True):
 		if 'QshotWindow' not in str(parent):
-			parent
+			qshot._BREAKPOINT
 		super(CreateTakeGui, self).__init__(parent)
 		set_windows_app_id('Qtake')
 		self.__debug('CLEAR_LOGVIEW!')
@@ -1193,11 +1193,12 @@ if __name__=='__main__':
 							 'gapsize': 5L,
 							 'path': u'S:/pipeline/qshot_storage2/thumbnails/kardemommeby/Version/167000/166542/q666.0_s002.0_filmstrip_%i.jpg',
 							 'sizes': '320'},
-			   'thumbnail': {'created_at': '2020-09-07 15:48:13.236000',
-							 'path': u'S:/pipeline/qshot_storage2/thumbnails/kardemommeby/Version/167000/166542/q666.0_s002.0_thumbnail_%i.jpg',
-							 'sizes': [64, 128, 240, 320, 512, 720],
-							 'sourceframe': 2039}
-			   }
+					  'thumbnail': {
+						  'created_at': '2020-09-07 15:48:13.236000',
+						  'path': u'S:/pipeline/qshot_storage2/thumbnails/kardemommeby/Version/167000/166542/q666.0_s002.0_thumbnail_%i.jpg',
+						  'sizes': [64, 128, 240, 320, 512, 720],
+						  'sourceframe': 2039}
+					  }
 		}
 
 	#import qshot.programs.dragon.commands as take_commands

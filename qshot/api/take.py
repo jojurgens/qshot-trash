@@ -115,7 +115,8 @@ def update(take,
            moved        = qshot.NULL,
            _thumbnail   = qshot.NULL,
            # xml          = qshot.NULL,
-           commit = True):
+           commit = True,
+		   **swallow):
 	take = base.resolve('Take', take)
 	if status != qshot.NULL:
 		status
@@ -123,7 +124,7 @@ def update(take,
 	#print "old ap, new ap: '%s' / '%s'" % (take.aperture, aperture)
 	#if shots!=-1 and not isinstance(shots, )
 	args = locals().copy()
-	del(args['take'], args['commit'])
+	del(args['take'], args['commit'], args['swallow'])
 	changed = []
 	for k, v in args.items():
 		if not hasattr(take, k):

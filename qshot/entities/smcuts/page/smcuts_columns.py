@@ -42,7 +42,7 @@ class CutTextDelegate(qgrid_delegates.BaseDelegate):
 
 class ColumnConfig(object):
 	__debug = getLogger(_LOGNAME + '.ColumnConfig').debug
-	def __init__(self, projectname=None, **swallow):
+	def __init__(self, projectname=None, gridConfig=None, **swallow):
 		self.__debug('')
 		SM = projectname in ('hakkebakke','solan3')
 		_columns_config = [
@@ -119,7 +119,7 @@ class ColumnConfig(object):
 				    #'toolTip': cuts.HELP.get('code',''),
 					#'grouping': code not in  no_grouping,
 
-					'nicename': name or self.get_nicename(code),
+					#'nicename': name or self.get_nicename(code),
 					'datatype': datatype,
 					'editable': editable,
 					'hidden':   config.get('hidden', False),
