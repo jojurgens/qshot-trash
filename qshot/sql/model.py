@@ -36,6 +36,8 @@ _warnings.filterwarnings('ignore',
                          '^Unicode type received non-unicode bind param value',
                          sqlalchemy.exc.SAWarning)
 
+SLATES = True
+
 # -----------------------------------------------------------------------------
 
 def commit(events=None):
@@ -864,6 +866,55 @@ class Shotgroup(_b.EntityBase, DeclarativeBase,
 	count = sq.Column(sq.Integer)
 	shotnames = sq.Column(sq.String(256))
 sqh.setup_one_to_many(Shotgroup,  Shot)
+
+
+if SLATES:
+	class Slate(_b.EntityBase, DeclarativeBase,
+				_b.ProjectLink_mixin,
+				_b.Thumbnail_mixin):
+		__tablename__ = 'Slate'
+
+		name = sq.Column(sq.String(64), doc=('The name of the slate is set automatially, based on what'
+											 ' shots are linked to it. This is different from code, which '
+											 'is set when the slate is created, and can\'t be changed later'), default='')
+		unit = sq.Column(sq.Integer, doc='For stop motion, the studio unit where shooting was done', default='')
+		setup = sq.Column(sq.String(64), doc=('For stop motion, the setup of sets and tracker cameras.'
+											  'There may be multiple setups of the same set over the course of production'), default='')
+		shoot_start = sq.Column(sq.DateTime)
+		shoot_end = sq.Column(sq.DateTime)
+		optitrack = sq.Column(sq.Boolean, default=False)
+		moco      = sq.Column(sq.Boolean, default=False)
+
+		# Relationsip defined further down:
+		# Slate.shotgroup -> ShotGroup.slate (o2o - temporary)
+		# Slate.takes -> Take.slate (o2m)
+		# Slate.shots -> Shot.slates (m2m)
+
+	def _get_name(self):
+		if not self.shots:
+			return 'Empty slate'
+
+		shotcodes = [s.code for s in self.shots]
+		name = shotcodes[0]
+		if len(shotcodes) > 1:
+			if projectname=='knerten4': # hack
+				numbers = map(int, [x.split(' ')[0] for x in shotcodes])
+				import qshot.lib.helpers as h
+				name = h.range_str(numbers)
+			else:
+				shotranges = qname.shotnum_selfs(shotcodes, range_str=True)
+				entries = []
+				for k in sorted(shotranges.keys()):
+					if k.endswith('.0'):
+						seqname = k[:-2]
+					else:
+						seqname = k
+					entries.append('%s s%s' % (k, shotranges[k].replace(', ', ',')))
+				name = ' / '.join(entries)
+		else:
+			name = shotcodes[0]
+		return name
+
 
 # =============================================================================
 
@@ -1992,7 +2043,6 @@ class SchemaColumnDefault(Base, DeclarativeBase, _b.ProjectLink_mixin):
 # *****************************************************************************
 # *****************************************************************************
 
-
 def __relations():pass
 
 Shot.renderjobs   = sq.orm.relationship(cap('Renderjob'),  back_populates='shot', lazy=True)
@@ -2052,6 +2102,14 @@ x_Version_Playlist   = sqh.setup_many_to_many(Version,  Playlist, lazy='select')
 x_Sequence_Cutlist   = sqh.setup_many_to_many(Sequence, Cutlist,  lazy='select')
 x_Shot_Playlist      = sqh.setup_many_to_many(Shot,     Cutlist,  lazy='select')
 x_Version_Playlist   = sqh.setup_many_to_many(Version,  Cutlist,  lazy='select')
+
+if SLATES:
+	x_Slate_Take = sqh.setup_many_to_many(Slate, Take, lazy='select')
+	x_Slate_Shot = sqh.setup_many_to_many(Slate, Shot, lazy='select')
+	sqh.setup_one_to_many(Slate, Shotgroup)
+
+
+
 
 # ..............................................................................
 
