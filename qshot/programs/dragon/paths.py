@@ -75,14 +75,8 @@ LOCAL_ROOT_UNC = '\\\\%s\qvisten\%s\shooting'
 
 FULLRES_FORMAT = 'cr2' # nef, tif etc
 TAKE_PADDING = 1
-ROOT = 'G:/solan3/'
+ROOT = 'N:/kardemommeby/feature'
 
-def get_drive(projectname):
-	"""Hack - return ``c:/qvisten`` for Solan2, otherwise ``G:/``. """
-	if projectname == 'solan2':
-		return SYMLINK
-	else:
-		return drives.grini
 
 
 
@@ -218,8 +212,8 @@ def get_paths(projectname = '',
 		args['shot_shortname'] = args['scene_name'] = 'SHOTNAME'
 
 	# qvisten dgn_parent dir
-	args['drive']          = get_drive(projectname)
-	args['project_root']   = '{drive}{projectname}'.format(**args)
+	args['drive']          = 'N:/' # momme hacking
+	args['project_root']   = '{drive}{projectname}/feature'.format(**args)
 
 # qvisten pipeline specific
 # seq/shot
@@ -380,7 +374,6 @@ def get_paths(projectname = '',
 ##			del(args[k])
 	#print 'GET TAKE PATHS', round(time.time()-tm, 3)
 	CACHE.add_shot(projectname, shotname, args)
-
 
 	# STUPID SUBSHOT HACK - improve later
 	import qshot.api.shot as api_shot
