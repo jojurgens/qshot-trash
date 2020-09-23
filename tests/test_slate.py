@@ -1,6 +1,6 @@
 import os, time
-os.environ['QSHOT_SQLITE'] = 'True'
-os.environ['RUNNING_UNITTEST'] = 'True'
+##os.environ['QSHOT_SQLITE'] = 'True'
+##os.environ['RUNNING_UNITTEST'] = 'True'
 import unittest
 
 import qshot
@@ -34,14 +34,12 @@ class test_Sql_ShotGroup(unittest.TestCase):
 		project, shots, takes = self._create_stuff()
 		# group with shots 0 and 1
 		slate1 = sl.create_slate(project=project, shots=[shots[1], shots[0]])
-		assert slate1.code == '%s_0001' % project.code
-		assert slate1.name == 'q1_s0-1'
+		assert slate1.shortname == 'q1_s0-1'
 		assert slate1.shots == [shots[1], shots[0]]
 		assert shots[0].slates == [slate1]
 
 		slate2 = sl.create_slate(project=project, shots=[shots[0], shots[2], shots[3]])
-		assert slate2.code == '%s_0002' % project.code
-		assert slate2.name == 'q1_s0,2-3'
+		assert slate2.shortname == 'q1_s0,2-3'
 		assert slate2.shots == [shots[0], shots[2], shots[3]]
 		assert shots[0].slates == [slate1, slate2]
 
@@ -59,7 +57,7 @@ class test_Sql_ShotGroup(unittest.TestCase):
 		assert slate1.project == project
 		assert slate1.shots == [shots[1], shots[0]]
 
-	def test_1add_entities(self):
+	def test_add_entities(self):
 		project, shots, takes = self._create_stuff()
 
 		slate = sl.create_slate(project=project, shots=[shots[0], shots[1]])
@@ -67,31 +65,75 @@ class test_Sql_ShotGroup(unittest.TestCase):
 
 		sl.add_entities(slate, [shots[2]] + shots[2].takes)
 
-		assert slate.name == 'q1_s0-2'
+		assert slate.shortname == 'q1_s0-2'
 		assert slate.shots == [shots[0], shots[1], shots[2]]
 		assert slate.takes == shots[2].takes
 
 		# Replace entities
 		sl.add_entities(slate, [shots[3], shots[3].takes[0]], replace=True)
-		assert slate.name == 'q1_s3'
+		assert slate.shortname == 'q1_s3'
 		assert slate.shots == [shots[3]]
 		assert slate.takes == [shots[3].takes[0]]
 
-	def test_2remove_entities(self):
+	def test_remove_entities(self):
 		project, shots, takes = self._create_stuff()
 		shot0_takes = shots[0].takes
 		shot1_takes = shots[1].takes
 		slate = sl.create_slate(project=project,
 								shots=[shots[0], shots[1]],
 								takes = shot0_takes + shot1_takes)
-		assert slate.name == 'q1_s0-1'
+		assert slate.shortname == 'q1_s0-1'
 		assert slate.shots == [shots[0], shots[1]]
 		assert slate.takes == shot0_takes + shot1_takes
 
 		sl.remove_entities(slate, [shots[0]] + shot1_takes)
-		assert slate.name == 'q1_s1'
+		assert slate.shortname == 'q1_s1'
 		assert slate.shots == [shots[1]]
 		assert slate.takes == shot0_takes
+
+	def test_shortname(self):
+		assert 'q1_s1'          == sl.get_shortname(['q001.0_s001.0'])
+		assert 'q1_s1-2'        == sl.get_shortname(['q001.0_s001.0', 'q001.0_s002.0'])
+		assert 'q1_s1-2,10'     == sl.get_shortname(['q001.0_s001.0', 'q001.0_s002.0', 'q001.0_s010.0'])
+		assert 'q1_s1,10'       == sl.get_shortname(['q001.0_s001.0', 'q001.0_s010.0'])
+		assert 'q1_s1,10/q2_s1' == sl.get_shortname(['q001.0_s001.0', 'q001.0_s010.0', 'q002.0_s001.0'])
+		print
+
+	def test_code(self):
+		print 'q1_s1'         , sl.get_code(['q001.0_s001.0'])
+		print 'q1_s1-2'       , sl.get_code(['q001.0_s001.0', 'q001.0_s002.0'])
+		print 'q1_s1-2,10'    , sl.get_code(['q001.0_s001.0', 'q001.0_s002.0', 'q001.0_s010.0'])
+		print 'q1_s1,10'      , sl.get_code(['q001.0_s001.0', 'q001.0_s010.0'])
+		print 'q1_s1,10/q2_s1', sl.get_code(['q001.0_s001.0', 'q001.0_s010.0', 'q002.0_s001.0'])
+		print
+
+def _shotgroups_to_slates(projectname):
+	shotgroups = m.Shotgroup.find(m.Shotgroup.projectname=='kardemommeby',
+								  joinedload=['shots'])
+	slates = []
+	for i, gr in enumerate(shotgroups):
+		print(gr)
+		shots = [s for s in gr.shots if not s.retired]
+		#if len(shots)>1:
+		slate = sl.create_slate(project=gr.project,
+								shots=shots,
+								shotgroup=gr,
+								commit=False)
+		slates.append(slate)
+	slates[0].commit()
+
+def _shots_to_slates(projectname):
+	shots = m.Shot.find(m.Shot.projectname=='kardemommeby',
+						joinedload=['sequence', 'takes', 'assets'])
+	slates = []
+	for i, s in enumerate(shots):
+		print(s)
+		slate = sl.create_slate(project=s.project,
+								shots=[s],
+								commit=False)
+		slates.append(slate)
+	slates[0].commit()
+
 
 
 def run():
@@ -99,3 +141,7 @@ def run():
 
 if __name__=='__main__':
 	run()
+	import qshot.sql.events
+	qshot.sql.events.NO_EVENTS2 = True
+	#_shotgroups_to_slates('kardemommeby')
+	_shots_to_slates('kardemommeby')
