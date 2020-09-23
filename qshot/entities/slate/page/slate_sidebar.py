@@ -20,21 +20,7 @@ class SideBar(shot_sidebar.SideBar):
 		bx18['seqlist'] = {'boxClass': Box_SlateSeqList,
 		                   'boxTitle': 'Sequences'}
 
-		steps3 = config_tasks.get_steps('Shot', self.config_page['projectname'], playable=True)
-		if self.config_page['project']['code'] == 'solan2':
-			steps3 = [(st.name, st.icon) for st in steps3 if st.code in ('animatic','shoot','comp')]
-		else:
-			steps3 = [(st.name, st.icon) for st in steps3]
-
-		bx18['step'] = {
-		    'boxClass': Box_Step,
-		    'boxTitle': 'Steps',
-		    #'what': 'step',
-		    'objectName': self.objectName()+'/box/step',
-		    'values': steps3,
-		    'boxSuper': 'ListFilterBox'
-		}
-		statuses = config_tasks.get_statuses('Movie', '')
+		statuses = config_tasks.get_statuses('Slate', '')
 		statuses = [(st.name, st.icon) for st in statuses]
 
 		bx18['status'] = {
@@ -44,6 +30,40 @@ class SideBar(shot_sidebar.SideBar):
 		    'values': statuses,
 		    'boxSuper': 'ListFilterBox'
 		}
+
+		import qshot.api.requests as requests
+		tags = requests._sidebar_get_stuff('Slate', 'tagstr', self._projectname)
+		bx18['tagstr'] = {
+		    'boxClass': sidebar_box2.TagFilterBox,
+		    'objectName': self.objectName()+'/box/tags',
+		    'values': tags,
+		    'maximumHeight': 150,
+		    'boxTitle': 'Tags',
+		    'boxSuper': 'ListFilterBox'
+		}
+
+		import qshot.api.requests as requests
+		values = requests._sidebar_get_stuff('Slate', 'moco', self._projectname)
+		bx18['moco'] = {
+		    'boxClass': sidebar_box2.TagFilterBox,
+		    'objectName': self.objectName()+'/box/moco',
+			'showNadaBox': False,
+			'values': ('Yes', 'No'),
+		    'boxHeight': 20,
+		    'boxTitle': 'Moco',
+		    'boxSuper': 'ListFilterBox'
+		}
+
+		bx18['focal_length'] = {
+		    'boxClass': sidebar_box2.TagFilterBox,
+			'showNadaBox': False,
+		    'objectName': self.objectName()+'/box/focal_length',
+		    'values': map(str, [14, 18, 20, 24, 28, 35, 45, 50, 55, 85, 105, 135]),
+		    'boxHeight': 50,
+		    'boxTitle': 'focal_length',
+		    'boxSuper': 'ListFilterBox'
+		}
+
 		boxCollapse = self.sideBarPrefs.get(c.sidebar_boxCollapsed, [])
 		for code, conf in bx18.items():
 			conf['boxCode'] = code
@@ -74,10 +94,17 @@ class SideBar(shot_sidebar.SideBar):
 			condition_groups.append(
 			    make_condition([['status','is',statuses]]))
 
-		steps = self.boxes['step'].get_selected()
-		if steps:
-			condition_groups.append(
-			    make_condition([['step','is',steps]]))
+		for tagBox in ('tagstr', 'moco', 'focal_length'):
+			if self.boxes[tagBox].hasFilters():
+				cond = self.boxes[tagBox].getCondition()
+				if cond['conditions'][0]=='focal_length':
+					value = map(int, cond['conditions'][2])
+					cond['conditions'][2] = value
+				elif cond['conditions'][0]=='moco':
+					value = [{'Yes': True, 'No': False}[cond['conditions'][2][0]]]
+					cond['conditions'][2] = value
+				condition_groups.append(cond)
+				print condition_groups[-1]
 
 		filters = {}
 		if condition_groups:
@@ -86,8 +113,6 @@ class SideBar(shot_sidebar.SideBar):
 			condition_groups.append(cond)
 			filters['conditions'] = make_condition(condition_groups)
 		return filters
-
-
 
 
 class Box_SlateSeqList(sidebar_seqlist.Box_SeqList):
@@ -107,14 +132,13 @@ class Box_Status(sidebar_box2.ListFilterBox):
 		statuses = [x.code for x in statuses]
 		return statuses
 
-
-
-class Box_Step(sidebar_box2.ListFilterBox):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Step')
+class Box_Lens(sidebar_box2.ListFilterBox):
+	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Layer')
 
 	def get_selected(self):
 		slected = self.listWidget.selectedItems()
 		return  [x.text() for x in slected]
+
 
 if __name__ == '__main__':
 	sidebar._demo(SideBar, {'projectname': 'solan2',
