@@ -51,7 +51,7 @@ class SideBar(sidebar.SideBar):
 		# ---------------------------------------------------------------------
 		# TAGS
 		tags = getdata('tags', self._projectname)
-		bx18[c.sb_tags2] = {
+		bx18[c.sb_tags] = {
 		    'boxClass': sidebar_box2.TagFilterBox,
 		    'values': tags,
 		    'maximumHeight': 150,

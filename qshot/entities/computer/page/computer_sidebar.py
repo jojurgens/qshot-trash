@@ -23,7 +23,7 @@ class SideBar(sidebar.SideBar):
 
 		for colname, fit, boxType in [
 		    ('category',      True, 'list'),
-			(c.sb_tags2,      None,  self._tagBox),
+			(c.sb_tags,      None,  self._tagBox),
 		    ('qshot',         50,   'list'),
 		    #('qshot_3',       50,   'list'),
 		    #('qshot_maya',    50,   'list'),
