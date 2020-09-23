@@ -485,7 +485,6 @@ class EntityPage(object):
 		self.pageGrid.LOADER._setCurrentFilters(None, caller='EntityPage.clear')
 
 		self.pageGrid.clear()
-		##self.pageGrid.view3().setCursor(Qt.ArrowCursor)
 
 		if hasattr(self, 'clearSubtabs'):
 			self.clearSubtabs()
@@ -738,10 +737,7 @@ class EntityPage(object):
 				return
 			self.loadManager.loadSubtabs(rows)
 
-		if rows:
-			firstrow = rows[0]
-		else:
-			firstrow = {}
+		firstrow = rows[0] if rows else {}
 
 		notePanel, infoPanel = self.notePanel(), self.infoPanel()
 		if ((notePanel and notePanel.isVisible() and notePanel.width() > 30)

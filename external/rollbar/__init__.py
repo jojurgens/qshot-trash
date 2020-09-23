@@ -407,7 +407,7 @@ def report_exc_info(exc_info=None, request=None, extra_data=None, payload_data=N
             log.warn("Exception while reporting exc_info to Rollbar. %s" % repr(e))
 
 
-def report_message(message, level='error', request=None, extra_data=None, payload_data=None):
+def report_message(message, level='error', request=None, extra_data=None, payload_data=None, add_traceback=False):
     """
     Reports an arbitrary string message to Rollbar.
 
@@ -417,6 +417,8 @@ def report_message(message, level='error', request=None, extra_data=None, payloa
     extra_data: dictionary of params to include with the message. 'body' is reserved.
     payload_data: param names to pass in the 'data' level of the payload; overrides defaults.
     """
+    if add_traceback:
+        print('Unsupported argument to rollbar.report_message(): add_traceback')
     try:
         return _report_message(message, level, request, extra_data, payload_data)
     except Exception as e:
