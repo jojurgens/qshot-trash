@@ -392,6 +392,12 @@ class EntityPage(object):
 
 	def __grid(self): pass
 
+	def reloadWholeShit(self):
+		"""Reload grid and sub tabs. I thibk this is implemented in a million ways,
+		let's try to make a single function for it"""
+		self.loadManager.managerReload(emit_selection_changed=True)
+		self.afterGridSelectionChangedSlot
+
 	def reloadGridFromPage(self, *args, **kwargs):
 		self.loadManager.managerReload(*args, **kwargs)
 
@@ -432,7 +438,8 @@ class EntityPage(object):
 			self.GUI.sub_tabs.clearTabs()
 		if self.GUI.rightPane:
 			self.GUI.rightPane.clearTabs()
-		if self.GUI.detailsTabActive() and self.gui.isMainTab():
+		if self.GUI.detailsTabActive() and not self.gui.isSubTab():
+			qshot.RAISE_HELL('This used to be broken, but seems its working again. Look ouit for side effects')
 			self.GUI.detailsTab().clear()
 			self.GUI.detailsTab().clearGrid()
 
@@ -717,19 +724,12 @@ class EntityPage(object):
 
 		self._log.debug('_after_grid_selection_changed_DATA start')
 		rows = gridSelectionData[qgconst.SL_ROWDATA]
-		view = gridSelectionData[qgconst.SL_VIEW]
 
 		if hasattr(self, '_afterGridSelectionChangedSlot'):
 			# Reroute calls to another method - this is just so we can set
 			# breakpoints in one place
 			self._afterGridSelectionChangedSlot(gridSelectionData)
 			return
-		if self.GUI.detailsTabActive():#
-			if not thisSuckerIsCalledByDetailsTab:
-				# 3i93jd QuickScrub
-				import qshot.entities.shot.form_old.shitform_scratch as details_scratch
-				details_scratch._after_grid_selection_changed(self, view, rows)
-				return
 
 		if self.GUI.sub_tabs or self.rightPane:
 			if self.page_type=='PublishFile':

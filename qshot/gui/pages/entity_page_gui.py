@@ -278,7 +278,8 @@ class EntityPage_Gui(object):
 		                            has_text_search = pageConfig['has_text_search'],)
 		self.page_layout = pg
 
-		if self.hasMainTabs() and self.isMainTab():
+		if self.hasMainTabs() and not self.isSubTab():
+			#qshot.RAISE_HELL('This used to be broken, but seems its working again. Look ouit for side effects')
 			with BlockAppSignals():
 				self.page_layout.centerTabWidget.currentChanged.connect(
 				    lambda *x: self._onSwitchMainTab(*x))
@@ -604,6 +605,7 @@ class EntityPage_Gui(object):
 
 		toolbar.signal_reload_grid.connect(lambda: \
 	                    self.page.reloadGridFromPage(caller='jklhlkjhklj',
+													 emit_selection_changed=True,
 	                                                 busyCursor=True))
 
 		toolbar.signal_open_dir.connect(lambda *x: self.page.cmd_open_dir(*x))
@@ -786,23 +788,17 @@ class EntityPage_Gui(object):
 
 	def __QUERY_GUI(self): pass
 
-	def subTabParent(self):
-		if not self.isSubTab():
-			return
-		return self.HACKSHIT_EntityTabWidget_Page
-
 	def isSubTab(self):
 		return self.page.config_page['is_subtab']
-
-	def isMainTab(self):
-		return not self.config_page['is_subtab']
-
 	def isFormTab(self):
 		# this is wrongs
 		return self.config_page['is_subtab']
 
 	def hasMainTabs(self):
-		return self.config_page.has_shotform
+		thisIsBroken =  self.config_page.has_shotform
+		if thisIsBroken:
+			qshot.RAISE_HELL('suddenly this works again')
+		return False
 
 	def currentMainTab(self, errors='ignore'):
 		# This is so ugly it gives me nose bleeds. But everything having

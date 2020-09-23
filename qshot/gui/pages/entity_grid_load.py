@@ -767,11 +767,17 @@ class GridLoader(object):
 
 		# ======================================================================
 
-		if selectRows or (grid._selected_rows and not inject):
+		if selectRows or (grid._selected_rows and not inject):# or emit_selection_changed:
+			# Shouldnt do this here, let grid.load handle it?
 			selectRows = selectRows or grid._selectedRowIds
-			grid._slectRowsById(selectRows, emit_selection_changed, highlight, highlightColor)
+
+			grid._slectRowsById(selectRows, emitSelectionChanged=False,
+			                    highlight=highlight, highlightColor=highlightColor)
+
 			grid._selected_rows = None
 			message = _printtime_2415(self, tm)
+			if emit_selection_changed:
+				grid.views.currentView._emitSelectionChange('afterSelectionChanged', caller='GridLoader.fillGrid')
 
 		grid.view3().setCursor(Qt.ArrowCursor)
 

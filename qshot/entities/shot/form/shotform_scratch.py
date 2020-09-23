@@ -27,8 +27,8 @@ import qshot.ui.icons_gui.gui_qrc
 class SaveError(Exception):
 	pass
 
-
-def _after_grid_selection_changed(self, view, rows):
+"""
+def __after_grid_selection_changed(self, view, rows):
 	LOG('')
 	if not rows:
 		if hasattr(self, 'PARENT_DETAILS_PAGE'):
@@ -86,6 +86,7 @@ def _after_grid_selection_changed(self, view, rows):
 		# 3i93jd QuickScrub
 		self._after_grid_selection_changed_DATA(view, rows,
 		                                        thisSuckerIsCalledByDetailsTab=True)
+"""
 
 def save_assets_scratch(self, widget, asset_type, value):
 	#TagEditor.tagListChanged.emit > AssetBox.assetBoxChanged.emit > AssetTab.assetBoxChanged.emit...

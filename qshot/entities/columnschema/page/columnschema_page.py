@@ -63,7 +63,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self._log.debug(filters)
 		self.pageGrid.LOADER.load17(filters)
 
-	def _afterGridSelectionChangedSlot(self, gridSelectionData):
+	def afterGridSelectionChangedSlot(self, gridSelectionData):
 		self._log.debug('config_page.Page._afterGridSelectionChangedSlot()')
 		editPanel = self.editPanel()
 		if editPanel is None or 'LazyWidget' in str(editPanel):
