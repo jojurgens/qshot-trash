@@ -525,14 +525,24 @@ class GridLoader(object):
 		locations = {}
 		puppets = dict((x,{}) for x in CONFIG.SOLAN3_PUPPET_COUNT)
 		for id, shotassets in data.items():
-			inject[id] = {'id':id,
-			              'set': '', 'locations': '',
-			              qshot.RELX+'assets': shotassets}
+			assets_by_type = dict((x, [])  for x in ['asset:char', 'asset:prop',
+													 'asset:set', 'asset:setext',
+													 'asset:setprop', 'asset:vehicle',
+													 'asset:vfx'])
+			for ass in shotassets:
+				key = 'asset:' + ass['type'].lower()
+				if key in assets_by_type:
+					assets_by_type[key].append(ass)
+			inject[id] = {
+				'id':id,
+				qshot.RELX+'assets': shotassets
+			}
+			inject[id].update(assets_by_type)
 
-			sets = [x for x in shotassets if x['type'].lower()=='set']
-			if sets:
-				inject[id]['set'] = sets[0]['code']
-				locations[id] = sets[0]['code']
+			#sets = [x for x in shotassets if x['type'].lower()=='set']
+			#if sets:
+			#	inject[id]['set'] = sets[0]['code']
+			#	locations[id] = sets[0]['code']
 
 			if self.project['code'].startswith('solan'):
 				shortnames = [x['shortname'] for x in shotassets if x['shortname']]

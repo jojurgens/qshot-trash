@@ -520,7 +520,6 @@ class Computer(_b.EntityBase, DeclarativeBase):
 	raw_model           = sq.Column(sq.String(128),   default='')
 	processor_type      = sq.Column(sq.String(128),   default='')
 	human_readable_memory = sq.Column(sq.String(128), default='')
-	location            = sq.Column(sq.String(128),   default='')
 	ip_address          = sq.Column(sq.String(128),   default='')
 	last_boot_up_time   = sq.Column(sq.DateTime, info={'no_events': True})
 	number_of_processors= sq.Column(sq.Integer,       default=0)
