@@ -12,8 +12,8 @@ __started__ = None
 
 _STARTED = datetime.datetime.now()
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
-DEV = False # USERNAME=='jo.jurgens' and 'dev' in __file__.lower()
-DEBUGMODE = USERNAME=='jo.jurgens' and 'dev' in __file__#.lower()
+DEV = False # USERNAME=='jo.jurgens' and 'dev' in __file__
+DEBUGMODE = USERNAME=='jo.jurgens' and 'dev' in __file__
 
 # Used when saving qt settings. Only update this when the settings need to be cleared.
 # Not entirely sure if this is used, or if we just use __version__
@@ -131,7 +131,6 @@ HOSTNAME = _socket.gethostname().lower()
 LOCATION = 'home' if HOSTNAME=='joju' else 'oslo'
 
 # =============================================================================
-
 
 class PargArse(object):
 	"""ArgParse can go to Hell"""
@@ -406,8 +405,6 @@ def bootstrap_sqalchemy():
 if __name__=='__main__':
 	from qshot.qt import QtGui,Qt,QtCore
 	qapp = QtGui.QApplication([])
-	#widget = QtGui.QWidget()
-	#widget.show()
 	print(123)
 	thread = background_import()
 	thread2 = background_import()
