@@ -38,6 +38,7 @@ class PageManager(QtGui.QWidget):
 	         'Task': {},
 	         'Overview': {},
 	         'Asset': {},
+	         'Slate': {},
 	         'Sequence': {},
 	         'Scene': {},
 	         'Shot': {},
