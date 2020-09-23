@@ -93,10 +93,18 @@ if 1:
 
 		# SHOT
 		if entity_type=='Shot':
-			result = read3.find_shots(project = projectname,
-			                          caller = caller,
-			                          query_name = query_name,
-			                          **filters)
+			try:
+				result = read3.find_shots(project = projectname,
+										  caller = caller,
+										  query_name = query_name,
+										  **filters)
+			except TypeError:
+				# Slate shot tab fail
+				result = read3.find_shots(project = projectname,
+										  caller = caller,
+										  query_name = query_name,
+										  conditions=filters)
+
 
 		elif entity_type in (qshot.constants.CUTLIST_PAGETYPE,
 		                     qshot.constants.PLAYLIST_PAGETYPE):

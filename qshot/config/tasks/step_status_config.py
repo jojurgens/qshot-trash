@@ -143,7 +143,7 @@ STEP_STATUS_CONFIG = _(
                             'rig',
                             'setdress',
                             ),
-                Slate = ('setup', 'trackers', 'light', 'shoot', 'denoise', 'roto', 'cleanup', 'prep'),
+                Slate    = ('setup', 'tech', 'light', 'shoot'),# 'denoise', 'roto', 'cleanup', 'prep'),#('setup', 'trackers', 'light', 'shoot', 'denoise', 'roto', 'cleanup', 'prep'),
                 Shot     = ('animatic', 'editorial', 'layout', 'block', 'anim', 'cache_anim', 'light', 'render', 'comp'),
                 Sequence = ('animatic', 'editorial', 'layout', 'block', 'anim', 'cache_anim', 'light', 'render', 'comp'),
                 Cut      = ('shoot', 'anim', 'light', 'render', 'comp', 'offline'),

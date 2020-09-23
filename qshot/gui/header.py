@@ -553,7 +553,7 @@ class ProjectNavBar(object):
 			LOG.nag('Show Movie tab')
 			hideOverride.append('Movie')
 
-		if projectname == 'kardemommeby' and qshot._SLATES:
+		if projectname in  ('kardemommeby', 'solan2'): # dbconfig
 			hideOverride.append('Slate')
 
 		if projectname in qsconfig.projects.has_takes:

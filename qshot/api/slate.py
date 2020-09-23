@@ -84,7 +84,11 @@ def get_shortname(shotnames):
 			shortseq = shortseq[1:] # bah
 
 		shot_shortnames = []
-		shotranges = qname.shotnum_groups(seqs_shots[seq], range_str=True)
+		try:
+			shotranges = qname.shotnum_groups(seqs_shots[seq], range_str=True)
+		except:
+			shotranges = {seq: ','.join(seqs_shots[seq])}
+			print('ShotRanges error: %s' % shotranges)
 		name.append('q%s_s%s' % (shortseq, shotranges[seq].replace(' ', '')))
 	return '/'.join(name)
 
@@ -113,13 +117,18 @@ def housekeeping(slate, commit=True):
 	slate.seqcount  = len(slate.sequences)
 	slate.seqnames  = ','.join(sorted(set([s.code for s in slate.sequences])))
 
-	slate.takecount = len(slate.takes)
 
 	slate.assets = []
 	for s in shots:
 		slate.assets.extend([a for a in s.assets
 						   if a.type.lower()=='set' and not a.code.startswith('cg_')])
 	slate.assetnames  = ','.join(sorted(set([s.code for s in slate.assets])))
+
+	slate.takes = []
+	for s in shots:
+		slate.takes.extend([ t for t in s.takes if not t.retired])
+	slate.takenames  = ','.join(sorted(set([s.code for s in slate.takes])))
+	slate.takecount = len(slate.takes)
 
 	slate.moco = any(['moco' in s.tagstr for s in shots])
 	slate.focal_length = ','.join(map(str, sorted(set([s.sm_focallength for s in shots]))))

@@ -67,13 +67,13 @@ class test_Sql_ShotGroup(unittest.TestCase):
 
 		assert slate.shortname == 'q1_s0-2'
 		assert slate.shots == [shots[0], shots[1], shots[2]]
-		assert slate.takes == shots[2].takes
+		assert slate.takes == shots[0].takes + shots[1].takes + shots[2].takes
 
 		# Replace entities
 		sl.add_entities(slate, [shots[3], shots[3].takes[0]], replace=True)
 		assert slate.shortname == 'q1_s3'
 		assert slate.shots == [shots[3]]
-		assert slate.takes == [shots[3].takes[0]]
+		assert slate.takes == shots[3].takes
 
 	def test_remove_entities(self):
 		project, shots, takes = self._create_stuff()
@@ -89,7 +89,7 @@ class test_Sql_ShotGroup(unittest.TestCase):
 		sl.remove_entities(slate, [shots[0]] + shot1_takes)
 		assert slate.shortname == 'q1_s1'
 		assert slate.shots == [shots[1]]
-		assert slate.takes == shot0_takes
+		assert slate.takes == shot1_takes
 
 	def test_shortname(self):
 		assert 'q1_s1'          == sl.get_shortname(['q001.0_s001.0'])
@@ -108,30 +108,32 @@ class test_Sql_ShotGroup(unittest.TestCase):
 		print
 
 def _shotgroups_to_slates(projectname):
-	shotgroups = m.Shotgroup.find(m.Shotgroup.projectname=='kardemommeby',
+	shotgroups = m.Shotgroup.find(m.Shotgroup.projectname==projectname,
 								  joinedload=['shots'])
 	slates = []
 	for i, gr in enumerate(shotgroups):
 		print(gr)
 		shots = [s for s in gr.shots if not s.retired]
-		#if len(shots)>1:
-		slate = sl.create_slate(project=gr.project,
-								shots=shots,
-								shotgroup=gr,
-								commit=False)
+		if shots:
+			slate = sl.create_slate(project=gr.project,
+									shots=shots,
+									shotgroup=gr,
+									commit=False)
 		slates.append(slate)
 	slates[0].commit()
 
 def _shots_to_slates(projectname):
-	shots = m.Shot.find(m.Shot.projectname=='kardemommeby',
+	shots = m.Shot.find(m.Shot.projectname==projectname,
 						joinedload=['sequence', 'takes', 'assets'])
 	slates = []
 	for i, s in enumerate(shots):
-		print(s)
-		slate = sl.create_slate(project=s.project,
-								shots=[s],
-								commit=False)
-		slates.append(slate)
+		if not s.shotgroup_id:
+			if i % 100 == 0:
+				print(s)
+			slate = sl.create_slate(project=s.project,
+									shots=[s],
+									commit=False)
+			slates.append(slate)
 	slates[0].commit()
 
 
@@ -145,3 +147,5 @@ if __name__=='__main__':
 	qshot.sql.events.NO_EVENTS2 = True
 	#_shotgroups_to_slates('kardemommeby')
 	_shots_to_slates('kardemommeby')
+	_shotgroups_to_slates('solan2')
+	_shots_to_slates('solan2')
