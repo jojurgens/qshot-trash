@@ -53,7 +53,7 @@ STEP_STATUS_CONFIG = _(
                       'layout','block','anim','sim','light','render',CLEAN,
                       'denoise', VFX,'comp','geotrack','plate','mocap',
                       'shoot', 'clean','slap', 'offline', 'color2d',
-                      'water','cache_anim','assetsim', 'preview', 'previz',
+                      'water','cache_anim','assetsim', 'preview', 'previz', 'cache_previz',
                       'clothsim', 'hairsim', 'prep', 'prodlight', 'colkey'],
 
     playable_steps_2 = _( # @049231
@@ -116,7 +116,7 @@ STEP_STATUS_CONFIG = _(
                             'bgsketch',
                             'projection',
                             'anim',
-                            'anim', 'cache_anim', 'water',
+                            'anim', 'cache_anim', 'water', 'previz', 'cache_previz',
                             'stbrd_1','edit_1', 'vfx', 'prep', 'prodlight',
                             'block2d', 'anim2d', 'clean2d', 'color2d', 'bglayout', 'bgcolor',
                             'colkey', 'focus', 'sim', 'assetsim', 'clothsim', 'hairsim',
@@ -316,6 +316,8 @@ def get_step_icon(step):
 	    'clean':  qicons2.tasks.cleanup_12,
 	    'water':  qicons2.qshot.water,
 	    'cache_anim': qicons2.filetypes.document_12,
+
+	    'cache_previz': qicons2.filetypes.document_12,
 	    'hairsim': qicons2.qshot.fur,
 	    'clothsim':qicons2.qshot.cloth,
 	    'colkey':  qicons2.qshot.texture,

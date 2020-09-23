@@ -63,7 +63,15 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    tagEditor.TagColumn('vfx_tags', nicename='Vfx Tags',
 		                        hidden=True, private=not SM,
 		                        editable=False),
+
 		    tagEditor.AssetColumn(editable=False, hidden=K5),
+			tagEditor.AssetColumn(editable=False, hidden=True, columnGroup='Asset Types', code='asset:char', nicename='Chars'),
+			tagEditor.AssetColumn(editable=False, hidden=True, columnGroup='Asset Types', code='asset:prop', nicename='Props'),
+			tagEditor.AssetColumn(editable=False, hidden=True, columnGroup='Asset Types', code='asset:set', nicename='Sets'),
+			tagEditor.AssetColumn(editable=False, hidden=True, columnGroup='Asset Types', code='asset:setext', nicename='SetExts'),
+			tagEditor.AssetColumn(editable=False, hidden=True, columnGroup='Asset Types', code='asset:setprop', nicename='SetProps'),
+			tagEditor.AssetColumn(editable=False, hidden=True, columnGroup='Asset Types', code='asset:vehicle', nicename='Vehicles'),
+			tagEditor.AssetColumn(editable=False, hidden=True, columnGroup='Asset Types', code='asset:vfx', nicename='Vfx'),
 
 			('set',         'Set',          'str',  False,      {'private': not dconf.grid_shot__show_set.getbool(projectname),
 		                                                         'textColor': Color2(look.colors.asset.set2) if SM else None}),

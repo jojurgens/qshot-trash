@@ -790,15 +790,13 @@ class EntityPage_Gui(object):
 
 	def isSubTab(self):
 		return self.page.config_page['is_subtab']
+
 	def isFormTab(self):
 		# this is wrongs
 		return self.config_page['is_subtab']
 
 	def hasMainTabs(self):
-		thisIsBroken =  self.config_page.has_shotform
-		if thisIsBroken:
-			qshot.RAISE_HELL('suddenly this works again')
-		return False
+		return self.config_page.has_shotform
 
 	def currentMainTab(self, errors='ignore'):
 		# This is so ugly it gives me nose bleeds. But everything having
