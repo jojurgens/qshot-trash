@@ -525,6 +525,7 @@ class CustomSearchWidget(QtGui.QWidget):
 
 	def setActive(self, state, text, label='Custom Filter', blockSignals=False):
 		pageType = self.parent().config_page['page_type']
+		import qshot.config.gui as config_gui
 		if config_gui.menu_selection(pageType):
 			self._log.debug('')
 			qth.setValue(self.checkBox, state, True)
