@@ -96,6 +96,7 @@ def get_entity_thumbnail_path(entity, size=320, inject=False,
                          transparent_if_missing=True, return_qpath=False):
 	from qshot.thumbnail import extract_thumbnail
 	entdict = entity if isinstance(entity, dict) else entity.__dict__
+
 	if 'version_latest' in entdict:
 		thumbnail = extract_thumbnail(entdict['version_latest'], inject=inject)
 	else:
@@ -106,7 +107,7 @@ def get_entity_thumbnail_path(entity, size=320, inject=False,
 		else:
 			result = thumbnail['thumbnail_path']
 
-	if not result and transparent_if_missing:
+	if (not thumbnail or not result) and transparent_if_missing:
 		result = "C:/qvisten_pipeline/qshot/icons/gui/transparent.png"
 
 	if result and return_qpath:
