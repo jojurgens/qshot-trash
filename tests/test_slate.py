@@ -119,7 +119,7 @@ def _shotgroups_to_slates(projectname):
 									shots=shots,
 									shotgroup=gr,
 									commit=False)
-		slates.append(slate)
+			slates.append(slate)
 	slates[0].commit()
 
 def _shots_to_slates(projectname):
@@ -145,7 +145,7 @@ if __name__=='__main__':
 	run()
 	import qshot.sql.events
 	qshot.sql.events.NO_EVENTS2 = True
-	#_shotgroups_to_slates('kardemommeby')
+	_shotgroups_to_slates('kardemommeby')
 	_shots_to_slates('kardemommeby')
 	_shotgroups_to_slates('solan2')
 	_shots_to_slates('solan2')

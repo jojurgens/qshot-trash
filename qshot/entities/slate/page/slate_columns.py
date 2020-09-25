@@ -43,7 +43,7 @@ class ColumnConfig(ColumnConfig):
 			'no_grouping': [],
 			'defaultColumnWidths': {
 				'assetnames': 88,
-				'code'
+				'code': 128,
 				'created_at': 77,
 				'created_by_str': 83,
 				'focal_length': 50,

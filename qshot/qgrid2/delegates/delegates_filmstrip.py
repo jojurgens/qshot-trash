@@ -305,7 +305,8 @@ if 1:
 		if rowDataX.get('entity_type')==qshot.constants.GALLERY and VIEW_TYPE=='boxView':
 			_paintGalleryIcons(self, index, rowDataX, painter, w, x, y, borderX1, borderY)
 
-		if (rowDataX.get('entity_type') == 'Shot'
+		if (rowDataX.get('entity_type') in ('Shot', 'Slate')
+		    and rowDataX['projectname']=='kardemommeby'
 		    and _USER in ('Jo', 'Angel', 'Morten.S')):
 			_paintShotIcons(self, option, index, rowDataX, painter, w, x, y, borderX1, borderY)
 
@@ -637,28 +638,34 @@ if 1:
 
 
 	def _paintShotIcons(self, option, index, data, painter, w, x, y, borderX1, borderY):
+		if data['entity_type']=='Shot':
+			focalLength = data['sm_focallength']
+		else:
+			try:
+				focalLength = int(float(data['focal_length']))
+			except:
+				focalLength = None
+		moco = 'moco' in data['tagstr'] if data['entity_type']=='Shot' else data['moco']
 
-		if data['entity_type'] in ('Shot', 'Slate') and data['projectname']=='kardemommeby':
-			if self.parent().CONTROLLER.viewManager.currentViewType=='boxView':
-				leftPos = x + 7
-				rightPos = x + w - 20
-				topPos = y + option.rect.height()-15
-				fontColor = 'orange'
-			else:
-				leftPos = x + 2
-				rightPos = x + w - 15
-				topPos = y + 1
-				fontColor = 'yellow'
+		if self.parent().CONTROLLER.viewManager.currentViewType=='boxView':
+			leftPos = x + 7
+			rightPos = x + w - 20
+			topPos = y + option.rect.height()-15
+			fontColor = 'orange'
+		else:
+			leftPos = x + 2
+			rightPos = x + w - 15
+			topPos = y + 1
+			fontColor = 'yellow'
 
-			fontColor = QtGui.QColor(fontColor)
-			painter.setPen(fontColor.toRgb())
-			if data['sm_focallength']:
-				painter.drawText(QtCore.QRect(leftPos, topPos, 30, 12),
-					             Qt.AlignLeft|Qt.AlignTop, '%i' % data['sm_focallength'])
-			if 'tagstr' in data and 'moco' in data['tagstr']:
-				painter.drawText(QtCore.QRect(rightPos, topPos, 12, 12),
-					             Qt.AlignLeft|Qt.AlignTop, 'M')
-
+		fontColor = QtGui.QColor(fontColor)
+		painter.setPen(fontColor.toRgb())
+		if focalLength:
+			painter.drawText(QtCore.QRect(leftPos, topPos, 30, 12),
+		                     Qt.AlignLeft|Qt.AlignTop, '%s' % focalLength)
+		if moco:
+			painter.drawText(QtCore.QRect(rightPos, topPos, 12, 12),
+		                     Qt.AlignLeft|Qt.AlignTop, 'M')
 
 
 	def _paintQuicktimeIcon(self, painter, w, x, y, borderX1, borderY):

@@ -156,6 +156,10 @@ def catch_errors(func):
 				raise type(e), e, sys.exc_info()[2]
 			elif _PRINT_ERRORS:
 				_print_error('catch_errors')
+			# Careful - we may get thousands of errors - deal with this later
+			##if _REPORT_ERRORS:
+			##	##errlogger = ErrorLogger()
+			##	##errlogger.report_message('Warning: '+message, level='warning')
 			return
 		return res
 	return catch_errors_wrapper
