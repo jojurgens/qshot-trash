@@ -64,7 +64,7 @@ if __name__=='__main__':
         for k, v in PROJECTS[prj].items():
             print(u'    {:.<15}{}'.format(k, v))"""])
 
-	Path(PACKAGE_ROOT, '_qshot_projects.py').write(text)
+	Path(r'C:\qvisten_pipeline\_qshot_projects.py').write(text)
 	Path(r'S:\pipeline\qscripts\studio\studio-master\studio\qshot_projects.py').write(text)
 	Path(r'S:\pipeline\qscripts\studio\studio-dev\studio\qshot_projects.py').write(text)
 
