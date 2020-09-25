@@ -153,8 +153,10 @@ class History(object):
 		#self._log.debug('history_go')
 		if (self.history_current, where) == (-1, 1):
 			return
-
-		page, project = self.history[self.history_current + where]
+		try:
+			page, project = self.history[self.history_current + where]
+		except IndexError:
+			return
 		print '%s/%s -- %s/%s' % (self.history_current + where, len(self.history), project, page)
 		self.loader._setPage(page, project, addToHistory=False)
 		self.history_current = self.history_current + where

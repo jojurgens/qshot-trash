@@ -45,8 +45,11 @@ def _eval_old_thumbnail(text):
 				print(repr(err))
 				return {}
 
+
 def extract_thumbnail(entity, sql=False, inject=False):
 	"""Old version from Qshot 2 - creating thumbnails broke"""
+	if entity=='deferred_load':
+		return {}
 	if isinstance(entity, basestring):
 		text = entity
 

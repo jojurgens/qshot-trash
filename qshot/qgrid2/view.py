@@ -1450,7 +1450,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		"""http://doc.qt.io/qt-4.8/qabstractitemview.html#scrollTo"""
 		hor = self.horizontalScrollBar().value()
 		super(TreeView, self).scrollTo(index, hint)
-		self.horizontalScrollBar().setValue(hor);
+		self.horizontalScrollBar().setValue(hor)
 
 	def onClicked(self, index):
 		'''
@@ -1475,11 +1475,21 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		if not _qgrid_config.CLICK:
 			return
 		item = index.internalPointer()
+		columnConfig = item.columnConfig(index)
+		row, col = index.row(), index.column()
+
+		try:
+			_DEBUG = {
+				'clicked cell': columnConfig.code,
+				'clicked cell data': qshot._entity_hash(item.itemData),
+				'page': self.CONTROLLER.appGrid.page()
+			}
+		except:
+			pass
 
 		if item.isGroupingRow:
 			return()
 
-		columnConfig = item.columnConfig(index)
 		if columnConfig.get('showMenuOnSingleClick'):
 			self.contextMenu(None)
 			return
@@ -1487,7 +1497,6 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		if qshotConfig.HIGHLIGHT_ACTIVE_CELL:
 			self.setActiveCell(index)
 
-		row, col = index.row(), index.column()
 		if self.DELEGATE_WITH_EDITOR \
 		   and self.DELEGATE_WITH_EDITOR[:2] != [row, col]:
 			# why are we doing this?

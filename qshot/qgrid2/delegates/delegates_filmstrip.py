@@ -34,7 +34,7 @@ if qshot._timing.OPTIONS['FilmStripDelegate-newTiming']:
 	TNEW = qshot._timing.MAIN_TIMING['FilmStripDelegate-newTiming']
 else:
 	TNEW = None
-
+_USER = qshot.LoggedInUser.user.shortname
 
 class FilmStripDelegate(ThumbnailBaseClass):
 	_guiType = 'QStyledItemDelegate'
@@ -304,6 +304,10 @@ if 1:
 		# temp inline hack - show overlay icon
 		if rowDataX.get('entity_type')==qshot.constants.GALLERY and VIEW_TYPE=='boxView':
 			_paintGalleryIcons(self, index, rowDataX, painter, w, x, y, borderX1, borderY)
+
+		if (rowDataX.get('entity_type') == 'Shot'
+		    and _USER in ('Jo', 'Angel', 'Morten.S')):
+			_paintShotIcons(self, option, index, rowDataX, painter, w, x, y, borderX1, borderY)
 
 		if showQuicktimeIcon:
 			_paintQuicktimeIcon(self, painter, w, x, y, borderX1, borderY)
@@ -628,8 +632,34 @@ if 1:
 
 			fontColor = QtGui.QColor('white')
 			painter.setPen(fontColor.toRgb())
-			painter.drawText(QtCore.QRect(leftPos+5, y + 7, 666, 666),
+			painter.drawText(QtCore.QRect(x, y + 7, 666, 666),
 			                 Qt.AlignLeft|Qt.AlignTop, text)
+
+
+	def _paintShotIcons(self, option, index, data, painter, w, x, y, borderX1, borderY):
+
+		if data['entity_type'] in ('Shot', 'Slate') and data['projectname']=='kardemommeby':
+			if self.parent().CONTROLLER.viewManager.currentViewType=='boxView':
+				leftPos = x + 7
+				rightPos = x + w - 20
+				topPos = y + option.rect.height()-15
+				fontColor = 'orange'
+			else:
+				leftPos = x + 2
+				rightPos = x + w - 15
+				topPos = y + 1
+				fontColor = 'yellow'
+
+			fontColor = QtGui.QColor(fontColor)
+			painter.setPen(fontColor.toRgb())
+			if data['sm_focallength']:
+				painter.drawText(QtCore.QRect(leftPos, topPos, 30, 12),
+					             Qt.AlignLeft|Qt.AlignTop, '%i' % data['sm_focallength'])
+			if 'tagstr' in data and 'moco' in data['tagstr']:
+				painter.drawText(QtCore.QRect(rightPos, topPos, 12, 12),
+					             Qt.AlignLeft|Qt.AlignTop, 'M')
+
+
 
 	def _paintQuicktimeIcon(self, painter, w, x, y, borderX1, borderY):
 

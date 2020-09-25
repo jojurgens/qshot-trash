@@ -276,9 +276,9 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 	for cut in playback_shots:
 		cut['fps'] = _set_fps(cut, OPTIONS)
 		if cut['audio']:
-			if ':' not in cut['audio']:
+			if ':' not in cut['audio'] and not cut['audio'].replace('\\', '/').startswith('//'):
 				# same as above?
-				cut['audio'] = +_AudioPath(cut['_entity']['project']['path_root'] + '/' + cut['audio'], 'audio-4')
+				cut['audio'] = _AudioPath(cut['_entity']['project']['path_root'] + '/' + cut['audio'], 'audio-4')
 	return OPTIONS, playback_shots
 
 def _add_placeholder(e):
