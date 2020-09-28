@@ -1,9 +1,12 @@
 """
-In Dragonframe, go to the Advanced tab of Preferences
- and choose this file for Action Script.
+Receives a list of stuff from DragonFrame (through a bat file) every time a frame is shot: ::
 
- Arguments should be obvious, except "Action" which can
- be one of the following:
+    python shoot_callback.py -seq q666-0 -shot s001-0 -take main-t1 -action CC -frame 7 -exposure 1 -exposure_name X1 -image_path "C:\qvisten\kardemommeby\SHOOTING\q666-0_s001-0.dgn\q666-0_s001-0_Take_main-t1\q666-0_s001-0_main-t1_X1\q666-0_s001-0_main-t1_X1_0001.cr2"
+
+In Dragonframe, go to the Advanced tab of Preferences and choose the
+corresponding bat file in the same folder as this script for Action Script.
+
+Arguments should be obvious, except "Action" which can be one of the following:
 
  "POSITION" is sent whenever Dragonframe moves to a new frame.
    This is probably what you want to use. After shooting
@@ -34,34 +37,12 @@ import os, sys, time
 import datetime as dt
 import argparse
 import socket
+import json
 
 TM = time.time()
-WRITE_LOG = True
+WRITE_LOG = False
 HOSTNAME = socket.gethostname()
 USERNAME = os.getenv('USERNAME', os.getenv('USER'))
-
-def what_happened(args):
-	shotname = '%s_%s' % (args.seq.replace('-', '.'), args.shot.replace('-', '.'))
-	take, frame, exposure, image = args.take, args.frame, args.exposure, args.image_path
-	image_relpath = image.split('SHOOTING\\')[-1]
-	DATA = str({'image': image, 'take': take, 'frame': frame, 'exposure': exposure})
-	if args.action=='POSITION':
-		sys.exit(0)
-	elif args.action=='SHOOT':
-		message = 'Shooting          {shotname} {take} - frame {frame}, exposure {exposure} {image_relpath}#{DATA}'
-	elif args.action=='CC':
-		message = 'Capture Complete: {shotname} {take} - frame {frame}, exposure {exposure}\n\t{image_relpath}#{DATA}'
-	elif args.action=='FC':
-		message = 'Frame Complete:   {shotname} {take} - frame {frame}, exposure {exposure} {image_relpath}#{DATA}'
-	elif args.action=='SAVE':
-		message = 'Saved take {image_relpath}#{DATA}'
-	elif args.action=='EDIT':
-		message = 'Edited take {shotname} {take} - frame {frame}, exposure {exposure} {image_relpath}#{DATA}'
-	else:
-		message = args.action
-	message = message.format(**locals())
-	return message
-
 
 def send_message(message):
 	sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -101,7 +82,7 @@ if __name__=='__main__':
 	args = parser.parse_args()
 
 	print(sys.argv)
-	message = what_happened(args)
+	message = json.dumps(vars(args))
 	print('Message: ' + message)
 	send_message(message)
 	print('Finished in %s sec' % (time.time()-TM))
