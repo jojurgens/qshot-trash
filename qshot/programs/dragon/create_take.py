@@ -72,9 +72,6 @@ def quick_create(shot, text):
 	from qshot.sql.model import Take
 	shot = resolve_entity('Shot', shot, joinedload=['takes', 'sequence', 'project'])
 
-##	            _thumbnail = str({'thumbnail_sizes': [(320, 320)],
-##	                              'thumbnail_path': 'S:/pipeline/qshot_storageX/thumbnails/Assetfile/4970/thumbnail_320.png'}),
-
 	args = dict(code     = '%s - x%i' % (shot.code, len(shot.takes)+1),
 	            name     = 'x%i' % (len(shot.takes)+1),
 	            description = text,
@@ -90,8 +87,6 @@ def quick_create(shot, text):
 	return take
 
 
-#228b save animator etc
-#  TODO: Pass length
 def create_take_db(arg1, seqname='', shotname='',
                    layer='', takenum=1, exposure_num=1,
                    animator='', lighting_camera='', camera_assistant='',
@@ -100,12 +95,9 @@ def create_take_db(arg1, seqname='', shotname='',
                    overwrite=False,
                    include_audio = None,
                    copy_xsheet = None,
-                   #require_xsheet = None,
                    require_audio = False,
                    local_shoot = False,
                    hostname = None,
-                   #error_callback = None,
-                   #IGNORE_AUDIO_DEBUG_HACKALOOBA = False,
                    **swallow):
 	"""
 	Calls ``create_take()`` with database values for given shot. Saves a ``Take``
@@ -115,9 +107,35 @@ def create_take_db(arg1, seqname='', shotname='',
 	:param bool require_xsheet: Raise exception if ``Shot.has_audio`` is True and no x-sheet file can be found.
 	:param bool require_audio:  Raise exception if ``Shot.has_audio`` or the shot has an x-sheet task - and no audio file can be found.
 	"""
+	# MOMME TODO: Slates instead of shots
+	"""
+	{'animator': u'',
+	'aperture': u'0.75',
+	'arg1': u'kardemommeby',
+	'camera': u'02 - Canon 7d',
+	'camera_assistant': u'',
+	'comment': u'\n',
+	'copy_xsheet': False,
+	'exposure_num': 1,
+	'hostname': None,
+	'include_audio': None,
+	'iso': u'160',
+	'layer': u'nissetest',
+	'lens': u'14 CM',
+	'lighting_camera': u'',
+	'local_shoot': True,
+	'overwrite': False,
+	'paths': <odict  {'exposure_name_x': 'q666-0_s001-0_nissetest-t1_X%i', 'layer': u'nissetest', 'frame_hq': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_feed/hq/q666-0_s001-0_nissetest-t1_X1_%04d.%s'), 'shot': None, 'hq_dir': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_feed/hq'), 'take_name': 'nissetest-t1', 'plate_name': 'q666.0_s001.0_nissetest_t1_X1.%04d.%s', 'seq_dir': Path(u'N:/kardemommeby/featurekardemommeby/footage/q666.0'), 'moved': False, 'seq_dir_test': Path(u'N:/kardemommeby/featurekardemommeby/footage/.test/q666.0'), 'shot_shortname': u's001-0', 'scene_dir': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn'), 'exposure_dir_x': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_X%i'), 'backup_dir': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_backup'), 'exposure_num': 1, 'xsheet': Path(u'N:/kardemommeby/featurekardemommeby/footage/.test/q666.0/xsheets/xsheet_q666.0.dgn/xsheet_q666.0_Take_s001-0/take.xml'), 'xml': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/take.xml'), 'project_root': Path(u'N:/kardemommeby/featurekardemommeby'), 'seqname': u'q666.0', '_args': 'get_audio=True, shot=None', 'frame_name_x': 'q666-0_s001-0_nissetest-t1_X%i_%04d.%s', 'hostname': False, 'editorial_dir': Path(u'N:/kardemommeby/featurekardemommeby/editorial/sequences/q666.0/'), 'machine': False, '_keys': ['_args', '_cache_accessed', 'layer', 'seqname', 'shot', 'dont_use_db', 'cached', 'takenum', 'moved', 'machine', 'local_shoot', 'use_path_cache', 'get_audio', 'shotname', 'projectname', 'exposure_num', 'hostname', 'shot_shortname', 'scene_name', 'drive', 'project_root', 'footage_dir', 'seq_dir', 'shot_dir', 'comp_dir', 'output_comp_root', 'output_comp', 'plate_root', 'editorial_root', 'editorial_dir', 'audio_dir', 'dgn_parent', 'scene_dir', 'take_name', 'take_dir', 'exposure_name', 'exposure_name_x', 'exposure_dir', 'exposure_dir_x', 'backup_dir', 'feed_dir', 'hq_dir', 'frame_name', 'frame', 'frame_x', 'frame_name_x', 'frame_feed_name', 'frame_feed', 'frame_hq', 'frame_hq_x', 'plate_dir', 'plate_name', 'seq_dir_test', 'xsheet_root', 'audio_output_dir', 'xsheet_dir', 'xsheet', 'xml'], 'footage_dir': Path(u'N:/kardemommeby/featurekardemommeby/footage'), 'editorial_root': Path(u'N:/kardemommeby/featurekardemommeby/editorial'), 'frame': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_X1/q666-0_s001-0_nissetest-t1_X1_%04d.%s'), 'feed_dir': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_feed'), 'take_dir': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1'), 'audio_output_dir': Path(u'N:/kardemommeby/featurekardemommeby/footage/.test/q666.0/audio'), 'plate_dir': Path(u'N:/kardemommeby/featurekardemommeby/footage/q666.0/shots/q666.0_s001.0/plate/nissetest_t1/v001'), 'frame_feed': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_feed/feed_s001-0_nissetest-t1_X1_%04d.%s'), 'frame_hq_x': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_feed/hq/q666-0_s001-0_nissetest-t1_X%i_%04d.%s'), 'frame_feed_name': 'feed_s001-0_nissetest-t1_X1_%04d.%s', 'frame_name': 'q666-0_s001-0_nissetest-t1_X1_%04d.%s', 'frame_x': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_X%i/q666-0_s001-0_nissetest-t1_X%i_%04d.%s'), 'audio_dir': Path(u'N:/kardemommeby/featurekardemommeby/editorial/sequences/q666.0/audio'), '_cache_accessed': 0, 'get_audio': True, 'dgn_parent': u'C:/qvisten/kardemommeby/SHOOTING', 'xsheet_dir': Path(u'N:/kardemommeby/featurekardemommeby/footage/.test/q666.0/xsheets/xsheet_q666.0.dgn/xsheet_q666.0_Take_s001-0'), 'output_comp': Path(u'N:/kardemommeby/featurekardemommeby/footage/q666.0/shots/q666.0_s001.0/output_comp/v%03d'), 'comp_dir': Path(u'N:/kardemommeby/featurekardemommeby/footage/q666.0/shots/q666.0_s001.0/comp'), 'output_comp_root': Path(u'N:/kardemommeby/featurekardemommeby/footage/q666.0/shots/q666.0_s001.0/output_comp'), 'xsheet_root': Path(u'N:/kardemommeby/featurekardemommeby/footage/.test/q666.0/xsheets'), 'exposure_name': 'q666-0_s001-0_nissetest-t1_X1', 'dont_use_db': False, 'cached': None, 'shotname': u'q666.0_s001.0', 'takenum': 1, 'drive': Path(u'N:/kardemommeby/feature'), 'plate_root': Path(u'N:/kardemommeby/featurekardemommeby/footage/q666.0/shots/q666.0_s001.0/plate'), 'local_shoot': True, 'projectname': u'kardemommeby', 'scene_name': 'q666-0_s001-0', 'use_path_cache': True, 'exposure_dir': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_X1'), 'shot_dir': Path(u'N:/kardemommeby/featurekardemommeby/footage/q666.0/shots/q666.0_s001.0')} at 0x14A86DA0L>,
+	'require_audio': False,
+	'seqname': u'q666.0',
+	'shotname': u'q666.0_s001.0',
+	'shutter': u'1/8',
+	'swallow': {'create_files': True,
+				'error_callback': <function _on_error at 0x0000000014F17DD8>},
+	'takenum': 1}
+	"""
+
 	loc = locals().copy()
-	#del(loc['arg1'])
-	import qshot.api.take as take_api
 	import qshot.programs.dragon.cuts as take_cuts
 
 	shot = _resolve_first_arg(arg1, seqname, shotname,
@@ -128,47 +146,34 @@ def create_take_db(arg1, seqname='', shotname='',
 	    take_paths.get_paths(shot.projectname, shot.seqname, shot.code, layer, takenum,
 	                         local_shoot=local_shoot,  hostname=hostname)
 
+	# Fetch shotlist from Qshot, and extract all data that may be required to
+	# create a take, including heads and tail, audio, etc.
 	cutlist = take_cuts.get_cutlist(shot.projectname, shot.seqname)
 	cut = [c for c in cutlist if c['shotname'] == shot.code][0]
 
 	#---------------------------------------------------------------------------
-	# AUDIO/XSHEET
-	#if not IGNORE_AUDIO_DEBUG_HACKALOOBA:
-	audio_shot = shot.audio_file
-	if audio_shot:
-		audio_shot = shot.audio_file.path
-	if not audio_shot:
-		# paths['audio_shot'] is just them template path; we need to use `cuts` as
-		# long as it includes the heasd/tail numbers. Do we actually need that, or
-		# should we just use basic filename?
-		audio_shot = cut['audio_shot']
+	# AUDIO/XSHEET (not needed on kardemommeby)
+	if shot.projectname != qshot.KARDEMOMMEBY:
+		audio_shot = shot.audio_file
+		if audio_shot:
+			audio_shot = shot.audio_file.path
+		if not audio_shot:
+			# paths['audio_shot'] is just them template path; we need to use `cuts` as
+			# long as it includes the heasd/tail numbers. Do we actually need that, or
+			# should we just use basic filename?
+			audio_shot = cut['audio_shot']
 
-	if include_audio is not False \
-       and (audio_shot or shot.has_dialogue) and layer.startswith('anim'):
-		include_audio = True
-
-##		# Kinda temp'ish
-##		if include_audio or copy_xsheet:
-##			validate = _verify_things(paths)
-
-##		if include_audio and copy_xsheet is not False:
-##			# or xsheet exists, alalala
-##			ok = _verify_xsheet(paths['xsheet'], error_callback)
-##			if not ok:
-##				return False
-##			copy_xsheet = True
-##		if include_audio:
-##			ok = _verify_audio(audio_shot, error_callback)
-##			if not ok:
-##				return False
+		if include_audio is not False \
+		   and (audio_shot or shot.has_dialogue) and layer.startswith('anim'):
+			include_audio = True
 	#---------------------------------------------------------------------------
 
 	args = locals().copy()
 
-	create_scene_folder(paths['scene_dir'])
+	# Create a scene folder (xxx.dgn), with the default DragonFrame folder structure.
 	create_take_folder(paths=paths)
 
-	if copy_xsheet:
+	if copy_xsheet: # Copy an existing take.xml file into the scene folder. This is usually for caeses where a dialogue breakwdown has already been done in a separate Dragon scene
 		source = paths['xsheet']
 		dest = paths['xml']
 		source.copy(dest, overwrite=dconfig.OVERWRITE)
@@ -180,7 +185,7 @@ def create_take_db(arg1, seqname='', shotname='',
 			except:
 				pass
 		assert(source.isfile())
-	else:
+	else: # Write a standard DragonFrame take.xml file, with some extra data added
 		result = write_take_xml(paths['xml'], **args)
 		if isinstance(result, Exception):
 			return
@@ -188,22 +193,28 @@ def create_take_db(arg1, seqname='', shotname='',
 	# Run scan_scene right away after creating folders, in order to create the
 	# actual take. This is just a dirty old hack.
 	import qshot.programs.dragon.scan_scene as scan
-	if CONFIG.reload_dragon:
-		reload(scan)
 
 	# TODO: Dont use resolve_takedata_from_path - just pass the exact values
 	takedata = take_paths.resolve_takedata_from_path(paths['take_dir']) # fixme: resolves takenum wrong
 
-	# scan the take in order to create actual Take database record. This is kinda ugly
+	# Here's some old shit code for you - on Grini movies we would have to scan
+	# the take dir in order to create it in db. Usually, the folder is empty, so
+	# nothing more happens. Sometimes the db connection would fail, so we'd have
+	# orphan takes that would then get created in db once we ran scan_takedir()
+	# on it. But obviously, these things ought to be done separately - and
+	# scan_takedir() should maybe just return data without updating the actual take.
 	take = scan.scan_takedir(takedata, local_shoot=local_shoot, refresh_thumbnail=False, commit=True)
 
-	# set shot's shoot status to Ready if its not set
+	# Collect some data that will be stored in the qshot.json file, in the same location as the take.xml file
+	data = {
+		'project': qshot._entity_hash(shot.project),
+		'shot': qshot._entity_hash(shot),
+		'take': qshot._entity_hash(take),
+		'layer': layer,
+		'takenum':  takenum
+		}
 
-##	if take.status not in ('',None,'rdy'):
-##		take.status = status
-##		if not dragon_config.DRAGON_SET_APERTURE and aperture:
-##			take.aperture = aperture
-	#228b save animator etc
+	# Add more data to the take. Doing it here makes no sense whatsoever
 	for key, value in (('animator',animator),
 	                   ('lighting_camera',lighting_camera),
 	                   ('camera_assistant',camera_assistant),
@@ -215,9 +226,14 @@ def create_take_db(arg1, seqname='', shotname='',
 	                   ('comment',comment)):
 		if value:
 			setattr(take, key, value)
-##	shoot_task = [t for t in take.shots[0].tasks if t.step=='shoot']
-##	if shoot_task and shoot_task[0].status in (None,'','wtg'):
-##		shoot_task[0].status = 'rdy'
+		data[key] = value
+
+	# Write the qshot.json metadata file
+	import json
+	metafile = paths['xml'].parent / 'qshot.json'
+	with open(metafile, 'w') as f:
+		json.dump(data, f)
+
 	return take
 
 """
@@ -269,10 +285,10 @@ def create_take_folder(arg1='', seqname='', shotname='',
                        paths=None,
                        folder_icon=dconfig.DESKTOP_INI, **swallow):
 
-	"""Create a take folder. This includes the default Dragon folder structure and
-	*desktop.ini* files. The *take.xml* file is not created - use ``write_take_xml()``
-	or ``create_take()`` for that.
-	::
+	"""
+	Create a take folder with the default DragonFrame folder structure. The
+	*take.xml* file is not created - use ``write_take_xml()`` or
+	``create_take()`` for that. ::
 
 	   create_take_folder('my_movie', 'q001', 'q001_s001', 'anim', 1)
 
@@ -295,7 +311,7 @@ def create_take_folder(arg1='', seqname='', shotname='',
 		os.system('attrib +s "%s"' % paths['exposure_dir'])
 	else:
 	"""
-	paths['take_dir'].mkdir()
+##	paths['take_dir'].mkdir()
 	paths['exposure_dir'].mkdir()
 	return paths['take_dir']
 
@@ -314,130 +330,6 @@ def create_audio(projectname, seqname):
 	import qshot.programs.dragon.sm_export_audio as sm_export_audio
 	sm_export_audio.main(projectname, seqname)
 
-"""
-##def create_xsheets(projectname='', seqname='', shotname='',
-##                  paths=None,
-##                  overwrite=False, db=True, **swallow):
-##	from qshot.api._base import resolve_entity
-##	reload(take_paths)
-##
-##	shot = _resolve_first_arg(arg1, seqname, shotname, **swallow)
-##	cut
-##
-##	if not shot.audio_file or overwrite:
-##		create_audio(shot.projectname, shot.seqname)
-##		#raise OSError('audio does not exist') # hack
-##
-##	paths = paths or take_paths.get_paths(shot.projectname, shot.seqname,
-##	                                      shot.code, **swallow)
-##	audio = shot.audio_file
-##	audio_length = int((audio.length / 24.0) * 1000000)
-##
-##	#(takedir, length, head=0, tail=0,
-##	# audio='', audio_length=0, overwrite=False, **swallow):
-##
-##	# AUDIO HELL
-##	write_take_xml(takedir = paths['xsheet'],
-##	               take_in = 1,
-##		           take_out = audio.length + post_silence,
-##		           head = audio.head,
-##		           tail = audio.tail,
-##		           audio_file = audio.path,
-##		           audio_length = audio_length,
-##		           overwrite = True)
-##	return Path(paths['xsheet'])
-
-
-def create_xsheets(projectname='', seqname='', shotname='',
-                  audio_file = '',
-                  audio_length = 0,
-                  fps=24,
-                  overwrite=False, db=True, **swallow):
-	from qshot.api._base import resolve_entity
-	reload(take_paths)
-
-	shot = _resolve_first_arg(arg1, seqname, shotname, **swallow)
-	cut
-
-	if not Path(audio_file).exists():
-		raise OSError('audio does not exist')
-
-	paths = paths or take_paths.get_paths(shot.projectname, shot.seqname,
-	                                      shot.code, **swallow)
-	#audio = shot.audio_file
-	audio_length = int((audio.length / float(fps))) * 1000000)
-
-	#(takedir, length, head=0, tail=0,
-	# audio='', audio_length=0, overwrite=False, **swallow):
-
-	# AUDIO HELL
-	write_take_xml(takedir = paths['xsheet'],
-	               take_in = 1,
-		           take_out = audio_length,
-		           head = audio.head,
-		           tail = audio.tail,
-		           audio_file = audio.path,
-		           audio_length = audio_length,
-		           overwrite = True)
-	return Path(paths['xsheet'])
-"""
-
-##def create_xsheets(xsheet_path=None,
-##                   is_xsheet = False,
-##                   #layer = '',
-##                   #takenum = 1,
-##                   #exposure_num = 1,
-##
-##                   #include_audio = None,
-##                   #copy_xsheet = None,
-##                   audio_shot = '',
-##                   length_audio = 0,
-##                   pre_silence = 0,
-##                   #shot_audio_in = 0,
-##                   #shot_audio_out = -1,
-##
-##                   #take_in = 1,
-##                   shot_in = -1,
-##                   shot_out = -1,
-##                   #tail = dconfig.TAIL,
-##                   #post_silence = 0,
-##                   take_out = -1,
-##                   fps = 24,
-##                   #paths = None,
-##                   overwrite=False,
-##                   backup= False,
-##                   callback=None,
-##                   **swallow):
-##
-##	if not Path(audio_shot).exists():
-##		#if callback:
-##		#	return error_callback('Audio file missing: %s' % Path(audio_shot).name)
-##		raise OSError('Audio file missing: %s' % Path(audio_shot).name)
-##
-##	return write_take_xml(**locals())
-####	length_audio_ms = int((length_audio / float(fps)) * 1000000)
-####	pre_silence_ms = int((pre_silence / float(fps)) * 1000000)
-####
-####	xml = Path(xsheet_takedir, 'take.xml')
-####	if not overwrite and xml.exists():
-####		if error_callback:
-####			return error_callback('Error: %s already exists' % xml.parent.name)
-####		raise OSError('%s already exists' % xml.parent.name)
-####
-####	text = xml_template.take_xml(endFrame    = take_out,
-####	                    clipLength  = length_audio_ms,
-####	                    shot_in     = shot_in,
-####	                    shot_out    = shot_out,
-####	                    soundFile   = audio_shot,
-####	                    microsecondOffset = pre_silence_ms)
-####	xml.write(text)
-####	return xml
-
-##
-##def create_xsheet_tasks(shots):
-##	shots
-
-
 def create_xsheets(xsheet_path,
                    is_xsheet = False,
                    #layer = '',
@@ -453,11 +345,11 @@ def create_xsheets(xsheet_path,
                    #shot_audio_out = -1,
 
                    #take_in = 1,
-                   shot_in = -1,
-                   shot_out = -1,
+                   shot_in = 1,
+                   shot_out = 10,
                    #tail = dconfig.TAIL,
                    #post_silence = 0,
-                   take_out = -1,
+                   take_out = 10,
                    fps = 24,
                    #paths = None,
                    #overwrite=False,
@@ -494,7 +386,8 @@ def create_xsheets(xsheet_path,
 				callback('warn', 'Already exists: %s' % xsheet_path.parent.name)
 			return xsheet_path
 
-	args = {'endFrame'    : take_out,
+	args = {'projectname': shot.projectname,
+			'endFrame'    : take_out,
 	        'clipLength'  : length_audio_ms,
 	        'shot_in'     : shot_in,
 	        'shot_out'    : shot_out,

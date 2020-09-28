@@ -38,6 +38,7 @@ _RELX = '_' # backwards compatibility stupidity
 # Sylvia or Arntzen want it back
 _SYLVIAS_HACK = False
 _REAL_BID = False
+KARDEMOMMEBY = 'kardemommeby' # last couple of hacks
 
 
 from .lib import helpers as helpers

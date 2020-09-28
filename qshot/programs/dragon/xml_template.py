@@ -1,4 +1,5 @@
 import os
+import qshot
 _DMX = '\n'.join([('      <scen:channels light="0" showBadge="false" name="LIGHT" '
                    'locationX="0" locationY="0" expanded="false"/>')
                   for i in range(99)])
@@ -22,13 +23,27 @@ XML = u"""\
     <scen:note message="start" frame="[shot_in]" alert="false"/>
     <scen:note message="end" frame="[shot_out]" alert="false"/>
   </scen:xnote>
+
+  [KARDEMOMME_COMMENT_START]
   <scen:xnote name="SOUND" alertable="false"/>
   <scen:xnote name="NORWEGIAN" alertable="false"/>
   <scen:xnote name="ENGLISH" alertable="false"/>
+
+  <scen:xnote name="QSHOT" alertable="false"/>
+    <scen:note alert="false" frame="1" message="slate_id:[[slate_id]]"/>
+    <scen:note alert="false" frame="1" message="slatename:slatename]]"/>
+    <scen:note alert="false" frame="2" message="shot_id:[[shot_id]]"/>
+    <scen:note alert="false" frame="2" message="shotname:[[shotname]]"/>
+    <scen:note alert="false" frame="3" message="take_id:[[take_id]]"/>
+  </scen:xnote>
+  [KARDEMOMME_COMMENT_END]
+
   <scen:edl/>
+  [KARDEMOMME_COMMENT_START]
   <scen:audio soundFileRelative="[soundFile]" soundFile="[soundFile]">
     <scen:segment microsecondOffset="[microsecondOffset]" clipLength="[clipLength]" clipOffset="0"/>
   </scen:audio>
+  [KARDEMOMME_COMMENT_END]
   <scen:stereoSetup leftEyeDominant="true" p0="0" p1="10" p2="0" p3="0" p3Enabled="false" underslung="false" p1Enabled="true" p2Enabled="false"/>
   <scen:dmx3Setup logicIn="" soundLevel="0" liveViewWidth="0" liveViewX="0" liveViewY="0" >
     <scen:programs name="Global">
@@ -71,20 +86,27 @@ IconFile=C:\Program Files (x86)\Common Files\DZED\Dragonframe\FramesFolder.ico
 IconIndex=0
 ConfirmFileOp=0'''
 
-def take_xml(endFrame, shot_in, shot_out, soundFile, clipLength, microsecondOffset):
+def take_xml(projectname, endFrame, shot_in, shot_out, soundFile, clipLength, microsecondOffset):
     """Builds the contents of a DragonFrame ``take.xml`` file.
 
-    The following substutition strings are required:
+    The following substitution strings are required:
 
-    * endFrame
+    * endFrame (total length with handles)
     * shot_in
     * shot_out
     * soundFile
-    * clipLength
+    * clipLength (audio length)
 
     """
+    args = locals().copy()
     #canon_700d = CANON_700D
-    return XML.format(**locals())
+    if projectname==qshot.KARDEMOMMEBY:
+        # Leave out the extra dialogue columns
+        args['KARDEMOMME_COMMENT_START'] = '<!--'
+        args['KARDEMOMME_COMMENT_END'] = '-->'
+    if endFrame==-1:
+        args['endFrame'] = 10
+    return XML.format(**args)
 
 
 

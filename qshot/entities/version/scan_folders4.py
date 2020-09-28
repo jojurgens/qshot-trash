@@ -21,7 +21,7 @@ from qshot.loggers2 import getLogger, getLogName
 LOG = getLogger(__name__)
 LOG.info(__file__)
 FILETYPES = ('exr', 'dpx', 'jpg', 'jpeg', 'png',
-             'tga',  'cr2', 'nef', 'tif', 'tiff') #  todo: move to config
+             'tga',  'cr2', 'nef', 'arw', 'tif', 'tiff') #  todo: move to config
 
 EMPTY_DIRS = []
 TOO_SHORT = []

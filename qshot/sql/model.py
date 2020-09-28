@@ -106,8 +106,12 @@ class Project(_b.EntityBase, DeclarativeBase,
 									 doc=tooltips.ProjectColumns.maya_version.replace('\n', ' '))
 
 	def __repr__(self):
-		return "%s(name='%s', code='%s', id=%s)" \
-				   % (self.__class__.__name__, self.name, self.code, self.id)
+		try:
+			return "%s(name='%s', code='%s', id=%s)" \
+					   % (self.__class__.__name__, self.name, self.code, self.id)
+		except:
+			return "%s(code='%s', id=%s)" \
+					   % (self.__class__.__name__, self.code, self.id)
 
 	def type(self):
 		print("Warning: Use 'project_type', not 'type'")
@@ -1206,10 +1210,10 @@ class Take(_b.EntityBase, DeclarativeBase,
 	comment       = sq.Column(sq.Unicode(2048))
 	# path_base     = sq.Column(sq.String(256), default='') deprecate 2019-04-24
 	created       = sq.Column(sq.Boolean)
-	local_shoot   = _DEFERRED(sq.Column(sq.Boolean, default=False))
-	local_purged  = _DEFERRED(sq.Column(sq.Boolean, default=False))
-	moved         = _DEFERRED(sq.Column(sq.Boolean, default=False))
-	machine       = _DEFERRED(sq.Column(sq.VARCHAR(32), default=''))
+	local_shoot   = sq.Column(sq.Boolean, default=False)
+	local_purged  = sq.Column(sq.Boolean, default=False)
+	moved         = sq.Column(sq.Boolean, default=False)
+	machine       = sq.Column(sq.VARCHAR(32), default='')
 	main          = sq.Column(sq.Boolean)
 	#_overrides    = sq.Column(sq.String(256), info={'join': ','}) deprecate 2019-04-24
 	tagstr        = sq.Column(sq.Unicode(2000), default=u'')
