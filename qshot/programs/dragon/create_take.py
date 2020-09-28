@@ -107,6 +107,34 @@ def create_take_db(arg1, seqname='', shotname='',
 	:param bool require_xsheet: Raise exception if ``Shot.has_audio`` is True and no x-sheet file can be found.
 	:param bool require_audio:  Raise exception if ``Shot.has_audio`` or the shot has an x-sheet task - and no audio file can be found.
 	"""
+	# MOMME TODO: Slates instead of shots
+	"""
+	{'animator': u'',
+	'aperture': u'0.75',
+	'arg1': u'kardemommeby',
+	'camera': u'02 - Canon 7d',
+	'camera_assistant': u'',
+	'comment': u'\n',
+	'copy_xsheet': False,
+	'exposure_num': 1,
+	'hostname': None,
+	'include_audio': None,
+	'iso': u'160',
+	'layer': u'nissetest',
+	'lens': u'14 CM',
+	'lighting_camera': u'',
+	'local_shoot': True,
+	'overwrite': False,
+	'paths': <odict  {'exposure_name_x': 'q666-0_s001-0_nissetest-t1_X%i', 'layer': u'nissetest', 'frame_hq': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_feed/hq/q666-0_s001-0_nissetest-t1_X1_%04d.%s'), 'shot': None, 'hq_dir': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_feed/hq'), 'take_name': 'nissetest-t1', 'plate_name': 'q666.0_s001.0_nissetest_t1_X1.%04d.%s', 'seq_dir': Path(u'N:/kardemommeby/featurekardemommeby/footage/q666.0'), 'moved': False, 'seq_dir_test': Path(u'N:/kardemommeby/featurekardemommeby/footage/.test/q666.0'), 'shot_shortname': u's001-0', 'scene_dir': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn'), 'exposure_dir_x': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_X%i'), 'backup_dir': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_backup'), 'exposure_num': 1, 'xsheet': Path(u'N:/kardemommeby/featurekardemommeby/footage/.test/q666.0/xsheets/xsheet_q666.0.dgn/xsheet_q666.0_Take_s001-0/take.xml'), 'xml': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/take.xml'), 'project_root': Path(u'N:/kardemommeby/featurekardemommeby'), 'seqname': u'q666.0', '_args': 'get_audio=True, shot=None', 'frame_name_x': 'q666-0_s001-0_nissetest-t1_X%i_%04d.%s', 'hostname': False, 'editorial_dir': Path(u'N:/kardemommeby/featurekardemommeby/editorial/sequences/q666.0/'), 'machine': False, '_keys': ['_args', '_cache_accessed', 'layer', 'seqname', 'shot', 'dont_use_db', 'cached', 'takenum', 'moved', 'machine', 'local_shoot', 'use_path_cache', 'get_audio', 'shotname', 'projectname', 'exposure_num', 'hostname', 'shot_shortname', 'scene_name', 'drive', 'project_root', 'footage_dir', 'seq_dir', 'shot_dir', 'comp_dir', 'output_comp_root', 'output_comp', 'plate_root', 'editorial_root', 'editorial_dir', 'audio_dir', 'dgn_parent', 'scene_dir', 'take_name', 'take_dir', 'exposure_name', 'exposure_name_x', 'exposure_dir', 'exposure_dir_x', 'backup_dir', 'feed_dir', 'hq_dir', 'frame_name', 'frame', 'frame_x', 'frame_name_x', 'frame_feed_name', 'frame_feed', 'frame_hq', 'frame_hq_x', 'plate_dir', 'plate_name', 'seq_dir_test', 'xsheet_root', 'audio_output_dir', 'xsheet_dir', 'xsheet', 'xml'], 'footage_dir': Path(u'N:/kardemommeby/featurekardemommeby/footage'), 'editorial_root': Path(u'N:/kardemommeby/featurekardemommeby/editorial'), 'frame': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_X1/q666-0_s001-0_nissetest-t1_X1_%04d.%s'), 'feed_dir': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_feed'), 'take_dir': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1'), 'audio_output_dir': Path(u'N:/kardemommeby/featurekardemommeby/footage/.test/q666.0/audio'), 'plate_dir': Path(u'N:/kardemommeby/featurekardemommeby/footage/q666.0/shots/q666.0_s001.0/plate/nissetest_t1/v001'), 'frame_feed': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_feed/feed_s001-0_nissetest-t1_X1_%04d.%s'), 'frame_hq_x': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_feed/hq/q666-0_s001-0_nissetest-t1_X%i_%04d.%s'), 'frame_feed_name': 'feed_s001-0_nissetest-t1_X1_%04d.%s', 'frame_name': 'q666-0_s001-0_nissetest-t1_X1_%04d.%s', 'frame_x': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_X%i/q666-0_s001-0_nissetest-t1_X%i_%04d.%s'), 'audio_dir': Path(u'N:/kardemommeby/featurekardemommeby/editorial/sequences/q666.0/audio'), '_cache_accessed': 0, 'get_audio': True, 'dgn_parent': u'C:/qvisten/kardemommeby/SHOOTING', 'xsheet_dir': Path(u'N:/kardemommeby/featurekardemommeby/footage/.test/q666.0/xsheets/xsheet_q666.0.dgn/xsheet_q666.0_Take_s001-0'), 'output_comp': Path(u'N:/kardemommeby/featurekardemommeby/footage/q666.0/shots/q666.0_s001.0/output_comp/v%03d'), 'comp_dir': Path(u'N:/kardemommeby/featurekardemommeby/footage/q666.0/shots/q666.0_s001.0/comp'), 'output_comp_root': Path(u'N:/kardemommeby/featurekardemommeby/footage/q666.0/shots/q666.0_s001.0/output_comp'), 'xsheet_root': Path(u'N:/kardemommeby/featurekardemommeby/footage/.test/q666.0/xsheets'), 'exposure_name': 'q666-0_s001-0_nissetest-t1_X1', 'dont_use_db': False, 'cached': None, 'shotname': u'q666.0_s001.0', 'takenum': 1, 'drive': Path(u'N:/kardemommeby/feature'), 'plate_root': Path(u'N:/kardemommeby/featurekardemommeby/footage/q666.0/shots/q666.0_s001.0/plate'), 'local_shoot': True, 'projectname': u'kardemommeby', 'scene_name': 'q666-0_s001-0', 'use_path_cache': True, 'exposure_dir': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_X1'), 'shot_dir': Path(u'N:/kardemommeby/featurekardemommeby/footage/q666.0/shots/q666.0_s001.0')} at 0x14A86DA0L>,
+	'require_audio': False,
+	'seqname': u'q666.0',
+	'shotname': u'q666.0_s001.0',
+	'shutter': u'1/8',
+	'swallow': {'create_files': True,
+				'error_callback': <function _on_error at 0x0000000014F17DD8>},
+	'takenum': 1}
+	"""
+
 	loc = locals().copy()
 	import qshot.programs.dragon.cuts as take_cuts
 
@@ -142,10 +170,10 @@ def create_take_db(arg1, seqname='', shotname='',
 
 	args = locals().copy()
 
-
+	# Create a scene folder (xxx.dgn), with the default DragonFrame folder structure.
 	create_take_folder(paths=paths)
 
-	if copy_xsheet:
+	if copy_xsheet: # Copy an existing take.xml file into the scene folder. This is usually for caeses where a dialogue breakwdown has already been done in a separate Dragon scene
 		source = paths['xsheet']
 		dest = paths['xml']
 		source.copy(dest, overwrite=dconfig.OVERWRITE)
@@ -157,7 +185,7 @@ def create_take_db(arg1, seqname='', shotname='',
 			except:
 				pass
 		assert(source.isfile())
-	else:
+	else: # Write a standard DragonFrame take.xml file, with some extra data added
 		result = write_take_xml(paths['xml'], **args)
 		if isinstance(result, Exception):
 			return
@@ -165,14 +193,16 @@ def create_take_db(arg1, seqname='', shotname='',
 	# Run scan_scene right away after creating folders, in order to create the
 	# actual take. This is just a dirty old hack.
 	import qshot.programs.dragon.scan_scene as scan
-##	if CONFIG.reload_dragon:
-##		reload(scan)
 
 	# TODO: Dont use resolve_takedata_from_path - just pass the exact values
 	takedata = take_paths.resolve_takedata_from_path(paths['take_dir']) # fixme: resolves takenum wrong
 
-	# Scan the take in order to create actual Take database record. This is kinda ugly
-	# No, seriously, it's VERY ugly! Gotta fix this - NO WAIT, IT'S BRILLIANT - not having the take in db will help us when connection to db fails (stupid 5g)
+	# Here's some old shit code for you - on Grini movies we would have to scan
+	# the take dir in order to create it in db. Usually, the folder is empty, so
+	# nothing more happens. Sometimes the db connection would fail, so we'd have
+	# orphan takes that would then get created in db once we ran scan_takedir()
+	# on it. But obviously, these things ought to be done separately - and
+	# scan_takedir() should maybe just return data without updating the actual take.
 	take = scan.scan_takedir(takedata, local_shoot=local_shoot, refresh_thumbnail=False, commit=True)
 
 	# Collect some data that will be stored in the qshot.json file, in the same location as the take.xml file
@@ -255,10 +285,10 @@ def create_take_folder(arg1='', seqname='', shotname='',
                        paths=None,
                        folder_icon=dconfig.DESKTOP_INI, **swallow):
 
-	"""Create a take folder. This includes the default Dragon folder structure and
-	*desktop.ini* files. The *take.xml* file is not created - use ``write_take_xml()``
-	or ``create_take()`` for that.
-	::
+	"""
+	Create a take folder with the default DragonFrame folder structure. The
+	*take.xml* file is not created - use ``write_take_xml()`` or
+	``create_take()`` for that. ::
 
 	   create_take_folder('my_movie', 'q001', 'q001_s001', 'anim', 1)
 
@@ -315,11 +345,11 @@ def create_xsheets(xsheet_path,
                    #shot_audio_out = -1,
 
                    #take_in = 1,
-                   shot_in = -1,
-                   shot_out = -1,
+                   shot_in = 1,
+                   shot_out = 10,
                    #tail = dconfig.TAIL,
                    #post_silence = 0,
-                   take_out = -1,
+                   take_out = 10,
                    fps = 24,
                    #paths = None,
                    #overwrite=False,

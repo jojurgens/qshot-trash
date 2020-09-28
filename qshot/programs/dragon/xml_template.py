@@ -19,15 +19,25 @@ XML = u"""\
       <scen:setting property="White Balance" value="Tungsten"/>
     </scen:cameraSettings>
   </scen:pass>
-  [KARDEMOMME_COMMENT_START]
   <scen:xnote name="NOTES">
     <scen:note message="start" frame="[shot_in]" alert="false"/>
     <scen:note message="end" frame="[shot_out]" alert="false"/>
   </scen:xnote>
+
+  [KARDEMOMME_COMMENT_START]
   <scen:xnote name="SOUND" alertable="false"/>
   <scen:xnote name="NORWEGIAN" alertable="false"/>
   <scen:xnote name="ENGLISH" alertable="false"/>
+
+  <scen:xnote name="QSHOT" alertable="false"/>
+    <scen:note alert="false" frame="1" message="slate_id:[[slate_id]]"/>
+    <scen:note alert="false" frame="1" message="slatename:slatename]]"/>
+    <scen:note alert="false" frame="2" message="shot_id:[[shot_id]]"/>
+    <scen:note alert="false" frame="2" message="shotname:[[shotname]]"/>
+    <scen:note alert="false" frame="3" message="take_id:[[take_id]]"/>
+  </scen:xnote>
   [KARDEMOMME_COMMENT_END]
+
   <scen:edl/>
   [KARDEMOMME_COMMENT_START]
   <scen:audio soundFileRelative="[soundFile]" soundFile="[soundFile]">

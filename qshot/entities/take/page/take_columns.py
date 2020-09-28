@@ -56,11 +56,11 @@ class VersionMasterDelegate(qgrid_delegates.CheckBoxDelegate):
 
 class ColumnConfig(qgrid_columns.ColumnConfig3):
 
-	def __init__(self, projectname, gridConfig=None, **swallow):
-		self.projectname = projectname
-		SM = projectname.technique=='Stop Motion'
-		K5 = projectname.code=='knerten5'
-		NOT_SM = NOT_SM = not SM
+	def __init__(self, project, gridConfig=None, **swallow):
+		self.project = project
+		SM = project['technique'] =='Stop Motion'
+		K5 = project['code']=='knerten5'
+		NOT_SM = not SM
 
 		shot_tip = ('This columns shows read-only data from the shot that each '
 		            'take is linked to. Go to the Shot page to edit it.')
