@@ -175,13 +175,16 @@ def create_take_db(arg1, seqname='', shotname='',
 	# No, seriously, it's VERY ugly! Gotta fix this - NO WAIT, IT'S BRILLIANT - not having the take in db will help us when connection to db fails (stupid 5g)
 	take = scan.scan_takedir(takedata, local_shoot=local_shoot, refresh_thumbnail=False, commit=True)
 
-	# set shot's shoot status to Ready if its not set
+	# Collect some data that will be stored in the qshot.json file, in the same location as the take.xml file
+	data = {
+		'project': qshot._entity_hash(shot.project),
+		'shot': qshot._entity_hash(shot),
+		'take': qshot._entity_hash(take),
+		'layer': layer,
+		'takenum':  takenum
+		}
 
-##	if take.status not in ('',None,'rdy'):
-##		take.status = status
-##		if not dragon_config.DRAGON_SET_APERTURE and aperture:
-##			take.aperture = aperture
-	#228b save animator etc
+	# Add more data to the take. Doing it here makes no sense whatsoever
 	for key, value in (('animator',animator),
 	                   ('lighting_camera',lighting_camera),
 	                   ('camera_assistant',camera_assistant),
@@ -193,6 +196,14 @@ def create_take_db(arg1, seqname='', shotname='',
 	                   ('comment',comment)):
 		if value:
 			setattr(take, key, value)
+		data[key] = value
+
+	# Write the qshot.json metadata file
+	import json
+	metafile = paths['xml'].parent / 'qshot.json'
+	with open(metafile, 'w') as f:
+		json.dump(data, f)
+
 	return take
 
 """
