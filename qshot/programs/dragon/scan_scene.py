@@ -38,9 +38,7 @@ def _log1(level, text, verbosity, start_time=0, housekeeping=False):
 
 
 def find_takes(shots):
-	for shot in shots: # shot = shits[0]
-		#shot = shot.copy()
-		#shot['shotname'] = shot.pop('code') # code/shotname is handled by get_paths()
+	for shot in shots:
 		for local_shoot in (True,False):
 			paths = take_paths.get_paths(local_shoot=local_shoot, **shot)
 			if paths['scene_dir'].exists():
@@ -82,12 +80,8 @@ def scan_takedir(take,
 	_cut = _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=local_shoot)
 	length_xsheet = DATA.get('length_xsheet')
 	length_take_before_scan = TAKE.length_real
-	print '    scan_takedir: read xml',round(time.time()-tm, 3)
-	#api_take.update(TAKE, commit=False, **DATA)
+	##print '    scan_takedir: read xml',round(time.time()-tm, 3)
 
-	# TEMP X1 - refactor
-	# use actual exposure dir for now?
-	#exposure_dir = DIRHACK('exposure', takedata)
 	paths = take_paths.get_paths(**takedata)
 
 	#---------------------------------------------------------------------------
@@ -116,9 +110,6 @@ def scan_takedir(take,
 			        'result': 'missing_folder'}
 		return None
 
-##	if not TAKE.length_real and not files_fullres:
-##      return jabba jabba
-
 	if TAKE.length_real and not files_fullres:
 		# Maybe take has beeen moved to server, but Take.moved is still False
 		qshot.sql.events.NO_EVENTS2 = no_events
@@ -142,7 +133,6 @@ def scan_takedir(take,
 ##	        or TAKE.started > dt.datetime(2017, 9, 17)):
 ##		0
 	_set_filedates(TAKE, paths, files_fullres)
-
 
 	if not force \
 	   and TAKE.length_real == len(files_fullres) \
@@ -375,61 +365,6 @@ def _resolve_things(takedata, vrb, st):
 		    project, shot, code, commit=False, data=takedata)
 	return project, shot, code, TAKE, takedata
 
-# 2.3.7 - probably not used
-def _resolve_things_REFACTOR(takedata, vrb, st):
-	# Get project and shot from database
-	if isinstance(takedata, dict) and 'id' in takedata:
-		TAKE = api.resolve('Take', takedata)
-		return TAKE.project, TAKE.shots[0], TAKE.code, TAKE, TAKE.extract()
-	elif 'model.Take' in str(type(takedata)):
-		_log1(3, 'Take is already database record', vrb, st)
-		TAKE = takedata
-		return TAKE.project, TAKE.shots[0], TAKE.code, TAKE, TAKE.extract()
-
-	project = api.resolve('Project',
-	                      takedata.get('projectname',takedata.get('project')))
-	shot = api.resolve('Shot',
-		               takedata.get('shotname',takedata.get('shot')),
-	                   project,
-	                   joinedload=['sequence', 'tasks'])
-
-	_log1(3, u'Found project: ' + repr(project), vrb, st)
-	_log1(2, u'Found shot: ' + repr(shot), vrb, st)
-
-
-	if isinstance(takedata, dict):
-		TAKE = api.resolve('Take', takedata.get('take',
-		                                takedata.get('takename',
-		                                    takedata.get('code'))),
-		                   project)
-		code = TAKE.code
-		takedata = TAKE.extract()
-	else:
-		code = api_take.get_code(**takedata)
-		# Get take from database. Create it if it doesn't exist.
-		# todo: Maybe `create_if` is a little unintuitive
-		TAKE = api_take.create_if(project, shot, code, commit=False)
-		takedata = TAKE.extract()
-	return project, shot, code, TAKE, takedata
-
-
-def __qshot_30_set_take_status(TAKE, DATA, shot):
-	"""Auto set status if it hasn't been set already"""
-	if TAKE.status in (None,'','wtg','rdy','Planned','planned'):
-		# set to In Progress if any frames have been shot, else Ready to Start
-		status = ['rdy','ip'][DATA['length_real'] > 0]
-
-		# this ALWAYS commits!
-		if qshot.DEV:
-			take_commands.set_take_status(TAKE, status, shot=shot)
-		else:
-			try:
-				take_commands.set_take_status(TAKE, status, shot=shot)
-			except Exception as err:
-				print 'ERROR: set_take_status failed'
-				print repr(err)
-				DATA['status'] = status
-
 
 def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
 	# todo: Which camera to read
@@ -555,7 +490,6 @@ def scan_denoisedir(takedata, refresh_thumbnail=True, commit=True,
 	return TAKE
 
 
-# improved a lot in 2.3.7
 def scan_cleanupdir(takedata, refresh_thumbnail=False, commit=True,
                     start_time=0, verbosity=3, local_shoot=None,
                     thumbnail_subprocess=False):
@@ -659,8 +593,6 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	very_cheap_exposure_hack(db_versions)
 	return db_versions
 
-
-# 2.3.7
 def very_cheap_exposure_hack(db_versions):
 	changed = False
 	for v in db_versions:
@@ -717,48 +649,49 @@ import qshot.loggers2 as loggers
 logname = loggers.getLogName(__file__)
 log = loggers.getLogger(logname).debug
 
+### From scan_scene_command.py
 ##if __name__=='__main__':
-##	TAKEDATA = {'NEW': True,
-##	            'code': u'q008.0_s003.0_anim1_t4',
-##	            'id': 4354,
-##	            'local_shoot': True,
-##	            'layer': u'anim1',
-##	            'takenum': 4,
-##	            'project_id': 958,
-##	            'projectname': u'hakkebakke',
-##	            'retired': False,
-##	            'rotate': None,
-##	            'seqname': u'q008.0',
-##	            'sequence_id': 2604,
-##	            'shotname': u'q008.0_s003.0'}
-##	scan_takedir(TAKEDATA)
-
-# cleanup_shot solan2 cleanup_shot q002.0_s014.0
-if __name__=='__main__':
-	print '-'*100
-	print 'SCRIPT',__file__
-	print 'ARGS  ',' '.join(sys.argv[1:])
-	print '-'*100
-	if len(sys.argv)==1:
-		projectname, takename = 'solan2', 'q002.0_s016.0_anim1_t1'
-	else:
-		projectname, takename = sys.argv[1], sys.argv[2]
-	from qshot.sql.model import Take
-	take = Take.find_one(Take.projectname==projectname,
-	                     Take.code==takename)
-	if len(sys.argv)==1:
-		scan_cleanupdir(take)
-	if len(sys.argv) > 3:
-		scan_denoisedir(take)
-	else:
-		scan_convertdir(take)
-
-
-"""
-from qshot.sql.model import Take
-takes = Take.find(Take.projectname=='solan2',
-                  Take.status!='omt',
-                  Take.status!='planned')
-for t in takes:
-	scan_takedir(t)
-"""
+##	print '-'*100
+##	print 'SCRIPT',__file__
+##	print 'ARGS  ',' '.join(sys.argv[1:])
+##	print '-'*100
+##	if len(sys.argv)==1:
+##		projectname, takename = 'solan2', 'q002.0_s016.0_anim1_t1'
+##	else:
+##		projectname, takename = sys.argv[1], sys.argv[2]
+##	from qshot.sql.model import Take
+##	take = Take.find_one(Take.projectname==projectname,
+##	                     Take.code==takename)
+##	if len(sys.argv)==1:
+##		scan_cleanupdir(take)
+##	if len(sys.argv) > 3:
+##		scan_denoisedir(take)
+##	else:
+##		scan_convertdir(take)
+##
+##			if what in ('cleanup_shot', 'denoise_shot'):
+##		# cleanup_shot solan2 q002.0_s014.0
+##		shotnames = [x.strip() for x in takename.split(',')]
+##		takes = []
+##		if len(shotnames)==1:
+##			takes = Take.find(Take.projectname==projectname,
+##			                  Take.code.like(takename+'%'))
+##		else:
+##			ors = [Take.code.like(x+'%') for x in shotnames]
+##			takes = Take.find(Take.projectname==projectname, or_(*ors))
+##		for take in takes:
+##			if not take.status or take.status.lower() in ('omt','planned'):
+##				continue
+##			if what=='cleanup_shot':
+##				scan.scan_cleanupdir(take)
+##			else:
+##				scan.scan_denoisedir(take, refresh_thumbnail=False)
+##
+##
+##	else:
+##		take = Take.find_one(Take.projectname==projectname,
+##		                     Take.code==takename)
+##		if what=='cleanup':
+##			scan.scan_cleanupdir(take=False)
+##		if what=='denoise':
+##			scan.scan_denoisedir(take=False)

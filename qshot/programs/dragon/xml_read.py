@@ -6,7 +6,6 @@ import qshot
 from qshot import Path
 import untangle # path may need to be set by qshot.startup(), so import this last
 
-
 def read(xmlfile):
     from qshot import Path
     xmlfile = Path(xmlfile)
@@ -27,7 +26,6 @@ def read(xmlfile):
     _extract_notes(NOTES, data)
 
     data = _cleanup(data)
-    # fuck this cleanup shit
     for k, v in [(kk,vv) for kk,vv in data.items() if kk.startswith('X')]:
         for i, cam in enumerate(data[k]['cameraSettings']):
             data[k]['cameraSettings'][i] = _cleanup(cam)
@@ -40,9 +38,7 @@ def read(xmlfile):
         'modified': xmlfile.modified().str,
         'text': text
     }
-
     return data
-
 
 
 def _extract_node(node, data, NOTES, xmlfile=''):
@@ -69,10 +65,6 @@ def _extract_node(node, data, NOTES, xmlfile=''):
 
     for child in node.children:
         name = child._name
-##        if node.children:
-##            print node._name, node.children
-##            pikkefitte = [_extract_node(c, -1, -1, xmlfile) for c in node.children]
-##            print node._name, pikkefitte
 
         if name in ('scen_channels', 'scen_stereoSetup', 'scen_xsheetColumn',
                     'scen_dmx3Setup', 'scen_mocoSetup'):
@@ -114,9 +106,6 @@ def _extract_node(node, data, NOTES, xmlfile=''):
         elif notes:
             entry = notes._attributes
             if 'name' not in entry:
-                # something strange in G:/solan3/footage/q009.0/xsheets/xsheet_q009.0.dgn/xsheet_q009.0_Take_s010-0/take.xml
-                # copied to "C:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\takef*ckfail.xml"
-                import qshot.core
                 msg = 'xml read fail: %s' % xmlfile
                 print msg
                 # Got 33 000 of these on messages on Rollbar, so let's turn it off
@@ -126,17 +115,12 @@ def _extract_node(node, data, NOTES, xmlfile=''):
                 name = entry['name'].lower()
                 NOTES.setdefault(name, [])
                 for c1 in notes.children:
-    ##              values = c1._attributes
-    ##              values['frame'] = int(values['frame'])
                     NOTES[name].append(c1._attributes)
-    ##                for c2 in c1.children:
-    ##                    print '       c2',c2._name, c2._attributes
 
         elif sorted(extracted.keys()) == [u'property', u'value']:
             if extracted['property'] in ('External Flash', 'color', 'Picture Style',):
                 continue
             data[extracted['property']] = extracted['value']
-##            print  extracted['property'], extracted['value']
 
         elif extracted.keys()==['setting']:
             name = extracted['setting']['property']
@@ -149,8 +133,6 @@ def _extract_node(node, data, NOTES, xmlfile=''):
                 data.setdefault(name, [])
                 data[name].append(extracted)
             elif name == 'xnote':
-                # there may be some fringe cases where multiple cameras are used
-                #if 'frame' in
                 data.setdefault('notes', {})
                 data['notes'].setdefault(extracted['name'], [])
                 if 'note' in extracted:
@@ -191,10 +173,7 @@ def _cleanup(item):
                     pass
         else:
             item[k] = str(v)
-##                elif all([x.isdigit() for x in v.replace('.','')]):
-##                    item[k] = round(float(v), len(v.split('.')[1]))
     return item
-
 
 
 def _extract_camera(data):
@@ -217,9 +196,6 @@ def _extract_camera(data):
             # At least it's fixed now...
             exposure = data['X1']
 
-##    for exposure in [v for k,v in data.items() if k.startswith('X')]:
-##        for cam in exposure['cameraSettings']:
-
     try:
         # This failed on solan3 when extracting xsheets
         # captureSource = 'Live! Cam Chat HD VF0790'
@@ -239,7 +215,6 @@ def _extract_notes(NOTES, data):
         return
 
     notes2 = {}
-    #data['notes'] = NOTES
 
     for category in NOTES:
         notes2.setdefault(category, {})
@@ -253,8 +228,6 @@ def _extract_notes(NOTES, data):
             fr[entry['frame']][category] = entry['message']
     data['notes'] = notes2
     data['notes_frames'] = fr
-
-
 
 
 if __name__=='__main__':

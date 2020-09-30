@@ -473,9 +473,6 @@ def local_machine_hack(paths):
 	QShot uses UNC paths by default for local take folder paths. If the dgn
 	folder in question exists in local shoot folder, use that instead.
 	"""
-##	for k,v in paths.items():
-##		if 'qvisten' in str(v):
-##			print k.ljust(20), v
 	import socket
 	hostname = socket.gethostname().lower()
 	unc = r'\\%s\qvisten' % hostname

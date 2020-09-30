@@ -34,9 +34,7 @@ def _log1(level, text, verbosity, start_time=0):
 
 
 def find_takes(shots):
-	for shot in shots: # shot = shits[0]
-		#shot = shot.copy()
-		#shot['shotname'] = shot.pop('code') # code/shotname is handled by get_paths()
+	for shot in shots:
 		for local_shoot in (True,False):
 			paths = take_paths.get_paths(local_shoot=local_shoot, **shot)
 			if paths['scene_dir'].exists():
@@ -66,18 +64,10 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 		import socket
 		TAKE.local_shoot = local_shoot
 		TAKE.machine = socket.gethostname()
-
-##	if not TAKE.id:
-##		if CONFIG.MULTI_EXPOSURE:
-##			paths = take_paths.get_paths(dragon_only=False, **takedata)
-##			TAKE.path_base = paths['take_dir']
-##		else:
-##		TAKE.path_base = takedata['takedir']
 	_log1(1, 'Updating take: '%TAKE, vrb, st)
 
 	# Add more data to the take
 	# todo: maybe put update function on model
-	#if takedata['hostname'] and not hostname
 	DATA = dict(code = code,
 	            name = code,
 	            shots = [shot],
@@ -91,13 +81,8 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	            )
 
 	# read various camera related data from the take.xml file
-
 	_read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=local_shoot)
-	#api_take.update(TAKE, commit=False, **DATA)
 
-	# TEMP X1 - refactor
-	# use actual exposure dir for now?
-	#exposure_dir = DIRHACK('exposure', takedata)
 	paths = take_paths.get_paths(**takedata)
 
 	# IMPORTANT: This gives us the *real* number of frames on disk, not the number
@@ -111,16 +96,6 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 		if not files_fullres:
 			files_fullres    = exposure_dir.files('*.'+dconfig.RAW_EXT)
 
-	"""
-	used when housekeeping
-	if TAKE.length_real != len(files_fullres):
-		print 'FILES  NEW LENGTH', TAKE, TAKE.length_real, len(files_fullres)
-	if 'length_xsheet' not in DATA:
-		print 'XML read error', TAKE
-	elif TAKE.length_xsheet != DATA['length_xsheet']:
-		print 'XSHEET NEW LENGTH', TAKE, TAKE.length_xsheet, DATA['length_xsheet']
-	return
-	"""
 	# Real length of take, ie number of jpg frames.
 	# (What if it's only raw?. Maybe count files in feed dir instead)
 	# todo: Just get the version first, then use that count
@@ -156,11 +131,6 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 		print '#1 db versions', db_versions
 		print '#2 db refresh_thumbnail', refresh_thumbnail
 		if db_versions:
-##			thumb = db_versions[0].thumbnail
-##			thumb['source_out'] = -100
-##			thumb = db_versions[0]._thumbnail = str(thumb)
-##			db_versions[0].commit()
-
 			try:
 				if not db_versions[0]._thumbnail and refresh_thumbnail is not False:
 					refresh_thumbnail = True
@@ -172,11 +142,6 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 				print 'maybe refresh thumbnails', err
 			print '#4 refresh_thumbnail', refresh_thumbnail
 			if refresh_thumbnail is True:
-				"""
-				def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
-									  start_time=0, verbosity=3, rotate=False,
-									  thumbnail_subprocess = True):
-				"""
 				_create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 					              start_time=st, verbosity=vrb, rotate=shot.rotate,
 				                  thumbnail_subprocess=thumbnail_subprocess)
@@ -217,14 +182,7 @@ def _resolve_things(takedata, vrb, st):
 		TAKE = api_take.create_if(project, shot, code, commit=False)
 	return project, shot, code, TAKE, takedata
 
-##def DIRHACK(exposure, takedata):
-##	takedir = Path(takedata.get('takedir', takedata.get('path_base')))
-##	if 'x1' in takedata.lower():
-##		print 'x1 error 3939'
-
-
 def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
-	# todo: Which camera to read
 	# this is getting both take record and take dict
 	_log1(2, 'Reading take.xml data: '%TAKE, vrb, st)
 
@@ -307,18 +265,12 @@ def scan_convertdir(takedata, refresh_thumbnail=True, commit=True,
 	project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
 	paths = take_paths.get_paths(**takedata)
 	exposure_dir = paths['exposure_dir']
-	#if '/qvisten' in exposure_dir.lower():
-	#	exposure_dir = 'N:/' + exposure_dir[10:]
+
 	db_versions = _create_version(project, shot, TAKE, takedata,
 	                              paths['exposure_dir']+'_exr',
 	                              'resize',vrb, st)
 
 	if db_versions:
-		"""
-		(project, TAKE, db_versions, refresh_thumbnail,
-                      thumbnail_subprocess = True,
-                      start_time=0, verbosity=3, rotate=False):
-		"""
 		_create_thumbnail(project, TAKE, db_versions,
 		                  refresh_thumbnail = True,
 		                  thumbnail_subprocess = True,
@@ -341,20 +293,14 @@ def scan_denoisedir(takedata, refresh_thumbnail=True, commit=True,
 	project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
 	paths = take_paths.get_paths(**takedata)
 	exposure_dir = paths['plate_dir']
-	#if '/qvisten' in exposure_dir.lower():
-	#	exposure_dir = 'N:/' + exposure_dir[10:]
+
 	db_versions = _create_version(project, shot, TAKE, takedata,
 	                              paths['plate_dir'],
 	                              'denoise', vrb, st)
 
 	if not db_versions:
 		return False
-	#return True
-	"""
-		(project, TAKE, db_versions, refresh_thumbnail,
-                      thumbnail_subprocess = True,
-                      start_time=0, verbosity=3, rotate=False):
-	"""
+
 	if TAKE.status in ('Shoot Done','shoot_done', 'Resized','resized'):
 		TAKE.status = 'Denoised'
 		TAKE.commit()
@@ -368,7 +314,6 @@ def scan_denoisedir(takedata, refresh_thumbnail=True, commit=True,
                       rotate = 0)
 	TAKE.commit()
 	return db_versions
-
 
 def _create_version(project, shot, TAKE, takedata, exposure_dir,
                     step='shoot',
@@ -392,12 +337,8 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	versions_on_disk = scan.find_versions_on_disk(**args)
 	if not versions_on_disk:
 		return
-	#if versions_on_disk:
 	_log1(1, 'Found version (%i files)' % len(versions_on_disk[0].files), verbosity, start_time)
 
-##	# HQ PROXY DIRTY HACK
-## no, no - you silly man. Versions only contain ONE path; we'll need to track representations if we gonna do this
-	# save versions on current shot
 	args = dict(projectdir = drives.feature+'solan2',
 	            versions_on_disk = versions_on_disk,
 	            name = TAKE.code+'_'+step,
@@ -433,15 +374,6 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
                       start_time=0, verbosity=3, rotate=False):
 	_log1(1, 'Thumbnail start', verbosity, start_time)
 
-##	#thumbnail = db_versions[0].thumbnail
-##	# hacky: create thumbnails for each second shot
-##
-##	#log('%s - %s' % (TAKE.length_real, TAKE.length_real % 24))
-##	"""Only create thumbnail on first frame shot, and NOT filmstrip
-##		Dragon hangs while this is done, so better to let the animator decide
-##		when to do it inside qShot."""
-
-	# bug???
 	# cant run in subprocess if setting thumbnauil on record (nees to add it to THIS session)
 	# or is take using version thumbnail, cant remember
 	has_thumbnails= any([v._thumbnail not in ('',None) for v in  db_versions])
@@ -467,9 +399,6 @@ def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
 import qshot.loggers2 as loggers
 logname = loggers.getLogName(__file__)
 log = loggers.getLogger(logname).debug
-##q002.0_s008.0_clean1_t1
-##q002.0_s016.0_clean1_t2
-##q002.0_s016.0
 
 if __name__=='__main__':
 	from qshot.sql.model import Take

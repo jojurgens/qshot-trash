@@ -189,7 +189,6 @@ def create_take_db(arg1, seqname='', shotname='',
 
 	api.take.update(take, sequence=shot.sequence, shots=[shot], commit=True, **data)
 
-
 	# Scan folder on disk to get file count etc
 	take = scan.scan_takedir(take, local_shoot=local_shoot, refresh_thumbnail=False, commit=True)
 
@@ -377,9 +376,3 @@ def _create_xsheet_record(shot, xsheet_path, data, commit=True):
 	if commit:
 		shot.commit()
 	return activity
-
-
-if __name__=='__main__':
-	project, seqname, shotname, layer, takenum, exposure_num = (
-	    'solan2','q164.0','q164.0_s001.0','suppe',1,1)
-	create_take_db(project, seqname, shotname, layer, takenum, exposure_num)
