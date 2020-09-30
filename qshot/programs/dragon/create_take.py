@@ -158,50 +158,18 @@ def create_take_db(arg1, seqname='', shotname='',
 
 	# Removed audio functionality here - as we won't need this on Kardemommeby.
 	# Will be restored once we do an SM movie that does need autio in DragonFrame...
+	# Noved to work/deprecated/sm/create_take-stuff.py and export_audio.py
+	# after commit d35a7c356588ee8057521d133a845ad0afb04a48 (sep 30, 2020)
 
-	#---------------------------------------------------------------------------
-	# AUDIO/XSHEET (not needed on kardemommeby)
-	if shot.projectname != qshot.KARDEMOMMEBY:
-		audio_shot = shot.audio_file
-		if audio_shot:
-			audio_shot = shot.audio_file.path
-		if not audio_shot:
-			# paths['audio_shot'] is just them template path; we need to use `cuts` as
-			# long as it includes the heasd/tail numbers. Do we actually need that, or
-			# should we just use basic filename?
-			audio_shot = cut['audio_shot']
-
-		if include_audio is not False \
-		   and (audio_shot or shot.has_dialogue) and layer.startswith('anim'):
-			include_audio = True
-	#---------------------------------------------------------------------------
-
-	#args.update({'shot': shot, 'paths': paths, 'cutlist': cutlist})
-	#args.pop(k, None) for k in ('c', 'REFACTOR',
 	loc = locals().copy()
 	args = dict((k, loc[k]) for k in ('shot', 'paths'))
 
 	# Create a scene folder (xxx.dgn), with the default DragonFrame folder structure.
 	create_take_folder(paths=paths)
 
-	if copy_xsheet:
-		# Copy an existing take.xml file into the scene folder. This is usually for cases
-		# where a dialogue breakwdown has already been done in a separate Dragon scene
-		source = paths['xsheet']
-		dest = paths['xml']
-		source.copy(dest, overwrite=dconfig.OVERWRITE)
-		if paths['audio_shot'].exists():
-			# save a backup of the audio to the scene dir. This is mainly useful when
-			# doing local shooting and the network goes down
-			try:
-				paths['audio_shot'].copy_to(paths['scene_dir'])
-			except:
-				pass
-		assert(source.isfile())
-	else: # Write a standard DragonFrame take.xml file, with some extra data added
-		result = create_xsheet(paths['xml'], **args)
-		if isinstance(result, Exception):
-			return
+	result = create_xsheet(paths['xml'], **args)
+	if isinstance(result, Exception):
+		return # huh?
 
 	data = {
 		'layer':     layer,
@@ -243,44 +211,6 @@ def create_take_db(arg1, seqname='', shotname='',
 		return take, locals()
 	else:
 		return take
-
-"""
-#def _create_shoot_task(shot,
-
-#def _verify_audio_xsheet(
-
-def _verify_xsheet(path, error_callback):
-	if not Path(path).exists():
-		if error_callback:
-			error_callback(("Could not find any X-Sheet take in the expected location:\n%s"
-			    "\n\nYou can still create the take by turning off the 'Copy X-Sheet' checkbox,\n"
-			    "but you will then have to create any required X-Sheet data in the\n"
-			    "actual animation take."
-			    "\n\nX-Sheet takes can be created from the 'Cuts' tab in Qshot's Sequence page")% path)
-			return False
-		else:
-			raise OSError('X-Sheet not found')
-	return True
-
-def _verify_audio(path, error_callback):
-	if not path:
-		if error_callback:
-			error_callback("No audio file specified")
-		else:
-			raise ArithmeticError("No audio file specified")
-
-	if not Path(path).exists():
-		if error_callback:
-			error_callback(("Could not find any audio file in the expected location:\n%s")% path)
-##			    "\n\nYou can still create the take by turning off the 'Include Audio' checkbox,\n"
-##			    "but you will then have to import any required audio in the\n"
-##			    "actual animation take"
-##			    "\n\nShot audio files can be created from the 'Cuts' tab in Qshot's Sequence page")% path)
-			return False
-		else:
-			raise OSError('Audio file not found')
-	return True
-"""
 
 def create_scene_folder(scenedir, folder_icon=dconfig.DESKTOP_INI):
 	"""Create the main *.dgn* folder, without any takes."""
@@ -333,11 +263,6 @@ shot   pre_silence  head   cut_in   cut_out   tail   post_silence
 'length_shot,length_take,length_audio').split(',')
 
 """
-
-def create_audio(projectname, seqname):
-	import qshot.programs.dragon.sm_export_audio as sm_export_audio
-	sm_export_audio.main(projectname, seqname)
-
 def create_xsheet(xsheet_path,
                    is_xsheet = False,
                    #layer = '',
