@@ -153,9 +153,12 @@ def project(path, projectdir='', assert_match_envvar=False):
 		projectdir = _normpath(projectdir)
 		projectname = projectdir.split('/')[-1]
 	else:
-		if ':/' not in path:
+		tokens = [x for x in path.lower().split('/') if x]
+		if path.startswith('//') and tokens[1]=='qvisten': # local shoot unc hack
+			projectname = tokens[2]
+		elif ':/' not in path:
 			raise ResolvePathError(ResolvePathError._messages.windows_driveletters_only)
-		if ':/qvisten/' in path.lower():
+		elif ':/qvisten/' in path.lower():
 			projectname = path.split('/')[2]
 		else:
 			projectname = path.split('/')[1]

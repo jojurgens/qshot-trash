@@ -447,8 +447,8 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	# Stupid Solan/Knerten incompatibility hack
 	if x['local_shoot']:
 		# Let's just assume this is Solan, and improve for next sm movie
-		tokens = takedir.splitall()
-		if ':' not in tokens[0] or tokens[1]!='qvisten':
+		tokens = [t for t in takedir.split('/') if t]
+		if ':' not in tokens[0] and tokens[1]!='qvisten':
 			raise Exception('Tis does not look like a local shoot folder')
 		x['projectname'] = tokens[2]
 
