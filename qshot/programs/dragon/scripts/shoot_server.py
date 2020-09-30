@@ -18,12 +18,17 @@ def capture_complete(dragondata):
         with open(metafile, 'r') as f:
             metadata = json.load(f)
 
-    if os.path.exists(dragondata['image_path']):
-        try:
-            exif_date = Image.open(dragondata['image_path'])._getexif()[36867]
-        except Exception as err:
-            exif_date = 'ERROR: '+repr(err)
+    # FixMe: Handle missing/incomplete metadata
+    for k in ('project', 'shot', 'take'):
+        if not metadata.get(k):
+            metadata[k] = {'code': 'UNKNOWN', 'id': 'UNKNOWN'}
 
+    if os.path.exists(dragondata['image_path']):
+        #try:
+        #    exif_date = Image.open(dragondata['image_path'])._getexif()[36867]
+        #except Exception as err:
+        #    exif_date = 'ERROR: '+repr(err)
+        #
         file_created = os.path.getctime(dragondata['image_path'])
         file_created = dt.datetime.fromtimestamp(file_created).strftime('%Y-%m-%d %H.%M.%S')
     else:
@@ -43,13 +48,10 @@ DO MAGIC STUFF...
     aperture:   {aperture}
     takedir:    {takedir}
     file date:  {file_created}
-    exif date:  {exif_date}
     full path:  {dragondata[image_path]}
 ------------------------------------------------
-""".format(dragondata=dragondata,
-           takedir=takedir, exif_date=exif_date,
-           file_created = file_created,
-           **metadata))
+""".format(dragondata=dragondata, takedir=takedir,
+           file_created=file_created, **metadata)) # exif_date=exif_date,
 
 
 def run():

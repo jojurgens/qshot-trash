@@ -68,9 +68,9 @@ def scan_takedir(take,
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
 
-	TAKE = take
-	project = take.project
-	shot = take.shots[0]
+	TAKE = api.resolve('Take', take, joinedload=['shots'])
+	project = TAKE.project
+	shot = TAKE.shots[0]
 	code, takedata = TAKE.code, TAKE.extract()
 
 	DATA = {}

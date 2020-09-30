@@ -843,8 +843,8 @@ class Form(QtCore.QObject, shotform._FormBase):
 		for k in ('layer', 'takenum', 'animator', 'lighting_camera',
 				  'camera_assistant', 'lens', 'camera', 'aperture',
 				  'shutter', 'iso', 'comment'):
-			print k,
-			self.set_widget_value_qtake(k, take[k], True)
+			if k in take:
+				self.set_widget_value_qtake(k, take[k], True)
 		self.set_widget_value_qtake('take_id', take['id'])
 
 		longest_length = (take.length_full,take.length_real)[take.length_real>take.length_full]
