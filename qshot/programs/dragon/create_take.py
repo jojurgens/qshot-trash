@@ -30,10 +30,13 @@ Name               Type     Default    Help
 import os
 import qshot
 from qshot import Path
+from qshot import api
 import qshot.programs.dragon.config as dconfig
 import qshot.programs.dragon.xml_template as xml_template
 import qshot.programs.dragon.paths as take_paths
 import qshot.programs.dragon.cuts as take_cuts
+import qshot.programs.dragon.scan_scene as scan1
+import qshot.programs.dragon.scan_scene2 as scan2
 import qshot.config as CONFIG
 BREAK = 39389832
 
@@ -98,6 +101,8 @@ def create_take_db(arg1, seqname='', shotname='',
                    require_audio = False,
                    local_shoot = False,
                    hostname = None,
+				   REFACTOR = False,
+				   DEBUG = False,
                    **swallow):
 	"""
 	Calls ``create_take()`` with database values for given shot. Saves a ``Take``
@@ -135,7 +140,8 @@ def create_take_db(arg1, seqname='', shotname='',
 	'takenum': 1}
 	"""
 
-	loc = locals().copy()
+	##args = locals().copy()
+
 	import qshot.programs.dragon.cuts as take_cuts
 
 	shot = _resolve_first_arg(arg1, seqname, shotname,
@@ -168,7 +174,10 @@ def create_take_db(arg1, seqname='', shotname='',
 			include_audio = True
 	#---------------------------------------------------------------------------
 
-	args = locals().copy()
+	#args.update({'shot': shot, 'paths': paths, 'cutlist': cutlist})
+	#args.pop(k, None) for k in ('c', 'REFACTOR',
+	loc = locals().copy()
+	args = dict((k, loc[k]) for k in ('shot', 'paths'))
 
 	# Create a scene folder (xxx.dgn), with the default DragonFrame folder structure.
 	create_take_folder(paths=paths)
@@ -186,55 +195,87 @@ def create_take_db(arg1, seqname='', shotname='',
 				pass
 		assert(source.isfile())
 	else: # Write a standard DragonFrame take.xml file, with some extra data added
-		result = write_take_xml(paths['xml'], **args)
+		result = create_xsheet(paths['xml'], **args)
 		if isinstance(result, Exception):
 			return
 
-	# Run scan_scene right away after creating folders, in order to create the
-	# actual take. This is just a dirty old hack.
-	import qshot.programs.dragon.scan_scene as scan
 
-	# TODO: Dont use resolve_takedata_from_path - just pass the exact values
-	takedata = take_paths.resolve_takedata_from_path(paths['take_dir']) # fixme: resolves takenum wrong
-
-	# Here's some old shit code for you - on Grini movies we would have to scan
-	# the take dir in order to create it in db. Usually, the folder is empty, so
-	# nothing more happens. Sometimes the db connection would fail, so we'd have
-	# orphan takes that would then get created in db once we ran scan_takedir()
-	# on it. But obviously, these things ought to be done separately - and
-	# scan_takedir() should maybe just return data without updating the actual take.
-	take = scan.scan_takedir(takedata, local_shoot=local_shoot, refresh_thumbnail=False, commit=True)
-
-	# Collect some data that will be stored in the qshot.json file, in the same location as the take.xml file
-	data = {
-		'project': qshot._entity_hash(shot.project),
-		'shot': qshot._entity_hash(shot),
-		'take': qshot._entity_hash(take),
-		'layer': layer,
-		'takenum':  takenum
+	if REFACTOR:
+		data = {
+			'layer':     layer,
+			'takenum':   takenum,
+			'animator':  animator,
+			'lens':      lens,
+			'iso':       iso,
+			'aperture':  aperture,
+			'shutter':   shutter,
+			'camera':    camera,
+			'comment':   comment,
+			'lighting_camera':  lighting_camera,
+			'camera_assistant': camera_assistant,
 		}
+		take_code = api.take.get_code(shot.code, layer, takenum)
+		take = api.take.create_if(shot.project, shot, take_code, commit=False, data=data)
 
-	# Add more data to the take. Doing it here makes no sense whatsoever
-	for key, value in (('animator',animator),
-	                   ('lighting_camera',lighting_camera),
-	                   ('camera_assistant',camera_assistant),
-	                   ('lens',lens),
-	                   ('iso',iso),
-	                   ('aperture', aperture),
-	                   ('shutter', shutter),
-	                   ('camera',camera),
-	                   ('comment',comment)):
-		if value:
-			setattr(take, key, value)
-		data[key] = value
+		api.take.update(take, sequence=shot.sequence, shots=[shot], commit=True, **data)
+
+
+		# Scan folder on disk to get file count etc
+		take = scan2.scan_takedir2(take, local_shoot=local_shoot, refresh_thumbnail=False, commit=True)
+
+		# json data. will clean this up
+		jsondata = data.copy()
+		jsondata.update({
+			'project': qshot._entity_hash(shot.project),
+			'shot':    qshot._entity_hash(shot),
+			'take':    qshot._entity_hash(take)
+			})
+
+	else:
+		# On Grini movies we would have to scan the take dir in order to create it
+		# in db. Usually, the folder is empty, so nothing more happens. Sometimes
+		# the db connection would fail, so we'd have orphan takes that would then
+		# get created in db once we ran scan_takedir() on it. But obviously, these
+		# things ought to be done separately - and scan_takedir() should maybe just
+		# return data without updating the actual take.
+
+		# TODO: Dont use resolve_takedata_from_path - just pass the exact values
+		takedata = take_paths.resolve_takedata_from_path(paths['take_dir']) # fixme: resolves takenum wrong
+
+		take = scan1.scan_takedir(takedata, local_shoot=local_shoot, refresh_thumbnail=False, commit=True)
+		# Collect some data that will be stored in the qshot.json file, in the same location as the take.xml file
+		jsondata = {
+			'project': qshot._entity_hash(shot.project),
+			'shot': qshot._entity_hash(shot),
+			'take': qshot._entity_hash(take),
+			'layer': layer,
+			'takenum':  takenum
+			}
+
+		# Add more data to the take. Doing it here makes no sense whatsoever
+		for key, value in (('animator',animator),
+						   ('lighting_camera',lighting_camera),
+						   ('camera_assistant',camera_assistant),
+						   ('lens',lens),
+						   ('iso',iso),
+						   ('aperture', aperture),
+						   ('shutter', shutter),
+						   ('camera',camera),
+						   ('comment',comment)):
+			if value:
+				setattr(take, key, value)
+			jsondata[key] = value
 
 	# Write the qshot.json metadata file
 	import json
 	metafile = paths['xml'].parent / 'qshot.json'
 	with open(metafile, 'w') as f:
-		json.dump(data, f)
+		json.dump(jsondata, f)
 
-	return take
+	if DEBUG:
+		return take, locals()
+	else:
+		return take
 
 """
 #def _create_shoot_task(shot,
@@ -287,7 +328,7 @@ def create_take_folder(arg1='', seqname='', shotname='',
 
 	"""
 	Create a take folder with the default DragonFrame folder structure. The
-	*take.xml* file is not created - use ``write_take_xml()`` or
+	*take.xml* file is not created - use ``create_xsheet()`` or
 	``create_take()`` for that. ::
 
 	   create_take_folder('my_movie', 'q001', 'q001_s001', 'anim', 1)
@@ -330,7 +371,7 @@ def create_audio(projectname, seqname):
 	import qshot.programs.dragon.sm_export_audio as sm_export_audio
 	sm_export_audio.main(projectname, seqname)
 
-def create_xsheets(xsheet_path,
+def create_xsheet(xsheet_path,
                    is_xsheet = False,
                    #layer = '',
                    #takenum = 1,
@@ -411,7 +452,7 @@ def create_xsheets(xsheet_path,
 	return xsheet_path
 
 
-write_take_xml = create_xsheets
+create_xsheet = create_xsheet
 
 def _create_xsheet_record(shot, xsheet_path, data, commit=True):
 	from qshot.sql.model import Activity
