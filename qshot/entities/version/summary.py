@@ -75,8 +75,6 @@ def get_version_summary2(v):
         ]
 	v['_html_summary_frames'] = '<table>%s</table>' % '\n'.join(summary_frames)
 
-	#v['age'] = h.time_ago(v['newest']).replace(' ago','')
-
 	newest = oldest = 'ERROR'
 	if v['oldest']:
 		oldest = v['oldest'].strftime('%b %d, %y')

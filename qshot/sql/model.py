@@ -1244,6 +1244,14 @@ class Take(_b.EntityBase, DeclarativeBase,
 			version.master = value
 		return value
 
+	##@sq.orm.validates('shots')
+	##def _validate_shot(self, key, value):
+	##	if value:
+	##		self.shotname = value[0].code
+	##	else:
+	##		self.shotname = ''
+	##	return value
+
 # =============================================================================
 
 class Task(_b.EntityBase, DeclarativeBase,

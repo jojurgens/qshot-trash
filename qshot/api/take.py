@@ -1,12 +1,8 @@
 import qshot
 import qshot.sql.model as m #import Project, Shot, Take, Activity
 
-if qshot.debug.API_REORGANIZE:
-	from .. import _base as base
-	from .. find import find
-else:
-	import _base as base
-	from find import find
+import _base as base
+from find import find
 
 def get_code(shotname, layer, takenum=1, exposure=1, **swallow):
 	return '%s_%s_t%s' % (shotname, layer, takenum)#, exposure)
@@ -41,7 +37,7 @@ def create_if(project, shot, code, commit=True, data=None):
 		else:
 			text = 'Created by %s on %s' % (username, hostname)
 
-		data = data.copy()
+		data = data.copy() if data else {}
 		data['qshot_environment'] = qshot.get_environment(sys_path=False)
 
 		activity = m.Activity('Created Take: %s/%s/%i' \
@@ -140,6 +136,10 @@ def update(take,
 				pass
 			changed.append([take, k, v])
 			setattr(take, k, v)
+	if take.shots:
+		take.shotname = take.shots[0].code
+	else:
+		take.shotname = ''
 
 	if commit:
 		take.commit()

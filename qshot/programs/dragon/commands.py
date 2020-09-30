@@ -544,6 +544,61 @@ def needs_conform(take):
 		return False
 
 
+def create_mock_frame(paths, delete_existing=False):
+	import qshot.programs.dragon.config as dconfig
+	import qconfig.environment as qenv
+	IMGCK = qenv.getenv('imagemagick') + '/convert.exe'
+	COMMAND = IMGCK + (' -background {0} -fill blue -font Arial'
+					   ' -size 1056x704  -pointsize 120 -gravity center'
+					   r' label:{1}  {2}')
+
+	def _write_xml(paths, i):
+		text = paths['xml'].read()
+
+		if '<scen:edl/>' in text:
+			first, second = text.split('<scen:edl/>')
+			text = """%s
+	  <scen:edl>
+		<scen:vframe vframe="1" file="1"/>
+	  </scen:edl>%s""" % (first, second)
+		else:
+			first = text.split('<scen:edl>')[0]
+			second = text.split('</scen:edl>')[1]
+			frames = []
+			for y in range(i):
+				frames.append('    <scen:vframe vframe="{0}" file="{0}"/>'.format(y+1))
+			text = """%s<scen:edl>\n%s\n  </scen:edl>%s""" % (first, '\n'.join(frames), second)
+		paths['xml'].write(text)
+
+	files = paths['exposure_dir'].files('*.jpg')
+	if delete_existing and files:
+		for f in files:
+			f.remove()
+		files = []
+	i = len(files)+1
+	raw_ext = dconfig.RAW_EXT
+	jpg = Path(paths['frame'] % (i, 'jpg'))
+	raw = Path(paths['frame'] % (i, raw_ext))
+	hq  = Path(paths['frame'] % (i, raw_ext))
+
+	for color, type, path in [('lightblue','jpg', paths['frame'] % (i, 'jpg')),
+		                      ('yellow',    'hq',  paths['frame_hq'] % (i, 'jpg'))]:
+		path = Path(path)
+		path.parent.mkdir()
+		text = '"%s - %s"' % (i, paths['take_name']+' '+type)
+		imagemagick = COMMAND.format(color, text, path)
+		import subprocess
+		process = subprocess.Popen(imagemagick)
+		# wait for ImageMagick process to finish before calling copy operations
+		process.communicate()
+		#if 'JPEG' in path:
+		#	path.rename(path.replace('.JPEG','.cr2'))
+	Path(paths['frame'] % (i, raw_ext)).write('')
+	jpg.copy(Path(paths['frame_feed'] % (i, 'jpg')), overwrite=True)
+	raw.write('')
+	_write_xml(paths, i)
+
+
 if __name__=='__main__':
 	import qshot.lib.helpers as h
 	print ' '.join(sys.argv)

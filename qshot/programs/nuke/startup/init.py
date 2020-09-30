@@ -1,4 +1,7 @@
 import os, sys, time
+import qshot
+qshot.RAISE_HELL('qshot.puke deprecated!')
+
 from qshot import wing
 wing()
 print 'Load Qshot Python scripts from', __file__

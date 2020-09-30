@@ -419,22 +419,10 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	if takedir.endswith('feed'):
 		takedir = takedir.parent
 
-##	if 'qshot_unittests' in takedir.lower():
-##		basedir = takedir.splitroot()[1]
-##	elif takedir.lower().startswith('c:/qvisten'): # symlink hack
-##		basedir = Path(takedir[2:])
 	if takedir.isunc():
 		# unc path
 		basedir = Path(('/qvisten/' + takedir.splitroot()[1]).replace('//','/'))
 		x['hostname'] = takedir.bslash[2:].split('\\')[0]
-
-# local shooting - too much magic
-##		x['local_shoot'] = 'shooting' in takedir.lower()
-##		shoot_hostname = None
-##	elif takedir[:2] in ('\\\\','//'):
-##
-##		x['local_shoot'] = True
-##		shoot_hostname = [x for x in str(basedir).replace('\\','/').split('/') if x and x!='/'][0]
 	else:
 		basedir = Path(takedir)
 

@@ -443,13 +443,6 @@ def _resolve_things_REFACTOR(takedata, vrb, st):
 		TAKE = api_take.create_if(project, shot, code, commit=False)
 		takedata = TAKE.extract()
 	return project, shot, code, TAKE, takedata
-# /2.3.7
-
-
-##def DIRHACK(exposure, takedata):
-##	takedir = Path(takedata.get('takedir', takedata.get('path_base')))
-##	if 'x1' in takedata.lower():
-##		print 'x1 error 3939'
 
 
 def __qshot_30_set_take_status(TAKE, DATA, shot):

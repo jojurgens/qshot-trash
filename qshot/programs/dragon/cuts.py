@@ -95,12 +95,6 @@ def _get_lotsa_data(projectname, seqname, shotname, seq_in, seq_out,
 		tail = 0
 		shot_offset = 0
 
-##	# hack to deal with odd sequences that start on lots of different frames
-##	if projectname == 'hakkebakke':
-##		seq_offset = 0
-##	else:
-##		seq_offset = seq_in
-
 	length_shot = seq_out - seq_in + 1
 	shot_in     = pre_silence + head + shot_offset
 	shot_out = shot_in + length_shot - 1
@@ -241,7 +235,7 @@ def get_cutlist(projectname='', seqname='', shots=None, use_path_cache=True):#, 
 		project_root = s.project.path_root
 		if not project_root:
 			# what the fuckbang. investigate later
-			project_root = s.project.rootdir
+			project_root = s.project.path_root
 
 		# If this is the FIRST shot in a sequence, you won't get any head,
 		# UNLESS the fucker is a split seq. This is so hacky it hurts
