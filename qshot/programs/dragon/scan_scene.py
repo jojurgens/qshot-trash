@@ -53,7 +53,7 @@ def find_takes(shots):
 					scan_takedir(takedata)
 
 
-def scan_takedir(takedata,
+def scan_takedir(take,
                  refresh_thumbnail = None,
                  commit = True,
                  start_time = 0,
@@ -70,45 +70,13 @@ def scan_takedir(takedata,
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
 
-	# CREATE TAKE if needed. This must be done when this function is called by QTake.
-	# Of course it's bloody stupid to have that functionality here (2017-01)
-	if database_records:
-		project, shot, TAKE = (database_records['project'],
-		                       database_records['shot'],
-		                       database_records['take'])
-		code, takedata = TAKE.code, TAKE.extract()
-	else:
-		#if resolve_refactor:
-		#	project, shot, code, TAKE, takedata = _resolve_things_REFACTOR(takedata, vrb, st)
-	#else:
-		tm = time.time()
-		project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
-		print 'scan_takedir - %s' % TAKE.code
-		print '    scan_takedir: resolve', round(time.time()-tm, 3)
+	TAKE = take
+	project = take.project
+	shot = take.shots[0]
+	code, takedata = TAKE.code, TAKE.extract()
 
-	if not TAKE.id:
-		# Take is being created so set machine name. Should happen elsewhere?
-		import socket
-		TAKE.local_shoot = local_shoot
-		TAKE.machine = socket.gethostname()
+	DATA = {}
 
-##	_log1(1, 'Updating take: '%TAKE, vrb, st, housekeeping)
-
-	# Add more data to the take
-	# todo: maybe put update function on model
-	DATA = dict(code     = code,
-	            name     = code,
-	            shots    = [shot],
-	            shotname = shot.code,
-	            sequence = shot.sequence,
-	            layer    = takedata['layer'],
-	            takenum  = takedata['takenum'],
-	            rotate   = shot.rotate,
-	            created  = True, # deprecate
-	            #exposure_num = takedata['exposure_num']
-	            )
-
-	# read various camera related data from the take.xml file
 	tm = time.time()
 	# Add info from take.xml to DATA (todo 2017-01: refactor so it just returns data)
 	_cut = _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=local_shoot)
@@ -595,7 +563,7 @@ def scan_cleanupdir(takedata, refresh_thumbnail=False, commit=True,
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
 
-	# CREATE TAKE if needed
+	# CREATE TAKE if needed - refactor this!
 	project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
 	paths = take_paths.get_paths(**takedata)
 	exposure_dir = paths['plate_dir']

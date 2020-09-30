@@ -134,7 +134,7 @@ def _mock_create_xsheet():
 		crtake.create_xsheet = orig
 	crtake.create_xsheet = mock
 
-def test_create_take_on_disk(project, seq, shot, layer, takenum, REFACTOR):
+def test_create_take_on_disk(project, seq, shot, layer, takenum):
 	_mock_create_xsheet()
 	paths = take_paths.get_paths(shot.projectname, shot.seqname, shot.code,
 								 layer, takenum, local_shoot=True)
@@ -146,7 +146,7 @@ def test_create_take_on_disk(project, seq, shot, layer, takenum, REFACTOR):
 		'layer': layer,
 		'takenum': takenum
 	})
-	take, loc = crtake.create_take_db(project, REFACTOR = REFACTOR, DEBUG=True, **args)
+	take, loc = crtake.create_take_db(project, DEBUG=True, **args)
 
 	wrongnesses = []
 	for k in args.keys():
@@ -165,12 +165,14 @@ def test_create_take_on_disk(project, seq, shot, layer, takenum, REFACTOR):
 	return take
 
 
+def _run_gui_w_sqlite(project, seq, shot):
+
+	import qshot.gui.main
+	qshot.gui.main.main()
 
 
 if __name__=='__main__':
 	project, seq, shot = create_sqlite_stuff('kardemommeby', 'q001.0', 'q001.0_s001.0')
-	#test_create_take_on_disk(project, seq, shot, 'test', 1, REFACTOR=False)
-	test_create_take_on_disk(project, seq, shot, 'test', 2, REFACTOR=True)
+	test_create_take_on_disk(project, seq, shot, 'test', 1)
 
-	import qshot.gui.main
-	qshot.gui.main.main()
+	_run_gui_w_sqlite(project, seq, shot)
