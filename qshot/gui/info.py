@@ -367,7 +367,7 @@ class StatusBarInfo(object):
 
 		if shots_by_type['main'] and shots_by_type['child']\
 		   and (not slected or len(slected)==len(self.entities)):
-				fps = 24
+				fps = slected[0]['project']['fps']
 				shots_by_type['main']['seconds'] = int(shots_by_type['main']['length']) / fps
 				shots_by_type['child']['seconds'] = int(shots_by_type['child']['length']) / fps
 				shots_by_type['total'] = {
@@ -392,7 +392,7 @@ class StatusBarInfo(object):
 				else:
 					approx = 'At least '
 			if frames >  0:
-				seconds = self.sec_or_min(frames)
+				seconds = self.sec_or_min(frames, slected[0]['project']['fps'])
 				text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
 				if omitted['selected']:
 					text += ' (+ %i omitted shots)' % len(omitted['selected'])
@@ -412,7 +412,7 @@ class StatusBarInfo(object):
 						else:
 							approx = 'At least '
 				if frames >  0:
-					seconds = self.sec_or_min(frames)
+					seconds = self.sec_or_min(frames, slected[0]['project']['fps'])
 					text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
 				elif omitted['main']:
 					text = '%i omitted shots' % len(omitted['main'])
@@ -446,7 +446,7 @@ class StatusBarInfo(object):
 				else:
 					approx = 'At least '
 			if frames >  0:
-				seconds = self.sec_or_min(frames)
+				seconds = self.sec_or_min(frames, items[0]['project']['fps'])
 				text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
 
 		elif self.entities:
@@ -457,7 +457,7 @@ class StatusBarInfo(object):
 				else:
 					approx = 'At least '
 			if frames >  0:
-				seconds = self.sec_or_min(frames)
+				seconds = self.sec_or_min(frames, items[0]['project']['fps'])
 				text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
 		else:
 			text = 'xxx'
@@ -527,9 +527,10 @@ class StatusBarInfo(object):
 		return text[:-1]
 
 
-	def sec_or_min(self, frames, fps=24):
-		if frames > 86400:#(fps*60*60)  bug: 24fps, wont work w frames > 2 hours
-			frames -= 86400
+	def sec_or_min(self, frames, fps):
+		hour = 60 * 60 * fps
+		if frames > hour:#(fps*60*60)  bug: 24fps, wont work w frames > 2 hours
+			frames -= hour
 			seconds = round((frames/fps))
 
 			import datetime as dt

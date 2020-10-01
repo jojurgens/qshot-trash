@@ -26,7 +26,7 @@ del(_startup, DatabaseConfig)
 import time as _time
 _tm = _time.time()
 
-_SLATES = 'dev' in __file__
+_SLATES = False
 _QGRID_ENTITY = True
 _NOCOMMIT = False
 _BREAKPOINT = True
