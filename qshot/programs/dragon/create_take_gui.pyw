@@ -409,7 +409,7 @@ class CreateTakeGui(QtGui.QMainWindow):
 								              'Please select a take first',
 								              QtGui.QMessageBox.Ok)
 				return
-			api_take.update(take, status = status)
+			api.update_take(take, status = status)
 			self.take_saved.emit(take)
 		elif status=='apr':
 			take_commands.ApproveShoot(self.CURRENT_SHOT, widget=self)
@@ -444,7 +444,7 @@ class CreateTakeGui(QtGui.QMainWindow):
 			lighting_camera  = qth.getValue(gui.f_lighting_camera),
 			camera_assistant = qth.getValue(gui.f_camera_assistant))
 		import qshot.api.take as api_take
-		api_take.update(take, commit=True, **args)
+		api.update_take(take, commit=True, **args)
 		self.take_saved.emit(take)
 
 	def finish_shoot(self, *x):
@@ -843,7 +843,7 @@ class Form(QtCore.QObject, shotform._FormBase):
 		for k in ('layer', 'takenum', 'animator', 'lighting_camera',
 				  'camera_assistant', 'lens', 'camera', 'aperture',
 				  'shutter', 'iso', 'comment'):
-			if k in take:
+			if take.get(k):
 				self.set_widget_value_qtake(k, take[k], True)
 		self.set_widget_value_qtake('take_id', take['id'])
 

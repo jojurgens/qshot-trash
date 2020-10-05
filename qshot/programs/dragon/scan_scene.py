@@ -177,7 +177,7 @@ def scan_takedir(take,
 	# Update take record
 	# usually layer,rotate,name,sequence,shotname,created,takenum,head,length_xsheet,
 	# length_real,tail,code,cut_in,shots,cut_out,image_quality,exposures
-	api_take.update(TAKE, commit=False, **DATA)
+	api.update_take(TAKE, commit=False, **DATA)
 
 	# commit to database
 ##	_log1(3, u'Commit take '+repr(TAKE), vrb, st)
@@ -358,11 +358,12 @@ def _resolve_things(takedata, vrb, st):
 		TAKE = api.resolve('Take', takedata)
 		code = TAKE.code
 	else:
+		qshot.RAISE_HELL('Cant create take here')
 		code = api_take.get_code(**takedata)
 		# Get take from database. Create it if it doesn't exist.
-		# todo: Maybe `create_if` is a little unintuitive
-		TAKE = api_take.create_if(
-		    project, shot, code, commit=False, data=takedata)
+		# todo: Maybe `_update_or_create_take` is a little unintuitive
+		TAKE = api_take._update_or_create_take(
+		    code, project, shot, commit=False, **takedata)
 	return project, shot, code, TAKE, takedata
 
 

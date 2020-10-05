@@ -7,11 +7,8 @@ if __name__=='__main__':
 
 import qshot
 import qshot.api as api
-from qshot.qt import QtGui, QtCore, Qt, PYSIDE
-if PYSIDE:
-	from PySide.QtTest import QTest
-else:
-	from PyQt4.QtTest import QTest
+from qshot.qt import QtGui, QtCore, Qt
+from PyQt4.QtTest import QTest
 
 import qshot.api as api
 import qshot.qt.qthelpers as qth
@@ -30,8 +27,9 @@ def setup_project():
 	_PROJECTNAME = 'sm_%i' % random.randint(1,999)
 	_SEQNAME     = 'q%03d.0' % random.randint(1,999)
 	_SHOTNAME    = '%s_s%03d.0' % (_SEQNAME, random.randint(1,999))
-	PRJ   = api.project.create(code=_PROJECTNAME,
-		                       rootdir=take_paths.DRIVE+_PROJECTNAME, commit=False)
+	PRJ   = api.project.create_project(code=_PROJECTNAME,
+									   rootdir=take_paths.DRIVE+_PROJECTNAME,
+									   commit=False)
 
 	SEQ   = api.sequence.create_sequence(code=_SEQNAME, project=PRJ, commit=False)
 

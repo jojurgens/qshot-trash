@@ -116,7 +116,7 @@ def scan_takedir(takedata, refresh_thumbnail=False, commit=True,
 	_log_dict(2, DATA, vrb)
 
 	# Update take record
-	api_take.update(TAKE, commit=False, **DATA)
+	api.update_take(TAKE, commit=False, **DATA)
 
 	# commit to database
 	_log1(3, u'Commit take '+repr(TAKE), vrb, st)
@@ -178,8 +178,8 @@ def _resolve_things(takedata, vrb, st):
 	else:
 		code = api_take.get_code(**takedata)
 		# Get take from database. Create it if it doesn't exist.
-		# todo: Maybe `create_if` is a little unintuitive
-		TAKE = api_take.create_if(project, shot, code, commit=False)
+		# todo: Maybe `_update_or_create_take` is a little unintuitive
+		TAKE = api_take._update_or_create_take(code, project, shot, commit=False)
 	return project, shot, code, TAKE, takedata
 
 def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):

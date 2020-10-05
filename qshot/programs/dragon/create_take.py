@@ -14,7 +14,6 @@ Name               Type     Default    Help
 **shotname**       *str*    None       Sequence name (required if not passing QShot entity/dict)
 **layer**          *str*    None       The layer name - anim, fg, bg, clean, etc.
 **takenum**        *int*    1          The DragonFrame take number.
-**exposure_num**   *int*    1          The DragonFrame exposure number (X1, X2, etc). *NOT IMPLEMENTED.*
 **fps**            *int*    24         The project's frame rate.
 **frames**         *int*    24         Length of shot, excluding handles (head/tail).
 **head**           *int*    6          Frames before beginning of take.
@@ -90,7 +89,7 @@ def quick_create(shot, text):
 
 
 def create_take_db(arg1, seqname='', shotname='',
-                   layer='', takenum=1, exposure_num=1,
+                   layer='', takenum=1,
                    animator='', lighting_camera='', camera_assistant='',
                    lens='', camera='', comment='', aperture='', shutter='', iso='',
                    paths = None,
@@ -120,7 +119,6 @@ def create_take_db(arg1, seqname='', shotname='',
 	'camera_assistant': u'',
 	'comment': u'\n',
 	'copy_xsheet': False,
-	'exposure_num': 1,
 	'hostname': None,
 	'include_audio': None,
 	'iso': u'160',
@@ -129,7 +127,7 @@ def create_take_db(arg1, seqname='', shotname='',
 	'lighting_camera': u'',
 	'local_shoot': True,
 	'overwrite': False,
-	'paths': <odict  {'exposure_name_x': 'q666-0_s001-0_nissetest-t1_X%i', 'layer': u'nissetest', 'frame_hq': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_feed/hq/q666-0_s001-0_nissetest-t1_X1_%04d.%s'), 'shot': None, 'hq_dir': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_feed/hq'), 'take_name': 'nissetest-t1', 'plate_name': 'q666.0_s001.0_nissetest_t1_X1.%04d.%s', 'seq_dir': Path(u'N:/kardemommeby/featurekardemommeby/footage/q666.0'), 'moved': False, 'seq_dir_test': Path(u'N:/kardemommeby/featurekardemommeby/footage/.test/q666.0'), 'shot_shortname': u's001-0', 'scene_dir': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn'), 'exposure_dir_x': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_X%i'), 'backup_dir': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_backup'), 'exposure_num': 1, 'xsheet': Path(u'N:/kardemommeby/featurekardemommeby/footage/.test/q666.0/xsheets/xsheet_q666.0.dgn/xsheet_q666.0_Take_s001-0/take.xml'), 'xml': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/take.xml'), 'project_root': Path(u'N:/kardemommeby/featurekardemommeby'), 'seqname': u'q666.0', '_args': 'get_audio=True, shot=None', 'frame_name_x': 'q666-0_s001-0_nissetest-t1_X%i_%04d.%s', 'hostname': False, 'editorial_dir': Path(u'N:/kardemommeby/featurekardemommeby/editorial/sequences/q666.0/'), 'machine': False, '_keys': ['_args', '_cache_accessed', 'layer', 'seqname', 'shot', 'dont_use_db', 'cached', 'takenum', 'moved', 'machine', 'local_shoot', 'use_path_cache', 'get_audio', 'shotname', 'projectname', 'exposure_num', 'hostname', 'shot_shortname', 'scene_name', 'drive', 'project_root', 'footage_dir', 'seq_dir', 'shot_dir', 'comp_dir', 'output_comp_root', 'output_comp', 'plate_root', 'editorial_root', 'editorial_dir', 'audio_dir', 'dgn_parent', 'scene_dir', 'take_name', 'take_dir', 'exposure_name', 'exposure_name_x', 'exposure_dir', 'exposure_dir_x', 'backup_dir', 'feed_dir', 'hq_dir', 'frame_name', 'frame', 'frame_x', 'frame_name_x', 'frame_feed_name', 'frame_feed', 'frame_hq', 'frame_hq_x', 'plate_dir', 'plate_name', 'seq_dir_test', 'xsheet_root', 'audio_output_dir', 'xsheet_dir', 'xsheet', 'xml'], 'footage_dir': Path(u'N:/kardemommeby/featurekardemommeby/footage'), 'editorial_root': Path(u'N:/kardemommeby/featurekardemommeby/editorial'), 'frame': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_X1/q666-0_s001-0_nissetest-t1_X1_%04d.%s'), 'feed_dir': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_feed'), 'take_dir': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1'), 'audio_output_dir': Path(u'N:/kardemommeby/featurekardemommeby/footage/.test/q666.0/audio'), 'plate_dir': Path(u'N:/kardemommeby/featurekardemommeby/footage/q666.0/shots/q666.0_s001.0/plate/nissetest_t1/v001'), 'frame_feed': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_feed/feed_s001-0_nissetest-t1_X1_%04d.%s'), 'frame_hq_x': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_feed/hq/q666-0_s001-0_nissetest-t1_X%i_%04d.%s'), 'frame_feed_name': 'feed_s001-0_nissetest-t1_X1_%04d.%s', 'frame_name': 'q666-0_s001-0_nissetest-t1_X1_%04d.%s', 'frame_x': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_X%i/q666-0_s001-0_nissetest-t1_X%i_%04d.%s'), 'audio_dir': Path(u'N:/kardemommeby/featurekardemommeby/editorial/sequences/q666.0/audio'), '_cache_accessed': 0, 'get_audio': True, 'dgn_parent': u'C:/qvisten/kardemommeby/SHOOTING', 'xsheet_dir': Path(u'N:/kardemommeby/featurekardemommeby/footage/.test/q666.0/xsheets/xsheet_q666.0.dgn/xsheet_q666.0_Take_s001-0'), 'output_comp': Path(u'N:/kardemommeby/featurekardemommeby/footage/q666.0/shots/q666.0_s001.0/output_comp/v%03d'), 'comp_dir': Path(u'N:/kardemommeby/featurekardemommeby/footage/q666.0/shots/q666.0_s001.0/comp'), 'output_comp_root': Path(u'N:/kardemommeby/featurekardemommeby/footage/q666.0/shots/q666.0_s001.0/output_comp'), 'xsheet_root': Path(u'N:/kardemommeby/featurekardemommeby/footage/.test/q666.0/xsheets'), 'exposure_name': 'q666-0_s001-0_nissetest-t1_X1', 'dont_use_db': False, 'cached': None, 'shotname': u'q666.0_s001.0', 'takenum': 1, 'drive': Path(u'N:/kardemommeby/feature'), 'plate_root': Path(u'N:/kardemommeby/featurekardemommeby/footage/q666.0/shots/q666.0_s001.0/plate'), 'local_shoot': True, 'projectname': u'kardemommeby', 'scene_name': 'q666-0_s001-0', 'use_path_cache': True, 'exposure_dir': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_X1'), 'shot_dir': Path(u'N:/kardemommeby/featurekardemommeby/footage/q666.0/shots/q666.0_s001.0')} at 0x14A86DA0L>,
+	'paths': <odict  {'exposure_name_x': 'q666-0_s001-0_nissetest-t1_X%i', 'layer': u'nissetest', 'frame_hq': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_feed/hq/q666-0_s001-0_nissetest-t1_X1_%04d.%s'), 'shot': None, 'hq_dir': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_feed/hq'), 'take_name': 'nissetest-t1', 'plate_name': 'q666.0_s001.0_nissetest_t1_X1.%04d.%s', 'seq_dir': Path(u'N:/kardemommeby/featurekardemommeby/footage/q666.0'), 'moved': False, 'seq_dir_test': Path(u'N:/kardemommeby/featurekardemommeby/footage/.test/q666.0'), 'shot_shortname': u's001-0', 'scene_dir': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn'), 'exposure_dir_x': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_X%i'), 'backup_dir': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_backup'), 'xsheet': Path(u'N:/kardemommeby/featurekardemommeby/footage/.test/q666.0/xsheets/xsheet_q666.0.dgn/xsheet_q666.0_Take_s001-0/take.xml'), 'xml': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/take.xml'), 'project_root': Path(u'N:/kardemommeby/featurekardemommeby'), 'seqname': u'q666.0', '_args': 'get_audio=True, shot=None', 'frame_name_x': 'q666-0_s001-0_nissetest-t1_X%i_%04d.%s', 'hostname': False, 'editorial_dir': Path(u'N:/kardemommeby/featurekardemommeby/editorial/sequences/q666.0/'), 'machine': False, '_keys': ['_args', '_cache_accessed', 'layer', 'seqname', 'shot', 'dont_use_db', 'cached', 'takenum', 'moved', 'machine', 'local_shoot', 'use_path_cache', 'get_audio', 'shotname', 'projectname',  'hostname', 'shot_shortname', 'scene_name', 'drive', 'project_root', 'footage_dir', 'seq_dir', 'shot_dir', 'comp_dir', 'output_comp_root', 'output_comp', 'plate_root', 'editorial_root', 'editorial_dir', 'audio_dir', 'dgn_parent', 'scene_dir', 'take_name', 'take_dir', 'exposure_name', 'exposure_name_x', 'exposure_dir', 'exposure_dir_x', 'backup_dir', 'feed_dir', 'hq_dir', 'frame_name', 'frame', 'frame_x', 'frame_name_x', 'frame_feed_name', 'frame_feed', 'frame_hq', 'frame_hq_x', 'plate_dir', 'plate_name', 'seq_dir_test', 'xsheet_root', 'audio_output_dir', 'xsheet_dir', 'xsheet', 'xml'], 'footage_dir': Path(u'N:/kardemommeby/featurekardemommeby/footage'), 'editorial_root': Path(u'N:/kardemommeby/featurekardemommeby/editorial'), 'frame': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_X1/q666-0_s001-0_nissetest-t1_X1_%04d.%s'), 'feed_dir': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_feed'), 'take_dir': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1'), 'audio_output_dir': Path(u'N:/kardemommeby/featurekardemommeby/footage/.test/q666.0/audio'), 'plate_dir': Path(u'N:/kardemommeby/featurekardemommeby/footage/q666.0/shots/q666.0_s001.0/plate/nissetest_t1/v001'), 'frame_feed': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_feed/feed_s001-0_nissetest-t1_X1_%04d.%s'), 'frame_hq_x': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_feed/hq/q666-0_s001-0_nissetest-t1_X%i_%04d.%s'), 'frame_feed_name': 'feed_s001-0_nissetest-t1_X1_%04d.%s', 'frame_name': 'q666-0_s001-0_nissetest-t1_X1_%04d.%s', 'frame_x': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_X%i/q666-0_s001-0_nissetest-t1_X%i_%04d.%s'), 'audio_dir': Path(u'N:/kardemommeby/featurekardemommeby/editorial/sequences/q666.0/audio'), '_cache_accessed': 0, 'get_audio': True, 'dgn_parent': u'C:/qvisten/kardemommeby/SHOOTING', 'xsheet_dir': Path(u'N:/kardemommeby/featurekardemommeby/footage/.test/q666.0/xsheets/xsheet_q666.0.dgn/xsheet_q666.0_Take_s001-0'), 'output_comp': Path(u'N:/kardemommeby/featurekardemommeby/footage/q666.0/shots/q666.0_s001.0/output_comp/v%03d'), 'comp_dir': Path(u'N:/kardemommeby/featurekardemommeby/footage/q666.0/shots/q666.0_s001.0/comp'), 'output_comp_root': Path(u'N:/kardemommeby/featurekardemommeby/footage/q666.0/shots/q666.0_s001.0/output_comp'), 'xsheet_root': Path(u'N:/kardemommeby/featurekardemommeby/footage/.test/q666.0/xsheets'), 'exposure_name': 'q666-0_s001-0_nissetest-t1_X1', 'dont_use_db': False, 'cached': None, 'shotname': u'q666.0_s001.0', 'takenum': 1, 'drive': Path(u'N:/kardemommeby/feature'), 'plate_root': Path(u'N:/kardemommeby/featurekardemommeby/footage/q666.0/shots/q666.0_s001.0/plate'), 'local_shoot': True, 'projectname': u'kardemommeby', 'scene_name': 'q666-0_s001-0', 'use_path_cache': True, 'exposure_dir': Path(u'C:/qvisten/kardemommeby/SHOOTING/q666-0_s001-0.dgn/q666-0_s001-0_Take_nissetest-t1/q666-0_s001-0_nissetest-t1_X1'), 'shot_dir': Path(u'N:/kardemommeby/featurekardemommeby/footage/q666.0/shots/q666.0_s001.0')} at 0x14A86DA0L>,
 	'require_audio': False,
 	'seqname': u'q666.0',
 	'shotname': u'q666.0_s001.0',
@@ -176,7 +174,7 @@ def create_take_db(arg1, seqname='', shotname='',
 		'takenum':   takenum,
 		'animator':  animator,
 		'lens':      lens,
-		'iso':       iso,
+		#'iso':       iso,
 		'aperture':  aperture,
 		'shutter':   shutter,
 		'camera':    camera,
@@ -185,9 +183,8 @@ def create_take_db(arg1, seqname='', shotname='',
 		'camera_assistant': camera_assistant,
 	}
 	take_code = api.take.get_code(shot.code, layer, takenum)
-	take = api.take.create_if(shot.project, shot, take_code, commit=False, data=data)
-
-	api.take.update(take, sequence=shot.sequence, shots=[shot], commit=True, **data)
+	take = api.create_take(shot.project, take_code, shot,
+						   sequence=shot.sequence, commit=False, **data)
 
 	# Scan folder on disk to get file count etc
 	take = scan.scan_takedir(take, local_shoot=local_shoot, refresh_thumbnail=False, commit=True)
@@ -218,8 +215,7 @@ def create_scene_folder(scenedir, folder_icon=dconfig.DESKTOP_INI):
 
 # todo: Should this be called w specific paths, or just path dict?
 def create_take_folder(arg1='', seqname='', shotname='',
-                       layer='', takenum=1, exposure_num=1,
-                       paths=None,
+                       layer='', takenum=1, paths=None,
                        folder_icon=dconfig.DESKTOP_INI, **swallow):
 
 	"""
@@ -234,8 +230,7 @@ def create_take_folder(arg1='', seqname='', shotname='',
 	   my_movie/footage/q001/takes/q001_s001.dgn/q001_s001_Take_anim-t1/q001_s001_anim-t1_X1
 	   my_movie/footage/q001/takes/q001_s001.dgn/q001_s001_Take_anim-t1/q001_s001_anim-t1_X1/Desktop.ini
 	"""
-	paths = paths or take_paths.get_paths(projectname, seqname, shotname,
-		                                  layer, takenum, exposure_num)
+	paths = paths or take_paths.get_paths(projectname, seqname, shotname, layer, takenum)
 
 	create_scene_folder(paths['scene_dir'], folder_icon)
 
@@ -266,7 +261,6 @@ def create_xsheet(xsheet_path,
                    is_xsheet = False,
                    #layer = '',
                    #takenum = 1,
-                   #exposure_num = 1,
 
                    #include_audio = None,
                    #copy_xsheet = None,
@@ -339,13 +333,13 @@ def create_xsheet(xsheet_path,
 	if callback:
 		callback('info', 'Created %s' % xsheet_path.parent.name)
 	if not dry_run:
-		_create_xsheet_record(shot, xsheet_path, args)
+		_create_xsheet_activity(shot, xsheet_path, args)
 	return xsheet_path
 
 
 create_xsheet = create_xsheet
 
-def _create_xsheet_record(shot, xsheet_path, data, commit=True):
+def _create_xsheet_activity(shot, xsheet_path, data, commit=True):
 	from qshot.sql.model import Activity
 	shot.xsheet_created = xsheet_path.created().datetime
 

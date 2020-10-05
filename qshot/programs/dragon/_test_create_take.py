@@ -42,7 +42,6 @@ ARGS = {
 	'camera_assistant': 'Bobby Bang',
 	#'comment': '\n',
 	#'copy_xsheet': False,
-	'exposure_num': 1,
 	#'hostname': None,
 	#'include_audio': None,
 	#'iso': '160',
@@ -73,7 +72,6 @@ ARGS = {
 ##			  #'exposure_dir_x': SCENEDIR + '/q666-0_s001-0_Take_{layer}-t1/q666-0_s001-0_{layer}-t1_X%i',
 ##			  #'exposure_name': 'q666-0_s001-0_{layer}-t1_X1',
 ##			  #'exposure_name_x': 'q666-0_s001-0_{layer}-t1_X%i',
-##			  #'exposure_num': 1,LAYER
 ##			  #'feed_dir': SCENEDIR + '/q666-0_s001-0_Take_{layer}-t1/q666-0_s001-0_{layer}-t1_feed',
 ##			  #'footage_dir': 'N:/kardemommeby/featurekardemommeby/footage',
 ##			  #'frame': SCENEDIR + '/q666-0_s001-0_Take_{layer}-t1/q666-0_s001-0_{layer}-t1_X1/q666-0_s001-0_{layer}-t1_X1_%04d.%s',
@@ -150,7 +148,7 @@ def test_create_take_on_disk(project, seq, shot, layer, takenum):
 
 	wrongnesses = []
 	for k in args.keys():
-		if k not in ('require_audio', 'local_shoot', 'exposure_num'):
+		if k not in ('require_audio', 'local_shoot'):
 			if args[k] != getattr(take, k):
 				wrongnesses.append(k)
 	if wrongnesses:
@@ -166,7 +164,6 @@ def test_create_take_on_disk(project, seq, shot, layer, takenum):
 
 
 def _run_gui_w_sqlite(project, seq, shot):
-
 	import qshot.gui.main
 	qshot.gui.main.main()
 
