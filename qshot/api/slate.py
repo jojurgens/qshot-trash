@@ -117,7 +117,6 @@ def housekeeping(slate, commit=True):
 	slate.seqcount  = len(slate.sequences)
 	slate.seqnames  = ','.join(sorted(set([s.code for s in slate.sequences])))
 
-
 	slate.assets = []
 	for s in shots:
 		slate.assets.extend([a for a in s.assets
@@ -135,7 +134,6 @@ def housekeeping(slate, commit=True):
 	slate.shotcount = len(shots)
 	slate.shotnames = ','.join(sorted(set([s.code for s in shots])))
 	slate._thumbnail = shots[0]._thumbnail
-
 
 	if commit:
 		slate.commit()

@@ -100,11 +100,9 @@ def take_xml(projectname, endFrame, shot_in, shot_out, soundFile, clipLength, mi
 
     """
     args = locals().copy()
-    #canon_700d = CANON_700D
-    if projectname==qshot.KARDEMOMMEBY:
-        # Leave out the extra dialogue columns
-        args['KARDEMOMME_COMMENT_START'] = '<!--'
-        args['KARDEMOMME_COMMENT_END'] = '-->'
+    # Leave out the extra dialogue columns
+    args['KARDEMOMME_COMMENT_START'] = '<!--'
+    args['KARDEMOMME_COMMENT_END'] = '-->'
     if endFrame==-1:
         args['endFrame'] = 10
     return XML.format(**args)

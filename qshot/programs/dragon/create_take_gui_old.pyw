@@ -519,7 +519,6 @@ class Form(QtCore.QObject, shotform._FormBase):
 		self.gui.setupUi(self.DADDY)
 
 		if OLD_GUI:
-			self.gui.cb_local_shoot.setChecked(True)
 			self.gui.b_approve.hide()
 			if not _OLD_DEMO_SHIT:
 				for k in ('shoot_frames_label1', 'shoot_frames_label2', 'shoot_frames_spinBox'):
@@ -865,11 +864,11 @@ class Form(QtCore.QObject, shotform._FormBase):
 		self.gui.label_layer_take.setText('%s, take %s' % (self.current_take['layer'],
 														   self.current_take['takenum']))
 		self._setting_initial_values = False
-		##if not take.created:
-		##	QtGui.QMessageBox.warning(self.gui.widget, 'Planned Take',
-		##							  ('The selected take is planned, but does not exist on disk.\n'
-		##							   'Creating planned takes does not work yet.'),
-		##							  QtGui.QMessageBox.Ok)
+		if not take.created:
+			QtGui.QMessageBox.warning(self.gui.widget, 'Planned Take',
+									  ('The selected take is planned, but does not exist on disk.\n'
+									   'Creating planned takes does not work yet.'),
+									  QtGui.QMessageBox.Ok)
 		self.set_path()
 
 		self.set_local_shoot(take['local_shoot']) # 1.0.3
@@ -939,6 +938,59 @@ class Form(QtCore.QObject, shotform._FormBase):
 			return
 		if not state:
 			self.gui.cb_local_shoot.setChecked(False)
+		else:
+			self.gui.cb_local_shoot.setChecked(True)
+
+	def set_edit_mode(self, mode, reload_takes=True, select_take=None):
+		self._log.nag(str(mode))
+		if hasattr(self, 'HACKFUCK'):
+			return
+		gui = self.gui
+
+		if mode=='edit':
+			self.gui.cb_local_shoot.setEnabled(False) # 1.0.3
+			self.HACKFUCK = True
+			self.gui.mode_edit.setChecked(True)
+			self.gui.mode_edit.clicked.emit(True)
+			del(self.HACKFUCK)
+			self.gui.b_create.setStyleSheet(colorconf.BUTTON_CSS['disabled'])
+			self.gui.label_layer_take.setStyleSheet('')
+		else:
+			self.gui.cb_local_shoot.setEnabled(True) # 1.0.3
+			self.set_local_shoot(True) # 1.0.3
+			self.HACKFUCK = True
+			self.current_take = None # oh dagg
+			if select_take:
+				qth.setValue(self.gui.f_take_id, select_take['id'])
+			else:
+				qth.setValue(self.gui.f_take_id, None)
+
+			self.gui.mode_create.setChecked(True)
+			try:
+				self.gui.mode_create.clicked.emit(True)
+			except:
+				pass
+			del(self.HACKFUCK)
+
+			self.gui.b_create.setStyleSheet(colorconf.BUTTON_CSS['blue'])
+			self.gui.label_layer_take.setText('No Take Loaded')
+			self.gui.label_layer_take.setStyleSheet('color:grey')
+
+		if dragon_config.DRAGON_SET_APERTURE:
+			self.gui.f_aperture.setDisabled(mode=='edit')
+
+		for k in 'f_layer f_takenum'.split(' '):
+			widget = getattr(self.gui, k)
+			widget.setDisabled(mode=='edit')
+
+		self.gui.take_combo.setEnabled(mode=='edit')
+
+		if reload_takes and mode=='edit':
+			self.load_takes_in_combo()
+		if select_take:
+			qth.setValue(self.gui.take_combo, select_take['code'])
+			qth.setValue(self.gui.f_take_id, select_take['id'])
+		self.set_path()
 
 	def set_edit_mode(self, mode, reload_takes=True, select_take=None, force=False):
 		if not force and ((mode=='edit' and self.gui.mode_edit.isChecked())
@@ -949,6 +1001,7 @@ class Form(QtCore.QObject, shotform._FormBase):
 		if hasattr(self, 'HACKFUCK'):
 			return
 		gui = self.gui
+
 		if mode=='edit':
 			self.HACKFUCK = True
 			self.gui.mode_edit.blockSignals(True)
@@ -1122,6 +1175,7 @@ class AngryBobby(QtGui.QDialog):
 	def copyMessage(self):
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(self.gui.plainTextEdit.toPlainText())
+
 
 
 if __name__=='__main__':

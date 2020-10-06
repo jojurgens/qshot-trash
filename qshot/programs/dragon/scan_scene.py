@@ -1,28 +1,24 @@
 import time
-import datetime as dt
-from pprint import pformat
 
 # ------------------------------------------------------------------------------
-# set sys.path
-import imp, os, sys
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
+if __name__=='__main__':
+	import imp, os, sys
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+	startup.startup()
+	del(imp, startup)
 
-print 'c', os.path.exists('c:/')
-print 's', os.path.exists('s:/')
-if not os.path.exists('s:/'):
-	raise Exception('s is missing')
+	if not os.path.exists('s:/'):
+		raise Exception('s is missing')
 # ------------------------------------------------------------------------------
 
 import qshot.config as CONFIG
 from qshot.config import drives
 from qshot import Path
 import qshot.api.take as api_take
-import qshot.api._base as api
+import qshot.api as api
 import qshot.sql.model as m
 import qshot.programs.dragon.config as dconfig
 import qshot.programs.dragon.paths as take_paths
@@ -76,8 +72,10 @@ def scan_takedir(take,
 	DATA = {}
 
 	tm = time.time()
-	# Add info from take.xml to DATA (todo 2017-01: refactor so it just returns data)
-	_cut = _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=local_shoot)
+
+	# Read various camera related data from the take.xml file an add to DATA
+	#   (todo 2017-01: refactor so it just returns data)
+	_cut = _read_xml_data(st, vrb, takedata, DATA, local_shoot=local_shoot)
 	length_xsheet = DATA.get('length_xsheet')
 	length_take_before_scan = TAKE.length_real
 	##print '    scan_takedir: read xml',round(time.time()-tm, 3)
@@ -85,8 +83,10 @@ def scan_takedir(take,
 	paths = take_paths.get_paths(**takedata)
 
 	#---------------------------------------------------------------------------
+
 	# Get files on disk. This gives us the *real* number of frames on disk, not
-	# the number inside Dragon with virtual, held and hidden frames
+	# the number inside Dragon with virtual, held and hidden frames.
+
 	files_fullres = []
 	exposure_dir = paths['exposure_dir']
 	tm = time.time()
@@ -367,11 +367,11 @@ def _resolve_things(takedata, vrb, st):
 	return project, shot, code, TAKE, takedata
 
 
-def _read_xml_data(st, vrb, TAKE, takedata, DATA, local_shoot=None):
+def _read_xml_data(st, vrb, takedata, DATA, local_shoot=None):
 	# todo: Which camera to read
 	# todo: 2017-01 get, not set
 	# this is getting both take record and take dict
-	_log1(2, 'Reading take.xml data: '%TAKE, vrb, st)
+	_log1(2, 'Reading take.xml data: %s ' % takedata['code'], vrb, st)
 
 	def read():
 		if CONFIG.reload_dragon:

@@ -184,7 +184,7 @@ def create_take_db(arg1, seqname='', shotname='',
 	}
 	take_code = api.take.get_code(shot.code, layer, takenum)
 	take = api.create_take(shot.project, take_code, shot,
-						   sequence=shot.sequence, commit=False, **data)
+						   sequence=shot.sequence, commit=True, **data)
 
 	# Scan folder on disk to get file count etc
 	take = scan.scan_takedir(take, local_shoot=local_shoot, refresh_thumbnail=False, commit=True)

@@ -181,8 +181,11 @@ class GuiConfig(object):
 		if not DRAGDROP_HACK_USJA_BUSJA:
 			DRAGDROP_HACK_USJA_BUSJA.update(settings['dragDrop'])
 
-		prj  = settings.get('initial_project',
-		                    qshot.config.default_projects['default']['code'])
+		if os.getenv('QSHOT_SQLITE'):
+			prj = 'demo_project' # fix another day
+		else:
+			prj  = settings.get('initial_project',
+								qshot.config.default_projects['default']['code'])
 
 		if isinstance(prj, dict):
 			prj = prj['code']

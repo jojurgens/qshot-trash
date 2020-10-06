@@ -19,17 +19,3 @@ def _log_dict(level, data, verbosity):
 		for k in sorted(data.keys()):
 			_log('', 2, '{0:>16} - {1}'.format(k, data[k]), verbosity)
 		print '-'*100
-"""
-from __future__ import print_function
-import sys
-from threadedprint import install
-print = lambda x: sys.stdout.write("%s\n" % x)
-
-def svette_pupper():
-    #install()
-    for i in range(10000):
-        print(i)
-    print('DONE')
-if __name__=='__main__':
-    svette_pupper()
-"""

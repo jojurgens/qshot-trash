@@ -1183,7 +1183,6 @@ class Take(_b.EntityBase, DeclarativeBase,
 	layer         = sq.Column(sq.String(32), default='')
 	takenum       = sq.Column(sq.Integer)
 	exposures     = sq.Column(sq.Integer)
-	#image_quality = sq.Column(sq.String(16), default='') deprecate 2019-04-24
 	status        = sq.Column(sq.String(32), default='')
 
 	length_full   = sq.Column(sq.Integer) # move solan1 data and deprecate this
@@ -1205,7 +1204,6 @@ class Take(_b.EntityBase, DeclarativeBase,
 	aperture      = sq.Column(sq.String(32), default='')
 	shutter       = sq.Column(sq.String(32), default='')
 	camera_motion = sq.Column(sq.String(32), default='')
-	#aspect        = sq.Column(sq.Float) deprecate 2019-04-24
 	rotate        = sq.Column(sq.Integer)
 	comment       = sq.Column(sq.Unicode(2048))
 	# path_base     = sq.Column(sq.String(256), default='') deprecate 2019-04-24

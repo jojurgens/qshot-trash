@@ -137,7 +137,7 @@ def scan_takedir(takedata,
 	_set_status_and_shootdates(TAKE, shot, DATA, filecount)
 
 	# Update take record
-	api_take.update(TAKE, commit=False, **DATA)
+	api.update_take(TAKE, commit=False, **DATA)
 
 	# commit to database
 	_log1(3, u'Commit take '+repr(TAKE), vrb, st)
@@ -264,9 +264,8 @@ def _resolve_things(takedata, vrb, st):
 	else:
 		code = api_take.get_code(**takedata)
 		# Get take from database. Create it if it doesn't exist.
-		# todo: Maybe `create_if` is a little unintuitive
-		TAKE = api_take.create_if(
-		    project, shot, code, commit=False, data=takedata)
+		# todo: Maybe `_update_or_create_take` is a little unintuitive
+		TAKE = api_take._update_or_create_take(code, project, shot,commit=False, data=takedata)
 	return project, shot, code, TAKE, takedata
 
 
@@ -305,7 +304,7 @@ def _resolve_things_REFACTOR(projectname, TAKE, vrb, st):
 ##	else:
 	#code = api_take.get_code(**takedata)
 	#code = api_take.get_code(shot.code, TAKE.layer, TAKE.takenum)
-##	TAKE = api_take.create_if(project, shot, code, commit=False)
+##	TAKE = api_take._update_or_create_take(project, shot, code, commit=False)
 	#takedata =
 	return project, shot, TAKE#, TAKE.extract()
 
@@ -347,7 +346,7 @@ def _resolve_things_REFACTOR_FUCKMERGEMESS(takedata, vrb, st):
 		code = api_take.get_code(**takedata)
 		# Get take from database. Create it if it doesn't exist.
 
-		TAKE = api_take.create_if(project, shot, code, commit=False)
+		TAKE = api_take._update_or_create_take(project, shot, code, commit=False)
 		takedata = TAKE.extract()
 	return project, shot, code, TAKE, takedata
 

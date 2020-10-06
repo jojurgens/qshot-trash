@@ -326,9 +326,10 @@ class PageManager(QtGui.QWidget):
 			self.stackedLayout.setCurrentWidget(page)
 			if 'python' in qshot.EXECUTABLE:
 				headerWidget.setActive(True)
-				defaultProject = qshot.config.projects.default_projects['default']
-				testProject = self.app18.cache.projects.get(defaultProject)
-				self.window().gui._update_projectbutton(testProject)
+				if not os.getenv('QSHOT_SQLITE'):
+					defaultProject = qshot.config.projects.default_projects['default']
+					testProject = self.app18.cache.projects.get(defaultProject)
+					self.window().gui._update_projectbutton(testProject)
 			return page
 		else:
 			self.stackedLayout.setCurrentWidget(page.PAGESET_HACK)
