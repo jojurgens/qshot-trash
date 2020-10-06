@@ -1,133 +1,138 @@
-#!/usr/bin/python
-# -*- coding: utf-8-*-
+__version__ = '2.0-beta1'
 
-# BUGS:
-##resolve_takedata_from_path Fails when more than 10 takes
-##folder takename: q121.0_s349.0_anim2-t2
-##    db takename: q121.0_s349.0_anim2_t2
-
-
-VERSION = '1.1.5'
-# ------------------------------------------------------------------------------
-# set sys.path
-import imp, os, sys
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
-# ------------------------------------------------------------------------------
-
-DEMO = False
+import os, time, sys, time
 import subprocess
+
+# ------------------------------------------------------------------------------
+if __name__=='__main__':
+	# set sys.path
+	import imp, os, sys
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+	startup.startup()
+	del(imp, startup)
+# ------------------------------------------------------------------------------
+
+_OLD_DEMO_SHIT = False
+
+if __name__=='__main__':
+	from _init_qt import _show_splashscreen
+	_splash_path = os.path.dirname(__file__) +'/resources/1639-giant-camera-400-262-640x419.jpg'
+	if os.path.exists(_splash_path):
+		QAPP, SPLASHSCREN = _show_splashscreen(_splash_path)
+
+
+tm = time.time()
 import qshot
 from qshot import Path
+import qshot.loggers2 as loggers
+
+if __name__=='__main__':
+	_qshotloggger = loggers.getLogger('qshot', loggers.DEBUG)
+	LOG = loggers.getLogger(__name__, loggers.DEBUG)
+	_qshotloggger.setLevel(loggers.INFO)
+	LOG.setLevel(loggers.DEBUG)
+
+	#loggers.addSocketHandler(_qshotloggger)
+	loggers.addSocketHandler(LOG)
+
+	LOG.critical('CLEAR_LOG')
+	LOG.info('info')
+	LOG.debug('debug')
+	LOG.nag('nag')
+
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.entities.shot.page.shot_actions as shot_actions
 import qshot.qt.style.config.color as colorconf
+import qshot.qt.qthelpers as qth
+import qshot.icons2 as qicons2
 import qshot.entities.shot.form_old.shitform as shotform
 import qshot.programs.dragon.commands as dcommands
+
+import qshot.programs.dragon.ui.create_take_old_ui as create_take_ui
+import qshot.programs.dragon.ui.create_take_ui as create_take2_ui
+import qshot.programs.dragon.paths as paths
+import qshot.programs.dragon.config as dragon_config
+import qshot.entities.shot.form_old.config as details_config
+
+OLD_GUI = True
+DEPRECATE_OLD = False
+LOCAL_SHOOT = True # 1.1
+STATUS_REFACTOR = False
+SPLASHSCREEN = None
 
 class CreateTakeError(Exception):
 	pass
 
-SPLASHSCREEN = None
-LOCAL_SHOOT = True # 1.1
-STATUS_REFACTOR = False
-
-if __name__=='__main__':
-	qapp = QtGui.QApplication([])
-
-	if not SPLASHSCREEN:
-		try:
-			from random import randint
-			files = Path(Path(__file__).parent, 'resources').files('*.jpg')
-			img = files[randint(0, len(files)-1)]
-			_splash_pix = QtGui.QPixmap(img)
-			SPLASHSCREEN = QtGui.QSplashScreen(_splash_pix)
-			SPLASHSCREEN.showMessage('Qtake %s'%VERSION, QtCore.Qt.AlignTop|QtCore.Qt.AlignLeft,
-						             QtCore.Qt.black)
-			SPLASHSCREEN.show()
-		except:
-			pass
-import time
-tm = time.time()
-
-import qshot.qt.qthelpers as qth
-import qshot.icons2 as qicons2
 RESOURCES = os.path.dirname(__file__) + '/resources/'
 
 import qconfig.environment as qenv
 IMGCK = qenv.getenv('imagemagick') + '/convert.exe'
 COMMAND = IMGCK + (' -background {0} -fill blue -font Arial'
-                   ' -size 1056x704  -pointsize 120 -gravity center'
-                   r' label:{1}  {2}')
+				   ' -size 1056x704  -pointsize 120 -gravity center'
+				   r' label:{1}  {2}')
 here = Path(__file__).parent
 CALLBACK = here + '/dragon_callback.py'
 LOGVIEW = qshot._PACKAGES['logview'] + '/MAIN.pyw'
 
-from qshot.ui.sm.create_take_ui import Ui_MainWindow
-import qshot.programs.dragon.paths as paths
-import qshot.programs.dragon.config as dragon_config
-import qshot.entities.shot.form_old.config as details_config
-
 IGNORE_AUDIO_DEBUG_HACKALOOBA = True
-import qshot.loggers2 as loggers
-_LOGNAME = loggers.getLogName(__file__)
 
-print 'imported modules: ', round(time.time()-tm, 3)
+
+import qshot.loggers2 as loggers
+
+if __name__=='__main__':
+	LOG.debug('imported modules: in {:.2f} seconds'.format(time.time()-tm))
 
 class CreateTakeGui(QtGui.QMainWindow):
 	take_created = QtCore.pyqtSignal(object)
 	take_saved = QtCore.pyqtSignal(object)
 	shoot_approved = QtCore.pyqtSignal()
 	shoot_finished = QtCore.pyqtSignal()
-	__debug = loggers.getLogger(_LOGNAME+'.CreateTakeGui').debug
+	_log = loggers.getLogger(__name__+'.CreateTakeGui')
 
 	def __init__(self,
-		         parent=None,
-		         projectname  = '',
-		         seqname      = '',
-		         shotname     = '',
-		         shot_id      = None,
-		         shot_length  = None,
-		         shot_seconds = None,
-		         length_with_handles = None,
-		         animator     = '',
-		         lighting_camera = '',
-		         thumbnail    = None,
-		         load_take = None,
-		         lazy = False,
+				 parent=None,
+				 projectname  = '',
+				 seqname      = '',
+				 shotname     = '',
+				 shot_id      = None,
+				 shot_length  = None,
+				 shot_seconds = None,
+				 ##length_with_handles = None,
+				 animator     = '',
+				 lighting_camera = '',
+				 thumbnail    = None,
+				 load_take = None,
+				 lazy = False,
 
-		         # unittest hacks
-		         _show_messageboxes = True):
+				 # unittest hacks
+				 _show_messageboxes = True):
 		if 'QshotWindow' not in str(parent):
 			qshot._BREAKPOINT
 		super(CreateTakeGui, self).__init__(parent)
 		set_windows_app_id('Qtake')
-		self.__debug('CLEAR_LOGVIEW!')
 		self._enableTestShoot = False
 
 		self.DICT = self.__dict__
 
-		# okay, just do it here. We dont wanna have to query database and all that
-		# in order to use dragon.cuts,get_cutlist()
-		if not length_with_handles and shot_length:
-			length_with_handles  = shot_length + 20
+		### okay, just do it here. We dont wanna have to query database and all that
+		### in order to use dragon.cuts,get_cutlist()
+		##if not length_with_handles and shot_length:
+		##	length_with_handles  = shot_length + 20
 
 		self.args = locals().copy()
-
-		del(self.args['self'], self.args['lazy'], self.args['load_take'], self.args['length_with_handles'])
+		[self.args.pop(k, None) for k in ('self', 'lazy', 'load_take')]#, 'length_with_handles')]
 
 		self.takes = None
-		self.lengths = {
-			'shot_no_handles': shot_length,
-			'length_with_handles': length_with_handles
-		}
+		##self.lengths = {
+		##	'shot_no_handles': shot_length,
+		##	'length_with_handles': length_with_handles
+		##}
 		if not lazy:
 			self.build()
-		self.setWindowTitle('Qtake %s (Qshot %s' % (VERSION, qshot.__version__))
+		self.setWindowTitle('Qtake %s (Qshot %s' % (__version__, qshot.__version__))
 		self.setWindowIcon(qicons2.film.camera.getQIcon())
 
 		# a bit hacky, but hey
@@ -137,7 +142,7 @@ class CreateTakeGui(QtGui.QMainWindow):
 			self.form.set_edit_mode('create')
 
 	def build(self):
-		self.__debug('')
+		self._log.debug('')
 		self.form = Form(self)
 		self.form.signal_save.connect(self.save)
 		self.form.signal_shoot_frame.connect(self.createMockFrame)
@@ -163,7 +168,7 @@ class CreateTakeGui(QtGui.QMainWindow):
 				qth.setValue(widget, value, True)
 
 	def settingsWrite(self):
-		self.__debug('')
+		self._log.debug('')
 		settings = super(CreateTakeGui, self).settingsWrite()
 		settings.beginGroup('guiValues')
 		#228b save restore settings
@@ -187,26 +192,26 @@ class CreateTakeGui(QtGui.QMainWindow):
 		return projectname, seqname, shotname
 
 	def fetch_takes(self):
-		self.__debug('')
+		self._log.debug('')
 		from qshot.sql.model import Take
 		projectname, seqname, shotname = self.GET_SHOTSHIT()
 
 		self.takes = Take.find(Take.projectname==projectname,
-				               Take.shotname==shotname)
+							   Take.shotname==shotname)
 		return self.takes
 
 	def get_paths(self, local_shoot=None):
-		self.__debug('')
+		self._log.nag('')
 		if not LOCAL_SHOOT: # 1.0.4
 			local_shoot = False
 		elif local_shoot is None:
 			local_shoot = self.is_local_shoot()
 		projectname, seqname, shotname = self.GET_SHOTSHIT()
 		return paths.get_paths(projectname, seqname, shotname,
-				               self.form.gui.f_layer.currentText(),
-				               self.form.gui.f_takenum.value(),
-				               local_shoot = local_shoot,
-		                       get_audio = True)
+							   self.form.gui.f_layer.currentText(),
+							   self.form.gui.f_takenum.value(),
+							   local_shoot = local_shoot,
+							   get_audio = True)
 
 	def is_local_shoot(self):
 		if not LOCAL_SHOOT:
@@ -225,34 +230,34 @@ class CreateTakeGui(QtGui.QMainWindow):
 	def __commands(): pass
 
 	def open_dir(self):
-		self.__debug('')
+		self._log.debug('')
 		if not self.form.current_take:# 1.0.3 - use current_take, not path field
 			QtGui.QMessageBox.warning(self.form.gui.centralwidget,
-						              'Error', 'No take loaded',
-						              QtGui.QMessageBox.Ok)
+									  'Error', 'No take loaded',
+									  QtGui.QMessageBox.Ok)
 			return
 		try:
 			paths = self.get_paths()#form.gui.f_path.text()
 			paths['take_dir'].startfile()
 		except Exception as err:
 			err = QtGui.QMessageBox.warning(self.form.gui.centralwidget,
-						                    'Error', str(err),
-						                    QtGui.QMessageBox.Ok)
+											'Error', str(err),
+											QtGui.QMessageBox.Ok)
 	def copy_path(self):
-		self.__debug('')
-		self.__debug(self, x)
+		self._log.debug('')
+		self._log.debug(self, x)
 		paths = self.get_paths()
 		root = paths['root']
 		if not root.exists():
 			QtGui.QMessageBox.warning(self.form.gui.centralwidget,
-						              'Missing Folder', '%s does not exist.' % root,
-						              QtGui.QMessageBox.Ok)
+									  'Missing Folder', '%s does not exist.' % root,
+									  QtGui.QMessageBox.Ok)
 
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(str(paths['root']).replace('/','\\'))
 
 	def create_take(self, create_db=True, create_files=True):
-		self.__debug('')
+		self._log.debug('')
 		# TODO: Extract this to a separate script/method
 
 		paths = self.get_paths()
@@ -268,10 +273,10 @@ class CreateTakeGui(QtGui.QMainWindow):
 
 		if not local_shoot and LOCAL_SHOOT: # 1.0.3
 			reply = QtGui.QMessageBox.question(self, 'Creating take on server',
-			                                   ('Local shoot is disabled. Are you sure you want to\n'
-			                                   'create a take on the server?'),
-			                                   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-			                                   QtGui.QMessageBox.No)
+											   ('Local shoot is disabled. Are you sure you want to\n'
+												'create a take on the server?'),
+											   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+											   QtGui.QMessageBox.No)
 			if reply == QtGui.QMessageBox.No:
 				return
 
@@ -282,7 +287,7 @@ class CreateTakeGui(QtGui.QMainWindow):
 
 		if not self.form.gui.f_layer.currentText():
 			QtGui.QMessageBox.warning(self, 'Error', 'Please select layer',
-						              QtGui.QMessageBox.Ok)
+									  QtGui.QMessageBox.Ok)
 			return
 
 		if 1: # try except
@@ -292,19 +297,19 @@ class CreateTakeGui(QtGui.QMainWindow):
 			# 2.3.7
 			def do_create():
 				import qshot.programs.dragon.create_take as create
-				new_take = create.create_take_db(
-					self.args['projectname'],
-					self.args['seqname'],
-					self.args['shotname'],
-					layer        = self.form.gui.f_layer.currentText(),
-					takenum      = self.form.gui.f_takenum.value(),
+				args = dict(
+					arg1     = self.args['projectname'],
+					seqname  = self.args['seqname'],
+					shotname = self.args['shotname'],
+					layer    = self.form.gui.f_layer.currentText(),
+					takenum  = self.form.gui.f_takenum.value(),
 
-					lens         = self.form.get('lens'),
-					camera       = self.form.get('camera'),
-					comment      = self.form.get('comment'),
-					aperture     = self.form.get('aperture'),
-					shutter      = self.form.get('shutter'),
-					iso          = self.form.get('iso'),
+					lens     = self.form.get('lens'),
+					camera   = self.form.get('camera'),
+					comment  = self.form.get('comment'),
+					aperture = self.form.get('aperture'),
+					shutter  = self.form.get('shutter'),
+					iso      = self.form.get('iso'),
 
 					animator         = self.form.get('animator'),
 					lighting_camera  = self.form.get('lighting_camera'),
@@ -316,6 +321,7 @@ class CreateTakeGui(QtGui.QMainWindow):
 					local_shoot  = local_shoot,
 					error_callback=_on_error
 				)
+				new_take = create.create_take_db(**args)
 				return new_take
 
 			try:
@@ -332,7 +338,7 @@ class CreateTakeGui(QtGui.QMainWindow):
 
 			self.take_created.emit(new_take)
 			self.form.set_edit_mode('edit', reload_takes=True,
-						            select_take=new_take)
+									select_take=new_take)
 			if self.args['_show_messageboxes']:
 				QtGui.QMessageBox.information(self, 'Happy', 'Take created')
 
@@ -357,7 +363,7 @@ class CreateTakeGui(QtGui.QMainWindow):
 	def _validate_xsheet(self, xsheet_path):
 		if not self.args['_show_messageboxes']:
 			return True
-		self.__debug('')
+		self._log.debug('')
 		# todo: also check audio
 		if not xsheet_path.exists():
 			message =(
@@ -367,9 +373,9 @@ class CreateTakeGui(QtGui.QMainWindow):
 				"\n\nAre you sure you want to continue?") % xsheet_path
 
 			ask = QtGui.QMessageBox.question(self, 'Missing Xsheet',
-						                     message,
-						                     QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-						                     QtGui.QMessageBox.Yes)
+											 message,
+											 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+											 QtGui.QMessageBox.Yes)
 			if ask == QtGui.QMessageBox.No:
 				return False
 		return True
@@ -377,15 +383,15 @@ class CreateTakeGui(QtGui.QMainWindow):
 	def createMockFrame(self):
 		if not self._enableTestShoot:
 			ask = QtGui.QMessageBox.question(self, 'Testy',
-						                     'Do you want to enable creating test frames?',
-						                     QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-						                     QtGui.QMessageBox.Yes)
+											 'Do you want to enable creating test frames?',
+											 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+											 QtGui.QMessageBox.Yes)
 			if ask == QtGui.QMessageBox.No:
 				return False
 			else:
 				self._enableTestShoot = True
 
-		self.__debug('')
+		self._log.debug('')
 		self.setCursor(QtCore.Qt.BusyCursor)
 
 		paths = self.get_paths()
@@ -406,8 +412,8 @@ class CreateTakeGui(QtGui.QMainWindow):
 			take = self.form.current_take
 			if not take:
 				QtGui.QMessageBox.information(self, 'Error',
-								              'Please select a take first',
-								              QtGui.QMessageBox.Ok)
+											  'Please select a take first',
+											  QtGui.QMessageBox.Ok)
 				return
 			api.update_take(take, status = status)
 			self.take_saved.emit(take)
@@ -423,7 +429,7 @@ class CreateTakeGui(QtGui.QMainWindow):
 			return
 		if not self.form.current_take:
 			return
-		self.__debug('')
+		self._log.debug('')
 
 		take = self.form.current_take
 		gui = self.form.gui
@@ -458,7 +464,7 @@ class CreateTakeGui(QtGui.QMainWindow):
 					   ' in the Edit In/Out fields.\nPlease fix this.')\
 				% err.SEQNAME
 			QtGui.QMessageBox.warning(self, 'Qtake Error', message,
-						              QtGui.QMessageBox.Ok)
+									  QtGui.QMessageBox.Ok)
 			return
 		message = ('An error has ocurred. The original error message was:<br><br>'
 				   '<font color=yellow><b>%s</b></font><br><br>'
@@ -473,13 +479,13 @@ class CreateTakeGui(QtGui.QMainWindow):
 
 		import qshot.qt.window as qtwin
 		self.errorMessage = qtwin.MessageDialog(self,
-				                                title='Qtake Error',
-				                                message = message,
-				                                message2 = '',
-				                                text='\n'.join(trace),
-				                                exitOnClose = False,
-				                                showDetails=True,
-				                                showYes = False, showCancel=False, showOk=True)
+												title='Qtake Error',
+												message = message,
+												message2 = '',
+												text='\n'.join(trace),
+												exitOnClose = False,
+												showDetails=True,
+												showYes = False, showCancel=False, showOk=True)
 		self.errorMessage.show()
 
 
@@ -488,10 +494,10 @@ class Form(QtCore.QObject, shotform._FormBase):
 	signal_save = QtCore.pyqtSignal()
 	signal_set_status = QtCore.pyqtSignal(str)
 
-	__debug = loggers.getLogger(_LOGNAME+'.CreateTakeGui').debug
+	_log = loggers.getLogger(__name__+'.Form')
 
 	def __init__(self, daddy):
-		self.__debug('')
+		self._log.debug('')
 		super(Form, self).__init__(daddy)
 		self.DICT = self.__dict__
 		self.form = self
@@ -505,15 +511,33 @@ class Form(QtCore.QObject, shotform._FormBase):
 		self._connect_slots()
 
 	def _build(self):
-		self.__debug('')
-		self.gui = Ui_MainWindow()
+		self._log.debug('')
+		if OLD_GUI:
+			self.gui = create_take_ui.Ui_MainWindow()
+		else:
+			self.gui = create_take2_ui.Ui_MainWindow()
 		self.gui.setupUi(self.DADDY)
-		self.gui.b_approve.hide()
 
-		if not DEMO:
-			for k in ('shoot_frames_label1', 'shoot_frames_label2', 'shoot_frames_spinBox'):
+		if OLD_GUI:
+			self.gui.cb_local_shoot.setChecked(True)
+			self.gui.b_approve.hide()
+			if not _OLD_DEMO_SHIT:
+				for k in ('shoot_frames_label1', 'shoot_frames_label2', 'shoot_frames_spinBox'):
+					if hasattr(self.gui, k):
+						getattr(self.gui, k).hide()
+
+			for k in ('b_open_in_qshot', 'b_play', 'shoot_frames_refreshCheckBox',
+					  'shoot_frames_thumbnailCheckBox',
+					  'f_take_id','f_shot_id', 'shoot_frames_spinBox'):
 				if hasattr(self.gui, k):
 					getattr(self.gui, k).hide()
+
+			for k in ('b_copy_path', 'b_sync_server', 'shotStatusLabel',
+					  'b_refresh_qshot', 'f_status'):
+				if hasattr(self.gui, k):
+					getattr(self.gui, k).hide()
+		else:
+			self.gui.uglyOldShitBox.hide()
 
 		self.gui.f_animator.view().setMinimumWidth(100)
 		self.gui.f_animator.view().setMinimumHeight(125)
@@ -524,19 +548,6 @@ class Form(QtCore.QObject, shotform._FormBase):
 		self.gui.f_camera.view().setMinimumWidth(120)
 
 		self._fill_combos()
-
-		# hide deprecated/demo stuff
-		if not DEMO:
-			for k in ('b_open_in_qshot', 'b_play', 'shoot_frames_refreshCheckBox',
-					  'shoot_frames_thumbnailCheckBox',
-					  'f_take_id','f_shot_id', 'shoot_frames_spinBox'):
-				if hasattr(self.gui, k):
-					getattr(self.gui, k).hide()
-
-		for k in ('b_copy_path', 'b_sync_server', 'shotStatusLabel',
-				  'b_refresh_qshot', 'f_status'):
-			if hasattr(self.gui, k):
-				getattr(self.gui, k).hide()
 
 		if not LOCAL_SHOOT:
 			self.gui.label_local_shoot.setText('Path')
@@ -586,10 +597,10 @@ class Form(QtCore.QObject, shotform._FormBase):
 	def clear(self, *x): # not in use
 		if self.gui.mode_edit.isChecked():
 			ask = QtGui.QMessageBox.question(self.gui.centralwidget, 'Are you sure?',
-						                     ('This will remove all entered data from this take in Qshot.\n'
-						                      'Are you sure you want to continue?'),
-						                     QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-						                     QtGui.QMessageBox.No)
+											 ('This will remove all entered data from this take in Qshot.\n'
+											  'Are you sure you want to continue?'),
+											 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+											 QtGui.QMessageBox.No)
 			if ask == QtGui.QMessageBox.No:
 				return
 
@@ -609,8 +620,8 @@ class Form(QtCore.QObject, shotform._FormBase):
 			if not self.current_take and what in ('apr','rej'):
 				self._statusButton_setChecked(what, False)
 				QtGui.QMessageBox.information(self.gui.centralwidget, 'Error',
-								              'Please select a take first',
-								              QtGui.QMessageBox.Ok)
+											  'Please select a take first',
+											  QtGui.QMessageBox.Ok)
 				return
 			self._on_statusButton_clicked.emit(what)
 
@@ -625,7 +636,7 @@ class Form(QtCore.QObject, shotform._FormBase):
 
 
 	def _connect_slots(self):
-		self.__debug('')
+		self._log.debug('')
 		if STATUS_REFACTOR:
 			self.gui.b_reject.clicked.connect(     lambda *x: self._on_statusButton_clicked('rej'))
 			self.gui.b_omit.clicked.connect(       lambda *x: self._on_statusButton_clicked('omt'))
@@ -638,11 +649,11 @@ class Form(QtCore.QObject, shotform._FormBase):
 			self.gui.b_finish_shot.clicked.connect(lambda *x: self.signal_set_status.emit('fin'))
 
 		self.gui.b_create.clicked[bool].connect(
-		    lambda *x: self.DADDY.create_take(create_db=True, create_files=True))
+			lambda *x: self.DADDY.create_take(create_db=True, create_files=True))
 
 		self._signalProxies = []
 		for combo in ('f_animator', 'f_lighting_camera', 'f_camera_assistant',
-				      'f_lens', 'f_camera', 'f_aperture', 'f_shutter', 'f_iso'):
+					  'f_lens', 'f_camera', 'f_aperture', 'f_shutter', 'f_iso'):
 			widget = getattr(self.gui, combo)
 			# todo: Handle currentIndexChanged and textChanged signals together
 			widget.currentIndexChanged.connect(lambda *x: self.signal_save.emit())
@@ -650,9 +661,9 @@ class Form(QtCore.QObject, shotform._FormBase):
 				self.signal_save.emit()
 			from qshot.qt.delayedSignalProxy import SignalProxy
 			delayedSignal = SignalProxy(self,
-			                            widget.lineEdit().textEdited,
-			                            delay=0.9,
-			                            slot=oh_but_for_fucks_sake)
+										widget.lineEdit().textEdited,
+										delay=0.9,
+										slot=oh_but_for_fucks_sake)
 			self._signalProxies.append(delayedSignal)
 
 		self.gui.f_layer.currentIndexChanged.connect(self.set_path)
@@ -670,21 +681,22 @@ class Form(QtCore.QObject, shotform._FormBase):
 		self.gui.take_combo.currentIndexChanged.connect(
 			lambda num: self._set_take_from_combo(num))
 
-		self.gui.button_select_shot.clicked.connect(
-			lambda *x: self.show_shot_completer())
+		if OLD_GUI:
+			self.gui.button_select_shot.clicked.connect(
+				lambda *x: self.show_shot_completer())
+
+			##self.gui.f_comment.valueChanged.connect(
+			##    lambda *x: self.set_dirty(True))
+			def comment_lost_focus(*x):
+				if self.gui.f_comment.hasChanged():
+					self.signal_save.emit()
+			self.gui.f_comment.looseFocus.connect(comment_lost_focus)
+			self.gui.b_dragon.clicked.connect(self.dragon_launch)
 
 		self.click = Click(self)
 		self.gui.button_shoot.clicked[bool].connect(
-						lambda *x: self.signal_shoot_frame.emit())
+			lambda *x: self.signal_shoot_frame.emit())
 
-##		self.gui.f_comment.valueChanged.connect(
-##		    lambda *x: self.set_dirty(True))
-		def comment_lost_focus(*x):
-			if self.gui.f_comment.hasChanged():
-				self.signal_save.emit()
-		self.gui.f_comment.looseFocus.connect(comment_lost_focus)
-
-		self.gui.b_dragon.clicked.connect(self.dragon_launch)
 		self.gui.b_open_dir.clicked.connect(self.DADDY.open_dir)
 		self.gui.cb_force_launch.clicked[bool].connect(self.set_force_launch)
 
@@ -737,7 +749,7 @@ class Form(QtCore.QObject, shotform._FormBase):
 				return
 
 	def show_shot_completer(self):
-		self.__debug('')
+		self._log.debug('')
 		if not self.shotCompleter:
 			import qshot.qt.omnibar.omnibar_shots as omshots
 
@@ -760,12 +772,12 @@ class Form(QtCore.QObject, shotform._FormBase):
 		if not x:
 			return
 		self.shotCompleter.hide()
-		self.__debug('_omnibar_shot_selected > call load_shot')
+		self._log.debug('_omnibar_shot_selected > call load_shot')
 		ARGS = take_commands.extract_args_from_shot(x)
 		self.set_values_from_shot(**ARGS)
 
 	def load_takes_in_combo(self, *x):
-		self.__debug('')
+		self._log.debug('')
 		# todo: Move all of this up and just use signals
 		# there are lots of other places where we may load the takes from
 		self.takes = self.DADDY.fetch_takes()
@@ -781,9 +793,9 @@ class Form(QtCore.QObject, shotform._FormBase):
 		self.gui.take_combo.blockSignals(False)
 
 	def set_values_from_shot(self, shotname='', animator='', lighting_camera='',
-		                     camera_assistant='', status='', thumbnail='',
-		                     shot_length=0, shot_seconds='', shot_id=None,
-		                     **kwargs):
+							 camera_assistant='', status='', thumbnail='',
+							 shot_length=0, shot_seconds='', shot_id=None,
+							 **kwargs):
 		self.DADDY.CURRENT_SHOT = locals().copy()
 		self.DADDY.CURRENT_SHOT['code'] = shotname # hacky ugly shit
 		self.DADDY.CURRENT_SHOT['projectname'] = 'kardemommeby'
@@ -791,7 +803,7 @@ class Form(QtCore.QObject, shotform._FormBase):
 		del(self.DADDY.CURRENT_SHOT['self'], self.DADDY.CURRENT_SHOT['kwargs'])
 		self.DADDY.CURRENT_SHOT.update(kwargs)
 
-		self.__debug('')
+		self._log.debug('')
 		self._setting_initial_values = True
 		self.gui.label_shotname.setText(shotname)
 
@@ -802,17 +814,18 @@ class Form(QtCore.QObject, shotform._FormBase):
 
 		if thumbnail:
 			self.gui.button_shoot.setSource(thumbnail['thumbnail'],
-						                    thumbnail['filmstrip'])
+											thumbnail['filmstrip'])
 		else:
 			self.gui.button_shoot.setIcon(
 				qicons2.Icon(qshot.storage(what='placeholders')+"/IndianHeadTestPattern16x9.png").getQIcon())
 
 		self.set_dirty(False)
-		self.gui.label_layer_take.setText('No Take Loaded')
-		self.gui.label_layer_take.setStyleSheet('color:grey')
+		if OLD_GUI:
+			self.gui.label_layer_take.setText('No Take Loaded')
+			self.gui.label_layer_take.setStyleSheet('color:grey')
 
-		if shot_length and shot_seconds:
-			self.gui.label_length.setText('%i frames/%s' % (shot_length, shot_seconds))
+			if shot_length and shot_seconds:
+				self.gui.label_length.setText('%i frames/%s' % (shot_length, shot_seconds))
 
 		self.set_path()
 		self.load_takes_in_combo()
@@ -825,7 +838,7 @@ class Form(QtCore.QObject, shotform._FormBase):
 			self.set_status_buttons('fin')
 
 	def _set_take_from_combo(self, num):
-		self.__debug('')
+		self._log.debug('')
 		self._setting_initial_values = True
 		if num==0:
 			qth.setValue(self.gui.f_layer, '', True)
@@ -835,7 +848,7 @@ class Form(QtCore.QObject, shotform._FormBase):
 		self.current_take = take
 		if take.thumbnail:
 			self.gui.button_shoot.setSource(take.thumbnail['thumbnail'],
-						                    take.thumbnail['filmstrip'])
+											take.thumbnail['filmstrip'])
 		else:
 			icon =  qicons2.Icon(qshot.storage(what='placeholders')+"/IndianHeadTestPattern16x9.png").getQIcon()
 			self.gui.button_shoot.setIcon(icon)
@@ -850,13 +863,13 @@ class Form(QtCore.QObject, shotform._FormBase):
 		longest_length = (take.length_full,take.length_real)[take.length_real>take.length_full]
 
 		self.gui.label_layer_take.setText('%s, take %s' % (self.current_take['layer'],
-				                                           self.current_take['takenum']))
+														   self.current_take['takenum']))
 		self._setting_initial_values = False
-		if not take.created:
-			QtGui.QMessageBox.warning(self.gui.widget, 'Planned Take',
-						              ('The selected take is planned, but does not exist on disk.\n'
-						               'Creating planned takes does not work yet.'),
-						              QtGui.QMessageBox.Ok)
+		##if not take.created:
+		##	QtGui.QMessageBox.warning(self.gui.widget, 'Planned Take',
+		##							  ('The selected take is planned, but does not exist on disk.\n'
+		##							   'Creating planned takes does not work yet.'),
+		##							  QtGui.QMessageBox.Ok)
 		self.set_path()
 
 		self.set_local_shoot(take['local_shoot']) # 1.0.3
@@ -866,7 +879,7 @@ class Form(QtCore.QObject, shotform._FormBase):
 			self.set_status_buttons('rej')
 
 	def get_values(self):
-		self.__debug('')
+		self._log.debug('')
 		values = {}
 		for k, widget in self.gui.__dict__.items():
 			if k.startswith('f_'):
@@ -877,7 +890,7 @@ class Form(QtCore.QObject, shotform._FormBase):
 		return values
 
 	def get(self, key, default=-666):
-		self.__debug('')
+		self._log.debug('')
 		values = self.get_values()
 		if key not in values and default==-666:
 			raise KeyError('%s #9398'%key)
@@ -889,7 +902,7 @@ class Form(QtCore.QObject, shotform._FormBase):
 	def _on_widget_lost_focus(self, widget, value):
 		"""Called when ``looseFocus`` is emitted by the EditWidgets.
 		This fires off ``save``."""
-		self.__debug('')
+		self._log.debug('')
 		if not self._dirty:
 			return
 		key = widget.objectName()[2:]
@@ -902,13 +915,13 @@ class Form(QtCore.QObject, shotform._FormBase):
 			widget.setDirty(False)
 
 	def set_dirty(self, state, caller=''):
-		self.__debug('')
+		self._log.debug('')
 		if self.gui.mode_create.isChecked():
 			state = False
 		self._dirty = state
 
 	def set_path(self, *x):
-		self.__debug('')
+		self._log.debug('')
 		try:
 			paths_local  = self.DADDY.get_paths(local_shoot=True)
 			paths_server = self.DADDY.get_paths(local_shoot=False)
@@ -926,24 +939,33 @@ class Form(QtCore.QObject, shotform._FormBase):
 			return
 		if not state:
 			self.gui.cb_local_shoot.setChecked(False)
-		else:
-			self.gui.cb_local_shoot.setChecked(True)
 
-	def set_edit_mode(self, mode, reload_takes=True, select_take=None):
-		self.__debug(str(mode))
+	def set_edit_mode(self, mode, reload_takes=True, select_take=None, force=False):
+		if not force and ((mode=='edit' and self.gui.mode_edit.isChecked())
+						  or (mode=='create' and self.gui.mode_create.isChecked())):
+				return
+
+		self._log.debug('Set gui mode to %s' % mode)
 		if hasattr(self, 'HACKFUCK'):
 			return
 		gui = self.gui
-
 		if mode=='edit':
-			self.gui.cb_local_shoot.setEnabled(False) # 1.0.3
 			self.HACKFUCK = True
+			self.gui.mode_edit.blockSignals(True)
 			self.gui.mode_edit.setChecked(True)
-			self.gui.mode_edit.clicked.emit(True)
-			del(self.HACKFUCK)
+			self.gui.mode_edit.blockSignals(False)
+
+			self.gui.cb_local_shoot.setEnabled(False) # 1.0.3
+			#del(self.HACKFUCK)
 			self.gui.b_create.setStyleSheet(colorconf.BUTTON_CSS['disabled'])
 			self.gui.label_layer_take.setStyleSheet('')
+			del self.HACKFUCK
 		else:
+			self.HACKFUCK = True
+			self.gui.mode_create.blockSignals(True)
+			self.gui.mode_create.setChecked(True)
+			self.gui.mode_create.blockSignals(False)
+
 			self.gui.cb_local_shoot.setEnabled(True) # 1.0.3
 			self.set_local_shoot(True) # 1.0.3
 			self.HACKFUCK = True
@@ -953,16 +975,18 @@ class Form(QtCore.QObject, shotform._FormBase):
 			else:
 				qth.setValue(self.gui.f_take_id, None)
 
-			self.gui.mode_create.setChecked(True)
-			try:
-				self.gui.mode_create.clicked.emit(True)
-			except:
-				pass
-			del(self.HACKFUCK)
+##			self.gui.mode_create.setChecked(True)
+##			try:
+##				self.gui.mode_create.clicked.emit(True)
+##			except:
+##				pass
+##			del(self.HACKFUCK)
+			del self.HACKFUCK
 
 			self.gui.b_create.setStyleSheet(colorconf.BUTTON_CSS['blue'])
-			self.gui.label_layer_take.setText('No Take Loaded')
-			self.gui.label_layer_take.setStyleSheet('color:grey')
+			if OLD_GUI:
+				self.gui.label_layer_take.setText('No Take Loaded')
+				self.gui.label_layer_take.setStyleSheet('color:grey')
 
 		if dragon_config.DRAGON_SET_APERTURE:
 			self.gui.f_aperture.setDisabled(mode=='edit')
@@ -981,7 +1005,7 @@ class Form(QtCore.QObject, shotform._FormBase):
 		self.set_path()
 
 	def scan_scene(self, refresh_thumbnail=None):
-		self.__debug('')
+		self._log.debug('')
 		import qshot.programs.dragon.scan_scene as scan
 		reload(scan)
 		scan.scan_takedir(self.current_take)
@@ -1024,15 +1048,15 @@ class AngryBobby(QtGui.QDialog):
 			self.gui.plainTextEdit.setPlainText('')
 
 	def __init__(self, parent,
-		         title = 'Error',
-		         message = "I'm Angry Now",
-		         more_text = '',
-		         buttons = None,
-		         showOk = True,
-		         showYes = False,
-		         showCancel = True,
-	             showDialog = True
-		         ):
+				 title = 'Error',
+				 message = "I'm Angry Now",
+				 more_text = '',
+				 buttons = None,
+				 showOk = True,
+				 showYes = False,
+				 showCancel = True,
+				 showDialog = True
+				 ):
 		assert parent is not None
 		# hack - window was changed from property to method
 		if callable(parent):
@@ -1102,37 +1126,37 @@ class AngryBobby(QtGui.QDialog):
 
 if __name__=='__main__':
 	SHOT = {'code': u'q666.6_s666.6',
-		    'entity_type': 'Shot',
-		    'cut_duration': 24,
-		    'cut_in': 0,
-		    'cut_order': None,
-		    'cut_out': 23,
-		    'edit_in': 0,
-		    'edit_out': 23,
-		    'has_dialogue': True,
-		    'id': 22128,
-		    'project': {'code': u'hakkebakke',
-		                'id': 958,
-		                'name': u'Hakkebakkeskogen',
-		                },
-		    'project_id': 409,
-		    'projectname': u'hakkebakke',
-		    'seconds': '1.0 sec',
-		    'tasks': [{'step': u'anim',
-		               'usernames': u'Bobby Bang'},
-		              {'step': u'light',
-		               'usernames': u'Morten.s'},
-		              {'step': u'xsheet',
-		               'usernames': u'Carl'}],
-		    'thumbnail': {'filmstrip': {'frames': 12,
-		                                'gapsize': 2,
-		                                'imageHeight': 180,
-		                                'imageWidth': 3840,
-		                                'path':  qshot.storage('hakkebakke')+r'thumbnails\hakkebakke\Version\44858\q003.0_s002.0_filmstrip_%i.jpg',
-		                                'sizes': '320'},
-		                  'thumbnail': {'imageHeight': 288,
-		                                'path':  qshot.storage('hakkebakke')+r'thumbnails\hakkebakke\Version\44858\q003.0_s002.0_thumbnail_%i.jpg',
-		                                'sizes': [64, 128, 240, 320, 512, 720]}}}
+			'entity_type': 'Shot',
+			'cut_duration': 24,
+			'cut_in': 0,
+			'cut_order': None,
+			'cut_out': 23,
+			'edit_in': 0,
+			'edit_out': 23,
+			'has_dialogue': True,
+			'id': 22128,
+			'project': {'code': u'hakkebakke',
+						'id': 958,
+						'name': u'Hakkebakkeskogen',
+						},
+			'project_id': 409,
+			'projectname': u'hakkebakke',
+			'seconds': '1.0 sec',
+			'tasks': [{'step': u'anim',
+					   'usernames': u'Bobby Bang'},
+					  {'step': u'light',
+					   'usernames': u'Morten.s'},
+					  {'step': u'xsheet',
+					   'usernames': u'Carl'}],
+			'thumbnail': {'filmstrip': {'frames': 12,
+										'gapsize': 2,
+										'imageHeight': 180,
+										'imageWidth': 3840,
+										'path':  qshot.storage('hakkebakke')+r'thumbnails\hakkebakke\Version\44858\q003.0_s002.0_filmstrip_%i.jpg',
+										'sizes': '320'},
+						  'thumbnail': {'imageHeight': 288,
+										'path':  qshot.storage('hakkebakke')+r'thumbnails\hakkebakke\Version\44858\q003.0_s002.0_thumbnail_%i.jpg',
+										'sizes': [64, 128, 240, 320, 512, 720]}}}
 	ARGS = {
 		'load_take': None,
 		'projectname': u'kardemommeby',
@@ -1144,7 +1168,7 @@ if __name__=='__main__':
 		'thumbnail': {'ext': 'jpg',
 					  'f-rev': '3.5_alpha21',
 					  'filmstrip': {
-							 'frames': 16,
+						  'frames': 16,
 							 'gapsize': 5L,
 							 'path': u'S:/pipeline/qshot_storage2/thumbnails/kardemommeby/Version/167000/166542/q666.0_s002.0_filmstrip_%i.jpg',
 							 'sizes': '320'},
@@ -1154,15 +1178,13 @@ if __name__=='__main__':
 						  'sizes': [64, 128, 240, 320, 512, 720],
 						  'sourceframe': 2039}
 					  }
-		}
+	}
 
-	#import qshot.programs.dragon.commands as take_commands
-	#ARGS = {}
-	#if qshot.DEV:
-	#	ARGS = take_commands.extract_args_from_shot(SHOT)
-	from qshot.qt.darkscheme import applyScheme
+	from qshot.qt.style import applyQshotStyle
 
 	window = CreateTakeGui(**ARGS)
-	applyScheme(window)
+	applyQshotStyle(window)
+	if SPLASHSCREEN:
+		SPLASHSCREEN.hide()
 	window.show()
-	sys.exit(qapp.exec_())
+	sys.exit(QAPP.exec_())
