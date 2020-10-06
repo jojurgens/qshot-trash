@@ -57,7 +57,7 @@ import qshot.programs.dragon.paths as paths
 import qshot.programs.dragon.config as dragon_config
 import qshot.entities.shot.form_old.config as details_config
 
-OLD_GUI = True
+OLD_GUI = False
 DEPRECATE_OLD = False
 LOCAL_SHOOT = True # 1.1
 STATUS_REFACTOR = False
