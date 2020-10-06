@@ -16,12 +16,16 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 _OLD_DEMO_SHIT = False
+RESOURCES = os.path.dirname(__file__) + '/resources/'
 
 if __name__=='__main__':
 	from _init_qt import _show_splashscreen
-	_splash_path = os.path.dirname(__file__) +'/resources/1639-giant-camera-400-262-640x419.jpg'
+	_splash_path = RESOURCES + 'camera16mm.jpg' # 1639-giant-camera-400-262-640x419.jpg'
 	if os.path.exists(_splash_path):
 		QAPP, SPLASHSCREN = _show_splashscreen(_splash_path)
+	else:
+		from qshot.qt import QtGui
+		QAPP = QtGui.QApplication([])
 
 
 tm = time.time()
@@ -51,8 +55,7 @@ import qshot.icons2 as qicons2
 import qshot.entities.shot.form_old.shitform as shotform
 import qshot.programs.dragon.commands as dcommands
 
-import qshot.programs.dragon.ui.create_take_old_ui as create_take_ui
-import qshot.programs.dragon.ui.create_take_ui as create_take2_ui
+import qshot.sm.qtake.ui.window_old_ui as window_old_ui
 import qshot.programs.dragon.paths as paths
 import qshot.programs.dragon.config as dragon_config
 import qshot.entities.shot.form_old.config as details_config
@@ -66,7 +69,6 @@ SPLASHSCREEN = None
 class CreateTakeError(Exception):
 	pass
 
-RESOURCES = os.path.dirname(__file__) + '/resources/'
 
 import qconfig.environment as qenv
 IMGCK = qenv.getenv('imagemagick') + '/convert.exe'
@@ -513,9 +515,9 @@ class Form(QtCore.QObject, shotform._FormBase):
 	def _build(self):
 		self._log.debug('')
 		if OLD_GUI:
-			self.gui = create_take_ui.Ui_MainWindow()
+			self.gui = window_old_ui.Ui_MainWindow()
 		else:
-			self.gui = create_take2_ui.Ui_MainWindow()
+			asdasjdsldklsdlslkd
 		self.gui.setupUi(self.DADDY)
 
 		if OLD_GUI:
@@ -1080,7 +1082,7 @@ class Click(QtCore.QObject):
 		self.mediaObject = Phonon.MediaObject(self)
 		self._audioOutput = Phonon.AudioOutput(Phonon.MusicCategory, self)
 		self._path = Phonon.createPath(self.mediaObject, self._audioOutput)
-		self.mediaSource = Phonon.MediaSource(RESOURCES + 'camera-shutter-click-03.mp3')
+		self.mediaSource = Phonon.MediaSource(RESOURCES + 'cameraClick.mp3') # camera-shutter-click-03.mp3
 		self.mediaObject.setCurrentSource(self.mediaSource)
 
 	def play(self):

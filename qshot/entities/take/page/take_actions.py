@@ -7,7 +7,7 @@ import qshot.programs.dragon.commands as take_commands
 """Called by Main _command_delegator, through Take page toolbar > show_qtake__called_from_takepage()"""
 def show_gui(parent, **args):
 	tm = time.time()
-	import qshot.programs.dragon.create_take_gui as cr
+	import qshot.sm.qtake.window_old as cr
 
 	if CONFIG.reload_dragon:
 		reload(cr) # ok
@@ -45,7 +45,7 @@ def show_qtake_ONE_AND_ONLY(parent, shot_record=None, load_take=None, **swallow)
 
 
 def show_create_gui__receive_shot_arg(parent, daddy, shot_record, load_take=None):
-	import qshot.programs.dragon.create_take_gui as cr
+	import qshot.sm.qtake.window_old as cr
 	"""
 	Note: When called from Shot page, the CreateTake gui is child of the take
 	subtab page, so that it's the same when CreateTake is launched from Details tab
@@ -78,7 +78,7 @@ def quick_create(shot, text, error_callback=None):
 
 
 def show_edit_gui(page, noisy=True):
-	import qshot.programs.dragon.create_take_gui as cr
+	import qshot.sm.qtake.window_old as cr
 	import qshot.api.shot as api_shot
 
 	# get selected take to edit - or just the take if it's only one

@@ -16,7 +16,7 @@ from qshot.qt.darkscheme import applyScheme
 import qshot.sql.model_sqlite as m
 
 import qshot.programs.dragon.commands as take_commands
-import qshot.programs.dragon.create_take_gui as crui
+import qshot.sm.qtake.window_old as crui
 
 import qshot.programs.dragon.paths as take_paths
 take_paths.DRIVE = 'c:/qshot_unittests/'

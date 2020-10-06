@@ -218,7 +218,7 @@ class Command(object):
 		from qshot.lib.error_reporting import stacktrace
 		stack = stacktrace(exception)
 
-		import qshot.programs.dragon.create_take_gui as crui
+		import qshot.sm.qtake.window_old as crui
 		crui.AngryBobby(self.parent, 'Fail fail fail',
 				        message, more_text='\n'.join(stack))
 		self.raise_exception(exception)
