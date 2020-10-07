@@ -41,6 +41,7 @@ NEW_SABEL_UI=['sabeltann', 'qshot_test_project', 'knutsen2', 'reven',
               'kutoppen2', 'kardemommeby']
 MOMME = 'kardemommeby'
 NEW_MOMME_UI = NEW_SABEL_UI + [MOMME]
+OLD_SM = ['solan', 'solan2', 'solan3', 'hakkebakke']
 _ASSET_TYPES = ['char', 'prop', 'set', 'setdress',
 				'setprop', 'setext', 'vfx', 'vehicle']
 
@@ -91,7 +92,9 @@ class Details(_shotform_base.Details):
 		# Note: Details.gui and Form.gui are the same (hacky)
 
 		self._log.debug('Details._setupUi')
-		if self.projectname == 'knerten4':
+		if 'hakkebakke' in self.projectname or 'solan' in self.projectname:
+			import qshot.entities.shot.form_old.ui.shitform_ui as shot_form_ui
+		elif self.projectname == 'knerten4':
 			import qshot.entities.shot.form_old.ui.shitform_knerten4_ui as shot_form_ui
 		elif self.projectname in ('knutsen2', 'kutoppen2'):
 			import qshot.entities.shot.form_old.ui.shitform_knutstoppen2_ui as shot_form_ui
@@ -100,12 +103,14 @@ class Details(_shotform_base.Details):
 		elif self.projectname in 'kutoppen':
 			import qshot.entities.shot.form_old.ui.shitform_kutoppen_ui as shot_form_ui
 		else:
-			import qshot.entities.shot.form_old.ui.shitform_ui as shot_form_ui
+			# Use last version of ShitForm - for Knutsen2 and Kutoppen2 as default,
+			# until new Momme form works with all projects
+			import qshot.entities.shot.form_old.ui.shitform_knutstoppen2_ui as shot_form_ui
 
 		self.gui = shot_form_ui.Ui_Form()
 		self.gui.setupUi(self)
 
-		if self.projectname in NEW_SABEL_UI:# and not MOMME:
+		if self.projectname not in OLD_SM:
 			for name in ('TOP_SHITBANG', 'f_location', 'f_sm_set', 'stupidStuff',
 						 'hideMe', 'cockSucker', 'titleWidget',
 						 'shotList_header'):
@@ -1016,7 +1021,7 @@ class Form(_FormBase):
 		self.gui.f_code.DADDY_PANEL = self.daddy
 
 		# More hacks and then some
-		if self.daddy.projectname in NEW_SABEL_UI and not MOMME:
+		if self.daddy.projectname not in OLD_SM:
 			for name, widget in self.widgets().items():
 				if name.startswith('f_vfx'):
 					widget.setDisabled(True)
@@ -1190,7 +1195,7 @@ class Form(_FormBase):
 		pid = self.daddy.project['id']
 		self.gui.f_tagstr._entity_type = 'Shot'
 		self.gui.f_tagstr._project_id = pid
-		if self.daddy.projectname in NEW_MOMME_UI:
+		if self.daddy.projectname not in OLD_SM:
 			self._setupCompleters_sabeltann(self, refresh, which)
 			return
 		tags, props, puppets, sets, other = (self.gui.f_tagstr,
@@ -1234,7 +1239,7 @@ class Form(_FormBase):
 		pid = self.daddy.config_page['project']['id']
 		self.gui.f_tagstr._entity_type = 'Shot'
 		self.gui.f_tagstr._project_id = pid
-		if self.daddy.projectname in NEW_MOMME_UI:
+		if self.daddy.projectname not in OLD_SM:
 			self._setupCompleters_sabeltann(refresh, which)
 		else:
 			# older projects

@@ -400,7 +400,7 @@ class StatusBarInfo(object):
 		elif self.entities:
 			if not slected and omitted['selected']:
 				text = 'Selected %i omitted shots' % len(omitted['selected'])
-			else:
+			elif slected:
 				frames = 0
 				omitted['frames'] = 0
 				for s in self.entities:
