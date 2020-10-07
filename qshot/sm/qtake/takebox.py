@@ -1,35 +1,20 @@
+from functools import partial
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qtwidgets2 as qtw
 import qshot.config.tasks.status as cnf_status
 import qshot.qt.projexui
 import projexui.widgets.xtreewidget.xtreewidget as xtree
 
-
-class TakeListController(object):
-
-	def __init__(self, parent):
-
-		self.parent = parent
-		self.widget = TakeWidget(parent)
-		self.active_take = None
-
-	def setSlate(self, slate):
-		self.slate = slate
-		self.takes = [
-			{'layer': 'bg', 'takenum': 1, 'status': 'omt', 'id': 3110, 'frames': 12},
-			{'layer': 'bg', 'takenum': 2, 'status': 'fin', 'id': 3111, 'frames': 12},
-			{'layer': 'bg', 'takenum': 2, 'status': 'ip', 'id': 3111, 'frames': 12},
-			#{'layer': 'fg', 'takenum': 1, 'status': 'ip', 'id': 3112},
-			{'layer': 'hdri',   'takenum': 1, 'status': 'fin', 'id': 3109, 'frames': 1}]
-		self.widget.setTakes(self.takes)
-
+_MOCK_DB = True
 
 class TakeWidget(QtGui.QGroupBox):
 	_default_layers = ['beauty', 'hdri', 'black']
+	takesSelected = QtCore.Signal(list)
+	setTakeStatus = QtCore.Signal(list, str)
 
 	def __init__(self, parent):
 		QtGui.QGroupBox.__init__(self, parent)
-		import qshot.programs.dragon.ui.takebox_ui as takebox_ui
+		import qshot.sm.qtake.ui.takebox_ui as takebox_ui
 		self.ui = takebox_ui.Ui_GroupBox()
 		self.ui.setupUi(self)
 
@@ -37,6 +22,9 @@ class TakeWidget(QtGui.QGroupBox):
 		self.treeWidget.stuffSelected.connect(self.setButtonState)
 
 		self.ui.b_add.clicked.connect(self._showAddTakesDialog)
+		for b in ('rej', 'omt', 'apr'):
+			self.ui.__dict__['b_'+b].clicked.connect(partial(self.setTakeStatus, None, b))
+
 		self.setButtonState()
 
 	def setTakes(self, takes):
@@ -69,25 +57,50 @@ class TakeWidget(QtGui.QGroupBox):
 		self.takes = sorted(self.takes, key=lambda x: x['layer'])
 		self.setTakes(self.takes)
 
+	def setTakeStatus(self, takes, status):
+		if _MOCK_DB:
+			if takes is None:
+				takes = self.treeWidget.selectedData()
+			byCode = dict((t['code'], t) for t in self.takes)
+			for t in takes:
+				entry = byCode[t['code']]
+				entry['status'] = status
+		self.setTakes(self.takes)
+
 	def _showAddTakesDialog(self):
 		dlg = AddTakeDialog(self)
 		dlg.addLayers.connect(self.addTakes)
 		dlg.exec_()
 
 	def setButtonState(self, *x):
-		enable = len(self.treeWidget.selectedItems()) > 0
-		for b in ('create', 'reject', 'omit', 'approve', 'open_dir', 'launch'):
-			butt = getattr(self.ui, 'b_'+b)
-			butt.setEnabled(enable)
+		slected = self.treeWidget.selectedData()
+		enable = len(slected) > 0
+		# First enable or disable based on whether anything is selected
+		for b in ('create', 'rej', 'omt'):
+			self.ui.__dict__['b_'+b].setEnabled(enable)
+
+		# Then do the detailed stuff
+		if slected:
+			any_exist = any([x['id'] is not None for x in slected])
+			all_exist = all([x['id'] is not None for x in slected])
+
+			self.ui.b_create.setEnabled(not all_exist)
+			self.ui.b_launch.setEnabled(all_exist and len(slected)==1)
+			for b in ('rej', 'omt', 'apr', 'open_dir'):
+				self.ui.__dict__['b_'+b].setEnabled(any_exist)
+
 
 class ListWidget(xtree.XTreeWidget):
 	stuffSelected = QtCore.Signal(list)
 
+	def selectedData(self):
+		return [it.data(0, Qt.EditRole) for it in self.selectedItems()]
+
 	def selectionChanged(self, *itemSelection):
-		data = []
-		for it in self.selectedItems():
-			data.append(it.data(0, Qt.EditRole))
-		self.stuffSelected.emit(data)
+		#data = []
+		#for it in self.selectedItems():
+		#	data.append(it.data(0, Qt.EditRole))
+		self.stuffSelected.emit(self.selectedData())
 
 class TakeList(ListWidget):
 	#takesSelected = QtCore.Signal(list)
@@ -116,6 +129,7 @@ class TakeList(ListWidget):
 			item = QtGui.QTreeWidgetItem(self, data)
 			item.setIcon(0, self._icons[t['status']])
 			item.setTextAlignment(2, Qt.AlignRight)
+			item.setData(0, Qt.EditRole, t)
 			if not t['id']:
 				[item.setForeground(i, QtGui.QColor('grey')) for i in range(3)]
 
@@ -161,11 +175,17 @@ class AddTakeDialog(QtGui.QDialog):
 
 
 if __name__=='__main__':
+	takes = [
+		{'layer': 'bg', 'takenum': 1, 'status': 'omt', 'id': 3110, 'frames': 12},
+		{'layer': 'bg', 'takenum': 2, 'status': 'fin', 'id': 3111, 'frames': 12},
+		{'layer': 'bg', 'takenum': 3, 'status': 'ip', 'id': 3112, 'frames': 12},
+		#{'layer': 'fg', 'takenum': 1, 'status': 'ip', 'id': 3112},
+		{'layer': 'hdri',   'takenum': 1, 'status': 'fin', 'id': 3109, 'frames': 1}]
+
 	from qshot.qt.style import applyQshotStyle
 	qapp = QtGui.QApplication([])
-	takeBox = TakeListController(None)
-	takeBox.setSlate(30)
-	takeBox.widget.show()
-	takeBox.widget.show()
-	applyQshotStyle(takeBox.widget)
+	takeBox = TakeWidget(None)
+	takeBox.setTakes(takes)
+	takeBox.show()
+	applyQshotStyle(takeBox)
 	qapp.exec_()

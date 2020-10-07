@@ -80,12 +80,12 @@ class Ui_GroupBox(object):
 "    border-radius: 4px;\n"
 " }\n"
 "QPushButton::hover {\n"
-"    background: orange;\n"
+"    background: lightgrey;\n"
 "	color: black;\n"
 " }\n"
-"QPushButton::checked {\n"
-"    background: green;\n"
-"	color: white;\n"
+"QPushButton::pressed {\n"
+"    background: orange;\n"
+"	color: black;\n"
 " }\n"
 "QPushButton::disabled {\n"
 "    background:  rgb(85,85,85);\n"
@@ -106,6 +106,10 @@ class Ui_GroupBox(object):
 "    border-radius: 4px;\n"
 " }\n"
 "QPushButton::hover {\n"
+"    background: lightgrey;\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::pressed {\n"
 "    background: orange;\n"
 "	color: black;\n"
 " }\n"
@@ -120,11 +124,11 @@ class Ui_GroupBox(object):
 		self.horizontalLayout_11 = QtGui.QHBoxLayout()
 		self.horizontalLayout_11.setObjectName(_fromUtf8("horizontalLayout_11"))
 
-		self.b_reject = QtGui.QPushButton(GroupBox)
-		self.b_reject.setEnabled(True)
-		self.b_reject.setMinimumSize(QtCore.QSize(57, 30))
-		self.b_reject.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.b_reject.setStyleSheet(_fromUtf8("QPushButton {\n"
+		self.b_rej = QtGui.QPushButton(GroupBox)
+		self.b_rej.setEnabled(True)
+		self.b_rej.setMinimumSize(QtCore.QSize(57, 30))
+		self.b_rej.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.b_rej.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
 "    background: rgb(100,100,100);\n"
@@ -133,25 +137,25 @@ class Ui_GroupBox(object):
 "    border-radius: 4px;\n"
 " }\n"
 "QPushButton::hover {\n"
-"    background: orange;\n"
+"    background: lightgrey;\n"
 "	color: black;\n"
 " }\n"
-"QPushButton::checked {\n"
-"    background: red;\n"
-"	color: white;\n"
+"QPushButton::pressed {\n"
+"    background: orange;\n"
+"	color: black;\n"
 " }\n"
 "QPushButton::disabled {\n"
 "    background:  rgb(85,85,85);\n"
 "	color:  rgb(125,125,125);\n"
 " }"))
-		self.b_reject.setCheckable(True)
-		self.b_reject.setObjectName(_fromUtf8("b_reject"))
-		self.horizontalLayout_11.addWidget(self.b_reject)
+		self.b_rej.setCheckable(False)
+		self.b_rej.setObjectName(_fromUtf8("b_rej"))
+		self.horizontalLayout_11.addWidget(self.b_rej)
 
-		self.b_omit = QtGui.QPushButton(GroupBox)
-		self.b_omit.setMinimumSize(QtCore.QSize(57, 30))
-		self.b_omit.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.b_omit.setStyleSheet(_fromUtf8("QPushButton {\n"
+		self.b_omt = QtGui.QPushButton(GroupBox)
+		self.b_omt.setMinimumSize(QtCore.QSize(57, 30))
+		self.b_omt.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.b_omt.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
 "    background: rgb(100,100,100);\n"
@@ -160,25 +164,25 @@ class Ui_GroupBox(object):
 "    border-radius: 4px;\n"
 " }\n"
 "QPushButton::hover {\n"
-"    background: orange;\n"
+"    background: lightgrey;\n"
 "	color: black;\n"
 " }\n"
-"QPushButton::checked {\n"
-"    background: red;\n"
-"	color: white;\n"
+"QPushButton::pressed {\n"
+"    background: orange;\n"
+"	color: black;\n"
 " }\n"
 "QPushButton::disabled {\n"
 "    background:  rgb(85,85,85);\n"
 "	color:  rgb(125,125,125);\n"
 " }"))
-		self.b_omit.setCheckable(True)
-		self.b_omit.setObjectName(_fromUtf8("b_omit"))
-		self.horizontalLayout_11.addWidget(self.b_omit)
+		self.b_omt.setCheckable(False)
+		self.b_omt.setObjectName(_fromUtf8("b_omt"))
+		self.horizontalLayout_11.addWidget(self.b_omt)
 
-		self.b_approve = QtGui.QPushButton(GroupBox)
-		self.b_approve.setMinimumSize(QtCore.QSize(80, 30))
-		self.b_approve.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.b_approve.setStyleSheet(_fromUtf8("QPushButton {\n"
+		self.b_apr = QtGui.QPushButton(GroupBox)
+		self.b_apr.setMinimumSize(QtCore.QSize(80, 30))
+		self.b_apr.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.b_apr.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
 "    background: rgb(100,100,100);\n"
@@ -187,20 +191,20 @@ class Ui_GroupBox(object):
 "    border-radius: 4px;\n"
 " }\n"
 "QPushButton::hover {\n"
-"    background: orange;\n"
+"    background: lightgrey;\n"
 "	color: black;\n"
 " }\n"
-"QPushButton::checked {\n"
-"    background: green;\n"
-"	color: white;\n"
+"QPushButton::pressed {\n"
+"    background: orange;\n"
+"	color: black;\n"
 " }\n"
 "QPushButton::disabled {\n"
 "    background:  rgb(85,85,85);\n"
 "	color:  rgb(125,125,125);\n"
 " }"))
-		self.b_approve.setCheckable(True)
-		self.b_approve.setObjectName(_fromUtf8("b_approve"))
-		self.horizontalLayout_11.addWidget(self.b_approve)
+		self.b_apr.setCheckable(False)
+		self.b_apr.setObjectName(_fromUtf8("b_apr"))
+		self.horizontalLayout_11.addWidget(self.b_apr)
 		self.verticalLayout.addLayout(self.horizontalLayout_11)
 
 		self.horizontalLayout_5 = QtGui.QHBoxLayout()
@@ -218,12 +222,12 @@ class Ui_GroupBox(object):
 "    border-radius: 4px;\n"
 " }\n"
 "QPushButton::hover {\n"
-"    background: orange;\n"
+"    background: lightgrey;\n"
 "	color: black;\n"
 " }\n"
-"QPushButton::checked {\n"
-"    background: green;\n"
-"	color: white;\n"
+"QPushButton::pressed {\n"
+"    background: orange;\n"
+"	color: black;\n"
 " }\n"
 "QPushButton::disabled {\n"
 "    background:  rgb(85,85,85);\n"
@@ -248,12 +252,12 @@ class Ui_GroupBox(object):
 "    border-radius: 4px;\n"
 " }\n"
 "QPushButton::hover {\n"
-"    background: orange;\n"
+"    background: lightgrey;\n"
 "	color: black;\n"
 " }\n"
-"QPushButton::checked {\n"
-"    background: green;\n"
-"	color: white;\n"
+"QPushButton::pressed {\n"
+"    background: orange;\n"
+"	color: black;\n"
 " }\n"
 "QPushButton::disabled {\n"
 "    background:  rgb(85,85,85);\n"
@@ -305,15 +309,15 @@ class Ui_GroupBox(object):
 		self.b_create.setToolTip(_translate("GroupBox", "Create the Dragon take folder, and add the take to Qshot", None))
 		self.b_create.setStatusTip(_translate("GroupBox", "Create the Dragon take folder, and add the take to Qshot", None))
 		self.b_create.setText(_translate("GroupBox", "Create", None))
-		self.b_reject.setToolTip(_translate("GroupBox", "Set the current take to Rejected", None))
-		self.b_reject.setStatusTip(_translate("GroupBox", "Set the current take to Rejected", None))
-		self.b_reject.setText(_translate("GroupBox", "Reject", None))
-		self.b_omit.setToolTip(_translate("GroupBox", "Set the current take to Omit", None))
-		self.b_omit.setStatusTip(_translate("GroupBox", "Set the current take to Omit", None))
-		self.b_omit.setText(_translate("GroupBox", "Omit", None))
-		self.b_approve.setToolTip(_translate("GroupBox", "Set the shoot task to Approved", None))
-		self.b_approve.setStatusTip(_translate("GroupBox", "Set the shoot task to Approved", None))
-		self.b_approve.setText(_translate("GroupBox", "Approve", None))
+		self.b_rej.setToolTip(_translate("GroupBox", "Set the current take to Rejected", None))
+		self.b_rej.setStatusTip(_translate("GroupBox", "Set the current take to Rejected", None))
+		self.b_rej.setText(_translate("GroupBox", "Reject", None))
+		self.b_omt.setToolTip(_translate("GroupBox", "Set the current take to Omit", None))
+		self.b_omt.setStatusTip(_translate("GroupBox", "Set the current take to Omit", None))
+		self.b_omt.setText(_translate("GroupBox", "Omit", None))
+		self.b_apr.setToolTip(_translate("GroupBox", "Set the shoot task to Approved", None))
+		self.b_apr.setStatusTip(_translate("GroupBox", "Set the shoot task to Approved", None))
+		self.b_apr.setText(_translate("GroupBox", "Approve", None))
 		self.b_open_dir.setToolTip(_translate("GroupBox", "Launch take in DragonFrame", None))
 		self.b_open_dir.setStatusTip(_translate("GroupBox", "Launch take in DragonFrame", None))
 		self.b_open_dir.setText(_translate("GroupBox", "Open Folder", None))
@@ -321,7 +325,7 @@ class Ui_GroupBox(object):
 		self.b_launch.setStatusTip(_translate("GroupBox", "Launch take in DragonFrame", None))
 		self.b_launch.setText(_translate("GroupBox", "Launch", None))
 
-from qshot.programs.dragon.create_take_widgets import TakeList
+from qshot.sm.qtake.widgets import TakeList
 import qshot.ui.icons.qrc
 
 if __name__ == "__main__":

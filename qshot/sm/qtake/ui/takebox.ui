@@ -203,12 +203,12 @@
     border-radius: 4px;
  }
 QPushButton::hover {
-    background: orange;
+    background: lightgrey;
 	color: black;
  }
-QPushButton::checked {
-    background: green;
-	color: white;
+QPushButton::pressed {
+    background: orange;
+	color: black;
  }
 QPushButton::disabled {
     background:  rgb(85,85,85);
@@ -247,6 +247,10 @@ QPushButton::disabled {
     border-radius: 4px;
  }
 QPushButton::hover {
+    background: lightgrey;
+	color: black;
+ }
+QPushButton::pressed {
     background: orange;
 	color: black;
  }
@@ -265,7 +269,7 @@ QPushButton::disabled {
    <item>
     <layout class="QHBoxLayout" name="horizontalLayout_11">
      <item>
-      <widget class="QPushButton" name="b_reject">
+      <widget class="QPushButton" name="b_rej">
        <property name="enabled">
         <bool>true</bool>
        </property>
@@ -294,12 +298,12 @@ QPushButton::disabled {
     border-radius: 4px;
  }
 QPushButton::hover {
-    background: orange;
+    background: lightgrey;
 	color: black;
  }
-QPushButton::checked {
-    background: red;
-	color: white;
+QPushButton::pressed {
+    background: orange;
+	color: black;
  }
 QPushButton::disabled {
     background:  rgb(85,85,85);
@@ -310,12 +314,12 @@ QPushButton::disabled {
         <string>Reject</string>
        </property>
        <property name="checkable">
-        <bool>true</bool>
+        <bool>false</bool>
        </property>
       </widget>
      </item>
      <item>
-      <widget class="QPushButton" name="b_omit">
+      <widget class="QPushButton" name="b_omt">
        <property name="minimumSize">
         <size>
          <width>57</width>
@@ -341,12 +345,12 @@ QPushButton::disabled {
     border-radius: 4px;
  }
 QPushButton::hover {
-    background: orange;
+    background: lightgrey;
 	color: black;
  }
-QPushButton::checked {
-    background: red;
-	color: white;
+QPushButton::pressed {
+    background: orange;
+	color: black;
  }
 QPushButton::disabled {
     background:  rgb(85,85,85);
@@ -357,12 +361,12 @@ QPushButton::disabled {
         <string>Omit</string>
        </property>
        <property name="checkable">
-        <bool>true</bool>
+        <bool>false</bool>
        </property>
       </widget>
      </item>
      <item>
-      <widget class="QPushButton" name="b_approve">
+      <widget class="QPushButton" name="b_apr">
        <property name="minimumSize">
         <size>
          <width>80</width>
@@ -388,12 +392,12 @@ QPushButton::disabled {
     border-radius: 4px;
  }
 QPushButton::hover {
-    background: orange;
+    background: lightgrey;
 	color: black;
  }
-QPushButton::checked {
-    background: green;
-	color: white;
+QPushButton::pressed {
+    background: orange;
+	color: black;
  }
 QPushButton::disabled {
     background:  rgb(85,85,85);
@@ -404,7 +408,7 @@ QPushButton::disabled {
         <string>Approve</string>
        </property>
        <property name="checkable">
-        <bool>true</bool>
+        <bool>false</bool>
        </property>
       </widget>
      </item>
@@ -439,12 +443,12 @@ QPushButton::disabled {
     border-radius: 4px;
  }
 QPushButton::hover {
-    background: orange;
+    background: lightgrey;
 	color: black;
  }
-QPushButton::checked {
-    background: green;
-	color: white;
+QPushButton::pressed {
+    background: orange;
+	color: black;
  }
 QPushButton::disabled {
     background:  rgb(85,85,85);
@@ -487,12 +491,12 @@ QPushButton::disabled {
     border-radius: 4px;
  }
 QPushButton::hover {
-    background: orange;
+    background: lightgrey;
 	color: black;
  }
-QPushButton::checked {
-    background: green;
-	color: white;
+QPushButton::pressed {
+    background: orange;
+	color: black;
  }
 QPushButton::disabled {
     background:  rgb(85,85,85);
@@ -516,7 +520,7 @@ QPushButton::disabled {
   <customwidget>
    <class>TakeList</class>
    <extends>QTreeWidget</extends>
-   <header>qshot.programs.dragon.create_take_widgets</header>
+   <header>qshot.sm.qtake.widgets</header>
   </customwidget>
  </customwidgets>
  <resources>

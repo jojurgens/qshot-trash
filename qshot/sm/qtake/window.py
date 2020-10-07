@@ -48,18 +48,22 @@ if __name__=='__main__':
 	LOG.nag('nag')
 
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
-import qshot.entities.shot.page.shot_actions as shot_actions
-import qshot.qt.style.config.color as colorconf
-import qshot.qt.qthelpers as qth
-import qshot.icons2 as qicons2
-import qshot.entities.shot.form_old.shitform as shotform
-import qshot.programs.dragon.commands as dcommands
+##import qshot.entities.shot.page.shot_actions as shot_actions
+##import qshot.qt.style.config.color as colorconf
+##import qshot.qt.qthelpers as qth
+##import qshot.icons2 as qicons2
+##import qshot.entities.shot.form_old.shitform as shotform
+##import qshot.programs.dragon.commands as dcommands
+##
 import qshot.sm.qtake.ui.window_ui as window_ui
 import qshot.sm.qtake.ui.window_old_ui as window_old_ui
-
+import qshot.sm.qtake.ui.windowlayout_ui as windowlayout_ui
+import qshot.sm.qtake.ui.takebox_ui as takebox_ui
+import qshot.sm.qtake.ui.slatebox_ui as slatebox_ui
+##
 import qshot.programs.dragon.paths as paths
 import qshot.programs.dragon.config as dragon_config
-import qshot.entities.shot.form_old.config as details_config
+##import qshot.entities.shot.form_old.config as details_config
 
 OLD_GUI = False
 DEPRECATE_OLD = False
@@ -147,11 +151,16 @@ class CreateTakeGui(QtGui.QMainWindow):
 
 	def build(self):
 		self._log.debug('')
-		self.form = Form(self)
+		self.gui = windowlayout_ui.Ui_MainWindow()
+		self.gui.setupUi(self)
+
+		self.form = SlateForm(self)
 		self.form.signal_save.connect(self.save)
 		self.form.signal_shoot_frame.connect(self.createMockFrame)
 		self.form.signal_set_status.connect(self.set_status)
 		self.form.set_values_from_shot(**self.args)
+
+		self.gui.slateBoxLayout.addWidget(self.form)
 
 	def showEvent(self, event):
 		if SPLASHSCREEN:
@@ -493,16 +502,16 @@ class CreateTakeGui(QtGui.QMainWindow):
 		self.errorMessage.show()
 
 
-class Form(QtCore.QObject, shotform._FormBase):
-	signal_shoot_frame = QtCore	.pyqtSignal()
+class SlateForm(QtGui.QWidget):#, shotform._FormBase):
+	signal_shoot_frame = QtCore.pyqtSignal()
 	signal_save = QtCore.pyqtSignal()
 	signal_set_status = QtCore.pyqtSignal(str)
 
-	_log = loggers.getLogger(__name__+'.Form')
+	_log = loggers.getLogger(__name__+'.SlateForm')
 
 	def __init__(self, daddy):
 		self._log.debug('')
-		super(Form, self).__init__(daddy)
+		super(SlateForm, self).__init__(daddy)
 		self.DICT = self.__dict__
 		self.form = self
 		self.DADDY = daddy
@@ -516,32 +525,8 @@ class Form(QtCore.QObject, shotform._FormBase):
 
 	def _build(self):
 		self._log.debug('')
-		if OLD_GUI:
-			self.gui = window_old_ui.Ui_MainWindow()
-		else:
-			self.gui = window_ui.Ui_MainWindow()
-		self.gui.setupUi(self.DADDY)
-
-		if OLD_GUI:
-			self.gui.cb_local_shoot.setChecked(True)
-			self.gui.b_approve.hide()
-			if not _OLD_DEMO_SHIT:
-				for k in ('shoot_frames_label1', 'shoot_frames_label2', 'shoot_frames_spinBox'):
-					if hasattr(self.gui, k):
-						getattr(self.gui, k).hide()
-
-			for k in ('b_open_in_qshot', 'b_play', 'shoot_frames_refreshCheckBox',
-					  'shoot_frames_thumbnailCheckBox',
-					  'f_take_id','f_shot_id', 'shoot_frames_spinBox'):
-				if hasattr(self.gui, k):
-					getattr(self.gui, k).hide()
-
-			for k in ('b_copy_path', 'b_sync_server', 'shotStatusLabel',
-					  'b_refresh_qshot', 'f_status'):
-				if hasattr(self.gui, k):
-					getattr(self.gui, k).hide()
-		else:
-			self.gui.uglyOldShitBox.hide()
+		self.gui = slatebox_ui.Ui_Form()
+		self.gui.setupUi(self)
 
 		self.gui.f_animator.view().setMinimumWidth(100)
 		self.gui.f_animator.view().setMinimumHeight(125)
@@ -563,15 +548,15 @@ class Form(QtCore.QObject, shotform._FormBase):
 			self.gui.cb_local_shoot.setDisabled(True)
 			self.gui.l_local_shoot.setDisabled(True)
 
-		self.statusButtons = {
-			'rej': self.gui.b_reject,
-			'omt': self.gui.b_omit,
-			'apr': self.gui.b_approve,
-			'fin': self.gui.b_finish_shot
-		}
-		if not STATUS_REFACTOR:
-			for b in self.statusButtons.values():
-				b.setCheckable(False)
+##		self.statusButtons = {
+##			'rej': self.gui.b_reject,
+##			'omt': self.gui.b_omit,
+##			'apr': self.gui.b_approve,
+##			'fin': self.gui.b_finish_shot
+##		}
+##		if not STATUS_REFACTOR:
+##			for b in self.statusButtons.values():
+##				b.setCheckable(False)
 
 	def _fill_combos(self):
 		cameras = dragon_config.get_cameras(self.DADDY.args['projectname'])
@@ -589,7 +574,7 @@ class Form(QtCore.QObject, shotform._FormBase):
 			self.gui.f_lens.addItem(x)
 
 		self.gui.f_animator.addItem('')
-		for x in details_config.get_animators(self.DADDY.args['projectname']):
+		for x in ['Billy', 'Bobby', 'Benny']:#details_config.get_animators(self.DADDY.args['projectname']):
 			self.gui.f_animator.addItem(x)
 
 		self.gui.f_camera_assistant.clear()
@@ -641,16 +626,16 @@ class Form(QtCore.QObject, shotform._FormBase):
 
 	def _connect_slots(self):
 		self._log.debug('')
-		if STATUS_REFACTOR:
-			self.gui.b_reject.clicked.connect(     lambda *x: self._on_statusButton_clicked('rej'))
-			self.gui.b_omit.clicked.connect(       lambda *x: self._on_statusButton_clicked('omt'))
-			self.gui.b_approve.clicked.connect(    lambda *x: self._on_statusButton_clicked('apr'))
-			self.gui.b_finish_shot.clicked.connect(lambda *x: self._on_statusButton_clicked('fin'))
-		else:
-			self.gui.b_reject.clicked.connect(     lambda *x: self.signal_set_status.emit('rej'))
-			self.gui.b_omit.clicked.connect(       lambda *x: self.signal_set_status.emit('omt'))
-			self.gui.b_approve.clicked.connect(    lambda *x: self.signal_set_status.emit('apr'))
-			self.gui.b_finish_shot.clicked.connect(lambda *x: self.signal_set_status.emit('fin'))
+##		if STATUS_REFACTOR:
+##			self.gui.b_reject.clicked.connect(     lambda *x: self._on_statusButton_clicked('rej'))
+##			self.gui.b_omit.clicked.connect(       lambda *x: self._on_statusButton_clicked('omt'))
+##			self.gui.b_approve.clicked.connect(    lambda *x: self._on_statusButton_clicked('apr'))
+##			self.gui.b_finish_shot.clicked.connect(lambda *x: self._on_statusButton_clicked('fin'))
+##		else:
+##			self.gui.b_reject.clicked.connect(     lambda *x: self.signal_set_status.emit('rej'))
+##			self.gui.b_omit.clicked.connect(       lambda *x: self.signal_set_status.emit('omt'))
+##			self.gui.b_approve.clicked.connect(    lambda *x: self.signal_set_status.emit('apr'))
+##			self.gui.b_finish_shot.clicked.connect(lambda *x: self.signal_set_status.emit('fin'))
 
 		self.gui.b_create.clicked[bool].connect(
 			lambda *x: self.DADDY.create_take(create_db=True, create_files=True))
