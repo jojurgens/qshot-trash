@@ -1,5 +1,9 @@
 from qshot.entities.shot.page.shot_page import *
 import qshot.entities.slate.page.slate_menu as slate_menu
+import qshot.entities.slate.form.slate_form as form
+from qshot.entities.candidate.page.candidate_page import TestPanel
+
+
 import qshot.loggers2 as _loggers
 
 
@@ -16,7 +20,20 @@ class Page(Page):# EntityPage
 	    'pageConfig2017': {
 	        'has_right_sidebar': True,
 	        'has_sidebar': True,
-	        'sidebar_width': 300
+	        'sidebar_width': 300,
+	        'side_tabs': [
+	            ('Form', {'class': form.Form,
+	                      'trf_pageType': 'Booooooo',
+	                      'trf_hello': '3disw',
+	                      'code': 'slate',
+	                      'name': 'Slate Info',
+	                      'icon': 'shotgun.User'}),
+	            ('TestPanel', {'class': TestPanel,
+	                           'code': 't*fishfuck',
+	                           'name': 'Oh YEAH!',
+	                           'icon': 'qicons.actions.edit_document',
+	                           'tip': 'Hello, there',
+	                           'args': {}})]
 	    },
 	    'gridConfig2017': {
 	        'thumbnailRatio': 1.77777777,
