@@ -886,19 +886,25 @@ class Slate(_b.EntityBase, DeclarativeBase,
 
 	name = sq.Column(sq.String(256))
 	shortname = sq.Column(sq.String(256))
-	status     = sq.Column(sq.String(16), default='')
+	status    = sq.Column(sq.String(16), default='')
+	tagstr    = sq.Column(sq.Unicode(512), default=u'')
+	comment   = sq.Column(sq.Unicode(2048))
+
+
 	##doc=('The name of the slate is set automatially, based on what'
 	##	 ' shots are linked to it. This is different from code, which'
 	##	 ' is set when the slate is created, and can\'t be changed later'), default='')
+
+	# unit setup
 	unit = sq.Column(sq.String(128), doc='For stop motion, the studio unit where shooting was done', default='')
 	setup = sq.Column(sq.String(64), doc=('For stop motion, the setup of sets and tracker cameras.'
 										  'There may be multiple setups of the same set over the course of production'), default='')
-	shoot_start = sq.Column(sq.DateTime)
-	shoot_end = sq.Column(sq.DateTime)
-
+	light_setup = sq.Column(sq.String(128), doc='For stop motion, the studio unit where shooting was done', default='')
 	optitrack = sq.Column(sq.Boolean, default=False)
 	moco      = sq.Column(sq.Boolean, default=False)
-	tagstr    = sq.Column(sq.Unicode(512), default=u'')
+
+	shoot_start = sq.Column(sq.DateTime)
+	shoot_end = sq.Column(sq.DateTime)
 
 	assetnames= sq.Column(sq.String(1024), default='')
 	seqnames  = sq.Column(sq.String(1024), default='')
@@ -909,14 +915,29 @@ class Slate(_b.EntityBase, DeclarativeBase,
 	shotcount = sq.Column(sq.Integer, default=0)
 	takecount = sq.Column(sq.Integer, default=0)
 
+	cut_in        = sq.Column(sq.Integer)
+	cut_out       = sq.Column(sq.Integer)
 	cut_duration = sq.Column(sq.Integer, default=0)
+	audio         = _DEFERRED(sq.Column(sq.String(256), default=''))
+	audio_offset  = _DEFERRED(sq.Column(sq.Integer))
 
-	# The following will usually be ciopied from takes by the api
-	# Mauybe we want more columns as well...
+	# The following will be synced between Take and Slate - for the beginning of Momme, anyway
+	animator      = sq.Column(sq.Unicode(32), default=u'')
 	lighting_camera  = sq.Column(sq.Unicode(32), default=u'')
 	camera_assistant = sq.Column(sq.Unicode(32), default=u'')
+
 	camera        = sq.Column(sq.String(32), default='')
-	focal_length  = sq.Column(sq.String(32), default='')
+	lens          = sq.Column(sq.String(32), default='')
+	focal_length  = sq.Column(sq.Float, default=0)
+	focus_dist    = sq.Column(sq.Float, default=0)
+	aperture      = sq.Column(sq.String(32), default='')
+	shutter       = sq.Column(sq.String(32), default='')
+	rotate        = sq.Column(sq.Integer)
+
+	local_shoot   = sq.Column(sq.Boolean, default=False)
+	local_purged  = sq.Column(sq.Boolean, default=False)
+	moved         = sq.Column(sq.Boolean, default=False)
+	machine       = sq.Column(sq.VARCHAR(32), default='')
 
 # =============================================================================
 
@@ -1172,12 +1193,14 @@ class Take(_b.EntityBase, DeclarativeBase,
 	code          = sq.Column(sq.String(64))
 	name          = sq.Column(sq.String(64), default='') # name
 	description   = sq.Column(sq.Unicode(256), default=u'') # name
+
 	started       = sq.Column(sq.DateTime,
 	                          doc='The oldest frame in the main take X1 folder, not including deleted frames.')
 	oldest_frame  = _DEFERRED(sq.Column(sq.DateTime,
 	                                    doc=('The oldest frame in the whole take folder, '
 	                                         ' including frames removed by conform.')))
 	finished      = sq.Column(sq.DateTime)
+
 	seqname       = sq.Column(sq.String(32), default='')
 	shotname      = sq.Column(sq.String(32), default='')
 	layer         = sq.Column(sq.String(32), default='')

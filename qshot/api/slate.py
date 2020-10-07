@@ -129,8 +129,20 @@ def housekeeping(slate, commit=True):
 	slate.takenames  = ','.join(sorted(set([s.code for s in slate.takes])))
 	slate.takecount = len(slate.takes)
 
+	if slate.takes:
+		for k in ('animator', 'lighting_camera', 'camera_assistant', 'camera',
+				  'lens', 'aperture', 'rotate', 'local_shoot', 'local_purged',
+				  'moved', 'machine'):
+			value = sorted(set([t[k] for t in slate.takes if t[k] is not None]))
+			if value:
+				slate[k] = value[0]
+
 	slate.moco = any(['moco' in s.tagstr for s in shots])
-	slate.focal_length = ','.join(map(str, sorted(set([s.sm_focallength for s in shots]))))
+	fucklength = sorted(set([s.sm_focallength for s in shots if s.sm_focallength]))
+	if fucklength:
+		slate.focal_length = fucklength[0]
+	else:
+		slate.focal_length = None
 	slate.shotcount = len(shots)
 	slate.shotnames = ','.join(sorted(set([s.code for s in shots])))
 	slate._thumbnail = shots[0]._thumbnail

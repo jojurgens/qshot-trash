@@ -19,8 +19,9 @@ class ColumnConfig(ColumnConfig):
 			('shortname',     'ShortName',   'str',       False, {'hidden': True}),
 		    tagEditor.TagColumn(),
 
-			('moco',          '',            'bool',      False, {}),
-			('focal_length',  '',            'str',       False, {}),
+			('animator',      '',            'str',       False, {'hidden': True}),
+			('lighting_camera', '',          'str',       False, {'hidden': True}),
+			('camera_assistant', '',         'str',       False, {'hidden': True}),
 
 			('assetnames',    'Sets',        'str',       False, {}),
 			('seqcount',      'SeqCount',    'int',       False, {'cellDelegateClass': slate_cell.CountDelegate}),
@@ -28,13 +29,24 @@ class ColumnConfig(ColumnConfig):
 			('seqnames',      'Sequences',   'str',       False, {'hidden': True}),
 			('shotnames',     'Shots',       'str',       False, {'hidden': True}),
 
-			('shoot_start',   'Shoot Start', 'date',      True,  {'hidden': True}),
-			('shoot_end',     'Shoot End',   'date',      True,  {'hidden': True}),
-			('unit',          '',            'int',       True,  {'hidden': True}),
-			('setup',         '',            'str',       True,  {'hidden': True}),
-			('optitrack',     '',            'bool',      True,  {'hidden': True}),
+			('shoot_start',   'Shoot Start', 'date',      True,  {'hidden': True, 'columnGroup': 'Shoot'}),
+			('shoot_end',     'Shoot End',   'date',      True,  {'hidden': True, 'columnGroup': 'Shoot'}),
+			('unit',          '',            'int',       True,  {'hidden': True, 'columnGroup': 'Shoot'}),
+			('setup',         '',            'str',       True,  {'hidden': True, 'columnGroup': 'Shoot'}),
+			('optitrack',     '',            'bool',      True,  {'hidden': True, 'columnGroup': 'Shoot'}),
+			('moco',          '',            'bool',      False, {}),
 
-		    #('path_root',      'Root Folder',   'str',      False, {}),
+			('camera',     '',               'str',      True,  {'hidden': True, 'columnGroup': 'Camera'}),
+			('lens',       '',               'str',      True,  {'columnGroup': 'Camera'}),
+			('aperture',   '',               'str',      True,  {'columnGroup': 'Camera'}),
+			('focal_length', 'Previz Lens',  'float',      True,  {'columnGroup': 'Camera'}),
+			('focus_dist',   'Focus Distance','float',     True,  {'columnGroup': 'Camera'}),
+			('rotate',       '',             'bool',     True,  {'columnGroup': 'Camera'}),
+
+			('local_shoot',   '',            'bool',     True,  {'hidden': True, 'columnGroup': 'Files'}),
+			('local_purged',  '',            'bool',     True,  {'hidden': True, 'columnGroup': 'Files'}),
+			('moved',         '',            'bool',     True,  {'hidden': True, 'columnGroup': 'Files'}),
+			('machine',       '',            'str',      True,  {'hidden': True, 'columnGroup': 'Files'})
 		]
 
 
