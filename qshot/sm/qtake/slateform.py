@@ -1,8 +1,13 @@
 import qshot
 import qshot.loggers2 as loggers
+from qshot.qt import QtGui, QtCore, Qt
+import qshot.qt.qthelpers as qth
 import qshot.programs.dragon.config as dragon_config
 import qshot.sm.qtake.ui.slatebox_ui as slatebox_ui
 
+STATUS_REFACTOR = False
+LOCAL_SHOOT = True
+FUCKBALLS = False
 
 class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 	signal_shoot_frame = QtCore.pyqtSignal()
@@ -61,7 +66,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 ##				b.setCheckable(False)
 
 	def _fill_combos(self):
-		cameras = dragon_config.get_cameras(self.DADDY.args['projectname'])
+		cameras = ['Krasnogorsk 3 K-3 SUPER 16', 'Mitchell BNC Reflex']
 		lenses = dragon_config.get_lenses()
 
 		self.gui.f_shutter.addItem('')
@@ -78,12 +83,6 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		self.gui.f_animator.addItem('')
 		for x in ['Billy', 'Bobby', 'Benny']:#details_config.get_animators(self.DADDY.args['projectname']):
 			self.gui.f_animator.addItem(x)
-
-		self.gui.f_camera_assistant.clear()
-		self.gui.f_camera_assistant.addItem('')
-		self.gui.f_camera_assistant.addItem('Maren')
-		self.gui.f_camera_assistant.addItem('Nicolai')
-		self.gui.f_camera_assistant.addItem('Maren/Nicolaiuts')
 
 	def clear(self, *x): # not in use
 		if self.gui.mode_edit.isChecked():
@@ -138,10 +137,6 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 ##			self.gui.b_omit.clicked.connect(       lambda *x: self.signal_set_status.emit('omt'))
 ##			self.gui.b_approve.clicked.connect(    lambda *x: self.signal_set_status.emit('apr'))
 ##			self.gui.b_finish_shot.clicked.connect(lambda *x: self.signal_set_status.emit('fin'))
-
-		self.gui.b_create.clicked[bool].connect(
-			lambda *x: self.DADDY.create_take(create_db=True, create_files=True))
-
 		self._signalProxies = []
 		for combo in ('f_animator', 'f_lighting_camera', 'f_camera_assistant',
 					  'f_lens', 'f_camera', 'f_aperture', 'f_shutter', 'f_iso'):
@@ -156,40 +151,40 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 										delay=0.9,
 										slot=oh_but_for_fucks_sake)
 			self._signalProxies.append(delayedSignal)
-
-		self.gui.f_layer.currentIndexChanged.connect(self.set_path)
-		self.gui.f_layer.lineEdit().textChanged.connect(self.set_path)
-		self.gui.f_layer.currentIndexChanged[str].connect(self.set_layer)
-		self.gui.f_takenum.valueChanged.connect(self.set_path)
-		self.gui.cb_local_shoot.clicked.connect(self.set_path) # 1.0.3
-
-		self.gui.mode_create.clicked.connect(
-			lambda x: self.set_edit_mode('create'))
-
-		self.gui.mode_edit.clicked.connect(
-			lambda x: self.set_edit_mode('edit'))
-
-		self.gui.take_combo.currentIndexChanged.connect(
-			lambda num: self._set_take_from_combo(num))
-
-		if OLD_GUI:
-			self.gui.button_select_shot.clicked.connect(
-				lambda *x: self.show_shot_completer())
-
-			##self.gui.f_comment.valueChanged.connect(
-			##    lambda *x: self.set_dirty(True))
-			def comment_lost_focus(*x):
-				if self.gui.f_comment.hasChanged():
-					self.signal_save.emit()
-			self.gui.f_comment.looseFocus.connect(comment_lost_focus)
-			self.gui.b_dragon.clicked.connect(self.dragon_launch)
+##
+##		self.gui.f_layer.currentIndexChanged.connect(self.set_path)
+##		self.gui.f_layer.lineEdit().textChanged.connect(self.set_path)
+##		self.gui.f_layer.currentIndexChanged[str].connect(self.set_layer)
+##		self.gui.f_takenum.valueChanged.connect(self.set_path)
+##		self.gui.cb_local_shoot.clicked.connect(self.set_path) # 1.0.3
+##
+##		self.gui.mode_create.clicked.connect(
+##			lambda x: self.set_edit_mode('create'))
+##
+##		self.gui.mode_edit.clicked.connect(
+##			lambda x: self.set_edit_mode('edit'))
+##
+##		self.gui.take_combo.currentIndexChanged.connect(
+##			lambda num: self._set_take_from_combo(num))
+##
+##		if OLD_GUI:
+##			self.gui.button_select_shot.clicked.connect(
+##				lambda *x: self.show_shot_completer())
+##
+##			##self.gui.f_comment.valueChanged.connect(
+##			##    lambda *x: self.set_dirty(True))
+##			def comment_lost_focus(*x):
+##				if self.gui.f_comment.hasChanged():
+##					self.signal_save.emit()
+##			self.gui.f_comment.looseFocus.connect(comment_lost_focus)
+##			self.gui.b_dragon.clicked.connect(self.dragon_launch)
 
 		self.click = Click(self)
 		self.gui.button_shoot.clicked[bool].connect(
 			lambda *x: self.signal_shoot_frame.emit())
 
-		self.gui.b_open_dir.clicked.connect(self.DADDY.open_dir)
-		self.gui.cb_force_launch.clicked[bool].connect(self.set_force_launch)
+##		self.gui.b_open_dir.clicked.connect(self.DADDY.open_dir)
+##		self.gui.cb_force_launch.clicked[bool].connect(self.set_force_launch)
 
 	def dragon_launch(self, what, kill_dragon=None):
 		if not what:
@@ -268,6 +263,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		self.set_values_from_shot(**ARGS)
 
 	def load_takes_in_combo(self, *x):
+		return FUCKBALLS
 		self._log.debug('')
 		# todo: Move all of this up and just use signals
 		# there are lots of other places where we may load the takes from
@@ -283,40 +279,44 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 			self.gui.take_combo.addItem(t.code)
 		self.gui.take_combo.blockSignals(False)
 
-	def set_values_from_shot(self, shotname='', animator='', lighting_camera='',
-							 camera_assistant='', status='', thumbnail='',
-							 shot_length=0, shot_seconds='', shot_id=None,
-							 **kwargs):
-		self.DADDY.CURRENT_SHOT = locals().copy()
-		self.DADDY.CURRENT_SHOT['code'] = shotname # hacky ugly shit
-		self.DADDY.CURRENT_SHOT['projectname'] = 'kardemommeby'
-		self.DADDY.CURRENT_SHOT['id'] = shot_id
-		del(self.DADDY.CURRENT_SHOT['self'], self.DADDY.CURRENT_SHOT['kwargs'])
-		self.DADDY.CURRENT_SHOT.update(kwargs)
+	def set_values_from_shot(self, slate):
+		for k, v in slate.items():
+			widget = getattr(self.gui, 'f_'+k, None)
+			if widget:
+				if isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)) and v in (None, ''):
+					v = -1
+				qth.setValue2(widget, v)
 
-		self._log.debug('')
-		self._setting_initial_values = True
-		self.gui.label_shotname.setText(shotname)
+##		self.DADDY.CURRENT_SHOT = locals().copy()
+##		self.DADDY.CURRENT_SHOT['code'] = shotname # hacky ugly shit
+##		self.DADDY.CURRENT_SHOT['projectname'] = 'kardemommeby'
+##		self.DADDY.CURRENT_SHOT['id'] = shot_id
+##		del(self.DADDY.CURRENT_SHOT['self'], self.DADDY.CURRENT_SHOT['kwargs'])
+##		self.DADDY.CURRENT_SHOT.update(kwargs)
+##
+##		self._log.debug('')
+##		self._setting_initial_values = True
+##		self.gui.label_shotname.setText(shotname)
+##
+##		qth.setValue(self.gui.f_animator, animator, True)
+##		qth.setValue(self.gui.f_lighting_camera, lighting_camera, True)
+##		qth.setValue(self.gui.f_camera_assistant, camera_assistant, True)
+##		qth.setValue(self.gui.f_layer, '', True)
 
-		qth.setValue(self.gui.f_animator, animator, True)
-		qth.setValue(self.gui.f_lighting_camera, lighting_camera, True)
-		qth.setValue(self.gui.f_camera_assistant, camera_assistant, True)
-		qth.setValue(self.gui.f_layer, '', True)
-
-		if thumbnail:
-			self.gui.button_shoot.setSource(thumbnail['thumbnail'],
-											thumbnail['filmstrip'])
+		if slate['thumbnail']:
+			self.gui.button_shoot.setSource(slate['thumbnail']['thumbnail'],
+											slate['thumbnail']['filmstrip'])
 		else:
 			self.gui.button_shoot.setIcon(
 				qicons2.Icon(qshot.storage(what='placeholders')+"/IndianHeadTestPattern16x9.png").getQIcon())
 
-		self.set_dirty(False)
-		if OLD_GUI:
-			self.gui.label_layer_take.setText('No Take Loaded')
-			self.gui.label_layer_take.setStyleSheet('color:grey')
-
-			if shot_length and shot_seconds:
-				self.gui.label_length.setText('%i frames/%s' % (shot_length, shot_seconds))
+##		self.set_dirty(False)
+##		if OLD_GUI:
+##			self.gui.label_layer_take.setText('No Take Loaded')
+##			self.gui.label_layer_take.setStyleSheet('color:grey')
+##
+##			if shot_length and shot_seconds:
+##				self.gui.label_length.setText('%i frames/%s' % (shot_length, shot_seconds))
 
 		self.set_path()
 		self.load_takes_in_combo()
@@ -412,6 +412,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		self._dirty = state
 
 	def set_path(self, *x):
+		return FUCKBALLS
 		self._log.debug('')
 		try:
 			paths_local  = self.DADDY.get_paths(local_shoot=True)
@@ -432,6 +433,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 			self.gui.cb_local_shoot.setChecked(False)
 
 	def set_edit_mode(self, mode, reload_takes=True, select_take=None, force=False):
+		return FUCKBALLS
 		if not force and ((mode=='edit' and self.gui.mode_edit.isChecked())
 						  or (mode=='create' and self.gui.mode_create.isChecked())):
 				return
@@ -519,6 +521,7 @@ class Click(QtCore.QObject):
 		self.mediaObject = Phonon.MediaObject(self)
 		self._audioOutput = Phonon.AudioOutput(Phonon.MusicCategory, self)
 		self._path = Phonon.createPath(self.mediaObject, self._audioOutput)
+		from window import RESOURCES
 		self.mediaSource = Phonon.MediaSource(RESOURCES + 'cameraClick.mp3') # camera-shutter-click-03.mp3
 		self.mediaObject.setCurrentSource(self.mediaSource)
 
