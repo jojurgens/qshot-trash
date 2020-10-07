@@ -226,6 +226,13 @@ QPushButton::disabled {
          </layout>
         </item>
         <item>
+         <widget class="Line" name="line">
+          <property name="orientation">
+           <enum>Qt::Horizontal</enum>
+          </property>
+         </widget>
+        </item>
+        <item>
          <layout class="QFormLayout" name="formLayout_4">
           <property name="fieldGrowthPolicy">
            <enum>QFormLayout::AllNonFixedFieldsGrow</enum>
@@ -283,21 +290,6 @@ QPushButton::disabled {
             <property name="insertPolicy">
              <enum>QComboBox::InsertAtTop</enum>
             </property>
-            <item>
-             <property name="text">
-              <string/>
-             </property>
-            </item>
-            <item>
-             <property name="text">
-              <string>Janne</string>
-             </property>
-            </item>
-            <item>
-             <property name="text">
-              <string>Morten.S</string>
-             </property>
-            </item>
            </widget>
           </item>
           <item row="2" column="0">
@@ -324,21 +316,6 @@ QPushButton::disabled {
             <property name="insertPolicy">
              <enum>QComboBox::InsertAtTop</enum>
             </property>
-            <item>
-             <property name="text">
-              <string/>
-             </property>
-            </item>
-            <item>
-             <property name="text">
-              <string>Baard</string>
-             </property>
-            </item>
-            <item>
-             <property name="text">
-              <string>Maren</string>
-             </property>
-            </item>
            </widget>
           </item>
          </layout>
@@ -503,7 +480,7 @@ QPushButton::disabled {
              <string>F-Stop is extracted automatically from the Dragon take.xml file</string>
             </property>
             <property name="text">
-             <string>F-Stop</string>
+             <string>Aperture</string>
             </property>
             <property name="alignment">
              <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -655,142 +632,6 @@ QPushButton::disabled {
             </item>
            </widget>
           </item>
-          <item row="4" column="1">
-           <widget class="QComboBox" name="f_shutter">
-            <property name="enabled">
-             <bool>true</bool>
-            </property>
-            <property name="editable">
-             <bool>true</bool>
-            </property>
-            <property name="insertPolicy">
-             <enum>QComboBox::InsertAlphabetically</enum>
-            </property>
-           </widget>
-          </item>
-          <item row="5" column="0">
-           <widget class="QLabel" name="iSOLabel_2">
-            <property name="enabled">
-             <bool>true</bool>
-            </property>
-            <property name="minimumSize">
-             <size>
-              <width>57</width>
-              <height>0</height>
-             </size>
-            </property>
-            <property name="maximumSize">
-             <size>
-              <width>50</width>
-              <height>16777215</height>
-             </size>
-            </property>
-            <property name="toolTip">
-             <string>ISO is extracted automatically from the Dragon take.xml file</string>
-            </property>
-            <property name="statusTip">
-             <string>ISO is extracted automatically from the Dragon take.xml file</string>
-            </property>
-            <property name="text">
-             <string>ISO</string>
-            </property>
-            <property name="alignment">
-             <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-            </property>
-           </widget>
-          </item>
-          <item row="5" column="1">
-           <widget class="QComboBox" name="f_iso">
-            <property name="enabled">
-             <bool>true</bool>
-            </property>
-            <property name="editable">
-             <bool>true</bool>
-            </property>
-            <property name="currentIndex">
-             <number>3</number>
-            </property>
-            <property name="insertPolicy">
-             <enum>QComboBox::InsertAlphabetically</enum>
-            </property>
-            <item>
-             <property name="text">
-              <string/>
-             </property>
-            </item>
-            <item>
-             <property name="text">
-              <string>100</string>
-             </property>
-            </item>
-            <item>
-             <property name="text">
-              <string>125</string>
-             </property>
-            </item>
-            <item>
-             <property name="text">
-              <string>160</string>
-             </property>
-            </item>
-            <item>
-             <property name="text">
-              <string>200</string>
-             </property>
-            </item>
-            <item>
-             <property name="text">
-              <string>250</string>
-             </property>
-            </item>
-            <item>
-             <property name="text">
-              <string>320</string>
-             </property>
-            </item>
-            <item>
-             <property name="text">
-              <string>400</string>
-             </property>
-            </item>
-            <item>
-             <property name="text">
-              <string>800</string>
-             </property>
-            </item>
-            <item>
-             <property name="text">
-              <string>1600</string>
-             </property>
-            </item>
-           </widget>
-          </item>
-          <item row="6" column="0">
-           <widget class="QLabel" name="rotatedLabel">
-            <property name="enabled">
-             <bool>true</bool>
-            </property>
-            <property name="minimumSize">
-             <size>
-              <width>57</width>
-              <height>0</height>
-             </size>
-            </property>
-            <property name="text">
-             <string>Rotated</string>
-            </property>
-            <property name="alignment">
-             <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-            </property>
-           </widget>
-          </item>
-          <item row="6" column="1">
-           <widget class="QCheckBox" name="rotatedCheckBox">
-            <property name="enabled">
-             <bool>true</bool>
-            </property>
-           </widget>
-          </item>
           <item row="4" column="0">
            <widget class="QLabel" name="shutterLabel_2">
             <property name="enabled">
@@ -819,6 +660,45 @@ QPushButton::disabled {
             </property>
             <property name="alignment">
              <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+            </property>
+           </widget>
+          </item>
+          <item row="4" column="1">
+           <widget class="QComboBox" name="f_shutter">
+            <property name="enabled">
+             <bool>true</bool>
+            </property>
+            <property name="editable">
+             <bool>true</bool>
+            </property>
+            <property name="insertPolicy">
+             <enum>QComboBox::InsertAlphabetically</enum>
+            </property>
+           </widget>
+          </item>
+          <item row="5" column="0">
+           <widget class="QLabel" name="rotatedLabel">
+            <property name="enabled">
+             <bool>true</bool>
+            </property>
+            <property name="minimumSize">
+             <size>
+              <width>57</width>
+              <height>0</height>
+             </size>
+            </property>
+            <property name="text">
+             <string>Rotated</string>
+            </property>
+            <property name="alignment">
+             <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+            </property>
+           </widget>
+          </item>
+          <item row="5" column="1">
+           <widget class="QCheckBox" name="rotatedCheckBox">
+            <property name="enabled">
+             <bool>true</bool>
             </property>
            </widget>
           </item>

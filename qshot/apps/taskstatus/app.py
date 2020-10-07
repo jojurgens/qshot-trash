@@ -307,7 +307,7 @@ class Reader(object):
 				if st not in statuscodes:# and st != 'wish':
 					warnings.warn('Unkown status: %s' % st)
 
-			total_frames = tsconfig.TOTAL_FRAMES[self._projectname]
+			total_frames = tsconfig.TOTAL_FRAMES.get(self._projectname, 666)
 			for statuscode in statuscodes:
 				# The `code` value is {step.weight}_{status.weight} - eg 12_02, 07_11
 				# this is just a cheap hack to ensure correct sorting, since Qshot is

@@ -30,11 +30,41 @@ def show_gui(parent, **args):
 	return gui
 
 
-def show_qtake2(parent, **args):
+def show_qtake2(parent, entity, caller=''):
+	import qshot.sql.model as m
+	if entity['entity_type']=='Slate':
+		slate = m.Slate.find_one(m.Slate.id==entity['id'], joinedload=['shots'])
+		shot = slate.shots[0]
+	elif entity['entity_type']=='Shot':
+		shot = m.Shot.find_one(m.Shot.id==entity['id'], joinedload=['slates'])
+		slate = shots.slates[0]
+	else:
+		sdlkslkdlskdlkslkd
+
 	tm = time.time()
 	import qshot.sm.qtake.window as qtake
+	takes = [t.extract() for t in slate.takes]
+	shots = [s.extract() for s in slate.shots]
 
-	gui = qtake.QTakeWindow(parent, **args)
+	args = {
+		'parent': parent,
+		'slate': slate.extract(),
+		'takes': takes,
+		'shots': shots,
+##		'projectname': slate.projectname,
+##		'seqname': shot.seqname,
+##		'shotname': shot.code,
+##		'shot_id': shot.id,
+##		'shot_length': shot.cut_duration,
+##		#shot_seconds = '666,
+##		#animator     = 'Nick Park',
+##		#lighting_camera = 'Sven Nykvist',
+##		#thumbnail    = None,
+##		#load_take = None,
+##		#lazy = False}
+		}
+
+	gui = qtake.QTakeWindow(**args)
 
 	# Needs to be re-implemented:
 ##	# C:\qvisten_pipeline\qshot-dev\qshot\sm\gui\extend\page.py
@@ -51,31 +81,17 @@ def show_qtake2(parent, **args):
 ##	print 'built gui', round(time.time()-tm, 3)
 	return gui
 
-def show_qtake1_ONE_AND_ONLY(parent, shot_record=None, load_take=None, **swallow):
+def show_qtake1_ONE_AND_ONLY(parent, entity=None, load_take=None, **swallow):
 	tm = time.time()
 
-	if shot_record:
-		args = take_commands.extract_args_from_shot(shot_record)
+	if entity:
+		args = take_commands.extract_args_from_shot(entity)
 		print 'resolved shot', round(time.time()-tm, 3)
 	else:
 		args = {}
 	args['load_take'] = load_take
 
 	return show_gui(parent, **args)
-
-
-
-def show_qtake2_ONE_AND_ONLY(parent, shot_record=None, load_take=None, **swallow):
-	tm = time.time()
-
-	if shot_record:
-		args = take_commands.extract_args_from_shot(shot_record)
-		print 'resolved shot', round(time.time()-tm, 3)
-	else:
-		args = {}
-	args['load_take'] = load_take
-
-	return show_qtake2(parent, **args)
 
 
 
