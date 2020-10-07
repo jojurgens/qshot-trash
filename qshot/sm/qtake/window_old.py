@@ -202,12 +202,8 @@ class CreateTakeGui(QtGui.QMainWindow):
 							   Take.shotname==shotname)
 		return self.takes
 
-	def get_paths(self, local_shoot=None):
+	def get_paths(self, local_shoot=True):
 		self._log.nag('')
-		if not LOCAL_SHOOT: # 1.0.4
-			local_shoot = False
-		elif local_shoot is None:
-			local_shoot = self.is_local_shoot()
 		projectname, seqname, shotname = self.GET_SHOTSHIT()
 		return paths.get_paths(projectname, seqname, shotname,
 							   self.form.gui.f_layer.currentText(),
@@ -216,6 +212,7 @@ class CreateTakeGui(QtGui.QMainWindow):
 							   get_audio = True)
 
 	def is_local_shoot(self):
+		return True
 		if not LOCAL_SHOOT:
 			return False
 		if self.form.current_take:
@@ -271,17 +268,6 @@ class CreateTakeGui(QtGui.QMainWindow):
 			# todo: Maybe we should still make sure it's registered in database
 			return
 
-		local_shoot = self.is_local_shoot()# 1.0.4
-
-		if not local_shoot and LOCAL_SHOOT: # 1.0.3
-			reply = QtGui.QMessageBox.question(self, 'Creating take on server',
-											   ('Local shoot is disabled. Are you sure you want to\n'
-												'create a take on the server?'),
-											   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-											   QtGui.QMessageBox.No)
-			if reply == QtGui.QMessageBox.No:
-				return
-
 		if 'q666' not in self.args['seqname'] and self.args['projectname'] != qshot.KARDEMOMMEBY:
 			# Stupid SubShot hack - no time to deal with this properly
 			if not self._validate_xsheet(paths['xsheet']):# and :
@@ -320,7 +306,7 @@ class CreateTakeGui(QtGui.QMainWindow):
 					create_files = create_files,
 					paths        = paths,
 					copy_xsheet  = paths['xsheet'].exists(),
-					local_shoot  = local_shoot,
+					local_shoot  = True,
 					error_callback=_on_error
 				)
 				new_take = create.create_take_db(**args)
@@ -866,11 +852,11 @@ class Form(QtCore.QObject, shotform._FormBase):
 		self.gui.label_layer_take.setText('%s, take %s' % (self.current_take['layer'],
 														   self.current_take['takenum']))
 		self._setting_initial_values = False
-		if not take.created:
-			QtGui.QMessageBox.warning(self.gui.widget, 'Planned Take',
-									  ('The selected take is planned, but does not exist on disk.\n'
-									   'Creating planned takes does not work yet.'),
-									  QtGui.QMessageBox.Ok)
+##		if not take.created:
+##			QtGui.QMessageBox.warning(self.gui.widget, 'Planned Take',
+##									  ('The selected take is planned, but does not exist on disk.\n'
+##									   'Creating planned takes does not work yet.'),
+##									  QtGui.QMessageBox.Ok)
 		self.set_path()
 
 		self.set_local_shoot(take['local_shoot']) # 1.0.3

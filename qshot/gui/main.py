@@ -74,6 +74,8 @@ Fix Show Selected
 
 import os, sys, time
 import warnings
+import weakref
+
 TOTAL_TIME = time.time()
 print('%s\n%s\n' % (sys.executable, __file__))
 
@@ -663,10 +665,14 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	def _command_delegator(self, what, args):
 		self._log.debug2(what)
 		page = self.pageManager.currentPage()
-		if what == 'show_qtake':
+		if what == c.CMD_SHOW_QTAKE1:
 			import qshot.entities.take.page.take_actions as take_actions
-			gui = take_actions.show_qtake_ONE_AND_ONLY(self, **args)
-			import weakref
+			gui = take_actions.show_qtake1_ONE_AND_ONLY(self, **args)
+			self._dialogs[c.DLG_QTAKE].append(weakref.proxy(gui))
+
+		elif what == c.CMD_SHOW_QTAKE2:
+			import qshot.entities.take.page.take_actions as take_actions
+			gui = take_actions.show_qtake2_ONE_AND_ONLY(self, **args)
 			self._dialogs[c.DLG_QTAKE].append(weakref.proxy(gui))
 
 		elif what in ('jump_to', 'jump_to2', 'setSelectedSequences'):

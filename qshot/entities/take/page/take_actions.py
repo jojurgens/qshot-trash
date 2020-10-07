@@ -30,7 +30,28 @@ def show_gui(parent, **args):
 	return gui
 
 
-def show_qtake_ONE_AND_ONLY(parent, shot_record=None, load_take=None, **swallow):
+def show_qtake2(parent, **args):
+	tm = time.time()
+	import qshot.sm.qtake.window as qtake
+
+	gui = qtake.QTakeWindow(parent, **args)
+
+	# Needs to be re-implemented:
+##	# C:\qvisten_pipeline\qshot-dev\qshot\sm\gui\extend\page.py
+##	gui.take_created.connect(
+##	    lambda: parent._command_delegator('after_take_edited',{}))
+##	gui.take_saved.connect(
+##	    lambda: parent._command_delegator('after_take_edited',{}))
+##	gui.shoot_approved.connect(
+##	    lambda: parent._command_delegator('after_shoot_approved',{}))
+##	gui.shoot_finished.connect(
+##	    lambda: parent._command_delegator('after_shoot_finished',{}))
+
+	gui.show()
+##	print 'built gui', round(time.time()-tm, 3)
+	return gui
+
+def show_qtake1_ONE_AND_ONLY(parent, shot_record=None, load_take=None, **swallow):
 	tm = time.time()
 
 	if shot_record:
@@ -41,6 +62,20 @@ def show_qtake_ONE_AND_ONLY(parent, shot_record=None, load_take=None, **swallow)
 	args['load_take'] = load_take
 
 	return show_gui(parent, **args)
+
+
+
+def show_qtake2_ONE_AND_ONLY(parent, shot_record=None, load_take=None, **swallow):
+	tm = time.time()
+
+	if shot_record:
+		args = take_commands.extract_args_from_shot(shot_record)
+		print 'resolved shot', round(time.time()-tm, 3)
+	else:
+		args = {}
+	args['load_take'] = load_take
+
+	return show_qtake2(parent, **args)
 
 
 

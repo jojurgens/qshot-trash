@@ -160,6 +160,10 @@ class EntityCommandsMenu(QtGui.QMenu):
 				       lambda *x: parent.signal_command.emit('show_qtake__selected_shot',
 				                                             {'caller': 'shot toolbar'}),
 				       qicons.film.camera_negative)
+			qth.makeAction(self, 'Qtake 2 beta...',
+				       lambda *x: parent.signal_command.emit('show_qtake2__selected_shot',
+				                                             {'caller': 'shot toolbar'}),
+				       qicons.film.camera_negative)
 			self.addSeparator()
 		qth.makeAction(self, 'Create Shots',
                        lambda *x: parent.signal_create.emit(),

@@ -50,6 +50,8 @@ GALLERY_SET_TASK_STATUS = 'set_task_value'
 
 # commands
 CMD_SHOW_LOGWINDOW = 'show_logwindow'
+CMD_SHOW_QTAKE1    = 'shOw_qtake1'
+CMD_SHOW_QTAKE2    = 'shOw_qtake2'
 
 # page configs:
 HAS_NOTES = 'HAS_NOTES'
