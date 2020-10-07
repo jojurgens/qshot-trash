@@ -33,7 +33,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 
 		# FileBrowser
 		if pageType in ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take',
-				        'Movie', 'Version'):
+				        'Movie', 'Version', 'Slate'):
 			self.addExplorerTab(TABS)
 
 		if qshot.DEBUGMODE and pageType=='Asset' and qshot.DEBUGMODE and 'deploy' in __file__.lower():
@@ -41,6 +41,9 @@ class TabConfig(splitTabManager.SplitTabManager):
 
 		if pageType in ('Asset', 'Shot'):
 			self._addLinkedAssetSeqShot()
+
+		if pageType == 'Slate':
+			self._addSlateStuff()
 
 		if pageType=='Sequence':
 			TABS.append([TABNAMES.shotsLinkedToSeq,
@@ -203,6 +206,35 @@ class TabConfig(splitTabManager.SplitTabManager):
 					          'title': 'Shots',
 					          'trf_hello': 'FADsa;D',
 					          'icon': qicons.shotgun.Shot.QIcon}])
+
+	def _addSlateStuff(self):
+		import qshot.entities.slate.page.slate_tabs as sltabs
+		TABS = self.tabs['bottom']
+
+		TABS.append([TABNAMES.slatePage_assets,
+                     {'class': sltabs.SlateAssetsTab,
+                      'trf_pageType': 'Asset',
+                      'code': TABNAMES.slatePage_assets,
+                      'title': 'Assets',
+                      'icon': qicons.shotgun.Asset.QIcon,
+                      'trf_hello': '022jkolk'}])
+
+		TABS.append([TABNAMES.slatePage_shots,
+                     {'class': sltabs.SlateShotsTab,
+                      'trf_pageType': 'Shot',
+                      'code': TABNAMES.slatePage_shots,
+                      'title': 'Shots',
+                      'icon': qicons.shotgun.Shot.QIcon,
+                      'trf_hello': '121edw3lk'}])
+
+		TABS.append([TABNAMES.slatePage_takes,
+                     {'class': sltabs.SlateTakesTab,
+                      'trf_pageType': 'Take',
+                      'code': TABNAMES.slatePage_assets,
+                      'title': 'Takes',
+                      'icon': qicons.qshot.take.QIcon,
+                      'trf_hello': 'qwdqd111'}])
+
 
 	def _addGalleryTab(self):
 		# Disabled on Gallery page for now

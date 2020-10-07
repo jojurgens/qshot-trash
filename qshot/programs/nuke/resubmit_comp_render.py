@@ -1,4 +1,5 @@
 import qshot
+qshot.RAISE_HELL('qshot.puke deprecated!')
 from qshot.sql.model import Version
 from qshot import Path, _get_app_from_parent
 import qshot.programs.dragon.paths as take_paths

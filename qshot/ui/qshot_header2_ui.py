@@ -80,7 +80,7 @@ class Ui_MainWindow(object):
 		self.logoButton.setText(_fromUtf8(""))
 
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot/icons/icons/qvisten/rulletrappen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot_deploy-dev/qshot/icons/icons/qvisten/rulletrappen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.logoButton.setIcon(icon1)
 		self.logoButton.setIconSize(QtCore.QSize(48, 48))
 		self.logoButton.setFlat(True)
@@ -1285,7 +1285,7 @@ class Ui_MainWindow(object):
 "QPushButton:hover{color:orange;}"))
 
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot_deploy-dev/qshot/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.login_button.setIcon(icon3)
 		self.login_button.setIconSize(QtCore.QSize(14, 14))
 		self.login_button.setFlat(True)
@@ -1365,7 +1365,7 @@ class Ui_MainWindow(object):
 		self.subTopBar_scrollArea.setObjectName(_fromUtf8("subTopBar_scrollArea"))
 
 		self.subTopBar_widgetContents = QtGui.QWidget()
-		self.subTopBar_widgetContents.setGeometry(QtCore.QRect(0, 0, 1099, 24))
+		self.subTopBar_widgetContents.setGeometry(QtCore.QRect(0, 0, 1188, 24))
 		self.subTopBar_widgetContents.setObjectName(_fromUtf8("subTopBar_widgetContents"))
 
 		self.horizontalLayout_9 = QtGui.QHBoxLayout(self.subTopBar_widgetContents)
@@ -1438,6 +1438,37 @@ class Ui_MainWindow(object):
 		self.pageLinkSep_Asset.setFlat(True)
 		self.pageLinkSep_Asset.setObjectName(_fromUtf8("pageLinkSep_Asset"))
 		self.horizontalLayout_9.addWidget(self.pageLinkSep_Asset)
+
+		self.pageLink_Slate = QtGui.QPushButton(self.subTopBar_widgetContents)
+		self.pageLink_Slate.setMinimumSize(QtCore.QSize(57, 0))
+		self.pageLink_Slate.setMaximumSize(QtCore.QSize(57, 24))
+
+		font = QtGui.QFont()
+		font.setPointSize(10)
+		font.setBold(False)
+		font.setWeight(50)
+		font.setKerning(True)
+		self.pageLink_Slate.setFont(font)
+		self.pageLink_Slate.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLink_Slate.setCheckable(True)
+		self.pageLink_Slate.setChecked(False)
+		self.pageLink_Slate.setFlat(True)
+		self.pageLink_Slate.setObjectName(_fromUtf8("pageLink_Slate"))
+		self.horizontalLayout_9.addWidget(self.pageLink_Slate)
+
+		self.pageLinkSep_Slate = QtGui.QPushButton(self.subTopBar_widgetContents)
+		self.pageLinkSep_Slate.setMaximumSize(QtCore.QSize(10, 16777215))
+
+		font = QtGui.QFont()
+		font.setFamily(_fromUtf8("Modern"))
+		font.setPointSize(10)
+		self.pageLinkSep_Slate.setFont(font)
+		self.pageLinkSep_Slate.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.pageLinkSep_Slate.setStyleSheet(_fromUtf8("color: grey;\n"
+"background-color: transparent"))
+		self.pageLinkSep_Slate.setFlat(True)
+		self.pageLinkSep_Slate.setObjectName(_fromUtf8("pageLinkSep_Slate"))
+		self.horizontalLayout_9.addWidget(self.pageLinkSep_Slate)
 
 		self.pageLink_Sequence = QtGui.QPushButton(self.subTopBar_widgetContents)
 		self.pageLink_Sequence.setMinimumSize(QtCore.QSize(77, 0))
@@ -2018,7 +2049,7 @@ class Ui_MainWindow(object):
 		self.actionRestore_Defaults = QtGui.QAction(MainWindow)
 
 		icon10 = QtGui.QIcon()
-		icon10.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot/icons/icons/actions/undo_grey_14.gif")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon10.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot_deploy-dev/qshot/icons/icons/actions/undo_grey_14.gif")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.actionRestore_Defaults.setIcon(icon10)
 		self.actionRestore_Defaults.setObjectName(_fromUtf8("actionRestore_Defaults"))
 
@@ -2038,7 +2069,7 @@ class Ui_MainWindow(object):
 		self.actionShow_Database_Connections = QtGui.QAction(MainWindow)
 
 		icon12 = QtGui.QIcon()
-		icon12.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot/icons/icons/database.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon12.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot_deploy-dev/qshot/icons/icons/database.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.actionShow_Database_Connections.setIcon(icon12)
 		self.actionShow_Database_Connections.setObjectName(_fromUtf8("actionShow_Database_Connections"))
 
@@ -2185,6 +2216,8 @@ class Ui_MainWindow(object):
 		self.pageLinkSep_Overview.setText(_translate("MainWindow", "|", None))
 		self.pageLink_Asset.setText(_translate("MainWindow", "Assets", None))
 		self.pageLinkSep_Asset.setText(_translate("MainWindow", "|", None))
+		self.pageLink_Slate.setText(_translate("MainWindow", "Slates", None))
+		self.pageLinkSep_Slate.setText(_translate("MainWindow", "|", None))
 		self.pageLink_Sequence.setText(_translate("MainWindow", "Sequences", None))
 		self.pageLinkSep_Sequence.setText(_translate("MainWindow", "|", None))
 		self.pageLink_Scene.setText(_translate("MainWindow", "Scenes", None))

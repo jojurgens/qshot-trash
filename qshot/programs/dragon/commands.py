@@ -133,55 +133,6 @@ def _create_xsheet_activity(created, seq, dry_run=False):
 		activity.commit()
 
 
-### 2.3.7
-##def _create_xsheets_command(projectname, seqname, callback=None, bat=False):
-##	'''Build a commandline string to call ``create_xsheets``'''
-####	dragondir = Path(__file__).parent
-##	import qshot.programs.dragon.commands as dommand
-##	create_xsheets(projectname, seqname, callback)
-####	#else:
-####		dommand.create_xsheets(projectname, seqname, callback)
-####	command = '{pyfile} create_xsheets -projectname {projectname} -seqname {seqname} {overwrite}'\
-####        .format(pyfile=dragondir+'/commands.py',
-####                projectname='solan2',
-####                overwrite = ['','-overwrite True'][CONFIG.IS_DEV],
-####                seqname=seqname)
-##
-####	print command
-####	if bat:
-####		bat = Path().tempfile(suffix='.bat').write(command)
-####		bat.startfile()
-####	return command
-
-
-##def export_audio(projectname, seqname,
-##                 overwrite=False, skip_existing=False,
-##                 callback=None):
-##
-##	aud.main(projectname, seqname,
-##	         overwrite=overwrite,
-##	         skip_existing=skip_existing,
-##	         callback=callback)
-##if __name__=='__main__':
-##	create_xsheets('solan_temp', 'q001.0', overwrite=False)
-
-
-##def _export_audio_command(projectname, seqname, callback=None, bat=False):
-##	'''Build a commandline string to call ``export_audio``'''
-##	dragondir = Path(__file__).parent
-##
-##	command = '{pyfile} export_audio -projectname {projectname} -seqname {seqname} {overwrite}'\
-##	    .format(pyfile=dragondir+'/commands.py',
-##	            projectname='solan2',
-##	            overwrite = ['','-overwrite True'][CONFIG.IS_DEV],
-##	            seqname=seqname)
-##	print command
-##	if bat:
-##		bat = Path().tempfile(suffix='.bat').write(command)
-##		bat.startfile()
-##	return command
-
-
 def extract_args_from_shot(shot):
 	"""Extracts the arguments required by CreateTakeGui from a shot"""
 	shot = api.resolve('Shot', shot)
@@ -287,8 +238,6 @@ class FinishShoot(object):
 					if self.show_question('take_status', takename=take.code,
 					                     status=status, length=take.length_real):
 						take.status = 'Shoot Done'
-
-
 
 	def submit_denoise(self):
 		from qshot.qt import QtGui, Qt
@@ -547,14 +496,14 @@ def set_take_status(take, status, shot=None, widget=None):
 ##		                              QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
 ##		                              QtGui.QMessageBox.Yes)
 ##		if reply == QtGui.QMessageBox.Yes:
-		changed_shot = approve_take(take)
+		changed_shot = _approve_take(take)
 	return changed_shot, changed_status
 
 
 
 
 #228b status
-def approve_take(take, widget=None, ask=True):
+def _approve_take(take, widget=None, ask=True):
 	from qshot.qt import QtGui
 	#shot = api.resolve('Shot', shot, joinedload=['takes','tasks'])
 	take = api.resolve('Take', take)
@@ -579,31 +528,7 @@ def approve_take(take, widget=None, ask=True):
 	if shoot_tasks:
 		shoot_tasks[0].status = 'apr'
 		return True
-	return None
-
-
-##def __validate_conform(takes):
-##	for t in takes:
-##		if t.retired or (not t.layer and not t.takenum):
-##					continue
-##				if needs_conform(t):
-##					not_conformed.append(t.code)
-##	if not_conformed and widget:
-##		message = ('It looks like %i take%s %s not been conformed. Please fix this.\n\n'
-##	               'You can ignore this message if you know for a fact that everything\n'
-##	               'has been conformed, and you\'re certain that Qshot is wrong about this.\n\n'
-##	               'Do you want to finish the shoot without conforming?') % (len(not_conformed),
-##	                                                     ['','s'][len(not_conformed)>1],
-##	                                                     ['has','have'][len(not_conformed)>1])
-##		from qshot.qt import QtGui
-##		ask = QtGui.QMessageBox.question(self.widget, 'Conform', message,
-##	                           QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-##	                           QtGui.QMessageBox.No)
-##		if ask == QtGui.QMessageBox.No:
-##			return False
-
-def verify_take_status(take, new_status):
-	pass
+	return
 
 @qshot.catch_errors
 def needs_conform(take):
@@ -617,6 +542,61 @@ def needs_conform(take):
 		return not all([x==y for x,y in data['edl']])
 	except:
 		return False
+
+
+def create_mock_frame(paths, delete_existing=False):
+	import qshot.programs.dragon.config as dconfig
+	import qconfig.environment as qenv
+	IMGCK = qenv.getenv('imagemagick') + '/convert.exe'
+	COMMAND = IMGCK + (' -background {0} -fill blue -font Arial'
+					   ' -size 1056x704  -pointsize 120 -gravity center'
+					   r' label:{1}  {2}')
+
+	def _write_xml(paths, i):
+		text = paths['xml'].read()
+
+		if '<scen:edl/>' in text:
+			first, second = text.split('<scen:edl/>')
+			text = """%s
+	  <scen:edl>
+		<scen:vframe vframe="1" file="1"/>
+	  </scen:edl>%s""" % (first, second)
+		else:
+			first = text.split('<scen:edl>')[0]
+			second = text.split('</scen:edl>')[1]
+			frames = []
+			for y in range(i):
+				frames.append('    <scen:vframe vframe="{0}" file="{0}"/>'.format(y+1))
+			text = """%s<scen:edl>\n%s\n  </scen:edl>%s""" % (first, '\n'.join(frames), second)
+		paths['xml'].write(text)
+
+	files = paths['exposure_dir'].files('*.jpg')
+	if delete_existing and files:
+		for f in files:
+			f.remove()
+		files = []
+	i = len(files)+1
+	raw_ext = dconfig.RAW_EXT
+	jpg = Path(paths['frame'] % (i, 'jpg'))
+	raw = Path(paths['frame'] % (i, raw_ext))
+	hq  = Path(paths['frame'] % (i, raw_ext))
+
+	for color, type, path in [('lightblue','jpg', paths['frame'] % (i, 'jpg')),
+		                      ('yellow',    'hq',  paths['frame_hq'] % (i, 'jpg'))]:
+		path = Path(path)
+		path.parent.mkdir()
+		text = '"%s - %s"' % (i, paths['take_name']+' '+type)
+		imagemagick = COMMAND.format(color, text, path)
+		import subprocess
+		process = subprocess.Popen(imagemagick)
+		# wait for ImageMagick process to finish before calling copy operations
+		process.communicate()
+		#if 'JPEG' in path:
+		#	path.rename(path.replace('.JPEG','.cr2'))
+	Path(paths['frame'] % (i, raw_ext)).write('')
+	jpg.copy(Path(paths['frame_feed'] % (i, 'jpg')), overwrite=True)
+	raw.write('')
+	_write_xml(paths, i)
 
 
 if __name__=='__main__':

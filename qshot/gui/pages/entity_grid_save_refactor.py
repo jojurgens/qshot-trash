@@ -242,12 +242,6 @@ def PAGE_command_delegator(self, what, args):
 		GRID_onDataChanged(self.pageGrid, caller='save'+'_multiple_jan2017', **args)
 		if 'tm' in args:
 			print '_command_delegator SAVE',round(time.time()-args['tm'], 3), 'sec:'
-		# from save _multiple_sep2014
-##		if self.page_type == 'Take' and key=='main'
-##		  or args.get('reloadGrid')):
-##			self.reloadGridFromPage('saved Take.main')
-##			if self.GUI.subTabParent():
-##				self.GUI.subTabParent().reloadGridFromPage()
 
 
 

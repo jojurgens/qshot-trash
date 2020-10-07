@@ -18,12 +18,12 @@ class ToolBar(shot_toolbar.ToolBar):
 		import qshot.gui.widgets as widgets
 		import qshot.icons2 as qicons
 
-		butt = FlatHoverButt(self,
-		                     icon=qicons.film.camera_negative.getQIcon(), # camera_red_circle_16
-		                     #icon=qicons.film.camera_negative.getQIcon(),
-		                     tip = ("Open Qtake. If a take is selected below, "
-		                            "Qtake will open in edit mode \n"
-		                            "with that take loaded. If not, it will open in create mode"))
+		butt = widgets.FlatHoverButt(self, 'QTake',
+		                             icon=qicons.film.camera_negative.getQIcon(), # camera_red_circle_16
+		                             #icon=qicons.film.camera_negative.getQIcon(),
+		                             tip = ("Open Qtake. If a take is selected below, "
+		                                    "Qtake will open in edit mode \n"
+		                                    "with that take loaded. If not, it will open in create mode"))
 		butt.clicked.connect(lambda *x: self.signal_command.emit('show_qtake__called_from_takepage', {}))
 		self.mainLayout.addWidget(butt)
 

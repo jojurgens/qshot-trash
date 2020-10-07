@@ -752,6 +752,11 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			else:
 				warnings.warn('set_dirty not implemented on hidden pages')
 
+		elif what in ('after_take_edited',
+					  'after_shoot_finished','after_shoot_approved'):
+			page = self.pageManager.currentPage()
+			page.reloadWholeShit()
+
 		else:
 			self.app.execute_command(what, args)
 
@@ -856,7 +861,7 @@ class PageLoader(object):
 		if reloadScripts:
 			import qshot.core.support
 			qshot.core.support.reload_scripts()
-		self.w.currentPage().reloadGridFromPage()
+		self.w.currentPage().reloadWholeShit()
 
 	def setDirtyPage(self, page_type, projectname):
 		"""
@@ -914,19 +919,15 @@ class PageLoader(object):
 
 ROLLBAR = False
 def main(splashscreen=_SPLASHSCREEN):
-	if splashscreen and not isinstance(splashscreen, QtGui.QSplashScreen):
-		raise TypeError('splashscreen')
 	import _init_qt
-	_init_qt.startup()
+	if splashscreen and not isinstance(splashscreen, (QtGui.QSplashScreen,
+													  _init_qt._SplashScreenDummy)):
+		raise TypeError('splashscreen')
+
+	_qapp = _init_qt.startup()
 	import qshot.gui.manage as manage
 	app, gui = manage.launch(None, splashscreen)
 	_qapp.exec_()
 
 if __name__=='__main__':
-	#args = _qshot_bootstrap.parse_args() # SYS.ARGV DISABLED! @93483027u
 	main()
-	#import cProfile
-	#cProfile.run("main()", filename=r"C:\qvisten_pipeline\qshit-dev\profile.prof")
-	#os.system(r"C:\Python27\Scripts\snakeviz.exe C:\qvisten_pipeline\qshit-dev\profile.prof")
-	#profile = True
-	#RUN()

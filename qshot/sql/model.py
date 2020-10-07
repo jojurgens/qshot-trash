@@ -36,8 +36,6 @@ _warnings.filterwarnings('ignore',
                          '^Unicode type received non-unicode bind param value',
                          sqlalchemy.exc.SAWarning)
 
-SLATES = True
-
 # -----------------------------------------------------------------------------
 
 def commit(events=None):
@@ -108,8 +106,12 @@ class Project(_b.EntityBase, DeclarativeBase,
 									 doc=tooltips.ProjectColumns.maya_version.replace('\n', ' '))
 
 	def __repr__(self):
-		return "%s(name='%s', code='%s', id=%s)" \
-				   % (self.__class__.__name__, self.name, self.code, self.id)
+		try:
+			return "%s(name='%s', code='%s', id=%s)" \
+					   % (self.__class__.__name__, self.name, self.code, self.id)
+		except:
+			return "%s(code='%s', id=%s)" \
+					   % (self.__class__.__name__, self.code, self.id)
 
 	def type(self):
 		print("Warning: Use 'project_type', not 'type'")
@@ -867,53 +869,54 @@ class Shotgroup(_b.EntityBase, DeclarativeBase,
 sqh.setup_one_to_many(Shotgroup,  Shot)
 
 
-if SLATES:
-	class Slate(_b.EntityBase, DeclarativeBase,
-				_b.ProjectLink_mixin,
-				_b.Thumbnail_mixin):
-		__tablename__ = 'Slate'
+"""
+DROP TABLE qshot4.x_slate_task;
+DROP TABLE qshot4.x_slate_version;
+DROP TABLE qshot4.x_slate_take;
+DROP TABLE qshot4.x_slate_shot;
+DROP TABLE qshot4.x_slate_sequence;
+DROP TABLE qshot4.x_slate_asset;
+DROP TABLE qshot4.x_slate_note;
+DROP TABLE qshot4.slate;
+"""
+class Slate(_b.EntityBase, DeclarativeBase,
+			_b.ProjectLink_mixin,
+			_b.Thumbnail_mixin):
+	__tablename__ = 'Slate'
 
-		name = sq.Column(sq.String(64), doc=('The name of the slate is set automatially, based on what'
-											 ' shots are linked to it. This is different from code, which '
-											 'is set when the slate is created, and can\'t be changed later'), default='')
-		unit = sq.Column(sq.Integer, doc='For stop motion, the studio unit where shooting was done', default='')
-		setup = sq.Column(sq.String(64), doc=('For stop motion, the setup of sets and tracker cameras.'
-											  'There may be multiple setups of the same set over the course of production'), default='')
-		shoot_start = sq.Column(sq.DateTime)
-		shoot_end = sq.Column(sq.DateTime)
-		optitrack = sq.Column(sq.Boolean, default=False)
-		moco      = sq.Column(sq.Boolean, default=False)
+	name = sq.Column(sq.String(256))
+	shortname = sq.Column(sq.String(256))
+	status     = sq.Column(sq.String(16), default='')
+	##doc=('The name of the slate is set automatially, based on what'
+	##	 ' shots are linked to it. This is different from code, which'
+	##	 ' is set when the slate is created, and can\'t be changed later'), default='')
+	unit = sq.Column(sq.String(128), doc='For stop motion, the studio unit where shooting was done', default='')
+	setup = sq.Column(sq.String(64), doc=('For stop motion, the setup of sets and tracker cameras.'
+										  'There may be multiple setups of the same set over the course of production'), default='')
+	shoot_start = sq.Column(sq.DateTime)
+	shoot_end = sq.Column(sq.DateTime)
 
-		# Relationsip defined further down:
-		# Slate.shotgroup -> ShotGroup.slate (o2o - temporary)
-		# Slate.takes -> Take.slate (o2m)
-		# Slate.shots -> Shot.slates (m2m)
+	optitrack = sq.Column(sq.Boolean, default=False)
+	moco      = sq.Column(sq.Boolean, default=False)
+	tagstr    = sq.Column(sq.Unicode(512), default=u'')
 
-	def _get_name(self):
-		if not self.shots:
-			return 'Empty slate'
+	assetnames= sq.Column(sq.String(1024), default='')
+	seqnames  = sq.Column(sq.String(1024), default='')
+	shotnames = sq.Column(sq.String(1024), default='')
+	takenames = sq.Column(sq.String(1024), default='')
 
-		shotcodes = [s.code for s in self.shots]
-		name = shotcodes[0]
-		if len(shotcodes) > 1:
-			if projectname=='knerten4': # hack
-				numbers = map(int, [x.split(' ')[0] for x in shotcodes])
-				import qshot.lib.helpers as h
-				name = h.range_str(numbers)
-			else:
-				shotranges = qname.shotnum_selfs(shotcodes, range_str=True)
-				entries = []
-				for k in sorted(shotranges.keys()):
-					if k.endswith('.0'):
-						seqname = k[:-2]
-					else:
-						seqname = k
-					entries.append('%s s%s' % (k, shotranges[k].replace(', ', ',')))
-				name = ' / '.join(entries)
-		else:
-			name = shotcodes[0]
-		return name
+	seqcount  = sq.Column(sq.Integer, default=0)
+	shotcount = sq.Column(sq.Integer, default=0)
+	takecount = sq.Column(sq.Integer, default=0)
 
+	cut_duration = sq.Column(sq.Integer, default=0)
+
+	# The following will usually be ciopied from takes by the api
+	# Mauybe we want more columns as well...
+	lighting_camera  = sq.Column(sq.Unicode(32), default=u'')
+	camera_assistant = sq.Column(sq.Unicode(32), default=u'')
+	camera        = sq.Column(sq.String(32), default='')
+	focal_length  = sq.Column(sq.String(32), default='')
 
 # =============================================================================
 
@@ -1180,7 +1183,6 @@ class Take(_b.EntityBase, DeclarativeBase,
 	layer         = sq.Column(sq.String(32), default='')
 	takenum       = sq.Column(sq.Integer)
 	exposures     = sq.Column(sq.Integer)
-	#image_quality = sq.Column(sq.String(16), default='') deprecate 2019-04-24
 	status        = sq.Column(sq.String(32), default='')
 
 	length_full   = sq.Column(sq.Integer) # move solan1 data and deprecate this
@@ -1202,15 +1204,14 @@ class Take(_b.EntityBase, DeclarativeBase,
 	aperture      = sq.Column(sq.String(32), default='')
 	shutter       = sq.Column(sq.String(32), default='')
 	camera_motion = sq.Column(sq.String(32), default='')
-	#aspect        = sq.Column(sq.Float) deprecate 2019-04-24
 	rotate        = sq.Column(sq.Integer)
 	comment       = sq.Column(sq.Unicode(2048))
 	# path_base     = sq.Column(sq.String(256), default='') deprecate 2019-04-24
 	created       = sq.Column(sq.Boolean)
-	local_shoot   = _DEFERRED(sq.Column(sq.Boolean, default=False))
-	local_purged  = _DEFERRED(sq.Column(sq.Boolean, default=False))
-	moved         = _DEFERRED(sq.Column(sq.Boolean, default=False))
-	machine       = _DEFERRED(sq.Column(sq.VARCHAR(32), default=''))
+	local_shoot   = sq.Column(sq.Boolean, default=False)
+	local_purged  = sq.Column(sq.Boolean, default=False)
+	moved         = sq.Column(sq.Boolean, default=False)
+	machine       = sq.Column(sq.VARCHAR(32), default='')
 	main          = sq.Column(sq.Boolean)
 	#_overrides    = sq.Column(sq.String(256), info={'join': ','}) deprecate 2019-04-24
 	tagstr        = sq.Column(sq.Unicode(2000), default=u'')
@@ -1240,6 +1241,14 @@ class Take(_b.EntityBase, DeclarativeBase,
 		for version in self.versions:
 			version.master = value
 		return value
+
+	##@sq.orm.validates('shots')
+	##def _validate_shot(self, key, value):
+	##	if value:
+	##		self.shotname = value[0].code
+	##	else:
+	##		self.shotname = ''
+	##	return value
 
 # =============================================================================
 
@@ -2102,13 +2111,15 @@ x_Sequence_Cutlist   = sqh.setup_many_to_many(Sequence, Cutlist,  lazy='select')
 x_Shot_Playlist      = sqh.setup_many_to_many(Shot,     Cutlist,  lazy='select')
 x_Version_Playlist   = sqh.setup_many_to_many(Version,  Cutlist,  lazy='select')
 
-if SLATES:
-	x_Slate_Take = sqh.setup_many_to_many(Slate, Take, lazy='select')
-	x_Slate_Shot = sqh.setup_many_to_many(Slate, Shot, lazy='select')
-	sqh.setup_one_to_many(Slate, Shotgroup)
-
-
-
+# Slates
+x_Slate_Asset    = sqh.setup_many_to_many(Slate, Asset, lazy='select')
+x_Slate_Sequence = sqh.setup_many_to_many(Slate, Sequence, lazy='select')
+x_Slate_Shot     = sqh.setup_many_to_many(Slate, Shot, lazy='select')
+x_Slate_Take     = sqh.setup_many_to_many(Slate, Take, lazy='select')
+x_Slate_Task     = sqh.setup_many_to_many(Slate, Task, lazy='select')
+x_Slate_Note     = sqh.setup_many_to_many(Slate, Note, lazy='select')
+x_Slate_Version  = sqh.setup_many_to_many(Slate, Version, lazy='select')
+sqh.setup_one_to_many(Slate, Shotgroup)
 
 # ..............................................................................
 

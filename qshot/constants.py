@@ -93,7 +93,6 @@ t_workStatusesOnly = 'status_work_only' # eh...
 sb_tasks = 'taskfiltersBANANA'
 sb_date2 = 'dates'
 sb_tags  = 'tagstr'
-sb_tags2  = 'tags'
 
 # playlist/review boxes
 sbrev_playlists = 'sbrev_playlists'

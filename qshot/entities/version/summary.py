@@ -1,5 +1,6 @@
 import os
 os_path_getsize = os.path.getsize
+import datetime as dt
 import qshot
 from qshot import api
 import qshot.lib.helpers as h
@@ -8,6 +9,7 @@ from qshot.lib.qpath import pathstr
 import qshot.config
 import qshot.config._stupid_gui_config
 
+_SQLITE = os.getenv('QSHOT_SQLITE')
 
 def get_version_summary(version, all_versions=None):
 	'''get_version_summary() is used by the Shot page. get_version_summary2() is
@@ -75,9 +77,13 @@ def get_version_summary2(v):
         ]
 	v['_html_summary_frames'] = '<table>%s</table>' % '\n'.join(summary_frames)
 
-	#v['age'] = h.time_ago(v['newest']).replace(' ago','')
-
 	newest = oldest = 'ERROR'
+	if _SQLITE:
+		if v['oldest']:
+			v['oldest'] = dt.datetime.strptime(v['oldest'].split('.')[0], '%Y-%m-%d %H:%M:%S')
+		if v['newest']:
+			v['newest'] = dt.datetime.strptime(v['newest'].split('.')[0], '%Y-%m-%d %H:%M:%S')
+
 	if v['oldest']:
 		oldest = v['oldest'].strftime('%b %d, %y')
 	if v['newest']:

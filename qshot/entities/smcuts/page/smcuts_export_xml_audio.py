@@ -70,7 +70,7 @@ class ExportAudio(qshot.Command):
 		QtGui.QApplication.processEvents() # ok
 
 		import qshot.programs.dragon.sm_export_audio as sm_export_audio
-		self.thread = CommandThread(self.parent,
+		self.thread = _CommandThread(self.parent,
 		                            func = sm_export_audio.main,
 		                            projectname = widget.config_page['projectname'],
 		                            seqname = widget.SEQNAME,
@@ -95,26 +95,26 @@ class ExportAudio(qshot.Command):
 		import qshot.sql.model as m
 		m.Shot.commit()
 
-def progress(data, *args):
-	it=iter(data)
-	widget = QtGui.QProgressDialog(*args+(0,it.__length_hint__()))
-	c=0
-	for v in it:
-		QtCore.QCoreApplication.instance().processEvents() # ok
-		if widget.wasCanceled():
-			raise StopIteration
-		c+=1
-		widget.setValue(c)
-		yield(v)
+##def _progress(data, *args):
+##	it=iter(data)
+##	widget = QtGui.QProgressDialog(*args+(0,it.__length_hint__()))
+##	c=0
+##	for v in it:
+##		QtCore.QCoreApplication.instance().processEvents() # ok
+##		if widget.wasCanceled():
+##			raise StopIteration
+##		c+=1
+##		widget.setValue(c)
+##		yield(v)
 
 
 
-class CommandThread(NoCrashThread):
+class _CommandThread(NoCrashThread):
 	progress = QtCore.Signal(int, int, str)
 	done = QtCore.Signal(dict)
 
 	def __init__(self, parent, func, **kwargs):
-		super(CommandThread, self).__init__(parent)
+		super(_CommandThread, self).__init__(parent)
 		self._func = func
 		self._kwargs = kwargs
 
@@ -127,15 +127,9 @@ class CommandThread(NoCrashThread):
 		self.progress.emit(num, total, message)
 
 
-
-class ExportAudioThread(QtCore.QThread):
+class _ExportAudioThread(QtCore.QThread):
 	progress = QtCore.Signal(int, int, str)
 	done = QtCore.Signal(dict)
-
-##	def __init__(self, parent):
-##		super(ExportAudioThread, self).__init__(parent)
-##		self._args = args
-
 
 	def run(self):
 		import qshot.programs.dragon.sm_export_audio as sm_export_audio

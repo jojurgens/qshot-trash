@@ -1,3 +1,6 @@
+# A second version of this - set_main_take-dev.py from 2014, was deleted in Sep 2020
+
+
 import qshot.sql.model as m
 from qshot import odict
 

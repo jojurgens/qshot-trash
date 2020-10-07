@@ -546,12 +546,15 @@ class ProjectNavBar(object):
 		projectname = (project['code'] if project else None)
 		LOG.nag(projectname)
 		hideTabs = ['Home', 'Task', 'Scene', 'Cutlist', 'Playlist',
-		            'Cut', 'Take', 'Movie', 'Render']
+		            'Cut', 'Take', 'Movie', 'Render', 'Slate']
 
 		hideOverride = []
 		if 1:#projectname and 1:#projectname in qsconfig.projects.show_movie(self.pagety):
 			LOG.nag('Show Movie tab')
 			hideOverride.append('Movie')
+
+		if projectname in  ('kardemommeby', 'solan2'): # dbconfig
+			hideOverride.append('Slate')
 
 		if projectname in qsconfig.projects.has_takes:
 			LOG.nag('Show Take tab')

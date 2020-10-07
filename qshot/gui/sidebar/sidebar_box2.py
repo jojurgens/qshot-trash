@@ -391,22 +391,20 @@ class ListFilterBox(Box2):
 	             maximumHeight = None,
 	             appPrefsPassToBox = None,
 	             config_page = None,
-	             **swallow):
+	             **kwargs):
 		if not boxObjectName:
 			qshot.RAISE_HELL('not boxObjectName')
-		if 'objectName' in swallow:
+		if 'objectName' in kwargs:
 			qshot.RAISE_HELL('objectName')
 		self.DICT = self.__dict__
 		#TODO: The `what` argument decides which db column to populate list with
 		assert parent is not None
 		for k in ('what','boxObjectName'):
 			assert isinstance(locals()[k], basestring), TypeError(k)
-		if swallow:
-			warn('Unknown arguments to ListFilterBox: %s' % swallow.keys())
 
 		if not what:
-			if 'code' in swallow:
-				what = swallow.pop('code')
+			if 'code' in kwargs:
+				what = kwargs.pop('code')
 			else:
 				raise qshot.exc.ArgumentError('what')
 
@@ -414,6 +412,7 @@ class ListFilterBox(Box2):
 		self.dirty = False
 		self.what = what
 		self.show_count = show_count
+		self.unknownArgs = kwargs
 
 		Box2.__init__(self,
 		              parent = parent, # super
@@ -428,6 +427,8 @@ class ListFilterBox(Box2):
 			height = len(values) * 17
 			if maximumHeight and height>maximumHeight:
 				height = maximumHeight
+		elif maximumHeight:
+			qshot.RAISE_HELL('Only use maximumHeight when setHeightFromItemCount is True')
 		if height:
 			if height < 70:
 				height = 70
@@ -716,6 +717,8 @@ class TagFilterBox(ListFilterBox):
 											 objectName='noTagsCheckbox',
 											 clicked=lambda *x: self.signal_boxChanged_2018.emit()
 											 )
+			if self.unknownArgs.get('showNadaBox') is False:
+				self.nadaCheckBox.hide()
 
 			# Toggle displayStyle buttons. Not implemented
 			#from  qshot.qt.qtwidgets import FlatHoverButt2
@@ -745,7 +748,7 @@ class TagFilterBox(ListFilterBox):
 			return {
 	            'operator': 'all',
 	            '_hello': '3w9u3e8u3e',
-	            'conditions': ['tagstr', 'is', '']
+	            'conditions': [self.what, 'is', '']
 	        }
 		else:
 			tags = [x.text() for x in self.listWidget.selectedItems()]
@@ -753,7 +756,7 @@ class TagFilterBox(ListFilterBox):
 				return {
 					'operator': 'all',
 					'_hello': '302ui202',
-					'conditions': ['tagstr', 'is', tags]
+					'conditions': [self.what, 'is', tags]
 				}
 			return {}
 

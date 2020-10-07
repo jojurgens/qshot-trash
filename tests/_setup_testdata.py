@@ -55,25 +55,24 @@ def two_projects_with_assets(commit=True):
 
 	return projectA, projectB
 
-def project_seq_shots(commit=True, num_shots=5):
-	##print 'setupData2', m.Project.session
-	project = m.Project('project')
+def project_seq_shots(commit=True, num_shots=5, project_args=None):
+	project_args = project_args or {}
+	project = m.Project(project_args.pop('code', 'project'),
+						status='Active', **project_args)
 	project.add_to_session()
 
-	seq1 = m.Sequence('seq1', project=project)
-	seq2 = m.Sequence('seq2', project=project)
+	seq1 = m.Sequence('q001.0', project=project)
+	seq2 = m.Sequence('q002.0', project=project)
 
-	shots1 = [m.Shot('seq1_shot%i' % (i+1),
-	                 cut_in=0, cut_out=10,
+	shots1 = [m.Shot('q001.0_s%03d.0' % (i+1),
+	                 cut_in=1 + (100*i+1), cut_out=48 + (100*i+1),
 	                 project=project, sequence=seq1) for i in range(num_shots)]
 
-	shots2 = [m.Shot('seq2_shot%i' % (i+1),
-	                 cut_in=0, cut_out=10,
+	shots2 = [m.Shot('q002.0_s%03d.0' % (i+1),
+	                 cut_in=1 + (100*i+1), cut_out=48 + (100*i+1),
 	                 project=project, sequence=seq2) for i in range(num_shots)]
 	if commit:
 		project.commit()
-
-
 
 	data = {
 	    'project': project,

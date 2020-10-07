@@ -7,8 +7,8 @@ import qshot.config._stupid_gui_config as qgui
 from qshot import Path
 import qshot.gui.toolbar3 as tb3
 import qshot.programs.dragon.commands as drcommands
-import qshot.programs.dragon.actions as dractions
 import qshot.programs.dragon.paths as take_paths
+import qshot.entities.smcuts.page.smcuts_export_xml_audio as dractions
 
 
 class ToolBar(tb3.ToolBar):
@@ -36,7 +36,7 @@ class ToolBar(tb3.ToolBar):
 		bts = self.buttons
 		tip = 'Export individual audio files for each shot'
 		if qshot.DEV:
-			tip += ('<pre>\nqshot.programs.dragon.actions.ExportAudio > CommandThread >'
+			tip += ('<pre>\nqshot.entities.smcuts.page.smcuts_export_xml_audio.ExportAudio > CommandThread >'
 			        '\nqshot.programs.dragon.sm_export_audio.main()</pre>')
 		bts['export_audio']   = button(self, 'Export Audio',
 		                               self._export_audio, qicons2.filetypes.wav,
@@ -44,7 +44,7 @@ class ToolBar(tb3.ToolBar):
 
 		tip = 'Create DragonFrame X-Sheet takes for current sequence'
 		if qshot.DEV:
-			tip += ('<pre>\nqshot.programs.dragon.actions.CreateXsheet >'
+			tip += ('<pre>\nqshot.entities.smcuts.page.smcuts_export_xml_audio.CreateXsheet >'
 			        '\nqshot.programs.dragon.commands.create_xsheets()</pre>')
 
 		bts['create_xsheets'] = button(self, 'Create X-Sheets',

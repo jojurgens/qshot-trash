@@ -127,6 +127,7 @@ class Steps3(_Steps):
 		self['Shot'] = odict()
 		self['Sequence'] = odict()
 		self['Take'] = odict()
+		self['Slate'] = odict()
 		self['_all'] = odict()
 		#self['Take'] = odict()
 
@@ -187,11 +188,11 @@ class Steps3(_Steps):
 			return []
 		if entity_type=='status':
 			return [] # breakpoint 2016-05-16
-		if entity_type not in ('Shot','Sequence','Asset','Take', 'Shoot Status',
-		                       'Cutlist'): # dbconfig
-			#qshot.RAISE_HELL('entity type %s does not have pipeline steps' % entity_type)
-			return []
 
+		if entity_type not in ('Shot','Sequence','Asset','Take', 'Shoot Status',
+		                       'Cutlist', 'Slate'): # dbconfig
+			qshot.RAISE_HELL('entity type %s does not have pipeline steps' % entity_type)
+			return []
 
 		if playable and projectcode=='knerten4' and entity_type=='Shot':
 			# refactoring so that we can have playable steps completely separate from pipeline steps

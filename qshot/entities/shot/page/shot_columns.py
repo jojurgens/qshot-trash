@@ -361,7 +361,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 	def insert_task_columns(self, insert_after): # move to super
 		projectname = self.project['code']
-		steps = config_tasks.get_steps('Shot', projectname)
+		steps = config_tasks.get_steps(self.entity_type, projectname)
 		for i, x in enumerate(self._columns_config):
 			if isinstance(x, (list, tuple)):
 				if x[0]==insert_after:

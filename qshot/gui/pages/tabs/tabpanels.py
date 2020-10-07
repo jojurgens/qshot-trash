@@ -215,6 +215,28 @@ WHERE `Asset`.retired = 0
 		self.content.loadManager.gigaLoad(filters, clear=False,
 		                                  caller='ShotList_on_AssPage')
 
+class ShotList_on_SlatePage(PagePanel):
+
+	def loadPanel(self, parentPageData, secretArg=''):
+		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
+		# VERSION TAB REFACTOR THIS, MAN!
+		ids = map(str, [a['id'] for a in parentPageData])
+##		SHITTY_HACK = '''SELECT `Asset`.id AS asset_id, Asset.code AS asset_code, Shot_1.code AS shot_code, Shot_1.id AS shot_id
+##FROM `Asset` LEFT OUTER JOIN `x_Shot_Asset` AS `x_Shot_Asset_1` ON `Asset`.id = `x_Shot_Asset_1`.`Asset_id`
+##LEFT OUTER JOIN `Shot` AS `Shot_1` ON `Shot_1`.id = `x_Shot_Asset_1`.`Shot_id`
+##WHERE `Asset`.retired = 0
+##	AND `Asset`.id IN (%s)''' % ', '.join(ids)
+		SHITTY_HACK_result = api.execute_query(SHITTY_HACK)
+		if not SHITTY_HACK_result \
+		   or all([a['shot_id'] is None for a in SHITTY_HACK_result]):
+			self.content.clear()
+			return
+		filters = {'conditions': {
+		             'conditions': [['shotnames', 'contains', [d['shot_id'] for d in SHITTY_HACK_result]]],
+		             'operator': 'and'}}
+		self.content.loadManager.gigaLoad(filters, clear=False,
+		                                  caller='ShotList_on_AssPage')
+
 
 class LinkedVersionsTab(PagePanel):
 	__debug = loggers.getLogger(_LOGNAME+'.LinkedVersions').debug

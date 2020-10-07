@@ -18,7 +18,7 @@ import qshot.qgrid2.data as qgrid_data
 import qshot.qgrid2.columns as qgrid_columns
 
 EDIT = True
-_MAYA = False#'maya' in sys.executable
+_MAYA = False #'maya' in sys.executable
 
 
 def getAssetInfo(what, project_id, refresh=False):
@@ -42,7 +42,6 @@ def _refreshSidebar_and_invalidateCache(what, project_id, view, value):
 
 def afterTagsChanged(view, value):
 	view.topLevelWidget().currentPage().sidebar.boxes['tags'].load()
-
 
 class ColumnConfig(qgrid_columns.ColumnConfig2):
 	_insert_tasks_after_column = 'shotcount'

@@ -213,7 +213,7 @@ def showTraceback(self, exception, raise_exception=False):
 	stack = stacktrace(exception)
 
 	if 'stacktrace_window' not in self.registry.things:
-		import qshot.programs.dragon.create_take_gui as crui
+		import qshot.sm.qtake.window_old as crui
 		dlg = crui.AngryBobby(self.WINDOW)#, showDialog=False)
 		dlg.resize(700, 350)
 		self.registry.things['stacktrace_window'] = dlg

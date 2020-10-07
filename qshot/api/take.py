@@ -1,146 +1,131 @@
+__all__ = ['create_take', 'update_take']
+
+import socket, os
 import qshot
 import qshot.sql.model as m #import Project, Shot, Take, Activity
 
-if qshot.debug.API_REORGANIZE:
-	from .. import _base as base
-	from .. find import find
-else:
-	import _base as base
-	from find import find
+import _base as base
+from find import find
 
 def get_code(shotname, layer, takenum=1, exposure=1, **swallow):
 	return '%s_%s_t%s' % (shotname, layer, takenum)#, exposure)
 
 
-def create_if(project, shot, code, commit=True, data=None):
+def _update_or_create_take(take, project=None, shots=None, layer=None, takenum=None,
+						   hostname=socket.gethostname().capitalize(),
+						   commit=True, **kwargs):
 	"""Create a single take if it doesn't exist. If it does, just return it."""
+	qshot.RAISE_HELL('_update_or_create_take')
+	kwargs.update(locals())
+	kwargs.pop('kwargs')
+	kwargs.pop('take')
+
+	if isinstance(take, basestring):
+		if not project:
+			raise qshot.ArgumentError('Need project in order to resolve take by name')
+		else:
+			project = base.resolve('Project', project)
+			take = m.Take.find_by(code=take, project_id=project.id)
+	else:
+		take = m.Take.find(m.Take.code==take, m.Take.project_id==project.id)
+
+	if take:
+		return _update_or_create_take(take, **kwargs)
+	else:
+		create_take(**kwargs)
+
+def create_take(project, code, shots, layer, takenum,
+				hostname=socket.gethostname().capitalize(),
+				commit=True, **kwargs):
 
 	project = base.resolve('Project', project)
-	take = base.resolve('Take', code, project, errors='ignore')
-	created = False
-	if not take:
-		take = m.Take(code, project)
-		take.add_to_session()
-		created = True
-	take.NEW = created
+	take = m.Take.find_by(code=code, project_id=project.id)
+	if take:
+		raise qshot.exc.UniqueNameError('A take named %s already exists' % code)
 
-	import socket, os
-	hostname = socket.gethostname().capitalize()
+	if shots:
+		shots = base.resolve('Shot', shots, project=project)
+		if not isinstance(shots, list):
+			shots = [shots]
+	else:
+		shots = []
 
-	if created:
-		# goddamnit
-		take.machine = hostname
-		take.local_shoot = True
-		take.commit()
+	take = m.Take(code, project,
+				  shots = shots,
+				  layer = layer,
+				  takenum = takenum,
+				  local_shoot = True, # always True?
+				  machine = hostname)
 
-		username = qshot.LoggedInUser.name
-		if not username:
-			activity.created_by_str = hostname
-			username = hostname
-			text = 'Created on %s' % hostname
-		else:
-			text = 'Created by %s on %s' % (username, hostname)
+	update_take(take, commit=commit, **kwargs)
 
-		data = data.copy()
-		data['qshot_environment'] = qshot.get_environment(sys_path=False)
-
-		activity = m.Activity('Created Take: %s/%s/%i' \
-		                    % (shot.projectname, code, shot.id),
-		                    name = 'Created Take: %s, take %s' % (data['layer'],data['takenum']),
-		                    project_id = shot.project_id,
-		                    projectname = shot.projectname,
-		                    shotname = shot.code,
-		                    shot_id = shot.id,
-		                    take_code = take.code,
-		                    take_id = take.id,
-		                    entity_code = take.code,
-		                    entity_type = 'Take',
-		                    entity_id = take.id,
-		                    group = 'take_created',
-		                    text = text,
-		                    data = data)
-		activity.created_by_str = username
-		activity.add_to_session()
-		activity.commit()
-
-	elif commit:
-		take.commit()
+	# Add 'take_created' activity
+	_take_created_activity(hostname, layer, takenum, kwargs, code, project, take, shots, commit=commit)
 
 	return take
 
 
-def update(take,
-           code         = qshot.NULL,
-           name         = qshot.NULL,
-           project      = qshot.NULL,
-           sequence     = qshot.NULL,
-           shots        = qshot.NULL,
-           shotname     = qshot.NULL,
-           versions     = qshot.NULL,
-           finished     = qshot.NULL,
+def update_take(take, commit=True, **kwargs):
+	if not isinstance(take, m.Take):
+		take = base.resolve('Take', take)
 
-           layer        = qshot.NULL,
-           takenum      = qshot.NULL,
-           # exposure_num = qshot.NULL,
-           exposures    = qshot.NULL,
-           status       = qshot.NULL,
-           created      = qshot.NULL,
-
-           image_quality= qshot.NULL,
-           length_full  = qshot.NULL,
-           length_real  = qshot.NULL,
-           length_xsheet= qshot.NULL,
-
-           head         = qshot.NULL,
-           cut_in       = qshot.NULL,
-           cut_out      = qshot.NULL,
-           tail         = qshot.NULL,
-
-           animator     = qshot.NULL,
-           lighting_camera = qshot.NULL,
-           camera_assistant = qshot.NULL,
-           camera       = qshot.NULL,
-           lens         = qshot.NULL,
-           iso          = qshot.NULL,
-           aperture     = qshot.NULL,
-           shutter      = qshot.NULL,
-           camera_motion= qshot.NULL,
-           aspect       = qshot.NULL,
-           rotate       = qshot.NULL,
-           comment      = qshot.NULL,
-           # path_root    = qshot.NULL,
-           audio        = qshot.NULL,
-           audio_offset = qshot.NULL,
-           local_shoot  = qshot.NULL,
-           moved        = qshot.NULL,
-           _thumbnail   = qshot.NULL,
-           # xml          = qshot.NULL,
-           commit = True):
-	take = base.resolve('Take', take)
-	if status != qshot.NULL:
-		status
-	#print '\n\nUPDATE TAKE', take
-	#print "old ap, new ap: '%s' / '%s'" % (take.aperture, aperture)
-	#if shots!=-1 and not isinstance(shots, )
-	args = locals().copy()
-	del(args['take'], args['commit'])
 	changed = []
-	for k, v in args.items():
+	for k, v in kwargs.items():
+		if not hasattr(take, k):
+			qshot.RAISE_HELL('Unknown column on Take: %s' % k)
 		current_value = getattr(take, k)
 		if v != qshot.NULL and v != current_value:
-			if v in ('',None) and current_value in ('', None):
+			if v in ('', None) and current_value in ('', None):
 				continue
-			try:
-				if v != getattr(take, k):
-					print 'Update %s' % take, " > %s = '%s' (was '%s')" % (k, v, getattr(take, k))
-			except:
-				pass
+			##try:
+			##	if v != getattr(take, k):
+			##		print 'Update %s' % take, " > %s = '%s' (was '%s')" % (k, v, getattr(take, k))
+			##except:
+			##	pass
 			changed.append([take, k, v])
 			setattr(take, k, v)
 
+	if take.shots:
+		take.shotname = take.shots[0].code
+	else:
+		take.shotname = ''
+
 	if commit:
 		take.commit()
+
 	return take
+
+def _take_created_activity(hostname, layer, takenum, kwargs, code, project, take, shots, commit=True):
+	username = qshot.LoggedInUser.name
+	if not username:
+		activity.created_by_str = hostname
+		username = hostname
+		text = 'Created on %s' % hostname
+	else:
+		text = 'Created by %s on %s' % (username, hostname)
+
+	data = {'layer': layer, 'takenum': takenum, 'lens': kwargs.get('lens'), 'machine': hostname}
+	data['qshot_environment'] = qshot.get_environment(sys_path=False)
+
+	activity = m.Activity('Created Take: %s/%s/%i' % (project.code, code, shots[0].id),
+						name = 'Created Take: %s, take %s' % (data['layer'],data['takenum']),
+						project_id = project.id,
+						projectname = project.code,
+						shotname = shots[0].code,
+						shot_id = shots[0].id,
+						take_code = take.code,
+						take_id = take.id,
+						entity_code = take.code,
+						entity_type = 'Take',
+						entity_id = take.id,
+						group = 'take_created',
+						text = text,
+						data = data)
+	activity.created_by_str = username
+	activity.add_to_session()
+	if commit:
+		activity.commit()
+	return activity
 
 
 def get_master_version(take):

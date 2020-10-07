@@ -1,3 +1,7 @@
+# This is the audio export tool that was used on the Grini movies
+# We don't currently support this - as Kardemomme does not require audio
+# Removed from main code after commit d35a7c356588ee8057521d133a845ad0afb04a48 (Sep 30, 2020)
+
 """
 2015-03-06
 

@@ -449,7 +449,7 @@ def time_ago(when, suffix='ago', on_one=True, now=None, show_hours_today=''):
 
 
 	if isinstance(when, basestring):
-		when = datetime.strptime(when, "%Y-%m-%d %H:%M:%S")
+		when = datetime.strptime(when.split('.')[-0], "%Y-%m-%d %H:%M:%S")
 		diff = now - when
 	elif type(when) is int:
 		diff = now - datetime.fromtimestamp(when)

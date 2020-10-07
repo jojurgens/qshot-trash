@@ -26,7 +26,7 @@ del(_startup, DatabaseConfig)
 import time as _time
 _tm = _time.time()
 
-_SLATES = False
+_SLATES = True
 _QGRID_ENTITY = True
 _NOCOMMIT = False
 _BREAKPOINT = True
@@ -38,6 +38,7 @@ _RELX = '_' # backwards compatibility stupidity
 # Sylvia or Arntzen want it back
 _SYLVIAS_HACK = False
 _REAL_BID = False
+KARDEMOMMEBY = 'kardemommeby' # last couple of hacks
 
 
 from .lib import helpers as helpers
@@ -217,7 +218,7 @@ class Command(object):
 		from qshot.lib.error_reporting import stacktrace
 		stack = stacktrace(exception)
 
-		import qshot.programs.dragon.create_take_gui as crui
+		import qshot.sm.qtake.window_old as crui
 		crui.AngryBobby(self.parent, 'Fail fail fail',
 				        message, more_text='\n'.join(stack))
 		self.raise_exception(exception)

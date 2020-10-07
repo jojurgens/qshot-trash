@@ -1191,18 +1191,19 @@ class PageConfig(sdict):
 	_pageTypeSpecific = {
 	    'has_sidebar':     'Task Shot Asset Cut Movie Note Playlist Project Take Version'.split(' '),
 
-	    'has_subtabs':     ('Task Shot Asset Assetfile Computer Movie Note Playlist '
-	                        'Project PublishFile Sequence Task Version').split(' '),
+	    'has_subtabs':     ('Task Shot Asset Assetfile Computer Movie Note Playlist Slate'
+	                        ' Project PublishFile Sequence Task Version').split(' '),
 
 
-	    c.HAS_NOTES:       ['Asset', 'Sequence', 'Shot', 'Take', 'Version', 'Task', 'Note', 'Assetfile'], # 'Scene', 'Playlist', 'Cut', 'Movie',
+	    c.HAS_NOTES:       ['Asset', 'Sequence', 'Shot', 'Take', 'Version',
+							'Task', 'Note', 'Assetfile', 'Slate'], # 'Scene', 'Playlist', 'Cut', 'Movie',
 	    'auto_load':       ('Asset Computer Config Note Project PublishEvent Candidate'
 	                        ' PublishFile Qube Render Sequence Smcuts Task User').split(' '),
 	    'has_movie':       ['Movie', 'Cut', 'Task'],
 	    'has_text_search': ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version', 'Ticket'],
 	    'has_add_entity':  ['Shot', 'User','Asset','Sequence','Take', 'Task'],
 	    'has_edit_entity': ['Take'],
-	    'has_open_dir':    ['Asset','Sequence','Take','Shot','Version'],
+	    'has_open_dir':    ['Asset','Sequence','Take','Shot','Version', 'Slate'],
 	    'has_tabs':        ['Shot'],
 	    'has_retire':      ['Asset', 'Shot', 'Version', 'Task','Take'],
 	    'has_editMenu':    ['Shot'],

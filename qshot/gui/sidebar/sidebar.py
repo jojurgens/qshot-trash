@@ -123,12 +123,13 @@ class SideBarGui(_SideBarGui_base):
 			box = boxClass(self,
 			               what = boxCode,
 			               boxObjectName = self.objectName()+'/bx/'+boxCode,
-			               values = kwargs.get('values'),
+			               values = kwargs.pop('values', None),
 			               height = boxHeight,
-			               show_count = kwargs.get('show_count'),
-			               setHeightFromItemCount = kwargs.get('setHeightFromItemCount'),
-			               maximumHeight = kwargs.get('maximumHeight'),
-			               appPrefsPassToBox = boxPrefs)
+			               show_count = kwargs.pop('show_count', None),
+			               setHeightFromItemCount = kwargs.pop('setHeightFromItemCount', None),
+			               maximumHeight = kwargs.pop('maximumHeight', None),
+			               appPrefsPassToBox = boxPrefs,
+						   **kwargs)
 
 		else:
 			self._log.info("Build '%s' box (Box2 - %s)" % (boxCode, boxClass))

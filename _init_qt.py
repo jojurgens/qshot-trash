@@ -19,7 +19,7 @@ except ImportError as err:
 	qshot_deploy = None
 
 _PRINT_TIMING = True
-_SPLASHSCREEN_PATH = 'qshot_3.0.jpg'
+_SPLASHSCREEN_PATH = 'qshot_2.3.1.jpg'
 
 def set_qt_globals(qt_version= os.getenv('QSHOT_QT_VERSION', 'PyQt4')):
 	"""
@@ -134,6 +134,8 @@ class _SplashScreenDummy:
 	def showMessage(self, *x, **xx): pass
 	def show(self, *x, **xx): pass
 	def hide(self, *x, **xx): pass
+	def deleteLater(self): pass
+		
 
 SPLASHSCREEN = _SplashScreenDummy()
 

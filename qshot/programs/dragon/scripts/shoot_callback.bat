@@ -1,4 +1,4 @@
-C:\python27\python.exe c:\qvisten_pipeline\qshot_deploy-dev\qshot-master\qshot\programs\dragon\scripts\shoot_callback.py -seq %1 -shot %2 -take %3 -action %4 -frame %5 -exposure %6 -exposure_name %7 -image_path "%8"
+C:\python27\python.exe c:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\qshot\programs\dragon\scripts\shoot_callback.py -seq %1 -shot %2 -take %3 -action %4 -frame %5 -exposure %6 -exposure_name %7 -image_path "%8"
 
 
 :: echo Production    : %1  >>  c:\qvisten_pipeline\qshot_deploy-dev\qshot-master\qshot\programs\dragon\scripts\shoot_callback_KAKA.txt

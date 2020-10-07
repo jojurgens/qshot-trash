@@ -1,3 +1,7 @@
+# Originally editorial/export_audio2.py
+# Appears to be a refactor of sm/export_audio.py
+# Looks like this waas never finished, and in any case, we don't need audio in DeraonFrame on Kardemomme
+
 """
 2015-03-06
 

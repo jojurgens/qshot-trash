@@ -33,6 +33,13 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 		entities.fetch_master_versions(STEP)
 
 	# --------------------------------------------------------------------------
+	if entities[0]['entity_type']=='Slate':
+		from qshot import api
+		entities = api._fnd('Shot', project_id=entities[0]['project_id'],
+							code = entities[0]['shotnames'].split(','),
+							map_entity=False)
+		entities.fetch_master_versions(STEP)
+
 	if any([e['entity_type']=='Take' for e in entities]):
 		print('Quick and dirty play take hack') # 2014-06-13
 		from qshot.sql.model import Take

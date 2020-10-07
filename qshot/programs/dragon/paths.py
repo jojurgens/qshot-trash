@@ -127,7 +127,7 @@ def __get_db_audio2(paths, shot, x):
 # todo: FIX: Wrong if not shotname passed. Either raise or set everything below shotdir to none
 
 
-class TakePathCache(object):
+class _TakePathCache(object):
 	_cached_shots = {}
 	def __init__(self):
 		self.__dict__ = self._cached_shots
@@ -146,7 +146,7 @@ class TakePathCache(object):
 		self._cached_shots.setdefault(projectname, {})
 		self._cached_shots[projectname][shotname] = data
 
-CACHE = TakePathCache()
+CACHE = _TakePathCache()
 
 def get_paths(projectname = '',
               seqname = '',
@@ -165,7 +165,7 @@ def get_paths(projectname = '',
               dont_use_db = False,
               **swallow):
 	if use_path_cache:
-		cached = get_cached_paths(**locals())
+		cached = _get_cached_paths(**locals())
 		if cached:
 			return cached
 
@@ -303,7 +303,9 @@ def get_paths(projectname = '',
 	args['xml']            = args['take_dir'] + '/take.xml'
 
 	# hack haha
-	if projectname=='hakkebakke':
+	if projectname==qshot.KARDEMOMMEBY:
+		get_audio = False
+	elif projectname=='hakkebakke':
 		args['nuke_denoise_template']    = "G:/hakkebakke/footage/templates/hakkebakke_denoise_template_J_OPS_v002.nk"
 		args['nuke_denoise_template_5k'] = "G:/hakkebakke/footage/templates/hakkebakke_denoise_template_J_OPS_5k_v001.nk"
 		args['nuke_cleanup_template']    = "G:/hakkebakke/footage/templates/hakkebakke_cleanup_template_v001.nk"
@@ -385,7 +387,7 @@ def get_paths(projectname = '',
 #G:\solan2\footage\q349.8\dragon_audio_test_01\xsheet_q349.8_Take_s001-0\xsheet_q349.8_s001-0_X1
 
 
-def get_cached_paths(**kwargs):
+def _get_cached_paths(**kwargs):
 	cached = CACHE.get(kwargs['projectname'], kwargs['shotname'])
 	if cached and not (kwargs['get_audio'] is True and 'audio_seq' not in cached):
 		cached['_cache_accessed'] = cached['_cache_accessed'] + 1
@@ -417,22 +419,10 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	if takedir.endswith('feed'):
 		takedir = takedir.parent
 
-##	if 'qshot_unittests' in takedir.lower():
-##		basedir = takedir.splitroot()[1]
-##	elif takedir.lower().startswith('c:/qvisten'): # symlink hack
-##		basedir = Path(takedir[2:])
 	if takedir.isunc():
 		# unc path
 		basedir = Path(('/qvisten/' + takedir.splitroot()[1]).replace('//','/'))
 		x['hostname'] = takedir.bslash[2:].split('\\')[0]
-
-# local shooting - too much magic
-##		x['local_shoot'] = 'shooting' in takedir.lower()
-##		shoot_hostname = None
-##	elif takedir[:2] in ('\\\\','//'):
-##
-##		x['local_shoot'] = True
-##		shoot_hostname = [x for x in str(basedir).replace('\\','/').split('/') if x and x!='/'][0]
 	else:
 		basedir = Path(takedir)
 
@@ -453,10 +443,14 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	    code         = basedir.name.replace('_Take_', '_'),
 	    xml          = Path(takedir, 'take.xml')
 	))
+
 	# Stupid Solan/Knerten incompatibility hack
 	if x['local_shoot']:
 		# Let's just assume this is Solan, and improve for next sm movie
-		x['projectname'] = 'solan3'
+		tokens = [t for t in takedir.split('/') if t]
+		if ':' not in tokens[0] and tokens[1]!='qvisten':
+			raise Exception('Tis does not look like a local shoot folder')
+		x['projectname'] = tokens[2]
 
 	x['name'] = x['code'][14:].lower()
 
@@ -479,9 +473,6 @@ def local_machine_hack(paths):
 	QShot uses UNC paths by default for local take folder paths. If the dgn
 	folder in question exists in local shoot folder, use that instead.
 	"""
-##	for k,v in paths.items():
-##		if 'qvisten' in str(v):
-##			print k.ljust(20), v
 	import socket
 	hostname = socket.gethostname().lower()
 	unc = r'\\%s\qvisten' % hostname
