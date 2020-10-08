@@ -1,9 +1,10 @@
 from qshot.qt import QtGui, QtCore
 import qshot.qt.qthelpers as qth
+import qshot.qt.widgets as widgets
 import qshot.icons2 as qicons2
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
 import qshot.entities.shot.page.shot_toolbar as shot_toolbar
-from qshot.qt.widgets.misc import FlatHoverButt
+from qshot.qt.widgets.misc import createCommandButton
 
 class QuickAddWidget(ClearableLineEdit):
 	pass
@@ -18,14 +19,23 @@ class ToolBar(shot_toolbar.ToolBar):
 		import qshot.gui.widgets as widgets
 		import qshot.icons2 as qicons
 
-		butt = widgets.FlatHoverButt(self, 'QTake',
-		                             icon=qicons.film.camera_negative.getQIcon(), # camera_red_circle_16
-		                             #icon=qicons.film.camera_negative.getQIcon(),
-		                             tip = ("Open Qtake. If a take is selected below, "
-		                                    "Qtake will open in edit mode \n"
-		                                    "with that take loaded. If not, it will open in create mode"))
-		butt.clicked.connect(lambda *x: self.signal_command.emit('show_qtake__called_from_takepage', {}))
-		self.mainLayout.addWidget(butt)
+		##butt = widgets.FlatHoverButt(self, 'QTake',
+		##                             icon=qicons.film.camera_negative.getQIcon(), # camera_red_circle_16
+		##                             #icon=qicons.film.camera_negative.getQIcon(),
+		##                             tip = ("Open Qtake. If a take is selected below, "
+		##                                    "Qtake will open in edit mode \n"
+		##                                    "with that take loaded. If not, it will open in create mode"))
+		##butt.clicked.connect(lambda *x: self.signal_command.emit('show_qtake__called_from_takepage', {}))
+		##self.mainLayout.addWidget(butt)
+
+		createCommandButton(self.mainLayout, 'QSlate',
+							lambda x: self.signal_command.emit('show_qtake2__selected_shot',
+																{'caller': 'take toolbar'}),
+							qicons.film.camera_negative.QIcon,
+							flat=False,
+							objectName=self.objectName()+'/showQTakeButton')
+		super(ToolBar, self)._addToolBarItemsFirst()
+
 
 ##		butt = widgets.FlatHoverButt(self,
 ##		                             icon=qicons.actions.hammer_wrench_20x16.getQIcon())

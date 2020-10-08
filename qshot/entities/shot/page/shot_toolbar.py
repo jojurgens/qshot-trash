@@ -17,7 +17,7 @@ _LOGNAME = getLogName(__file__)
 
 class ToolBar(tb3.ToolBar,
               playback.PlaybackButtons):
-	page_type = 'Shot'
+	#page_type = 'Shot'
 	toolbar_step_selected = QtCore.Signal(str)
 
 	play          = QtCore.Signal()
@@ -27,39 +27,20 @@ class ToolBar(tb3.ToolBar,
 	__debug = getLogger(_LOGNAME+'.ToolBar').debug
 
 	def _addToolBarItemsFirst(self):
-		self._addTitleLabel()
 		stop_motion = (self.config_page['project']
 		               and self.config_page['project'].get('technique') == 'Stop Motion')
-		if not stop_motion \
-		   or self.config_page['page_type'] != 'Shot':
-			# this is used by seq page etc as well, fix later
-			# actually, the below code is sm only
-			super(ToolBar, self)._addToolBarItemsFirst()
-			return
-
-		if self.config_page['objectName2018'] == 'MovieDrop':
-			return
-
-		self.toolbutton = butt = widgets.FlatHoverButt(self,
-		                        text = 'Shot Commands',
-		                        icon=qicons.shotgun.Shot.getQIcon())
-		self.toolbutton.setStyleSheet('font-weight:bold;text-align:left;')
-		self.mainLayout.addWidget(self.toolbutton)
-
-		self.toolbutton.setMenu(EntityCommandsMenu(self, stop_motion))
 
 		if stop_motion and self.config_page['page_type'] == 'Shot':
-			self._add_open_dir_button()
+			self.toolbutton = butt = widgets.FlatHoverButt(self,
+									text = 'Shot Commands',
+									icon=qicons.shotgun.Shot.getQIcon())
+			self.toolbutton.setStyleSheet('font-weight:bold;text-align:left;')
+			self.mainLayout.addWidget(self.toolbutton)
 
-	#def addExportMenu(self):                 #
-	#	import qshot.gui.menus as menus       #
-	#	self.exportMenu	= \                   #
-	#	    menus.ExportMenuController(self,  # tb.appx, self.config_page['page_type'], 'toolbar')
-	#	self.exportMenu.menu.signal_command.c # onnect(
-	#	    lambda *x: self.signal_command.em # it(*x))
-	#	self.addSeparator()                   #
-	#	for ac in self.exportMenu.actions:    #
-	#		self.addAction(ac)                #
+			self.toolbutton.setMenu(EntityCommandsMenu(self, stop_motion))
+			self._add_open_dir_button()
+		else:
+			super(ToolBar, self)._addToolBarItemsFirst()
 
 	def _addToolBarItems(self):
 		self.__debug('')
@@ -83,9 +64,6 @@ class ToolBar(tb3.ToolBar,
 
 		if projectname == 'sabeltann': # dbconfig
 			self._addSetSailsButton()
-
-		if projectname == 'kardemommeby': # dbconfig
-			self._addAngelsVlcButton()
 
 	def set_rv_option(self, key, value):
 		self.app18.preferences2018.playPrefs[key] = value
@@ -129,13 +107,6 @@ class ToolBar(tb3.ToolBar,
 		                                objectName=self.objectName()+'/TaskStatusButton')
 		self.setSailsButton = b
 
-	def _addAngelsVlcButton(self): # kardemomme temphack
-		b = widgets.createCommandButton(self.mainLayout, "Angel's VLC Button",
-		                                self._angelsPlayInVlcCommand,
-		                                qicons.apps.vlc.QIcon, flat=False,
-		                                objectName=self.objectName()+'/angelsVlcButton')
-		self.angelButton = b
-
 	def _angelsPlayInVlcCommand(self):
 		seq = self.page.ENTITY_LIST2[0]['seqname']
 		tpl = (r'N:\kardemommeby\feature\editorial\qshot_import\animatic00'
@@ -156,11 +127,11 @@ class EntityCommandsMenu(QtGui.QMenu):
 		window = self.parent().parent().topLevelWidget()
 
 		if stop_motion:
-			qth.makeAction(self, 'Qtake...',
+			qth.makeAction(self, 'Ye Olde Qtake...',
 				       lambda *x: parent.signal_command.emit('show_qtake__selected_shot',
 				                                             {'caller': 'shot toolbar'}),
 				       qicons.film.camera_negative)
-			qth.makeAction(self, 'Qtake 2 beta...',
+			qth.makeAction(self, 'QSlate beta...',
 				       lambda *x: parent.signal_command.emit('show_qtake2__selected_shot',
 				                                             {'caller': 'shot toolbar'}),
 				       qicons.film.camera_negative)
@@ -173,19 +144,19 @@ class EntityCommandsMenu(QtGui.QMenu):
 			self.addSeparator()
 			mainWindow = parent.config_global.mainwindow_instance
 
-			qth.makeAction(self, 'Show Schedule/Status',
-	                       lambda: acdialogs.showScheduleWindow(
-	                                          window, entity_type='Weekly',
-	                                          projectname='hakkebakke'),
-	                       qicons.view.calendar.getQIcon())
+##			qth.makeAction(self, 'Show Schedule/Status',
+##	                       lambda: acdialogs.showScheduleWindow(
+##	                                          window, entity_type='Weekly',
+##	                                          projectname='hakkebakke'),
+##	                       qicons.view.calendar.getQIcon())
 
 			qth.makeAction(self, "Carlos' Window",
 	                       lambda: acdialogs.showCarlosWindow(window),
 	                       qicons.icons.very_happy.getQIcon())
 
-			qth.makeAction(self, "Extract Xsheet Dialogue",
-		                   lambda: acrun.extractXsheetDialogue(),
-		                   qicons.filetypes.xml.getQIcon())
+##			qth.makeAction(self, "Extract Xsheet Dialogue",
+##		                   lambda: acrun.extractXsheetDialogue(),
+##		                   qicons.filetypes.xml.getQIcon())
 
 		self.addExportMenu()
 

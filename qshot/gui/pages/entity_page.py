@@ -942,16 +942,18 @@ class EntityPage(object):
 		elif what in ('show_qtake__selected_shot', 'show_qtake2__selected_shot'):
 			slected = self._pageSelectedEntities()
 			if slected:
-				shot = slected[0]
-				what_was_passed = 'selected shot'
+				entity = slected[0]
+				what_was_passed = 'selected entity'
 			elif self.ENTITY_LIST2:
-				shot = self.ENTITY_LIST2[0]
+				entity = self.ENTITY_LIST2[0]
 				what_was_passed = 'first in list'
 			else:
 				shot = None
 				what_was_passed = 'nada'
-			args.update({'shot_record': shot, 'hello': 'sd203',
-						 'what_was_passed':what_was_passed})
+			args.update({
+				'entity': entity,
+				'hello': '309e3k',
+				'what_was_passed':what_was_passed})
 			command = c.CMD_SHOW_QTAKE1 if what=='show_qtake__selected_shot' else c.CMD_SHOW_QTAKE2
 			self.widget.signal_command.emit(command, args)
 

@@ -36,19 +36,28 @@ def show_qtake2(parent, entity, caller=''):
 		slate = m.Slate.find_one(m.Slate.id==entity['id'], joinedload=['shots'])
 		shot = slate.shots[0]
 	elif entity['entity_type']=='Shot':
-		shot = m.Shot.find_one(m.Shot.id==entity['id'], joinedload=['slates'])
-		slate = shots.slates[0]
+		shots = m.Shot.find(m.Shot.id==entity['id'], joinedload=['slates'])
+		slate = shots[0].slates[0]
 	else:
-		sdlkslkdlskdlkslkd
-
+		take = m.Take.find_one(m.Take.id==entity['id'], joinedload=['slates'])
+		slate = take.slates[0]
 	tm = time.time()
 	import qshot.sm.qtake.window as qtake
-	takes = [t.extract() for t in slate.takes]
-	shots = [s.extract() for s in slate.shots]
 
+	# ShitCode alert
+	takes = [t.DATA.copy() for t in slate.takes]
+	shots = [s.DATA.copy() for s in slate.shots] # avoid infinite loop
+	for t in takes:
+		for k, v in t.items():
+			if isinstance(v, (m._b.EntityBase, list)) or k in ('_sa_instance_state', 'DATA'):
+				t.pop(k)
+	for s in shots:
+		for k, v in s.items():
+			if isinstance(v, (m._b.EntityBase, list)) or k in ('_sa_instance_state', 'DATA'):
+				s.pop(k)
 	args = {
 		'parent': parent,
-		'slate': slate.extract(),
+		'slate': slate.DATA,
 		'takes': takes,
 		'shots': shots,
 ##		'projectname': slate.projectname,

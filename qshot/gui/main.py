@@ -672,7 +672,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 		elif what == c.CMD_SHOW_QTAKE2:
 			import qshot.entities.take.page.take_actions as take_actions
-			gui = take_actions.show_qtake2_ONE_AND_ONLY(self, **args)
+			gui = take_actions.show_qtake2(self, entity=args['entity'])
 			self._dialogs[c.DLG_QTAKE].append(weakref.proxy(gui))
 
 		elif what in ('jump_to', 'jump_to2', 'setSelectedSequences'):

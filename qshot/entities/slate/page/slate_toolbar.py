@@ -1,17 +1,19 @@
-from qshot.entities.shot.page.shot_toolbar import *
+import qshot.entities.shot.page.shot_toolbar as shot_toolbar
+import qshot.icons2 as qicons
 import qshot.constants as c
-_LOGNAME = getLogName(__file__)
+from qshot.loggers2 import getLogger
+import qshot.qt.widgets as widgets
 
-class ToolBar(ToolBar):
-	page_type = 'Scene'
+class ToolBar(shot_toolbar.ToolBar):
+	#page_type = 'Slate'
 
-	__debug = getLogger(_LOGNAME+'.ToolBar').debug
+	__debug = getLogger(__file__+'.ToolBar').debug
 
-
-	def _addAngelsVlcButton(self): # kardemomme temphack
-		b = widgets.createCommandButton(self.mainLayout, "QTake 2 beta",
-		                                lambda x: self.signal_command.emit('show_qtake2__selected_shot',
+	def _addToolBarItemsFirst(self):
+		widgets.createCommandButton(self.mainLayout, "QSlate",
+									lambda x: self.signal_command.emit('show_qtake2__selected_shot',
 																		   {'caller': 'slate toolbar'}),
-		                                qicons.film.camera_negative.QIcon,
-										flat=False,
-		                                objectName=self.objectName()+'/showQTakeButton')
+									qicons.film.camera_negative.QIcon,
+									flat=False,
+									objectName=self.objectName()+'/showQTakeButton')
+		super(ToolBar, self)._addToolBarItemsFirst()
