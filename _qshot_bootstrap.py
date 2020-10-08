@@ -13,7 +13,7 @@ __started__ = None
 _STARTED = datetime.datetime.now()
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
 DEV = False # USERNAME=='jo.jurgens' and 'dev' in __file__
-DEBUGMODE = USERNAME=='jo.jurgens' and 'dev' in __file__
+DEBUGMODE = False # USERNAME=='jo.jurgens' and 'dev' in __file__
 
 # Used when saving qt settings. Only update this when the settings need to be cleared.
 # Not entirely sure if this is used, or if we just use __version__

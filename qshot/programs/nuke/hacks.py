@@ -1,6 +1,6 @@
 import os, sys
 import qshot
-qshot.RAISE_HELL('qshot.puke deprecated!')
+raise Exception('qshot.puke deprecated!')
 
 if 'nuke' in sys.executable.lower():
 	import nuke
