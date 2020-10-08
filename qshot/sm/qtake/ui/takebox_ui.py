@@ -27,41 +27,6 @@ class Ui_GroupBox(object):
 		self.treeWidget = TakeList(GroupBox)
 		self.treeWidget.setAlternatingRowColors(True)
 		self.treeWidget.setObjectName(_fromUtf8("treeWidget"))
-
-		item_0 = QtGui.QTreeWidgetItem(self.treeWidget)
-
-		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(_fromUtf8(":/status_shotgun/apr")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		item_0.setIcon(0, icon)
-
-		item_0 = QtGui.QTreeWidgetItem(self.treeWidget)
-
-		brush = QtGui.QBrush(QtGui.QColor(136, 136, 136))
-		brush.setStyle(QtCore.Qt.NoBrush)
-		item_0.setBackground(1, brush)
-
-		item_0 = QtGui.QTreeWidgetItem(self.treeWidget)
-
-		item_0 = QtGui.QTreeWidgetItem(self.treeWidget)
-
-		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(_fromUtf8(":/status_shotgun/rej")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		item_0.setIcon(0, icon1)
-
-		item_0 = QtGui.QTreeWidgetItem(self.treeWidget)
-
-		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(_fromUtf8(":/status_shotgun/ip")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		item_0.setIcon(0, icon2)
-
-		item_0 = QtGui.QTreeWidgetItem(self.treeWidget)
-		item_0.setIcon(0, icon)
-
-		item_0 = QtGui.QTreeWidgetItem(self.treeWidget)
-
-		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(_fromUtf8(":/status_shotgun/ign")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		item_0.setIcon(0, icon3)
 		self.treeWidget.header().setVisible(False)
 		self.verticalLayout.addWidget(self.treeWidget)
 
@@ -234,9 +199,9 @@ class Ui_GroupBox(object):
 "	color:  rgb(125,125,125);\n"
 " }"))
 
-		icon4 = QtGui.QIcon()
-		icon4.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/fileicons/folders/folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.b_open_dir.setIcon(icon4)
+		icon = QtGui.QIcon()
+		icon.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/fileicons/folders/folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.b_open_dir.setIcon(icon)
 		self.b_open_dir.setObjectName(_fromUtf8("b_open_dir"))
 		self.horizontalLayout_5.addWidget(self.b_open_dir)
 
@@ -264,9 +229,9 @@ class Ui_GroupBox(object):
 "	color:  rgb(125,125,125);\n"
 " }"))
 
-		icon5 = QtGui.QIcon()
-		icon5.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/logos/dragonframe.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.b_launch.setIcon(icon5)
+		icon1 = QtGui.QIcon()
+		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/logos/dragonframe.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.b_launch.setIcon(icon1)
 		self.b_launch.setObjectName(_fromUtf8("b_launch"))
 		self.horizontalLayout_5.addWidget(self.b_launch)
 		self.verticalLayout.addLayout(self.horizontalLayout_5)
@@ -277,32 +242,6 @@ class Ui_GroupBox(object):
 	def retranslateUi(self, GroupBox):
 		GroupBox.setWindowTitle(_translate("GroupBox", "GroupBox", None))
 		GroupBox.setTitle(_translate("GroupBox", "Takes", None))
-		self.treeWidget.headerItem().setText(1, _translate("GroupBox", "Name", None))
-		self.treeWidget.headerItem().setText(2, _translate("GroupBox", "Version", None))
-		self.treeWidget.headerItem().setText(3, _translate("GroupBox", "Exposures", None))
-
-		__sortingEnabled = self.treeWidget.isSortingEnabled()
-		self.treeWidget.setSortingEnabled(False)
-		self.treeWidget.topLevelItem(0).setText(1, _translate("GroupBox", "Beauty", None))
-		self.treeWidget.topLevelItem(0).setText(2, _translate("GroupBox", "1", None))
-		self.treeWidget.topLevelItem(0).setText(3, _translate("GroupBox", "3", None))
-		self.treeWidget.topLevelItem(1).setText(1, _translate("GroupBox", "Fg", None))
-		self.treeWidget.topLevelItem(1).setText(2, _translate("GroupBox", "1", None))
-		self.treeWidget.topLevelItem(1).setText(3, _translate("GroupBox", "1", None))
-		self.treeWidget.topLevelItem(2).setText(1, _translate("GroupBox", "Bg", None))
-		self.treeWidget.topLevelItem(2).setText(2, _translate("GroupBox", "1", None))
-		self.treeWidget.topLevelItem(2).setText(3, _translate("GroupBox", "1", None))
-		self.treeWidget.topLevelItem(3).setText(1, _translate("GroupBox", "BlueScreen", None))
-		self.treeWidget.topLevelItem(3).setText(2, _translate("GroupBox", "1", None))
-		self.treeWidget.topLevelItem(3).setText(3, _translate("GroupBox", "1", None))
-		self.treeWidget.topLevelItem(4).setText(1, _translate("GroupBox", "Bluescreen", None))
-		self.treeWidget.topLevelItem(4).setText(2, _translate("GroupBox", "2", None))
-		self.treeWidget.topLevelItem(4).setText(3, _translate("GroupBox", "1", None))
-		self.treeWidget.topLevelItem(5).setText(1, _translate("GroupBox", "HDRI", None))
-		self.treeWidget.topLevelItem(5).setText(2, _translate("GroupBox", "1", None))
-		self.treeWidget.topLevelItem(5).setText(3, _translate("GroupBox", "1", None))
-		self.treeWidget.topLevelItem(6).setText(1, _translate("GroupBox", "Shadows", None))
-		self.treeWidget.setSortingEnabled(__sortingEnabled)
 		self.b_add.setToolTip(_translate("GroupBox", "Launch take in DragonFrame", None))
 		self.b_add.setStatusTip(_translate("GroupBox", "Launch take in DragonFrame", None))
 		self.b_add.setText(_translate("GroupBox", "Add", None))
@@ -325,7 +264,7 @@ class Ui_GroupBox(object):
 		self.b_launch.setStatusTip(_translate("GroupBox", "Launch take in DragonFrame", None))
 		self.b_launch.setText(_translate("GroupBox", "Launch", None))
 
-from qshot.sm.qtake.widgets import TakeList
+from qshot.sm.qtake.takebox import TakeList
 import qshot.ui.icons.qrc
 
 if __name__ == "__main__":

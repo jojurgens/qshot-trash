@@ -74,6 +74,9 @@ class TakeWidget(QtGui.QGroupBox):
 
 	def setButtonState(self, *x):
 		slected = self.treeWidget.selectedData()
+		if slected==[None]:
+			self.treeWidget.selectedData()
+			slected = []
 		enable = len(slected) > 0
 		# First enable or disable based on whether anything is selected
 		for b in ('create', 'rej', 'omt'):
@@ -108,8 +111,9 @@ class TakeList(ListWidget):
 	def __init__(self, parent):
 		xtree.XTreeWidget.__init__(self, parent)
 		self._icons = dict((x.code, x.icon.QIcon) for x in cnf_status.get_statuses('Task',''))
-
-		headerItem = QtGui.QTreeWidgetItem(['Status', 'Layer', 'Frames'])
+		self._icons.update(
+			dict((x.code, x.icon.QIcon) for x in cnf_status.get_statuses('Take','')))
+		headerItem = QtGui.QTreeWidgetItem(['', 'Layer', 'Frames'])
 		self.setHeaderItem(headerItem)
 		self.header().setResizeMode(2, QtGui.QHeaderView.Stretch)
 		self.setColumnWidth(0, 45)
@@ -127,7 +131,10 @@ class TakeList(ListWidget):
 		for t in takes:
 			data = [t['status'], t['code'], str(t.get('frames', 0))]
 			item = QtGui.QTreeWidgetItem(self, data)
-			item.setIcon(0, self._icons[t['status']])
+			icon = self._icons.get(t['status'])
+			if icon:
+				print t.get('status'),  icon
+				item.setIcon(0, icon)
 			item.setTextAlignment(2, Qt.AlignRight)
 			item.setData(0, Qt.EditRole, t)
 			if not t['id']:
@@ -171,6 +178,56 @@ class AddTakeDialog(QtGui.QDialog):
 		self.close()
 
 
+class wsldkskjdkjskdjksjdjskdjks:
+
+
+	def dragon_launch(self, what, kill_dragon=None):
+		if not what:
+			if not self.current_take:
+				what = 'Shot'
+
+		if what=='Shot':
+			path = self.DADDY.get_paths()['scene_dir']
+		else:
+			path = self.DADDY.get_paths()['take_dir']
+
+		if not path.exists():
+			QtGui.QMessageBox.warning(self.gui.centralwidget, 'Error',
+									  'Cannot find %s.\nMaybe the take hasnt been created yet?'%path,
+									  QtGui.QMessageBox.Ok)
+		else:
+			if kill_dragon is None:
+				kill_dragon = self.gui.cb_force_launch.isChecked()
+
+			dragon_running = 'Dragonframe.exe' in subprocess.check_output('TASKLIST')
+			if dragon_running:
+				if kill_dragon:
+					shot_actions.kill_dragonframe()
+				else:
+					QtGui.QMessageBox.warning(self.gui.centralwidget, 'DragonFrame already running',
+											  ("Cannot launch a take in DragonFrame as long as it is already running."
+											   " You can choose to kill it before launching the next take by enabling 'Force Launch'."),
+											  QtGui.QMessageBox.Ok)
+					return
+
+			version = self.form.gui.combo_dragonframe_version.currentText()
+			if version=='DragonFrame 4':
+				subprocess.Popen(r'"C:\Program Files\DZED\Dragonframe 4\Dragonframe.exe" "%s"' % path)
+			else:
+				subprocess.Popen(r'"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' % path)
+
+	def set_force_launch(self, state):
+		if state:
+			reply = QtGui.QMessageBox.question(self.gui.centralwidget,
+											   'DragonSlayer',
+											   ('Are you sure you want to enable killing DragonFrame in order to launch takes more quickly?'
+												' DragomnFrame auto saves every minute, so this is usually safe'),
+											   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+											   QtGui.QMessageBox.No)
+			if reply==QtGui.QMessageBox.No:
+				self.gui.cb_force_launch.blockSignals(True)
+				self.gui.cb_force_launch.setChecked(False)
+				return
 
 
 

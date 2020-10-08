@@ -51,22 +51,16 @@ from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 ##import qshot.entities.shot.page.shot_actions as shot_actions
 ##import qshot.qt.style.config.color as colorconf
 ##import qshot.qt.qthelpers as qth
-##import qshot.icons2 as qicons2
+import qshot.icons2 as qicons2
 ##import qshot.entities.shot.form_old.shitform as shotform
 ##import qshot.programs.dragon.commands as dcommands
-##
-import qshot.sm.qtake.ui.window_ui as window_ui
-import qshot.sm.qtake.ui.window_old_ui as window_old_ui
-import qshot.sm.qtake.ui.windowlayout_ui as windowlayout_ui
-import qshot.sm.qtake.ui.takebox_ui as takebox_ui
+import qshot.sm.qtake.takebox as takebox
 import qshot.sm.qtake.slateform as slateform
-##
+import qshot.sm.qtake.ui.windowlayout_ui as windowlayout_ui
 import qshot.programs.dragon.paths as paths
-##import qshot.programs.dragon.config as dragon_config
+import qshot.programs.dragon.config as dragon_config
 ##import qshot.entities.shot.form_old.config as details_config
 
-OLD_GUI = False
-DEPRECATE_OLD = False
 LOCAL_SHOOT = True # 1.1
 STATUS_REFACTOR = False
 SPLASHSCREEN = None
@@ -76,78 +70,34 @@ class CreateTakeError(Exception):
 
 RESOURCES = os.path.dirname(__file__) + '/resources/'
 
-import qconfig.environment as qenv
-IMGCK = qenv.getenv('imagemagick') + '/convert.exe'
-COMMAND = IMGCK + (' -background {0} -fill blue -font Arial'
-				   ' -size 1056x704  -pointsize 120 -gravity center'
-				   r' label:{1}  {2}')
-here = Path(__file__).parent
-CALLBACK = here + '/dragon_callback.py'
-LOGVIEW = qshot._PACKAGES['logview'] + '/MAIN.pyw'
-
-IGNORE_AUDIO_DEBUG_HACKALOOBA = True
-
-
-import qshot.loggers2 as loggers
 
 if __name__=='__main__':
 	LOG.debug('imported modules: in {:.2f} seconds'.format(time.time()-tm))
 
-class CreateTakeGui(QtGui.QMainWindow):
+class QTakeWindow(QtGui.QMainWindow):
 	take_created = QtCore.pyqtSignal(object)
 	take_saved = QtCore.pyqtSignal(object)
 	shoot_approved = QtCore.pyqtSignal()
 	shoot_finished = QtCore.pyqtSignal()
-	_log = loggers.getLogger(__name__+'.CreateTakeGui')
+	_log = loggers.getLogger(__name__+'.QTakeWindow')
 
-	def __init__(self,
-				 parent=None,
-				 projectname  = '',
-				 seqname      = '',
-				 shotname     = '',
-				 shot_id      = None,
-				 shot_length  = None,
-				 shot_seconds = None,
-				 ##length_with_handles = None,
-				 animator     = '',
-				 lighting_camera = '',
-				 thumbnail    = None,
-				 load_take = None,
-				 lazy = False,
-
-				 # unittest hacks
-				 _show_messageboxes = True):
+	def __init__(self, parent, slate, shots, takes,
+				 showDialogs=True, lazy=False):
 		if 'QshotWindow' not in str(parent):
 			qshot._BREAKPOINT
-		super(CreateTakeGui, self).__init__(parent)
+		super(QTakeWindow, self).__init__(parent)
 		set_windows_app_id('Qtake')
-		self._enableTestShoot = False
+
+		self._showDialogs = showDialogs
+		self.slate, self.shots, self.takes = slate, shots, takes
 
 		self.DICT = self.__dict__
 
-		### okay, just do it here. We dont wanna have to query database and all that
-		### in order to use dragon.cuts,get_cutlist()
-		##if not length_with_handles and shot_length:
-		##	length_with_handles  = shot_length + 20
-
-		self.args = locals().copy()
-		[self.args.pop(k, None) for k in ('self', 'lazy', 'load_take')]#, 'length_with_handles')]
-
-		self.takes = None
-		##self.lengths = {
-		##	'shot_no_handles': shot_length,
-		##	'length_with_handles': length_with_handles
-		##}
-		if not lazy:
-			self.build()
 		self.setWindowTitle('Qtake %s (Qshot %s' % (__version__, qshot.__version__))
 		self.setWindowIcon(qicons2.film.camera.getQIcon())
 
-		# a bit hacky, but hey
-		if load_take:
-			self.form.set_edit_mode('edit', reload_takes=True, select_take=load_take)
-		else:
-			self.form.set_edit_mode('create')
+		if not lazy:
+			self.build()
 
 	def build(self):
 		self._log.debug('')
@@ -158,18 +108,23 @@ class CreateTakeGui(QtGui.QMainWindow):
 		self.form.signal_save.connect(self.save)
 		self.form.signal_shoot_frame.connect(self.createMockFrame)
 		self.form.signal_set_status.connect(self.set_status)
-		self.form.set_values_from_shot(**self.args)
+		self.form.set_values_from_shot(self.slate)
 
 		self.gui.slateBoxLayout.addWidget(self.form)
+
+		self.takeBox = takebox.TakeWidget(self)
+		self.gui.takeBoxLayout.addWidget(self.takeBox)
+		self.gui.label_shotname.setText(self.slate['code'])
+		self.takeBox.setTakes(self.takes)
 
 	def showEvent(self, event):
 		if SPLASHSCREEN:
 			SPLASHSCREEN.hide()
 			SPLASHSCREEN.deleteLater()
-		super(CreateTakeGui, self).showEvent(event)
+		super(QTakeWindow, self).showEvent(event)
 
 	def restoreWindowSettings(self): #228b save restore settings
-		settings = super(CreateTakeGui, self).restoreWindowSettings()
+		settings = super(QTakeWindow, self).restoreWindowSettings()
 		if self.form.current_take:
 			return
 		settings.beginGroup('guiValues')
@@ -182,7 +137,7 @@ class CreateTakeGui(QtGui.QMainWindow):
 
 	def settingsWrite(self):
 		self._log.debug('')
-		settings = super(CreateTakeGui, self).settingsWrite()
+		settings = super(QTakeWindow, self).settingsWrite()
 		settings.beginGroup('guiValues')
 		#228b save restore settings
 		values = self.form.get_values()
@@ -352,7 +307,7 @@ class CreateTakeGui(QtGui.QMainWindow):
 			self.take_created.emit(new_take)
 			self.form.set_edit_mode('edit', reload_takes=True,
 									select_take=new_take)
-			if self.args['_show_messageboxes']:
+			if self._showDialogs:
 				QtGui.QMessageBox.information(self, 'Happy', 'Take created')
 
 			if self.form.gui.cb_auto_launch.isChecked():
@@ -371,10 +326,10 @@ class CreateTakeGui(QtGui.QMainWindow):
 			if event.key()==Qt.Key_W:
 				self.close()
 
-		super(CreateTakeGui, self).keyPressEvent(event)
+		super(QTakeWindow, self).keyPressEvent(event)
 
 	def _validate_xsheet(self, xsheet_path):
-		if not self.args['_show_messageboxes']:
+		if not self._showDialogs:
 			return True
 		self._log.debug('')
 		# todo: also check audio
@@ -649,7 +604,7 @@ if __name__=='__main__':
 
 	from qshot.qt.style import applyQshotStyle
 
-	window = CreateTakeGui(**ARGS)
+	window = QTakeWindow(**ARGS)
 	applyQshotStyle(window)
 	if SPLASHSCREEN:
 		SPLASHSCREEN.hide()

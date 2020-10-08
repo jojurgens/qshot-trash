@@ -139,7 +139,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 ##			self.gui.b_finish_shot.clicked.connect(lambda *x: self.signal_set_status.emit('fin'))
 		self._signalProxies = []
 		for combo in ('f_animator', 'f_lighting_camera', 'f_camera_assistant',
-					  'f_lens', 'f_camera', 'f_aperture', 'f_shutter', 'f_iso'):
+					  'f_lens', 'f_camera', 'f_aperture', 'f_shutter'):
 			widget = getattr(self.gui, combo)
 			# todo: Handle currentIndexChanged and textChanged signals together
 			widget.currentIndexChanged.connect(lambda *x: self.signal_save.emit())
@@ -303,9 +303,13 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 ##		qth.setValue(self.gui.f_camera_assistant, camera_assistant, True)
 ##		qth.setValue(self.gui.f_layer, '', True)
 
-		if slate['thumbnail']:
-			self.gui.button_shoot.setSource(slate['thumbnail']['thumbnail'],
-											slate['thumbnail']['filmstrip'])
+		thumbnail = slate.get('thumbnail')
+		if not thumbnail and '_thumbnail' in slate:
+			import qshot.thumbnail
+			thumbnail = qshot.thumbnail.extract_thumbnail(slate, sql=True)
+		if thumbnail:
+			self.gui.button_shoot.setSource(thumbnail['thumbnail'],
+											thumbnail['filmstrip'])
 		else:
 			self.gui.button_shoot.setIcon(
 				qicons2.Icon(qshot.storage(what='placeholders')+"/IndianHeadTestPattern16x9.png").getQIcon())
