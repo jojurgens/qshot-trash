@@ -301,6 +301,8 @@ def apply_audio(menu):
 def _create_take_action(menu):
 	"""Called from ShotMenu"""
 	is_shot = menu.first.sourcedata['entity_type']=='Shot' # not Cut or something - CutPage hack 38292
+	if menu.first.sourcedata['entity_type']=='Slate':
+		return
 	def open_qtake(*x):
 		menu.signal_command.emit('show_qtake',  {'shot_record': menu.first.sourcedata})
 
