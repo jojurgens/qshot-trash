@@ -2155,7 +2155,7 @@ class Ui_Form(object):
 		self.actionSetFocus_anim.setObjectName(_fromUtf8("actionSetFocus_anim"))
 
 		self.retranslateUi(Form)
-		self.tabWidget.setCurrentIndex(1)
+		self.tabWidget.setCurrentIndex(0)
 		self.selectCombo_set.setCurrentIndex(0)
 		self.selectCombo_setprop.setCurrentIndex(0)
 		self.f_time_of_day.setCurrentIndex(0)

@@ -48,7 +48,7 @@ if __name__=='__main__':
 
 	if len(sys.argv)>1 and sys.argv[1]=='others':
 		tm_total = time.time()
-		projects = api._fnd('Project', [['code', 'is_not', ['kutoppen2', 'knutsen2']],
+		projects = api._fnd('Project', [['code', 'is_not', ['kutoppen2', 'knutsen2', 'kardemommeby']],
 										['status', 'is', 'Active']])
 		for project in projects:
 			run(project)
@@ -62,7 +62,8 @@ if __name__=='__main__':
 
 	else:
 		tm_total = time.time()
-		projects = api._fnd('Project', status='Active')
+		projects = api._fnd('Project', [['code', 'is_not', ['kutoppen2', 'knutsen2', 'sabeltann']],
+										['status', 'is', 'Active']])
 		for project in projects:
 			run(project)
 			sqh.replace_sessions()

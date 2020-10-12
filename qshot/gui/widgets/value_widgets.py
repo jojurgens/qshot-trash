@@ -28,12 +28,19 @@ class ValueWidgetBase(QtCore.QObject):
 	def addValue(self):
 		ids = [x.sourcedata['id'] for x in self.parent().getSelected()]
 		dlg = AddValueDialog(self)
-		callback = lambda v: self.signal_command.emit('save_multiple',
-													  {'colname': self.columnName,
-													   'ids': [e['id'] for e in self.entities],
-													   'value': v})
-		dlg.addedValue.connect(callback)
+		dlg.addedValue.connect(self.addedValue)
 		dlg.exec_()
+
+	def addedValue(self, value):
+		self.signal_command.emit('save_multiple',
+								 {'colname': self.columnName,
+								  'ids': [e['id'] for e in self.entities],
+								  'value': value})
+		# Clear cache
+		api.GigaCache.get_columnvalues(self.entities[0]['entity_type'],
+									   self.columnName,
+									   self.entities[0]['project_id'],
+									   refresh=True)
 
 
 class CellValueMenu(QtGui.QMenu, ValueWidgetBase):
@@ -54,6 +61,7 @@ class CellValueMenu(QtGui.QMenu, ValueWidgetBase):
 			qth.makeAction(self, value, callback)
 		self.addSeparator()
 		qth.makeAction(self, 'Add New Value', self.addValue, ima.icon2('plus'))
+		qth.makeAction(self, 'Clear', lambda x: self.emitSave(''), ima.icon2('minus'))
 
 
 class AddValueDialog(QtGui.QDialog):

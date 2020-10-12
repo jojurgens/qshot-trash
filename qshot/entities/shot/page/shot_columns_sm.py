@@ -199,7 +199,7 @@ def addSmContextMenus(self):
 		if not columns_by_name[code].get('cellContextMenu')\
 	       and contextmenus.get(code):
 			columns_by_name[code]['cellContextMenu'] = contextmenus[code]
-			columns_by_name[code]['showMenuOnSingleClick'] = True
+			columns_by_name[code]['showMenuOnDoubleClick'] = True
 
 	if self.gridConfig.get('thisIsGoddamnFormGrid'):
 		for c in self.columns:

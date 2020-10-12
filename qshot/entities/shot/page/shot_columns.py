@@ -101,7 +101,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                     'showCellTooltip': True,
 															 'columnGroup': 'Stop Motion'}),
 		    ('time_of_day',      'Time of Day','str',True,  {'hidden': not dconf.grid_shot__show_time_of_day.getbool(projectname),
-		                                                     'cellDelegateClass': misc_columns.TimeOfDayDelegate,
+		                                                     #'cellDelegateClass': misc_columns.TimeOfDayDelegate,
 		                                                     'wordwrap':  True,
 		                                                     'multiEdit': True}),
 		    version_cell.VersionColumn('version_latest',

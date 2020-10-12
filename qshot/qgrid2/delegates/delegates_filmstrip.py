@@ -619,8 +619,8 @@ if 1:
 
 			fontMetrics = QtGui.QFontMetrics(painter.font())
 			lineLength = 0
-			for x in text.split('\n'):
-				length = fontMetrics.width(x)
+			for line in text.split('\n'):
+				length = fontMetrics.width(line)
 				if length > lineLength:
 					lineLength = length
 
