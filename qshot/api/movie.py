@@ -250,10 +250,11 @@ def set_movie_info(movies, clear=False, commit=100):
 		movies = [movies]
 	import qshot.lib.video as video
 	for i, movie in enumerate(movies):
-		if clear:
-			movie.status = ''
-			movie._info = ''
-			movie.info_date = None
+		# The following generates way too many EventLog entries
+		##if clear:
+		##	movie.status = ''
+		##	movie._info = ''
+		##	movie.info_date = None
 
 		info = video.MediaInfo(movie['path_base'])
 		print('MediaInfo %i of %i: %s' % (i+1, len(movies), movie.path_base))
@@ -261,8 +262,12 @@ def set_movie_info(movies, clear=False, commit=100):
 		if (info['duration'],info['width']) == ('?','?'):
 			errors.append(movie)
 			movie.status = 'rej'
+			movie._info = ''
+			movie.info_date = None
 			print('CORRUPT MOVIE: %s (%i)' % (movie.code, movie.id))
 			continue
+		elif movie.status=='rej':
+			movie.status = ''
 
 		movie._info = unicode(info._info)
 		movie.info_date = NOW
