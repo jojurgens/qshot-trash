@@ -305,7 +305,8 @@ if 1:
 		if rowDataX.get('entity_type')==qshot.constants.GALLERY and VIEW_TYPE=='boxView':
 			_paintGalleryIcons(self, index, rowDataX, painter, w, x, y, borderX1, borderY)
 
-		if (rowDataX.get('entity_type') == 'Shot'
+		if (rowDataX.get('entity_type') in ('Shot', 'Slate')
+		    and rowDataX['projectname']=='kardemommeby'
 		    and _USER in ('Jo', 'Angel', 'Morten.S')):
 			_paintShotIcons(self, option, index, rowDataX, painter, w, x, y, borderX1, borderY)
 

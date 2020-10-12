@@ -234,7 +234,7 @@ class Huds(object):
 			else:
 				d[Step] = ''
 
-		if self.projectname=='kardemommeby':
+		if self.projectname=='kardemommeby' and self.entity['entity_type']=='Shot':
 			e = self.entity
 			for label, column in (
 				('FocalLength', 'sm_focallength'),

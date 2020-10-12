@@ -48,13 +48,11 @@ class FlatHoverButt(QtGui.QPushButton):
 
 	def enterEvent(self, e):
 		super(FlatHoverButt, self).enterEvent(e)
-		#self.setFlat(False)
-		self.setStyleSheet('background-color: rgb(80,80,80); color: rgb(255,255,255);')
+		self.setFlat(False)
 
 	def leaveEvent(self, e):
 		super(FlatHoverButt, self).leaveEvent(e)
-		self.setStyleSheet('')
-		#self.setFlat(False)
+		self.setFlat(True)
 
 
 def createIconButton(owner, layout, text, iconPath, signal=None,
