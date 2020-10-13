@@ -939,6 +939,14 @@ class Slate(_b.EntityBase, DeclarativeBase,
 	moved         = sq.Column(sq.Boolean, default=False)
 	machine       = sq.Column(sq.VARCHAR(32), default='')
 
+
+class StudioSetup(_b.EntityBase, DeclarativeBase):
+	__tablename__ = 'StudioSetup'
+	unit = sq.Column(sq.Integer)
+	location = sq.Column(sq.String(128), default='')
+	version = sq.Column(sq.Integer)
+	comments = sq.Column(sq.Text)
+
 # =============================================================================
 
 
@@ -2139,10 +2147,10 @@ x_Slate_Asset    = sqh.setup_many_to_many(Slate, Asset, lazy='select')
 x_Slate_Sequence = sqh.setup_many_to_many(Slate, Sequence, lazy='select')
 x_Slate_Shot     = sqh.setup_many_to_many(Slate, Shot, lazy='select')
 x_Slate_Take     = sqh.setup_many_to_many(Slate, Take, lazy='select')
-x_Slate_Task     = sqh.setup_many_to_many(Slate, Task, lazy='select')
 x_Slate_Note     = sqh.setup_many_to_many(Slate, Note, lazy='select')
-x_Slate_Version  = sqh.setup_many_to_many(Slate, Version, lazy='select')
 sqh.setup_one_to_many(Slate, Shotgroup)
+sqh.setup_one_to_many(Slate, Version)
+sqh.setup_one_to_many(StudioSetup, Slate)
 
 # ..............................................................................
 
@@ -2197,6 +2205,17 @@ Assetfile.take = sq.orm.relationship(cap('Take'),
                                      lazy=True)
 Assetfile.take_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Take.id')))
 
+# Gallery > Slate
+setattr(Slate, qshot.constants.GALLERY_FILES,
+        sq.orm.relationship(cap('Assetfile'),
+                            back_populates = 'slate',
+                            lazy=True))
+Assetfile.slate = sq.orm.relationship(cap('Slate'),
+                                     back_populates=qshot.constants.GALLERY_FILES,
+                                     primaryjoin='Assetfile.slate_id==Slate.id',
+                                     lazy=True)
+Assetfile.slate_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Slate.id')))
+
 # Gallery > Candidate
 setattr(Candidate, qshot.constants.GALLERY_FILES,
         sq.orm.relationship(cap('Assetfile'),
@@ -2223,7 +2242,7 @@ Assetfile.task_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Task.id')))
 # -----------------------------------------------------------------------------
 
 
-TASKABLE_ENTITIES = [Sequence, Scene, Shot, Asset]
+TASKABLE_ENTITIES = [Sequence, Scene, Shot, Asset, Slate]
 for table in TASKABLE_ENTITIES:
 	#sqh.setup_one_to_many(Task, table)
 	Name = cap(table.__tablename__)
