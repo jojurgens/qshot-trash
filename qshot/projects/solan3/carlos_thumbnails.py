@@ -34,7 +34,7 @@ def _extract_shotdata(shotdata):
 		ss = {
 		    'code':    s['code'],
 		    'id':      s['id'],
-		    'moco':    s['sm_moco'].replace('\n',' '),
+		    'moco':    (s['sm_moco'] or '').replace('\n',' '),
 		    'seqname': s['seqname'],
 		    'tod':     s['time_of_day'],
 		    'frames':  s['cut_duration'],

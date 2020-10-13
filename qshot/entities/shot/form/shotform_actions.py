@@ -128,7 +128,14 @@ class ShotFormCommand(object):
 			text = 'No changes made'
 			timeout = 2000
 		else:
-			text = self.report() + ' <a href="undo">Undo</a> <a href="close"><img src=":/icons/transparent.png"><img src=":/icons/close.png"><img src=":/icons/transparent.png"></a>'
+			text = self.report()
+			if text=='Nothing to paste':
+				timeout = 1000
+			else:
+				text += (' <a href="undo">Undo</a> <a href="close">'
+						 '<img src=":/icons/transparent.png">'
+						 '<img src=":/icons/close.png">'
+						 '<img src=":/icons/transparent.png"></a>')
 		if 'dev' in __file__:
 			text += '<br>%s' % str(self)
 		self._do_show_popup(text, timeout)
@@ -397,35 +404,37 @@ class CopyPasteShotData(ShotFormCommand):
 					all_assets.extend(shot_assets)
 					paste[shot['id']] = sorted(shot_assets, key=lambda x: x['code'])
 			return paste, all_assets
-		paste, all_assets = _get_paste()
+		if self.__class__._paste_assets:
+			paste, all_assets = _get_paste()
+		else:
+			paste = None
 
 		if not paste:
 			self._result = 'Nothing to paste'
 			return
 
-		if paste:
-			asset_ids = sorted(set([ass['id']
-									for shot_assets in paste.values()
-									for ass in shot_assets]))
+		asset_ids = sorted(set([ass['id']
+								for shot_assets in paste.values()
+								for ass in shot_assets]))
 
-			# Get all assets we're pasting from db, and shots we're pasting on
-			assets_db = dict((x.id, x) for x in m.Asset.find(m.Asset.id.in_(asset_ids)))
-			shots_db  = dict((x.id, x) for x in m.Shot.find(m.Shot.id.in_(paste.keys()), joinedload=['assets']))
+		# Get all assets we're pasting from db, and shots we're pasting on
+		assets_db = dict((x.id, x) for x in m.Asset.find(m.Asset.id.in_(asset_ids)))
+		shots_db  = dict((x.id, x) for x in m.Shot.find(m.Shot.id.in_(paste.keys()), joinedload=['assets']))
 
-			#if not self._dry_run:
-			for shot_id, assets_to_paste in paste.items():
-				shot_db = shots_db[shot_id]
-				assets_to_paste_db = [assets_db[ass['id']] for ass in assets_to_paste]
+		#if not self._dry_run:
+		for shot_id, assets_to_paste in paste.items():
+			shot_db = shots_db[shot_id]
+			assets_to_paste_db = [assets_db[ass['id']] for ass in assets_to_paste]
 
-				# Store currently assigned assets on shot
-				self._undo.setdefault(shot_db.id, {})
-				self._undo[shot_db.id]['assets'] = [{'entity_type': 'Asset', 'id': ass.id}
-													for ass in shot_db.assets]
-				if not self._dry_run:
-					shot_db.assets = assets_to_paste_db
-
+			# Store currently assigned assets on shot
+			self._undo.setdefault(shot_db.id, {})
+			self._undo[shot_db.id]['assets'] = [{'entity_type': 'Asset', 'id': ass.id}
+												for ass in shot_db.assets]
 			if not self._dry_run:
-				shot_db.commit()
+				shot_db.assets = assets_to_paste_db
+
+		if not self._dry_run:
+			shot_db.commit()
 
 
 class Result(object):
@@ -525,7 +534,7 @@ def _entity_hash(entities):
 
 def _refresh_gui_callback(cmd):
 	LOG.debug('Executing callback from '+str(cmd))
-	if cmd._operation.startswith('paste') or cmd._operation.startswith('clear'):
+	if (cmd._operation.startswith('paste') or cmd._operation.startswith('clear')) and cmd._result!='Nothing to paste':
 		cmd._widget.reloadPanels(reloadGrid=True)
 		cmd._widget.repaint()
 

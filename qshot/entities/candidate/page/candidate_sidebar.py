@@ -39,7 +39,7 @@ class SideBar(sidebar.SideBar):
 			    'boxClass': boxClass,
 			    'boxTitle': title,
 			    'values': data,
-			    'height': fit if isinstance(fit, int) else None,
+			    #'height': fit if isinstance(fit, int) else None,
 			    'setHeightFromItemCount': fit if isinstance(fit, bool) else False,
 			    'boxSuper': 'ListFilterBox',
 			    'objectName': 'candidate/%s' % colname

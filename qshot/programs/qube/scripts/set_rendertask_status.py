@@ -195,7 +195,7 @@ class SetRenderStatus(object):
 		##	print('\nNo task status changes to save\n')
 		if not dry_run:
 			print('%s\nSave changes:\n\n%s' % ('-'*100, '\n'.join(self._changes)))
-			task.commit()
+			m.Task.commit()
 
 	def get_data(self, syncpoint):
 		import qshot.programs.qube.qube_cache as qube_cache

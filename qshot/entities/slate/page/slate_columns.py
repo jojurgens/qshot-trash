@@ -20,7 +20,7 @@ class ColumnConfig(ColumnConfig):
 		    tagEditor.TagColumn(),
 
 			('moco',          '',            'bool',      False, {}),
-			('focal_length',  '',            'str',       False, {}),
+			('focal_length',  '',            'float',       False, {}),
 
 			('assetnames',    'Sets',        'str',       False, {}),
 			('seqcount',      'SeqCount',    'int',       False, {'cellDelegateClass': slate_cell.CountDelegate}),
