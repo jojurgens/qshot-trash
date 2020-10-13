@@ -537,6 +537,7 @@ class GigaCache(object):
 	@classmethod
 	def get_column_defaults(cls, project_id, entity_type, column_name, refresh=False, get_values=True):
 		# Just a farly quick hack at this point - this will be refactored and improved once Kardemomme shoot is up and running
+		refresh = True
 		key = (entity_type, column_name, project_id)
 		if key not in cls._column_defaults or refresh:
 			querystr = (

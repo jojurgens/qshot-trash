@@ -82,7 +82,7 @@ sourceGroup{i:>06d}_source : RVFileSource (1)
 """
 
 
-CUT_TEMPLATE = """
+CUT_TEMPLATE = u"""
 sourceGroup{i:>06d}_source : RVFileSource (1)
 {{
     media
@@ -90,14 +90,14 @@ sourceGroup{i:>06d}_source : RVFileSource (1)
         string movie = [ "{source}" "{audio}" ]
     }}"""
 if OVERLAY:
-	CUT_TEMPLATE += """
+	CUT_TEMPLATE += u"""
 
     {metadata}
     {hud_bottom_left}
     {hud_bottom_right}"""
 
 # float fps = {fps}
-CUT_TEMPLATE += """
+CUT_TEMPLATE += u"""
     {cut_in_out}
 
 group
