@@ -383,8 +383,8 @@ class EntityPage(object):
 			self.sidebar.sidebar_filters_changed.connect(
 			    lambda: self._on_sidebar_filters_changed())
 
-		self.pageGrid.views.gridView.receivedDropShit.connect(self._on_received_drop)
-		self.pageGrid.views.boxView.receivedDropShit.connect(self._on_received_drop)
+		self.pageGrid.views.gridView.receivedDropShit.connect(self.receivedDrop)
+		self.pageGrid.views.boxView.receivedDropShit.connect(self.receivedDrop)
 
 		if hasattr(self, '_mixin__init_slots_after_build'):
 			# PlaybackMixin._mixin__init_slots_after_build()
@@ -749,7 +749,7 @@ class EntityPage(object):
 		if (infoPanel and infoPanel.isVisible() and infoPanel.width() > 30):
 			infoPanel.load(firstrow, notePanel.NoteApp.context.notes)
 
-	def _on_received_drop(self, view, rowData, dropped):
+	def receivedDrop(self, view, rowData, dropped):
 		"""
 		Signalled from view (receivedDropShit);  Page.addImage()
 		Overidden by Gallery page to add images to gallery."""
@@ -1047,14 +1047,14 @@ class EntityPage(object):
 
 			dlg = tankthumb.ScreenGrabDialog(self.widget, aspectRatio=ratio)
 			def callback(sel, images):
-				self._on_received_drop(None, sel, images[-1])
+				self.receivedDrop(None, sel, images[-1])
 			dlg.grabbedImages.connect(
 			    lambda images, sel=selected[0]['sourcedata']: callback(sel, images))
 			dlg.capture()
 			dlg.exec_()
 
 		elif operation in ('addImage-dragDrophack',):# DEPRECATE!
-			self._on_received_drop(None, selected[0], paths)
+			self.receivedDrop(None, selected[0], paths)
 
 		elif operation==c.PASTE_IMAGE:
 			paths = []
@@ -1073,7 +1073,7 @@ class EntityPage(object):
 
 			# Add the image to Qshot. This just uses the same code as the drag'n drop
 			# functionality. A bit ugly, but gets the job done
-			self._on_received_drop(None, selected[0].sourcedata, paths)
+			self.receivedDrop(None, selected[0].sourcedata, paths)
 
 	def cmd_thumbnail_command(self, operation):
 		self._log.info('Thumbnail command: %s' % operation)

@@ -87,6 +87,12 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 
 	def __misc(self): pass
 
+	def receivedDrop(self, view, receivingRow, dropped):
+		if dropped['entity_type']=='Asset':
+			import qshot.entities.shot.page.shot_actions as shot_actions
+			shot_actions.addAssets(self, receivingRow,
+								   self.selectedEntities(), dropped['droppedEntities'])
+
 	def set_step(self, step='date'):
 		self._log.debug(step)
 		if not step:

@@ -1,7 +1,7 @@
 from qshot import Path
 from qshot import api
 import qshot.thumbnail
-import qshot.gui.pages.entity_page as pag
+import qshot.gui.pages.entity_page as entity_page
 
 
 from qshot.gui.main_config import DRAGDROP_HACK_USJA_BUSJA as dragOptions
@@ -11,7 +11,7 @@ dragOptions.update({'Shot':    'nukeReadNode',
 if 1:
 	def pageHandleDrop(self, view, receivingRow, dropped):
 		"""Handle dropped thumbnail"""
-		isinstance(self, pag.EntityPage)
+		isinstance(self, entity_page.EntityPage)
 		if not dropped:
 			self._log.warn('%sPage received drop, but it was empty' % self.page_type)
 			return
@@ -30,7 +30,7 @@ if 1:
 				dropped = {'droppedFiles': dropped}
 
 			import qshot.actions.drag_drop as drag_drop
-			result = drag_drop.DragDropToAsset(self, receivingRow['id'],
+			result = drag_drop.DragDropToAsset(self, self.selectedEntities(),
 			                                   dropped['droppedFiles']).execute()
 			if result:
 				return
@@ -81,7 +81,7 @@ if 1:
 	def galleryPage_receiveDrop(self, view, cell, dropped):
 		"""Handle dropped thumbnail"""
 		# Moved from C:\qvisten_pipeline\qshot-dev\qshot\entities\assetfile\page\assetfile_page.py
-		isinstance(self, pag.EntityPage)
+		isinstance(self, entity_page.EntityPage)
 
 		try:
 			self._log.info('Handle drop of %s' % dropped)
@@ -178,7 +178,7 @@ if 1:
 
 	def __EntityPage_mainWidget_on_received_drop(self, view, cell, dropped): # anchor
 		"""Handle dropped thumbnail"""
-		isinstance(self, pag.EntityPage)
+		isinstance(self, entity_page.EntityPage)
 		if self.page_type == 'Version'\
 		   and hasattr(self, 'SUBTAB_PARENT_ENTITIES_HACK'):
 			import qshot.entities.version.scan_folders4 as scan

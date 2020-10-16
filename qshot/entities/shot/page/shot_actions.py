@@ -525,36 +525,99 @@ def rename_shots(daddy, daddyWidget=None):
 		#                              ('Renamed/renumbered shots.'))
 		daddy.signal_reloadData.emit()
 
-
-def addAssets(page, shot, assets):
+def addAssets(page, targetRow, selectedRows, addEntities):
 	# A bit similar to shotform_assetboxes.save(),
 	# but that is being phased out, so we have another version here
 	LOG.info('')
 	import qshot.api as api
+	if targetRow['id'] in [x['id'] for x in selectedRows]:
+		# Assign dropped entities on all selected rows
+		targetEntities = selectedRows
+	else:
+		targetEntities = [targetRow]
 
-	shot = api.resolve_one('Shot', shot, project=page.project)
-	assets = api.resolve('Asset', assets, project=page.project)
-	shot.assets.extend(assets)
-	shot.commit()
+	targetEntities = api.resolve(targetEntities[0]['entity_type'],
+								 targetEntities, project=page.project)
+	addEntities = api.resolve(addEntities[0]['entity_type'],
+							  addEntities, project=page.project)
 
-	updateArgs = dict(key = 'assets',
-	                  new_data = {shot.id: [x.extract() for x in shot.assets]},
-	                  caller = 'shot_actions.dropAssets',
-	                  highlight = True)
+	updateColumnArgs = {
+		'new_data': {},
+		'caller': 'shot_actions.addAssets',
+		'highlight': True
+	}
+
+	if targetEntities[0]['entity_type']=='Shot':
+		updateColumnArgs['key'] = 'assets'
+		for target in targetEntities:
+			target.assets.extend(addEntities)
+			updateColumnArgs['new_data'][target.id] = [x.extract() for x in target.addEntities]
+	elif targetEntities[0]['entity_type']=='Slate':
+		updateColumnArgs['key'] = 'code' # need to update more than one column here!
+		for target in targetEntities:
+			target.shots.extend(addEntities)
+			#api.slate.housekeeping(target, commit=False, auto_set_name=target.code[0].startswith('q'))
+			updateColumnArgs['new_data'][target.id] = target.code
+
+	targetEntities[0].commit()
 
 	# All this refresh gui code all over the place...
-	page.PANELS._mainGrid().gridUpdater.injectColumn2017(**updateArgs)
+	page.PANELS._mainGrid().gridUpdater.injectColumn2017(**updateColumnArgs)
 
 	detailsGrid = page.PANELS._detailsGrid()
 	if detailsGrid:
-		detailsGrid.gridUpdater.injectColumn2017(**updateArgs)
+		detailsGrid.gridUpdater.injectColumn2017(**updateColumnArgs)
 		details = page.PANELS._detailsTab()
 		details._loadShotPanel(details.current_entity, force=True)
 
 	# Reload LinkedAssetsTab subtab
-	from qshot.gui.pages.tabs import TABNAMES, LazyWidget
-	tab = page.PANELS._bottomPane().tabs[TABNAMES.shotPage_linkedAssets]
-	# No point reloading unless the shot we added assets to is actually selected
-	if not isinstance(tab, LazyWidget):
-		if any([s['id']==shot.id for s in page._pageSelectedEntities()]):
-			tab.loadPanel(page._pageSelectedEntities())
+	if targetEntities[0]['entity_type']=='Shot' and addEntities[0]['entity_type']=='Asset':
+		from qshot.gui.pages.tabs import TABNAMES, LazyWidget
+		tab = page.PANELS._bottomPane().tabs[TABNAMES.shotPage_linkedAssets]
+		# No point reloading unless the target we added addEntities to is actually selected
+		if not isinstance(tab, LazyWidget):
+			if any([s['id']==target.id for s in page._pageSelectedEntities()]):
+				tab.loadPanel(page._pageSelectedEntities())
+
+
+##def addAssets(page, targetRow, selectedRows, assets):
+##	# A bit similar to shotform_assetboxes.save(),
+##	# but that is being phased out, so we have another version here
+##	LOG.info('')
+##	import qshot.api as api
+##	if targetRow['id'] in [x['id'] for x in selectedRows]:
+##		# Assign dropped assets on all selected rows
+##		shots = selectedRows
+##	else:
+##		shots = [targetRow]
+##
+##	shots = api.resolve('Shot', shots, project=page.project)
+##	assets = api.resolve('Asset', assets, project=page.project)
+##
+##	updateColumnArgs = {
+##		'key': 'assets',
+##		'new_data': {},
+##		'caller': 'shot_actions.addAssets',
+##		'highlight': True
+##	}
+##	for shot in shots:
+##		shot.assets.extend(assets)
+##		shot.commit()
+##		updateColumnArgs['new_data'][shot.id] = [x.extract() for x in shot.assets]
+##
+##	# All this refresh gui code all over the place...
+##	page.PANELS._mainGrid().gridUpdater.injectColumn2017(**updateColumnArgs)
+##
+##	detailsGrid = page.PANELS._detailsGrid()
+##	if detailsGrid:
+##		detailsGrid.gridUpdater.injectColumn2017(**updateColumnArgs)
+##		details = page.PANELS._detailsTab()
+##		details._loadShotPanel(details.current_entity, force=True)
+##
+##	# Reload LinkedAssetsTab subtab
+##	from qshot.gui.pages.tabs import TABNAMES, LazyWidget
+##	tab = page.PANELS._bottomPane().tabs[TABNAMES.shotPage_linkedAssets]
+##	# No point reloading unless the shot we added assets to is actually selected
+##	if not isinstance(tab, LazyWidget):
+##		if any([s['id']==shot.id for s in page._pageSelectedEntities()]):
+##			tab.loadPanel(page._pageSelectedEntities())

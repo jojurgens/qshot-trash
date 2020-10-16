@@ -6,6 +6,8 @@ import qshot.loggers2
 LOG = qshot.loggers2.getLogger(qshot.loggers2.getLogName(__file__))
 
 class DragDropToAsset(qshot.Command):
+	""" Handle dropping asset folders, Maya files etc on asset"""
+
 	def __init__(self, parent, asset_id, dropped, lazy=False):
 		LOG.info('DragDropToAsset %s - %s' % (asset_id, dropped))
 		self.parent = parent
@@ -71,3 +73,5 @@ class DragDropToAsset(qshot.Command):
 
 	def showPopupThing(self, args): # move to new Command
 		self.parent.widget.signal_command.emit('showPopupThing', args)
+
+class SlateDrop(object):
