@@ -1212,8 +1212,15 @@ class PageConfig(sdict):
 	    'has_editMenu':    ['Shot'],
 	    #'has_gallery': ['Project', 'Asset', 'Sequence', 'Shot', 'Take'],
 	    'grid': {
-	        'enableDragXXX': ['Asset', 'Assetfile', 'Version', 'Shot', 'Note', 'Movie', 'Take'],
-	        'acceptDropXXX': ['Asset', 'Assetfile','Sequence','Shot', 'Movie', 'Project', 'User'],
+	        'enableDragXXX': ['Asset', 'Assetfile', 'Version', 'Shot', 'Note', 'Movie', 'PublishFile', 'Take'],
+	        'acceptDropXXX': ['Asset', 'Assetfile', 'Sequence','Shot', 'Movie', 'Project', 'PublishFile', 'User', 'Slate'],
+			'acceptEntityDrop': {
+				# What kind of entity types can be dropped into various pages
+				'Slate': ['Shot', 'Sequence'],
+				'Shot': ['Asset'],
+				'ShotGroup': ['Shot'],
+				'Playlist': ['Shot', 'Version'],
+				},
 	        'thumbnailRatio': {
 	            'default': 1,
 	            'Project': 1.7777777,
@@ -1312,31 +1319,22 @@ class PageConfig(sdict):
 			self.gridConfig.update(gridConfig)
 
 		grid = self._pageTypeSpecific['grid']
-		self._setGridConfig('instaLoadThumbnails', self.is_subtab)
-		self._setGridConfig('enableDragXXX', self.page_type in grid['enableDragXXX'], True)
-		self._setGridConfig('acceptDropXXX', self.page_type in grid['acceptDropXXX'], True)
-		self._setGridConfig('thumbnailRatio', grid['thumbnailRatio'].get(self.page_type, 1), False)
+		self._setGridConfig('instaLoadThumbnails', 1)
+		self._setGridConfig('enableDragXXX', self.page_type in grid['enableDragXXX'])
+		self._setGridConfig('acceptDropXXX', self.page_type in grid['acceptDropXXX'])
+		self._setGridConfig('acceptEntityDrop', grid['acceptEntityDrop'].get(self.page_type, []))
+		self._setGridConfig('thumbnailRatio', grid['thumbnailRatio'].get(self.page_type, 1))
 
-	def _setGridConfig(self, key, value, warnIfSet=False):
-		if key in self.gridConfig:
-			if warnIfSet:
-				key # breakpoint 2018-09-11 - 2020: huh?
-		else:
-			if key=='thumbnailRatio' and value is False:
-				qshot.RAISE_HELL('thumbnailRatio')
+
+
+	def _setGridConfig(self, key, value):
+		if key not in self.gridConfig:
+			if key=='thumbnailRatio' and not value:
 				value = 1
 			self.gridConfig[key] = value
 
-	##def setLoadLimit(self, limit=None):
-	##	if limit is not None:
-	##		self.loadRowLimit = limit
-	##	elif self.page_type == 'Task':
-	##		self.loadRowLimit = 666
-	##	else:
-	##		self.loadRowLimit = None
-
 	def copy(self):
-		# fuckit
+		qshot.RAISE_HELL('copy')
 		return self.__dict__.copy()
 
 

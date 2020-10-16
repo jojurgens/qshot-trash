@@ -91,6 +91,7 @@ class Controller(QtCore.QObject):
 		         # grid config
 		         acceptDropXXX = False,
 		         enableDragXXX =  False,
+				 acceptEntityDrop = None,
 
 	             overrideSavedGrouping = False, # grouping branch only
 	             defaultGrouping = None,
@@ -175,6 +176,7 @@ class Controller(QtCore.QObject):
 		self.gridConfig = {
 			'acceptDropXXX': acceptDropXXX,
 			'enableDragXXX': enableDragXXX,
+			'acceptEntityDrop': acceptEntityDrop or [],
 			'htmlHeaders': htmlHeaders,
 
 		    #'grouping2016': grouping2016,

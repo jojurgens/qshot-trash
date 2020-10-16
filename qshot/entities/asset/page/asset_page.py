@@ -20,8 +20,7 @@ class Page(entity_page.EntityPage):
 	    'gridConfig2017': {
 	        'thumbnailRatio': 1,
 	        'defaultGrouping': 'category',
-	        'gridConfig (page) hello': 87871,
-	        'acceptDropXXX': True
+	        'gridConfig (page) hello': 87871
 	    }
 	}
 	_log = getLogger(_LOGNAME)

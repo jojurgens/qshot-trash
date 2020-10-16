@@ -507,12 +507,15 @@ class _DragDropMixin(QtCore.QObject):
 			# Dragging files. Not all entity types accept this, but deal with later
 			return True
 		else:
-			# hack
+			# hack - ned to set coinfig for this in a smarter place
 			draggedType = str(event.mimeData().data('entity_type'))
 			pageType = str(self.CONTROLLER.page_type)
-			if ((draggedType=='Asset' and pageType=='Shot')
-			    or (draggedType in ('Shot', 'Version') and pageType in ('Playlist', 'ShotGroup'))):
+			if draggedType in self.gridConfig['acceptEntityDrop']:
 				return True
+			##if ((draggedType=='Asset' and pageType=='Shot')
+			##    or (draggedType in ('Shot', 'Version') and pageType in ('Playlist', 'ShotGroup'))
+			##	or (draggedType in ('Shot', 'Sequence') and pageType == 'Slate')):
+			##	return True
 		return False
 
 	def _dragEvent(self, event):

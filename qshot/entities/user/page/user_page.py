@@ -14,10 +14,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
 	        'GridContextMenuX_module': qshot.gui.menus
 	    },
-	    'gridConfig2017': {
-	        'gridConfig (page) hello': 398392,
-	        'acceptDropXXX': True
-	    },
+	    #'gridConfig2017': {
+	    #    'gridConfig (page) hello': 398392,
+	    #    'acceptDropXXX': True
+	    #},
 	    'pageConfig2017': {
 	        'has_right_sidebar': False,
 	        'auto_load': True,

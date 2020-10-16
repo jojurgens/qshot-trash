@@ -32,10 +32,7 @@ class Page(entity_page.EntityPage):
 	        'sidebar_width': 300
 	    },
 	    'gridConfig2017': {
-	        'initialView': 'boxView',
-	        'acceptDropXXX': True,
-	        #'thumbnailRatio': 1,
-	        #'defaultGrouping': 'category'
+	        'initialView': 'boxView'
 	    }
 	}
 	_log = getLogger(_LOGNAME+'.Page')

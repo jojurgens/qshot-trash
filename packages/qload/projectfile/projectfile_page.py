@@ -31,8 +31,6 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        'has_right_sidebar': True
 	        },
 	    'gridConfig2017': {
-	        'enableDragXXX': 123,
-	        'acceptDropXXX': 123,
 	        'thumbnailRatio': 1.77777777,
 	        'hello_0': 'Page._config_overrides'
 	    }
