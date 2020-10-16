@@ -50,6 +50,13 @@
       </spacer>
      </item>
      <item>
+      <widget class="QCheckBox" name="submit_enable_runup">
+       <property name="text">
+        <string>RunUp</string>
+       </property>
+      </widget>
+     </item>
+     <item>
       <widget class="QCheckBox" name="submit_cache">
        <property name="text">
         <string>Cache</string>

@@ -41,6 +41,10 @@ class Ui_Dialog(object):
 		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout.addItem(spacerItem)
 
+		self.submit_enable_runup = QtGui.QCheckBox(Dialog)
+		self.submit_enable_runup.setObjectName(_fromUtf8("submit_enable_runup"))
+		self.horizontalLayout.addWidget(self.submit_enable_runup)
+
 		self.submit_cache = QtGui.QCheckBox(Dialog)
 		self.submit_cache.setChecked(True)
 		self.submit_cache.setObjectName(_fromUtf8("submit_cache"))
@@ -65,6 +69,7 @@ class Ui_Dialog(object):
 	def retranslateUi(self, Dialog):
 		Dialog.setWindowTitle(_translate("Dialog", "Dialog", None))
 		self.label.setText(_translate("Dialog", "Submit Commands", None))
+		self.submit_enable_runup.setText(_translate("Dialog", "RunUp", None))
 		self.submit_cache.setText(_translate("Dialog", "Cache", None))
 		self.submit_assetsim.setText(_translate("Dialog", "AssetSim", None))
 
