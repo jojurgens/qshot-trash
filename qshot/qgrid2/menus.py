@@ -280,6 +280,7 @@ class ColumnsMenu(_BaseMenu):
 		super(ColumnsMenu, self).__init__(parent, APP_HACK)
 		self.DICT = self.__dict__
 		self.actions = {}
+		self._allActions = {}
 		self.columns = columns
 		self.columnGroupMenus = {}
 		self.gridConfig2019 = gridConfig2019
@@ -288,9 +289,24 @@ class ColumnsMenu(_BaseMenu):
 	def addItems(self):
 		self.aboutToShow.connect(self.onShow)
 		columns = self.columns.getColumns(hidden=True)
+
+
 		members = []
 		self._MEMBERS = []
 		self.showHideAllMenu(self)
+
+		if any([col.get('columnGroup') for col in columns]):
+			self._allMenu = QtGui.QMenu('All')
+			self.addAction(self._allMenu.menuAction())
+			for col in sorted(columns, key=lambda x: x.nicename.lower()):
+				if col['nicename'].strip() not in ('', '.'):
+					action = QtGui.QAction(self._allMenu)
+					action.setText(col['nicename'])
+					action.setCheckable(True)
+					self._allActions[col['code']] = action
+					action.triggered[bool].connect(
+						lambda x, n=col['code']: self.sig_showHideColumns.emit('toggle', [n]))
+					self._allMenu.addAction(action)
 
 		for col in columns:
 			if col.get('private') or col['code']==' ':
@@ -346,6 +362,7 @@ class ColumnsMenu(_BaseMenu):
 		visible = [c['code'] for c in self.columns.getVisible()]
 		for name, action in self.actions.items():
 			action.setChecked(name in visible)
+			self._allActions[name].setChecked(name in visible)
 
 	def showHideAllMenu(self, menu, colgroup=''):
 		def emit(what, columns):
