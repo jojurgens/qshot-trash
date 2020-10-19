@@ -100,7 +100,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		args['page'] = self
 		self.app18.execute_command(operation, args)
 
-	def _on_received_drop(self, view, cell, dropped):
+	def receivedDrop(self, view, cell, dropped):
 		self._log.debug('')
 		if cell is None:
 			self

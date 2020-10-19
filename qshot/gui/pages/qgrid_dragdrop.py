@@ -16,11 +16,6 @@ if 1:
 			self._log.warn('%sPage received drop, but it was empty' % self.page_type)
 			return
 
-		if receivingRow['entity_type']=='Shot' and dropped['entity_type']=='Asset':
-			import qshot.entities.shot.page.shot_actions as shot_actions
-			shot_actions.addAssets(self, receivingRow, dropped['droppedEntities'])
-			return
-
 		if self.page_type=='Asset':
 			# Handle dropping asset folders, Maya files etc on asset
 			if isinstance(dropped, basestring):
@@ -43,7 +38,7 @@ if 1:
 			self._log.info('Doing version dragndrop hack')
 			for thing in scan._VERSION_DROP_HACK_(self.SUBTAB_PARENT_ENTITIES_HACK[0]['id'],
 						                          dropped):
-				self.reloadGridFromPage('Version _on_received_drop')
+				self.reloadGridFromPage('Version receivedDrop')
 			return
 
 		##if dropped[0].startswith('qshot_drag'):
@@ -60,7 +55,7 @@ if 1:
 		##	self.show_error('Images only, thank you')
 		##	return
 
-		if self.page_type in ('Asset', 'User', 'AssetFile'):
+		if self.page_type in ('Asset', 'User'):
 			w,h, fit = 320, 320, 'square' # Get this from config
 		else:
 			w,h, fit = 320, 180, '16:9'
@@ -78,103 +73,6 @@ if 1:
 		thumbnail_data = thm.create_from_drop(**args)
 		self.pageGrid.gridUpdater.updateThumbnail(receivingRow['id'],  thumbnail_data)
 
-	def galleryPage_receiveDrop(self, view, cell, dropped):
-		"""Handle dropped thumbnail"""
-		# Moved from C:\qvisten_pipeline\qshot-dev\qshot\entities\assetfile\page\assetfile_page.py
-		isinstance(self, entity_page.EntityPage)
-
-		try:
-			self._log.info('Handle drop of %s' % dropped)
-		except Exception as err:# FIXME UnicodeError
-			self._log.RAISE(err)
-
-		# FIXME: Complete chaos with how the different dragdrop methods are called
-		if isinstance(dropped, dict):
-			self._log.warn('`dropped` argument is dict; expected list of strings')
-			dropped = dropped['droppedFiles']
-		else:
-			self._log.warn('`dropped` argument is list of strings - usually get dict')
-
-		import qshot
-		import qshot.config as CONFIG
-		import qshot.projectpaths.hacks as prp_hacks
-##		import qshot.api.gallery as api_gallery
-
-		if not dropped:
-			self._log.warn('%sPage received drop, but it was empty' % self.page_type)
-			return
-
-		if prp_hacks.is_unc_path(dropped[0]):
-			self.show_error((r"Can't use UNC paths (\\qfile02, etc). "
-			                 "Only drive letter paths (C:, N:, etc) allowed"), 'Error')
-			return
-		link_type = self.get_filters('_on_received_drop').get('link_type')
-
-		if not self.config_page['is_subtab']\
-		   and not (link_type == 'Project'\
-		            or self.widget.topLevelWidget().currentPage().page_type == 'Overview'):
-			things = ['images','movies'][any([x in dropped[0].lower()
-			                                  for x in ('.mov','.mp4','.m4v','.mpg','mpeg','.avi')])]
-			message =  ('Cannot add %s to the main Gallery page, since Qshot needs \n'
-			            'to know what entity to add it to.\n\n'
-			            'Please go to the Asset or Task page and add %s to\n'
-			            'the item they should belong to') % (things,things)
-			self.show_error(message, 'Error')
-			return
-
-		if (not self._parentEntities or len(self._parentEntities) != 1)\
-		   and not link_type == 'Project':
-			ent = self.page_type.lower()
-			message =  ('No %s' % ent) if len(self._parentEntities)==1 else ('Multiple %ss'%ent)
-			message += (' selected.\n'
-			            'Select a single %s before adding files') % ent
-			self.app18.gui.show_error(message, 'Can\'t add item')
-			return
-
-		if link_type=='Project':
-			if isinstance(self.config_page['project'], dict):
-				entity = self.config_page['project'].copy()
-			else:
-				entity = self.config_page['project'].__dict__.copy()
-			entity.update({'entity_type': 'Project',
-			               'projectname': entity['name']})
-		else:
-			entity = self._taskpage_bugfix()[0]
-		self._log.debug('Entity: %s' % qshot._entity_hash(entity))
-
-		added, exists, message = \
-		    api.gallery.create_galleryitem(entity, dropped,
-		                                   type=self.step.capitalize(),
-		                                   errors='strict',
-		                                   caller='GalleryPage._on_received_drop > ')
-		self._deprecated_showPopup([message])
-
-		if self.step:
-			# when loaded from TaskPage, we automatically set step (NO, type for now)
-			# to parent task's step. We add the current step to AssetFileTypes so that
-			# it'll show up in filter combo and contextmenu
-			# TODO: Absurd to do this here
-			self._log.debug('Auto set step')
-			import qshot.entities.assetfile.page.assetfile_types as assetfile_types
-			assetfile_types.AssetFileTypes.add_item(
-			    entity['projectname'], self.step.capitalize())
-
-		# Load from new and updated entities and inject into grid
-		if added:
-			# Inject the new item, using the standard reader methods for the Assetfile
-			# page. We need to fetch a few linked columns as well - as defined by
-			# the grid schema, so it's not sufficient to just inject the data
-			# returned from `api.gallery.create`
-			ids = [x['id'] for x in added]
-			cond = {
-			    'conditions': {
-			        'conditions': [['id', 'is', [x['id'] for x in added]]],
-			        'operator': 'and'}}
-			self.pageGrid.LOADER.load17(cond, injectRows2018=True,
-			                            caller='galleryPage_receiveDrop')
-		else:
-			self._log.info('Nothing added')
-
 
 	def __EntityPage_mainWidget_on_received_drop(self, view, cell, dropped): # anchor
 		"""Handle dropped thumbnail"""
@@ -184,7 +82,7 @@ if 1:
 			import qshot.entities.version.scan_folders4 as scan
 			for thing in scan._VERSION_DROP_HACK_(self.SUBTAB_PARENT_ENTITIES_HACK[0],
 			                                      dropped):
-				self.pageGrid.reload('Version _on_received_drop')
+				self.pageGrid.reload('Version receivedDrop')
 			return
 
 READNODE = """

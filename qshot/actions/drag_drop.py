@@ -53,7 +53,7 @@ class DragDropToAsset(qshot.Command):
 
 		self.asset.commit()
 		self.showPopupThing(self.popArgs)
-		self.reloadGrid('_on_received_drop', select_rows=[self.asset_id])
+		self.reloadGrid('receivedDrop', select_rows=[self.asset_id])
 		return True
 
 	def undo(self):

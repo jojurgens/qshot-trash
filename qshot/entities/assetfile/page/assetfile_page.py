@@ -4,11 +4,13 @@ import os
 import subprocess
 import warnings
 import qshot
+from qshot import api
 from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 from qshot import Path
 import qshot.projectpaths.fix_paths as fix_paths
+import qshot.projectpaths.hacks as prp_hacks
 import qshot.gui.pages.entity_page as entity_page
 import qshot.entities.assetfile.page.assetfile_menu as assetfile_menu
 import qshot.entities.assetfile.page.assetfile_actions as assetfile_actions
@@ -133,11 +135,94 @@ class Page(entity_page.EntityPage):
 		else:
 			return self._parentEntities
 
-	def _on_received_drop(self, view, cell, dropped):
+	def receivedDrop(self, view, cell, dropped):
 		"""Handle dropped thumbnail"""
-		self._log.debug('')
-		from qshot.gui.pages.qgrid_dragdrop import galleryPage_receiveDrop
-		galleryPage_receiveDrop(self, view, cell, dropped)
+		try:
+			self._log.info('Handle drop of %s' % dropped)
+		except Exception as err:# FIXME UnicodeError
+			self._log.RAISE(err)
+
+		# FIXME: Complete chaos with how the different dragdrop methods are called
+		if isinstance(dropped, dict):
+			#self._log.warn('`dropped` argument is dict; expected list of strings')
+			dropped = dropped['droppedFiles']
+		##else:
+		##	self._log.warn('`dropped` argument is list of strings - usually get dict')
+
+		if not dropped:
+			self._log.warn('%sPage received drop, but it was empty' % self.page_type)
+			return
+
+		if prp_hacks.is_unc_path(dropped[0]):
+			self.show_error((r"Can't use UNC paths (\\qfile02, etc). "
+			                 "Only drive letter paths (C:, N:, etc) allowed"), 'Error')
+			return
+		link_type = self.get_filters('receivedDrop').get('link_type')
+
+		if not self.config_page['is_subtab']\
+		   and not (link_type == 'Project'\
+		            or self.widget.topLevelWidget().currentPage().page_type == 'Overview'):
+			things = ['images','movies'][any([x in dropped[0].lower()
+			                                  for x in ('.mov','.mp4','.m4v','.mpg','mpeg','.avi')])]
+			message =  ('Cannot add %s to the main Gallery page, since Qshot needs \n'
+			            'to know what entity to add it to.\n\n'
+			            'Please go to the Asset or Task page and add %s to\n'
+			            'the item they should belong to') % (things,things)
+			self.show_error(message, 'Error')
+			return
+
+		if (not self._parentEntities or len(self._parentEntities) != 1)\
+		   and not link_type == 'Project':
+			ent = self.page_type.lower()
+			message =  ('No %s' % ent) if len(self._parentEntities)==1 else ('Multiple %ss'%ent)
+			message += (' selected.\n'
+			            'Select a single %s before adding files') % ent
+			self.app18.gui.show_error(message, 'Can\'t add item')
+			return
+
+		if link_type=='Project':
+			if isinstance(self.config_page['project'], dict):
+				entity = self.config_page['project'].copy()
+			else:
+				entity = self.config_page['project'].__dict__.copy()
+			entity.update({'entity_type': 'Project',
+			               'projectname': entity['name']})
+		else:
+			entity = self._taskpage_bugfix()[0]
+		self._log.debug('Entity: %s' % qshot._entity_hash(entity))
+
+		added, exists, message = \
+		    api.gallery.create_galleryitem(entity, dropped,
+		                                   type=self.step.capitalize(),
+		                                   errors='strict',
+		                                   caller='GalleryPage.receivedDrop > ')
+		self._deprecated_showPopup([message])
+
+		if self.step:
+			# when loaded from TaskPage, we automatically set step (NO, type for now)
+			# to parent task's step. We add the current step to AssetFileTypes so that
+			# it'll show up in filter combo and contextmenu
+			# TODO: Absurd to do this here
+			self._log.debug('Auto set step')
+			import qshot.entities.assetfile.page.assetfile_types as assetfile_types
+			assetfile_types.AssetFileTypes.add_item(
+			    entity['projectname'], self.step.capitalize())
+
+		# Load from new and updated entities and inject into grid
+		if added:
+			# Inject the new item, using the standard reader methods for the Assetfile
+			# page. We need to fetch a few linked columns as well - as defined by
+			# the grid schema, so it's not sufficient to just inject the data
+			# returned from `api.gallery.create`
+			ids = [x['id'] for x in added]
+			cond = {
+			    'conditions': {
+			        'conditions': [['id', 'is', [x['id'] for x in added]]],
+			        'operator': 'and'}}
+			self.pageGrid.LOADER.load17(cond, injectRows2018=True,
+			                            caller='galleryPage_receiveDrop')
+		else:
+			self._log.info('Nothing added')
 
 	def _deprecated_showPopup(self, lines, timeout=4000):
 		from qshot.qt.gpl.message import PopupMessageWidget
