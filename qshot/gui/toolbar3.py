@@ -165,6 +165,7 @@ class ToolBar(QtGui.QToolBar):
 		self.status_gui_button = b
 		##self.app18.gui.set_widget_stylesheet('greyButton2', self.status_gui_button)
 
+	# what's this?
 	def _add_edit_button(self, force=False):
 		if not self._pageIsSubtab() \
 		   and (force or self.config_page['has_edit_entity']):

@@ -18,6 +18,9 @@ class ColumnConfig(ColumnConfig):
 		    slate_cell.SlateCodeColumn(),
 			('shortname',     'ShortName',   'str',       False, {'hidden': True}),
 		    tagEditor.TagColumn(),
+			('time_of_day',     '',          'str',       False, {'hidden': True}),
+			('comment',         '',          'str',       True,  {'wordwrap': True}),
+
 
 			('animator',      '',            'str',       False, {'hidden': True}),
 			('lighting_camera', '',          'str',       False, {'hidden': True}),
@@ -25,6 +28,7 @@ class ColumnConfig(ColumnConfig):
 
 			('assetnames',    'Sets',        'str',       False, {}),
 			('seqcount',      'SeqCount',    'int',       False, {'cellDelegateClass': slate_cell.CountDelegate}),
+			('takenames',     'Takes',       'str',       False, {'hidden': True, 'wordwrap': True}),
 			('takecount',     'TakeCount',   'int',       False, {}),
 			('seqnames',      'Sequences',   'str',       False, {'hidden': True}),
 			('shotnames',     'Shots',       'str',       False, {'hidden': True}),
@@ -38,10 +42,11 @@ class ColumnConfig(ColumnConfig):
 
 			('camera',     '',               'str',      True,  {'hidden': True, 'columnGroup': 'Camera'}),
 			('lens',       '',               'str',      True,  {'columnGroup': 'Camera'}),
-			('aperture',   '',               'str',      True,  {'columnGroup': 'Camera'}),
-			('focal_length', 'Previz Lens',  'float',      True,  {'columnGroup': 'Camera'}),
-			('focus_dist',   'Focus Distance','float',     True,  {'columnGroup': 'Camera'}),
-			('rotate',       '',             'bool',     True,  {'columnGroup': 'Camera'}),
+			('aperture',   '',               'str',      True,  {'columnGroup': 'Camera', 'hidden': True}),
+			('focal_length', 'Previz Lens',  'float',    True,  {'columnGroup': 'Camera'}),
+			('focus_dist',   'Focus Distance','float',   True,  {'columnGroup': 'Camera', 'hidden': True}),
+			('aperture',     '',            'float',     True,  {'columnGroup': 'Camera', 'hidden': True}),
+			('rotate',       '',             'bool',     True,  {'columnGroup': 'Camera', 'hidden': True}),
 
 			('local_shoot',   '',            'bool',     True,  {'hidden': True, 'columnGroup': 'Files'}),
 			('local_purged',  '',            'bool',     True,  {'hidden': True, 'columnGroup': 'Files'}),

@@ -27,24 +27,28 @@ class ToolBar(tb3.ToolBar,
 	__debug = getLogger(_LOGNAME+'.ToolBar').debug
 
 	def _addToolBarItemsFirst(self):
+		if self.page.gui.isSubTab() and self.page.HACKSHIT_EntityTabWidget_Page.pageType=='Slate':
+			self._add_open_dir_button()
+			return
+
 		stop_motion = (self.config_page['project']
 		               and self.config_page['project'].get('technique') == 'Stop Motion')
 
-		if stop_motion and self.config_page['page_type'] == 'Shot':
+		if self.config_page['page_type'] == 'Shot': # stop_motion and
 			self.toolbutton = butt = widgets.FlatHoverButt(self,
-									text = 'Shot Commands',
-									icon=qicons.shotgun.Shot.getQIcon())
+														   text = 'Shot Commands',
+														   icon=qicons.shotgun.Shot.getQIcon())
 			self.toolbutton.setStyleSheet('font-weight:bold;text-align:left;')
 			self.mainLayout.addWidget(self.toolbutton)
 
-			self.toolbutton.setMenu(EntityCommandsMenu(self, stop_motion))
+			self_entityCommandMenu = EntityCommandsMenu(self, stop_motion)
+			self.toolbutton.setMenu(self_entityCommandMenu)
 			self._add_open_dir_button()
 		else:
 			super(ToolBar, self)._addToolBarItemsFirst()
 
 	def _addToolBarItems(self):
 		self.__debug('')
-		#super(ToolBar, self)._addToolBarItems()
 		projectname = self.config_page['project']['code']
 
 		qth.createSpacer(self.mainLayout, 10, 1, False)
@@ -131,14 +135,16 @@ class EntityCommandsMenu(QtGui.QMenu):
 				       lambda *x: parent.signal_command.emit('show_qtake__selected_shot',
 				                                             {'caller': 'shot toolbar'}),
 				       qicons.film.camera_negative)
-			qth.makeAction(self, 'QSlate beta...',
+			qth.makeAction(self, 'Qtake 2 beta...',
 				       lambda *x: parent.signal_command.emit('show_qtake2__selected_shot',
-				                                             {'caller': 'shot toolbar'}),
+				                                             {'caller': 'shot toolbar menu'}),
 				       qicons.film.camera_negative)
 			self.addSeparator()
+
 		qth.makeAction(self, 'Create Shots',
                        lambda *x: parent.signal_create.emit(),
                        qicons.actions.new.getQIcon())
+		self.addSeparator()
 
 		qth.makeAction(self, 'Add Assets',
 					   lambda *x: parent.signal_command.emit('showAddEntitiesWindow',
@@ -148,19 +154,16 @@ class EntityCommandsMenu(QtGui.QMenu):
 			self.addSeparator()
 			mainWindow = parent.config_global.mainwindow_instance
 
-##			qth.makeAction(self, 'Show Schedule/Status',
-##	                       lambda: acdialogs.showScheduleWindow(
-##	                                          window, entity_type='Weekly',
-##	                                          projectname='hakkebakke'),
-##	                       qicons.view.calendar.getQIcon())
 
 			qth.makeAction(self, "Carlos' Window",
 	                       lambda: acdialogs.showCarlosWindow(window),
 	                       qicons.icons.very_happy.getQIcon())
 
-##			qth.makeAction(self, "Extract Xsheet Dialogue",
-##		                   lambda: acrun.extractXsheetDialogue(),
-##		                   qicons.filetypes.xml.getQIcon())
+		qth.makeAction(self, 'Show Schedule/Status',
+					   lambda: acdialogs.showScheduleWindow(
+										  window, entity_type='Weekly',
+										  projectname=self.parent().project['code']),
+					   qicons.view.calendar.getQIcon())
 
 		self.addExportMenu()
 

@@ -98,13 +98,13 @@ class Test_api_Entity__fetch_one_to_many(_fetchtst):
 
 	def test_1fetch_one_to_many(self):
 		#  same test for Entity, but
-		expect = ['seq1_shot1_anim1_t1_shoot',
-		          'seq1_shot1_anim1_t1_denoise',
-		          'seq1_shot1_anim1_t2_shoot',
-		          'seq1_shot1_anim2_t1_shoot',
-		          'seq1_shot1_anim2_t1_denoise',
-		          'seq1_shot1_anim2_t1_cleanup',
-		          'seq1_shot1_clean1_t1_shoot']
+		expect = ['q001.0_s001.0_anim1_t1_shoot',
+		          'q001.0_s001.0_anim1_t1_denoise',
+		          'q001.0_s001.0_anim1_t2_shoot',
+		          'q001.0_s001.0_anim2_t1_shoot',
+		          'q001.0_s001.0_anim2_t1_denoise',
+		          'q001.0_s001.0_anim2_t1_cleanup',
+		          'q001.0_s001.0_clean1_t1_shoot']
 
 		# Get shots, then versions connected to shots in ShotList
 		# This will use ShotList._fetch_one_to_many(), which puts
@@ -129,15 +129,15 @@ class Test_api_EntityList__fetch_one_to_many(_fetchtst):
 
 	def test_fetch_one_to_many(self):
 		#  same test for Entity, but
-		expect = ['seq1_shot1_anim1_t1_shoot',
-		          'seq1_shot1_anim1_t1_denoise',
-		          'seq1_shot1_anim1_t2_shoot',
-		          'seq1_shot1_anim2_t1_shoot',
-		          'seq1_shot1_anim2_t1_denoise',
-		          'seq1_shot1_anim2_t1_cleanup',
-		          'seq1_shot1_clean1_t1_shoot',
-		          'seq1_shot2_anim1_t1_shoot',
-		          'seq1_shot2_clean1_t1_shoot']
+		expect = ['q001.0_s001.0_anim1_t1_shoot',
+		          'q001.0_s001.0_anim1_t1_denoise',
+		          'q001.0_s001.0_anim1_t2_shoot',
+		          'q001.0_s001.0_anim2_t1_shoot',
+		          'q001.0_s001.0_anim2_t1_denoise',
+		          'q001.0_s001.0_anim2_t1_cleanup',
+		          'q001.0_s001.0_clean1_t1_shoot',
+		          'q001.0_s002.0_anim1_t1_shoot',
+		          'q001.0_s002.0_clean1_t1_shoot']
 
 		# Get shots, then versions connected to shots in ShotList
 		# This will use ShotList._fetch_one_to_many(), which puts
@@ -148,6 +148,7 @@ class Test_api_EntityList__fetch_one_to_many(_fetchtst):
 
 		versions = shots._fetch_one_to_many('Version')
 		assert all([hasattr(s, '_versions') for s in shots])
+
 		assert [v.code for v in versions] == expect
 		assert len(versions)==9
 
@@ -202,13 +203,13 @@ class Test_entity_fetch_many_to_many(_fetchtst):
 		                                                 'bobby_design',
 		                                                 'bobby_model',
 		                                                 'house_rig',
-		                                                 'seq1_shot1_anim',
-		                                                 'seq1_shot1_light',
-		                                                 'seq1_shot2_anim',
-		                                                 'seq1_shot2_comp',
-		                                                 'seq1_shot2_layout',
-		                                                 'seq1_shot2_light',
-		                                                 'seq1_shot3_comp']
+		                                                 'q001.0_s001.0_anim',
+		                                                 'q001.0_s001.0_light',
+		                                                 'q001.0_s002.0_anim',
+		                                                 'q001.0_s002.0_comp',
+		                                                 'q001.0_s002.0_layout',
+		                                                 'q001.0_s002.0_light',
+		                                                 'q001.0_s003.0_comp']
 
 		_setup_testdata.assign_assets_to_shots(SESSION['data'])
 		shots = api._fnd('Shot')
@@ -220,14 +221,14 @@ class Test_entity_fetch_many_to_many(_fetchtst):
 		assert sorted([x.code for x in assets]) == ['benny', 'billy', 'bobby',
 		                                            'bottle', 'chair']
 
-		shot_assets = shots_dict['seq1_shot1']._fetch_many_to_many('Asset')
+		shot_assets = shots_dict['q001.0_s001.0']._fetch_many_to_many('Asset')
 		assert sorted([x.code for x in shot_assets]) == [u'benny', u'bobby', u'bottle', u'chair']
 
-		shot_assets = shots_dict['seq1_shot2']._fetch_many_to_many('Asset')
+		shot_assets = shots_dict['q001.0_s002.0']._fetch_many_to_many('Asset')
 		assert sorted([x.code for x in shot_assets]) == [u'billy', u'bobby']
 
 		asset_shots = assets_dict['benny']._fetch_many_to_many('Shot')
-		assert sorted([x.code for x in asset_shots]) == [u'seq1_shot1', u'seq1_shot3']
+		assert sorted([x.code for x in asset_shots]) == [u'q001.0_s001.0', u'q001.0_s003.0']
 
 
 	def test_backref_empty(self):
@@ -275,7 +276,7 @@ class test_Api_Task_fetch(_fetchtst):
 
 		tasks = shots[0].get_tasks_by_step('anim')
 		assert len(tasks)==1
-		assert tasks[0].code == 'seq1_shot1_anim'
+		assert tasks[0].code == 'q001.0_s001.0_anim'
 		assert ['_tasks' not in s for s in shots] \
 		       == [False, True, True, True, True, True, True, True, True, True]
 

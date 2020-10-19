@@ -130,9 +130,6 @@ def create_galleryitem(
 			entity_db = db.execute_query('SELECT code FROM {entity_type} WHERE id={id}'\
 			                             .format(**entity))
 			entity['code'] = entity_db[0]['code']
-		else:
-			print 'we got entity.code'
-
 
 		# data that will be saved to db:
 		args = dict(

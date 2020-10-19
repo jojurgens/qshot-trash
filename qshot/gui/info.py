@@ -528,6 +528,8 @@ class StatusBarInfo(object):
 
 
 	def sec_or_min(self, frames, fps):
+		if not fps:
+			fps = qshot.constants.FPS_DEFAULT
 		hour = 60 * 60 * fps
 		if frames > hour:#(fps*60*60)  bug: 24fps, wont work w frames > 2 hours
 			frames -= hour

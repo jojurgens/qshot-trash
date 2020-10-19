@@ -233,6 +233,8 @@ class GuiConfig(object):
 
 	@loggers.calltime(0.1, _PREFSLOG)
 	def save(self):
+		if 'EntityWindow' in str(self._parent):
+			return
 		_PREFSLOG.debug('')
 		tm = time.time()
 

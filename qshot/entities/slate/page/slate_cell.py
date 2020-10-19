@@ -10,6 +10,7 @@ import qshot.entities.version.summary as summary
 import qshot.qgrid2.data as qgrid_data
 import qshot.qgrid2.delegates as qgrid_delegates
 import qshot.qgrid2.columns as qgrid_columns
+import qshot.api.slate
 
 _COLORS = {
     'grey': Color2('grey'),
@@ -33,37 +34,37 @@ class SlateCodeColumn(qgrid_columns.Column):
 
     def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		code = rowDataX['code']
-		#if ' ' in code or '/' in code:
-		tokens = []
-		seqs = [x for x in code[1:].split('/q') if x]
-		for seq in seqs:
-			seqname = seq[:5]
-			shots = seq[6:].split(' ')
-			seqshots = ('<font color=lightgreen>q%s</font>_<font color=yellow>%s</font>'
-		                % (seqname, ' '.join(shots)))
-			tokens.append(seqshots)
 		entry = {
-		    'value':   code,#.replace('_',' '),
-		    'display': (' / '.join(tokens)),
-		    'sort':   code,
-		    'pixmap': None,
-		    'hello':   'w30idw0'}
+	        'value':   code,#.replace('_',' '),
+	        'display': '<font color=lightgreen>%s</font>' % code,
+	        'sort':   code,
+	        'pixmap': None,
+	        'hello':   'w30idw0'}
+
+		if qshot.api.slate._is_default_code(code):
+			tokens = []
+			seqs = [x for x in code[1:].split('/q') if x]
+			for seq in seqs:
+				seqname = seq[:5]
+				shots = seq[6:].split(' ')
+				seqshots = ('<font color=lightgreen>q%s</font>_<font color=yellow>%s</font>'
+					        % (seqname, ' '.join(shots)))
+				tokens.append(seqshots)
+			entry['display'] = (' / '.join(tokens))
 		return entry
 
 class CountDelegate(qgrid_delegates.BaseDelegate):
-
 	def __init__(self, *args, **kwargs):
 		super(CountDelegate, self).__init__(*args, **kwargs)
 
 		self._colors = {
-		    #'darkGrey': QtGui.QColor('darkgrey'),
+		    'darkGrey': QtGui.QColor('darkgrey'),
 		    #'orange':   QtGui.QColor('orange'),
 		    'black':    QtGui.QColor(1,1,1),
 		    'yellow':   QtGui.QColor('yellow'),
 		    'red':      QtGui.QColor('red'),
 		    'orange':   QtGui.QColor('orange'),
 		    'grey200':  QtGui.QColor(200,200,200),
-		    #'darkGrey': QtGui.QColor('darkgrey')
 		}
 	def getColors2019(self, painter, option, index, columnConfig,
                      itemX=None, colConfigX=None, rowDataX=None, cellDataX=None):
@@ -77,9 +78,7 @@ class CountDelegate(qgrid_delegates.BaseDelegate):
 		elif value==1:
 			return  self._colors['grey200'], bgColor
 		else:
-			#if colConfigX.code=='shotcount':
-			return  self._colors['black'], self._colors['grey200']
-			#else:
+			return  self._colors['orange'], bgColor
 
 
 class VersionMasterDelegate(qgrid_delegates.CheckBoxDelegate):

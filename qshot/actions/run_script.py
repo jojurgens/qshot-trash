@@ -91,9 +91,6 @@ def show_history(what, projectname):
 	pyscript = os.path.normpath(qshot.ROOT + '/apps/history/history.py')
 	_run(' '.join([qshot._PYTHONW, pyscript, what, projectname]))
 
-def extractXsheetDialogue():
-	# This belongs somewhere else
-	os.startfile(qshot.ROOT + '/programs/dragon/xsheeet_extract.py')
 
 def play_in_vlc(movie, fullscreen=False, loop=True, show_title=False):
 	for path in (r"C:\Program Files\VideoLAN\VLC\vlc.exe",

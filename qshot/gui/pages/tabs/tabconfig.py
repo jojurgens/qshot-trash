@@ -59,28 +59,25 @@ class TabConfig(splitTabManager.SplitTabManager):
 			TABS.append([TABNAMES.version, self._addLinkedVersionsTab])
 
 		# Gallery
-		if pageType in ('Project', 'Asset', 'Sequence', 'Task', 'Shot', _GALLERY)\
+		if pageType in ('Project', 'Asset', 'Sequence', 'Task', 'Shot', _GALLERY, 'Slate')\
 		   and not (pageType=='Shot' and self._stopMotion):
 			TABS.append([TABNAMES.gallery, self._addGalleryTab])
 
 		# LinkedTasks
-		if pageType in ('Asset','Shot', 'Take', 'Version', 'Movie', _GALLERY, 'Task'):
+		if pageType in ('Asset','Shot', 'Take', 'Version', 'Movie', _GALLERY, 'Task', 'Slate'):
 			TABS.append([TABNAMES.task, self._addLinkedTasksTab])
 
 		# LinkedTakes
-		if pageType == 'Shot':
-			if self._stopMotion or self._project['code']=='knerten4': # dbconfig
-				TABS.append([TABNAMES.take,
-					         {'class': panels.LinkedTakesTab,
-					          'trf_pageType': 'Take',
-				              'code': TABNAMES.take,
-					          'title': 'Takes',
-				              'icon': qicons.shotgun.Shot.QIcon,
-				              'trf_hello': '32fq2'}])
+		if pageType == 'Shot' and (self._stopMotion or self._project['code']=='knerten4'): # dbconfig
+			TABS.append([TABNAMES.take,
+		                 {'class': panels.LinkedTakesTab,
+		                  'trf_pageType': 'Take',
+		                  'code': TABNAMES.take,
+		                  'title': 'Takes',
+		                  'icon': qicons.shotgun.Shot.QIcon,
+		                  'trf_hello': '32fq2'}])
 
 
-			if 0: # Ide navigation helper
-				from qshot.entities.render.page.render_page import RenderTab
 			TABS.append([TABNAMES.take,
 		                 {'class': 'qshot.entities.render.page.render_page.RenderTab',
 		                  'trf_pageType': 'Render',
@@ -88,11 +85,11 @@ class TabConfig(splitTabManager.SplitTabManager):
 		                  'title': 'Render', 'icon': qicons.logos.qube_artistview.QIcon,
 			              'trf_hello': '5ha34'}])
 
-##			if self._stopMotion:
-##				TABS.append([TABNAMES.shotcards,
-##					         {'class': 'qshot.sm.shotcards.shotcard_widget.ShotCardWidget',
-##					          'trf_pageType': 'ShotCards', 'code': TABNAMES.shotcards,
-##					          'title': 'ShotCards', 'icon': qicons.view.shotcard_form.QIcon}])
+			if self._stopMotion:
+				TABS.append([TABNAMES.shotcards,
+					         {'class': 'qshot.sm.shotcards.shotcard_widget.ShotCardWidget',
+					          'trf_pageType': 'ShotCards', 'code': TABNAMES.shotcards,
+					          'title': 'ShotCards', 'icon': qicons.view.shotcard_form.QIcon}])
 
 		# Sequence > SmCuts
 		if pageType == 'Sequence':

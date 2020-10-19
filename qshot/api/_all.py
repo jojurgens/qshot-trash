@@ -109,6 +109,7 @@ from . import publish
 from . import sequence
 from . import shot
 from . import shotgroup
+from . import slate
 from . import take
 from . import task
 from . import update

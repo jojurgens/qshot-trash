@@ -890,7 +890,6 @@ class Slate(_b.EntityBase, DeclarativeBase,
 	tagstr    = sq.Column(sq.Unicode(512), default=u'')
 	comment   = sq.Column(sq.Unicode(2048))
 
-
 	##doc=('The name of the slate is set automatially, based on what'
 	##	 ' shots are linked to it. This is different from code, which'
 	##	 ' is set when the slate is created, and can\'t be changed later'), default='')
@@ -900,29 +899,30 @@ class Slate(_b.EntityBase, DeclarativeBase,
 	setup = sq.Column(sq.String(64), doc=('For stop motion, the setup of sets and tracker cameras.'
 										  'There may be multiple setups of the same set over the course of production'), default='')
 	light_setup = sq.Column(sq.String(128), doc='For stop motion, the studio unit where shooting was done', default='')
-	optitrack = sq.Column(sq.Boolean, default=False)
-	moco      = sq.Column(sq.Boolean, default=False)
+	optitrack   = sq.Column(sq.Boolean, default=False)
+	moco        = sq.Column(sq.Boolean, default=False)
+	time_of_day = sq.Column(sq.Unicode(64), default=u'')
 
-	shoot_start = sq.Column(sq.DateTime)
-	shoot_end = sq.Column(sq.DateTime)
+	shoot_start = sq.Column(sq.DateTime) # started
+	shoot_end   = sq.Column(sq.DateTime) # finished
 
-	assetnames= sq.Column(sq.String(1024), default='')
-	seqnames  = sq.Column(sq.String(1024), default='')
-	shotnames = sq.Column(sq.String(1024), default='')
-	takenames = sq.Column(sq.String(1024), default='')
+	assetnames  = sq.Column(sq.String(1024), default='')
+	seqnames    = sq.Column(sq.String(1024), default='')
+	shotnames   = sq.Column(sq.String(1024), default='')
+	takenames   = sq.Column(sq.String(1024), default='')
 
-	seqcount  = sq.Column(sq.Integer, default=0)
-	shotcount = sq.Column(sq.Integer, default=0)
-	takecount = sq.Column(sq.Integer, default=0)
+	seqcount    = sq.Column(sq.Integer, default=0)
+	shotcount   = sq.Column(sq.Integer, default=0)
+	takecount   = sq.Column(sq.Integer, default=0)
 
-	cut_in        = sq.Column(sq.Integer)
-	cut_out       = sq.Column(sq.Integer)
-	cut_duration = sq.Column(sq.Integer, default=0)
-	audio         = _DEFERRED(sq.Column(sq.String(256), default=''))
-	audio_offset  = _DEFERRED(sq.Column(sq.Integer))
+	#cut_in        = sq.Column(sq.Integer)
+	#cut_out       = sq.Column(sq.Integer)
+	#cut_duration = sq.Column(sq.Integer, default=0)
+	#audio         = _DEFERRED(sq.Column(sq.String(256), default=''))
+	#audio_offset  = _DEFERRED(sq.Column(sq.Integer))
 
 	# The following will be synced between Take and Slate - for the beginning of Momme, anyway
-	animator      = sq.Column(sq.Unicode(32), default=u'')
+	animator         = sq.Column(sq.Unicode(32), default=u'')
 	lighting_camera  = sq.Column(sq.Unicode(32), default=u'')
 	camera_assistant = sq.Column(sq.Unicode(32), default=u'')
 
@@ -931,7 +931,7 @@ class Slate(_b.EntityBase, DeclarativeBase,
 	focal_length  = sq.Column(sq.Float, default=0)
 	focus_dist    = sq.Column(sq.Float, default=0)
 	aperture      = sq.Column(sq.String(32), default='')
-	shutter       = sq.Column(sq.String(32), default='')
+	#shutter       = sq.Column(sq.String(32), default='')
 	rotate        = sq.Column(sq.Integer)
 
 	local_shoot   = sq.Column(sq.Boolean, default=False)
@@ -940,12 +940,18 @@ class Slate(_b.EntityBase, DeclarativeBase,
 	machine       = sq.Column(sq.VARCHAR(32), default='')
 
 
-class StudioSetup(_b.EntityBase, DeclarativeBase):
-	__tablename__ = 'StudioSetup'
-	unit = sq.Column(sq.Integer)
-	location = sq.Column(sq.String(128), default='')
-	version = sq.Column(sq.Integer)
-	comments = sq.Column(sq.Text)
+	@sq.orm.validates('shots', 'assets', 'sequences', 'takes')
+	def _validate_ass_seqs_takes(self, key, value):
+		if not getattr(self, '_API_UPDATE_SLATE'):
+			raise qshot.exc.UserError('Cannot set assets, sequences or takes directy on slate')
+		return value
+
+##class StudioSetup(_b.EntityBase, DeclarativeBase):
+##	__tablename__ = 'StudioSetup'
+##	unit = sq.Column(sq.Integer)
+##	location = sq.Column(sq.String(128), default='')
+##	version = sq.Column(sq.Integer)
+##	comments = sq.Column(sq.Text)
 
 # =============================================================================
 
@@ -1686,7 +1692,7 @@ class PublishEvent(_b.EntityBase, DeclarativeBase,
 
 # many2many link to same table
 # http://docs.sqlalchemy.org/en/latest/orm/join_conditions.html#self-referential-many-to-many-relationship
-prfile_2_prfile = sq.Table('x_projectfile_self', DeclarativeBase.metadata,
+_prfile_2_prfile = sq.Table('x_projectfile_self', DeclarativeBase.metadata,
                        sq.Column("parent_id", sq.Integer, sq.ForeignKey("ProjectFile.id"), primary_key=True),
                        sq.Column("child_id",  sq.Integer, sq.ForeignKey("ProjectFile.id"), primary_key=True))
 
@@ -1742,9 +1748,9 @@ class ProjectFile(_b.EntityBase, DeclarativeBase,
 	# children - Downstream PublishFile records ( ma > mb )
 	# parents - Upstream PublishFile records ( mb > ma )
 	children = sq.relationship('ProjectFile',
-                                secondary     = prfile_2_prfile,
-                                primaryjoin   = (id == prfile_2_prfile.c.parent_id),
-                                secondaryjoin = (id == prfile_2_prfile.c.child_id),
+                                secondary     = _prfile_2_prfile,
+                                primaryjoin   = (id == _prfile_2_prfile.c.parent_id),
+                                secondaryjoin = (id == _prfile_2_prfile.c.child_id),
                                 backref       = 'parents')
 
 	@sq.orm.validates('code')
@@ -2149,8 +2155,8 @@ x_Slate_Shot     = sqh.setup_many_to_many(Slate, Shot, lazy='select')
 x_Slate_Take     = sqh.setup_many_to_many(Slate, Take, lazy='select')
 x_Slate_Note     = sqh.setup_many_to_many(Slate, Note, lazy='select')
 sqh.setup_one_to_many(Slate, Shotgroup)
-sqh.setup_one_to_many(Slate, Version)
-sqh.setup_one_to_many(StudioSetup, Slate)
+#sqh.setup_one_to_many(Slate, Version)
+#sqh.setup_one_to_many(StudioSetup, Slate)
 
 # ..............................................................................
 

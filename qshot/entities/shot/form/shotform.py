@@ -886,7 +886,6 @@ class Form(_FormBase):
 						widget.addItem(x)
 					widget.blockSignals(False)
 
-		fillCombo('f_sm_custom_light', self.pconfig.CUSTOM_LIGHT)
 		fillCombo('f_time_of_day', self.pconfig.TIME_OF_DAY)
 		fillCombo('f_sm_mattepaint', self.pconfig.MATTEPAINT)
 

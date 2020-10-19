@@ -17,7 +17,7 @@ import qshot.sql.model as m
 import qshot.reader_new as read3
 import qshot.thumbnail as thumbnail
 
-def go_baby(projectname):
+def update_thumbnails(projectname):
 	seqs = api._fnd('Sequence', project=projectname)
 	seqs.fetch_shots()
 	for seq in seqs:
@@ -68,7 +68,22 @@ def go_baby(projectname):
 		db_seq.commit()
 	return seqs
 
+def set_default_thumbnail(projectname):
+	import qshot.reader_new as read3
+	seqs = m.Sequence.find(m.Sequence.projectname==projectname,
+						   joined_load=['shots'])
+	for q in seqs:
+		if not q._thumbnail:
+			if q.shots:
+				latest_version = read3.add_master_version_to_shot([q.shots[0]],
+																  map_entity=False,
+																  caller='set_default_thumbnail')
+				if latest_version:
+					q._thumbnail = latest_version.values()[0]['_thumbnail']
+	q.commit()
 
 if __name__=='__main__':
-	go_baby('knutsen2')
+	prj = 'sabeltann'
+	set_default_thumbnail(prj)
+	update_thumbnails(prj)
 	print 'Done'

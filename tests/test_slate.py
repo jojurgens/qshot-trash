@@ -4,6 +4,7 @@ import os, time
 import unittest
 
 import qshot
+from  qshot import api 
 import qshot.sql.model as m
 from qshot.sql.helpers import print_query
 from qshot.lib.helpers import run_test
@@ -137,12 +138,18 @@ def _shots_to_slates(projectname):
 	slates[0].commit()
 
 
+def create_empty_slate(shot_ids, name=''):
+	shots = api.resolve('Shot', shot_ids)
+	return sl.create_slate(shots[0].project, shots, name=name, auto_set_name=False)
 
 def run():
 	run_test(test_Sql_ShotGroup)
 
 if __name__=='__main__':
-	run()
+	slate = create_empty_slate([44892, 47241], 'Mommy wants another slate on these two shots')
+	
+	if os.getenv('QSHOT_SQLITE'):
+		run()
 	import qshot.sql.events
 	qshot.sql.events.NO_EVENTS2 = True
 	_shotgroups_to_slates('kardemommeby')

@@ -443,12 +443,6 @@ class EntityPage(object):
 			self.GUI.detailsTab().clear()
 			self.GUI.detailsTab().clearGrid()
 
-	def reloadSubtabs(self):
-		# Cheap hack
-		v = self.pageGrid.view3()
-		rows = self.ENTITY_LIST2
-		self.afterGridSelectionChangedSlot(rows) # this will fail 2017
-
 	def subTabBuilt2018(self, tabLayout, tabName, tabLabel, lazyWidget, tabWidget):
 		##self.app18.gui.showPopupThing('# x1923: Built %s' % tabLabel, 3000,
 		##                             underMouse=True, closable=True,

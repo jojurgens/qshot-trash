@@ -21,7 +21,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		KNUTSEN = projectname == 'knutsen'
 		columns = [
 			('hack',          '.',         'str',  False,   {'width':15, 'hidden':True, 'private':True}),
-			('thumbnail',     '',   'filmstrip',   False,   {'hidden': True}),
+			('thumbnail',     '',   'filmstrip',   False,   {'hidden': False}),
 			('id',            '',          'id',   False,   {'hidden': True}),
 		    qshot.gui.columns.status.StatusColumn(width=20, gridConfig = gridConfig),
 

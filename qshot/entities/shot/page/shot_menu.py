@@ -12,7 +12,6 @@ from qshot import Path
 QtCore, QtGui = Qc, Qu
 
 import qshot.icons2 as qicons
-import qshot.icons2 as qicons2
 from qshot.qt.qthelpers import makeAction
 import qshot.loggers2
 import qshot.config as CONFIG
@@ -35,20 +34,20 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		isInSlatePage = (is_shot and isSubTab
 		                 and self.parentPage.HACKSHIT_EntityTabWidget_Page.page_type=='Slate')
 		if is_shot:
-			self.makeAction("Load All Shots in Sequence",
-			                self.load_siblings,
-			                icon = qicons2.arrow.thin_down_12,
-			                tooltip = qhelp.shot_load_all_shots_in_seq)
+			if not isSubTab:
+				self.makeAction("Load All Shots in Sequence",
+								self.load_siblings,
+								icon = qicons.arrow.thin_down_12,
+								tooltip = qhelp.shot_load_all_shots_in_seq)
 			self.makeAction("Play with Neighbor Shots",
 			                lambda: self.signal_command.emit('play', {'play_neighbors': True}),
-			                icon = qicons2.film.play_smallArrow_darktheme,
+			                icon = qicons.film.play_smallArrow_darktheme,
 			                tooltip = qhelp.play_neighbors,
 			                enabled = len(self.selectedEntities())==1)
 
 		stopMotion = self.first.sourcedata['project'].get('technique').lower()=='stop motion'
 		if stopMotion and self.parentPage.page_type != 'Movie':
 			self.addSeparator()
-			#shot_actions._create_xsheets_action(self)
 			shot_actions._create_take_action(self)
 
 		self.addSeparator()
@@ -78,13 +77,14 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			if self._menuSelectedEntities()[0]['projectname'] == 'solan3': # dbconfig
 				makeAction(editMenu, "Move to Purgatory",
 					       self.purge,
-					       qicons2.actions.kill,
+					       qicons.actions.kill,
 					       tooltip = qhelp.purge_shot,
 				           enabled=qshot._LOCATION!='external')
 
+
 			makeAction(editMenu, "Delete Shot",
 				       self.retire,
-				       qicons2.actions.kill,
+				       qicons.actions.kill,
 				       tooltip = qhelp.delete_shot,
 				            enabled=qshot._LOCATION!='external')
 
@@ -99,7 +99,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def setup_version_actions(self):
 		self.makeAction('Search for new versions',
 	                    self.scan_versions,
-	                    qicons2.actions.search,
+	                    qicons.actions.search,
 		                enabled=qshot._LOCATION!='external')
 
 	def addActions_editShot(self):
@@ -138,16 +138,16 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		seqs = [s.sourcedata['seqname'] for s in self.selected]
 		self.signal_command.emit('jump_to', {'what': 'Shot', 'sequences': seqs})
 
-	def search_for_takes_hacky(self):
-		self.parent().setCursor(Qt.BusyCursor)
-		QtCore.QTimer.singleShot(10000, lambda: self.parent().setCursor(Qt.ArrowCursor))
-
-		import qshot.programs.dragon.scan_scene as scan
-
-		for sl in self.selected:
-			scan.find_takes([sl.sourcedata])
-		self.signal_command.emit('reload_subtab', {'tab': 'Take'})
-		self.parent().setCursor(Qt.ArrowCursor)
+##	def search_for_takes_hacky(self):
+##		self.parent().setCursor(Qt.BusyCursor)
+##		QtCore.QTimer.singleShot(10000, lambda: self.parent().setCursor(Qt.ArrowCursor))
+##
+##		import qshot.programs.dragon.scan_scene as scan
+##
+##		for sl in self.selected:
+##			scan.find_takes([sl.sourcedata])
+##		self.signal_command.emit('reload_subtab', {'tab': 'Take'})
+##		self.parent().setCursor(Qt.ArrowCursor)
 
 	def scan_versions(self):
 		import qshot.actions.run_script as run_script
@@ -159,8 +159,8 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		d = self.first['sourcedata']
 		if d['project']['technique'] == 'Stop Motion':
 			return
-		projectpaths = self._projectpaths_from_selection()
-		shotpaths = self._shotpaths_from_selection()
+		self.projectpaths = _projectpaths_from_selected(self.first['sourcedata'])
+		shotpaths = _shotpaths_from_selected(self.first['sourcedata'])
 
 		self.folderMenu = FolderMenu(self, projectpaths, shotpaths)
 
@@ -175,16 +175,20 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		folders_submenu = QuicktimeMenu(parent, self.projectpaths,
 		                                showFolders, showMovies)
 		folders_submenu.setTitle('Movie Folders')
-		folders_submenu.setIcon(qicons.folders.folder_mov.getQIcon()) # (qicons2.filetypes.mov.getQIcon())
+		folders_submenu.setIcon(qicons.folders.folder_mov.getQIcon()) # (qicons.filetypes.mov.getQIcon())
 		parent.addAction(folders_submenu.menuAction())
 
-	def _projectpaths_from_selection(self):
-		self.projectpaths = _projectpaths_from_selected(self.first['sourcedata'])
-		return self.projectpaths
-
-	def _shotpaths_from_selection(self):
-		self.shotpaths = _shotpaths_from_selected(self.first['sourcedata'])
-		return self.shotpaths
+##	def _projectpaths_from_selection(self):
+##		self.projectpaths = _projectpaths_from_selected(self.first['sourcedata'])
+##		return self.projectpaths
+##
+##	def _shotpaths_from_selection(self):
+##		self.shotpaths = _shotpaths_from_selected(self.first['sourcedata'])
+##		return self.shotpaths
+##
+	def removeFromSlate(self):
+		import qshot.entities.slate.page.slate_actions as slate_actions
+		slate_actions.remove_shot(self.parentPage, self.selectedEntities())
 
 import qshot.projectpaths.projectpaths as prp
 class FolderMenu(qshot.gui.menus.FolderMenu):
@@ -222,7 +226,7 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 	def __init__(self, parent, projectpaths, shotpaths):
 		super(FolderMenu, self).__init__(parent)
 		self.setTitle('Folders')
-		self.setIcon(qicons2.filetype_folder_open.getQIcon())
+		self.setIcon(qicons.filetype_folder_open.getQIcon())
 
 		self.projectpaths = projectpaths
 		self.shotpaths = shotpaths
@@ -327,7 +331,7 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 		editorialMenu = QuicktimeMenu(self, self.projectpaths,
 		                              showFolders=True, showMovies=False)
 		editorialMenu.setTitle('Editorial')
-		editorialMenu.setIcon(qicons2.qshot.cut.getQIcon())
+		editorialMenu.setIcon(qicons.qshot.cut.getQIcon())
 		self.addAction(editorialMenu.menuAction())
 
 		if CONFIG.debug['show_menu_labels']:
@@ -442,7 +446,7 @@ class QuicktimeMenu(QtGui.QMenu):
 					                    lambda x, pth=path, cb=callback: cb(pth),
 					                    icon = (qicons.folders.folder_mov
 					                            if key in ('editdir','animaticdir')\
-					                            else qicons2.filetypes.mov),
+					                            else qicons.filetypes.mov),
 					                    enabled=path.exists())
 					action.setToolTip(path)
 
