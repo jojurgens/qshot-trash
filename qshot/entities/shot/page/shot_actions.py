@@ -2,7 +2,7 @@
 import os, sys
 import qshot
 from qshot import Path, C
-import qshot.api as api
+from qshot import api
 from qshot.qt import QtGui, QtCore
 import qshot.icons2 as qicons
 import qshot.icons2 as qicons2
@@ -306,6 +306,17 @@ def apply_audio(menu):
 	dialog.show()
 
 
+def create_slate(parent, shots):
+	name, valid = QtGui.QInputDialog.getText(parent, 'Create Slate', 'Enter Slate Name',
+											 QtGui.QLineEdit.Normal, '')
+	if valid:
+		slate = api.slate.create_slate(shots[0]['project'], shots,
+									   name=name, auto_set_name=False)
+		if slate:
+			QtGui.QMessageBox.information(parent, 'Happy happy, ho hey',
+										  'Created slate               ',
+										  QtGui.QMessageBox.Ok)
+
 def _create_take_action(menu):
 	"""Called from ShotMenu"""
 	is_shot = menu.first.sourcedata['entity_type']=='Shot' # not Cut or something - CutPage hack 38292
@@ -337,6 +348,9 @@ def _create_take_action(menu):
 
 	if is_shot:
 		qth.makeAction(menu, 'QTake', open_qtake, qicons.film.camera_negative)
+		qth.makeAction(menu, 'Create Slate',
+					   lambda *x: create_slate(menu.parent(), menu.selectedEntities()),
+					   qicons.film.camera_negative)
 
 		dragonMenu = QtGui.QMenu(menu)
 		if 1:
@@ -524,6 +538,7 @@ def rename_shots(daddy, daddyWidget=None):
 		#QtGui.QMessageBox.information(daddyWidget, 'Happy sucker',
 		#                              ('Renamed/renumbered shots.'))
 		daddy.signal_reloadData.emit()
+
 
 def addAssets(page, targetRow, selectedRows, addEntities):
 	# A bit similar to shotform_assetboxes.save(),

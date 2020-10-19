@@ -31,6 +31,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def add_items(self):
 		self.__debug('')
 		is_shot = self.first.sourcedata['entity_type']=='Shot' # not Cut or something - CutPage hack 38292
+		isSubTab = self.parentPage.gui.isSubTab()
+		isInSlatePage = (is_shot and isSubTab
+		                 and self.parentPage.HACKSHIT_EntityTabWidget_Page.page_type=='Slate')
 		if is_shot:
 			self.makeAction("Load All Shots in Sequence",
 			                self.load_siblings,
@@ -84,6 +87,14 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				       qicons2.actions.kill,
 				       tooltip = qhelp.delete_shot,
 				            enabled=qshot._LOCATION!='external')
+
+			if isInSlatePage:
+				self.makeAction("Remove Shot From Slate",
+								self.removeFromSlate,
+								icon = qicons.actions.link_break,
+								tooltip = ('Remove the selected shot from the current slate. '
+										   'The shot itself will remain in Qshot, but may no longer be linked to any slate'))
+				self.addSeparator()
 
 	def setup_version_actions(self):
 		self.makeAction('Search for new versions',
