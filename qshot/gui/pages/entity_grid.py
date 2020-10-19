@@ -240,15 +240,14 @@ class GridInject(object):
 		specified in each ``updatedEntities`` entry ar modified - the rest
 		are left untouched.
 
-		[{'entity_type': 'Shot', 'id': 28272, 'title': u'titties'},
-		 {'entity_type': 'Shot', 'id': 28277, 'title': u'titties'}]
+		[{'entity_type': 'Shot', 'id': 28272, 'title': 'Foo'},
+		 {'entity_type': 'Shot', 'id': 28277, 'title': 'Barf'}]
 		 """
-		# Called by GridLoader.injectAssets_callback
-		#           PageGrid.onDataChanged
-		#           save_refactor.GRID_onDataChanged
-		#           save_refactor._disgustingCustomColumnHack
-		if caller not in ('GridLoader.injectAssets_callback', 'PageGrid.onDataChanged',
-		                  'save_refactor.GRID_onDataChanged', 'save_refactor._disgustingCustomColumnHack'):
+		if caller not in ('GridLoader.injectAssets_callback',
+						  'PageGrid.onDataChanged',
+		                  'save_refactor.GRID_onDataChanged',
+						  'save_refactor._disgustingCustomColumnHack',
+						  'shot_actions.addAssets'):
 			qshot.RAISE_HELL('updateRows')
 
 		for ent in updatedEntities:

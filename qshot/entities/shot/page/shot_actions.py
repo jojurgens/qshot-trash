@@ -541,32 +541,33 @@ def addAssets(page, targetRow, selectedRows, addEntities):
 	addEntities = api.resolve(addEntities[0]['entity_type'],
 							  addEntities, project=page.project)
 
-	updateColumnArgs = {
-		'new_data': {},
-		'caller': 'shot_actions.addAssets',
-		'highlight': True
-	}
-
+	updateRowData = []
 	if targetEntities[0]['entity_type']=='Shot':
-		updateColumnArgs['key'] = 'assets'
 		for target in targetEntities:
 			target.assets.extend(addEntities)
-			updateColumnArgs['new_data'][target.id] = [x.extract() for x in target.addEntities]
+			updateRowData[target.id] = {'assets': [x.extract() for x in target.assets]}
 	elif targetEntities[0]['entity_type']=='Slate':
-		updateColumnArgs['key'] = 'code' # need to update more than one column here!
 		for target in targetEntities:
-			target.shots.extend(addEntities)
-			#api.slate.housekeeping(target, commit=False, auto_set_name=target.code[0].startswith('q'))
-			updateColumnArgs['new_data'][target.id] = target.code
+			qshot.api.slate.set_shots(target, target.shots + addEntities, commit=True)
+			#target.shots.extend(addEntities)
+			updateColumns = ('code', 'seqcount', 'seqnames', 'shortname',
+							 'shotnames', 'shotcount', 'assetnames',
+							 'updated_at', 'updated_by_str',
+							 'updated_by_id', 'id', 'entity_type')
+			newData = dict((k, getattr(target, k, None)) for k in updateColumns)
+			updateRowData.append(newData)
 
 	targetEntities[0].commit()
 
-	# All this refresh gui code all over the place...
-	page.PANELS._mainGrid().gridUpdater.injectColumn2017(**updateColumnArgs)
+	# FixMe: Put updateRows and other imnportant update things on Page, so that
+	# it's done simultaneously on main grid and form grid?
+	page.PANELS._mainGrid().gridUpdater.updateRows(updateRowData, highlight=True,
+												   caller='shot_actions.addAssets')
 
 	detailsGrid = page.PANELS._detailsGrid()
 	if detailsGrid:
-		detailsGrid.gridUpdater.injectColumn2017(**updateColumnArgs)
+		detailsGrid.updateRows(updateRowData, highlight=True,
+							   caller='shot_actions.addAssets')
 		details = page.PANELS._detailsTab()
 		details._loadShotPanel(details.current_entity, force=True)
 
@@ -594,7 +595,7 @@ def addAssets(page, targetRow, selectedRows, addEntities):
 ##	shots = api.resolve('Shot', shots, project=page.project)
 ##	assets = api.resolve('Asset', assets, project=page.project)
 ##
-##	updateColumnArgs = {
+##	updateRowArgs = {
 ##		'key': 'assets',
 ##		'new_data': {},
 ##		'caller': 'shot_actions.addAssets',
@@ -603,14 +604,14 @@ def addAssets(page, targetRow, selectedRows, addEntities):
 ##	for shot in shots:
 ##		shot.assets.extend(assets)
 ##		shot.commit()
-##		updateColumnArgs['new_data'][shot.id] = [x.extract() for x in shot.assets]
+##		updateRowArgs['new_data'][shot.id] = [x.extract() for x in shot.assets]
 ##
 ##	# All this refresh gui code all over the place...
-##	page.PANELS._mainGrid().gridUpdater.injectColumn2017(**updateColumnArgs)
+##	page.PANELS._mainGrid().gridUpdater.injectColumn2017(**updateRowArgs)
 ##
 ##	detailsGrid = page.PANELS._detailsGrid()
 ##	if detailsGrid:
-##		detailsGrid.gridUpdater.injectColumn2017(**updateColumnArgs)
+##		detailsGrid.gridUpdater.injectColumn2017(**updateRowArgs)
 ##		details = page.PANELS._detailsTab()
 ##		details._loadShotPanel(details.current_entity, force=True)
 ##

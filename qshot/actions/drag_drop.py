@@ -73,5 +73,3 @@ class DragDropToAsset(qshot.Command):
 
 	def showPopupThing(self, args): # move to new Command
 		self.parent.widget.signal_command.emit('showPopupThing', args)
-
-class SlateDrop(object):
