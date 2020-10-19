@@ -31,11 +31,11 @@ if __name__=='__main__':
 	qshot.application.EntityWindow.asset(
 	    conditions = {
 	        'conditions': {
-	            'conditions': [['type', 'is', [u'Prop']]],
+	            'conditions': [['code', 'is', ['kardemomme']]],
 	            'operator': 'all'
 	        }
 	    },
-	    has_sidebar=False,
+	    has_sidebar=True,
 	    has_notes=False,
 	    has_movie=False,
 	    auto_load=False,

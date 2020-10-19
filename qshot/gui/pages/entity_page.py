@@ -1014,6 +1014,28 @@ class EntityPage(object):
 			except Exception as err:
 				self.app18.window.show_traceback(err, raise_exception=True)
 
+		elif what=='showAddEntitiesWindow':
+			self.__dict__.setdefault('entityPageDialogs', {})
+			key = (args['entity_type'].lower(), self.project['code'])
+
+			if key not in self.entityPageDialogs:
+				import qshot.application
+				app = qshot.core.application.get_app_from_parent(self)
+				func = getattr(qshot.application.EntityWindow, args['entity_type'].lower())
+				dlg = func(
+					parent=None,
+					projectname=self.project['code'],
+					has_sidebar=True,
+					auto_load=True,
+					hideOnClose=True,
+					width=800, height=1000,
+					exec_=False)
+				dlg.setModal(True)
+				dlg.setWindowTitle('Add %ss' % args['entity_type'].lower())
+				self.entityPageDialogs[key] = dlg
+			self.entityPageDialogs[key].show()
+
+
 		else:
 			self.app18.window._command_delegator(what, args)
 

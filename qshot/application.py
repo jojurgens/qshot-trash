@@ -322,17 +322,21 @@ class EntityWindowApp(QshotApp):
 	name = 'AssetWindow'
 EntityWindowApp._cls_preferences = QshotPreferences
 
-class EntityWindow(QtGui.QMainWindow):
-	def __init__(self, parent, pageClass, conditions=None, **kwargs):
+class EntityWindow(QtGui.QDialog):
+	def __init__(self, parent, pageClass, conditions=None, projectname='kardemommeby',
+				 hideOnClose=False,  **kwargs):
 		super(EntityWindow, self).__init__(parent)
+		self.resize(kwargs.pop('width', 1280), kwargs.pop('height', 800))
+
 		self._tm = time.time()
 		self.app18 = qshot.connect_app2018(self, EntityWindowApp(), 'EntityWindow')
 		self.conditions = conditions or {}
+		self.hideOnClose = hideOnClose
 
 		from qshot.gui.main_config import GuiConfig
 		self.config_global = GuiConfig(self, self.app18)
 		self.config_global.mainwindow_instance = self
-		project = self.app18.set_project('sabeltann')
+		project = self.app18.set_project(projectname)
 
 		args = dict(parent     = self,
 		            APPX        = self.app18,
@@ -347,21 +351,24 @@ class EntityWindow(QtGui.QMainWindow):
 		            **kwargs)
 		self.page = pageClass(**args)
 		self.app18.window = self
-		self.setCentralWidget(self.page.widget)
-		self.resize(1200, 900)
+		self.mainLayout = QtGui.QHBoxLayout(self)
+		self.mainLayout.addWidget(self.page.widget)
 		self.page.buildPage()
 
 	def showEvent(self, event):
 		super(EntityWindow, self).showEvent(event)
-		##print('SHOW WINDOW {0:.3f} seconds'.format(time.time()-tm))
 		self.page.loadManager.gigaLoad(self.conditions)
+
+	def close(self):
+		if self.hideOnClose:
+			return
+		super(EntityWindow, self).close()
 
 	@classmethod
 	def launch(cls, pageClass, **kwargs):
 		import qshot.qt.launch
-		##import qshot.startup
-		##qshot.startup._save_session_info()
-		qshot.qt.launch.launch(cls, dark=True, pageClass=pageClass, **kwargs)
+		instance = qshot.qt.launch.launch(cls, dark=True, pageClass=pageClass, **kwargs)
+		return instance
 
 	@classmethod
 	def asset(cls, **kwargs):
@@ -381,6 +388,11 @@ class EntityWindow(QtGui.QMainWindow):
 	@classmethod
 	def shot(cls, **kwargs):
 		import qshot.entities.shot.page.shot_page as page
+		return cls.launch(page.Page, **kwargs)
+
+	@classmethod
+	def slate(cls, **kwargs):
+		import qshot.entities.slate.page.slate_page as page
 		cls.launch(page.Page, **kwargs)
 
 	@classmethod

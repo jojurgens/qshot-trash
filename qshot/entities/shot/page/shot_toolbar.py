@@ -140,6 +140,10 @@ class EntityCommandsMenu(QtGui.QMenu):
                        lambda *x: parent.signal_create.emit(),
                        qicons.actions.new.getQIcon())
 
+		qth.makeAction(self, 'Add Assets',
+					   lambda *x: parent.signal_command.emit('showAddEntitiesWindow',
+														 {'entity_type': 'Asset'}),
+                       qicons.actions.link.getQIcon())
 		if stop_motion:
 			self.addSeparator()
 			mainWindow = parent.config_global.mainwindow_instance
