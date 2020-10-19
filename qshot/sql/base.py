@@ -652,24 +652,27 @@ class EntityBase(Base):
 
 	# TODO: EntityBase.__init__ not touched
 	def __init__(self, code='', project=None, **kwargs):
-		super(EntityBase, self).__init__(code=code, project=project, **kwargs)
+		if project:
+			kwargs['project'] = project
+
+		super(EntityBase, self).__init__(code=code, **kwargs)
 
 		columns = self.__table__.columns._data
 
-		# Always set project first, since we *may* need it when validating code (ProjectFile, for example)
-		if project:
-			if 'project_id' in columns:
-				if not isinstance(project, EntityBase) and project.__tablename__=='Project':
-					raise TypeError("'project' must be instance of Project")
-				self.project = project
-			else:
-				raise ValueError('%s has no relations to Project' % self.__tablename__)
-
-		##if code:
-		##	if 'code' in columns:
-		##		self.code = code
-		##	else:
-		##		raise ValueError("This table doesn't have a 'code' column")
+##		# Always set project first, since we *may* need it when validating code (ProjectFile, for example)
+##		if project:
+##			if 'project_id' in columns:
+##				if not isinstance(project, EntityBase) and project.__tablename__=='Project':
+##					raise TypeError("'project' must be instance of Project")
+##				self.project = project
+##			else:
+##				raise ValueError('%s has no relations to Project' % self.__tablename__)
+##
+##		##if code:
+##		##	if 'code' in columns:
+##		##		self.code = code
+##		##	else:
+##		##		raise ValueError("This table doesn't have a 'code' column")
 
 
 	@sq.orm.reconstructor
