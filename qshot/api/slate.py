@@ -6,9 +6,9 @@ import qconfig.naming as qname
 import db
 import _base as base
 
-def create_slate(project,
-				 shots=None, unit='', setup='', shoot_start=None, shoot_end=None,
-				 optitrack=False, moco=False, shotgroup=None, takes=None, name='',
+
+def create_slate(project, shots=None, unit='', setup='', shoot_start=None, shoot_end=None,
+				 optitrack=False, moco=False, shotgroup=None, name='',
 				 auto_set_name=True, add_to_session=True, commit=True):
 
 	if commit and not add_to_session:
@@ -18,24 +18,22 @@ def create_slate(project,
 
 	project = base.resolve('Project', project)
 	shots = base.resolve('Shot', shots, joinedload=['sequence', 'assets']) if shots else []
-	#sequences = list(set([x.sequence for x in shots]))
-	takes = base.resolve('Take', takes,  project=project) if takes else []
 	shotgroup = base.resolve('Shotgroup', shotgroup,  project=project) if shotgroup else None
 
 	args = locals().copy()
-	[args.pop(k, None) for k in ('add_to_session', 'commit', 'auto_set_name', 'x')]
+	[args.pop(k, None) for k in ('add_to_session', 'commit',
+								 'auto_set_name', 'x', 'shots')]
 
 	# Code is generated automatically when Slate is created, and can't be changed later
 	# Get all existing slates on project to know what the next number will be
 	# This is disabled wile we fix default sorting in Qshot
-	##count = len(m.Slate.find(m.Slate.project_id==project.id, precommit=False))
-	##args['code'] = '%s_%04d' % (project.code, count+1)
+	count = len(m.Slate.find(m.Slate.project_id==project.id, precommit=False))
+	args['code'] = name or '%s_%04d' % (project.code, count+1)
 
 	# Create the slate
 	slate = m.Slate(**args)
-
-	# Add a bunch of data
-	housekeeping(slate, commit=False)
+	if shots:
+		set_shots(slate, shots)
 
 	if add_to_session:
 		slate.add_to_session(commit)
@@ -62,6 +60,10 @@ def get_code(shotnames):
 		name.append('%s_%s' % (shortseq, ' '.join(shotnames)))
 	return '/'.join(name)
 
+def _is_default_code(code):
+	if len(code) > 8:
+		return (code[0], code[4]) == ('q', '.') and 's' in code
+
 def get_shortname(shotnames):
 	if not shotnames:
 		return 'Empty slate'
@@ -73,7 +75,6 @@ def get_shortname(shotnames):
 
 	name = []
 	for seq in sorted(seqs_shots.keys()):
-		# shorten seqname									assets=[s.assets for s
 
 		shortseq = seq[1:]
 		if '.0' in shortseq:
@@ -108,48 +109,6 @@ def _resolve_stuff(slate, entities):
 		entities_by_type[enttype] = base.resolve(enttype, entities)
 	return slate, entities_by_type
 
-def housekeeping(slate, commit=True):
-	shots = slate.shots
-	slate.code      = get_code([s.code for s in shots])
-	slate.shortname = get_shortname([s.code for s in shots])
-
-	slate.sequences = list(set([s.sequence for s in shots if s.sequence])) or []
-	slate.seqcount  = len(slate.sequences)
-	slate.seqnames  = ','.join(sorted(set([s.code for s in slate.sequences])))
-
-	slate.assets = []
-	for s in shots:
-		slate.assets.extend([a for a in s.assets
-						   if a.type.lower()=='set' and not a.code.startswith('cg_')])
-	slate.assetnames  = ','.join(sorted(set([s.code for s in slate.assets])))
-
-	slate.takes = []
-	for s in shots:
-		slate.takes.extend([ t for t in s.takes if not t.retired])
-	slate.takenames  = ','.join(sorted(set([s.code for s in slate.takes])))
-	slate.takecount = len(slate.takes)
-
-	if slate.takes:
-		for k in ('animator', 'lighting_camera', 'camera_assistant', 'camera',
-				  'lens', 'aperture', 'rotate', 'local_shoot', 'local_purged',
-				  'moved', 'machine'):
-			value = sorted(set([t[k] for t in slate.takes if t[k] is not None]))
-			if value:
-				slate[k] = value[0]
-
-	slate.moco = any(['moco' in s.tagstr for s in shots])
-	fucklength = sorted(set([s.sm_focallength for s in shots if s.sm_focallength]))
-	if fucklength:
-		slate.focal_length = fucklength[0]
-	else:
-		slate.focal_length = None
-	slate.shotcount = len(shots)
-	slate.shotnames = ','.join(sorted(set([s.code for s in shots])))
-	slate._thumbnail = shots[0]._thumbnail
-
-	if commit:
-		slate.commit()
-
 def add_entities(slate, entities, replace=False, auto_set_name=True, commit=True):
 	slate, entities_by_type = _resolve_stuff(slate, entities)
 
@@ -160,26 +119,104 @@ def add_entities(slate, entities, replace=False, auto_set_name=True, commit=True
 		else:
 			getattr(slate, colname).extend(entities)
 
-	housekeeping(slate, False)
-
 	if commit:
 		slate.commit()
 	return slate
 
 def remove_entities(slate, entities, commit=True):
 	slate, entities_by_type = _resolve_stuff(slate, entities)
-
 	for enttype, entities in entities_by_type.items():
 		colname = enttype.lower()+'s'
-		current_entities = getattr(slate, colname)
+		current_entities = getattr(slate, colname)[:]
 		remaining_entities = [x for x in current_entities if x not in entities]
-		setattr(slate, colname, remaining_entities)
+		print('Remove %i of %i entities' % (len(entities), len(remaining_entities)))
 
-	housekeeping(slate, False)
+		#setattr(slate, colname, []) # dammnit - validator trouble
+		if enttype=='Shot':
+			set_shots(slate, remaining_entities)
+		else:
+			raise NotImplementedError(enttype)
 
 	if commit:
 		slate.commit()
 	return slate
+
+def set_shots(slate, shots, commit=False):
+	slate._API_UPDATE_SLATE = True
+	slate.shots = shots
+	shotnames = [s.code for s in shots]
+
+	# Cheap hack to figure out if slate has default name (seqs/shots).
+	# If so, auto update the code
+	if _is_default_code(slate.code) or slate.code=='Empty Slate':
+		slate.code = get_code(shotnames)
+
+	slate.shortname = get_shortname(shotnames)
+	slate.shotnames = ','.join(sorted(set([s.code for s in shots])))
+	slate.time_of_day = ','.join(sorted(set([s.time_of_day for s in shots])))
+	slate.shotcount = len(shots)
+
+	# Add all sets assigned to shots in slate as assets on slate
+
+	# Add seqs and takes from shots in slate
+	slate.sequences = list(set([s.sequence for s in shots if s.sequence])) or []
+	_shitboing(slate, 'sequences')
+
+	takes = []
+	for s in shots:
+		if s.takes:
+			takes.extend([t for t in s.takes if not t.retired])
+	if takes:
+		slate.takes = takes
+	_shitboing(slate, 'takes', commit=False)
+
+	slate.moco = any(['moco' in s.tagstr for s in shots])
+	foclength = sorted(set([s.sm_focallength for s in shots if s.sm_focallength]))
+	if foclength:
+		slate.focal_length = foclength[0]
+	else:
+		slate.focal_length = None
+	slate._thumbnail = shots[0]._thumbnail
+
+	sync_shot_assets(slate, commit=False)
+	if commit:
+		slate.commit()
+	del slate._API_UPDATE_SLATE
+	return slate
+
+def sync_shot_assets(slate, commit=True): # Add all sets assigned to shots in slate as assets on slate
+	assets = []
+	for s in slate.shots:
+		assets.extend([a for a in s.assets
+					   if (a.type.lower()=='se2t'
+						   and a not in assets and a not in slate.assets
+						   and not a.code.startswith('cg_'))])
+	#if assets:
+	slate.assets = assets
+	_shitboing(slate, 'assets', commit=commit)
+
+
+def _shitboing(slate, what, commit=True):#, entities):
+	# maybe auto ignore assets that aren't sets
+	#if value not in getattr(slate, key):
+	entities = getattr(slate, what)
+	if what=='assets':
+		slate.assetnames  = ','.join(sorted(set([s.code for s in entities])))
+	elif what=='sequences':
+		slate.seqcount  = len(entities)
+		slate.seqnames  = ','.join(sorted(set([s.code for s in entities])))
+	else:
+		slate.takenames  = ','.join(sorted(set([s.code for s in entities])))
+		slate.takecount  = len(entities)
+
+		for k in ('animator', 'lighting_camera', 'camera_assistant', 'camera',
+				  'lens', 'aperture', 'rotate', 'local_shoot', 'local_purged',
+				  'moved', 'machine'):
+			value = sorted(set([t[k] for t in slate.takes if t[k] is not None]))
+			if value:
+				slate[k] = value[0]
+	if commit:
+		slate.commit()
 
 def find_empty_groups(project, one=True):
 	"""
