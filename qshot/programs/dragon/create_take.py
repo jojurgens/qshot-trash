@@ -25,7 +25,7 @@ Name               Type     Default    Help
 **folder_icon**    *bool*   True       Show Dragon icons on folders. Windows only.
 =================  =======  ========== ============================================================================
 """
-
+from __future__ import print_function as _print_function
 import os
 import qshot
 from qshot import Path
@@ -99,6 +99,9 @@ def create_take_db(arg1, seqname='', shotname='',
                    require_audio = False,
                    local_shoot = True,
                    hostname = None,
+				   add_to_session = True,
+				   commit = True,
+				   return_entity = True,
 				   REFACTOR = False,
 				   DEBUG = False,
                    **swallow):
@@ -184,7 +187,11 @@ def create_take_db(arg1, seqname='', shotname='',
 	}
 	take_code = api.take.get_code(shot.code, layer, takenum)
 	take = api.create_take(shot.project, take_code, shot,
-						   sequence=shot.sequence, commit=True, **data)
+						   sequence=shot.sequence,
+						   add_to_session=add_to_session,
+						   commit=commit,
+						   return_entity=False,
+						   **data)
 
 	# Scan folder on disk to get file count etc
 	take = scan.scan_takedir(take, local_shoot=local_shoot, refresh_thumbnail=False, commit=True)
@@ -203,10 +210,13 @@ def create_take_db(arg1, seqname='', shotname='',
 	with open(metafile, 'w') as f:
 		json.dump(jsondata, f)
 
+	# Refetch take as api.Take instance. We are gradually changing to
+	# returning Entity by default, not SqlAlchemy instances. If we return a record
+	# here, it will become unbound from the session once gui is refreshed
 	if DEBUG:
-		return take, locals()
+		return take2, locals()
 	else:
-		return take
+		return take2
 
 def create_scene_folder(scenedir, folder_icon=dconfig.DESKTOP_INI):
 	"""Create the main *.dgn* folder, without any takes."""

@@ -1,3 +1,4 @@
+from __future__ import print_function as _print_function
 __all__ = ['create_take', 'update_take']
 
 import socket, os
@@ -5,7 +6,7 @@ import qshot
 import qshot.sql.model as m #import Project, Shot, Take, Activity
 
 import _base as base
-from find import find
+from find import find, find_one
 
 def get_code(shotname, layer, takenum=1, exposure=1, **swallow):
 	return '%s_%s_t%s' % (shotname, layer, takenum)#, exposure)
@@ -36,7 +37,8 @@ def _update_or_create_take(take, project=None, shots=None, layer=None, takenum=N
 
 def create_take(project, code, shots, layer, takenum,
 				hostname=socket.gethostname().capitalize(),
-				commit=True, **kwargs):
+				add_to_session=True, commit=True, return_entity=True,
+				**kwargs):
 
 	project = base.resolve('Project', project)
 	take = m.Take.find_by(code=code, project_id=project.id)
@@ -56,11 +58,15 @@ def create_take(project, code, shots, layer, takenum,
 				  takenum = takenum,
 				  local_shoot = True, # always True?
 				  machine = hostname)
-
-	update_take(take, commit=commit, **kwargs)
+	if add_to_session:
+		take.add_to_session()
+	update_take(take, commit=False, **kwargs)
 
 	# Add 'take_created' activity
 	_take_created_activity(hostname, layer, takenum, kwargs, code, project, take, shots, commit=commit)
+
+	if return_entity:
+		return find_one('Take', id=take.id)
 
 	return take
 
