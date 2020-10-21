@@ -15,10 +15,11 @@ class ColumnConfig(ColumnConfig):
 			('id',            'id',          'int',       False, {'hidden': True}),
 			qshot.gui.columns.status.StatusColumn(gridConfig=gridConfig),
 			('shotcount',     'ShotCount',   'int',       False, {'cellDelegateClass': slate_cell.CountDelegate}),
-		    slate_cell.SlateCodeColumn(),
-			('shortname',     'ShortName',   'str',       False, {'hidden': True}),
+			('code',          '',            'str',       False, {'cellDelegateClass': slate_cell.CountDelegate}),
+		    slate_cell.SlateNameColumn(),
+			#('shortname',     'ShortName',   'str',       False, {'hidden': True}),
 		    tagEditor.TagColumn(),
-			('time_of_day',     '',          'str',       False, {'hidden': True}),
+			('time_of_day',     '',          'str',       False, {'hidden': False}),
 			('comment',         '',          'str',       True,  {'wordwrap': True}),
 
 

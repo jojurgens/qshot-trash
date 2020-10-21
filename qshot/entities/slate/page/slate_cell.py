@@ -22,28 +22,28 @@ import qshot.loggers2
 _LOGNAME = qshot.loggers2.getLogName(__file__)
 NAG = qshot.config.debug2.ANNOYING_LOGGING['Version.cell']
 
-class SlateCodeColumn(qgrid_columns.Column):
+class SlateNameColumn(qgrid_columns.Column):
     _defaults = {
 	    'datatype':   'str',
-	    'code': 'code',
-	    'nicename':   'Code',
+	    'code':       'name',
+	    'nicename':   'Name',
 	    'html':       True,
 	    'wordwrap':   True,
 	    'editable':   False
 	}
 
     def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
-		code = rowDataX['code']
+		name = rowDataX['name']
 		entry = {
-	        'value':   code,#.replace('_',' '),
-	        'display': '<font color=lightgreen>%s</font>' % code,
-	        'sort':   code,
+	        'value':   name,#.replace('_',' '),
+	        'display': '<font color=lightgreen>%s</font>' % name,
+	        'sort':   name,
 	        'pixmap': None,
 	        'hello':   'w30idw0'}
 
-		if qshot.api.slate._is_default_code(code):
+		if qshot.api.slate._is_default_name(name):
 			tokens = []
-			seqs = [x for x in code[1:].split('/q') if x]
+			seqs = [x for x in name[1:].split('/q') if x]
 			for seq in seqs:
 				seqname = seq[:5]
 				shots = seq[6:].split(' ')

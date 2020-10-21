@@ -104,7 +104,6 @@ class SideBar(shot_sidebar.SideBar):
 					value = [{'Yes': True, 'No': False}[cond['conditions'][2][0]]]
 					cond['conditions'][2] = value
 				condition_groups.append(cond)
-				print condition_groups[-1]
 
 		filters = {}
 		if condition_groups:

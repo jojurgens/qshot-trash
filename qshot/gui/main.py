@@ -1,10 +1,15 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function as _print_function
+
 __all__ = ['main','QshotWindow']
 """
 '%Y-%m-%d'
 '%Y-%m-%d %H.%M.%S'
 '%a, %B %d' - 'Fri, April 21'
 """
+# 2020-10-20
+# deprecate quick_create_take
+
 # BUGS March 2020
 """
 Creating thubnails on movie-based versions shorter than 6 frames (kutoppen q000.8_s001.0)
@@ -74,8 +79,7 @@ Fix Show Selected
 
 import os, sys, time
 import warnings
-import weakref
-
+import weakrefli
 TOTAL_TIME = time.time()
 print('%s\n%s\n' % (sys.executable, __file__))
 
@@ -382,7 +386,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				size = int(x)
 		font.setPixelSize(size)
 		QtGui.qApp.setFont(font)
-		print 'setFontSize(%i)' % size
+		print('setFontSize(%i)' % size)
 		if x=='-1':
 			cnf.fontSize = None
 		else:

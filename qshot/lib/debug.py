@@ -8,6 +8,7 @@ def wing(ignore_errors=True):
 	if os.getenv('WINGDB_ACTIVE'):
 		return
 	for pth in (
+		#r'C:\Program Files (x86)\Wing Pro 8',
 		r'C:\Program Files (x86)\Wing IDE 6.1',
         r'C:\Program Files (x86)\Wing IDE 6.0',
 		r'C:\Program Files (x86)\Wing Pro 7.2',
@@ -35,6 +36,8 @@ def wing(ignore_errors=True):
 		print('Could not find WingIDE')
 	else:
 		raise OSError('Could not find WingIDE')
+if __name__=='__main__':
+	wing()
 
 def reload_scripts():
 	"""
@@ -91,10 +94,9 @@ def build_debug_button(what, parent, parentLayout):
 	import qshot.qt.qtwidgets as qtw
 	import qshot.icons2 as qicons
 	tips = {
-	    'wing': 'Connect to WingIde',
-	    'reload': ('Reload all scripts that have been changed since %s was started. '
-	               'Please note that this quite often will not work, and may cause '
-	               'errors that will require a restart'),
+	    'wing': 'Debug: Connect to WingIde',
+	    'reload': ('Debug: Reload all scripts that have changed since the current session was started. '
+	               'Please note that this may cause errors that will require a restart'),
 	    'log': 'Show LogWindow. Logging must be enabled in qshot.logging'
 	}
 	icons = {
@@ -105,7 +107,7 @@ def build_debug_button(what, parent, parentLayout):
 	signal = {
 	    'wing': wing,
 	    'reload': reload_scripts,
-	    'log': lambda *x: os.startfile(qshot_deploy.SYS_PATH['logview'] + '/logview/MAIN.pyw')}
+	    'log': lambda *x: show_logwindow()}
 
 	button = qtw.FlatHoverButt2(parent, icon=icons[what],
 	                            flat=True, fixedSize=(30, 16),
@@ -124,9 +126,11 @@ def build_wing_button(parent, parentLayout=None):
 def build_logwindow_button(parent, parentLayout=None):
 	return build_debug_button('log', parent, parentLayout)
 
-def show_logwindow():
-	import qshot.loggers2
-	qshot.loggers2.showWindow()
+def show_logwindow(level=10):
+	import logging
+	logging.getLogger('qshot').setLevel(level)
+	os.startfile(qshot_deploy.SYS_PATH['logview'] + '/logview/MAIN.pyw')
+	#qshot.loggers2.showWindow(level=qshot.loggers2.DEBUG)
 
 def build_debugbar(parent, app=None):
 	from qshot.qt import QtGui, QtCore, Qt
@@ -140,22 +144,16 @@ def build_debugbar(parent, app=None):
 			super(DebugBar, self).__init__(parent)
 			if app:
 				self.app18 = qshot.connect_app2018(self, app)
-			self.setToolTip('fg31a3')
+
 			with qtw2.HBoxLayout(margins=0) as self.buttonLayout:
 				self.setLayout(self.buttonLayout)
 				self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
-					                                           QtGui.QSizePolicy.Fixed))
+															QtGui.QSizePolicy.Fixed))
 
 				qtw2.PushButton(self, fixedSize=(20,29), flat = True,
 					                icon = qicons.icons.info_12,
+									toolTip = 'Debug: Show all names of all gui widget as tooltips',
 					                clicked = lambda: qth.addWidgetToolTips(parent))
-
-				#self.setMaximumWidth(190)
-
-				#qtw2.PushButton(self, flat = True,
-				#                    fixedSize = (18, 18),
-				#                    icon = qicons.actions.duplicate_window.getQIcon(),
-				#                    clicked = self._startNew)
 
 				if app:
 					qtw2.PushButton(self, fixedSize=(20,29), flat = True,
@@ -163,6 +161,7 @@ def build_debugbar(parent, app=None):
 					                clicked = self.app18.preferences2018.save_preferences)
 				build_reload_button(self, self.buttonLayout)
 				build_wing_button(self, self.buttonLayout)
+				build_logwindow_button(self, self.buttonLayout)
 	return DebugBar(parent, app)
 
 

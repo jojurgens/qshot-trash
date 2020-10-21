@@ -103,9 +103,8 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 			elif pretty_name in kwargs:
 				kwargs[k] = kwargs[pretty_name]
 
-		kwargs['modified'] = kwargs.get('modified_datetime')
-
-		super(Version, self).__init__(_dont_set_code=True, **kwargs)
+##		kwargs['modified'] = kwargs.get('modified_datetime')
+##		super(Version, self).__init__(_dont_set_code=True, **kwargs)
 
 
 	def get(self, key, default=qshot._NO_VALUE):

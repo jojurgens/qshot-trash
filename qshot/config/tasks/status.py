@@ -274,7 +274,7 @@ def get_statuses(entity_type, projectname, step='', caller=''):
 
 def _get_cached_statuses(entity_type, projectname):
 	from qshot.config.tasks.step import get_steps
-	# NOTE: Status is onl really used on Task? Should we call it Stage elsewhere? Nah
+
 	if not STATUSES._inited:
 		STATUSES._init()
 	# first see if a specific list of statuses have been defined for entities of
@@ -298,7 +298,7 @@ def _get_cached_statuses(entity_type, projectname):
 		if not status_list:
 			# on most none-task entity types, we use the task steps as statuses
 			tm = str(time.time()).split('.')[0]
-			ID = 'DEFAULT %s STATUS - %s' % (entity_type, tm)
+			ID = 'DEFAULT %s STATUS ls0wkw - %s' % (entity_type, tm)
 			status_list = [ID, 'wtg', 'rdy']
 			status_list.extend(get_steps(entity_type, projectname))
 			status_list.extend(['fin', 'omt', 'hld'])
