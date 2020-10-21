@@ -4,7 +4,7 @@ import os, time
 import unittest
 
 import qshot
-from  qshot import api 
+from  qshot import api
 import qshot.sql.model as m
 from qshot.sql.helpers import print_query
 from qshot.lib.helpers import run_test
@@ -101,11 +101,11 @@ class test_Sql_ShotGroup(unittest.TestCase):
 		print
 
 	def test_code(self):
-		print 'q1_s1'         , sl.get_code(['q001.0_s001.0'])
-		print 'q1_s1-2'       , sl.get_code(['q001.0_s001.0', 'q001.0_s002.0'])
-		print 'q1_s1-2,10'    , sl.get_code(['q001.0_s001.0', 'q001.0_s002.0', 'q001.0_s010.0'])
-		print 'q1_s1,10'      , sl.get_code(['q001.0_s001.0', 'q001.0_s010.0'])
-		print 'q1_s1,10/q2_s1', sl.get_code(['q001.0_s001.0', 'q001.0_s010.0', 'q002.0_s001.0'])
+		print 'q1_s1'         , sl.get_name(['q001.0_s001.0'])
+		print 'q1_s1-2'       , sl.get_name(['q001.0_s001.0', 'q001.0_s002.0'])
+		print 'q1_s1-2,10'    , sl.get_name(['q001.0_s001.0', 'q001.0_s002.0', 'q001.0_s010.0'])
+		print 'q1_s1,10'      , sl.get_name(['q001.0_s001.0', 'q001.0_s010.0'])
+		print 'q1_s1,10/q2_s1', sl.get_name(['q001.0_s001.0', 'q001.0_s010.0', 'q002.0_s001.0'])
 		print
 
 def _shotgroups_to_slates(projectname):
@@ -113,9 +113,9 @@ def _shotgroups_to_slates(projectname):
 								  joinedload=['shots'])
 	slates = []
 	for i, gr in enumerate(shotgroups):
-		print(gr)
 		shots = [s for s in gr.shots if not s.retired]
 		if shots:
+			print('%s (%i shots' % (gr, len(shots)))
 			slate = sl.create_slate(project=gr.project,
 									shots=shots,
 									shotgroup=gr,
@@ -140,14 +140,14 @@ def _shots_to_slates(projectname):
 
 def create_empty_slate(shot_ids, name=''):
 	shots = api.resolve('Shot', shot_ids)
-	return sl.create_slate(shots[0].project, shots, name=name, auto_set_name=False)
+	return sl.create_slate(shots[0].project, shots, name=name, auto_set_name=True)
 
 def run():
 	run_test(test_Sql_ShotGroup)
 
 if __name__=='__main__':
 	slate = create_empty_slate([44892, 47241], 'Mommy wants another slate on these two shots')
-	
+
 	if os.getenv('QSHOT_SQLITE'):
 		run()
 	import qshot.sql.events

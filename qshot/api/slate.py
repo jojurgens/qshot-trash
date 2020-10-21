@@ -28,7 +28,9 @@ def create_slate(project, shots=None, unit='', setup='', shoot_start=None, shoot
 	# Get all existing slates on project to know what the next number will be
 	# This is disabled wile we fix default sorting in Qshot
 	count = len(m.Slate.find(m.Slate.project_id==project.id, precommit=False))
-	args['code'] = name or '%s_%04d' % (project.code, count+1)
+	args['code'] = name or 'slate_%04d' % (count+1)
+	if name:
+		args['name'] = name
 
 	# Create the slate
 	slate = m.Slate(**args)
@@ -40,7 +42,7 @@ def create_slate(project, shots=None, unit='', setup='', shoot_start=None, shoot
 	return slate
 
 
-def get_code(shotnames):
+def get_name(shotnames):
 	if not shotnames:
 		return 'Empty slate'
 	seqs_shots = {}
@@ -60,9 +62,11 @@ def get_code(shotnames):
 		name.append('%s_%s' % (shortseq, ' '.join(shotnames)))
 	return '/'.join(name)
 
-def _is_default_code(code):
-	if len(code) > 8:
-		return (code[0], code[4]) == ('q', '.') and 's' in code
+def _is_default_name(name):
+	if not name:
+		return True
+	if len(name) > 8:
+		return (name[0], name[4]) == ('q', '.') and 's' in name
 
 def get_shortname(shotnames):
 	if not shotnames:
@@ -148,8 +152,8 @@ def set_shots(slate, shots, commit=False):
 
 	# Cheap hack to figure out if slate has default name (seqs/shots).
 	# If so, auto update the code
-	if _is_default_code(slate.code) or slate.code=='Empty Slate':
-		slate.code = get_code(shotnames)
+	if _is_default_name(slate.name) or slate.name=='Empty Slate':
+		slate.name = get_name(shotnames)
 
 	slate.shortname = get_shortname(shotnames)
 	slate.shotnames = ','.join(sorted(set([s.code for s in shots])))
