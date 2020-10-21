@@ -32,20 +32,18 @@ def _log1(level, text, verbosity, start_time=0, housekeeping=False):
 	return
 	#_log('qshot/scan_take', level, text, verbosity, start_time)
 
-
-def find_takes(shots):
-	for shot in shots:
-		for local_shoot in (True,False):
-			paths = take_paths.get_paths(local_shoot=local_shoot, **shot)
-			if paths['scene_dir'].exists():
-				takedirs = paths['scene_dir'].dirs()
-				for takedir in takedirs: # takedir = takedirs[0]
-					try:
-						takedata = take_paths.resolve_takedata_from_path(takedir)
-					except:
-						continue
-					scan_takedir(takedata)
-
+##def find_takes(shots):
+##	for shot in shots:
+##		for local_shoot in (True,False):
+##			paths = take_paths.get_paths(local_shoot=local_shoot, **shot)
+##			if paths['scene_dir'].exists():
+##				takedirs = paths['scene_dir'].dirs()
+##				for takedir in takedirs: # takedir = takedirs[0]
+##					try:
+##						takedata = take_paths.resolve_takedata_from_path(takedir)
+##					except:
+##						continue
+##					scan_takedir(takedata)
 
 def scan_takedir(take,
                  refresh_thumbnail = None,
@@ -65,6 +63,7 @@ def scan_takedir(take,
 	del(verbosity, start_time)
 
 	TAKE = api.resolve('Take', take, joinedload=['shots'])
+	assert take is TAKE
 	project = TAKE.project
 	shot = TAKE.shots[0]
 	code, takedata = TAKE.code, TAKE.extract()
@@ -597,7 +596,11 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 def very_cheap_exposure_hack(db_versions):
 	changed = False
 	for v in db_versions:
-		frame = v.pathXX() % v.source_in
+		frame = v.pathXX()
+		if '%jpg' in frame:
+			print("%jpg in frame 2020-09")
+			frame = frame.replace('%jpg', 'jpg')
+		frame = frame % v.source_in
 		exposures = []
 		for i in range(16):
 			if Path(frame.replace('X1','X%i'%(i+1))).exists():
