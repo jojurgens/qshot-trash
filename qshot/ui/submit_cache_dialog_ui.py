@@ -43,6 +43,7 @@ class Ui_Dialog(object):
 
 		self.submit_enable_runup = QtGui.QCheckBox(Dialog)
 		self.submit_enable_runup.setObjectName(_fromUtf8("submit_enable_runup"))
+		self.submit_enable_runup.setChecked(True)
 		self.horizontalLayout.addWidget(self.submit_enable_runup)
 
 		self.submit_cache = QtGui.QCheckBox(Dialog)
