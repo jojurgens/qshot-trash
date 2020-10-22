@@ -79,7 +79,7 @@ Fix Show Selected
 
 import os, sys, time
 import warnings
-import weakrefli
+import weakref
 TOTAL_TIME = time.time()
 print('%s\n%s\n' % (sys.executable, __file__))
 
@@ -676,8 +676,16 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 		elif what == c.CMD_SHOW_QTAKE2:
 			import qshot.entities.take.page.take_actions as take_actions
-			gui = take_actions.show_qtake2(self, entity=args['entity'])
-			self._dialogs[c.DLG_QTAKE].append(weakref.proxy(gui))
+			try:
+				gui = take_actions.show_qtake2(self, entity=args['entity'])
+				self._dialogs[c.DLG_QTAKE].append(weakref.proxy(gui))
+			except qshot.exc.NothingFoundError as err:
+				self.app.show_error(str(err))
+				#reply = QtGui.QMessageBox.question(self.widget,
+				#								   'Nada',
+				#										 ('This will restore all of Qshot\'s default settings. \n'
+				#										  'Do you want to continue?'),
+				#										 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No)
 
 		elif what in ('jump_to', 'jump_to2', 'setSelectedSequences'):
 			# When jumping from sequence to shot page,

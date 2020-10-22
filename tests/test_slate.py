@@ -11,7 +11,7 @@ from qshot.lib.helpers import run_test
 import qshot.api.slate as sl
 
 import _setup_testdata
-_setup_testdata.create_current_user()
+_setup_testdata.create_current_user('qshot')
 
 
 class test_Sql_ShotGroup(unittest.TestCase):
@@ -115,7 +115,7 @@ def _shotgroups_to_slates(projectname):
 	for i, gr in enumerate(shotgroups):
 		shots = [s for s in gr.shots if not s.retired]
 		if shots:
-			print('%s (%i shots' % (gr, len(shots)))
+			print('%s (%i shots)' % (gr, len(shots)))
 			slate = sl.create_slate(project=gr.project,
 									shots=shots,
 									shotgroup=gr,
@@ -145,14 +145,23 @@ def create_empty_slate(shot_ids, name=''):
 def run():
 	run_test(test_Sql_ShotGroup)
 
-if __name__=='__main__':
-	slate = create_empty_slate([44892, 47241], 'Mommy wants another slate on these two shots')
+import qshot.sql.events
+qshot.sql.events.NO_EVENTS2 = False
+slates = m.Slate.find(joined_load=['shots'])
+for i, slate in enumerate(slates):
+	print(i, slate)
+	#slate.name = sl.get_name([s.code for s in slate.shots])
+	sl.set_shots(slate, slate.shots)
+m.Slate.commit()
 
-	if os.getenv('QSHOT_SQLITE'):
-		run()
-	import qshot.sql.events
-	qshot.sql.events.NO_EVENTS2 = True
-	_shotgroups_to_slates('kardemommeby')
-	_shots_to_slates('kardemommeby')
-	_shotgroups_to_slates('solan2')
-	_shots_to_slates('solan2')
+##if __name__=='__main__':
+##	slate = create_empty_slate([44892, 47241], 'Mommy wants another slate on these two shots')
+##
+##	if os.getenv('QSHOT_SQLITE'):
+##		run()
+##	import qshot.sql.events
+##	qshot.sql.events.NO_EVENTS2 = False
+##	_shotgroups_to_slates('kardemommeby')
+##	_shots_to_slates('kardemommeby')
+##	_shotgroups_to_slates('solan2')
+##	_shots_to_slates('solan2')

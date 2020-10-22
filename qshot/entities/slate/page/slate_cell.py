@@ -29,7 +29,7 @@ class SlateNameColumn(qgrid_columns.Column):
 	    'nicename':   'Name',
 	    'html':       True,
 	    'wordwrap':   True,
-	    'editable':   False
+	    'editable':   True
 	}
 
     def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
@@ -60,6 +60,7 @@ class CountDelegate(qgrid_delegates.BaseDelegate):
 		self._colors = {
 		    'darkGrey': QtGui.QColor('darkgrey'),
 		    #'orange':   QtGui.QColor('orange'),
+		    'lightblue':   QtGui.QColor('lightblue'),
 		    'black':    QtGui.QColor(1,1,1),
 		    'yellow':   QtGui.QColor('yellow'),
 		    'red':      QtGui.QColor('red'),
@@ -71,14 +72,20 @@ class CountDelegate(qgrid_delegates.BaseDelegate):
 
 		fontColor, bgColor = qgrid_delegates.BaseDelegate.getColors2019(
 		    self, painter, option, index, columnConfig, itemX, colConfigX, rowDataX, cellDataX)
-		value = cellDataX['value']
-
-		if not value:
-			return  self._colors['darkGrey'], bgColor
-		elif value==1:
-			return  self._colors['grey200'], bgColor
+		value = rowDataX['shotcount']
+		if colConfigX.code=='shotcount':
+			if not value:
+				return  self._colors['darkGrey'], bgColor
+			elif value==1:
+				return  self._colors['darkGrey'], bgColor
+			else:
+				return  self._colors['orange'], bgColor
 		else:
-			return  self._colors['orange'], bgColor
+			if value and value > 1:
+				return  self._colors['yellow'], bgColor
+			elif value==1:
+				return  self._colors['lightblue'], bgColor
+
 
 
 class VersionMasterDelegate(qgrid_delegates.CheckBoxDelegate):

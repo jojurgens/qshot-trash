@@ -37,6 +37,8 @@ def show_qtake2(parent, entity, caller=''):
 		shot = slate.shots[0]
 	elif entity['entity_type']=='Shot':
 		shots = m.Shot.find(m.Shot.id==entity['id'], joinedload=['slates'])
+		if not shots[0].slates:
+			raise qshot.exc.NothingFoundError('Shot %s has no slates' % shots[0].code)
 		slate = shots[0].slates[0]
 	else:
 		take = m.Take.find_one(m.Take.id==entity['id'], joinedload=['slates'])

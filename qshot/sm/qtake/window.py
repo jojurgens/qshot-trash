@@ -66,6 +66,245 @@ RESOURCES = os.path.dirname(__file__) + '/resources/'
 if __name__=='__main__':
 	LOG.debug('imported modules: in {:.2f} seconds'.format(time.time()-tm))
 
+class SlateApp(object):
+
+	def fetch_takes(self):
+		self._log.debug('')
+		from qshot.sql.model import Take
+		projectname, seqname, shotname = self.GET_SHOTSHIT()
+
+		self.takes = Take.find(Take.projectname==projectname,
+							   Take.shotname==shotname)
+		return self.takes
+
+	def get_paths(self, local_shoot=None):
+		self._log.nag('')
+		if not LOCAL_SHOOT: # 1.0.4
+			local_shoot = False
+		elif local_shoot is None:
+			local_shoot = self.is_local_shoot()
+		projectname, seqname, shotname = self.GET_SHOTSHIT()
+		return paths.get_paths(projectname, seqname, shotname,
+							   self.form.gui.f_layer.currentText(),
+							   self.form.gui.f_takenum.value(),
+							   local_shoot = local_shoot,
+							   get_audio = True)
+
+	##def is_local_shoot(self):
+	##	if not LOCAL_SHOOT:
+	##		return False
+	##	if self.form.current_take:
+	##		return self.form.current_take['local_shoot'] and not self.form.current_take['moved']
+	##	else:
+	##		if not LOCAL_SHOOT: # 1.1
+	##			qshot.PRINT('Warning: Local shoot is disabled')
+	##			return False
+	##		return self.form.gui.cb_local_shoot.isChecked()
+    #
+	##def load_take(self):
+	##	self.form.set_edit_mode(edit, reload_takes=True, select_take=load_take)
+    #
+	#def __commands(): pass
+
+	def open_dir(self):
+		self._log.debug('')
+		if not self.form.current_take:# 1.0.3 - use current_take, not path field
+			QtGui.QMessageBox.warning(self.form.gui.centralwidget,
+									  'Error', 'No take loaded',
+									  QtGui.QMessageBox.Ok)
+			return
+		try:
+			paths = self.get_paths()#form.gui.f_path.text()
+			paths['take_dir'].startfile()
+		except Exception as err:
+			err = QtGui.QMessageBox.warning(self.form.gui.centralwidget,
+											'Error', str(err),
+											QtGui.QMessageBox.Ok)
+	def copy_path(self):
+		self._log.debug('')
+		self._log.debug(self, x)
+		paths = self.get_paths()
+		root = paths['root']
+		if not root.exists():
+			QtGui.QMessageBox.warning(self.form.gui.centralwidget,
+									  'Missing Folder', '%s does not exist.' % root,
+									  QtGui.QMessageBox.Ok)
+
+		clipboard = QtGui.QApplication.clipboard()
+		clipboard.setText(str(paths['root']).replace('/','\\'))
+
+	def _createTakeCommand(self, layers_takenums):
+		for layer, takenum in layers:
+			self.createTake(layer, takenum)
+
+
+	def createTake(self, layer, takenum, create_db=True, create_files=True):
+		self._log.info('Create take %s %i' % (layer, takenum))
+		# TODO: Extract this to a separate script/method
+
+		paths = self.get_paths()
+
+		# test database connection here, BUT MAKE IT WORK ANYWAY!!!
+		if paths['xml'].exists():
+			# 1.0.4 DANGER: Test both local and server, or database
+			AngryBobby(self, message='Take already exists', showCancel=False)
+			# todo: Maybe we should still make sure it's registered in database
+			return
+
+		local_shoot = self.is_local_shoot()# 1.0.4
+
+		if not local_shoot and LOCAL_SHOOT: # 1.0.3
+			reply = QtGui.QMessageBox.question(self, 'Creating take on server',
+											   ('Local shoot is disabled. Are you sure you want to\n'
+												'create a take on the server?'),
+											   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+											   QtGui.QMessageBox.No)
+			if reply == QtGui.QMessageBox.No:
+				return
+
+		if 'q666' not in self.args['seqname'] and self.args['projectname'] != qshot.KARDEMOMMEBY:
+			# Stupid SubShot hack - no time to deal with this properly
+			if not self._validate_xsheet(paths['xsheet']):# and :
+				return
+
+		if not self.form.gui.f_layer.currentText():
+			QtGui.QMessageBox.warning(self, 'Error', 'Please select layer',
+									  QtGui.QMessageBox.Ok)
+			return
+
+		if 1: # try except
+			def _on_error(message):
+				return AngryBobby(self, 'Create Take Error', message, showCancel=False)
+
+			# 2.3.7
+			def do_create():
+				import qshot.programs.dragon.create_take as create
+				args = dict(
+					arg1     = self.args['projectname'],
+					seqname  = self.args['seqname'],
+					shotname = self.args['shotname'],
+					layer    = self.form.gui.f_layer.currentText(),
+					takenum  = self.form.gui.f_takenum.value(),
+
+					lens     = self.form.get('lens'),
+					camera   = self.form.get('camera'),
+					comment  = self.form.get('comment'),
+					aperture = self.form.get('aperture'),
+					shutter  = self.form.get('shutter'),
+					iso      = self.form.get('iso'),
+
+					animator         = self.form.get('animator'),
+					lighting_camera  = self.form.get('lighting_camera'),
+					camera_assistant = self.form.get('camera_assistant'),
+
+					create_files = create_files,
+					paths        = paths,
+					copy_xsheet  = paths['xsheet'].exists(),
+					local_shoot  = local_shoot,
+					error_callback=_on_error
+				)
+				new_take = create.create_take_db(**args)
+				return new_take
+
+			try:
+				new_take = do_create()
+			except Exception as err:
+				self.show_proper_error(err)
+				err.message = err.__class__.__name__ + ': ' + err.message
+				# raise original exception, for proper logging and such
+				raise CreateTakeError, err, sys.exc_info()[2]
+				return
+
+			if not new_take:
+				return
+
+			self.take_created.emit(new_take)
+			self.form.set_edit_mode('edit', reload_takes=True,
+									select_take=new_take)
+			if self._showDialogs:
+				QtGui.QMessageBox.information(self, 'Happy', 'Take created')
+
+			if self.form.gui.cb_auto_launch.isChecked():
+				self.form.dragon_launch('take')
+
+	def createMockFrame(self):
+		if not self._enableTestShoot:
+			ask = QtGui.QMessageBox.question(self, 'Testy',
+											 'Do you want to enable creating test frames?',
+											 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+											 QtGui.QMessageBox.Yes)
+			if ask == QtGui.QMessageBox.No:
+				return False
+			else:
+				self._enableTestShoot = True
+
+		self._log.debug('')
+		self.setCursor(QtCore.Qt.BusyCursor)
+
+		paths = self.get_paths()
+
+		if not paths['take_dir'].exists():
+			AngryBobby(self, 'Oh dear lord',
+					   'Create the take first, you mongrel',
+					   showCancel=False)
+			return
+
+		self.form.click.play()
+		dcommands.create_mock_frame(paths)
+		self.setCursor(QtCore.Qt.ArrowCursor)
+
+	def set_status(self, status):
+		if status in ('omt','rej'):
+			import qshot.api.take as api_take
+			take = self.form.current_take
+			if not take:
+				QtGui.QMessageBox.information(self, 'Error',
+											  'Please select a take first',
+											  QtGui.QMessageBox.Ok)
+				return
+			api.update_take(take, status = status)
+			self.take_saved.emit(take)
+		elif status=='apr':
+			take_commands.ApproveShoot(self.CURRENT_SHOT, widget=self)
+			self.shoot_approved.emit()
+		elif status=='fin':
+			take_commands.FinishShoot(self.CURRENT_SHOT, widget=self)
+			self.shoot_finished.emit()
+
+	def saveSlateData(self):
+		if self.form._setting_initial_values:
+			return
+		if not self.slate:
+			return
+		self._log.debug('')
+		slate = api.find_one('Slate', id=self.slate['id'])
+		gui = self.form.gui
+
+		status = gui.f_status.getValue()
+		if status:
+			take_commands.set_take_status(take, status, widget=self)
+			status = status.code
+
+		args = dict(
+			lens     = qth.getValue(gui.f_lens),
+			camera   = qth.getValue(gui.f_camera),
+			shutter  = qth.getValue(gui.f_shutter),
+			iso      = qth.getValue(gui.f_iso),
+			aperture = qth.getValue(gui.f_aperture),
+			comment  = qth.getValue(gui.f_comment),
+			animator = qth.getValue(gui.f_animator),
+			lighting_camera  = qth.getValue(gui.f_lighting_camera),
+			camera_assistant = qth.getValue(gui.f_camera_assistant))
+
+		api.update_take(take, commit=True, **args)
+		self.take_saved.emit(take)
+
+	def finish_shoot(self, *x):
+		reload(take_commands)
+		take_commands.FinishShoot(self.args['shot_id'], widget=self)
+		self.take_apr_fin.emit('apr/fin')
+
+
 class QTakeWindow(QtGui.QMainWindow):
 	take_created = QtCore.pyqtSignal(object)
 	take_saved = QtCore.pyqtSignal(object)

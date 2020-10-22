@@ -492,6 +492,9 @@ class SplitTabWidget(QtGui.QSplitter):
 			splitTabW = selectedTab.parent() # dsplit_w
 			while not isinstance(splitTabW, SplitTabWidget):
 				splitTabW = splitTabW.parent() # dsplit_w
+		if splitTabW is None:
+			raise Exception('Failed to get splitTabWidget')
+
 		self._log.nag("  dropped on SplitTabWidget '%s'" % splitTabW.objectName())
 
 		self._selected_tab_widget = None

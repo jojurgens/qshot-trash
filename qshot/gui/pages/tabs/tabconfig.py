@@ -85,11 +85,11 @@ class TabConfig(splitTabManager.SplitTabManager):
 		                  'title': 'Render', 'icon': qicons.logos.qube_artistview.QIcon,
 			              'trf_hello': '5ha34'}])
 
-			if self._stopMotion:
-				TABS.append([TABNAMES.shotcards,
-					         {'class': 'qshot.sm.shotcards.shotcard_widget.ShotCardWidget',
-					          'trf_pageType': 'ShotCards', 'code': TABNAMES.shotcards,
-					          'title': 'ShotCards', 'icon': qicons.view.shotcard_form.QIcon}])
+			##if self._stopMotion:
+			##	TABS.append([TABNAMES.shotcards,
+			##		         {'class': 'qshot.sm.shotcards.shotcard_widget.ShotCardWidget',
+			##		          'trf_pageType': 'ShotCards', 'code': TABNAMES.shotcards,
+			##		          'title': 'ShotCards', 'icon': qicons.view.shotcard_form.QIcon}])
 
 		# Sequence > SmCuts
 		if pageType == 'Sequence':

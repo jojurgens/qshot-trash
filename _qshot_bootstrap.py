@@ -350,7 +350,7 @@ def setup_test_environment():
 	e.NO_EVENTS2 = True
 	return user
 
-def create_unittest_user():
+def create_unittest_user(name='unittest-user'):
 	"""
 	Create current user (qshot.LoggedInUser) so that tests running with an
 	empty SqLite db won't fail.

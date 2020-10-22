@@ -2,6 +2,52 @@ import os, sys
 import qshot
 from qshot import Path
 
+def __wing8(ignore_errors=True):
+	"""Connect to WingIDE's debugger."""
+	if os.getenv('WINGDB_ACTIVE'):
+		return
+	def do_IT(pth):
+		try:
+			print('Importing wingdbstub from %s' % pth)
+			sys.path.insert(0, pth)
+			import wingdbstub
+			print(wingdbstub)
+			wingdbstub.Ensure()
+			print('Connected to Wing IDE')
+			sys.path.pop(0)
+		except Exception as err:
+			sys.path.pop(0)
+			print('Connecting to WingIDE failed:\n%s' % repr(err))
+			if ignore_errors:
+				return False
+			else:
+				raise err
+		return True
+	print(os.getenv('WINGHOME'))
+	if os.getenv('WINGHOME'):
+		# Not that WINGHOME is only set when te deugger is running.
+		# So if we want to use a specific version of Wing when executing in
+		# standalone Python or from Debug / Debug Environment, we need to set
+		# this env var somewhere - like in Project Properties when launching as
+		# external process from Wing.
+		do_IT(os.getenv('WINGHOME'))
+		return
+
+	for pth in (
+		#r'C:\Program Files (x86)\Wing Pro 8',
+		r'C:\Program Files (x86)\Wing IDE 6.1',
+        r'C:\Program Files (x86)\Wing IDE 6.0',
+		r'C:\Program Files (x86)\Wing Pro 7.2',
+		r'C:\Program Files (x86)\Wing Pro 7.1',
+		r'C:\Program Files (x86)\Wing Pro 7.0',
+        r'C:\qvisten_pipeline\programfiles\WingIDE'):
+		if os.path.exists(pth):
+			if do_IT(pth):
+				return
+	if ignore_errors:
+		print('Could not find WingIDE')
+	else:
+		raise OSError('Could not find WingIDE')
 
 def wing(ignore_errors=True):
 	"""Connect to WingIDE's debugger."""

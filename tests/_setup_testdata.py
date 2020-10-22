@@ -1,7 +1,7 @@
 import os
 import qshot.sql.model as m
 
-def create_current_user():
+def create_current_user(username='unittest-user'):
 	"""
 	Create current user (qshot.LoggedInUser) so that tests running with an
 	empty SqLite db won't fail.
@@ -10,21 +10,21 @@ def create_current_user():
 
 	os.environ['DONT_SET_USER'] = '1'
 	if os.name=='nt':
-		os.environ['USER'] = 'unittest-user'
+		os.environ['USER'] = username
 	else:
-		os.environ['USERNAME'] = 'unittest-user'
+		os.environ['USERNAME'] = username
 
 	import qshot
 	import qshot.startup as startup
-	qshot.USERNAME = 'unittest-user'
-	startup.USERNAME = 'unittest-user'
-	startup.LoggedInUser._USERNAME = 'unittest-user'
+	qshot.USERNAME = username
+	startup.USERNAME = username
+	startup.LoggedInUser._USERNAME = username
 
-	if not m.User.find(m.User.login=='unittest-user', precommit=False):
-		user = m.User(code='unittest-user',
-			          shortname='unittest-user',
-			          email='unittest-user@qvisten.no',
-			          login='unittest-user')
+	if not m.User.find(m.User.login==username, precommit=False):
+		user = m.User(code=username,
+			          shortname=username,
+			          email=username+'@qvisten.no',
+			          login=username)
 		user.add_to_session()
 		startup.LoggedInUser._USER = user
 	del os.environ['DONT_SET_USER']

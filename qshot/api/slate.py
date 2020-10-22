@@ -29,8 +29,7 @@ def create_slate(project, shots=None, unit='', setup='', shoot_start=None, shoot
 	# This is disabled wile we fix default sorting in Qshot
 	count = len(m.Slate.find(m.Slate.project_id==project.id, precommit=False))
 	args['code'] = name or 'slate_%04d' % (count+1)
-	if name:
-		args['name'] = name
+	args['name'] = name or args['code']
 
 	# Create the slate
 	slate = m.Slate(**args)
@@ -157,10 +156,10 @@ def set_shots(slate, shots, commit=False):
 
 	slate.shortname = get_shortname(shotnames)
 	slate.shotnames = ','.join(sorted(set([s.code for s in shots])))
-	slate.time_of_day = ','.join(sorted(set([s.time_of_day for s in shots])))
+	slate.time_of_day = ','.join(sorted(set([s.time_of_day for s in shots if s.time_of_day])))
 	slate.shotcount = len(shots)
-
-	# Add all sets assigned to shots in slate as assets on slate
+##
+##	# Add all sets assigned to shots in slate as assets on slate
 
 	# Add seqs and takes from shots in slate
 	slate.sequences = list(set([s.sequence for s in shots if s.sequence])) or []
@@ -192,7 +191,7 @@ def sync_shot_assets(slate, commit=True): # Add all sets assigned to shots in sl
 	assets = []
 	for s in slate.shots:
 		assets.extend([a for a in s.assets
-					   if (a.type.lower()=='se2t'
+					   if (a.type.lower()=='set'
 						   and a not in assets and a not in slate.assets
 						   and not a.code.startswith('cg_'))])
 	#if assets:

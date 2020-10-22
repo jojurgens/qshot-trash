@@ -481,6 +481,9 @@ def local_machine_hack(paths):
 			paths[k] = v.lower().replace(unc, r'C:\qvisten')
 	return paths
 
+def get_slate_paths(slate):
+	slate = qshot.api.resolve('Slate', slate)
+	get_paths(projectname='', seqname='', shotname='', layer='', takenum=1, exposure_num=1, local_shoot=False, hostname=False, machine=False, moved=False, shot=None, get_audio=False, use_path_cache=True, dont_use_db=False)
 
 if __name__=='__main__':
 	paths1 = resolve_takedata_from_path('C:/qvisten/solan3/SHOOTING/q019-0_s032-6b.dgn/q019-0_s032-6b_Take_anim1-t3')

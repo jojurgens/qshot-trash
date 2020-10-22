@@ -565,7 +565,7 @@ def addAssets(page, targetRow, selectedRows, addEntities):
 		for target in targetEntities:
 			qshot.api.slate.set_shots(target, target.shots + addEntities, commit=True)
 			#target.shots.extend(addEntities)
-			updateColumns = ('code', 'seqcount', 'seqnames', 'shortname',
+			updateColumns = ('name', 'seqcount', 'seqnames', 'shortname',
 							 'shotnames', 'shotcount', 'assetnames',
 							 'updated_at', 'updated_by_str',
 							 'updated_by_id', 'id', 'entity_type')

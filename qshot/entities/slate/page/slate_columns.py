@@ -20,6 +20,7 @@ class ColumnConfig(ColumnConfig):
 			#('shortname',     'ShortName',   'str',       False, {'hidden': True}),
 		    tagEditor.TagColumn(),
 			('time_of_day',     '',          'str',       False, {'hidden': False}),
+			('moco',          '',            'bool',      False, {}),
 			('comment',         '',          'str',       True,  {'wordwrap': True}),
 
 
@@ -39,7 +40,6 @@ class ColumnConfig(ColumnConfig):
 			('unit',          '',            'int',       True,  {'hidden': True, 'columnGroup': 'Shoot'}),
 			('setup',         '',            'str',       True,  {'hidden': True, 'columnGroup': 'Shoot'}),
 			('optitrack',     '',            'bool',      True,  {'hidden': True, 'columnGroup': 'Shoot'}),
-			('moco',          '',            'bool',      False, {}),
 
 			('camera',     '',               'str',      True,  {'hidden': True, 'columnGroup': 'Camera'}),
 			('lens',       '',               'str',      True,  {'columnGroup': 'Camera'}),
