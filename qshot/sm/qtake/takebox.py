@@ -1,3 +1,4 @@
+import logging
 from functools import partial
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qtwidgets2 as qtw
@@ -5,12 +6,14 @@ import qshot.config.tasks.status as cnf_status
 import qshot.qt.projexui
 import projexui.widgets.xtreewidget.xtreewidget as xtree
 
+LOG = logging.getLogger(__name__)
 _MOCK_DB = True
 
 class TakeWidget(QtGui.QGroupBox):
-	_default_layers = ['beauty', 'hdri', 'black']
-	takesSelected = QtCore.Signal(list)
-	setTakeStatus = QtCore.Signal(list, str)
+	_default_layers = ['beauty', 'mockup', 'black']
+	#takesSelected = QtCore.Signal(list)
+	setTakeStatusSignal = QtCore.Signal(list, str)
+	createTakeSignal = QtCore.Signal(list)
 
 	def __init__(self, parent):
 		QtGui.QGroupBox.__init__(self, parent)
@@ -22,13 +25,19 @@ class TakeWidget(QtGui.QGroupBox):
 		self.treeWidget.stuffSelected.connect(self.setButtonState)
 
 		self.ui.b_add.clicked.connect(self._showAddTakesDialog)
+		self.ui.b_create.clicked.connect(self.createTakeCommand)
 		for b in ('rej', 'omt', 'apr'):
-			self.ui.__dict__['b_'+b].clicked.connect(partial(self.setTakeStatus, None, b))
+			self.ui.__dict__['b_'+b].clicked.connect(partial(self.setTakeStatusSignal, None, b))
 
 		self.setButtonState()
 
+	def createTakeCommand(self):
+		LOG.info('User pushed Create button')
+		selected = self.treeWidget.selectedData()
+		self.createTakeSignal.emit([(sl['layer'], sl['takenum']) for sl in selected])
+
 	def setTakes(self, takes):
-		self.takes = takes
+		self.takes = takes or []
 		layernames = [t['layer'] for t in self.takes]
 		for default in self._default_layers:
 			if default not in layernames:
@@ -57,7 +66,7 @@ class TakeWidget(QtGui.QGroupBox):
 		self.takes = sorted(self.takes, key=lambda x: x['layer'])
 		self.setTakes(self.takes)
 
-	def setTakeStatus(self, takes, status):
+	def setTakeStatusSignal(self, takes, status):
 		if _MOCK_DB:
 			if takes is None:
 				takes = self.treeWidget.selectedData()
@@ -133,7 +142,6 @@ class TakeList(ListWidget):
 			item = QtGui.QTreeWidgetItem(self, data)
 			icon = self._icons.get(t['status'])
 			if icon:
-				print t.get('status'),  icon
 				item.setIcon(0, icon)
 			item.setTextAlignment(2, Qt.AlignRight)
 			item.setData(0, Qt.EditRole, t)
@@ -229,7 +237,28 @@ class wsldkskjdkjskdjksjdjskdjks:
 				self.gui.cb_force_launch.setChecked(False)
 				return
 
-
+##		def _statusButton_setChecked(self, what, state):
+##			self.statusButtons[what].blockSignals(True)
+##			self.statusButtons[what].setChecked(state)
+##			self.statusButtons[what].blockSignals(False)
+##
+##		def _on_statusButton_clicked(self, what):
+##			if not self.current_take and what in ('apr','rej'):
+##				self._statusButton_setChecked(what, False)
+##				QtGui.QMessageBox.information(self.gui.centralwidget, 'Error',
+##											  'Please select a take first',
+##											  QtGui.QMessageBox.Ok)
+##				return
+##			self._on_statusButton_clicked.emit(what)
+##
+##		def set_status_buttons(self, what):
+##			shot, take, shoot_task = self.DADDY.CURRENT_SHOT, self.current_take
+##			shoot_task = [t for t in shot.tasks if t.step=='shoot']
+##
+##			self._statusButton_setChecked('omt', take and take.status=='omt')
+##			self._statusButton_setChecked('rej', take and take.status=='rej')
+##			self._statusButton_setChecked('apr', shoot_task and shoot_task[0].status=='apr')
+##			self._statusButton_setChecked('fin', shoot_task and shoot_task[0].status=='fin')
 
 if __name__=='__main__':
 	takes = [

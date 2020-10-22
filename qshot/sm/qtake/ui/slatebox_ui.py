@@ -19,13 +19,16 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(363, 357)
+		Form.resize(392, 361)
 
-		self.verticalLayout = QtGui.QVBoxLayout(Form)
+		self.verticalLayout_4 = QtGui.QVBoxLayout(Form)
+		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
+
+		self.horizontalLayout = QtGui.QHBoxLayout()
+		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
+
+		self.verticalLayout = QtGui.QVBoxLayout()
 		self.verticalLayout.setObjectName(_fromUtf8("verticalLayout"))
-
-		self.horizontalLayout_3 = QtGui.QHBoxLayout()
-		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
 
 		self.button_shoot = FilmStripButton(Form)
 		self.button_shoot.setMinimumSize(QtCore.QSize(215, 0))
@@ -39,16 +42,25 @@ class Ui_Form(object):
 		self.button_shoot.setIconSize(QtCore.QSize(250, 264))
 		self.button_shoot.setFlat(True)
 		self.button_shoot.setObjectName(_fromUtf8("button_shoot"))
-		self.horizontalLayout_3.addWidget(self.button_shoot)
+		self.verticalLayout.addWidget(self.button_shoot)
+
+		spacerItem = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout.addItem(spacerItem)
+		self.horizontalLayout.addLayout(self.verticalLayout)
 
 		self.verticalLayout_3 = QtGui.QVBoxLayout()
 		self.verticalLayout_3.setObjectName(_fromUtf8("verticalLayout_3"))
 
-		self.b_finish_shot_2 = QtGui.QPushButton(Form)
-		self.b_finish_shot_2.setEnabled(True)
-		self.b_finish_shot_2.setMinimumSize(QtCore.QSize(80, 30))
-		self.b_finish_shot_2.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.b_finish_shot_2.setStyleSheet(_fromUtf8("QPushButton {\n"
+		spacerItem1 = QtGui.QSpacerItem(20, 8, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
+		self.verticalLayout_3.addItem(spacerItem1)
+
+		self.b_start_slate = QtGui.QPushButton(Form)
+		self.b_start_slate.setEnabled(True)
+		self.b_start_slate.setMinimumSize(QtCore.QSize(80, 25))
+		self.b_start_slate.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.b_start_slate.setToolTip(_fromUtf8(""))
+		self.b_start_slate.setStatusTip(_fromUtf8(""))
+		self.b_start_slate.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
 "    background: rgb(100,100,100);\n"
@@ -68,15 +80,19 @@ class Ui_Form(object):
 "    background:  rgb(85,85,85);\n"
 "	color:  rgb(125,125,125);\n"
 " }"))
-		self.b_finish_shot_2.setCheckable(True)
-		self.b_finish_shot_2.setObjectName(_fromUtf8("b_finish_shot_2"))
-		self.verticalLayout_3.addWidget(self.b_finish_shot_2)
 
-		self.b_finish_shot = QtGui.QPushButton(Form)
-		self.b_finish_shot.setEnabled(True)
-		self.b_finish_shot.setMinimumSize(QtCore.QSize(80, 30))
-		self.b_finish_shot.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.b_finish_shot.setStyleSheet(_fromUtf8("QPushButton {\n"
+		icon1 = QtGui.QIcon()
+		icon1.addPixmap(QtGui.QPixmap(_fromUtf8(":/status_shotgun/rdy")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.b_start_slate.setIcon(icon1)
+		self.b_start_slate.setCheckable(True)
+		self.b_start_slate.setObjectName(_fromUtf8("b_start_slate"))
+		self.verticalLayout_3.addWidget(self.b_start_slate)
+
+		self.b_finish_slate_2 = QtGui.QPushButton(Form)
+		self.b_finish_slate_2.setEnabled(False)
+		self.b_finish_slate_2.setMinimumSize(QtCore.QSize(80, 25))
+		self.b_finish_slate_2.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.b_finish_slate_2.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
 "    background: rgb(100,100,100);\n"
@@ -96,15 +112,50 @@ class Ui_Form(object):
 "    background:  rgb(85,85,85);\n"
 "	color:  rgb(125,125,125);\n"
 " }"))
-		self.b_finish_shot.setCheckable(True)
-		self.b_finish_shot.setObjectName(_fromUtf8("b_finish_shot"))
-		self.verticalLayout_3.addWidget(self.b_finish_shot)
 
-		self.comboBox = QtGui.QComboBox(Form)
-		self.comboBox.setObjectName(_fromUtf8("comboBox"))
-		self.verticalLayout_3.addWidget(self.comboBox)
-		self.horizontalLayout_3.addLayout(self.verticalLayout_3)
-		self.verticalLayout.addLayout(self.horizontalLayout_3)
+		icon2 = QtGui.QIcon()
+		icon2.addPixmap(QtGui.QPixmap(_fromUtf8(":/status_qshot/paused")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.b_finish_slate_2.setIcon(icon2)
+		self.b_finish_slate_2.setCheckable(True)
+		self.b_finish_slate_2.setObjectName(_fromUtf8("b_finish_slate_2"))
+		self.verticalLayout_3.addWidget(self.b_finish_slate_2)
+
+		self.b_finish_slate = QtGui.QPushButton(Form)
+		self.b_finish_slate.setEnabled(False)
+		self.b_finish_slate.setMinimumSize(QtCore.QSize(80, 25))
+		self.b_finish_slate.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.b_finish_slate.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background: rgb(100,100,100);\n"
+"    color: #FFF;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: orange;\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::checked {\n"
+"    background: green;\n"
+"	color: white;\n"
+" }\n"
+"QPushButton::disabled {\n"
+"    background:  rgb(85,85,85);\n"
+"	color:  rgb(125,125,125);\n"
+" }"))
+
+		icon3 = QtGui.QIcon()
+		icon3.addPixmap(QtGui.QPixmap(_fromUtf8(":/status_shotgun/apr")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.b_finish_slate.setIcon(icon3)
+		self.b_finish_slate.setCheckable(True)
+		self.b_finish_slate.setObjectName(_fromUtf8("b_finish_slate"))
+		self.verticalLayout_3.addWidget(self.b_finish_slate)
+
+		spacerItem2 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_3.addItem(spacerItem2)
+		self.horizontalLayout.addLayout(self.verticalLayout_3)
+		self.verticalLayout_4.addLayout(self.horizontalLayout)
 
 		self.horizontalLayout_2 = QtGui.QHBoxLayout()
 		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
@@ -195,8 +246,8 @@ class Ui_Form(object):
 		self.formLayout_4.setWidget(2, QtGui.QFormLayout.FieldRole, self.f_camera_assistant)
 		self.verticalLayout_12.addLayout(self.formLayout_4)
 
-		spacerItem = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_12.addItem(spacerItem)
+		spacerItem3 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_12.addItem(spacerItem3)
 		self.horizontalLayout_2.addWidget(self.groupBox_4)
 
 		self.groupBox_2 = QtGui.QGroupBox(Form)
@@ -307,22 +358,23 @@ class Ui_Form(object):
 		self.formLayout_5.setWidget(5, QtGui.QFormLayout.FieldRole, self.rotatedCheckBox)
 		self.verticalLayout_2.addLayout(self.formLayout_5)
 
-		spacerItem1 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_2.addItem(spacerItem1)
+		spacerItem4 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_2.addItem(spacerItem4)
 		self.horizontalLayout_2.addWidget(self.groupBox_2)
-		self.verticalLayout.addLayout(self.horizontalLayout_2)
+		self.verticalLayout_4.addLayout(self.horizontalLayout_2)
 
 		self.retranslateUi(Form)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
-		self.b_finish_shot_2.setToolTip(_translate("Form", "Set the shoot task to Final, and all takes to Shoot Done", None))
-		self.b_finish_shot_2.setStatusTip(_translate("Form", "Set the shoot task to Final, and all takes to Shoot Done", None))
-		self.b_finish_shot_2.setText(_translate("Form", "Start Slate", None))
-		self.b_finish_shot.setToolTip(_translate("Form", "Set the shoot task to Final, and all takes to Shoot Done", None))
-		self.b_finish_shot.setStatusTip(_translate("Form", "Set the shoot task to Final, and all takes to Shoot Done", None))
-		self.b_finish_shot.setText(_translate("Form", "Finish Slate", None))
+		self.b_start_slate.setText(_translate("Form", "Start Slate", None))
+		self.b_finish_slate_2.setToolTip(_translate("Form", "Set the shoot task to Final, and all takes to Shoot Done", None))
+		self.b_finish_slate_2.setStatusTip(_translate("Form", "Set the shoot task to Final, and all takes to Shoot Done", None))
+		self.b_finish_slate_2.setText(_translate("Form", "Pause Slate", None))
+		self.b_finish_slate.setToolTip(_translate("Form", "Set the shoot task to Final, and all takes to Shoot Done", None))
+		self.b_finish_slate.setStatusTip(_translate("Form", "Set the shoot task to Final, and all takes to Shoot Done", None))
+		self.b_finish_slate.setText(_translate("Form", "Finish Slate", None))
 		self.groupBox_4.setTitle(_translate("Form", "Shoot", None))
 		self.unitLabel.setText(_translate("Form", "Unit", None))
 		self.machineLabel.setText(_translate("Form", "Machine", None))
@@ -376,6 +428,7 @@ class Ui_Form(object):
 		self.rotatedLabel.setText(_translate("Form", "Rotated", None))
 
 from qshot.thumbnail.widgets import FilmStripButton
+import qshot.ui.icons.qrc
 
 if __name__ == "__main__":
 	import sys

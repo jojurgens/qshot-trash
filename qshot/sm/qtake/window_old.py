@@ -3,6 +3,8 @@ __version__ = '2.0-beta1'
 import os, time, sys, time
 import subprocess
 
+from qshot import wing
+wing()
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
 	# set sys.path
@@ -325,6 +327,7 @@ class CreateTakeGui(QtGui.QMainWindow):
 				return
 
 			self.take_created.emit(new_take)
+
 			self.form.set_edit_mode('edit', reload_takes=True,
 									select_take=new_take)
 			if self.args['_show_messageboxes']:

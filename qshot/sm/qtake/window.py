@@ -30,17 +30,16 @@ if __name__=='__main__':
 
 tm = time.time()
 import qshot
-from qshot import Path
+from qshot import Path, api
 import qshot.loggers2 as loggers
 
 if __name__=='__main__':
-	_qshotloggger = loggers.getLogger('qshot', loggers.DEBUG)
-	LOG = loggers.getLogger(__name__, loggers.DEBUG)
-	_qshotloggger.setLevel(loggers.INFO)
-	LOG.setLevel(loggers.DEBUG)
+	loggers.getLogger('qshot', loggers.INFO)
+	loggers.getLogger('qshot.sm', loggers.DEBUG)
+	LOG = loggers.getLogger(loggers.getLogName(__file__), loggers.DEBUG)
 
 	#loggers.addSocketHandler(_qshotloggger)
-	loggers.addSocketHandler(LOG)
+	loggers.addSocketHandler()
 
 	LOG.critical('CLEAR_LOG')
 	LOG.info('info')
@@ -48,21 +47,14 @@ if __name__=='__main__':
 	LOG.nag('nag')
 
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
-##import qshot.entities.shot.page.shot_actions as shot_actions
-##import qshot.qt.style.config.color as colorconf
-##import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons2
-##import qshot.entities.shot.form_old.shitform as shotform
-##import qshot.programs.dragon.commands as dcommands
 import qshot.sm.qtake.takebox as takebox
 import qshot.sm.qtake.slateform as slateform
 import qshot.sm.qtake.ui.windowlayout_ui as windowlayout_ui
 import qshot.programs.dragon.paths as paths
 import qshot.programs.dragon.config as dragon_config
-##import qshot.entities.shot.form_old.config as details_config
 
-LOCAL_SHOOT = True # 1.1
-STATUS_REFACTOR = False
+LOCAL_SHOOT = True
 SPLASHSCREEN = None
 
 class CreateTakeError(Exception):
@@ -93,21 +85,24 @@ class QTakeWindow(QtGui.QMainWindow):
 
 		self.DICT = self.__dict__
 
-		self.setWindowTitle('Qtake %s (Qshot %s' % (__version__, qshot.__version__))
-		self.setWindowIcon(qicons2.film.camera.getQIcon())
-
 		if not lazy:
 			self.build()
+
+		self.setWindowTitle('QTake %s' % __version__)
+		self.setWindowIcon(qicons2.launcher.camera.getQIcon())
 
 	def build(self):
 		self._log.debug('')
 		self.gui = windowlayout_ui.Ui_MainWindow()
 		self.gui.setupUi(self)
+		import qshot.lib.debug
+		dbg = qshot.lib.debug.build_debugbar(self)
+		self.gui.horizontalLayout_4.addWidget(dbg)
 
 		self.form = slateform.SlateForm(self)
-		self.form.signal_save.connect(self.save)
-		self.form.signal_shoot_frame.connect(self.createMockFrame)
-		self.form.signal_set_status.connect(self.set_status)
+		self.form.slateUpdatedSignal.connect(self.saveSlateData)
+		self.form.shootFrameSignal.connect(self.createMockFrame)
+		self.form.setSlateStatusSignal.connect(self.set_status)
 		self.form.set_values_from_shot(self.slate)
 
 		self.gui.slateBoxLayout.addWidget(self.form)
@@ -115,6 +110,9 @@ class QTakeWindow(QtGui.QMainWindow):
 		self.takeBox = takebox.TakeWidget(self)
 		self.gui.takeBoxLayout.addWidget(self.takeBox)
 		self.gui.label_shotname.setText(self.slate['code'])
+
+		self.takeBox.createTakeSignal.connect(self._createTakeCommand)
+
 		self.takeBox.setTakes(self.takes)
 
 	def showEvent(self, event):
@@ -123,7 +121,7 @@ class QTakeWindow(QtGui.QMainWindow):
 			SPLASHSCREEN.deleteLater()
 		super(QTakeWindow, self).showEvent(event)
 
-	def restoreWindowSettings(self): #228b save restore settings
+	def restoreWindowSettings(self): #228b saveSlateData restore settings
 		settings = super(QTakeWindow, self).restoreWindowSettings()
 		if self.form.current_take:
 			return
@@ -224,8 +222,13 @@ class QTakeWindow(QtGui.QMainWindow):
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(str(paths['root']).replace('/','\\'))
 
-	def create_take(self, create_db=True, create_files=True):
-		self._log.debug('')
+	def _createTakeCommand(self, layers_takenums):
+		for layer, takenum in layers:
+			self.createTake(layer, takenum)
+
+
+	def createTake(self, layer, takenum, create_db=True, create_files=True):
+		self._log.info('Create take %s %i' % (layer, takenum))
 		# TODO: Extract this to a separate script/method
 
 		paths = self.get_paths()
@@ -392,14 +395,13 @@ class QTakeWindow(QtGui.QMainWindow):
 			take_commands.FinishShoot(self.CURRENT_SHOT, widget=self)
 			self.shoot_finished.emit()
 
-	def save(self):
+	def saveSlateData(self):
 		if self.form._setting_initial_values:
 			return
-		if not self.form.current_take:
+		if not self.slate:
 			return
 		self._log.debug('')
-
-		take = self.form.current_take
+		slate = api.find_one('Slate', id=self.slate['id'])
 		gui = self.form.gui
 
 		status = gui.f_status.getValue()
@@ -417,7 +419,7 @@ class QTakeWindow(QtGui.QMainWindow):
 			animator = qth.getValue(gui.f_animator),
 			lighting_camera  = qth.getValue(gui.f_lighting_camera),
 			camera_assistant = qth.getValue(gui.f_camera_assistant))
-		import qshot.api.take as api_take
+
 		api.update_take(take, commit=True, **args)
 		self.take_saved.emit(take)
 
@@ -579,32 +581,110 @@ if __name__=='__main__':
 						  'thumbnail': {'imageHeight': 288,
 										'path':  qshot.storage('hakkebakke')+r'thumbnails\hakkebakke\Version\44858\q003.0_s002.0_thumbnail_%i.jpg',
 										'sizes': [64, 128, 240, 320, 512, 720]}}}
-	ARGS = {
-		'load_take': None,
-		'projectname': u'kardemommeby',
-		'seqname': u'q666.0',
-		'shot_id': 46063L,
-		'shot_length': 72L,
-		'shot_seconds': '3 sec',
-		'shotname': u'q666.0_s002.0',
-		'thumbnail': {'ext': 'jpg',
-					  'f-rev': '3.5_alpha21',
-					  'filmstrip': {
-						  'frames': 16,
-							 'gapsize': 5L,
-							 'path': u'S:/pipeline/qshot_storage2/thumbnails/kardemommeby/Version/167000/166542/q666.0_s002.0_filmstrip_%i.jpg',
-							 'sizes': '320'},
-					  'thumbnail': {
-						  'created_at': '2020-09-07 15:48:13.236000',
-						  'path': u'S:/pipeline/qshot_storage2/thumbnails/kardemommeby/Version/167000/166542/q666.0_s002.0_thumbnail_%i.jpg',
-						  'sizes': [64, 128, 240, 320, 512, 720],
-						  'sourceframe': 2039}
-					  }
-	}
+	SHOTS = [
+	    {'ID': {'code': u'q077.0_s000.6',
+	            'id': 47395L,
+	            'projectname': u'kardemommeby',
+	            'type': 'Shot'},
+	    '_cache_parent_child': u'',
+	    '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.0.1c', 'f-rev': '3.0.1c', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_created_at': '2020-09-22 15:32:05.360000', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/kardemommeby/Version/172000/172162/q077.0_s000.6_filmstrip_%i.jpg', 'source_in': 3001L, 'filmstrip_framenums': [3001, 3003, 3005, 3007, 3009, 3011, 3013, 3015, 3017, 3019, 3021], 'source': u'N:/kardemommeby/feature/output/cache_anim/q077.0/shots/q077.0_s000.6/v001/preview/q077.0_s000.6_cache_anim_v001.%05d.png', 'ext': 'png', 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 3011, 'filmstrip_created_at': '2020-09-22 15:32:05.360000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/kardemommeby/Version/172000/172162/q077.0_s000.6_thumbnail_%i.jpg', 'source_out': 3021L, 'filmstrip_frames': 11}",
+	    '_thumbnail2': u'{"filmstrip_sizes": "320", "t-rev": "3.0.1c", "f-rev": "3.0.1c", "thumbnail_sizes": "64,128,240,320,512,720", "thumbnail_created_at": "2020-09-22 15:32:05.360000", "filmstrip_path": "S:/pipeline/qshot_storage2/thumbnails/kardemommeby/Version/172000/172162/q077.0_s000.6_filmstrip_%i.jpg", "source_in": 3001, "filmstrip_framenums": [3001, 3003, 3005, 3007, 3009, 3011, 3013, 3015, 3017, 3019, 3021], "source": "N:/kardemommeby/feature/output/cache_anim/q077.0/shots/q077.0_s000.6/v001/preview/q077.0_s000.6_cache_anim_v001.%05d.png", "ext": "png", "filmstrip_gapsize": 2, "thumbnail_sourceframe": 3011, "filmstrip_created_at": "2020-09-22 15:32:05.360000", "thumbnail_path": "S:/pipeline/qshot_storage2/thumbnails/kardemommeby/Version/172000/172162/q077.0_s000.6_thumbnail_%i.jpg", "source_out": 3021, "filmstrip_frames": 11}',
+	    'audio': u'footage/q077.0/audio/q077.0_s000.6_v002.wav',
+	    'audio_offset': 0L,
+	    'code': u'q077.0_s000.6',
+	    u'created_by_id': None,
+	    'created_by_str': u'Carl',
+	    'cut_duration': 21L,
+	    'cut_in': 3001L,
+	    'cut_order': 0L,
+	    'cut_out': 3021L,
+	    'dialogue': u'',
+	    'dialogue_english': u'',
+	    'edit_in': 109L,
+	    'edit_out': 129L,
+	    'id': 47395L,
+	    'location': u'',
+	    'parent_id': None,
+	    'play_in': 0L,
+	    'play_out': 0L,
+	    'priority': 500L,
+	    u'project_id': 1008L,
+	    'projectname': u'kardemommeby',
+	    'retired': False,
+	    'scene_id': 2676L,
+	    'scenename': u'q077.0',
+	    'sec_per_day': 0.0,
+	    'seqname': u'q077.0',
+	    'sequence_id': 3683L,
+	    'shotgroup_id': None,
+	    'sm_anim': u'',
+	    'sm_camera': u'',
+	    'sm_focallength': 35.0,
+	    'sm_focuspull': False,
+	    'sm_framing': None,
+	    'sm_mattepaint': u'',
+	    'sm_moco': u'Fixed',
+	    'sm_notes': u'',
+	    'sm_passes': u'',
+	    'sm_rig': u'',
+	    'sm_set': u'',
+	    'sm_vfx': u'',
+	    'status': u'',
+	    'tagstr': u'',
+	    'time_of_day': u'Dramatic Evening',
+	    'title': u'',
+	    u'updated_by_id': None,
+	    'updated_by_str': u'Jo'}]
+	SLATE = {
+	    '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.0.1c', 'thumbnail_created_at': '2020-09-22 15:32:05.360000', 'thumbnail_sizes': '64,128,240,320,512,720', 'f-rev': '3.0.1c', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/kardemommeby/Version/172000/172162/q077.0_s000.6_filmstrip_%i.jpg', 'ext': 'png', 'filmstrip_framenums': [3001, 3003, 3005, 3007, 3009, 3011, 3013, 3015, 3017, 3019, 3021], 'source': u'N:/kardemommeby/feature/output/cache_anim/q077.0/shots/q077.0_s000.6/v001/preview/q077.0_s000.6_cache_anim_v001.%05d.png', 'source_in': 3001L, 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 3011, 'filmstrip_created_at': '2020-09-22 15:32:05.360000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/kardemommeby/Version/172000/172162/q077.0_s000.6_thumbnail_%i.jpg', 'source_out': 3021L, 'filmstrip_frames': 11}",
+	    '_thumbnail2': u'{"filmstrip_sizes": "320", "t-rev": "3.0.1c", "thumbnail_created_at": "2020-09-22 15:32:05.360000", "thumbnail_sizes": "64,128,240,320,512,720", "f-rev": "3.0.1c", "filmstrip_path": "S:/pipeline/qshot_storage2/thumbnails/kardemommeby/Version/172000/172162/q077.0_s000.6_filmstrip_%i.jpg", "ext": "png", "filmstrip_framenums": [3001, 3003, 3005, 3007, 3009, 3011, 3013, 3015, 3017, 3019, 3021], "source": "N:/kardemommeby/feature/output/cache_anim/q077.0/shots/q077.0_s000.6/v001/preview/q077.0_s000.6_cache_anim_v001.%05d.png", "source_in": 3001, "filmstrip_gapsize": 2, "thumbnail_sourceframe": 3011, "filmstrip_created_at": "2020-09-22 15:32:05.360000", "thumbnail_path": "S:/pipeline/qshot_storage2/thumbnails/kardemommeby/Version/172000/172162/q077.0_s000.6_thumbnail_%i.jpg", "source_out": 3021, "filmstrip_frames": 11}',
+	    'animator': u'',
+	    'aperture': u'',
+	    'assetnames': u'',
+	    'camera': u'',
+	    'camera_assistant': u'',
+	    'code': u'slate_1321',
+	    'comment': None,
+	    u'created_by_id': None,
+	    'created_by_str': u'unittest-user',
+	    'focal_length': 35.0,
+	    'focus_dist': 0.0,
+	    'id': 1321L,
+	    'lens': u'',
+	    'light_setup': u'',
+	    'lighting_camera': u'',
+	    'local_purged': False,
+	    'local_shoot': False,
+	    'machine': u'',
+	    'moco': False,
+	    'moved': False,
+	    'name': u'q077.0_s000.6',
+	    'optitrack': False,
+	    u'project_id': 1008L,
+	    'projectname': u'kardemommeby',
+	    'retired': False,
+	    'rotate': None,
+	    'seqcount': 1L,
+	    'seqnames': u'q077.0',
+	    'setup': u'',
+	    'shoot_end': None,
+	    'shoot_start': None,
+	    'shortname': u'q77_s0.6',
+	    'shotcount': 1L,
+	    'shotnames': u'q077.0_s000.6',
+	    'status': u'',
+	    'tagstr': u'',
+	    'takecount': 0L,
+	    'takenames': u'',
+	    'takes': [],
+	    'time_of_day': u'Dramatic Evening',
+	    'unit': u'',
+	    u'updated_by_id': None,
+	    'updated_by_str': u'unittest-user'}
 
 	from qshot.qt.style import applyQshotStyle
 
-	window = QTakeWindow(**ARGS)
+	window = QTakeWindow(parent=None, slate=SLATE, shots=SHOT, takes=None)
 	applyQshotStyle(window)
 	if SPLASHSCREEN:
 		SPLASHSCREEN.hide()

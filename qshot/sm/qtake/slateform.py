@@ -5,14 +5,13 @@ import qshot.qt.qthelpers as qth
 import qshot.programs.dragon.config as dragon_config
 import qshot.sm.qtake.ui.slatebox_ui as slatebox_ui
 
-STATUS_REFACTOR = False
 LOCAL_SHOOT = True
 FUCKBALLS = False
 
 class SlateForm(QtGui.QWidget):#, shotform._FormBase):
-	signal_shoot_frame = QtCore.pyqtSignal()
-	signal_save = QtCore.pyqtSignal()
-	signal_set_status = QtCore.pyqtSignal(str)
+	shootFrameSignal = QtCore.pyqtSignal()
+	slateUpdatedSignal = QtCore.pyqtSignal()
+	setSlateStatusSignal = QtCore.pyqtSignal(str)
 
 	_log = loggers.getLogger(__name__+'.SlateForm')
 
@@ -28,7 +27,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		self.shotCompleter = None
 
 		self._build()
-		self._connect_slots()
+		self._connectSlots()
 
 	def _build(self):
 		self._log.debug('')
@@ -54,16 +53,6 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 			self.gui.f_main_layer.hide()
 			self.gui.cb_local_shoot.setDisabled(True)
 			self.gui.l_local_shoot.setDisabled(True)
-
-##		self.statusButtons = {
-##			'rej': self.gui.b_reject,
-##			'omt': self.gui.b_omit,
-##			'apr': self.gui.b_approve,
-##			'fin': self.gui.b_finish_shot
-##		}
-##		if not STATUS_REFACTOR:
-##			for b in self.statusButtons.values():
-##				b.setCheckable(False)
 
 	def _fill_combos(self):
 		cameras = ['Krasnogorsk 3 K-3 SUPER 16', 'Mitchell BNC Reflex']
@@ -94,94 +83,32 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 			if ask == QtGui.QMessageBox.No:
 				return
 
-		for k,w in self.gui.__dict__.items():
+		for k, w in self.gui.__dict__.items():
 			if k.startswith('f_') and isinstance(w, QtGui.QComboBox)\
 			   and k != 'f_layer':
 				w.setCurrentIndex(0)
 		self.gui.f_comment.setValue('')
 
-	if STATUS_REFACTOR:
-		def _statusButton_setChecked(self, what, state):
-			self.statusButtons[what].blockSignals(True)
-			self.statusButtons[what].setChecked(state)
-			self.statusButtons[what].blockSignals(False)
-
-		def _on_statusButton_clicked(self, what):
-			if not self.current_take and what in ('apr','rej'):
-				self._statusButton_setChecked(what, False)
-				QtGui.QMessageBox.information(self.gui.centralwidget, 'Error',
-											  'Please select a take first',
-											  QtGui.QMessageBox.Ok)
-				return
-			self._on_statusButton_clicked.emit(what)
-
-		def set_status_buttons(self, what):
-			shot, take, shoot_task = self.DADDY.CURRENT_SHOT, self.current_take
-			shoot_task = [t for t in shot.tasks if t.step=='shoot']
-
-			self._statusButton_setChecked('omt', take and take.status=='omt')
-			self._statusButton_setChecked('rej', take and take.status=='rej')
-			self._statusButton_setChecked('apr', shoot_task and shoot_task[0].status=='apr')
-			self._statusButton_setChecked('fin', shoot_task and shoot_task[0].status=='fin')
-
-
-	def _connect_slots(self):
+	def _connectSlots(self):
 		self._log.debug('')
-##		if STATUS_REFACTOR:
-##			self.gui.b_reject.clicked.connect(     lambda *x: self._on_statusButton_clicked('rej'))
-##			self.gui.b_omit.clicked.connect(       lambda *x: self._on_statusButton_clicked('omt'))
-##			self.gui.b_approve.clicked.connect(    lambda *x: self._on_statusButton_clicked('apr'))
-##			self.gui.b_finish_shot.clicked.connect(lambda *x: self._on_statusButton_clicked('fin'))
-##		else:
-##			self.gui.b_reject.clicked.connect(     lambda *x: self.signal_set_status.emit('rej'))
-##			self.gui.b_omit.clicked.connect(       lambda *x: self.signal_set_status.emit('omt'))
-##			self.gui.b_approve.clicked.connect(    lambda *x: self.signal_set_status.emit('apr'))
-##			self.gui.b_finish_shot.clicked.connect(lambda *x: self.signal_set_status.emit('fin'))
 		self._signalProxies = []
 		for combo in ('f_animator', 'f_lighting_camera', 'f_camera_assistant',
 					  'f_lens', 'f_camera', 'f_aperture', 'f_shutter'):
 			widget = getattr(self.gui, combo)
 			# todo: Handle currentIndexChanged and textChanged signals together
-			widget.currentIndexChanged.connect(lambda *x: self.signal_save.emit())
+			widget.currentIndexChanged.connect(lambda *x: self.slateUpdatedSignal.emit())
 			def oh_but_for_fucks_sake(*x):
-				self.signal_save.emit()
+				self.slateUpdatedSignal.emit()
 			from qshot.qt.delayedSignalProxy import SignalProxy
 			delayedSignal = SignalProxy(self,
 										widget.lineEdit().textEdited,
 										delay=0.9,
 										slot=oh_but_for_fucks_sake)
 			self._signalProxies.append(delayedSignal)
-##
-##		self.gui.f_layer.currentIndexChanged.connect(self.set_path)
-##		self.gui.f_layer.lineEdit().textChanged.connect(self.set_path)
-##		self.gui.f_layer.currentIndexChanged[str].connect(self.set_layer)
-##		self.gui.f_takenum.valueChanged.connect(self.set_path)
-##		self.gui.cb_local_shoot.clicked.connect(self.set_path) # 1.0.3
-##
-##		self.gui.mode_create.clicked.connect(
-##			lambda x: self.set_edit_mode('create'))
-##
-##		self.gui.mode_edit.clicked.connect(
-##			lambda x: self.set_edit_mode('edit'))
-##
-##		self.gui.take_combo.currentIndexChanged.connect(
-##			lambda num: self._set_take_from_combo(num))
-##
-##		if OLD_GUI:
-##			self.gui.button_select_shot.clicked.connect(
-##				lambda *x: self.show_shot_completer())
-##
-##			##self.gui.f_comment.valueChanged.connect(
-##			##    lambda *x: self.set_dirty(True))
-##			def comment_lost_focus(*x):
-##				if self.gui.f_comment.hasChanged():
-##					self.signal_save.emit()
-##			self.gui.f_comment.looseFocus.connect(comment_lost_focus)
-##			self.gui.b_dragon.clicked.connect(self.dragon_launch)
 
 		self.click = Click(self)
 		self.gui.button_shoot.clicked[bool].connect(
-			lambda *x: self.signal_shoot_frame.emit())
+			lambda *x: self.shootFrameSignal.emit())
 
 ##		self.gui.b_open_dir.clicked.connect(self.DADDY.open_dir)
 ##		self.gui.cb_force_launch.clicked[bool].connect(self.set_force_launch)
@@ -326,12 +253,6 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		self.load_takes_in_combo()
 		self._setting_initial_values = False
 
-		if STATUS_REFACTOR:
-			self.set_status_buttons('omt')
-			self.set_status_buttons('rej')
-			self.set_status_buttons('apr')
-			self.set_status_buttons('fin')
-
 	def _set_take_from_combo(self, num):
 		self._log.debug('')
 		self._setting_initial_values = True
@@ -367,11 +288,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		##							  QtGui.QMessageBox.Ok)
 		self.set_path()
 
-		self.set_local_shoot(take['local_shoot']) # 1.0.3
-
-		if STATUS_REFACTOR:
-			self.set_status_buttons('omt')
-			self.set_status_buttons('rej')
+		self.set_local_shoot(take['local_shoot'])
 
 	def get_values(self):
 		self._log.debug('')
@@ -405,7 +322,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		if widget._defaultValue in (None, '') and value in (None,''):
 			return
 		if widget._defaultValue != value:
-			self.signal_save.emit()
+			self.slateUpdatedSignal.emit()
 		if hasattr(widget, 'setDirty'):
 			widget.setDirty(False)
 
