@@ -73,6 +73,12 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		for x in ['Billy', 'Bobby', 'Benny']:#details_config.get_animators(self.DADDY.args['projectname']):
 			self.gui.f_animator.addItem(x)
 
+	def widgets(self):
+		widgets = dict((name[2:], widget) \
+		               for name, widget in self.gui.__dict__.items() \
+		               if name.startswith('f_'))
+		return widgets
+
 	def clear(self, *x): # not in use
 		if self.gui.mode_edit.isChecked():
 			ask = QtGui.QMessageBox.question(self.gui.centralwidget, 'Are you sure?',
@@ -90,21 +96,28 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		self.gui.f_comment.setValue('')
 
 	def _connectSlots(self):
+		from qshot.qt.delayedSignalProxy import SignalProxy
+		def oh_but_for_fucks_sake(*x):
+			self.slateUpdatedSignal.emit()
 		self._log.debug('')
 		self._signalProxies = []
-		for combo in ('f_animator', 'f_lighting_camera', 'f_camera_assistant',
-					  'f_lens', 'f_camera', 'f_aperture', 'f_shutter'):
-			widget = getattr(self.gui, combo)
+		for name, widget in self.widgets().items():
+			#in ('f_animator', 'f_lighting_camera', 'f_camera_assistant',
+			#		  'f_lens', 'f_camera', 'f_aperture', 'f_shutter'):
+			#widget = getattr(self.gui, combo)
 			# todo: Handle currentIndexChanged and textChanged signals together
-			widget.currentIndexChanged.connect(lambda *x: self.slateUpdatedSignal.emit())
-			def oh_but_for_fucks_sake(*x):
-				self.slateUpdatedSignal.emit()
-			from qshot.qt.delayedSignalProxy import SignalProxy
-			delayedSignal = SignalProxy(self,
-										widget.lineEdit().textEdited,
-										delay=0.9,
-										slot=oh_but_for_fucks_sake)
+			if isinstance(widget, QtGui.QComboBox):
+				widget.currentIndexChanged.connect(lambda *x: self.slateUpdatedSignal.emit())
+				delayed = widget.lineEdit().textEdited
+			elif isinstance(widget, QtGui.QLineEdit):
+				delayed = widget.textEdited
+			else:
+				delayed = widget.valueChanged
+
+			delayedSignal = SignalProxy(self, delayed,
+										delay=0.9, slot=oh_sbut_for_fucks_sake)
 			self._signalProxies.append(delayedSignal)
+
 
 		self.click = Click(self)
 		self.gui.button_shoot.clicked[bool].connect(

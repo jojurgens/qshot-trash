@@ -1,4 +1,5 @@
 from qshot.entities.shot.page.shot_page import *
+import qshot.constants as c
 import qshot.entities.slate.page.slate_menu as slate_menu
 import qshot.entities.slate.form.slate_form as form
 from qshot.entities.candidate.page.candidate_page import TestPanel
@@ -48,4 +49,19 @@ class Page(Page):# EntityPage
 			import qshot.entities.shot.page.shot_actions as shot_actions
 			shot_actions.addAssets(self, receivingRow,
 								   self.selectedEntities(), dropped['droppedEntities'])
+
+
+	def slateUpdated(self, data):
+		self.PANELS._mainGrid().gridUpdater.updateRows(data, highlight=True,
+													   caller='slate.Page.slateUpdated')
+
+
+
+
+	def _command_delegator(self, what, args):
+		self._log.debug2(what)
+		if what == c.CMD_SHOW_QTAKE2:
+			self.showQTake()
+		else:
+			super(Page, self)._command_delegator(what, args)
 

@@ -47,6 +47,7 @@ if __name__=='__main__':
 	LOG.nag('nag')
 
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
+import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons2
 import qshot.sm.qtake.takebox as takebox
 import qshot.sm.qtake.slateform as slateform
@@ -306,6 +307,7 @@ class SlateApp(object):
 
 
 class QTakeWindow(QtGui.QMainWindow):
+	slateUpdateSignal = QtCore.pyqtSignal(dict)
 	take_created = QtCore.pyqtSignal(object)
 	take_saved = QtCore.pyqtSignal(object)
 	shoot_approved = QtCore.pyqtSignal()
@@ -634,33 +636,50 @@ class QTakeWindow(QtGui.QMainWindow):
 			take_commands.FinishShoot(self.CURRENT_SHOT, widget=self)
 			self.shoot_finished.emit()
 
-	def saveSlateData(self):
+	def saveSlateData(self, values=None):
 		if self.form._setting_initial_values:
 			return
 		if not self.slate:
 			return
 		self._log.debug('')
-		slate = api.find_one('Slate', id=self.slate['id'])
+		slate = api.find_one('Slate', id=self.slate['id'], map_entity=True)
 		gui = self.form.gui
 
-		status = gui.f_status.getValue()
-		if status:
-			take_commands.set_take_status(take, status, widget=self)
-			status = status.code
+		if not values:
+			args = dict(
+				lens     = qth.getValue(gui.f_lens),
+				camera   = qth.getValue(gui.f_camera),
+				#iso      = qth.getValue(gui.f_iso),
+				aperture = qth.getValue(gui.f_aperture),
+				#comment  = qth.getValue(gui.f_comment),
+				animator = qth.getValue(gui.f_animator),
+				machine  = qth.getValue(gui.f_machine),
+				unit     = qth.getValue(gui.f_unit),
+				light_setup = qth.getValue(gui.f_light_setup),
+				lighting_camera  = qth.getValue(gui.f_lighting_camera),
+				camera_assistant = qth.getValue(gui.f_camera_assistant))
 
-		args = dict(
-			lens     = qth.getValue(gui.f_lens),
-			camera   = qth.getValue(gui.f_camera),
-			shutter  = qth.getValue(gui.f_shutter),
-			iso      = qth.getValue(gui.f_iso),
-			aperture = qth.getValue(gui.f_aperture),
-			comment  = qth.getValue(gui.f_comment),
-			animator = qth.getValue(gui.f_animator),
-			lighting_camera  = qth.getValue(gui.f_lighting_camera),
-			camera_assistant = qth.getValue(gui.f_camera_assistant))
+		changes = {}
+		for k in sorted(args.keys()):
+			guiValue, dbValue = args[k], slate[k]
+			if k=='unit':
+				guiValue = int(guiValue) or None
 
-		api.update_take(take, commit=True, **args)
-		self.take_saved.emit(take)
+			if (dbValue != guiValue
+			    and not (guiValue in ('', None) and dbValue in ('', None))
+				and not (guiValue==0 and dbValue is None)):
+				print("Change %s from '%s' to '%s'" % (k, dbValue, guiValue))
+				changes[k] = guiValue
+				slate.setattr(k, guiValue)
+
+		if changes:
+			changes.update({'entity_type': 'Slate', 'id': slate.id})
+			slate.commit()
+			self.slateUpdateSignal.emit(changes)
+
+	def setSlateStatus(self, status):
+		self.saveSlateData({'status': status})
+
 
 	def finish_shoot(self, *x):
 		reload(take_commands)
