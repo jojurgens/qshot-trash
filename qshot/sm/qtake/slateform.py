@@ -24,7 +24,6 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		self._setting_initial_values = False
 		self.takes = None
 		self.current_take = None
-		self.shotCompleter = None
 
 		self._build()
 		self._connectSlots()
@@ -43,16 +42,6 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		self.gui.f_camera.view().setMinimumWidth(120)
 
 		self._fill_combos()
-
-		if not LOCAL_SHOOT:
-			self.gui.label_local_shoot.setText('Path')
-			self.gui.label_local_shoot.setMinimumWidth(35)
-			self.gui.label_server_shoot.hide()
-			self.gui.f_path_server.hide()
-			self.gui.l_main_layer.hide() # 1.1
-			self.gui.f_main_layer.hide()
-			self.gui.cb_local_shoot.setDisabled(True)
-			self.gui.l_local_shoot.setDisabled(True)
 
 	def _fill_combos(self):
 		cameras = ['Krasnogorsk 3 K-3 SUPER 16', 'Mitchell BNC Reflex']
@@ -73,27 +62,6 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		for x in ['Billy', 'Bobby', 'Benny']:#details_config.get_animators(self.DADDY.args['projectname']):
 			self.gui.f_animator.addItem(x)
 
-	def widgets(self):
-		widgets = dict((name[2:], widget) \
-		               for name, widget in self.gui.__dict__.items() \
-		               if name.startswith('f_'))
-		return widgets
-
-	def clear(self, *x): # not in use
-		if self.gui.mode_edit.isChecked():
-			ask = QtGui.QMessageBox.question(self.gui.centralwidget, 'Are you sure?',
-											 ('This will remove all entered data from this take in Qshot.\n'
-											  'Are you sure you want to continue?'),
-											 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-											 QtGui.QMessageBox.No)
-			if ask == QtGui.QMessageBox.No:
-				return
-
-		for k, w in self.gui.__dict__.items():
-			if k.startswith('f_') and isinstance(w, QtGui.QComboBox)\
-			   and k != 'f_layer':
-				w.setCurrentIndex(0)
-		self.gui.f_comment.setValue('')
 
 	def _connectSlots(self):
 		from qshot.qt.delayedSignalProxy import SignalProxy
@@ -113,135 +81,21 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 				delayed = widget.textEdited
 			else:
 				delayed = widget.valueChanged
-
 			delayedSignal = SignalProxy(self, delayed,
 										delay=0.9, slot=oh_sbut_for_fucks_sake)
 			self._signalProxies.append(delayedSignal)
-
 
 		self.click = Click(self)
 		self.gui.button_shoot.clicked[bool].connect(
 			lambda *x: self.shootFrameSignal.emit())
 
-##		self.gui.b_open_dir.clicked.connect(self.DADDY.open_dir)
-##		self.gui.cb_force_launch.clicked[bool].connect(self.set_force_launch)
 
-	def dragon_launch(self, what, kill_dragon=None):
-		if not what:
-			if not self.current_take:
-				what = 'Shot'
-
-		if what=='Shot':
-			path = self.DADDY.get_paths()['scene_dir']
-		else:
-			path = self.DADDY.get_paths()['take_dir']
-
-		if not path.exists():
-			QtGui.QMessageBox.warning(self.gui.centralwidget, 'Error',
-									  'Cannot find %s.\nMaybe the take hasnt been created yet?'%path,
-									  QtGui.QMessageBox.Ok)
-		else:
-			if kill_dragon is None:
-				kill_dragon = self.gui.cb_force_launch.isChecked()
-
-			dragon_running = 'Dragonframe.exe' in subprocess.check_output('TASKLIST')
-			if dragon_running:
-				if kill_dragon:
-					shot_actions.kill_dragonframe()
-				else:
-					QtGui.QMessageBox.warning(self.gui.centralwidget, 'DragonFrame already running',
-											  ("Cannot launch a take in DragonFrame as long as it is already running."
-											   " You can choose to kill it before launching the next take by enabling 'Force Launch'."),
-											  QtGui.QMessageBox.Ok)
-					return
-
-			version = self.form.gui.combo_dragonframe_version.currentText()
-			if version=='DragonFrame 4':
-				subprocess.Popen(r'"C:\Program Files\DZED\Dragonframe 4\Dragonframe.exe" "%s"' % path)
-			else:
-				subprocess.Popen(r'"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' % path)
-
-	def set_force_launch(self, state):
-		if state:
-			reply = QtGui.QMessageBox.question(self.gui.centralwidget,
-											   'DragonSlayer',
-											   ('Are you sure you want to enable killing DragonFrame in order to launch takes more quickly?'
-												' DragomnFrame auto saves every minute, so this is usually safe'),
-											   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-											   QtGui.QMessageBox.No)
-			if reply==QtGui.QMessageBox.No:
-				self.gui.cb_force_launch.blockSignals(True)
-				self.gui.cb_force_launch.setChecked(False)
-				return
-
-	def show_shot_completer(self):
-		self._log.debug('')
-		if not self.shotCompleter:
-			import qshot.qt.omnibar.omnibar_shots as omshots
-
-			loader = omshots.DataLoader()
-			sm = self.shotCompleter = omshots.ShotOmnibar(self.DADDY, loader)
-
-			sm.setMaximumSize(QtCore.QSize(200,25))
-			sm.setMinimumSize(QtCore.QSize(200,25))
-			sm._view.setMinimumWidth(250)
-			sm._view.setMaximumHeight(250)
-			print 'Built shotCompleter', sm
-		self.shotCompleter.show()
-		self.shotCompleter.raise_()
-		self.shotCompleter.setFocus()
-		self.shotCompleter.somethingSelected.connect(self._omnibar_shot_selected)
-		point = QtGui.QCursor.pos()
-		self.shotCompleter.move(point.x()-10, point.y()+10)
-
-	def _omnibar_shot_selected(self, x):
-		if not x:
-			return
-		self.shotCompleter.hide()
-		self._log.debug('_omnibar_shot_selected > call load_shot')
-		ARGS = take_commands.extract_args_from_shot(x)
-		self.set_values_from_shot(**ARGS)
-
-	def load_takes_in_combo(self, *x):
-		return FUCKBALLS
-		self._log.debug('')
-		# todo: Move all of this up and just use signals
-		# there are lots of other places where we may load the takes from
-		self.takes = self.DADDY.fetch_takes()
-		if not self.takes:
-			# force set to create mode if currently in edit mode
-			self.set_edit_mode('create')
-
-		self.gui.take_combo.blockSignals(True)
-		self.gui.take_combo.clear()
-		self.gui.take_combo.addItem('')
-		for t in self.takes:
-			self.gui.take_combo.addItem(t.code)
-		self.gui.take_combo.blockSignals(False)
-
-	def set_values_from_shot(self, slate):
 		for k, v in slate.items():
 			widget = getattr(self.gui, 'f_'+k, None)
 			if widget:
 				if isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)) and v in (None, ''):
 					v = -1
 				qth.setValue2(widget, v)
-
-##		self.DADDY.CURRENT_SHOT = locals().copy()
-##		self.DADDY.CURRENT_SHOT['code'] = shotname # hacky ugly shit
-##		self.DADDY.CURRENT_SHOT['projectname'] = 'kardemommeby'
-##		self.DADDY.CURRENT_SHOT['id'] = shot_id
-##		del(self.DADDY.CURRENT_SHOT['self'], self.DADDY.CURRENT_SHOT['kwargs'])
-##		self.DADDY.CURRENT_SHOT.update(kwargs)
-##
-##		self._log.debug('')
-##		self._setting_initial_values = True
-##		self.gui.label_shotname.setText(shotname)
-##
-##		qth.setValue(self.gui.f_animator, animator, True)
-##		qth.setValue(self.gui.f_lighting_camera, lighting_camera, True)
-##		qth.setValue(self.gui.f_camera_assistant, camera_assistant, True)
-##		qth.setValue(self.gui.f_layer, '', True)
 
 		thumbnail = slate.get('thumbnail')
 		if not thumbnail and '_thumbnail' in slate:
@@ -254,54 +108,8 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 			self.gui.button_shoot.setIcon(
 				qicons2.Icon(qshot.storage(what='placeholders')+"/IndianHeadTestPattern16x9.png").getQIcon())
 
-##		self.set_dirty(False)
-##		if OLD_GUI:
-##			self.gui.label_layer_take.setText('No Take Loaded')
-##			self.gui.label_layer_take.setStyleSheet('color:grey')
-##
-##			if shot_length and shot_seconds:
-##				self.gui.label_length.setText('%i frames/%s' % (shot_length, shot_seconds))
-
 		self.set_path()
-		self.load_takes_in_combo()
 		self._setting_initial_values = False
-
-	def _set_take_from_combo(self, num):
-		self._log.debug('')
-		self._setting_initial_values = True
-		if num==0:
-			qth.setValue(self.gui.f_layer, '', True)
-			#self.clear()
-			return
-		take = self.takes[num-1]
-		self.current_take = take
-		if take.thumbnail:
-			self.gui.button_shoot.setSource(take.thumbnail['thumbnail'],
-											take.thumbnail['filmstrip'])
-		else:
-			icon =  qicons2.Icon(qshot.storage(what='placeholders')+"/IndianHeadTestPattern16x9.png").getQIcon()
-			self.gui.button_shoot.setIcon(icon)
-
-		for k in ('layer', 'takenum', 'animator', 'lighting_camera',
-				  'camera_assistant', 'lens', 'camera', 'aperture',
-				  'shutter', 'iso', 'comment'):
-			if take.get(k):
-				self.set_widget_value_qtake(k, take[k], True)
-		self.set_widget_value_qtake('take_id', take['id'])
-
-		longest_length = (take.length_full,take.length_real)[take.length_real>take.length_full]
-
-		self.gui.label_layer_take.setText('%s, take %s' % (self.current_take['layer'],
-														   self.current_take['takenum']))
-		self._setting_initial_values = False
-		##if not take.created:
-		##	QtGui.QMessageBox.warning(self.gui.widget, 'Planned Take',
-		##							  ('The selected take is planned, but does not exist on disk.\n'
-		##							   'Creating planned takes does not work yet.'),
-		##							  QtGui.QMessageBox.Ok)
-		self.set_path()
-
-		self.set_local_shoot(take['local_shoot'])
 
 	def get_values(self):
 		self._log.debug('')
@@ -315,35 +123,12 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		return values
 
 	def get(self, key, default=-666):
+		qshot.RAISE_HELL('SlateForm.get()')
 		self._log.debug('')
 		values = self.get_values()
 		if key not in values and default==-666:
 			raise KeyError('%s #9398'%key)
 		return values.get(key, default)
-
-	def set_layer(self, what):
-		pass
-
-	def _on_widget_lost_focus(self, widget, value):
-		"""Called when ``looseFocus`` is emitted by the EditWidgets.
-		This fires off ``save``."""
-		self._log.debug('')
-		if not self._dirty:
-			return
-		key = widget.objectName()[2:]
-
-		if widget._defaultValue in (None, '') and value in (None,''):
-			return
-		if widget._defaultValue != value:
-			self.slateUpdatedSignal.emit()
-		if hasattr(widget, 'setDirty'):
-			widget.setDirty(False)
-
-	def set_dirty(self, state, caller=''):
-		self._log.debug('')
-		if self.gui.mode_create.isChecked():
-			state = False
-		self._dirty = state
 
 	def set_path(self, *x):
 		return FUCKBALLS
@@ -359,77 +144,6 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 				raise CreateTakeError, err, sys.exc_info()[2]
 			else:
 				self.gui.f_path.setText(repr(err))
-
-	def set_local_shoot(self, state):
-		if not LOCAL_SHOOT:
-			return
-		if not state:
-			self.gui.cb_local_shoot.setChecked(False)
-
-	def set_edit_mode(self, mode, reload_takes=True, select_take=None, force=False):
-		return FUCKBALLS
-		if not force and ((mode=='edit' and self.gui.mode_edit.isChecked())
-						  or (mode=='create' and self.gui.mode_create.isChecked())):
-				return
-
-		self._log.debug('Set gui mode to %s' % mode)
-		if hasattr(self, 'HACKFUCK'):
-			return
-		gui = self.gui
-		if mode=='edit':
-			self.HACKFUCK = True
-			self.gui.mode_edit.blockSignals(True)
-			self.gui.mode_edit.setChecked(True)
-			self.gui.mode_edit.blockSignals(False)
-
-			self.gui.cb_local_shoot.setEnabled(False) # 1.0.3
-			#del(self.HACKFUCK)
-			self.gui.b_create.setStyleSheet(colorconf.BUTTON_CSS['disabled'])
-			self.gui.label_layer_take.setStyleSheet('')
-			del self.HACKFUCK
-		else:
-			self.HACKFUCK = True
-			self.gui.mode_create.blockSignals(True)
-			self.gui.mode_create.setChecked(True)
-			self.gui.mode_create.blockSignals(False)
-
-			self.gui.cb_local_shoot.setEnabled(True) # 1.0.3
-			self.set_local_shoot(True) # 1.0.3
-			self.HACKFUCK = True
-			self.current_take = None # oh dagg
-			if select_take:
-				qth.setValue(self.gui.f_take_id, select_take['id'])
-			else:
-				qth.setValue(self.gui.f_take_id, None)
-
-##			self.gui.mode_create.setChecked(True)
-##			try:
-##				self.gui.mode_create.clicked.emit(True)
-##			except:
-##				pass
-##			del(self.HACKFUCK)
-			del self.HACKFUCK
-
-			self.gui.b_create.setStyleSheet(colorconf.BUTTON_CSS['blue'])
-			if OLD_GUI:
-				self.gui.label_layer_take.setText('No Take Loaded')
-				self.gui.label_layer_take.setStyleSheet('color:grey')
-
-		if dragon_config.DRAGON_SET_APERTURE:
-			self.gui.f_aperture.setDisabled(mode=='edit')
-
-		for k in 'f_layer f_takenum'.split(' '):
-			widget = getattr(self.gui, k)
-			widget.setDisabled(mode=='edit')
-
-		self.gui.take_combo.setEnabled(mode=='edit')
-
-		if reload_takes and mode=='edit':
-			self.load_takes_in_combo()
-		if select_take:
-			qth.setValue(self.gui.take_combo, select_take['code'])
-			qth.setValue(self.gui.f_take_id, select_take['id'])
-		self.set_path()
 
 	def scan_scene(self, refresh_thumbnail=None):
 		self._log.debug('')

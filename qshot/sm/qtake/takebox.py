@@ -188,6 +188,57 @@ class AddTakeDialog(QtGui.QDialog):
 
 class wsldkskjdkjskdjksjdjskdjks:
 
+	def set_force_launch(self, state):
+		if state:
+			reply = QtGui.QMessageBox.question(self.gui.centralwidget,
+											   'DragonSlayer',
+											   ('Are you sure you want to enable killing DragonFrame in order to launch takes more quickly?'
+												' DragomnFrame auto saves every minute, so this is usually safe'),
+											   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+											   QtGui.QMessageBox.No)
+			if reply==QtGui.QMessageBox.No:
+				self.gui.cb_force_launch.blockSignals(True)
+				self.gui.cb_force_launch.setChecked(False)
+				return
+
+
+	def _validate_xsheet(self, xsheet_path):
+		if not self._showDialogs:
+			return True
+		self._log.debug('')
+		# todo: also check audio
+		if not xsheet_path.exists():
+			message =(
+				"Could not find any X-Sheet take in the expected location:\n%s"
+				"\n\nIf you create the take, you'll have to create any required "
+				"X-Sheet data in the actual animation take."
+				"\n\nAre you sure you want to continue?") % xsheet_path
+
+			ask = QtGui.QMessageBox.question(self, 'Missing Xsheet',
+											 message,
+											 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+											 QtGui.QMessageBox.Yes)
+			if ask == QtGui.QMessageBox.No:
+				return False
+		return True
+
+	def set_status(self, status):
+		if status in ('omt','rej'):
+			import qshot.api.take as api_take
+			take = self.form.current_take
+			if not take:
+				QtGui.QMessageBox.information(self, 'Error',
+											  'Please select a take first',
+											  QtGui.QMessageBox.Ok)
+				return
+			api.update_take(take, status = status)
+			self.take_saved.emit(take)
+		elif status=='apr':
+			take_commands.ApproveShoot(self.CURRENT_SHOT, widget=self)
+			self.shoot_approved.emit()
+		elif status=='fin':
+			take_commands.FinishShoot(self.CURRENT_SHOT, widget=self)
+			self.shoot_finished.emit()
 
 	def dragon_launch(self, what, kill_dragon=None):
 		if not what:
