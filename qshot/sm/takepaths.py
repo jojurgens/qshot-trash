@@ -1,4 +1,11 @@
 """
+Older version of the path template for stop motion movies - used on
+Solan and akkebakke. While this tempate is shot/take based, the new
+template for Kardemomme is slate based. Aditionally, this version supports
+dialog xml's and audio, while all that stuff has been removed from the
+Kardemomme template, since we don't need it, and will clean it all up on
+the next SM movie
+
 The paths module constructs all output paths for files and folders, as well
 as some editorial and comp files.
 
@@ -481,11 +488,22 @@ def local_machine_hack(paths):
 			paths[k] = v.lower().replace(unc, r'C:\qvisten')
 	return paths
 
-def get_slate_paths(slate):
-	slate = qshot.api.resolve('Slate', slate)
-	get_paths(projectname='', seqname='', shotname='', layer='', takenum=1, exposure_num=1, local_shoot=False, hostname=False, machine=False, moved=False, shot=None, get_audio=False, use_path_cache=True, dont_use_db=False)
+def get_slate_paths(prokectname, slate, layer, takenum):
+	if isinstance(slate, int):
+		slatecode = qshot.api.find_one('Slate', id=slate)['code']
+	elif isinstance(slate, basestring):
+		slatecode = slate
+	else:
+		slatecode = slate['code']
+
+	get_paths(projectname=projectname, slatecode='BAVIANBURGER',
+			  layer=layer, takenum=takenum, SLATE=True)
 
 if __name__=='__main__':
+	get_paths('kardemommeby', slatecode='BAVIANBURGER',
+			  layer='beauty', takenum=1, SLATE=True)
+
+	get_slate_paths({'code': 'kardemommeby'})
 	paths1 = resolve_takedata_from_path('C:/qvisten/solan3/SHOOTING/q019-0_s032-6b.dgn/q019-0_s032-6b_Take_anim1-t3')
 	assert paths1['shotname'] == 'q019.0_s032.6b'
 	#paths1 = resolve_takedata_from_path(r'G:\solan3\footage\q001.0\shots\q001.0_s001.0\take\q001-0_s001-0.dgn')
