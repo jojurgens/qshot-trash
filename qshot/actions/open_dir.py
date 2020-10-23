@@ -47,7 +47,7 @@ def open_dir(app, window, page, entities, selected_task_step=''): # app/gui depe
 	elif entity_type == 'Take':
 		if entities[0]['project']['technique'] == 'Stop Motion':
 			import qshot
-			import qshot.programs.dragon.paths as dragon_paths
+			import qshot.sm.takepaths as dragon_paths
 			for e in entities:
 				takedata = qshot.core.compatibility.entity_dict(e)
 				takedir = dragon_paths.get_paths(**takedata)['take_dir']

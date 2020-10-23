@@ -176,7 +176,7 @@ def set_shot_takeinfo(projectname, in_progress=False, ignore_task_status=True, *
 
 ##		# Set shoot_started/shoot_finished based on first and last frames in takes
 ##		# Or... perhaps this should be done based on test frames as well?
-##		##import qshot.programs.dragon.paths as take_paths
+##		##import qshot.sm.takepaths as take_paths
 ##		take_oldest, take_newest = {}, {}
 ##		for t in s.takes:
 ##			if t.started:

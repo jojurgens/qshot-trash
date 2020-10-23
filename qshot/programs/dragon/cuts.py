@@ -1,7 +1,7 @@
 import qshot
 from qshot import Path
 from qshot.programs.dragon.config import HEAD, TAIL, OFFSET, FPS
-import qshot.programs.dragon.paths as drpaths
+import qshot.sm.takepaths as drpaths
 
 HELP = {
     'shotname': 'Make a wild guess',

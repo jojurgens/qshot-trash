@@ -52,7 +52,7 @@ import qshot.icons2 as qicons2
 import qshot.sm.qtake.takebox as takebox
 import qshot.sm.qtake.slateform as slateform
 import qshot.sm.qtake.ui.windowlayout_ui as windowlayout_ui
-import qshot.programs.dragon.paths as paths
+import qshot.sm.takepaths as paths
 import qshot.programs.dragon.config as dragon_config
 
 LOCAL_SHOOT = True

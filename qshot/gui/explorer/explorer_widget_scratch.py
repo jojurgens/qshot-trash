@@ -138,7 +138,7 @@ if 1:
 
 	def set_take(self, what, data, step='', caller='', **swallow):
 		_log.debug(what)
-		import qshot.programs.dragon.paths as take_paths
+		import qshot.sm.takepaths as take_paths
 		paths = take_paths.get_paths(**data[0])
 		"""
 		(('.dgn','root'),
@@ -498,10 +498,10 @@ if 1:
 	def set_shot_sm(self, VATT, data, projectname='', seqname='', shotname='',
 	                    projectpaths=None, change_shot=True, step='', caller=''):
 		_log.debug(VATT)
-		import qshot.programs.dragon.paths
+		import qshot.sm.takepaths
 		VATT = VATT or self.what
 		self.what = VATT or 'shot_dir'
-		paths = qshot.programs.dragon.paths.get_paths(projectname=projectname,
+		paths = qshot.sm.takepaths.get_paths(projectname=projectname,
 		                                              seqname=seqname,
 		                                              shotname=shotname)
 		path = ''

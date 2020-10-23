@@ -140,7 +140,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	if TAKE_RESIZE:
 		def rv_compare(self, *x):
-			import qshot.programs.dragon.paths as dragpaths
+			import qshot.sm.takepaths as dragpaths
 			for slected in self.selected:
 				take = slected.sourcedata
 				paths = dragpaths.get_paths(**take)
@@ -196,7 +196,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	def get_paths(self):
 		take = self.first.sourcedata
-		import qshot.programs.dragon.paths as dragpaths
+		import qshot.sm.takepaths as dragpaths
 		return dragpaths.get_paths(**self.first.sourcedata)
 
 

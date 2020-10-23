@@ -1,7 +1,7 @@
 import qshot
 from qshot.qt import QtGui,QtCore,Qt
 import qshot.qt.qthelpers as qth
-import qshot.programs.dragon.paths as take_paths
+import qshot.sm.takepaths as take_paths
 import qshot.icons2 as qicons
 from qshot import Path
 

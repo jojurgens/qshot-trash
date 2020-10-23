@@ -21,7 +21,7 @@ import qshot.api.take as api_take
 import qshot.api as api
 import qshot.sql.model as m
 import qshot.programs.dragon.config as dconfig
-import qshot.programs.dragon.paths as take_paths
+import qshot.sm.takepaths as take_paths
 import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.xml_read as xml_read
 import qshot.thumbnail as thumbnail_party

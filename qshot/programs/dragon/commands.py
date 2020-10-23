@@ -14,7 +14,7 @@ import qshot
 from qshot import Path
 import qshot.config as CONFIG
 import qshot.programs.dragon.cuts as cuts
-import qshot.programs.dragon.paths as take_paths
+import qshot.sm.takepaths as take_paths
 from qshot.sql.model import Shot
 import qshot.api._base as api
 

@@ -18,7 +18,7 @@ import qshot.sql.model_sqlite as m
 import qshot.programs.dragon.commands as take_commands
 import qshot.sm.qtake.window_old as crui
 
-import qshot.programs.dragon.paths as take_paths
+import qshot.sm.takepaths as take_paths
 take_paths.DRIVE = 'c:/qshot_unittests/'
 
 

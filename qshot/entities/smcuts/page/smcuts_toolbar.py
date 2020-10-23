@@ -7,7 +7,7 @@ import qshot.config._stupid_gui_config as qgui
 from qshot import Path
 import qshot.gui.toolbar3 as tb3
 import qshot.programs.dragon.commands as drcommands
-import qshot.programs.dragon.paths as take_paths
+import qshot.sm.takepaths as take_paths
 import qshot.entities.smcuts.page.smcuts_export_xml_audio as dractions
 
 

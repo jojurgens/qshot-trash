@@ -14,7 +14,7 @@ print 'Qshot:         ', qshot
 print '.'*80
 from qshot import Path
 import qshot.api._base as api
-import qshot.programs.dragon.paths as takepaths
+import qshot.sm.takepaths as takepaths
 
 # Logging is off by default, since we use Qube
 ##ROBOCOPY_LOGGING = False
@@ -218,7 +218,7 @@ def get_takes_in_dir(path):
 if __name__=='__main__':
 	#takes_by_week = get_takes_by_week()
 	import sys
-	import qshot.programs.dragon.paths as takepaths
+	import qshot.sm.takepaths as takepaths
 	print 'sys.argv:', sys.argv
 	if len(sys.argv)!=3:
 		print 'sys.argv error!'

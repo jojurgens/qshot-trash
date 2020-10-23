@@ -76,7 +76,7 @@ class open_takefolder(qshot.Command):
 		else:
 			take = entity
 
-		import qshot.programs.dragon.paths as dragpaths
+		import qshot.sm.takepaths as dragpaths
 		paths = dragpaths.get_paths(**take)
 		paths = dragpaths.local_machine_hack(paths)
 		self.take, self.entity, self.filters, self.paths = take, entity, filters, paths
@@ -95,7 +95,7 @@ class launch_dragonframe(open_takefolder):
 ##	# equivalent action in take_menu
 ##	def get_paths():
 ##		take = menu.first.sourcedata
-##		import qshot.programs.dragon.paths as dragpaths
+##		import qshot.sm.takepaths as dragpaths
 ##		return dragpaths.get_paths(**menu.first.sourcedata)
 
 	def main(self):
@@ -115,7 +115,7 @@ def launch_xsheet(menu, kill=False, texteditor=False):
 		kill_dragonframe(None)
 	def get_paths():
 		take = menu.first.sourcedata
-		import qshot.programs.dragon.paths as dragpaths
+		import qshot.sm.takepaths as dragpaths
 		return dragpaths.get_paths(**menu.first.sourcedata)
 
 	paths = get_paths()

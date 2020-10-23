@@ -400,7 +400,7 @@ class PlayList(sdict):
 		# SOLAN LOCAL_SHOOTING GENIUS HACK
 		# God, Im such a genius. This was so easy it HAS to fail at some point though
 		# -- and yes, it did when playing takes directly 2014-09-22
-		import qshot.programs.dragon.paths as tpaths
+		import qshot.sm.takepaths as tpaths
 		takepath = entry['source']
 		if '.dgn' in takepath:
 			if entry['_entity']['entity_type'] == 'Shot':
@@ -843,7 +843,7 @@ class Rv(object):
 
 
 def _hq_take_hack(rv_options, entry):
-	import qshot.programs.dragon.paths as tpaths
+	import qshot.sm.takepaths as tpaths
 	takepath = entry['source']
 	if '.dgn' in takepath:
 		try:

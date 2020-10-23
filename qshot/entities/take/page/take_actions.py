@@ -1,7 +1,7 @@
 import time
 import qshot
 import qshot.config as CONFIG
-import qshot.programs.dragon.paths as dragpaths
+import qshot.sm.takepaths as dragpaths
 import qshot.programs.dragon.commands as take_commands
 
 """Called by Main _command_delegator, through Take page toolbar > show_qtake__called_from_takepage()"""

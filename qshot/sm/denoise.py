@@ -19,7 +19,7 @@ sys.path.pop(0)
 
 import qshot
 import qshot as _qshot
-import qshot.programs.dragon.paths as take_paths
+import qshot.sm.takepaths as take_paths
 from qshot import Path
 
 UUID     = str(uuid.uuid1())
@@ -527,7 +527,7 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 import qshot
-import qshot.programs.dragon.paths as take_paths
+import qshot.sm.takepaths as take_paths
 from qshot import Path
 
 qshot.USERNAME = os.getenv('USER',os.getenv('qshot.USERNAME'))
@@ -537,7 +537,7 @@ GUI DENOISE
 
 from qshot.api.find import fancyfind
 take = fancyfind('Take', code='q200.0_s005.0_anim1_t2', projectname='hakkebakke').data[0]
-import qshot.programs.dragon.paths as take_paths
+import qshot.sm.takepaths as take_paths
 
 
 args = take.copy()

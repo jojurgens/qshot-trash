@@ -2,7 +2,7 @@ import qshot
 qshot.RAISE_HELL('qshot.puke deprecated!')
 from qshot.sql.model import Version
 from qshot import Path, _get_app_from_parent
-import qshot.programs.dragon.paths as take_paths
+import qshot.sm.takepaths as take_paths
 import qshot.programs.nuke.submit_qube_qshot_3 as sub
 
 SHOW_MESSAGE = True

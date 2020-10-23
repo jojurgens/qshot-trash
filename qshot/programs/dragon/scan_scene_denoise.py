@@ -24,7 +24,7 @@ from qshot import Path, api
 import qshot.api.take as api_take
 import qshot.gui.thumbnail.filmstrip as filmstrip
 import qshot.programs.dragon.config as dconfig
-import qshot.programs.dragon.paths as take_paths
+import qshot.sm.takepaths as take_paths
 import qshot.programs.dragon.commands as take_commands
 import qshot.programs.dragon.xml_read as xml_read
 from qshot.programs.dragon.helpers import _log, _log_dict

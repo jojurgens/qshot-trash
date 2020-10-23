@@ -32,7 +32,7 @@ from qshot import Path
 from qshot import api
 import qshot.programs.dragon.config as dconfig
 import qshot.programs.dragon.xml_template as xml_template
-import qshot.programs.dragon.paths as take_paths
+import qshot.sm.takepaths as take_paths
 import qshot.programs.dragon.cuts as take_cuts
 import qshot.programs.dragon.scan_scene as scan
 import qshot.config as CONFIG

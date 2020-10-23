@@ -4,7 +4,7 @@ import nuke
 import qshot
 from qshot import Path
 import qshot.api as api
-import qshot.programs.dragon.paths as take_paths
+import qshot.sm.takepaths as take_paths
 
 IS_GUI = os.getenv('QUBE', False)
 if not IS_GUI:

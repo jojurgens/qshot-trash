@@ -21,7 +21,7 @@ del(imp, startup)
 # ------------------------------------------------------------------------------
 
 from qshot import Path
-import qshot.programs.dragon.paths as take_paths
+import qshot.sm.takepaths as take_paths
 
 def _print(x):
 	print x

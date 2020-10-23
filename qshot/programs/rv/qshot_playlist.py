@@ -171,7 +171,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				if version['step'] == 'shoot' \
 				     and version['project']['code'] not in ('knerten4', 'knerten5'):
 					# another filthy solan hack
-					import qshot.programs.dragon.paths as tpaths
+					import qshot.sm.takepaths as tpaths
 					takepath = Path(version['path_proxy']).parent.parent
 					takedata = tpaths.resolve_takedata_from_path(takepath)
 					paths = tpaths.get_paths(**takedata)
