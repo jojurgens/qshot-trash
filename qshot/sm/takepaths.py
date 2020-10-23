@@ -87,7 +87,7 @@ ROOT = 'N:/kardemommeby/feature'
 
 
 
-def get_db_audio(paths, shot, replacement_string):
+def _get_db_audio(paths, shot, replacement_string):
 	dgn_parent = ROOT+'editorial/sequences/'
 	#AUDIO_SEQ  = dgn_parent+"{0}/audio/q006.0_animatic1_v003_%s.wav".format(shot.seqname)
 	AUDIO_SEQ  = shot['sequence']['audio']
@@ -332,7 +332,7 @@ def get_paths(projectname = '',
 				                 Shot.code==shotname,
 				                 joinedload=['sequence'],
 			                     precommit=qshot._NOCOMMIT)
-		audio_seq, audio_shot =  map(Path, get_db_audio(args, shot, '%s'))
+		audio_seq, audio_shot =  map(Path, _get_db_audio(args, shot, '%s'))
 
 		if not qshot.database_config.test_db:
 			# check backwards compat
@@ -475,7 +475,7 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 
 	return x
 
-def local_machine_hack(paths):
+def _local_machine_hack(paths):
 	"""
 	QShot uses UNC paths by default for local take folder paths. If the dgn
 	folder in question exists in local shoot folder, use that instead.
@@ -487,17 +487,6 @@ def local_machine_hack(paths):
 		if isinstance(v, basestring) and v.lower().startswith(unc):
 			paths[k] = v.lower().replace(unc, r'C:\qvisten')
 	return paths
-
-def get_slate_paths(prokectname, slate, layer, takenum):
-	if isinstance(slate, int):
-		slatecode = qshot.api.find_one('Slate', id=slate)['code']
-	elif isinstance(slate, basestring):
-		slatecode = slate
-	else:
-		slatecode = slate['code']
-
-	get_paths(projectname=projectname, slatecode='BAVIANBURGER',
-			  layer=layer, takenum=takenum, SLATE=True)
 
 if __name__=='__main__':
 	get_paths('kardemommeby', slatecode='BAVIANBURGER',
