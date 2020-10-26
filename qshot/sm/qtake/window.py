@@ -94,6 +94,8 @@ class QTakeWindow(QtGui.QMainWindow):
 
 		self.setWindowTitle('QTake %s' % __version__)
 		self.setWindowIcon(qicons2.launcher.camera.getQIcon())
+		if slate:
+			self.setSlate(slate)
 
 	def build(self):
 		self._log.debug('')
@@ -147,7 +149,7 @@ class QTakeWindow(QtGui.QMainWindow):
 		settings = super(QTakeWindow, self).settingsWrite()
 		settings.beginGroup('guiValues')
 		#228b save restore settings
-		values = self.form.get_values()
+		values = self.form._getSlateFormValues()
 		for k in ('animator', 'aperture', 'camera', 'camera_assistant',
 				  'iso', 'lens', 'lighting_camera', 'shutter'):
 			settings.setValue(k, values[k])

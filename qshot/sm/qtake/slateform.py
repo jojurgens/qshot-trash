@@ -10,7 +10,7 @@ FUCKBALLS = False
 
 class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 	shootFrameSignal = QtCore.pyqtSignal()
-	slateUpdatedSignal = QtCore.pyqtSignal()
+	slateUpdatedSignal = QtCore.pyqtSignal(dict)
 	setSlateStatusSignal = QtCore.pyqtSignal(str)
 
 	_log = loggers.getLogger(__name__+'.SlateForm')
@@ -24,6 +24,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		self._setting_initial_values = False
 		self.takes = None
 		self.current_take = None
+		self._slateValues = {}
 
 		self._build()
 		self._connectSlots()
@@ -32,70 +33,77 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		self._log.debug('')
 		self.gui = slatebox_ui.Ui_Form()
 		self.gui.setupUi(self)
+		##for w in self.__dict__.values():
+		##	if isinstance(w, QtGui.QComboBox):
+		self.gui.w_animator.view().setMinimumWidth(100)
+		self.gui.w_animator.view().setMinimumHeight(125)
+		self.gui.w_aperture.view().setMinimumHeight(320)
+		self.gui.w_lens.view().setMinimumHeight(525)
+		self.gui.w_camera.view().setMinimumHeight(330)
+		self.gui.w_camera.view().setMinimumWidth(120)
 
-		self.gui.f_animator.view().setMinimumWidth(100)
-		self.gui.f_animator.view().setMinimumHeight(125)
-		self.gui.f_aperture.view().setMinimumHeight(320)
-		self.gui.f_shutter.view().setMinimumHeight(550)
-		self.gui.f_lens.view().setMinimumHeight(525)
-		self.gui.f_camera.view().setMinimumHeight(330)
-		self.gui.f_camera.view().setMinimumWidth(120)
+		self._populateCombos()
 
-		self._fill_combos()
-
-	def _fill_combos(self):
-		cameras = ['Krasnogorsk 3 K-3 SUPER 16', 'Mitchell BNC Reflex']
-		lenses = dragon_config.get_lenses()
-
-		self.gui.f_shutter.addItem('')
-		for x in dragon_config.SHUTTER:
-			self.gui.f_shutter.addItem(x)
-
-		self.gui.f_camera.addItem('')
-		for x in cameras:
-			self.gui.f_camera.addItem(x)
-		self.gui.f_lens.addItem('')
-		for x in lenses:
-			self.gui.f_lens.addItem(x)
-
-		self.gui.f_animator.addItem('')
-		for x in ['Billy', 'Bobby', 'Benny']:#details_config.get_animators(self.DADDY.args['projectname']):
-			self.gui.f_animator.addItem(x)
-
+	def _populateCombos(self):
+		for combo, values in (
+			(self.gui.w_camera, ['Krasnogorsk', 'Mitchell']),
+			(self.gui.w_lens, dragon_config.get_lenses()),
+			(self.gui.w_machine, ['KR-SM01', 'KR-SM02', 'KR-SM03', 'KR-SM04'])):
+			combo.addItem('')
+			[combo.addItem(v) for v in values]
 
 	def _connectSlots(self):
 		from qshot.qt.delayedSignalProxy import SignalProxy
-		def oh_but_for_fucks_sake(*x):
-			self.slateUpdatedSignal.emit()
 		self._log.debug('')
 		self._signalProxies = []
-		for name, widget in self.widgets().items():
-			#in ('f_animator', 'f_lighting_camera', 'f_camera_assistant',
-			#		  'f_lens', 'f_camera', 'f_aperture', 'f_shutter'):
-			#widget = getattr(self.gui, combo)
-			# todo: Handle currentIndexChanged and textChanged signals together
-			if isinstance(widget, QtGui.QComboBox):
-				widget.currentIndexChanged.connect(lambda *x: self.slateUpdatedSignal.emit())
-				delayed = widget.lineEdit().textEdited
+		for name, widget in self._slateFormWidgets().items():
+			print('fitte;', name)
+			if isinstance(widget, QtGui.QCheckBox):
+				widget.clicked.connect(
+					lambda v, k=name: self._emitValuesChanged(k, v))
+				continue
+			elif isinstance(widget, QtGui.QComboBox):
+				widget.currentIndexChanged.connect(
+					lambda v, k=name: self._emitValuesChanged(k, v))
+				signal = widget.lineEdit().textEdited
 			elif isinstance(widget, QtGui.QLineEdit):
-				delayed = widget.textEdited
+				signal = widget.textEdited
 			else:
-				delayed = widget.valueChanged
-			delayedSignal = SignalProxy(self, delayed,
-										delay=0.9, slot=oh_sbut_for_fucks_sake)
+				signal = widget.valueChanged
+
+			print('Setup delayed signal for %s, %s' % (name, signal))
+			delayedSignal = SignalProxy(self, signal, delay=0.9,
+										slot=lambda v, k=name: self._emitValuesChanged(k, v))
 			self._signalProxies.append(delayedSignal)
 
 		self.click = Click(self)
 		self.gui.button_shoot.clicked[bool].connect(
 			lambda *x: self.shootFrameSignal.emit())
 
+		self.gui.status1.clicked.connect(lambda x: self._setSlateStatusButtons(1))
+		self.gui.status2.clicked.connect(lambda x: self._setSlateStatusButtons(2))
+		self.gui.status3.clicked.connect(lambda x: self._setSlateStatusButtons(3))
 
+	def widgets(self):
+		widgets = dict((name[2:], widget) \
+		               for name, widget in self.gui.__dict__.items() \
+		               if name.startswith('w_'))
+		return widgets
+	_slateFormWidgets = widgets
+
+	def populate(self, slate):
+		self._slateValues = {}
 		for k, v in slate.items():
-			widget = getattr(self.gui, 'f_'+k, None)
-			if widget:
-				if isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)) and v in (None, ''):
+			widget = getattr(self.gui, 'w_'+k, None)
+			if widget is not None:
+				if isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)) and v in (None, '', 0):
 					v = -1
+				elif isinstance(widget, QtGui.QComboBox) and isinstance(v, (float, long, int)):
+					v = str(v)
 				qth.setValue2(widget, v)
+				self._slateValues[k] = v
+			else:
+				print('fuck no', k)
 
 		thumbnail = slate.get('thumbnail')
 		if not thumbnail and '_thumbnail' in slate:
@@ -108,42 +116,120 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 			self.gui.button_shoot.setIcon(
 				qicons2.Icon(qshot.storage(what='placeholders')+"/IndianHeadTestPattern16x9.png").getQIcon())
 
-		self.set_path()
 		self._setting_initial_values = False
+		self._setSlateStatusButtons(None)
 
-	def get_values(self):
+	_setSlateFormValues = populate
+
+	def _setSlateStatusButtons(self, button=None):
+		def setButton(button, text, icon, enabled=True, checked=False):
+			qicon = QtGui.QIcon()
+			qicon.addPixmap(QtGui.QPixmap(icon))
+			button.setIcon(qicon)
+			button.setText(text)
+			button.setEnabled(enabled)
+			button.setChecked(checked)
+		status = self._slateValues['status']
+
+		if status in ('apr', 'fin') and button==1:
+			msg = """This slate has been marked as approved/final, so if you
+resume shooting, things may get messy. If the footage
+has already been denoised, make sure that denoise is run
+again, and that anyone who needs to know is in on this.
+
+Do you still want to resume shooting?"""
+			ask = QtGui.QMessageBox.question(self, 'Resume Shooting', msg,
+											 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No)
+			if ask==QtGui.QMessageBox.Yes:
+				status = 'ip'
+			else:
+				return
+			status='ip'
+
+		if status in ('wtg', 'rdy', '', None) and button==1:
+			status='ip'
+		elif status=='ip' and button==2:
+			status = 'hld'
+		elif status=='hld' and button==1:
+			status = 'ip'
+		elif button==3:
+			ask = QtGui.QMessageBox.question(self, 'Finish shoot',
+											 'Are you sure you want to finish this slate?',
+											 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No)
+			if ask==QtGui.QMessageBox.Yes:
+				status = 'apr'
+
+		if status in ('wtg', 'rdy', '', None) and button==1:
+			setButton(self.gui.status1, 'Start Slate', ':/status_shotgun/rdy', True, False)
+			setButton(self.gui.status2, 'Pause Slate', ':/status_qshot/smhld', False, False)
+			setButton(self.gui.status3, 'Finish Slate', ':/status_shotgun/apr', False, False)
+		elif status in ('ip',):
+			setButton(self.gui.status1, 'Shooting', ':/status_shotgun/ip', True, True)
+			setButton(self.gui.status2, 'Pause Slate', ':/status_qshot/smhld', True, False)
+			setButton(self.gui.status3, 'Finish Slate', ':/status_shotgun/apr', True, False)
+		elif status in ('hld',):
+			setButton(self.gui.status1, 'Resume', ':/status_shotgun/', True, False)
+			setButton(self.gui.status2, 'Paused', ':/status_qshot/smhld', True, True)
+			setButton(self.gui.status3, 'Finish Slate', ':/status_shotgun/apr', False, False)
+		elif status in ('apr','fin'):
+			setButton(self.gui.status1, 'Resume', ':/status_shotgun/', True, False)
+			setButton(self.gui.status2, 'Pause Slate', ':/status_qshot/smhld', False, False)
+			if status=='fin':
+				setButton(self.gui.status3, 'Approved', ':/status_shotgun/fin', True, True)
+			else:
+				setButton(self.gui.status3, 'Approved', ':/status_shotgun/apr', True, True)
+
+		if status!=self._slateValues['status']:
+			self.gui.w_status.setText(status)
+			self._emitValuesChanged('status', status)
+
+	def slateButtonClicked(self, which):
+		if which==1:
+			if self._slateValues['status'] in ('wtg', 'rdy', '', None):
+				self._emitValuesChanged('status', {'status': 'ip'})
+				self._setSlateStatusButtons('ip')
+
+	def values(self, changedOnly=False):
 		self._log.debug('')
 		values = {}
-		for k, widget in self.gui.__dict__.items():
-			if k.startswith('f_'):
+		for name, widget in self.gui.__dict__.items():
+			if name.startswith('w_'):
 				if hasattr(widget, 'getValue'):
-					values[k[2:]] = widget.getValue()
+					values[name[2:]] = widget.getValue()
 				else:
-					values[k[2:]] = qth.getValue(widget)
+					values[name[2:]] = qth.getValue(widget)
+		for k in ('aperture', 'focus_dist'):
+			if values[k]:
+				values[k] = float(values[k].replace(',','.'))
+			else:
+				values[k] = 0
+		values['rotate'] = 180 if values['rotate'] else 0
+
+		if changedOnly:
+			for k, v in values.items():
+				if self._slateValues[k] == v:
+					values.pop(k)
 		return values
+	_getSlateFormValues = values
 
 	def get(self, key, default=-666):
 		qshot.RAISE_HELL('SlateForm.get()')
 		self._log.debug('')
-		values = self.get_values()
+		values = self._getSlateFormValues()
 		if key not in values and default==-666:
 			raise KeyError('%s #9398'%key)
 		return values.get(key, default)
 
-	def set_path(self, *x):
-		return FUCKBALLS
-		self._log.debug('')
-		try:
-			paths_local  = self.DADDY.get_paths(local_shoot=True)
-			paths_server = self.DADDY.get_paths(local_shoot=False)
-			self.gui.f_path.setText(paths_local['take_dir'])
-			self.gui.f_path_server.setText(paths_server['take_dir'])
-		except Exception as err:
-			if qshot.DEV:
-				err.message = err.__class__.__name__ + ': ' + err.message
-				raise CreateTakeError, err, sys.exc_info()[2]
-			else:
-				self.gui.f_path.setText(repr(err))
+	def _emitValuesChanged(self, name, value):
+		for k in ('aperture', 'focus_dist'):
+			w = getattr(self.gui, 'w_'+k)
+			v = qth.getValue(w)
+			if ',' in v:
+				qth.setValue2(w, v.replace(',', '.'))
+		values = self._getSlateFormValues(changedOnly=True)
+		print('Emit changes: %s (triggered by %s widget)' % (values, name))
+		self._slateValues.update(values)
+		self.slateUpdatedSignal.emit(values)
 
 	def scan_scene(self, refresh_thumbnail=None):
 		self._log.debug('')
@@ -158,6 +244,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 			'ip': 'In Progress',
 			'rdy': 'Ready'
 			}.get(take.status, take.status)
+
 
 
 class Click(QtCore.QObject):
