@@ -53,6 +53,7 @@ import qshot.sm.qtake.takebox as takebox
 import qshot.sm.qtake.slateform as slateform
 import qshot.sm.qtake.ui.windowlayout_ui as windowlayout_ui
 import qshot.sm.takepaths as paths
+import qshot.sm.qtake.app as qtake_app
 import qshot.programs.dragon.config as dragon_config
 
 SPLASHSCREEN = None
@@ -81,6 +82,7 @@ class QTakeWindow(QtGui.QMainWindow):
 			qshot._BREAKPOINT
 		super(QTakeWindow, self).__init__(parent)
 		set_windows_app_id('Qtake')
+		self.app = qtake_app.Qtake(slate)
 
 		self._showDialogs = showDialogs
 		self.slate, self.shots, self.takes = slate, shots, takes
@@ -122,6 +124,11 @@ class QTakeWindow(QtGui.QMainWindow):
 			SPLASHSCREEN.hide()
 			SPLASHSCREEN.deleteLater()
 		super(QTakeWindow, self).showEvent(event)
+		self._setPaths()
+
+	def _setPaths(self):
+		self.gui.f_path.setText(self.app.paths_local().scene_dir)
+		self.gui.f_path_server.setText(self.app.paths_server().scene_dir)
 
 	def restoreWindowSettings(self): #228b saveSlateData restore settings
 		settings = super(QTakeWindow, self).restoreWindowSettings()
@@ -254,62 +261,44 @@ class QTakeWindow(QtGui.QMainWindow):
 		self._log.debug('')
 		self.setCursor(QtCore.Qt.BusyCursor)
 
-		paths = self.get_paths()
-
-		if not paths['take_dir'].exists():
-			AngryBobby(self, 'Oh dear lord',
-					   'Create the take first, you mongrel',
-					   showCancel=False)
-			return
-
 		self.form.click.play()
-		dcommands.create_mock_frame(paths)
+		try:
+			self.app.create_mock_frame()
+		except qtake_app.QtakeError as err:
+			QtGui.QMessageBox.warning(self, 'Error', str(err))
+
 		self.setCursor(QtCore.Qt.ArrowCursor)
 
-	def saveSlateData(self, values=None):
+	def saveSlateData(self, values):
 		if self.form._setting_initial_values:
 			return
 		if not self.slate:
 			return
 		self._log.debug('')
-		slate = api.find_one('Slate', id=self.slate['id'], map_entity=True)
-		gui = self.form.gui
+		##gui = self.form.gui
 
-		if not values:
-			args = dict(
-				lens     = qth.getValue(gui.f_lens),
-				camera   = qth.getValue(gui.f_camera),
-				#iso      = qth.getValue(gui.f_iso),
-				aperture = qth.getValue(gui.f_aperture),
-				#comment  = qth.getValue(gui.f_comment),
-				animator = qth.getValue(gui.f_animator),
-				machine  = qth.getValue(gui.f_machine),
-				unit     = qth.getValue(gui.f_unit),
-				light_setup = qth.getValue(gui.f_light_setup),
-				lighting_camera  = qth.getValue(gui.f_lighting_camera),
-				camera_assistant = qth.getValue(gui.f_camera_assistant))
+		##if not values: # use SlateForm.values() here
+		##	values = dict(
+		##		lens     = qth.getValue(gui.f_lens),
+		##		camera   = qth.getValue(gui.f_camera),
+		##		#iso      = qth.getValue(gui.f_iso),
+		##		aperture = qth.getValue(gui.f_aperture),
+		##		#comment  = qth.getValue(gui.f_comment),
+		##		animator = qth.getValue(gui.f_animator),
+		##		machine  = qth.getValue(gui.f_machine),
+		##		unit     = qth.getValue(gui.f_unit),
+		##		light_setup = qth.getValue(gui.f_light_setup),
+		##		lighting_camera  = qth.getValue(gui.f_lighting_camera),
+		##		camera_assistant = qth.getValue(gui.f_camera_assistant)
+		##		rotate =
+		##
 
-		changes = {}
-		for k in sorted(args.keys()):
-			guiValue, dbValue = args[k], slate[k]
-			if k=='unit':
-				guiValue = int(guiValue) or None
-
-			if (dbValue != guiValue
-			    and not (guiValue in ('', None) and dbValue in ('', None))
-				and not (guiValue==0 and dbValue is None)):
-				print("Change %s from '%s' to '%s'" % (k, dbValue, guiValue))
-				changes[k] = guiValue
-				slate.setattr(k, guiValue)
-
+		changes = self.app.update_slate(**values)
 		if changes:
-			changes.update({'entity_type': 'Slate', 'id': slate.id})
-			slate.commit()
 			self.slateUpdateSignal.emit(changes)
 
 	def setSlateStatus(self, status):
 		self.saveSlateData({'status': status})
-
 
 	def finish_shoot(self, *x):
 		reload(take_commands)
