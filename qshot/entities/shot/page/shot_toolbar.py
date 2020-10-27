@@ -17,7 +17,6 @@ _LOGNAME = getLogName(__file__)
 
 class ToolBar(tb3.ToolBar,
               playback.PlaybackButtons):
-	#page_type = 'Shot'
 	toolbar_step_selected = QtCore.Signal(str)
 
 	play          = QtCore.Signal()
@@ -131,14 +130,11 @@ class EntityCommandsMenu(QtGui.QMenu):
 		window = self.parent().parent().topLevelWidget()
 
 		if stop_motion:
-			qth.makeAction(self, 'Ye Olde Qtake...',
-				       lambda *x: parent.signal_command.emit('show_qtake__selected_shot',
-				                                             {'caller': 'shot toolbar'}),
-				       qicons.film.camera_negative)
 			qth.makeAction(self, 'Qtake 2 beta...',
 				       lambda *x: parent.signal_command.emit('show_qtake2__selected_shot',
 				                                             {'caller': 'shot toolbar menu'}),
-				       qicons.film.camera_negative)
+				       qicons.film.camera_negative,
+					   enabled=False)
 			self.addSeparator()
 
 		qth.makeAction(self, 'Create Shots',

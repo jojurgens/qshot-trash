@@ -46,56 +46,8 @@ class Page(shot_page.Page):# EntityPage
 	def set_step(self, step=''):
 		pass
 
-	def _command_delegator(self, what, args):
-		if what=='quick_create_take':
-			self.cmd_quick_create(**args)
+	def _command_delegator(self, action, args):
+		if action=='show_qtake__called_from_takepage':
+			take_actions.show_qtake__called_from_takepage(self, noisy=True)
 		else:
-			super(Page, self)._command_delegator(what, args)
-
-
-	def cmd_quick_create(self, text):
-		if hasattr(self, 'current_shots'):
-			shots = self.current_shots
-		else:
-			shots = self.HACKSHIT_EntityTabWidget_page._pageSelectedEntities()
-		if not shots:
-			import qshot.qt.widgets.dialogs as dialogs
-			return dialogs.showMessageBox(self.widget, 'warn', 'No shot selected')
-		take_actions.quick_create(shots[0], text,
-		                          lambda x: qth.showMessageBox(self.widget, x))
-		self.reloadGridFromPage('cmd_quick_create')
-
-
-	def cmd_create(self): # deprecate
-		shots = self.HACKSHIT_EntityTabWidget_page._pageSelectedEntities()
-		if not shots:
-			import qshot.qt.widgets.dialogs as dialogs
-			dialogs.showMessageBox(self.widget, 'warn', 'No shot selected')
-		else:
-			#take_actions.show_create_gui(self.widget, self, shots[0])
-			self.show_create_gui2(shots[0])
-
-	def show_create_gui2(self, shot): # deprecate
-		if CONFIG.reload_dragon:
-			reload(take_actions) # ok
-		if shot == {}:
-			shots = self._pageSelectedEntities()
-			shot = shots[0] if shots else None
-		gui = take_actions.show_create_gui__receive_shot_arg(self.widget, self, shot)
-
-		#self.DADDY._take_guis.append(weakref.pro	xy(gui))
-		self._create_take_guis.append(weakref.proxy(gui))
-
-	def show_edit_gui(self):
-		if CONFIG.reload_dragon:
-			reload(take_actions) # ok
-		gui = take_actions.show_edit_gui(self)
-
-	def show_qtake(self): # ok 2014-09-09
-		take_actions.show_qtake__called_from_takepage(self, noisy=True)
-##		self._create_take_guis.append(object)
-##		import weakref
-##		self._create_take_guis.append(weakref.proxy(gui))
-##		if gui is False:
-##			self.cmd_create()
-
+			super(Page, self)._command_delegator(action, args)
