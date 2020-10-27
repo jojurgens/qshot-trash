@@ -89,7 +89,8 @@ def createIconButton(owner, layout, text, iconPath, signal=None,
 		button.setStatusTip(tooltip)
 	return button
 
-def createCommandButton(parent, text, callback, icon=None, toolTip='', flat=True, objectName=''):
+def createCommandButton(parent, text, callback, icon=None, toolTip='', flat=True,
+						objectName='', enabled=True):
 	if flat:
 		b = widgets.FlatHoverButt(parent)
 	else:
@@ -106,6 +107,7 @@ def createCommandButton(parent, text, callback, icon=None, toolTip='', flat=True
 		b.setIcon(icon)
 	if parent and hasattr(parent, 'addWidget'):
 		parent.addWidget(b)
+	b.setEnabled(enabled)
 	return b
 
 def createSpacer(parent, width, height, expanding):

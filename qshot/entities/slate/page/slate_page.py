@@ -1,3 +1,4 @@
+import weakref
 from qshot.entities.shot.page.shot_page import *
 import qshot.constants as c
 import qshot.entities.slate.page.slate_menu as slate_menu
@@ -50,6 +51,17 @@ class Page(Page):# EntityPage
 			shot_actions.addAssets(self, receivingRow,
 								   self.selectedEntities(), dropped['droppedEntities'])
 
+	def showQTake(self):
+		self.__dict__.setdefault('_qtakeDialogs', [])
+		import qshot.entities.take.page.take_actions as take_actions
+		selection = self.selectedEntities()
+		if not selection:
+			self.app18.show_warning('Nothing selected')
+			return
+		gui = take_actions.show_qtake2(self.widget, selection[0])
+		gui.slateUpdateSignal.connect(self.slateUpdated)
+		self.app18.window._dialogs[c.DLG_QTAKE].append(weakref.proxy(gui))
+		return gui
 
 	def slateUpdated(self, data):
 		self.PANELS._mainGrid().gridUpdater.updateRows(data, highlight=True,

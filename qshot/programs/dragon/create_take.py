@@ -1,6 +1,9 @@
 """
 WARNING: Some of thee documentation is probably oit of date.
 
+Most of this is currentty not in use, as it is for the older shot-based workflow, not slates
+
+
 Functions for creating DragonFrame take folders and take.xml files; and for
 creating new Qshot ``Takes`` in the database.
 

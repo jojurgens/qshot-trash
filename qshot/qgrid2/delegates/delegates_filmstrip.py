@@ -306,7 +306,7 @@ if 1:
 			_paintGalleryIcons(self, index, rowDataX, painter, w, x, y, borderX1, borderY)
 
 		if (rowDataX.get('entity_type') in ('Shot', 'Slate')
-		    and rowDataX['projectname']=='kardemommeby'
+		    and rowDataX['projectname']==qshot.KARDEMOMMEBY
 		    and _USER in ('Jo', 'Angel', 'Morten.S')):
 			_paintShotIcons(self, option, index, rowDataX, painter, w, x, y, borderX1, borderY)
 

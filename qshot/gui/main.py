@@ -243,7 +243,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		extraSpacerLayout.addWidget(self.pageManager)
 		self.gui.verticalLayout.addLayout(extraSpacerLayout)
 		self.gui.restartWarningWidget.hide()
-		self.setWindowTitle(self._windowTitle)
+		self.setWindowTitle()
 		self.setWindowIcon(qicons.film.clapper_red.QIcon)
 
 	def _setupSignals(self):
@@ -274,8 +274,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 	# ==========================================================================
 
-	def __build(self): pass
-
 	# Calling _afterShow() will initiate loading of pages. This may fail, but
 	# we still want to actually show the window, so raise afterwards
 	@qshot.catch_errors
@@ -301,17 +299,15 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 	def _afterShow(self):
 		self.app.gui._timing['startup'] = time.time()-TOTAL_TIME
-		if qshot.DEV:
+		if qshot.DEBUGMODE:
 			windowTitle = ('{title} (startup: {startup:.1f})'
 		                   .format(title = self._windowTitle,
 		                           startup = self.app.gui._timing['startup']))
-		else:
-			windowTitle = self._windowTitle
+			self.setWindowTitle(windowTitle)
+			QtCore.QTimer.singleShot(5000, lambda: self.setWindowTitle())
 
 		msg = ('STARTED QSHOT in {0:.2f} sec'.format(self.app.gui._timing['startup']))
 		self._log.notice(msg); print(msg)
-
-		self.setWindowTitle(windowTitle)
 
 		if hasattr(self, 'BUILDING_WINDOW'):
 			del(self.BUILDING_WINDOW)
@@ -334,6 +330,21 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 		import qshot.gui.header as header # avoid circular
 		header._setupRestartWarning(self)
+
+	def setWindowTitle(self, title=''):
+		if not title:
+			pageType = self.pageManager.currentPage().page_type
+			version = qshot.__version__.replace('_', ' ')
+
+			if pageType in qshot.gui.main_pages.PageManager.pages['standalone_pages']:
+				title = 'Qshot %s - %ss' % (version, pageType)
+			else:
+				title = 'Qshot %s - %s - %ss' % (version, self.project['name'], pageType)
+
+		if os.getenv('WINGDB_ACTIVE'):
+			title += ' (wing)'
+		QtGui.QMainWindow.setWindowTitle(self, title)
+
 
 	def restart(self):
 		self._log.debug('')
@@ -741,14 +752,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			if page not in ('Project','Task','Note','People'):
 				projectname = self.project['name']
 
-			pageType = self.pageManager.currentPage().page_type
-			version = qshot.__version__.replace('_', ' ')
-			if pageType in qshot.gui.main_pages.PageManager.pages['standalone_pages']:
-				title = 'Qshot %s - %ss' % (version, pageType)
-			else:
-				title = 'Qshot %s - %s %ss' % (version, projectname, pageType)
-			self.setWindowTitle(title)
-
+			self.setWindowTitle()
 			self.settingsWrite()
 
 		elif what == 'setDirtyPage':

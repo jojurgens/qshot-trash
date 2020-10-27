@@ -942,8 +942,8 @@ class EntityPage(object):
 				entity = self.ENTITY_LIST2[0]
 				what_was_passed = 'first in list'
 			else:
-				shot = None
-				what_was_passed = 'nada'
+				self.app18.show_warning('Nothing selected')
+				return
 			args.update({
 				'entity': entity,
 				'hello': '309e3k',
@@ -1017,14 +1017,14 @@ class EntityPage(object):
 				app = qshot.core.application.get_app_from_parent(self)
 				func = getattr(qshot.application.EntityWindow, args['entity_type'].lower())
 				dlg = func(
-					parent=None,
+					parent=self.widget,
 					projectname=self.project['code'],
 					has_sidebar=True,
 					auto_load=True,
 					hideOnClose=True,
 					width=800, height=1000,
 					exec_=False)
-				dlg.setModal(True)
+				#dlg.setModal(True)
 				dlg.setWindowTitle('Add %ss' % args['entity_type'].lower())
 				self.entityPageDialogs[key] = dlg
 			self.entityPageDialogs[key].show()

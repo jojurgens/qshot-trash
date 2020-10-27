@@ -5,8 +5,6 @@ import qshot.qt.qthelpers as qth
 import qshot.programs.dragon.config as dragon_config
 import qshot.sm.qtake.ui.slatebox_ui as slatebox_ui
 
-LOCAL_SHOOT = True
-FUCKBALLS = False
 
 class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 	shootFrameSignal = QtCore.pyqtSignal()
@@ -102,8 +100,6 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 					v = str(v)
 				qth.setValue2(widget, v)
 				self._slateValues[k] = v
-			else:
-				print('fuck no', k)
 
 		thumbnail = slate.get('thumbnail')
 		if not thumbnail and '_thumbnail' in slate:

@@ -217,7 +217,7 @@ class Huds(object):
 ##					anim_label = 'Layout'
 ##					anim_artist += ' (layout)'
 
-		if self.projectname=='kardemommeby':
+		if self.projectname==qshot.KARDEMOMMEBY:
 			STEPS = []#['previz']
 		else:
 			STEPS = ['anim','light','rend','vfx','comp']
@@ -234,7 +234,7 @@ class Huds(object):
 			else:
 				d[Step] = ''
 
-		if self.projectname=='kardemommeby' and self.entity['entity_type']=='Shot':
+		if self.projectname==qshot.KARDEMOMMEBY and self.entity['entity_type']=='Shot':
 			e = self.entity
 			for label, column in (
 				('FocalLength', 'sm_focallength'),

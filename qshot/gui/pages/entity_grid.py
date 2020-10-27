@@ -247,9 +247,12 @@ class GridInject(object):
 						  'PageGrid.onDataChanged',
 		                  'save_refactor.GRID_onDataChanged',
 						  'save_refactor._disgustingCustomColumnHack',
-						  'shot_actions.addAssets'):
+						  'shot_actions.addAssets',
+						  'slate.Page.slateUpdated'):
 			qshot.RAISE_HELL('updateRows')
 
+		if not isinstance(updatedEntities, (list, tuple)):
+			updatedEntities = [updatedEntities]
 		for ent in updatedEntities:
 			for k, v in ent.items():
 				if k in ('tasks', 'assets'):
@@ -259,7 +262,7 @@ class GridInject(object):
 
 		self._log.debug('updateRows (%i entities), caller: %s' % (len(updatedEntities), caller))
 		self.daddyGrid.DATA.updateRows(updatedEntities)
-		sourceData = self.daddyGrid.sourceData()
+##		sourceData = self.daddyGrid.sourceData()
 
 	## Deleted GridInject.updateRows_OLD_STYLE()
 	##  last seen in a74e5548fc3f0e7fb499d387faa53d1e68632af3 - last changed May 2018

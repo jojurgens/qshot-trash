@@ -456,8 +456,8 @@ class StatusBarInfo(object):
 					frames += x[length_key]
 				else:
 					approx = 'At least '
-			if frames >  0:
-				seconds = self.sec_or_min(frames, items[0]['project']['fps'])
+			if items and frames >  0:
+				seconds = self.sec_or_min(frames, items[0]['project']['fps'] or qshot.constants.FPS_DEFAULT)
 				text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
 		else:
 			text = 'xxx'

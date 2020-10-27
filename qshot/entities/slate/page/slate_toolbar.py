@@ -12,7 +12,7 @@ class ToolBar(shot_toolbar.ToolBar):
 
 	def _addToolBarItemsFirst(self):
 		widgets.createCommandButton(self.mainLayout, "QTake",
-									lambda x: self.signal_command.emit('show_qtake2__selected_shot',
+									lambda x: self.signal_command.emit(c.CMD_SHOW_QTAKE2,
 																	   {'caller': 'slate toolbar'}),
 									qicons.film.camera_negative.QIcon,
 									flat=False,

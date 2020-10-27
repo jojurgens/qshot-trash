@@ -23,7 +23,7 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 	def __init__(self, *args, **kwargs):
 		projectname = kwargs['config_page']['projectname']
 		#if kwargs['config_page'].get('has_shotform_2020') or projectname=='kardemommeby': # this was failing on Kardemomme Gallery page
-		if projectname=='kardemommeby': # this was failing on Kardemomme Gallery page
+		if projectname==qshot.KARDEMOMMEBY: # this was failing on Kardemomme Gallery page
 			self.shotform_conf = shotform_config.getPageConfig(projectname)
 		else:
 			self.shotform_conf = shotform_config_old.getPageConfig(projectname)
@@ -74,7 +74,7 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 				{'code':'time_of_day'    , 'label':'Time of Day'  , 'operator': ['is','is_not'],                 'values': self.shotform_conf.TIME_OF_DAY },
 				{'code':'same_as'        , 'label':'Same As'      , 'operator': ['is','is_not'],                 'values': self.shotform_conf.SAME_AS},
 			]
-			if prj['code']=='kardemommeby':
+			if prj['code']==qshot.KARDEMOMMEBY:
 				filterRowConfigs[1]['label'] = 'Char'
 		else:
 			filterRowConfigs = []

@@ -81,7 +81,7 @@ class PlayblastGui():
 			with p.columnLayout(columnOffset=('left',5)) as col:
 				p.separator(st='none', h=5)
 				defaultStep = self.saved_settings['step']
-				if os.getenv('PROJECTNAME')=='kardemommeby' and defaultStep=='Layout':
+				if os.getenv('PROJECTNAME')==qshot.KARDEMOMMEBY and defaultStep=='Layout':
 					defaultStep = 'Previz'
 				self.opmn_step = wdg.Field2('optionMenu',
                         ('',
