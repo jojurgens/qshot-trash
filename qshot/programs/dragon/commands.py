@@ -537,7 +537,7 @@ def needs_conform(take):
 			                         take['shotname'],
 			                         take['layer'], take['takenum'],
 			                         local_shoot=take['local_shoot'])
-		import qshot.programs.dragon.xml_read as xml_read
+		import qshot.sm.dragonframe.xml_read as xml_read
 		data = xml_read.read(paths['xml'])
 		return not all([x==y for x,y in data['edl']])
 	except:

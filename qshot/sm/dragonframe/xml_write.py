@@ -1,5 +1,6 @@
 import os
 import qshot
+from qshot import Path
 _DMX = '\n'.join([('      <scen:channels light="0" showBadge="false" name="LIGHT" '
                    'locationX="0" locationY="0" expanded="false"/>')
                   for i in range(99)])
@@ -87,7 +88,7 @@ IconFile=C:\Program Files (x86)\Common Files\DZED\Dragonframe\FramesFolder.ico
 IconIndex=0
 ConfirmFileOp=0'''
 
-def take_xml(projectname, endFrame, shot_in, shot_out, soundFile, clipLength, microsecondOffset):
+def xml_text(projectname, endFrame, shot_in, shot_out, soundFile, clipLength, microsecondOffset):
     """Builds the contents of a DragonFrame ``take.xml`` file.
 
     The following substitution strings are required:
@@ -106,3 +107,104 @@ def take_xml(projectname, endFrame, shot_in, shot_out, soundFile, clipLength, mi
     if endFrame==-1:
         args['endFrame'] = 10
     return XML.format(**args)
+
+
+def create_xsheet(projectname, xsheet_path,
+                   is_xsheet = False,
+                   audio_shot = '',
+                   length_audio = 0,
+                   pre_silence = 0,
+                   shot_in = 1,
+                   shot_out = 10,
+                   take_out = 10,
+                   fps = 24,
+                   backup = False,
+                   callback=None,
+                   shot = None,
+                   overwrite = False,
+				   create_activity = False,
+                   dry_run = False):
+
+	if length_audio:
+		length_audio_ms = int((length_audio / float(fps)) * 1000000)
+		pre_silence_ms = int((pre_silence / float(fps)) * 1000000)
+	else:
+		length_audio_ms = 0
+		pre_silence_ms = 0
+
+	# cheap butt hack for audio
+	if '%s' in audio_shot:
+		audio_shot = audio_shot % 'Vo'
+
+	# Backup any existing xsheet
+	xsheet_path = Path(xsheet_path)
+	backupfile = ''
+	if xsheet_path.exists():
+		if overwrite:
+			if backup:
+				backupfile = Path(xsheet_path.parent, '_xsheet_backup',
+					              'take.xml_'+xsheet_path.modified().filename)
+				if not backupfile.exists():
+					xsheet_path.rename(backupfile)
+		else:
+			if callback:
+				callback('warn', 'Already exists: %s' % xsheet_path.parent.name)
+			return xsheet_path
+
+	args = {
+        'projectname': projectname,
+        'endFrame'    : take_out,
+        'clipLength'  : length_audio_ms,
+        'shot_in'     : shot_in,
+        'shot_out'    : shot_out,
+        'soundFile'   : audio_shot,
+        'microsecondOffset': pre_silence_ms
+	}
+
+	text = xml_text(**args)
+
+	if not dry_run:
+		# Create or overwrite the take.xml file
+		xsheet_path.write(text)
+
+	args.update({
+	    'backupfile': backupfile,
+	    'xml': text
+	    })
+	if callback:
+		callback('info', 'Created %s' % xsheet_path.parent.name)
+	##if not dry_run and shot:
+	##	_create_xsheet_activity(shot, xsheet_path, args)
+	return xsheet_path
+
+def _create_xsheet_activity(shot, xsheet_path, data, commit=True):
+	from qshot.sql.model import Activity
+	shot.xsheet_created = xsheet_path.created().datetime
+
+	lines = []
+	for x in data['xml'].split('\n'):
+		if '<scen:channels' not in x:
+			lines.append(x)
+	data['xml'] = 'u\n'.join(lines)
+
+	name = 'Created Xsheet for %s/%s' % (shot.projectname, shot.code)
+	data['xsheet_path'] = xsheet_path
+	text = ('<b>shot in/out:</b> {shot_in}/{shot_out}</b> - <b>take end:</b> {endFrame} - <b>length:</b> {clipLength}<br>'
+	        '{xsheet_path}').format(**data)
+
+	data['qshot_environment'] = qshot.get_environment(sys_path=False)
+	activity = 	Activity('Created Xsheet for %s/%s/%i' % (shot.projectname, shot.code, shot.id),
+	                    name = 'Created Xsheet',
+	                    project_id = shot.project_id,
+	                    projectname = shot.projectname,
+	                    shotname = shot.code,
+	                    shot_id = shot.id,
+	                    entity_code = shot.code,
+	                    entity_type = 'Shot',
+	                    entity_id = shot.id,
+	                    text = xsheet_path,
+	                    data = data)
+	activity.add_to_session()
+	if commit:
+		shot.commit()
+	return activity

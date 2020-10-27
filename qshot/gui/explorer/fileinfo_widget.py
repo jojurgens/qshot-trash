@@ -77,7 +77,7 @@ class FileInfoWidget(QtGui.QWidget):
 		self.mediaViewer.pausePlayback()
 
 		if pth.endswith('take.xml'):
-			import qshot.programs.dragon.xml_read as xml_read
+			import qshot.sm.dragonframe.xml_read as xml_read
 			data = xml_read.read(pth)
 			import pprint
 			text = pprint.pformat(data)
