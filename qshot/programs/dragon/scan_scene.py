@@ -25,8 +25,30 @@ import qshot.sm.takepaths as take_paths
 import qshot.programs.dragon.commands as take_commands
 import qshot.sm.dragonframe.xml_read as xml_read
 import qshot.thumbnail as thumbnail_party
-from qshot.programs.dragon.helpers import _log, _log_dict
 import qshot.sql.events
+
+import time
+import traceback
+def _log(prefix, level, text, verbosity, start_time=0):
+	tb = traceback.extract_stack()
+	line = tb[-2][1]
+	prefix = ('[%s] ' % prefix) if prefix else ''
+
+	if level <= verbosity:
+		if start_time:
+			print '{0}{1:>3}  {2:>5}: {3}'\
+			      .format(prefix, tb[-3][1], round(time.time()-start_time, 2), text)
+		else:
+			print '[%s] %s' % (prefix, text)
+
+
+def _log_dict(level, data, verbosity):
+	if level <= verbosity:
+		print '-'*100
+		for k in sorted(data.keys()):
+			_log('', 2, '{0:>16} - {1}'.format(k, data[k]), verbosity)
+		print '-'*100
+
 
 def _log1(level, text, verbosity, start_time=0, housekeeping=False):
 	return

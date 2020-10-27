@@ -28,7 +28,7 @@ import qshot.sm.takepaths as take_paths
 import qshot.programs.dragon.commands as take_commands
 import qshot.sm.dragonframe.xml_read as xml_read
 import qshot.thumbnail as thumbnail_party
-from qshot.programs.dragon.helpers import _log, _log_dict
+from qshot.programs.dragon.scan_scene import _log, _log_dict
 
 import qshot.loggers2 as loggers
 logname = loggers.getLogName(__file__)
