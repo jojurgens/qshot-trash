@@ -171,79 +171,24 @@ class QTakeWindow(QtGui.QMainWindow):
 		"""
 
 	def _createTakeCommand(self, layers_takenums):
-		for layer, takenum in layers:
-			self.createTake(layer, takenum)
-
-
-	def createTake(self, layer, takenum, create_db=True, create_files=True):
-		self._log.info('Create take %s %i' % (layer, takenum))
-		# TODO: Extract this to a separate script/method
-
-		paths = self.get_paths()
-
-		# test database connection here, BUT MAKE IT WORK ANYWAY!!!
-		if paths['xml'].exists():
-			# 1.0.4 DANGER: Test both local and server, or database
-			AngryBobby(self, message='Take already exists', showCancel=False)
-			# todo: Maybe we should still make sure it's registered in database
-			return
-
-		##if 'q666' not in self.args['seqname'] and self.args['projectname'] != qshot.KARDEMOMMEBY:
-		##	# Stupid SubShot hack - no time to deal with this properly
-		##	if not self._validate_xsheet(paths['xsheet']):# and :
-		##		return
-
-
-			# 2.3.7
-			def do_create():
-				import qshot.programs.dragon.create_take as create
-				args = dict(
-					arg1     = self.args['projectname'],
-					seqname  = self.args['seqname'],
-					shotname = self.args['shotname'],
-					layer    = self.form.gui.f_layer.currentText(),
-					takenum  = self.form.gui.f_takenum.value(),
-
-					lens     = self.form.get('lens'),
-					camera   = self.form.get('camera'),
-					comment  = self.form.get('comment'),
-					aperture = self.form.get('aperture'),
-					shutter  = self.form.get('shutter'),
-					iso      = self.form.get('iso'),
-
-					animator         = self.form.get('animator'),
-					lighting_camera  = self.form.get('lighting_camera'),
-					camera_assistant = self.form.get('camera_assistant'),
-
-					create_files = create_files,
-					paths        = paths,
-					copy_xsheet  = paths['xsheet'].exists(),
-					local_shoot  = local_shoot,
-					error_callback=_on_error
-				)
-				new_take = create.create_take_db(**args)
-				return new_take
-
+		results = []
+		for layer, takenum in layers_takenums:
 			try:
-				new_take = do_create()
-			except Exception as err:
-				self.show_proper_error(err)
-				err.message = err.__class__.__name__ + ': ' + err.message
-				# raise original exception, for proper logging and such
-				raise CreateTakeError, err, sys.exc_info()[2]
-				return
+				take = self.app.create_take(layer, takenum)
+				results.append('Created %s' % take['code'])
+			except qtake_app.QtakeError as err:
+				#QtGui.QMessageBox.critical(self, 'Error', str(err), QtGui.QMessageBox.Ok)
+				results.append('Could not create %s_%s_t%s . %s' % (self.slate['code'], layer, takenum, str(err)))
+		QtGui.QMessageBox.information(self, 'Create Take', '\n'.join(results))
 
-			if not new_take:
-				return
+		takes = self.app.fetch_takes(map_entity=False)
+		self.takeBox.setTakes(takes)
+		self.takeCreatedSignal.emit(take)
 
-			self.take_created.emit(new_take)
-			self.form.set_edit_mode('edit', reload_takes=True,
-									select_take=new_take)
-			if self._showDialogs:
-				QtGui.QMessageBox.information(self, 'Happy', 'Take created')
-
-			if self.form.gui.cb_auto_launch.isChecked():
-				self.form.dragon_launch('take')
+	def _openDirCommand(self, layers_takenums):
+		for t in self.app.fetch_takes(map_entity=False):
+			if (t['layer'], t['takenum']) in layers_takenums:
+				result = self.app.open_takedir(t)
 
 	def createMockFrame(self):
 		if not self._enableTestShoot:

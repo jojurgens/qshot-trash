@@ -14,6 +14,43 @@ class Qtake(object):
 
 	def paths_server(self):
 		return slatepaths.get_paths(self.slate, local_shoot=False)
+	def create_take(self, layer, takenum, create_db=True, create_files=True):
+		self._log.info('Create take %s %i' % (layer, takenum))
+		#if sorted(self.slate.keys()) ==  ['_sa_instance_state', 'DATA', 'ID']
+
+		slate = api.resolve('Slate', self.slate)
+		# TODO: Extract this to a separate script/method
+
+		paths = self.paths_local(layer, takenum)
+
+		# test database connection here, BUT MAKE IT WORK ANYWAY!!!
+		if paths['xml'].exists():
+			raise QtakeError('Take already exists')
+
+		# Create a scene folder (xxx.dgn), with the default DragonFrame folder structure.
+		#create_take_folder(paths=paths)
+		paths['exposure_dir'].mkdir()
+
+		# Write take.xml
+		xml_write.create_xsheet(slate.projectname, paths['xml'])
+		#if isinstance(result, Exception):
+		#	return # huh?
+
+		take_code = '%s_%s-t%s' % (slate.code, layer, takenum)#api.take.get_code(shot.code, layer, takenum)
+		take = api.create_take(project = slate.project,
+							   code = take_code,
+							   slate = slate,
+							   shots = slate.shots,
+							   layer = layer,
+							   takenum = takenum,
+							   status = 'rdy',
+							   #sequence = shot.sequence,
+							   #add_to_session = add_to_session,
+							   #commit = commit,
+							   #return_entity = False,
+							   #**data)
+							   )
+		return take
 
 	def update_slate(self, **values):
 		#self._log.debug('')

@@ -35,7 +35,7 @@ def _update_or_create_take(take, project=None, shots=None, layer=None, takenum=N
 	else:
 		create_take(**kwargs)
 
-def create_take(project, code, shots, layer, takenum,
+def create_take(project, code, slate, shots, layer, takenum,
 				hostname=socket.gethostname().capitalize(),
 				add_to_session=True, commit=True, return_entity=True,
 				**kwargs):
@@ -43,6 +43,7 @@ def create_take(project, code, shots, layer, takenum,
 	project = base.resolve('Project', project)
 	take = m.Take.find_by(code=code, project_id=project.id)
 	if take:
+		import qshot
 		raise qshot.exc.UniqueNameError('A take named %s already exists' % code)
 
 	if shots:
@@ -61,6 +62,17 @@ def create_take(project, code, shots, layer, takenum,
 	if add_to_session:
 		take.add_to_session()
 	update_take(take, commit=False, **kwargs)
+
+	if slate:
+		import qshot.api.slate
+		slate = base.resolve('Slate', slate)
+		slate._API_UPDATE_SLATE = True
+		slate.takes.append(take)
+		qshot.api.slate._shitboing(slate, 'takes', commit=False)
+		del slate._API_UPDATE_SLATE
+
+	if commit:
+		take.commit()
 
 	# Add 'take_created' activity
 	_take_created_activity(hostname, layer, takenum, kwargs, code, project, take, shots, commit=commit)

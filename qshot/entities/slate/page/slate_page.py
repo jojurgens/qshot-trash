@@ -69,6 +69,14 @@ class Page(Page):# EntityPage
 
 
 
+	def takeCreated(self, data):
+		"""
+		Update take tab if visible after take has been changed by QTake.
+		Should also update takecount/takenames in Slate grid, but deal with that later
+		"""
+		takeSubPage = self.PANELS._bottomPane().tabs['slatePage_takes'].content
+		if isinstance(takeSubPage, shot_page.Page):
+			takeSubPage.reloadGridFromPage()
 
 	def _command_delegator(self, what, args):
 		self._log.debug2(what)
