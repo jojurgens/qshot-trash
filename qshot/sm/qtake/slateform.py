@@ -1,3 +1,5 @@
+from __future__ import print_function as _print_function
+
 import qshot
 import qshot.loggers2 as loggers
 from qshot.qt import QtGui, QtCore, Qt
@@ -69,7 +71,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 			else:
 				signal = widget.valueChanged
 
-			print('Setup delayed signal for %s, %s' % (name, signal))
+			##print('Setup delayed signal for %s, %s' % (name, signal))
 			delayedSignal = SignalProxy(self, signal, delay=0.9,
 										slot=lambda v, k=name: self._emitValuesChanged(k, v))
 			self._signalProxies.append(delayedSignal)

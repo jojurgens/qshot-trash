@@ -13,7 +13,6 @@ del(imp, startup)
 import qshot
 from qshot import Path
 import qshot.config as CONFIG
-import qshot.programs.dragon.cuts as cuts
 import qshot.sm.takepaths as take_paths
 from qshot.sql.model import Shot
 import qshot.api._base as api
@@ -107,7 +106,7 @@ class FinishShoot(object):
 		if self.show_message:
 			#msg = self.show_message('submit_denoise')
 			import qshot.gui.misc
-			self.msg = qshot.gui.misc.showTextDialog(self.widget,
+			self.msg = qshot.gui.misc.showTextDialog(self.widget, 'Submit Denoise',
 			                                         'Submitting denoise to Qube. Please wait...',
 			                                         width=300, height=200)
 			self.msg.show()
@@ -204,14 +203,6 @@ class FinishShoot(object):
 	    'submit_denoise': {
 	        'title': 'Submit to Qube',
 	        'message': 'Submitting denoise jobs to Qube. Please wait....'},
-
-	    'conform_error': {
-	        'title': 'Conform',
-	        'message': ('<h3>Conform</h3><p>'
-			           'It looks like %i take%s %s not been conformed.<br><br>'
-				       'You can ignore this message if you know for a fact that everything<br>'
-				       'has been conformed, and you\'re certain that Qshot is wrong about this.<br><br>'
-				       'Do you want to finish the shoot without conforming?')}
 	}
 
 	def show_question(self, what, **kwargs):
@@ -243,27 +234,6 @@ class FinishShoot(object):
 
 		box(self.widget, msg['title'], msg['message'],  QtGui.QMessageBox.Ok)
 
-
-	def _validate_conform(self, widget):
-		not_conformed = []
-		for t in self.takes:
-			if t.retired or (not t.layer and not t.takenum):
-				continue
-			if needs_conform(t):
-				not_conformed.append(t.code)
-		if not_conformed and widget:
-			message = self.messages['conform_error']['message'] % (len(not_conformed),
-			                                                       ['','s'][len(not_conformed)>1],
-			                                                       ['has','have'][len(not_conformed)>1])
-			from qshot.qt import QtGui
-			ask = QtGui.QMessageBox.question(self.widget,
-			                                 self.messages['conform_error']['title'],
-			                                 message,
-			                                 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-			                                 QtGui.QMessageBox.No)
-			if ask == QtGui.QMessageBox.No:
-				return False
-		return True
 
 	# These three methods overlap: `FinishShoot._validate_take_status` (deprecated),
 	# FinishShoot.set_take_status() and  set_take_status()
@@ -390,19 +360,6 @@ def _approve_take(take, widget=None, ask=True):
 		return True
 	return
 
-@qshot.catch_errors
-def needs_conform(take):
-	try:
-		paths = take_paths.get_paths(take['projectname'], take['seqname'],
-			                         take['shotname'],
-			                         take['layer'], take['takenum'],
-			                         local_shoot=take['local_shoot'])
-		import qshot.sm.dragonframe.xml_read as xml_read
-		data = xml_read.read(paths['xml'])
-		return not all([x==y for x,y in data['edl']])
-	except:
-		return False
-
 
 def create_mock_frame(paths, delete_existing=False):
 	import qshot.programs.dragon.config as dconfig
@@ -457,3 +414,4 @@ def create_mock_frame(paths, delete_existing=False):
 	jpg.copy(Path(paths['frame_feed'] % (i, 'jpg')), overwrite=True)
 	raw.write('')
 	_write_xml(paths, i)
+	return jpg

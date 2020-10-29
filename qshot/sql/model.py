@@ -2152,10 +2152,10 @@ x_Version_Playlist   = sqh.setup_many_to_many(Version,  Cutlist,  lazy='select')
 x_Slate_Asset    = sqh.setup_many_to_many(Slate, Asset, lazy='select')
 x_Slate_Sequence = sqh.setup_many_to_many(Slate, Sequence, lazy='select')
 x_Slate_Shot     = sqh.setup_many_to_many(Slate, Shot, lazy='select')
-x_Slate_Take     = sqh.setup_many_to_many(Slate, Take, lazy='select')
+#x_Slate_Take     = sqh.setup_many_to_many(Slate, Take, lazy='select')
 x_Slate_Note     = sqh.setup_many_to_many(Slate, Note, lazy='select')
 sqh.setup_one_to_many(Slate, Shotgroup)
-#sqh.setup_one_to_many(Slate, Version)
+sqh.setup_one_to_many(Slate, Take)
 #sqh.setup_one_to_many(StudioSetup, Slate)
 
 # ..............................................................................

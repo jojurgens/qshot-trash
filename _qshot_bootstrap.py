@@ -128,6 +128,10 @@ else:
 
 import socket as _socket
 HOSTNAME = _socket.gethostname().lower()
+if _socket.gethostbyname(HOSTNAME).split('.')[2] == '5':
+	LOCATION = 'kristiansand'
+else:
+	LOCATION = 'oslo'
 LOCATION = 'home' if HOSTNAME=='joju' else 'oslo'
 
 # =============================================================================

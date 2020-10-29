@@ -69,10 +69,15 @@ from qshot import odict
 from qshot.lib.qpath import Path2 as Path
 from qshot.config import drives, SYMLINK, TAKES_IN_SHOTDIR
 
-
 #LOCALDIR = 'C:/solan2/shooting/%s' % gethostname().lower()
-LOCALDIR = 'C:/qvisten/%s/SHOOTING'
-LOCAL_ROOT_UNC = '\\\\%s\qvisten\%s\shooting'
+#OCALDIR = 'C:/qvisten/%s/SHOOTING'
+#LOCAL_ROOT_UNC = '\\\\%s\qvisten\%s\shooting'
+
+if qshot._LOCATION=='oslo':
+	LOCALDIR = r'N:/{project}/footage/dragonframe/qshot_tests'
+else:
+	LOCALDIR = 'G:/My Drive/qshot_tests'
+
 
 FULLRES_FORMAT = 'cr2' # nef, tif etc
 TAKE_PADDING = 1
@@ -89,6 +94,7 @@ class PathEntry(Path):
 		for k in kwargs:
 			if '{%s}' % k in kwargs:
 				self._template_args[k] = kwargs[k]
+		super(PathEntry, self).__init__(self, backslash=False)
 
 def get_paths(arg = '',
 			  slatecode = '',
@@ -98,7 +104,7 @@ def get_paths(arg = '',
               takenum = 1,
               exposure_num = 1,
               #dragon_only = False,
-              local_shoot = False,
+              local_shoot = True,
               hostname = False,
               moved = False):
 	_initial_args = locals().copy()
@@ -121,6 +127,8 @@ def get_paths(arg = '',
 				moved = arg['moved']
 	else:
 		projectname = arg
+	if not isinstance(slatecode, basestring):
+		slatecode = slatecode['code']
 
 	if moved:
 		local_shoot = False
@@ -170,9 +178,6 @@ def get_paths(arg = '',
 	if SHOT_BASED:
 		args['seq_dir']          = '{footage_dir}/{seqname}'.format(**args)
 		args['shot_dir']         = '{seq_dir}/shots/{shotname}'.format(**args)
-		##args['comp_dir']         = '{shot_dir}/comp'.format(**args)
-		##args['output_comp_root'] = '{shot_dir}/output_comp'.format(**args)
-		##args['output_comp']      = '{output_comp_root}/v%03d'.format(**args)
 
 		# qvisten pipeline specific
 		# editorial/audio
@@ -184,22 +189,22 @@ def get_paths(arg = '',
 
 	# --------------------------------------------------------------------------
 	# dragon scenefolder dgn_parent
-	if local_shoot and hostname:
+	if local_shoot and hostname and hostname.lower() != gethostname().lower():
 		args['dgn_parent'] = LOCAL_ROOT_UNC % (hostname, projectname)
 	elif local_shoot:
-		args['dgn_parent'] = LOCALDIR % projectname
+		args['dgn_parent'] = LOCALDIR.format(project=projectname)
 	elif SHOT_BASED:
 		args['dgn_parent'] = '{shot_dir}/SLATES'.format(**args)
 	else:
 		args['dgn_parent'] = '{project_root}/footage/slates/{slate_name}'.format(**args)
 
 	# general dragon stuff
-	args['scene_dir']      = '{dgn_parent}/{scene_name}.dgn'.format(**args)
-	args['_scene_dir'] = PathEntry('{dgn_parent}/{scene_name}.dgn', 'dragon', **args)
+	args['scene_dir']  = '{dgn_parent}/{scene_name}.dgn'.format(**args)
+	#args['_scene_dir'] = PathEntry('{dgn_parent}/{scene_name}.dgn', 'dragon', **args)
 
 	if layer:
 		args['take_name']  = '{layer}-t{takenum:01d}'.format(**args)
-		args['take_name'] = PathEntry('{layer}-t{takenum:01d}', 'dragon', **args)
+		#args['_take_name'] = PathEntry('{layer}-t{takenum:01d}', 'dragon', **args)
 	else:
 		args['take_name']  = '{takenum:01d}'.format(**args)
 
@@ -258,7 +263,7 @@ def get_paths(arg = '',
 
 		args['xsheet_dir']     = '{xsheet_root}/xsheet_{seqname}.dgn/xsheet_{seqname}_Take_{shot_shortname}'.format(**args)
 		args['xsheet']         = '{xsheet_dir}/take.xml'.format(**args)
-		args['xml']            = args['take_dir'] + '/take.xml'
+	args['xml']            = args['take_dir'] + '/take.xml'
 
 
 	for k,v in args.items():
@@ -271,94 +276,35 @@ def get_paths(arg = '',
 
 	return args
 
-def __resolve_takedata_from_path(takedir):#, exposure_dir=False):
-	"""Extracts data from the path to a Dragon SHOT_BASED folder.
-	This *only* works with Qvisten naming conventions."""
-	x = {}
-	if takedir.endswith('.dgn'):
-		raise qshot.exc.ArgumentError('resolve_takedata_from_path() does not accept'
-		                              ' the main Dragon dgn folder as argument')
+def _get_paths_from_take(take):
+	from qshot import api
+	slate = api.find_one('Slate', id=take['slate_id'])
+	pth = get_paths(slate, layer=take['layer'], takenum=take['takenum'])
+	return pth
 
-	takedir = Path(takedir).fslash
-	x['local_shoot'], x['hostname'] = False, ''
 
-	# Here's a new bug on solan3/qshot 2.6.6 - we're getting the feed folder as
-	# argument.
-	if takedir.endswith('feed'):
-		takedir = takedir.parent
-
-	if takedir.isunc():
-		# unc path
-		basedir = Path(('/qvisten/' + takedir.splitroot()[1]).replace('//','/'))
-		x['hostname'] = takedir.bslash[2:].split('\\')[0]
-	else:
-		basedir = Path(takedir)
-
-	x['local_shoot'] = '/shooting/' in basedir.fslash.lower()
-
-	if basedir[-3:-1] == '_X' and basedir[-1].isdigit():
-		raise qshot.exc.ArgumentError('resolve_takedata_from_path() does not accept'
-		                              ' the exposure folder as argument')
-
-	# $93u3yh support extra letter in shotnames
-	x.update(dict(
-	    takedir      = takedir.bslash if takedir.isunc() else takedir,
-	    projectname  = basedir.splitall()[1], # ugly hack
-	    seqname      = basedir.name[:6].replace('-','.'),
-	    shotname     = '{0}_{1}'.format(*basedir.name.split('_')).replace('-','.'),
-	    layer        = basedir.split('Take_')[-1].split('-')[0],
-	    takenum      = int(basedir[-1]),
-	    code         = basedir.name.replace('_Take_', '_'),
-	    xml          = Path(takedir, 'take.xml')
-	))
-
-	# Stupid Solan/Knerten incompatibility hack
-	if x['local_shoot']:
-		# Let's just assume this is Solan, and improve for next sm movie
-		tokens = [t for t in takedir.split('/') if t]
-		if ':' not in tokens[0] and tokens[1]!='qvisten':
-			raise Exception('Tis does not look like a local shoot folder')
-		x['projectname'] = tokens[2]
-
-	x['name'] = x['code'][14:].lower()
-
-	if 'xsheet' in basedir:
-		#raise ArgumentError('resolve_takedata_from_path() does not accept the xsheet folder as argument')
-		x.update(dict(
-		    seqname  = basedir.name[7:13].replace('-','.'), # @SHOTNAME_FAIL
-		    shotname = seqname + '_' + basedir.name[14:20].replace('-','.'), # @SHOTNAME_FAIL
-		    layer    = 'xsheet',
-		    takenum  = 0,
-		    code     = shotname + '_xsheet',
-		    name     = code,
-		    exposure_num = 0
-		))
-
-	return x
+def paths_table(paths):
+	from qshot.lib.prettytable import PrettyTable
+	t = PrettyTable(['key', 'value'])
+	t.align['key'] = 'r'
+	t.align['value'] = 'l'
+	for k in sorted(paths):
+		t.add_row((k, str(paths[k])))
+	return t
 
 if __name__=='__main__':
-
-	def _print_paths(paths):
-		from qshot.lib.prettytable import PrettyTable
-		t = PrettyTable(['key', 'value'])
-		t.align['key'] = 'r'
-		t.align['value'] = 'l'
-		for k in sorted(paths):
-			t.add_row((k, str(paths[k])))
-		print(t)
-
-
 	takepaths = get_paths('kardemommeby',
 						  seqname='q001.0', shotname='q001.0_s001.0',
 						  layer='beauty', takenum=1,
 						  local_shoot=True)
-	_print_paths(takepaths.__dict__)
+	print(paths_table(takepaths.__dict__))
 
 	import qshot.sm.takepaths as tpaths
 	oldpaths = tpaths.get_paths('kardemommeby',
 								seqname='q001.0', shotname='q001.0_s001.0',
 								layer='beauty', takenum=1,
-								local_shoot=True, SHOT_BASED=True)
+								goob = True,
+								local_shoot=True)
 
 	for k in sorted(takepaths.keys()):
 		if k in ('SHOT_BASED', 'slatecode') or k.startswith('_'):
@@ -367,18 +313,3 @@ if __name__=='__main__':
 			print('Missing %s' % k)
 		elif takepaths[k] != oldpaths[k]:
 			print('Mismatch: %s\n\t%s\n\t%s' % (k, takepaths[k], oldpaths[k]))
-		else:
-			print('same: '+k)
-
-	local_slatepaths = get_paths('kardemommeby', slatecode='slate_0001',
-								 layer='beauty', takenum=1,
-								 local_shoot=True)
-
-	server_slatepaths = get_paths('kardemommeby', slatecode='slate_0001',
-								 layer='beauty', takenum=1,
-								 local_shoot=False)
-
-	##sys.path.append(_qshot_bootstrap.DOCS_API_DIR+'_build')
-	##import tabulate
-	##table = tabulate.tabulate(tpaths, tablefmt="rst")
-	##print( table)

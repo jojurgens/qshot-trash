@@ -388,6 +388,7 @@ class _Compatibility(object):
 	def entity_dict(self, entity):
 		if isinstance(entity, dict):
 			return entity
+		qshot.RAISE_HELL('Not a dict')
 		return entity.copy_data()
 
 compatibility = _Compatibility()

@@ -539,12 +539,12 @@ def show_database_error(parent, what, err, message='', raise_exception=True):
 	win.show()
 
 
-def showTextDialog(parent, text, width=600, height=300):
+def showTextDialog(parent, title, text, width=600, height=300, monospace=True):
 	LOG.debug('')
 	class AboutDialog(QtGui.QDialog):
 		def __init__(self, parent):
 			super(AboutDialog, self).__init__(parent)
-			self.setWindowTitle("Message")
+			self.setWindowTitle(title)
 			self.setWindowIcon(qicons.stupid.rails_unicorn.getQIcon())
 			self.verticalLayout_2 = QtGui.QVBoxLayout(self)
 
@@ -572,7 +572,9 @@ def showTextDialog(parent, text, width=600, height=300):
 	###message += '\n\n' + ('-'*100) + '\nRELEASE LOG:\n' + release_log
 	dialog = AboutDialog(parent)
 	dialog.plainTextEdit1.setPlainText(text)
-	dialog.plainTextEdit1.setStyleSheet('font: 10pt')
+	dialog.plainTextEdit1.setStyleSheet('font: 9pt')
+	if monospace:
+		dialog.plainTextEdit1.setFont(QtGui.QFont('courier'))
 	dialog.resize(width, height)
 	return dialog
 

@@ -248,7 +248,8 @@ class GridInject(object):
 		                  'save_refactor.GRID_onDataChanged',
 						  'save_refactor._disgustingCustomColumnHack',
 						  'shot_actions.addAssets',
-						  'slate.Page.slateUpdated'):
+						  'slate.Page.slateUpdated',
+						  'slate.Page.takeUpdated'):
 			qshot.RAISE_HELL('updateRows')
 
 		if not isinstance(updatedEntities, (list, tuple)):
@@ -275,7 +276,7 @@ class GridInject(object):
 		else:
 			row['_thumbnail'] = str(thumbnail)
 			row['thumbnail'] = thumbnail
-		self.daddyGrid.updateRows([row]) # pretty much only use of this method on Controller
+		self.daddyGrid._updateRowsOnController([row]) # pretty much only use of this method on Controller
 		self.daddyGrid.VIEW.delegates['thumbnail']._loadedPixmaps.clear()
 
 	def injectColumn2017(self, key, new_data, caller, highlight=NotImplemented):

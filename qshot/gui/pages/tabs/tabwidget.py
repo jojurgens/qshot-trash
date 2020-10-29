@@ -21,6 +21,7 @@ class LazyWidget(__LazyWidgetBase):
 		self._built = False
 		self._build_method = build_method
 		self._tabName_tabLabel = tabName_tabLabel
+		self.content = None
 
 	def showEvent(self, event):
 		self._log.debug('')

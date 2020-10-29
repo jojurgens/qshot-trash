@@ -233,7 +233,7 @@
           <string notr="true">QPushButton {
 	padding: 7px;
 	font-weight: bold;
-    background: rgb(100,100,100);
+    background: rgb(80,80,80);
     color: #FFF;
     border: solid 1px #20538D;
     border-radius: 4px;
@@ -248,7 +248,7 @@ QPushButton::checked {
 	color: black;
  }
 QPushButton::disabled {
-    background:  rgb(85,85,85);
+    background:  rgb(65,65,65);
 	color:  rgb(125,125,125);
  }</string>
          </property>
@@ -297,7 +297,7 @@ QPushButton::disabled {
           <string notr="true">QPushButton {
 	padding: 7px;
 	font-weight: bold;
-    background: rgb(100,100,100);
+    background: rgb(80,80,80);
     color: #FFF;
     border: solid 1px #20538D;
     border-radius: 4px;
@@ -312,7 +312,7 @@ QPushButton::checked {
 	color: black;
  }
 QPushButton::disabled {
-    background:  rgb(85,85,85);
+    background:  rgb(65,65,65);
 	color:  rgb(125,125,125);
  }</string>
          </property>
@@ -358,7 +358,7 @@ QPushButton::disabled {
           <string notr="true">QPushButton {
 	padding: 7px;
 	font-weight: bold;
-    background: rgb(100,100,100);
+    background: rgb(80,80,80);
     color: #FFF;
     border: solid 1px #20538D;
     border-radius: 4px;
@@ -373,7 +373,7 @@ QPushButton::checked {
 	color: black;
  }
 QPushButton::disabled {
-    background:  rgb(85,85,85);
+    background:  rgb(65,65,65);
 	color:  rgb(125,125,125);
  }</string>
          </property>

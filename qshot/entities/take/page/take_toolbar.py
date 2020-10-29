@@ -17,12 +17,12 @@ class ToolBar(shot_toolbar.ToolBar):
 		import qshot.gui.widgets as widgets
 		import qshot.icons2 as qicons
 		if self.config_page['projectname']==qshot.KARDEMOMMEBY:
-			createCommandButton(self.mainLayout, 'QSlate',
+			createCommandButton(self.mainLayout, 'QTake',
 							lambda x: self.signal_command.emit('show_qtake2__selected_shot',
 																{'caller': 'take toolbar'}),
 							qicons.film.camera_negative.QIcon,
 							flat=False,
-							enabled=True,
+							enabled=False,
 							objectName=self.objectName()+'/showQTakeButton')
 
 		self._add_open_dir_button()

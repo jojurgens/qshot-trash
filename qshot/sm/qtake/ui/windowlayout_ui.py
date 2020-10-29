@@ -85,8 +85,7 @@ class Ui_MainWindow(object):
 
 		self.f_path = QtGui.QLineEdit(self.centralwidget)
 		self.f_path.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.f_path.setStyleSheet(_fromUtf8("color: rgb(173, 173, 173);\n"
-"background-color:   transparent;"))
+		self.f_path.setStyleSheet(_fromUtf8(""))
 		self.f_path.setFrame(False)
 		self.f_path.setReadOnly(True)
 		self.f_path.setObjectName(_fromUtf8("f_path"))
@@ -110,13 +109,23 @@ class Ui_MainWindow(object):
 
 		self.f_path_server = QtGui.QLineEdit(self.centralwidget)
 		self.f_path_server.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.f_path_server.setStyleSheet(_fromUtf8("color: rgb(173, 173, 173);\n"
-"background-color:   transparent;"))
+		self.f_path_server.setStyleSheet(_fromUtf8(""))
 		self.f_path_server.setText(_fromUtf8(""))
 		self.f_path_server.setFrame(False)
 		self.f_path_server.setReadOnly(True)
 		self.f_path_server.setObjectName(_fromUtf8("f_path_server"))
 		self.horizontalLayout_15.addWidget(self.f_path_server)
+
+		self.showPathsButton = QtGui.QPushButton(self.centralwidget)
+		self.showPathsButton.setMaximumSize(QtCore.QSize(20, 20))
+		self.showPathsButton.setText(_fromUtf8(""))
+
+		icon = QtGui.QIcon()
+		icon.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/icons/info_12.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.showPathsButton.setIcon(icon)
+		self.showPathsButton.setFlat(True)
+		self.showPathsButton.setObjectName(_fromUtf8("showPathsButton"))
+		self.horizontalLayout_15.addWidget(self.showPathsButton)
 		self.verticalLayout_13.addLayout(self.horizontalLayout_15)
 		self.verticalLayout_5.addLayout(self.verticalLayout_13)
 		MainWindow.setCentralWidget(self.centralwidget)

@@ -64,7 +64,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 			TABS.append([TABNAMES.gallery, self._addGalleryTab])
 
 		# LinkedTasks
-		if pageType in ('Asset','Shot', 'Take', 'Version', 'Movie', _GALLERY, 'Task', 'Slate'):
+		if pageType in ('Asset','Shot', 'Take', 'Version', 'Movie', _GALLERY, 'Task'):#, 'Slate'):
 			TABS.append([TABNAMES.task, self._addLinkedTasksTab])
 
 		# LinkedTakes
@@ -227,7 +227,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 		TABS.append([TABNAMES.slatePage_takes,
                      {'class': sltabs.SlateTakesTab,
                       'trf_pageType': 'Take',
-                      'code': TABNAMES.slatePage_assets,
+                      'code': TABNAMES.slatePage_takes,
                       'title': 'Takes',
                       'icon': qicons.qshot.take.QIcon,
                       'trf_hello': 'qwdqd111'}])

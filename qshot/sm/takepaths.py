@@ -75,13 +75,11 @@ import qshot
 from qshot import Path, odict
 from qshot.config import drives, SYMLINK, TAKES_IN_SHOTDIR
 
-
-#LOCALDIR = 'C:/solan2/shooting/%s' % gethostname().lower()
-LOCALDIR = 'C:/qvisten/%s/SHOOTING'
-LOCAL_ROOT_UNC = '\\\\%s\qvisten\%s\shooting'
-
-FULLRES_FORMAT = 'cr2' # nef, tif etc
-TAKE_PADDING = 1
+if qshot._LOCATION=='oslo':
+	LOCALDIR = r'N:/{project}/footage/dragonframe/qshot_tests'
+else:
+	LOCALDIR = 'G:/My Drive/qshot_tests'
+LOCAL_ROOT_UNC = r'//qfile02/{project}/footage/dragonframe/qshot_tests'
 ROOT = 'N:/kardemommeby/feature'
 
 
@@ -171,6 +169,8 @@ def get_paths(projectname = '',
               use_path_cache = True,
               dont_use_db = False,
               **swallow):
+	if not swallow.pop('goob') and projectname==qshot.KARDEMOMMEBY:
+		raise DeprecationWarning('Use qshot.sm.slatepaths')
 	if use_path_cache:
 		cached = _get_cached_paths(**locals())
 		if cached:
@@ -247,7 +247,7 @@ def get_paths(projectname = '',
 	if local_shoot and machine:
 		args['dgn_parent'] = LOCAL_ROOT_UNC % (machine, projectname)
 	elif local_shoot:
-		args['dgn_parent'] = LOCALDIR % projectname
+		args['dgn_parent'] = LOCALDIR.format(project=projectname)
 	elif TAKES_IN_SHOTDIR:
 		args['dgn_parent'] = '{shot_dir}/take'.format(**args)
 	else:

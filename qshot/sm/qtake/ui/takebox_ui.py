@@ -27,6 +27,7 @@ class Ui_GroupBox(object):
 		self.treeWidget = TakeList(GroupBox)
 		self.treeWidget.setAlternatingRowColors(True)
 		self.treeWidget.setObjectName(_fromUtf8("treeWidget"))
+		self.treeWidget.headerItem().setText(0, _fromUtf8("1"))
 		self.treeWidget.header().setVisible(False)
 		self.verticalLayout.addWidget(self.treeWidget)
 
@@ -39,16 +40,16 @@ class Ui_GroupBox(object):
 		self.b_add.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
-"    background: rgb(100,100,100);\n"
+"    background: rgb(80,80,80);\n"
 "    color: #FFF;\n"
 "    border: solid 1px #20538D;\n"
 "    border-radius: 4px;\n"
 " }\n"
 "QPushButton::hover {\n"
-"    background: lightgrey;\n"
+"    background: rgb(150,150,150);\n"
 "	color: black;\n"
 " }\n"
-"QPushButton::pressed {\n"
+"QPushButton::checked {\n"
 "    background: orange;\n"
 "	color: black;\n"
 " }\n"
@@ -71,11 +72,11 @@ class Ui_GroupBox(object):
 "    border-radius: 4px;\n"
 " }\n"
 "QPushButton::hover {\n"
-"    background: lightgrey;\n"
+"    background: lightgreen;\n"
 "	color: black;\n"
 " }\n"
 "QPushButton::pressed {\n"
-"    background: orange;\n"
+"    background: green;\n"
 "	color: black;\n"
 " }\n"
 "QPushButton::disabled {\n"
@@ -96,16 +97,16 @@ class Ui_GroupBox(object):
 		self.b_rej.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
-"    background: rgb(100,100,100);\n"
+"    background: rgb(80,80,80);\n"
 "    color: #FFF;\n"
 "    border: solid 1px #20538D;\n"
 "    border-radius: 4px;\n"
 " }\n"
 "QPushButton::hover {\n"
-"    background: lightgrey;\n"
+"    background: rgb(150,150,150);\n"
 "	color: black;\n"
 " }\n"
-"QPushButton::pressed {\n"
+"QPushButton::checked {\n"
 "    background: orange;\n"
 "	color: black;\n"
 " }\n"
@@ -113,7 +114,7 @@ class Ui_GroupBox(object):
 "    background:  rgb(85,85,85);\n"
 "	color:  rgb(125,125,125);\n"
 " }"))
-		self.b_rej.setCheckable(False)
+		self.b_rej.setCheckable(True)
 		self.b_rej.setObjectName(_fromUtf8("b_rej"))
 		self.horizontalLayout_11.addWidget(self.b_rej)
 
@@ -123,16 +124,16 @@ class Ui_GroupBox(object):
 		self.b_omt.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
-"    background: rgb(100,100,100);\n"
+"    background: rgb(80,80,80);\n"
 "    color: #FFF;\n"
 "    border: solid 1px #20538D;\n"
 "    border-radius: 4px;\n"
 " }\n"
 "QPushButton::hover {\n"
-"    background: lightgrey;\n"
+"    background: rgb(150,150,150);\n"
 "	color: black;\n"
 " }\n"
-"QPushButton::pressed {\n"
+"QPushButton::checked {\n"
 "    background: orange;\n"
 "	color: black;\n"
 " }\n"
@@ -140,7 +141,7 @@ class Ui_GroupBox(object):
 "    background:  rgb(85,85,85);\n"
 "	color:  rgb(125,125,125);\n"
 " }"))
-		self.b_omt.setCheckable(False)
+		self.b_omt.setCheckable(True)
 		self.b_omt.setObjectName(_fromUtf8("b_omt"))
 		self.horizontalLayout_11.addWidget(self.b_omt)
 
@@ -150,16 +151,16 @@ class Ui_GroupBox(object):
 		self.b_apr.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
-"    background: rgb(100,100,100);\n"
+"    background: rgb(80,80,80);\n"
 "    color: #FFF;\n"
 "    border: solid 1px #20538D;\n"
 "    border-radius: 4px;\n"
 " }\n"
 "QPushButton::hover {\n"
-"    background: lightgrey;\n"
+"    background: rgb(150,150,150);\n"
 "	color: black;\n"
 " }\n"
-"QPushButton::pressed {\n"
+"QPushButton::checked {\n"
 "    background: orange;\n"
 "	color: black;\n"
 " }\n"
@@ -167,7 +168,7 @@ class Ui_GroupBox(object):
 "    background:  rgb(85,85,85);\n"
 "	color:  rgb(125,125,125);\n"
 " }"))
-		self.b_apr.setCheckable(False)
+		self.b_apr.setCheckable(True)
 		self.b_apr.setObjectName(_fromUtf8("b_apr"))
 		self.horizontalLayout_11.addWidget(self.b_apr)
 		self.verticalLayout.addLayout(self.horizontalLayout_11)
@@ -181,16 +182,16 @@ class Ui_GroupBox(object):
 		self.b_open_dir.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
-"    background: rgb(100,100,100);\n"
+"    background: rgb(80,80,80);\n"
 "    color: #FFF;\n"
 "    border: solid 1px #20538D;\n"
 "    border-radius: 4px;\n"
 " }\n"
 "QPushButton::hover {\n"
-"    background: lightgrey;\n"
+"    background: rgb(150,150,150);\n"
 "	color: black;\n"
 " }\n"
-"QPushButton::pressed {\n"
+"QPushButton::checked {\n"
 "    background: orange;\n"
 "	color: black;\n"
 " }\n"
@@ -211,16 +212,16 @@ class Ui_GroupBox(object):
 		self.b_launch.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
-"    background: rgb(100,100,100);\n"
+"    background: rgb(80,80,80);\n"
 "    color: #FFF;\n"
 "    border: solid 1px #20538D;\n"
 "    border-radius: 4px;\n"
 " }\n"
 "QPushButton::hover {\n"
-"    background: lightgrey;\n"
+"    background: rgb(150,150,150);\n"
 "	color: black;\n"
 " }\n"
-"QPushButton::pressed {\n"
+"QPushButton::checked {\n"
 "    background: orange;\n"
 "	color: black;\n"
 " }\n"

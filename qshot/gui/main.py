@@ -7,8 +7,6 @@ __all__ = ['main','QshotWindow']
 '%Y-%m-%d %H.%M.%S'
 '%a, %B %d' - 'Fri, April 21'
 """
-# 2020-10-20
-# deprecate quick_create_take
 
 # BUGS March 2020
 """
@@ -343,6 +341,8 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 		if os.getenv('WINGDB_ACTIVE'):
 			title += ' (wing)'
+		if qshot._LOCATION=='kristiansand':
+			title += ' (Kristiansand)'
 		QtGui.QMainWindow.setWindowTitle(self, title)
 
 
@@ -680,12 +680,8 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	def _command_delegator(self, what, args):
 		self._log.debug2(what)
 		page = self.pageManager.currentPage()
-		if what == c.CMD_SHOW_QTAKE1:
-			import qshot.entities.take.page.take_actions as take_actions
-			gui = take_actions.show_qtake1_ONE_AND_ONLY(self, **args)
-			self._dialogs[c.DLG_QTAKE].append(weakref.proxy(gui))
 
-		elif what == c.CMD_SHOW_QTAKE2:
+		if what == c.CMD_SHOW_QTAKE2:
 			import qshot.entities.take.page.take_actions as take_actions
 			try:
 				gui = take_actions.show_qtake2(self, entity=args['entity'])

@@ -116,8 +116,7 @@
            <enum>Qt::NoFocus</enum>
           </property>
           <property name="styleSheet">
-           <string notr="true">color: rgb(173, 173, 173);
-background-color:   transparent;</string>
+           <string notr="true"/>
           </property>
           <property name="frame">
            <bool>false</bool>
@@ -162,8 +161,7 @@ background-color:   transparent;</string>
            <enum>Qt::NoFocus</enum>
           </property>
           <property name="styleSheet">
-           <string notr="true">color: rgb(173, 173, 173);
-background-color:   transparent;</string>
+           <string notr="true"/>
           </property>
           <property name="text">
            <string/>
@@ -172,6 +170,26 @@ background-color:   transparent;</string>
            <bool>false</bool>
           </property>
           <property name="readOnly">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="showPathsButton">
+          <property name="maximumSize">
+           <size>
+            <width>20</width>
+            <height>20</height>
+           </size>
+          </property>
+          <property name="text">
+           <string/>
+          </property>
+          <property name="icon">
+           <iconset>
+            <normaloff>../../../../../../qshot/icons/icons/info_12.png</normaloff>../../../../../../qshot/icons/icons/info_12.png</iconset>
+          </property>
+          <property name="flat">
            <bool>true</bool>
           </property>
          </widget>

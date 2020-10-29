@@ -113,7 +113,7 @@ class Ui_Form(object):
 		self.status1.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
-"    background: rgb(100,100,100);\n"
+"    background: rgb(80,80,80);\n"
 "    color: #FFF;\n"
 "    border: solid 1px #20538D;\n"
 "    border-radius: 4px;\n"
@@ -128,7 +128,7 @@ class Ui_Form(object):
 "	color: black;\n"
 " }\n"
 "QPushButton::disabled {\n"
-"    background:  rgb(85,85,85);\n"
+"    background:  rgb(65,65,65);\n"
 "	color:  rgb(125,125,125);\n"
 " }"))
 
@@ -148,7 +148,7 @@ class Ui_Form(object):
 		self.status2.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
-"    background: rgb(100,100,100);\n"
+"    background: rgb(80,80,80);\n"
 "    color: #FFF;\n"
 "    border: solid 1px #20538D;\n"
 "    border-radius: 4px;\n"
@@ -163,7 +163,7 @@ class Ui_Form(object):
 "	color: black;\n"
 " }\n"
 "QPushButton::disabled {\n"
-"    background:  rgb(85,85,85);\n"
+"    background:  rgb(65,65,65);\n"
 "	color:  rgb(125,125,125);\n"
 " }"))
 
@@ -182,7 +182,7 @@ class Ui_Form(object):
 		self.status3.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
 "	font-weight: bold;\n"
-"    background: rgb(100,100,100);\n"
+"    background: rgb(80,80,80);\n"
 "    color: #FFF;\n"
 "    border: solid 1px #20538D;\n"
 "    border-radius: 4px;\n"
@@ -197,7 +197,7 @@ class Ui_Form(object):
 "	color: black;\n"
 " }\n"
 "QPushButton::disabled {\n"
-"    background:  rgb(85,85,85);\n"
+"    background:  rgb(65,65,65);\n"
 "	color:  rgb(125,125,125);\n"
 " }"))
 

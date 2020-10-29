@@ -129,7 +129,7 @@ class GridLoader(object):
 			# Load results in grid
 			if injectRows2018: #entity_list2[0]['task']
 				# breakpoint 2018-09-20
-				self.daddyGrid.updateRows(entity_list2, insertNew=True)
+				self.daddyGrid._updateRowsOnController(entity_list2, insertNew=True)
 			else:
 				self.fillGrid(entity_list2,
 				              caller='PageGrid.load',

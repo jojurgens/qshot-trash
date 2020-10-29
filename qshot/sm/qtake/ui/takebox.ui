@@ -25,6 +25,11 @@
      <attribute name="headerVisible">
       <bool>false</bool>
      </attribute>
+     <column>
+      <property name="text">
+       <string notr="true">1</string>
+      </property>
+     </column>
     </widget>
    </item>
    <item>
@@ -50,16 +55,16 @@
         <string notr="true">QPushButton {
 	padding: 7px;
 	font-weight: bold;
-    background: rgb(100,100,100);
+    background: rgb(80,80,80);
     color: #FFF;
     border: solid 1px #20538D;
     border-radius: 4px;
  }
 QPushButton::hover {
-    background: lightgrey;
+    background: rgb(150,150,150);
 	color: black;
  }
-QPushButton::pressed {
+QPushButton::checked {
     background: orange;
 	color: black;
  }
@@ -100,11 +105,11 @@ QPushButton::disabled {
     border-radius: 4px;
  }
 QPushButton::hover {
-    background: lightgrey;
+    background: lightgreen;
 	color: black;
  }
 QPushButton::pressed {
-    background: orange;
+    background: green;
 	color: black;
  }
 QPushButton::disabled {
@@ -145,16 +150,16 @@ QPushButton::disabled {
         <string notr="true">QPushButton {
 	padding: 7px;
 	font-weight: bold;
-    background: rgb(100,100,100);
+    background: rgb(80,80,80);
     color: #FFF;
     border: solid 1px #20538D;
     border-radius: 4px;
  }
 QPushButton::hover {
-    background: lightgrey;
+    background: rgb(150,150,150);
 	color: black;
  }
-QPushButton::pressed {
+QPushButton::checked {
     background: orange;
 	color: black;
  }
@@ -167,7 +172,7 @@ QPushButton::disabled {
         <string>Reject</string>
        </property>
        <property name="checkable">
-        <bool>false</bool>
+        <bool>true</bool>
        </property>
       </widget>
      </item>
@@ -192,16 +197,16 @@ QPushButton::disabled {
         <string notr="true">QPushButton {
 	padding: 7px;
 	font-weight: bold;
-    background: rgb(100,100,100);
+    background: rgb(80,80,80);
     color: #FFF;
     border: solid 1px #20538D;
     border-radius: 4px;
  }
 QPushButton::hover {
-    background: lightgrey;
+    background: rgb(150,150,150);
 	color: black;
  }
-QPushButton::pressed {
+QPushButton::checked {
     background: orange;
 	color: black;
  }
@@ -214,7 +219,7 @@ QPushButton::disabled {
         <string>Omit</string>
        </property>
        <property name="checkable">
-        <bool>false</bool>
+        <bool>true</bool>
        </property>
       </widget>
      </item>
@@ -239,16 +244,16 @@ QPushButton::disabled {
         <string notr="true">QPushButton {
 	padding: 7px;
 	font-weight: bold;
-    background: rgb(100,100,100);
+    background: rgb(80,80,80);
     color: #FFF;
     border: solid 1px #20538D;
     border-radius: 4px;
  }
 QPushButton::hover {
-    background: lightgrey;
+    background: rgb(150,150,150);
 	color: black;
  }
-QPushButton::pressed {
+QPushButton::checked {
     background: orange;
 	color: black;
  }
@@ -261,7 +266,7 @@ QPushButton::disabled {
         <string>Approve</string>
        </property>
        <property name="checkable">
-        <bool>false</bool>
+        <bool>true</bool>
        </property>
       </widget>
      </item>
@@ -290,16 +295,16 @@ QPushButton::disabled {
         <string notr="true">QPushButton {
 	padding: 7px;
 	font-weight: bold;
-    background: rgb(100,100,100);
+    background: rgb(80,80,80);
     color: #FFF;
     border: solid 1px #20538D;
     border-radius: 4px;
  }
 QPushButton::hover {
-    background: lightgrey;
+    background: rgb(150,150,150);
 	color: black;
  }
-QPushButton::pressed {
+QPushButton::checked {
     background: orange;
 	color: black;
  }
@@ -338,16 +343,16 @@ QPushButton::disabled {
         <string notr="true">QPushButton {
 	padding: 7px;
 	font-weight: bold;
-    background: rgb(100,100,100);
+    background: rgb(80,80,80);
     color: #FFF;
     border: solid 1px #20538D;
     border-radius: 4px;
  }
 QPushButton::hover {
-    background: lightgrey;
+    background: rgb(150,150,150);
 	color: black;
  }
-QPushButton::pressed {
+QPushButton::checked {
     background: orange;
 	color: black;
  }

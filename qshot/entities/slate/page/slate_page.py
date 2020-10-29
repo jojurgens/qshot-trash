@@ -1,5 +1,6 @@
 import weakref
-from qshot.entities.shot.page.shot_page import *
+#from qshot.entities.shot.page.shot_page import *
+import qshot.entities.shot.page.shot_page as shot_page
 import qshot.constants as c
 import qshot.entities.slate.page.slate_menu as slate_menu
 import qshot.entities.slate.form.slate_form as form
@@ -11,7 +12,7 @@ import qshot.loggers2 as _loggers
 
 _LOGNAME = _loggers.getLogName(__file__)
 
-class Page(Page):# EntityPage
+class Page(shot_page.Page):# EntityPage
 	page_type = 'Slate'
 
 	_config_overrides = {
