@@ -40,7 +40,7 @@ import socket
 import json
 
 TM = time.time()
-WRITE_LOG = False
+WRITE_LOG = True
 HOSTNAME = socket.gethostname()
 USERNAME = os.getenv('USERNAME', os.getenv('USER'))
 
@@ -55,6 +55,9 @@ def send_message(message):
 		sock.sendall(message)
 	finally:
 		sock.close()
+
+def test_connection():
+	send_message('hello')
 
 
 if __name__=='__main__':

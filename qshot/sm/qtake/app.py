@@ -1,4 +1,7 @@
 from __future__ import print_function as _print_function
+
+import datetime as dt
+import qshot
 from qshot import api
 import qshot.sm.slatepaths as slatepaths
 import qshot.programs.dragon.commands as dragon_commands
@@ -61,7 +64,35 @@ class Qtake(object):
 							   #return_entity = False,
 							   #**data)
 							   )
+		self._write_take_jsonfile(slate, take, paths)
 		return take
+
+	def _write_take_jsonfile(self, slate, take, paths):
+
+		# json data. will clean this up
+		jsondata = {
+			'layer':     take['layer'],
+			'takenum':   take['takenum'],
+			'animator':  take['animator'],
+			'lens':      take['lens'],
+			'aperture':  take['aperture'],
+			'camera':    take['camera'],
+			'comment':   take['comment'],
+			'project':   qshot._entity_hash(slate.project),
+			'slate':     qshot._entity_hash(slate),
+			'shots':     qshot._entity_hash(slate.shots),
+			'take':      qshot._entity_hash(take),
+			'created':   dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+			'lighting_camera':  take['lighting_camera'],
+			'camera_assistant': take['camera_assistant'],
+			'qshot_version':    qshot.__version__,
+			}
+
+		# Write the qshot.json metadata file
+		import json
+		metafile = paths['xml'].parent / 'qshot.json'
+		with open(metafile, 'w') as f:
+			json.dump(jsondata, f, indent=4)
 
 	def update_slate(self, **values):
 		#self._log.debug('')

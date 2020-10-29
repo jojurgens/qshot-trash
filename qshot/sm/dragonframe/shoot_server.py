@@ -7,13 +7,20 @@ sys.path.append(r'c:\qvisten_pipeline\qshot_deploy-dev\qshot-dev')
 from qshot import api, Path
 
 
+EXPOSURES= []
 def capture_complete(dragondata):
+    global EXPOSURES
     dragondata.pop('take') # layer+takenum
+
+    if dragondata['action']=='FC':
+        dragondata['image_path']=EXPOSURES[-1]
+    else:
+        EXPOSURES.append(dragondata['image_path'])
 
     takedir = os.path.dirname(os.path.dirname(dragondata['image_path']))
     metafile = takedir + '/qshot.json'
     if not os.path.exists(metafile):
-        print('ERROR: qshot.json metadata file not found')
+        print('ERROR: qshot.json metadata file not found (%s)' % metafile)
     else:
         with open(metafile, 'r') as f:
             metadata = json.load(f)
@@ -24,6 +31,7 @@ def capture_complete(dragondata):
             metadata[k] = {'code': 'UNKNOWN', 'id': 'UNKNOWN'}
 
     if os.path.exists(dragondata['image_path']):
+        EXPOSURES.append(dragondata['image_path'])
         #try:
         #    exif_date = Image.open(dragondata['image_path'])._getexif()[36867]
         #except Exception as err:
@@ -34,11 +42,13 @@ def capture_complete(dragondata):
     else:
         file_created = exif_date = 'FILE MISSING'
 
-    print("""------------------------------------------------
-DO MAGIC STUFF...
-    project:    {project[code]} (qshot id: {project[id]})
-    shot:       {shot[code]} (qshot id: {shot[id]})
-    take:       {take[code]} (qshot id: {take[id]})
+    if dragondata['action']=='CC':
+        print('Capture complete: %s' % dragondata['image_path'])
+    else:
+        print("""Frame Complete:
+    project:    {project[code]} (id: {project[id]})
+    shots:      {shotstring}
+    take:       {take[code]} (id: {take[id]})
     layer:      {layer}
     takenum:    {takenum}
     exposure:   {dragondata[exposure]}
@@ -50,8 +60,15 @@ DO MAGIC STUFF...
     file date:  {file_created}
     full path:  {dragondata[image_path]}
 ------------------------------------------------
-""".format(dragondata=dragondata, takedir=takedir,
-           file_created=file_created, **metadata)) # exif_date=exif_date,
+Waiting for message from Dragonframe. Do not close this window...
+""".format(dragondata=dragondata,
+           takedir=takedir,
+           exposures = len(EXPOSURES),
+           shotstring = ', '.join(['{code} (id: {id}'.format(**shot) for shot in metadata['shots']]),
+           file_created=file_created,
+           **metadata)) # exif_date=exif_date,
+
+
 
 
 def run():
@@ -60,6 +77,7 @@ def run():
     sock.bind(server_address)
     sock.listen(1)
     print('Listening on port 10000')
+    print('\nWaiting for message from Dragonframe. Do not close this window...\n')
 
     while True:
         connection, client_address = sock.accept()
@@ -71,7 +89,7 @@ def run():
 
                 if data['action']=='POSITION':
                     # Nothing to do here
-                    pass
+                    continue
                 elif data['action']=='SHOOT':
                     message = 'Shooting          {shotname} {take} - frame {frame}, exposure {exposure} {image_path}'
                 elif data['action']=='CC':
@@ -85,7 +103,7 @@ def run():
                 else:
                     message = data['action']
 
-                if data['action']=='CC':
+                if data['action'] in ('CC', 'FC'):
                     capture_complete(data)
                 else:
                     if data['action']=='SHOOT':
