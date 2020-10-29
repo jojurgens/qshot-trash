@@ -59,7 +59,8 @@ class TabConfig(splitTabManager.SplitTabManager):
 			TABS.append([TABNAMES.version, self._addLinkedVersionsTab])
 
 		# Gallery
-		if pageType in ('Project', 'Asset', 'Sequence', 'Task', 'Shot', _GALLERY, 'Slate')\
+		if pageType in ('Project', 'Asset', 'Sequence', 'Task', 'Shot', _GALLERY,
+		                'Slate', 'SmUnitSetup', 'SmLightSetup')\
 		   and not (pageType=='Shot' and self._stopMotion):
 			TABS.append([TABNAMES.gallery, self._addGalleryTab])
 

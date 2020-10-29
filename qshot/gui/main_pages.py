@@ -23,15 +23,18 @@ _PREFSLOG = loggers.getLogger('qshot.PREFS.main_pages')
 class PageManager(QtGui.QWidget):
 	pages = {
 	    	 'standalone_pages': ('Help', 'Project', 'MyTasks', 'Tasks', 'ColumnSchema',
-	                              'User', 'Note', 'Ticket', 'Candidate', 'Computer'),
+	                              'User', 'Note', 'Ticket', 'Candidate', 'Computer',
+	                              'SmUnitSetup', 'SmUnitSetup'),
 			 'Help': None,
 	         'Project': None,
 	         'MyTasks': None,
 	         'Ticket': None,
 	         'User': None,
-	         'Candidate': None,
+	         'SmUnitSetup': None,
+	         'SmUnitSetup': None,
 	         'Computer': None,
 	         'ColumnSchema': None,
+	         'Candidate': None,
 
 	         'Note': {},
 	         'Cut': {},
@@ -685,7 +688,9 @@ class PageSet(QtGui.QTabWidget):
 		            .replace('Overviews', 'Overview')\
 		            .replace('Cutlists', 'Editorial')\
 		            .replace('Qubes', 'Qube')\
-		            .replace('Columnschemas', 'Custom Columns')
+		            .replace('Columnschemas', 'Custom Columns')\
+		            .replace('SmUnitSetup', 'Kmomme Unit Setup')\
+		            .replace('SmUnitSetup', 'Kmomme HDRI')
 
 	def tabObjectName(self, index):
 		return '%s/%s/tab[%i]' % (self.project['code'],

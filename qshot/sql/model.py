@@ -946,12 +946,31 @@ class Slate(_b.EntityBase, DeclarativeBase,
 			raise qshot.exc.UserError('Cannot set assets, sequences or takes directy on slate')
 		return value
 
-##class StudioSetup(_b.EntityBase, DeclarativeBase):
-##	__tablename__ = 'StudioSetup'
-##	unit = sq.Column(sq.Integer)
-##	location = sq.Column(sq.String(128), default='')
-##	version = sq.Column(sq.Integer)
-##	comments = sq.Column(sq.Text)
+class SmUnitSetup(_b.EntityBase, DeclarativeBase,
+				 _b.ProjectLink_mixin,
+				 _b.Thumbnail_mixin):
+	__tablename__ = 'SmUnitSetup'
+	unit = sq.Column(sq.Integer)
+	version = sq.Column(sq.Integer)
+	comments = sq.Column(sq.Text)
+	assetnames = sq.Column(sq.String(1024), default='')
+	seqnames   = sq.Column(sq.String(1024), default='')
+	shotnames  = sq.Column(sq.String(1024), default='')
+	slatenames = sq.Column(sq.String(1024), default='')
+
+class SmLightSetup(_b.EntityBase, DeclarativeBase,
+				 _b.ProjectLink_mixin,
+				 _b.Thumbnail_mixin):
+	__tablename__ = 'SmLightSetup'
+	unit       = sq.Column(sq.Integer)
+	location   = sq.Column(sq.String(128), default='')
+	version    = sq.Column(sq.Integer)
+	comments   = sq.Column(sq.Text)
+	assetnames = sq.Column(sq.String(1024), default='')
+	seqnames   = sq.Column(sq.String(1024), default='')
+	shotnames  = sq.Column(sq.String(1024), default='')
+	slatenames = sq.Column(sq.String(1024), default='')
+
 
 # =============================================================================
 
@@ -2156,7 +2175,11 @@ x_Slate_Shot     = sqh.setup_many_to_many(Slate, Shot, lazy='select')
 x_Slate_Note     = sqh.setup_many_to_many(Slate, Note, lazy='select')
 sqh.setup_one_to_many(Slate, Shotgroup)
 sqh.setup_one_to_many(Slate, Take)
+sqh.setup_one_to_many(Slate, SmUnitSetup)
+sqh.setup_one_to_many(Slate, SmLightSetup)
 #sqh.setup_one_to_many(StudioSetup, Slate)
+x_UnitSetup_Asset  = sqh.setup_many_to_many(SmUnitSetup, Asset, lazy='select')
+
 
 # ..............................................................................
 
@@ -2221,6 +2244,28 @@ Assetfile.slate = sq.orm.relationship(cap('Slate'),
                                      primaryjoin='Assetfile.slate_id==Slate.id',
                                      lazy=True)
 Assetfile.slate_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Slate.id')))
+
+# Gallery > SmUnitSetup
+setattr(SmUnitSetup, qshot.constants.GALLERY_FILES,
+        sq.orm.relationship(cap('Assetfile'),
+                            back_populates = 'unitsetup',
+                            lazy=True))
+Assetfile.unitsetup = sq.orm.relationship('SmUnitSetup',
+                                     back_populates=qshot.constants.GALLERY_FILES,
+                                     primaryjoin='Assetfile.unitsetup_id==SmUnitSetup.id',
+                                     lazy=True)
+Assetfile.unitsetup_id = sq.Column(sq.Integer, sq.ForeignKey('SmUnitSetup.id'))
+
+# Gallery > SmLightSetup
+setattr(SmLightSetup, qshot.constants.GALLERY_FILES,
+        sq.orm.relationship(cap('Assetfile'),
+                            back_populates = 'lightsetup',
+                            lazy=True))
+Assetfile.lightsetup = sq.orm.relationship('SmLightSetup',
+                                     back_populates=qshot.constants.GALLERY_FILES,
+                                     primaryjoin='Assetfile.lightsetup_id==SmLightSetup.id',
+                                     lazy=True)
+Assetfile.lightsetup_id = sq.Column(sq.Integer, sq.ForeignKey('SmLightSetup.id'))
 
 # Gallery > Candidate
 setattr(Candidate, qshot.constants.GALLERY_FILES,

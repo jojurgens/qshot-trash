@@ -1219,7 +1219,7 @@ class PageConfig(sdict):
 	    'has_sidebar':     'Task Shot Asset Cut Movie Note Playlist Project Take Version'.split(' '),
 
 	    'has_subtabs':     ('Task Shot Asset Assetfile Computer Movie Note Playlist Slate'
-	                        ' Project PublishFile Sequence Task Version').split(' '),
+	                        ' Project PublishFile Sequence Task Version SmUnitSetup SmLightSetup').split(' '),
 
 
 	    c.HAS_NOTES:       ['Asset', 'Sequence', 'Shot', 'Take', 'Version',
