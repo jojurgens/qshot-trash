@@ -83,6 +83,15 @@ class Qtake(object):
 	def create_mock_frame(self):
 		paths = self.paths_local()
 
+	def fetch_takes(self, map_entity=True):
+		takes = api.find('Take', slate_id=self.slate['id'], map_entity=map_entity)
+		if not map_entity:
+			takes = takes.execute()
+			return takes._raw
+		else:
+			return takes
+
+
 		if not paths['take_dir'].exists():
 			raise QtakeError('Create the take first')
 			return

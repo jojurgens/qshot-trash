@@ -41,12 +41,20 @@ class TakeWidget(QtGui.QGroupBox):
 		layernames = [t['layer'] for t in self.takes]
 		for default in self._default_layers:
 			if default not in layernames:
-				self.takes.append({'layer': default, 'takenum': 1, 'status': 'wtg', 'id': None})
+				self.takes.append({'entity_type': 'take',
+								   'layer': default,
+								   'takenum': 1,
+								   'status': 'wtg',
+								   'id': None})
 		for t in self.takes:
 			t['required'] = t['layer'] in self._default_layers and t['status'] != 'omt'
 			t['code'] = '{layer}-t{takenum}'.format(**t)#t['layer'] in self._default_layers and t['status'] != 'omt'
+
 		self.takes = sorted(self.takes, key=lambda x: x['layer'])
 		self.treeWidget.setTakes(self.takes)
+
+		if self.treeWidget.selectedData():
+			self.setButtonState()
 
 	def addTakes(self, layerNames):
 		takesByLayer = {}

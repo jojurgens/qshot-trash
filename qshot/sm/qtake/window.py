@@ -119,7 +119,8 @@ class QTakeWindow(QtGui.QMainWindow):
 		self.slate = slate
 
 		self.form._setSlateFormValues(self.slate)
-		self.takeBox.setTakes([])
+		takes = self.app.fetch_takes(map_entity=False)
+		self.takeBox.setTakes(takes)
 		self.gui.label_shotname.setText(self.slate['code'])
 		self._setPaths()
 
