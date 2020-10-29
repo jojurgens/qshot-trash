@@ -87,5 +87,5 @@ class ColumnConfig(ColumnConfig):
 			'columns_hide': {},
 			'tooltips': {}
 		}
-		self.insert_task_columns(insert_after=self._insert_tasks_after_column)
+		##self.insert_task_columns(insert_after=self._insert_tasks_after_column)
 		self.do_that_thing()

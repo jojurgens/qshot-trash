@@ -124,7 +124,7 @@ class SideBarGui(_SideBarGui_base):
 			               what = boxCode,
 			               boxObjectName = self.objectName()+'/bx/'+boxCode,
 			               values = kwargs.pop('values', None),
-			               height = boxHeight,
+			               boxHeight = boxHeight,
 			               show_count = kwargs.pop('show_count', None),
 			               setHeightFromItemCount = kwargs.pop('setHeightFromItemCount', None),
 			               maximumHeight = kwargs.pop('maximumHeight', None),

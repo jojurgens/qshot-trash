@@ -64,6 +64,8 @@ def get_name(shotnames):
 def _is_default_name(name):
 	if not name:
 		return True
+	if len(name)==10 and name.startswith('slate_') and all([x.isdigit() for x in name[6:]]):
+		return True
 	if len(name) > 8:
 		return (name[0], name[4]) == ('q', '.') and 's' in name
 

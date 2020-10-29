@@ -35,54 +35,10 @@
    <item>
     <layout class="QHBoxLayout" name="horizontalLayout">
      <item>
-      <widget class="QPushButton" name="b_add">
-       <property name="minimumSize">
-        <size>
-         <width>100</width>
-         <height>30</height>
-        </size>
-       </property>
-       <property name="focusPolicy">
-        <enum>Qt::NoFocus</enum>
-       </property>
-       <property name="toolTip">
-        <string>Launch take in DragonFrame</string>
-       </property>
-       <property name="statusTip">
-        <string>Launch take in DragonFrame</string>
-       </property>
-       <property name="styleSheet">
-        <string notr="true">QPushButton {
-	padding: 7px;
-	font-weight: bold;
-    background: rgb(80,80,80);
-    color: #FFF;
-    border: solid 1px #20538D;
-    border-radius: 4px;
- }
-QPushButton::hover {
-    background: rgb(150,150,150);
-	color: black;
- }
-QPushButton::checked {
-    background: orange;
-	color: black;
- }
-QPushButton::disabled {
-    background:  rgb(85,85,85);
-	color:  rgb(125,125,125);
- }</string>
-       </property>
-       <property name="text">
-        <string>Add</string>
-       </property>
-      </widget>
-     </item>
-     <item>
       <widget class="QPushButton" name="b_create">
        <property name="minimumSize">
         <size>
-         <width>100</width>
+         <width>0</width>
          <height>30</height>
         </size>
        </property>
@@ -119,6 +75,101 @@ QPushButton::disabled {
        </property>
        <property name="text">
         <string>Create</string>
+       </property>
+      </widget>
+     </item>
+    </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="horizontalLayout_2">
+     <item>
+      <widget class="QPushButton" name="b_add">
+       <property name="minimumSize">
+        <size>
+         <width>0</width>
+         <height>30</height>
+        </size>
+       </property>
+       <property name="focusPolicy">
+        <enum>Qt::NoFocus</enum>
+       </property>
+       <property name="toolTip">
+        <string>Launch take in DragonFrame</string>
+       </property>
+       <property name="statusTip">
+        <string>Launch take in DragonFrame</string>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: rgb(80,80,80);
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: rgb(150,150,150);
+	color: black;
+ }
+QPushButton::checked {
+    background: orange;
+	color: black;
+ }
+QPushButton::disabled {
+    background:  rgb(85,85,85);
+	color:  rgb(125,125,125);
+ }</string>
+       </property>
+       <property name="text">
+        <string>Add Layer</string>
+       </property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QPushButton" name="b_new_version">
+       <property name="minimumSize">
+        <size>
+         <width>0</width>
+         <height>30</height>
+        </size>
+       </property>
+       <property name="focusPolicy">
+        <enum>Qt::NoFocus</enum>
+       </property>
+       <property name="toolTip">
+        <string>Set the current take to Omit</string>
+       </property>
+       <property name="statusTip">
+        <string>Set the current take to Omit</string>
+       </property>
+       <property name="styleSheet">
+        <string notr="true">QPushButton {
+	padding: 7px;
+	font-weight: bold;
+    background: rgb(80,80,80);
+    color: #FFF;
+    border: solid 1px #20538D;
+    border-radius: 4px;
+ }
+QPushButton::hover {
+    background: rgb(150,150,150);
+	color: black;
+ }
+QPushButton::checked {
+    background: orange;
+	color: black;
+ }
+QPushButton::disabled {
+    background:  rgb(85,85,85);
+	color:  rgb(125,125,125);
+ }</string>
+       </property>
+       <property name="text">
+        <string>New Version</string>
+       </property>
+       <property name="checkable">
+        <bool>true</bool>
        </property>
       </widget>
      </item>

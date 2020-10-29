@@ -145,23 +145,23 @@ def create_empty_slate(shot_ids, name=''):
 def run():
 	run_test(test_Sql_ShotGroup)
 
-import qshot.sql.events
-qshot.sql.events.NO_EVENTS2 = False
-slates = m.Slate.find(joined_load=['shots'])
-for i, slate in enumerate(slates):
-	print(i, slate)
-	#slate.name = sl.get_name([s.code for s in slate.shots])
-	sl.set_shots(slate, slate.shots)
-m.Slate.commit()
+##import qshot.sql.events
+##qshot.sql.events.NO_EVENTS2 = False
+##slates = m.Slate.find(joined_load=['shots'])
+##for i, slate in enumerate(slates):
+##	print(i, slate)
+##	#slate.name = sl.get_name([s.code for s in slate.shots])
+##	sl.set_shots(slate, slate.shots)
+##m.Slate.commit()
 
-##if __name__=='__main__':
-##	slate = create_empty_slate([44892, 47241], 'Mommy wants another slate on these two shots')
-##
-##	if os.getenv('QSHOT_SQLITE'):
-##		run()
-##	import qshot.sql.events
-##	qshot.sql.events.NO_EVENTS2 = False
-##	_shotgroups_to_slates('kardemommeby')
-##	_shots_to_slates('kardemommeby')
+if __name__=='__main__':
+	#slate = create_empty_slate([44892, 47241], 'Mommy wants another slate on these two shots')
+
+	if os.getenv('QSHOT_SQLITE'):
+		run()
+	import qshot.sql.events
+	qshot.sql.events.NO_EVENTS2 = False
+	_shotgroups_to_slates('kardemommeby')
+	_shots_to_slates('kardemommeby')
 ##	_shotgroups_to_slates('solan2')
 ##	_shots_to_slates('solan2')
