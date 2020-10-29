@@ -60,15 +60,22 @@ class Page(shot_page.Page):# EntityPage
 			self.app18.show_warning('Nothing selected')
 			return
 		gui = take_actions.show_qtake2(self.widget, selection[0])
-		gui.slateUpdateSignal.connect(self.slateUpdated)
+		gui.slateUpdatedSignal.connect(self.slateUpdated)
+		gui.takesUpdatedSignal.connect(self.takeUpdated)
+		gui.takeCreatedSignal.connect(self.takeCreated)
 		self.app18.window._dialogs[c.DLG_QTAKE].append(weakref.proxy(gui))
 		return gui
 
 	def slateUpdated(self, data):
-		self.PANELS._mainGrid().gridUpdater.updateRows(data, highlight=True,
-													   caller='slate.Page.slateUpdated')
+		self._updateGridRowsFromPage(data, highlight=True,
+									 caller='slate.Page.slateUpdated')
 
-
+	def takeUpdated(self, data):
+		takeTab = self.PANELS._bottomPane().tabs['slatePage_takes']
+		if 'LazyWidget' not in str(takeTab):
+			shot_page.Page._updateGridRowsFromPage # navigation helper
+			takeTab.content._updateGridRowsFromPage(data, highlight=True,
+												caller='slate.Page.takeUpdated')
 
 	def takeCreated(self, data):
 		"""

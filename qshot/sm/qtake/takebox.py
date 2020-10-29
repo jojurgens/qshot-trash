@@ -12,8 +12,9 @@ _MOCK_DB = True
 class TakeWidget(QtGui.QGroupBox):
 	_default_layers = ['beauty', 'mockup', 'black']
 	#takesSelected = QtCore.Signal(list)
-	setTakeStatusSignal = QtCore.Signal(list, str)
+	setTakeStatusSignal = QtCore.Signal(str, list)
 	createTakeSignal = QtCore.Signal(list)
+	openDirSignal = QtCore.Signal(list)
 
 	def __init__(self, parent):
 		QtGui.QGroupBox.__init__(self, parent)
@@ -26,15 +27,22 @@ class TakeWidget(QtGui.QGroupBox):
 
 		self.ui.b_add.clicked.connect(self._showAddTakesDialog)
 		self.ui.b_create.clicked.connect(self.createTakeCommand)
+		self.ui.b_open_dir.clicked.connect(self.openDirCommand)
 		for b in ('rej', 'omt', 'apr'):
-			self.ui.__dict__['b_'+b].clicked.connect(partial(self.setTakeStatusSignal, None, b))
-
+			self.ui.__dict__['b_'+b].clicked.connect(partial(self.setTakeStatus, b))
 		self.setButtonState()
+
+	def _selectedTakes(self):
+		selected = self.treeWidget.selectedData()
+		return [(sl['layer'], sl['takenum']) for sl in selected]
 
 	def createTakeCommand(self):
 		LOG.info('User pushed Create button')
 		selected = self.treeWidget.selectedData()
-		self.createTakeSignal.emit([(sl['layer'], sl['takenum']) for sl in selected])
+		self.createTakeSignal.emit(self._selectedTakes())
+
+	def openDirCommand(self):
+		self.openDirSignal.emit(self._selectedTakes())
 
 	def setTakes(self, takes):
 		self.takes = takes or []
@@ -70,19 +78,15 @@ class TakeWidget(QtGui.QGroupBox):
 				'id': None
 			}
 			self.takes.append(entry)
+			takesByLayer.setdefault(lay, [])
+			takesByLayer[lay].append(t)
 
 		self.takes = sorted(self.takes, key=lambda x: x['layer'])
 		self.setTakes(self.takes)
 
-	def setTakeStatusSignal(self, takes, status):
-		if _MOCK_DB:
-			if takes is None:
-				takes = self.treeWidget.selectedData()
-			byCode = dict((t['code'], t) for t in self.takes)
-			for t in takes:
-				entry = byCode[t['code']]
-				entry['status'] = status
-		self.setTakes(self.takes)
+	def setTakeStatus(self, status):
+		slected = self.treeWidget.selectedData()
+		self.setTakeStatusSignal.emit(status, slected)
 
 	def _showAddTakesDialog(self):
 		dlg = AddTakeDialog(self)
@@ -91,6 +95,12 @@ class TakeWidget(QtGui.QGroupBox):
 
 	def setButtonState(self, *x):
 		slected = self.treeWidget.selectedData()
+		statusButtons = {
+			'rej': self.ui.b_rej,
+			'omt': self.ui.b_omt,
+			'apr': self.ui.b_apr
+		}
+
 		if slected==[None]:
 			self.treeWidget.selectedData()
 			slected = []
@@ -100,14 +110,20 @@ class TakeWidget(QtGui.QGroupBox):
 			self.ui.__dict__['b_'+b].setEnabled(enable)
 
 		# Then do the detailed stuff
-		if slected:
-			any_exist = any([x['id'] is not None for x in slected])
-			all_exist = all([x['id'] is not None for x in slected])
+		#if slected:
+		any_exist = any([x['id'] is not None for x in slected])
+		all_exist = all([x['id'] is not None for x in slected])
 
-			self.ui.b_create.setEnabled(not all_exist)
-			self.ui.b_launch.setEnabled(all_exist and len(slected)==1)
-			for b in ('rej', 'omt', 'apr', 'open_dir'):
-				self.ui.__dict__['b_'+b].setEnabled(any_exist)
+		self.ui.b_create.setEnabled(not all_exist)
+		self.ui.b_launch.setEnabled(all_exist and len(slected)==1)
+		for b in ('rej', 'omt', 'apr', 'open_dir'):
+			self.ui.__dict__['b_'+b].setEnabled(any_exist)
+			self.ui.__dict__['b_'+b].setChecked(False)
+
+		for step, button in statusButtons.items():
+			button.setChecked(all([x['status']==step for x in slected]))
+		#else:
+		#	[b.setChecked(False) for b in statusButtons.values()]
 
 	def dragon_launch(self, what, kill_dragon=None):
 		if not what:
@@ -152,14 +168,9 @@ class ListWidget(xtree.XTreeWidget):
 		return [it.data(0, Qt.EditRole) for it in self.selectedItems()]
 
 	def selectionChanged(self, *itemSelection):
-		#data = []
-		#for it in self.selectedItems():
-		#	data.append(it.data(0, Qt.EditRole))
 		self.stuffSelected.emit(self.selectedData())
 
 class TakeList(ListWidget):
-	#takesSelected = QtCore.Signal(list)
-
 	def __init__(self, parent):
 		xtree.XTreeWidget.__init__(self, parent)
 		self._icons = dict((x.code, x.icon.QIcon) for x in cnf_status.get_statuses('Task',''))
@@ -176,9 +187,9 @@ class TakeList(ListWidget):
 		self.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
 
-
 	def setTakes(self, takes):
 		grey = QtGui.QColor('grey')
+		currentSelection = [x['code'] for x in self.selectedData()]
 		self.clear()
 		for t in takes:
 			data = [t['status'], t['code'], str(t.get('frames', 0))]
@@ -190,6 +201,8 @@ class TakeList(ListWidget):
 			item.setData(0, Qt.EditRole, t)
 			if not t['id']:
 				[item.setForeground(i, QtGui.QColor('grey')) for i in range(3)]
+			item.setSelected(t['code'] in currentSelection)
+
 
 class AddTakeDialog(QtGui.QDialog):
 	addLayers = QtCore.Signal(list)
@@ -215,6 +228,7 @@ class AddTakeDialog(QtGui.QDialog):
 			lay.addWidget(tree)
 
 			self.lineEdit = qtw.LineEdit(self)
+			self.lineEdit.textChanged.connect(self.textChanged)
 			self.butt = qtw.PushButton('Add take', disabled=True)
 			self.butt.clicked.connect(self.accept)
 
@@ -222,6 +236,10 @@ class AddTakeDialog(QtGui.QDialog):
 		self.lineEdit.setText(' '.join(stuff))
 		self.butt.setEnabled(len(stuff)>0)
 		self.butt.setText('Add Take%s' % ('' if len(stuff)<2 else 's'))
+
+	def textChanged(self, text):
+		self.butt.setEnabled(text.strip()!='')
+		self.butt.setText('Add Take%s' % ('s' if ' ' in text else ''))
 
 	def accept(self):
 		values = self.lineEdit.text().split(' ')

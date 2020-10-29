@@ -1,19 +1,30 @@
+from __future__ import print_function as _print_function
 from qshot import api
 import qshot.sm.slatepaths as slatepaths
 import qshot.programs.dragon.commands as dragon_commands
+import qshot.sm.dragonframe.xml_write as xml_write
+from qshot import loggers2
 
 class QtakeError(Exception):
 	pass
 
 class Qtake(object):
+	_log = loggers2.getLogger(__name__+'.Qtake')
 	def __init__(self, slate):
 		self.slate = slate
 
-	def paths_local(self):
-		return slatepaths.get_paths(self.slate, local_shoot=True)
+	def paths_local(self, layer='', takenum=1):
+		return slatepaths.get_paths(self.slate, layer=layer,
+									takenum=takenum, local_shoot=True)
 
-	def paths_server(self):
-		return slatepaths.get_paths(self.slate, local_shoot=False)
+	def paths_server(self, layer='', takenum=1):
+		return slatepaths.get_paths(self.slate, layer=layer,
+									takenum=takenum, local_shoot=False)
+
+	def paths_table(self, local=False):
+		paths = self.paths_local() if local else self.paths_server()
+		return slatepaths.paths_table(paths)
+
 	def create_take(self, layer, takenum, create_db=True, create_files=True):
 		self._log.info('Create take %s %i' % (layer, takenum))
 		#if sorted(self.slate.keys()) ==  ['_sa_instance_state', 'DATA', 'ID']
@@ -80,8 +91,14 @@ class Qtake(object):
 		else:
 			return False
 
-	def create_mock_frame(self):
-		paths = self.paths_local()
+	def set_take_status(self, status, takes):
+		ids = [t['id'] for t in takes if t['id']]
+		takes = api.find('Take', id=ids, map_entity=True)
+		for t in takes:
+			t.setattr('status', status)
+		changes = t._UPDATES.values()
+		t.commit()
+		return changes
 
 	def fetch_takes(self, map_entity=True):
 		takes = api.find('Take', slate_id=self.slate['id'], map_entity=map_entity)
@@ -91,9 +108,16 @@ class Qtake(object):
 		else:
 			return takes
 
+	def open_takedir(self, take):
+		paths = self.paths_local(take['layer'], take['takenum'])
+		paths['take_dir'].startfile()
+
+	def create_mock_frame(self, layer, takenum):
+		paths = self.paths_local(layer, takenum)
 
 		if not paths['take_dir'].exists():
 			raise QtakeError('Create the take first')
 			return
 
-		dragon_commands.create_mock_frame(paths)
+		img = dragon_commands.create_mock_frame(paths)
+		print(img)

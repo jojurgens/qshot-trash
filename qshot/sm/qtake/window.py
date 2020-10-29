@@ -1,4 +1,6 @@
-__version__ = '2.0-beta1'
+from __future__ import print_function as _print_function
+
+__version__ = '2.0-beta2'
 
 import os, time, sys, time
 import subprocess
@@ -69,14 +71,17 @@ if __name__=='__main__':
 
 
 class QTakeWindow(QtGui.QMainWindow):
-	slateUpdateSignal = QtCore.pyqtSignal(dict)
+	slateUpdatedSignal = QtCore.pyqtSignal(dict)
+	takesUpdatedSignal = QtCore.pyqtSignal(list)
+	takeCreatedSignal = QtCore.pyqtSignal(dict)
+
 	take_created = QtCore.pyqtSignal(object)
 	take_saved = QtCore.pyqtSignal(object)
 	shoot_approved = QtCore.pyqtSignal()
 	shoot_finished = QtCore.pyqtSignal()
 	_log = loggers.getLogger(__name__+'.QTakeWindow')
 
-	def __init__(self, parent, slate, shots, takes,
+	def __init__(self, parent, slate,
 				 showDialogs=True, lazy=False):
 		super(QTakeWindow, self).__init__(parent)
 		set_windows_app_id('Qtake')
@@ -114,6 +119,9 @@ class QTakeWindow(QtGui.QMainWindow):
 		self.gui.takeBoxLayout.addWidget(self.takeBox)
 
 		self.takeBox.createTakeSignal.connect(self._createTakeCommand)
+		self.takeBox.setTakeStatusSignal.connect(self.setTakeStatus)
+		self.takeBox.openDirSignal.connect(self._openDirCommand)
+		self.gui.showPathsButton.clicked.connect(self.showPathsDialog)
 
 	def setSlate(self, slate):
 		self.slate = slate
@@ -203,11 +211,16 @@ class QTakeWindow(QtGui.QMainWindow):
 				self._enableTestShoot = True
 
 		self._log.debug('')
+		layers_takenums = self.takeBox.selectedTakes()
+		if len(layers_takenums)!=1:
+			QtGui.QMessageBox.warning(self, 'Error', 'Select a single take')
+			return
+
 		self.setCursor(QtCore.Qt.BusyCursor)
 
 		self.form.click.play()
 		try:
-			self.app.create_mock_frame()
+			self.app.create_mock_frame(*layers_takenums[0])
 		except qtake_app.QtakeError as err:
 			QtGui.QMessageBox.warning(self, 'Error', str(err))
 
@@ -219,30 +232,27 @@ class QTakeWindow(QtGui.QMainWindow):
 		if not self.slate:
 			return
 		self._log.debug('')
-		##gui = self.form.gui
-
-		##if not values: # use SlateForm.values() here
-		##	values = dict(
-		##		lens     = qth.getValue(gui.f_lens),
-		##		camera   = qth.getValue(gui.f_camera),
-		##		#iso      = qth.getValue(gui.f_iso),
-		##		aperture = qth.getValue(gui.f_aperture),
-		##		#comment  = qth.getValue(gui.f_comment),
-		##		animator = qth.getValue(gui.f_animator),
-		##		machine  = qth.getValue(gui.f_machine),
-		##		unit     = qth.getValue(gui.f_unit),
-		##		light_setup = qth.getValue(gui.f_light_setup),
-		##		lighting_camera  = qth.getValue(gui.f_lighting_camera),
-		##		camera_assistant = qth.getValue(gui.f_camera_assistant)
-		##		rotate =
-		##
 		values.update({'entity_type': 'Slate', 'id': self.slate['id']})
 		changes = self.app.update_slate(**values)
 		if changes:
-			self.slateUpdateSignal.emit(changes)
+			self.slateUpdatedSignal.emit(changes)
 
 	def setSlateStatus(self, status):
 		self.saveSlateData({'status': status})
+
+	def setTakeStatus(self, status, takes):
+		changes = self.app.set_take_status(status, takes)
+		takes = self.app.fetch_takes(map_entity=False)
+		self.takeBox.setTakes(takes)
+		self.takesUpdatedSignal.emit(changes)
+
+	def showPathsDialog(self):
+		import qshot.gui.misc
+		paths = self.app.paths_local()
+		table = self.app.paths_table(local=False)
+		dialog = qshot.gui.misc.showTextDialog(self, 'Paths', str(table),
+											   width=1200, height=700)
+		dialog.exec_()
 
 	def finish_shoot(self, *x):
 		reload(take_commands)
@@ -259,7 +269,7 @@ class QTakeWindow(QtGui.QMainWindow):
 			% str(err)
 		from qshot.lib.error_reporting import stacktrace
 		trace = stacktrace(err)
-		print '\n'.join(trace)
+		print('\n'.join(trace))
 
 		import qshot.qt.window as qtwin
 		self.errorMessage = qtwin.MessageDialog(self,
@@ -370,18 +380,6 @@ class AngryBobby(QtGui.QDialog):
 
 
 if __name__=='__main__':
-	SHOTS = [
-	    {'ID': {'code': u'q077.0_s000.6',
-	            'id': 47395L,
-	            'projectname': u'kardemommeby',
-	            'type': 'Shot'},
-	    '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.0.1c', 'f-rev': '3.0.1c', 'thumbnail_sizes': '64,128,240,320,512,720', 'thumbnail_created_at': '2020-09-22 15:32:05.360000', 'filmstrip_path': u'S:/pipeline/qshot_storage2/thumbnails/kardemommeby/Version/172000/172162/q077.0_s000.6_filmstrip_%i.jpg', 'source_in': 3001L, 'filmstrip_framenums': [3001, 3003, 3005, 3007, 3009, 3011, 3013, 3015, 3017, 3019, 3021], 'source': u'N:/kardemommeby/feature/output/cache_anim/q077.0/shots/q077.0_s000.6/v001/preview/q077.0_s000.6_cache_anim_v001.%05d.png', 'ext': 'png', 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 3011, 'filmstrip_created_at': '2020-09-22 15:32:05.360000', 'thumbnail_path': u'S:/pipeline/qshot_storage2/thumbnails/kardemommeby/Version/172000/172162/q077.0_s000.6_thumbnail_%i.jpg', 'source_out': 3021L, 'filmstrip_frames': 11}",
-	    'code': u'q077.0_s000.6',
-	    u'project_id': 1008L,
-	    'projectname': u'kardemommeby',
-	    'seqname': u'q077.0',
-	    'sequence_id': 3683L,
-}]
 	SLATE = {
 	    '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.0.1c', 'thumbnail_created_at': '2020-09-22 15:32:05.360000', 'thumbnail_sizes': '64,128,240,320,512,720', 'f-rev': '3.0.1c', 'filmstrip_path': 'S:/pipeline/qshot_storage2/thumbnails/kardemommeby/Version/172000/172162/q077.0_s000.6_filmstrip_%i.jpg', 'ext': 'png', 'filmstrip_framenums': [3001, 3003, 3005, 3007, 3009, 3011, 3013, 3015, 3017, 3019, 3021], 'source': 'N:/kardemommeby/feature/output/cache_anim/q077.0/shots/q077.0_s000.6/v001/preview/q077.0_s000.6_cache_anim_v001.%05d.png', 'source_in': 3001L, 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 3011, 'filmstrip_created_at': '2020-09-22 15:32:05.360000', 'thumbnail_path': 'S:/pipeline/qshot_storage2/thumbnails/kardemommeby/Version/172000/172162/q077.0_s000.6_thumbnail_%i.jpg', 'source_out': 3021L, 'filmstrip_frames': 11}",
 	    'animator': 'ANIMATOR',
@@ -396,20 +394,17 @@ if __name__=='__main__':
 	    'light_setup': 'SETUP',
 	    'lighting_camera': 'DOP',
 	    'machine': 'MACHINE',
-	    #'moco': False,
 	    'name': 'q077.0_s000.6',
-	    #'optitrack': False,
 	    'project_id': 1008L,
 	    'projectname': 'kardemommeby',
 	    'time_of_day': 'TIMEOFDAY',
 		'rotate': 0,
 		'status': 'wtg'
-	    #'unit': 123,
 	}
 
 	from qshot.qt.style import applyQshotStyle
 
-	window = QTakeWindow(parent=None, slate=SLATE, shots=SHOTS, takes=None)
+	window = QTakeWindow(parent=None, slate=SLATE)
 	applyQshotStyle(window)
 	if SPLASHSCREEN:
 		SPLASHSCREEN.hide()

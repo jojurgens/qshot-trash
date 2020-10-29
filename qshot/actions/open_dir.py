@@ -8,6 +8,7 @@ import qshot.commands as _qshot_commands
 import bloody_mess
 
 def open_dir(app, window, page, entities, selected_task_step=''): # app/gui dependent
+	import qshot
 
 	entity_type = api.get_entity_type(entities)
 	paths = []
@@ -46,12 +47,17 @@ def open_dir(app, window, page, entities, selected_task_step=''): # app/gui depe
 
 	elif entity_type == 'Take':
 		if entities[0]['project']['technique'] == 'Stop Motion':
-			import qshot
-			import qshot.sm.takepaths as dragon_paths
-			for e in entities:
-				takedata = qshot.core.compatibility.entity_dict(e)
-				takedir = dragon_paths.get_paths(**takedata)['take_dir']
-				paths.append(takedir)
+			if entities[0]['project']['code']==qshot.KARDEMOMMEBY:
+				import qshot.sm.slatepaths
+				for take in entities:
+					pth = qshot.sm.slatepaths._get_paths_from_take(take)
+					paths.append(pth['take_dir'])
+			else:
+				import qshot.sm.takepaths as dragon_paths
+				for e in entities:
+					takedata = qshot.core.compatibility.entity_dict(e)
+					takedir = dragon_paths.get_paths(**takedata)['take_dir']
+					paths.append(takedir)
 		else:
 			import qshot.projectpaths.version_path as version_path
 			for e in entities:

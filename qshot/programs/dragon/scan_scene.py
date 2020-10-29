@@ -22,6 +22,7 @@ import qshot.api as api
 import qshot.sql.model as m
 import qshot.programs.dragon.config as dconfig
 import qshot.sm.takepaths as take_paths
+import qshot.sm.slatepaths as slate_paths
 import qshot.programs.dragon.commands as take_commands
 import qshot.sm.dragonframe.xml_read as xml_read
 import qshot.thumbnail as thumbnail_party
@@ -85,7 +86,7 @@ def scan_takedir(take,
 	del(verbosity, start_time)
 
 	TAKE = api.resolve('Take', take, joinedload=['shots'])
-	assert take is TAKE
+
 	project = TAKE.project
 	shot = TAKE.shots[0]
 	code, takedata = TAKE.code, TAKE.extract()
@@ -101,7 +102,10 @@ def scan_takedir(take,
 	length_take_before_scan = TAKE.length_real
 	##print '    scan_takedir: read xml',round(time.time()-tm, 3)
 
-	paths = take_paths.get_paths(**takedata)
+	if project['code']==qshot.KARDEMOMMEBY:
+		paths = slate_paths._get_paths_from_take(takedata)
+	else:
+		paths = take_paths.get_paths(**takedata)
 
 	#---------------------------------------------------------------------------
 
