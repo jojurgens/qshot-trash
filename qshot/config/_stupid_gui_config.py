@@ -8,34 +8,13 @@ default_page_config = {
     'viewLayout_box': True,
     'viewLayout_card': True,
     'has_toolbar': True,
-    #'has_sidebar': False,
-    #'has_details': False,
     'has_subtabs': False,
-    #'has_notes':   False,
-    #'sidebar_width': 250,
     'textsearch_delay': {'default': 0.6,
                          'Shot': 1},
     'textsearch_minimumLength': {'default': 2,
                                  'Asset': 1,
                                  'User': 1}
 }
-
-##pages = {
-##	#'has_gallery': ['Project', 'Asset', 'Sequence', 'Shot', 'Take'],
-##	#'has_movie': ['Movie', 'Cut', 'Task'],
-##	#'has_notes': ['Asset',  'Sequence', 'Shot', 'Take',
-##    #              'Version', 'Task'], # 'Scene', 'Playlist', 'Cut', 'Movie', 'Assetfile',
-##	#'has_text_search': ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version', 'Ticket'],
-##    #'has_add_entity': ['Shot', 'User','Asset','Sequence','Take', 'Task'],
-##    #'has_edit_entity': ['Take'],
-##    #'has_tabs': ['Shot'],
-##    #'has_details_tabXXX': ['Shot'],
-##    'has_retire': ['Asset', 'Shot', 'Version', 'Task','Take'],
-##    # 'has_editMenu': ['Shot'],
-##}
-##if qsot.DEV:
-##	pages['has_retire'].append('Sequence')
-
 
 
 # All the color config and stylesheet classes are an absolute mess, but

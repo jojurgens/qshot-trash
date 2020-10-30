@@ -22,6 +22,7 @@ from qshot.qt.style.config.color import COLORCONFIG_STEP
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 from qshot.lib.dicts import sdict
 import qshot.gui.menus
+import qshot.gui.pages.page_config
 import _stuff as _stuff
 import entity_page_gui as entity_page_gui
 import entity_grid_save_refactor
@@ -217,7 +218,6 @@ class EntityPage(object):
 	             has_details = None,
 	             has_subtabs = None,
 	             has_movie = None,
-	             has_notes = None,
 	             has_text_search = None,
 	             has_add_entity = None,
 	             has_edit_entity = None,
@@ -285,13 +285,14 @@ class EntityPage(object):
 		loggers.timing('Built', 'Init page %s' % self.page_type, tm)
 
 	def _setPageConfig(self, gridConfig, config_page, initialView, subTab, pageArguments):
-		self.config_page = PageConfig(owner = self,
-		                              config_page_passed = config_page,
-		                              subTab = subTab,
-		                              gridConfig = gridConfig,
-		                              config_global = self.config_global,
-		                              config_overrides = self._config_overrides,
-		                              pageArguments = pageArguments)
+		self.config_page = qshot.gui.pages.page_config.PageConfig(
+			                                              owner = self,
+														  config_page_passed = config_page,
+														  subTab = subTab,
+														  gridConfig = gridConfig,
+														  config_global = self.config_global,
+														  config_overrides = self._config_overrides,
+														  pageArguments = pageArguments)
 
 	def parent(self):
 		return self.widget.parent()
@@ -1213,153 +1214,6 @@ class EntityPage(object):
 						   '# entitylist': [x.get('ID') for x in self.pageGrid.ENTITY_LIST2],
 						   '# selected': [x['id'] for x in self._pageSelectedEntities()]})
 		return errlog
-
-class PageConfig(sdict):
-	_pageTypeSpecific = {
-	    'has_sidebar':     'Task Shot Asset Cut Movie Note Playlist Project Take Version'.split(' '),
-
-	    'has_subtabs':     ('Task Shot Asset Assetfile Computer Movie Note Playlist Slate'
-	                        ' Project PublishFile Sequence Task Version SmUnitSetup SmLightSetup').split(' '),
-
-
-	    c.HAS_NOTES:       ['Asset', 'Sequence', 'Shot', 'Take', 'Version',
-							'Task', 'Note', 'Assetfile', 'Slate'], # 'Scene', 'Playlist', 'Cut', 'Movie',
-	    'auto_load':       ('Asset Computer Config Note Project PublishEvent Candidate'
-	                        ' PublishFile Qube Render Sequence Smcuts Task User').split(' '),
-	    'has_movie':       ['Movie', 'Cut', 'Task'],
-	    'has_text_search': ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version', 'Ticket'],
-	    'has_add_entity':  ['Shot', 'User','Asset','Sequence','Take', 'Task'],
-	    'has_edit_entity': ['Take'],
-	    'has_open_dir':    ['Asset','Sequence','Take','Shot','Version', 'Slate'],
-	    'has_tabs':        ['Shot'],
-	    'has_retire':      ['Asset', 'Shot', 'Version', 'Task','Take'],
-	    'has_editMenu':    ['Shot'],
-	    #'has_gallery': ['Project', 'Asset', 'Sequence', 'Shot', 'Take'],
-	    'grid': {
-	        'enableDragXXX': ['Asset', 'Assetfile', 'Version', 'Shot', 'Note', 'Movie', 'PublishFile', 'Take'],
-	        'acceptDropXXX': ['Asset', 'Assetfile', 'Sequence','Shot', 'Movie', 'Project', 'PublishFile', 'User', 'Slate'],
-			'acceptEntityDrop': {
-				# What kind of entity types can be dropped into various pages
-				'Slate': ['Shot', 'Sequence'],
-				'Shot': ['Asset'],
-				'ShotGroup': ['Shot'],
-				'Playlist': ['Shot', 'Version'],
-				},
-	        'thumbnailRatio': {
-	            'default': 1,
-	            'Project': 1.7777777,
-	            'PublishEvent': 1.7777777,
-	            'PublishFile': 1.7777777,
-	            'Shot': 1.7777777,
-	            'Scene': 1.7777777,
-	            'Sequence': 1.7777777,
-	            'Version': 1.7777777,
-	            'Take': 1.7777777,
-	            'Movie': 1.7777777,
-	            'Cut': 1.7777777}
-	    }
-	}
-	_hideInSubtabs = [k for k in _pageTypeSpecific.keys() if k not in ('has_retire','has_editMenu')]
-	_defaultValues = {
-	    'sidebar_width': 280,
-	}
-	#_log = loggers.getLogger(__name__+'.PageConfig')
-
-	def __init__(self, owner, config_page_passed, subTab,
-		         gridConfig, config_global, config_overrides, pageArguments=None):
-		if config_page_passed:
-			# Why exactly aren't we allowing this? Are we using kwargs?
-			qshot.RAISE_HELL('config_page_passed')
-		del(config_page_passed)
-
-		# Just grab some shit from parent page
-		self.page_type = owner.page_type
-		self.project = owner.project
-		self.projectname = owner.projectname
-		self.objectName2018 = owner.objectName2018
-		self.config_global = owner.config_global
-
-		pageArguments2 = {}
-		pageArguments_novalue = {}
-		for k, v in pageArguments.items():
-			if v is None:
-				pageArguments[k] = pageArguments.pop(k)
-			else:
-				pageArguments2[k] = v
-
-		self.classes = config_overrides.get('classes', {})
-		self.is_subtab = subTab
-
-		pageConfig = config_overrides.get('pageConfig2017', {})
-		self._getGridConfig(pageConfig, config_overrides, owner, gridConfig)
-		del(owner, config_overrides, subTab, gridConfig)
-
-		for k, v in pageArguments2.items():
-			self[k] = v
-
-		for k, v in pageConfig.items():
-			if k not in self:
-				self[k] = v
-
-		# Apply entity_type specific overrides
-		for k, types in self._pageTypeSpecific.items():
-			if k not in self:
-				override = pageArguments.pop(k, None)
-				if override is None:
-					self[k] = self.page_type in types
-				else:
-					self[k] = override
-
-		for k, v in self._defaultValues.items():
-			if k not in self:
-				self[k] = v
-
-		for k in pageArguments_novalue:
-			if k not in self:
-				raise Exception(k)
-		del(pageArguments_novalue)
-
-		self.has_shotform = (self.page_type=='Shot' and not self.is_subtab
-		                     and (self.projectname in qshot.config.projects.has_shotform
-								  or self.projectname in qshot.config.projects.has_shotform_2020))
-		if self.has_shotform:
-			self.has_shotform_2020 = self.projectname in qshot.config.projects.has_shotform_2020
-
-	def _getGridConfig(self, pageConfig, config_overrides, owner, gridConfig):
-		if gridConfig:
-			gridConfig # breakpoint 2018-09-11
-		if 'gridConfig' in pageConfig:
-			qshot.RAISE_HELL("'gridConfig' in pageConfig")
-		if 'gridConfig' in config_overrides:
-			qshot.RAISE_HELL('old gridConfig')
-
-		self.gridConfig = sdict(**config_overrides.get('gridConfig2017', {}))
-		self.gridConfig['gridConfig-HELLO'] = 'kedoe2'
-		# Try to get rid of old trash:
-		self.gridConfig['config_global-DISABLED!'] = owner.config_global
-		self.gridConfig['config_page-DISABLED!'] = self
-
-		if gridConfig:
-			self.gridConfig.update(gridConfig)
-
-		grid = self._pageTypeSpecific['grid']
-		self._setGridConfig('instaLoadThumbnails', 1)
-		self._setGridConfig('enableDragXXX', self.page_type in grid['enableDragXXX'])
-		self._setGridConfig('acceptDropXXX', self.page_type in grid['acceptDropXXX'])
-		self._setGridConfig('acceptEntityDrop', grid['acceptEntityDrop'].get(self.page_type, []))
-		self._setGridConfig('thumbnailRatio', grid['thumbnailRatio'].get(self.page_type, 1))
-
-
-
-	def _setGridConfig(self, key, value):
-		if key not in self.gridConfig:
-			if key=='thumbnailRatio' and not value:
-				value = 1
-			self.gridConfig[key] = value
-
-	def copy(self):
-		qshot.RAISE_HELL('copy')
-		return self.__dict__.copy()
 
 
 # From 2.7- right pane is kind'a broken in 3.0 at the moment, so leave this

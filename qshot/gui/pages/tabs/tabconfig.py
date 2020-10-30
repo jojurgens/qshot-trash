@@ -30,17 +30,22 @@ class TabConfig(splitTabManager.SplitTabManager):
 	def addBottomTabs(self):
 		TABS = self.tabs['bottom']
 		pageType = self._pageType
+		pconf = self._pageConfig
 
 		# FileBrowser
-		if pageType in ('Project', 'Asset', 'Sequence',  'Shot', 'Task', 'Take',
-				        'Movie', 'Version', 'Slate'):
+		if pconf.subtabs_explorer:
 			self.addExplorerTab(TABS)
+		else:
+			assert not pconf.subtabs_explorer
 
 		if qshot.DEBUGMODE and pageType=='Asset' and qshot.DEBUGMODE and 'deploy' in __file__.lower():
 			self._addQload()
 
 		if pageType in ('Asset', 'Shot'):
+			assert pconf.subtabs_linked_asset_shot
 			self._addLinkedAssetSeqShot()
+		else:
+			assert not pconf.subtabs_linked_asset_shot
 
 		if pageType == 'Slate':
 			self._addSlateStuff()
@@ -55,17 +60,15 @@ class TabConfig(splitTabManager.SplitTabManager):
 			              'trf_hello': '54ag'}])
 
 		# Version
-		if pageType in ('Shot', 'Task', 'Take', 'Movie'):
+		if pconf.subtabs_versions:
 			TABS.append([TABNAMES.version, self._addLinkedVersionsTab])
 
 		# Gallery
-		if pageType in ('Project', 'Asset', 'Sequence', 'Task', 'Shot', _GALLERY,
-		                'Slate', 'SmUnitSetup', 'SmLightSetup')\
-		   and not (pageType=='Shot' and self._stopMotion):
+		if pconf.subtabs_gallery:
 			TABS.append([TABNAMES.gallery, self._addGalleryTab])
 
 		# LinkedTasks
-		if pageType in ('Asset','Shot', 'Take', 'Version', 'Movie', _GALLERY, 'Task'):#, 'Slate'):
+		if pconf.subtabs_tasks:
 			TABS.append([TABNAMES.task, self._addLinkedTasksTab])
 
 		# LinkedTakes
@@ -123,14 +126,6 @@ class TabConfig(splitTabManager.SplitTabManager):
 		              'icon': ima.icon2('fa.folder'),
 		              'trf_hello': '322ras'}])
 
-		##TABS.append([TABNAMES.explore2,
-	    ##             {'class': 'qshot.gui.explorer2.explorer2_tab.ExploreTab2',
-	    ##              'trf_pageType': TABNAMES.explore2,
-		##              'code': TABNAMES.explore2,
-	    ##              'title': 'File Browser2',
-		##              'icon': ima.icon2('fa.folder'),
-		##              'trf_hello': '322ras2'}])
-
 	def _addQload(self):
 		self.tabs['bottom'].append(['qload',
 		                            {'class': qshot.gui.pages.tabs.tabpanels.QloadTab,
@@ -139,7 +134,6 @@ class TabConfig(splitTabManager.SplitTabManager):
 		                             'title': 'QLoad',
 		                             'icon': qicons.qshot.load4_grey.QIcon,
 		                             'trf_hello': '23e2'}])
-
 
 	def _addLinkedAssetSeqShot(self):
 		TABS = self.tabs['bottom']
@@ -233,12 +227,11 @@ class TabConfig(splitTabManager.SplitTabManager):
                       'icon': qicons.qshot.take.QIcon,
                       'trf_hello': 'qwdqd111'}])
 
-
 	def _addGalleryTab(self):
 		# Disabled on Gallery page for now
-		##if self._pageType==_GALLERY:
-		##	return
 		label = ['Gallery',' Related Images'][self._pageType==_GALLERY]
+		if self._pageType=='SmLightSetup':
+			label = 'Hdri'
 		self.daddy.addLazyTab(class_ = panels.GalleryPanel,
 		                      trf_pageType = 'AssetFile',
 		                      tabname = TABNAMES.gallery,
@@ -288,10 +281,6 @@ class TabConfig(splitTabManager.SplitTabManager):
 		              'icon': 'qicons.apps.qube_grey',
 		              'trf_hello': '5st3a'}])
 
-
-	def _addWhateverTab(self):
-		pass
-
 	def addRightTabs(self):
 		TABS = self.tabs['bottom']
 		pageConfig = self._pageConfig
@@ -318,11 +307,11 @@ class TabConfig(splitTabManager.SplitTabManager):
 		if self._pageType in  ('Qube', 'Render'):
 			TABS.append(['Kuk', self._addQubeTab])
 
-		if pageConfig.get(c.HAS_NOTES):
+		if pageConfig.has_notes:
 			TABS.append(['Note', self._addNoteTab])
 
 		from _qshot_bootstrap import _IS_NUKE
-		if (self._pageType in ('Shot', 'Asset', 'Sequence', 'Version', 'Task', 'Movie')
+		if (self._pageConfig.subtabs_info
 		    and not _IS_NUKE):
 			self._addInfoTab()
 

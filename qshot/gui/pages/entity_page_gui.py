@@ -287,65 +287,28 @@ class EntityPage_Gui(object):
 		if self.sidebar_right:
 			pg._layout_left.insertWidget(2, self.sidebar_right)
 
-		if pageConfig['is_subtab'] or pageConfig.get('hideSidePanelFuckYouVeryMuch'):
+		if pageConfig.is_subtab:
 			pg.sidebarParent.hide()
 			pg.mainSplitter_contentRight.hide()
 			pg.mainContentLayout.setContentsMargins(5, 0, 0, 0)
 			pg.centerSplitter_bottomContentWidget.hide()
 		else:
-			if pageConfig['has_sidebar']:
+			if pageConfig.has_sidebar:
 				self.sidebar = self._buildSideBar()
 				if self.sidebar:
 					pg.sidebarParent._sidebar_layout.addWidget(self.sidebar.sideBarWidget)
 
-			if pageConfig['has_subtabs']:# and pageConfig.debug['build_subtabs']:
+			if pageConfig.has_subtabs:
 				self.sub_tabs = self._buildSubTabs()
 			else:
 				pg.centerSplitter_bottomContentWidget.hide()
 
-			if any([pageConfig.get(x) for x in ('has_details', c.HAS_NOTES,
-			                                    'has_movie', 'side_tabs',
-			                                    'has_right_sidebar')]):
-				# stupid hack on Qube and Computer pages to NOT show SideBar
-				## not pageConfig.get('hideSidePanelFuckYouVeryMuch'):
+			if pageConfig.has_right_sidebar:
 				# build the right side panel that will contain notes, project details, etc
 				self.rightPane = self._buildRightPane()
 			else:
 				self.page_layout.mainSplitter_contentRight.hide()
 		self._log.debug('/END _buildPageLayout (%s)' % (self.parentName2018))
-
-	def __buildSidePanel(self):
-		# This method has moved further down. Keeping this for a short while for diffing
-		cls = self._get_module('entity_tabs').EntityTabWidget
-		panel = cls(self.widget, self.app2018,
-		            side = 'right',
-		            SUBTAB_ARGS = {'config_page':self.config_page,
-		                           'projectname': self.config_page['projectname'],
-		                           'page_type': self.config_page['page_type'],
-		                           'app_id': self.config_global['app_id'],
-		                           'config_global': self.config_global},
-		            HACK_SHIT_daddy_Page = self.page)
-		panel.setTabPosition(QtGui.QTabWidget.East)
-
-		self.page_layout.insertSidePanel(panel)
-
-		if config['page_type']=='Render' and self.panels.hasRightPane:
-			import qshot.entities.render.page.jobinfo_panel as panel
-			panel = panel.JobInfoPanel(self.widget)
-			self.rightPane.renderInfoPanel = panel
-			self.rightPane.tabWidget.addTab(panel, qicons.logos.qube_artistview.QIcon,
-			                                'Job Info')
-
-			lay.mainSplitter_right_horSplitter = rightSplitter
-
-			rightSplitter.addWidget(panel)
-			lay.mainSplitter_contentRightLayout.addWidget(rightSplitter)
-
-		panel.signal_subTabs_lazyWidgetBuilt.connect(
-	        lambda *x: self.page.subTabBuilt2018(*x))
-
-		self._log.debug('/END __buildSidePanel (%s)' % (self.parentName2018))
-		return panel
 
 
 	@qshot.catch_errors # window load will die if initial page fails
