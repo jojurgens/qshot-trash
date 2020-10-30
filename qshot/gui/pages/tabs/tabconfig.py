@@ -95,22 +95,6 @@ class TabConfig(splitTabManager.SplitTabManager):
 			##		          'trf_pageType': 'ShotCards', 'code': TABNAMES.shotcards,
 			##		          'title': 'ShotCards', 'icon': qicons.view.shotcard_form.QIcon}])
 
-		# Sequence > SmCuts
-		if pageType == 'Sequence':
-			#self.tabs['Task'] =  LinkedTasksTab(self, self._pageConfig)
-			#ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), 'Shot Tasks')
-
-			if self._stopMotion:
-				if 0: # Ide navigation helper
-					from qshot.entities.smcuts.page.smcuts_tab import SmCutsTab
-				TABS.append([TABNAMES.smcuts,
-					         {'class': 'qshot.entities.smcuts.page.smcuts_tab.SmCutsTab',
-					          'trf_pageType': 'SmCuts',
-				              'code': TABNAMES.smcuts,
-					          'title': 'DragonFrame',
-				              'icon': qicons.shotgun.dragon_scenefolder_16.QIcon,
-				              'trf_hello': '2344tr'}])
-
 
 	def addExplorerTab(self, TABS):
 		##	if page_type=='Render':
@@ -393,23 +377,3 @@ class TabConfig(splitTabManager.SplitTabManager):
 		                      label = 'Project Details',
 		                      icon = qicons.actions.edit_document.QIcon,
 		                      trf_hello = 'f3442')
-
-
-
-""" 2.6.7 render/seqtask tab
-
-	# Sequence > SmCuts
-	if page_type == 'Shot' and projectname in \
-	   ('elias','knutsen','olsenbanden_2016', 'odd', 'rulletrappen',
-		'olsenbanden_2017','kongsberg_protector','kutoppen'): # dbconfig
-		## or self._pageConfig['projectname'] == 'odd': what the...?
-		# todo 2015-03-06 make sure tecchnique is included in project dict
-		import qshot.entities.render.page.render_page as page
-		self.tabs['Render'] = page.RenderTab(self, self._pageConfig)
-		ADD_TAB(self.tabs['Render'],
-				qicons2.logos.qube_artistview.getQIcon(), 'Render')
-	elif page_type == 'Sequence':
-		self.tabs['Task'] =  LinkedTasksTab(self, self._pageConfig)
-		ADD_TAB(self.tabs['Task'], qicons2.shotgun.Task.getQIcon(), 'Shot Tasks')
-
-"""
