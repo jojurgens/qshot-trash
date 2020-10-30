@@ -5,6 +5,8 @@ import dateutil.parser
 import qshot
 import qshot.programs.spiceworks as sp
 from qshot.sql.model import Computer
+import qshot.sql.events
+qshot.sql.events.NO_EVENTS2 = True
 
 
 def main():
@@ -35,7 +37,7 @@ def main():
 				elif value in (None, '', 'Administrator', 'Qvisten Animation AS', 'QvistenInstall'):
 					if 'server' in spice_cmp['location'].lower():
 						value = 'Server Room'
-					elif 'etasje' in spice_cmp['location'].lower():
+					elif 'etasje' in spice_cmp['location'].lower() and '@' in value:
 						value = value.lower().split('@').strip()
 					else:
 						value = spice_cmp['location']
@@ -49,6 +51,7 @@ def main():
 				setattr(db_cmp, k, value)
 
 		db_cmp.spiceworks_id = spice_cmp.id
+		db_cmp.updated_at = dt.datetime.now()
 	Computer.commit()
 
 

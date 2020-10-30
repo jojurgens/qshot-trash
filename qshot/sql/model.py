@@ -511,7 +511,7 @@ class Config(_b.EntityBase, DeclarativeBase):
 class Computer(_b.EntityBase, DeclarativeBase):
 	__tablename__ =  'Computer'
 	name                = sq.Column(sq.String(256),   default='')
-	category            = sq.Column(sq.String(32),    default='')
+	category            = sq.Column(sq.String(32),    default='New Entry')
 	device_type         = sq.Column(sq.String(72),    default='')
 	primary_owner_name  = sq.Column(sq.String(128),   default='')
 	last_login          = sq.Column(sq.String(128),   default='')

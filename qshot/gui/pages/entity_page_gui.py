@@ -788,7 +788,7 @@ class EntityPage_Gui(object):
 
 	def __QUERY_GUI(self): pass
 
-	def isSubTab(self):
+	def isSubTab(self): # this is confused abuot Deatils tab and real subtabs - HACKSHIT_EntityTabWidget_Page
 		return self.page.config_page['is_subtab']
 
 	def isFormTab(self):

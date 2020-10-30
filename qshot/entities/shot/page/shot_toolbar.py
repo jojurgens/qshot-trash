@@ -26,7 +26,9 @@ class ToolBar(tb3.ToolBar,
 	__debug = getLogger(_LOGNAME+'.ToolBar').debug
 
 	def _addToolBarItemsFirst(self):
-		if self.page.gui.isSubTab() and self.page.HACKSHIT_EntityTabWidget_Page.pageType=='Slate':
+		if (self.page.gui.isSubTab()
+			and hasattr(self.page, 'HACKSHIT_EntityTabWidget_Page')
+			and self.page.HACKSHIT_EntityTabWidget_Page.pageType=='Slate'):
 			self._add_open_dir_button()
 			return
 

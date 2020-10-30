@@ -208,7 +208,7 @@ class Ui_MainWindow(object):
 		self.label_working.setText(_translate("MainWindow", "Working", None))
 		self.label_location.setText(_translate("MainWindow", "Location", None))
 		self.field_location.setItemText(1, _translate("MainWindow", "Oslo", None))
-		self.field_location.setItemText(2, _translate("MainWindow", "Grini", None))
+		self.field_location.setItemText(2, _translate("MainWindow", "Kristiansand", None))
 		self.field_location.setItemText(3, _translate("MainWindow", "External", None))
 		self.label_email.setText(_translate("MainWindow", "Email", None))
 		self.field_email_private.setText(_translate("MainWindow", "Private Email", None))
