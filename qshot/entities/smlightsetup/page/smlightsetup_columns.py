@@ -28,15 +28,22 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('hack',          '.',                 'str',      False,   {'width':15, 'hidden':True, 'private':True}),
 			('thumbnail',     '',                  'filmstrip',False, {}),
 			('id',            'id',                'id',       False,   {'hidden': True}),
-		    qshot.gui.columns.status.StatusColumn(code='Hdri', nicename='Hdri',
-												  gridConfig=gridConfig),
-			('code',          'Name',              'str',      False,   {'wordwrap': True,
+		    qshot.gui.columns.status.StatusColumn(gridConfig=gridConfig),
+			('code',          'Name',              'str',      True,   {'wordwrap': True,
 		                                                                 'draggable': False}),
+		    ('location', '',     'str',      True,   {}),
+		    ('time_of_day', '',  'str',      True,   {}),
+		    ('version', '',      'int',      True,   {}),
+		    ('unit', '',         'int',      True,   {}),
+		    ('seqnames', 'Sequences',         'str',      False,   {}),
+		    ('slatenames', 'Slates',         'str',      False,   {}),
 
 		    ('created_by_str', 'Created by',    'str',      False,   {'hidden': True, }),
 			('created_at',     'Created',  'date',     False,   {'hidden': False,}),
 			('updated_by_str', 'Updated by',  'str',      False,   {'hidden': True, }),
-			('updated_at',     'Updated',  'date',     False,   {'hidden': False,})
+			('updated_at',     'Updated',  'date',     False,   {'hidden': False,}),
+		    ('hdri_path', '',    'str',      False,   {}),
+		    ('comments', '',    'str',      True,   {}),
 		]
 
 

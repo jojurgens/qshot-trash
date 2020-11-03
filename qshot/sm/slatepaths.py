@@ -76,7 +76,7 @@ from qshot.config import drives, SYMLINK, TAKES_IN_SHOTDIR
 if qshot._LOCATION=='oslo':
 	LOCALDIR = r'N:/{project}/footage/dragonframe/qshot_tests'
 else:
-	LOCALDIR = 'G:/My Drive/qshot_tests'
+	LOCALDIR = 'G:/My Drive'
 
 
 FULLRES_FORMAT = 'cr2' # nef, tif etc

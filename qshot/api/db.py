@@ -245,7 +245,7 @@ def execute_query(statement,
 		connection.close()
 		timing['close'] = time.time() - tm
 
-	if operation=='select':
+	if operation in ('select', 'show'):
 		tm = time.time()
 		if _dbconfig.sqlite:
 			result = []

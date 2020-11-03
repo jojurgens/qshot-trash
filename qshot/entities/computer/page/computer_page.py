@@ -12,7 +12,6 @@ class Page(entity_page.EntityPage):
 	_config_overrides = {
 	    'pageConfig2017': {
 	        'has_sidebar': True,
-	        'show_all_when_no_filters': True,
 	        'side_tabs': [
 	            ('Form', {'class': form.Form,
 	                      'trf_pageType': 'Computer',

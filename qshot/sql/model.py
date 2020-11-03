@@ -955,7 +955,7 @@ class SmUnitSetup(_b.EntityBase, DeclarativeBase,
 	comments = sq.Column(sq.Text)
 	#assetnames = sq.Column(sq.String(1024), default='')
 	seqnames   = sq.Column(sq.String(1024), default='')
-	shotnames  = sq.Column(sq.String(1024), default='')
+	#shotnames  = sq.Column(sq.String(1024), default='')
 	slatenames = sq.Column(sq.String(1024), default='')
 
 class SmLightSetup(_b.EntityBase, DeclarativeBase,
@@ -963,6 +963,7 @@ class SmLightSetup(_b.EntityBase, DeclarativeBase,
 				   _b.Thumbnail_mixin):
 	__tablename__ = 'SmLightSetup'
 	unit       = sq.Column(sq.Integer)
+	status     = sq.Column(sq.String(16), default='')
 	location   = sq.Column(sq.String(128), default='')
 	time_of_day= sq.Column(sq.String(128), default='')
 	version    = sq.Column(sq.Integer)
@@ -970,6 +971,7 @@ class SmLightSetup(_b.EntityBase, DeclarativeBase,
 	seqnames   = sq.Column(sq.String(256), default='')
 	slatenames = sq.Column(sq.String(1024), default='')
 	slate_count= sq.Column(sq.Integer)
+	hdri_path  = sq.Column(sq.String(256), default='')
 
 	@sq.orm.validates('slates')
 	def _validate_ass_seqs_takes(self, key, value):

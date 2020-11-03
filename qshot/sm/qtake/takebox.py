@@ -122,8 +122,7 @@ class TakeWidget(QtGui.QGroupBox):
 
 		for step, button in statusButtons.items():
 			button.setChecked(all([x['status']==step for x in slected]))
-		#else:
-		#	[b.setChecked(False) for b in statusButtons.values()]
+		self.ui.b_launch.setEnabled(False)
 
 	def dragon_launch(self, what, kill_dragon=None):
 		if not what:

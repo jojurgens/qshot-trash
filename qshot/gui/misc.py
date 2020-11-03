@@ -485,7 +485,8 @@ def show_database_connections(parent):
 	                          text = text,
 	                          showOk = True,
 	                          showCancel = False,
-	                          offerRestart = False)
+	                          offerRestart = False,
+							  showDetails = True)
 	win.show()
 # Removed show_database_queries - last in 03594c112ae91f2e61602fce8e5cb9edb634f414
 

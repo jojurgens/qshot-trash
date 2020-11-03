@@ -19,7 +19,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(406, 387)
+		Form.resize(406, 413)
 
 		self.verticalLayout_4 = QtGui.QVBoxLayout(Form)
 		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
@@ -32,44 +32,44 @@ class Ui_Form(object):
 		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
 
 		self.lightSetupLabel = QtGui.QLabel(Form)
+		self.lightSetupLabel.setEnabled(False)
 		self.lightSetupLabel.setMinimumSize(QtCore.QSize(60, 0))
 		self.lightSetupLabel.setObjectName(_fromUtf8("lightSetupLabel"))
 		self.horizontalLayout_3.addWidget(self.lightSetupLabel)
 
-		self.lightSetupComboBox = QtGui.QComboBox(Form)
-		self.lightSetupComboBox.setMinimumSize(QtCore.QSize(258, 0))
-		self.lightSetupComboBox.setObjectName(_fromUtf8("lightSetupComboBox"))
-		self.lightSetupComboBox.addItem(_fromUtf8(""))
-		self.lightSetupComboBox.addItem(_fromUtf8(""))
-		self.lightSetupComboBox.addItem(_fromUtf8(""))
-		self.horizontalLayout_3.addWidget(self.lightSetupComboBox)
+		self.w_smstudiosetup_id = SetupCombo(Form)
+		self.w_smstudiosetup_id.setEnabled(False)
+		self.w_smstudiosetup_id.setMinimumSize(QtCore.QSize(258, 0))
+		self.w_smstudiosetup_id.setObjectName(_fromUtf8("w_smstudiosetup_id"))
+		self.horizontalLayout_3.addWidget(self.w_smstudiosetup_id)
 
-		self.pushButton = QtGui.QPushButton(Form)
-		self.pushButton.setMaximumSize(QtCore.QSize(25, 16777215))
-		self.pushButton.setObjectName(_fromUtf8("pushButton"))
-		self.horizontalLayout_3.addWidget(self.pushButton)
+		self.createStudioSetupButton = QtGui.QPushButton(Form)
+		self.createStudioSetupButton.setEnabled(False)
+		self.createStudioSetupButton.setMaximumSize(QtCore.QSize(25, 16777215))
+		self.createStudioSetupButton.setObjectName(_fromUtf8("createStudioSetupButton"))
+		self.horizontalLayout_3.addWidget(self.createStudioSetupButton)
 		self.verticalLayout_5.addLayout(self.horizontalLayout_3)
 
 		self.horizontalLayout_4 = QtGui.QHBoxLayout()
 		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
 
 		self.lightSetupLabel_2 = QtGui.QLabel(Form)
+		self.lightSetupLabel_2.setEnabled(False)
 		self.lightSetupLabel_2.setMinimumSize(QtCore.QSize(60, 0))
 		self.lightSetupLabel_2.setObjectName(_fromUtf8("lightSetupLabel_2"))
 		self.horizontalLayout_4.addWidget(self.lightSetupLabel_2)
 
-		self.comboBox = QtGui.QComboBox(Form)
-		self.comboBox.setMinimumSize(QtCore.QSize(258, 0))
-		self.comboBox.setObjectName(_fromUtf8("comboBox"))
-		self.comboBox.addItem(_fromUtf8(""))
-		self.comboBox.addItem(_fromUtf8(""))
-		self.comboBox.addItem(_fromUtf8(""))
-		self.horizontalLayout_4.addWidget(self.comboBox)
+		self.w_smlightsetup_id = SetupCombo(Form)
+		self.w_smlightsetup_id.setEnabled(False)
+		self.w_smlightsetup_id.setMinimumSize(QtCore.QSize(258, 0))
+		self.w_smlightsetup_id.setObjectName(_fromUtf8("w_smlightsetup_id"))
+		self.horizontalLayout_4.addWidget(self.w_smlightsetup_id)
 
-		self.pushButton_2 = QtGui.QPushButton(Form)
-		self.pushButton_2.setMaximumSize(QtCore.QSize(25, 16777215))
-		self.pushButton_2.setObjectName(_fromUtf8("pushButton_2"))
-		self.horizontalLayout_4.addWidget(self.pushButton_2)
+		self.createLightSetupButton = QtGui.QPushButton(Form)
+		self.createLightSetupButton.setEnabled(False)
+		self.createLightSetupButton.setMaximumSize(QtCore.QSize(25, 16777215))
+		self.createLightSetupButton.setObjectName(_fromUtf8("createLightSetupButton"))
+		self.horizontalLayout_4.addWidget(self.createLightSetupButton)
 		self.verticalLayout_5.addLayout(self.horizontalLayout_4)
 		self.verticalLayout_4.addLayout(self.verticalLayout_5)
 
@@ -224,26 +224,6 @@ class Ui_Form(object):
 		self.verticalLayout_12 = QtGui.QVBoxLayout(self.groupBox_4)
 		self.verticalLayout_12.setObjectName(_fromUtf8("verticalLayout_12"))
 
-		self.formLayout_2 = QtGui.QFormLayout()
-		self.formLayout_2.setFieldGrowthPolicy(QtGui.QFormLayout.AllNonFixedFieldsGrow)
-		self.formLayout_2.setObjectName(_fromUtf8("formLayout_2"))
-
-		self.l_machine = QtGui.QLabel(self.groupBox_4)
-		self.l_machine.setObjectName(_fromUtf8("l_machine"))
-		self.formLayout_2.setWidget(0, QtGui.QFormLayout.LabelRole, self.l_machine)
-
-		self.w_machine = QtGui.QComboBox(self.groupBox_4)
-		self.w_machine.setEditable(True)
-		self.w_machine.setObjectName(_fromUtf8("w_machine"))
-		self.formLayout_2.setWidget(0, QtGui.QFormLayout.FieldRole, self.w_machine)
-		self.verticalLayout_12.addLayout(self.formLayout_2)
-
-		self.line = QtGui.QFrame(self.groupBox_4)
-		self.line.setFrameShape(QtGui.QFrame.HLine)
-		self.line.setFrameShadow(QtGui.QFrame.Sunken)
-		self.line.setObjectName(_fromUtf8("line"))
-		self.verticalLayout_12.addWidget(self.line)
-
 		self.formLayout_4 = QtGui.QFormLayout()
 		self.formLayout_4.setFieldGrowthPolicy(QtGui.QFormLayout.AllNonFixedFieldsGrow)
 		self.formLayout_4.setObjectName(_fromUtf8("formLayout_4"))
@@ -286,10 +266,33 @@ class Ui_Form(object):
 		self.formLayout_4.setWidget(2, QtGui.QFormLayout.FieldRole, self.w_camera_assistant)
 		self.verticalLayout_12.addLayout(self.formLayout_4)
 
-		self.w_status = QtGui.QLineEdit(self.groupBox_4)
-		self.w_status.setEnabled(False)
-		self.w_status.setObjectName(_fromUtf8("w_status"))
-		self.verticalLayout_12.addWidget(self.w_status)
+		self.line = QtGui.QFrame(self.groupBox_4)
+		self.line.setFrameShape(QtGui.QFrame.HLine)
+		self.line.setFrameShadow(QtGui.QFrame.Sunken)
+		self.line.setObjectName(_fromUtf8("line"))
+		self.verticalLayout_12.addWidget(self.line)
+
+		self.formLayout_2 = QtGui.QFormLayout()
+		self.formLayout_2.setFieldGrowthPolicy(QtGui.QFormLayout.AllNonFixedFieldsGrow)
+		self.formLayout_2.setObjectName(_fromUtf8("formLayout_2"))
+
+		self.l_machine = QtGui.QLabel(self.groupBox_4)
+		self.l_machine.setObjectName(_fromUtf8("l_machine"))
+		self.formLayout_2.setWidget(0, QtGui.QFormLayout.LabelRole, self.l_machine)
+
+		self.w_machine = QtGui.QComboBox(self.groupBox_4)
+		self.w_machine.setEditable(True)
+		self.w_machine.setObjectName(_fromUtf8("w_machine"))
+		self.formLayout_2.setWidget(0, QtGui.QFormLayout.FieldRole, self.w_machine)
+
+		self.unitLabel = QtGui.QLabel(self.groupBox_4)
+		self.unitLabel.setObjectName(_fromUtf8("unitLabel"))
+		self.formLayout_2.setWidget(1, QtGui.QFormLayout.LabelRole, self.unitLabel)
+
+		self.w_unit = QtGui.QSpinBox(self.groupBox_4)
+		self.w_unit.setObjectName(_fromUtf8("w_unit"))
+		self.formLayout_2.setWidget(1, QtGui.QFormLayout.FieldRole, self.w_unit)
+		self.verticalLayout_12.addLayout(self.formLayout_2)
 
 		spacerItem3 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_12.addItem(spacerItem3)
@@ -403,6 +406,11 @@ class Ui_Form(object):
 		self.formLayout_5.setWidget(5, QtGui.QFormLayout.FieldRole, self.w_rotate)
 		self.verticalLayout_2.addLayout(self.formLayout_5)
 
+		self.w_status = QtGui.QLineEdit(self.groupBox_2)
+		self.w_status.setEnabled(False)
+		self.w_status.setObjectName(_fromUtf8("w_status"))
+		self.verticalLayout_2.addWidget(self.w_status)
+
 		spacerItem4 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_2.addItem(spacerItem4)
 		self.horizontalLayout_2.addWidget(self.groupBox_2)
@@ -414,15 +422,9 @@ class Ui_Form(object):
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
 		self.lightSetupLabel.setText(_translate("Form", "Studio Setup", None))
-		self.lightSetupComboBox.setItemText(0, _translate("Form", "Unit 4, Nov 1 - RobbersHouseInt", None))
-		self.lightSetupComboBox.setItemText(1, _translate("Form", "Unit 2, Nov 3 - PoliceStationInt", None))
-		self.lightSetupComboBox.setItemText(2, _translate("Form", "Unit 3, Nov 15 - Town Square, Tobias Tower", None))
-		self.pushButton.setText(_translate("Form", "+", None))
+		self.createStudioSetupButton.setText(_translate("Form", "+", None))
 		self.lightSetupLabel_2.setText(_translate("Form", "Light Setup", None))
-		self.comboBox.setItemText(0, _translate("Form", "RobberHouseInt - Early Afternoon", None))
-		self.comboBox.setItemText(1, _translate("Form", "RobbersHouseExt - Dramatic Evening", None))
-		self.comboBox.setItemText(2, _translate("Form", "TownSquare - Day Sun from East", None))
-		self.pushButton_2.setText(_translate("Form", "+", None))
+		self.createLightSetupButton.setText(_translate("Form", "+", None))
 		self.status1.setText(_translate("Form", "Start Slate", None))
 		self.status2.setToolTip(_translate("Form", "Set the shoot task to Final, and all takes to Shoot Done", None))
 		self.status2.setStatusTip(_translate("Form", "Set the shoot task to Final, and all takes to Shoot Done", None))
@@ -431,10 +433,11 @@ class Ui_Form(object):
 		self.status3.setStatusTip(_translate("Form", "Set the shoot task to Final, and all takes to Shoot Done", None))
 		self.status3.setText(_translate("Form", "Finish Slate", None))
 		self.groupBox_4.setTitle(_translate("Form", "Shoot", None))
-		self.l_machine.setText(_translate("Form", "Machine", None))
 		self.l_animator.setText(_translate("Form", "Animator", None))
 		self.l_lighting_camera.setText(_translate("Form", "D.o.P", None))
 		self.l_camera_assistant.setText(_translate("Form", "Cam Asst", None))
+		self.l_machine.setText(_translate("Form", "Machine", None))
+		self.unitLabel.setText(_translate("Form", "Unit", None))
 		self.groupBox_2.setTitle(_translate("Form", "Camera", None))
 		self.l_lens.setToolTip(_translate("Form", "Select the lens that is used. This must be entered manually.", None))
 		self.l_lens.setStatusTip(_translate("Form", "Select the lens that is used. This must be entered manually.", None))
@@ -479,6 +482,7 @@ class Ui_Form(object):
 		self.l_focus_distance.setText(_translate("Form", "Focus Dist", None))
 		self.l_rotate.setText(_translate("Form", "Rotated", None))
 
+from qshot.sm.qtake.slateform import SetupCombo
 from qshot.thumbnail.widgets import FilmStripButton
 import qshot.ui.icons.qrc
 

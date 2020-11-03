@@ -471,7 +471,7 @@ class Importer(object):
 			changes['create_version'] = False
 			LOG.debug('Update version %s' % version)
 
-		filetype = Path(paths['movie']).ext 
+		filetype = Path(paths['movie']).ext
 		version_args = dict(code          = version_code,
 			                name          = 'animatic3.5',
 			                source_in     = cut.edit_in.frame,
@@ -535,6 +535,9 @@ class ImportEdl(object):
 		##super(ImportEdl, self).__init__(project=project)
 		"""__init__ sets a whole bunch of values on self () and instances visitors, Importer and reads edl."""
 		LOG.notice('ImportEdl')
+		loc = dict((k, v) for k, v in locals().items()
+				   if k not in ('self',) and v not in (None, ''))
+		print('qshot.editorial.ImportEdl(**%s)' % loc)
 
 		# Todo: Passing project/sequence as text, id, entity or record
 		assert isinstance(projectdir, basestring), TypeError('projectdir must be string')
@@ -680,7 +683,7 @@ class ImportEdl(object):
 		cls = self._path_class
 		LOG.debug('get_editpaths with %s' % cls)
 		paths = cls(self.args['projectname'], self.args['seqname'],
-					projectdir = self.args['projectdir'], 
+					projectdir = self.args['projectdir'],
                     import_dir = self.args['import_dir'],
                     edit_name = self.args['edit_name'],
                     version_number = self.args['version_number'],

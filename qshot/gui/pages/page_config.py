@@ -8,6 +8,7 @@ has_notes = ['Asset', 'Sequence', 'Shot', 'Take', 'Version',
 
 auto_load = ('Asset Computer Config Note Project PublishEvent Candidate'
 			 ' PublishFile Qube Render Sequence Task User').split(' ')
+show_all_when_no_filters = 'Asset Computer SmUnitSetup SmLightSetup'.split(' ')
 
 
 has_movie       = ['Movie', 'Cut', 'Task']

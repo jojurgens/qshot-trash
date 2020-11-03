@@ -82,7 +82,7 @@ class StatefulWidget(object):
 
 
 	def applySettings(self):
-		self._log.debug('')
+		self._log.nag('')
 		if self._settingsApplied:
 			# Dont apply settings over and over again -it resets the layout
 			# when going back to a previously shown page

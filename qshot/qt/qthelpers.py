@@ -189,7 +189,17 @@ def setValue(widget, value, blockSignals=False, useSetValueMethod=False):
 	if (hasattr(widget, 'setValue') \
 	    and not isinstance(widget, QtGui.QSpinBox)):
 		if useSetValueMethod:
-			return widget.setValue(value, blockSignals)
+			try:
+				return widget.setValue(value, blockSignals)
+			except TypeError:
+				if blockSignals:
+					blockState = widget.signalsBlocked()
+					widget.blockSignals(blockSignals)
+				result = widget.setValue(value)
+				if blockSignals:
+					widget.blockSignals(blockState)
+				return result # redundant
+
 		else:
 			LOG.warn('Widget %s already has a setValue method' % (str(widget)))
 

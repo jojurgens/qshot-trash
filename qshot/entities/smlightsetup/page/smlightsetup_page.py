@@ -13,7 +13,6 @@ class Page(entity_page.EntityPage):
 	        'GridContextMenuX_module': movie_menu
 	    },
 	    'pageConfig2017': {
-			'show_all_when_no_filters': True,
 	        'has_sidebar': True,
 	        'sidebar_width': 300
 	    },

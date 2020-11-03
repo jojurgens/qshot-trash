@@ -34,34 +34,8 @@ class Ui_GroupBox(object):
 		self.horizontalLayout = QtGui.QHBoxLayout()
 		self.horizontalLayout.setObjectName(_fromUtf8("horizontalLayout"))
 
-		self.b_add = QtGui.QPushButton(GroupBox)
-		self.b_add.setMinimumSize(QtCore.QSize(100, 30))
-		self.b_add.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.b_add.setStyleSheet(_fromUtf8("QPushButton {\n"
-"	padding: 7px;\n"
-"	font-weight: bold;\n"
-"    background: rgb(80,80,80);\n"
-"    color: #FFF;\n"
-"    border: solid 1px #20538D;\n"
-"    border-radius: 4px;\n"
-" }\n"
-"QPushButton::hover {\n"
-"    background: rgb(150,150,150);\n"
-"	color: black;\n"
-" }\n"
-"QPushButton::checked {\n"
-"    background: orange;\n"
-"	color: black;\n"
-" }\n"
-"QPushButton::disabled {\n"
-"    background:  rgb(85,85,85);\n"
-"	color:  rgb(125,125,125);\n"
-" }"))
-		self.b_add.setObjectName(_fromUtf8("b_add"))
-		self.horizontalLayout.addWidget(self.b_add)
-
 		self.b_create = QtGui.QPushButton(GroupBox)
-		self.b_create.setMinimumSize(QtCore.QSize(100, 30))
+		self.b_create.setMinimumSize(QtCore.QSize(0, 30))
 		self.b_create.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.b_create.setStyleSheet(_fromUtf8("QPushButton {\n"
 "	padding: 7px;\n"
@@ -86,6 +60,63 @@ class Ui_GroupBox(object):
 		self.b_create.setObjectName(_fromUtf8("b_create"))
 		self.horizontalLayout.addWidget(self.b_create)
 		self.verticalLayout.addLayout(self.horizontalLayout)
+
+		self.horizontalLayout_2 = QtGui.QHBoxLayout()
+		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
+
+		self.b_add = QtGui.QPushButton(GroupBox)
+		self.b_add.setMinimumSize(QtCore.QSize(0, 30))
+		self.b_add.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.b_add.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background: rgb(80,80,80);\n"
+"    color: #FFF;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: rgb(150,150,150);\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::checked {\n"
+"    background: orange;\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::disabled {\n"
+"    background:  rgb(85,85,85);\n"
+"	color:  rgb(125,125,125);\n"
+" }"))
+		self.b_add.setObjectName(_fromUtf8("b_add"))
+		self.horizontalLayout_2.addWidget(self.b_add)
+
+		self.b_new_version = QtGui.QPushButton(GroupBox)
+		self.b_new_version.setMinimumSize(QtCore.QSize(0, 30))
+		self.b_new_version.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.b_new_version.setStyleSheet(_fromUtf8("QPushButton {\n"
+"	padding: 7px;\n"
+"	font-weight: bold;\n"
+"    background: rgb(80,80,80);\n"
+"    color: #FFF;\n"
+"    border: solid 1px #20538D;\n"
+"    border-radius: 4px;\n"
+" }\n"
+"QPushButton::hover {\n"
+"    background: rgb(150,150,150);\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::checked {\n"
+"    background: orange;\n"
+"	color: black;\n"
+" }\n"
+"QPushButton::disabled {\n"
+"    background:  rgb(85,85,85);\n"
+"	color:  rgb(125,125,125);\n"
+" }"))
+		self.b_new_version.setCheckable(True)
+		self.b_new_version.setObjectName(_fromUtf8("b_new_version"))
+		self.horizontalLayout_2.addWidget(self.b_new_version)
+		self.verticalLayout.addLayout(self.horizontalLayout_2)
 
 		self.horizontalLayout_11 = QtGui.QHBoxLayout()
 		self.horizontalLayout_11.setObjectName(_fromUtf8("horizontalLayout_11"))
@@ -207,6 +238,7 @@ class Ui_GroupBox(object):
 		self.horizontalLayout_5.addWidget(self.b_open_dir)
 
 		self.b_launch = QtGui.QPushButton(GroupBox)
+		self.b_launch.setEnabled(False)
 		self.b_launch.setMinimumSize(QtCore.QSize(100, 30))
 		self.b_launch.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.b_launch.setStyleSheet(_fromUtf8("QPushButton {\n"
@@ -243,12 +275,15 @@ class Ui_GroupBox(object):
 	def retranslateUi(self, GroupBox):
 		GroupBox.setWindowTitle(_translate("GroupBox", "GroupBox", None))
 		GroupBox.setTitle(_translate("GroupBox", "Takes", None))
-		self.b_add.setToolTip(_translate("GroupBox", "Launch take in DragonFrame", None))
-		self.b_add.setStatusTip(_translate("GroupBox", "Launch take in DragonFrame", None))
-		self.b_add.setText(_translate("GroupBox", "Add", None))
 		self.b_create.setToolTip(_translate("GroupBox", "Create the Dragon take folder, and add the take to Qshot", None))
 		self.b_create.setStatusTip(_translate("GroupBox", "Create the Dragon take folder, and add the take to Qshot", None))
 		self.b_create.setText(_translate("GroupBox", "Create", None))
+		self.b_add.setToolTip(_translate("GroupBox", "Launch take in DragonFrame", None))
+		self.b_add.setStatusTip(_translate("GroupBox", "Launch take in DragonFrame", None))
+		self.b_add.setText(_translate("GroupBox", "Add Layer", None))
+		self.b_new_version.setToolTip(_translate("GroupBox", "Set the current take to Omit", None))
+		self.b_new_version.setStatusTip(_translate("GroupBox", "Set the current take to Omit", None))
+		self.b_new_version.setText(_translate("GroupBox", "New Version", None))
 		self.b_rej.setToolTip(_translate("GroupBox", "Set the current take to Rejected", None))
 		self.b_rej.setStatusTip(_translate("GroupBox", "Set the current take to Rejected", None))
 		self.b_rej.setText(_translate("GroupBox", "Reject", None))

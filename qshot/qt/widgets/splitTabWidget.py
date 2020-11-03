@@ -303,7 +303,7 @@ class SplitTabWidget(QtGui.QSplitter):
 			return
 
 		if tw is not None:
-			self._log.debug(_logTwTidx(tw, tidx))
+			self._log.nag(_logTwTidx(tw, tidx))
 			tw.setCurrentIndex(tidx)
 			self.splitTabCurrentChanged.emit(tw, tidx)
 		elif _LOGGING:

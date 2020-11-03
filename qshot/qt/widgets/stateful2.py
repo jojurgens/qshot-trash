@@ -193,9 +193,7 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 	def createHandle(self):
 		handle = SplitterHandle(self.orientation(), self)
 		handle.splitterHandleClicked.connect(lambda *x: self.splitterHandleClicked.emit(*x))
-		def neger(*x):
-			print('neger')
-		handle.splitterHandleClicked.connect(neger)
+		#handle.splitterHandleClicked.connect(xx)
 		handle.splitterHandleDoubleClicked.connect(self.splitterHandleDoubleClicked)
 		return handle
 

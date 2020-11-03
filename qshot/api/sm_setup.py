@@ -11,8 +11,8 @@ import _base as base
 ##				  add_to_session=True, commit=True):
 ##	pass
 
-def create_light_setup(project, location='', time_of_day='',
-					   version=1, unit=1, code='', slates=None,
+def create_light_setup(project, code='', location='', time_of_day='',
+					   version=1, unit=1, slates=None, auto_set_path=True,
 					   add_to_session=True, commit=True, return_entity=True,):
 	entity_type = 'SmLightSetup'
 	if commit and not add_to_session:
@@ -40,6 +40,8 @@ def create_light_setup(project, location='', time_of_day='',
 						   version = version)
 	if slates:
 		add_entities(setup, slates)
+	if auto_set_path:
+		setup.hdri_path = 'N:/kardemommeby/feature/element/hdri/%s' % code
 	if add_to_session or commit:
 		setup.add_to_session(commit)
 

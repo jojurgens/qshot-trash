@@ -34,16 +34,16 @@ class ShitGunModel(QtGui.QStandardItemModel):
     def get_contents(self):
         self.clear()
         contents = [
-            {'group': 'Bobby', 'step': 'model' , 'neger': 'falsum-1'},
-            {'group': 'Bobby', 'step': 'shapes', 'neger': 'falsum-2'},
-            {'group': 'Bobby', 'step': 'look'  , 'neger': 'falsum-3'},
-            {'group': 'Bobby', 'step': 'groom' , 'neger': 'falsum-4'},
-            {'group': 'Bobby', 'step': 'drape' , 'neger': 'falsum-5'},
-            {'group': 'Benny', 'step': 'model' , 'neger': 'falsum-6'},
-            {'group': 'Benny', 'step': 'shapes', 'neger': 'falsum-7'},
-            {'group': 'Benny', 'step': 'look'  , 'neger': 'falsum-8'},
-            {'group': 'Benny', 'step': 'groom' , 'neger': 'falsum-9'},
-            {'group': 'Benny', 'step': 'drape' , 'neger': 'falsum-0'},
+            {'group': 'Bobby', 'step': 'model' , 'boing': 'falsum-1'},
+            {'group': 'Bobby', 'step': 'shapes', 'boing': 'falsum-2'},
+            {'group': 'Bobby', 'step': 'look'  , 'boing': 'falsum-3'},
+            {'group': 'Bobby', 'step': 'groom' , 'boing': 'falsum-4'},
+            {'group': 'Bobby', 'step': 'drape' , 'boing': 'falsum-5'},
+            {'group': 'Benny', 'step': 'model' , 'boing': 'falsum-6'},
+            {'group': 'Benny', 'step': 'shapes', 'boing': 'falsum-7'},
+            {'group': 'Benny', 'step': 'look'  , 'boing': 'falsum-8'},
+            {'group': 'Benny', 'step': 'groom' , 'boing': 'falsum-9'},
+            {'group': 'Benny', 'step': 'drape' , 'boing': 'falsum-0'},
         ]
 
         for entry in contents:
@@ -60,7 +60,7 @@ class ShitGunModel(QtGui.QStandardItemModel):
                     if isinstance(shit, basestring):
                         it = QtGui.QStandardItem(shit)
                     else:
-                        it = QtGui.QStandardItem(shit['neger'])
+                        it = QtGui.QStandardItem(shit['boing'])
                         it.setData(entry, Qt.UserRole)
                     parent.setChild(parent.rowCount(), it)
                 parent = it
@@ -200,7 +200,7 @@ class ShittyDelegate(GroupedListViewItemDelegate):
 				         textRect.width() - 4 - (marginLeft + marginRight),
 				         textRect.height() - 4, # not -10, because the row might not be high enough for this
 				         Qt.AlignLeft | Qt.AlignTop,
-				         str(textAreaWidth) + ' '+data['step']+'\n'+data['neger'])
+				         str(textAreaWidth) + ' '+data['step']+'\n'+data['boing'])
 
 
         color = QtGui.QColor('green')

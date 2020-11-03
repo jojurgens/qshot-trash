@@ -213,7 +213,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 	def addLazyTab(self, class_, tabname, label, icon, trf_pageType='', **kwargs):
 		if not trf_pageType:
 			return
-		self._log.debug("%s tabname:'%s'" % (class_, tabname))
+		self._log.nag("%s tabname:'%s'" % (class_, tabname))
 		#self._log.debug("%s tabname:'%s'" % (str(class_).split("'")[1], tabname))
 		if not tabname.startswith(TABNAMES.prefix):
 			warnings.warn('tabname prefix: %s on %s' % (tabname, class_))

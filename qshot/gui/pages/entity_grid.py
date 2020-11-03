@@ -96,6 +96,8 @@ class PageGrid(qgrid_controller.Controller):
 	if qshot.beta.SHARE_DATA:
 		@property
 		def ENTITY_LIST2(self):
+			if not self.DATA:
+				return [] # probably empty grid
 			return self.DATA.gridRows18
 
 	# big bug: This query is goddamn slow if the sequences have no tasks! 2014-05-02
