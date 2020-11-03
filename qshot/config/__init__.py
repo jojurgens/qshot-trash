@@ -112,7 +112,6 @@ LOAD_SETTINGS = {
 
 debug = {
     'sql_ignore_error_and_reconnect': qshot.DEV,
-    'build_subtabs':      True,
     'hello':              39239309,
 
     'print_query_timing':  PRINT_TIMING,
@@ -300,7 +299,6 @@ LOAD_SETTINGS = {
 
 debug = {
     'sql_ignore_error_and_reconnect': qshot.DEV,
-    'build_subtabs':      True,
     'hello':              39239309,
 
     'print_query_timing':  PRINT_TIMING,

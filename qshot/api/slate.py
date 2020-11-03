@@ -17,7 +17,8 @@ def create_slate(project, shots=None, unit='', setup='', shoot_start=None, shoot
 		raise qshot.ArgumentError('Project not specified')
 
 	project = base.resolve('Project', project)
-	shots = base.resolve('Shot', shots, joinedload=['sequence', 'assets']) if shots else []
+	shots = base.resolve('Shot', shots, joinedload=['sequence', 'assets'],
+						 force_return_list=True) if shots else []
 	shotgroup = base.resolve('Shotgroup', shotgroup,  project=project) if shotgroup else None
 
 	args = locals().copy()
@@ -123,6 +124,7 @@ def add_entities(slate, entities, replace=False, auto_set_name=True, commit=True
 			setattr(slate, colname, entities)
 		else:
 			getattr(slate, colname).extend(entities)
+		_set_name_and_count_columns(slate, colname)
 
 	if commit:
 		slate.commit()
@@ -146,6 +148,7 @@ def remove_entities(slate, entities, commit=True):
 		slate.commit()
 	return slate
 
+
 def set_shots(slate, shots, commit=False):
 	slate._API_UPDATE_SLATE = True
 	slate.shots = shots
@@ -165,7 +168,7 @@ def set_shots(slate, shots, commit=False):
 
 	# Add seqs and takes from shots in slate
 	slate.sequences = list(set([s.sequence for s in shots if s.sequence])) or []
-	_shitboing(slate, 'sequences')
+	_set_name_and_count_columns(slate, 'sequences')
 
 	takes = []
 	for s in shots:
@@ -173,9 +176,9 @@ def set_shots(slate, shots, commit=False):
 			takes.extend([t for t in s.takes if not t.retired])
 	if takes:
 		slate.takes = takes
-	_shitboing(slate, 'takes', commit=False)
+	_set_name_and_count_columns(slate, 'takes', commit=False)
 
-	slate.moco = any(['moco' in s.tagstr for s in shots])
+	slate.moco = any(['moco' in str(s.tagstr) for s in shots])
 	foclength = sorted(set([s.sm_focallength for s in shots if s.sm_focallength]))
 	if foclength:
 		slate.focal_length = foclength[0]
@@ -198,10 +201,10 @@ def sync_shot_assets(slate, commit=True): # Add all sets assigned to shots in sl
 						   and not a.code.startswith('cg_'))])
 	#if assets:
 	slate.assets = assets
-	_shitboing(slate, 'assets', commit=commit)
+	_set_name_and_count_columns(slate, 'assets', commit=commit)
 
 
-def _shitboing(slate, what, commit=True):#, entities):
+def _set_name_and_count_columns(slate, what, commit=True):#, entities):
 	# maybe auto ignore assets that aren't sets
 	#if value not in getattr(slate, key):
 	entities = getattr(slate, what)

@@ -54,7 +54,7 @@ CMD_SHOW_QTAKE1    = 'shOw_qtake1'
 CMD_SHOW_QTAKE2    = 'shOw_qtake2'
 
 # page configs:
-HAS_NOTES = 'HAS_NOTES'
+HAS_NOTES = 'has_notes'
 
 qube_open_destdir   = 'qube_open_destdir'
 qube_open_sourcedir = 'qube_open_sourcedir'

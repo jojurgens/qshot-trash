@@ -24,14 +24,14 @@ class PageManager(QtGui.QWidget):
 	pages = {
 	    	 'standalone_pages': ('Help', 'Project', 'MyTasks', 'Tasks', 'ColumnSchema',
 	                              'User', 'Note', 'Ticket', 'Candidate', 'Computer',
-	                              'SmUnitSetup', 'SmUnitSetup'),
+	                              'SmUnitSetup', 'SmLightSetup'),
 			 'Help': None,
 	         'Project': None,
 	         'MyTasks': None,
 	         'Ticket': None,
 	         'User': None,
 	         'SmUnitSetup': None,
-	         'SmUnitSetup': None,
+	         'SmLightSetup': None,
 	         'Computer': None,
 	         'ColumnSchema': None,
 	         'Candidate': None,
@@ -509,7 +509,8 @@ class PageSet(QtGui.QTabWidget):
 		                % (title, self.pageType, self.project['code']))
 
 		objectName = self.tabObjectName(0)
-		super(PageSet, self).addTab(widget, self._fixStupidTabNames(title))
+		title = self._fixStupidTabNames(title)
+		super(PageSet, self).addTab(widget, title)
 		self._tabs.append({
 		    'persistentIndex': 0,
 		    'objectName': objectName,  # Don't need this, just for debug
@@ -679,7 +680,8 @@ class PageSet(QtGui.QTabWidget):
 			self._setStyleSheet()
 
 	def tabTitle(self, index=None):
-		title = ' %ss %i ' % (self.pageType.capitalize(), index)
+		pageType = 	self._fixStupidTabNames(self.pageType.capitalize())
+		title = ' %ss %i ' % (pageType, index)
 		return self._fixStupidTabNames(title)
 
 	def _fixStupidTabNames(self, title):
@@ -689,8 +691,8 @@ class PageSet(QtGui.QTabWidget):
 		            .replace('Cutlists', 'Editorial')\
 		            .replace('Qubes', 'Qube')\
 		            .replace('Columnschemas', 'Custom Columns')\
-		            .replace('SmUnitSetup', 'Kmomme Unit Setup')\
-		            .replace('SmUnitSetup', 'Kmomme HDRI')
+		            .replace('SmUnitSetups', 'Unit Setup')\
+		            .replace('SmLightSetups', 'Light Setup')
 
 	def tabObjectName(self, index):
 		return '%s/%s/tab[%i]' % (self.project['code'],

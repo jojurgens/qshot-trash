@@ -306,7 +306,6 @@ if __name__=='__main__':
 	qshot.application.EntityWindow.project(
 		has_sidebar = True,
 		has_details = True,
-	    has_notes = False,
 	    has_movie = False,
 	    auto_load = False,
 	    has_subtabs = False

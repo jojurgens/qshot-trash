@@ -36,7 +36,6 @@ if __name__=='__main__':
 	        }
 	    },
 	    has_sidebar=True,
-	    has_notes=False,
 	    has_movie=False,
 	    auto_load=False,
 	    has_subtabs=False

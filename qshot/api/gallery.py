@@ -168,11 +168,14 @@ def create_galleryitem(
 			# linkname will be wrong - need query, but fix that later
 			link_name    = entity['code']
 
-		elif entity['entity_type'] in ('Asset', 'Sequence', 'Shot', 'User', 'Take', 'Candidate'):
+		elif hasattr(AF, entity['entity_type'].lower()+'_id'):
 			# Set relation id manually.  We won't get proper EventLog entries
 			# this way, but it's faster.
 			# todo: generate events properly when just setting project_id, asset_id
-			args['%s_id' % entity['entity_type'].lower()] = entity['id']
+			args[entity['entity_type'].lower()+'_id'] = entity['id']
+
+		else:
+			raise TypeError('Unsupported entity type:' + entity['entity_type'])
 
 		check_unicode_keywords = {} # raymond bug fix
 		for k,v in args.items():
