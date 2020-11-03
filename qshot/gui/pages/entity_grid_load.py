@@ -640,10 +640,23 @@ class GridLoader(object):
 			# just reload ids. Maybe this should be a specific argument and raise hell if filters is none
 			ids = [e['id'] for e in self.entityList]
 			if force_load:
+				qshot.RAISE_HELL('force_load')
 				ids.extend(force_load)
 				ids = list(set(ids))
-			filters = {'conditions': {'operator': 'and',
-			                          'conditions': [['id', 'is', ids]]}}
+			if include_ids:
+				if isinstance(include_ids, (int, long)):
+					ids.append(include_ids)
+				else:
+					ids.extend(include_ids)
+					ids = list(set(ids))
+			if ids:
+				filters = {'conditions': {'operator': 'and',
+										  'conditions': [['id', 'is', ids]]}}
+			else:
+				if self.DADDY.config_page.show_all_when_no_filters:
+					filters = {'conditions': {'operator': 'and',
+											  'conditions': [['project_id', 'is', self.DADDY.config_page.project['id']]]}}
+
 		elif include_ids:
 			filters['include_ids'] = include_ids
 
@@ -777,9 +790,10 @@ class GridLoader(object):
 
 		# ======================================================================
 
-		if selectRows or (grid._selected_rows and not inject):# or emit_selection_changed:
+		if selectRows or ((grid._selected_rows or grid._selectedRowIds) and not inject):# or emit_selection_changed:
 			# Shouldnt do this here, let grid.load handle it?
-			selectRows = selectRows or grid._selectedRowIds
+			# Stupid unfinished refactor: We have both grid._selected_rows and grid._selectedRowIds
+			selectRows = selectRows or grid._selectedRowIds or grid._selected_rows
 
 			grid._slectRowsById(selectRows, emitSelectionChanged=False,
 			                    highlight=highlight, highlightColor=highlightColor)

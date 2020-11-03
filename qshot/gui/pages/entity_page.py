@@ -394,7 +394,7 @@ class EntityPage(object):
 	def __grid(self): pass
 
 	def _updateGridRowsFromPage(self, updatedEntities, highlight=False,
-	               caller='', destroyCache=True, blockSignals=False):
+								caller='', destroyCache=True, blockSignals=False):
 		args = locals().copy(); args.pop('self')
 		updater = self.PANELS._mainGrid().gridUpdater
 		from qshot.gui.pages.entity_grid import GridInject

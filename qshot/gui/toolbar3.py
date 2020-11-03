@@ -13,7 +13,9 @@ import qshot.qt.qtwidgets as qtw
 import qshot.qgrid2.toolbar as qgrid_toolbar
 
 class ToolBar(QtGui.QToolBar):
-	signal_reload_grid = QtCore.Signal()
+	reloadFromToolbarSignal = QtCore.Signal(dict)
+	signal_reload_grid = QtCore.Signal() # deprecating
+
 	signal_open_dir = QtCore.Signal()
 	signal_create = QtCore.Signal()
 	signal_command = QtCore.Signal(str, dict) # emits action nname and args
