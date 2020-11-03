@@ -5,7 +5,6 @@ import qshot.loggers2 as loggers
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.programs.dragon.config as dragon_config
-import qshot.sm.qtake.ui.slatebox_ui as slatebox_ui
 
 
 class SlateForm(QtGui.QWidget):#, shotform._FormBase):
@@ -31,6 +30,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 
 	def _build(self):
 		self._log.debug('')
+		import qshot.sm.qtake.ui.slatebox_ui as slatebox_ui
 		self.gui = slatebox_ui.Ui_Form()
 		self.gui.setupUi(self)
 		##for w in self.__dict__.values():
@@ -42,22 +42,30 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		self.gui.w_camera.view().setMinimumHeight(330)
 		self.gui.w_camera.view().setMinimumWidth(120)
 
+##		self.gui.w_lightsetup_id._setStuff(self.DADDY.app, 'lightsetup_id')
+##		self.gui.w_studiosetup_id._setStuff(self.DADDY.app, 'studiosetup_id')
+
 		self._populateCombos()
 
 	def _populateCombos(self):
 		for combo, values in (
-			(self.gui.w_camera, ['Krasnogorsk', 'Mitchell']),
+			(self.gui.w_camera, []),
 			(self.gui.w_lens, dragon_config.get_lenses()),
 			(self.gui.w_machine, ['KR-SM01', 'KR-SM02', 'KR-SM03', 'KR-SM04'])):
+			combo.clear()
 			combo.addItem('')
 			[combo.addItem(v) for v in values]
+
+##		for combo in (self.gui.w_studiosetup_id, self.gui.w_lightsetup_id):
+##		#combo.populate()
+		#self.gui.w_lightsetup_id.populate(self.DADDY.app, 'lightsetup_id')
+		#self.gui.w_studiosetup_id.populate(self.DADDY.app, 'studiosetup_id')
 
 	def _connectSlots(self):
 		from qshot.qt.delayedSignalProxy import SignalProxy
 		self._log.debug('')
 		self._signalProxies = []
 		for name, widget in self._slateFormWidgets().items():
-			print('fitte;', name)
 			if isinstance(widget, QtGui.QCheckBox):
 				widget.clicked.connect(
 					lambda v, k=name: self._emitValuesChanged(k, v))
@@ -65,7 +73,8 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 			elif isinstance(widget, QtGui.QComboBox):
 				widget.currentIndexChanged.connect(
 					lambda v, k=name: self._emitValuesChanged(k, v))
-				signal = widget.lineEdit().textEdited
+				if widget.lineEdit() is not None:
+					signal = widget.lineEdit().textEdited
 			elif isinstance(widget, QtGui.QLineEdit):
 				signal = widget.textEdited
 			else:
@@ -84,6 +93,12 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		self.gui.status2.clicked.connect(lambda x: self._setSlateStatusButtons(2))
 		self.gui.status3.clicked.connect(lambda x: self._setSlateStatusButtons(3))
 
+		#self.gui.w_lightsetup_id.currentIndexChanged.connect(
+		#	lambda x: self._emitValuesChanged('lightsetup_id', None))
+		#self.gui.w_studiosetup_id.currentIndexChanged.connect(
+		#	lambda x: self._emitValuesChanged('studiosetup_id', None))
+
+
 	def widgets(self):
 		widgets = dict((name[2:], widget) \
 		               for name, widget in self.gui.__dict__.items() \
@@ -91,7 +106,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		return widgets
 	_slateFormWidgets = widgets
 
-	def populate(self, slate):
+	def setValues(self, slate):
 		self._slateValues = {}
 		for k, v in slate.items():
 			widget = getattr(self.gui, 'w_'+k, None)
@@ -100,7 +115,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 					v = -1
 				elif isinstance(widget, QtGui.QComboBox) and isinstance(v, (float, long, int)):
 					v = str(v)
-				qth.setValue2(widget, v)
+				qth.setValue2(widget, v, useSetValueMethod=True)
 				self._slateValues[k] = v
 
 		thumbnail = slate.get('thumbnail')
@@ -117,7 +132,17 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		self._setting_initial_values = False
 		self._setSlateStatusButtons(None)
 
-	_setSlateFormValues = populate
+##		for column, combo in [('smlightsetup', self.gui.lightSetupComboBox),
+##							  ('smstudiosetup', self.gui.studioSetupComboBox)]:
+##			if slate[column]:
+##
+##			index = combo.currentIndex()
+##			data = combo.itemData(index)
+##			if data:
+##				values[column+'_id'] = data['id']
+
+
+	_setSlateFormValues = setValues
 
 	def _setSlateStatusButtons(self, button=None):
 		def setButton(button, text, icon, enabled=True, checked=False):
@@ -191,6 +216,8 @@ Do you still want to resume shooting?"""
 		self._log.debug('')
 		values = {}
 		for name, widget in self.gui.__dict__.items():
+			if name in ('w_smstudiosetup_id', 'w_lightsetup_id'):
+				continue
 			if name.startswith('w_'):
 				if hasattr(widget, 'getValue'):
 					values[name[2:]] = widget.getValue()
@@ -202,6 +229,13 @@ Do you still want to resume shooting?"""
 			else:
 				values[k] = 0
 		values['rotate'] = 180 if values['rotate'] else 0
+
+##		for column, combo in [('smlightsetup', self.gui.lightSetupComboBox),
+##							  ('smstudiosetup', self.gui.studioSetupComboBox)]:
+##			index = combo.currentIndex()
+##			data = combo.itemData(index)
+##			if data:
+##				values[column+'_id'] = data['id']
 
 		if changedOnly:
 			for k, v in values.items():
@@ -262,3 +296,31 @@ class Click(QtCore.QObject):
 		self.mediaObject.stop()
 		self.mediaObject.seek(0)
 		self.mediaObject.play()
+
+class SetupCombo(QtGui.QComboBox):
+	def __init__(self, parent):
+		QtGui.QComboBox.__init__(self, parent)
+		self.view().setMinimumWidth(400)
+
+##	def _setStuff(self, app, column):
+##		self.app = app
+##		self.column = column
+
+	def populate(self, app, column):
+		lightSetups = qshot.api.find('SmLightSetup', projectname='kardemommeby', map_entity=False)
+		lightSetups = sorted(lightSetups, key=lambda x: x['id'])
+		lightSetups.reverse()
+
+		self.clear()
+		for setup in lightSetups:
+			text = ('%s (Unit %i, %s)' % (setup['code'], setup['unit'],
+										  setup['created_at'].strftime('%b %d %H:%M')))
+			item = QtGui.QStandardItem(text)
+			item.setData(setup, Qt.UserRole)
+			self.model().appendRow(item)
+
+	def setValue(self, slate):
+		pass
+
+	def getValue(self):
+		self
