@@ -942,8 +942,8 @@ class Slate(_b.EntityBase, DeclarativeBase,
 
 	@sq.orm.validates('shots', 'assets', 'sequences', 'takes')
 	def _validate_ass_seqs_takes(self, key, value):
-		if not getattr(self, '_API_UPDATE_SLATE'):
-			raise qshot.exc.UserError('Cannot set assets, sequences or takes directy on slate')
+		if not getattr(self, '_API_UPDATE_SLATE', None):
+			raise qshot.exc.UserError('Assets, sequences and takes must be added to slate by api')
 		return value
 
 class SmUnitSetup(_b.EntityBase, DeclarativeBase,
@@ -953,23 +953,29 @@ class SmUnitSetup(_b.EntityBase, DeclarativeBase,
 	unit = sq.Column(sq.Integer)
 	version = sq.Column(sq.Integer)
 	comments = sq.Column(sq.Text)
-	assetnames = sq.Column(sq.String(1024), default='')
+	#assetnames = sq.Column(sq.String(1024), default='')
 	seqnames   = sq.Column(sq.String(1024), default='')
 	shotnames  = sq.Column(sq.String(1024), default='')
 	slatenames = sq.Column(sq.String(1024), default='')
 
 class SmLightSetup(_b.EntityBase, DeclarativeBase,
-				 _b.ProjectLink_mixin,
-				 _b.Thumbnail_mixin):
+				   _b.ProjectLink_mixin,
+				   _b.Thumbnail_mixin):
 	__tablename__ = 'SmLightSetup'
 	unit       = sq.Column(sq.Integer)
 	location   = sq.Column(sq.String(128), default='')
+	time_of_day= sq.Column(sq.String(128), default='')
 	version    = sq.Column(sq.Integer)
 	comments   = sq.Column(sq.Text)
-	assetnames = sq.Column(sq.String(1024), default='')
-	seqnames   = sq.Column(sq.String(1024), default='')
-	shotnames  = sq.Column(sq.String(1024), default='')
+	seqnames   = sq.Column(sq.String(256), default='')
 	slatenames = sq.Column(sq.String(1024), default='')
+	slate_count= sq.Column(sq.Integer)
+
+	@sq.orm.validates('slates')
+	def _validate_ass_seqs_takes(self, key, value):
+		if not getattr(self, '_API_UPDATE_LIGHTSETUP', None):
+			raise qshot.exc.UserError('Cannot set assets, sequences or takes directy on slate')
+		return value
 
 
 # =============================================================================
@@ -2175,8 +2181,8 @@ x_Slate_Shot     = sqh.setup_many_to_many(Slate, Shot, lazy='select')
 x_Slate_Note     = sqh.setup_many_to_many(Slate, Note, lazy='select')
 sqh.setup_one_to_many(Slate, Shotgroup)
 sqh.setup_one_to_many(Slate, Take)
-sqh.setup_one_to_many(Slate, SmUnitSetup)
-sqh.setup_one_to_many(Slate, SmLightSetup)
+sqh.setup_one_to_many(SmUnitSetup, Slate)
+sqh.setup_one_to_many(SmLightSetup, Slate)
 #sqh.setup_one_to_many(StudioSetup, Slate)
 x_UnitSetup_Asset  = sqh.setup_many_to_many(SmUnitSetup, Asset, lazy='select')
 
