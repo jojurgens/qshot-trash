@@ -8,7 +8,8 @@ _CHECK_DB_STUFF = {
 link_asset_shot = ['big_buck_bunny', 'dmt', 'knerten_02', 'sabeltann', 'knutsen2',
                    'pombar_2010_watermonster', 'solan', 'solan2', 'solan3', 'reven',
                    'odd', 'solan2_animatic35', 'test_project', 'hakkebakke',
-                   'hakkebakke_purgatory', 'elias', 'kutoppen2', 'reven', 'kardemommeby']
+                   'hakkebakke_purgatory', 'elias', 'kutoppen2', 'reven', 'kardemommeby',
+				   'momme']
 link_asset_seq = ['knutsen', 'elias', 'kutoppen', 'qshot_test_project']
 
 has_takes = ['solan', 'solan2', 'solan3', 'knerten4', 'knerten5', 'kardemommeby',
@@ -16,8 +17,8 @@ has_takes = ['solan', 'solan2', 'solan3', 'knerten4', 'knerten5', 'kardemommeby'
              'hakkebakke_purgatory', 'solan3_purgatory']
 
 has_shotform = ['solan2', 'solan3', 'hakkebakke', 'knutsen2', 'kutoppen2',  'aukrustdoku',
-                'hakkebakke_purgatory', 'solan3_purgatory', 'reven', 'sabeltann']
-has_shotform_2020 = ('kardemommeby', 'big_buck_bunnny', 'qshot_test_project')
+                'hakkebakke_purgatory', 'solan3_purgatory', 'reven', 'sabeltann', 'momme']
+has_shotform_2020 = ('kardemommeby', 'big_buck_bunnny', 'qshot_test_project', 'momme')
 
 if _beta.PLAYLISTS:
 	has_review = ['sabeltann', 'qshot_test_project', 'big_buck_bunny', 'knerten5', 'knutsen2', 'kutoppen2', 'kardemommeby', ]

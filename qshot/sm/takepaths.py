@@ -169,7 +169,7 @@ def get_paths(projectname = '',
               use_path_cache = True,
               dont_use_db = False,
               **swallow):
-	if not swallow.pop('goob') and projectname==qshot.KARDEMOMMEBY:
+	if not swallow.pop('goob') and projectname in (qshot.KARDEMOMMEBY, 'momme'):
 		raise DeprecationWarning('Use qshot.sm.slatepaths')
 	if use_path_cache:
 		cached = _get_cached_paths(**locals())
@@ -310,7 +310,7 @@ def get_paths(projectname = '',
 	args['xml']            = args['take_dir'] + '/take.xml'
 
 	# hack haha
-	if projectname==qshot.KARDEMOMMEBY:
+	if projectname in (qshot.KARDEMOMMEBY, 'momme'):
 		get_audio = False
 	elif projectname=='hakkebakke':
 		args['nuke_denoise_template']    = "G:/hakkebakke/footage/templates/hakkebakke_denoise_template_J_OPS_v002.nk"
