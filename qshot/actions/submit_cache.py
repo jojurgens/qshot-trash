@@ -14,6 +14,8 @@ from qshot.qt import QtGui, QtCore
 import qshot.qt.qthelpers as qth
 
 
+FLAGS = ('cache', 'assetsim', 'enable_runup')
+
 class Dialog(QtGui.QDialog):
 	def __init__(self, parent, projectname, shitBalls, env):
 		super(Dialog, self).__init__(parent)
@@ -29,7 +31,7 @@ class Dialog(QtGui.QDialog):
 		self.resize(525, 280)
 		commands = self._build_command()
 
-		for k in ('cache', 'assetsim'):
+		for k in FLAGS:
 			self.ui.__dict__['submit_'+k].clicked.connect(self._build_command)
 		self._build_command()
 
@@ -44,7 +46,7 @@ class Dialog(QtGui.QDialog):
 
 	def getOptions(self):
 		result = {}
-		for k in ('cache', 'assetsim'):
+		for k in FLAGS:
 			result[k] = qth.getValue(self.ui.__dict__['submit_'+k])
 		return result
 
@@ -76,10 +78,7 @@ def submit_cache(entities, options=None, widget=None, show_dialog=True, env=None
 		env = qshot.core.support.Environment.get('maya', projectname,
 		                                         very_stupid_maya_qshot_hack=True)
 		env = os.environ.data.copy()
-		qshot.core.support.Environment.restore() # [k for k in os.environ.data if k.startswith('Q')]
-		# WHAAAAT:
-		##assert os.getenv('QSCRIPTS_PATH') is None
-		##assert env['QSCRIPTS_PATH']
+		qshot.core.support.Environment.restore()
 
 	import qshot.projectpaths as prp
 	ppaths = prp.ProjectPaths(projectname, entities[0]['seqname'])
@@ -104,10 +103,6 @@ def submit_cache(entities, options=None, widget=None, show_dialog=True, env=None
 		if dialog.exec_():
 			commands = dialog._build_command()
 			output = _do_submit(commands)
-			# Had some code here (3dc01752c07664ad04eb61e26c95b9f900f8d19a) that
-			# caused an obscure double-submit bug that was driving Kristian.k and
-			# Henrik.l crazy. Should maybe figure out what the wrongness was, but
-			# life is short
 			import qshot.qt.widgets.dialogs as dlgs
 			textDialog = dlgs.TextDialog(widget, title='Boom Schackalacka', text='\n'.join(output))
 			textDialog.resize(800, 400)
@@ -116,12 +111,12 @@ def submit_cache(entities, options=None, widget=None, show_dialog=True, env=None
 
 
 def _build_command(projectname, shitBalls, options, env):
-	flags = [x for x in ('cache', 'assetsim') if options.get(x)]
+	flags = [x for x in FLAGS if options.get(x)]
 	argstring = '-' + (' -'.join(flags)) if flags else ''
 
 	commands = []
 	for scenePath, shots in sorted(shitBalls.items()):
-		submitscript = (r'{MAIN_SCRIPTDIR}\qcache\qcache_{QCACHE_VERSION}'
+		submitscript = (r'{MAIN_SCRIPTDIR}\qcache\qcache-{QCACHE_VERSION}'
 		                r'\scripts\submit_cache.py').format(**env)
 		#submitscript = "S:\pipeline\qscripts\qcache\qcache_1.6.2\scripts\submit_cache.py"
 		if not os.path.exists(submitscript):

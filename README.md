@@ -3,6 +3,35 @@ qshot
 
 The pipeline that ate Tokyo
 
+3.0.2 
+August-November
+
+* Funky new ShotForm, used on Kardemommeby
+
+Fixes:
+* 3.0.2c - New CellValueMenu - Kardemomme time_of_day etc
+* API: Bugfix on like queries
+* Added 'enable_runup' flag to submit_cache.py (script used by Qshot to submit qcache jobs)
+* Avoid genereating thousands of EventLog entries when scanning movies
+* Bugfixes on render page/tab
+* CellValueMenu - shows menu with default values and values found for column in db
+ * Create Projet bugfixes
+* Deleted old MsProject sync system
+* Deprecated old Qube page
+* Disabled storing project cache locally
+* Don't log events for changes between None and empty string
+* Grabbing stdout caused a number of problems in Rv 7, that have never happened before.
+  Just running straight Popen instead and not worrying about the output
+* Page - Reload subtabs after reloading page; added new reload mehod; 
+  cleanup afterGridSelectionChanged(); deleted som sucky detailsTab() methods and disabled others
+* Paint focal length and moco on thumbnail
+* QGrid: Fixed setting GridLoader._currentFilters - reloading grid works as expected
+* Rv clean branch - removed silly old BETA clauses
+* Rv, Maya, Qshot version columns; tryimg to get Rv git update to work
+* Rv: Audio path/offset debug & cleaning
+* SQL: First pass at SchemkaColumnDefault, hooked up to CellValueMenu - this will need more work
+* Set runup=True as default when submitting cache
+
 55 
 June-July
 

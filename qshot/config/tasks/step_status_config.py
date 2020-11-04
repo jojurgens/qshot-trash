@@ -38,6 +38,7 @@ import projects.elias as conf_elias
 import projects.kutoppen as conf_kutoppen
 import projects.sabeltann as conf_sabeltann
 import projects.kardemommeby as conf_kardemommeby
+import projects.aukrustdoku as conf_aukrust_doku
 import projects.reven as conf_reven
 import projects.knutsen2 as conf_knutsen2
 import projects.kutoppen2 as conf_kutoppen2
@@ -54,7 +55,7 @@ STEP_STATUS_CONFIG = _(
                       'denoise', VFX,'comp','geotrack','plate','mocap',
                       'shoot', 'clean','slap', 'offline', 'color2d',
                       'water','cache_anim','assetsim', 'preview', 'previz', 'cache_previz',
-                      'clothsim', 'hairsim', 'prep', 'prodlight', 'colkey'],
+                      'clothsim', 'fursim', 'hairsim', 'prep', 'prodlight', 'colkey'],
 
     playable_steps_2 = _( # @049231
         knutsen = ('layout', 'block', 'anim', 'sim',  'render', 'comp'),
@@ -174,6 +175,7 @@ STEP_STATUS_CONFIG = _(
         kutoppen  = conf_kutoppen.PIPELINE_STEPS,
         sabeltann = conf_sabeltann.PIPELINE_STEPS,
 		kardemommeby = conf_kardemommeby.PIPELINE_STEPS,
+		aukrustdoku = conf_aukrust_doku.PIPELINE_STEPS,
         reven     = conf_reven.PIPELINE_STEPS,
         knutsen2  = conf_knutsen2.PIPELINE_STEPS,
         kutoppen2 = conf_kutoppen2.PIPELINE_STEPS,
@@ -188,9 +190,9 @@ STEP_STATUS_CONFIG.tasks.update(old_stuff.MORE_OLD_PROJECTS)
 
 NO_TASKS = ['assetlib','assetlib_demo', 'knutsen_animatic', 'mayarigs',
             'solan2_animatic2', 'solan2_animatic3', 'solan2_animatic4',
-            'qvisten_assets','qvisten_characters']
+            'qvisten_assets', 'qvisten_characters', 'momme']
 for prj in NO_TASKS:
-	STEP_STATUS_CONFIG['tasks'][prj] = {'steps': {'Asset': False, 'Shot': False}}
+	STEP_STATUS_CONFIG['tasks'][prj] = {'steps': {'Asset': False, 'Shot': False, 'Sequence': False,}}
 del(prj, _STATUS_DEFAULT)
 
 #-------------------------------------------------------------------------------
@@ -339,6 +341,7 @@ def get_step_icon(step):
 	    #'rig_custom':qicons2.qshot.rig,
 	    'skin':     qicons2.qshot.skin,
 	    'fur':      qicons2.qshot.fur,
+	    'fursim':   qicons2.qshot.fur,
 	    'groom':    qicons2.qshot.fur,
 	    'sim':      qicons2.qshot.fur,
 	    'focus':    qicons2.qshot.focus,

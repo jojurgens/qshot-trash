@@ -125,6 +125,7 @@ del(statuses)
 PIPELINE_STEPS = _(
     steps = _(Asset    = ('design',
                           'model',
+                          'scan',
                           'look',
                           'cloth',
                           'groom',
@@ -137,6 +138,7 @@ PIPELINE_STEPS = _(
                           'animatic',
                           'previz',
                           'cache_previz',
+                          'shoot',
                           'block',
                           'anim',
                           'cache_anim',
@@ -157,6 +159,7 @@ PIPELINE_STEPS = _(
                           'animatic',
                           'previz',
                           'cache_previz',
+                          'shoot',
                           'block',
                           'anim',
                           'cache_anim',
