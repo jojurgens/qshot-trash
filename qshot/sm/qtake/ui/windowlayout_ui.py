@@ -29,22 +29,28 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_4 = QtGui.QHBoxLayout()
 		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
 
-		self.label_shotname = QtGui.QLabel(self.centralwidget)
-		self.label_shotname.setMinimumSize(QtCore.QSize(168, 0))
-		self.label_shotname.setMaximumSize(QtCore.QSize(152, 16777215))
+		self.label_code = QtGui.QLabel(self.centralwidget)
+		self.label_code.setMinimumSize(QtCore.QSize(168, 0))
+		self.label_code.setMaximumSize(QtCore.QSize(152, 16777215))
 
 		font = QtGui.QFont()
 		font.setPointSize(15)
 		font.setBold(True)
 		font.setWeight(75)
-		self.label_shotname.setFont(font)
-		self.label_shotname.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.label_shotname.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft)
-		self.label_shotname.setObjectName(_fromUtf8("label_shotname"))
-		self.horizontalLayout_4.addWidget(self.label_shotname)
+		self.label_code.setFont(font)
+		self.label_code.setFocusPolicy(QtCore.Qt.NoFocus)
+		self.label_code.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft)
+		self.label_code.setObjectName(_fromUtf8("label_code"))
+		self.horizontalLayout_4.addWidget(self.label_code)
 
-		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_4.addItem(spacerItem)
+		self.label_name = EllideLabel(self.centralwidget)
+
+		font = QtGui.QFont()
+		font.setPointSize(10)
+		self.label_name.setFont(font)
+		self.label_name.setAlignment(QtCore.Qt.AlignBottom|QtCore.Qt.AlignLeading|QtCore.Qt.AlignLeft)
+		self.label_name.setObjectName(_fromUtf8("label_name"))
+		self.horizontalLayout_4.addWidget(self.label_name)
 		self.verticalLayout_5.addLayout(self.horizontalLayout_4)
 
 		self.horizontalLayout_6 = QtGui.QHBoxLayout()
@@ -144,10 +150,12 @@ class Ui_MainWindow(object):
 
 	def retranslateUi(self, MainWindow):
 		MainWindow.setWindowTitle(_translate("MainWindow", "MainWindow", None))
-		self.label_shotname.setText(_translate("MainWindow", "Slate 0001", None))
+		self.label_code.setText(_translate("MainWindow", "Slate 0001", None))
+		self.label_name.setText(_translate("MainWindow", "q666.0_s002.0 s003.0 s004.0", None))
 		self.label_local_shoot_2.setText(_translate("MainWindow", "Local Path:", None))
 		self.label_server_shoot_2.setText(_translate("MainWindow", "Server Path:", None))
 
+from qshot.qt.qtwidgets import EllideLabel
 import qshot.ui.icons.qrc
 
 if __name__ == "__main__":

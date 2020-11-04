@@ -790,8 +790,11 @@ class GridLoader(object):
 
 		# ======================================================================
 
-		if selectRows or ((grid._selected_rows or grid._selectedRowIds) and not inject):# or emit_selection_changed:
-			# Shouldnt do this here, let grid.load handle it?
+		if (selectRows 
+			or ((grid._selected_rows
+				 or getattr(grid, '_selectedRowIds', None)) 
+				and not inject)):# or emit_selection_changed:
+			# Shouldn't do this here, let grid.load handle it?
 			# Stupid unfinished refactor: We have both grid._selected_rows and grid._selectedRowIds
 			selectRows = selectRows or grid._selectedRowIds or grid._selected_rows
 

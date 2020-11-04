@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>633</width>
-    <height>610</height>
+    <height>295</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -18,7 +18,7 @@
     <item>
      <layout class="QHBoxLayout" name="horizontalLayout_4">
       <item>
-       <widget class="QLabel" name="label_shotname">
+       <widget class="QLabel" name="label_code">
         <property name="minimumSize">
          <size>
           <width>168</width>
@@ -50,17 +50,19 @@
        </widget>
       </item>
       <item>
-       <spacer name="horizontalSpacer">
-        <property name="orientation">
-         <enum>Qt::Horizontal</enum>
+       <widget class="EllideLabel" name="label_name">
+        <property name="font">
+         <font>
+          <pointsize>10</pointsize>
+         </font>
         </property>
-        <property name="sizeHint" stdset="0">
-         <size>
-          <width>40</width>
-          <height>20</height>
-         </size>
+        <property name="text">
+         <string>q666.0_s002.0 s003.0 s004.0</string>
         </property>
-       </spacer>
+        <property name="alignment">
+         <set>Qt::AlignBottom|Qt::AlignLeading|Qt::AlignLeft</set>
+        </property>
+       </widget>
       </item>
      </layout>
     </item>
@@ -212,6 +214,13 @@
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
  </widget>
+ <customwidgets>
+  <customwidget>
+   <class>EllideLabel</class>
+   <extends>QLabel</extends>
+   <header>qshot.qt.qtwidgets</header>
+  </customwidget>
+ </customwidgets>
  <resources>
   <include location="../../../ui/icons/qrc.qrc"/>
  </resources>

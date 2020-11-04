@@ -103,12 +103,13 @@ def run():
                 else:
                     message = data['action']
 
-                if data['action'] in ('CC', 'FC'):
-                    capture_complete(data)
-                else:
-                    if data['action']=='SHOOT':
-                        print
-                    print(message.format(**data))
+                if data['action']!='POSITION':                     
+                    if data['action'] in ('CC', 'FC'):
+                        capture_complete(data)
+                    else:
+                        if data['action']=='SHOOT':
+                            print
+                        print(message.format(**data))
             else:
                 break
 

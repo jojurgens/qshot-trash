@@ -1,6 +1,6 @@
 import os, time
-os.environ['QSHOT_SQLITE'] = 'True'
-os.environ['RUNNING_UNITTEST'] = 'True'
+##os.environ['QSHOT_SQLITE'] = 'True'
+##os.environ['RUNNING_UNITTEST'] = 'True'
 import unittest
 
 import qshot
@@ -12,7 +12,7 @@ import qshot.api.slate as sl
 from qshot.api import sm_setup
 
 import _setup_testdata
-_setup_testdata.create_current_user()#'qshot')
+_setup_testdata.create_current_user('qshot')
 
 
 class Test_Slate(unittest.TestCase):
@@ -236,8 +236,21 @@ if __name__=='__main__':
 
 	if os.getenv('QSHOT_SQLITE'):
 		run()
-##	else:
-##		import qshot.sql.events
-##		qshot.sql.events.NO_EVENTS2 = False
-##		_shotgroups_to_slates('kardemommeby')
-##		_shots_to_slates('kardemommeby')
+	else:
+		import qshot.sql.events
+		qshot.sql.events.NO_EVENTS2 = False
+		#_shotgroups_to_slates('kardemommeby')
+		#_shots_to_slates('kardemommeby')
+		shots = m.Shot.find(m.Shot.projectname=='kardemommeby', joinedload=['slates'])
+		count = 1
+		slates = []
+		for s in shots:
+			for slate in s.slates:
+				if slate not in slates:
+					slates.append(slate)
+				if not slate.code.startswith('xslate'):
+					slate.code = 'xslate_%04d' % count
+					count += 1
+		for slate in slates:
+			slate.code = slate.code.replace('x', '')
+		slate.commit()

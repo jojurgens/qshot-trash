@@ -129,7 +129,8 @@ class QTakeWindow(QtGui.QMainWindow):
 		self.form._setSlateFormValues(self.slate)
 		takes = self.app.fetch_takes(map_entity=False)
 		self.takeBox.setTakes(takes)
-		self.gui.label_shotname.setText(self.slate['code'])
+		self.gui.label_code.setText(self.slate['code'])
+		self.gui.label_name.setText(self.slate['name'])
 		self._setPaths()
 
 	def _setPaths(self):
@@ -383,31 +384,41 @@ if __name__=='__main__':
 	SLATE = {
 	    '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.0.1c', 'thumbnail_created_at': '2020-09-22 15:32:05.360000', 'thumbnail_sizes': '64,128,240,320,512,720', 'f-rev': '3.0.1c', 'filmstrip_path': 'S:/pipeline/qshot_storage2/thumbnails/kardemommeby/Version/172000/172162/q077.0_s000.6_filmstrip_%i.jpg', 'ext': 'png', 'filmstrip_framenums': [3001, 3003, 3005, 3007, 3009, 3011, 3013, 3015, 3017, 3019, 3021], 'source': 'N:/kardemommeby/feature/output/cache_anim/q077.0/shots/q077.0_s000.6/v001/preview/q077.0_s000.6_cache_anim_v001.%05d.png', 'source_in': 3001L, 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 3011, 'filmstrip_created_at': '2020-09-22 15:32:05.360000', 'thumbnail_path': 'S:/pipeline/qshot_storage2/thumbnails/kardemommeby/Version/172000/172162/q077.0_s000.6_thumbnail_%i.jpg', 'source_out': 3021L, 'filmstrip_frames': 11}",
 		'code': 'slate_1321',
-	    'id': 1321L,
-	    'name': 'q077.0_s000.6',
+	    'id': 1132,
+	    'name': 'q666.0_s002.0 s003.0 s004.0',
 	    'project_id': 1008L,
 	    'projectname': 'kardemommeby',
-		'status': 'wtg'
+		'status': 'wtg',
 	}
+##	SLATE.update({
+##	    'focal_length': 35.0,
+##	    'focus_dist': 123.456,
+##	    'lens': 'LENS',
+##		'smlightsetup_id': 1,
+##		'smunitsetup_id': None,
+##	    'lighting_camera': 'DOP',
+##	    'machine': 'MACHINE',
+##		'rotate': 1,
+##		'camera': 'CAM',
+##		'aperture': 'AP',
+##		'camera_assistant': 'CAMASS',
+##		'animator': 'ANIM',
+##		'unit': -1
+##	})
 	SLATE.update({
-	    'focal_length': 35.0,
-	    'focus_dist': 123.456,
-	    'lens': 'LENS',
-		'smlightsetup_id': None,
-		'smstudiosetup_id': None,
-	    'lighting_camera': 'DOP',
-	    'machine': 'MACHINE',
-		'rotate': 1,
-	})
-	SLATE.update({
-	    'focal_length': None,
-	    'focus_dist': None,
-	    'lens': '',
-		'smlightsetup_id': None,
-		'smstudiosetup_id': None,
-	    'lighting_camera': '',
-	    'machine': '',
-		'rotate': None
+##	    'focal_length': None,
+##	    'focus_dist': None,
+##	    'lens': '',
+##		'smlightsetup_id': None,
+##		'smunitsetup_id': None,
+##	    'lighting_camera': '',
+##	    'machine': '',
+##		'rotate': 0,
+##		'camera': '',
+##		'aperture': '',
+##		'camera_assistant': '',
+##		'animator': 'ANIM',
+##		'unit': -1
 	})
 	from qshot.qt.style import applyQshotStyle
 

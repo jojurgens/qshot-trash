@@ -162,7 +162,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.projectpaths = _projectpaths_from_selected(self.first['sourcedata'])
 		shotpaths = _shotpaths_from_selected(self.first['sourcedata'])
 
-		self.folderMenu = FolderMenu(self, projectpaths, shotpaths)
+		self.folderMenu = FolderMenu(self, self.projectpaths, shotpaths)
 
 		#shotOpenAction = self.folderMenu._open_shotfolder_action()
 		#self.addAction(shotOpenAction)

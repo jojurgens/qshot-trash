@@ -32,16 +32,16 @@ class Ui_Form(object):
 		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
 
 		self.lightSetupLabel = QtGui.QLabel(Form)
-		self.lightSetupLabel.setEnabled(False)
+		self.lightSetupLabel.setEnabled(True)
 		self.lightSetupLabel.setMinimumSize(QtCore.QSize(60, 0))
 		self.lightSetupLabel.setObjectName(_fromUtf8("lightSetupLabel"))
 		self.horizontalLayout_3.addWidget(self.lightSetupLabel)
 
-		self.w_smstudiosetup_id = SetupCombo(Form)
-		self.w_smstudiosetup_id.setEnabled(False)
-		self.w_smstudiosetup_id.setMinimumSize(QtCore.QSize(258, 0))
-		self.w_smstudiosetup_id.setObjectName(_fromUtf8("w_smstudiosetup_id"))
-		self.horizontalLayout_3.addWidget(self.w_smstudiosetup_id)
+		self.w_smunitsetup_id = SetupCombo(Form)
+		self.w_smunitsetup_id.setEnabled(True)
+		self.w_smunitsetup_id.setMinimumSize(QtCore.QSize(258, 0))
+		self.w_smunitsetup_id.setObjectName(_fromUtf8("w_smunitsetup_id"))
+		self.horizontalLayout_3.addWidget(self.w_smunitsetup_id)
 
 		self.createStudioSetupButton = QtGui.QPushButton(Form)
 		self.createStudioSetupButton.setEnabled(False)
@@ -54,13 +54,13 @@ class Ui_Form(object):
 		self.horizontalLayout_4.setObjectName(_fromUtf8("horizontalLayout_4"))
 
 		self.lightSetupLabel_2 = QtGui.QLabel(Form)
-		self.lightSetupLabel_2.setEnabled(False)
+		self.lightSetupLabel_2.setEnabled(True)
 		self.lightSetupLabel_2.setMinimumSize(QtCore.QSize(60, 0))
 		self.lightSetupLabel_2.setObjectName(_fromUtf8("lightSetupLabel_2"))
 		self.horizontalLayout_4.addWidget(self.lightSetupLabel_2)
 
 		self.w_smlightsetup_id = SetupCombo(Form)
-		self.w_smlightsetup_id.setEnabled(False)
+		self.w_smlightsetup_id.setEnabled(True)
 		self.w_smlightsetup_id.setMinimumSize(QtCore.QSize(258, 0))
 		self.w_smlightsetup_id.setObjectName(_fromUtf8("w_smlightsetup_id"))
 		self.horizontalLayout_4.addWidget(self.w_smlightsetup_id)

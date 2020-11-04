@@ -69,15 +69,13 @@ from qshot import odict
 from qshot.lib.qpath import Path2 as Path
 from qshot.config import drives, SYMLINK, TAKES_IN_SHOTDIR
 
-#LOCALDIR = 'C:/solan2/shooting/%s' % gethostname().lower()
-#OCALDIR = 'C:/qvisten/%s/SHOOTING'
-#LOCAL_ROOT_UNC = '\\\\%s\qvisten\%s\shooting'
-
-if qshot._LOCATION=='oslo':
-	LOCALDIR = r'N:/{project}/footage/dragonframe/qshot_tests'
+##if qshot._LOCATION=='oslo':
+##	SLATE_DIR = r'N:/kardemommeby/footage/dragonframe/qshot_tests'
+##else:
+if gethostname().lower().startswith('kr'):
+	SLATE_DIR = 'G:/My Drive/dragonframe'
 else:
-	LOCALDIR = 'G:/My Drive'
-
+	SLATE_DIR = r'N:/kardemommeby/feature/output/shoot'
 
 FULLRES_FORMAT = 'cr2' # nef, tif etc
 TAKE_PADDING = 1
@@ -189,15 +187,15 @@ def get_paths(arg = '',
 
 	# --------------------------------------------------------------------------
 	# dragon scenefolder dgn_parent
-	if local_shoot and hostname and hostname.lower() != gethostname().lower():
-		args['dgn_parent'] = LOCAL_ROOT_UNC % (hostname, projectname)
-	elif local_shoot:
-		args['dgn_parent'] = LOCALDIR.format(project=projectname)
-	elif SHOT_BASED:
-		args['dgn_parent'] = '{shot_dir}/SLATES'.format(**args)
-	else:
-		args['dgn_parent'] = '{project_root}/footage/slates/{slate_name}'.format(**args)
-
+	#if local_shoot and hostname and hostname.lower() != gethostname().lower():
+	#	args['dgn_parent'] = LOCAL_ROOT_UNC % (hostname, projectname)
+	#elif local_shoot:
+	#	args['dgn_parent'] = SLATE_DIR.format(project=projectname)
+	#elif SHOT_BASED:
+	#	args['dgn_parent'] = '{shot_dir}/SLATES'.format(**args)
+	#else:
+	#	args['dgn_parent'] = '{project_root}/footage/slates/{slate_name}'.format(**args)
+	args['dgn_parent'] = SLATE_DIR
 	# general dragon stuff
 	args['scene_dir']  = '{dgn_parent}/{scene_name}.dgn'.format(**args)
 	#args['_scene_dir'] = PathEntry('{dgn_parent}/{scene_name}.dgn', 'dragon', **args)
