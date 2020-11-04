@@ -186,9 +186,9 @@ STEP_STATUS_CONFIG.tasks.update(old_stuff.MORE_OLD_PROJECTS)
 
 NO_TASKS = ['assetlib','assetlib_demo', 'knutsen_animatic', 'mayarigs',
             'solan2_animatic2', 'solan2_animatic3', 'solan2_animatic4',
-            'qvisten_assets','qvisten_characters']
+            'qvisten_assets', 'qvisten_characters', 'momme']
 for prj in NO_TASKS:
-	STEP_STATUS_CONFIG['tasks'][prj] = {'steps': {'Asset': False, 'Shot': False}}
+	STEP_STATUS_CONFIG['tasks'][prj] = {'steps': {'Asset': False, 'Shot': False, 'Sequence': False,}}
 del(prj, _STATUS_DEFAULT)
 
 #-------------------------------------------------------------------------------

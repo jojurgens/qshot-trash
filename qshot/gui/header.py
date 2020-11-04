@@ -467,7 +467,7 @@ QMenu::indicator {
 
 	def _update_projectbutton(self, project, showCow=True):
 		LOG.nag(project['code'])
-		if project['code']=='qshot_test_project':
+		if project['code'] in ('qshot_test_project', 'momme'):
 			if not hasattr(self, 'movieLabel'):
 				self.movieLabel = QTextMovieLabel('', qshot.STORAGE + '/placeholders/jelly-cow.gif', 64, 64)
 				self.verticalLayout_4.insertWidget(0, self.movieLabel)
