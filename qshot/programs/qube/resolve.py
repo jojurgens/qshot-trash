@@ -22,7 +22,11 @@ def set_project_id():
 	count = 0
 	count += _update("UPDATE renderjob SET projectname='knutsen2'    WHERE project_id IS NULL AND name LIKE '%knutsen2%'")
 	count += _update("UPDATE renderjob SET projectname='kutoppen2'   WHERE project_id IS NULL AND name LIKE '%kutoppen2%'")
-
+	count += _update("UPDATE renderjob SET projectname='aukrustdoku'   WHERE project_id IS NULL AND name LIKE '%aukrustdoku%'")
+	count += _update("UPDATE renderjob SET projectname='kardemommeby'   WHERE project_id IS NULL AND name LIKE '%kardemommeby%'")
+	count += _update("UPDATE renderjob SET projectname='2020_for_our_air'   WHERE project_id IS NULL AND name LIKE '%2020_for_our_air%'")
+	count += _update("UPDATE renderjob SET projectname='if_perfektevalg_2019'   WHERE project_id IS NULL AND name LIKE '%if_perfektevalg_2019%'")
+	count += _update("UPDATE renderjob SET projectname='traktorbanen'   WHERE project_id IS NULL AND name LIKE '%traktorbanen%'")
 	print('Updated projectname on %i jobs' % count)
 	sys.stdout.flush()
 

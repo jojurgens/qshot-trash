@@ -1,5 +1,5 @@
 #UPDATE `renderjob` SET `chunks` = SUM(complete, waiting, fucked, running) WHERE chunks = 0;
-UPDATE `renderjob` SET `chunks` = `waiting` +`running` +`fucked` +`complete`  WHERE chunks = 0 AND id > 400000 ;
+UPDATE `renderjob` SET `chunks` = `waiting` +`running` +`fucked` +`complete`  WHERE chunks = 0 AND id > 500000 ;
 
 # eh?
 #UPDATE renderjob AS job1
@@ -17,7 +17,7 @@ UPDATE renderjob SET rendertype = '' WHERE project_done=0 AND (rendertype='0' OR
 # command
 
 UPDATE renderjob SET rendertype='command'
-WHERE id > 400000
+WHERE id > 500000
       AND project_done = 0
       AND rendertype NOT IN ('', 'qshot', 'test', 'command')
       AND (`name` LIKE '% move%'
@@ -53,7 +53,7 @@ WHERE id > 400000
 /*
 #UPDATE renderjob
 #SET    rendertype = 'render_still'
-#WHERE  id > 400000
+#WHERE  id > 500000
 #       AND project_done = 0
 #       AND project_id != 1003
 #       AND rendertype = ''
@@ -72,7 +72,7 @@ WHERE id > 400000
 # actual render layer? Better to not have so much secret stuff goig on.
 
 #select id,name,status,waiting, fucked, running,complete,chunks from renderjob
-#WHERE id > 400000
+#WHERE id > 500000
 #       AND deleted = 0
 #       AND chunks = 1
 #       AND rendertype != 'render_still'
@@ -81,7 +81,7 @@ WHERE id > 400000
 */
 UPDATE renderjob
 SET    rendertype = 'render_still'
-WHERE  id > 400000
+WHERE  id > 500000
        AND project_done = 0
        AND deleted = 0
        AND chunks = 1
@@ -94,7 +94,7 @@ WHERE  id > 400000
 # Hardly any of these on Sabel
 UPDATE renderjob
 SET    rendertype = 'render_preview'
-WHERE  id > 400000
+WHERE  id > 500000
        AND project_done = 0
        AND rendertype = ''
        AND (`name` LIKE '%preview%arnold%' OR `name` LIKE '%main%arnold%')
@@ -102,7 +102,7 @@ WHERE  id > 400000
 /*
 #UPDATE renderjob
 #SET    rendertype = 'render_main'
-#WHERE  id > 400000
+#WHERE  id > 500000
 #       AND project_id != 1003
 #       AND project_done = 0
 #       AND rendertype in  ('', 'render_preview')
@@ -115,7 +115,7 @@ WHERE  id > 400000
 /*
 #UPDATE renderjob
 #SET    rendertype = 'render_main'
-#WHERE  id > 400000
+#WHERE  id > 500000
 #       AND project_done = 0
 #       AND project_id != 1003
 #       AND rendertype = ''
@@ -129,7 +129,7 @@ WHERE  id > 400000
 # Changed on sabeltann: 'main' is preview
 UPDATE renderjob
 SET rendertype='render_preview'
-WHERE  id > 400000
+WHERE  id > 500000
         AND project_done = 0
 	AND deleted=0
 	AND chunks>1
@@ -140,7 +140,7 @@ WHERE  id > 400000
 # TEST
 UPDATE renderjob
 SET    rendertype = 'render_test'
-WHERE  id > 400000
+WHERE  id > 500000
        AND project_done = 0
        AND  rendertype = ''
        AND ( `name` LIKE '%test%'
@@ -156,7 +156,7 @@ WHERE  id > 400000
 /*
 # UPDATE renderjob
 # SET    rendertype = 'render_extra'
-# WHERE  id > 400000
+# WHERE  id > 500000
 #       AND project_done = 0
 #       AND project_id != 1003
 #       AND rendertype = ''
@@ -190,7 +190,7 @@ WHERE  id > 400000
 /*
 UPDATE renderjob
 SET    rendertype = 'render_extra'
-WHERE  id > 400000
+WHERE  id > 500000
        AND deleted = 0
        AND chunks > 1
        AND rendertype = ''
@@ -205,7 +205,7 @@ WHERE  id > 400000
 /*
 #UPDATE renderjob
 #SET    rendertype = 'render_misc'
-#WHERE  id > 400000
+#WHERE  id > 500000
 #       AND project_done = 0
 #       AND rendertype IN ('', 'render', 'render_extra')
 #       AND ( `name` LIKE '%(arnold%'
@@ -213,17 +213,17 @@ WHERE  id > 400000
 #              OR `name` LIKE '%(redshift%'
 #              OR `name` LIKE '%(mantra%' );
 */
-UPDATE renderjob SET rendertype='qshot'  WHERE project_done=0 AND id > 400000    AND rendertype!='qshot' AND `name` LIKE '%(qshot%'        ;
-UPDATE renderjob SET rendertype='ass'    WHERE project_done=0 AND id > 400000    AND rendertype!='ass'   AND `name` LIKE '%(ass%'          ;
-UPDATE renderjob SET rendertype='cache'  WHERE project_done=0 AND id > 400000    AND rendertype!='cache' AND `name` LIKE '% cache %'       ;
-UPDATE renderjob SET rendertype='sim'    WHERE project_done=0 AND id > 400000    AND rendertype!='sim'   AND `name` LIKE '%Houdini_sim%'   ;
-UPDATE renderjob SET rendertype='cloth'  WHERE project_done=0 AND id > 400000  AND rendertype!='cloth' AND `name` LIKE '%Houdini%cloth%' ;
-UPDATE renderjob SET rendertype='movie'  WHERE project_done=0 AND id > 400000    AND rendertype!='movie' AND `name` LIKE '%rvio%'          ;
+UPDATE renderjob SET rendertype='qshot'  WHERE project_done=0 AND id > 500000    AND rendertype!='qshot' AND `name` LIKE '%(qshot%'        ;
+UPDATE renderjob SET rendertype='ass'    WHERE project_done=0 AND id > 500000    AND rendertype!='ass'   AND `name` LIKE '%(ass%'          ;
+UPDATE renderjob SET rendertype='cache'  WHERE project_done=0 AND id > 500000    AND rendertype!='cache' AND `name` LIKE '% cache %'       ;
+UPDATE renderjob SET rendertype='sim'    WHERE project_done=0 AND id > 500000    AND rendertype!='sim'   AND `name` LIKE '%Houdini_sim%'   ;
+UPDATE renderjob SET rendertype='cloth'  WHERE project_done=0 AND id > 500000  AND rendertype!='cloth' AND `name` LIKE '%Houdini%cloth%' ;
+UPDATE renderjob SET rendertype='movie'  WHERE project_done=0 AND id > 500000    AND rendertype!='movie' AND `name` LIKE '%rvio%'          ;
 
 
 UPDATE renderjob
 SET    rendertype = 'comp'
-WHERE  id > 400000
+WHERE  id > 500000
        AND project_done = 0
        AND rendertype NOT IN ('comp', 'denoise')
        AND ( `name` LIKE '%_comp%'
@@ -232,21 +232,21 @@ WHERE  id > 400000
 
 UPDATE renderjob
 SET    rendertype = 'comp_slap'
-WHERE  id > 400000
+WHERE  id > 500000
        AND project_done = 0
        AND rendertype != 'comp_slap'
        AND ( `name` LIKE '%slap%' );
 
 UPDATE renderjob
 SET    rendertype = 'houdini_cloth'
-WHERE  id > 400000
+WHERE  id > 500000
        AND project_done = 0
        AND rendertype != 'houdini_cloth'
        AND `name` LIKE '%houdini%cloth%';
 
 UPDATE renderjob
 SET    rendertype = 'houdini'
-WHERE  id > 400000
+WHERE  id > 500000
        AND project_done = 0
        AND rendertype NOT IN ('houdini', 'houdini_cloth')
        AND ( `name` LIKE '%houdini%'
@@ -258,37 +258,37 @@ WHERE  id > 400000
 # Adjusting Sabel rendertypes a bit. Just running this at the end for now
 UPDATE renderjob
 SET rendertype='render_char'
-WHERE id > 400000
+WHERE id > 500000
       AND rendertype IN ('','render', 'render_main', 'render_extra')
       AND (`name` LIKE '% char %' OR `name` LIKE '% chars %' OR `name` LIKE '%_CHAR %');
 
 UPDATE renderjob
 SET rendertype='render_fg'
-WHERE id > 400000
+WHERE id > 500000
       AND rendertype IN ('','render', 'render_main', 'render_extra', 'render_misc')
       AND (`name` LIKE '% fg %' OR `name` LIKE '% fg_%');
 
 UPDATE renderjob
 SET rendertype='render_bg'
-WHERE id > 400000
+WHERE id > 500000
       AND rendertype IN ('','render', 'render_main', 'render_extra', 'render_misc')
       AND (`name` LIKE '% bg %' OR `name` LIKE '% bg_%');
 
 UPDATE renderjob
 SET rendertype='render_mg'
-WHERE id > 400000
+WHERE id > 500000
       AND rendertype IN ('','0', 'render', 'render_main', 'render_extra', 'render_misc')
       AND (`name` LIKE '% mg %' OR `name` LIKE '% mg_%');
 
 UPDATE renderjob
 SET rendertype='render_water'
-WHERE id > 400000
+WHERE id > 500000
       AND rendertype IN ('','0', 'render', 'render_main', 'render_extra', 'render_misc')
       AND `name` LIKE '%water%arnold%';
 
 UPDATE renderjob
 SET rendertype='hair_sim'
-WHERE id > 400000
+WHERE id > 500000
       #AND rendertype IN ('','render', 'render_main', 'render_extra')
       AND (`name` LIKE '%HAIR sim%');
 
@@ -298,7 +298,7 @@ WHERE id > 200000 AND (`name` LIKE '%turnaround%arnold%');
 
 UPDATE renderjob
 SET rendertype='render_misc'
-WHERE id > 400000
+WHERE id > 500000
       AND rendertype IN ('','0','render')
       AND `name` LIKE '%arnold%';
 
