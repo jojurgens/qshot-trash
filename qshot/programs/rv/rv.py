@@ -1,7 +1,7 @@
 __all__ = ['PlayList', 'Rv', 'get_playlist_from_tasks', 'kill']
 
 
-import sys, os
+import sys, os, logging
 from random import randint
 
 import qshot
@@ -15,10 +15,9 @@ from qshot.lib.dicts import sdict
 import qshot.lib.qrender_util as util
 from qshot.programs.rv import _AudioPath
 
-IN_OUT_REFACTOR = True
-if IN_OUT_REFACTOR:
-	import qshot.programs.rv.qshot_playlist as qshot_playlist
-get_playlist_from_shotlist = qshot_playlist.get_playlist_from_shotlist # backw comp
+LOG = logging.getLogger(__name__)
+
+import qshot.programs.rv.qshot_playlist as qshot_playlist
 
 # blahrggh - move to global
 RV_DEFAULTS = {
@@ -29,6 +28,7 @@ RV_DEFAULTS = {
     'codec': 'avc1'
 }
 def get_playlist_from_tasks(tasks, proxy, error_callback=None):
+	LOG('Extract playlist from %i tasks' % len(tasks))
 	# Todo: Get rid of ugly hacks with Qshot 3.5 api
 	entity_type = tasks[0]['entity_type']
 	from qshot.entities.version import version
@@ -112,8 +112,8 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 		    'hello-2sd2': '23-dmk'}
 
 		qshot_playlist._set_fps(entry, RV_DEFAULTS)
-		if v['step'] == 'shoot':
-			entry = _hq_take_hack(None, entry)
+		#if v['step'] == 'shoot':
+		#	entry = _hq_take_highquality_hack(None, entry) - PlayList._take_highquality_hack
 
 		playlist.append(entry)
 	return playlist
@@ -362,11 +362,12 @@ class PlayList(sdict):
 				continue
 			step = version.get('step')
 			if step == 'shoot':
-				# bug #89341k - Rv playback hack to work with cutPage shoot versions
 				if entry['_entity']['entity_type'] == 'Cut':
 					entry['source'] = entry['_version']['path_base']
 					entry['source____CUT_AGE_HACKSHIT'] = True
-				INPUT[i]= self._take_hack(entry)
+				if entry['_entity']['projectname'] not in (qshot.KARDEMOMMEBY, 'momme'):
+					# Play from feed folder, rather than exposure folder
+					INPUT[i]= self._take_highquality_hack(entry)
 
 		for shot in INPUT:
 			# 2015-03-16: Only pass audio as part of input
@@ -396,7 +397,7 @@ class PlayList(sdict):
 			self.__debug("get_input > '%s'" % result)
 			return result
 
-	def _take_hack(self, entry):
+	def _take_highquality_hack(self, entry):
 		# SOLAN LOCAL_SHOOTING GENIUS HACK
 		# God, Im such a genius. This was so easy it HAS to fail at some point though
 		# -- and yes, it did when playing takes directly 2014-09-22
@@ -710,7 +711,7 @@ class Rv(object):
 	             fullscreen = False,
 	             audio = -666,
 	             **kwargs):
-		self.__debug('')
+		self.__debug('Rv()')
 		if audio!=-666:
 			audio
 		self.port = port
@@ -774,6 +775,7 @@ class Rv(object):
 		import subprocess
 		# Grabbing stdout caused a number of problems in Rv 7, that have never happened before.
 		# Just running straight Popen here instead and not worrying about the output
+		LOG.info('Execute command: '+cmd)
 		process = subprocess.Popen(cmd, shell=False,
 		                           #stdout = subprocess.STDOUT,
 		                           #stderr = subprocess.STDERR,
@@ -839,29 +841,6 @@ class Rv(object):
 		##rv_options.update(kwargs)
 		return self.playlist.rvio_command(output, tempname=tempname, env_vars=env_vars,
 		                                  head=head, tail=tail, **kwargs)
-
-
-
-def _hq_take_hack(rv_options, entry):
-	import qshot.sm.takepaths as tpaths
-	takepath = entry['source']
-	if '.dgn' in takepath:
-		try:
-			takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent.parent)
-		except:
-			takedata = tpaths.resolve_takedata_from_path(Path(takepath).parent.parent) # uh
-
-		paths = tpaths.get_paths(**takedata)
-		take_version = rv_options['take_version'] if rv_options else ''
-		if take_version == '5k':
-			takepath = paths['frame'].replace('.%s', '.jpg')
-		elif take_version == 'raw':
-			takepath = paths['frame'].replace('.%s', '.cr2')
-		else:
-			takepath = paths['frame_hq'].replace('.%s', '.jpg')
-
-		entry['source'] = takepath
-	return entry
 
 
 

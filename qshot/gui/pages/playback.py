@@ -555,59 +555,65 @@ class PlaybackStepCombo(QtGui.QComboBox):
 		return str(self.currentText()).lower()
 
 
-#-------------------------------------------------------------------------------
+#------------------------------------------------------------------------------
 
 
 RV_PUSH_TAG = None
 
 def do_playlist(entity_type, entities, playback_settings, error_callback,
                 quicktime_TEMP_HACK2=False):
-	LOG.debug('Get playlist for %i %s' % (len(entities), entity_type))
+	LOG.debug('Get playlist for %i %s%s' % (len(entities), entity_type, '' if len(entities)==1 else ''))
 	import qshot.programs.rv.rv as rv
+	import qshot.programs.rv.qshot_playlist as pl
 	options, playlist = None, None
 
 	if entity_type in ('Note', 'Task'):
 		options = playback_settings.copy()
 		options.pop('playback_format', None)
 		options = dict((str(k), v) for k,v in options.items())
-
+		LOG.nag('Call get_playlist_from_tasks()')
 		playlist = rv.get_playlist_from_tasks(entities,
 	                                          options['format']=='proxy',
 		                                      error_callback=error_callback)
 	else:
-		options, playlist = rv.get_playlist_from_shotlist(None, entities,
+		LOG.nag('Call get_playlist_from_tasks()')
+		options, playlist = pl.get_playlist_from_shotlist(None, entities,
 		                                                  PAGE_TYPE=entity_type,
 		                                                  quicktime_TEMP_HACK2=quicktime_TEMP_HACK2,
 		                                                  OPTIONS=playback_settings)
 	if playlist in (None, (None,None), False, (False, False)):
+		LOG.debug('Nothing to play')
 		return False, False
 
-	if entities[0]['projectname'] not in ('solan2_animatic','solan2_animatic2'):
-		if not playlist and entity_type == 'Sequence':
-			error_callback('None of the selected sequences appear to have any shots.')
-			return options, None
+	##if entities[0]['projectname'] not in ('solan2_animatic','solan2_animatic2'):
+	if not playlist and entity_type == 'Sequence':
+		error_callback('None of the selected sequences appear to have any shots.')
+		LOG.debug('Abort playback')
+		return options, None
 
-		elif not any([e['source'] for e in playlist]):
-			if entity_type == 'Sequence':
-				message = ('None of the shots belonging to the selected sequences have\n'
-			               'associated image sequences. ')
-			elif entity_type == 'Take'\
-			     and not any([x['source']['length_real'] for x in playlist]):
-				message = ("The selected Take has no frames. If you know that it "
-				           "does, right click it and run 'Refresh Take Data', then "
-				           "reload this page and try again")
-				error_callback(message, 'No footage found')
-				return options, None
-			else:
-				message = 'None of the current shots have associated image sequences. '
-
-			message += '\nChanging to a different pipeline step may help.'
-
-			if options['format'] == 'fullres':
-				message += ('\n\nAlso, playback is set to fullres, which will not work if no \n'
-			                'dpx/exr footage exists for this shot. Try switching to Proxy.')
+	elif not any([e['source'] for e in playlist]):
+		if entity_type == 'Sequence':
+			message = ('None of the shots belonging to the selected sequences have\n'
+					   'associated image sequences. ')
+		elif entity_type == 'Take'\
+			 and not any([x['source']['length_real'] for x in playlist]):
+			message = ("The selected Take has no frames. If you know that it "
+					   "does, right click it and run 'Refresh Take Data', then "
+					   "reload this page and try again")
 			error_callback(message, 'No footage found')
+			LOG.debug('Abort playback')
 			return options, None
+		else:
+			message = 'None of the current shots have associated image sequences. '
+
+		message += '\nChanging to a different pipeline step may help.'
+
+		if options['format'] == 'fullres':
+			message += ('\n\nAlso, playback is set to fullres, which will not work if no \n'
+						'dpx/exr footage exists for this shot. Try switching to Proxy.')
+		error_callback(message, 'No footage found')
+		LOG.debug('Abort playback')
+		return options, None
 
 	return options, playlist
 
@@ -655,19 +661,11 @@ def select_rv_djv(entity_type, playlist, playback_settings):
 
 def do_rv(entity_type, entities, playback_settings, error_callback, step='',
           quicktime_TEMP_HACK2=False):
-	LOG.debug('Do Rv thing')
+	LOG.debug('Do Rv playback')
 	import qshot.programs.rv.rv as rv
 	global RV_PUSH_TAG
 	if not isinstance(entities, (list, tuple,set)):
 		entities = [entities]
-
-	if qshot.__version__.startswith('2.4') and entity_type=='Shot':
-		# We only load the most important fields for display in shot grid.
-		# Rv playback needs more, so feth all version data now
-		import qshot.reader_new as read
-		tm = time.time()
-		read.add_master_version_to_shot(entities, step, inject=True)
-		LOG.debug('RV>add_master_version_to_shot: %s sec' % round(time.time()-tm, 3))
 
 	options, playlist = do_playlist(entity_type, entities, playback_settings,
 	                                error_callback, quicktime_TEMP_HACK2=quicktime_TEMP_HACK2)
@@ -693,6 +691,7 @@ def do_rv(entity_type, entities, playback_settings, error_callback, step='',
 			subprocess.Popen(r'C:\qvisten_pipeline\programfiles\djv\bin\djv_view.exe "%s"' % imseq)
 		return
 
+	LOG.nag('playback.do_rv() - got playlist - now init rv.Rv() instance')
 	rrvv = rv.Rv(playlist,
                  rvpush = True,
                  rvpush_operation = rvpush_operation,

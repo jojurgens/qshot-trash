@@ -1,12 +1,12 @@
 from __future__ import print_function
 import qshot
-from qshot import Path, constants
+from qshot import Path, constants, loggers2
 from qshot.lib.error_reporting import report_message
 from qshot.programs.rv import _AudioPath, _AudioOffset
 
+LOG = loggers2.getLogger(__name__)
 PLAY_QUICKTIME_HACK = qshot.HOSTNAME in ('virtuell01',) # 2016-01-12 13:33:20
 DEFAULT_FPS = 24 # dbconfig
-
 
 def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
                                quicktime_TEMP_HACK=False,
@@ -34,14 +34,16 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 
 	# --------------------------------------------------------------------------
 	if entities[0]['entity_type']=='Slate':
+		LOG.debug('Slate playback: Fetch shots & versions from database')
 		from qshot import api
 		entities = api._fnd('Shot', project_id=entities[0]['project_id'],
 							code = entities[0]['shotnames'].split(','),
 							map_entity=False)
-		entities.fetch_master_versions(STEP)
+		entities.fetch_master_versions('shoot')
+		LOG.debug('Fetched %i slates with from database' % len(entities))
 
-	if any([e['entity_type']=='Take' for e in entities]):
-		print('Quick and dirty play take hack') # 2014-06-13
+	elif any([e['entity_type']=='Take' for e in entities]):
+		LOG.warn('Quick and dirty play take hack') # 2014-06-13
 		from qshot.sql.model import Take
 		takes = Take.find(Take.id.in_([e['id'] for e in entities]),
 		                  joinedload=['versions','audio_file'])
@@ -59,7 +61,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			else:
 				audio_offset_hack = _AudioOffset(0, 'take-hack2')
 
-			playback_shots.append({
+				playback_shots.append({
 			    '_entity': take,
 			    '_version':v,
 			    'code':    v['code'],
@@ -74,6 +76,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			    'hello-2sd2': '234122mk'
 			})
 			_set_fps(playback_shots[-1], OPTIONS) ## [t['fps'] for t in playback_shots]
+			playback_shots
 
 		if OPTIONS:
 			OPTIONS.pop('playback_format', None)
@@ -89,7 +92,8 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 		_entity_type = e['entity_type']
 
 		# todo: head/tail (from version)
-		if e['entity_type']=='Shot': # QVISTEN HACK 2014-03
+		if e['entity_type']=='Shot':
+			# Terrible amount of project-specific hacks coming up...
 			def ADD_SHOT(playback_shots, e):
 				# Of course having functions wrapped inside functions here is absurd,
 				# but we'll keep it like this for a while to make diffing with older
@@ -139,15 +143,9 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				# This is sometimes the case with animatics, for example
 				# Todo: dbconfig
 				if (version['step'] == 'animatic' \
-				   and ((version['projectname'] in ('elias','knerten4','kutoppen',
-				                                    'nsb_app_2017','solan')\
-				        or version['_filetypes'].lower() in ('mp4','mov','m4v','avi'))\
-				        or (version['step'] == 'shoot' \
-				            and version['projectname'] == 'dlfajkdhslfjkhasldjkhfasldjkhf'))):
-					# PROJECT OVERRIDE dbconfig
-					# perhaps this ought to be the default
+				   and ((version['projectname'] in ('elias','knerten4','kutoppen', 'nsb_app_2017','solan')\
+				        or version['_filetypes'].lower() in ('mp4','mov','m4v','avi')))):
 					no_handles = True
-					# oh lord
 					audio = _AudioPath('', 'animatic-hack')
 					audio_offset = _AudioOffset(0, 'animatic-hack')
 					cut_in = version['source_in']
@@ -169,7 +167,8 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 						cut_out = e['cut_out']
 
 				if version['step'] == 'shoot' \
-				     and version['project']['code'] not in ('knerten4', 'knerten5'):
+				     and version['project']['code'] not in ('knerten4', 'knerten5',
+															qshot.KARDEMOMMEBY, 'momme'): # dbconfig
 					# another filthy solan hack
 					import qshot.sm.takepaths as tpaths
 					takepath = Path(version['path_proxy']).parent.parent
@@ -274,6 +273,9 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 
 		else:
 			raise NotImplementedError(PAGE_TYPE)
+	for entry in playback_shots:
+		if '.dgn' in entry['source']:
+			entry['source'] = momme_takepath_hack(entry['source'])
 
 	OPTIONS.pop('playback_format', None)
 ##	OPTIONS.pop('rvpush', None) # cleanup
@@ -407,3 +409,16 @@ def _set_handles(shot, version, options,
 ##	print '      new:', cut_in, cut_out, audio_offset
 ##	print '     diff:', cut_in-orig_cut_in, cut_out-orig_cut_out, orig_audio_offset-audio_offset
 	return cut_in, cut_out, audio_offset
+
+import socket
+def momme_takepath_hack(path):
+	path = str(path).replace('\\', '/')
+	path = path.replace('G:/My Drive/slates/', '')\
+		       .replace('N:/kardemommeby/feature/output/shoot/', '')\
+		       .replace('N:/kardemommeby/feature/', '')
+	if socket.gethostname().lower().startswith('kr'):
+		path = 'G:/My Drive/dragonframe/'+path
+	else:
+		path = 'N:/kardemommeby/feature/output/shoot/'+path
+
+	return path
