@@ -24,9 +24,9 @@ class ColumnConfig(ColumnConfig):
 			('comment',         '',          'str',       True,  {'wordwrap': True}),
 
 
-			('animator',      '',            'str',       False, {'hidden': True}),
-			('lighting_camera', '',          'str',       False, {'hidden': True}),
-			('camera_assistant', '',         'str',       False, {'hidden': True}),
+			('animator',      '',            'str',       True, {'hidden': True}),
+			('lighting_camera', '',          'str',       True, {'hidden': True}),
+			('camera_assistant', '',         'str',       True, {'hidden': True}),
 
 			('assetnames',    'Sets',        'str',       False, {}),
 			('seqcount',      'SeqCount',    'int',       False, {'cellDelegateClass': slate_cell.CountDelegate}),
@@ -40,6 +40,8 @@ class ColumnConfig(ColumnConfig):
 			('unit',          '',            'int',       True,  {'hidden': True, 'columnGroup': 'Shoot'}),
 			('setup',         '',            'str',       True,  {'hidden': True, 'columnGroup': 'Shoot'}),
 			('optitrack',     '',            'bool',      True,  {'hidden': True, 'columnGroup': 'Shoot'}),
+			('setup',        'Unit Setup',   'str',      True,  {'hidden': True,'columnGroup': 'Shoot'}),
+			('hdri',         '',             'str',      True,  {'columnGroup': 'Shoot'}),
 
 			('camera',     '',               'str',      True,  {'hidden': True, 'columnGroup': 'Camera'}),
 			('lens',       '',               'str',      True,  {'columnGroup': 'Camera'}),
@@ -89,3 +91,31 @@ class ColumnConfig(ColumnConfig):
 		}
 		##self.insert_task_columns(insert_after=self._insert_tasks_after_column)
 		self.do_that_thing()
+
+
+##def addSmContextMenus(self):
+##	#return
+##	columns_by_name  = self.columns_by_name
+##	import qshot.entities.shot.form.shotform_widgets as formwidgets
+##	from qshot.gui.widgets.value_widgets import CellValueMenu
+##	contextmenus = {
+##        'animator':   CellValueMenu,
+##        'lighting_camera':     CellValueMenu,
+##        'camera_assistant':         CellValueMenu,
+##        'setup':      CellValueMenu,
+##        'hdri':      CellValueMenu,
+##        'camera':      CellValueMenu,
+##        'lens':      CellValueMenu,
+##        'aperture':      CellValueMenu,
+##        'machine':      CellValueMenu,
+##    }
+##
+##	for code, col in columns_by_name.items():
+##		if not columns_by_name[code].get('cellContextMenu')\
+##	       and contextmenus.get(code):
+##			columns_by_name[code]['cellContextMenu'] = contextmenus[code]
+##			columns_by_name[code]['showMenuOnDoubleClick'] = True
+##
+##	if self.gridConfig.get('thisIsGoddamnFormGrid'):
+##		for c in self.columns:
+##			c['hidden'] = c['code'] not in GRID_VISIBLE_COLUMNS

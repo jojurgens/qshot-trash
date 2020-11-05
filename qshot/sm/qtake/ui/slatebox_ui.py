@@ -37,11 +37,11 @@ class Ui_Form(object):
 		self.lightSetupLabel.setObjectName(_fromUtf8("lightSetupLabel"))
 		self.horizontalLayout_3.addWidget(self.lightSetupLabel)
 
-		self.w_smunitsetup_id = SetupCombo(Form)
-		self.w_smunitsetup_id.setEnabled(True)
-		self.w_smunitsetup_id.setMinimumSize(QtCore.QSize(258, 0))
-		self.w_smunitsetup_id.setObjectName(_fromUtf8("w_smunitsetup_id"))
-		self.horizontalLayout_3.addWidget(self.w_smunitsetup_id)
+		self.w_setup = SetupCombo(Form)
+		self.w_setup.setEnabled(True)
+		self.w_setup.setMinimumSize(QtCore.QSize(258, 0))
+		self.w_setup.setObjectName(_fromUtf8("w_setup"))
+		self.horizontalLayout_3.addWidget(self.w_setup)
 
 		self.createStudioSetupButton = QtGui.QPushButton(Form)
 		self.createStudioSetupButton.setEnabled(False)
@@ -59,11 +59,11 @@ class Ui_Form(object):
 		self.lightSetupLabel_2.setObjectName(_fromUtf8("lightSetupLabel_2"))
 		self.horizontalLayout_4.addWidget(self.lightSetupLabel_2)
 
-		self.w_smlightsetup_id = SetupCombo(Form)
-		self.w_smlightsetup_id.setEnabled(True)
-		self.w_smlightsetup_id.setMinimumSize(QtCore.QSize(258, 0))
-		self.w_smlightsetup_id.setObjectName(_fromUtf8("w_smlightsetup_id"))
-		self.horizontalLayout_4.addWidget(self.w_smlightsetup_id)
+		self.w_hdri = SetupCombo(Form)
+		self.w_hdri.setEnabled(True)
+		self.w_hdri.setMinimumSize(QtCore.QSize(258, 0))
+		self.w_hdri.setObjectName(_fromUtf8("w_hdri"))
+		self.horizontalLayout_4.addWidget(self.w_hdri)
 
 		self.createLightSetupButton = QtGui.QPushButton(Form)
 		self.createLightSetupButton.setEnabled(False)

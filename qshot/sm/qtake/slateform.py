@@ -42,8 +42,8 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		self.gui.w_camera.view().setMinimumHeight(330)
 		self.gui.w_camera.view().setMinimumWidth(120)
 
-		self.gui.w_smlightsetup_id._setStuff(self.DADDY.app, 'lightsetup_id')
-		self.gui.w_smunitsetup_id._setStuff(self.DADDY.app, 'studiosetup_id')
+		self.gui.w_hdri._setStuff(self.DADDY.app, 'hdri')
+		self.gui.w_setup._setStuff(self.DADDY.app, 'setup')
 
 		self._populateCombos()
 
@@ -56,8 +56,8 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 			combo.addItem('')
 			[combo.addItem(v) for v in values]
 
-		self.gui.w_smlightsetup_id.populate(self.DADDY.app, 'lightsetup_id')
-		self.gui.w_smunitsetup_id.populate(self.DADDY.app, 'studiosetup_id')
+		self.gui.w_hdri.populate(self.DADDY.app, 'hdri')
+		self.gui.w_setup.populate(self.DADDY.app, 'setup')
 
 	def _connectSlots(self):
 		from qshot.qt.delayedSignalProxy import SignalProxy
@@ -214,7 +214,7 @@ Do you still want to resume shooting?"""
 		self._log.debug('')
 		values = {}
 		for name, widget in self.gui.__dict__.items():
-			if name in ('w_smunitsetup_id', 'w_lightsetup_id'):
+			if name in ('w_setup', 'w_lightsetup_id'):
 				continue
 			if name.startswith('w_'):
 				if hasattr(widget, 'getValue'):
@@ -303,7 +303,7 @@ class SetupCombo(QtGui.QComboBox):
 	def _setStuff(self, app, column):
 		self.app = app
 		self.column = column
-		self.enttype = 'SmLightSetup' if column == 'lightsetup_id' else 'SmUnitSetup'
+		self.enttype = 'SmLightSetup' if column in ('hdri', 'lightsetup_id') else 'SmUnitSetup'
 
 	def populate(self, app, column):
 		lightSetups = qshot.api.find(self.enttype, projectname='kardemommeby', map_entity=False)
@@ -319,8 +319,14 @@ class SetupCombo(QtGui.QComboBox):
 			item.setData(setup, Qt.UserRole)
 			self.model().appendRow(item)
 
-	def setValue(self, slate):
-		pass
+	def setValue(self, value):
+		self.setCurrentIndex(0)
+		comboItems = [self.itemText(i) for i in range(self.count())]
+		for i, it in enumerate(comboItems):
+			if it.startswith(value+' (Unit'):
+				self.setCurrentIndex(i)
+				break
 
 	def getValue(self):
-		self
+		#return self.itemData(0, Qt.UserRole)
+		return self.currentText().split(' (')[0]
