@@ -30,6 +30,7 @@ import qshot.sql.model as m
 
 import qshot.programs.rv.session as rvsession
 import qshot.programs.rv.rv as rv
+
 import submit
 
 import qshot.loggers2 as loggers
@@ -372,9 +373,9 @@ def _get_rv_session(entity, output_dir,
 	if fps != qshot.constants.FPS_DEFAULT:
 		LOG.debug('Set fps to %s' % fps)
 
-	options, playlist = rv.get_playlist_from_shotlist(None, [entity],
-	                                                  PAGE_TYPE='Shot',
-	                                                  OPTIONS=playback_settings)
+	options, playlist = qshot_playlist.get_playlist_from_shotlist(None, [entity],
+	                                                              PAGE_TYPE='Shot',
+	                                                              OPTIONS=playback_settings)
 
 	LOG.nag2('    Get Rv session for %s' % entity['code'])
 	session = rv.Rv(playlist,
