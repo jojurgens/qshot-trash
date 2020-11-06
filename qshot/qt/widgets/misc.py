@@ -28,7 +28,7 @@ class RotatedLabel(QtGui.QLabel):
 		painter.end()
 
 class FlatHoverButt(QtGui.QPushButton):
-	def __init__(self, parent, text='', tip='', icon=None, width=0, objectName=''):
+	def __init__(self, parent, text='', tip='', icon=None, width=0, objectName='', parentLayout=None):
 		super(FlatHoverButt, self).__init__(parent)
 		self.setFlat(True)
 		self.setMouseTracking(True)
@@ -45,6 +45,8 @@ class FlatHoverButt(QtGui.QPushButton):
 			self.setMaximumWidth(width)
 		if objectName:
 			self.setObjectName(objectName)
+		if parentLayout is not None:
+			parentLayout.addWidget(self)
 
 	def enterEvent(self, e):
 		super(FlatHoverButt, self).enterEvent(e)

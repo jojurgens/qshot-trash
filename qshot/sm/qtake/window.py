@@ -130,7 +130,8 @@ class QTakeWindow(QtGui.QMainWindow):
 		takes = self.app.fetch_takes(map_entity=False)
 		self.takeBox.setTakes(takes)
 		self.gui.label_code.setText(self.slate['code'])
-		self.gui.label_name.setText(self.slate['name'])
+		self.gui.label_name.setText(self.slate['name'] or '')
+		self.gui.label_name.setMinimumWidth(450)
 		self._setPaths()
 
 	def _setPaths(self):
@@ -212,8 +213,9 @@ class QTakeWindow(QtGui.QMainWindow):
 				self._enableTestShoot = True
 
 		self._log.debug('')
-		layers_takenums = self.takeBox.selectedTakes()
-		if len(layers_takenums)!=1:
+		selectedTakes = self.takeBox.treeWidget.selectedData()
+		#layers_takenums = self.takeBox.selectedTakes()
+		if len(selectedTakes)!=1:
 			QtGui.QMessageBox.warning(self, 'Error', 'Select a single take')
 			return
 
@@ -221,7 +223,7 @@ class QTakeWindow(QtGui.QMainWindow):
 
 		self.form.click.play()
 		try:
-			self.app.create_mock_frame(*layers_takenums[0])
+			self.app.create_mock_frame(selectedTakes[0]['layer'], selectedTakes[0]['takenum'])
 		except qtake_app.QtakeError as err:
 			QtGui.QMessageBox.warning(self, 'Error', str(err))
 
