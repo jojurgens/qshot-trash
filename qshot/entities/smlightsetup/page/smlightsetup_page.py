@@ -24,5 +24,7 @@ class Page(entity_page.EntityPage):
 	__log = _loggers.getLogger(_LOGNAME+'.Page')
 
 
-	def set_step(self, x=''):
-		pass
+	def cmd_open_dir(self, *x):
+		from qshot import Path
+		for p in self.selectedEntities():
+			Path(p['hdri_path']).startfile()

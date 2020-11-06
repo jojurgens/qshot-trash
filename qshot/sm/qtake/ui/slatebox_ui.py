@@ -66,7 +66,7 @@ class Ui_Form(object):
 		self.horizontalLayout_4.addWidget(self.w_hdri)
 
 		self.createLightSetupButton = QtGui.QPushButton(Form)
-		self.createLightSetupButton.setEnabled(False)
+		self.createLightSetupButton.setEnabled(True)
 		self.createLightSetupButton.setMaximumSize(QtCore.QSize(25, 16777215))
 		self.createLightSetupButton.setObjectName(_fromUtf8("createLightSetupButton"))
 		self.horizontalLayout_4.addWidget(self.createLightSetupButton)
