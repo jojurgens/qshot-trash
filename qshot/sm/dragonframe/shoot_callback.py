@@ -73,6 +73,7 @@ if __name__=='__main__':
 		sys.stderr = open(STDERR, 'w')
 		sys.stdout = open(STDOUT, 'w')
 
+	print('SYS.ARGV: %s' % ' '.join(sys.argv))
 	parser = argparse.ArgumentParser()
 	parser.add_argument('-seq')
 	parser.add_argument('-shot')
@@ -81,7 +82,8 @@ if __name__=='__main__':
 	parser.add_argument('-frame')
 	parser.add_argument('-exposure')
 	parser.add_argument('-exposure_name')
-	parser.add_argument('-image_path')
+	parser.add_argument('-image_path', default='foo')
+	parser.add_argument('-remaining_text', default='bar')
 	args = parser.parse_args()
 
 	print(sys.argv)

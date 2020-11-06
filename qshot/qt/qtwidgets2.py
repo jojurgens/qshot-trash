@@ -323,7 +323,7 @@ class Combo(QtGui.QComboBox, Base):
 
 
 class PushButton(QtGui.QPushButton, Base):
-	def __init__(self, parent, text='', **kwargs):
+	def __init__(self, parent, text='', flatHover=False, **kwargs):
 		if isinstance(parent, basestring):
 			if text:
 				text2 = parent
@@ -334,6 +334,20 @@ class PushButton(QtGui.QPushButton, Base):
 				parent = None
 		QtGui.QPushButton.__init__(self, parent)
 		Base.__init__(self, text=text, **kwargs)
+		self._flatHover = flatHover
+		if flatHover:
+			self.setFlat(True)
+
+	def enterEvent(self, e):
+		super(PushButton, self).enterEvent(e)
+		if self._flatHover:
+			self.setFlat(False)
+
+	def leaveEvent(self, e):
+		super(PushButton, self).leaveEvent(e)
+		if self._flatHover:
+			self.setFlat(True)
+
 
 
 class Label(QtGui.QLabel, Base):

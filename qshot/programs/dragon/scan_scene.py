@@ -331,26 +331,14 @@ def _create_shot_thumbnail(refresh_thumbnail, project, shot, TAKE, db_versions,
 
 
 def set_take_main(take):
-	# could also do this:
-	"""
-	@sq.orm.validates('layer')
-	def _validate_layer(self, key, value):
-		# Set Take.main to True on anim1 takes automatically
-		if value=='anim1' and not self.main:
-			self.main = True
-		return value
-	"""#2017-01 Get, not set
 	if not isinstance(take, m.Take):
 		raise TypeError("'take' must be an SqlAlchemy instance")
-	if not any([t.main for t in take.shots[0].takes]):
-		# no existing take is main, so set this one to main if it's anim1 layer
-		take.main = take.layer == 'anim1'
-##	elif take.main is None:
-##		if any([t.main for t in take.shots[0].takes]):
-##			# another take is already set to main
-##			take.main = False
-##		else:
-##			take.main = take.layer == 'anim1'
+	##if not any([t.main for t in take.shots[0].takes]):
+	##	# no existing take is main, so set this one to main if it's anim1 layer
+	if take.projectname==qshot.KARDEMOMMEBY:
+		take.main = take.layer == 'beaty' and not take.status=='rej'
+	else:
+		take.main = take.layer == 'anim1' and not take.status=='rej'
 	return take.main
 
 def _resolve_things(takedata, vrb, st):
