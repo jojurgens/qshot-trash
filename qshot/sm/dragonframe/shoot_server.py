@@ -3,22 +3,47 @@ import os, sys
 import json
 import datetime as dt
 from PIL import Image
-sys.path.append(r'c:\qvisten_pipeline\qshot_deploy-dev\qshot-dev')
-from qshot import api, Path
+sys.path.append(r'C:\qvisten_pipeline\qshot\qshot-master')
+
+from qshot import api, Path, wing
+#wing()
 
 
 EXPOSURES= []
 def capture_complete(dragondata):
-    global EXPOSURES
-    dragondata.pop('take') # layer+takenum
+    dragondata['drtake'] = dragondata.pop('take') # layer+takenum
+    dragondata['frame'] = int(dragondata['frame'])
+    
+    if dragondata['action']=='FC': 
+        # "G:/My Drive/Dragonframe/slate_1129.dgn/slate_1129_Take_beauty-t1/slate_1129_beauty-t1_X1/slate_1129_beauty-t1_X1_0001.cr3"
+        #  G:/My Drive/Dragonframe/slate_1129.dgn/slate_1129_Take_beauty-t1/slate_1129_beauty-t1_X1/slate_1129_beauty-t1_X1_0026.jpg"
 
+        takedir = ('G:/My Drive/Dragonframe/'
+                   'slate_{shot}.dgn/slate_{shot}_Take_{drtake}/'
+                   'slate_{shot}_{drtake}_X{exposure}').format(**dragondata)
+        image = 'slate_{shot}_{drtake}_X{exposure}_{frame:04d}.cr3'.format(**dragondata)
+        
+        if os.path.exists(takedir):
+            print('Found takedir: %s' % takedir)
+        else:
+            print('MEGA ERROR> Cannot find %s' % takedir)
+            return
+    
     if dragondata['action']=='FC':
-        dragondata['image_path']=EXPOSURES[-1]
-    else:
-        EXPOSURES.append(dragondata['image_path'])
+        pass # BENJAMIN DOES HIS THING HERE 
 
-    takedir = os.path.dirname(os.path.dirname(dragondata['image_path']))
-    metafile = takedir + '/qshot.json'
+    # -------------------------------------------------------------------------------------------------
+    
+    if os.path.exists(takedir + '/' + image):
+        print('Found image: %s' % image)
+    else:
+        print('MEGA ERROR> Cannot find %s' % image)
+
+    dragondata['image_path'] = takedir + '/' + image
+        
+ 
+    # Do Qshot stuff
+    metafile = os.path.dirname(takedir)  + '/qshot.json'
     if not os.path.exists(metafile):
         print('ERROR: qshot.json metadata file not found (%s)' % metafile)
     else:
@@ -31,12 +56,6 @@ def capture_complete(dragondata):
             metadata[k] = {'code': 'UNKNOWN', 'id': 'UNKNOWN'}
 
     if os.path.exists(dragondata['image_path']):
-        EXPOSURES.append(dragondata['image_path'])
-        #try:
-        #    exif_date = Image.open(dragondata['image_path'])._getexif()[36867]
-        #except Exception as err:
-        #    exif_date = 'ERROR: '+repr(err)
-        #
         file_created = os.path.getctime(dragondata['image_path'])
         file_created = dt.datetime.fromtimestamp(file_created).strftime('%Y-%m-%d %H.%M.%S')
     else:
@@ -69,7 +88,32 @@ Waiting for message from Dragonframe. Do not close this window...
            **metadata)) # exif_date=exif_date,
 
 
+def handle_request(text):
+    data = json.loads(text)
+    data['shotname'] = '%s_%s' % (data['seq'].replace('-', '.'), data['shot'].replace('-', '.'))
 
+    if data['action']=='POSITION':
+        # Nothing to do here
+        return
+    elif data['action']=='SHOOT':
+        message = 'Shooting          {shotname} {take} - frame {frame}, exposure {exposure} {image_path}'
+    elif data['action']=='CC':
+        message = 'Capture Complete: {shotname} {take} - frame {frame}, exposure {exposure}\n\t{image_path}'
+    elif data['action']=='FC':
+        message = 'Frame Complete:   {shotname} {take} - frame {frame}, exposure {exposure} {image_path}'
+    elif data['action']=='SAVE':
+        message = 'Saved take {image_path}'
+    elif data['action']=='EDIT':
+        message = 'Edited take {shotname} {take} - frame {frame}, exposure {exposure} {image_path}'
+    else:
+        message = data['action']
+    
+    if data['action'] in ('CC', 'FC'):
+        capture_complete(data)
+    else:
+        if data['action']=='SHOOT':
+            print
+        print(message.format(**data))
 
 def run():
     sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
@@ -84,32 +128,10 @@ def run():
         while True:
             text = connection.recv(1024)
             if text:
-                data = json.loads(text)
-                data['shotname'] = '%s_%s' % (data['seq'].replace('-', '.'), data['shot'].replace('-', '.'))
-
-                if data['action']=='POSITION':
-                    # Nothing to do here
-                    continue
-                elif data['action']=='SHOOT':
-                    message = 'Shooting          {shotname} {take} - frame {frame}, exposure {exposure} {image_path}'
-                elif data['action']=='CC':
-                    message = 'Capture Complete: {shotname} {take} - frame {frame}, exposure {exposure}\n\t{image_path}'
-                elif data['action']=='FC':
-                    message = 'Frame Complete:   {shotname} {take} - frame {frame}, exposure {exposure} {image_path}'
-                elif data['action']=='SAVE':
-                    message = 'Saved take {image_path}'
-                elif data['action']=='EDIT':
-                    message = 'Edited take {shotname} {take} - frame {frame}, exposure {exposure} {image_path}'
-                else:
-                    message = data['action']
-
-                if data['action']!='POSITION':                     
-                    if data['action'] in ('CC', 'FC'):
-                        capture_complete(data)
-                    else:
-                        if data['action']=='SHOOT':
-                            print
-                        print(message.format(**data))
+                try:
+                    handle_request(text)
+                except Exception as err:
+                    print(repr(err))
             else:
                 break
 
