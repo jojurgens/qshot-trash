@@ -44,6 +44,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 
 		self.gui.w_hdri._setStuff(self.DADDY.app, 'hdri')
 		self.gui.w_setup._setStuff(self.DADDY.app, 'setup')
+		self.gui.createLightSetupButton.clicked.connect(self.createLightSetup)
 
 		self._populateCombos()
 
@@ -274,6 +275,16 @@ Do you still want to resume shooting?"""
 			'ip': 'In Progress',
 			'rdy': 'Ready'
 			}.get(take.status, take.status)
+
+	def createLightSetup(self):
+		def onLightSetupCreated(setup):
+			self.gui.w_hdri.populate(self.DADDY.app, 'hdri')
+			self.gui.w_hdri.setValue(setup['code'])
+
+		import qshot.entities.smlightsetup.page.smlightsetup_actions as ac
+		dlg = ac.CreateLightSetupDialog(self)
+		dlg.setupCreated.connect(onLightSetupCreated)
+		dlg.exec_()
 
 
 

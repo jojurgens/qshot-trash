@@ -60,6 +60,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig3):
 		self.project = project
 		SM = project['technique'] =='Stop Motion'
 		K5 = project['code']=='knerten5'
+		MOMME = project['code']==qshot.KARDEMOMMEBY
 		NOT_SM = not SM
 
 		shot_tip = ('This columns shows read-only data from the shot that each '
@@ -113,28 +114,28 @@ class ColumnConfig(qgrid_columns.ColumnConfig3):
 		    ('exposures',               '',                 'int',      False,  NOT_SM, {'private': NOT_SM}),
 		    ('length_xsheet',           colName['length'],  'int',      EDIT,   SHOW,   {'columnGroup': 'Editorial'}),
 		    ('length_real',             'Files on Disk',    'int',      EDIT,   SHOW,   {'columnGroup': 'Editorial', 'private': NOT_SM}),
-		    ('Shot>cut_duration',       'Shot Length',      'int',      False,  NOT_SM, {'columnGroup': 'Editorial'}),
-		    ('cut_in',                  colName['cut_in'], 'int',       EDIT,   SHOW,   {'columnGroup': 'Editorial'}),
-		    ('cut_out',                 colName['cut_out'],'int',       EDIT,   SM,     {'columnGroup': 'Editorial'}),
+		    ('Shot>cut_duration',       'Shot Length',      'int',      False,  NOT_SM, {'columnGroup': 'Editorial', 'private': MOMME}),
+		    ('cut_in',                  colName['cut_in'], 'int',       EDIT,   SHOW,   {'columnGroup': 'Editorial', 'private': MOMME}),
+		    ('cut_out',                 colName['cut_out'],'int',       EDIT,   SM,     {'columnGroup': 'Editorial', 'private': MOMME}),
 ##		    ('cut_in_tc',               'TC In',            'str',      False,  SM,     {'columnGroup': 'Editorial', 'private': SM}),
 ##		    ('cut_out_tc',              'TC Out',           'str',      False,  SM,     {'columnGroup': 'Editorial', 'private': SM}),
-		    editorial_columns.TimeCodeColumn('cut_in_tc',  name='Source In TC',  editable=EDIT, hidden=SM, columnGroup='Editorial'),
-		    editorial_columns.TimeCodeColumn('cut_out_tc', name='Source Out TC', editable=EDIT, hidden=SM, columnGroup='Editorial'),
+		    editorial_columns.TimeCodeColumn('cut_in_tc',  name='Source In TC',  editable=EDIT, hidden=SM, columnGroup='Editorial', private=MOMME),
+		    editorial_columns.TimeCodeColumn('cut_out_tc', name='Source Out TC', editable=EDIT, hidden=SM, columnGroup='Editorial', private=MOMME),
 		    #('audio',                  '',                 'str',      True,   HIDE,  {'columnGroup': 'Editorial'}),
 		    #('audio_offset',           '',                 'float',    True,   HIDE,  {'columnGroup': 'Editorial'}),
-		    ('animator',                'Animator',         'str',      True,   NOT_SM, {'private': NOT_SM}),
+		    ('animator',                'Animator',         'str',      True,   NOT_SM, {'private': NOT_SM or MOMME}),
 		    ('lighting_camera',         'DOP',              'str',      True,   NOT_SM, {'private': NOT_SM}),
 		    ('camera_assistant',        'Cam Asst',         'str',      True,   NOT_SM, {'private': NOT_SM}),
 		    ('camera',                  '',                 'str',      True,   NOT_SM, {'columnGroup': 'Camera'}),
 		    ('lens',                    '',                 'str',      True,   SHOW,   {'columnGroup': 'Camera', 'align':'right'}),
 		    ('aperture',                '',                 'str',      True,   SHOW,   {'columnGroup': 'Camera', 'align':'right'}),
-		    ('shutter',                 '',                 'str',      True,   HIDE,   {'columnGroup': 'Camera', 'align':'right', 'private': NOT_SM}),
+		    #('shutter',                 '',                 'str',      True,   HIDE,   {'columnGroup': 'Camera', 'align':'right', 'private': NOT_SM}),
 		    ('rotate',                  '',                 'int',      True,   NOT_SM, {'columnGroup': 'Camera', 'align':'right', 'private': NOT_SM}),
 
-			('local_shoot',            '',                 'bool',     True,   HIDE,  {'private': NOT_SM, 'columnGroup': 'Files'}),
-		    ('moved',                  '',                 'bool',     True,   SHOW,  {'private': NOT_SM, 'columnGroup': 'Files'}),
-		    ('machine',                '',                 'str',      True,   SHOW,  {'private': NOT_SM, 'columnGroup': 'Files'}),
-		    ('local_purged',           '',                 'bool',     True,   HIDE,  {'private': NOT_SM, 'columnGroup': 'Files'}),
+			('local_shoot',            '',                 'bool',     True,   HIDE,  {'private': NOT_SM or MOMME, 'columnGroup': 'Files'}),
+		    ('moved',                  '',                 'bool',     True,   SHOW,  {'private': NOT_SM or MOMME, 'columnGroup': 'Files'}),
+		    ('machine',                '',                 'str',      True,   SHOW,  {'private': NOT_SM,          'columnGroup': 'Files'}),
+			('local_purged',           '',                 'bool',     True,   HIDE,  {'private': NOT_SM or MOMME, 'columnGroup': 'Files'}),
 		    ('started',                 colName['started'], 'datetime', EDIT,   SHOW),
 		    ##('oldest_frame',          'Oldest Frame',     'datetime', EDIT,   HIDE,  {'private': NOT_SM}),
 		    ('description',             colName['descr'],  'str',      True,    HIDE,  {'private': NOT_SM,
