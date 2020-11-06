@@ -944,13 +944,17 @@ class SmUnitSetup(_b.EntityBase, DeclarativeBase,
 				 _b.ProjectLink_mixin,
 				 _b.Thumbnail_mixin):
 	__tablename__ = 'SmUnitSetup'
-	unit = sq.Column(sq.Integer)
-	version = sq.Column(sq.Integer)
-	comments = sq.Column(sq.Text)
-	#assetnames = sq.Column(sq.String(1024), default='')
+	status     = sq.Column(sq.String(16), default='')
+	location   = sq.Column(sq.String(128), default='')
+	unit       = sq.Column(sq.Integer)
+	version    = sq.Column(sq.Integer)
+	comments   = sq.Column(sq.Text)
 	seqnames   = sq.Column(sq.String(1024), default='')
-	#shotnames  = sq.Column(sq.String(1024), default='')
 	slatenames = sq.Column(sq.String(1024), default='')
+	seqnames   = sq.Column(sq.String(256), default='')
+	slatenames = sq.Column(sq.String(1024), default='')
+	slate_count= sq.Column(sq.Integer)
+	path       = sq.Column(sq.String(256), default='')
 
 class SmLightSetup(_b.EntityBase, DeclarativeBase,
 				   _b.ProjectLink_mixin,
