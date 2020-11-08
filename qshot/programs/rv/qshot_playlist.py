@@ -8,6 +8,120 @@ LOG = loggers2.getLogger(__name__)
 PLAY_QUICKTIME_HACK = qshot.HOSTNAME in ('virtuell01',) # 2016-01-12 13:33:20
 DEFAULT_FPS = 24 # dbconfig
 
+def get_playlist_from_tasks(tasks, proxy, error_callback=None):
+	from qshot.programs.rv.rv import RV_DEFAULTS
+	LOG.debug('Extract playlist from %i tasks' % len(tasks))
+	# Todo: Get rid of ugly hacks with Qshot 3.5 api
+	entity_type = tasks[0]['entity_type']
+	from qshot.entities.version import version
+	if entity_type=='Note':
+		# just query notes here to get to shot. Horrible crap hack
+		import qshot.sql.model as m
+		shots = m.Note.find_one(m.Note.id==tasks[0]['id'],
+		                        joinedload=['shots'])
+		shot = shots.shots[0]
+		shot.tasks
+		shot.versions
+		shot = shot.extract()
+	else:
+		map_entity = qshot._QGRID_ENTITY
+		qshot._QGRID_ENTITY = True
+		shot_ids = [t['shot_id'] for t in tasks if t['shot_id']]
+		shots = qshot.api.find('Shot', id=shot_ids)
+		shots.fetch_tasks()
+		shots.fetch_versions()
+		qshot._QGRID_ENTITY = map_entity
+##		shots = qshot.api.find_by_id('Shot',
+##		                             shot_ids, ['versions','tasks'], True)
+		shots = dict((s.id, s) for s in shots)
+
+	versions = []
+	step = None
+	for t in tasks:
+		if t.get('link_type', t.get('linked_entity_type'))=='Asset':
+			continue
+		if entity_type=='Task':
+			shot = shots[t['shot_id']]
+
+		#versions_w_matching_step = [v for v in shot['versions'] if v['step']==step]
+		step = t['step'] # 2.3
+		if not step:
+			if error_callback:
+				error_callback('Step not set on selected %s' % entity_type)
+			return False
+
+		if step=='light':
+			step= 'render'
+		all_versions = shot[qshot.RELX+'versions']._raw
+		latest_version = version.get_latest_version(step, all_versions, master_only=True)
+
+		if latest_version:
+			latest_version.set_relationship_attr('shot', shot)
+			latest_version['TASK'] = t # todo: link versions and tasks?
+			versions.append(latest_version)
+		else:
+			try:
+				print('No matching version found for task ' + t['code'])
+			except UnicodeDecodeError:
+				print('No matching version found for task %i' % t['id'])
+	if not versions:
+		if error_callback:
+			error_callback('Could not find any versions for pipeline step %s' % (str(step).capitalize()))
+		return False
+
+	playlist = []
+	for v in versions:
+		if v['audio']:
+			audio = _AudioPath(v['audio'], 'aud-v')
+			audio_offset = v['audio_offset']
+		elif v.get('shot'):
+			audio = _AudioPath(v['shot']['audio'], 'aud-s')
+			audio_offset = v['shot']['audio_offset'] or 0
+			audio_offset = audio_offset - (v['shot']['cut_in']-v['source_in'])
+		else:
+			audio, audio_offset = _AudioPath('', 'gegege'), None
+
+		entry = {
+		    '_entity': v['shot'],
+		    '_version': v,
+		    'code': v['shot']['code'],
+		    'cut_in': v['source_in'],
+		    'cut_out': v['source_out'],
+		    'source': v['path_proxy'],
+		    'audio': audio,
+		    'rotate': v['rotate'],
+		    'audio_offset_frames': audio_offset,
+		    'hello-2sd2': '23-dmk'}
+
+		_set_fps(entry, RV_DEFAULTS)
+		#if v['step'] == 'shoot':
+		#	entry = _hq_take_highquality_hack(None, entry) - PlayList._take_highquality_hack
+
+		playlist.append(entry)
+	return playlist
+
+### used by task playback - BROKEN
+##def _task_get_version(e, proxy=True):
+##	if e['audio']:
+##		audio = e['audio']
+##		audio_offset = e['audio_offset']
+##	elif e.get('shot'):
+##		audio = e['shot']['audio']
+##		audio_offset = e['shot']['audio_offset'] or 0
+##		audio_offset = audio_offset - (e['shot']['cut_in']-e['source_in'])
+##	else:
+##		audio, audio_offset = None,None
+##	return {
+##	    'code': e['shot']['code'],
+##	    'cut_in': e['source_in'],
+##	    'cut_out': e['source_out'],
+##	    'source': e['path_proxy'],
+##	    'audio': audio,
+##	    'audio_offset_frames': audio_offset,
+##	    'hello-2sd2': '23-dmk'
+##	}
+
+
 def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
                                quicktime_TEMP_HACK=False,
                                quicktime_TEMP_HACK2=False,

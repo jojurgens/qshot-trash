@@ -408,7 +408,7 @@ def is_versionname(name, steps=None):
 ##assert is_versionname('q002.0_s001.0_render_v001')
 
 def get_latest_version(step, versions, master_only=False):
-	# Only used by rv.get_playlist_from_tasks, maintenance.shot_set_thumbnail_from_version
+	# Only used by get_playlist_from_tasks, maintenance.shot_set_thumbnail_from_version
 	versions_all = versions[:]# debug
 	if not versions:
 		return None

@@ -564,7 +564,6 @@ RV_PUSH_TAG = None
 def do_playlist(entity_type, entities, playback_settings, error_callback,
                 quicktime_TEMP_HACK2=False):
 	LOG.debug('Get playlist for %i %s%s' % (len(entities), entity_type, '' if len(entities)==1 else ''))
-	import qshot.programs.rv.rv as rv
 	import qshot.programs.rv.qshot_playlist as pl
 	options, playlist = None, None
 
@@ -573,7 +572,7 @@ def do_playlist(entity_type, entities, playback_settings, error_callback,
 		options.pop('playback_format', None)
 		options = dict((str(k), v) for k,v in options.items())
 		LOG.nag('Call get_playlist_from_tasks()')
-		playlist = rv.get_playlist_from_tasks(entities,
+		playlist = pl.get_playlist_from_tasks(entities,
 	                                          options['format']=='proxy',
 		                                      error_callback=error_callback)
 	else:
