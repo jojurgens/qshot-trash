@@ -45,6 +45,12 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		self.gui.w_hdri._setStuff(self.DADDY.app, 'hdri')
 		self.gui.w_setup._setStuff(self.DADDY.app, 'setup')
 		self.gui.createLightSetupButton.clicked.connect(self.createLightSetup)
+		self.gui.createUnitSetupButton.clicked.connect(self.createUnitSetup)
+		self.gui.openUnitSetupFolderButton.clicked.connect(lambda *x: self.openSetupdir('unit'))
+		self.gui.openLightSetupFolderButton.clicked.connect(lambda *x: self.openSetupdir('light'))
+		self.gui.warningLabel.hide()
+		self.gui.openUnitSetupFolderButton.setIcon(qicons.actions.nounproject_folder_open.QIcon)
+		self.gui.openLightSetupFolderButton.setIcon(qicons.actions.nounproject_folder_open.QIcon)
 
 		self._populateCombos()
 
@@ -92,11 +98,6 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		self.gui.status2.clicked.connect(lambda x: self._setSlateStatusButtons(2))
 		self.gui.status3.clicked.connect(lambda x: self._setSlateStatusButtons(3))
 
-		#self.gui.w_lightsetup_id.currentIndexChanged.connect(
-		#	lambda x: self._emitValuesChanged('lightsetup_id', None))
-		#self.gui.w_studiosetup_id.currentIndexChanged.connect(
-		#	lambda x: self._emitValuesChanged('studiosetup_id', None))
-
 
 	def widgets(self):
 		widgets = dict((name[2:], widget) \
@@ -130,16 +131,6 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 
 		self._setting_initial_values = False
 		self._setSlateStatusButtons(None)
-
-##		for column, combo in [('smlightsetup', self.gui.lightSetupComboBox),
-##							  ('smunitsetup', self.gui.studioSetupComboBox)]:
-##			if slate[column]:
-##
-##			index = combo.currentIndex()
-##			data = combo.itemData(index)
-##			if data:
-##				values[column+'_id'] = data['id']
-
 
 	_setSlateFormValues = setValues
 
@@ -214,9 +205,8 @@ Do you still want to resume shooting?"""
 	def values(self, changedOnly=False):
 		self._log.debug('')
 		values = {}
+		warn = False
 		for name, widget in self.gui.__dict__.items():
-			if name in ('w_setup', 'w_lightsetup_id'):
-				continue
 			if name.startswith('w_'):
 				if hasattr(widget, 'getValue'):
 					values[name[2:]] = widget.getValue()
@@ -228,13 +218,6 @@ Do you still want to resume shooting?"""
 			else:
 				values[k] = 0
 		values['rotate'] = 180 if values['rotate'] else 0
-
-##		for column, combo in [('smlightsetup', self.gui.lightSetupComboBox),
-##							  ('smunitsetup', self.gui.studioSetupComboBox)]:
-##			index = combo.currentIndex()
-##			data = combo.itemData(index)
-##			if data:
-##				values[column+'_id'] = data['id']
 
 		if changedOnly:
 			for k, v in values.items():
@@ -285,6 +268,19 @@ Do you still want to resume shooting?"""
 		dlg = ac.CreateLightSetupDialog(self)
 		dlg.setupCreated.connect(onLightSetupCreated)
 		dlg.exec_()
+
+	def createUnitSetup(self):
+		def onUnitSetupCreated(setup):
+			self.gui.w_setup.populate(self.DADDY.app, 'setup')
+			self.gui.w_setup.setValue(setup['code'])
+
+		import qshot.entities.smunitsetup.page.smunitsetup_actions as ac
+		dlg = ac.CreateUnitSetupDialog(self)
+		dlg.setupCreated.connect(onUnitSetupCreated)
+		dlg.exec_()
+
+	def openSetupdir(self, what):
+		self.DADDY.app.open_setupdir(what)
 
 
 

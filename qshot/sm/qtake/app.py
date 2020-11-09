@@ -143,6 +143,18 @@ class Qtake(object):
 		paths = self.paths_local(take['layer'], take['takenum'])
 		paths['take_dir'].startfile()
 
+	def open_setupdir(self, what):
+		setupdir = r'N:/kardemommeby/feature/element'
+		if what=='light':
+			setupdir += r'/hdri/%s' % self.slate['hdri']
+		else:
+			setupdir += r'/unit_setups/%s' % self.slate['setup']
+		if Path(setupdir).exists():
+			Path(setupdir).startfile()
+		else:
+			raise OSError('Could not find %s' % setupdir)
+
+
 	def create_mock_frame(self, layer, takenum):
 		paths = self.paths_local(layer, takenum)
 

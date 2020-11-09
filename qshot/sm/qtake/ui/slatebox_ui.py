@@ -19,7 +19,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(406, 413)
+		Form.resize(411, 432)
 
 		self.verticalLayout_4 = QtGui.QVBoxLayout(Form)
 		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
@@ -43,11 +43,22 @@ class Ui_Form(object):
 		self.w_setup.setObjectName(_fromUtf8("w_setup"))
 		self.horizontalLayout_3.addWidget(self.w_setup)
 
-		self.createStudioSetupButton = QtGui.QPushButton(Form)
-		self.createStudioSetupButton.setEnabled(False)
-		self.createStudioSetupButton.setMaximumSize(QtCore.QSize(25, 16777215))
-		self.createStudioSetupButton.setObjectName(_fromUtf8("createStudioSetupButton"))
-		self.horizontalLayout_3.addWidget(self.createStudioSetupButton)
+		self.createUnitSetupButton = QtGui.QPushButton(Form)
+		self.createUnitSetupButton.setEnabled(True)
+		self.createUnitSetupButton.setMaximumSize(QtCore.QSize(25, 16777215))
+		self.createUnitSetupButton.setObjectName(_fromUtf8("createUnitSetupButton"))
+		self.horizontalLayout_3.addWidget(self.createUnitSetupButton)
+
+		self.openUnitSetupFolderButton = QtGui.QPushButton(Form)
+		self.openUnitSetupFolderButton.setEnabled(True)
+		self.openUnitSetupFolderButton.setMaximumSize(QtCore.QSize(20, 20))
+		self.openUnitSetupFolderButton.setText(_fromUtf8(""))
+
+		icon = QtGui.QIcon()
+		icon.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.openUnitSetupFolderButton.setIcon(icon)
+		self.openUnitSetupFolderButton.setObjectName(_fromUtf8("openUnitSetupFolderButton"))
+		self.horizontalLayout_3.addWidget(self.openUnitSetupFolderButton)
 		self.verticalLayout_5.addLayout(self.horizontalLayout_3)
 
 		self.horizontalLayout_4 = QtGui.QHBoxLayout()
@@ -70,6 +81,14 @@ class Ui_Form(object):
 		self.createLightSetupButton.setMaximumSize(QtCore.QSize(25, 16777215))
 		self.createLightSetupButton.setObjectName(_fromUtf8("createLightSetupButton"))
 		self.horizontalLayout_4.addWidget(self.createLightSetupButton)
+
+		self.openLightSetupFolderButton = QtGui.QPushButton(Form)
+		self.openLightSetupFolderButton.setEnabled(True)
+		self.openLightSetupFolderButton.setMaximumSize(QtCore.QSize(20, 20))
+		self.openLightSetupFolderButton.setText(_fromUtf8(""))
+		self.openLightSetupFolderButton.setIcon(icon)
+		self.openLightSetupFolderButton.setObjectName(_fromUtf8("openLightSetupFolderButton"))
+		self.horizontalLayout_4.addWidget(self.openLightSetupFolderButton)
 		self.verticalLayout_5.addLayout(self.horizontalLayout_4)
 		self.verticalLayout_4.addLayout(self.verticalLayout_5)
 
@@ -85,9 +104,9 @@ class Ui_Form(object):
 		self.button_shoot.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.button_shoot.setText(_fromUtf8(""))
 
-		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(_fromUtf8("S:/pipeline/qshot_storage2/thumbnails/kardemommeby/Version/170000/170471/q007.7_s002.0_thumbnail_512.bmp")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.button_shoot.setIcon(icon)
+		icon1 = QtGui.QIcon()
+		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("S:/pipeline/qshot_storage2/thumbnails/kardemommeby/Version/170000/170471/q007.7_s002.0_thumbnail_512.bmp")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.button_shoot.setIcon(icon1)
 		self.button_shoot.setIconSize(QtCore.QSize(250, 264))
 		self.button_shoot.setFlat(True)
 		self.button_shoot.setObjectName(_fromUtf8("button_shoot"))
@@ -132,9 +151,9 @@ class Ui_Form(object):
 "	color:  rgb(125,125,125);\n"
 " }"))
 
-		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(_fromUtf8(":/status_shotgun/ip")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.status1.setIcon(icon1)
+		icon2 = QtGui.QIcon()
+		icon2.addPixmap(QtGui.QPixmap(_fromUtf8(":/status_shotgun/ip")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.status1.setIcon(icon2)
 		self.status1.setCheckable(True)
 		self.status1.setChecked(False)
 		self.status1.setObjectName(_fromUtf8("status1"))
@@ -167,9 +186,9 @@ class Ui_Form(object):
 "	color:  rgb(125,125,125);\n"
 " }"))
 
-		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(_fromUtf8(":/status_qshot/paused")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.status2.setIcon(icon2)
+		icon3 = QtGui.QIcon()
+		icon3.addPixmap(QtGui.QPixmap(_fromUtf8(":/status_qshot/paused")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.status2.setIcon(icon3)
 		self.status2.setCheckable(True)
 		self.status2.setObjectName(_fromUtf8("status2"))
 		self.verticalLayout_3.addWidget(self.status2)
@@ -201,9 +220,9 @@ class Ui_Form(object):
 "	color:  rgb(125,125,125);\n"
 " }"))
 
-		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(_fromUtf8(":/status_shotgun/apr")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.status3.setIcon(icon3)
+		icon4 = QtGui.QIcon()
+		icon4.addPixmap(QtGui.QPixmap(_fromUtf8(":/status_shotgun/apr")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.status3.setIcon(icon4)
 		self.status3.setCheckable(True)
 		self.status3.setObjectName(_fromUtf8("status3"))
 		self.verticalLayout_3.addWidget(self.status3)
@@ -212,6 +231,11 @@ class Ui_Form(object):
 		self.verticalLayout_3.addItem(spacerItem2)
 		self.horizontalLayout.addLayout(self.verticalLayout_3)
 		self.verticalLayout_4.addLayout(self.horizontalLayout)
+
+		self.warningLabel = QtGui.QLabel(Form)
+		self.warningLabel.setStyleSheet(_fromUtf8("color:yellow"))
+		self.warningLabel.setObjectName(_fromUtf8("warningLabel"))
+		self.verticalLayout_4.addWidget(self.warningLabel)
 
 		self.horizontalLayout_2 = QtGui.QHBoxLayout()
 		self.horizontalLayout_2.setObjectName(_fromUtf8("horizontalLayout_2"))
@@ -421,8 +445,8 @@ class Ui_Form(object):
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
-		self.lightSetupLabel.setText(_translate("Form", "Studio Setup", None))
-		self.createStudioSetupButton.setText(_translate("Form", "+", None))
+		self.lightSetupLabel.setText(_translate("Form", "Unit Setup", None))
+		self.createUnitSetupButton.setText(_translate("Form", "+", None))
 		self.lightSetupLabel_2.setText(_translate("Form", "Light Setup", None))
 		self.createLightSetupButton.setText(_translate("Form", "+", None))
 		self.status1.setText(_translate("Form", "Start Slate", None))
@@ -432,6 +456,7 @@ class Ui_Form(object):
 		self.status3.setToolTip(_translate("Form", "Set the shoot task to Final, and all takes to Shoot Done", None))
 		self.status3.setStatusTip(_translate("Form", "Set the shoot task to Final, and all takes to Shoot Done", None))
 		self.status3.setText(_translate("Form", "Finish Slate", None))
+		self.warningLabel.setText(_translate("Form", "Only use numbers in Aperture and Focus Dist fields", None))
 		self.groupBox_4.setTitle(_translate("Form", "Shoot", None))
 		self.l_animator.setText(_translate("Form", "Animator", None))
 		self.l_lighting_camera.setText(_translate("Form", "D.o.P", None))
