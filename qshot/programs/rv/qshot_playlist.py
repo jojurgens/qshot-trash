@@ -1,6 +1,6 @@
 from __future__ import print_function
 import qshot
-from qshot import Path, constants, loggers2
+from qshot import api, Path, constants, loggers2
 from qshot.lib.error_reporting import report_message
 from qshot.programs.rv import _AudioPath, _AudioOffset
 
@@ -14,26 +14,50 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 	# Todo: Get rid of ugly hacks with Qshot 3.5 api
 	entity_type = tasks[0]['entity_type']
 	from qshot.entities.version import version
+
+	map_entity = qshot._QGRID_ENTITY
 	if entity_type=='Note':
-		# just query notes here to get to shot. Horrible crap hack
+		"""
+		SELECT Shot.id
+		FROM Note
+			INNER JOIN x_Note_Shot AS x_Note_Shot_1 ON Note.id = x_Note_Shot_1.Note_id
+			INNER JOIN Shot ON Shot.id = x_Note_Shot_1.Shot_id
+		WHERE Note.retired = false
+			AND Note.id = 40724
+		"""
 		import qshot.sql.model as m
-		shots = m.Note.find_one(m.Note.id==tasks[0]['id'],
-		                        joinedload=['shots'])
-		shot = shots.shots[0]
-		shot.tasks
-		shot.versions
-		shot = shot.extract()
+		shotquery = m.Note.query(m.Shot.id).join(m.Shot, m.Note.shots)\
+		                               .filter(m.Note.id==tasks[0]['id'])
+		shot_ids = [t[0] for t in shotquery.all()]
 	else:
-		map_entity = qshot._QGRID_ENTITY
-		qshot._QGRID_ENTITY = True
 		shot_ids = [t['shot_id'] for t in tasks if t['shot_id']]
-		shots = qshot.api.find('Shot', id=shot_ids)
-		shots.fetch_tasks()
-		shots.fetch_versions()
-		qshot._QGRID_ENTITY = map_entity
+##		shots =
+##		notequery = m.Note.query( joinedload=['tasks']).filter(m.Note.id==tasks[0]['id'])
+##		notequery = m.Note.query( joinedload=['shots']).filter(m.Note.id==tasks[0]['id'])
+##		querystr = ('SELECT Task_1.id FROM Note'
+##					' LEFT OUTER JOIN (x_Note_Task AS x_Note_Task_1'
+##					' INNER JOIN Task AS Task_1 ON Task_1.id = x_Note_Task_1.Task_id) ON Note.id = x_Note_Task_1.Note_id'
+##					' WHERE  Note.id = %i') % tasks[0]['id']
+##		task_ids = api.execute_query(querystr)
+##		tasks = api.find('Task', id=task_ids[0]['id'])
+##		#import qshot.sql.model as m
+##		#note = m.Note.query( joinedload=['tasks']).filter(m.Note.id==tasks[0]['id'])
+##		#						  )
+##		##shot = shots.shots[0]
+##		#tasks = note.tasks
+##		#shot.versions
+##		#shot = shot.extract()
+##	else:
+	map_entity = qshot._QGRID_ENTITY
+	qshot._QGRID_ENTITY = True
+	#shot_ids = [t['shot_id'] for t in tasks if t['shot_id']]
+	shots = qshot.api.find('Shot', id=shot_ids)
+	shots.fetch_tasks()
+	shots.fetch_versions()
 ##		shots = qshot.api.find_by_id('Shot',
 ##		                             shot_ids, ['versions','tasks'], True)
-		shots = dict((s.id, s) for s in shots)
+	shots = dict((s.id, s) for s in shots)
+	qshot._QGRID_ENTITY = map_entity
 
 	versions = []
 	step = None
@@ -42,9 +66,11 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 			continue
 		if entity_type=='Task':
 			shot = shots[t['shot_id']]
+		else:
+			shot = shots.values()[0] # only supporting first selected note for now
 
 		#versions_w_matching_step = [v for v in shot['versions'] if v['step']==step]
-		step = t['step'] # 2.3
+		step = t['step'].lower()
 		if not step:
 			if error_callback:
 				error_callback('Step not set on selected %s' % entity_type)
@@ -52,8 +78,16 @@ def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 
 		if step=='light':
 			step= 'render'
+		if step=='cache_previz':
+			qshot.KARDEMOMMEBY + ' hack'
+			step= 'previz'
 		all_versions = shot[qshot.RELX+'versions']._raw
-		latest_version = version.get_latest_version(step, all_versions, master_only=True)
+		latest_version = version.get_latest_version(step, all_versions,
+													master_only=True)
+		if not latest_version and step=='render':
+			# Master not being set on renders
+			latest_version = version.get_latest_version(step, all_versions,
+														master_only=False)
 
 		if latest_version:
 			latest_version.set_relationship_attr('shot', shot)
