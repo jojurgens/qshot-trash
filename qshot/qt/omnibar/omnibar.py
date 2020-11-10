@@ -183,7 +183,7 @@ class Omnibar(qshot.qt.widgets.lineEdit2.FunkyLineEdit):
 
 	#__debug = getLogger(_LOGNAME+'.EntityBar').debug
 
-	def __init__(self, parent, loader=None, showSpinner=True,
+	def __init__(self, parent, loader=None, showSpinner=False,
 	             showSearchIcon=True, autoClose=False,
 	             objectName='', **classes):
 		super(Omnibar, self).__init__(parent)
@@ -271,8 +271,8 @@ class Omnibar(qshot.qt.widgets.lineEdit2.FunkyLineEdit):
 		    lambda x: self.completionSelected(x))
 		self._loader.finished.connect(lambda: self.endGather())
 
-		if self._label:
-			self._movie.start()
+##		if self._label:
+##			self._movie.start()
 
 		if qshot.database_config.sqlite:
 			#  SQLite objects created in a thread can only be used in that same thread
