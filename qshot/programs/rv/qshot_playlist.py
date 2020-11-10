@@ -157,6 +157,11 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 					cut_in = version['source_in']
 					cut_out = version['source_out']
 
+				elif version['projectname']==qshot.KARDEMOMMEBY and version['step'] == 'shoot':
+						cut_in = version['source_in']
+						cut_out = version['source_out']
+						no_handles = True
+
 				elif version['projectname']=='knerten5':
 					if version['step'] in ('shoot', 'track', 'layout'):
 						cut_in = version['source_in']
