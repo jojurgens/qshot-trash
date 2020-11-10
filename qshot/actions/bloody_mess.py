@@ -15,7 +15,7 @@ def resolve_asset_db_path(asset, assetdir_only=False):
 	if not asset['path_root'] and not asset['path_ref']:
 		return ''
 	projectdir = asset['project']['path_root'].replace('\\', '/')
-	root =  asset['path_root'].replace('\\', '/')
+	root =  asset['path_root'].replace('\\', '/') if asset['path_root'] else ''
 	rig =  asset['path_ref'].replace('\\', '/') if asset['path_ref'] else ''
 	if not root.startswith(projectdir) and ':' not in root:
 		root = projectdir + '/' + root

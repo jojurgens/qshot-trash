@@ -2,7 +2,7 @@ from __future__ import print_function as _print_function
 
 import datetime as dt
 import qshot
-from qshot import api
+from qshot import api, Path
 import qshot.sm.slatepaths as slatepaths
 import qshot.programs.dragon.commands as dragon_commands
 import qshot.sm.dragonframe.xml_write as xml_write
@@ -68,7 +68,6 @@ class Qtake(object):
 		return take
 
 	def _write_take_jsonfile(self, slate, take, paths):
-
 		# json data. will clean this up
 		jsondata = {
 			'layer':     take['layer'],
@@ -90,7 +89,7 @@ class Qtake(object):
 
 		# Write the qshot.json metadata file
 		import json
-		metafile = paths['xml'].parent / 'qshot.json'
+		metafile = Path(paths['xml']).parent / 'qshot.json'
 		with open(metafile, 'w') as f:
 			json.dump(jsondata, f, indent=4)
 
@@ -117,6 +116,7 @@ class Qtake(object):
 		if changes:
 			print('Commit changes: %s' % changes)
 			changes.update({'entity_type': 'Slate', 'id': slate.id})
+			self.slate.update(changes)
 			slate.commit()
 			return changes
 		else:
@@ -141,7 +141,7 @@ class Qtake(object):
 
 	def open_takedir(self, take):
 		paths = self.paths_local(take['layer'], take['takenum'])
-		paths['take_dir'].startfile()
+		paths['take_dir'].startfile
 
 	def open_setupdir(self, what):
 		setupdir = r'N:/kardemommeby/feature/element'

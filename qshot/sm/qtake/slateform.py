@@ -4,6 +4,7 @@ import qshot
 import qshot.loggers2 as loggers
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
+import qshot.icons2 as qicons
 import qshot.programs.dragon.config as dragon_config
 
 
@@ -33,8 +34,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		import qshot.sm.qtake.ui.slatebox_ui as slatebox_ui
 		self.gui = slatebox_ui.Ui_Form()
 		self.gui.setupUi(self)
-		##for w in self.__dict__.values():
-		##	if isinstance(w, QtGui.QComboBox):
+
 		self.gui.w_animator.view().setMinimumWidth(100)
 		self.gui.w_animator.view().setMinimumHeight(125)
 		self.gui.w_aperture.view().setMinimumHeight(320)
@@ -214,7 +214,13 @@ Do you still want to resume shooting?"""
 					values[name[2:]] = qth.getValue(widget)
 		for k in ('aperture', 'focus_dist'):
 			if values[k]:
-				values[k] = float(values[k].replace(',','.'))
+				try:
+					values[k] = float(values[k].replace(',','.'))
+					self.widgets()[k].setStyleSheet('')
+				except:
+					warn = True
+					#qshot.report_message("Tried to set %s to '%s'sd" % (k, values[k]))
+					self.widgets()[k].setStyleSheet('color: red')
 			else:
 				values[k] = 0
 		values['rotate'] = 180 if values['rotate'] else 0
@@ -223,8 +229,12 @@ Do you still want to resume shooting?"""
 			for k, v in values.items():
 				if self._slateValues.get(k) == v:
 					values.pop(k)
+		self.showWarning(warn)
 		return values
 	_getSlateFormValues = values
+
+	def showWarning(self, state):
+		self.gui.warningLabel.setVisible(state)
 
 	def get(self, key, default=-666):
 		qshot.RAISE_HELL('SlateForm.get()')

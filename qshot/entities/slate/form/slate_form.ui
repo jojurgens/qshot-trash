@@ -819,7 +819,7 @@
              </widget>
             </item>
             <item>
-             <widget class="ComboBox" name="w_light_setup">
+             <widget class="ComboBox" name="w_hdri">
               <property name="font">
                <font>
                 <pointsize>8</pointsize>
@@ -867,6 +867,9 @@
             </item>
             <item>
              <widget class="QCheckBox" name="w_moco">
+              <property name="enabled">
+               <bool>false</bool>
+              </property>
               <property name="font">
                <font>
                 <pointsize>8</pointsize>
@@ -884,6 +887,9 @@
             </item>
             <item>
              <widget class="QCheckBox" name="work_permit_eu">
+              <property name="enabled">
+               <bool>false</bool>
+              </property>
               <property name="font">
                <font>
                 <pointsize>8</pointsize>

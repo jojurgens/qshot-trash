@@ -52,7 +52,6 @@ def create_light_setup(project, code='', location='', time_of_day='',
 	return setup
 
 
-
 def create_unit_setup(project, code='', location='',
 					   version=1, unit=1, slates=None, auto_set_path=True,
 					   add_to_session=True, commit=True, return_entity=True,):

@@ -179,7 +179,7 @@ class NoteSummaryDelegate(NoteIconDelegate):
 		super(NoteSummaryDelegate, self).__init__(*args, **kwargs)
 
 		self._steps = {}
-		for etype in ('Shot','Sequence','Asset'):
+		for etype in ('Shot','Sequence','Asset','Slate'):
 			self._steps[etype] = dict((x.code,x.icon.getQPixmap())
 			                          for x in config_tasks.get_steps(etype, ''))
 		self._steps['Version'] = self._steps['Shot']
