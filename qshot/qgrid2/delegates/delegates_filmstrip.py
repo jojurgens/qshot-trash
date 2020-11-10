@@ -86,7 +86,9 @@ if 1:
 		if self._guiType == 'QStyledItemDelegate':
 			# Ugly none-threaded hacks. Gonna get rid of this. Used this with PyQt5,
 			# When this is called by a delegate, the QPixmap loading *may* be
-			# done in a separate thread
+			# done in a separate thread.
+			# Note that we also use instaLoad in subTabs, as there are some
+			# gui refresh issues with threaded loading
 			if ((qgridconfig.FAST_AND_BUGGY
 			     and self.delegateConfig['instaLoadThumbnails'])
 			    or not self._globalGridOptions2018['pixmap_thread']):
