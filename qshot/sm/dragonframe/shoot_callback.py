@@ -56,8 +56,14 @@ def send_message(message):
 	finally:
 		sock.close()
 
-def test_connection():
-	send_message('hello')
+def send_zmq_message(message):
+	import zmq
+	ctx = zmq.Context.instance()
+	sck = ctx.socket(zmq.PUSH)
+	sck.connect("tcp://127.0.0.1:10001")
+	sck.send_multipart(["dragon_cb", message])
+	sck.close()
+	# print("Reply:", sck.recv_multipart())
 
 
 if __name__=='__main__':
@@ -73,7 +79,6 @@ if __name__=='__main__':
 		sys.stderr = open(STDERR, 'w')
 		sys.stdout = open(STDOUT, 'w')
 
-	print('SYS.ARGV: %s' % ' '.join(sys.argv))
 	parser = argparse.ArgumentParser()
 	parser.add_argument('-seq')
 	parser.add_argument('-shot')
@@ -82,14 +87,16 @@ if __name__=='__main__':
 	parser.add_argument('-frame')
 	parser.add_argument('-exposure')
 	parser.add_argument('-exposure_name')
-	parser.add_argument('-image_path', default='foo')
-	parser.add_argument('-remaining_text', default='bar')
+	parser.add_argument('-image_path', nargs=argparse.REMAINDER)
 	args = parser.parse_args()
-
+	if args.image_path:
+		args.image_path = ' '.join(args.image_path) # Work around for space bug
 	print(sys.argv)
 	message = json.dumps(vars(args))
 	print('Message: ' + message)
 	send_message(message)
+	#send_zmq_message(message)
+
 	print('Finished in %s sec' % (time.time()-TM))
 
 	if WRITE_LOG:
