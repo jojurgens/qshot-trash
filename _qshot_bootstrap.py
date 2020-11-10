@@ -96,7 +96,7 @@ def set_sys_path():
 		# Brutal hacking - figure out how to do this w studio.env later
 		syspath2.append(r'S:\pipeline\qscripts\qtemplates\qtemplates-dev')
 		syspath2.append(r'S:\pipeline\qscripts\qpath\qpath-dev')
-
+		
 	if not any(['/studio/studio' in p.replace('\\', '/') for p in sys.path]):
 		import socket
 		hostname = socket.gethostname().lower()
@@ -104,8 +104,8 @@ def set_sys_path():
 			print('Add local studio-master to sys.path')
 			syspath2.append(EXTERNAL_PACKAGES + r'\studio')
 		else:
-			print('Add studio-master to sys.path')
 			syspath2.append(r'S:\pipeline\qscripts\studio\studio-master')
+	print('studio-master: %s' % [p for p in sys.path if 'studio' in p])
 
 	if deploy_config:
 		qs35 = os.path.normpath(deploy_config.ROOT + '/' + deploy_config.QSHOT_API_4_EXPORT)
