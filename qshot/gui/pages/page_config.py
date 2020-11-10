@@ -200,7 +200,7 @@ class PageConfig(sdict):
 
 		#grid = self._pageTypeSpecific['grid']
 		pcnf = qshot.gui.pages.page_config
-		self._setGridConfig('instaLoadThumbnails', 1)
+		self._setGridConfig('instaLoadThumbnails', self.is_subtab)
 		self._setGridConfig('enableDragXXX', self.page_type in grid_enableDrag)
 		self._setGridConfig('acceptDropXXX', self.page_type in grid_acceptDrop)
 		self._setGridConfig('acceptEntityDrop', grid_acceptEntityDrop.get(self.page_type, []))
