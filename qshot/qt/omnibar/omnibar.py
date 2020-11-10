@@ -196,6 +196,7 @@ class Omnibar(qshot.qt.widgets.lineEdit2.FunkyLineEdit):
 		self.setObjectName(self._objectName)
 		self._autoClose = autoClose
 		self._showSpinner = showSpinner
+		self._label_hidden = True
 
 		if showSpinner:
 			self._buildSpinner()
