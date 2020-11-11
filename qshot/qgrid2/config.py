@@ -1,7 +1,3 @@
-import socket
-_HOSTNAME = socket.gethostname().lower()
-_KRISTIANSAND = _HOSTNAME=='stasjon109' or _HOSTNAME.startswith('kr')
-
 from qshot.qt import QtGui, Qt, QT_VERSION # temp
 import qshot.icons2 as qicons
 

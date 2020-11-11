@@ -22,13 +22,13 @@ def _getThumbnailPath(pathTemplate, thumbSize, globalGridOptions):
 		path = pathTemplate % thumbSize
 	else:
 		path = pathTemplate
-	if qgridconfig._KRISTIANSAND:
+	if qshot._KARDEMOMME_FIXES:
 		localpath = path.replace('\\', '/')\
 		                .lower()\
 		                .replace('s:/pipeline/qshot_storage2/thumbnails', 'C:/qvisten_pipeline/qshot_thumbnails')
 		if not os.path.exists(localpath):
 			Path(path).copy(localpath)
-		print(localpath)
+			print(localpath)
 		return localpath
 	return path
 

@@ -1,6 +1,6 @@
 __all__ = ['FilmStripDelegate']
 
-import time
+import os, time
 ttime = time.time
 
 import qshot
@@ -93,7 +93,7 @@ if 1:
 			if ((qgridconfig.FAST_AND_BUGGY
 			     and self.delegateConfig['instaLoadThumbnails'])
 			    or not self._globalGridOptions2018['pixmap_thread']
-			    or qgridconfig._KRISTIANSAND):
+			    or qshot._KARDEMOMME_FIXES):
 				path = _getThumbnailPath(path_template, thumbOrigWidth, self._globalGridOptions2018)
 				img = QT_IMAGE_CLASS(path)
 				if key not in self._loadedPixmaps:
@@ -443,7 +443,19 @@ if 1:
 		frameWidth = 320
 		filmstrip_path = filmstrip['path']
 		filmstrip_path = (filmstrip_path % frameWidth).replace('//','/')
-		pixmap = QtGui.QImage(filmstrip_path)
+
+
+
+		if qshot._KARDEMOMME_FIXES:
+			localpath = filmstrip_path.replace('\\', '/')\
+				                      .lower()\
+			                          .replace('s:/pipeline/qshot_storage2/thumbnails', 'C:/qvisten_pipeline/qshot_thumbnails')
+			if not os.path.exists(localpath):
+				qshot.Path(filmstrip_path).copy(localpath)
+				print(localpath)
+			pixmap = QtGui.QImage(localpath)
+		else:
+			pixmap = QtGui.QImage(filmstrip_path)
 
 
 		# TODO 2014-10-20: HANDLE MISSING IMGS HERE - SCALEFACTOR IS NONE
