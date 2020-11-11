@@ -2,7 +2,7 @@ from __future__ import print_function
 import os, sys, socket, time, datetime
 import socket as _socket
 
-__version__ = '3.1-beta10'
+__version__ = '3.1-beta11'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
 
@@ -17,7 +17,7 @@ HOSTNAME = _socket.gethostname().lower()
 
 DEV = False # USERNAME=='jo.jurgens' and 'dev' in __file__
 DEBUGMODE = USERNAME=='jo.jurgens' and 'dev' in __file__
-KARDEMOMME_FIXES = HOSTNAME=='stasjon109' or hostname.startswith('kr')
+KARDEMOMME_FIXES = HOSTNAME=='stasjon109' or HOSTNAME.startswith('kr')
 
 # Used when saving qt settings. Only update this when the settings need to be cleared.
 # Not entirely sure if this is used, or if we just use __version__
@@ -138,7 +138,6 @@ if _socket.gethostbyname(HOSTNAME).split('.')[2] == '5':
 	LOCATION = 'kristiansand'
 else:
 	LOCATION = 'oslo'
-LOCATION = 'home' if HOSTNAME=='joju' else 'oslo'
 
 # =============================================================================
 
