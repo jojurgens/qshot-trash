@@ -1,3 +1,7 @@
+import socket
+_HOSTNAME = socket.gethostname().lower()
+_KRISTIANSAND = _HOSTNAME=='stasjon109' or _HOSTNAME.startswith('kr')
+
 from qshot.qt import QtGui, Qt, QT_VERSION # temp
 import qshot.icons2 as qicons
 
@@ -19,6 +23,7 @@ THUMBNAIL_CONFIG = {
 
 USE_QIMAGE = True
 QT_IMAGE_CLASS = QtGui.QImage if USE_QIMAGE else QtGui.QPixmap
+
 FAST_AND_BUGGY = QT_VERSION != 'PySide2'
 
 delegate_defaults = {'alternatingRowColors': True,

@@ -16,9 +16,10 @@ from delegates_base import BaseDelegate
 from .. import constants as qgconst
 
 if qgridconfig.FAST_AND_BUGGY:
-	from delegates_filmstrip_load import _getThumbnailPath, ThumbnailBaseClass
+	from delegates_filmstrip_load import ThumbnailBaseClass
 else:
-	from delegates_filmstrip_loadslow import _getThumbnailPath, ThumbnailBaseClass
+	from delegates_filmstrip_loadslow import ThumbnailBaseClass
+from delegates_filmstrip_load import _getThumbnailPath
 
 import qshot.loggers2 as loggers2
 _LOGNAME = 'qshot.qgrid2.delegates'
@@ -91,7 +92,8 @@ if 1:
 			# gui refresh issues with threaded loading
 			if ((qgridconfig.FAST_AND_BUGGY
 			     and self.delegateConfig['instaLoadThumbnails'])
-			    or not self._globalGridOptions2018['pixmap_thread']):
+			    or not self._globalGridOptions2018['pixmap_thread']
+			    or qgridconfig._KRISTIANSAND):
 				path = _getThumbnailPath(path_template, thumbOrigWidth, self._globalGridOptions2018)
 				img = QT_IMAGE_CLASS(path)
 				if key not in self._loadedPixmaps:

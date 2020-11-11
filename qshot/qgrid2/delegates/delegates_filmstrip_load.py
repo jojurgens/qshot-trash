@@ -16,16 +16,13 @@ LOADLOG = loggers2.getLogger(_LOGNAME+'.ThumbLoad')
 LOADLOG.setLevel(qgridconfig.LOGLEVELS['filmstrip'])
 _DEBUG_PRINTING = qshot.debug.PRINTING.filmstrip_refreshThread
 
-import socket
-hostname = socket.gethostname().lower()
-LOCAL_CACHE = hostname=='stasjon109' or hostname.startswith('kr')
 
 def _getThumbnailPath(pathTemplate, thumbSize, globalGridOptions):
 	if '%' in pathTemplate:
 		path = pathTemplate % thumbSize
 	else:
 		path = pathTemplate
-	if LOCAL_CACHE:
+	if qgridconfig._KRISTIANSAND:
 		localpath = path.replace('\\', '/')\
 		                .lower()\
 		                .replace('s:/pipeline/qshot_storage2/thumbnails', 'C:/qvisten_pipeline/qshot_thumbnails')
