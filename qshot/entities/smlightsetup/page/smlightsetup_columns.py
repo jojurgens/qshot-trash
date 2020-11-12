@@ -27,7 +27,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		self._columns_config = [
 			('hack',          '.',                 'str',      False,   {'width':15, 'hidden':True, 'private':True}),
 			('thumbnail',     '',                  'filmstrip',False, {}),
-			('id',            'id',                'id',       False,   {'hidden': True}),
+			('id',            'id',                'id',       False,   {'hidden': 0}),
 		    qshot.gui.columns.status.StatusColumn(gridConfig=gridConfig),
 			('code',          'Name',              'str',      True,   {'wordwrap': True,
 		                                                                 'draggable': False}),

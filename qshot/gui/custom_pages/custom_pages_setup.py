@@ -12,11 +12,10 @@ class CustomPagesMenu(QtGui.QMenu):
 	def __init__(self, parent, header):
 		super(CustomPagesMenu, self).__init__(parent)
 		self._header = header
-##		qth.makeAction(self, 'KMB Unit Setup',
-##	                   lambda: self._setPageHack('SmUnitSetup', None))
+		qth.makeAction(self, 'KMB Unit Setup',
+	                   lambda: self._setPageHack('SmUnitSetup', None))
 		qth.makeAction(self, 'KMB Light Setup/HDRI',
 	                   lambda: self._setPageHack('SmLightSetup', None))
-
 
 		qth.makeAction(self, 'Job Applications',
 	                   lambda: self._setPageHack('Candidate', None))

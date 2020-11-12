@@ -19,6 +19,7 @@ THUMBNAIL_CONFIG = {
 
 USE_QIMAGE = True
 QT_IMAGE_CLASS = QtGui.QImage if USE_QIMAGE else QtGui.QPixmap
+
 FAST_AND_BUGGY = QT_VERSION != 'PySide2'
 
 delegate_defaults = {'alternatingRowColors': True,

@@ -376,6 +376,8 @@ NULL = _NULL()
 
 
 
+
+
 class _Compatibility(object):
 	def copy_data(self, entity):
 		"""Extracts a copy of the __dict__ on an Entity instance, or just copies it

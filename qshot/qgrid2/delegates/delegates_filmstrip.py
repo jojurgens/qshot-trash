@@ -1,6 +1,6 @@
 __all__ = ['FilmStripDelegate']
 
-import time
+import os, time
 ttime = time.time
 
 import qshot
@@ -16,9 +16,10 @@ from delegates_base import BaseDelegate
 from .. import constants as qgconst
 
 if qgridconfig.FAST_AND_BUGGY:
-	from delegates_filmstrip_load import _getThumbnailPath, ThumbnailBaseClass
+	from delegates_filmstrip_load import ThumbnailBaseClass
 else:
-	from delegates_filmstrip_loadslow import _getThumbnailPath, ThumbnailBaseClass
+	from delegates_filmstrip_loadslow import ThumbnailBaseClass
+from delegates_filmstrip_load import _getThumbnailPath
 
 import qshot.loggers2 as loggers2
 _LOGNAME = 'qshot.qgrid2.delegates'
@@ -86,10 +87,13 @@ if 1:
 		if self._guiType == 'QStyledItemDelegate':
 			# Ugly none-threaded hacks. Gonna get rid of this. Used this with PyQt5,
 			# When this is called by a delegate, the QPixmap loading *may* be
-			# done in a separate thread
+			# done in a separate thread.
+			# Note that we also use instaLoad in subTabs, as there are some
+			# gui refresh issues with threaded loading
 			if ((qgridconfig.FAST_AND_BUGGY
 			     and self.delegateConfig['instaLoadThumbnails'])
-			    or not self._globalGridOptions2018['pixmap_thread']):
+			    or not self._globalGridOptions2018['pixmap_thread']
+			    or qshot._KARDEMOMME_FIXES):
 				path = _getThumbnailPath(path_template, thumbOrigWidth, self._globalGridOptions2018)
 				img = QT_IMAGE_CLASS(path)
 				if key not in self._loadedPixmaps:
@@ -439,7 +443,19 @@ if 1:
 		frameWidth = 320
 		filmstrip_path = filmstrip['path']
 		filmstrip_path = (filmstrip_path % frameWidth).replace('//','/')
-		pixmap = QtGui.QImage(filmstrip_path)
+
+
+
+		if qshot._KARDEMOMME_FIXES:
+			localpath = filmstrip_path.replace('\\', '/')\
+				                      .lower()\
+			                          .replace('s:/pipeline/qshot_storage2/thumbnails', 'C:/qvisten_pipeline/qshot_thumbnails')
+			if not os.path.exists(localpath):
+				qshot.Path(filmstrip_path).copy(localpath)
+				print(localpath)
+			pixmap = QtGui.QImage(localpath)
+		else:
+			pixmap = QtGui.QImage(filmstrip_path)
 
 
 		# TODO 2014-10-20: HANDLE MISSING IMGS HERE - SCALEFACTOR IS NONE

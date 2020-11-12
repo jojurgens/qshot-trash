@@ -1,7 +1,8 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime
+import socket as _socket
 
-__version__ = '3.1-beta8'
+__version__ = '3.1-beta12'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
 
@@ -12,8 +13,11 @@ __started__ = None
 
 _STARTED = datetime.datetime.now()
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
+HOSTNAME = _socket.gethostname().lower()
+
 DEV = False # USERNAME=='jo.jurgens' and 'dev' in __file__
 DEBUGMODE = USERNAME=='jo.jurgens' and 'dev' in __file__
+KARDEMOMME_FIXES = HOSTNAME=='stasjon109' or HOSTNAME.startswith('kr')
 
 # Used when saving qt settings. Only update this when the settings need to be cleared.
 # Not entirely sure if this is used, or if we just use __version__
@@ -96,9 +100,13 @@ def set_sys_path():
 		# Brutal hacking - figure out how to do this w studio.env later
 		syspath2.append(r'S:\pipeline\qscripts\qtemplates\qtemplates-dev')
 		syspath2.append(r'S:\pipeline\qscripts\qpath\qpath-dev')
-	if not any(['/studio/studio' in p.replace('\\', '/') for p in sys.path]):
-		print('Add studio to sys.path')
-		syspath2.append(r'S:\pipeline\qscripts\studio\studio-master')
+
+	if KARDEMOMME_FIXES and EXTERNAL_PACKAGES + '\\studio' not in sys.path:
+		print('Add local studio-master to sys.path')
+		syspath2.insert(1, EXTERNAL_PACKAGES + '\\studio')
+	elif not any(['/studio/studio' in p.replace('\\', '/') for p in sys.path]):
+			print('Add studio-master to sys.path')
+			syspath2.append(r'S:\pipeline\qscripts\studio\studio-master')
 
 	if deploy_config:
 		qs35 = os.path.normpath(deploy_config.ROOT + '/' + deploy_config.QSHOT_API_4_EXPORT)
@@ -126,13 +134,10 @@ else:
 		if _k in sys.executable.lower():
 			EXECUTABLE = _k
 
-import socket as _socket
-HOSTNAME = _socket.gethostname().lower()
 if _socket.gethostbyname(HOSTNAME).split('.')[2] == '5':
 	LOCATION = 'kristiansand'
 else:
 	LOCATION = 'oslo'
-LOCATION = 'home' if HOSTNAME=='joju' else 'oslo'
 
 # =============================================================================
 

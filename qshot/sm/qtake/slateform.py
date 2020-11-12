@@ -4,6 +4,7 @@ import qshot
 import qshot.loggers2 as loggers
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
+import qshot.icons2 as qicons
 import qshot.programs.dragon.config as dragon_config
 
 
@@ -33,8 +34,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		import qshot.sm.qtake.ui.slatebox_ui as slatebox_ui
 		self.gui = slatebox_ui.Ui_Form()
 		self.gui.setupUi(self)
-		##for w in self.__dict__.values():
-		##	if isinstance(w, QtGui.QComboBox):
+
 		self.gui.w_animator.view().setMinimumWidth(100)
 		self.gui.w_animator.view().setMinimumHeight(125)
 		self.gui.w_aperture.view().setMinimumHeight(320)
@@ -45,6 +45,12 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		self.gui.w_hdri._setStuff(self.DADDY.app, 'hdri')
 		self.gui.w_setup._setStuff(self.DADDY.app, 'setup')
 		self.gui.createLightSetupButton.clicked.connect(self.createLightSetup)
+		self.gui.createUnitSetupButton.clicked.connect(self.createUnitSetup)
+		self.gui.openUnitSetupFolderButton.clicked.connect(lambda *x: self.openSetupdir('unit'))
+		self.gui.openLightSetupFolderButton.clicked.connect(lambda *x: self.openSetupdir('light'))
+		self.gui.warningLabel.hide()
+		self.gui.openUnitSetupFolderButton.setIcon(qicons.actions.nounproject_folder_open.QIcon)
+		self.gui.openLightSetupFolderButton.setIcon(qicons.actions.nounproject_folder_open.QIcon)
 
 		self._populateCombos()
 
@@ -92,11 +98,6 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		self.gui.status2.clicked.connect(lambda x: self._setSlateStatusButtons(2))
 		self.gui.status3.clicked.connect(lambda x: self._setSlateStatusButtons(3))
 
-		#self.gui.w_lightsetup_id.currentIndexChanged.connect(
-		#	lambda x: self._emitValuesChanged('lightsetup_id', None))
-		#self.gui.w_studiosetup_id.currentIndexChanged.connect(
-		#	lambda x: self._emitValuesChanged('studiosetup_id', None))
-
 
 	def widgets(self):
 		widgets = dict((name[2:], widget) \
@@ -130,16 +131,6 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 
 		self._setting_initial_values = False
 		self._setSlateStatusButtons(None)
-
-##		for column, combo in [('smlightsetup', self.gui.lightSetupComboBox),
-##							  ('smunitsetup', self.gui.studioSetupComboBox)]:
-##			if slate[column]:
-##
-##			index = combo.currentIndex()
-##			data = combo.itemData(index)
-##			if data:
-##				values[column+'_id'] = data['id']
-
 
 	_setSlateFormValues = setValues
 
@@ -214,9 +205,8 @@ Do you still want to resume shooting?"""
 	def values(self, changedOnly=False):
 		self._log.debug('')
 		values = {}
+		warn = False
 		for name, widget in self.gui.__dict__.items():
-			if name in ('w_setup', 'w_lightsetup_id'):
-				continue
 			if name.startswith('w_'):
 				if hasattr(widget, 'getValue'):
 					values[name[2:]] = widget.getValue()
@@ -224,24 +214,27 @@ Do you still want to resume shooting?"""
 					values[name[2:]] = qth.getValue(widget)
 		for k in ('aperture', 'focus_dist'):
 			if values[k]:
-				values[k] = float(values[k].replace(',','.'))
+				try:
+					values[k] = float(values[k].replace(',','.'))
+					self.widgets()[k].setStyleSheet('')
+				except:
+					warn = True
+					#qshot.report_message("Tried to set %s to '%s'sd" % (k, values[k]))
+					self.widgets()[k].setStyleSheet('color: red')
 			else:
 				values[k] = 0
 		values['rotate'] = 180 if values['rotate'] else 0
-
-##		for column, combo in [('smlightsetup', self.gui.lightSetupComboBox),
-##							  ('smunitsetup', self.gui.studioSetupComboBox)]:
-##			index = combo.currentIndex()
-##			data = combo.itemData(index)
-##			if data:
-##				values[column+'_id'] = data['id']
 
 		if changedOnly:
 			for k, v in values.items():
 				if self._slateValues.get(k) == v:
 					values.pop(k)
+		self.showWarning(warn)
 		return values
 	_getSlateFormValues = values
+
+	def showWarning(self, state):
+		self.gui.warningLabel.setVisible(state)
 
 	def get(self, key, default=-666):
 		qshot.RAISE_HELL('SlateForm.get()')
@@ -285,6 +278,19 @@ Do you still want to resume shooting?"""
 		dlg = ac.CreateLightSetupDialog(self)
 		dlg.setupCreated.connect(onLightSetupCreated)
 		dlg.exec_()
+
+	def createUnitSetup(self):
+		def onUnitSetupCreated(setup):
+			self.gui.w_setup.populate(self.DADDY.app, 'setup')
+			self.gui.w_setup.setValue(setup['code'])
+
+		import qshot.entities.smunitsetup.page.smunitsetup_actions as ac
+		dlg = ac.CreateUnitSetupDialog(self)
+		dlg.setupCreated.connect(onUnitSetupCreated)
+		dlg.exec_()
+
+	def openSetupdir(self, what):
+		self.DADDY.app.open_setupdir(what)
 
 
 

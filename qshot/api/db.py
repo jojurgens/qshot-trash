@@ -130,8 +130,10 @@ class ConnectionWrapper(object): # Will be deprecated - waste of time
 			query = format_query(query)
 		return query
 
-
+_DB_TIMES_CONNECTED = 0
 def connect(dictcursor=True):
+	global _DB_TIMES_CONNECTED
+	_DB_TIMES_CONNECTED += 1
 	dbconfig = qshot.database_config
 	dbconfig.init('api.db.connect')
 	kwargs = {
@@ -145,7 +147,15 @@ def connect(dictcursor=True):
 	if dictcursor:
 		kwargs['cursorclass'] = MySQLdb.cursors.DictCursor
 
-	connection = MySQLdb.connect(**kwargs)
+	if qshot._KARDEMOMME_FIXES:
+		tm = time.time()
+		connection = MySQLdb.connect(**kwargs)
+		msg = ('API: Connect in {:.2f} seconds {}'
+			       .format(time.time()-tm, _DB_TIMES_CONNECTED))
+		print(msg); LOG.info(msg)
+	else:
+		connection = MySQLdb.connect(**kwargs)
+
 	return connection
 
 
@@ -186,6 +196,7 @@ def execute_query(statement,
 			timing['execute'] = time.time() - tm
 			return resultproxy
 		else:
+			# c:\qvisten_pipeline\python\py27-x64\MySQLdb\cursors.py
 			cursor = cursor or connection.cursor()
 			result = cursor.execute(x)
 			timing['execute'] = time.time() - tm

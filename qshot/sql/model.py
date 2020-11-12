@@ -895,7 +895,7 @@ class Slate(_b.EntityBase, DeclarativeBase,
 	##	 ' is set when the slate is created, and can\'t be changed later'), default='')
 
 	# unit setup
-	unit = sq.Column(sq.Integer, doc='For stop motion, the studio unit where shooting was done', default='')
+	unit = sq.Column(sq.String(32), doc='For stop motion, the studio unit where shooting was done', default='')
 	setup = sq.Column(sq.String(256), doc=('For stop motion, the setup of sets and tracker cameras.'
 										  'There may be multiple setups of the same set over the course of production'), default='')
 	#light_ setup = sq.Column(sq.String(128), doc='For stop motion, the studio unit where shooting was done', default='')
@@ -944,13 +944,17 @@ class SmUnitSetup(_b.EntityBase, DeclarativeBase,
 				 _b.ProjectLink_mixin,
 				 _b.Thumbnail_mixin):
 	__tablename__ = 'SmUnitSetup'
-	unit = sq.Column(sq.Integer)
-	version = sq.Column(sq.Integer)
-	comments = sq.Column(sq.Text)
-	#assetnames = sq.Column(sq.String(1024), default='')
+	status     = sq.Column(sq.String(16), default='')
+	location   = sq.Column(sq.String(128), default='')
+	unit       = sq.Column(sq.Integer)
+	version    = sq.Column(sq.Integer)
+	comments   = sq.Column(sq.Text)
 	seqnames   = sq.Column(sq.String(1024), default='')
-	#shotnames  = sq.Column(sq.String(1024), default='')
 	slatenames = sq.Column(sq.String(1024), default='')
+	seqnames   = sq.Column(sq.String(256), default='')
+	slatenames = sq.Column(sq.String(1024), default='')
+	slate_count= sq.Column(sq.Integer)
+	path       = sq.Column(sq.String(256), default='')
 
 class SmLightSetup(_b.EntityBase, DeclarativeBase,
 				   _b.ProjectLink_mixin,

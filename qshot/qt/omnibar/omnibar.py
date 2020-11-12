@@ -183,7 +183,7 @@ class Omnibar(qshot.qt.widgets.lineEdit2.FunkyLineEdit):
 
 	#__debug = getLogger(_LOGNAME+'.EntityBar').debug
 
-	def __init__(self, parent, loader=None, showSpinner=True,
+	def __init__(self, parent, loader=None, showSpinner=False,
 	             showSearchIcon=True, autoClose=False,
 	             objectName='', **classes):
 		super(Omnibar, self).__init__(parent)
@@ -196,6 +196,7 @@ class Omnibar(qshot.qt.widgets.lineEdit2.FunkyLineEdit):
 		self.setObjectName(self._objectName)
 		self._autoClose = autoClose
 		self._showSpinner = showSpinner
+		self._label_hidden = True
 
 		if showSpinner:
 			self._buildSpinner()
@@ -271,8 +272,8 @@ class Omnibar(qshot.qt.widgets.lineEdit2.FunkyLineEdit):
 		    lambda x: self.completionSelected(x))
 		self._loader.finished.connect(lambda: self.endGather())
 
-		if self._label:
-			self._movie.start()
+##		if self._label:
+##			self._movie.start()
 
 		if qshot.database_config.sqlite:
 			#  SQLite objects created in a thread can only be used in that same thread
@@ -366,9 +367,10 @@ class Omnibar(qshot.qt.widgets.lineEdit2.FunkyLineEdit):
 
 		self._label = QtGui.QLabel(self)
 		self._label.setObjectName(self._objectName+'/spinnerLabel')
-		self._label.setMovie(self._movie)
+		#self._label.setMovie(self._movie)
 		self._label.move(self.width() - 18, 2)
 		self._label_hidden = False
+		self._label.hide()
 
 	def onTextChanged(self, text):
 		pass

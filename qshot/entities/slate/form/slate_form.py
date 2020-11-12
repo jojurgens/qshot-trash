@@ -31,7 +31,7 @@ class Form(object):
 	                 'lighting_camera',
 	                 'camera_assistant',
 	                 'setup',
-	                 'light_setup',
+	                 'hdri',
 	                 'camera',
 	                 'lens',
 	                 'aperture']

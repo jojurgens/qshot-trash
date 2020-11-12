@@ -3,6 +3,88 @@ qshot
 
 The pipeline that ate Tokyo
 
+3.1
+November 2020 - Kardemommeby
+
+3.1-beta11
+* Added slate maintenance script
+* Show warning when trying to create slate with existing name
+* Kristiansand: Print db connection times
+* Thumbnails - local caching if on Kristiansand machine
+* More problems in Kristiansand
+* Thumbnails: Restored threaded loading
+* Trying out local thumbnail cache
+* Benjamin fixes to shoot_callback/shoot_server
+* Use local checkout of studio-master in Kristiansand
+* 3.1-beta8b - Slates rv & notes fix
+* Fixed Slate notes
+* Rv: Cheap slate playback hack
+* UnitSetup works
+
+
+
+
+
+
+
+KARDEMOMMEBY QTAKE: Fixes to creating take for Kardemommeby in QShot 2.7
+5f470287 - Update Qtake for Kardemommeby
+3e2cb59a - Launch/kill DragonFrame commands
+9ad38541 - 2.7.10 - Kardemomme shoot test
+a11bd0f4 - QTake fixes
+85ace722 - Takin' out the trash (Qtake)
+05ee68af - QTake cleaning
+512c06f4 - Updating QTake for Qshot 3.0
+9c68628c - QTake cleaning
+50e7ae98 - SLATE BRANCH - Added lots'a columns to table; unittests; batch create slates from ShotGroups & Shots
+97d6eb31 - Added Slate page
+c692e9e8 - Added Skate task type, steps
+cd7e1e01 - dev > feature/slate
+a0e39b89 - Slate - pretty columns
+086cd5d1 - Slate subtabs
+0367ceb3 - Slate Sidebar - some fixes to tags FilterBox to make it work w diferent attrs
+4eea826a - Slate Rv playback
+f269028e - Slate fixes
+4d45cd44 - .
+763f2fb9 - Release 3.0.2-beta1 to Angel
+1302bbc2 - dev > feature/slate
+0018da80 - 3.1-beta2
+8cb225c4 - QTake: Save bunch of metadata when creating take, and pass it to shoot_server.py. Printing bunch of data each time a frame is shot
+c9675405 - qtake
+43564b83 - Dragon shoot scripts: Pass json from client to server, lots more data
+efca913b - Merge branch 'feature/qtake' into feature/slate
+08b018b6 - fixes
+ad550e9b - Create take interation test and cleaning/refactor...
+0495a32c - Create take interation test and cleaning/refactor...
+d35a7c35 - Deleted old way of creating take record in db - while running scan_takedir().
+910e42c7 - Removed SM audio functionality (don't need it on Kardemomme)
+5d9478fd - Takin' out the trash (lots of old SM stuff)
+53a26259 - Local shoot hacks
+5e308cf6 - RV: Don't show shot huds on takes
+0635e793 - Bufixes on Kr-SM01 (very exciting server room shoot)
+91cfc420 - api.take - Cleanup create/update take functions; reamed create_if > _update_or_create_take()
+f29394a4 - QTAKE: Start redsign of QTake gui - lots of cleaning; split out old version
+2e0335d3 - .
+3905a7b9 - Started new Take widget for QTake
+8e89d581 - Moved Qtake from qshot.programs.dragon.create_take_gui to qshot.sm.qtake
+3140448f - QTake: Starting new Slate form gui
+07eed2a9 - 3.1-beta3
+62d62f0c - Merge branch 'feature/slate' into develop
+9e578da0 - Show both old and new Qtake
+14f3b6ed - Slate page form (adapted from Candidate form - not fully implemented yet)
+b90a894b - Added bunch'a columns from Take to Slate
+0e6be7a8 - QTake: Moved SlateForm to separate file
+9bb46f0b - QTake: Populating SlateForm works
+69592c66 - .
+28f2f3f6 - Show new QTake/Qslate gui
+cac0f1fe - QTake/QSlate - loading new funky gui, from Shot, Take and Slate pages
+413c805f - Release 3.1-beta4
+4b95b0a3 - Merge branch 'master' into develop
+33c71034 - Merge branch 'develop' into feature/slate
+<https://github.com/qvistenanimation/qshot/commit/b77961d86a4f53b96859b221…
+
+
+
 3.0.2 
 August-November
 

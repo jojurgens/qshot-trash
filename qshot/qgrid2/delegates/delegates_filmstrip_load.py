@@ -1,6 +1,6 @@
 from __future__ import print_function
 
-import time
+import os, time
 import qshot
 from qshot import loggers2 as loggers2, Path, STORAGE
 from qshot.qt import QtCore, QtGui, Qt
@@ -16,11 +16,23 @@ LOADLOG = loggers2.getLogger(_LOGNAME+'.ThumbLoad')
 LOADLOG.setLevel(qgridconfig.LOGLEVELS['filmstrip'])
 _DEBUG_PRINTING = qshot.debug.PRINTING.filmstrip_refreshThread
 
+
 def _getThumbnailPath(pathTemplate, thumbSize, globalGridOptions):
 	if '%' in pathTemplate:
 		path = pathTemplate % thumbSize
 	else:
 		path = pathTemplate
+	if qshot._KARDEMOMME_FIXES:
+		localpath = path.replace('\\', '/')\
+		                .lower()\
+		                .replace('s:/pipeline/qshot_storage2/thumbnails', 'C:/qvisten_pipeline/qshot_thumbnails')
+		if not os.path.exists(localpath):
+			try:
+				Path(path).copy(localpath)
+				print(localpath)
+			except Exception as err:
+				print(repr(err))				
+		return localpath
 	return path
 
 
@@ -224,7 +236,6 @@ class ThumbnailBaseClass(BaseDelegate):
 
 			if indexes:
 				view.model().dataChanged.emit(indexes[0], indexes[-1])
-				#print 'FITTE', len(indexes)
 
 			if qshot.debug.PRINTING.filmstrip_layoutChanged:
 				print('Emit layoutChanged: {0:.2f} - ({1})'

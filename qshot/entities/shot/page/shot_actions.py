@@ -307,15 +307,34 @@ def apply_audio(menu):
 
 
 def create_slate(parent, shots):
-	name, valid = QtGui.QInputDialog.getText(parent, 'Create Slate', 'Enter Slate Name',
-											 QtGui.QLineEdit.Normal, '')
-	if valid:
+	def show_create_dialog(name='', try_again=False):
+		if try_again:
+			msg = 'A slate with this name already exists.\nPlease choose another name'
+		else:
+			msg = 'Enter Slate Name'
+		name, ok = QtGui.QInputDialog.getText(parent, 'Create Slate', msg,
+												 QtGui.QLineEdit.Normal, name)
+		return name, ok
+
+	name, ok, try_again = '', True, False
+	while 1:
+		if not ok:
+			return
+		name, ok = show_create_dialog(name, try_again)
+		if not ok:
+			return
+		existing = api.find('Slate', project_id=shots[0]['project_id'], code=name)
+		if existing:
+			try_again = True
+			continue
+
 		slate = api.slate.create_slate(shots[0]['project'], shots,
 									   name=name, auto_set_name=False)
-		if slate:
-			QtGui.QMessageBox.information(parent, 'Happy happy, ho hey',
-										  'Created slate               ',
-										  QtGui.QMessageBox.Ok)
+
+		QtGui.QMessageBox.information(parent, 'Nice!',
+									  'Created slate               ',
+									  QtGui.QMessageBox.Ok)
+		return
 
 def _create_take_action(menu):
 	"""Called from ShotMenu"""
