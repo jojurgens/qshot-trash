@@ -1,4 +1,5 @@
-
+import os
+import qshot
 import qshot.entities.shot.page.shot_toolbar as shot_toolbar
 import qshot.icons2 as qicons
 import qshot.constants as c
@@ -24,4 +25,17 @@ class ToolBar(shot_toolbar.ToolBar):
 									qicons.actions.link.QIcon,
 									flat=False,
 									objectName=self.objectName()+'/showShotsWindow')
+
+
+
+		widgets.createCommandButton(self.mainLayout, "Cleanup",
+									self.runMaintenance,
+									qicons.icons.command_prompt_16.QIcon,
+									flat=False,
+									objectName=self.objectName()+'/runMaintenance')
+
 		super(ToolBar, self)._addToolBarItemsFirst()
+
+	def runMaintenance(self, *x):
+		os.startfile(qshot.ROOT + '/projects/kardemommeby/slate_maintenance.py')
+
