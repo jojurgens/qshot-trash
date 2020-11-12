@@ -10,6 +10,18 @@ import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 class SideBar(shot_sidebar.SideBar):
 	page_type = 'Slate'
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Movie)')
+	_searchTextTip = """<p>Search for slates or shots belonging to slates. (Control+F)
+	<br>Type any of the following...
+<ul>
+  <li><b>slate_0001:</b>   Search for slates by complete name.</li>
+  <li><b>slate_00*:</b>     Search for slates matching wildcard text.</li>
+  <li><b>57:</b>            Search for <i>slate_0057</i>.</li>
+  <li><b>50-60:</b>         Search for slates in range of numbers, eg <i>slate_00507</i> to <i>slate_0060</i>.</li>
+  <li><b>q001.0_s001.0:</b> Search for slates with this shot assigned.</li>
+  <li><b>q001*s005*:</b>    Search for shots matching wildcard.</li>
+</ul></p>
+"""
+
 
 	def _boxConfig2018(self):
 		self._debug2('')
@@ -74,7 +86,7 @@ class SideBar(shot_sidebar.SideBar):
 		filters = self.get_standard_filters(caller)
 		if filters.get('custom_search_filter', None):
 			return filters
-		def make_condition(clauses):
+		def makeCondition(clauses):
 			if clauses:
 				return {
 				    'operator': 'all',
@@ -82,17 +94,51 @@ class SideBar(shot_sidebar.SideBar):
 				    'conditions':  clauses}
 			return {}
 
-		condition_groups = []
+		conditionGroups = []
+		text = filters.get('text_search')
+		if text:
+			chars = list('1234568900.-*')
+			if all([x in chars for x in text]) and '*' in text:
+				clause = ['code', 'contains', text]
+			elif all([x in chars for x in text]) and '-' in text:
+				start, end = text.split('-')
+				slateRange = range(int(start), int(end)+1)
+				names = ['slate_%04d' % i for i in slateRange]
+				clause = ['code', 'contains', names]
+			elif all([x in chars for x in text]):
+				if '.' in text:
+					x = text.split('.')
+					clause = ['code', 'is',
+							  'slate_%s.%s' % (x[0].zfill(4), x[1])]
+				else:
+					clause = ['code', 'is', 'slate_%s' % x[0].zfill(4)]
+
+			elif text.startswith('slate_'):
+				if '*' in text:
+					clause = ['code', 'contains', text]
+				else:
+					clause = ['code', 'is', text]
+			elif text.startswith('q') or text.startswith('s'):
+				clause = ['shotnames', 'contains', text]
+			else:
+				clause = None
+			if clause:
+				if isinstance(clause[2], basestring):
+					clause[2] = clause[2].replace('*', '%')
+				condition = makeCondition([clause])
+				conditionGroups.append(condition)
+				del filters['text_search']
+				print('KLAUS: ', clause)
 
 		# ugly seq hack: Must use names - for some reason
 		sequences = self.boxes['seqlist'].getBoxFilters()
 		if sequences:
-			condition_groups.append(make_condition(sequences))
+			conditionGroups.append(makeCondition(sequences))
 
 		statuses = self.boxes['status'].get_selected()
 		if statuses:
-			condition_groups.append(
-			    make_condition([['status','is',statuses]]))
+			conditionGroups.append(
+			    makeCondition([['status','is',statuses]]))
 
 		for tagBox in ('tagstr', 'moco', 'focal_length'):
 			if self.boxes[tagBox].hasFilters():
@@ -103,14 +149,14 @@ class SideBar(shot_sidebar.SideBar):
 				elif cond['conditions'][0]=='moco':
 					value = [{'Yes': True, 'No': False}[cond['conditions'][2][0]]]
 					cond['conditions'][2] = value
-				condition_groups.append(cond)
+				conditionGroups.append(cond)
 
 		filters = {}
-		if condition_groups:
+		if conditionGroups:
 			_project_id = self.config_page['project']['id']
-			cond = make_condition([['project_id','is',[_project_id]]])
-			condition_groups.append(cond)
-			filters['conditions'] = make_condition(condition_groups)
+			cond = makeCondition([['project_id','is',[_project_id]]])
+			conditionGroups.append(cond)
+			filters['conditions'] = makeCondition(conditionGroups)
 		return filters
 
 

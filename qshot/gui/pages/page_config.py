@@ -12,7 +12,7 @@ show_all_when_no_filters = 'Asset Computer SmUnitSetup SmLightSetup'.split(' ')
 
 
 has_movie       = ['Movie', 'Cut', 'Task']
-has_text_search = ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version']
+has_text_search = ['Project', 'Asset', 'Shot', 'Task', 'Note', 'Version', 'Slate']
 has_add_entity  = ['Shot', 'User','Asset','Sequence','Take', 'Task']
 has_edit_entity = ['Take']
 has_open_dir    = ['Asset','Sequence','Take','Shot','Version', 'Slate']
