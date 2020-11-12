@@ -166,6 +166,10 @@ class PageLayout(_Widget):
 				self.mainPageLayout.addWidget(self.sidebarParent)
 				_debugColor(self.main_tabWidget)
 		self._addMainTabwidget()
+		
+		# We have some floating widget that covers up the SearchField in the sidebar.
+		# Stll haven't found it, so just try to raise the SidebarParentWidget to avoid this problem
+		self.sidebarParent.raise_()
 
 	def _addSplitter_mainVertical(self):
 		self.mainSplitter = StatefulSplitter(self, self.objectName2018+'/mainSplitter',
@@ -382,9 +386,13 @@ class SidebarParentWidget(_Widget):
 			# HACK $$af212: The search lineEdit and button are built by
 			# page_layout.SidebarParentWidget, but then they're connected to the sidebar by
 			# EntityPage_Gui._buildSideBar()
-			self.searchButton_UGLY = SearchIconButton(self)
-			self.searchButton_UGLY.setObjectName(self.objectName()+'/SearchButton')
-			self.search_layout.addWidget(self.searchButton_UGLY)
+			b = qtw2.PushButton(parent,
+								maximumSize = (16, 16),
+								flat = True,
+								parentLayout = self.search_layout,
+								objectName = self.objectName()+'/SearchButton',
+								icon = qicons.actions.search.QIcon)
+			self.searchButton_UGLY = b
 			_spacer(self.search_layout, 6, 1)
 
 			self._buildSearchField(page_type, projectname, has_text_search)
@@ -398,14 +406,14 @@ class SidebarParentWidget(_Widget):
 		# page_layout.SidebarParentWidget, but then they're connected to the sidebar by
 		# EntityPage_Gui._buildSideBar()
 		prj = projectname
-		if page_type in ('Shot', 'Asset') and qshot.beta.omnibar_shotsearch:
-			from qshot.qt.omnibar import entitybar
-			w = entitybar.buildEntityBar(self, page_type, projectname,
-			                             showSearchIcon=False)
-			self.search_lineedit_UGLY = w
-		else:
-			from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
-			self.search_lineedit_UGLY = FunkyLineEdit(self)
+		##if page_type in ('Shot', 'Asset') and qshot.beta.omnibar_shotsearch:
+		##	from qshot.qt.omnibar import entitybar
+		##	w = entitybar.buildEntityBar(self, page_type, projectname,
+		##	                             showSearchIcon=False)
+		##	self.search_lineedit_UGLY = w
+		##else:
+		from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
+		self.search_lineedit_UGLY = FunkyLineEdit(self)
 
 		self.search_lineedit_UGLY.setPlaceholderText('Search (Control-F)')
 		self.search_lineedit_UGLY.setObjectName(self.objectName()+'/search_lineedit_UGLY')
@@ -437,36 +445,6 @@ class _MainSplitterRight(_Widget):
 			self.setContentsMargins(0,0,0,0)
 			layout.setContentsMargins(0,0,0,0)
 		self._stuff['_mainLayout'] = layout
-
-
-class SearchIconButton(QtGui.QPushButton):
-	class _UrlMenu(QtGui.QMenu):
-		copyLink_all = QtCore.Signal()
-		copyLink_selected = QtCore.Signal()
-		pasteLink = QtCore.Signal()
-		def __init__(self, parent, ):
-			super(SearchIconButton._UrlMenu, self).__init__(parent)
-			qth.makeAction(self, 'Copy Link (all)',  lambda: self.copyLink_all.emit())
-			qth.makeAction(self, 'Copy Link (selected)',  lambda: self.copyLink_selected.emit())
-			qth.makeAction(self, 'Paste Link', lambda: self.pasteLink.emit())
-
-	def __init__(self, parent):
-		super(SearchIconButton, self).__init__(parent)
-		self.setMaximumWidth(16)
-		self.setMaximumHeight(16)
-		self.setFlat(True)
-		self.setIcon(qicons.actions.search.getQIcon())
-		self.menu = self._UrlMenu(self)
-		self.setMenu(self.menu)
-		self.setStyleSheet("""
-                QPushButton::menu-indicator {
-		            image: url(:ice.png);
-                    subcontrol-origin: padding;
-                    subcontrol-position: right bottom;
-                    left: 116px;
-                }""")
-
-
 
 
 def _spacer(layout, width, height):

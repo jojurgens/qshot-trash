@@ -54,7 +54,7 @@ class SideBarGui(_SideBarGui_base):
 		self._addItems2018()
 
 		self.customSearch = CustomSearchWidget(self)
-		self.mainLayout.insertWidget(0, self.customSearch)
+		self.mainLayout.insertWidget(1, self.customSearch)
 		if self.showClearButton:
 			import qshot.qt.style.config.color as colorconf
 			with qtw2.HBoxLayout(self,
@@ -202,6 +202,7 @@ class SideBarGui(_SideBarGui_base):
 class SideBar(object):
 	_guiClass = SideBarGui
 	page_type = None
+	_searchTextTip = ''
 	_log = loggers.getLogger('SIDEBAR.SideBar')
 	def __init__(self, parent, objectName2018='', config_page=None,
 	             SEARCH_FIELD_UGLY_HACK = None, APPX=None, secretArgument=None):
@@ -228,8 +229,7 @@ class SideBar(object):
 		# page_layout.SideBarWidget, but then they're connected to the sidebar by
 		# EntityPage_Gui._buildSideBar()
 		self.SEARCH_FIELD_UGLY_HACK = SEARCH_FIELD_UGLY_HACK
-		import qshot.qt.widgets.lineEdit2 as mod
-		isinstance(SEARCH_FIELD_UGLY_HACK, mod.FunkyLineEdit)
+		self.SEARCH_FIELD_UGLY_HACK.setToolTip(self._searchTextTip)
 
 		if not objectName2018:
 			qshot.RAISE_HELL('objectname')
