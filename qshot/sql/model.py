@@ -895,7 +895,7 @@ class Slate(_b.EntityBase, DeclarativeBase,
 	##	 ' is set when the slate is created, and can\'t be changed later'), default='')
 
 	# unit setup
-	unit = sq.Column(sq.Integer, doc='For stop motion, the studio unit where shooting was done', default='')
+	unit = sq.Column(sq.String(32), doc='For stop motion, the studio unit where shooting was done', default='')
 	setup = sq.Column(sq.String(256), doc=('For stop motion, the setup of sets and tracker cameras.'
 										  'There may be multiple setups of the same set over the course of production'), default='')
 	#light_ setup = sq.Column(sq.String(128), doc='For stop motion, the studio unit where shooting was done', default='')

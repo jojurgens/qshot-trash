@@ -367,9 +367,10 @@ class Omnibar(qshot.qt.widgets.lineEdit2.FunkyLineEdit):
 
 		self._label = QtGui.QLabel(self)
 		self._label.setObjectName(self._objectName+'/spinnerLabel')
-		self._label.setMovie(self._movie)
+		#self._label.setMovie(self._movie)
 		self._label.move(self.width() - 18, 2)
 		self._label_hidden = False
+		self._label.hide()
 
 	def onTextChanged(self, text):
 		pass

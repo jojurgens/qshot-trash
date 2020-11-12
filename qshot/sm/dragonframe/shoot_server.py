@@ -8,11 +8,39 @@ sys.path.append(r'C:\qvisten_pipeline\qshot\qshot-master')
 from qshot import api, Path, wing
 #wing()
 
+import zmq
+def notify_rtshoot(topic, simplified_dragon_data):
+    assert simplified_dragon_data, "No data given"
+    #d = {"exposure_name": None, "shot": None, "image_path": None, "seq": None, "frame": None, "take": None, "action": None, "exposure": None}
+    d = {}
+    d.update(simplified_dragon_data)
+    message = json.dumps(d)
+    #shoot_callback.send_zmq_message(js)
+
+    ctx = zmq.Context.instance()
+    sck = ctx.socket(zmq.PUSH)
+    sck.connect("tcp://127.0.0.1:16001")
+    sck.send_multipart([topic, message])
+    sck.close()
+    print("Sent message")
+
+
 
 EXPOSURES= []
 def capture_complete(dragondata):
     dragondata['drtake'] = dragondata.pop('take') # layer+takenum
     dragondata['frame'] = int(dragondata['frame'])
+
+    if dragondata['action'] in ['FC', "CC"]:
+        takedir = os.path.dirname(os.path.dirname(dragondata['image_path']))
+        image_path = os.path.basename(dragondata['image_path'])
+        d = {
+            "action": dragondata["action"],
+            "takedir": takedir,
+            "frame": dragondata["frame"],
+            "image_path": image_path
+        }
+        notify_rtshoot("/shoot_server/action/"+str(dragondata['action']), d)
     
     if dragondata['action']=='FC': 
         # "G:/My Drive/Dragonframe/slate_1129.dgn/slate_1129_Take_beauty-t1/slate_1129_beauty-t1_X1/slate_1129_beauty-t1_X1_0001.cr3"
@@ -28,10 +56,6 @@ def capture_complete(dragondata):
         else:
             print('MEGA ERROR> Cannot find %s' % takedir)
             return
-    
-    if dragondata['action']=='FC':
-        pass # BENJAMIN DOES HIS THING HERE 
-
     # -------------------------------------------------------------------------------------------------
     
     if os.path.exists(takedir + '/' + image):
@@ -86,6 +110,7 @@ Waiting for message from Dragonframe. Do not close this window...
            shotstring = ', '.join(['{code} (id: {id}'.format(**shot) for shot in metadata['shots']]),
            file_created=file_created,
            **metadata)) # exif_date=exif_date,
+    notify_rtshoot("/shoot_server/debug/", dragondata)
 
 
 def handle_request(text):

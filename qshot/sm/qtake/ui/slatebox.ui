@@ -586,7 +586,7 @@ QPushButton::disabled {
            </widget>
           </item>
           <item row="1" column="1">
-           <widget class="QSpinBox" name="w_unit"/>
+           <widget class="QLineEdit" name="w_unit"/>
           </item>
          </layout>
         </item>

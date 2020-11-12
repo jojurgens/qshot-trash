@@ -55,7 +55,7 @@ class Ui_Form(object):
 		self.openUnitSetupFolderButton.setText(_fromUtf8(""))
 
 		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../../../icons/icons/actions/nounproject_folder_open.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.openUnitSetupFolderButton.setIcon(icon)
 		self.openUnitSetupFolderButton.setObjectName(_fromUtf8("openUnitSetupFolderButton"))
 		self.horizontalLayout_3.addWidget(self.openUnitSetupFolderButton)
@@ -313,7 +313,7 @@ class Ui_Form(object):
 		self.unitLabel.setObjectName(_fromUtf8("unitLabel"))
 		self.formLayout_2.setWidget(1, QtGui.QFormLayout.LabelRole, self.unitLabel)
 
-		self.w_unit = QtGui.QSpinBox(self.groupBox_4)
+		self.w_unit = QtGui.QLineEdit(self.groupBox_4)
 		self.w_unit.setObjectName(_fromUtf8("w_unit"))
 		self.formLayout_2.setWidget(1, QtGui.QFormLayout.FieldRole, self.w_unit)
 		self.verticalLayout_12.addLayout(self.formLayout_2)
