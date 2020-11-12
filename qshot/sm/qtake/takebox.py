@@ -10,7 +10,14 @@ LOG = logging.getLogger(__name__)
 _MOCK_DB = True
 
 class TakeWidget(QtGui.QGroupBox):
-	_default_layers = ['beauty', 'mockup', 'black']
+	_defaultLayers = [
+		'Beauty',
+		'Black',
+		'DummyRef',
+		'LightRef',
+		'Shadow',
+		'BlueScreen'
+	]
 	#takesSelected = QtCore.Signal(list)
 	setTakeStatusSignal = QtCore.Signal(str, list)
 	createTakeSignal = QtCore.Signal(list)
@@ -47,7 +54,7 @@ class TakeWidget(QtGui.QGroupBox):
 	def setTakes(self, takes):
 		self.takes = takes or []
 		layernames = [t['layer'] for t in self.takes]
-		for default in self._default_layers:
+		for default in self._defaultLayers:
 			if default not in layernames:
 				self.takes.append({'entity_type': 'take',
 								   'layer': default,
@@ -55,8 +62,8 @@ class TakeWidget(QtGui.QGroupBox):
 								   'status': 'wtg',
 								   'id': None})
 		for t in self.takes:
-			t['required'] = t['layer'] in self._default_layers and t['status'] != 'omt'
-			t['code'] = '{layer}-t{takenum}'.format(**t)#t['layer'] in self._default_layers and t['status'] != 'omt'
+			t['required'] = t['layer'] in self._defaultLayers and t['status'] != 'omt'
+			t['code'] = '{layer}-t{takenum}'.format(**t)#t['layer'] in self._defaultLayers and t['status'] != 'omt'
 
 		self.takes = sorted(self.takes, key=lambda x: x['layer'])
 		self.treeWidget.setTakes(self.takes)
