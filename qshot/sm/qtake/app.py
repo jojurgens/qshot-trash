@@ -103,8 +103,8 @@ class Qtake(object):
 				print ('No', k)
 				continue
 			guiValue, dbValue = values[k], slate[k]
-			if k=='unit':
-				guiValue = int(guiValue) or None
+			#if k=='unit':
+			#	guiValue = int(guiValue) or None
 
 			if (dbValue != guiValue
 			    and not (guiValue in ('', None) and dbValue in ('', None))
@@ -153,7 +153,6 @@ class Qtake(object):
 			Path(setupdir).startfile()
 		else:
 			raise OSError('Could not find %s' % setupdir)
-
 
 	def create_mock_frame(self, layer, takenum):
 		paths = self.paths_local(layer, takenum)

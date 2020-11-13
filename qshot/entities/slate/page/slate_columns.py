@@ -39,8 +39,8 @@ class ColumnConfig(ColumnConfig):
 			('shoot_end',     'Shoot End',   'date',      True,  {'hidden': True, 'columnGroup': 'Shoot'}),
 			('unit',          '',            'int',       True,  {'hidden': True, 'columnGroup': 'Shoot'}),
 			#('optitrack',     '',            'bool',      True,  {'hidden': True, 'columnGroup': 'Shoot'}),
-			('setup',        'Unit Setup',   'str',       True,  {'hidden': True,'columnGroup': 'Shoot'}),
-			('hdri',         '',             'str',       True,  {'columnGroup': 'Shoot'}),
+			('setup',        'Unit Setup',   'str',       False,  {'hidden': True,'columnGroup': 'Shoot'}),
+			('hdri',         '',             'str',       False,  {'columnGroup': 'Shoot'}),
 
 			('camera',     '',               'str',      True,  {'hidden': True, 'columnGroup': 'Camera'}),
 			('lens',       '',               'str',      True,  {'columnGroup': 'Camera'}),
@@ -50,9 +50,9 @@ class ColumnConfig(ColumnConfig):
 			('aperture',     '',            'float',     True,  {'columnGroup': 'Camera', 'hidden': True}),
 			('rotate',       '',             'bool',     True,  {'columnGroup': 'Camera', 'hidden': True}),
 
-			('local_shoot',   '',            'bool',     True,  {'hidden': True, 'columnGroup': 'Files'}),
-			('local_purged',  '',            'bool',     True,  {'hidden': True, 'columnGroup': 'Files'}),
-			('moved',         '',            'bool',     True,  {'hidden': True, 'columnGroup': 'Files'}),
+			#('local_shoot',   '',            'bool',     True,  {'hidden': True, 'columnGroup': 'Files'}),
+			#('local_purged',  '',            'bool',     True,  {'hidden': True, 'columnGroup': 'Files'}),
+			#('moved',         '',            'bool',     True,  {'hidden': True, 'columnGroup': 'Files'}),
 			('machine',       '',            'str',      True,  {'hidden': True, 'columnGroup': 'Files'})
 		]
 

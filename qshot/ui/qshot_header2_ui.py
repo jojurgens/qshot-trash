@@ -80,7 +80,6 @@ class Ui_MainWindow(object):
 		self.logoButton.setText(_fromUtf8(""))
 
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot_deploy-dev/qshot/icons/icons/qvisten/rulletrappen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.logoButton.setIcon(icon1)
 		self.logoButton.setIconSize(QtCore.QSize(48, 48))
 		self.logoButton.setFlat(True)
@@ -1257,6 +1256,7 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_5.addWidget(self.test_db_warning)
 
 		self.linkButton_2 = QtGui.QPushButton(self.top_navBar_scrollAreaWidgetContents)
+		self.linkButton_2.hide()
 		self.linkButton_2.setMaximumSize(QtCore.QSize(67, 16777215))
 		self.linkButton_2.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.linkButton_2.setStyleSheet(_fromUtf8("QPushButton{\n"
@@ -1285,7 +1285,7 @@ class Ui_MainWindow(object):
 "QPushButton:hover{color:orange;}"))
 
 		icon3 = QtGui.QIcon()
-		icon3.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot_deploy-dev/qshot/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon3.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.login_button.setIcon(icon3)
 		self.login_button.setIconSize(QtCore.QSize(14, 14))
 		self.login_button.setFlat(True)
@@ -1302,7 +1302,7 @@ class Ui_MainWindow(object):
 "QPushButton:hover{color:orange;}"))
 
 		icon4 = QtGui.QIcon()
-		icon4.addPixmap(QtGui.QPixmap(_fromUtf8("../../icons/icons/actions/config_dark.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon4.addPixmap(QtGui.QPixmap(_fromUtf8("c:/qvisten_pipeline/qshot/icons/icons/actions/config_dark.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.toolButton.setIcon(icon4)
 		self.toolButton.setIconSize(QtCore.QSize(18, 18))
 		self.toolButton.setFlat(True)
@@ -1837,6 +1837,7 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_4.addWidget(self.button_open_projectdir)
 
 		self.linkButton = QtGui.QPushButton(self.subTopBar)
+		self.linkButton.hide()
 		self.linkButton.setMaximumSize(QtCore.QSize(20, 16777215))
 		self.linkButton.setFocusPolicy(QtCore.Qt.NoFocus)
 		self.linkButton.setStyleSheet(_fromUtf8("QPushButton{\n"
@@ -2049,7 +2050,7 @@ class Ui_MainWindow(object):
 		self.actionRestore_Defaults = QtGui.QAction(MainWindow)
 
 		icon10 = QtGui.QIcon()
-		icon10.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot_deploy-dev/qshot/icons/icons/actions/undo_grey_14.gif")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon10.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/icons/actions/undo_grey_14.gif")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.actionRestore_Defaults.setIcon(icon10)
 		self.actionRestore_Defaults.setObjectName(_fromUtf8("actionRestore_Defaults"))
 
@@ -2069,7 +2070,7 @@ class Ui_MainWindow(object):
 		self.actionShow_Database_Connections = QtGui.QAction(MainWindow)
 
 		icon12 = QtGui.QIcon()
-		icon12.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot_deploy-dev/qshot/icons/icons/database.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon12.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/qshot/icons/icons/database.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.actionShow_Database_Connections.setIcon(icon12)
 		self.actionShow_Database_Connections.setObjectName(_fromUtf8("actionShow_Database_Connections"))
 

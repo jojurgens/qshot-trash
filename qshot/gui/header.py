@@ -28,7 +28,7 @@ import menus
 LOG = loggers.getLogger(__name__)
 SHOW_MENUBAR = False
 
-_extra_debug_buttons = qshot.USERNAME in ('jo', 'jo.jurgens')
+_extra_debug_buttons = qshot.USERNAME in ('jo', 'jo.jurgens') or 'dev' in __file__
 _OPTIONS = {
     'button_duplicate':  _extra_debug_buttons,
     'button_logwindow':  _extra_debug_buttons,
@@ -83,6 +83,10 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		##except Exception as err:
 		##	LOG.exception(err)
 		self.noteCountLabel.hide() # this now workie
+		self.linkButton_2.hide()
+		self.linkButton.hide()
+		self.login_button.setIcon(qicons.qshot.User.QIcon)
+		self.toolButton.setIcon(qicons.actions.config_dark.QIcon)
 
 	def setActive(self, state):
 		LOG.nag(str(state))
