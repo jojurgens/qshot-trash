@@ -1,3 +1,5 @@
+# -*- coding: utf-8 -*-
+
 from __future__ import print_function as _print_function
 
 import qshot
@@ -56,9 +58,13 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 
 	def _populateCombos(self):
 		for combo, values in (
-			(self.gui.w_camera, []),
+			(self.gui.w_camera, ['31', '32', '33', '34', '35', '36']),
 			(self.gui.w_lens, dragon_config.get_lenses()),
-			(self.gui.w_machine, ['KR-SM01', 'KR-SM02', 'KR-SM03', 'KR-SM04'])):
+			(self.gui.w_machine, ['KR-SM01', 'KR-SM02', 'KR-SM03', 'KR-SM04']),
+			(self.gui.w_lighting_camera, ['Morten', 'Niels']),
+			(self.gui.w_camera_assistant, [u'Ørjan', 'Hilde-Marie', 'Lars']),
+			):
+
 			combo.clear()
 			combo.addItem('')
 			[combo.addItem(v) for v in values]

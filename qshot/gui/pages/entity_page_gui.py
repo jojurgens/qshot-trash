@@ -438,18 +438,6 @@ class EntityPage_Gui(object):
 		                         secretArgument = 92232372309,
 		                         APPX=self.app2018)
 
-		# HACK $$af213: The search lineEdit and button are built by
-		# page_layout.SideBarWidget, but then they're connected to the sidebar by
-		# EntityPage_Gui._buildSideBar()
-		b = sidebar.SEARCH_BUTTON_UGLY_HACK = self.page_layout.sidebarParent.searchButton_UGLY
-
-		b.menu.copyLink_all.connect(
-		    lambda: self._command_delegator('copyLink_all', {'caller': self}))
-		b.menu.copyLink_selected.connect(
-		    lambda: self._command_delegator('copyLink_selected', {'caller': self}))
-		b.menu.pasteLink.connect(
-		    lambda: self._command_delegator('pasteLink', {'caller': self}))
-
 		saved_text = sidebar.sideBarPrefs.get('text_search')
 		if saved_text:
 			# todo 2015-06-02: completely wrong place for this to happen
