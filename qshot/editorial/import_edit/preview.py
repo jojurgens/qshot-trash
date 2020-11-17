@@ -214,7 +214,7 @@ class Html(object):
 			'create_versions': [],
 			'update_versions': [],
 		}
-		for code, ch in app.importer.changes.items():
+		for code, ch in self._app.importer.changes.items():
 			if ch['create_shot']:
 				changes['create_shots'].append(ch['shot'])
 			else:

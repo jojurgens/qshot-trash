@@ -21,12 +21,14 @@ has_shotform = ['solan2', 'solan3', 'hakkebakke', 'knutsen2', 'kutoppen2',  'auk
 has_shotform_2020 = ('kardemommeby', 'big_buck_bunnny', 'qshot_test_project', 'momme')
 
 if _beta.PLAYLISTS:
-	has_review = ['sabeltann', 'qshot_test_project', 'big_buck_bunny', 'knerten5', 'knutsen2', 'kutoppen2', 'kardemommeby', ]
+	has_review = ['sabeltann', 'qshot_test_project', 'big_buck_bunny', 'knerten5',
+				  'knutsen2', 'kutoppen2', 'kardemommeby', ]
 else:
 	has_review = []
 
 if _beta.CUTLISTS:
-	has_cutlists = ['sabeltann', 'qshot_test_project', 'big_buck_bunny', 'knerten5', 'knutsen2', 'kutoppen2', 'kardemommeby', ]
+	has_cutlists = ['sabeltann', 'qshot_test_project', 'big_buck_bunny',
+					'knerten5', 'knutsen2', 'kutoppen2', 'kardemommeby', ]
 else:
 	has_cutlists = []
 

@@ -13,5 +13,5 @@ omnibar_shotsearch = False
 show_eventlog = _qshot.DEV
 task_datefilters = False
 
-PLAYLISTS = _qshot.USERNAME == 'jso'
-CUTLISTS  = _qshot.USERNAME in ('jo.jurgens','carl','svein.otto.vesteng')
+PLAYLISTS = _qshot.USERNAME == 'jo.jurgensXX'
+CUTLISTS  = _qshot.USERNAME in ('jo.jurgens', 'lSXXXarspetter.iversen')

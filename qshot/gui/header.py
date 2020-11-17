@@ -82,9 +82,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		##		self.noteCountLabel.noteCountThread.start()
 		##except Exception as err:
 		##	LOG.exception(err)
-		self.noteCountLabel.hide() # this now workie
-		self.linkButton_2.hide()
-		self.linkButton.hide()
+		self.noteCountLabel.hide()
 		self.login_button.setIcon(qicons.qshot.User.QIcon)
 		self.toolButton.setIcon(qicons.actions.config_dark.QIcon)
 
@@ -557,7 +555,7 @@ class ProjectNavBar(object):
 			LOG.nag('Show Movie tab')
 			hideOverride.append('Movie')
 
-		if projectname in  ('kardemommeby', 'solan2'): # dbconfig
+		if projectname in ('kardemommeby',): # dbconfig
 			hideOverride.append('Slate')
 
 		if projectname in qsconfig.projects.has_takes:
@@ -597,12 +595,12 @@ class ProjectNavBar(object):
 	def setCheckedLink(self, pageType, blockSignals=True):
 		LOG.nag('')
 		name = 'pageLink_'+str(pageType)
-		if hasattr(self._header, name):
-			button = getattr(self._header, name)
-			button.blockSignals(blockSignals)
-			button.setChecked(True)
-			button.blockSignals(False)
-
+		for k, v in self._header.__dict__.items():
+			if k.startswith('pageLink_') and isinstance(v, QtGui.QPushButton):
+				button = getattr(self._header, name)
+				v.blockSignals(blockSignals)
+				v.setChecked(k==name)
+				v.blockSignals(False)
 
 class StatusBarContents(object):
 	def __init__(self, daddy, statusbar):
