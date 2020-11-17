@@ -1,5 +1,5 @@
 from __future__ import print_function as _print_function
-
+import json
 import datetime as dt
 import qshot
 from qshot import api, Path
@@ -69,29 +69,32 @@ class Qtake(object):
 
 	def _write_take_jsonfile(self, slate, take, paths):
 		# json data. will clean this up
-		jsondata = {
+		if isinstance(slate, dict):
+			from qshot.sql.model import Slate
+			slate = Slate.find_one(Slate.id==slate['id'])
+		takedata = {
 			'layer':     take['layer'],
 			'takenum':   take['takenum'],
-			'animator':  take['animator'],
-			'lens':      take['lens'],
-			'aperture':  take['aperture'],
-			'camera':    take['camera'],
-			'comment':   take['comment'],
+			'animator':  slate['animator'],
+			'lens':      slate['lens'],
+			'aperture':  slate['aperture'],
+			'camera':    slate['camera'],
+			'setup':     slate['setup'],
+			'hdri':      slate['hdri'],
 			'project':   qshot._entity_hash(slate.project),
 			'slate':     qshot._entity_hash(slate),
 			'shots':     qshot._entity_hash(slate.shots),
 			'take':      qshot._entity_hash(take),
 			'created':   dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-			'lighting_camera':  take['lighting_camera'],
-			'camera_assistant': take['camera_assistant'],
-			'qshot_version':    qshot.__version__,
+			'lighting_camera':  slate['lighting_camera'],
+			'camera_assistant': slate['camera_assistant'],
+			'qshot_version':    qshot.__version__
 			}
 
 		# Write the qshot.json metadata file
-		import json
 		metafile = Path(paths['xml']).parent / 'qshot.json'
 		with open(metafile, 'w') as f:
-			json.dump(jsondata, f, indent=4)
+			json.dump(takedata, f, indent=4, sort_keys=True)
 
 	def update_slate(self, **values):
 		#self._log.debug('')
@@ -118,9 +121,54 @@ class Qtake(object):
 			changes.update({'entity_type': 'Slate', 'id': slate.id})
 			self.slate.update(changes)
 			slate.commit()
+
+			self.slate = api.find_one('Slate', id=self.slate['id'], map_entity=False)
+
+			if any([k in changes for k in ('lens', 'camera', 'setup', 'hdri')]):
+				self._update_take_metadata_files()
 			return changes
 		else:
 			return False
+
+	def _update_take_metadata_files(self):
+		"""
+		Updates the lens anc camera info on all takes in slate if this is
+		canged by user in QTake gui"""
+		# This overlaps with some of the stuff that is run by create_take(),
+		# but don't wanna risk changing too much at this point
+		takes = self.fetch_takes()
+
+		for take in takes:
+			changed = {}
+			paths = self.paths_local(take['layer'], take['takenum'])
+			metafile = Path(paths['xml']).parent / 'qshot.json'
+			if not metafile.exists():
+				print('Missing qshot.json: %s' % metafile)
+				self._write_take_jsonfile(self.slate, take, paths)
+				continue
+
+			with open(metafile, 'r') as f:
+				takedata = json.load(f)
+			for k in ('camera', 'lens', 'setup', 'hdri',
+					  # None critical stuff - but might as well update that too:
+					  'animator', 'aperture', 'lighting_camera', 'camera_assistant'):
+				old, new = takedata.get(k), self.slate[k]
+
+				if (old != new
+					and not (old in ('', None) and new in ('', None))
+					and not (old in (None, '') and new in (0, '0') and k=='aperture')):
+					print('%s - update qshot.json %s: %s > %s'
+						  % (take['code'], k, old, new))
+					takedata[k] = new
+					changed[k] = (old, new)
+			if changed:
+				takedata.setdefault('changes', [])
+				changed['changes'] = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+				takedata['changes'].append(changed)
+
+				with open(metafile, 'w') as f:
+					print('Write %s' % metafile)
+					json.dump(takedata, f, indent=4, sort_keys=True)
 
 	def set_take_status(self, status, takes):
 		ids = [t['id'] for t in takes if t['id']]
@@ -141,7 +189,7 @@ class Qtake(object):
 
 	def open_takedir(self, take):
 		paths = self.paths_local(take['layer'], take['takenum'])
-		paths['take_dir'].startfile
+		paths['take_dir'].startfile()
 
 	def open_setupdir(self, what):
 		setupdir = r'N:/kardemommeby/feature/element'

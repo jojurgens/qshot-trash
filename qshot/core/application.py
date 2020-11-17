@@ -473,12 +473,14 @@ class Application(object):
 		self.gui.__dict__ = {}
 		self.registry.__dict__ = {}
 		self.__dict__  = {}
-		import qshot.sql.session as session
-		session.SESSION.close()
-		if session.EVENTLOG_SESSION:
-			session.EVENTLOG_SESSION.close()
-
-
+		try:
+			import qshot.sql.session as session
+			session.SESSION.close()
+			if session.EVENTLOG_SESSION:
+				session.EVENTLOG_SESSION.close()
+		except Exception as err:
+			if 'Lost connection to MySQL server during query' not in str(err):
+				raise type(err), err, sys.exc_info()[2]
 
 		#from qshot.qt import QtGui, QtCore
 ##		def remove_qt_refs(data):
