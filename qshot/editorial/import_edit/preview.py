@@ -2,7 +2,7 @@ import pprint
 
 import qshot
 from qshot import Path, sdict
-from app import ImportEdl, Importer
+from app import ImportEdl, Importer, _DEFAULTS
 from qshot.editorial.import_edit.support import _extract_shotdata
 from qshot.lib.edl import EDL as edl
 from qshot.sql.model import Activity
@@ -73,7 +73,8 @@ class _ChangePreview(sdict):
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
 
 	def __init__(self, app, importer, project, sequence, shots,
-	             show_properties=False, show_shots=True):
+	             show_properties=False, show_shots=True,
+				 auto_rename_shots=_DEFAULTS.auto_rename_shots):
 		self.app = app
 		self._importer = importer
 		self._options = {
@@ -98,7 +99,11 @@ class _ChangePreview(sdict):
 		self.existing_sequence = sequence
 		self.create_sequence = imp._seqname if sequence is None else False
 
-		imp._set_shotnames(cuts)
+		if auto_rename_shots:
+			imp._set_shotnames(cuts)
+		else:
+			imp.matches = imp._match_cuts_to_shots()
+
 		create_shots = []
 		for c in cuts:
 			if c.CODE not in shots:
@@ -187,21 +192,41 @@ class Html(object):
 		##    self.importer._get_database_records(auto_create=False, print_=False)
 		return self._app.preview()._repr_html_()
 
-	@property
 	def changes(self):
 		"""Pretty print a html list of changes that have been made"""
 		text = []
-		for code, ch in self._app.importer.changes.items():
+		for code, ch in app.importer.changes.items():
 			entry = [code]
 			entry.append(('  CREATED shot %s' if ch['create_shot']
-			              else 'Updated shot %s') % ch['shot_id'])
+						  else 'Updated shot %s') % ch['shot']['id'])
 
-			entry.append(('  CREATED version %s' if ch['create_version']
-			              else 'Updated version %s') % ch['version_id'])
+			entry.append(('  CREATED version %s (%s)' if ch['create_version']
+						  else 'Updated version %s (%s)') % (ch['version']['code'], ch['version']['id']))
 			text.append('\n'.join(entry))
 			text.append('-' * 60)
 		print '\n'.join(text)
 
+	def changecount(self):
+		text = []
+		changes = {
+			'create_shots': [],
+			'update_shots': [],
+			'create_versions': [],
+			'update_versions': [],
+		}
+		for code, ch in app.importer.changes.items():
+			if ch['create_shot']:
+				changes['create_shots'].append(ch['shot'])
+			else:
+				changes['update_shots'].append(ch['shot'])
+			if ch['create_version']:
+				changes['create_versions'].append(ch['version'])
+			else:
+				changes['update_versions'].append(ch['version'])
+		print('Created %i shots' % len(changes['create_shots']))
+		print('Updated %i shots' % len(changes['update_shots']))
+		print('Created %i versions' % len(changes['create_versions']))
+		print('Updated %i versions' % len(changes['update_versions']))
 
 	@property
 	def cuts(self):

@@ -39,6 +39,8 @@ if not MAIN_LOGGER.handlers:
 	loggers.addSocketHandler(MAIN_LOGGER)
 	##loggers.addStdoutHandler(MAIN_LOGGER)
 
+class _DEFAULTS:
+	auto_rename_shots = 0
 
 class Importer(object):
 	"""
@@ -58,9 +60,15 @@ class Importer(object):
 	**`edit_name`**:
 	Specify the edit's version name, if it's not simply ``{sequence}_animatic{n}_v00{n}``
 
-	**`enforce_start_on_zero`**
+	**`enforce_start_on_zero`** (default False):
 	If True, raise an exception if edl does not start on 00:00:00:00
-	"""
+
+	**`auto_rename_shots`** (default False):
+	The default beahviour is to use the same names for shots as the names of the
+	source clips in the EDL. When `auto_rename_shots` is True, shots are renamed
+	according to Qvisten standard, starting at s001.0
+
+	""" # auto_rename_shots
 	# IMPORTANT: Some of the functionality in this class will be moved to the
 	# App. We currently call App's methods - eventually this class will just
 	# be fed the data it needs from the app.
@@ -72,6 +80,7 @@ class Importer(object):
                  cut_range = None,
                  fps = 24,
                  paths = None,
+				 auto_rename_shots = _DEFAULTS.auto_rename_shots,
                  enforce_start_on_zero = True):
 		loc = locals().copy(); del(loc['self'])
 		assert isinstance(app, ImportEdl)
@@ -79,6 +88,7 @@ class Importer(object):
 		assert sequence is None or isinstance(sequence, basestring)
 		assert isinstance(edit_name, basestring)
 		assert isinstance(version_number, int)
+		assert isinstance(auto_rename_shots, bool)
 
 		self.__dict__ = loc
 		self.app = app
@@ -104,20 +114,23 @@ class Importer(object):
 		self.result = None
 		self.shots = {}
 		self.fps = fps
+		self.auto_rename_shots = auto_rename_shots
 		self.version_number = version_number # VERSION!
 		##self.args = {'enforce_start_on_zero': enforce_start_on_zero, 'fps': fps}
 
 	def execute(self,
                 create_new_shots = True,
                 overwrite_data = True,
-                auto_name_shots = True,
+                auto_rename_shots = None,
 	            create_versions = True,
                 dry_run = None,
                 export_thumbnails = True):
 		# FixMe: What args to pass to execute() and what to constructor
+		if auto_rename_shots is None:
+			auto_rename_shots = self.auto_rename_shots
 		msg = ('Importer.execute(create_new_shots={create_new_shots},'
 		       ' overwrite_data={overwrite_data}, create_versions={create_versions},'
-               ' auto_name_shots={auto_name_shots}, dry_run={dry_run},'
+               ' auto_rename_shots={auto_rename_shots}, dry_run={dry_run},'
                ' export_thumbnails={export_thumbnails})'.format(**locals()))
 		self._log.notice(msg);
 		print(msg)
@@ -149,7 +162,7 @@ class Importer(object):
 		else:
 			self._shots_before_changes_applied = None
 
-		if auto_name_shots:
+		if auto_rename_shots:
 			# Auto rename shots in cutlist according to Qvisten standard -
 			# {seqname}_s001.0 etc
 			# This should never be used when updating an existing edit
@@ -266,7 +279,7 @@ class Importer(object):
 		* *'code'* - Match by cut/shot name. This asumes that the edit uses movs with the same names as in the database
 		* *'edit'* - Math by cut/edit in/out values.
 		"""
-		#if match_by=='code':
+		# fixMe: Should this be a visitor?
 		cuts_by_name = {}
 		dupes = []
 		for c in self.cuts:
@@ -530,6 +543,7 @@ class ImportEdl(object):
                  path_movie = '',
                  path_edl = '',
                  enforce_start_on_zero = True,
+				 auto_rename_shots = _DEFAULTS.auto_rename_shots,
                  visitors = None,
                  dry_run = False):
 		##super(ImportEdl, self).__init__(project=project)
@@ -567,11 +581,11 @@ class ImportEdl(object):
 		isinstance(self.visitors, Visitors)
 
 	def init(self):
+		"""Instances paths and edl classes, reads the edl and extracts cut data from it"""
 		if 'cuts' in self.__dict__:
 			# Looks like app has been inited already
 			return
-		# Init ``EditPaths``
-		self.paths = self.get_editpaths()
+		self.paths = self.get_editpaths() # Init ``EditPaths``
 
 		# Extract cut info from edl file using ``edl.EditList``
 		self.cuts = self.read_edl(self.args['fps'],
@@ -596,6 +610,7 @@ class ImportEdl(object):
 		    version_number = self.args['version_number'],
 		    cut_range      = self.args['cut_range'],
 		    fps            = self.args['fps'],
+			auto_rename_shots = self.args['auto_rename_shots'],
 		    visitors       = self.visitors,
 		    enforce_start_on_zero = self.args['enforce_start_on_zero'],)
 		args.update(kwargs)
@@ -606,7 +621,6 @@ class ImportEdl(object):
 	def import_sequence(self,
 	                    create_new_shots = True,
                         overwrite_data = True,
-	                    auto_name_shots = True,
 	                    create_versions = True,
                         export_thumbnails = False,
                         export_audio = False,
@@ -619,7 +633,6 @@ class ImportEdl(object):
 		LOG.debug('import_sequence with %s' % self.importer)
 		self.importer.execute(create_new_shots = True,
 		                      overwrite_data = overwrite_data,
-                              auto_name_shots = auto_name_shots,
 		                      create_versions = create_versions,
 		                      export_thumbnails = True,
                               dry_run=self.dry_run)
@@ -703,6 +716,7 @@ class ImportEdl(object):
 			print ('Cannot continue when edl starts on another number than 0.'
                    '\nInstance `ImportEdl` with `enforce_start_on_zero` to avoid this error')
 			raise Exception('The sequence starts on %i, not 0' % cuts[0].edit_in.frame)
+
 		cuts2 = self.visitors.process_cutlist(self, cuts)
 		return cuts2
 
@@ -796,7 +810,8 @@ class ImportEdl(object):
 		project, sequence, shots = imp._get_database_records(auto_create_sequence=False,
                                                              preview=True, print_=False)
 		self._changepreview = _ChangePreview(self, imp, project, sequence, shots,
-                                             show_properties, show_shots)
+                                             show_properties, show_shots,
+											 self.args['auto_rename_shots'])
 		return self._changepreview
 
 	def changelist(self):
