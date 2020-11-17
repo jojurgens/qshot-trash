@@ -147,7 +147,7 @@ def connect(dictcursor=True):
 	if dictcursor:
 		kwargs['cursorclass'] = MySQLdb.cursors.DictCursor
 
-	if qshot._KARDEMOMME_FIXES:
+	if qshot._LOCATION=='kristiansand':
 		tm = time.time()
 		connection = MySQLdb.connect(**kwargs)
 		msg = ('API: Connect in {:.2f} seconds {}'
@@ -158,6 +158,33 @@ def connect(dictcursor=True):
 
 	return connection
 
+"""
+
+import qshot.sql.helpers as sqh
+def execute_query(*args, **kwargs):
+	if qshot._KARDEMOMME_FIXES and not kwargs.get('scoped_session'):
+		kwargs.pop('query_name', '')
+		record_class = kwargs.pop('record_class', None)
+		inject = kwargs.pop('inject', None)
+
+		result = sqh._sq_exe(*args, **kwargs)
+
+		if inject:
+			if isinstance(inject, (list, tuple)):
+				inject = dict(*zip(inject))
+			for k, v in inject.items():
+				for res in result:
+					res[k] = v
+		if record_class:
+			result = map(record_class, result)
+		return result
+
+	else:
+		return _mysqldb_execute_query(*args, **kwargs)
+
+
+def _mysqldb_execute_query(statement,
+"""
 
 def execute_query(statement,
             query_name = '',

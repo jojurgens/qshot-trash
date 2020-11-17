@@ -2,7 +2,7 @@ from __future__ import print_function
 import os, sys, socket, time, datetime
 import socket as _socket
 
-__version__ = '3.1-beta13'
+__version__ = '3.1-beta14'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
 
@@ -101,7 +101,9 @@ def set_sys_path():
 		syspath2.append(r'S:\pipeline\qscripts\qtemplates\qtemplates-dev')
 		syspath2.append(r'S:\pipeline\qscripts\qpath\qpath-dev')
 
-	if KARDEMOMME_FIXES and EXTERNAL_PACKAGES + '\\studio' not in sys.path:
+	if (KARDEMOMME_FIXES
+		and HOSTNAME!='stasjon109'
+		and EXTERNAL_PACKAGES + '\\studio' not in sys.path):
 		print('Add local studio-master to sys.path')
 		syspath2.insert(1, EXTERNAL_PACKAGES + '\\studio')
 	elif not any(['/studio/studio' in p.replace('\\', '/') for p in sys.path]):

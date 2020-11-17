@@ -127,6 +127,7 @@ PIPELINE_STEPS = _(
                           'model',
                           'scan',
                           'look',
+                          'lynx',
                           'cloth',
                           'groom',
                           'shapes',
