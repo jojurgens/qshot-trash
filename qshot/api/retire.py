@@ -15,6 +15,19 @@ import qshot.api.retire as xx;
 print([x for x in dir(xx) if x.startswith('retire') or x.startswith('purge')]
 """
 
+### Slates
+##x_Slate_Asset    = sqh.setup_many_to_many(Slate, Asset, lazy='select')
+##x_Slate_Sequence = sqh.setup_many_to_many(Slate, Sequence, lazy='select')
+##x_Slate_Shot     = sqh.setup_many_to_many(Slate, Shot, lazy='select')
+###x_Slate_Take     = sqh.setup_many_to_many(Slate, Take, lazy='select')
+##x_Slate_Note     = sqh.setup_many_to_many(Slate, Note, lazy='select')
+##sqh.setup_one_to_many(Slate, Shotgroup)
+##sqh.setup_one_to_many(Slate, Take)
+##sqh.setup_one_to_many(SmUnitSetup, Slate)
+##sqh.setup_one_to_many(SmLightSetup, Slate)
+###sqh.setup_one_to_many(StudioSetup, Slate)
+##x_UnitSetup_Asset  = sqh.setup_many_to_many(SmUnitSetup, Asset, lazy='select')
+
 
 config = {
     'Asset': {
@@ -35,6 +48,11 @@ config = {
     'Take': {
         'parents': ['Project', 'Sequence', 'Shot'],
         'children': ['Version'],
+        },
+    'Slate': {
+        'parents': ['Project', 'Sequence', 'Shot', 'Asset',
+					'Shotgroup', 'SmUnitSetup', 'SmLightSetup'],
+        'children': ['Take', 'Note', 'Assetfile'],
         },
     'Version': {
         'parents': ['Project', 'Sequence', 'Shot', 'Take']
@@ -549,8 +567,36 @@ def retire_take(rec, commit=True, totally=True):
 
 	if totally:
 		return retire
-##if __name__=='__main__':
-##	retire_take(4423)
+
+
+def retire_slate(rec, commit=True, totally=True):
+	# todo 2015-10-19: retire versions?
+	rec = resolve_entity('Take', rec)
+	if totally:
+		retire = Retired(entity_type = rec.__tablename__,
+		                 entity_id = rec.id,
+		                 code = rec.code,
+		                 projectname = rec.projectname,
+		                 data ={'shots': [x.id for x in rec.shots],
+		                        'sequence': rec.sequence_id,
+		                        #'notes': [x.id for x in rec.notes],
+		                        'versions': [x.id for x in rec.versions],
+		                        'project_id': rec.project_id,
+		                        'environment': qshot.get_environment(minimal=True) })
+		retire.add_to_session()
+	_prnt(rec)
+
+	_unlink_parents(rec)
+	_retire_children(rec)
+
+	rec.code =  rec.code+'(RETIRED)'
+	rec.retired = True
+
+	if commit:
+		rec.commit(catch_errors=False)
+
+	if totally:
+		return retire
 
 
 def restore_take(id):
@@ -608,9 +654,16 @@ def retire_message(entity_type, code, operation='delete', wrap_length=79):
 			entity_type += ("<br><br>Doing this will remove the note for good. "
 						    "This is not the same as closing a note.")
 	if entity_type == 'Sequence':
-		message += ("<br><br>Doing this will DELETE ALL SHOTS that are linked to {this_these} "
+		message += ("<br><br>Doing this will DELETE all shots that are linked to {this_these} "
 				    "sequence{s}, and all tasks, notes and versions that are linked "
 				    "to those shots.")
+
+	if entity_type == 'Slate':
+		message += ("<br><br>Doing this will DELETE all takes amd shoot versions"
+					" that are linked to {this_these}"
+				    " slates{s} - as well as tasks, notes and gallery items that are linked"
+				    " to those shots. Any link to {this_these} slates{s} will be removed"
+					" from shots, sequences, assets")
 
 ## "The {type} will be unlinked from any {parents} it is currently linked to. "
 ##	parents = {'Asset': 'project, sequence and scenes',
