@@ -147,6 +147,11 @@ class CreateThumbnailFilmstrip(object):
 			= self._get_frames_framenums(self.create_filmstrip, self.length,
 										 ent, self.ext, self.path)
 
+		if not self.frames:
+			# Oh no, version has just one frame or something
+			self.frames = [self.path % self.entity.source_in]
+			self.create_filmstrip = False
+
 		#if len(self.frames) < 2:
 		#	# Too short, man
 		#	self.create_filmstrip = False
