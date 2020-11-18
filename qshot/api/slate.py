@@ -9,12 +9,17 @@ import _base as base
 
 def create_slate(project, shots=None, unit='', setup='', shoot_start=None, shoot_end=None,
 				 optitrack=False, moco=False, shotgroup=None, name='',
-				 auto_set_name=True, add_to_session=True, commit=True):
+				 auto_set_name=True, add_to_session=True, commit=True, **kwargs):
 
 	if commit and not add_to_session:
 		raise qshot.ArgumentError('Cannot commit without adding to session')
 	if project is None:
 		raise qshot.ArgumentError('Project not specified')
+	if kwargs:
+		unknown = [k for k in kwargs if k not in m.Slate.columns()]
+		if unknown:
+			raise qshot.exc.SchemaError('Unknown column%s: %s'
+							% ('' if len(unkown)==1 else 's', ', '.join(unknown)))
 
 	project = base.resolve('Project', project)
 	shots = base.resolve('Shot', shots, joinedload=['sequence', 'assets'],
@@ -31,6 +36,7 @@ def create_slate(project, shots=None, unit='', setup='', shoot_start=None, shoot
 	count = len(m.Slate.find(m.Slate.project_id==project.id, precommit=False))
 	args['code'] = name or 'slate_%04d' % (count+1)
 	args['name'] = name or args['code']
+	args.update(kwargs)
 
 	# Create the slate
 	slate = m.Slate(**args)
