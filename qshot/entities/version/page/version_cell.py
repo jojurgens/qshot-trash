@@ -183,6 +183,8 @@ class VersionMasterDelegate(qgrid_delegates.CheckBoxDelegate):
 	# custom icon disabled
 	def paint(self, painter, option, index):
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+		if itemX.isGroupingRow:
+			return
 
 		step = (rowDataX['step'] \
 		        if rowDataX['master'] else 'none')
