@@ -450,7 +450,7 @@ if 1:
 			localpath = filmstrip_path.replace('\\', '/')\
 				                      .lower()\
 			                          .replace('s:/pipeline/qshot_storage2/thumbnails', 'C:/qvisten_pipeline/qshot_thumbnails')
-			if not os.path.exists(localpath):
+			if not os.path.exists(localpath) and os.path.exists(filmstrip_path):
 				qshot.Path(filmstrip_path).copy(localpath)
 				print(localpath)
 			pixmap = QtGui.QImage(localpath)

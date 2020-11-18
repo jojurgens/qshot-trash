@@ -21,14 +21,31 @@ def _getThumbnailPath(pathTemplate, thumbSize, globalGridOptions):
 	if '%' in pathTemplate:
 		path = pathTemplate % thumbSize
 	else:
-		path = pathTemplate
+		path = pathTemplate3
 	if qshot._KARDEMOMME_FIXES:
 		localpath = path.replace('\\', '/')\
 		                .lower()\
 		                .replace('s:/pipeline/qshot_storage2/thumbnails', 'C:/qvisten_pipeline/qshot_thumbnails')
 		if not os.path.exists(localpath):
-			Path(path).copy(localpath)
-			print(localpath)
+			path = Path(path)
+			if path.exists():
+				Path(path).copy(localpath)
+				print('Copy '+localpath)
+			else:
+				print('Missing '+path)
+		else:
+			localfiledate  = os.path.getmtime(localpath)
+			serverfiledate = os.path.getmtime(path)
+			if int(serverfiledate) > int(localfiledate):
+				path = Path(path)
+				if path.exists():
+					for f in Path(localpath).parent.files():
+						f.remove()
+					path.copy(localpath)
+					print('Replace '+localpath)
+				else:
+					print('Missing '+path)
+
 		return localpath
 	return path
 
