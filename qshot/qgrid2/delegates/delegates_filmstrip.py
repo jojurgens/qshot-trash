@@ -72,9 +72,6 @@ class FilmStripDelegate(ThumbnailBaseClass):
 		# BaseDelegate's createEditor isn't called by PySide for some reason
 		pass
 
-if 1:
-	# The remaining are NOT methods on the class yet. Long Story!
-
 	def _getPixmap(self, index, path_template, thumbOrigWidth): # HtmlBox
 		if _SHOW_TESTIMAGE:
 			return  QtGui.QImage(THUMBNAIL_CONFIG['testImagePath']) # haaa haaa haaa - see above
@@ -132,6 +129,20 @@ if 1:
 		if TNEW:
 			do_timing_stuff('tt_getPixmap', tm)
 		return img
+
+
+
+
+
+
+class __METHODS:
+	pass
+
+
+
+
+if 1:
+	# The remaining are NOT methods on the class yet. Long Story!
 
 	def do_timing_stuff(key, tm):
 		if TNEW:
@@ -444,8 +455,6 @@ if 1:
 		filmstrip_path = filmstrip['path']
 		filmstrip_path = (filmstrip_path % frameWidth).replace('//','/')
 
-
-
 		if qshot._KARDEMOMME_FIXES:
 			localpath = filmstrip_path.replace('\\', '/')\
 				                      .lower()\
@@ -491,7 +500,7 @@ if 1:
 		thumbnail_path = thumbnail['path']
 
 		if thumbnail_path:
-			pixmap = _getPixmap(self, index, thumbnail_path, thumbOrigWidth)
+			pixmap = self._getPixmap(index, thumbnail_path, thumbOrigWidth)
 
 			thumbnail['imageHeight'] = thumbOrigHeight## pixmap.height()
 			if thumbnail['imageHeight']==0:

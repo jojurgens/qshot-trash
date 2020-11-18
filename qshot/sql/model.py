@@ -928,9 +928,9 @@ class Slate(_b.EntityBase, DeclarativeBase,
 	aperture      = sq.Column(sq.String(32), default='')
 	rotate        = sq.Column(sq.Integer)
 
-	local_shoot   = sq.Column(sq.Boolean, default=False)
-	local_purged  = sq.Column(sq.Boolean, default=False)
-	moved         = sq.Column(sq.Boolean, default=False)
+	##local_shoot   = sq.Column(sq.Boolean, default=False)
+	##local_purged  = sq.Column(sq.Boolean, default=False)
+	##moved         = sq.Column(sq.Boolean, default=False)
 	machine       = sq.Column(sq.VARCHAR(32), default='')
 
 

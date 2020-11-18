@@ -334,7 +334,7 @@ class ViewContextMenu(QtGui.QMenu):
 	        lambda *x: self.signal_command.emit(*x))
 		self.addMenu(self.exportMenu.menu)
 
-		if self.entity_type in config_gui.menu_retire:
+		if self.entity_type in config_gui.menu_retire: # dbconfig
 			self.addSeparator()
 			self.makeAction("Delete "+self.entity_type,
 			                self.retire,

@@ -4,7 +4,7 @@ _USERNAME = os.getenv('USERNAME', os.getenv('USER', '')).lower()
 menu_export = ('Project', 'User', 'Asset', 'Shot', 'Sequence',
                    'Note', 'Task', 'Version')
 
-menu_retire = ['Asset', 'Shot', 'Version', 'Task','Take']
+menu_retire = ['Asset', 'Shot', 'Version', 'Task', 'Take', 'Slate']
 if _USERNAME in ('jo', 'carl', 'arnfinn', 'martin.a', 'sylvia'):
 	menu_retire.append('Sequence')
 
