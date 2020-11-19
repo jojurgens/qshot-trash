@@ -120,6 +120,52 @@ def make_slates_for_new_shots(projectname):
 	else:
 		print('No new shots to make slates for')
 
+def set_task_status(projectname):
+	slates = Slate.find(Slate.projectname==projectname,
+						Slate.status.notin_(['', 'new']),
+						joinedload=['shots'])
+	shots = Shot.find(Shot.projectname==projectname, joinedload=['tasks'], precommit=False)
+	create = []
+	update = []
+	for sl in slates:
+		for s in sl.shots:
+			#if s.status=='omt':
+
+			tasks = [t for t in s.tasks if t.step=='shoot']
+			if not tasks:
+				print('Create shoot task on shot %s (%s/%s)' % (s.code, sl.status, sl.lighting_camera))
+				if not DRY_RUN:
+					task = api.create_task(s, 'shoot', sl.status, sl.lighting_camera, commit=False)
+					create.append(task)
+				else:
+					create.append(s)
+			else:
+				for t in tasks:
+					taskchanges = []
+					for slatecol, taskcol in [('status', 'status'),
+											  ('lighting_camera', 'usernames')]:
+						if sl[slatecol] != t[taskcol]:
+							if t not in update:
+								#print('Set %s on task %s to %s' % (taskcol, t.code, sl[slatecol]))
+								taskchanges.append('%s to %s' % (taskcol, sl[slatecol]))
+								update.append(t)
+								if not DRY_RUN:
+									t[taskcol] = sl[slatecol]
+					if taskchanges:
+						print('Update %s: Set %s' % (t.code, ', '.join(taskchanges)))
+
+	if create:
+		print('Created %i tasks' % len(create))
+	if update:
+		print('Updated %i tasks' % len(update))
+	if not create and not update:
+		print('All task statuses in sync')
+
+	if not DRY_RUN:
+		Task.commit()
+
+
+
 if __name__=='__main__':
 	make_slates_for_new_shots('kardemommeby')
 	sync_slate_takes('kardemommeby')
