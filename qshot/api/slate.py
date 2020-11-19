@@ -159,6 +159,9 @@ def set_shots(slate, shots, commit=False):
 	slate._API_UPDATE_SLATE = True
 	slate.shots = shots
 	shotnames = [s.code for s in shots]
+	for shot in slate.shots:
+		shot.slatenames = ' '.join([sl.code for sl in shot.slates
+									if sl.status!='omt'])
 
 	# Cheap hack to figure out if slate has default name (seqs/shots).
 	# If so, auto update the code

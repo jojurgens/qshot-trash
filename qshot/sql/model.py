@@ -698,6 +698,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 
 	sm_vfx             = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Vfx Notes'})
 	sm_mattepaint      = sq.Column(sq.Unicode(256),  default=u'', info={'name': 'Matte Paint'})
+	slatenames         = sq.Column(sq.Unicode(128),  default=u'')
 
 ##		sm_custom_light    = sq.Column(sq.Unicode(128),  default=u'') # hardly used at all
 ##		sm_shoot_comment   = _DEFERRED(sq.Column(sq.Unicode(32), default=u''))

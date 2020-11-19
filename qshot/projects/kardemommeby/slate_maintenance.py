@@ -22,6 +22,13 @@ def slate_maintenance(projectname):
 		if not slate.shots:
 			print('Slate has no shots: %s' % slate.code)
 			omit.append(slate)
+		else:
+			for s in slate.shots:
+				slatenames = ' '.join([sl.code for sl in s.slates])
+				if s.slatenames != slatenames:
+					s.slatenames = slatenames
+					print(s, slatenames)
+					set_slatenames = True
 
 		if all([s.retired for s in slate.shots]):
 			print('Slate only has deleted shots: %s' % slate.code)
