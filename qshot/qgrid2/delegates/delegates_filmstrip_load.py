@@ -1,6 +1,9 @@
 from __future__ import print_function
 
 import os, time
+from datetime import datetime
+datetime.strptime('20110101','%Y%m%d') # https://stackoverflow.com/questions/16309650/python-importerror-for-strptime-in-spyder-for-windows-7
+
 import qshot
 from qshot import loggers2 as loggers2, Path, STORAGE
 from qshot.qt import QtCore, QtGui, Qt
@@ -24,15 +27,21 @@ else:
 
 _QImageOrPixmap = QtGui.QImage if qgridconfig.USE_QIMAGE else QtGui.QPixmap
 
-def _getThumbnailPath(pathTemplate, thumbSize, globalGridOptions):
-	if '%' in pathTemplate:
-		path = pathTemplate % thumbSize
+def _getThumbnailPath(thumbnail, thumbSize, globalGridOptions):
+	if isinstance(thumbnail, basestring):
+		path_template = thumbnail # when called from thread - fix later
 	else:
-		path = pathTemplate3
+		path_template = thumbnail['path']
+	if '%' in path_template:
+		path = path_template % thumbSize
+	else:
+		path = path_template
+
 	if qshot._KARDEMOMME_FIXES:
 		localpath = path.replace('\\', '/')\
 		                .lower()\
 		                .replace('s:/pipeline/qshot_storage2/thumbnails', 'C:/qvisten_pipeline/qshot_thumbnails')
+
 		if not os.path.exists(localpath):
 			path = Path(path)
 			if path.exists():
@@ -41,14 +50,21 @@ def _getThumbnailPath(pathTemplate, thumbSize, globalGridOptions):
 			else:
 				print('Missing '+path)
 		else:
-			localfiledate  = os.path.getmtime(localpath)
-			serverfiledate = os.path.getmtime(path)
-			if int(serverfiledate) > int(localfiledate):
+			if not thumbnail or not thumbnail.get('created_at'):
+				return localpath
+
+			localfiledate = Path(localpath).modified().datetime
+			if isinstance(thumbnail['created_at'], datetime):
+				thumb_created = thumbnail['created_at']
+			else:
+				thumb_created = datetime.strptime(thumbnail['created_at'].split('.')[0],
+				                                  '%Y-%m-%d %H:%M:%S')
+			if thumb_created > localfiledate:
 				path = Path(path)
 				if path.exists():
 					for f in Path(localpath).parent.files():
 						f.remove()
-					path.copy(localpath)
+					path.copy(localpath, copy2=False)
 					print('Replace '+localpath)
 				else:
 					print('Missing '+path)
@@ -74,7 +90,8 @@ class _PixmapThread(QtCore.QThread):
 		while 1:
 			if self.PENDING:
 				try:
-					pathTemplate, thumbSize, row, col = self.PENDING.pop(0)
+					thumbnail, thumbSize, row, col = self.PENDING.pop(0)
+					pathTemplate = thumbnail['path']
 				except:
 					continue
 				key = (pathTemplate, thumbSize)
@@ -82,7 +99,7 @@ class _PixmapThread(QtCore.QThread):
 					##:if TNEW:
 					##:	TNEW['tm'] = ttime()
 
-					path = _getThumbnailPath(pathTemplate, thumbSize, self._globalGridOptions2018)
+					path = _getThumbnailPath(thumbnail, thumbSize, self._globalGridOptions2018)
 
 					# QImageReader is a specialized class which gives you more control when
 					# reading images. For example, you can read an image into a specific size

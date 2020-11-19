@@ -433,7 +433,7 @@ if 1:
 		thumbnail_path = thumbnail['path']
 
 		if thumbnail_path:
-			pixmap = self._getPixmap(index, thumbnail_path, thumbOrigWidth)
+			pixmap = self._getPixmap(index, thumbnail, thumbOrigWidth)
 
 			thumbnail['imageHeight'] = thumbOrigHeight## pixmap.height()
 			if thumbnail['imageHeight']==0:
