@@ -505,6 +505,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		    ('Control+Alt+N', lambda: self.setPage('Note'     , self.project), 'Go to Note page'),
 		    ('Control+Alt+V', lambda: self.setPage('Version'  , self.project),  'Go to Version page'),
 		    ('Control+Alt+K', lambda: self.setPage('Take'     , self.project), 'Go to Take page'),
+		    ('Control+Alt+L', lambda: self.setPage('Slate'     , self.project), 'Go to Slate page'),
 		    ('Control+Alt+G', lambda: self.setPage(qshot.constants.GALLERY, self.project), 'Go to Gallery page'),
 		    ('-','-','-'),
 

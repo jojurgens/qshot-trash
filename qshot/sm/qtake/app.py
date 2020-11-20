@@ -81,6 +81,7 @@ class Qtake(object):
 			'camera':    slate['camera'],
 			'setup':     slate['setup'],
 			'hdri':      slate['hdri'],
+			'rotate':    slate['rotate'],
 			'project':   qshot._entity_hash(slate.project),
 			'slate':     qshot._entity_hash(slate),
 			'shots':     qshot._entity_hash(slate.shots),
@@ -149,7 +150,7 @@ class Qtake(object):
 
 			with open(metafile, 'r') as f:
 				takedata = json.load(f)
-			for k in ('camera', 'lens', 'setup', 'hdri',
+			for k in ('camera', 'lens', 'setup', 'hdri', 'rotate',
 					  # None critical stuff - but might as well update that too:
 					  'animator', 'aperture', 'lighting_camera', 'camera_assistant'):
 				old, new = takedata.get(k), self.slate[k]

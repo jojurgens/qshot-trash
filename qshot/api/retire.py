@@ -10,25 +10,6 @@ from _base import resolve_entity, resolve_entities
 
 LOG = logging.getLogger(__name__)
 
-"""
-import qshot.api.retire as xx;
-print([x for x in dir(xx) if x.startswith('retire') or x.startswith('purge')]
-"""
-
-### Slates
-##x_Slate_Asset    = sqh.setup_many_to_many(Slate, Asset, lazy='select')
-##x_Slate_Sequence = sqh.setup_many_to_many(Slate, Sequence, lazy='select')
-##x_Slate_Shot     = sqh.setup_many_to_many(Slate, Shot, lazy='select')
-###x_Slate_Take     = sqh.setup_many_to_many(Slate, Take, lazy='select')
-##x_Slate_Note     = sqh.setup_many_to_many(Slate, Note, lazy='select')
-##sqh.setup_one_to_many(Slate, Shotgroup)
-##sqh.setup_one_to_many(Slate, Take)
-##sqh.setup_one_to_many(SmUnitSetup, Slate)
-##sqh.setup_one_to_many(SmLightSetup, Slate)
-###sqh.setup_one_to_many(StudioSetup, Slate)
-##x_UnitSetup_Asset  = sqh.setup_many_to_many(SmUnitSetup, Asset, lazy='select')
-
-
 config = {
     'Asset': {
         'parents': ['Project'],
@@ -71,71 +52,108 @@ def _prnt(rec):
 
 def _unlink_parents(rec):
 	typ = rec.__tablename__
-	parents = config[typ]['parents']
+	parents = config[typ]['parents'][:]
+	UNLINKED = {}
 
-	# todo: Is projectname, shotname etc unset when unlinking
+	def unlink(enttype, cols_defaults):
+		parents.pop(parents.index(enttype))
+		for col, default in cols_defaults:
+			if hasattr(rec, col):
+				if getattr(rec, col) != default:
+					UNLINKED[col] = rec[col]
+					rec[col] = default
+
+
 	if 'Project' in parents:
-		projectname_before = rec.projectname
+		parents.pop(parents.index('Project'))
+
 		rec.project = None
 		if hasattr(rec, 'projectname') and rec.projectname:
 			print('Error: projectname not set to NULL')
 			rec.projectname = None
+
 	if 'Sequence' in parents:
-		rec.sequence = None
-		if hasattr(rec, 'seqname'):
-			rec.seqname = None
-	if 'Asset' in parents: # only single
-		rec.asset = None
-		if hasattr(rec, 'assetname'):
-			rec.assetname = None
+		unlink('Sequence', [('sequence', None), ('sequences', []),
+							('seqname', ''), ('seqnames', '')])
+
+	if 'Asset' in parents:
+		unlink('Asset', [('asset', None),('assets', []),
+		                 ('assetname', ''), ('assetnames', '')])
+
 	if 'Scene' in parents:
-		rec.scene = None
-		if hasattr(rec, 'scenename'):
-			rec.scenename = None
+		unlink('Scene', [('scene', None),('scenes', []),
+		                 ('scenename', ''), ('scenenames', '')])
+
 	if 'Shot' in parents:
-		if hasattr(rec, 'shot'):
-			rec.shot = None
-		elif hasattr(rec, 'shots'):
-			rec.shots = []
-		if hasattr(rec, 'shotname'):
-			rec.shotname = None
+		unlink('Shot', [('shot', None), ('shots', []),
+						('shotname', ''), ('shotnames', '')])
+
 	if 'Take' in parents:
-		rec.take = None
-		if hasattr(rec, 'takename'):
-			rec.takename = None
+		unlink('Take', [('take', None),('takes', []),
+		                ('takename', ''), ('takenames', '')])
+
+	if 'SmUnitSetup' in parents:
+		# remove from rec.smunitsetup.slatenames
+		unlink('SmUnitSetup', [('smunitsetup', None), ('setup', '')])
+
+	if 'SmLightSetup' in parents:
+		# remove from rec.smunitsetup.slatenames
+		unlink('SmLightSetup', [('smlightsetup', None), ('hdri', '')])
+
+	if 'Shotgroup' in parents:
+		parents.pop('Shotgroup'.index('Shotgroup'))
+		if rec.shotgroups:
+			UNLINKED['shotgroups'] = rec.shotgroups
+			rec.shotgroups = []
+
+##	for col in rec.columns(columns=False):
+##		if col not in config[typ]['children'].lower()+'s' and getattr(rec, col):
+##			print('Stil relation on %s: %s' % (col, rec[col]))
+
+	if parents:
+		qshot.RAISE_HELL('Cant disconnect unknown parent type: %s' % parents)
+
+
 
 def _retire_children(rec):
 	typ = rec.__tablename__
-	children = config[typ]['children']
-	#parents = config[typ]['parents']
+	children = config[typ]['children'][:]
+
+
 	if 'Note' in children:
+		children.pop(children.index('Note'))
 		for x in rec.notes[:]:
 			retire_note(x, False)
+
 	if 'Task' in children:
+		children.pop(children.index('Task'))
 		tasks = rec.tasks[:]
 		for i, x in enumerate(tasks):
 			retire_task(x, False)
+
 	if 'Version' in children:
+		children.pop(children.index('Version'))
 		for x in rec.versions[:]:
 			retire_version(x, False)
+
+	if 'Assetfile' in children:
+		children.pop(children.index('Assetfile'))
+		for x in rec.files[:]:
+			retire_assetfile(x, False)
+
+	if 'Take' in children:
+		children.pop(children.index('Take'))
+		for x in rec.takes[:]:
+			retire_take(x, False)
+
+	if children:
+		qshot.RAISE_HELL('Cant retire unknown child type: %s' % children)
 
 
 def retire(entity_type, records):
 	if not isinstance(records, list):
 		records = [records]
 	records = resolve_entities(entity_type, records)
-##	table = TABLES[entity_type]
-##	#from sqlalchemy.orm import subqueryload
-##	#record = table.query().options(subqueryload('*')).filter(table.id==17453).all()
-##	columns = []
-##	if entity_type == 'Sequence':
-##		columns = ['tasks','shots', 'notes']
-##	if entity_type == 'Shot':
-##		columns = ['tasks','versions', 'assets', 'sequence', 'notes']
-##	elif entity_type=='Asset':
-##		columns = ['tasks','files', 'notes']
-##
-##	records = table.find(table.id.in_(ids), joinedload=columns)
 
 	for rec in records:
 		if entity_type=='Asset':
@@ -146,6 +164,8 @@ def retire(entity_type, records):
 			retire_shot(rec, commit=False)
 		elif entity_type=='Take':
 			retire_take(rec, commit=False)
+		elif entity_type=='Slate':
+			retire_slate(rec, commit=False)
 		elif entity_type=='Task':
 			retire_task(rec, commit=False)
 		elif entity_type=='Note':
@@ -484,9 +504,16 @@ def retire_note(rec, commit=True):
 	                 code = rec.code,
 	                 projectname = rec.projectname,
 	                 data = {'author': rec.author,
-	                         'shots':  [x.id for x in rec.shots],
-	                         'assets': [x.id for x in rec.assets],
-	                         'tasks':  [x.id for x in rec.tasks],
+	                         'shots':      [x.id for x in rec.shots],
+	                         'assets':     [x.id for x in rec.assets],
+	                         'tasks':      [x.id for x in rec.tasks],
+	                         'assetfiles': [x.id for x in rec.assetfiles],
+	                         'movies':     [x.id for x in rec.movies],
+	                         'scenes':     [x.id for x in rec.scenes],
+	                         'slates':     [x.id for x in rec.slates],
+	                         'sequences':  [x.id for x in rec.sequences],
+	                         'takes':      [x.id for x in rec.takes],
+	                         'versions':   [x.id for x in rec.versions],
 	                         'project_id': rec.project_id,
 	                         'environment': qshot.get_environment(minimal=True) })
 	retire.add_to_session()
@@ -505,9 +532,11 @@ def retire_note(rec, commit=True):
 	            'shots',
 	            'takes',
 	            'tasks',
+	            'slates',
 	            'versions']:
 		#col = getattr(rec, 'shots')
-		setattr(rec, col, [])
+		if rec[col]:
+			rec[col] = []
 
 	if commit:
 		rec.commit(catch_errors=False)
@@ -549,7 +578,8 @@ def retire_take(rec, commit=True, totally=True):
 		                 projectname = rec.projectname,
 		                 data ={'shots': [x.id for x in rec.shots],
 		                        'sequence': rec.sequence_id,
-		                        #'notes': [x.id for x in rec.notes],
+		                        'notes': [x.id for x in rec.notes],
+		                        'slates': [x.id for x in rec.slates],
 		                        'versions': [x.id for x in rec.versions],
 		                        'project_id': rec.project_id,
 		                        'environment': qshot.get_environment(minimal=True) })
@@ -569,34 +599,41 @@ def retire_take(rec, commit=True, totally=True):
 		return retire
 
 
-def retire_slate(rec, commit=True, totally=True):
-	# todo 2015-10-19: retire versions?
-	rec = resolve_entity('Take', rec)
-	if totally:
-		retire = Retired(entity_type = rec.__tablename__,
-		                 entity_id = rec.id,
-		                 code = rec.code,
-		                 projectname = rec.projectname,
-		                 data ={'shots': [x.id for x in rec.shots],
-		                        'sequence': rec.sequence_id,
-		                        #'notes': [x.id for x in rec.notes],
-		                        'versions': [x.id for x in rec.versions],
-		                        'project_id': rec.project_id,
-		                        'environment': qshot.get_environment(minimal=True) })
-		retire.add_to_session()
+def retire_slate(rec, commit=True):
+	rec = resolve_entity('Slate', rec)
+	retire = Retired(entity_type = rec.__tablename__,
+					 entity_id = rec.id,
+					 code = rec.code,
+					 projectname = rec.projectname,
+					 data = {
+						 'shots': [x.id for x in rec.shots],
+						 'assets': [x.id for x in rec.assets],
+						 'takes': [x.id for x in rec.takes],
+						 'sequences': [x.id for x in rec.sequences],
+						 'files': rec.files,
+						 'shotgroups': rec.shotgroups,
+						 'smlightsetup': rec.smlightsetup_id,
+						 'smunitsetup': rec.smunitsetup_id,
+						 'project': rec.project_id,
+						 'notes': [x.id for x in rec.notes],
+						 'tasks': [x.id for x in rec.tasks],
+						 'environment': qshot.get_environment(minimal=True) })
+	retire.add_to_session()
 	_prnt(rec)
+	shots = rec.shots
 
 	_unlink_parents(rec)
 	_retire_children(rec)
-
 	rec.code =  rec.code+'(RETIRED)'
 	rec.retired = True
+
+	for shot in shots:
+		shot.slatenames = ' '.join([sl.code for sl in shot.slates])
 
 	if commit:
 		rec.commit(catch_errors=False)
 
-	if totally:
-		return retire
+	return retire
 
 
 def restore_take(id):
@@ -658,12 +695,12 @@ def retire_message(entity_type, code, operation='delete', wrap_length=79):
 				    "sequence{s}, and all tasks, notes and versions that are linked "
 				    "to those shots.")
 
-	if entity_type == 'Slate':
-		message += ("<br><br>Doing this will DELETE all takes amd shoot versions"
-					" that are linked to {this_these}"
-				    " slates{s} - as well as tasks, notes and gallery items that are linked"
-				    " to those shots. Any link to {this_these} slates{s} will be removed"
-					" from shots, sequences, assets")
+##	if entity_type == 'Slate':
+##		message += ("<br><br>Doing this will DELETE all takes and shoot versions"
+##					" that are linked to {this_these}"
+##				    " slates{s} - as well as tasks, notes and gallery items that are linked"
+##				    " to those shots. Any link to {this_these} slates{s} will be removed"
+##					" from shots, sequences, assets")
 
 ## "The {type} will be unlinked from any {parents} it is currently linked to. "
 ##	parents = {'Asset': 'project, sequence and scenes',
@@ -673,7 +710,8 @@ def retire_message(entity_type, code, operation='delete', wrap_length=79):
 	children ={'Asset': 'tasks and notes',
 		       'Sequence': 'shots, tasks and notes',
 		       'Shot': 'versions, tasks and notes',
-		       'Take': 'versions',}
+		       'Take': 'versions',
+		       'Slate': 'takes and shoot versions',}
 	message = unicode(message).format(type = entity_type.lower(),
 	                                  this_these = ['this','these'][len(code)>1],
 	                                  s = ['','s'][len(code)>1],
