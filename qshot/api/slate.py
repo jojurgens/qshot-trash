@@ -206,9 +206,9 @@ def sync_shot_assets(slate, commit=True): # Add all sets assigned to shots in sl
 	for s in slate.shots:
 		assets.extend([a for a in s.assets
 					   if (a.type.lower()=='set'
+						   and not a.retired
 						   and a not in assets and a not in slate.assets
 						   and not a.code.startswith('cg_'))])
-	#if assets:
 	slate.assets = assets
 	_set_name_and_count_columns(slate, 'assets', commit=commit)
 
@@ -216,14 +216,14 @@ def sync_shot_assets(slate, commit=True): # Add all sets assigned to shots in sl
 def _set_name_and_count_columns(slate, what, commit=True):#, entities):
 	# maybe auto ignore assets that aren't sets
 	#if value not in getattr(slate, key):
-	entities = getattr(slate, what)
+	entities = [x for x in getattr(slate, what) if not x.retired]
 	if what=='assets':
-		slate.assetnames  = ','.join(sorted(set([s.code for s in entities])))
+		slate.assetnames  = ','.join(sorted(set([x.code for x in entities])))
 	elif what=='sequences':
 		slate.seqcount  = len(entities)
-		slate.seqnames  = ','.join(sorted(set([s.code for s in entities])))
+		slate.seqnames  = ','.join(sorted(set([x.code for x in entities])))
 	else:
-		slate.takenames  = ','.join(sorted(set([s.code for s in entities])))
+		slate.takenames  = ','.join(sorted(set([x.code for x in entities])))
 		slate.takecount  = len(entities)
 
 		for k in ('animator', 'lighting_camera', 'camera_assistant', 'camera',

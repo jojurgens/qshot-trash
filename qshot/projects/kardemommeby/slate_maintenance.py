@@ -15,16 +15,24 @@ DRY_RUN = False
 
 
 def omit_orphan_slates(projectname):
-
 	slates = Slate.find(Slate.projectname==projectname, joined_load=['shots'])
 	Shot.find(Shot.projectname==projectname, joinedload=['slates'], precommit=False)
 
-	omit,set_slatenames = [], False
+	omit, set_slatenames = [], False
 	for slate in slates:
 		if slate.status=='omt':
 			continue
 		if slate.name.startswith('q666'):
 			continue
+		if any([s.retired for s in slate.shots]):
+			if not DRY_RUN:
+				slate._API_UPDATE_SLATE = True
+				print('Remove deleted shots %s from slate %s'
+					  % (','.join([s.code for s in slate.shots if s.retired]),
+						 slate.code))
+				slate.shots = [s for s in slate.shots if not s.retired]
+				del slate._API_UPDATE_SLATE
+
 		if not slate.shots:
 			print('Slate has no shots: %s' % slate.code)
 			omit.append(slate)
@@ -74,6 +82,8 @@ def sync_slate_takes(projectname):
 			print('Change takecount on %s from %s to %s' % (sl.code, sl.takecount, len(takes)))
 			if not DRY_RUN:
 				sl.takecount = len(takes)
+				sl.takenames  = ','.join(sorted(set([t.code for t in sl.takes])))
+
 
 	for sl in slates:
 		takes = [t for t in sl.takes if not t.retired]
@@ -125,6 +135,28 @@ def sync_slate_takes(projectname):
 	if not DRY_RUN:
 		print('')
 		Slate.commit()
+
+def sync_slates_assets(projectname):
+	slates = Slate.find(Slate.projectname==projectname,
+						joined_load=['shots', 'assets'])
+	shots = Shot.find(Shot.projectname=='kardemommeby',
+					  joined_load=['assets'],
+					  precommit=False)
+	Slate._API_UPDATE_SLATE = True
+
+	for slate in slates:
+		api_slate.sync_shot_assets(slate, commit=False)
+	del Slate._API_UPDATE_SLATE
+	Slate.commit()
+
+def set_name_and_count_columns(projectname):
+	slates = Slate.find(Slate.projectname==projectname,
+						joined_load=['sequences', 'shots', 'takes'])
+	for slate in slates:
+		api_slate._set_name_and_count_columns(slate, 'sequences', commit=False)
+		api_slate._set_name_and_count_columns(slate, 'shots', commit=False)
+		api_slate._set_name_and_count_columns(slate, 'takes', commit=False)
+	Slate.commit()
 
 
 def make_slates_for_new_shots(projectname):
@@ -198,15 +230,18 @@ def set_task_status(projectname):
 
 if __name__=='__main__':
 	if len(sys.argv)==1:
-		while 1:
-			if DRY_RUN:
-				print('DRY_RUN - no changes will be saved')
-			set_task_status('kardemommeby')
-			make_slates_for_new_shots('kardemommeby')
-			sync_slate_takes('kardemommeby')
-			omit_orphan_slates('kardemommeby')
-			import time
-			time.sleep(600)
+		sqh.replace_sessions(caller=__name__)
+		if DRY_RUN:
+			print('DRY_RUN - no changes will be saved')
+		set_task_status('kardemommeby')
+		make_slates_for_new_shots('kardemommeby')
+		sync_slate_takes('kardemommeby')
+		omit_orphan_slates('kardemommeby')
+		sync_slates_assets('kardemommeby')
+		set_name_and_count_columns('kardemommeby')
+		print('Done')
+		import time
+		time.sleep(5)
 	elif sys.argv[1] == 'set_task_status':
 		set_task_status('kardemommeby')
 	elif sys.argv[1] == 'make_slates_for_new_shots':
@@ -215,6 +250,10 @@ if __name__=='__main__':
 		sync_slate_takes('kardemommeby')
 	elif sys.argv[1] == 'omit_orphan_slates':
 		omit_orphan_slates('kardemommeby')
+	elif sys.argv[1] == 'sync_slates_assets':
+		sync_slates_assets('kardemommeby')
+	elif sys.argv[1] == 'set_name_and_count_columns':
+		set_name_and_count_columns('kardemommeby')
 	else:
 		raise Exception(sys.argv[1])
 
