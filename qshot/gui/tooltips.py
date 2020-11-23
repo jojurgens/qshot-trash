@@ -223,6 +223,10 @@ Search for text in given field.
 <br> - Enter / to search for all shots with no text in selected field.
 """[1:]
 
+slate_merge = """
+Merge the selected slates into one. If one slate has takes already, that one will be used as the new merged slate.
+Shots assigned to the other slates will be assigned to the merged slate, and the original slates will be deleted."""
+
 class ProjectColumns:
 	path_root = """
 The project root folder. Equivalent to the PROJECTDIR environment variable.
@@ -386,6 +390,8 @@ class ColumnTips:
 		days from the value of <i>Bid Days + Days Adjust.</i>.
 		"""
 		#bid_days = days_adjust = worked = remaining = _scheduling
+
+
 
 
 for k in dir(ColumnTips.Shot):

@@ -2,6 +2,7 @@
 
 import qshot
 import qshot.sql.model as m
+import qshot.sql.helpers as sqh
 import qconfig.naming as qname
 import db
 import _base as base
@@ -207,7 +208,7 @@ def sync_shot_assets(slate, commit=True): # Add all sets assigned to shots in sl
 		assets.extend([a for a in s.assets
 					   if (a.type.lower()=='set'
 						   and not a.retired
-						   and a not in assets and a not in slate.assets
+						   and a not in assets
 						   and not a.code.startswith('cg_'))])
 	slate.assets = assets
 	_set_name_and_count_columns(slate, 'assets', commit=commit)
@@ -235,19 +236,45 @@ def _set_name_and_count_columns(slate, what, commit=True):#, entities):
 	if commit:
 		slate.commit()
 
-def find_empty_groups(project, one=True):
-	"""
-	Find one or multiple ShotGroups with no shots"""
-	project = base.resolve('Project', project)
-	shotgroups = m.Shotgroup.find(m.Shotgroup.project_id==project.id,
-	                              joined_load=['shots'])
-	groups = []
-	for gr in shotgroups:
-		shots = gr.shots
-		if not shots:
-			if one:
-				return gr
-			else:
-				groups.append(gr)
-	return groups
+
+def merge_slates(slates):
+	sqh.replace_sessions(caller='api.merge_slates')
+	slates = base.resolve('Slate', slates)#, joinedload=['shots', 'takes'])
+	all_shots = []
+	for sl in slates:
+		if any([len(shot.slates)>1 for shot in sl.shots]):
+			raise Exception('Cannot merge slates when any of the connected shots have more than one slate')
+		all_shots.append(sl.shots[0])
+	all_shots = sorted(set(all_shots), key=lambda x: x.code)
+
+	# First see if any of the slates have takes
+	slates_w_takes = []
+	for sl in slates:
+		takes = [t for t in sl.takes if not t.retired]
+		if takes:
+			slates_w_takes.append(sl)
+
+	if len(slates_w_takes)>1:
+		raise Exception('Cannot merge slates when more than one of them has takes (%s)'
+						% ', '.join([sl.code for sl in slates_w_takes]))
+	elif slates_w_takes:
+		main_slate = slates_w_takes[0]
+	else:
+		main_slate = slates[0]
+
+	set_shots(main_slate, all_shots)
+
+	import retire
+	for sl in slates:
+		if sl is not main_slate:
+			if sl.notes:
+				main_slate.notes.extend(sl.notes)
+				sl.notes = []
+			if sl.shotgroups:
+				main_slate.shotgroups.extend(sl.shotgroups)
+			retire.retire_slate(sl, commit=False)
+
+	main_slate.commit()
+	return main_slate
+
 
