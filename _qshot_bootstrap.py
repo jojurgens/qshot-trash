@@ -258,6 +258,7 @@ if STDUT_TO_NULLHANDLER:
 _executable = sys.executable.lower()
 _IS_MAYA = 'maya' in _executable
 _IS_NUKE = 'nuke' in _executable
+_IS_HOUDINI = 'houdini' in _executable
 _IS_RV = 'rv' in _executable
 ERRORLOGGER = 'rollbar'
 
@@ -398,7 +399,7 @@ def bootstrap_sqalchemy():
 		sys.path.append(EXTERNAL_C)
 		import MySQLdb
 
-	if _IS_MAYA or _IS_NUKE:
+	if any([_IS_MAYA, _IS_HOUDINI, _IS_NUKE]):
 		# SqlAlchemy 1.x crashes in Maya and Nuke, unless it has been built against it.
 		# So for now, we'll use 0.9.8
 		sys.path.insert(1, r'C:\qvisten_pipeline\qs'+'hot\qshot_2.7.9\external\sqlalchemy')
