@@ -231,6 +231,13 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 
 			if not result.startswith('\\'):
 				result = result.replace('\\','/')
+			if qshot.DEBUGMODE:
+				import qshot.projectpaths.version_path as version_path
+				result2 = version_path.get_path(self, fullres=fullres, splitroot=splitroot)
+				if splitroot:
+					assert result2 == project_root, result
+				else:
+					assert result2 == result
 
 			if splitroot:
 				return project_root, result

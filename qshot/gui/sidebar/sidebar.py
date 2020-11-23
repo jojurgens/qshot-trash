@@ -150,7 +150,7 @@ class SideBarGui(_SideBarGui_base):
 		self.boxes[boxCode] = box
 		self.accordions[boxCode] = acc
 
-	def clearGuiFilters(self): # overridden by task_sidebar - only used by jump_to
+	def clearGuiFilters(self, blockSignals=False): # overridden by task_sidebar - only used by jump_to
 		self._log.debug('')
 		for code, box in self.boxes.items():
 			box.clearSelection(blockSignals=True)
@@ -162,7 +162,8 @@ class SideBarGui(_SideBarGui_base):
 		if self.clearButton.isVisible():
 			self.clearButton.hide()
 			QtGui.QApplication.processEvents()
-		self.DADDY._emit_filters_changed()
+		if not blockSignals:
+			self.DADDY._emit_filters_changed()
 
 	def refreshClearButtons(self): # used by task_sidebar
 		"""Show clear button in accordion header if box has any active filters."""

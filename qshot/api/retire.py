@@ -27,7 +27,7 @@ config = {
         'children': ['Note', 'Task', 'Version']
         },
     'Take': {
-        'parents': ['Project', 'Sequence', 'Shot'],
+        'parents': ['Project', 'Sequence', 'Shot', 'Slate'],
         'children': ['Version'],
         },
     'Slate': {

@@ -1,5 +1,6 @@
-__all__ = ['CheckBoxDelegate', 'ComboDelegate', 'CompleterDelegate', 'HtmlDelegate',
-           'ImageDelegate', 'ProgressBarDelegate', 'SpinBoxDelegate', 'checkBoxRect']
+__all__ = ['CheckBoxDelegate', 'ComboDelegate', 'CompleterDelegate',
+		   'HtmlDelegate', 'ImageDelegate', 'ProgressBarDelegate',
+		   'SpinBoxDelegate', 'checkBoxRect']
 
 import time
 import warnings
@@ -837,20 +838,20 @@ def _show_message(widget, text, timeout=2000):
 	return popup
 
 
-class __LinkItemDelegate(BaseDelegate): # not in use, but we gonna
+class __LinkDelegate(QtGui.QItemDelegate): # not in use, but we gonna
 	"""http://stackoverflow.com/questions/7102397/hyperlinks-in-qtreeview-without-qlabel"""
 	linkActivated = QtCore.pyqtSignal(str)
 	linkHovered = QtCore.pyqtSignal(str)  # to connect to a QStatusBar.showMessage slot
 ##	def setScheme(self, **kwargs):
 ##		pass
 	def __init__(self, parent, **kwargs):
-		super(LinkItemDelegate, self).__init__(parent)#, **kwargs)
+		super(LinkDelegate, self).__init__(parent)
 
 		assert isinstance(parent, QtGui.QAbstractItemView), \
 			   "The first argument must be the view"
 
 		# We need that to receive mouse move events in editorEvent
-		parent.setMouseTracking(True)
+		#parent.setMouseTracking(True)
 
 		# Revert the mouse cursor when the mouse isn't over
 		# an item but still on the view widget
@@ -868,10 +869,10 @@ class __LinkItemDelegate(BaseDelegate): # not in use, but we gonna
 	def drawDisplay(self, painter, option, rect, text):
 		# Because the state tells only if the mouse is over the row
 		# we have to check if it is over the item too
-		mouseOver = option.state & QStyle.State_MouseOver \
+		mouseOver = option.state & QtGui.QStyle.State_MouseOver \
 			and rect.contains(
-		        self.parent().viewport().mapFromGlobal(QCursor.pos())) \
-			and option.state & QStyle.State_Enabled
+		        self.parent().viewport().mapFromGlobal(QtGui.QCursor.pos())) \
+			and option.state & QtGui.QStyle.State_Enabled
 
 		if mouseOver:
 			# Use documents[0] and save the text position for editorEvent
@@ -897,18 +898,18 @@ class __LinkItemDelegate(BaseDelegate): # not in use, but we gonna
 		#self.paint
 
 	def editorEvent(self, event, model, option, index):
-		if event.type() not in [QEvent.MouseMove, QEvent.MouseButtonRelease] \
-		   or not (option.state & QStyle.State_Enabled):
+		if event.type() not in [QtCore.QEvent.MouseMove, QtCore.QEvent.MouseButtonRelease] \
+		   or not (option.state & QtGui.QStyle.State_Enabled):
 			return False
 		# Get the link at the mouse position
 		# (the explicit QPointF conversion is only needed for PyQt)
-		pos = QPointF(event.pos() - self.lastTextPos)
+		pos = QtCore.QPointF(event.pos() - self.lastTextPos)
 		anchor = self.documents[0].documentLayout().anchorAt(pos)
 		if anchor == "":
 			self.parent().unsetCursor()
 		else:
 			self.parent().setCursor(Qt.PointingHandCursor)
-			if event.type() == QEvent.MouseButtonRelease:
+			if event.type() == QtCore.QEvent.MouseButtonRelease:
 				self.linkActivated.emit(anchor)
 				return True
 			else:
