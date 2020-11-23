@@ -353,7 +353,7 @@ class PageManager(QtGui.QWidget):
 		self.signal_switchedPage.emit(page)
 
 
-		if 1:
+		try:
 			import datetime as dt
 			screenGrab = QtGui.QPixmap.grabWidget(self.parent())
 			outdir = qshot.Path(r'S:\pipeline\qscripts\deploy\old\qshot\%s'
@@ -362,8 +362,8 @@ class PageManager(QtGui.QWidget):
 			outfile = outdir / '%s-%s--%s.png' % (page.projectname, page.page_type,
 			                                      dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S'))
 			screenGrab.save(outfile)
-		#except:
-		#	pass # don't care
+		except:
+			pass # don't care
 
 		return page
 

@@ -148,7 +148,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 			button.setText(text)
 			button.setEnabled(enabled)
 			button.setChecked(checked)
-		status = self._slateValues['status']
+		status = self._slateValues['status'].lower()
 
 		if status in ('apr', 'fin') and button==1:
 			msg = """This slate has been marked as approved/final, so if you
@@ -165,7 +165,7 @@ Do you still want to resume shooting?"""
 				return
 			status='ip'
 
-		if status in ('wtg', 'rdy', '', None) and button==1:
+		if status in ('wtg', 'rdy', 'new', '', None) and button==1:
 			status='ip'
 		elif status=='ip' and button==2:
 			status = 'hld'

@@ -165,6 +165,8 @@ class FilmStripButton(QtGui.QPushButton, FilmStripMixin):
 		self._lastHeight = None
 		self.__showQuicktimeIcon = False
 		self.delegateConfig = {'thumbnailRatio': 1.7777}
+		from qshot.qgrid2.config import THUMBNAIL_CONFIG
+		self._placeholderImage = QtGui.QImage(THUMBNAIL_CONFIG['placeHolderPath'])
 
 		super(FilmStripButton, self).__init__(None)
 		self.setMouseTracking(True)
