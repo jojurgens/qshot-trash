@@ -155,8 +155,8 @@ class Gui(object):
 		stack = stacktrace(exception)
 
 		if 'stacktrace_window' not in self.app.registry.things:
-			import qshot.sm.qtake.window_old as crui
-			dlg = crui.AngryBobby(self.window())
+			import qshot.qt.widgets.dialogs as dialogs
+			dlg = dialogs.showTraceback(self.window, exception, raise_exception)
 			dlg.resize(700, 350)
 			self.app.registry.things['stacktrace_window'] = dlg
 
