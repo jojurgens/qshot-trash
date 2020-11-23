@@ -6,7 +6,28 @@ The pipeline that ate Tokyo
 3.1
 November 2020 - Kardemommeby
 
-3.1-beta11
+3.1-beta16 (nov 23) 
+* Rv playback from Slate page
+* Jump from shot page to slate page - added Page.setTextSearch() and goToPage signal 
+* Slate text search: Filter by multiple shot/slate names
+* Replacing signal_reloadData with reloadFromMenuSignal. The latter can pass args as well
+* Slate maintenance 
+  - added sync_slates_assets, set_name_and_count_columns
+  - Set status on shot/shoot tasks
+  - added slate/take sync, thumbnail syncing. make new slates for new shots
+* Show slatenames on shots
+* QGrid: 
+  - Local thumbnail cache bugfixes
+  - Deprecated old filmstrip delegate
+  - Moved `_getPixMap()` to ThumbnailBaseClass
+  - Check date on locally cached thumbnails vs thumbnail on server
+* Set any column value when creating slate
+* ShootServer Benjamin Fix: Remove some minor errors + fix for a bug that never triggered before
+* Update qshot.json metadata files in each take folder when certain slate data changes (lens, camera, hdri, setup)
+* Import Edit: Make auto_rename_shots False by default; some cleaning (fixed importing q065.7 on Kardemommeby)
+
+
+3.1-beta12 (nov 12)
 * Added slate maintenance script
 * Show warning when trying to create slate with existing name
 * Kristiansand: Print db connection times
