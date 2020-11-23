@@ -1,6 +1,6 @@
 import os, time
-##os.environ['QSHOT_SQLITE'] = 'True'
-##os.environ['RUNNING_UNITTEST'] = 'True'
+os.environ['QSHOT_SQLITE'] = 'True'
+os.environ['RUNNING_UNITTEST'] = 'True'
 import unittest
 
 import qshot
@@ -12,12 +12,12 @@ import qshot.api.slate as sl
 from qshot.api import sm_setup
 
 import _setup_testdata
-_setup_testdata.create_current_user('qshot')
+_setup_testdata.create_current_user()
 
 
 class Test_Slate(unittest.TestCase):
 
-	def _create_stuff(self):
+	def _create_stuff(self, create_takes=True):
 		project = m.Project('unittest-%i' % time.time())
 		shots = []
 		takes = {}
@@ -25,20 +25,26 @@ class Test_Slate(unittest.TestCase):
 			shotname = 'q001.0_s%03d.0' % i
 			shot = m.Shot(shotname, project)
 			shots.append(shot)
-			takes[shotname] = [m.Take('%s_take_%i' % (shotname, y),
-									  shots=[shot], project=project)
-							   for y in range(3)]
+			if create_takes:
+				takes[shotname] = [m.Take('%s_take_%i' % (shotname, y),
+										  shots=[shot], project=project)
+								   for y in range(3)]
 
 		project.add_to_session(commit=True) # required for test to work
-		return project, shots, takes
+		if create_takes:
+			return project, shots, takes
+		else:
+			return project, shots
 
 	def test_create(self):
 		project, shots, takes = self._create_stuff()
 		# group with shots 0 and 1
 		slate1 = sl.create_slate(project=project, shots=[shots[1], shots[0]])
 		assert slate1.shortname == 'q1_s0-1'
-		assert slate1.shots == [shots[1], shots[0]]
+		assert slate1.shots == [shots[0], shots[1]]
 		assert shots[0].slates == [slate1]
+		assert slate1.takecount == 6
+		assert slate1.shots[0].slates == [slate1]
 
 		slate2 = sl.create_slate(project=project, shots=[shots[0], shots[2], shots[3]])
 		assert slate2.shortname == 'q1_s0,2-3'
@@ -47,7 +53,6 @@ class Test_Slate(unittest.TestCase):
 
 	def test_create_resolve(self):
 		project = m.Project('xx')
-
 		shots = [m.Shot('q001.0_s%03d.0'%i, project) for i in range(0, 10)]
 		project.add_to_session(commit=True) # required for test to work
 
@@ -57,7 +62,7 @@ class Test_Slate(unittest.TestCase):
 		slate1 = sl.create_slate(project = project_dict,
 									shots = shot_dicts)
 		assert slate1.project == project
-		assert slate1.shots == [shots[1], shots[0]]
+		assert slate1.shots == [shots[0], shots[1]]
 
 	def test_add_entities(self):
 		m.Slate._API_UPDATE_SLATE = True
@@ -67,9 +72,10 @@ class Test_Slate(unittest.TestCase):
 		slate = sl.create_slate(project=project, shots=[shots[0], shots[1]])
 		assert slate.shots == [shots[0], shots[1]]
 		assert slate.name == 'q001.0_s000.0 s001.0'
+		assert slate.takecount == 6
 
 		sl.add_entities(slate, [shots[2]] + shots[2].takes)
-		assert slate.name == 'q001.0_s000.0 s001.0' # not changed by add_entities()
+		assert slate.name == 'q001.0_s000.0 s001.0 s002.0'
 		assert slate.takecount == 9
 		assert slate.takenames == ('q001.0_s000.0_take_0,q001.0_s000.0_take_1,q001.0_s000.0_take_2,'
 								   'q001.0_s001.0_take_0,q001.0_s001.0_take_1,q001.0_s001.0_take_2,'
@@ -79,6 +85,10 @@ class Test_Slate(unittest.TestCase):
 		takes_on_slate = sorted(slate.takes, key=lambda x: x.id)
 		takes_on_shots = sorted(shots[0].takes + shots[1].takes + shots[2].takes, key=lambda x: x.id)
 		assert takes_on_shots == takes_on_slate
+
+		for s in slate.shots:
+			assert s.slatenames == 'slate_0001'
+			assert s.slates == [slate]
 
 		# Replace entities
 		sl.add_entities(slate, [shots[3], shots[3].takes[0]], replace=True)
@@ -110,6 +120,51 @@ class Test_Slate(unittest.TestCase):
 
 		del m.Slate._API_UPDATE_SLATE
 
+	def test_1assets_on_slates(self):
+		m.Slate._API_UPDATE_SLATE = True
+
+		project, shots = self._create_stuff(create_takes=False)
+		chars = [m.Asset('bobby', type='char', project=project),
+				 m.Asset('billy', type='char', project=project)]
+		house   = m.Asset('house', type='set', project=project)
+		kitchen = m.Asset('kitchen', type='set', project=project)
+		city    = m.Asset('city', type='set', project=project)
+
+
+		shots[0].assets = chars + [house]
+		shots[1].assets = chars + [kitchen]
+		shots[2].assets = chars + [kitchen, city]
+
+		slate1 = sl.create_slate(project=project, shots=[shots[0]])
+		slate2 = sl.create_slate(project=project, shots=[shots[0], shots[1]])
+		slate3 = sl.create_slate(project=project, shots=[shots[2]])
+
+		assert slate1.assets == [house]
+		assert slate1.assetnames == 'house'
+
+		assert slate2.assets == [house, kitchen]
+		assert slate2.assetnames == 'house,kitchen'
+
+		assert slate3.assets == [city, kitchen]
+		assert slate3.assetnames == 'city,kitchen'
+
+		assert house.slates == [slate1, slate2]
+		assert kitchen.slates == [slate2, slate3]
+		assert city.slates == [slate3]
+
+		sl.remove_entities(slate2, [shots[1]])
+		assert slate2.assets == [house]
+		assert slate2.assetnames == 'house'
+		assert house.slates == [slate1, slate2]
+		assert kitchen.slates == [slate3]
+
+		sl.remove_entities(slate3, [shots[2]]) # this belongs to remove_entities test
+		assert slate3.shots == slate3.assets == slate3.sequences == slate3.takes == []
+		assert slate3.shotnames == slate3.seqnames == slate3.assetnames == slate3.takenames == ''
+		assert city.slates == []
+
+		del m.Slate._API_UPDATE_SLATE
+
 	def test_shortname(self):
 		assert 'q1_s1'          == sl.get_shortname(['q001.0_s001.0'])
 		assert 'q1_s1-2'        == sl.get_shortname(['q001.0_s001.0', 'q001.0_s002.0'])
@@ -119,11 +174,12 @@ class Test_Slate(unittest.TestCase):
 		print
 
 	def test_code(self):
-		print 'q1_s1'         , sl.get_name(['q001.0_s001.0'])
-		print 'q1_s1-2'       , sl.get_name(['q001.0_s001.0', 'q001.0_s002.0'])
-		print 'q1_s1-2,10'    , sl.get_name(['q001.0_s001.0', 'q001.0_s002.0', 'q001.0_s010.0'])
-		print 'q1_s1,10'      , sl.get_name(['q001.0_s001.0', 'q001.0_s010.0'])
-		print 'q1_s1,10/q2_s1', sl.get_name(['q001.0_s001.0', 'q001.0_s010.0', 'q002.0_s001.0'])
+		assert 'q001.0_s001.0'               == sl.get_name(['q001.0_s001.0'])
+		assert 'q001.0_s001.0 s002.0'        == sl.get_name(['q001.0_s001.0', 'q001.0_s002.0'])
+		assert 'q001.0_s001.0 s002.0 s010.0' == sl.get_name(['q001.0_s001.0', 'q001.0_s002.0', 'q001.0_s010.0'])
+		assert 'q001.0_s001.0 s010.0'        == sl.get_name(['q001.0_s001.0', 'q001.0_s010.0'])
+		assert 'q001.0_s001.0 s010.0/q002.0_s001.0' \
+			   == sl.get_name(['q001.0_s001.0', 'q001.0_s010.0', 'q002.0_s001.0'])
 		print
 
 def _shotgroups_to_slates(projectname):
@@ -196,9 +252,9 @@ class Test_LightSetup(unittest.TestCase):
 	def test_create_light_setup(self):
 		project, seq, shots, slates = self._create_stuff()
 
-		setup1 = sm_setup.create_light_setup(project, 'kitchen', 'day',
+		setup1 = sm_setup.create_light_setup(project, 'kitchen-day-v1', 'kitchen', 'day',
 											 slates=slates[0], return_entity=False)
-		setup2 = sm_setup.create_light_setup(project, 'garden', 'night',
+		setup2 = sm_setup.create_light_setup(project, 'garden-night-v1', 'garden', 'night',
 											 slates=slates[1:], return_entity=False)
 
 		assert setup1.slatenames=='slate_0001'
@@ -219,7 +275,7 @@ class Test_LightSetup(unittest.TestCase):
 		shot_q2 = m.Shot('q002.0_s001.0', project, sequence=seq2)
 		slates_q2 = sl.create_slate(project, shot_q2)
 
-		setup_q2 = sm_setup.create_light_setup(project, 'garden', 'night',
+		setup_q2 = sm_setup.create_light_setup(project, 'garden-night-v2', 'garden', 'night',
 											   version=2, slates=slates_q2,
 											   return_entity=False)
 		assert setup_q2.seqnames=='q002.0'
