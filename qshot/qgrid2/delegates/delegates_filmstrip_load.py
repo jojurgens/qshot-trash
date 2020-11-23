@@ -1,6 +1,9 @@
 from __future__ import print_function
 
 import os, time
+from datetime import datetime
+datetime.strptime('20110101','%Y%m%d') # https://stackoverflow.com/questions/16309650/python-importerror-for-strptime-in-spyder-for-windows-7
+
 import qshot
 from qshot import loggers2 as loggers2, Path, STORAGE
 from qshot.qt import QtCore, QtGui, Qt
@@ -16,22 +19,56 @@ LOADLOG = loggers2.getLogger(_LOGNAME+'.ThumbLoad')
 LOADLOG.setLevel(qgridconfig.LOGLEVELS['filmstrip'])
 _DEBUG_PRINTING = qshot.debug.PRINTING.filmstrip_refreshThread
 
+import qshot._timing
+if qshot._timing.OPTIONS['FilmStripDelegate-newTiming']:
+	TNEW = qshot._timing.MAIN_TIMING['FilmStripDelegate-newTiming']
+else:
+	TNEW = None
 
-def _getThumbnailPath(pathTemplate, thumbSize, globalGridOptions):
-	if '%' in pathTemplate:
-		path = pathTemplate % thumbSize
+_QImageOrPixmap = QtGui.QImage if qgridconfig.USE_QIMAGE else QtGui.QPixmap
+
+def _getThumbnailPath(thumbnail, thumbSize, globalGridOptions):
+	if isinstance(thumbnail, basestring):
+		path_template = thumbnail # when called from thread - fix later
 	else:
-		path = pathTemplate
+		path_template = thumbnail['path']
+	if '%' in path_template:
+		path = path_template % thumbSize
+	else:
+		path = path_template
+
 	if qshot._KARDEMOMME_FIXES:
 		localpath = path.replace('\\', '/')\
 		                .lower()\
 		                .replace('s:/pipeline/qshot_storage2/thumbnails', 'C:/qvisten_pipeline/qshot_thumbnails')
+
 		if not os.path.exists(localpath):
-			try:
+			path = Path(path)
+			if path.exists():
 				Path(path).copy(localpath)
-				print(localpath)
-			except Exception as err:
-				print(repr(err))				
+				print('Copy '+localpath)
+			else:
+				print('Missing '+path)
+		else:
+			if not thumbnail or not thumbnail.get('created_at'):
+				return localpath
+
+			localfiledate = Path(localpath).modified().datetime
+			if isinstance(thumbnail['created_at'], datetime):
+				thumb_created = thumbnail['created_at']
+			else:
+				thumb_created = datetime.strptime(thumbnail['created_at'].split('.')[0],
+				                                  '%Y-%m-%d %H:%M:%S')
+			if thumb_created > localfiledate:
+				path = Path(path)
+				if path.exists():
+					for f in Path(localpath).parent.files():
+						f.remove()
+					path.copy(localpath, copy2=False)
+					print('Replace '+localpath)
+				else:
+					print('Missing '+path)
+
 		return localpath
 	return path
 
@@ -53,7 +90,8 @@ class _PixmapThread(QtCore.QThread):
 		while 1:
 			if self.PENDING:
 				try:
-					pathTemplate, thumbSize, row, col = self.PENDING.pop(0)
+					thumbnail, thumbSize, row, col = self.PENDING.pop(0)
+					pathTemplate = thumbnail['path']
 				except:
 					continue
 				key = (pathTemplate, thumbSize)
@@ -61,7 +99,7 @@ class _PixmapThread(QtCore.QThread):
 					##:if TNEW:
 					##:	TNEW['tm'] = ttime()
 
-					path = _getThumbnailPath(pathTemplate, thumbSize, self._globalGridOptions2018)
+					path = _getThumbnailPath(thumbnail, thumbSize, self._globalGridOptions2018)
 
 					# QImageReader is a specialized class which gives you more control when
 					# reading images. For example, you can read an image into a specific size
@@ -175,11 +213,12 @@ class PixmapRefreshThread(QtCore.QThread):
 
 
 class ThumbnailBaseClass(BaseDelegate):
+	_showTestImage = False
 	_transparentThumbnail =  {'path': qicons.gui.nothing}
 
 	def __init__(self, parent, *args, **kwargs):
 		super(ThumbnailBaseClass, self).__init__(parent, *args, **kwargs)
-		self._placeholderImage = qgridconfig.QT_IMAGE_CLASS(THUMBCONF['placeHolderPath'])
+		self._placeholderImage = _QImageOrPixmap(THUMBCONF['placeHolderPath'])
 		self._loadedPixmaps2 = {}
 		self._pixmapThread = None
 
@@ -242,3 +281,60 @@ class ThumbnailBaseClass(BaseDelegate):
 					  .format(timePassed, view.CONTROLLER.objectName()))
 		else:
 			LOADLOG.nag2('View hidden: <%s>' % view.objectName())
+
+	def _getPixmap(self, index, thumbnail, thumbOrigWidth): # HtmlBox
+		if self._showTestImage:
+			return  QtGui.QImage(THUMBNAIL_CONFIG['testImagePath']) # haaa haaa haaa - see above
+		if TNEW:
+			tm = ttime()
+
+		# thumbnail['path'], is, for example, u'...thumbnails/Version/30361/shot_thumbnail_%i.jpg'
+		key = (thumbnail['path'], thumbOrigWidth)
+
+		if self._guiType == 'QStyledItemDelegate':
+			# Ugly none-threaded hacks. Gonna get rid of this. Used this with PyQt5,
+			# When this is called by a delegate, the QPixmap loading *may* be
+			# done in a separate thread.
+			# Note that we also use instaLoad in subTabs, as there are some
+			# gui refresh issues with threaded loading
+##			qshot._KARDEMOMME_FIXES
+			if (self.delegateConfig['instaLoadThumbnails']
+			    or not self._globalGridOptions2018['pixmap_thread']):
+				path = _getThumbnailPath(thumbnail, thumbOrigWidth, self._globalGridOptions2018)
+				img = _QImageOrPixmap(path)
+				if key not in self._loadedPixmaps:
+					self._loadedPixmaps[key] = img
+			else:
+				# Threaded thumbnail loading
+				if key in self._loadedPixmaps:
+					if qgridconfig.USE_QIMAGE:
+						# Use the QImage that already has been instanced by _PixmapThread
+						img = self._loadedPixmaps[key]
+					else:
+						# QPixMap can't be created in a thread, so the cache
+						# only contains QImage instances. Create the QPixmap now.
+						# Presumably this *may* still be faster because the image has
+						# already been loaded (or perhaps cached by the server's
+						# file system, but haven't really tested this)
+						##TNEW['] = time.time()
+						img = QtGui.QPixmap(self._loadedPixmaps[key])
+				else:
+					# Insert the thumbnail path into load queue
+					entry = [thumbnail.copy(), thumbOrigWidth, index.row(), index.column()]
+					##if entry in self._pixmapThread.PENDING: pass; else:
+					self._pixmapThread.PENDING.insert(0, entry)
+					# Show a transparent image until the real one is ready
+					img = self._placeholderImage
+		else:
+			# Used in widget; no threaded image loading
+			if qgridconfig.THUMBNAIL_PROXY \
+			   and thumbnail['path'] and '%' in thumbnail['path']:
+				img = _QImageOrPixmap(thumbnail['path'] % 64)
+			elif '%' in thumbnail['path']:
+				img = _QImageOrPixmap(thumbnail['path'] % thumbOrigWidth)
+			else:
+				img = _QImageOrPixmap(thumbnail['path']) # os.path.exists(thumbnail['path'])
+
+		if TNEW:
+			do_timing_stuff('tt_getPixmap', tm)
+		return img

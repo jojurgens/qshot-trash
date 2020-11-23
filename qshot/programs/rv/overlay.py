@@ -218,7 +218,7 @@ class Huds(object):
 ##					anim_artist += ' (layout)'
 
 		if self.projectname in (qshot.KARDEMOMMEBY, 'momme'):
-			STEPS = []#['previz']
+			STEPS = ['previz', 'shoot']#['previz']
 		else:
 			STEPS = ['anim','light','rend','vfx','comp']
 		data = {}

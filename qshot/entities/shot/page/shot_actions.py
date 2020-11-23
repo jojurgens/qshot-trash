@@ -306,7 +306,7 @@ def apply_audio(menu):
 	dialog.show()
 
 
-def create_slate(parent, shots):
+def create_slate(parent, shots, callback=None):
 	def show_create_dialog(name='', try_again=False):
 		if try_again:
 			msg = 'A slate with this name already exists.\nPlease choose another name'
@@ -330,6 +330,8 @@ def create_slate(parent, shots):
 
 		slate = api.slate.create_slate(shots[0]['project'], shots,
 									   name=name, auto_set_name=False)
+		if callback:
+			callback(slate)
 
 		QtGui.QMessageBox.information(parent, 'Nice!',
 									  'Created slate               ',
@@ -367,8 +369,10 @@ def _create_take_action(menu):
 
 	if is_shot:
 		qth.makeAction(menu, 'QTake', open_qtake, qicons.film.camera_negative)
+
 		qth.makeAction(menu, 'Create Slate',
-					   lambda *x: create_slate(menu.parent(), menu.selectedEntities()),
+					   lambda *x: create_slate(menu.parent(), menu.selectedEntities(),
+											   lambda sl: menu.signal_reloadData.emit()),
 					   qicons.film.camera_negative)
 
 		dragonMenu = QtGui.QMenu(menu)

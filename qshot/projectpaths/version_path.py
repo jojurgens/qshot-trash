@@ -4,11 +4,11 @@ from qshot.config import default_projects
 __all__ = ['get_path']
 
 def get_path(version, fullres=False,
-             splitroot = False,
-             take_proxy ='1k',
-             take_fullres = 'jpg',
-             check_exists = False,
-             compatibility = False):
+			 splitroot = False,
+			 take_proxy ='1k',
+			 take_fullres = 'jpg',
+			 check_exists = False,
+			 compatibility = False):
 	"""Extract the full path to given version. This is done by combining
 	``path_base`` (usuallly a relative path) with either the project's root
 	folder, or the version's ``path_root value when it has been set.
@@ -35,7 +35,7 @@ def get_path(version, fullres=False,
 	##                              or version['path_base'].startswith('\\\\')):
 	##	# Ugly stop motion hack  HACK - oh man, how ugly
 	##	project_root = ''
-    ##
+
 	if not version['path_base']:
 		return ''
 	path = version['path_base']
@@ -103,7 +103,7 @@ def get_path(version, fullres=False,
 		result = ''
 
 	# Stop motion/Dragonframe hack
-	if '.dgn' in result	and not fullres and take_proxy=='1k':
+	if '.dgn' in result	and not fullres and take_proxy=='1k':# and version['projectname']!='kardemommeby':
 		path = _Path(result)
 		name = '_'.join(path.parent.name.split('_')[:-1])
 		hq_path = _Path(path.up(2), name+'_feed/hq/', path.name)

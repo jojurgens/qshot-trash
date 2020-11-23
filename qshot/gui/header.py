@@ -597,10 +597,11 @@ class ProjectNavBar(object):
 		name = 'pageLink_'+str(pageType)
 		for k, v in self._header.__dict__.items():
 			if k.startswith('pageLink_') and isinstance(v, QtGui.QPushButton):
-				button = getattr(self._header, name)
-				v.blockSignals(blockSignals)
-				v.setChecked(k==name)
-				v.blockSignals(False)
+				button = getattr(self._header, name, None)
+				if button:
+					v.blockSignals(blockSignals)
+					v.setChecked(k==name)
+					v.blockSignals(False)
 
 class StatusBarContents(object):
 	def __init__(self, daddy, statusbar):

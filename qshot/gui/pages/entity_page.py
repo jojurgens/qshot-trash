@@ -402,7 +402,7 @@ class EntityPage(object):
 		updater.updateRows(**args)
 
 	def reloadWholeShit(self):
-		"""Reload grid and sub tabs. I thibk this is implemented in a million ways,
+		"""Reload grid and sub tabs. I think this is implemented in a million ways,
 		let's try to make a single function for it"""
 		self.loadManager.managerReload(emit_selection_changed=True)
 		self.afterGridSelectionChangedSlot
@@ -552,6 +552,14 @@ class EntityPage(object):
 		isinstance(searchWidget, sb.CustomSearchWidget)
 		searchWidget.setActive(state=True, text=text, label=label)
 
+	def setTextSearch(self, text):
+		self.sidebar.gui.clearGuiFilters(blockSignals=True)
+		textSearchWidget = self.sidebar.SEARCH_FIELD_UGLY_HACK
+		textSearchWidget.setDefaultText('')
+		textSearchWidget.setText(text)
+		textSearchWidget.updateClearButton(text)
+		self.sidebar._emit_filters_changed()
+
 	def setSelectedSequences(self, sequences, shot_ids=None, **swallow):
 		#seqs = [q for q in args['sequences']]
 		page = self
@@ -676,6 +684,17 @@ class EntityPage(object):
 				lambda x: self.set_task_multiple_values(**x))
 
 		if hasattr(menu, 'signal_reloadData'):
+			menu.signal_reloadData.connect(
+				lambda: self.reloadGridFromPage(clear=True))
+
+		if hasattr(menu, 'reloadFromMenuSignal'):
+			# Replacing signal_reloadData with reloadFromMenuSignal. The latter can pass args as well
+			menu.reloadFromMenuSignal.connect(lambda args: \
+	                    self.reloadGridFromPage(caller='3e3jdpej',
+												emit_selection_changed=True,
+												busyCursor=True, **args))
+
+
 			menu.signal_reloadData.connect(
 				lambda: self.reloadGridFromPage(clear=True))
 

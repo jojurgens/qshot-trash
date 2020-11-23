@@ -33,12 +33,20 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		isSubTab = self.parentPage.gui.isSubTab()
 		isInSlatePage = (is_shot and isSubTab
 		                 and self.parentPage.HACKSHIT_EntityTabWidget_Page.page_type=='Slate')
+		self.addSeparator()
 		if is_shot:
 			if not isSubTab:
+				if self.first.sourcedata['projectname']==qshot.KARDEMOMMEBY:
+					self.makeAction("Show Slate%s" % ('s' if len(self.selected)>1 else ''),
+									self.jumpToSlate,
+									icon = qicons.arrow.thin_left_12)
+
 				self.makeAction("Load All Shots in Sequence",
 								self.load_siblings,
 								icon = qicons.arrow.thin_down_12,
 								tooltip = qhelp.shot_load_all_shots_in_seq)
+				self.addSeparator()
+
 			self.makeAction("Play with Neighbor Shots",
 			                lambda: self.signal_command.emit('play', {'play_neighbors': True}),
 			                icon = qicons.film.play_smallArrow_darktheme,
@@ -189,6 +197,12 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def removeFromSlate(self):
 		import qshot.entities.slate.page.slate_actions as slate_actions
 		slate_actions.remove_shot(self.parentPage, self.selectedEntities())
+
+	def jumpToSlate(self):
+		shotnames = [s['code'] for s in self.selectedEntities()]
+		self.signal_command.emit('goToPage', {'page': 'Slate',
+											  'project': self.selectedEntities()[0]['project'],
+											  'textSearch': ' '.join(shotnames)})
 
 import qshot.projectpaths.projectpaths as prp
 class FolderMenu(qshot.gui.menus.FolderMenu):

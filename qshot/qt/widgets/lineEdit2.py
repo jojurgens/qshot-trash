@@ -144,7 +144,7 @@ class FunkyLineEdit(QtGui.QLineEdit):
 
 	def updateClearButton(self, text):
 		if self.clearButton:
-			self.clearButton.setVisible(text not in('',None) \
+			self.clearButton.setVisible(text not in('', None) \
 			                            and text != self.defaultText)
 
 	def _setupClearButton(self):

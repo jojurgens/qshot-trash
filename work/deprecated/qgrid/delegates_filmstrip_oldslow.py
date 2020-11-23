@@ -602,13 +602,9 @@ if 1:
 
 		# end of thumbnail size getting
 		thumbnail_path = thumbnail['path']
-##		#if (self._globalGridOptions2018['local_cache'] \
-##		#   and '/kutoppen/' in thumbnail_path):
-##		#	thumbnail_path = thumbnail_path.replace('S:/pipeline/qshot_storage2',
-##		#	                                        'C:/qvisten_pipeline/qshot_storage')
 
-		if thumbnail_path:
-			pixmap = self._getPixmap(index, thumbnail_path, thumbOrigWidth)
+		if thumbnail['path']:
+			pixmap = self._getPixmap(index, thumbnail, thumbOrigWidth)
 
 			thumbnail['imageHeight'] = thumbOrigHeight## pixmap.height()
 			if thumbnail['imageHeight']==0:

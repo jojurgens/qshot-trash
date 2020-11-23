@@ -189,7 +189,7 @@ sequence. This is usually render versions."""
 # .............................................................................
 
 show_render_page = \
-    BooleanConfig(False, true_query=("SELECT project_id FROM renderjob"))
+    BooleanConfig(False, true_query=("SELECT project_id FROM renderjob WHERE project_id!=1108"))
 show_render_page.__doc__ = """Show render page on project that have Renderjob data.
 This takes project_id, not projectname"""
 # .............................................................................

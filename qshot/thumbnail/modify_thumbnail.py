@@ -171,11 +171,16 @@ def clear_thumbnails(entities, thumbnail=True, filmstrip=True, delete_files=True
 	records = table.find(table.id.in_(ids))
 	for rec in records:
 		thumbnail = extract_thumbnail(rec)
-		thumbfiles = Path(thumbnail['thumbnail_path']).parent.files()
-		if delete_files and thumbnail:
-			[f.remove() for f in thumbfiles if 'thumbnail' in f]
-		if delete_files and filmstrip:
-			[f.remove() for f in thumbfiles if 'filmstrip' in f]
+		if not thumbnail:
+			continue
+
+		thumbdir = Path(thumbnail['thumbnail_path']).parent
+		if thumbdir.exists():
+			thumbfiles = thumbdir.parent.files()
+			if delete_files and thumbnail:
+				[f.remove() for f in thumbfiles if 'thumbnail' in f]
+			if delete_files and filmstrip:
+				[f.remove() for f in thumbfiles if 'filmstrip' in f]
 
 		if thumbnail and filmstrip:
 			rec._thumbnail = None

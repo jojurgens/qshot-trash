@@ -10,16 +10,12 @@ import qshot.icons2 as qicons
 from qshot.config.tasks import STATUSES
 import qshot._timing
 from qshot.qgrid2 import config as qgridconfig
-from qshot.qgrid2.config import THUMBNAIL_CONFIG, QT_IMAGE_CLASS, CINEMASCOPE_HACK
+from qshot.qgrid2.config import THUMBNAIL_CONFIG, CINEMASCOPE_HACK
 import qshot.thumbnail
 from delegates_base import BaseDelegate
 from .. import constants as qgconst
 
-if qgridconfig.FAST_AND_BUGGY:
-	from delegates_filmstrip_load import ThumbnailBaseClass
-else:
-	from delegates_filmstrip_loadslow import ThumbnailBaseClass
-from delegates_filmstrip_load import _getThumbnailPath
+from delegates_filmstrip_load import ThumbnailBaseClass, _getThumbnailPath
 
 import qshot.loggers2 as loggers2
 _LOGNAME = 'qshot.qgrid2.delegates'
@@ -29,7 +25,6 @@ _LOGNAME = loggers2.getLogName(__file__)
 LOADLOG = loggers2.getLogger(_LOGNAME+'.ThumbLoad')
 LOADLOG.setLevel(qgridconfig.LOGLEVELS['filmstrip'])
 
-_SHOW_TESTIMAGE = False
 
 if qshot._timing.OPTIONS['FilmStripDelegate-newTiming']:
 	TNEW = qshot._timing.MAIN_TIMING['FilmStripDelegate-newTiming']
@@ -72,66 +67,15 @@ class FilmStripDelegate(ThumbnailBaseClass):
 		# BaseDelegate's createEditor isn't called by PySide for some reason
 		pass
 
+
+class __METHODS:
+	pass
+
+
+
+
 if 1:
 	# The remaining are NOT methods on the class yet. Long Story!
-
-	def _getPixmap(self, index, path_template, thumbOrigWidth): # HtmlBox
-		if _SHOW_TESTIMAGE:
-			return  QtGui.QImage(THUMBNAIL_CONFIG['testImagePath']) # haaa haaa haaa - see above
-		if TNEW:
-			tm = ttime()
-
-		# path template is, for example, u'...thumbnails/Version/30361/shot_thumbnail_%i.jpg'
-		key = (path_template, thumbOrigWidth)
-
-		if self._guiType == 'QStyledItemDelegate':
-			# Ugly none-threaded hacks. Gonna get rid of this. Used this with PyQt5,
-			# When this is called by a delegate, the QPixmap loading *may* be
-			# done in a separate thread.
-			# Note that we also use instaLoad in subTabs, as there are some
-			# gui refresh issues with threaded loading
-			if ((qgridconfig.FAST_AND_BUGGY
-			     and self.delegateConfig['instaLoadThumbnails'])
-			    or not self._globalGridOptions2018['pixmap_thread']
-			    or qshot._KARDEMOMME_FIXES):
-				path = _getThumbnailPath(path_template, thumbOrigWidth, self._globalGridOptions2018)
-				img = QT_IMAGE_CLASS(path)
-				if key not in self._loadedPixmaps:
-					self._loadedPixmaps[key] = img
-			else:
-				# Threaded thumbnail loading
-				if key in self._loadedPixmaps:
-					if qgridconfig.USE_QIMAGE:
-						# Use the QImage that already has been instanced by _PixmapThread
-						img = self._loadedPixmaps[key]
-					else:
-						# QPixMap can't be created in a thread, so the cache
-						# only contains QImage instances. Create the QPixmap now.
-						# Presumably this *may* still be faster because the image has
-						# already been loaded (or perhaps cached by the server's
-						# file system, but haven't really tested this)
-						##TNEW['] = time.time()
-						img = QtGui.QPixmap(self._loadedPixmaps[key])
-				else:
-					# Insert the thumbnail path into load queue
-					entry = [path_template, thumbOrigWidth, index.row(), index.column()]
-					##if entry in self._pixmapThread.PENDING: pass; else:
-					self._pixmapThread.PENDING.insert(0, entry)
-					# Show a transparent image until the real one is ready
-					img = self._placeholderImage
-		else:
-			# Used in widget; no threaded image loading
-			if qgridconfig.THUMBNAIL_PROXY \
-			   and path_template and '%' in path_template:
-				img = QT_IMAGE_CLASS(path_template % 64)
-			elif '%' in path_template:
-				img = QT_IMAGE_CLASS(path_template % thumbOrigWidth)
-			else:
-				img = QT_IMAGE_CLASS(path_template) # os.path.exists(path_template)
-
-		if TNEW:
-			do_timing_stuff('tt_getPixmap', tm)
-		return img
 
 	def do_timing_stuff(key, tm):
 		if TNEW:
@@ -444,13 +388,11 @@ if 1:
 		filmstrip_path = filmstrip['path']
 		filmstrip_path = (filmstrip_path % frameWidth).replace('//','/')
 
-
-
 		if qshot._KARDEMOMME_FIXES:
 			localpath = filmstrip_path.replace('\\', '/')\
 				                      .lower()\
 			                          .replace('s:/pipeline/qshot_storage2/thumbnails', 'C:/qvisten_pipeline/qshot_thumbnails')
-			if not os.path.exists(localpath):
+			if not os.path.exists(localpath) and os.path.exists(filmstrip_path):
 				qshot.Path(filmstrip_path).copy(localpath)
 				print(localpath)
 			pixmap = QtGui.QImage(localpath)
@@ -491,7 +433,7 @@ if 1:
 		thumbnail_path = thumbnail['path']
 
 		if thumbnail_path:
-			pixmap = _getPixmap(self, index, thumbnail_path, thumbOrigWidth)
+			pixmap = self._getPixmap(index, thumbnail, thumbOrigWidth)
 
 			thumbnail['imageHeight'] = thumbOrigHeight## pixmap.height()
 			if thumbnail['imageHeight']==0:

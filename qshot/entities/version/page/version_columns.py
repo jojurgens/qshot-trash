@@ -206,12 +206,13 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 				named[cn]['textColor'] = Color2('orange')
 
 	def _tableRow(self, k, v):
-		return ('<tr><td><b><font color=rgb(199,199,199)>%s:</font></b></td><td>'
-	            '<font color=rgb(199,199,199)>%s</font></td></tr>') % (k, v)
+		return ('<tr><td><b><font color=lightgrey>%s:</font></b></td><td>'
+	            '<font color=lightgrey>%s</font></td></tr>') % (k, v)
 
 	def _dataSetter_thumbnailData(self, item, rowObject, colConfig, rowData):
-		thumb = rowData.get('thumbnail', {}).copy()
-		if thumb:
+		thumb = rowData.get('thumbnail', {})
+		if thumb and thumb!='not_extracted':
+			thumb = thumb.copy()
 			lines = []
 			for key, label in (('source', 'source'),
 				               ('thumbnail_path', 'th_path'),

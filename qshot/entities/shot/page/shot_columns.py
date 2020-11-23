@@ -81,6 +81,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		     {'hidden': not SM and not K5,
 		      'private': not SM and not K5,
 		      'multiEdit': True}),
+		    ('slatenames',   'Slates',  'str',      False,  {'pricate': projectname!='kardemommeby',
+															 'columnGroup': 'Main',
+															 'dataSetter': self.dataSetter_slatenames}),
 
 		    # Editorial columns will be inserted here
 		    ##('rotate', '', 'int', True, {'hidden': True, 'private': not SM, 'hideZero': True, 'columnGroup': 'Editorial'}),
@@ -115,7 +118,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			]
 
 		# Insert editorial columns. For now, Review inherits this class and uses those columns as well
-		self._addEditorialColumns(insertAfter='location')
+		self._addEditorialColumns(insertAfter='slatenames')
 
 		if CONFIG.VERSIONS_IN_SHOTLIST:
 			grey = Color2('#BAA793')
@@ -312,7 +315,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                             'sm_camera': 50, 'vfx_prep': 50, 'vfx_chromakey': 50, 'location': 60, 'shortname': 49, 'vfx_cg': 50, 'thumbnail': 105, 'dialogue': 105, 'tagstr': 100, 'vfx_tracking': 50, 'description': 50, 'task:animatic': 27, 'seconds': 51, 'dialogue_english': 76,
 		                             'task:editorial': 25, 'task:xsheet': 24, 'sm_mattepaint': 50, 'sm_puppet': 95, 'comp_week': 49, 'sequence_id': 50, 'sm_set': 104, 'cut_in': 41, 'sm_breakdown_status': 37, 'sched_date': 80, 'shoot_week': 47, 'created_by_str': 45,
 		                             'project_id': 50, 'shoot_finished': 80, 'sm_passes': 50, 'created_at': 93, 'vfx_rigremoval': 50, 'vfx_roto': 50, 'sm_vfx': 86, 'time_of_day': 40, 'task:shoot': 75, 'vfx_mattepainting': 50, 'sm_rig': 50, 'vfx_setextension': 50, 'sched_unit': 27,
-		                             'cut_out': 50, 'audio': 125, 'rotate': 50},
+		                             'cut_out': 50, 'audio': 125, 'rotate': 50, 'slatenames': 65},
 
 		    'columns_hide': {},
 		    'tooltips': {
@@ -428,6 +431,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 	            'display': '%s d' % round(value, 1),
 	            'group':   '%s d' % round(value, 1),
 	            'sort':    value}
+
+	def dataSetter_slatenames(self, item, rowObject, colConfig, rowData):
+		value = rowData['slatenames'] or ''
+		return {'value':   value,
+	            'display': '\n'.join(value.split(' '))}
 
 
 def setColumnColors(self):

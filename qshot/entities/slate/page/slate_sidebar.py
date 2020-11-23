@@ -82,63 +82,52 @@ class SideBar(shot_sidebar.SideBar):
 			conf['boxCollapse'] = code in boxCollapse
 		return bx18
 
+	def _makeCondition(self, clauses):
+		if clauses:
+			return {
+				'operator': 'all',
+				'hello': '30e3j30-'+str(self),
+				'conditions':  clauses}
+		return {}
+
 	def getSidebarFilters(self, caller='?'):
 		filters = self.get_standard_filters(caller)
 		if filters.get('custom_search_filter', None):
 			return filters
-		def makeCondition(clauses):
-			if clauses:
-				return {
-				    'operator': 'all',
-				    'hello': '30e3j30-'+str(self),
-				    'conditions':  clauses}
-			return {}
 
 		conditionGroups = []
 		text = filters.get('text_search')
 		if text:
-			chars = list('1234568900.-*')
-			if all([x in chars for x in text]) and '*' in text:
-				clause = ['code', 'contains', text]
-			elif all([x in chars for x in text]) and '-' in text:
-				start, end = text.split('-')
-				slateRange = range(int(start), int(end)+1)
-				names = ['slate_%04d' % i for i in slateRange]
-				clause = ['code', 'contains', names]
-			elif all([x in chars for x in text]):
-				if '.' in text:
-					x = text.split('.')
-					clause = ['code', 'is',
-							  'slate_%s.%s' % (x[0].zfill(4), x[1])]
-				else:
-					clause = ['code', 'is', 'slate_%s' % x[0].zfill(4)]
-
-			elif text.startswith('slate_'):
-				if '*' in text:
-					clause = ['code', 'contains', text]
-				else:
-					clause = ['code', 'is', text]
-			elif text.startswith('q') or text.startswith('s'):
-				clause = ['shotnames', 'contains', text]
+			text = text.replace(',', ' ')
+			if ' ' in text:
+				predicates = []
+				for token in text.split(' '):
+					if token:
+						predicate = self._textSearchCondition(token)
+						assert predicate
+						predicates.append(predicate)
+				if len(predicates)==1:
+					conditionGroups.append(self._makeCondition(predicates))
+				elif predicates:
+					conditionGroups.append({
+						'operator': 'any',
+						'hello': 'dqwed2df',
+						'conditions': predicates})
 			else:
-				clause = None
-			if clause:
-				if isinstance(clause[2], basestring):
-					clause[2] = clause[2].replace('*', '%')
-				condition = makeCondition([clause])
-				conditionGroups.append(condition)
-				del filters['text_search']
-				print('KLAUS: ', clause)
+				cond = self._textSearchCondition(text)
+				if cond:
+					conditionGroups.append(cond)
+			del filters['text_search']
 
 		# ugly seq hack: Must use names - for some reason
 		sequences = self.boxes['seqlist'].getBoxFilters()
 		if sequences:
-			conditionGroups.append(makeCondition(sequences))
+			conditionGroups.append(self._makeCondition(sequences))
 
 		statuses = self.boxes['status'].get_selected()
 		if statuses:
 			conditionGroups.append(
-			    makeCondition([['status','is',statuses]]))
+			    self._makeCondition([['status','is',statuses]]))
 
 		for tagBox in ('tagstr', 'moco', 'focal_length'):
 			if self.boxes[tagBox].hasFilters():
@@ -154,10 +143,42 @@ class SideBar(shot_sidebar.SideBar):
 		filters = {}
 		if conditionGroups:
 			_project_id = self.config_page['project']['id']
-			cond = makeCondition([['project_id','is',[_project_id]]])
+			cond = self._makeCondition([['project_id','is',[_project_id]]])
 			conditionGroups.append(cond)
-			filters['conditions'] = makeCondition(conditionGroups)
+			filters['conditions'] = self._makeCondition(conditionGroups)
 		return filters
+
+	def _textSearchCondition(self, text):
+		chars = list('1234568900.-*')
+		if all([x in chars for x in text]) and '*' in text:
+			singleclause = ['code', 'contains', text]
+		elif all([x in chars for x in text]) and '-' in text:
+			start, end = text.split('-')
+			slateRange = range(int(start), int(end)+1)
+			names = ['slate_%04d' % i for i in slateRange]
+			singleclause = ['code', 'contains', names]
+		elif all([x in chars for x in text]):
+			if '.' in text:
+				x = text.split('.')
+				singleclause = ['code', 'is',
+						  'slate_%s.%s' % (x[0].zfill(4), x[1])]
+			else:
+				singleclause = ['code', 'is', 'slate_%s' % x[0].zfill(4)]
+
+		elif text.startswith('slate_'):
+			if '*' in text:
+				singleclause = ['code', 'contains', text]
+			else:
+				singleclause = ['code', 'is', text]
+		elif text.startswith('q') or text.startswith('s'):
+			singleclause = ['shotnames', 'contains', text]
+		else:
+			singleclause = None
+
+		if singleclause:
+			if isinstance(singleclause[2], basestring):
+				singleclause[2] = singleclause[2].replace('*', '%')
+			return singleclause
 
 
 class Box_SlateSeqList(sidebar_seqlist.Box_SeqList):

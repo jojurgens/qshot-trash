@@ -1,5 +1,6 @@
-import socket
 import os, sys
+import socket
+import traceback
 import json
 import datetime as dt
 from PIL import Image
@@ -32,8 +33,11 @@ def capture_complete(dragondata):
     dragondata['frame'] = int(dragondata['frame'])
 
     if dragondata['action'] in ['FC', "CC"]:
-        takedir = os.path.dirname(os.path.dirname(dragondata['image_path']))
-        image_path = os.path.basename(dragondata['image_path'])
+        takedir = ""
+        image_path = ""
+        if dragondata['image_path']:
+            takedir = os.path.dirname(os.path.dirname(dragondata['image_path']))
+            image_path = os.path.basename(dragondata['image_path'])
         d = {
             "action": dragondata["action"],
             "takedir": takedir,
@@ -56,6 +60,10 @@ def capture_complete(dragondata):
         else:
             print('MEGA ERROR> Cannot find %s' % takedir)
             return
+    else:
+        takedir = os.path.dirname(os.path.dirname(dragondata['image_path']))
+        image = os.path.basename(dragondata['image_path'])
+
     # -------------------------------------------------------------------------------------------------
     
     if os.path.exists(takedir + '/' + image):
@@ -67,6 +75,7 @@ def capture_complete(dragondata):
         
  
     # Do Qshot stuff
+    metadata = {}
     metafile = os.path.dirname(takedir)  + '/qshot.json'
     if not os.path.exists(metafile):
         print('ERROR: qshot.json metadata file not found (%s)' % metafile)
@@ -156,7 +165,7 @@ def run():
                 try:
                     handle_request(text)
                 except Exception as err:
-                    print(repr(err))
+                    traceback.print_exc() # Print exception
             else:
                 break
 
