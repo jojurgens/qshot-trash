@@ -552,6 +552,14 @@ class EntityPage(object):
 		isinstance(searchWidget, sb.CustomSearchWidget)
 		searchWidget.setActive(state=True, text=text, label=label)
 
+	def setTextSearch(self, text):
+		self.sidebar.gui.clearGuiFilters(blockSignals=True)
+		textSearchWidget = self.sidebar.SEARCH_FIELD_UGLY_HACK
+		textSearchWidget.setDefaultText('')
+		textSearchWidget.setText(text)
+		textSearchWidget.updateClearButton(text)
+		self.sidebar._emit_filters_changed()
+
 	def setSelectedSequences(self, sequences, shot_ids=None, **swallow):
 		#seqs = [q for q in args['sequences']]
 		page = self

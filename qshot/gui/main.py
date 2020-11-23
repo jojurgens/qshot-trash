@@ -694,6 +694,13 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				#										 ('This will restore all of Qshot\'s default settings. \n'
 				#										  'Do you want to continue?'),
 				#										 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No)
+		elif what=='goToPage':
+			toPage = args.pop('page')
+			if 'textSearch' in args:
+				page = self.setPage(toPage, args.pop('project'),
+									setProject = True, clear = True,
+									after_switch_args = {'cancel_initial_load': True})
+				page.setTextSearch(text=args.pop('textSearch'), **args)
 
 		elif what in ('jump_to', 'jump_to2', 'setSelectedSequences'):
 			# When jumping from sequence to shot page,
@@ -712,8 +719,11 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			if what in ('jump_to', 'setSelectedSequences'):
 				page.setSelectedSequences(**args)
 			else:
-				ids = 'id:%s' % ','.join(map(str, args['shot_ids']))
-				page.setCustomSearch(ids)
+				if 'textSearch' in args:
+					page.setTextSearch(args['textSearch'])
+				else:
+					ids = 'id:%s' % ','.join(map(str, args['shot_ids']))
+					page.setCustomSearch(ids)
 
 			QtGui.QApplication.processEvents() # ok
 
