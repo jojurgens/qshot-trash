@@ -147,7 +147,7 @@ if _icondir.exists():
 else:
 	PROJECT_ICONS = []
 
-def get_project_icon(projectname):
+def get_project_logo(projectname):
 	import qshot.icons2 as qicons
 	projectname = projectname.lower()
 	if 'pelle' in projectname:
@@ -162,7 +162,7 @@ def get_project_icon(projectname):
 		return qicons.qvisten.sabeltann
 	elif 'knutsen' in projectname:
 		return qicons.qvisten.knutsen
-	elif 'solan' in projectname or 'aukrust' in projectname:
+	elif 'solan' in projectname or 'aukrust' in projectname or 'accellerator' in projectname:
 		return qicons.qvisten.ludvig
 	elif projectname == 'odd':
 		return qicons.qvisten.odd

@@ -887,7 +887,7 @@ class Slate(_b.EntityBase, DeclarativeBase,
 
 	name = sq.Column(sq.String(256))
 	shortname = sq.Column(sq.String(256))
-	status    = sq.Column(sq.String(16), default='')
+	status    = sq.Column(sq.String(16), default='new')
 	tagstr    = sq.Column(sq.Unicode(512), default=u'')
 	comment   = sq.Column(sq.Unicode(2048))
 

@@ -144,7 +144,7 @@ class ProjectMenu(QtGui.QMenu):
 		self.projects.update(dict((e['id'], e) for e in projects))
 
 	def _get_icon(self, prj):
-		icon = api_project.get_project_icon(prj['code'])
+		icon = api_project.get_project_logo(prj['code'])
 		if not icon:
 			prj = self.projects.get(prj['id'], prj)
 			icon = qicons.getProjectIcon('project_type', prj['project_type'])

@@ -72,6 +72,10 @@ class CountDelegate(qgrid_delegates.BaseDelegate):
 
 		fontColor, bgColor = qgrid_delegates.BaseDelegate.getColors2019(
 		    self, painter, option, index, columnConfig, itemX, colConfigX, rowDataX, cellDataX)
+
+		if colConfigX.code=='code' and rowDataX['code'].startswith('z'):
+			return self._colors['red'], bgColor
+
 		value = rowDataX['shotcount']
 		if colConfigX.code=='shotcount':
 			if not value:
