@@ -20,11 +20,11 @@ has_tabs        = ['Shot']
 has_retire      = ['Asset', 'Shot', 'Version', 'Task','Take']
 has_editMenu    = ['Shot']
 
-grid_enableDrag = ['Asset', 'Assetfile', 'Version', 'Shot', 'Note', 'Movie', 'PublishFile', 'Take']
+grid_enableDrag = ['Asset', 'Assetfile', 'Version', 'Shot', 'Note', 'Movie', 'PublishFile', 'Take', 'Slate']
 grid_acceptDrop = ['Asset', 'Assetfile', 'Sequence','Shot', 'Movie', 'Project', 'PublishFile', 'User', 'Slate']
 grid_acceptEntityDrop = {
     # What kind of entity types can be dropped into various pages
-    'Slate': ['Shot', 'Sequence'],
+    'Slate': ['Shot', 'Sequence', 'Slate'],
     'Shot': ['Asset'],
     'ShotGroup': ['Shot'],
     'Playlist': ['Shot', 'Version'],

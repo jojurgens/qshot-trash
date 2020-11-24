@@ -1,9 +1,11 @@
 import weakref
 #from qshot.entities.shot.page.shot_page import *
+from qshot.qt import QtGui
 import qshot.entities.shot.page.shot_page as shot_page
 import qshot.constants as c
 import qshot.entities.slate.page.slate_menu as slate_menu
 import qshot.entities.slate.form.slate_form as form
+import qshot.entities.slate.page.slate_actions as ac
 from qshot.entities.candidate.page.candidate_page import TestPanel
 
 
@@ -51,6 +53,22 @@ class Page(shot_page.Page):# EntityPage
 			import qshot.entities.shot.page.shot_actions as shot_actions
 			shot_actions.addAssets(self, receivingRow,
 								   self.selectedEntities(), dropped['droppedEntities'])
+
+		elif dropped['entity_type'] == 'Slate':
+			source = [sl['code'] for sl in dropped['droppedEntities']]
+			msg = ('Do you want to merge these %i slates: %s, %s'
+				   % (len(source)+1, receivingRow['code'], ', '.join(source)))
+
+			reply = QtGui.QMessageBox.question(self.parent(),
+											   'Merge Slates', msg,
+											   QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+											   QtGui.QMessageBox.Yes)
+			if reply==QtGui.QMessageBox.Yes:
+				merged = ac.merge_slates(self.widget,  [receivingRow] + dropped['droppedEntities'])
+				if merged:
+					self.reloadGridFromPage(include_ids = [merged['id']],
+											select_rows = [merged['id']])
+
 
 	def showQTake(self):
 		self.__dict__.setdefault('_qtakeDialogs', [])
