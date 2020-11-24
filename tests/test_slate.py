@@ -120,7 +120,7 @@ class Test_Slate(unittest.TestCase):
 
 		del m.Slate._API_UPDATE_SLATE
 
-	def test_1assets_on_slates(self):
+	def test_assets_on_slates(self):
 		m.Slate._API_UPDATE_SLATE = True
 
 		project, shots = self._create_stuff(create_takes=False)
@@ -181,6 +181,28 @@ class Test_Slate(unittest.TestCase):
 		assert 'q001.0_s001.0 s010.0/q002.0_s001.0' \
 			   == sl.get_name(['q001.0_s001.0', 'q001.0_s010.0', 'q002.0_s001.0'])
 		print
+
+	def test_slate_code(self):
+		project, shots = self._create_stuff(create_takes=False)
+		slates = [
+			sl.create_slate(project, shots[0]),
+			sl.create_slate(project, shots[1]),
+			sl.create_slate(project, shots[1], code='bloodburger'),
+			sl.create_slate(project, shots[2]),
+			sl.create_slate(project, shots[2], code='slate_1001'),
+			sl.create_slate(project, shots[2]),
+			sl.create_slate(project, shots[2]),
+			sl.create_slate(project, shots[1], code='slate_1008.5'),
+			sl.create_slate(project, shots[1])]
+		assert [s.code for s in slates] == ['slate_0001',
+											'slate_0002',
+											'bloodburger',
+											'slate_0003',
+											'slate_1001',
+											'slate_1002',
+											'slate_1003',
+											'slate_1008.5',
+											'slate_1004']
 
 def _shotgroups_to_slates(projectname):
 	shotgroups = m.Shotgroup.find(m.Shotgroup.projectname==projectname,

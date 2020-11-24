@@ -11,9 +11,9 @@ import _base as base
 def create_slate(project, shots=None, unit='', setup='', shoot_start=None, shoot_end=None,
 				 optitrack=False, moco=False, shotgroup=None, name='', code='',
 				 auto_set_name=True, add_to_session=True, commit=True, **kwargs):
-
 	if commit and not add_to_session:
 		raise qshot.ArgumentError('Cannot commit without adding to session')
+
 	if project is None:
 		raise qshot.ArgumentError('Project not specified')
 	if kwargs:
@@ -31,13 +31,11 @@ def create_slate(project, shots=None, unit='', setup='', shoot_start=None, shoot
 	[args.pop(k, None) for k in ('add_to_session', 'commit',
 								 'auto_set_name', 'x', 'shots')]
 
-	# Code is generated automatically when Slate is created, and can't be changed later
-	# Get all existing slates on project to know what the next number will be
-	# This is disabled wile we fix default sorting in Qshot
-	count = len(m.Slate.find(m.Slate.project_id==project.id,
-							 include_retired=True, precommit=False))
-	args['code'] = code or 'slate_%04d' % (count+1)
-	args['name'] = name or args['code']
+	if not code:
+		code = _get_code(project)
+
+	args['code'] = code
+	args['name'] = name or code
 	args.update(kwargs)
 
 	# Create the slate
@@ -48,6 +46,25 @@ def create_slate(project, shots=None, unit='', setup='', shoot_start=None, shoot
 	if add_to_session:
 		slate.add_to_session(commit)
 	return slate
+
+def _get_code(project):
+	# Code is generated automatically when Slate is created, and can't be changed later
+	# Get all existing slates on project to know what the next number will be
+	# This is disabled wile we fix default sorting in Qshot
+	codes = m.Slate.query(m.Slate.code, include_retired=True,
+						  precommit=False)\
+				   .filter(m.Slate.project_id==project.id)\
+				   .order_by(m.Slate.code)
+	codes = codes.all()
+	if not codes:
+		code = 'slate_0001'
+	else:
+		codes = [c[0] for c in codes
+				 if c[0].startswith('slate_')
+				 and all([x.isdigit() for x in c[0][-4:]])]
+		last_num = int(codes[-1][-4:])
+		code = 'slate_%04d' % (last_num + 1)
+	return code
 
 
 def get_name(shotnames):
@@ -261,10 +278,20 @@ def merge_slates(slates):
 	sqh.replace_sessions(caller='api.merge_slates')
 	slates = base.resolve('Slate', slates)#, joinedload=['shots', 'takes'])
 	all_shots = []
-	for sl in slates:
-		if any([len(shot.slates)>1 for shot in sl.shots]):
-			raise Exception('Cannot merge slates when any of the connected shots have more than one slate')
+	shots_w_multi_slates = []
+	for slate in slates:
+		for shot in slate.shots:
+			shotslates = [sl for sl in shot.slates if not sl.status=='rej']
+			if len(shotslates)>1:
+				#raise Exception('Cannot merge slates when any of the connected shots have more than one slate')
+				shots_w_multi_slates.append(shot.code)
+				continue
 		all_shots.append(sl.shots[0])
+	if shots_w_multi_slates:
+		raise Exception(('Cannot merge slates when any of the connected'
+						' shots have more than one slate.\n(%s)')
+						% ', '.join(sorted(set(shots_w_multi_slates))))
+
 	all_shots = sorted(set(all_shots), key=lambda x: x.code)
 
 	# First see if any of the slates have takes
@@ -283,6 +310,7 @@ def merge_slates(slates):
 		main_slate = slates[0]
 
 	set_shots(main_slate, all_shots)
+	main_slate.status = 'new'
 
 	import retire
 	for sl in slates:
@@ -292,7 +320,8 @@ def merge_slates(slates):
 				sl.notes = []
 			if sl.shotgroups:
 				main_slate.shotgroups.extend(sl.shotgroups)
-			retire.retire_slate(sl, commit=False)
+			#retire.retire_slate(sl, commit=False)
+			sl.status = 'purge'
 
 	main_slate.commit()
 	return main_slate
