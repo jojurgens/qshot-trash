@@ -323,7 +323,7 @@ if 1:
 		else:
 			self.widget = cmpl.CompleterWidget(parent, option, index,
 				                               nodes=self.listGetter(parent, option, index),
-				                               default_value=index.data(secretArgument='CompleterDelegate_createEditor'),
+				                               default_value=index.data(),
 			                                   auto_resize=True)
 
 			#get, cell_coordinates relative to viewport, move widget

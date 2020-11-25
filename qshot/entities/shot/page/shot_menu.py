@@ -32,15 +32,15 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		is_shot = self.first.sourcedata['entity_type']=='Shot' # not Cut or something - CutPage hack 38292
 		isSubTab = self.parentPage.gui.isSubTab()
 		isInSlatePage = (is_shot and isSubTab
-		                 and self.parentPage.HACKSHIT_EntityTabWidget_Page.page_type=='Slate')
+		                 and (hasattr(self.parentPage, 'HACKSHIT_EntityTabWidget_Page')
+							  and self.parentPage.HACKSHIT_EntityTabWidget_Page.page_type=='Slate'))
 		self.addSeparator()
 		if is_shot:
+			if self.first.sourcedata['projectname']==qshot.KARDEMOMMEBY:
+				self.makeAction("Show Slate%s" % ('s' if len(self.selected)>1 else ''),
+								self.jumpToSlate,
+								icon = qicons.arrow.thin_left_12)
 			if not isSubTab:
-				if self.first.sourcedata['projectname']==qshot.KARDEMOMMEBY:
-					self.makeAction("Show Slate%s" % ('s' if len(self.selected)>1 else ''),
-									self.jumpToSlate,
-									icon = qicons.arrow.thin_left_12)
-
 				self.makeAction("Load All Shots in Sequence",
 								self.load_siblings,
 								icon = qicons.arrow.thin_down_12,

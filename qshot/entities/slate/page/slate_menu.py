@@ -1,6 +1,8 @@
 import qshot.gui.menus
 import qshot.icons2 as qicons
 import qshot.gui.tooltips as qhelp
+from qshot.qt import QtGui
+import qshot.entities.slate.page.slate_actions as ac
 
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
@@ -17,8 +19,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 						enabled = len(self.selected)>1)
 
 	def mergeSlates(self):
-		import qshot.api.slate as api_slate
-		reload(api_slate)
-		merged = api_slate.merge_slates(self.selectedEntities())
-		self.reloadFromMenuSignal.emit({'include_ids': [merged['id']],
-									   'select_rows': [merged['id']]})
+		merged = ac.merge_slates(self, self.selectedEntities())
+		if merged:
+			self.reloadFromMenuSignal.emit({'include_ids': [merged['id']],
+											'select_rows': [merged['id']]})

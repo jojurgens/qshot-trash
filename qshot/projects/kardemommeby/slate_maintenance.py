@@ -13,12 +13,28 @@ import qshot.sql.helpers as sqh
 DRY_RUN = 'dev' in __file__.lower()
 DRY_RUN = False
 
+def cleanup_shots(projectname):
+	slates = Slate.find(Slate.projectname==projectname, joined_load=['shots'])
+	shots = Shot.find(Shot.projectname==projectname, joinedload=['slates'], precommit=False)
+	for s in shots:
+		shotslates = sorted([sl for sl in s.slates if sl.status!='omt'], key=lambda x: x.code)
+		#if len(shotslates) != s.slate:
+		#	print('Set slatecount on shot %s: %s > %i' % (s.code, s.slatecount, len(shotslates)))
+		#	if not DRY_RUN:
+		#		s.slatecount = len(shotslates)
+		slatenames = ' '.join([sl.code for sl in shotslates])
+		if s.slatenames != s.slatenames:
+			print("Update slatenames on shot %s: '%s' > '%i'" % (s.code, s.slatenames, slatenames))
+			if not DRY_RUN:
+				s.slatenames = slatenames
+	if not DRY_RUN:
+		Shot.commit()
 
 def omit_orphan_slates(projectname):
 	slates = Slate.find(Slate.projectname==projectname, joined_load=['shots'])
 	Shot.find(Shot.projectname==projectname, joinedload=['slates'], precommit=False)
 
-	omit, set_slatenames = [], False
+	omit, something_changed = [], False
 	for slate in slates:
 		if slate.status=='omt':
 			continue
@@ -43,7 +59,7 @@ def omit_orphan_slates(projectname):
 					if not DRY_RUN:
 						s.slatenames = slatenames
 					print(s, slatenames)
-					set_slatenames = True
+					something_changed = True
 
 		if all([s.retired for s in slate.shots]):
 			print('Slate only has deleted shots: %s' % slate.code)
@@ -53,6 +69,19 @@ def omit_orphan_slates(projectname):
 			print('Slate only has omitted shots: %s - %s'
 				  % (slate.code, ','.join([s.code for s in slate.shots])))
 			omit.append(slate)
+
+		for col, value in [
+			['name',        api_slate.get_name([s.code for s in slate.shots])],
+			['shortname',   api_slate.get_shortname([s.code for s in slate.shots])],
+			['shotnames',   ','.join(sorted(set([s.code for s in slate.shots])))],
+			['time_of_day', ','.join(sorted(set([s.time_of_day for s in slate.shots if s.time_of_day])))],
+			['shotcount',   len(slate.shots)]]:
+			current_value = slate[col]
+			if current_value != value:
+				print("Update %s on '%s': '%s' > '%s'" % (col, slate.code, current_value, value))
+				if not DRY_RUN:
+					slate[col] = value
+					something_changed = True
 
 	if omit:
 		##if not DRY_RUN:
@@ -71,7 +100,7 @@ def omit_orphan_slates(projectname):
 			print('-'*80)
 	else:
 		print('Found no shots to omit')
-		if set_slatenames:
+		if something_changed:
 			Slate.commit()
 
 def sync_slate_takes(projectname):
@@ -254,6 +283,8 @@ if __name__=='__main__':
 		sync_slates_assets('kardemommeby')
 	elif sys.argv[1] == 'set_name_and_count_columns':
 		set_name_and_count_columns('kardemommeby')
+	elif sys.argv[1] == 'cleanup_shots':
+		cleanup_shots('kardemommeby')
 	else:
 		raise Exception(sys.argv[1])
 

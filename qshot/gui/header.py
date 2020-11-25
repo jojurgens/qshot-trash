@@ -487,7 +487,7 @@ QMenu::indicator {
 		#self.logoButton.setIconSize(QtCore.QSize(60, 60))
 
 		import qshot.api.project as api_project
-		icon = api_project.get_project_icon(project['code'])
+		icon = api_project.get_project_logo(project['code'])
 		if icon:
 			self.logoButton.setIcon(icon.QIcon)
 			#if project['code'] in ('kutoppen', 'kutoppen2', 'reven'):

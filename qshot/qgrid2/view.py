@@ -500,7 +500,9 @@ class _DragDropMixin(QtCore.QObject):
 		       in ('filmstrip','thumbnail')
 
 	def _dragAcceptable(self, event):
-		if str(event.mimeData().data('dragSource')) == str(id(self)):
+		draggedType = str(event.mimeData().data('entity_type'))
+		pageType = str(self.CONTROLLER.page_type)
+		if str(event.mimeData().data('dragSource')) == str(id(self)) and (draggedType, pageType) != ('Slate', 'Slate'):
 			# Mouse is over view that drag originated from.
 			return False
 		elif event.mimeData().hasUrls():
@@ -508,8 +510,6 @@ class _DragDropMixin(QtCore.QObject):
 			return True
 		else:
 			# hack - ned to set coinfig for this in a smarter place
-			draggedType = str(event.mimeData().data('entity_type'))
-			pageType = str(self.CONTROLLER.page_type)
 			if draggedType in self.gridConfig['acceptEntityDrop']:
 				return True
 			##if ((draggedType=='Asset' and pageType=='Shot')

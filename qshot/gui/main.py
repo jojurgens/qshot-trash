@@ -695,6 +695,9 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				#										  'Do you want to continue?'),
 				#										 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No)
 		elif what=='goToPage':
+			if not args:
+				qshot.RAISE_HELL('goToPage called twice?')
+				return
 			toPage = args.pop('page')
 			if 'textSearch' in args:
 				page = self.setPage(toPage, args.pop('project'),

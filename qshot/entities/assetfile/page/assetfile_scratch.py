@@ -28,6 +28,15 @@ if 1:
 			self.pageGrid.clear()
 			return
 		else:
+			if entities[0]['entity_type']=='Project':
+				cond = {
+					'operator': 'all',
+					'conditions': [
+						['project_id', 'is', entities[0]['id']],
+						['show_in_project_gallery', 'is', True]]}
+				self.pageGrid.LOADER.load17(cond, force=True)
+				return
+
 			if entities[0]['entity_type']=='Task':
 				link_clauses = []
 				for task in entities: # This produces separate clauses per step for the same asset. Optimize some other day...

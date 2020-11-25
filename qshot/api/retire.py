@@ -297,7 +297,7 @@ def retire_shot(rec, commit=True):
 	rec.parent = None
 	rec.children = []
 	assert rec not in seq.shots
-	assert rec.seqname == None
+	assert not rec.seqname
 	#retire.add_to_session()
 
 	rec.retired = True
@@ -579,7 +579,7 @@ def retire_take(rec, commit=True, totally=True):
 		                 data ={'shots': [x.id for x in rec.shots],
 		                        'sequence': rec.sequence_id,
 		                        'notes': [x.id for x in rec.notes],
-		                        'slates': [x.id for x in rec.slates],
+		                        'slate_id': rec.slate_id,
 		                        'versions': [x.id for x in rec.versions],
 		                        'project_id': rec.project_id,
 		                        'environment': qshot.get_environment(minimal=True) })

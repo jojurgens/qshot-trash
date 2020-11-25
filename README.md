@@ -6,6 +6,16 @@ The pipeline that ate Tokyo
 3.1
 November 2020 - Kardemommeby
 
+3.1-beta17 (nov 24)
+* Enable editing Slate.code in gui for Jo, Angel, LarsPetter (danger zone)
+* Go to Slate command in Shot toolbar
+* Recreate Kardemomme slates; improve deciding Slate.code; improve merging; tests;
+* Merge slates with drag'n drop
+* api.slate cleaning & unittesting
+* Slate maintenance: Cleanup shotname, shotcount, slatenames, etc
+
+
+
 3.1-beta16 (nov 23) 
 * Rv playback from Slate page
 * Jump from shot page to slate page - added Page.setTextSearch() and goToPage signal 

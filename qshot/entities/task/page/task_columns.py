@@ -256,7 +256,7 @@ class TaskProjectColumn(qgrid_columns.Column):
 		projectname = rowDataX['projectname']
 		if projectname not in self._projectIcons:
 			import qshot.api.project as api_project
-			icon = api_project.get_project_icon(projectname)
+			icon = api_project.get_project_logo(projectname)
 			if icon:
 				icon = icon.QPixmap
 				self._projectIcons_notScaled[projectname] \

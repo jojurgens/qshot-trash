@@ -31,6 +31,13 @@ class ToolBar(tb3.ToolBar,
 			and self.page.HACKSHIT_EntityTabWidget_Page.page_type=='Slate'):
 			self._add_open_dir_button()
 			return
+		if self.config_page['projectname']==qshot.KARDEMOMMEBY and self.page_type=='Shot':
+			butt =  widgets.FlatHoverButt(self,
+										  text = 'Go to Slates',
+										  tip = 'Show slates connected to selected shots',
+										  icon = qicons.arrow.thin_left_12.getQIcon())
+			butt.clicked.connect(self.jumpToSlate)
+			self.mainLayout.addWidget(butt)
 
 		stop_motion = (self.config_page['project']
 		               and self.config_page['project'].get('technique') == 'Stop Motion')
@@ -124,6 +131,16 @@ class ToolBar(tb3.ToolBar,
 				os.system(cmd)
 				return
 		raise OSError(pth)
+
+	def jumpToSlate(self):
+		slected = self.page.selectedEntities()
+		if not slected:
+			QtGui.QMessageBox.warning(self, 'Show what?', 'Nothing selected', QtGui.QMessageBox.Ok)
+			return
+		shotnames = [s['code'] for s in slected]
+		self.signal_command.emit('goToPage', {'page': 'Slate',
+											  'project': slected[0]['project'],
+											  'textSearch': ' '.join(shotnames)})
 
 
 class EntityCommandsMenu(QtGui.QMenu):

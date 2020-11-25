@@ -37,7 +37,8 @@ TOTAL_FRAMES = { # elias debug?
 	'2020_partnertrailer': 100000,
     'reven': 10708,
     'knerten5': 12056,
-    'sabeltann': 115549
+    'sabeltann': 115549,
+	'kardemommeby': 104000,
 }
 COUNT_TOTAL_FRAMES = False
 SHOW_SOLAN_WEEKLY = False
