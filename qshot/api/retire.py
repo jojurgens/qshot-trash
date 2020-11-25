@@ -297,7 +297,7 @@ def retire_shot(rec, commit=True):
 	rec.parent = None
 	rec.children = []
 	assert rec not in seq.shots
-	assert rec.seqname == None
+	assert not rec.seqname
 	#retire.add_to_session()
 
 	rec.retired = True
