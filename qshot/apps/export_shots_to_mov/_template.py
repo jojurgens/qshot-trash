@@ -2,7 +2,9 @@
 # Written by {THIS_FILE}
 # Qshot {QSHOT_VERSION}
 
-import sys, subprocess, datetime, os
+from __future__ import print_function, division
+import sys, subprocess, os, socket
+import datetime
 import studio
 studio.bootstrap()
 from qshot import Path
@@ -66,7 +68,41 @@ def run_job(entry):
 
     print('-'*100)
     print('[QSHOT] Executed Rvio command: %s' % entry['command'])
-    print('[QSHOT] Output: %s' % entry['output'])
+
+def verify_output(entry, mov_date, raise_exception=True):
+    def job_failed(entry, msg, extra_text=''):
+        error_explanation = (
+            'The source footage may not exist; the machine this job ran on (%s)\n'
+            'may have problems with Rvio; Qube/Deadline may not have write permission, \n'
+            'or something else went wrong. Make sure the source footage actually exists,\n'
+            'or try to omit the machine from the job. You can also try to run the job locally.\n'
+            ) % socket.gethostname()
+        sep = '-'*80
+        print(('{{sep}}'
+               '\nMISERABLE FAILURE'
+               '\nExporting {{entry[output]}}:'
+               '\n{{msg}} {{extra_text}}'
+               '\n\n{{error_explanation}}'
+               '\n{{sep}}').format(**locals()))
+        if raise_exception:
+            raise OSError(msg)
+        else:
+            return msg
+
+    if mov_date:
+        new_time = os.path.getmtime(entry['output'])
+        if os.path.getmtime(entry['output'])==mov_date:
+            return job_failed(entry, ('Movie has same date as previous version (%s)'
+                                      % datetime.datetime.fromtimestamp(mov_date)),
+                              '- most likely, no new mov was saved.')
+        else:
+            print('Old/new date: %s / %s'
+                  % (datetime.datetime.fromtimestamp(new_time),
+                     datetime.datetime.fromtimestamp(mov_date)))
+    else:
+        if not os.path.exists(entry['output']):
+            return job_failed(entry, 'Cannot find output movie')
+    return True
 
 
 if __name__=='__main__':
@@ -80,11 +116,24 @@ if __name__=='__main__':
         import export_dailies
 
     if len(sys.argv)==1:
+        # Submit all jobs in one go
+        errors = []
         # Running standalone. Just loop through all jobs
         for index, entry in enumerate(BATCH_COMMANDS):
-            print('Sync to dailies folder')
+            # If a mov already exists, remember the date and size
+            if os.path.exists(entry['output']):
+                mov_date = os.path.getmtime(entry['output'])
+            else:
+                mov_date = None
+
+            print('[QSHOT] Run job %i of %i' % (index+1, len(BATCH_COMMANDS)))
             run_job(entry)
-            print('Finished %i of %i' % (index+1, len(BATCH_COMMANDS)))
+
+            result = verify_output(entry, mov_date, raise_exception=False)
+            if result is True:
+                print('Finished %i of %i' % (index+1, len(BATCH_COMMANDS)))
+            else:
+                errors.append('%s - %s' % (entry['output'], result))
 
             # Wiseguys dailies hack
             if 'wiseguy' in entry['output']:
@@ -93,14 +142,29 @@ if __name__=='__main__':
         if os.name=='nt':
             os.system('explorer /select, "%s"'
                       % BATCH_COMMANDS[0]['output'].replace('/', '\\'))
+        if errors:
+            print('\n'.join(errors))
+            raise Exception('Shit got sick')
     else:
+        # Submit individual job...
         # When this is called with a number (usually when running in Qube),
         # execute the corresponding job in the BATCH_COMMANDS list.
         index = int(sys.argv[1])
         entry = BATCH_COMMANDS[index]
 
+        # If a mov already exists, remember the date and size
+        if os.path.exists(entry['output']):
+            mov_date = os.path.getmtime(entry['output'])
+        else:
+            mov_date = None
+
+        # EXECUTE RVIO COMMAND
         print('[QSHOT] Run job %i of %i' % (index+1, len(BATCH_COMMANDS)))
         run_job(entry)
+
+        verify_output(entry, mov_date)
+
+        print('[QSHOT] Output: %s' % entry['output'])
         print('[QSHOT] Finished %i of %i' % (index+1, len(BATCH_COMMANDS)))
 
         if 'wiseguy' in BATCH_COMMANDS[0]['output']:
