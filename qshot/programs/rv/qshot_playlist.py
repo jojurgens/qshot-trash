@@ -1,6 +1,6 @@
 from __future__ import print_function
 import qshot
-from qshot import Path, constants, loggers2
+from qshot import Path, constants, loggers2, api
 from qshot.lib.error_reporting import report_message
 from qshot.programs.rv import _AudioPath, _AudioOffset
 import qshot.projectpaths.version_path as version_path
@@ -329,9 +329,25 @@ def _get_slate_versions(entities):
 	takes = takequery.all()
 	if len(entities)==1:
 		# Play all takes in slate, with beuaty first
-		first = [t for t in takes if t.layer.lower()=='beauty' and t.status!='rej' ]
-		second = [t for t in takes if t.layer.lower()!='beauty'  and t.status!='rej']
-		entities2 = first + second
+		first = [t for t in takes
+				 if t.layer.lower()=='beauty'
+				 and t.status!='rej' ]
+		second = [t for t in takes
+				  if t.layer.lower() not in ('beauty', 'black')
+				  and t.status!='rej']
+		entities2 = []
+
+		if not first + second:
+			# No takes - play shot instead
+			shots = api.find('Shot', code=entities[0]['shotnames'].split(' '))
+			shots.fetch_master_versions()
+			return shots
+
+		for take in first + second:
+			versions = [v for v in take.versions if v.step=='shoot']
+			if versions:
+				take.version_latest = versions[-1]
+				entities2.append(take)
 		return entities2
 	else:
 		# Try to find a take to play (first try with dummy, then beauty and then
@@ -397,7 +413,6 @@ def _get_slate_versions(entities):
 						shots.append(s)
 
 			# Stupid stuff. This will work better in api 3.5
-			from qshot import api
 			shots2 = []
 			for s in shots:
 				shots2 = api.find('Shot', id=s.id)
