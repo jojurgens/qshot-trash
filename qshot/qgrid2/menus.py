@@ -296,7 +296,8 @@ class ColumnsMenu(_BaseMenu):
 		self._MEMBERS = []
 		self.showHideAllMenu(self)
 
-		self._buildAllMenu(columns)
+		if any([col.get('columnGroup') for col in columns]):
+			self._buildAllMenu(columns)
 
 		for col in columns:
 			if col.get('private') or col['code']==' ':
@@ -348,29 +349,28 @@ class ColumnsMenu(_BaseMenu):
 			self.addAction('m-7133')
 
 	def _buildAllMenu(self, columns):
-		if any([col.get('columnGroup') for col in columns]):
-			self._allMenu = QtGui.QMenu('All')
-			self._allMenu.setStyleSheet("""QMenu::separator {
-			margin:5px;
-			background-color: #505F69;
-		  }""")
-			self.addAction(self._allMenu.menuAction())
-			allMenuActions = {'main': [], 'auditing': [], 'task': []}
-			for col in sorted(columns, key=lambda x: x.nicename.lower()):
-				if col['nicename'].strip() not in ('', '.'):
-					action = QtGui.QAction(self._allMenu)
-					action.setText(col['nicename'])
-					action.setCheckable(True)
-					self._allActions[col['code']] = action
-					if col.get('columnGroup')=='Tasks':
-						allMenuActions['task'].append(action)
-					elif col.get('columnGroup')=='Auditing':
-						allMenuActions['auditing'].append(action)
-					else:
-						allMenuActions['main'].append(action)
-					action.triggered[bool].connect(
-						lambda x, n=col['code']: self.sig_showHideColumns.emit('toggle', [n]))
-					#self._allMenu.addAction(action)
+		self._allMenu = QtGui.QMenu('All')
+		self._allMenu.setStyleSheet("""QMenu::separator {
+		margin:5px;
+		background-color: #505F69;
+		}""")
+		self.addAction(self._allMenu.menuAction())
+		allMenuActions = {'main': [], 'auditing': [], 'task': []}
+		for col in sorted(columns, key=lambda x: x.nicename.lower()):
+			if col['nicename'].strip() not in ('', '.'):
+				action = QtGui.QAction(self._allMenu)
+				action.setText(col['nicename'])
+				action.setCheckable(True)
+				self._allActions[col['code']] = action
+				if col.get('columnGroup')=='Tasks':
+					allMenuActions['task'].append(action)
+				elif col.get('columnGroup')=='Auditing':
+					allMenuActions['auditing'].append(action)
+				else:
+					allMenuActions['main'].append(action)
+				action.triggered[bool].connect(
+					lambda x, n=col['code']: self.sig_showHideColumns.emit('toggle', [n]))
+
 			for i, category in enumerate(('main', 'auditing', 'task')):
 				if allMenuActions[category]:
 					for ac in allMenuActions[category]:
