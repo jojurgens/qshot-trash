@@ -18,10 +18,12 @@ class SideBar(shot_sidebar.SideBar):
 
 	def _boxConfig2018(self):
 		bx18 = qshot.odict()
-
-		import qshot.gui.sidebar.sidebar_seqlist as sb
-		bx18['seqlist'] = {'boxClass': sb.Box_SeqList,
-		                   'boxTitle': 'Sequence'}
+		if self._projectname==qshot.KARDEMOMMEBY:
+			bx18['seqlist'] = {'boxClass': Box_KardemommeTakeSeqListHack,
+							   'boxTitle': 'SeXuence'}
+		else:
+			bx18['seqlist'] = {'boxClass': sidebar_seqlist.Box_SeqList,
+							   'boxTitle': 'Sequence'}
 
 		# LAYERS
 		if self._projectname not in ('knerten4', 'knerten5'):
@@ -144,6 +146,20 @@ class SideBar(shot_sidebar.SideBar):
 			filters['conditions'] = make_condition(condition_groups)
 
 		return filters
+
+class Box_KardemommeTakeSeqListHack(sidebar_seqlist.Box_SeqList):
+
+	def getBoxFilters(self): # kind'a redundant
+		slected = self.getGuiValues()['selected']
+		slates = qshot.api.find('Slate',
+								[['seqnames', 'contains', [x['code'] for x in slected]],
+								  ['code', 'not_startswith', 'zlate']])
+		if slates:
+			return [['slate_id', 'in', [x['id'] for x in slates]]]
+		return []
+
+	def extraFilterData(self):
+		return {qshot.constants.JOIN_PATH: 'slate.Slate.id'}
 
 
 class Box_Status(sidebar_box2.ListFilterBox):
