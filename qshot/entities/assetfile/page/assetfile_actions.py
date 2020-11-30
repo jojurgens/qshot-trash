@@ -46,7 +46,7 @@ def open_sourcefile(entities, parentdir=False, widget=None):
 		else:
 			# try to use original file, else cache
 			sourcepath = Path(ent['path_origin'])
-			sourcepath = fix_paths.join_projectdir(ent['project'], sourcepath)
+			sourcepath = Path(fix_paths.join_projectdir(ent['project'], sourcepath))
 			cachepath = Path(ent['path'])
 
 			if sourcepath.exists():

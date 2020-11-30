@@ -1,5 +1,6 @@
 import re
 import os
+from fnmatch import fnmatch
 import qshot
 from qshot import Path
 from qshot.sql.model import Asset, Assetfile
@@ -39,32 +40,67 @@ def fix_path(entity_type, operation, column, entities, text, text2=''):
 
 	return updates
 
-
+# Some filthy Qvisten hacking
+_UNC_MAPPING = {
+	'/qfile02/':                          'N:/',
+	'/qfile02.qvisten.no/':               'N:/',
+	'/storage01/commercial/':             'P:/',
+	'/storage01.qvisten.no/commercial/':  'P:/',
+	'/storage01/contractors/':            'K:/',
+	'/storage01.qvisten.no/contractors/': 'K:/'
+}
+_UNC_MAPPING_REGEX = {}
+for k in _UNC_MAPPING:
+	_UNC_MAPPING_REGEX[k] = re.compile(re.escape(k), re.IGNORECASE)
 
 def join_projectdir(projectdir, path, return_exists=False):
-	path = Path(path)
 	if not isinstance(projectdir, basestring):
+		# Let's
 		projectdir = projectdir['path_root']
-	if not (os.name=='nt' and (':' in path or path.startswith('\\\\')
-	                           or path.startswith('//')))\
-	   and (projectdir and not path.exists()):
-		path = Path(projectdir, path)
+	projectdir = os.path.normpath(projectdir).replace('\\','/')
+	path = os.path.normpath(path).replace('\\','/')
+
+	if path[1]==':':
+		# make sure driveletters are upper case
+		path = path[0].upper() + path[1:]
+
+	# Convert any unc paths to driveletter (Qvisten Hack)
+	for unc, driveletter in _UNC_MAPPING.items():
+		if unc in path.lower():
+			path = _UNC_MAPPING_REGEX[unc].sub(driveletter, path)
+			if path.startswith('/'):
+				path = path[1:]
+
+	if not path.startswith(projectdir):
+		path = os.path.normpath(projectdir + '/' + path).replace('\\','/')
+
 	if return_exists:
-		return path, path.exists()
+		return path, os.path.exists(path)
 	return path
 
-
+if __name__=='__main__':
+	print join_projectdir('N:/knutsen2', 'asset/char/knutsen')
+	print join_projectdir('N:/knutsen2', r'asset\char\knutsen')
+	print join_projectdir('N:/knutsen2/', r'asset\char\knutsen')
+	print join_projectdir('N:/knutsen2//', r'asset\char\knutsen')
+	print join_projectdir('N:/knutsen2', r'asset\char\knutsen')
+	print join_projectdir('N:/knutsen2', 'N:/knutsen2//asset\char\knutsen')
+	print join_projectdir('N:/knutsen2', '//qfile02/knutsen2//asset\char\knutsen')
+	print join_projectdir('N:/knutsen2', '//QFILE02/knutsen2//asset\char\knutsen')
+	print join_projectdir('N:/knutsen2', '/QFILE02.qvisten.no/knutsen2//asset\char\knutsen')
 
 def _clean_path(path):
 	if path:
+		while path.startswith('/'):
+			path = path[1:]
+		path = os.path.normpath(path)
 		path = path.replace('\\','/')
-		if path.endswith('/'):
-			path = path[:-1]
+		#if path.endswith('/'):
+		#	path = path[:-1]
 	return path
 
 
 
-import pprint
 class _SetProjectRoot(object):
 	def __init__(self, projectname, new_root, old_root=''):#, older_paths=None):
 		self.changes = {}
@@ -161,7 +197,3 @@ class _SetProjectRoot(object):
 def set_project_root(projectname, new_root, old_root=''):
 	obj = _SetProjectRoot(projectname, new_root, old_root)
 	obj
-
-if __name__=='__main__':
-	set_project_root('big_buck_bunny', r'S:/pipeline/qshot_test_projects')
-	#set_project_root('knutsen', r'N:/knutsen')
