@@ -96,6 +96,23 @@ class Ui_MainWindow(object):
 		self.f_path.setReadOnly(True)
 		self.f_path.setObjectName(_fromUtf8("f_path"))
 		self.horizontalLayout_14.addWidget(self.f_path)
+
+		self.copyLocalPathButton = QtGui.QPushButton(self.centralwidget)
+		self.copyLocalPathButton.setMaximumSize(QtCore.QSize(20, 20))
+		self.copyLocalPathButton.setStyleSheet(_fromUtf8("QPushButton::hover {\n"
+"    background: rgb(150,150,150);\n"
+" }\n"
+"QPushButton::pressed {\n"
+"    background: orange;\n"
+" }"))
+		self.copyLocalPathButton.setText(_fromUtf8(""))
+
+		icon = QtGui.QIcon()
+		icon.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/qshot/step/cut.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.copyLocalPathButton.setIcon(icon)
+		self.copyLocalPathButton.setFlat(True)
+		self.copyLocalPathButton.setObjectName(_fromUtf8("copyLocalPathButton"))
+		self.horizontalLayout_14.addWidget(self.copyLocalPathButton)
 		self.verticalLayout_13.addLayout(self.horizontalLayout_14)
 
 		self.horizontalLayout_15 = QtGui.QHBoxLayout()
@@ -126,12 +143,26 @@ class Ui_MainWindow(object):
 		self.showPathsButton.setMaximumSize(QtCore.QSize(20, 20))
 		self.showPathsButton.setText(_fromUtf8(""))
 
-		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/icons/info_12.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.showPathsButton.setIcon(icon)
+		icon1 = QtGui.QIcon()
+		icon1.addPixmap(QtGui.QPixmap(_fromUtf8("C:/qvisten_pipeline/qshot/icons/icons/info_12.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.showPathsButton.setIcon(icon1)
 		self.showPathsButton.setFlat(True)
 		self.showPathsButton.setObjectName(_fromUtf8("showPathsButton"))
 		self.horizontalLayout_15.addWidget(self.showPathsButton)
+
+		self.copyServerPathButton = QtGui.QPushButton(self.centralwidget)
+		self.copyServerPathButton.setMaximumSize(QtCore.QSize(20, 20))
+		self.copyServerPathButton.setStyleSheet(_fromUtf8("QPushButton::hover {\n"
+"    background: rgb(150,150,150);\n"
+" }\n"
+"QPushButton::pressed {\n"
+"    background: orange;\n"
+" }"))
+		self.copyServerPathButton.setText(_fromUtf8(""))
+		self.copyServerPathButton.setIcon(icon)
+		self.copyServerPathButton.setFlat(True)
+		self.copyServerPathButton.setObjectName(_fromUtf8("copyServerPathButton"))
+		self.horizontalLayout_15.addWidget(self.copyServerPathButton)
 		self.verticalLayout_13.addLayout(self.horizontalLayout_15)
 		self.verticalLayout_5.addLayout(self.verticalLayout_13)
 		MainWindow.setCentralWidget(self.centralwidget)
@@ -153,7 +184,11 @@ class Ui_MainWindow(object):
 		self.label_code.setText(_translate("MainWindow", "Slate 0001", None))
 		self.label_name.setText(_translate("MainWindow", "q666.0_s002.0 s003.0 s004.0", None))
 		self.label_local_shoot_2.setText(_translate("MainWindow", "Local Path:", None))
+		self.copyLocalPathButton.setToolTip(_translate("MainWindow", "Copy local path", None))
+		self.copyLocalPathButton.setStatusTip(_translate("MainWindow", "Copy local path", None))
 		self.label_server_shoot_2.setText(_translate("MainWindow", "Server Path:", None))
+		self.copyServerPathButton.setToolTip(_translate("MainWindow", "Copy server path", None))
+		self.copyServerPathButton.setStatusTip(_translate("MainWindow", "Copy server path", None))
 
 from qshot.qt.qtwidgets import EllideLabel
 import qshot.ui.icons.qrc

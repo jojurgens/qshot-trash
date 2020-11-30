@@ -19,7 +19,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(411, 432)
+		Form.resize(411, 470)
 
 		self.verticalLayout_4 = QtGui.QVBoxLayout(Form)
 		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
@@ -416,19 +416,27 @@ class Ui_Form(object):
 		self.w_focus_dist.setInsertPolicy(QtGui.QComboBox.InsertAlphabetically)
 		self.w_focus_dist.setObjectName(_fromUtf8("w_focus_dist"))
 		self.formLayout_5.setWidget(4, QtGui.QFormLayout.FieldRole, self.w_focus_dist)
+		self.verticalLayout_2.addLayout(self.formLayout_5)
 
-		self.l_rotate = QtGui.QLabel(self.groupBox_2)
-		self.l_rotate.setEnabled(True)
-		self.l_rotate.setMinimumSize(QtCore.QSize(57, 0))
-		self.l_rotate.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
-		self.l_rotate.setObjectName(_fromUtf8("l_rotate"))
-		self.formLayout_5.setWidget(5, QtGui.QFormLayout.LabelRole, self.l_rotate)
+		self.verticalLayout_7 = QtGui.QVBoxLayout()
+		self.verticalLayout_7.setObjectName(_fromUtf8("verticalLayout_7"))
+
+		self.horizontalLayout_6 = QtGui.QHBoxLayout()
+		self.horizontalLayout_6.setObjectName(_fromUtf8("horizontalLayout_6"))
+
+		self.w_focus_pull = QtGui.QCheckBox(self.groupBox_2)
+		self.w_focus_pull.setObjectName(_fromUtf8("w_focus_pull"))
+		self.horizontalLayout_6.addWidget(self.w_focus_pull)
+
+		self.w_moco = QtGui.QCheckBox(self.groupBox_2)
+		self.w_moco.setObjectName(_fromUtf8("w_moco"))
+		self.horizontalLayout_6.addWidget(self.w_moco)
+		self.verticalLayout_7.addLayout(self.horizontalLayout_6)
 
 		self.w_rotate = QtGui.QCheckBox(self.groupBox_2)
-		self.w_rotate.setEnabled(True)
 		self.w_rotate.setObjectName(_fromUtf8("w_rotate"))
-		self.formLayout_5.setWidget(5, QtGui.QFormLayout.FieldRole, self.w_rotate)
-		self.verticalLayout_2.addLayout(self.formLayout_5)
+		self.verticalLayout_7.addWidget(self.w_rotate)
+		self.verticalLayout_2.addLayout(self.verticalLayout_7)
 
 		self.w_status = QtGui.QLineEdit(self.groupBox_2)
 		self.w_status.setEnabled(False)
@@ -505,7 +513,9 @@ class Ui_Form(object):
 		self.l_focus_distance.setToolTip(_translate("Form", "Shutter is extracted automatically from the Dragon take.xml file", None))
 		self.l_focus_distance.setStatusTip(_translate("Form", "Shutter is extracted automatically from the Dragon take.xml file", None))
 		self.l_focus_distance.setText(_translate("Form", "Focus Dist", None))
-		self.l_rotate.setText(_translate("Form", "Rotated", None))
+		self.w_focus_pull.setText(_translate("Form", "Focus Pull", None))
+		self.w_moco.setText(_translate("Form", "MoCo", None))
+		self.w_rotate.setText(_translate("Form", "Rotated", None))
 
 from qshot.sm.qtake.slateform import SetupCombo
 from qshot.thumbnail.widgets import FilmStripButton
