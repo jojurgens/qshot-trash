@@ -103,7 +103,7 @@ def import_take(target_take, sourcedir, dry_run=False):
 		take.moved = True
 		take.commit()
 
-		import qshot.programs.dragon.scan_scene as scan
+		import qshot.sm.footage.scan_scene as scan
 		scan.scan_takedir(take, refresh_thumbnail=True)
 
 

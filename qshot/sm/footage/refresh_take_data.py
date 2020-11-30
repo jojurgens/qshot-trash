@@ -69,7 +69,7 @@ def refresh_takes(projectname, in_progress=True, ignore_task_status=False, **kwa
 			print '   Take: ',t
 
 			def do_it():
-				import qshot.programs.dragon.scan_scene as scan
+				import qshot.sm.footage.scan_scene as scan
 				scan.scan_takedir(None,
 				                  database_records = {'project': s.project,
 				                                      'shot': s,
@@ -126,7 +126,7 @@ def refresh_SPECIFIC_takes_2016(take_ids): # 3.0 only
 		print '   Take: ',t
 
 		def do_it():
-			import qshot.programs.dragon.scan_scene as scan
+			import qshot.sm.footage.scan_scene as scan
 			scan.scan_takedir(None,
 			                  database_records = {'project': t.project,
 			                                      'shot': t.shots[0],

@@ -227,7 +227,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	# bunch of 3.0 incompatible version below
 	def scan_scene(self, force=False):
-		import qshot.programs.dragon.scan_scene as scan
+		import qshot.sm.footage.scan_scene as scan
 		errors = []
 		results = []
 		for t in self.selected:

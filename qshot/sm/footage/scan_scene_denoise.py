@@ -27,7 +27,7 @@ import qshot.programs.dragon.config as dconfig
 import qshot.sm.takepaths as take_paths
 import qshot.programs.dragon.commands as take_commands
 import qshot.sm.dragonframe.xml_read as xml_read
-from qshot.programs.dragon.scan_scene import _log, _log_dict
+from qshot.sm.footage.scan_scene import _log, _log_dict
 
 def _log1(level, text, verbosity, start_time=0):
 	_log('qshot/scan_take', level, text, verbosity, start_time)

@@ -56,7 +56,7 @@ def show_qtake2(parent, entity, caller=''):
 
 def submit_denoise(takes, five_k=False, force=False, template=''):
 	import qshot.sm.denoise as denoise
-	import qshot.programs.dragon.scan_scene as scan
+	import qshot.sm.footage.scan_scene as scan
 	from qshot.config.tasks import STATUSES
 	result = []
 	errors = []
