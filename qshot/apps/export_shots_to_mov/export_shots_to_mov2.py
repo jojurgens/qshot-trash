@@ -30,6 +30,7 @@ import qshot.sql.model as m
 
 import qshot.programs.rv.session as rvsession
 import qshot.programs.rv.rv as rv
+import qshot.programs.rv.qshot_playlist as qshot_playlist
 
 import submit
 

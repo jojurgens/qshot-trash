@@ -88,7 +88,7 @@ def init(database  = _dbconfig.database,
 		events._install_event(session, 'before_flush', None)
 
 	try:
-		if qshot.sql._SESSION_TIMES_CONNECTED < 3 or qshot._KARDEMOMME_FIXES:
+		if qshot.sql._SESSION_TIMES_CONNECTED < 3:# or qshot._KARDEMOMME_FIXES:
 			tm = time.time()
 		if os.getenv('QSHOT_SQLITE'):
 			session._CONNECTION_ID = 1234567890
@@ -96,7 +96,7 @@ def init(database  = _dbconfig.database,
 			session._CONNECTION_ID = session.execute('SELECT CONNECTION_ID()').fetchall()[0][0]
 		session._OPENED = dt.datetime.now()
 
-		if qshot.sql._SESSION_TIMES_CONNECTED < 3 or qshot._LOCATION=='kristiansand':
+		if qshot.sql._SESSION_TIMES_CONNECTED < 3:# or qshot._LOCATION=='kristiansand':
 			# Only log the first couple of connects, as the initial connect is often
 			# slower than subsequent connects.
 			# FIXME: Should log slow connects later on as well
@@ -109,7 +109,7 @@ def init(database  = _dbconfig.database,
 		qshot.RAISE_HELL('skjksiduw9udsw')
 		session._CONNECTION_ID = repr(err)
 		session._OPENED = dt.datetime.now()
-
+	qshot.sql._SESSION_TIMES_CONNECTED += 1
 	return session
 
 

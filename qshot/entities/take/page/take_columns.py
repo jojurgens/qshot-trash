@@ -35,7 +35,7 @@ class TakeColorDelegate(qgrid_delegates.BaseDelegate):
 
 		return fontColor, backgroundColor
 
-EDIT = qshot.USERNAME == 'jo'
+EDIT = qshot.USERNAME == 'jo.jurgens'
 
 class VersionMasterDelegate(qgrid_delegates.CheckBoxDelegate):
 	iconOn  = qicons.gui.checkbox_12_green
@@ -89,8 +89,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig3):
 		    ('thumbnail',               '',                 'filmstrip', False, SHOW,   {}),
 		    ('id',                      '',                 'int',       False, SHOW,   {}),
 			('projectname',             'Project',          'str',       EDIT,  HIDE,   _audit_column),
-			('sequence_id',             '',                 'int',       EDIT,  HIDE,   _audit_column),
 			('project_id',              '',                 'int',       EDIT,  HIDE,   _audit_column),
+			('sequence_id',             '',                 'int',       EDIT,  HIDE,   _audit_column),
+			('slate_id',                '',                 'int',       EDIT,  HIDE,   _audit_column),
 		    ('_thumbnail',              'Thumbnail Text',   'str',       EDIT,  HIDE,   _audit_column),
 		    ('seqname',                 'Sequence',         'str',       EDIT,  HIDE),
 		    ('shotname',                'Shot',             'str',       EDIT,  SHOW),
