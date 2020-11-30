@@ -948,7 +948,7 @@ class EntityPage(object):
 				self.app18.show_error(err.__class__.__name__, unicode(err))
 				return
 			import urllib
-			url = 'http://qlink/?rvlink=%s' % urllib.quote('-l -play ' +  rv_session)
+			url = 'rvlink://%s' % urllib.quote('-l -play ' +  rv_session)
 			self.app18.report_message('copyUrl', extra_data={'url': url})
 			clipboard = QtGui.QApplication.clipboard()
 			clipboard.setText(url)

@@ -223,11 +223,11 @@ def copyGalleryRvLinkShitHack(entity, widget):
 		QtGui.QMessageBox.warning(widget, 'No such thing', "Couldn't find %s" % path,
 		                          QtGui.QMessageBox.Ok)
 		return ''
-	else:
+	else:# http://qlink/?
 		if entity['format'] in ('mov', 'imseq'):
-			url = 'http://qlink/?rvlink=%s' % urllib.quote('-l -play ' +  path)
+			url = 'rvlink://%s' % urllib.quote('-l -play ' +  path)
 		else:
-			url = 'http://qlink/?rvlink=%s' % urllib.quote('-l ' +  path)
+			url = 'rvlink://%s' % urllib.quote('-l ' +  path)
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(url)
 
