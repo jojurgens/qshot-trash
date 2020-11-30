@@ -87,6 +87,7 @@ class QTakeWindow(QtGui.QMainWindow):
 		set_windows_app_id('Qtake')
 		self.DICT = self.__dict__
 		self.app = qtake_app.Qtake(slate)
+		self.popupMsg = None
 
 		self._enableTestShoot = False
 		self._showDialogs = showDialogs
@@ -121,7 +122,11 @@ class QTakeWindow(QtGui.QMainWindow):
 		self.takeBox.createTakeSignal.connect(self._createTakeCommand)
 		self.takeBox.setTakeStatusSignal.connect(self.setTakeStatus)
 		self.takeBox.openDirSignal.connect(self._openDirCommand)
+
 		self.gui.showPathsButton.clicked.connect(self.showPathsDialog)
+		self.gui.copyLocalPathButton.clicked.connect(lambda: self.copyPath(self.gui.f_path.text()))
+		self.gui.copyServerPathButton.clicked.connect(lambda: self.copyPath(self.gui.f_path.text()))
+
 
 	def setSlate(self, slate):
 		self.slate = slate
@@ -248,6 +253,14 @@ class QTakeWindow(QtGui.QMainWindow):
 		takes = self.app.fetch_takes(map_entity=False)
 		self.takeBox.setTakes(takes)
 		self.takesUpdatedSignal.emit(changes)
+
+	def copyPath(self, text):
+		clipboard = QtGui.QApplication.clipboard()
+		clipboard.setText(text)
+		import qshot.qt.gpl.message
+		if self.popupMsg is None:
+			self.popupMsg = qshot.qt.gpl.message.PopupMessageWidget(self)
+		self.popupMsg.showMessage('Copied path', timeout=1000)
 
 	def showPathsDialog(self):
 		import qshot.gui.misc
