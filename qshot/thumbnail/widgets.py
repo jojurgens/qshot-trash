@@ -89,6 +89,16 @@ class FilmStripMixin(object):
 				self.offset = newOffset
 		self.repaint()
 
+	def _getPixmap(self, index, thumbnail, thumbOrigWidth): # HtmlBox
+		if thumbnail['path'] and '%' in thumbnail['path']:
+			img = QtGui.QImage(thumbnail['path'] % 64)
+		elif '%' in thumbnail['path']:
+			img = QtGui.QImage(thumbnail['path'] % thumbOrigWidth)
+		else:
+			img = QtGui.QImage(thumbnail['path']) # os.path.exists(thumbnail['path'])
+
+		return img
+
 ##	def fitHeight(self, *x):
 ##		w,h = self.width(), self.height()
 ##		h2 = int(w / 1.777777)
