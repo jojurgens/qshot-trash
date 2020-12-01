@@ -88,25 +88,34 @@ def scan_takedir(take,
 	TAKE = api.resolve('Take', take, joinedload=['shots'])
 
 	project = TAKE.project
+	if not TAKE.shots:
+		if ' ERROR: NO SHOTS' not in TAKE.code:
+			TAKE.status = 'rej'
+			TAKE.code += ' ERROR: NO SHOTS'
+			TAKE.commit()
+		if return_refactor:
+			return {'take': TAKE,
+			        'result': 'no_shots'}
+
+		return TAKE
 	shot = TAKE.shots[0]
 	code, takedata = TAKE.code, TAKE.extract()
-
-	DATA = {}
-
-	tm = time.time()
-
-	# Read various camera related data from the take.xml file an add to DATA
-	#   (todo 2017-01: refactor so it just returns data)
-	_cut = _read_xml_data(st, vrb, takedata, DATA, local_shoot=local_shoot)
-	length_xsheet = DATA.get('length_xsheet')
-	length_take_before_scan = TAKE.length_real
-	##print '    scan_takedir: read xml',round(time.time()-tm, 3)
 
 	if project['code']==qshot.KARDEMOMMEBY:
 		paths = slate_paths._get_paths_from_take(takedata)
 	else:
 		paths = take_paths.get_paths(**takedata)
 
+
+	DATA = _read_xml_data(paths.xml)
+
+	tm = time.time()
+
+	# Read various camera related data from the take.xml file an add to DATA
+	#   (todo 2017-01: refactor so it just returns data)
+	length_xsheet = DATA.get('length_xsheet')
+	length_take_before_scan = TAKE.length_real
+	##print '    scan_takedir: read xml',round(time.time()-tm, 3)
 	#---------------------------------------------------------------------------
 
 	# Get files on disk. This gives us the *real* number of frames on disk, not
@@ -136,7 +145,8 @@ def scan_takedir(take,
 		return None
 
 	if TAKE.length_real and not files_fullres:
-		# Maybe take has beeen moved to server, but Take.moved is still False
+		# Grini Movies: Maybe take has beeen moved to server, but Take.moved is still False
+		# Momme: Probably not synced to Oslo yet
 		qshot.sql.events.NO_EVENTS2 = no_events
 		if return_refactor:
 			return {'take': TAKE,
@@ -161,7 +171,7 @@ def scan_takedir(take,
 
 	if not force \
 	   and TAKE.length_real == len(files_fullres) \
-	   and TAKE.length_xsheet == length_xsheet:
+	   and TAKE.length_xsheet == DATA.get('length_xsheet'):
 		# do nothing more
 		print 'Take unchanged'
 		if return_refactor:
@@ -380,40 +390,15 @@ def _resolve_things(takedata, vrb, st):
 	return project, shot, code, TAKE, takedata
 
 
-def _read_xml_data(st, vrb, takedata, DATA, local_shoot=None):
+def _read_xml_data(xmlfile):
 	# todo: Which camera to read
 	# todo: 2017-01 get, not set
 	# this is getting both take record and take dict
-	_log1(2, 'Reading take.xml data: %s ' % takedata['code'], vrb, st)
-
+	DATA = {}
 	def read():
-		if CONFIG.reload_dragon:
-			reload(xml_read)
-
-##		tm = time.time()
-		paths = take_paths.get_paths(**takedata)
-##		print '  -- read xml>get_paths',round(time.time()-tm, 3)
-
-		xml_path = paths['xml']
-##		tm = time.time()
-		if not xml_path.exists():
-##			print '  -- read xml_path.exists NOT',round(time.time()-tm, 3)
-			return None
-##		tm = time.time()
-		xmldata = xml_read.read(xml_path)
-##		print '  -- read xml',round(time.time()-tm, 3)
-		tm = time.time()
-		cam = xmldata['camera']
-
-##		DATA.update({'iso':      cam['ISO'],
-##			         'shutter':  cam['Shutter Speed'],
-##			         'image_quality': cam['Image Quality']}) # push down
-		DATA['image_quality'] = cam['Image Quality']
-
-		if dconfig.DRAGON_SET_APERTURE:
-			# When shooting with completely manual lenses, the aperture value in
-			# take.xml will be wrong and must be entered manually
-			DATA['aperture'] = cam['Aperture']
+		if not Path(xmlfile).exists():
+			return {}
+		xmldata = xml_read.read(xmlfile)
 
 		# We usually get the audio path from the path template, but whatever is
 		# set in the take.xmlfile takes priority.
@@ -422,39 +407,17 @@ def _read_xml_data(st, vrb, takedata, DATA, local_shoot=None):
 			DATA['audio_offset']  = xmldata['audio']['microsecondOffset']
 			DATA['audio_offset']  = round(DATA['audio_offset'] * 24 /  1000000.0, 0)
 			DATA['audio']         = xmldata['audio']['soundFile']
-		DATA['length_xsheet'] = len(xmldata['edl'])
+
+		DATA['length_xsheet'] = len(xmldata.get('edl', []))
 		DATA['exposures']     = len([x for x in xmldata.keys() if x.startswith('X')])
+		DATA['comment'] = []
+		for frame, note in xmldata['notes_frames'].items():
+			DATA['comment'].append('%s: %s' % (frame, note['notes'].replace('-', ',')))
+		DATA['comment'] = ' - '.join(DATA['comment'])
+		return DATA
 
-		CUTS = {'head': None,
-		        'cut_in': None, # assume default to be true unless an x-sheet note tells us differently
-		        'cut_out': None,
-		        'tail': None}
 
-# extract cut in/out; broken
-		try:
-			for frame in sorted(xmldata['notes']['notes'].keys()):
-				note = xmldata['notes']['notes'][frame]
-				if note.lower()=='head':
-					CUTS['head'] = int(frame)
-				if note.lower()=='start':
-					CUTS['cut_in'] = int(frame)
-				if note.lower()=='end':
-					CUTS['cut_out'] = int(frame)
-
-			# Only set tail if end is set and total length is more
-			if CUTS['cut_out'] and CUTS['cut_out'] < DATA['length_xsheet']:
-				CUTS['tail'] = None
-			DATA.update(CUTS)
-		except Exception as err:
-			print err
-##		print '  -- parse xml',round(time.time()-tm, 3)
-		return CUTS
-	"""
-	AttributeError("'int' object has no attribute 'lower'",)
-	Path(u'C:/qvisten/solan2/footage/q036.0/shots/q036.0_s037.0/take/q036-0_s037-0.dgn/q036-0_s037-0_Take_anim1-t1/take.xml')
-
-	"""
-
+	return read()
 	if qshot.DEV:
 		return read()
 	else:
