@@ -65,6 +65,11 @@ class SideBar(shot_sidebar.SideBar):
 		    'boxTitle': 'Tags',
 		    'boxSuper': 'ListFilterBox'
 		}
+
+		if self._projectname==qshot.KARDEMOMMEBY:
+			bx18['slate_id'] = self._addSlateBox()
+			##bx18['started'] = self._addShootStartBox()
+
 		# ---------------------------------------------------------------------
 		# Do we need this here?
 		boxCollapse = self.sideBarPrefs.get(c.sidebar_boxCollapsed, [])
@@ -77,6 +82,50 @@ class SideBar(shot_sidebar.SideBar):
 				conf.setdefault('setHeightFromItemCount', True)
 				conf.setdefault('setHeightFromItemCount', True)
 		return bx18
+
+	def _addSlateBox(self):
+		statuses = dict((st.code, st) for st in config_tasks.get_statuses('Slate', qshot.KARDEMOMMEBY))
+		slates = qshot.api.execute_query('SELECT id, code, name, status, takecount'
+										 ' FROM Slate'
+										 ' WHERE takecount>0 ORDER BY code'
+										 ' AND retired=0')
+		#slates2 = [(sk['code'], statuses.get(sl['status'])) for sl in slates]
+		slates2 = []
+		for sl in slates:
+			status = statuses.get(sl['status'])
+			slates2.append({
+				'code': sl['code'],
+				'id': sl['id'],
+				'name': '{name} - {code} ({takecount})'.format(**sl),
+				'icon': status.icon if status else None})
+		slates = sorted(slates, key=lambda x: x['name'])
+		return {
+			'boxClass': Box_Slate,
+			'boxTitle': 'Slates',
+			'values': slates2,
+			'boxSuper': 'ListFilterBox'
+		}
+
+	def __addShootStartBox(self):
+		dates = qshot.api.execute_query('SELECT started, id FROM Take WHERE project_id=1008'
+										' AND started IS NOT NULL ORDER BY id')
+		dates2 = {}
+		for d in dates:
+			v = d['started'].strftime('%Y-%m-%d')
+			dates2.setdefault(v, [])
+			dates2[v].append(v)
+		dates3 = []
+		for v in sorted(dates2.keys()):
+			dates3.append({
+				'code': v,
+				'name': '%s (%i takes)' % (v, len(dates2[v]))})
+		dates3 = sorted(dates3, key=lambda x: x['code'])
+		return {
+			'boxClass': sidebar_box2.ListFilterBox,
+			'boxTitle': 'Slates',
+			'values': dates3,
+			'boxSuper': 'ListFilterBox'
+		}
 
 	def get_filters(self, caller='?'):
 		filters = self.get_standard_filters(caller)
@@ -122,7 +171,6 @@ class SideBar(shot_sidebar.SideBar):
 				condition_groups.append(
 				    make_condition([['layer','is',layers]]))
 
-
 		if 'shoot' in self.boxes:
 			shoot = self.boxes['shoot'].getFilters('SideBar.get_filters')
 			if shoot:
@@ -132,6 +180,11 @@ class SideBar(shot_sidebar.SideBar):
 			camera = self.boxes['camera'].getFilters('SideBar.get_filters')
 			if camera:
 				condition_groups.append(camera)
+
+		if 'slate_id' in self.boxes:
+			slates = self.boxes['slate'].getFilters('SideBar.get_filters')
+			if slates:
+				condition_groups.append(slates)
 
 		if 'tagstr' in self.boxes:
 			tagstr = self.boxes['tagstr'].listWidget.selectedItems()
@@ -153,22 +206,36 @@ class Box_KardemommeTakeSeqListHack(sidebar_seqlist.Box_SeqList):
 
 	def getBoxFilters(self): # kind'a redundant
 		slected = self.getGuiValues()['selected']
-		slates = qshot.api.find('Slate',
+		if slected:
+			slates = qshot.api.find('Slate',
 								[['seqnames', 'contains', [x['code'] for x in slected]],
 								  ['code', 'not_startswith', 'zlate']])
-		if slates:
-			return [['slate_id', 'in', [x['id'] for x in slates]]]
+			if slates:
+				return [['slate_id', 'in', [x['id'] for x in slates]]]
 		return []
 
 	def extraFilterData(self):
 		return {qshot.constants.JOIN_PATH: 'slate.Slate.id'}
+
+class Box_Slate(sidebar_box2.ListFilterBox):
+	_settings_name = 'Take.slates'
+
+	def get_selected(self): #
+		slected = self.listWidget.selectedShitBang()
+		return [x['id'] for x in slected]
+
+	# Refactor so that getGuiValues uses get_selected() instead of selectedText(),
+	# since the latter just returns the gui display value, which may be wrong - for example for status
+	def getSelected_2019(self):
+		__TEXT = self.selectedText()
+		return self.get_selected()
 
 
 class Box_Status(sidebar_box2.ListFilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Status')
 
 	def get_selected(self):
-		statuses = self.listWidget.selectedItems()
+		statuses = self.listWidget.selectedShitBang()
 		statuses = [config_tasks.STATUSES.get(x.text()) for x in statuses]
 		statuses = [x.code for x in statuses]
 		for i, x in enumerate(statuses):
@@ -179,12 +246,6 @@ class Box_Status(sidebar_box2.ListFilterBox):
 				statuses[i] = 'Shoot Done'
 		return statuses
 
-	# Refactor so that getGuiValues uses get_selected() instead of selectedText(),
-	# since the latter just returns the gui display value, which may be wrong - for example for status
-	def getSelected_2019(self):
-		__TEXT = self.selectedText()
-		return self.get_selected()
-
 
 class Box_Layer(sidebar_box2.ListFilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.Box_Layer')
@@ -192,6 +253,13 @@ class Box_Layer(sidebar_box2.ListFilterBox):
 	def get_selected(self):
 		slected = self.listWidget.selectedItems()
 		return  [x.text() for x in slected]
+
+	# Refactor so that getGuiValues uses get_selected() instead of selectedText(),
+	# since the latter just returns the gui display value, which may be wrong - for example for status
+	def getSelected_2019(self):
+		__TEXT = self.selectedText()
+		return self.get_selected()
+
 
 
 class Box_Shoot(sidebar_box2.ComboFilterBox):
