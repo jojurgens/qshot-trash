@@ -87,7 +87,7 @@ def GRID_onDataChanged(self, column, entities, value, caller='', highlight=False
 
 	self.appGrid.window.setCursor(Qt.BusyCursor)
 
-	if entity_type == 'Take' and column=='status':
+	if entity_type == 'Take' and column=='status' and entities[0]['projectname']!=qshot.KARDEMOMMEBY:
 		self._log.debug('%s - Return _onTakeStatusChanged()' % self._logName)
 		return _onTakeStatusChanged(self, rows, value)
 

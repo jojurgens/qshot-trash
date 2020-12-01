@@ -207,6 +207,7 @@ def get_paths(arg = '',
 		args['take_name']  = '{takenum:01d}'.format(**args)
 
 	args['take_dir']   = '{scene_dir}/{scene_name}_Take_{take_name}'.format(**args)
+	args['usd_file']   = '{take_dir}/rtshoot/camera.usda"'.format(**args)
 
 	# Note: we're phasing out any use of X1 in exposure name and paths - use X%i instead
 	# exposure

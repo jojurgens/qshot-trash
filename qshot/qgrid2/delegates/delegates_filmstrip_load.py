@@ -291,16 +291,16 @@ class ThumbnailBaseClass(BaseDelegate):
 		# thumbnail['path'], is, for example, u'...thumbnails/Version/30361/shot_thumbnail_%i.jpg'
 		key = (thumbnail['path'], thumbOrigWidth)
 
-		if self._guiType == 'QStyledItemDelegate':
+		if 1:## self._guiType == 'QStyledItemDelegate':
 			# Ugly none-threaded hacks. Gonna get rid of this. Used this with PyQt5,
 			# When this is called by a delegate, the QPixmap loading *may* be
 			# done in a separate thread.
 			# Note that we also use instaLoad in subTabs, as there are some
 			# gui refresh issues with threaded loading
-##			qshot._KARDEMOMME_FIXES
 			if (self.delegateConfig['instaLoadThumbnails']
 			    or not self._globalGridOptions2018['pixmap_thread']):
-				path = _getThumbnailPath(thumbnail, thumbOrigWidth, self._globalGridOptions2018)
+				path = _getThumbnailPath(thumbnail, thumbOrigWidth,
+				                         self._globalGridOptions2018)
 				img = _QImageOrPixmap(path)
 				if key not in self._loadedPixmaps:
 					self._loadedPixmaps[key] = img
@@ -325,15 +325,15 @@ class ThumbnailBaseClass(BaseDelegate):
 					self._pixmapThread.PENDING.insert(0, entry)
 					# Show a transparent image until the real one is ready
 					img = self._placeholderImage
-		else:
-			# Used in widget; no threaded image loading
-			if qgridconfig.THUMBNAIL_PROXY \
-			   and thumbnail['path'] and '%' in thumbnail['path']:
-				img = _QImageOrPixmap(thumbnail['path'] % 64)
-			elif '%' in thumbnail['path']:
-				img = _QImageOrPixmap(thumbnail['path'] % thumbOrigWidth)
-			else:
-				img = _QImageOrPixmap(thumbnail['path']) # os.path.exists(thumbnail['path'])
+		##else:
+		##	# Used in widget; no threaded image loading
+		##	if qgridconfig.THUMBNAIL_PROXY \
+		##	   and thumbnail['path'] and '%' in thumbnail['path']:
+		##		img = _QImageOrPixmap(thumbnail['path'] % 64)
+		##	elif '%' in thumbnail['path']:
+		##		img = _QImageOrPixmap(thumbnail['path'] % thumbOrigWidth)
+		##	else:
+		##		img = _QImageOrPixmap(thumbnail['path']) # os.path.exists(thumbnail['path'])
 
 		if TNEW:
 			do_timing_stuff('tt_getPixmap', tm)

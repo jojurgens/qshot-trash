@@ -128,6 +128,40 @@
           </property>
          </widget>
         </item>
+        <item>
+         <widget class="QPushButton" name="copyLocalPathButton">
+          <property name="maximumSize">
+           <size>
+            <width>20</width>
+            <height>20</height>
+           </size>
+          </property>
+          <property name="toolTip">
+           <string>Copy local path</string>
+          </property>
+          <property name="statusTip">
+           <string>Copy local path</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">QPushButton::hover {
+    background: rgb(150,150,150);
+ }
+QPushButton::pressed {
+    background: orange;
+ }</string>
+          </property>
+          <property name="text">
+           <string/>
+          </property>
+          <property name="icon">
+           <iconset>
+            <normaloff>../../../../../../qshot/icons/qshot/step/cut.png</normaloff>../../../../../../qshot/icons/qshot/step/cut.png</iconset>
+          </property>
+          <property name="flat">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
        </layout>
       </item>
       <item>
@@ -190,6 +224,40 @@
           <property name="icon">
            <iconset>
             <normaloff>../../../../../../qshot/icons/icons/info_12.png</normaloff>../../../../../../qshot/icons/icons/info_12.png</iconset>
+          </property>
+          <property name="flat">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="copyServerPathButton">
+          <property name="maximumSize">
+           <size>
+            <width>20</width>
+            <height>20</height>
+           </size>
+          </property>
+          <property name="toolTip">
+           <string>Copy server path</string>
+          </property>
+          <property name="statusTip">
+           <string>Copy server path</string>
+          </property>
+          <property name="styleSheet">
+           <string notr="true">QPushButton::hover {
+    background: rgb(150,150,150);
+ }
+QPushButton::pressed {
+    background: orange;
+ }</string>
+          </property>
+          <property name="text">
+           <string/>
+          </property>
+          <property name="icon">
+           <iconset>
+            <normaloff>../../../../../../qshot/icons/qshot/step/cut.png</normaloff>../../../../../../qshot/icons/qshot/step/cut.png</iconset>
           </property>
           <property name="flat">
            <bool>true</bool>

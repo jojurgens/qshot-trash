@@ -172,7 +172,7 @@ class TreeItem(object):
 		if self.parentItem != None:
 			try:
 				return self.parentItem.childItems.index(self)
-			except ValueError:
+			except ValueError as err:
 				# --------------------------------------------------------------
 				##if qshot.DEV:
 				##	try:
@@ -182,7 +182,8 @@ class TreeItem(object):
 				if qgrid_config.PRINT_MODEL_ERRORS:
 					print("""
 # model.childNumber() # BUG 3873874
-#     parent: %s, parent.children: %s, self: %s""" % (self.parentItem, self.parentItem.childItems, self))
+#     parent: %s, parent.children: %s, self: %s
+#     %s""" % (self.parentItem, self.parentItem.childItems, self, err))
 				return 0
 
 	def columnCount(self):

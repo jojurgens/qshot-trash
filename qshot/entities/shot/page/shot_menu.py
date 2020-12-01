@@ -150,7 +150,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 ##		self.parent().setCursor(Qt.BusyCursor)
 ##		QtCore.QTimer.singleShot(10000, lambda: self.parent().setCursor(Qt.ArrowCursor))
 ##
-##		import qshot.programs.dragon.scan_scene as scan
+##		import qshot.sm.footage.scan_scene as scan
 ##
 ##		for sl in self.selected:
 ##			scan.find_takes([sl.sourcedata])

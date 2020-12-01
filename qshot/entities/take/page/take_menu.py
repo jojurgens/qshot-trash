@@ -227,7 +227,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	# bunch of 3.0 incompatible version below
 	def scan_scene(self, force=False):
-		import qshot.programs.dragon.scan_scene as scan
+		import qshot.sm.footage.scan_scene as scan
 		errors = []
 		results = []
 		for t in self.selected:
@@ -248,8 +248,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 						               QtGui.QMessageBox.Ok)
 
 		if results:
-			result_dict = {'updated':[], 'missing_folder': [],
-						   'no_files_found': [], 'filecount_unchanged':[]}
+			result_dict = {
+				'updated':[],
+				'missing_folder': [],
+				'no_files_found': [],
+				'filecount_unchanged':[],
+				'no_shots': []
+			}
 			for x in results:
 				result_dict[x['result']].append(x)
 
@@ -268,6 +273,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				messages.append(
 					makemessage('Could not find take folder for %i takeSSS',
 								result_dict['missing_folder']))
+
+			if result_dict['no_shots']:
+				messages.append(
+					makemessage('%i takeSSS have no shots',
+								result_dict['no_shots']))
 
 			if result_dict['no_files_found']:
 				messages.append(

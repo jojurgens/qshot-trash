@@ -172,7 +172,7 @@ class Page(entity_page.EntityPage):
 
 		for entity in entities:
 			thing = Path([entity['path_root'], entity['path_movie']][what=='movie'])
-			thing = fix_paths.join_projectdir(entity['path_root'], thing)
+			thing = Path(fix_paths.join_projectdir(entity['path_root'], thing))
 			if not thing:
 				self.show_error('No %s has been registered for this project'%what, 'Error')
 

@@ -639,7 +639,7 @@ def _one_to_many(table, colname, operator, value):
 			value = [value]
 		else:
 			ids = [value['id']]
-	elif all([isinstance(q, int) for q in value]):
+	elif all([isinstance(q, (int, long)) for q in value]):
 		ids = value
 	elif all([isinstance(q, dict) for q in value]):
 		ids = [q['id'] for q in value]

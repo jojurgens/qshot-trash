@@ -926,6 +926,7 @@ class Slate(_b.EntityBase, DeclarativeBase,
 	lens          = sq.Column(sq.String(32), default='')
 	focal_length  = sq.Column(sq.Float, default=0)
 	focus_dist    = sq.Column(sq.Float, default=0)
+	focus_pull    = sq.Column(sq.Boolean, default=False)
 	aperture      = sq.Column(sq.String(32), default='')
 	rotate        = sq.Column(sq.Integer)
 
