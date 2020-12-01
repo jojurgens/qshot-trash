@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import qshot
+from qshot.api import GigaCache
 from qshot import constants as c
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar
 import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
@@ -27,10 +28,11 @@ class SideBar(shot_sidebar.SideBar):
 
 		# LAYERS
 		if self._projectname not in ('knerten4', 'knerten5'):
+			layers = GigaCache.get_columnvalues('Take', 'layer', self.config_page.project['id'])
 			bx18['layer'] = {
 				'boxClass': Box_Layer,
 				'boxTitle': 'Layers',
-				'values': [(x, None) for x in ['anim1','anim2','clean1','bg1','fg1']],
+				'values': [(x.capitalize(), None) for x in layers],
 				'boxSuper': 'ListFilterBox'
 			}
 

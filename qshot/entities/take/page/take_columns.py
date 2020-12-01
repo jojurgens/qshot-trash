@@ -68,13 +68,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig3):
 		colName = {
 		    'code':       'Code'          if NOT_SM else 'Name',
 		    'length':     'Length'        if NOT_SM else 'Xsheet Length',
-		    'descr':      'Take Comments' if NOT_SM else 'Backup/X1 difference',
-		    'comment':    'Shot Comments' if NOT_SM else 'Comments',
 		    'cut_in':     'Source In'     if NOT_SM else 'Shot In',
 		    'cut_out':    'Source Out'    if NOT_SM else 'Shot Out',
 		    'cut_in_tc':  'Source In Tc'  if NOT_SM else 'Shot In',
 		    'cut_out_tc': 'Source Out'    if NOT_SM else 'Shot Out',
 		    'started':    'Shoot Date'    if NOT_SM else 'Started',
+		    'comment':    'Dragon Layer Notes' if MOMME else 'Take Comments',
 		    }
 		_audit_column = {'textColor': Color2('grey'),
 		                 'columnGroup': 'Auditing'}
@@ -139,8 +138,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig3):
 			('local_purged',           '',                 'bool',     True,   HIDE,  {'private': NOT_SM or MOMME, 'columnGroup': 'Files'}),
 		    ('started',                 colName['started'], 'datetime', EDIT,   SHOW),
 		    ##('oldest_frame',          'Oldest Frame',     'datetime', EDIT,   HIDE,  {'private': NOT_SM}),
-		    ('description',             colName['descr'],  'str',      True,    HIDE,  {'private': NOT_SM,
-		                                                                                'columnGroup': ('' if NOT_SM else 'Files')}),
+		    #('description',             colName['descr'],  'str',      True,    HIDE,  {'private': NOT_SM,
+		    #                                                                            'columnGroup': ('' if NOT_SM else 'Files')}),
 		    ('finished',                '',                 'datetime', EDIT,   SHOW,  {'private': NOT_SM}),
 		    VersionColumn('version_latest',  'Latest Version', gridConfig=gridConfig)
 		]

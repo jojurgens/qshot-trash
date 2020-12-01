@@ -1122,10 +1122,19 @@ class EntityPage(object):
 	def cmd_thumbnail_command(self, operation):
 		self._log.info('Thumbnail command: %s' % operation)
 		entities = self._pageSelectedEntities()
+		#if 'dev' in __file__.lower():
+		#	if not hasattr(self, '_thumbnailProcess'):
+		#		import qshot.thumbnail.create_thumbnail_thread as thr
+		#		self._thumbnailProcess = thr.ThumbnailProcessWidget(self)
+		#		self._thumbnailProcess.thumbnailCreated.connect(
+		#			self.pageGrid.gridUpdater.updateThumbnail)
+        #
+		#	self._thumbnailProcess.addEntities(self._pageSelectedEntities())
+		#else:
 		try:
 			for ent in entities:
 				callback = (self.pageGrid.gridUpdater.updateThumbnail
-				            if operation=='crop' else None)
+			                if operation=='crop' else None)
 				result = self.app18.thumbnail_command(operation, [ent], callback)
 				if result:
 					self.pageGrid.gridUpdater.updateThumbnail(ent['id'], result[0])

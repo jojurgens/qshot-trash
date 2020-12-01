@@ -1,6 +1,7 @@
 __all__ = ['convert_thumbnail', 'imagemagick_convert', 'ImageMagickError']
 
 import sys, time
+import subprocess
 import qshot
 from qshot.lib.qpath import Path
 import qshot.thumbnail
@@ -206,7 +207,6 @@ def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
 	if print_:
 		print('convert %s > %s\n    %s' % (source, dest, cmd))
 
-	import subprocess
 	process = subprocess.Popen(cmd.strip(), shell=True,
 	                           stdin = subprocess.PIPE,
 	                           stdout = subprocess.PIPE,

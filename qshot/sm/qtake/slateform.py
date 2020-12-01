@@ -54,6 +54,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		self.gui.openUnitSetupFolderButton.setIcon(qicons.actions.nounproject_folder_open.QIcon)
 		self.gui.openLightSetupFolderButton.setIcon(qicons.actions.nounproject_folder_open.QIcon)
 
+		self.gui.w_status.hide()
 		self._populateCombos()
 
 	def _populateCombos(self):
@@ -263,7 +264,7 @@ Do you still want to resume shooting?"""
 
 	def scan_scene(self, refresh_thumbnail=None):
 		self._log.debug('')
-		import qshot.programs.dragon.scan_scene as scan
+		import qshot.sm.footage.scan_scene as scan
 		reload(scan)
 		scan.scan_takedir(self.current_take)
 		self.DADDY.take_saved.emit(self.current_take)

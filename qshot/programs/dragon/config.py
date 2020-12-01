@@ -15,17 +15,6 @@ SHUTTER = ("30'' 25'' 20'' 15'' 13'' 10'' 8'' 6'' 5'' 4'' 3''2 2''5 2'' 1''6 1''
            " 1/4 1/5 1/6 1/8 1/10 1/13 1/15 1/20 1/25 1/30 1/40 1/50 1/60 1/80 1/100"
            " 1/125 1/160 1/200 1/250 1/320 1/400 1/500 1/640 1/800 1/1000").split(' ')
 
-
-DRAGON_SET_APERTURE = False
-"""When shooting with completely manual lenses (eg Canon cameras with Nikon
-lenses), Dragon can't set the aperture, so the aperture value in
-take.xml will be wrong.
-
-If ``True``, aperture settings are extracted from take.xml, while setting
-aperture is disabled in gui.
-
-If ``False``, setting aperture is enabled in gui not extracted from take.xml. """
-
 def get_cameras(projectname):
 	cameras = ['%02d - Canon 7d' % i for i in range(2,18)]
 	cameras.extend(['%02d - Canon 7d II' % i for i in range(21,25)])
