@@ -99,7 +99,7 @@ class SideBar(sidebar.SideBar):
 		# ---------------------------------------------------------------------
 
 		if any([x[0]=='Render' for x in steps3]): # dbconfig
-			bx18[c.sbv_layer] = self._boxConf2018_layers(steps3)
+			bx18[c.sbv_layer] = self._addLayerBox(steps3)
 
 		# ---------------------------------------------------------------------
 		# STATUS
@@ -139,7 +139,7 @@ class SideBar(sidebar.SideBar):
 		self.setBoxDefaults(bx18)
 		return bx18
 
-	def _boxConf2018_layers(self, steps3):
+	def _addLayerBox(self, steps3):
 		layers = []
 		query = ("SELECT layer FROM Version WHERE project_id='%i' "
 	             "AND layer IS NOT NULL AND layer!='' AND retired=0 "
