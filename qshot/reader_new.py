@@ -25,6 +25,7 @@ LOAD_COLUMNS = {
                  'Version.missing_frameranges',
                  'Version.size',
                  'Version.length',
+				 'Version.rotate',
 
                  # some more, to make Shots work and all. Fix later
                  'Version.project_id', # could inject it, but fuckit
