@@ -132,27 +132,6 @@ def launch_xsheet(menu, kill=False, texteditor=False):
 			subprocess.Popen('"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' \
 			                 % paths['xsheet_dir'].replace('//','/'))
 
-def kill_dragonframe(widget=None):
-	LOG.info('')
-	if not widget is None:
-		reply = QtGui.QMessageBox.question(widget,
-									'DragonSlayer', u'Are you sure you want to kill DragonFrame?',
-									QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-									QtGui.QMessageBox.No)
-		if reply==QtGui.QMessageBox.No:
-			return
-	os.system("taskkill /im dragonframe.exe /f")
-	import time
-	time.sleep(0.1)
-
-	try:
-		# Delete the logfile, in order to avoid messages about Dragon quitting unexpectedly
-		Path(r'%USERPROFILE%\AppData\Local\Temp\DZED\Dragonframe\Dragonframe.txt').expandvars().remove()
-	except Exception as err:
-		print repr(err)
-
-
-
 
 def split_shot(parent, shot):
 	LOG.info('')

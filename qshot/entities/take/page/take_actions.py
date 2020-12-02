@@ -1,6 +1,7 @@
-import time
+import os, time, subprocess
 import qshot
-from qshot import api
+from qshot import api, Path
+from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as CONFIG
 import qshot.sm.takepaths as dragpaths
 import qshot.programs.dragon.commands as take_commands
@@ -52,6 +53,45 @@ def show_qtake2(parent, entity, caller=''):
 ##	print 'built gui', round(time.time()-tm, 3)
 ##	return gui
 
+def kill_dragonframe(widget=None):
+	if not widget is None:
+		reply = QtGui.QMessageBox.question(widget,
+										   'DragonSlayer', u'Are you sure you want to kill DragonFrame?',
+									QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+									QtGui.QMessageBox.No)
+		if reply==QtGui.QMessageBox.No:
+			return
+	os.system("taskkill /im dragonframe.exe /f")
+	time.sleep(0.1)
+
+	try:
+		# Delete the logfile, in order to avoid messages about Dragon quitting unexpectedly
+		Path(r'%USERPROFILE%\AppData\Local\Temp\DZED\Dragonframe\Dragonframe.txt').expandvars().remove()
+	except Exception as err:
+		print repr(err)
+
+def dragon_launch(widget, path, kill_dragon=None):
+	path = Path(path)
+	if not path.exists():
+		QtGui.QMessageBox.warning(widget, 'Error', 'Cannot find %s' % path,
+								  QtGui.QMessageBox.Ok)
+	else:
+		dragon_running = 'Dragonframe.exe' in subprocess.check_output('TASKLIST')
+		if dragon_running:
+			if kill_dragon:
+				kill_dragonframe()
+			else:
+				reply = QtGui.QMessageBox.question(widget, 'DragonFrame already running',
+									("Cannot launch a take in DragonFrame as long as it is already running."
+									 "\nYou can choose to Dragon now. Wanna do that?"),
+									QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+									QtGui.QMessageBox.Yes)
+				if reply==QtGui.QMessageBox.Yes:
+					kill_dragonframe()
+				else:
+					return
+		cmd = r'"C:\Program Files\DZED\Dragonframe 4\Dragonframe.exe" "%s"' % path
+		subprocess.Popen(cmd)
 
 
 def submit_denoise(takes, five_k=False, force=False, template=''):

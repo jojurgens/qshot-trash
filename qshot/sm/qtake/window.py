@@ -122,6 +122,7 @@ class QTakeWindow(QtGui.QMainWindow):
 		self.takeBox.createTakeSignal.connect(self._createTakeCommand)
 		self.takeBox.setTakeStatusSignal.connect(self.setTakeStatus)
 		self.takeBox.openDirSignal.connect(self._openDirCommand)
+		self.takeBox.launchDragonSignal.connect(self._launchDragonCommand)
 
 		self.gui.showPathsButton.clicked.connect(self.showPathsDialog)
 		self.gui.copyLocalPathButton.clicked.connect(lambda: self.copyPath(self.gui.f_path.text()))
@@ -205,6 +206,20 @@ class QTakeWindow(QtGui.QMainWindow):
 		for t in self.app.fetch_takes(map_entity=False):
 			if (t['layer'], t['takenum']) in layers_takenums:
 				result = self.app.open_takedir(t)
+
+	def _launchDragonCommand(self, layers_takenums):
+		path = ''
+		#if layers_takenums:
+		layer, takenum = layers_takenums[0]
+		takes = self.app.fetch_takes(map_entity=False)
+		for t in self.app.fetch_takes(map_entity=False):
+			if (t['layer'], t['takenum']) == layers_takenums[0]:
+				path = self.app.paths_local(t['layer'], t['takenum']).take_dir
+		if path:
+			import qshot.entities.take.page.take_actions as ac
+			ac.dragon_launch(self, path)
+		else:
+			QtGui.QMessageBox.information(self, 'Nope, sorry', 'Could not figure out what take to open')
 
 	def createMockFrame(self):
 		if not self._enableTestShoot:

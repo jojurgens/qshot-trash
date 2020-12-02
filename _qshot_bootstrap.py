@@ -136,7 +136,7 @@ else:
 		if _k in sys.executable.lower():
 			EXECUTABLE = _k
 
-if _socket.gethostbyname(HOSTNAME).split('.')[2] == '5':
+if HOSTNAME.startswith('kr-'):
 	LOCATION = 'kristiansand'
 else:
 	LOCATION = 'oslo'
