@@ -26,7 +26,7 @@ Simple example: ::
     print('GTOa (4)\nrv : RVSession (4)\n{}\n\n' + '\n\n'.join(cuts))
 
 '''
-
+import os
 from fnmatch import fnmatch
 import qshot
 from qshot import constants as c
@@ -194,8 +194,28 @@ def _session_path():
 	return path
 
 
+def last_second_hacks(cut):
+	"""Apply changes to cut before we add it to session"""
+	if os.getenv('DISABLE_STUPID_HACKS_JO_DID_JUST_BEFORE_THE_HOLIDAYS')=='1':
+		return cut
+	source = cut['source']
+	if qshot._LOCATION=='kristiansand' and 'kardemommeby' in source:
+		if 'qshot_import' in source:
+			replace = source.lower().replace('n:/kardemommeby/feature/editorial',
+											 'G:/My Drive')
+			if Path(replace).exists():
+				cut['source'] = replace
+		elif 'previz' in source.lower():
+			replace = source.lower().replace('n:/kardemommeby/feature/output',
+											 'G:/My Drive')
+			if Path(replace).parent.exists():
+				cut['source'] = replace
+	return cut
+
+
 def _do_cut(cut, options, i, rvio=False):
 	cut = cut.copy()
+	cut = last_second_hacks(cut)
 
 	cut_entity = cut.get('_entity',{})
 	# local vars for debugging tracebacks
