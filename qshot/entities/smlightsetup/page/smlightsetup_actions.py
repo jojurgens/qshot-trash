@@ -18,16 +18,18 @@ class CreateLightSetupDialog(QtGui.QDialog):
 				qtw.Label('Set', width=100)
 				self.setCombo = qtw.Combo(self)
 				self.setCombo.currentIndexChanged.connect(self.update)
+				self.setCombo.view().setMinimumHeight(300)
 
 			with qtw.HBoxLayout():
 				qtw.Label("Time'o Day", width=100)
 				self.timeCombo = qtw.Combo(self)
 				self.timeCombo.currentIndexChanged.connect(self.update)
+				self.timeCombo.view().setMinimumHeight(200)
 
-			with qtw.HBoxLayout():
-				qtw.Label('Version', width=100)
-				self.versionSpinBox = qtw.SpinBox(self, value=1)
-				self.versionSpinBox.valueChanged.connect(self.update)
+			##with qtw.HBoxLayout():
+			##	qtw.Label('Version', width=100)
+			##	self.versionSpinBox = qtw.SpinBox(self, value=1)
+			##	self.versionSpinBox.valueChanged.connect(self.update)
 
 			with qtw.HBoxLayout():
 				qtw.Label('Unit', width=100)
@@ -41,7 +43,8 @@ class CreateLightSetupDialog(QtGui.QDialog):
 
 		assets = api.execute_query("SELECT code from Asset"
 								   " WHERE projectname='kardemommeby'"
-								   " AND type='set' AND code NOT LIKE 'cg_%'") # momme hack
+								   " AND type='set' AND code NOT LIKE 'cg_%'"
+								   " AND code NOT LIKE 'tte_%'") # momme hack
 		assets = sorted(set([ass['code'] for ass in assets]))
 		for ass in assets:
 			self.setCombo.addItem(ass)
@@ -51,9 +54,11 @@ class CreateLightSetupDialog(QtGui.QDialog):
 			self.timeCombo.addItem(tod)
 
 	def update(self):
+		version = sm_setup.get_next_available_version(self.setCombo.currentText(),
+													  self.timeCombo.currentText())
 		code = sm_setup.get_lightsetup_code(self.setCombo.currentText(),
 											self.timeCombo.currentText(),
-											self.versionSpinBox.value())
+											version)
 		self.codeLineEdit.setText(code)
 
 	def accept(self):
@@ -63,7 +68,7 @@ class CreateLightSetupDialog(QtGui.QDialog):
 												code = code,
 												location=self.setCombo.currentText(),
 												time_of_day=self.timeCombo.currentText(),
-												version=self.versionSpinBox.value(),
+												#version=self.versionSpinBox.value(),
 												unit=self.unitSpinBox.value())
 			self.close()
 			self.setupCreated.emit(setup)
