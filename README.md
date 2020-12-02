@@ -6,6 +6,25 @@ The pipeline that ate Tokyo
 3.1
 November 2020 - Kardemommeby
 
+3.1-beta19 (Dec 2)
+* Auto set version number on LightSetups
+* Added USD file to slate paths template
+* Don't run old auto system for setting Take status on Kardemomme
+* SM footage: 
+  - Lots of cleaning of scan_scene for Kardemomme
+  - Deleted old code for scanning plates on SM movies, using scan_plate_footage, scan_scene_denoise
+* Slate filterbox on Take page
+* Fixed take page om Kardemomme (filter by Slate.seqnames)
+* Fixed `_getPixMap()` on FilmStrip[Button
+* QTake: Added 'Copy Path' command
+* Slate: Added focus pull to db & gui
+* join_projectdir() - Refactor + cheap hack for resolving UNC paths
+* Fixed copying RvLink
+
+3.1-beta18
+* Slate Rv: Fix playing single shots (when no takes)
+* Rvio jobs: Verify that mov was written, and raise exception w detailed error message if not
+
 3.1-beta17 (nov 24)
 * Enable editing Slate.code in gui for Jo, Angel, LarsPetter (danger zone)
 * Go to Slate command in Shot toolbar
@@ -13,8 +32,6 @@ November 2020 - Kardemommeby
 * Merge slates with drag'n drop
 * api.slate cleaning & unittesting
 * Slate maintenance: Cleanup shotname, shotcount, slatenames, etc
-
-
 
 3.1-beta16 (nov 23) 
 * Rv playback from Slate page

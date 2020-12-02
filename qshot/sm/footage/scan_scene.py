@@ -52,21 +52,7 @@ def _log_dict(level, data, verbosity):
 
 
 def _log1(level, text, verbosity, start_time=0, housekeeping=False):
-	return
-	#_log('qshot/scan_take', level, text, verbosity, start_time)
-
-##def find_takes(shots):
-##	for shot in shots:
-##		for local_shoot in (True,False):
-##			paths = take_paths.get_paths(local_shoot=local_shoot, **shot)
-##			if paths['scene_dir'].exists():
-##				takedirs = paths['scene_dir'].dirs()
-##				for takedir in takedirs: # takedir = takedirs[0]
-##					try:
-##						takedata = take_paths.resolve_takedata_from_path(takedir)
-##					except:
-##						continue
-##					scan_takedir(takedata)
+	_log('qshot/scan_take', level, text, verbosity, start_time)
 
 def scan_takedir(take,
                  refresh_thumbnail = None,
@@ -80,6 +66,7 @@ def scan_takedir(take,
                  resolve_refactor = False,
                  return_refactor = False,
                  force = False):
+	"""Check files in Dragonframe take folder and update various data in QShot"""
 	no_events = qshot.sql.events.NO_EVENTS2
 	qshot.sql.events.NO_EVENTS2 = True
 	vrb, st = verbosity, start_time
@@ -197,14 +184,14 @@ def scan_takedir(take,
 					take_commands.set_take_status(TAKE, status, shot=shot)
 				except:
 					DATA['status'] = status
-	try:
-		# Set shoot week if shooting has started for real - TODO: Update this for Solan
-		if shot.shoot_week in (0,666,None)\
-	       and TAKE.status not in (None,'','wtg','rdy','Planned', 'planned','omt'):
-			import qshot.apps.sm_schedule.schedule_weeks_solan3 as weeks
-			shot.shoot_week = weeks.CURRENT_WEEK
-	except:
-		shot
+	##try:
+	##	# Set shoot week if shooting has started for real - TODO: Update this for Solan
+	##	if shot.shoot_week in (0,666,None)\
+	##       and TAKE.status not in (None,'','wtg','rdy','Planned', 'planned','omt'):
+	##		import qshot.apps.sm_schedule.schedule_weeks_solan3 as weeks
+	##		shot.shoot_week = weeks.CURRENT_WEEK
+	##except:
+	##	shot
 	# --------------------------------------------------------------------------
 
 ##	_log_dict(2, DATA, vrb)
@@ -227,7 +214,8 @@ def scan_takedir(take,
 	   or len(files_fullres) and not TAKE.versions:
 		db_versions = _create_version(project, shot, TAKE, takedata, exposure_dir,
 		                              'shoot', vrb, st)
-		TAKE.commit()
+		if commit:
+			TAKE.commit()
 		#print '#1 db versions', db_versions
 		#print '#2 db refresh_thumbnail', refresh_thumbnail
 		if any([getattr(v, '__NEW__', False) for v in db_versions]):
@@ -254,7 +242,7 @@ def scan_takedir(take,
 	else:
 		return TAKE
 
-SET_OLDEST = True
+SET_OLDEST = False
 def _set_filedates(take, paths, files_fullres):
 	if files_fullres:
 		files_by_date = {}
@@ -301,8 +289,6 @@ def _set_filedates(take, paths, files_fullres):
 					print take.code, ' - ', take.description.replace('\n', ' - ')
 				else:
 					take.description = ''
-
-
 
 def _create_shot_thumbnail(refresh_thumbnail, project, shot, TAKE, db_versions,
                            thumbnail_subprocess, st, vrb):
