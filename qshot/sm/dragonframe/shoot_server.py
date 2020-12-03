@@ -59,41 +59,27 @@ def capture_complete(dragondata):
         notify_rtshoot("/shoot_server/action/"+str(dragondata['action']), d)
 
     if dragondata['action']=='FC':
-        # "G:/My Drive/Dragonframe/slate_1129.dgn/slate_1129_Take_beauty-t1/slate_1129_beauty-t1_X1/slate_1129_beauty-t1_X1_0001.cr3"
-        #  G:/My Drive/Dragonframe/slate_1129.dgn/slate_1129_Take_beauty-t1/slate_1129_beauty-t1_X1/slate_1129_beauty-t1_X1_0026.jpg"
-
-        takedir = ('G:/My Drive/Dragonframe/'
-                   'slate_{shot}.dgn/slate_{shot}_Take_{drtake}/'
-                   'slate_{shot}_{drtake}_X{exposure}').format(**dragondata)
-        image = 'slate_{shot}_{drtake}_X{exposure}_{frame:04d}.cr3'.format(**dragondata)
-
-        if os.path.exists(takedir):
-            print('Found takedir: %s' % takedir)
-        else:
-            msg = ("Can't find %s. Probably shooting a test take" % takedir)
-            #report_message(msg)
-            print(msg)
-            return
-    else:
-        takedir = os.path.dirname(os.path.dirname(dragondata['image_path']))
-        image = os.path.basename(dragondata['image_path'])
-
+        dragondata['image_path'] = ('G:/My Drive/Dragonframe/'
+                                    'slate_{shot}.dgn/slate_{shot}_Take_{drtake}/'
+                                    'slate_{shot}_{drtake}_X{exposure}/'
+                                    'slate_{shot}_{drtake}_X{exposure}_{frame:04d}.cr3').format(**dragondata)
+        
     # -------------------------------------------------------------------------------------------------
 
-    if os.path.exists(takedir + '/' + image):
-        print('Found image: %s' % image)
-    else:
-        msg = ('Cannot find %s. Actual path is %s. Probably shooting a test take'
-               % (takedir, dragondata['image_path']))
+    if os.path.exists(dragondata['image_path']):
+        print('Found image: %s' % dragondata['image_path'])
+    else:        
+        msg = ('Cannot find %s' % dragondata['image_path'])
         report_message(msg)
         print(msg)
         return
 
-    dragondata['image_path'] = takedir + '/' + image
 
-    # Do Qshot stuff
+    # Do a bunch of printing and debug...
     metadata = {}
-    metafile = os.path.dirname(takedir)  + '/qshot.json'
+
+    takedir = os.path.dirname(os.path.dirname(dragondata['image_path']))
+    metafile = takedir + '/qshot.json'
     if not os.path.exists(metafile):
         print('ERROR: qshot.json metadata file not found (%s)' % metafile)
     else:
