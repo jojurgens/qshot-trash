@@ -343,7 +343,6 @@ class AngryBobby(QtGui.QDialog):
 				 showCancel = True,
 				 showDialog = True
 				 ):
-		assert parent is not None
 		# hack - window was changed from property to method
 		if callable(parent):
 			parent = parent()

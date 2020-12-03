@@ -61,18 +61,6 @@ Fix Show Selected
 "Mark" shots
 """
 
-# Observe PEP-8 - mostly. All the ususal stuff applies, except...
-#
-# * Tabs, not spaces - UNLESS spaces are already in use in that particular
-#   python script (try to avoid chaning between the two, it messes up Git Blame)
-# * Turn on `strip trailing white space` in Wing preferences
-# * Be careful not to accidentally change existing files between LF and CRLF -
-#   it messes up Git Blame.
-# * lower_case function_names - UNLESS working with apis that use camelCase
-#   (Qt, Maya, Nuke, etc)
-# * Single hashes for comments
-##  Double hashes when commenting out the code.
-# Feel free to swear a lot
 
 
 import os, sys, time

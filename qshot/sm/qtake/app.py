@@ -24,10 +24,18 @@ class Qtake(object):
 		return '%s (%s) object%s' % (rpr[0], self.slate['code'], rpr[1])
 
 	def paths_local(self, layer='', takenum=1):
+		if layer and not isinstance(layer, basestring):
+			layer, takenum = layer['layer'], layer['takenum']
+		elif not takenum:
+			takenum = 1
 		return slatepaths.get_paths(self.slate, layer=layer,
 									takenum=takenum, local_shoot=True)
 
 	def paths_server(self, layer='', takenum=1):
+		if layer and not isinstance(layer, basestring):
+			layer, takenum = layer['layer'], layer['takenum']
+		elif not takenum:
+			takenum = 1
 		return slatepaths.get_paths(self.slate, layer=layer,
 									takenum=takenum, local_shoot=False)
 
@@ -257,6 +265,17 @@ class Qtake(object):
 			results[result['result']].append(result['take'])
 		self._scan_takedirs_result = results
 		return results
+
+	def get_missing_usds(self, takes=None):
+		takes = takes or self.fetch_takes()
+		missing = []
+
+		for take in takes:
+			if not take.status in ('rdy', 'omt') and take.layer.lower()=='beauty':
+				paths = self.paths_server(take)
+				if not paths.usd_file.exists():
+					print(paths.usd_file)
+
 
 
 

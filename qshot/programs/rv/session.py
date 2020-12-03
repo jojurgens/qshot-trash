@@ -34,7 +34,6 @@ BETA = qshot.__version__.startswith('3')
 OVERLAY = True
 import qshot.config as CONFIG
 from qshot import Path
-from random import randint
 import qshot.programs.rv
 import qshot.programs.rv.overlay as overlay_hud
 
@@ -241,16 +240,11 @@ def _do_cut(cut, options, i, rvio=False):
 ##		qshot.RAISE_HELL('cut.audio should be _AudioPath')
 
 ##		if cut.get('audio') in ('',None, '-1',-1)\
-##		   or options.get('play_audio') is False:
+##		   or options.get('play_audio') is False:a
 ##			cut['audio'] = ''
 
 	if not cut['source']:
 		return
-
-	if 'q064-0_s001-0_anim1-t1_X1' in cut['source']\
-	   or 'q064-0_s004-0_Take_anim1-t1' in cut['source']: # knut hack
-		cut['source'] = cut['source'].replace('X1','X2')
-		_debug_cut_source3 = cut['source']
 
 	if cut.get('rotate') is None:
 		cut['rotate'] = 0
