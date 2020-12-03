@@ -70,32 +70,33 @@ def send_zmq_message(message):
 
 def report_error(exception):
 	sys.path.append(r'C:\qvisten_pipeline\qshot\qshot-master')
-	#sys.path.append(r'C:\qvisten_pipeline\qshot\qshot-master\external')
-	#import rollbar
-	#rollbar.init('effcf5ce96b94d7cab965b6a85da686b', 'shoot_callback') # test
-	#rollbar.report_exc_info()
-	import qshot
-	from qshot.lib.gmail import GMail, Message
-	from email.mime.text import MIMEText
-	from qshot.lib.error_reporting import stacktrace
-	mail_data = {
-	    'to':         'jo@qvisten.no',#,angel@qvisten.no,morten.skallerud@qvisten.no,roger.gihlemoen@qvisten.no',
-	    'sender':     'QTake <automatic_bunny@qvisten.no>',
-	    'reply_to':   'jo@qvisten.no',
-	    'subject':    ('%s: ShootServer not running on %s'
-					   % (dt.datetime.now().strftime('%b %d'),
-	                      socket.gethostname())),
-	    'text':       ('Shoot_Server may not be running on %s\nPlease check immediately\n\n%s\n\n%s'
-	                   % (socket.gethostname(),
-	                      ' '.join(sys.argv),
-	                      '\n'.join(stacktrace(exception)))),
-		}
-
-
-	mail = GMail('Qshot <%s>' % qshot.config.MAIL[0], qshot.config.MAIL[1])
-	text = MIMEText(mail_data['text'], 'plain', _charset='utf8')
-	message = Message(**mail_data)
-	mail.send(message)
+	sys.path.append(r'C:\qvisten_pipeline\qshot\qshot-master\external')
+	import rollbar
+	rollbar.init('effcf5ce96b94d7cab965b6a85da686b', 'shoot_callback') # test
+	rollbar.report_exc_info()
+	# Mail is to bloody slow
+	##import qshot
+	##from qshot.lib.gmail import GMail, Message
+	##from email.mime.text import MIMEText
+	##from qshot.lib.error_reporting import stacktrace
+	##mail_data = {
+	##    'to':         'jo@qvisten.no',#,angel@qvisten.no,morten.skallerud@qvisten.no,roger.gihlemoen@qvisten.no',
+	##    'sender':     'QTake <automatic_bunny@qvisten.no>',
+	##    'reply_to':   'jo@qvisten.no',
+	##    'subject':    ('%s: ShootServer not running on %s'
+	##				   % (dt.datetime.now().strftime('%b %d'),
+	##                      socket.gethostname())),
+	##    'text':       ('Shoot_Server may not be running on %s\nPlease check immediately\n\n%s\n\n%s'
+	##                   % (socket.gethostname(),
+	##                      ' '.join(sys.argv),
+	##                      '\n'.join(stacktrace(exception)))),
+	##	}
+    ##
+    ##
+	##mail = GMail('Qshot <%s>' % qshot.config.MAIL[0], qshot.config.MAIL[1])
+	##text = MIMEText(mail_data['text'], 'plain', _charset='utf8')
+	##message = Message(**mail_data)
+	##mail.send(message)
 
 	##import qshot
 	##qshot.report_exception()
