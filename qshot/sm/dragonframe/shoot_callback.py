@@ -32,7 +32,7 @@ Arguments should be obvious, except "Action" which can be one of the following:
  "CONFORM" means a conform edits is complete.
 
 """
-
+# -seq slate -shot 1073 -take NisseMann-t1 -action SAVE -frame 1 -exposure 1 -exposure_name X1 -image_path G:\\My Drive\\Dragonframe\\slate_1073.dgn\\slate_1073_Take_NisseMann-t1\\take.xml
 import os, sys, time
 import datetime as dt
 import argparse
@@ -45,16 +45,19 @@ HOSTNAME = socket.gethostname()
 USERNAME = os.getenv('USERNAME', os.getenv('USER'))
 
 def send_message(message):
+	tm = time.time()
 	sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 
 	server_address = ('localhost', 10000)
 	print('Connecting to %s port %s' % server_address)
 	sock.connect(server_address)
-
+	print('Connected in %s seconds' % (time.time()-tm))
+	tm = time.time()
 	try:
 		sock.sendall(message)
 	finally:
 		sock.close()
+	print('Sent message in %s seconds' % (time.time()-tm))
 
 def send_zmq_message(message):
 	import zmq
@@ -65,6 +68,58 @@ def send_zmq_message(message):
 	sck.close()
 	# print("Reply:", sck.recv_multipart())
 
+def report_error(exception):
+	sys.path.append(r'C:\qvisten_pipeline\qshot\qshot-master')
+	sys.path.append(r'C:\qvisten_pipeline\qshot\qshot-master\external')
+	import rollbar
+	rollbar.init('effcf5ce96b94d7cab965b6a85da686b', 'shoot_callback') # test
+	rollbar.report_exc_info()
+	# Mail is to bloody slow
+	##import qshot
+	##from qshot.lib.gmail import GMail, Message
+	##from email.mime.text import MIMEText
+	##from qshot.lib.error_reporting import stacktrace
+	##mail_data = {
+	##    'to':         'jo@qvisten.no',#,angel@qvisten.no,morten.skallerud@qvisten.no,roger.gihlemoen@qvisten.no',
+	##    'sender':     'QTake <automatic_bunny@qvisten.no>',
+	##    'reply_to':   'jo@qvisten.no',
+	##    'subject':    ('%s: ShootServer not running on %s'
+	##				   % (dt.datetime.now().strftime('%b %d'),
+	##                      socket.gethostname())),
+	##    'text':       ('Shoot_Server may not be running on %s\nPlease check immediately\n\n%s\n\n%s'
+	##                   % (socket.gethostname(),
+	##                      ' '.join(sys.argv),
+	##                      '\n'.join(stacktrace(exception)))),
+	##	}
+    ##
+    ##
+	##mail = GMail('Qshot <%s>' % qshot.config.MAIL[0], qshot.config.MAIL[1])
+	##text = MIMEText(mail_data['text'], 'plain', _charset='utf8')
+	##message = Message(**mail_data)
+	##mail.send(message)
+
+	##import qshot
+	##qshot.report_exception()
+	##from qshot.qt import QtGui
+	##import qshot.sm.qtake.window as smwindow
+	##from qshot.lib.error_reporting import stacktrace
+    ##
+	##qapp = QtGui.QApplication([])
+    ##
+	##stack = stacktrace(exception)
+    ##
+	##dlg = smwindow.AngryBobby(None)
+	##dlg.resize(700, 350)
+    ##
+	##MSG = ("Failed to send message to shoot_server. Make sure it is running."
+	##	   "\nTo disable this warning, turn off 'Enable Action Script' in"
+	##	   "\nDragonframe preferences > advanced."
+	##	   '\n\nThe original error was: %s') % unicode(exception)
+	##dlg.update(exception.__class__.__name__,
+	##		   MSG, '\n'.join(stack))
+    ##
+	##dlg.exec_()
+	##qapp.exec_()
 
 if __name__=='__main__':
 	if WRITE_LOG:
@@ -88,13 +143,19 @@ if __name__=='__main__':
 	parser.add_argument('-exposure')
 	parser.add_argument('-exposure_name')
 	parser.add_argument('-image_path', nargs=argparse.REMAINDER)
+
 	args = parser.parse_args()
 	if args.image_path:
 		args.image_path = ' '.join(args.image_path) # Work around for space bug
 	print(sys.argv)
 	message = json.dumps(vars(args))
 	print('Message: ' + message)
-	send_message(message)
+	try:
+		send_message(message)
+	except Exception as err:
+		print('Total wrongess')
+		report_error(err)
+		raise type(err), err, sys.exc_info()[2]
 	#send_zmq_message(message)
 
 	print('Finished in %s sec' % (time.time()-TM))
@@ -104,7 +165,5 @@ if __name__=='__main__':
 		# Since we made it here, we can assume everything worked
 		sys.stderr.close()
 		os.remove(STDERR)
-	##import time
-	##time.sleep(5)
-
+		#-seq slate -shot 1073 -take NisseMann-t1 -action SAVE -frame 1 -exposure 1 -exposure_name X1 -image_path G:\\My Drive\\Dragonframe\\slate_1073.dgn\\slate_1073_Take_NisseMann-t1\\take.xml
 

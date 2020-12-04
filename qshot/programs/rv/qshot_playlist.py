@@ -211,7 +211,6 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				                     single_cut = len(entities)==1)
 					audio_offset = _AudioOffset(audio_offset, 'audio offset with handles')
 
-				rotate = version.get('rotate', 0)
 				playback_shots.append({
 				    '_entity': e,
 				    '_version':version,
@@ -219,7 +218,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				    'format':  'imseq',
 				    'cut_in':  cut_in,
 				    'cut_out': cut_out,
-				    'rotate':  rotate,
+				    'rotate':  version.get('rotate', 0),
 				    'source':  source,
 				    'audio':   audio,
 				    'audio_offset_frames': audio_offset,
@@ -239,7 +238,8 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			    'source':  e['path_fullres'] if OPTIONS['format']=='fullres' else e['path_proxy'],
 			    'audio':   _AudioPath(e['audio'] or '', 'version-audio'),
 			    'audio_offset_frames': _AudioOffset(e['audio_offset'], 'version-audio'),
-			    'hello-2sd2': '23-dmk'
+			    'hello-2sd2': '23-dmk',
+				'rotate': version.get('rotate', 0)
 			})
 
 		elif PAGE_TYPE == 'Cut':

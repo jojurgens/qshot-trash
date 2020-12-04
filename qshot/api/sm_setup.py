@@ -128,5 +128,13 @@ def get_lightsetup_code(asset, time_of_day, version):
 	tod = ''.join([x.capitalize() for x in tod.split(' ')])
 	return '{asset}-{tod}-v{version:03}'.format(**locals())
 
+def get_next_available_version(asset, time_of_day):
+	from db import execute_query
+	querystr = ("SELECT code from SmLightSetup "
+				" WHERE projectname='kardemommeby'"
+				" AND location='{asset}' AND time_of_day='{time_of_day}'").format(**locals())
+	setups = execute_query(querystr)
+	return len(setups)+1
+
 def get_unitsetup_code(asset, unit, version):
 	return '{asset}-unit{unit:02}-v{version:03}'.format(**locals())

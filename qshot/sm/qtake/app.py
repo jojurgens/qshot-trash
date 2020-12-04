@@ -1,4 +1,6 @@
 from __future__ import print_function as _print_function
+__all__ = ['Qtake', 'iter_slates']
+
 import json
 import datetime as dt
 import qshot
@@ -16,11 +18,24 @@ class Qtake(object):
 	def __init__(self, slate):
 		self.slate = slate
 
+	def __repr__(self):
+		address = hex(int(id(self)))
+		rpr = super(Qtake, self).__repr__().split(' object')
+		return '%s (%s) object%s' % (rpr[0], self.slate['code'], rpr[1])
+
 	def paths_local(self, layer='', takenum=1):
+		if layer and not isinstance(layer, basestring):
+			layer, takenum = layer['layer'], layer['takenum']
+		elif not takenum:
+			takenum = 1
 		return slatepaths.get_paths(self.slate, layer=layer,
 									takenum=takenum, local_shoot=True)
 
 	def paths_server(self, layer='', takenum=1):
+		if layer and not isinstance(layer, basestring):
+			layer, takenum = layer['layer'], layer['takenum']
+		elif not takenum:
+			takenum = 1
 		return slatepaths.get_paths(self.slate, layer=layer,
 									takenum=takenum, local_shoot=False)
 
@@ -94,6 +109,8 @@ class Qtake(object):
 
 		# Write the qshot.json metadata file
 		metafile = Path(paths['xml']).parent / 'qshot.json'
+		if not metafile.parent.exists():
+			metafile.parent.mkdir()
 		with open(metafile, 'w') as f:
 			json.dump(takedata, f, indent=4, sort_keys=True)
 
@@ -126,18 +143,23 @@ class Qtake(object):
 			self.slate = api.find_one('Slate', id=self.slate['id'], map_entity=False)
 
 			if any([k in changes for k in ('lens', 'camera', 'setup', 'hdri')]):
-				self._update_take_metadata_files()
+				self.update_take_metadata_files()
 			return changes
 		else:
 			return False
 
-	def _update_take_metadata_files(self):
+	def update_take_metadata_files(self, takes=None, dry_run=False):
 		"""
-		Updates the lens anc camera info on all takes in slate if this is
-		canged by user in QTake gui"""
+		Updates the lens and camera info on all takes in slate if this is
+		canged by user in QTake gui.
+
+		This reads the existing json files and writes new ones if any data
+		has changed (as long as ``dry_run`` is False)"""
 		# This overlaps with some of the stuff that is run by create_take(),
 		# but don't wanna risk changing too much at this point
-		takes = self.fetch_takes()
+		from copy import deepcopy
+		takes = takes or self.fetch_takes()
+		all_changes = {}
 
 		for take in takes:
 			changed = {}
@@ -150,6 +172,8 @@ class Qtake(object):
 
 			with open(metafile, 'r') as f:
 				takedata = json.load(f)
+			takedata_orig = deepcopy(takedata)
+
 			for k in ('camera', 'lens', 'setup', 'hdri', 'rotate',
 					  # None critical stuff - but might as well update that too:
 					  'animator', 'aperture', 'lighting_camera', 'camera_assistant'):
@@ -163,13 +187,21 @@ class Qtake(object):
 					takedata[k] = new
 					changed[k] = (old, new)
 			if changed:
+				all_changes[take.id] = {
+					'take': take,
+					'changes': changed,
+					'jsonfile': metafile,
+					'orginal_data': takedata_orig
+				}
 				takedata.setdefault('changes', [])
 				changed['changes'] = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 				takedata['changes'].append(changed)
 
-				with open(metafile, 'w') as f:
-					print('Write %s' % metafile)
-					json.dump(takedata, f, indent=4, sort_keys=True)
+				if not dry_run:
+					with open(metafile, 'w') as f:
+						print('Write %s' % metafile)
+						json.dump(takedata, f, indent=4, sort_keys=True)
+		return all_changes
 
 	def set_take_status(self, status, takes):
 		ids = [t['id'] for t in takes if t['id']]
@@ -212,3 +244,42 @@ class Qtake(object):
 
 		img = dragon_commands.create_mock_frame(paths)
 		print(img)
+
+	def scan_takedirs(self, force=False, takes=None):
+		"""Check files in Dragonframe take folder and update various data in QShot"""
+		import qshot.sm.footage.scan_scene as scan_scene
+		results = {
+				'updated': [],
+				'missing_folder': [],
+				'no_files_found': [],
+				'filecount_unchanged':[],
+				'no_shots': []
+			}
+		if takes:
+			if not isinstance(takes, (list, tuple)):
+				takes = [takes]
+		else:
+			takes = self.fetch_takes()
+		for take in takes:
+			result = scan_scene.scan_takedir(take, force=force, return_refactor=True)
+			results[result['result']].append(result['take'])
+		self._scan_takedirs_result = results
+		return results
+
+	def get_missing_usds(self, takes=None):
+		takes = takes or self.fetch_takes()
+		missing = []
+
+		for take in takes:
+			if not take.status in ('rdy', 'omt') and take.layer.lower()=='beauty':
+				paths = self.paths_server(take)
+				if not paths.usd_file.exists():
+					print(paths.usd_file)
+
+
+
+
+def iter_slates(projectname='kardemommeby'):
+	slates = api.find('Slate', projectname=projectname)
+	for sl in slates:
+		yield Qtake(sl)

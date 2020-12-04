@@ -2,7 +2,7 @@ from __future__ import print_function
 import os, sys, socket, time, datetime
 import socket as _socket
 
-__version__ = '3.1-beta19'
+__version__ = '3.1.22'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
 
@@ -136,7 +136,7 @@ else:
 		if _k in sys.executable.lower():
 			EXECUTABLE = _k
 
-if _socket.gethostbyname(HOSTNAME).split('.')[2] == '5':
+if HOSTNAME.startswith('kr-'):
 	LOCATION = 'kristiansand'
 else:
 	LOCATION = 'oslo'

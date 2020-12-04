@@ -22,6 +22,7 @@ class TakeWidget(QtGui.QGroupBox):
 	setTakeStatusSignal = QtCore.Signal(str, list)
 	createTakeSignal = QtCore.Signal(list)
 	openDirSignal = QtCore.Signal(list)
+	launchDragonSignal = QtCore.Signal(list)
 
 	def __init__(self, parent):
 		QtGui.QGroupBox.__init__(self, parent)
@@ -32,6 +33,8 @@ class TakeWidget(QtGui.QGroupBox):
 		self.treeWidget = self.ui.treeWidget
 		self.treeWidget.stuffSelected.connect(self.setButtonState)
 
+		self.ui.b_launch.setEnabled(False)
+		self.ui.b_launch.clicked.connect(lambda x: self.launchDragonSignal.emit(self._selectedTakes()))
 		self.ui.b_add.clicked.connect(self._showAddTakesDialog)
 		self.ui.b_create.clicked.connect(self.createTakeCommand)
 		self.ui.b_open_dir.clicked.connect(self.openDirCommand)
@@ -129,42 +132,6 @@ class TakeWidget(QtGui.QGroupBox):
 
 		for step, button in statusButtons.items():
 			button.setChecked(all([x['status']==step for x in slected]))
-		self.ui.b_launch.setEnabled(False)
-
-	def dragon_launch(self, what, kill_dragon=None):
-		if not what:
-			if not self.current_take:
-				what = 'Shot'
-
-		if what=='Shot':
-			path = self.DADDY.get_paths()['scene_dir']
-		else:
-			path = self.DADDY.get_paths()['take_dir']
-
-		if not path.exists():
-			QtGui.QMessageBox.warning(self.gui.centralwidget, 'Error',
-									  'Cannot find %s.\nMaybe the take hasnt been created yet?'%path,
-									  QtGui.QMessageBox.Ok)
-		else:
-			if kill_dragon is None:
-				kill_dragon = self.gui.cb_force_launch.isChecked()
-
-			dragon_running = 'Dragonframe.exe' in subprocess.check_output('TASKLIST')
-			if dragon_running:
-				if kill_dragon:
-					shot_actions.kill_dragonframe()
-				else:
-					QtGui.QMessageBox.warning(self.gui.centralwidget, 'DragonFrame already running',
-											  ("Cannot launch a take in DragonFrame as long as it is already running."
-											   " You can choose to kill it before launching the next take by enabling 'Force Launch'."),
-											  QtGui.QMessageBox.Ok)
-					return
-
-			version = self.form.gui.combo_dragonframe_version.currentText()
-			if version=='DragonFrame 4':
-				subprocess.Popen(r'"C:\Program Files\DZED\Dragonframe 4\Dragonframe.exe" "%s"' % path)
-			else:
-				subprocess.Popen(r'"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' % path)
 
 
 class ListWidget(xtree.XTreeWidget):

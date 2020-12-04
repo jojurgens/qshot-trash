@@ -1053,7 +1053,7 @@ class EntityPage(object):
 					width=800, height=1000,
 					exec_=False)
 				#dlg.setModal(True)
-				dlg.setWindowTitle('Add %ss' % args['entity_type'].lower())
+				#dlg.setWindowTitle('Add %ss' % args['entity_type'].lower())
 				self.entityPageDialogs[key] = dlg
 			self.entityPageDialogs[key].show()
 

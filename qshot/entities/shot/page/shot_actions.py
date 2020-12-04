@@ -132,27 +132,6 @@ def launch_xsheet(menu, kill=False, texteditor=False):
 			subprocess.Popen('"C:\Program Files (x86)\DZED\Dragonframe\Dragonframe.exe" "%s"' \
 			                 % paths['xsheet_dir'].replace('//','/'))
 
-def kill_dragonframe(widget=None):
-	LOG.info('')
-	if not widget is None:
-		reply = QtGui.QMessageBox.question(widget,
-									'DragonSlayer', u'Are you sure you want to kill DragonFrame?',
-									QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
-									QtGui.QMessageBox.No)
-		if reply==QtGui.QMessageBox.No:
-			return
-	os.system("taskkill /im dragonframe.exe /f")
-	import time
-	time.sleep(0.1)
-
-	try:
-		# Delete the logfile, in order to avoid messages about Dragon quitting unexpectedly
-		Path(r'%USERPROFILE%\AppData\Local\Temp\DZED\Dragonframe\Dragonframe.txt').expandvars().remove()
-	except Exception as err:
-		print repr(err)
-
-
-
 
 def split_shot(parent, shot):
 	LOG.info('')
@@ -583,7 +562,11 @@ def addAssets(page, targetRow, selectedRows, addEntities):
 	if targetEntities[0]['entity_type']=='Shot':
 		for target in targetEntities:
 			target.assets.extend(addEntities)
-			updateRowData[target.id] = {'assets': [x.extract() for x in target.assets]}
+			#updateRowData[target.id] = {'assets': [x.extract() for x in target.assets]}
+			#updateRowData.append({'assets': [x.extract() for x in target.assets]})
+			updateRowData.append({
+				'id': target['id'],
+				qshot.RELX+'assets': [x.extract() for x in target.assets]})
 	elif targetEntities[0]['entity_type']=='Slate':
 		for target in targetEntities:
 			qshot.api.slate.set_shots(target, target.shots + addEntities, commit=True)
@@ -604,8 +587,8 @@ def addAssets(page, targetRow, selectedRows, addEntities):
 
 	detailsGrid = page.PANELS._detailsGrid()
 	if detailsGrid:
-		detailsGrid.updateRows(updateRowData, highlight=True,
-							   caller='shot_actions.addAssets')
+		detailsGrid.gridUpdater.updateRows(updateRowData, highlight=True,
+										   caller='shot_actions.addAssets')
 		details = page.PANELS._detailsTab()
 		details._loadShotPanel(details.current_entity, force=True)
 

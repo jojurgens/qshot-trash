@@ -467,6 +467,7 @@ COLUMNS = {
     'Version._filetypes':  m.Version._filetypes,
     'Version.shot_id':     m.Version.shot_id,
     'Version.take_id':     m.Version.take_id,
+    'Version.rotate':      m.Version.rotate,
     'Version._thumbnail':  m.Version._thumbnail,
     'Version.path_root':   m.Version.path_root,
     'Version.path_base':   m.Version.path_base,

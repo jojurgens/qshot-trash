@@ -17,7 +17,6 @@ def notify_rtshoot(topic, simplified_dragon_data):
     d.update(simplified_dragon_data)
     message = json.dumps(d)
     #shoot_callback.send_zmq_message(js)
-
     ctx = zmq.Context.instance()
     sck = ctx.socket(zmq.PUSH)
     sck.connect("tcp://127.0.0.1:16001")
@@ -25,6 +24,19 @@ def notify_rtshoot(topic, simplified_dragon_data):
     sck.close()
     print("Sent message")
 
+def report_error():
+    sys.path.append(r'C:\qvisten_pipeline\qshot\qshot-master')
+    sys.path.append(r'C:\qvisten_pipeline\qshot\qshot-master\external')
+    import rollbar
+    rollbar.init('effcf5ce96b94d7cab965b6a85da686b', 'shoot_callback') # test
+    rollbar.report_exc_info()
+
+def report_message(text,level='debug'):
+    sys.path.append(r'C:\qvisten_pipeline\qshot\qshot-master')
+    sys.path.append(r'C:\qvisten_pipeline\qshot\qshot-master\external')
+    import rollbar
+    rollbar.init('effcf5ce96b94d7cab965b6a85da686b', 'shoot_callback') # test
+    rollbar.report_message(text, level)
 
 
 EXPOSURES= []
@@ -45,38 +57,29 @@ def capture_complete(dragondata):
             "image_path": image_path
         }
         notify_rtshoot("/shoot_server/action/"+str(dragondata['action']), d)
-    
-    if dragondata['action']=='FC': 
-        # "G:/My Drive/Dragonframe/slate_1129.dgn/slate_1129_Take_beauty-t1/slate_1129_beauty-t1_X1/slate_1129_beauty-t1_X1_0001.cr3"
-        #  G:/My Drive/Dragonframe/slate_1129.dgn/slate_1129_Take_beauty-t1/slate_1129_beauty-t1_X1/slate_1129_beauty-t1_X1_0026.jpg"
 
-        takedir = ('G:/My Drive/Dragonframe/'
-                   'slate_{shot}.dgn/slate_{shot}_Take_{drtake}/'
-                   'slate_{shot}_{drtake}_X{exposure}').format(**dragondata)
-        image = 'slate_{shot}_{drtake}_X{exposure}_{frame:04d}.cr3'.format(**dragondata)
+    if dragondata['action']=='FC':
+        dragondata['image_path'] = ('G:/My Drive/Dragonframe/'
+                                    'slate_{shot}.dgn/slate_{shot}_Take_{drtake}/'
+                                    'slate_{shot}_{drtake}_X{exposure}/'
+                                    'slate_{shot}_{drtake}_X{exposure}_{frame:04d}.cr3').format(**dragondata)
         
-        if os.path.exists(takedir):
-            print('Found takedir: %s' % takedir)
-        else:
-            print('MEGA ERROR> Cannot find %s' % takedir)
-            return
-    else:
-        takedir = os.path.dirname(os.path.dirname(dragondata['image_path']))
-        image = os.path.basename(dragondata['image_path'])
-
     # -------------------------------------------------------------------------------------------------
-    
-    if os.path.exists(takedir + '/' + image):
-        print('Found image: %s' % image)
-    else:
-        print('MEGA ERROR> Cannot find %s' % image)
 
-    dragondata['image_path'] = takedir + '/' + image
-        
- 
-    # Do Qshot stuff
+    if os.path.exists(dragondata['image_path']):
+        print('Found image: %s' % dragondata['image_path'])
+    else:        
+        msg = ('Cannot find %s' % dragondata['image_path'])
+        report_message(msg)
+        print(msg)
+        return
+
+
+    # Do a bunch of printing and debug...
     metadata = {}
-    metafile = os.path.dirname(takedir)  + '/qshot.json'
+
+    takedir = os.path.dirname(os.path.dirname(dragondata['image_path']))
+    metafile = takedir + '/qshot.json'
     if not os.path.exists(metafile):
         print('ERROR: qshot.json metadata file not found (%s)' % metafile)
     else:
@@ -141,7 +144,7 @@ def handle_request(text):
         message = 'Edited take {shotname} {take} - frame {frame}, exposure {exposure} {image_path}'
     else:
         message = data['action']
-    
+
     if data['action'] in ('CC', 'FC'):
         capture_complete(data)
     else:
@@ -166,6 +169,11 @@ def run():
                     handle_request(text)
                 except Exception as err:
                     traceback.print_exc() # Print exception
+                    try:
+                        report_error()
+                    except Exception as err:
+                        print('The error reporter had an error')
+                        traceback.print_exc()
             else:
                 break
 
