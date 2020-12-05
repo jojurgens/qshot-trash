@@ -270,7 +270,7 @@ QMenu::indicator {
 				                  'closable': True})
 		if user:
 			user = qshot.LoggedInUser.set_user(user)
-			username = user['shortname'].capitalize()
+			username = user.shortname.capitalize()
 
 			self.appx.gui.set_widget_stylesheet('loginButton', self.login_button)
 			self.login_button.setText(username)

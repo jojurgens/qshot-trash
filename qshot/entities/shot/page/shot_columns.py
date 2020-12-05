@@ -81,7 +81,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		     {'hidden': not SM and not K5,
 		      'private': not SM and not K5,
 		      'multiEdit': True}),
-		    ('slatenames',   'Slates',  'str',      False,  {'pricate': projectname!='kardemommeby',
+		    ('slatenames',   'Slates',  'str',      False,  {'private': projectname!='kardemommeby',
 															 'columnGroup': 'Main',
 															 'dataSetter': self.dataSetter_slatenames}),
 

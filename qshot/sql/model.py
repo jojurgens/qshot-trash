@@ -2260,9 +2260,9 @@ setattr(SmUnitSetup, qshot.constants.GALLERY_FILES,
                             lazy=True))
 Assetfile.unitsetup = sq.orm.relationship('SmUnitSetup',
                                      back_populates=qshot.constants.GALLERY_FILES,
-                                     primaryjoin='Assetfile.unitsetup_id==SmUnitSetup.id',
+                                     primaryjoin='Assetfile.smunitsetup_id==SmUnitSetup.id',
                                      lazy=True)
-Assetfile.unitsetup_id = sq.Column(sq.Integer, sq.ForeignKey('SmUnitSetup.id'))
+Assetfile.smunitsetup_id = sq.Column(sq.Integer, sq.ForeignKey('SmUnitSetup.id'))
 
 # Gallery > SmLightSetup
 setattr(SmLightSetup, qshot.constants.GALLERY_FILES,
@@ -2271,9 +2271,9 @@ setattr(SmLightSetup, qshot.constants.GALLERY_FILES,
                             lazy=True))
 Assetfile.lightsetup = sq.orm.relationship('SmLightSetup',
                                      back_populates=qshot.constants.GALLERY_FILES,
-                                     primaryjoin='Assetfile.lightsetup_id==SmLightSetup.id',
+                                     primaryjoin='Assetfile.smlightsetup_id==SmLightSetup.id',
                                      lazy=True)
-Assetfile.lightsetup_id = sq.Column(sq.Integer, sq.ForeignKey('SmLightSetup.id'))
+Assetfile.smlightsetup_id = sq.Column(sq.Integer, sq.ForeignKey('SmLightSetup.id'))
 
 # Gallery > Candidate
 setattr(Candidate, qshot.constants.GALLERY_FILES,

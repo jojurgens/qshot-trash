@@ -19,7 +19,7 @@ class ToolBar(tb3.ToolBar):
 					   flatHover = True,
 					   icon = qicons.tasks.light_12.getQIcon(),
 					   clicked = self.showCreateDialog,
-					   toolTip = 'Create a Qshot LightSetup entry and a HRDI output folder')
+					   toolTip = 'Create a Qshot LightSetup entry and a HDRI output folder')
 
 		butt = qtw.PushButton(self, 'Open HDRI Folder',
 							  parentLayout = self,

@@ -39,8 +39,8 @@ class ColumnConfig(ColumnConfig):
 			('shoot_end',     'Shoot End',   'date',      True,  {'hidden': True, 'columnGroup': 'Shoot'}),
 			('unit',          '',            'int',       True,  {'hidden': True, 'columnGroup': 'Shoot'}),
 			#('optitrack',     '',            'bool',      True,  {'hidden': True, 'columnGroup': 'Shoot'}),
-			('setup',        'Unit Setup',   'str',       False,  {'hidden': True,'columnGroup': 'Shoot'}),
-			('hdri',         '',             'str',       False,  {'columnGroup': 'Shoot'}),
+			('setup',        'Unit Setup',   'str',       editCode,  {'hidden': True,'columnGroup': 'Shoot'}),
+			('hdri',         '',             'str',       editCode,  {'columnGroup': 'Shoot'}),
 
 			('camera',     '',               'str',      True,  {'hidden': True, 'columnGroup': 'Camera'}),
 			('lens',       '',               'str',      True,  {'columnGroup': 'Camera'}),
