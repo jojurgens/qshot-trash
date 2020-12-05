@@ -5,7 +5,7 @@ __all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer
            'Config', 'Media', 'Movie', 'Note', 'Project', 'ProjectFile', 'PublishEvent',
            'Reply', 'Retired', 'Scene', 'Sequence', 'Shot', 'Shotgroup', 'Take', 'Task',
            'Thumbnail', 'User', 'Version', 'CustomColumn', 'ColumnSchema', 'ProcessedEvent',
-           'TABLES', 'TASKABLE_ENTITIES']
+           'TABLES', 'TASKABLE_ENTITIES', 'TABLE_IDS']
 
 # -----------------------------------------------------------------------------
 import os, time, sys
@@ -2325,7 +2325,10 @@ TABLE_IDS = {
     'Shot':           9,
     'Shotgroup':     10,
     'Note':          11,
+	'Renderjob':     12,
     'Reply':         13,
+	'Slate':         14,
+	'Thumbnail':     15,
     'Take':          16,
     'Task':          17,
     'Audiofile':     18,
@@ -2336,8 +2339,20 @@ TABLE_IDS = {
     'Retired':       23,
     'Activity':      24,
     'ProjectFile':   25,
-    'PublishEvent':  26
-}
+    'PublishEvent':  26,
+
+	'Candidate':     27,
+	'ColumnSchema':  28,
+	'CustomColumn':  29,
+	'CutItem':       30,
+	'Cutlist':       31,
+	'PlayItem':      32,
+	'Playlist':      33,
+	'ProcessedEvent':34,
+	'SchemaColumnDefault': 35,
+	'SmLightSetup':  36,
+	'SmUnitSetup':   37,
+   }
 
 # -----------------------------------------------------------------------------
 

@@ -34,6 +34,8 @@ Maybe use formatted string for text: less space; allows html formatting.
 # Edit 2015-01-12: Now we have almost 4 million records. Still haven't dealt with it
 # Edit 2016-11-30: 8 million
 # Edit 2016-11-30: 8 million
+# Edit 2020-12-05: All time total 113 million, though deleted most so real number
+                   at the moment is 37 million
 """
 from __future__ import print_function as _print_function
 
