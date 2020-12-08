@@ -269,7 +269,7 @@ class ComboFilterBox(Box2):
 			widget = getattr(self, 'f_'+k)
 			# deprecating this
 			if hasattr(widget, 'getFiltersYeah'):
-				widgetValue = widget.getFiltersYeah()
+				widgetValue = widget.getFiltersYeah() # DateFilter
 				if widgetValue:
 					k, operator, value = widgetValue
 				else:

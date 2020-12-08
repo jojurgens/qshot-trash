@@ -64,6 +64,21 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 				{'code': 'assets:setdress', 'label': 'SetDress',    'operator': ['contains','not_contains'],     'values': self.shotform_conf.SETDRESS},
 				{'code': 'assets:vehicles', 'label': 'Vehicles',    'operator': ['contains','not_contains'],     'values': self.shotform_conf.VEHICLES},
 				{'code': 'assets:vfx',      'label': 'Vfx',         'operator': ['contains','not_contains'],     'values': self.shotform_conf.VFX}]
+		##elif prj['code']==qshot.KARDEMOMMEBY:
+		##	filterRowConfigs =  [
+		##		{'code':'sm_puppet',        'label':'Char'         , 'operator': ['contains','not_contains'],     'values': self.shotform_conf.PUPPETS2 },
+		##		{'code':'sm_prop_anim',     'label':'Prop'         , 'operator': ['contains','not_contains'],     'values': self.shotform_conf.PROPS2 },
+		##		{'code':'location',         'label':'Sets all'          , 'operator': ['contains','not_contains'],     'values': self.shotform_conf.SETS2 },
+		##		{'code':'location',         'label':'Sets SM'          , 'operator': ['contains','not_contains'],     'values': [ x for x in self.shotform_conf.SETS2
+		##								  																					 if 'tte_' not in x['code']
+		##								  																					 and not x['code'].startswith('cg_')]},
+		##		{'code':'location',         'label':'Sets CG'          , 'operator': ['contains','not_contains'],     'values': [ x for x in self.shotform_conf.SETS2
+		##								  																					 if x['code'].startswith('cg_')]},
+		##		{'code':'location',         'label':'Sets scan'          , 'operator': ['contains','not_contains'],     'values': [ x for x in self.shotform_conf.SETS2
+		##																														 if 'tte_' in x['code']]},
+		##		{'code':'time_of_day',      'label':'Time of Day'  , 'operator': ['is','is_not'],                 'values': self.shotform_conf.TIME_OF_DAY },
+		##		{'code':'same_as',          'label':'Same As'      , 'operator': ['is','is_not'],                 'values': self.shotform_conf.SAME_AS},
+		##	]
 		elif prj['technique'] == 'Stop Motion':
 			filterRowConfigs =  [
 				{'code':'location'       , 'label':'Set'          , 'operator': ['contains','not_contains'],     'values': self.shotform_conf.SETS2 },
@@ -179,6 +194,8 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 	def getGuiValues(self):
 		"""Gathers up all data from gui that is needed in order to save/restore
 		settings and build filters"""
+		# FixMe: There's a lot of overlap between getGuiValues, getCondition and _getClearableComboFilters
+
 		# Get the ClearableCombo values
 		values = super(Box_ShotData, self).getGuiValues()
 
@@ -204,7 +221,7 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		        'code': 'tagstr',
 		        'enabled': True,
 		        'negate': False,
-		        'operator': 'contains',
+		        'operator': 'contains' if self.f_tagstr.operator=='is' else 'not_contains', # blaaarrggh
 		        'value': tags}
 		return values
 
@@ -217,13 +234,61 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 			qth.setComboValue(self.textSearchColumns, textSearch, True)
 
 	def getCondition(self, caller='?'):
+		# FixMe: There's a lot of overlap between getGuiValues, getCondition and _getClearableComboFilters
 		LOG.nag('')
 		entries = []
 
 		# Get filters for assets
+		__guiValues = self.getGuiValues()
 		asset_entries, other_filters = self._getClearableComboFilters(caller)
 		if other_filters:
 			entries.extend(other_filters)
+
+		# getGuiValues gives us data like this:
+		"""
+		{'code': 'time_of_day',
+		'enabled': True,
+		'operator': 'is',
+		'value': [{'bobby': None,
+				   'checkable': True,
+				   'checked': False,
+				   'code': u'Evening (semi-dramatic)',
+				   'icon': None,
+				   'id': None,
+				   'name': u'Evening (semi-dramatic)',
+				   'shortName': None,
+				   'type': None}]}
+				   """
+
+		# While _getClearableComboFilters gives us this:
+		"""
+		['time_of_day',
+		'is',
+		[{'bobby': None,
+		  'checkable': True,
+		  'checked': False,
+		  'code': u'Evening (semi-dramatic)',
+		  'icon': None,
+		  'id': None,
+		  'name': u'Evening (semi-dramatic)',
+		  'shortName': None,
+		  'type': None}]]
+		  """
+
+		# This format might be better (but need to modify setting prefs as well then):
+		"""
+		{
+		'code': x['code'],
+		'operator': x['operator'],
+		'value': [y['code'] for y in x['value']],
+		'enabled': x['enabled']
+		}
+
+		{'code': 'time_of_day',
+		 'enabled': True,
+		 'operator': 'is',
+		 'value': [u'Evening (semi-dramatic)']}
+		 """
 
 		if asset_entries and caller=='hasFilters':
 			# Just return som dummy data to assert that filters are active
@@ -276,7 +341,8 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		return filters
 
 	def _getClearableComboFilters(self, caller=''):
-		# Removed a lot of rdundant code; last seen in 931da36ed15d69fad13457882163d2f0ddff2656
+		# FixMe: There's a lot of overlap between getGuiValues, getCondition and _getClearableComboFilters
+		# Removed a lot of redundant code; last seen in 931da36ed15d69fad13457882163d2f0ddff2656
 		_dont_log = caller in ('hasFilters','save_settings>setToolTip')
 		if not _dont_log: LOG.nag('')
 
@@ -284,12 +350,12 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 			values = {}
 			for k in [x['code'] for x in self.filterRowConfigs()]:
 				widget = getattr(self, 'f_'+k)
-				operator = 'is'
 				if hasattr(widget, 'operator'):
 					operator = widget.operator
 				else:
 					operator = 'is'
 				value = widget.getValue()
+
 				if value=='yes':
 					value = True
 				elif value == 'no':
