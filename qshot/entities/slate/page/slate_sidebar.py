@@ -45,11 +45,10 @@ class SideBar(shot_sidebar.SideBar):
 		    'values': statuses,
 		    'boxSuper': 'ListFilterBox'
 		}
-		if 'dev' in __file__.lower():
-			bx18['slatedata'] = {
-				'boxClass': slate_sidebox_slatedata.Box_SlateData,
-				'boxTitle': "Angel's Box"
-			}
+		bx18['slatedata'] = {
+			'boxClass': slate_sidebox_slatedata.Box_SlateData,
+			'boxTitle': "Angel's Box"
+		}
 
 		tags = requests._sidebar_get_stuff('Slate', 'tagstr', self._projectname)
 		bx18['tagstr'] = {
@@ -60,28 +59,6 @@ class SideBar(shot_sidebar.SideBar):
 		    'boxTitle': 'Tags',
 		    'boxSuper': 'ListFilterBox'
 		}
-
-##		import qshot.api.requests as requests
-##		values = requests._sidebar_get_stuff('Slate', 'moco', self._projectname)
-##		bx18['moco'] = {
-##		    'boxClass': sidebar_box2.TagFilterBox,
-##		    'objectName': self.objectName()+'/box/moco',
-##			'showNadaBox': False,
-##			'values': ('Yes', 'No'),
-##		    'boxHeight': 20,
-##		    'boxTitle': 'Moco',
-##		    'boxSuper': 'ListFilterBox'
-##		}
-##
-##		bx18['focal_length'] = {
-##		    'boxClass': sidebar_box2.TagFilterBox,
-##			'showNadaBox': False,
-##		    'objectName': self.objectName()+'/box/focal_length',
-##		    'values': map(str, [14, 18, 20, 24, 28, 35, 45, 50, 55, 85, 105, 135]),
-##		    'boxHeight': 50,
-##		    'boxTitle': 'focal_length',
-##		    'boxSuper': 'ListFilterBox'
-##		}
 
 		boxCollapse = self.sideBarPrefs.get(c.sidebar_boxCollapsed, [])
 		for code, conf in bx18.items():

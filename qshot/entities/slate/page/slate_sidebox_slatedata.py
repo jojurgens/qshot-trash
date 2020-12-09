@@ -48,21 +48,7 @@ class Box_SlateData(shotbox.Box_ShotData):
 
 	def getCondition(self, caller='?'):
 		LOG.nag('')
-##		entries = []
-##
-##		# Get filters for assets
-##		asset_entries, other_filters = self._getClearableComboFilters(caller)
-##		if other_filters:
-##			entries.extend(other_filters)
-
-##		# Some clunky old code this is, only getGuiValues() gives us the tags
 		guiValues = self.getGuiValues()
-
-##		condition = {
-##			'conditions': [],
-##			'operator': 'all',
-##			'hello': 'Box_SlateData.getCondition'
-##			}
 		conditions = []
 
 		for rowName in sorted(guiValues):
@@ -79,34 +65,7 @@ class Box_SlateData(shotbox.Box_ShotData):
 						'operator': 'all',
 						'conditions': [[colname, operator, value] for value in values]})
 
-##		tags = guiValues.get('tagstr', {'values': None})
-##		if tags['value']:
-##			entries.apppend(['tagstr', tags['operator'], tags['values']])
-
-
-##		if asset_entries and caller=='hasFilters':
-##			# Just return som dummy data to assert that filters are active
-##			return {'foo': 'barf'}
-##		if asset_entries and caller!='save_settings>setToolTip':
-##			assnams = [x['code'] for x in asset_entries[0][2]]
-##			if len(assnams)==1:
-##				entries.append(['assetnames', 'contains', assnams])
-##			else:
-##				entries.append({
-##					'operator': 'all',
-##					'hello': 'ksjwdjwsiw-2u',
-##					'conditions': [['assetnames', 'contains', assn] for assn in assnams]
-##					})
-
 		if conditions:
-			####for entry in conditions:
-			####	if isinstance(e[2], list):
-			####		for i,
-			####	for x in e[2]:
-			####		if x['code']=='Yes':
-			####			x['code'] = True
-			####		if x['code']=='No':
-			####			x['code'] = False
 			condition_group = {
 				'operator': 'all',
 				'-hello': 'wpopsk2owqp',
@@ -117,12 +76,6 @@ class Box_SlateData(shotbox.Box_ShotData):
 		else:
 			condition_group = {}
 		return condition_group
-
-##		if filters and caller not in ('hasFilters','save_settings>setToolTip'):
-##			print('Box_SmShotData.filters:')
-##			import pprint
-##			pprint.pprint(filters)
-##		return filters
 
 	def _fixYesNoTrueFalse(self, rowName, value):
 		if isinstance(value, list):
