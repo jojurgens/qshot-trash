@@ -3,7 +3,7 @@
 #       We'll keep AssetCache, since couple of scripts use them,
 #       but this needs to be fixed!
 from __future__ import print_function
-__all__ = ['CachedEntity', 'ProjectCache', 'TagCache', 'GigaCache']
+__all__ = ['CachedEntity', 'ProjectCache', 'TagCacheOld', 'GigaCache']
 
 import time
 import datetime as dt
@@ -210,7 +210,7 @@ def __ApiCacheThread(parent, entity_type, project_id):
 
 
 # 2020-07-05 @tags-refactor/cleanup
-class TagCache(object):
+class TagCacheOld(object):
 	_tags = {'all': {}}
 
 	@classmethod
@@ -269,20 +269,20 @@ class TagCache(object):
 
 	@classmethod
 	def get(*args, **kwargs):
-		qshot.RAISE_HELL('TagCache.get')
-		TagCache.get_tags(*args, **kwargs)
+		qshot.RAISE_HELL('TagCacheOld.get')
+		TagCacheOld.get_tags(*args, **kwargs)
 	@classmethod
 	def clear(*args, **kwargs):
-		qshot.RAISE_HELL('TagCache.clear')
-		TagCache.clear_cache(*args, **kwargs)
+		qshot.RAISE_HELL('TagCacheOld.clear')
+		TagCacheOld.clear_cache(*args, **kwargs)
 	@classmethod
 	def insert(*args, **kwargs):
-		qshot.RAISE_HELL('TagCache.insert')
-		TagCache.insert_tags(*args, **kwargs)
+		qshot.RAISE_HELL('TagCacheOld.insert')
+		TagCacheOld.insert_tags(*args, **kwargs)
 	@classmethod
 	def add(*args, **kwargs):
-		qshot.RAISE_HELL('TagCache.add')
-		TagCache.add_tag(*args, **kwargs)
+		qshot.RAISE_HELL('TagCacheOld.add')
+		TagCacheOld.add_tag(*args, **kwargs)
 
 
 _PRINT_QUERY_TIMING = True
@@ -654,7 +654,7 @@ def _test1():
 	##print shots
 
 	##print 'TAGS'
-	##assert TagCache.get('Shot', project_id=bunny.id) == ['More Things', 'Stuff', 'stuff']
+	##assert TagCacheOld.get('Shot', project_id=bunny.id) == ['More Things', 'Stuff', 'stuff']
 	##print
 
 

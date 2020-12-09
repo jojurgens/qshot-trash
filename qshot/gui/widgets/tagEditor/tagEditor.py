@@ -38,7 +38,7 @@ class Completer(qg.QCompleter):
 
 class TagCompleter(Completer):
 	def __init__(self, words, parent, APP, entity_type='', project_id=None, **swallow):
-		words = api.TagCache.get_tags(entity_type, project_id)
+		words = api.TagCacheOld.get_tags(entity_type, project_id)
 		super(TagCompleter, self).__init__(words, parent, APP)
 
 
@@ -431,8 +431,8 @@ def application_refreshTagWidgets(APP, colname, rowdata, values):
 	pid = rowdata['project_id']
 	if etype=='Shot':
 		# Refresh the tag cache if any new values inserted
-		from qshot.api import TagCache
-		TagCache.insert_tags(etype, pid, values)
+		from qshot.api import TagCacheOld
+		TagCacheOld.insert_tags(etype, pid, values)
 		# 2020-07-05 @tags-refactor/cleanup
 		##tags = cache.get(etype, pid)
 
