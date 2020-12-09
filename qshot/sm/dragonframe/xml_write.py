@@ -4,12 +4,29 @@ from qshot import Path
 _DMX = '\n'.join([('      <scen:channels light="0" showBadge="false" name="LIGHT" '
                    'locationX="0" locationY="0" expanded="false"/>')
                   for i in range(99)])
+##
+##      aspectMarkersShow="true"
+##      aspectMask="2.39"
+##      aspectMaskCrosshairs="false"
+##      aspectMaskOpacity="0.87"
+##      aspectMaskSafeVertical="3.2"
+##      aspectMaskText="false"
+##      fileVersion="4"
+##      focusExposurePreviewOffset="- 3"
+##      maskPushIn="0.025"
+##      stereoExposureL="1"
+##      stereoExposureR="1"
+##      transformRotate="true"
+##      videoCompressionLevel="88"
+##      xmlns:scen="http://caliri.com/motion/scene"
+##      xsheetPaperWidth="11"
 
 XML = u"""\
 <scen:scene
       aspectMarkersShow="true"
       aspectMask="2.39"
       aspectMaskCrosshairs="false"
+      aspectMaskOpacity="0.87"
       aspectMaskSafeVertical="3.2"
       aspectMaskText="false"
       endFrame="[endFrame]"
@@ -19,24 +36,34 @@ XML = u"""\
       stereoExposureR="1"
       videoCompressionLevel="88"
       xmlns:scen="http://caliri.com/motion/scene"
+      xsheetPaperWidth="11"
     >
   <scen:captureSource>Canon EOS 90D</scen:captureSource>
   <scen:videoSource>Canon EOS 90D</scen:videoSource>
 
-  <scen:pass automatic="true" dmx="" color="-13092808" name="X1">
-    <scen:cameraSettings exposureValue="-2" camera="Canon EOS 90D">
-      <scen:setting property="Aperture" value="00"/>
-      <scen:setting property="Shutter Speed" value="1&quot;"/>
-      <scen:setting property="ISO" value="160"/>
-      <scen:setting property="Picture Style" value="Standard"/>
-      <scen:setting property="Image Quality" value="RAW + Large Fine JPG"/>
-      <scen:setting property="White Balance" value="Tungsten"/>
-      <scen:setting property="External Flash" value="Off"/>
-      <scen:setting property="Exposure Preview Offset" value="0"/>
+  <scen:pass color="-13092808" name="X1" automatic="true" isoLocked="true">
+    <scen:cameraSettings camera="Canon EOS 90D">
+      <scen:setting value="00" property="Aperture"/>
+      <scen:setting value="0&quot;6" property="Shutter Speed"/>
+      <scen:setting value="160" property="ISO"/>
+      <scen:setting value="Standard" property="Picture Style"/>
+      <scen:setting value="RAW + Large Fine JPG" property="Image Quality"/>
+      <scen:setting value="Tungsten" property="White Balance"/>
+      <scen:setting value="Off" property="External Flash"/>
+      <scen:setting value="0" property="Exposure Preview Offset"/>
     </scen:cameraSettings>
-  </scen:pass
+  </scen:pass>
+  <scen:movieSettings>
+    <scen:setting value="0&quot;6" property="Shutter Speed"/>
+    <scen:setting value="160" property="ISO"/>
+    <scen:setting value="Standard" property="Picture Style"/>
+    <scen:setting value="Tungsten" property="White Balance"/>
+    <scen:setting value="MP4 FHD 23.98P IPB" property="Format"/>
+    <scen:setting value="Computer + Card" property="Record To"/>
+    <scen:setting value="OFF" property="Audio"/>
+  </scen:movieSettings>
 
-  <scen:stereoSetup leftEyeDominant="true" p0="0" p1="10" p2="0" p3="0" p3Enabled="false" underslung="false" p1Enabled="true" p2Enabled="false"/>
+   <scen:stereoSetup leftEyeDominant="true" underslung="false"/>
   <scen:dmx3Setup logicIn="" soundLevel="0" liveViewWidth="0" liveViewX="0" liveViewY="0" >
     <scen:programs name="Global">
 {DMX}
