@@ -5,48 +5,49 @@ _DMX = '\n'.join([('      <scen:channels light="0" showBadge="false" name="LIGHT
                    'locationX="0" locationY="0" expanded="false"/>')
                   for i in range(99)])
 
-
 XML = u"""\
-<scen:scene endFrame="[endFrame]" maskPushInSliderEnabled="false" aspectMaskShow="true" maskPushInEnabled="true" cameraOperator="" stereoExposureL="1" aspectMask="1.85" aspectMaskText="false" aspectMaskSafeShowing="true" xmlns:scen="http://caliri.com/motion/scene" stereoExposureR="1" aspectMaskSafeVertical="3.2" maskPushIn="0.025"  videoCompressionLevel="88">
-  <scen:pass automatic="true" dmx="" color="-13092808" name="X1">
-    <scen:cameraSettings camera="Canon EOS 7D">
-      <scen:setting property="External Flash" value="Off"/>
-      <scen:setting property="Exposure Preview Offset" value="+ 4"/>
-      <scen:setting property="Aperture" value="22"/>
-      <scen:setting property="Shutter Speed" value="1&quot;"/>
-      <scen:setting property="ISO" value="160"/>
-      <scen:setting property="Picture Style" value="Standard"/>
-      <scen:setting property="Image Quality" value="RAW + Large Fine JPG"/>
-      <scen:setting property="White Balance" value="Tungsten"/>
+<scen:scene
+      aspectMarkersShow="true"
+      aspectMask="2.39"
+      aspectMaskCrosshairs="false"
+      aspectMaskOpacity="0.87"
+      aspectMaskSafeVertical="3.2"
+      aspectMaskText="false"
+      endFrame="[endFrame]"
+      focusExposurePreviewOffset="- 3"
+      maskPushIn="0.025"
+      stereoExposureL="1"
+      stereoExposureR="1"
+      videoCompressionLevel="88"
+      xmlns:scen="http://caliri.com/motion/scene"
+      xsheetPaperWidth="11"
+    >
+  <scen:captureSource>Canon EOS 90D</scen:captureSource>
+  <scen:videoSource>Canon EOS 90D</scen:videoSource>
+
+  <scen:pass color="-13092808" name="X1" automatic="true" isoLocked="true">
+    <scen:cameraSettings camera="Canon EOS 90D">
+      <scen:setting value="00" property="Aperture"/>
+      <scen:setting value="0&quot;6" property="Shutter Speed"/>
+      <scen:setting value="160" property="ISO"/>
+      <scen:setting value="Standard" property="Picture Style"/>
+      <scen:setting value="RAW + Large Fine JPG" property="Image Quality"/>
+      <scen:setting value="Tungsten" property="White Balance"/>
+      <scen:setting value="Off" property="External Flash"/>
+      <scen:setting value="0" property="Exposure Preview Offset"/>
     </scen:cameraSettings>
   </scen:pass>
+  <scen:movieSettings>
+    <scen:setting value="0&quot;6" property="Shutter Speed"/>
+    <scen:setting value="160" property="ISO"/>
+    <scen:setting value="Standard" property="Picture Style"/>
+    <scen:setting value="Tungsten" property="White Balance"/>
+    <scen:setting value="MP4 FHD 23.98P IPB" property="Format"/>
+    <scen:setting value="Computer + Card" property="Record To"/>
+    <scen:setting value="OFF" property="Audio"/>
+  </scen:movieSettings>
 
-  [KARDEMOMME_COMMENT_START]
-  <scen:xnote name="NOTES">
-    <scen:note message="start" frame="[shot_in]" alert="false"/>
-    <scen:note message="end" frame="[shot_out]" alert="false"/>
-  </scen:xnote>
-
-  <scen:xnote name="SOUND" alertable="false"/>
-  <scen:xnote name="NORWEGIAN" alertable="false"/>
-  <scen:xnote name="ENGLISH" alertable="false"/>
-
-  <scen:xnote name="QSHOT" alertable="false"/>
-    <scen:note alert="false" frame="1" message="slate_id:[[slate_id]]"/>
-    <scen:note alert="false" frame="1" message="slatename:slatename]]"/>
-    <scen:note alert="false" frame="2" message="shot_id:[[shot_id]]"/>
-    <scen:note alert="false" frame="2" message="shotname:[[shotname]]"/>
-    <scen:note alert="false" frame="3" message="take_id:[[take_id]]"/>
-  </scen:xnote>
-
-  <scen:edl/>
-
-  <scen:audio soundFileRelative="[soundFile]" soundFile="[soundFile]">
-    <scen:segment microsecondOffset="[microsecondOffset]" clipLength="[clipLength]" clipOffset="0"/>
-  </scen:audio>
-  [KARDEMOMME_COMMENT_END]
-
-  <scen:stereoSetup leftEyeDominant="true" p0="0" p1="10" p2="0" p3="0" p3Enabled="false" underslung="false" p1Enabled="true" p2Enabled="false"/>
+   <scen:stereoSetup leftEyeDominant="true" underslung="false"/>
   <scen:dmx3Setup logicIn="" soundLevel="0" liveViewWidth="0" liveViewX="0" liveViewY="0" >
     <scen:programs name="Global">
 {DMX}
@@ -89,21 +90,17 @@ IconIndex=0
 ConfirmFileOp=0'''
 
 def xml_text(projectname, endFrame, shot_in, shot_out, soundFile, clipLength, microsecondOffset):
-    """Builds the contents of a DragonFrame ``take.xml`` file.
+    """Builds the contents of a DragonFrame ``take.xml`` file."""
+	# Not necessarily true on kardemomme:
+    ## The following substitution strings are required:
+    ##
+    ## * endFrame (total length with handles)
+    ## * shot_in
+    ## * shot_out
+    ## * soundFile
+    ## * clipLength (audio length)
 
-    The following substitution strings are required:
-
-    * endFrame (total length with handles)
-    * shot_in
-    * shot_out
-    * soundFile
-    * clipLength (audio length)
-
-    """
     args = locals().copy()
-    # Leave out the extra dialogue columns
-    args['KARDEMOMME_COMMENT_START'] = '<!--'
-    args['KARDEMOMME_COMMENT_END'] = '-->'
     if endFrame==-1:
         args['endFrame'] = 10
     return XML.format(**args)
