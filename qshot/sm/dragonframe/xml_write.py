@@ -5,46 +5,36 @@ _DMX = '\n'.join([('      <scen:channels light="0" showBadge="false" name="LIGHT
                    'locationX="0" locationY="0" expanded="false"/>')
                   for i in range(99)])
 
-
 XML = u"""\
-<scen:scene endFrame="[endFrame]" maskPushInSliderEnabled="false" aspectMaskShow="true" maskPushInEnabled="true" cameraOperator="" stereoExposureL="1" aspectMask="1.85" aspectMaskText="false" aspectMaskSafeShowing="true" xmlns:scen="http://caliri.com/motion/scene" stereoExposureR="1" aspectMaskSafeVertical="3.2" maskPushIn="0.025"  videoCompressionLevel="88">
+<scen:scene
+      aspectMarkersShow="true"
+      aspectMask="2.39"
+      aspectMaskCrosshairs="false"
+      aspectMaskSafeVertical="3.2"
+      aspectMaskText="false"
+      endFrame="[endFrame]"
+      focusExposurePreviewOffset="- 3"
+      maskPushIn="0.025"
+      stereoExposureL="1"
+      stereoExposureR="1"
+      videoCompressionLevel="88"
+      xmlns:scen="http://caliri.com/motion/scene"
+    >
+  <scen:captureSource>Canon EOS 90D</scen:captureSource>
+  <scen:videoSource>Canon EOS 90D</scen:videoSource>
+
   <scen:pass automatic="true" dmx="" color="-13092808" name="X1">
-    <scen:cameraSettings camera="Canon EOS 7D">
-      <scen:setting property="External Flash" value="Off"/>
-      <scen:setting property="Exposure Preview Offset" value="+ 4"/>
-      <scen:setting property="Aperture" value="22"/>
+    <scen:cameraSettings exposureValue="-2" camera="Canon EOS 90D">
+      <scen:setting property="Aperture" value="00"/>
       <scen:setting property="Shutter Speed" value="1&quot;"/>
       <scen:setting property="ISO" value="160"/>
       <scen:setting property="Picture Style" value="Standard"/>
       <scen:setting property="Image Quality" value="RAW + Large Fine JPG"/>
       <scen:setting property="White Balance" value="Tungsten"/>
+      <scen:setting property="External Flash" value="Off"/>
+      <scen:setting property="Exposure Preview Offset" value="0"/>
     </scen:cameraSettings>
-  </scen:pass>
-
-  [KARDEMOMME_COMMENT_START]
-  <scen:xnote name="NOTES">
-    <scen:note message="start" frame="[shot_in]" alert="false"/>
-    <scen:note message="end" frame="[shot_out]" alert="false"/>
-  </scen:xnote>
-
-  <scen:xnote name="SOUND" alertable="false"/>
-  <scen:xnote name="NORWEGIAN" alertable="false"/>
-  <scen:xnote name="ENGLISH" alertable="false"/>
-
-  <scen:xnote name="QSHOT" alertable="false"/>
-    <scen:note alert="false" frame="1" message="slate_id:[[slate_id]]"/>
-    <scen:note alert="false" frame="1" message="slatename:slatename]]"/>
-    <scen:note alert="false" frame="2" message="shot_id:[[shot_id]]"/>
-    <scen:note alert="false" frame="2" message="shotname:[[shotname]]"/>
-    <scen:note alert="false" frame="3" message="take_id:[[take_id]]"/>
-  </scen:xnote>
-
-  <scen:edl/>
-
-  <scen:audio soundFileRelative="[soundFile]" soundFile="[soundFile]">
-    <scen:segment microsecondOffset="[microsecondOffset]" clipLength="[clipLength]" clipOffset="0"/>
-  </scen:audio>
-  [KARDEMOMME_COMMENT_END]
+  </scen:pass
 
   <scen:stereoSetup leftEyeDominant="true" p0="0" p1="10" p2="0" p3="0" p3Enabled="false" underslung="false" p1Enabled="true" p2Enabled="false"/>
   <scen:dmx3Setup logicIn="" soundLevel="0" liveViewWidth="0" liveViewX="0" liveViewY="0" >
@@ -89,21 +79,17 @@ IconIndex=0
 ConfirmFileOp=0'''
 
 def xml_text(projectname, endFrame, shot_in, shot_out, soundFile, clipLength, microsecondOffset):
-    """Builds the contents of a DragonFrame ``take.xml`` file.
+    """Builds the contents of a DragonFrame ``take.xml`` file."""
+	# Not necessarily true on kardemomme:
+    ## The following substitution strings are required:
+    ##
+    ## * endFrame (total length with handles)
+    ## * shot_in
+    ## * shot_out
+    ## * soundFile
+    ## * clipLength (audio length)
 
-    The following substitution strings are required:
-
-    * endFrame (total length with handles)
-    * shot_in
-    * shot_out
-    * soundFile
-    * clipLength (audio length)
-
-    """
     args = locals().copy()
-    # Leave out the extra dialogue columns
-    args['KARDEMOMME_COMMENT_START'] = '<!--'
-    args['KARDEMOMME_COMMENT_END'] = '-->'
     if endFrame==-1:
         args['endFrame'] = 10
     return XML.format(**args)
