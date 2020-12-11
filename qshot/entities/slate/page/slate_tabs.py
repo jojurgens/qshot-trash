@@ -38,7 +38,6 @@ class SlateTakesTab(tabs.PagePanel):
 	def loadPanel(self, parentPageData, secretArg=''):
 		condition = {
 			'conditions': [
-				['shotname', 'is', parentPageData[0]['shotnames'].split(',')],
-				['project_id', 'is', parentPageData[0]['project_id']] ],
+				['slate_id', 'is', parentPageData[0]['id']]],
 			'operator': 'all'}
 		self.content.pageGrid.LOADER.load17(condition)
