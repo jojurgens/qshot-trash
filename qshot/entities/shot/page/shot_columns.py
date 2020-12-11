@@ -84,6 +84,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('slatenames',   'Slates',  'str',      False,  {'private': projectname!='kardemommeby',
 															 'columnGroup': 'Main',
 															 'dataSetter': self.dataSetter_slatenames}),
+		    ('slate_count',   '',       'int',      False,  {'private': projectname!='kardemommeby',
+															 'columnGroup': 'Main'}),
 
 		    # Editorial columns will be inserted here
 		    ##('rotate', '', 'int', True, {'hidden': True, 'private': not SM, 'hideZero': True, 'columnGroup': 'Editorial'}),
@@ -118,7 +120,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			]
 
 		# Insert editorial columns. For now, Review inherits this class and uses those columns as well
-		self._addEditorialColumns(insertAfter='slatenames')
+		self._addEditorialColumns(insertAfter='slate_count')
 
 		if CONFIG.VERSIONS_IN_SHOTLIST:
 			grey = Color2('#BAA793')

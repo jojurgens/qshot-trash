@@ -187,6 +187,19 @@ def set_name_and_count_columns(projectname):
 		api_slate._set_name_and_count_columns(slate, 'takes', commit=False)
 	Slate.commit()
 
+def sync_shot_tags(projectname):
+	slates = Slate.find(Slate.projectname==projectname,
+						joined_load=['shots'])
+	for sl in slates:
+		tags = '#'.join([s.tagstr for s in sl.shots if s.tagstr])
+		tagstr = '#'.join(sorted(set(tags.split('#'))))
+		if sl.shot_tags != tagstr:
+			print("Set shot_tags on %s to '%s'" % (sl.code, tagstr))
+			if not DRY_RUN:
+				sl.shot_tags = tagstr
+	if not DRY_RUN:
+		Slate.commit()
+
 
 def make_slates_for_new_shots(projectname):
 	shotquery = Shot.query().filter(Shot.projectname==projectname,
@@ -285,6 +298,8 @@ if __name__=='__main__':
 		set_name_and_count_columns('kardemommeby')
 	elif sys.argv[1] == 'cleanup_shots':
 		cleanup_shots('kardemommeby')
+	elif sys.argv[1]=='sync_shot_tags':
+		sync_shot_tags('kardemommeby')
 	else:
 		raise Exception(sys.argv[1])
 

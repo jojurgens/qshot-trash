@@ -204,6 +204,11 @@ def set_shots(slate, shots, commit=False):
 	slate.shotnames = ','.join(shotnames)
 	slate.time_of_day = ','.join(sorted(set([s.time_of_day for s in shots if s.time_of_day])))
 	slate.shotcount = len(shots)
+
+	tags = '#'.join([s.tagstr for s in slate.shots if s.tagstr])
+	tagstr = '#'.join(sorted(set(tags.split('#'))))
+	slate.shot_tags = tagstr
+
 ##
 ##	# Add all sets assigned to shots in slate as assets on slate
 

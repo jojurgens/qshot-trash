@@ -699,6 +699,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	sm_vfx             = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Vfx Notes'})
 	sm_mattepaint      = sq.Column(sq.Unicode(256),  default=u'', info={'name': 'Matte Paint'})
 	slatenames         = sq.Column(sq.Unicode(128),  default=u'')
+	slate_count        = sq.Column(sq.Integer,       default=0)
 
 ##		sm_custom_light    = sq.Column(sq.Unicode(128),  default=u'') # hardly used at all
 ##		sm_shoot_comment   = _DEFERRED(sq.Column(sq.Unicode(32), default=u''))
@@ -889,6 +890,7 @@ class Slate(_b.EntityBase, DeclarativeBase,
 	shortname = sq.Column(sq.String(256))
 	status    = sq.Column(sq.String(16), default='new')
 	tagstr    = sq.Column(sq.Unicode(512), default=u'')
+	shot_tags = sq.Column(sq.Unicode(2000), default=u'')
 	comment   = sq.Column(sq.Unicode(2048))
 
 	##doc=('The name of the slate is set automatially, based on what'
@@ -952,7 +954,6 @@ class SmUnitSetup(_b.EntityBase, DeclarativeBase,
 	version    = sq.Column(sq.Integer)
 	comments   = sq.Column(sq.Text)
 	seqnames   = sq.Column(sq.String(1024), default='')
-	slatenames = sq.Column(sq.String(1024), default='')
 	seqnames   = sq.Column(sq.String(256), default='')
 	slatenames = sq.Column(sq.String(1024), default='')
 	slate_count= sq.Column(sq.Integer)
