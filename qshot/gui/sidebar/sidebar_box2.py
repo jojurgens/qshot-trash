@@ -269,7 +269,7 @@ class ComboFilterBox(Box2):
 			widget = getattr(self, 'f_'+k)
 			# deprecating this
 			if hasattr(widget, 'getFiltersYeah'):
-				widgetValue = widget.getFiltersYeah()
+				widgetValue = widget.getFiltersYeah() # DateFilter
 				if widgetValue:
 					k, operator, value = widgetValue
 				else:
@@ -393,9 +393,9 @@ class ListFilterBox(Box2):
 	             config_page = None,
 	             **kwargs):
 		if not boxObjectName:
-			qshot.RAISE_HELL('not boxObjectName')
+			qshot.RAISE_HELL('not boxObjectName %s' % self)
 		if 'objectName' in kwargs:
-			qshot.RAISE_HELL('objectName')
+			print('objectName/boxObjectName')
 		self.DICT = self.__dict__
 		#TODO: The `what` argument decides which db column to populate list with
 		assert parent is not None
@@ -428,7 +428,10 @@ class ListFilterBox(Box2):
 			if maximumHeight and height>maximumHeight:
 				height = maximumHeight
 		elif maximumHeight:
-			qshot.RAISE_HELL('Only use maximumHeight when setHeightFromItemCount is True')
+			if height is None:
+				height = maximumHeight
+			else:
+				qshot.RAISE_HELL('Only use maximumHeight when setHeightFromItemCount is True')
 		if height:
 			if height < 70:
 				height = 70

@@ -26,7 +26,7 @@ class SlateNameColumn(qgrid_columns.Column):
     _defaults = {
 	    'datatype':   'str',
 	    'code':       'name',
-	    'nicename':   'Name',
+	    'nicename':   'Shots',
 	    'html':       True,
 	    'wordwrap':   True,
 	    'editable':   True

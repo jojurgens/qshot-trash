@@ -6,6 +6,34 @@ The pipeline that ate Tokyo
 3.1
 November 2020 - Kardemommeby
 
+
+3.1.25 (Dec 14)
+* Slate.shot_tags
+* Slate takes tab: Filter by slate_id. not just shotname
+* Added Slate.shot_tags, Shot.slate_count; renamed Slate.name/Slate.shots in grid
+* Dragonframe 4 take.xml for Kardemomme
+* Query: Deal correctly w clauses that are full gui dicts (bobby). This will be deprecated bigtime
+* Angel's box works (filtering slates). Improve filtering by multiple values, using AND queries
+* EventLog maintenance / TABLE_IDS
+* Disable Task toolbar TripletexLabel
+* Scoped session
+* Angel's box (slate search)
+
+3.1.22 (Dec 4)
+* Auto set version number on LightSetups
+* QTake: Added scan_takedirs to app; dry_run option for update_take_metadata_files()
+* Rv: Play locally cached footage for perviz & animatic on Krsand machines
+* Fixed launch Dragon command
+* Fetch rotate column with versions on shot page, so things show correctly in Rv
+  and make sure to add it to the Rv session entries
+* shoot_callback: Send email when shoot_server not running
+* Mail is to bloody slow, try with Rollbar
+* Shoot server: Rollbar reporting
+* Added shoot_server_monitor.pyw
+* Shoot server cleaning on KR-SM02 (such a mess)
+* Traktorbanen Tripletex, new Shot  Details
+* Repaired drag'n drop assets to shots
+
 3.1-beta19 (Dec 2)
 * Auto set version number on LightSetups
 * Added USD file to slate paths template

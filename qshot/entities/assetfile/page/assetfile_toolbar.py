@@ -291,7 +291,7 @@ class GalleryStatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):
 
 class GalleryStepCombo(GalleryStatusCombo):
 	def populate(self, entity_type, projectname):
-		if entity_type:
+		if entity_type and entity_type!='Project':
 			steps = config_tasks.get_steps(entity_type, projectname)
 			self._clearCheckableCombo()
 			self.DATA = steps

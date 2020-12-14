@@ -482,7 +482,6 @@ class ProjectDetails(QtGui.QWidget):
 		if not rows or len(rows) > 1:
 			self.thumbnail.setImage(None)
 		elif rows[0]['_thumbnail']:
-			import datetime
 			thumbnail = qshot.thumbnail.extract_thumbnail(rows[0])
 			if '%' in thumbnail['thumbnail_path']:
 				thumbpath =  thumbnail['thumbnail_path'] \

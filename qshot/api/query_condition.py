@@ -393,9 +393,14 @@ def do_single_clause(E, condition):
 						raise qshot.exc.FilterError('skldjsjdiksjidjsiudi9su')
 
 		elif isinstance(value, dict):
-			if comparison != 'is':
-				print 'comparison error on dict value'
-			clause = attr==value['code'] # haha
+			#if comparison == 'is':
+			#	clause = attr==value['code'] # haha
+			#elif comparison == 'not_is':
+			#	clause = attr==value['code'] # haha
+			# what kind of horror is this, dict values from certain combos etc
+			cond = SingleCondition([attr.name, comparison, value['code']])
+			single_clause_oh_my_god_this_sucks = do_single_clause(E, cond)
+			return single_clause_oh_my_god_this_sucks
 
 		else:
 			if isinstance(value, (dt.date, dt.datetime)):

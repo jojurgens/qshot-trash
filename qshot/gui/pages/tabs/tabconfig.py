@@ -214,8 +214,6 @@ class TabConfig(splitTabManager.SplitTabManager):
 	def _addGalleryTab(self):
 		# Disabled on Gallery page for now
 		label = ['Gallery',' Related Images'][self._pageType==_GALLERY]
-		if self._pageType=='SmLightSetup':
-			label = 'Hdri'
 		self.daddy.addLazyTab(class_ = panels.GalleryPanel,
 		                      trf_pageType = 'AssetFile',
 		                      tabname = TABNAMES.gallery,

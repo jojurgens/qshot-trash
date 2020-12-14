@@ -5,7 +5,7 @@ __all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer
            'Config', 'Media', 'Movie', 'Note', 'Project', 'ProjectFile', 'PublishEvent',
            'Reply', 'Retired', 'Scene', 'Sequence', 'Shot', 'Shotgroup', 'Take', 'Task',
            'Thumbnail', 'User', 'Version', 'CustomColumn', 'ColumnSchema', 'ProcessedEvent',
-           'TABLES', 'TASKABLE_ENTITIES']
+           'TABLES', 'TASKABLE_ENTITIES', 'TABLE_IDS']
 
 # -----------------------------------------------------------------------------
 import os, time, sys
@@ -699,6 +699,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	sm_vfx             = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Vfx Notes'})
 	sm_mattepaint      = sq.Column(sq.Unicode(256),  default=u'', info={'name': 'Matte Paint'})
 	slatenames         = sq.Column(sq.Unicode(128),  default=u'')
+	slate_count        = sq.Column(sq.Integer,       default=0)
 
 ##		sm_custom_light    = sq.Column(sq.Unicode(128),  default=u'') # hardly used at all
 ##		sm_shoot_comment   = _DEFERRED(sq.Column(sq.Unicode(32), default=u''))
@@ -889,6 +890,7 @@ class Slate(_b.EntityBase, DeclarativeBase,
 	shortname = sq.Column(sq.String(256))
 	status    = sq.Column(sq.String(16), default='new')
 	tagstr    = sq.Column(sq.Unicode(512), default=u'')
+	shot_tags = sq.Column(sq.Unicode(2000), default=u'')
 	comment   = sq.Column(sq.Unicode(2048))
 
 	##doc=('The name of the slate is set automatially, based on what'
@@ -952,7 +954,6 @@ class SmUnitSetup(_b.EntityBase, DeclarativeBase,
 	version    = sq.Column(sq.Integer)
 	comments   = sq.Column(sq.Text)
 	seqnames   = sq.Column(sq.String(1024), default='')
-	slatenames = sq.Column(sq.String(1024), default='')
 	seqnames   = sq.Column(sq.String(256), default='')
 	slatenames = sq.Column(sq.String(1024), default='')
 	slate_count= sq.Column(sq.Integer)
@@ -2260,9 +2261,9 @@ setattr(SmUnitSetup, qshot.constants.GALLERY_FILES,
                             lazy=True))
 Assetfile.unitsetup = sq.orm.relationship('SmUnitSetup',
                                      back_populates=qshot.constants.GALLERY_FILES,
-                                     primaryjoin='Assetfile.unitsetup_id==SmUnitSetup.id',
+                                     primaryjoin='Assetfile.smunitsetup_id==SmUnitSetup.id',
                                      lazy=True)
-Assetfile.unitsetup_id = sq.Column(sq.Integer, sq.ForeignKey('SmUnitSetup.id'))
+Assetfile.smunitsetup_id = sq.Column(sq.Integer, sq.ForeignKey('SmUnitSetup.id'))
 
 # Gallery > SmLightSetup
 setattr(SmLightSetup, qshot.constants.GALLERY_FILES,
@@ -2271,9 +2272,9 @@ setattr(SmLightSetup, qshot.constants.GALLERY_FILES,
                             lazy=True))
 Assetfile.lightsetup = sq.orm.relationship('SmLightSetup',
                                      back_populates=qshot.constants.GALLERY_FILES,
-                                     primaryjoin='Assetfile.lightsetup_id==SmLightSetup.id',
+                                     primaryjoin='Assetfile.smlightsetup_id==SmLightSetup.id',
                                      lazy=True)
-Assetfile.lightsetup_id = sq.Column(sq.Integer, sq.ForeignKey('SmLightSetup.id'))
+Assetfile.smlightsetup_id = sq.Column(sq.Integer, sq.ForeignKey('SmLightSetup.id'))
 
 # Gallery > Candidate
 setattr(Candidate, qshot.constants.GALLERY_FILES,
@@ -2325,7 +2326,10 @@ TABLE_IDS = {
     'Shot':           9,
     'Shotgroup':     10,
     'Note':          11,
+	'Renderjob':     12,
     'Reply':         13,
+	'Slate':         14,
+	'Thumbnail':     15,
     'Take':          16,
     'Task':          17,
     'Audiofile':     18,
@@ -2336,8 +2340,20 @@ TABLE_IDS = {
     'Retired':       23,
     'Activity':      24,
     'ProjectFile':   25,
-    'PublishEvent':  26
-}
+    'PublishEvent':  26,
+
+	'Candidate':     27,
+	'ColumnSchema':  28,
+	'CustomColumn':  29,
+	'CutItem':       30,
+	'Cutlist':       31,
+	'PlayItem':      32,
+	'Playlist':      33,
+	'ProcessedEvent':34,
+	'SchemaColumnDefault': 35,
+	'SmLightSetup':  36,
+	'SmUnitSetup':   37,
+   }
 
 # -----------------------------------------------------------------------------
 

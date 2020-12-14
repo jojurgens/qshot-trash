@@ -262,6 +262,7 @@ def get_users_per_step(entity_type='', project_id='', step='', count=True,
 
 	result = db.execute_query(query,
 	                          query_name = 'q::get_users_per_step #2342',
+	                          scoped_session = scoped_session,
 	                          inject = {'entity_type': entity_type,
 	                                    'step': step,
 	                                    'hellooo': '230292',

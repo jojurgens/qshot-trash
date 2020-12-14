@@ -1,11 +1,14 @@
 from qshot import odict
 from qshot import constants as c
+import qshot.api.requests as requests
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar # @import_error_wtf 2019-10-10
 import qshot.config.tasks as config_tasks
 import qshot.loggers2 as loggers
 import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
+import qshot.entities.slate.page.slate_sidebox_slatedata as slate_sidebox_slatedata
+
 
 class SideBar(shot_sidebar.SideBar):
 	page_type = 'Slate'
@@ -42,8 +45,11 @@ class SideBar(shot_sidebar.SideBar):
 		    'values': statuses,
 		    'boxSuper': 'ListFilterBox'
 		}
+		bx18['slatedata'] = {
+			'boxClass': slate_sidebox_slatedata.Box_SlateData,
+			'boxTitle': "Angel's Box"
+		}
 
-		import qshot.api.requests as requests
 		tags = requests._sidebar_get_stuff('Slate', 'tagstr', self._projectname)
 		bx18['tagstr'] = {
 		    'boxClass': sidebar_box2.TagFilterBox,
@@ -51,28 +57,6 @@ class SideBar(shot_sidebar.SideBar):
 		    'values': tags,
 		    'maximumHeight': 150,
 		    'boxTitle': 'Tags',
-		    'boxSuper': 'ListFilterBox'
-		}
-
-		import qshot.api.requests as requests
-		values = requests._sidebar_get_stuff('Slate', 'moco', self._projectname)
-		bx18['moco'] = {
-		    'boxClass': sidebar_box2.TagFilterBox,
-		    'objectName': self.objectName()+'/box/moco',
-			'showNadaBox': False,
-			'values': ('Yes', 'No'),
-		    'boxHeight': 20,
-		    'boxTitle': 'Moco',
-		    'boxSuper': 'ListFilterBox'
-		}
-
-		bx18['focal_length'] = {
-		    'boxClass': sidebar_box2.TagFilterBox,
-			'showNadaBox': False,
-		    'objectName': self.objectName()+'/box/focal_length',
-		    'values': map(str, [14, 18, 20, 24, 28, 35, 45, 50, 55, 85, 105, 135]),
-		    'boxHeight': 50,
-		    'boxTitle': 'focal_length',
 		    'boxSuper': 'ListFilterBox'
 		}
 
@@ -129,7 +113,7 @@ class SideBar(shot_sidebar.SideBar):
 			conditionGroups.append(
 			    self._makeCondition([['status','is',statuses]]))
 
-		for tagBox in ('tagstr', 'moco', 'focal_length'):
+		for tagBox in ('tagstr', 'slatedata'):
 			if self.boxes[tagBox].hasFilters():
 				cond = self.boxes[tagBox].getCondition()
 				if cond['conditions'][0]=='focal_length':

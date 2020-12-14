@@ -264,9 +264,3 @@ class ToolBar(QtGui.QToolBar):
 
 	def mainWindow(self):
 		return self.config_global.mainwindow_instance
-
-if __name__=='__main__':
-	qapp = QtGui.QApplication([])
-	widget = TripleTexLabel(None)
-	widget.show()
-	qapp.exec_()

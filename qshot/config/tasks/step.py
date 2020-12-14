@@ -191,7 +191,7 @@ class Steps3(_Steps):
 
 		if entity_type not in ('Shot','Sequence','Asset','Take', 'Shoot Status',
 		                       'Cutlist', 'Slate'): # dbconfig
-			qshot.RAISE_HELL('entity type %s does not have pipeline steps' % entity_type)
+			#qshot.RAISE_HELL('entity type %s does not have pipeline steps' % entity_type)
 			return []
 
 		if playable and projectcode=='knerten4' and entity_type=='Shot':
