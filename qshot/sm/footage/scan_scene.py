@@ -1,28 +1,23 @@
 from __future__ import print_function as _print_function
+
 import time
 from datetime import datetime
 
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
-	import imp, os, sys
+	import imp, os
 	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
 		x = os.path.dirname(x)
 	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
 	startup.startup()
 	del(imp, startup)
-
-	if not os.path.exists('s:/'):
-		raise Exception('s is missing')
 # ------------------------------------------------------------------------------
 
-import qshot.config as CONFIG
 from qshot.config import drives
 from qshot import Path
-import qshot.api.take as api_take
 import qshot.api as api
 import qshot.sql.model as m
-import qshot.programs.dragon.config as dconfig
 import qshot.sm.takepaths as take_paths
 import qshot.sm.slatepaths as slate_paths
 import qshot.programs.dragon.commands as take_commands
@@ -30,37 +25,13 @@ import qshot.sm.dragonframe.xml_read as xml_read
 import qshot.thumbnail as thumbnail_party
 import qshot.sql.events
 
-import time
-import traceback
-def _log(prefix, level, text, verbosity, start_time=0):
-	tb = traceback.extract_stack()
-	line = tb[-2][1]
-	prefix = ('[%s] ' % prefix) if prefix else ''
+from qshot import loggers2
+LOG = loggers2.getLogger(__file__)
 
-	if level <= verbosity:
-		if start_time:
-			print('{0}{1:>3}  {2:>5}: {3}'\
-			      .format(prefix, tb[-3][1], round(time.time()-start_time, 2), text))
-		else:
-			print('[%s] %s' % (prefix, text))
-
-
-def _log_dict(level, data, verbosity):
-	if level <= verbosity:
-		print('-'*100)
-		for k in sorted(data.keys()):
-			_log('', 2, '{0:>16} - {1}'.format(k, data[k]), verbosity)
-		print('-'*100)
-
-
-def _log1(level, text, verbosity, start_time=0, housekeeping=False):
-	_log('qshot/scan_take', level, text, verbosity, start_time)
 
 def scan_takedir(take,
                  refresh_thumbnail = None,
                  commit = True,
-                 start_time = 0,
-                 verbosity = 3,
                  local_shoot = None,
                  database_records = None,
                  thumbnail_subprocess = True,
@@ -72,8 +43,6 @@ def scan_takedir(take,
 	total_time = time.time()
 	no_events = qshot.sql.events.NO_EVENTS2
 	qshot.sql.events.NO_EVENTS2 = True
-	vrb, st = verbosity, start_time
-	del(verbosity, start_time)
 
 	TAKE = api.resolve('Take', take, joinedload=['shots'])
 	print('%s: Scanning %s' % (datetime.now().strftime('%H:%M:%S'), TAKE))
@@ -151,12 +120,6 @@ def scan_takedir(take,
 	elif TAKE.length_xsheet != DATA['length_xsheet']:
 		print('XSHEET  NEW LENGTH: %s - %s > %s' % (TAKE, TAKE.length_xsheet, DATA['length_xsheet']))
 
-	# 2017 update - set started to start frame of first frame in take, excluding backup frames
-##	if files_fullres \
-##	   and ((TAKE.status not in ('Denoised','Shoot Done', 'omt')
-##	         or TAKE.description in ('',None))\
-##	        or TAKE.started > dt.datetime(2017, 9, 17)):
-##		0
 	_set_filedates(TAKE, paths, files_fullres)
 
 	if not force \
@@ -187,57 +150,40 @@ def scan_takedir(take,
 					take_commands.set_take_status(TAKE, status, shot=shot)
 				except:
 					DATA['status'] = status
-	##try:
-	##	# Set shoot week if shooting has started for real - TODO: Update this for Solan
-	##	if shot.shoot_week in (0,666,None)\
-	##       and TAKE.status not in (None,'','wtg','rdy','Planned', 'planned','omt'):
-	##		import qshot.apps.sm_schedule.schedule_weeks_solan3 as weeks
-	##		shot.shoot_week = weeks.CURRENT_WEEK
-	##except:
-	##	shot
 	# --------------------------------------------------------------------------
-
-##	_log_dict(2, DATA, vrb)
 
 	# Update take record
 	# usually layer,rotate,name,sequence,shotname,created,takenum,head,length_xsheet,
 	# length_real,tail,code,cut_in,shots,cut_out,image_quality,exposures
 	api.update_take(TAKE, commit=False, **DATA)
 
-	# commit to database
-##	_log1(3, u'Commit take '+repr(TAKE), vrb, st)
-
 	# cheap fix for setting main take 2016-05-31
 	set_take_main(TAKE)
-##	TAKE.commit()
-##	_log1(2, u'Committed take '+repr(TAKE), vrb, st)
 	print('    length full/real: %s/%s' % (TAKE.length_full, TAKE.length_real))
 
 	if length_take_before_scan != len(files_fullres)\
 	   or len(files_fullres) and not TAKE.versions:
-		db_versions = _create_version(project, shot, TAKE, takedata, exposure_dir,
-		                              'shoot', vrb, st)
+		db_versions = _create_version(project, shot, TAKE, takedata, exposure_dir, 'shoot')
 		if commit:
 			TAKE.commit()
-		#print '#1 db versions', db_versions
-		#print '#2 db refresh_thumbnail', refresh_thumbnail
+
 		if any([getattr(v, '__NEW__', False) for v in db_versions]):
 			print('NEW VERSIONS: %s' % db_versions)
 		if db_versions:
 			if qshot.DEV:
 				_create_shot_thumbnail(refresh_thumbnail, project, shot, TAKE,
-				                       db_versions, thumbnail_subprocess, st, vrb)
+				                       db_versions, thumbnail_subprocess)
 			else:
 				try:
 					_create_shot_thumbnail(refresh_thumbnail, project, shot, TAKE,
-					                       db_versions, thumbnail_subprocess, st, vrb)
+					                       db_versions, thumbnail_subprocess)
 				except Exception as err:
 					print('ERROR maybe refresh thumbnails - %s' % err)
-			#print '#4 refresh_thumbnail', refresh_thumbnail
-			#fitteprosessen(refresh_thumbnail, shot, st, project, vrb, TAKE, thumbnail_subprocess)
 	else:
 		TAKE.commit()
 
+	print('%s: Finished scanning %s in %s seconds'
+		  % (datetime.now().strftime('%H:%M:%S'), TAKE, time.time()-total_time))
 	qshot.sql.events.NO_EVENTS2 = no_events
 	if return_refactor:
 		return {'take': TAKE,
@@ -245,21 +191,12 @@ def scan_takedir(take,
 	else:
 		return TAKE
 
-SET_OLDEST = False
 def _set_filedates(take, paths, files_fullres):
 	if files_fullres:
 		files_by_date = {}
 		for f in files_fullres:
 			files_by_date[f.modified().datetime] = f
 		oldest = sorted(files_by_date)[0]
-
-		##if SET_OLDEST:
-		##	backup_by_date, oldest_backup = {}, None
-		##	if paths.backup_dir.exists():
-		##		for f in paths.backup_dir.listdir('*.jpg'):
-		##			backup_by_date[f.modified().datetime] = f
-		##		if backup_by_date:
-		##			oldest_backup =  sorted(backup_by_date)[0]
 
 		take.started = oldest
 		##if SET_OLDEST:
@@ -268,30 +205,6 @@ def _set_filedates(take, paths, files_fullres):
 			take.finished = None
 		else:
 			take.finished = sorted(files_by_date)[-1]
-
-		# Add a user friendly note if dates are different. Using description column for now
-		##if SET_OLDEST:
-		##	diff = 0
-		##	#if take.started: # print 'take: ',take.started,'\n','oldest',oldest
-		##	if backup_by_date:
-		##		# print 'oldest_backup: ',oldest_backup,'\n','oldest         ',oldest
-		##		if oldest > oldest_backup:
-		##			diff = (oldest - oldest_backup).total_seconds()
-		##		#else:
-		##		#	diff = (oldest_backup - oldest).total_seconds()
-        ##
-		##		if diff > 2:
-		##			take.oldest_frame = oldest_backup
-		##			oldest_backup = oldest_backup.strftime('%B %d, %H.%M')
-		##			if diff < 120:
-		##				take.description = '%s seconds difference' % (int(diff))
-		##			elif diff < 7200:
-		##				take.description = '%s minutes difference' % (int(diff/60))
-		##			else:
-		##				take.description = '%s hours difference' % (int(diff/60/60))
-		##			print take.code, ' - ', take.description.replace('\n', ' - ')
-		##		else:
-		##			take.description = ''
 
 def _create_shot_thumbnail(refresh_thumbnail, project, shot, TAKE, db_versions,
                            thumbnail_subprocess, st, vrb):
@@ -325,25 +238,20 @@ def _create_shot_thumbnail(refresh_thumbnail, project, shot, TAKE, db_versions,
 
 	if refresh_thumbnail is True:
 		_create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
-		                  start_time=st, verbosity=vrb, rotate=shot.rotate,
-		                  thumbnail_subprocess=thumbnail_subprocess)
+		                  rotate=shot.rotate, thumbnail_subprocess=thumbnail_subprocess)
 
 
 def set_take_main(take):
 	if not isinstance(take, m.Take):
 		raise TypeError("'take' must be an SqlAlchemy instance")
-	##if not any([t.main for t in take.shots[0].takes]):
-	##	# no existing take is main, so set this one to main if it's anim1 layer
+
 	if take.projectname==qshot.KARDEMOMMEBY:
-		take.main = take.layer == 'beaty' and not take.status=='rej'
+		take.main = take.layer == 'beauty' and not take.status=='rej'
 	else:
 		take.main = take.layer == 'anim1' and not take.status=='rej'
 	return take.main
 
 def _read_xml_data(xmlfile):
-	# todo: Which camera to read
-	# todo: 2017-01 get, not set
-	# this is getting both take record and take dict
 	DATA = {}
 	def read():
 		if not Path(xmlfile).exists():
@@ -372,15 +280,9 @@ def _read_xml_data(xmlfile):
 		try:
 			return read()
 		except Exception as err:
-			#_log1(1, 'xml decode error: %s' % repr(err), vrb, st)
 			print('xml decode error: %s' % repr(err))
 
-# Deleted scan_denoisedir(), scan_cleanupdir(), _resolve_things() - 74ed1f1a6fab882ce72fed71fa5294d2efe7ed7e
-
-
-def _create_version(project, shot, TAKE, takedata, exposure_dir,
-                    step='shoot',
-                    verbosity=3, start_time=0):
+def _create_version(project, shot, TAKE, takedata, exposure_dir, step='shoot'):
 	# todo: alway use hq for proxy - maybe have fullres, proxy, lowres or something?
 
 	import qshot.entities.version.scan_folders4 as scan
@@ -393,20 +295,16 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	            get_dates      = True,
 	            get_size       = True,
 	            exclude_filetypes = ['dng','xmp'])
-	# todo 2.3.7 - exclude +300 files
 	# IMPORTANT: This gives us the *real* frames on disk, not the frames
 	# inside Dragon with virtual, held and hidden frames
-	_log1(1, 'Look for versions in %s' % exposure_dir, verbosity, start_time)
+	##LOG.debug('Look for versions in %s' % exposure_dir)
 	versions_on_disk, files = scan.find_versions_on_disk(**args)
 
-	if versions_on_disk:
-		_log1(1, 'Found version (%i files)' % len(versions_on_disk[0].files), verbosity, start_time)
-	else:
-		_log1(1, 'Found no versions - project/shot/take: %s/%s/%s' %\
-	          (project, shot, TAKE), verbosity, start_time)
+	##if not versions_on_disk:
+	##LOG.debug('Found version (%i files)' % len(versions_on_disk[0].files))
+	##else:
+	##LOG.debug('Found no versions - project/shot/take: %s/%s/%s' % (project, shot, TAKE))
 
-##	# HQ PROXY DIRTY HACK
-## no, no - you silly man. Versions only contain ONE path; we'll need to track representations if we gonna do this
 	# save versions on current shot
 	args = dict(projectdir = drives.feature+'solan2',
 	            versions_on_disk = versions_on_disk,
@@ -420,13 +318,11 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir,
 	            shot = shot,
 	            take = TAKE,
 	            commit=False)
-	_log_dict(2, args, verbosity)
 
 	db_versions_new, db_versions_updated = scan.save_versions(**args)
 	if db_versions_new:
-		_log1(1, 'New version: '+repr(db_versions_new), verbosity, start_time)
-	else:
-		_log1(1, 'Updating version: '+repr(db_versions_new), verbosity, start_time)
+		print('New version: '+repr(db_versions_new))
+	##else: LOG.debug('Updating version: '+repr(db_versions_new))
 
 	db_versions = db_versions_new + db_versions_updated
 	if db_versions_new:
@@ -463,85 +359,18 @@ def very_cheap_exposure_hack(db_versions):
 	if changed:
 		db_versions[0].commit()
 
-
 def _create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
-                      thumbnail_subprocess = True,
-                      start_time=0, verbosity=3, rotate=False):
-	_log1(1, 'Thumbnail start', verbosity, start_time)
-
-##	#thumbnail = db_versions[0].thumbnail
-##	# hacky: create thumbnails for each second shot
-##
-##	#log('%s - %s' % (TAKE.length_real, TAKE.length_real % 24))
-##	"""Only create thumbnail on first frame shot, and NOT filmstrip
-##		Dragon hangs while this is done, so better to let the animator decide
-##		when to do it inside qShot."""
-
-	# bug???
-	# cant run in subprocess if setting thumbnauil on record (nees to add it to THIS session)
-	# or is take using version thumbnail, cant remember
+                      thumbnail_subprocess = True, rotate=False):
 	has_thumbnails= any([v._thumbnail not in ('',None) for v in  db_versions])
 	if not has_thumbnails or refresh_thumbnail:# or TAKE.length_real > 1:
-		tm = time.time()
-		log('Create thumbnail')
+		##LOG.debug(('Create thumbnail')
 		for version in db_versions:
 			thumbnail_party.create_filmstrip2(version,
 			                                 refresh = True,
 			                                 rotate = rotate)
 
 		TAKE._thumbnail = db_versions[0]._thumbnail
-		log('commit TAKE: %s' % (TAKE))
 		TAKE.commit()
-		_log1(1, 'Thumbnail done', verbosity, start_time)
+		print('Thumbnail done')
 
-
-import qshot.loggers2 as loggers
-logname = loggers.getLogName(__file__)
-log = loggers.getLogger(logname).debug
-
-### From scan_scene_command.py
-##if __name__=='__main__':
-##	print '-'*100
-##	print 'SCRIPT',__file__
-##	print 'ARGS  ',' '.join(sys.argv[1:])
-##	print '-'*100
-##	if len(sys.argv)==1:
-##		projectname, takename = 'solan2', 'q002.0_s016.0_anim1_t1'
-##	else:
-##		projectname, takename = sys.argv[1], sys.argv[2]
-##	from qshot.sql.model import Take
-##	take = Take.find_one(Take.projectname==projectname,
-##	                     Take.code==takename)
-##	if len(sys.argv)==1:
-##		scan_cleanupdir(take)
-##	if len(sys.argv) > 3:
-##		scan_denoisedir(take)
-##	else:
-##		scan_convertdir(take)
-##
-##			if what in ('cleanup_shot', 'denoise_shot'):
-##		# cleanup_shot solan2 q002.0_s014.0
-##		shotnames = [x.strip() for x in takename.split(',')]
-##		takes = []
-##		if len(shotnames)==1:
-##			takes = Take.find(Take.projectname==projectname,
-##			                  Take.code.like(takename+'%'))
-##		else:
-##			ors = [Take.code.like(x+'%') for x in shotnames]
-##			takes = Take.find(Take.projectname==projectname, or_(*ors))
-##		for take in takes:
-##			if not take.status or take.status.lower() in ('omt','planned'):
-##				continue
-##			if what=='cleanup_shot':
-##				scan.scan_cleanupdir(take)
-##			else:
-##				scan.scan_denoisedir(take, refresh_thumbnail=False)
-##
-##
-##	else:
-##		take = Take.find_one(Take.projectname==projectname,
-##		                     Take.code==takename)
-##		if what=='cleanup':
-##			scan.scan_cleanupdir(take=False)
-##		if what=='denoise':
-##			scan.scan_denoisedir(take=False)
+# Deleted scan_denoisedir(), scan_cleanupdir(), _resolve_things() - 74ed1f1a6fab882ce72fed71fa5294d2efe7ed7e
