@@ -337,45 +337,6 @@ def set_take_main(take):
 		take.main = take.layer == 'anim1' and not take.status=='rej'
 	return take.main
 
-def _resolve_things(takedata, vrb, st):
-	# Get project and shot from database
-	takedata = qshot.core.compatibility.entity_dict(takedata)
-	try:
-		import qshot.sql.model as m
-		project = takedata.project
-		shot = takedata.shots[0]
-		assert isinstance(project, m.Project)
-		assert isinstance(shot, m.Shot)
-	except:
-		project = api.resolve('Project',
-	                      takedata['projectname'])
-		shot = api.resolve('Shot',
-	                       takedata['shotname'],
-	                       project,
-	                       joinedload=['sequence', 'tasks'])
-
-	_log1(3, u'Found project: ' + repr(project), vrb, st)
-	_log1(2, u'Found shot: ' + repr(shot), vrb, st)
-
-	if 'model.Take' in str(type(takedata)):
-		_log1(3, 'Take is already database record', vrb, st)
-		code = takedata.code
-		TAKE = takedata
-		takedata = takedata.extract() # hack
-	elif isinstance(takedata, (int,long)) \
-	     or (isinstance(takedata, dict) and 'id' in takedata):
-		TAKE = api.resolve('Take', takedata)
-		code = TAKE.code
-	else:
-		qshot.RAISE_HELL('Cant create take here')
-		code = api_take.get_code(**takedata)
-		# Get take from database. Create it if it doesn't exist.
-		# todo: Maybe `_update_or_create_take` is a little unintuitive
-		TAKE = api_take._update_or_create_take(
-		    code, project, shot, commit=False, **takedata)
-	return project, shot, code, TAKE, takedata
-
-
 def _read_xml_data(xmlfile):
 	# todo: Which camera to read
 	# todo: 2017-01 get, not set
@@ -411,88 +372,9 @@ def _read_xml_data(xmlfile):
 			return read()
 		except Exception as err:
 			#_log1(1, 'xml decode error: %s' % repr(err), vrb, st)
-			print 'xml decode error: %s' % repr(err)
+			print('xml decode error: %s' % repr(err))
 
-
-# improved a lot in 2.3.7
-def scan_denoisedir(takedata, refresh_thumbnail=True, commit=True,
-                    start_time=0, verbosity=3, local_shoot=None,
-                    thumbnail_subprocess=False):
-	print 'scan_denoisedir(**%s)' % str(locals())
-	vrb, st = verbosity, start_time
-	del(verbosity, start_time)
-
-	# CREATE TAKE if needed
-	project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
-	paths = take_paths.get_paths(**takedata)
-	exposure_dir = paths['plate_dir']
-	#if '/qvisten' in exposure_dir.lower():
-	#	exposure_dir = 'N:/' + exposure_dir[10:]
-	db_versions = _create_version(project, shot, TAKE, takedata,
-	                              paths['plate_dir'],
-	                              'denoise', vrb, st)
-
-	if not db_versions:
-		return
-
-	# NOT if missing frames, you fuck
-	if TAKE.status in ('Shoot Done','shoot_done', 'Resized','resized'):
-		TAKE.status = 'Denoised'
-		TAKE.commit()
-
-	# never rotate denoise thumbnail
-	#if db_versions:
-	if refresh_thumbnail or not db_versions[0]._thumbnail:
-		_create_thumbnail(project, TAKE, db_versions,
-			              refresh_thumbnail = True,
-			              thumbnail_subprocess = True,
-			              start_time = st,
-			              verbosity = vrb,
-			              rotate = 0)
-	TAKE.commit()
-	return TAKE
-
-
-def scan_cleanupdir(takedata, refresh_thumbnail=False, commit=True,
-                    start_time=0, verbosity=3, local_shoot=None,
-                    thumbnail_subprocess=False):
-	print 'scan_cleanupdir(**%s)' % str(locals())
-	vrb, st = verbosity, start_time
-	del(verbosity, start_time)
-
-	# CREATE TAKE if needed - refactor this!
-	project, shot, code, TAKE, takedata = _resolve_things(takedata, vrb, st)
-	paths = take_paths.get_paths(**takedata)
-	exposure_dir = paths['plate_dir']
-	exposure_dir = exposure_dir.replace('v001','v002')
-	#if '/qvisten' in exposure_dir.lower():
-	#	exposure_dir = 'N:/' + exposure_dir[10:]
-	if not exposure_dir.exists():
-		return TAKE
-	db_versions = _create_version(project, shot, TAKE, takedata,
-	                              exposure_dir,
-	                              'cleanup', vrb, st)
-
-	if not db_versions:
-		return TAKE
-		"""
-		(project, TAKE, db_versions, refresh_thumbnail,
-                      thumbnail_subprocess = True,
-                      start_time=0, verbosity=3, rotate=False):
-		"""
-	if TAKE.status in ('Shoot Done','shoot_done', 'Resized','resized','Denoised'):
-		TAKE.status = 'Cleanup'
-		TAKE.commit()
-
-	if refresh_thumbnail or not db_versions[0]._thumbnail:
-		_create_thumbnail(project, TAKE, db_versions,
-			              refresh_thumbnail = True,
-			              thumbnail_subprocess = True,
-			              start_time = st,
-			              verbosity = vrb,
-			              rotate = 0) # never rotate denoise thumbnail
-	TAKE.commit()
-	return TAKE
+# Deleted scan_denoisedir(), scan_cleanupdir(), _resolve_things() - 74ed1f1a6fab882ce72fed71fa5294d2efe7ed7e
 
 
 def _create_version(project, shot, TAKE, takedata, exposure_dir,
