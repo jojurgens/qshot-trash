@@ -1,4 +1,6 @@
+from __future__ import print_function as _print_function
 import time
+from datetime import datetime
 
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -37,18 +39,18 @@ def _log(prefix, level, text, verbosity, start_time=0):
 
 	if level <= verbosity:
 		if start_time:
-			print '{0}{1:>3}  {2:>5}: {3}'\
-			      .format(prefix, tb[-3][1], round(time.time()-start_time, 2), text)
+			print('{0}{1:>3}  {2:>5}: {3}'\
+			      .format(prefix, tb[-3][1], round(time.time()-start_time, 2), text))
 		else:
-			print '[%s] %s' % (prefix, text)
+			print('[%s] %s' % (prefix, text))
 
 
 def _log_dict(level, data, verbosity):
 	if level <= verbosity:
-		print '-'*100
+		print('-'*100)
 		for k in sorted(data.keys()):
 			_log('', 2, '{0:>16} - {1}'.format(k, data[k]), verbosity)
-		print '-'*100
+		print('-'*100)
 
 
 def _log1(level, text, verbosity, start_time=0, housekeeping=False):
@@ -67,12 +69,14 @@ def scan_takedir(take,
                  return_refactor = False,
                  force = False):
 	"""Check files in Dragonframe take folder and update various data in QShot"""
+	total_time = time.time()
 	no_events = qshot.sql.events.NO_EVENTS2
 	qshot.sql.events.NO_EVENTS2 = True
 	vrb, st = verbosity, start_time
 	del(verbosity, start_time)
 
 	TAKE = api.resolve('Take', take, joinedload=['shots'])
+	print('%s: Scanning %s' % (datetime.now().strftime('%H:%M:%S'), TAKE))
 
 	project = TAKE.project
 	if not TAKE.shots:
@@ -93,14 +97,14 @@ def scan_takedir(take,
 	else:
 		paths = take_paths.get_paths(**takedata)
 
-
+	# Extract xsheet data etc from take.xml
 	DATA = _read_xml_data(paths.xml)
 
 	tm = time.time()
 
 	# Read various camera related data from the take.xml file an add to DATA
 	#   (todo 2017-01: refactor so it just returns data)
-	length_xsheet = DATA.get('length_xsheet')
+	##length_xsheet = DATA.get('length_xsheet')
 	length_take_before_scan = TAKE.length_real
 	##print '    scan_takedir: read xml',round(time.time()-tm, 3)
 	#---------------------------------------------------------------------------
@@ -116,11 +120,10 @@ def scan_takedir(take,
 
 		# Check for raw frames if no jpg files found
 		if not files_fullres:
-			files_fullres = exposure_dir.listdir('*.cr3')
-			if not files_fullres:
-				files_fullres = exposure_dir.listdir('*.cr2')
-				if not files_fullres:
-					files_fullres = exposure_dir.listdir('*.nef')
+			for filetype in ('*.cr3', '*.cr2', '*.nef', '*.tif'):
+				files_fullres = exposure_dir.listdir(filetype)
+				if files_fullres:
+					break
 
 		print ('    scan_takedir: check folder - %s sec; %i jpg frames'
 	           % (round(time.time()-tm, 3), len(files_fullres)))
@@ -142,11 +145,11 @@ def scan_takedir(take,
 
 	#used when housekeeping
 	if TAKE.length_real != len(files_fullres):
-		print 'FILES  NEW LENGTH', TAKE, TAKE.length_real, len(files_fullres)
+		print('FILES  NEW LENGTH: %s - %s > %s' % (TAKE, TAKE.length_real, len(files_fullres)))
 	if 'length_xsheet' not in DATA:
-		print 'XML read error', TAKE
+		print('XML read error - %s' % TAKE)
 	elif TAKE.length_xsheet != DATA['length_xsheet']:
-		print 'XSHEET NEW LENGTH', TAKE, TAKE.length_xsheet, DATA['length_xsheet']
+		print('XSHEET  NEW LENGTH: %s - %s > %s' % (TAKE, TAKE.length_xsheet, DATA['length_xsheet']))
 
 	# 2017 update - set started to start frame of first frame in take, excluding backup frames
 ##	if files_fullres \
@@ -160,7 +163,7 @@ def scan_takedir(take,
 	   and TAKE.length_real == len(files_fullres) \
 	   and TAKE.length_xsheet == DATA.get('length_xsheet'):
 		# do nothing more
-		print 'Take unchanged'
+		print('Take unchanged')
 		if return_refactor:
 			return {'take': TAKE,
 			        'result': 'filecount_unchanged'}
@@ -208,7 +211,7 @@ def scan_takedir(take,
 	set_take_main(TAKE)
 ##	TAKE.commit()
 ##	_log1(2, u'Committed take '+repr(TAKE), vrb, st)
-##	_log1(1, 'length full/real: %s/%s' % (TAKE.length_full,TAKE.length_real), vrb, st)
+	print('    length full/real: %s/%s' % (TAKE.length_full, TAKE.length_real))
 
 	if length_take_before_scan != len(files_fullres)\
 	   or len(files_fullres) and not TAKE.versions:
@@ -219,7 +222,7 @@ def scan_takedir(take,
 		#print '#1 db versions', db_versions
 		#print '#2 db refresh_thumbnail', refresh_thumbnail
 		if any([getattr(v, '__NEW__', False) for v in db_versions]):
-			print 'NEW VERSIONS', db_versions
+			print('NEW VERSIONS: %s' % db_versions)
 		if db_versions:
 			if qshot.DEV:
 				_create_shot_thumbnail(refresh_thumbnail, project, shot, TAKE,
@@ -229,7 +232,7 @@ def scan_takedir(take,
 					_create_shot_thumbnail(refresh_thumbnail, project, shot, TAKE,
 					                       db_versions, thumbnail_subprocess, st, vrb)
 				except Exception as err:
-					print 'ERROR maybe refresh thumbnails', err
+					print('ERROR maybe refresh thumbnails - %s' % err)
 			#print '#4 refresh_thumbnail', refresh_thumbnail
 			#fitteprosessen(refresh_thumbnail, shot, st, project, vrb, TAKE, thumbnail_subprocess)
 	else:
@@ -250,45 +253,45 @@ def _set_filedates(take, paths, files_fullres):
 			files_by_date[f.modified().datetime] = f
 		oldest = sorted(files_by_date)[0]
 
-		if SET_OLDEST:
-			backup_by_date, oldest_backup = {}, None
-			if paths.backup_dir.exists():
-				for f in paths.backup_dir.listdir('*.jpg'):
-					backup_by_date[f.modified().datetime] = f
-				if backup_by_date:
-					oldest_backup =  sorted(backup_by_date)[0]
+		##if SET_OLDEST:
+		##	backup_by_date, oldest_backup = {}, None
+		##	if paths.backup_dir.exists():
+		##		for f in paths.backup_dir.listdir('*.jpg'):
+		##			backup_by_date[f.modified().datetime] = f
+		##		if backup_by_date:
+		##			oldest_backup =  sorted(backup_by_date)[0]
 
 		take.started = oldest
-		if SET_OLDEST:
-			take.oldest_frame = None
+		##if SET_OLDEST:
+		##	take.oldest_frame = None
 		if take.status in ('',None,'rdy','ip'):
 			take.finished = None
 		else:
 			take.finished = sorted(files_by_date)[-1]
 
 		# Add a user friendly note if dates are different. Using description column for now
-		if SET_OLDEST:
-			diff = 0
-			#if take.started: # print 'take: ',take.started,'\n','oldest',oldest
-			if backup_by_date:
-				# print 'oldest_backup: ',oldest_backup,'\n','oldest         ',oldest
-				if oldest > oldest_backup:
-					diff = (oldest - oldest_backup).total_seconds()
-				#else:
-				#	diff = (oldest_backup - oldest).total_seconds()
-
-				if diff > 2:
-					take.oldest_frame = oldest_backup
-					oldest_backup = oldest_backup.strftime('%B %d, %H.%M')
-					if diff < 120:
-						take.description = '%s seconds difference' % (int(diff))
-					elif diff < 7200:
-						take.description = '%s minutes difference' % (int(diff/60))
-					else:
-						take.description = '%s hours difference' % (int(diff/60/60))
-					print take.code, ' - ', take.description.replace('\n', ' - ')
-				else:
-					take.description = ''
+		##if SET_OLDEST:
+		##	diff = 0
+		##	#if take.started: # print 'take: ',take.started,'\n','oldest',oldest
+		##	if backup_by_date:
+		##		# print 'oldest_backup: ',oldest_backup,'\n','oldest         ',oldest
+		##		if oldest > oldest_backup:
+		##			diff = (oldest - oldest_backup).total_seconds()
+		##		#else:
+		##		#	diff = (oldest_backup - oldest).total_seconds()
+        ##
+		##		if diff > 2:
+		##			take.oldest_frame = oldest_backup
+		##			oldest_backup = oldest_backup.strftime('%B %d, %H.%M')
+		##			if diff < 120:
+		##				take.description = '%s seconds difference' % (int(diff))
+		##			elif diff < 7200:
+		##				take.description = '%s minutes difference' % (int(diff/60))
+		##			else:
+		##				take.description = '%s hours difference' % (int(diff/60/60))
+		##			print take.code, ' - ', take.description.replace('\n', ' - ')
+		##		else:
+		##			take.description = ''
 
 def _create_shot_thumbnail(refresh_thumbnail, project, shot, TAKE, db_versions,
                            thumbnail_subprocess, st, vrb):
@@ -300,7 +303,7 @@ def _create_shot_thumbnail(refresh_thumbnail, project, shot, TAKE, db_versions,
 
 		if len_thumb < len_version - 24:
 			# Update thumbnail if at least 24 frames have been shot since last time thumb was created
-			print ('_create_shot_thumbnail #1: thumb source: %i;  version length: %i' \
+			print('_create_shot_thumbnail #1: thumb source: %i;  version length: %i' \
 			       % (len_thumb, len_version))
 			refresh_thumbnail = True
 		elif TAKE.status.lower() in ('shoot done', 'denoised') \
@@ -363,8 +366,6 @@ def _read_xml_data(xmlfile):
 		DATA['comment'] = ' - '.join(DATA['comment'])
 		return DATA
 
-
-	return read()
 	if qshot.DEV:
 		return read()
 	else:
