@@ -7,28 +7,53 @@ if __name__=='__main__':
 
 from qshot import api
 import qshot.api.slate as api_slate
-from qshot.sql.model import Slate, Shot, Task
+from qshot.sql.model import Slate, Shot, Task, Take
+import qshot.sql.events
 import qshot.sql.helpers as sqh
 
 DRY_RUN = 'dev' in __file__.lower()
 DRY_RUN = False
 
+
 def cleanup_shots(projectname):
-	slates = Slate.find(Slate.projectname==projectname, joined_load=['shots'])
+	"""Update Shot.slatenames, Shot.slate_count"""
+	qshot.sql.events.NO_EVENTS2 = True
+	slates = Slate.find(Slate.projectname==projectname,
+						joined_load=['shots'])
 	shots = Shot.find(Shot.projectname==projectname, joinedload=['slates'], precommit=False)
 	for s in shots:
-		shotslates = sorted([sl for sl in s.slates if sl.status!='omt'], key=lambda x: x.code)
-		#if len(shotslates) != s.slate:
-		#	print('Set slatecount on shot %s: %s > %i' % (s.code, s.slatecount, len(shotslates)))
-		#	if not DRY_RUN:
-		#		s.slatecount = len(shotslates)
+		shotslates = sorted([sl for sl in s.slates
+							 if sl.status not in ('omt', 'purge')], key=lambda x: x.code)
 		slatenames = ' '.join([sl.code for sl in shotslates])
-		if s.slatenames != s.slatenames:
-			print("Update slatenames on shot %s: '%s' > '%i'" % (s.code, s.slatenames, slatenames))
+
+		if s.slatenames != slatenames:
+			print("Update slatenames on shot %s: '%s' > '%s'" % (s.code, s.slatenames, slatenames))
 			if not DRY_RUN:
 				s.slatenames = slatenames
+		if s.slate_count != len(shotslates):
+			print("Update slate_count on shot %s: %s > %i" % (s.code, s.slate_count, len(shotslates)))
+			if not DRY_RUN:
+				s.slate_count = len(shotslates)
 	if not DRY_RUN:
 		Shot.commit()
+	qshot.sql.events.NO_EVENTS2 = False
+
+def disconnect_orphan_slates(projectname):
+	slates = Slate.find(Slate.projectname==projectname,
+						Slate.status.in_(['purge']),
+						joined_load=['shots', 'assets', 'sequences'])
+	for sl in slates:
+		entities = sl.shots + sl.assets + sl.sequences
+		if entities:
+			print('%s - Remove entities: %s'
+				  % (sl, ', '.join(['%s/%s(%s)' % (e.entity_type, e.code, e.id)
+									for e in entities])))
+			if sl.shots:
+				api_slate.remove_entities(sl, sl.shots)
+			else:
+				sl.assets, sl.assetnames = [], ''
+			sl.sequences, sl.seqnames, sl.seqcount = [], '', 0
+
 
 def omit_orphan_slates(projectname):
 	slates = Slate.find(Slate.projectname==projectname, joined_load=['shots'])
@@ -53,6 +78,7 @@ def omit_orphan_slates(projectname):
 			print('Slate has no shots: %s' % slate.code)
 			omit.append(slate)
 		else:
+			# Redundant...
 			for s in slate.shots:
 				slatenames = ' '.join([sl.code for sl in s.slates])
 				if s.slatenames != slatenames:
@@ -61,21 +87,24 @@ def omit_orphan_slates(projectname):
 					print(s, slatenames)
 					something_changed = True
 
-		if all([s.retired for s in slate.shots]):
+		if slate.shots and all([s.retired for s in slate.shots]):
 			print('Slate only has deleted shots: %s' % slate.code)
 			omit.append(slate)
 
-		if all([s.status=='omt' for s in slate.shots]):
+		if slate.shots and all([s.status=='omt' for s in slate.shots]):
 			print('Slate only has omitted shots: %s - %s'
 				  % (slate.code, ','.join([s.code for s in slate.shots])))
 			omit.append(slate)
 
+		# redundant...
+		shots = [s for s in slate.shots if not s.retired]
+		shotnames = [s.code for s in slate.shots if not s.retired]
 		for col, value in [
-			['name',        api_slate.get_name([s.code for s in slate.shots])],
-			['shortname',   api_slate.get_shortname([s.code for s in slate.shots])],
-			['shotnames',   ','.join(sorted(set([s.code for s in slate.shots])))],
-			['time_of_day', ','.join(sorted(set([s.time_of_day for s in slate.shots if s.time_of_day])))],
-			['shotcount',   len(slate.shots)]]:
+			['name',        api_slate.get_name(shotnames)],
+			['shortname',   api_slate.get_shortname(shotnames)],
+			['shotnames',   ','.join(sorted(set(shotnames)))],
+			['time_of_day', ','.join(sorted(set([s.time_of_day for s in shots if s.time_of_day])))],
+			['shotcount',   len(shots)]]:
 			current_value = slate[col]
 			if current_value != value:
 				print("Update %s on '%s': '%s' > '%s'" % (col, slate.code, current_value, value))
@@ -95,7 +124,7 @@ def omit_orphan_slates(projectname):
 			print('DRY_RUN: Set omit on %s' % ', '.join([sl.code for sl in omit]))
 		else:
 			for sl in omit:
-				sl.status='omt'
+				sl.status='purg'
 			Slate.commit()
 			print('-'*80)
 	else:
@@ -112,7 +141,6 @@ def sync_slate_takes(projectname):
 			if not DRY_RUN:
 				sl.takecount = len(takes)
 				sl.takenames  = ','.join(sorted(set([t.code for t in sl.takes])))
-
 
 	for sl in slates:
 		takes = [t for t in sl.takes if not t.retired]
@@ -162,8 +190,49 @@ def sync_slate_takes(projectname):
 								if not DRY_RUN:
 									v.rotate = t.rotate
 	if not DRY_RUN:
-		print('')
 		Slate.commit()
+##
+##def set_take_status(projectname):
+##	slates = Slate.find(Slate.projectname==projectname,
+##						Slate.take_count>0,
+##						joined_load=['takes', 'shots'])
+##
+
+##def set_slate_dates(projectname, in_progress=False, ignore_task_status=True, **kwargs):
+##	slates = Slate.find(Slate.projectname==projectname,
+##						Slate.take_count>0,
+##						joined_load=['takes', 'shots'])
+##	#shots = get_shots(projectname, in_progress, ignore_task_status, **kwargs)
+##	#shots.takes
+##	#shots.fetch_tasks(step='shoot')
+##	for slate in slates: # s = shots[0]
+##		if not sl.takes:
+##			continue
+####		if s.tasks:
+####			assert len(s.tasks)<2
+##		start_times, finish_times = {}, {}
+##		for t in sl.takes:
+##			start_times[t.started] = t
+##			finish_times[t.finished] = t
+##		start_times  = sorted([dt for dt in start_times.keys() if dt])
+##		finish_times = sorted([dt for dt in finish_times.keys() if dt])
+##
+##		if start_times:
+##			s.setattr('shoot_started', start_times[0])
+##			if s.shoot_week is None and any([t.status in ('Shoot Done','Denoised','ip') for t in s.takes]):
+##				s.setattr('shoot_week', start_times[0].isocalendar()[1])
+##		else:
+##			s.setattr('shoot_started', None)
+##			s.setattr('shoot_week', None)
+##		if s.tasks:
+##			if s.tasks[0].status in ('fin','apr') and finish_times:
+##				s.setattr('shoot_finished', finish_times[-1])
+##			else:
+##				s.setattr('shoot_finished', None)
+##
+##	shots[0].commit()
+
+
 
 def sync_slates_assets(projectname):
 	slates = Slate.find(Slate.projectname==projectname,
@@ -194,7 +263,7 @@ def sync_shot_tags(projectname):
 		tags = '#'.join([s.tagstr for s in sl.shots if s.tagstr])
 		tagstr = '#'.join(sorted(set(tags.split('#'))))
 		if sl.shot_tags != tagstr:
-			print("Set shot_tags on %s to '%s'" % (sl.code, tagstr))
+			print("Set shot_tags on %s> '%s' > '%s'" % (sl.code, sl.shot_tags, tagstr))
 			if not DRY_RUN:
 				sl.shot_tags = tagstr
 	if not DRY_RUN:
@@ -216,7 +285,7 @@ def make_slates_for_new_shots(projectname):
 		else:
 			slate = api_slate.create_slate(s.project, s, status='new', commit=False)
 			slates.append(slate)
-			print('Create slate %s' % slate)
+			print('Create slate %s on %s' % (slate, s))
 	if slates:
 		print('Created %i new slates\n' % len(slates))
 		if not DRY_RUN:
@@ -225,16 +294,17 @@ def make_slates_for_new_shots(projectname):
 		print('No new shots to make slates for')
 
 def set_task_status(projectname):
+	ignore_statuses = ['', 'omt', 'purge', 'rej', 'new']
 	slates = Slate.find(Slate.projectname==projectname,
-						Slate.status.notin_(['', 'new']),
+						Slate.status.notin_(ignore_statuses),
 						joinedload=['shots'])
-	shots = Shot.find(Shot.projectname==projectname, joinedload=['tasks'], precommit=False)
+	shots = Shot.find(Shot.projectname==projectname,
+					  Shot.status!='omt',
+					  joinedload=['tasks'], precommit=False)
 	create = []
 	update = []
 	for sl in slates:
 		for s in sl.shots:
-			#if s.status=='omt':
-
 			tasks = [t for t in s.tasks if t.step=='shoot']
 			if not tasks:
 				print('Create shoot task on shot %s (%s/%s)' % (s.code, sl.status, sl.lighting_camera))
@@ -248,13 +318,14 @@ def set_task_status(projectname):
 					taskchanges = []
 					for slatecol, taskcol in [('status', 'status'),
 											  ('lighting_camera', 'usernames')]:
-						if sl[slatecol] != t[taskcol]:
-							if t not in update:
-								#print('Set %s on task %s to %s' % (taskcol, t.code, sl[slatecol]))
-								taskchanges.append('%s to %s' % (taskcol, sl[slatecol]))
-								update.append(t)
-								if not DRY_RUN:
-									t[taskcol] = sl[slatecol]
+						if sl['status'] not in ignore_statuses:
+							if sl[slatecol] != t[taskcol]:
+								if t not in update:
+									# print("Change %s on task %s from '%s' to '%s'" % (taskcol, t.code, t[taskcol], sl[slatecol]))
+									taskchanges.append('%s: %s > %s' % (taskcol, t[taskcol],  sl[slatecol]))
+									update.append(t)
+									if not DRY_RUN:
+										t[taskcol] = sl[slatecol]
 					if taskchanges:
 						print('Update %s: Set %s' % (t.code, ', '.join(taskchanges)))
 
@@ -268,38 +339,49 @@ def set_task_status(projectname):
 	if not DRY_RUN:
 		Task.commit()
 
+def run(operation, projectname='kardemommeby'):
+	if operation not in (
+		'all', 'make_slates_for_new_shots', 'omit_orphan_slates',
+		'sync_slate_takes', 'sync_slates_assets', 'set_task_status',
+		'set_name_and_count_columns', 'disconnect_orphan_slates',
+		'sync_shot_tags', 'cleanup_shots'):
+		raise qshot.ArgumentError(operation)
+
+	if operation=='disconnect_orphan_slates':
+		disconnect_orphan_slates(projectname)
+		return
+
+	if operation in ('all', 'make_slates_for_new_shots'):
+		make_slates_for_new_shots(projectname)
+
+	if operation in ('all', 'omit_orphan_slates'):
+		omit_orphan_slates(projectname)
+
+	if operation in ('all', 'sync_slate_takes'):
+		sync_slate_takes(projectname)
+
+	if operation in ('all', 'sync_slates_assets'):
+		sync_slates_assets(projectname)
+
+	if operation in ('all', 'set_task_status'):
+		set_task_status(projectname)
+
+	if operation in ('all', 'set_name_and_count_columns'):
+		set_name_and_count_columns(projectname)
+
+	if operation in ('all', 'sync_shot_tags'):
+		sync_shot_tags(projectname)
+
+	if operation in ('all', 'cleanup_shots'):
+		cleanup_shots(projectname)
 
 
 if __name__=='__main__':
-	if len(sys.argv)==1:
-		sqh.replace_sessions(caller=__name__)
-		if DRY_RUN:
-			print('DRY_RUN - no changes will be saved')
-		set_task_status('kardemommeby')
-		make_slates_for_new_shots('kardemommeby')
-		sync_slate_takes('kardemommeby')
-		omit_orphan_slates('kardemommeby')
-		sync_slates_assets('kardemommeby')
-		set_name_and_count_columns('kardemommeby')
-		print('Done')
-		import time
-		time.sleep(5)
-	elif sys.argv[1] == 'set_task_status':
-		set_task_status('kardemommeby')
-	elif sys.argv[1] == 'make_slates_for_new_shots':
-		make_slates_for_new_shots('kardemommeby')
-	elif sys.argv[1] == 'sync_slate_takes':
-		sync_slate_takes('kardemommeby')
-	elif sys.argv[1] == 'omit_orphan_slates':
-		omit_orphan_slates('kardemommeby')
-	elif sys.argv[1] == 'sync_slates_assets':
-		sync_slates_assets('kardemommeby')
-	elif sys.argv[1] == 'set_name_and_count_columns':
-		set_name_and_count_columns('kardemommeby')
-	elif sys.argv[1] == 'cleanup_shots':
-		cleanup_shots('kardemommeby')
-	elif sys.argv[1]=='sync_shot_tags':
-		sync_shot_tags('kardemommeby')
-	else:
-		raise Exception(sys.argv[1])
+	from qshot import LoggedInUser
+	LoggedInUser.set_user('qshot')
 
+	if DRY_RUN:
+		print('DRY_RUN - no changes will be saved')
+
+	operation = sys.argv[1] if len(sys.argv)>1 else 'all'
+	run(operation)
