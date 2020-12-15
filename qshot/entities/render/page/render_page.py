@@ -80,7 +80,6 @@ class Page(entity_page.EntityPage):
 			self._updateInfoStrip()
 
 	def _command_delegator(self, what, args):
-		import qshot.programs.qube.commands as qcmd
 		entities = self._pageSelectedEntities()
 		ids = [x['id'] for x in entities]
 
@@ -98,6 +97,7 @@ class Page(entity_page.EntityPage):
 
 		elif what in (c.qube_block_purge, c.qube_block_finish,
 		              c.qube_unblock, c.qube_kill):
+			import qshot.programs.qube.commands as qcmd
 			result = qcmd._gui_command(what, ids, self.widget)
 
 			if what==c.qube_block_finish and result.get('success'):

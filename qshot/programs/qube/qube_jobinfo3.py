@@ -4,7 +4,6 @@ several other scripts here.
 """
 
 from __future__ import division
-from __future__ import print_function
 import time, sys, os
 import datetime as dt
 import csv
@@ -32,11 +31,10 @@ if completed != 0:
 print jobs[0]['name'], agenda['host'], str(started), str(completed)
 """
 
-import _qb as qb
+import qb
 from qshot import Path, sdict
 import qshot.programs.qube.qube_db as qdb
 import qshot.programs.qube.arnold_info as arninf
-import qshot.programs.qube.resolve as qbresolve
 
 SUBJOBS = False
 AGENDA = True
@@ -68,7 +66,7 @@ def get_jobs(jobs=None, agenda=True, subjobs=False, status='', resolve_entities=
 		elif jobs and all([isinstance(j, (int,long)) for j in jobs]):
 			# If `jobs` is list of ids; fetch jobs corresponding jobs
 			jobs = qb.jobinfo(id=jobs, agenda=agenda, subjobs=subjobs)
-		print('Found %i jobs in %s sec' % (len(jobs), round(time.time()-tm, 1)))
+		print 'Found %i jobs in %s sec' % (len(jobs), round(time.time()-tm, 1))
 
 	#jobs = [j for j in jobs if ('kutoppen' in j['name'] and 'arnold' in j['name'])]
 	# --------------------------------------------------------------------------
@@ -78,7 +76,7 @@ def get_jobs(jobs=None, agenda=True, subjobs=False, status='', resolve_entities=
 	tm = time.time()
 	for job in jobs:
 		convert_timestamps('job', job, in_place=True)
-	print('convert_timestamps: %s sec' % (round(time.time()-tm, 1)))
+	print 'convert_timestamps: %s sec' % (round(time.time()-tm, 1))
 
 	# --------------------------------------------------------------------------
 
@@ -88,7 +86,7 @@ def get_jobs(jobs=None, agenda=True, subjobs=False, status='', resolve_entities=
 	for job in jobs:
 		if 'agenda' in job:
 			add_hostinfo(HOSTS, job['agenda'], in_place=True)
-	print('add_hostinfo: %s sec' % (round(time.time()-tm, 1)))
+	print 'add_hostinfo: %s sec' % (round(time.time()-tm, 1))
 
 	# --------------------------------------------------------------------------
 
@@ -101,7 +99,7 @@ def get_jobs(jobs=None, agenda=True, subjobs=False, status='', resolve_entities=
 		##arninf.extract_arnold_info_from_agenda(job, tables=False)
 		if job['timecomplete']:
 			job['week'] = job['timecomplete'].isocalendar()[1]
-	print('calculate_durations: %s sec' % (round(time.time()-tm, 1)))
+	print 'calculate_durations: %s sec' % (round(time.time()-tm, 1))
 
 	# --------------------------------------------------------------------------
 
@@ -112,7 +110,7 @@ def get_jobs(jobs=None, agenda=True, subjobs=False, status='', resolve_entities=
 		arninf.extract_arnold_info_from_agenda(job, tables=False)
 		if job['timecomplete']:
 			job['week'] = job['timecomplete'].isocalendar()[1]
-	print('extract_arnold_info: %s sec' % (round(time.time()-tm, 1)))
+	print 'extract_arnold_info: %s sec' % (round(time.time()-tm, 1))
 
 	# --------------------------------------------------------------------------
 
@@ -128,6 +126,7 @@ def get_jobs(jobs=None, agenda=True, subjobs=False, status='', resolve_entities=
 		#else:
 		#	job['arnold'] = None
 		if resolve_entities:
+			import qshot.programs.qube.resolve as qbresolve
 			projectname, shotname, step, rtype = \
 				qbresolve.entities_from_jobname(job['name'], error_level='warn')
 
@@ -151,7 +150,7 @@ def get_jobs(jobs=None, agenda=True, subjobs=False, status='', resolve_entities=
 			          '_step', '_rendertype']:
 				job[k] = ''
 
-	print('get_jobs: %s sec' % (round(time.time()-tm, 1)))
+	print 'get_jobs: %s sec' % (round(time.time()-tm, 1))
 	return jobs
 
 #deprecated def __calculateAvgFrameDurationValue(job):
@@ -521,7 +520,7 @@ def get_running_agendas(jobs=None):
 		for ag in job['agenda']:
 			if ag['status'] == 'running':
 				agendas.append(ag)
-	print('get_running_agendas: %i agendas in %s sec' % (len(agendas), round(time.time()-tm, 1)))
+	print 'get_running_agendas: %i agendas in %s sec' % (len(agendas), round(time.time()-tm, 1))
 	return agendas
 
 def filter_jobs_by_agenda(agendas):

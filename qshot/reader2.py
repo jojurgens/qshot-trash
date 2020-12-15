@@ -156,10 +156,6 @@ if 1:
 			                                       resolve_relation_names=True,
 			                                       **filters)#query_name = 'GET_FUCKSHIT Gallery',
 
-		elif entity_type=='Qube':
-			import qshot.entities.qube.page.qube_load as qube_load
-			result = qube_load.load(query_name=query_name, **filters)
-
 		elif entity_type=='Computer':
 			import qshot.entities.computer.page.computer_load as computer_load
 			result = computer_load.load(filters, query_name=query_name)

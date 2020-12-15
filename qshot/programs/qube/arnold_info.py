@@ -1,18 +1,7 @@
-from __future__ import print_function
 from warnings import warn
 import os,sys,time
 import datetime as dt
-# ------------------------------------------------------------------------------
-# set sys.path
-if __name__=='__main__':
-	import imp
-	x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot':
-		x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-# ------------------------------------------------------------------------------
-
-import _qb as qb
+import qb
 from qshot import Path
 import qshot.sql.helpers as sqh
 import qube_db as qdb
@@ -124,15 +113,6 @@ def _parse_highlights(job, highlights):
 			if use>1:
 				cpu_uses.append(float(use))
 
-		# We COULD store the time it takes to init the render (loading textures
-		# and setting up stuff - everything that happens before actual
-		# rendering), but it's kind'a pointless since these values will vary
-		# wildly depending on what machine the frame runs on
-		##if 'node initialization done' in line:
-		##	time_str = line.split('\t')[1].split(' ')[0]
-		##	h, m, s = time_str.split(':')
-		##	init_times.append(int(h) * 3600 + int(m) * 60 + int(s))
-
 	if not peaks:
 		# Extract highest number from general print statements
 		# eg '00:14:35 15212MB | 75% done - 1680 rays/pixel'
@@ -157,61 +137,4 @@ def _parse_highlights(job, highlights):
 		warn('TOO PEAKY: %s/%s' % (job['id'],job['name']))
 	if len(cpu_uses) > 2:
 		warn('TOO USEY: %s/%s' % (job['id'],job['name'])) # 168930 176499 180617 181137
-	return peaks[0],  cpu_uses[-1] #, init_times[0], init_times[-1]
-
-
-def main(jobids, updatedAfter=60, chunksize=100):
-	"""
-	Runs ``extract_arnold_info_from_agenda()`` on all jobs since the point in
-	time specified by ``updatedAfter``. This can be given as number of minutes
-	or as a datetime instance.
-	"""
-	# Arguments use camel case, since that's what qb.jobinfo does.
-	# FixMe: Exact same code for getting jobs in qube_cache and arnold_info
-	# FixMe: Should yield job chunks
-	if isinstance(jobids, (int,long)):
-		jobids = [jobids]
-	jobids = jobids[:] if jobids else None
-
-	# First get ids only from qb.query for jobs updated after given data,
-	# or for the last given number of minutes
-	if not jobids:
-		tm = time.time()
-		if isinstance(updatedAfter, int):
-			updatedAfter = dt.datetime.now() - dt.timedelta(minutes=updatedAfter)
-		elif updatedAfter is not None:
-			assert isinstance(updatedAfter, (dt.date, dt.datetime))
-
-		jobids = qdb.jobquery_wait_retry(basicFields=['id'],
-		                                 updatedAfter=updatedAfter)
-
-		jobids = [x['id'] for x in jobids if id not in (165977,)]
-		print('qube_cache %s:  %i jobs in %s sec (updated after %s)'
-		      % (dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S'),
-		         len(jobids), round(time.time()-tm, 3), updatedAfter))
-
-	# Divide fetched job ids into `chunksize` number of jobs to process at a time
-	chunks = [jobids[x:x+chunksize] for x in xrange(0, len(jobids), chunksize)]
-
-	result = []
-	count_offset = 0
-	for i, chunk in enumerate(chunks):
-		# Get the actual Qube jobs - using either the jobs that have been updated
-		# in the last hour (or whatever `updatedAfter` is set to), or the specific ids that were passed
-		tm = time.time()
-		jobs = qb.jobinfo(id=chunk, agenda=True)
-		print('\nQUBE API: %i jobs in %s sec - (chunk %i of %i, %i total)'
-	          % (len(chunk), round(time.time()-tm, 3), i+1, len(chunks), len(jobids)))
-
-		# Update relevant columns in cache. On any job that is changed, dirty is
-		# set to 1 in the cache table, so that we'll know they need mre processing by whichever script does whatever
-		for job in jobs:
-			info = extract_arnold_info_from_agenda(job)#, count_offset=count_offset, total_count=len(jobids))
-			result.append((job, info))
-		count_offset += len(jobs)
-	return result
-
-
-if __name__=='__main__':
-	dt.datetime(2018, 12, 26)
-	main(None, updatedAfter=600)
+	return peaks[0],  cpu_uses[-1]

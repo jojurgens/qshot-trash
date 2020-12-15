@@ -3,7 +3,7 @@ from __future__ import print_function
 import time
 import datetime as dt
 import qshot
-import qshot.programs.qube._qb as qb
+import qb
 import qshot.api as api
 import qshot.programs.qube.qube_db as qdb
 

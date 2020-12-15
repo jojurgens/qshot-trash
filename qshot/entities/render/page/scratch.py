@@ -10,7 +10,6 @@ LOG = _loggers.getLogger(_loggers.getLogName(__file__))
 
 import qshot.api as api
 from qshot import api
-import qshot.programs.qube._qb
 from qshot.qt import QtGui, QtCore, Qt
 
 
@@ -22,13 +21,6 @@ def make_condition(clauses):
 	return {}
 
 def getfuckingQubeFilters(self, caller='', resolveShots=None):
-	# **************************************************************************
-	# FIXME: We have Qube filtering stuff in both
-	# C:\qvisten_pipeline\qshot-dev\qshot\entities\shot\page\shot_sidebar_scratch.py
-	# C:\qvisten_pipeline\qshot-dev\qshot\entities\render\page\scratch.py
-	# render.page.scratch.getfuckingQubeFilters calls shot_sidebar_scratch.getQubeFilters,
-	# but there is someoverlap.
-	# **************************************************************************
 	standardFilters = self.get_standard_filters(caller)
 	if standardFilters.pop('custom_search_filter', None):
 		qshot.RAISE_HELL('get_standard_filters')
@@ -171,20 +163,6 @@ def loadMainRenderPage(self, conditions):
 
 def cleanupResult(jobs, callback=None):
 	"""Fill in some more info about each job from Qube's pfx_dw.job_fact table"""
-	# TODO: This should be done by RenderJob api.entity
-	# Fill in some more info about each job from Qube's pfx_dw.job_fact table
-
-	##if qshot.debug.qube_queries:
-	##	try:
-	##		pfx_jobfacts = get_job_facts(jobs)
-	##		pfx_jobfacts = dict((x['id'],x) for x in pfx_jobfacts)
-	##	except MySQLdb.OperationalError:
-	##		# We don't have access to the Qube database. Are we running this at Qvisten?
-	##		pfx_jobfacts = {}
-	##else:
-	##	pfx_jobfacts = {}
-
-	##pfx_columns = ['week_complete','week_submit', 'cpu_hours','cpu_avg','work_avg']
 	for job in jobs:
 		job['entity_type'] = 'Renderjob'
 
@@ -193,75 +171,19 @@ def cleanupResult(jobs, callback=None):
 			job['status'] = job['status_override']
 
 		if not job['rendertype_override']:
-			#job['rendertype_orig'] = job['rendertype']
 			job['rendertype_override'] = job['rendertype']
-		#else:
-		#	job['rendertype_override'] = job['rendertype_orig'] = ''
 
 		if job['rendertype_override'].startswith('render_'):
-			job['rendertype_override']=job['rendertype_override']#.replace('render_','').capitalize()
+			job['rendertype_override']=job['rendertype_override']
 		else:
-			job['rendertype_override']=job['rendertype_override']#.capitalize()
+			job['rendertype_override']=job['rendertype_override']
 
-		##if job['id'] in pfx_jobfacts:
-		##	for k in pfx_columns:
-		##		job[str(k)] = pfx_jobfacts[job['id']][k]
-		##	for k in ('cpu_hours','cpu_avg','work_avg'):
-		##		if job[k]:
-		##			job[k] = round(job[k],1)
-        ##
-		##	if job['week_complete']:
-		##		if job['timecomplete']:
-		##			job['week'] = [job['timecomplete'].year, job['week_complete']]
-		##		else:
-		##			# Failed on (208433L, 'kutoppen: q019.0_s009.0 - custom_bg v003 (arnold, borja)')
-		##			job['week'] = [2018, job['week_complete']]
-		##	elif job['timesubmit']:
-		##		job['week'] = [job['timesubmit'].year, job['week_submit']]
-		##	else:
-		##		job['week'] = [2042, 666]
-		##else:
 		job.update({'week': [None, None],
 	                'cpu_hours': None,
 	                'cpu_avg': None,
 	                'work_avg': None})
 	if callback:
 		callback(jobs)
-
-	""" QS3 - just removed in Qs2
-	rendertypes = {
-	    "ass"           : 'Ass',
-	    "cache"         : 'Cache',
-	    "comp"          : 'Comp',
-	    "render_extra"  : 'Extra layers',
-	    "render_main"   : 'Main',
-	    "render_preview": 'Preview',
-	    "render_still"  : 'Still',
-	    "rvio"          : 'Rvio'
-	    }
-	# Set a few more columns programmatically
-	for i, job in enumerate(jobs):
-		job['rendertype'] = rendertypes.get(job['rendertype'], job['rendertype'])
-		for k in ('peak','cpu_use',):
-			if job[k]==-2:
-				job[k] = None
-
-		if 'houdini' in job['name'].lower():
-			job['type'] = 'Houdini'
-			job['frames'] = ''
-		elif 'nuke' in job['name'].lower():
-			job['type'] = 'Nuke'
-		else:
-			job['type'] = 'Arnold'
-
-		job['code']       = '%03d' % i
-		job['projectname'] = 'projectname'
-		job['entity_type']= 'Render'\
-	"""
-##	# Jesus, this is ugly. Refactor piled on top of refactor.
-##	pageGrid = self.pageGrid if hasattr(self, 'pageGrid') else self.PAGEDADDY.pageGrid
-##	pageGrid.LOADER.fillGrid(jobs, emit_selection_changed=True, caller='Render Page.load')
-
 
 def get_job_facts(jobs):
 	"""Get job info from Qube's pfx_dw.job_fact table, matching on project and shotname"""
@@ -279,8 +201,6 @@ def get_job_facts(jobs):
 	    DATE_FORMAT(FROM_UNIXTIME(`job_timecomplete`),'%Y-%m-%d') AS 'completed'
 	FROM job_fact
 	WHERE job_id IN ({0})""".format(','.join(map(str, [x['id'] for x in jobs])))
-	if not qshot.programs.qube._qb.ENABLE_QUBE:
-		return {}
 	import qshot.programs.qube.qube_db as qdb
 	pfx_jobfacts = qdb.execute_query(querystr, 'pfx_dw')
 	for job in pfx_jobfacts:

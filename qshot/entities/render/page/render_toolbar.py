@@ -49,9 +49,9 @@ class ToolBar(ToolBar):
 		if not isRenderPage:
 			[b.setFixedSize(24,24) for b in (self._qubeButt,self.openButton, self.playButton)]
 
-		self.addWidget(QtGui.QLabel('  '))
-		self.syncLabel = SyncLabel(self)
-		self.addWidget(self.syncLabel)
+		##self.addWidget(QtGui.QLabel('  '))
+		##self.syncLabel = SyncLabel(self)
+		##self.addWidget(self.syncLabel)
 
 		if not isRenderPage:
 			import qshot.entities.render.page as renderpage
@@ -157,82 +157,3 @@ shot has been failing on the farm.<br><br>
 <b>Cpu Hours</b>: Total hours spent rendering - including retries."""
 		QtGui.QMessageBox.information(self, 'Help', text,
 		                              QtGui.QMessageBox.Ok)
-
-
-class SyncPointThread(QtCore.QThread):
-	got_date = QtCore.Signal(str, str)
-	def __init__(self, parent):
-		super(SyncPointThread, self).__init__(parent)
-		self.sleep = 60
-
-	def run(self):
-		while 1:
-			time.sleep(self.sleep) # sleep first, so we don't call this straight away when page is bult
-			text, tip = self._get_syncpoint_text()
-			self.got_date.emit(text, tip)
-
-	def _get_syncpoint_text(self):
-		import qshot.programs.qube.qube_cache as qube_cache
-		import qshot.programs.qube.qube_db as qdb
-		import qshot.lib.helpers as h
-		syncpoint = qdb.get_syncpoint(qube_cache.SYNCPOINT_GROUP, scoped_session=True)
-		if syncpoint:
-			text = syncpoint['updated_at'].strftime('Synced %H:%M')
-			tooltip = syncpoint['updated_at'].strftime('Synced %A, %B %d - %H:%M')
-			return text, tooltip
-		else:
-			return ('', '') if qshot.DEV else ('','')
-
-class _GetSyncPointThread(QtCore.QThread):
-	got_date = QtCore.Signal(str, str)
-	def run(self):
-		time.sleep(10)
-		import qshot.programs.qube.qube_cache as qube_cache
-		import qshot.programs.qube.qube_db as qdb
-		syncpoint = qdb.get_syncpoint(qube_cache.SYNCPOINT_GROUP, scoped_session=True)
-		if syncpoint:
-			text = syncpoint['updated_at'].strftime('Synced %H:%M')
-			tooltip = syncpoint['updated_at'].strftime('Synced %A, %B %d - %H:%M')
-			self.got_date.emit(text, tooltip)
-
-class SyncLabel(QtGui.QPushButton):
-	def __init__(self, parent):
-		super(SyncLabel, self).__init__(parent)
-		self.setText('')
-		self.setFixedHeight(20)
-		self.setFlat(True)
-
-		import qshot.programs.qube._qb as _qb
-		if not _qb.ENABLE_QUBE:
-			self.setText('Qube not available')
-			self.setStyleSheet('font-weight:bold; color:red')
-		else:
-			self.thread = SyncPointThread(self)
-			self.thread.start()
-			self.thread.got_date.connect(self.update)
-			self.clicked.connect(self.runSync)
-
-		self._syncPointThread = _GetSyncPointThread(self)
-		self._syncPointThread.got_date.connect(self.update)
-		self._syncPointThread.start()
-
-	def runSync(self):
-		self.setText('Running Sync...')
-		QtGui.QApplication.processEvents()
-		QtCore.QTimer.singleShot(3000, lambda: self.setCursor(Qt.ArrowCursor))
-
-		script = os.path.normpath(qshot.PACKAGE_ROOT + '/scripts/maintenance/run_qube_batch_scripts.py')
-		start_sync = dt.datetime.now().strftime('Synced %H:%M')
-
-		import qshot.qt.process_dialog as prc
-		self.progressDialog = prc.run(self, script,
-		                              autoRun=False, autoClose=True, showStartButton=False,
-		                              showProgressBar=False)
-		self.progressDialog[1].finished.connect(lambda: self.update(start_sync, ''))
-		self.progressDialog[1].run()
-
-	def update(self, title, tooltip):
-		self.setIcon(qicons.actions.sync.QIcon)
-		self.setText(title)
-		self.setToolTip(tooltip)
-		self.parent().signal_reload_grid.emit()

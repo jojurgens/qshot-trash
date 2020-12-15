@@ -253,7 +253,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 
 	# SidebarRight tabs
 	def _addQubeTab(self):
-		import qshot.entities.qube.page.qube_frames_tab as qubetab
+		import qshot.entities.render.page.qube_frames_panel as qubetab
 		tabs = self.tabs['bottom']
 		tabs.append(['QubeFramesTab',
 		             {'class': qubetab.QubeFramesTab,
@@ -275,8 +275,8 @@ class TabConfig(splitTabManager.SplitTabManager):
 			##	from qshot.entities.render.page.jobinfo_panel import JobInfoPanel
 			##	return JobInfoPanel(*x, **xx)
 			##lazyLoadJobInfoPanel._tabRefactor = True
-			if 0:
-				from qshot.entities.render.page.jobinfo_panel import JobInfoPanel
+			#if 0:
+			from qshot.entities.render.page.jobinfo_panel import JobInfoPanel
 			TABS.append(['jobinfo',
 				         {#'class': lazyLoadJobInfoPanel,
 			              'class': 'qshot.entities.render.page.jobinfo_panel.JobInfoPanel',

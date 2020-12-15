@@ -1,90 +1,45 @@
-import time
+import os, sys
+import datetime as dt
+import qshot
+import qshot.lib.helpers as h
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.icons2 as qicons
-import qshot.qgrid2.columns as qgrid_columns
-from qshot.loggers2 import getLogger
-import qshot.qgrid2.data
-import qshot.qgrid2.delegates
-import qshot.programs.dragon.cuts as cuts
+import qshot.config as CONFIG
+import qshot.gui.pages.tabs as tabs
+import qshot.gui.pages.entity_page as entity_page
 import qshot.qgrid2.delegates as qgrid_delegates
+import qshot.qgrid2.data as qgrid_data
+import qshot.qgrid2.columns as qgrid_columns
 import qshot.qt.style.config.color as colorconf
 from qshot.qt.color import Color2
 
-_LOGNAME = 'qshot.entities.user.page.user_columns'
-
-
-"""
-jobStatusColors = {
-    'bg': {
-        'complete': wx.Color(216,229,254),
-        'failed': wx.Color(255,216,216),
-        'killed': wx.Color(230,220,200),
-        'dying': wx.Color(245,235,215),
-        'badlogin': wx.Color(255,220,220),
-        'running': wx.Color(216,255,216),
-        'failing': wx.Color(225,160,122),
-        'blocked': wx.Color(255,255,200),
-        'pending': wx.Color(255,255,255),
-    },
-    'fg': {
-        'complete': wx.Color(0,0,255),
-        'failed': wx.Color(255,0,0),
-        'killed': wx.Color(0,0,0),
-        'dying': wx.Color(25,25,25),
-        'badlogin': wx.Color(0,0,0),
-        'running': wx.Color(0,178,0),
-        'pending': wx.Color(128,128,128),
-        'blocked': wx.Color(255,255,0),
-        'suspended': wx.Color(255,255,0),
-        'failing': wx.Color(225,140,105),
-    }
-}
-"""
-
-IS_DEV = False
-class ColumnConfig(qgrid_columns.ColumnConfig2):
+class ColumnConfig(qgrid_columns.ColumnConfig2):#import qshot.qgrid2.grid_delegate as delegate
 	def __init__(self, project, gridConfig):
 		self._refactoringStuff(project, gridConfig)
-		SM = project['code'] in ('hakkebakke','solan3')
-
 		_columns_config = [
-		    ('id'                 ,   'kuk'                 , 'str', False, False, {}),
-		    ('host'               ,   'Host'                , 'str', False, True, {}),
-		    ('state'              ,   'Qube\nState'         , 'str', False, True, {}),
-		    #('comprank_group'    ,   'Rank\nGroup'         , 'str', False, True, {}),
-		    ('host_comprank'      ,   'Comp\nRank'          , 'str', False, True, {}),
-		    ('host_owner'         ,   'Host\nOwner'         , 'str', False, True, {}),
-		    ('host_ram'           ,   'Host\nRAM'           , 'str', False, True, {}),
-		    ('host_description'   ,   'Host\nDescription'   , 'str', False, True, {}),
-		    ('entity/type'        ,   'Entity/\nRender Type', 'str', False, True, {}),
-		    ('job_name'           ,   'Job\nName'           , 'str', False, True, {}),
-		    ('job_id'             ,   'Job\nId'             , 'int', False, True, {}),
-		    ('job_user'           ,   'Job\nUser'           , 'str', False, True, {}),
-		    ('job_priority'       ,   'Job\nPriority'       , 'int', False, True, {}),
-		    ('project'            ,   '\nProject'           , 'str', False, True, {}),
-		    ('seq'                ,   '\nSeq'               , 'str', False, True, {}),
-		    ('shot'               ,   '\nShot'              , 'str', False, True, {}),
-		    ('step'               ,   '\nStep'              , 'str', False, True, {}),
-		    ('type'               ,   '\nType'              , 'str', False, True, {}),
-		    ('work_name'          ,   'Work\nName'          , 'str', False, True, {}),
-		    ('work_id'            ,   'Work\nId'            , 'int', False, True, {}),
-		    ('work_timestart'     ,   'Work\nTimestart'     , 'str', False, True, {}),
-		    ('work_timetotal'     ,   'Work\nTimetotal'     , 'str', False, True, {}),
-		    ('job_timesubmit'     ,   'Job\nSubmit'         , 'str', False, True, {}),
-		    ('job_timestart'      ,   'Job\nStart'          , 'str', False, True, {}),
-		    ('job_timetotal'      ,   'Job\nTotal'          , 'str', False, True, {}),
-		    ('job_tally_running'  ,   'Job\nRunning'        , 'int', False, True, {}),
-		    ('job_tally_completed',   'Job\nCmpl'           , 'int', False, True, {}),
-		    ('job_tally_pending'  ,   'Job\nPnd'            , 'int', False, True, {}),
-		    ('job_tally_failed'   ,   'Job\nFail'           , 'int', False, True, {}),
+		    ('id'                  , '\nOrder',          'int', False, True,  {}),
+		    ('name'                , '',                 'str', False, True,  {}),
+		    ('state'               , '',                 'str', False, True,  {}),
+		    ('count'               , '\nImages',         'str', False, False, {}),
+		    ('host'                , '',                 'str', False, False, {}),
+		    ('host_category'       , 'Host\nCategory',   'str', False, True,  {}),
+		    ('host_rank'           , 'Host\nRank',       'str', False, True,  {}),
+		    #('timecumulative_min' , 'Elapsed',          'int', False, True,  {}),
+		    ('timetotal_min'       , 'RunTime\nMinutes', 'int', False, True,  {}),
+		    ('timetotal'           , '\nTimetotal',      'int', False, True,  {}),
+		    #('cpu_minutes'        , '',                 'str', False, True,  {}),
+		    ('timestart'           , '\nStarted',        'str', False, True,  {}),
+		    ('timecomplete'        , '\nCompleted',      'str', False, True,  {}),
+		    ('time_ago'            , 'Completed\nWhen',  'str', False, True,  {}),
+		    #('type'               , '', 'str', False, True,  {}),
+		    #('instance_id'        , '', 'int', False, False, {}),
+		    #('output'             , '', 'str', False, True,  {}),
+		    #('eta_remaining'      , '', 'str', False, False, {}),
+		    ('last_update'         , '', 'str', False, False, {})
 		]
-		columns_width = {'shot': 100, 'seq': 55, 'work_timestart': 117, 'host_ram': 56, 'job_timetotal': 54, 'work_timetotal': 100, 'job_id': 50, 'job_tally_completed': 54,
-		                 'job_tally_failed': 94, 'job_user': 101, 'job_tally_pending': 41, 'job_priority': 37, 'type': 100, 'job_name': 402, 'job_tally_running': 56,
-		                 'job_timestart': 114, 'entity/type': 174, 'host_owner': 134, 'host': 100, 'host_comprank': 64, 'host_description': 89, 'step': 60, 'work_name': 63, 'project': 63, 'job_timesubmit': 119, 'work_id': 39}
-
-
+		columns_width = {}
 		self.columns = []
 		columnconfig = []
+
 		for entry in _columns_config:
 			if isinstance(entry, (list,tuple)):
 				if len(entry)==5:
@@ -127,6 +82,112 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 		self._add_auditing_columns(private=True)
 
+
+class Page(entity_page.EntityPage):
+	page_type = 'QubeFrames'
+
+	_config_overrides = {
+	    'classes': {
+	        #'GridContextMenuX': projectfile_menu.ViewContextMenu,
+	        #'GridContextMenuX_module': projectfile_menu,
+	        'columns': ColumnConfig
+	        },
+	    'config': {
+	        'auto_load': True,
+	        'has_toolbar': True,
+	        'gridViews-2017': ['grid'],
+	        'has_sidebar': False,
+	        'has_subtabs': False,
+	        'gridConfig': {
+	            'thumbnailRatio': 1.77777777
+	        }
+	    }
+	}
+	def __init__(self, parent, **kwargs):
+		super(Page, self).__init__(parent, **kwargs)
+
+	def load(self, projectfile):
+		raise Exception('sljksdksldlskldksldlk')
+
+
+class QubeFramesTab(tabs.PagePanel):
+	"""This is some crazy ugly code that is only for demo purposes"""
+	def __init__(self, parent, **kwargs):
+		super(QubeFramesTab, self).__init__(parent, **kwargs)
+
+	def build(self):
+		self.content = Page(self,
+		                    project = self.parent_page_config['project'],
+		                    objectName2018='QubeFrames',
+		                    APPX = self.appx)
+		self.content.build()
+
+		import qshot.entities.computer.page.computer_load as computer_load
+		self.hosts = computer_load.load(qube_only=True)
+		self.hosts = dict((x['code'].lower(),x) for x in self.hosts)
+
+	def loadPanel(self, parentPageData, secretArg=''):
+		if secretArg!='strutsetryne':qshot.RAISE_HELL('strutsetryne')
+		import qb
+		import qshot.programs.qube.qube_db as qdb
+		import qshot.programs.qube.qube_jobinfo3 as qube_jobinfo3
+
+		job_id = parentPageData[0].get('job_id', parentPageData[0].get('id'))
+		if not job_id:
+			self.clear()
+			return
+		jobs = qb.jobinfo(['agenda', 'subjobs'], {'id': job_id})
+		#qube_jobinfo3.
+		jobdata = qube_jobinfo3.get_jobs(jobs)
+		if not jobdata:
+			return
+		#agendas = [x['agenda'] for x ]
+		for ag in jobdata[0]['agenda']:
+			ag['entity_type'] = 'agenda'
+			ag['id'] = '%04d' % ag['id']
+			ag['state'] = ag['status']
+			if ag['hostinfo']:
+				ag['host_category'] = ag['hostinfo']['category']
+				ag['host_rank'] = ag['hostinfo']['comprank']
+			else:
+				ag['host_category'] = ag['host_rank'] = ''
+
+			if ag['timestart']:
+				ag['timestart'] = ag['timestart'].strftime('%Y-%m-%d %H.%M')
+			else:
+				ag['timestart'] = ''
+
+			if ag['timecomplete']:
+				ag['time_ago']     = h.time_ago(ag['timecomplete'], show_hours_today=True)
+				ag['timecomplete'] = ag['timecomplete'].strftime('%Y-%m-%d %H.%M')
+			else:
+				ag['timecomplete'], ag['time_ago'] = '', ''
+
+			if ag['timetotal']:
+				ag['timetotal_min'] = str(int(ag['timetotal'].seconds/60))+' '
+				hours, remainder = divmod(ag['timetotal'].seconds, 3600)
+				minutes, seconds = divmod(remainder, 60)
+				if hours:
+					ag['timetotal'] = '%s h, %s min ' % (hours, minutes)
+				elif minutes:
+					ag['timetotal'] = '%s min ' % minutes
+				else:
+					ag['timetotal'] = '%s sec ' % seconds
+			else:
+				ag['timetotal_min'] = ''
+
+			for k, v in ag.items():
+				if isinstance(v, (long,int, dt.datetime)):
+					ag[k] = str(v)
+				elif isinstance(v, float):
+					ag[k] = str(round(v, 1))
+				elif isinstance(v, (long,int)):
+					ag[k] = str(v)
+
+				if ag[k] == '0':
+					ag[k] = ''
+
+		self.content.pageGrid.LOADER.fillGrid(jobdata[0]['agenda'])
 
 
 class QubeDelegate(qgrid_delegates.BaseDelegate):

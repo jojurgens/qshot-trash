@@ -1,10 +1,10 @@
 has_sidebar = 'Task Shot Asset Cut Movie Note Playlist Project Take Version'.split(' ')
 
-has_subtabs = ('Task Shot Asset Assetfile Computer Movie Note Playlist Slate'
+has_subtabs = ('Task Shot Asset Assetfile Computer Movie Note Playlist Slate Render'
 			   ' Project PublishFile Sequence Task Version SmUnitSetup SmLightSetup').split(' ')
 
 has_notes = ['Asset', 'Sequence', 'Shot', 'Take', 'Version',
-			 'Task', 'Note', 'Assetfile', 'Slate']
+			 'Task', 'Note', 'Assetfile', 'Slate', 'Render']
 
 auto_load = ('Asset Computer Config Note Project PublishEvent Candidate'
 			 ' PublishFile Qube Render Sequence Task User').split(' ')

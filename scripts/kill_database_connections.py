@@ -92,7 +92,6 @@ if __name__=='__main__':
 		#	args.repeat = int(inp)
 	else:
 		hosts, count = get_connections()
-		kill(hosts, count, my_machine=True)
 		while 1:
 			hosts, count = get_connections()
 			kill(hosts, count, my_machine=False)

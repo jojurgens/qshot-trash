@@ -156,7 +156,7 @@ class PagePanel(stateful2.StatefulSplitter):
 			qshot.RAISE_HELL('publishevents_panel')
 		elif self._trf_pageType == 'QubeFramesTab':
 			# goddamn hack - just import explicitely when using custom module locations
-			import qshot.entities.qube.page.qube_frames_tab as page_module
+			import qshot.entities.render.page.qube_frames_panel as page_module
 		else:
 			page_module = qshot.core.get_page_module(self._trf_pageType,
 			                                     self.trf_parentPageConfig['projectname'],
