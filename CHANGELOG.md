@@ -3,6 +3,249 @@
 
 The pipeline that ate Tokyo
 
+3.0.2 
+August-November
+
+* Funky new ShotForm, used on Kardemommeby
+
+Fixes:
+* 3.0.2c - New CellValueMenu - Kardemomme time_of_day etc
+* API: Bugfix on like queries
+* Added 'enable_runup' flag to submit_cache.py (script used by Qshot to submit qcache jobs)
+* Avoid genereating thousands of EventLog entries when scanning movies
+* Bugfixes on render page/tab
+* CellValueMenu - shows menu with default values and values found for column in db
+ * Create Projet bugfixes
+* Deleted old MsProject sync system
+* Deprecated old Qube page
+* Disabled storing project cache locally
+* Don't log events for changes between None and empty string
+* Grabbing stdout caused a number of problems in Rv 7, that have never happened before.
+  Just running straight Popen instead and not worrying about the output
+* Page - Reload subtabs after reloading page; added new reload mehod; 
+  cleanup afterGridSelectionChanged(); deleted som sucky detailsTab() methods and disabled others
+* Paint focal length and moco on thumbnail
+* QGrid: Fixed setting GridLoader._currentFilters - reloading grid works as expected
+* Rv clean branch - removed silly old BETA clauses
+* Rv, Maya, Qshot version columns; tryimg to get Rv git update to work
+* Rv: Audio path/offset debug & cleaning
+* SQL: First pass at SchemkaColumnDefault, hooked up to CellValueMenu - this will need more work
+* Set runup=True as default when submitting cache
+* ShotForm popup: Only show undo button when we atually need it
+* Fix fps calculations in Qshot statusbar
+
+55 
+June-July
+
+* TagEditor fixes
+  - Copy paste tags
+  - Moved tagEditor
+  - Add multiple tags by separating each with a comma
+  - Clear tags option in dialog
+  - Removed a lot of trash
+* Multiple Shot Details improvements for Kardemommeby
+
+54y-z
+* Fixed Rv playback from Task page
+* Fix Version tab on Task page (kind'a)
+* Fixed Gallery tab on Task page (load & save - auto set step on Gallery items)
+* Fixed showing CheckBoxCombo value on initial load/first select
+* Improve adding to gallery - better Rv support, copy non-image/movie file types to cache; more filetype icons
+* Fixed *Show Selected Only/Hide Selected* functionality 
+* Fix setting QGrid header names
+* PathColumn fixes - Show UNC paths with backward slash when double clicking (for easier pasting in Windows Explorer)
+* SQL: Added some project columns - projectunc, maya_version; deprecated some old ones
+* Write project cache
+* Tripletex hack on Kasper hours for Sylvia
+
+
+54x
+* Fixed setting render task statuses for Kutoppen
+* TaskStatus gui
+  - Updated for Kutoppen2
+  - Use dbconfig/properties query to decide which projects to show
+* Print log statements if logger instance has `_print` >= level
+* Show Versions panel in Deadline  - more hassle with PyQt5 compatibility
+  
+54 
+p q r s t u v w
+
+* RELEASE 3.0-beta54v
+
+* Tripletex: 
+  - Improved printing, added colors, moved warnings
+  - Don't die when employee_id is missing
+* Check deleted Qube jobs
+* Nuke 11/12 launch commands
+* ArntzenSync 
+  - hack to run "\\storage01\commercial\wiseguy\2020_partnertrailer\editorial\export_dailies.py"
+  - Save activities; some cleaning
+  - Continuous version numbers, save Activity info
+* Export mov
+  - WiseGuys dailies hack
+  - dry_run option
+  - Added option to execute in main thread, not separate process
+
+* QPath walk dir_pattern, selectfile() linux command
+* OmniPlan: Docs & unittest
+* Clear thumbnail cache
+* QPuters: SSH command to update Qshot and switch branch. Added qshot_branch column
+* Renamed branch: 3.0_master > master
+* Repaired Project Details form
+  a bit buggy, but doesnt matter. We're switching to the Arntzen FileMaker system - so this is just to be able to see stuff
+  
+
+55 - since 2020-02-03
+
+May 2020
+* ArntzenSync - export WiseGuys movs to dailies folder, for syncing with Frame.io
+* QPuters: SSH command to update Qshot and switch branch. Added qshot_branch column
+* QPath walk dir_pattern
+
+THUMBNAIL
+* Avoid annoying "Output file too small" print - had wrongness in it
+* Fix for thumbnail.create_filmstrip being both a function and a module
+* QGrid: Clear thumbnail cache
+
+MAYA
+  * PlayBlast
+    - Run playblast Qshot update in separate process (dangerous!)
+    - Playblast: Standalone qshot refresh works
+    - Maya: Replace sql sessions before blasting and publishing shots
+  * 
+    - Even classier
+    - Improve reporting; synced with Maya, made it a class
+    - MAYA publish shots: Improve creating seqs and scenes - mega unit testing
+    - Merged new publish_shots from Maya branch
+
+
+## QLOAD
+
+* Total refactor of most gui stuff - uses SgGroupedView and XTreeWidget instead of QGrid due to PySide2 crashing
+* Uses new QTemplates functionality for getting default paths
+* Added Recent Files, Favorites, References
+* Batch register projectfiles
+* openFile() - Create NEW file before opening a new one
+* PySide2 signals sorting problem in Maya
+
+### Lots more Qload fixes...
+* Save recent_files, favorites to json files
+* QLoad standalone app hack, to register all existing files
+* Sabel snapshot fix
+* Make creating snapshot optional when registering files
+* Sort PublishEvents, newest first
+* QLoad Maya fixes
+* QSnap: Fixed integration with QPublish
+* ProjectPath: Updated, cleaned ap2_default_files2() - will be replaced by Qtemplates, but using in QLoad for now
+* Context.default_files() - deprecated stupid oldness; now using assetpath2. Will be replaced with QTemplates
+* Launch Maya files properly using studio.env
+* Maya: Separate scene.py & scene_operations.py
+* Maya: Change deprecated flag - file -q -amf > file -q -modified
+* Filter by multiple steps
+* Fixed Spyder form
+* Use proper StepCombo in toolbar
+* Clean setting enabled actions; show separate ref ma & mb actions in toolbar
+* window.setProject()
+* Clean/fix PublishEvents contextMenu
+* Use qload.requests.execute_query() - don't use api directly
+* Removed api 2/3 query debug
+* Extracted ProjectFile page/fileList and GroupedView to separate widget
+* QLOad: Just use file -o, not performFileAction
+* QLoad GroupedView - context menu, signals, delegate tweaks - most stuff works
+* QLoad/Maya: Use PyMel less
+
+
+* RELEASE 3.0-beta54j, 3.0-beta55-dev11, 3.5_alpha16 - 1.0-beta10
+* Set max session age to half hour
+* UsdView hacking - kind'a works with PyQt4
+* SQL: Auto replace db sessions agressively
+
+* Fix odict.pprint()
+* ProjectCache.clear()
+* Project.properties; use properties to decide contents of ProjectMenu
+* write_qshot_projects.py
+* 3.0-beta55-dev6 (deploy 1.0-beta6g)
+
+* PySide2 QtWebKit bugfix
+* Different versions of PySide2 have different names for the web modules, just to make everyone's life even MORE miserable than it already is.
+* CheckBoxCombo - blockSignals option when adding items
+* QGrid: Cleanup column header tooltips
+* Shotgun grouped_view works more or less
+* Ceanup ProjexUi qt imports
+
+* Apply _preference_defaults from app and/or Preferences class
+* 3.0-beta55-dev4
+* Mega Preferences cleanup - separate class for QLoad prefs; refactory party
+* Qshot deploy 1.0-beta6c/Qshot 3.0-beta55-dev3
+* Clean, log, fix
+* Maya fixes
+* 3.0-beta55-dev4
+* Maya: Fixed some William bugs on plublish shots, playblast
+* Maya: Added old crap gui script from Qscripts
+* 3.0-beta55-dev3
+* Qgrid grouped view: Multi selection
+* Setup dialog/srt test for Benjamin w gui support
+* Setup dialog/srt test for Benjamin w gui support
+* Dialogue column
+* Make gui work with SqLite unittests
+* QGrid: Model.parent() - return empty QModelIndex() when parentItem is None
+* scan_movies.py - `others` arguments to scan movies on other projects than default
+* qputers: More user friendly primary_owner_name - use location, etc
+* Cleanup qshot.loggers - repeat the same code in order to avoid the calls to  `self.isEnabledFor()` and  self.getEffectiveLevel() that the default logging methods make. This is to avoid extra method calls, as this can can make a certain amount of diference speed-wise when emitting thousands of log statements.
+* Stress test changing Project.code - had to do it on kardemommeBY
+* User friendly error messages if find_one() matches zero or multiple
+* Deprecated Bug Report/Create Git Issue
+* Cleaning: Deleted outdated Note reply mail
+* Moved LogView
+* LogView PySide2 fixes; upgrade PyQode version; patch pyqode.qt
+* Cleanup -style, SCHEME, GUI_STYLE, stupid_gui_config.py
+* LogView: Rename widgets, some cleaning; separate demo.py
+
+
+54 
+* 3.0-beta54n
+* Tripletex: Fixed Days Adjust/Days Remaining bug
+* Unittests
+* Search Versions: Toggle step checkboxes
+* Smarter qpath1/qpath2 selecting - make qpath2 default for dev
+* Project icons fixes
+* Refactor shot sidebar asset filtering
+* Simplified version of AssetCache
+* Remove scratches
+* Clear thumbnail command
+* Change imagemagick/montage gemoetry argument - trying to get thumbnails to work correctly in Maya 2020
+* Maya 2020/PySide2 - errors with signal/slot ordering (works in 2018/2019)
+* Maya 2020/PySide2 bug: QApplication.mouseButtons() method has been removed
+* Filmstrip debug/reporting. Suddenly got "Access is denied errors" when calling imagemagick/montage from Maya or Qube - but NOT from Python standalone. This is with code that hasn't changed since 2016! Changing to `shell=False` fixes the access error, but then the filmstrip is cropped wrong! # Changing to shell=False fixed it
+* Make adding traceback to RollBar messages optional
+* Nuke crashfix - use new studio version when launching Nuke (studio-qshotdeploy)
+* Fixed sys.path.pop(0) stupidity
+* pop passPage argument when not supported
+* Fixed first item being popped from sys.path
+* 3.0-beta54g3 / Qshot deploy 1.0-beta6h - Kardemomme steps
+* 3.0-beta54g - CSV dump of assets/shots on Kardemomme
+* Store scene_id when retiring shots
+* RELEASE 3.0-beta54f (deploy 1.0-beta6d)
+* RELEASE 3.0-beta54f (deploy 1.0-beta6d)
+* Gui: Enable shotcount, asset/shot tabs on kardemomme
+* Gui: Vary sleep between version checks
+* Kardemomme shotform
+* PySide2 compile ui
+
+
+53 - feb march 2020
+* 3.0-beta53m2 - ShotForm bugfix
+* RELEASE 3.0-beta53m
+* EDITORIAL: Updated animatic importer for new feature folder structure (Kardemomme)
+* EDITORIAL: Simplified args in Jupyter script
+* EDITORIAL: Just one version of import_editorial.ipynb, with version history
+* Set default qshot loglevel, env var for propagating log (needed by QScripts)
+* Only add studio to sys.path if it isn't set alreay
+* 3.0-beta53k
+* Hide some silly debug stuff from gui
+* Bulk crate tasks script
+
+
 3.0 beta 53
 =====================
 
@@ -14,6 +257,71 @@ The pipeline that ate Tokyo
 * Mega cleanup db execute query functions, to avoid connection errors
 * Qpath2 - better handling of backslashes
 * Refactor & bugfix gui preference saving
+
+
+beta 53 - a to j (February 2020)
+
+**QPuters/Qube Groups gui**
+ - Use SG tag widget for Qube groups in QPuters form (not quite working yet)
+ - QPuters app; separate window module; gui niceness & cleaning
+ - save location from SpiceWorks
+ - Write qbwrk.conf
+
+**Qshot Deploy**
+* A lot of deployiness!
+* Use docs, splashscreen and icons dirs in main deploy folder
+* Avoid errors when attempting to import qload and we're not using new QShot deploy system 
+
+**QTemplates/QPath**
+* Ugly UNC hackfix (kardemommeby/feature)
+* Added qshot.DEBUGMODE (show various helpers in gui, but not full blown qshot.DEV)
+* Incompetent hackfix for backslash argument to QPath1 - let's try without QPath2 for a while!
+
+**Gui**
+* Qshot in Rv works
+* SetProps in shotform - https://github.com/qvistenanimation/qshot/issues/119
+* Backported LogView from dev
+* Make Arnfinn happy
+* Make Sylvia happy
+* Show count in statusbar for correct SubPage (Arnfinn request)
+* Fixed replacing text + setting cursor position in QLineEdit. 
+* Fix restoring Create Asset gui after save fail (https://rollbar.com/Svinehuset/Qshot/items/6681)
+* Possibly fixed bug with Clear Filters button -_emit_filters_changed() wasn't getting called
+  Appearently, something has changed in Qt's api. (https://rollbar.com/Svinehuset/Qshot/items/6624)
+* MegaClean gui - panels; debug menu - trying to fix revealing noteTab
+* Renamed EntityPage_Gui methods
+* Clean page, page gui classes
+* Clean ScriptEditor - setting globals & message
+* Clean the Debug menu -- removed switchCSS, Spyder Shell (if Pyside), app.windows(), app.orphans(), showTimingInfo(),
+* USD View in QShot - quick'n dirty test
+* Added Qube filters, tag box to Computer page
+
+**Api/Db**
+* Added `api.db._select()`, `_insert()`, `_update()` helper functions
+* sqh.execute() is EVIL. Added default commit() call to avoid at least SOME problems.
+* Replace old sqh.execute() with api.db.execute_query()
+
+**sys.argv**
+* Tweaking qshot.SYS_ARGS - passing args to studio.Environment through -studio_args flag
+* sys.argv > qshot.SYS_ARGS global; Added studio argument - import alternative version of studio
+* SYS.ARGV DISABLED! @93483027u - Need to figure out way of dealing with unknown args. Using parser.parse_known_args() fails when flag starts with -h. Using dirty sys.argv parsing hack for now (qshot.lib.helpers.extract_sys_argv() doesn't work either)
+
+**Movie export/scan**
+* scan_movies.py - Get animatic movies as well
+* Rvio bugfixes: Fixed exporting to custom path; stupid fps bug
+* Rvio movie export: Ignore versions that aren't master
+
+**BackEnd**
+* Logging
+* Fixed late binding variables bug
+* Run Export Tasks to OmniPlan cmdline
+* Absolute path to RoboCopy
+* Run Qube batch jobs on Stasjon70
+  (https://rollbar.com/Svinehuset/Qshot/items/6686/)
+* Restored _qshot/programs/qube/_qube_bootstrap.py; fixed Qube cache scripts
+
+------------------------------------------------------------------------------------------------------------------------------
+
 
 **Rvio Movie export**
 * Rvio: Use argparse for args to exporter, not any stupid hacks
@@ -91,69 +399,66 @@ The pipeline that ate Tokyo
 * Deprecating checkBoxCombo2015
 * Doing new Qshot Deploy - moved lots of configs to _qshot_bootstrap.py
 
+* TaskExporter
+  - exports tasks with various data to Csv, OmniPlan and Excel. 
+  - Based on from export_entities.py
 * Gallery loading
   - fixed 'Related Images' tab in Gallery
   - removed a LOT of ugly old code
   - moved evil old shitcode to overview.py - that's the only page that needs it (for now)
-
-
 * Gallery toolbar cleanup
   - Removed a lot of old seq/shot code
   - shot combo
   - fixed filters, loading
   - renamed methods/widgets
   - takin' out the trash; deprecated type combo; seq/shot combo, latest version checkbox
-
-
 * QLaunch 
   - switch to studio-master (version 2.2) 
   - Show launcher in standalone window when double clicking QTray
 * Qtray: 
   - Use config dict for ToolsMenu
   - gui tweaks
-* Multiple bug fixes on scan_movies.py - pass project as string or entity
-* Restore Asset path_root/path_ref columns
-* view.cellUnderMouse() sometimes getting invalid modelIndex. Not sure when or why
-* resolve_asset_db_path - don't die when asset['path_ref'] not set.
-* Reduce Qshot entities in RollBar messages - only show hash
-* Fixed ShotCount on asset pages
+  - KILL old qtray
+* Gui 
+  - view.cellUnderMouse() sometimes getting invalid modelIndex. Not sure when or why
+  - Only show VLC widget on Shot, Movie, Cutlist pages
+  - Added ShotForm to Kutoppen2
+  - Added Computer columns: last_login, env_paths, env_paths_main, pythonpath
+  - Added Computer form (Quick'n dirty)
+  - Fix stupid tab names
+  - Set column defaults (Assetfile)
 * Asset paths
   - Mega assetpath maintenance
   - Mega cleanup asset paths.
     New maintenace script; added root_exists, root_default, rig_exists, rig_default to asset table
-
-* Asset  
-* Mega refactor CreateAsset; moved to new script
-* Create Asset: Show resolve errors in gui
-* Funky new asset path columns on Asset page
-* Resolve asset path from data stored on asset in db
-* Deprecate Asset.technique; Asset.animatable
-* SHitBoing
-* Load project icons from qshot_storage
-* Fixed Path.write_bytes() error
-* RVIO outgamma=1.0
-
-
-* TaskExporter - exports tasks with various data to Csv, OmniPlan and Excel. Derrived from export_entities.py
-* Careful with replacing those database sessions, man!
-* Added ShotForm to Kutoppen2
-* Added Computer columns: last_login, env_paths, env_paths_main, pythonpath
-* Added cComputer form (Quick'n dirty)
-* Only show VLC widget on Shot, Movie, Cutlist pages
-* Fix stupid tab names
-* Set column defaults (Assetfile)
-* Fixed filtering Gallery by path, filename (code), assetname
-* KILL old qtray
+  - resolve_asset_db_path - don't die when asset['path_ref'] not set.
+* Asset
+  - Mega refactor CreateAsset; moved to new script
+  - Create Asset: Show resolve errors in gui
+  - Funky new asset path columns on Asset page
+  - Resolve asset path from data stored on asset in db
+  - Deprecate Asset.technique; Asset.animatable
+  - Restore Asset path_root/path_ref columns
+  - Fixed ShotCount on asset pages
+* Misc
+  - Multiple bug fixes on scan_movies.py - pass project as string or entity
+  - Reduce Qshot entities in RollBar messages - only show hash
+  - Load project icons from qshot_storage
+  - Fixed Path.write_bytes() error
+  - RVIO outgamma=1.0
+  - Fixed filtering Gallery by path, filename (code), assetname
 
 
 * SQL: Replace session agressively (when adding page, loading)
 * Option to kill database connections only on current machine
 * TripleHell: Fixed kutoppen2/design step
+
+
 3.0 beta 51
 =====================
 
 * Fixed importing editorial - creating cutlists suddenly broke. Wtf?
-* Activity batch update: 
+* Activity batch update:
   - Respect DRY_RUN
   - pass project entity to all functions; use project_id in queries, not projectname
   - printing & cleaning

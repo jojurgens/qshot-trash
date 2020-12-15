@@ -371,13 +371,13 @@ class ColumnsMenu(_BaseMenu):
 				action.triggered[bool].connect(
 					lambda x, n=col['code']: self.sig_showHideColumns.emit('toggle', [n]))
 
-		for i, category in enumerate(('main', 'auditing', 'task')):
-			if allMenuActions[category]:
-				for ac in allMenuActions[category]:
-					self._allMenu.addAction(ac)
-				#if i < len(allMenuActions)-1:
-				self._allMenu.addSeparator()
-				#self._allMenu.addAction('')
+			for i, category in enumerate(('main', 'auditing', 'task')):
+				if allMenuActions[category]:
+					for ac in allMenuActions[category]:
+						self._allMenu.addAction(ac)
+					#if i < len(allMenuActions)-1:
+					self._allMenu.addSeparator()
+					#self._allMenu.addAction('')
 		return self
 
 	def onShow(self):

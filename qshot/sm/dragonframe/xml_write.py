@@ -4,22 +4,6 @@ from qshot import Path
 _DMX = '\n'.join([('      <scen:channels light="0" showBadge="false" name="LIGHT" '
                    'locationX="0" locationY="0" expanded="false"/>')
                   for i in range(99)])
-##
-##      aspectMarkersShow="true"
-##      aspectMask="2.39"
-##      aspectMaskCrosshairs="false"
-##      aspectMaskOpacity="0.87"
-##      aspectMaskSafeVertical="3.2"
-##      aspectMaskText="false"
-##      fileVersion="4"
-##      focusExposurePreviewOffset="- 3"
-##      maskPushIn="0.025"
-##      stereoExposureL="1"
-##      stereoExposureR="1"
-##      transformRotate="true"
-##      videoCompressionLevel="88"
-##      xmlns:scen="http://caliri.com/motion/scene"
-##      xsheetPaperWidth="11"
 
 XML = u"""\
 <scen:scene
