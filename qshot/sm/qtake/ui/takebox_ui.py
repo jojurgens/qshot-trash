@@ -269,7 +269,26 @@ class Ui_GroupBox(object):
 		self.horizontalLayout_5.addWidget(self.b_launch)
 		self.verticalLayout.addLayout(self.horizontalLayout_5)
 
+		self.horizontalLayout_3 = QtGui.QHBoxLayout()
+		self.horizontalLayout_3.setObjectName(_fromUtf8("horizontalLayout_3"))
+
+		spacerItem = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_3.addItem(spacerItem)
+
+		self.label = QtGui.QLabel(GroupBox)
+		self.label.setObjectName(_fromUtf8("label"))
+		self.horizontalLayout_3.addWidget(self.label)
+
+		self.takeXmlVersion = QtGui.QComboBox(GroupBox)
+		self.takeXmlVersion.setMaximumSize(QtCore.QSize(40, 16777215))
+		self.takeXmlVersion.setObjectName(_fromUtf8("takeXmlVersion"))
+		self.takeXmlVersion.addItem(_fromUtf8(""))
+		self.takeXmlVersion.addItem(_fromUtf8(""))
+		self.horizontalLayout_3.addWidget(self.takeXmlVersion)
+		self.verticalLayout.addLayout(self.horizontalLayout_3)
+
 		self.retranslateUi(GroupBox)
+		self.takeXmlVersion.setCurrentIndex(1)
 		QtCore.QMetaObject.connectSlotsByName(GroupBox)
 
 	def retranslateUi(self, GroupBox):
@@ -299,6 +318,9 @@ class Ui_GroupBox(object):
 		self.b_launch.setToolTip(_translate("GroupBox", "Launch take in DragonFrame", None))
 		self.b_launch.setStatusTip(_translate("GroupBox", "Launch take in DragonFrame", None))
 		self.b_launch.setText(_translate("GroupBox", "Launch", None))
+		self.label.setText(_translate("GroupBox", "take.xml:", None))
+		self.takeXmlVersion.setItemText(0, _translate("GroupBox", "v1", None))
+		self.takeXmlVersion.setItemText(1, _translate("GroupBox", "v2", None))
 
 from qshot.sm.qtake.takebox import TakeList
 import qshot.ui.icons.qrc

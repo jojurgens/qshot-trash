@@ -764,6 +764,21 @@ def restore_shots():
 """
 
 
+##  RESTORE TAKES
+##  	takes = Take.find(Take.id.in_([10277, 10280, 10281, 10278, 10279]))
+##  	slate = Slate.find_one(Slate.id==769)
+##  	Slate._API_UPDATE_SLATE = True
+##  	shot = slate.shots[0]
+##  	slate.takes = takes
+##  	shot.takes = takes
+##  	slate.takecount = len(takes)
+##  	for t in takes:
+##  		t.sequence = shot.sequence
+##  		t.seqname = shot.seqname
+##  		t.project = shot.project
+##  		t.projectname = shot.projectname
+##  	Slate.commit()
+
 __all__ = sorted([x for x in globals().copy() if x.startswith('retire')
                   or x.startswith('purge')
                   or x.startswith('restore')])

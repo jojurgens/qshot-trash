@@ -7,7 +7,8 @@ import qshot
 from qshot import api, Path
 import qshot.sm.slatepaths as slatepaths
 import qshot.programs.dragon.commands as dragon_commands
-import qshot.sm.dragonframe.xml_write as xml_write
+import qshot.sm.dragonframe.xml_write_grini as xml_write_grini
+import qshot.sm.dragonframe.xml_write as xml_write_krsand
 from qshot import loggers2
 
 class QtakeError(Exception):
@@ -43,7 +44,7 @@ class Qtake(object):
 		paths = self.paths_local() if local else self.paths_server()
 		return slatepaths.paths_table(paths)
 
-	def create_take(self, layer, takenum, create_db=True, create_files=True):
+	def create_take(self, layer, takenum, create_db=True, create_files=True, xml_version=1):
 		self._log.info('Create take %s %i' % (layer, takenum))
 		#if sorted(self.slate.keys()) ==  ['_sa_instance_state', 'DATA', 'ID']
 
@@ -61,7 +62,10 @@ class Qtake(object):
 		paths['exposure_dir'].mkdir()
 
 		# Write take.xml
-		xml_write.create_xsheet(slate.projectname, paths['xml'])
+		if xml_version==0:
+			xml_write_grini.create_xsheet(slate.projectname, paths['xml'], xml_version)
+		else:
+			xml_write_krsand.create_xsheet(slate.projectname, paths['xml'], xml_version)
 		#if isinstance(result, Exception):
 		#	return # huh?
 
