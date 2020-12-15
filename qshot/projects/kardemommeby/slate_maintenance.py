@@ -198,39 +198,33 @@ def sync_slate_takes(projectname):
 ##						joined_load=['takes', 'shots'])
 ##
 
-##def set_slate_dates(projectname, in_progress=False, ignore_task_status=True, **kwargs):
-##	slates = Slate.find(Slate.projectname==projectname,
-##						Slate.take_count>0,
-##						joined_load=['takes', 'shots'])
-##	#shots = get_shots(projectname, in_progress, ignore_task_status, **kwargs)
-##	#shots.takes
-##	#shots.fetch_tasks(step='shoot')
-##	for slate in slates: # s = shots[0]
-##		if not sl.takes:
-##			continue
-####		if s.tasks:
-####			assert len(s.tasks)<2
-##		start_times, finish_times = {}, {}
-##		for t in sl.takes:
-##			start_times[t.started] = t
-##			finish_times[t.finished] = t
-##		start_times  = sorted([dt for dt in start_times.keys() if dt])
-##		finish_times = sorted([dt for dt in finish_times.keys() if dt])
-##
-##		if start_times:
-##			s.setattr('shoot_started', start_times[0])
-##			if s.shoot_week is None and any([t.status in ('Shoot Done','Denoised','ip') for t in s.takes]):
-##				s.setattr('shoot_week', start_times[0].isocalendar()[1])
-##		else:
-##			s.setattr('shoot_started', None)
-##			s.setattr('shoot_week', None)
-##		if s.tasks:
-##			if s.tasks[0].status in ('fin','apr') and finish_times:
-##				s.setattr('shoot_finished', finish_times[-1])
-##			else:
-##				s.setattr('shoot_finished', None)
-##
-##	shots[0].commit()
+def set_slate_dates(projectname, in_progress=False, ignore_task_status=True):
+	slates = Slate.find(Slate.projectname==projectname,
+						Slate.takecount>0,
+						joined_load=['takes', 'shots'])
+
+	for sl in slates: # s = shots[0]
+		if not sl.takes:
+			continue
+
+		start_times, finish_times = {}, {}
+		for t in sl.takes:
+			start_times[t.started] = t
+			finish_times[t.finished] = t
+		start_times  = sorted([dt for dt in start_times.keys() if dt])
+		finish_times = sorted([dt for dt in finish_times.keys() if dt])
+
+		if start_times:
+			print('    Set start date on %s to %s' % (sl.code, start_times[0]))
+			if not DRY_RUN:
+				sl.shoot_start = start_times[0]
+		if finish_times:
+			print('    Set finish date on %s to %s' % (sl.code, finish_times[-1]))
+			if not DRY_RUN:
+				sl.shoot_end = finish_times[-1]
+
+	if not DRY_RUN:
+		Slate.commit()
 
 
 
@@ -248,13 +242,15 @@ def sync_slates_assets(projectname):
 	Slate.commit()
 
 def set_name_and_count_columns(projectname):
-	slates = Slate.find(Slate.projectname==projectname,
-						joined_load=['sequences', 'shots', 'takes'])
-	for slate in slates:
-		api_slate._set_name_and_count_columns(slate, 'sequences', commit=False)
-		api_slate._set_name_and_count_columns(slate, 'shots', commit=False)
-		api_slate._set_name_and_count_columns(slate, 'takes', commit=False)
-	Slate.commit()
+	tm = time.time()
+	for column in ('sequences', 'assets', 'takes'):
+		slates = Slate.find(Slate.projectname==projectname,
+							#Slate.status.not.in_('omt', 'purge'),
+							joined_load=[column])
+		for slate in slates:
+			api_slate._set_name_and_count_columns(slate, column, commit=False)
+		Slate.commit()
+		print('    set_name_and_count_columns - {} in {:.2f} seconds'.format(column, time.time()-tm))
 
 def sync_shot_tags(projectname):
 	slates = Slate.find(Slate.projectname==projectname,
@@ -292,6 +288,20 @@ def make_slates_for_new_shots(projectname):
 			Slate.commit()
 	else:
 		print('No new shots to make slates for')
+
+def set_take_status(projectname):
+	slates = Slate.find(Slate.projectname==projectname,
+						Slate.status == 'apr',
+						joinedload=['takes'])
+
+	for sl in slates:
+		for t in sl.takes:
+			if t.status=='ip':
+				print('%s - %s (%s)' % (sl.code, t.code, t.status))
+				if not DRY_RUN:
+					t.status = 'apr'
+	if not DRY_RUN:
+		Take.commit()
 
 def set_task_status(projectname):
 	ignore_statuses = ['', 'omt', 'purge', 'rej', 'new']
@@ -339,41 +349,54 @@ def set_task_status(projectname):
 	if not DRY_RUN:
 		Task.commit()
 
+import time
 def run(operation, projectname='kardemommeby'):
+	def _run_command(func):
+		print('\nRun %s' % func.__name__)
+		tm = time.time()
+		func(projectname)
+		print('Ran {} in {:.2f} seconds'.format(func.__name__, time.time()-tm))
+
 	if operation not in (
 		'all', 'make_slates_for_new_shots', 'omit_orphan_slates',
 		'sync_slate_takes', 'sync_slates_assets', 'set_task_status',
 		'set_name_and_count_columns', 'disconnect_orphan_slates',
-		'sync_shot_tags', 'cleanup_shots'):
-		raise qshot.ArgumentError(operation)
+		'sync_shot_tags', 'cleanup_shots', 'set_take_status', 'set_slate_dates'):
+		raise qshot.ArgumentError('Unknown operation: '+operation)
 
 	if operation=='disconnect_orphan_slates':
-		disconnect_orphan_slates(projectname)
+		_run_command(disconnect_orphan_slates)
 		return
 
 	if operation in ('all', 'make_slates_for_new_shots'):
-		make_slates_for_new_shots(projectname)
+		_run_command(make_slates_for_new_shots)
 
 	if operation in ('all', 'omit_orphan_slates'):
-		omit_orphan_slates(projectname)
+		_run_command(omit_orphan_slates)
 
 	if operation in ('all', 'sync_slate_takes'):
-		sync_slate_takes(projectname)
+		_run_command(sync_slate_takes)
 
 	if operation in ('all', 'sync_slates_assets'):
-		sync_slates_assets(projectname)
+		_run_command(sync_slates_assets)
 
 	if operation in ('all', 'set_task_status'):
-		set_task_status(projectname)
+		_run_command(set_task_status)
+
+	if operation in ('all', 'set_take_status'):
+		_run_command(set_take_status)
 
 	if operation in ('all', 'set_name_and_count_columns'):
-		set_name_and_count_columns(projectname)
+		_run_command(set_name_and_count_columns)
 
 	if operation in ('all', 'sync_shot_tags'):
-		sync_shot_tags(projectname)
+		_run_command(sync_shot_tags)
+
+	if operation in ('all', 'set_slate_dates'):
+		_run_command(set_slate_dates)
 
 	if operation in ('all', 'cleanup_shots'):
-		cleanup_shots(projectname)
+		_run_command(cleanup_shots)
 
 
 if __name__=='__main__':
