@@ -3,7 +3,7 @@ __all__ = ['applyQshotStyle', 'applyQDarkStyleSheet', 'applyStyle']
 import os, sys, time
 
 import _qshot_bootstrap
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, QtCore, Qt, QT_VERSION, _QT5
 import qshot.loggers2 as loggers
 LOG = loggers.getLogger('qshot.STYLE')
 
@@ -86,7 +86,7 @@ def applyQshotStyle(widget = None,
 
 	if plastique:
 		tm = time.time()
-		if _qshot_bootstrap._QT5:
+		if _QT5:
 			qapp.setStyle('Fusion')
 		else:
 			qapp.setStyle('Plastique')
@@ -110,7 +110,7 @@ def applyQshotStyle(widget = None,
 
 	#print('\n'.join(timing['text']))
 
-def applyQDarkStyleSheet(qt_version=_qshot_bootstrap.QT_VERSION):
+def applyQDarkStyleSheet(qt_version=QT_VERSION):
 	"""
 	Apply QDarkStyleSheet (https://github.com/ColinDuquesnoy/QDarkStyleSheet).
 	This is completely incompatible with Qshot, so seriously, don't bother!

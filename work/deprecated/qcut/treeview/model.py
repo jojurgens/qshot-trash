@@ -674,11 +674,10 @@ class TreeModel(TreeModelCore):
 					for col in columnNames:
 						rowData[col] = groupCellData
 
-					row = self.setupModelData_addRow(
-					    		        rowData = rowData,
-					                    parent = parents[-1],
-					                    columnNames = columnNames,
-					                    isGroupingRow=True)
+					row = self.setupModelData_addRow(rowData = rowData,
+					                                 parent = parents[-1],
+					                                 columnNames = columnNames,
+					                                 isGroupingRow=True)
 
 					self.rows[entry[self.groupBy]['value_display']] = row
 

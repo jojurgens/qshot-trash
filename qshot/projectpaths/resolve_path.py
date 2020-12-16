@@ -332,7 +332,7 @@ def chop_project(path, projectdir=''):
        'footage/q001.0/shots'
        ...
        >>> chop_project('s:/folder/something/test_projects/myTestProject/asset/char/bob/',
-       ... 	             r'S:\folder\something\test_projects/myTestProject')
+       ...             r'S:\folder\something\test_projects/myTestProject')
        'asset/char/bob/'
 	"""
 	return split_project(path, projectdir)[1]

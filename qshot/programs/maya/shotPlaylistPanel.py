@@ -672,15 +672,15 @@ def getPlaylistRowFormat():
     specified by a pair of strings, a keyword and a column width in pixels.
 
     The recognized keywords are:
-      SHOTNAME 	- The value of the shotName attribute
-      START    	- The Maya starting frame of the shot
-      END      	- The Maya ending frame of the shot
-      LEN      	- The duration of the shot in the Maya timeline
-      SEQSTART 	- The Sequence time at which the shot begins
-      SEQEND   	- The Sequence time at which the shot ends
-      SEQLEN   	- The duration of the shot in the Sequence timeline
-      CAMERA   	- The camera used to view the shot
-      CLIP     	- The playblasted clip, if any, attached to the shot
+      SHOTNAME  - The value of the shotName attribute
+      START     - The Maya starting frame of the shot
+      END       - The Maya ending frame of the shot
+      LEN       - The duration of the shot in the Maya timeline
+      SEQSTART  - The Sequence time at which the shot begins
+      SEQEND    - The Sequence time at which the shot ends
+      SEQLEN    - The duration of the shot in the Sequence timeline
+      CAMERA    - The camera used to view the shot
+      CLIP      - The playblasted clip, if any, attached to the shot
       SEPARATOR - A vertical bar used to break the playlist into sections
 
     Any unrecognized keywords will be passed to two procedures defined below,

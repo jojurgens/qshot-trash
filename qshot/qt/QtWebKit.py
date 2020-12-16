@@ -1,6 +1,5 @@
 import os,sys
-import _qshot_bootstrap
-from _qshot_bootstrap import QT_VERSION
+from _init_qt import QT_VERSION
 _ENABLE_QTWEBKIT = True
 
 

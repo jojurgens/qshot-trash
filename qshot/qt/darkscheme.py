@@ -2,6 +2,7 @@ from __future__ import print_function
 
 import os, sys, time
 import qshot
+import qshot.qt
 from qshot.qt import QtCore as Qc
 from qshot.qt import QtGui as Qg
 from qshot.qt.QtCore import Qt
@@ -374,7 +375,7 @@ def applyScheme(gui, dark=True, style=None,
 
 
 		if style:
-			if style=='Plastique' and qshot.QT_VERSION=='PyQt5':
+			if style=='Plastique' and qshot.qt.QT_VERSION=='PyQt5':
 				style = 'Fusion'
 			# Apply style. Default is Plastique. This should not be done in Maya
 			QtGui.QApplication.instance().setStyle(style)

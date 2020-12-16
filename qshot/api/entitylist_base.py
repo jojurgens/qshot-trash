@@ -189,13 +189,13 @@ class _basebase(object):
 
 		produces a query like this:
 
-		    SELECT * FROM `User`
-		    	INNER JOIN `x_Task_User` AS `x_Task_User_1` ON `User`.id = `x_Task_User_1`.`User_id`
-		    	INNER JOIN `Task` ON `Task`.id = `x_Task_User_1`.`Task_id`
-		    WHERE (`User`.retired != 1
-		    		OR `User`.retired IS NULL)
-		    	AND `Task`.id IN (98297,98298,98299))
-		    	GROUP BY `User`.id ORDER BY `User`.code
+		SELECT * FROM `User`
+			INNER JOIN `x_Task_User` AS `x_Task_User_1` ON `User`.id = `x_Task_User_1`.`User_id`
+			INNER JOIN `Task` ON `Task`.id = `x_Task_User_1`.`Task_id`
+		WHERE (`User`.retired != 1
+				OR `User`.retired IS NULL)
+			AND `Task`.id IN (98297,98298,98299))
+			GROUP BY `User`.id ORDER BY `User`.code
 		"""
 		ugliness = there_backref + c.JOIN_OPERATOR + self.entity_type+'.id'
 		all_linked_entities_filters = [[ugliness, 'is', this_ids]] # join2 - eg ['tasks>#>Task.id', 'is', [98297,98298,98299]]

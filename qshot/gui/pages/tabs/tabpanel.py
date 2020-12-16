@@ -35,7 +35,7 @@ class PagePanel(stateful2.StatefulSplitter):
 	_tabRefactor = True
 	after_grid_selection_changed = QtCore.pyqtSignal
 	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)
-	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) 	# @d939 Subtab change NotePanel etc - (emits subtab, subpage, view, entities)
+	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc - (emits subtab, subpage, view, entities)
 	"""Emits PagePanel and data from ``PagePanel.content.widget.signal_afterGridSelectionChanged``"""
 
 	_log = loggers.getLogger(_LOGNAME+'.PagePanel')

@@ -223,7 +223,7 @@ if 1:
 				path = _getThumbnailPath(path_template, thumbOrigWidth, self._globalGridOptions2018)
 ##				if '%' in path_template:
 ##					pth = path_template % thumbOrigWidth
-## 					##tm = time.time()
+##					##tm = time.time()
 ##					img = QtImageClass(pth) # set QtImageClass to QPixMap
 ##					##img = QtGui.QImage(path_template % thumbOrigWidth)
 ##					##SLOWFUCK['QImage'] += time.time()-tm

@@ -82,7 +82,7 @@ class ErrorLogger(object):
 
         Args:
             exc_info (str): Optional, should be the result of calling sys.exc_info().
-        	    If omitted, sys.exc_info() will be called here.
+            If omitted, sys.exc_info() will be called here.
             request (object): Optional, a WebOb or Werkzeug-based request object.
             extra_data (dict): Optional, will be included in the 'custom' section of the payload
             payload_data (dict): Optional, dict that will override values in the final payload

@@ -21,48 +21,39 @@ except ImportError as err:
 _PRINT_TIMING = True
 _SPLASHSCREEN_PATH = 'qshot_2.3.7.jpg'
 
-def set_qt_globals(qt_version= os.getenv('QSHOT_QT_VERSION', 'PyQt4')):
-	"""
-	Chooses which version of Qt to use. The default is PyQt4, but this is
-	switched automatically to PySide when running in Rv, and PySide2 in Maya,
-	Nuke, Houdini etc.
-	"""
-	import sys, time, os
+# Choose which version of Qt to use. The default is PyQt4, but this is
+# switched automatically to PySide when running in Rv, and PySide2 in Maya,
+# Nuke, Houdini etc.
 
-	if any([x in sys.executable.lower() for x in ('maya', 'nuke', 'houdini', 'rv')]):
-		qt_version = 'PySide2'
+if any([x in sys.executable.lower() for x in ('maya', 'nuke', 'houdini', 'rv')]):
+	QT_VERSION = 'PySide2'
+else:
+	QT_VERSION = 'PyQt4'
 
-	if qt_version=='PyQt4':
+if QT_VERSION=='PyQt4':
+	try:
+		import PyQt4
+	except ImportError:
+		# Fallback to PySide if PyQt4 not available
 		try:
-			import PyQt4
+			import PySide
+			QT_VERSION = 'PySide'
 		except ImportError:
-			# Fallback to PySide if PyQt4 not available
-			try:
-				import PySide
-				qt_version = 'PySide'
-			except ImportError:
-				qt_version = 'PySide2'
+			QT_VERSION = 'PySide2'
 
-	pyqt    = qt_version.startswith('PyQt')
-	pyqt4   = qt_version=='PyQt4'
-	pyqt5   = qt_version=='PyQt5'
-	pyside1 = qt_version=='PySide'
-	pyside2 = qt_version=='PySide2'
-	pyside  = pyside1 or pyside2
-	qt5     = pyqt5 or pyside2
+_PYQT4   = QT_VERSION=='PyQt4'
+_PYQT5   = QT_VERSION=='PyQt5'
+_PYSIDE1 = QT_VERSION=='PySide'
+_PYSIDE2 = QT_VERSION=='PySide2'
+_PYSIDE  = _PYSIDE1 or _PYSIDE2
+_QT5     = _PYQT5 or _PYSIDE2
 
-	if qt_version =='PySide2':
-		# Strange PySide2 behaviour - it must be imported before (most) other modules
-		# Not sure if this is still an issue (2018-11-08)
-		from PySide2 import QtCore, QtWidgets, QtGui
+##if QT_VERSION =='PySide2':
+##	# Strange PySide2 behaviour - it must be imported before (most) other modules
+##	# Not sure if this is still an issue (2018-11-08)
+##	from PySide2 import QtCore, QtWidgets, QtGui
 
-	return (qt_version,
-            pyqt,
-            pyqt4,
-            pyqt5,
-            pyside1,
-            pyside2,
-            pyside, qt5)
+# ------------------------------------------------------------------------------
 
 def startup(applyStyle='', getQtModules=False):
 	"""
@@ -71,9 +62,6 @@ def startup(applyStyle='', getQtModules=False):
 	quickly as possible after startup, without having to load all of qshot.qt.
 	Probably redundant
 	"""
-	import _qshot_bootstrap
-	QT_VERSION = _qshot_bootstrap.QT_VERSION
-
 	# # SYS.ARGV DISABLED! @93483027u
 	## parsed_args = _qshot_bootstrap.parse_args()
 	# Need to figure out way of dealing with unknown args. Using parser.parse_known_args()
@@ -82,12 +70,13 @@ def startup(applyStyle='', getQtModules=False):
 	##	applyStyle = _qshot_bootstrap.parse_args()['style']
 
 	tm = time.time()
+	global QT_VERSION
 
 	if QT_VERSION=='PyQt4':
 		try:
 			import PyQt4
 		except ImportError:
-			QT_VERSION = _qshot_bootstrap.QT_VERSION = 'PySide2'
+			QT_VERSION = 'PySide2'
 	if QT_VERSION=='PyQt4':
 		try:
 			import sip
@@ -141,7 +130,6 @@ SPLASHSCREEN = _SplashScreenDummy()
 
 def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='', applyStyle='qshot'):
 	tm = time.time()
-	from _qshot_bootstrap import QT_VERSION
 	VERSION_COLOR = (44,44,44)
 	# Do the very first initial import of Qt modules.
 	# We DO NOT use qshot.qt, in order to reduce the time spent before the

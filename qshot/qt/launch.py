@@ -47,7 +47,7 @@ def _showWidget(widget=None, parent=None):
 ##	import qshot
 ##	import maya.OpenMayaUI as apiUI
 ##
-##	if qshot.QT_VERSION=='PySide':
+##	if qshot.qt.QT_VERSION=='PySide':
 ##		import shiboken
 ##		ptr = apiUI.MQtUtil.mainWindow()
 ##		if ptr is not None:

@@ -61,7 +61,7 @@ class Timecode(object):
 		if type(v) is not Timecode:
 			return False
 		return (self.framerate == v.framerate) and (self.timecode == v.timecode)
-	
+
 	def __cmp__(self, v):
 		tc = float(self)
 		return cmp(tc, v)
@@ -124,10 +124,10 @@ class SubtitleFrame(object):
 def test_subtitle_frame_at_framerate(fr):
 	sf = SubtitleFrame(1, Timecode(fr, 5), Timecode(fr, 25), ["*dialogue*"])
 	i = sf.interval()
-	assert i.a.timecode == 5 	# No conversion
-	i.move(Timecode(fr, 2)) 	# Move forward two seconds
-	assert i.a.timecode == 7 	# Move works
-	sf.set_interval(i) 			# Update the frame
+	assert i.a.timecode == 5     # No conversion
+	i.move(Timecode(fr, 2))      # Move forward two seconds
+	assert i.a.timecode == 7     # Move works
+	sf.set_interval(i)           # Update the frame
 	assert(sf.timecode_in == i.a)
 	assert(sf.timecode_out == i.b)
 	# Measure length
@@ -139,7 +139,7 @@ def test_subtitle_frame():
 	test_subtitle_frame_at_framerate(30)
 	test_subtitle_frame_at_framerate(Fraction(60000,1001)) # !!
 	test_subtitle_frame_at_framerate(59.97)
-	
+
 
 class Subtitles(object):
 	"""Subtitles, which consists of SubtitleFrames"""
@@ -278,4 +278,4 @@ if __name__ == '__main__':
 			if int(x) == x:
 				print(n)
 				# prints 100, 200, 300, ..., 900
-	# end	
+	# end

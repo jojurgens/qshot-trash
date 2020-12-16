@@ -10,7 +10,8 @@ TIME_TOTAL = time.time()
 import qshot
 import qshot.core
 import qshot.context
-from qshot.qt import QtGui, QtCore, QtWebKit, Qt, set_windows_app_id
+import qshot.qt
+from qshot.qt import QtGui, QtCore, QtWebKit, Qt
 
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
@@ -44,7 +45,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def __init__(self, parent, project=None):
 		super(PublishedWindow, self).__init__(parent)
 		self._log.info('')
-		set_windows_app_id('PublishedWindow')
+		qshot.qt.set_windows_app_id('PublishedWindow')
 
 		self.DICT = self.__dict__
 		self.page_type = 'Asset'
@@ -92,7 +93,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 		version = '%s (qshot %s)' % (qload.__version__, qshot.__version__)
 		title = ('QLoad %s%s' % (version, testdb))
 		if qshot.DEBUGMODE:
-			title += ' '+qshot.QT_VERSION
+			title += ' ' + qshot.qt.QT_VERSION
 		self.setWindowTitle(title)
 
 		self.setWindowIcon(qicons.qshot.load4.QIcon)

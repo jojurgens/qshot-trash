@@ -206,6 +206,9 @@ def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 			print('Debug error: '+message)
 RAISE_DEPRECATED = RAISE_HELL
 
+def RAISE_DEPRECATED(message, force=False, echo=False):
+	RAISE_HELL(message, force, DeprecationWarning, echo)
+
 _MODULES = {}
 def get_page_module(page_type, projectname, what, default=None, modules=None):
 	import qshot

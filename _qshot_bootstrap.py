@@ -250,12 +250,7 @@ _IS_HOUDINI = 'houdini' in _executable
 _IS_RV = 'rv' in _executable
 ERRORLOGGER = 'rollbar'
 
-del(_executable)
-# =============================================================================
-
-import _init_qt
-(QT_VERSION, _PYQT, _PYQT4, _PYQT5, _PYSIDE1, _PYSIDE2, _PYSIDE, _QT5) \
-    = _init_qt.set_qt_globals()
+del _executable
 
 # =============================================================================
 

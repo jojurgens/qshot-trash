@@ -8,8 +8,8 @@ import opentimelineview.console as console
 import opentimelineview as otioViewWidget
 from opentimelineview import settings
 
-import _qshot_bootstrap
-_qshot_bootstrap.QT_VERSION = 'PySide2'
+import _init_qt
+_init_qt.QT_VERSION = 'PySide2'
 from qshot.qt.darkscheme import applyScheme
 
 SHOW_CONSOLE = False

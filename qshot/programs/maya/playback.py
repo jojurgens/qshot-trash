@@ -11,21 +11,21 @@ else:
 
 def _commands(which):
 	commands = {
-        'play':				 		 [lambda: p.mel.togglePlayback(),
-                                      lambda: p.mel.sequencerPlayForward()],
-        'step_frame_previous': 		 [lambda: stepFrame(-1),
-                                      lambda: p.mel.sequencerStepOneFrame(-1)],
-        'step_frame_next': 			 [lambda: stepFrame(1),
-                                      lambda: p.mel.sequencerStepOneFrame(1)],
-        'step_key_or_shot_previous': [lambda: p.mel.eval('currentTime -edit `findKeyframe -timeSlider  -which previous`'),
-                                      lambda: p.mel.sequencerGotoShot(-1)],
-        'step_key_or_shot_next':     [lambda: p.mel.eval('currentTime -edit `findKeyframe -timeSlider  -which next`'),
-                                      lambda: p.mel.sequencerGotoShot(1)],
-        'go_to_start':               [lambda: goToStart(),
-                                      lambda: p.mel.sequencerGotoStart()],
-        'go_to_end':                 [lambda: goToEnd(),
-                                      lambda: p.mel.sequencerGotoEnd()],
-    }
+	    'play':                      [lambda: p.mel.togglePlayback(),
+	                                  lambda: p.mel.sequencerPlayForward()],
+	    'step_frame_previous':       [lambda: stepFrame(-1),
+	                                  lambda: p.mel.sequencerStepOneFrame(-1)],
+	    'step_frame_next':           [lambda: stepFrame(1),
+	                                  lambda: p.mel.sequencerStepOneFrame(1)],
+	    'step_key_or_shot_previous': [lambda: p.mel.eval('currentTime -edit `findKeyframe -timeSlider  -which previous`'),
+	                                  lambda: p.mel.sequencerGotoShot(-1)],
+	    'step_key_or_shot_next':     [lambda: p.mel.eval('currentTime -edit `findKeyframe -timeSlider  -which next`'),
+	                                  lambda: p.mel.sequencerGotoShot(1)],
+	    'go_to_start':               [lambda: goToStart(),
+	                                  lambda: p.mel.sequencerGotoStart()],
+	    'go_to_end':                 [lambda: goToEnd(),
+	                                  lambda: p.mel.sequencerGotoEnd()],
+	}
 	if which=='togglePlaybackSpeed':
 		return self.togglePlaybackSpeed()
 	if which=='togglePlaybackSpeed':

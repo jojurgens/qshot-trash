@@ -189,7 +189,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 		# make sure database connection works. If not, an error message will be
 		# shown, and the mainWindow won't be built
-		if qshot.QT_VERSION != 'PyQt5':
+		if qshot.qt.QT_VERSION != 'PyQt5':
 			check_db = misc.test_database_connection(self)
 			if not check_db:
 				_SPLASHSCREEN.hide()

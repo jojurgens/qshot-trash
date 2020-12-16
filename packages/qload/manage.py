@@ -147,7 +147,7 @@ def reload_app(current):
 		       'gui']: # clearing global_config fails
 		thing = getattr(current, k, None)
 		if thing is not None and hasattr(thing, '__dict__'):
-			if qshot.QT_VERSION=='PySide' and isinstance(thing, QtCore.QObject):
+			if qshot.qt.QT_VERSION=='PySide' and isinstance(thing, QtCore.QObject):
 				continue
 			try:
 				thing.__dict__ = {}

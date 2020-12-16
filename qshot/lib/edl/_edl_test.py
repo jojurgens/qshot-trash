@@ -208,7 +208,7 @@ def test_doubles():
 	'''
 	BL indicates a gap in the timeline. Premiere writes these as separate clips, ie...::
 
-  	  002  A110C060 V     C        16:26:42:22 16:26:46:26 00:00:24:06 00:00:28:10
+	  002  A110C060 V     C        16:26:42:22 16:26:46:26 00:00:24:06 00:00:28:10
 	  * FROM CLIP NAME: liveaction_002
 
 	  003  BL       V     C        00:00:00:00 00:00:03:06 00:00:28:10 00:00:31:16

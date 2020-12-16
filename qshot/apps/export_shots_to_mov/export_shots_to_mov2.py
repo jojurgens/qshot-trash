@@ -413,7 +413,7 @@ def _get_rv_session(entity, output_dir,
 			max_height = MAX_SIZES[version.projectname][version.step][1]
 
 	cmd = session.get_command(outpath, max_width=max_width, max_height=max_height,
- 	                          outfps=fps, env_vars=True)
+	                          outfps=fps, env_vars=True)
 
 	entry = {'version_code': version['code'],
 	         'version_id': version['id'],

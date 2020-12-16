@@ -23,7 +23,7 @@ class KnertenImporter(app.Importer):
 		self.VERSIONS = Version.find(Version.project_id==1006)
 
 	def _set_shotnames(self, cuts):
- 		names = []
+		names = []
 		for i, cut in enumerate(cuts):
 			cut.CODE = '%04d-%s' % (int(cut.number), cut.reel)
 			names.append(cut.CODE)

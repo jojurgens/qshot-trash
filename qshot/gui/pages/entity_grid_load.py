@@ -371,7 +371,7 @@ class GridLoader(object):
 			                                               inject = False,
 			                                               columns = None,
 			                                               map_entity = False,
-		                                           		   show_selected_step_only=selected_step_only,
+			                                               show_selected_step_only=selected_step_only,
 			                                               caller = '_loadVersions - rest_of_shit')
 
 			loaded_versions = dict((v['id'],v)

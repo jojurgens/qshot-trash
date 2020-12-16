@@ -1,7 +1,7 @@
 from application import *
 from preferences import *
 from support import *
-from _qshot_bootstrap import QT_VERSION, _IS_MAYA, _IS_NUKE, _IS_RV
+from _qshot_bootstrap import _IS_MAYA, _IS_NUKE, _IS_RV
 
 # This is some completely forgotten refactor, I think. Only used by QLoad's
 # Explorer context menu

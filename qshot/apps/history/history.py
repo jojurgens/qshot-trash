@@ -23,10 +23,10 @@ from qshot.qgrid2.controller import Controller
 SELECT * FROM EventLog WHERE
 	(	( attribute_name = 'retired' AND entity_type != 'Assetfile' )
 	  OR	( event_type='create' AND entity_type NOT IN ('Task','Version','Assetfile') AND USER != 'jo'  )
-	  OR  	( entity_type = 'Assetfile' AND attribute_name IN ('asset_id','shot_id') AND USER != 'Jo')
+	  OR	( entity_type = 'Assetfile' AND attribute_name IN ('asset_id','shot_id') AND USER != 'Jo')
 	  OR 	( entity_type = 'Shot' AND attribute_name IN ('cut_in','cut_out','edit_in','edit_out', 'scene') AND old_value IS NOT NULL )
-	  OR 	( entity_type = 'Task' AND attribute_name IN ('status', 'usernames') )
-	  OR  	( entity_type = 'Version' AND attribute_name = 'newest' AND USER != 'Jo')
+	  OR	( entity_type = 'Task' AND attribute_name IN ('status', 'usernames') )
+	  OR	( entity_type = 'Version' AND attribute_name = 'newest' AND USER != 'Jo')
 	)
 	AND created_at>'2014-05-13' AND projectname = 'knutsen' ORDER BY created_at DESC
 
@@ -268,10 +268,10 @@ WHERE
  /*
 	(	( EventLog.attribute_name = 'retired' AND entity_type != 'Assetfile' )
 	  OR	( EventLog.event_type='create' AND entity_type NOT IN ('Task','Version','Assetfile') AND USER != 'jo'  )
-	  OR  	( EventLog.entity_type = 'Assetfile' AND attribute_name IN ('asset_id','shot_id') AND USER != 'Jo')
-	  OR 	( EventLog.entity_type = 'Shot' AND attribute_name IN ('cut_in','cut_out','edit_in','edit_out', 'audio', 'scene') AND old_value IS NOT NULL )
-	  OR 	( EventLog.entity_type = 'Task' AND attribute_name IN ('status', 'usernames') )
-	  OR  	( EventLog.entity_type = 'Version' AND attribute_name = 'newest' AND USER != 'Jo')
+	  OR	( EventLog.entity_type = 'Assetfile' AND attribute_name IN ('asset_id','shot_id') AND USER != 'Jo')
+	  OR	( EventLog.entity_type = 'Shot' AND attribute_name IN ('cut_in','cut_out','edit_in','edit_out', 'audio', 'scene') AND old_value IS NOT NULL )
+	  OR	( EventLog.entity_type = 'Task' AND attribute_name IN ('status', 'usernames') )
+	  OR	( EventLog.entity_type = 'Version' AND attribute_name = 'newest' AND USER != 'Jo')
 	)
 	AND */
 	EventLog.created_at >= '2014-05-15' AND EventLog.projectname = 'knutsen' ORDER BY EventLog.created_at DESC
@@ -288,11 +288,11 @@ class EventLog(TaskHistory):
 		query = """SELECT * FROM EventLog WHERE
 (	( attribute_name = 'retired' AND entity_type != 'Assetfile' )
   OR	( event_type='create' AND entity_type NOT IN ('Task','Version','Assetfile','AudioFile') {user}  )
-  OR  	( entity_type = 'Assetfile' AND attribute_name IN ('path_base') {user})
-  OR 	( entity_type = 'Shot' AND attribute_name IN ('cut_in','cut_out','edit_in','edit_out', 'scene') AND old_value IS NOT NULL )
-  OR 	( entity_type = 'Task' AND attribute_name IN ('status', 'usernames') )
-  OR 	( entity_type = 'Project' )
-  OR  	( entity_type = 'Version' AND attribute_name = 'newest' {user} )
+  OR	( entity_type = 'Assetfile' AND attribute_name IN ('path_base') {user})
+  OR	( entity_type = 'Shot' AND attribute_name IN ('cut_in','cut_out','edit_in','edit_out', 'scene') AND old_value IS NOT NULL )
+  OR	( entity_type = 'Task' AND attribute_name IN ('status', 'usernames') )
+  OR	( entity_type = 'Project' )
+  OR	( entity_type = 'Version' AND attribute_name = 'newest' {user} )
 	)
 	AND created_at >= '{date}' {project} {text} {skip_omni}
 	ORDER BY created_at DESC""".format(**kwargs)
