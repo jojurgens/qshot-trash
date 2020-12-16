@@ -82,7 +82,7 @@ if __name__=='__main__':
 	_qapp, _SPLASHSCREEN = _init_qt.show_qshot_splashscreen()
 
 	# Start logging as early as possible
-	_LOGLEVEL = _qshot_bootstrap.setup_logging()
+	_qshot_bootstrap.setup_logging()
 	import qshot.loggers2 as loggers2
 	loggers2.QSHOT_LOGGER.critical('CLEAR_LOG')
 else:
