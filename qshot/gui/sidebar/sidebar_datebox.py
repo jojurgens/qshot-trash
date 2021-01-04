@@ -1,7 +1,9 @@
 import time
+from datetime import timedelta
 import pprint
 import qshot
 import qshot.api as api
+from qshot.api import Keywords as kw
 import qshot.config as CONFIG
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
@@ -164,9 +166,9 @@ class VersionDateBox(DateBox):
 
 	def _fromDateClause(self, oldest, newest, oldest_or_newest,
 	                    start_date, end_date, before_after, **swallow):
-		clause_operators = {'On/Before': 'smaller_or_equal',
+		clause_operators = {'On/Before': kw.smaller_or_equal,
 			                'On': 'is',
-			                'On/After': 'larger_or_equal'}
+			                'On/After': kw.larger_or_equal}
 
 		if oldest_or_newest:
 			oldest = date_clause('oldest', clause_operators[before_after],
@@ -325,9 +327,9 @@ class GalleryDateBox(VersionDateBox):
 		    'Status Changed': 'status_changed'
 		    }[column]
 
-		clause_operators = {'On/Before': 'smaller_or_equal',
+		clause_operators = {'On/Before': kw.smaller_or_equal,
 			                'On': 'is',
-			                'On/After': 'larger_or_equal'}
+			                'On/After': kw.larger_or_equal}
 		clauses = date_clause(column, clause_operators[before_after],
 		                      start_date, end_date)
 		return clauses
@@ -346,13 +348,13 @@ class __TaskDateBox(DateBox): # not in use
 
 def date_clause(column, operator, date, end_date=None):
 	if operator=='is':
-		clauses = [[column, 'larger_or_equal',  str(date)+' 00:00:00']]
-		#if not end_date:
-		clauses.append([column, 'smaller_or_equal', str(date)+' 23:59:59'])
-	elif operator=='larger_or_equal':
-		clauses = [[column, 'larger_or_equal',  str(date)+' 00:00:00']]
+		clauses = [[column, kw.on_date,  date]]
+		##if not end_date:
+		#clauses.append([column, kw.smaller, str(date+dt.tiem)+' 23:59:59'])
+	elif operator==kw.larger_or_equal:
+		clauses = [[column, kw.larger_or_equal,  str(date)+' 00:00:00']]
 		if end_date:
-			clauses.append([column, 'smaller_or_equal',  str(end_date)+' 23:59:59'])
+			clauses.append([column, kw.smaller_or_equal,  str(end_date)+' 23:59:59'])
 	else:
-		clauses = [[column, 'smaller_or_equal', str(date)+' 23:59:59']]
+		clauses = [[column, kw.smaller_or_equal, str(date)+' 23:59:59']]
 	return clauses

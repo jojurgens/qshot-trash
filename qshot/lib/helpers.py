@@ -4,7 +4,7 @@
 
 import os, sys, time
 from fnmatch import fnmatch
-from timedate import sec2str, seconds_to_string
+from timedate import sec2str, seconds_to_string, days_in_month
 
 def __lists():pass
 
@@ -547,49 +547,6 @@ print 'MONDAY', monday.strftime('%a, %B %d, %Y')
 print 'SUNDAY', sunday.strftime('%a, %B %d, %Y')
 print 'MONDAY+', next_monday.strftime('%a, %B %d, %Y')
 '''
-
-
-def days_in_month(year=None, month=None, offset=0):
-	"""
-    Returns tuple of first and last day in given month. Offsets may be
-    applied as number of months. This takes into account 30/31 days per month
-    and leap years. ::
-
-       get_days_in_month(2014, 1)
-       (1, 31)
-       get_days_in_month(2014, 1, -1)
-       (1, 31)
-       get_days_in_month(2014, 1, 1)
-       (1, 28)
-    """
-	from datetime import date, timedelta
-
-	year = year or date.today().year
-	month = month or date.today().month
-	start_date = date(year, month, 1)
-
-	#from datetime import date
-	if offset != 0:
-		from dateutil.relativedelta import relativedelta
-		offset_date = start_date + relativedelta(months=offset)
-	else:
-		offset_date = start_date
-
-	# http://www.gossamer-threads.com/lists/python/python/712101#712101
-	days_in_months = (None, 31, None, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
-
-	def _leap(y):
-		if y % 4: return 0
-		if y % 100: return 1
-		if y % 400: return 0
-		return 1
-
-	if offset_date.month==2:
-		last_day = 28 + _leap(offset_date.year)
-	else:
-		last_day = days_in_months[offset_date.month]
-
-	return (1, last_day)
 
 
 def days_in_week(year=None, week=None, offset=0):

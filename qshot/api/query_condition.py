@@ -3,12 +3,14 @@ __all__ = ['DateQuery', '_any_or_none', 'date', 'do_condition', 'is_m2o', 'like'
            'tag_hack', 'get_days_in_week']
 
 import datetime as dt
+import sqlalchemy
+from sqlalchemy.sql.expression import BooleanClauseList
 import warnings
+
 import qshot
 from qshot import constants as c
 from qshot.core.exceptions import ArgumentError, FilterError
-import sqlalchemy
-from sqlalchemy.sql.expression import BooleanClauseList
+import qshot.lib
 import qshot.sql.model as m
 from qshot.sql.model import NOT, OR, AND
 from qshot.sql.schema import SCHEMA
@@ -425,7 +427,7 @@ def do_single_clause(E, condition):
 				clause = attr.__gt__(value)
 			elif comparison == kw.larger_or_equal:
 				clause = attr.__ge__(value)
-			elif comparison == kw.on:
+			elif comparison == kw.on_date:
 				if str(attr.property.columns[0].type) not in ('DATE','DATETIME'):
 					raise qshot.exc.FilterError("'on' comparisions can only be used on date and datetime columns")
 				else:
@@ -532,9 +534,11 @@ def _any_or_none(field, comparison, value):
 
 
 def _on_date(attr, value):
-	datestr = str(value).split(' ')[0]
-	clause = m.and_(attr >= datestr+' 00:00:00',
-	                attr <= datestr+' 23:59:59')
+	if isinstance(value, basestring):
+		value = dt.datetime.strptime(value, '%Y-%m-%d %H:%M:%S')
+	start = dt.datetime(value.year, value.month, value.day, 0, 0, 0)
+	end = start + dt.timedelta(days=1)
+	clause = m.and_(start >= start, attr < end)
 	return clause
 
 def tag_hack(field, comparison, value):

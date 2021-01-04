@@ -2,6 +2,7 @@ import time
 import os
 #from datetime import *
 import datetime as dt
+from datetime import date, timedelta, datetime
 
 PRINT = False
 
@@ -329,15 +330,54 @@ if __name__=='__main__':
 	print 'next week', get_days_in_week(offset=1)
 
 
-def get_days_in_month(year=None, month=None, offset=0):
-	import calendar
-	year = year or dt.date.today().year
-	month = month or dt.date.today().month
-	if offset>0 and month==12:
-		# fix this in december
-		print 'month offset error'
-	days = calendar.monthrange(year,month+offset)
-	return dt.datetime(year, month+offset, days[0]), dt.date(year, month+offset, days[1])
+##def days_in_month(year=None, month=None, offset=0):
+##	import calendar
+##	year = year or dt.date.today().year
+##	month = month or dt.date.today().month
+##	if offset>0 and month==12:
+##		# fix this in december
+##		print 'month offset error'
+##	days = calendar.monthrange(year,month+offset)
+##	return dt.datetime(year, month+offset, days[0]), dt.date(year, month+offset, days[1])
+
+def days_in_month(year=None, month=None, offset=0):
+	"""
+    Returns tuple of first and last day in given month. Offsets may be
+    applied as number of months. This takes into account 30/31 days per month
+    and leap years. ::
+
+	    >>> days_in_month(2020, 2)
+	    (1, 29)
+	    >>> days_in_month(2021, 2)
+	    (1, 28)
+    """
+	from datetime import date, timedelta
+
+	##year = year or date.today().year
+	##month = month or date.today().month
+	start_date = date(year, month, 1)
+
+	if offset != 0:
+		from dateutil.relativedelta import relativedelta
+		offset_date = start_date + relativedelta(months=offset)
+	else:
+		offset_date = start_date
+
+	# http://www.gossamer-threads.com/lists/python/python/712101#712101
+	days_in_months = (None, 31, None, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)
+
+	def _leap(y):
+		if y % 4: return 0
+		if y % 100: return 1
+		if y % 400: return 0
+		return 1
+
+	if offset_date.month==2:
+		last_day = 28 + _leap(offset_date.year)
+	else:
+		last_day = days_in_months[offset_date.month]
+
+	return (1, last_day)
 
 def _not_at_all(day, max_diff, today):
 	today = today or dt.datetime.now()
@@ -366,20 +406,6 @@ def is_next_week(day, today=None):
 	return day.isocalendar()[1] == dt.date.today().isocalendar()[1]+1
 
 
-if __name__=='__main__':
-##	# BAH! This shit doesnt work in January!
-	if dt.date.today().month==1:
-		print 'BAH! This shit doesnt work in January!'
-	else:
-		print '-1', get_days_in_month(offset=-1)
-	print ' 0', get_days_in_month()
-	print ' 1', get_days_in_month(offset=1)
-	print ' 1', get_days_in_month(offset=2)
-##	#prinxt ' 1', get_days_in_month(offset=3)
-##	#prinxt ' 1', get_days_in_month(offset=4)
-##
-##
-	day = dt.date(2013, 10, 7)
 
 def pretty_day(day, h=False, **kwargs):
 	if str(day).split(' ')[0] == str(dt.datetime.now()).split(' ')[0]: # ha ha cheap

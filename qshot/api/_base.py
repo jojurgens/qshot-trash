@@ -33,7 +33,7 @@ class Keywords:
 	larger           = 'larger'
 	smaller_or_equal = 'smaller_or_equal'
 	larger_or_equal  = 'larger_or_equal'
-	on               = 'on'
+	on_date          = 'on_date'
 
 	all_             = 'all'
 	any_             = 'any'
