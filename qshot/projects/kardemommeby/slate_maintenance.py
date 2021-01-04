@@ -17,6 +17,7 @@ DRY_RUN = False
 
 def cleanup_shots(projectname):
 	"""Update Shot.slatenames, Shot.slate_count"""
+	# FixMe: Is this redundant?
 	qshot.sql.events.NO_EVENTS2 = True
 	slates = Slate.find(Slate.projectname==projectname,
 						joined_load=['shots'])
@@ -24,7 +25,7 @@ def cleanup_shots(projectname):
 	for s in shots:
 		shotslates = sorted([sl for sl in s.slates
 							 if sl.status not in ('omt', 'purge')], key=lambda x: x.code)
-		slatenames = ' '.join([sl.code for sl in shotslates])
+		slatenames = ' '.join(sorted([sl.code for sl in shotslates]))
 
 		if s.slatenames != slatenames:
 			print("Update slatenames on shot %s: '%s' > '%s'" % (s.code, s.slatenames, slatenames))
@@ -56,7 +57,9 @@ def disconnect_orphan_slates(projectname):
 
 
 def omit_orphan_slates(projectname):
-	slates = Slate.find(Slate.projectname==projectname, joined_load=['shots'])
+	slates = Slate.find(Slate.projectname==projectname,
+						Slate.status.notin_(['omt', 'purg']),
+						joined_load=['shots'])
 	Shot.find(Shot.projectname==projectname, joinedload=['slates'], precommit=False)
 
 	omit, something_changed = [], False
@@ -77,15 +80,15 @@ def omit_orphan_slates(projectname):
 		if not slate.shots:
 			print('Slate has no shots: %s' % slate.code)
 			omit.append(slate)
-		else:
-			# Redundant...
-			for s in slate.shots:
-				slatenames = ' '.join([sl.code for sl in s.slates])
-				if s.slatenames != slatenames:
-					if not DRY_RUN:
-						s.slatenames = slatenames
-					print(s, slatenames)
-					something_changed = True
+		#else:
+		#	# Redundant...
+		#	for s in slate.shots:
+		#		slatenames = ' '.join(sorted([sl.code for sl in s.slates]))
+		#		if s.slatenames != slatenames:
+		#			if not DRY_RUN:
+		#				s.slatenames = slatenames
+		#			print(s, slatenames)
+		#			something_changed = True
 
 		if slate.shots and all([s.retired for s in slate.shots]):
 			print('Slate only has deleted shots: %s' % slate.code)
@@ -132,8 +135,29 @@ def omit_orphan_slates(projectname):
 		if something_changed:
 			Slate.commit()
 
+def fix_take_thumbnails(projectname):
+	takes = Take.find(Take.project_id==1008,
+					  Take._thumbnail==None,
+					  joined_load=['versions'])
+	changed = []
+	for t in takes:
+		if not t.versions:
+			pass
+		elif len(t.versions)!=1:
+			print('NOt 1 version on %s' % t)
+		else:
+			if t.versions[0]._thumbnail:
+				t._thumbnail = t.versions[0]._thumbnail
+				changed.append(t)
+	if changed:
+		print('Updated thumbnail on %i takes' % len(changed))
+		Take.commit()
+
+
 def sync_slate_takes(projectname):
-	slates = Slate.find(Slate.projectname==projectname, joined_load=['takes'])
+	slates = Slate.find(Slate.project_id==1008,
+						#Slate.code=='slate_0710',
+						joined_load=['takes'])
 	for sl in slates:
 		takes = [t for t in sl.takes if not t.retired]
 		if sl.takecount != len(takes):
@@ -214,11 +238,11 @@ def set_slate_dates(projectname, in_progress=False, ignore_task_status=True):
 		start_times  = sorted([dt for dt in start_times.keys() if dt])
 		finish_times = sorted([dt for dt in finish_times.keys() if dt])
 
-		if start_times:
+		if start_times and sl.shoot_start != start_times[0]:
 			print('    Set start date on %s to %s' % (sl.code, start_times[0]))
 			if not DRY_RUN:
 				sl.shoot_start = start_times[0]
-		if finish_times:
+		if finish_times and sl.shoot_end != finish_times[-1]:
 			print('    Set finish date on %s to %s' % (sl.code, finish_times[-1]))
 			if not DRY_RUN:
 				sl.shoot_end = finish_times[-1]
@@ -354,13 +378,13 @@ def run(operation, projectname='kardemommeby'):
 	def _run_command(func):
 		print('\nRun %s' % func.__name__)
 		tm = time.time()
-		func(projectname)
+ 		func(projectname)
 		print('Ran {} in {:.2f} seconds'.format(func.__name__, time.time()-tm))
 
 	if operation not in (
 		'all', 'make_slates_for_new_shots', 'omit_orphan_slates',
 		'sync_slate_takes', 'sync_slates_assets', 'set_task_status',
-		'set_name_and_count_columns', 'disconnect_orphan_slates',
+		'set_name_and_count_columns', 'disconnect_orphan_slates', 'fix_take_thumbnails',
 		'sync_shot_tags', 'cleanup_shots', 'set_take_status', 'set_slate_dates'):
 		raise qshot.ArgumentError('Unknown operation: '+operation)
 
@@ -373,6 +397,8 @@ def run(operation, projectname='kardemommeby'):
 
 	if operation in ('all', 'omit_orphan_slates'):
 		_run_command(omit_orphan_slates)
+	if operation in ('all', 'fix_take_thumbnails'):
+		_run_command(fix_take_thumbnails)
 
 	if operation in ('all', 'sync_slate_takes'):
 		_run_command(sync_slate_takes)
