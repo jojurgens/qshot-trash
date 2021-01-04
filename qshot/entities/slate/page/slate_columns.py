@@ -45,7 +45,6 @@ class ColumnConfig(ColumnConfig):
 
 			('camera',     '',               'str',      True,  {'hidden': True, 'columnGroup': 'Camera'}),
 			('lens',       '',               'str',      True,  {'columnGroup': 'Camera'}),
-			('aperture',   '',               'float',    True,  {'columnGroup': 'Camera', 'hidden': True}),
 			('focal_length', 'Previz Lens',  'float',    True,  {'columnGroup': 'Camera'}),
 			('focus_dist',   'Focus Distance','float',   True,  {'columnGroup': 'Camera', 'hidden': True}),
 			('focus_pull',   '',              'bool',   True,  {'columnGroup': 'Camera', 'hidden': True}),

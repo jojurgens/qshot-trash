@@ -13,6 +13,8 @@ __started__ = None
 
 _STARTED = datetime.datetime.now()
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
+if USERNAME=='jo':
+	USERNAME = 'jo.jurgens'
 HOSTNAME = _socket.gethostname().lower()
 
 DEV = False # USERNAME=='jo.jurgens' and 'dev' in __file__
