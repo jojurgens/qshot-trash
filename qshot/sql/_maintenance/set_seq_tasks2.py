@@ -1,108 +1,33 @@
 # -*- coding: utf-8-*-
 import time
 import datetime as dt
-# ------------------------------------------------------------------------------
-# set sys.path
-import os,sys,imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-# ------------------------------------------------------------------------------
+# -----------------------------------------------------------------------------
+if __name__=='__main__':
+	# set sys.path
+	import os,sys,imp
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+# -----------------------------------------------------------------------------
 
-"""
-q1  appproval
-q7 approval
-q9 approval
-q15 approval
-
-"""
+import qshot
 import qshot.api as api
 import qshot.api.task as api_task
 import qshot.api.shot as api_shot
 from qshot.sql.helpers import print_query
 from qshot.config.tasks import STATUSES, STATUS_WAITING, STATUS_WORKING, STATUS_FINAL, STATUS_NOT_FINAL
 import qshot.sql.model as m
-#from qshot.sql.model import Sequence, Shot, Activity, Task
 import qshot.lib.prettytable as pretty
-
-"""
-SELECT COUNT(Task.code), CODE FROM Task WHERE projectname='knutsen' AND sequence_id IS NOT NULL GROUP BY CODE
-"""
-
-"""
-def fix_retired_tasks(entities):
-	fuckdirty = False
-	for x in entities:
-		#tasks.extend(s.tasks)
-		for t in x.tasks:
-			if t.retired:
-				if t._metadata:
-					metadata = eval(t._metadata)
-				else:
-					metadata = {}
-				if isinstance(metadata, list):
-					# Huh?
-					metadata = {
-					    'old_metadata': metadata
-					}
-				metadata.update({'retire_error': {'link_type': t.link_type,
-				                                  'project':   t.project_id,
-				                                  'asset':     t.asset_id,
-				                                  'sequence':  t.sequence_id,
-				                                  'shot':      t.shot_id,
-				                                  'notes':     [x.id for x in t.notes]}})
-				print t
-				print metadata
-				print
-				t.project = None
-				t.shot = None
-				t.asset = None
-				t.sequence = None
-				if t.notes:
-					t.notes = []
-					print 'task has notes:', [x.id for x in t.notes]
-				fuckdirty = True
-	return fuckdirty
-"""
-
-
-
-##	ttasks = {}
-##	for t in tasks:
-##		if t.code in ttasks:
-##			print(u'Duplicate code: '+t.code)
-##		ttasks[t.code] = t
-##	ttasks = {}
-##	for t in tasks:
-##		key = (t.shot_id, t.asset_id, t.step)
-##		if key in ttasks:
-##			print(u'Duplicate code: %s' % key)
-##		ttasks[key] = t
 
 
 def find_tasks(projectname, seqname=None):
-	def __PRINT(x):
-		print x
 	TM = tm = time.time()
-	seqs = api._fnd('Sequence', projectname=projectname)
+	seqs = api._fnd('Sequence',
+					projectname=projectname)
 
-##	__PRINT('\nseqs timing: execute: {execute[time_total]:.3f}, init entities: {init entities:.3f}'.format(**seqs._timing))
-##	__PRINT('     total: %s sec, %i seqs' % (round(time.time()-tm, 3), len(seqs)))
-
-##	tm = time.time()
 	shots = seqs.shots
-
-##	shots._timing['pikk'] = shots._timing['execute']['time_total'] + shots._timing['init entities']
-##	__PRINT('\nshots timing: execute: {execute[time_total]:.3f}, init entities: {init entities:.3f} - pikk: {pikk}'.format(**shots._timing))
-##	__PRINT('      total: %s sec' % round(time.time()-tm, 3))
-
-##	tm = time.time()
 	tasks = shots.tasks
-##	tasks._timing['pikk'] = tasks._timing['execute']['time_total'] + tasks._timing['init entities']
-##	PRINT('\ntasks timing: execute: {execute[time_total]:.3f}, init entities: {init entities:.3f} - pikk: {pikk}'.format(**shots._timing))
-##	__PRINT('fetch tasks: %s sec' % round(time.time()-tm, 3))
-##	__PRINT('API QUERY total: %s sec' % round(time.time()-TM, 3))
 
 	TASKS = {}
 	all_tasks = []
@@ -117,12 +42,10 @@ def find_tasks(projectname, seqname=None):
 					                              'start':[],
 					                              '_seq': q,
 					                              '_bid_days': t.bid_days,
-					                              '_duration': t.duration,
 				                                  '_tasks': [],
 				                                  '_shot': s
 					                              })
 
-				#status = t.status and STATUSES[t.status] or 'xxx'
 				status = STATUSES.get(t.status, STATUSES.get('wtg'))
 				length = s.cut_duration or 0
 				TASKS[q.code][t.step]['status'].append((status, length))
@@ -130,7 +53,6 @@ def find_tasks(projectname, seqname=None):
 				TASKS[q.code][t.step]['due'].append(t.due_date)
 				TASKS[q.code][t.step]['start'].append(t.start_date)
 				TASKS[q.code][t.step]['_tasks'].append(t)
-	# all_tasks = sorted(all_tasks,key=lambda x: x.step)
 	return TASKS
 
 
@@ -138,9 +60,10 @@ CHANGES = {}
 CHANGE_SEQSTATUS = {}
 def do_the_shit(TASKS, commit=False, dry_run=False):
 	if not TASKS:
-		print 'Warning: No tasks'
+		print( 'Warning: No tasks')
 		return
-	_ptable = pretty.PrettyTable(["Task code", "Column", "Same", "Old", "New"])
+
+	_ptable = pretty.PrettyTable(["Task code", "Column", "Same", "Old", "New"]) # Make a pretty table for printing, We'll add data to it as we loop through all the tasks
 	_debug_data = []
 	changed_seq_status = False
 
@@ -149,14 +72,7 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 		if not seqtasks_all:
 			print 'No tasks on sequence', seqname
 			continue
-##		wish = False
-# 2015-11-27
-##		comp_statuses = []
-##		if 	seqtasks_all.get('comp'):
-##			for status, whatev in seqtasks_all['comp'].get('status'):
-##				if (status, whatev) != (None,None):
-##					comp_statuses.append(status.code)
-##		WISH = 'wish' in comp_statuses
+
 		all_shot_statuses = []
 		seq = seqtasks_all.values()[0]['_seq']
 
@@ -189,10 +105,7 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 			VALUES = {
 			     # all users that have worked on any step-tasks in seq
 			     'usernames': _get_usernames(seq_stepdata),
-			     # bid_days and duration are the same for every shot
-			     # (assuming that scheduling is seq based)
 			     'bid_days':  seq_stepdata['_bid_days'],
-			     'duration':  seq_stepdata['_duration'],
 			}
 
 			# `all_shot_statuses` contains list of all statuses, for all steps,
@@ -219,21 +132,20 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 			seqtask = [x for x in seq_stepdata['_seq'].tasks if x.step==step_code]
 			if seqtask:
 				seqtask = seqtask[0]
-				_debug_data[-1]['seq_task'] = seqtask
 			else:
-				_debug_data[-1]['seq_task'] = None
-				_debug_data[-1]['changes'] = {}
-				print 'NO TASK FOR', seqname, step_code
-				continue
+				seqtask = api.create_task(seq, step_code, commit=True)
+				print('CREATE TASK %s %s' % (seqname, step_code))
+			_debug_data[-1]['seq_task'] = seqtask
 			del(step_code, seq_stepdata)
 
 			changelist_entry = {}
 			for k, new_value in VALUES.items():
 				old_value = getattr(seqtask, k)
-				if k in ['status', 'usernames']\
-				   and old_value!=new_value:
-					_ptable.add_row([seqtask.code, k, old_value==new_value, old_value, new_value])
+
 				if old_value != new_value:
+					if k in ['status', 'usernames']:
+						_ptable.add_row([seqtask.code, k, old_value==new_value, old_value, new_value])
+
 					if not dry_run:
 						setattr(seqtask, k, new_value)
 					changelist_entry[k] = (old_value, new_value)
@@ -245,9 +157,6 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 				                                            '__code': seqtask.code}
 				for k, v in changelist_entry.items():
 					CHANGES[(seqtask.code, int(seqtask.id))][k] = v[1]
-
-				#CHANGES[(seqtask.code, int(seqtask.id))].update(changelist_entry)
-				#CHANGES
 			_debug_data[-1]['changes'] = dict((k,v) for k,v in changelist_entry.items()
 			                                  if k!='_metadata')
 
@@ -255,7 +164,7 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 		del(seqname, seqtasks_all)
 
 		seq_tags = seq.tagstr.split('#')
-		if 'final' in seq_tags:
+		if 'final' in seq_tags: # Force setting status to fin, to make life easier for Arntzen, though I'm sure he's forghotten
 			seq_status = 'fin'
 		else:
 			seq_status = get_sequence_status(all_shot_statuses, seq.projectname)
@@ -272,41 +181,38 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 	if changed_seq_status:
 		seq.commit()
 
-##	if commit and not dry_run and (CHANGES or changed_seq_status): # CHANGE_SEQSTATUS and
-##		m.Sequence.commit()
-
 	changes = CHANGES
 	return locals()
 
 
 
-def ALL(require, statuses):
+def _all(require, statuses):
 	return all([x in require for x in statuses])
-def ANY(require, statuses):
+def _any(require, statuses):
 	return any([x in require for x in statuses])
 
 def get_sequence_status(all_shot_statuses, projectname=''):
 	# Todo: Deal with all statuses being Omit or ONE other thing - sabel q006.0 - ['omt', 'omt', 'omt', 'wtg', 'omt', 'wtg', 'wtg', 'wtg', 'wtg']
-	all_shot_statuses = list(set(all_shot_statuses))
+	all_shot_statuses = list(set([st for st in all_shot_statuses if st!='purge']))
+
 	#seq = seqtasks_all.values()[0]['_seq']
 	_WAITING, _WORKING, _FINAL, _NOT_FINAL = \
 	    STATUS_WAITING, STATUS_WORKING, STATUS_FINAL, STATUS_NOT_FINAL
-##	if projectname=='solan2':
-##		_WORKING = ['ip', 'rev','tchk','tfix', 'rev']
-##		_FINAL = ['apr','fin','omt']
-##		_NOT_FINAL = _WORKING + _FINAL + ['rev']
 	WISHLIST = _FINAL + ['wish']
 
-	if ALL(_FINAL, all_shot_statuses):#([x in _FINAL for x in all_shot_statuses]):
+	if _all(_FINAL, all_shot_statuses):#([x in _FINAL for x in all_shot_statuses]):
 		result = 'fin'
 
-	elif 'apr' in all_shot_statuses and ALL(['fin', 'apr', 'omt', 'wtg', 'rdy'], all_shot_statuses):
+	elif _all(['apr', 'omt'], all_shot_statuses):
+		result = 'apr'
+
+	elif 'apr' in all_shot_statuses and _all(['fin', 'apr', 'omt', 'wtg', 'rdy', 'hld'], all_shot_statuses):
 		result = 'paused'
 
-	elif ALL(WISHLIST, all_shot_statuses):#all([x in WISHLIST for x in all_shot_statuses]):
+	elif _all(WISHLIST, all_shot_statuses):#all([x in WISHLIST for x in all_shot_statuses]):
 		result = 'wish'
 
-	elif ALL(_WAITING, all_shot_statuses):#all([x in _WAITING for x in all_shot_statuses]):
+	elif _all(_WAITING, all_shot_statuses):#all([x in _WAITING for x in all_shot_statuses]):
 		if 'rdy' in all_shot_statuses:
 			result = 'rdy'
 		elif 'wtg' in all_shot_statuses:
@@ -314,13 +220,15 @@ def get_sequence_status(all_shot_statuses, projectname=''):
 		else:
 			result = 'omt'
 
-	elif ANY(['rev'], all_shot_statuses):
+	elif _any(['rev'], all_shot_statuses):
 		result = 'rev'
 
-	elif ANY(_WORKING, all_shot_statuses):#([x in _WORKING for x in all_shot_statuses]):
+	elif _any(_WORKING, all_shot_statuses):#([x in _WORKING for x in all_shot_statuses]):
+		#if _all(['apr', 'omt', 'hld'], all_shot_statuses):
+		#	result = 'hld'
 		result = 'ip'
 
-	elif ALL(_FINAL, all_shot_statuses):#all([x in _FINAL for x in all_shot_statuses]):
+	elif _all(_FINAL, all_shot_statuses):#all([x in _FINAL for x in all_shot_statuses]):
 		if 'apr' in all_shot_statuses:
 			result = 'apr'
 		else:
@@ -335,21 +243,21 @@ def get_sequence_status(all_shot_statuses, projectname=''):
 ##if __name__=='__main__':
 ##	KABOOHM = {}
 ##	for expect, statuses in [
+##	    ['paused', ('apr', 'hld')],
 ##	    ['fin',    ('omt','fin')],
 ##	    ['wish',   ('omt','fin','wish')],
 ##	    ['paused', ('rdy', 'omt','fin','wish')],
-##	    ['hld',   ('rdy', 'hld')],
-##	    ['hld',   ('fin', 'hld')],
-##	    ['hld',   ('wish', 'hld')],
-##	    ['hld',   ('apr', 'hld')],
-##	    ['rev',   ('rev', 'hld')],
-##	    ['rev',   ('rev', 'rdy')],
-##	    ['rev',   ('rev', 'ip')],
-##	    ['rev',   ('rev', 'wish','ip')],
+##	    ['hld',    ('rdy', 'hld')],
+##	    ['hld',    ('fin', 'hld')],
+##	    ['hld',    ('wish', 'hld')],
+##	    ['rev',    ('rev', 'hld')],
+##	    ['rev',    ('rev', 'rdy')],
+##	    ['rev',    ('rev', 'ip')],
+##	    ['rev',    ('rev', 'wish','ip')],
 ##	    ['ip',     ('ip', 'omt','fin','wish')],
 ##	    ['ip',     ('ip', 'omt','fin','wish')]]:
 ##		result = get_sequence_status(statuses)
-##		KABOOHM[statuses] = [expect==result, expect, result]
+##		assert result == expect
 
 def start_due_shit(step, status_count):
 	# deadline is the FIRST deadline on any shot/step in seq
@@ -477,86 +385,43 @@ def get_seqtask_data(seq_stepdata):
 
 def _get_usernames(seq_stepdata):
 	usernames = []
-
-	# solan hack - put the cinematographers at the end of shoot task users
-	morten, janne = False, False
-	usernamess = []
 	for x in [x for x in seq_stepdata['users'] if x]:
-		usernamess.extend(x.split(','))
-	usernames = []
-	for usr in usernamess:
+		usernames.extend(x.split(','))
+	usernames2 = []
+	for usr in usernames:
 		usr = usr.strip()
 		if usr=='None':
 			continue
-		if usr.lower()=='morten.s':
-			morten = True
-		elif usr.lower()=='janne':
-			janne = True
-		else:
-			usernames.append(usr)
-	usernames = ', '.join(sorted(set(usernames)))
-	if morten and janne:
-		usernames += ' - Morten, Janne'
-	elif morten:
-		usernames += ' - Morten'
-	elif janne:
-		usernames += ' - Janne'
-	return usernames
+		usernames2.append(usr)
+	usernames2 = ', '.join(sorted(set(usernames2)))
+	return usernames2
+
+
 
 
 def run(projectname, seqname=None):
+	import qshot.sql.events
+	from qshot import LoggedInUser
+	LoggedInUser.set_user('qshot')
+	qshot.sql.events.NO_EVENTS2 = True
+
 	import time
 	tm = time.time()
 
 	TASKS = find_tasks(projectname, seqname)
 	do_the_shit(TASKS, commit=True)
-##	if CHANGES:
-##		seqcount = set([x[0].split('_')[0] for x in CHANGES])
-##		activity = m.Activity(code = 'update_sequence_tasks_'+dt.datetime.now().strftime('%Y-%m-%d_%H.%M.%S'),
-##		                    name = 'Auto update %s sequence tasks' % projectname,
-##		                    project_id = 408,
-##		                    projectname = projectname,
-##		                    text = ('Auto updated %i tasks on %i sequences.' % (len(CHANGES),len(seqcount))),
-##		                    data = CHANGES)
-##		activity.add_to_session()
+
+	seqs = api.find('Sequence', projectname=projectname)
+	seqs.tasks
+	for seq in seqs:
+		step = get_current_seq_step(seq)
+		if step != seq.current_step:
+			print('Set current_step on %s: %s' % (seq.code, step))
+			seq.setattr('current_step', step)
+	seq.commit()
 
 	m.commit()
 	print 'Ran in %s sec' % round(time.time()-tm, 3)
 
-
-##def check_status(statuses, status_is, status_is_not):
-####	if isinstance(what, basestring):
-####		what = [what]
-####	if statuses == what:
-####		return what
-####	if status_is and status_is_not:
-####		if all([x in status_is for x in statuses])\
-####			and all([x not in status_is_not for x in statuses])
-####		return True
-##	if status_is\
-##	     and all([x in status_is for x in statuses]):
-##		return True
-##	else:
-##		return all([x not in status_is_not for x in statuses])
-
-##def status_is(values, statuses, check_against):
-##	if isinstance(values, basestring):
-##		values = [values]
-##	return all([x in check_against for x in values)
-
-
-##	elif what in statuses \
-##	   and all([x not in is_not for x in statuses]):
-##		return what
-##		return 'hld'
-##		#and all([x in ['fin','omt','wish','hld','hld','hld'] for x in all_statuses]):
-##		# If all shots are Final or Omited, use Final
-##		if 'hld' in statuses:
-##			lowest_step = 'hld'
-##		elif 'wish' in statuses:
-##			lowest_step = 'wish'
-##		else:
-##			lowest_step = 'fin'
-
 if __name__=='__main__':
-	run('sabeltann')
+	run('kardemommeby')
