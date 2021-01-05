@@ -115,7 +115,7 @@ def create_task(entity,
 	# Resolve entities
 	entity = base.resolve_one(entity['entity_type'], entity)
 
-	if entity['entity_type'] not in ('Asset', 'Shot'):
+	if entity['entity_type'] not in ('Asset', 'Shot', 'Sequence'):
 		raise qshot.exc.SchemaError('Tasks can only be linked to shots or assets (for now)')
 
 	if not pipeline_task:

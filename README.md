@@ -3,6 +3,33 @@ qshot
 
 The pipeline that ate Tokyo
 
+
+3.1.26
+* Slate maintenance: 
+ - Added set_take_status()
+ - set_slate_dates()
+ - make set_name_and_count_columns() much faster
+ - added fix_take_thumbnails()
+ - set slate names/count on shots
+ - added disconnect_orphan_slates()
+ - moving set_slate_dates()
+* scan_scene: 
+  Major cleaning and takin' out the trash
+  - Deleted scan_denoisedir(), scan_cleanupdir(), _resolve_things()
+* Gui: Disabled double load prevention on subtabs
+* SQL: Set code first on records - to avoid problems with `RequiredFieldMissing` 
+  being raised by `before_insert` event
+* TimeDate: Added new and better 'time ago' function
+* Deleted/moved a LOT of old, deprecated crap 
+* QTake: Option to switch between old and new style take.xml
+* SlatePaths class
+* Seq tasks: 
+  - Added Seq.current_step to db
+  - Mega refactor and cleanup for Kardemommeby
+
+
+
+
 3.1
 November 2020 - Kardemommeby
 
@@ -10,8 +37,6 @@ November 2020 - Kardemommeby
 * 3.1.26-beta - QTake: Option to switch between old and new style take.xml
 * scan_scene: Cleaning & fixing for Kardemomme
 * Slate maintenance - set slate names/count on shots; added disconnect_orphan_slates(); moving set_slate_dates();
-
-
 
 
 3.1.25 (Dec 14)

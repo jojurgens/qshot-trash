@@ -294,11 +294,13 @@ class TaskLinkColumn(entity_columns.EntityTypeColumn):
 		    }
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
-		code = rowDataX['code'].split(':')[0]
-		code = code.split('_')
+		code = rowDataX['code'].split('_')
 		if ':' in code[-1]:
 			code[-1] = code[-1]
-		code = '_'.join(code[:-1])
+		if rowDataX['link_type'] in ('Sequence', 'Shot') and 'cache' in rowDataX['step']:
+			code = '_'.join(code[:2])
+		else:
+			code = '_'.join(code[:-1])
 
 		if not code:
 			entry = self._empty

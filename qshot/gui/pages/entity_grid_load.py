@@ -72,7 +72,7 @@ class GridLoader(object):
 			if self.DADDY.isSubTab() and self.DADDY.page_type=='Take':
 				# PageGrid reload BUG: `_currentFilters` may not be set on page if it's a subtab.
 				# It is also set on GridLoader. This caused Take subtab to load ALL takes ever created!
-				raise Exception('Take subtab filter hack')
+				raise Exception('Take subtab filter hack - dont load everything ever')
 
 		if filters == self._currentFilters and not force:
 			# If filters haven't changed, normally we don't want to initiate a load.
@@ -790,9 +790,9 @@ class GridLoader(object):
 
 		# ======================================================================
 
-		if (selectRows 
+		if (selectRows
 			or ((grid._selected_rows
-				 or getattr(grid, '_selectedRowIds', None)) 
+				 or getattr(grid, '_selectedRowIds', None))
 				and not inject)):# or emit_selection_changed:
 			# Shouldn't do this here, let grid.load handle it?
 			# Stupid unfinished refactor: We have both grid._selected_rows and grid._selectedRowIds
