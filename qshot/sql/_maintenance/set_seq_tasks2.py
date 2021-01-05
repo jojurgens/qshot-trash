@@ -397,7 +397,19 @@ def _get_usernames(seq_stepdata):
 	return usernames2
 
 
+def get_current_seq_step(seq):
+	if seq['status'] in ('omt', '', None):
+		return ''
 
+	sts = dict((t['step'],t['status']) for t in seq[qshot.RELX+'tasks'])
+
+	no_status = (None, -1, 'fin', 'omt', 'hld', 'rdy', 'wtg')
+
+	steps = 'comp render light sim anim block layout cleanup shoot previz'.split(' ')
+	for step in steps:
+		if sts.get(step) not in no_status:
+			return step
+	return ''
 
 def run(projectname, seqname=None):
 	import qshot.sql.events

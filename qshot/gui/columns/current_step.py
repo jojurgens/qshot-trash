@@ -12,7 +12,18 @@ STEP_PROGRESS = {
     'block':  30,
     'anim':   50,
     'sim':    55,
-    'focus':  55,
+    'light':  70,
+    'render': 85,
+    'comp':	  90
+}
+
+STEP_PROGRESS_SM = {
+    'previz': 10,
+    'shoot':  20,
+    'cleanup': 10,
+    'block':  30,
+    'anim':   50,
+    'sim':    55,
     'light':  70,
     'render': 85,
     'comp':	  90
@@ -56,7 +67,9 @@ class CurrentStepDelegate(qgrid_delegates.BaseDelegate):
 		if itemX.isGroupingRow:
 			return self.paintGroupRow(painter, option, index)
 
-		step, progress, stepStatus = calculate_shot_status(rowDataX)
+
+		step, progress, stepStatus = self._stepProgressStatus(rowDataX)
+
 		if not step:
 			self.paintBackground(painter, option, index, colConfigX)
 			return
@@ -112,21 +125,13 @@ class CurrentStepDelegate(qgrid_delegates.BaseDelegate):
 				             Qt.AlignLeft | Qt.AlignTop,
 				             cellDataX['display'])
 		if statusIcon:
-			#painter.drawPixmap(x+56, y+2, statusIcon)
 			painter.drawPixmap(x+w-20, y+2, statusIcon)
 
 	def drawProgressBar(self, painter, status, progress, x, y, w, h, rect=None):
-	##	if data.value is None or isinstance(data.value, basestring): # u'default_shot_status_-_1408790068'
-	##		return
-	##	#status = data.value.code
 		if rect:
 			y = re2ct.y() + rect.height() - 19
 			h = 2
-	##	try:
-	##		progress = int((w/100.0) * (data.value.progress * 1))
-	##	except Exception as err:
-	##		progress = None
-	##		print 'paint error', status, repr(err)
+
 		if progress:
 			opac = 100
 			rect_dimensions = x, y, (w/100.0 * progress), h
@@ -152,44 +157,29 @@ class CurrentStepDelegate(qgrid_delegates.BaseDelegate):
 			else:
 				color = colors['default'] # QtGui.QColor(1,160,102, opac) # green
 
-			# QtGui.QColor(76, 128, 191) # very blue
-			# QtGui.QColor(68, 121, 186)	 # blue
-
-			#pen = QtGui.QPen(color)
-			#pen.setColor(color)
-			#pen.setWidth(22)
 			painter.setPen(color.toRgb())
-			painter.drawRect(rect) # ltrb
+			painter.drawRect(rect)
 			painter.fillRect(rect, color)
 			# dark line below
-	##		if h<43:
-	##			pen = QtGui.QPen(QtGui.QColor(57,57,57))
-	##			pen.setWidth(1)
-	##			painter.setPen(pen)
-	##			painter.drawLine(x,y,w+1066,y)
+			if h<2:
+				pen = QtGui.QPen(QtGui.QColor(57,57,57))
+				pen.setWidth(1)
+				painter.setPen(pen)
+				painter.drawLine(x,y,w+1066,y)
 
 		#painter.drawLine(x, y, x+20, y)
 
-import qshot.config.tasks as config_tasks
-def calculate_shot_status(shot):
-	if not shot.get(qshot.RELX+'tasks') or shot[qshot.RELX+'tasks'] == 'deferred_load':
-		return None, None, None
 
-	sts = dict((t['step'],t['status']) for t in shot[qshot.RELX+'tasks'])
+	def _stepProgressStatus(self, seq):
+		step = seq['current_step']
+		if step in (None, ''):
+			return '', 0, ''
 
-	no_status = (None,-1,'fin','omt','hld','')
-	if shot['project']['technique'] == 'Stop Motion':
-		step_progress = {
-		    'shoot': 60,
-		    'cleanup': 70,
-		    'comp':    85
-		}
-		for step in ('shoot','cleanup','comp'):
-			if sts.get(step) not in no_status:
-				return step, step_progress[step], sts[step]
+		taskStatuses = dict((t['step'],t['status']) for t in seq[qshot.RELX+'tasks'])
 
-	else:
-		for step in ('layout','block','anim','sim','light','render','comp'):
-			if sts.get(step) not in no_status:
-				return step, STEP_PROGRESS[step], sts[step]
-	return 'fin', 100, 'fin'
+		no_status = (None, -1, 'fin', 'omt', 'hld', 'rdy', 'wtg')
+		if seq['project']['technique'] == 'Stop Motion':
+			stepProgress = STEP_PROGRESS_SM
+		else:
+			stepProgress = STEP_PROGRESS
+		return step, stepProgress.get(step, 0), taskStatuses[step]
