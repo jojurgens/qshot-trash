@@ -14,11 +14,17 @@ import qshot.sql.helpers as sqh
 DRY_RUN = 'dev' in __file__.lower()
 DRY_RUN = False
 
+def no_events(func):
+	def wrap(*args, **kwargs):
+		qshot.sql.events.NO_EVENTS2 = True
+		return func(*args, **kwargs)
+		qshot.sql.events.NO_EVENTS2 = False
+	return wrap
 
+@no_events
 def cleanup_shots(projectname):
 	"""Update Shot.slatenames, Shot.slate_count"""
 	# FixMe: Is this redundant?
-	qshot.sql.events.NO_EVENTS2 = True
 	slates = Slate.find(Slate.projectname==projectname,
 						joined_load=['shots'])
 	shots = Shot.find(Shot.projectname==projectname, joinedload=['slates'], precommit=False)
@@ -37,7 +43,7 @@ def cleanup_shots(projectname):
 				s.slate_count = len(shotslates)
 	if not DRY_RUN:
 		Shot.commit()
-	qshot.sql.events.NO_EVENTS2 = False
+
 
 def disconnect_orphan_slates(projectname):
 	slates = Slate.find(Slate.projectname==projectname,
@@ -135,6 +141,8 @@ def omit_orphan_slates(projectname):
 		if something_changed:
 			Slate.commit()
 
+
+@no_events
 def fix_take_thumbnails(projectname):
 	takes = Take.find(Take.project_id==1008,
 					  Take._thumbnail==None,
@@ -154,6 +162,7 @@ def fix_take_thumbnails(projectname):
 		Take.commit()
 
 
+@no_events
 def sync_slate_takes(projectname):
 	slates = Slate.find(Slate.project_id==1008,
 						#Slate.code=='slate_0710',
@@ -215,13 +224,9 @@ def sync_slate_takes(projectname):
 									v.rotate = t.rotate
 	if not DRY_RUN:
 		Slate.commit()
-##
-##def set_take_status(projectname):
-##	slates = Slate.find(Slate.projectname==projectname,
-##						Slate.take_count>0,
-##						joined_load=['takes', 'shots'])
-##
 
+
+@no_events
 def set_slate_dates(projectname, in_progress=False, ignore_task_status=True):
 	slates = Slate.find(Slate.projectname==projectname,
 						Slate.takecount>0,
@@ -251,7 +256,7 @@ def set_slate_dates(projectname, in_progress=False, ignore_task_status=True):
 		Slate.commit()
 
 
-
+@no_events
 def sync_slates_assets(projectname):
 	slates = Slate.find(Slate.projectname==projectname,
 						joined_load=['shots', 'assets'])
@@ -265,6 +270,8 @@ def sync_slates_assets(projectname):
 	del Slate._API_UPDATE_SLATE
 	Slate.commit()
 
+
+@no_events
 def set_name_and_count_columns(projectname):
 	tm = time.time()
 	for column in ('sequences', 'assets', 'takes'):
@@ -276,6 +283,8 @@ def set_name_and_count_columns(projectname):
 		Slate.commit()
 		print('    set_name_and_count_columns - {} in {:.2f} seconds'.format(column, time.time()-tm))
 
+
+@no_events
 def sync_shot_tags(projectname):
 	slates = Slate.find(Slate.projectname==projectname,
 						joined_load=['shots'])
@@ -313,6 +322,7 @@ def make_slates_for_new_shots(projectname):
 	else:
 		print('No new shots to make slates for')
 
+
 def set_take_status(projectname):
 	slates = Slate.find(Slate.projectname==projectname,
 						Slate.status == 'apr',
@@ -326,6 +336,7 @@ def set_take_status(projectname):
 					t.status = 'apr'
 	if not DRY_RUN:
 		Take.commit()
+
 
 def set_task_status(projectname):
 	ignore_statuses = ['', 'omt', 'purge', 'rej', 'new']
