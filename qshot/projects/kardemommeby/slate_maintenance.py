@@ -29,18 +29,7 @@ def cleanup_shots(projectname):
 						joined_load=['shots'])
 	shots = Shot.find(Shot.projectname==projectname, joinedload=['slates'], precommit=False)
 	for s in shots:
-		shotslates = sorted([sl for sl in s.slates
-							 if sl.status not in ('omt', 'purge')], key=lambda x: x.code)
-		slatenames = ' '.join(sorted([sl.code for sl in shotslates]))
-
-		if s.slatenames != slatenames:
-			print("Update slatenames on shot %s: '%s' > '%s'" % (s.code, s.slatenames, slatenames))
-			if not DRY_RUN:
-				s.slatenames = slatenames
-		if s.slate_count != len(shotslates):
-			print("Update slate_count on shot %s: %s > %i" % (s.code, s.slate_count, len(shotslates)))
-			if not DRY_RUN:
-				s.slate_count = len(shotslates)
+		api_slate._set_shot_slatenames_slatecount(s, dry_run=DRY_RUN, echo=True)
 	if not DRY_RUN:
 		Shot.commit()
 
@@ -386,11 +375,11 @@ def set_task_status(projectname):
 
 import time
 def run(operation, projectname='kardemommeby'):
-	def _run_command(func):
-		print('\nRun %s' % func.__name__)
+	def _run_command(name, func):
+		print('\nRun %s' % name)
 		tm = time.time()
  		func(projectname)
-		print('Ran {} in {:.2f} seconds'.format(func.__name__, time.time()-tm))
+		print('Ran {} in {:.2f} seconds'.format(name, time.time()-tm))
 
 	if operation not in (
 		'all', 'make_slates_for_new_shots', 'omit_orphan_slates',
@@ -400,40 +389,41 @@ def run(operation, projectname='kardemommeby'):
 		raise qshot.ArgumentError('Unknown operation: '+operation)
 
 	if operation=='disconnect_orphan_slates':
-		_run_command(disconnect_orphan_slates)
+		_run_command('disconnect_orphan_slates', disconnect_orphan_slates)
 		return
 
 	if operation in ('all', 'make_slates_for_new_shots'):
-		_run_command(make_slates_for_new_shots)
+		_run_command('make_slates_for_new_shots', make_slates_for_new_shots)
 
 	if operation in ('all', 'omit_orphan_slates'):
-		_run_command(omit_orphan_slates)
+		_run_command('omit_orphan_slates', omit_orphan_slates)
+
 	if operation in ('all', 'fix_take_thumbnails'):
-		_run_command(fix_take_thumbnails)
+		_run_command('fix_take_thumbnails', fix_take_thumbnails)
 
 	if operation in ('all', 'sync_slate_takes'):
-		_run_command(sync_slate_takes)
+		_run_command('sync_slate_takes', sync_slate_takes)
 
 	if operation in ('all', 'sync_slates_assets'):
-		_run_command(sync_slates_assets)
+		_run_command('sync_slates_assets', sync_slates_assets)
 
 	if operation in ('all', 'set_task_status'):
-		_run_command(set_task_status)
+		_run_command('set_task_status', set_task_status)
 
 	if operation in ('all', 'set_take_status'):
-		_run_command(set_take_status)
+		_run_command('set_take_status', set_take_status)
 
 	if operation in ('all', 'set_name_and_count_columns'):
-		_run_command(set_name_and_count_columns)
+		_run_command('set_name_and_count_columns', set_name_and_count_columns)
 
 	if operation in ('all', 'sync_shot_tags'):
-		_run_command(sync_shot_tags)
+		_run_command('sync_shot_tags', sync_shot_tags)
 
 	if operation in ('all', 'set_slate_dates'):
-		_run_command(set_slate_dates)
+		_run_command('set_slate_dates', set_slate_dates)
 
 	if operation in ('all', 'cleanup_shots'):
-		_run_command(cleanup_shots)
+		_run_command('cleanup_shots', cleanup_shots)
 
 
 if __name__=='__main__':

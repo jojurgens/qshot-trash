@@ -19,11 +19,12 @@ class Test_Slate(unittest.TestCase):
 
 	def _create_stuff(self, create_takes=True):
 		project = m.Project('unittest-%i' % time.time())
+		seq = m.Sequence('q001.0', project=project)
 		shots = []
 		takes = {}
 		for i in range(0, 5):
 			shotname = 'q001.0_s%03d.0' % i
-			shot = m.Shot(shotname, project)
+			shot = m.Shot(shotname, project, sequence=seq)
 			shots.append(shot)
 			if create_takes:
 				takes[shotname] = [m.Take('%s_take_%i' % (shotname, y),
@@ -35,6 +36,22 @@ class Test_Slate(unittest.TestCase):
 			return project, shots, takes
 		else:
 			return project, shots
+
+	def test_1_get_code_v1(self):
+		project, shots, takes = self._create_stuff()
+		code1 = sl._get_code_v1(project)
+		slate1 = sl.create_slate(project=project, shots=[shots[1], shots[0]])
+		assert code1 == slate1.code == 'slate_0001'
+		assert sl._get_code_v1(project) == 'slate_0002'
+		slate1
+
+	def test_1_get_code_v2(self):
+		project, shots, takes = self._create_stuff()
+		code1 = sl._get_code_v2(project, shots)
+		slate1 = sl.create_slate(project=project, shots=[shots[1], shots[0]])
+		assert code1 == slate1.code == 'slate_0001'
+		assert sl._get_code_v1(project) == 'slate_0002'
+		slate1
 
 	def test_create(self):
 		project, shots, takes = self._create_stuff()
@@ -53,14 +70,16 @@ class Test_Slate(unittest.TestCase):
 
 	def test_create_resolve(self):
 		project = m.Project('xx')
-		shots = [m.Shot('q001.0_s%03d.0'%i, project) for i in range(0, 10)]
+		seq = m.Sequence('q001.0', project=project)
+		shots = [m.Shot('q001.0_s%03d.0'%i, project, sequence=seq)
+				 for i in range(0, 10)]
 		project.add_to_session(commit=True) # required for test to work
 
 		# group with shots 0 and 1
 		project_dict = qshot._entity_hash(project)
 		shot_dicts = qshot._entity_hash([shots[1], shots[0]])
 		slate1 = sl.create_slate(project = project_dict,
-									shots = shot_dicts)
+								 shots = shot_dicts)
 		assert slate1.project == project
 		assert slate1.shots == [shots[0], shots[1]]
 
@@ -262,6 +281,7 @@ class Test_LightSetup(unittest.TestCase):
 		#assets = [
 		#	m.Asset('garden', project=project),
 		#	m.Asset('kitchen', project=project)]
+		#project.commit()
 
 		slates = [
 			sl.create_slate(project, shots[0]),
@@ -310,25 +330,22 @@ def run():
 	run_test(Test_Slate)
 
 if __name__=='__main__':
-	#slate = create_empty_slate([44892, 47241], 'Mommy wants another slate on these two shots')
-
-	if os.getenv('QSHOT_SQLITE'):
-		run()
-	else:
-		import qshot.sql.events
-		qshot.sql.events.NO_EVENTS2 = False
-		#_shotgroups_to_slates('kardemommeby')
-		#_shots_to_slates('kardemommeby')
-		shots = m.Shot.find(m.Shot.projectname=='kardemommeby', joinedload=['slates'])
-		count = 1
-		slates = []
-		for s in shots:
-			for slate in s.slates:
-				if slate not in slates:
-					slates.append(slate)
-				if not slate.code.startswith('xslate'):
-					slate.code = 'xslate_%04d' % count
-					count += 1
-		for slate in slates:
-			slate.code = slate.code.replace('x', '')
-		slate.commit()
+	run()
+##	else:
+##		import qshot.sql.events
+##		qshot.sql.events.NO_EVENTS2 = False
+##		#_shotgroups_to_slates('kardemommeby')
+##		#_shots_to_slates('kardemommeby')
+##		shots = m.Shot.find(m.Shot.projectname=='kardemommeby', joinedload=['slates'])
+##		count = 1
+##		slates = []
+##		for s in shots:
+##			for slate in s.slates:
+##				if slate not in slates:
+##					slates.append(slate)
+##				if not slate.code.startswith('xslate'):
+##					slate.code = 'xslate_%04d' % count
+##					count += 1
+##		for slate in slates:
+##			slate.code = slate.code.replace('x', '')
+##		slate.commit()

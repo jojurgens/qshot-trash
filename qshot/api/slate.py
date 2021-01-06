@@ -7,6 +7,7 @@ import qconfig.naming as qname
 import db
 import _base as base
 
+SLATE_NAMING = 2
 
 def create_slate(project, shots=None, unit='', setup='', shoot_start=None, shoot_end=None,
 				 optitrack=False, moco=False, shotgroup=None, name='', code='',
@@ -32,7 +33,10 @@ def create_slate(project, shots=None, unit='', setup='', shoot_start=None, shoot
 								 'auto_set_name', 'x', 'shots')]
 
 	if not code:
-		code = _get_code(project)
+		if SLATE_NAMING==1:
+			code = _get_code_v1(project)
+		else:
+			code = _get_code_v2(project, shots)
 
 	args['code'] = code
 	args['name'] = name or code
@@ -47,7 +51,7 @@ def create_slate(project, shots=None, unit='', setup='', shoot_start=None, shoot
 		slate.add_to_session(commit)
 	return slate
 
-def _get_code(project):
+def _get_code_v1(project):
 	# Code is generated automatically when Slate is created, and can't be changed later
 	# Get all existing slates on project to know what the next number will be
 	# This is disabled wile we fix default sorting in Qshot
@@ -65,6 +69,18 @@ def _get_code(project):
 		last_num = int(codes[-1][-4:])
 		code = 'slate_%04d' % (last_num + 1)
 	return code
+
+def _get_code_v2(project, shots):
+	shotnames = sorted(shots, key=lambda x: x['code'])
+	code = shotnames[0]
+	for suffix in [''] + list('abcdefghijklmnopqrstuvwxyz'):
+		slates_w_code = m.Slate.query(m.Slate.code, include_retired=True,
+									  precommit=False)\
+			                    .filter(m.Slate.project_id==project.id,
+										m.Slate.code==code+suffix)
+		if not slates_w_code:
+			return code+suffix
+	raise qshot.exc.UniqueNameError('Could not figure out slate name automatically')
 
 
 def get_name(shotnames):
@@ -179,9 +195,7 @@ def remove_entities(slate, entities, commit=True):
 		if enttype=='Shot':
 			set_shots(slate, remaining_entities)
 			for s in remaining_entities:
-				s.slatenames = ' '.join([sl.code for sl in shot.slates
-									if sl.status not in ('omt', 'rej')])
-				s.slate_count = len(s.slates)
+				_set_shot_slatenames_slatecount(s)
 		elif enttype=='Asset':
 			slate.assets = []
 		else:
@@ -197,9 +211,10 @@ def set_shots(slate, shots, commit=False):
 	shots = sorted(set(shots), key=lambda x: x.code)
 	slate.shots = shots
 	shotnames = [s.code for s in shots]
-	for shot in slate.shots: # need to update shlatenames/slatecount on any shots that are disconnected from slate here
-		shot.slatenames = ' '.join([sl.code for sl in shot.slates
-									if sl.status not in ('omt', 'rej', 'purge')])
+
+	# Set slate names and count on shots
+	for shot in slate.shots:
+		_set_shot_slatenames_slatecount(shot)
 
 	# Cheap hack to figure out if slate has default name (seqs/shots).
 	# If so, auto update the code
@@ -211,29 +226,25 @@ def set_shots(slate, shots, commit=False):
 	slate.time_of_day = ','.join(sorted(set([s.time_of_day for s in shots if s.time_of_day])))
 	slate.shotcount = len(shots)
 
+	# Set sequences on slate
+	slate.sequences = sorted(set([s.sequence for s in shots]), key=lambda x: x.code)
+	_set_name_and_count_columns(slate, 'sequences')
+
+	# Sync tags w tags on connected shots
 	tags = '#'.join([s.tagstr for s in slate.shots if s.tagstr])
 	tagstr = '#'.join(sorted(set(tags.split('#'))))
 	slate.shot_tags = tagstr
-
-##
-##	# Add all sets assigned to shots in slate as assets on slate
-
-	# Add seqs and takes from shots in slate
-	#sequences = list(set([s.sequence for s in shots if s.sequence])) or []
-	#if sequences:
-	_set_name_and_count_columns(slate, 'sequences')
 
 	takes = []
 	for s in shots:
 		if s.takes:
 			takes.extend([t for t in s.takes if not t.retired])
 	if takes:
-		#takes2 = []
-		#for t in sorted(takes, key=lambda x: x.id):
-		#	if t not in takes2:
-		#		takes2.append(t)
 		slate.takes = takes
 	_set_name_and_count_columns(slate, 'takes', commit=False)
+
+	# Connect set assets on shots to slate (we don't care about other asset types)
+	sync_shot_assets(slate, commit=False)
 
 	slate.moco = any(['moco' in str(s.tagstr) for s in shots])
 	foclength = sorted(set([s.sm_focallength for s in shots if s.sm_focallength]))
@@ -245,7 +256,7 @@ def set_shots(slate, shots, commit=False):
 		slate._thumbnail = shots[0]._thumbnail
 	else:
 		slate._thumbnail = ''
-	sync_shot_assets(slate, commit=False)
+
 	if commit:
 		slate.commit()
 	del slate._API_UPDATE_SLATE
@@ -284,6 +295,24 @@ def _set_name_and_count_columns(slate, what, commit=True):#, entities):
 				slate[k] = value[0]
 	if commit:
 		slate.commit()
+
+
+def _set_shot_slatenames_slatecount(shot, dry_run=False, echo=False):
+	shotslates = [sl for sl in shot.slates if sl.status not in ('omt', 'purge')]
+	shotslates = sorted(set(shotslates), key=lambda x: x.code)
+	slatenames = ' '.join([sl.code for sl in shotslates])
+
+	if shot.slatenames != slatenames:
+		if echo:
+			print("Update slatenames on shot %s: '%s' > '%s'" % (s.code, s.slatenames, slatenames))
+		if not dry_run:
+			shot.slatenames = slatenames
+	if shot.slate_count != len(shotslates):
+		if echo:
+			print("Update slate_count on shot %s: %s > %i" % (shot.code, shot.slate_count, len(shotslates)))
+		if not dry_run:
+			shot.slate_count = len(shotslates)
+	return slatenames
 
 
 def merge_slates(slates):
