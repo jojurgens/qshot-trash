@@ -290,7 +290,7 @@ def	find_versions_on_disk(step,
 		render_subdirs = [render_subdirs]
 	render_subdirs = map(Path, render_subdirs)
 
-	fileversions = []
+	fileversions, files = [], []
 	for i, subdir in enumerate(render_subdirs):
 		# Loop through the renderdirs that were discovered by find_versiondirs()
 		LOG.notice('Scanning %i of %i subdirs: %s' % (i+1, len(render_subdirs), subdir))
