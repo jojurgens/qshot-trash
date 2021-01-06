@@ -119,6 +119,13 @@ class Base(object):
 		columns = self.__table__.columns._data
 		self.DATA = self.__dict__
 
+		if 'code' in kwargs:
+			# Do this first, to avoid problems with `RequiredFieldMissing`
+			# being raised by `before_insert` event
+			if self.code:
+				qshot.RAISE_HELL('code already set')
+			self.code = kwargs.pop('code')
+
 		for k, v in kwargs.items():
 			# sq.Column config for each entry passed as named argument
 			# Note that sq.backref attrs are not included

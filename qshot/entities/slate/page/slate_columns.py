@@ -22,7 +22,7 @@ class ColumnConfig(ColumnConfig):
 		    tagEditor.TagColumn(code='shot_tags', nicename='Shot Tags', editable=False),
 			('time_of_day',     '',          'str',       False, {'hidden': False}),
 			('moco',          '',            'bool',      False, {}),
-			('comment',         '',          'str',       True,  {'wordwrap': True}),
+			#('comment',         '',          'str',       True,  {'wordwrap': True}),
 
 
 			('animator',      '',            'str',       True, {'hidden': True}),
@@ -34,7 +34,7 @@ class ColumnConfig(ColumnConfig):
 			('takenames',     'Takes',       'str',       False, {'hidden': True, 'wordwrap': True}),
 			('takecount',     'TakeCount',   'int',       False, {}),
 			('seqnames',      'Sequences',   'str',       False, {'hidden': True}),
-			('shotnames',     'Shot Names',       'str',       False, {'hidden': True}),
+			#('shotnames',     'Shot Names',       'str',       False, {'hidden': True}),
 
 			('shoot_start',   'Shoot Start', 'date',      True,  {'hidden': True, 'columnGroup': 'Shoot'}),
 			('shoot_end',     'Shoot End',   'date',      True,  {'hidden': True, 'columnGroup': 'Shoot'}),
@@ -45,7 +45,6 @@ class ColumnConfig(ColumnConfig):
 
 			('camera',     '',               'str',      True,  {'hidden': True, 'columnGroup': 'Camera'}),
 			('lens',       '',               'str',      True,  {'columnGroup': 'Camera'}),
-			('aperture',   '',               'float',    True,  {'columnGroup': 'Camera', 'hidden': True}),
 			('focal_length', 'Previz Lens',  'float',    True,  {'columnGroup': 'Camera'}),
 			('focus_dist',   'Focus Distance','float',   True,  {'columnGroup': 'Camera', 'hidden': True}),
 			('focus_pull',   '',              'bool',   True,  {'columnGroup': 'Camera', 'hidden': True}),

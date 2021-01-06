@@ -20,7 +20,7 @@ class TakeWidget(QtGui.QGroupBox):
 	]
 	#takesSelected = QtCore.Signal(list)
 	setTakeStatusSignal = QtCore.Signal(str, list)
-	createTakeSignal = QtCore.Signal(list)
+	createTakeSignal = QtCore.Signal(list, int)
 	openDirSignal = QtCore.Signal(list)
 	launchDragonSignal = QtCore.Signal(list)
 
@@ -29,6 +29,7 @@ class TakeWidget(QtGui.QGroupBox):
 		import qshot.sm.qtake.ui.takebox_ui as takebox_ui
 		self.ui = takebox_ui.Ui_GroupBox()
 		self.ui.setupUi(self)
+		self.ui.b_new_version.setDisabled(True)
 
 		self.treeWidget = self.ui.treeWidget
 		self.treeWidget.stuffSelected.connect(self.setButtonState)
@@ -49,7 +50,8 @@ class TakeWidget(QtGui.QGroupBox):
 	def createTakeCommand(self):
 		LOG.info('User pushed Create button')
 		selected = self.treeWidget.selectedData()
-		self.createTakeSignal.emit(self._selectedTakes())
+		self.createTakeSignal.emit(self._selectedTakes(),
+								   self.ui.takeXmlVersion.currentIndex())
 
 	def openDirCommand(self):
 		self.openDirSignal.emit(self._selectedTakes())
@@ -191,8 +193,7 @@ class AddTakeDialog(QtGui.QDialog):
 		tree.setHeaderItem(headerItem)
 		tree.header().hide()
 
-		for lay in ('beauty', 'bg', 'clean', 'fg', 'hdri', 'black',
-					'block', 'mockup', 'shadow', 'anim1', 'anim2', 'test'):
+		for lay in TakeWidget._defaultLayers:
 			item = QtGui.QTreeWidgetItem(tree, [lay])
 			item.setData(0, Qt.EditRole, lay)
 

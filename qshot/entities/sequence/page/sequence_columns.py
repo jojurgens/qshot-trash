@@ -28,6 +28,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('code',          'Name',      'str',  True,   {'wordwrap': False}),
 
 			('title',         '',          'str',  True,   {}),
+			#('current_step',         '',          'str',  True,   {}),
 
 		    current_step.CurrentStepColumn(width=100, gridConfig=gridConfig),
 
@@ -75,7 +76,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                            'movie_date': 71,
 		                            'seconds': 36,
 		                            'shot_count': 49,
-		                            'status': 80,
+		                            'status': 30,
 		                            'task:cleanup': 27,
 		                            'task:comp': 27,
 		                            'task:shoot': 27,

@@ -132,7 +132,7 @@ def _resolve_stuff(slate, entities):
 	entities_by_type = {}
 	for ent in entities:
 		if ent['entity_type'] not in ('Shot', 'Take'):
-			raise TypeError('Unsupported entity type: %s' % ent['entuty_type'])
+			raise TypeError('Unsupported entity type: %s' % ent['entity_type'])
 		entities_by_type.setdefault(ent['entity_type'], [])
 		entities_by_type[ent['entity_type']].append(ent)
 
@@ -178,6 +178,12 @@ def remove_entities(slate, entities, commit=True):
 		#setattr(slate, colname, []) # dammnit - validator trouble
 		if enttype=='Shot':
 			set_shots(slate, remaining_entities)
+			for s in remaining_entities:
+				s.slatenames = ' '.join([sl.code for sl in shot.slates
+									if sl.status not in ('omt', 'rej')])
+				s.slate_count = len(s.slates)
+		elif enttype=='Asset':
+			slate.assets = []
 		else:
 			raise NotImplementedError(enttype)
 
@@ -191,9 +197,9 @@ def set_shots(slate, shots, commit=False):
 	shots = sorted(set(shots), key=lambda x: x.code)
 	slate.shots = shots
 	shotnames = [s.code for s in shots]
-	for shot in slate.shots:
+	for shot in slate.shots: # need to update shlatenames/slatecount on any shots that are disconnected from slate here
 		shot.slatenames = ' '.join([sl.code for sl in shot.slates
-									if sl.status!='omt'])
+									if sl.status not in ('omt', 'rej', 'purge')])
 
 	# Cheap hack to figure out if slate has default name (seqs/shots).
 	# If so, auto update the code
@@ -213,7 +219,8 @@ def set_shots(slate, shots, commit=False):
 ##	# Add all sets assigned to shots in slate as assets on slate
 
 	# Add seqs and takes from shots in slate
-	slate.sequences = list(set([s.sequence for s in shots if s.sequence])) or []
+	#sequences = list(set([s.sequence for s in shots if s.sequence])) or []
+	#if sequences:
 	_set_name_and_count_columns(slate, 'sequences')
 
 	takes = []

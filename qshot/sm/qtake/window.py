@@ -187,11 +187,11 @@ class QTakeWindow(QtGui.QMainWindow):
 											QtGui.QMessageBox.Ok
 		"""
 
-	def _createTakeCommand(self, layers_takenums):
+	def _createTakeCommand(self, layers_takenums, xml_version):
 		results = []
 		for layer, takenum in layers_takenums:
 			try:
-				take = self.app.create_take(layer, takenum)
+				take = self.app.create_take(layer, takenum, xml_version=xml_version)
 				results.append('Created %s' % take['code'])
 			except qtake_app.QtakeError as err:
 				#QtGui.QMessageBox.critical(self, 'Error', str(err), QtGui.QMessageBox.Ok)

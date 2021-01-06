@@ -2,6 +2,7 @@ from __future__ import print_function as _print_function
 import os, sys
 import socket
 
+import qshot
 _SQLITE = os.getenv('QSHOT_SQLITE') in ('True', '1')
 _SQLITE_IN_MEMORY = os.getenv('QSHOT_SQLITE_IN_MEMORY') not in ('False', '0')
 _SQLITE_FILE = os.getenv('QSHOT_SQLITE_FILE', '')
@@ -30,8 +31,6 @@ except Exception as err:
 
 class DatabaseConfig(object):
 	__borg = {}
-	_hostname = socket.gethostname().lower()
-	_username = os.getenv('USER', os.getenv('USERNAME')).lower()
 
 	def __init__(self):
 		self.__dict__ = DatabaseConfig.__borg
@@ -58,7 +57,6 @@ class DatabaseConfig(object):
 				raise RuntimeError("This class has already been inited.")
 			return self
 
-		# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
 		self._TEST_DB = self._use_test_db()
 
 		self.qube_hostname = DATABASE_SETTINGS['qube_hostname']
@@ -100,24 +98,12 @@ class DatabaseConfig(object):
 			self._db_name = DATABASE_SETTINGS.get('db_name', 'qshot4')
 
 			mysql_test_database = False
-			# Jo's home machine
-			if os.getenv('USERDOMAIN', '') in ('DESKTOP-4HAL1UE', 'JOJU'): # joju at home
-				# apache: 81/a
-				self._mysql_hostname = 'localhost'
-				self._mysql_user = 'root'
-				self._mysql_password = 'a'
-				self._mysql_port = 3306
-				self._TEST_DB = True
-
-			elif self._TEST_DB:
+			if self._TEST_DB:
 				# Qvisten test machine
 				self._mysql_hostname = 'localhost'
 				self._mysql_user = 'root'
 				self._mysql_password = 'a'
 				self._mysql_port = 3306
-				if self._hostname == 'stasjon85':
-					self._mysql_password = 'Nvb7E416FgG4'
-
 			else:
 				self._mysql_hostname = DATABASE_SETTINGS['mysql_hostname']
 				self._mysql_user     = DATABASE_SETTINGS['mysql_user']
@@ -174,9 +160,9 @@ class DatabaseConfig(object):
 				# Make ansolutely sure that we're actually supposed to run with
 				# test_db. Having the entire studio using the test db for two
 				# days is a bad idea (only happened once, though)
-				if not (self._username in ('jo.jurgens', 'benjamin.bruheim')
+				if not (qshot.USERNAME in ('jo.jurgens', 'benjamin.bruheim')
 						and '-dev' in __file__.lower()
-				         and self._hostname in ['stasjon70', 'stasjon60', 'stasjon109']):
+				         and qshot.HOSTNAME in ['stasjon70', 'stasjon60', 'stasjon109', 'joju']):
 					TESTDB = False
 		return TESTDB
 

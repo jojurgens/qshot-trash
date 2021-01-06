@@ -2,7 +2,7 @@ import os, sys
 import qshot
 from qshot import Path
 
-def __wing8(ignore_errors=True):
+def wing(ignore_errors=True):
 	"""Connect to WingIDE's debugger."""
 	if os.getenv('WINGDB_ACTIVE'):
 		return
@@ -33,56 +33,25 @@ def __wing8(ignore_errors=True):
 		do_IT(os.getenv('WINGHOME'))
 		return
 
-	for pth in (
-		#r'C:\Program Files (x86)\Wing Pro 8',
-		r'C:\Program Files (x86)\Wing IDE 6.1',
-        r'C:\Program Files (x86)\Wing IDE 6.0',
-		r'C:\Program Files (x86)\Wing Pro 7.2',
-		r'C:\Program Files (x86)\Wing Pro 7.1',
-		r'C:\Program Files (x86)\Wing Pro 7.0',
-        r'C:\qvisten_pipeline\programfiles\WingIDE'):
-		if os.path.exists(pth):
-			if do_IT(pth):
-				return
+	if qshot.HOSTNAME=='joju':
+		pth = r'C:\Program Files (x86)\Wing IDE 6.1'
+	else:
+		for pth in (
+		    #r'C:\Program Files (x86)\Wing Pro 8',
+		    r'C:\Program Files (x86)\Wing Pro 7.2',
+		    r'C:\Program Files (x86)\Wing Pro 7.1',
+		    r'C:\Program Files (x86)\Wing Pro 7.0',
+		    r'C:\qvisten_pipeline\programfiles\WingIDE'):
+			if os.path.exists(pth):
+				break
+	if pth:
+		if do_IT(pth):
+			return
 	if ignore_errors:
 		print('Could not find WingIDE')
 	else:
 		raise OSError('Could not find WingIDE')
 
-def wing(ignore_errors=True):
-	"""Connect to WingIDE's debugger."""
-	if os.getenv('WINGDB_ACTIVE'):
-		return
-	for pth in (
-		#r'C:\Program Files (x86)\Wing Pro 8',
-		#r'C:\Program Files (x86)\Wing IDE 6.1',
-		#r'C:\Program Files (x86)\Wing IDE 6.0',
-		r'C:\Program Files (x86)\Wing Pro 7.2',
-		#r'C:\Program Files (x86)\Wing Pro 7.1',
-		#r'C:\Program Files (x86)\Wing Pro 7.0',
-        #r'C:\qvisten_pipeline\programfiles\WingIDE'
-		):
-		if os.path.exists(pth):
-			try:
-				sys.path.insert(0, pth)
-				print('Importing wingdbstub from %s' % pth)
-				import wingdbstub
-				print(wingdbstub)
-				wingdbstub.Ensure()
-				print('Connected')
-				sys.path.pop(0)
-				return wingdbstub
-			except Exception as err:
-				sys.path.pop(0)
-				print('Connecting to WingIDE failed:\n%s' % repr(err))
-				if ignore_errors:
-					return
-				else:
-					raise err
-	if ignore_errors:
-		print('Could not find WingIDE')
-	else:
-		raise OSError('Could not find WingIDE')
 if __name__=='__main__':
 	wing()
 

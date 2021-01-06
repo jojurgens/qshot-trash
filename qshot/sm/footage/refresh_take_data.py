@@ -143,50 +143,6 @@ def report_error():
 	err.report_exception()
 
 
-def set_shot_takeinfo(projectname, in_progress=False, ignore_task_status=True, **kwargs):
-	shots = get_shots(projectname, in_progress, ignore_task_status, **kwargs)
-	shots.takes
-	shots.fetch_tasks(step='shoot')
-	for s in shots: # s = shots[0]
-		if s.tasks:
-			assert len(s.tasks)<2
-		start_times, finish_times = {}, {}
-		for t in s.takes:
-			start_times[t.started] = t
-			finish_times[t.finished] = t
-		start_times  = sorted([dt for dt in start_times.keys() if dt])
-		finish_times = sorted([dt for dt in finish_times.keys() if dt])
-
-		if start_times:
-			s.setattr('shoot_started', start_times[0])
-			if s.shoot_week is None and any([t.status in ('Shoot Done','Denoised','ip') for t in s.takes]):
-				s.setattr('shoot_week', start_times[0].isocalendar()[1])
-		else:
-			s.setattr('shoot_started', None)
-			s.setattr('shoot_week', None)
-		if s.tasks:
-			if s.tasks[0].status in ('fin','apr') and finish_times:
-				s.setattr('shoot_finished', finish_times[-1])
-			else:
-				s.setattr('shoot_finished', None)
-
-	shots[0].commit()
-
-
-
-##		# Set shoot_started/shoot_finished based on first and last frames in takes
-##		# Or... perhaps this should be done based on test frames as well?
-##		##import qshot.sm.takepaths as take_paths
-##		take_oldest, take_newest = {}, {}
-##		for t in s.takes:
-##			if t.started:
-##				take_oldest[t.started] = t
-##			if t.finished:
-##				take_newest[t.started] = t
-
-if __name__=='__main__':
-	set_shot_takeinfo('solan3')
-
 # 3.0 b29:
 """
 def main():

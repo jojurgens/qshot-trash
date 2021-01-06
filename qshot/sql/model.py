@@ -575,6 +575,7 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 	production_order = sq.Column(sq.Integer, default=0)
 	sequence_type = sq.Column(sq.String(32), default=True)
 	_note_count = sq.Column(sq.String(256), nullable=True, info={'no_events': True})
+	current_step = sq.Column(sq.String(32))
 
 
 	@sq.orm.validates('audio', 'path_root')

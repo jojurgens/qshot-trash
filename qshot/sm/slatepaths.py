@@ -272,8 +272,24 @@ def get_paths(arg = '',
 	for k in ('_initial_args', 'args', '_cache_accessed', 'dont_use_db',
 			  'local_shoot', 'machine', 'use_path_cache'):
 		args.pop(k)
-
+	if 'dev' in __file__:
+		return SlatePaths(args.__dict__)
 	return args
+
+class SlatePaths(qshot.sdict):
+	def __init__(self, paths):
+		# Declare everything first, so that we get syntax completion
+		## print('; '.join(["self.%s=''" % k for k in sorted(takepaths)]))
+		self.audio_dir=''; self.audio_output_dir=''; self.backup_dir=''; self.dgn_parent=''; self.drive=''; self.editorial_dir='';
+		self.editorial_root=''; self.exposure_dir=''; self.exposure_dir_x=''; self.exposure_name=''; self.exposure_name_x='';
+		self.exposure_num=''; self.feed_dir=''; self.footage_dir=''; self.frame=''; self.frame_feed=''; self.frame_feed_name='';
+		self.frame_hq=''; self.frame_hq_x=''; self.frame_name=''; self.frame_name_x=''; self.frame_x=''; self.hostname='';
+		self.hq_dir=''; self.layer=''; self.plate_dir=''; self.plate_name=''; self.project_root=''; self.projectname='';
+		self.scene_dir=''; self.scene_name=''; self.seq_dir=''; self.seqname=''; self.shot_dir=''; self.shot_shortname='';
+		self.shotname=''; self.take_dir=''; self.take_name=''; self.takenum=''; self.usd_file=''; self.xml=''; self.xsheet='';
+		self.xsheet_dir=''; self.xsheet_root=''
+		self.__dict__ = paths
+
 
 def _get_paths_from_take(take):
 	from qshot import api
@@ -297,6 +313,8 @@ if __name__=='__main__':
 						  layer='beauty', takenum=1,
 						  local_shoot=True)
 	print(paths_table(takepaths.__dict__))
+	ppp = SlatePaths('')
+	ppp.editorial_dir
 
 	import qshot.sm.takepaths as tpaths
 	oldpaths = tpaths.get_paths('kardemommeby',

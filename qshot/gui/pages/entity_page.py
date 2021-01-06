@@ -126,7 +126,7 @@ class LoadManager(object):
 				return
 
 			if not self.page.GUI.isSubTab():
-				self.page.sub_tabs.clearTabs()
+				#self.page.sub_tabs.clearTabs()
 				self.page.sub_tabs.loadVisibleTabs(rows)
 
 		if self.page.rightPane:

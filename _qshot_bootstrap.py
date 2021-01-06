@@ -2,7 +2,7 @@ from __future__ import print_function
 import os, sys, socket, time, datetime
 import socket as _socket
 
-__version__ = '3.1.25'
+__version__ = '3.1.26'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
 
@@ -13,6 +13,8 @@ __started__ = None
 
 _STARTED = datetime.datetime.now()
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
+if USERNAME=='jo':
+	USERNAME = 'jo.jurgens'
 HOSTNAME = _socket.gethostname().lower()
 
 DEV = False # USERNAME=='jo.jurgens' and 'dev' in __file__

@@ -124,11 +124,11 @@ class TaskSummaryColumn(qgrid_columns.Column):
 		if '_ICON_PIXMAP' not in task \
 		   or task['_ICON_STATUS'] != task['status']:
 			task['_ICON_STATUS'] = task['status']
+			task['_ICON_PIXMAP'] = None
 			if task['status']:
-				task['_ICON_PIXMAP'] = self.STATUS_ICONS.get(task['status']).QPixmap
-			else:
-				task['_ICON_PIXMAP'] = None
-
+				taskIcon = self.STATUS_ICONS.get(task['status'])
+				if taskIcon:
+					task['_ICON_PIXMAP'] = taskIcon.QPixmap
 		entry = {
 			'value': task,
 			'display': str(task),

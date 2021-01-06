@@ -11,6 +11,8 @@ from circlejerk import __LazyWidgetBase, __EntityTabWidgetBase, _SPLITTABWIDGET
 import qshot.loggers2 as loggers
 _LOGNAME = loggers.getLogName(__file__)
 
+AVOID_DOUBLELOAD = False
+
 class LazyWidget(__LazyWidgetBase):
 	signal_lazyWidgetBuilt = QtCore.Signal(object, str, str, object, object) # tabWidget tabName, tabLabel, lazyWidget, tab
 	_log = loggers.getLogger(_LOGNAME+'.LazyWidget')
@@ -311,7 +313,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		# Getting tab to load after build was quite tricky, as we get different
 		# behavior when clicking tab and when resizing parent splitter widget.
 		# The solution is to just call loadVisibleTabs, forcing it to load the
-		# current tabWidget even thiough it's not visible yet.
+		# current tabWidget even though it's not visible yet.
 		self.loadVisibleTabs(tabPanel=tabWidget, **self._lastLoadArgs)
 
 	def visibleTabs(self):
@@ -413,10 +415,11 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				func(secretArg='strutsetryne', **kwargs)
 
 		for tab in visibleTabs:
-			if self._lastLoadArgs == getattr(tab, '_lastLoadArgs', None): # and not force
-				# Don't load when already loaded - this has a few issues!
-				self._log.nag('tabPanel already loaded with current data, skipping')
-				continue
+			# Avoid loading tab when it is already loaded. This has a few issues, so disabling for now
+			if AVOID_DOUBLELOAD:
+				if self._lastLoadArgs == getattr(tab, '_lastLoadArgs', None): # and not force
+					self._log.nag('tabPanel already loaded with current data, skipping')
+					continue
 
 			tab._lastLoadArgs = self._lastLoadArgs
 
