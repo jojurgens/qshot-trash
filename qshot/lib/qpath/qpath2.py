@@ -50,7 +50,7 @@ FILETYPES_IMAGE = ['jpg','jpeg','png','psd','gif','tif','tiff','tga',
                    'dpx','exr','iff','bmp','dib','cr2','nef','dng',
                    'jp2', 'jpx', 'tx'] # Should only be formats supported by ImageMagick? - tx
 FILETYPES_MOVIE = 'mov mpg mpeg mp4 m4v avi mkv wmv mpv'.split(' ')
-FILETYPES_DOCUMENT = ('calc csv doc odf pdf rtf txt xls').split(' ')
+FILETYPES_DOCUMENT = ('calc csv doc odf pdf rtf txt xls md rst py').split(' ')
 FILETYPES_3D = ('mb ma xgen spp sbs sbsar ztl abc vdb osl hip geo bgeo bgeo.sc'
                 ' blend sim sim.gz sim.sc rat ifd ifd.sc obj dfx fbx').split(' ')
 
@@ -97,6 +97,13 @@ class PathStr(_base):
 	def __new__(cls, *args, **kwargs):
 		# Figure out backslash policy. This may be passed when instancing Path;
 		# otherwise, we'll use the default
+		## qpath1:
+		##  if len(args)>1 and args[-1] in (True, False):
+		##  	if 'backslash' in kwargs:
+		##  		raise qshot.ArgumentError('backslash sucks')
+		##  	args = list(args)
+		##  	backslash = args.pop(-1)
+
 		if not args:
 			backslash = kwargs.pop('backslash',
 			                       kwargs.pop('_backslash', cls.options.backslash_policy))
@@ -1195,6 +1202,12 @@ class PathStr(_base):
 		load = startfile
 
 	def selectfile(self):
+		if not os.name=='nt':
+			warn('The selectfile command is Windows only')
+			"""
+			dbus-send --session --dest=org.freedesktop.FileManager1 --type=method_call /org/freedesktop/FileManager1 org.freedesktop.FileManager1.ShowItems array:string:"file://foo/bar/" string:""
+			"""
+			return
 		if self.exists():
 			import subprocess
 			subprocess.Popen(r'explorer /select, "%s"' % self.bslash)
@@ -2022,7 +2035,7 @@ class _ReadWrite(object):
 		##	with open(self, 'a' if append else 'w') as f:
 		##		f.write(text)
 
-
+		bytes = None
 		if isinstance(text, unicode):
 			if linesep is not None:
 				# Convert all standard end-of-line sequences to
@@ -2049,9 +2062,16 @@ class _ReadWrite(object):
 					    .replace('\r', '\n'))
 				bytes = text.replace('\n', linesep)
 
+		# qpath1:
+		##if bytes:
+		##	self.write_bytes(bytes, append)
+		##elif not append:
+		##	self.parent.mkdir()
+		##	with open(self, 'w') as f:
+		##		f.write('')
+
 		self.write_bytes(bytes, append)
-		return self #jj
-	#write = write_text
+		return self
 
 	def lines(self, encoding='utf-8', errors='strict', retain=False):
 		r""" Open this file, read all lines, return them in a list.
