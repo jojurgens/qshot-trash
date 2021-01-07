@@ -98,8 +98,8 @@ def omit_orphan_slates(projectname):
 		shots = [s for s in slate.shots if not s.retired]
 		shotnames = [s.code for s in slate.shots if not s.retired]
 		for col, value in [
-			['name',        api_slate.get_name(shotnames)],
-			['shortname',   api_slate.get_shortname(shotnames)],
+			['name',        api_slate._get_name(shotnames)],
+			['shortname',   api_slate._get_shortname(shotnames)],
 			['shotnames',   ','.join(sorted(set(shotnames)))],
 			['time_of_day', ','.join(sorted(set([s.time_of_day for s in shots if s.time_of_day])))],
 			['shotcount',   len(shots)]]:

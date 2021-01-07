@@ -1,5 +1,5 @@
-"""Exlusive collections of entities. Each entity can belong to ONE group"""
-
+__all__ = ['create_slate', 'merge_slates']
+import time
 import qshot
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
@@ -83,7 +83,7 @@ def _get_code_v2(project, shots):
 	raise qshot.exc.UniqueNameError('Could not figure out slate name automatically')
 
 
-def get_name(shotnames):
+def _get_name(shotnames):
 	if not shotnames:
 		return 'Empty slate'
 	seqs_shots = {}
@@ -111,7 +111,7 @@ def _is_default_name(name):
 	if len(name) > 8:
 		return (name[0], name[4]) == ('q', '.') and 's' in name
 
-def get_shortname(shotnames):
+def _get_shortname(shotnames):
 	if not shotnames:
 		return 'Empty slate'
 	seqs_shots = {}
@@ -219,9 +219,9 @@ def set_shots(slate, shots, commit=False):
 	# Cheap hack to figure out if slate has default name (seqs/shots).
 	# If so, auto update the code
 	if _is_default_name(slate.name) or slate.name=='Empty Slate':
-		slate.name = get_name(shotnames)
+		slate.name = _get_name(shotnames)
 
-	slate.shortname = get_shortname(shotnames)
+	slate.shortname = _get_shortname(shotnames)
 	slate.shotnames = ','.join(shotnames)
 	slate.time_of_day = ','.join(sorted(set([s.time_of_day for s in shots if s.time_of_day])))
 	slate.shotcount = len(shots)
@@ -244,7 +244,7 @@ def set_shots(slate, shots, commit=False):
 	_set_name_and_count_columns(slate, 'takes', commit=False)
 
 	# Connect set assets on shots to slate (we don't care about other asset types)
-	sync_shot_assets(slate, commit=False)
+	_sync_shot_assets(slate, commit=False)
 
 	slate.moco = any(['moco' in str(s.tagstr) for s in shots])
 	foclength = sorted(set([s.sm_focallength for s in shots if s.sm_focallength]))
@@ -262,7 +262,7 @@ def set_shots(slate, shots, commit=False):
 	del slate._API_UPDATE_SLATE
 	return slate
 
-def sync_shot_assets(slate, commit=True): # Add all sets assigned to shots in slate as assets on slate
+def _sync_shot_assets(slate, commit=True): # Add all sets assigned to shots in slate as assets on slate
 	assets = []
 	for s in slate.shots:
 		assets.extend([a for a in s.assets

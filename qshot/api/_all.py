@@ -123,6 +123,7 @@ from .gallery import create_galleryitem
 from .note import create_note
 from .sequence import create_sequence
 from .shot import create_shot
+from .slate import create_slate
 from .take import create_take, update_take
 from .task import create_task
 from .user import create_user

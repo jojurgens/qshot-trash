@@ -185,20 +185,20 @@ class Test_Slate(unittest.TestCase):
 		del m.Slate._API_UPDATE_SLATE
 
 	def test_shortname(self):
-		assert 'q1_s1'          == sl.get_shortname(['q001.0_s001.0'])
-		assert 'q1_s1-2'        == sl.get_shortname(['q001.0_s001.0', 'q001.0_s002.0'])
-		assert 'q1_s1-2,10'     == sl.get_shortname(['q001.0_s001.0', 'q001.0_s002.0', 'q001.0_s010.0'])
-		assert 'q1_s1,10'       == sl.get_shortname(['q001.0_s001.0', 'q001.0_s010.0'])
-		assert 'q1_s1,10/q2_s1' == sl.get_shortname(['q001.0_s001.0', 'q001.0_s010.0', 'q002.0_s001.0'])
+		assert 'q1_s1'          == sl._get_shortname(['q001.0_s001.0'])
+		assert 'q1_s1-2'        == sl._get_shortname(['q001.0_s001.0', 'q001.0_s002.0'])
+		assert 'q1_s1-2,10'     == sl._get_shortname(['q001.0_s001.0', 'q001.0_s002.0', 'q001.0_s010.0'])
+		assert 'q1_s1,10'       == sl._get_shortname(['q001.0_s001.0', 'q001.0_s010.0'])
+		assert 'q1_s1,10/q2_s1' == sl._get_shortname(['q001.0_s001.0', 'q001.0_s010.0', 'q002.0_s001.0'])
 		print
 
 	def test_code(self):
-		assert 'q001.0_s001.0'               == sl.get_name(['q001.0_s001.0'])
-		assert 'q001.0_s001.0 s002.0'        == sl.get_name(['q001.0_s001.0', 'q001.0_s002.0'])
-		assert 'q001.0_s001.0 s002.0 s010.0' == sl.get_name(['q001.0_s001.0', 'q001.0_s002.0', 'q001.0_s010.0'])
-		assert 'q001.0_s001.0 s010.0'        == sl.get_name(['q001.0_s001.0', 'q001.0_s010.0'])
+		assert 'q001.0_s001.0'               == sl._get_name(['q001.0_s001.0'])
+		assert 'q001.0_s001.0 s002.0'        == sl._get_name(['q001.0_s001.0', 'q001.0_s002.0'])
+		assert 'q001.0_s001.0 s002.0 s010.0' == sl._get_name(['q001.0_s001.0', 'q001.0_s002.0', 'q001.0_s010.0'])
+		assert 'q001.0_s001.0 s010.0'        == sl._get_name(['q001.0_s001.0', 'q001.0_s010.0'])
 		assert 'q001.0_s001.0 s010.0/q002.0_s001.0' \
-			   == sl.get_name(['q001.0_s001.0', 'q001.0_s010.0', 'q002.0_s001.0'])
+			   == sl._get_name(['q001.0_s001.0', 'q001.0_s010.0', 'q002.0_s001.0'])
 		print
 
 	def test_slate_code(self):
@@ -263,7 +263,7 @@ def create_empty_slate(shot_ids, name=''):
 ##slates = m.Slate.find(joined_load=['shots'])
 ##for i, slate in enumerate(slates):
 ##	print(i, slate)
-##	#slate.name = sl.get_name([s.code for s in slate.shots])
+##	#slate.name = sl._get_name([s.code for s in slate.shots])
 ##	sl.set_shots(slate, slate.shots)
 ##m.Slate.commit()
 
