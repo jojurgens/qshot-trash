@@ -278,4 +278,7 @@ class PagePanel(stateful2.StatefulSplitter):
 		return self.HACKSHIT_EntityTabWidget_Page.selectedEntities()
 
 	def _debug_info(self):
-		return {'ERRLOG': 'not implemented'}
+		return {
+			'parentPage': self.parent_page_config.page_type,
+			'parentPageInfo': self.HACKSHIT_EntityTabWidget_Page._debug_info()
+		}
