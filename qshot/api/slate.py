@@ -1,5 +1,7 @@
+from __future__ import print_function as _print_fucntion
 __all__ = ['create_slate', 'merge_slates']
-import time
+
+import string
 import qshot
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
@@ -7,11 +9,12 @@ import qconfig.naming as qname
 import db
 import _base as base
 
-SLATE_NAMING = 2
+SLATE_NAMING = 1
 
 def create_slate(project, shots=None, unit='', setup='', shoot_start=None, shoot_end=None,
 				 optitrack=False, moco=False, shotgroup=None, name='', code='',
-				 auto_set_name=True, add_to_session=True, commit=True, **kwargs):
+				 auto_set_name=True, add_to_session=True, commit=True,
+				 naming=SLATE_NAMING, **kwargs):
 	if commit and not add_to_session:
 		raise qshot.ArgumentError('Cannot commit without adding to session')
 
@@ -33,13 +36,16 @@ def create_slate(project, shots=None, unit='', setup='', shoot_start=None, shoot
 								 'auto_set_name', 'x', 'shots')]
 
 	if not code:
-		if SLATE_NAMING==1:
+		# If using naming scheme 2, code may be changed dynamically as we add shots to slate
+		# For now, just use default naming scheme
+		if naming==1:
 			code = _get_code_v1(project)
 		else:
-			code = _get_code_v2(project, shots)
+			code = 'Empty Slate'
 
 	args['code'] = code
 	args['name'] = name or code
+	args['naming'] = naming
 	args.update(kwargs)
 
 	# Create the slate
@@ -50,6 +56,12 @@ def create_slate(project, shots=None, unit='', setup='', shoot_start=None, shoot
 	if add_to_session:
 		slate.add_to_session(commit)
 	return slate
+
+def _create_slate_old(*args, **kwargs):
+	return create_slate(naming=1, *args, **kwargs)
+
+def create_slate2(*args, **kwargs):
+	return create_slate(naming=2, *args, **kwargs)
 
 def _get_code_v1(project):
 	# Code is generated automatically when Slate is created, and can't be changed later
@@ -70,18 +82,50 @@ def _get_code_v1(project):
 		code = 'slate_%04d' % (last_num + 1)
 	return code
 
-def _get_code_v2(project, shots):
-	shotnames = sorted(shots, key=lambda x: x['code'])
-	code = shotnames[0]
-	for suffix in [''] + list('abcdefghijklmnopqrstuvwxyz'):
-		slates_w_code = m.Slate.query(m.Slate.code, include_retired=True,
-									  precommit=False)\
-			                    .filter(m.Slate.project_id==project.id,
-										m.Slate.code==code+suffix)
-		if not slates_w_code:
-			return code+suffix
-	raise qshot.exc.UniqueNameError('Could not figure out slate name automatically')
+def _get_code_v2(slate, shots):
+	shotnames = [x['code'] for x in sorted(shots, key=lambda x: x['code'])]
+	if not shotnames:
+		return 'Empty Slate'
+	if slate.code==shotnames[0]:
+		# No need to change code here
+		return slate.code
 
+	for suffix in [''] + list('bcdefghijklmnopqrstuvwxyz'):
+		code = shotnames[0]+suffix
+		# Some strange behavior here when not pre-committing, but only on FIRST query
+		##slates_w_codeWRONG01 = m.Slate.query(m.Slate.code, include_retired=True,
+		##									 precommit=False)\
+		##	                           .filter(m.Slate.project_id==slate.project_id)\
+		##							   .all()
+        ##
+		##slates_w_codeWRONG1 = m.Slate.query(m.Slate.code, include_retired=True,
+		##									precommit=False)\
+		##	                          .filter(m.Slate.project_id==slate.project_id,
+		##									  m.Slate.code==code)\
+		##							  .all()
+		##slates_w_codeWRONG2 = m.Slate.query(m.Slate.code,
+		##							  include_retired=True,
+		##							  precommit=False)\
+		##	                    .filter(m.Slate.project_id==slate.project_id,
+		##								m.Slate.code==code)\
+		##						.all()
+		slates_w_code = m.Slate.query(m.Slate.code,
+									  include_retired=True,
+									  precommit=True)\
+			                    .filter(m.Slate.project_id==slate.project_id,
+										m.Slate.code==code)\
+								.all()
+		if not slates_w_code:
+			return code
+	raise qshot.exc.UniqueNameError('Could not figure out slate code automatically')
+
+def validate_code(code):
+	valid_chars = list(string.ascii_letters+string.digits+'_-')
+	if any([x.lower() not in valid_chars for x in code]):
+		return False
+	if len(code.split('_')) > 2:
+		return False
+	return True
 
 def _get_name(shotnames):
 	if not shotnames:
@@ -212,14 +256,21 @@ def set_shots(slate, shots, commit=False):
 	slate.shots = shots
 	shotnames = [s.code for s in shots]
 
+	# Cheap hack to figure out if slate has default name (seqs/shots).
+	# If so, auto update the code
+	#if _is_default_name(slate.name) or slate.name=='Empty Slate':
+
+	if slate.naming==2:
+		# With new naming system, we'll rename slate code on the fly as long as no takes have been created
+		if (not slate.takes
+		    and (qname.is_shotname(slate.code)
+		         or slate.code=='Empty Slate')):
+			slate.code = _get_code_v2(slate, shots)
+	slate.name = _get_name(shotnames)
+
 	# Set slate names and count on shots
 	for shot in slate.shots:
 		_set_shot_slatenames_slatecount(shot)
-
-	# Cheap hack to figure out if slate has default name (seqs/shots).
-	# If so, auto update the code
-	if _is_default_name(slate.name) or slate.name=='Empty Slate':
-		slate.name = _get_name(shotnames)
 
 	slate.shortname = _get_shortname(shotnames)
 	slate.shotnames = ','.join(shotnames)

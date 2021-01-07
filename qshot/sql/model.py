@@ -937,6 +937,7 @@ class Slate(_b.EntityBase, DeclarativeBase,
 	##local_purged  = sq.Column(sq.Boolean, default=False)
 	##moved         = sq.Column(sq.Boolean, default=False)
 	machine       = sq.Column(sq.VARCHAR(32), default='')
+	naming        = sq.Column(sq.Integer, default=0)
 
 
 	@sq.orm.validates('shots', 'assets', 'sequences', 'takes')

@@ -37,33 +37,17 @@ class Test_Slate(unittest.TestCase):
 		else:
 			return project, shots
 
-	def test_1_get_code_v1(self):
-		project, shots, takes = self._create_stuff()
-		code1 = sl._get_code_v1(project)
-		slate1 = sl.create_slate(project=project, shots=[shots[1], shots[0]])
-		assert code1 == slate1.code == 'slate_0001'
-		assert sl._get_code_v1(project) == 'slate_0002'
-		slate1
-
-	def test_1_get_code_v2(self):
-		project, shots, takes = self._create_stuff()
-		code1 = sl._get_code_v2(project, shots)
-		slate1 = sl.create_slate(project=project, shots=[shots[1], shots[0]])
-		assert code1 == slate1.code == 'slate_0001'
-		assert sl._get_code_v1(project) == 'slate_0002'
-		slate1
-
 	def test_create(self):
 		project, shots, takes = self._create_stuff()
 		# group with shots 0 and 1
-		slate1 = sl.create_slate(project=project, shots=[shots[1], shots[0]])
+		slate1 = sl.create_slate2(project=project, shots=[shots[1], shots[0]])
 		assert slate1.shortname == 'q1_s0-1'
 		assert slate1.shots == [shots[0], shots[1]]
 		assert shots[0].slates == [slate1]
 		assert slate1.takecount == 6
 		assert slate1.shots[0].slates == [slate1]
 
-		slate2 = sl.create_slate(project=project, shots=[shots[0], shots[2], shots[3]])
+		slate2 = sl.create_slate2(project=project, shots=[shots[0], shots[2], shots[3]])
 		assert slate2.shortname == 'q1_s0,2-3'
 		assert slate2.shots == [shots[0], shots[2], shots[3]]
 		assert shots[0].slates == [slate1, slate2]
@@ -78,7 +62,7 @@ class Test_Slate(unittest.TestCase):
 		# group with shots 0 and 1
 		project_dict = qshot._entity_hash(project)
 		shot_dicts = qshot._entity_hash([shots[1], shots[0]])
-		slate1 = sl.create_slate(project = project_dict,
+		slate1 = sl.create_slate2(project = project_dict,
 								 shots = shot_dicts)
 		assert slate1.project == project
 		assert slate1.shots == [shots[0], shots[1]]
@@ -88,12 +72,14 @@ class Test_Slate(unittest.TestCase):
 		project, shots, takes = self._create_stuff()
 		#assets = m.Asset('billy', project=project), m.Asset('bobby', project=project)
 
-		slate = sl.create_slate(project=project, shots=[shots[0], shots[1]])
+		slate = sl.create_slate2(project=project, shots=[shots[0], shots[1]])
 		assert slate.shots == [shots[0], shots[1]]
+		assert slate.code == 'q001.0_s000.0'
 		assert slate.name == 'q001.0_s000.0 s001.0'
 		assert slate.takecount == 6
 
 		sl.add_entities(slate, [shots[2]] + shots[2].takes)
+		assert slate.code == 'q001.0_s000.0'
 		assert slate.name == 'q001.0_s000.0 s001.0 s002.0'
 		assert slate.takecount == 9
 		assert slate.takenames == ('q001.0_s000.0_take_0,q001.0_s000.0_take_1,q001.0_s000.0_take_2,'
@@ -106,7 +92,7 @@ class Test_Slate(unittest.TestCase):
 		assert takes_on_shots == takes_on_slate
 
 		for s in slate.shots:
-			assert s.slatenames == 'slate_0001'
+			assert s.slatenames == 'q001.0_s000.0'
 			assert s.slates == [slate]
 
 		# Replace entities
@@ -123,7 +109,7 @@ class Test_Slate(unittest.TestCase):
 		project, shots, takes = self._create_stuff()
 		#shot0_takes = shots[0].takes
 		shot1_takes = shots[1].takes
-		slate = sl.create_slate(project=project,
+		slate = sl.create_slate2(project=project,
 								shots=[shots[0], shots[1]])
 		#slate.takes = shot0_takes + shot1_takes
 
@@ -154,9 +140,9 @@ class Test_Slate(unittest.TestCase):
 		shots[1].assets = chars + [kitchen]
 		shots[2].assets = chars + [kitchen, city]
 
-		slate1 = sl.create_slate(project=project, shots=[shots[0]])
-		slate2 = sl.create_slate(project=project, shots=[shots[0], shots[1]])
-		slate3 = sl.create_slate(project=project, shots=[shots[2]])
+		slate1 = sl.create_slate2(project=project, shots=[shots[0]])
+		slate2 = sl.create_slate2(project=project, shots=[shots[0], shots[1]])
+		slate3 = sl.create_slate2(project=project, shots=[shots[2]])
 
 		assert slate1.assets == [house]
 		assert slate1.assetnames == 'house'
@@ -199,20 +185,93 @@ class Test_Slate(unittest.TestCase):
 		assert 'q001.0_s001.0 s010.0'        == sl._get_name(['q001.0_s001.0', 'q001.0_s010.0'])
 		assert 'q001.0_s001.0 s010.0/q002.0_s001.0' \
 			   == sl._get_name(['q001.0_s001.0', 'q001.0_s010.0', 'q002.0_s001.0'])
-		print
 
-	def test_slate_code(self):
+class Test_SlateCode(Test_Slate):
+
+	def test_1_get_code_v1(self):
+		project, shots, takes = self._create_stuff()
+		code1 = sl._get_code_v1(project)
+		slate1 = sl._create_slate_old(project=project, shots=[shots[1], shots[0]])
+		assert code1 == slate1.code == 'slate_0001'
+		assert sl._get_code_v1(project) == 'slate_0002'
+
+	def test_1_get_code_v2(self):
+		project, shots = self._create_stuff(create_takes=False)
+		#code1 = sl._get_code_v2(project, shots)
+
+		# Create slate w one shot
+		slate_naming1 = sl._create_slate_old(project=project, shots=shots[1])
+		slate2 = sl.create_slate2(project=project, shots=shots[1])
+		assert slate_naming1.code == 'slate_0001'
+		assert slate2.code == 'q001.0_s001.0'
+
+		# Next name for a slate with this shot will have a one letter suffix
+		slate3 = sl.create_slate2(project=project, shots=shots[1])
+		assert slate3.code == 'q001.0_s001.0b'
+
+		#assert sl._get_code_v2(project, [shots[1]]) == 'q001.0_s001.0b'
+
+		# Now, add more shots to the slates
+		# With old naming, code will remain the same
+		sl.set_shots(slate_naming1, [shots[0], shots[1]])
+		assert slate_naming1.code=='slate_0001'
+
+		sl.set_shots(slate2, [shots[1]])
+		assert slate2.code == 'q001.0_s001.0'
+
+		sl.set_shots(slate2, [])
+		assert slate2.code == 'Empty Slate'
+
+		sl.set_shots(slate2, [shots[1]])
+		assert slate2.code == 'q001.0_s001.0'
+
+		sl.set_shots(slate2, [shots[1], shots[0]])
+		assert slate2.code == 'q001.0_s000.0'
+
+		# Set same shots on slate3 as on slate2
+		sl.set_shots(slate3, [shots[1], shots[0]])
+		assert slate3.code == 'q001.0_s000.0b'
+
+		# Yet another slate
+		slate4 = sl.create_slate2(project=project, shots=[shots[1], shots[0]])
+		assert slate4.code=='q001.0_s000.0c'
+
+		sl.set_shots(slate4, [shots[1], shots[0]])
+		assert slate3.code == 'q001.0_s000.0b'
+
+	def test_multi_code_old(self):
 		project, shots = self._create_stuff(create_takes=False)
 		slates = [
-			sl.create_slate(project, shots[0]),
-			sl.create_slate(project, shots[1]),
-			sl.create_slate(project, shots[1], code='bloodburger'),
-			sl.create_slate(project, shots[2]),
-			sl.create_slate(project, shots[2], code='slate_1001'),
-			sl.create_slate(project, shots[2]),
-			sl.create_slate(project, shots[2]),
-			sl.create_slate(project, shots[1], code='slate_1008.5'),
-			sl.create_slate(project, shots[1])]
+			sl.create_slate2(project, shots[0]),
+			sl.create_slate2(project, shots[1]),
+			sl.create_slate2(project, shots[1], code='bloodburger'),
+			sl.create_slate2(project, shots[2]),
+			sl.create_slate2(project, shots[2], code='slate_1001'),
+			sl.create_slate2(project, shots[2]),
+			sl.create_slate2(project, shots[2]),
+			sl.create_slate2(project, shots[1], code='slate_1008.5'),
+			sl.create_slate2(project, shots[1])]
+		assert [s.code for s in slates] == ['q001.0_s000.0',
+											'q001.0_s001.0',
+											'bloodburger',
+											'q001.0_s002.0',
+											'slate_1001',
+											'q001.0_s002.0b',
+											'q001.0_s002.0c',
+											'slate_1008.5',
+											'q001.0_s001.0b']
+	def test_multi_code_new(self):
+		project, shots = self._create_stuff(create_takes=False)
+		slates = [
+			sl._create_slate_old(project, shots[0]),
+			sl._create_slate_old(project, shots[1]),
+			sl._create_slate_old(project, shots[1], code='bloodburger'),
+			sl._create_slate_old(project, shots[2]),
+			sl._create_slate_old(project, shots[2], code='slate_1001'),
+			sl._create_slate_old(project, shots[2]),
+			sl._create_slate_old(project, shots[2]),
+			sl._create_slate_old(project, shots[1], code='slate_1008.5'),
+			sl._create_slate_old(project, shots[1])]
 		assert [s.code for s in slates] == ['slate_0001',
 											'slate_0002',
 											'bloodburger',
@@ -328,6 +387,7 @@ class Test_LightSetup(unittest.TestCase):
 def run():
 	run_test(Test_LightSetup)
 	run_test(Test_Slate)
+	run_test(Test_SlateCode)
 
 if __name__=='__main__':
 	run()

@@ -1,4 +1,5 @@
-from __future__ import print_function as _pr
+from __future__ import print_function as _print_fucntion
+
 if __name__=='__main__':
 	import os, sys, imp; x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
@@ -255,7 +256,7 @@ def sync_slates_assets(projectname):
 	Slate._API_UPDATE_SLATE = True
 
 	for slate in slates:
-		api_slate.sync_shot_assets(slate, commit=False)
+		api_slate._sync_shot_assets(slate, commit=False)
 	del Slate._API_UPDATE_SLATE
 	Slate.commit()
 
@@ -301,7 +302,7 @@ def make_slates_for_new_shots(projectname):
 			print('Create slate on %s' % s.code)
 			slates.append(None)
 		else:
-			slate = api_slate.create_slate(s.project, s, status='new', commit=False)
+			slate = api_slate.create_slate2(s.project, s, status='new', commit=False)
 			slates.append(slate)
 			print('Create slate %s on %s' % (slate, s))
 	if slates:
@@ -373,6 +374,52 @@ def set_task_status(projectname):
 	if not DRY_RUN:
 		Task.commit()
 
+
+def rename_slates(projectname):
+	slates_wo_takes = Slate.find(Slate.projectname==projectname,
+	                             ~Slate.takes.any(),
+	                             Slate.status.in_(['new', 'wtg']),
+	                             joined_load=['takes', 'shots'])
+	slates_w_takes = Slate.find(Slate.projectname==projectname,
+	                             Slate.takes.any(),
+	                             Slate.status.in_(['new', 'wtg']),
+	                             joined_load=['takes'])
+	slates_all = Slate.find(Slate.projectname==projectname,
+	                             Slate.status.in_(['new', 'wtg']),
+	                             joined_load=['takes', 'shots'])
+	w_takes = [sl.id for sl in slates_all if sl.takes]
+	wo_takes = [sl.id for sl in slates_all if not sl.takes]
+
+	for sl in slates_all:
+		# Lots'a assertin'
+		if not sl.shots:
+			assert sl.shotnames==''
+			assert sl.shotcount==0
+		else:
+			assert sl.shotnames!=''
+			assert sl.shotcount>0
+		if not sl.takes:
+			assert sl.takecount == 0
+			assert sl.takenames == ''
+			assert sl.id in wo_takes
+		else:
+			assert sl.takecount > 0
+			assert sl.takenames != ''
+			assert sl.id in w_takes
+	w_takes = []
+	wo_takes = []
+
+	for sl in slates_wo_takes:
+		if sl.code.startswith('slate_'):
+			code = api_slate._get_code_v2(sl, sl.shots)
+			if sl.code!=code:
+				print('%s > %s' % (sl.code, code))
+				sl.code = code
+				sl.naming = 2
+				sl.commit()
+
+
+
 import time
 def run(operation, projectname='kardemommeby'):
 	def _run_command(name, func):
@@ -383,10 +430,14 @@ def run(operation, projectname='kardemommeby'):
 
 	if operation not in (
 		'all', 'make_slates_for_new_shots', 'omit_orphan_slates',
-		'sync_slate_takes', 'sync_slates_assets', 'set_task_status',
+		'sync_slate_takes', 'sync_slates_assets', 'set_task_status', 'rename_slates',
 		'set_name_and_count_columns', 'disconnect_orphan_slates', 'fix_take_thumbnails',
 		'sync_shot_tags', 'cleanup_shots', 'set_take_status', 'set_slate_dates'):
 		raise qshot.ArgumentError('Unknown operation: '+operation)
+
+	if operation=='rename_slates':
+		_run_command('rename_slates', rename_slates)
+		return
 
 	if operation=='disconnect_orphan_slates':
 		_run_command('disconnect_orphan_slates', disconnect_orphan_slates)

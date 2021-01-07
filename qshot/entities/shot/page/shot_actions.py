@@ -1,4 +1,6 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function as _print_fucntion
+
 import os, sys
 import qshot
 from qshot import Path, C
@@ -286,35 +288,44 @@ def apply_audio(menu):
 
 
 def create_slate(parent, shots, callback=None):
-	def show_create_dialog(name='', try_again=False):
+	def show_create_dialog(code='', try_again=False, validated_code=True):
 		if try_again:
 			msg = 'A slate with this name already exists.\nPlease choose another name'
+		elif not validated_code:
+			msg = ("Invalid Slate name. The name can't have more than one"
+				   "\nunderscore, and no dots or funky letters. Please try again")
 		else:
-			msg = 'Enter Slate Name'
-		name, ok = QtGui.QInputDialog.getText(parent, 'Create Slate', msg,
-												 QtGui.QLineEdit.Normal, name)
-		return name, ok
+			msg = 'Enter slate name.\nLeave blank to have Qshot set default name'
+		code, ok = QtGui.QInputDialog.getText(parent, 'Create Slate', msg,
+												 QtGui.QLineEdit.Normal, code)
+		return code, ok
 
-	name, ok, try_again = '', True, False
+	code, ok, try_again, validate_code = '', True, False, True
 	while 1:
 		if not ok:
 			return
-		name, ok = show_create_dialog(name, try_again)
+		code, ok = show_create_dialog(code, try_again, validate_code)
+
 		if not ok:
 			return
-		existing = api.find('Slate', project_id=shots[0]['project_id'], code=name)
+
+		validate_code = api.slate.validate_code(code)
+		if not validate_code:
+			continue
+
+		existing = api.find('Slate', project_id=shots[0]['project_id'], code=code)
 		if existing:
 			try_again = True
 			continue
 
-		slate = api.slate.create_slate(shots[0]['project'], shots,
-									   name=name, auto_set_name=False)
+		slate = api.slate.create_slate(shots[0]['project'], shots, code=code,
+										naming=1 if code else 2)
 		if callback:
 			callback(slate)
-
-		QtGui.QMessageBox.information(parent, 'Nice!',
-									  'Created slate               ',
-									  QtGui.QMessageBox.Ok)
+		parent.signal_command.emit('goToPage',
+								   {'page': 'Slate',
+									'project': shots[0]['project'],
+									'textSearch': code or shots[0]['code']})
 		return
 
 def _create_take_action(menu):
@@ -350,7 +361,7 @@ def _create_take_action(menu):
 		qth.makeAction(menu, 'QTake', open_qtake, qicons.film.camera_negative)
 
 		qth.makeAction(menu, 'Create Slate',
-					   lambda *x: create_slate(menu.parent(), menu.selectedEntities(),
+					   lambda *x: create_slate(menu, menu.selectedEntities(),
 											   lambda sl: menu.signal_reloadData.emit()),
 					   qicons.film.camera_negative)
 
@@ -570,8 +581,7 @@ def addAssets(page, targetRow, selectedRows, addEntities):
 	elif targetEntities[0]['entity_type']=='Slate':
 		for target in targetEntities:
 			qshot.api.slate.set_shots(target, target.shots + addEntities, commit=True)
-			#target.shots.extend(addEntities)
-			updateColumns = ('name', 'seqcount', 'seqnames', 'shortname',
+			updateColumns = ('code', 'name', 'seqcount', 'seqnames', 'shortname',
 							 'shotnames', 'shotcount', 'assetnames',
 							 'updated_at', 'updated_by_str',
 							 'updated_by_id', 'id', 'entity_type')

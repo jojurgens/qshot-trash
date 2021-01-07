@@ -83,7 +83,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		      'multiEdit': True}),
 		    ('slatenames',   'Slates',  'str',      False,  {'private': projectname!='kardemommeby',
 															 'columnGroup': 'Main',
-															 'dataSetter': self.dataSetter_slatenames}),
+															 'wordwrap': True,
+															 #'dataSetter': self.dataSetter_slatenames}
+															 }),
 		    ('slate_count',   '',       'int',      False,  {'private': projectname!='kardemommeby',
 															 'columnGroup': 'Main'}),
 
@@ -437,7 +439,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 	def dataSetter_slatenames(self, item, rowObject, colConfig, rowData):
 		value = rowData['slatenames'] or ''
 		return {'value':   value,
-	            'display': '\n'.join(value.split(' '))}
+	            'display': ', '.join(value.split(' '))}
 
 
 def setColumnColors(self):
