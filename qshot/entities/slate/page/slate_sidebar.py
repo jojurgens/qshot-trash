@@ -80,7 +80,7 @@ class SideBar(shot_sidebar.SideBar):
 			return filters
 
 		conditionGroups = []
-		text = filters.get('text_search').replace(',', ' ').replace('  ', ' ').strip()
+		text = filters.get('text_search', '').replace(',', ' ').replace('  ', ' ').strip()
 		if text:
 			if ' ' in text:
 				clauses = []

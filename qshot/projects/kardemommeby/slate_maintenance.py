@@ -411,12 +411,41 @@ def rename_slates(projectname):
 
 	for sl in slates_wo_takes:
 		if sl.code.startswith('slate_'):
-			code = api_slate._get_code_v2(sl, sl.shots)
+			code = api_slate._get_code(sl, sl.shots)
 			if sl.code!=code:
 				print('%s > %s' % (sl.code, code))
 				sl.code = code
 				sl.naming = 2
 				sl.commit()
+
+def __shotgroups_to_slates(projectname):
+	shotgroups = m.Shotgroup.find(m.Shotgroup.projectname==projectname,
+								  joinedload=['shots'])
+	slates = []
+	for i, gr in enumerate(shotgroups):
+		shots = [s for s in gr.shots if not s.retired]
+		if shots:
+			print('%s (%i shots)' % (gr, len(shots)))
+			slate = sl.create_slate(project=gr.project,
+									shots=shots,
+									shotgroup=gr,
+									commit=False)
+			slates.append(slate)
+	slates[0].commit()
+
+def __shots_to_slates(projectname):
+	shots = m.Shot.find(m.Shot.projectname==projectname,
+						joinedload=['sequence', 'takes', 'assets'])
+	slates = []
+	for i, s in enumerate(shots):
+		if not s.shotgroup_id:
+			if i % 100 == 0:
+				print(s)
+			slate = sl.create_slate(project=s.project,
+									shots=[s],
+									commit=False)
+			slates.append(slate)
+	slates[0].commit()
 
 
 

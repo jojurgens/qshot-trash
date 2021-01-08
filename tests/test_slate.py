@@ -282,50 +282,9 @@ class Test_SlateCode(Test_Slate):
 											'slate_1008.5',
 											'slate_1004']
 
-def _shotgroups_to_slates(projectname):
-	shotgroups = m.Shotgroup.find(m.Shotgroup.projectname==projectname,
-								  joinedload=['shots'])
-	slates = []
-	for i, gr in enumerate(shotgroups):
-		shots = [s for s in gr.shots if not s.retired]
-		if shots:
-			print('%s (%i shots)' % (gr, len(shots)))
-			slate = sl.create_slate(project=gr.project,
-									shots=shots,
-									shotgroup=gr,
-									commit=False)
-			slates.append(slate)
-	slates[0].commit()
-
-def _shots_to_slates(projectname):
-	shots = m.Shot.find(m.Shot.projectname==projectname,
-						joinedload=['sequence', 'takes', 'assets'])
-	slates = []
-	for i, s in enumerate(shots):
-		if not s.shotgroup_id:
-			if i % 100 == 0:
-				print(s)
-			slate = sl.create_slate(project=s.project,
-									shots=[s],
-									commit=False)
-			slates.append(slate)
-	slates[0].commit()
-
-
 def create_empty_slate(shot_ids, name=''):
 	shots = api.resolve('Shot', shot_ids)
 	return sl.create_slate(shots[0].project, shots, name=name, auto_set_name=True)
-
-
-##import qshot.sql.events
-##qshot.sql.events.NO_EVENTS2 = False
-##slates = m.Slate.find(joined_load=['shots'])
-##for i, slate in enumerate(slates):
-##	print(i, slate)
-##	#slate.name = sl._get_name([s.code for s in slate.shots])
-##	sl.set_shots(slate, slate.shots)
-##m.Slate.commit()
-
 
 
 class Test_LightSetup(unittest.TestCase):
@@ -343,9 +302,9 @@ class Test_LightSetup(unittest.TestCase):
 		#project.commit()
 
 		slates = [
-			sl.create_slate(project, shots[0]),
-			sl.create_slate(project, shots[1]),
-			sl.create_slate(project, shots[2:])]
+			sl.create_slate2(project, shots[0]),
+			sl.create_slate2(project, shots[1]),
+			sl.create_slate2(project, shots[2:])]
 
 		project.add_to_session(commit=True) # required for test to work
 		return project, seq, shots, slates
@@ -358,8 +317,8 @@ class Test_LightSetup(unittest.TestCase):
 		setup2 = sm_setup.create_light_setup(project, 'garden-night-v1', 'garden', 'night',
 											 slates=slates[1:], return_entity=False)
 
-		assert setup1.slatenames=='slate_0001'
-		assert setup2.slatenames=='slate_0002,slate_0003'
+		assert setup1.slatenames=='q001.0_s000.0'
+		assert setup2.slatenames=='q001.0_s001.0,q001.0_s002.0'
 		assert setup2.seqnames=='q001.0'
 
 		assert slates[0].smlightsetup==setup1
@@ -367,14 +326,14 @@ class Test_LightSetup(unittest.TestCase):
 		assert setup2.slates == [slates[1], slates[2]]
 
 		sm_setup.add_entities(setup1, slates[2])
-		assert setup1.slatenames=='slate_0003'
+		assert setup1.slatenames=='q001.0_s002.0'
 
 		sm_setup.add_entities(setup1, slates[0], replace=False)
-		assert setup1.slatenames=='slate_0001,slate_0003'
+		assert setup1.slatenames=='q001.0_s000.0,q001.0_s002.0'
 
 		seq2 = m.Sequence('q002.0', project=project)
 		shot_q2 = m.Shot('q002.0_s001.0', project, sequence=seq2)
-		slates_q2 = sl.create_slate(project, shot_q2)
+		slates_q2 = sl.create_slate2(project, shot_q2)
 
 		setup_q2 = sm_setup.create_light_setup(project, 'garden-night-v2', 'garden', 'night',
 											   version=2, slates=slates_q2,

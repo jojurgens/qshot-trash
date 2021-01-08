@@ -353,12 +353,14 @@ def _set_shot_slatenames_slatecount(shot, dry_run=False, echo=False):
 
 	if shot.slatenames != slatenames:
 		if echo:
-			print("Update slatenames on shot %s: '%s' > '%s'" % (s.code, s.slatenames, slatenames))
+			print("Update slatenames on shot %s: '%s' > '%s'"
+			      % (shot.code, shot.slatenames, slatenames))
 		if not dry_run:
 			shot.slatenames = slatenames
 	if shot.slate_count != len(shotslates):
 		if echo:
-			print("Update slate_count on shot %s: %s > %i" % (shot.code, shot.slate_count, len(shotslates)))
+			print("Update slate_count on shot %s: %s > %i"
+			      % (shot.code, shot.slate_count, len(shotslates)))
 		if not dry_run:
 			shot.slate_count = len(shotslates)
 	return slatenames
