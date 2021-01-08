@@ -3,6 +3,7 @@ import qshot
 from qshot import api, Path, constants, loggers2
 from qshot.lib.error_reporting import report_message
 from qshot.programs.rv import _AudioPath, _AudioOffset
+import qshot.projectpaths.version_path as version_path
 
 LOG = loggers2.getLogger(__name__)
 PLAY_QUICKTIME_HACK = qshot.HOSTNAME in ('virtuell01',) # 2016-01-12 13:33:20
@@ -182,13 +183,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 
 	# --------------------------------------------------------------------------
 	if entities[0]['entity_type']=='Slate':
-		LOG.debug('Slate playback: Fetch shots & versions from database')
-		from qshot import api
-		entities = api._fnd('Shot', project_id=entities[0]['project_id'],
-							code = entities[0]['shotnames'].split(','),
-							map_entity=False)
-		entities.fetch_master_versions('shoot')
-		LOG.debug('Fetched %i slates with from database' % len(entities))
+		entities = _get_slate_versions(entities)
 
 	elif any([e['entity_type']=='Take' for e in entities]):
 		playback_shots = _add_take(entities, OPTIONS)
@@ -214,9 +209,12 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 		elif PAGE_TYPE == 'Version':
 			_add_version(playback_shots, e, OPTIONS)
 
-		elif PAGE_TYPE in (constants.REVIEW_PAGETYPE,
-		                   constants.PLAYLIST_PAGETYPE):
+		elif PAGE_TYPE == constants.PLAYLIST_PAGETYPE: # constants.PLAYLIST_PAGETYPE
 			_add_cutitem(e, PAGE_TYPE, playback_shots)
+
+		elif PAGE_TYPE=='Slate':
+			x = _add_slate(e)
+			playback_shots.append(x)
 
 		else:
 			raise NotImplementedError(PAGE_TYPE)
@@ -301,6 +299,11 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		cut_in = version['source_in']
 		cut_out = version['source_out']
 
+	elif version['projectname']==qshot.KARDEMOMMEBY and version['step'] == 'shoot':
+			cut_in = version['source_in']
+			cut_out = version['source_out']
+			no_handles = True
+
 	elif version['projectname']=='knerten5':
 		if version['step'] in ('shoot', 'track', 'layout'):
 			cut_in = version['source_in']
@@ -354,7 +357,6 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 						 single_cut = len(entities)==1)
 		audio_offset = _AudioOffset(audio_offset, 'audio offset with handles')
 
-	rotate = version.get('rotate', 0)
 	playback_shots.append({
 		'_entity': e,
 		'_version':version,
@@ -362,7 +364,7 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		'format':  'imseq',
 		'cut_in':  cut_in,
 		'cut_out': cut_out,
-		'rotate':  rotate,
+		'rotate':  version.get('rotate', 0),
 		'source':  source,
 		'audio':   audio,
 		'audio_offset_frames': audio_offset,
@@ -409,7 +411,7 @@ def _add_take(entities, OPTIONS):
 		    'code':    v['code'],
 		    'cut_in':  v['source_in'],
 		    'cut_out': v['source_out'],
-		    'rotate':  v['rotate'],
+		    'rotate':  v.get('rotate'),
 		    'source':  v.pathXX(),
 		    'audio':   _AudioPath(take.audio, 'take'),
 		    # todo 2014-06-13: cleanup audio_offset
@@ -463,6 +465,127 @@ def _add_placeholder(e):
         'audio': _AudioPath('', 'placeholder'),
 		'audio_offset_frames': _AudioOffset(0, 'placeholder'),
         'hello-get_playlist_from_shotlist': '34e34'}
+
+def _get_slate_versions(entities):
+	from qshot.sql import model as m
+	takequery = m.Take.query(joined_load=['versions'])\
+			     .join(m.Slate)\
+			     .filter(m.Slate.id.in_([e['id'] for e in entities]))
+	takes = takequery.all()
+	if len(entities)==1:
+		# Play all takes in slate, with beuaty first
+		first = [t for t in takes
+				 if t.layer.lower()=='beauty'
+				 and t.status!='rej' ]
+		second = [t for t in takes
+				  if t.layer.lower() not in ('beauty', 'black')
+				  and t.status!='rej']
+		entities2 = []
+
+		if not first + second:
+			# No takes - play shot instead
+			shots = api.find('Shot', code=entities[0]['shotnames'].split(' '))
+			shots.fetch_master_versions()
+			return shots
+
+		for take in first + second:
+			versions = [v for v in take.versions if v.step=='shoot']
+			if versions:
+				take.version_latest = versions[-1]
+				entities2.append(take)
+		return entities2
+	else:
+		# Try to find a take to play (first try with dummy, then beauty and then
+		# with anything else if nothing found. For slates that do not have any
+		# takes, play the latest version from all linked shots
+		slates = dict((e['id'], None) for e in entities)
+		playback_order = [e['id'] for e in entities]
+
+		slates_w_no_takes = []
+		for i, slate in enumerate(entities):
+			slate_id = slate['id']
+			takes = m.Take.find(m.Take.slate_id==slate_id,
+								joined_load=['versions'])
+			for t in takes:
+				if not slates[slate_id]:
+					dummy_take = [t for t in takes
+								  if 'dummy' in t.layer.lower()
+								  and t.status!='rej'
+								  and t.versions]
+					if dummy_take:
+						slates[t.slate_id] = dummy_take[-1]
+					else:
+						beauty_takes = [t for t in takes
+										if 'beauty' in t.layer.lower()
+										and t.status!='rej'
+										and t.versions]
+						if beauty_takes:
+							slates[t.slate_id] = beauty_takes[-1]
+						else:
+							any_takes = [t for t in takes
+										 if t.status!='rej'
+										 and t.versions]
+							if any_takes:
+								slates[t.slate_id] = any_takes[0]
+			if slates[slate_id]:
+				slates[slate_id]._PLAYBACK_ORDER = i
+
+		# Make sure eavh take we're gonna play have a version.
+		# We'll use shot versions (usually animatic) for the rest
+		slates_w_no_takes = []
+		entities2 = []
+		for slate_id, take in slates.items():
+			if not take:
+				slates_w_no_takes.append(slate_id)
+			else:
+				versions = [v for v in take.versions if v.step=='shoot']
+				if versions:
+					take.version_latest = versions[0]
+					take._SLATE_ID = slate_id
+					entities2.append(take)
+				else:
+					slates_w_no_takes.append(slate_id)
+
+		if slates_w_no_takes:
+			# Okay, so now we have all the takes for slates that have been shot.
+			# For any remaining slates, we'll play the latest shot version
+			slates = m.Slate.find(m.Slate.id.in_(slates_w_no_takes), joined_load=['shots'])
+			shots = []
+			for sl in slates:
+				for s in sl.shots:
+					if s not in shots and not s.retired:
+						s._SLATE_ID = sl.id
+						shots.append(s)
+
+			# Stupid stuff. This will work better in api 3.5
+			shots2 = []
+			for s in shots:
+				shots2 = api.find('Shot', id=s.id)
+				shots2.fetch_master_versions('shoot')
+				shots2[0]['_SLATE_ID'] = s._SLATE_ID
+				entities2.append(shots2[0])
+
+		entities_by_slate_id = dict((e['_SLATE_ID'], e) for e in entities2)
+		entities_ordered = [entities_by_slate_id[slate_id] for slate_id in playback_order]
+		return entities_ordered
+
+def _add_slate(e):
+	version = e.version_latest
+	rotate = version.get('rotate', 0)
+	return {
+		'_entity': e,
+		'_version':version,
+		'code':    e['code'],
+		'format':  'imseq',
+		'cut_in':  version['source_in'],
+		'cut_out': version['source_out'],
+		'rotate':  version['rotate'] or 0,
+		'source':  version_path.get_path(version),
+		'audio': None,
+		'audio_offset_frames': 0,
+		'hello-get_playlist_from_shotlist': '33jhdfo3'
+	}
+
 
 
 def _set_fps(cut, rv_options):
