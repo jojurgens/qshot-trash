@@ -39,7 +39,7 @@ def create_slate(project, shots=None, unit='', setup='', shoot_start=None, shoot
 		# If using naming scheme 2, code may be changed dynamically as we add shots to slate
 		# For now, just use default naming scheme
 		if naming==1:
-			code = _get_code_v1(project)
+			code = _get_code_old(project)
 		else:
 			code = 'Empty Slate'
 
@@ -63,7 +63,7 @@ def _create_slate_old(*args, **kwargs):
 def create_slate2(*args, **kwargs):
 	return create_slate(naming=2, *args, **kwargs)
 
-def _get_code_v1(project):
+def _get_code_old(project):
 	# Code is generated automatically when Slate is created, and can't be changed later
 	# Get all existing slates on project to know what the next number will be
 	# This is disabled wile we fix default sorting in Qshot
@@ -82,7 +82,7 @@ def _get_code_v1(project):
 		code = 'slate_%04d' % (last_num + 1)
 	return code
 
-def _get_code_v2(slate, shots):
+def _get_code(slate, shots):
 	shotnames = [x['code'] for x in sorted(shots, key=lambda x: x['code'])]
 	if not shotnames:
 		return 'Empty Slate'
@@ -92,32 +92,28 @@ def _get_code_v2(slate, shots):
 
 	for suffix in [''] + list('bcdefghijklmnopqrstuvwxyz'):
 		code = shotnames[0]+suffix
-		# Some strange behavior here when not pre-committing, but only on FIRST query
-		##slates_w_codeWRONG01 = m.Slate.query(m.Slate.code, include_retired=True,
-		##									 precommit=False)\
-		##	                           .filter(m.Slate.project_id==slate.project_id)\
-		##							   .all()
-        ##
-		##slates_w_codeWRONG1 = m.Slate.query(m.Slate.code, include_retired=True,
-		##									precommit=False)\
-		##	                          .filter(m.Slate.project_id==slate.project_id,
-		##									  m.Slate.code==code)\
-		##							  .all()
-		##slates_w_codeWRONG2 = m.Slate.query(m.Slate.code,
-		##							  include_retired=True,
-		##							  precommit=False)\
-		##	                    .filter(m.Slate.project_id==slate.project_id,
-		##								m.Slate.code==code)\
-		##						.all()
-		slates_w_code = m.Slate.query(m.Slate.code,
-									  include_retired=True,
-									  precommit=True)\
-			                    .filter(m.Slate.project_id==slate.project_id,
-										m.Slate.code==code)\
-								.all()
+		slates_w_code = _slates_with_code(slate, code)
 		if not slates_w_code:
 			return code
 	raise qshot.exc.UniqueNameError('Could not figure out slate code automatically')
+
+def _slates_with_code(slate, code):
+	# Some strange behavior here when not pre-committing, but only on FIRST query
+	##slates_w_codeWRONG01 = m.Slate.query(m.Slate.code, include_retired=True, precommit=False)\
+	##	                           .filter(m.Slate.project_id==slate.project_id).all()
+	##
+	##slates_w_codeWRONG1 = m.Slate.query(m.Slate.code, include_retired=True, precommit=False)\
+	##	                          .filter(m.Slate.project_id==slate.project_id,
+	##									  m.Slate.code==code).all()
+	##slates_w_codeWRONG2 = m.Slate.query(m.Slate.code, include_retired=True, precommit=False)\
+	##	                            .filter(m.Slate.project_id==slate.project_id,
+	##						        		m.Slate.code==code).all()
+	return m.Slate.query(m.Slate.code,
+	                     include_retired=True,
+	                     precommit=True)\
+	              .filter(m.Slate.project_id==slate['project_id'],
+	                      m.Slate.code==code)\
+	              .all()
 
 def validate_code(code):
 	valid_chars = list(string.ascii_letters+string.digits+'_-')
@@ -126,6 +122,16 @@ def validate_code(code):
 	if len(code.split('_')) > 2:
 		return False
 	return True
+
+def set_code(slate, code):
+	slate = base.resolve('Slate', slate)
+	slate.code = code
+	slate.commit()
+
+	# Set slate names and count on shots
+	for shot in slate.shots:
+		_set_shot_slatenames_slatecount(shot)
+
 
 def _get_name(shotnames):
 	if not shotnames:
@@ -146,14 +152,6 @@ def _get_name(shotnames):
 		shotnames = [x.split('_')[1] for x in seqs_shots[seq]]
 		name.append('%s_%s' % (shortseq, ' '.join(shotnames)))
 	return '/'.join(name)
-
-def _is_default_name(name):
-	if not name:
-		return True
-	if len(name)==10 and name.startswith('slate_') and all([x.isdigit() for x in name[6:]]):
-		return True
-	if len(name) > 8:
-		return (name[0], name[4]) == ('q', '.') and 's' in name
 
 def _get_shortname(shotnames):
 	if not shotnames:
@@ -265,7 +263,7 @@ def set_shots(slate, shots, commit=False):
 		if (not slate.takes
 		    and (qname.is_shotname(slate.code)
 		         or slate.code=='Empty Slate')):
-			slate.code = _get_code_v2(slate, shots)
+			slate.code = _get_code(slate, shots)
 	slate.name = _get_name(shotnames)
 
 	# Set slate names and count on shots

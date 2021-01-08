@@ -286,48 +286,6 @@ def apply_audio(menu):
 	dialog.setModal(True)
 	dialog.show()
 
-
-def create_slate(parent, shots, callback=None):
-	def show_create_dialog(code='', try_again=False, validated_code=True):
-		if try_again:
-			msg = 'A slate with this name already exists.\nPlease choose another name'
-		elif not validated_code:
-			msg = ("Invalid Slate name. The name can't have more than one"
-				   "\nunderscore, and no dots or funky letters. Please try again")
-		else:
-			msg = 'Enter slate name.\nLeave blank to have Qshot set default name'
-		code, ok = QtGui.QInputDialog.getText(parent, 'Create Slate', msg,
-												 QtGui.QLineEdit.Normal, code)
-		return code, ok
-
-	code, ok, try_again, validate_code = '', True, False, True
-	while 1:
-		if not ok:
-			return
-		code, ok = show_create_dialog(code, try_again, validate_code)
-
-		if not ok:
-			return
-
-		validate_code = api.slate.validate_code(code)
-		if not validate_code:
-			continue
-
-		existing = api.find('Slate', project_id=shots[0]['project_id'], code=code)
-		if existing:
-			try_again = True
-			continue
-
-		slate = api.slate.create_slate(shots[0]['project'], shots, code=code,
-										naming=1 if code else 2)
-		if callback:
-			callback(slate)
-		parent.signal_command.emit('goToPage',
-								   {'page': 'Slate',
-									'project': shots[0]['project'],
-									'textSearch': code or shots[0]['code']})
-		return
-
 def _create_take_action(menu):
 	"""Called from ShotMenu"""
 	is_shot = menu.first.sourcedata['entity_type']=='Shot' # not Cut or something - CutPage hack 38292
@@ -359,10 +317,13 @@ def _create_take_action(menu):
 
 	if is_shot:
 		qth.makeAction(menu, 'QTake', open_qtake, qicons.film.camera_negative)
+		def createSlate():
+			import qshot.entities.slate.page.slate_actions as slate_actions
+			slate_actions.create_slate_dialog(parent = menu,
+											  shots = menu.selectedEntities(),
+											  callback = lambda sl: menu.signal_reloadData.emit())
 
-		qth.makeAction(menu, 'Create Slate',
-					   lambda *x: create_slate(menu, menu.selectedEntities(),
-											   lambda sl: menu.signal_reloadData.emit()),
+		qth.makeAction(menu, 'Create Slate', createSlate,
 					   qicons.film.camera_negative)
 
 		dragonMenu = QtGui.QMenu(menu)
