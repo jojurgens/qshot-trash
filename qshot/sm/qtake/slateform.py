@@ -58,6 +58,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		self._populateCombos()
 
 	def _populateCombos(self):
+		self._log.debug('')
 		for combo, values in (
 			(self.gui.w_camera, ['31', '32', '33', '34', '35', '36']),
 			(self.gui.w_lens, dragon_config.get_lenses()),
@@ -114,6 +115,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 	_slateFormWidgets = widgets
 
 	def setValues(self, slate):
+		self._log.debug('')
 		self._slateValues = {}
 		for k, v in slate.items():
 			widget = getattr(self.gui, 'w_'+k, None)
@@ -142,6 +144,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 	_setSlateFormValues = setValues
 
 	def _setSlateStatusButtons(self, button=None):
+		self._log.debug('')
 		def setButton(button, text, icon, enabled=True, checked=False):
 			qicon = QtGui.QIcon()
 			qicon.addPixmap(QtGui.QPixmap(icon))
@@ -204,6 +207,7 @@ Do you still want to resume shooting?"""
 			self._emitValuesChanged('status', status)
 
 	def slateButtonClicked(self, which):
+		self._log.debug('')
 		if which==1:
 			if self._slateValues['status'] in ('wtg', 'rdy', '', None):
 				self._emitValuesChanged('status', {'status': 'ip'})
@@ -241,6 +245,7 @@ Do you still want to resume shooting?"""
 	_getSlateFormValues = values
 
 	def showWarning(self, state):
+		self._log.debug('')
 		self.gui.warningLabel.setVisible(state)
 
 	def get(self, key, default=-666):
@@ -259,6 +264,7 @@ Do you still want to resume shooting?"""
 				qth.setValue2(w, v.replace(',', '.'))
 		values = self._getSlateFormValues(changedOnly=True)
 		print('Emit changes: %s (triggered by %s widget)' % (values, name))
+		self._log.debug('Emit changes: %s (triggered by %s widget)' % (values, name))
 		self._slateValues.update(values)
 		self.slateUpdatedSignal.emit(values)
 
@@ -277,6 +283,7 @@ Do you still want to resume shooting?"""
 			}.get(take.status, take.status)
 
 	def createLightSetup(self):
+		self._log.debug('')
 		def onLightSetupCreated(setup):
 			self.gui.w_hdri.populate(self.DADDY.app, 'hdri')
 			self.gui.w_hdri.setValue(setup['code'])
@@ -287,6 +294,7 @@ Do you still want to resume shooting?"""
 		dlg.exec_()
 
 	def createUnitSetup(self):
+		self._log.debug('')
 		def onUnitSetupCreated(setup):
 			self.gui.w_setup.populate(self.DADDY.app, 'setup')
 			self.gui.w_setup.setValue(setup['code'])
@@ -297,6 +305,7 @@ Do you still want to resume shooting?"""
 		dlg.exec_()
 
 	def openSetupdir(self, what):
+		self._log.debug('')
 		self.DADDY.app.open_setupdir(what)
 
 

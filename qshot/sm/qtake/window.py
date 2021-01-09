@@ -84,6 +84,7 @@ class QTakeWindow(QtGui.QMainWindow):
 	def __init__(self, parent, slate,
 				 showDialogs=True, lazy=False):
 		super(QTakeWindow, self).__init__(parent)
+		self._log.info('Init QTakeWindow')
 		set_windows_app_id('Qtake')
 		self.DICT = self.__dict__
 		self.app = qtake_app.Qtake(slate)
@@ -130,6 +131,7 @@ class QTakeWindow(QtGui.QMainWindow):
 
 
 	def setSlate(self, slate):
+		self._log.info('Set slate %s' % qshot._entity_hash(slate, include_projectname=False))
 		self.slate = slate
 
 		self.form._setSlateFormValues(self.slate)
@@ -145,6 +147,7 @@ class QTakeWindow(QtGui.QMainWindow):
 		self.gui.f_path_server.setText(self.app.paths_server().scene_dir)
 
 	def restoreWindowSettings(self): #228b saveSlateData restore settings
+		self._log.debug('')
 		settings = super(QTakeWindow, self).restoreWindowSettings()
 		if self.form.current_take:
 			return
@@ -188,6 +191,7 @@ class QTakeWindow(QtGui.QMainWindow):
 		"""
 
 	def _createTakeCommand(self, layers_takenums, xml_version):
+		self._log.debug('QTake window create take command: %s %s' % (layers_takenums, xml_version))
 		results = []
 		for layer, takenum in layers_takenums:
 			try:
@@ -208,6 +212,7 @@ class QTakeWindow(QtGui.QMainWindow):
 				result = self.app.open_takedir(t)
 
 	def _launchDragonCommand(self, layers_takenums):
+		self._log.debug('QTake window launch take %s' % layers_takenums)
 		path = ''
 		#if layers_takenums:
 		layer, takenum = layers_takenums[0]
@@ -261,9 +266,11 @@ class QTakeWindow(QtGui.QMainWindow):
 			self.slateUpdatedSignal.emit(changes)
 
 	def setSlateStatus(self, status):
+		self._log.debug('Set slate status: %s' % status)
 		self.saveSlateData({'status': status})
 
 	def setTakeStatus(self, status, takes):
+		self._log.debug('Set status to %s on %i take(s)' % (status, len(takes)))
 		changes = self.app.set_take_status(status, takes)
 		takes = self.app.fetch_takes(map_entity=False)
 		self.takeBox.setTakes(takes)
@@ -286,6 +293,7 @@ class QTakeWindow(QtGui.QMainWindow):
 		dialog.exec_()
 
 	def finish_shoot(self, *x):
+		self._log.debug('')
 		reload(take_commands)
 		take_commands.FinishShoot(self.args['shot_id'], widget=self)
 		self.take_apr_fin.emit('apr/fin')

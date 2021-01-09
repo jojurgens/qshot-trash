@@ -46,12 +46,15 @@ class Qtake(object):
 
 	def create_take(self, layer, takenum, create_db=True, create_files=True, xml_version=1):
 		self._log.info('Create take %s %i' % (layer, takenum))
+		self._log.info('Create take %s %i (local shoot: %s)' % (layer, takenum, local_shoot))
 		#if sorted(self.slate.keys()) ==  ['_sa_instance_state', 'DATA', 'ID']
 
 		slate = api.resolve('Slate', self.slate)
+		self._log.debug('Using %s' % _entity_hash(slate))
 		# TODO: Extract this to a separate script/method
 
 		paths = self.paths_local(layer, takenum)
+		self._log.debug('Scene dir: %s' % paths.scene_dir)
 
 		# test database connection here, BUT MAKE IT WORK ANYWAY!!!
 		if paths['xml'].exists():
@@ -66,6 +69,7 @@ class Qtake(object):
 			xml_write_grini.create_xsheet(slate.projectname, paths['xml'], xml_version)
 		else:
 			xml_write_krsand.create_xsheet(slate.projectname, paths['xml'], xml_version)
+		self._log('Created %s' % paths['xml'])
 		#if isinstance(result, Exception):
 		#	return # huh?
 
@@ -84,6 +88,7 @@ class Qtake(object):
 							   #**data)
 							   )
 		self._write_take_jsonfile(slate, take, paths)
+		self._log.info('Created take %s' % _entity_hash(take, include_projectname=False))
 		return take
 
 	def _write_take_jsonfile(self, slate, take, paths):
@@ -117,6 +122,7 @@ class Qtake(object):
 			metafile.parent.mkdir()
 		with open(metafile, 'w') as f:
 			json.dump(takedata, f, indent=4, sort_keys=True)
+		self._log.debug('Created take %s' % _entity_hash(take, include_projectname=False))
 
 	def update_slate(self, **values):
 		#self._log.debug('')
@@ -134,15 +140,18 @@ class Qtake(object):
 			if (dbValue != guiValue
 			    and not (guiValue in ('', None) and dbValue in ('', None))
 				and not (guiValue==0 and dbValue is None)):
-				print("Change %s from '%s' to '%s'" % (k, dbValue, guiValue))
+				msg = ("Change %s from '%s' to '%s'" % (k, dbValue, guiValue))
+				self._log.debug(msg); print(msg)
 				changes[k] = guiValue
 				slate.setattr(k, guiValue)
 
 		if changes:
-			print('Commit changes: %s' % changes)
+			print('Commit %i changes on %s: %s' % (len(changes), _entity_hash(slate), changes))
+			self._log.debug('Commit %i changes on %s: %s' % (len(changes), _entity_hash(slate), changes))
 			changes.update({'entity_type': 'Slate', 'id': slate.id})
 			self.slate.update(changes)
 			slate.commit()
+			print('Updasted slate %s' % _entity_hash(slate))
 
 			self.slate = api.find_one('Slate', id=self.slate['id'], map_entity=False)
 
@@ -203,11 +212,13 @@ class Qtake(object):
 
 				if not dry_run:
 					with open(metafile, 'w') as f:
-						print('Write %s' % metafile)
+						msg = 'Write %s' % metafile
+						self._log.debug(msg); print(msg)
 						json.dump(takedata, f, indent=4, sort_keys=True)
 		return all_changes
 
 	def set_take_status(self, status, takes):
+		self._log.debug('Set status %s on %s' % _entity_hash(takes))
 		ids = [t['id'] for t in takes if t['id']]
 		takes = api.find('Take', id=ids, map_entity=True)
 		for t in takes:
@@ -226,6 +237,7 @@ class Qtake(object):
 
 	def open_takedir(self, take):
 		paths = self.paths_local(take['layer'], take['takenum'])
+		self._log.debug('Open takedir %s' % paths['take_dir'])
 		paths['take_dir'].startfile()
 
 	def open_setupdir(self, what):
@@ -238,6 +250,7 @@ class Qtake(object):
 			Path(setupdir).startfile()
 		else:
 			raise OSError('Could not find %s' % setupdir)
+		self._log.debug('Open open_setupdir %s' % setupdir)
 
 	def create_mock_frame(self, layer, takenum):
 		paths = self.paths_local(layer, takenum)
@@ -281,7 +294,8 @@ class Qtake(object):
 					print(paths.usd_file)
 
 
-
+def _entity_hash(entity):
+	return qshot._entity_hash(entity, include_projectname=False)
 
 def iter_slates(projectname='kardemommeby'):
 	slates = api.find('Slate', projectname=projectname)
