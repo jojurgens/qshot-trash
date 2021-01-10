@@ -571,13 +571,13 @@ class ModelTest(QObject):
 
 def installModelTest(model):
     import time
-    print( 'Install ModelTest')
+    print('Install ModelTest')
     tm = time.time()
     import _ModelTest as m
     model._running_modelTest = True
     m.ModelTest(model)
     model._running_modelTest = False
-    print( 'Ran Modeltest in %s sec' % round(time.time()-tm, 3))
+    print('Ran Modeltest in %s sec' % round(time.time()-tm, 3))
 
 if __name__=='__main__':
     import config

@@ -1,3 +1,5 @@
+from __future__ import print_function as _print_function
+
 import qshot
 import qshot.sql.helpers as sqh
 import qshot.config as CONFIG

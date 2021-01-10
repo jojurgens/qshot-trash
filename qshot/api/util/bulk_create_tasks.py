@@ -1,6 +1,7 @@
 """
 Quick and dirty hack to create *all* non-existent tasks on given project/entity type
 """
+from __future__ import print_function as _print_function
 import sys
 
 if __name__=='__main__':
@@ -85,7 +86,7 @@ def run(entity_type, project_id, entity_ids=None, steps=None):
 
 	for i, (entity, step) in enumerate(sorted(tasks_create.values())):
 		result = create_task(entity, step, status='wtg')
-		print '%i of %i: %s' % (i+1, len(tasks_create), result)
+		print('%i of %i: %s' % (i+1, len(tasks_create), result))
 
 	#raw_input('Done')
 

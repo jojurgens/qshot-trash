@@ -1,4 +1,4 @@
-"""Exlusive collections of entities. Each entity can belong to ONE group"""
+from __future__ import print_function as _print_function
 
 import qshot
 import qshot.sql.model as m

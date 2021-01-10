@@ -681,9 +681,9 @@ class SnapShotCommand(_SnapShot_Register_base):
 		self._time = time.time()
 
 		def handleOutput(*x):
-			print( 'handleOutput %s' % x)
+			print('handleOutput %s' % x)
 		def handleError(*x):
-			print( 'handleError %s' % x)
+			print('handleError %s' % x)
 
 		if qt_thread:
 			# QProcess object for external qapp

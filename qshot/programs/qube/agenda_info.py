@@ -171,7 +171,7 @@ def run(csvpath, updated_after=None, job_ids=None, days=None, chunksize=1000):
 
 
 	rows, csvfile = save_agenda_csv(jobs, csvpath, updated_after, worked_only=True)
-	print( "Wrote {} agendas in {:.2f} seconds to {}".format(len(rows), time.time()-tm, csvpath))
+	print("Wrote {} agendas in {:.2f} seconds to {}".format(len(rows), time.time()-tm, csvpath))
 	return rows, csvfile
 
 def iter_jobinfo(job_ids, agenda=None, subjobs=None, chunksize=100):
@@ -208,7 +208,7 @@ def iter_jobinfo(job_ids, agenda=None, subjobs=None, chunksize=100):
 ##	##hosts = [ag['host'] for ag in jobs[0]['agenda']]
 ##	##frame_host = [(ag['name'], ag['host'], ag['timecumulative']) for ag in jobs[0]['agenda']]
 ##	rows, csvfile = save_agenda_csv(csvpath, updated_after, job_ids, worked_only=True)
-##	print( "Wrote {} agendas in {:.2f} seconds to {}".format(len(rows), time.time()-tm, csvpath))
+##	print("Wrote {} agendas in {:.2f} seconds to {}".format(len(rows), time.time()-tm, csvpath))
 
 
 if __name__=='__main__':

@@ -1,3 +1,4 @@
+from __future__ import print_function as _print_function
 import qshot
 from qshot.qt import QtGui,QtCore,Qt
 import qshot.qt.qthelpers as qth
@@ -350,7 +351,7 @@ def launch_nukefile(filepath, nuke_version=9, nukeX=False, assist=False, beta=Fa
 
 	env_script = r'S:\pipeline\qscripts\studio\studio-master\studio\environment\environment.py'
 	cmd = 'qstart {what} {projectname} -file "{filepath}" --NUKE_VERSION {nuke_version}'.format(**locals())
-	print cmd
+	print( cmd)
 	subprocess.Popen(cmd, shell=True)
 
 

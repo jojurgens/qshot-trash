@@ -1,3 +1,4 @@
+from __future__ import print_function as _print_function
 __all__ = ['create_cutlist', 'create_playlist']
 
 import os, time
@@ -166,7 +167,7 @@ if __name__=='__main__':
 	#create_cutlist({'code': 'sabeltann'}, 'q014.0', 1)
 	seqs = Sequence.find(Sequence.projectname=='sabeltann')
 	for seq in seqs[0:]:
-		print seq.code
+		print( seq.code)
 		import_dir = IMPORT_DIR.format(SEQNAME=seq.code,  VERSION=1)
 		# hacketi hop
 		paths = {

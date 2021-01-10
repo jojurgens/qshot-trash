@@ -1,3 +1,5 @@
+from __future__ import print_function as _print_function
+
 import os, sys
 import qshot
 from qshot import Path
@@ -76,7 +78,7 @@ def reload_scripts():
 
 	*Copyright (c) 2005, Enthought, Inc. - BSD License*
 	"""
-	print '\nqshot.lib.refresh.refresh()'
+	print('\nqshot.lib.refresh.refresh()')
 	import qshot.lib.refresh
 	qshot.lib.refresh.refresh(None)
 
@@ -84,7 +86,7 @@ def reload_scripts():
 	# to clear the cache as well
 	import qshot.core.support
 	qshot.core.support._MODULES.clear()
-	print '-'*100
+	print('-'*100)
 
 def swallow_stdout():
 	"""
@@ -194,7 +196,7 @@ def show_stacktrace(parent, err,
 		err = err[0]
 	from qshot.lib.error_reporting import stacktrace
 	trace = stacktrace(err)
-	print '\n'.join(trace)
+	print('\n'.join(trace))
 
 	import qshot.qt.window as qtwin
 	win = qtwin.MessageDialog(parent,
@@ -248,9 +250,9 @@ def list_callable(filename, public_only=True, print_names=False, all_string=Fals
 			result.append((func.name,func))
 	if print_names:
 		if all_string:
-			print '__all__ = %s' % sorted([o[0] for o in result])
+			print('__all__ = %s' % sorted([o[0] for o in result]))
 		else:
-			print sorted([o[0] for o in result])
+			print( sorted([o[0] for o in result]))
 	return result
 
 def pprintTooltip(widget, data, hello):

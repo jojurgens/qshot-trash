@@ -1,5 +1,5 @@
+from __future__ import print_function as _print_function
 __all__ = ['Email', 'NoteMail', 'ReplyMail', 'send_mail_when_reply_added', 'send_note_mail']
-
 
 import pprint
 import datetime

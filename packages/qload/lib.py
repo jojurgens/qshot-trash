@@ -89,7 +89,7 @@ def reference_is_loaded(projectfile, caller=''):
 	elif filepath_pub in references:
 		return references[filepath_pub].isLoaded()
 	else:
-		print( 'WARNING: %s is not referenced' % filepath)
+		print('WARNING: %s is not referenced' % filepath)
 		return None
 
 def clean_path(path, path_root):

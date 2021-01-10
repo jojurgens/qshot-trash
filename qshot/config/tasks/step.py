@@ -1,3 +1,4 @@
+from __future__ import print_function as _print_function
 __all__ = ['Step', 'Steps3', 'STEPS3',
            'get_artists', 'get_steps', 'get_steps', 'get_steps_all',
            'get_step_icon', 'get_task_link_type', 'sort_tasks_by_step']
@@ -211,7 +212,7 @@ class Steps3(_Steps):
 
 		else: # if not projectcode
 			if not entity_type:
-				print 'ERROR: Steps3 called with entity_type None'
+				print('ERROR: Steps3 called with entity_type None')
 				return []
 			steps = self[entity_type].values()
 
@@ -322,8 +323,8 @@ if __name__=='__main__':
 
 	all_steps_4    = get_steps('Shot', '',  '')
 	hakke_steps_4  = get_steps('Asset', 'hakkebakke',  '')
-	print hakke_steps_4
-	print '+'+hakke_steps[0]
-	print hakke_steps[0] + '+'
-	print '%% %s' % hakke_steps[0]
-	print '[] {0}'.format(hakke_steps[0])
+	print(hakke_steps_4)
+	print('+'+hakke_steps[0])
+	print(hakke_steps[0] + '+')
+	print('%% %s' % hakke_steps[0])
+	print('[] {0}'.format(hakke_steps[0]))

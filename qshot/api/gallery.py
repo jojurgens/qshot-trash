@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function as _print_function
 __all__ = ['find_galleryitems', 'create'] # not extract_video_thumbnail, copy_source
 
 import os, time
@@ -21,9 +22,10 @@ else:
 def _log(level, text, verbosity, start_time=0):
 	if level <= verbosity:
 		if start_time:
-			print '[qshot.api.gallery] {0:>5}:  {1}'.format(round(time.time()-start_time, 2), text)
+			print('[qshot.api.gallery] {0:>5}:  {1}'
+			       .format(round(time.time()-start_time, 2), text))
 		else:
-			print '[qshot.api.gallery] ' + text
+			print('[qshot.api.gallery] ' + text)
 	if start_time:
 		LOG.nag('{0:>5}:  {1}'.format(round(time.time()-start_time, 2), text))
 	else:
@@ -117,7 +119,7 @@ def create_galleryitem(
 				projectname = entity['code']
 			except:
 				projectname = entity['projectname']
-				print 'Probably dropped on Project overview page'
+				print('Probably dropped on Project overview page')
 		else:
 			project_id = entity['project_id']
 			projectname = entity['projectname']
@@ -180,7 +182,7 @@ def create_galleryitem(
 		check_unicode_keywords = {} # raymond bug fix
 		for k,v in args.items():
 			if isinstance(k, unicode):
-				print 'AssetFile drop: keywords must be strings:',k
+				print('AssetFile drop: keywords must be strings: %s' % k)
 			check_unicode_keywords[str(k)] = v
 
 		if verbosity == 3:
@@ -223,7 +225,7 @@ def create_galleryitem(
 						_log(1, '\nthumbnail.create_gallery_thumbnail(**(%s))\n'%str(args), verbosity, start_time)
 						thumb = thumbnail_party.create_gallery_thumbnail(**args)
 					except Exception as err:
-						print 'THUMBNAIL ERROR 9895:', err
+						print('THUMBNAIL ERROR 9895: %s' % err)
 						thumb = None
 
 			if thumb:
@@ -368,7 +370,7 @@ def _is_unicode(f):
 		str(f)
 		return False
 	except:
-		print 'UNICODE ERROR' # todo: message
+		print('UNICODE ERROR') # todo: message
 		return True
 
 

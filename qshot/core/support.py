@@ -1,3 +1,5 @@
+from __future__ import print_function as _print_function
+
 __all__ = ['catch_errors', 'swallow', 'RAISE_HELL',
            'get_rollbar', 'get_page_module', 'compatibility',
            'extract_thumbnail']
