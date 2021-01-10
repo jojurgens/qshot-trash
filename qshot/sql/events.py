@@ -473,7 +473,7 @@ def after_commit(session):
 ##		if event.entity_type=='Project':
 ##			from qshot.sql.model import Project
 ##			if event.attribute_name in Project._cache_columns:
-##				cmd = 'python %s/scripts/write_qshot_projects.py' % qshot.ROOT_PACKAGE
+##				cmd = 'python %s/scripts/write_qshot_projects.py' % qshot.PACKAGE_ROOT
 ##				import subprocess
 ##				subprocess.Popen(cmd)
 ##				return True

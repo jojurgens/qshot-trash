@@ -1,4 +1,4 @@
-from __future__ import print_function
+from __future__ import print_function as _print_function
 import os, sys, socket, time, datetime
 import socket as _socket
 
@@ -37,7 +37,6 @@ del _hostapp
 # QSHOT DEPLOY FUNKINESS 2020
 # This is quite a mess while we move to the new deploy system...
 PACKAGE_ROOT = os.path.dirname(__file__)
-ROOT_PACKAGE = PACKAGE_ROOT # needed for backwards compatibility - qscripts, for example
 
 __deploy__ = 'unknown'
 try:
@@ -48,7 +47,7 @@ try:
 		if (getattr(deploy_config, _k) or 'xxxxx') in PACKAGE_ROOT:
 			__deploy__ = _k
 			break
-	EXTERNAL_PACKAGES = os.path.join(deploy_config.ROOT, 'packages')
+	_EXTERNAL_PACKAGES = os.path.join(deploy_config.ROOT, 'packages')
 	del _k
 except ImportError:
 	deploy_config = None
@@ -56,7 +55,7 @@ except ImportError:
 		__deploy__ = 'dev'
 	elif 'qshot_testing' in PACKAGE_ROOT:
 		__deploy__ = 'qshot_testing'
-	EXTERNAL_PACKAGES = None
+	_EXTERNAL_PACKAGES = None
 
 ROOT = os.path.join(PACKAGE_ROOT, 'qshot') #
 if deploy_config:
@@ -69,10 +68,10 @@ else:
 	DOCS_API_DIR = os.path.join(DOCS_DIR, 'docs_api').replace('\\', '/')    # ...qshot_deploy/qshot3-x/docs/docs_api
 
 VENDOR_DIR   = os.path.normpath(os.path.join(PACKAGE_ROOT, 'external')) # ...qshot_deploy\qshot3-x\external
-PACKAGES_DIR = os.path.normpath(os.path.join(PACKAGE_ROOT, 'packages')) # qload, qpath, qsnap -  qshot_deploy\qshot3-x\packages
-PACKAGES = {
-    'logview': os.path.normpath(os.path.join(PACKAGES_DIR, 'logview'))
-}
+_PACKAGES_DIR = os.path.normpath(os.path.join(PACKAGE_ROOT, 'packages')) # qload, qpath, qsnap -  qshot_deploy\qshot3-x\packages
+##PACKAGES = {
+##    'logview': os.path.normpath(os.path.join(_EXTERNAL_PACKAGES, 'logview'))
+##}
 EXTERNAL_C   = r'C:\qvisten_pipeline\python\py27-x64'
 EXTERNAL_S   = r'S:\pipeline\external\python\site-packages'
 # =============================================================================
@@ -88,16 +87,16 @@ def set_sys_path():
 
 	syspath2.append(VENDOR_DIR)   # ...qshot_deploy\qshot3-x\external
 	syspath2.append(EXTERNAL_C)   # C:\qvisten_pipeline\python\py27-x64
-	syspath2.append(PACKAGES_DIR) # ...qshot_deploy\qshot3-x\packages
+	syspath2.append(_PACKAGES_DIR) # ...qshot_deploy\qshot3-x\packages
 
-	if EXTERNAL_PACKAGES:
+	if _EXTERNAL_PACKAGES:
 		# Heavy duty hacking - one of them refactors, you know
 		# Add the Qshot specific versions of a few packages.
 		# For the release version, we'll use the default ones
 		if not any(['qtemplates' in f for f in sys.path]):
-			syspath2.append(os.path.normpath(EXTERNAL_PACKAGES + '/qtemplates'))
+			syspath2.append(os.path.normpath(_EXTERNAL_PACKAGES + '/qtemplates'))
 		if not any(['qpath' in f for f in sys.path]):
-			syspath2.append(os.path.normpath(EXTERNAL_PACKAGES + '/qpath'))
+			syspath2.append(os.path.normpath(_EXTERNAL_PACKAGES + '/qpath'))
 	else:
 		# Brutal hacking - figure out how to do this w studio.env later
 		syspath2.append(r'S:\pipeline\qscripts\qtemplates\qtemplates-dev')
@@ -105,9 +104,9 @@ def set_sys_path():
 
 	if (KARDEMOMME_FIXES
 		and HOSTNAME!='stasjon109'
-		and EXTERNAL_PACKAGES + '\\studio' not in sys.path):
+		and _EXTERNAL_PACKAGES + '\\studio' not in sys.path):
 		print('Add local studio-master to sys.path')
-		syspath2.insert(1, EXTERNAL_PACKAGES + '\\studio')
+		syspath2.insert(1, _EXTERNAL_PACKAGES + '\\studio')
 	elif not any(['/studio/studio' in p.replace('\\', '/') for p in sys.path]):
 			print('Add studio-master to sys.path')
 			syspath2.append(r'S:\pipeline\qscripts\studio\studio-master')
@@ -124,19 +123,22 @@ def set_sys_path():
 				syspath3.append(p)
 	sys.path = syspath3
 
-EXECUTABLE = 'python'
-if '2.7' in sys.version:
-	if '64-bit' in sys.version or '64 bit' in sys.version:
-		EXECUTABLE = 'python27-64'
-	else:
-		EXECUTABLE = 'python27-32'
+def _get_executable():
+	EXECUTABLE = 'python'
+	if '2.7' in sys.version:
+		if '64-bit' in sys.version or '64 bit' in sys.version:
+			EXECUTABLE = 'python27-64'
+		else:
+			EXECUTABLE = 'python27-32'
 
-if 'mayapy' in sys.executable.lower():
-	EXECUTABLE = 'mayapy'
-else:
-	for _k in ('maya','hiero','nuke','rv'):
-		if _k in sys.executable.lower():
-			EXECUTABLE = _k
+	if 'mayapy' in sys.executable.lower():
+		EXECUTABLE = 'mayapy'
+	else:
+		for _k in ('maya','hiero','nuke','rv'):
+			if _k in sys.executable.lower():
+				EXECUTABLE = _k
+	return EXECUTABLE
+EXECUTABLE = _get_executable()
 
 if HOSTNAME.startswith('kr-'):
 	LOCATION = 'kristiansand'
@@ -233,9 +235,9 @@ def parse_args():
 # If running from a pyw file, disable stdout, as this can sometimes cause
 # 'Bad File Descriptor' errors.
 # June 2018 - suddenly started getting crashes with this. Turned it off for a while
-STDUT_TO_NULLHANDLER = 'pythonw' in sys.executable.lower()
+_STDUT_TO_NULLHANDLER = 'pythonw' in sys.executable.lower()
 
-if STDUT_TO_NULLHANDLER:
+if _STDUT_TO_NULLHANDLER:
 	class _SwallowStdX:
 		def write(self, string):
 			string #breakpoint
