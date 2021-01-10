@@ -117,9 +117,8 @@ def build_debug_button(what, parent, parentLayout):
 	}
 	icons = {
 	    'wing': qicons.apps.wing_ide.QIcon,
-	    'reload': qicons.actions.refresh.getQIcon(),
-	    'log': qicons.Icon(qshot_deploy.SYS_PATH['logview'],
-						   'logview/ui/atagar.com__section_devLog.png').QIcon}
+	    'reload': qicons.actions.refresh.QIcon,
+	    'log': qicons.icons.log.QIcon}
 	signal = {
 	    'wing': wing,
 	    'reload': reload_scripts,
@@ -142,11 +141,14 @@ def build_wing_button(parent, parentLayout=None):
 def build_logwindow_button(parent, parentLayout=None):
 	return build_debug_button('log', parent, parentLayout)
 
-def show_logwindow(level=10):
+def show_logwindow(level=10, socket=True):
+	import qshot_deploy
 	import logging
+	if socket:
+		import qshot.loggers2
+		qshot.loggers2.addSocketHandler()
 	logging.getLogger('qshot').setLevel(level)
 	os.startfile(qshot_deploy.SYS_PATH['logview'] + '/logview/MAIN.pyw')
-	#qshot.loggers2.showWindow(level=qshot.loggers2.DEBUG)
 
 def build_debugbar(parent, app=None):
 	from qshot.qt import QtGui, QtCore, Qt

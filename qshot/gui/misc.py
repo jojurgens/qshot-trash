@@ -223,7 +223,7 @@ class _DebugMenuActions(object):
 
 		qth.makeAction(menu, 'Show Log Window',
 	                lambda: self.appx.execute_command(c.CMD_SHOW_LOGWINDOW),
-	                qshot._PACKAGES['logview'] + 'ui/atagar.com__section_devLog.png')
+	                qicons.icons.log)
 
 		qth.makeAction(menu, 'Wing Debug',
 		               lambda: self.appx.debug.wing_debug(),
