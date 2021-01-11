@@ -143,8 +143,11 @@ class QTakeWindow(QtGui.QMainWindow):
 		self._setPaths()
 
 	def _setPaths(self):
-		self.gui.f_path.setText(self.app.paths_local().scene_dir)
-		self.gui.f_path_server.setText(self.app.paths_server().scene_dir)
+		paths_local = self.app.paths_local(local_shoot=self.slate['local_shoot'])
+		paths_server = self.app.paths_server()
+		self.gui.f_path.setText(paths_local.scene_dir)
+		self.gui.f_path_server.setText(paths_server.scene_dir)
+		self._log.debug('Set paths %s' % paths_local.scene_dir)
 
 	def restoreWindowSettings(self): #228b saveSlateData restore settings
 		self._log.debug('')
@@ -423,12 +426,15 @@ class AngryBobby(QtGui.QDialog):
 if __name__=='__main__':
 	SLATE = {
 	    '_thumbnail': u"{'filmstrip_sizes': '320', 't-rev': '3.0.1c', 'thumbnail_created_at': '2020-09-22 15:32:05.360000', 'thumbnail_sizes': '64,128,240,320,512,720', 'f-rev': '3.0.1c', 'filmstrip_path': 'S:/pipeline/qshot_storage2/thumbnails/kardemommeby/Version/172000/172162/q077.0_s000.6_filmstrip_%i.jpg', 'ext': 'png', 'filmstrip_framenums': [3001, 3003, 3005, 3007, 3009, 3011, 3013, 3015, 3017, 3019, 3021], 'source': 'N:/kardemommeby/feature/output/cache_anim/q077.0/shots/q077.0_s000.6/v001/preview/q077.0_s000.6_cache_anim_v001.%05d.png', 'source_in': 3001L, 'filmstrip_gapsize': 2, 'thumbnail_sourceframe': 3011, 'filmstrip_created_at': '2020-09-22 15:32:05.360000', 'thumbnail_path': 'S:/pipeline/qshot_storage2/thumbnails/kardemommeby/Version/172000/172162/q077.0_s000.6_thumbnail_%i.jpg', 'source_out': 3021L, 'filmstrip_frames': 11}",
-		'code': 'slate_1321',
-	    'id': 1132,
-	    'name': 'q666.0_s002.0 s003.0 s004.0',
+		'code': 'slate_1404',
+		'entity_type': 'Slate',
+	    'id': 2490,
+	    'name': 'q666.0_s008.0',
 	    'project_id': 1008L,
 	    'projectname': 'kardemommeby',
 		'status': 'wtg',
+		'moved': False,
+		'local_shoot': True
 	}
 ##	SLATE.update({
 ##	    'focal_length': 35.0,

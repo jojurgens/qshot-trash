@@ -19,7 +19,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(411, 470)
+		Form.resize(411, 464)
 
 		self.verticalLayout_4 = QtGui.QVBoxLayout(Form)
 		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
@@ -318,8 +318,27 @@ class Ui_Form(object):
 		self.formLayout_2.setWidget(1, QtGui.QFormLayout.FieldRole, self.w_unit)
 		self.verticalLayout_12.addLayout(self.formLayout_2)
 
-		spacerItem3 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_12.addItem(spacerItem3)
+		self.horizontalLayout_5 = QtGui.QHBoxLayout()
+		self.horizontalLayout_5.setObjectName(_fromUtf8("horizontalLayout_5"))
+
+		self.w_local_shoot = QtGui.QCheckBox(self.groupBox_4)
+		self.w_local_shoot.setEnabled(True)
+		self.w_local_shoot.setMaximumSize(QtCore.QSize(16777215, 16777215))
+		self.w_local_shoot.setObjectName(_fromUtf8("w_local_shoot"))
+		self.horizontalLayout_5.addWidget(self.w_local_shoot)
+
+		self.w_moved = QtGui.QCheckBox(self.groupBox_4)
+		self.w_moved.setEnabled(False)
+		self.w_moved.setMaximumSize(QtCore.QSize(70, 16777215))
+		self.w_moved.setObjectName(_fromUtf8("w_moved"))
+		self.horizontalLayout_5.addWidget(self.w_moved)
+
+		spacerItem3 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_5.addItem(spacerItem3)
+		self.verticalLayout_12.addLayout(self.horizontalLayout_5)
+
+		spacerItem4 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_12.addItem(spacerItem4)
 		self.horizontalLayout_2.addWidget(self.groupBox_4)
 
 		self.groupBox_2 = QtGui.QGroupBox(Form)
@@ -443,12 +462,13 @@ class Ui_Form(object):
 		self.w_status.setObjectName(_fromUtf8("w_status"))
 		self.verticalLayout_2.addWidget(self.w_status)
 
-		spacerItem4 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
-		self.verticalLayout_2.addItem(spacerItem4)
+		spacerItem5 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
+		self.verticalLayout_2.addItem(spacerItem5)
 		self.horizontalLayout_2.addWidget(self.groupBox_2)
 		self.verticalLayout_4.addLayout(self.horizontalLayout_2)
 
 		self.retranslateUi(Form)
+		QtCore.QObject.connect(self.w_local_shoot, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_moved.setEnabled)
 		QtCore.QMetaObject.connectSlotsByName(Form)
 
 	def retranslateUi(self, Form):
@@ -471,6 +491,8 @@ class Ui_Form(object):
 		self.l_camera_assistant.setText(_translate("Form", "Cam Asst", None))
 		self.l_machine.setText(_translate("Form", "Machine", None))
 		self.unitLabel.setText(_translate("Form", "Unit", None))
+		self.w_local_shoot.setText(_translate("Form", "Local Shoot", None))
+		self.w_moved.setText(_translate("Form", "Moved", None))
 		self.groupBox_2.setTitle(_translate("Form", "Camera", None))
 		self.l_lens.setToolTip(_translate("Form", "Select the lens that is used. This must be entered manually.", None))
 		self.l_lens.setStatusTip(_translate("Form", "Select the lens that is used. This must be entered manually.", None))

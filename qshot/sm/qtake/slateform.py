@@ -142,6 +142,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 
 		self._setting_initial_values = False
 		self._setSlateStatusButtons(None)
+		self.gui.w_moved.setEnabled(slate['local_shoot'])
 
 	_setSlateFormValues = setValues
 
