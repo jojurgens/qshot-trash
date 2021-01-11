@@ -6,58 +6,46 @@ With the exception of seq_audio and shot_audio, this does not do any database
 access to look for the actual path to a SHOT_BASED, so it won't work with takes that
 have been created directly with DragonFrame, rather than QTake. ::
 
-   get_paths('solan3',
-             seqname = 'q004.0',
-             shotname = 'q004.0_s001.0',
-             layer = 'anim1',
-             local_shoot = True,
-             hostname = 'MyComputer')
+    get_paths('kardemommeby',
+	          'myslate',
+               layer='beauty',
+               takenum=1)
 
-==================  ===================================================================================================================================================
-key                 value
-==================  ===================================================================================================================================================
-audio_dir           G:/solan3/editorial/sequences/q004.0/audio
-audio_seq           G:/solan3/editorial/sequences/q004.0/audio/q004.0_v001.wav
-audio_shot          G:/solan3/editorial/sequences/q004.0/audio/shots/q004.0_s001.0_v001.wav
-backup_dir          \\MyComputer\qvisten\solan3\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_backup
-comp_dir            G:/solan3/footage/q004.0/shots/q004.0_s001.0/comp
-DRIVE               G:/
-editorial_dir       G:/solan3/editorial/sequences/q004.0/
-editorial_root      G:/solan3/editorial
-exposure_dir        \\MyComputer\qvisten\solan3\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_X1
-exposure_name       q004-0_s001-0_anim1-t1_X1
-exposure_num        1
-feed_dir            \\MyComputer\qvisten\solan3\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_feed
-footage_dir         G:/solan3/footage
-frame               \\MyComputer\qvisten\solan3\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_X1\q004-0_s001-0_anim1-t1_X1_%04d.%s
-frame_feed          \\MyComputer\qvisten\solan3\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_feed\feed_s001-0_anim1-t1_X1_%04d.%s
-frame_feed_name     feed_s001-0_anim1-t1_X1_%04d.%s
-frame_hq            \\MyComputer\qvisten\solan3\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_feed\hq\q004-0_s001-0_anim1-t1_X1_%04d.%s
-frame_name          q004-0_s001-0_anim1-t1_X1_%04d.%s
-hq_dir              \\MyComputer\qvisten\solan3\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\q004-0_s001-0_anim1-t1_feed\hq
-machine             MyComputer
-moved               False
-output_comp         G:/solan3/footage/q004.0/shots/q004.0_s001.0/output_comp/v%03d
-output_comp_root    G:/solan3/footage/q004.0/shots/q004.0_s001.0/output_comp
-plate_dir           G:/solan3/footage/q004.0/shots/q004.0_s001.0/plate/anim1_t1/v001
-plate_name          q004.0_s001.0_anim1_t1_X1.%04d.%s
-project_root        G:/solan3
-projectname         solan3
-dgn_parent          \\MyComputer\qvisten\solan3\shooting
-scene_dir           \\MyComputer\qvisten\solan3\shooting\q004-0_s001-0.dgn
-scene_name          q004-0_s001-0
-seq_dir             G:/solan3/footage/q004.0
-seqname             q004.0
-shot_dir            G:/solan3/footage/q004.0/shots/q004.0_s001.0
-shot_shortname      s001-0
-take_dir            \\MyComputer\qvisten\solan3\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1
-take_name           anim1-t1
-xml                 \\MyComputer\qvisten\solan3\shooting\q004-0_s001-0.dgn\q004-0_s001-0_Take_anim1-t1\take.xml
-xsheet              G:/solan3/footage/q004.0/xsheets/xsheet_q004.0.dgn/xsheet_q004.0_Take_s001-0/take.xml
-xsheet_dir          G:/solan3/footage/q004.0/xsheets/xsheet_q004.0.dgn/xsheet_q004.0_Take_s001-0
-xsheet_root         G:/solan3/footage/q004.0/xsheets
-==================  ===================================================================================================================================================
-
++-----------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|             key | value                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
++-----------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
+|      backup_dir | N:/kardemommeby/feature/output/shoot/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_backup                                                                                                                                                                                                                                                                                                                                                                          |
+|      dgn_parent | N:/kardemommeby/feature/output/shoot                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+|           drive | N:/                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+|    exposure_dir | N:/kardemommeby/feature/output/shoot/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_X1                                                                                                                                                                                                                                                                                                                                                                              |
+|  exposure_dir_x | N:/kardemommeby/feature/output/shoot/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_X%i                                                                                                                                                                                                                                                                                                                                                                             |
+|   exposure_name | myslate_beauty-t1_X1                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| exposure_name_x | myslate_beauty-t1_X%i                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+|    exposure_num | 1                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+|        feed_dir | N:/kardemommeby/feature/output/shoot/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_feed                                                                                                                                                                                                                                                                                                                                                                            |
+|     footage_dir | N:/kardemommeby/feature/footage                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+|           frame | N:/kardemommeby/feature/output/shoot/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_X1/myslate_beauty-t1_X1_%04d.%s                                                                                                                                                                                                                                                                                                                                                 |
+|      frame_feed | N:/kardemommeby/feature/output/shoot/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_feed/feed_myslate_beauty-t1_X1_%04d.%s                                                                                                                                                                                                                                                                                                                                          |
+| frame_feed_name | feed_myslate_beauty-t1_X1_%04d.%s                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+|        frame_hq | N:/kardemommeby/feature/output/shoot/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_feed/hq/myslate_beauty-t1_X1_%04d.%s                                                                                                                                                                                                                                                                                                                                            |
+|      frame_hq_x | N:/kardemommeby/feature/output/shoot/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_feed/hq/myslate_beauty-t1_X%i_%04d.%s                                                                                                                                                                                                                                                                                                                                           |
+|      frame_name | myslate_beauty-t1_X1_%04d.%s                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|    frame_name_x | myslate_beauty-t1_X%i_%04d.%s                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+|         frame_x | N:/kardemommeby/feature/output/shoot/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_X%i/myslate_beauty-t1_X%i_%04d.%s                                                                                                                                                                                                                                                                                                                                               |
+|          hq_dir | N:/kardemommeby/feature/output/shoot/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_feed/hq                                                                                                                                                                                                                                                                                                                                                                         |
+|           layer | beauty                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+|       plate_dir | N:/kardemommeby/feature/output/shoot/plate                                                                                                                                                                                                                                                                                                                                                                                                                                |
+|      plate_name | myslate_beauty_t1_X1.%04d.%s                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|    project_root | N:/kardemommeby/feature                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+|     projectname | kardemommeby                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+|       scene_dir | N:/kardemommeby/feature/output/shoot/myslate.dgn                                                                                                                                                                                                                                                                                                                                                                                                                          |
+|      scene_name | myslate                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+|        take_dir | N:/kardemommeby/feature/output/shoot/myslate.dgn/myslate_Take_beauty-t1                                                                                                                                                                                                                                                                                                                                                                                                   |
+|       take_name | beauty-t1                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+|         takenum | 1                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+|        usd_file | N:/kardemommeby/feature/output/shoot/myslate.dgn/myslate_Take_beauty-t1/rtshoot/camera.usda                                                                                                                                                                                                                                                                                                                                                                               |
+|             xml | N:/kardemommeby/feature/output/shoot/myslate.dgn/myslate_Take_beauty-t1/take.xml                                                                                                                                                                                                                                                                                                                                                                                          |
++-----------------+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+
 
 """
 from __future__ import print_function
@@ -74,8 +62,11 @@ from qshot.config import drives, SYMLINK, TAKES_IN_SHOTDIR
 ##else:
 if gethostname().lower().startswith('kr'):
 	SLATE_DIR = 'G:/My Drive/dragonframe'
+elif gethostname().lower()=='stasjon109---':
+	SLATE_DIR = 'G:/.shortcut-targets-by-id/1wrtXa7W3JnURfPxE5h5o2PNeVJWpMaRV/Dragonframe'
 else:
 	SLATE_DIR = r'N:/kardemommeby/feature/output/shoot'
+SLATE_DIR_LOCAL = 'D:/LocalShoot'
 
 FULLRES_FORMAT = 'cr2' # nef, tif etc
 TAKE_PADDING = 1
@@ -96,8 +87,6 @@ class PathEntry(Path):
 
 def get_paths(arg = '',
 			  slatecode = '',
-              seqname = '',
-              shotname = '',
               layer = '',
               takenum = 1,
               exposure_num = 1,
@@ -106,17 +95,8 @@ def get_paths(arg = '',
               hostname = False,
               moved = False):
 	_initial_args = locals().copy()
-	if shotname:
-		if slatecode:
-			raise qshot.ArgumentError('Cannot use slate and shot simultaneously')
-		SHOT_BASED = True
-	else:
-		SHOT_BASED = False
 
 	if not isinstance(arg, basestring):
-		if SHOT_BASED:
-			raise qshot.ArgumentError('First arg must be projectname')
-		else:
 			projectname = arg['projectname']
 			slatecode = arg['code']
 			if not hostname:
@@ -134,35 +114,12 @@ def get_paths(arg = '',
 
 	args = odict()
 	for k, v in locals().items():
-		if k in ('SHOT_BASED','args', '_initial_args'):
-			continue
-		elif SHOT_BASED and k=='slatecode':
-			del slatecode
-		elif not SHOT_BASED and k in ('shotname', 'seqname'):
-			continue
-		else:
+		if k not in ('args', '_initial_args'):
 			args[k] = v
 	del k, v
-	if not SHOT_BASED:
-		del shotname, seqname
 
-	if SHOT_BASED:
-		if not seqname:
-			seqname = shotname.split('_')[0]
-		# qvisten naming convention
-		# - todo: setting for whether to split shotname
-		#args['seqname']  = seqname.replace('-','.')
-
-		# Get the shot's shortname. This will fail if the shot is named incorrectly.
-		# Perhaps we should allow that and just skip the shortname then?
-		if shotname:
-			args['shot_shortname'] = shotname.replace('.','-').split('_')[1]
-			args['scene_name']     = '{shotname}'.format(**args).replace('.','-')
-		else:
-			args['shot_shortname'] = args['scene_name'] = 'SHOTNAME'
-	else:
-		args['scene_name'] = slatecode
-		args['slate_name'] = slatecode
+	args['scene_name'] = slatecode
+	args['slate_name'] = slatecode
 
 	# qvisten dgn_parent dir
 	args['drive']          = 'N:/' # momme hacking
@@ -173,17 +130,6 @@ def get_paths(arg = '',
 	# The seq and shot templates are defined in projectpaths as well, but we're
 	# kind'a refactoring this, you know
 	args['footage_dir']   = '{project_root}/footage'.format(**args)
-	if SHOT_BASED:
-		args['seq_dir']          = '{footage_dir}/{seqname}'.format(**args)
-		args['shot_dir']         = '{seq_dir}/shots/{shotname}'.format(**args)
-
-		# qvisten pipeline specific
-		# editorial/audio
-		args['editorial_root'] = '{project_root}/editorial'.format(**args)
-		args['editorial_dir']  = '{editorial_root}/sequences/{seqname}/'.format(**args)
-		args['audio_dir']      = '{editorial_dir}audio'.format(**args)
-##	args['default_audio_seq']  = '{audio_dir}/{seqname}_v001.wav'.format(**args)
-##	args['default_audio_shot'] = '{audio_dir}/shots/{shotname}_v001.wav'.format(**args) # __%04d-%04d__%02d-%02d
 
 	# --------------------------------------------------------------------------
 	# dragon scenefolder dgn_parent
@@ -232,36 +178,15 @@ def get_paths(arg = '',
 	args['frame_x']        =  args['frame'].replace('X1','X%i')
 	args['frame_name_x']   =  args['frame_name'].replace('X1','X%i')
 
-	if SHOT_BASED:
-		args['frame_feed_name']= 'feed_{shot_shortname}_{take_name}_X{exposure_num}_%04d.%s'.format(**args)
-	else:
-		args['frame_feed_name']= 'feed_{slate_name}_{take_name}_X{exposure_num}_%04d.%s'.format(**args)
+	args['frame_feed_name']= 'feed_{slate_name}_{take_name}_X{exposure_num}_%04d.%s'.format(**args)
 	args['frame_feed']     = '{feed_dir}/{frame_feed_name}'.format(**args)
 
 	args['frame_hq']       = '{hq_dir}/{exposure_name}_%04d.%s'.format(**args)
 	args['frame_hq_x']     =  args['frame_hq'].replace('X1','X%i')
 
-	if SHOT_BASED:
-		args['plate_dir']      = '{shot_dir}/plate/{layer}_t{takenum}/v001'.format(**args)
-		args['plate_name']     = '{shotname}_{layer}_t{takenum}_X{exposure_num}.%04d.%s'.format(**args)
-	else:
-		args['plate_dir']      = '{dgn_parent}/plate'.format(**args)
-		args['plate_name']     = '{slate_name}_{layer}_t{takenum}_X{exposure_num}.%04d.%s'.format(**args)
-		# N:/kardemommeby/feature/footage/slates/slate_0001/usd
-		# N:/kardemommeby/feature/footage/slates/slate_0001/imageplane
+	args['plate_dir']      = '{dgn_parent}/plate'.format(**args)
+	args['plate_name']     = '{slate_name}_{layer}_t{takenum}_X{exposure_num}.%04d.%s'.format(**args)
 
-	if SHOT_BASED:
-		# xsheet and audio - not needed on Kardemommeby
-		if qshot.database_config.test_db:
-			args['seq_dir_test']   = '{footage_dir}/.test/{seqname}'.format(**args)
-			args['xsheet_root']    = '{seq_dir_test}/xsheets'.format(**args)
-			args['audio_output_dir']='{seq_dir_test}/audio'.format(**args)
-		else:
-			args['xsheet_root']    = '{seq_dir}/xsheets'.format(**args)
-			args['audio_output_dir']='{seq_dir}/audio'.format(**args)
-
-		args['xsheet_dir']     = '{xsheet_root}/xsheet_{seqname}.dgn/xsheet_{seqname}_Take_{shot_shortname}'.format(**args)
-		args['xsheet']         = '{xsheet_dir}/take.xml'.format(**args)
 
 	args['xml'] = args['take_dir'] + '/take.xml'
 	args['json'] = args['take_dir'] + '/qshot.json'
@@ -281,15 +206,41 @@ def get_paths(arg = '',
 class SlatePaths(qshot.sdict):
 	def __init__(self, paths):
 		# Declare everything first, so that we get syntax completion
-		## print('; '.join(["self.%s=''" % k for k in sorted(takepaths)]))
-		self.audio_dir=''; self.audio_output_dir=''; self.backup_dir=''; self.dgn_parent=''; self.drive=''; self.editorial_dir='';
-		self.editorial_root=''; self.exposure_dir=''; self.exposure_dir_x=''; self.exposure_name=''; self.exposure_name_x='';
-		self.exposure_num=''; self.feed_dir=''; self.footage_dir=''; self.frame=''; self.frame_feed=''; self.frame_feed_name='';
-		self.frame_hq=''; self.frame_hq_x=''; self.frame_name=''; self.frame_name_x=''; self.frame_x=''; self.hostname='';
-		self.hq_dir=''; self.layer=''; self.plate_dir=''; self.plate_name=''; self.project_root=''; self.projectname='';
-		self.scene_dir=''; self.scene_name=''; self.seq_dir=''; self.seqname=''; self.shot_dir=''; self.shot_shortname='';
-		self.shotname=''; self.take_dir=''; self.take_name=''; self.takenum=''; self.usd_file=''; self.xml=''; self.xsheet='';
-		self.xsheet_dir=''; self.xsheet_root=''
+		## print('; '.join(["self.%s=''" % k for k in sorted(paths)]))
+		self.backup_dir=''
+		self.dgn_parent=''
+		self.drive=''
+		self.exposure_dir='';
+		self.exposure_dir_x=''
+		self.exposure_name=''
+		self.exposure_name_x=''
+		self.exposure_num=''
+		self.feed_dir=''
+		self.footage_dir=''
+		self.frame=''
+		self.frame_feed=''
+		self.frame_feed_name=''
+		self.frame_hq=''
+		self.frame_hq_x=''
+		self.frame_name=''
+		self.frame_name_x=''
+		self.frame_x=''
+		self.hostname=''
+		self.hq_dir=''
+		self.layer=''
+		self.plate_dir=''
+		self.plate_name=''
+		self.project_root=''
+		self.projectname=''
+		self.scene_dir=''
+		self.scene_name=''
+		self.slate_name=''
+		self.slatecode=''
+		self.take_dir=''
+		self.take_name=''
+		self.takenum=''
+		self.usd_file=''
+		self.xml=''
 		self.__dict__ = paths
 
 
@@ -310,25 +261,37 @@ def paths_table(paths):
 	return t
 
 if __name__=='__main__':
-	takepaths = get_paths('kardemommeby',
-						  seqname='q001.0', shotname='q001.0_s001.0',
-						  layer='beauty', takenum=1,
-						  local_shoot=True)
-	print(paths_table(takepaths.__dict__))
-	ppp = SlatePaths('')
-	ppp.editorial_dir
+	pth = get_paths('kardemommeby', 'myslate',
+					layer='beauty', takenum=1,
+					local_shoot=True)
+	print(paths_table(pth.__dict__))
 
-	import qshot.sm.takepaths as tpaths
-	oldpaths = tpaths.get_paths('kardemommeby',
-								seqname='q001.0', shotname='q001.0_s001.0',
-								layer='beauty', takenum=1,
-								goob = True,
-								local_shoot=True)
-
-	for k in sorted(takepaths.keys()):
-		if k in ('SHOT_BASED', 'slatecode') or k.startswith('_'):
-			continue
-		elif k not in oldpaths:
-			print('Missing %s' % k)
-		elif takepaths[k] != oldpaths[k]:
-			print('Mismatch: %s\n\t%s\n\t%s' % (k, takepaths[k], oldpaths[k]))
+	EXPECT = {
+		'backup_dir':     SLATE_DIR + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_backup',
+		'dgn_parent':     SLATE_DIR + '',
+		'drive':          'N:/',
+		'exposure_dir':   SLATE_DIR + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_X1',
+		'exposure_dir_x': SLATE_DIR + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_X%i',
+		'feed_dir':       SLATE_DIR + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_feed',
+		'footage_dir':    'N:/kardemommeby/feature/footage',
+		'frame':          SLATE_DIR + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_X1/myslate_beauty-t1_X1_%04d.%s',
+		'frame_feed':     SLATE_DIR + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_feed/feed_myslate_beauty-t1_X1_%04d.%s',
+		'frame_hq':       SLATE_DIR + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_feed/hq/myslate_beauty-t1_X1_%04d.%s',
+		'frame_hq_x':     SLATE_DIR + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_feed/hq/myslate_beauty-t1_X%i_%04d.%s',
+		'frame_x':        SLATE_DIR + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_X%i/myslate_beauty-t1_X%i_%04d.%s',
+		'hq_dir':         SLATE_DIR + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_feed/hq',
+		'plate_dir':      SLATE_DIR + '/plate',
+		'project_root':  'N:/kardemommeby/feature',
+		'scene_dir':      SLATE_DIR + '/myslate.dgn',
+		'take_dir':       SLATE_DIR + '/myslate.dgn/myslate_Take_beauty-t1',
+		'usd_file':       SLATE_DIR + '/myslate.dgn/myslate_Take_beauty-t1/rtshoot/camera.usda',
+		'xml':            SLATE_DIR + '/myslate.dgn/myslate_Take_beauty-t1/take.xml'
+	}
+	for k , v in EXPECT.items():
+		assert pth[k] == v
+##	dildo = {}
+##	for k in sorted(pth):
+##		v = pth[k]
+##		if isinstance(v, basestring) and '/' in v:
+##			dildo[k] = str(v)
+##dildo
