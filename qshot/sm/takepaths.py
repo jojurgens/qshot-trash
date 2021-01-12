@@ -73,7 +73,6 @@ from socket import gethostname
 
 import qshot
 from qshot import Path, odict
-from qshot.config import drives, SYMLINK, TAKES_IN_SHOTDIR
 
 if qshot._LOCATION=='oslo':
 	LOCALDIR = r'N:/{project}/footage/dragonframe/qshot_tests'
@@ -248,10 +247,8 @@ def get_paths(projectname = '',
 		args['dgn_parent'] = LOCAL_ROOT_UNC % (machine, projectname)
 	elif local_shoot:
 		args['dgn_parent'] = LOCALDIR.format(project=projectname)
-	elif TAKES_IN_SHOTDIR:
-		args['dgn_parent'] = '{shot_dir}/take'.format(**args)
 	else:
-		args['dgn_parent'] = '{seq_dir}/takes'.format(**args)
+		args['dgn_parent'] = '{shot_dir}/take'.format(**args)
 
 	# general dragon stuff
 	args['scene_dir']      = '{dgn_parent}/{scene_name}.dgn'.format(**args)
