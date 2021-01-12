@@ -86,7 +86,7 @@ def scan_takedir(take,
 	# the number inside Dragon with virtual, held and hidden frames.
 
 	files_fullres = []
-	exposure_dir = paths['exposure_dir']
+	exposure_dir = paths.exposure_dir
 	tm = time.time()
 	if exposure_dir.exists():
 		files_fullres = exposure_dir.listdir('*.jpg') # calling it `files_fullres` and then looking for jpgs is silly

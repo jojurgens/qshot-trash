@@ -63,6 +63,7 @@ if socket.gethostname().lower()=='stasjon109':
 	SLATE_DIR_KRSAND = 'G:/.shortcut-targets-by-id/1wrtXa7W3JnURfPxE5h5o2PNeVJWpMaRV/Dragonframe'
 SLATE_DIR_OSLO = ROOT + '/output/shoot'
 SLATE_DIR_LOCAL = 'D:/LocalShoot'
+OSLO = qshot._KARDEMOMME_FIXES
 
 FULLRES_FORMAT = 'cr2' # nef, tif etc
 
@@ -87,11 +88,11 @@ class SlatePaths(odict):
 				 takenum = 1,
 				 exposure_num = 1,
 				 #dragon_only = False,
-				 local_shoot = True,
+				 local_shoot = None,
 				 hostname = '',
 				 moved = None,
 				 dgn_parent = '',
-				 oslo = None):
+				 oslo = qshot._LOCATION=='oslo'):
 		self._keys = []
 		self._initial_args = locals().copy()
 		args = self.__dict__
@@ -103,10 +104,10 @@ class SlatePaths(odict):
 			slatecode = arg['code']
 			if not hostname:
 				hostname = arg.get('hostname', socket.gethostname())
-			#if moved is None:
-			#	moved = arg['moved']
-			#if local_shoot is None:
-			#	moved = local_shoot['moved']
+			if moved is None:
+				moved = arg['moved']
+			if local_shoot is None:
+				moved = arg['moved']
 		else:
 			projectname = arg
 		if not isinstance(slatecode, basestring):
@@ -499,7 +500,7 @@ def get_paths(*args, **kwargs):
 def _get_paths_from_take(take):
 	from qshot import api
 	slate = api.find_one('Slate', id=take['slate_id'])
-	pth = get_paths(slate, layer=take['layer'], takenum=take['takenum'])
+	pth = SlatePaths(slate, layer=take['layer'], takenum=take['takenum'])
 	return pth
 
 def paths_table(paths):
