@@ -265,6 +265,54 @@ def retire_sequence(rec, commit=True):
 	rec.code =  rec.code+'(RETIRED)'
 	rec.commit(catch_errors=False)
 
+def restore_shot(shot_id):
+    #   'parents': ['Project', 'Sequence', 'Scene'],
+	#   'children': ['Note', 'Task', 'Version']
+
+	record = Shot.find_one(Shot.id==shot_id)
+	retiree = Retired.find_one(Retired.entity_id==shot_id,
+							   Retired.entity_type=='Shot')
+	data = retiree.data
+
+	record.project  = Project.find_one(Project.id==data['project_id'])
+	record.sequence = Sequence.find_one(Sequence.id==data['sequence_id'])
+	if data['scene_id']:
+		record.scene    = Scene.find_one(Scene.id==data['scene_id'])
+	record.code     =  record.code.replace('(RETIRED)', '').strip()
+	record.retired = False
+	retiree.restored = True
+
+	if data['versions']:
+		versions = Version.find(Version.id.in_(data['versions']), include_retired=True)
+		for x in versions:
+			restore_version(x.id, commit=False)
+
+	#if data['notes']
+	if data['tasks']:
+		tasks = Task.find(Task.id.in_(data['tasks']), include_retired=True)
+		for x in tasks:
+			restore_task(x.id, commit=False)
+
+	record.commit()
+
+def restore_version(version_id, commit=True):
+    #   'parents': ['Project', 'Sequence', 'Scene'],
+	#   'children': ['Note', 'Task', 'Version']
+
+	record = Version.find_one(Version.id==version_id)
+	retiree = Retired.find_one(Retired.entity_id==version_id,
+							   Retired.entity_type=='Version')
+	data = retiree.data
+
+	record.project  = Project.find_one(Project.id==data['project_id'])
+	record.sequence = Sequence.find_one(Sequence.id==data['sequence_id'])
+	record.shot     = Shot.find_one(Shot.id==data['shot_id'])
+	record.code     =  record.code.replace('(RETIRED)', '').strip()
+	record.retired = False
+	retiree.restored = True
+	if commit:
+		record.commit()
+
 
 def retire_shot(rec, commit=True):
 	rec = resolve_entity('Shot', rec)
@@ -456,7 +504,6 @@ class RetireTask(RetireEntity):
 		data = retiree.data
 
 		self._restore_values(data)
-
 		retiree.restored = True
 		self.record.retired = False
 		self.record.code = self.record.code.replace('(RETIRED)','')
@@ -467,21 +514,28 @@ class RetireTask(RetireEntity):
 			task.commit(catch_errors=False)
 
 	def _restore_values(self, data):
+		record = self.record
 		for col, d, options in self.columns:
-			if options.get('o2m') or options.get('o2m') and data.get(col+'_id'):
-				link_id = data.get(col+'_id')
-				if link_id:
+			if options.get('o2m') or options.get('o2m'):
+				if data.get(col+'_id'):
+					link_id = data.get(col+'_id')
+					if link_id:
+						table = m.TABLES[options['link_type']]
+						linked_record = table.find(table.id==link_id) # what if linked_record is retired?
+						if linked_record and record[col] != linked_record:
+							setattr(record, col, linked_record[0])
+			elif options.get('m2m'):
+				if data.get(col):
 					table = m.TABLES[options['link_type']]
-					linked_record = table.find(table.id==link_id)
-					if linked_record:
-						setattr(self.record, col, linked_record[0])
-			elif options.get('m2m') and data.get(col):
-				table = m.TABLES[options['link_type']]
-				linked_records = table.find(table.id.in_([x for x in data[col]]))
-				setattr(table, col, linked_records)
-			elif (data.get(col) is not None
-		          and not options.get('o2m') and not options.get('m2m')):
-				setattr(self.record, col, data[col])
+					linked_records = table.find(table.id.in_(data[col]))
+					current_value = record[col]
+					if current_value != linked_records:
+						setattr(table, col, linked_records)
+			elif data.get(col) is not None:
+				current_value = record[col]
+				retiree_value = data[col]
+				if current_value != retiree_value:
+					setattr(record, col, retiree_value)
 
 def retire_task(record, commit=True):
 	ret = RetireTask(record)
