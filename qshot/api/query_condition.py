@@ -535,10 +535,16 @@ def _any_or_none(field, comparison, value):
 
 def _on_date(attr, value):
 	if isinstance(value, basestring):
-		value = dt.datetime.strptime(value, '%Y-%m-%d %H:%M:%S')
+		if ' ' in value:
+			value = dt.datetime.strptime(value, '%Y-%m-%d %H:%M:%S')
+		else:
+			value = dt.datetime.strptime(value, '%Y-%m-%d')
 	start = dt.datetime(value.year, value.month, value.day, 0, 0, 0)
 	end = start + dt.timedelta(days=1)
-	clause = m.and_(start >= start, attr < end)
+	#clause = m.and_(attr >= start, attr < end)
+	start_str = start.strftime('%Y-%m-%d %H:%M:%S')
+	end_str   = end.strftime('%Y-%m-%d %H:%M:%S')
+	clause = m.and_(attr >= start_str, attr < end_str)
 	return clause
 
 def tag_hack(field, comparison, value):
