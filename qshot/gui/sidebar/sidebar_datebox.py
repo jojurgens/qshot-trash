@@ -129,6 +129,14 @@ class VersionDateBox(DateBox):
 	signal_box_changed_2015 = QtCore.pyqtSignal()
 	import qshot.ui.sidebar_datebox.sidebar_version_date_ui as _ui_file
 
+	_oldest_column = 'oldest'
+	_newest_column = 'newest'
+
+	def buildBox(self):
+		super(VersionDateBox, self).buildBox()
+		self.gui.l_step.hide()
+		self.gui.w_step.hide()
+
 	def _emitSignal(self, caller='?'):
 		if hasattr(self, '_blockingSignal'):
 			return
@@ -171,9 +179,9 @@ class VersionDateBox(DateBox):
 			                'On/After': kw.larger_or_equal}
 
 		if oldest_or_newest:
-			oldest = date_clause('oldest', clause_operators[before_after],
+			oldest = date_clause(self._oldest_column, clause_operators[before_after],
 			                      start_date, end_date)
-			newest = date_clause('newest', clause_operators[before_after],
+			newest = date_clause(self._newest_column, clause_operators[before_after],
 			                      start_date, end_date)
 			cond = {
 			    '_whatsthis': 'VersionDateBox._fromDateClause - oldest_or_newest',
@@ -191,7 +199,7 @@ class VersionDateBox(DateBox):
 			}
 			return cond
 		else:
-			column = 'oldest' if oldest else 'newest'
+			column = self._oldest_column if oldest else self._newest_column
 			clauses = date_clause(column, clause_operators[before_after],
 			                       start_date, end_date)
 			return clauses
@@ -345,6 +353,10 @@ class __TaskDateBox(DateBox): # not in use
 		self.gui.select_today.cbClicked.connect(self.select_today)
 		self.gui.calendarWidget.selectionChanged.connect(self._emitSignal)
 
+
+class SlateDateBox(VersionDateBox):
+	_oldest_column = 'shoot_start'
+	_newest_column = 'shoot_end'
 
 def date_clause(column, operator, date, end_date=None):
 	if operator=='is':

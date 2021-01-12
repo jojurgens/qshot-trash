@@ -3,6 +3,7 @@ from qshot import constants as c
 import qshot.api.requests as requests
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
+import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
 import qshot.entities.shot.page.shot_sidebar as shot_sidebar # @import_error_wtf 2019-10-10
 import qshot.config.tasks as config_tasks
 import qshot.loggers2 as loggers
@@ -44,6 +45,12 @@ class SideBar(shot_sidebar.SideBar):
 		    'objectName': self.objectName()+'/box/status',
 		    'values': statuses,
 		    'boxSuper': 'ListFilterBox'
+		}
+		bx18[c.sb_date2] = {
+		    'boxClass': sidebar_datebox.SlateDateBox,
+		    'boxTitle': 'Date',
+		    'what': c.sb_date2,
+		    'APPX': self.app18
 		}
 		bx18['slatedata'] = {
 			'boxClass': slate_sidebox_slatedata.Box_SlateData,
@@ -102,11 +109,18 @@ class SideBar(shot_sidebar.SideBar):
 		if sequences:
 			conditionGroups.append(self._makeCondition(sequences))
 
+		# Date filters
+		dates = self.boxes[c.sb_date2].getCondition()
+		if dates:
+			conditionGroups.append(dates)
+
+		# Status filters
 		statuses = self.boxes['status'].get_selected()
 		if statuses:
 			conditionGroups.append(
 			    self._makeCondition([['status','is',statuses]]))
 
+		# Tag filters
 		for tagBox in ('tagstr', 'slatedata'):
 			if self.boxes[tagBox].hasFilters():
 				cond = self.boxes[tagBox].getCondition()
@@ -118,6 +132,7 @@ class SideBar(shot_sidebar.SideBar):
 					cond['conditions'][2] = value
 				conditionGroups.append(cond)
 
+		# Final filters
 		filters = {}
 		if conditionGroups:
 			_project_id = self.config_page['project']['id']
