@@ -51,27 +51,20 @@ have been created directly with DragonFrame, rather than QTake. ::
 """
 from __future__ import print_function
 import time, re
-from socket import gethostname
+import socket
 
 import qshot
 from qshot import odict
 from qshot.lib.qpath import Path2 as Path
-from qshot.config import drives, SYMLINK, TAKES_IN_SHOTDIR
 
-##if qshot._LOCATION=='oslo':
-##	SLATE_DIR = r'N:/kardemommeby/footage/dragonframe/qshot_tests'
-##else:
-if gethostname().lower().startswith('kr'):
-	SLATE_DIR = 'G:/My Drive/dragonframe'
-elif gethostname().lower()=='stasjon109':
-	SLATE_DIR = 'G:/.shortcut-targets-by-id/1wrtXa7W3JnURfPxE5h5o2PNeVJWpMaRV/Dragonframe'
-else:
-	SLATE_DIR = r'N:/kardemommeby/feature/output/shoot'
+ROOT = 'N:/kardemommeby/feature'
+SLATE_DIR_KRSAND = 'G:/My Drive/dragonframe'
+if socket.gethostname().lower()=='stasjon109':
+	SLATE_DIR_KRSAND = 'G:/.shortcut-targets-by-id/1wrtXa7W3JnURfPxE5h5o2PNeVJWpMaRV/Dragonframe'
+SLATE_DIR_OSLO = ROOT + '/output/shoot'
 SLATE_DIR_LOCAL = 'D:/LocalShoot'
 
 FULLRES_FORMAT = 'cr2' # nef, tif etc
-TAKE_PADDING = 1
-ROOT = 'N:/kardemommeby/feature'
 
 class PathEntry(Path):
 	def __new__(cls, template='', *args, **kwargs):
@@ -96,18 +89,24 @@ class SlatePaths(odict):
 				 #dragon_only = False,
 				 local_shoot = True,
 				 hostname = '',
-				 moved = False):
+				 moved = None,
+				 dgn_parent = '',
+				 oslo = None):
 		self._keys = []
 		self._initial_args = locals().copy()
 		args = self.__dict__
+		if oslo is None:
+			oslo = socket.gethostname().lower().startswith('kr')
 
 		if not isinstance(arg, basestring):
 			projectname = arg['projectname']
 			slatecode = arg['code']
 			if not hostname:
-				hostname = arg.get('hostname', gethostname())
-			if moved is None:
-				moved = arg['moved']
+				hostname = arg.get('hostname', socket.gethostname())
+			#if moved is None:
+			#	moved = arg['moved']
+			#if local_shoot is None:
+			#	moved = local_shoot['moved']
 		else:
 			projectname = arg
 		if not isinstance(slatecode, basestring):
@@ -419,24 +418,19 @@ class SlatePaths(odict):
 		# qvisten dgn_parent dir
 		self.drive          = 'N:/' # momme hacking
 		self.project_root   = '{drive}{projectname}/feature'.format(**args)
-
-		# qvisten pipeline specific
-		# seq/shot
-		# The seq and shot templates are defined in projectpaths as well, but we're
-		# kind'a refactoring this, you know
 		self.footage_dir   = '{project_root}/footage'.format(**args)
 
 		# --------------------------------------------------------------------------
-		# dragon scenefolder dgn_parent
-		#if local_shoot and hostname and hostname.lower() != gethostname().lower():
-		#	self.dgn_parent = LOCAL_ROOT_UNC % (hostname, projectname)
-		#elif local_shoot:
-		#	self.dgn_parent = SLATE_DIR.format(project=projectname)
-		#elif SHOT_BASED:
-		#	self.dgn_parent = '{shot_dir}/SLATES'.format(**args)
-		#else:
-		#	self.dgn_parent = '{project_root}/footage/slates/{slate_name}'.format(**args)
-		self.dgn_parent = SLATE_DIR
+		if dgn_parent:
+			self.dgn_parent = dgn_parent
+		elif local_shoot:
+			# FixMe - unc paths
+			self.dgn_parent = SLATE_DIR_LOCAL
+		elif oslo:
+			self.dgn_parent = SLATE_DIR_OSLO
+		else:
+			self.dgn_parent = SLATE_DIR_KRSAND
+
 		# general dragon stuff
 		self.scene_dir  = '{dgn_parent}/{scene_name}.dgn'.format(**args)
 
@@ -519,31 +513,31 @@ def paths_table(paths):
 		t.add_row((k, str(paths[k])))
 	return t
 
-def _test_slatepaths():
+def _test_slatepaths(local_shoot, slate_root):
 	pth = get_paths('kardemommeby', 'myslate',
 					layer='beauty', takenum=1,
-					local_shoot=True)
+					local_shoot=local_shoot)
 
 	EXPECT = {
-		'backup_dir':     SLATE_DIR + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_backup',
-		'dgn_parent':     SLATE_DIR + '',
+		'backup_dir':     slate_root + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_backup',
+		'dgn_parent':     slate_root + '',
 		'drive':          'N:/',
-		'exposure_dir':   SLATE_DIR + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_X1',
-		'exposure_dir_x': SLATE_DIR + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_X%i',
-		'feed_dir':       SLATE_DIR + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_feed',
+		'exposure_dir':   slate_root + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_X1',
+		'exposure_dir_x': slate_root + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_X%i',
+		'feed_dir':       slate_root + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_feed',
 		'footage_dir':    'N:/kardemommeby/feature/footage',
-		'frame':          SLATE_DIR + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_X1/myslate_beauty-t1_X1_%04d.%s',
-		'frame_feed':     SLATE_DIR + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_feed/feed_myslate_beauty-t1_X1_%04d.%s',
-		'frame_hq':       SLATE_DIR + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_feed/hq/myslate_beauty-t1_X1_%04d.%s',
-		'frame_hq_x':     SLATE_DIR + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_feed/hq/myslate_beauty-t1_X%i_%04d.%s',
-		'frame_x':        SLATE_DIR + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_X%i/myslate_beauty-t1_X%i_%04d.%s',
-		'hq_dir':         SLATE_DIR + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_feed/hq',
-		'plate_dir':      SLATE_DIR + '/plate',
+		'frame':          slate_root + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_X1/myslate_beauty-t1_X1_%04d.%s',
+		'frame_feed':     slate_root + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_feed/feed_myslate_beauty-t1_X1_%04d.%s',
+		'frame_hq':       slate_root + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_feed/hq/myslate_beauty-t1_X1_%04d.%s',
+		'frame_hq_x':     slate_root + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_feed/hq/myslate_beauty-t1_X%i_%04d.%s',
+		'frame_x':        slate_root + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_X%i/myslate_beauty-t1_X%i_%04d.%s',
+		'hq_dir':         slate_root + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_feed/hq',
+		'plate_dir':      slate_root + '/plate',
 		'project_root':  'N:/kardemommeby/feature',
-		'scene_dir':      SLATE_DIR + '/myslate.dgn',
-		'take_dir':       SLATE_DIR + '/myslate.dgn/myslate_Take_beauty-t1',
-		'usd_file':       SLATE_DIR + '/myslate.dgn/myslate_Take_beauty-t1/rtshoot/camera.usda',
-		'xml':            SLATE_DIR + '/myslate.dgn/myslate_Take_beauty-t1/take.xml',
+		'scene_dir':      slate_root + '/myslate.dgn',
+		'take_dir':       slate_root + '/myslate.dgn/myslate_Take_beauty-t1',
+		'usd_file':       slate_root + '/myslate.dgn/myslate_Take_beauty-t1/rtshoot/camera.usda',
+		'xml':            slate_root + '/myslate.dgn/myslate_Take_beauty-t1/take.xml',
 
 		'exposure_name':   'myslate_beauty-t1_X1',
 		'exposure_name_x': 'myslate_beauty-t1_X%i',
@@ -572,6 +566,11 @@ def _test_slatepaths():
 
 
 if __name__=='__main__':
-	pth = _test_slatepaths()
->>>>>>> 2d1df559d... .
-	print(paths_table(pth.__dict__))
+	if socket.gethostname().lower().startswith('kr-'):
+		pth = _test_slatepaths(local_shoot=False, slate_root=SLATE_DIR_KRSAND)
+	else:
+		pth = _test_slatepaths(local_shoot=False, slate_root=SLATE_DIR_OSLO)
+		print(paths_table(pth))
+
+	pth_local = _test_slatepaths(local_shoot=True, slate_root=SLATE_DIR_LOCAL)
+	print(paths_table(pth_local))

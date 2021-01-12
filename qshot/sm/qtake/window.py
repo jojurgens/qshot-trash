@@ -128,9 +128,7 @@ class QTakeWindow(QtGui.QMainWindow):
 		self.takeBox.takeSelectedSignal.connect(self.setPaths)
 
 		self.gui.showPathsButton.clicked.connect(self.showPathsDialog)
-		self.gui.copyLocalPathButton.clicked.connect(lambda: self.copyPath(self.gui.f_path.text()))
-		self.gui.copyServerPathButton.clicked.connect(lambda: self.copyPath(self.gui.f_path.text()))
-
+		self.gui.copyPathButton.clicked.connect(lambda: self.copyPath(self.gui.f_path_2.text()))
 
 	def setSlate(self, slate):
 		self._log.info('Set slate %s' % qshot._entity_hash(slate, include_projectname=False))
@@ -144,13 +142,20 @@ class QTakeWindow(QtGui.QMainWindow):
 		self.gui.label_name.setMinimumWidth(450)
 		self.setPaths()
 
-		paths_local = self.app.paths_local(local_shoot=self.slate['local_shoot'])
-		paths_server = self.app.paths_server()
-		self.gui.f_path.setText(paths_local.scene_dir)
-		self.gui.f_path_server.setText(paths_server.scene_dir)
-		self._log.debug('Set paths %s' % paths_local.scene_dir)
-
 	def setPaths(self):
+		location = self.form.gui.w_location.currentText()
+		takes = self.takeBox.selectedTakes()
+		if takes:
+			layer, takenum = takes[0]
+		else:
+			layer, takenum = '', 666
+		paths = self.app._get_slate_paths(layer=layer, takenum=takenum,
+		                                  oslo = location=='Oslo')
+		if takes:
+			self.gui.f_path_2.setText(paths.take_dir)
+		else:
+			self.gui.f_path_2.setText(paths.scene_dir)
+
 	#def restoreWindowSettings(self): #228b saveSlateData restore settings
 	#	self._log.debug('')
 	#	settings = super(QTakeWindow, self).restoreWindowSettings()
@@ -208,7 +213,7 @@ class QTakeWindow(QtGui.QMainWindow):
 		takes = self.app.fetch_takes(map_entity=False)
 		for t in self.app.fetch_takes(map_entity=False):
 			if (t['layer'], t['takenum']) == layers_takenums[0]:
-				path = self.app.paths_local(t['layer'], t['takenum']).take_dir
+				path = self.app._get_slate_paths(t['layer'], t['takenum']).take_dir
 		if path:
 			import qshot.entities.take.page.take_actions as ac
 			ac.dragon_launch(self, path)
@@ -250,9 +255,14 @@ class QTakeWindow(QtGui.QMainWindow):
 			return
 		self._log.debug(unicode(values))
 		values.update({'entity_type': 'Slate', 'id': self.slate['id']})
+
 		changes = self.app.update_slate(**values)
+
 		if changes:
 			self.slateUpdatedSignal.emit(changes)
+
+			if 'moved' in changes or 'local_shoot' in changes:
+				self.setPaths()
 
 	def setSlateStatus(self, status):
 		self._log.debug('Set slate status: %s' % status)
@@ -275,8 +285,7 @@ class QTakeWindow(QtGui.QMainWindow):
 
 	def showPathsDialog(self):
 		import qshot.gui.misc
-		paths = self.app.paths_local()
-		table = self.app.paths_table(local=False)
+		table = self.app.paths_table()
 		dialog = qshot.gui.misc.showTextDialog(self, 'Paths', str(table),
 											   width=1200, height=700)
 		dialog.exec_()

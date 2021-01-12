@@ -11,9 +11,10 @@ import qshot.programs.dragon.config as dragon_config
 
 
 class SlateForm(QtGui.QWidget):#, shotform._FormBase):
-	shootFrameSignal = QtCore.pyqtSignal()
-	slateUpdatedSignal = QtCore.pyqtSignal(dict)
-	setSlateStatusSignal = QtCore.pyqtSignal(str)
+	shootFrameSignal = QtCore.Signal()
+	slateUpdatedSignal = QtCore.Signal(dict)
+	setSlateStatusSignal = QtCore.Signal(str)
+	refreshPaths = QtCore.Signal()
 
 	_log = loggers.getLogger(__name__+'.SlateForm')
 
@@ -30,6 +31,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 
 		self._build()
 		self._connectSlots()
+
 
 	def _build(self):
 		self._log.debug('')
@@ -54,6 +56,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		self.gui.openUnitSetupFolderButton.setIcon(qicons.actions.nounproject_folder_open.QIcon)
 		self.gui.openLightSetupFolderButton.setIcon(qicons.actions.nounproject_folder_open.QIcon)
 
+		self.gui.w_location.currentIndexChanged.connect(lambda x: self.refreshPaths.emit())
 		self.gui.w_status.hide()
 		self._populateCombos()
 
@@ -79,6 +82,8 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		self._log.debug('')
 		self._signalProxies = []
 		for name, widget in self._slateFormWidgets().items():
+			if name in ('location', ):
+				continue
 			if isinstance(widget, QtGui.QCheckBox):
 				widget.clicked.connect(
 					lambda v, k=name: self._emitValuesChanged(k, v))
@@ -142,7 +147,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 
 		self._setting_initial_values = False
 		self._setSlateStatusButtons(None)
-		self.gui.w_moved.setEnabled(slate['local_shoot'])
+		self.gui.w_moved.setEnabled(slate['local_shoot'] or False)
 
 	_setSlateFormValues = setValues
 

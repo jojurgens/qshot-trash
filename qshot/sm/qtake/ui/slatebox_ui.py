@@ -316,6 +316,16 @@ class Ui_Form(object):
 		self.w_unit = QtGui.QLineEdit(self.groupBox_4)
 		self.w_unit.setObjectName(_fromUtf8("w_unit"))
 		self.formLayout_2.setWidget(1, QtGui.QFormLayout.FieldRole, self.w_unit)
+
+		self.l_location = QtGui.QLabel(self.groupBox_4)
+		self.l_location.setObjectName(_fromUtf8("l_location"))
+		self.formLayout_2.setWidget(2, QtGui.QFormLayout.LabelRole, self.l_location)
+
+		self.w_location = QtGui.QComboBox(self.groupBox_4)
+		self.w_location.setObjectName(_fromUtf8("w_location"))
+		self.w_location.addItem(_fromUtf8(""))
+		self.w_location.addItem(_fromUtf8(""))
+		self.formLayout_2.setWidget(2, QtGui.QFormLayout.FieldRole, self.w_location)
 		self.verticalLayout_12.addLayout(self.formLayout_2)
 
 		self.horizontalLayout_5 = QtGui.QHBoxLayout()
@@ -491,6 +501,9 @@ class Ui_Form(object):
 		self.l_camera_assistant.setText(_translate("Form", "Cam Asst", None))
 		self.l_machine.setText(_translate("Form", "Machine", None))
 		self.unitLabel.setText(_translate("Form", "Unit", None))
+		self.l_location.setText(_translate("Form", "Location", None))
+		self.w_location.setItemText(0, _translate("Form", "Kristiansand", None))
+		self.w_location.setItemText(1, _translate("Form", "Oslo", None))
 		self.w_local_shoot.setText(_translate("Form", "Local Shoot", None))
 		self.w_moved.setText(_translate("Form", "Moved", None))
 		self.groupBox_2.setTitle(_translate("Form", "Camera", None))

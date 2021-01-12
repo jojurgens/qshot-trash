@@ -35,38 +35,56 @@ class Qtake(object):
 		rpr = super(Qtake, self).__repr__().split(' object')
 		return '%s (%s) object%s' % (rpr[0], self.slate['code'], rpr[1])
 
-	def paths_local(self, layer='', takenum=1, local_shoot=False, moved=False):
+	def paths(self, layer='Beauty', takenum=1, local_shoot=None, moved=None, oslo=None):
+		if local_shoot is None:
+			local_shoot = self.slate['local_shoot']
+		if moved is None:
+			moved = self.slate['moved']
 		if moved:
 			local_shoot = False
 		if layer and not isinstance(layer, basestring):
 			layer, takenum = layer['layer'], layer['takenum']
-		elif not takenum:
-			takenum = 1
-		return slatepaths.get_paths(self.slate, layer=layer,
-									takenum=takenum, local_shoot=True)
+		return slatepaths.SlatePaths(self.slate, layer=layer,
+									takenum=takenum, local_shoot=local_shoot,
+									moved=moved, oslo=oslo)
+	_get_slate_paths = paths
 
-	def paths_server(self, layer='', takenum=1):
-		if layer and not isinstance(layer, basestring):
-			layer, takenum = layer['layer'], layer['takenum']
-		elif not takenum:
-			takenum = 1
-		return slatepaths.get_paths(self.slate, layer=layer,
-									takenum=takenum, local_shoot=False)
 
-	def paths_table(self, local=False):
-		paths = self.paths_local() if local else self.paths_server()
+	#def paths_local(self, layer='', takenum=1, local_shoot=False, moved=False):
+	#	if moved:
+	#		local_shoot = False
+	#	if layer and not isinstance(layer, basestring):
+	#		layer, takenum = layer['layer'], layer['takenum']
+	#	elif not takenum:
+	#		takenum = 1
+	#	return slatepaths.SlatePaths(self.slate, layer=layer,
+	#								takenum=takenum, local_shoot=True,
+	#								moved=moved, oslo=False)
+    #
+	#def paths_server(self, layer='', takenum=1, oslo=True):
+	#	if layer and not isinstance(layer, basestring):
+	#		layer, takenum = layer['layer'], layer['takenum']
+	#	elif not takenum:
+	#		takenum = 1
+	#	return slatepaths.SlatePaths(self.slate, layer=layer,
+	#								takenum=takenum, local_shoot=False,
+	#								oslo=oslo)
+
+	def paths_table(self, local_shoot=False):
+		paths = self._get_slate_paths(local_shoot=local_shoot)
 		return slatepaths.paths_table(paths)
 
-	def create_take(self, layer, takenum, create_db=True, create_files=True,
-					xml_version=1, local_shoot=False):
-		self._log.info('Create take %s %i (local shoot: %s)' % (layer, takenum, local_shoot))
+	def create_take(self, layer, takenum, create_db=True, create_files=True, xml_version=1):
+		self._log.info('Create take %s %i (local shoot: %s)'
+		               % (layer, takenum, self.slate['local_shoot']))
 		#if sorted(self.slate.keys()) ==  ['_sa_instance_state', 'DATA', 'ID']
 
 		slate = api.resolve('Slate', self.slate)
 		self._log.debug('Using %s' % _entity_hash(slate))
 		# TODO: Extract this to a separate script/method
 
-		paths = self.paths_local(layer, takenum, local_shoot)
+		paths = self._get_slate_paths(layer, takenum,
+		                              local_shoot=self.slate['local_shoot'])
 		self._log.debug('Scene dir: %s' % paths.scene_dir)
 
 		# test database connection here, BUT MAKE IT WORK ANYWAY!!!
@@ -208,12 +226,11 @@ class Qtake(object):
 
 		for take in takes:
 			changed = {}
-			paths = self.paths_local(take['layer'], take['takenum'],
-									 self.slate[c.SLATE_LOCAL])
+			paths = self._get_slate_paths(take['layer'], take['takenum'])
 			metafile = Path(paths['xml']).parent / 'qshot.json'
 			if not metafile.exists():
 				print(u'Missing qshot.json: %s' % metafile)
-				self._write_take_jsonfile(self.slate, take, paths)
+				self.write_take_jsonfile(self.slate, take, paths)
 				continue
 
 			with open(metafile, 'r') as f:
@@ -269,8 +286,7 @@ class Qtake(object):
 			return takes
 
 	def open_takedir(self, take):
-		paths = self.paths_local(take['layer'], take['takenum'],
-								 self.slate[c.SLATE_LOCAL])
+		paths = self._get_slate_paths(take['layer'], take['takenum'])
 		self._log.debug('Open takedir %s' % paths['take_dir'])
 		paths['take_dir'].startfile()
 
@@ -287,7 +303,7 @@ class Qtake(object):
 		self._log.debug('Open open_setupdir %s' % setupdir)
 
 	def create_mock_frame(self, layer, takenum):
-		paths = self.paths_local(layer, takenum, self.slate[c.SLATE_LOCAL])
+		paths = self._get_slate_paths(layer, takenum)
 
 		if not paths['take_dir'].exists():
 			raise QtakeError('Create the take first')
@@ -335,7 +351,7 @@ class Qtake(object):
 				#print('Ignore %s' % take.code)
 				continue
 			if not take.status in ('rdy', 'omt', 'rej'):# and take.layer.lower()=='beauty':
-				paths = self.paths_server(take)
+				paths = self._get_slate_paths(take)
 				usd_dir = paths.usd_file.parent
 				if not usd_dir.exists():
 					print('NO USD: %s (%s) - %s' % (take.code, take.finished, usd_dir))

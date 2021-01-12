@@ -588,6 +588,27 @@ QPushButton::disabled {
           <item row="1" column="1">
            <widget class="QLineEdit" name="w_unit"/>
           </item>
+          <item row="2" column="0">
+           <widget class="QLabel" name="l_location">
+            <property name="text">
+             <string>Location</string>
+            </property>
+           </widget>
+          </item>
+          <item row="2" column="1">
+           <widget class="QComboBox" name="w_location">
+            <item>
+             <property name="text">
+              <string>Kristiansand</string>
+             </property>
+            </item>
+            <item>
+             <property name="text">
+              <string>Oslo</string>
+             </property>
+            </item>
+           </widget>
+          </item>
          </layout>
         </item>
         <item>

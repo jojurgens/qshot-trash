@@ -1953,7 +1953,7 @@ Media.version_id = sq.Column(sq.Integer, sq.ForeignKey(cap('Version.id')))
 # =============================================================================
 
 class Retired(_b.EntityBase, DeclarativeBase):
-	__tablename__ = 'retired'
+	__tablename__ = 'Retired'
 	entity_type     = sq.Column(sq.String(16), default='')
 	projectname     = sq.Column(sq.String(256), default='')
 	code            = sq.Column(sq.Unicode(256), default=u'')

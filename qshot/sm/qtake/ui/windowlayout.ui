@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>633</width>
-    <height>295</height>
+    <height>155</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -86,9 +86,9 @@
     <item>
      <layout class="QVBoxLayout" name="verticalLayout_13">
       <item>
-       <layout class="QHBoxLayout" name="horizontalLayout_14">
+       <layout class="QHBoxLayout" name="horizontalLayout_16">
         <item>
-         <widget class="QLabel" name="label_local_shoot_2">
+         <widget class="QLabel" name="label_server_shoot_3">
           <property name="minimumSize">
            <size>
             <width>75</width>
@@ -105,7 +105,7 @@
            <string notr="true">color: rgb(153, 153, 153)</string>
           </property>
           <property name="text">
-           <string>Local Path:</string>
+           <string>Path:</string>
           </property>
           <property name="alignment">
            <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
@@ -113,86 +113,7 @@
          </widget>
         </item>
         <item>
-         <widget class="QLineEdit" name="f_path">
-          <property name="focusPolicy">
-           <enum>Qt::NoFocus</enum>
-          </property>
-          <property name="styleSheet">
-           <string notr="true"/>
-          </property>
-          <property name="frame">
-           <bool>false</bool>
-          </property>
-          <property name="readOnly">
-           <bool>true</bool>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QPushButton" name="copyLocalPathButton">
-          <property name="maximumSize">
-           <size>
-            <width>20</width>
-            <height>20</height>
-           </size>
-          </property>
-          <property name="toolTip">
-           <string>Copy local path</string>
-          </property>
-          <property name="statusTip">
-           <string>Copy local path</string>
-          </property>
-          <property name="styleSheet">
-           <string notr="true">QPushButton::hover {
-    background: rgb(150,150,150);
- }
-QPushButton::pressed {
-    background: orange;
- }</string>
-          </property>
-          <property name="text">
-           <string/>
-          </property>
-          <property name="icon">
-           <iconset>
-            <normaloff>../../../../../../qshot/icons/qshot/step/cut.png</normaloff>../../../../../../qshot/icons/qshot/step/cut.png</iconset>
-          </property>
-          <property name="flat">
-           <bool>true</bool>
-          </property>
-         </widget>
-        </item>
-       </layout>
-      </item>
-      <item>
-       <layout class="QHBoxLayout" name="horizontalLayout_15">
-        <item>
-         <widget class="QLabel" name="label_server_shoot_2">
-          <property name="minimumSize">
-           <size>
-            <width>75</width>
-            <height>0</height>
-           </size>
-          </property>
-          <property name="font">
-           <font>
-            <weight>75</weight>
-            <bold>true</bold>
-           </font>
-          </property>
-          <property name="styleSheet">
-           <string notr="true">color: rgb(153, 153, 153)</string>
-          </property>
-          <property name="text">
-           <string>Server Path:</string>
-          </property>
-          <property name="alignment">
-           <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-          </property>
-         </widget>
-        </item>
-        <item>
-         <widget class="QLineEdit" name="f_path_server">
+         <widget class="QLineEdit" name="f_path_2">
           <property name="focusPolicy">
            <enum>Qt::NoFocus</enum>
           </property>
@@ -231,7 +152,7 @@ QPushButton::pressed {
          </widget>
         </item>
         <item>
-         <widget class="QPushButton" name="copyServerPathButton">
+         <widget class="QPushButton" name="copyPathButton">
           <property name="maximumSize">
            <size>
             <width>20</width>
