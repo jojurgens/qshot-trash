@@ -100,11 +100,11 @@ class Qtake(object):
 							   #return_entity = False,
 							   #**data)
 							   )
-		self._write_take_jsonfile(slate, take, paths)
+		self.write_take_jsonfile(slate, take, paths)
 		self._log.info('Created take %s' % _entity_hash(take))
 		return take
 
-	def _write_take_jsonfile(self, slate, take, paths):
+	def write_take_jsonfile(self, slate, take, paths):
 		# json data. will clean this up
 		if isinstance(slate, dict):
 			from qshot.sql.model import Slate

@@ -94,14 +94,14 @@ class QTakeWindow(QtGui.QMainWindow):
 		self._showDialogs = showDialogs
 
 		if not lazy:
-			self.build()
+			self._build()
 
 		self.setWindowTitle('QTake %s' % __version__)
 		self.setWindowIcon(qicons2.launcher.camera.getQIcon())
 		if slate:
 			self.setSlate(slate)
 
-	def build(self):
+	def _build(self):
 		self._log.debug('')
 		self.gui = windowlayout_ui.Ui_MainWindow()
 		self.gui.setupUi(self)
@@ -114,16 +114,18 @@ class QTakeWindow(QtGui.QMainWindow):
 		self.gui.slateBoxLayout.addWidget(self.form)
 
 		self.form.slateUpdatedSignal.connect(self.saveSlateData)
-		self.form.shootFrameSignal.connect(self.createMockFrame)
+		self.form.shootFrameSignal.connect(self.createMockFrameCommand)
 		self.form.setSlateStatusSignal.connect(self.setSlateStatus)
+		self.form.refreshPaths.connect(self.setPaths)
 
 		self.takeBox = takebox.TakeWidget(self)
 		self.gui.takeBoxLayout.addWidget(self.takeBox)
 
-		self.takeBox.createTakeSignal.connect(self._createTakeCommand)
+		self.takeBox.createTakeSignal.connect(self.createTakeCommand)
 		self.takeBox.setTakeStatusSignal.connect(self.setTakeStatus)
-		self.takeBox.openDirSignal.connect(self._openDirCommand)
-		self.takeBox.launchDragonSignal.connect(self._launchDragonCommand)
+		self.takeBox.openDirSignal.connect(self.openDirCommand)
+		self.takeBox.launchDragonSignal.connect(self.launchDragonCommand)
+		self.takeBox.takeSelectedSignal.connect(self.setPaths)
 
 		self.gui.showPathsButton.clicked.connect(self.showPathsDialog)
 		self.gui.copyLocalPathButton.clicked.connect(lambda: self.copyPath(self.gui.f_path.text()))
@@ -140,60 +142,40 @@ class QTakeWindow(QtGui.QMainWindow):
 		self.gui.label_code.setText(self.slate['code'])
 		self.gui.label_name.setText(self.slate['name'] or '')
 		self.gui.label_name.setMinimumWidth(450)
-		self._setPaths()
+		self.setPaths()
 
-	def _setPaths(self):
 		paths_local = self.app.paths_local(local_shoot=self.slate['local_shoot'])
 		paths_server = self.app.paths_server()
 		self.gui.f_path.setText(paths_local.scene_dir)
 		self.gui.f_path_server.setText(paths_server.scene_dir)
 		self._log.debug('Set paths %s' % paths_local.scene_dir)
 
-	def restoreWindowSettings(self): #228b saveSlateData restore settings
-		self._log.debug('')
-		settings = super(QTakeWindow, self).restoreWindowSettings()
-		if self.form.current_take:
-			return
-		settings.beginGroup('guiValues')
-		for k in ('animator', 'aperture', 'camera', 'camera_assistant',
-				  'iso', 'lens', 'lighting_camera', 'shutter'):
-			value = settings.value(k, None)
-			if value:
-				widget = getattr(self.form.gui, 'f_'+k)
-				qth.setValue(widget, value, True)
+	def setPaths(self):
+	#def restoreWindowSettings(self): #228b saveSlateData restore settings
+	#	self._log.debug('')
+	#	settings = super(QTakeWindow, self).restoreWindowSettings()
+	#	if self.form.current_take:
+	#		return
+	#	settings.beginGroup('guiValues')
+	#	for k in ('animator', 'aperture', 'camera', 'camera_assistant',
+	#			  'iso', 'lens', 'lighting_camera', 'shutter'):
+	#		value = settings.value(k, None)
+	#		if value:
+	#			widget = getattr(self.form.gui, 'f_'+k)
+	#			qth.setValue(widget, value, True)
+    #
+	#def settingsWrite(self):
+	#	self._log.debug('')
+	#	settings = super(QTakeWindow, self).settingsWrite()
+	#	settings.beginGroup('guiValues')
+	#	#228b save restore settings
+	#	values = self.form._getSlateFormValues()
+	#	for k in ('animator', 'aperture', 'camera', 'camera_assistant',
+	#			  'iso', 'lens', 'lighting_camera', 'shutter'):
+	#		settings.setValue(k, values[k])
+	#	settings.endGroup()
 
-	def settingsWrite(self):
-		self._log.debug('')
-		settings = super(QTakeWindow, self).settingsWrite()
-		settings.beginGroup('guiValues')
-		#228b save restore settings
-		values = self.form._getSlateFormValues()
-		for k in ('animator', 'aperture', 'camera', 'camera_assistant',
-				  'iso', 'lens', 'lighting_camera', 'shutter'):
-			settings.setValue(k, values[k])
-		settings.endGroup()
-
-	def __load():pass
-
-	def __commands(): pass
-	"""
-	def open_dir(self):
-		self._log.debug('')
-		if not self.form.current_take:# 1.0.3 - use current_take, not path field
-			QtGui.QMessageBox.warning(self.form.gui.centralwidget,
-									  'Error', 'No take loaded',
-									  QtGui.QMessageBox.Ok)
-			return
-		try:
-			paths = self.get_paths()#form.gui.f_path.text()
-			paths['take_dir'].startfile()
-		except Exception as err:
-			err = QtGui.QMessageBox.warning(self.form.gui.centralwidget,
-											'Error', str(err),
-											QtGui.QMessageBox.Ok
-		"""
-
-	def _createTakeCommand(self, layers_takenums, xml_version):
+	def createTakeCommand(self, layers_takenums, xml_version):
 		self._log.debug('QTake window create take command: %s %s' % (layers_takenums, xml_version))
 		results = []
 		take = None
@@ -212,12 +194,12 @@ class QTakeWindow(QtGui.QMainWindow):
 		if take:
 			self.takeCreatedSignal.emit(take)
 
-	def _openDirCommand(self, layers_takenums):
+	def openDirCommand(self, layers_takenums):
 		for t in self.app.fetch_takes(map_entity=False):
 			if (t['layer'], t['takenum']) in layers_takenums:
 				result = self.app.open_takedir(t)
 
-	def _launchDragonCommand(self, layers_takenums):
+	def launchDragonCommand(self, layers_takenums):
 		self._log.debug('QTake window launch take %s' % layers_takenums)
 		path = ''
 		#if layers_takenums:
@@ -232,7 +214,7 @@ class QTakeWindow(QtGui.QMainWindow):
 		else:
 			QtGui.QMessageBox.information(self, 'Nope, sorry', 'Could not figure out what take to open')
 
-	def createMockFrame(self):
+	def createMockFrameCommand(self):
 		if not self._enableTestShoot:
 			ask = QtGui.QMessageBox.question(self, 'Testy',
 											 'Do you want to enable creating test frames?',
@@ -298,34 +280,34 @@ class QTakeWindow(QtGui.QMainWindow):
 											   width=1200, height=700)
 		dialog.exec_()
 
-	def finish_shoot(self, *x):
-		self._log.debug('')
-		reload(take_commands)
-		take_commands.FinishShoot(self.args['shot_id'], widget=self)
-		self.take_apr_fin.emit('apr/fin')
+	#def finish_shoot(self, *x):
+	#	self._log.debug('')
+	#	reload(take_commands)
+	#	take_commands.FinishShoot(self.args['shot_id'], widget=self)
+	#	self.take_apr_fin.emit('apr/fin')
 
-	def show_proper_error(self, err):
-		message = ('An error has ocurred. The original error message was:<br><br>'
-				   '<font color=yellow><b>%s</b></font><br><br>'
-				   'Please note that the take <i>may</i> have been created on disk, <br>'
-				   'but submitting it to the database failed. If so, you can go on<br>'
-				   'shooting, but please alert Jo immediately.<br><br>'
-				   '\nIn either case, please email the complete message below to jo@qvisten.no')\
-			% str(err)
-		from qshot.lib.error_reporting import stacktrace
-		trace = stacktrace(err)
-		print(u'\n'.join(trace))
-
-		import qshot.qt.window as qtwin
-		self.errorMessage = qtwin.MessageDialog(self,
-												title='Qtake Error',
-												message = message,
-												message2 = '',
-												text='\n'.join(trace),
-												exitOnClose = False,
-												showDetails=True,
-												showYes = False, showCancel=False, showOk=True)
-		self.errorMessage.show()
+	#def show_proper_error(self, err):
+	#	message = ('An error has ocurred. The original error message was:<br><br>'
+	#			   '<font color=yellow><b>%s</b></font><br><br>'
+	#			   'Please note that the take <i>may</i> have been created on disk, <br>'
+	#			   'but submitting it to the database failed. If so, you can go on<br>'
+	#			   'shooting, but please alert Jo immediately.<br><br>'
+	#			   '\nIn either case, please email the complete message below to jo@qvisten.no')\
+	#		% str(err)
+	#	from qshot.lib.error_reporting import stacktrace
+	#	trace = stacktrace(err)
+	#	print('\n'.join(trace))
+    #
+	#	import qshot.qt.window as qtwin
+	#	self.errorMessage = qtwin.MessageDialog(self,
+	#											title='Qtake Error',
+	#											message = message,
+	#											message2 = '',
+	#											text='\n'.join(trace),
+	#											exitOnClose = False,
+	#											showDetails=True,
+	#											showYes = False, showCancel=False, showOk=True)
+	#	self.errorMessage.show()
 
 	def showEvent(self, event):
 		if SPLASHSCREEN:

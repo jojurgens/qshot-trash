@@ -32,31 +32,31 @@ class TakeWidget(QtGui.QGroupBox):
 		self.ui.b_new_version.setDisabled(True)
 
 		self.treeWidget = self.ui.treeWidget
-		self.treeWidget.stuffSelected.connect(self.setButtonState)
+		self.treeWidget.stuffSelected.connect(self._setButtonState)
 
 		self.ui.b_launch.setEnabled(False)
-		self.ui.b_launch.clicked.connect(lambda x: self.launchDragonSignal.emit(self._selectedTakes()))
+		self.ui.b_launch.clicked.connect(lambda x: self.launchDragonSignal.emit(self.selectedTakes()))
 		self.ui.b_add.clicked.connect(self._showAddTakesDialog)
-		self.ui.b_create.clicked.connect(self.createTakeCommand)
-		self.ui.b_open_dir.clicked.connect(self.openDirCommand)
+		self.ui.b_create.clicked.connect(self._createTakeCommand)
+		self.ui.b_open_dir.clicked.connect(self._openDirCommand)
 		for b in ('rej', 'omt', 'apr'):
-			self.ui.__dict__['b_'+b].clicked.connect(partial(self.setTakeStatus, b))
-		self.setButtonState()
+			self.ui.__dict__['b_'+b].clicked.connect(partial(self._setTakeStatus, b))
+		self._setButtonState()
 
-	def _selectedTakes(self):
+	def selectedTakes(self):
 		self._log.debug('')
 		selected = self.treeWidget.selectedData()
 		return [(sl['layer'], sl['takenum']) for sl in selected]
 
-	def createTakeCommand(self):
+	def _createTakeCommand(self):
 		self._log.info('User pushed Create button')
 		selected = self.treeWidget.selectedData()
-		self.createTakeSignal.emit(self._selectedTakes(),
+		self.createTakeSignal.emit(self.selectedTakes(),
 								   self.ui.takeXmlVersion.currentIndex())
 
-	def openDirCommand(self):
+	def _openDirCommand(self):
 		self._log.debug('')
-		self.openDirSignal.emit(self._selectedTakes())
+		self.openDirSignal.emit(self.selectedTakes())
 
 	def setTakes(self, takes):
 		self._log.debug('Set %i takes' % len(takes))
@@ -77,7 +77,7 @@ class TakeWidget(QtGui.QGroupBox):
 		self.treeWidget.setTakes(self.takes)
 
 		if self.treeWidget.selectedData():
-			self.setButtonState()
+			self._setButtonState()
 
 	def addTakes(self, layerNames):
 		self._log.debug('Add takes: %s' % ', '.join(layerNames))
@@ -100,7 +100,7 @@ class TakeWidget(QtGui.QGroupBox):
 		self.takes = sorted(self.takes, key=lambda x: x['layer'])
 		self.setTakes(self.takes)
 
-	def setTakeStatus(self, status):
+	def _setTakeStatus(self, status):
 		self._log.debug('Set take status to %s' % status)
 		slected = self.treeWidget.selectedData()
 		self.setTakeStatusSignal.emit(status, slected)
@@ -111,7 +111,7 @@ class TakeWidget(QtGui.QGroupBox):
 		dlg.addLayers.connect(self.addTakes)
 		dlg.exec_()
 
-	def setButtonState(self, *x):
+	def _setButtonState(self, *x):
 		self._log.debug('')
 		slected = self.treeWidget.selectedData()
 		statusButtons = {
