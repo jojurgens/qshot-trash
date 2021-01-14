@@ -93,12 +93,16 @@ def purge_version(action, entity):
 			raise NotImplemented('move')
 		else:
 			# Such shitty code 2
-			move_from = ('output', 'asset', 'footage')
-			if not any([x in source for x in move_from]):
-				raise NotImplementedError('Unsupported folder: %s' % source)
-			dest = source
-			for f in ('output', 'asset', 'footage'):
-				dest = dest.replace(f, 'purgatory/'+f)
+			if 'output' in source:
+				dest = source.replace('output\\render', 'output\\render_purged')\
+				             .replace('output\\preview', 'output\\preview_purged')
+			else:
+				move_from = ('output', 'asset', 'footage')
+				if not any([x in source for x in move_from]):
+					raise NotImplementedError('Unsupported folder: %s' % source)
+				dest = source
+				for f in ('output', 'asset', 'footage'):
+					dest = dest.replace(f, 'purgatory/'+f)
 
 		##if 'purgatory' in source:
 		##	# Guess this has already been purged, unless we're moving OUT of QArchive
