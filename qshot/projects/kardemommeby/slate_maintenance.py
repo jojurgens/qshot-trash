@@ -384,6 +384,57 @@ def set_task_status(projectname):
 	if not DRY_RUN:
 		Task.commit()
 
+def assign_to_sequence(projectname='kardemommeby'):
+	slates = Slate.find(Slate.projectname==projectname,
+	                    Slate.shots.any(),
+	                    ~Slate.sequences.any(),
+						#Slate.status.notin_(ignore_statuses),
+						joinedload=['shots', 'sequences'])
+	slates_wo_seqs = [sl.id for sl in slates]
+
+	slates2 = Slate.find(Slate.projectname==projectname,
+	                    ~Slate.shots.any(),
+						joinedload=['shots'])
+	slates_wo_shots = [sl.id for sl in slates2]
+
+	slates_all = Slate.find(Slate.projectname==projectname,
+	                    #Slate.shots.any(),
+	                    #~Slate.sequences.any(),
+						#Slate.status.notin_(ignore_statuses),
+						joinedload=['shots', 'sequences'])
+	for sl in slates_all:
+		if not sl.shots:
+			assert sl.id in slates_wo_shots
+			assert sl.id not in slates_wo_seqs
+			#assert sl.sequences
+			#assert not sl.seqcount
+			#assert not sl.seqnames
+		elif not sl.sequences:
+			assert sl.id not in slates_wo_shots
+			assert sl.id in slates_wo_seqs
+			assert not sl.seqcount
+			assert not sl.seqnames
+			assert sl.shotnames
+		else:
+			assert sl.id not in slates_wo_shots
+			assert sl.id not in slates_wo_seqs
+			assert sl.sequences
+			assert sl.shots
+			assert sl.seqcount
+			assert sl.seqnames
+			assert sl.shotnames
+
+	Slate._API_UPDATE_SLATE = True
+	for sl in slates:
+		assert not sl.sequences
+		assert sl.shots
+		seqs = list(set([sht.sequence for sht in sl.shots]))
+		print('%s: %s (%s) - %s' % (sl.code, [x.code for x in seqs],
+		                            [x.code for x in sl.shots], sl.status))
+		sl.sequences = list(set(seqs))
+		api_slate._set_name_and_count_columns(sl, 'sequences', commit=False)
+	Slate.commit()
+
 import time
 def run(operation, projectname='kardemommeby'):
 	def _run_command(func):
@@ -393,7 +444,7 @@ def run(operation, projectname='kardemommeby'):
 		print('Ran {} in {:.2f} seconds'.format(func.__name__, time.time()-tm))
 
 	if operation not in (
-		'all', 'make_slates_for_new_shots', 'omit_orphan_slates',
+		'all', 'make_slates_for_new_shots', 'omit_orphan_slates', 'assign_to_sequence',
 		'sync_slate_takes', 'sync_slates_assets', 'set_task_status',
 		'set_name_and_count_columns', 'disconnect_orphan_slates', 'fix_take_thumbnails',
 		'sync_shot_tags', 'cleanup_shots', 'set_take_status', 'set_slate_dates'):
@@ -403,11 +454,16 @@ def run(operation, projectname='kardemommeby'):
 		_run_command(disconnect_orphan_slates)
 		return
 
+	if operation == 'assign_to_sequence':
+		_run_command(assign_to_sequence)
+		return
+
 	if operation in ('all', 'make_slates_for_new_shots'):
 		_run_command(make_slates_for_new_shots)
 
 	if operation in ('all', 'omit_orphan_slates'):
 		_run_command(omit_orphan_slates)
+
 	if operation in ('all', 'fix_take_thumbnails'):
 		_run_command(fix_take_thumbnails)
 

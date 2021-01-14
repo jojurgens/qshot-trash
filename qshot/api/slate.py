@@ -221,19 +221,23 @@ def set_shots(slate, shots, commit=False):
 	# Add seqs and takes from shots in slate
 	#sequences = list(set([s.sequence for s in shots if s.sequence])) or []
 	#if sequences:
+	seqs = list(set([s.sequence for s in slate.shots if s.sequence]))
+	slate.sequences = seqs
 	_set_name_and_count_columns(slate, 'sequences')
 
-	takes = []
-	for s in shots:
-		if s.takes:
-			takes.extend([t for t in s.takes if not t.retired])
-	if takes:
-		#takes2 = []
-		#for t in sorted(takes, key=lambda x: x.id):
-		#	if t not in takes2:
-		#		takes2.append(t)
-		slate.takes = takes
-	_set_name_and_count_columns(slate, 'takes', commit=False)
+	# Assign takes that exist on shot to new slate.
+	# No, wait, wjaaaaaaaT+???! You Eeeeeediot
+	#################takes = []
+	#################for s in shots:
+	#################	if s.takes:
+	#################		takes.extend([t for t in s.takes if not t.retired])
+	##if takes:
+	##	#takes2 = []
+	##	#for t in sorted(takes, key=lambda x: x.id):
+	##	#	if t not in takes2:
+	##	#		takes2.append(t)
+	##	slate.takes = takes
+	##	_set_name_and_count_columns(slate, 'takes', commit=False)
 
 	slate.moco = any(['moco' in str(s.tagstr) for s in shots])
 	foclength = sorted(set([s.sm_focallength for s in shots if s.sm_focallength]))
