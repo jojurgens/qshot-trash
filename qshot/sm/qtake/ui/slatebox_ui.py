@@ -19,7 +19,7 @@ class Ui_Form(object):
 
 	def setupUi(self, Form):
 		Form.setObjectName(_fromUtf8("Form"))
-		Form.resize(411, 464)
+		Form.resize(411, 486)
 
 		self.verticalLayout_4 = QtGui.QVBoxLayout(Form)
 		self.verticalLayout_4.setObjectName(_fromUtf8("verticalLayout_4"))
@@ -229,6 +229,12 @@ class Ui_Form(object):
 
 		spacerItem2 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_3.addItem(spacerItem2)
+
+		self.w_status = QtGui.QLineEdit(Form)
+		self.w_status.setEnabled(False)
+		self.w_status.setMaximumSize(QtCore.QSize(114, 16777215))
+		self.w_status.setObjectName(_fromUtf8("w_status"))
+		self.verticalLayout_3.addWidget(self.w_status)
 		self.horizontalLayout.addLayout(self.verticalLayout_3)
 		self.verticalLayout_4.addLayout(self.horizontalLayout)
 
@@ -456,26 +462,25 @@ class Ui_Form(object):
 		self.w_focus_pull = QtGui.QCheckBox(self.groupBox_2)
 		self.w_focus_pull.setObjectName(_fromUtf8("w_focus_pull"))
 		self.horizontalLayout_6.addWidget(self.w_focus_pull)
+		self.verticalLayout_7.addLayout(self.horizontalLayout_6)
 
 		self.w_moco = QtGui.QCheckBox(self.groupBox_2)
 		self.w_moco.setObjectName(_fromUtf8("w_moco"))
-		self.horizontalLayout_6.addWidget(self.w_moco)
-		self.verticalLayout_7.addLayout(self.horizontalLayout_6)
+		self.verticalLayout_7.addWidget(self.w_moco)
 
 		self.w_rotate = QtGui.QCheckBox(self.groupBox_2)
 		self.w_rotate.setObjectName(_fromUtf8("w_rotate"))
 		self.verticalLayout_7.addWidget(self.w_rotate)
 		self.verticalLayout_2.addLayout(self.verticalLayout_7)
 
-		self.w_status = QtGui.QLineEdit(self.groupBox_2)
-		self.w_status.setEnabled(False)
-		self.w_status.setObjectName(_fromUtf8("w_status"))
-		self.verticalLayout_2.addWidget(self.w_status)
-
 		spacerItem5 = QtGui.QSpacerItem(20, 40, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Expanding)
 		self.verticalLayout_2.addItem(spacerItem5)
 		self.horizontalLayout_2.addWidget(self.groupBox_2)
 		self.verticalLayout_4.addLayout(self.horizontalLayout_2)
+
+		self.horizontalLayout_8 = QtGui.QHBoxLayout()
+		self.horizontalLayout_8.setObjectName(_fromUtf8("horizontalLayout_8"))
+		self.verticalLayout_4.addLayout(self.horizontalLayout_8)
 
 		self.retranslateUi(Form)
 		QtCore.QObject.connect(self.w_local_shoot, QtCore.SIGNAL(_fromUtf8("clicked(bool)")), self.w_moved.setEnabled)

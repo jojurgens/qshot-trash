@@ -104,18 +104,18 @@ class SlatePaths(odict):
 			slatecode = arg['code']
 			if not hostname:
 				hostname = arg.get('hostname', socket.gethostname())
-			if moved is None:
-				moved = arg['moved']
+			#if moved is None:
+			#	moved = arg['moved']
 			if local_shoot is None:
-				moved = arg['moved']
+				local_shoot = arg['local_shoot']
 		else:
 			projectname = arg
 		if not isinstance(slatecode, basestring):
 			slatecode = slatecode['code']
 
-		if moved:
-			local_shoot = False
-		del arg, moved
+		#if moved:
+		#	local_shoot = False
+		#del arg, moved
 
 		self.projectname = projectname
 		self.layer = layer

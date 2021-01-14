@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>411</width>
-    <height>464</height>
+    <height>486</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -429,6 +429,19 @@ QPushButton::disabled {
           </size>
          </property>
         </spacer>
+       </item>
+       <item>
+        <widget class="QLineEdit" name="w_status">
+         <property name="enabled">
+          <bool>false</bool>
+         </property>
+         <property name="maximumSize">
+          <size>
+           <width>114</width>
+           <height>16777215</height>
+          </size>
+         </property>
+        </widget>
        </item>
       </layout>
      </item>
@@ -1029,14 +1042,14 @@ QPushButton::disabled {
               </property>
              </widget>
             </item>
-            <item>
-             <widget class="QCheckBox" name="w_moco">
-              <property name="text">
-               <string>MoCo</string>
-              </property>
-             </widget>
-            </item>
            </layout>
+          </item>
+          <item>
+           <widget class="QCheckBox" name="w_moco">
+            <property name="text">
+             <string>MoCo</string>
+            </property>
+           </widget>
           </item>
           <item>
            <widget class="QCheckBox" name="w_rotate">
@@ -1046,13 +1059,6 @@ QPushButton::disabled {
            </widget>
           </item>
          </layout>
-        </item>
-        <item>
-         <widget class="QLineEdit" name="w_status">
-          <property name="enabled">
-           <bool>false</bool>
-          </property>
-         </widget>
         </item>
         <item>
          <spacer name="verticalSpacer_2">
@@ -1071,6 +1077,9 @@ QPushButton::disabled {
       </widget>
      </item>
     </layout>
+   </item>
+   <item>
+    <layout class="QHBoxLayout" name="horizontalLayout_8"/>
    </item>
   </layout>
  </widget>

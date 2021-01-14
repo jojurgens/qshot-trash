@@ -40,8 +40,8 @@ class Qtake(object):
 			local_shoot = self.slate['local_shoot']
 		if moved is None:
 			moved = self.slate['moved']
-		if moved:
-			local_shoot = False
+		#if moved:
+		#	local_shoot = False
 		if layer and not isinstance(layer, basestring):
 			layer, takenum = layer['layer'], layer['takenum']
 		return slatepaths.SlatePaths(self.slate, layer=layer,
@@ -367,6 +367,46 @@ class Qtake(object):
 							print('SMALL:  %s (%s) - %s' % (take.code, take.finished, usd_dir))
 							small.append((take.started, take, self.slate, usd_dir))
 		return missing, small
+
+	def move_slate(self, where, widget=None, callback=None):
+		from qshot.qt.QtGui import QMessageBox
+		if where=='local':
+			sourcedir = self.paths(local_shoot=False)
+			destdir   = self.paths(local_shoot=True)
+		else:
+			sourcedir = self.paths(local_shoot=True)
+			destdir   = self.paths(local_shoot=False)
+		print(sourcedir)
+		print(destdir)
+
+		if not Path(sourcedir.scene_dir).exists() and Path(destdir.scene_dir).exists():
+			msg = ("Could not find\n%s, but did find \n%s.\n\nPlease check that the Local Shoot"
+			       " checkbox is set correctly") % (sourcedir.scene_dir, destdir.scene_dir)
+			QMessageBox.warning(widget, 'Possible wrongness', msg, QMessageBox.Ok)
+
+		current_status = self.slate['status']
+		self.update_slate(status='moving')
+
+		from qshot.qt.qthelpers import widgetInDialog
+		from window import MoveSlateWidget
+		dlg = widget._moveDialog = widgetInDialog(widget, MoveSlateWidget,
+	                                              ['/MOVE',
+		                                           sourcedir.scene_dir,
+		                                           destdir.scene_dir,
+		                                           '/S', '/NP'])
+		dlg.widget.finished.connect(lambda: self._move_done(where, current_status, callback))
+		dlg.resize(700, 500)
+		dlg.show()
+		dlg.setWindowTitle('Move Slate')
+		dlg.widget.run()
+
+
+	def _move_done(self, where, current_status, callback):
+		self.update_slate(status = current_status,
+		                  local_shoot = where=='local',
+		                  moved = where!='local')
+		if callback:
+			callback(self.slate)
 
 
 def _entity_hash(entity):

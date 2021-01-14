@@ -130,6 +130,14 @@ class QTakeWindow(QtGui.QMainWindow):
 		self.gui.showPathsButton.clicked.connect(self.showPathsDialog)
 		self.gui.copyPathButton.clicked.connect(lambda: self.copyPath(self.gui.f_path_2.text()))
 
+		self.gui.moveToLocalButton.setIcon(qicons2.actions.move_files.QIcon)
+		self.gui.moveToGdriveButton.setIcon(qicons2.logos.google_blue.QIcon)
+
+		self.gui.moveToLocalButton.clicked.connect(
+		    lambda: self.app.move_slate('local', self, self.setSlate))
+		self.gui.moveToGdriveButton.clicked.connect(
+		    lambda: self.app.move_slate('gdrive', self, self.setSlate))
+
 	def setSlate(self, slate):
 		self._log.info('Set slate %s' % qshot._entity_hash(slate, include_projectname=False))
 		self.slate = slate
@@ -155,6 +163,7 @@ class QTakeWindow(QtGui.QMainWindow):
 			self.gui.f_path_2.setText(paths.take_dir)
 		else:
 			self.gui.f_path_2.setText(paths.scene_dir)
+		self._setMoveButtonsStatus()
 
 	#def restoreWindowSettings(self): #228b saveSlateData restore settings
 	#	self._log.debug('')
@@ -325,6 +334,10 @@ class QTakeWindow(QtGui.QMainWindow):
 			SPLASHSCREEN.deleteLater()
 		super(QTakeWindow, self).showEvent(event)
 
+	def _setMoveButtonsStatus(self):
+		self.gui.moveToGdriveButton.setEnabled(self.slate['local_shoot'])
+		self.gui.moveToLocalButton.setEnabled(not self.slate['local_shoot'])
+
 
 
 
@@ -413,6 +426,39 @@ class AngryBobby(QtGui.QDialog):
 	def copyMessage(self):
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(self.gui.plainTextEdit.toPlainText())
+
+import qshot.qt.process_dialog as process_dialog
+class MoveSlateWidget(process_dialog.ProcessWidget):
+	closeMe = QtCore.Signal()
+	def __init__(self, parent, flags):
+		self._flags = flags
+		super(MoveSlateWidget, self).__init__(parent)
+
+	def buildWidget(self, showStartButton=True, simplified=False):
+		super(MoveSlateWidget, self).buildWidget(showStartButton, simplified)
+
+		self.warnLabel = QtGui.QLabel(
+		    'Please do not close this window, Qtake or Qshot while files are being moved')
+		self.warnLabel.setStyleSheet('color:yellow')
+		self.verticalLayout.insertWidget(0, self.warnLabel)
+
+	def run(self):
+		self.output.setPlainText('C:/Windows/System32/Robocopy.exe '+' '.join(self._flags))
+		self.process.start('C:/Windows/System32/Robocopy.exe', self._flags)
+
+	def _addLine(self, widget, text, html=False):
+##		print(text)
+##		print('-'*100)
+		if str(text).strip().startswith('0%'):
+			return
+		super(MoveSlateWidget, self)._addLine(widget, text, html)
+
+	def commandDone(self, exitCode):
+		self.finished.emit()
+		self.warnLabel.setText('Done. You can close this window now.')
+		self.warnLabel.setStyleSheet('color:lightgreen')
+
+		#QtCore.QTimer.singleShot(5000, lambda: self.parent().close())
 
 
 if __name__=='__main__':

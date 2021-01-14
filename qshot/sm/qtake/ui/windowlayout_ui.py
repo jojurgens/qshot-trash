@@ -125,6 +125,22 @@ class Ui_MainWindow(object):
 		self.copyPathButton.setFlat(True)
 		self.copyPathButton.setObjectName(_fromUtf8("copyPathButton"))
 		self.horizontalLayout_16.addWidget(self.copyPathButton)
+
+		self.moveToLocalButton = QtGui.QPushButton(self.centralwidget)
+
+		icon2 = QtGui.QIcon()
+		icon2.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../icons/icons/actions/move_files.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.moveToLocalButton.setIcon(icon2)
+		self.moveToLocalButton.setObjectName(_fromUtf8("moveToLocalButton"))
+		self.horizontalLayout_16.addWidget(self.moveToLocalButton)
+
+		self.moveToGdriveButton = QtGui.QPushButton(self.centralwidget)
+
+		icon3 = QtGui.QIcon()
+		icon3.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../../icons/logos/google_blue.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		self.moveToGdriveButton.setIcon(icon3)
+		self.moveToGdriveButton.setObjectName(_fromUtf8("moveToGdriveButton"))
+		self.horizontalLayout_16.addWidget(self.moveToGdriveButton)
 		self.verticalLayout_13.addLayout(self.horizontalLayout_16)
 		self.verticalLayout_5.addLayout(self.verticalLayout_13)
 		MainWindow.setCentralWidget(self.centralwidget)
@@ -148,6 +164,8 @@ class Ui_MainWindow(object):
 		self.label_server_shoot_3.setText(_translate("MainWindow", "Path:", None))
 		self.copyPathButton.setToolTip(_translate("MainWindow", "Copy server path", None))
 		self.copyPathButton.setStatusTip(_translate("MainWindow", "Copy server path", None))
+		self.moveToLocalButton.setText(_translate("MainWindow", "Move to Local  ", None))
+		self.moveToGdriveButton.setText(_translate("MainWindow", "Move to Gdrive  ", None))
 
 from qshot.qt.qtwidgets import EllideLabel
 import qshot.ui.icons.qrc

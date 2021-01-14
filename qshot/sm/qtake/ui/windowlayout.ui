@@ -185,6 +185,28 @@ QPushButton::pressed {
           </property>
          </widget>
         </item>
+        <item>
+         <widget class="QPushButton" name="moveToLocalButton">
+          <property name="text">
+           <string>Move to Local  </string>
+          </property>
+          <property name="icon">
+           <iconset>
+            <normaloff>../../../../../icons/icons/actions/move_files.png</normaloff>../../../../../icons/icons/actions/move_files.png</iconset>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QPushButton" name="moveToGdriveButton">
+          <property name="text">
+           <string>Move to Gdrive  </string>
+          </property>
+          <property name="icon">
+           <iconset>
+            <normaloff>../../../../../icons/logos/google_blue.png</normaloff>../../../../../icons/logos/google_blue.png</iconset>
+          </property>
+         </widget>
+        </item>
        </layout>
       </item>
      </layout>
