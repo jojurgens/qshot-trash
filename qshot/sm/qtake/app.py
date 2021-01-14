@@ -393,7 +393,8 @@ class Qtake(object):
 	                                              ['/MOVE',
 		                                           sourcedir.scene_dir,
 		                                           destdir.scene_dir,
-		                                           '/S', '/NP'])
+		                                           '/S',
+		                                           '/NP'])
 		dlg.widget.finished.connect(lambda: self._move_done(where, current_status, callback))
 		dlg.resize(700, 500)
 		dlg.show()

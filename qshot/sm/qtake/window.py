@@ -443,6 +443,7 @@ class MoveSlateWidget(process_dialog.ProcessWidget):
 		self.verticalLayout.insertWidget(0, self.warnLabel)
 
 	def run(self):
+		self._startRun = time.time()
 		self.output.setPlainText('C:/Windows/System32/Robocopy.exe '+' '.join(self._flags))
 		self.process.start('C:/Windows/System32/Robocopy.exe', self._flags)
 
@@ -458,7 +459,8 @@ class MoveSlateWidget(process_dialog.ProcessWidget):
 		self.warnLabel.setText('Done. You can close this window now.')
 		self.warnLabel.setStyleSheet('color:lightgreen')
 
-		#QtCore.QTimer.singleShot(5000, lambda: self.parent().close())
+		msg = "Move Slate done (%i seconds)" % (time.time()-self._startRun)
+		QtGui.QMessageBox.information(self, 'PartyTime', msg)
 
 
 if __name__=='__main__':

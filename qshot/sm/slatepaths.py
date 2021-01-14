@@ -97,7 +97,7 @@ class SlatePaths(odict):
 		self._initial_args = locals().copy()
 		args = self.__dict__
 		if oslo is None:
-			oslo = socket.gethostname().lower().startswith('kr')
+			oslo = not socket.gethostname().lower().startswith('kr')
 
 		if not isinstance(arg, basestring):
 			projectname = arg['projectname']

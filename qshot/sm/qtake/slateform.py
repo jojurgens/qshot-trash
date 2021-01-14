@@ -59,6 +59,7 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		self.gui.w_location.currentIndexChanged.connect(lambda x: self.refreshPaths.emit())
 		self.gui.w_status.hide()
 		self.gui.w_moved.hide()
+		self.gui.w_location.hide()
 		self._populateCombos()
 
 	def _populateCombos(self):
