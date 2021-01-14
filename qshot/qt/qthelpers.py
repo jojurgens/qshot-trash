@@ -574,3 +574,13 @@ def setPasteBuffer(command, force=False):
 	if force or qshot.USERNAME in ('jo','jo.jurgens'):
 		clipboard = QtGui.QApplication.clipboard()
 		clipboard.setText(command)
+
+def widgetInDialog(parent, cls, *args, **kwargs):
+	class Dialog(QtGui.QDialog):
+		def __init__(self, parent):
+			super(Dialog, self).__init__(parent)
+			self.mainLayout = QtGui.QVBoxLayout(self)
+			self.widget = cls(parent, *args, **kwargs)
+			self.mainLayout.addWidget(self.widget)
+			self.mainLayout.setContentsMargins(0, 0, 0, 0)
+	return Dialog(parent)

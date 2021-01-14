@@ -466,11 +466,11 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			"""
 			msg = ("QtGrid fail (%s): childItem is %s" % (qshot.EXECUTABLE, type(childItem)))
 			if _DIE_ON_EXCEPTIONS:
-				childItem = self.getItem(index, 'parent')
+				#childItem = self.getItem(index, 'parent')
 				raise ModelFuckFail(msg)
 			else:
+				#childItem = self.getItem(index, 'parent')
 				print('ModelFuckFail - '+msg)
-				self.getItem(index, 'parent')
 				return QtCore.QModelIndex()
 		# ----------------------------------------------------------------------
 
@@ -479,10 +479,11 @@ class _TreeModelCore(QtCore.QAbstractItemModel):
 			msg = ("QtGrid fail (%s): 'TreeModel' object"
 			       " has no attribute 'rootItem'" % qshot.EXECUTABLE)
 			if _DIE_ON_EXCEPTIONS:
+				#self.getItem(index, 'parent')
 				raise ModelFuckFail(msg)
 			else:
+				#childItem = self.getItem(index, 'parent')
 				print('ModelFuckFail - '+msg)
-				self.getItem(index, 'parent')
 				return QtCore.QModelIndex()
 		# ----------------------------------------------------------------------
 

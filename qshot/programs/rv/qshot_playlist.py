@@ -239,7 +239,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			    'audio':   _AudioPath(e['audio'] or '', 'version-audio'),
 			    'audio_offset_frames': _AudioOffset(e['audio_offset'], 'version-audio'),
 			    'hello-2sd2': '23-dmk',
-				'rotate': version.get('rotate', 0)
+				'rotate': e.get('rotate', 0)
 			})
 
 		elif PAGE_TYPE == 'Cut':
