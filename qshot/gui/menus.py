@@ -459,7 +459,11 @@ class ViewContextMenu(QtGui.QMenu):
 
 			if reply==QtGui.QMessageBox.Yes:
 				if operation=='delete':
-					retire.retire(entity_type, slected)
+					try:
+						retire.retire(entity_type, slected)
+					except Exception as err:
+						from qshot.lib.debug import show_stacktrace
+						show_stacktrace(self, err)
 				else:
 					retire.purge_shots(slected)
 				self.signal_reloadData.emit()

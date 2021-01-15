@@ -129,12 +129,14 @@ class SlateForm(QtGui.QWidget):#, shotform._FormBase):
 		if not thumbnail and '_thumbnail' in slate:
 			import qshot.thumbnail
 			thumbnail = qshot.thumbnail.extract_thumbnail(slate, sql=True)
-		if thumbnail:
+		if thumbnail and thumbnail!='not_extracted':
 			self.gui.button_shoot.setSource(thumbnail['thumbnail'],
 											thumbnail['filmstrip'])
 		else:
+			import qshot
 			self.gui.button_shoot.setIcon(
-				qicons2.Icon(qshot.storage(what='placeholders')+"/IndianHeadTestPattern16x9.png").getQIcon())
+				qicons.Icon(qshot.storage(what='placeholders')
+							+"/IndianHeadTestPattern16x9.png").getQIcon())
 
 		self._setting_initial_values = False
 		self._setSlateStatusButtons(None)

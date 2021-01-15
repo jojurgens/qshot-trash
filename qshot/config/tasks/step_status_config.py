@@ -268,7 +268,7 @@ STATUS_CONFIG = [
 	['deflickered',   'Deflickered',     'qicons.qshot.focus'],
 	['autocrop',      'AutoCrop',        'qicons.actions.crop_darkbg'],
 	['purge',         'Purge',           'qicons.actions.kill'],
-	['purged',        'Purged', ''],
+	['purged',        'Purged',          'qicons.actions.kill'],
 	['moved',         'Moved',           'qicons.actions.move_files'],
 	['redo',          'Redo',            'qicons.actions.redo_red'],
 	['anim_ready',    'Anim Ready',      'qicons.icons.very_happy'],

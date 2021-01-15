@@ -395,7 +395,7 @@ def setup_one_to_many(One, Many, print_=False, backref='', one_attr='', many_att
 		prent += ("{one_lower}_id', Integer,"
 		          "\n{space}ForeignKey('{one_name}.id', use_alter=True,"
 		          "\n{space}            name='{many_name}_{one_name}'))").format(**x)
-		print('%s\n\n#setup_one_to_many\n%s' % ('-'*80), prent)
+		print('%s\n\n#setup_one_to_many\n%s' % (('-'*80), prent))
 
 	# --------------------------------------------------------------------------
 	setattr(Many, x['one_lower']+'_id',

@@ -37,8 +37,12 @@ def cleanup_shots(projectname):
 def disconnect_orphan_slates(projectname):
 	slates = Slate.find(Slate.projectname==projectname,
 						Slate.status.in_(['purge']),
-						joined_load=['shots', 'assets', 'sequences'])
+						joined_load=['shots', 'assets', 'sequences', 'takes'])
+	errors = []
 	for sl in slates:
+		if sl.takes:
+			errors.append(sl)
+			continue
 		entities = sl.shots + sl.assets + sl.sequences
 		if entities:
 			print('%s - Remove entities: %s'
@@ -49,6 +53,8 @@ def disconnect_orphan_slates(projectname):
 			else:
 				sl.assets, sl.assetnames = [], ''
 			sl.sequences, sl.seqnames, sl.seqcount = [], '', 0
+	if errors:
+		print('Purged slate w takes', errors)
 
 
 def omit_orphan_slates(projectname):
