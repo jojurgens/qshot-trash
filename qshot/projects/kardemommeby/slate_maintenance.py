@@ -29,18 +29,7 @@ def cleanup_shots(projectname):
 						joined_load=['shots'])
 	shots = Shot.find(Shot.projectname==projectname, joinedload=['slates'], precommit=False)
 	for s in shots:
-		shotslates = sorted([sl for sl in s.slates
-							 if sl.status not in ('omt', 'purge')], key=lambda x: x.code)
-		slatenames = ' '.join(sorted([sl.code for sl in shotslates]))
-
-		if s.slatenames != slatenames:
-			print("Update slatenames on shot %s: '%s' > '%s'" % (s.code, s.slatenames, slatenames))
-			if not DRY_RUN:
-				s.slatenames = slatenames
-		if s.slate_count != len(shotslates):
-			print("Update slate_count on shot %s: %s > %i" % (s.code, s.slate_count, len(shotslates)))
-			if not DRY_RUN:
-				s.slate_count = len(shotslates)
+		api_slate._set_shot_slatenames_slatecount(s, dry_run=DRY_RUN, echo=True)
 	if not DRY_RUN:
 		Shot.commit()
 

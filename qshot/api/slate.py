@@ -194,12 +194,14 @@ def remove_entities(slate, entities, commit=True):
 
 def set_shots(slate, shots, commit=False):
 	slate._API_UPDATE_SLATE = True
+
 	shots = sorted(set(shots), key=lambda x: x.code)
 	slate.shots = shots
 	shotnames = [s.code for s in shots]
 	for shot in slate.shots: # need to update shlatenames/slatecount on any shots that are disconnected from slate here
-		shot.slatenames = ' '.join([sl.code for sl in shot.slates
-									if sl.status not in ('omt', 'rej', 'purge')])
+		#shot.slatenames = ' '.join([sl.code for sl in shot.slates
+		#							if sl.status not in ('omt', 'rej', 'purge')])
+		_set_shot_slatenames_slatecount(shot)
 
 	# Cheap hack to figure out if slate has default name (seqs/shots).
 	# If so, auto update the code
@@ -277,6 +279,10 @@ def _set_name_and_count_columns(slate, what, commit=True):#, entities):
 	elif what=='sequences':
 		slate.seqcount  = len(set(entities))
 		slate.seqnames  = ','.join(sorted(set([x.code for x in entities])))
+	elif what=='shots':
+		for s in entities:
+			assert isinstance(s, m.Shot), TypeError('Expected shot')
+			_set_shot_slatenames_slatecount(s, dry_run=False, echo=False)
 	else:
 		slate.takenames  = ','.join(sorted(set([x.code for x in entities])))
 		slate.takecount  = len(set(entities))
@@ -288,6 +294,26 @@ def _set_name_and_count_columns(slate, what, commit=True):#, entities):
 				slate[k] = value[0]
 	if commit:
 		slate.commit()
+
+
+def _set_shot_slatenames_slatecount(shot, dry_run=False, echo=False):
+	shotslates = [sl for sl in shot.slates if sl.status not in ('omt', 'purge')]
+	shotslates = sorted(set(shotslates), key=lambda x: x.code)
+	slatenames = ' '.join([sl.code for sl in shotslates])
+
+	if shot.slatenames != slatenames:
+		if echo:
+			print("Update slatenames on shot %s: '%s' > '%s'"
+			      % (shot.code, shot.slatenames, slatenames))
+		if not dry_run:
+			shot.slatenames = slatenames
+	if shot.slate_count != len(shotslates):
+		if echo:
+			print("Update slate_count on shot %s: %s > %i"
+			      % (shot.code, shot.slate_count, len(shotslates)))
+		if not dry_run:
+			shot.slate_count = len(shotslates)
+	return slatenames
 
 
 def merge_slates(slates):
