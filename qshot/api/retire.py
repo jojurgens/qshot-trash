@@ -655,6 +655,8 @@ def retire_take(rec, commit=True, totally=True):
 
 def retire_slate(rec, commit=True):
 	rec = resolve_entity('Slate', rec)
+	if rec.takes:
+		raise Exception('Cannot retire a slate that has takes')
 	retire = Retired(entity_type = rec.__tablename__,
 					 entity_id = rec.id,
 					 code = rec.code,
@@ -681,8 +683,13 @@ def retire_slate(rec, commit=True):
 	rec.code =  rec.code+'(RETIRED)'
 	rec.retired = True
 
-	for shot in shots:
+	from qshot.api import slate
+	for s in shots:
+		slate._set_shot_slatenames_slatecount(s)
+
+	for shot in shots: # shot = shots[0]
 		shot.slatenames = ' '.join([sl.code for sl in shot.slates])
+		shot.slate_count = len(shot.slates)
 
 	if commit:
 		rec.commit(catch_errors=False)

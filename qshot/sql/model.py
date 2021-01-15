@@ -699,7 +699,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 
 	sm_vfx             = sq.Column(sq.Unicode(1000), default=u'', info={'name': 'Vfx Notes'})
 	sm_mattepaint      = sq.Column(sq.Unicode(256),  default=u'', info={'name': 'Matte Paint'})
-	slatenames         = sq.Column(sq.Unicode(128),  default=u'')
+	slatenames         = sq.Column(sq.Unicode(128),  default=u'', info={'no_events': True})
 	slate_count        = sq.Column(sq.Integer,       default=0)
 
 ##		sm_custom_light    = sq.Column(sq.Unicode(128),  default=u'') # hardly used at all
@@ -915,11 +915,11 @@ class Slate(_b.EntityBase, DeclarativeBase,
 	assetnames  = sq.Column(sq.String(1024), default='')
 	seqnames    = sq.Column(sq.String(1024), default='')
 	shotnames   = sq.Column(sq.String(1024), default='')
-	takenames   = sq.Column(sq.String(1024), default='')
+	takenames   = sq.Column(sq.String(1024), default='', info={'no_events': True})
 
 	seqcount    = sq.Column(sq.Integer, default=0)
 	shotcount   = sq.Column(sq.Integer, default=0)
-	takecount   = sq.Column(sq.Integer, default=0)
+	takecount   = sq.Column(sq.Integer, default=0, info={'no_events': True})
 
 	animator         = sq.Column(sq.Unicode(32), default=u'')
 	lighting_camera  = sq.Column(sq.Unicode(32), default=u'')
@@ -937,6 +937,7 @@ class Slate(_b.EntityBase, DeclarativeBase,
 	##local_purged  = sq.Column(sq.Boolean, default=False)
 	##moved         = sq.Column(sq.Boolean, default=False)
 	machine       = sq.Column(sq.VARCHAR(32), default='')
+	naming        = sq.Column(sq.Integer, default=0)
 
 
 	@sq.orm.validates('shots', 'assets', 'sequences', 'takes')
