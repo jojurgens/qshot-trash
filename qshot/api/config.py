@@ -1,3 +1,4 @@
+from __future__ import print_function as _print_function
 __all__ = ['Config2']
 
 import os, time

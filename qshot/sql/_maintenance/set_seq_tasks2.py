@@ -60,7 +60,7 @@ CHANGES = {}
 CHANGE_SEQSTATUS = {}
 def do_the_shit(TASKS, commit=False, dry_run=False):
 	if not TASKS:
-		print( 'Warning: No tasks')
+		print('Warning: No tasks')
 		return
 
 	_ptable = pretty.PrettyTable(["Task code", "Column", "Same", "Old", "New"]) # Make a pretty table for printing, We'll add data to it as we loop through all the tasks

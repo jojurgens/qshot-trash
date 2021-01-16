@@ -250,9 +250,14 @@ def remove_entities(slate, entities, commit=True):
 
 def set_shots(slate, shots, commit=False):
 	slate._API_UPDATE_SLATE = True
+
 	shots = sorted(set(shots), key=lambda x: x.code)
 	slate.shots = shots
 	shotnames = [s.code for s in shots]
+	for shot in slate.shots: # need to update shlatenames/slatecount on any shots that are disconnected from slate here
+		#shot.slatenames = ' '.join([sl.code for sl in shot.slates
+		#							if sl.status not in ('omt', 'rej', 'purge')])
+		_set_shot_slatenames_slatecount(shot)
 
 	# Cheap hack to figure out if slate has default name (seqs/shots).
 	# If so, auto update the code
@@ -284,16 +289,29 @@ def set_shots(slate, shots, commit=False):
 	tagstr = '#'.join(sorted(set(tags.split('#'))))
 	slate.shot_tags = tagstr
 
-	takes = []
-	for s in shots:
-		if s.takes:
-			takes.extend([t for t in s.takes if not t.retired])
-	if takes:
-		slate.takes = takes
-	_set_name_and_count_columns(slate, 'takes', commit=False)
+##
+##	# Add all sets assigned to shots in slate as assets on slate
 
-	# Connect set assets on shots to slate (we don't care about other asset types)
-	_sync_shot_assets(slate, commit=False)
+	# Add seqs and takes from shots in slate
+	#sequences = list(set([s.sequence for s in shots if s.sequence])) or []
+	#if sequences:
+	seqs = list(set([s.sequence for s in slate.shots if s.sequence]))
+	slate.sequences = seqs
+	_set_name_and_count_columns(slate, 'sequences')
+
+	# Assign takes that exist on shot to new slate.
+	# No, wait, wjaaaaaaaT+???! You Eeeeeediot
+	#################takes = []
+	#################for s in shots:
+	#################	if s.takes:
+	#################		takes.extend([t for t in s.takes if not t.retired])
+	##if takes:
+	##	#takes2 = []
+	##	#for t in sorted(takes, key=lambda x: x.id):
+	##	#	if t not in takes2:
+	##	#		takes2.append(t)
+	##	slate.takes = takes
+	##	_set_name_and_count_columns(slate, 'takes', commit=False)
 
 	slate.moco = any(['moco' in str(s.tagstr) for s in shots])
 	foclength = sorted(set([s.sm_focallength for s in shots if s.sm_focallength]))
@@ -333,6 +351,10 @@ def _set_name_and_count_columns(slate, what, commit=True):#, entities):
 	elif what=='sequences':
 		slate.seqcount  = len(set(entities))
 		slate.seqnames  = ','.join(sorted(set([x.code for x in entities])))
+	elif what=='shots':
+		for s in entities:
+			assert isinstance(s, m.Shot), TypeError('Expected shot')
+			_set_shot_slatenames_slatecount(s, dry_run=False, echo=False)
 	else:
 		slate.takenames  = ','.join(sorted(set([x.code for x in entities])))
 		slate.takecount  = len(set(entities))

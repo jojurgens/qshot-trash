@@ -1,7 +1,8 @@
 # This would probably use 10 times less code - and be even 10 times harder to
 # understand - if it was done with Pandas
 
-from __future__ import division
+from __future__ import division as _division
+from __future__ import print_function as _print_function
 
 import os, sys, imp, time
 import datetime as dt
@@ -151,7 +152,7 @@ class StatusApp(qshot.core.Application):
 		dbstatuses = dict((x.code.split('_')[1].upper(), x) for x in dbstatuses)
 		if args.get('save'):
 			for statuscode, values in args['statuses'].items():
-				print '#dl3', statuscode, dbstatuses[statuscode], values
+				print('#dl3 %s %s %s' % (statuscode, dbstatuses[statuscode], values))
 				dbstatuses[statuscode].value = ','.join(values)
 			Config.commit()
 		self.refresh()
@@ -675,8 +676,9 @@ class Weeks(object):
 
 				try:
 					if print_:
-						print week['date'], 'count: %s, frames: %s' % (week['data']['total_entity_count'],
-						                                               week['data'].get('total_frames'))
+						print('%s, count: %s, frames: %s' % (week['date'],
+															 week['data']['total_entity_count'],
+															 week['data'].get('total_frames')))
 					entry['total_shotcount'] = week['data']['total_entity_count']
 					entry['total_frames'] = week['data'].get('total_frames')
 				except:
@@ -896,4 +898,4 @@ if __name__=='__main__':
 
 	del(_result)
 	_weekdata = _app.weekdata('kutoppen', ['anim','light','render','comp'])
-	print stopwatch.format_report(_app.stopwatch.get_last_aggregated_report())
+	print( stopwatch.format_report(_app.stopwatch.get_last_aggregated_report()))

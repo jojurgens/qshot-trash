@@ -2,7 +2,7 @@
 #       so they can't actually be used at the same time!
 #       We'll keep AssetCache, since couple of scripts use them,
 #       but this needs to be fixed!
-
+from __future__ import print_function as _print_function
 __all__ = ['CachedEntity', 'ProjectCache', 'TagCache', 'GigaCache']
 
 import time
@@ -30,7 +30,7 @@ class CachedEntity(BasicDict):
 		#return "<CachedEntity {'type': '%s', 'code': '%s', 'id': %s} at %s>" \
 		#       % (self.entity_type, self.code, self.id, address)
 		return "<CachedEntity (%s/%s/%s) at %s>" \
-		       % (self.entity_type, self.code, self.id, address)
+               % (self.entity_type, self.code, self.id, address)
 
 	def __getitem__(self, key):
 		return self.__dict__[key]
@@ -242,7 +242,6 @@ class TagCache(object):
 		return sorted(set(tags), key=lambda x: x.lower())
 		#class_._tags.setdefault(entity_type, {})
 		#class_._tags[project_id][entity_type] = sorted(set(tags), key=lambda x: x.lower())
-        #
 		#return class_._tags[project_id][entity_type]
 
 	@classmethod
@@ -478,12 +477,11 @@ class ProjectCache(object):
 			query =  ("SELECT {columns},year FROM Project"
 					  " WHERE ((year>={year} AND status!='active')"
 					  " OR properties LIKE '%show_in_old_projects_menu%')"
-			          " AND properties NOT LIKE '%test_project%'"
-			          " AND retired=0"
+					  " AND properties NOT LIKE '%test_project%'"
+					  " AND retired=0"
 					  " ORDER BY name").format(columns=', '.join(self._columns),
-			                                   year=dt.datetime.now().year-1)
-			self.__class__._more_projects_hack =\
-			    self._execute_query(query)
+											   year=dt.datetime.now().year-1)
+			self.__class__._more_projects_hack =self._execute_query(query)
 			self.projects.update(dict((p['code'],p) for p in self._more_projects_hack))
 		return self._more_projects_hack
 
@@ -632,13 +630,13 @@ def _test1():
 	##print 'SEQS'
 	##seqs = SequenceCache.get(project_id=bunny.id)
 	##assert sorted([q['code'] for q in seqs]) == ['08_a-team', '09_tree_trunk']
-    ##
+
 	##print 'SHOTS'
 	##shots = ShotCache.get(project_id=bunny.id)
 	##assert len(shots)==1
 	##shotnames  = sorted([q['c1ode'] for q in seqs]) == ['08_a-team', '09_tree_trunk']
 	##print shots
-    ##
+
 	##print 'TAGS'
 	##assert TagCache.get('Shot', project_id=bunny.id) == ['More Things', 'Stuff', 'stuff']
 	##print
@@ -650,7 +648,7 @@ def _test_thread():
 	qapp = QtGui.QApplication([])
 
 	def doodah(entities):
-		print 'got it', round(time.time()-tm, 3)
+		print('got it %s' % round(time.time()-tm, 3))
 		qapp.quit()
 	shotthread = __ApiCacheThread(None, 'Shot', 409)
 	shotthread.found_entities.connect(doodah)

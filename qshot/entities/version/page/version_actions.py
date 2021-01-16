@@ -1,3 +1,4 @@
+import os
 import qshot
 from qshot import Path, USERNAME
 from qshot.qt import QtGui, Qt, QtCore
@@ -16,10 +17,7 @@ def purge(widget, action, versions):
                                 QtGui.QMessageBox.No)
 
 	if reply==QtGui.QMessageBox.Yes:
-		bat = Path('R:/purgatory/history/%s_versions.bat').append_date(now=True)
-		bat.write(command)
-		bat.startfile()
-		print bat
+		os.system('start '+command)
 
 	if USERNAME == 'jo.jurgens':
 		clipboard = QtGui.QApplication.clipboard()

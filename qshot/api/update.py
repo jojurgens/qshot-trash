@@ -381,7 +381,7 @@ def set_column_value(entity_type, ids, column, value, return_type='dict'):
 ##			qshot._CUSTOM_COLUMNS # ide helper
 ##			data = entry['record'].extract()
 ##			##if entry[qc.api_customcolumn]:
-##			##	print( 'custom_column', data['code'])
+##			##	print('custom_column', data['code'])
 ##			##	from properties import fetch_custom_columns
 ##			if entity_type=='Shot':
 ##				from properties import fetch_custom_columns

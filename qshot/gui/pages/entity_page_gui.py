@@ -989,7 +989,7 @@ class PageDebugMenu(QtGui.QMenu):
 
 		qth.makeAction(self, 'Show Log Window',
 	            lambda: self.page.app18.execute_command(c.CMD_SHOW_LOGWINDOW),
-	            qshot._PACKAGES['logview'] + 'ui/atagar.com__section_devLog.png')
+	            qicons.icons.log)
 
 		qth.makeAction(self, 'Wing Debug',
 	                   lambda: self.page.app18.debug.wing_debug(),

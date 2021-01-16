@@ -1,3 +1,5 @@
+from __future__ import print_function as _print_function
+
 import os
 import subprocess
 import qshot
@@ -64,17 +66,6 @@ def bulk_create_tasks():
 	print(command)
 	LOG.info(command)
 	_run(command, start=True)
-
-def knutsen_to_google(*x):
-	# C:/qvisten_pipeline/qshit-dev/qshot/apps/export_tasks/export_gspread.py
-	path = os.path.normpath('%s/apps/export_tasks/export_gspread.py' % qshot.ROOT)
-	command = ('%s %s' % (qshot._PYTHON, path))
-	LOG.info(command);
-	_run(command, start=True)
-
-def msproject_sync():
-	LOG.info('')
-	os.startfile(qshot.ROOT + '/apps/ms_project_sync/MAIN.pyw')
 
 def run_jupyter():
 	LOG.info('')

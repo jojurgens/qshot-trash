@@ -1,3 +1,5 @@
+from __future__ import print_function as _print_function
+
 import time
 import qshot
 from qshot import constants as c

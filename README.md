@@ -3,8 +3,15 @@ qshot
 
 The pipeline that ate Tokyo
 
+3.1.26d (Janbuary 15)
+* Fix assigning seqs to slates
+* Don't ovewrite take assignments wen creati8ng slates on shots that already 
+  have a slate with takes
+* Don't retire slates that have takes; update slatenames on shots 
+  when retiring slates
 
-3.1.26
+
+3.1.26 (January 6, 2021)
 * Slate maintenance: 
  - Added set_take_status()
  - set_slate_dates()
@@ -33,12 +40,6 @@ The pipeline that ate Tokyo
 3.1
 November 2020 - Kardemommeby
 
-3.1.26
-* 3.1.26-beta - QTake: Option to switch between old and new style take.xml
-* scan_scene: Cleaning & fixing for Kardemomme
-* Slate maintenance - set slate names/count on shots; added disconnect_orphan_slates(); moving set_slate_dates();
-
-
 3.1.25 (Dec 14)
 * Slate.shot_tags
 * Slate takes tab: Filter by slate_id. not just shotname
@@ -65,6 +66,7 @@ November 2020 - Kardemommeby
 * Shoot server cleaning on KR-SM02 (such a mess)
 * Traktorbanen Tripletex, new Shot  Details
 * Repaired drag'n drop assets to shots
+
 
 3.1-beta19 (Dec 2)
 * Auto set version number on LightSetups

@@ -1,4 +1,6 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function as _print_function
+
 import qshot
 import qshot.sql.model as m
 import qshot.sql.events
@@ -28,8 +30,8 @@ def duplicate_sequence(entity, project, suffix='', commit=True):
 	new_entity = Sequence(entity.code + suffix,
                           project = project)
 	columns = entity.columns(relationships=False)
-	print '-' * 80
-	print new_entity
+	print('-' * 80)
+	print( new_entity)
 
 	for code in sorted(columns.keys()):
 		column = columns[code]
@@ -169,8 +171,8 @@ class DuplicateEntity(object):
 		data = self.get_data()
 		data.update(self.values)
 
-		print '-' * 120
-		print self.duplicate
+		print('-' * 120)
+		print( self.duplicate)
 		columns = sorted(set(self.columns.keys()+self.values.keys()))
 		for colname in columns:# sorted(self.columns.keys()):
 			value = data.get(colname)
@@ -279,7 +281,7 @@ if __name__=='__main__':
 
 
 
-
+"""
 if __name__=='__main__':
 	PROJECT = m.Project.find_one(m.Project.code=='solan1_textless2')
 	old_shots = m.Shot.find(m.Shot.tagstr.like('%q_imgText%'),
@@ -323,7 +325,7 @@ if __name__=='__main__':
 
 	if create_shots or create_versions:
 		Shot.commit()
-
+"""
 
 
 ##def duplicate_version(version, project, shot, suffix=''):

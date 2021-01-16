@@ -313,7 +313,7 @@ class _StatefulTabBar(QtGui.QTabBar):
 		Emit mousePressed when user clicks the currently active tab, so that we
 		can toggle tabWidget visibility upstairs. This doesn't catch the FIRST
 		click properly, but we'll deal with that later"""
-		##	print( """_StatefulTabBar.mouseReleaseEvent\n_previousClick: %s\nparentCollapsed: %s""" % (self._previousClick, self.parent().isCollapsed()))
+		##	print("""_StatefulTabBar.mouseReleaseEvent\n_previousClick: %s\nparentCollapsed: %s""" % (self._previousClick, self.parent().isCollapsed()))
 		if self.parent().isCollapsed(): # access parent, bah
 			self.mousePressed.emit(self.currentIndex())
 		elif (not self._previousClick is None

@@ -1,5 +1,7 @@
 # https://stackoverflow.com/questions/39492471/how-to-extend-the-logger-logging-class
 # https://github.com/symbolix/xlog_example
+from __future__ import print_function as _print_function
+
 import os, sys, time
 import traceback
 import logging
@@ -308,17 +310,6 @@ def addFileHandler(logger=None, logfile='',
 	formatter = logging.Formatter(format_template)
 	handler.setFormatter(formatter)
 	logger.addHandler(handler)
-
-def showWindow(level=DEBUG):
-	"""Enable logging over TCP/IP and show the funky Qt LogWindow"""
-	import qshot
-	import subprocess
-	addSocketHandler()
-	#cmd = '"%s" "%s/logview/MAIN.pyw"' % (qshot._PYTHONW, qshot.VENDOR_DIR)
-	cmd = '%s %s' % (qshot._PYTHONW, r'C:\qvisten_pipeline\qshot\packages\logview\logview\MAIN.pyw')
-	print(cmd)
-	subprocess.Popen(cmd)
-	QSHOT_LOGGER.setLevel(DEBUG)
 
 def chooseLevel(logger, tm, treshold=0.5):
 	if tm < treshold:

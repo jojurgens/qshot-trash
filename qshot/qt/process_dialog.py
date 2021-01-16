@@ -202,6 +202,11 @@ class ProcessWidget(QtGui.QWidget):
 
 		widget.ensureCursorVisible()
 
+		# The QTextEdit's textCursor() method returns a COPY of its cursor,
+		# not the real one so we have to set it with setTextCursor() method
+		# https://stackoverflow.com/questions/46040253/pyqt5-scroll-to-qtextedits-cursor
+		widget.setTextCursor(cursor)
+
 	def commandDone(self, exitCode):
 		_LOG.debug('Command finished')
 		if exitCode:

@@ -1,1 +1,0 @@
-from qshot.qt import QtCore, QtGui, Qt, QT_VERSION

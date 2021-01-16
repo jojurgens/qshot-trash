@@ -1,3 +1,4 @@
+from __future__ import print_function as _print_function
 __all__ = ['Status', 'Statuses', 'GalleryStatuses', 'get_statuses', 'get_all_statuses',
            'get_status_color', 'get_status_name_icon_weight', 'get_status_groups',
            'STATUS_GROUPS', 'STATUSES', 'GALLERY_STATUSES',
@@ -452,14 +453,12 @@ if __name__=='__main__':
 	task_statuses = get_statuses('Task', 'knutsen')
 
 
-	print 'solan take:\n\t',    '\n\t'.join(['%s-%s' % (st.progress, st.code) for st in take_statuses_solan])
-	print 'solan shot:\n\t',    '\n\t'.join(['%s-%s' % (st.progress, st.code) for st in shot_statuses_solan])
-	print 'solan version:\n\t', '\n\t'.join(['%s-%s' % (st.progress, st.code) for st in version_statuses_solan])
-
-	print 'knuts shot:\n\t',    '\n\t'.join(['%s-%s' % (st.progress, st.code) for st in shot_statuses_knut])
-	print 'knuts version:\n\t', '\n\t'.join(['%s-%s' % (st.progress, st.code) for st in version_statuses_knut])
-
-	print 'tasks:        \n\t', '\n\t'.join(['%s-%s' % (st.progress, st.code) for st in task_statuses])
+	print('solan take:\n\t'     + '\n\t'.join(['%s-%s' % (st.progress, st.code) for st in take_statuses_solan]))
+	print('solan shot:\n\t'     + '\n\t'.join(['%s-%s' % (st.progress, st.code) for st in shot_statuses_solan]))
+	print('solan version:\n\t'  + '\n\t'.join(['%s-%s' % (st.progress, st.code) for st in version_statuses_solan]))
+	print('knuts shot:\n\t'     + '\n\t'.join(['%s-%s' % (st.progress, st.code) for st in shot_statuses_knut]))
+	print('knuts version:\n\t'  + '\n\t'.join(['%s-%s' % (st.progress, st.code) for st in version_statuses_knut]))
+	print('tasks:        \n\t'  + '\n\t'.join(['%s-%s' % (st.progress, st.code) for st in task_statuses]))
 
 	# assert all are same instances
 	for i, st in enumerate(get_statuses('Take', 'solan2')):

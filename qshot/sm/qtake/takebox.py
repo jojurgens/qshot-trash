@@ -1,13 +1,12 @@
-import logging
 from functools import partial
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qtwidgets2 as qtw
 import qshot.config.tasks.status as cnf_status
 import qshot.qt.projexui
 import projexui.widgets.xtreewidget.xtreewidget as xtree
+import qshot.loggers2 as loggers
 
-LOG = logging.getLogger(__name__)
-_MOCK_DB = True
+
 
 class TakeWidget(QtGui.QGroupBox):
 	_defaultLayers = [
@@ -23,6 +22,7 @@ class TakeWidget(QtGui.QGroupBox):
 	createTakeSignal = QtCore.Signal(list, int)
 	openDirSignal = QtCore.Signal(list)
 	launchDragonSignal = QtCore.Signal(list)
+	_log = loggers.getLogger(__name__+'.TakeWidget')
 
 	def __init__(self, parent):
 		QtGui.QGroupBox.__init__(self, parent)
@@ -44,19 +44,22 @@ class TakeWidget(QtGui.QGroupBox):
 		self.setButtonState()
 
 	def _selectedTakes(self):
+		self._log.debug('')
 		selected = self.treeWidget.selectedData()
 		return [(sl['layer'], sl['takenum']) for sl in selected]
 
 	def createTakeCommand(self):
-		LOG.info('User pushed Create button')
+		self._log.info('User pushed Create button')
 		selected = self.treeWidget.selectedData()
 		self.createTakeSignal.emit(self._selectedTakes(),
 								   self.ui.takeXmlVersion.currentIndex())
 
 	def openDirCommand(self):
+		self._log.debug('')
 		self.openDirSignal.emit(self._selectedTakes())
 
 	def setTakes(self, takes):
+		self._log.debug('Set %i takes' % len(takes))
 		self.takes = takes or []
 		layernames = [t['layer'] for t in self.takes]
 		for default in self._defaultLayers:
@@ -77,6 +80,7 @@ class TakeWidget(QtGui.QGroupBox):
 			self.setButtonState()
 
 	def addTakes(self, layerNames):
+		self._log.debug('Add takes: %s' % ', '.join(layerNames))
 		takesByLayer = {}
 		for t in self.takes:
 			takesByLayer.setdefault(t['layer'], [])
@@ -97,15 +101,18 @@ class TakeWidget(QtGui.QGroupBox):
 		self.setTakes(self.takes)
 
 	def setTakeStatus(self, status):
+		self._log.debug('Set take status %s on %i take(s)' % (status, len(takes)))
 		slected = self.treeWidget.selectedData()
 		self.setTakeStatusSignal.emit(status, slected)
 
 	def _showAddTakesDialog(self):
+		self._log.debug('')
 		dlg = AddTakeDialog(self)
 		dlg.addLayers.connect(self.addTakes)
 		dlg.exec_()
 
 	def setButtonState(self, *x):
+		self._log.debug('')
 		slected = self.treeWidget.selectedData()
 		statusButtons = {
 			'rej': self.ui.b_rej,
@@ -138,14 +145,18 @@ class TakeWidget(QtGui.QGroupBox):
 
 class ListWidget(xtree.XTreeWidget):
 	stuffSelected = QtCore.Signal(list)
+	_log = loggers.getLogger(__name__+'.ListWidget')
 
 	def selectedData(self):
 		return [it.data(0, Qt.EditRole) for it in self.selectedItems()]
 
 	def selectionChanged(self, *itemSelection):
+		self._log.debug('ListWidget selection changed')
 		self.stuffSelected.emit(self.selectedData())
 
 class TakeList(ListWidget):
+	#_log = loggers.getLogger(__name__+'.TakeList')
+
 	def __init__(self, parent):
 		xtree.XTreeWidget.__init__(self, parent)
 		self._icons = dict((x.code, x.icon.QIcon) for x in cnf_status.get_statuses('Task',''))
@@ -181,6 +192,7 @@ class TakeList(ListWidget):
 
 class AddTakeDialog(QtGui.QDialog):
 	addLayers = QtCore.Signal(list)
+	#_log = loggers.getLogger(__name__+'.AddTakeDialog')
 
 	def __init__(self, parent):
 		QtGui.QDialog.__init__(self, parent)

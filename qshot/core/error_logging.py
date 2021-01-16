@@ -1,3 +1,5 @@
+from __future__ import print_function as _print_function
+
 import sys
 import warnings
 _PRINT_ERRORS = True

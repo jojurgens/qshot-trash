@@ -172,7 +172,8 @@ class CurrentStepDelegate(qgrid_delegates.BaseDelegate):
 
 	def _stepProgressStatus(self, seq):
 		step = seq['current_step']
-		if step in (None, ''):
+		if (step in (None, '')
+			or qshot.RELX+'tasks' not in seq):
 			return '', 0, ''
 
 		taskStatuses = dict((t['step'],t['status']) for t in seq[qshot.RELX+'tasks'])

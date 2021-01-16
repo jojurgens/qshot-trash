@@ -5,9 +5,9 @@ import sys as _sys
 from _qshot_bootstrap import (__version__, __doc_version__,
                               __detailed_version__, __deploy__, deploy_config,
                               USERNAME, HOSTNAME, EXECUTABLE, DEV, DEBUGMODE, __id__,  __id2__,
-                              QT_VERSION, ROOT, PACKAGE_ROOT, VENDOR_DIR, ROOT_PACKAGE,
+                              QT_VERSION, ROOT, PACKAGE_ROOT, VENDOR_DIR,
                               LOCATION as _LOCATION, GUI_STYLE as _GUI_STYLE,
-                              PACKAGES as _PACKAGES, KARDEMOMME_FIXES as _KARDEMOMME_FIXES)
+                              KARDEMOMME_FIXES as _KARDEMOMME_FIXES)
 
 from sql.database import DatabaseConfig
 database_config = DatabaseConfig()
@@ -65,12 +65,12 @@ def assetdir(project, asset, step=''):
 	return assetpath_old.assetdir(project, asset, step)
 
 def playlist():
-	print( 'import qshot; qshot.playlist()')
+	print('import qshot; qshot.playlist()')
 	import qshot.programs.maya.playlist
 	qshot.programs.maya.playlist.qPlayList()
 
 def playblast():
-	print( 'import qshot; qshot.playblast()')
+	print('import qshot; qshot.playblast()')
 	import qshot.programs.maya.playblast_gui
 	qshot.programs.maya.playblast_gui.PlayblastGui()
 
@@ -81,7 +81,7 @@ def qshot(*args, **kwargs):
 	return app, window
 
 def qload():
-	print( 'import qshot; qshot.qload()')
+	print('import qshot; qshot.qload()')
 	import qload.manage as mng
 	return mng.launch()
 

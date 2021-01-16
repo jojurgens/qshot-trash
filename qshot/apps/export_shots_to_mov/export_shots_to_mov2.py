@@ -111,15 +111,15 @@ FLAGS = {
 ##	versions = api._fnd('Version', filters)
 ##	versions
 ##
-##	print( '%i versions: %s sec' % (len(versions), round(time.time()-tm, 3)))
+##	print('%i versions: %s sec' % (len(versions), round(time.time()-tm, 3)))
 ##
 ##	tm = time.time()
 ##	version_shots = versions.fetch_shots()
-##	print( '%i shots: %s sec' % (len(version_shots), round(time.time()-tm, 3)))
+##	print('%i shots: %s sec' % (len(version_shots), round(time.time()-tm, 3)))
 ##
 ##	tm = time.time()
 ##	version_movies = versions.fetch_movies()
-##	print( '%i movies w shots: %s sec' % (len(version_movies), round(time.time()-tm, 3)))
+##	print('%i movies w shots: %s sec' % (len(version_movies), round(time.time()-tm, 3)))
 ##
 ##	# In order to use the rv functionality, we need to set the latest_version
 ##	# field on each shot, since that's the way it works with QshotWindow. Note
@@ -217,7 +217,7 @@ def export_quicktime(entity_type,
                      dry_run = False):
 
 	# export_quicktime > do_submit  > submit_batch_command
-	##print( """import qshot.apps.export_shots_to_mov)
+	##print("""import qshot.apps.export_shots_to_mov)
 	kwargs = locals().copy()
 	kwargs.pop('entities')
 	LOG.info('export_quicktime')
@@ -276,7 +276,7 @@ ex.export_quicktime('{etyp}', {ent_ids},
 		print('\nOVERWRITE MOVIES\n  ' +
 	          '\n  '.join(['%s > %s' % (x['version_code'],x['movie']) for x in UPDATE]))
 
-	print( '-' * 100)
+	print('-' * 100)
 
 	if kwargs.get('execute_local'):
 		movs = []
@@ -337,7 +337,7 @@ ex.export_quicktime('{etyp}', {ent_ids},
 			print('Re-rendering %i identical movies' % len(result['same']))
 
 		if not execute_local_main_thread:
-			print( 'Running local jobs in separate process. You can close this window now')
+			print('Running local jobs in separate process. You can close this window now')
 	else:
 		print('\n'.join(did_what))
 		print('-'*80)
@@ -632,11 +632,11 @@ ex.main(project = '{project}',
 if __name__=='__main__':
 	if qshot.DEV:
 		qshot.wing()
-	print( '-'*80)
+	print('-'*80)
 	LOG.info(' '.join(sys.argv))
 	print(sys.argv)
 	print('" "'.join(sys.argv))
-	print( '-'*80)
+	print('-'*80)
 	FLUSH()
 
 	import argparse
@@ -654,7 +654,7 @@ if __name__=='__main__':
 	for k in ('seqs', 'shots', 'steps'):
 		if flags[k]:
 			flags[k] = flags[k].replace(' ', '').split(',')
-	print( ' '.join(sys.argv))
+	print(' '.join(sys.argv))
 	import pprint
 	pprint.pprint(flags)
 	result = main(**flags)

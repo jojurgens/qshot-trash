@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function as _print_function
 __all__ = ['Importer', 'ImportEdl'] # , 'KnertenImportApp', 'SabeltannImportApp'
 
 """
@@ -832,7 +833,7 @@ class ImportEdl(object):
                           else 'Updated version %s') % ch['version_id'])
 			text.append('\n'.join(entry))
 			text.append('-' * 60)
-		print '\n'.join(text)
+		print('\n'.join(text))
 
 	def _setup_logfile(self):
 		dry_run_folder = 'dry_run/' if self.dry_run else ''

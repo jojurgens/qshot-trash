@@ -1,3 +1,5 @@
+from __future__ import print_function as _print_function
+
 import datetime as dt
 import logging
 import qshot

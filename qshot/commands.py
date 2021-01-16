@@ -9,6 +9,8 @@ Maybe the logic should be that commands are straightforward functions that
 do just one thing, whereas actions are more complex, do more and support
 threading, gui callbacks and so on.
 """
+from __future__ import print_function as _print_function
+
 import subprocess
 import qshot
 from qshot import constants as c
@@ -114,7 +116,7 @@ def get_asset_thumbnail(projectname, assetname, errors='warn'):
 		if errors == 'strict':
 			raise qshot.exc.QueryError(message)
 		elif errors=='warn':
-			print error
+			print( error)
 		return None
 	if asset[0].thumbnail:
 		return asset[0].thumbnail['thumbnail_path']
@@ -237,13 +239,13 @@ if __name__=='__main__':
 	(used by qshot interally) and an Icon object. The Icon object represents the
 	path to the icon, and holds cached QPixmap and QImage instances of the
 	object, so that y ou dont have to create them over and over again."""
-	print 'STATUSES'
+	print('STATUSES')
 	for st in get_task_statuses('knutsen'):
-		print st.code, st.name, st.icon
+		print('%s %s %s' % (st.code, st.name, st.icon))
 
-	print 'STEPS'
+	print('STEPS')
 	for st in get_asset_steps('knutsen'):
-		print st.code, st.name, st.icon
+		print('%s %s %s' % (st.code, st.name, st.icon))
 
 	"""
 	# using an icon
@@ -254,7 +256,5 @@ if __name__=='__main__':
 	button.setIcon(status_dict['ip'].icon.QIcon)
 	"""
 
-
-if __name__=='__main__':
 	tits = get_asset_tasks('knutsen', 'ludvigsen')
 	tits

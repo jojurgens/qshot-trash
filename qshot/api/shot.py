@@ -1,3 +1,4 @@
+from __future__ import print_function as _print_function
 __all__ = ['apply_audio', 'create', 'get_next_shotnumber', 'linked_master_versions',
            'linked_tasks', 'linked_versions', 'shot_searchstring', 'test_clean_searchtext',
            'test_split_seq_shot', 'test_wildcard_text']
@@ -85,13 +86,13 @@ def linked_tasks(shots): # not in use yet
 
 	tm = time.time()
 	all_tasks = TaskList()._inject_data(tasks)
-	print '    fetch_tasks A inject: %s sec' % (round(time.time()-tm, 3))
+	print('    fetch_tasks A inject: %s sec' % (round(time.time()-tm, 3)))
 	tm = time.time()
 
 	# merge tasks and shots so that tasks have a shot entry and shots have a task list
 	_base.merge_parents_children(self, 'tasks',
                             all_tasks, 'shot', 'shot_id')
-	print '    fetch_tasks B merge: %s sec' % (round(time.time()-tm, 3))
+	print('    fetch_tasks B merge: %s sec' % (round(time.time()-tm, 3)))
 	tm = time.time()
 
 	# map the 'tasks' entries on each shot to TaskList
@@ -102,8 +103,8 @@ def linked_tasks(shots): # not in use yet
 			x.tasks._inject_data(tasks, make_nice=False)
 		if 'qshot-dev' in tasks:
 			x.TASKS = dict((t.step, t) for t in x.tasks) # just to make life easy
-	print '    fetch_tasks C cast: %s sec' % round(time.time()-tm, 3)
-	print 'fetch %i tasks: %s sec total' % (len(all_tasks), round(time.time()-TM, 3))
+	print('    fetch_tasks C cast: %s sec' % round(time.time()-tm, 3))
+	print('fetch %i tasks: %s sec total' % (len(all_tasks), round(time.time()-TM, 3)))
 	return all_tasks
 
 
@@ -758,7 +759,7 @@ def test_clean_searchtext():
 			_ShotNameMatch._clean_searchtext(pattern)
 			raise AssertionError("%i: Passed '%s' - expected cleaned string %s; got '%s'"
 			                     % (i, pattern, expect_cleaned, cleaned))
-	print 'test_clean_searchtext() - all tests passed'
+	print('test_clean_searchtext() - all tests passed')
 
 
 def test_split_seq_shot():
@@ -773,7 +774,7 @@ def test_split_seq_shot():
 			_ShotNameMatch._split_seq_shot(cleaned)
 			raise AssertionError("%i: Passed '%s' - expected seq/shot %s; got '%s'"
 			                     % (i, pattern, [expect_seq, expect_shot], [seq, shot]))
-	print 'test_split_seq_shot() - all tests passed'
+	print('test_split_seq_shot() - all tests passed')
 
 
 def test_wildcard_text(print_=False):
@@ -792,9 +793,10 @@ def test_wildcard_text(print_=False):
 
 ##			print "%s%s" % (pattern.ljust(10,'.'), wildcardstring)
 
-			print "%s%s[%s, %s] '%s' - %s" % (ljust(pattern), ljust(cleaned),
-				                         rjust(seq), rjust(shot),
-				                         wildcardstring, fnmatch('q001.1_s001.0', wildcardstring))
+			print("%s%s[%s, %s] '%s' - %s"
+				   % (ljust(pattern), ljust(cleaned),
+					  rjust(seq), rjust(shot),
+					  wildcardstring, fnmatch('q001.1_s001.0', wildcardstring)))
 
 ##		if  expect_wildcardstring != wildcardstring:
 ##			_ShotNameMatch._wildcard_text(seq, shot)
@@ -808,7 +810,7 @@ def test_wildcard_text(print_=False):
 ##		if _dontmatch:
 ##			for dontmatch in _dontmatch:
 ##				assert not fnmatch(dontmatch, wildcardstring)
-	print 'test_wildcard_text() - all tests passed'
+	print('test_wildcard_text() - all tests passed')
 
 
 
@@ -846,41 +848,3 @@ def get_next_shotnumber(shots, insert_after=None):
 		shotnum = int(str(shotnum).split('.')[0]) + 1
 		return shotnum
 	raise NotImplementedError('insert_after')
-
-if __name__=='__main__':
-##	test_clean_searchtext()
-##	test_split_seq_shot()
-	test_wildcard_text(True)
-"""
-if __name__=='__main__':
-	_merge_shots([24646, 24647], 'q008.7_s043.5', 38915)
-
-
-if __name__=='__main__':
-
-	shots = api.find('Shot', projectname='solan2')
-	shots.fetch_versions()
-	shots.expire()
-	shots
-"""
-
-"""
-if __name__=='__main__':
-	shots = m.Shot.find(m.Shot.projectname=='elias',
-		                m.Shot.seqname=='q003.0')
-	for s in shots:
-		s.audio = r'N:/elias/footage/q003.0/audio/%s_v001.wav' % s.code
-		s.audio_offset = 0
-	m.Shot.commit()
-"""
-
-"""
-if __name__=='__main__':
-	shots = m.Shot.find(m.Shot.projectname=='hakkebakke',
-		                m.Shot.audio.like('%[%'))
-	for s in shots:
-		print s, '\n\t',s.audio
-		s.audio = s.audio.replace('[Vo|VoMu]', 'VoMu')
-		print '\t',s.audio,'\n'
-	m.Shot.commit()
-"""

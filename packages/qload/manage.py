@@ -194,7 +194,7 @@ if __name__=='__main__':
 	_main()
 
 	if 'coverage' in sys.argv:
-		print( 'Writing coverage report')
+		print('Writing coverage report')
 		cov.stop()
 		cov.html_report(directory=cov_dir)
 		print( cov_dir)

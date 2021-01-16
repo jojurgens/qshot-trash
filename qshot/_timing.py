@@ -390,7 +390,7 @@ def _print_table(label, data, show_calls=True, minimum=0.049, do_print=True):
 	if do_print and table_has_rows:
 		print('{0}\n{label}\n{table}'.format('='*100, **locals()))
 		##if  skip:
-		##	print( 'Skipped %i entries with value below %s' % (skip, minimum))
+		##	print('Skipped %i entries with value below %s' % (skip, minimum))
 		return table
 	elif table_has_rows:
 		return table

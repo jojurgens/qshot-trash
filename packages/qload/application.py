@@ -382,7 +382,7 @@ def screenGrab(APPX, entities):
 def _launch_parented_single_instance(parent):
 	"""Used to show QLoad inside Maya (I think)"""
 	import time, sys, weakref
-	print( 'import qshot; qshot.qload()')
+	print('import qshot; qshot.qload()')
 	import qshot
 	if not parent and 'maya' in sys.executable:
 		import qshot.qt
@@ -399,7 +399,7 @@ def _launch_parented_single_instance(parent):
 		splashscreen = _show_splashscreen('qshot_loader.jpg')
 
 		import qload.application as pub_app
-		print( 'QLOAD imports {0:.3f} seconds'.format(time.time()-tm))
+		print('QLOAD imports {0:.3f} seconds'.format(time.time()-tm))
 		tm = time.time()
 
 		appx = pub_app.QloadApp()
@@ -409,8 +409,8 @@ def _launch_parented_single_instance(parent):
 		splashscreen.deleteLater()
 		parent._qload2_app = weakref.proxy(appx)
 
-		print( 'QLOAD build {0:.3f} seconds'.format(time.time()-tm))
-		print( 'QLOAD total {0:.3f} seconds'.format(time.time()-tm))
+		print('QLOAD build {0:.3f} seconds'.format(time.time()-tm))
+		print('QLOAD total {0:.3f} seconds'.format(time.time()-tm))
 	else:
 		parent._qload2_app.show()
 	return parent._qload2_app

@@ -1,3 +1,4 @@
+from __future__ import print_function as _print_function
 import os, sys, imp, time
 
 if __name__=='__main__': # Add Qshot to sys.path hack
@@ -187,7 +188,7 @@ class ShotStatus(object):
 			if t['entity_id'] in tasks_by_entity_id:
 				tasks_by_entity_id[t['entity_id']]['tasks'][t['step']] = t
 			else:
-				print 'Unknown task:', t
+				print('Unknown task: %s' % t)
 
 		return tasks_by_entity_id
 
@@ -434,7 +435,7 @@ class ShotStatus(object):
 					msg = ("Multiple '%s' values on %s/%s/%s: %s" \
 				           % (k, seqname, status_entry['_STEP'], status_entry['_STATUS'], seqnumbers_str))
 					self.error_messages.append(msg)
-					print msg
+					print( msg)
 
 					# For `days_adjust` and `bid_days`, use the lowest none-zero value.
 					# For worked, use highest value. It's better to get wrong numbers
@@ -690,7 +691,7 @@ def print_table(shotstatus, project_statuses, statuses, print_=True):
 		                   round(stepdata['step_worked'],2)])
 			table.add_row(['','','','','','',''])
 	if print_:
-		print table
+		print( table)
 	return table
 
 
@@ -756,7 +757,7 @@ def main(projectname, snapshot_dir='', print_=True, return_table=True):
 
 		cache_status.write(data, pickle=True)
 		cache_tasks.write(tasks, pickle=True)
-		print 'Saved cache:\n',cache_status,'\n',cache_tasks
+		print('Saved cache:\n%s\n%s' % (cache_status, cache_tasks))
 
 	if return_table:
 		return shotstatus, table

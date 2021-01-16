@@ -1,7 +1,8 @@
+from __future__ import print_function as _print_function
+
 __all__ = ['catch_errors', 'swallow', 'RAISE_HELL',
            'get_rollbar', 'get_page_module', 'compatibility',
            'extract_thumbnail']
-
 import os, sys
 import warnings
 import traceback
@@ -100,10 +101,10 @@ class DebugHelpers(object):
 		self._module = qshot.lib.debug # such a lazxy import
 
 	def show_logwindow(self, *x):
-		import qshot.loggers2
+		import qshot.lib.debug
 		from qshot import constants as c
 		c.CMD_SHOW_LOGWINDOW # ide helper
-		qshot.loggers2.showWindow()
+		qshot.lib.debug.show_logwindow()
 
 	def wing_debug(self, *x): # deprecate?
 		self._module.wing()
@@ -344,7 +345,7 @@ def _entity_hash(entities, update_entity=True, include_projectname=True,
 			    'code': entity['code'],
 			    'id': None if ent_id is None else int(ent_id)
 			}
-			if 'name' in data and include_name:
+			if 'name' in data and include_name and entity['entity_type']!='Slate':
 				hush['name'] = data['name']
 
 			if include_projectname and 'projectname' in data:

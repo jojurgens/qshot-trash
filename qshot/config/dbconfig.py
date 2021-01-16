@@ -22,6 +22,7 @@ first time ``show_rabbit_button.getbool()`` is called.
 Note: Avoid using ``GROUP BY`` in these queries. With big tables, that is
 actually a lot slower than just fetching everything.
 """
+from __future__ import print_function as _print_function
 
 import time
 import qshot

@@ -1,3 +1,4 @@
+from __future__ import print_function as _print_function
 import pprint
 
 import qshot
@@ -52,14 +53,14 @@ class ChangeList(object):
 			picklefile_cutlist.write(self.importer.cuts, pickle=True)
 			pickle_cutlist = picklefile_cutlist.read(pickle=True)
 		except Exception as err1:
-			print 'pickle error', repr(err1), picklefile_cutlist
+			print('pickle error %s %s' % (repr(err1), picklefile_cutlist))
 
 		try:
 			picklefile_data = Path(f.format('data'))
 			picklefile_data.write(self.data, pickle=True)
 			pickle_data = picklefile_data.read(pickle=True)
 		except Exception as err2:
-			print 'pickle error', repr(err2), picklefile_cutlist
+			print('pickle error %s %s' % (repr(err2), picklefile_cutlist))
 
 		text = 'import datetime\nfrom qshot import Path\n\n'+pprint.pformat(self.data)
 		prettyprinted = Path(f.replace('.pcl','.py').replace('_{0}','')).write(text)
@@ -204,7 +205,7 @@ class Html(object):
 						  else 'Updated version %s (%s)') % (ch['version']['code'], ch['version']['id']))
 			text.append('\n'.join(entry))
 			text.append('-' * 60)
-		print '\n'.join(text)
+		print('\n'.join(text))
 
 	def changecount(self):
 		text = []
