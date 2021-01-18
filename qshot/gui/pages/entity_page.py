@@ -827,8 +827,13 @@ class EntityPage(object):
 			self._logload.debug('EntityPage._initialLoad - already loaded; abort')
 		else:
 			self._logload.debug('EntityPage._initialLoad')
-			if force or self.config_page['auto_load']:
-				self.loadManager.gigaLoad(None, caller='_initialLoad>')
+			if force or self.config_page.auto_load:
+				if self.config_page.page_without_filters:
+					filters = {'conditions': [['project_id', 'is', self.project['id']]],
+							   'operator': 'all'}
+				else:
+					filters = None
+				self.loadManager.gigaLoad(filters, caller='_initialLoad>')
 				self.config_page['auto_load'] = -1
 			elif self.sidebar and self.sidebar.hasFilters():
 				self.loadManager.gigaLoad(None, caller='_initialLoad() - hasFilters')
