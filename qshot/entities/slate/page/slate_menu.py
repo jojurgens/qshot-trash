@@ -19,7 +19,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 						enabled = len(self.selected)>1)
 
 	def mergeSlates(self):
-		merged = ac.merge_slates(self, self.selectedEntities())
+		selected = self.selectedEntities()
+		merged = ac.merge_slates(self, selected)
 		if merged:
-			self.reloadFromMenuSignal.emit({'include_ids': [merged['id']],
+			forceLoad = [merged['id']] + [x['id'] for x in selected]
+			self.reloadFromMenuSignal.emit({'include_ids': forceLoad,
 											'select_rows': [merged['id']]})

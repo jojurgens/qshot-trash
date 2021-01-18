@@ -658,7 +658,10 @@ class GridLoader(object):
 											  'conditions': [['project_id', 'is', self.DADDY.config_page.project['id']]]}}
 
 		elif include_ids:
-			filters['include_ids'] = include_ids
+			if 'include_ids_2021' in filters:
+				filters['include_ids_2021'].extend(include_ids)
+			else:
+				filters['include_ids_2021'] = include_ids
 
 		self.load17(filters, caller=caller, force=True, clear=clear,
 		            clear_subtabs=False, select_rows=select_rows,
