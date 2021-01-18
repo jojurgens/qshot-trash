@@ -81,7 +81,6 @@ class LoadManager(object):
 		                                     force = force,
 		                                     inject = inject,
 		                                     injectRows2018 = injectRows2018,
-		                                     ##limit = self.pageConfig.loadRowLimit
 			                                 )
 
 		self.page.widget.setCursor(Qt.ArrowCursor)
@@ -89,25 +88,6 @@ class LoadManager(object):
 		if not self.pageConfig.is_subtab and hasattr(self.page.app18.window, 'statusbar_contents'):
 			self.page.app18.window.statusbar_contents.setStatusbarInfo(self.page, None)
 		self._logload.debug(self.__class__.__name__+".load() done")
-
-	def managerReload(self, caller='',
-	                  loadRowLimit = None,
-	                  clear = False,
-	                  filters = None,
-	                  force_load = None, # decrepating
-	                  include_ids = None,
-	                  select_rows = None,
-	                  busyCursor = True,
-	                  emit_selection_changed = False):
-		args = locals().copy(); del(args['self'],args['loadRowLimit'])
-		##if loadRowLimit is not None:
-		##	self.pageConfig.loadRowLimit = loadRowLimit
-		##	args['limit'] = self.pageConfig.loadRowLimit
-
-		self.page.widget.setCursor(Qt.BusyCursor)
-		#isinstance(self.page.pageGrid.LOADER, entity_gridX_load.GridLoader)
-		self.page.pageGrid.LOADER.reload17(**args)
-		self.page.widget.setCursor(Qt.ArrowCursor)
 
 	def delayedLoadPanels(self, rows): # 3i93jd QuickScrub
 		"""Used only by Shot Details page"""
@@ -357,8 +337,7 @@ class EntityPage(object):
 				lambda *x: self.widget.signal_data_loaded.emit(*x))
 
 			grid.signal_reload_no_limit_for_fucks_sake.connect(
-				lambda *x: self.reloadGridFromPage('Controller.signal_reload_no_limit_for_fucks_sake',
-			                                       loadRowLimit=0))
+				lambda *x: self.reloadGridFromPage('Controller.signal_reload_no_limit_for_fucks_sake'))
 
 			def emitSelectionChangedSignal(signal, gridSelectionData):
 				gridSelectionData[qgconst.SL_PAGE] = self
@@ -409,10 +388,6 @@ class EntityPage(object):
 
 	def reloadGridFromPage(self, *args, **kwargs):
 		self.loadManager.managerReload(*args, **kwargs)
-
-	def reloadPanel(self, pageType, force=False):
-		"Do a reload of any right side or bottom panel. Not fully implemented yet"""
-		print "self.GUI.sub_tabs.reloadPanel(pageType)"
 
 	def onControllerLoaded(self, sourceData):
 		"""Called when Controller emits ``signal_dataLoaded`` - sets same data in
