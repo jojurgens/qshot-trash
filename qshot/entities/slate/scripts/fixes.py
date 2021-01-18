@@ -100,7 +100,7 @@ def rename_slates(projectname):
 ##	#                             Slate.status.in_(['new', 'wtg']),
 ##	#                             joined_load=['takes', 'shots'])
 ##	#slates_w_takes = Slate.find(Slate.projectname==projectname,
-##	#                             Slate.takes.any(),
+##	#                             Slate.takes.any(),a
 ##	#                             Slate.status.in_(['new', 'wtg']),
 ##	#                             joined_load=['takes'])
 ##	slates = Slate.find(Slate.projectname==projectname,

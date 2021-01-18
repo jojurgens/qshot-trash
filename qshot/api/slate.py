@@ -86,12 +86,12 @@ def _get_code(slate, shots):
 	shotnames = [x['code'] for x in sorted(shots, key=lambda x: x['code'])]
 	if not shotnames:
 		return 'Empty Slate'
-	if slate.code==shotnames[0]:
+	if slate.code.replace('-', '.')==shotnames[0]:
 		# No need to change code here
 		return slate.code
 
 	for suffix in [''] + list('bcdefghijklmnopqrstuvwxyz'):
-		code = shotnames[0]+suffix
+		code = shotnames[0].replace('.', '-') + suffix
 		slates_w_code = _slates_with_code(slate, code)
 		if not slates_w_code:
 			return code
