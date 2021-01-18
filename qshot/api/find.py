@@ -47,6 +47,7 @@ def _fnd(entity_type,
          text_search = '',
          qq_linked = None,
          expressions = None,
+		 include_ids_2021 = None,
 
          columns    = None,
          qq_group_by   = None,
@@ -99,7 +100,7 @@ def _fnd(entity_type,
 	magic, expressions, qq_linked, custom_filters = \
 	    _check_arguments(magic, expressions, qq_linked, custom_filters, kwargs)
 
-	expressions, fancyfilters, conditions, text_search = \
+	expressions, fancyfilters, conditions, text_search, include_ids_2021 = \
         _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_search)
 
 	if conditions and fancyfilters:
@@ -127,6 +128,30 @@ def _fnd(entity_type,
 		conditions, fancyfilters, project = \
 		    _inject_project_condition_or_filterfucker(project, conditions, fancyfilters)
 
+	if include_ids_2021:
+		# Force including matching records regardless of what results filters/conditions will yield
+		if fancyfilters:
+			conditions = {
+				'operator': 'any',
+				'conditions': [
+					['id', 'is', include_ids_2021],
+					{
+						'operator': 'all',
+						'conditions': [
+							fancyfilters
+							]
+					}
+				]
+			}
+			fancyfilters = None
+		else:
+			conditions = {
+				'operator': 'any',
+				'conditions': [
+					['id', 'is', include_ids_2021],
+					conditions,
+				]}
+
 	initial_args = locals().copy()
 	initial_args = _sanitize_find_arguments(initial_args)
 
@@ -148,7 +173,8 @@ def _fnd(entity_type,
 	for k in ('conditions', 'text_search', 'sequences', 'fancyfilters',
 	          'columns', 'column_names', 'qq_group_by', 'order_by', 'caller', 'query_name',
 	          'project', 'joinedload', 'expressions', 'qq_linked', 'custom_filters',
-	          'goddamn_linked_task_hack', 'map_entity', 'include_retired'):
+	          'goddamn_linked_task_hack', 'map_entity', 'include_retired',
+			  ):
 		if k in ARGS:
 			QUERY_ARGS[k] = ARGS.pop(k)
 
@@ -253,7 +279,7 @@ def _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_s
 	... so figure out what it argument is, and set the other filter arguments accordingly."""
 	expressions = list(expressions)
 	if magic is None or magic=={'custom_search_filter': False}:
-		return expressions, fancyfilters, conditions, text_search
+		return expressions, fancyfilters, conditions, text_search, None
 
 	if 'BinaryExpression' in str(magic): # f18, deprecated. Will be caught upstairs
 		expressions.append(magic)
@@ -264,7 +290,7 @@ def _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_s
 	elif isinstance(magic, (int, long)):
 		if fancyfilters or conditions or text_search:
 			raise ArgumentError('cannot pass fancyfilters, conditions, text_search when first argument is id')
-		return ['id','is',magic], None, None
+		return ['id','is',magic], None, None, None
 
 	elif isinstance(magic, dict):
 		text_search = magic.pop('text_search', None)
@@ -281,11 +307,13 @@ def _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_s
 				msg = ('Unable to extract text_search, conditions'
 				       ' or fancyfilters from first positional argument')
 				qshot.RAISE_HELL(msg)
+		include_ids_2021 = magic.pop('include_ids_2021', None)
 
 	elif isinstance(magic, list):
 		fancyfilters = magic
+		include_ids_2021 = None
 
-	return expressions, fancyfilters, conditions, text_search
+	return expressions, fancyfilters, conditions, text_search, include_ids_2021
 
 def _gui_find(*args, **kwargs):
 	"""Route all queries from Qshot gui through here, to simplify debugging"""

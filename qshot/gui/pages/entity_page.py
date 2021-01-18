@@ -81,7 +81,6 @@ class LoadManager(object):
 		                                     force = force,
 		                                     inject = inject,
 		                                     injectRows2018 = injectRows2018,
-		                                     ##limit = self.pageConfig.loadRowLimit
 			                                 )
 
 		self.page.widget.setCursor(Qt.ArrowCursor)
@@ -89,25 +88,6 @@ class LoadManager(object):
 		if not self.pageConfig.is_subtab and hasattr(self.page.app18.window, 'statusbar_contents'):
 			self.page.app18.window.statusbar_contents.setStatusbarInfo(self.page, None)
 		self._logload.debug(self.__class__.__name__+".load() done")
-
-	def managerReload(self, caller='',
-	                  loadRowLimit = None,
-	                  clear = False,
-	                  filters = None,
-	                  force_load = None, # decrepating
-	                  include_ids = None,
-	                  select_rows = None,
-	                  busyCursor = True,
-	                  emit_selection_changed = False):
-		args = locals().copy(); del(args['self'],args['loadRowLimit'])
-		##if loadRowLimit is not None:
-		##	self.pageConfig.loadRowLimit = loadRowLimit
-		##	args['limit'] = self.pageConfig.loadRowLimit
-
-		self.page.widget.setCursor(Qt.BusyCursor)
-		#isinstance(self.page.pageGrid.LOADER, entity_gridX_load.GridLoader)
-		self.page.pageGrid.LOADER.reload17(**args)
-		self.page.widget.setCursor(Qt.ArrowCursor)
 
 	def delayedLoadPanels(self, rows): # 3i93jd QuickScrub
 		"""Used only by Shot Details page"""
@@ -357,8 +337,7 @@ class EntityPage(object):
 				lambda *x: self.widget.signal_data_loaded.emit(*x))
 
 			grid.signal_reload_no_limit_for_fucks_sake.connect(
-				lambda *x: self.reloadGridFromPage('Controller.signal_reload_no_limit_for_fucks_sake',
-			                                       loadRowLimit=0))
+				lambda *x: self.reloadGridFromPage('Controller.signal_reload_no_limit_for_fucks_sake'))
 
 			def emitSelectionChangedSignal(signal, gridSelectionData):
 				gridSelectionData[qgconst.SL_PAGE] = self
@@ -409,10 +388,6 @@ class EntityPage(object):
 
 	def reloadGridFromPage(self, *args, **kwargs):
 		self.loadManager.managerReload(*args, **kwargs)
-
-	def reloadPanel(self, pageType, force=False):
-		"Do a reload of any right side or bottom panel. Not fully implemented yet"""
-		print "self.GUI.sub_tabs.reloadPanel(pageType)"
 
 	def onControllerLoaded(self, sourceData):
 		"""Called when Controller emits ``signal_dataLoaded`` - sets same data in
@@ -852,8 +827,13 @@ class EntityPage(object):
 			self._logload.debug('EntityPage._initialLoad - already loaded; abort')
 		else:
 			self._logload.debug('EntityPage._initialLoad')
-			if force or self.config_page['auto_load']:
-				self.loadManager.gigaLoad(None, caller='_initialLoad>')
+			if force or self.config_page.auto_load:
+				if self.config_page.page_without_filters:
+					filters = {'conditions': [['project_id', 'is', self.project['id']]],
+							   'operator': 'all'}
+				else:
+					filters = None
+				self.loadManager.gigaLoad(filters, caller='_initialLoad>')
 				self.config_page['auto_load'] = -1
 			elif self.sidebar and self.sidebar.hasFilters():
 				self.loadManager.gigaLoad(None, caller='_initialLoad() - hasFilters')
@@ -1172,32 +1152,12 @@ class EntityPage(object):
 		self._log.debug('')
 		def callback(records):
 			self._log.debug('After save callback')
-
-			# Updating grid not supported on progressively loaded pages yet
 			new_ids = [r['id'] for r in records]
-
-			# Just reloading won't work in some cases, so make a new filter whereby we
-			# load all currently loaded rows, plus the entity that was just created
-			load_ids = [x['id'] for x in self.ENTITY_LIST2]
-			load_ids.extend(new_ids)
-			cond = {
-			    'conditions': {
-			        'conditions': [['id', 'is', load_ids]],
-			        'operator': 'and'},
-			    'operator': 'and'}
-			self.loadManager.gigaLoad(filters = cond,
-			                          caller = 'cmd_create',
-			                          select_rows = new_ids,
-			                          emit_selection_changed = True)
-
-			#if self.page_type == 'Asset':
-			#	# stupid hack - but that function is gone
-			#	import qshot.entities.asset.page.asset_columns as asscol
-			#	asscol.refresh_sidebar_after_adding_new_asset_type(self)
+			self.reloadGridFromPage(include_ids=new_ids, select_rows=new_ids)
 
 		import qshot.gui.create_entities as cr
 		gui = cr.show_dialog(self.widget, self.app18, self.page_type,
-		                     project=self.projectname)
+							 project=self.projectname)
 		gui.after_save.connect(callback)
 		self._pageWindows.setdefault('createEntity',[])
 		self._pageWindows['createEntity'].append(gui)

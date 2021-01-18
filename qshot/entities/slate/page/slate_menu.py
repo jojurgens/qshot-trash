@@ -22,13 +22,19 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 						enabled = len(self.selected)==1)
 
 	def mergeSlates(self):
-		merged = ac.merge_slates(self, self.selectedEntities())
+		selected = self.selectedEntities()
+		merged = ac.merge_slates(self, selected)
 		if merged:
-			self.reloadFromMenuSignal.emit({'include_ids': [merged['id']],
+			forceLoad = [merged['id']] + [x['id'] for x in selected]
+			self.reloadFromMenuSignal.emit({'include_ids': forceLoad,
 											'select_rows': [merged['id']]})
 
 	def renameSlate(self):
 		import qshot.entities.slate.page.slate_actions as slate_actions
+		selected = self.selectedEntities()
+		def callback(*x):
+			self.reloadFromMenuSignal.emit({'include_ids': selected})
+
 		slate_actions.rename_slate_dialog(parent = self,
-										  slate = self.selectedEntities()[0],
-										  callback = lambda sl: self.signal_reloadData.emit())
+										  slate = selected[0],
+										  callback = callback)

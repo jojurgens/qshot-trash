@@ -29,7 +29,7 @@ class SlateNameColumn(qgrid_columns.Column):
 	    'nicename':   'Shots',
 	    'html':       True,
 	    'wordwrap':   True,
-	    'editable':   True
+	    'editable':   False
 	}
 
     def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):

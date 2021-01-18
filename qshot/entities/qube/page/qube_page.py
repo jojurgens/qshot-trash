@@ -32,26 +32,9 @@ class Page(entity_page.EntityPage):
 		}
 	}
 
-	def reloadGridFromPage(self, caller='',
-	                       loadRowLimit = None,
-	                       clear = False,
-	                       filters = None,
-	                       force_load = None, # decrepating
-	                       include_ids = None,
-	                       select_rows = None,
-	                       busyCursor = True,
-	                       emit_selection_changed = False):
-		filters = self.toolBar.getToolbarFilters()
-		#args = locals().copy(); del(args['self'],args['loadRowLimit'])
-		#if loadRowLimit is not None:
-		#	self.pageConfig.loadRowLimit = loadRowLimit
-		#	args['limit'] = self.pageConfig.loadRowLimit
-		#
-		self.widget.setCursor(Qt.BusyCursor)
-		#isinstance(self.page.pageGrid.LOADER, entity_gridX_load.GridLoader)
-		self.pageGrid.LOADER.reload17(filters=filters)
-		self.widget.setCursor(Qt.ArrowCursor)
-
+	#def reloadGridFromPage(self, *args, **kwargs):
+	#	filters = self.toolBar.getToolbarFilters()
+	#	super(Page, self).reloadGridFromPage(
 
 	def _after_grid_selection_changed_DATA(self, view, rows,
 	                                       thisSuckerIsCalledByDetailsTab=False):
