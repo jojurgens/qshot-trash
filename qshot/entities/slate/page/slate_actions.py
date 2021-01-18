@@ -107,7 +107,7 @@ def rename_slate_dialog(parent, slate, callback=None):
 		else:
 			msg = 'Enter slate name'
 		code, ok = QtGui.QInputDialog.getText(parent, 'Create Slate', msg,
-												 QtGui.QLineEdit.Normal, code)
+											  QtGui.QLineEdit.Normal, code)
 		return code, ok
 
 	if slate['takecount']:

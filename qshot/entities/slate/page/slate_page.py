@@ -108,6 +108,28 @@ class Page(shot_page.Page):# EntityPage
 		self._log.debug2(what)
 		if what == c.CMD_SHOW_QTAKE2:
 			self.showQTake()
+		elif what == 'mergeSlates':
+			self.mergeSlates()
+		elif what == 'renameSlate':
+			self.renameSlate()
 		else:
 			super(Page, self)._command_delegator(what, args)
+
+	def mergeSlates(self):
+		selected = self.selectedEntities()
+		merged = ac.merge_slates(self, selected)
+		if merged:
+			forceLoad = [merged['id']] + [x['id'] for x in selected]
+			self.reloadGridFromPage(include_ids = forceLoad,
+									select_rows =  [merged['id']])
+
+	def renameSlate(self):
+		import qshot.entities.slate.page.slate_actions as slate_actions
+		selected = self.selectedEntities()
+		def callback(*x):
+			self.reloadGridFromPage(include_ids=[selected[0]['id']])
+
+		slate_actions.rename_slate_dialog(parent = self.widget,
+										  slate = selected[0],
+										  callback = callback)
 
