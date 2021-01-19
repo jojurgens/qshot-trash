@@ -10,7 +10,8 @@ class Writer(object):
 		self.projectname = projectname
 		self.link_type = link_type
 		self.columns = columns
-		self.column_names = [row[c] for c in column_names if row['link_type'] in (self.link_type, 'all')]
+		#self.column_names = [x['qshot'] for x in columns
+		#					 if x['link_type'] in (self.link_type, 'all')]
 		self.rows = rows
 		self.data = None
 
@@ -23,7 +24,9 @@ class Writer(object):
 
 	def _build_table(self):
 		from qshot.lib.prettytable import PrettyTable
-		column_names = [x['qshot'] for x in self.columns]
+		column_names = [x['qshot'] for x in self.columns
+						if x['link_type'] in (self.link_type, 'all')
+						and x['qshot']]
 
 		t = PrettyTable(column_names)
 		t.sortby = "code"
@@ -190,13 +193,18 @@ class OmniPlanWriter(CsvWriter):
                      'seq code', 'seq id', 'seq status', 'seq title', 'priority',
                      'type', 'seq frames', 'seq seconds', 'shot count', 'location',
                      'time of day', 'char', 'projectName', 'tags')}
+	_omniplan_columns['Shot'] = [x for x in _omniplan_columns['Sequence']
+								 if x not in ('seq code', 'priority', 'location',
+											  'char', 'projectName', 'tags')]
 
 	def _build(self):
-		column_labels  = self._omniplan_columns['Asset']
+		column_labels  = self._omniplan_columns[self.link_type]
 		column_configs = dict((col['omniplan'], col) for col in self.columns)
-		column_codes  = [column_configs[ombi_name]['qshot'] for ombi_name in column_labels]
+		column_codes  = [column_configs[omni_name]['qshot']
+						 for omni_name in column_labels]
+		#column_codes  = [omni_name for omni_name in column_labels if omni_name not in column_configs]
 		##for i, c in enumerate(column_labels):
-		##    print('%s\t%s' % (c, column_codes[i]))
+		##	print('%s\t%s' % (c, column_codes[i]))
 		self.raw_data = [column_labels]
 		for row in self.rows:
 			csvrow = [row[c] for c in column_codes]

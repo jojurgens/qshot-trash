@@ -65,7 +65,6 @@ def set_length(projectname, seqs=None, preview=False, commit=True, precommit=Fal
 	# FixMe: Make this a maintenance script
 	# ToDo: Use api
 	# ToDo: Support filters
-	tm = time.time()
 	changes = []
 	if not seqs:
 		seqs = m.Sequence.find(m.Sequence.projectname==projectname,

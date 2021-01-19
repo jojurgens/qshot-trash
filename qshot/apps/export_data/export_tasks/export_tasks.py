@@ -71,15 +71,16 @@ class TaskExporter(object):
         ('all',     'days_adjust'      , 'Days Adjust'    ,  'days_adjust'   , 'qs Days Adjust'     ),
         ('all',     'worked'           , 'Days Worked'    ,  'worked'        , 'qs Days Worked'     ),
         ('all',     'remaining'        , 'Days Remaining' ,  'remaining'     , 'qs Days Remaining'  ),
- 		('Shot',     ''                , 'seq id'         ,  'seq id'        ,  ''),
-		('Shot',     ''                , 'seq status'     ,  'seq status'    ,  ''),
-		('Shot',     ''                , 'seq title'      ,  'seq title'     ,  ''),
-		('Shot',     ''                , 'type'           ,  'type'          ,  ''),
-		('Shot',     ''                , 'seq frames'     ,  'seq frames'    ,  ''),
-		('Shot',     ''                , 'seq seconds'    ,  'seq seconds'   ,  ''),
-		('Shot',     ''                , 'shot count'     ,  'shot count'    ,  ''),
-		('Shot',     ''                , 'seq location'   ,  'seq location'  ,  ''),
-		('Shot',     ''                , 'time of day'    ,  'time of day'   ,  ''),
+
+ 		('Shot',     'seq id'          , 'seq id'         ,  'seq id'        ,  ''),
+		('Shot',     'seq status'      , 'seq status'     ,  'seq status'    ,  ''),
+		('Shot',     'seq title'       , 'seq title'      ,  'seq title'     ,  ''),
+		('Shot',     'type'            , 'type'           ,  'type'          ,  ''),
+		('Shot',     'seq frames'      , 'seq frames'     ,  'seq frames'    ,  ''),
+		('Shot',     'seq seconds'     , 'seq seconds'    ,  'seq seconds'   ,  ''),
+		('Shot',     'shot count'      , 'shot count'     ,  'shot count'    ,  ''),
+		('Shot',     'seq location'    , 'seq location'   ,  'seq location'  ,  ''),
+		('Shot',     'time of day'     , 'time of day'    ,  'time of day'   ,  ''),
 		]
 	_columns = [dict(zip(('link_type', 'qshot', 'pretty', 'omniplan', 'msproject'), x))
                 for x in _columns]
@@ -96,6 +97,10 @@ class TaskExporter(object):
 		self._query, self.tasks, self.entities = None, None, {}
 		self._writers = {}
 		self._decimal_point = decimal_point
+		##from qshot import Path
+		##self._tasks =	Path(u'c:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot-dev/'
+		##					  'qshot/apps/export_data/export_tasks/'
+		##					  'export_tasks.pickle').read(pickle=True)
 
 	def fetch(self, limit=None, offset=None, **filters):
 		# Construct the SqlAlchemy query. `Task.query` is a helper method that
@@ -148,7 +153,7 @@ class TaskExporter(object):
 		# Node.children.property.strategy.join_depth or something like that
 		taskquery = Task.query(joinedload=['users', link_type.lower()], precommit=False)\
                         .filter(Task.link_type==link_type,
-								Task.step.notin_(['animatic']),\
+								Task.step.notin_(['animatic','editorial']),\
                                 Task.projectname==self.projectname)
 		if self.entity_ids:
 			raise NotImplementedError('entity_ids')
@@ -169,7 +174,7 @@ class TaskExporter(object):
 				raise Exception('%i %s %s' % (len(tasks), len(tasks2), len(tasks3)))
 
 		self.query, self.tasks = (query, tasks)
-		self.entities = entities
+##################################		self.entities = entities
 		return tasks
 
 	def _fetch_api(self, **kwargs):
@@ -211,7 +216,7 @@ class TaskExporter(object):
 		##column_names = [x['qshot'] for x in self._columns]
 		schema = SCHEMA['Task']
 
-		for t in sorted(tasks, key=lambda t: t.code.lower()):#[:22]:
+		for t in sorted(tasks, key=lambda t: t.code.lower()):
 			entry = TaskEntry(self.link_type, t, self._decimal_point)
 			if not entry._ignore:
 				rows.append(entry.data)
@@ -319,7 +324,10 @@ class TaskEntry(qshot.sdict):
 
 		if self._link_type=='Asset':
 			data['asset_type'] = t.asset.type  # shots not implemented here yet
-		else:
+		else:# elif self.link_type=='Shot'?
+			if not t.shot.sequence:
+				print (t.shot)
+				return
 			seq = t.shot.sequence
 			data['seq id']      = seq.id
 			data['seq status']  = seq.status
@@ -355,7 +363,7 @@ def run(save_format, entity_type, projectname, targetdir=config.DEFAULT_SAVEDIR,
 						  for name in TaskExporter._writer_classes.keys()
 						  if name!='table']
 	else:
-		writer_methods = getattr(exporter, save_format),
+		writer_methods = [getattr(exporter, save_format)]
 
 	for writerfunc in writer_methods:
 		print('\n\n{0}\n{1}\n{0}'.format('*'*300, writerfunc.__name__))
@@ -399,9 +407,10 @@ def _test_omniplan_writer__shot():
 
 
 if __name__=="__main__":
+	# omniplan Shot kardemommeby c:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\apps\export_data\export_tasks
 	if sys.argv[1]=='test':
 		_test_omniplan_writer__shot()
 		_test_omniplan_writer__assets()
 	else:
 		save_format, entity_type, projectname, targetdir = sys.argv[1:]
-		run(save_format, entity_type, projectname, targetdir)#, entity_ids=[9565, 9566, 9564, 9540, 9562, 9541, 9542])
+		run(save_format, entity_type, projectname, targetdir)
