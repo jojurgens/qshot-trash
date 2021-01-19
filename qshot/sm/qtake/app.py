@@ -46,7 +46,6 @@ class Qtake(object):
 
 	def create_take(self, layer, takenum, create_db=True, create_files=True, xml_version=1):
 		self._log.info('Create take %s %i' % (layer, takenum))
-		self._log.info('Create take %s %i (local shoot: %s)' % (layer, takenum, local_shoot))
 		#if sorted(self.slate.keys()) ==  ['_sa_instance_state', 'DATA', 'ID']
 
 		slate = api.resolve('Slate', self.slate)
@@ -69,7 +68,7 @@ class Qtake(object):
 			xml_write_grini.create_xsheet(slate.projectname, paths['xml'], xml_version)
 		else:
 			xml_write_krsand.create_xsheet(slate.projectname, paths['xml'], xml_version)
-		self._log('Created %s' % paths['xml'])
+		self._log.debug('Created %s' % paths['xml'])
 		#if isinstance(result, Exception):
 		#	return # huh?
 
@@ -88,7 +87,7 @@ class Qtake(object):
 							   #**data)
 							   )
 		self._write_take_jsonfile(slate, take, paths)
-		self._log.info('Created take %s' % _entity_hash(take, include_projectname=False))
+		self._log.info('Created take %s' % _entity_hash(take))
 		return take
 
 	def _write_take_jsonfile(self, slate, take, paths):
@@ -106,10 +105,10 @@ class Qtake(object):
 			'setup':     slate['setup'],
 			'hdri':      slate['hdri'],
 			'rotate':    slate['rotate'],
-			'project':   qshot._entity_hash(slate.project),
-			'slate':     qshot._entity_hash(slate),
-			'shots':     qshot._entity_hash(slate.shots),
-			'take':      qshot._entity_hash(take),
+			'project':   _entity_hash(slate.project),
+			'slate':     _entity_hash(slate),
+			'shots':     _entity_hash(slate.shots),
+			'take':      _entity_hash(take),
 			'created':   dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
 			'lighting_camera':  slate['lighting_camera'],
 			'camera_assistant': slate['camera_assistant'],
@@ -122,7 +121,7 @@ class Qtake(object):
 			metafile.parent.mkdir()
 		with open(metafile, 'w') as f:
 			json.dump(takedata, f, indent=4, sort_keys=True)
-		self._log.debug('Created take %s' % _entity_hash(take, include_projectname=False))
+		self._log.debug('Created take %s' % _entity_hash(take))
 
 	def update_slate(self, **values):
 		#self._log.debug('')
