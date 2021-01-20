@@ -13,6 +13,8 @@ class EntityPage_mainWidget(QtGui.QWidget):
 	signal_data_loaded          = QtCore.Signal(object)
 	signal_gridSelectionChanged = QtCore.Signal(dict)
 	signal_afterGridSelectionChanged = QtCore.Signal(dict)
+	# Try to expand panels when gui shown. Didnt work
+	##signal_widgetShown          = QtCore.Signal()
 
 
 	def __init__(self, parent, page, objectName2018):
@@ -20,3 +22,7 @@ class EntityPage_mainWidget(QtGui.QWidget):
 		self.config_page = page.config_page
 		self.page = page
 		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
+
+##	def showEvent(self, e):
+##		super(EntityPage_mainWidget, self).showEvent(e)
+##		self.signal_widgetShown.emit()

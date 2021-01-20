@@ -62,6 +62,13 @@ class Page(entity_page.EntityPage):
 		except Exception as err:
 			self._log.error(repr(err))
 
+	# Try to expand panels when gui shown. Doesn't quite work - only on first tab in pageSet
+	def _onShow(self):
+		if not hasattr(self, '_shown'):
+			#QtGui.QApplication.processEvents() # otherwise, Qt may not know width of splitter
+			self.gui.rightPane.expandPanel(force=True)
+			self._shown = True
+
 ##		doc = '''Searches for given text in Name, Product/Client, Agency,
 ##Description, Tags, Director, Art Director - and path to Root, Online, and Movie.
 ##

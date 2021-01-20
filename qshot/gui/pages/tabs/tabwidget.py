@@ -170,15 +170,15 @@ class EntityTabWidget(__EntityTabWidgetBase):
 		when tabs are clicked"""
 		self.expandPanel()
 
-	def expandPanel(self, size=None):
+	def expandPanel(self, size=None, force=False):
 		size = size or 300
 		if self._tabPosition in (QtGui.QTabWidget.West, QtGui.QTabWidget.East):
-			if self.width() < 40:
+			if self.width() < 40 or force:
 				self._log.debug('expand subTabs')
 				splitter = self.parent().parent().parent()
 				splitter.setSizes([splitter.width()-300, 300])
 				QtGui.QApplication.processEvents()
-		elif self.height() < 40:
+		elif self.height() < 40 or force:
 			self._log.debug('expand subTabs')
 			splitter = self.parent().parent()
 			splitter.setSizes([splitter.height()-300, 300])

@@ -311,7 +311,10 @@ class EntityPage(object):
 
 	def _afterBuild(self):
 		# this belongs on gui class, but keep one here to make subclassing easier
-		self.widget
+		pass
+
+	def _onShow(self):
+		pass
 
 	def _init_slots_after_build(self):
 		self._log.debug('')
@@ -369,6 +372,8 @@ class EntityPage(object):
 		if hasattr(self, '_mixin__init_slots_after_build'):
 			# PlaybackMixin._mixin__init_slots_after_build()
 			self._mixin__init_slots_after_build()
+		# Try to expand panels when gui shown. Didnt work
+		##self.widget.signal_widgetShown.connect(self._onShow)
 
 	def __grid(self): pass
 

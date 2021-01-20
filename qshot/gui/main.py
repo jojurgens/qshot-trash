@@ -313,6 +313,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 			page._initialLoad()
 			self.setCursor(Qt.ArrowCursor)
 			page._internal['initialLoadDone'] = True
+		page._onShow()
 
 		import qshot.gui.header as header # avoid circular
 		header._setupRestartWarning(self)
