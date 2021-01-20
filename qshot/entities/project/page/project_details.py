@@ -29,13 +29,12 @@ class ProjectDetails(QtGui.QWidget):
 	_thumbnail_format = '16:9'
 	_sig_detailpage_save_new = QtCore.pyqtSignal(list)
 	_sig_detailpage_save_updates = QtCore.pyqtSignal(list)
+	_resized  = QtCore.pyqtSignal()
 
 	__debug = getLogger(_LOGNAME).debug
 	__debug2 = getLogger(_LOGNAME).warn
 
 	_details_config_overides = {}
-
-	_resized  = QtCore.pyqtSignal()
 
 
 	def __init__(self, parent, APPX, config_page=None, sidebar=True, standalone=False, **swallow):
@@ -54,7 +53,6 @@ class ProjectDetails(QtGui.QWidget):
 		self.CONFIG = DETAILS_CONFIG_DEFAULTS.copy()
 		for k,v in self._details_config_overides.items():
 			self.CONFIG[k] = v
-
 
 		self.gui = self.setupGui()
 		if hasattr(self.gui, 'groupBox_dates'):
@@ -284,14 +282,12 @@ class ProjectDetails(QtGui.QWidget):
 
 		self.thumbnail.contextMenuEvent = contextmenu
 
-
 	@property
 	def current_entity(self):
 		'''Returns *first* loaded entity'''
 		if not self.initial_values:
 			return None
 		return self.initial_values[0]
-
 
 	def _on_received_thumbnail(self, path):
 		if RELOAD: reload(thumbnail)
@@ -315,7 +311,6 @@ class ProjectDetails(QtGui.QWidget):
 		self.initial_values[0]['path_thumbnail'] = thumb
 		self.initial_values[0]['path_thumbnail_source'] = path
 
-
 	def duplicate(self):
 		if not self.gui.f_id.text():
 			QtGui.QMessageBox.critical(self,
@@ -337,7 +332,6 @@ class ProjectDetails(QtGui.QWidget):
 		self.save()
 		self.gui.button_duplicate.setEnabled(True)
 
-
 	def save(self, values=None):
 		self.__debug('')
 		values = values or self.get_values()
@@ -348,7 +342,6 @@ class ProjectDetails(QtGui.QWidget):
 			page = self.appx.page()
 			page.reloadGridFromPage()
 			self.set_dirty(False, 'save')
-
 
 	def _after_save_new(self, entities):
 		"""Dont think this is in use"""
@@ -369,13 +362,11 @@ class ProjectDetails(QtGui.QWidget):
 		page = self.appx.page()
 		page.reloadGridFromPage()
 
-
 	def restore(self):
 		self.setting_initial_values = True
 		self.set_values(self.initial_values, check_for_unsaved_changes=False)
 		self.setting_initial_values = False
 		self.set_dirty(False, 'restore')
-
 
 	def check_for_unsaved_changes(self):
 		self.__debug2('dirty: %s'%self.dirty)
@@ -391,7 +382,6 @@ class ProjectDetails(QtGui.QWidget):
 			if reply==QtGui.QMessageBox.Yes:
 				self.save()
 
-
 	def clear(self):
 		self.check_for_unsaved_changes()
 		# 'setting_initial_values' cancels set_dirty() while setting values
@@ -404,7 +394,6 @@ class ProjectDetails(QtGui.QWidget):
 		if self.SIDEBAR:
 			self.gui.button_revert.setEnabled(False)
 		self.setting_initial_values = False
-
 
 	def set_dirty(self, dirty=True, caller=''):
 		if self.setting_initial_values:
@@ -425,24 +414,26 @@ class ProjectDetails(QtGui.QWidget):
 		if dirty:
 			self.appx.gui.hidePopupThing()
 
-
 	def loadForm(self, rows, check_for_unsaved_changes=True, **swallow):
 		self.setCursor(Qt.BusyCursor)
 		self.__debug('')
-		self.INITIAL_VALUES_LALALA = rows
+
+		if sorted([x['id'] for x in self.initial_values]) \
+		   == sorted([x['id'] for x in rows]):
+			return # already loaded - this was probably called from resizeEvent
+
+
 		if check_for_unsaved_changes:
 			self.check_for_unsaved_changes()
 		self.set_dirty(False, 'load')
 		self.appx.gui.hidePopupThing()
 		self.setting_initial_values = True # dont signal set_dirty while setting values
 
-		if RELOAD: reload(scratch)
-
 		self._set_thumbnail(rows)
+		self.initial_values = rows
 		scratch.load(self, rows, blockSignals=True)
 
 		self.setting_initial_values = False
-
 
 	# deprecate
 	def resizeEvent(self, event):
@@ -477,7 +468,6 @@ class ProjectDetails(QtGui.QWidget):
 			else:
 				self.gui.title_label.setText(rows[0].get('name', rows[0].get('code')))
 
-
 	def _set_thumbnail(self, rows):
 		if not rows or len(rows) > 1:
 			self.thumbnail.setImage(None)
@@ -490,12 +480,10 @@ class ProjectDetails(QtGui.QWidget):
 				thumbpath =  thumbnail['thumbnail_path']
 			self.thumbnail.setImage(thumbpath)
 
-
 	def get_values(self):
 		self.__debug('')
 		if RELOAD: reload(scratch)
 		return scratch.get_values(self)
-
 
 	def _set_title(self, rows):
 		if hasattr(self.gui,'title_label'):

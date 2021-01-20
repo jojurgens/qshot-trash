@@ -15,43 +15,32 @@ class ToolBar(qshot.gui.toolbar3.ToolBar):
 	__debug  = getLogger(_LOGNAME+'.ToolBar').debug
 
 
-##	def __init__(self, parent, owner, DADDY=None, view_controller=None, page_type='', APP_ID=None):
-##		self._app_id = APP_ID
-##		self.DADDY = DADDY
-##		self.owner = owner
-##
-##		super(Toolbar, self).__init__(parent, width=None, height=None, color=None,
-##		                              horizontal=True, view_controller=view_controller,
-##		                              page_type=page_type)
-
-
-
 	def _addToolBarItems(self):
 		self.__debug('')
 
-		self.button_create = QtGui.QPushButton(self)
-		self.button_create.setText('Create')
-		#self.button_create.clicked[bool].connect(lambda: self.sig_project_toolbar_play.emit())
-
-		self.button_create.setEnabled(False)
-		self.button_create.setMaximumSize(QtCore.QSize(61, 16777215))
-		self.button_create.setIcon(qicons.actions.new.getQIcon())
-		self.button_create.setIconSize(QtCore.QSize(16, 16))
-		self.button_create.setFlat(True)
-		self.mainLayout.addWidget(self.button_create)
-		self.mainLayout.addWidget(QtGui.QLabel('   '))
-
-		self.button_edit = QtGui.QPushButton(self)
-		self.button_edit.setText('Edit')
-		#self.button_create.clicked[bool].connect(lambda: self.sig_project_toolbar_play.emit())
-
-		self.button_edit.setEnabled(False)
-		self.button_edit.setMaximumSize(QtCore.QSize(46, 16777215))
-		self.button_edit.setIcon(qicons.actions.config_wrench.getQIcon())
-		self.button_edit.setIconSize(QtCore.QSize(16, 16))
-		self.button_edit.setFlat(True)
-		self.mainLayout.addWidget(self.button_edit)
-		self.mainLayout.addWidget(QtGui.QLabel('   '))
+		##self.button_create = QtGui.QPushButton(self)
+		##self.button_create.setText('Create')
+		###self.button_create.clicked[bool].connect(lambda: self.sig_project_toolbar_play.emit())
+        ##
+		##self.button_create.setEnabled(False)
+		##self.button_create.setMaximumSize(QtCore.QSize(61, 16777215))
+		##self.button_create.setIcon(qicons.actions.new.getQIcon())
+		##self.button_create.setIconSize(QtCore.QSize(16, 16))
+		##self.button_create.setFlat(True)
+		##self.mainLayout.addWidget(self.button_create)
+		##self.mainLayout.addWidget(QtGui.QLabel('   '))
+        ##
+		##self.button_edit = QtGui.QPushButton(self)
+		##self.button_edit.setText('Edit')
+		###self.button_create.clicked[bool].connect(lambda: self.sig_project_toolbar_play.emit())
+        ##
+		##self.button_edit.setEnabled(False)
+		##self.button_edit.setMaximumSize(QtCore.QSize(46, 16777215))
+		##self.button_edit.setIcon(qicons.actions.config_wrench.getQIcon())
+		##self.button_edit.setIconSize(QtCore.QSize(16, 16))
+		##self.button_edit.setFlat(True)
+		##self.mainLayout.addWidget(self.button_edit)
+		##self.mainLayout.addWidget(QtGui.QLabel('   '))
 
 
 		self.button_open = QtGui.QPushButton(self)

@@ -18,8 +18,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('hack',              '  .',          'str',      False, {'width':15, 'hidden':True, 'private':True}),
 			('thumbnail',         '',             'thumbnail',False,  {'width':30}),
 			('id',                'Database id',  'id',       False,  {'hidden': True}),
-##			('sg',                'Shotgun id',   'int',      False,  {'hidden': True, 'private':qshot.DEV}),
-##			('project_id',        'Project id',   'int',      True,   None), # qvisten project number; deprecated, or remame it
 
 			ProjectTypeColumn(gridConfig=gridConfig), # project_type
 			('client',            'Client',     'str',      True,   None),
@@ -67,8 +65,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ##('file_count',        'File Count',  'int',      True,  {'columnGroup': 'Files',
 		    ##                                                         'cellClass': ProjectFileCountCell}),
 		    ##('tape',              '',            'str',      True,  {'columnGroup': 'Files'}),
-		    ('path_root',         '',            'str',      True,  {'wordwrap':True, 'columnGroup': 'Files'}),
-		    ('projectunc',        'UNC path',    'str',      True,  {'wordwrap':True, 'columnGroup': 'Files'}),
+		    ('path_root',         'ProjectDir',  'str',      True,  {'wordwrap':True, 'columnGroup': 'Files'}),
+		    ('projectunc',        'ProjectUNC',    'str',    True,  {'wordwrap':True, 'columnGroup': 'Files'}),
 			('path_movie',        '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
 			('path_online',       '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
 			('path_offline',      '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
@@ -80,7 +78,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('path_movie_exists', '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
 
 
-			('maya_version',  '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
+			('maya_version',      '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
 			('path_movie_exists', '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
 			##('path_online_exists','',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
 			##('path_offline_exists','',           'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),

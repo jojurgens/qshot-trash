@@ -37,7 +37,6 @@ def load(self, rows, blockSignals=False):
 ##			self.save()
 
 	self.multi_selected = len(rows)>1
-	self.initial_values = rows
 
 	set_multi_enable_state(self)
 
