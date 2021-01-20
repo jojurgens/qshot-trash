@@ -9,25 +9,18 @@ _SQLITE_FILE = os.getenv('QSHOT_SQLITE_FILE', '')
 
 # Database details are in one central file, so that all version of Qshot
 # can switch db simultaneously
-try:
-	configpath = os.getenv('QSHOT_GLOBAL_CONFIG',
-                           __file__.split('qvisten_pipeline')[0]+'/qvisten_pipeline')
-	sys.path.insert(0, configpath)
-	from _qshot_global_config import DATABASE as DATABASE_SETTINGS
-	sys.path.pop(0)
-except Exception as err:
-	DATABASE_SETTINGS = {
-	    'qube_hostname': 'qb.qvisten.no',
-	    'qube_user': 'qube_readonly-go-to-hell',
-	    'qube_password': '',
-	    'qube_port': 3306,
+DATABASE_SETTINGS = {
+	'qube_hostname': 'qb.qvisten.no',
+	'qube_user': 'qube_readonly-go-to-hell',
+	'qube_password': '',
+	'qube_port': 3306,
 
-	    'mysql_hostname': 'qman.qvisten.no',
-	    'mysql_user': 'Qshot_root',
-	    'mysql_password': '',
-	    'mysql_port': 3306,
-	    'db_name': 'qshot4'
-	}
+	'mysql_hostname': 'qman.qvisten.no',
+	'mysql_user': 'Qshot_root',
+	'mysql_password': '',
+	'mysql_port': 3306,
+	'db_name': 'qshot4'
+}
 
 class DatabaseConfig(object):
 	__borg = {}
@@ -104,6 +97,13 @@ class DatabaseConfig(object):
 				self._mysql_user = 'root'
 				self._mysql_password = 'a'
 				self._mysql_port = 3306
+
+				# Qvisten test machine
+				#self._mysql_hostname = '10.1.0.49'
+				#self._mysql_user = 'root'
+				#self._mysql_password = 'WoZZ3mnqY7wtOoOI8viv'
+				#self._mysql_port = 3306
+				#self._db_name = 'qshot4_migration'
 			else:
 				self._mysql_hostname = DATABASE_SETTINGS['mysql_hostname']
 				self._mysql_user     = DATABASE_SETTINGS['mysql_user']

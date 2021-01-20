@@ -57,7 +57,6 @@ def init(database  = _dbconfig.database,
 			create = not os.path.exists(sqlite_path)
 			engine = sqlalchemy.create_engine(url_sqlite, echo=echo)
 	else:
-		mysql_url = _dbconfig._mysql_url
 		if qshot.sql.CONNECTION_POOLING:
 			# Impose a limit on the number of open connections
 			from sqlalchemy.pool import QueuePool
@@ -65,7 +64,7 @@ def init(database  = _dbconfig.database,
 		else:
 			poolclass = None
 
-		engine = sqlalchemy.create_engine(mysql_url+CHARSET,
+		engine = sqlalchemy.create_engine(_dbconfig._mysql_url+CHARSET,
 		                                  echo = echo,
 		                                  poolclass = poolclass,
 		                                  convert_unicode = True)

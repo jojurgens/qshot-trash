@@ -82,6 +82,8 @@ class Project(_b.EntityBase, DeclarativeBase,
 
 	# paths
 	path_root           = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
+	path_unc            = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
+
 	path_movie          = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_online         = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_offline        = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
@@ -871,17 +873,6 @@ class Shotgroup(_b.EntityBase, DeclarativeBase,
 	shotnames = sq.Column(sq.String(256))
 sqh.setup_one_to_many(Shotgroup,  Shot)
 
-
-"""
-DROP TABLE qshot4.x_slate_task;
-DROP TABLE qshot4.x_slate_version;
-DROP TABLE qshot4.x_slate_take;
-DROP TABLE qshot4.x_slate_shot;
-DROP TABLE qshot4.x_slate_sequence;
-DROP TABLE qshot4.x_slate_asset;
-DROP TABLE qshot4.x_slate_note;
-DROP TABLE qshot4.slate;
-"""
 class Slate(_b.EntityBase, DeclarativeBase,
 			_b.ProjectLink_mixin,
 			_b.Thumbnail_mixin):
@@ -1510,19 +1501,18 @@ class Movie(_b.EntityBase, DeclarativeBase,
 		return data
 
 """
-DROP TABLE `qshot4`.`x_sequence_playlist`;
-DROP TABLE `qshot4`.`x_shot_playlist`;
-DROP TABLE `qshot4`.`x_version_playlist`;
-DROP TABLE `qshot4`.`x_note_playlist`;
-DROP TABLE `qshot4`.`x_version_cutlist`;
-DROP TABLE `qshot4`.`x_sequence_cutlist`;
-DROP TABLE `qshot4`.`x_shot_cutlist`;
-DROP TABLE `qshot4`.`cutitem`;
-DROP TABLE `qshot4`.`playitem`;
-DROP TABLE `qshot4`.`cutlist`;
-DROP TABLE `qshot4`.`playlist`;
-
-DROP TABLE `qshot4`.`scrotum`;
+DROP TABLE `qsho t4`.`x_sequence_playlist`;
+DROP TABLE `qsho t4`.`x_shot_playlist`;
+DROP TABLE `qsho t4`.`x_version_playlist`;
+DROP TABLE `qsho t4`.`x_note_playlist`;
+DROP TABLE `qsho t4`.`x_version_cutlist`;
+DROP TABLE `qsho t4`.`x_sequence_cutlist`;
+DROP TABLE `qsho t4`.`x_shot_cutlist`;
+DROP TABLE `qsho t4`.`cutitem`;
+DROP TABLE `qsho t4`.`playitem`;
+DROP TABLE `qsho t4`.`cutlist`;
+DROP TABLE `qsho t4`.`playlist`;
+DROP TABLE `qsho t4`.`scrotum`;
 
 """
 
