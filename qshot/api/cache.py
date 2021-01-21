@@ -295,6 +295,7 @@ class ProjectCache(object):
 	projects_by_id      = {}
 	active_projects     = None
 	_more_projects_hack = None
+	_more_projects_from_lastyear = None
 	_testprojects       = None
 	_project_config     = None
 	_active_projects_with_tasks = None
@@ -324,11 +325,11 @@ class ProjectCache(object):
 		cls.projects_by_id.clear()
 		cls.active_projects     = None
 		cls._more_projects_hack = None
+		cls._more_projects_from_lastyear = None
 		cls._testprojects       = None
 		cls._project_config     = None
 		cls._active_projects_with_tasks = None
 		cls._show_first         = None
-
 
 	@property
 	def project_config(self):
@@ -437,9 +438,11 @@ class ProjectCache(object):
 				showOldProjeCtsHAclk = " OR code IN %s" % str(cls._SHOW_MORE_PROJECTS_FOR_DEBUG_HACK)
 			else:
 				showOldProjeCtsHAclk = ''
-			query = ('SELECT %s FROM Project'
-			         ' WHERE (status="Active" AND retired=0) OR id = 1003%s'
-			         ' ORDER BY name') % (', '.join(cls._columns), showOldProjeCtsHAclk)
+			query = ("SELECT %s FROM Project"
+			         " WHERE (status='Active' AND retired=0)"
+					 "%s"
+					 "       OR properties LIKE '%%show_in_projectmenu%%'"
+			         " ORDER BY name") % (', '.join(cls._columns), showOldProjeCtsHAclk)
 
 			result = cls._execute_query(query,
 			                            query_name = 'q::ProjectCache.get_active_projects')
@@ -475,15 +478,25 @@ class ProjectCache(object):
 	def _get_more_projects_hack(self, refresh=False):
 		if not self._more_projects_hack or refresh:
 			query =  ("SELECT {columns},year FROM Project"
-					  " WHERE ((year>={year} AND status!='active')"
-					  " OR properties LIKE '%show_in_old_projects_menu%')"
-					  " AND properties NOT LIKE '%test_project%'"
+					  " WHERE properties LIKE '%show_in_old_projects_menu%'"
 					  " AND retired=0"
 					  " ORDER BY name").format(columns=', '.join(self._columns),
 											   year=dt.datetime.now().year-1)
-			self.__class__._more_projects_hack =self._execute_query(query)
-			self.projects.update(dict((p['code'],p) for p in self._more_projects_hack))
+			result = self._execute_query(query)
+			self.__class__._more_projects_hack = result
+			self.projects.update(dict((p['code'],p) for p in result))
 		return self._more_projects_hack
+
+	def _get_projects_from_lastyear(self, refresh=False):
+		if not self._more_projects_from_lastyear or refresh:
+			query =  ("SELECT {columns} FROM Project"
+					  " WHERE year>{year} AND status!='active'"
+					  " AND retired=0"
+					  " ORDER BY name").format(columns=', '.join(self._columns),
+											   year=dt.datetime.now().year-2)
+			self.__class__._more_projects_from_lastyear = self._execute_query(query)
+			self.projects.update(dict((p['code'],p) for p in self._more_projects_from_lastyear))
+		return self._more_projects_from_lastyear
 
 	def _get_testprojects(self, refresh=False):
 		if not self._testprojects or refresh:

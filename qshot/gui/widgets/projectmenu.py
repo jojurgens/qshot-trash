@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 
 import time
+from datetime import datetime
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.loggers2 import getLogger, getLogName
 import qshot.icons2 as qicons
@@ -63,12 +64,19 @@ class ProjectMenu(QtGui.QMenu):
 		                 and x['code'] not in ('z delete','delete','kill')]
 
 		more_projects = project_cache._get_more_projects_hack()
+		last_year = project_cache._get_projects_from_lastyear()
 		test_projects = project_cache._get_testprojects()
 		show_first = project_cache._get_first_projects()
 
 		self.addSeparator()
 		self._add_project_actions(self, main_projects, show_first) # dbconfig
 		self.addSeparator()
+
+		submenu_lastYear = QtGui.QMenu(self)
+		submenu_lastYear.setTearOffEnabled(True)
+		submenu_lastYear.setTitle(str(datetime.now().year-1))
+		self.addMenu(submenu_lastYear)
+		self._add_project_actions(submenu_lastYear, last_year)
 
 		submenu_old_projects = QtGui.QMenu(self)
 		submenu_old_projects.setTearOffEnabled(True)
