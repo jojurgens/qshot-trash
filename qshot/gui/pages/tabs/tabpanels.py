@@ -474,6 +474,9 @@ class LinkedTakesTab(PagePanel):
 		# is created, we may be passed the first row in shotlist, not the actual one
 		passed_id = entities[0]['id']
 		parentPageSelection = self.parentSelectedEntities()
+		if not parentPageSelection:
+			self.content.clear()
+			return
 		if parentPageSelection[0]['id'] != entities[0]['id']:
 			entities = parentPageSelection
 			raise Exception('Take tab AFTER CREATED mismatch')

@@ -8,6 +8,7 @@ The pipeline that ate Tokyo
 ---------------------
 
 **dev**
+* Refactor date search; slate date filters 
 * Page load: Force default filters on pages that have none (Seq page)
 * Page load: Deprecated some Page load methods: mangerReload, reloadPanel - loadRowLimit argument
 * api.find() - include ids argument: Forces including matching records regardless of what results the filters/conditions will yield
