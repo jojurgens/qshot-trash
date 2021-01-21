@@ -115,25 +115,6 @@ class ProjectDetails(QtGui.QWidget):
 				print TypeError("98981 - unsupported widget type: '%s' (%s)" \
 				                % (name, str(widget)))
 
-		"""
-		def on_path_root_changed(*x):
-			import qshot.entities.project.page.project_details_scratch as scratch
-			scratch.on_path_root_changed(self)
-
-		self._signalProxy_rootChanged = \
-	        qshot.qt.delayedSignalProxy.Signal Proxy(fields['path_root'].textChanged,
-		                                            0.2, on_path_root_changed)
-		def on_path_root_changed(self):
-			path_root    = self.gui.f_path_root.text()
-			path_offline = self.gui.f_path_offline.text()
-			path_movie   = self.gui.f_path_root.text()
-			path_online  = self.gui.f_path_root.text()
-			path_online
-			#qth.setValue(self.gui.f_path_offline, path_offline.replace(
-
-		"""
-
-
 		if hasattr(self.gui, 'button_save'):
 			self.gui.button_save.clicked[bool].connect(self.save)
 			self.gui.button_revert.clicked[bool].connect(self.restore)
@@ -175,20 +156,12 @@ class ProjectDetails(QtGui.QWidget):
 			action.triggered.connect(self.save)
 			self.gui.details_tabWidget.addAction(action)
 
-		if self.SIDEBAR:
-			try:
-				self._connect_slots_to_parents()
-			except:
-				self.appx.gui.showPopupThing('ProjectDetails._connect_slots_to_parents failed')
-		else:
-			warnings.warn('ProjectDetails._connect_slots_to_parents not called')
 		self.setting_initial_values = False
 
 	def widgets(self):
 		return dict((name[2:], widget) \
 		            for name, widget in self.gui.__dict__.items() \
 		            if name.startswith('f_') or name.startswith('rb_'))
-
 
 	def setupGui(self):
 		self.__debug('ProjectDetails.setupGui')
@@ -214,30 +187,6 @@ class ProjectDetails(QtGui.QWidget):
 			bar = qshot.lib.debug.build_debugbar(self, None)
 			gui.verticalLayout_3.addWidget(bar)
 		return gui
-
-
-	def _connect_slots_to_parents(self):
-		# Removed ancient old save signals. These go way back to Qshot 1.6,
-		# and will have to be reimplemented later
-		warnings.warn('Save signals from ProjectPage totally deprecated')
-##		# walk all the way up to daddy
-##		def daddy_signal(widget, name):
-##			parent = self.parent()
-##			for i in range(10):
-##				if hasattr(parent, name):
-##					return getattr(parent, name)
-##				parent = parent.parent()
-##			raise Exception('Still looking for daddy')
-##
-##		receiver1 = daddy_signal(self.parent(), '_sig_recv_detailpage_save_new')
-##		self._sig_detailpage_save_new.connect(lambda x: receiver1.emit(x))
-##
-##		receiver2 = daddy_signal(self.parent(), '_sig_recv_detailpage_updated')
-##		self._sig_detailpage_save_updates.connect(lambda x: receiver2.emit(x))
-##
-####		receiver3 = daddy_signal(self.parent(), '_sig_rcv_show_info_popup')
-####		self._sig_show_info_popup.connect(lambda x, y: receiver3.emit(x, y))
-
 
 	def _setup_thumbnail_menu(self):
 		self.thumbnail_menu = QtGui.QMenu()
@@ -290,7 +239,6 @@ class ProjectDetails(QtGui.QWidget):
 		return self.initial_values[0]
 
 	def _on_received_thumbnail(self, path):
-		if RELOAD: reload(thumbnail)
 		data = self.current_entity
 		if not data:
 			QtGui.QMessageBox.critical(self, u'Error',
@@ -448,19 +396,6 @@ class ProjectDetails(QtGui.QWidget):
 			if hasattr(self.gui, 'thumbSucker23'):
 				self.gui.thumbSucker23.fitHeight()
 
-##	def mousePressEvent(self, event):
-##		super(ProjectDetails, self).mousePressEvent(event)
-##		##scratch.set_webview(self, -666, self)
-##		self._sizeBeforeMousePress = self.width(),self.height()
-##
-##	def mouseReleaseEvent(self, event):
-##		super(ProjectDetails, self).mouseReleaseEvent(event)
-##		##scratch.set_webview(self, -666, self)
-##		if hasattr(self.gui,'title_label') \
-##		   and self._sizeBeforeMousePress != (self.width(),self.height()):
-##			scratch.set_webview(self, -666, self)
-##		del(self._sizeBeforeMousePress)
-
 	def set_title(self, rows):
 		if hasattr(self.gui,'title_label'):
 			if self.multi_selected:
@@ -492,9 +427,6 @@ class ProjectDetails(QtGui.QWidget):
 			else:
 				name = rows[0].get('code', rows[0].get('name', 'lalala'))
 				self.gui.title_label.setText(self.code)
-
-
-
 
 
 class Thumbnail(QtGui.QPushButton):
@@ -543,8 +475,6 @@ class Thumbnail(QtGui.QPushButton):
 
 		self.received_drop.emit(l[0]) # @30i90edi
 
-
-
 # ------------------------------------------------------------------------------
 
 # Very hacky: glue extra methods to QLineEdit and QCombo instances
@@ -588,14 +518,11 @@ def _QCombo_setMultiValue(self, onOff):
 	#self.lineEdit().setText('multiple values')
 	#self.lineEdit().setStyleSheet('color: rgb(120,120,120)')
 
-
-
 def _QCombo_showPopup(self, *x):
 	self.setStyleSheet('')
 	QtGui.QComboBox.showPopup(self)
 
 # ------------------------------------------------------------------------------
-
 
 class Demo(QtGui.QDialog):
 	_app_id = ('x', 'y')

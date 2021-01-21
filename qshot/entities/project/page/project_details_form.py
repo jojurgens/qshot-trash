@@ -14,7 +14,6 @@ import qshot.loggers2
 # ------------------------------------------------------------------------------
 
 
-
 class DetailsForm(details.ProjectDetails):
 	page_type = 'Project'
 	__debug = qshot.loggers2.getLogger(_LOGNAME).debug
@@ -54,12 +53,6 @@ class DetailsForm(details.ProjectDetails):
 
 
 	def cmd_select_folder(self, lineEdit, native=True):
-##			curdir = os.path.abspath('.')
-##			if startdir:
-##				if startdir == 'gui':
-##					startdir = self.lineEdit.text()
-##				if os.path.exists(startdir):
-##					os.chdir(str(startdir))
 		# how to fix native dialog:
 		# filename = QtGui.QFileDialog.getOpenFileName(self.widget, 'Select Image', 'S:/');
 		if native:
@@ -118,22 +111,3 @@ def demo():
 
 if __name__=='__main__':
 	demo()
-##	qapp = QtGui.QApplication([])
-##
-##	import qshot.entities.project.page.ui.project_page2_ui as ui
-##	hidden_widget = QtGui.QWidget(None)
-##	project_gui = ui.Ui_Form()
-##	project_gui.setupUi(hidden_widget)
-##	#project_gui.tabWidget.hide()
-##
-##	gui = Details(hidden_widget, project_gui)
-##
-##	lay = QtGui.QVBoxLayout()
-##	project_gui.view_parent.setLayout(lay)
-##	text = QtGui.QTextBrowser()
-##	lay.addWidget(text)
-##
-##
-##
-##	hidden_widget.show()
-##	qapp.exec_()

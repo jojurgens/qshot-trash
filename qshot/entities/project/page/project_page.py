@@ -45,12 +45,6 @@ class Page(entity_page.EntityPage):
 			print 'project.Page.buildPage() called twice'
 		self.___BUILT = True
 
-##		# inject the toolbar. Have to do this after the ui file has loaded
-##		toolbar_placeholder = self.GUI.page_layout.gui.toolbar_placeholder
-##		layout = toolbar_placeholder.layout()
-##		toolbar_placeholder.hide()
-##		self.GUI.page_layout.gui.verticalLayout_4.insertWidget(1, self.toolBar)
-
 		if self.toolBar:
 			self.toolBar.sig_project_toolbar_play.connect(self.cmd_play)
 			self.toolBar.sig_project_toolbar_opendir.connect(self.cmd_open_folder)
@@ -61,6 +55,7 @@ class Page(entity_page.EntityPage):
 			    lambda flt: self.load(filters=flt, caller='build>pagelayout_filters_changed'))
 		except Exception as err:
 			self._log.error(repr(err))
+		self.GUI.page_layout.sidebarParent.search_lineedit_UGLY.setStatusTip('Search by text')
 
 	# Try to expand panels when gui shown. Doesn't quite work - only on first tab in pageSet
 	def _onShow(self):
@@ -69,69 +64,10 @@ class Page(entity_page.EntityPage):
 			self.gui.rightPane.expandPanel(force=True)
 			self._shown = True
 
-##		doc = '''Searches for given text in Name, Product/Client, Agency,
-##Description, Tags, Director, Art Director - and path to Root, Online, and Movie.
-##
-##Press Q to jump to the search field from anywhere else on the page.
-##Press Esc to clear the search field.
-##'''
-##		print 'SKIP setToolTip flt_search_text'
-##		self.GUI.page_layout.search_lineedit_UGLY.setToolTip(doc)
-		self.GUI.page_layout.sidebarParent.search_lineedit_UGLY.setStatusTip('Search by text')
-
-
-
-##	def _build_pagelayout(self):
-##		self._log.debug('')
-##		from qshot.entities.project.page.project_page_layout import PageLayout
-##		self.GUI.page_layout = PageLayout(self.widget, self._widget_name)
-
-
-##	def _set_toolbar(self, width=None, height=None):
-##		self._log.debug('')
-##		steps = qshot.config.tasks.get_steps('Shot', self.projectname)
-##		tb = project_toolbar.Toolbar(self.widget, self,
-##		                             APP_ID = self._app_id,
-##		                             DADDY_DEPRECATE = self,
-##		                             view_controller = self.CONTROLLER) # todo: self.classes
-##		return tb
-
-##	def buildPage(self):
-##		# run normal build method, then parent page specific widget
-##		super(Page, self).buildPage()
-##		#view_owner_layout = self.GUI.page_layout._layout_left # NO, need one above, after kakakak
-##		self.GUI.page_layout.kakkakak.insertWidget(0, self.toolbar_filters)
-##		#self.GUI.page_layout.kakkakak.addWidget(self.toolbar_filters)
-##
-##	def _set_toolbar(self):#, width=None, height=None):
-##		# ad the standard grid toolbar
-##		self.toolbar = super(Page, self)._set_toolbar()
-##
-##		# add the filters toolbar
-##		# this is added to the layout *after* self.GUI.page_layout has been built
-##		import qshot.entities.project.page.project_toolbar as project_toolbar
-##		self.toolbar_filters = project_toolbar.FilterToolbar(self.widget)
-
 	def _on_show_contextmenu(self, menu):
 		super(Page, self)._on_show_contextmenu(menu)
 		import qshot.entities.project.page.project_menu as HAHAHAH
 		HAHAHAH._on_show_contextmenu(self, menu)
-
-
-##	def afterGridSelectionChangedSlot(self, gridSelectionData):
-##		rows = gridSelectionData[qgconst.SL_ROWDATA]
-##		if not self.details:
-##			return
-##
-##		if 'LazyWidget' in str(self.details):
-##			if rows:
-##				self.widget.signal_go_to_project.emit(rows[0], False)
-##		elif rows:
-##			self.details.load(rows)
-##			self.widget.signal_go_to_project.emit(rows[0], False)
-##		else:
-##			self.details._clearShotPanel()
-
 
 	def _startfile(self, what):
 		self._log.debug(what)
@@ -149,7 +85,6 @@ class Page(entity_page.EntityPage):
 				path = row.sourcedata['path_movie']
 			if path:
 				os.startfile(path)
-
 
 	def _cmd_open_thing(self, what):
 		self._log.debug(what)
@@ -209,19 +144,10 @@ class Page(entity_page.EntityPage):
 		rv = qenv.get_rv(local_first=True)
 		process = subprocess.Popen('{rv} "{thing}"'.format(**locals()))
 
-
 	def cmd_play(self, *x):
 		self._log.debug('')
 		self.widget.setCursor(Qt.BusyCursor)
 		QtCore.QTimer.singleShot(500, lambda: self.widget.setCursor(Qt.ArrowCursor))
-##		WIDGET = self.widget
-##		class RestoreCursor(QtCore.QThread):
-##			def run(self):
-##				time.sleep(0.5)
-##				WIDGET.setCursor(Qt.ArrowCursor)
-##		self._restore_cursor_thread = RestoreCursor(self.widget)
-##		self._restore_cursor_thread.run()
-
 		self._cmd_open_thing('movie')
 		self.widget.setCursor(Qt.ArrowCursor)
 
@@ -240,71 +166,11 @@ def pretty_number(n):
 		l += c
 	return "".join(l[::-1])
 
-
-##		entities = self.grid.get_selected_entities2()
-##		movie = entities[0]['path_movie']
-##		if not movie:
-##			self.show_error('No movie has been registered for this project', 'Error')
-##		movie = Path(movie)
-##		if not Path(movie).exists():
-##			self.show_error(("Could not find movie. It may have been moved,\n"
-##			                "or you don't have access to the server it's on"),
-##			                'Movie not found')
-##		else:
-##			movie.startfile()
-
-
-
-##	def initSlots(self):
-##		raise Exception('dont call this')
-
-
-
-
-##	def load(self, *args, **kwargs):
-##		return self.pageGrid.load(*args, **kwargs)
-
 	def _on_grid_selection_changed(self, view, rows):
 		super(Page, self)._on_grid_selection_changed(view, rows)
 		if rows:
 			self._log.debug('emit signal_go_to_project')
 			self.widget.signal_go_to_project.emit(rows[0]['sourcedata'], False)
-
-
-##class ProjectWindow(QtGui.QMainWindow):
-##	def __init__(self, parent):
-##		self._tm = time.time()
-##		super(ProjectWindow, self).__init__(parent)
-##		from qshot.gui.main_config import GuiConfig
-##		self.config_global = GuiConfig(self, FUCKINGFAILURE)
-##		self.config_global.mainwindow_instance = self
-##
-##		self.page = Page(self,
-##		                 app_id = ('qScripts', 'qShot_2.4'),
-##		                 project = default_projects['no_project'],
-##		                 projectname = default_projects['no_project']['code'],
-##		                 config_global = self.config_global)
-##		self.setCentralWidget(self.page.widget)
-##		self.page.buildPage()
-##
-##	def showEvent(self, event):
-##		super(ProjectWindow, self).showEvent(event)
-##		print 'SHOW WINDOW', round(time.time()-self._tm, 3)
-##		self.page.loadManager.gigaLoad()
-##
-##	@classmethod
-##	def launch(cls, *args, **kwargs):
-##		import qshot.qt.launch
-##		import qshot.startup
-##		#qshot.startup._save_session_info()
-##		qshot.qt.launch.launch(cls, dark=True, *args, **kwargs)
-##
-##if __name__=='__main__':
-##	import time
-##	tm = time.time()
-##	ProjectWindow.launch(parent=None)
-##	print 'BUILD WINDOW', round(time.time()-tm, 3)
-##	qapp.exec_()
 
 
 
