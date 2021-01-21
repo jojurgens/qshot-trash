@@ -297,12 +297,15 @@ class Details(_shotform_base.Details):
 		self.formGrid.inject_column(colname, data)
 
 	def _on_parentGrid_delayedLoad(self, colname, data):
-		# Called when Controller.signal_delayedLoad is emitted - for example when
-		# shot.assets have been fetched, in which case we'll fill the Puppet, Set
-		# and Prop widgets.
-		if self.current_entity:
-			currentEntityAssets = data.get(self.current_entity['id'], [])
-			shotform_assetboxes.loadAssetBoxes(self, currentEntityAssets)
+		# This method is probably really old and is just failing because there
+		# is no function named shotform_assetboxes.loadAssetBoxes(). Will be removed
+		### Called when Controller.signal_delayedLoad is emitted - for example when
+		### shot.assets have been fetched, in which case we'll fill the Puppet, Set
+		### and Prop widgets.
+		##if self.current_entity:
+		##	currentEntityAssets = data.get(self.current_entity['id'], [])
+		##	shotform_assetboxes.loadAssetBoxes(self, currentEntityAssets)
+		pass
 
 
 	def __save():pass
@@ -517,7 +520,9 @@ class _FormBase(object):
 			if not isinstance(widget, tagEditor.TagEditor):
 				self.set_widget_value(name, widget, sourcedata)
 
-		self.gui.assetTab.setAssets(sourcedata[0].get(qshot.RELX+'assets',[]))
+		__firstSelectedEntity = qshot._entity_hash(sourcedata[0]) # debug
+		firstShotAssets = sourcedata[0].get(qshot.RELX+'assets',[])
+		self.gui.assetTab.setAssets(firstShotAssets)
 
 		if hasattr(self.gui, 'f_tagstr'):
 			if sourcedata[0]['tagstr']:

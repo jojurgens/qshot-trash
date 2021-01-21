@@ -134,12 +134,14 @@ class PageConfig(sdict):
 				self[k] = None
 		del(pageArguments_novalue)
 
-		self.has_shotform = (self.page_type=='Shot' and not self.is_subtab
-							 and (self.projectname in qshot.config.projects.has_shotform
-								  or self.projectname in qshot.config.projects.has_shotform_2020))
-		if self.has_shotform:
-			self.has_shotform_2020 = self.projectname in qshot.config.projects.has_shotform_2020
+##		self.has_shotform = (self.page_type=='Shot' and not self.is_subtab
+##							 and (self.projectname in qshot.config.projects.has_shotform
+##								  or self.projectname in qshot.config.projects.has_shotform_2020))
+##		if self.has_shotform:
+##			self.has_shotform_2020 = self.projectname in qshot.config.projects.has_shotform_2020
 
+		self.has_shotform = True
+		self.has_old_shotform = self.projectname in qshot.config.projects.has_old_shotform
 		self.has_right_sidebar = any([self.has_details, self.has_notes, self.has_movie, self.side_tabs])
 
 	def __repr__(self):
