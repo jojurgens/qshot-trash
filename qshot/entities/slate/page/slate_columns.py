@@ -15,7 +15,7 @@ class ColumnConfig(ColumnConfig):
 			('id',            'id',          'int',       False, {'hidden': True}),
 			qshot.gui.columns.status.StatusColumn(gridConfig=gridConfig),
 			('shotcount',     'ShotCount',   'int',       False, {'cellDelegateClass': slate_cell.CountDelegate}),
-			('code',          '',            'str',       editCode, {'cellDelegateClass': slate_cell.CountDelegate}),
+			('code',          '',            'str',       False, {'cellDelegateClass': slate_cell.CountDelegate}),
 		    slate_cell.SlateNameColumn(),
 			#('shortname',     'ShortName',   'str',       False, {'hidden': True}),
 		    tagEditor.TagColumn(),

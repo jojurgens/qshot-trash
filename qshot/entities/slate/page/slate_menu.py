@@ -13,15 +13,10 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	def add_items_last(self):
 		qshot.gui.menus.ViewContextMenu.add_items_last(self)
 		self.makeAction("Merge Slates",
-						self.mergeSlates,
+						lambda *x: self.signal_command.emit('mergeSlates', {}),
 						icon = qicons.qshot.shot_merge,
 						tooltip = qhelp.slate_merge,
 						enabled = len(self.selected)>1)
-
-	def mergeSlates(self):
-		selected = self.selectedEntities()
-		merged = ac.merge_slates(self, selected)
-		if merged:
-			forceLoad = [merged['id']] + [x['id'] for x in selected]
-			self.reloadFromMenuSignal.emit({'include_ids': forceLoad,
-											'select_rows': [merged['id']]})
+		self.makeAction("Rename Slate",
+						lambda *x: self.signal_command.emit('renameSlate', {}),
+						enabled = len(self.selected)==1)

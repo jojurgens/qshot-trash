@@ -76,5 +76,67 @@ def assign_to_sequence(projectname='kardemommeby'):
 	Slate.commit()
 
 
+def rename_slates(projectname):
+	slates = Slate.find(Slate.projectname==projectname,
+						Slate.code.startswith('slate_'),
+	                    Slate.shots.any(),
+						joined_load=['takes', 'shots'])
+
+
+	for sl in slates: # sl = slates[0]
+		if not sl.takes:# sl.code.startswith('slate_'):
+			code = api_slate._get_code(sl, sl.shots)
+			if sl.code!=code:
+				print('%s > %s' % (sl.code, code))
+				sl.code = code
+				sl.naming = 2
+				sl.commit()
+
+
+
+##def rename_slates(projectname):
+##	#slates_wo_takes = Slate.find(Slate.projectname==projectname,
+##	#                             ~Slate.takes.any(),
+##	#                             Slate.status.in_(['new', 'wtg']),
+##	#                             joined_load=['takes', 'shots'])
+##	#slates_w_takes = Slate.find(Slate.projectname==projectname,
+##	#                             Slate.takes.any(),a
+##	#                             Slate.status.in_(['new', 'wtg']),
+##	#                             joined_load=['takes'])
+##	slates = Slate.find(Slate.projectname==projectname,
+##						#Slate.status.in_(['new', 'wtg']),
+##								 joined_load=['takes', 'shots'])
+##	w_takes = [sl.id for sl in slates_all if sl.takes]
+##	wo_takes = [sl.id for sl in slates_all if not sl.takes]
+##
+##	for sl in slates_all:
+##		# Lots'a assertin'
+##		if not sl.shots:
+##			assert sl.shotnames==''
+##			assert sl.shotcount==0
+##		else:
+##			assert sl.shotnames!=''
+##			assert sl.shotcount>0
+##		if not sl.takes:
+##			assert sl.takecount == 0
+##			assert sl.takenames == ''
+##			assert sl.id in wo_takes
+##		else:
+##			assert sl.takecount > 0
+##			assert sl.takenames != ''
+##			assert sl.id in w_takes
+##	w_takes = []
+##	wo_takes = []
+##
+##	for sl in slates_wo_takes:
+##		if sl.code.startswith('slate_'):
+##			code = api_slate._get_code(sl, sl.shots)
+##			if sl.code!=code:
+##				print('%s > %s' % (sl.code, code))
+##				sl.code = code
+##				sl.naming = 2
+##				sl.commit()
+
+
 if __name__=='__main__':
-	assign_to_sequence('kardemommeby')
+	rename_slates('kardemommeby')

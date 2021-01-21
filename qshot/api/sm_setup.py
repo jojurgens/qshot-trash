@@ -37,6 +37,7 @@ def create_light_setup(project, code='', location='', time_of_day='',
 						   location = location,
 						   time_of_day = time_of_day,
 						   unit = unit,
+						   seqnames = slates[0].shots[0].seqname,
 						   version = version)
 	if slates:
 		add_entities(setup, slates)

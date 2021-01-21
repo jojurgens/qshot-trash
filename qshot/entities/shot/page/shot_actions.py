@@ -1,4 +1,6 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function as _print_fucntion
+
 import os, sys
 import qshot
 from qshot import Path, C
@@ -284,39 +286,6 @@ def apply_audio(menu):
 	dialog.setModal(True)
 	dialog.show()
 
-
-def create_slate(parent, shots, callback=None):
-	def show_create_dialog(name='', try_again=False):
-		if try_again:
-			msg = 'A slate with this name already exists.\nPlease choose another name'
-		else:
-			msg = 'Enter Slate Name'
-		name, ok = QtGui.QInputDialog.getText(parent, 'Create Slate', msg,
-												 QtGui.QLineEdit.Normal, name)
-		return name, ok
-
-	name, ok, try_again = '', True, False
-	while 1:
-		if not ok:
-			return
-		name, ok = show_create_dialog(name, try_again)
-		if not ok:
-			return
-		existing = api.find('Slate', project_id=shots[0]['project_id'], code=name)
-		if existing:
-			try_again = True
-			continue
-
-		slate = api.slate.create_slate(shots[0]['project'], shots,
-									   name=name, auto_set_name=False)
-		if callback:
-			callback(slate)
-
-		QtGui.QMessageBox.information(parent, 'Nice!',
-									  'Created slate               ',
-									  QtGui.QMessageBox.Ok)
-		return
-
 def _create_take_action(menu):
 	"""Called from ShotMenu"""
 	is_shot = menu.first.sourcedata['entity_type']=='Shot' # not Cut or something - CutPage hack 38292
@@ -348,10 +317,13 @@ def _create_take_action(menu):
 
 	if is_shot:
 		qth.makeAction(menu, 'QTake', open_qtake, qicons.film.camera_negative)
+		def createSlate():
+			import qshot.entities.slate.page.slate_actions as slate_actions
+			slate_actions.create_slate_dialog(parent = menu,
+											  shots = menu.selectedEntities(),
+											  callback = lambda sl: menu.signal_reloadData.emit())
 
-		qth.makeAction(menu, 'Create Slate',
-					   lambda *x: create_slate(menu.parent(), menu.selectedEntities(),
-											   lambda sl: menu.signal_reloadData.emit()),
+		qth.makeAction(menu, 'Create Slate', createSlate,
 					   qicons.film.camera_negative)
 
 		dragonMenu = QtGui.QMenu(menu)
@@ -570,8 +542,7 @@ def addAssets(page, targetRow, selectedRows, addEntities):
 	elif targetEntities[0]['entity_type']=='Slate':
 		for target in targetEntities:
 			qshot.api.slate.set_shots(target, target.shots + addEntities, commit=True)
-			#target.shots.extend(addEntities)
-			updateColumns = ('name', 'seqcount', 'seqnames', 'shortname',
+			updateColumns = ('code', 'name', 'seqcount', 'seqnames', 'shortname',
 							 'shotnames', 'shotcount', 'assetnames',
 							 'updated_at', 'updated_by_str',
 							 'updated_by_id', 'id', 'entity_type')

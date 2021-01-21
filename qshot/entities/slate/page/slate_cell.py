@@ -29,7 +29,7 @@ class SlateNameColumn(qgrid_columns.Column):
 	    'nicename':   'Shots',
 	    'html':       True,
 	    'wordwrap':   True,
-	    'editable':   True
+	    'editable':   False
 	}
 
     def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
@@ -41,16 +41,15 @@ class SlateNameColumn(qgrid_columns.Column):
 	        'pixmap': None,
 	        'hello':   'w30idw0'}
 
-		if qshot.api.slate._is_default_name(name):
-			tokens = []
-			seqs = [x for x in name[1:].split('/q') if x]
-			for seq in seqs:
-				seqname = seq[:5]
-				shots = seq[6:].split(' ')
-				seqshots = ('<font color=lightgreen>q%s</font>_<font color=yellow>%s</font>'
-					        % (seqname, ' '.join(shots)))
-				tokens.append(seqshots)
-			entry['display'] = (' / '.join(tokens))
+		tokens = []
+		seqs = [x for x in name[1:].split('/q') if x]
+		for seq in seqs:
+			seqname = seq[:5]
+			shots = seq[6:].split(' ')
+			seqshots = ('<font color=lightgreen>q%s</font>_<font color=yellow>%s</font>'
+		                % (seqname, ' '.join(shots)))
+			tokens.append(seqshots)
+		entry['display'] = (' / '.join(tokens))
 		return entry
 
 class CountDelegate(qgrid_delegates.BaseDelegate):
@@ -90,74 +89,3 @@ class CountDelegate(qgrid_delegates.BaseDelegate):
 			elif value==1:
 				return  self._colors['lightblue'], bgColor
 		return fontColor, bgColor
-
-
-
-class VersionMasterDelegate(qgrid_delegates.CheckBoxDelegate):
-    _icons = {}
-    # custom icon disabled
-    def paint(self, painter, option, index):
-	itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
-
-	step = (rowDataX['step'] \
-			if rowDataX['master'] else 'none')
-	if step not in self._icons:
-	    self._icons[step] = self._get_master_icon(step)
-	cellDataX['display'] = self._icons[step]
-
-	# DONT Call CheckboxDelegate.paint, call that class' parent's paint method
-	qgrid_delegates.ImageDelegate.paint(self, painter, option, index,
-						    self._icons[step] )
-
-    def _get_master_icon(self, step):
-	if step in ('','none',None):
-	    icon = qicons.gui.transparent
-	elif step in ('light','render'):
-	    icon = qicons.gui.checkbox_12_blue
-	elif step == 'comp':
-	    icon = qicons.gui.checkbox_12_green
-	else:
-	    icon = qicons.gui.checkbox_12_grey
-	return icon
-
-
-def _dataGetter_versionSize(itemX, rowObjectX, colConfigX, rowDataX):
-    value = rowDataX[colConfigX.code]
-    entry = {'value': value,
-		 'sort': value,
-		 'display': '',
-		 'edit': value}
-    if value:
-	sizestr = pathstr.size_pretty(None, value)
-	entry['display'] = sizestr
-	if value < 1048576:
-	    entry['group'] = 'Less than 1 mb'
-	elif value < 10485760:
-	    entry['group'] = '10-100 mb'
-	elif value < 104857600:
-	    entry['group'] = '10-100 mb'
-	elif value < 524288000:
-	    entry['group'] = '100-500 mb'
-	elif value < 524288000:
-	    entry['group'] = '100-500 mb'
-	elif value < 1073741824:
-	    entry['group'] = '500 mb-1 gb'
-	else:
-	    entry['group'] = sizestr.split('.')[0]+' gb'
-	entry['groupSort'] = value
-    return entry
-
-
-class VersionErrorCell(qgrid_data.Cell):
-    def set_data(self):
-	tm = time.time()
-
-	data = self._celldata
-	self.value = data and data or ''
-	self.value_display = ''
-	if self.value:
-	    self.value_display = self.value_edit = ', '.join(self.value)
-	self.value_sort = self.value_display
-
-	self._time = time.time()-tm
-	return self.value_display

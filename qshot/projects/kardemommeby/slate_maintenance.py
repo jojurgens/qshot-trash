@@ -1,4 +1,4 @@
-from __future__ import print_function as _pr
+from __future__ import print_function as _print_fucntion
 import time
 
 if __name__=='__main__':
@@ -107,8 +107,8 @@ def omit_orphan_slates(projectname):
 		shots = [s for s in slate.shots if not s.retired]
 		shotnames = [s.code for s in slate.shots if not s.retired]
 		for col, value in [
-			['name',        api_slate.get_name(shotnames)],
-			['shortname',   api_slate.get_shortname(shotnames)],
+			['name',        api_slate._get_name(shotnames)],
+			['shortname',   api_slate._get_shortname(shotnames)],
 			['shotnames',   ','.join(sorted(set(shotnames)))],
 			['time_of_day', ','.join(sorted(set([s.time_of_day for s in shots if s.time_of_day])))],
 			['shotcount',   len(shots)]]:
@@ -264,7 +264,7 @@ def sync_slates_assets(projectname):
 	Slate._API_UPDATE_SLATE = True
 
 	for slate in slates:
-		api_slate.sync_shot_assets(slate, commit=False)
+		api_slate._sync_shot_assets(slate, commit=False)
 	del Slate._API_UPDATE_SLATE
 	Slate.commit()
 
@@ -310,7 +310,7 @@ def make_slates_for_new_shots(projectname):
 			print('Create slate on %s' % s.code)
 			slates.append(None)
 		else:
-			slate = api_slate.create_slate(s.project, s, status='new', commit=False)
+			slate = api_slate.create_slate2(s.project, s, status='new', commit=False)
 			slates.append(slate)
 			print('Create slate %s on %s' % (slate, s))
 	if slates:
@@ -382,6 +382,37 @@ def set_task_status(projectname):
 	if not DRY_RUN:
 		Task.commit()
 
+def __shotgroups_to_slates(projectname):
+	shotgroups = m.Shotgroup.find(m.Shotgroup.projectname==projectname,
+								  joinedload=['shots'])
+	slates = []
+	for i, gr in enumerate(shotgroups):
+		shots = [s for s in gr.shots if not s.retired]
+		if shots:
+			print('%s (%i shots)' % (gr, len(shots)))
+			slate = sl.create_slate(project=gr.project,
+									shots=shots,
+									shotgroup=gr,
+									commit=False)
+			slates.append(slate)
+	slates[0].commit()
+
+def __shots_to_slates(projectname):
+	shots = m.Shot.find(m.Shot.projectname==projectname,
+						joinedload=['sequence', 'takes', 'assets'])
+	slates = []
+	for i, s in enumerate(shots):
+		if not s.shotgroup_id:
+			if i % 100 == 0:
+				print(s)
+			slate = sl.create_slate(project=s.project,
+									shots=[s],
+									commit=False)
+			slates.append(slate)
+	slates[0].commit()
+
+
+
 
 def run(operation, projectname='kardemommeby'):
 	def _run_command(name):
@@ -393,10 +424,14 @@ def run(operation, projectname='kardemommeby'):
 
 	if operation not in (
 		'all', 'make_slates_for_new_shots', 'omit_orphan_slates',
-		'sync_slate_takes', 'sync_slates_assets', 'set_task_status',
+		'sync_slate_takes', 'sync_slates_assets', 'set_task_status', 'rename_slates',
 		'set_name_and_count_columns', 'disconnect_orphan_slates', 'fix_take_thumbnails',
 		'sync_shot_tags', 'cleanup_shots', 'set_take_status', 'set_slate_dates'):
 		raise qshot.ArgumentError('Unknown operation: '+operation)
+
+	if operation=='rename_slates':
+		_run_command('rename_slates', rename_slates)
+		return
 
 	if operation=='disconnect_orphan_slates':
 		_run_command('disconnect_orphan_slates')

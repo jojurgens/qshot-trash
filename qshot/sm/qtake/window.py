@@ -193,6 +193,7 @@ class QTakeWindow(QtGui.QMainWindow):
 	def _createTakeCommand(self, layers_takenums, xml_version):
 		self._log.debug('QTake window create take command: %s %s' % (layers_takenums, xml_version))
 		results = []
+		take = None
 		for layer, takenum in layers_takenums:
 			try:
 				take = self.app.create_take(layer, takenum, xml_version=xml_version)
@@ -204,7 +205,8 @@ class QTakeWindow(QtGui.QMainWindow):
 
 		takes = self.app.fetch_takes(map_entity=False)
 		self.takeBox.setTakes(takes)
-		self.takeCreatedSignal.emit(take)
+		if take:
+			self.takeCreatedSignal.emit(take)
 
 	def _openDirCommand(self, layers_takenums):
 		for t in self.app.fetch_takes(map_entity=False):
