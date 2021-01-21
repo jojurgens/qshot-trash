@@ -64,7 +64,7 @@ class Page(entity_page.EntityPage):
 					qshot.RAISE_HELL('asldjfsdjkfjsdkjfksjdajfksjdf')
 			self.loadSubtab(entities)
 		else:
-			self.loadManager.managerReload(*args, **kwargs)
+			self.loadManager.gigaLoad(*args, **kwargs)
 
 	def loadSubtab(self, entities, *x, **xx):
 		toolbarFilters = self.toolBar.getFilters()

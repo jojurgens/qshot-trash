@@ -368,7 +368,7 @@ def convert_image(source, target, fit='16:9',
 ##			if rotate:
 ##				flagstring += ' -rotate %i' % rotate
 			_LOG.debug("Call: image.convert('{source}', '{target}', define='jpeg:size=720x720',"
-			          " flagstring='{flagstring}', overwrite={overwrite}".format(**locals()))
+			           " flagstring='{flagstring}'".format(**locals()))
 			image.convert(source, target, define = 'jpeg:size=720x720',
 			              pil=PIL_HACK, pil_square=PIL_SQUARE,
 			              flagstring = flagstring, overwrite = True, prnt=False)

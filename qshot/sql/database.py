@@ -93,17 +93,17 @@ class DatabaseConfig(object):
 			mysql_test_database = False
 			if self._TEST_DB:
 				# Qvisten test machine
-				self._mysql_hostname = 'localhost'
-				self._mysql_user = 'root'
-				self._mysql_password = 'a'
-				self._mysql_port = 3306
+##				self._mysql_hostname = 'localhost'
+##				self._mysql_user = 'root'
+##				self._mysql_password = 'a'
+##				self._mysql_port = 3306
 
 				# Qvisten test machine
-				#self._mysql_hostname = '10.1.0.49'
-				#self._mysql_user = 'root'
-				#self._mysql_password = 'WoZZ3mnqY7wtOoOI8viv'
-				#self._mysql_port = 3306
-				#self._db_name = 'qshot4_migration'
+				self._mysql_hostname = '10.1.0.49'
+				self._mysql_user = 'root'
+				self._mysql_password = 'WoZZ3mnqY7wtOoOI8viv'
+				self._mysql_port = 3306
+				self._db_name = 'qshot4_migration'
 			else:
 				self._mysql_hostname = DATABASE_SETTINGS['mysql_hostname']
 				self._mysql_user     = DATABASE_SETTINGS['mysql_user']

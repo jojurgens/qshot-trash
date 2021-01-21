@@ -333,7 +333,8 @@ def retire_shot(rec, commit=True):
 
 	seqname = rec.seqname
 	seq = rec.sequence
-	assert rec in seq.shots
+	if seq:
+		assert rec in seq.shots
 	##rec.sequence = None
 
 	_unlink_parents(rec)
@@ -344,7 +345,8 @@ def retire_shot(rec, commit=True):
 
 	rec.parent = None
 	rec.children = []
-	assert rec not in seq.shots
+	if seq:
+		assert rec not in seq.shots
 	assert not rec.seqname
 	#retire.add_to_session()
 

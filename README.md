@@ -3,6 +3,36 @@ qshot
 
 The pipeline that ate Tokyo
 
+
+3.2 beta 
+---------------------
+
+**dev**
+* Page load: Force default filters on pages that have none (Seq page)
+* Page load: Deprecated some Page load methods: mangerReload, reloadPanel - loadRowLimit argument
+* api.find() - include ids argument: Forces including matching records regardless of what results the filters/conditions will yield
+* Purge frames on Knutsen2 and Kutoppen2
+* api.retire: Restore shots, versions - improve restoring tasks
+* Renamed/privatized `_qshot_bootstrap` globals
+* py3 print
+* LogView: Deleted Qshot's version; cleanup loading LogWIndow
+* QTake logging
+* Sync qpath1 and qpath2 - use qpath2 in dev branch
+
+**Slate naming**
+* Slate: Moved merge / rename commands
+* 3.2-beta1 - Merge branch 'develop' into fix/slate-naming
+* Slate naming fixes
+* Rename slates w dialog
+* Mega refactor slate naming - new system implemented in most places
+* api: Renamed slate methods
+* Starting refactor of slate naming; clean slate_maintenance.py;
+  moved functionality for setting shot.slatenames
+
+
+
+
+
 3.1.26d (Janbuary 15)
 * Fix assigning seqs to slates
 * Don't ovewrite take assignments wen creati8ng slates on shots that already 

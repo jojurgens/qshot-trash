@@ -145,7 +145,6 @@ class ViewContextMenu(QtGui.QMenu):
 	signal_set_task_multiple_values = QtCore.pyqtSignal(dict)
 
 	signal_reloadData = QtCore.pyqtSignal() # old
-	reloadFromMenuSignal = QtCore.Signal(dict) # new and improved
 
 	appCommand = QtCore.pyqtSignal(str, dict)
 	"""A signal that is passed all the way up to the App and executed there. Not really in use"""

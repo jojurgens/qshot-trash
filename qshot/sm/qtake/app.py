@@ -301,3 +301,7 @@ def iter_slates(projectname='kardemommeby'):
 	slates = api.find('Slate', projectname=projectname)
 	for sl in slates:
 		yield Qtake(sl)
+
+if __name__=='__main__':
+	for slate in iter_slates():
+		slate.scan_takedirs()

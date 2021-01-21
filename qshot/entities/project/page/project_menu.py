@@ -13,9 +13,3 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				        lambda x, f=self.first: self.signal_go_to_project.emit(f, True),
 				        qicons.arrow.thin_right_12,
 				        enabled=self.single)
-
-def _on_show_contextmenu(page, menu):
-	menu.signal_go_to_project.connect(lambda x, y: GOGOGO(page, x['sourcedata'], y))
-
-def GOGOGO(page, x, setPage):
-	page.widget.signal_go_to_project.emit(x, setPage)

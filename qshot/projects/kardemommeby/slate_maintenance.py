@@ -2,7 +2,8 @@ from __future__ import print_function as _pr
 import time
 
 if __name__=='__main__':
-	import os, sys, imp; x = os.path.dirname(__file__)
+	import os, sys, imp;
+	x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
@@ -452,7 +453,6 @@ if __name__=='__main__':
 
 
 """
-mysql://Qshot_root:<password>qman.qvisten.no:3306/qshot4
 SQA: Connect in 0.02 seconds 0
 SQA: Connect in 0.01 seconds 1
 

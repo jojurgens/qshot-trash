@@ -89,6 +89,21 @@ class LoadManager(object):
 			self.page.app18.window.statusbar_contents.setStatusbarInfo(self.page, None)
 		self._logload.debug(self.__class__.__name__+".load() done")
 
+	def managerReload(self, caller='',
+	                  clear = False,
+	                  filters = None,
+	                  force_load = None, # decrepating
+	                  include_ids = None,
+	                  select_rows = None,
+	                  busyCursor = True,
+	                  emit_selection_changed = False):
+		args = locals().copy(); del args['self']
+
+		self.page.widget.setCursor(Qt.BusyCursor)
+		#isinstance(self.page.pageGrid.LOADER, entity_gridX_load.GridLoader)
+		self.page.pageGrid.LOADER.reload17(**args)
+		self.page.widget.setCursor(Qt.ArrowCursor)
+
 	def delayedLoadPanels(self, rows): # 3i93jd QuickScrub
 		"""Used only by Shot Details page"""
 		if isinstance(rows[0], list):
@@ -288,6 +303,7 @@ class EntityPage(object):
 		self.GUI = guiClass(self, APPX=self.app18,
 		                    parentName2018=self.objectName2018)
 		self.gui = self.GUI
+		isinstance(self.gui, entity_page_gui.EntityPage_Gui)
 		self.GUI.buildGui()
 
 		self.pageGrid = self.GUI.guiGrid
@@ -666,14 +682,6 @@ class EntityPage(object):
 		if hasattr(menu, 'signal_reloadData'):
 			menu.signal_reloadData.connect(
 				lambda: self.reloadGridFromPage(clear=True))
-
-		if hasattr(menu, 'reloadFromMenuSignal'):
-			# Replacing signal_reloadData with reloadFromMenuSignal. The latter can pass args as well
-			menu.reloadFromMenuSignal.connect(lambda args: \
-	                    self.reloadGridFromPage(caller='3e3jdpej',
-												emit_selection_changed=True,
-												busyCursor=True, **args))
-
 
 			menu.signal_reloadData.connect(
 				lambda: self.reloadGridFromPage(clear=True))
