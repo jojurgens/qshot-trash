@@ -11,7 +11,7 @@ def remove_shot(page, shots):
 		page.showAppMessage('warn', 'Please select only one slate')
 		return
 
-	updatedSlate = sl.remove_entities(slates[0], shots)
+	updatedSlate = api_slate.remove_entities(slates[0], shots)
 
 	slatePage.reloadWholeShit()
 
