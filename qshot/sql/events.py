@@ -461,22 +461,21 @@ def after_commit(session):
 
 
 # Write project data to a cache file. Disabled, because writing it locally makes no sense. Will revisit this
-##	# Finally, run some script if we want to write cache
-##	# This has only been implemented for projects
-##	if not qshot.database_config.test_db:
-##		write_cache(pending_events['create'] + pending_events['update'])
-##
-##def write_cache(events):
-##	"""."""
-##	return
-##	for event in events:
-##		if event.entity_type=='Project':
-##			from qshot.sql.model import Project
-##			if event.attribute_name in Project._cache_columns:
-##				cmd = 'python %s/scripts/write_qshot_projects.py' % qshot.PACKAGE_ROOT
-##				import subprocess
-##				subprocess.Popen(cmd)
-##				return True
+	# Finally, run some script if we want to write cache
+	# This has only been implemented for projects
+	if not qshot.database_config.test_db:
+		write_cache(pending_events['create'] + pending_events['update'])
+
+def write_cache(events):
+	"""."""
+	for event in events:
+		if event.entity_type=='Project':
+			from qshot.sql.model import Project
+			if event.attribute_name in Project._cache_columns:
+				cmd = 'python %s/scripts/write_qshot_projects.py' % qshot.PACKAGE_ROOT
+				import subprocess
+				subprocess.Popen(cmd)
+				return True
 
 
 def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, meta=None):

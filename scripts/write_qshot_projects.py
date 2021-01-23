@@ -1,12 +1,15 @@
 # -*- coding: utf-8-*-
 
 import os, sys, time
+import socket
 import datetime as dt
 import pprint
 tm = time.time()
 
 sys.path.insert(1, os.path.dirname(os.path.dirname(__file__)))
 
+import qshot
+from qshot import Path
 from qshot.sql.model import Project
 from qshot.api import _fnd
 from qshot.api.project import ProjectProperties
@@ -42,11 +45,13 @@ if __name__=='__main__':
 			entry[k] = v
 
 		if entry['_thumbnail']:
-			entry['thumbnail'] = '$%s$' % entry.pop('_thumbnail').replace('Path', '')
-		else:
-			entry['thumbnail'] = {}
+			thumb = entry['_thumbnail'].replace('Path', '')
+			thumb = qshot.thumbnail.extract_thumbnail(entry)
 			entry.pop('_thumbnail')
-		#entry['properties'] = prj.properties.overrides()
+			entry['thumbnail'] = thumb['thumbnail_path']
+		else:
+			entry['thumbnail'] = ''
+			entry.pop('_thumbnail')
 
 	datastr = pprint.pformat(PROJECTS)
 	datastr = datastr.replace('"$', '').replace('$"', '')
@@ -56,15 +61,19 @@ if __name__=='__main__':
 	from qshot import PACKAGE_ROOT, Path
 	text = u'\n'.join([
 		'# -*- coding: utf-8-*-',
+		'# Qshot %s' % qshot.__version__,
+		'# %s on %s' % (os.getenv('USERNAME', os.getenv('USER')),
+						socket.gethostname()),
 		'# %s' % dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S'),
-		u'\nPROJECTS = %s' % datastr,
+		'',
+		u'PROJECTS = %s' % datastr,
 		"""\n\nif __name__=='__main__':
     for prj in sorted(PROJECTS):
         print('\\n'+prj)
         for k, v in PROJECTS[prj].items():
             print(u'    {:.<15}{}'.format(k, v))"""])
 
-	Path(r'C:\qvisten_pipeline\_qshot_projects.py').write(text)
+	#Path(r'C:\qvisten_pipeline\_qshot_projects.py').write(text)
 	Path(r'S:\pipeline\qscripts\studio\studio-master\studio\qshot_projects.py').write(text)
 	Path(r'S:\pipeline\qscripts\studio\studio-dev\studio\qshot_projects.py').write(text)
 
