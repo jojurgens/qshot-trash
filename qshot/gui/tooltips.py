@@ -232,7 +232,7 @@ class ProjectColumns:
 The project root folder. Equivalent to the PROJECTDIR environment variable.
 This should be the folder where the asset, footage, output, etc folders are located.
 This is set as the project's PROJEDTDIR variable.""".strip()
-	projectunc = "UNC equivalent to path_root. This is set as the projects's PROJECTUNC environment variable"
+	path_unc = "UNC equivalent to path_root. This is set as the projects's PROJECTUNC environment variable"
 	maya_version = 'Value for MAYA_VERSION environment variable'
 
 

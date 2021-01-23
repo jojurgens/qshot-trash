@@ -49,7 +49,7 @@ class Project(_b.EntityBase, DeclarativeBase,
 	"""
 	__tablename__ =  cap('Project')
 	_cache_columns = ('code', 'name', 'id', 'technique', 'project_type', 'path_root', 'status',
-					  'fps', 'resolution', '_thumbnail', 'properties', 'projectunc', 'maya_version')
+					  'fps', 'resolution', '_thumbnail', 'properties', 'path_unc', 'maya_version')
 
 	# main data
 	name         = sq.Column(sq.Unicode(256),   nullable=True)
@@ -81,8 +81,10 @@ class Project(_b.EntityBase, DeclarativeBase,
 	crew_production_manager = sq.Column(sq.Unicode(64))
 
 	# paths
-	path_root           = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
-	path_unc            = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
+	path_root           = sq.Column(sq.Unicode(256), default=u'',
+									doc=tooltips.ProjectColumns.path_root.replace('\n', ' '))
+	path_unc            = sq.Column(sq.Unicode(256), default=u'',
+									doc=tooltips.ProjectColumns.path_unc.replace('\n', ' '))
 
 	path_movie          = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_online         = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
@@ -100,10 +102,6 @@ class Project(_b.EntityBase, DeclarativeBase,
 	##size                = sq.Column(sq.Integer, nullable=True)
 	##file_count          = sq.Column(sq.Integer, nullable=True)
 	##tape                = sq.Column(sq.String(32))   #force lcx
-
-	# PXR_AR_DEFAULT_SEARCH_PATH?
-	projectunc           = sq.Column(sq.String(256), default='',
-									 doc=tooltips.ProjectColumns.projectunc.replace('\n', ' '))
 	maya_version         = sq.Column(sq.String(16), default='',
 									 doc=tooltips.ProjectColumns.maya_version.replace('\n', ' '))
 
