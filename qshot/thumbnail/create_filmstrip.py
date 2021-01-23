@@ -149,7 +149,12 @@ class CreateThumbnailFilmstrip(object):
 
 		if not self.frames:
 			# Oh no, version has just one frame or something
-			self.frames = [self.path % self.entity.source_in]
+			try:
+				self.frames = [self.path % self.entity.source_in]
+			except TypeError:
+				# Probably not standard path. This happened with tiff files om Kardemomme slates
+				self.frames = [self.path]
+
 			self.create_filmstrip = False
 
 		#if len(self.frames) < 2:
