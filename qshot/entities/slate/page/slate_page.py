@@ -6,7 +6,6 @@ import qshot.constants as c
 import qshot.entities.slate.page.slate_menu as slate_menu
 import qshot.entities.slate.form.slate_form as form
 import qshot.entities.slate.page.slate_actions as ac
-from qshot.entities.candidate.page.candidate_page import TestPanel
 
 
 import qshot.loggers2 as _loggers
@@ -27,18 +26,13 @@ class Page(shot_page.Page):# EntityPage
 	        'has_sidebar': True,
 	        'sidebar_width': 300,
 	        'side_tabs': [
-	            ('Form', {'class': form.Form,
+	            ('Form', {'class': form.Form, # + notes, activity added elsewhere
 	                      'trf_pageType': 'Booooooo',
-	                      'trf_hello': '3disw',
+	                      'trf_hello': '3disw-s',
 	                      'code': 'slate',
 	                      'name': 'Slate Info',
 	                      'icon': 'shotgun.User'}),
-	            ('TestPanel', {'class': TestPanel,
-	                           'code': 't*fishfuck',
-	                           'name': 'Oh YEAH!',
-	                           'icon': 'qicons.actions.edit_document',
-	                           'tip': 'Hello, there',
-	                           'args': {}})]
+			]
 	    },
 	    'gridConfig2017': {
 	        'thumbnailRatio': 1.77777777,

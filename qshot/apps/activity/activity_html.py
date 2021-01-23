@@ -109,6 +109,8 @@ class ActivityHtml(object):
 
 		if entity_type=='Task':
 			self.querystr = self.task_activitity_query()
+		elif entity_type=='Slate':
+			self.querystr = self.slate_activitity_query()
 		elif entity_type=='Version':
 			self.querystr = self.versions_activitity_query()
 		else:
@@ -135,6 +137,16 @@ class ActivityHtml(object):
 		          '\n  FROM Activity'
 		          '\n  WHERE shot_id = {shot_id}'
 		          "\n    AND (version_id is not NULL OR `group`='version_purge')"
+		          '\n    AND hide=0')
+		         .format(**self.entities[0]))
+		return query
+
+	def slate_activitity_query(self):
+		query = (('SELECT id, _thumbnail, name, `group`, entity_code, text, '
+		          '\n       created_by_str, created_at, data'
+		          '\n  FROM Activity'
+		          '\n  WHERE (entity_type="Slate" AND entity_id={id})'
+		          '\n    OR  (entity_type="Take" AND entity_code LIKE "{code}_%")'
 		          '\n    AND hide=0')
 		         .format(**self.entities[0]))
 		return query
@@ -279,7 +291,6 @@ class ActivityEntry(object):
 			                 ' to {status_icon} {new_status_name}').format(**x)
 			x['headline'] = ('Changed status on <i>{step}</i>'
 			                 ' to {status_icon} {new_status_name}').format(**x)
-
 
 		if x['group'] == 'export_dailies':
 			return export_dailies(x)
