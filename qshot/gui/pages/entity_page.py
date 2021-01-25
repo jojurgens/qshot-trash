@@ -880,6 +880,10 @@ class EntityPage(object):
 		elif hotkey == 'Ctrl+E':
 			self._command_delegator(qshot.C.EXPORT_CSV, {})
 
+		elif hotkey == 'Ctrl+M':
+			self._command_delegator('export_selected_mov',
+			                        {'entities': self.selectedEntities()})
+
 	def _command_delegator2(self, operation):
 		args = {'entities': self._pageSelectedEntities(),
 				'page': self,
@@ -1049,7 +1053,6 @@ class EntityPage(object):
 				#dlg.setWindowTitle('Add %ss' % args['entity_type'].lower())
 				self.entityPageDialogs[key] = dlg
 			self.entityPageDialogs[key].show()
-
 
 		else:
 			self.app18.window._command_delegator(what, args)

@@ -65,7 +65,8 @@ def submit_batch_command(what='create', projectname='', qube=True, entries=None,
 			LOG.nag('movie argument in entry')
 			entry['output'] = entry.pop('movie') # yes it is, 2020-01-21
 
-	batchfile = Path(r'S:\pipeline\qube\qube_batch\quicktime_export.py').append_date(now=True)
+	batchfile = Path(r'S:\pipeline\qube\qube_batch\quicktime_export.py')\
+		            .append_date(now=True, format='%Y-%m-%d_%H.%M.%S-%f')
 	PRINT('batchfile: %s' % batchfile)
 
 	command_string = pprint.pformat(entries)

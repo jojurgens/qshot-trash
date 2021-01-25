@@ -520,7 +520,8 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		    #('Ctrl+E',     lambda: hotkey_pressed('Ctrl+E'), 'Context dependent'),
 		    #('Ctrl+D',     lambda: hotkey_pressed('Ctrl+D'), ''),
 
-		    ('Ctrl+E',     lambda: hotkey_pressed('Ctrl+E'), 'Export Quicktime'),
+		    ('Ctrl+E',     lambda: hotkey_pressed('Ctrl+E'), 'Export Excel'),
+		    ('Ctrl+M',     lambda: hotkey_pressed('Ctrl+M'), 'Export Quicktime'),
 		    ('Ctrl+Alt+E', lambda: hotkey_pressed('Ctrl+Alt+E'), ''),
 
 		    ('Ctrl++',     lambda: self.setFontSize('+'), 'Increase Font Size'),
