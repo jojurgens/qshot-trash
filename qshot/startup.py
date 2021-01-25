@@ -45,6 +45,8 @@ class LoggedInUser(object):
 	FAEN_I_HELVETE = True
 	if _qshot_bootstrap.HOSTNAME=='adnoctum':
 		_USERNAME = 'eva'
+	elif _qshot_bootstrap.HOSTNAME=='joju':
+		_USERNAME = 'jo.jurgens'
 	else:
 		_USERNAME = _qshot_bootstrap.USERNAME
  	_USER = None

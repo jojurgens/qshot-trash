@@ -11,6 +11,12 @@ http://www.qtcentre.org/threads/23273-pyqt-4-readyReadStandardOutput-singal-only
 
 import sys, time
 
+if __name__ == '__main__':
+	if len(sys.argv) > 1:
+		print(sys.argv[1])
+		time.sleep(1)
+		sys.exit(0)
+
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 GET_STDOUT = False
@@ -135,11 +141,12 @@ class ProcessWidget(QtGui.QWidget):
 
 	def run(self, command=None):
 		command = command or self.commands.pop(0)
+		print(command)
 		_LOG.debug(command)
 		if not self._running:
 			_LOG.debug('Set self._running=True')
 			self._running = True
-			self.output.setPlainText('')
+			#self.output.setPlainText('')
 			if self._showReport:
 				self.report.setPlainText('')
 
@@ -279,7 +286,9 @@ def run(parent, commands, autoRun=True, autoClose=False,
 	dialog.setWindowTitle('Run')
 	dialog.resize(950,800)
 
-	widget = ProcessWidget(parent, [commands], executable,
+	if not isinstance(commands, (list, tuple, set)):
+		commands = [commands]
+	widget = ProcessWidget(parent, commands, executable,
 	                       autoRun = False,
 	                       showStartButton = showStartButton,
 	                       showProgressBar = len(commands)>1)
@@ -306,8 +315,9 @@ def run(parent, commands, autoRun=True, autoClose=False,
 	return dialog, widget
 
 if __name__ == '__main__':
+	commands = [[__file__, 'hello %i' % i] for i in range(10)]
 	qapp = QtGui.QApplication([])
-	dialog, widget = run(None, [r'C:\qvisten_pipeline\qshot-dev\qshot\programs\qube\qube_cache.py'],
+	dialog, widget = run(None, commands,
 	                     autoRun=True, autoClose=True)
 	applyScheme(dialog)
 	sys.exit(qapp.exec_())

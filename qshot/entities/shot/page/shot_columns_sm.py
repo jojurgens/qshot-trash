@@ -42,7 +42,6 @@ if 1:
 
 		sm_colums = [
 			('sm_set',        'Stop Motion'),
-			('sm_set',        'Stop Motion'),
 			('sm_rig',        'Stop Motion'),
 			('sm_passes',     'Stop Motion'),
 			('sm_mattepaint', 'Stop Motion'),

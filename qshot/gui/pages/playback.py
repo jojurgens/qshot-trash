@@ -168,10 +168,11 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  lambda x: self.setSettingsValue('skip_omit', x),
 		                  tooltip="Don't play shots with status Omit.",
 		                  checked = settings['skip_omit'])
-		self.createAction('Skip SubShots', 'skip_subshots',
-		                  lambda x: self.setSettingsValue('skip_subshots', x),
-		                  tooltip="Don't play subshots.",
-		                  checked = settings['skip_subshots'])
+		# old solan3 subshot thing. Not suppoorted in Qshot 3
+		##self.createAction('Skip SubShots', 'skip_subshots',
+		##                  lambda x: self.setSettingsValue('skip_subshots', x),
+		##                  tooltip="Don't play subshots.",
+		##                  checked = settings['skip_subshots'])
 
 		self.createAction('Only Show Selected Step', 'show_selected_step_only',
 		                  lambda x: self.setSettingsValue('show_selected_step_only', x),
@@ -616,7 +617,7 @@ def do_playlist(entity_type, entities, playback_settings, error_callback,
 		return options, None
 
 	return options, playlist
-
+'''
 def select_rv_djv(entity_type, playlist, playback_settings):
 	"""
 	Currently unsupported!
@@ -658,6 +659,7 @@ def select_rv_djv(entity_type, playlist, playback_settings):
 				return 'rv'
 		return 'djv'
 	return 'rv'
+'''
 
 def do_rv(entity_type, entities, playback_settings, error_callback, step='',
           quicktime_TEMP_HACK2=False):
@@ -678,18 +680,18 @@ def do_rv(entity_type, entities, playback_settings, error_callback, step='',
 		RV_PUSH_TAG = str(int(time.time()))
 	outfps = 24
 
-	play_with = select_rv_djv(entity_type, playlist, playback_settings)
-	if play_with == 'djv':
-		# Currently unsupported
-		import subprocess
-		if Path(playlist[0]['source']).ext == '.mov':
-			#imseq = playlist[0]['source']
-			import os
-			os.startfile(playlist[0]['source'])
-		else:
-			imseq = playlist[0]['source'] % playlist[0]['cut_in']
-			subprocess.Popen(r'C:\qvisten_pipeline\programfiles\djv\bin\djv_view.exe "%s"' % imseq)
-		return
+	##play_with = select_rv_djv(entity_type, playlist, playback_settings)
+	##if play_with == 'djv':
+	##	# Currently unsupported
+	##	import subprocess
+	##	if Path(playlist[0]['source']).ext == '.mov':
+	##		#imseq = playlist[0]['source']
+	##		import os
+	##		os.startfile(playlist[0]['source'])
+	##	else:
+	##		imseq = playlist[0]['source'] % playlist[0]['cut_in']
+	##		subprocess.Popen(r'C:\qvisten_pipeline\programfiles\djv\bin\djv_view.exe "%s"' % imseq)
+	##	return
 
 	LOG.nag('playback.do_rv() - got playlist - now init rv.Rv() instance')
 	rrvv = rv.Rv(playlist,
@@ -758,21 +760,22 @@ class _HandlesDialog(QtGui.QDialog):
 
 
 if __name__=='__main__':
-	qapp = QtGui.QApplication([])
-	settings = {
-	    'fullscreen':      False,
-	    'quicktime_in_rv': True,
-	    'session_beta':    True,
-	    'format':          'proxy',
-	    'play_audio':      True,
-	    'rvpush':          'set',
-	    'audio_offset':     0,
-	    'take_version':     '1k',
-	    'matte':            (None,None),
-	    'playback_range':   {},
-	    'handle_length':    {'default': (2,2),
-	                         'solan':   {'default': (6,6)}}
-	    }
-	widget = PlaybackSettingsMenu(None, {'playback':settings}, {})
-	widget.show()
-	qapp.exec_()
+	#qapp = QtGui.QApplication([])
+	#settings = {
+	#    'fullscreen':      False,
+	#    'quicktime_in_rv': True,
+	#    'session_beta':    True,
+	#    'format':          'proxy',
+	#    'play_audio':      True,
+	#    'rvpush':          'set',
+	#    'audio_offset':     0,
+	#    'take_version':     '1k',
+	#    'matte':            (None,None),
+	#    'playback_range':   {},
+	#    'handle_length':    {'default': (2,2),
+	#                         'solan':   {'default': (6,6)}}
+	#    }
+	#widget = PlaybackSettingsMenu(None, {'playback':settings}, {})
+	#widget.show()
+	#qapp.exec_()
+	pass
