@@ -1,3 +1,5 @@
+from __future__ import print_function as _print_function
+import sys
 from qshot import api, Path
 import qshot.api.sm_setup as sm_setup
 from qshot.qt import QtGui, QtCore
