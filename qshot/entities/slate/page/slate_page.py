@@ -117,7 +117,7 @@ class Page(shot_page.Page):# EntityPage
 
 	def mergeSlates(self):
 		selected = self.selectedEntities()
-		merged = ac.merge_slates(self, selected)
+		merged = ac.merge_slates(self.widget, selected)
 		if merged:
 			forceLoad = [merged['id']] + [x['id'] for x in selected]
 			self.reloadGridFromPage(include_ids = forceLoad,
