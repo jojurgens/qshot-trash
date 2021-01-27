@@ -1,10 +1,83 @@
 import os
 from sqlalchemy.sql.expression import _BinaryExpression
+
+import qshot
+from qshot import Path
 import qshot.config.tasks as _config_tasks
+import qshot.sql.model as m
+from . import _base
 
 from qshot.config import default_projects
 
-def extract_edit_info(version, separator=''):
+def create_movie_version(project, shot, step, layer='main', filepath='',
+						 master=None, status='', length=0, version_number=0, replace=True):
+	filepath = Path(filepath)
+	code = filepath.stem
+
+	path_relative = filepath.fslash.replace(Path(project.path_root).fslash, '')
+	if project.path_unc:
+		path_relative = path_relative.replace(Path(project.path_unc).fslash, '')
+	if path_relative.endswith('/'):
+		path_relative = path_relative[:-1]
+	# See if version already exists. Just do a match on project and name of
+	# version - for shot versions, all names should be unique. If not, too bad
+	project = _base.resolve('Project', project)
+	shot =  _base.resolve('Shot', shot, project=project)
+
+
+	versions = m.Version.find(m.Version.project_id==project.id,
+							 m.Version.code==code)
+	if len(versions)>1:
+		raise qshot.exc.UniqueNameError('More than one version named %s on project')
+	elif versions:
+		version = versions[0]
+		print('Update %s' % version)
+	else:
+		version = m.Version(code=code,
+							project=project,
+							shot=shot,
+							step=step,
+							length=length,
+							size = None,)
+		version.add_to_session()
+		print('Create %s' % version)
+
+
+	filetypes = (version._filetypes or '').split(',')
+	filetypes.append('mov')
+	filetypes = ','.join(sorted(set([ft.lower() for ft in filetypes if ft])))
+
+
+	path_movie = filepath.replace(project.path_root, '').replace(project.path_unc, '')
+	if path_movie.startswith('/'):
+		path_movie = path_movie[1:]
+
+	data = dict(
+		#code = filepath.stem,
+		#project = project,
+		#shot = shot,
+		#master = master,
+		#length = length,
+		status = status,
+		#path_root = filepath.parent.fslash.replace(project.path_root, ''),
+		path_movie = filepath.replace(project.path_root, '').replace(project.path_unc, ''),
+		version_number = version_number,
+		_filetypes = filetypes
+		)
+	if filetypes=='mov':
+		filedate = filepath.modified().datetime
+		data['oldest'] = filedate
+		data['newest'] = filedate
+
+	for k, v in data.items():
+		version[k] = v
+
+	version.commit()
+	return version
+
+
+
+def extract_edit_info(version, separator=''): # ove to reader?
 	from qshot.lib.edl import f2t
 	data = dict(
 	    code     = version.code,

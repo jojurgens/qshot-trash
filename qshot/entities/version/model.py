@@ -32,6 +32,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	shotname  = sq.Column(sq.VARCHAR(64), info={'no_events': True})
 	seqname   = sq.Column(sq.VARCHAR(64), info={'no_events': True})
 	step      = sq.Column(sq.String(16), default='')
+	version_number =sq.Column(sq.Integer, default=0)
 	master    = sq.Column(sq.Boolean, default=False, info={'no_events': True})
 	layer     = sq.Column(sq.String(64), default='')
 	status    = sq.Column(sq.String(16), default='')
@@ -43,6 +44,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 
 	path_root = sq.Column(sq.VARCHAR(256))
 	path_base = sq.Column(sq.VARCHAR(256))
+	path_movie = sq.Column(sq.VARCHAR(256))
 	movie_path = sq.Column(sq.VARCHAR(320), info={'no_events': True}, default='')
 
 	audio        = sq.Column(sq.String(128))

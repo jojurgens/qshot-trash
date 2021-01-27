@@ -1,6 +1,63 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function as _print_function
 
+"""
+SELECT table_schema AS database_name,
+       TABLE_NAME
+FROM information_schema.tables tab
+WHERE table_schema = 'qshot4_migration'
+      AND ENGINE = 'MyISAM'
+      AND table_type = 'BASE TABLE'
+      AND table_schema NOT IN ('information_schema', 'sys',
+                               'performance_schema','mysql')
+      -- and table_schema = 'your database name'
+ORDER BY table_schema,
+         TABLE_NAME;
+
+
+ALTER TABLE `qshot4_migration`.`cutitem` ENGINE=INNODB;
+
+database_name	TABLE_NAME
+ALTER TABLE cutitem                       ENGINE=INNODB;
+ALTER TABLE playitem                      ENGINE=INNODB;
+ALTER TABLE playlistentry                 ENGINE=INNODB;
+ALTER TABLE processedevent                ENGINE=INNODB;
+ALTER TABLE projectfile                   ENGINE=INNODB;
+ALTER TABLE publishevent                  ENGINE=INNODB;
+ALTER TABLE recipient                     ENGINE=INNODB;
+ALTER TABLE schemacolumndefault           ENGINE=INNODB;
+ALTER TABLE slate                         ENGINE=INNODB;
+ALTER TABLE smlightsetup                  ENGINE=INNODB;
+ALTER TABLE thumbnail                     ENGINE=INNODB;
+ALTER TABLE x_asset_projectfile           ENGINE=INNODB;
+ALTER TABLE x_asset_publishevent          ENGINE=INNODB;
+ALTER TABLE x_note_assetfile              ENGINE=INNODB;
+ALTER TABLE x_note_movie                  ENGINE=INNODB;
+ALTER TABLE x_note_version                ENGINE=INNODB;
+ALTER TABLE x_projectfile_self            ENGINE=INNODB;
+ALTER TABLE x_publishevent_projectfile    ENGINE=INNODB;
+ALTER TABLE x_scene_projectfile           ENGINE=INNODB;
+ALTER TABLE x_scene_publishevent          ENGINE=INNODB;
+ALTER TABLE x_sequence_cutlist            ENGINE=INNODB;
+ALTER TABLE x_sequence_playlist           ENGINE=INNODB;
+ALTER TABLE x_sequence_projectfile        ENGINE=INNODB;
+ALTER TABLE x_sequence_publishevent       ENGINE=INNODB;
+ALTER TABLE x_sequence_take               ENGINE=INNODB;
+ALTER TABLE x_shot_cutlist                ENGINE=INNODB;
+ALTER TABLE x_shot_playlist               ENGINE=INNODB;
+ALTER TABLE x_shot_projectfile            ENGINE=INNODB;
+ALTER TABLE x_shot_publishevent           ENGINE=INNODB;
+ALTER TABLE x_shot_take                   ENGINE=INNODB;
+ALTER TABLE x_slate_asset                 ENGINE=INNODB;
+ALTER TABLE x_slate_note                  ENGINE=INNODB;
+ALTER TABLE x_slate_sequence              ENGINE=INNODB;
+ALTER TABLE x_slate_shot                  ENGINE=INNODB;
+ALTER TABLE x_smunitsetup_asset           ENGINE=INNODB;
+ALTER TABLE x_version_cutlist             ENGINE=INNODB;
+ALTER TABLE x_version_playlist            ENGINE=INNODB;
+
+
+"""
 __all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer',
            'Config', 'Media', 'Movie', 'Note', 'Project', 'ProjectFile', 'PublishEvent',
            'Reply', 'Retired', 'Scene', 'Sequence', 'Shot', 'Shotgroup', 'Take', 'Task',
