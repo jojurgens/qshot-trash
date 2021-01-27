@@ -285,12 +285,30 @@ class Qtake(object):
 	def get_missing_usds(self, takes=None):
 		takes = takes or self.fetch_takes()
 		missing = []
-
+		small = []
 		for take in takes:
-			if not take.status in ('rdy', 'omt') and take.layer.lower()=='beauty':
+			if take.retired:
+				continue
+			if not take.length_real:
+				#print('Ignore %s' % take.code)
+				continue
+			if not take.status in ('rdy', 'omt', 'rej'):# and take.layer.lower()=='beauty':
 				paths = self.paths_server(take)
-				if not paths.usd_file.exists():
-					print(paths.usd_file)
+				usd_dir = paths.usd_file.parent
+				if not usd_dir.exists():
+					print('NO USD: %s (%s) - %s' % (take.code, take.finished, usd_dir))
+					missing.append((take.started, take, self.slate, usd_dir))
+				else:
+					usdfiles = usd_dir.files('*.usd*')
+					if not usdfiles:
+						print('NO USD: %s (%s) - %s' % (take.code, take.finished, usd_dir))
+						missing.append((take.started, take, self.slate, usd_dir))
+					else:
+						filesizes = [p.size_kb() for p in usdfiles]
+						if not any([sz > 1 for sz in filesizes]):
+							#print('SMALL:  %s (%s) - %s' % (take.code, take.finished, usd_dir))
+							small.append((take.started, take, self.slate, usd_dir))
+		return missing, small
 
 
 def _entity_hash(entity):
@@ -301,6 +319,45 @@ def iter_slates(projectname='kardemommeby'):
 	for sl in slates:
 		yield Qtake(sl)
 
+
+
 if __name__=='__main__':
+	def _set_tags(entity, what):
+		if what not in entity.tagstr:
+			tags = slate.tagstr.split('#')
+			tags.append(what)
+			entity.tagstr = '#'.join(tags)
+
+	missing, small = [], []
 	for slate in iter_slates():
-		slate.scan_takedirs()
+		if 'q666' in slate.slate.seqnames:
+			continue
+		slate_missing, slate_small = slate.get_missing_usds()
+		if slate_missing:
+			missing.extend(slate_missing)
+		if slate_small:
+			small.extend(slate_small)
+
+ 	missing.sort()
+	for (finished, take, slate, usdpath) in missing:
+		takename = take.code
+		machine = take.machine
+		if 'beauty' in takename.lower() or 'track' in takename.lower():
+			usdpath = usdpath.bslash
+			print('{finished}  -  {machine}\n    {takename}\n    {usdpath}\n'.format(**locals()))
+			_set_tags(slate, 'usd_missing')
+		_set_tags(take, 'usd_missing')
+
+ 	small.sort()
+	for (finished, take, slate, usdpath) in small:
+		takename = take.code
+		machine = take.machine
+		if 'beauty' in takename.lower() or 'track' in takename.lower():
+			usdpath = usdpath.bslash
+			print('{finished}  -  {machine}\n    {takename}\n    {usdpath}\n'.format(**locals()))
+			_set_tags(slate, 'usd_small')
+		_set_tags(take, 'usd_small')
+
+slate.commit()
+
+""""""
