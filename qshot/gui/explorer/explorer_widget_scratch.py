@@ -26,6 +26,14 @@ if 1:
 		      % (entity_type, what, len(data), step, kwargs)
 		_log.debug(msg);
 
+		if entity_type=='Slate':
+			import qshot.sm.slatepaths as slatepaths
+			slp = slatepaths.get_paths(data[0])
+			return self.chdir(slp.scene_dir,
+			                  showHideWidgets=False,
+			                  go_up_to_existing_parent=False)
+
+
 		if what=='ThisIsTheTaskPageDamnit':
 			dev = True
 			what = step

@@ -19,7 +19,11 @@ except ImportError as err:
 	qshot_deploy = None
 
 _PRINT_TIMING = True
-_SPLASHSCREEN_PATH = 'qshot_beta.png'
+_wontSeeUglySplash = ('yaprak', 'jo')
+if any([x in os.getenv('USERNAME').lower() for x in _wontSeeUglySplash]):
+	_SPLASHSCREEN_PATH = 'qshot_2.3.5a.jpg'
+else:
+	_SPLASHSCREEN_PATH = 'qshot_beta.png'
 
 def set_qt_globals(qt_version= os.getenv('QSHOT_QT_VERSION', 'PyQt4')):
 	"""

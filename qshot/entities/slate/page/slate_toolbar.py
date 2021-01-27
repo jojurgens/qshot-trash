@@ -25,3 +25,15 @@ class ToolBar(shot_toolbar.ToolBar):
 									qicons.actions.link.QIcon,
 									flat=False,
 									objectName=self.objectName()+'/showShotsWindow')
+
+		widgets.createCommandButton(self.mainLayout, "Open Slate Folder",
+									self.openSlateFolder,
+									icon=qicons.actions.nounproject_folder_open.QIcon,
+									flat=False,
+									objectName=self.objectName()+'/openSlateFolder')
+
+
+	def openSlateFolder(self):
+		import qshot.sm.slatepaths as slatepaths
+		slp = slatepaths.get_paths(self.page.selectedEntities()[0])
+		slp.scene_dir.startfile()
