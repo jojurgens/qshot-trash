@@ -149,6 +149,7 @@ class CreateThumbnailFilmstrip(object):
 
 		if not self.frames:
 			# Oh no, version has just one frame or something
+			_debug99856 = (self.path, qshot._entity_hash(self.entity), self.entity.source_in)
 			self.frames = [self.path % self.entity.source_in]
 			self.create_filmstrip = False
 

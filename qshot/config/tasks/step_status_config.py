@@ -147,8 +147,8 @@ STEP_STATUS_CONFIG = _(
                             'setdress',
                             ),
                 Slate    = ('shoot',),# 'denoise', 'roto', 'cleanup', 'prep'),#('setup', 'trackers', 'light', 'shoot', 'denoise', 'roto', 'cleanup', 'prep'),
-                Shot     = ('animatic', 'editorial', 'layout', 'block', 'anim', 'cache_anim', 'light', 'render', 'comp'),
-                Sequence = ('animatic', 'editorial', 'layout', 'block', 'anim', 'cache_anim', 'light', 'render', 'comp'),
+                Shot     = ('animatic', 'editorial', 'layout', 'block', 'anim', 'cache_anim', 'assetsim', 'light', 'render', 'comp'),
+                Sequence = ('layout', 'block', 'anim', 'cache_anim', 'assetsim', 'light', 'render', 'comp'),
                 Cut      = ('shoot', 'anim', 'light', 'render', 'comp', 'offline'),
             )
         ),

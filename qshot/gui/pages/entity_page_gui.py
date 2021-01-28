@@ -840,6 +840,9 @@ class EntityPage_Gui(object):
 
 		return qshot.core.get_page_module(self.page_type, self.projectname, what, default)
 
+	def _debug_info(self, detailed=True):
+		return self.page._debug_info(detailed)
+
 
 class PageDebugMenu(QtGui.QMenu):
 	"""Bunch of commands for testing all the functionality on ``EntityPage_Gui``"""
