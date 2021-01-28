@@ -240,14 +240,8 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 	return OPTIONS, playback_shots
 
 def _add_shot(playback_shots, entities, e, OPTIONS):
-	# Of course having functions wrapped inside functions here is absurd,
-	# but we'll keep it like this for a while to make diffing with older
-	# versions of Qshot easier
 	import qshot
-	# odd/kristin Quicktime hack was here
-	if OPTIONS.get('skip_omit')\
-	   and (e['status']=='omt'
-			or (e['projectname']=='solan3' and e['status']=='hld')):
+	if OPTIONS.get('skip_omit') and e['status']=='omt':
 		# Skip shots whose status has been set to Omit
 		return
 
@@ -256,6 +250,7 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		return
 
 	source = _SourcePath('', '_add_shot')
+	play_movie = False
 	version = e.get('version_latest', {})
 
 	# Get the audio path and the default offset from shot data.
@@ -270,55 +265,36 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		playback_shots.append(_add_placeholder(e))
 		return
 
-	# hakke/solan2 animatic audio hack removed
-	##				if version['step'] == 'animatic' \
-	##				   and version['projectname'] in ('hakkebakke', 'solan2'):
-	##					# PROJECT OVERRIDE dbconfig
-	##					if version['audio'] == 'x':
-	##						# Goddamn Hakkebakke animatic audio bug on q016.0_s002.0 q016.0_s003.0, q012.0_s002.0
-	##						audio, audio_offset = None, None
-	##					else:
-	##						if version['audio']:
-	##							audio = version['audio']
-	##						if version['audio_offset'] is not None:
-	##							audio_offset = version['audio_offset']
+	# -------------------------------------------------------------------------
+	# GET IN/OUT
 
-	# Knerten4/Elias etc - Goddamn amateur HACK. With some versions
-	# we want to use the version frame numbers, not the shot frame numbers.
-	# This is sometimes the case with animatics, for example
-	# Todo: dbconfig
 	if (version['step'] == 'animatic' \
 	   and ((version['projectname'] in ('elias','knerten4','kutoppen', 'nsb_app_2017','solan')\
 			or version['_filetypes'].lower() in ('mp4','mov','m4v','avi')))):
+		# With some versions we want to use the version frame numbers,
+		# not the shot frame numbers. Need a better system for deciding this
 		no_handles = True
 		audio = _AudioPath('', 'animatic-hack')
 		audio_offset = _AudioOffset(0, 'animatic-hack')
-		cut_in, cut_out = (_FrameNumber(version['source_in'], 'v.source_in animatic'),
-						   _FrameNumber(version['source_out'], 'v.source_out animatic'))
+		cut_in, cut_out = (_FrameNumber(version['source_in'], 'version.source_in (animatic or mov)'),
+						   _FrameNumber(version['source_out'], 'version.source_out (animatic or mov)'))
 
-	elif version['projectname']=='solan':
-		# PROJECT HACK! for Todor, December 2016
-		# Solan1 framerange may also be set by set_handles()
-		cut_in, cut_out = (_FrameNumber(version['source_in'], 'solan hack'),
-						   _FrameNumber(version['source_out'], 'solan hack'))
-
-	elif version['projectname']==qshot.KARDEMOMMEBY and version['step'] == 'shoot':
-		cut_in, cut_out = (_FrameNumber(version['source_in'], 'kardemomme shoot'),
-						   _FrameNumber(version['source_out'], 'kardemomme shoot'))
-
-	elif version['projectname']=='knerten5':
-		if version['step'] in ('shoot', 'track', 'layout'):
-			cut_in, cut_out = (_FrameNumber(version['source_in'], 'knerten5'),
-							   _FrameNumber(version['source_out'], 'knerten5'))
-			no_handles = True # hack
-		else:
-			cut_in, cut_out = (_FrameNumber(e['cut_in'], 'js02'),
-							   _FrameNumber(e['cut_out'], 'js02'))
+	elif (version['projectname']==qshot.KARDEMOMMEBY and version['step'] == 'shoot'
+		  or version['projectname']=='solan' # hack for Todor, december 2016
+	      or (version['projectname']=='knerten5'
+	          and version['step'] in ('shoot', 'track', 'layout'))
+	      ):
+		cut_in, cut_out = (_FrameNumber(version['source_in'], 'version.source_in'),
+						   _FrameNumber(version['source_out'], 'version.source_out'))
+		no_handles = True
 
 	else:
-		cut_in, cut_out = (_FrameNumber(e['cut_in'], '03jsd'),
-						   _FrameNumber(e['cut_out'], '03jsd'))
+		cut_in, cut_out = (_FrameNumber(e['cut_in'], 'Shot.cut_in'),
+						   _FrameNumber(e['cut_out'], 'Shot.cut_out'))
 
+	# -------------------------------------------------------------------------
+
+	# GET SOURCE
 	if version['step'] == 'shoot' \
 		 and version['project']['code'] not in ('knerten4', 'knerten5',
 												qshot.KARDEMOMMEBY, 'momme'): # dbconfig
@@ -339,19 +315,20 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 			play_movie = True
 		else:
 			source = _SourcePath(version['path_proxy'], '_add_shot > path_proxy')
-	##if audio_offset is None:
-	##	audio_offset = 0
-	if OPTIONS['audio_offset']:
+
+	if OPTIONS['audio_offset'] and not play_movie:
 		# Audio offset set in preferences - used at Q when playing on TV where audio goes out of sync
 		audio_offset += _AudioOffset(audio_offset + OPTIONS['audio_offset'],
 									 audio_offset._hello + 'apply offset')
-	##if audio_offset!=0:
-	##	print('GODDAMN AUDIO_OFFSET %s' % audio_offset)
 
+	# -------------------------------------------------------------------------
+
+	# APPLY HANDLES
 	if not no_handles and not (version['projectname']=='knerten5'
 							   and version['step'] in ('shoot', 'track', 'layout')): # hack
-		listlength = len(entities)
 
+
+		# whaaaaaa
 		if version['projectname']!='solan':
 			# PROJECT HACK! - Todor's bug 2016-12-06:
 			# We're passing the original entity.cut_in/out
@@ -372,6 +349,7 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 			cut_out = w_handles[1]
 		if w_handles[2] != audio_offset:
 			audio_offset = w_handles[2]
+	# -------------------------------------------------------------------------
 
 	playback_shots.append({
 		'_entity': e,
@@ -382,10 +360,19 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		'cut_out': cut_out,
 		'rotate':  version.get('rotate', 0),
 		'source':  source,
-		'audio':   audio,
-		'audio_offset_frames': audio_offset,
 		'hello-get_playlist_from_shotlist': 'ddje9ejk'
 	})
+	if not play_movie:
+		playback_shots[-1].update({
+			'audio':   audio,
+			'audio_offset_frames': audio_offset
+		})
+	else:
+		playback_shots[-1].update({
+			'audio':   _AudioPath('', 'playing-movie'),
+			'audio_offset_frames': _AudioOffset(0, 'playing-movie')
+		})
+
 	playback_shots[-1]
 
 def _add_version(playback_shots, e, OPTIONS):
@@ -632,8 +619,7 @@ def _set_handles(shot, version, options,
                  audio_offset, single_cut=False):
 	##print(("_set_handles({shot[code]}, {version[code]}, "
 	##       #" {{'playback_range': {options[playback_range]}, 'handle_length': {options[handle_length]} -- }},"
-	##       " options,"
-	##       " cut_in={cut_in}, cut_out={cut_out}, play_in={play_in}, play_out={play_out},"
+	##       " options, cut_in={cut_in}, cut_out={cut_out}, play_in={play_in}, play_out={play_out},"
 	##       " audio_offset={audio_offset}, single_cut={single_cut})\n"
 	##       "# play_range=options[playback_range]").format(**locals()))
 
@@ -652,13 +638,8 @@ def _set_handles(shot, version, options,
 							   _FrameNumber(version['source_out'], 'ow3isd'))
 			if audio_offset == 10:
 				audio_offset = _AudioOffset(0, '_set_handles 1')
-##		elif play_range == 'handles':
-##			cut_in = version['source_in'] + 4
-##			cut_out = cut_in + shot['cut_duration'] - 4
-##			cut_out -= 1 # carl was right, i was wrong
 
 		elif version['step']!='animatic':
-			# problem with q045.0_s009.0 - different audio_offset on shot
 			if play_in:
 				cut_in = _FrameNumber(play_in, 'wdd2d2d')
 			else:
