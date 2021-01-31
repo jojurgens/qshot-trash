@@ -189,7 +189,6 @@ def merge_shots(project, shots, new_shotname, versions=None, commit=True):
 	assets = list(set(assets))
 	notes = list(set(notes))
 
-	# todo: compensate for play_in/play_out?
 	new_shot = Shot(code = new_shotname or shot.code+'-DUPE',
 		            assets = assets,
 		            sequence = shots[0].sequence,

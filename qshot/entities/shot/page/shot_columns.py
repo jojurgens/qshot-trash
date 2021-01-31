@@ -265,15 +265,15 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			                                     hidden='source_out_tc' not in visible),
 			])
 
-		if play:
-			columns.extend([
-			    ('play_in',     'Play In',      'int',   True,  {'align': 'right',
-			                                                     'hideZero': True,
-			                                                     'private': not SM}),
-			    ('play_out',      'Play Out',   'int',  True,   {'align': 'right',
-			                                                     'hideZero': True,
-			                                                     'private': not SM})
-			    ])
+		##if play:
+		##	columns.extend([
+		##	    ('play_in',     'Play In',      'int',   True,  {'align': 'right',
+		##	                                                     'hideZero': True,
+		##	                                                     'private': not SM}),
+		##	    ('play_out',      'Play Out',   'int',  True,   {'align': 'right',
+		##	                                                     'hideZero': True,
+		##	                                                     'private': not SM})
+		##	    ])
 		if audio:
 			columns.extend([
 			    path_columns.PathColumn('audio',  hidden='audio' not in visible),

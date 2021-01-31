@@ -454,8 +454,10 @@ def _add_placeholder(e):
 	##               extra_data=qshot._entity_hash(e))
 
 	# If play_in/out has been set on the shot, that takes precedence over cut_in/out
-	cut_in  = e['play_in']  or e['cut_in']
-	cut_out = e['play_out'] or e['cut_out']
+	##cut_in  = e['play_in']  or e['cut_in']
+	##cut_out = e['play_out'] or e['cut_out']
+	cut_in  = e['cut_in']
+	cut_out = e['cut_out']
 	if cut_in is None:
 		cut_in = 0
 	return {

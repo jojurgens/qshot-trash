@@ -196,7 +196,6 @@ class PlaybackSettingsMenu(SettingsMenu):
 		self._actionGroups['range'] = QtGui.QActionGroup(self, enabled=True)
 		self._actionGroups['range'].setExclusive(True)
 		projectname = self.config_page['project']['code']
-
 		self.createAction('Play Shot In/Out', 'playback_range:cuts',
 		                  lambda *x: self.setPlaybackRange('cuts', projectname),
 		                  self._actionGroups['range'],
@@ -205,16 +204,16 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  tooltip = ("Plays the shot's exact frame range - as set in"
 		                            " the shots's Cut In/Out fields"))
 
-		self.createAction('Play Whole Range', 'playback_range:all',
-		                  lambda *x: self.setPlaybackRange('all', projectname),
-		                  self._actionGroups['range'],
-		                  checkable = True,
-		                  checked = self.playbackRange(projectname)=='all',
-		                  tooltip = ("Play all frames that exist on disk for the"
-		                             " currently loaded version (specified by"
-		                             " the version's Source In/Source Out values)."))
-
-		if projectname not in ('solan2','solan3','hakkebakke'):
+		if projectname in ('solan2','solan3','hakkebakke'): # dbconfig
+			self.createAction('Play Whole Range', 'playback_range:all',
+							  lambda *x: self.setPlaybackRange('all', projectname),
+							  self._actionGroups['range'],
+							  checkable = True,
+							  checked = self.playbackRange(projectname)=='all',
+							  tooltip = ("Play all frames that exist on disk for the"
+										 " currently loaded version (specified by"
+										 " the version's Source In/Source Out values)."))
+		else:
 			self.createAction('Play With Handles', 'playback_range:handles',
 			                  lambda *x: self.setPlaybackRange('handles', projectname),
 			                  self._actionGroups['range'],
@@ -224,11 +223,11 @@ class PlaybackSettingsMenu(SettingsMenu):
 			                             " before and after (if they exist). The handle length is set"
 			                             " by the 'Set Handle Length' command below."))
 
-			self.createAction('Set Handle Length...',
-			                  'handle_length_dialog',
-			                  self.setHandles,
-			                  checkable = False,
-			                  tooltip='Set number of handle frames to play')
+			#self.createAction('Set Handle Length...',
+			#                  'handle_length_dialog',
+			#                  self.setHandles,
+			#                  checkable = False,
+			#                  tooltip='Set number of handle frames to play')
 
 	def _actions_rvpush(self):
 		PLAYBACK = self.settings()
@@ -382,6 +381,10 @@ class PlaybackSettingsMenu(SettingsMenu):
 			self.settings()['audio_offset'] = value
 
 	def setHandles(self):
+		""" Set custom handle length. Currently disabled - there may be some
+		unusual case where we want to use this - like if we have very lomh
+		background plates, but it's disabled for now to make the gui less
+		cluttered"""
 		self._log.debug('')
 		self._handlesDialog = _HandlesDialog(self)
 		self._handlesDialog.show()
@@ -432,7 +435,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 		self._actions['proxy'].setChecked(options['format']!='fullres')
 		self._actions['fullres'].setChecked(options['format']=='fullres')
 		self._actions['skip_omit'].setChecked(options.get('skip_omit') is True)
-		self._actions['skip_subshots'].setChecked(options.get('skip_subshots') is True)
+		#self._actions['skip_subshots'].setChecked(options.get('skip_subshots') is True)
 		self._actions['audio_offset'].setChecked(options.get('audio_offset') not in (None,'','0',0))
 
 
@@ -703,6 +706,11 @@ def do_rv(entity_type, entities, playback_settings, error_callback, step='',
 
 
 class _HandlesDialog(QtGui.QDialog):
+	"""
+	Set custom handle length. Currently disabled - there may be some
+	unusual case where we want to use this - like if we have very lomh
+	background plates, but it's disabled for now to make the gui less
+	cluttered"""
 	def __init__(self, parent):
 		super(_HandlesDialog, self).__init__(parent)
 		self.setWindowTitle("Handles")
@@ -756,25 +764,3 @@ class _HandlesDialog(QtGui.QDialog):
 		                                          self.framesAfterSpinBox.value())
 		LOG.debug('Handles: %s' % handle_length_setting)
 		super(_HandlesDialog, self).accept()
-
-
-if __name__=='__main__':
-	#qapp = QtGui.QApplication([])
-	#settings = {
-	#    'fullscreen':      False,
-	#    'quicktime_in_rv': True,
-	#    'session_beta':    True,
-	#    'format':          'proxy',
-	#    'play_audio':      True,
-	#    'rvpush':          'set',
-	#    'audio_offset':     0,
-	#    'take_version':     '1k',
-	#    'matte':            (None,None),
-	#    'playback_range':   {},
-	#    'handle_length':    {'default': (2,2),
-	#                         'solan':   {'default': (6,6)}}
-	#    }
-	#widget = PlaybackSettingsMenu(None, {'playback':settings}, {})
-	#widget.show()
-	#qapp.exec_()
-	pass
