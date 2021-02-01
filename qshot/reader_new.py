@@ -39,6 +39,8 @@ LOAD_COLUMNS = {
                  # The following is needed for Rv playback only. Should inject later
                  'Version.source_in',
                  'Version.source_out',
+                 'Version.head',
+                 'Version.tail',
                  #'Version.path_proxy',
                  ]
     }
