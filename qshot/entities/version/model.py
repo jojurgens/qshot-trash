@@ -39,6 +39,8 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	current   = _DEFERRED(sq.Column(sq.Boolean))
 	source_in = sq.Column(sq.Integer)
 	source_out= sq.Column(sq.Integer)
+	head      = sq.Column(sq.Integer)
+	tail      = sq.Column(sq.Integer)
 	length    = sq.Column(sq.Integer)
 	rotate    = sq.Column(sq.Integer)
 

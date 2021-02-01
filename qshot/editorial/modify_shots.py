@@ -80,7 +80,7 @@ def split_shot(project, shot,
 		column = shot_columns[code]
 		if code in DONT_COPY_COLUMNS\
 		   or code in ['title','cut_in','edit_in','cut_out','edit_out',
-				       'play_in','play_out',
+				       ##'play_in','play_out',
 				       'cut_duration']:
 			continue
 		value = getattr(shot, code)
