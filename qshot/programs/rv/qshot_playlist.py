@@ -629,32 +629,7 @@ def _set_handles(shot, version, options,
 	play_range = options['playback_range'].get(projectname)
 
 	if projectname in ('solan2','solan3','hakkebakke'): # dbconfig
-		# stop motion playback hack
-		if play_range == 'handles':
-			# screw handles - it's just a 4+4 frame diff with whole range,
-			# and supporting it makes everything much more difficult
-			play_range = 'all'
-
-		if play_range == 'all' or (single_cut and play_range != 'handles'):
-			cut_in, cut_out = (_FrameNumber(version['source_in'], 'slkslkd'),
-							   _FrameNumber(version['source_out'], 'ow3isd'))
-			if audio_offset == 10:
-				audio_offset = _AudioOffset(0, '_set_handles 1')
-
-		elif version['step']!='animatic':
-			if play_in:
-				cut_in = _FrameNumber(play_in, 'wdd2d2d')
-			else:
-				cut_in = _FrameNumber(version['source_in'] + 10, '523y23yy')
-
-			if play_out:
-				cut_out = _FrameNumber(play_out, '930djsl0i8')
-			else:
-				cut_out = (version['source_in'] + 10) + shot['cut_duration']
-				cut_out -= 1 # carl was right, i was wrong
-				cut_out = _FrameNumber(cut_out, '2309diusd')
-
-		return cut_in, cut_out, audio_offset
+		return _set_handles_sm(play_range, single_cut, version, audio_offset)
 
 	if play_range == 'all':
 		head = cut_in - version['source_in']
@@ -684,6 +659,35 @@ def _set_handles(shot, version, options,
 ##	print '      new:', cut_in, cut_out, audio_offset
 ##	print '     diff:', cut_in-orig_cut_in, cut_out-orig_cut_out, orig_audio_offset-audio_offset
 	return cut_in, cut_out, audio_offset
+
+def _set_handles_sm(play_range, single_cut, version, audio_offset):
+	# stop motion playback hack
+	if play_range == 'handles':
+		# screw handles - it's just a 4+4 frame diff with whole range,
+		# and supporting it makes everything much more difficult
+		play_range = 'all'
+
+	if play_range == 'all' or (single_cut and play_range != 'handles'):
+		cut_in, cut_out = (_FrameNumber(version['source_in'], 'slkslkd'),
+						   _FrameNumber(version['source_out'], 'ow3isd'))
+		if audio_offset == 10:
+			audio_offset = _AudioOffset(0, '_set_handles 1')
+
+	elif version['step']!='animatic':
+		##if play_in:
+		##	cut_in = _FrameNumber(play_in, 'wdd2d2d')
+		##else:
+		##	cut_in = _FrameNumber(version['source_in'] + 10, '523y23yy')
+            ##
+		##if play_out:
+		##	cut_out = _FrameNumber(play_out, '930djsl0i8')
+		##else:
+		cut_out = (version['source_in'] + 10) + shot['cut_duration']
+		cut_out -= 1 # carl was right, i was wrong
+		cut_out = _FrameNumber(cut_out, '2309diusd')
+
+	return cut_in, cut_out, audio_offset
+	return play_range, cut_in, audio_offset
 
 import socket
 def momme_takepath_hack(path):
