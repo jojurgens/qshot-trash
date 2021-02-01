@@ -321,43 +321,45 @@ def iter_slates(projectname='kardemommeby'):
 
 
 
+##if __name__=='__main__':
+##	def _set_tags(entity, what):
+##		if what not in entity.tagstr:
+##			tags = slate.tagstr.split('#')
+##			tags.append(what)
+##			entity.tagstr = '#'.join(tags)
+##
+##	missing, small = [], []
+##	for slate in iter_slates():
+##		if 'q666' in slate.slate.seqnames:
+##			continue
+##		slate_missing, slate_small = slate.get_missing_usds()
+##		if slate_missing:
+##			missing.extend(slate_missing)
+##		if slate_small:
+##			small.extend(slate_small)
+##
+## 	missing.sort()
+##	for (finished, take, slate, usdpath) in missing:
+##		takename = take.code
+##		machine = take.machine
+##		if 'beauty' in takename.lower() or 'track' in takename.lower():
+##			usdpath = usdpath.bslash
+##			print('{finished}  -  {machine}\n    {takename}\n    {usdpath}\n'.format(**locals()))
+##			_set_tags(slate, 'usd_missing')
+##		_set_tags(take, 'usd_missing')
+##
+## 	small.sort()
+##	for (finished, take, slate, usdpath) in small:
+##		takename = take.code
+##		machine = take.machine
+##		if 'beauty' in takename.lower() or 'track' in takename.lower():
+##			usdpath = usdpath.bslash
+##			print('{finished}  -  {machine}\n    {takename}\n    {usdpath}\n'.format(**locals()))
+##			_set_tags(slate, 'usd_small')
+##		_set_tags(take, 'usd_small')
+##
+##	slate.commit()
+
 if __name__=='__main__':
-	def _set_tags(entity, what):
-		if what not in entity.tagstr:
-			tags = slate.tagstr.split('#')
-			tags.append(what)
-			entity.tagstr = '#'.join(tags)
-
-	missing, small = [], []
-	for slate in iter_slates():
-		if 'q666' in slate.slate.seqnames:
-			continue
-		slate_missing, slate_small = slate.get_missing_usds()
-		if slate_missing:
-			missing.extend(slate_missing)
-		if slate_small:
-			small.extend(slate_small)
-
- 	missing.sort()
-	for (finished, take, slate, usdpath) in missing:
-		takename = take.code
-		machine = take.machine
-		if 'beauty' in takename.lower() or 'track' in takename.lower():
-			usdpath = usdpath.bslash
-			print('{finished}  -  {machine}\n    {takename}\n    {usdpath}\n'.format(**locals()))
-			_set_tags(slate, 'usd_missing')
-		_set_tags(take, 'usd_missing')
-
- 	small.sort()
-	for (finished, take, slate, usdpath) in small:
-		takename = take.code
-		machine = take.machine
-		if 'beauty' in takename.lower() or 'track' in takename.lower():
-			usdpath = usdpath.bslash
-			print('{finished}  -  {machine}\n    {takename}\n    {usdpath}\n'.format(**locals()))
-			_set_tags(slate, 'usd_small')
-		_set_tags(take, 'usd_small')
-
-slate.commit()
-
-""""""
+	for sl in iter_slates():
+		sl.scan_takedirs()

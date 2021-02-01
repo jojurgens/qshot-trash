@@ -246,7 +246,7 @@ def set_take_main(take):
 		raise TypeError("'take' must be an SqlAlchemy instance")
 
 	if take.projectname==qshot.KARDEMOMMEBY:
-		take.main = take.layer == 'beauty' and not take.status=='rej'
+		take.main = take.layer == 'dummyref' and not take.status=='rej'
 	else:
 		take.main = take.layer == 'anim1' and not take.status=='rej'
 	return take.main
@@ -310,7 +310,7 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir, step='shoot'):
 	            versions_on_disk = versions_on_disk,
 	            name = TAKE.code+'_'+step,
 	            code = TAKE.code+'_'+step,
-	            master = TAKE.main,
+	            master = TAKE.layer.lower()=='dummyref',
 	            layer = TAKE.layer,
 	            step = step,
 	            db_versions = TAKE.versions,
@@ -329,9 +329,15 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir, step='shoot'):
 		for v in db_versions_new:
 			v.add_to_session()
 		db_versions_new[0].commit()
+
 	if step!='shoot':
 		for v in db_versions:
 			v.rotate = 0
+	else:
+		for v in db_versions:
+			v.rotate = TAKE.rotate
+			v.master = TAKE.layer.lower()=='dummyref'
+
 	very_cheap_exposure_hack(db_versions)
 	return db_versions
 

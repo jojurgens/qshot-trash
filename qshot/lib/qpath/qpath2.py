@@ -972,7 +972,6 @@ class PathStr(_base):
 	islink = os_path.islink
 	ismount = os_path.ismount
 
-	@property
 	def isunc(self):
 		return (self.startswith('\\\\') or self.startswith('//')) and ':' not in self
 
