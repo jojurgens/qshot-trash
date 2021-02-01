@@ -8,7 +8,7 @@ import qshot.projectpaths.version_path as version_path
 LOG = loggers2.getLogger(__name__)
 PLAY_QUICKTIME_HACK = qshot.HOSTNAME in ('virtuell01',) # 2016-01-12 13:33:20
 DEFAULT_FPS = 24 # dbconfig
-PLAY_MOVIES = False
+PLAY_MOVIES = True
 
 def get_playlist_from_tasks(tasks, proxy, error_callback=None):
 	from qshot.programs.rv.rv import RV_DEFAULTS
@@ -313,6 +313,10 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		if version['path_movie'] and PLAY_MOVIES:
 			source = _SourcePath(version['path_movie_resolved'], '_add_shot > movie')
 			play_movie = True
+
+			cut_in, cut_out = (_FrameNumber(0, 'Shot.cut_in'),
+							   _FrameNumber(e['cut_duration'], 'Shot.cut_out'))
+
 		else:
 			source = _SourcePath(version['path_proxy'], '_add_shot > path_proxy')
 
@@ -322,25 +326,16 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 									 audio_offset._hello + 'apply offset')
 
 	# -------------------------------------------------------------------------
-
 	# APPLY HANDLES
-	if not no_handles and not (version['projectname']=='knerten5'
-							   and version['step'] in ('shoot', 'track', 'layout')): # hack
-
-
-		# whaaaaaa
-		if version['projectname']!='solan':
-			# PROJECT HACK! - Todor's bug 2016-12-06:
-			# We're passing the original entity.cut_in/out
-			# to set_handles(), not what has been decided above.
-			# Let's only fix this for Solan for now
-			cut_in, cut_out = (_FrameNumber(e['cut_in'], '03jsd'),
-							   _FrameNumber(e['cut_out'], '03jsd'))
+	if (not no_handles
+		and not (version['projectname']=='knerten5'
+				 and version['step'] in ('shoot', 'track', 'layout'))):
 
 		w_handles = \
 			_set_handles(e, version, OPTIONS,
 						 cut_in, cut_out,
-						 e['play_in'], e['play_out'],
+						 version['head'], version['tail'],
+						 #e['play_in'], e['play_out'],
 						 audio_offset,
 						 single_cut = len(entities)==1)
 		if w_handles[0] != cut_in:
@@ -617,7 +612,7 @@ def _set_fps(cut, rv_options):
 
 
 def _set_handles(shot, version, options,
-                 cut_in, cut_out, play_in, play_out,
+                 cut_in, cut_out, head, tail, # play_in, play_oute
                  audio_offset, single_cut=False):
 	##print(("_set_handles({shot[code]}, {version[code]}, "
 	##       #" {{'playback_range': {options[playback_range]}, 'handle_length': {options[handle_length]} -- }},"
@@ -638,21 +633,31 @@ def _set_handles(shot, version, options,
 		audio_offset -= _AudioOffset(head, '_set_handles 2 (all)')
 
 	elif play_range == 'handles':
-		if projectname in options['handle_length']:
-			handles = options['handle_length'][projectname]['default']
+		if (head, tail) != (None, None):
+			# New style 2021: Handles are explicitely stored on version
+			audio_offset = _AudioOffset(audio_offset - head, '_set_handles (handles')
+			cut_in = _FrameNumber(cut_in - head, 'w8disjdh')
+			cut_out += _FrameNumber(cut_out + tail, '2309sd18')
 		else:
-			handles = options['handle_length']['default']
+			if projectname in options['handle_length']:
+				handles = options['handle_length'][projectname]['default']
+			else:
+				handles = options['handle_length']['default']
 
-		audio_offset -= cut_in - version['source_in'] # i THINK this works
-		audio_offset = _AudioOffset(audio_offset, '_set_handles (handles')
-		cut_in = _FrameNumber(cut_in - handles[0], 'w8disjdh')
-		cut_out += _FrameNumber(cut_out + handles[1], '2309sd18')
-
-	elif cut_in and version['source_in']: # version may have handles, but the audio does not. When playing WITH handles.... or without? Oh god
-		# Offset audio when version has different frame range than shot
-		head = cut_in - version['source_in']
-		#audio_offset -= (cut_in - version['source_in'])
-		audio_offset = _AudioOffset(audio_offset - head, '_set_handles (in/out)')
+			audio_offset -= cut_in - version['source_in'] # i THINK this works
+			audio_offset = _AudioOffset(audio_offset, '_set_handles (handles, old style)')
+			cut_in = _FrameNumber(cut_in - 2, 'w8disjdh')
+			cut_out = _FrameNumber(cut_out + handles[1], '2309sd18')
+	else:
+		# Old system did ot have head/tail data - we'd just assume that the diff
+		# between version in/out and shot in/out would be the handles.
+		if not head	and not tail and cut_in and version['source_in']:
+			# version may have handles, but the audio does not.
+			# When playing WITH handles.... or without? Oh god
+			# Offset audio when version has different frame range than shot
+			head = cut_in - version['source_in']
+			#audio_offset -= (cut_in - version['source_in'])
+			audio_offset = _AudioOffset(audio_offset - head, '_set_handles (in/out)')
 
 ##	print 'HANDLES', version['code']
 ##	print '     orig:', orig_cut_in, orig_cut_out, orig_audio_offset
