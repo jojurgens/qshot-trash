@@ -396,8 +396,8 @@ class PlaybackSettingsMenu(SettingsMenu):
 
 	def playbackRange(self, projectname):
 		self._log.debug('')
-		playbackRange = self.settings()['playback_range']
-		if (playbackRange[projectname]=='all'
+		playbackRange = self.settings()['playback_range'].get(projectname, 'cuts')
+		if (playbackRange=='all'
 			and projectname not in ('solan2', 'solan3', 'hakkebakke')):
 			playbackRange = 'cuts'
 		return playbackRange

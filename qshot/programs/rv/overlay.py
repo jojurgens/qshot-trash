@@ -234,14 +234,14 @@ class Huds(object):
 			else:
 				d[Step] = ''
 
-		if self.projectname in (qshot.KARDEMOMMEBY, 'momme') and self.entity['entity_type']=='Shot':
-			e = self.entity
-			for label, column in (
-				('FocalLength', 'sm_focallength'),
-				('CameraMove', 'sm_moco'),
-				('Framing', 'sm_framing'),
-				('FocusPull', 'sm_focuspull')):
-				d[label] = e[column]
+		#if self.projectname in (qshot.KARDEMOMMEBY, 'momme') and self.entity['entity_type']=='Shot':
+		#	e = self.entity
+		#	for label, column in (
+		#		('FocalLength', 'sm_focallength'),
+		#		('CameraMove', 'sm_moco'),
+		#		('Framing', 'sm_framing'),
+		#		('FocusPull', 'sm_focuspull')):
+		#		d[label] = e[column]
 
 		return self.compile('hud_bottom_right', d)
 

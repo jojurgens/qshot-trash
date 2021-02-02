@@ -319,8 +319,11 @@ def iter_slates(projectname='kardemommeby'):
 	for sl in slates:
 		yield Qtake(sl)
 
+if __name__=='__main__':
+	for sl in iter_slates():
+		sl.scan_takedirs()
 
-
+"""
 if __name__=='__main__':
 	def _set_tags(entity, what):
 		if what not in entity.tagstr:
@@ -360,4 +363,4 @@ if __name__=='__main__':
 
 slate.commit()
 
-""""""
+"""

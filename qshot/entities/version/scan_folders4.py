@@ -499,7 +499,7 @@ def save_versions(projectdir,
 			step = getattr(v, 'step', 'STEP')
 		if step == 'light':
 			step = 'render'
-
+		qshot.wing()
 		if db_version is None:
 			LOG.important('Create new version')
 			# 2015-02-27: only set code,layer,step,project shot etc on NEW versions
@@ -531,31 +531,34 @@ def save_versions(projectdir,
 
 			if commit:
 				Version.session.add(db_version)
+
 		else:
 			LOG.important('Update version %s' % db_version)
 			db_version.__NEW__ = False
 			db_versions_updated.append(db_version)
 
 			# hackety splat - still fixing water
-			if step=='water':
-				db_version.name, db_version.code, db_version.layer = \
-				    CODE(v.metadata['projectname'], 'water', v.metadata['shotname'], v.path_base)
+			##if step=='water':
+			##	db_version.name, db_version.code, db_version.layer = \
+			##	    CODE(v.metadata['projectname'], 'water', v.metadata['shotname'], v.path_base)
 
 		version_args = dict(#days         = len(v.dates['days']),
-		                    source_out   = v.end, # clean up!
-		                    #equal_length = v.equal_length,
-		                    _errors      = v.errors,
-		                    _filetypes   = v.filetypes, #!!!
-		                    length       = v.length, #!
-		                    missing_frameranges = v.missing_frameranges,
-		                    path_root    = v.path_root,
-		                    path_base    = v.path_base,
-		                    source_in    = v.start,
-		                    size         = v.size,
-		                    # why did I do this
-		                    #master       = [False, True][master is True],
-		                    #age_difference = v.dates['age_difference'].seconds
-		                    )
+						source_out   = v.end, # clean up!
+						#equal_length = v.equal_length,
+						_errors      = v.errors,
+						_filetypes   = v.filetypes, #!!!
+						length       = v.length, #!
+						missing_frameranges = v.missing_frameranges,
+						path_root    = v.path_root,
+						path_base    = v.path_base,
+						source_in    = v.start,
+						size         = v.size,
+						# why did I do this
+						#master       = [False, True][master is True],
+						#age_difference = v.dates['age_difference'].seconds
+						)
+		if db_version.path_movie and 'mov' not in version_args['filetypes']:
+			version_args['filetypes'].append('mov')
 
 		UPDATES = []
 		if not sequence and shot:
@@ -563,13 +566,13 @@ def save_versions(projectdir,
 				version_args['sequence_id'] = shot.sequence_id
 				UPDATES.append(['sequence_id', shot.sequence_id])
 
-		if os.getenv('QBJOBID'):
-			if db_version.comment:
-				comments = db_version.comment.split(';')
-			else:
-				comments = []
-			comments.append('job:%s' % os.getenv('QBJOBID'))
-			version_args['comment'] = ';'.join(sorted(set(comments)))
+		##if os.getenv('QBJOBID'):
+		##	if db_version.comment:
+		##		comments = db_version.comment.split(';')
+		##	else:
+		##		comments = []
+		##	comments.append('job:%s' % os.getenv('QBJOBID'))
+		##	version_args['comment'] = ';'.join(sorted(set(comments)))
 
 		if 'sequence' in version_args and 'sequence_id' in version_args and not sequence:
 			# old bugfix - what the hell is this for

@@ -314,8 +314,8 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 			source = _SourcePath(version['path_movie_resolved'], '_add_shot > movie')
 			play_movie = True
 
-			cut_in, cut_out = (_FrameNumber(0, 'zero'),
-							   _FrameNumber(e['cut_duration'], 'zero + length'))
+			cut_in, cut_out = (_FrameNumber(0, 'zero with head'),
+							   _FrameNumber(version['length'], 'version length with tail, o my'))
 
 		else:
 			source = _SourcePath(version['path_proxy'], '_add_shot > path_proxy')
@@ -636,8 +636,8 @@ def _set_handles(shot, version, options,
 		if (head, tail) != (None, None):
 			# New style 2021: Handles are explicitely stored on version
 			audio_offset = _AudioOffset(audio_offset - head, '_set_handles (handles')
-			cut_in = _FrameNumber(cut_in + head, 'w8disjdh')
-			cut_out += _FrameNumber(cut_out - tail, '2309sd18')
+			cut_in = _FrameNumber(cut_in, 'w8disjdh')
+			cut_out += _FrameNumber(cut_out, '2309sd18')
 		else:
 			if projectname in options['handle_length']:
 				handles = options['handle_length'][projectname]['default']
@@ -659,7 +659,7 @@ def _set_handles(shot, version, options,
 			#audio_offset -= (cut_in - version['source_in'])
 			audio_offset = _AudioOffset(audio_offset - head, '_set_handles (in/out)')
 		elif head:
-			cut_in  = _FrameNumber(cut_in + head, 'no head')
+			cut_in  = _FrameNumber(cut_in + head + 1, 'no head')
 			cut_out = _FrameNumber(cut_out - tail, 'no tail')
 
 ##	print 'HANDLES', version['code']
