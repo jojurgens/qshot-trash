@@ -132,11 +132,6 @@ class VersionDateBox(DateBox):
 	_oldest_column = 'oldest'
 	_newest_column = 'newest'
 
-	def buildBox(self):
-		super(VersionDateBox, self).buildBox()
-		self.gui.l_step.hide()
-		self.gui.w_step.hide()
-
 	def _emitSignal(self, caller='?'):
 		if hasattr(self, '_blockingSignal'):
 			return

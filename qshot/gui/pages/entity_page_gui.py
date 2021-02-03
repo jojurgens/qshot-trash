@@ -344,7 +344,7 @@ class EntityPage_Gui(object):
 			self.page_layout.insertToolbar(self.toolBar)
 
 		# The Details tab must be built last - which is silly and should be changed
-		if self.hasMainTabs() and not self.isFormTab():
+		if self.hasMainTabs():
 			self._buildDetailsTab()
 		self._hideStuff()
 
@@ -755,7 +755,7 @@ class EntityPage_Gui(object):
 		return self.config_page['is_subtab']
 
 	def hasMainTabs(self):
-		return self.config_page.has_shotform
+		return self.page_type=='Shot' and not self.config_page['is_subtab']
 
 	def currentMainTab(self, errors='ignore'):
 		# This is so ugly it gives me nose bleeds. But everything having
@@ -839,6 +839,9 @@ class EntityPage_Gui(object):
 			return self.config_page.classes[what.capitalize()]
 
 		return qshot.core.get_page_module(self.page_type, self.projectname, what, default)
+
+	def _debug_info(self, detailed=True):
+		return self.page._debug_info(detailed)
 
 
 class PageDebugMenu(QtGui.QMenu):

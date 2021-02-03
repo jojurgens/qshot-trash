@@ -134,12 +134,12 @@ class SplitterHandle(QtGui.QSplitterHandle):
 		self.repaint()
 		super(SplitterHandle, self).leaveEvent(event)
 
-	def mouseDoubleClickEvent(self, event):
-		super(SplitterHandle, self).mouseDoubleClickEvent(event)
-		splitter = self.splitter()
-		index = splitter.indexOf(self)
-		if not qshot.qt._QT5:
-			splitter.doubleClicked.emit(index, int(event.buttons()))
+	#def mouseDoubleClickEvent(self, event):
+	#	super(SplitterHandle, self).mouseDoubleClickEvent(event)
+	#	splitter = self.splitter()
+	#	index = splitter.indexOf(self)
+	#	if not qshot.qt._QT5:
+	#		splitter.doubleClicked.emit(index, int(event.buttons()))
 
 	def paintEvent(self, event):
 		painter = QtGui.QPainter(self)

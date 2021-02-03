@@ -55,15 +55,11 @@ def get_active_users_by_location():
 	import qshot.entities.user.find as user_find # lazy import
 	users = user_find.CachedQueries()
 
-	oslo     = [usr for usr in users.active if usr['location'] and usr['location'].lower() not in ('grini','external','animando')]
-	grini    = [usr for usr in users.active if usr['location'] and usr['location'].lower() == 'grini']
-	external = [usr for usr in users.active if usr['location'] and usr['location'].lower() in ('external','',None)]
-	animando = [usr for usr in users.active if usr['location'] and usr['location'].lower() == 'animando']
+	oslo     = [usr for usr in users.active if str(usr['location']).lower() not in ('external',)]
+	external = [usr for usr in users.active if str(usr['location']).lower() in ('external','',None)]
 
 	locations = {
 	    'oslo':     ['Qvisten Oslo', oslo],
-	    'grini':    ['Qvisten Grini', grini],
-	    'animando': ['Animando', animando],
 	    'external': ['External', external],
 	    'inactive': ['Inactive', users.inactive]}
 	locations['default'] = locations['oslo']
@@ -87,7 +83,7 @@ class UserListMenu(QtGui.QMenu):
 		#except Exception as err:
 		#	print 'UserMenu top items error', repr(err)
 
-		for x in ('grini', 'animando', 'external', 'inactive'): # dbconfig
+		for x in ('external', 'inactive'): # dbconfig
 			label, users = entries[x]
 			if users:
 				submenu = QtGui.QMenu(self)

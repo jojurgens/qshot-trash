@@ -66,9 +66,9 @@ class SideBar(shot_sidebar.SideBar):
 		    'boxSuper': 'ListFilterBox'
 		}
 
-		if self._projectname==qshot.KARDEMOMMEBY:
-			bx18['slate_id'] = self._addSlateBox()
-			##bx18['started'] = self._addShootStartBox()
+##		if self._projectname==qshot.KARDEMOMMEBY:
+##			bx18['slate_id'] = self._addSlateBox()
+##			##bx18['started'] = self._addShootStartBox()
 
 		# ---------------------------------------------------------------------
 		# Do we need this here?

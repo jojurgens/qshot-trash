@@ -101,7 +101,7 @@ class TakeWidget(QtGui.QGroupBox):
 		self.setTakes(self.takes)
 
 	def setTakeStatus(self, status):
-		self._log.debug('Set take status %s on %i take(s)' % (status, len(takes)))
+		self._log.debug('Set take status to %s' % status)
 		slected = self.treeWidget.selectedData()
 		self.setTakeStatusSignal.emit(status, slected)
 

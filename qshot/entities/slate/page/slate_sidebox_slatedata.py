@@ -40,6 +40,7 @@ class Box_SlateData(shotbox.Box_ShotData):
 		filterRowConfigs.append({'code': 'shotcount', 'label': 'Shot Count', 'operator': op_is, 'values': map(str, range(1,25))})
 		filterRowConfigs.append({'code': 'takecount', 'label': 'Take Count', 'operator': op_is, 'values': map(str, range(1,25))})
 		filterRowConfigs.append({'code': 'rotate',    'label': 'Rotate', 'operator': op_is, 'values': ['0', '180']})
+		filterRowConfigs.append({'code': 'machine',   'label': 'Machine', 'operator': op_is, 'values': ['Kr-sm01', 'Kr-sm02', 'Kr-sm03', 'Kr-sm04']})
 		##filterRowConfigs.append({'code': 'lens',      'label': 'Focal Lngth','operator': op_contains,
 		##						 'values': map(str, [14, 18, 20, 24, 28, 35, 45, 50, 55, 60, 85, 105, 135])})
 

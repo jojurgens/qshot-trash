@@ -101,10 +101,19 @@ def _unlink_parents(rec):
 		unlink('SmLightSetup', [('smlightsetup', None), ('hdri', '')])
 
 	if 'Shotgroup' in parents:
-		parents.pop('Shotgroup'.index('Shotgroup'))
+		parents.pop(parents.index('Shotgroup'))
 		if rec.shotgroups:
 			UNLINKED['shotgroups'] = rec.shotgroups
 			rec.shotgroups = []
+
+	if 'Slate' in parents:
+		if rec.entity_type=='Take':
+			slate = rec.slate
+			rec.slate = None
+			from qshot.api.slate import _set_name_and_count_columns
+			_set_name_and_count_columns(slate, 'takes', commit=False)
+		else:
+			raise NotImplemented('Dont know how to disconnect %s on takes' % rec.entity_type)
 
 ##	for col in rec.columns(columns=False):
 ##		if col not in config[typ]['children'].lower()+'s' and getattr(rec, col):
@@ -658,7 +667,8 @@ def retire_take(rec, commit=True, totally=True):
 def retire_slate(rec, commit=True):
 	rec = resolve_entity('Slate', rec)
 	if rec.takes:
-		raise Exception('Cannot retire a slate that has takes')
+		if not all([t.retired for t in rec.takes]):
+			raise Exception('Cannot retire a slate that has takes')
 	retire = Retired(entity_type = rec.__tablename__,
 					 entity_id = rec.id,
 					 code = rec.code,
