@@ -20,31 +20,7 @@ except ImportError as err:
 
 _PRINT_TIMING = True
 
-_ataTurkSplash = ('yaprak.morali', 'are.austnes', 'jo.jurgens')
-_haventSelectedTillitsvalgtYet = [                                                                                                                                                                                                                                                                                
-	'borja.veganzones', 
-	'David.Beer',
-	'frode.mohrsen',
-	'Henrik.Dyrkorn',
-	'Henrik.Linnes',
-	'Juilja.Scura',
-	'Julian.Santiago',
-	'Kristian.Karijord',
-	'Lars-Petter',
-	'Mads.Ringdal',
-	'martin.aaberge',
-	'morten.overlie',
-	'randi.vedeld',
-	'raymond.kreppene',
-	'steven',
-	'William.Avgerinos']
-
-if any([x.lower() in os.getenv('USERNAME').lower() for x in _haventSelectedTillitsvalgtYet]):
-	_SPLASHSCREEN_PATH = 'qshot_beta.png'
-elif os.getenv('USERNAME').lower() in _ataTurkSplash:
-	_SPLASHSCREEN_PATH = 'qshot_2.3.5a.jpg'
-else:
-	_SPLASHSCREEN_PATH = 'qshot_2.6.7.jpg'
+_SPLASHSCREEN_PATH = 'qshot_2.6.7.jpg'
 
 def set_qt_globals(qt_version= os.getenv('QSHOT_QT_VERSION', 'PyQt4')):
 	"""
