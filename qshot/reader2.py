@@ -497,6 +497,39 @@ def shot_fetch_assets(shots, callback):
 	callback(assets)
 
 
+def shot_fetch_slates(shots, callback):
+	track_by_seq = dconf.track_shot_asset_by_seq.getbool(shots[0]['projectname'])
+	tm = time.time()
+	ids = ','.join([str(x['id']) for x in shots])
+	querystr =  """
+SELECT Shot.id AS "Shot.id",
+       Slate_1.id AS "id",
+       Slate_1.code AS "code",
+       Slate_1.takenames AS "takenames",
+       Slate_1.shotnames AS "shotnames",
+       Slate_1.status AS "status",
+       Slate_1.moco AS "moco",
+       Slate_1.shoot_start AS "shoot_start",
+       Slate_1.shoot_end AS "shoot_end",
+       Slate_1.lighting_camera AS "dop",
+       Slate_1.lens AS "lens"
+FROM Shot
+LEFT OUTER JOIN (x_Slate_Shot AS x_Slate_Shot
+                 INNER JOIN Slate AS Slate_1 ON Slate_1.id = x_Slate_Shot.Slate_id)
+	        ON Shot.id = x_Slate_Shot.Shot_id
+WHERE Shot.retired = 0
+  AND Slate_1.retired = 0
+  AND Shot.id IN (%s)""" % ids
+
+	result = api.execute_query(querystr)
+
+	linked = {}
+	for x in result:
+		linked.setdefault(x['Shot.id'], [])
+		linked[x.pop('Shot.id')].append(x)
+	print './----/-/-/-/-   Shot>Slate threaded query', round(time.time()-tm, 3)
+	callback(linked)
+
 def asset_fetch_shotcount(projectname, assets, callback):
 	ids = ','.join([str(x['id']) for x in assets])
 	tm = time.time()

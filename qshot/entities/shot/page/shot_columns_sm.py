@@ -3,6 +3,7 @@ import qshot.config as CONFIG
 import qshot.sql.schema
 from qshot.entities.shot.form_old.config import GRID_VISIBLE_COLUMNS
 import qshot.gui.columns.misc_columns as misc_columns
+from qshot.qt.color import Color2
 
 
 if 1:
@@ -14,6 +15,17 @@ if 1:
 		SM = True
 		S12H = projectname in ('solan','solan2','hakkebakke')
 		OLD_SM = projectname in ('solan','solan2','solan3','hakkebakke')
+
+		if projectname == qshot.KARDEMOMMEBY:
+			slateColumns = []
+			for col in ('slate_status', 'slate_takes', 'slate_moco', 'slate_lens', 'slate_shots'):
+				slateColumns.append((col, '',
+									 'bool' if col=='slate_moco' else 'str',
+									 False,   {'hidden': True,
+											   'wordwrap':  True,
+											   'yet_another_color_config': Color2((49,55,58)),
+											   'columnGroup': 'Slate'}))
+			self.insertColumns(slateColumns, after='slate_count')
 
 		if projectname=='solan3':
 			for char in CONFIG.SOLAN3_PUPPET_COUNT:

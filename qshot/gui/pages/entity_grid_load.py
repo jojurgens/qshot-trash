@@ -254,6 +254,9 @@ class GridLoader(object):
 			self._loadprog.debug("Do assets")
 			assets = read.shot_fetch_assets(entity_list, self.injectAssets_callback)
 
+		if entity_type=='Shot' and self.project['code'] == 'kardemommeby': # dbconfig
+			assets = read.shot_fetch_slates(entity_list, self.injectSlates_callback)
+
 		if entity_type=='Asset' and qshot.config.dbconfig.asset_show_shotcount.getbool(self.project['code']):
 			self._loadprog.debug("Do asset/shotcount")
 			assets = read.asset_fetch_shotcount(self.project['code'], entity_list,
@@ -571,6 +574,58 @@ class GridLoader(object):
 		self.daddyGrid.gridUpdater.updateRows(inject.values(), caller='GridLoader.injectAssets_callback')
 		self.daddyGrid.refreshGrouping()
 		self.daddyGrid.signal_delayedLoad.emit('assets', data)
+
+	def injectSlates_callback(self, data):
+		def joiny(key, linked, split=''):
+			values = []
+			for ent in linked:
+				value = ent[key]
+				if value not in (None, ''):
+					if split:
+						values.extend(value.split(','))
+					else:
+						values.append(value)
+			return ' '.join(sorted(set(map(unicode, values))))
+
+		self._loadlog.debug('')
+		inject = {}
+		#columns = data.values()[0][0].keys()
+		for this_id, linked in data.items():
+			entry = inject[this_id] = {'id': this_id}
+			#entry['slates'] = joiny('code', linked)
+			entry['slate_status'] = joiny('status', linked)
+			entry['slate_takes'] = joiny('takenames', linked, ',')
+			entry['slate_moco'] = any([x['moco'] for x in linked])
+			entry['slate_lens'] = joiny('lens', linked)
+			#shootstart = [x['shoot_start'] for x in ku]
+			#entry['slate_shoot_start'] = joiny('status', linked, ',')
+			entry['slate_shots'] = joiny('shotnames', linked, ',')
+			#['status',
+			# 'code',
+			# 'takes',
+			# 'shoot_start',
+			# 'lens',
+			# 'dop',
+			# 'moco',
+			# 'id',
+			# 'shoot_end',
+			# 'shots_in_slate']
+            #
+			#for col in columns:
+			#for ent in lin
+			#for k, v in linked.items():
+			#	inject[this_id]['slate:'+k] = v
+		#columns = []
+		#for entry in data.values():
+
+
+		#for ent in self.entityList:
+		#	if ent['id'] not in data.keys():
+		#		inject[ent['id']] = []
+       #
+		self.daddyGrid.gridUpdater.updateRows(inject.values(), caller='GridLoader.injectAssets_callback')
+		self.daddyGrid.refreshGrouping()
+		self.daddyGrid.signal_delayedLoad.emit('slates', data) # doesnt do anything, only used by ShotForm
 
 	def _injectShotCount_callback(self, data):
 		self._loadlog.debug('')
