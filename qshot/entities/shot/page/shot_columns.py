@@ -320,7 +320,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                             'project_id': 50, 'shoot_finished': 80, 'sm_passes': 50, 'created_at': 93, 'vfx_rigremoval': 50, 'vfx_roto': 50, 'sm_vfx': 86, 'time_of_day': 40, 'task:shoot': 75, 'vfx_mattepainting': 50, 'sm_rig': 50, 'vfx_setextension': 50, 'sched_unit': 27,
 		                             'cut_out': 50, 'audio': 125, 'rotate': 50,
 									 'slate_count': 35, 'slate_lens': 94, 'slate_moco': 50, 'slate_shots': 89,
-									 'slate_status': 49, 'slate_takes': 178, 'slatenames': 92,},
+									 'slate_status': 49, 'slate_takes': 170, 'slatenames': 92, 'shoot_start': 101, 'shoot_end': 101},
 
 		    'columns_hide': {},
 		    'tooltips': {

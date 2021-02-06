@@ -102,10 +102,10 @@ if __name__=='__main__':
 	if len(sys.argv) > 1:
 		from qshot import LoggedInUser
 		LoggedInUser.set_user('qshot')
-		tasks = _fnd('Task', link_type='Shot', project_id=1008)
+		tasks = _fnd('Task', link_type='Shot', step='anim', project_id=1008)
 		for t in tasks:
-			print(t, t.bid_days)
-
+			t.setattr('bid_days', 3.5)
+		t.commit()
 		link_type, project_id, steps = sys.argv[1:]
 		project_id = int(project_id)
 		steps = steps.split(',')

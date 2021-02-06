@@ -18,7 +18,10 @@ if 1:
 
 		if projectname == qshot.KARDEMOMMEBY:
 			slateColumns = []
-			for col in ('slate_status', 'slate_takes', 'slate_moco', 'slate_lens', 'slate_shots'):
+			for col in ('slate_status', 'slate_shots', 'slate_takes',
+						'shoot_start', 'shoot_end',
+						'slate_moco', 'slate_lens'):
+				#name = col.replace('slate_', 'Sl ').replace('_', ' ')
 				slateColumns.append((col, '',
 									 'bool' if col=='slate_moco' else 'str',
 									 False,   {'hidden': True,

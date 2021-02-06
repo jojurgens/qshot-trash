@@ -597,32 +597,26 @@ class GridLoader(object):
 			entry['slate_takes'] = joiny('takenames', linked, ',')
 			entry['slate_moco'] = any([x['moco'] for x in linked])
 			entry['slate_lens'] = joiny('lens', linked)
-			#shootstart = [x['shoot_start'] for x in ku]
-			#entry['slate_shoot_start'] = joiny('status', linked, ',')
 			entry['slate_shots'] = joiny('shotnames', linked, ',')
-			#['status',
-			# 'code',
-			# 'takes',
-			# 'shoot_start',
-			# 'lens',
-			# 'dop',
-			# 'moco',
-			# 'id',
-			# 'shoot_end',
-			# 'shots_in_slate']
-            #
-			#for col in columns:
-			#for ent in lin
-			#for k, v in linked.items():
-			#	inject[this_id]['slate:'+k] = v
-		#columns = []
-		#for entry in data.values():
+
+			for k in ('shoot_start', 'shoot_end'):
+				dt = [x[k] for x in linked if x[k]]
+				if dt:
+					dt = sorted(set(dt))
+					datestr = ('%s\n%s'
+						       % (dt[0].strftime('%Y-%m-%d %H:%M'),
+						          qshot.helpers.time_ago(dt[0])))
+					entry[k] = datestr
+				else:
+					entry[k] = ''
+
+		slate_columns = ('slate_status', 'slate_takes', 'slate_moco', 'slate_lens',
+						 'slate_shots', 'shoot_start', 'shoot_end')
+		for ent in self.entityList:
+			if ent['id'] not in data.keys():
+				inject[ent['id']] = dict((k, '') for k in slate_columns)
 
 
-		#for ent in self.entityList:
-		#	if ent['id'] not in data.keys():
-		#		inject[ent['id']] = []
-       #
 		self.daddyGrid.gridUpdater.updateRows(inject.values(), caller='GridLoader.injectAssets_callback')
 		self.daddyGrid.refreshGrouping()
 		self.daddyGrid.signal_delayedLoad.emit('slates', data) # doesnt do anything, only used by ShotForm
