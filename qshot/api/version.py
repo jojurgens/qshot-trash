@@ -10,7 +10,9 @@ from . import _base
 from qshot.config import default_projects
 
 def create_movie_version(project, shot, step, layer='main', filepath='',
-						 master=None, status='', length=0, version_number=0, replace=True):
+						 source_in=0, source_out=0, head=0, tail=0,
+						 master=None, status='', metadata=None, 
+						 version_number=0, replace=True):
 	filepath = Path(filepath)
 	code = filepath.stem
 
@@ -59,11 +61,19 @@ def create_movie_version(project, shot, step, layer='main', filepath='',
 		#master = master,
 		#length = length,
 		status = status,
+		source_in = source_in, 
+		source_out = source_out, 
+		length = source_out - source_in + 1,
+		head = head, 
+		tail = tail,
+		master = master, 
 		#path_root = filepath.parent.fslash.replace(project.path_root, ''),
 		path_movie = filepath.replace(project.path_root, '').replace(project.path_unc, ''),
 		version_number = version_number,
 		_filetypes = filetypes
 		)
+	if metadata:
+		data['metadata'] = unicode(metadata)
 	if filetypes=='mov':
 		filedate = filepath.modified().datetime
 		data['oldest'] = filedate

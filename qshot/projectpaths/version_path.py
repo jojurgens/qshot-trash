@@ -3,7 +3,7 @@ from qshot import Path as _Path
 from qshot.config import default_projects
 __all__ = ['get_path']
 
-def get_path(version, fullres=False,
+def get_path(version, fullres=False, movie=False,
 			 splitroot = False,
 			 take_proxy ='1k',
 			 take_fullres = 'jpg',
@@ -25,93 +25,81 @@ def get_path(version, fullres=False,
 		root =  version['path_root']
 	else:
 		root = version['project']['path_root']
-	##if version['path_root'] and version['projectname']=='solan2' \
-	##   and 'animatic' in version['path_root']:
-	##	#2014-08-20 solan hack
-	##	project_root = version['path_root']
 
-	##if version['path_root'] and version['project']['technique']=='Stop Motion' \
-	##   and version['path_base'] and (version['path_base'].startswith('//')
-	##                              or version['path_base'].startswith('\\\\')):
-	##	# Ugly stop motion hack  HACK - oh man, how ugly
-	##	project_root = ''
-
-	if not version['path_base']:
-		return ''
-	path = version['path_base']
-
-	if ':' in version['path_base']:
-		#if splitroot:
-		#	root = ''
-		root = ''
-
-	#else:
-	#	if splitroot:
-	#		path = version['path_base']
-	#	else:
-	#		path = os.path.join(root, version['path_base'])
+	if movie:
+		path = version['path_movie']
+	else:
+		if not version['path_base']:
+			return ''
+		path = version['path_base']
 	root = os.path.normpath(root).replace('\\', '/')
 	path = os.path.normpath(path).replace('\\', '/')
 
 	# Avoid silliness when both root and path are complete filepaths. If so, path wins
-	if path.startswith('//') or path[1]==':':
+	if path.startswith('//') or path[1]==':': # what about Linux paths here?
 		root = ''
+	elif path.startswith('/') and root:
+		path = path[1:]
+
 	if os.name=='nt':
 		# Enforce backslash with unc paths
-		if root.startswith('\\') or root.startswith('//'):
+		if root.startswith('//'):
 			root = ntpath.normpath(root)
-		if path.startswith('\\') or path.startswith('//'):
+		if path.startswith('//'):
 			path = ntpath.normpath(path)
 
-	# Add filetype to path. This only works when given path is a properly formatted
-	# version path template - eg 's001.%01d.%s'
-	filetypes = version['_filetypes'].split(',')
-	if not compatibility and len(filetypes)==1:
-		# if only jpg/png exists, that is what will be returned for fullres
-		result = path[:-2] + filetypes[0]
-
-	elif fullres:
-		if version['_filetypes'] and len(filetypes)==1:
-			# if only jpg/png exists, that is what will be returned
-			result = path[:-2] + filetypes[0]
-		elif 'dpx' in filetypes:
-			# todo: what if there are several fullres formats - exr AND dpx
-			# dbconfig: maybe have a setting for which format to prefer in such cases
-			result = path[:-2] + 'dpx'
-		elif 'exr' in filetypes:
-			result = path[:-2] + 'exr'
-		elif 'tif' in filetypes:
-			result = path[:-2] + 'tif'
-		else:
-			result = path # error!
-
-	elif 'jpg' in filetypes:
-		result = path[:-2] + 'jpg'
-
-	elif 'jpeg' in filetypes:
-		result = path[:-2] + 'jpeg'
-
-	elif 'png' in filetypes:
-		result = path[:-2] + 'png'
-
-	elif filetypes:
-		# couldn't find any proxy image format; just use whatever is there
-		# todo: what if there are several fullres formats - exr AND dpx
-		result = path[:-2] + filetypes[0]
-
+	if movie:
+		result = path
 	else:
-		result = ''
+		# Add filetype to path. This only works when given path is a properly formatted
+		# version path template - eg 's001.%01d.%s'
+		filetypes = version['_filetypes'].split(',')
+		if not compatibility and len(filetypes)==1:
+			# if only jpg/png exists, that is what will be returned for fullres
+			result = path[:-2] + filetypes[0]
 
-	# Stop motion/Dragonframe hack
-	if '.dgn' in result	and not fullres and take_proxy=='1k':# and version['projectname']!='kardemommeby':
-		path = _Path(result)
-		name = '_'.join(path.parent.name.split('_')[:-1])
-		hq_path = _Path(path.up(2), name+'_feed/hq/', path.name)
-		if check_exists:
-			if hq_path.parent.exists():
-				result = hq_path
+		elif fullres:
+			if version['_filetypes'] and len(filetypes)==1:
+				# if only jpg/png exists, that is what will be returned
+				result = path[:-2] + filetypes[0]
+			elif 'dpx' in filetypes:
+				# todo: what if there are several fullres formats - exr AND dpx
+				# dbconfig: maybe have a setting for which format to prefer in such cases
+				result = path[:-2] + 'dpx'
+			elif 'exr' in filetypes:
+				result = path[:-2] + 'exr'
+			elif 'tif' in filetypes:
+				result = path[:-2] + 'tif'
+			else:
+				result = path # error!
+
+		elif 'jpg' in filetypes:
+			result = path[:-2] + 'jpg'
+
+		elif 'jpeg' in filetypes:
+			result = path[:-2] + 'jpeg'
+
+		elif 'png' in filetypes:
+			result = path[:-2] + 'png'
+
+		elif filetypes:
+			# couldn't find any proxy image format; just use whatever is there
+			# todo: what if there are several fullres formats - exr AND dpx
+			result = path[:-2] + filetypes[0]
+
 		else:
-			result = hq_path
+			result = ''
+
+		# Stop motion/Dragonframe hack
+		if '.dgn' in result	and not fullres and take_proxy=='1k':# and version['projectname']!='kardemommeby':
+			path = _Path(result)
+			name = '_'.join(path.parent.name.split('_')[:-1])
+			hq_path = _Path(path.up(2), name+'_feed/hq/', path.name)
+			if check_exists:
+				if hq_path.parent.exists():
+					result = hq_path
+			else:
+				result = hq_path
 
 	if splitroot:
 		return _Path(root), result

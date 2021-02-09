@@ -31,6 +31,7 @@ LOAD_COLUMNS = {
                  'Version.project_id', # could inject it, but fuckit
                  'Version.path_root',
                  'Version.path_base',
+				 'Version.path_movie',
                  'Version._filetypes',
                  'Version._errors',
                  'Version.master',
@@ -38,6 +39,8 @@ LOAD_COLUMNS = {
                  # The following is needed for Rv playback only. Should inject later
                  'Version.source_in',
                  'Version.source_out',
+                 'Version.head',
+                 'Version.tail',
                  #'Version.path_proxy',
                  ]
     }
@@ -304,6 +307,10 @@ def _add_data_to_versions(versions, set_project=False, get_summary=False,
 		if 'path_root' in v:
 			v['path_proxy']   = version_path.get_path(v, fullres=False)
 			v['path_fullres'] = version_path.get_path(v, fullres=True)
+		if  v.get('path_movie'):
+			v['path_movie_resolved'] = version_path.get_path(v, movie=True)
+		else:
+			v['path_movie_resolved'] = ''
 
 	if add_linked_shots:
 		# Add some shot data

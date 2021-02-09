@@ -709,8 +709,8 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	cut_order    = sq.Column(sq.Integer, default=0)
 	cut_out      = sq.Column(sq.Integer, default=0)
 
-	play_in       = sq.Column(sq.Integer, default=0)
-	play_out      = sq.Column(sq.Integer, default=0)
+	##play_in       = sq.Column(sq.Integer, default=0)
+	##play_out      = sq.Column(sq.Integer, default=0)
 
 	edit_in      = sq.Column(sq.Integer, default=0)
 	edit_out     = sq.Column(sq.Integer, default=0)

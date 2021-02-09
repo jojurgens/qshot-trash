@@ -48,6 +48,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('_thumbnail',      '',       'str',        _EDIT,  _audit_column),
 			('projectname',    'Project', 'str',        _EDIT,  _audit_column),
 			('project_id',     '',        'int',        _EDIT,  _audit_column),
+			('_metadata',      '',        'int',        _EDIT,  {'hidden': True,
+																 'wordwrap': True,
+																 'textColor': Color2('grey'),
+																 'columnGroup': 'Auditing'}),
 		    ('_thumbnail',     'Thumbnail Data','str',  _EDIT,  {'dataSetter': self._dataSetter_thumbnailData,
 		                                                         'hidden': True,
 		                                                         'html': True,
@@ -93,7 +97,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('source_out',      '',              'int',     True,    {'columnGroup': 'Editorial'}),
 		    editorial_columns.TimeCodeColumn('source_in_tc',  editable=False, hidden=True, columnGroup = 'Editorial'),
 		    editorial_columns.TimeCodeColumn('source_out_tc', editable=False, hidden=True, columnGroup = 'Editorial'),
-
+		    ('head',            '',              'int',     True,    {'columnGroup': 'Editorial'}),
+		    ('tail',            '',              'int',     True,    {'columnGroup': 'Editorial'}),
 
 		    ('length',          '',                'int',    False,    {'hidden': True,
 		                                                               'columnGroup': 'Editorial'}),
