@@ -791,6 +791,8 @@ class HelpPage(QtGui.QWidget):
 			layout.addWidget(self.webview)
 			#self.webview.settings().setAttribute(QWebSettings.PluginsEnabled, True);
 			self.webview.setUrl(QtCore.QUrl(self._url))
+	def _onShow(self):
+		pass
 
 
 class FontSizeMenu(QtGui.QMenu):

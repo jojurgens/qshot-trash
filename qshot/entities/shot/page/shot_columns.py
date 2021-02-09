@@ -12,6 +12,7 @@ import qshot.gui.columns.status
 import qshot.gui.columns.path_columns as path_columns
 import qshot.gui.columns.editorial_columns as editorial_columns
 import qshot.gui.columns.misc_columns as misc_columns
+import qshot.gui.tooltips as tooltips
 from qshot.config._stupid_gui_config import look
 import qshot.gui.columns.entity_columns as entity_columns
 from qshot.api import ColumnSchemaCache
@@ -53,7 +54,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('code',            'Name',     'str',      True,  	{'wordwrap': False,
 		                                                        'cellDelegateClass': entity_columns.ShotNameDelegate,
 		                                                         'multiEdit': False}),
-		    ('title',          '',         'str',      True,    {'hidden': dconf.grid_shot__show_title.getbool(projectname),
+		    ('title',          '',         'str',       True,   {'hidden': dconf.grid_shot__show_title.getbool(projectname),
 		                                                         'wordwrap': WORDWRAP,
 		                                                         'multiEdit': True,
 		                                                         'columnGroup': 'Main'}),
@@ -73,7 +74,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			tagEditor.AssetColumn(editable=False, hidden=True, columnGroup='Asset Types', code='asset:vehicle', nicename='Vehicles'),
 			tagEditor.AssetColumn(editable=False, hidden=True, columnGroup='Asset Types', code='asset:vfx', nicename='Vfx'),
 
-			('set',         'Set',          'str',  False,      {'private': not dconf.grid_shot__show_set.getbool(projectname),
+			('set',             'Set',          'str',  False,      {'private': not dconf.grid_shot__show_set.getbool(projectname),
 		                                                         'textColor': Color2(look.colors.asset.set2) if SM else None}),
 
 			('location',    ('Location' if SM else 'Cut Name'),
@@ -81,38 +82,45 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		     {'hidden': not SM and not K5,
 		      'private': not SM and not K5,
 		      'multiEdit': True}),
-		    ('slatenames',   'Slates',  'str',      False,  {'private': projectname!='kardemommeby',
-															 'columnGroup': 'Main',
-															 'wordwrap': True,
-															 'yet_another_color_config': Color2((49,55,58)),
-															 #'dataSetter': self.dataSetter_slatenames}
-															 }),
-		    ('slate_count',   '',       'int',      False,  {'private': projectname!='kardemommeby',
-															 'yet_another_color_config': Color2((49,55,58)),
-															 'columnGroup': 'Main'}),
+		    ('slatenames',     'Slates',        'str',  False,  {'private': projectname!='kardemommeby',
+		                                                         'columnGroup': 'Main',
+		                                                         'wordwrap': True,
+		                                                         'yet_another_color_config': Color2((49,55,58)),
+		                                                         #'dataSetter': self.dataSetter_slatenames}
+		                                                        }),
+		    ('slate_count',    '',              'int',  False,  {'private': projectname!='kardemommeby',
+		                                                         'yet_another_color_config': Color2((49,55,58)),
+		                                                         'columnGroup': 'Main'}),
 
-		    # Editorial columns will be inserted here
-		    ##('rotate', '', 'int', True, {'hidden': True, 'private': not SM, 'hideZero': True, 'columnGroup': 'Editorial'}),
+		    ('description',     '',             'str',  True,   {'hidden': not dconf.grid_shot__show_description.getbool(projectname),
+		                                                         'private': not dconf.grid_shot__show_description.getbool(projectname),
+		                                                         'wordwrap': True,
+		                                                         'showCellTooltip': True}),
+		    ('sm_notes',        'Comments',    'str',  True,   {'hidden': not showComments,
+		                                                        'private': not showComments,
+		                                                        'wordwrap': True,
+		                                                        'showCellTooltip': True,
+		                                                        'columnGroup': 'Stop Motion'}),
+		    ('sm_anim',         'Anim Comments','str',  True,  {'hidden': not showComments,
+		                                                        'private': not showComments,
+		                                                        'wordwrap':  False,
+		                                                        'wordwrap': True,
+		                                                        'showCellTooltip': True,
+		                                                        'columnGroup': 'Stop Motion'}),
+		    ('time_of_day',     'Time of Day',  'str', True,  {'hidden': not dconf.grid_shot__show_time_of_day.getbool(projectname),
+		                                                       #'cellDelegateClass': misc_columns.TimeOfDayDelegate,
+		                                                       'wordwrap':  True,
+		                                                       'multiEdit': True}),
 
-		    ('description',     '',          'str', True,   {'hidden': not dconf.grid_shot__show_description.getbool(projectname),
-		                                                     'private': not dconf.grid_shot__show_description.getbool(projectname),
-		                                                     'wordwrap': True,
-		                                                     'showCellTooltip': True}),
-		    ('sm_notes',     'Comments',    'str',  True,   {'hidden': not showComments,
-		                                                     'private': not showComments,
-		                                                     'wordwrap': True,
-		                                                     'showCellTooltip': True,
-															 'columnGroup': 'Stop Motion'}),
-		    ('sm_anim',     'Anim Comments', 'str',  True,   {'hidden': not showComments,
-		                                                     'private': not showComments,
-		                                                     'wordwrap':  False,
-		                                                     'wordwrap': True,
-		                                                     'showCellTooltip': True,
-															 'columnGroup': 'Stop Motion'}),
-		    ('time_of_day',      'Time of Day','str',True,  {'hidden': not dconf.grid_shot__show_time_of_day.getbool(projectname),
-		                                                     #'cellDelegateClass': misc_columns.TimeOfDayDelegate,
-		                                                     'wordwrap':  True,
-		                                                     'multiEdit': True}),
+		    ('sec_per_day',     'Anim Sec/Day', 'float', True, {'hidden': True,
+		                                                        'headerToolTip': tooltips.ColumnTips.Shot.sec_per_day,
+																'columnGroup': 'Schedule'}),
+			('priority',        '',             'int', False,  {'cellDelegateClass': entity_columns.PriorityDelegate,
+																'columnGroup': 'Schedule'}),
+			('anim_days',       '',             'float', False,  {'hidden': True,
+		                                                          'dataSetter': self.dataSetter_anim_days,
+																  'columnGroup': 'Schedule'}),
+
 		    version_cell.VersionColumn('version_latest',
 		                               'Latest Version',
 		                               gridConfig=gridConfig),
@@ -157,23 +165,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			# Add a whole lot of stop motion specific columns
 			import qshot.entities.shot.page.shot_columns_sm as shot_columns_sm
 			shot_columns_sm.addSmColumns(self)
-		else:
-			index = [i for i,x in enumerate(self._columns_config)
-				     if isinstance(x, (list, tuple)) and x[0] == 'time_of_day']
-			index = index[0] + 1
-			self._columns_config.insert(index, ('sec_per_day', 'Anim Sec/Day', 'float', True, {})) # 'columnGroup': 'Schedule',
 
-			self._columns_config.insert(index, ('priority', '', 'int', True,
-				                                {'cellDelegateClass': entity_columns.PriorityDelegate})) # 'columnGroup': 'Schedule',
-
-			self._columns_config.insert(index+1, ('anim_days', '', 'float', False,
-				                                  {'dataSetter': self.dataSetter_anim_days})) # 'columnGroup': 'Schedule',
-
-			# sm_anim is used for Rv comment, which ended up never being used
-			## index = [i for i,x in enumerate(self._columns_config)
-			## 	     if isinstance(x, (list, tuple)) and x[0] == 'description']
-			## index = index[0] + 1
-			## self._columns_config.insert(index, ('sm_anim', 'Rv Comment', 'str', True, {'hidden': True}))
+		# sm_anim is used for Rv comment, which ended up never being used
+		## index = [i for i,x in enumerate(self._columns_config)
+		## 	     if isinstance(x, (list, tuple)) and x[0] == 'description']
+		## index = index[0] + 1
+		## self._columns_config.insert(index, ('sm_anim', 'Rv Comment', 'str', True, {'hidden': True}))
 
 		assert c.CUSTOM_COLUMNS # ide helper
 		self._addCustomColumns()
