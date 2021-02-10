@@ -99,8 +99,9 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 			step = 'date'
 		if '{' in step:
 			qshot.RAISE_HELL('step')
-			# some srange bug that suddenly appeared 2014-05-06
+			# some range bug that suddenly appeared 2014-05-06
 			try:
+				qshot.RAISE_HELL('step')
 				step = eval(step)
 				step = step['code']
 			except:

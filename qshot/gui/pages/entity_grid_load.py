@@ -614,7 +614,9 @@ class GridLoader(object):
 						 'slate_shots', 'shoot_start', 'shoot_end')
 		for ent in self.entityList:
 			if ent['id'] not in data.keys():
-				inject[ent['id']] = dict((k, '') for k in slate_columns)
+				placeholderData = dict((k, '') for k in slate_columns)
+				placeholderData['id'] = ent['id']
+				inject[ent['id']] = placeholderData
 
 
 		self.daddyGrid.gridUpdater.updateRows(inject.values(), caller='GridLoader.injectAssets_callback')

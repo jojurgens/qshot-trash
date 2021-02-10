@@ -1,8 +1,15 @@
 from __future__ import print_function as _print_function
 __all__ = ['CreateThumbnailFilmstrip', 'create_version_thumbnails',
            'filmstrip_montage', 'extract_movie_frames']
-# 2.5
+
 import os, sys, subprocess, time, datetime
+
+if __name__=='__main__':
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
+
 import qshot
 from qshot import Path
 from qshot.lib import qpath
@@ -725,15 +732,18 @@ def create_version_thumbnails(versions,
 	args = locals().copy()
 	args.pop('versions')
 	args.pop('ext')
+
 	# api.resolve is totally incompetent
 	try:
 		ids = [x['id'] for x in versions]
 		versions = m.Version.find(m.Version.id.in_(ids))
 	except:
 		versions = api.resolve('Version', versions)
+
 	filmstrips = []
 	for v in versions:
-		filmstrips.append(CreateThumbnailFilmstrip(v, lazy=False, **args))
+		result = CreateThumbnailFilmstrip(v, lazy=False, **args)
+		filmstrips.append(result)
 	return filmstrips
 
 create = create_version_thumbnails
@@ -755,17 +765,8 @@ def _send_message(level, what, path_filmstrip):
 	except:
 		pass
 
-##	import imp; x = os.path.dirname(__file__)
-##	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
-##	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-##	del(x,imp)
-##	# ------------------------------------------------------------------------------
-##	from qshot.sql.model import Version
-##	version = Version.find_one(Version.id==44737)
-##	converter = CreateThumbnailFilmstrip(version, refresh=False)
-##	converter
 
-
+"""
 if __name__=='__main__':
 	import datetime
 	_version = {
@@ -846,3 +847,8 @@ if __name__=='__main__':
 		'rotate': None
 		}
 	CreateThumbnailFilmstrip(**_args)
+"""
+
+if __name__=='__main__':
+	ids = map(int, sys.argv[1:])
+	create_version_thumbnails(ids, refresh=True)
