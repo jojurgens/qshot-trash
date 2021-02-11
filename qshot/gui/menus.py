@@ -461,8 +461,21 @@ class ViewContextMenu(QtGui.QMenu):
 					try:
 						retire.retire(entity_type, slected)
 					except Exception as err:
-						from qshot.lib.debug import show_stacktrace
-						show_stacktrace(self, err)
+						if str(err) == 'Cannot retire a slate that has takes':
+							msg = ('Slate has takes.'
+								   '\n\nDeleting this slate may cause a shitload of problems.'
+								   '\n\nPlease dont do it unless youre absolutely certain.'
+								   '\n\nAre you sure you want to continue?')
+							reply = QtGui.QMessageBox.warning(self, 'DANGER!', msg,
+															  QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+															  QtGui.QMessageBox.Yes)
+							if reply==QtGui.QMessageBox.Yes:
+								retire.retire(entity_type, slected, force=True)
+							else:
+								return
+						else:
+							 from qshot.lib.debug import show_stacktrace
+							 show_stacktrace(self, err)
 				else:
 					retire.purge_shots(slected)
 				self.signal_reloadData.emit()
