@@ -311,11 +311,24 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 
 	else:
 		if version['path_movie'] and PLAY_MOVIES:
-			source = _SourcePath(version['path_movie_resolved'], '_add_shot > movie')
-			play_movie = True
+			force_imgseq = False
+			if version['path_proxy']:
+				# If both imseq and movie on version, check date on both and play newest.
+				# This is just a temp fix while we're switching from img seq to mov based playback
+				mov = Path(version['path_movie_resolved'])
+				img = Path(version['path_proxy'])
+				imgfiles = img.parent.files(['*.jpg', '*png'])
+				newest = max([img.modified().datetime for img in imgfiles])
+				if newest > mov.modified().datetime:
+					force_imgseq = True
 
-			cut_in, cut_out = (_FrameNumber(0, 'zero with head'),
-							   _FrameNumber(version['length'], 'version length with tail, o my'))
+			if force_imgseq:
+				source = _SourcePath(version['path_proxy'], '_add_shot > movie, but imgseq is newer')
+			else:
+				source = _SourcePath(version['path_movie_resolved'], '_add_shot > movie')
+				play_movie = True
+				cut_in, cut_out = (_FrameNumber(0, 'zero with head'),
+				                   _FrameNumber(version['length'], 'version length with tail, o my'))
 
 		else:
 			source = _SourcePath(version['path_proxy'], '_add_shot > path_proxy')
