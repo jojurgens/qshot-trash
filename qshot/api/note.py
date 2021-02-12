@@ -748,7 +748,7 @@ def find_notes_by_linked_entity(link_type,
 	#test = dict((n.id, n) for n in notes)[33485]
 	#test = test.__dict__['versions']
 
-	if link_type == 'Shot':
+	if link_type == 'Shot' and 'sequence_id' in parent_entity:
 		# Show sequence notes on shots. I kind'a think that this is happening
 		# elsewhere as well, but no time to deal with it
 		seqnotes = m.Note.query(joinedload=['versions','tasks','assetfiles'])\
