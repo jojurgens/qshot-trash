@@ -100,6 +100,7 @@ if 1:
 			self._columns_config.insert(start_at+i, [code, name, datatype, editable,
 													 {'hidden': code not in ('sm_notes', 'sm_anim'),
 													  'wordwrap': datatype=='str' and code not in noWordWrap,
+													  'html': code in  ('sm_notes', 'sm_anim'),
 													  'customColumn': True,
 													  'columnGroup': columnGroup,
 													  #'cellContextMenu': contextmenus.get(code),

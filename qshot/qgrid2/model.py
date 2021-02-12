@@ -6,7 +6,7 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as qsconfig
 import qshot.core.support
-import qshot.qt.tank.debug as qtdb
+#import qshot.qt.tank.debug as qtdb
 import qshot.loggers2 as loggers
 import qshot._timing as _timing # disabled decorator
 import config as qgrid_config

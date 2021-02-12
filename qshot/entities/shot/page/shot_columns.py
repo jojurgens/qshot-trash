@@ -166,6 +166,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			import qshot.entities.shot.page.shot_columns_sm as shot_columns_sm
 			shot_columns_sm.addSmColumns(self)
 
+		# Insert editorial columns. For now, Review inherits this class and uses those columns as well
+		self._addEditorialColumns(insertAfter='slate_count')
+
 		# sm_anim is used for Rv comment, which ended up never being used
 		## index = [i for i,x in enumerate(self._columns_config)
 		## 	     if isinstance(x, (list, tuple)) and x[0] == 'description']

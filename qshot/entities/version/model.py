@@ -67,7 +67,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	#_id_passes      = sq.Column(sq.VARCHAR(512), info={'join':  ',', 'no_events': True})
 	_render_passes  = sq.Column(sq.VARCHAR(512), info={'join':  ',', 'no_events': True})
 	_errors         = sq.Column(sq.VARCHAR(512), info={'join': ';;', 'no_events': True})
-	_metadata       = sq.Column(sq.VARCHAR(1000), info={'no_events': True, 'eval': 'dict'})
+	_metadata       = sq.Column(sq.VARCHAR(6666), info={'no_events': True, 'eval': 'dict'})
 	missing_frameranges = sq.Column(sq.String(1000))
 
 	_duplicate = {

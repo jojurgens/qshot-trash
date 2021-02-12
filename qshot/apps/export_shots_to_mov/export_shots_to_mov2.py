@@ -391,7 +391,8 @@ def _get_rv_session(entity, output_dir,
 	if output_dir:
 		outpath = Path(output_dir, outpath.name)
 
-	MAX_SIZES = { # this belongs somewhere else of course
+	MAX_SIZES = { # this belongs somewhere else of course'
+	    'traktorbanen': (1440, 812),
 	    'solan3': {
 	        'comp': (1998, 1080),
 	        'denoise': (2103, 1401),
@@ -405,9 +406,13 @@ def _get_rv_session(entity, output_dir,
 	    }}
 
 	max_width, max_height = None, None
-	if version.projectname in MAX_SIZES and version.step in MAX_SIZES[version.projectname]:
-		max_width = MAX_SIZES[version.projectname][version.step][0]
-		max_height = MAX_SIZES[version.projectname][version.step][1]
+	if version.projectname in MAX_SIZES:
+		if isinstance(MAX_SIZES[version.projectname], (list, tuple)):
+			max_width = MAX_SIZES[version.projectname][0]
+			max_height = MAX_SIZES[version.projectname][1]
+		elif version.step in MAX_SIZES[version.projectname]:
+			max_width = MAX_SIZES[version.projectname][version.step][0]
+			max_height = MAX_SIZES[version.projectname][version.step][1]
 
 	cmd = session.get_command(outpath, max_width=max_width, max_height=max_height,
  	                          outfps=fps, env_vars=True)
