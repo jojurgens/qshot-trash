@@ -25,6 +25,7 @@ class ConsoleWindow(QtGui.QMainWindow):
 		self.setCentralWidget(self._console)
 
 		self.setWindowIcon(qicons.icons.command_prompt_16.QIcon)
+		self.setStyleSheet(CSS)
 
 	def closeEvent(self, event):
 		self.hide()
@@ -92,13 +93,18 @@ The following global variables are available:
 
 console       this console widget
 consoleTab    current console tab
+rvc           rv.commands
+rve           rv.extra_commands
 """% sys.version).strip()
 
 	def _get_sg_globals(self, tabIndex):
 		"""
 		Returns a dict of sg globals for the current app.
 		"""
-		globs['console'] = self
+		import rv.commands, rv.extra_commands
+		globs = {}
+		globs['rvc'] = rv.commands
+		globs['rve'] = rv.extra_commands
 		globs['consoleTab'] = self.tabs.widget(tabIndex).output_widget
 		return globs
 

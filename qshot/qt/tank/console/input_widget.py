@@ -117,6 +117,10 @@ class PythonInputWidget(QtGui.QPlainTextEdit):
         self.execute_action.setShortcut(QtGui.QKeySequence("Ctrl+Return"))
         self.addAction(self.execute_action)
 
+        self.execute_action2 = QtGui.QAction("Execute", self)
+        self.execute_action2.setShortcut(QtGui.QKeySequence("Ctrl+Enter"))  
+        self.addAction(self.execute_action2)      
+
         # these are used to redirect stdout/stderr to the signals
         self._stdout_redirect = StdoutRedirector()
         self._stderr_redirect = StderrRedirector()
@@ -132,6 +136,7 @@ class PythonInputWidget(QtGui.QPlainTextEdit):
         # ---- connect signals/slots
 
         self.execute_action.triggered.connect(self.execute)
+        self.execute_action2.triggered.connect(self.execute)
 
         # redirect any stdout to the output signal
         self._stdout_redirect.output.connect(self.output.emit)
@@ -157,8 +162,9 @@ class PythonInputWidget(QtGui.QPlainTextEdit):
         # go ahead and highlight the current line
         self.highlight_current_line()
 
-        # initialize the line number area
+        #s initialize the line number area
         self._update_line_number_area_width(0)
+        self.setStyleSheet('color:lightgrey; background-color:rgb(40,40,40)') # qshothack
 
     def add_globals(self, new_globals):
         """
@@ -265,7 +271,7 @@ class PythonInputWidget(QtGui.QPlainTextEdit):
         :param event: key press event object.
         """
         if event.key() in [
-            QtCore.Qt.Key_Enter,
+            #QtCore.Qt.Key_Enter,
             QtCore.Qt.Key_Return,
         ]:
             self.add_new_line()
@@ -692,6 +698,7 @@ class PythonInputWidget(QtGui.QPlainTextEdit):
             highlight_color = palette.highlight().color()
 
             self._cur_line_color = QtGui.QColor(50, 50, 50)
+            #self._cur_line_color = QtGui.QColor(77, 77, 77)
 
         return self._cur_line_color
 
