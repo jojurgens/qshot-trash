@@ -289,28 +289,27 @@ def getWindowParent():
 	running inside Maya, Nuke, Rv etc, the parent will be the main application
 	window. When running standalone, the default parent is ``None``."""
 	if _qshot.EXECUTABLE=='rv':
-		import rv.qtutils
-		return rv.qtutils.sessionWindow()
+		try:
+			import rv.qtutils
+			return rv.qtutils.sessionWindow()
+		except ImportError:
+			# Probably running standalone in rv/bin/py-interp.exe
+			return None		
+		
 	elif _qshot.EXECUTABLE=='nuke':
-		return QtGui.QApplication.activeWindow()
+		return QtGui.QApplication.activeWindow
+	
 	elif _qshot.EXECUTABLE=='houdini':
 		import hou
 		return hou.qt.mainWindow()
+	
 	elif _qshot.EXECUTABLE=='maya':
 		import maya.OpenMayaUI as apiUI
-
-		if _PYSIDE:
-			if QT_VERSION=='PySide':
-				import shiboken
-			else:
-				import shiboken2 as shiboken
-			ptr = apiUI.MQtUtil.mainWindow()
-			if ptr is not None:
-				return shiboken.wrapInstance(long(ptr), QtGui.QMainWindow)
-		else:
-			import sip
-			mainWindow = apiUI.MQtUtil.mainWindow()
-			return sip.wrapinstance(long(mainWindow), QtGui.QObject)
+		import shiboken2 as shiboken
+		ptr = apiUI.MQtUtil.mainWindow()
+		if ptr is not None:
+			return shiboken.wrapInstance(long(ptr), QtGui.QMainWindow)
+		
 mayaWindow = getWindowParent
 
 _OBJECTNAMES = []
