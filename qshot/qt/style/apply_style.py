@@ -24,7 +24,9 @@ def applyQshotStyle(widget = None,
 	built the gui, it may take a very long time.
 	"""
 	from _qshot_bootstrap import EXECUTABLE
-	if 'python' not in _qshot_bootstrap.EXECUTABLE and not force:
+	if not ('python' in _qshot_bootstrap.EXECUTABLE
+			or _qshot_bootstrap.EXECUTABLE=='rv'
+			or force):
 		return
 	from qshot.qt import QtGui
 	qapp = QtGui.QApplication.instance()

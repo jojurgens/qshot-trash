@@ -1,26 +1,55 @@
+# Used instead of just using int, fliat, str in a few places, to make debugging easier
+# Maybe should use traits for this whole thing
 
-class _AudioPath(unicode):
-	def __new__(cls, value, hello):
-		value = value.replace('\\', '/')
-		return unicode.__new__(cls, value)
+class MuFynkyClass(object):
 
-	def __init__(self, value, hello):
+	def __init__(self, value, hello, **kwargs):
 		assert value is not None
 		self._hello = hello
-		self._value = value.replace('\\', '/')
+		self._value = value
+		self._args = kwargs
 
 	def __repr__(self):
 		return "<%s '%s' (%s)>" % (self.__class__.__name__,
-								 self._value, self._hello)
+								   self._value, self._hello)
+
+class _MyString(unicode, MuFynkyClass):
+	def __new__(cls, value, hello, **kwargs):
+		value = value.replace('\\', '/')
+		return unicode.__new__(cls, value)
+
+	def __init__(self, value, hello, **kwargs):
+		value = value.replace('\\', '/')
+		super(_MyString, self).__init__(value, hello, **kwargs)
 
 	def __nonzero__(self):
 		return self._value !=''
 
-class _AudioOffset(int):
-	def __new__(cls, value, hello):
-		return int.__new__(cls, value or 0)
-	def __init__(self, value, hello):
-		self._hello = hello
+class _SourcePath(_MyString):
+	pass
+
+class _AudioPath(_MyString):
+	pass
+
+
+class _MyFloat(float, MuFynkyClass):
+	def __new__(cls, value, hello, **kwargs):
+		return float.__new__(cls, value)
+
 	def __repr__(self):
 		return '<%s %s (%s)>' % (self.__class__.__name__,
-								 		int.__repr__(self), self._hello)
+								 float.__repr__(self), self._hello)
+
+class _MyInt(int, MuFynkyClass):
+	def __new__(cls, value, hello, **kwargs):
+		return int.__new__(cls, value)
+
+	def __repr__(self):
+		return '<%s %s (%s)>' % (self.__class__.__name__,
+								 int.__repr__(self), self._hello)
+
+class _AudioOffset(_MyFloat):
+	pass
+
+class _FrameNumber(_MyInt):
+	pass

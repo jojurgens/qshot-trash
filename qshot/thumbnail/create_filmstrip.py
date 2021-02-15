@@ -1,10 +1,18 @@
 from __future__ import print_function as _print_function
 __all__ = ['CreateThumbnailFilmstrip', 'create_version_thumbnails',
            'filmstrip_montage', 'extract_movie_frames']
-# 2.5
+
 import os, sys, subprocess, time, datetime
+
+if __name__=='__main__':
+	import imp; x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
+	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
+	del(x,imp)
+
 import qshot
 from qshot import Path
+from qshot.lib import qpath
 import qshot.thumbnail
 import paths
 import qconfig.environment as qenv
@@ -67,31 +75,33 @@ class CreateThumbnailFilmstrip(object):
 		    self._get_source_path(self.entity, path)
 		del path
 
-		self.is_movie = self.ext in ('mov','avi','mpg','mpeg','mv4','mp4')
+		self.is_movie = self.ext in qpath.FILETYPES_MOVIE
 
 		# Only create filmstrip for versions
 		self.create_filmstrip = (self.entity_type != qshot.constants.GALLERY
 								 and not self.is_movie)
 
 		if self.entity_type=='Version':
-			# DragonFrame take hack - hq frames are a lot smaller, so quicker conversion
-			self._dragonframe_hq_hack(ent, self.path) # hack
+			if self.is_movie:
+				self.length = ent.length
+			else:
+				# DragonFrame take hack - hq frames are a lot smaller, so quicker conversion
+				self._dragonframe_hq_hack(ent, self.path) # hack
 
-			# Figure out length of version - this decides how many frames the filmstrip will have
-			self.length = self.length or ent.length
-			if not self.length:
-				LOG.warn('Version %s has no length' % ent)
-				if ent.source_in is not None and ent.source_out is not None:
-					length = ent.source_out - ent.source_in + 1
-					LOG.debug('Version %i has no length - setting it to %s' % (ent.id, length))
-					if print_:
-						print('Version %i has no length - setting it to %s' % (ent.id, length))
-					self.length = length
-				else:
-					msg = ('Could not decide length on %s - skipping' % ent)
-					LOG.warn(msg); print(msg)
-					return
-
+				# Figure out length of version - this decides how many frames the filmstrip will have
+				self.length = self.length or ent.length
+				if not self.length:
+					LOG.warn('Version %s has no length' % ent)
+					if ent.source_in is not None and ent.source_out is not None:
+						length = ent.source_out - ent.source_in + 1
+						LOG.debug('Version %i has no length - setting it to %s' % (ent.id, length))
+						if print_:
+							print('Version %i has no length - setting it to %s' % (ent.id, length))
+						self.length = length
+					else:
+						msg = ('Could not decide length on %s - skipping' % ent)
+						LOG.warn(msg); print(msg)
+						return
 
 			# If self.rotate is None, use same value as has previosly been set on the Version (if any).
 			# Rotate is a SM only thing, since they often shoot with the camera upside down
@@ -103,7 +113,6 @@ class CreateThumbnailFilmstrip(object):
 		del length
 		# removed if ent.thumbnail
 
-
 		if self.entity_type=='Assetfile':# 2.6.6 gfs
 			self.create_thumbnail = False
 			self.create_filmstrip = True
@@ -114,7 +123,6 @@ class CreateThumbnailFilmstrip(object):
 			if not self.create_thumbnail and not self.create_filmstrip:
 				LOG.debug('Thumbnail is up to date; skipping')
 				return
-
 
 		# removed ugly fix for inconsistent saving of thumbnail dates
 		# removed "how the hell to do proper math"
@@ -150,7 +158,12 @@ class CreateThumbnailFilmstrip(object):
 		if not self.frames:
 			# Oh no, version has just one frame or something
 			_debug99856 = (self.path, qshot._entity_hash(self.entity), self.entity.source_in)
-			self.frames = [self.path % self.entity.source_in]
+			try:
+				self.frames = [self.path % self.entity.source_in]
+			except TypeError:
+				# Probably not standard path. This happened with tiff files om Kardemomme slates
+				self.frames = [self.path]
+
 			self.create_filmstrip = False
 
 		#if len(self.frames) < 2:
@@ -250,9 +263,13 @@ class CreateThumbnailFilmstrip(object):
 			path = Path(path)
 			ext = path.ext.lower()
 		elif entity.entity_type=='Version':
-			path = vpaths.get_path(entity)
+			movie = entity['path_movie'] not in ('', None)
+			path = vpaths.get_path(entity, movie=movie)
 			filetypes = entity._filetypes.lower().split(',')
-			ext = [x for x in ('jpg','jpeg','png') if x in filetypes]
+			if movie:
+				ext = [x for x in filetypes if x in qpath.FILETYPES_MOVIE]
+			else:
+				ext = [x for x in ('jpg','jpeg','png') if x in filetypes]
 			if ext:
 				ext = ext[0]
 			elif filetypes:
@@ -326,6 +343,9 @@ class CreateThumbnailFilmstrip(object):
 			if self.is_movie:
 				if self.entity_type=='Assetfile' and self.entity.format=='movie':# 2.6.6 gfs
 					frames  = range(0, self.length)[0::gapsize]
+				elif self.entity_type=='Version' and self.is_movie:
+					# Assuming no timecode in movie
+					frames = range(0, self.length)[0::gapsize] # PLUS ONE????
 				else:
 					frames = range(ent.source_in+OFFSET_HACK,
 					               ent.source_out+OFFSET_HACK)[0::gapsize] # PLUS ONE????
@@ -629,6 +649,7 @@ def filmstrip_montage(pth, w,h, frames, path_filmstrip, rotate=0, print_=False):
 
 
 def extract_movie_frames(movie, frames, scale='', fps=24, whole_shitbang=False, print_=True):
+	TM = time.time()
 	FFMPEG = r"C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg-2015-08-13-win64-static\bin\ffmpeg.exe"
 	# ffmpeg -i file.mp4 -r 1/5 filename%03d.jpg
 	fps = fps or 24
@@ -646,14 +667,10 @@ def extract_movie_frames(movie, frames, scale='', fps=24, whole_shitbang=False, 
 		vfilters = ''
 
 	# png: 2.54, jpg: 4.743, bmp: 6.636
-##	from qshot.lib.edl import f2t
-	TM = time.time()
 
 	for i, num in enumerate(frames):
 		tm = time.time() # -accurate_seek
 		timefloat = num / float(fps)
-##		if not whole_shitbang:
-##			timecode = '-ss ' + f2t(num)
 		outfile = '{out}/{fname}.{num:05d}.png'.format(**locals())
 		command = '{FFMPEG}  -ss {timefloat}   -i "{movie}"  -vframes 1  {vfilters} {outfile}'.format(**locals())
 
@@ -715,15 +732,18 @@ def create_version_thumbnails(versions,
 	args = locals().copy()
 	args.pop('versions')
 	args.pop('ext')
+
 	# api.resolve is totally incompetent
 	try:
 		ids = [x['id'] for x in versions]
 		versions = m.Version.find(m.Version.id.in_(ids))
 	except:
 		versions = api.resolve('Version', versions)
+
 	filmstrips = []
 	for v in versions:
-		filmstrips.append(CreateThumbnailFilmstrip(v, lazy=False, **args))
+		result = CreateThumbnailFilmstrip(v, lazy=False, **args)
+		filmstrips.append(result)
 	return filmstrips
 
 create = create_version_thumbnails
@@ -745,17 +765,8 @@ def _send_message(level, what, path_filmstrip):
 	except:
 		pass
 
-##	import imp; x = os.path.dirname(__file__)
-##	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
-##	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-##	del(x,imp)
-##	# ------------------------------------------------------------------------------
-##	from qshot.sql.model import Version
-##	version = Version.find_one(Version.id==44737)
-##	converter = CreateThumbnailFilmstrip(version, refresh=False)
-##	converter
 
-
+"""
 if __name__=='__main__':
 	import datetime
 	_version = {
@@ -836,3 +847,8 @@ if __name__=='__main__':
 		'rotate': None
 		}
 	CreateThumbnailFilmstrip(**_args)
+"""
+
+if __name__=='__main__':
+	ids = map(int, sys.argv[1:])
+	create_version_thumbnails(ids, refresh=True)

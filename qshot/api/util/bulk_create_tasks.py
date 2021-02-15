@@ -19,37 +19,30 @@ from qshot.config.tasks import get_steps
 import qshot.sql.events
 qshot.sql.events._FUCKING_USERNAME_HACKSHIT = 'Qshot'
 
-from qshot import LoggedInUser
-LoggedInUser.set_user('qshot')
 
 
 def _get_stuff(entity_type, project_id, entity_ids=None):
 	if entity_ids:
-		entities = _fnd(entity_type, id=entity_ids)
+		entities = _fnd(entity_type, [['id','is', entity_ids],
+		                              ['status', 'is_not', 'omt']])
 	else:
-		entities =  _fnd(entity_type, project_id=project_id)
-	tasks = entities.fetch_tasks()
+		entities =  _fnd(entity_type, [['project_id','is', project_id],
+		                              ['status', 'is_not', 'omt']])
+	#tasks = entities.fetch_tasks()
+	tasks = entities.tasks
 	steps = get_steps(entity_type, tasks[0].projectname)
 	return entities, tasks, steps
 
-def check_entity(ent, tasks_by_step, steps, tasks_create, count):
+def _check_entity(ent, tasks_by_step, steps, tasks_create, count):
 	if ent.status=='omt':
 		return
-	#tasks_by_step = tasks_by_entity.get(ent.id, {})
 	for step in steps:
-		##if (step in ('editorial', 'animatic')
-		##    or (PROJECT_ID==1202 and step == 'colkey')):
-		##	continue
-		if (ent.project_id==1202
-		    and ent.entity_type in ('Sequence', 'Shot')
-		    and step not in ('layout', 'anim', 'block')):
-			continue
 		if step not in tasks_by_step.keys():
 			tasks_create[(ent.code, step.weight)] = (ent, step.code)
 			count['entities'].append(ent)
 			count['steps'].append(step)
 
-def run(entity_type, project_id, entity_ids=None, steps=None):
+def get_missing_tasks(entity_type, project_id, entity_ids=None, steps=None):
 	entities, tasks, all_steps = _get_stuff(entity_type, project_id)
 	if steps and steps!=['']:
 		steps2 = [st for st in all_steps if st.code in steps]
@@ -67,7 +60,11 @@ def run(entity_type, project_id, entity_ids=None, steps=None):
 	count = {'entities': [], 'steps': []}
 
 	for ent in entities:
-		check_entity(ent, tasks_by_entity.get(ent.id, {}), steps, tasks_create, count)
+		_check_entity(ent, tasks_by_entity.get(ent.id, {}), steps, tasks_create, count)
+	return tasks_create, count
+
+def run(entity_type, project_id, entity_ids=None, steps=None, interactive=True):
+	tasks_create, count = get_missing_tasks(entity_type, project_id, entity_ids, steps)
 
 	for k in sorted(tasks_create.keys()):
 		(entity, step) = tasks_create[k]
@@ -78,30 +75,51 @@ def run(entity_type, project_id, entity_ids=None, steps=None):
            % (len(set(count['entities'])), entity_type.lower(),
               len(tasks_create),
               len(set(count['steps']))))
+
 	if not tasks_create:
-		raw_input('Nothing to do here')
-		sys.exit(0)
+		if interactive:
+			raw_input('Nothing to do here')
+		return
 
-	raw_input('Press Enter to create %i new tasks\n' % len(tasks_create))
+	if interactive:
+		raw_input('Press Enter to create %i new tasks\n' % len(tasks_create))
 
-	for i, (entity, step) in enumerate(sorted(tasks_create.values())):
-		result = create_task(entity, step, status='wtg')
-		print('%i of %i: %s' % (i+1, len(tasks_create), result))
+	result = do_it(tasks_create)
+	return result
 
-	#raw_input('Done')
-
+def do_it(tasks):
+	result = []
+	for i, (entity, step) in enumerate(sorted(tasks.values())):
+		if entity.status!='omt':
+			result.append(create_task(entity, step, status='wtg'))
+			print('%i of %i: %s' % (i+1, len(tasks), result[-1]))
+	return result
 
 if __name__=='__main__':
-	if len(sys.argv)==1:
+	from qshot import LoggedInUser
+	LoggedInUser.set_user('qshot')
+
+	if len(sys.argv) > 1:
+		from qshot import LoggedInUser
+		LoggedInUser.set_user('qshot')
+		tasks = _fnd('Task', link_type='Shot', step='anim', project_id=1008)
+		for t in tasks:
+			t.setattr('bid_days', 3.5)
+		t.commit()
+		link_type, project_id, steps = sys.argv[1:]
+		project_id = int(project_id)
+		steps = steps.split(',')
+		run(link_type, project_id, steps=steps, interactive=False)
+	else:
 		while 1:
 			print('-'*80)
 			inp = raw_input('Enter 1 to create asset tasks, 2 for shot tasks...\n').strip()
 			if inp=='1':
-				entity_type = 'Asset'
-			elif entity_type=='2':
-				entity_type = 'Shot'
+				link_type = 'Asset'
+			elif inp=='2':
+				link_type = 'Shot'
 			else:
-				raw_input("You typed with wrongness. I', gonna die now")
+				raw_input("You typed with wrongness. I'm, gonna die now")
 				sys.exit(0)
 
 			print('\nEnter the qshot project id.'
@@ -121,13 +139,7 @@ if __name__=='__main__':
 			steps = raw_input('').split(',')
 
 			print('')
-			run(entity_type, project_id, steps=steps)
+			run(link_type, project_id, steps=steps)
 
 			raw_input('\nDone. Press Enter to start again, or close this window')
 			print('\n'*3)
-
-##	entity_type = sys.argv[1]
-##	project_id = sys.argv[2]
-##
-##	steps = sys.argv[3].split(',') if len(sys.argv)==4 else []
-##	run(entity_type, project_id, steps=steps)

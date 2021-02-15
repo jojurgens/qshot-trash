@@ -66,9 +66,9 @@ class Page(entity_page.EntityPage):
 
 	def _on_show_contextmenu(self, menu):
 		super(Page, self)._on_show_contextmenu(menu)
-
-		menu.signal_go_to_project.connect(lambda x, y:
-						self.widget.signal_go_to_project.emit(x['sourcedata'], y))
+		if hasattr(menu, 'signal_go_to_project'):
+			menu.signal_go_to_project.connect(lambda x, y:
+							self.widget.signal_go_to_project.emit(x['sourcedata'], y))
 
 	def _startfile(self, what):
 		self._log.debug(what)

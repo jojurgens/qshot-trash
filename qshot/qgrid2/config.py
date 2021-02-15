@@ -57,7 +57,7 @@ THUMBNAIL_SIZES = [
 import qshot.loggers2 as _loggers
 CRAZY_LOGGING = False
 _INSANE_LOGGING = False
-PRINT_MODEL_ERRORS = 1
+PRINT_MODEL_ERRORS = False
 
 LOGLEVELS = {
 	'controller': _loggers.NOTICE,

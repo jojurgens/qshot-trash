@@ -260,10 +260,10 @@ class NoteEditArea(_base_classes._NoteEditArea_base):
 		gui.f_content_edit.setStyleSheet(note_init.CSS['textWidgets'])
 		gui.add_reply_textedit.setStyleSheet(note_init.CSS['textWidgets'])
 
-		if 'NoteDemoWindow' in str(self.parent().parent()):
-			_debugWidget(self, self.NoteApp)
-		else:
-			gui.scrollArea.hide() # debug box
+		##if 'NoteDemoWindow' in str(self.parent().parent()):
+		##	_debugWidget(self, self.NoteApp)
+		##else:
+		gui.scrollArea.hide() # debug box
 
 		# ---------------------------------------------------------------------
 

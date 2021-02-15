@@ -3,6 +3,7 @@ import qshot.config as CONFIG
 import qshot.sql.schema
 from qshot.entities.shot.form_old.config import GRID_VISIBLE_COLUMNS
 import qshot.gui.columns.misc_columns as misc_columns
+from qshot.qt.color import Color2
 
 
 if 1:
@@ -14,6 +15,20 @@ if 1:
 		SM = True
 		S12H = projectname in ('solan','solan2','hakkebakke')
 		OLD_SM = projectname in ('solan','solan2','solan3','hakkebakke')
+
+		if projectname == qshot.KARDEMOMMEBY:
+			slateColumns = []
+			for col in ('slate_status', 'slate_shots', 'slate_takes',
+						'shoot_start', 'shoot_end',
+						'slate_moco', 'slate_lens'):
+				#name = col.replace('slate_', 'Sl ').replace('_', ' ')
+				slateColumns.append((col, '',
+									 'bool' if col=='slate_moco' else 'str',
+									 False,   {'hidden': True,
+											   'wordwrap':  True,
+											   'yet_another_color_config': Color2((49,55,58)),
+											   'columnGroup': 'Slate'}))
+			self.insertColumns(slateColumns, after='slate_count')
 
 		if projectname=='solan3':
 			for char in CONFIG.SOLAN3_PUPPET_COUNT:
@@ -41,7 +56,6 @@ if 1:
 
 
 		sm_colums = [
-			('sm_set',        'Stop Motion'),
 			('sm_set',        'Stop Motion'),
 			('sm_rig',        'Stop Motion'),
 			('sm_passes',     'Stop Motion'),
@@ -86,6 +100,7 @@ if 1:
 			self._columns_config.insert(start_at+i, [code, name, datatype, editable,
 													 {'hidden': code not in ('sm_notes', 'sm_anim'),
 													  'wordwrap': datatype=='str' and code not in noWordWrap,
+													  'html': code in  ('sm_notes', 'sm_anim'),
 													  'customColumn': True,
 													  'columnGroup': columnGroup,
 													  #'cellContextMenu': contextmenus.get(code),

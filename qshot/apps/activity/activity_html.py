@@ -109,6 +109,8 @@ class ActivityHtml(object):
 
 		if entity_type=='Task':
 			self.querystr = self.task_activitity_query()
+		elif entity_type=='Slate':
+			self.querystr = self.slate_activitity_query()
 		elif entity_type=='Version':
 			self.querystr = self.versions_activitity_query()
 		else:
@@ -139,6 +141,16 @@ class ActivityHtml(object):
 		         .format(**self.entities[0]))
 		return query
 
+	def slate_activitity_query(self):
+		query = (('SELECT id, _thumbnail, name, `group`, entity_code, text, '
+		          '\n       created_by_str, created_at, data'
+		          '\n  FROM Activity'
+		          '\n  WHERE (entity_type="Slate" AND entity_id={id})'
+		          '\n    OR  (entity_type="Take" AND entity_code LIKE "{code}_%")'
+		          '\n    AND hide=0')
+		         .format(**self.entities[0]))
+		return query
+
 	def entity_activity_query(self):
 		if self.entity_type=='Assetfile':
 			#if entities[0]['task_id']:
@@ -150,11 +162,25 @@ class ActivityHtml(object):
 			id_column = self.entity_type.lower()+'_id'
 			ids = [x['id'] for x in self.entities]
 
+		more_clauses = ''
+		if self.entity_type=='Shot' and self.entities[0]['slatenames']:
+			from qshot.sql.model import Shot
+			shot = Shot.find_one(Shot.id==self.entities[0]['id'], joined_load=['slates'])
+
+			#slate_codes = [sl.id for sl in shot.slates]
+			more_clauses = ("\nOR ((entity_type='Slate' AND entity_id = {slate_id})"
+							"\n      OR (entity_type='Take' AND entity_code LIKE '{slate_code}_%'))"
+							.format(slate_id=shot.slates[0].id,
+									slate_code=shot.slates[0].code))
+
 		query = ('SELECT id, _thumbnail, name, `group`, entity_code, text, created_by_str,'
 		         '\n created_at, data, shotname'
 		         '\n FROM Activity WHERE {id_column} = {id} '
+				 '{more_clauses}'
 		         '\n ORDER BY created_at DESC'
-			     .format(id_column=id_column, id=ids[0]))
+			     .format(id_column=id_column,
+						 id=ids[0],
+						 more_clauses=more_clauses))
 		# ' `text` NOT LIKE "%%to Omit"' # no damnit, NULL and stuff
 		# test only showing publishes
 		##query = ('SELECT id, _thumbnail, name, `group`, entity_code, text, created_by_str,'
@@ -243,48 +269,10 @@ class ActivityEntry(object):
 		x['datestr'] = x['created_at'].strftime
 		x['prettyday'], x['ago'] = prettyday(x['created_at'])
 
-		def TASK_ENTRY(x):
-			#_unpickle(x)
-			x.update({
-			    'task_icon': qicons.shotgun.Task.url,
-			    'step':   x['data']['task_step'],
-			    'new_status_name': _get_status_name(x['data']['new_value']),
-			    'transparent': qicons.gui.transparent.url,
-			    'status': x['data']['new_value']})
-
-			stepConfig = STEPS.get(x['step'])
-			if stepConfig:
-				x['step_icon'] = '<IMG SRC="%s">' % stepConfig.icon.url
-				x['step'] = stepConfig.name
-			else:
-				x['step_icon'] = '<IMG SRC="%s">' % qicons.shotgun.Task.url
-				#x['step'] = x['step'].capitalize()
-
-			if self.parent_type=='Task' and x['data']['task_step'] == self.first_parent['step']:
-				# Since we're showing *all* activities on current step, and the latest
-				# activity on other step, highlight the step for those entries that are
-				# for current step
-				x['step'] = '<font color=yellow>%s</font>' % x['step'].capitalize()
-			else:
-				x['step'] = x['step'].capitalize()
-
-			if not x['status']:
-				x['new_status_name'] = 'none'
-				x['status_icon'] = ''
-			else:
-				x['new_status_name']
-				x['status_icon'] = '<IMG SRC="%s">' % STATUSES.get(x['status']).icon.url
-
-			x['headline'] = ('Changed status on {step_icon} {step}'
-			                 ' to {status_icon} {new_status_name}').format(**x)
-			x['headline'] = ('Changed status on <i>{step}</i>'
-			                 ' to {status_icon} {new_status_name}').format(**x)
-
-
 		if x['group'] == 'export_dailies':
 			return export_dailies(x)
 		elif x['group'] == 'task_status':
-			TASK_ENTRY(x)
+			x = TaskEntry(x, self.parent_type, self.first_parent).__dict__
 		elif (self.parent_type=='Version'
 		      and '(%s)' % self.first_parent['step'] in x['name']):
 			# Since we're showing *all* activities on current step, highlight the step
@@ -294,76 +282,31 @@ class ActivityEntry(object):
 		# ----------------------------------------------------------------------
 
 		if x['name'] == 'Created Version (shoot)':
+			##if 'Created Version' in x['name'] or 'Created Shot' in x['name']:
+			##	thumbnail = ''
+			##	if x['_thumbnail']:
+			##		thumbnail = qshot.thumbnail.extract_thumbnail(x)
+			##		x['thumbnail'] = '<IMG SRC="file:///%s">' % (thumbnail['thumbnail_path'] % 64)
+			##	else:
+			##		x['thumbnail'] = ''
 			return None
-
-##		if 'Created Version' in x['name'] or 'Created Shot' in x['name']:
-##			thumbnail = ''
-##			if x['_thumbnail']:
-##				thumbnail = qshot.thumbnail.extract_thumbnail(x)
-##				x['thumbnail'] = '<IMG SRC="file:///%s">' % (thumbnail['thumbnail_path'] % 64)
-##			else:
-##				x['thumbnail'] = ''
 
 		# Refactoring this so that eventually all activity types use templates;
 		# not whatever is set on the record for `name` and `text`
 		# ----------------------------------------------------------------------
-		def ASSET_PUBLISHED(x):
-			x['typethumb'] = '<img src="file:///%s/icons/qshot/qpublish16.png">' % qshot.ROOT.replace('\\', '/')
-			x['name'] = ('Published %s') % x['data']['step'].capitalize()
-			x['shotname---entity_name'] = '{path_base}/{filename}'.format(**x['data'])
 
-			if x['_thumbnail']:
-				thumbnail = qshot.thumbnail.extract_thumbnail(x)
-				x['thumbnail'] = '<IMG SRC="file:///%s" width=250 height=141>' % (thumbnail['thumbnail_path'])
-				x['thumbnail'] = '<IMG SRC="file:///%s" width=200 height=113>' % (thumbnail['thumbnail_path'])
-			else:
-				x['thumbnail'] = ''
-			html.append(PUBLISHED_ASSET.format(**x))
 		# ----------------------------------------------------------------------
-		def STANDARD_ENTRY(x):
-			name = x['name'].lower()
-			x['typethumb'] = ACTIONS.get(x['group'], {}).get('icon', '')
-			if x['typethumb']:
-				x['typethumb'] = '<IMG SRC="%s">' % x['typethumb']
-			x['event_thumb'] = ''
 
-			if x['entity_code']:
-				x['shotname---entity_name'] = x['entity_code']
-			else:
-				x['shotname---entity_name'] = x['shotname']
-
-			if x['text']:
-				x['text'] = x['text'].replace('\n','<BR>')
-				_unpickle(x)
-			else:
-				x['text'] = ''
-
-			if 'Created Version' in x['name'] or 'Updated Version' in x['name']:
-				#elif 'Created Version' in x['name'] or 'Updated Version' in x['name'] or 'Created Shot' in x['name']:
-				if x['_thumbnail']:
-					thumbnail = qshot.thumbnail.extract_thumbnail(x)
-					x['thumbnail'] = '<IMG SRC="file:///%s">' % (thumbnail['thumbnail_path'] % 64)
-				else:
-					x['thumbnail'] = ''
-				x['text'] = x['text'].split(' - ')[-1] # dont show step name
-				html.append(TEMPLATE_VERSION_W_THUMBNAIL.format(**x))
-
-			elif x['group'] == 'task_status':
-				html.append(TEMPLATE_TASK.format(**x))
-
-			else:
-				html.append(TEMPLATE_1.format(**x))
-
-			#x['time_ago'] = time_ago(x['created_at'])
-			# ------------------------------------------------------------------
 		if x['group'] in ('version_purge',):
 			text = self.version_purge(x)
 			html.append(text)
 		elif x['group']=='asset_published':
-			ASSET_PUBLISHED(x)
+			entry = AssetPublished(x)
+			html.append(entry.html)
 		else:
 			if x['group'] not in ('ass_purge',):
-				STANDARD_ENTRY(x)
+				entry = StandardEntry(x)
+				html.append(entry.html)
 		return html
 
 	def version_purge(self, x):
@@ -376,6 +319,99 @@ class ActivityEntry(object):
 		x['name'] = 'Purged Version'
 		html_text = TEMPLATE_1.format(**x)
 		return html_text
+
+class StandardEntry(qshot.sdict):
+	def __init__(self, activity):
+		x = self.__dict__ = activity.copy()
+		name = x['name'].lower()
+		x['typethumb'] = ACTIONS.get(x['group'], {}).get('icon', '')
+		if x['typethumb']:
+			x['typethumb'] = '<IMG SRC="%s">' % x['typethumb']
+		x['event_thumb'] = ''
+
+		if x['entity_code']:
+			x['shotname---entity_name'] = x['entity_code']
+		else:
+			x['shotname---entity_name'] = x['shotname']
+
+		if x['text']:
+			x['text'] = x['text'].replace('\n','<BR>')
+			_unpickle(x)
+		else:
+			x['text'] = ''
+
+		if 'Created Version' in x['name'] or 'Updated Version' in x['name']:
+			#elif 'Created Version' in x['name'] or 'Updated Version' in x['name'] or 'Created Shot' in x['name']:
+			if x['_thumbnail']:
+				thumbnail = qshot.thumbnail.extract_thumbnail(x)
+				x['thumbnail'] = '<IMG SRC="file:///%s">' % (thumbnail['thumbnail_path'] % 64)
+			else:
+				x['thumbnail'] = ''
+			x['text'] = x['text'].split(' - ')[-1] # dont show step name
+			self.html = TEMPLATE_VERSION_W_THUMBNAIL.format(**x)
+
+		elif x['group'] == 'task_status':
+			self.html = TEMPLATE_TASK.format(**x)
+
+		else:
+			self.html = TEMPLATE_1.format(**x)
+
+class AssetPublished(object):
+	def __init__(self, activity):
+		x = self.__dict__ = activity.copy()
+		x['typethumb'] = '<img src="file:///%s/icons/qshot/qpublish16.png">' % qshot.ROOT.replace('\\', '/')
+		x['name'] = ('Published %s') % x['data']['step'].capitalize()
+		x['shotname---entity_name'] = '{path_base}/{filename}'.format(**x['data'])
+
+		if x['_thumbnail']:
+			thumbnail = qshot.thumbnail.extract_thumbnail(x)
+			x['thumbnail'] = '<IMG SRC="file:///%s" width=250 height=141>' % (thumbnail['thumbnail_path'])
+			x['thumbnail'] = '<IMG SRC="file:///%s" width=200 height=113>' % (thumbnail['thumbnail_path'])
+		else:
+			x['thumbnail'] = ''
+		self.html = PUBLISHED_ASSET.format(**x)
+
+
+class TaskEntry(qshot.sdict):
+	def __init__(self, activity, parent_type, first_parent):
+		x = self.__dict__ = activity.copy()
+		self._parent_type = parent_type
+		self._first_parent = first_parent
+
+		x.update({
+			'task_icon': qicons.shotgun.Task.url,
+			'step':   x['data']['task_step'],
+			'new_status_name': _get_status_name(x['data']['new_value']),
+			'transparent': qicons.gui.transparent.url,
+			'status': x['data']['new_value']})
+
+		stepConfig = STEPS.get(x['step'])
+		if stepConfig:
+			x['step_icon'] = '<IMG SRC="%s">' % stepConfig.icon.url
+			x['step'] = stepConfig.name
+		else:
+			x['step_icon'] = '<IMG SRC="%s">' % qicons.shotgun.Task.url
+			#x['step'] = x['step'].capitalize()
+
+		if self._parent_type=='Task' and x['data']['task_step'] == self._first_parent['step']:
+			# Since we're showing *all* activities on current step, and the latest
+			# activity on other step, highlight the step for those entries that are
+			# for current step
+			x['step'] = '<font color=yellow>%s</font>' % x['step'].capitalize()
+		else:
+			x['step'] = x['step'].capitalize()
+
+		if not x['status']:
+			x['new_status_name'] = 'none'
+			x['status_icon'] = ''
+		else:
+			x['new_status_name']
+			x['status_icon'] = '<IMG SRC="%s">' % STATUSES.get(x['status']).icon.url
+
+		x['headline'] = ('Changed status on {step_icon} {step}'
+						 ' to {status_icon} {new_status_name}').format(**x)
+		x['headline'] = ('Changed status on <i>{step}</i>'
+						 ' to {status_icon} {new_status_name}').format(**x)
 
 def export_dailies(ac):
 	_unpickle(ac)

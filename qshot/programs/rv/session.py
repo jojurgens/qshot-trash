@@ -190,6 +190,7 @@ def _session_path():
 
 	filename = str(uuid.uuid1()) + '.rv'
 	path = '%s/%s' % (tempdirpath, filename)
+	#return r'c:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\programs\rv\session-alpha.rv'
 	return path
 
 

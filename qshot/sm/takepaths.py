@@ -426,7 +426,7 @@ def resolve_takedata_from_path(takedir):#, exposure_dir=False):
 	if takedir.endswith('feed'):
 		takedir = takedir.parent
 
-	if takedir.isunc():
+	if takedir.isunc:
 		# unc path
 		basedir = Path(('/qvisten/' + takedir.splitroot()[1]).replace('//','/'))
 		x['hostname'] = takedir.bslash[2:].split('\\')[0]

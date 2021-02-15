@@ -3,11 +3,60 @@ qshot
 
 The pipeline that ate Tokyo
 
+3.3
 
-3.2 beta 
+
+Major Rv refactor and cleanup. Works with new Maya mov blasting system
+
+  - Added mov support
+  - Handles improvements
+  - Deprecate Shot.play_in/out; added Version.head/tail
+  - Deprecated subshots
+  - Deprecated playback range "all" option, do store playback range setting
+  - Use debug classes for strings, ints, floats in some places for better debugging 
+    (source path, frame numbers, audio offset)
+  - Fixed Notes & Tasks playback (hacky)
+  - Cleanup: Moved get_playlist_from_tasks()
+  - Cleanup: Moved qshot_playlist > add_shot(), add_takes, versions to separate function
+
+* Resolve movie paths
+* Show data from linked slates in shot page
+* Update & clean bulk_create_tasks - separating into fucmtions, gonna do gui next
+* Movie blast - create movie versions
+* Find slates with missing/too small usd
+* Extracted Activity classes; show slate events on shot page
+* Slate Activity
+* Avoid error with some thumbnails w different name formatting (tifs on slates)
+* Write project cache to studio when data is changed
+* Project page fixes
+
+* Recent commits:
+  - Rv Console color & hotkey fixes - tk-multi-pythonconsole v1.2.4
+  - Qshot in Rv fixes
+  - Save gui prefs to cpickle file rater than QSettings (alpha)
+  - Allow retiring slates with takes, but with extra warnings in gui
+  - Rv: If both imseq and movie on version, check date on both and play newest. 
+    (This is just a temp fix while we're switching from img seq to mov based playback)
+  - dev ... Fix wrong resolution on Traktorbanen, Version._metadata column length,
+  - Add techFix, TechCheck statuses to Slate, restored editorial columns, 
+  - html in SM comment columns, disabled old Shotgun Qt debug system (old PySide crash)
+  - Show Sec per Day etc columns in shotlist (scheduling stuff)
+  - Fixing movie thumbnails on versions
+  - Show data from linked slates in shot page
+  
+  
+
+3.2 
 ---------------------
 
-**dev**
+* Show Sec per Day etc columns in shotlist (scheduling stuff)
+* 3.2.0h - added vfx as default step, fixed date widget bug
+* 3.2.0f - Open Slate folder commands; fix Explorer panel in Slate page; machine filter; hide slate filter box on take page
+* 3.2.0e - bugfix om LoginWidget userlist; disconnect slate when retiring takes
+* 3.2.0d - Fixed error on error message (!)
+* 3.2.0c - Bugfix on Create Light Setup; only show form on shot pages
+* 3.2.0b - Mov export: Kardemomme resolution hackfix; include microseconds in command file; hotkey
+
 * Refactor date search; slate date filters 
 * Page load: Force default filters on pages that have none (Seq page)
 * Page load: Deprecated some Page load methods: mangerReload, reloadPanel - loadRowLimit argument

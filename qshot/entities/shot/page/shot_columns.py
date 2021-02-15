@@ -85,9 +85,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('slatenames',     'Slates',        'str',  False,  {'private': projectname!='kardemommeby',
 		                                                         'columnGroup': 'Main',
 		                                                         'wordwrap': True,
+		                                                         'yet_another_color_config': Color2((49,55,58)),
 		                                                         #'dataSetter': self.dataSetter_slatenames}
 		                                                        }),
 		    ('slate_count',    '',              'int',  False,  {'private': projectname!='kardemommeby',
+		                                                         'yet_another_color_config': Color2((49,55,58)),
 		                                                         'columnGroup': 'Main'}),
 
 		    ('description',     '',             'str',  True,   {'hidden': not dconf.grid_shot__show_description.getbool(projectname),
@@ -129,9 +131,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    ('_thumbnail',     'Thumbnail Text','str',  True,   _audit_column),
 			]
 
-		# Insert editorial columns. For now, Review inherits this class and uses those columns as well
-		self._addEditorialColumns(insertAfter='slate_count')
-
 		if CONFIG.VERSIONS_IN_SHOTLIST:
 			grey = Color2('#BAA793')
 			versionColumns = [
@@ -167,9 +166,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			import qshot.entities.shot.page.shot_columns_sm as shot_columns_sm
 			shot_columns_sm.addSmColumns(self)
 
-		index = [i for i,x in enumerate(self._columns_config)
-				 if isinstance(x, (list, tuple)) and x[0] == 'time_of_day']
-		index = index[0] + 1
+		# Insert editorial columns. For now, Review inherits this class and uses those columns as well
+		self._addEditorialColumns(insertAfter='slate_count')
 
 		# sm_anim is used for Rv comment, which ended up never being used
 		## index = [i for i,x in enumerate(self._columns_config)
@@ -266,15 +264,15 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			                                     hidden='source_out_tc' not in visible),
 			])
 
-		if play:
-			columns.extend([
-			    ('play_in',     'Play In',      'int',   True,  {'align': 'right',
-			                                                     'hideZero': True,
-			                                                     'private': not SM}),
-			    ('play_out',      'Play Out',   'int',  True,   {'align': 'right',
-			                                                     'hideZero': True,
-			                                                     'private': not SM})
-			    ])
+		##if play:
+		##	columns.extend([
+		##	    ('play_in',     'Play In',      'int',   True,  {'align': 'right',
+		##	                                                     'hideZero': True,
+		##	                                                     'private': not SM}),
+		##	    ('play_out',      'Play Out',   'int',  True,   {'align': 'right',
+		##	                                                     'hideZero': True,
+		##	                                                     'private': not SM})
+		##	    ])
 		if audio:
 			columns.extend([
 			    path_columns.PathColumn('audio',  hidden='audio' not in visible),
@@ -320,7 +318,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                             'sm_camera': 50, 'vfx_prep': 50, 'vfx_chromakey': 50, 'location': 60, 'shortname': 49, 'vfx_cg': 50, 'thumbnail': 105, 'dialogue': 105, 'tagstr': 100, 'vfx_tracking': 50, 'description': 50, 'task:animatic': 27, 'seconds': 51, 'dialogue_english': 76,
 		                             'task:editorial': 25, 'task:xsheet': 24, 'sm_mattepaint': 50, 'sm_puppet': 95, 'comp_week': 49, 'sequence_id': 50, 'sm_set': 104, 'cut_in': 41, 'sm_breakdown_status': 37, 'sched_date': 80, 'shoot_week': 47, 'created_by_str': 45,
 		                             'project_id': 50, 'shoot_finished': 80, 'sm_passes': 50, 'created_at': 93, 'vfx_rigremoval': 50, 'vfx_roto': 50, 'sm_vfx': 86, 'time_of_day': 40, 'task:shoot': 75, 'vfx_mattepainting': 50, 'sm_rig': 50, 'vfx_setextension': 50, 'sched_unit': 27,
-		                             'cut_out': 50, 'audio': 125, 'rotate': 50, 'slatenames': 65},
+		                             'cut_out': 50, 'audio': 125, 'rotate': 50,
+									 'slate_count': 35, 'slate_lens': 94, 'slate_moco': 50, 'slate_shots': 89,
+									 'slate_status': 49, 'slate_takes': 170, 'slatenames': 92, 'shoot_start': 101, 'shoot_end': 101},
 
 		    'columns_hide': {},
 		    'tooltips': {

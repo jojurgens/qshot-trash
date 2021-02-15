@@ -88,4 +88,7 @@ class CountDelegate(qgrid_delegates.BaseDelegate):
 				return  self._colors['yellow'], bgColor
 			elif value==1:
 				return  self._colors['lightblue'], bgColor
+			else:
+				return  self._colors['darkGrey'], bgColor
+
 		return fontColor, bgColor

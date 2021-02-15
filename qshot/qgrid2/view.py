@@ -16,7 +16,7 @@ from qshot.qt.QtGui import QTreeView
 import qshot.config as qshotConfig
 from qshot.lib.dicts import sdict
 import qshot.qt.darkscheme
-import qshot.qt.tank.debug as qtdb
+# import qshot.qt.tank.debug as qtdb - Old Shitgun/Tank debug code
 import menus
 import delegates
 import config as _qgrid_config
@@ -750,7 +750,7 @@ class _ViewBase(_DragDropMixin):
 		self.DICT = self.__dict__
 		self._hex = str(self).split(' ')[-1][:-1]
 		self.objectName2018 = QtGui.setObjectName2018(self, objectName2018)
-		qtdb.monitor_qobject_lifetime(self)
+		##qtdb.monitor_qobject_lifetime(self)
 
 		if APPX:
 			qshot.RAISE_HELL('app on view')

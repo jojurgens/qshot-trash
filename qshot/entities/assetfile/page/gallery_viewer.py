@@ -234,8 +234,12 @@ def load(parent, mediaItems, startAt=0,
 	LOG.notice('GalleryViewer: load %i items, start at %s' % (len(mediaItems), startAt))
 
 	app = qshot.core.get_app_from_parent(parent)
-	conf = app.global_config.mediaviewer
-	separate_window = newWindow or conf.get('separate_window')
+	if app: # rvbug
+		conf = app.global_config.mediaviewer
+		separate_window = newWindow or conf.get('separate_window')
+	else:
+		separate_window = newWindow
+
 	if separate_window:
 		return loadSeparateWindow(app=app, **args)
 

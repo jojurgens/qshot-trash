@@ -120,6 +120,7 @@ class SideBarGui(_SideBarGui_base):
 
 		if kwargs.get('boxSuper')=='ListFilterBox':
 			self._log.info("Build '%s' box (ListFilterBox - %s)" % (boxCode, boxClass))
+			kwargs.pop('objectName', None)
 			box = boxClass(self,
 			               what = boxCode,
 			               boxObjectName = self.objectName()+'/bx/'+boxCode,

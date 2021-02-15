@@ -1,6 +1,63 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function as _print_function
 
+"""
+SELECT table_schema AS database_name,
+       TABLE_NAME
+FROM information_schema.tables tab
+WHERE table_schema = 'qshot4_migration'
+      AND ENGINE = 'MyISAM'
+      AND table_type = 'BASE TABLE'
+      AND table_schema NOT IN ('information_schema', 'sys',
+                               'performance_schema','mysql')
+      -- and table_schema = 'your database name'
+ORDER BY table_schema,
+         TABLE_NAME;
+
+
+ALTER TABLE `qshot4_migration`.`cutitem` ENGINE=INNODB;
+
+database_name	TABLE_NAME
+ALTER TABLE cutitem                       ENGINE=INNODB;
+ALTER TABLE playitem                      ENGINE=INNODB;
+ALTER TABLE playlistentry                 ENGINE=INNODB;
+ALTER TABLE processedevent                ENGINE=INNODB;
+ALTER TABLE projectfile                   ENGINE=INNODB;
+ALTER TABLE publishevent                  ENGINE=INNODB;
+ALTER TABLE recipient                     ENGINE=INNODB;
+ALTER TABLE schemacolumndefault           ENGINE=INNODB;
+ALTER TABLE slate                         ENGINE=INNODB;
+ALTER TABLE smlightsetup                  ENGINE=INNODB;
+ALTER TABLE thumbnail                     ENGINE=INNODB;
+ALTER TABLE x_asset_projectfile           ENGINE=INNODB;
+ALTER TABLE x_asset_publishevent          ENGINE=INNODB;
+ALTER TABLE x_note_assetfile              ENGINE=INNODB;
+ALTER TABLE x_note_movie                  ENGINE=INNODB;
+ALTER TABLE x_note_version                ENGINE=INNODB;
+ALTER TABLE x_projectfile_self            ENGINE=INNODB;
+ALTER TABLE x_publishevent_projectfile    ENGINE=INNODB;
+ALTER TABLE x_scene_projectfile           ENGINE=INNODB;
+ALTER TABLE x_scene_publishevent          ENGINE=INNODB;
+ALTER TABLE x_sequence_cutlist            ENGINE=INNODB;
+ALTER TABLE x_sequence_playlist           ENGINE=INNODB;
+ALTER TABLE x_sequence_projectfile        ENGINE=INNODB;
+ALTER TABLE x_sequence_publishevent       ENGINE=INNODB;
+ALTER TABLE x_sequence_take               ENGINE=INNODB;
+ALTER TABLE x_shot_cutlist                ENGINE=INNODB;
+ALTER TABLE x_shot_playlist               ENGINE=INNODB;
+ALTER TABLE x_shot_projectfile            ENGINE=INNODB;
+ALTER TABLE x_shot_publishevent           ENGINE=INNODB;
+ALTER TABLE x_shot_take                   ENGINE=INNODB;
+ALTER TABLE x_slate_asset                 ENGINE=INNODB;
+ALTER TABLE x_slate_note                  ENGINE=INNODB;
+ALTER TABLE x_slate_sequence              ENGINE=INNODB;
+ALTER TABLE x_slate_shot                  ENGINE=INNODB;
+ALTER TABLE x_smunitsetup_asset           ENGINE=INNODB;
+ALTER TABLE x_version_cutlist             ENGINE=INNODB;
+ALTER TABLE x_version_playlist            ENGINE=INNODB;
+
+
+"""
 __all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer',
            'Config', 'Media', 'Movie', 'Note', 'Project', 'ProjectFile', 'PublishEvent',
            'Reply', 'Retired', 'Scene', 'Sequence', 'Shot', 'Shotgroup', 'Take', 'Task',
@@ -49,7 +106,7 @@ class Project(_b.EntityBase, DeclarativeBase,
 	"""
 	__tablename__ =  cap('Project')
 	_cache_columns = ('code', 'name', 'id', 'technique', 'project_type', 'path_root', 'status',
-					  'fps', 'resolution', '_thumbnail', 'properties', 'projectunc', 'maya_version')
+					  'fps', 'resolution', '_thumbnail', 'properties', 'path_unc', 'maya_version')
 
 	# main data
 	name         = sq.Column(sq.Unicode(256),   nullable=True)
@@ -81,8 +138,10 @@ class Project(_b.EntityBase, DeclarativeBase,
 	crew_production_manager = sq.Column(sq.Unicode(64))
 
 	# paths
-	path_root           = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
-	path_unc            = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
+	path_root           = sq.Column(sq.Unicode(256), default=u'',
+									doc=tooltips.ProjectColumns.path_root.replace('\n', ' '))
+	path_unc            = sq.Column(sq.Unicode(256), default=u'',
+									doc=tooltips.ProjectColumns.path_unc.replace('\n', ' '))
 
 	path_movie          = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
 	path_online         = sq.Column(sq.Unicode(256), default=u'') #uc - nonull
@@ -100,10 +159,6 @@ class Project(_b.EntityBase, DeclarativeBase,
 	##size                = sq.Column(sq.Integer, nullable=True)
 	##file_count          = sq.Column(sq.Integer, nullable=True)
 	##tape                = sq.Column(sq.String(32))   #force lcx
-
-	# PXR_AR_DEFAULT_SEARCH_PATH?
-	projectunc           = sq.Column(sq.String(256), default='',
-									 doc=tooltips.ProjectColumns.projectunc.replace('\n', ' '))
 	maya_version         = sq.Column(sq.String(16), default='',
 									 doc=tooltips.ProjectColumns.maya_version.replace('\n', ' '))
 
@@ -654,8 +709,8 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	cut_order    = sq.Column(sq.Integer, default=0)
 	cut_out      = sq.Column(sq.Integer, default=0)
 
-	play_in       = sq.Column(sq.Integer, default=0)
-	play_out      = sq.Column(sq.Integer, default=0)
+	##play_in       = sq.Column(sq.Integer, default=0)
+	##play_out      = sq.Column(sq.Integer, default=0)
 
 	edit_in      = sq.Column(sq.Integer, default=0)
 	edit_out     = sq.Column(sq.Integer, default=0)

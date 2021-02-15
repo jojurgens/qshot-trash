@@ -34,6 +34,7 @@ TOTAL_FRAMES = { # elias debug?
 	'kutoppen': 89280,
 	'kutoppen2': 89280,
 	'knutsen2': 100000,
+	'kardemommeby': 100000,
 	'2020_partnertrailer': 100000,
     'reven': 10708,
     'knerten5': 12056,

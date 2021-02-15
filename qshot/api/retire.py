@@ -159,7 +159,7 @@ def _retire_children(rec):
 		qshot.RAISE_HELL('Cant retire unknown child type: %s' % children)
 
 
-def retire(entity_type, records):
+def retire(entity_type, records, force=False):
 	if not isinstance(records, list):
 		records = [records]
 	records = resolve_entities(entity_type, records)
@@ -174,7 +174,7 @@ def retire(entity_type, records):
 		elif entity_type=='Take':
 			retire_take(rec, commit=False)
 		elif entity_type=='Slate':
-			retire_slate(rec, commit=False)
+			retire_slate(rec, commit=False, force=force)
 		elif entity_type=='Task':
 			retire_task(rec, commit=False)
 		elif entity_type=='Note':
@@ -664,9 +664,9 @@ def retire_take(rec, commit=True, totally=True):
 		return retire
 
 
-def retire_slate(rec, commit=True):
+def retire_slate(rec, commit=True, force=False):
 	rec = resolve_entity('Slate', rec)
-	if rec.takes:
+	if rec.takes and not force:
 		if not all([t.retired for t in rec.takes]):
 			raise Exception('Cannot retire a slate that has takes')
 	retire = Retired(entity_type = rec.__tablename__,

@@ -32,8 +32,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 			('resolution',       '',            'str',       True,  {'hidden': False}),
 			('fps',               '',           'int',       True,  {'hidden': False}),
-			PathColumn(code='path_root', wordwrap=True),
-			PathColumn(code='projectunc', nicename='UNC root', wordwrap=True),
 
 
 		    #('tag_str',           'Tags',        'str',      True,  {'wordwrap':True}),
@@ -65,20 +63,22 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ##('file_count',        'File Count',  'int',      True,  {'columnGroup': 'Files',
 		    ##                                                         'cellClass': ProjectFileCountCell}),
 		    ##('tape',              '',            'str',      True,  {'columnGroup': 'Files'}),
-		    ('path_root',         'ProjectDir',  'str',      True,  {'wordwrap':True, 'columnGroup': 'Files'}),
-		    ('projectunc',        'ProjectUNC',    'str',    True,  {'wordwrap':True, 'columnGroup': 'Files'}),
-			('path_movie',        '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
-			('path_online',       '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
-			('path_offline',      '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
+		    #('path_root',         'ProjectDir',  'str',      True,  {'wordwrap':True, 'columnGroup': 'Files'}),
+		    #('path_unc',          'ProjectUNC',  'str',      True,  {'wordwrap':True, 'columnGroup': 'Files'}),
+			PathColumn(code='path_root', nicename='ProjectDir', wordwrap=True),
+			PathColumn(code='path_unc',  nicename='ProjectUnc', wordwrap=True),
+			PathColumn(code='path_movie', nicename='Movie', wordwrap=True, hidden=True, columnGroup='Paths'),
+			PathColumn(code='path_online', nicename='Online', wordwrap=True, hidden=True, columnGroup='Paths'),
+			PathColumn(code='path_offline', nicename='Offline', wordwrap=True, hidden=True, columnGroup='Paths'),
 
 			##('path_archive',       '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
 			##('path_tape',          '',            'str',      True,  {'wordwrap':True, 'hidden': True, 'columnGroup': 'Files'}),
 
-			('path_root_exists',  '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
-			('path_movie_exists', '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
+			('path_root_exists',  '',            'bool',     False, {'hidden': True, 'columnGroup': 'Paths'}),
+			('path_movie_exists', '',            'bool',     False, {'hidden': True, 'columnGroup': 'Paths'}),
 
 
-			('maya_version',      '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
+			('maya_version',      '',            'bool',     False, {'hidden': True}),
 			('path_movie_exists', '',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
 			##('path_online_exists','',            'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
 			##('path_offline_exists','',           'bool',     False, {'hidden': True, 'columnGroup': 'Files'}),
