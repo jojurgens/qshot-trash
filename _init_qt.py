@@ -19,7 +19,7 @@ except ImportError as err:
 	qshot_deploy = None
 
 _PRINT_TIMING = True
-_SPLASHSCREEN_PATH = 'qshot_2.6.7.jpg'
+_SPLASHSCREEN_PATH = 'qshot_2.3.7.jpg'
 
 def set_qt_globals(qt_version= os.getenv('QSHOT_QT_VERSION', 'PyQt4')):
 	"""
@@ -241,10 +241,10 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='', apply
 		splash_pix = QtGui.QPixmap(r"C:\qvisten_pipeline\qshot\splashscreens\\"+filename)
 
 	# Resize the image if needed
-	screen = QtGui.QDesktopWidget().screenGeometry()
-	if QtGui.QDesktopWidget().screenGeometry().width() < 2000:
-		splash_pix = splash_pix.scaled(500, 600,
-                                       Qt.KeepAspectRatio, Qt.SmoothTransformation)
+	##screen = QtGui.QDesktopWidget().screenGeometry()
+	##if QtGui.QDesktopWidget().screenGeometry().width() < 2000:
+	##	splash_pix = splash_pix.scaled(500, 600,
+    ##                                   Qt.KeepAspectRatio, Qt.SmoothTransformation)
 	SPLASH = Splash(splash_pix)
 	SPLASH.show()
 

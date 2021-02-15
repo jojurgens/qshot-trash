@@ -2,7 +2,7 @@ from __future__ import print_function as _print_function
 import os, sys, socket, time, datetime
 import socket as _socket
 
-__version__ = '3.3.0-beta3'
+__version__ = '3.3.0-beta4'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
 
