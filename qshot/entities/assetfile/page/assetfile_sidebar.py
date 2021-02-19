@@ -9,17 +9,45 @@ import qshot.qt.widgets.lineEdit2 as lineEdit
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_filters as sbf
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
-#import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
 import qshot.entities.assetfile.page.assetfile_sidebar_presets as filter_presets
+import qshot.entities.assetfile.page.assetfile_browse_folders as folderlist
 import qshot.config.tasks as config_tasks
 
 
-class SideBar(sidebar.SideBar):
+class SideBarTabWidget(QtGui.QTabWidget):
+	def __init__(self, parent, **kwargs):#, secretArgument=None):
+		super(SideBar, self).__init__(parent)
+		self.sideBarWidget = self
+		self.setTabPosition(QtGui.QTabWidget.West)
+
+		self.main = MainSideBar(self, **kwargs)
+		self.addTab(self.main.sideBarWidget, ' Filters ')
+
+		self.sidebar_filters_changed = self.main.sidebar_filters_changed
+
+		self.folderList = folderlist.FolderBrowseWidget(self, kwargs['config_page']['project'])
+		self.addTab(self.folderList, ' Folders ')
+		self.addTab(QtGui.QPushButton('shithead'), ' Assets ')
+		self.addTab(QtGui.QPushButton('fuckyou'), ' Sequences ')
+
+	@property
+	def sideBarPrefs(self):
+		return self.main.sideBarPrefs
+
+	@property
+	def mainLayout(self):
+		return self.main.sideBarWidget.mainLayout
+
+	def getSidebarFilters(self, *x, **xx):
+		return self.main.getSidebarFilters(*x, **xx)
+
+
+class MainSideBar(sidebar.SideBar):
 	page_type = 'Assetfile'
 
 	def __init__(self, *args, **kwargs):
-		super(SideBar, self).__init__(*args, **kwargs)
+		super(MainSideBar, self).__init__(*args, **kwargs)
 		self.layers = {}
 
 	def _boxConfig2018(self):
@@ -136,6 +164,7 @@ class SideBar(sidebar.SideBar):
 		           % (self.config_page['page_type'], caller))
 		return sbf.getSidebarFilters(self, caller, extraFilters)
 
+SideBar = MainSideBar
 
 class StepBox(sidebar_box2.ListFilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.StepBox')
