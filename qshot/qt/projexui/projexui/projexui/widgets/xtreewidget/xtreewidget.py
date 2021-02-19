@@ -22,6 +22,11 @@ import os
 import re
 import weakref
 
+if __name__=='__main__':
+    import sys
+    sys.path.append(r'c:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\qt\projexui\projex')
+    sys.path.append(r'c:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\qt\projexui\projexui')
+
 from projexui._qt_hack import QtGui, QtCore, Signal, Slot, Property, wrapVariant, unwrapVariant
 ##from xml.etree import ElementTree
 
@@ -271,15 +276,20 @@ class XTreeWidget(QtGui.QTreeWidget):
                 for column in filteredColumns:
                     # determine the check text based on case sensitivity
                     editData = item.data(1, QtCore.Qt.EditRole)
-                    if editData:
-                        text = editData[2]
+                    if isinstance(editData, basestring):
+                        text = editData
+                    elif not editData:
+                        continue
                     else:
-                        text = ''
+                        text = editData[2]
+
+                    if not text:
+                        continue
 
                     if caseSensitive:
-                        check = nativestring(text)
+                        check = nativestring(editData)
                     else:
-                        check = nativestring(text).lower()
+                        check = nativestring(editData).lower()
 
                     specific = terms.get(column, [])
 
@@ -1357,9 +1367,10 @@ class XTreeWidget(QtGui.QTreeWidget):
             self.edit(index, self.SelectedClicked, event)
             event.accept()
         else:
-            #print 'event.pos()',event.pos()
-            self.expand(index)
+            isExpanded = self.isExpanded(index)
             super(XTreeWidget, self).mousePressEvent(event)
+            ##print('isExpanded: %s' % isExpanded)
+            self.setExpanded(index, not isExpanded)
 
     def mouseMoveEvent(self, event):
         """
@@ -2293,9 +2304,9 @@ class XTreeWidget(QtGui.QTreeWidget):
 __designer_plugins__ = [XTreeWidget]
 
 def _demo():
-    from projexui.qt import QtGui
+    from qshot.qt import QtGui
     qapp = QtGui.QApplication([])
-    widget = XTreeWidget(None)
+    widget = XTreeWidget(-1)
 
     header=QtGui.QTreeWidgetItem(["Tree","First","secondo"])
     widget.setHeaderItem(header)
