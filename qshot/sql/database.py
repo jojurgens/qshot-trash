@@ -3,9 +3,12 @@ import os, sys
 import socket
 
 import qshot
-_SQLITE = os.getenv('QSHOT_SQLITE') in ('True', '1')
-_SQLITE_IN_MEMORY = os.getenv('QSHOT_SQLITE_IN_MEMORY') not in ('False', '0')
-_SQLITE_FILE = os.getenv('QSHOT_SQLITE_FILE', '')
+import argparse
+from _qshot_bootstrap import GLOBAL_ARGS
+
+_SQLITE = GLOBAL_ARGS.sqlite or os.getenv('QSHOT_SQLITE') in ('True','1')
+_SQLITE_IN_MEMORY = _SQLITE #and GLOBAL_ARGS.sqlite_file==''
+_SQLITE_FILE = GLOBAL_ARGS.sqlite_file
 
 # Database details are in one central file, so that all version of Qshot
 # can switch db simultaneously
@@ -42,8 +45,8 @@ class DatabaseConfig(object):
 	         refresh = False,
 	         sqlite = _SQLITE,
 	         sqlite_events = None,
-	         sqlite_in_memory = _SQLITE_IN_MEMORY,
-	         sqlite_file = _SQLITE_FILE
+	         sqlite_in_memory = _SQLITE and not GLOBAL_ARGS.sqlite_file,
+	         sqlite_file = GLOBAL_ARGS.sqlite_file
 	         ):
 		if DatabaseConfig.__borg and not refresh:
 			if sqlite and not self._DATABASE=='sqlite':
@@ -60,20 +63,21 @@ class DatabaseConfig(object):
 
 		if sqlite:
 			os.environ['QSHOT_SQLITE'] = 'True'
-		elif sqlite is None:
-			sqlite = os.getenv('QSHOT_SQLITE') in ('True','1')
-
 		if sqlite:
 			# Use SqLite instead of MySql. This is only used by unit tests
 			self._DATABASE = 'sqlite'
+			if sqlite_file=='.':
+				sqlite_file = r'c:\qvisten_pipeline\qshot-home\qshot_deploy\qshot-master\qshot.db'
+			self._sqlite_path = sqlite_file
+			self._in_memory = sqlite_in_memory
 
-			if os.getenv('QSHOT_SQLITE_IN_MEMORY') in ('False','0'):
-				self._sqlite_path = os.getenv('QSHOT_SQLITE_FILE',
-					                    os.path.normpath(os.path.dirname(__file__)+'/qshot.sqlite'))
-			else:
-				self._sqlite_path = os.getenv('QSHOT_SQLITE_FILE')
+			##if os.getenv('QSHOT_SQLITE_IN_MEMORY') in ('False','0'):
+			##	self._sqlite_path = os.getenv('QSHOT_SQLITE_FILE',
+			##		                    os.path.normpath(os.path.dirname(__file__)+'/qshot.sqlite'))
+			##else:
+			##	self._sqlite_path = os.getenv('QSHOT_SQLITE_FILE')
 
-			self._in_memory = not self._sqlite_path
+			##self._in_memory = not self._sqlite_path
 			self._TEST_DB = True
 			self._db_name = 'sqlite'
 			self._sqlite_events = sqlite_events or os.getenv('QSHOT_SQLITE_EVENTS') in ('True','1')

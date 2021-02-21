@@ -319,6 +319,17 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		import qshot.gui.header as header # avoid circular
 		header._setupRestartWarning(self)
 
+		if qshot.database_config.sqlite:
+			msg = 'QShot is running in demo mode . Data will not be visible in normal Qshot, so go crazy end test things!'
+			if qshot.database_config._sqlite_path:
+				msg += ('\nData is saved to %s. Remove this file to reset the demo to default'
+				        % qshot.database_config._sqlite_path)
+			else:
+				msg += ('\nData is only held im memory while Qshot is running and'
+				        ' will not be saved when Qshot quits.')
+			QtGui.QMessageBox.warning(self, 'Demo Warning', msg)
+
+
 	def setWindowTitle(self, title=''):
 		if not title:
 			pageType = self.pageManager.currentPage().page_type
@@ -953,4 +964,7 @@ def main(splashscreen=_SPLASHSCREEN):
 	_qapp.exec_()
 
 if __name__=='__main__':
+	# -sqlite -sqlite_file . -create_demo_project
+	if _qshot_bootstrap._UNKOWN_ARGS:
+		raise RuntimeError('unrecognized arguments: %s' % ', '.join(_qshot_bootstrap._UNKOWN_ARGS))
 	main()
