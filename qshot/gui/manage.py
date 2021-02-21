@@ -28,6 +28,8 @@ import main
 import misc
 
 def launch(parent=None, splashscreen=None, show=True, project='', errorlogger=''):
+	qshot.qt._patch_qsettings()
+
 	if _qshot_bootstrap.GLOBAL_ARGS.create_demo_project:
 		qshot.startup.create_demo_project()
 

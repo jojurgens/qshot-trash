@@ -66,6 +66,8 @@ _PROJECTNAME = os.getenv('PROJECTNAME', 'kutoppen2')
 
 
 def launch(parent=None, show=True, project=_PROJECTNAME):
+	qshot.qt._patch_qsettings()
+
 	LOG.info('Launch QLoad')
 	if not qshot.gui.misc.test_database_connection('noparent'):
 		return None, None
