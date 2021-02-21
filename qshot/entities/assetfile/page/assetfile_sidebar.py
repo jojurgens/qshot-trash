@@ -2,6 +2,7 @@ import datetime as dt
 import qshot
 from qshot import api, constants as c
 from qshot.qt import QtGui, QtCore, Qt
+import qshot.icons2 as qicons
 import qshot.loggers2 as loggers
 import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
@@ -11,25 +12,30 @@ import qshot.gui.sidebar.sidebar_filters as sbf
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 import qshot.gui.sidebar.sidebar_datebox as sidebar_datebox
 import qshot.entities.assetfile.page.assetfile_sidebar_presets as filter_presets
-import qshot.entities.assetfile.page.assetfile_browse_folders as folderlist
+import qshot.entities.assetfile.page.assetfile_folderlist as folderlist
 import qshot.config.tasks as config_tasks
 
 
 class SideBarTabWidget(QtGui.QTabWidget):
+	sidebar_filters_changed = QtCore.pyqtSignal()
+
 	def __init__(self, parent, **kwargs):#, secretArgument=None):
 		super(SideBar, self).__init__(parent)
 		self.sideBarWidget = self
 		self.setTabPosition(QtGui.QTabWidget.West)
 
 		self.main = MainSideBar(self, **kwargs)
-		self.addTab(self.main.sideBarWidget, ' Filters ')
-
-		self.sidebar_filters_changed = self.main.sidebar_filters_changed
+		self.addTab(self.main.sideBarWidget, qicons.actions.search.QIcon,
+		            ' Filters ')
 
 		self.folderList = folderlist.FolderBrowseWidget(self, kwargs['config_page']['project'])
-		self.addTab(self.folderList, ' Folders ')
-		self.addTab(QtGui.QPushButton('shithead'), ' Assets ')
-		self.addTab(QtGui.QPushButton('fuckyou'), ' Sequences ')
+		self.addTab(self.folderList, qicons.actions.nounproject_folder_open.QIcon,
+		            ' Folders ',)
+		##self.addTab(QtGui.QPushButton('shithead'), qicons.shotgun.Asset.QIcon,
+		##            ' Assets ',)
+
+		self.main.sidebar_filters_changed.connect(lambda: self.sidebar_filters_changed.emit())
+		self.folderList.folderSelected.connect(lambda x: self.sidebar_filters_changed.emit())
 
 	@property
 	def sideBarPrefs(self):
@@ -40,7 +46,20 @@ class SideBarTabWidget(QtGui.QTabWidget):
 		return self.main.sideBarWidget.mainLayout
 
 	def getSidebarFilters(self, *x, **xx):
-		return self.main.getSidebarFilters(*x, **xx)
+		if self.currentWidget()==self.main.sideBarWidget:
+			return self.main.getSidebarFilters(*x, **xx)
+		else:
+			# fixmeL getter
+			folders = [it.data(1, Qt.EditRole)
+			           for it in self.folderList.folderList.listWidget.selectedItems()]
+			return {
+			    'folderPanelHack': True,
+			    'conditions': {'conditions': [{'_hello': '0dehe3ywe',
+			                                   'conditions': [['path_origin', 'startswith', folders]],
+			                                   'operator': 'all'}]}}
+
+	def folderSelectionChanged(self):
+		self.si
 
 
 class MainSideBar(sidebar.SideBar):
@@ -126,45 +145,15 @@ class MainSideBar(sidebar.SideBar):
 				conf.setdefault('setHeightFromItemCount', True)
 		return bx18
 
-##	def _addPresetCombo(self):
-##		self.presetWidget = QtGui.QWidget(self.DADDY)
-##
-##		label = QtGui.QLabel('Filter Presets:')
-##		label.setFixedWidth(70)
-##		self.presetCombo = QtGui.QComboBox(self.DADDY)
-##		self.presetCombo.addItem('None')
-##		for name in filter_presets.PRESET_NAMES:
-##			self.presetCombo.addItem(name)
-##		self.presetCombo.currentIndexChanged.connect(
-##		    lambda idx: filter_presets.presetMenuChanged(self))
-##
-##		lay = QtGui.QHBoxLayout(self.presetWidget)
-##		lay.setContentsMargins(10,0,20,7) # ltrb
-##		lay.addWidget(label)
-##		lay.addWidget(self.presetCombo)
-##		self.mainLayout.addLayout(lay)
-##		self.mainLayout.insertWidget(0, self.presetWidget)
-
-##	def _afterSideBarBuild(self):
-##		sidebar.SideBar._afterSideBarBuild(self) # super
-
-##		if self.config_page['project']['status']=='Active':
-##			# There's no point showing preset combo on finished projects, since task will all be done
-##			self.gui._addPresetCombo()
-##
-##			settings = self.side BarSavedPrefs
-##			if 'preset' in settings and settings['preset'] in filter_presets.PRESET_NAMES:
-##				qth.setValue2(self.presetCombo, settings['preset'])
-
-##	def applySidebarSettings(self, *args, **kwargs): # breakpoint
-##		sidebar.SideBar.applySidebarSettings(self, *args, **kwargs) # breakpoint
-
 	def getSidebarFilters(self, caller='', extraFilters=None): # overridden by task_sidebar
 		self._log.debug('%s-SideBar.get_filters() - called from %s' \
 		           % (self.config_page['page_type'], caller))
 		return sbf.getSidebarFilters(self, caller, extraFilters)
 
-SideBar = MainSideBar
+if qshot.DEBUGMODE:
+	SideBar = SideBarTabWidget
+else:
+	SideBar = MainSideBar
 
 class StepBox(sidebar_box2.ListFilterBox):
 	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.StepBox')
@@ -287,10 +276,17 @@ def getFormats(project_id):
 
 
 if __name__ == '__main__':
-	prj = {'code':'sabeltann','id':1003,
+	from pprint import pprint
+	prj = {'code':'kardemommeby','id': 1008,
 	       'technique':'3d', 'status': 'Active'}
 	ARGS = qshot.sdict(
 	    projectname = 'sabeltann',
 	    project = prj,
 	    page_type ='Assetfile')
-	sidebar._demo(SideBar, ARGS)
+
+	window = sidebar._demo(SideBar, ARGS, exec_=1)
+	def filtersChanged():
+		flt = window.sidebar.getSidebarFilters()
+		pprint(flt)
+	window.sidebar.sidebar_filters_changed.connect(filtersChanged)
+

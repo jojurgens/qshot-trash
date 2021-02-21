@@ -14,11 +14,13 @@ import qshot.lib.debug as qsdebug
 from qshot.api.gallery import folder_hierarchy
 
 CACHE = Path(Path(__file__).parent, '_cache/pickle_%s_%s.pcl')
-def WITH(x):
+def _with(x):
 	return True
 
 
 class FolderBrowseWidget(QtGui.QWidget):
+	folderSelected = QtCore.Signal(list)
+
 	def __init__(self, parent, project=None, loadOnShow=True):
 		super(FolderBrowseWidget, self).__init__(parent)
 		self._project = project
@@ -29,16 +31,17 @@ class FolderBrowseWidget(QtGui.QWidget):
 	def build(self):
 		self.folderList = SearchListWidget(self)
 		mainLayout = QtGui.QVBoxLayout(self)
+		self.folderList.entitySelectionChanged.connect(self.entitySelectionChanged)
 
-		if WITH(mainLayout):
+		if _with(mainLayout):
 			self.setLayout(mainLayout)
 			mainLayout.addWidget(self.folderList)
 			mainLayout.setContentsMargins(0,0,0,0)
 			mainLayout.setSpacing(0)
 
-		if 1:#self.appx._gui_settings['sidebar_show_debug_buttons']:
+		if qshot.DEBUGMODE:
 			debugButtons = QtGui.QHBoxLayout()
-			if WITH(debugButtons):
+			if _with(debugButtons):
 				wingButton = qsdebug.build_reload_button(self)
 				reloadButton = qsdebug.build_wing_button(self)
 				debugButtons.addWidget(wingButton)
@@ -49,7 +52,6 @@ class FolderBrowseWidget(QtGui.QWidget):
 				mainLayout.insertLayout(0, debugButtons)
 
 		self.setContentsMargins(10,5,5,0)
-		self.setFixedWidth(270)
 
 	def setProject(self):
 		self._project = project
@@ -63,6 +65,18 @@ class FolderBrowseWidget(QtGui.QWidget):
 		if self._loadOnShow and not self._isLoaded:
 			self.load()
 
+	def entitySelectionChanged(self, selection):
+		folders = []
+		for x in selection:
+			parts = x.split('/')
+			if not ((len(parts)==4 and parts[3] in ('asset', 'footage', 'output'))
+			        and not (len(parts)==5 and parts[3] == 'asset')):
+				folders.append(x)
+		if folders:
+			self.folderSelected.emit(folders)
+
+	def selectedData(self):
+		self.folderList
 
 
 class SearchListWidget(QtGui.QWidget):
@@ -114,31 +128,6 @@ class SearchListWidget(QtGui.QWidget):
 		self
 
 
-def recurse_folders(widget, level, rootItem, entries):
-	if ':files' in entries:
-		return
-		for f in entries[':files']:
-			try:
-				fname = Path(f['path']).name
-			except:
-				fname = f.text
-			fileItem = QtGui.QTreeWidgetItem(rootItem, [fname])
-			#fileItem.setData(0, 0, {'type': 'asset_category', 'data': f})
-	else:
-		foldernames = sorted([x for x in entries.keys()])
-		for fname in foldernames:
-			stupidHack = (fname.tokens[0], fname.tokens[1], fname)
-			folderItem = QtGui.QTreeWidgetItem(rootItem)
-			folderItem.setData(0, Qt.DisplayRole, unicode(fname))
-			folderItem.setData(1, Qt.EditRole, stupidHack)
-			widget.setFirstItemColumnSpanned(folderItem, True)
-
-			fname.children = entries[fname]
-			fname.isfolder = True
-			widget.lazyAssModelHack[stupidHack] = fname
-			recurse_folders(widget, level+1, folderItem, entries[fname])
-
-
 class FolderTreeWidget(xtree.XTreeWidget):
 	_log = getLogger(getLogName(__file__)+'.FolderTreeWidget')
 	entitySelectionChanged = QtCore.Signal(list)
@@ -149,6 +138,8 @@ class FolderTreeWidget(xtree.XTreeWidget):
 		header = QtGui.QTreeWidgetItem(['',"Name"])
 		self.setHeaderItem(header)
 		self.setDisabled(True)
+		self.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOn)
+		self.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOn)
 		#self.header().setResizeMode(1, QtGui.QHeaderView.Stretch)
 		#self.header().hide()
 
@@ -160,6 +151,10 @@ class FolderTreeWidget(xtree.XTreeWidget):
 		#self.setHoverBackground
 		self.setHoverBackground(QtGui.QBrush(QtGui.QColor('darkgreen')))
 		self.setSelectionMode(QtGui.QAbstractItemView.ExtendedSelection)
+		#self.header().setStretchLastSection(True)
+		self.setColumnWidth(1, 300)
+		self.header().hide()
+
 		#self.setStyleSheet("QTreeWidget::item:hover{background-color:#999966;}")
 
 	def load(self, projectname):
@@ -183,24 +178,47 @@ class FolderTreeWidget(xtree.XTreeWidget):
 				continue
 			folderItem = QtGui.QTreeWidgetItem(self, [k])
 			self.setFirstItemColumnSpanned(folderItem, True)
-			recurse_folders(self, 1, folderItem, hierarchy[k])
+			self._recurseFolders(1, folderItem, hierarchy[k])
 		self.setEnabled(True)
 		self.setCursor(Qt.ArrowCursor)
+
+	def _recurseFolders(self, level, rootItem, entries):
+		if ':files' in entries:
+			return
+		##	for f in entries[':files']:
+		##		try:
+		##			fname = Path(f['path']).name
+		##		except:
+		##			fname = f.text
+		##		fileItem = QtGui.QTreeWidgetItem(rootItem, [fname])
+		##		#fileItem.setData(0, 0, {'type': 'asset_category', 'data': f})
+		##else:
+		foldernames = sorted([x for x in entries.keys()])
+		for fname in foldernames:
+			folderItem = QtGui.QTreeWidgetItem(rootItem)
+			if fname.endswith(':'):
+				folderItem.setData(0, Qt.DisplayRole, unicode(fname)+'/')
+			else:
+				folderItem.setData(0, Qt.DisplayRole, unicode(fname))
+			folderItem.setData(1, Qt.EditRole, fname.path)
+			print(fname.path)
+			self.setFirstItemColumnSpanned(folderItem, True)
+
+			fname.children = entries[fname]
+			fname.isfolder = True
+			#widget.lazyAssModelHack[stupidHack] = fname
+			self._recurseFolders(level+1, folderItem, entries[fname])
 
 	def selectionChanged(self, *selection):
 		super(FolderTreeWidget, self).selectionChanged(*selection)
 		items = self.selectedItems()
-		entities = []
+		folders = []
 		for it in items: # it = items[0]
-			key = it.data(1, QtCore.Qt.EditRole)
-			if qshot.qt._PYSIDE:
-				# PySide/PyQt incmpatibility - tuple is cast to list
-				key = tuple(key)
-			if key:
-				entities.append(self.lazyAssModelHack[key])
-
-		#print 'onSelectionChanged', len(items), entities
-		self.entitySelectionChanged.emit(entities)
+			folderpath = it.data(1, QtCore.Qt.EditRole)
+			if folderpath:
+				folders.append(folderpath)
+		if folders:
+			self.entitySelectionChanged.emit(folders)
 		super(FolderTreeWidget, self).selectionChanged(*selection)
 
 
@@ -216,9 +234,7 @@ class LoadThread(QtCore.QThread):
 		data = fetch_the_shit_this_should_be_merged(self.projectname)
 		self.dataLoaded.emit(data)
 
-
-
-USE_CACHE = True
+USE_CACHE = False
 CACHE_FILE = r'c:\qvisten_pipeline\qshot-dev\qshot\qt\projexui\_cache\gallery_folders_%s.pcl'
 def fetch_the_shit_this_should_be_merged(projectname):
 	# caching assets, used when developing gui
@@ -233,7 +249,7 @@ def fetch_the_shit_this_should_be_merged(projectname):
 		except:
 			pass
 
-	hierch = folder_hierarchy([['projectname','is',projectname]], False)
+	hierch = folder_hierarchy([['projectname', 'is', projectname]], False)
 
 	if USE_CACHE is not False:
 		cache = Path(CACHE_FILE % projectname, 'w')
@@ -249,10 +265,9 @@ if __name__=='__main__':
 	widget.resize(600, 800)
 	APPX.gui.apply_dark_scheme()
 
-##	def onClicked(item, colnum):
-##		print item.text(colnum)
-##		print item.data(0, 0)
-##	widget.itemClicked.connect(onClicked)
+	def folderSelected(folder):
+		print folder
+	widget.folderSelected.connect(folderSelected)
 
 	from qshot.qt.darkscheme import applyScheme
 	applyScheme(widget)

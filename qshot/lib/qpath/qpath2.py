@@ -574,6 +574,9 @@ class PathStr(_base):
 		parts.append(loc)
 		parts.reverse()
 
+		#if parts[0].endswith(':/'):
+		#	parts[0] = parts[0][:-1]
+
 		# handle unc
 		if (os.name=='nt') and (parts[0]=='//' or parts[0]=='\\\\'):
 			parts2 = [parts[0]+parts[1]]
