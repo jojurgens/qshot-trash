@@ -128,7 +128,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('projectname',    'Project',   'str',      _EDIT,  _audit_column),
 			('sequence_id',    '',          'int',      _EDIT,  _audit_column),
 			('project_id',     '',          'int',      _EDIT,  _audit_column),
-		    ('_thumbnail',     'Thumbnail Text','str',  True,   _audit_column),
 			]
 
 		if CONFIG.VERSIONS_IN_SHOTLIST:

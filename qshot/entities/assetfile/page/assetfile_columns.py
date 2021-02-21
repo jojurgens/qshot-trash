@@ -60,9 +60,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('updated_at',     '',          'date',     False, _audit_column),
 			('updated_by_str', '',          'str',      False, _audit_column),
 			('file_created',   '',          'date',     False, _audit_column),
+			self._thumbnailDataColumn()
 
 		]
-		if qshot.DEV:
+		if qshot.DEBUGMODE:
 			_columns_config.extend([
 			    ('projectname',    'Project',   'str',      False, _audit_column),
 			    ('created_by_id',  '',          'str',      False, _audit_column),
@@ -81,9 +82,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			    ('link_type',      '',          'str',      False, _audit_column),
 			    ('file_size',      '',          'int',      False, _audit_column),
 			    ('show_in_project_gallery','',  'bool',     True , _audit_column),
-			    ('_thumbnail',     'Thumbnail Text','str',  True , _audit_column_wordwrap)
-
-
 			])
 		_widths = {'code': 244,
 		           'comment': 278,

@@ -91,7 +91,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig3):
 			('project_id',              '',                 'int',       EDIT,  HIDE,   _audit_column),
 			('sequence_id',             '',                 'int',       EDIT,  HIDE,   _audit_column),
 			('slate_id',                '',                 'int',       EDIT,  HIDE,   _audit_column),
-		    ('_thumbnail',              'Thumbnail Text',   'str',       EDIT,  HIDE,   _audit_column),
 		    ('seqname',                 'Sequence',         'str',       EDIT,  HIDE),
 		    ('shotname',                'Shot',             'str',       EDIT,  SHOW),
 		    ('main',                    'Main Take',        'bool',      True,  SHOW,   {'cellDelegateClass':  VersionMasterDelegate,
@@ -141,7 +140,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig3):
 		    #('description',             colName['descr'],  'str',      True,    HIDE,  {'private': NOT_SM,
 		    #                                                                            'columnGroup': ('' if NOT_SM else 'Files')}),
 		    ('finished',                '',                 'datetime', EDIT,   SHOW,  {'private': NOT_SM}),
-		    VersionColumn('version_latest',  'Latest Version', gridConfig=gridConfig)
+		    VersionColumn('version_latest',  'Latest Version', gridConfig=gridConfig),
 		]
 
 		self.args = {

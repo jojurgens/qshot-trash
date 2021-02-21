@@ -125,6 +125,9 @@ class ColumnConfig(object):
 				                                  columnGroup='Auditing')
 			columns.append(entry)
 			self.columns.append(entry)
+		thumbData = self._thumbnailDataColumn()
+		columns.append(thumbData)
+		self.columns.append(thumbData)
 		return columns
 
 	def _create_column_entry(self, code, name, datatype, defaultWidths, editable,
@@ -198,6 +201,43 @@ class ColumnConfig(object):
 					tip = tipclass.get(name)
 					if tip:
 						col['headerToolTip'] = tip
+
+
+	def _thumbnailDataColumn(self):
+		from qshot.qt.color import Color2
+
+		def _tableRow(k, v, color='lightgrey'):
+			return ('<tr><td><b><font color={color}>{k}:</font></b></td><td>'
+					'<font color={color}>{v}</font></td></tr>').format(k=k, v=v, color=color)
+
+		def _dataSetter_thumbnailData(item, rowObject, colConfig, rowData):
+			thumb = rowData.get('thumbnail', {})
+			if thumb and thumb!='not_extracted':
+				thumb = thumb.copy()
+				lines = []
+				for key, label, default in (('source', 'source', ''),
+											('thumbnail_path', 'th_path', ''),
+											('filmstrip_path', 'fs_path', ''),
+											('thumbnail_created_at', 'th_date', ''),
+											('filmstrip_created_at', 'fs_date', ''),
+											('JSON', 'json', False)):
+					if thumb.get(key):
+						lines.append(_tableRow(label, thumb.get(key)))
+				return {
+					'value': thumb,
+					'sort': thumb['thumbnail_path'].lower().replace('\\', '/'),
+					'display': ''.join(lines)
+				}
+			else:
+				return EMPTY_CELL
+
+		conf = self._create_column_entry('_thumbnail', 'Thumbnail Data', 'str',
+										  defaultWidths=None, editable=qshot.DEBUGMODE,
+										  widthOverrides=None, hidden=True,
+										  columnGroup='Auditing',
+										  dataSetter=_dataSetter_thumbnailData,
+										  html=True, auditing=True)
+		return conf
 
 
 class ColumnConfig2(ColumnConfig):
