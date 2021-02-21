@@ -329,6 +329,13 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				        ' will not be saved when Qshot quits.')
 			QtGui.QMessageBox.warning(self, 'Demo Warning', msg)
 
+		if _qshot_bootstrap.GLOBAL_ARGS.database:
+			msg = ('QShot is running with a test database. Data will not be visible'
+				   ' in normal Qshot, so go crazy and break things! Just remember'
+				   ' that the data may be restored to default at any moment,'
+				   ' and can not be exported to normal QShot, so this is for testing only.')
+			QtGui.QMessageBox.warning(self, 'Testy Database Warning', msg)
+
 
 	def setWindowTitle(self, title=''):
 		if not title:

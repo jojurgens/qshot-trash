@@ -24,6 +24,21 @@ DATABASE_SETTINGS = {
 	'mysql_port': 3306,
 	'db_name': 'qshot4'
 }
+if GLOBAL_ARGS.database:
+	_url = GLOBAL_ARGS.database
+	import re
+	m = re.match('mysql://(.*?):(.*?)@(.*?)/(.*)', GLOBAL_ARGS.database)
+	user, password, server, db = m.groups() # GLOBAL_ARGS.database
+	server, port = server.split(':')
+
+	DATABASE_SETTINGS.update({
+		'mysql_hostname': server,
+		'mysql_user': user,
+		'mysql_password': password,
+		'mysql_port': int(port),
+		'db_name': db
+	})
+
 
 class DatabaseConfig(object):
 	__borg = {}
@@ -53,7 +68,7 @@ class DatabaseConfig(object):
 				raise RuntimeError("This class has already been inited.")
 			return self
 
-		self._TEST_DB = self._use_test_db()
+		self._TEST_DB = self._use_test_db() or GLOBAL_ARGS.database
 
 		self.qube_hostname = DATABASE_SETTINGS['qube_hostname']
 		self.qube_user     = DATABASE_SETTINGS['qube_user']
