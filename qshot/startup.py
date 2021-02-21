@@ -88,15 +88,19 @@ class LoggedInUser(object):
 				if len(users)==1:
 					cls._USER = users[0]
 				else:
-					cls._USER = User.find_one(User.shortname=='Unknown User',
-						                      precommit=False)
+					user = User.find(User.shortname=='Unknown User',
+					                 precommit=False)
+					if user:
+						cls._USER = user
+					elif os.getenv('QSHOT_SQLITE'):
+						import qshot.startup
+						cls._USER = qshot.startup.create_default_user('Demo User')
+					else:
+						raise('No user found')
 		else:
 			if [os.getenv('QSHOT_SQLITE'), os.getenv('RUNNING_UNITTEST')]==['True', 'True']:
 				cls._USERNAME = 'unittest-user'
 				assert _qshot_bootstrap.USERNAME == 'unittest-user'
-
-			if _qshot_bootstrap.USERNAME.lower()=='birtles' or cls._USERNAME.lower()=='birtles': # GOD damnit
-				cls._USERNAME = 'Kjetil.Birtles'
 
 			if not cls._USER:# or cls._USER.shortname!=cls._USERNAME:
 				#if [os.getenv('QSHOT_SQLITE'), os.getenv('RUNNING_UNITTEST')==['True', 'True']:
@@ -162,6 +166,38 @@ class LoggedInUser(object):
 		# be an SqlAlchemy instance?
 		cls._USER = None
 
+
+def create_default_user(name='unittest-user'):
+	"""
+	Create current user (qshot.LoggedInUser) so that tests running with an
+	empty SqLite db won't fail.
+	"""
+	global USERNAME
+	os.environ['DONT_SET_USER'] = '1'
+	if os.name=='nt':
+		os.environ['USER'] = name
+	else:
+		os.environ['USERNAME'] = name
+
+	import qshot
+	import qshot.startup as startup
+	import qshot.sql.model as m
+
+	USERNAME = name
+	qshot.USERNAME = name
+
+	user = m.User.find(m.User.login==name, precommit=False)
+	if not user:
+		user = m.User(code=name,
+			          shortname=name,
+			          email= name+'@qvisten.no',
+			          login=name)
+		user.add_to_session()
+	else:
+		user = user[0]
+	startup.LoggedInUser._USER = user
+	del os.environ['DONT_SET_USER']
+	return user
 
 # -----------------------------------------------------------------------------
 
@@ -346,6 +382,34 @@ def setup_ipython():
 		LOG.notice('Worked Days: %s' % round(worked_hours / 7.5, 2))
 	from qshot.lib.debug import wing
 	return wing, table, task_summary, display, HTML
+
+
+def create_demo_project():
+	import qshot.sql.model as m
+	if not m.Project.find(m.Project.code=='demo_project_2'):
+		project = m.Project('demo_project_2', name='Demo Project 2', status='Active')
+		[m.Asset(x, type='Char', project=project)
+		 for x in ('bobby', 'benny', 'billy', 'larry', 'lenny')]
+		[m.Asset(x, type='Set', project=project)
+		 for x in ('house', 'garden', 'street', 'factory', '')]
+		seq = m.Sequence('q001.0', project=project)
+		[m.Shot('q001.0_s%03s.0' % i, sequence=seq, project=project)
+		 for i in range(1, 10)]
+		project.add_to_session(commit=True)
+
+	if not m.Project.find(m.Project.code=='demo_project'):
+		sys.path.append(r'c:\qvisten_pipeline\qshot-home\qshot_deploy\qshot-master\tests')
+		import _setup_testdata
+
+		data = _setup_testdata.project_seq_shots(commit=False,
+			                                     project_args={'code': 'demo_project',
+			                                                   'name': 'Demo Project',
+			                                                   'technique': '3d'})
+		_setup_testdata.shots_with_tasks(data, commit=False)
+		_setup_testdata.assets_with_tasks(data, commit=False)
+		_setup_testdata.takes_with_versions(data, commit=True)
+		_setup_testdata.assign_assets_to_shots(data)
+		_setup_testdata.assign_assets_to_shots(data)
 
 
 if __name__=='__main__':

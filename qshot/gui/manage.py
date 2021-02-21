@@ -21,12 +21,16 @@ else:
 
 import _qshot_bootstrap
 import qshot
+import qshot.startup
 import qshot.application
 import qshot.qt
 import main
 import misc
 
 def launch(parent=None, splashscreen=None, show=True, project='', errorlogger=''):
+	if _qshot_bootstrap.GLOBAL_ARGS.create_demo_project:
+		qshot.startup.create_demo_project()
+
 	if not misc.test_database_connection('noparent'):
 		return None, None
 

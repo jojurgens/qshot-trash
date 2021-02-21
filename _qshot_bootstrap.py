@@ -330,36 +330,6 @@ def setup_test_environment():
 	e.NO_EVENTS2 = True
 	return user
 
-def create_unittest_user(name='unittest-user'):
-	"""
-	Create current user (qshot.LoggedInUser) so that tests running with an
-	empty SqLite db won't fail.
-	"""
-	global USERNAME
-	os.environ['DONT_SET_USER'] = '1'
-	if os.name=='nt':
-		os.environ['USER'] = 'unittest-user'
-	else:
-		os.environ['USERNAME'] = 'unittest-user'
-
-	import qshot
-	import qshot.startup as startup
-	import qshot.sql.model as m
-
-	USERNAME = 'unittest-user'
-	qshot.USERNAME = 'unittest-user'
-
-	user = m.User.find(m.User.login=='unittest-user', precommit=False)
-	if not user:
-		user = m.User(code='unittest-user',
-			          shortname='unittest-user',
-			          email='unittest-user@qvisten.no',
-			          login='unittest-user')
-		user.add_to_session()
-	startup.LoggedInUser._USER = user
-	del os.environ['DONT_SET_USER']
-	return user
-
 def bootstrap_sqalchemy():
 	try:
 		import MySQLdb
