@@ -110,7 +110,7 @@ class DatabaseConfig(object):
 			self._db_name = DATABASE_SETTINGS.get('db_name', 'qshot4')
 
 			mysql_test_database = False
-			if self._TEST_DB:
+			if self._TEST_DB and not GLOBAL_ARGS.database:
 				# Qvisten test machine
 ##				self._mysql_hostname = 'localhost'
 ##				self._mysql_user = 'root'

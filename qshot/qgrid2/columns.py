@@ -203,7 +203,7 @@ class ColumnConfig(object):
 						col['headerToolTip'] = tip
 
 
-	def _thumbnailDataColumn(self):
+	def _thumbnailDataColumn(self, returnConfig=False):
 		from qshot.qt.color import Color2
 
 		def _tableRow(k, v, color='lightgrey'):
@@ -231,12 +231,20 @@ class ColumnConfig(object):
 			else:
 				return EMPTY_CELL
 
-		conf = self._create_column_entry('_thumbnail', 'Thumbnail Data', 'str',
-										  defaultWidths=None, editable=qshot.DEBUGMODE,
-										  widthOverrides=None, hidden=True,
-										  columnGroup='Auditing',
-										  dataSetter=_dataSetter_thumbnailData,
-										  html=True, auditing=True)
+		if returnConfig:
+			conf = ('_thumbnail', 'Thumbnail Data','str',  qshot.DEBUGMODE,
+					{'dataSetter': _dataSetter_thumbnailData,
+					 'hidden': True,
+					 'html': True,
+					 'textColor': Color2('lightgrey'),
+					 'columnGroup': 'Auditing'})
+		else:
+			conf = self._create_column_entry('_thumbnail', 'Thumbnail Data', 'str',
+											 defaultWidths=None, editable=qshot.DEBUGMODE,
+											 widthOverrides=None, hidden=True,
+											 columnGroup='Auditing',
+											 dataSetter=_dataSetter_thumbnailData,
+											 html=True, auditing=True)
 		return conf
 
 

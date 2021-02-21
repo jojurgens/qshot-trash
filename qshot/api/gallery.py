@@ -278,13 +278,13 @@ class _CaseSensitivitySucks(unicode):
 		self.text = text
 		self.lowercase = text.lower()
 		self.tokens = tokens
-		self.path = os.path.join(*tokens)
-		self.full_path = full_path
+		self.path = os.path.join(*tokens).replace('\\', '/')
+		self.full_path = full_path.replace('\\', '/')
 
 
 def folder_hierarchy(conditions, flat=True):
 	"""
-	Arrange all Gallery itemms in to a dict representing the actual folder
+	Arrange all Gallery itemms into a dict representing the actual folder
 	hierarchy for the source file location"""
 
 	files = find_galleryitems(fancyfilters=conditions)
@@ -297,17 +297,26 @@ def folder_hierarchy(conditions, flat=True):
 		return by_path
 	else:
 		hierarchy = {' Unknown':[]}
-		DEBUG_BOOGER = []
-		DEBUG_FUCKER = []
 		for f in files:
 			all_tokens = []
-			if not f.path_origin:
+			if not f['path_origin']:
 				hierarchy[' Unknown'].append(f)
-				DEBUG_BOOGER.append(f)
 				continue
-			path_components = Path(f.path_origin).splitall()
-			hierarchy.setdefault(path_components[0], {})
-			hierch_level = hierarchy[path_components[0].capitalize()] # should only capitalize drive letters
+
+			path_components = Path(f['path_origin']).splitall()
+			if ':' in path_components[0] and path_components[2] == 'feature':
+				path_components[0] = (path_components[0] +
+				                      '/' + path_components.pop(1) +
+				                      '/' + path_components.pop(1)).replace('://', ':/')
+			if path_components[0].endswith('/'):
+				rootdir = path_components[0][:-1]
+			else:
+				rootdir = path_components[0]
+			if rootdir.endswith(':'):
+				rootdir = rootdir.capitalize()
+
+			hierarchy.setdefault(rootdir, {}) # if ':' in path_components[0]
+			hierch_level = hierarchy[rootdir] # should only capitalize drive letters
 			all_tokens = [path_components[0]]
 			for i, token in enumerate(path_components[1:]):
 				all_tokens = all_tokens[:]
@@ -317,8 +326,6 @@ def folder_hierarchy(conditions, flat=True):
 					hierch_level.setdefault(':files', [])
 					hierch_level[':files'].append(f)
 					hierch_level[':files'].append(token)
-					DEBUG_BOOGER.append(f)
-					DEBUG_FUCKER.append(token)
 				else:
 					hierch_level.setdefault(token, {})
 					hierch_level = hierch_level[token]

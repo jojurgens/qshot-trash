@@ -479,7 +479,7 @@ class LinkedTakesTab(PagePanel):
 			return
 		if parentPageSelection[0]['id'] != entities[0]['id']:
 			entities = parentPageSelection
-			raise Exception('Take tab AFTER CREATED mismatch')
+			qshot.RAISE_HELL('Take tab AFTER CREATED mismatch')
 
 		# stupid bug: reload signal passed directly to grid, not through this tab
 		fancyfilters = [['shots>#>Shot.id', 'is', [s['id'] for s in entities]],

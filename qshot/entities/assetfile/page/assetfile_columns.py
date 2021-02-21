@@ -60,7 +60,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('updated_at',     '',          'date',     False, _audit_column),
 			('updated_by_str', '',          'str',      False, _audit_column),
 			('file_created',   '',          'date',     False, _audit_column),
-			self._thumbnailDataColumn()
+			self._thumbnailDataColumn(returnConfig=True)
 
 		]
 		if qshot.DEBUGMODE:

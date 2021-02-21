@@ -465,8 +465,8 @@ def run(operation, projectname='kardemommeby'):
 	if operation in ('all', 'sync_shot_tags'):
 		_run_command('sync_shot_tags')
 
-	if operation in ('all', 'set_slate_dates'):
-		_run_command('set_slate_dates')
+##	if operation in ('all', 'set_slate_dates'):
+##		_run_command('set_slate_dates')
 
 	if operation in ('all', 'cleanup_shots'):
 		_run_command('cleanup_shots')

@@ -177,7 +177,7 @@ class MediaViewer(QtGui.QWidget):
 			window.showNormal()
 			window.setUpdatesEnabled(True)
 			return
-		window.pagemanager.widget.show()
+		window.pageManager.widget.show()
 		window.gui.widget.show()
 		self.hide()
 		window.setUpdatesEnabled(True)
