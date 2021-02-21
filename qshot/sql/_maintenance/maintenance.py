@@ -437,11 +437,11 @@ def task_set_thumbnail_shot(projectname = '',
 			if step=='vfx' and 'vfx' not in version_by_step:
 				step = 'light'
 
-			task_thumb = eval_thumbstr(task['_thumbnail'])
+			task_thumb = qshot.thumbnail.extract_thumbnail(task['_thumbnail']) # thumb-json-2021
 
 			version_thumb = None
 			if step in version_by_step:
-				version_thumb = eval_thumbstr(version_by_step[step]['_thumbnail'])
+				version_thumb = qshot.thumbnail.extract_thumbnail(version_by_step[step]['_thumbnail']) # thumb-json-2021
 			else:# no version for current task step exist, so use an older one
 				if shot['projectname'] == 'solan3':
 					previous_versions = version_by_step.get('cleanup',
@@ -456,7 +456,7 @@ def task_set_thumbnail_shot(projectname = '',
 					                                    version_by_step.get('layout',
 					                                        version_by_step.get('animatic')))))
 				if previous_versions:
-					version_thumb = eval_thumbstr(previous_versions['_thumbnail'])
+					version_thumb = qshot.thumbnail.extract_thumbnail(previous_versions['_thumbnail']) # thumb-json-2021
 
 			if task_thumb in (None, '')  and version_thumb not in (None, ''):
 				task

@@ -706,17 +706,17 @@ class ThumbnailMenu(QtGui.QMenu):
 		import datetime # *may* need it for thummbnail eval
 		# hack 2016-03-10
 		data = self.first.sourcedata
+
 		if 'thumbnail' in data:
 			thumbnail = data['thumbnail']
 		elif '_thumbnail' in data:
-			thumbnail = eval(data['_thumbnail'])
+			thumbnail = qshot.thumbnail.extract_thumbnail(data) # thumb-json-2021
 		elif 'context_data' in data: # QLoad
 			thumbnail = data['context_data']['entity'].thumbnail
 		elif 'version_latest' in data:
 			if 'thumbnail' in data['version_latest']:
 				thumbnail = data['version_latest']['thumbnail']
 			else:
-				import datetime
 				thumbnail = data['version_latest']['thumbnail'] \
 					= qshot.thumbnail.extract_thumbnail(data['version_latest'])
 

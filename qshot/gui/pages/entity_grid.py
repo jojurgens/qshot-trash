@@ -274,7 +274,7 @@ class GridInject(object):
 		row = {'id': id}
 		if isinstance(thumbnail, basestring):
 			row['_thumbnail'] = thumbnail
-			row['thumbnail'] = eval(thumbnail)
+			row['thumbnail'] = qshot.thumbnail.extract_thumbnail(thumbnail) # thumb-json-2021
 		else:
 			row['_thumbnail'] = str(thumbnail)
 			row['thumbnail'] = thumbnail

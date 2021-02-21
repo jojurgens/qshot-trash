@@ -787,7 +787,7 @@ class TaskEntity(Entity):
 ##	@property
 ##	def thumbnail(self):
 ##		if self._thumbnail_ and isinstance('_thumbnail_', dict):
-##			self._thumbnail_ = eval(self._thumbnail_)
+##			self._thumbnail_ = eva l(self._ thumbnail_)
 ##		return self._thumbnail_
 
 

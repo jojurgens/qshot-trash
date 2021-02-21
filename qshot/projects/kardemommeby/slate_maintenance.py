@@ -193,8 +193,9 @@ def sync_slate_takes(projectname):
 
 			def set_thumbnail(sl, take):
 				if sl._thumbnail != take._thumbnail:
-					try:
-						if eval(sl._thumbnail) == eval(take._thumbnail):
+					try: # thumb-json-2021
+						if qshot.thumbnail.extract_thumbnail(sl._thumbnail) \
+						   == qshot.thumbnail.extract_thumbnail(take._thumbnail):
 							return
 					except:
 						pass

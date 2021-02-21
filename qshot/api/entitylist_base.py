@@ -639,12 +639,9 @@ class Entity(_basebase):
 			if not hasattr(self,'_thumbnail'):
 				return {}
 			if self._thumbnail:
-				from qshot import Path
-				import datetime
-				try:
-					self._thumbnail_decoded = eval(self._thumbnail)
-				except:
-					self._thumbnail_decoded = {}
+				import qshot.thumbnail
+				self._thumbnail_decoded = \
+				    qshot.thumbnail.extract_thumbnail(self._thumbnail) # thumb-json-2021
 			else:
 				self._thumbnail_decoded = {}
 		return self._thumbnail_decoded
