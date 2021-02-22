@@ -15,7 +15,7 @@ def applyQshotStyle(widget = None,
                     scheme = _qshot_bootstrap.GUI_STYLE,
                     applyPalette = True,
                     applyCss = True,
-                    plastique = _qshot_bootstrap._PLASTIQUE,
+                    plastique = True,
 					force = False,
                     appendCss = ''):
 	"""
