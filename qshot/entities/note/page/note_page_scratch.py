@@ -307,28 +307,28 @@ def get_user_note_count(mark_as_read=False):
 	user = qshot.LoggedInUser
 	note_ids = map(int, [n['id'] for n in notes])
 
-	query = "SELECT id, _read_notes, code FROM User WHERE shortname='%s'" % user._USERNAME
-	user_record = sqh._sq_exe(query,
-		                      print_query=PRINT_CALLS['startup'],
-		                      caller='get_user_note_count',
-		                      scoped_session=True)
+	query = "SELECT id, _read_notes, code FROM User WHERE id=%i" % user.id
+	user_record = qshot.api.execute_query(query,
+										  print_query=PRINT_CALLS['startup'],
+										  caller='get_user_note_count',
+										  scoped_session=True)
 	if not user_record: # OmniPaln set user bug
 		return [], []
 
 	if mark_as_read:
 		value = str(note_ids)
 		#id = user_record[0]['id']
-		id = user._USERNAME
-		stm_user_readnotes = ( "UPDATE User SET _read_notes = '{value}' WHERE shortname='{id}'".format(**locals()))
+		id = user.id
+		stm_user_readnotes = ( "UPDATE User SET _read_notes = '{value}' WHERE id='{id}'".format(**locals()))
 		FAEN = sqh._sq_exe(stm_user_readnotes, scoped_session=True)
 
 		updated_data = sqh._sq_exe(
-		    "SELECT id, _read_notes, code FROM User WHERE shortname='%s'" % user._USERNAME,
+		    "SELECT id, _read_notes, code FROM User WHERE id=%s" % user.id,
 		    scoped_session=True)
 		updated_data = eval(updated_data[0]['_read_notes'])
 
 		user_note_count = get_user_note_count()
-		return now_what_the_fuck
+		return get_user_note_count(mark_as_read=False)
 
 	previous_read = user_record[0]['_read_notes']
 

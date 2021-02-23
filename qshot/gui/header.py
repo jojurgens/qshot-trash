@@ -75,13 +75,11 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			#qshot.RAISE_HELL('Header._afterShow called twice')
 			return
 		self._shown = True
-		##try:
-		##	self.noteCountLabel.setup(self.appx)
-		##	if _OPTIONS['note_count_thread']:
-		##		LOG.debug('Start noteCountThread')
-		##		self.noteCountLabel.noteCountThread.start()
-		##except Exception as err:
-		##	LOG.exception(err)
+
+		if qshot.DEBUGMODE:
+			self.noteCountLabel.setup(self.appx)
+			LOG.debug('Start noteCountThread')
+			self.noteCountLabel.noteCountThread.start()
 		self.noteCountLabel.hide()
 		self.login_button.setIcon(qicons.qshot.User.QIcon)
 		self.toolButton.setIcon(qicons.actions.config_dark.QIcon)
@@ -655,7 +653,7 @@ class NoteCountLabel(qshot.qt.widgets.LabelWithMenu):
 	def setup(self, APPX):
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'NoteCountLabel')
 		self._noteCount = None,None
-		sleep_seconds = self.appx.dbconfig.get('NoteCountThread-sleep')
+		sleep_seconds = 10 if qshot.DEBUGMODE else 60 #self.appx.dbconfig.get('NoteCountThread-sleep')
 		self.noteCountThread = NoteCountThread(self, sleep_seconds)
 		self.noteCountThread.got_count.connect(self.setCount)
 
@@ -728,11 +726,14 @@ class NoteCountThread(QtCore.QThread):
 	def run(self):
 		# Do not execute queries here, just tell the main thread to do stuff?
 		while 1:
-			import qshot.entities.note.page.note_page_scratch as note_page_scratch
-			all_notes, new_notes = \
-				note_page_scratch.get_user_note_count()
-			#print 'got it', len(all_notes), len(new_notes)
-			self.got_count.emit(all_notes, new_notes)
+			try:
+				import qshot.entities.note.page.note_page_scratch as note_page_scratch
+				all_notes, new_notes = \
+					note_page_scratch.get_user_note_count()
+				#print 'got it', len(all_notes), len(new_notes)
+				self.got_count.emit(all_notes, new_notes)
+			except:
+				pass # probably temp db disconnect
 			time.sleep(self.sleep_seconds)
 
 
