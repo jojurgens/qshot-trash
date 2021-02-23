@@ -385,20 +385,29 @@ def setup_ipython():
 
 
 def create_demo_project():
+	import qshot
 	import qshot.sql.model as m
-	if not m.Project.find(m.Project.code=='demo_project_2'):
-		project = m.Project('demo_project_2', name='Demo Project 2', status='Active')
-		[m.Asset(x, type='Char', project=project)
-		 for x in ('bobby', 'benny', 'billy', 'larry', 'lenny')]
-		[m.Asset(x, type='Set', project=project)
-		 for x in ('house', 'garden', 'street', 'factory', '')]
-		seq = m.Sequence('q001.0', project=project)
-		[m.Shot('q001.0_s%03s.0' % i, sequence=seq, project=project)
-		 for i in range(1, 10)]
-		project.add_to_session(commit=True)
+	from random import randint
+	#if not m.Project.find(m.Project.code=='bi2g_project'):
+	#	project = m.Project('big_project', name='Big Project', status='Active')
+	#	[m.Asset('asset-'+str(i), type='Char', project=project)
+	#	 for i in range(1000)]
+	#	[m.Asset(x, type='Set', project=project)
+	#	 for x in ('house', 'garden', 'street', 'factory', 'city')]
+	#	seq = m.Sequence('q001.0', project=project)
+    #
+	#	shots = [m.Shot('q001.0_s%03s.0' % i, sequence=seq, project=project)
+	#	         for i in range(1200)]
+	#	for s in shots:
+	#		num = randint(1,200)
+	#		for step in ('previz', 'block', 'anim', 'render', 'comp'):
+	#			v = m.Version('%s_%s' % (s.code, step), shot=s,
+	#			              project=project, source_in=1, source_out=num, length=num)
+    #
+	#	project.add_to_session(commit=True)
 
 	if not m.Project.find(m.Project.code=='demo_project'):
-		sys.path.append(r'c:\qvisten_pipeline\qshot-home\qshot_deploy\qshot-master\tests')
+		sys.path.append(qshot.PACKAGE_ROOT + '\\tests')
 		import _setup_testdata
 
 		data = _setup_testdata.project_seq_shots(commit=False,

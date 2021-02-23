@@ -46,8 +46,6 @@ _parser.add_argument('-database',
                      default = '',
                      help = ("Specify database url - eg mysql://user:password@server:3306/databasename"))
 
-
-
 _parser.add_argument('-sqlite_file',
                      default = '',
                      help = ("Pasth to an Sqlite file to use when -sqlite is passed as well.'"

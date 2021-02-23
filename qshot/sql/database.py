@@ -68,7 +68,7 @@ class DatabaseConfig(object):
 				raise RuntimeError("This class has already been inited.")
 			return self
 
-		self._TEST_DB = self._use_test_db() or GLOBAL_ARGS.database
+		self._TEST_DB = self._use_test_db() or GLOBAL_ARGS.database or sqlite
 
 		self.qube_hostname = DATABASE_SETTINGS['qube_hostname']
 		self.qube_user     = DATABASE_SETTINGS['qube_user']
@@ -78,22 +78,15 @@ class DatabaseConfig(object):
 
 		if sqlite:
 			os.environ['QSHOT_SQLITE'] = 'True'
-		if sqlite:
-			# Use SqLite instead of MySql. This is only used by unit tests
+
+			# Use SqLite instead of MySql. This is only used by unit tests, and for testing gui
 			self._DATABASE = 'sqlite'
 			if sqlite_file=='.':
-				sqlite_file = r'c:\qvisten_pipeline\qshot-home\qshot_deploy\qshot-master\qshot.db'
+				sqlite_file = os.path.join(qshot.PACKAGE_ROOT, 'qshot.db')
 			self._sqlite_path = sqlite_file
 			self._in_memory = sqlite_in_memory
 
-			##if os.getenv('QSHOT_SQLITE_IN_MEMORY') in ('False','0'):
-			##	self._sqlite_path = os.getenv('QSHOT_SQLITE_FILE',
-			##		                    os.path.normpath(os.path.dirname(__file__)+'/qshot.sqlite'))
-			##else:
-			##	self._sqlite_path = os.getenv('QSHOT_SQLITE_FILE')
-
 			##self._in_memory = not self._sqlite_path
-			self._TEST_DB = True
 			self._db_name = 'sqlite'
 			self._sqlite_events = sqlite_events or os.getenv('QSHOT_SQLITE_EVENTS') in ('True','1')
 			self._mysql_url = 'sqlite:///:memory:'
@@ -110,12 +103,12 @@ class DatabaseConfig(object):
 			self._db_name = DATABASE_SETTINGS.get('db_name', 'qshot4')
 
 			mysql_test_database = False
-			if self._TEST_DB and not GLOBAL_ARGS.database:
+			if self._use_test_db() and not GLOBAL_ARGS.database:
 				# Qvisten test machine
-##				self._mysql_hostname = 'localhost'
-##				self._mysql_user = 'root'
-##				self._mysql_password = 'a'
-##				self._mysql_port = 3306
+				##self._mysql_hostname = 'localhost'
+				##self._mysql_user = 'root'
+				##self._mysql_password = 'a'
+				##self._mysql_port = 3306
 
 				# Qvisten test machine
 				self._mysql_hostname = '10.1.0.49'
@@ -135,10 +128,6 @@ class DatabaseConfig(object):
 			print(('mysql://{_mysql_user}:<password>'
 			       '{_mysql_hostname}:{_mysql_port}/{_db_name}'
 			       ).format(**self.__dict__))
-
-			if self._mysql_hostname in ('stasjon70','localhost'):
-				import warnings
-				warnings.warn('Using test database')
 
 		# I have no idea why I named the mysql attrs with underscore, should
 		# change that everywhere, but for now, allow both

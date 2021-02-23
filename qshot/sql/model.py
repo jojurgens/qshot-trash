@@ -298,7 +298,7 @@ class User(_b.EntityBase, DeclarativeBase,
 	location      = sq.Column(sq.String(64),  default='')
 	phone         = sq.Column(sq.String(16),  default='')
 	long_gone     = sq.Column(sq.Boolean,     default=0)
-	_read_notes   = sq.Column(sq.String(6666))
+	_read_notes   = sq.Column(sq.String(6666)) # eval
 	#shotgun_status= _DEFERRED(sq.Column(sq.String(16)))
 	#settings      = sq.Column(sq.PickleType)
 
@@ -977,7 +977,7 @@ class Slate(_b.EntityBase, DeclarativeBase,
 	focus_dist    = sq.Column(sq.Float, default=0)
 	focus_pull    = sq.Column(sq.Boolean, default=False)
 	aperture      = sq.Column(sq.String(32), default='')
-	rotate        = sq.Column(sq.Integer)
+	rotate        = sq.Column(sq.Integer, default=0)
 
 	##local_shoot   = sq.Column(sq.Boolean, default=False)
 	##local_purged  = sq.Column(sq.Boolean, default=False)
@@ -1317,7 +1317,7 @@ class Take(_b.EntityBase, DeclarativeBase,
 	aperture      = sq.Column(sq.String(32), default='')
 	shutter       = sq.Column(sq.String(32), default='')
 	camera_motion = sq.Column(sq.String(32), default='')
-	rotate        = sq.Column(sq.Integer)
+	rotate        = sq.Column(sq.Integer, default=0)
 	comment       = sq.Column(sq.Unicode(2048))
 	# path_base     = sq.Column(sq.String(256), default='') deprecate 2019-04-24
 	created       = sq.Column(sq.Boolean)
