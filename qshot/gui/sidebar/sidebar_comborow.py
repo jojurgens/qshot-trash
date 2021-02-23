@@ -88,8 +88,10 @@ class ClearableComboWidget(QtGui.QWidget):
 	             firstEmpty = True,
 	             operator = None,
 	             checkableCombo = False,
+	             editableCombo = False,
 	             parentName = '',
-	             code = ''):
+	             code = '',
+				 ):
 		super(ClearableComboWidget, self).__init__(parent)
 		for k,v in locals().items():
 			if k!='self':
@@ -99,6 +101,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		self._labelText = labelText
 		self._labelText = labelText
 		self._checkableCombo = checkableCombo
+		self._editableCombo = editableCombo
 
 		objectName = '%s/clearCombo-%s' % (parentName, labelText)
 		QtGui.setObjectName2018(self, objectName)
@@ -184,6 +187,7 @@ class ClearableComboWidget(QtGui.QWidget):
 		else:
 			# Build a regular QComboBox
 			self.combo = combo = QtGui.QComboBox(self)
+			self.combo.setEditable(self._editableCombo) # doesn't work?
 			combo.setFocusPolicy(Qt.NoFocus)
 			##combo.setSizeAdjustPolicy(QtGui.QComboBox.AdjustToContentsOnFirstShow)
 			if comboValues:
