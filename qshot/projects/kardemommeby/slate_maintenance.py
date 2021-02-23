@@ -30,7 +30,8 @@ def cleanup_shots(projectname):
 	# FixMe: Is this redundant?
 	slates = Slate.find(Slate.projectname==projectname,
 						joined_load=['shots'])
-	shots = Shot.find(Shot.projectname==projectname, joinedload=['slates'], precommit=False)
+	shots = Shot.find(Shot.projectname==projectname,
+	                  joinedload=['slates'], precommit=False)
 	for s in shots:
 		api_slate._set_shot_slatenames_slatecount(s, dry_run=DRY_RUN, echo=True)
 	if not DRY_RUN:
@@ -390,6 +391,24 @@ def set_task_status(projectname):
 	if not DRY_RUN:
 		Task.commit()
 
+
+def set_shot_takes(projectname):
+	slates = Slate.find(Slate.shotcount>1,
+					joined_load=['shots', 'takes'])
+	for sl in slates:
+		for s in sl.shots:
+			if sorted(sl.takes)!=sorted(s.takes):
+				print('{slate} > {shot}\n\tAssign {takecount} takes:\n\t{takes}'
+					  .format(slate=sl.code,
+					          shot=s.code,
+					          takecount=len(sl.takes),
+					          takes = '\n\t'.join([t.code for t in sl.takes])))
+				#else:
+				#	print('Has takes: %s' % s.code)
+				s.takes = sl.takes
+	Slate.commit()
+
+
 def __shotgroups_to_slates(projectname):
 	shotgroups = m.Shotgroup.find(m.Shotgroup.projectname==projectname,
 								  joinedload=['shots'])
@@ -431,7 +450,7 @@ def run(operation, projectname='kardemommeby'):
 		print('Ran {} in {:.2f} seconds'.format(name, time.time()-tm))
 
 	if operation not in (
-		'all', 'make_slates_for_new_shots', 'omit_orphan_slates',
+		'all', 'make_slates_for_new_shots', 'omit_orphan_slates', 'set_shot_takes',
 		'sync_slate_takes', 'sync_slates_assets', 'set_task_status', 'rename_slates',
 		'set_name_and_count_columns', 'disconnect_orphan_slates', 'fix_take_thumbnails',
 		'sync_shot_tags', 'cleanup_shots', 'set_take_status', 'set_slate_dates'):
@@ -469,11 +488,14 @@ def run(operation, projectname='kardemommeby'):
 	if operation in ('all', 'set_name_and_count_columns'):
 		_run_command('set_name_and_count_columns')
 
+	if operation in ('all', 'set_shot_takes'):
+		_run_command('set_shot_takes')
+
 	if operation in ('all', 'sync_shot_tags'):
 		_run_command('sync_shot_tags')
 
-##	if operation in ('all', 'set_slate_dates'):
-##		_run_command('set_slate_dates')
+	if operation in ('all', 'set_slate_dates'):
+		_run_command('set_slate_dates')
 
 	if operation in ('all', 'cleanup_shots'):
 		_run_command('cleanup_shots')
