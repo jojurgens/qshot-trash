@@ -184,12 +184,16 @@ def sync_slate_takes(projectname):
 					'rotate',
 					'camera',
 					'lens',
-					'aperture',
-					'rotate'):
+					'aperture'):
+
 					if t[k] != sl[k]:
 						if t[k]:
 							print('%s - %s = %s > %s' % (t.code, k, t[k], sl[k]))
 						t[k] = sl[k]
+			for t in takes:
+				if sl.rotate and t.rotate!=180:
+					print('%s - rotate = %s > %s' % (t.code, t[k], sl[k]))
+					t.rotate = 180
 
 			def set_thumbnail(sl, take):
 				if sl._thumbnail != take._thumbnail:
@@ -348,6 +352,8 @@ def set_task_status(projectname):
 	create = []
 	update = []
 	for sl in slates:
+		if len(sl.shots)>1:
+			qshot._BREAKPOINT
 		for s in sl.shots:
 			tasks = [t for t in s.tasks if t.step=='shoot']
 			if not tasks:
@@ -365,7 +371,8 @@ def set_task_status(projectname):
 						if sl['status'] not in ignore_statuses:
 							if sl[slatecol] != t[taskcol]:
 								if t not in update:
-									# print("Change %s on task %s from '%s' to '%s'" % (taskcol, t.code, t[taskcol], sl[slatecol]))
+									print("Change %s on task %s from '%s' to '%s' (slate %s)"
+									      % (taskcol, t.code, t[taskcol], sl[slatecol], sl.code))
 									taskchanges.append('%s: %s > %s' % (taskcol, t[taskcol],  sl[slatecol]))
 									update.append(t)
 									if not DRY_RUN:
