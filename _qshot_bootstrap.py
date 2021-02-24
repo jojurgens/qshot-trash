@@ -1,8 +1,8 @@
 from __future__ import print_function as _print_function
 import os, sys, socket, time, datetime, argparse
 
-# deploy 3.3.0--3.3.1-b1--3.5.27c
-__version__ = '3.3.1-beta1'
+# deploy 3.3.0b--3.3.1-b2--3.5.27d
+__version__ = '3.3.1-beta2'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
 
