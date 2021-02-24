@@ -342,15 +342,15 @@ class TruckerTexas(object):
 		headers = [x.lower() for x in raw_rows[0]]
 		rows = [dict(zip(headers, [x for x in row])) for row in raw_rows[1:] if row]
 
-		if self._projectname=='kardemommeby':
-			# Another hack for Sylvia: Read Kasper's hours from another project
-			with open(r"S:\Schedule\tripletex_Kardemommeby_kasper.csv", 'rt') as f:
-				reader2 = csv.reader(f, dialect='Tripletex')
-				raw_rows2 = [row for row in reader2]
-			headers2 = [x.lower() for x in raw_rows2[0]]
-			rows2 = [dict(zip(headers2, [x for x in row])) for row in raw_rows2[1:] if row]
-			assert headers==headers2
-			rows.extend(rows2)
+		#if self._projectname=='kardemommeby':
+		#	# Another hack for Sylvia: Read Kasper's hours from another project
+		#	with open(r"S:\Schedule\tripletex_Kardemommeby_kasper.csv", 'rt') as f:
+		#		reader2 = csv.reader(f, dialect='Tripletex')
+		#		raw_rows2 = [row for row in reader2]
+		#	headers2 = [x.lower() for x in raw_rows2[0]]
+		#	rows2 = [dict(zip(headers2, [x for x in row])) for row in raw_rows2[1:] if row]
+		#	assert headers==headers2
+		#	rows.extend(rows2)
 
 		return rows
 

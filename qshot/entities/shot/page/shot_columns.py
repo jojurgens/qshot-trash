@@ -395,6 +395,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			   and step not in ('shoot','editorial','comp','cleanup'):
 				# todo: dbconfig for which task steps to show/hide by default:
 				task_column.hidden = True
+			elif projectname=='kardemommeby' \
+			   and step in ('animatic','cache_previz','previz','plate'):
+				# todo: dbconfig for which task steps to show/hide by default:
+				task_column.hidden = True
 			if projectname=='solan3':
 				task_column.hidden = True
 			if (self.project['code']=='sabeltann'

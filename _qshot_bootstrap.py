@@ -1,9 +1,8 @@
 from __future__ import print_function as _print_function
 import os, sys, socket, time, datetime
-import socket as _socket
 
-# deploy 3.3.0--3.3.1-b1--3.5.27c
-__version__ = '3.3.0' 
+# deploy 3.3.0b--3.3.1-b2--3.5.27d
+__version__ = '3.3.0b' 
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
 
@@ -16,7 +15,7 @@ _STARTED = datetime.datetime.now()
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
 if USERNAME=='jo':
 	USERNAME = 'jo.jurgens'
-HOSTNAME = _socket.gethostname().lower()
+HOSTNAME = socket.gethostname().lower()
 
 DEV = False # USERNAME=='jo.jurgens' and 'dev' in __file__
 DEBUGMODE = USERNAME=='jo.jurgens' and 'dev' in __file__
