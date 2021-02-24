@@ -68,6 +68,10 @@ def scan_takedir(take,
 
 	# Extract xsheet data etc from take.xml
 	DATA = _read_xml_data(paths.xml)
+	if DATA is None:
+		# Debug this
+		DATA = _read_xml_data(paths.xml)
+
 
 	tm = time.time()
 
@@ -270,7 +274,7 @@ def _read_xml_data(xmlfile):
 		DATA['exposures']     = len([x for x in xmldata.keys() if x.startswith('X')])
 		DATA['comment'] = []
 		for frame, note in xmldata['notes_frames'].items():
-			DATA['comment'].append('%s: %s' % (frame, note['notes'].replace('-', ',')))
+			DATA['comment'].append('%s: %s' % (frame, unicode(note['notes']).replace('-', ',')))
 		DATA['comment'] = ' - '.join(DATA['comment'])
 		return DATA
 
