@@ -7,20 +7,28 @@ _SQLITE = os.getenv('QSHOT_SQLITE') in ('True', '1')
 _SQLITE_IN_MEMORY = os.getenv('QSHOT_SQLITE_IN_MEMORY') not in ('False', '0')
 _SQLITE_FILE = os.getenv('QSHOT_SQLITE_FILE', '')
 
+try:
+	sys.path.insert(1, r'S:\pipeline\qscripts\studio')
+	from database_settings import DATABASE_SETTINGS
+	sys.path.pop(1)
+except:
+	# fuuuuuuuck
+	DATABASE_SETTINGS = {
+		'mysql_hostname': 'qman.qvisten.no',
+		'mysql_user': 'Qshot_root',
+		'mysql_password': '',
+		'mysql_port': 3306,
+		'db_name': 'qshot4'
+	}
+
 # Database details are in one central file, so that all version of Qshot
 # can switch db simultaneously
-DATABASE_SETTINGS = {
+DATABASE_SETTINGS.update({
 	'qube_hostname': 'qb.qvisten.no',
 	'qube_user': 'qube_readonly-go-to-hell',
 	'qube_password': '',
-	'qube_port': 3306,
-
-	'mysql_hostname': 'qman.qvisten.no',
-	'mysql_user': 'Qshot_root',
-	'mysql_password': '',
-	'mysql_port': 3306,
-	'db_name': 'qshot4'
-}
+	'qube_port': 3306
+})
 
 class DatabaseConfig(object):
 	__borg = {}
@@ -88,7 +96,7 @@ class DatabaseConfig(object):
 			self._sqlite_events = None
 
 			# Select MySQL server
-			self._db_name = DATABASE_SETTINGS.get('db_name', 'qshot4')
+			self._db_name = DATABASE_SETTINGS['db_name']
 
 			mysql_test_database = False
 			if self._TEST_DB:

@@ -34,7 +34,7 @@ if qshot.sql.FLASK_SQA_HACK:
 	import _flask_sqlalchemy as flsqa
 	FLASK_APP = flsqa.App()
 	# http://flask-sqlalchemy.pocoo.org/2.3/config/
-	FLASK_APP.config['SQLALCHEMY_DATABASE_URI'] = 'mysql://root:a@localhost:3306/qshot4'
+	FLASK_APP.config['SQLALCHEMY_DATABASE_URI'] = 'mysql://root:a@localhost:3306/qshotxxx4'
 	FLASK_APP.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
 	FLASK_SQA = flsqa.SQLAlchemy(FLASK_APP)
