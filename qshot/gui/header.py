@@ -380,9 +380,13 @@ QMenu::indicator {
 			self.test_db_warning.setStyleSheet('color:red; font-size:20; '
 						                      'font-weight:bold; text-align:right')
 			self.test_db_warning.setText(' - '.join(warnings))
-		elif dev_version:
+		#elif dev_version:
+		#	self.test_db_warning.setStyleSheet('color:grey; font-size:18;font-weight:bold')
+		#	self.test_db_warning.setText(' - '.join(warnings))
+		else:
 			self.test_db_warning.setStyleSheet('color:grey; font-size:18;font-weight:bold')
-			self.test_db_warning.setText(' - '.join(warnings))
+			self.test_db_warning.setText('database: %s' % qshot.database_config._mysql_hostname)
+
 
 		if dev_version or qshot.database_config.test_db:
 			self.test_db_warning.setToolTip(path+'\n'+qshot.get_environment()['text'])
@@ -724,6 +728,8 @@ class NoteCountThread(QtCore.QThread):
 		self.sleep_seconds = sleep_seconds
 
 	def run(self):
+		if qshot.database_config.sqlite:
+			return
 		# Do not execute queries here, just tell the main thread to do stuff?
 		while 1:
 			try:
