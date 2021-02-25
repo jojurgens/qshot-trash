@@ -343,8 +343,9 @@ def _project_tasks_query(projectname, precommit=True):
 				                                "WHERE projectname='%s'\n\tGROUP BY"%projectname)
 	else:
 		projects_query = projects_query.replace('GROUP BY',
-				                                "WHERE Task.project_id NOT IN (%s)\n\tGROUP BY"
-		                                        % str(SKIP_PROJECT_IDS)[1:-1])
+				                                ("WHERE Project.status='Active'"
+		                                         " AND Task.project_id NOT IN (%s)\n\tGROUP BY"
+		                                        % str(SKIP_PROJECT_IDS)[1:-1]))
 
 	projects = api.execute_query(projects_query, scoped_session=precommit)
 	project_ids = [p['id'] for p in projects]
@@ -747,28 +748,34 @@ def version_set_shotseqname(projectname, events=False):
 def find_dupe_tasks(app=None, project_ids=None):
 	if project_ids is None:
 		projects_query, projects, project_ids = _project_tasks_query('')
-	all_tasks = api._fnd('Task',
-		                 project_id=project_ids).execute()
-	tasks = {}
-	for t in all_tasks:
-		if t.id in (84708, 63880, 45705, 45706, 51854, 24819):
-			continue
-		if not t.custom_task:
-			key = (t['sequence_id'], t['shot_id'], t['asset_id'], t['step'])
-			tasks.setdefault(key, [])
-			tasks[key].append(t)
-
+		
 	dupes = []
 	dupe_names = []
 	dupes_dict = {}
-	for key, tt in tasks.items():
-		if len(tt)>1:
-			if tt[0].code not in ('vase_texture','sewer_texture','office_ext_texture'):
-				dupes.append(tt)
-				for x in tt:
-					dupe_names.append('%s/%s (%s)' % (x.projectname, x.code, x.id))
-				dupes_dict[key] = tt
-
+	
+	for project in projects:
+		tm = time.time()
+		all_tasks = api._fnd('Task',
+			                 project_id=project['id']).execute()
+		print('Fetched %i tasks on project %s in %02f sec'
+		      % (len(all_tasks), project['code'], time.time()-tm))
+		tasks = {}
+		for t in all_tasks:
+			if t.id in (84708, 63880, 45705, 45706, 51854, 24819):
+				continue
+			if not t.custom_task:
+				key = (t['sequence_id'], t['shot_id'], t['asset_id'], t['step'])
+				tasks.setdefault(key, [])
+				tasks[key].append(t)
+	
+		for key, tt in tasks.items():
+			if len(tt)>1:
+				if tt[0].code not in ('vase_texture','sewer_texture','office_ext_texture'):
+					dupes.append(tt)
+					for x in tt:
+						dupe_names.append('%s/%s (%s)' % (x.projectname, x.code, x.id))
+					dupes_dict[key] = tt
+	
 	dupe_ids = {}
 	if dupes:
 		PRINT('Found duplicate tasks')
@@ -778,7 +785,7 @@ def find_dupe_tasks(app=None, project_ids=None):
 		all_ids = []
 		for dupe_set in dupes:
 			PRINT("SELECT id, projectname, code, link_type, status, usernames, retired, updated_at from Task WHERE id IN (%s);"
-			      % ','.join(map(str, [x['id'] for x in dupe_set])))
+		          % ','.join(map(str, [x['id'] for x in dupe_set])))
 			for t in dupe_set:
 				key = (t['projectname'], t['code'], t['step'])
 				dupe_ids.setdefault(key, [])
