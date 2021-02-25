@@ -973,6 +973,7 @@ def main(splashscreen=_SPLASHSCREEN):
 if __name__=='__main__':
 	# -sqlite -sqlite_file . -create_demo_project
 	# -database mysql://qa_qshot_user:brusen-dyrket-Qvisten-99@10.40.10.1:3306/qa_qshot4
+	# -database mysql://qa_qshot_user:brusen-dyrket-Qvisten-99@10.40.10.1:3306/qa_qshot4
 	if _qshot_bootstrap._UNKOWN_ARGS:
 		raise RuntimeError('unrecognized arguments: %s' % ', '.join(_qshot_bootstrap._UNKOWN_ARGS))
 	main()

@@ -5,6 +5,7 @@ The pipeline that ate Tokyo
 
 3.3
 
+
 Major Rv refactor and cleanup. Works with new Maya mov blasting system
 
   - Added mov support
@@ -18,7 +19,7 @@ Major Rv refactor and cleanup. Works with new Maya mov blasting system
   - Cleanup: Moved get_playlist_from_tasks()
   - Cleanup: Moved qshot_playlist > add_shot(), add_takes, versions to separate function
 
-  Resolve movie paths
+* Resolve movie paths
 * Show data from linked slates in shot page
 * Update & clean bulk_create_tasks - separating into fucmtions, gonna do gui next
 * Movie blast - create movie versions
@@ -29,6 +30,20 @@ Major Rv refactor and cleanup. Works with new Maya mov blasting system
 * Write project cache to studio when data is changed
 * Project page fixes
 
+* Recent commits:
+  - Rv Console color & hotkey fixes - tk-multi-pythonconsole v1.2.4
+  - Qshot in Rv fixes
+  - Save gui prefs to cpickle file rater than QSettings (alpha)
+  - Allow retiring slates with takes, but with extra warnings in gui
+  - Rv: If both imseq and movie on version, check date on both and play newest. 
+    (This is just a temp fix while we're switching from img seq to mov based playback)
+  - dev ... Fix wrong resolution on Traktorbanen, Version._metadata column length,
+  - Add techFix, TechCheck statuses to Slate, restored editorial columns, 
+  - html in SM comment columns, disabled old Shotgun Qt debug system (old PySide crash)
+  - Show Sec per Day etc columns in shotlist (scheduling stuff)
+  - Fixing movie thumbnails on versions
+  - Show data from linked slates in shot page
+  
   
 
 3.2 
