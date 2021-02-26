@@ -34,9 +34,10 @@ SKIP_PROJECTS = ('knutsen hakkebakke odd solan2 pelle2 rulletrappen solan knerte
                  ' elias_animatic olsenbanden_2016 stratos_melky'
                  ' elias festlig_film fps_test knerten4 solan2_animatic2x knutsen2_pitch'
                  ' kongsberg_protector nsb_app_2017 olsenbanden_2017 pondus qvisten'
-                 ' elias festlig_film fps_test knerten4 solan2_animatic2x knutsen2_pitch'
+                 ' elias festlig_film fps_test solan2_animatic2x knutsen2_pitch'
                  ' skyggeprosjekt prj solan3_purgatory tmp'
-                 ).split(' ') # kutoppen solan3
+                 ' kutoppen solan3 sabeltann knutsen2 kutoppen2 knerten4 knerten5'
+                 ).split(' ') #
 _SKIP_PROJECTS2 = ''.join(sorted(["'%s',"%x for x in SKIP_PROJECTS if x]))[:-1]
 SKIP_PROJECT_IDS = [int(e['id']) for e in api.execute_query('SELECT id FROM project WHERE code IN (%s)' % _SKIP_PROJECTS2)]
 _TIMING = {}
@@ -83,7 +84,15 @@ class MaintenanceApp(qshot.core.Application):
 		return task_set_notecount(events=events)
 
 	def sequence_set_notecount(self, events=False):
-		return sequence_set_notecount(events=events)
+		from set_notecount import set_sequence_notecount
+		qshot.sql.events.NO_EVENTS2 = not events
+		# when user sets note step, tasks are passed. When running maintenance,
+		# fetch all tasks for active projects
+		projects_query, projects, project_ids = \
+			_project_tasks_query('', precommit=True)
+
+		for project_id in project_ids:
+			set_sequence_notecount(project_id)
 
 	def cleanup_task_users(self, events=True, print_=True):
 		for prj in self.projectnames:
@@ -95,7 +104,9 @@ class MaintenanceApp(qshot.core.Application):
 			update_sequence_summaries(prj, events=events)
 
 	def note_set_thumbnail(self, events=False):
-		return note_set_thumbnail(events=events)
+		for project in self.projects:
+			print(project['code'])
+			note_set_thumbnail(projectname=project['code'], events=events)
 
 	def note_set_links(self, events=True):
 		for prj in self.projectnames:
@@ -108,6 +119,7 @@ class MaintenanceApp(qshot.core.Application):
 
 	def task_set_thumbnail_shot(self, projectname='', events=False):
 		for prj in self.projectnames:
+			print('task_set_thumbnail_shot '+prj)
 			task_set_thumbnail_shot(prj, events=events)
 			sqh.replace_sessions(_log_warning=False)
 
@@ -119,6 +131,7 @@ class MaintenanceApp(qshot.core.Application):
 	def set_seq_tasks(self):
 		import qshot.sql._maintenance.set_seq_tasks2 as set_seq_tasks2
 		for prj in self.projectnames:
+			print('set_seq_tasks2 '+prj['code'])
 			set_seq_tasks2.run(prj)
 
 	def set_sm_dop_animator(self, projectname='solan3'):
@@ -128,7 +141,8 @@ class MaintenanceApp(qshot.core.Application):
 	def set_shot_thumbnail(self):
 		import maintenance_files
 		for prj in self.projectnames:
-			maintenance_files.set_shot_thumbnail(prj)
+			if prj['code']!='kardemommeby':
+				maintenance_files.set_shot_thumbnail(prj)
 
 _TASK_USERS_API_TEST = False
 def _cleanup_task_users_get_stuff(projectname):
@@ -260,6 +274,7 @@ def cleanup_projectname(events=False, commit=True):
 		changed = 0
 		if table.__tablename__ == 'media':
 			return
+		print(' cleanup_projectname: '+table.__tablename__)
 		result = api._fnd(table.__tablename__,
 				          expressions=[table.projectname == None,
 		                               m.not_(table.project_id.in_(SKIP_PROJECT_IDS))])
@@ -299,19 +314,11 @@ def task_set_notecount(tasks=None, prnt=True, commit=True, events=False, precomm
 	projects_query, projects, project_ids = \
         _project_tasks_query('', precommit=precommit)
 
-	set_task_notecount(tasks=None, project_ids=project_ids,
-	                   prnt=True, commit=True,
-	                   events=events, precommit=qshot.constants.precommit_false)
+	for project_id in project_ids:
+		set_task_notecount(tasks=None, project_id=project_id,
+			               prnt=True, commit=True,
+			               events=events, precommit=qshot.constants.precommit_false)
 
-def sequence_set_notecount(tasks=None, prnt=True, commit=True, events=False, precommit=True):
-	from set_notecount import set_sequence_notecount
-	qshot.sql.events.NO_EVENTS2 = not events
-	# when user sets note step, tasks are passed. When running maintenance,
-	# fetch all tasks for active projects
-	projects_query, projects, project_ids = \
-        _project_tasks_query('', precommit=precommit)
-
-	set_sequence_notecount(project_ids)
 
 def set_task_code(projectname):
 	tasks = api._fnd('Task', projectname=projectname)
@@ -372,11 +379,15 @@ def task_set_thumbnail_asset(project, commit=True, events=False):
 	updates = []
 	for ass in assets:
 		for t in ass.tasks:
-			if t._thumbnail != ass._thumbnail:
+			assthumb, taskthumb = map(qshot.thumbnail.extract_thumbnail,
+			                          (t, ass))
+			if not assthumb:
+				continue
+			if assthumb != taskthumb:
 				setattr(t, '_thumbnail', ass._thumbnail)
 				updates.append(t)
 				try:
-					PRINT(t.code, ass.thumbnail['thumbnail_path'])
+					PRINT('%s - %s' % (t.code, ass.thumbnail['thumbnail_path']))
 				except:
 					PRINT(t.id)
 
@@ -405,9 +416,24 @@ def task_set_thumbnail_shot(projectname = '',
 	# new style, just get specified or active minus skip_projects
 	project_ids = [x.id for x in _get_projects(projectname, skip_projects)]
 
+	tm = time.time()
 	shots = api._fnd('Shot', project_id=project_ids)
 	shots.tasks
 	shots.versions
+	tm = time.time() - tm
+	if tm > 0.5:
+		print('API query: %02f' % tm)
+		#tm = time.time()
+		#m.Shot.find(m.Shot.project_id==project_ids[0],
+		#            joined_load=['tasks', 'versions'])
+		#print('SQL query: %02f' % (time.time() - tm))
+		"""
+SELECT `Shot`.code, `Shot`.created_by_str, `Shot`.updated_by_str, `Shot`.created_at, `Shot`.updated_at, `Shot`.retired, `Shot`.projectname, `Shot`._thumbnail, `Shot`._thumbnail2, `Shot`.id, `Shot`.seqname, `Shot`.scenename, `Shot`.title, `Shot`.description, `Shot`.tagstr, `Shot`.status, `Shot`.priority, `Shot`.time_of_day, `Shot`.location, `Shot`.cut_duration, `Shot`.cut_in, `Shot`.cut_order, `Shot`.cut_out, `Shot`.edit_in, `Shot`.edit_out, `Shot`.audio, `Shot`.audio_offset, `Shot`.dialogue, `Shot`.dialogue_english, `Shot`.parent_id, `Shot`._cache_parent_child, `Shot`.sec_per_day, `Shot`.sm_passes, `Shot`.sm_notes, `Shot`.sm_anim, `Shot`.sm_set, `Shot`.sm_rig, `Shot`.sm_camera, `Shot`.sm_moco, `Shot`.sm_framing, `Shot`.sm_focuspull, `Shot`.sm_focallength, `Shot`.sm_vfx, `Shot`.sm_mattepaint, `Shot`.slatenames, `Shot`.slate_count, `Shot`.updated_by_id, `Shot`.created_by_id, `Shot`.project_id, `Shot`.shotgroup_id, `Shot`.sequence_id, `Shot`.scene_id, `Version_1`.id, `Version_1`.code, `Version_1`.created_by_str, `Version_1`.updated_by_str, `Version_1`.created_at, `Version_1`.updated_at, `Version_1`.retired, `Version_1`.projectname, `Version_1`._thumbnail, `Version_1`._thumbnail2, `Version_1`.name, `Version_1`.shotname, `Version_1`.seqname, `Version_1`.step, `Version_1`.version_number, `Version_1`.master, `Version_1`.layer, `Version_1`.status, `Version_1`.source_in, `Version_1`.source_out, `Version_1`.head, `Version_1`.tail, `Version_1`.length, `Version_1`.rotate, `Version_1`.path_root, `Version_1`.path_base, `Version_1`.path_movie, `Version_1`.movie_path, `Version_1`.audio, `Version_1`.audio_offset, `Version_1`.oldest, `Version_1`.newest, `Version_1`.size, `Version_1`.comment, `Version_1`.tagstr, `Version_1`._filetypes, `Version_1`._render_passes, `Version_1`._errors, `Version_1`._metadata, `Version_1`.missing_frameranges, `Version_1`.updated_by_id, `Version_1`.created_by_id, `Version_1`.project_id, `Version_1`.shot_id, `Version_1`.sequence_id, `Version_1`.take_id, `Task_1`.id, `Task_1`.created_by_str, `Task_1`.updated_by_str, `Task_1`.created_at, `Task_1`.updated_at, `Task_1`.retired, `Task_1`.projectname, `Task_1`._thumbnail, `Task_1`._thumbnail2, `Task_1`.code, `Task_1`.step, `Task_1`.status, `Task_1`.status_changed, `Task_1`.status_changed_by, `Task_1`.usernames, `Task_1`.start_date, `Task_1`.due_date, `Task_1`.bid_days, `Task_1`.days_adjust, `Task_1`.worked, `Task_1`.remaining, `Task_1`.priority, `Task_1`.link_type, `Task_1`.asset_type, `Task_1`.custom_task, `Task_1`.master_task, `Task_1`._note_count, `Task_1`._metadata, `Task_1`.updated_by_id, `Task_1`.created_by_id, `Task_1`.project_id, `Task_1`.sequence_id, `Task_1`.scene_id, `Task_1`.shot_id, `Task_1`.asset_id, `Task_1`.slate_id
+FROM `Shot`
+	LEFT OUTER JOIN `Version` AS `Version_1` ON `Shot`.id = `Version_1`.shot_id
+	LEFT OUTER JOIN `Task` AS `Task_1` ON `Shot`.id = `Task_1`.shot_id
+WHERE `Shot`.retired = FALSE
+	AND `Shot`.project_id = 1008		"""
 
 	# --------------------------------------------------------------------------
 
@@ -520,7 +546,7 @@ def note_set_links(projectname='', skip_projects=None,
 	                    m.Note.project_id.in_([p.id for p in projects]),
 	                    joinedload=['tasks','shots','assets'])
 
-	PRINT('GIGA QUERY - %i notes, %s sec - projects: %s' \
+	PRINT('  note_set_links - %i notes, %s sec - projects: %s' \
 	      % (len(notes), round(time.time()-tm, 3),
 	         ' '.join([p.code for p in projects])))
 
@@ -748,11 +774,11 @@ def version_set_shotseqname(projectname, events=False):
 def find_dupe_tasks(app=None, project_ids=None):
 	if project_ids is None:
 		projects_query, projects, project_ids = _project_tasks_query('')
-		
+
 	dupes = []
 	dupe_names = []
 	dupes_dict = {}
-	
+
 	for project in projects:
 		tm = time.time()
 		all_tasks = api._fnd('Task',
@@ -767,7 +793,7 @@ def find_dupe_tasks(app=None, project_ids=None):
 				key = (t['sequence_id'], t['shot_id'], t['asset_id'], t['step'])
 				tasks.setdefault(key, [])
 				tasks[key].append(t)
-	
+
 		for key, tt in tasks.items():
 			if len(tt)>1:
 				if tt[0].code not in ('vase_texture','sewer_texture','office_ext_texture'):
@@ -775,7 +801,7 @@ def find_dupe_tasks(app=None, project_ids=None):
 					for x in tt:
 						dupe_names.append('%s/%s (%s)' % (x.projectname, x.code, x.id))
 					dupes_dict[key] = tt
-	
+
 	dupe_ids = {}
 	if dupes:
 		PRINT('Found duplicate tasks')

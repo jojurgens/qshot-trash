@@ -424,6 +424,8 @@ def run(projectname, seqname=None):
 	do_the_shit(TASKS, commit=True)
 
 	seqs = api.find('Sequence', projectname=projectname)
+	if not seqs:
+		return
 	seqs.tasks
 	for seq in seqs:
 		step = get_current_seq_step(seq)

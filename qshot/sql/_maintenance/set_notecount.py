@@ -17,11 +17,11 @@ def PRINT(x, prnt=True):
 	print x
 	sys.stdout.flush()
 
-def set_task_notecount(tasks=None, project_ids=None, prnt=True, commit=True, events=False, precommit=True):
+def set_task_notecount(tasks=None, project_id=None, prnt=True, commit=True, events=False, precommit=True):
 	# when user sets note step, tasks are passed. When running maintenance,
 	# fetch all tasks for active projects
 	if not tasks:
-		tasks = m.Task.find(m.Task.project_id.in_(project_ids),
+		tasks = m.Task.find(m.Task.project_id==project_id,
 				            joinedload=['notes'],
 				            precommit=precommit)
 
@@ -40,11 +40,11 @@ def set_task_notecount(tasks=None, project_ids=None, prnt=True, commit=True, eve
 		m.commit()
 		PRINT('Comitted in %i seconds' % (time.time()-TM), prnt)
 
-def set_sequence_notecount(project_ids, commit=True):
+def set_sequence_notecount(project_id, commit=True):
 	#projects_query, projects, project_ids = \
 	#    _project_tasks_query('', precommit=False)
-	shots = m.Shot.find(m.Shot.project_id.in_(project_ids),
-	                    joinedload=['sequence', 'notes'])
+	shots = m.Shot.find(m.Shot.project_id==project_id,
+						joinedload=['sequence', 'notes'])
 	seqs = dict((s.sequence_id, s.sequence) for s in shots)
 	notes_by_seq = dict((s.sequence_id, []) for s in shots)
 
@@ -117,4 +117,4 @@ def set_notecount(entity, notes, events=None):
 ##		##		prinxt 'UNICODE', t.id, count
 
 if __name__=='__main__':
-	set_sequence_notecount(project_ids=[1003])
+	set_sequence_notecount(project_id=1008)
