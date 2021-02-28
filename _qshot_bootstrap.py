@@ -13,7 +13,7 @@ __started__ = None
 
 # =============================================================================
 
-_parser = argparse.ArgumentParser()
+_parser = argparse.ArgumentParser(description="Evil FuckBall")
 _parser.add_argument('-style', default = 'dark',
                      choices = ['dark', 'light'],
                      type = str,
@@ -48,12 +48,14 @@ _parser.add_argument('-database',
 
 _parser.add_argument('-sqlite_file',
                      default = '',
-                     help = ("Pasth to an Sqlite file to use when -sqlite is passed as well.'"
+                     help = ("Path to an Sqlite file to use when -sqlite is passed as well.'"
                              " If '.', use default db file in Qshot root folder.'"
                              "' If file not not exist, it will be created and the schema will be initialized."))
 
 _parser.add_argument('-create_demo_project',
                      default = '',
+                     action = 'store_true')
+_parser.add_argument('-hore', help='Avoid stupid bugs',
                      action = 'store_true')
 
 

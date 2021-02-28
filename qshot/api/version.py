@@ -96,7 +96,7 @@ def create_version(project, shot, step, layer='main', filepath='',
 	return version
 
 # SELECT `path_movie`, `movie`,`movie_date`,`movie_path` FROM VERSION WHERE movie IS NOT NULL OR movie_date IS NOT NULL OR movie_path !=''
-def add_movie_to_version(version, filepath, update_version=True, commit=True):
+def add_movie_to_version(version, filepath, metadata=None, update_version=True, commit=True):
 	filepath = Path(filepath)
 	filetypes = (version._filetypes or '').split(',')
 	filetypes.append(filepath.ext2)
@@ -116,6 +116,15 @@ def add_movie_to_version(version, filepath, update_version=True, commit=True):
 			changes[k] = v
 			if update_version:
 				version[k] = v
+
+	if metadata:
+		if version._metadata:
+			version_metadata = eval(version._metadata)
+			version_metadata.update(metadata)
+			version._metadata = str(version_metadata)
+		else:
+			version._metadata = str(metadata)
+		changes['_metadata'] = version._metadata
 
 	if commit and changes:
 		version.commit()
