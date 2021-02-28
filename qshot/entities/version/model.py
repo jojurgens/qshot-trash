@@ -43,17 +43,19 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	tail      = sq.Column(sq.Integer)
 	length    = sq.Column(sq.Integer)
 	rotate    = sq.Column(sq.Integer)
+	# movie     = sq.Column(sq.Boolean, default=False) no dont, thats a link to movie table
 
 	path_root = sq.Column(sq.VARCHAR(256))
 	path_base = sq.Column(sq.VARCHAR(256))
 	path_movie = sq.Column(sq.VARCHAR(256))
-	movie_path = sq.Column(sq.VARCHAR(320), info={'no_events': True}, default='')
+	#movie_path = sq.Column(sq.VARCHAR(320), info={'no_events': True}, default='')
 
 	audio        = sq.Column(sq.String(128))
 	audio_offset = sq.Column(sq.Integer, nullable=True)
 
 	oldest    = sq.Column(sq.DateTime)
 	newest    = sq.Column(sq.DateTime)
+	movie_date= sq.Column(sq.DateTime)
 	#days      = sq.Column(sq.Integer)
 	#age_difference= sq.Column(sq.Integer) # defer
 	size      = sq.Column(sq.Integer)# defer
