@@ -1,4 +1,4 @@
-__all__ = ['DEFAULT_PROJECT_COLUMNS', 'RETURN_TYPE',  '_auto_session',
+__all__ = ['DEFAULT_PROJECT_COLUMNS', '_auto_session',
 
            'Keywords', 'check_unique_code', 'resolve_entities2', 'resolve_entities_by_id',
            'merge_parents_children', 'resolve', 'resolve_columns', 'resolve_entities',
@@ -11,11 +11,11 @@ from qshot.core.exceptions import (FilterError, DatabaseError, UniqueNameError,
                                    NothingFoundError)
 from qshot.lib.debug import typecheck
 
-RETURN_TYPE = 2
-
 DEFAULT_PROJECT_COLUMNS = ('Project.id', 'Project.code', 'Project.status',
-                           'Project.path_root', 'Project.name', 'Project.project_type',
-                           'Project.technique', 'Project.fps', 'Project.properties')
+                           'Project.path_root', 'Project.path_unc',
+                           'Project.name', 'Project.project_type',
+                           'Project.technique', 'Project.fps',
+                           'Project.properties')
 
 class Keywords:
 	is_              = 'is'

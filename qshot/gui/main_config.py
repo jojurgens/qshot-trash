@@ -354,6 +354,7 @@ class GuiConfig(object):
 		                     'GuiConfig.entitylist_selections',
 		                     'entitylist_selections', sel_ent_lists)
 
+		errors = []
 		for widget in widgets:
 			if hasattr(widget, 'saveSettings'):
 				if hasattr(widget, 'save_settings'):
@@ -368,14 +369,19 @@ class GuiConfig(object):
 				qshot.RAISE_HELL('saveSettings')
 				widget.saveSidebarSettings()
 			else:
-				widget.save_settings()
-
+				try:
+					widget.save_settings()
+				except Exception as err:
+					errors.append(sys.exc_info())
 		widgetdata = stateful.getStates(self._parent.centralWidget())
 		SAVE = qsettings.value('widgets', {})
 		SAVE.update(widgetdata)
 
 		set_preference_value(self.app18, qsettings, 'GuiConfig.widgets',
 		                     'widgets', SAVE)
+		if errors:
+			for err in errors:
+				qshot.report_exception(err)
 
 
 def _fix_string_bools(x):

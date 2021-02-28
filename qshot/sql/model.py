@@ -1239,7 +1239,8 @@ class Note(_b.EntityBase, DeclarativeBase,
 				from qshot import Path
 				import datetime
 				attached = eval(attachment)[0][0]
-				if n._thumbnail != str(attached):
+				note_thumb=qshot.thumbnail.extract_thumbnail(n)
+				if note_thumb != attached:
 					n._thumbnail = str(attached)
 					return
 			except:

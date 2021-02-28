@@ -53,6 +53,8 @@ def _eval_old_thumbnail(text):
 
 def extract_thumbnail(entity, sql=False, inject=False): # thumb-json-2021
 	"""Old version from Qshot 2 - creating thumbnails broke"""
+	if entity is None:
+		return None
 	if entity=='deferred_load':
 		return {}
 	if isinstance(entity, basestring):

@@ -311,6 +311,9 @@ def _add_data_to_versions(versions, set_project=False, get_summary=False,
 		#	v['path_movie_resolved'] = version_path.get_path(v, movie=True)
 		#else:
 		#	v['path_movie_resolved'] = ''
+		v['has_movie'] = v['path_movie'] not in (None, '')
+		v['has_fullres'] = v['path_movie'] != ''
+		v['has_proxy'] = v['path_proxy'] != ''
 
 	if add_linked_shots:
 		# Add some shot data

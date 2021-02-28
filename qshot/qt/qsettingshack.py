@@ -1,6 +1,6 @@
 import os as _os
 
-ENABLED = _os.path.exists(_os.path.expandvars('%userprofile%/_qshot/enable_settings_hack.txt'))
+ENABLED = False #_os.path.exists(_os.path.expandvars('%userprofile%/_qshot/enable_settings_hack.txt'))
 
 import cPickle as _cpickle
 class QSettingsHack(object):
