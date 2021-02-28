@@ -927,12 +927,15 @@ class EntityList(_List_BaseClass, _basebase):
 			return result
 		return querystring, connection, result
 
+	def _add_more_data(self, row):
+		data = {
+			'entity_type': self.entity_type
+			}
+		return data
+
 	def _cast_to_entity(self, map_entity=None):
 		if map_entity is None:
 			map_entity = self._config['map_entity']
-
-		for row in self._raw:
-			row['entity_type'] = self.entity_type
 
 		if self._raw:
 			import cache as _api_cache
@@ -947,6 +950,10 @@ class EntityList(_List_BaseClass, _basebase):
 					if 'projectname' not in row and row['project']:
 						row['projectname'] = row['project']['code']
 			self._timing['projectcache'] = time.time()-tm
+
+		for row in self._raw:
+			extra_data = self._add_more_data(row)
+			row.update(extra_data)
 
 		tm = time.time()
 		ENTITIES = False

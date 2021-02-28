@@ -304,13 +304,13 @@ def _add_data_to_versions(versions, set_project=False, get_summary=False,
 			v['errors'] = vmodel._extract_error_list(v)
 
 		# Add paths to the version
-		if 'path_root' in v:
-			v['path_proxy']   = version_path.get_path(v, fullres=False)
-			v['path_fullres'] = version_path.get_path(v, fullres=True)
-		if  v.get('path_movie'):
-			v['path_movie_resolved'] = version_path.get_path(v, movie=True)
-		else:
-			v['path_movie_resolved'] = ''
+		#if 'path_root' in v:
+		#	v['path_proxy']   = version_path.get_path(v, fullres=False)
+		#	v['path_fullres'] = version_path.get_path(v, fullres=True)
+		#if  v.get('path_movie'):
+		#	v['path_movie_resolved'] = version_path.get_path(v, movie=True)
+		#else:
+		#	v['path_movie_resolved'] = ''
 
 	if add_linked_shots:
 		# Add some shot data

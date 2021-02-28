@@ -472,6 +472,9 @@ if __name__=='__main__':
 	version.path()
 
 
+#import qshot.entities.version.model as _vmodel
+import qshot.projectpaths.version_path as _vpath
+
 class VersionList(EntityList):
 	entity_type = 'Version'
 	# __entity_class__ = VersionEntity
@@ -479,12 +482,25 @@ class VersionList(EntityList):
 	def __init__(self, *args, **kwargs):
 		EntityList.__init__(self, *args, **kwargs)
 
-##	def _add_some_shit_and_make_nice(self):
-##		super(VersionList, self)._add_some_shit_and_make_nice()
-##		import qshot.entities.version.model as vmodel
-##		for v in self._raw:
-##			# temp
-##			v['PATH'] = vmodel.pathXX(v)
+	def _add_more_data(self, row):
+		data = {
+			'entity_type': self.entity_type,
+			'nissedildo': True,
+			#'errors' = _vmodel._extract_error_list(row)
+			}
+
+		# Add paths to the version
+		if row['path_root']:
+			data['path_proxy']   = _vpath.get_path(row, fullres=False)
+			data['path_fullres'] = _vpath.get_path(row, fullres=True)
+		else:
+			data['path_proxy'] = data['path_fullres'] = ''
+
+		row['path_movie_resolved'] = (_vpath.get_path(row, movie=True)
+									  if row['path_movie'] else '')
+
+		return data
+
 	def _fetch(self, link_type, return_class,
 	           relation_column='', connection=None,
 	           ):
