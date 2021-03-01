@@ -10,134 +10,6 @@ try:
 except ImportError:
 	sys.path.append(r'\\qfile02\repository\api\python')
 
-DEADLINE_API_SUCKS = {
-	'AudioChannels': '2',
-	'AudioCodec': '',
-	'AudioFormat': 'float',
-	'AudioFormatBits': '16',
-	'AudioOverrideChannels': 'False',
-	'AudioOverrideCodec': 'False',
-	'AudioOverrideFormat': 'False',
-	'AudioOverrideQuality': 'False',
-	'AudioOverrideRate': 'False',
-	'AudioQuality': '0.5',
-	'AudioRate': '22050',
-	'BestQuality': 'False',
-	'Build': 'None',
-	'CommandLine': '',
-	'Flags': '',
-	'InitScript': '',
-	'InputChannels': 'R G B',
-	'InputConvert709': 'False',
-	'InputConvertLog': 'False',
-	'InputConvertSRGB': 'False',
-	'InputExposure': '0.0',
-	'InputFlip': 'False',
-	'InputFlop': 'False',
-	'InputGamma': '1.8',
-	'InputOverrideExposure': 'False',
-	'InputOverrideGamma': 'False',
-	'InputOverrideResize': 'False',
-	'InputOverrideScale': 'False',
-	'InputPremultiply': 'False',
-	'InputResizeHeight': '480',
-	'InputResizeWidth': '640',
-	'InputScale': '1.0',
-	'InputUnpremultiply': 'False',
-	'Layer0AudioFiles': '',
-	'Layer0AudioOffset': '0.0',
-	'Layer0Channels': '',
-	'Layer0CropX0': '0',
-	'Layer0CropX1': '0',
-	'Layer0CropY0': '0',
-	'Layer0CropY1': '0',
-	'Layer0DisableAudio': 'False',
-	'Layer0FPS': '24.0',
-	'Layer0FileLut': '',
-	#'Layer0Input1': 'N:\\kutoppen2\\output\\comp\\q000.3\\shots\\q000.3_s001.0\\v001\\q000.3_s001.0_comp_v001.01001.jpg',
-	#'Layer0Input1EndFrame': '1781',
-	#'Layer0Input1StartFrame': '1001',
-	'Layer0Input2': '',
-	'Layer0Input2EndFrame': '0',
-	'Layer0Input2StartFrame': '0',
-	'Layer0LookLut': '',
-	#'Layer0Name': 'Untitled',
-	'Layer0OverrideAudioOffset': 'False',
-	'Layer0OverrideChannels': 'False',
-	'Layer0OverrideCrop': 'False',
-	'Layer0OverrideFPS': 'False',
-	'Layer0OverrideFileLut': 'False',
-	'Layer0OverrideLookLut': 'False',
-	'Layer0OverridePixelAspectRatio': 'False',
-	'Layer0OverridePreCacheLut': 'False',
-	'Layer0OverrideRangeOffset': 'False',
-	'Layer0OverrideStereoOffset': 'False',
-	'Layer0OverrideUnCrop': 'False',
-	'Layer0OverrideVolume': 'False',
-	'Layer0PixelAspectRatio': '1.3333',
-	'Layer0PreCacheLut': '',
-	'Layer0RangeOffset': '0',
-	'Layer0StereoOffset': '0.0',
-	'Layer0UnCropH': '0',
-	'Layer0UnCropW': '0',
-	'Layer0UnCropX': '0',
-	'Layer0UnCropY': '0',
-	'Layer0Volume': '1.0',
-	#'LayerCount': '1',
-	'LeaderFrames': '1',
-	'LeaderScript': '',
-	'NoPrerender': 'False',
-	'OutputChannels': 'R G B',
-	'OutputCodec': '',
-	'OutputCodecQuality': '0.9',
-	'OutputComment': '',
-	'OutputConvert709': 'False',
-	'OutputConvertLog': 'False',
-	'OutputConvertSRGB': 'False',
-	'OutputCopyright': '',
-	'OutputDLut': '',
-	'OutputDataRate': '1',
-	'OutputFPS': '24.0',
-	#'OutputFile': 'N:\\kutoppen2\\movies\\shots\\comp\\q000.3\\q000.3_s001.0_comp_v001.mov',
-	'OutputFormat': 'float',
-	'OutputFormatBits': '16',
-	'OutputGamma': '1.8',
-	'OutputKeyInterval': '1',
-	'OutputOverrideChannels': 'False',
-	'OutputOverrideCodec': 'False',
-	'OutputOverrideCodecQuality': 'False',
-	'OutputOverrideComment': 'False',
-	'OutputOverrideCopyright': 'False',
-	'OutputOverrideDLut': 'False',
-	'OutputOverrideDataRate': 'False',
-	'OutputOverrideFPS': 'False',
-	'OutputOverrideFormat': 'False',
-	'OutputOverrideGamma': 'False',
-	'OutputOverrideKeyInterval': 'False',
-	'OutputOverrideResolution': 'False',
-	'OutputOverrideTimeRange': 'False',
-	'OutputPremultiply': 'False',
-	'OutputResolutionHeight': '480',
-	'OutputResolutionWidth': '640',
-	'OutputStereo': 'False',
-	'OutputTimeFromRV': 'False',
-	'OutputTimeRange': '',
-	'OutputUnpremultiply': 'False',
-	'OverlayScript': '',
-	'OverrideFlags': 'False',
-	'OverrideInitScript': 'False',
-	'OverrideInputChannels': 'False',
-	'OverrideLeaderFrames': 'False',
-	'OverrideLeaderScript': 'False',
-	'OverrideOverlayScript': 'False',
-	'OverrideResample': 'False',
-	'OverrideThreads': 'False',
-	'Resample': 'area',
-	'Threads': '1'
-	}
-
-
-
 
 def batch_submit(project, step=None, seqs='', shots='', versions='', force=False, batch_id=None):
 	filters = []
@@ -150,11 +22,15 @@ def batch_submit(project, step=None, seqs='', shots='', versions='', force=False
 		filters.append(['shotname', 'is', shots])
 	if versions:
 		filters.append(['code', 'is', versions])
+	#else:
+	#	filters.append(['code', 'contains', '123'])
 
 	versions = api.find('Version', filters)
 
 	jobs = []
 	for v in versions:
+		if v._filetypes=='mov':
+			continue
 		movpath = vp.movie_path(v)
 		if movpath.exists() and not force:
 			pass
@@ -164,43 +40,30 @@ def batch_submit(project, step=None, seqs='', shots='', versions='', force=False
 			jobs.append(job)
 	return jobs
 
-def update_version(version, movpath, force=False, metadata=None):
-	from qshot import api
-	if isinstance(version, (int, long)):
-		version = api.resolve('Version', version)
-	if not force:
-		movpath = Path(movpath)
-		if movpath.exists():
-			if version.movie_date:
-				dates = (v.movie_date.strftime('%Y-%m-%d %H:%M:%S'),
-						 movpath.modified().str)
-				if dates[0] == dates[1]:
-					return version, {}
-	v = api.resolve('Version', version, )
-	changes = api.version.add_movie_to_version(v, movpath, metadata=metadata)
-	return v, changes
-
-
 def submit(version, moviepath='', batch_id=None, force=False):
 	v = version
 	if v._filetypes=='mov' and not force:
 		# FixMe: Check date in mov vs file date on version - like if image sequence has been updated
 		return
-	proxypath = vp.extract_path(v, fullres=False).replace('%tiff', 'tiff')
+	proxypath = vp.extract_path(v, fullres=False)
+	if proxypath.ext2.startswith('%'):
+		# Fix erroryness
+		proxypath = proxypath.replace(proxypath.ext, '.'+proxypath.ext2[1:])
 
 	sourcepath =  os.path.normpath(proxypath) % v.source_in
 	outpath = Path(moviepath or vp.movie_path(v))
-	print('%s (%i-%i) - %s' % (v.code, v.source_in, v.source_out, sourcepath))
 
+	print('-'*100)
+	print('%s (%i-%i) - %s' % (v.code, v.source_in, v.source_out, sourcepath))
 
 	jobname = '%s: %s (%i frame%s, rvio)' % (v.projectname, v.code, v.length,
 											 's' if v.length>1 else '')
-	batchname = ('rvio-{prj}-{seq}-{step} ({date}){batch_id}'
+	batchname = ('rvio-{prj}-{seq}-{step} ({date}) {batch_id}'
 				 .format(prj = v.projectname,
 						 seq = v.seqname,
 						 step = v.step,
 						 date = datetime.now().strftime('%Y-%m-%d'),
-						 batch_id = (' (%s)' % batch_id) if batch_id else ''))
+						 batch_id = (' #%s' % batch_id) if batch_id else ''))
 	jobs = do_submit(name = jobname,
 					source = sourcepath,
 					dest = os.path.normpath(outpath),
@@ -264,6 +127,7 @@ def do_submit(name, source, dest, start, end, batchname='', fps=24.0,
 	dest.parent.mkdir()
 
 	rvio_job = con.Jobs.SubmitJob(jobdata, plugindata)
+
 	print('Submit Rvio job %s'
 		  '\n\tsource: %s'
 		  '\n\t  dest: %s'
@@ -283,22 +147,21 @@ def do_submit(name, source, dest, start, end, batchname='', fps=24.0,
 											source=source,
 											dest=dest)
 	qshot_job = {
-		'Name':    name + ' update qshot',
+		'Name':    name.replace('(rvio,', '(python,') + ' update qshot',
 		'Plugin': 'Python',
 		'Pool':  'windows',
-		'Group': 'rvio',
 		'Username': 'jo',
 		'Priority':   10,
 		'BatchName': batchname,
 		'JobDependency0': rvio_job['_id'],
-		'custom.dildo': 123,
+		'EnvironmentKeyValue0': r'PYTHONPATH=S:\pipeline\qscripts\qshot',
 		'OverrideJobFailureDetection':  True,
 		'FailureDetectionJobErrors':    10, #  number of errors it takes to trigger a job failure
 		'OverrideTaskFailuredetection': True,
 		'FailureDetectionTaskErrors':   1,
 	}
 	qshot_job_plugin = {
-		'ScriptFile': r'S:\pipeline\qscripts\studio\cmd_update_qshot.py',
+		'ScriptFile': r'S:\pipeline\qscripts\qshot\qshot\apps\export_versions_to_mov\cmd_update_qshot.py',
 		'Arguments': qshot_args,
 		'Version': 2.7,
 		'custom.dildo': 666,
@@ -308,9 +171,25 @@ def do_submit(name, source, dest, start, end, batchname='', fps=24.0,
 	print('Submit Qshot job %s' % qshot_job['_id'])
 	return rvio_job, qshot_job
 
-def update_version_callback(version_id, moviepath):
-	api.version.add_movie_to_version(version_id, moviepath)
 
+
+def update_version(version, movpath, force=False, metadata=None):
+	from qshot import api
+	if isinstance(version, (int, long)):
+		version = api.resolve('Version', version)
+	if not force:
+		movpath = Path(movpath)
+		if movpath.exists():
+			if version.movie_date:
+				dates = (v.movie_date.strftime('%Y-%m-%d %H:%M:%S'),
+						 movpath.modified().str)
+				if dates[0] == dates[1]:
+					return version, {}
+	v = api.resolve('Version', version, )
+	changes = api.version.add_movie_to_version(v, movpath, metadata=metadata)
+	return v, changes
+
+# -----------------------------------------------------------------------------
 
 def diff_jobs(job1, job2):
 	job1, job2 = good_job.copy(), bad_job.copy()
@@ -349,4 +228,4 @@ if __name__=='__main__':
 
 
 	#batch_submit('traktorbanen')
-	batch_submit('kardemommeby', step='block', seqs='q666.0', force=True, batch_id=2)
+	batch_submit('kardemommeby', seqs='q666.0', force=True, batch_id=7) # step=['previz', 'anim'],

@@ -46,6 +46,7 @@ def create_version(project, shot, step, layer='main', filepath='',
 	else:
 		shot =  _base.resolve('Shot', shot, project=project)
 		version = m.Version(code     = code,
+							name     = code.replace(shot.code+'_', ''),
 							project  = project,
 							shot     = shot,
 							sequence = shot.sequence,
@@ -54,7 +55,6 @@ def create_version(project, shot, step, layer='main', filepath='',
 							size     = None,
 							version_number = version_number,)
 		version.add_to_session()
-		#print('Create %s' % version)
 
 	filetypes = (version._filetypes or '').split(',')
 	filetypes.append('mov')
@@ -127,6 +127,9 @@ def add_movie_to_version(version, filepath, metadata=None, update_version=True, 
 		changes['_metadata'] = version._metadata
 
 	if commit and changes:
+		# temp hack
+		if not version.name or len(version.name)==4 and version.name.startswith('v'):
+			version.name = version.code.replace(version.shotname+'_', '')
 		version.commit()
 	return changes
 
