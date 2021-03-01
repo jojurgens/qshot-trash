@@ -132,29 +132,32 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 		if CONFIG.VERSIONS_IN_SHOTLIST:
 			grey = Color2('#BAA793')
-			versionColumns = [
-			    ('Version>id',             'Ver Id',                'int',    False,    {'textColor':grey}),
-			    ('Version>code',           'Ver Name',              'int',    False,    {'textColor':grey}),
-			    ('Version>source_in',      'Ver In',                'int',    False,    {'textColor':grey}),
-			    ('Version>source_out',     'Ver Out',               'int',    False,    {'textColor':grey}),
-			    ('Version>step',           'Ver Step',              'str',    False,    {'textColor':grey}),
-			    ('Version>length',         'Ver Length',            'int',    False,    {'textColor':grey}),
 
-			    ('Version>oldest',         'Ver Oldest Frame',      'datetime', False, {'textColor':grey}),
-			    ('Version>newest',         'Ver Newest Frame',      'datetime', False, {'textColor':grey}),
-			    #('Version>age',            'Ver Age',              'str',      False, {'textColor':grey}),
-			    #('Version>size',           'Ver Size',             'int',      False, {'cellClass': }),
-			    #('Version>audio_offset',   'Ver Audio Offset',     'int',      False, {'textColor':grey}),
-			    #('Version>audio',          'Ver Audio',            'str',      False, {'wordwrap': True}),
-			    #('Version>path_root',      'Ver Path Root',        'str',      False, {'wordwrap': True}),
-			    ('Version>path_base',      'Ver Path',             'str',      False, {'textColor':grey,
-			                                                                           'showCellTooltip': True}),
-			    #('Version>path_proxy',      'Ver Path Proxy',             'str',      False, {'textColor':grey,
-			    #                                                                              'wordwrap': True,
-			    #                                                                              'showCellTooltip': True}),
-			    #('Version>movie_path',     'Ver Movie',            'str',     False, {'textColor':grey,
-			    #                                                                      'hidden': False})
-			]
+			versionColumns = [
+			    ('Version>id',             'Ver Id',                'int',     False,   {'textColor': grey}),
+			    ('Version>code',           'Ver Name',              'int',     False,   {'textColor': grey}),
+			    ('Version>step',           'Ver Step',              'str',     False,   {'textColor': grey}),
+			    ('Version>status',         'Ver Status',            'str',     False,   {'textColor': grey}),
+			    ('Version>source_in',      'Ver In',                'int',     False,   {'textColor': grey}),
+			    ('Version>source_out',     'Ver Out',               'int',     False,   {'textColor': grey}),
+			    ('Version>source_in',      'Ver Head',              'int',     False,   {'textColor': grey}),
+			    ('Version>source_out',     'Ver Tail',              'int',     False,   {'textColor': grey}),
+			    ('Version>length',         'Ver Length',            'int',     False,   {'textColor': grey}),
+			    ('Version>oldest',         'Ver Oldest Frame',      'datetime',False,   {'textColor': grey}),
+			    ('Version>newest',         'Ver Newest Frame',      'datetime',False,   {'textColor': grey}),
+			    ('Version>_filetypes',      'Ver FileTypes',        'str',     False,   {'textColor': grey}),
+			    ('Version>path_root',      'Ver Path Root',         'str',     False,   {'textColor': grey,
+																						 'showCellTooltip': True}),
+			    ('Version>path_base',      'Ver Path',              'str',     False,   {'textColor': grey,
+																						 'wordwrap': True,
+																						 'showCellTooltip': True}),
+			    ('Version>path_movie',      'Ver Movie',            'str',     False,   {'textColor': grey,
+																						 'wordwrap': True,
+																						 'showCellTooltip': True}),
+			    ('Version>path_proxy',      'Ver Path Proxy',       'str',     False,   {'textColor':grey,
+																						 'wordwrap': True,
+																						 'showCellTooltip': True})
+				]
 			for col in versionColumns:
 				col[4]['hidden'] = True
 				col[4]['columnGroup'] = 'Version'
