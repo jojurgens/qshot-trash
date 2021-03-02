@@ -35,17 +35,16 @@ def create_version(project, shot, step, layer='main', filepath='',
 							  m.Version.code==code)
 	if len(versions)>1:
 		#raise qshot.exc.UniqueNameError('More than one version named %s on project %s' % (code, project.code))
-		print('More than one version named %s on project %s' % (code, project.code))
+		print('Found more than one version named %s on project %s' % (code, project.code))
 		version = versions[0] # whatev
 		for v in versions[1:]:
-			if 'DUPLICATE' not in v.code:
-				v.code += ' DUPLICATE'
+			v.code += ' DUPLICATE'
 	elif versions:
 		version = versions[0]
-		#print('Update %s' % version)
 	else:
 		shot =  _base.resolve('Shot', shot, project=project)
 		version = m.Version(code     = code,
+							name     = shot.code.replace(shot.code+'_', ''),
 							project  = project,
 							shot     = shot,
 							sequence = shot.sequence,
@@ -54,15 +53,14 @@ def create_version(project, shot, step, layer='main', filepath='',
 							size     = None,
 							version_number = version_number,)
 		version.add_to_session()
-		#print('Create %s' % version)
 
 	filetypes = (version._filetypes or '').split(',')
 	filetypes.append('mov')
 	_filetypes = ','.join(sorted(set([ft.lower() for ft in filetypes if ft])))
 
-	path_movie = filepath.replace(project.path_root, '').replace(project.path_unc, '')
-	if path_movie.startswith('/'):
-		path_movie = path_movie[1:]
+	#path_movie = filepath.replace(project.path_root, '').replace(project.path_unc, '')
+	#if path_movie.startswith('/'):
+	#	path_movie = path_movie[1:]
 
 	if audio:
 		audio = audio.replace(project.path_root, '').replace(project.path_unc, '')
@@ -71,8 +69,8 @@ def create_version(project, shot, step, layer='main', filepath='',
 
 	loc = locals()
 	data = dict((k, loc[k]) for k in ['master', 'source_in', 'source_out', 'audio',
-										 '_filetypes', 'status', 'head', 'tail',
-										 'step', 'layer', 'version_number'])
+									  '_filetypes', 'status', 'head', 'tail',
+									  'step', 'layer', 'version_number'])
 	data['length'] = source_out - source_in + 1
 
 	if metadata:
@@ -81,9 +79,9 @@ def create_version(project, shot, step, layer='main', filepath='',
 		filedate = filepath.modified().datetime
 		data['oldest'] = filedate
 		data['newest'] = filedate
+		data['movie_date'] = filedate
 		data['size'] = filepath.size_bytes()
-		data['path_movie'] = filepath.replace(project.path_root, '')\
-			                         .replace(project.path_unc, '')
+		data['path_movie'] = path_relative
 	data.update(kwargs)
 
 	for k, v in data.items():
