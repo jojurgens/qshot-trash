@@ -8,7 +8,7 @@ __doc_version__ = '3.0-beta52a'
 
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
-__copyright__ = 'Jo Jurgens 2012-20'
+__copyright__ = 'Jo Jurgens 2012-21'
 __started__ = None
 
 # =============================================================================

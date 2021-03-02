@@ -74,7 +74,7 @@ class LoggedInUser(object):
 	_get_user_shortname=classmethod(_get_user_shortname)
 
 	def _get_user(cls):
-		if cls._USERNAME=='qshot':
+		if cls._USERNAME in ('qshot', 'qube', 'deadline'):
 			from qshot.sql.model import User
 			cls._USER = User.find_one(User.name=='Qshot Admin', precommit=False) # this causes some problems with events.py, it seems
 			return cls._USER
