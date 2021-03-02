@@ -154,6 +154,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			    ('Version>path_movie',      'Ver Movie',            'str',     False,   {'textColor': grey,
 																						 'wordwrap': True,
 																						 'showCellTooltip': True}),
+			    ('Version>movie_date',      'Ver Movie Date',       'datetime',False,   {'textColor': grey,
+																						 'wordwrap': True,
+																						 'showCellTooltip': True}),
+			    ('Version>movie_outdated',  'Ver Movie Outdated',   'bool',    False,   {'textColor': grey,
+																						 'wordwrap': True,
+																						 'showCellTooltip': True}),
 			    ('Version>path_proxy',      'Ver Path Proxy',       'str',     False,   {'textColor':grey,
 																						 'wordwrap': True,
 																						 'showCellTooltip': True})

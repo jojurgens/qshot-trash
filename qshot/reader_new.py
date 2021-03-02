@@ -32,6 +32,8 @@ LOAD_COLUMNS = {
                  'Version.path_root',
                  'Version.path_base',
 				 'Version.path_movie',
+				 'Version.movie_date',
+				 'Version.movie_outdated',
                  'Version._filetypes',
                  'Version._errors',
                  'Version.master',

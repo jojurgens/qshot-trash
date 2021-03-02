@@ -112,6 +112,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('path_base',      'Path',            'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Files', 'showCellTooltip': True}),
 		    ('path_movie',      'Movie',          'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Files', 'showCellTooltip': True}),
 		    ('movie_date',      '',               'datetime',True,    {'wordwrap': True,  'hidden': False, 'columnGroup': 'Files', 'showCellTooltip': True}),
+		    ('movie_outdated',  '',               'datetime',True,    {'wordwrap': True,  'hidden': False, 'columnGroup': 'Files', 'showCellTooltip': True}),
 		    ('has_movie',       'Has Movie',      'bool',    False,    {'hidden': True, 'columnGroup': 'Files'}),
 		    ('has_proxy',       'Has Jpg/Png',    'bool',    False,    {'hidden': True, 'columnGroup': 'Files'}),
 		    ('has_fullres',     'Has Exr',        'bool',    False,    {'hidden': True, 'columnGroup': 'Files'}),
