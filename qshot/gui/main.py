@@ -125,6 +125,7 @@ _PREFSLOG = loggers2.getLogger('qshot.PREFS.gui_main')
 
 # ==============================================================================
 
+
 class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	_windowTitle = 'Qshot %s' % qshot.__version__.replace('_', ' ')
 	_log = loggers2.getLogger(__name__+'.QshotWindow')

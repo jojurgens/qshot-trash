@@ -37,7 +37,7 @@ def _getThumbnailPath(thumbnail, thumbSize, globalGridOptions):
 	else:
 		path = path_template
 
-	if qshot._KARDEMOMME_FIXES:
+	if qshot.HOSTNAME.startswith('kr'):
 		localpath = path.replace('\\', '/')\
 		                .lower()\
 		                .replace('s:/pipeline/qshot_storage2/thumbnails', 'C:/qvisten_pipeline/qshot_thumbnails')

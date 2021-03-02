@@ -953,7 +953,10 @@ class EntityList(_List_BaseClass, _basebase):
 
 		for row in self._raw:
 			extra_data = self._add_more_data(row)
-			row.update(extra_data)
+			if isinstance(row, dict):
+				row.update(extra_data)
+			else:
+				row.__dict__.update(extra_data)
 
 		tm = time.time()
 		ENTITIES = False

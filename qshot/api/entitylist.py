@@ -490,15 +490,17 @@ class VersionList(EntityList):
 			}
 
 		# Add paths to the version
-		if row['path_root']:
+		if 'path_root' in row and row['path_root']:
 			data['path_proxy']   = _vpath.get_path(row, fullres=False)
 			data['path_fullres'] = _vpath.get_path(row, fullres=True)
 		else:
 			data['path_proxy'] = data['path_fullres'] = ''
 
-		row['path_movie_resolved'] = (_vpath.get_path(row, movie=True)
-									  if row['path_movie'] else '')
-
+		if 'path_movie' in row:
+			row['path_movie_resolved'] = (_vpath.get_path(row, movie=True)
+										  if row['path_movie'] else '')
+		else:
+			row['path_movie_resolved'] = ''
 		return data
 
 	def _fetch(self, link_type, return_class,
