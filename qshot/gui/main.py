@@ -485,6 +485,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				hotkey_pressed('esc')
 
 		def clear_grid_selection():
+			qshot.RAISE_HELL('clear_grid_selection')
 			self._log.debug('')
 			page = self.pageManager.currentPage()
 			if hasattr(page, 'pageGrid'):

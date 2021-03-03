@@ -71,6 +71,8 @@ class Huds(object):
 						  	else POSITIONS)
 
 		tasks = self.entity.get('_tasks', self.entity.get('tasks', []))
+		if tasks=='deferred_load':
+			raise RuntimeError("Tasks haven't finished loading yet")
 		tasks = [t for t in tasks if t['step'] == self.step]
 		self.task = tasks[0] if tasks else {}
 

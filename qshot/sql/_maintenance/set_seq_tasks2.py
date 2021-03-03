@@ -440,3 +440,5 @@ def run(projectname, seqname=None):
 if __name__=='__main__':
 	run('kardemommeby')
 	run('traktorbanen')
+	run('accellerator')
+	run('aukrust_preshow')

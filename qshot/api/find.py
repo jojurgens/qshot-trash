@@ -278,6 +278,7 @@ def _resolve_magic_argument(magic, expressions, fancyfilters, conditions, text_s
 	 * An SqlAlchemy binary expression
 	... so figure out what it argument is, and set the other filter arguments accordingly."""
 	expressions = list(expressions)
+	include_ids_2021 = None
 	if magic is None or magic=={'custom_search_filter': False}:
 		return expressions, fancyfilters, conditions, text_search, None
 

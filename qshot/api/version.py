@@ -44,11 +44,7 @@ def create_version(project, shot, step, layer='main', filepath='',
 	else:
 		shot =  _base.resolve('Shot', shot, project=project)
 		version = m.Version(code     = code,
-<<<<<<< HEAD
 							name     = shot.code.replace(shot.code+'_', ''),
-=======
-							name     = code.replace(shot.code+'_', ''),
->>>>>>> f0a01f91fa1b6f3e2df68966c527d0189630bef7
 							project  = project,
 							shot     = shot,
 							sequence = shot.sequence,
