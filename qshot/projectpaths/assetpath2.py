@@ -7,16 +7,20 @@ import qshot
 from qshot import Path, constants
 import qshot.lib.helpers as h
 
+BUNNY_ROOT = '//storage01/pipeline/pipeline/test_projects/qshot_test_projects2/big_buck_bunny'
 _TEST_DATA = {
     'project': {'code': 'big_buck_bunny', 'entity_type': 'Project', 'id': 98},
 	'asset': {'code': u'rabbit', 'entity_type': 'Asset', 'id': 1367},
-	'project_root': 'S:/pipeline/qshot_test_projects/big_buck_bunny'
+	'project_root': BUNNY_ROOT
     }
 
 def normpath(*tokens):
 	# todo: UNC paths
 	if not tokens:
 		return tokens
+	for tok in tokens[1:]:
+		if tok.startswith('/'):
+			raise ResolvePathError("Only first part of path can start with /")
 	if isinstance(tokens, (list, tuple)):
 		path = os.path.join(*tokens)
 	path = os.path.normpath(path)
@@ -60,20 +64,19 @@ def _test_expand():
 	assert 'c:/myProject/asset/balle/boll.mb' == expand('c:\\myProject\\', 'C:/MYPROJECT\\asset/balle\\boll.mb')
 	assert 'c:/mYpRoJeCt/asset/balle/boll.mb' == expand('c:\\mYpRoJeCt\\', 'C:/MYPROJECT\\asset/balle\\boll.mb')
 
-def _resolve(asset):
+def _resolve(entity):
 	import time
 	from qshot.api._base import resolve
 	tm =  time.time()
 	import qshot.api.db as db
-	if (isinstance(asset, dict)
-	    and asset.get('project',{}).get('path_root')
-	    and asset.get('path_root')):
-		return asset
-
-	if qshot.__version__.startswith('2'):
-		asset = resolve('Asset', asset)
+	if (isinstance(entity, dict)
+	    and entity.get('project',{}).get('path_root')
+	    and entity.get('path_root')):
+		return entity
+	if entity['entity_type']=='Task':
+		asset = resolve('Asset', entity['asset_id'])
 	else:
-		asset = resolve('Asset', asset)
+		asset = resolve('Asset', entity)
 	return asset
 
 def ap2_assetdir_from_entity(asset, step='', default_devfile=False,
@@ -89,7 +92,7 @@ def ap2_assetdir_from_entity(asset, step='', default_devfile=False,
 	asset_root = (asset.get('path_root') or '').replace('\\','/')
 
 	ARGS = {'projectdir':projectdir,
-	        'type': asset['type'],
+	        #'type': asset['type'],
 	        'code': asset['code'],
 	        'step': step,
 	        'sep': constants.STEP_SEPARATOR}
@@ -97,26 +100,31 @@ def ap2_assetdir_from_entity(asset, step='', default_devfile=False,
 		# If `path_root` is set on asset, check if it is a relative path
 		# and join it with project root if it is
 		if projectdir and projectdir not in asset_root:
-			asset_root = normpath(projectdir, asset_root)
+			if asset_root.startswith('/'):
+				asset_root = asset_root[1:]
+			asset_root2 = normpath(projectdir, asset_root)
+		else:
+			asset_root2 = asset_root
 	else:
 		if not projectdir:
 			raise ResolvePathError('need projectdir')
-		asset_root = ('{projectdir}/asset/{type}/{code}'.format(**ARGS))
+		asset_root2 = ('{projectdir}/asset/{type}/{code}'
+					   .format(type=asset['type'], **ARGS))
 
 	if step:
 		# Return the step folder - usually <asset_dir>/<step> -
 		# for example /bbb/asset/char/bunny/model
-		stepdir = Path(asset_root, step)
+		stepdir = Path(asset_root2, step)
 		if default_pubfile:
 			return Path('{0}/{code}{sep}{step}.mb'.format(stepdir, **ARGS))
 		elif default_devfile:
 			return Path('{0}/dev/{code}{sep}{step}.ma'.format(stepdir, **ARGS))
 		else:
-			return Path(asset_root, step)
+			return Path(asset_root2, step)
 	else:
 		if default_pubfile or default_devfile:
 			raise qshot.exc.ArgumentError("default_pubfile/default_pubfile cannot be used when step isn't passed")
-		return Path(asset_root)
+		return Path(asset_root2)
 
 assetpath_from_entity = ap2_assetdir_from_entity
 
@@ -129,6 +137,30 @@ def _test_assetdir_from_entity():
 
 	assert ap2_assetdir_from_entity(asset, 'model') \
 	       == project_root + '/asset/Char/rabbit/model'
+
+	ap2_assetdir_from_entity({'id': 9854, 'project': {'id': 1008}}, 'model') \
+		== 'N:/kardemommeby/feature/asset/char/jesper/model'
+
+	# assetpath_from_entity will fetch asset and project from db, UNLESS when
+	# path_root is passed with the asset data. Not very intuitive at all
+	p1 = assetpath_from_entity({'id': 9854,
+								'code': 'jesper',
+								#'path_root': '/gagaga/boing/jasper.blend',
+								'project': {
+									'id': 1008,
+									'path_root': 'X:/MyMovie'}
+								},
+							   step = 'model')
+	assert p1 == 'N:/kardemommeby/feature/asset/char/jesper/model'
+
+	p2 = ap2_assetdir_from_entity({'id': 9854,
+								   'code': 'jesper',
+								   'path_root': '/gagaga/boing/jasper/3dFiles',
+								   'project': {
+									   'id': 1008,
+									   'path_root': 'X:/MyMovie'}},
+								  step = 'model')
+	assert p2 == 'X:/MyMovie/gagaga/boing/jasper/3dFiles/model'
 
 
 def ap2_default_folders(parent_dir, step, assetname,
@@ -275,8 +307,8 @@ def _test_default_files():
 
 	assert ap2_default_files(project_root + '/asset',
 	                         'model', 'rabbit', default_create=False) \
-	       == ['S:/pipeline/qshot_test_projects/big_buck_bunny/asset/model/dev/rabbit_model.ma',
-	           'S:/pipeline/qshot_test_projects/big_buck_bunny/asset/model/rabbit_model.mb']
+	       == [BUNNY_ROOT+'/asset/model/dev/rabbit_model.ma',
+	           BUNNY_ROOT+'/asset/model/rabbit_model.mb']
 
 
 
@@ -285,8 +317,8 @@ def _test_default_files2():
 	asset = _TEST_DATA['asset']
 
 	assert ap2_default_files2(asset, 'model') == {
-	    'dev': ['S:/pipeline/qshot_test_projects/big_buck_bunny/asset/Char/rabbit/model/dev/rabbit_model.ma'],
-	    'publish': [u'S:/pipeline/qshot_test_projects/big_buck_bunny/asset/Char/rabbit/model/rabbit_model.mb']}
+	    'dev':     [BUNNY_ROOT+'/asset/Char/rabbit/model/dev/rabbit_model.ma'],
+	    'publish': [BUNNY_ROOT+'/asset/Char/rabbit/model/rabbit_model.mb']}
 
 	# TODO: Testing how to handle path overrides in db
 
