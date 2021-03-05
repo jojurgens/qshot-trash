@@ -1,5 +1,5 @@
 # FIXME: columnschema_page.py & config_page.py are mainly the same code and should be combined
-
+from __future__ import print_function
 import time
 import os,sys
 # ------------------------------------------------------------------------------

@@ -1,3 +1,4 @@
+from __future__ import print_function
 import datetime as dt
 import qshot
 from qshot import api, constants as c

@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, sys, time
 from functools import partial
 import warnings
@@ -593,7 +594,7 @@ class ViewContextMenu(QtGui.QMenu):
 			palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Window, brush)
 			self.setPalette(palette)
 		except Exception as err:
-			print 'pyside error',393931, err
+			print('pyside error 393931 %s' % err)
 
 
 class ThumbnailMenu(QtGui.QMenu):

@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, sys
 import imageviewer as im
 from qshot.qt import QtCore, QtGui, Qt, set_windows_app_id
@@ -265,7 +266,7 @@ class NoChromeImageViewer(im.ImageViewer):
 		rect = self.rect()
 		cursor = self.mapFromGlobal(QtGui.QCursor.pos())
 
-		print 'LEAVE - cursor: %s, rect: %s' % (cursor, rect)
+		print('LEAVE - cursor: %s, rect: %s' % (cursor, rect))
 
 		if cursor.x() > rect.width()-80 and cursor.y() < 25:
 			# Don't do anything if mouse is in upper corner,

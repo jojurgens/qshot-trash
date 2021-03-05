@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 
 '''Bunch of general purpose tools.'''
+from __future__ import print_function
 
 import os, sys, time
 from fnmatch import fnmatch
@@ -574,7 +575,7 @@ def __unittesting_helpers(): pass
 
 def run_test(module, verbosity=1):
 	"""Execute the tests in a ``unittest`` class."""
-	print '\nRUN TESTS:', module
+	print('\nRUN TESTS: %s' % module)
 	import unittest
 	suite = unittest.TestLoader().loadTestsFromTestCase(module)
 	unittest.TextTestRunner(verbosity=verbosity).run(suite)
@@ -705,16 +706,16 @@ def address(obj, address_only=True):
 
 if __name__=='__main__':
 	for val in (0.000019, 0.00019, 3653.516):
-		print '\nvalue:',val
-		print sec2str(val, True, True)
-		print sec2str(val, True, True, True)
-		print sec2str(val, False, True)
-		print sec2str(val, False, True, True)
-		print sec2str(val, False, False, True)
-		print sec2str(val, True, False)
-		print sec2str(val, True, False, True)
-		print sec2str(val, False, False)
-	1
+		print('\nvalue: %s' % val)
+		print(sec2str(val, True, True))
+		print(sec2str(val, True, True, True))
+		print(sec2str(val, False, True))
+		print(sec2str(val, False, True, True))
+		print(sec2str(val, False, False, True))
+		print(sec2str(val, True, False))
+		print(sec2str(val, True, False, True))
+		print(sec2str(val, False, False))
+
 
 
 ##def typecheck_list(x, list_content=None):

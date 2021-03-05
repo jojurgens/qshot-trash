@@ -1,3 +1,4 @@
+from __future__ import print_function
 import datetime as dt
 from qshot import Path
 from qshot.qt import QtGui
@@ -38,36 +39,36 @@ def connectWidgetToSave(self, name, widget):
 		# The ComboBox custom widgets emits signals for changes to lineEdit as well.
 		# Use this for all editable combos
 		# do we need editFinished or does it emit currentIndexChanged
-		print 'Connect form combo', widget.objectName()
+		print('Connect form combo ' + widget.objectName())
 		widget.valueChanged.connect(lambda *x: self.emitChanged())
 
 	elif isinstance(widget, QtGui.QComboBox):
-		print 'Connect standard combo', widget.objectName()
+		print('Connect standard combo ' + widget.objectName())
 		widget.currentIndexChanged[str].connect(lambda *x: self.emitChanged())
 
 	elif isinstance(widget, FunkyLineEdit):
-			print 'Connect FunkyLineEdit', widget.objectName()
+			print('Connect FunkyLineEdit ' +  widget.objectName())
 			widget.funkyTextDone_notTested.connect(lambda: self.emitChanged())
 
 	elif isinstance(widget, (details_widgets.CompletionTextEdit,
                              details_widgets.LineEdit)):
-		print 'Connect custom lineEdit', widget.objectName()
+		print('Connect custom lineEdit ' + widget.objectName())
 		widget.looseFocus.connect(lambda: self.emitChanged())
 
 	elif isinstance(widget, (QtGui.QCheckBox)):
-		print 'Connect custom checkBox', widget.objectName()
+		print('Connect custom checkBox ' + widget.objectName())
 		widget.toggled[bool].connect(lambda *x: self.emitChanged())
 
 	elif isinstance(widget, (TagEditor3)):
-		print 'Connect custom TagEditor', widget.objectName()
+		print('Connect custom TagEditor ' + widget.objectName())
 		widget.valueChanged.connect(lambda *x: self.emitChanged())
 
 	elif isinstance(widget, auto_resizing_text_edit.AutoResizingTextEdit):
 		widget.looseFocus.connect(lambda *x: self.emitChanged())
 
 	else:#f isinstance(QtGui.QWidget) and hasattr(widget, 'setText'):
-		print TypeError("98981 - unsupported widget type: '%s' (%s)" \
-	                    % (name, str(widget)))
+		print(TypeError("98981 - unsupported widget type: '%s' (%s)" \
+	                    % (name, str(widget))))
 
 def emitBadaBing(self, saved_changes):
 	for k, v in saved_changes.items():
@@ -162,7 +163,7 @@ def getFilters(self):
 		# stripped away at some point (reader2.GET_FUCKSHIT passing filters as
 		# **filters)
 		conditions =  {'conditions': {'operator': 'all', 'conditions': conditions}}
-		#print '#ed23-3 conditions', conditions
+		#pr int '#ed23-3 conditions', conditions
 		#import pprint
 		#pprint.pprint(conditions)
 		return conditions
@@ -198,7 +199,7 @@ def getFilters(self):
 ##		entities = sqh.execute(querystr)
 ##
 ##		#sqh.print_query(query)
-##		print 'Candidate QUERY', time.time()-tm
+##		pr int 'Candidate QUERY', time.time()-tm
 ##
 ##		tm = time.time()
 ##		#entities = [e.extract() for e in entities]

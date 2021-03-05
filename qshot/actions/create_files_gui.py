@@ -1,7 +1,7 @@
 # The open/create files & folders functionality is a total mess that has
 # been written over a period of 4 or 5 years. We're moving all the code
 # into a couple of modules, then we'll clean it all up in time for Qshot 4
-from __future__ import print_function as _print_function
+from __future__ import print_function
 
 import sys
 import qshot

@@ -1,3 +1,4 @@
+from __future__ import print_function
 import time
 import os as _os
 tm = time.time()
@@ -354,7 +355,7 @@ class Resources(object):
 		cls._init()
 		if name not in cls.__shared_state:
 			if name not in cls.__warnings:
-				print "Missing qrc resource: '%s'" % name
+				print("Missing qrc resource: '%s'" % name)
 				cls.__warnings.append(name)
 			return False
 		return True

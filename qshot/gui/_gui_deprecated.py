@@ -1,5 +1,6 @@
 """
 None of this stuff is in use, but keepigit as a reminder"""
+from __future__ import print_function
 
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
@@ -157,7 +158,8 @@ class History(object):
 			page, project = self.history[self.history_current + where]
 		except IndexError:
 			return
-		print '%s/%s -- %s/%s' % (self.history_current + where, len(self.history), project, page)
+		print('%s/%s -- %s/%s' % (self.history_current + where,
+		                          len(self.history), project, page))
 		self.loader._setPage(page, project, addToHistory=False)
 		self.history_current = self.history_current + where
 

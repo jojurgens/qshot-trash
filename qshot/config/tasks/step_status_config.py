@@ -413,9 +413,9 @@ if __name__=='__main__':
 		if not data:
 			return
 		if not isinstance(data, (dict, sdict)):
-			print data,
+			print(data)
 		else:
 			for k, v in data.items():
-				print "\n%s%s: " % (tabs,k),
+				print("\n%s%s: " % (tabs,k))
 				print_config(v, level+1)
 	print_config(STEP_STATUS_CONFIG)

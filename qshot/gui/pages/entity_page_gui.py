@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = [ 'LazyWidget' , 'EntityPage_Gui' ]
 
 import sys, os, time

@@ -1,3 +1,5 @@
+from __future__ import print_function
+
 import os, time
 import qshot.apps.schedule.import_bid_csv as importer
 from qshot.api import _fnd
@@ -137,4 +139,4 @@ if __name__=='__main__':
 		assert t.worked == worked
 		assert t.remaining == remaining
 
-	print 'Fuck yeah'
+	print('Fuck yeah')

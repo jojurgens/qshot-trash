@@ -1,6 +1,7 @@
 """
 Much simplified version of ``assetpath``, which just has way too much magic
 """
+from __future__ import print_function
 import os, time
 from resolve_path import ResolvePathError
 import qshot
@@ -326,18 +327,18 @@ def _demo():
 	import qshot.config.tasks as cnf
 	steps = cnf.get_steps('Asset', 'sabeltann')
 	for st in steps:
-		print '-'*50
-		print st.name
-		print '\n'.join(ap2_default_folders('N:/sabeltann/asset/char/ballefar',
-		                                    st.code, 'ballefar'))
+		print('-'*50)
+		print(st.name)
+		print('\n'.join(ap2_default_folders('N:/sabeltann/asset/char/ballefar',
+		                                    st.code, 'ballefar')))
 
 	PROJECT = {'code': 'MyMovie', 'path_root': 'X:/MyMovie'}
 	ASSET = {'code': 'bunny', 'type': 'Char'}
 	ID = 8219
-	print 'ass root    ', assetpath_from_entity(ID)
-	print 'model       ', assetpath_from_entity(ID, 'model')
-	print 'model mb    ', assetpath_from_entity(ID, 'model', default_pubfile=True)
-	print 'model/dev/ma', assetpath_from_entity(ID, 'model', default_devfile=True)
+	print('ass root     %s' % assetpath_from_entity(ID))
+	print('model        %s' % assetpath_from_entity(ID, 'model'))
+	print('model mb     %s' % assetpath_from_entity(ID, 'model', default_pubfile=True))
+	print('model/dev/ma %s' % assetpath_from_entity(ID, 'model', default_devfile=True))
 
 
 if __name__=='__main__':

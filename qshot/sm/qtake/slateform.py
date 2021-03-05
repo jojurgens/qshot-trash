@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 
-from __future__ import print_function as _print_function
+from __future__ import print_function
 
 import qshot
 import qshot.loggers2 as loggers

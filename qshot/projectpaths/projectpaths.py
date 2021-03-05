@@ -1,6 +1,7 @@
 """
 
 """
+from __future__ import print_function
 import os, time
 import datetime as dt
 
@@ -476,7 +477,7 @@ class Editorial(PATH):
 	@property
 	def movie_shot(self):
 		if '' in (self.seqname, self.shotname, self.step):
-			print 'ERROR: seqname, shotname, step not set'
+			print('ERROR: seqname, shotname, step not set')
 			return 'ERROR: seqname, shotname, step not set'
 		return self.get_movie_shot(self.seqname, self.shotname, self.step)
 
@@ -640,19 +641,19 @@ if __name__=='__main__':
 
 	tm = time.time()
 	ppaths = ProjectPaths('kutoppen', 'q001.0', 'q001.0_s001.0', projectdir='X:/kufloppen')
-	print 'init3', round(time.time()-tm, 3)
+	print('init3 %s' % round(time.time()-tm, 3))
 
 	output = ppaths.output
 	isinstance(output, Output)
-	print 'root  ', output.root
-	print 'cache_anim', output.cache_anim
-	print 'render', output.render
-	print 'water ', output.water
-	print 'water ', output.water
-	print output.get_version('comp', version=2)
+	print('root  ' + output.root)
+	print('cache_anim' + output.cache_anim)
+	print('render' + output.render)
+	print('water ' + output.water)
+	print('water ' +  output.water)
+	print(output.get_version('comp', version=2))
 	output.get_version('comp', version=1)
-	print ppaths.output.get_version('comp', version=2)
-	print ppaths.output.get_version('comp', version=2, renderpass='KUK', filetype='esxr')
+	print(ppaths.output.get_version('comp', version=2))
+	print(ppaths.output.get_version('comp', version=2, renderpass='KUK', filetype='esxr'))
 	ppaths.output.get_version('comp', version=2)
 ##from qshot.projectpaths import ProjectPaths
 ##

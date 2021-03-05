@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os
 import time, datetime
 import subprocess
@@ -134,7 +135,7 @@ class MediaInfo(sdict):
 
 					rekeyed['frames'] = (minutes*60*24) + (seconds*24)
 				except:
-					print 'Failed to convert time to seconds/frames:', rekeyed['duration']
+					print('Failed to convert time to seconds/frames: %s' % rekeyed['duration'])
 					rekeyed['duration_sec'] = 'error'
 					rekeyed['frames'] = 'error'
 		else:
@@ -170,7 +171,7 @@ class MediaInfo(sdict):
 		#keys = [f for f in sorted(self.__dict__.keys()) if f!='_info']
 		#prinxt pprint.pformat(self)
 		for k, v in self.iteritems():
-			print '%s%s' % (k.ljust(20, '.'), v)
+			print('%s%s' % (k.ljust(20, '.'), v))
 
 
 
@@ -235,7 +236,7 @@ def create_video_thumbnail(video, imagePath=None, imageFileName=None,
 
 	if appendDate_created:
 		if appendDate_now:
-			print 'Warning: appendDate_created and appendDate_now can\'t both be True. Ignoring appendDate_now'
+			print('Warning: appendDate_created and appendDate_now can\'t both be True. Ignoring appendDate_now')
 		imageFileName = imageFileName.appendDate(currentTime=False, creationDateOf=video)
 
 	elif appendDate_now:
@@ -268,7 +269,7 @@ def create_video_thumbnail(video, imagePath=None, imageFileName=None,
 			return image
 
 	# run command
-	print command
+	print(command)
 	created = os.system(command % timecode)
 
 	if image.exists() and image.size_bytes() == 0:

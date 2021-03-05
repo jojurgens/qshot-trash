@@ -5,6 +5,7 @@ pip install oauth2client
 pip install --upgrade google-api-python-client
 conda install google-api-python-client
 """
+from __future__ import print_function
 import os, sys, time
 import datetime as dt
 import pandas as pd
@@ -14,8 +15,8 @@ from oauth2client import client
 from oauth2client import tools
 from oauth2client.file import Storage
 
-print 'Python: %s' % sys.executable
-print 'Script: %s' % __file__
+print('Python: %s' % sys.executable)
+print('Script: %s' % __file__)
 
 if __name__=='__main__':
 	import imp; x = os.path.dirname(__file__)
@@ -185,7 +186,7 @@ def main(show_input=False):
 		bastardframe = pd.DataFrame.from_dict(new_bastards)
 		if show_input:
 			print('\nFound %i new monkeys:' % len(new_bastards))
-		print bastardframe[['email','submitted', 'name']]
+		print(bastardframe[['email','submitted', 'name']])
 		if show_input:
 			inp = raw_input('\nDo you want to add these candidates? Y/N\n')
 			if inp.lower()!='y':
@@ -201,9 +202,9 @@ def main(show_input=False):
 			records.append(cand)
 		Candidate.commit()
 		if show_input:
-			print '-'*80
-			print '\n'.join(map(str, records))
-			print '-'*80
+			print('-'*80)
+			print('\n'.join(map(str, records)))
+			print('-'*80)
 			raw_input('\nDone')
 
 if __name__=='__main__':

@@ -85,7 +85,7 @@ Update Qshot
 #   |                     c | 0.003 |
 #   +-----------------------+-------+
 
-from __future__ import division
+from __future__ import division, print_function
 
 ENCODING = 'cp1252'
 
@@ -130,8 +130,8 @@ MAP_NAME_TO_TYPE = {'char:':'Asset', 'prop:':'Asset', 'set:':'Asset'}
 
 DIGITS = list('0123456789,.')
 
-print 'Running Tripletex Sync'
-print '-'*80
+print('Running Tripletex Sync')
+print('-'*80)
 
 import os, sys, time
 import datetime as dt
@@ -190,8 +190,8 @@ if __name__=='__main__':
 			dupes.append(c)
 	if dupes:
 		PRINT('-'*50)
-		print 'DUPLICATE TASKS:'
-		print '\n'.join(map(str, dupes))
+		print('DUPLICATE TASKS:')
+		print('\n'.join(map(str, dupes)))
 		raw_input('Found duplicate tasks. Please tell Jo immediately, and delete'
 		          ' them manually from Qshot.\nPress Enter to continue')
 
@@ -285,7 +285,7 @@ class TruckerTexas(object):
 
 			if ignored:
 				self.logentries_ignored.append(_IgnoredTripleRow(row))
-##				print self.logentries_ignored[-1]
+##				pr int self.logentries_ignored[-1]
 			else:
 				# --------------------------------------------------------------
 				# Extract a `TripleRow` by reading the comment.
@@ -1563,8 +1563,8 @@ def copy_seq_to_shot(projectname, commit=True):
 
 	shot_tasks = shots.tasks
 	tm = _timing('copy_seq_to_shot - queries tasks', tm)
-	print 'seq  tasks', seq_tasks._timing
-	print 'shot tasks', shot_tasks._timing
+	print('seq  tasks %s' % seq_tasks._timing)
+	print('shot tasks %s' % shot_tasks._timing)
 
 	LOG.debug('API: Found %i shot-tasks in %s sec' \
 	          % (len(shot_tasks), round(time.time()-tm, 3)))
@@ -1784,10 +1784,10 @@ if __name__=='__main__':
 		try:
 			main(PROJECTNAME, '%s/tripletex_%s.csv' % (CSV_DIR, PROJECTNAME))
 		except Exception as err:
-			print repr(err)
+			print(repr(err))
 			raw_input("\n\nSomething's not right. I just can't do this, sorry.\nPress Enter to quit")
 			import time
 			time.sleep(2)
-			print 'I said I was sorry, okay?'
+			print('I said I was sorry, okay?')
 			time.sleep(2)
 			sys.exit(0)

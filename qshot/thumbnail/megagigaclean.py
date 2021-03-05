@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os
 from qshot.api import execute_query
 import json

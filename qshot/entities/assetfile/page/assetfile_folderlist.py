@@ -1,3 +1,4 @@
+from __future__ import print_function
 import time
 import sys, os
 import qshot
@@ -266,7 +267,7 @@ if __name__=='__main__':
 	APPX.gui.apply_dark_scheme()
 
 	def folderSelected(folder):
-		print folder
+		print(folder)
 	widget.folderSelected.connect(folderSelected)
 
 	from qshot.qt.darkscheme import applyScheme

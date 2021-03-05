@@ -37,7 +37,7 @@ Maybe use formatted string for text: less space; allows html formatting.
 # Edit 2020-12-05: All time total 113 million, though deleted most so real number
                    at the moment is 37 million
 """
-from __future__ import print_function as _print_function
+from __future__ import print_function
 
 # 2018-02, Qshot 3 beta 31: Removed a lot of old trash.
 

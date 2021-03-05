@@ -44,6 +44,7 @@ The usual dict methods all return dict content alphabetized by key: ::
   c 2
 '''
 # TODO: `sorted` will fail if mixing string and numbers in Python 3
+from __future__ import print_function
 
 import sys, time
 import qshot
@@ -564,7 +565,7 @@ class odict(sdict):
 
 	def values(self):
 		return map(self.get, self._keys)
-	
+
 	def pprint(self):
 		from pprint import pformat
 		d = self.__dict__.copy()
@@ -712,36 +713,36 @@ if __name__=='__main__':
 
 	import doctest
 	doctest.testmod(verbose=True)
-	print 'tests passed'
+	print('tests passed)')
 
 
 	for k in dd:
-		print k
-	print
+		print(k)
+	print()
 	for k in DD:
-		print k
+		print(k)
 
 	import time
 	tm = time.time()
 	for i in range(0,1000000):
 		e = sdict(a=1,b=2,c=3, d="a", e='ø')
-	print '* ``sdict()``    : ', round(time.time()-tm, 5), 'seconds'
+	print('* ``sdict()``    : %s seconds' % round(time.time()-tm, 5))
 	tm = time.time()
 
 	from UserDict import UserDict
 	for i in range(0,1000000):
 		e = UserDict(a=1,b=2,c=3, d="a", e='ø')
-	print '* ``UserDict()``: ', round(time.time()-tm, 5), 'seconds'
+	#print '* ``UserDict()``: ', round(time.time()-tm, 5), 'seconds'
 	tm = time.time()
 
 	for i in range(0,1000000):
 		e = dict(a=1,b=2,c=3, d="a", e='ø')
-	print '* ``dict()``    : ', round(time.time()-tm, 5), 'seconds'
+	#print '* ``dict()``    : ', round(time.time()-tm, 5), 'seconds'
 	tm = time.time()
 
 	for i in range(0,1000000):
 		e = {'a': 1,'b':2,'c':3, 'd':"a", 'e':'ø'}
-	print '* ``{}``        : ', round(time.time()-tm, 5), 'seconds'
+	#print '* ``{}``        : ', round(time.time()-tm, 5), 'seconds'
 
 	# result:
 	# sdict()   :  1.013 seconds

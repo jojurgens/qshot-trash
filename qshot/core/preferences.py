@@ -1,3 +1,5 @@
+from __future__ import print_function
+
 __all__ = ['Preferences']
 import time
 import warnings
@@ -298,9 +300,9 @@ class QtSettings(object):
 		if not self._saved_settings:
 			self._saved_settings = {}
 		elif echo:
-			print self._saved_settings.keys()
-			print self._saved_settings.get('children', {}).keys()
-			print self._saved_settings.get('widgets', {}).keys()
+			print(self._saved_settings.keys())
+			print(self._saved_settings.get('children', {}).keys())
+			print(self._saved_settings.get('widgets', {}).keys())
 		_PREFSLOG.debug('Got QSettings in {:.2f} seconds'.format(time.time()-tm))
 		return self._saved_settings
 

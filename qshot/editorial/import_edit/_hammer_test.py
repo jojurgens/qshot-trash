@@ -1,6 +1,7 @@
 """
 Brute force unit testing with a hammer. We just want to make sure that nothing has changed
 """
+from __future__ import print_function
 
 import app, support
 support.PRINT_LOG = False
@@ -51,7 +52,7 @@ for k, v in importer.args.items():
 	if k in ARGS_EXPECT and k!='_args':
 		#assert paths_expect[k] == v
 		if ARGS_EXPECT[k] != v:
-			print 'Args mismatch on %s\n%s\n%s' % (k, v, ARGS_EXPECT[k])
+			print('Args mismatch on %s\n%s\n%s' % (k, v, ARGS_EXPECT[k]))
 
 assert importer.args == ARGS_EXPECT
 assert len(importer.importer.changes) == 5

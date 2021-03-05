@@ -6,6 +6,7 @@ at Qvisten, and will need extensive rewriting to make it work elsewhere.
 We should eventually make all of this a lot more abstract, so it can work
 based on some kind of filepath template system.
 """
+from __future__ import print_function
 
 import os
 import warnings
@@ -40,7 +41,7 @@ def resolve_path(what, path=''):
 	the same functionality. Please see the documentation for these fucntions for
 	more details.
 	"""
-	if not path and qshot.EXECUTABLE=='maya':
+	if not path and qshot.core._IS_MAYA=='maya':
 		import pymel.core as pc
 		path = pc.sceneName()
 
@@ -170,9 +171,9 @@ def project(path, projectdir='', assert_match_envvar=False):
 
 if __name__=='__main__':
 	# how the hell to do this without db or folder lookup for none-standard paths
-	print project('N:/knutsen/asset/char/bob/model/dev/bob_model.ma')
-	print project('S:/pipeline/test_projects/qshot_test_project/asset/char/bob/model/dev/bob_model.ma')
-	print project('C:/qvisten/solan2/asset/char/bob/model/dev/bob_model.ma')
+	print( project('N:/knutsen/asset/char/bob/model/dev/bob_model.ma'))
+	print( project('S:/pipeline/test_projects/qshot_test_project/asset/char/bob/model/dev/bob_model.ma'))
+	print( project('C:/qvisten/solan2/asset/char/bob/model/dev/bob_model.ma'))
 	#os.environ['PROJECTDIR'] = 'S:/pipeline/test_projects/qshot_test_project'
 	#print project('S:/pipeline/test_projects/qshot_test_project/asset/char/bob/model/dev/bob_model.ma')
 

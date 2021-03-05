@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os
 import warnings
 import qshot
@@ -149,7 +150,10 @@ def split_project(path, projectdir=''):
 			return ['', path]
 
 	projectname = project(path, projectdir)
-	splat = path.partition(projectname)
+	splat = list(path.partition(projectname))
+	if len(splat)==3 and splat[2].startswith('/feature/'):
+		splat[1] += '/feature/'
+		splat[2] = splat[2][len('/feature'):]
 	return [Path(splat[0] + splat[1]),  splat[2][1:]]
 
 
@@ -403,5 +407,5 @@ def is_shot(path):
 
 if __name__=='__main__':
 
-	print shot(r'N:\sabeltann\footage\q005.0\shots\q005.0_s001.0\comp')
-	print shot(r'N:\sabeltann\output\render\q005.0\shots\q005.0_s001.0\main-v009\q005.0_s001.0-main-v009-beauty.1050.png')
+	print(shot(r'N:\sabeltann\footage\q005.0\shots\q005.0_s001.0\comp'))
+	print(shot(r'N:\sabeltann\output\render\q005.0\shots\q005.0_s001.0\main-v009\q005.0_s001.0-main-v009-beauty.1050.png'))

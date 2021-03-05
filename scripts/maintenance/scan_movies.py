@@ -1,4 +1,4 @@
-from __future__ import print_function as _prnt
+from __future__ import print_functionnt
 import sys
 import os, sys, imp, time
 import datetime as dt

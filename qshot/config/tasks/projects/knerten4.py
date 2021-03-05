@@ -1,3 +1,4 @@
+from __future__ import print_function
 from qshot.lib.dicts import sdict, odict
 _ = sdict
 # ------------------------------------------------------------------------------
@@ -33,15 +34,15 @@ K4_PIPELINE_STEPS = _(
 
 
 if __name__=='__main__':
-    print 'K4_STATUS_DEFAULT'
+    print('K4_STATUS_DEFAULT')
     print(K4_STATUS_DEFAULT)
 
-    print '\nK4_TASK_STATUS (not including steps with default statuses)'
+    print('\nK4_TASK_STATUS (not including steps with default statuses)')
     for k,v in K4_TASK_STATUS.items():
-        print k.ljust(10), v
+        print(k.ljust(10), v)
 
-    print '\nK4_PIPELINE_STEPS - shot'
-    print K4_PIPELINE_STEPS['steps']['Shot']
+    print('\nK4_PIPELINE_STEPS - shot')
+    print(K4_PIPELINE_STEPS['steps']['Shot'])
 
-    print '\nK4_PIPELINE_STEPS - asset'
-    print K4_PIPELINE_STEPS['steps']['Asset']
+    print('\nK4_PIPELINE_STEPS - asset')
+    print(K4_PIPELINE_STEPS['steps']['Asset'])

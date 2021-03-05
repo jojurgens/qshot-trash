@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, time, subprocess
 import qshot
 from qshot import api, Path
@@ -39,7 +40,7 @@ def show_qtake2(parent, entity, caller=''):
 ##	    lambda: parent._command_delegator('after_shoot_finished',{}))
 
 	gui.show()
-##	print 'built gui', round(time.time()-tm, 3)
+##	pr int 'built gui', round(time.time()-tm, 3)
 	return gui
 
 ##	tm = time.time()
@@ -50,7 +51,7 @@ def show_qtake2(parent, entity, caller=''):
 ##	gui.take_apr_fin.connect(lambda t: on_take_edited(daddy, t, 'apr_fin'))
 ##
 ##	gui.show()
-##	print 'built gui', round(time.time()-tm, 3)
+##	pr int 'built gui', round(time.time()-tm, 3)
 ##	return gui
 
 def kill_dragonframe(widget=None):
@@ -68,7 +69,7 @@ def kill_dragonframe(widget=None):
 		# Delete the logfile, in order to avoid messages about Dragon quitting unexpectedly
 		Path(r'%USERPROFILE%\AppData\Local\Temp\DZED\Dragonframe\Dragonframe.txt').expandvars().remove()
 	except Exception as err:
-		print repr(err)
+		print(repr(err))
 
 def dragon_launch(widget, path, kill_dragon=None):
 	path = Path(path)
@@ -274,5 +275,5 @@ def rv_compare(widget, what):
 	import subprocess
 	command = (r'"C:\qvisten_pipeline\programfiles\rv\bin\rv.exe"  '
                '"%s" "%s" -wipe') % (first, second)
-	print command
+	print(command)
 	subprocess.Popen(command)

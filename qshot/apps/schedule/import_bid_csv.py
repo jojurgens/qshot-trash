@@ -1,5 +1,5 @@
 # 2018-06-08 - imported from S:\Schedule\bids\2018-06-08_sabeltann_bid3_beforeAnimatic3intoQshot_v002b.csv
-from __future__ import print_function as _print_function
+from __future__ import print_function
 
 import os
 import time

@@ -8,6 +8,7 @@ For example
                          model   = ['wtg','hld','tchk','rej','omt'],
                          texture = ELIAS_STATUS_ASSET[:],
 """
+from __future__ import print_function
 
 from qshot.lib.dicts import sdict, odict
 _ = sdict
@@ -142,15 +143,15 @@ ELIAS_PIPELINE_STEPS = _(
 
 
 if __name__=='__main__':
-    print 'ELIAS_STATUS_ASSET'
+    print('ELIAS_STATUS_ASSET')
     print(ELIAS_STATUS_ASSET)
 
-    print '\nELIAS_TASK_STATUS (not including steps with default statuses)'
+    print('\nELIAS_TASK_STATUS (not including steps with default statuses)')
     for k,v in ELIAS_TASK_STATUS.items():
-        print k.ljust(10), v
+        print(k.ljust(10), v)
 
-    print '\nELIAS_PIPELINE_STEPS - shot'
-    print ELIAS_PIPELINE_STEPS['steps']['Shot']
+    print('\nELIAS_PIPELINE_STEPS - shot')
+    print(ELIAS_PIPELINE_STEPS['steps']['Shot'])
 
-    print '\nELIAS_PIPELINE_STEPS - asset'
-    print ELIAS_PIPELINE_STEPS['steps']['Asset']
+    print('\nELIAS_PIPELINE_STEPS - asset')
+    print(ELIAS_PIPELINE_STEPS['steps']['Asset'])

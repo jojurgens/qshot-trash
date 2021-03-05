@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = ['TaskHistory', 'EditorialHistory', 'show_history']
 
 # ------------------------------------------------------------------------------
@@ -164,7 +165,7 @@ WHERE entity_type = 'Task'
 		if kwargs.get('date'):
 			query += "\n  AND created_at >= '%s 00:00:00'" % kwargs['date']
 		query +='\nORDER BY id DESC'
-		print query
+		print(query)
 		return query
 
 
@@ -295,7 +296,7 @@ class EventLog(TaskHistory):
 	)
 	AND created_at >= '{date}' {project} {text} {skip_omni}
 	ORDER BY created_at DESC""".format(**kwargs)
-		print query
+		print(query)
 		return query
 
 
@@ -395,7 +396,7 @@ class EditorialHistory(TaskHistory):
 		    "\nAND old_value IS NOT NULL"
 		    "\n{text}{projectname}{lengthhh}"
 		    "\nORDER BY id DESC").format(**locals())
-		print query
+		print(query)
 		query = query.replace(',)', ')')
 		self.setQueryText(query.replace('\n', ' '))
 		self.execute_query(query)

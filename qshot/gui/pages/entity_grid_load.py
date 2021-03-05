@@ -1,3 +1,4 @@
+from __future__ import print_function
 import time
 import pprint
 from copy import deepcopy
@@ -959,12 +960,12 @@ def _print_timing_1267(self, tasks, TITS):
 
 def _print_timing_5621(TITS, entity_type):
 	if _PRINT_TIMING:
-		print '      load {0:.2f}'.format(TITS.load)
-		print '     build {0:.2f}'.format(TITS.build)
-		print entity_type+' TOTAL {0:.2f}'.format(time.time()-TITS.total)
+		print('      load {0:.2f}'.format(TITS.load))
+		print('     build {0:.2f}'.format(TITS.build))
+		print(entity_type+' TOTAL {0:.2f}'.format(time.time()-TITS.total))
 				##import pprint
 				##pprint.pprint(loggers.MAIN_TIMING['qgrid.data'])
-		print ('-'*80) + '# 8788','\n'
+		print(('-'*80) + '# 8788\n')
 
 def _print_timing_9312(versions, self, TITS):
 	if _PRINT_TIMING:

@@ -9,7 +9,7 @@ Maybe the logic should be that commands are straightforward functions that
 do just one thing, whereas actions are more complex, do more and support
 threading, gui callbacks and so on.
 """
-from __future__ import print_function as _print_function
+from __future__ import print_function
 
 import subprocess
 import qshot

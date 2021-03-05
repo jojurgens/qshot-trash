@@ -17,6 +17,7 @@ out iin detail. These include:
 
 ``gridConfig`` can contain additional overrides. Obviously this all needs to be cleaned up.
 """
+from __future__ import print_function
 __all__ = ['ColumnConfig', 'ColumnConfig2', '_EmptyCellValues', 'Column', 'ColumnList']
 
 import warnings
@@ -100,7 +101,7 @@ class ColumnConfig(object):
 			check_dupes[c['code']].append(c)
 		for c in check_dupes.values():
 			if len(c)>1:
-				print c
+				print(c)
 				raise ArithmeticError('Duplicate entries for column %s' % c[0]['code'])
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 
@@ -368,7 +369,7 @@ class ColumnConfig3(ColumnConfig2):
 			check_dupes[c['code']].append(c)
 		for c in check_dupes.values():
 			if len(c)>1:
-				print c
+				print(c)
 				raise ArithmeticError('Duplicate entries for column %s' % c[0]['code'])
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 
@@ -727,7 +728,7 @@ class ColumnList(DictMixin):
 		columns = []
 		for c in colNames:
 			if not hasattr(self, c):
-				print 'Missing column config:',c
+				print('Missing column config: %s' % c)
 				continue
 			columns.append(self.__dict__[c])
 		return columns

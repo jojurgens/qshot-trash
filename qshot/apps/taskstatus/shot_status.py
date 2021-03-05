@@ -1,4 +1,4 @@
-from __future__ import print_function as _print_function
+from __future__ import print_function
 import os, sys, imp, time
 
 if __name__=='__main__': # Add Qshot to sys.path hack

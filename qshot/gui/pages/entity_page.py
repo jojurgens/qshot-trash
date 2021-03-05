@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = [ 'EntityPage', 'EntityPage', 'LoadManager', 'EntityPage_mainWidget' ]
 
 import sys, os, time
@@ -897,7 +898,7 @@ class EntityPage(object):
 	def _command_delegator(self, what, args):
 		self._log.debug(what)
 		if 'tm' in args:
-			print '_command_delegator {0:.3f} sec: {1}, {2}'.format(time.time()-tm, what, args)
+			print('_command_delegator {0:.3f} sec: {1}, {2}'.format(time.time()-tm, what, args))
 
 		if what in ('jump_to', 'jump_to2'):
 			self.widget.signal_command.emit(what, args)

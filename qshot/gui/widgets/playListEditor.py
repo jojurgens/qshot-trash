@@ -1,3 +1,4 @@
+from __future__ import print_function
 import qshot
 import qshot.api as api
 from qshot.qt import QtGui, Qt, QtCore, set_windows_app_id

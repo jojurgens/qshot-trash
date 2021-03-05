@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, sys
 import qshot
 from qshot.qt import QtGui, QtCore, Qt

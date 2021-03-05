@@ -1,4 +1,5 @@
 """Quick hack for splitting Hakkebakke shots into several shots"""
+from __future__ import print_function
 
 # -----------------------------------------------------------------------------
 # set sys.path
@@ -72,7 +73,7 @@ def split_shot(project, shot,
 
 	for k in ('project','sequence','assets','cut_in','edit_in','cut_duration'):
 		try:
-			print '    ',k.ljust(20), getattr(new_shot, k)
+			print('    ',k.ljust(20), getattr(new_shot, k))
 		except:
 			pass
 
@@ -105,7 +106,7 @@ def split_shot(project, shot,
 				continue
 			value = getattr(version, code)
 			if value not in (None, ''):
-				print '    ',code.ljust(20), value
+				print('    ',code.ljust(20), value)
 				setattr(new_version, code, value)
 		new_version.source_in = second_shot_startframe
 		new_version.shot = new_shot
@@ -125,29 +126,29 @@ def split_shot(project, shot,
 ##		new_version.source_in = second_shot_startframe
 ##		new_version.shot = new_shot
 
-	print '-'*80
-	print 'Old shot/versions:'
-	print '  '+shot.code+'.cut_in:      ', shot.cut_in
-	print '  '+shot.code+'.cut_out:     ', shot.cut_out
-	print '  '+shot.code+'.edit_out:    ', shot.edit_out
-	print '  '+shot.code+'.cut_duration:', shot.cut_duration
+	print('-'*80)
+	print('Old shot/versions:')
+	print('  '+shot.code+'.cut_in:       %s' % shot.cut_in)
+	print('  '+shot.code+'.cut_out:      %s' % shot.cut_out)
+	print('  '+shot.code+'.edit_out:     %s' % shot.edit_out)
+	print('  '+shot.code+'.cut_duration: %s' % shot.cut_duration)
 	for v in shot.versions:
-		print
-		print '  '+v.code+'.source_in: ', v.source_in
-		print '  '+v.code+'.source_out:', v.source_out
-		print '  '+v.code+'.length:    ', v.source_out - v.source_in + 1
+		print()
+		print('  '+v.code+'.source_in:  %s' % v.source_in)
+		print('  '+v.code+'.source_out: %s' % v.source_out)
+		print('  '+v.code+'.length:     %s' % v.source_out - v.source_in + 1)
 
-	print '-'*80
-	print 'New shot/versions:'
-	print '  '+new_shot.code+'.cut_in:      ', new_shot.cut_in
-	print '  '+new_shot.code+'.cut_out:     ', new_shot.cut_out
-	print '  '+new_shot.code+'.edit_out:    ', new_shot.edit_out
-	print '  '+new_shot.code+'.cut_duration:', new_shot.cut_duration
+	print('-'*80)
+	print('New shot/versions:')
+	print('  '+new_shot.code+'.cut_in:       %s' % new_shot.cut_in)
+	print('  '+new_shot.code+'.cut_out:      %s' % new_shot.cut_out)
+	print('  '+new_shot.code+'.edit_out:     %s' % new_shot.edit_out)
+	print('  '+new_shot.code+'.cut_duration: %s' % new_shot.cut_duration)
 	for v in new_shot.versions:
-		print
-		print '  '+v.code+'.source_in: ', v.source_in
-		print '  '+v.code+'.source_out:', v.source_out
-		print '  '+v.code+'.length:    ', v.source_out - v.source_in + 1
+		print()
+		print('  '+v.code+'.source_in:  %s' % v.source_in)
+		print('  '+v.code+'.source_out: %s' % v.source_out)
+		print('  '+v.code+'.length:     %s' % v.source_out - v.source_in + 1)
 
 
 	new_shot.add_to_session()
@@ -189,6 +190,7 @@ def merge_shots(project, shots, new_shotname, versions=None, commit=True):
 	assets = list(set(assets))
 	notes = list(set(notes))
 
+	# todo: compensate for play_in/play_out?
 	new_shot = Shot(code = new_shotname or shot.code+'-DUPE',
 		            assets = assets,
 		            sequence = shots[0].sequence,
@@ -198,10 +200,10 @@ def merge_shots(project, shots, new_shotname, versions=None, commit=True):
 		            cut_out = shots[-1].cut_out,
 		            edit_out = shots[-1].edit_out)
 
-	print new_shot
+	print(new_shot)
 	for k in ('project','sequence','assets','cut_in','edit_in','cut_duration'):
 		try:
-			print '    ',k.ljust(20), getattr(new_shot, k)
+			print('    ',k.ljust(20), getattr(new_shot, k))
 		except:
 			pass
 

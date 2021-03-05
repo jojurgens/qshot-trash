@@ -1,3 +1,4 @@
+from __future__ import print_function
 from qshot import Path
 import qshot.config.tasks as config_tasks
 import qshot.sql.helpers as sqh
@@ -240,7 +241,7 @@ def _timing(func):
 		name = str(func).split(' ')[1]
 		tm = time.time()
 		result = func(*args, **kwargs)
-		print '%s: %s seconds' % (name, round(time.time()-tm, 3))
+		print('%s: %s seconds' % (name, round(time.time()-tm, 3)))
 		return result
 	return wrapper
 
@@ -280,7 +281,7 @@ def shorten_seqname(seq):
 		try:
 			seq = float(seq[1:])
 		except:
-			print 'FAIL', seq
+			print('FAIL %s' % seq)
 	else:
 		seq = int(seq[1:4])
 	return str(seq)

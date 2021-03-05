@@ -1,4 +1,4 @@
-from __future__ import print_function as _print_function
+from __future__ import print_function
 import datetime as dt
 from warnings import warn
 
@@ -120,6 +120,7 @@ class SideBarGui(_SideBarGui_base):
 
 		if kwargs.get('boxSuper')=='ListFilterBox':
 			self._log.info("Build '%s' box (ListFilterBox - %s)" % (boxCode, boxClass))
+
 			kwargs.pop('objectName', None)
 			box = boxClass(self,
 			               what = boxCode,

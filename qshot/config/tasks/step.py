@@ -1,4 +1,4 @@
-from __future__ import print_function as _print_function
+from __future__ import print_function
 __all__ = ['Step', 'Steps3', 'STEPS3',
            'get_artists', 'get_steps', 'get_steps', 'get_steps_all',
            'get_step_icon', 'get_task_link_type', 'sort_tasks_by_step']

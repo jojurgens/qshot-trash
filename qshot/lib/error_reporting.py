@@ -1,3 +1,5 @@
+from __future__ import print_function
+
 import os, sys, time
 import warnings
 import traceback
@@ -198,15 +200,15 @@ def catch_errors(func):
 			if DEBUG_SETTINGS['raise_caught_exceptions']:
 				raise type(e), e, sys.exc_info()[2]
 			elif DEBUG_SETTINGS['print_caught_exceptions']:
-				print '-' * 100
-				print '# **Caught error:**\n #',
+				print('-' * 100)
+				print('# **Caught error:**\n #'),
 				trace = simple_traceback()
 				if trace:
-					print '\n# '.join(trace)
+					print('\n# '.join(trace))
 
 				etype, value, tb = sys.exc_info()
-				print '# %s' + traceback.format_exception_only(etype, value)[-1].strip()
-				print '-' * 100
+				print('# %s' + traceback.format_exception_only(etype, value)[-1].strip())
+				print('-' * 100)
 			return
 		return res
 	return catch_errors_wrapper
@@ -363,7 +365,7 @@ def _send_mail(subject='', message='', recipients='',
 	gmail = GMail('Qshot <%s>' % qshot.config.MAIL[0], qshot.config.MAIL[1])
 	connection = gmail.connect()
 	if print_:
-		print 'Connected to Gmail in %s seconds' % round(time.time()-tm, 3)
+		print('Connected to Gmail in %s seconds' % round(time.time()-tm, 3))
 
 	tm = time.time()
 	mimetext = MIMEText(message, 'plain', _charset='utf-8')
@@ -373,8 +375,8 @@ def _send_mail(subject='', message='', recipients='',
 	                  html = message,
 	                  sender = 'Qshot <%s>' % qshot.config.MAIL[0])
 	gmail.send(msg_obj)
-	print 'Sent mail in %s seconds' % round(time.time()-tm, 3)
-	print 'Send mail total: %s seconds' % round(time.time()-TM, 3)
+	print('Sent mail in %s seconds' % round(time.time()-tm, 3))
+	print('Send mail total: %s seconds' % round(time.time()-TM, 3))
 
 # -----------------------------------------------------------------------------
 
@@ -557,4 +559,4 @@ if __name__=='__main__':
 
 	with CatchErrorContext(message='damnit', extra_data={'a': 1, 'b': 2}): # will swallow
 		_context_fail_x1()
-	print result2
+	print(result2)

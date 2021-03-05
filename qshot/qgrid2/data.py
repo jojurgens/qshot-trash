@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = ['DisplayData', 'GroupingRow'] # not Row
 
 import time

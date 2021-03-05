@@ -17,6 +17,7 @@ q001.0_s001.0_render-bg_volume-v001
 q001.0_s001.0_render-fix_knutsen-v001
 q001.0_s001.0_render-fix_ludvigsen-v002
 """
+from __future__ import print_function
 import os
 
 IGNORE_CASE = False
@@ -144,6 +145,6 @@ if __name__=='__main__':
 
 		valid, message = validate_layer_name(name)
 		if message:
-			print '%s%s' % ((name+':').ljust(20), message)
+			print('%s%s' % ((name+':').ljust(20), message))
 		if valid is not expect:
 			raise AssertionError('%s - expected %s' % (name, expect))
