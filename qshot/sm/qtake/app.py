@@ -2,7 +2,7 @@ from __future__ import print_function as _print_function
 __all__ = ['Qtake', 'iter_slates']
 
 import json
-import datetime as dt
+from datetime import datetime
 import qshot
 from qshot import api, Path
 import qshot.sm.slatepaths as slatepaths
@@ -109,7 +109,7 @@ class Qtake(object):
 			'slate':     _entity_hash(slate),
 			'shots':     _entity_hash(slate.shots),
 			'take':      _entity_hash(take),
-			'created':   dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+			'created':   datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
 			'lighting_camera':  slate['lighting_camera'],
 			'camera_assistant': slate['camera_assistant'],
 			'qshot_version':    qshot.__version__
@@ -206,7 +206,7 @@ class Qtake(object):
 					'orginal_data': takedata_orig
 				}
 				takedata.setdefault('changes', [])
-				changed['changes'] = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+				changed['changes'] = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 				takedata['changes'].append(changed)
 
 				if not dry_run:
@@ -261,7 +261,7 @@ class Qtake(object):
 		img = dragon_commands.create_mock_frame(paths)
 		print(img)
 
-	def scan_takedirs(self, force=False, takes=None):
+	def scan_takedirs(self, force=False, takes=None, days=None):
 		"""Check files in Dragonframe take folder and update various data in QShot"""
 		import qshot.sm.footage.scan_scene as scan_scene
 		results = {
@@ -277,6 +277,11 @@ class Qtake(object):
 		else:
 			takes = self.fetch_takes()
 		for take in takes:
+			if (days
+				and take.finished is not None
+				and (datetime.now() - take.finished).days > days):
+				continue
+			print('%s - %s -  %s' % (take.code, take.status, take.finished))
 			result = scan_scene.scan_takedir(take, force=force, return_refactor=True)
 			results[result['result']].append(result['take'])
 		self._scan_takedirs_result = results
@@ -361,5 +366,18 @@ def iter_slates(projectname='kardemommeby'):
 ##	slate.commit()
 
 if __name__=='__main__':
+	import time
+	tm = time.time()
 	for sl in iter_slates():
-		sl.scan_takedirs()
+		sl.scan_takedirs(days=1)
+	print('Did shitbang in %02f' % (time.time()-tm))
+
+	from qshot.sql.model import Slate, Take
+	for slate in Slate.find(Slate.status=='apr'):# apr=approved
+		for t in slate.takes:
+			if t.status not in ('apr', 'rej', 'omt'): # approved, rejected, omit
+				if Take.length_real == 0:
+					t.status = 'omt'
+				else:
+					t.status = 'apr'
+	Slate.commit()

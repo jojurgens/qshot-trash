@@ -1,9 +1,5 @@
 import sys
 from qshot.qt import QtGui, QtCore, Qt
-#'c:\qvisten_pipeline\gigapipe\shotgun\tk-multi-workfiles2\python\tk_multi_workfiles\file_list\file_list_item_delegate.py
-#sys.path.append(r'c:\qvisten_pipeline\gigapipe\shotgun\tk-multi-workfiles2\python')
-#sys.path.append(r'C:\qvisten_pipeline\gigapipe\shotgun\shitgun-mock')
-
 from qshot.qt.tank.tk_framework_qtwidgets.view import (
     GroupedListView, GroupWidgetBase, GroupedListViewItemDelegate)
 
@@ -26,41 +22,39 @@ dataView.show()
 qapp.exec_()
 """
 
-class ShitGunModel(QtGui.QStandardItemModel):
+class TankModel(QtGui.QStandardItemModel):
     def __init__(self, parent=None):
-        super(ShitGunModel, self).__init__(parent)
+        super(TankModel, self).__init__(parent)
         self.get_contents()
 
     def get_contents(self):
         self.clear()
         contents = [
-            {'group': 'Bobby', 'step': 'model' , 'boing': 'falsum-1'},
-            {'group': 'Bobby', 'step': 'shapes', 'boing': 'falsum-2'},
-            {'group': 'Bobby', 'step': 'look'  , 'boing': 'falsum-3'},
-            {'group': 'Bobby', 'step': 'groom' , 'boing': 'falsum-4'},
-            {'group': 'Bobby', 'step': 'drape' , 'boing': 'falsum-5'},
-            {'group': 'Benny', 'step': 'model' , 'boing': 'falsum-6'},
-            {'group': 'Benny', 'step': 'shapes', 'boing': 'falsum-7'},
-            {'group': 'Benny', 'step': 'look'  , 'boing': 'falsum-8'},
-            {'group': 'Benny', 'step': 'groom' , 'boing': 'falsum-9'},
-            {'group': 'Benny', 'step': 'drape' , 'boing': 'falsum-0'},
+            {'group': 'Bobby', 'step': 'model' , 'tags': 'MegaBanana'},
+            {'group': 'Bobby', 'step': 'shapes', 'tags': 'YodelingMan,HelloMrBonanza'},
+            {'group': 'Bobby', 'step': 'look'  , 'tags': 'StrictlyCatFood'},
+            {'group': 'Bobby', 'step': 'groom' , 'tags': 'TheThirdEar'},
+            {'group': 'Bobby', 'step': 'drape' , 'tags': 'FalsifiedBeer'},
+            {'group': 'Benny', 'step': 'model' , 'tags': 'fake-6'},
+            {'group': 'Benny', 'step': 'shapes', 'tags': 'falsum-7'},
+            {'group': 'Benny', 'step': 'look'  , 'tags': 'foobar-8'},
+            {'group': 'Benny', 'step': 'groom' , 'tags': 'fillifjonka-9'},
+            {'group': 'Benny', 'step': 'drape' , 'tags': 'FlatFish'},
         ]
 
         for entry in contents:
             parent = self.invisibleRootItem()
-            #for word in content.split("|")[1:]:
-            #for entry in contents:
-            for shit in (entry['group'], entry):
+            for thing in (entry['group'], entry):
                 for i in range(parent.rowCount()):
                     item = parent.child(i)
-                    if item.text() == shit:
+                    if item.text() == thing:
                         it = item
                         break
                 else:
-                    if isinstance(shit, basestring):
-                        it = QtGui.QStandardItem(shit)
+                    if isinstance(thing, basestring):
+                        it = QtGui.QStandardItem(thing)
                     else:
-                        it = QtGui.QStandardItem(shit['boing'])
+                        it = QtGui.QStandardItem(thing['tags'])
                         it.setData(entry, Qt.UserRole)
                     parent.setChild(parent.rowCount(), it)
                 parent = it
@@ -92,11 +86,11 @@ class ShitGunModel(QtGui.QStandardItemModel):
 ##                parent = it
 
 
-class ShitGunView(GroupedListView):
+class TankView(GroupedListView):
     pass
 
 
-class ShittyGroupWidget(GroupWidgetBase):
+class TankGroupWidget(GroupWidgetBase):
     """
     Default Group widget class
     """
@@ -157,11 +151,10 @@ class ShittyGroupWidget(GroupWidgetBase):
         self.toggle_expanded.emit(state != QtCore.Qt.Unchecked)
 
 
-class ShittyDelegate(GroupedListViewItemDelegate):
+class TankDelegate(GroupedListViewItemDelegate):
 
     def create_group_widget(self, parent):
-        return ShittyGroupWidget(parent)
-
+        return TankGroupWidget(parent)
 
     def paint(self, painter, option, index):
         r = option.rect
@@ -200,7 +193,7 @@ class ShittyDelegate(GroupedListViewItemDelegate):
 				         textRect.width() - 4 - (marginLeft + marginRight),
 				         textRect.height() - 4, # not -10, because the row might not be high enough for this
 				         Qt.AlignLeft | Qt.AlignTop,
-				         str(textAreaWidth) + ' '+data['step']+'\n'+data['boing'])
+				         str(textAreaWidth) + ' '+data['step']+'\n'+data['tags'])
 
 
         color = QtGui.QColor('green')
@@ -214,7 +207,7 @@ class ShittyDelegate(GroupedListViewItemDelegate):
         #print model_index.column(), model.data(model_index, Qt.DisplayRole), model.parent(model_index).row()
         if model_index.parent() == self.view.rootIndex():
             # size of root/group groupWidget
-            return super(ShittyDelegate, self).sizeHint(style_options, model_index)
+            return super(TankDelegate, self).sizeHint(style_options, model_index)
         else:
             return QtCore.QSize(320, 72)
 
@@ -223,15 +216,15 @@ if __name__ == '__main__':
 
     app = QtGui.QApplication(sys.argv)
 
-    w = ShitGunView(None)
+    w = TankView(None)
     #w._set_item_spacing(QtCore.QSize(60, 16))
     #w._set_group_spacing(100)
     #w._set_border( QtCore.QSize(60, 16))
 
     #w._default_item_delegate = widget_delegate.WidgetDelegate(w)
-    w._default_item_delegate = ShittyDelegate(w)
+    w._default_item_delegate = TankDelegate(w)
 
-    model = ShitGunModel(w)
+    model = TankModel(w)
     w.setModel(model)
     w.show()
     w.resize(800, 500)

@@ -313,12 +313,16 @@ class NoteThumbnailDelegate(qgrid_delegates.FilmStripDelegate):
 		self._pen = QPen(QColor(*_GRID_COLOR))
 		self._pen.setWidthF(_GRID_LINE_WIDTH)
 
-	def paint(self, painter, option, index):
-		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
-		if cellDataX['value'] in ('', 'not_extracted'):
-			self.paintBackground(painter, option, index, colConfigX)
-		else:
-			super(NoteThumbnailDelegate, self).paint(painter, option, index)
+##	def paint(self, painter, option, index):
+##		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
+##		if 'thumbnail' in rowDataX:
+##			thumb = rowDataX['thumbnail']
+##		else:
+##			thumb = qshot.thumbnail.extract_thumbnail(rowDataX, inject=True, sql=)
+##		#if thumb in ('', 'not_extracted'):
+##		#	self.paintBackground(painter, option, index, colConfigX)
+##		#else:
+##		super(NoteThumbnailDelegate, self).paint(painter, option, index)
 
 	def drawGrid(self, painter, option, index, colConfigX,
 	             drawTopGridLine=False, drawBottomLine=False):
