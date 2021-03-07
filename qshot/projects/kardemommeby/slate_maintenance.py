@@ -1,4 +1,4 @@
-from __future__ import print_function as _print_fucntion
+from __future__ import print_function
 import time
 
 if __name__=='__main__':
@@ -25,12 +25,12 @@ def no_events(func):
 	return wrap
 
 @no_events
-def cleanup_shots(projectname):
+def cleanup_shots(project_id):
 	"""Update Shot.slatenames, Shot.slate_count"""
 	# FixMe: Is this redundant?
-	slates = Slate.find(Slate.projectname==projectname,
+	slates = Slate.find(Slate.project_id==project_id,
 						joined_load=['shots'])
-	shots = Shot.find(Shot.projectname==projectname,
+	shots = Shot.find(Shot.project_id==project_id,
 	                  joinedload=['slates'], precommit=False)
 	for s in shots:
 		api_slate._set_shot_slatenames_slatecount(s, dry_run=DRY_RUN, echo=True)
@@ -38,8 +38,8 @@ def cleanup_shots(projectname):
 		Shot.commit()
 
 
-def disconnect_orphan_slates(projectname):
-	slates = Slate.find(Slate.projectname==projectname,
+def disconnect_orphan_slates(project_id):
+	slates = Slate.find(Slate.project_id==project_id,
 						Slate.status.in_(['purge']),
 						joined_load=['shots', 'assets', 'sequences', 'takes'])
 	errors = []
@@ -61,11 +61,11 @@ def disconnect_orphan_slates(projectname):
 		print('Purged slate w takes', errors)
 
 
-def omit_orphan_slates(projectname):
-	slates = Slate.find(Slate.projectname==projectname,
+def omit_orphan_slates(project_id):
+	slates = Slate.find(Slate.project_id==project_id,
 						Slate.status.notin_(['omt', 'purg']),
 						joined_load=['shots'])
-	Shot.find(Shot.projectname==projectname, joinedload=['slates'], precommit=False)
+	Shot.find(Shot.project_id==project_id, joinedload=['slates'], precommit=False)
 
 	omit, something_changed = [], False
 	for slate in slates:
@@ -121,13 +121,6 @@ def omit_orphan_slates(projectname):
 					something_changed = True
 
 	if omit:
-		##if not DRY_RUN:
-		##	print('-'*80)
-		##	print('Press Enter to omit %i slate%s: %s'
-		##		  % (len(omit), '' if len(omit)==1 else 's',
-		##			 ', '.join([slate.code for slate in omit])))
-		##	raw_input
-
 		if DRY_RUN:
 			print('DRY_RUN: Set omit on %s' % ', '.join([sl.code for sl in omit]))
 		else:
@@ -142,8 +135,8 @@ def omit_orphan_slates(projectname):
 
 
 @no_events
-def fix_take_thumbnails(projectname):
-	takes = Take.find(Take.project_id==1008,
+def fix_take_thumbnails(project_id):
+	takes = Take.find(Take.project_id==project_id,
 					  Take._thumbnail==None,
 					  joined_load=['versions'])
 	changed = []
@@ -162,8 +155,8 @@ def fix_take_thumbnails(projectname):
 
 
 @no_events
-def sync_slate_takes(projectname):
-	slates = Slate.find(Slate.project_id==1008,
+def sync_slate_takes(project_id):
+	slates = Slate.find(Slate.project_id==project_id,
 						#Slate.code=='slate_0710',
 						joined_load=['takes'])
 	for sl in slates:
@@ -231,8 +224,8 @@ def sync_slate_takes(projectname):
 
 
 @no_events
-def set_slate_dates(projectname, in_progress=False, ignore_task_status=True):
-	slates = Slate.find(Slate.projectname==projectname,
+def set_slate_dates(project_id, in_progress=False, ignore_task_status=True):
+	slates = Slate.find(Slate.project_id==project_id,
 						Slate.takecount>0,
 						joined_load=['takes', 'shots'])
 
@@ -261,10 +254,10 @@ def set_slate_dates(projectname, in_progress=False, ignore_task_status=True):
 
 
 @no_events
-def sync_slates_assets(projectname):
-	slates = Slate.find(Slate.projectname==projectname,
+def sync_slates_assets(project_id):
+	slates = Slate.find(Slate.project_id==project_id,
 						joined_load=['shots', 'assets'])
-	shots = Shot.find(Shot.projectname=='kardemommeby',
+	shots = Shot.find(Shot.project_id==project_id,
 					  joined_load=['assets'],
 					  precommit=False)
 	Slate._API_UPDATE_SLATE = True
@@ -276,10 +269,10 @@ def sync_slates_assets(projectname):
 
 
 @no_events
-def set_name_and_count_columns(projectname):
+def set_name_and_count_columns(project_id):
 	tm = time.time()
-	for column in ('sequences', 'assets', 'takes'):
-		slates = Slate.find(Slate.projectname==projectname,
+	for column in ('assets', 'takes', 'sequences', ):
+		slates = Slate.find(Slate.project_id==project_id,
 							#Slate.status.not.in_('omt', 'purge'),
 							joined_load=[column])
 		for slate in slates:
@@ -289,8 +282,8 @@ def set_name_and_count_columns(projectname):
 
 
 @no_events
-def sync_shot_tags(projectname):
-	slates = Slate.find(Slate.projectname==projectname,
+def sync_shot_tags(project_id):
+	slates = Slate.find(Slate.project_id==project_id,
 						joined_load=['shots'])
 	for sl in slates:
 		tags = '#'.join([s.tagstr for s in sl.shots if s.tagstr])
@@ -303,8 +296,8 @@ def sync_shot_tags(projectname):
 		Slate.commit()
 
 
-def make_slates_for_new_shots(projectname):
-	shotquery = Shot.query().filter(Shot.projectname==projectname,
+def make_slates_for_new_shots(project_id):
+	shotquery = Shot.query().filter(Shot.project_id==project_id,
 									Shot.status != 'omt',
 									~Shot.slates.any())
 	#sqh.print_query(shotquery)
@@ -316,7 +309,8 @@ def make_slates_for_new_shots(projectname):
 			print('Create slate on %s' % s.code)
 			slates.append(None)
 		else:
-			slate = api_slate.create_slate2(s.project, s, status='new', commit=False)
+			slate = api_slate.create_slate(s.project, s, status='new',
+			                               naming=2, commit=False)
 			slates.append(slate)
 			print('Create slate %s on %s' % (slate, s))
 	if slates:
@@ -327,8 +321,8 @@ def make_slates_for_new_shots(projectname):
 		print('No new shots to make slates for')
 
 
-def set_take_status(projectname):
-	slates = Slate.find(Slate.projectname==projectname,
+def set_take_status(project_id):
+	slates = Slate.find(Slate.project_id==project_id,
 						Slate.status == 'apr',
 						joinedload=['takes'])
 
@@ -342,14 +336,28 @@ def set_take_status(projectname):
 		Take.commit()
 
 
-def set_task_status(projectname):
+def set_task_status(project_id):
 	ignore_statuses = ['', 'omt', 'purge', 'rej', 'new']
-	slates = Slate.find(Slate.projectname==projectname,
+	tm = time.time()
+	slates = Slate.find(Slate.project_id==project_id,
 						Slate.status.notin_(ignore_statuses),
 						joinedload=['shots'])
-	shots = Shot.find(Shot.projectname==projectname,
+	print('  * set_task_status: Found slates in {:.1f}'.format(time.time()-tm))
+
+	tm = time.time()
+	shots = Shot.find(Shot.project_id==project_id,
 					  Shot.status!='omt',
 					  joinedload=['tasks'], precommit=False)
+	print('  * set_task_status: Found shots/tasks in {:.1f}'.format(time.time()-tm))
+
+	# FixMe: Optimize by only finding tasks, the have a dict keyed by shot_id
+	##tm = time.time()
+	##tasks = Task.find(Task.project_id==project_id,
+	##                  Task.step=='shoot',
+	##                  precommit=False)
+	##print('  * set_task_status: Found {} tasks only in {:.1f}'
+	##      .format(len(tasks), time.time()-tm))
+
 	create = []
 	update = []
 	for sl in slates:
@@ -392,9 +400,10 @@ def set_task_status(projectname):
 		Task.commit()
 
 
-def set_shot_takes(projectname):
+def set_shot_takes(project_id):
 	slates = Slate.find(Slate.shotcount>1,
-					joined_load=['shots', 'takes'])
+	                    Slate.project_id==project_id,
+	                    joined_load=['shots', 'takes'])
 	for sl in slates:
 		for s in sl.shots:
 			if sorted(sl.takes)!=sorted(s.takes):
@@ -409,8 +418,8 @@ def set_shot_takes(projectname):
 	Slate.commit()
 
 
-def __shotgroups_to_slates(projectname):
-	shotgroups = m.Shotgroup.find(m.Shotgroup.projectname==projectname,
+def __shotgroups_to_slates(project_id):
+	shotgroups = m.Shotgroup.find(m.Shotgroup.project_id==project_id,
 								  joinedload=['shots'])
 	slates = []
 	for i, gr in enumerate(shotgroups):
@@ -424,8 +433,8 @@ def __shotgroups_to_slates(projectname):
 			slates.append(slate)
 	slates[0].commit()
 
-def __shots_to_slates(projectname):
-	shots = m.Shot.find(m.Shot.projectname==projectname,
+def __shots_to_slates(project_id):
+	shots = m.Shot.find(m.Shot.project_id==project_id,
 						joinedload=['sequence', 'takes', 'assets'])
 	slates = []
 	for i, s in enumerate(shots):
@@ -441,20 +450,23 @@ def __shots_to_slates(projectname):
 
 
 
-def run(operation, projectname='kardemommeby'):
+def run(operation, project_id=1008):
+	timing = []
+	total_time = time.time()
 	def _run_command(name):
 		func = globals()[name]
 		print('\nRun %s' % name)
 		tm = time.time()
- 		func(projectname)
-		print('Ran {} in {:.2f} seconds'.format(name, time.time()-tm))
+ 		func(project_id)
+		timing.append((time.time()-tm, name))
+		print('Ran {} in {:.2f} seconds'.format(name, timing[-1][0], name))
 
 	if operation not in (
 		'all', 'make_slates_for_new_shots', 'omit_orphan_slates', 'set_shot_takes',
 		'sync_slate_takes', 'sync_slates_assets', 'set_task_status', 'rename_slates',
 		'set_name_and_count_columns', 'disconnect_orphan_slates', 'fix_take_thumbnails',
 		'sync_shot_tags', 'cleanup_shots', 'set_take_status', 'set_slate_dates'):
-		raise qshot.ArgumentError('Unknown operation: '+operation)
+			raise qshot.ArgumentError('Unknown operation: '+operation)
 
 	if operation=='rename_slates':
 		_run_command('rename_slates', rename_slates)
@@ -500,6 +512,13 @@ def run(operation, projectname='kardemommeby'):
 	if operation in ('all', 'cleanup_shots'):
 		_run_command('cleanup_shots')
 
+	if operation in ('all', ''):
+		timing.sort()
+		timing.reverse()
+		for tm, name in timing:
+			print('{:.1f}: {}'.format(tm, name))
+		print('Ran all in %i seconds' % (time.time()-total_time))
+
 
 if __name__=='__main__':
 	from qshot import LoggedInUser
@@ -511,6 +530,7 @@ if __name__=='__main__':
 	if len(sys.argv)==1:
 		while 1:
 			run('all')
+			print('Sleep 10 minutes')
 			time.sleep(600)
 	else:
 		operation = sys.argv[1] if len(sys.argv)>1 else 'all'
