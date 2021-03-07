@@ -136,7 +136,19 @@ class SideBar(sidebar.SideBar):
 		    'boxTitle': 'Tags',
 		    'boxSuper': 'ListFilterBox'
 		}
+
+		# FILE TYPES
+		bx18['rotate'] = {
+		    'boxClass': FileTypeBox,
+		    'boxTitle': 'Rotate',
+		    'objectName': self.objectName()+'/box/rotate',
+		    'values': [('0', ''), ('180', 0)],
+		    'maximumHeight': 70,
+		    'boxSuper': 'ListFilterBox'
+		}
+
 		self.setBoxDefaults(bx18)
+
 		return bx18
 
 	def _addLayerBox(self, steps3):

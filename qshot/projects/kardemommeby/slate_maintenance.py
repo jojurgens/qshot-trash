@@ -167,6 +167,7 @@ def sync_slate_takes(project_id):
 				sl.takecount = len(takes)
 				sl.takenames  = ','.join(sorted(set([t.code for t in sl.takes])))
 
+	rotate_thumbs = []
 	for sl in slates:
 		takes = [t for t in sl.takes if not t.retired]
 		if takes:
@@ -219,8 +220,14 @@ def sync_slate_takes(project_id):
 								print('Set rotate on version %s' % v.code)
 								if not DRY_RUN:
 									v.rotate = t.rotate
+									rotate_thumbs.append(v)
+									break
 	if not DRY_RUN:
 		Slate.commit()
+		if rotate_thumbs:
+			import qshot.thumbnail
+			qshot.thumbnail.refresh_thumbnails('Version', rotate_thumbs)
+
 
 
 @no_events

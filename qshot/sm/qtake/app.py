@@ -369,15 +369,15 @@ if __name__=='__main__':
 	import time
 	tm = time.time()
 	for sl in iter_slates():
-		sl.scan_takedirs(days=1)
+		sl.scan_takedirs(days=10)
 	print('Did shitbang in %02f' % (time.time()-tm))
 
-	from qshot.sql.model import Slate, Take
-	for slate in Slate.find(Slate.status=='apr'):# apr=approved
-		for t in slate.takes:
-			if t.status not in ('apr', 'rej', 'omt'): # approved, rejected, omit
-				if Take.length_real == 0:
-					t.status = 'omt'
-				else:
-					t.status = 'apr'
-	Slate.commit()
+##	from qshot.sql.model import Slate, Take
+##	for slate in Slate.find(Slate.status=='apr'):# apr=approved
+##		for t in slate.takes:
+##			if t.status not in ('apr', 'rej', 'omt'): # approved, rejected, omit
+##				if Take.length_real == 0:
+##					t.status = 'omt'
+##				else:
+##					t.status = 'apr'
+##	Slate.commit()
