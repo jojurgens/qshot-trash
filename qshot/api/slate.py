@@ -57,12 +57,6 @@ def create_slate(project, shots=None, unit='', setup='', shoot_start=None, shoot
 		slate.add_to_session(commit)
 	return slate
 
-def _create_slate_old(*args, **kwargs):
-	return create_slate(naming=1, *args, **kwargs)
-
-def create_slate2(*args, **kwargs):
-	return create_slate(naming=2, *args, **kwargs)
-
 def _get_code_old(project):
 	# Code is generated automatically when Slate is created, and can't be changed later
 	# Get all existing slates on project to know what the next number will be
@@ -99,21 +93,22 @@ def _get_code(slate, shots):
 
 def _slates_with_code(slate, code):
 	# Some strange behavior here when not pre-committing, but only on FIRST query
-	##slates_w_codeWRONG01 = m.Slate.query(m.Slate.code, include_retired=True, precommit=False)\
-	##	                           .filter(m.Slate.project_id==slate.project_id).all()
-	##
-	##slates_w_codeWRONG1 = m.Slate.query(m.Slate.code, include_retired=True, precommit=False)\
-	##	                          .filter(m.Slate.project_id==slate.project_id,
-	##									  m.Slate.code==code).all()
-	##slates_w_codeWRONG2 = m.Slate.query(m.Slate.code, include_retired=True, precommit=False)\
-	##	                            .filter(m.Slate.project_id==slate.project_id,
-	##						        		m.Slate.code==code).all()
-	return m.Slate.query(m.Slate.code,
-	                     include_retired=True,
-	                     precommit=True)\
+	"""
+	slates_w_codeWRONG1 = m.Slate.query(m.Slate.code, include_retired=True, precommit=False)\
+	                             .filter(m.Slate.project_id==slate.project_id).all()
+
+	slates_w_codeWRONG2 = m.Slate.query(m.Slate.code, include_retired=True, precommit=False)\
+	                             .filter(m.Slate.project_id==slate.project_id,
+	                                    m.Slate.code==code).all()
+	slates_w_codeWRONG3 = m.Slate.query(m.Slate.code, include_retired=True, precommit=False)\
+		                         .filter(m.Slate.project_id==slate.project_id,
+	                                     m.Slate.code==code).all()
+	if slates_w_codeWRONG1 != slates_w_codeWRONG2 or slates_w_codeWRONG1 != slates_w_codeWRONG3:
+		slate
+	"""
+	return m.Slate.query(m.Slate.code, include_retired=True, precommit=True)\
 	              .filter(m.Slate.project_id==slate['project_id'],
-	                      m.Slate.code==code)\
-	              .all()
+	                      m.Slate.code==code).all()
 
 def validate_code(code):
 	valid_chars = list(string.ascii_letters+string.digits+'_-')
@@ -266,7 +261,7 @@ def set_shots(slate, shots, commit=False):
 	if slate.naming==2:
 		# With new naming system, we'll rename slate code on the fly as long as no takes have been created
 		if (not slate.takes
-		    and (qname.is_shotname(slate.code)
+		    and (qname.is_shotname(slate.code.replace('-', '.'))
 		         or slate.code=='Empty Slate')):
 			slate.code = _get_code(slate, shots)
 	slate.name = _get_name(shotnames)
@@ -301,19 +296,8 @@ def set_shots(slate, shots, commit=False):
 
 	_sync_shot_assets(slate, commit=False)
 
-	# Assign takes that exist on shot to new slate.
-	# No, wait, wjaaaaaaaT+???! You Eeeeeediot
-	#################takes = []
-	#################for s in shots:
-	#################	if s.takes:
-	#################		takes.extend([t for t in s.takes if not t.retired])
-	##if takes:
-	##	#takes2 = []
-	##	#for t in sorted(takes, key=lambda x: x.id):
-	##	#	if t not in takes2:
-	##	#		takes2.append(t)
-	##	slate.takes = takes
-	##	_set_name_and_count_columns(slate, 'takes', commit=False)
+	# Removed auto-setting take wen assigning shots. Don't remember what
+	# the problem was, but it was problematic for sure - f29659aed4e85d70d3d8df16bbc45cc6e6ae0abc
 
 	slate.moco = any(['moco' in str(s.tagstr) for s in shots])
 	foclength = sorted(set([s.sm_focallength for s in shots if s.sm_focallength]))
