@@ -299,6 +299,8 @@ def set_shots(slate, shots, commit=False):
 	slate.sequences = seqs
 	_set_name_and_count_columns(slate, 'sequences')
 
+	_sync_shot_assets(slate, commit=False)
+
 	# Assign takes that exist on shot to new slate.
 	# No, wait, wjaaaaaaaT+???! You Eeeeeediot
 	#################takes = []
