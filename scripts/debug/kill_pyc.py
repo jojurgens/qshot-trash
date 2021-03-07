@@ -10,17 +10,14 @@ from qshot import Path
 def main():
 	tm = time.time()
 	pycs = Path(qshot.PACKAGE_ROOT).walk(pattern='*.pyc', dirs=False)
-	#print '\r'.join(pycs.files)
 	files = []
-
+	
 	for f in pycs:
-		if f.endswith('_google.pyc'):
-			continue
-		print f
-		files.append(f)
+		files.append(f.fslash.str)
 		f.remove()
-	print 'Deleted', len(files), 'in', round(time.time()-tm, 5), 'seconds'
-
+	import pprint
+	text = pprint.pformat(files)
+	print(text.replace('/', '\\').replace(" u'", " r'"))
 if __name__ == '__main__':
 	main()
 	raw_input('')

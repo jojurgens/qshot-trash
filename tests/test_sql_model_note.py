@@ -9,9 +9,9 @@ from qshot.lib.helpers import assert_raises, run_test
 import _setup_testdata
 _setup_testdata.create_current_user()
 
-class test_Model_Note(unittest.TestCase):
+class __test_Model_Note(unittest.TestCase):
 
-	def test_note__link_tasks_to_note(self):
+	def __test_note__link_tasks_to_note(self):
 		#p = m.Project.find_one(m.Project.code=='test_project')
 		ass = m.Asset('ass1')
 		#ass.add_to_session()

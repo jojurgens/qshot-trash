@@ -281,7 +281,7 @@ class test_Api_Task_fetch(_fetchtst):
 		       == [False, True, True, True, True, True, True, True, True, True]
 
 
-	def test_1fetch_tasks_on_shotlist(self): # unittest @iwueiwu
+	def __test_1fetch_tasks_on_shotlist(self): # unittest @iwueiwu
 		# get shots
 		##self.startSession()
 
@@ -389,7 +389,7 @@ class test_Api_Task_fetch(_fetchtst):
 		assert	all([t._shot==shot for t in tasks])
 
 
-	def test_task_fetch_backref(self):
+	def __test_task_fetch_backref(self):
 		self.startSession()
 
 		data = {'shot': SESSION['data']['shots1'][0],

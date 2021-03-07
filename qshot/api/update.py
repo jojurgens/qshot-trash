@@ -141,7 +141,7 @@ def batch_update(entity_type,
 
 
 def batch_update2(changes,
-                  activity = '',
+                  activity = None,
                   precommit = qc.precommit,
                   declarative = True,
                   events = None,

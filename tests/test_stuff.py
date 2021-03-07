@@ -5,8 +5,13 @@ Note that these all work against the production database, not a fake SqLite db,
 so care should be taken not to change or add any data with these tests.
 Several tests also require the Qvisten file server to be avilable
 """
+import os
+import unittest
+os.environ['QSHOT_SQLITE'] = 'True'
+os.environ['RUNNING_UNITTEST'] = 'True'
 
 import unittest
+import qshot.sql.model_sqlite as m
 
 class test_stuff(unittest.TestCase):
 

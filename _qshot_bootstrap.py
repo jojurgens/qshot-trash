@@ -331,8 +331,8 @@ def setup_test_environment():
 	os.environ['QSHOT_SQLITE'] = 'True'
 	os.environ['RUNNING_UNITTEST'] = 'True'
 	DatabaseConfig().init(sqlite=True)
-
-	user = create_unittest_user()
+	import qshot.startup
+	user = qshot.startup.create_default_user(name='unittest-user')
 
 	import qshot.sql.events as e
 	e.NO_EVENTS2 = True
