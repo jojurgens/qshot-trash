@@ -27,19 +27,11 @@ Maybe use formatted string for text: less space; allows html formatting.
 
   ``joju changed 'project_id' on Task 'unittest_8504_seq01_s000_light' from None to 8``
   {username} {event_type} on {entity_type} {code} from {old_value} to {new_value}
-
-# Actually, then we don't need description at all
-# Nah, less work to search, and readable directly in database.
-# Deal with it later when we have a million database records.
-# Edit 2015-01-12: Now we have almost 4 million records. Still haven't dealt with it
-# Edit 2016-11-30: 8 million
-# Edit 2016-11-30: 8 million
-# Edit 2020-12-05: All time total 113 million, though deleted most so real number
-                   at the moment is 37 million
 """
 from __future__ import print_function
 
-# 2018-02, Qshot 3 beta 31: Removed a lot of old trash.
+# 2018-02, Qshot 3 beta 31: Removed a lot of old trash (386336e1d4118ef2e8256476cfe362e583567cd6)
+# 20201-03-07: removed even more trash (da71171289891755410b94b2968d2dcbba1f7ad8)
 
 import os, time
 import datetime as dt
@@ -94,12 +86,8 @@ def before_update(mapper, connection, target):
 	http://docs.sqlalchemy.org/en/latest/orm/events.html#sqlalchemy.orm.events.MapperEvents.before_update
 	"""
 	# object_session(instance).is_modified(instance, include_collections=False)
-	##if hasattr(target, 'created_by_str'):
-	##	username, user = get_user()
-	##	if not _is_admin(username):
-	##		if CRAZY_LOGGING:
-	##			log.nag('Set updated_by_str', classname='events')
-	##		target.updated_by_str = username
+	# 2018-06-06 c442620552ed9d3eddcc22828d4fc32b6cc9b185
+	# c442620552ed9d3eddcc22828d4fc32b6cc9b185
 
 	if target.__tablename__=='Task':
 		if CRAZY_LOGGING:
@@ -118,10 +106,8 @@ def before_update(mapper, connection, target):
 			func(*args)
 			del(target.__BEFORE_UPDATE__)
 
-	##if not _is_admin(username):
-	##	if CRAZY_LOGGING:
-	##		log.nag2('Set target.updated_at', classname='events')
-	##	target.updated_at = dt.datetime.now()
+	# 2018-06-06 b c442620552ed9d3eddcc22828d4fc32b6cc9b185
+	# c442620552ed9d3eddcc22828d4fc32b6cc9b185
 
 	if not os.getenv('DONT_SET_USER'):
 		username, user = get_user()
@@ -174,39 +160,15 @@ def before_insert(mapper, connection, target):
 	"""
 
 	if isinstance(target, EventLog):
-		"""
-		if target.project_id==1000\
-		   and target.attribute_name=='assets' \
-		   and target.ENTITY.__tablename__=='Shot'\
-		   and target.PARENT_ENTITY.__tablename__=='Asset':
-			# This SERIOUSLY belongs somewhere else, but I couldnt figure it out
-			set_puppet_count(target.ENTITY)
-		"""
+		# 2016-11-09 c565eda965328b7b83d8426310cc8343ff6e0f7e
+		# c565eda965328b7b83d8426310cc8343ff6e0f7e
 		return
 
 	if hasattr(target, '__TASK__CHANGED_NOTES__'):
 		log.nag('set_count_notes', classname='events')
 		set_count_notes(target)
 
-# Apr 29, 2014
-##		d = target.__dict__
-##		if isinstance(target.description, list):
-##			if len(target.description)==1:
-##				target.description = target.description # when where why
-##			else:
-##				target.description = target.description[0] % target.description[1] # when where why
-##			entity = target.ENTITY
-##			target.entity_id = entity.id
-##			target.entity_name = entity.code
-##			target.project_name = getattr(entity, 'projectname', None)
-##
-####			target.new_value = ','.join(['%s(id=%i)' % (e.__tablename__, e.id) \
-####			                             for e in target.new_value])
-####			target.old_value = ','.join(['%s(id=%i)' % (e.__tablename__, e.id) \
-####			                             for e in target.old_value])
-##
-##		return
-
+	# Apr 29, 2014 - 7bc80dfff214d884f7bb415cb257a6ca485c1058
 	columnnames = target.__table__.columns
 
 	# If ``code`` is not set on the target, ``RequiredFieldMissing`` is raised.
@@ -214,13 +176,7 @@ def before_insert(mapper, connection, target):
 		# make config option?: and getattr(conf, '_require_code', True)
 		raise RequiredFieldMissing("%s: 'code' not set" % target)
 
-	# If ``project_id`` is not set on the target, and a project is required,
-	# ``RequiredFieldMissing`` is raised.
-# 2016-12-20:
-##	if 'project_id' in columnnames and not target.__tablename__=='Project'\
-##	   and not target.project \
-##	   and target._force_project and _FORCE_PROJECT:
-##		raise RequiredFieldMissing("%s: 'project' not set" % target)
+	# 2016-12-20: - 9eaaca50e95c966d330a0b0dc381092e52c4dfa1
 	if target._force_project and _FORCE_PROJECT and not target.project \
 	   and target._force_project and _FORCE_PROJECT:
 		raise RequiredFieldMissing("%s: 'project' not set" % target)
@@ -228,23 +184,8 @@ def before_insert(mapper, connection, target):
 	if target.__tablename__=='Task':
 		log.nag('_set_usernames', classname='events')
 		target._set_usernames('before_insert')
-##		# todo: need this on all not_null columns
-##		if target.usernames is None:
-##			target.usernames = ''
-##			target._usernames_debug = 'before_insert 1'
-##		elif target.users==[] and target.usernames != '': # test 938328
-##			##if _RAISE_HELL:
-##			##	qshot.RAISE_HELL("target.usernames = ''")
-##			target.usernames = ''
-##			target._usernames_debug = 'before_insert 2'
-##		elif target.users:
-##			target.usernames = ','.join([x.shortname for x in target.users])
-##			target._usernames_debug = 'before_insert 3'
-
-##		if target.usernames is None:
-##			##if _RAISE_HELL:
-##			##	qshot.RAISE_HELL("target.usernames = ''")
-##			target.usernames = ''
+		# 2016-12-20 b: 9eaaca50e95c966d330a0b0dc381092e52c4dfa1
+		# 9eaaca50e95c966d330a0b0dc381092e52c4dfa1
 		if target.status is None:
 			##if _RAISE_HELL:
 			##	qshot.RAISE_HELL("target.status = ''")
@@ -337,12 +278,7 @@ def set_(target, new_value, old_value, initiator):
 		log.nag2('Dont save events for PickleType', classname='events')
 		return new_value
 
-# Apr 29, 2014
-##	if isinstance(target, m.Task):
-##		if key=='asset_id':
-##			target.link_type = (None,'Asset')[new_value is not None]
-##		elif key=='shot_id':
-##			target.link_type = (None,'Shot')[new_value is not None]
+	# Apr 29, 2014 afc3c1051ea944ab955c2987a8c214355645f356
 
 	if new_value is None:
 		# why are we doing this.
@@ -611,14 +547,7 @@ class ChildrenAttributeExtension(AttributeExtension):
 			description = description1,
 			event_type = what+'_one2many',
 			entity_type = parent.__tablename__,
-			#entity_name = parent.code,
-			#entity_id = parent.id,
-			#projectname = getattr(parent, 'projectname', None),
-			attribute_name = back_populates,
-		    # todo: restore; pickle meta
-			#old_value = 'old_value',
-			#new_value = str(child),
-			#meta = unicode(meta)
+			    attribute_name = back_populates,
 		)
 
 		args2 = args1.copy()
@@ -628,16 +557,7 @@ class ChildrenAttributeExtension(AttributeExtension):
 			else:
 				# this is turning into more trouble than it's worth, man
 				tablename = 'WHATEVER'
-# Apr 29, 2014
-##			if 'Scene' in str(oldchild):
-##				hello.append(3)
-##			else:
-##				#child = oldchild
-##				# 3014-03-30 changed events on remove o2m
-##				# why in heaven's name would i do this? Ned to test; just solve
-##				# that scene issue now. Maybe juste because of getting tablename?
-##				print 'fluffy bunny event'
-##				hello.append(4)
+				# Apr 29, 2014 - 7bc80dfff214d884f7bb415cb257a6ca485c1058
 		else:
 			tablename = child.__tablename__
 			hello.append(5)
@@ -666,31 +586,6 @@ class ChildrenAttributeExtension(AttributeExtension):
 		event2.CHILD_ENTITY = child
 		event2.OLD_CHILD = oldchild
 		event2.HELLO = hello
-
-		# Apr 29, 2014
-		"""
-		event1.ENTITY = parent
-		event1.PARENT_ENTITY = parent
-		event1.EVENT = 1
-		event1.HELLO = hello
-
-		event2.PARENT_ENTITY = parent
-		event2.EVENT = 2
-		event2.HELLO = hello
-
-
-		if child:
-			event1.ENTITY = child
-			event1.CHILD_ENTITY = child
-			event2.CHILD_ENTITY = child
-			hello.append(6)
-		else:
-			# removal has been done
-			event2.ENTITY = oldchild
-			event1.CHILD_ENTITY = oldchild
-			event2.CHILD_ENTITY = oldchild
-			hello.append(7)
-		"""
 
 		event1.add_to_session()
 		event2.add_to_session()
@@ -740,26 +635,7 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 			and key in ('tasks', 'shots', 'assets'):
 			key # nothing here yet
 
-# Apr 29, 2014
-##		if child.__tablename__=='Note' and key=='notes':
-##			child.linked_entity_type = parent.__tablename__
-##		if child.__tablename__=='Note' and key=='tasks':
-##			child.step = parent.step
-
-##		elif parent.__tablename__=='Task' and child.__tablename__=='Note' \
-##		     and key=='tasks':
-##			parent.__TASK__CHANGED_NOTES__ = True
-
-##		old_value_parent = [e for e in getattr(parent, back_populates)]
-##		old_value_child = [e for e in getattr(child, key)]
-
-##		if what == 'remove':
-##			description = [(u"%(username)s unlinked %(parent)s.%(key)s "
-##						    "and %(child)s.%(back_populates)s") % locals()]
-##		else:
-##			description = [(u"%(username)s linked %(parent)s.%(key)s "
-##						    "and %(child)s.%(back_populates)s") % locals()]
-
+		# Apr 29, 2014 - 7bc80dfff214d884f7bb415cb257a6ca485c1058
 		if what == 'remove':
 			description = (u"%(username)s unlinked %%(parent)s.%(key)s "
 						    "and %%(child)s.%(back_populates)s") % locals()
@@ -776,10 +652,7 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 			#entity_id = child,
 			attribute_name = key
 		)
-# Apr 29, 2014
-##		EventLog.session.EVENTS['update']['e1: '+description[0] % locals()] = (child, event1)
-##		prinxt description[0] % description[1]
-
+		# Apr 29, 2014 - 7bc80dfff214d884f7bb415cb257a6ca485c1058 b
 		args2 = args1.copy()
 		args2.update(dict(
 			entity_type = parent.__tablename__,
@@ -798,13 +671,7 @@ class AttributeExtension_ManyToMany(AttributeExtension):
 		event2.CHILD_ENTITY = child
 		event2.hello = 'wde21'
 
-# Apr 29, 2014
-##		#event2.ENTITY = parent
-##		#EventLog.session.EVENTS['update']['e2: '+description[0] % locals()] = (child, event2)
-##		event2.PARENT_ENTITY = parent
-##		event2.CHILD_ENTITY = child
-##		event2.hello = '2r21d'
-
+		# Apr 29, 2014- 7bc80dfff214d884f7bb415cb257a6ca485c1058 c
 		event1.add_to_session()
 		event2.add_to_session()
 		return child
