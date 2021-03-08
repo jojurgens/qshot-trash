@@ -20,8 +20,9 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
-from qshot import Path
+from qshot import Path, api
 import qshot.sm.takepaths as take_paths
+import qshot.sm.slatepaths as slatepaths
 
 def _print(x):
 	print x
@@ -42,11 +43,21 @@ def import_take(target_take, sourcedir, dry_run=False):
 	  * Don't bother with thumbnails, they're recreated by Dragon
 	"""
 	sourcedir = Path(sourcedir)
-	targetpaths = take_paths.get_paths(target_take['projectname'],
-	                                   target_take['seqname'],
-	                                   target_take['shotname'],
-	                                   target_take['layer'],
-	                                   target_take['takenum'])
+	take = api.resolve('Take', target_take)
+	slate = take.slate
+	#def get_paths(arg = '',
+	#		  slatecode = '',
+    #          seqname = '',
+    #          shotname = '',
+    #          layer = '',
+    #          takenum = 1,
+    #          exposure_num = 1,
+    #          #dragon_only = False,
+    #          local_shoot = True,
+    #          hostname = False,
+    #          moved = False):
+	#
+	targetpaths = slatepaths.get_paths(slate, layer=take.layer, takenum=take.takenum)
 	exposures = len(Path(sourcedir).dirs('*X*'))
 
 	backup     = sourcedir.dirs('*_backup')
@@ -201,18 +212,15 @@ def _copy_exposures(exposures, targetpaths, dry_run):
 ##	            dry_run = True)
 
 if __name__=='__main__':
-	print sys.argv
-	# 'solan3', 'q020.0', 'q020.0_s018.0', 'anim1', '1', 'G:/solan3/footage/q001.0/shots/q001.0_s019.0/take/q001-0_s019-0.dgn/q001-0_s019-0_Take_anim1-t1', 'True']
-	# solan3 q020.0 q020.0_s018.0 anim1 1 G:/solan3/footage/q001.0/shots/q001.0_s019.0/take/q001-0_s019-0.dgn/q001-0_s019-0_Take_anim1-t1 True
-	projectname, seqname, shotname, layer, takenum, sourcedir, dry_run = sys.argv[1:]
-	targettake = {'projectname': projectname,
-	              'seqname':  seqname,
-	              'shotname': shotname,
-	              'layer':    layer,
-	              'takenum': int(takenum)}
+	import argparse
+	parser = argparse.ArgumentParser()
+	parser.add_argument('-take_id', type=int, help='The take that we want to import footage into')
+	parser.add_argument('-sourcedir', help='The source take folder (not the dgn folder!)')
+	parser.add_argument('-dry_run', action='store_true')
+	args = parser.parse_args()
 
-	dry_run = dry_run in ('True','1')
-	import_take(targettake, sourcedir, dry_run)
+	import_take(args.take_id, args.sourcedir, args.dry_run)
+
 	if dry_run:
 		print '\n', '-' * 80
 		print 'The above is just a preview of what files will be imported.'

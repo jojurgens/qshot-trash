@@ -129,26 +129,32 @@ def scan_takedir(take,
 	if not force \
 	   and TAKE.length_real == len(files_fullres) \
 	   and TAKE.length_xsheet == DATA.get('length_xsheet'):
-		# FUCKFIXwhile we sort out the thumbnail mess
-		if TAKE.rotate:
-			versions = [v for v in take.versions if v.step=='shoot']
-			if not versions:
-				qshot._BREAKPOINT
-			else:
-				if not all([v.rotate==TAKE.rotate]):
-					qshot._BREAKPOINT
-				else:
-					if return_refactor:
-						return {'take': TAKE,
-								'result': 'filecount_unchanged'}
-					return TAKE
-		else:
-			# do nothing more
-			print('Take unchanged')
-			if return_refactor:
-				return {'take': TAKE,
-						'result': 'filecount_unchanged'}
-			return TAKE
+		# do nothing more
+		print('Take unchanged')
+		if return_refactor:
+			return {'take': TAKE,
+			        'result': 'filecount_unchanged'}
+		return TAKE
+		### FUCKFIXwhile we sort out the thumbnail mess
+		##if TAKE.rotate:
+		##	versions = [v for v in take.versions if v.step=='shoot']
+		##	if not versions:
+		##		qshot._BREAKPOINT
+		##	else:
+		##		if not all([v.rotate==TAKE.rotate]):
+		##			qshot._BREAKPOINT
+		##		else:
+		##			if return_refactor:
+		##				return {'take': TAKE,
+		##						'result': 'filecount_unchanged'}
+		##			return TAKE
+		##else:
+		##	# do nothing more
+		##	print('Take unchanged')
+		##	if return_refactor:
+		##		return {'take': TAKE,
+		##				'result': 'filecount_unchanged'}
+		##	return TAKE
 	# --------------------------------------------------------------------------
 
 	# Real length of take, ie number of jpg frames.

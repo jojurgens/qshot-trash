@@ -6,7 +6,7 @@ from qshot.sql.helpers import print_query, _sq_exe
 
 from qshot import LoggedInUser
 LoggedInUser.set_user('qshot')
-	
+
 DRY_RUN = False
 
 slatecols = (
@@ -42,11 +42,11 @@ for slate in slates:
 					events[-1]['column'] = col
 					fails[slate_id].append(events[-1])
 					print('%s (%s) - %s = %s' % (slate['code'], slate['name'], col, events[-1]['old_value']))
-					
+
 for slate_id, fuck in fails.items():
 	slate = api.resolve('Slate', slate_id, precommit=False)
 	print(slate)
-	print('\n{code} - {shoot_start} - {shoot_end}'.format(**slate.DATA)) 
+	print('\n{code} - {shoot_start} - {shoot_end}'.format(**slate.DATA))
 	for event in fuck:
 		print(u"    {column}: '{old_value}' ({user}/{created_at})".format(**event))
 		if not DRY_RUN:
@@ -59,10 +59,10 @@ for slate_id, fuck in fails.items():
 		'project_id': slate['project_id'],
 		'projectname': 'kardemommeby',
 		'entity_type': 'Slate',
-		'entity_code': slate['code'],								
-		'entity_id': slate['id'],								
-		'text': ('Restored data on slate %s for column%s %s' 
-				 % (slate['code'], 
+		'entity_code': slate['code'],
+		'entity_id': slate['id'],
+		'text': ('Restored data on slate %s for column%s %s'
+				 % (slate['code'],
 					'' if len(fuck)==1 else 's',
 					', '.join([x['column'] for x in fuck]))),
 		'data': fuck
@@ -240,7 +240,7 @@ q027-0_s013-0 - 2021-02-16 15:08:33 - None
     aperture: '13' (Unit/2021-02-16 15:04:03)
 Restored data on slate q027-0_s013-0 for columns lighting_camera, camera_assistant, camera, lens, aperture
 """
-						
+
 # 2021-02-15
 """
 Slate(code='q2040s0010tes', id=2560)
