@@ -992,6 +992,13 @@ class Slate(_b.EntityBase, DeclarativeBase,
 			raise qshot.exc.UserError('Assets, sequences and takes must be added to slate by api')
 		return value
 
+
+	@sq.orm.validates('rotate')
+	def _validate_rotate(self, key, value):
+		for t in self.takes:
+			t.rotate = [0, 180][value]
+		return value
+
 class SmUnitSetup(_b.EntityBase, DeclarativeBase,
 				 _b.ProjectLink_mixin,
 				 _b.Thumbnail_mixin):

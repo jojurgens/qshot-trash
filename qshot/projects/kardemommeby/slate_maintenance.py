@@ -14,7 +14,7 @@ from qshot.sql.model import Slate, Shot, Task, Take
 import qshot.sql.events
 import qshot.sql.helpers as sqh
 
-DRY_RUN = 'dev' in __file__.lower()
+##DRY_RUN = 'dev' in __file__.lower()
 DRY_RUN = False
 
 def no_events(func):
@@ -176,13 +176,12 @@ def sync_slate_takes(project_id):
 					'animator',
 					'lighting_camera',
 					'camera_assistant',
-					'rotate',
 					'camera',
 					'lens',
 					'aperture'):
 
 					if t[k] != sl[k]:
-						if t[k]:
+						if t[k] not in ('', None):
 							print('%s - %s = %s > %s' % (t.code, k, t[k], sl[k]))
 						t[k] = sl[k]
 			for t in takes:
@@ -191,13 +190,16 @@ def sync_slate_takes(project_id):
 					t.rotate = 180
 
 			def set_thumbnail(sl, take):
-				if sl._thumbnail != take._thumbnail:
-					try: # thumb-json-2021
-						if qshot.thumbnail.extract_thumbnail(sl._thumbnail) \
-						   == qshot.thumbnail.extract_thumbnail(take._thumbnail):
-							return
-					except:
-						pass
+				import qshot
+				sl_thumb, tk_thumb = map(qshot.thumbnail.extract_thumbnail,
+				                         (sl._thumbnail, take._thumbnail))
+				if sl_thumb != tk_thumb:
+					#try: # thumb-json-2021
+					#	if qshot.thumbnail.extract_thumbnail(sl._thumbnail) \
+					#	   == qshot.thumbnail.extract_thumbnail(take._thumbnail):
+					#		return
+					#except:
+					#	pass
 					print('Set thumbnail on %s' % sl.code)
 					if not DRY_RUN:
 						sl._thumbnail = take._thumbnail
@@ -542,3 +544,4 @@ if __name__=='__main__':
 	else:
 		operation = sys.argv[1] if len(sys.argv)>1 else 'all'
 		run(operation)
+		#Set thumbnail on teste37363
