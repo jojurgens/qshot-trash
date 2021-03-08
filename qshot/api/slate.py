@@ -380,13 +380,13 @@ def merge_slates(slates):
 	all_shots = []
 	shots_w_multi_slates = []
 	for slate in slates:
-		for shot in slate.shots:
+		for shot in slate.shots: # For each shot in slected slate, find any other slates those shots are linked to
 			shotslates = [sl for sl in shot.slates if not sl.status=='rej']
 			if len(shotslates)>1:
 				#raise Exception('Cannot merge slates when any of the connected shots have more than one slate')
 				shots_w_multi_slates.append(shot.code)
 				continue
-		all_shots.append(sl.shots[0])
+		all_shots.extend(sl.shots)
 	if shots_w_multi_slates:
 		raise Exception(('Cannot merge slates when any of the connected'
 						' shots have more than one slate.\n(%s)')
