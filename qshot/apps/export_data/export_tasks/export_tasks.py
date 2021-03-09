@@ -1,7 +1,7 @@
 # -*- coding: cp1252-*-
 
 from __future__ import print_function
-print(__file__)
+import time
 import sys, os.path as opd
 
 if __name__=='__main__':
@@ -11,7 +11,10 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 
+
 import qshot
+from qshot import api
+import qshot.sql.helpers as sqh
 from qshot.sql.schema import SCHEMA
 import config
 import writers
@@ -76,6 +79,16 @@ class TaskExporter(object):
 		('Shot',     'shot count'      , 'shot count'     ,  'shot count'    ,  ''),
 		('Shot',     'seq location'    , 'seq location'   ,  'seq location'  ,  ''),
 		('Shot',     'time of day'     , 'time of day'    ,  'time of day'   ,  ''),
+
+ 		('Sequence', 'seq id'          , 'seq id'         ,  'seq id'        ,  ''),
+		('Sequence', 'seq status'      , 'seq status'     ,  'seq status'    ,  ''),
+		('Sequence', 'seq title'       , 'seq title'      ,  'seq title'     ,  ''),
+		('Sequence', 'type'            , 'type'           ,  'type'          ,  ''),
+		('Sequence', 'seq frames'      , 'seq frames'     ,  'seq frames'    ,  ''),
+		('Sequence', 'seq seconds'     , 'seq seconds'    ,  'seq seconds'   ,  ''),
+		('Sequence', 'shot count'      , 'shot count'     ,  'shot count'    ,  ''),
+		('Sequence', 'seq location'    , 'seq location'   ,  'seq location'  ,  ''),
+		('Sequence', 'time of day'     , 'time of day'    ,  'time of day'   ,  ''),
 		]
 	_columns = [dict(zip(('link_type', 'qshot', 'pretty', 'omniplan', 'msproject'), x))
                 for x in _columns]
@@ -105,13 +118,13 @@ class TaskExporter(object):
 
 	def __init__(self, link_type, projectname, entity_ids=None, decimal_point='.'):
 		self.link_type, self.projectname, self.entity_ids \
-            = (link_type, projectname, entity_ids)
+            = (link_type.capitalize(), projectname, entity_ids)
 		self.rows = None
 		self._query, self.tasks, self.entities = None, None, {}
 		self._writers = {}
 		self._decimal_point = decimal_point
 		from qshot import Path
-		#self.tasks = Path(u'c:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot-dev/'
+		self.project = api.ProjectCache.get(projectname)
 		#                  'qshot/apps/export_data/export_tasks/'
 		#                  'omniplan-kardemommeby_Shot--20201-01-19.pickle').read(pickle=True)
 		qshot._BREAKPOINT
@@ -136,7 +149,7 @@ class TaskExporter(object):
 		table = TABLES[link_type]
 		joinload = ['tasks', 'sequence'] if link_type=='Shot' else ['tasks']
 		query = table.query(joinedload=joinload, precommit=True)\
-                     .filter(table.projectname==self.projectname)
+                     .filter(table.project_id==self.project.id)
 		if filters:
 			# Add filters to the query. Make sure you cast the query to a new
 			# object (or replace the existing query instance) - the original one
@@ -160,21 +173,30 @@ class TaskExporter(object):
 		##	# we want to construct more complex causes, such as `foo IN [1, 2, 3]`
 		##	column = getattr(Task, self.link_type+'_id')
 		##	query = query.filter(table.id.in_(self.entity_ids))
+		if self.entity_ids:
+			raise NotImplementedError('entity_ids')
 
 		##import qshot.sql.helpers as sqh; sqh.print_query(query)
+		tm = time.time()
 		entities = query.all()
+		sqh.print_query(query)
+		print('\nFetched %i %ss in %1f seconds\n'
+			  % (len(entities), link_type.lower(), time.time()-tm, ))
 
 		# Fetch tasks, since we need to eagerload users. Maybe that can be done
 		# when eagerloading tasks on Shot/Asset?
 		# Node.children.property.strategy.join_depth or something like that
 		taskquery = Task.query(joinedload=['users', link_type.lower()], precommit=False)\
                         .filter(Task.link_type==link_type,
-								Task.step.notin_(['animatic','editorial']),\
-                                Task.projectname==self.projectname)
-		if self.entity_ids:
-			raise NotImplementedError('entity_ids')
+                                Task.project_id==self.project.id)
 
+		tm = time.time()
 		tasks = taskquery.all()
+		sqh.print_query(taskquery)
+		print('\nFetched %i tasks in %1f seconds\n'
+			  % (len(tasks), time.time()-tm, ))
+
+
 		for t in tasks:
 			t.ENTITY = getattr(t, self.link_type.lower())
 			t.ENTITY_ID = getattr(t, self.link_type.lower()+'_id')
@@ -190,7 +212,8 @@ class TaskExporter(object):
 				raise Exception('%i %s %s' % (len(tasks), len(tasks2), len(tasks3)))
 
 		self.query, self.tasks = (query, tasks)
-		return tasks
+		return (query, entities, tasks)
+
 
 	def _fetch_api(self, **kwargs):
 		"""
@@ -369,11 +392,15 @@ class TaskEntry(qshot.sdict):
 
 		if self._link_type=='Asset':
 			data['asset_type'] = t.asset.type  # shots not implemented here yet
-		else:# elif self.link_type=='Shot'?
-			if not t.shot.sequence:
-				print (t.shot)
-				return
-			seq = t.shot.sequence
+		else:
+			if self._link_type == 'Sequence':
+				seq = t.sequence
+			else:
+				if not t.shot.sequence:
+					print (t.shot)
+					return
+				seq = t.shot.sequence
+
 			data['seq id']      = seq.id
 			data['seq status']  = seq.status
 			data['seq title']   = '%s - %s' % (seq.code, seq.title)
