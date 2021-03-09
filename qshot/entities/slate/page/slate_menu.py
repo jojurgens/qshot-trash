@@ -20,3 +20,13 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.makeAction("Rename Slate",
 						lambda *x: self.signal_command.emit('renameSlate', {}),
 						enabled = len(self.selected)==1)
+
+		self.addSeparator()
+		self.makeAction("Rotate Slate 0",
+						lambda *x: self.signal_command.emit('rotateGoddamnSlate', {'direction': 0}),
+						checkable = True,
+						checked = not self.first.sourcedata['rotate'])
+		self.makeAction("Rotate Slate 180",
+						lambda *x: self.signal_command.emit('rotateGoddamnSlate', {'direction': 180}),
+						checkable = True,
+						checked = self.first.sourcedata['rotate'])

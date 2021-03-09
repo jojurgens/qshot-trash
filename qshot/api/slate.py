@@ -36,7 +36,8 @@ def create_slate(project, shots=None, unit='', setup='', shoot_start=None, shoot
 								 'auto_set_name', 'x', 'shots')]
 
 	if not code:
-		# If using naming scheme 2, code may be changed dynamically as we add shots to slate
+		# If using naming
+		#scheme 2, code may be changed dynamically as we add shots to slate
 		# For now, just use default naming scheme
 		if naming==1:
 			code = _get_code_old(project)
@@ -427,3 +428,13 @@ def merge_slates(slates):
 	return main_slate
 
 
+def rotate_slate(slate, direction):
+	import qshot.thumbnail
+	slate = base.resolve('Slate', slate)
+	slate.rotate = direction
+	for t in slate.takes:
+		t.rotate = direction
+		for v in t.versions:
+			v.rotate = direction
+			qshot.thumbnail.refresh_thumbnails('Version', v)
+	slate.commit()
