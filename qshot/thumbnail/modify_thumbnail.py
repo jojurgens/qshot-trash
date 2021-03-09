@@ -43,23 +43,23 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 			versions = []
 			for t in sl.takes:
 				versions.extend(t.versions)
-			for v in versions:
-				v.rotate = t.rotate
-			refresh_thumbnails2('Version', versions)
-			dummryref = [v for v in versions if v.layer.lower()=='dummyref'] # Ugly hack to set thumbnail on slates. Fix this when Kardemomme is done
-			if dummryref:
-				sl._thumbnail = dummryref[0]._thumbnail
-			else:
-				beauties = [v for v in versions if v.layer.lower()=='dummyref']
-				if beauties:
-					sl._thumbnail = beauties[0]._thumbnail
-				else:
-					any_versions = [v for v in versions if v._thumbnail]
-					if any_versions:
-						sl._thumbnail = any_versions[0]._thumbnail
-		if slates:
-			slates[0].commit()
-		return
+			#for v in versions:
+			#	v.rotate = t.rotate
+			#refresh_thumbnails2('Version', versions)
+			#dummryref = [v for v in versions if v.layer.lower()=='dummyref'] # Ugly hack to set thumbnail on slates. Fix this when Kardemomme is done
+			#if dummryref:
+			#	sl._thumbnail = dummryref[0]._thumbnail
+			#else:
+			#	beauties = [v for v in versions if v.layer.lower()=='dummyref']
+			#	if beauties:
+			#		sl._thumbnail = beauties[0]._thumbnail
+			#	else:
+			#		any_versions = [v for v in versions if v._thumbnail]
+			#		if any_versions:
+			#			sl._thumbnail = any_versions[0]._thumbnail
+		#if slates:
+		#	slates[0].commit()
+		#return
 
 	elif entity_type=='Take':
 		# fuckit twice over

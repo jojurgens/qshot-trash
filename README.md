@@ -6,6 +6,31 @@ The pipeline that ate Tokyo
 3.3
 
 
+* Bugfix on merge slates
+* QTake: Slate thumbnail hacking and fixing. Rotate thumbnails correctly. 
+  Refresh Thumbnail command works on slates (very hacky)
+* Optimize slate_maintenance SQL queries
+* api.slate - restored setting assets on slate when adding assets to slates
+* Py3 print (manual merge from 3.5)
+* 3.3.1-beta6 - Fixed notes thumbnails
+* ProjectPaths: 
+  - use assetpath_from_entity() in task rightclick menus and asset Open Dir commands;
+  - deprecated old bloody_mess.get_asset_paths() hack; show payh
+  - Get assetpath bugfixes and tests - resolve task
+  - handle slahes at beginning of chunk when joining paths
+  - Added 'movie_outdated' to Version table
+  - Show filetypes in version summary
+* More version columns in shotlist
+* Mov batch - update Qshot - works in Deadline
+* Batch submit Rvio mov jobs to Deadline and update Qshot versions with callback
+* api: Method to add extra data to entities (version only for now - removed 
+       corresponding functionality from reader). Then it failed and had to put it back
+* Version - standalone functiomn to get movie path from template
+* Version page - show pretty metadata
+* SQL: Optimize bunch'a queries
+* SQL: Reduced absolutely brutal query - find_dupe_tasks() > _project_tasks_query()
+
+
 Major Rv refactor and cleanup. Works with new Maya mov blasting system
 
   - Added mov support

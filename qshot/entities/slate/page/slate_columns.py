@@ -54,7 +54,7 @@ class ColumnConfig(ColumnConfig):
 			#('local_shoot',   '',            'bool',     True,  {'hidden': True, 'columnGroup': 'Files'}),
 			#('local_purged',  '',            'bool',     True,  {'hidden': True, 'columnGroup': 'Files'}),
 			#('moved',         '',            'bool',     True,  {'hidden': True, 'columnGroup': 'Files'}),
-			('machine',       '',            'str',      True,  {'hidden': True, 'columnGroup': 'Files'})
+			('machine',       '',            'str',      True,  {'hidden': True, 'columnGroup': 'Shoot'})
 		]
 
 

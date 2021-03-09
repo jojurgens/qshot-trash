@@ -86,6 +86,7 @@ class Page(shot_page.Page):# EntityPage
 		from qshot.api import slate
 		for sl in self.selectedEntities():
 			slate.rotate_slate(sl, direction)
+		self.gui.guiGrid.VIEW.delegates['thumbnail']._loadedPixmaps.clear()
 		self.reloadGridFromPage(include_ids=[x['id'] for x in self.selectedEntities()])
 
 	def takeUpdated(self, data):

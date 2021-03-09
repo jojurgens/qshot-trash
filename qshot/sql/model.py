@@ -993,11 +993,11 @@ class Slate(_b.EntityBase, DeclarativeBase,
 		return value
 
 
-	@sq.orm.validates('rotate')
-	def _validate_rotate(self, key, value):
-		for t in self.takes:
-			t.rotate = [0, 180][value]
-		return value
+##	@sq.orm.validates('rotate')
+##	def _validate_rotate(self, key, value):
+##		for t in self.takes:
+##			t.rotate = [0, 180][value]
+##		return value
 
 class SmUnitSetup(_b.EntityBase, DeclarativeBase,
 				 _b.ProjectLink_mixin,
@@ -1306,9 +1306,9 @@ class Take(_b.EntityBase, DeclarativeBase,
 	exposures     = sq.Column(sq.Integer)
 	status        = sq.Column(sq.String(32), default='')
 
-	length_full   = sq.Column(sq.Integer) # move solan1 data and deprecate this
-	length_real   = sq.Column(sq.Integer)
-	length_xsheet = sq.Column(sq.Integer)
+	length_full   = sq.Column(sq.Integer, doc='Ac') # move solan1 data and deprecate this
+	length_real   = sq.Column(sq.Integer, doc='Actual number of frames on disk')
+	length_xsheet = sq.Column(sq.Integer, doc='Number of frames in Dragonframe - including retiming')
 	#head          = sq.Column(sq.Integer) deprecate 2019-04-24
 	#tail          = sq.Column(sq.Integer) deprecate 2019-04-24
 	cut_in        = sq.Column(sq.Integer)

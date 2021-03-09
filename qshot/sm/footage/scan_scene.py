@@ -380,6 +380,9 @@ def very_cheap_exposure_hack(db_versions):
 		if '%jpg' in frame:
 			print("%jpg in frame 2020-09")
 			frame = frame.replace('%jpg', 'jpg')
+		if '%tif' in frame:
+			print("%tif in frame 2020-09")
+			frame = frame.replace('%tif', 'tif')
 		frame = frame % v.source_in
 		exposures = []
 		for i in range(16):
