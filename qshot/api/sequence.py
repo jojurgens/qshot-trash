@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+import time
 import qshot
 import qshot.config as CONFIG
 import qshot.sql.model as m
@@ -61,10 +62,13 @@ def create(*args, **kwargs):
 	qshot.RAISE_HELL('renamed function create')
 	return create_sequence(*args, **kwargs)
 
-def set_length(projectname, seqs=None, preview=False, commit=True, precommit=False, dry_run=False):
+def set_length(projectname, seqs=None, preview=False, commit=True, precommit=False,
+			   dry_run=False, CYAN='', RESET=''): # fixme: Move this to maintenance
+
 	# FixMe: Make this a maintenance script
 	# ToDo: Use api
 	# ToDo: Support filters
+	tm = time.time()
 	changes = []
 	if not seqs:
 		seqs = m.Sequence.find(m.Sequence.projectname==projectname,
@@ -79,11 +83,19 @@ def set_length(projectname, seqs=None, preview=False, commit=True, precommit=Fal
 		seq_length = sum([s.cut_duration for s in shots])
 
 		if seq_length != seq.cut_duration:
-			_log.debug( '%s: Change length from %s to %s' % (seq.code, seq.cut_duration, seq_length))
+			msg = (('%s: '%seq.code) + CYAN +
+				   ('Change length from %s to %s'
+					% (seq.cut_duration, seq_length)) + RESET)
+			_log.nag(msg)
+			print(msg)
 			changes.append([seq, 'cut_duration', seq_length])
 
 		if shot_count != seq.shot_count:
-			_log.debug( '%s: Change shotcount from %s to %s' % (seq.code, seq.shot_count, shot_count))
+			msg = (('%s: '%seq.code) + CYAN +
+				   ('Change shotcount from %s to %s'
+					% (seq.shot_count, shot_count)) + RESET)
+			_log.nag(msg)
+			print(msg)
 			changes.append([seq, 'shot_count', shot_count])
 
 		# Just to be on the safe side - no wait, this is covered already
@@ -94,15 +106,14 @@ def set_length(projectname, seqs=None, preview=False, commit=True, precommit=Fal
 			qshot.RAISE_HELL('UPDATE Sequence SET shot_count = 0 WHERE id=%s;' % seq.id)
 			changes.append([seq, 'shot_count', 0])
 
-	if changes:
+	if changes and commit:
 		if preview:
 			raise qshot.exc.ArgumentError("Cannot update database when 'preview' is True")
 
-		if not dry_run:
+		if not dry_run and changes:
 			for seq, attr, value in changes:
 				setattr(seq, attr, value)
-		if commit:
-			_log.debug('Commit changes')
+			_log.debug('Commit changes to sequence lengths')
 			m.Sequence.commit()
 	else:
-		_log.nag('No changes')
+		_log.debug('No changes to sequence lengths')

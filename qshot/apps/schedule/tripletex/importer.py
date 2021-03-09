@@ -1564,7 +1564,7 @@ def update_bid_days(projectname, commit=True):
 
 	LOG.debug('SQL: Found %i sequences with %i shots in %s sec' \
 	      % (len(seqs), len(shot_ids), round(time.time()-tm, 3)))
-	api.sequence.set_length(projectname, seqs)
+	api.sequence.set_length(projectname, seqs, CYAN=CYAN, RESET=RESET)
 
 	changes = []
 	layout_sec_per_day = projectconfig.sec_per_day(projectname, 'layout')
