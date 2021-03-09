@@ -440,7 +440,10 @@ def run(projectname, seqname=None):
 	print 'Ran in %s sec' % round(time.time()-tm, 3)
 
 if __name__=='__main__':
-	run('kardemommeby')
-	run('traktorbanen')
-	run('accellerator')
-	run('aukrust_preshow')
+	if len(sys.argv)>1:
+		run(sys.argv)
+	else:
+		run('kardemommeby')
+		run('traktorbanen')
+		run('accellerator')
+		run('aukrust_preshow')

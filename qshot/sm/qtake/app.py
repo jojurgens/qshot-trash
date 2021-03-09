@@ -292,6 +292,8 @@ class Qtake(object):
 		missing = []
 		small = []
 		for take in takes:
+			if take.layer.lower() not in ('beauty', 'track'):
+				continue
 			if take.retired:
 				continue
 			if not take.length_real:
@@ -311,7 +313,7 @@ class Qtake(object):
 					else:
 						filesizes = [p.size_kb() for p in usdfiles]
 						if not any([sz > 1 for sz in filesizes]):
-							#print('SMALL:  %s (%s) - %s' % (take.code, take.finished, usd_dir))
+							print('SMALL:  %s (%s) - %s' % (take.code, take.finished, usd_dir))
 							small.append((take.started, take, self.slate, usd_dir))
 		return missing, small
 
@@ -365,11 +367,24 @@ def iter_slates(projectname='kardemommeby'):
 ##
 ##	slate.commit()
 
+def _check_usds():
+	import time
+	tm = time.time()
+	missing, small = [], []
+	for sl in iter_slates():
+		slate_missing, slate_small = sl.get_missing_usds()
+		if slate_missing:
+			missing.extend(slate_missing)
+		if slate_small:
+			small.extend(slate_small)
+	print('Did shitbang in %02f' % (time.time()-tm))
+	missing
+
 if __name__=='__main__':
 	import time
 	tm = time.time()
 	for sl in iter_slates():
-		sl.scan_takedirs(days=10)
+		sl.scan_takedirs(days=1)
 	print('Did shitbang in %02f' % (time.time()-tm))
 
 ##	from qshot.sql.model import Slate, Take
