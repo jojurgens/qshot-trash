@@ -147,14 +147,17 @@ def setup_session():
 				EVENTLOG_SESSION = None
 		else:
 			_init_events()
-			# The eventlog session. This is in a separate session so that main session
-			# commits are faster. Probably completely pointless.
-			EVENTLOG_SESSION = init(event_logging=False)
+			if qshot.sql.EVENTS_SEPARATE_SESSION:
+				# The eventlog session. This is in a separate session so that main session
+				# commits are faster. Probably completely pointless.
+				EVENTLOG_SESSION = init(event_logging=False)
+			else:
+				EVENTLOG_SESSION = SESSION
 
-		if EVENTLOG_SESSION is None:
-			# Just to be on the safe side
-			import events
-			events.NO_EVENTS2 = True
+			#if EVENTLOG_SESSION is None:
+			#	# Just to be on the safe side
+			#	import events
+			#	events.NO_EVENTS2 = True
 
 if __name__=='__main__':
 	init(create=True, echo=False)

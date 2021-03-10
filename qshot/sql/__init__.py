@@ -6,6 +6,7 @@ _qshot_bootstrap.bootstrap_sqalchemy()
 
 # 2021 refactor events party
 REFACTOR2021 = True
+EVENTS_SEPARATE_SESSION = not REFACTOR2021
 SESSION_GET_CONNECTION_ID = not REFACTOR2021
 TABLES_JOIN = {}
 """Filled by qshot.sql.helpers.setup_many_to_many()"""

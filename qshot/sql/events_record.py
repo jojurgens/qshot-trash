@@ -120,9 +120,12 @@ class EventLog(DeclarativeBase):
 	# ---------------------------------------------
 
 	def _get_session(cls):
+		import qshot.sql
+		import qshot.sql.session
 		if not cls._SESSION:
-			import qshot.sql.session
 			cls._SESSION = qshot.sql.session.EVENTLOG_SESSION
+		if not qshot.sql.EVENTS_SEPARATE_SESSION:
+			assert qshot.sql.session.EVENTLOG_SESSION is qshot.sql.session.SESSION
 		return cls._SESSION
 
 	_get_session=classmethod(_get_session)
