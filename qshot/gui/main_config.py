@@ -203,6 +203,13 @@ class GuiConfig(object):
 		_fix_string_bools(settings)
 		self.savedQsettings = settings
 
+		if 'Cache' in str(self.savedQsettings['initial_project']):
+			# initial_project is supposed to only be project.code, but
+			# at some point the whole api.ProjectCache object was saved
+			##qshot.RAISE_HELL('initial_project is ProjectCache')
+			prj = self.savedQsettings['initial_project']
+			initialProject = {k: prj[k] for k in ('code', 'name', 'id', 'technique')}
+			self.savedQsettings['initial_project'] = initialProject
 
 		# Some kind of fuckedup SQL error causes massive startup failure if initial page is Take
 		if self.savedQsettings['initial_page'] == 'Take':
@@ -287,6 +294,11 @@ class GuiConfig(object):
 			else:
 				set_preference_value(self.app18, qsettings, 'GuiConfig.save', k, v)
 
+		if 'Cache' in str(SAVE['initial_project']):
+			# initial_project is supposed to only be project.code, but
+			# at some point the whole api.ProjectCache object was saved
+			qshot.RAISE_HELL('initial_project is ProjectCache')
+
 		if not self._standalone:
 			self.save_pages(qsettings)
 		self.save_widgets(qsettings)
@@ -295,6 +307,8 @@ class GuiConfig(object):
 	                         'dragDrop', self.savedQsettings['dragDrop'])
 		set_preference_value(self.app18, qsettings, 'GuiConfig',
 		                     'fontSize', getattr(self,'fontSize', None))
+
+
 		return qsettings
 
 	def save_pages(self, qsettings):
