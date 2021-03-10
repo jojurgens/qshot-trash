@@ -30,14 +30,16 @@ slatecols = (
 if __name__=='__main__':
 	slates = _sq_exe("SELECT * FROM Slate"
 					 " WHERE takecount > 0"
-					 " AND lens='' AND retired=0")
+					 " AND (lens='' OR lens='lighting_camera' OR camera_assistant=''"
+	                 "      OR camera='' OR aperture='')"
+	                 " AND retired=0")
 
 	fails = {}
 	for slate in slates:
 		#query = "SELECT entity_name, attri FROM EventLog WHERE entity_type='Slate' AND attribute_name='%s'"
 		#slates = _sq_exe(query)
 		#for sl in slate:
-		print('{code} ({name}) ({status})'.format(**slate))
+		#print('{code} ({name}) ({status})'.format(**slate))
 		for col in slatecols:
 			if not slate[col]:
 				query = ("SELECT entity_id, old_value, new_value, user, created_at FROM EventLog"
