@@ -25,7 +25,7 @@ def set_sqlite_session(database = 'sqlite',
                        events = False):
 	'''Creates a new SqlAlchemy session that will be used by all model classes.
 	This is mainly for unit testing.'''
-	SESSION = qshot.sql.session.init(database='sqlite', create=True)
+	SESSION = qshot.sql.session.init(database='sqlite')
 
 	if qshot.sql.PRINT_SESSION_ID:
 		print('session bf: %s' % qshot.sql.session.SESSION)

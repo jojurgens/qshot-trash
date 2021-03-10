@@ -196,10 +196,9 @@ def replace_sessions(caller='', print_=False, exception=None, _log_warning=True)
 
 def setup_many_to_many(First, Second,
                        first_attr='', second_attr='',
-                       secondary_table_name='',
-                       join_table = None,
+                       secondary_table_name = '', join_table = None,
                        lazy='subquery', lazy_first='', lazy_second='',
-                       print_=1):
+                       print_ = False):
 	"""Set up a many to many relationship. ::
 
 	    >>> from qshot.model import Shot, Asset
@@ -272,7 +271,8 @@ def setup_many_to_many(First, Second,
 	TABLES_JOIN[(x['second_name'], x['first_name'])] = join_table
 	return join_table
 
-def setup_one_to_many(One, Many, print_=True, backref='', one_attr='', many_attr='', **kwargs):
+def setup_one_to_many(One, Many, print_=False,
+                      backref='', one_attr='',  many_attr='', **kwargs):
 	"""
 	Set up a one to many relationship.
 

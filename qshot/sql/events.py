@@ -238,6 +238,7 @@ def set_(target, new_value, old_value, initiator):
 		and target.__tablename__ == 'Note'
 	    and target.linked_entity_type != 'Sequence'
 		and key == 'step'):
+		# DEPRECATED: This used to be set here, but is now set by a validator
 		import qshot.sql._maintenance.set_note_tasks as set_note_tasks
 		set_note_tasks.oh_my_god_what_a_mess(target, new_value)
 
@@ -308,6 +309,8 @@ def set_(target, new_value, old_value, initiator):
 		if CRAZY_LOGGING:
 			log.nag2("Value hasn't changed", classname='events')
 		return new_value
+
+	# TODO 2021: This is probably where we should check if we're just setting default value on a new object
 	log.debug('Create Event: %s = %s > %s' % (key, old_value, new_value), classname='events')
 	event = eventlog_entry(target, key, 'update', old_value, new_value)
 	return new_value
@@ -354,7 +357,6 @@ def after_commit(session):
 		log.nag2('No pending events', classname='events')
 		return
 
-
 	for event in pending_events['create']:
 		if event.ENTITY.code:
 			event.description = event.description.replace('ENTITY_NAME',
@@ -396,7 +398,7 @@ def after_commit(session):
 	EventLog.commit()
 
 
-# Write project data to a cache file. Disabled, because writing it locally makes no sense. Will revisit this
+	# Write project data to a cache file. Disabled, because writing it locally makes no sense. Will revisit this
 	# Finally, run some script if we want to write cache
 	# This has only been implemented for projects
 	if not qshot.database_config.test_db:

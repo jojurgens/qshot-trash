@@ -251,7 +251,6 @@ class Base(object):
 			cls._SESSION.append(qshot.sql.session.SESSION)
 			msg = 'init session (%s)' % str(cls._SESSION).split(' ')[-1][:-1]
 			cls._log.info(msg, classname=cls.__name__)
-
 		import qshot.sql
 		if qshot.sql.PRINT_SESSION_ID:
 			print('get', str(cls._SESSION).split(' ')[-1][:-1])
@@ -268,6 +267,7 @@ class Base(object):
 
 	@classmethod
 	def scoped_session(cls):
+		qshot.RAISE_HELL('scoped_session')
 		import qshot.sql.session
 		session = qshot.sql.session(scoped=True)
 

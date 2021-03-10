@@ -390,10 +390,13 @@ class _DebugMenuActions(object):
 		shot.commit(auto_reconnect=False)
 
 	def destroySession(self):
-		from qshot.sql.session import _make_things_fail, SESSION
+		from qshot.sql.model import Shot
+		from qshot.sql.session import SESSION
 		SESSION.SHOW_DIALOG_HACK = self.appx.gui.show_info
 		try:
-			_make_things_fail()
+			shot = Shot(code=[1,2,3])
+			shot.add_to_session()
+			shot.commit(auto_reconnect=False)
 		except Exception as err:
 			self.appx.gui.show_traceback(err)
 

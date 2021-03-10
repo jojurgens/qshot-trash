@@ -22,9 +22,9 @@ else:
 	import qshot.config
 
 	"""
-	Uncomment the call to ``_override_execute()`` in order to patch into
-	SqlAlchemy so that all queries to the database are printed.
-	There's probably a proper way to do this, but since this is only for
+	Uncomment the call to ``_execute_query_with_print()`` below, in order to
+	hack into SqlAlchemy so that all queries to the database are printed.
+	Since this is only for
 	testing, this kind of silly hack will do.
 	"""
 	#from helpers import _execute_query_with_print
@@ -42,22 +42,22 @@ def init(database  = _dbconfig.database,
          in_memory = _dbconfig._in_memory,
          sqlite_path = _dbconfig._sqlite_path,
          echo      = False,
-         create    = False,
+         create_tables    = False,
          event_logging = True):
 
 	if os.getenv('QSHOT_SQLITE','') in ('1','True') and database.lower()=='mysql':
-		raise EnvironmentError('MySql specified, but QSHOT_SQLITE is True')
+		raise qshot.ArgumentError('MySql specified, but QSHOT_SQLITE is True')
 
 	if database == 'sqlite':
 		if sqlite_path:
 			if in_memory:
 				raise qshot.ArgumentError("sqlite_path and in_memory can't both be True")
 			url_sqlite = 'sqlite:///' + sqlite_path
-			create =  not os.path.exists(sqlite_path)
+			create_tables =  not os.path.exists(sqlite_path)
 			engine = sqlalchemy.create_engine(url_sqlite, echo=echo)
 		else:
 			engine = sqlalchemy.create_engine('sqlite:///:memory:', echo=echo)
-			create = True
+			create_tables = True
 	else:
 		if qshot.sql.CONNECTION_POOLING:
 			# Impose a limit on the number of open connections
@@ -71,19 +71,16 @@ def init(database  = _dbconfig.database,
 		                                  poolclass = poolclass,
 		                                  convert_unicode = True)
 
-	if create:
-		# todo: check if table exists
-		tm = time.time()
+	if create_tables:
 		import model
 		base.DeclarativeBase.metadata.create_all(engine)
-		##print('DeclarativeBase.metadata.create_all(engine) - {:.2f} sec'.format(time.time()-tm)
 
 	# scoped: http://stackoverflow.com/questions/9619789/sqlalchemy-proper-session-handling-in-multi-thread-applications
 	sessionmaker = sqlalchemy.orm.sessionmaker(bind=engine)
 	session = sessionmaker()
 	session._ENGINE = engine
 
-	if event_logging and not create:
+	if event_logging and not create_tables:
 		import qshot.sql.events as events
 		events._install_event(session, 'after_commit', events.after_commit)
 		events._install_event(session, 'before_flush', None)
@@ -91,10 +88,11 @@ def init(database  = _dbconfig.database,
 	try:
 		if qshot.sql._SESSION_TIMES_CONNECTED < 3:# or qshot._KARDEMOMME_FIXES:
 			tm = time.time()
-		if os.getenv('QSHOT_SQLITE'):
-			session._CONNECTION_ID = 1234567890
-		else:
-			session._CONNECTION_ID = session.execute('SELECT CONNECTION_ID()').fetchall()[0][0]
+		if qshot.sql.SESSION_GET_CONNECTION_ID:
+			if os.getenv('QSHOT_SQLITE'):
+				session._CONNECTION_ID = 1234567890
+			else:
+				session._CONNECTION_ID = session.execute('SELECT CONNECTION_ID()').fetchall()[0][0]
 		session._OPENED = dt.datetime.now()
 
 		if qshot.sql._SESSION_TIMES_CONNECTED < 3:# or qshot._LOCATION=='kristiansand':
@@ -108,13 +106,14 @@ def init(database  = _dbconfig.database,
 
 	except Exception as err:
 		qshot.RAISE_HELL('Init db failed')
-		session._CONNECTION_ID = repr(err)
+		if qshot.sql.SESSION_GET_CONNECTION_ID:
+			session._CONNECTION_ID = repr(err)
 		session._OPENED = dt.datetime.now()
 	qshot.sql._SESSION_TIMES_CONNECTED += 1
 	return session
 
 
-def _init_events(): # huh?
+def _init_events(): # huh? This doesnt actually do much, does it?
 	if qshot.database_config.sqlite:
 		raise qshot.exc.DatabaseError('sqlite')
 
@@ -130,21 +129,13 @@ def _init_events(): # huh?
 		invocation process, including encoding errors and other statement
 		validation errors. Other areas in which the event is invoked include
 		transaction begin and end, result row fetching, cursor creation."""
-		print('SESSION invalidate')
+		print('qshot.sql.session: SESSION invalidate')
 		if str(args[0].original_exception) == "OperationalError(2006, 'MySQL server has gone away')":
 			print('CONNECTION ERROR')
 
-
-def _make_things_fail():
-	"""Purposely do something that will invalidate the session.
-	This is to test Qshot's automatic reconnect functionality."""
-	import model
-	shot = model.Shot(code=[1,2,3])
-	shot.add_to_session()
-	shot.commit(auto_reconnect=False)
-
 def setup_session():
 	global SESSION, EVENTLOG_SESSION
+
 	if not qshot.sql.FLASK_SQA_HACK and not os.getenv('CREATING_DB', None):
 		# The main session
 		SESSION = init()

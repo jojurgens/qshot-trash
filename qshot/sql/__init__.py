@@ -4,6 +4,9 @@ import os, sys
 import _qshot_bootstrap
 _qshot_bootstrap.bootstrap_sqalchemy()
 
+# 2021 refactor events party
+REFACTOR2021 = True
+SESSION_GET_CONNECTION_ID = not REFACTOR2021
 TABLES_JOIN = {}
 """Filled by qshot.sql.helpers.setup_many_to_many()"""
 

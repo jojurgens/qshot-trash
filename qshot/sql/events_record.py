@@ -1,3 +1,4 @@
+
 from __future__ import print_function
 
 import time
@@ -87,6 +88,9 @@ class EventLog(DeclarativeBase):
 	entity_id      = sq.Column(sq.Integer, nullable=True, index=True)
 	projectname    = sq.Column(sq.String(64), nullable=True)
 	project_id     = sq.Column(sq.Integer, nullable=True, index=True)
+
+	def __init__(self, *args, **kwargs):
+		DeclarativeBase.__init__(self, *args, **kwargs)
 
 	def add_to_session(self):
 		self._ENTITIES.append(self)
