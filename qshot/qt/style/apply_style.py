@@ -132,7 +132,7 @@ def applyQDarkStyleSheet(qt_version=_qshot_bootstrap.QT_VERSION):
 	print('Made Qshot look like crap in {0:.2f} seconds'.format(time.time()-tm))
 
 
-def applyStyle(name, qt_version='', **kwargs):
+def applyStyle(name='dark', qt_version='', **kwargs):
 	name = (name or '').lower()
 	if name=='none':
 		return

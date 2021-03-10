@@ -7,6 +7,7 @@ manually through DragonFrame are not visible to Qshot by default. This is an
 annoying limitation perhaps, but not as annoying as DragonFrame enforcing
 their naming conventions on everyone in the first place!
 """
+from __future__ import print_function
 import time
 
 # ------------------------------------------------------------------------------
@@ -25,7 +26,7 @@ import qshot.sm.takepaths as take_paths
 import qshot.sm.slatepaths as slatepaths
 
 def _print(x):
-	print x
+	print( x)
 	sys.stdout.flush()
 
 def import_take(target_take, sourcedir, dry_run=False):
@@ -43,8 +44,14 @@ def import_take(target_take, sourcedir, dry_run=False):
 	  * Don't bother with thumbnails, they're recreated by Dragon
 	"""
 	sourcedir = Path(sourcedir)
+	if sourcedir.ext2=='xml':
+		sourcedir = sourcedir.parent
+	elif not Path(sourcedir, 'take.xml').exists():
+		raise Exception('Not a valid Dragonframe take folder')
 	take = api.resolve('Take', target_take)
 	slate = take.slate
+
+	_print( 'Importing to %s on %s' % (take, slate))
 	#def get_paths(arg = '',
 	#		  slatecode = '',
     #          seqname = '',
@@ -75,36 +82,36 @@ def import_take(target_take, sourcedir, dry_run=False):
 		MOVE['backup'] = [backup[0], targetpaths['backup_dir']]
 
 	if feed:
-##		print 'Move feed:%s\n%s\n' % (backup[0], targetpaths['feed_dir'])
+##		print( 'Move feed:%s\n%s\n' % (backup[0], targetpaths['feed_dir']))
 		MOVE['feed'] = [feed[0], targetpaths['feed_dir']]
 
 	if exposures:
 		MOVE['exposures'] = []
 
 	# make backup of any existing take/.xml file in target dir
-	_copy_take_xml(targetpaths, sourcedir, dry_run)
-	print '-'*120
+	_copy_stuff(targetpaths, sourcedir, dry_run)
+	print( '-'*120)
 
 	# copy feed and hq
 	if feed:
 		_copy_feed(feed, targetpaths, dry_run)
-		print '-'*120
+		print( '-'*120)
 		_copy_hq(feed, exposures, targetpaths, dry_run)
-		print '-'*120
+		print( '-'*120)
 
 	# copy exposure folders
 	_copy_exposures(exposures, targetpaths, dry_run)
 
 	# Update Take database record
-	from qshot.sql.model import Take
-	take = Take.find_by(**target_take)
-	if take:
-		print 'Using take %s' % take
-	else:
-		print 'Could not find matching take in database: %s' % target_take
+	#from qshot.sql.model import Take
+	#take = Take.find_by(**target_take)
+	#if take:
+	#	print 'Using take %s' % take
+	#else:
+	#	print 'Could not find matching take in database: %s' % target_take
 
-	if not dry_run and take:
-		take = take[0]; isinstance(take, Take)
+	if not dry_run:
+		#take = take[0]; isinstance(take, Take)
 		comment = 'Footage copied from %s' % sourcedir
 		if take.comment and take.comment.strip():
 			take.comment += '\n'+comment
@@ -118,22 +125,33 @@ def import_take(target_take, sourcedir, dry_run=False):
 		scan.scan_takedir(take, refresh_thumbnail=True)
 
 
-
-def _copy_take_xml(targetpaths, sourcedir, dry_run):
+def _copy_stuff(targetpaths, sourcedir, dry_run):
 	#if Path(sourcedir, 'take.xml') == targetpaths['xml']:
 	#	raise OSError('The source and target takes appear to be the same')
-	_print('Copy take.xml:\n    %s/take.xml\n    %s' % (sourcedir, targetpaths['xml']))
-	if not dry_run:
-		if targetpaths['xml'].exists():
-			xml_backup = Path(targetpaths['xsheet'] + '.backup%i' % 1)
+	#_print('Copy take.xml:\n    %s/take.xml\n    %s' % (sourcedir, targetpaths['xml']))
+	#if not dry_run:
+	targetdir = targetpaths.take_dir
+	for sourcefile, targetfile in (
+	    (Path(sourcedir, 'take.xml'),    Path(targetdir, 'take.xml')),
+	    (Path(sourcedir, 'qshot.json'),  Path(targetdir, 'qshot.json')),
+	    (Path(sourcedir, 'rtshoot/camera.usda'), Path(targetdir, 'rtshoot/camera.usda'))):
+		if sourcefile.exists():
+			_print('%s:' % sourcefile.name)
+		else:
+			continue
+
+		if targetfile.exists():
+			backup = Path(targetfile + '.backup%i' % 1)
 			i = 1
 			for i in range(2,100):
-				if not xml_backup.exists():
+				if not backup.exists():
 					break
-				xml_backup = Path(targetpaths['xsheet'] + '.backup%i' % i)
-			targetpaths['xml'].rename(xml_backup)
-		Path(sourcedir, 'take.xml').copy(targetpaths['xml'])
-
+				backup = Path(targetfile + '.backup%i' % i)
+			_print('Backup existing %s to %s'
+			       % (targetfile.name, backup.name))
+			if not dry_run:
+				targetfile.rename(backup)
+		_print('Copy %s\n  to %s\n' % (sourcefile, targetfile))
 
 def _copy_feed(feed, targetpaths, dry_run):
 	sourcefiles = feed[0].files(['*.jpg'])
@@ -212,6 +230,7 @@ def _copy_exposures(exposures, targetpaths, dry_run):
 ##	            dry_run = True)
 
 if __name__=='__main__':
+	# -take_id 11255   -sourcedir N:\kardemommeby\feature\output\shoot\slate_1404.dgn\slate_1404_Take_Beauty-t1   -dry_run
 	import argparse
 	parser = argparse.ArgumentParser()
 	parser.add_argument('-take_id', type=int, help='The take that we want to import footage into')
@@ -221,15 +240,15 @@ if __name__=='__main__':
 
 	import_take(args.take_id, args.sourcedir, args.dry_run)
 
-	if dry_run:
-		print '\n', '-' * 80
-		print 'The above is just a preview of what files will be imported.'
-		print 'If all looks good, go ahead and do it for real\n'
-		print '-' * 80
+	if args.dry_run:
+		print('\n', '-' * 80)
+		print('The above is just a preview of what files will be imported.')
+		print('If all looks good, go ahead and do it for real\n')
+		print('-' * 80)
 	else:
-		print '\n', '-' * 80
-		print 'DONE!'
-		print 'Please run Refresh Take in Qshot and check the footage in Rv'
-		print 'Also not that the source footage has been copied, not moved, '
-		print 'so you should delete it if you\'re absolutely sure it\'s safe.'
-		print '-' * 80
+		print('\n', '-' * 80)
+		print('DONE!')
+		print('Please run Refresh Take in Qshot and check the footage in Rv')
+		print('Also note that the source footage has been copied, not moved, ')
+		print('so you should delete it if you\'re absolutely sure it\'s safe.')
+		print('-' * 80)

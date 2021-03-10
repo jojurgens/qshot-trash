@@ -26,7 +26,10 @@ through Dragon, and want it to become q001.0_s001.0_anim1_t1:
 # Do the import
 # Refresh Qshot, check the take in Rv and finish it in Qshot
 """
-from qshot.qt.process_dialog import *
+import sys
+import qshot
+from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import process_dialog
 import qshot.icons2 as qicons
 from qshot import Path
 
@@ -41,14 +44,14 @@ class ImportTakeDialog(QtGui.QDialog):
 		self.setWindowTitle('Import Take')
 		self.setWindowIcon(qicons.actions.install.QIcon)
 
-class ImportTakeProgressWidget(ProcessWidget):
+class ImportTakeProgressWidget(process_dialog.ProcessWidget):
 	def __init__(self, parent, target_take):
 		self._target_take = target_take
 		self.commands = None
 		super(ImportTakeProgressWidget, self).__init__(parent)
 
-	def build(self, showStartButton=False):
-		super(ImportTakeProgressWidget, self).buildWidget(False)
+	def buildWidget(self, showStartButton=False):
+		super(ImportTakeProgressWidget, self).buildWidget(False, simplified=True)
 		from qshot.qt.widgets import pathWidget, separator
 
 		self._path = pathWidget.PathWidget(self, fileMode='ExistingFile')
@@ -75,21 +78,25 @@ class ImportTakeProgressWidget(ProcessWidget):
 		self.verticalLayout.insertWidget(i, lab3); i += 1
 		self.verticalLayout.insertWidget(i, self.runButton); i += 1
 
+	def _runButtonClicked(self):
+		#self.commands = [[process_dialog.__file__, 'hello %i' % i] for i in range(10)]
+ 		#self.run(self.commands.pop(0))
+		self.run(dry_run=True)
 
 	def run(self, dry_run):
 		sourcepath = self._path.text().replace('"','')
 		if not sourcepath:
-			QtGui.QMessageBox.warning(self, 'Bom Dah Boom',
+			QtGui.QMessageBox.warning(self, "Stuff ain't right",
 			                          'No take.xml selected',
 			                          QtGui.QMessageBox.Ok)
 			return
 		if not Path(sourcepath).exists():
-			QtGui.QMessageBox.warning(self, 'Bom Dah Boom',
+			QtGui.QMessageBox.warning(self, 'Not the way to do it',
 			                          'Source take.xml does not exist',
 			                          QtGui.QMessageBox.Ok)
 			return
 		if not sourcepath.endswith('xml'):
-			QtGui.QMessageBox.warning(self, 'Bom Dah Boom',
+			QtGui.QMessageBox.warning(self, 'Wrongness',
 			                          'Please select a take.xml file',
 			                          QtGui.QMessageBox.Ok)
 			return
@@ -108,34 +115,33 @@ class ImportTakeProgressWidget(ProcessWidget):
 		#self.progressLabel.setText('Running %i of %i jobs' % (num, self.count))
 		#if isinstance(command, basestring):
 		#	command = [command]
-		args = self._target_take.copy()
-		args['sourcedir'] = Path(sourcepath).parent
+		#args = self._target_take.copy()
+		#args['sourcedir'] = Path(sourcepath).parent
 ##		args['dry_run'] = str(dry_run)
 		command = [qshot.ROOT + r'\sm\footage\import_take.py',
-		            args['projectname'], args['seqname'], args['shotname'], args['layer'],
-		            str(args['takenum']), args['sourcedir'], str(dry_run)]
+		            '-take_id', str(self._target_take),
+		            '-sourcedir', sourcepath]
+		if dry_run or 1:
+			command.append('-dry_run')
 		#           '{projectname} {seqname} {shotname} {layer} {takenum} "{sourcedir}" {dry_run}')\
 		#    .format(**args)
-		print ' '.join(command)
+		print ' '.join(map(str, command))
 		self.process.start(qshot._PYTHON, command)
 
 
-	def commandDone(self):
+	def commandDone(self, *x):
 		self.finished.emit()
 		self._running = False
 		self.runButton.setEnabled(True)
 
 if __name__ == '__main__':
 	commands = [[__file__, x] for x in list('abcdefg')]
-	from qshot.qt.darkscheme import applyScheme
+	from qshot.qt.style import applyStyle
 	app = QtGui.QApplication([])
 	# G:/solan3/footage/q001.0/shots/q001.0_s019.0/take/q001-0_s019-0.dgn/q001-0_s019-0_Take_anim1-t1/take.xml
-	ui = ImportTakeDialog(None, {'projectname': 'solan3',
-	                             'seqname':  'q020.0',
-	                             'shotname': 'q020.0_s018.0',
-	                             'layer':    'anim1',
-	                             'takenum': 1})
+	ui = ImportTakeDialog(None, 11255)
 	ui.resize(1000,700)
+	ui._progressWidget._path.setText(r'"N:\kardemommeby\feature\output\shoot\slate_1404.dgn\slate_1404_Take_Beauty-t1\take.xml"')
 	ui.show()
-	applyScheme(ui)
+	applyStyle()
 	sys.exit(app.exec_())

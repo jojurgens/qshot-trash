@@ -84,8 +84,7 @@ class ProcessWidget(QtGui.QWidget):
 			self.runButton.setStyleSheet(colorconf.BUTTON_CSS['blue'])
 			self.runButton.setFixedWidth(100)
 			if showStartButton:
-				self.runButton.clicked.connect(
-					lambda: self.run(self.commands.pop(0)))
+				self.runButton.clicked.connect(self._runButtonClicked)
 			else:
 				self.runButton.hide()
 
@@ -119,7 +118,8 @@ class ProcessWidget(QtGui.QWidget):
 
 		bottomLayout.addWidget(self.progressLabel)
 		bottomLayout.addWidget(self.progressBar)
-		bottomLayout.addWidget(self.runButton)
+		if hasattr(self, 'runButton'):
+			bottomLayout.addWidget(self.runButton)
 
 		# QProcess object for external qapp
 		self.process = QtCore.QProcess(self)
@@ -138,6 +138,9 @@ class ProcessWidget(QtGui.QWidget):
 		# Disable the button when process starts, and enable it when it finishes
 		self.process.started.connect(lambda: self.runButton.setEnabled(False))
 		self.process.finished.connect(lambda x: self.commandDone(x))
+
+	def _runButtonClicked(self):
+		self.run(self.commands.pop(0))
 
 	def run(self, command=None):
 		command = command or self.commands.pop(0)
