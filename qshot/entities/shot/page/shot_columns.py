@@ -140,8 +140,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			    ('Version>status',         'Ver Status',            'str',     False,   {'textColor': grey}),
 			    ('Version>source_in',      'Ver In',                'int',     False,   {'textColor': grey}),
 			    ('Version>source_out',     'Ver Out',               'int',     False,   {'textColor': grey}),
-			    ('Version>source_in',      'Ver Head',              'int',     False,   {'textColor': grey}),
-			    ('Version>source_out',     'Ver Tail',              'int',     False,   {'textColor': grey}),
 			    ('Version>length',         'Ver Length',            'int',     False,   {'textColor': grey}),
 			    ('Version>oldest',         'Ver Oldest Frame',      'datetime',False,   {'textColor': grey}),
 			    ('Version>newest',         'Ver Newest Frame',      'datetime',False,   {'textColor': grey}),
