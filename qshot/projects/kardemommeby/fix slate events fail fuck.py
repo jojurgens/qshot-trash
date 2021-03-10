@@ -30,7 +30,7 @@ slatecols = (
 if __name__=='__main__':
 	slates = _sq_exe("SELECT * FROM Slate"
 					 " WHERE takecount > 0"
-					 " AND (lens='' OR lens='lighting_camera' OR camera_assistant=''"
+					 " AND (lens='' OR lighting_camera='' OR camera_assistant=''"
 	                 "      OR camera='' OR aperture='')"
 	                 " AND retired=0")
 
@@ -54,7 +54,7 @@ if __name__=='__main__':
 						events[-1]['column'] = col
 						fails[slate_id].append(events[-1])
 						print('%s (%s) - %s = %s' % (slate['code'], slate['name'], col, events[-1]['old_value']))
-
+	print('Checked %i slates' % len(slates))
 	for slate_id, fuck in fails.items():
 		slate = api.resolve('Slate', slate_id, precommit=False)
 		print(slate)

@@ -544,4 +544,4 @@ if __name__=='__main__':
 	else:
 		operation = sys.argv[1] if len(sys.argv)>1 else 'all'
 		run(operation)
-		#Set thumbnail on teste37363
+		#Set thumbnail on teste37363s
