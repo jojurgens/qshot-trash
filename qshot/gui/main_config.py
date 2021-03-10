@@ -203,6 +203,10 @@ class GuiConfig(object):
 		_fix_string_bools(settings)
 		self.savedQsettings = settings
 
+
+		# Some kind of fuckedup SQL error causes massive startup failure if initial page is Take
+		if self.savedQsettings['initial_page'] == 'Take':
+			self.savedQsettings['initial_page'] = 'Shot'
 		_PREFSLOG.debug('Read settings in %s seconds'%round(time.time()-tm, 4))
 
 	def set_defaults(self):
