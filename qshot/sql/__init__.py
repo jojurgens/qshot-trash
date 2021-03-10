@@ -8,6 +8,8 @@ _qshot_bootstrap.bootstrap_sqalchemy()
 REFACTOR2021 = True
 EVENTS_SEPARATE_SESSION = not REFACTOR2021
 SESSION_GET_CONNECTION_ID = not REFACTOR2021
+SESSION_AS_LIST = not REFACTOR2021
+
 TABLES_JOIN = {}
 """Filled by qshot.sql.helpers.setup_many_to_many()"""
 

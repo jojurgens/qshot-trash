@@ -161,10 +161,13 @@ def replace_sessions(caller='', print_=False, exception=None, _log_warning=True)
 	reload(session)
 	session.SHOW_DIALOG_HACK = SHOW_DIALOG_HACK
 
-	if Base._SESSION:
-		Base._SESSION[0] = session.SESSION
+	if qshot.sql.SESSION_AS_LIST:
+		if Base._SESSION:
+			Base._SESSION[0] = session.SESSION
+		else:
+			Base._SESSION = [session.SESSION]
 	else:
-		Base._SESSION = [session.SESSION]
+		Base._SESSION = session.SESSION
 	events.EventLog._SESSION = session.EVENTLOG_SESSION
 
 	if SHOW_DIALOG_HACK:

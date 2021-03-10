@@ -55,7 +55,8 @@ class RequiredFieldMissing(Exception):
 
 class Base(object):
 	_log = loggers.getLogger('qshot.api.sql.model')
-	_SESSION = []
+
+	_SESSION = [] if qshot.sql.SESSION_AS_LIST else None
 	EXCEPTION_CALLBACK = None
 	_force_project = None # maya backwards compatibility hack
 
@@ -248,14 +249,21 @@ class Base(object):
 	def _get_session(cls):
 		if not cls._SESSION:
 			import qshot.sql.session
-			cls._SESSION.append(qshot.sql.session.SESSION)
+			if qshot.sql.SESSION_AS_LIST:
+				cls._SESSION.append(qshot.sql.session.SESSION)
+			else:
+				cls._SESSION = qshot.sql.session.SESSION
+				assert not isinstance(cls._SESSION, list)
 			msg = 'init session (%s)' % str(cls._SESSION).split(' ')[-1][:-1]
 			cls._log.info(msg, classname=cls.__name__)
 		import qshot.sql
 		if qshot.sql.PRINT_SESSION_ID:
 			print('get', str(cls._SESSION).split(' ')[-1][:-1])
 
-		return cls._SESSION[0]
+		if qshot.sql.SESSION_AS_LIST:
+			return cls._SESSION[0]
+		else:
+			return cls._SESSION
 
 	_get_session = classmethod(_get_session)
 
@@ -273,15 +281,19 @@ class Base(object):
 
 	@classmethod
 	def _auto_replace_session(cls):
-		if cls._SESSION and not cls._SESSION[0].is_active:
-			pass #cls._replace_sessions(caller='query', print_=True)
-		elif not qshot.sql.AUTO_REPLACE_SESSION:
+		if not cls._SESSION:
+			return
+		elif qshot.sql.SESSION_AS_LIST:
+			session = cls._SESSION[0]
+		else:
+			session = cls._SESSION
+		#if session and not session.is_active:
+		#	pass #cls._replace_sessions(caller='query', print_=True)
+		if not qshot.sql.AUTO_REPLACE_SESSION:
 			return
 
 		# OH MY GOD I HOPE THIS WORKS!!!!! 2020-01-22
-		if cls._SESSION:
-			session = cls._SESSION[0]
-
+		if session:
 			if not session.is_active:
 				sqh.replace_sessions(caller='Base._auto_replace_session 2', print_=True)
 

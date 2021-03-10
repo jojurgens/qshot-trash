@@ -476,7 +476,7 @@ class Application(object):
 		try:
 			import qshot.sql.session as session
 			session.SESSION.close()
-			if session.EVENTLOG_SESSION:
+			if getattr(session, 'EVENTLOG_SESSION'):
 				session.EVENTLOG_SESSION.close()
 		except Exception as err:
 			if 'Lost connection to MySQL server during query' not in str(err):
