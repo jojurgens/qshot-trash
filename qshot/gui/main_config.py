@@ -203,16 +203,17 @@ class GuiConfig(object):
 		_fix_string_bools(settings)
 		self.savedQsettings = settings
 
-		if 'Cache' in str(self.savedQsettings['initial_project']):
-			# initial_project is supposed to only be project.code, but
-			# at some point the whole api.ProjectCache object was saved
-			##qshot.RAISE_HELL('initial_project is ProjectCache')
-			prj = self.savedQsettings['initial_project']
-			initialProject = {k: prj[k] for k in ('code', 'name', 'id', 'technique')}
-			self.savedQsettings['initial_project'] = initialProject
+		if self.savedQsettings.get('initial_project') \
+		   and not isinstance(self.savedQsettings['initial_project'], basestring):
+			try:
+				self.savedQsettings['initial_project'] = self.savedQsettings['initial_project']['code']
+			except:
+				self.savedQsettings['initial_project'] = 'qshot_test_project'
+		else:
+			self.savedQsettings['initial_project'] = 'qshot_test_project'
 
 		# Some kind of fuckedup SQL error causes massive startup failure if initial page is Take
-		if self.savedQsettings['initial_page'] == 'Take':
+		if self.savedQsettings.get('initial_page') == 'Take':
 			self.savedQsettings['initial_page'] = 'Shot'
 		_PREFSLOG.debug('Read settings in %s seconds'%round(time.time()-tm, 4))
 
@@ -294,7 +295,7 @@ class GuiConfig(object):
 			else:
 				set_preference_value(self.app18, qsettings, 'GuiConfig.save', k, v)
 
-		if 'Cache' in str(SAVE['initial_project']):
+		if not isinstance(SAVE.get('initial_project'), basestring):
 			# initial_project is supposed to only be project.code, but
 			# at some point the whole api.ProjectCache object was saved
 			qshot.RAISE_HELL('initial_project is ProjectCache')

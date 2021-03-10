@@ -332,8 +332,8 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 		if _qshot_bootstrap.GLOBAL_ARGS.database:
 			msg = ('QShot is running with a test database. Data will not be visible'
-				   ' in normal Qshot, so go crazy and break things! Just remember'
-				   ' that the data may be restored to default at any moment,'
+				   ' in normal Qshot, so go crazy and break things!'
+				   '\nKeep in mind that data may be restored to default at any moment,'
 				   ' and can not be exported to normal QShot, so this is for testing only.')
 			QtGui.QMessageBox.warning(self, 'Testy Database Warning', msg)
 
@@ -833,7 +833,11 @@ class PageLoader(object):
 ##		w.statusbar_contents.set_info('', 'setProject')
 
 		if isinstance(project, basestring):
-			project = w.config_global.projects.get(project)
+			try:
+				project = qshot.api.ProjectCache.get(project)
+			except:
+				# Requested project doesnt actually exist. This bug has never actually happened
+				project = qshot.config.projects.default_projects['default']
 		self._log.debug('Set project: %s' % project['code'])
 
 		if  'config' not in project:
@@ -974,8 +978,10 @@ def main(splashscreen=_SPLASHSCREEN):
 
 if __name__=='__main__':
 	# -sqlite -sqlite_file . -create_demo_project
+	# -database mysql://Qshot_root:@qman.qvisten.no:3306/qshot4
 	# -database mysql://qa_qshot_user:brusen-dyrket-Qvisten-99@10.40.10.1:3306/qa_qshot4
-	# -database mysql://qa_qshot_user:brusen-dyrket-Qvisten-99@10.40.10.1:3306/qa_qshot4
+	# -database mysql://root:WoZZ3mnqY7wtOoOI8viv@10.1.0.49:3306/qshot4_migration
+	# python C:\qvisten_pipeline\qshot\qshot-master\qshot\gui\main.py -database mysql://root:WoZZ3mnqY7wtOoOI8viv@10.1.0.49:3306/qshot4_migration
 	if _qshot_bootstrap._UNKOWN_ARGS:
 		raise RuntimeError('unrecognized arguments: %s' % ', '.join(_qshot_bootstrap._UNKOWN_ARGS))
 	main()
