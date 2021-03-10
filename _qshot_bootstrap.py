@@ -2,7 +2,7 @@ from __future__ import print_function as _print_function
 import os, sys, socket, time, datetime, argparse
 
 # deploy 3.3.1-beta8, 3.5_alpha27e
-__version__ = '3.3.1-beta8'
+__version__ = '3.3.1-beta9'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
 
