@@ -1409,7 +1409,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 
 	#duration    = _DEFERRED(sq.Column(sq.Float, nullable=True))
 	#duration_str= _DEFERRED(sq.Column(sq.String(32)))
-	_note_count = sq.Column(sq.String, nullable=True, info={'no_events': True})
+	_note_count = sq.Column(sq.String(256), nullable=True, info={'no_events': True})
 	_metadata   = sq.Column(sq.VARCHAR(9000), info={'no_events': True})
 
 	@property
@@ -2420,7 +2420,7 @@ _HAS_CUSTOM_COLUMNS = ['Shot']
 
 _dbconf = qshot.database_config
 if not qshot.sql.FLASK_SQA_HACK\
-   and not (_dbconf.sqlite is True and _dbconf._sqlite_events is False):
+   and not (_dbconf.sqlite and not qshot.sql.EVENTS_SQLITE):
 	import session
 	_events._install_table_events(TABLES)
 del cap, t, k, v

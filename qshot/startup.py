@@ -74,47 +74,24 @@ class LoggedInUser(object):
 	_get_user_shortname=classmethod(_get_user_shortname)
 
 	def _get_user(cls):
-		if cls._USERNAME in ('qshot', 'qube', 'deadline'):
-			if cls._USER is None or cls._USER.code not in ('qshot', 'qube', 'deadline'):
-				from qshot.sql.model import User
-				cls._USER = User.find_one(User.name=='Qshot Admin', precommit=False) # this causes some problems with events.py, it seems
-			return cls._USER
+		from qshot.sql.model import User
 
-		if cls.FAEN_I_HELVETE:
-			if not cls._USER:
-				from qshot.sql.model import User
+		if not cls._USER:
+			if os.getenv('QSHOT_SQLITE'):
+				import qshot.startup
+				cls._USER = qshot.startup.create_default_user('Demo User', 'demo_user')
+			elif cls._USERNAME in ('qshot', 'qube', 'deadline', 'admin'):
+				if cls._USER is None or cls._USER.code not in ('qshot', 'qube', 'deadline', 'admin'):
+					cls._USER = User.find_one(User.code=='qshot', precommit=False)
+			else:
+
 				# Do not precommit this query - User may be fetched by an SqlAlchemy
 				# event in the middle of another commit!
 				users = User.find(User.login==cls._USERNAME, precommit=False)
 				if len(users)==1:
 					cls._USER = users[0]
 				else:
-					user = User.find(User.shortname=='Unknown User',
-					                 precommit=False)
-					if user:
-						cls._USER = user
-					elif os.getenv('QSHOT_SQLITE'):
-						import qshot.startup
-						cls._USER = qshot.startup.create_default_user('Demo User')
-					else:
-						raise('No user found')
-		else:
-			if [os.getenv('QSHOT_SQLITE'), os.getenv('RUNNING_UNITTEST')]==['True', 'True']:
-				cls._USERNAME = 'unittest-user'
-				assert _qshot_bootstrap.USERNAME == 'unittest-user'
-
-			if not cls._USER:# or cls._USER.shortname!=cls._USERNAME:
-				#if [os.getenv('QSHOT_SQLITE'), os.getenv('RUNNING_UNITTEST')==['True', 'True']:
-				#    cls._USER = cls._make_unittest_default_user()
-				from qshot.sql.model import User
-				# Do not precommit this query - User may be fetched by an SqlAlchemy
-				# event in the middle of another commit!
-				users = User.find(User.login==cls._USERNAME, precommit=False)
-				if len(users)==1:
-					cls._USER = users[0]
-				else:
-					cls._USER = User.find_one(User.shortname=='Unknown User',
-						                      precommit=False)
+					cls._USER = User.find_one(User.login=='Unknown User', precommit=False)
 		return cls._USER
 	_get_user=classmethod(_get_user)
 
@@ -168,11 +145,22 @@ class LoggedInUser(object):
 		cls._USER = None
 
 
-def create_default_user(name='unittest-user'):
+def create_default_user(name='unittest-user', code=''):
 	"""
 	Create current user (qshot.LoggedInUser) so that tests running with an
 	empty SqLite db won't fail.
 	"""
+
+	import qshot
+	import qshot.sql.model as m
+	import qshot.sql.events
+
+	qshot.USERNAME = name
+	users = m.User.find(m.User.login==name, precommit=False)
+	if users:
+		return users[0]
+
+	qshot.sql.events.NO_EVENTS2 = True
 	global USERNAME
 	os.environ['DONT_SET_USER'] = '1'
 	if os.name=='nt':
@@ -180,24 +168,19 @@ def create_default_user(name='unittest-user'):
 	else:
 		os.environ['USERNAME'] = name
 
-	import qshot
-	import qshot.startup as startup
-	import qshot.sql.model as m
-
-	USERNAME = name
+	#USERNAME = name
 	qshot.USERNAME = name
+	code = code or name
+	user = m.User(code=code,
+                  shortname=code,
+                  name = name,
+                  email= name+'@qvisten.no',
+                  login=name)
+	user.add_to_session(commit=True)
 
-	user = m.User.find(m.User.login==name, precommit=False)
-	if not user:
-		user = m.User(code=name,
-			          shortname=name,
-			          email= name+'@qvisten.no',
-			          login=name)
-		user.add_to_session()
-	else:
-		user = user[0]
-	startup.LoggedInUser._USER = user
+	LoggedInUser._USER = user
 	del os.environ['DONT_SET_USER']
+	qshot.sql.events.NO_EVENTS2 = False
 	return user
 
 # -----------------------------------------------------------------------------
@@ -406,8 +389,10 @@ def create_demo_project():
 	#			              project=project, source_in=1, source_out=num, length=num)
     #
 	#	project.add_to_session(commit=True)
-
-	if not m.Project.find(m.Project.code=='demo_project'):
+	prj = m.Project.find(m.Project.code=='demo_project')
+	if prj:
+		return prj[0]
+	else:
 		sys.path.append(qshot.PACKAGE_ROOT + '\\tests')
 		import _setup_testdata
 

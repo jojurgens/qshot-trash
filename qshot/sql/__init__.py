@@ -1,3 +1,7 @@
+# Run qshot.sql.util.create_db to set up a new database
+# Start Qshot with these arguments to run a test SQLite version
+# -sqlite -create_demo_project
+
 from __future__ import print_function
 import os, sys
 
