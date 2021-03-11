@@ -52,11 +52,11 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				        icon = qicons2.apps.rv,
 				        enabled = len(self.selected)==2,
 				        actionName = 'take_wipe_selected')
-		self.makeAction('Compare Denoise/Cleanup',
-				        lambda *x: take_actions.rv_compare(self, 'wipe_denoise_cleanup'),
-				        icon = qicons2.apps.rv,
-				        enabled = len(self.selected)==1,
-				        actionName = 'take_denoise_cleanup')
+		##self.makeAction('Compare Denoise/Cleanup',
+		##		        lambda *x: take_actions.rv_compare(self, 'wipe_denoise_cleanup'),
+		##		        icon = qicons2.apps.rv,
+		##		        enabled = len(self.selected)==1,
+		##		        actionName = 'take_denoise_cleanup')
 		self.addSeparator()
 
 
@@ -70,62 +70,62 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				        icon = qicons2.actions.search,
 				        actionName = 'take_refresh_take_data')
 
-		self.makeAction('Check Conform',
-				        self.check_conform,
-				        icon = qicons.qshot.conform,
-				        actionName = 'take_check_conform')
-		self.addSeparator()
-
-		if TAKE_RESIZE:
-			self.makeAction('Imagemagick Resize',
-						    self.convert_take,
-						    icon = qicons2.qshot.processing)
+		##self.makeAction('Check Conform',
+		##		        self.check_conform,
+		##		        icon = qicons.qshot.conform,
+		##		        actionName = 'take_check_conform')
+		##self.addSeparator()
+        ##
+		##if TAKE_RESIZE:
+		##	self.makeAction('Imagemagick Resize',
+		##				    self.convert_take,
+		##				    icon = qicons2.qshot.processing)
 
 
 		# Solan 3 hack - Alvaro wanted to make the clipped denoise template default
 		# Should have dbconfig for selecting template!
-		tpl = r"\\smfile01\feature\solan3\footage\templates\solan3_denoise_template_J_OPS_clip_v001.nk"
-		makeAction(self, 'Submit Nuke Denoise (clip)',
-	               partial(self.submit_denoise, five_k=False, template=tpl),
-	               icon = qicons2.apps.qube_noise,
-	               actionName = 'take_submit_denoise_clip')
+		##tpl = r"\\smfile01\feature\solan3\footage\templates\solan3_denoise_template_J_OPS_clip_v001.nk"
+		##makeAction(self, 'Submit Nuke Denoise (clip)',
+	    ##           partial(self.submit_denoise, five_k=False, template=tpl),
+	    ##           icon = qicons2.apps.qube_noise,
+	    ##           actionName = 'take_submit_denoise_clip')
+        ##
+		##menu = QtGui.QMenu('Submit Special Denoise', self)
+		##self.addAction(menu.menuAction())
 
-		menu = QtGui.QMenu('Submit Special Denoise', self)
-		self.addAction(menu.menuAction())
+		##if menu:
+		##	makeAction(menu, 'Submit Nuke Denoise (no clip)',
+		##		           lambda *x: self.submit_denoise(False),
+		##		           icon = qicons2.apps.qube_noise,
+		##		           actionName = 'take_submit_denoise')
+		##	menu.addSeparator()
+        ##
+		##	makeAction(menu, 'Submit Nuke 5k Denoise (no clip)',
+		##			   lambda *x: self.submit_denoise(five_k=True),
+		##			   icon = qicons2.apps.qube_noise,
+		##			   actionName = 'take_submit_denoise_5k')
+        ##
+		##	tpl = r"\\smfile01\feature\solan3\footage\templates\solan3_denoise_template_J_OPS_5k_clip_v001.nk"
+		##	makeAction(menu, 'Submit Nuke 5k Denoise (clip)',
+		##	           partial(self.submit_denoise, five_k=True, template=tpl),
+		##			   icon = qicons2.apps.qube_noise,
+		##			   actionName = 'take_submit_denoise_clip')
 
-		if menu:
-			makeAction(menu, 'Submit Nuke Denoise (no clip)',
-				           lambda *x: self.submit_denoise(False),
-				           icon = qicons2.apps.qube_noise,
-				           actionName = 'take_submit_denoise')
-			menu.addSeparator()
-
-			makeAction(menu, 'Submit Nuke 5k Denoise (no clip)',
-					   lambda *x: self.submit_denoise(five_k=True),
-					   icon = qicons2.apps.qube_noise,
-					   actionName = 'take_submit_denoise_5k')
-
-			tpl = r"\\smfile01\feature\solan3\footage\templates\solan3_denoise_template_J_OPS_5k_clip_v001.nk"
-			makeAction(menu, 'Submit Nuke 5k Denoise (clip)',
-			           partial(self.submit_denoise, five_k=True, template=tpl),
-					   icon = qicons2.apps.qube_noise,
-					   actionName = 'take_submit_denoise_clip')
-
-		if TAKE_RESIZE:
-			self.makeAction('Compare Resize/Denoise',
-						    self.rv_compare,
-						    icon = qicons2.apps.rv)
-		self.addSeparator()
-		self.addSeparator()
-		self.makeAction('Copy to Server',
-				        self.move_to_server,
-				        icon = qicons.actions.move_files,
-				        actionName = 'take_copy_take')
-
-		self.makeAction('Compare Local/Server',
-				        self.beyond_compare,
-				        icon = qicons.apps.beyond_compare,
-				        actionName = 'take_beyond_compare')
+		##if TAKE_RESIZE:
+		##	self.makeAction('Compare Resize/Denoise',
+		##				    self.rv_compare,
+		##				    icon = qicons2.apps.rv)
+		##self.addSeparator()
+		##self.addSeparator()
+		##self.makeAction('Copy to Server',
+		##		        self.move_to_server,
+		##		        icon = qicons.actions.move_files,
+		##		        actionName = 'take_copy_take')
+        ##
+		##self.makeAction('Compare Local/Server',
+		##		        self.beyond_compare,
+		##		        icon = qicons.apps.beyond_compare,
+		##		        actionName = 'take_beyond_compare')
 
 		self.makeAction('Import Take',
 				        self.import_take,
