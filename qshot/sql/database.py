@@ -98,7 +98,6 @@ class DatabaseConfig(object):
 
 			##self._in_memory = not self._sqlite_path
 			self._db_name = 'sqlite'
-			self._sqlite_events = sqlite_events or os.getenv('QSHOT_SQLITE_EVENTS') in ('True','1')
 			self._mysql_url = 'sqlite:///:memory:'
 			self._mysql_hostname, self._mysql_user, self._mysql_password, = '','',''
 			self._mysql_port =  -1
@@ -107,7 +106,6 @@ class DatabaseConfig(object):
 			self._DATABASE = 'mysql'
 			self._sqlite_path = ''
 			self._in_memory = None
-			self._sqlite_events = None
 
 			# Select MySQL server
 			self._db_name = DATABASE_SETTINGS['db_name']

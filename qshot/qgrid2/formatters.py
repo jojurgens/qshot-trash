@@ -21,13 +21,17 @@ def date_dataSetter(itemX, rowObjectX, colConfigX, rowDataX):
 	cellData = {
 	    'value': date,
 	    'display': prettyDate(colConfigX.code, date),
-	    'cellData-hello':   'weo3e1',
-	    'sort': date.strftime('%Y-%m-%d %H.%M.%S')
+	    'cellData-hello':   'weo3e1'
 	    }
+	if qshot.database_config.sqlite:
+		cellData['sort'] = date
+	else:
+		cellData['sort'] = date.strftime('%Y-%m-%d %H.%M.%S')
 
 	# Hack: We want to sort date groups so that newest goes first
-	timestamp = calendar.timegm(date.timetuple())
-	cellData['groupSort'] = timestamp * -1
+	if not qshot.database_config.sqlite:
+		timestamp = calendar.timegm(date.timetuple())
+		cellData['groupSort'] = timestamp * -1
 	#if (dt.datetime.now() -  date).days < 14:
 
 	if '\n' in cellData['display']:

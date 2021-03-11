@@ -114,7 +114,7 @@ def init(database  = _dbconfig.database,
 
 
 def _init_events(): # huh? This doesnt actually do much, does it?
-	if qshot.database_config.sqlite:
+	if qshot.database_config.sqlite and not qshot.sql.EVENTS_SQLITE:
 		raise qshot.exc.DatabaseError('sqlite')
 
 	from sqlalchemy import event
@@ -140,7 +140,7 @@ def setup_session():
 		# The main session
 		SESSION = init()
 		if qshot.database_config.sqlite:
-			if qshot.database_config._sqlite_events:
+			if qshot.sql.EVENTS_SQLITE:
 				_init_events()
 				EVENTLOG_SESSION = SESSION
 			else:
