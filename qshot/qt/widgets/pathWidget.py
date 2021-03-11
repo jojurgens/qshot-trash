@@ -18,9 +18,9 @@ class PathWidget(QtGui.QWidget):
 	selectionChanged = QtCore.Signal(list)
 
 	colors = {
-	    'default':  'maya' in sys.executable.lower() and 'white' or 'black',
-	    'override': 'maya' in sys.executable.lower() and 'yellow' or 'blue',
-	    'error':    'maya' in sys.executable.lower() and '#FF9797' or 'red'}
+	    'default':   'white',
+	    'override':  'yellow',
+	    'error':     '#FF9797'}
 
 	def __init__(self,
 	             parent = None,
@@ -172,12 +172,14 @@ class PathWidget(QtGui.QWidget):
 		pass
 
 	def onTextChanged(self):
-		self.setTextColor(self.colors['override'])
+		pass
+		#self.setTextColor(self.colors['override'])
 		#self.setTextColor(override=True)
 		#self.lineEdit.emit(QtCore.SIGNAL("lineEdit_textChanged(QString)"), text)
 
 	def onEditingFinished(self):
-		self.setTextColor(self.colors['override'])
+		pass
+		##self.setTextColor(self.colors['override'])
 
 
 	def onReset(self):

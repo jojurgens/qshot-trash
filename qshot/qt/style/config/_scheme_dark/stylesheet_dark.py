@@ -10,6 +10,7 @@ buttonMenu_noIndicator = \
 viewButtons = \
     """
     QPushButton {
+	    color: lightgrey;
         border: 1px solid BASE;
         %s
         min-width: 30px;

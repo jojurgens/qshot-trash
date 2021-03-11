@@ -48,11 +48,6 @@ class PlaybackMixin(object):
 			menu.signal_play.connect(lambda: self.cmd_play(False))
 			menu.signal_play_selected.connect(lambda: self.cmd_play(True))
 
-		if hasattr(menu, 'export'):
-			qshot.RAISE_HELL('export command')
-			# Take page at least uses this
-			menu.export.connect(lambda: self.cmd_export())
-
 	def _mixin_onDoubleClick(self, view, index):
 		"""
 		``_mixin_onDoubleClick()`` adds functionality when double clicking
@@ -123,12 +118,6 @@ class PlaybackMixin(object):
 				                             widget=qgrid.views.currentView)
 
 		return rrvv
-
-	def cmd_export(self, *x): # deprecated
-		self._log.debug('')
-		qshot.RAISE_HELL('export command')
-		import qshot.scratch as scratch
-		scratch.SCRATCH_EXPORT(self)
 
 
 class PlaybackSettingsMenu(SettingsMenu):

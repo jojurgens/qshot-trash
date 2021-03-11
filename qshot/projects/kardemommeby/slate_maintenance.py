@@ -305,7 +305,7 @@ def sync_shot_tags(project_id):
 		Slate.commit()
 
 
-def make_slates_for_new_shots(project_id):
+def __make_slates_for_new_shots(project_id): # deprecated
 	shotquery = Shot.query().filter(Shot.project_id==project_id,
 									Shot.status != 'omt',
 									~Shot.slates.any())
@@ -471,7 +471,7 @@ def run(operation, project_id=1008):
 		print('Ran {} in {:.2f} seconds'.format(name, timing[-1][0], name))
 
 	if operation not in (
-		'all', 'make_slates_for_new_shots', 'omit_orphan_slates', 'set_shot_takes',
+		'all', 'omit_orphan_slates', 'set_shot_takes',
 		'sync_slate_takes', 'sync_slates_assets', 'set_task_status', 'rename_slates',
 		'set_name_and_count_columns', 'disconnect_orphan_slates', 'fix_take_thumbnails',
 		'sync_shot_tags', 'cleanup_shots', 'set_take_status', 'set_slate_dates'):
@@ -485,8 +485,8 @@ def run(operation, project_id=1008):
 		_run_command('disconnect_orphan_slates')
 		return
 
-	if operation in ('all', 'make_slates_for_new_shots'):
-		_run_command('make_slates_for_new_shots')
+	##if operation in ('all', 'make_slates_for_new_shots'):
+	##	_run_command('make_slates_for_new_shots')
 
 	if operation in ('all', 'omit_orphan_slates'):
 		_run_command('omit_orphan_slates')

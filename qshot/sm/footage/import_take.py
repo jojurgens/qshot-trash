@@ -9,7 +9,7 @@ their naming conventions on everyone in the first place!
 """
 from __future__ import print_function
 import time
-
+from datetime import datetime
 # ------------------------------------------------------------------------------
 # set sys.path
 import imp, os, sys
@@ -21,7 +21,9 @@ startup.startup()
 del(imp, startup)
 # ------------------------------------------------------------------------------
 
+import qshot
 from qshot import Path, api
+import qshot.sm.footage.scan_scene as scan
 import qshot.sm.takepaths as take_paths
 import qshot.sm.slatepaths as slatepaths
 from qshot.sql.model import Activity
@@ -50,6 +52,7 @@ def import_take(target_take, sourcedir, dry_run=False):
 	elif not Path(sourcedir, 'take.xml').exists():
 		raise Exception('Not a valid Dragonframe take folder')
 	take = api.resolve('Take', target_take)
+	isinstance(take, Take)
 	slate = take.slate
 
 	_print( 'Importing to %s on %s' % (take, slate))
@@ -113,39 +116,45 @@ def import_take(target_take, sourcedir, dry_run=False):
 
 	if not dry_run:
 		#take = take[0]; isinstance(take, Take)
-		comment = 'Footage copied from %s' % sourcedir
-		if take.comment and take.comment.strip():
-			take.comment += '\n'+comment
-		else:
-			take.comment = comment
-
-		take.moved = True
-		take.commit()
-
-		import qshot.sm.footage.scan_scene as scan
+		#comment = 'Footage copied from %s' % sourcedir
+		#if take.comment and take.comment.strip():
+		#	take.comment += '\n'+comment
+		#else:
+		#	take.comment = comment
 		scan.scan_takedir(take, refresh_thumbnail=True)
 
-		slate = take.slate
-		activity_data = {
-			'name': 'Import take',
-			'code': 'import_take %s' % take.code,
-			'group': 'import_take',
-			'project_id': slate['project_id'],
-			'projectname': 'kardemommeby',
-			'entity_type': 'Slate',
-			'entity_code': take.slate.code,
-			'entity_id': take.slate.id,
-			'text': ('Copied footage into take %s from %s'
-					 % (take['code'], sourcedir)),
-			'data': {
-		        'sourcedir': sourcedir,
-		    }
-		}
-		if not dry_run:
-			ac = Activity(**activity_data)
-			ac.add_to_session()
-			ac.commit()
+		# Read the metadata from the take we imported
+		metadata = _update_metadata(slate, take, targetpaths)
+		if metadata:
+			source_take = _sync_takeinfo(take)
+		else:
+			source_take = None
 
+		_create_notes(source_take, take, sourcedir)
+
+		_create_activity(slate, sourcedir, take, dry_run)
+
+def _create_notes(take, slate, sourcedir):
+	api.create_note(
+	        subject = 'Exported take %s' % take.code,
+	        content = ('Copied footage from %s into take %s on slate %s'
+	                   % (source_take.code, take.code, take.slate.code)),
+	        slates = [source_take.slate],
+	        takes  = [source_take],
+	        step = 'shoot',
+	        type = 'comment'
+	    )
+
+	api.create_note(
+	    subject = 'Imported take %s' % take.code,
+	    content = ('Copied footage into take %s from %s'
+	               % (take['code'], sourcedir)),
+	    #author = qshot.LoggedInUser.user
+	    slates = [take.slate],
+	    takes  = [take],
+	    step = 'shoot',
+	    type = 'comment'
+	)
 
 def _copy_stuff(targetpaths, sourcedir, dry_run):
 	#if Path(sourcedir, 'take.xml') == targetpaths['xml']:
@@ -190,7 +199,6 @@ def _copy_feed(feed, targetpaths, dry_run):
 		if not dry_run:
 			f.copy(target) ##a print f.bslash,'\n',target.bslash
 
-
 def _copy_hq(feed, exposures, targetpaths, dry_run):
 	hq = feed[0] / 'hq'
 	if hq.exists():
@@ -215,7 +223,6 @@ def _copy_hq(feed, exposures, targetpaths, dry_run):
 				if not dry_run:
 					f.copy(target)
 
-
 def _copy_exposures(exposures, targetpaths, dry_run):
 	for ex, exposure in enumerate(exposures):
 		x_num = int(exposure[-1])
@@ -237,6 +244,60 @@ def _copy_exposures(exposures, targetpaths, dry_run):
 			if not dry_run:
 				f.copy(target)
 
+
+
+
+@qshot.catch_errors
+def _sync_takeinfo(take):
+	source_take = api.resolve('Take', metadata['source_take'])
+
+	for k in ['animator', 'aperture', 'camera', 'camera_assistant',
+		      'camera_motion', 'code', 'comment', 'exposures',
+		      'finished', 'layer', 'lighting_camera', 'machine',
+		      'rotate', 'shutter', 'started', 'takenum'):
+		take[k] = source_take[k]
+	take.commit()
+	return source_take
+
+
+@qshot.catch_errors
+def _update_metadata(slate, take, targetpaths):
+	import json
+
+	with open(targetpaths.json, 'r') as f:
+		metadata = json.load(f)
+	metadata.update({
+	    'source_slate':  metadata['slate'],
+	    'source_take': metadata['take'],
+	    'slate': qshot._entity_hash(slate),
+	    'take': qshot._entity_hash(take),
+	    'qshot_version': qshot.__version__,
+	    'imported_take': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+	    })
+	with open(targetpaths.json, 'w') as f:
+		json.dump(metadata, f)
+	return metadata
+
+def _create_activity(slate, sourcedir, take, dry_run):
+	activity_data = {
+		'name': 'Import take',
+		'code': 'import_take %s' % take.code,
+		'group': 'import_take',
+		'project_id': slate['project_id'],
+		'projectname': 'kardemommeby',
+		'entity_type': 'Slate',
+		'entity_code': take.slate.code,
+		'entity_id': take.slate.id,
+		'text': ('Copied footage into take %s from %s'
+				 % (take['code'], sourcedir)),
+		'data': {
+	        'sourcedir': sourcedir,
+	    }
+	}
+	if not dry_run:
+		ac = Activity(**activity_data)
+		ac.add_to_session()
+		ac.commit()
 
 ##def move_takes_action(parent):
 ##	from qshot.qt import QtCore, QtGui, Qt
