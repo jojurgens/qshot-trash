@@ -55,8 +55,8 @@ class ImportTakeProgressWidget(process_dialog.ProcessWidget):
 		from qshot.qt.widgets import pathWidget, separator
 
 		self._path = pathWidget.PathWidget(self, fileMode='ExistingFile')
-		lab1 = QtGui.QLabel('1. Select the take.xml file for the take you want to import into this one. '
-		                    '(Click the folder button, or just drag and drop the take.xml file into the text field')
+		lab1 = QtGui.QLabel('1. Select the take folder or take.xml file for the take you want to import into this one. '
+		                    '(Click the folder button, or just drag and drop the folder or xml file into the text field')
 
 		lab2 = QtGui.QLabel('2. Run Preview, and carefully check that the paths that show below look correct.')
 		butt2 = QtGui.QPushButton('Preview')
@@ -84,22 +84,23 @@ class ImportTakeProgressWidget(process_dialog.ProcessWidget):
 		self.run(dry_run=True)
 
 	def run(self, dry_run):
-		sourcepath = self._path.text().replace('"','')
+		sourcepath = Path(self._path.text().replace('"',''))
 		if not sourcepath:
 			QtGui.QMessageBox.warning(self, "Stuff ain't right",
-			                          'No take.xml selected',
+			                          'No take folder or take.xml selected',
 			                          QtGui.QMessageBox.Ok)
 			return
-		if not Path(sourcepath).exists():
+		if not sourcepath.exists():
 			QtGui.QMessageBox.warning(self, 'Not the way to do it',
 			                          'Source take.xml does not exist',
 			                          QtGui.QMessageBox.Ok)
 			return
 		if not sourcepath.endswith('xml'):
-			QtGui.QMessageBox.warning(self, 'Wrongness',
-			                          'Please select a take.xml file',
-			                          QtGui.QMessageBox.Ok)
-			return
+			if not Path(sourcepath, 'take.xml').exists():
+				QtGui.QMessageBox.warning(self, 'Wrongness',
+					                      'Please select a take folder or take.xml file',
+					                      QtGui.QMessageBox.Ok)
+				return
 		#command =
 		if not self._running:
 			self._running = True
@@ -121,7 +122,7 @@ class ImportTakeProgressWidget(process_dialog.ProcessWidget):
 		command = [qshot.ROOT + r'\sm\footage\import_take.py',
 		            '-take_id', str(self._target_take),
 		            '-sourcedir', sourcepath]
-		if dry_run or 1:
+		if dry_run:
 			command.append('-dry_run')
 		#           '{projectname} {seqname} {shotname} {layer} {takenum} "{sourcedir}" {dry_run}')\
 		#    .format(**args)
@@ -141,7 +142,7 @@ if __name__ == '__main__':
 	# G:/solan3/footage/q001.0/shots/q001.0_s019.0/take/q001-0_s019-0.dgn/q001-0_s019-0_Take_anim1-t1/take.xml
 	ui = ImportTakeDialog(None, 11255)
 	ui.resize(1000,700)
-	ui._progressWidget._path.setText(r'"N:\kardemommeby\feature\output\shoot\slate_1404.dgn\slate_1404_Take_Beauty-t1\take.xml"')
+	ui._progressWidget._path.setText(r'N:\kardemommeby\feature\output\shoot\slate_1404.dgn\slate_1404_Take_sm03test-t2\take.xml')
 	ui.show()
 	applyStyle()
 	sys.exit(app.exec_())

@@ -24,6 +24,7 @@ del(imp, startup)
 from qshot import Path, api
 import qshot.sm.takepaths as take_paths
 import qshot.sm.slatepaths as slatepaths
+from qshot.sql.model import Activity
 
 def _print(x):
 	print( x)
@@ -124,6 +125,27 @@ def import_take(target_take, sourcedir, dry_run=False):
 		import qshot.sm.footage.scan_scene as scan
 		scan.scan_takedir(take, refresh_thumbnail=True)
 
+		slate = take.slate
+		activity_data = {
+			'name': 'Import take',
+			'code': 'import_take %s' % take.code,
+			'group': 'import_take',
+			'project_id': slate['project_id'],
+			'projectname': 'kardemommeby',
+			'entity_type': 'Slate',
+			'entity_code': take.slate.code,
+			'entity_id': take.slate.id,
+			'text': ('Copied footage into take %s from %s'
+					 % (take['code'], sourcedir)),
+			'data': {
+		        'sourcedir': sourcedir,
+		    }
+		}
+		if not dry_run:
+			ac = Activity(**activity_data)
+			ac.add_to_session()
+			ac.commit()
+
 
 def _copy_stuff(targetpaths, sourcedir, dry_run):
 	#if Path(sourcedir, 'take.xml') == targetpaths['xml']:
@@ -152,6 +174,8 @@ def _copy_stuff(targetpaths, sourcedir, dry_run):
 			if not dry_run:
 				targetfile.rename(backup)
 		_print('Copy %s\n  to %s\n' % (sourcefile, targetfile))
+		if not dry_run:
+			sourcefile.copy(targetfile)
 
 def _copy_feed(feed, targetpaths, dry_run):
 	sourcefiles = feed[0].files(['*.jpg'])
@@ -231,6 +255,8 @@ def _copy_exposures(exposures, targetpaths, dry_run):
 
 if __name__=='__main__':
 	# -take_id 11255   -sourcedir N:\kardemommeby\feature\output\shoot\slate_1404.dgn\slate_1404_Take_Beauty-t1   -dry_run
+	# -take_id 11317 -sourcedir N:/kardemommeby/feature/output/shoot/slate_1404.dgn/slate_1404_Take_Beauty-t1/take.xml   -dry_run
+	print('python %s\n' % ' '.join(sys.argv))
 	import argparse
 	parser = argparse.ArgumentParser()
 	parser.add_argument('-take_id', type=int, help='The take that we want to import footage into')

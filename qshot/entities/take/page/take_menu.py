@@ -170,7 +170,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			msgBox.exec_()
 
 	def import_take(self):
-		self.signal_command.emit('import_take', {'target_take':self.first.sourcedata})
+		self.signal_command.emit('importTake', {'target_take':self.first.sourcedata['id']})
 
 	def jump_to_shotlist(self, *x):
 		try:
