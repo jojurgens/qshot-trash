@@ -180,9 +180,10 @@ def sync_slate_takes(project_id):
 					'lens',
 					'aperture'):
 
-					if t[k] != sl[k]:
-						if t[k] not in ('', None):
-							print('%s - %s = %s > %s' % (t.code, k, t[k], sl[k]))
+					#if t[k] != sl[k]:
+					# Only magically update the take if no value has been set on it
+					if sl[k] and t[k] in ('', None):
+						print('%s - %s = %s > %s' % (t.code, k, t[k], sl[k]))
 						t[k] = sl[k]
 			for t in takes:
 				if sl.rotate and t.rotate!=180:
@@ -545,3 +546,24 @@ if __name__=='__main__':
 		operation = sys.argv[1] if len(sys.argv)>1 else 'all'
 		run(operation)
 		#Set thumbnail on teste37363s
+
+"""
+Run set_shot_takes
+q026-0_s030-0 > q026.0_s032.0
+	Assign 2 takes:
+	q026-0_s030-0_Beauty-t1
+	q026-0_s030-0_DummyRef-t1
+q026-0_s030-0 > q026.0_s034.0
+	Assign 2 takes:
+	q026-0_s030-0_Beauty-t1
+	q026-0_s030-0_DummyRef-t1
+
+Change usernames on task q027.0_s022.0_shoot from 'Niels' to '' (slate q027-0_s022-0)
+Update q027.0_s022.0_shoot: Set usernames: Niels >
+Change usernames on task q065.0_s016.0_shoot from 'Morten' to '' (slate slate_2050)
+Update q065.0_s016.0_shoot: Set usernames: Morten >
+Change status on task q666.0_s001.0_shoot from 'hld' to 'apr' (slate teste37363)
+Update q666.0_s001.0_shoot: Set status: hld > apr
+Updated 3 tasks
+Ran set_task_status in 3.16 seconds
+"""
