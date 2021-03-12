@@ -52,24 +52,11 @@ def import_take(target_take, sourcedir, dry_run=False):
 	elif not Path(sourcedir, 'take.xml').exists():
 		raise Exception('Not a valid Dragonframe take folder')
 	take = api.resolve('Take', target_take)
-	isinstance(take, Take)
 	slate = take.slate
 
 	_print( 'Importing to %s on %s' % (take, slate))
-	#def get_paths(arg = '',
-	#		  slatecode = '',
-    #          seqname = '',
-    #          shotname = '',
-    #          layer = '',
-    #          takenum = 1,
-    #          exposure_num = 1,
-    #          #dragon_only = False,
-    #          local_shoot = True,
-    #          hostname = False,
-    #          moved = False):
-	#
+
 	targetpaths = slatepaths.get_paths(slate, layer=take.layer, takenum=take.takenum)
-	exposures = len(Path(sourcedir).dirs('*X*'))
 
 	backup     = sourcedir.dirs('*_backup')
 	feed       = sourcedir.dirs('*_feed')
@@ -121,12 +108,13 @@ def import_take(target_take, sourcedir, dry_run=False):
 		#	take.comment += '\n'+comment
 		#else:
 		#	take.comment = comment
-		scan.scan_takedir(take, refresh_thumbnail=True)
+		scan.scan_takedir(take, refresh_thumbnail=True, force=True)
 
 		# Read the metadata from the take we imported
 		metadata = _update_metadata(slate, take, targetpaths)
 		if metadata:
-			source_take = _sync_takeinfo(take)
+			source_take = api.resolve('Take', metadata['source_take'])
+			source_take = _sync_takeinfo(source_take, take)
 		else:
 			source_take = None
 
@@ -134,27 +122,32 @@ def import_take(target_take, sourcedir, dry_run=False):
 
 		_create_activity(slate, sourcedir, take, dry_run)
 
-def _create_notes(take, slate, sourcedir):
-	api.create_note(
-	        subject = 'Exported take %s' % take.code,
-	        content = ('Copied footage from %s into take %s on slate %s'
-	                   % (source_take.code, take.code, take.slate.code)),
-	        slates = [source_take.slate],
-	        takes  = [source_take],
-	        step = 'shoot',
-	        type = 'comment'
-	    )
+def _create_notes(source_take, take, sourcedir):
+	notes = []
+	if source_take and source_take.slate != take.slate:
+		n = api.create_note(
+		    subject = 'Exported take %s' % take.code,
+		    content = ('Copied footage from %s into take %s on slate %s'
+		               % (source_take.code, take.code, take.slate.code)),
+		    slates = [source_take.slate],
+		    #takes  = [source_take],
+		    step = 'shoot',
+		    type = 'comment'
+		)
+		notes.append(n)
 
-	api.create_note(
-	    subject = 'Imported take %s' % take.code,
+	n = api.create_note(
+	    subject = 'Imported take into %s' % take.code,
 	    content = ('Copied footage into take %s from %s'
 	               % (take['code'], sourcedir)),
 	    #author = qshot.LoggedInUser.user
 	    slates = [take.slate],
-	    takes  = [take],
+	    #takes  = [take],
 	    step = 'shoot',
 	    type = 'comment'
 	)
+	notes.append(n)
+	return notes
 
 def _copy_stuff(targetpaths, sourcedir, dry_run):
 	#if Path(sourcedir, 'take.xml') == targetpaths['xml']:
@@ -228,7 +221,7 @@ def _copy_exposures(exposures, targetpaths, dry_run):
 		x_num = int(exposure[-1])
 
 		targetdir = targetpaths['exposure_dir'][-2] + str(x_num)
-		sourcefiles = exposure.files(['*.cr2','*.jpg','*.nef'])
+		sourcefiles = exposure.files(['*.cr2','*.cr3','*.jpg','*.nef'])
 
 		for i, f in enumerate(sourcefiles):
 			base, frame_num, ext = f.splitnum()
@@ -245,27 +238,12 @@ def _copy_exposures(exposures, targetpaths, dry_run):
 				f.copy(target)
 
 
-
-
-@qshot.catch_errors
-def _sync_takeinfo(take):
-	source_take = api.resolve('Take', metadata['source_take'])
-
-	for k in ['animator', 'aperture', 'camera', 'camera_assistant',
-		      'camera_motion', 'code', 'comment', 'exposures',
-		      'finished', 'layer', 'lighting_camera', 'machine',
-		      'rotate', 'shutter', 'started', 'takenum'):
-		take[k] = source_take[k]
-	take.commit()
-	return source_take
-
-
-@qshot.catch_errors
+#@qshot.catch_errors
 def _update_metadata(slate, take, targetpaths):
 	import json
-
 	with open(targetpaths.json, 'r') as f:
 		metadata = json.load(f)
+
 	metadata.update({
 	    'source_slate':  metadata['slate'],
 	    'source_take': metadata['take'],
@@ -275,8 +253,19 @@ def _update_metadata(slate, take, targetpaths):
 	    'imported_take': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 	    })
 	with open(targetpaths.json, 'w') as f:
-		json.dump(metadata, f)
+		json.dump(metadata, f, indent=4, sort_keys=True)
 	return metadata
+
+#@qshot.catch_errors
+def _sync_takeinfo(source_take, take):
+
+	for k in ('animator', 'aperture', 'camera', 'camera_assistant',
+		      'camera_motion', 'comment', 'exposures',
+		      'finished', 'layer', 'lighting_camera', 'machine',
+		      'rotate', 'shutter', 'started', 'takenum'):
+		source_take[k]
+	take.commit()
+
 
 def _create_activity(slate, sourcedir, take, dry_run):
 	activity_data = {
@@ -335,7 +324,5 @@ if __name__=='__main__':
 	else:
 		print('\n', '-' * 80)
 		print('DONE!')
-		print('Please run Refresh Take in Qshot and check the footage in Rv')
-		print('Also note that the source footage has been copied, not moved, ')
-		print('so you should delete it if you\'re absolutely sure it\'s safe.')
+		print('Please check the footage in Rv, and set correct status on the new take.')
 		print('-' * 80)
