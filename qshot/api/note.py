@@ -82,7 +82,7 @@ def create_note( subject        = '',
 	'''
 	_log.info('Create Note')
 	if takes:
-		raise NotImplementedError('tasks cant be linked to takes')
+		raise NotImplementedError('notes cant be linked to takes')
 
 	if assets and shots:
 		raise qshot.exc.SchemaError('Cannot link to assets and shots at the same time')
