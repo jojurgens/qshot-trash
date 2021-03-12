@@ -124,7 +124,7 @@ class EventLog(DeclarativeBase):
 		import qshot.sql.session
 		if not cls._SESSION:
 			cls._SESSION = qshot.sql.session.EVENTLOG_SESSION
-		if not qshot.sql.EVENTS_SEPARATE_SESSION:
+		if not qshot.sql.EVENTS_SEPARATE_SESSION and qshot.sql.session.EVENTLOG_SESSION:
 			assert qshot.sql.session.EVENTLOG_SESSION is qshot.sql.session.SESSION
 		return cls._SESSION
 

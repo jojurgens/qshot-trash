@@ -76,10 +76,10 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			return
 		self._shown = True
 
-		if qshot.DEBUGMODE:
-			self.noteCountLabel.setup(self.appx)
-			LOG.debug('Start noteCountThread')
-			self.noteCountLabel.noteCountThread.start()
+		#if qshot.DEBUGMODE:
+		#	self.noteCountLabel.setup(self.appx)
+		#	LOG.debug('Start noteCountThread')
+		#	self.noteCountLabel.noteCountThread.start()
 		self.noteCountLabel.hide()
 		self.login_button.setIcon(qicons.qshot.User.QIcon)
 		self.toolButton.setIcon(qicons.actions.config_dark.QIcon)
@@ -655,6 +655,8 @@ class StatusBarContents(object):
 
 class NoteCountLabel(qshot.qt.widgets.LabelWithMenu):
 	def setup(self, APPX):
+		self.hide()
+
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'NoteCountLabel')
 		self._noteCount = None,None
 		sleep_seconds = 10 if qshot.DEBUGMODE else 60 #self.appx.dbconfig.get('NoteCountThread-sleep')

@@ -977,5 +977,7 @@ if __name__=='__main__':
 	# -database mysql://qa_qshot_user:brusen-dyrket-Qvisten-99@10.40.10.1:3306/qa_qshot4
 	# -database mysql://qa_qshot_user:brusen-dyrket-Qvisten-99@10.40.10.1:3306/qa_qshot4
 	if _qshot_bootstrap._UNKOWN_ARGS:
-		raise RuntimeError('unrecognized arguments: %s' % ', '.join(_qshot_bootstrap._UNKOWN_ARGS))
+		if _qshot_bootstrap._UNKOWN_ARGS != ['-create_default_user']:
+			raise RuntimeError('unrecognized arguments: %s'
+			                   % ', '.join(_qshot_bootstrap._UNKOWN_ARGS))
 	main()

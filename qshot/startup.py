@@ -150,7 +150,6 @@ def create_default_user(name='unittest-user', code=''):
 	Create current user (qshot.LoggedInUser) so that tests running with an
 	empty SqLite db won't fail.
 	"""
-
 	import qshot
 	import qshot.sql.model as m
 	import qshot.sql.events
@@ -409,7 +408,6 @@ def create_demo_project():
 
 if __name__=='__main__':
 	get_environment()
-	#startup()
 	usr = LoggedInUser
 	usr.id
 	print('usr.name          ', usr.name)

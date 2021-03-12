@@ -48,7 +48,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	path_root = sq.Column(sq.VARCHAR(256))
 	path_base = sq.Column(sq.VARCHAR(256))
 	path_movie = sq.Column(sq.VARCHAR(256))
-	#movie_path = sq.Column(sq.VARCHAR(320), info={'no_events': True}, default='')
+	movie_path = sq.Column(sq.VARCHAR(320), info={'no_events': True}, default='')
 
 	audio        = sq.Column(sq.String(128))
 	audio_offset = sq.Column(sq.Integer, nullable=True)
