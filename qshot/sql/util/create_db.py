@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, sys, imp
 os.environ['CREATING_DB'] = '1'
 if __name__=='__main__':
@@ -6,8 +7,8 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 
-import qshot
 import sqlalchemy
+import qshot
 import qshot.sql.base as base
 import qshot.sql.model
 
@@ -39,3 +40,13 @@ def init(database  = _dbconfig.database,
 
 if __name__=='__main__':
 	init()
+	del os.environ['CREATING_DB']
+	import qshot.sql.session
+	import qshot.startup
+	qshot.sql.session.setup_session()
+	usr1 = qshot.startup.create_default_user('Qshot Admin', 'qshot')
+	usr2 = qshot.startup.create_default_user('Unknown User', 'unknown_user')
+	#prj = qshot.startup.create_demo_project()
+	print(usr1)
+	print(usr2)
+	#print(prj)

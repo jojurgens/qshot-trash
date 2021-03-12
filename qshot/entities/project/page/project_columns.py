@@ -156,9 +156,13 @@ class ProjectStatusColumn(qgrid_columns.Column):
 	    'nicename':          'Status',
 	    'width':              69, # todo: why not work when setting in columns config
 	    'cellDelegateClass':  icon_columns.IconTextDelegate,
-	    'listValues':         DBCONFIG.get('project_statuses'),
 	    '_stupidOldConfigFrom2014': sb.STATUS2
 	}
+	try:
+		_defaults['listValues'] = DBCONFIG.get('project_statuses')
+	except KeyError:
+		# Possily blank database
+		_defaults['listValues'] = [x[0] for x in sb.STATUS]
 
 	def getIcon(self, key, path):
 		if key not in self._icons:
@@ -196,9 +200,13 @@ class ProjectTechniqueColumn(ProjectStatusColumn):
 	    'nicename':          'Technique',
 	    'width':              69, # todo: why not work when setting in columns config
 	    'cellDelegateClass':  icon_columns.IconTextDelegate,
-	    'listValues':         DBCONFIG.get('project_techniques'),
 	    '_stupidOldConfigFrom2014': sb.TECHNIQUE2
 	}
+	try:
+		_defaults['listValues'] = DBCONFIG.get('project_techniques')
+	except KeyError:
+		# Possily blank database
+		_defaults['listValues'] = [x[0] for x in sb.TECHNIQUE]
 
 
 class ProjectTypeColumn(ProjectStatusColumn):
@@ -210,6 +218,10 @@ class ProjectTypeColumn(ProjectStatusColumn):
 	    'nicename':          'Type',
 	    'width':             98,
 	    'cellDelegateClass': icon_columns.IconTextDelegate,
-	    'listValues':        DBCONFIG.get('project_types'),
 	    '_stupidOldConfigFrom2014': sb.TYPE2
 	}
+	try:
+		_defaults['listValues'] = DBCONFIG.get('project_statuses')
+	except KeyError:
+		# Possily blank database
+		_defaults['listValues'] = [x[0] for x in sb.TYPE]
