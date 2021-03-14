@@ -73,8 +73,7 @@ STEP_STATUS_CONFIG = _(
     # STATUS
     status = _(
          default = _(
-             Take = ['rdy', 'ip', 'rej', 'apr',
-                     'Shoot Done', 'Denoised',  'omt', 'hld'],
+             Take = ['rdy', 'ip', 'rej', 'apr', 'fin', 'omt', 'hld'],
              Slate = ['new', 'wtg', 'rdy', 'hld', 'ip', 'tfix', 'tchk', 'apr', 'fin', 'omt', 'rej', 'purge'],
              SmLightSetup = ['rdy', 'ip', 'rej', 'apr', 'fin', 'omt', 'hld'],
              Note = ['unread', 'read', 'ip', 'rev', 'apr', 'apr', 'closed'],

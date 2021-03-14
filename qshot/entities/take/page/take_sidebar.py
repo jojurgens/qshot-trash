@@ -37,8 +37,8 @@ class SideBar(shot_sidebar.SideBar):
 			}
 
 		# TAKE STATUS
-		statuses = [(st.name, st.icon) for st in
-		            config_tasks.get_statuses('Take', 'solan3')]
+		statuses = [(st.code, st.icon) for st in
+		            config_tasks.get_statuses('Take', 'kardemommeby')]
 		bx18['status'] = {
 				'boxClass': Box_Status,
 		        'boxTitle': 'Status',
@@ -127,7 +127,12 @@ class SideBar(shot_sidebar.SideBar):
 			'boxSuper': 'ListFilterBox'
 		}
 
-	def get_filters(self, caller='?'):
+	def getSidebarFilters(self, caller=''): # overridden by task_sidebar
+		filters = super(SideBar, self).getSidebarFilters(caller)
+		filters['conditions']['conditions'].append(['project_id', 'is', self.config_page.project['id']])
+		return filters
+
+	def __get_filters(self, caller='?'):
 		filters = self.get_standard_filters(caller)
 		if filters.get('custom_search_filter', None):
 			return filters
