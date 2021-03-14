@@ -1301,6 +1301,8 @@ class Take(_b.EntityBase, DeclarativeBase,
 
 	seqname       = sq.Column(sq.String(32), default='')
 	shotname      = sq.Column(sq.String(32), default='')
+	slatename     = sq.Column(sq.String(32), default='')
+	slate_status  = sq.Column(sq.String(32), default='')
 	layer         = sq.Column(sq.String(32), default='')
 	takenum       = sq.Column(sq.Integer)
 	exposures     = sq.Column(sq.Integer)

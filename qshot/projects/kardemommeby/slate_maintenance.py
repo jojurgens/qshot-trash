@@ -427,7 +427,17 @@ def set_shot_takes(project_id):
 				s.takes = sl.takes
 	Slate.commit()
 
+def set_take_slatenamestatus(project_id):
+	slates = Slate.find(Slate.takecount>0,
+	                    Slate.project_id==project_id,
+	                    joined_load=['takes'])
+	for sl in slates:
+		for t in sl.takes:
+			t.slatename = sl.code
+			t.slate_status = sl.status
+	Slate.commit()
 
+"""
 def __shotgroups_to_slates(project_id):
 	shotgroups = m.Shotgroup.find(m.Shotgroup.project_id==project_id,
 								  joinedload=['shots'])
@@ -456,7 +466,7 @@ def __shots_to_slates(project_id):
 									commit=False)
 			slates.append(slate)
 	slates[0].commit()
-
+"""
 
 
 
@@ -472,7 +482,7 @@ def run(operation, project_id=1008):
 		print('Ran {} in {:.2f} seconds'.format(name, timing[-1][0], name))
 
 	if operation not in (
-		'all', 'omit_orphan_slates', 'set_shot_takes',
+		'all', 'omit_orphan_slates', 'set_shot_takes', 'set_take_slatenamestatus',
 		'sync_slate_takes', 'sync_slates_assets', 'set_task_status', 'rename_slates',
 		'set_name_and_count_columns', 'disconnect_orphan_slates', 'fix_take_thumbnails',
 		'sync_shot_tags', 'cleanup_shots', 'set_take_status', 'set_slate_dates'):
@@ -521,6 +531,9 @@ def run(operation, project_id=1008):
 
 	if operation in ('all', 'cleanup_shots'):
 		_run_command('cleanup_shots')
+
+	if operation in ('all', 'set_take_slatenamestatus'):
+		_run_command('set_take_slatenamestatus')
 
 	if operation in ('all', ''):
 		timing.sort()

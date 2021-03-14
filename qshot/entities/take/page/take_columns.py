@@ -140,6 +140,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig3):
 		    #('description',             colName['descr'],  'str',      True,    HIDE,  {'private': NOT_SM,
 		    #                                                                            'columnGroup': ('' if NOT_SM else 'Files')}),
 		    ('finished',                '',                 'datetime', EDIT,   SHOW,  {'private': NOT_SM}),
+		    ('slatename',               'Slate',            'str',      False,   False,  {}),
+		    #('slate_status',            '',                 'str',      False,   False,  {}),
+			qshot.gui.columns.status.StatusColumn(code='slate_status', hidden=True, gridConfig=gridConfig),
 		    VersionColumn('version_latest',  'Latest Version', gridConfig=gridConfig),
 		]
 
