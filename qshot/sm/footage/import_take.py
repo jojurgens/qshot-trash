@@ -9,16 +9,17 @@ their naming conventions on everyone in the first place!
 """
 from __future__ import print_function
 import time
-from datetime import datetime
-# ------------------------------------------------------------------------------
-# set sys.path
-import imp, os, sys
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
+from datetime import date, datetime
+# -----------------------------------------------------------------------------
+if __name__=='__main__':
+	# set sys.path
+	import imp, os, sys
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+	startup.startup()
+	del(imp, startup)
 # ------------------------------------------------------------------------------
 
 import qshot
@@ -62,6 +63,9 @@ def import_take(target_take, sourcedir, dry_run=False):
 	feed       = sourcedir.dirs('*_feed')
 	exposures  = sourcedir.dirs('*X*')
 
+	if sourcedir==targetpaths['take_dir']:
+		raise OSError('The source and target folders appear to be the same')
+
 	if not dry_run:
 		sourcedir.startfile()
 		targetpaths['take_dir'].mkdir()
@@ -69,11 +73,9 @@ def import_take(target_take, sourcedir, dry_run=False):
 
 	MOVE = {}
 	if backup:
-##		print 'Move backup:%s\n%s\n' % (backup[0].fslash, targetpaths['backup_dir'])
 		MOVE['backup'] = [backup[0], targetpaths['backup_dir']]
 
 	if feed:
-##		print( 'Move feed:%s\n%s\n' % (backup[0], targetpaths['feed_dir']))
 		MOVE['feed'] = [feed[0], targetpaths['feed_dir']]
 
 	if exposures:
@@ -93,21 +95,14 @@ def import_take(target_take, sourcedir, dry_run=False):
 	# copy exposure folders
 	_copy_exposures(exposures, targetpaths, dry_run)
 
-	# Update Take database record
-	#from qshot.sql.model import Take
-	#take = Take.find_by(**target_take)
-	#if take:
-	#	print 'Using take %s' % take
-	#else:
-	#	print 'Could not find matching take in database: %s' % target_take
-
 	if not dry_run:
-		#take = take[0]; isinstance(take, Take)
-		#comment = 'Footage copied from %s' % sourcedir
-		#if take.comment and take.comment.strip():
-		#	take.comment += '\n'+comment
-		#else:
-		#	take.comment = comment
+		description = 'Footage copied from %s' % sourcedir
+		if take.description != description:
+			if take.description and take.description.strip():
+				take.description += '\n'+description
+			else:
+				take.description = description
+
 		scan.scan_takedir(take, refresh_thumbnail=True, force=True)
 
 		# Read the metadata from the take we imported
@@ -150,10 +145,6 @@ def _create_notes(source_take, take, sourcedir):
 	return notes
 
 def _copy_stuff(targetpaths, sourcedir, dry_run):
-	#if Path(sourcedir, 'take.xml') == targetpaths['xml']:
-	#	raise OSError('The source and target takes appear to be the same')
-	#_print('Copy take.xml:\n    %s/take.xml\n    %s' % (sourcedir, targetpaths['xml']))
-	#if not dry_run:
 	targetdir = targetpaths.take_dir
 	for sourcefile, targetfile in (
 	    (Path(sourcedir, 'take.xml'),    Path(targetdir, 'take.xml')),
@@ -203,9 +194,7 @@ def _copy_hq(feed, exposures, targetpaths, dry_run):
 			for i, f in enumerate(sourcefiles):
 				base, num, ext = f.splitnum()
 				target = Path(targetpaths['frame_hq_x'] % (x_num, int(num), ext[1:]))
-##				pairs.append((f, target))
-##
-##			for i, (source, dest) in enumerate(pairs):
+
 				_print(('Copy hq X{x_num} (exposure {ex} of {len_exposures} - '
 				       'file {i} of {len_files})\n'
 				       '    from:  {source}\n'
@@ -238,35 +227,76 @@ def _copy_exposures(exposures, targetpaths, dry_run):
 				f.copy(target)
 
 
-#@qshot.catch_errors
+@qshot.catch_errors
 def _update_metadata(slate, take, targetpaths):
 	import json
 	with open(targetpaths.json, 'r') as f:
 		metadata = json.load(f)
 
+	columns = ('animator', 'lighting_camera', 'camera_assistant', 'aperture',
+			   'camera', 'lens', 'comment', 'exposures', 'started', 'rotate',
+			   'finished', 'machine', 'status')
 	metadata.update({
 	    'source_slate':  metadata['slate'],
 	    'source_take': metadata['take'],
+		'source_take_values': {k: metadata['take'].get(k) for k in columns},
+		'target_take_values': {k: take.get(k) for k in columns},
+		'target_slate_values': {k: take.slate.get(k) for k in columns},
 	    'slate': qshot._entity_hash(slate),
 	    'take': qshot._entity_hash(take),
 	    'qshot_version': qshot.__version__,
 	    'imported_take': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
 	    })
+
+	def json_serial(obj):
+		if isinstance(obj, (datetime, date)):
+			return obj.strftime('%Y-%m-%d %H:%M:%S')
+
 	with open(targetpaths.json, 'w') as f:
-		json.dump(metadata, f, indent=4, sort_keys=True)
+		json.dump(metadata, f, indent=4, sort_keys=True, default=json_serial)
 	return metadata
 
-#@qshot.catch_errors
-def _sync_takeinfo(source_take, take):
+@qshot.catch_errors
+def _sync_takeinfo(source_take, target_take):
+	target_slate = target_take.slate
 
-	for k in ('animator', 'aperture', 'camera', 'camera_assistant',
-		      'camera_motion', 'comment', 'exposures',
-		      'finished', 'layer', 'lighting_camera', 'machine',
-		      'rotate', 'shutter', 'started', 'takenum'):
-		source_take[k]
-	take.commit()
+	_sync_slate_columns = ('animator',
+						   'lighting_camera',
+						   'camera_assistant',
+						   'aperture',
+						   'camera',
+						   'lens')
+	for k in _sync_slate_columns:
+		if not hasattr(target_slate, k):
+			print('slate has not attr '+k)
+		elif hasattr(target_slate, k) and k not in ('description', 'status'):
+			source_value, target_value = source_take[k], target_slate[k]
+			if source_value != target_value:
+				if source_value not in (None, '', '', '0'):
+					if target_value not in (None, '', '0'):
+						print("slate.%s already set to '%s'. Not updating slate with"
+							  " value from imported take ('%s')" % (k, target_value, source_take[k]))
+					else:
+						target_slate[k] = source_take[k]
+						print("Set slate.%s = '%s'" % (k, source_value))
+
+	if source_take.rotate==180 and target_slate.rotate!=180:
+		print("Set slate.rotate = 180")
+		target_slate.rotate = 180
+
+	_sync_take_columns = _sync_slate_columns + ('comment',
+												'exposures',
+												'started',
+												'rotate',
+												'finished',
+												'machine',
+												'status')
+	for k in _sync_take_columns:
+		target_take[k] = source_take[k]
+	target_slate.commit()
 
 
+@qshot.catch_errors
 def _create_activity(slate, sourcedir, take, dry_run):
 	activity_data = {
 		'name': 'Import take',
@@ -287,21 +317,6 @@ def _create_activity(slate, sourcedir, take, dry_run):
 		ac = Activity(**activity_data)
 		ac.add_to_session()
 		ac.commit()
-
-##def move_takes_action(parent):
-##	from qshot.qt import QtCore, QtGui, Qt
-##	class ImportTakeDialog(QtGui.QDialog):
-##		def __init__(self, parent)
-
-##if __name__=='__main__':
-##	target_take = {'projectname': 'hakkebakke',
-##	               'seqname':  'q013.0',
-##	               'shotname': 'q013.0_s003.0',
-##	               'layer':    'anim1',
-##	               'takenum': 1}
-##	import_take(target_take,
-##	            sourcedir = r'\\Smunit06\qvisten\hakkebakke\shooting\q013-0_s003-0.dgn\q013-0_s003-0_Take_Test-t1',
-##	            dry_run = True)
 
 if __name__=='__main__':
 	# -take_id 11255   -sourcedir N:\kardemommeby\feature\output\shoot\slate_1404.dgn\slate_1404_Take_Beauty-t1   -dry_run
@@ -324,5 +339,6 @@ if __name__=='__main__':
 	else:
 		print('\n', '-' * 80)
 		print('DONE!')
-		print('Please check the footage in Rv, and set correct status on the new take.')
+		print('Please reload slates/takes in Qshot. Do ot open QTake before you have reloaded.')
+		print('Check the footage in Rv, and set correct status on the new take.')
 		print('-' * 80)

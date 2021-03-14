@@ -54,6 +54,8 @@ class ImportTakeProgressWidget(process_dialog.ProcessWidget):
 		super(ImportTakeProgressWidget, self).buildWidget(False, simplified=True)
 		from qshot.qt.widgets import pathWidget, separator
 
+		lab0 = QtGui.QLabel('Close QTake before running Import Take!')
+
 		self._path = pathWidget.PathWidget(self, fileMode='ExistingFile')
 		lab1 = QtGui.QLabel('1. Select the take folder or take.xml file for the take you want to import into this one. '
 		                    '(Click the folder button, or just drag and drop the folder or xml file into the text field')
@@ -67,8 +69,9 @@ class ImportTakeProgressWidget(process_dialog.ProcessWidget):
 		self.runButton.clicked.connect(lambda: self.run(False))
 
 		i = 0
-		self.verticalLayout.insertWidget(i, self._path); i += 1
+		self.verticalLayout.insertWidget(i, lab0); i += 1
 		self.verticalLayout.insertWidget(i, lab1); i += 1
+		self.verticalLayout.insertWidget(i, self._path); i += 1
 		self.verticalLayout.insertWidget(i, separator.Separator(self)); i += 1
 
 		self.verticalLayout.insertWidget(i, lab2); i += 1
