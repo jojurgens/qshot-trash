@@ -562,21 +562,23 @@ if __name__=='__main__':
 
 """
 Run set_shot_takes
-q026-0_s030-0 > q026.0_s032.0
-	Assign 2 takes:
-	q026-0_s030-0_Beauty-t1
-	q026-0_s030-0_DummyRef-t1
-q026-0_s030-0 > q026.0_s034.0
-	Assign 2 takes:
-	q026-0_s030-0_Beauty-t1
-	q026-0_s030-0_DummyRef-t1
-
-Change usernames on task q027.0_s022.0_shoot from 'Niels' to '' (slate q027-0_s022-0)
-Update q027.0_s022.0_shoot: Set usernames: Niels >
-Change usernames on task q065.0_s016.0_shoot from 'Morten' to '' (slate slate_2050)
-Update q065.0_s016.0_shoot: Set usernames: Morten >
-Change status on task q666.0_s001.0_shoot from 'hld' to 'apr' (slate teste37363)
-Update q666.0_s001.0_shoot: Set status: hld > apr
-Updated 3 tasks
-Ran set_task_status in 3.16 seconds
+q666-0_s003-0 > q666.0_s003.0
+	Assign 4 takes:
+	q666-0_s003-0_Beauty-t1
+	q666-0_s003-0_Black-t1
+	q666-0_s003-0_BlueScreen-t1
+	q666-0_s003-0_DummyRef-t1
+slate_1404 > q666.0_s003.0
+	Assign 11 takes:
+	angeltestslate_Beauty-t1
+	slate_1404_Beauty-t1
+	slate_1404_sm03test-t1
+	slate_1404_Shadow-t1
+	slate_1404_sm03test-t2
+	slate_1404_import_take_test-t1
+	slate_1404_Ugly-t1
+	slate_1404_import_take_test-t3
+	slate_1404_import_take_test-t4
+	slate_1404_import_take_test_b-t1
+	slate_1404_importTest-t1
 """
