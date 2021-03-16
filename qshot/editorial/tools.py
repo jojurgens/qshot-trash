@@ -1,3 +1,4 @@
+from __future__ import print_function
 import qshot
 from qshot import Path
 import qshot.api as api
@@ -32,7 +33,7 @@ def check_cut_duration(projectname):
 	for s in shots:
 		isinstance(s, api.ShotEntity)
 		if s.cut_duration != (s.cut_out - s.cut_in + 1):
-			print s, s.cut_duration, (s.cut_out - s.cut_in + 1)
+			print('%s %s %s' % (s, s.cut_duration, (s.cut_out - s.cut_in + 1)))
 
 ##def check_shot_version_difference(projectname):
 ##	"""Print shots where shot and version length don't match"""

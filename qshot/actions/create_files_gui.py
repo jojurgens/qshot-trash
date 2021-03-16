@@ -1,7 +1,7 @@
 # The open/create files & folders functionality is a total mess that has
 # been written over a period of 4 or 5 years. We're moving all the code
 # into a couple of modules, then we'll clean it all up in time for Qshot 4
-from __future__ import print_function as _print_function
+from __future__ import print_function
 
 import sys
 import qshot
@@ -41,11 +41,19 @@ def taskMenu_assetCommands(parent):
 	# Set file/folders command to enabled depending on whether things exist or not.
 	# We'll have to see if this gets painfully slow
 	files_missing, files_exists = [], []
-	assetpaths = mess.get_asset_paths(entities, step)
+	assetpaths = []
+	if entities[0]['entity_type']=='Task':
+		for task in entities:
+			asset = api.resolve('Asset', task['asset_id'])
+			stepdir = assetpath2.ap2_assetdir_from_entity(asset, step)
+			assetpaths.append((asset['code'], stepdir))
+	else:
+		assetpaths = [(ass['code'], assetpath2.ap2_assetdir_from_entity(ass, step))
+					   for ass in entities]
 
-	for assetname, (assetdata, step, stepdir) in  assetpaths.items():
+	for (assetname, stepdir) in  assetpaths:
 		create, exists = mess.get_what_files_to_create(stepdir, step, assetname,
-		                                     default_create=True)
+													   default_create=True)
 		files_missing.extend(create)
 		files_exists.extend(exists)
 
@@ -54,12 +62,14 @@ def taskMenu_assetCommands(parent):
 	               lambda *x: parent.signal_command.emit('open_dir_2018',
 	                                                     {'selected_task_step': step}),
 	               icon = qicons.filetypes.folder,
+				   tooltip = stepdir,
 	               enabled = len(files_exists)>0) # Will be wrongness if texture exists and not model, when right clicking model
 
 	qth.makeAction(parent,
 	               'Create Files && Folders',
 	               lambda *x: batch_create_asset_step_files(parent, parent.selected),
 	               icon = qicons.filetypes.folder,
+				   tooltip = '\n'.join(files_missing) if files_missing else 'All files exist',
 	               enabled = len(files_missing)>0)
 
 

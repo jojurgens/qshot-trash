@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = ['convert_thumbnail', 'imagemagick_convert', 'ImageMagickError']
 
 import sys, time

@@ -468,6 +468,7 @@ def save_versions(projectdir,
                   shot = None,
                   take = None,
                   master = False,
+				  rotate = 0,
                   commit = True,
                   isDragNDropHack = False):
 	args = locals().copy()
@@ -553,12 +554,13 @@ def save_versions(projectdir,
 						path_base    = v.path_base,
 						source_in    = v.start,
 						size         = v.size,
+						rotate       = rotate,
 						# why did I do this
 						#master       = [False, True][master is True],
 						#age_difference = v.dates['age_difference'].seconds
 						)
-		if db_version.path_movie and 'mov' not in version_args['filetypes']:
-			version_args['filetypes'].append('mov')
+		if db_version.path_movie and 'mov' not in version_args['_filetypes']:
+			version_args['_filetypes'].append('mov')
 
 		UPDATES = []
 		if not sequence and shot:

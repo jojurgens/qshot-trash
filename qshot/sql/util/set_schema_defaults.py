@@ -1,3 +1,4 @@
+from __future__ import print_function
 from qshot.sql.schema import SCHEMA
 
 def set_column_defaults(table):

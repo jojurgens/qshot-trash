@@ -2,7 +2,7 @@ Advanced SqlAlchemy
 ========================================
 
 This section repeats some of the subjects described above, but in greater
-detail and with more SqlAlchemy spcific information.
+detail and with more SqlAlchemy specific information.
 
 
 
@@ -109,53 +109,63 @@ So far, we've left some of the heavy lifting to the model. Here's a barebones ve
 
 ::
 
-    from sqlalchemy.ext.declarative import declarative_base
-    from sqlalchemy import Column, Integer, String, ForeignKey
-    from sqlalchemy.orm import relationship, backref
-    import sqlalchemy.orm as orm
-
-    # Create an declarative base class, wich will then be inherited by all table classes.
-    # Qshot usually handles this behind the scenes:
-    Base = declarative_base()
-
-    # Create the table classes
-    class Project(Base):
-        __tablename__ = 'Project'
-        id = Column(Integer, primary_key=True)
-        code = Column(String(64), nullable=False)
-        project_type = Column(String(16))
-        status = Column(String(16))
-        description = Column(String(512))
-        start_date = Column(Date)
-        due_date = Column(Date)
-
-    class Shot(Base):
-        __tablename__ = 'Shot'
-
-        id = Column(Integer, primary_key=True)
-        code = Column(String)
-        cut_in = Column(Integer)
-        cut_out = Column(Integer)
-        project_id = Column(Integer, ForeignKey('Project.id'))
-        project = relationship("Project",
-                               backref=backref('shots', order_by=code))
-
-   # This is where the angels get their wings. Again, Qshot usually does this automatically.
-   engine = create_engine('sqlite:///sqlalchemy_example.db')
+   from sqlalchemy.ext.declarative import declarative_base
+   from sqlalchemy import Column, Integer, String, ForeignKey, Date, create_engine
+   from sqlalchemy.orm import relationship, backref
+   import sqlalchemy.orm as orm
+   
+   # Create an declarative base class, wich will then be inherited by all table classes.
+   # Qshot usually handles this behind the scenes:
+   Base = declarative_base()
+   
+   # Create the table classes
+   class Project(Base):
+       __tablename__ = 'Project'
+       id = Column(Integer, primary_key=True)
+       code = Column(String(64), nullable=False)
+       project_type = Column(String(16))
+       status = Column(String(16))
+       description = Column(String(512))
+       start_date = Column(Date)
+       due_date = Column(Date)
+   
+   class Shot(Base):
+       __tablename__ = 'Shot'
+   
+       id = Column(Integer, primary_key=True)
+       code = Column(String)
+       cut_in = Column(Integer)
+       cut_out = Column(Integer)
+       project_id = Column(Integer, ForeignKey('Project.id'))
+       project = relationship("Project",
+                              backref=backref('shots', order_by=code))
+   
+   # This is where the angels get their wings.  Here, we use an in-memory 
+   # SQLite database, that will disappear once the script stops running. 
+    We can also use and SQLite file on disk, or a MySQL/MariaDb database url
+   engine = create_engine('sqlite:///:memory:')
    Base.metadata.create_all(engine)
-
-   # create the session
+   
+   # Create the session
    sessionmaker = orm.sessionmaker(bind=engine)
    session = sessionmaker()
 
-When the code above is run, SqlAlchemy will create a database table with columns corresponding to the ``Column`` attributes above, and a session that we can then use to interact with the database: ::
+When the code above is run, SqlAlchemy creates Shot and Project tables with columns corresponding to the ``Column`` attributes above, and a session that we can then use to interact with the database: ::
 
-  shot = Shot('shot1')
-  session.add(shot)
-  session.commit()
-
-  query = session.query(Shot).filter(Shot.code=='shot1')
-  shot = query.one()
+    >>> project = Project(code='MyMovie')
+    >>> shots = [Shot(code='s1', project=project),
+    ...          Shot(code='s2', project=project),
+    ...          Shot(code='s3', project=project)]
+    ... 
+    >>> shots
+    [<__main__.Shot object at 0x0000000004FF4F28>,
+     <__main__.Shot object at 0x0000000004F92278>,
+     <__main__.Shot object at 0x0000000005002390>]
+    >>> session.add(project)
+    >>> session.commit()
+    >>> shots2 = session.query(Shot).filter(Shot.project_id==project.id).all()
+    >>> [(s.code, s.id) for s in shots]
+    [(u's1', 1), (u's2', 2), (u's3', 3)]
 
 Introspection
 -----------------------

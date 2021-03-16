@@ -1,3 +1,4 @@
+from __future__ import print_function
 import time
 import qshot
 from qshot import constants as c
@@ -70,9 +71,9 @@ class BoxLoader(QtCore.QObject):
 		msg = (('BuildBoxQuery__FIND/{what}'
 	           '- finished executing query in {time:.2f} sec')
 	           .format(what=self._what, time=time.time()-tm))
-		##print '-' *- 100
-		##print querystr
-		##print msg
+		##pr int '-' *- 100
+		##pr int querystr
+		##pr int msg
 		self._log.debug(querystr)
 		self._log.info(msg)
 		return result
@@ -92,8 +93,8 @@ class BoxLoader(QtCore.QObject):
 	def thread_callback(self, result, tm):
 		#self.gotData.emit
 		query_time = time.time()-tm
-		#print self._QuErY.format_query()
-		#print('Got TaskBox result {0:.2f} sec'.format(time.time()-tm))
+		#pr int self._QuErY.format_query()
+		#pr int('Got TaskBox result {0:.2f} sec'.format(time.time()-tm))
 		log = _loggers2.chooseLevel(self._log, query_time)
 		log('Got TaskBox {0} result in {1:.2f} sec'.format(self._what, query_time))
 		result = self._cleanup_results(result)

@@ -82,6 +82,13 @@ class Page(shot_page.Page):# EntityPage
 		self._updateGridRowsFromPage(data, highlight=True,
 									 caller='slate.Page.slateUpdated')
 
+	def rotateSlates(self, direction):
+		from qshot.api import slate
+		for sl in self.selectedEntities():
+			slate.rotate_slate(sl, direction)
+		self.gui.guiGrid.VIEW.delegates['thumbnail']._loadedPixmaps.clear()
+		self.reloadGridFromPage(include_ids=[x['id'] for x in self.selectedEntities()])
+
 	def takeUpdated(self, data):
 		takeTab = self.PANELS._bottomPane().tabs['slatePage_takes']
 		if 'LazyWidget' not in str(takeTab):
@@ -100,7 +107,9 @@ class Page(shot_page.Page):# EntityPage
 
 	def _command_delegator(self, what, args):
 		self._log.debug2(what)
-		if what == c.CMD_SHOW_QTAKE2:
+		if what=='rotateGoddamnSlate':
+			self.rotateSlates(**args)
+		elif what == c.CMD_SHOW_QTAKE2:
 			self.showQTake()
 		elif what == 'mergeSlates':
 			self.mergeSlates()

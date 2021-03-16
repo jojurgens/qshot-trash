@@ -108,6 +108,12 @@ import QtCore
 QtWidgets = QtGui
 Qt = QtCore.Qt
 
+def _patch_qsettings():
+	import qsettingshack
+	if qsettingshack.ENABLED:
+		QtCore._QSettings_original = QtCore.QSettings
+		QtCore.QSettings = qsettingshack.QSettingsHack
+
 def _import_qtest():
 	if QT_VERSION=='PySide':
 		from PySide.QtTest import QTest
@@ -294,22 +300,22 @@ def getWindowParent():
 			return rv.qtutils.sessionWindow()
 		except ImportError:
 			# Probably running standalone in rv/bin/py-interp.exe
-			return None		
-		
+			return None
+
 	elif _qshot.EXECUTABLE=='nuke':
 		return QtGui.QApplication.activeWindow
-	
+
 	elif _qshot.EXECUTABLE=='houdini':
 		import hou
 		return hou.qt.mainWindow()
-	
+
 	elif _qshot.EXECUTABLE=='maya':
 		import maya.OpenMayaUI as apiUI
 		import shiboken2 as shiboken
 		ptr = apiUI.MQtUtil.mainWindow()
 		if ptr is not None:
 			return shiboken.wrapInstance(long(ptr), QtGui.QMainWindow)
-		
+
 mayaWindow = getWindowParent
 
 _OBJECTNAMES = []

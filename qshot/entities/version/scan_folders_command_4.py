@@ -1,3 +1,4 @@
+from __future__ import print_function
 import sys, time
 # ------------------------------------------------------------------------------
 # set sys.path
@@ -81,11 +82,11 @@ def main(projects, steps=None, shotnames=None,
 
 
 if __name__=='__main__':
-	print '"' + '"'.join(sys.argv) + '"'
-	print '-' * 100
+	print( '"' + '"'.join(sys.argv) + '"')
+	print( '-' * 100)
 	args = sys.argv
-	print '"' + '" "'.join(sys.argv) + '"'
-	print '-' * 100
+	print( '"' + '" "'.join(sys.argv) + '"')
+	print( '-' * 100)
 
 	tm = time.time()
 	metadata = None
@@ -116,6 +117,6 @@ if __name__=='__main__':
 		shotnames = []
 
 	if metadata and len(shotnames)>1:
-		print 'WARNING: Metadata shouldnt be passsed with multiple shots'
+		print( 'WARNING: Metadata shouldnt be passsed with multiple shots')
 
 	main(projects, steps, shotnames, metadata=metadata)

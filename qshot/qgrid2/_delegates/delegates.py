@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = ['CheckBoxDelegate', 'ComboDelegate', 'CompleterDelegate', 'HtmlDelegate',
            'ImageDelegate', 'ProgressBarDelegate', 'SpinBoxDelegate', 'checkBoxRect']
 
@@ -398,7 +399,7 @@ class SpinBoxDelegate(BaseDelegate):
 
 	def setModelData(self, spinBox, model, index):
 		if CONFIG.PRINT_SETTING_DATA:
-			print '\n$edit: setModelData (int)'
+			print('\n$edit: setModelData (int)')
 		spinBox.interpretText()
 		value = spinBox.value()
 		model.setData(index, value, QtCore.Qt.EditRole)
@@ -586,7 +587,7 @@ class ProgressBarDelegate(BaseDelegate):
 
 	def setModelData(self, editor, model, index):
 		if CONFIG.PRINT_SETTING_DATA:
-			print '\n$edit: setModelData (progressBar)'
+			print('\n$edit: setModelData (progressBar)')
 		value = qth.getValue(editor)
 		model.setData(index, int(value), QtCore.Qt.EditRole)
 
@@ -659,7 +660,7 @@ class CompleterDelegate(BaseDelegate):
 
 	def setModelData(self, value):
 		if CONFIG.PRINT_SETTING_DATA:
-			print '\n$edit: setModelData (completer)'
+			print('\n$edit: setModelData (completer)')
 		self.model.setData(self.index, value, QtCore.Qt.EditRole)
 
 
@@ -799,10 +800,10 @@ class _Combo(QtGui.QComboBox):
 		if e.key() == QtCore.Qt.Key_Escape:
 			self.close()
 		if e.key() == QtCore.Qt.Key_Tab:
-			print 'TAB', self.lineEdit().text()
+			print('TAB %s' % self.lineEdit().text())
 			self.close()
 		if e.key() in (QtCore.Qt.Key_Enter, QtCore.Qt.Key_Return):
-			print 'ENTER', self.lineEdit().text()
+			print('ENTER %s' % self.lineEdit().text())
 			self.close()
 
 	def event(self, event):

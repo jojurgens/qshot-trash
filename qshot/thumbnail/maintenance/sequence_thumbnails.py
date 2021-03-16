@@ -83,7 +83,7 @@ def set_default_thumbnail(projectname):
 	q.commit()
 
 if __name__=='__main__':
-	prj = 'sabeltann'
+	prj = 'kardemommeby'
 	set_default_thumbnail(prj)
 	update_thumbnails(prj)
 	print 'Done'

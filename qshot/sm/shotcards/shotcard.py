@@ -117,7 +117,7 @@ def do_shot(s):
 		thumb = ''
 	else:
 		if s.get('_thumbnail'):
-			thumb = eval(s['_thumbnail'])
+			thumb = qshot.thumbnail.extract_thumbnail(s['_thumbnail']) # thumb-json-2021
 			thumb = 'file:///' + thumb['thumbnail_path']
 		else:
 			try:

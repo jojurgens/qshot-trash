@@ -210,6 +210,15 @@ default_projects = {
         'hello238': 'qshot.config.default_projects',
         'status': 'Active'},
 
+    'heltsuper': {
+        'code': 'heltsuper',
+        'id': 1003,
+        'name': 'Helt SUper',
+        'technique': '3d',
+        'project_type': 'Feature Film',
+        'hello238': 'qshot.config.default_projects',
+        'status': 'Active'},
+
     'kardemommeby': {
         'code': 'kardemommeby',
         'id': 1008,
@@ -275,7 +284,7 @@ if os.getenv('QSHOT_SQLITE'):
 	default_projects['default'] = default_projects['qshot_test_project']
 else:
 	default_projects['default'] = default_projects['kardemommeby']
-	default_projects['alternate'] = default_projects['kutoppen2']
+	default_projects['alternate'] = default_projects['heltsuper']
 
 
 ASSETLIB_IGNORE = ('assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',

@@ -1,4 +1,4 @@
-from __future__ import print_function as _print_function
+from __future__ import print_function
 
 import time
 from datetime import datetime
@@ -68,6 +68,10 @@ def scan_takedir(take,
 
 	# Extract xsheet data etc from take.xml
 	DATA = _read_xml_data(paths.xml)
+	if DATA is None:
+		# Debug this
+		DATA = _read_xml_data(paths.xml)
+
 
 	tm = time.time()
 
@@ -131,6 +135,26 @@ def scan_takedir(take,
 			return {'take': TAKE,
 			        'result': 'filecount_unchanged'}
 		return TAKE
+		### FUCKFIXwhile we sort out the thumbnail mess
+		##if TAKE.rotate:
+		##	versions = [v for v in take.versions if v.step=='shoot']
+		##	if not versions:
+		##		qshot._BREAKPOINT
+		##	else:
+		##		if not all([v.rotate==TAKE.rotate]):
+		##			qshot._BREAKPOINT
+		##		else:
+		##			if return_refactor:
+		##				return {'take': TAKE,
+		##						'result': 'filecount_unchanged'}
+		##			return TAKE
+		##else:
+		##	# do nothing more
+		##	print('Take unchanged')
+		##	if return_refactor:
+		##		return {'take': TAKE,
+		##				'result': 'filecount_unchanged'}
+		##	return TAKE
 	# --------------------------------------------------------------------------
 
 	# Real length of take, ie number of jpg frames.
@@ -170,26 +194,31 @@ def scan_takedir(take,
 		if any([getattr(v, '__NEW__', False) for v in db_versions]):
 			print('NEW VERSIONS: %s' % db_versions)
 		if db_versions:
-			if qshot.DEV:
-				_create_shot_thumbnail(refresh_thumbnail, project, shot, TAKE,
-				                       db_versions, thumbnail_subprocess)
+			if qshot.DEBUGMODE:
+				_create_shot_thumbnail(refresh_thumbnail,
+									   project, shot, TAKE, db_versions,
+									   thumbnail_subprocess=thumbnail_subprocess)
 			else:
 				try:
-					_create_shot_thumbnail(refresh_thumbnail, project, shot, TAKE,
-					                       db_versions, thumbnail_subprocess)
+					_create_shot_thumbnail(refresh_thumbnail,
+										   project, shot, TAKE, db_versions,
+										   thumbnail_subprocess=thumbnail_subprocess)
 				except Exception as err:
 					print('ERROR maybe refresh thumbnails - %s' % err)
 	else:
 		TAKE.commit()
 
-	print('%s: Finished scanning %s in %s seconds'
-		  % (datetime.now().strftime('%H:%M:%S'), TAKE, time.time()-total_time))
-	qshot.sql.events.NO_EVENTS2 = no_events
 	if return_refactor:
 		return {'take': TAKE,
 		        'result': 'updated'}
 	else:
 		return TAKE
+
+##def _create_shot_thumbnail(refresh_thumbnail, project, shot, TAKE, db_versions):
+##
+##	print('%s: Finished scanning %s in %s seconds'
+##		  % (datetime.now().strftime('%H:%M:%S'), TAKE, time.time()-total_time))
+##	qshot.sql.events.NO_EVENTS2 = no_events
 
 def _set_filedates(take, paths, files_fullres):
 	if files_fullres:
@@ -206,8 +235,8 @@ def _set_filedates(take, paths, files_fullres):
 		else:
 			take.finished = sorted(files_by_date)[-1]
 
-def _create_shot_thumbnail(refresh_thumbnail, project, shot, TAKE, db_versions,
-                           thumbnail_subprocess, st, vrb):
+def _create_shot_thumbnail(refresh_thumbnail, project, shot, TAKE,
+						   db_versions, thumbnail_subprocess):
 	if not db_versions[0]._thumbnail and refresh_thumbnail is not False:
 		refresh_thumbnail = True
 	elif refresh_thumbnail=='maybe' and db_versions[0]._thumbnail:
@@ -238,7 +267,7 @@ def _create_shot_thumbnail(refresh_thumbnail, project, shot, TAKE, db_versions,
 
 	if refresh_thumbnail is True:
 		_create_thumbnail(project, TAKE, db_versions, refresh_thumbnail,
-		                  rotate=shot.rotate, thumbnail_subprocess=thumbnail_subprocess)
+		                  rotate=TAKE.rotate, thumbnail_subprocess=thumbnail_subprocess)
 
 
 def set_take_main(take):
@@ -246,9 +275,9 @@ def set_take_main(take):
 		raise TypeError("'take' must be an SqlAlchemy instance")
 
 	if take.projectname==qshot.KARDEMOMMEBY:
-		take.main = take.layer == 'dummyref' and not take.status=='rej'
+		take.main = take.layer == 'dummyref' and take.status not in ('omt', 'rej')
 	else:
-		take.main = take.layer == 'anim1' and not take.status=='rej'
+		take.main = take.layer == 'anim1' and not take.status not in ('omt', 'rej')
 	return take.main
 
 def _read_xml_data(xmlfile):
@@ -270,7 +299,7 @@ def _read_xml_data(xmlfile):
 		DATA['exposures']     = len([x for x in xmldata.keys() if x.startswith('X')])
 		DATA['comment'] = []
 		for frame, note in xmldata['notes_frames'].items():
-			DATA['comment'].append('%s: %s' % (frame, note['notes'].replace('-', ',')))
+			DATA['comment'].append('%s: %s' % (frame, unicode(note['notes']).replace('-', ',')))
 		DATA['comment'] = ' - '.join(DATA['comment'])
 		return DATA
 
@@ -312,6 +341,7 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir, step='shoot'):
 	            code = TAKE.code+'_'+step,
 	            master = TAKE.layer.lower()=='dummyref',
 	            layer = TAKE.layer,
+				rotate = TAKE.rotate,
 	            step = step,
 	            db_versions = TAKE.versions,
 	            project = project,
@@ -325,6 +355,8 @@ def _create_version(project, shot, TAKE, takedata, exposure_dir, step='shoot'):
 	##else: LOG.debug('Updating version: '+repr(db_versions_new))
 
 	db_versions = db_versions_new + db_versions_updated
+	#afor v in db_versions:
+	#a	v.rotate = TAKE.rotate # Just deal with it here - don't wan to mess with scan_versions
 	if db_versions_new:
 		for v in db_versions_new:
 			v.add_to_session()
@@ -348,6 +380,9 @@ def very_cheap_exposure_hack(db_versions):
 		if '%jpg' in frame:
 			print("%jpg in frame 2020-09")
 			frame = frame.replace('%jpg', 'jpg')
+		if '%tif' in frame:
+			print("%tif in frame 2020-09")
+			frame = frame.replace('%tif', 'tif')
 		frame = frame % v.source_in
 		exposures = []
 		for i in range(16):

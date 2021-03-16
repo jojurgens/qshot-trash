@@ -20,9 +20,11 @@ if 1:
 			if not conditions:
 				conditions = {'conditions': {'conditions': [], 'operator': 'all'}}
 
-			conditions['conditions']['conditions'].extend([
-			    ['project_id', 'is', self.project['id']],
-			    ['link_type', 'is', toolbarFilters['link_type']]])
+			conditions['conditions']['conditions'].append(
+			    ['project_id', 'is', self.project['id']])
+			if not conditions.pop('folderPanelHack', None):
+				conditions['conditions']['conditions'].append(
+				    ['link_type', 'is', toolbarFilters['link_type']])
 
 		elif not entities:
 			self.pageGrid.clear()

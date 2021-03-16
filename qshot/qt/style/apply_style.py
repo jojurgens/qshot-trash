@@ -11,6 +11,9 @@ if _qshot_bootstrap.GUI_STYLE=='light':
 else:
 	import stylesheet.dark as darkcss
 
+# Set path to an alternative stylesheet here to test it out
+_OTHER_STYLE = ''# r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\qt\style\BreezeDark.qss'
+
 def applyQshotStyle(widget = None,
                     scheme = _qshot_bootstrap.GUI_STYLE,
                     applyPalette = True,
@@ -43,6 +46,12 @@ def applyQshotStyle(widget = None,
 	    'total_nostyle': 0,
 	    'total': 0
 	}
+	if _OTHER_STYLE:
+		with open(_OTHER_STYLE, 'r') as f:
+			qss = f.read()
+			qapp.setStyleSheet(qss)
+			qapp.setStyle('Plastique')
+			return
 
 	if scheme=='light':
 		LOG.info('Apply light scheme')
@@ -68,7 +77,7 @@ def applyQshotStyle(widget = None,
 			#css = Path(ROOT+r"\qt\tank\toolkit_std_dark.css").read()
 			css = darkcss.default_stylesheet(plastique=plastique)
 			if not applyPalette:
-				css += 'QWidget{background-color: rgb(55,55,55); color:rgb(240,240,240)}'
+				css += 'QWidget{background-color: rgb(155,55,55); color:rgb(240,240,240)}'
 			css += appendCss
 			qapp.setStyleSheet(css)
 			timing['apply_css'] = time.time()-tm
@@ -123,7 +132,7 @@ def applyQDarkStyleSheet(qt_version=_qshot_bootstrap.QT_VERSION):
 	print('Made Qshot look like crap in {0:.2f} seconds'.format(time.time()-tm))
 
 
-def applyStyle(name, qt_version='', **kwargs):
+def applyStyle(name='dark', qt_version='', **kwargs):
 	name = (name or '').lower()
 	if name=='none':
 		return

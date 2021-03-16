@@ -1,3 +1,4 @@
+from __future__ import print_function
 try:
 	import opentimelineio as otio
 except ImportError:
@@ -54,7 +55,7 @@ make_clips(track1, shotlist2)
 make_clips(track2, shotlist2)
 
 for clip in timeline.each_clip():
-	print clip
+	print(clip)
 
 adapters.write_to_file(timeline, "something.otio")
 adapters.write_to_file(timeline, "something.xml")

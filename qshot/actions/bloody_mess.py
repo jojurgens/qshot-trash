@@ -37,30 +37,6 @@ def resolve_asset_db_path(asset, assetdir_only=False):
 		path = os.path.normpath(path)
 	return path
 
-def get_asset_paths(entities, selected_task_step, default_devfile=False):
-	paths = {}
-	if not isinstance(entities, (list,tuple)):
-		entities = [entities]
-	for entity in entities:
-		if entity['entity_type']=='Task':
-			asset = api.execute_query('SELECT code from Asset WHERE id=%i' % entity['asset_id'])
-			asset = asset[0]
-			asset['id'] = entity['asset_id']
-			step = entity['step']
-		else:
-			step = selected_task_step
-			asset = entity
-		# -------------------------
-		if step=='proxy':
-			step = 'model'
-		if step=='sim':
-			step = 'rig'
-
-		path = assetpath2.ap2_assetdir_from_entity(asset, step,
-		                                           default_devfile=default_devfile)
-		paths[asset['code']] = [asset, step, path]
-	return paths
-
 def validate_create_stepfiles(asset, step): # migrate to asset_commands
 	"""Assert that asset type has been set, and that asset.path_root is valid if it has been set"""
 	if not asset['type'] and not asset['path_root']:

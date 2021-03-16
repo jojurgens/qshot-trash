@@ -36,9 +36,41 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 				versions.append(x['version_latest'])
 			else:
 				shots_wo_versions.append(x)
+	elif entity_type=='Slate':
+		# fuckit
+		slates = api.resolve('Slate', entities)
+		for sl in slates:
+			versions = []
+			for t in sl.takes:
+				versions.extend(t.versions)
+			#for v in versions:
+			#	v.rotate = t.rotate
+			#refresh_thumbnails2('Version', versions)
+			#dummryref = [v for v in versions if v.layer.lower()=='dummyref'] # Ugly hack to set thumbnail on slates. Fix this when Kardemomme is done
+			#if dummryref:
+			#	sl._thumbnail = dummryref[0]._thumbnail
+			#else:
+			#	beauties = [v for v in versions if v.layer.lower()=='dummyref']
+			#	if beauties:
+			#		sl._thumbnail = beauties[0]._thumbnail
+			#	else:
+			#		any_versions = [v for v in versions if v._thumbnail]
+			#		if any_versions:
+			#			sl._thumbnail = any_versions[0]._thumbnail
+		#if slates:
+		#	slates[0].commit()
+		#return
 
-	versions = [v for v in versions \
-	            if v['status'] not in ('purge','purged','omt','fin')]
+	elif entity_type=='Take':
+		# fuckit twice over
+		takes = api.resolve('Take', entities)
+		for t in takes:
+			versions.extend(t.versions)
+		for v in versions:
+			v.rotate = t.rotate
+
+	#versions = [v for v in versions \
+	#            if v['status'] not in ('purge','purged','omt','fin')]
 	if versions:
 		args = {'versions': versions,
 		        'refresh':  True,
@@ -105,7 +137,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 			if not source.exists():
 				source = Path(ent['path_origin'])
 				if not source.exists():
-					return
+					continue
 		elif fit:
 			source = source_path
 		else:

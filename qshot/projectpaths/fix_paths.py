@@ -1,3 +1,4 @@
+from __future__ import print_function
 import re
 import os
 from fnmatch import fnmatch
@@ -79,15 +80,15 @@ def join_projectdir(projectdir, path, return_exists=False):
 	return path
 
 if __name__=='__main__':
-	print join_projectdir('N:/knutsen2', 'asset/char/knutsen')
-	print join_projectdir('N:/knutsen2', r'asset\char\knutsen')
-	print join_projectdir('N:/knutsen2/', r'asset\char\knutsen')
-	print join_projectdir('N:/knutsen2//', r'asset\char\knutsen')
-	print join_projectdir('N:/knutsen2', r'asset\char\knutsen')
-	print join_projectdir('N:/knutsen2', 'N:/knutsen2//asset\char\knutsen')
-	print join_projectdir('N:/knutsen2', '//qfile02/knutsen2//asset\char\knutsen')
-	print join_projectdir('N:/knutsen2', '//QFILE02/knutsen2//asset\char\knutsen')
-	print join_projectdir('N:/knutsen2', '/QFILE02.qvisten.no/knutsen2//asset\char\knutsen')
+	print(join_projectdir('N:/knutsen2', 'asset/char/knutsen'))
+	print(join_projectdir('N:/knutsen2', r'asset\char\knutsen'))
+	print(join_projectdir('N:/knutsen2/', r'asset\char\knutsen'))
+	print(join_projectdir('N:/knutsen2//', r'asset\char\knutsen'))
+	print(join_projectdir('N:/knutsen2', r'asset\char\knutsen'))
+	print(join_projectdir('N:/knutsen2', 'N:/knutsen2//asset\char\knutsen'))
+	print(join_projectdir('N:/knutsen2', '//qfile02/knutsen2//asset\char\knutsen'))
+	print(join_projectdir('N:/knutsen2', '//QFILE02/knutsen2//asset\char\knutsen'))
+	print(join_projectdir('N:/knutsen2', '/QFILE02.qvisten.no/knutsen2//asset\char\knutsen'))
 
 def _clean_path(path):
 	if path:
@@ -170,7 +171,7 @@ class _SetProjectRoot(object):
 			self.changes.setdefault(entity, {})
 			self.changes[entity][colname] = new_value
 			if colname!='_thumbnail' and _print:
-				print "<%s '%s'>.%s = '%s'" % (entity.__tablename__, entity.code, colname, new_value)
+				print("<%s '%s'>.%s = '%s'" % (entity.__tablename__, entity.code, colname, new_value))
 
 
 	def _update_thumbnail(self, thumbnail, return_none_if_unchanged=True):
@@ -183,7 +184,7 @@ class _SetProjectRoot(object):
 		          'filmstrip_path','source'):
 			if self.old_root in thumbnail.get(k,''):
 				thumbnail[k] = thumbnail[k].replace(self.old_root, self.replace_with)
-				print '    th.'+k, thumbnail[k]
+				print('    th.'+k, thumbnail[k])
 				changed = True
 		if changed or not return_none_if_unchanged:
 			return thumbnail

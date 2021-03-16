@@ -180,7 +180,6 @@ class ColumnConfig(__UIP_PKPOKUHI):
 		                                   'str',   False,  {'hidden': True,  'columnGroup':'Pub File'}),
 		    ('pub_ext',         '',        'str',   False,  {'hidden': True,  'columnGroup':'Pub File'}),
 		    ('comments',        '',        'str',   False,  {'hidden': True}),
-		    ('_thumbnail','Thumbnail Text','str',   True,   {'hidden': True, 'columnGroup': 'Auditing'})
 		]
 		return columnConfig
 

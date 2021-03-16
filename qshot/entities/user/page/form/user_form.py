@@ -6,6 +6,7 @@ find that match a key in the data being passed.
 To save the form, call Form.get_values(), which collects all input data in any
 `w_*` widgets. Then do your own magic with the collected data.
 """
+from __future__ import print_function
 import os
 from functools import partial
 import warnings
@@ -228,7 +229,7 @@ class FormWidget(QtGui.QFrame):
 		for k, columnValues in values.items():
 			widget = getattr(self.gui, 'w_'+k, None)
 			if widget is None:
-				print 'fillCombo ERROR: w_'+k
+				print('fillCombo ERROR: w_'+k)
 			elif isinstance(widget, QtGui.QComboBox):
 				widget.addItem('')
 				for entry in columnValues:
@@ -285,7 +286,7 @@ class FormWidget(QtGui.QFrame):
 				try:
 					values[name] = qth.getValue(widget)
 				except Exception as err:
-					print 'Error on widget w_%s: %s' % (name, repr(err))
+					print('Error on widget w_%s: %s' % (name, repr(err)))
 
 		if not self._initialValues:
 			warnings.warn('_initialValues is None? Has anything been loaded in the form yet?')
@@ -350,7 +351,7 @@ class FormWidget(QtGui.QFrame):
 	##	if widget._defaultValue != value:
 	##		self.DADDY.saveForm(widget, value)
 	##	elif key == 'sm_prop_anim' and (widget._defaultValue or value):
-	##		print 'SKIP %s: old/new value: %s/%s' % (key, widget._defaultValue, value)
+	##		print( 'SKIP %s: old/new value: %s/%s' % (key, widget._defaultValue, value))
 
 ##	path_fields = dict((name[2:], widget) for name, widget in self.gui.__dict__.items() \
 ##                  if name.startswith('f_path'))
@@ -378,7 +379,7 @@ class FormWidget(QtGui.QFrame):
 ##				widget._QCombo_setMultiValue(widget, True)
 ##
 ##			else:
-##				print 'multiple_values', name, widget
+##				print( 'multiple_values', name, widget)
 ##		else:
 ##			if isinstance(widget, QtGui.QComboBox):
 ##				widget._QCombo_setMultiValue(widget, False)

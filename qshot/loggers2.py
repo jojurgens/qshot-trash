@@ -1,6 +1,6 @@
 # https://stackoverflow.com/questions/39492471/how-to-extend-the-logger-logging-class
 # https://github.com/symbolix/xlog_example
-from __future__ import print_function as _print_function
+from __future__ import print_function
 
 import os, sys, time
 import traceback

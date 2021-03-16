@@ -1,3 +1,4 @@
+from __future__ import print_function
 import time
 import os
 #from datetime import *
@@ -280,29 +281,29 @@ def time_ago(when, shortnames=False, h=True, m=True, s=True, now=None,
 	return text + ' ' + suffix_future
 
 if __name__=='__main__':
-	print 'TIME AGO'
-	print 'TIME AGO'
+	print('TIME AGO')
+	print('TIME AGO')
 	# miserable failure: @timeago-mess
-	print time_ago(dt.datetime(2019, 6, 16, 14, 32, 30),
-	               dt.datetime(2019, 6, 16, 15, 9, 4))
+	print(time_ago(dt.datetime(2019, 6, 16, 14, 32, 30),
+	               dt.datetime(2019, 6, 16, 15, 9, 4)))
 
 	now = dt.datetime(2013,5,4, 23,18,42)
-	print time_ago(dt.datetime(2013,5,4,  22,17,41), now=now)
-	print time_ago(dt.datetime(2013,5,4,  21,10,42), now=now)
-	print time_ago(dt.datetime(2013,5,4,  12,10,42), now=now)
-	print time_ago(dt.datetime(2013,5,3,  12,10,42), now=now)
-	print time_ago(dt.datetime(2013,5,2,  12,10,42), now=now)
-	print time_ago(dt.datetime(2013,5,1,  12,10,42), now=now)
-	print time_ago(dt.datetime(2013,5,14,  12,10,42), now=now)
-	print
+	print(time_ago(dt.datetime(2013,5,4,  22,17,41), now=now))
+	print(time_ago(dt.datetime(2013,5,4,  21,10,42), now=now))
+	print(time_ago(dt.datetime(2013,5,4,  12,10,42), now=now))
+	print(time_ago(dt.datetime(2013,5,3,  12,10,42), now=now))
+	print(time_ago(dt.datetime(2013,5,2,  12,10,42), now=now))
+	print(time_ago(dt.datetime(2013,5,1,  12,10,42), now=now))
+	print(time_ago(dt.datetime(2013,5,14,  12,10,42), now=now))
+	print()
 	import qshot.lib.helpers as h
-	print h.time_ago(dt.datetime(2013,5,4,  22,17,41), now=now)
-	print h.time_ago(dt.datetime(2013,5,4,  21,10,42), now=now)
-	print h.time_ago(dt.datetime(2013,5,4,  12,10,42), now=now)
-	print h.time_ago(dt.datetime(2013,5,3,  12,10,42), now=now)
-	print h.time_ago(dt.datetime(2013,5,2,  12,10,42), now=now)
-	print h.time_ago(dt.datetime(2013,5,1,  12,10,42), now=now)
-	print h.time_ago(dt.datetime(2013,5,14,  12,10,42), now=now)
+	print(h.time_ago(dt.datetime(2013,5,4,  22,17,41), now=now))
+	print(h.time_ago(dt.datetime(2013,5,4,  21,10,42), now=now))
+	print(h.time_ago(dt.datetime(2013,5,4,  12,10,42), now=now))
+	print(h.time_ago(dt.datetime(2013,5,3,  12,10,42), now=now))
+	print(h.time_ago(dt.datetime(2013,5,2,  12,10,42), now=now))
+	print(h.time_ago(dt.datetime(2013,5,1,  12,10,42), now=now))
+	print(h.time_ago(dt.datetime(2013,5,14,  12,10,42), now=now))
 
 
 #def _return_date_or_datetime(dt.date,
@@ -325,9 +326,9 @@ def get_days_in_week(year=None, week=None, offset=0):
 	return get_week_days(year, week+offset)
 
 if __name__=='__main__':
-	print 'previous week',get_days_in_week(offset=-1)
-	print 'this week', get_days_in_week()
-	print 'next week', get_days_in_week(offset=1)
+	print('previous week %s' % get_days_in_week(offset=-1))
+	print('this week %s' % get_days_in_week())
+	print('next week %s' % get_days_in_week(offset=1))
 
 
 ##def days_in_month(year=None, month=None, offset=0):
@@ -420,7 +421,7 @@ def pretty_day(day, h=False, **kwargs):
 		return time_ago(day, h=h, **kwargs)
 
 if __name__=='__main__':
-	print '\npretty_day()'
+	print('\npretty_day()')
 	for day in [dt.date(2013, 8, 1),
 	            dt.date(2013, 9, 1),
 	            dt.date(2013, 9, 28),
@@ -430,7 +431,7 @@ if __name__=='__main__':
 	            dt.date(2013, 10, 14),
 	            dt.date(2013, 10, 23),
 	            dt.date(2013, 11, 21)]:
-			print day, pretty_day(day, h=False)
+			print('%s %s' % (day, pretty_day(day, h=False)))
 
 '''
 today = dt.date.today()
@@ -551,20 +552,20 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None, s
 	return text
 
 if __name__=='__main__':
-	print '     0 -', sec2str(0)
-	print '     1 -', sec2str(1)
-	print '     2 -', sec2str(2)
-	print '    59 -', sec2str(59)
-	print '    60 -', sec2str(60)
-	print '    61 -', sec2str(61)
-	print '    61 -', sec2str(61, strip_seconds=1)
-	print '    61 -', sec2str(61, strip_seconds=2)
-	print '   120 -', sec2str(120)
-	print '   121 -', sec2str(121)
-	print '  3599 -', sec2str(3599)
-	print '  3600 -', sec2str(3600)
-	print ' 23600 -', sec2str(23600)
-	print '999999 -', sec2str(999999)
+	print('     0 - ' + sec2str(0))
+	print('     1 - ' + sec2str(1))
+	print('     2 - ' + sec2str(2))
+	print('    59 - ' + sec2str(59))
+	print('    60 - ' + sec2str(60))
+	print('    61 - ' + sec2str(61))
+	print('    61 - ' + sec2str(61, strip_seconds=1))
+	print('    61 - ' + sec2str(61, strip_seconds=2))
+	print('   120 - ' + sec2str(120))
+	print('   121 - ' + sec2str(121))
+	print('  3599 - ' + sec2str(3599))
+	print('  3600 - ' + sec2str(3600))
+	print(' 23600 - ' + sec2str(23600))
+	print('999999 - ' + sec2str(999999))
 
 #_TODAY = dt.date.today()
 
@@ -614,25 +615,25 @@ def seconds_to_string(seconds):
 
 
 if __name__=='__main__':
-	print '-'*50
-	print 'seconds_to_string'
-	print '     0 -', seconds_to_string(0)
-	print '     1 -', seconds_to_string(1)
-	print '     2 -', seconds_to_string(2)
-	print '    59 -', seconds_to_string(59)
-	print '    60 -', seconds_to_string(60)
-	print '    61 -', seconds_to_string(61)
-	#print '    61 -', seconds_to_string(61, strip_seconds=1)
-	#print '    61 -', seconds_to_string(61, strip_seconds=2)
-	print '   120 -', seconds_to_string(120)
-	print '   121 -', seconds_to_string(121)
-	print '  3599 -', seconds_to_string(3599)
-	print '  3600 -', seconds_to_string(3600)
-	print ' 23600 -', seconds_to_string(23600)
-	#FAILS: print '999999 -', seconds_to_string(999999)
+	print('-'*50)
+	print('seconds_to_string')
+	print('     0 - ' + seconds_to_string(0))
+	print('     1 - ' + seconds_to_string(1))
+	print('     2 - ' + seconds_to_string(2))
+	print('    59 - ' + seconds_to_string(59))
+	print('    60 - ' + seconds_to_string(60))
+	print('    61 - ' + seconds_to_string(61))
+	#print '    61  ' +, seconds_to_string(61, strip_seconds=1)
+	#print '    61  ' +, seconds_to_string(61, strip_seconds=2)
+	print('   120 - ' + seconds_to_string(120))
+	print('   121 - ' + seconds_to_string(121))
+	print('  3599 - ' + seconds_to_string(3599))
+	print('  3600 - ' + seconds_to_string(3600))
+	print(' 23600 - ' + seconds_to_string(23600))
+	#FAILS: print ' ' +9999 -', seconds_to_string(999999)
 
 if __name__=='__main__':
-	print 'seconds_to_string - test 2'
+	print('seconds_to_string - test 2')
 	for frames in (1, 12, 23, 24, 25, 26, 27, 47, 48, 49, 143, 144, 145, 146,
 	               1439, 1440, 1443, 1465, 1500, 3000,
 	               80000, 86399, 86400, 87900):
@@ -641,8 +642,8 @@ if __name__=='__main__':
 		result2 = seconds_to_string(seconds)
 ##		print '{frames:>5} fr - {sec:>5} sec - old:{result1:>25} - new:{result2:>15} ({frames})'\
 ##		      .format(sec=round(seconds, 2), **locals())
-		print '{result2:>15}  {frames:>5} fr, {sec:>5} sec'\
-		      .format(sec=round(seconds, 2), **locals())
+		print('{result2:>15}  {frames:>5} fr, {sec:>5} sec'\
+		      .format(sec=round(seconds, 2), **locals()))
 
 
 def nice_day_lalala2(day):

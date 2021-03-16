@@ -1,4 +1,4 @@
-from __future__ import print_function as _print_function
+from __future__ import print_function
 import os, sys
 
 import _qshot_bootstrap
@@ -51,6 +51,8 @@ LAZYLOAD = {
     'Sequence.versions': 'select',
     'Version.sequence': 'select',
 }
+def use_sqlite():
+	os.environ['QSHOT_SQLITE'] = 'True'
 
 def whore(x): # oh, jurgens...
 	return x[0].upper() + x[1:]

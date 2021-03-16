@@ -32,7 +32,7 @@ _setup_testdata.create_current_user()
 ##		make_version(i, prj, shot)
 ##	return shot
 
-class test_Sql_ShotGroup(unittest.TestCase):
+class __test_Sql_ShotGroup(unittest.TestCase):
 	def test_things(self):
 		project = m.Project('xx')
 

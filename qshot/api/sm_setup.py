@@ -41,7 +41,7 @@ def create_light_setup(project, code='', location='', time_of_day='',
 						   version = version)
 	if slates:
 		add_entities(setup, slates)
-		setup.seqnames = slates[0].shots[0].seqname,
+		setup.seqnames = slates[0].shots[0].seqname
 
 	if auto_set_path:
 		setup.hdri_path = 'N:/kardemommeby/feature/element/hdri/%s' % code

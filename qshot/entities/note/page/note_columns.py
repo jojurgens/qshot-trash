@@ -14,7 +14,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		config = [
 		    (' ',               '',                 'str',      False,      {'private':True}),
 			('id',              '',                 'id',       False,      {}),
-		    ('thumbnail',       '',                 'thumbnail',False,      {'width': 88,
+		    ('thumbnail',       '',                 'filmstrip',False,      {'width': 88,
 		                                                                     'cellDelegateClass': note_delegates.NoteThumbnailDelegate}),
 			('type',            '',                 'str',      False,      {'dataSetter': self._get_type,
 		                                                                     'cellDelegateClass': note_delegates.NoteIconDelegate}),

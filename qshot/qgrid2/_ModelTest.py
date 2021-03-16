@@ -51,7 +51,7 @@ HEAD:1af0087
 HEAD tree:bddde76
 
 """
-from __future__ import print_function as _print_function
+from __future__ import print_function
 from qshot.qt.QtGui import *
 from qshot.qt.QtCore import *
 #from qshot.qt.Qt import *

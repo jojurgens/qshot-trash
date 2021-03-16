@@ -35,7 +35,11 @@ def _eval_old_thumbnail(text):
 		return {}
 	if text.startswith('{') and text.endswith('}'):
 		try:
-			return eval(text)
+			thumb = eval(text)
+			for k, v in thumb.items():
+				if isinstance(v, Path):
+					thumb[k] = str(v.normpath())
+			return thumb
 		except ValueError:
 			text2 = text.replace('\\', '/')
 			try:
@@ -46,41 +50,28 @@ def _eval_old_thumbnail(text):
 				return {}
 
 
-def extract_thumbnail(entity, sql=False, inject=False):
+
+def extract_thumbnail(entity, sql=False, inject=False): # thumb-json-2021
 	"""Old version from Qshot 2 - creating thumbnails broke"""
+	if entity is None:
+		return None
 	if entity=='deferred_load':
 		return {}
 	if isinstance(entity, basestring):
-		text = entity
-
-	# Todo: thumbnail placeholder data MUST be set by the reader
-	thumbnail = entity['_thumbnail2'] if THUMBNAIL_JSON else entity['_thumbnail']
-	if THUMBNAIL_COMPARE:
-		compare   = entity['_thumbnail'] if THUMBNAIL_JSON else entity['_thumbnail2']
+		thumbnail = entity
 	else:
-		compare = None
+		thumbnail = entity['_thumbnail']
 
-	if thumbnail in (None,{},'deferred',''):
+	if thumbnail in (None, {}, 'deferred', ''):
 		##if inject:
 		##	  entity['thumbnail'] = 'deferred'
 		return {}
 
-	if compare in (None,{},'deferred',''):
-		compare = ''
-
-	if THUMBNAIL_JSON:
+	if 'JSON' in thumbnail:
 		thumbnail = _json.loads(thumbnail)
-		if compare:
-			compare = _eval_old_thumbnail(compare)
 	else:
-		# old school eval
+		# old school eval - deprecating this
 		thumbnail = _eval_old_thumbnail(thumbnail)
-		if compare:
-			compare = _json.loads(compare)
-
-	if compare:
-		print('%s\n%s' % (thumbnail['thumbnail_path'], compare['thumbnail_path']))
-		assert unicode(thumbnail['thumbnail_path']) == unicode(compare['thumbnail_path'])
 
 	if sql:
 		if ',' in thumbnail.get('thumbnail_sizes', ''):

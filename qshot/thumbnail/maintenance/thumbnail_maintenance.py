@@ -24,10 +24,6 @@ IGNORE = [46911, 46912, 46991, 46765, 47548, 40664, 40901, 40900, 40899,
           40280, 40897, 46066, 46087, 47456, 48666, 45434, 40501, 40741,
           40765, 40491, 40789, 45737, 48502]
 
-
-
-
-
 def create_missing_filmstrips(projectname, check_exists=True):
 	versions = api._fnd('Version',
 	                    #[['projectname','is',projectname],

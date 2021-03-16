@@ -47,13 +47,13 @@ def main():
 	PROJECTNAME = what[1].split(',') if len(what)>1 else ['sabeltann']
 
 	# this is too buggy
-	qshot.LoggedInUser.set_user('qclean(%s)' % what[0])
+	qshot.LoggedInUser.set_user('qshot')
 
 	APP = maint.MaintenanceApp(projectnames=PROJECTNAME)
 	def replace_sessions():
 		if what==['all']:
 			sqh.replace_sessions(print_=False, _log_warning=False)
-			qshot.LoggedInUser.set_user('qclean(%s)' % what[0])
+			qshot.LoggedInUser.set_user('qshot')
 
 	if what!=['all']:
 		now = dt.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
@@ -106,7 +106,7 @@ def main():
 		replace_sessions()
 
 	if 'task_set_thumbnail_shot' in what or what==['all']: # memory error
-		PRINT('task_set_thumbnail_asset')
+		PRINT('task_set_thumbnail_shot')
 		APP.task_set_thumbnail_shot()
 		replace_sessions()
 

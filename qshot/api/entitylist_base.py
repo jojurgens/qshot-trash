@@ -639,12 +639,9 @@ class Entity(_basebase):
 			if not hasattr(self,'_thumbnail'):
 				return {}
 			if self._thumbnail:
-				from qshot import Path
-				import datetime
-				try:
-					self._thumbnail_decoded = eval(self._thumbnail)
-				except:
-					self._thumbnail_decoded = {}
+				import qshot.thumbnail
+				self._thumbnail_decoded = \
+				    qshot.thumbnail.extract_thumbnail(self._thumbnail) # thumb-json-2021
 			else:
 				self._thumbnail_decoded = {}
 		return self._thumbnail_decoded
@@ -930,12 +927,15 @@ class EntityList(_List_BaseClass, _basebase):
 			return result
 		return querystring, connection, result
 
+	def _add_more_data(self, row):
+		data = {
+			'entity_type': self.entity_type
+			}
+		return data
+
 	def _cast_to_entity(self, map_entity=None):
 		if map_entity is None:
 			map_entity = self._config['map_entity']
-
-		for row in self._raw:
-			row['entity_type'] = self.entity_type
 
 		if self._raw:
 			import cache as _api_cache
@@ -950,6 +950,13 @@ class EntityList(_List_BaseClass, _basebase):
 					if 'projectname' not in row and row['project']:
 						row['projectname'] = row['project']['code']
 			self._timing['projectcache'] = time.time()-tm
+
+		for row in self._raw:
+			extra_data = self._add_more_data(row)
+			if isinstance(row, dict):
+				row.update(extra_data)
+			else:
+				row.__dict__.update(extra_data)
 
 		tm = time.time()
 		ENTITIES = False

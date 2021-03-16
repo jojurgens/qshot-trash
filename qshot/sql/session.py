@@ -49,13 +49,15 @@ def init(database  = _dbconfig.database,
 		raise EnvironmentError('MySql specified, but QSHOT_SQLITE is True')
 
 	if database == 'sqlite':
-		if in_memory:
+		if sqlite_path:
+			if in_memory:
+				raise qshot.ArgumentError("sqlite_path and in_memory can't both be True")
+			url_sqlite = 'sqlite:///' + sqlite_path
+			create =  not os.path.exists(sqlite_path)
+			engine = sqlalchemy.create_engine(url_sqlite, echo=echo)
+		else:
 			engine = sqlalchemy.create_engine('sqlite:///:memory:', echo=echo)
 			create = True
-		else:
-			url_sqlite = 'sqlite:///' + sqlite_path
-			create = not os.path.exists(sqlite_path)
-			engine = sqlalchemy.create_engine(url_sqlite, echo=echo)
 	else:
 		if qshot.sql.CONNECTION_POOLING:
 			# Impose a limit on the number of open connections
@@ -141,17 +143,14 @@ def _make_things_fail():
 	shot.add_to_session()
 	shot.commit(auto_reconnect=False)
 
-
-if __name__=='__main__':
-	init(create=True, echo=False)
-elif os.getenv('QSHOT_SQLITE', False):
-	SESSION = init(database='sqlite', create=True, echo=False)
-	EVENTLOG_SESSION = None
-elif not qshot.sql.FLASK_SQA_HACK and not os.getenv('CREATING_DB', None):
+def setup_session():
+	global SESSION, EVENTLOG_SESSION
+	if not qshot.sql.FLASK_SQA_HACK and not os.getenv('CREATING_DB', None):
 		# The main session
 		SESSION = init()
 		if qshot.database_config.sqlite:
 			if qshot.database_config._sqlite_events:
+				_init_events()
 				EVENTLOG_SESSION = SESSION
 			else:
 				EVENTLOG_SESSION = None
@@ -165,3 +164,8 @@ elif not qshot.sql.FLASK_SQA_HACK and not os.getenv('CREATING_DB', None):
 			# Just to be on the safe side
 			import events
 			events.NO_EVENTS2 = True
+
+if __name__=='__main__':
+	init(create=True, echo=False)
+else:
+	setup_session()

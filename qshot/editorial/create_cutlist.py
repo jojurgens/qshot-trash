@@ -1,4 +1,4 @@
-from __future__ import print_function as _print_function
+from __future__ import print_function
 __all__ = ['create_cutlist', 'create_playlist']
 
 import os, time

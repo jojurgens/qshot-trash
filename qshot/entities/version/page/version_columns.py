@@ -45,18 +45,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('shot_id',         '',       'id',         True,  _audit_column),
 		    ('sequence_id',     '',       'id',         True,  _audit_column),
 		    ('project_id',      '',       'id',         _EDIT,  _audit_column),
-		    ('_thumbnail',      '',       'str',        _EDIT,  _audit_column),
 			('projectname',    'Project', 'str',        _EDIT,  _audit_column),
 			('project_id',     '',        'int',        _EDIT,  _audit_column),
-			('_metadata',      '',        'int',        _EDIT,  {'hidden': True,
-																 'wordwrap': True,
-																 'textColor': Color2('grey'),
-																 'columnGroup': 'Auditing'}),
-		    ('_thumbnail',     'Thumbnail Data','str',  _EDIT,  {'dataSetter': self._dataSetter_thumbnailData,
-		                                                         'hidden': True,
-		                                                         'html': True,
-		                                                         'textColor': Color2('grey'),
-		                                                         'columnGroup': 'Auditing'}),
 		    ##('current',         '',    'bool',      False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
 		    ##('days',            '',    'int',       False,  {'hidden': True, 'private': not DEV, 'columnGroup':'Private'}),
             ##
@@ -104,6 +94,11 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                                                               'columnGroup': 'Editorial'}),
 		    ('rotate',          '',                'int',    True,     {'hidden': True}),
 
+			('_metadata',      'MetaData',         'str',        _EDIT,  {'hidden': True,
+																		  'html': True,
+																		  'dataSetter': version_cell._dataGetter_versionMetaData,
+																		  'textColor': Color2('lightgrey')}),
+
 		    ('oldest',         'Oldest frame',     'datetime', DEV, {'hidden': False, 'columnGroup': 'Files'}),
 		    ('newest',         'Newest frame',     'datetime', DEV, {'hidden': False, 'columnGroup': 'Files'}),
 
@@ -113,12 +108,17 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('_render_passes', 'Render Passes',   'str',    False,    {'hidden': True, 'columnGroup': 'Files'}),
 		    ('_filetypes',     'File Types',      'str',    False,    {'hidden': True, 'columnGroup': 'Files'}),
 		    ('missing_frameranges', 'Missing',    'str',      DEV,    {'hidden': True, 'private': not DEV, 'columnGroup': 'Files'}),
+		    ('path_root',      '',                'str',    True,     {'wordwrap': False, 'hidden': True,  'columnGroup': 'Files', 'showCellTooltip': True}),
+		    ('path_base',      'Path',            'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Files', 'showCellTooltip': True}),
+		    ('path_movie',      'Movie',          'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Files', 'showCellTooltip': True}),
+		    ('movie_date',      '',               'datetime',True,    {'wordwrap': True,  'hidden': False, 'columnGroup': 'Files', 'showCellTooltip': True}),
+		    ('movie_outdated',  '',               'datetime',True,    {'wordwrap': True,  'hidden': False, 'columnGroup': 'Files', 'showCellTooltip': True}),
+		    ('has_movie',       'Has Movie',      'bool',    False,    {'hidden': True, 'columnGroup': 'Files'}),
+		    ('has_proxy',       'Has Jpg/Png',    'bool',    False,    {'hidden': True, 'columnGroup': 'Files'}),
+		    ('has_fullres',     'Has Exr',        'bool',    False,    {'hidden': True, 'columnGroup': 'Files'}),
 		    #('_metadata',      'Qube Jobs',       'str',    False,    {}),
 		    ('audio_offset',   '',                'int',    True,     {'wordwrap': True, 'hidden': True}),
 		    ('audio',          '',                'str',    True,     {'wordwrap': True, 'hidden': True}),
-		    ('path_root',      '',                'str',    True,     {'wordwrap': False, 'hidden': True,  'columnGroup': 'Paths', 'showCellTooltip': True}),
-		    ('path_base',      'Path',            'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showCellTooltip': True}),
-		    ('path_movie',      'Movie',          'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showCellTooltip': True}),
 		   #('path_resolved',  '',                'str',    False,     {'wordwrap': True, 'private': not qshot.DEV,
 		   #                                                            'dataSetter': dataSetter_pathResolved,
 		   #                                                            'columnGroup': 'Paths', 'showCellTooltip': True}),
@@ -210,29 +210,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		for cn in ('cut_duration seconds length_xsheet length_real').split(' '):
 			if cn in named:
 				named[cn]['textColor'] = Color2('orange')
-
-	def _tableRow(self, k, v):
-		return ('<tr><td><b><font color=lightgrey>%s:</font></b></td><td>'
-	            '<font color=lightgrey>%s</font></td></tr>') % (k, v)
-
-	def _dataSetter_thumbnailData(self, item, rowObject, colConfig, rowData):
-		thumb = rowData.get('thumbnail', {})
-		if thumb and thumb!='not_extracted':
-			thumb = thumb.copy()
-			lines = []
-			for key, label in (('source', 'source'),
-				               ('thumbnail_path', 'th_path'),
-				               ('filmstrip_path', 'fs_path'),
-				               ('thumbnail_created_at', 'th_date'),
-				               ('filmstrip_created_at', 'fs_date')):
-				lines.append(self._tableRow(label, thumb.get(key)))
-			return {
-				'value': thumb,
-				'sort': thumb['thumbnail_path'].lower().replace('\\', '/'),
-				'display': ''.join(lines)
-			}
-		else:
-			return qgrid_columns.EMPTY_CELL
 
 
 def layerValidator(widget, rowData, value):

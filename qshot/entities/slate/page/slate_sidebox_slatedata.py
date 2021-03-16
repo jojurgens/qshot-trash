@@ -37,8 +37,8 @@ class Box_SlateData(shotbox.Box_ShotData):
 								 'values': api.GigaCache.get_columnvalues('Slate', 'time_of_day', prj_id)})
 		filterRowConfigs.append({'code': 'moco',      'label': 'MoCo',       'operator': op_is, 'values': ['Yes', 'No']})
 		filterRowConfigs.append({'code': 'unit',      'label': 'Unit',       'operator': op_is, 'values': map(str, range(1,5))})
-		filterRowConfigs.append({'code': 'shotcount', 'label': 'Shot Count', 'operator': op_is, 'values': map(str, range(1,25))})
-		filterRowConfigs.append({'code': 'takecount', 'label': 'Take Count', 'operator': op_is, 'values': map(str, range(1,25))})
+		filterRowConfigs.append({'code': 'shotcount', 'label': 'Shot Count', 'operator': op_is, 'values': map(str, range(0,25))})
+		filterRowConfigs.append({'code': 'takecount', 'label': 'Take Count', 'operator': op_is, 'values': map(str, range(0,25))})
 		filterRowConfigs.append({'code': 'rotate',    'label': 'Rotate', 'operator': op_is, 'values': ['0', '180']})
 		filterRowConfigs.append({'code': 'machine',   'label': 'Machine', 'operator': op_is, 'values': ['Kr-sm01', 'Kr-sm02', 'Kr-sm03', 'Kr-sm04']})
 		##filterRowConfigs.append({'code': 'lens',      'label': 'Focal Lngth','operator': op_contains,

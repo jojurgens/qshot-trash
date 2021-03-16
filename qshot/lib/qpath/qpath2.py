@@ -574,6 +574,9 @@ class PathStr(_base):
 		parts.append(loc)
 		parts.reverse()
 
+		#if parts[0].endswith(':/'):
+		#	parts[0] = parts[0][:-1]
+
 		# handle unc
 		if (os.name=='nt') and (parts[0]=='//' or parts[0]=='\\\\'):
 			parts2 = [parts[0]+parts[1]]
@@ -3005,3 +3008,34 @@ if __name__ == '__main__':
 	print(sorted([x for x in globals().copy()\
 				  if not x.startswith('_')
 				  and callable(globals()[x])]))
+
+
+##def dirs_equal(dir1, dir2, shallow=True):
+##	"""
+##	Compare two directories recursively. Files in each directory are
+##	assumed to be equal if their names and contents are equal.
+##
+##	@param dir1: First directory path
+##	@param dir2: Second directory path
+##	@param shallow: If true, do comparison based solely on stat() information
+##
+##	@return: True if the directory trees are the same and
+##	    there were no errors while accessing the directories or files,
+##	    False otherwise.
+##	"""
+##	import filecmp
+##	print 'compare %s\n        %s' % (dir1.replace('/','\\'), dir2.replace('/','\\'))
+##	dirs_cmp = filecmp.dircmp(dir1, dir2)
+##	if len(dirs_cmp.left_only)>0 or len(dirs_cmp.right_only)>0 or \
+##	   len(dirs_cmp.funny_files)>0:
+##		return False
+##	(_, mismatch, errors) =  filecmp.cmpfiles(
+##		dir1, dir2, dirs_cmp.common_files, shallow=shallow)
+##	if len(mismatch)>0 or len(errors)>0:
+##		return False
+##	for common_dir in dirs_cmp.common_dirs:
+##		new_dir1 = os.path.join(dir1, common_dir)
+##		new_dir2 = os.path.join(dir2, common_dir)
+##		if not dirs_equal(new_dir1, new_dir2):
+##			return False
+##	return True

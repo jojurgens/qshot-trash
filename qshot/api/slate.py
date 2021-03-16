@@ -36,7 +36,8 @@ def create_slate(project, shots=None, unit='', setup='', shoot_start=None, shoot
 								 'auto_set_name', 'x', 'shots')]
 
 	if not code:
-		# If using naming scheme 2, code may be changed dynamically as we add shots to slate
+		# If using naming
+		#scheme 2, code may be changed dynamically as we add shots to slate
 		# For now, just use default naming scheme
 		if naming==1:
 			code = _get_code_old(project)
@@ -56,12 +57,6 @@ def create_slate(project, shots=None, unit='', setup='', shoot_start=None, shoot
 	if add_to_session:
 		slate.add_to_session(commit)
 	return slate
-
-def _create_slate_old(*args, **kwargs):
-	return create_slate(naming=1, *args, **kwargs)
-
-def create_slate2(*args, **kwargs):
-	return create_slate(naming=2, *args, **kwargs)
 
 def _get_code_old(project):
 	# Code is generated automatically when Slate is created, and can't be changed later
@@ -99,21 +94,22 @@ def _get_code(slate, shots):
 
 def _slates_with_code(slate, code):
 	# Some strange behavior here when not pre-committing, but only on FIRST query
-	##slates_w_codeWRONG01 = m.Slate.query(m.Slate.code, include_retired=True, precommit=False)\
-	##	                           .filter(m.Slate.project_id==slate.project_id).all()
-	##
-	##slates_w_codeWRONG1 = m.Slate.query(m.Slate.code, include_retired=True, precommit=False)\
-	##	                          .filter(m.Slate.project_id==slate.project_id,
-	##									  m.Slate.code==code).all()
-	##slates_w_codeWRONG2 = m.Slate.query(m.Slate.code, include_retired=True, precommit=False)\
-	##	                            .filter(m.Slate.project_id==slate.project_id,
-	##						        		m.Slate.code==code).all()
-	return m.Slate.query(m.Slate.code,
-	                     include_retired=True,
-	                     precommit=True)\
+	"""
+	slates_w_codeWRONG1 = m.Slate.query(m.Slate.code, include_retired=True, precommit=False)\
+	                             .filter(m.Slate.project_id==slate.project_id).all()
+
+	slates_w_codeWRONG2 = m.Slate.query(m.Slate.code, include_retired=True, precommit=False)\
+	                             .filter(m.Slate.project_id==slate.project_id,
+	                                    m.Slate.code==code).all()
+	slates_w_codeWRONG3 = m.Slate.query(m.Slate.code, include_retired=True, precommit=False)\
+		                         .filter(m.Slate.project_id==slate.project_id,
+	                                     m.Slate.code==code).all()
+	if slates_w_codeWRONG1 != slates_w_codeWRONG2 or slates_w_codeWRONG1 != slates_w_codeWRONG3:
+		slate
+	"""
+	return m.Slate.query(m.Slate.code, include_retired=True, precommit=True)\
 	              .filter(m.Slate.project_id==slate['project_id'],
-	                      m.Slate.code==code)\
-	              .all()
+	                      m.Slate.code==code).all()
 
 def validate_code(code):
 	valid_chars = list(string.ascii_letters+string.digits+'_-')
@@ -266,7 +262,7 @@ def set_shots(slate, shots, commit=False):
 	if slate.naming==2:
 		# With new naming system, we'll rename slate code on the fly as long as no takes have been created
 		if (not slate.takes
-		    and (qname.is_shotname(slate.code)
+		    and (qname.is_shotname(slate.code.replace('-', '.'))
 		         or slate.code=='Empty Slate')):
 			slate.code = _get_code(slate, shots)
 	slate.name = _get_name(shotnames)
@@ -299,19 +295,10 @@ def set_shots(slate, shots, commit=False):
 	slate.sequences = seqs
 	_set_name_and_count_columns(slate, 'sequences')
 
-	# Assign takes that exist on shot to new slate.
-	# No, wait, wjaaaaaaaT+???! You Eeeeeediot
-	#################takes = []
-	#################for s in shots:
-	#################	if s.takes:
-	#################		takes.extend([t for t in s.takes if not t.retired])
-	##if takes:
-	##	#takes2 = []
-	##	#for t in sorted(takes, key=lambda x: x.id):
-	##	#	if t not in takes2:
-	##	#		takes2.append(t)
-	##	slate.takes = takes
-	##	_set_name_and_count_columns(slate, 'takes', commit=False)
+	_sync_shot_assets(slate, commit=False)
+
+	# Removed auto-setting take wen assigning shots. Don't remember what
+	# the problem was, but it was problematic for sure - f29659aed4e85d70d3d8df16bbc45cc6e6ae0abc
 
 	slate.moco = any(['moco' in str(s.tagstr) for s in shots])
 	foclength = sorted(set([s.sm_focallength for s in shots if s.sm_focallength]))
@@ -394,13 +381,13 @@ def merge_slates(slates):
 	all_shots = []
 	shots_w_multi_slates = []
 	for slate in slates:
-		for shot in slate.shots:
+		for shot in slate.shots: # For each shot in slected slate, find any other slates those shots are linked to
 			shotslates = [sl for sl in shot.slates if not sl.status=='rej']
 			if len(shotslates)>1:
 				#raise Exception('Cannot merge slates when any of the connected shots have more than one slate')
 				shots_w_multi_slates.append(shot.code)
 				continue
-		all_shots.append(sl.shots[0])
+		all_shots.extend(sl.shots)
 	if shots_w_multi_slates:
 		raise Exception(('Cannot merge slates when any of the connected'
 						' shots have more than one slate.\n(%s)')
@@ -441,3 +428,13 @@ def merge_slates(slates):
 	return main_slate
 
 
+def rotate_slate(slate, direction):
+	import qshot.thumbnail
+	slate = base.resolve('Slate', slate)
+	slate.rotate = direction
+	for t in slate.takes:
+		t.rotate = direction
+		for v in t.versions:
+			v.rotate = direction
+			qshot.thumbnail.refresh_thumbnails('Version', v)
+	slate.commit()

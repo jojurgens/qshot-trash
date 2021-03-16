@@ -157,21 +157,6 @@ class Gui(qshot.core.Gui):
 	def export_movies(self, args):
 		return self._show_shabang_kaboohm('export_movie_dialog', args)
 
-	def import_take(self, args):
-		from qshot.sm.footage.import_take_gui import ImportTakeDialog
-		gui = ImportTakeDialog(self.window,
-		                       args['target_take'])
-		self.register_thing('import_take', gui)
-		gui.resize(1000,700)
-		gui.show()
-
-		#self.THINGS.setdefault(name, [])
-		#self.APPS.setdefault(name, [])
-		# use weakref here?
-		# some kind of handling when closing?
-		self.register_thing('BatchGuiApp', appx.window)
-		return appx
-
 	def show_qload(self, parent, showSplashScreen=True, exec_=True):
 		if showSplashScreen:
 			from qshot.core.application import _show_splashscreen

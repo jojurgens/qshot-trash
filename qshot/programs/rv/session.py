@@ -26,6 +26,7 @@ Simple example: ::
     print('GTOa (4)\nrv : RVSession (4)\n{}\n\n' + '\n\n'.join(cuts))
 
 '''
+from __future__ import print_function
 import os
 from fnmatch import fnmatch
 import qshot
@@ -156,7 +157,7 @@ def session(cutlist, write=True, path='', options=None, matte=None, rvio=False):
 		if cut_text:
 			session_cuts.append(cut_text)
 		else:
-			print 'no cut' # breakpoint 2015-08-05
+			print('no cut') # breakpoint 2015-08-05
 
 	path = path or _session_path()
 
@@ -190,7 +191,6 @@ def _session_path():
 
 	filename = str(uuid.uuid1()) + '.rv'
 	path = '%s/%s' % (tempdirpath, filename)
-	#return r'c:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\programs\rv\session-alpha.rv'
 	return path
 
 

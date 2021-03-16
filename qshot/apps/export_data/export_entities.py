@@ -1,6 +1,7 @@
 # -*- coding: cp1252-*-
 # 2018-09-25
 
+from __future__ import print_function
 import time
 import sys
 sys.path.append(r'C:\qvisten_pipeline\qshot_testing\qshot-3')
@@ -150,7 +151,7 @@ class Writer(object):
 
 	def print_(self):
 		data = self.data or self._build()
-		print data
+		print(data)
 
 	def _filepath(self, folderpath, filename='qshot_dump', append_date=False):
 		if not filename:
@@ -297,7 +298,7 @@ class ExcelWriter(Writer):
 		return wb
 
 	def print_(self):
-		print self.workbook
+		print(self.workbook)
 
 	def save(self, folderpath='',  filename='', append_date=False):
 		self.filepath = self._filepath(folderpath, filename, append_date)

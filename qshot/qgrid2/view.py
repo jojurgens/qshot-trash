@@ -3,6 +3,7 @@ http://doc.qt.io/qt-4.8/qtreeview.html
 http://doc.qt.io/qt-4.8/qtreeview-members.html
 
 """
+from __future__ import print_function
 __all__ = ['TreeView','ListView']
 
 import os, time
@@ -611,7 +612,7 @@ class _ResizeImage_mixin(object):
 	def printColumnWidths(self):
 		import pprint
 		xx = dict((x,v) for x,v in self.getColumnWidths().items() if v!=0)
-		print pprint.pformat(xx)
+		print(pprint.pformat(xx))
 
 	def onColumnResized(self, colnum, width, *x): # self.printColumnWidths()
 		if LOGLEVELS['TreeView.onColumnResized']:
@@ -1133,12 +1134,12 @@ class _ViewBase(_DragDropMixin):
 		self.TIMER_GET_SELECTED_count += 1
 		#print self.TIMER_GET_SELECTED_count, self.TIMER_GET_SELECTED
 		if time.time()-TM > 0.2:
-			print 'Get selection', (time.time()-TM)
+			print('Get selection %s' % (time.time()-TM))
 		return rows
 
 	def __printSelection(self):
 		for k, v in self.TIMER_GET_SELECTED_whatthefuck.items():
-			print k.ljust(20), v
+			print('%s %s' % (k.ljust(20), v))
 
 	def getSelectedIndexes(self, caller=''): # rename
 		if LOGLEVELS['View.getSelectedIndexes']:
@@ -1504,7 +1505,9 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		   and self.DELEGATE_WITH_EDITOR[:2] != [row, col]:
 			# why are we doing this?
 			# Probably some old cheap CompleterDelegate thing or something *- dont remember
-			print 'onClicked DELEGATE_WITH_EDITOR %s %s %s' % (self.DELEGATE_WITH_EDITOR[:2],  [row, col], self.DELEGATE_WITH_EDITOR[:2] == [row, col])
+			print('onClicked DELEGATE_WITH_EDITOR %s %s %s'
+			      % (self.DELEGATE_WITH_EDITOR[:2],  [row, col],
+			         self.DELEGATE_WITH_EDITOR[:2] == [row, col]))
 			qshot.RAISE_HELL('DELEGATE_WITH_EDITOR')
 			self.DELEGATE_WITH_EDITOR[2].widget.close()
 			self.DELEGATE_WITH_EDITOR = None
@@ -1635,7 +1638,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 			elif event.key() in (Qt.Key_F2, Qt.Key_Enter):
 				pos = self.mapFromGlobal(self.cursor().pos())
 				indexAt = self.indexAt(QtCore.QPoint(pos.x(),pos.y()-self.header().height()))
-				print 'HOTKEY EDIT'
+				print('HOTKEY EDIT')
 				self.edit(indexAt)
 		if not self.isEditing:
 			super(TreeView, self).keyPressEvent(event)
@@ -1692,7 +1695,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 
 			selectedItem = menu.exec_(globalPos) # fails in PySide
 			if selectedItem:
-				print "_setupHeaderMenu()>headerMenu() selected: ", selectedItem
+				print("_setupHeaderMenu()>headerMenu() selected: %s" % selectedItem)
 
 		self.header().setContextMenuPolicy(Qt.CustomContextMenu)
 		self.header().customContextMenuRequested.connect(headerMenu)
@@ -1847,7 +1850,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 		super(TreeView, self).closeEditor(editor, endEditHint)
 
 	def editorDestroyed(self, editor):
-		print 'editorDestroyed'
+		print('editorDestroyed')
 		self.isEditing = False
 		super(TreeView, self).editorDestroyed(editor)
 
@@ -1953,7 +1956,7 @@ class ListView(QtGui.QListView, _ViewBase):
 	def wheelEvent(self, event):
 		self._wheelEventHappened = time.time()
 		if QtGui.QApplication.keyboardModifiers() == Qt.ControlModifier:
-			print 'wheelEvent', event.delta()
+			print('wheelEvent %s' % event.delta())
 			mouseDirection = ('down','up')[event.delta()>0]
 			currentSize = self.delegate.imageWidth
 			size = [currentSize-15,currentSize+15][mouseDirection=='up']

@@ -1,4 +1,4 @@
-from __future__ import print_function as _print_function
+from __future__ import print_function
 import datetime as dt
 from warnings import warn
 
@@ -120,6 +120,7 @@ class SideBarGui(_SideBarGui_base):
 
 		if kwargs.get('boxSuper')=='ListFilterBox':
 			self._log.info("Build '%s' box (ListFilterBox - %s)" % (boxCode, boxClass))
+
 			kwargs.pop('objectName', None)
 			box = boxClass(self,
 			               what = boxCode,
@@ -555,96 +556,96 @@ class CustomSearchWidget(QtGui.QWidget):
 		#self._log.nag2('')
 		return self.lineEdit.text().strip()
 
-##def _demo(sidebar_class, config_page, launch=True, exec_=True, parent=None, embed=None, **kwargs):
-##	import pprint
-##	import qshot
-##	import qshot.icons2 as qicons
-##	from qshot.qt import QtGui, set_windows_app_id
-##	from qshot.qt.widgets.lineEdit import ClearableLineEdit
-##	from qshot.qt.style import applyQshotStyle
-##	import qshot.lib.debug
-##	import qshot.loggers as loggers
-##	import qshot.entities.task.page.task_sidebar_debug as tsb_debug
-##
-##	loggers.setLevel(loggers.NAG2)
-##	for logname in  ('qshot', 'qshot.SIDEBAR'):
-##		loggers.getLogger(logname).setLevel(loggers.NAG2)
-##	qslogger = loggers.getLogger('qshot')
-##	if not qslogger.handlers:
-##		loggers.addSocketHandler(qslogger)
-##
-##	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
-##	if not embed:
-##		applyQshotStyle()
-##
-##	class DemoWindow(QtGui.QMainWindow):
-##		def __init__(self, parent):
-##			super(DemoWindow, self).__init__(parent)
-##			self.resize(300, 900)
-##			set_windows_app_id('SideBarDemoWindow')
-##			self.setWindowTitle('SideBarDemoWindow')
-##			self.setWindowIcon(qicons.qvisten.qvistenBlue.QIcon)
-##
-##		def setupUi(self):
-##			widget = QtGui.QWidget()
-##			self.mainLayout = QtGui.QVBoxLayout(self)
-##			widget.setLayout(self.mainLayout)
-##
-##			self.setCentralWidget(widget)
-##			self.sidebar = sidebar_class(self,
-##			                             objectName2018 = 'SideBarDemo',
-##			                             SEARCH_FIELD_UGLY_HACK = ClearableLineEdit(self),
-##			                             config_page=config_page,
-##			                             secretArgument=92232372309)
-##			gui = self.sidebar.gui
-##			self.sidebar.sidebar_filters_changed.connect(
-##			    lambda *x: self.onChanged_filters())
-##			self.mainLayout.addWidget(self.sidebar.gui)
-##			self.mainLayout.insertWidget(0, QtGui.QLineEdit())
-####			self.mainLayout.insertWidget(1, self.sidebar.SEARCH_FIELD_UGLY_HACK)
-##
-##			if 1:#not config_page['page_type']=='Task' and tsb_debug.SHOW_DEBUG_WIDGET:
-##				lay = QtGui.QHBoxLayout()
-##				import qshot.lib.debug
-##				button = qshot.lib.debug.build_reload_button(self)
-##				button2 = qshot.lib.debug.build_wing_button(self)
-##				lay.addWidget(button)
-##				lay.addWidget(button2)
-##				self.sidebar.gui.mainLayout.insertLayout(0, lay)
-##
-##		def sequence_selected(self, selected):
-##			print('sequence_selected: %s' % map(str, selected))
-##
-##		def onChanged_filters(self, *x):
-##			print('-'*80)
-##			filters = self.sidebar.getSidebarFilters('DemoWindow.onChanged_filters')
-##			print(pprint.pformat(filters))
-##
-##		def bootstrap(self, APPX):
-##			self._app_id_refactor = APPX.__id__ # damnit
-##
-##			import qshot.gui.main_config as main_config
-##			self.config_global = main_config.GuiConfig(self, APPX) # bootstrap
-##
-##			self.app18 = qshot.core.connect_to_app2(self, APPX, 'PublishedWindow')
-##			APPX.window = self
-##
-##	import qshot.core
-##	from qshot.core import Application
-##	import qshot.gui.main_config
-##
-##	#sideBarDemoApp = Application(id_2018=[qshot.__id2__,
-##	#                                      'SideBarDemo-'+config_page['page_type']])
-##
-##	window = DemoWindow(parent)
-##	#window.bootstrap(sideBarDemoApp)
-##	window.setupUi()
-##	window.resize(300, 900)
-##	#debugRow = qshot.lib.debug.build_debugbar(window, None)
-##	#window.mainLayout.insertWidget(0, debugRow)
-##	if not embed:
-##		window.show()
-##	if exec_:
-##		qapp.exec_()
-##	else:
-##		return window
+def _demo(sidebar_class, config_page, launch=True, exec_=True, parent=None, embed=None, **kwargs):
+	import pprint
+	import qshot
+	import qshot.icons2 as qicons
+	from qshot.qt import QtGui, set_windows_app_id
+	from qshot.qt.widgets.lineEdit import ClearableLineEdit
+	from qshot.qt.style import applyQshotStyle
+	import qshot.lib.debug
+	import qshot.loggers as loggers
+	import qshot.entities.task.page.task_sidebar_debug as tsb_debug
+
+	loggers.setLevel(loggers.NAG2)
+	for logname in  ('qshot', 'qshot.SIDEBAR'):
+		loggers.getLogger(logname).setLevel(loggers.NAG2)
+	qslogger = loggers.getLogger('qshot')
+	if not qslogger.handlers:
+		loggers.addSocketHandler(qslogger)
+
+	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+	if not embed:
+		applyQshotStyle()
+
+	class DemoWindow(QtGui.QMainWindow):
+		def __init__(self, parent):
+			super(DemoWindow, self).__init__(parent)
+			self.resize(300, 900)
+			set_windows_app_id('SideBarDemoWindow')
+			self.setWindowTitle('SideBarDemoWindow')
+			self.setWindowIcon(qicons.qvisten.qvistenBlue.QIcon)
+
+		def setupUi(self):
+			widget = QtGui.QWidget()
+			self.mainLayout = QtGui.QVBoxLayout(self)
+			widget.setLayout(self.mainLayout)
+
+			self.setCentralWidget(widget)
+			self.sidebar = sidebar_class(self,
+			                             objectName2018 = 'SideBarDemo',
+			                             SEARCH_FIELD_UGLY_HACK = ClearableLineEdit(self),
+			                             config_page=config_page,
+			                             secretArgument=92232372309)
+			gui = self.sidebar.sideBarWidget
+			self.sidebar.sidebar_filters_changed.connect(
+			    lambda *x: self.onChanged_filters())
+			self.mainLayout.addWidget(self.sidebar.sideBarWidget)
+			self.mainLayout.insertWidget(0, QtGui.QLineEdit())
+##			self.mainLayout.insertWidget(1, self.sidebar.SEARCH_FIELD_UGLY_HACK)
+
+			if 1:#not config_page['page_type']=='Task' and tsb_debug.SHOW_DEBUG_WIDGET:
+				lay = QtGui.QHBoxLayout()
+				import qshot.lib.debug
+				button = qshot.lib.debug.build_reload_button(self)
+				button2 = qshot.lib.debug.build_wing_button(self)
+				lay.addWidget(button)
+				lay.addWidget(button2)
+				self.sidebar.sideBarWidget.mainLayout.insertLayout(0, lay)
+
+		def sequence_selected(self, selected):
+			print('sequence_selected: %s' % map(str, selected))
+
+		def onChanged_filters(self, *x):
+			print('-'*80)
+			filters = self.sidebar.getSidebarFilters('DemoWindow.onChanged_filters')
+			print(pprint.pformat(filters))
+
+		def bootstrap(self, APPX):
+			self._app_id_refactor = APPX.__id__ # damnit
+
+			import qshot.gui.main_config as main_config
+			self.config_global = main_config.GuiConfig(self, APPX) # bootstrap
+
+			self.app18 = qshot.core.connect_to_app2(self, APPX, 'PublishedWindow')
+			APPX.window = self
+
+	import qshot.core
+	from qshot.core import Application
+	import qshot.gui.main_config
+
+	#sideBarDemoApp = Application(id_2018=[qshot.__id2__,
+	#                                      'SideBarDemo-'+config_page['page_type']])
+
+	window = DemoWindow(parent)
+	#window.bootstrap(sideBarDemoApp)
+	window.setupUi()
+	window.resize(300, 900)
+	#debugRow = qshot.lib.debug.build_debugbar(window, None)
+	#window.mainLayout.insertWidget(0, debugRow)
+	if not embed:
+		window.show()
+	if exec_:
+		qapp.exec_()
+	else:
+		return window

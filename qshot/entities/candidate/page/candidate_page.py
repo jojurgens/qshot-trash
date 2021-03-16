@@ -1,3 +1,4 @@
+from __future__ import print_function
 import time
 import qshot
 from qshot.qt import QtCore, QtGui, Qt

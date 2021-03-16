@@ -49,5 +49,13 @@ class Page(shot_page.Page):# EntityPage
 	def _command_delegator(self, action, args):
 		if action=='show_qtake__called_from_takepage':
 			take_actions.show_qtake__called_from_takepage(self, noisy=True)
+		elif action=='importTake':
+			self.importTake(args)
 		else:
 			super(Page, self)._command_delegator(action, args)
+
+	def importTake(self, args):
+		from qshot.sm.footage.import_take_gui import ImportTakeDialog
+		self._importTakeGui = ImportTakeDialog(self.widget, args['target_take'])
+		self._importTakeGui.resize(1000, 700)
+		self._importTakeGui.show()

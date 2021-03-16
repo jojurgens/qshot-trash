@@ -37,7 +37,7 @@ def _sq_exe(query_str,
 	typecheck(scoped_session, bool)
 	typecheck(print_query, bool)
 	typecheck(print_timing, bool)
-	typecheck(caller, bool)
+	typecheck(caller, basestring)
 	typecheck(precommit, bool)
 
 	if inject:

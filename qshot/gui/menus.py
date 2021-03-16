@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, sys, time
 from functools import partial
 import warnings
@@ -593,7 +594,7 @@ class ViewContextMenu(QtGui.QMenu):
 			palette.setBrush(QtGui.QPalette.Disabled, QtGui.QPalette.Window, brush)
 			self.setPalette(palette)
 		except Exception as err:
-			print 'pyside error',393931, err
+			print('pyside error 393931 %s' % err)
 
 
 class ThumbnailMenu(QtGui.QMenu):
@@ -706,17 +707,17 @@ class ThumbnailMenu(QtGui.QMenu):
 		import datetime # *may* need it for thummbnail eval
 		# hack 2016-03-10
 		data = self.first.sourcedata
+
 		if 'thumbnail' in data:
 			thumbnail = data['thumbnail']
 		elif '_thumbnail' in data:
-			thumbnail = eval(data['_thumbnail'])
+			thumbnail = qshot.thumbnail.extract_thumbnail(data) # thumb-json-2021
 		elif 'context_data' in data: # QLoad
 			thumbnail = data['context_data']['entity'].thumbnail
 		elif 'version_latest' in data:
 			if 'thumbnail' in data['version_latest']:
 				thumbnail = data['version_latest']['thumbnail']
 			else:
-				import datetime
 				thumbnail = data['version_latest']['thumbnail'] \
 					= qshot.thumbnail.extract_thumbnail(data['version_latest'])
 
@@ -752,7 +753,17 @@ class ThumbnailMenu(QtGui.QMenu):
 		self._log.debug('')
 		# MOVE THIS DAMN SHIT SOMEWEHERE! (July 2015)
 		self.setCursor(Qt.BusyCursor)
-##		data = treeItem.sourcedatag
+		data = treeItem.sourcedata
+
+		import qshot.sql.model as m
+		shot = m.Shot.find_one(m.Shot.id==data['id'])
+		seq = m.Sequence.find_one(m.Sequence.id==data['sequence_id'])
+		import qshot.reader_new as read3
+		latest_version = read3.add_master_version_to_shot([shot], map_entity=False,
+		                                                  caller='use_as_seqthumb')
+		seq._thumbnail = latest_version.values()[0]['_thumbnail']
+		seq.session.commit()
+
 		self.signal_command.emit('set_dirty', {'page_type': 'Sequence',
 		                                       'projectname': data['projectname'],
 		                                       'signal_to_gui': 'NOT IMPLEMENTED'})

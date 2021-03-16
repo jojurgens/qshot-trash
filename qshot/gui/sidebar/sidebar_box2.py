@@ -1,3 +1,4 @@
+from __future__ import print_function
 import datetime as dt
 import pprint
 from warnings import warn
@@ -199,6 +200,7 @@ class ComboFilterBox(Box2):
 			filterRowConfigs = [filterRowConfigs]
 		defaults = {'widgetType': 'combo',
 	                'checkableCombo': True,
+	                'editableCombo': False,
 	                'anyNoneClauses': False,
 	                'showClearButton': True,
 	                'operator': ['is','is_not'],
@@ -312,7 +314,8 @@ class ComboFilterBox(Box2):
 		                                            showOperatorButton = entry['showOperatorButton'],
 		                                            operator = entry['operator'],
 		                                            parentName = self.objectName(),
-		                                            checkableCombo = entry['checkableCombo'])
+		                                            checkableCombo = entry['checkableCombo'],
+		                                            editableCombo = entry['editableCombo'])
 		comboWidget.currentIndexChanged.connect(
 		    lambda *x: self.onChanged())
 
@@ -355,7 +358,7 @@ class ComboFilterBox(Box2):
 			widget = self.getWidget(key)
 			# Settings may contain widgets that have been removed since last time,
 			# so check that `widget` isn't None
-			if widget:
+			if widget and entry.get('value'):
 				if hasattr(widget, 'setValue'):
 					widget.setValue(entry['value'], blockSignals=True)
 				elif isinstance(widget, QtGui.QComboBox):

@@ -1,15 +1,70 @@
 from __future__ import print_function as _print_function
-import os, sys, socket, time, datetime
+import os, sys, socket, time, datetime, argparse
 
-# deploy 3.3.0/3.3.1/3.5.27--db
-__version__ = '3.3.0-db' 
+# deploy 3.3.1, 3.5_alpha27e
+__version__ = '3.3.1'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
 
 __author__ = 'Jo Jurgens'
 __email__ = 'jo@qvisten.no'
-__copyright__ = 'Jo Jurgens 2012-20'
+__copyright__ = 'Jo Jurgens 2012-21'
 __started__ = None
+
+# =============================================================================
+
+_parser = argparse.ArgumentParser(description="Evil FuckBall")
+_parser.add_argument('-style', default = 'dark',
+                     choices = ['dark', 'light'],
+                     type = str,
+                     help = 'Gui only. What Qt style to use.')
+
+# Not implemented yet:
+##_parser.add_argument('-qt', default='pyqt4',
+##                     choices=['pyqt4', 'pyqt5', 'pyside2'],
+##                     help=('Gui only, Choose which Qt wrapper to use. Qshot will select'
+##                           ' PySide2 automaticaly when running in Maya, Nuke, Rv, etc.'
+##                           ' If PyQt4 can\'t be found, it will fall back to PyQt5, then PySide2'),
+##                     type=str)
+##_parser.add_argument('-broadcast_logging',
+##                     action = 'store_true')
+##_parser.add_argument('-loglevel',
+##                     default = 'WARN',
+##                     choices=['debug', 'info', 'DEBUG', 'INFO'])
+##parser.add_argument("-studio", nargs='?', default='',
+##                        help="Path to alternative version of studio-env. The default one is set system wide in PYTHONPATH")
+##parser.add_argument("-studio_args", nargs='?', default='',
+##                        help="Args that are passed on to studioenv")
+
+_parser.add_argument('-sqlite',
+                     action = 'store_true',
+                     help = ("Run Qshot with Sqlite. By default, this uses an "
+                             "in-memory database, unless -sqlite_file is passed as well."))
+
+
+_parser.add_argument('-database',
+                     default = '',
+                     help = ("Specify database url - eg mysql://user:password@server:3306/databasename"))
+
+_parser.add_argument('-sqlite_file',
+                     default = '',
+                     help = ("Path to an Sqlite file to use when -sqlite is passed as well.'"
+                             " If '.', use default db file in Qshot root folder.'"
+                             "' If file not not exist, it will be created and the schema will be initialized."))
+
+_parser.add_argument('-create_demo_project',
+                     default = '',
+                     action = 'store_true')
+_parser.add_argument('-hore', help='Avoid stupid bugs',
+                     action = 'store_true')
+
+
+GLOBAL_ARGS, _UNKOWN_ARGS = _parser.parse_known_args()
+
+GUI_STYLE = GLOBAL_ARGS.style
+
+# =============================================================================
+
 
 _STARTED = datetime.datetime.now()
 USERNAME = os.getenv('USER', os.getenv('USERNAME')).lower()
@@ -18,7 +73,7 @@ if USERNAME=='jo':
 HOSTNAME = socket.gethostname().lower()
 
 DEV = False # USERNAME=='jo.jurgens' and 'dev' in __file__
-DEBUGMODE = USERNAME=='jo.jurgens' and 'dev' in __file__
+DEBUGMODE = USERNAME=='jo.jurgens'# and 'dev' in __file__
 KARDEMOMME_FIXES = HOSTNAME=='stasjon109' or HOSTNAME.startswith('kr')
 
 # Used when saving qt settings. Only update this when the settings need to be cleared.
@@ -74,6 +129,7 @@ _PACKAGES_DIR = os.path.normpath(os.path.join(PACKAGE_ROOT, 'packages')) # qload
 ##}
 EXTERNAL_C   = r'C:\qvisten_pipeline\python\py27-x64'
 EXTERNAL_S   = r'S:\pipeline\external\python\site-packages'
+
 # =============================================================================
 
 _SYS_PATH_ORIG = None
@@ -147,91 +203,6 @@ else:
 
 # =============================================================================
 
-class PargArse(object):
-	"""ArgParse can go to Hell"""
-	logging     = 'logging'
-	style       = 'style'
-	studio      = 'studio'
-	studio_args = 'studio_args'
-
-	@classmethod
-	def get(cls, name, default=None, datatype=None):
-		if name.startswith('-'):
-			name = name[1:]
-		if name not in dir(cls):
-			raise KeyError('Unknown arg: %s' % name)
-		elif '-'+name in sys.argv:
-			value = sys.argv[sys.argv.index('-'+name)+1]
-			if datatype is not None:
-				value = datatype(value)
-			return value
-		return default
-
-GUI_STYLE = PargArse.get(PargArse.style, 'dark')
-_PLASTIQUE = True
-
-# SYS.ARGV DISABLED! @93483027u
-# Need to figure out way of dealing with unknown args. Using parser.parse_known_args()
-# fails when flag starts with -h. Using dirty sys.argv parsing hack for now
-# (qshot.lib.helpers.extract_sys_argv() doesn't work)
-"""
-def parse_args():
-	'''
-	Exctract args from sys.argv. Note that this will NOT fail if unknown args
-	are passed - they will simply be added to a separate dict. ::
-
-	  $ python qshot/gui/main.py -studio /my_custom_studio_location -studio_args "-qcache dev" -style light -hateful_arg hello hello
-	'''
-	import argparse
-	parser = argparse.ArgumentParser()
-	parser.add_argument("-logging", nargs='?', default='0',
-	                    help='Log level pass 1 for all, 10 for debug, etc')
-	parser.add_argument("-style", nargs='?', default='qshot',
-	                    help="Gui scheme")
-	parser.add_argument("-studio", nargs='?', default='',
-	                    help="Path to alternative version of studio-env. The default one is set system wide in PYTHONPATH")
-	parser.add_argument("-studio_args", nargs='?', default='',
-	                    help="Args that are passed on to studioenv")
-
-	parsed, unknown = parser.parse_known_args()
-
-	args = parsed.__dict__
-	args['logging'] = args['logging'] != '0'
-	args['loglevel'] = int(args['logging']) or 20
-	args['unknown_args'] = unknown
-
-	if args['studio_args']:
-		from itertools import izip
-		def pairwise(iterable):
-			a = iter(iterable)
-			return izip(a, a)
-		studio_args = {}
-		for flag, value in pairwise(args['studio_args'].split(' ')):
-			#print('%s = %s' % (flag.replace('-', ''), value))
-			studio_args[flag.replace('-', '')] = value
-		args['studio_args'] = studio_args
-	else:
-		args['studio_args'] = {}
- 	return args
-"""
-# DEV VERSION:
-"""
-def parse_args():
-	import argparse
-	parser = argparse.ArgumentParser()
-	parser.add_argument("-logging", nargs='?', default='0',
-	                    help='Log level pass 1 for all, 10 for debug, etc')
-	parser.add_argument("-style", nargs='?', default='qshot')
-
-	return {
-	    'logging': parser.parse_args().logging != '0',
-	    'loglevel': int(parser.parse_args().logging) or 20,
-	    'style': parser.parse_args().style
-	}
-"""
-# =============================================================================
-
-
 # If running from a pyw file, disable stdout, as this can sometimes cause
 # 'Bad File Descriptor' errors.
 # June 2018 - suddenly started getting crashes with this. Turned it off for a while
@@ -276,6 +247,7 @@ import _init_qt
 # =============================================================================
 
 _BACKGROUND_IMPORTS = False
+
 def background_import():
 	"""
 	Connect to the database and import Qshot and Qload in a QThread,
@@ -359,41 +331,11 @@ def setup_test_environment():
 	os.environ['QSHOT_SQLITE'] = 'True'
 	os.environ['RUNNING_UNITTEST'] = 'True'
 	DatabaseConfig().init(sqlite=True)
-
-	user = create_unittest_user()
+	import qshot.startup
+	user = qshot.startup.create_default_user(name='unittest-user')
 
 	import qshot.sql.events as e
 	e.NO_EVENTS2 = True
-	return user
-
-def create_unittest_user(name='unittest-user'):
-	"""
-	Create current user (qshot.LoggedInUser) so that tests running with an
-	empty SqLite db won't fail.
-	"""
-	global USERNAME
-	os.environ['DONT_SET_USER'] = '1'
-	if os.name=='nt':
-		os.environ['USER'] = 'unittest-user'
-	else:
-		os.environ['USERNAME'] = 'unittest-user'
-
-	import qshot
-	import qshot.startup as startup
-	import qshot.sql.model as m
-
-	USERNAME = 'unittest-user'
-	qshot.USERNAME = 'unittest-user'
-
-	user = m.User.find(m.User.login=='unittest-user', precommit=False)
-	if not user:
-		user = m.User(code='unittest-user',
-			          shortname='unittest-user',
-			          email='unittest-user@qvisten.no',
-			          login='unittest-user')
-		user.add_to_session()
-	startup.LoggedInUser._USER = user
-	del os.environ['DONT_SET_USER']
 	return user
 
 def bootstrap_sqalchemy():

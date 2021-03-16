@@ -8,6 +8,7 @@ For example
                          model   = ['wtg','hld','tchk','rej','omt'],
                          texture = STATUS_ASSET[:],
 """
+from __future__ import print_function
 
 from qshot.lib.dicts import sdict, odict
 _ = sdict
@@ -156,15 +157,15 @@ PIPELINE_STEPS = _(
 
 
 if __name__=='__main__':
-    print 'STATUS_ASSET'
+    print('STATUS_ASSET')
     print(STATUS_ASSET)
 
-    print '\nTASK_STATUS (not including steps with default statuses)'
+    print('\nTASK_STATUS (not including steps with default statuses)')
     for k,v in TASK_STATUS.items():
-        print k.ljust(10), v
+        print(k.ljust(10), v)
 
-    print '\nPIPELINE_STEPS - shot'
-    print PIPELINE_STEPS['steps']['Shot']
+    print('\nPIPELINE_STEPS - shot')
+    print(PIPELINE_STEPS['steps']['Shot'])
 
-    print '\nPIPELINE_STEPS - asset'
-    print PIPELINE_STEPS['steps']['Asset']
+    print('\nPIPELINE_STEPS - asset')
+    print(PIPELINE_STEPS['steps']['Asset'])

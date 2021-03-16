@@ -2,7 +2,7 @@
 TODO 2020:
 dry_run
 """
-from __future__ import print_function as _print_function
+from __future__ import print_function
 import time
 import datetime as dt
 import sys

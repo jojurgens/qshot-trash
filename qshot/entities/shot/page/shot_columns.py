@@ -128,34 +128,40 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('projectname',    'Project',   'str',      _EDIT,  _audit_column),
 			('sequence_id',    '',          'int',      _EDIT,  _audit_column),
 			('project_id',     '',          'int',      _EDIT,  _audit_column),
-		    ('_thumbnail',     'Thumbnail Text','str',  True,   _audit_column),
 			]
 
 		if CONFIG.VERSIONS_IN_SHOTLIST:
 			grey = Color2('#BAA793')
-			versionColumns = [
-			    ('Version>id',             'Ver Id',                'int',    False,    {'textColor':grey}),
-			    ('Version>code',           'Ver Name',              'int',    False,    {'textColor':grey}),
-			    ('Version>source_in',      'Ver In',                'int',    False,    {'textColor':grey}),
-			    ('Version>source_out',     'Ver Out',               'int',    False,    {'textColor':grey}),
-			    ('Version>step',           'Ver Step',              'str',    False,    {'textColor':grey}),
-			    ('Version>length',         'Ver Length',            'int',    False,    {'textColor':grey}),
 
-			    ('Version>oldest',         'Ver Oldest Frame',      'datetime', False, {'textColor':grey}),
-			    ('Version>newest',         'Ver Newest Frame',      'datetime', False, {'textColor':grey}),
-			    #('Version>age',            'Ver Age',              'str',      False, {'textColor':grey}),
-			    #('Version>size',           'Ver Size',             'int',      False, {'cellClass': }),
-			    #('Version>audio_offset',   'Ver Audio Offset',     'int',      False, {'textColor':grey}),
-			    #('Version>audio',          'Ver Audio',            'str',      False, {'wordwrap': True}),
-			    #('Version>path_root',      'Ver Path Root',        'str',      False, {'wordwrap': True}),
-			    ('Version>path_base',      'Ver Path',             'str',      False, {'textColor':grey,
-			                                                                           'showCellTooltip': True}),
-			    #('Version>path_proxy',      'Ver Path Proxy',             'str',      False, {'textColor':grey,
-			    #                                                                              'wordwrap': True,
-			    #                                                                              'showCellTooltip': True}),
-			    #('Version>movie_path',     'Ver Movie',            'str',     False, {'textColor':grey,
-			    #                                                                      'hidden': False})
-			]
+			versionColumns = [
+			    ('Version>id',             'Ver Id',                'int',     False,   {'textColor': grey}),
+			    ('Version>code',           'Ver Name',              'int',     False,   {'textColor': grey}),
+			    ('Version>step',           'Ver Step',              'str',     False,   {'textColor': grey}),
+			    ('Version>status',         'Ver Status',            'str',     False,   {'textColor': grey}),
+			    ('Version>source_in',      'Ver In',                'int',     False,   {'textColor': grey}),
+			    ('Version>source_out',     'Ver Out',               'int',     False,   {'textColor': grey}),
+			    ('Version>length',         'Ver Length',            'int',     False,   {'textColor': grey}),
+			    ('Version>oldest',         'Ver Oldest Frame',      'datetime',False,   {'textColor': grey}),
+			    ('Version>newest',         'Ver Newest Frame',      'datetime',False,   {'textColor': grey}),
+			    ('Version>_filetypes',      'Ver FileTypes',        'str',     False,   {'textColor': grey}),
+			    ('Version>path_root',      'Ver Path Root',         'str',     False,   {'textColor': grey,
+																						 'showCellTooltip': True}),
+			    ('Version>path_base',      'Ver Path',              'str',     False,   {'textColor': grey,
+																						 'wordwrap': True,
+																						 'showCellTooltip': True}),
+			    ('Version>path_movie',      'Ver Movie',            'str',     False,   {'textColor': grey,
+																						 'wordwrap': True,
+																						 'showCellTooltip': True}),
+			    ('Version>movie_date',      'Ver Movie Date',       'datetime',False,   {'textColor': grey,
+																						 'wordwrap': True,
+																						 'showCellTooltip': True}),
+			    ('Version>movie_outdated',  'Ver Movie Outdated',   'bool',    False,   {'textColor': grey,
+																						 'wordwrap': True,
+																						 'showCellTooltip': True}),
+			    ('Version>path_proxy',      'Ver Path Proxy',       'str',     False,   {'textColor':grey,
+																						 'wordwrap': True,
+																						 'showCellTooltip': True})
+				]
 			for col in versionColumns:
 				col[4]['hidden'] = True
 				col[4]['columnGroup'] = 'Version'
@@ -399,9 +405,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			   and step in ('animatic','cache_previz','previz','plate'):
 				# todo: dbconfig for which task steps to show/hide by default:
 				task_column.hidden = True
-			if projectname=='solan3':
+			elif projectname=='solan3':
 				task_column.hidden = True
-			if (self.project['code']=='sabeltann'
+			elif (self.project['code']=='sabeltann'
 			    and step in ('assetsim', 'vfx', 'clothsim', 'hairsim', 'preview')):
 				task_column.hidden = True
 			self._columns_config.insert(i, task_column)

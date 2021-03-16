@@ -43,17 +43,20 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 	tail      = sq.Column(sq.Integer)
 	length    = sq.Column(sq.Integer)
 	rotate    = sq.Column(sq.Integer)
+	# movie     = sq.Column(sq.Boolean, default=False) no dont, thats a link to movie table
 
 	path_root = sq.Column(sq.VARCHAR(256))
 	path_base = sq.Column(sq.VARCHAR(256))
 	path_movie = sq.Column(sq.VARCHAR(256))
-	movie_path = sq.Column(sq.VARCHAR(320), info={'no_events': True}, default='')
+	#movie_path = sq.Column(sq.VARCHAR(320), info={'no_events': True}, default='')
 
 	audio        = sq.Column(sq.String(128))
 	audio_offset = sq.Column(sq.Integer, nullable=True)
 
 	oldest    = sq.Column(sq.DateTime)
 	newest    = sq.Column(sq.DateTime)
+	movie_date= sq.Column(sq.DateTime)
+	movie_outdated = sq.Column(sq.Boolean)
 	#days      = sq.Column(sq.Integer)
 	#age_difference= sq.Column(sq.Integer) # defer
 	size      = sq.Column(sq.Integer)# defer
@@ -63,7 +66,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 
 	comment    = sq.Column(sq.VARCHAR(2048))
 	tagstr     = sq.Column(sq.Unicode(512), default=u'')
-	_filetypes      = sq.Column(sq.String(32),  info={'join':   ',', 'no_events': True})
+	_filetypes      = sq.Column(sq.String(32),  info={'join':   ','})
 	#_id_passes      = sq.Column(sq.VARCHAR(512), info={'join':  ',', 'no_events': True})
 	_render_passes  = sq.Column(sq.VARCHAR(512), info={'join':  ',', 'no_events': True})
 	_errors         = sq.Column(sq.VARCHAR(512), info={'join': ';;', 'no_events': True})

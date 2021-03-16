@@ -2,9 +2,73 @@ qshot
 =====
 
 The pipeline that ate Tokyo
+ 
+3.3.1 
+---------------------
 
-3.3
+**Takes/Slates:**
 
+  * Import Take tool ready for testing
+  * Rotate slate command
+  * Slate thumbnail hacking and fixing. Rotate thumbnails correctly. 
+    Refresh Thumbnail command works on slates (very hacky)
+  * Added slatename/slate_status columns + maintenance script 
+  * Fixed status filterson Take page
+  * Import Take: Syns slate/take values (camera settings, etc)  
+  * Hide most of the stuff in Take menu - not used on Kardemomme
+  * Bugfix on Dragon XML read when no cameraSettings entry
+  
+**Slate maintenance:** 
+  * Don't auto set "new" on slates. Angel just finds it annoying
+  * Only magically update the take camera values if no value has been set on it
+  * Restored setting assets on slate when adding assets to slates
+  * Optimize slate_maintenance SQL queries
+  * Added set_shot_takes()
+  * Fix shoot task status on multishotslates, sync rotate to versions
+  
+**GUI**
+  * Start fixing NoteCount label. Miserable failure
+  * QSettings:
+    - Fix inital_project sometimes being saved as ProjectCache object
+    - Force take page to never be initial page - causes bad Sql fail
+    - Made QSettingsHack optional
+    - Fixed bugs on setting/saving initial project
+  * Create default Qshot user & demo project
+  * Run gui with SQLite
+  * Update bootstrap argparse - removed PargeArse
+  * Gallery Folder Filters
+  * XTreeWidget - Fixed expanding when clicking arrow; bugfixes on getting Qt.EditRole
+  
+**ProjectPaths:** 
+  * use assetpath_from_entity() in task rightclick menus and asset 
+  * Open Dir commands; deprecated old bloocy_mess.get_asset_paths() 
+  * Get assetpath bugfixes and tests
+    - resolve task
+    - handle slashes at beginning of chunk when joining paths
+**Movie Versions**
+  * Mov batch - update Qshot - works in Deadline
+  * Batch submit Rvio mov jobs to Deadline and update Qshot versions with callback
+  * Added 'movie_outdated' to Version table
+  * Show filetypes in version summary
+  * Version page - show pretty metadata
+  * More version columns in shotlist
+  * api: 
+    - Mega create_version() - downport from Qshot 3.5 
+    - Method to add extra data to entities (version only for now - removed corresponding functionality from reader)
+  * Version - standalone functiomn to get movie path from template,
+  
+**SQL:**
+  * Optimize bunch'a queries
+  * Reduced absolutely brutal query - find_dupe_tasks() > `_project_tasks_query()`
+  * Tried moving database to HK server. Miserable failure
+  * Use json for thumbnails
+  * json audit column
+  * json columns; use extractor - not eval
+  * pecify mysql url on commandline 
+  
+
+3.3.0
+---------------------
 
 Major Rv refactor and cleanup. Works with new Maya mov blasting system
 

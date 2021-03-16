@@ -58,7 +58,7 @@ def find_tasks(projectname, seqname=None):
 
 CHANGES = {}
 CHANGE_SEQSTATUS = {}
-def do_the_shit(TASKS, commit=False, dry_run=False):
+def do_the_shit(TASKS, projectname, commit=False, dry_run=False):
 	if not TASKS:
 		print('Warning: No tasks')
 		return
@@ -70,6 +70,8 @@ def do_the_shit(TASKS, commit=False, dry_run=False):
 	for seqname in sorted(TASKS.keys()):
 		seqtasks_all = TASKS[seqname]
 		if not seqtasks_all:
+			##seq = api.find('Sequence', projectname=projectname, code=seqname)
+			##task = api.create_task(seq)
 			print 'No tasks on sequence', seqname
 			continue
 
@@ -421,9 +423,11 @@ def run(projectname, seqname=None):
 	tm = time.time()
 
 	TASKS = find_tasks(projectname, seqname)
-	do_the_shit(TASKS, commit=True)
+	do_the_shit(TASKS, projectname, commit=True)
 
 	seqs = api.find('Sequence', projectname=projectname)
+	if not seqs:
+		return
 	seqs.tasks
 	for seq in seqs:
 		step = get_current_seq_step(seq)
@@ -436,5 +440,10 @@ def run(projectname, seqname=None):
 	print 'Ran in %s sec' % round(time.time()-tm, 3)
 
 if __name__=='__main__':
-	run('kardemommeby')
-	run('traktorbanen')
+	if len(sys.argv)>1:
+		run(sys.argv)
+	else:
+		run('kardemommeby')
+		run('traktorbanen')
+		run('accellerator')
+		run('aukrust_preshow')

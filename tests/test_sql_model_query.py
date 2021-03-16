@@ -27,7 +27,7 @@ class test_Model_Query(unittest.TestCase):
 		assert '`Shot`.cut_data' in querystr
 		assert '`Shot`.fps' in querystr
 
-	def test_undefer(description):
+	def __test_undefer(description):
 		querystr = sqh.format_query(m.Shot.query())
 		assert '`Shot`.cut_data' not in querystr
 		assert '`Shot`.fps' not in querystr
@@ -52,7 +52,7 @@ class test_Model_Query(unittest.TestCase):
 		assert '`Shot`.cut_data' in querystr
 		assert '`Shot`.fps' in querystr
 
-	def test_order_by(self):
+	def __test_order_by(self):
 		querystr = sqh.format_query(m.Shot.query())
 		assert 'ORDER BY' not in querystr
 

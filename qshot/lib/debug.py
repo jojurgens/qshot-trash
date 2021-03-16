@@ -1,4 +1,4 @@
-from __future__ import print_function as _print_function
+from __future__ import print_function
 
 import os, sys
 import qshot
@@ -263,10 +263,32 @@ def pprintTooltip(widget, data, hello):
 
 
 def typecheck(value, objtype, required=False, name=''):
-	if value in (None,'') and required:
-		raise qshot.exc.ArgumentError('Required argument is None')
-	elif value and not isinstance(value, objtype):
-		raise TypeError('Argument is %s - expected %s' % (type(value), objtype))
+	if value in (None, '', qshot.NULL) and required:
+		raise qshot.exc.ArgumentError('Missing required argument')
+	elif value not in (None, qshot.NULL):
+		if not isinstance(value, objtype):
+			raise TypeError('Argument is %s - expected %s' % (type(value), objtype))
+
+def run_with_coverage(func):
+	def wrapper(*args, **kw):
+		import coverage
+		from qshot import Path
+		cov_dir = Path(__file__).parent / 'coverage'
+		cov_dir.mkdir()
+		cov_dir = str(cov_dir)
+		cov = coverage.coverage()
+		cov.start()
+
+		res = func(*args, **kw)
+
+		cov.stop()
+		cov.html_report(directory=cov_dir)
+		print(cov_dir)
+		Path(cov_dir).startfile()
+
+		return res
+	return wrapper
+
 # Various data used when debugging stuff
 ANIMALS = '''aardvark alligator anteater antelope ape armadillo ass baboon
 	badger bat bear beaver bighorn bison boar buffalo bull bunny burro camel

@@ -48,11 +48,6 @@ class PlaybackMixin(object):
 			menu.signal_play.connect(lambda: self.cmd_play(False))
 			menu.signal_play_selected.connect(lambda: self.cmd_play(True))
 
-		if hasattr(menu, 'export'):
-			qshot.RAISE_HELL('export command')
-			# Take page at least uses this
-			menu.export.connect(lambda: self.cmd_export())
-
 	def _mixin_onDoubleClick(self, view, index):
 		"""
 		``_mixin_onDoubleClick()`` adds functionality when double clicking
@@ -123,12 +118,6 @@ class PlaybackMixin(object):
 				                             widget=qgrid.views.currentView)
 
 		return rrvv
-
-	def cmd_export(self, *x): # deprecated
-		self._log.debug('')
-		qshot.RAISE_HELL('export command')
-		import qshot.scratch as scratch
-		scratch.SCRATCH_EXPORT(self)
 
 
 class PlaybackSettingsMenu(SettingsMenu):
@@ -622,6 +611,7 @@ def do_playlist(entity_type, entities, playback_settings, error_callback,
 		return options, None
 
 	return options, playlist
+
 '''
 def select_rv_djv(entity_type, playlist, playback_settings):
 	"""
@@ -767,3 +757,24 @@ class _HandlesDialog(QtGui.QDialog):
 		                                          self.framesAfterSpinBox.value())
 		LOG.debug('Handles: %s' % handle_length_setting)
 		super(_HandlesDialog, self).accept()
+
+
+if __name__=='__main__':
+	qapp = QtGui.QApplication([])
+	settings = {
+	    'fullscreen':      False,
+	    'quicktime_in_rv': True,
+	    'session_beta':    True,
+	    'format':          'proxy',
+	    'play_audio':      True,
+	    'rvpush':          'set',
+	    'audio_offset':     0,
+	    'take_version':     '1k',
+	    'matte':            (None,None),
+	    'playback_range':   {},
+	    'handle_length':    {'default': (2,2),
+	                         'solan':   {'default': (6,6)}}
+	    }
+	widget = PlaybackSettingsMenu(None, {'playback':settings}, {})
+	widget.show()
+	qapp.exec_()

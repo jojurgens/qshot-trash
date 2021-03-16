@@ -1,4 +1,4 @@
-from __future__ import print_function as _print_function
+from __future__ import print_function
 __all__ = ['Status', 'Statuses', 'GalleryStatuses', 'get_statuses', 'get_all_statuses',
            'get_status_color', 'get_status_name_icon_weight', 'get_status_groups',
            'STATUS_GROUPS', 'STATUSES', 'GALLERY_STATUSES',

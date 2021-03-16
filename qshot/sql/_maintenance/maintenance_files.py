@@ -88,3 +88,35 @@ def set_shot_thumbnail(projectname, **kwargs):
 						'\nv:', s.version_latest.code, v_thumb.get('thumbnail_path')
 			s.setattr('_thumbnail', str(v_thumb))
 	s.commit(events=False)
+
+def set_movie_outdated(versions=None, check_exists=True):
+	import qshot.projectpaths.version_path as vpath
+	#versions = api.execute_query("SELECT id, code, newest, movie_date, movie_outdated, path_movie"
+	#							 " FROM Version WHERE path_movie !='' and path_movie IS NOT NULL")
+	#for ver in versions:
+	#	if not ver['movie_date']:
+	#		mov_path = vpath.extract_path(ver, movie=True)
+	from qshot.sql.model import Version
+
+	if not versions:
+		versions = api.find('Version', [['path_movie', 'is_not', '']])
+	for ver in versions:
+		mov_path = vpath.extract_path(ver, movie=True)
+		if not mov_path.exists():
+			print('Missing %s - %s' % (ver.code, mov_path))
+			continue
+		if not ver['movie_date']:
+			ver.setattr('movie_date', mov_path.modified().datetime)
+			#print('Set date on %s movie - %s' % (ver.code, ver.movie_date))
+		if not ver.newest:
+			print('No version newest', ver)
+		else:
+			ver.movie_outdated = ver.movie_date < ver.newest
+			if ver.movie_outdated:
+				print('Outdated movie: %s<%s - %s>' % (ver.movie_date, ver.newest, mov_path))
+	versions[0].commit()
+
+
+
+if __name__=='__main__':
+	set_movie_outdated()

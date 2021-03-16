@@ -7,7 +7,6 @@ os.environ['RUNNING_UNITTEST'] = 'True'
 import unittest
 import _setup_testdata
 import qshot.api
-qshot.api.RETURN_TYPE = 2
 import qshot.sql.model_sqlite as m
 import qshot.api as api
 import qshot.api.query_condition as query_condition

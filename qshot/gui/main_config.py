@@ -203,6 +203,18 @@ class GuiConfig(object):
 		_fix_string_bools(settings)
 		self.savedQsettings = settings
 
+		if self.savedQsettings.get('initial_project') \
+		   and not isinstance(self.savedQsettings['initial_project'], basestring):
+			try:
+				self.savedQsettings['initial_project'] = self.savedQsettings['initial_project']['code']
+			except:
+				self.savedQsettings['initial_project'] = 'qshot_test_project'
+		else:
+			self.savedQsettings['initial_project'] = 'qshot_test_project'
+
+		# Some kind of fuckedup SQL error causes massive startup failure if initial page is Take
+		if self.savedQsettings.get('initial_page') == 'Take':
+			self.savedQsettings['initial_page'] = 'Shot'
 		_PREFSLOG.debug('Read settings in %s seconds'%round(time.time()-tm, 4))
 
 	def set_defaults(self):
@@ -283,6 +295,11 @@ class GuiConfig(object):
 			else:
 				set_preference_value(self.app18, qsettings, 'GuiConfig.save', k, v)
 
+		if not isinstance(SAVE.get('initial_project'), basestring):
+			# initial_project is supposed to only be project.code, but
+			# at some point the whole api.ProjectCache object was saved
+			qshot.RAISE_HELL('initial_project is ProjectCache')
+
 		if not self._standalone:
 			self.save_pages(qsettings)
 		self.save_widgets(qsettings)
@@ -291,6 +308,8 @@ class GuiConfig(object):
 	                         'dragDrop', self.savedQsettings['dragDrop'])
 		set_preference_value(self.app18, qsettings, 'GuiConfig',
 		                     'fontSize', getattr(self,'fontSize', None))
+
+
 		return qsettings
 
 	def save_pages(self, qsettings):
@@ -354,6 +373,7 @@ class GuiConfig(object):
 		                     'GuiConfig.entitylist_selections',
 		                     'entitylist_selections', sel_ent_lists)
 
+		errors = []
 		for widget in widgets:
 			if hasattr(widget, 'saveSettings'):
 				if hasattr(widget, 'save_settings'):
@@ -368,14 +388,19 @@ class GuiConfig(object):
 				qshot.RAISE_HELL('saveSettings')
 				widget.saveSidebarSettings()
 			else:
-				widget.save_settings()
-
+				try:
+					widget.save_settings()
+				except Exception as err:
+					errors.append(sys.exc_info())
 		widgetdata = stateful.getStates(self._parent.centralWidget())
 		SAVE = qsettings.value('widgets', {})
 		SAVE.update(widgetdata)
 
 		set_preference_value(self.app18, qsettings, 'GuiConfig.widgets',
 		                     'widgets', SAVE)
+		if errors:
+			for err in errors:
+				qshot.report_exception(err)
 
 
 def _fix_string_bools(x):

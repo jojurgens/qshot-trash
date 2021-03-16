@@ -32,6 +32,8 @@ LOAD_COLUMNS = {
                  'Version.path_root',
                  'Version.path_base',
 				 'Version.path_movie',
+				 'Version.movie_date',
+				 'Version.movie_outdated',
                  'Version._filetypes',
                  'Version._errors',
                  'Version.master',
@@ -41,7 +43,6 @@ LOAD_COLUMNS = {
                  'Version.source_out',
                  'Version.head',
                  'Version.tail',
-                 #'Version.path_proxy',
                  ]
     }
 }
@@ -304,6 +305,7 @@ def _add_data_to_versions(versions, set_project=False, get_summary=False,
 			v['errors'] = vmodel._extract_error_list(v)
 
 		# Add paths to the version
+		# JESUS! MEGABUG HERE. SORRY YAPRAK
 		if 'path_root' in v:
 			v['path_proxy']   = version_path.get_path(v, fullres=False)
 			v['path_fullres'] = version_path.get_path(v, fullres=True)
@@ -311,6 +313,9 @@ def _add_data_to_versions(versions, set_project=False, get_summary=False,
 			v['path_movie_resolved'] = version_path.get_path(v, movie=True)
 		else:
 			v['path_movie_resolved'] = ''
+		v['has_movie'] = v['path_movie'] not in (None, '')
+		v['has_fullres'] = v['path_movie'] != ''
+		v['has_proxy'] = v['path_proxy'] != ''
 
 	if add_linked_shots:
 		# Add some shot data

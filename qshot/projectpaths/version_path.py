@@ -3,7 +3,7 @@ from qshot import Path as _Path
 from qshot.config import default_projects
 __all__ = ['get_path']
 
-def get_path(version, fullres=False, movie=False,
+def extract_path(version, fullres=False, movie=False,
 			 splitroot = False,
 			 take_proxy ='1k',
 			 take_fullres = 'jpg',
@@ -105,6 +105,18 @@ def get_path(version, fullres=False, movie=False,
 		return _Path(root), result
 	else:
 		return _Path(root, result)
+get_path = extract_path
+
+def movie_path(version):
+	"""Returns a movie path according to the default path template for given version"""
+	v = version
+	path = ('{projectdir}/movies/shots/{step}/{seqname}/{version}.mov'
+			).format(projectdir = v.project.path_root,
+					 step = v.step,
+					 shotname = v.shotname,
+					 seqname = v.seqname,
+					 version = v.code)
+	return _Path(path)
 
 
 if __name__=='__main__':

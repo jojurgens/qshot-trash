@@ -80,6 +80,11 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		##		{'code':'same_as',          'label':'Same As'      , 'operator': ['is','is_not'],                 'values': self.shotform_conf.SAME_AS},
 		##	]
 		elif prj['technique'] == 'Stop Motion':
+			slatenames = qshot.api.execute_query('Select code FROM Slate'
+												 ' WHERE projectname="Kardemommeby"'
+												 ' AND status NOT IN ("purg", "purged")'
+												 ' AND retired=0')
+			slatenames = sorted([x['code'] for x in slatenames])
 			filterRowConfigs =  [
 				{'code':'location'       , 'label':'Set'          , 'operator': ['contains','not_contains'],     'values': self.shotform_conf.SETS2 },
 				{'code':'sm_puppet'      , 'label':'Puppet'       , 'operator': ['contains','not_contains'],     'values': self.shotform_conf.PUPPETS2 },
@@ -87,7 +92,8 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 				#{'code':'sm_puppet_count', 'label':'Pup. Count'   , 'operator': ['is','is_not'],                 'values': map(str, range(0,15)) },
 				#{'code':'sm_passes'     , 'label':'Layers'       , 'operator': ['contains','not_contains'],     'values': self.shotform_conf.LAYERS },
 				{'code':'time_of_day'    , 'label':'Time of Day'  , 'operator': ['is','is_not'],                 'values': self.shotform_conf.TIME_OF_DAY },
-				{'code':'same_as'        , 'label':'Same As'      , 'operator': ['is','is_not'],                 'values': self.shotform_conf.SAME_AS},
+				#{'code':'same_as'        , 'label':'Same As'      , 'operator': ['is','is_not'],                 'values': self.shotform_conf.SAME_AS},
+				{'code':'slatenames'     , 'label':'Slates'       , 'operator': ['contains','not_contains'],      'values': slatenames, 'checkableCombo': False, 'editableCombo': True},
 			]
 			if prj['code']==qshot.KARDEMOMMEBY:
 				filterRowConfigs[1]['label'] = 'Char'

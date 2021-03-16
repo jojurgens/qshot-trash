@@ -2,6 +2,7 @@
 C:\qvisten_pipeline\programfiles\rv-7.2.0\src\python\sgtk\bundle_cache\manual\tk-multi-importcut\v1.0.42\python\tk_multi_importcut\edl_cut.py
 
 """
+from __future__ import print_function
 import qshot
 from qshot import Path
 from qshot.sql.model import Shot, Take, Version
@@ -119,7 +120,7 @@ if __name__=='__main__':
 
 		if ARGS['dry_run']:
 			print('Warning: dry_run is True, so no changes will be saved')
-		print ARGS['path_edl'].exists(), ARGS['path_edl']
+		print('%s %s' (ARGS['path_edl'].exists(), ARGS['path_edl']))
 
 		cutapp = ImportKnertenEdl(**ARGS)
 		result = cutapp.import_sequence(export_thumbnails = False,

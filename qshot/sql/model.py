@@ -298,7 +298,7 @@ class User(_b.EntityBase, DeclarativeBase,
 	location      = sq.Column(sq.String(64),  default='')
 	phone         = sq.Column(sq.String(16),  default='')
 	long_gone     = sq.Column(sq.Boolean,     default=0)
-	_read_notes   = sq.Column(sq.String(6666))
+	_read_notes   = sq.Column(sq.String(6666)) # eval
 	#shotgun_status= _DEFERRED(sq.Column(sq.String(16)))
 	#settings      = sq.Column(sq.PickleType)
 
@@ -977,7 +977,7 @@ class Slate(_b.EntityBase, DeclarativeBase,
 	focus_dist    = sq.Column(sq.Float, default=0)
 	focus_pull    = sq.Column(sq.Boolean, default=False)
 	aperture      = sq.Column(sq.String(32), default='')
-	rotate        = sq.Column(sq.Integer)
+	rotate        = sq.Column(sq.Integer, default=0)
 
 	##local_shoot   = sq.Column(sq.Boolean, default=False)
 	##local_purged  = sq.Column(sq.Boolean, default=False)
@@ -991,6 +991,13 @@ class Slate(_b.EntityBase, DeclarativeBase,
 		if not getattr(self, '_API_UPDATE_SLATE', None):
 			raise qshot.exc.UserError('Assets, sequences and takes must be added to slate by api')
 		return value
+
+
+##	@sq.orm.validates('rotate')
+##	def _validate_rotate(self, key, value):
+##		for t in self.takes:
+##			t.rotate = [0, 180][value]
+##		return value
 
 class SmUnitSetup(_b.EntityBase, DeclarativeBase,
 				 _b.ProjectLink_mixin,
@@ -1239,7 +1246,8 @@ class Note(_b.EntityBase, DeclarativeBase,
 				from qshot import Path
 				import datetime
 				attached = eval(attachment)[0][0]
-				if n._thumbnail != str(attached):
+				note_thumb=qshot.thumbnail.extract_thumbnail(n)
+				if note_thumb != attached:
 					n._thumbnail = str(attached)
 					return
 			except:
@@ -1293,14 +1301,16 @@ class Take(_b.EntityBase, DeclarativeBase,
 
 	seqname       = sq.Column(sq.String(32), default='')
 	shotname      = sq.Column(sq.String(32), default='')
+	slatename     = sq.Column(sq.String(32), default='')
+	slate_status  = sq.Column(sq.String(32), default='')
 	layer         = sq.Column(sq.String(32), default='')
 	takenum       = sq.Column(sq.Integer)
 	exposures     = sq.Column(sq.Integer)
 	status        = sq.Column(sq.String(32), default='')
 
-	length_full   = sq.Column(sq.Integer) # move solan1 data and deprecate this
-	length_real   = sq.Column(sq.Integer)
-	length_xsheet = sq.Column(sq.Integer)
+	length_full   = sq.Column(sq.Integer, doc='Ac') # move solan1 data and deprecate this
+	length_real   = sq.Column(sq.Integer, doc='Actual number of frames on disk')
+	length_xsheet = sq.Column(sq.Integer, doc='Number of frames in Dragonframe - including retiming')
 	#head          = sq.Column(sq.Integer) deprecate 2019-04-24
 	#tail          = sq.Column(sq.Integer) deprecate 2019-04-24
 	cut_in        = sq.Column(sq.Integer)
@@ -1317,7 +1327,7 @@ class Take(_b.EntityBase, DeclarativeBase,
 	aperture      = sq.Column(sq.String(32), default='')
 	shutter       = sq.Column(sq.String(32), default='')
 	camera_motion = sq.Column(sq.String(32), default='')
-	rotate        = sq.Column(sq.Integer)
+	rotate        = sq.Column(sq.Integer, default=0)
 	comment       = sq.Column(sq.Unicode(2048))
 	# path_base     = sq.Column(sq.String(256), default='') deprecate 2019-04-24
 	created       = sq.Column(sq.Boolean)
@@ -1404,7 +1414,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 	asset_type  = sq.Column(sq.String(32), default='')
 	custom_task = sq.Column(sq.Boolean, default=0)
 	master_task = sq.Column(sq.Boolean)
-	int1        = sq.Column(sq.Integer)
+	#int1        = sq.Column(sq.Integer) # Ms Unique Id
 
 	#duration    = _DEFERRED(sq.Column(sq.Float, nullable=True))
 	#duration_str= _DEFERRED(sq.Column(sq.String(32)))

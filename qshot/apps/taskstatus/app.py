@@ -1,8 +1,8 @@
 # This would probably use 10 times less code - and be even 10 times harder to
 # understand - if it was done with Pandas
 
-from __future__ import division as _division
-from __future__ import print_function as _print_function
+from __future__ import division
+from __future__ import print_function
 
 import os, sys, imp, time
 import datetime as dt

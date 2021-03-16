@@ -234,6 +234,50 @@ def _dataGetter_versionSize(itemX, rowObjectX, colConfigX, rowDataX):
 		entry['groupSort'] = value
 	return entry
 
+import json
+import pprint
+from qshot import Path
+def _dataGetter_versionMetaData(itemX, rowObjectX, colConfigX, rowDataX):
+	value = rowDataX[colConfigX.code]
+	if not value:
+		return qgrid_columns.EMPTY_CELL
+	data = eval(value)
+
+	import jinja2
+	TEMPLATE = """<table style="width:100%" border=0>
+	   {% for key, value in data.items() %}
+		<tr>
+			<th align={{ align }} valign=top width=15> {{ key }}: </th>
+			<td> {{ value }} </td>
+		</tr>
+	   {% endfor %}
+	</table>"""
+
+	tpl = jinja2.Template(TEMPLATE)
+	html = tpl.render(data=data)
+
+	templatedata = {}
+	displaydata = data.copy()
+	if 'width' in displaydata.keys():
+		displaydata['width/height'] = '%i/%i' % (displaydata.pop('width'),
+												 displaydata.pop('height'))
+	for k, v in sorted(displaydata.items()):
+		if isinstance(v, dict):
+			if 'horizontalFilmAperture' in v.keys():
+				v['aspectRatio'] = round(v['horizontalFilmAperture'] / v['verticalFilmAperture'], 2)
+				v['hor/vert  filmAperture'] = '%s/%s' % (v.pop('horizontalFilmAperture'), v.pop('verticalFilmAperture'))
+			templatedata[k] = jinja2.Template(TEMPLATE).render(data=v, align='left')
+		else:
+			templatedata[k] = v
+	html = jinja2.Template(TEMPLATE).render(data=templatedata, align='right')
+	text = pprint.pformat(value)
+
+
+	entry = {'value': text,
+	         'sort': data.get('maya_scene'),
+	         'display': html}
+	return entry
+
 
 class VersionErrorCell(qgrid_data.Cell):
 	def set_data(self):

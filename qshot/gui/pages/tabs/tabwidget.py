@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, time
 import warnings
 import qshot.qt
@@ -411,8 +412,10 @@ class EntityTabWidget(__EntityTabWidgetBase):
 			try:
 				func(secretArg='strutsetryne', **kwargs)
 			except TypeError:
+				# figure out later (Asset/Note panel)
 				kwargs.pop('passPageWholeWay', None)
 				func(secretArg='strutsetryne', **kwargs)
+				print('ERROR 2020: page to subtab argument')
 
 		for tab in visibleTabs:
 			# Avoid loading tab when it is already loaded. This has a few issues, so disabling for now

@@ -73,8 +73,7 @@ STEP_STATUS_CONFIG = _(
     # STATUS
     status = _(
          default = _(
-             Take = ['rdy', 'ip', 'rej', 'apr',
-                     'Shoot Done', 'Denoised',  'omt', 'hld'],
+             Take = ['rdy', 'ip', 'rej', 'apr', 'fin', 'omt', 'hld'],
              Slate = ['new', 'wtg', 'rdy', 'hld', 'ip', 'tfix', 'tchk', 'apr', 'fin', 'omt', 'rej', 'purge'],
              SmLightSetup = ['rdy', 'ip', 'rej', 'apr', 'fin', 'omt', 'hld'],
              Note = ['unread', 'read', 'ip', 'rev', 'apr', 'apr', 'closed'],
@@ -413,9 +412,9 @@ if __name__=='__main__':
 		if not data:
 			return
 		if not isinstance(data, (dict, sdict)):
-			print data,
+			print(data)
 		else:
 			for k, v in data.items():
-				print "\n%s%s: " % (tabs,k),
+				print("\n%s%s: " % (tabs,k))
 				print_config(v, level+1)
 	print_config(STEP_STATUS_CONFIG)

@@ -200,7 +200,8 @@ class QTakeWindow(QtGui.QMainWindow):
 				results.append('Created %s' % take['code'])
 			except qtake_app.QtakeError as err:
 				#QtGui.QMessageBox.critical(self, 'Error', str(err), QtGui.QMessageBox.Ok)
-				results.append('Could not create %s_%s_t%s . %s' % (self.slate['code'], layer, takenum, str(err)))
+				results.append('Could not create %s_%s_t%s . %s'
+							   % (self.slate['code'], layer, takenum, str(err)))
 		QtGui.QMessageBox.information(self, 'Create Take', '\n'.join(results))
 
 		takes = self.app.fetch_takes(map_entity=False)

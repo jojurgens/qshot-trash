@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function as _print_function
+from __future__ import print_function
 
 __all__ = ['main','QshotWindow']
 """
@@ -124,6 +124,7 @@ _timing._time_load('main packages - all', _tm)
 _PREFSLOG = loggers2.getLogger('qshot.PREFS.gui_main')
 
 # ==============================================================================
+
 
 class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 	_windowTitle = 'Qshot %s' % qshot.__version__.replace('_', ' ')
@@ -319,6 +320,24 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		import qshot.gui.header as header # avoid circular
 		header._setupRestartWarning(self)
 
+		if qshot.database_config.sqlite:
+			msg = 'QShot is running in demo mode . Data will not be visible in normal Qshot, so go crazy end test things!'
+			if qshot.database_config._sqlite_path:
+				msg += ('\nData is saved to %s. Remove this file to reset the demo to default'
+				        % qshot.database_config._sqlite_path)
+			else:
+				msg += ('\nData is only held im memory while Qshot is running and'
+				        ' will not be saved when Qshot quits.')
+			QtGui.QMessageBox.warning(self, 'Demo Warning', msg)
+
+		if _qshot_bootstrap.GLOBAL_ARGS.database:
+			msg = ('QShot is running with a test database. Data will not be visible'
+				   ' in normal Qshot, so go crazy and break things!'
+				   '\nKeep in mind that data may be restored to default at any moment,'
+				   ' and can not be exported to normal QShot, so this is for testing only.')
+			QtGui.QMessageBox.warning(self, 'Testy Database Warning', msg)
+
+
 	def setWindowTitle(self, title=''):
 		if not title:
 			pageType = self.pageManager.currentPage().page_type
@@ -466,6 +485,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				hotkey_pressed('esc')
 
 		def clear_grid_selection():
+			qshot.RAISE_HELL('clear_grid_selection')
 			self._log.debug('')
 			page = self.pageManager.currentPage()
 			if hasattr(page, 'pageGrid'):
@@ -813,7 +833,11 @@ class PageLoader(object):
 ##		w.statusbar_contents.set_info('', 'setProject')
 
 		if isinstance(project, basestring):
-			project = w.config_global.projects.get(project)
+			try:
+				project = qshot.api.ProjectCache.get(project)
+			except:
+				# Requested project doesnt actually exist. This bug has never actually happened
+				project = qshot.config.projects.default_projects['default']
 		self._log.debug('Set project: %s' % project['code'])
 
 		if  'config' not in project:
@@ -953,4 +977,11 @@ def main(splashscreen=_SPLASHSCREEN):
 	_qapp.exec_()
 
 if __name__=='__main__':
+	# -sqlite -sqlite_file . -create_demo_project
+	# -database mysql://Qshot_root:@qman.qvisten.no:3306/qshot4
+	# -database mysql://qa_qshot_user:brusen-dyrket-Qvisten-99@10.40.10.1:3306/qa_qshot4
+	# -database mysql://root:WoZZ3mnqY7wtOoOI8viv@10.1.0.49:3306/qshot4_migration
+	# python C:\qvisten_pipeline\qshot\qshot-master\qshot\gui\main.py -database mysql://root:WoZZ3mnqY7wtOoOI8viv@10.1.0.49:3306/qshot4_migration
+	if _qshot_bootstrap._UNKOWN_ARGS:
+		raise RuntimeError('unrecognized arguments: %s' % ', '.join(_qshot_bootstrap._UNKOWN_ARGS))
 	main()

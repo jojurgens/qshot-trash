@@ -27,8 +27,11 @@ def read(xmlfile):
 
     data = _cleanup(data)
     for k, v in [(kk,vv) for kk,vv in data.items() if kk.startswith('X')]:
-        for i, cam in enumerate(data[k]['cameraSettings']):
-            data[k]['cameraSettings'][i] = _cleanup(cam)
+        if 'cameraSettings' in data[k]:
+            for i, cam in enumerate(data[k]['cameraSettings']):
+                data[k]['cameraSettings'][i] = _cleanup(cam)
+        else:
+            qshot._BREAKPOINT
 
     data['camera'] = _extract_camera(data)
 

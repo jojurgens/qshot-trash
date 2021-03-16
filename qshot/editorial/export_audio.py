@@ -6,6 +6,7 @@ hopefully work with everything.
 Export the audio from a SINGLE wav file to individual shot files for ALL the shots in a movie.
 
 """
+from __future__ import print_function
 # ...
 # THIS SCRIPT IS BASED ON C:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\export_audio.py
 # ...
@@ -268,7 +269,7 @@ if __name__=='__main__':
 		shot_audio_path = AUDIO_SHOT.format(seqname=s.seqname, code=s.code)
 		if s.seqname=='q066.0':
 			shot_audio_path = shot_audio_path.replace('v001','v002')
-		print shot_audio_path
+		print(shot_audio_path)
 		ARGS = dict(audio_seq      = AUDIO_SEQ,
 		            audio_shot     = shot_audio_path,
 		            shot_start     = s.edit_in,

@@ -18,7 +18,8 @@ class ToolBar(shot_toolbar.ToolBar):
 		self.button_mark_as_read = QtGui.QPushButton(self)
 		self.button_mark_as_read.setText('  Mark All as Read  ')
 
-		self.button_mark_as_read.clicked.connect(
-		    lambda *x: self.mark_notes_as_read.emit()
-		)
+		self.button_mark_as_read.clicked.connect(self.markAsRead)
 		self.mainLayout.addWidget(self.button_mark_as_read)
+
+	def markAsRead(self):
+		self.app18.window.gui.noteCountLabel.markAsRead()

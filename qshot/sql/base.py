@@ -906,9 +906,11 @@ class Thumbnail_mixin(object):
 			if isinstance(v, Path):
 				data[k] = unicode(v)
 
-		text = json.dumps(data)
-		data2 = json.loads(text)
-		self._thumbnail2 = text
+		# 2021-02 - Finally changing to json for thumbnail columns
+		#data['json'] = 1
+		#text = json.dumps(data)
+		#data2 = json.loads(text)
+		#self._thumbnail2 = text
 
 		return unicode(data)
 

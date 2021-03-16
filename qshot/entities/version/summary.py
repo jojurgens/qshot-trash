@@ -73,7 +73,8 @@ def get_version_summary2(v):
 	summary_frames = [
                 table_row('Length',     v['length']),
                 table_row('Size',       size_pretty),
-                table_row('Missing',    v['missing_frameranges'] or 0)
+                table_row('Missing',    v['missing_frameranges'] or 0),
+                table_row('Filetypes', v['_filetypes'] or '')
         ]
 	v['_html_summary_frames'] = '<table>%s</table>' % '\n'.join(summary_frames)
 
@@ -125,33 +126,32 @@ def size_pretty(path, size=None, round_kb=0, round_mb=0, round_gb=1):
 			return round(calculated_size, round_).__str__()+' '+suf
 
 def get_summary_frames(v):
-	# used by shotlist Version summmary cell
+	'''get_version_summary() is used by the Shot page. get_version_summary2() is
+	used by the Version page, and by the tooltips on summaries in the Shot page.
+	This function gets called by get_version_summary() (shot page) while get_version_summary2()
+	does the same ting on its own. Gonna clean this up soon enough.'''
 	size = size_pretty('', v['size'])
 	grey = not v.get(qshot.constants.VERSION_HACK_this_is_the_step_we_want)
 	summary_frames = [
 	        table_row('Size',       size, grey=grey),
 	        table_row('Length',     v['length'], grey=grey),
-	        table_row('Missing',    v['missing_frameranges'] or 0, grey=grey)
+	        table_row('Missing',    v['missing_frameranges'] or 0, grey=grey),
+			table_row('Filetypes', v['_filetypes'] or '', grey=grey)
 	]
 	summary_frames = '<table>%s</table>' % '\n'.join(summary_frames)
 	return summary_frames
 
 def get_summary_dates(v):
+	'''get_version_summary() is used by the Shot page. get_version_summary2() is
+	used by the Version page, and by the tooltips on summaries in the Shot page.
+	This function gets called by get_version_summary() (shot page) while get_version_summary2()
+	does the same ting on its own. Gonna clean this up soon enough.'''
 	grey = not v.get(qshot.constants.VERSION_HACK_this_is_the_step_we_want)
 	summary_dates = [
 	        table_row('Age', h.time_ago(v['newest']).replace(' ago',''), grey=grey),
 	        table_row('Oldest', '%s' % v['oldest'].strftime('%b %d, %y'), grey=grey),
 	        table_row('Newest', '%s' % v['newest'].strftime('%b %d, %y'), grey=grey)
 	        ]
-	summary_dates = '<table>%s</table>' % '\n'.join(summary_dates)
-	return summary_dates
-
-def get_summary_dates2(v):
-	qshot.RAISE_HELL('get_summary_dates2')
-	summary_dates = [
-	        table_row('Age', h.time_ago(v['newest']).replace(' ago',''), False),
-	        table_row('Oldest', '%s' % v['oldest'].strftime('%b %d, %y'), False),
-	        table_row('Newest', '%s' % v['newest'].strftime('%b %d, %y'), False)]
 	summary_dates = '<table>%s</table>' % '\n'.join(summary_dates)
 	return summary_dates
 

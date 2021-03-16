@@ -50,7 +50,7 @@ Update Qshot
       point in the future
 """
 
-from __future__ import division as _division
+from __future__ import division
 __all__ = ('TruckerTexas set_seq_length main TIMING update_db_tasks'
            ' setup_ipython update_bid_days copy_seq_to_shot RAW_INPUT CSV_DIR').split(' ')
 
@@ -126,8 +126,11 @@ warnings.simplefilter('ignore', UnicodeWarning)
 # ------------------------------------------------------------------------------
 
 if __name__=='__main__':
+	_here = __file__
+	if '/' not in _here and '\\' not in _here:
+		_here = os.getcwd()
 	# Add qshot to sys.path
-	import imp; x = os.path.dirname(__file__)
+	import imp; x = os.path.dirname(_here)
 	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
@@ -147,9 +150,10 @@ from qconfig.naming import is_shotname
 
 from qshot._timing import _print_table
 import qshot.loggers2 as _log
-LOG = _log.getLogger('qshot.tripletex', 1)
-_log.setLevel(1)
+LOG = _log.getLogger('qshot.tripletex', _log.DEBUG)
+_log.setLevel(_log.DEBUG)
 _log.addSocketHandler(LOG)
+_log.addStdoutHandler(LOG, '%(levelname)5s %(lineno)s : %(funcName)s - %(message)s')
 
 try:
 	import colorama
@@ -162,8 +166,8 @@ except ImportError:
 def PRINT(x):
 	print(x)
 
-PRINT('Qshot %s' % qshot.__version__)
-PRINT(__file__)
+PRINT(YELLOW + 'Qshot %s' % qshot.__version__)
+PRINT(__file__ + RESET)
 
 # ------------------------------------------------------------------------------
 
@@ -209,7 +213,7 @@ class TruckerTexas(object):
 
 	def __init__(self, projectname, path, steps=None, lazy=False,
 	             entity_types=None, task_query_filters=None):
-		LOG.info('TruckerTexas')
+		LOG.nag('TruckerTexas')
 		self._csv_path = path
 		self._projectname = projectname
 		self._import_steps = steps or config_tasks.get_steps_all()
@@ -246,8 +250,7 @@ class TruckerTexas(object):
 		                                projectname=self._projectname,
 		                                filters = self._task_query_filters)
 		(self._tasks_by_name, self._steps_in_csv, self._entities) = task_query
-		print('Got tasks from database')
-		LOG.info('Got tasks from database, ho hey')
+		LOG.debug('Got tasks from database, ho hey')
 		sys.stdout.flush()
 
 		# TripleRow needs task names to be lowercase. Converting the task names
@@ -328,8 +331,8 @@ class TruckerTexas(object):
 
 		tasks = self._make_summary()
 		self.tasks = TaskSummaryList(tasks)
-		LOG.info( 'Parsed %i lines in TruckerTexas csv' % len(self._rows))
-		LOG.info( "Identified %i relevant Trucker entries\n" % len(self.logentries_resolved))
+		LOG.info('Parsed %i lines in TruckerTexas csv' % len(self._rows))
+		LOG.info("Identified %i relevant Trucker entries\n" % len(self.logentries_resolved))
 
 		self._print_warnings()
 
@@ -602,7 +605,7 @@ def _get_tasks_from_db(entity_types, projectname, filters=''):
 	steps = list(set([x['step'] for x in tasks]))
 	tasks_by_name = dict((x['code'],x) for x in tasks)
 
-	LOG.debug( 'Fetched %i tasks from Qshot, for %i entities' \
+	LOG.debug('Fetched %i tasks from Qshot, for %i entities' \
 	      % (len(tasks), len(task_linked_entities)))
 	return tasks_by_name, steps, task_linked_entities
 
@@ -1189,11 +1192,19 @@ def set_seq_length(projectname, seqs=None, preview=False, commit=True): # fixme:
 		seq_length = sum([s.cut_duration for s in shots])
 
 		if seq_length != seq.cut_duration:
-			LOG.debug( '%s: Change length from %s to %s' % (seq.code, seq.cut_duration, seq_length))
+			msg = (('%s: '%seq.code) + CYAN +
+				   ('Change length from %s to %s'
+					% (seq.cut_duration, seq_length)) + RESET)
+			LOG.nag(msg)
+			print(msg)
 			changes.append([seq, 'cut_duration', seq_length])
 
 		if shot_count != seq.shot_count:
-			LOG.debug( '%s: Change shotcount from %s to %s' % (seq.code, seq.shot_count, shot_count))
+			msg = (('%s: '%seq.code) + CYAN +
+				   ('Change shotcount from %s to %s'
+					% (seq.shot_count, shot_count)) + RESET)
+			LOG.nag(msg)
+			print(msg)
 			changes.append([seq, 'shot_count', shot_count])
 
 		# Just to be on the safe side - no wait, this is covered already
@@ -1210,10 +1221,10 @@ def set_seq_length(projectname, seqs=None, preview=False, commit=True): # fixme:
 
 		for seq, attr, value in changes:
 			setattr(seq, attr, value)
-		LOG.debug('Commit changes')
+		LOG.debug('Commit changes to sequence lengths')
 		m.Sequence.commit()
 	else:
-		LOG.nag('No changes')
+		LOG.debug('No changes to sequence lengths')
 
 
 def update_db_tasks(entity_type, projectname, task_summaries, commit=False, csv_path='',
@@ -1519,7 +1530,7 @@ def copy_seq_to_shot(projectname, commit=True):
 	+----------------------------------+-------+-------+-------+
 	"""
 	tm_total = time.time()
-	LOG.debug( 'copy_seq_to_shot() - Copy seq values to shots...')
+	LOG.nag('copy_seq_to_shot() - Copy seq values to shots...')
 	if not commit:
 		warnings.warn('commit is False, so no changes will be applied')
 
@@ -1536,16 +1547,16 @@ def copy_seq_to_shot(projectname, commit=True):
 
 	seq_tasks = seqs.tasks
 	tm = _timing('copy_seq_to_shot - queries tasks', tm)
-	LOG.debug('API: Found %i sequences with %i shots in %s sec' \
+	LOG.nag('API: Found %i sequences with %i shots in %s sec' \
 	          % (len(seqs), len(shots), round(time.time()-tm, 3)))
 
 	shot_tasks = shots.tasks
 	tm = _timing('copy_seq_to_shot - queries tasks', tm)
-	print 'seq  tasks', seq_tasks._timing
-	print 'shot tasks', shot_tasks._timing
+	#print 'seq  tasks', seq_tasks._timing
+	#print 'shot tasks', shot_tasks._timing
 
 	LOG.debug('API: Found %i shot-tasks in %s sec' \
-	          % (len(shot_tasks), round(time.time()-tm, 3)))
+	          % (len(shot_tasks), round(time.time()-tm_queries, 3)))
 	_timing('copy_seq_to_shot - queries total', tm_queries)
 
 	def compare_float(a, b, rounding=ROUND):
@@ -1578,7 +1589,7 @@ def copy_seq_to_shot(projectname, commit=True):
 	if not UPDATES:
 		LOG.debug('No changes to shot tasks')
 	elif commit and UPDATES:
-		LOG.info( 'Update %i shots' % len(UPDATES))
+		LOG.info('Update %i shots' % len(UPDATES))
 		#wing()
 		result = db.batch_update2(UPDATES, commit_for_real=True)
 		LOG.debug('Updated shots')
@@ -1589,17 +1600,19 @@ def copy_seq_to_shot(projectname, commit=True):
 
 def update_bid_days(projectname, commit=True):
 	"""Sets bid days on sequences. This is then copied to shots by copy_seq_to_shot(). Not sure about layout"""
-	LOG.notice("update_bid_days on %s" % projectname)
+	LOG.info("update_bid_days on %s" % projectname)
 	tm = tm_total = time.time()
 
 	seqs = m.Sequence.find(m.Sequence.projectname==projectname,
+						   #m.Sequence.code=='q065.7',
 	                       m.Sequence.status!='omt',
+						   m.Sequence.sequence_type.notin_(['extra','test']),
 	                       joinedload=['shots'])
 	shot_ids = []
 	for i, seq in enumerate(seqs):
 		shot_ids.extend([s.id for s in seq.shots])
 
-	LOG.notice('SQL: Found %i sequences with %i shots in %s sec' \
+	LOG.debug('SQL: Found %i sequences with %i shots in %s sec' \
 	      % (len(seqs), len(shot_ids), round(time.time()-tm, 3)))
 	set_seq_length(projectname, seqs)
 
@@ -1610,7 +1623,7 @@ def update_bid_days(projectname, commit=True):
 		seqshots = [s for s in seq.shots
 		            if s.cut_duration > 0 and  s.sec_per_day>0 and s.status!='omt']
 		seq_animtask = m.Task.find(m.Task.sequence_id==seq.id, m.Task.step=='anim')
-		##LOG.nag('Find tasks on seq %i of %i: %s - %s sec' % (i+1, len(seqs), seq.code, round(time.time()-ttm, 3)))
+		#LOG.nag('Find tasks on seq %i of %i: %s - %s sec' % (i+1, len(seqs), seq.code, round(time.time()-ttm, 3)))
 
 		if seq_animtask:
 			task = seq_animtask[0]
@@ -1620,18 +1633,23 @@ def update_bid_days(projectname, commit=True):
 			bid_days = sum(shot_bid_days)
 
 			if task.bid_days is not None and round(bid_days, 4) != round(task.bid_days, 4):
-				changes.append('Change bid days on %s from %s to %s'
-				               % (task.code, round(bid_days, 4), round(task.bid_days, 4)))
-				LOG.debug(changes[-1])
+				changes.append('Change bid days on sequence/%s from %.02f to %0.2f'
+				               % (task.code, task.bid_days, bid_days))
+				print(CYAN + 'Change bid days on sequence/%s from %.02f to %0.2f'
+					  % (task.code, task.bid_days, bid_days))
+				LOG.nag(changes[-1])
 				if commit:
 					task.bid_days = bid_days
+
 			elif task.bid_days is None:
-				changes.append('Set bid_days to 0 on %s' % task)
+				changes.append('Set bid_days to 0 on sequence/%s' % task)
 				LOG.nag(changes[-1])
 				task.bid_days = 0
 		else:
-			seq_animtask # breakpoint
-			LOG.warn('No anim task on %s' % seq)
+			if seq.status!='omt':
+				LOG.warn('No anim task on %s' % seq)
+	if changes:
+		qshot._BREAKPOINT
 
 	# Just auto-set layout bid days - unless default is -1, which means we won't
 	# use bid days on a project (Knerten5, for example)
@@ -1646,17 +1664,17 @@ def update_bid_days(projectname, commit=True):
 				if (not task.bid_days \
 					or round(task.bid_days, 4) != round(bid_days, 4))\
 					and not (task.bid_days==0 and bid_days==0):
-					changes.append('Auto change bid_days on %s from %s to %s - %s/%s/%s (length/fps/sec_per_day)'
+					changes.append('Auto change bid_days on sequence/%s from %0.2fs to %0.2fs - %s/%s/%s (length/fps/sec_per_day)'
 						           % (task.code, task.bid_days, bid_days, seq.cut_duration, 24, layout_sec_per_day))
-					LOG.nag(changes[-1])
+					LOG.info(changes[-1])
 					if commit:
 						task.bid_days = bid_days
 				##else: LOG.debug('Dont change bid days (%s) on %s (%s)' % (bid_days, task.code, task.bid_days))
-			else:
-				LOG.warn('No layout task on %s' % seq)
+			elif projectname!='kardemommeby':
+				LOG.nag('No layout task on %s' % seq)
 
 	if changes:
-		print('set_layout_anim_bid...\n\t%s' % '\n\t'.join(sorted(changes)))
+		LOG.info('set_layout_anim_bid...\n\t%s' % '\n\t'.join(sorted(changes)))
 		if commit:
 			msg='Updating %i sequence tasks' % len(changes); PRINT('\n'+msg); LOG.info(msg)
 			PRINT('Now updating shots')
@@ -1671,8 +1689,8 @@ def update_bid_days(projectname, commit=True):
 	_timing('update_bid_days', tm_total)
 	copy_seq_to_shot(projectname, commit=commit)
 
-	PRINT('\nFinished update_bid_days in %s sec' % round(time.time()-tm, 3))
 	LOG.debug('Finished update_bid_days in %s sec' % round(time.time()-tm, 3))
+
 
 def _set_default_remaining_days():
 	tasks = m.Task.find(m.Task.projectname==projectname,
@@ -1746,6 +1764,7 @@ def main(projectname, csv_path, entity_types=None, **kwargs):
 		entity_types = entity_types or ['Asset','Sequence']
 		update_bid_days(PROJECTNAME, True)
 
+	print("\nFinished auto updating bid on layout/anim tasks. Now reading Tripletex csv...")
 	reader = TruckerTexas(projectname=projectname, path=csv_path, entity_types=entity_types, **kwargs)
 
 	updates = update_db_tasks('', projectname, reader.tasks,
@@ -1766,9 +1785,9 @@ if __name__=='__main__':
 	if len(sys.argv)==2:
 		PROJECTNAME = sys.argv[1]
 	else:
-		PROJECTNAME = 'knerten5'
+		PROJECTNAME = 'kardemommeby'
 	import time
-	if os.getenv("USERNAME") == 'jo':
+	if os.getenv("USERNAME") == 'jo.jurgens':
 		main(PROJECTNAME, '%s/tripletex_%s.csv' % (CSV_DIR, PROJECTNAME))
 	else:
 		try:

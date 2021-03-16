@@ -472,6 +472,9 @@ if __name__=='__main__':
 	version.path()
 
 
+#import qshot.entities.version.model as _vmodel
+import qshot.projectpaths.version_path as _vpath
+
 class VersionList(EntityList):
 	entity_type = 'Version'
 	# __entity_class__ = VersionEntity
@@ -479,12 +482,27 @@ class VersionList(EntityList):
 	def __init__(self, *args, **kwargs):
 		EntityList.__init__(self, *args, **kwargs)
 
-##	def _add_some_shit_and_make_nice(self):
-##		super(VersionList, self)._add_some_shit_and_make_nice()
-##		import qshot.entities.version.model as vmodel
-##		for v in self._raw:
-##			# temp
-##			v['PATH'] = vmodel.pathXX(v)
+	def _add_more_data(self, row):
+		data = {
+			'entity_type': self.entity_type,
+			'nissedildo': True,
+			#'errors' = _vmodel._extract_error_list(row)
+			}
+
+		# Add paths to the version
+		if 'path_root' in row and row['path_root']:
+			data['path_proxy']   = _vpath.get_path(row, fullres=False)
+			data['path_fullres'] = _vpath.get_path(row, fullres=True)
+		else:
+			data['path_proxy'] = data['path_fullres'] = ''
+
+		if 'path_movie' in row:
+			row['path_movie_resolved'] = (_vpath.get_path(row, movie=True)
+										  if row['path_movie'] else '')
+		else:
+			row['path_movie_resolved'] = ''
+		return data
+
 	def _fetch(self, link_type, return_class,
 	           relation_column='', connection=None,
 	           ):
@@ -787,7 +805,7 @@ class TaskEntity(Entity):
 ##	@property
 ##	def thumbnail(self):
 ##		if self._thumbnail_ and isinstance('_thumbnail_', dict):
-##			self._thumbnail_ = eval(self._thumbnail_)
+##			self._thumbnail_ = eva l(self._ thumbnail_)
 ##		return self._thumbnail_
 
 

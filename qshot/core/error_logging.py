@@ -1,7 +1,8 @@
-from __future__ import print_function as _print_function
+from __future__ import print_function
 
 import sys
 import warnings
+import qshot
 _PRINT_ERRORS = True
 
 class ErrorLogger(object):
@@ -159,7 +160,6 @@ class ErrorLogger(object):
 			data = {'maya_scene': p.sceneName(),
 					'qscripts_version': __version__}
 
-		import qshot
 		env = qshot.get_environment()
 		extra_data.update(dict((k, env[k]) for k in ('qshot_version', 'username')))
 		#extra_data['uptime'] = env['uptime_pretty']

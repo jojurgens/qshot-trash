@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, time
 import warnings
 
@@ -45,7 +46,7 @@ class NoteTab(PagePanel):
 				warnings.warn('Missing show_closed_notes_checkBox')
 
 			def request_reload(ids, caller):
-				print "NoteWidget requested refresh on %s. Emitted by '%s'" % (ids, caller)
+				print("NoteWidget requested refresh on %s. Emitted by '%s'" % (ids, caller))
 				self.reloadGrid(caller, force_load=ids,
 								emit_selection_changed=True)
 
@@ -353,7 +354,7 @@ class LinkedTasksTab(PagePanel):
 			result = api._gui_find('Task', ['shot_id','is',shot_ids])
 
 		elif page_type=='Take':
-			print 'Take page tasks disabled'
+			print('Take page tasks disabled')
 			return
 
 		if not result.execute(True):
@@ -424,7 +425,7 @@ class LinkedAssetsTab(PagePanel):
 			ids = [d['id'] for d in parentPageData]
 
 		condition = api.requests.assets_linked_to_seqshots(linktype, ids,
-		                                                    execute=False)
+		                                                   execute=False)
 
 		self.content.pageGrid.LOADER.load17(condition)
 
@@ -479,13 +480,13 @@ class LinkedTakesTab(PagePanel):
 			return
 		if parentPageSelection[0]['id'] != entities[0]['id']:
 			entities = parentPageSelection
-			raise Exception('Take tab AFTER CREATED mismatch')
+			qshot.RAISE_HELL('Take tab AFTER CREATED mismatch')
 
 		# stupid bug: reload signal passed directly to grid, not through this tab
 		fancyfilters = [['shots>#>Shot.id', 'is', [s['id'] for s in entities]],
 	                    #['project_id','is', self.trf_parentPageConfig['project']['id']],
 	                    ['status','is_not', 'planned']]
-		print 'take fancyfilters #9e494', fancyfilters
+		print('take fancyfilters #9e494 %s' % fancyfilters)
 		self.content.pageGrid.LOADER.load17(fancyfilters)
 
 	def reload(self):

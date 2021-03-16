@@ -1,11 +1,15 @@
-from __future__ import print_function as _print_function
+from __future__ import print_function
 import os, sys
 import socket
+import argparse
 
 import qshot
-_SQLITE = os.getenv('QSHOT_SQLITE') in ('True', '1')
-_SQLITE_IN_MEMORY = os.getenv('QSHOT_SQLITE_IN_MEMORY') not in ('False', '0')
-_SQLITE_FILE = os.getenv('QSHOT_SQLITE_FILE', '')
+from _qshot_bootstrap import GLOBAL_ARGS
+
+_SQLITE = GLOBAL_ARGS.sqlite or os.getenv('QSHOT_SQLITE') in ('True','1')
+_SQLITE_IN_MEMORY = _SQLITE #and GLOBAL_ARGS.sqlite_file==''
+_SQLITE_FILE = GLOBAL_ARGS.sqlite_file
+
 
 try:
 	sys.path.insert(1, r'S:\pipeline\qscripts\studio')
@@ -30,6 +34,22 @@ DATABASE_SETTINGS.update({
 	'qube_port': 3306
 })
 
+if GLOBAL_ARGS.database:
+	_url = GLOBAL_ARGS.database
+	import re
+	m = re.match('mysql://(.*?):(.*?)@(.*?)/(.*)', GLOBAL_ARGS.database)
+	user, password, server, db = m.groups() # GLOBAL_ARGS.database
+	server, port = server.split(':')
+
+	DATABASE_SETTINGS.update({
+		'mysql_hostname': server,
+		'mysql_user': user,
+		'mysql_password': password,
+		'mysql_port': int(port),
+		'db_name': db
+	})
+
+
 class DatabaseConfig(object):
 	__borg = {}
 
@@ -50,15 +70,15 @@ class DatabaseConfig(object):
 	         refresh = False,
 	         sqlite = _SQLITE,
 	         sqlite_events = None,
-	         sqlite_in_memory = _SQLITE_IN_MEMORY,
-	         sqlite_file = _SQLITE_FILE
+	         sqlite_in_memory = _SQLITE and not GLOBAL_ARGS.sqlite_file,
+	         sqlite_file = GLOBAL_ARGS.sqlite_file
 	         ):
 		if DatabaseConfig.__borg and not refresh:
 			if sqlite and not self._DATABASE=='sqlite':
 				raise RuntimeError("This class has already been inited.")
 			return self
 
-		self._TEST_DB = self._use_test_db()
+		self._TEST_DB = self._use_test_db() or GLOBAL_ARGS.database or sqlite
 
 		self.qube_hostname = DATABASE_SETTINGS['qube_hostname']
 		self.qube_user     = DATABASE_SETTINGS['qube_user']
@@ -68,21 +88,15 @@ class DatabaseConfig(object):
 
 		if sqlite:
 			os.environ['QSHOT_SQLITE'] = 'True'
-		elif sqlite is None:
-			sqlite = os.getenv('QSHOT_SQLITE') in ('True','1')
 
-		if sqlite:
-			# Use SqLite instead of MySql. This is only used by unit tests
+			# Use SqLite instead of MySql. This is only used by unit tests, and for testing gui
 			self._DATABASE = 'sqlite'
+			if sqlite_file=='.':
+				sqlite_file = os.path.join(qshot.PACKAGE_ROOT, 'qshot.db')
+			self._sqlite_path = sqlite_file
+			self._in_memory = sqlite_in_memory
 
-			if os.getenv('QSHOT_SQLITE_IN_MEMORY') in ('False','0'):
-				self._sqlite_path = os.getenv('QSHOT_SQLITE_FILE',
-					                    os.path.normpath(os.path.dirname(__file__)+'/qshot.sqlite'))
-			else:
-				self._sqlite_path = os.getenv('QSHOT_SQLITE_FILE')
-
-			self._in_memory = not self._sqlite_path
-			self._TEST_DB = True
+			##self._in_memory = not self._sqlite_path
 			self._db_name = 'sqlite'
 			self._sqlite_events = sqlite_events or os.getenv('QSHOT_SQLITE_EVENTS') in ('True','1')
 			self._mysql_url = 'sqlite:///:memory:'
@@ -99,12 +113,12 @@ class DatabaseConfig(object):
 			self._db_name = DATABASE_SETTINGS['db_name']
 
 			mysql_test_database = False
-			if self._TEST_DB:
+			if self._use_test_db() and not GLOBAL_ARGS.database:
 				# Qvisten test machine
-##				self._mysql_hostname = 'localhost'
-##				self._mysql_user = 'root'
-##				self._mysql_password = 'a'
-##				self._mysql_port = 3306
+				##self._mysql_hostname = 'localhost'
+				##self._mysql_user = 'root'
+				##self._mysql_password = 'a'
+				##self._mysql_port = 3306
 
 				# Qvisten test machine
 				self._mysql_hostname = '10.1.0.49'
@@ -124,10 +138,6 @@ class DatabaseConfig(object):
 			print(('mysql://{_mysql_user}:<password>'
 			       '{_mysql_hostname}:{_mysql_port}/{_db_name}'
 			       ).format(**self.__dict__))
-
-			if self._mysql_hostname in ('stasjon70','localhost'):
-				import warnings
-				warnings.warn('Using test database')
 
 		# I have no idea why I named the mysql attrs with underscore, should
 		# change that everywhere, but for now, allow both

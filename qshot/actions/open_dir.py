@@ -4,8 +4,9 @@
 
 import os
 from qshot import api, Path, RAISE_HELL
-import qshot.commands as _qshot_commands
 import bloody_mess
+import qshot.projectpaths.assetpath2 as ap2
+
 
 def open_dir(app, window, page, entities, selected_task_step=''): # app/gui dependent
 	import qshot
@@ -121,7 +122,8 @@ def open_dir_command(entity_type, entity, projectpaths=None, callback=None, widg
 
 def open_asset_folders(app, entities, selected_task_step): # @open_dir_2018
 	from qshot.qt import QtGui, Qt, QtCore
-	paths = bloody_mess.get_asset_paths(entities, selected_task_step)
+	#paths = bloody_mess.get_asset_paths(entities, selected_task_step)
+	paths = [ap2.assetpath_from_entity(e, selected_task_step) for e in entities]
 
 	if len(paths)>10 and widget is not None:
 		reply = Question(widget, 'That\'s a lot',
@@ -132,10 +134,10 @@ def open_asset_folders(app, entities, selected_task_step): # @open_dir_2018
 
 	missing = []
 	exists = []
-	for asset, step, pth in paths.values():
+	for pth in paths:
 		pth = Path(pth)
 		if not pth.exists():
-			missing.append((asset, step, pth))
+			missing.append(pth)
 		else:
 			exists.append(pth)
 
@@ -144,7 +146,7 @@ def open_asset_folders(app, entities, selected_task_step): # @open_dir_2018
 
 	if missing:
 		message = {
-		    'missing_str': '\n'.join([miss[2] for miss in missing]),
+		    'missing_str': '\n'.join(missing),
 		    'message':     ('Some folders missing'
 		                    if exists else 'Folder missing'),
 		    's':           ['','s'][len(missing)>1],
@@ -156,5 +158,5 @@ def open_asset_folders(app, entities, selected_task_step): # @open_dir_2018
 
 		if reply:
 			for f in missing:
-				f[2].mkdir()
-				f[2].startfile()
+				f.mkdir()
+				f.startfile()

@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = ['get_thumbnail_paths', 'get_entity_thumbnail_path']
 import datetime
 import qshot

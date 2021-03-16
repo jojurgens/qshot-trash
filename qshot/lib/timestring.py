@@ -1,4 +1,5 @@
 from __future__ import division
+from __future__ import print_function
 from datetime import date, datetime, timedelta
 from timedate import days_in_month
 
@@ -164,7 +165,7 @@ timestr(days(365), NOW, precision=2)
 timestr(days(366), NOW, precision=1)
 timestr(days(366), NOW, precision=2)
 
-print timestr(datetime(2019, 5, 21), precision=2)
-print timestr(datetime(2019, 5, 21), precision=3)
-print timestr(datetime(2019, 10, 1))
+print(timestr(datetime(2019, 5, 21), precision=2))
+print(timestr(datetime(2019, 5, 21), precision=3))
+print(timestr(datetime(2019, 10, 1)))
 

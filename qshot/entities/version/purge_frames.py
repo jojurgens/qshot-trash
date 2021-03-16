@@ -1,6 +1,6 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
-
+from __future__ import print_function
 import os, sys, time, socket
 
 # ------------------------------------------------------------------------------
@@ -24,7 +24,7 @@ RESULT_CODES = {
     1: ('One or more files were copied successfully.'),
     2: ('Some Extra files or directories were detected. No files were copied. '
         'Examine the output log for details.'),
-    3: ('Print list only(?)'),
+    3: ('Pri'+'nt list only(?)'),
     4: ('Some Mismatched files or directories were detected. '
         'Examine the output log. Some housekeeping may be needed.'),
     8: ('Some files or directories could not be copied '
@@ -64,7 +64,7 @@ def purge_version(action, entity):
 	try:
 		entity = version = resolve('Version', entity)
 	except:
-		print 'ERROR: Could not resolve version', version
+		print('ERROR: Could not resolve version %s'% version)
 		return
 	if ASS:
 		print('%s ASS: %s' % ('MOVE' if action=='move' else 'PURGE', version))
@@ -107,7 +107,7 @@ def purge_version(action, entity):
 		##if 'purgatory' in source:
 		##	# Guess this has already been purged, unless we're moving OUT of QArchive
 		##	if version.status != 'purged':
-		##		print version
+		##		print(version)
 		##		version
 
 	sourcedir = Path(source).parent.normpath().bslash
@@ -115,7 +115,7 @@ def purge_version(action, entity):
 
 	if not ASS and version.status in ('purged','missing') and action != 'move':
 		# bug: What if this is set incorrectly and shit has NOT been moved
-		print 'IGNORE: %s has status %s' % (version, version.status)
+		print('IGNORE: %s has status %s' % (version, version.status))
 		return
 
 	if sourcedir == destdir:
@@ -132,7 +132,7 @@ def purge_version(action, entity):
 			if destdir.exists():
 				set_ass_tag('Ass Purged 2', version)
 			else:
-				#print 'Source and target dir missing', version
+				#prin t 'Source and target dir missing', version
 				set_ass_tag('Ass Missing 2', version)
 			return
 		else:
@@ -143,7 +143,7 @@ def purge_version(action, entity):
 
 		files = destdir.files()
 		if len(files) == 1 and files[0].lower().endswith('.db'):
-			print 'Only thumbs.db in target dir', version
+			print('Only thumbs.db in target dir %s' % version)
 			return
 		if destdir.exists() and destdir.files() and version.status != 'purged':
 			register_already_purged_version(version, qshot_version, dest, sourcedir, destdir)
@@ -177,7 +177,7 @@ def purge_version(action, entity):
 	go = 1
 	##if go==16:
 	##	return
-	##print 'RESULT: %i - %s' % (go, RESULT_CODES.get(go, '?'))
+	##print('RESULT: %i - %s' % (go, RESULT_CODES.get(go, '?')))
 	# --------------------------------------------------------------------------
 
 ##	username = USERNAME
@@ -277,18 +277,11 @@ def register_already_purged_version(version, qshot_version, dest, sourcedir, des
 	version.status = 'purged'
 	version.commit()
 
-##from qshot.sql.model import Version
-##versions = Version.find(Version.id.in_([103591, 107253, 103589, 107251, 105926, 107252, 103549, 107250, 102193, 107249, 102182, 107248, 102078, 107247, 106782, 101582, 100641, 108147, 108019, 108029, 108058, 108146, 108919]))
-##for v in versions:
-##	fuck = v.path_base.replace(r'\\qbackup02\F\purgatory\qtemp\rendertemp\sabeltann\output', 'output')
-##	fuck = fuck.replace(r'\\qfile02.qvisten.no\rendertemp\purgatory\sabeltann\output', 'output')
-##	fitte = Path(v.path_root, fuck)
-##	#print fitte.parent.exists(), fitte.parent
 
 if __name__=='__main__':
 	action = sys.argv[1]
 	ids = map(int, sys.argv[2:])
-	print __file__, ids
+	print('%s %s' % (__file__, ids))
 	for id in ids:
 		purge_version(action, id)
 	raw_input("\nDone. You can close this window now\n")

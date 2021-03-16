@@ -1,7 +1,6 @@
 from __future__ import print_function as _print_function
 
 import time, os, sys
-RETURN_TYPE = 2
 LAZY_EXECUTE = True
 REFACTOR = {
     # Deprecated passing SqlA expressions as positional args. Too much magic

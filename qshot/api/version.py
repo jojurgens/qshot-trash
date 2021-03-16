@@ -9,82 +9,127 @@ from . import _base
 
 from qshot.config import default_projects
 
-def create_movie_version(project, shot, step, layer='main', filepath='',
-						 source_in=0, source_out=0, head=0, tail=0,
-						 master=None, status='', metadata=None, 
-						 version_number=0, replace=True):
-	filepath = Path(filepath)
-	code = filepath.stem
+def create_version(project, shot, step, layer='main', filepath='',
+				   code = '', master=None, status='', version_number=0,
+				   source_in=None, source_out=None, head=None, tail=None,
+				   audio=None, metadata=None, movie=True, **kwargs):
+	project = _base.resolve('Project', project)
+
+	code = code or Path(filepath).stem
+	if isinstance(version_number, basestring):
+		try:
+			version_number = int(version_number[1:])
+		except:
+			version_number = None
 
 	path_relative = filepath.fslash.replace(Path(project.path_root).fslash, '')
 	if project.path_unc:
 		path_relative = path_relative.replace(Path(project.path_unc).fslash, '')
-	if path_relative.endswith('/'):
-		path_relative = path_relative[:-1]
+	if path_relative.startswith('/'):
+		path_relative = path_relative[1:]
+
 	# See if version already exists. Just do a match on project and name of
 	# version - for shot versions, all names should be unique. If not, too bad
-	project = _base.resolve('Project', project)
-	shot =  _base.resolve('Shot', shot, project=project)
-
 
 	versions = m.Version.find(m.Version.project_id==project.id,
-							 m.Version.code==code)
+							  m.Version.code==code)
 	if len(versions)>1:
-		raise qshot.exc.UniqueNameError('More than one version named %s on project')
+		#raise qshot.exc.UniqueNameError('More than one version named %s on project %s' % (code, project.code))
+		print('Found more than one version named %s on project %s' % (code, project.code))
+		version = versions[0] # whatev
+		for v in versions[1:]:
+			v.code += ' DUPLICATE'
 	elif versions:
 		version = versions[0]
-		print('Update %s' % version)
 	else:
-		version = m.Version(code=code,
-							project=project,
-							shot=shot,
-							step=step,
-							length=length,
-							size = None,)
+		shot =  _base.resolve('Shot', shot, project=project)
+		version = m.Version(code     = code,
+							name     = shot.code.replace(shot.code+'_', ''),
+							project  = project,
+							shot     = shot,
+							sequence = shot.sequence,
+							step     = step,
+							layer    = layer,
+							size     = None,
+							version_number = version_number,)
 		version.add_to_session()
-		print('Create %s' % version)
-
 
 	filetypes = (version._filetypes or '').split(',')
 	filetypes.append('mov')
-	filetypes = ','.join(sorted(set([ft.lower() for ft in filetypes if ft])))
+	_filetypes = ','.join(sorted(set([ft.lower() for ft in filetypes if ft])))
 
+	#path_movie = filepath.replace(project.path_root, '').replace(project.path_unc, '')
+	#if path_movie.startswith('/'):
+	#	path_movie = path_movie[1:]
 
-	path_movie = filepath.replace(project.path_root, '').replace(project.path_unc, '')
-	if path_movie.startswith('/'):
-		path_movie = path_movie[1:]
+	if audio:
+		audio = audio.replace(project.path_root, '').replace(project.path_unc, '')
+		if audio.startswith('/'):
+			audio = audio[1:]
 
-	data = dict(
-		#code = filepath.stem,
-		#project = project,
-		#shot = shot,
-		#master = master,
-		#length = length,
-		status = status,
-		source_in = source_in, 
-		source_out = source_out, 
-		length = source_out - source_in + 1,
-		head = head, 
-		tail = tail,
-		master = master, 
-		#path_root = filepath.parent.fslash.replace(project.path_root, ''),
-		path_movie = filepath.replace(project.path_root, '').replace(project.path_unc, ''),
-		version_number = version_number,
-		_filetypes = filetypes
-		)
+	loc = locals()
+	data = dict((k, loc[k]) for k in ['master', 'source_in', 'source_out', 'audio',
+									  '_filetypes', 'status', 'head', 'tail',
+									  'step', 'layer', 'version_number'])
+	data['length'] = source_out - source_in + 1
+
 	if metadata:
-		data['metadata'] = unicode(metadata)
-	if filetypes=='mov':
+		data['_metadata'] = str(metadata)
+	if movie:
 		filedate = filepath.modified().datetime
 		data['oldest'] = filedate
 		data['newest'] = filedate
+		data['movie_date'] = filedate
+		data['size'] = filepath.size_bytes()
+		data['path_movie'] = path_relative
+	data.update(kwargs)
 
 	for k, v in data.items():
-		version[k] = v
-
+		if version[k] != v and v not in (None, ''):
+			try:
+				version[k] = v
+			except:
+				version
 	version.commit()
 	return version
 
+# SELECT `path_movie`, `movie`,`movie_date`,`movie_path` FROM VERSION WHERE movie IS NOT NULL OR movie_date IS NOT NULL OR movie_path !=''
+def add_movie_to_version(version, filepath, metadata=None, update_version=True, commit=True):
+	filepath = Path(filepath)
+	filetypes = (version._filetypes or '').split(',')
+	filetypes.append(filepath.ext2)
+	filetypes = ','.join(sorted(set([ft.lower() for ft in filetypes if ft])))
+
+	path_root = Path(version.project.path_root).fslash
+	path_unc  = Path(version.project.path_unc).fslash
+	filepath.fslash.replace(path_root, '').replace(path_unc, '')
+	if filepath.startswith('/'):
+		filepath = filepath[1:]
+
+	changes = {}
+	for k, v in (('_filetypes', filetypes),
+				 ('path_movie', str(filepath)),
+				 ('movie_date', filepath.modified().datetime)):
+		if version[k] != v:
+			changes[k] = v
+			if update_version:
+				version[k] = v
+
+	if metadata:
+		if version._metadata:
+			version_metadata = eval(version._metadata)
+			version_metadata.update(metadata)
+			version._metadata = str(version_metadata)
+		else:
+			version._metadata = str(metadata)
+		changes['_metadata'] = version._metadata
+
+	if commit and changes:
+		# temp hack
+		if not version.name or len(version.name)==4 and version.name.startswith('v'):
+			version.name = version.code.replace(version.shotname+'_', '')
+		version.commit()
+	return changes
 
 
 def extract_edit_info(version, separator=''): # ove to reader?

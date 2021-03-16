@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 
+from __future__ import print_function
 import time
 import qshot
 from qshot import Path
@@ -202,7 +203,7 @@ class _AssetPathBase(Path):
 		if level == 'strict':
 			raise exception_type(message)
 		elif level=='warn':
-			print 'Warning: %s' % message
+			print('Warning: %s' % message)
 		return self
 
 	#def image_sequences(self):
@@ -427,7 +428,7 @@ def _handle_error(self, exception_type, message, level=''):
 	if level == 'strict':
 		raise exception_type(message)
 	elif level=='warn':
-		print 'Warning: %s' % message
+		print('Warning: %s' % message)
 	return self
 
 
@@ -753,9 +754,9 @@ def _test_all_paths():
 	fails = []
 	for i, exp in enumerate(knutsen_all_paths):
 		if knutsen_all_paths[i] != expect[i]:
-			print '\nError: %i' % i
-			print 'Expected: %s' % expect[i]
-			print '     Got: %s' % knutsen_all_paths[i]
+			print('\nError: %i' % i)
+			print('Expected: %s' % expect[i])
+			print('     Got: %s' % knutsen_all_paths[i])
 			fails.append(i)
 	if fails:
 		raise Exception('%i of %i had wrongness' % (len(fails), len(expect)))
@@ -863,17 +864,17 @@ def _test_assetpath(print_=False):
 	if print_:
 		for k in sorted(DEMO.keys()):
 			if '.' not in k:
-				print '\n' + ('*'*80) + '\n'
+				print('\n' + ('*'*80) + '\n')
 			v = DEMO[k]
 			if isinstance(v, list):
 				if not v:
-					print k.ljust(25,'.') + '[]'
+					print(k.ljust(25,'.') + '[]')
 				else:
-					print k.ljust(25,'.') + repr(v[0])
+					print(k.ljust(25,'.') + repr(v[0]))
 					if len(v) > 1:
-						print (' '*25) + ('\n'+(' '*25)).join([repr(x) for x in v[1:]])
+						print((' '*25) + ('\n'+(' '*25)).join([repr(x) for x in v[1:]]))
 			else:
-				print k.ljust(25,'.') + str(v)
+				print(k.ljust(25,'.') + str(v))
 
 	expect = {
 	    'asset': AssetPath(u'N:/knutsen/asset/char/knutsen'),
@@ -951,9 +952,9 @@ def _test_assetpath(print_=False):
 	fails = []
 	for k in sorted(expect.keys()):
 		if expect[k] != DEMO[k]:
-			print '\nError:%s' % k
-			print 'Expected: %s' % expect[k]
-			print '     Got: %s' % DEMO[k]
+			print('\nError:%s' % k)
+			print('Expected: %s' % expect[k])
+			print('     Got: %s' % DEMO[k])
 			fails.append(k)
 	if fails:
 		raise Exception('%i of %i had wrongness' % (len(fails), len(expect)))

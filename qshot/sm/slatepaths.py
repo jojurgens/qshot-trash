@@ -262,7 +262,9 @@ def get_paths(arg = '',
 
 		args['xsheet_dir']     = '{xsheet_root}/xsheet_{seqname}.dgn/xsheet_{seqname}_Take_{shot_shortname}'.format(**args)
 		args['xsheet']         = '{xsheet_dir}/take.xml'.format(**args)
-	args['xml']            = args['take_dir'] + '/take.xml'
+
+	args['xml'] = args['take_dir'] + '/take.xml'
+	args['json'] = args['take_dir'] + '/qshot.json'
 
 
 	for k,v in args.items():

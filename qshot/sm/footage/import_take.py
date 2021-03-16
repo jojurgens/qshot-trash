@@ -7,24 +7,30 @@ manually through DragonFrame are not visible to Qshot by default. This is an
 annoying limitation perhaps, but not as annoying as DragonFrame enforcing
 their naming conventions on everyone in the first place!
 """
+from __future__ import print_function
 import time
-
+from datetime import date, datetime
+# -----------------------------------------------------------------------------
+if __name__=='__main__':
+	# set sys.path
+	import imp, os, sys
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+	startup.startup()
+	del(imp, startup)
 # ------------------------------------------------------------------------------
-# set sys.path
-import imp, os, sys
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
-# ------------------------------------------------------------------------------
 
-from qshot import Path
+import qshot
+from qshot import Path, api
+import qshot.sm.footage.scan_scene as scan
 import qshot.sm.takepaths as take_paths
+import qshot.sm.slatepaths as slatepaths
+from qshot.sql.model import Activity
 
 def _print(x):
-	print x
+	print( x)
 	sys.stdout.flush()
 
 def import_take(target_take, sourcedir, dry_run=False):
@@ -42,16 +48,23 @@ def import_take(target_take, sourcedir, dry_run=False):
 	  * Don't bother with thumbnails, they're recreated by Dragon
 	"""
 	sourcedir = Path(sourcedir)
-	targetpaths = take_paths.get_paths(target_take['projectname'],
-	                                   target_take['seqname'],
-	                                   target_take['shotname'],
-	                                   target_take['layer'],
-	                                   target_take['takenum'])
-	exposures = len(Path(sourcedir).dirs('*X*'))
+	if sourcedir.ext2=='xml':
+		sourcedir = sourcedir.parent
+	elif not Path(sourcedir, 'take.xml').exists():
+		raise Exception('Not a valid Dragonframe take folder')
+	take = api.resolve('Take', target_take)
+	slate = take.slate
+
+	_print( 'Importing to %s on %s' % (take, slate))
+
+	targetpaths = slatepaths.get_paths(slate, layer=take.layer, takenum=take.takenum)
 
 	backup     = sourcedir.dirs('*_backup')
 	feed       = sourcedir.dirs('*_feed')
 	exposures  = sourcedir.dirs('*X*')
+
+	if sourcedir==targetpaths['take_dir']:
+		raise OSError('The source and target folders appear to be the same')
 
 	if not dry_run:
 		sourcedir.startfile()
@@ -60,69 +73,102 @@ def import_take(target_take, sourcedir, dry_run=False):
 
 	MOVE = {}
 	if backup:
-##		print 'Move backup:%s\n%s\n' % (backup[0].fslash, targetpaths['backup_dir'])
 		MOVE['backup'] = [backup[0], targetpaths['backup_dir']]
 
 	if feed:
-##		print 'Move feed:%s\n%s\n' % (backup[0], targetpaths['feed_dir'])
 		MOVE['feed'] = [feed[0], targetpaths['feed_dir']]
 
 	if exposures:
 		MOVE['exposures'] = []
 
 	# make backup of any existing take/.xml file in target dir
-	_copy_take_xml(targetpaths, sourcedir, dry_run)
-	print '-'*120
+	_copy_stuff(targetpaths, sourcedir, dry_run)
+	print( '-'*120)
 
 	# copy feed and hq
 	if feed:
 		_copy_feed(feed, targetpaths, dry_run)
-		print '-'*120
+		print( '-'*120)
 		_copy_hq(feed, exposures, targetpaths, dry_run)
-		print '-'*120
+		print( '-'*120)
 
 	# copy exposure folders
 	_copy_exposures(exposures, targetpaths, dry_run)
 
-	# Update Take database record
-	from qshot.sql.model import Take
-	take = Take.find_by(**target_take)
-	if take:
-		print 'Using take %s' % take
-	else:
-		print 'Could not find matching take in database: %s' % target_take
-
-	if not dry_run and take:
-		take = take[0]; isinstance(take, Take)
-		comment = 'Footage copied from %s' % sourcedir
-		if take.comment and take.comment.strip():
-			take.comment += '\n'+comment
-		else:
-			take.comment = comment
-
-		take.moved = True
-		take.commit()
-
-		import qshot.sm.footage.scan_scene as scan
-		scan.scan_takedir(take, refresh_thumbnail=True)
-
-
-
-def _copy_take_xml(targetpaths, sourcedir, dry_run):
-	#if Path(sourcedir, 'take.xml') == targetpaths['xml']:
-	#	raise OSError('The source and target takes appear to be the same')
-	_print('Copy take.xml:\n    %s/take.xml\n    %s' % (sourcedir, targetpaths['xml']))
 	if not dry_run:
-		if targetpaths['xml'].exists():
-			xml_backup = Path(targetpaths['xsheet'] + '.backup%i' % 1)
+		description = 'Footage copied from %s' % sourcedir
+		if take.description != description:
+			if take.description and take.description.strip():
+				take.description += '\n'+description
+			else:
+				take.description = description
+
+		scan.scan_takedir(take, refresh_thumbnail=True, force=True)
+
+		# Read the metadata from the take we imported
+		metadata = _update_metadata(slate, take, targetpaths)
+		if metadata:
+			source_take = api.resolve('Take', metadata['source_take'])
+			source_take = _sync_takeinfo(source_take, take)
+		else:
+			source_take = None
+
+		_create_notes(source_take, take, sourcedir)
+
+		_create_activity(slate, sourcedir, take, dry_run)
+
+def _create_notes(source_take, take, sourcedir):
+	notes = []
+	if source_take and source_take.slate != take.slate:
+		n = api.create_note(
+		    subject = 'Exported take %s' % take.code,
+		    content = ('Copied footage from %s into take %s on slate %s'
+		               % (source_take.code, take.code, take.slate.code)),
+		    slates = [source_take.slate],
+		    #takes  = [source_take],
+		    step = 'shoot',
+		    type = 'comment'
+		)
+		notes.append(n)
+
+	n = api.create_note(
+	    subject = 'Imported take into %s' % take.code,
+	    content = ('Copied footage into take %s from %s'
+	               % (take['code'], sourcedir)),
+	    #author = qshot.LoggedInUser.user
+	    slates = [take.slate],
+	    #takes  = [take],
+	    step = 'shoot',
+	    type = 'comment'
+	)
+	notes.append(n)
+	return notes
+
+def _copy_stuff(targetpaths, sourcedir, dry_run):
+	targetdir = targetpaths.take_dir
+	for sourcefile, targetfile in (
+	    (Path(sourcedir, 'take.xml'),    Path(targetdir, 'take.xml')),
+	    (Path(sourcedir, 'qshot.json'),  Path(targetdir, 'qshot.json')),
+	    (Path(sourcedir, 'rtshoot/camera.usda'), Path(targetdir, 'rtshoot/camera.usda'))):
+		if sourcefile.exists():
+			_print('%s:' % sourcefile.name)
+		else:
+			continue
+
+		if targetfile.exists():
+			backup = Path(targetfile + '.backup%i' % 1)
 			i = 1
 			for i in range(2,100):
-				if not xml_backup.exists():
+				if not backup.exists():
 					break
-				xml_backup = Path(targetpaths['xsheet'] + '.backup%i' % i)
-			targetpaths['xml'].rename(xml_backup)
-		Path(sourcedir, 'take.xml').copy(targetpaths['xml'])
-
+				backup = Path(targetfile + '.backup%i' % i)
+			_print('Backup existing %s to %s'
+			       % (targetfile.name, backup.name))
+			if not dry_run:
+				targetfile.rename(backup)
+		_print('Copy %s\n  to %s\n' % (sourcefile, targetfile))
+		if not dry_run:
+			sourcefile.copy(targetfile)
 
 def _copy_feed(feed, targetpaths, dry_run):
 	sourcefiles = feed[0].files(['*.jpg'])
@@ -137,7 +183,6 @@ def _copy_feed(feed, targetpaths, dry_run):
 		if not dry_run:
 			f.copy(target) ##a print f.bslash,'\n',target.bslash
 
-
 def _copy_hq(feed, exposures, targetpaths, dry_run):
 	hq = feed[0] / 'hq'
 	if hq.exists():
@@ -149,9 +194,7 @@ def _copy_hq(feed, exposures, targetpaths, dry_run):
 			for i, f in enumerate(sourcefiles):
 				base, num, ext = f.splitnum()
 				target = Path(targetpaths['frame_hq_x'] % (x_num, int(num), ext[1:]))
-##				pairs.append((f, target))
-##
-##			for i, (source, dest) in enumerate(pairs):
+
 				_print(('Copy hq X{x_num} (exposure {ex} of {len_exposures} - '
 				       'file {i} of {len_files})\n'
 				       '    from:  {source}\n'
@@ -162,13 +205,12 @@ def _copy_hq(feed, exposures, targetpaths, dry_run):
 				if not dry_run:
 					f.copy(target)
 
-
 def _copy_exposures(exposures, targetpaths, dry_run):
 	for ex, exposure in enumerate(exposures):
 		x_num = int(exposure[-1])
 
 		targetdir = targetpaths['exposure_dir'][-2] + str(x_num)
-		sourcefiles = exposure.files(['*.cr2','*.jpg','*.nef'])
+		sourcefiles = exposure.files(['*.cr2','*.cr3','*.jpg','*.nef'])
 
 		for i, f in enumerate(sourcefiles):
 			base, frame_num, ext = f.splitnum()
@@ -185,43 +227,118 @@ def _copy_exposures(exposures, targetpaths, dry_run):
 				f.copy(target)
 
 
-##def move_takes_action(parent):
-##	from qshot.qt import QtCore, QtGui, Qt
-##	class ImportTakeDialog(QtGui.QDialog):
-##		def __init__(self, parent)
+@qshot.catch_errors
+def _update_metadata(slate, take, targetpaths):
+	import json
+	with open(targetpaths.json, 'r') as f:
+		metadata = json.load(f)
 
-##if __name__=='__main__':
-##	target_take = {'projectname': 'hakkebakke',
-##	               'seqname':  'q013.0',
-##	               'shotname': 'q013.0_s003.0',
-##	               'layer':    'anim1',
-##	               'takenum': 1}
-##	import_take(target_take,
-##	            sourcedir = r'\\Smunit06\qvisten\hakkebakke\shooting\q013-0_s003-0.dgn\q013-0_s003-0_Take_Test-t1',
-##	            dry_run = True)
+	columns = ('animator', 'lighting_camera', 'camera_assistant', 'aperture',
+			   'camera', 'lens', 'comment', 'exposures', 'started', 'rotate',
+			   'finished', 'machine', 'status')
+	metadata.update({
+	    'source_slate':  metadata['slate'],
+	    'source_take': metadata['take'],
+		'source_take_values': {k: metadata['take'].get(k) for k in columns},
+		'target_take_values': {k: take.get(k) for k in columns},
+		'target_slate_values': {k: take.slate.get(k) for k in columns},
+	    'slate': qshot._entity_hash(slate),
+	    'take': qshot._entity_hash(take),
+	    'qshot_version': qshot.__version__,
+	    'imported_take': datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+	    })
+
+	def json_serial(obj):
+		if isinstance(obj, (datetime, date)):
+			return obj.strftime('%Y-%m-%d %H:%M:%S')
+
+	with open(targetpaths.json, 'w') as f:
+		json.dump(metadata, f, indent=4, sort_keys=True, default=json_serial)
+	return metadata
+
+@qshot.catch_errors
+def _sync_takeinfo(source_take, target_take):
+	target_slate = target_take.slate
+
+	_sync_slate_columns = ('animator',
+						   'lighting_camera',
+						   'camera_assistant',
+						   'aperture',
+						   'camera',
+						   'lens')
+	for k in _sync_slate_columns:
+		if not hasattr(target_slate, k):
+			print('slate has not attr '+k)
+		elif hasattr(target_slate, k) and k not in ('description', 'status'):
+			source_value, target_value = source_take[k], target_slate[k]
+			if source_value != target_value:
+				if source_value not in (None, '', '', '0'):
+					if target_value not in (None, '', '0'):
+						print("slate.%s already set to '%s'. Not updating slate with"
+							  " value from imported take ('%s')" % (k, target_value, source_take[k]))
+					else:
+						target_slate[k] = source_take[k]
+						print("Set slate.%s = '%s'" % (k, source_value))
+
+	if source_take.rotate==180 and target_slate.rotate!=180:
+		print("Set slate.rotate = 180")
+		target_slate.rotate = 180
+
+	_sync_take_columns = _sync_slate_columns + ('comment',
+												'exposures',
+												'started',
+												'rotate',
+												'finished',
+												'machine',
+												'status')
+	for k in _sync_take_columns:
+		target_take[k] = source_take[k]
+	target_slate.commit()
+
+
+@qshot.catch_errors
+def _create_activity(slate, sourcedir, take, dry_run):
+	activity_data = {
+		'name': 'Import take',
+		'code': 'import_take %s' % take.code,
+		'group': 'import_take',
+		'project_id': slate['project_id'],
+		'projectname': 'kardemommeby',
+		'entity_type': 'Slate',
+		'entity_code': take.slate.code,
+		'entity_id': take.slate.id,
+		'text': ('Copied footage into take %s from %s'
+				 % (take['code'], sourcedir)),
+		'data': {
+	        'sourcedir': sourcedir,
+	    }
+	}
+	if not dry_run:
+		ac = Activity(**activity_data)
+		ac.add_to_session()
+		ac.commit()
 
 if __name__=='__main__':
-	print sys.argv
-	# 'solan3', 'q020.0', 'q020.0_s018.0', 'anim1', '1', 'G:/solan3/footage/q001.0/shots/q001.0_s019.0/take/q001-0_s019-0.dgn/q001-0_s019-0_Take_anim1-t1', 'True']
-	# solan3 q020.0 q020.0_s018.0 anim1 1 G:/solan3/footage/q001.0/shots/q001.0_s019.0/take/q001-0_s019-0.dgn/q001-0_s019-0_Take_anim1-t1 True
-	projectname, seqname, shotname, layer, takenum, sourcedir, dry_run = sys.argv[1:]
-	targettake = {'projectname': projectname,
-	              'seqname':  seqname,
-	              'shotname': shotname,
-	              'layer':    layer,
-	              'takenum': int(takenum)}
+	# -take_id 11255   -sourcedir N:\kardemommeby\feature\output\shoot\slate_1404.dgn\slate_1404_Take_Beauty-t1   -dry_run
+	# -take_id 11317 -sourcedir N:/kardemommeby/feature/output/shoot/slate_1404.dgn/slate_1404_Take_Beauty-t1/take.xml   -dry_run
+	print('python %s\n' % ' '.join(sys.argv))
+	import argparse
+	parser = argparse.ArgumentParser()
+	parser.add_argument('-take_id', type=int, help='The take that we want to import footage into')
+	parser.add_argument('-sourcedir', help='The source take folder (not the dgn folder!)')
+	parser.add_argument('-dry_run', action='store_true')
+	args = parser.parse_args()
 
-	dry_run = dry_run in ('True','1')
-	import_take(targettake, sourcedir, dry_run)
-	if dry_run:
-		print '\n', '-' * 80
-		print 'The above is just a preview of what files will be imported.'
-		print 'If all looks good, go ahead and do it for real\n'
-		print '-' * 80
+	import_take(args.take_id, args.sourcedir, args.dry_run)
+
+	if args.dry_run:
+		print('\n', '-' * 80)
+		print('The above is just a preview of what files will be imported.')
+		print('If all looks good, go ahead and do it for real\n')
+		print('-' * 80)
 	else:
-		print '\n', '-' * 80
-		print 'DONE!'
-		print 'Please run Refresh Take in Qshot and check the footage in Rv'
-		print 'Also not that the source footage has been copied, not moved, '
-		print 'so you should delete it if you\'re absolutely sure it\'s safe.'
-		print '-' * 80
+		print('\n', '-' * 80)
+		print('DONE!')
+		print('Please reload slates/takes in Qshot. Do ot open QTake before you have reloaded.')
+		print('Check the footage in Rv, and set correct status on the new take.')
+		print('-' * 80)
