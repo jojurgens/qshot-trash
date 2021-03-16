@@ -248,7 +248,7 @@ def list_callable(filename, public_only=True, print_names=False, all_string=Fals
 		if all_string:
 			print('__all__ = %s' % sorted([o[0] for o in result]))
 		else:
-			print( sorted([o[0] for o in result]))
+			print(sorted([o[0] for o in result]))
 	return result
 
 def pprintTooltip(widget, data, hello):

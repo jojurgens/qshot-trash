@@ -175,7 +175,7 @@ class QLoadToolBar(QtGui.QToolBar):
 		self.createEntity.append(gui)
 
 	def resizeEvent(self, event):
-		##print( self.width(), self.sizeHint())
+		##print(self.width(), self.sizeHint())
 		for ac in self._actions.values():
 			ac.setText(ac._TEXT)
 		if self.width() < self.sizeHint().width():

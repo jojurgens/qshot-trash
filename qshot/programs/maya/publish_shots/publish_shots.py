@@ -11,7 +11,7 @@ This system is currently separate from ``qpublish`` and does not use ``Pyblish``
 This will be changed in Qshot 3.0.
 2020: yea right
 """
-from __future__ import print_function as _print_function
+from __future__ import print_function
 
 import os, sys, imp
 MAYA = 'maya' in sys.executable.lower()

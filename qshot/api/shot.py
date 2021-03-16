@@ -1,4 +1,4 @@
-from __future__ import print_function as _print_function
+from __future__ import print_function
 __all__ = ['apply_audio', 'create', 'get_next_shotnumber', 'linked_master_versions',
            'linked_tasks', 'linked_versions', 'shot_searchstring', 'test_clean_searchtext',
            'test_split_seq_shot', 'test_wildcard_text']

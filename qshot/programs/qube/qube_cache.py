@@ -13,7 +13,7 @@ cache entries and existing ones:
  * Runs arnie.extract_arnold_info_from_agenda() in order to extract max cpu
    use and total memory peak values
 """
-from __future__ import print_function as _print_function
+from __future__ import print_function
 import os, sys, time, imp
 import datetime as dt
 import argparse

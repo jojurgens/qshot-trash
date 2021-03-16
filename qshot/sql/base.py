@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function as _print_function
+from __future__ import print_function
 
 __all__ = ['RequiredFieldMissing', 'Base', 'EntityBase', 'ProjectLink_mixin',
            'SequenceLink_mixin', 'ShotLink_mixin', 'Thumbnail_mixin']
@@ -916,5 +916,5 @@ class Thumbnail_mixin(object):
 
 if __name__=='__main__':
 	from qshot.lib.debug import list_callable, list_callable2
-	print( list_callable(__file__))
-	print( list_callable2(__file__))
+	print(list_callable(__file__))
+	print(list_callable2(__file__))

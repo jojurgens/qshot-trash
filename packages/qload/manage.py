@@ -199,5 +199,5 @@ if __name__=='__main__':
 		print('Writing coverage report')
 		cov.stop()
 		cov.html_report(directory=cov_dir)
-		print( cov_dir)
+		print(cov_dir)
 		Path(cov_dir).startfile()

@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function as _print_function
+from __future__ import print_function
 
 import qshot
 import qshot.sql.model as m
@@ -31,7 +31,7 @@ def duplicate_sequence(entity, project, suffix='', commit=True):
                           project = project)
 	columns = entity.columns(relationships=False)
 	print('-' * 80)
-	print( new_entity)
+	print(new_entity)
 
 	for code in sorted(columns.keys()):
 		column = columns[code]
@@ -172,7 +172,7 @@ class DuplicateEntity(object):
 		data.update(self.values)
 
 		print('-' * 120)
-		print( self.duplicate)
+		print(self.duplicate)
 		columns = sorted(set(self.columns.keys()+self.values.keys()))
 		for colname in columns:# sorted(self.columns.keys()):
 			value = data.get(colname)

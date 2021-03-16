@@ -1,4 +1,4 @@
-from __future__ import print_function as _print_function
+from __future__ import print_function
 __all__ = ['create_or_update', 'find_outdated_movies', 'scan_movies', 'set_movie_info']
 
 import os,sys,time

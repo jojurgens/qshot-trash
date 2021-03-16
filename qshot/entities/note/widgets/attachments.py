@@ -90,7 +90,7 @@ class DroppableFrame(QtGui.QFrame):
 			import cPickle
 			import pprint
 			sourcedata = cPickle.loads(mime.data('application/qgrid_dragdrop').data())
-			#print( pprint.pformat(sourcedata))
+			#print(pprint.pformat(sourcedata))
 			self._log.info('DROPEVENT application/qgrid_dragdrop')
 			e.ignore()
 		super(self.__class__, self).dropEvent(e)
@@ -185,7 +185,7 @@ class ThumbnailButton(QtGui.QPushButton):
 
 	def setThumbnail(self, attachment, all_attachments):
 		self._nag('')
-		#print( i, Path(attached[-1]['thumbnail_path']).exists(),
+		#print(i, Path(attached[-1]['thumbnail_path']).exists(),
 		#      str(button).split(' ')[-1][:-1], attached[-1]['thumbnail_path'])
 		pixmap = QtGui.QPixmap(attachment[-1]['thumbnail_path'])
 		self.THUMBNAIL = attachment
@@ -287,7 +287,7 @@ class ThumbnailButton(QtGui.QPushButton):
 		if self.iconSize().width()!=max_width or self.iconSize().height()!=max_height:
 			qshot.RAISE_HELL('iconSize')
 
-	##	print( max_height, max_height, self.THUMBNAIL[-1]['thumbnail_path'])
+	##	print(max_height, max_height, self.THUMBNAIL[-1]['thumbnail_path'])
 	def enterEvent(self, event):
 		self._nag2('')
 		self.mouseIsOver = True
@@ -350,9 +350,9 @@ class ThumbnailButton(QtGui.QPushButton):
 ##	def removeAnnotationRect(self, event, rect):
 ##		w,y = rect.width(), rect.y()
 ##		xrect = QtCore.QRect(w-72, y+2, 16, 16)
-##		print( rect)
-##		print( xrect)
-##		print( self.cursor().pos())
+##		print(rect)
+##		print(xrect)
+##		print(self.cursor().pos())
 ##		print()
 ##		return xrect, xrect.contains(self.cursor().pos())
 

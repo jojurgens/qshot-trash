@@ -880,9 +880,9 @@ if __name__=='__main__':
 	dlg = SaveSnapShotDialog(None, restrict_16_9=True)
 	applyScheme(dlg)
 	def onCapture(image):
-		print( image)
+		print(image)
 	dlg._gui.screenGrabButton.grabbedImage.connect(onCapture)
 	dlg.grabImage()
 	#dlg.capture()
-	print( dlg.show())
+	print(dlg.show())
 	qapp.exec_()

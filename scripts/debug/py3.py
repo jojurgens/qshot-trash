@@ -161,8 +161,8 @@ def convert_py23(files):
 			          ' --nobackups'
 			          ' {fixes} -w "{f}"').format(**locals())
 			args = shlex.split(command)
-			print( command)
-			print( args)
+			print(command)
+			print(args)
 			libmodernize.main.main(args)
 
 if __name__=='__main__':

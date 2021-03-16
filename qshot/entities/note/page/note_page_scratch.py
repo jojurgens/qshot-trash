@@ -211,7 +211,7 @@ def find_notes(filters=None, columns=COLUMNS, scoped_session=False,
 	result = sqh._sq_exe(query, scoped_session=scoped_session)
 
 ##	print('-'*80)
-##	print( query)
+##	print(query)
 ##	print('filters:', filters)
 ##	print('Found %i notes in %s seconds' %  (len(result), round(time.time()-tm, 1)))
 ##	print('-'*80)

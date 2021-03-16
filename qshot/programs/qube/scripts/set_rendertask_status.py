@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function as _print_function
+from __future__ import print_function
 import os, sys
 import datetime as dt
 

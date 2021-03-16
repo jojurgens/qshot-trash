@@ -1,4 +1,4 @@
-from __future__ import print_function as _print_function
+from __future__ import print_function
 from _all import execute_query
 import qshot.config as CONFIG
 

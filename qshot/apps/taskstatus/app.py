@@ -898,4 +898,4 @@ if __name__=='__main__':
 
 	del(_result)
 	_weekdata = _app.weekdata('kutoppen', ['anim','light','render','comp'])
-	print( stopwatch.format_report(_app.stopwatch.get_last_aggregated_report()))
+	print(stopwatch.format_report(_app.stopwatch.get_last_aggregated_report()))

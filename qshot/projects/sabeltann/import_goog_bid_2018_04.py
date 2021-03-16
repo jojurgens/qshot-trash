@@ -1307,7 +1307,7 @@ if __name__=='__main__':
 		if len(tokens)==3:
 			asset, step, bid = line.split(';')
 			if bid=='':
-				print( line)
+				print(line)
 				continue
 			bid = float(bid.replace(',','.'))
 			step = step.lower().split('_')[-1]

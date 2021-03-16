@@ -2,7 +2,7 @@
 #       so they can't actually be used at the same time!
 #       We'll keep AssetCache, since couple of scripts use them,
 #       but this needs to be fixed!
-from __future__ import print_function as _print_function
+from __future__ import print_function
 __all__ = ['CachedEntity', 'ProjectCache', 'TagCache', 'GigaCache']
 
 import time

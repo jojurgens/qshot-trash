@@ -30,7 +30,7 @@ import qshot.sm.slatepaths as slatepaths
 from qshot.sql.model import Activity
 
 def _print(x):
-	print( x)
+	print(x)
 	sys.stdout.flush()
 
 def import_take(target_take, sourcedir, dry_run=False):
@@ -55,7 +55,7 @@ def import_take(target_take, sourcedir, dry_run=False):
 	take = api.resolve('Take', target_take)
 	slate = take.slate
 
-	_print( 'Importing to %s on %s' % (take, slate))
+	_print('Importing to %s on %s' % (take, slate))
 
 	targetpaths = slatepaths.get_paths(slate, layer=take.layer, takenum=take.takenum)
 
@@ -83,14 +83,14 @@ def import_take(target_take, sourcedir, dry_run=False):
 
 	# make backup of any existing take/.xml file in target dir
 	_copy_stuff(targetpaths, sourcedir, dry_run)
-	print( '-'*120)
+	print('-'*120)
 
 	# copy feed and hq
 	if feed:
 		_copy_feed(feed, targetpaths, dry_run)
-		print( '-'*120)
+		print('-'*120)
 		_copy_hq(feed, exposures, targetpaths, dry_run)
-		print( '-'*120)
+		print('-'*120)
 
 	# copy exposure folders
 	_copy_exposures(exposures, targetpaths, dry_run)

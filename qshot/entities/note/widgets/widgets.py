@@ -20,7 +20,7 @@ import qshot.config as CONFIG
 ##		text = self.toPlainText()
 ##		placeHolderText = 'Add Reply' # temp fix, need to implement properly on AutoSizeTextEdit
 ##		print (text, placeHolderText, (placeHolderText in text and len(text)-len(placeHolderText)==1))
-##		print( len(text), len(placeHolderText), len(text)-len(placeHolderText))
+##		print(len(text), len(placeHolderText), len(text)-len(placeHolderText))
 ##		if (placeHolderText in text and len(text)-len(placeHolderText)==1):
 ##			self.setPlainText(text.replace(placeHolderText,''))
 ##		return eventResult

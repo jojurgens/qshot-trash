@@ -116,7 +116,7 @@ def get_asset_thumbnail(projectname, assetname, errors='warn'):
 		if errors == 'strict':
 			raise qshot.exc.QueryError(message)
 		elif errors=='warn':
-			print( error)
+			print(error)
 		return None
 	if asset[0].thumbnail:
 		return asset[0].thumbnail['thumbnail_path']

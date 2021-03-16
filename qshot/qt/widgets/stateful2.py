@@ -1,7 +1,7 @@
 """
 A collection of Qt widgets that save and restore their state automatically.
 """
-from __future__ import print_function as _print_function
+from __future__ import print_function
 import sys, time
 import qshot
 from qshot.qt import QtCore, QtGui, Qt

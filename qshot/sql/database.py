@@ -102,7 +102,7 @@ class DatabaseConfig(object):
 			self._mysql_url = 'sqlite:///:memory:'
 			self._mysql_hostname, self._mysql_user, self._mysql_password, = '','',''
 			self._mysql_port =  -1
-			print( self._mysql_url)
+			print(self._mysql_url)
 		else:
 			self._DATABASE = 'mysql'
 			self._sqlite_path = ''

@@ -484,7 +484,7 @@ def do_submit(what, projectname, project_id, entries, qube=QUBE,
 
 ##	text = '\n'.join([e['movie'] for e in entries])
 	text += '\n\n' + '\n\n'.join(TEXT)
-	print( text)
+	print(text)
 	FLUSH()
 	if SAVE_ACTIVITY:
 		args = {'projectname': projectname,
@@ -636,7 +636,7 @@ ex.main(project = '{project}',
 	##				                      renderargs = renderargs,
 	##				                      extra_rv_args_hack = {'movie_name': str(puter)})
 	##		except Exception as err:
-	##			print( err)
+	##			print(err)
 
 
 # -project knutsen2 -steps anim,render,comp,preview -shots q017.0_s002.0,q017.0_s005.0,q017.0_s004.0 -overwrite_unchanged True -output_dir -update_changed True -execute_local False -create_new True

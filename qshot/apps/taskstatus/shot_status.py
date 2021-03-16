@@ -435,7 +435,7 @@ class ShotStatus(object):
 					msg = ("Multiple '%s' values on %s/%s/%s: %s" \
 				           % (k, seqname, status_entry['_STEP'], status_entry['_STATUS'], seqnumbers_str))
 					self.error_messages.append(msg)
-					print( msg)
+					print(msg)
 
 					# For `days_adjust` and `bid_days`, use the lowest none-zero value.
 					# For worked, use highest value. It's better to get wrong numbers
@@ -691,7 +691,7 @@ def print_table(shotstatus, project_statuses, statuses, print_=True):
 		                   round(stepdata['step_worked'],2)])
 			table.add_row(['','','','','','',''])
 	if print_:
-		print( table)
+		print(table)
 	return table
 
 

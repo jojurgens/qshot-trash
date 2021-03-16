@@ -171,9 +171,9 @@ def project(path, projectdir='', assert_match_envvar=False):
 
 if __name__=='__main__':
 	# how the hell to do this without db or folder lookup for none-standard paths
-	print( project('N:/knutsen/asset/char/bob/model/dev/bob_model.ma'))
-	print( project('S:/pipeline/test_projects/qshot_test_project/asset/char/bob/model/dev/bob_model.ma'))
-	print( project('C:/qvisten/solan2/asset/char/bob/model/dev/bob_model.ma'))
+	print(project('N:/knutsen/asset/char/bob/model/dev/bob_model.ma'))
+	print(project('S:/pipeline/test_projects/qshot_test_project/asset/char/bob/model/dev/bob_model.ma'))
+	print(project('C:/qvisten/solan2/asset/char/bob/model/dev/bob_model.ma'))
 	#os.environ['PROJECTDIR'] = 'S:/pipeline/test_projects/qshot_test_project'
 	#print project('S:/pipeline/test_projects/qshot_test_project/asset/char/bob/model/dev/bob_model.ma')
 

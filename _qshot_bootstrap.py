@@ -1,4 +1,4 @@
-from __future__ import print_function as _print_function
+from __future__ import print_function
 import os, sys, socket, time, datetime, argparse
 
 # deploy 3.3.1, 3.5_alpha27e
