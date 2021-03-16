@@ -242,7 +242,7 @@ def _dataGetter_versionMetaData(itemX, rowObjectX, colConfigX, rowDataX):
 	if not value:
 		return qgrid_columns.EMPTY_CELL
 	data = eval(value)
-	
+
 	import jinja2
 	TEMPLATE = """<table style="width:100%" border=0>
 	   {% for key, value in data.items() %}
@@ -252,12 +252,10 @@ def _dataGetter_versionMetaData(itemX, rowObjectX, colConfigX, rowDataX):
 		</tr>
 	   {% endfor %}
 	</table>"""
-	
+
 	tpl = jinja2.Template(TEMPLATE)
 	html = tpl.render(data=data)
-	with open(r'C:\Users\jo\Downloads\MultiLevelDict-master\MultiLevelDict-master\piss.html', 'w') as f:
-		f.write(html)
-	
+
 	templatedata = {}
 	displaydata = data.copy()
 	if 'width' in displaydata.keys():
@@ -273,7 +271,7 @@ def _dataGetter_versionMetaData(itemX, rowObjectX, colConfigX, rowDataX):
 			templatedata[k] = v
 	html = jinja2.Template(TEMPLATE).render(data=templatedata, align='right')
 	text = pprint.pformat(value)
-	
+
 
 	entry = {'value': text,
 	         'sort': data.get('maya_scene'),
