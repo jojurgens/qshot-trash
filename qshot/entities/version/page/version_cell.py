@@ -1,3 +1,4 @@
+from __future__ import division
 import time
 import datetime as dt
 import qshot
@@ -208,7 +209,7 @@ class VersionMasterDelegate(qgrid_delegates.CheckBoxDelegate):
 		return icon
 
 
-def _dataGetter_versionSize(itemX, rowObjectX, colConfigX, rowDataX):
+def dataSetter_versionSize(itemX, rowObjectX, colConfigX, rowDataX):
 	value = rowDataX[colConfigX.code]
 	entry = {'value': value,
 	         'sort': value,
@@ -237,11 +238,57 @@ def _dataGetter_versionSize(itemX, rowObjectX, colConfigX, rowDataX):
 import json
 import pprint
 from qshot import Path
-def _dataGetter_versionMetaData(itemX, rowObjectX, colConfigX, rowDataX):
-	value = rowDataX[colConfigX.code]
-	if not value:
+
+def _extract_metadata(version):
+	if 'metadata' not in version:
+		if version['_metadata']:
+			metadata = version['metadata'] = eval(version['_metadata'])
+
+			camera = metadata.get('camera', {})
+			if camera.get('horizontalFilmAperture'):
+				camera['aspectRatio'] = round(camera.pop('horizontalFilmAperture')
+											  / camera.pop('verticalFilmAperture'), 2)
+				#camera['filmAperture'] = '%s/%s' % (camera.pop('horizontalFilmAperture'),
+				#									camera.pop('verticalFilmAperture'))
+			else:
+				camera['aspectRatio'] = ''
+
+			if metadata.get('width'):
+				metadata['dimensions'] = '{width}x{height}'.format(**metadata)
+			else:
+				metadata['dimensions'] = ''
+
+			if metadata.get('camera', {}).get('focalLength'):
+				metadata['camera']['focalLength'] = round(metadata['camera']['focalLength'], 1)
+		else:
+			version['metadata'] = {}
+	return version['metadata']
+
+def dataSetter_playblast(itemX, rowObjectX, colConfigX, rowDataX):
+	metadata = _extract_metadata(rowDataX)
+
+	if not metadata:
 		return qgrid_columns.EMPTY_CELL
-	data = eval(value)
+
+	col = colConfigX.code
+	if '.' in col:
+		x, y = col.split('.')
+		value = metadata.get(x, {}).get(y, None)
+	else:
+		value = metadata.get(col)
+
+	if value is None:
+		return qgrid_columns.EMPTY_CELL
+	else:
+		data = {k: value for k in ('value', 'edit', 'sort')}
+		data['display'] = str(value) if value is not None else ''
+		return data
+
+
+def dataSetter_versionMetaData(itemX, rowObjectX, colConfigX, rowDataX):
+	data = _extract_metadata(rowDataX)
+	if not data:
+		return qgrid_columns.EMPTY_CELL
 
 	import jinja2
 	TEMPLATE = """<table style="width:100%" border=0>
@@ -263,14 +310,11 @@ def _dataGetter_versionMetaData(itemX, rowObjectX, colConfigX, rowDataX):
 												 displaydata.pop('height'))
 	for k, v in sorted(displaydata.items()):
 		if isinstance(v, dict):
-			if 'horizontalFilmAperture' in v.keys():
-				v['aspectRatio'] = round(v['horizontalFilmAperture'] / v['verticalFilmAperture'], 2)
-				v['hor/vert  filmAperture'] = '%s/%s' % (v.pop('horizontalFilmAperture'), v.pop('verticalFilmAperture'))
 			templatedata[k] = jinja2.Template(TEMPLATE).render(data=v, align='left')
 		else:
 			templatedata[k] = v
 	html = jinja2.Template(TEMPLATE).render(data=templatedata, align='right')
-	text = pprint.pformat(value)
+	text = pprint.pformat(data)
 
 
 	entry = {'value': text,

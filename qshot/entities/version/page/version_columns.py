@@ -96,14 +96,14 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 			('_metadata',      'MetaData',         'str',        _EDIT,  {'hidden': True,
 																		  'html': True,
-																		  'dataSetter': version_cell._dataGetter_versionMetaData,
+																		  'dataSetter': version_cell.dataSetter_versionMetaData,
 																		  'textColor': Color2('lightgrey')}),
 
 		    ('oldest',         'Oldest frame',     'datetime', DEV, {'hidden': False, 'columnGroup': 'Files'}),
 		    ('newest',         'Newest frame',     'datetime', DEV, {'hidden': False, 'columnGroup': 'Files'}),
 
 		    ('size',           'Size',            'int',    False,    {'hidden': True,
-		                                                               'dataSetter': version_cell._dataGetter_versionSize,
+		                                                               'dataSetter': version_cell.dataSetter_versionSize,
 		                                                               'columnGroup': 'Files'}),
 		    ('_render_passes', 'Render Passes',   'str',    False,    {'hidden': True, 'columnGroup': 'Files'}),
 		    ('_filetypes',     'File Types',      'str',    False,    {'hidden': True, 'columnGroup': 'Files'}),
@@ -126,8 +126,25 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		   #('path_proxy',     '',                'str',    True,     {'wordwrap': True, 'private': not qshot.DEV,'columnGroup': 'Paths', 'showTooltip': True}),
 		   #('movie_path',     '',                'str',    True,     {'wordwrap': True,  'hidden': False, 'columnGroup': 'Paths', 'showCellTooltip': True}),
 
-
+			('blast.machine'     , 'Plb machine'     , 'str',       False, {'columnGroup': 'Playblast'}),
+			('blast.started'     , 'Plb started'     , 'str',       False, {'columnGroup': 'Playblast'}),
+			('blast.time'        , 'Plb time'        , 'datetime',  False, {'columnGroup': 'Playblast'}),
+			('blast.codec'       , 'Plb codec'       , 'str',       False, {'columnGroup': 'Playblast'}),
+			('blast.username'    , 'Plb username'    , 'str',       False, {'columnGroup': 'Playblast'}),
+			('camera.filmFit'    , 'Plb filmFit'     , 'int',       False, {'columnGroup': 'Playblast'}),
+			('camera.focalLength', 'Plb focalLength' , 'int',       False, {'columnGroup': 'Playblast'}),
+			('camera.overscan'   , 'Plb overscan'    , 'float',     False, {'columnGroup': 'Playblast'}),
+			('camera.aspectRatio', 'Plb aspectRatio' , 'float',     False, {'columnGroup': 'Playblast'}),
+			('dimensions'        , 'Plb w/h'         , 'str',       False, {'columnGroup': 'Playblast'}),
+			('maya_version'      , 'Plb mayaVersion' , 'float',     False, {'columnGroup': 'Playblast'}),
+			('maya_scene'        , 'Plb mayaScene'   , 'str',       False, {'columnGroup': 'Playblast'}),
 		]
+		for col in _columns_config:
+			if isinstance(col, tuple) and col[-1].get('columnGroup')=='Playblast':
+				col[-1].update({
+					'hidden': True,
+					'dataSetter': version_cell.dataSetter_playblast,
+					'yet_another_color_config': Color2((49, 55, 58))})
 
 		columns_width = {'_html_summary_dates': 108,
 		                 '_html_summary_frames': 115,
@@ -157,7 +174,22 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		                 'source_out_tc': 65,
 		                 'status': 43,
 		                 'step': 43,
-		                 'thumbnail': 70}
+		                 'thumbnail': 70,
+
+		                 'blast.codec': 50,
+		                 'blast.machine': 86,
+		                 'blast.started': 116,
+		                 'blast.time': 48,
+		                 'blast.username': 57,
+		                 'camera.aspectRatio': 50,
+		                 'camera.filmFit': 64,
+		                 'camera.focalLength': 50,
+		                 'camera.overscan': 56,
+		                 'dimensions': 61,
+		                 'maya_scene': 584,
+		                 'maya_version': 58
+
+						 }
 
 		no_grouping = ['_html_summary_dates','_html_summary_frames','missing_frameranges']
 		self.columns = []
