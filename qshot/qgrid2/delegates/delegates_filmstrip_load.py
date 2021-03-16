@@ -45,8 +45,11 @@ def _getThumbnailPath(thumbnail, thumbSize, globalGridOptions):
 		if not os.path.exists(localpath):
 			path = Path(path)
 			if path.exists():
-				Path(path).copy(localpath)
-				print('Copy '+localpath)
+				try:
+					Path(path).copy(localpath)
+					print('Copy '+localpath)
+				except Exception as err:
+					print(repr(err))
 			else:
 				print('Missing '+path)
 		else:
@@ -62,10 +65,13 @@ def _getThumbnailPath(thumbnail, thumbSize, globalGridOptions):
 			if thumb_created > localfiledate:
 				path = Path(path)
 				if path.exists():
-					for f in Path(localpath).parent.files():
-						f.remove()
-					path.copy(localpath, copy2=False)
-					print('Replace '+localpath)
+					try:
+						for f in Path(localpath).parent.files():
+							f.remove()
+						path.copy(localpath, copy2=False)
+						print('Replace '+localpath)
+					except Exception as err:
+						print(repr(err))
 				else:
 					print('Missing '+path)
 
