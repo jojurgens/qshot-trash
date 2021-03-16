@@ -382,18 +382,56 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 
 	playback_shots[-1]
 
-def _add_version(playback_shots, e, OPTIONS):
-	playback_shots.append({
-	    '_entity': e,
-	    '_version':e,
-	    'code':    e['code'],
-	    'cut_in':  e['source_in'],
-	    'cut_out': e['source_out'],
-	    'source':  _SourcePath((e['path_fullres']
+def _add_version(playback_shots, version, OPTIONS):
+	source, audio, audio_offset_frames = None, None, 0
+	play_movie = False
+	if version['path_movie'] and PLAY_MOVIES:
+		# This is the same code as in _add_shot - we'll merge it once both are stable
+		#force_imgseq = False
+		if version['path_proxy']:
+			# If both imseq and movie on version, check date on both and play newest.
+			# This is just a temp fix while we're switching from img seq to mov based playback
+			mov = Path(version['path_movie_resolved'])
+			img = Path(version['path_proxy'])
+			imgfiles = img.parent.files(['*.jpg', '*png'])
+			newest = max([img.modified().datetime for img in imgfiles])
+			if newest < mov.modified().datetime:
+				# mov is newer, so we'll play that
+				play_movie = True
+		else:
+			# No imseq on version, so play movie
+			play_movie = True
+
+	if play_movie:
+		source = _SourcePath(version['path_movie_resolved'],
+		                     '_add_version > movie')
+		if version['step'] not in ('previz', 'layout', 'block', 'anim'):
+			# Temp hack: Maya blasts already have audio
+			audio = _AudioPath(version['audio'] or '', 'version-audio1')
+			audio_offset = _AudioOffset(version['audio_offset'] or 0, 'version-audio2')
+		cut_in, cut_out = (_FrameNumber(0, 'version:zero with head'),
+		                   _FrameNumber(version['length'], 'version: length with tail, o my'))
+
+	else:
+		source = _SourcePath((version['path_fullres']
 								if OPTIONS['format']=='fullres'
-								else e['path_proxy']), '_add_version'),
-	    'audio':   _AudioPath(e['audio'] or '', 'version-audio'),
-	    'audio_offset_frames': _AudioOffset(e['audio_offset'] or 0, 'version-audio'),
+								else version['path_proxy']), '_add_version > ingseq')
+
+		source = _SourcePath(version['path_proxy'], '_add_shot > path_proxy')
+		audio = _AudioPath(version['audio'] or '', 'version-audio2')
+		audio_offset = _AudioOffset(version['audio_offset'] or 0, 'version-audio2')
+		cut_in, cut_out = (_FrameNumber(version['source_in'], 'version:source_in'),
+		                   _FrameNumber(version['source_out'], 'version:source_out'))
+
+	playback_shots.append({
+	    '_entity': version,
+	    '_version':version,
+	    'code':    version['code'],
+	    'cut_in':  cut_in,
+	    'cut_out': cut_out,
+	    'source':  source,
+	    'audio':   audio,
+	    'audio_offset_frames': _AudioOffset(version['audio_offset'] or 0, 'version-audio'),
 	    'hello-2sd2': '23-dmk'
 	})
 
