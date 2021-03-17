@@ -184,7 +184,7 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=False,
 				return RuntimeError(stderr.strip())
 
 	if prnt:
-		print ('convert %s %s %s' % (source, flagString, dest))
+		print('convert %s %s %s' % (source, flagString, dest))
 	return dest
 
 # -----------------------------------------------------------------------------

@@ -92,7 +92,7 @@ class Test_Scan_Solan(unittest.TestCase):
 		files = self.files()
 		del(files[10], files[8], files[6])
 		V = self.FIND(files)
-		print (len(V._fullres[0].files), len(V._proxy[0].files))
+		print(len(V._fullres[0].files), len(V._proxy[0].files))
 
 		# confusing perhaps: imseq.length is length from start to end, not len(imq.files)
 		# perhaps use another name

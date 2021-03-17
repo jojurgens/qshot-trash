@@ -521,7 +521,7 @@ def internalShell(parent, commands=None):
 			glob['subtabs'] = glob['page'].__dict__.get('subtabs')
 			glob['noteWidget'] = glob['page'].__dict__.get('note_edit')
 
-			print ("""Welcome to the Qshot shell.
+			print("""Welcome to the Qshot shell.
 A couple of globals:
 qs          {qs}
 window      {window}

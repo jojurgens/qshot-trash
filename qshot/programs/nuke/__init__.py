@@ -4,7 +4,7 @@ import os, sys
 ##	if level <= LOG_LEVEL:
 ##		f_code = sys._getframe(1).f_code
 ##		linenum = str(f_code.co_firstlineno).rjust(2)
-##		print ('[qshot.nuke] - __init__.py %s: %s' % (linenum, message))
+##		print('[qshot.nuke] - __init__.py %s: %s' % (linenum, message))
 ##
 ##
 ##print '-'*80

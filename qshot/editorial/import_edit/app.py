@@ -714,7 +714,7 @@ class ImportEdl(object):
 			cuts = cuts[cut_range[0]:cut_range[1]]
 		if cuts[0].edit_in.frame > 0 \
            and enforce_start_on_zero:
-			print ('Cannot continue when edl starts on another number than 0.'
+			print('Cannot continue when edl starts on another number than 0.'
                    '\nInstance `ImportEdl` with `enforce_start_on_zero` to avoid this error')
 			raise Exception('The sequence starts on %i, not 0' % cuts[0].edit_in.frame)
 

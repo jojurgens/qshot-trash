@@ -113,7 +113,7 @@ class Form(object):
 			                              QtGui.QMessageBox.Ok)
 			return
 
-		print (r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" "%s"' % url)
+		print(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" "%s"' % url)
 		os.system(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" %s' % url)
 
 	# A few QWigdet type methods, to save ourself some has since certain

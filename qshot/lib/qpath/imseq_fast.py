@@ -475,7 +475,7 @@ def _remove_imagemagick_trash(files):
 				Path(f.path).remove()
 			except Exception as err:
 				# Rollbar warn
-				print 'Failed to remove '+f
+				print( 'Failed to remove '+f)
 
 def __remove_duplicates(files):
 	# Check for duplicate entries. This is not needed on Windows, but is

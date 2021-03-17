@@ -37,7 +37,7 @@ def convert(source, destdir, overwrite=False):
 
 if __name__=='__main__':
     #SOURCEFOLDER = r'N:\knutsen\editorial\sequences\q002.0\shots\comp'
-    print ('Enter the path to a folder containing files you want to convert\n'
+    print('Enter the path to a folder containing files you want to convert\n'
            '(or drag and drop a folder into this window).\n\n'
            'The converted movies will be placed in a subfolder named prores\n\n'
            'Note that you can run this script on several machines at the same time,\n'

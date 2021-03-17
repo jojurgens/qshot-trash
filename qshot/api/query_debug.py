@@ -209,7 +209,7 @@ def print_at_end(query):
 	if PRINT or query.args['print_query']\
        or PRINT_CALLS['api.query/args']:
 		#or self._args['query_name']=='q::GridLoader.load Task':
-		print ('-'*80) + '# 03ldkd'
+		print('-'*80) + '# 03ldkd'
 		print __file__.replace('.pyc','.py') + ' # e30e4j'
 		query.print_query()
 		print '-'*80

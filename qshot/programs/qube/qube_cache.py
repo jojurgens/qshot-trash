@@ -182,7 +182,7 @@ def setvalue(qjob, cjob, k, qube_column='', cache_column='', print_jobname=False
 			          " WHERE id=%i;") % (ck, new_value, now, cjob['id']))
 
 		jobname = ('%i/%s: ' % (qjob['id'], qjob['name'])) if print_jobname else ''
-		print ('    {jobname}Change `{ck}` from {old} to {new}'
+		print('    {jobname}Change `{ck}` from {old} to {new}'
 		       .format(jobname=jobname,
 		               ck=ck, old=old_value, new=new_value))
 
@@ -269,7 +269,7 @@ def _update_tally(qjob, cjob, print_jobname=False):
 				api.db._update(statement, scoped_session=False, commit=True)
 
 			jobname = ('%i/%s: ' % (qjob['id'], qjob['name'])) if print_jobname else ''
-			print ('    {jobname}Change `{k}` from {old} to {new} on job'
+			print('    {jobname}Change `{k}` from {old} to {new} on job'
 			       .format(jobname = jobname,
 			               k=k, old=cjob[k], new=tally[k]))
 

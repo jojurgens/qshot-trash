@@ -354,7 +354,7 @@ class PlayBlast(object):
 			return self.updateQshotStandalone(projectname, shotName)
 
 		self.__log.debug("PlayBlast.updateQshot('%s')" % shotName)
-		print ("PlayBlast.updateQshot('%s')") % shotName
+		print("PlayBlast.updateQshot('%s')") % shotName
 
 		print '-'*80
 		print 'UPDATE QSHOT VERSION'
@@ -399,7 +399,7 @@ class PlayBlast(object):
 	def submitQube(self, projectname, shot, seqname, shotName, start, end, step, version, blasted):
 		# This wasnt supposeed to be called, and it fails in any case
 		return
-		print ("PlayBlast.submitQube('{projectname}', SHOT, '{seqname}', '{shotName}', "
+		print("PlayBlast.submitQube('{projectname}', SHOT, '{seqname}', '{shotName}', "
 		       "{start}, {end}, '{step}', '{version}', '{blasted}')").format(**locals())
 
 		version_name = '{shotName}_{step}_{version}'.format(**locals())

@@ -71,7 +71,7 @@ def run(entity_type, project_id, entity_ids=None, steps=None, interactive=True):
 		print('Missing task: %s_%s' % (entity.code, step))
 
 	print('-'*100)
-	print ('Found %i %ss with %i missing tasks on %i different steps'
+	print('Found %i %ss with %i missing tasks on %i different steps'
            % (len(set(count['entities'])), entity_type.lower(),
               len(tasks_create),
               len(set(count['steps']))))

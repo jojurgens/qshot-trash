@@ -194,7 +194,7 @@ def submit_from_nuke(nukefile = '',
 	debug('submitNuke_render (%s)' % __file__)
 	debug(str(locals()))
 	print __file__
-	print ('submitNuke_render(**%s)' % locals())
+	print('submitNuke_render(**%s)' % locals())
 
 	if vray:
 		NUKECONF = rset.NukeVray()

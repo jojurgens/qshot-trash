@@ -817,7 +817,7 @@ class TripleRow(sdict):
 		for entity, hours in entities_hours.items():
 			if hours:
 				if not all([x in DIGITS for x in hours]):
-					##print (u'\nERROR line %i - Failed to extract hours from comment by %s on %s:\n    "%s"'
+					##print(u'\nERROR line %i - Failed to extract hours from comment by %s on %s:\n    "%s"'
 					##       % (self._row_number, self[USER], self.dato, self[COMMENT]))
 					##self._warnings.append(u'Failed to extract hours - got %s' % hours)
 					hours = None
@@ -856,7 +856,7 @@ class TripleRow(sdict):
 ##		if self._resolved_hours and self[HOURS] != self._resolved_hours:
 ##			print '-'*80
 ##			print 'WARNING'
-##			print (u"    Failed to resolve all hour entries in line %s." % self._row_number)
+##			print(u"    Failed to resolve all hour entries in line %s." % self._row_number)
 ##			print self[HOURS] , self._resolved_hours
 ##			print '   ',self[NAME], '-', self[USER], '-', self[DATE]
 ##			print "    User comment: '%s'" % self[COMMENT].strip()

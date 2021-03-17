@@ -94,7 +94,7 @@ def submit_rvio(jobname,
                 audio_offset='',
                 hosts='',
                 test=False):
-	print (r"submit_rvio('{jobname}', '{source}', '{output_dir}', '{output_name}', "
+	print(r"submit_rvio('{jobname}', '{source}', '{output_dir}', '{output_name}', "
 	       r"{cut_in}, {cut_out}, audio='{audio}, audio_offset='{audio_offset})', "
 	       r"hosts='{hosts}', test={test}").format(**locals())
 

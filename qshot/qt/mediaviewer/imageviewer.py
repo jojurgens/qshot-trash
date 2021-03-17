@@ -633,7 +633,7 @@ class ImageViewer(QtGui.QFrame):
 		if anchorToMouse:
 			# Translate back
 			self._view.translate(-target_viewport_pos.x(),-target_viewport_pos.y())
-##			print (-target_viewport_pos.x(),-target_viewport_pos.y())
+##			print(-target_viewport_pos.x(),-target_viewport_pos.y())
 
 	def dumpTransform(self):
 		"""Dump view transform to stdout."""

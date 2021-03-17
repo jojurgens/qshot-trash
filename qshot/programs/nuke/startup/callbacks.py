@@ -18,7 +18,7 @@ def log(level, message):
 	if level <= LOG_LEVEL:
 		f_code = sys._getframe(1).f_code
 		linenum = str(f_code.co_firstlineno).rjust(2)
-		print ('%s %s: %s' % (__file__, linenum, message))
+		print('%s %s: %s' % (__file__, linenum, message))
 
 import qshot
 import qshot.loggers2 as _loggers

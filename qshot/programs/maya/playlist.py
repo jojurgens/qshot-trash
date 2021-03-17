@@ -215,7 +215,7 @@ def shotPlaylistSetCameraField(shot, optionMenu):
 			optionMenu -e -value $cc $optionMenu;
 		}
 	"""
-##	print (shot.split('|')[-1], optionMenu)
+##	print(shot.split('|')[-1], optionMenu)
 	cc = p.shot(shot, q=1, currentCamera=True)
 	try:
 		p.mel.eval('optionMenu -e -value "%s" "%s"' % (cc, optionMenu))

@@ -121,9 +121,9 @@ def export_shot_audio(audio_seq    = '',
 	                      stdout=subprocess.PIPE,
 	                      stderr=subprocess.STDOUT,
 	                      creationflags=0x08000000)
-	#print ARGS['rv_command']
+	#print( ARGS['rv_command'])
 	ARGS['stdout'], ARGS['stderr'] = pr.communicate()
-	#print ARGS['stdout'],ARGS['stderr']
+	#print( ARGS['stdout'] + '\n' + ARGS['stderr'])
 
 	if ARGS['stderr']:
 		LOG.error(ARGS['stderr'])

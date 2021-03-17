@@ -158,7 +158,7 @@ if __name__=='__main__':
 ##	images = path.images()
 ##	images = [img for img in images if 'thumbnail' not in img.lower()]
 ##	if images:
-##		print ('-'*80) + '\n%s\n\t' % ASS.code
+##		print('-'*80) + '\n%s\n\t' % ASS.code
 ##		print '\n\t'.join(images)
 ##		#status = None
 ##		#if 'approved' in

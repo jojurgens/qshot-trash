@@ -16,7 +16,7 @@ if __name__=='__main__':
 	               arg = ['all'] if len(sys.argv)==1 else sys.argv[1:]))
 
 	while 1:
-		print ('Execute command: ' + cmd)
+		print('Execute command: ' + cmd)
 		process = subprocess.Popen(cmd, stdout=subprocess.PIPE)
 		i = 1
 		while i==1:

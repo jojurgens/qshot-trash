@@ -892,16 +892,16 @@ def fix_retired_tasks(entities):
 				                                  'sequence':  t.sequence_id,
 				                                  'shot':      t.shot_id,
 				                                  'notes':     [x.id for x in t.notes]}})
-				print t
-				print metadata
-				print
+				print( t)
+				print( metadata)
+				print()
 				t.project = None
 				t.shot = None
 				t.asset = None
 				t.sequence = None
 				if t.notes:
 					t.notes = []
-					print 'task has notes:', [x.id for x in t.notes]
+					print('task has notes:', [x.id for x in t.notes])
 				fuckdirty = True
 	return fuckdirty
 """

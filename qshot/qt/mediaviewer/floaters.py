@@ -98,7 +98,7 @@ import qshot.qt.qtwidgets2 as qtw2
 ####			print('e.x: %i, start.x:%s' % (event.globalPos().x(),self.MOUSEPOSSOSO[0]))
 ####			win = self.parent()
 ####			winPos = win.pos()
-####			print (winPos.x(), distanceTravelled[0])
+####			print(winPos.x(), distanceTravelled[0])
 ####			win.move(winPos.x()+distanceTravelled[0],
 ####			         winPos.y()+distanceTravelled[1])
 
@@ -165,7 +165,7 @@ class _NoChromeGraphicsView(im.SynchableGraphicsView):
 		elif self.mousePressPos is not None and mouseButtons!=Qt.MiddleButton:
 			# right click zoom
 			distanceTravelled = event.pos().x() - self.mousePressPos
-##			print ('distanceTravelled =',event.pos().x() - self.mousePressPos)
+##			print('distanceTravelled =',event.pos().x() - self.mousePressPos)
 ##			if distanceTravelled > 0:
 			self.wheelNotches.emit(0.02 * distanceTravelled)
 ##			#else:
@@ -195,7 +195,7 @@ class _NoChromeGraphicsView(im.SynchableGraphicsView):
 ##			print('e.x: %i, start.x:%s' % (event.globalPos().x(),self.MOUSEPOSSOSO[0]))
 ##			win = self.parent()
 ##			winPos = win.pos()
-##			print (winPos.x(), distanceTravelled[0])
+##			print(winPos.x(), distanceTravelled[0])
 ##			win.move(winPos.x()+distanceTravelled[0],
 ##			         winPos.y()+distanceTravelled[1])
 

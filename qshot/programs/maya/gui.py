@@ -15,7 +15,7 @@ class toggleWindows(object): # toggleWindows()
 		else:
 			self.restore()
 ##			if not self._windows:
-##				print ('Warning: No window state has been saved')
+##				print('Warning: No window state has been saved')
 ##			else:
 ##				self.restore()
 ##		else:

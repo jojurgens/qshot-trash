@@ -32,7 +32,7 @@ def run(project):
 
 	api.movie.set_movie_info(MOVIES, clear=True)
 
-	print ('\n{sep}\npython {script} {project}\nFinished in {seconds} seconds, {date}'
+	print('\n{sep}\npython {script} {project}\nFinished in {seconds} seconds, {date}'
                .format(sep= '.'*100,
                        py_exe = sys.executable,
                        script = __file__,

@@ -123,7 +123,7 @@ load_take_denoise.main(NUKE_INPUT = '{NUKE_INPUT}',
 	print('.'*80)
 
 ##	print('.'*80)
-##	print ('To load the footage manually, execute the code below in the script editor.')
+##	print('To load the footage manually, execute the code below in the script editor.')
 ##	for k in ['NUKE_EXECUTE_ON_STARTUP','NUKE_INPUT','NUKE_STARTFRAME',
 ##	          'NUKE_ENDFRAME','NUKE_ROTATE','NUKE_OUTPUT_EXR','NUKE_OUTPUT_JPEG',
 ##	          'NUKE_ENABLE_NODES','NUKE_DISABLE_NODES']:

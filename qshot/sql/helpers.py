@@ -60,7 +60,7 @@ def _sq_exe(query_str,
 		session = init(event_logging=False)
 		SESSION_COUNT += 1
 		##session.execute('show processlist')
-		## print 'Init session %i:' % SESSION_COUNT, round(time.time()-tm, 4)
+		## print('Init session %i:' % SESSION_COUNT, round(time.time()-tm, 4))
 	elif not session:
 		session = SESSION
 		if precommit is not False:

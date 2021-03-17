@@ -442,7 +442,7 @@ def restore_attrs(schema):
 ##		                  if isinstance(prop, RelationshipProperty)])
 ##		for c in columns:
 ##			prop = get_relationship_type(class_, c, return_all=True)
-##			print ('{key:<17}{type:<6}{secondary:<20}{uselist:<8} {reverse_class_name:<16}{reverse_key:<10} {reverse_uselist}')\
+##			print('{key:<17}{type:<6}{secondary:<20}{uselist:<8} {reverse_class_name:<16}{reverse_key:<10} {reverse_uselist}')\
 ##				  .format(**prop)
 
 

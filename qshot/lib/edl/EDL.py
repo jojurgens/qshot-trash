@@ -1045,7 +1045,7 @@ if __name__=='__main__':
 ##		# '* FROM CLIP NAME: q001.0_s001.0_comp_v001.mov'],
 ##		ax_c_p = ' AX       V     C        '
 ##		if
-##		print ('{num} {reel}
+##		print('{num} {reel}
 
 	lines = []
 	for cut in edl:

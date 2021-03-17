@@ -150,7 +150,7 @@ class SceneOperation(object):
 
 	def integrator_import_file(self, filepath, context, options=None):
 		self._log.debug(HOOKS.import_file)
-		print ("pymel.core.importFile('%s', namespace='%s', ignoreVersion=True)"
+		print("pymel.core.importFile('%s', namespace='%s', ignoreVersion=True)"
 		       % (filepath, filepath.stem))
 		if not options:
 			filepath = self.ma_mb_hack(filepath)
@@ -234,7 +234,7 @@ class SceneOperation(object):
 		if operation==HOOKS.reference_pubfile and '_rig' in filepath:
 			namespace = context.entity['code']
 
-		print ("pymel.core.createReference('%s', namespace='%s', ignoreVersion=True)"
+		print("pymel.core.createReference('%s', namespace='%s', ignoreVersion=True)"
 		       % (filepath, namespace))
 
 		if c.MAYA or c.MOCK_MAYA:

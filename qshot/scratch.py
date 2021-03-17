@@ -253,7 +253,7 @@ def openFileComand2016(entity, force_external_app=False, rv=False):
 		if Path(path).exists():
 			if str(entity['format']) == 'imseq':
 				path = Path(path).splitnum('%', join=True)
-			print ('"%s" "%s"' % (rv, path))
+			print('"%s" "%s"' % (rv, path))
 			subprocess.Popen('"%s" "%s"' % (rv, path))
 			return True, path
 		else:

@@ -8,7 +8,7 @@ def init(print_=True, called_from=''):
 	module = imp.load_module('startup', *imp.find_module('startup', [qshotdir]))
 	module.startup()
 	if print_:
-		print ('\n%s - %s\nUser: %s, %s\n\n'
+		print('\n%s - %s\nUser: %s, %s\n\n'
 			   % (sys.executable, called_from or __file__,
 			      os.getenv('USERNAME', os.getenv('USER')),
 			      dt.datetime.now().strftime('%A %d %b, %H:%M:%S')))

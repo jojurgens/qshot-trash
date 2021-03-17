@@ -62,7 +62,7 @@ def set_memory_restrictions(job, print_=True):
 	                  val = current_restriction,
 	                  highest = info['highest_peak'],
 	                  default = DEFAULT_MEMORY_LIMIT))
-		#print ('{id} - {name}\n    old: {res1}\n    new: {res2}\n'
+		#print('{id} - {name}\n    old: {res1}\n    new: {res2}\n'
 		#       .format(res1=','.join(reservations_orig), res2=reservations2, **job))
 		qb.modify({'reservations': reservations2}, job['id'])
 		set_jobname(job, info, new_restriction, print_)

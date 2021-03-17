@@ -98,7 +98,7 @@ def scan_takedir(take,
 				if files_fullres:
 					break
 
-		print ('    scan_takedir: check folder - %s sec; %i jpg frames'
+		print('    scan_takedir: check folder - %s sec; %i jpg frames'
 	           % (round(time.time()-tm, 3), len(files_fullres)))
 	else:
 		qshot.sql.events.NO_EVENTS2 = no_events
@@ -250,7 +250,7 @@ def _create_shot_thumbnail(refresh_thumbnail, project, shot, TAKE,
 			refresh_thumbnail = True
 		elif TAKE.status.lower() in ('shoot done', 'denoised') \
 		     and len_thumb < len_version:
-			print ('_create_shot_thumbnail #2: shoot done/denoised -  '
+			print('_create_shot_thumbnail #2: shoot done/denoised -  '
 			       'thumb source: %i; version length: %i') % (len_thumb, len_version)
 			# take has finished and we want to have all frames in filmstrip
 			refresh_thumbnail = True

@@ -863,7 +863,7 @@ class TripleRow(sdict):
 		for entity, hours in entities_hours.items():
 			if hours:
 				if not all([x in DIGITS for x in hours]):
-					##print (u'\nERROR line %i - Failed to extract hours from comment by %s on %s:\n    "%s"'
+					##print(u'\nERROR line %i - Failed to extract hours from comment by %s on %s:\n    "%s"'
 					##       % (self._row_number, self[USER], self.dato, self[COMMENT]))
 					##self._warnings.append(u'Failed to extract hours - got %s' % hours)
 					hours = None

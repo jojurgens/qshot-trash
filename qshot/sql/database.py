@@ -126,6 +126,11 @@ class DatabaseConfig(object):
 				self._mysql_password = 'WoZZ3mnqY7wtOoOI8viv'
 				self._mysql_port = 3306
 				self._db_name = 'qshot4_migration'
+				#self._mysql_hostname = 'qdb.mysql.database.azure.com'
+				#self._mysql_user = 'qdb'
+				#self._mysql_password = 'S3bn9prUeM965rRB'
+				#self._mysql_port = 3306
+				#self._db_name = 'qshot4'
 			else:
 				self._mysql_hostname = DATABASE_SETTINGS['mysql_hostname']
 				self._mysql_user     = DATABASE_SETTINGS['mysql_user']

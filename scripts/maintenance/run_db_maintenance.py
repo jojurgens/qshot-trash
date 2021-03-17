@@ -27,7 +27,7 @@ if __name__=='__main__':
 		            ):
 			cmd = (r'c:\python27\python.exe {root}\sql\_maintenance\run_maintenance.py {cmd}'\
 			       .format(root=qshot.ROOT, cmd=cmd))
-			print ('Execute command: ' + cmd)
+			print('Execute command: ' + cmd)
 			process = subprocess.Popen(cmd, stdout=subprocess.PIPE)
 			i = 1
 			while i==1:

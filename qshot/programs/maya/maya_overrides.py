@@ -40,7 +40,7 @@ def performFileDropAction():
 	# replace the default mel function
 	pc.mel.eval(r"""
 	global proc int performFileDropAction (string $theFile){
-		print ("ReceivedDrop: "+$theFile);
+		print("ReceivedDrop: "+$theFile);
 	    python("import qshot.programs.maya.maya_overrides as maya_overrides");
 	    python("reload(maya_overrides)");
 	    int $dropHack = python("qshotDrop(\"" + $theFile + "\")");

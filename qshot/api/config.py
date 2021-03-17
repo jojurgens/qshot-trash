@@ -36,7 +36,7 @@ class Config(object):
 		return sorted(self.config.keys())
 
 	def gui(self):
-		print (qshot.ROOT+'/entities/config/page/config_page.pyw')
+		print(qshot.ROOT+'/entities/config/page/config_page.pyw')
 		os.startfile(qshot.ROOT+'/entities/config/page/config_page.pyw')
 
 	def add(self, code, value, datatype='str', category='', project=None):

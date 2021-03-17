@@ -347,7 +347,7 @@ class QuerySet(object):
 			raise TypeError('separator argument goes last')
 		formatted = self.format_query(self.query)
 		if separator:
-			print ('-'*80) + '# 23452'
+			print('-'*80) + '# 23452'
 		print formatted
 
 	def format_query(self, pretty=True):

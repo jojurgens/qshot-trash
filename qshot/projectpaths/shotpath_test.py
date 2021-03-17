@@ -192,7 +192,7 @@ def _demo():
 	                '      {empty:<13}{pth}  (default args)\n'
 	                '      {empty:<13}{pth_args}  (more args)')
 
-	print ('SeqPath.shotdir:   ', seqpath.shotdir('q005.0_s001.0'))
+	print('SeqPath.shotdir:   ', seqpath.shotdir('q005.0_s001.0'))
 
 	print('\nshotpath.outdir()')
 	args = {'layer': 'beauty', 'version': 1}

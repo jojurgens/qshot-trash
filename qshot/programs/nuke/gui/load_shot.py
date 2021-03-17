@@ -715,7 +715,7 @@ class QreadGui(QtGui.QMainWindow):
 
 		jobs = []
 		for i, (shotname, nukefile) in enumerate(shots_nukefiles):
-			print (shotname, nukefile)
+			print(shotname, nukefile)
 			if prog.cancelled:
 				#self._after_submit('', current_file, prog)
 				break

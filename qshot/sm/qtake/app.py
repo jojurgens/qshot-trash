@@ -139,7 +139,7 @@ class Qtake(object):
 		changes = {}
 		for k in sorted(values.keys()):
 			if k not in slate:
-				print ('No', k)
+				print('No', k)
 				continue
 			guiValue, dbValue = values[k], slate[k]
 			#if k=='unit':
