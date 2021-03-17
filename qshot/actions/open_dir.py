@@ -3,7 +3,7 @@
 # into a couple of modules, then we'll clean it all up in time for Qshot 4
 
 import os
-from qshot import api, Path, RAISE_HELL
+from qshot import api, Path, RAISE_HELL, _entity_hash
 import bloody_mess
 import qshot.projectpaths.assetpath2 as ap2
 
@@ -97,28 +97,38 @@ def open_dir(app, window, page, entities, selected_task_step=''): # app/gui depe
 
 def open_dir_command(entity_type, entity, projectpaths=None, callback=None, widget=None):
 	# called by open_dir - God what a mess
+	filepath, dirpath = '', ''
 	if entity_type == 'Shot':
 		#RAISE_HELL('open_dir_command > Shot')
 		from qshot.commands import get_shotdir
-		path = get_shotdir(entity, projectpaths)
+		dirpath = get_shotdir(entity, projectpaths)
 
 	if entity_type == 'Version':
 		# 33893s - merge with C:\qvisten_pipeline\qshit-dev\qshot\entities\shot\page\shot_actions.py
 		import qshot.projectpaths.version_path as vpath
-		path = vpath.get_path(entity).parent
+		filepath = vpath.get_path(entity)
+		if not filepath:
+			# Try again with movie instead
+			filepath = vpath.get_path(entity, movie=True)
+			if not filepath:
+				raise Exception('Failed to get path for %s' % _entity_hash(entity))
+		dirpath = filepath.parent
 
-	if not path.exists():
+	if not dirpath.exists():
 		if callback:
-			return callback(entity_type, entity, projectpaths, path, False)
+			# Why this cryptic callback system?
+			return callback(entity_type, entity, projectpaths, dirpath, False)
 		else:
-			raise OSError(path)
+			raise OSError(dirpath)
 
-	if path not in ('','.',None):
-		path.startfile()
+	if filepath and filepath.exists():
+		filepath.selectfile()
+	elif dirpath:
+		dirpath.startfile()
 
 	if callback:
-		return callback(entity_type, entity, projectpaths, path, True)
-	return path
+		return callback(entity_type, entity, projectpaths, dirpath, True)
+	return dirpath
 
 def open_asset_folders(app, entities, selected_task_step): # @open_dir_2018
 	from qshot.qt import QtGui, Qt, QtCore
