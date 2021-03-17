@@ -594,6 +594,56 @@ def _save_note_thumbnail(note, path): # bitch2
 	except Exception as err:
 		print err
 	return thumb
+
+
+def set_thumbnail_from_entity(note, attachment=None, commit=True): # from 3.5
+	from _all import NoteEntity, resolve
+	if isinstance(note, m.Note):
+		n = note.__dict__
+	elif isinstance(note, NoteEntity):
+		n = note.DATA
+	else:
+		note = resolve(note)
+		n = note.__dict__
+	#def equal(ent1, ent2):
+	#	return ent1.thumbnail.get('thumbnail_created_at') \
+	#	       == ent2.get('thumbnail_created_at')
+	changed = False
+	attachment = attachment or n.get('attachment')
+	if attachment:
+		try:
+			from qshot import Path
+			import datetime
+			attached = eval(attachment)[0][0]
+			if n['_thumbnail'] != str(attached):
+				setattr(note, '_thumbnail', str(attached))
+				changed = True
+		except:
+			pass
+
+	elif note.tasks and n['tasks'][0].DATA['_thumbnail']:
+		setattr(note, '_thumbnail', n['tasks'][0].DATA['_thumbnail'])
+		changed = True
+
+	elif note.shots:
+		# this needs a lot of optimization!
+		import qshot.reader_new as read
+		versions = read.add_master_version_to_shot(n['shots'],
+	                                               step = n['step'] or 'date',
+	                                               inject = True)
+		print('add_master_version_to_shot')
+		if versions:
+			setattr(note, '_thumbnail', versions.values()[0].DATA['_thumbnail'])
+			changed = True
+
+	elif note.assets:
+		if n['_thumbnail'] != n['assets'][0].DATA['_thumbnail']:
+			setattr('_thumbnail', n['assets'][0].DATA['_thumbnail'])
+			changed = True
+
+	if commit and changed:
+		note.commit()
+
 def __filepath_unicode_check(widget, path):pass
 ##	try:
 ##		str(path)

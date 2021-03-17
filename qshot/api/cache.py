@@ -48,7 +48,7 @@ class EntityCache(object):
 	def execute(cls, columns, code='', ids=None, project_id=None):
 		querystr = 'SELECT %s FROM %s' % (','.join(columns), cls.entity_type)
 		if ids:
-			if isinstance(id, (long,int)):
+			if isinstance(ids, (long,int)):
 				querystr += ' WHERE id=%i' % ids
 			else:
 				querystr += ' WHERE id IN (%s)' % ', '.join(map(str, ids))
@@ -95,7 +95,7 @@ class EntityCache(object):
 				return cls.entities[arg]
 			else:
 				columns.append('project_id')
-				data = cls.execute(columns, id=arg)
+				data = cls.execute(columns, ids=arg)
 
 		elif arg:
 			if isinstance(arg, (list,set,tuple)):
@@ -368,6 +368,8 @@ class ProjectCache(object):
 
 	@classmethod
 	def get(cls, code_or_id):
+		if isinstance(code_or_id, (int, long)) and code_or_id in cls.projects_by_id:
+			return cls.projects_by_id[code_or_id]
 		if isinstance(code_or_id, CachedEntity):
 			if code_or_id.entity_type=='Project':
 				return code_or_id
@@ -392,8 +394,9 @@ class ProjectCache(object):
 			# cheap hack: This project is used for displaying *all* assets that exist in Qshot
 			return CONFIG.default_projects['qvisten_assets']
 
-		id, code = (code_or_id, None) \
-		    if isinstance(code_or_id, (int,long)) else (None, code_or_id)
+		id, code = ((code_or_id, None) \
+					if isinstance(code_or_id, (int,long))
+					else (None, code_or_id))
 
 		if id:
 			if id not in cls.projects_by_id:
@@ -686,10 +689,10 @@ def _test2():
 	assert data[('Asset', 'tagstr', 1001)]['data'] == ['DJK1', 'NEW', 'OLD', 'OMIT',
 	                                                   'PED1', 'REF', 'teaser1']
 
-	assert data.keys() == [('Asset', 'type', 1000),
-	                       ('Candidate', 'tagstr', None),
-	                       ('Candidate', 'position', None),
-	                       ('Asset', 'tagstr', 1001),
-	                       ('Asset', 'type', None),
-	                       ('Asset', 'type', 999),
-	                       ('Shot', 'tagstr', 1001)]
+	assert sorted(data.keys()) == [('Asset', 'tagstr', 1001),
+	                               ('Asset', 'type', None),
+	                               ('Asset', 'type', 999),
+	                               ('Asset', 'type', 1000),
+	                               ('Candidate', 'position', None),
+	                               ('Candidate', 'tagstr', None),
+	                               ('Shot', 'tagstr', 1001)]

@@ -36,8 +36,7 @@ def create_project(code,
 		code = h.str_safe(name.lower())
 
 	entity = m.Project(code=code, name=name, **kwargs)
-	if commit:
-		entity.add_to_session(True)
+	entity.add_to_session(commit=commit)
 	return entity
 
 

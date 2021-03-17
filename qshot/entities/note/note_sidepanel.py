@@ -39,6 +39,9 @@ class NoteWidget(crap_widgets._NoteWidget):
 	_log = loggers.getLogger(_LOGNAME+'.NoteWidget')
 	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
+	def clearNotes(self):
+		self._log.warn('clearNotes not implemented')
+
 	def __init__(self, parent, APPX, config_page, DEMO=False):
 		self._log.info('Build NotePanel')
 		super(NoteWidget, self).__init__(parent)

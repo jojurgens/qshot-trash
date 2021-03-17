@@ -473,7 +473,8 @@ class GridLoader(object):
 
 		tm1 = time.time()
 		columns = read3.LOAD_COLUMNS['Version']['main']
-		versions = read3.add_master_version_to_shot(entity_list, self.DADDY.step,
+		versions = read3.add_master_version_to_shot(entity_list,
+		                                            self.DADDY.page.step,
 		                                            inject = False,
 		                                            columns = columns,
 		                                            caller = '_loadVersions')
@@ -644,8 +645,8 @@ class GridLoader(object):
 		if self.pageType=='Take':
 			# Totally lame, but load_takes() needs `self`, fix later
 			reader_compat.load_takes(self, self.project['code'], filters,
-			                         step = grid.__dict__.get('STEPSTEPSTEP'),
-			                         load_id = None)
+									 step = grid.__dict__.get('STEPSTEPSTEP'),
+									 load_id = None)
 			return 'bloody reader_compat.load_takes hack'
 
 		return qshot.reader2.GET_FUCKSHIT(self.pageType,

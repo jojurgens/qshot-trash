@@ -178,6 +178,11 @@ def swallow(func):
 		return res
 	return swallow_wrapper
 
+def COMPLAIN_AND_BITCH(message):
+	print("*"*100)
+	print(message)
+	print("*"*100)
+	
 _raise_hell_logger = None
 def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 	"""

@@ -48,6 +48,9 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				self.addSeparator()
 
 			self.makeAction("Play with Neighbor Shots",
+			                lambda: self.signal_command.emit('play', {'play_neighbors': True}),
+			                icon = qicons.film.play_smallArrow_darktheme,
+			                tooltip = qhelp.play_neighbors,
 			                enabled = len(self.selectedEntities())==1)
 
 		stopMotion = self.first.sourcedata['project'].get('technique').lower()=='stop motion'

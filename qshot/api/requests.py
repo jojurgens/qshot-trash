@@ -142,7 +142,7 @@ def _sidebar_get_stuff(entity_type, column, projectname): # todo: merge w above
 	return sorted([x['value'] for x in values], key=lambda x: x.lower())
 
 
-def assets_linked_to_seqshots(link_type, link_ids, execute=False):
+def assets_linked_to_seqshots(link_type, link_ids):
 	LOG.debug(link_type)
 	pk = link_type.lower() + '_id'
 	from qshot.sql.model import Asset, Shot, Sequence
@@ -166,10 +166,7 @@ def assets_linked_to_seqshots(link_type, link_ids, execute=False):
 	asset_ids = [x[0] for x in query.all()]
 	condition = {'conditions': {'conditions': [['id', 'is', asset_ids]],
 	                            'operator': 'and'}}
-	if execute:
-		return find('Asset', condition, map_entity=qshot._QGRID_ENTITY)
-	else:
-		return condition
+	return condition
 
 def get_users_per_step(entity_type='', project_id='', step='', count=True,
                        thumbnail=False, scoped_session=False):

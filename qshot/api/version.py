@@ -47,7 +47,7 @@ def create_version(project, shot, step, layer='main', filepath='',
 	else:
 		shot =  _base.resolve('Shot', shot, project=project)
 		version = m.Version(code     = code,
-							name     = shot.code.replace(shot.code+'_', ''),
+							name     = code.replace(shot.code+'_', ''),
 							project  = project,
 							shot     = shot,
 							sequence = shot.sequence,
@@ -133,7 +133,6 @@ def add_movie_to_version(version, filepath, metadata=None, update_version=True, 
 			version.name = version.code.replace(version.shotname+'_', '')
 		version.commit()
 	return changes
-
 
 def extract_edit_info(version, separator=''): # ove to reader?
 	from qshot.lib.edl import f2t
