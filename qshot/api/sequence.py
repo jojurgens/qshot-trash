@@ -14,8 +14,8 @@ else:
 	import _base as base
 import note as api_note
 
-import qshot.loggers2 as loggers
-_log = loggers.getLogger(loggers.getLogName(__file__))
+import qshot.loggers2 as _loggers
+_log = _loggers.getLogger(__name__)
 
 # used by qshot.gui.create_entities.CreateSequence
 def create_sequence(code        = '',

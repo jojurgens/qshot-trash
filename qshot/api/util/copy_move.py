@@ -1,3 +1,4 @@
+from __future__ import print_function
 from qshot.api import resolve
 
 from qshot.sql.model import Project,Shot,Sequence,Version
@@ -16,26 +17,26 @@ def move_shot(shot, project, sequence):
 	#shot = resolve(shot)
 	#shot = resolve(project)
 	#sequence = resolve(sequence, project)
-	print 'Move %s to %s' % (shot, project)
+	print('Move %s to %s' % (shot, project))
 	shot.project = project
-	print '    Add to %s' % sequence
+	print('    Add to %s' % sequence)
 	shot.sequence = sequence
 
 	if shot.versions:
-		print '    Move versions', shot.versions
+		print('    Move versions %s' % shot.versions)
 		for x in shot.versions:
 			x.project = project
 			x.sequence = sequence
 	if shot.tasks:
-		print '    Move tasks', shot.tasks
+		print('    Move tasks %s' % shot.tasks)
 		for x in shot.tasks:
 			x.project = project
 	if shot.notes:
-		print '    Move notes', shot.notes
+		print('    Move notes %s' % shot.notes)
 		for x in shot.notes:
 			x.project = project
 	if shot.assets:
-		print '    Disconnect assets', shot.assets
+		print('    Disconnect assets %s' % shot.assets)
 		shot.assets = []
 
 ##for shot in s2a4.shots:
@@ -73,7 +74,7 @@ def move_deleted_shots():
 	for s in shots:
 		seqname = s.sequence.code
 		if seqname not in purged_seqs:
-			print 'Added purged sequence', seqname
+			print('Added purged sequence %s' % seqname)
 			purged_seqs[seqname] = Sequence(code=seqname, project=s2a4)
 		move_shot(s, s2a4, purged_seqs[seqname])
 		s.code = s.code.replace(' DELETED','')

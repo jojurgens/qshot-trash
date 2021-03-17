@@ -16,6 +16,7 @@ scandir is released under the new BSD 3-clause license. See
 LICENSE.txt for the full license text.
 """
 from __future__ import division
+from __future__ import print_function
 
 WIN32 = True
 from errno import ENOENT
@@ -32,11 +33,11 @@ else:
     try:
         import _py27_win32._scandir as _scandir
     except ImportError as err:
-        print 'scandir:',repr(err)
+        print('scandir: %s' % repr(err))
         try:
             import _py27_win64._scandir as _scandir
         except ImportError as err:
-            print 'scandir:',repr(err)
+            print('scandir: %s' % repr(err))
             _scandir = None
 
 try:
@@ -45,9 +46,9 @@ except ImportError:
     ctypes = None
 
 if _scandir is None:
-    print '_scandir is None'
+    print('_scandir is None')
 if ctypes is None:
-    print 'ctypes is None'
+    print('ctypes is None')
 
 if _scandir is None and ctypes is None:
     import warnings
@@ -401,13 +402,13 @@ if sys.platform == 'win32':
         scandir_c = _scandir.scandir
 
     if _scandir is not None:
-        print 'Using scandir_c'
+        print('Using scandir_c')
         scandir = scandir_c
     elif ctypes is not None:
-        print 'Using scandir_python'
+        print('Using scandir_python')
         scandir = scandir_python
     else:
-        print 'Using scandir_generic'
+        print('Using scandir_generic')
         scandir = scandir_generic
 
 
@@ -704,7 +705,7 @@ if __name__=='__main__':
         fitter = scandir(root)
         [x.stat() for x in fitter]
     new_style = time.time()-tm
-    print 'scandir', round(new_style, 3)
+    print('scandir %s' % round(new_style, 3))
 
     tm = time.time()
     for i in range(1):
@@ -713,5 +714,5 @@ if __name__=='__main__':
             f.modified()
             f.size_bytes()
     old_style = time.time()-tm
-    print 'oldstyle', round(old_style, 3)
-    print round(old_style / new_style, 3), 'as fast'
+    print('oldstyle %s' % round(old_style, 3))
+    print('%s as fast' % round(old_style / new_style, 3))

@@ -505,7 +505,7 @@ def __DEPRECATED_attach_image(note, path):
 	for i, attach in enumerate(attachment):
 		if Path(attach[0]['thumbnail_origin']).exists():
 			if Path(path).same(attach[0]['thumbnail_origin']):
-				print 'Image already added:',path
+				print('Image already added: '+path)
 
 	try:
 		thumb = _save_note_thumbnail(note, path)

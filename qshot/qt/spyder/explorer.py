@@ -14,6 +14,7 @@
 # OPEN FILE
 
 from __future__ import with_statement
+from __future__ import print_function
 FONTAWESOME = 1
 import time
 _tm = time.time()
@@ -1359,7 +1360,7 @@ class ExplorerTreeWidget(DirView):
 		try:
 			os.chdir(directory)
 		except Exception as err:
-			print err
+			print(err)
 			return False
 
 			self.parent_widget.open_dir.emit(directory)
@@ -1522,7 +1523,7 @@ class ProjectExplorerTest(QWidget):
 
 if __name__ == "__main__":
 	#from qshot.qt.spyspyder.lib.qthelpers import qapplication
-	print 'import shit:',time.time()-_tm
+	print('import shit:',time.time()-_tm)
 	tm = time.time()
 	qapp = QtGui.QApplication([])
 	test = _FileExplorerTest(rootdir=r'C:/')
@@ -1533,6 +1534,6 @@ if __name__ == "__main__":
 	from qshot.qt.darkscheme import applyScheme
 	applyScheme(test)
 
-	print 'show shit:',time.time()-tm
+	print('show shit:',time.time()-tm)
 
 	sys.exit(qapp.exec_())

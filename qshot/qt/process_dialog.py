@@ -8,6 +8,7 @@ sys.stdout.flush() after print statements.
 
 http://www.qtcentre.org/threads/23273-pyqt-4-readyReadStandardOutput-singal-only-emits-after-subprocess-completes
 """
+from __future__ import print_function
 
 import sys, time
 

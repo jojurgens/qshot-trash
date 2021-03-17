@@ -86,7 +86,7 @@ class AssetInfo(object):
 	"""
 	Holds various asset data. Fetches data the first time it is requested, then
 	caches it and returns the cached data upon subsequent requets. Call each method
-	with ``refresh=True``, or use Use ``AssetInfo.clear()`` to refresh the data.
+	with ``refresh=True``, or use ``AssetInfo.clear()`` to refresh the data.
 	"""
 
 	__shared_state__ = {'_types': {},

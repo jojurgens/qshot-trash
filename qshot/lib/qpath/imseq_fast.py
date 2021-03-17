@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, time
 import datetime as dt
 from UserList import UserList
@@ -108,7 +109,7 @@ class Imseq(object):
 		try:
 			return "ImSeq('{path}', {start}, {end})".format(**self.__dict__)
 		except UnicodeEncodeError:
-			print 'ImSeq.__repr__ UnicodeEncodeError'
+			print('ImSeq.__repr__ UnicodeEncodeError')
 
 	def __getitem__(self, key):
 		if isinstance(key, int):
@@ -206,7 +207,7 @@ def padding(files, format=None, errors='strict'):
 	lengths = set(lengths)
 	if len(lengths)>1:
 		if errors=='warn':
-			print 'More than one padding'#: %'+files[0]
+			print('More than one padding')#: %'+files[0]
 		if errors=='strict':
 			raise ValueError('shitalooba')
 		#if format:
@@ -257,7 +258,10 @@ def extract_frameranges(files, start=None, end=None):
 		if isinstance(f, (int, long)):
 			framenums.append(f)
 		else:
-			splat = pathstr.splitnum(f.path)
+			if hasattr(f, 'path'):
+				# Probably result from fastwalk
+				f = f.path
+			splat = pathstr.splitnum(f)
 			#if not splat[1]:
 			#	splat = f.splitnum()
 			#else:
@@ -459,7 +463,7 @@ def get_code_from_filepath(projectname, step, shotname, filepath, **kwargs):
 		code += '_'+version_name
 
 	code = code.replace('__','_')
-	print code, filepath
+	print(code + ' ' +  filepath)
 
 	return code
 
@@ -491,9 +495,9 @@ if __name__=='__main__':
 	import doctest
 	try:
 		doctest.testmod(verbose=False, raise_on_error=True)
-		print 'doctests passed'
+		print('doctests passed')
 	except:
-		print 'doctests failed'
+		print('doctests failed')
 
 
 	import string

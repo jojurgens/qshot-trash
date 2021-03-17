@@ -4,13 +4,8 @@ import qshot
 import qshot.sql.helpers as sqh
 import qshot.config as CONFIG
 import qshot.lib.helpers as h
-
-if qshot.debug.API_REORGANIZE:
-	from .. import db
-	from .. _base import _auto_session, m, UniqueNameError
-else:
-	import db
-	from _base import _auto_session, m, UniqueNameError
+import db
+from _base import _auto_session, m, UniqueNameError
 
 @_auto_session
 def create_project(code,

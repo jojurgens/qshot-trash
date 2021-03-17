@@ -9,6 +9,7 @@
 
 	Released under the `MIT License`_.
 """
+from __future__ import print_function
 
 # TODO: Various widget border functionality, to highlight selection and whether it has been edited
 # TODO: Merge with ClearableLineEdit?

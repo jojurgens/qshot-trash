@@ -9,10 +9,10 @@ from qshot.sql.model import PublishEvent, ProjectFile, Project
 import qshot.projectpaths.resolve_path as resolve_path
 import qshot.projectpaths.resolve_path2 as resolve_path2
 
-LOG = logging.getLogger(__name__)
-
 from entitylist import EntityList
 import _base
+import qshot.loggers2 as _loggers
+LOG = _loggers.getLogger(__name__)
 
 def register_workfile(entity_type='', project='', entity='', category='', step='',
                       workfile='',  data=None, thumbnail='', parent_file=None,
@@ -22,7 +22,6 @@ def register_workfile(entity_type='', project='', entity='', category='', step='
 	Get ProjectFile record for workfile (matches on project-relative path), or
 	create new one. Normally, the workfile argument is just the path to file,
 	but it can also be an actual WorkFile database record."""
-
 	# Check arguments
 	# Stupid Python doesn't understand positional args when they're passed through **kwargs
 	missing_args = [x for x,y in (('entity_type',entity_type), ('project',project),

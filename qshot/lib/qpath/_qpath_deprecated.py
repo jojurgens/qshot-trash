@@ -1,3 +1,5 @@
+from __future__ import print_function
+
 def _handleException(exc, mode, warningObject): # 2014-09
 	if mode == 'ignore':
 		return

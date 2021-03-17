@@ -1,4 +1,4 @@
-from __future__ import print_function as _print_fucntion
+from __future__ import print_function
 __all__ = ['create_slate', 'merge_slates']
 
 import string

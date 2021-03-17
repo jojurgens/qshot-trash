@@ -16,6 +16,7 @@ ClearableComboWidget is used buy  shot sidebar and a bunch of sidebars that inhe
 
 This is all quite a mess, which we WILL clean up in due time - I promise
 """
+from __future__ import print_function
 import sys, random
 import qshot.config as CONFIG
 from qshot.qt.QtGui import *
@@ -58,7 +59,7 @@ class ComboView(QtGui.QListView):
 		self.setItemDelegate(_StyledDelegate(self))
 
 	def event(self, event):
-		if (event.type()==QEvent.KeyPress) and (event.key()==Qt.Key_Tab):
+		if (event.type()==QEvent.KeyPress) and (event.key()==Qt.Key_Tab): # PySide2 error?
 			##self._log.nag('emit tabKeyPressed')
 			self.tabKeyPressed.emit(event)
 			return True
@@ -298,7 +299,7 @@ class CheckBoxCombo(QComboBox):
 	def hidePopup(self):
 		if NAG: self._log.nag2('')
 		if getattr(self.lineEdit(), 'MOUSE_WAS_JUST_PRESSED', False):
-			print 'MOUSE_WAS_JUST_PRESSED'
+			print('MOUSE_WAS_JUST_PRESSED')
 			return
 		super(CheckBoxCombo, self).hidePopup()
 ####	# ebba: poo8k  b6ghjj mk,iipl  mmu
@@ -327,14 +328,14 @@ class CheckBoxCombo(QComboBox):
 		if NAG: self._log.nag2('')
 		#if (event.type()==QEvent.KeyPress) and event.key()==16777237:
 		if (event.modifiers() & Qt.AltModifier):
-			print 'CheckBoxCombo.keyPressEvent'
+			print('CheckBoxCombo.keyPressEvent')
 			self.showPopup()
 		return super(CheckBoxCombo, self).keyPressEvent(event)
 
 	def onTabKeyPressed(self, *args):
 		'''Hide combo popup.'''
 		if NAG: self._log.nag2('')
-		print 'CheckBoxCombo.onTabKeyPressed', args
+		print('CheckBoxCombo.onTabKeyPressed %s' % args)
 		self.hidePopup()
 		checked = self.getCheckedData()
 		# do we really need to emit here_ Isnt it covered by onViewHide?

@@ -1,4 +1,5 @@
 from __future__ import division
+from __future__ import print_function
 import time, sys
 import datetime as dt
 
@@ -417,7 +418,7 @@ class StatusWidget(QtGui.QWidget):
 			if COL.entity_count in sourcedata:
 				shots += sourcedata[COL.entity_count]
 			else:
-				print 'sdlsjdosjkdjskdjksjkdj'
+				print('sdlsjdosjkdjskdjksjkdj')
 			if self._entity_type=='Shot'\
 		       and COL.frames in sourcedata:
 				frames  += sourcedata[COL.frames]
@@ -549,7 +550,7 @@ class _LazyWidget(QtGui.QFrame):
 			layout.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
 			layout.addWidget(self.child_widget)
 
-			print '\n\nBUILT LAZY TAB', self.child_widget.__class__.__name__, round(time.time()-tm, 3)
+			print('\n\nBUILT LAZY TAB %s %s' % (self.child_widget.__class__.__name__, round(time.time()-tm, 3)))
 		return self.child_widget
 
 

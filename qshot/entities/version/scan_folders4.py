@@ -2,6 +2,8 @@
 
 """Creates versions in Qshot by scanning a folder structure, looking for image sequneces.
 This is fairly tied up to the Qvisten pipeline."""
+from __future__ import print_function
+
 SAVED_NEW = []
 import os, sys, time
 import datetime as dt
@@ -468,7 +470,7 @@ def save_versions(projectdir,
                   shot = None,
                   take = None,
                   master = False,
-				  rotate = 0,
+                  rotate = 0,
                   commit = True,
                   isDragNDropHack = False):
 	args = locals().copy()

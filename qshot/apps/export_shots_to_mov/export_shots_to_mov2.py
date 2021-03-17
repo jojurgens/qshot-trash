@@ -23,7 +23,6 @@ if __name__=='__main__':
 import qshot
 from qshot import Path
 import qshot.api
-import qshot.api.entitylist as _entitylist
 import qshot.api as api
 import qshot.api.movie as api_movie
 import qshot.sql.model as m

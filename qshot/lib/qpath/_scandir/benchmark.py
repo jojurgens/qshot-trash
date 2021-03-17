@@ -1,4 +1,5 @@
 """Simple benchmark to compare the speed of scandir.walk() with os.walk()."""
+from __future__ import print_function
 
 import optparse
 import os
@@ -6,7 +7,7 @@ import stat
 import sys
 import timeit
 import time
-print sys.executable
+print(sys.executable)
 
 import warnings
 with warnings.catch_warnings(record=True):
@@ -162,7 +163,7 @@ using it instead of creating a tree."""
             print('Creating tree at {0}: depth={1}, num_dirs={2}, num_files={3}'.format(
                 tree_dir, DEPTH, NUM_DIRS, NUM_FILES))
             create_tree(tree_dir)
-    print 'Benchmark', tree_dir
+    print('Benchmark %s' % tree_dir)
     tree_dir = unicode(tree_dir)
 
     if options.scandir == 'generic':

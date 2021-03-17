@@ -51,6 +51,7 @@ All widgets allow passing (most) setters as keyword arguments. Instead of...
                         flat = True
                         clicked = mycallback)
 """
+from __future__ import print_function
 import qshot
 import qshot.qt
 from qshot.qt import QtGui, QtCore, Qt
@@ -460,7 +461,7 @@ if __name__=='__main__':
 	app = QtGui.QApplication([])
 
 	def onClicked(*x):
-		print 'clicked button', x
+		print('clicked button %s' % x)
 
 	with Widget() as widget:
 		with VBoxLayout(objectName='1') as lay1:

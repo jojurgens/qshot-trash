@@ -3,6 +3,7 @@
 """
 Extends the base QTreeWidget class with additional methods.
 """
+from __future__ import print_function
 
 # define authorship information
 __authors__         = ['Eric Hulser']
@@ -931,7 +932,7 @@ class XTreeWidget(QtGui.QTreeWidget):
                     autoExpand      | <bool>
                     caseSensitive   | <bool>
         """
-        print 'filterItems', terms
+        print('filterItems %s' % terms)
         # create a dictionary of options
         if type(terms) != dict:
             terms = {'*': nativestring(terms)}

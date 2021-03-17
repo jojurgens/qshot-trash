@@ -1,3 +1,4 @@
+from __future__ import print_function
 from qshot.lib.dicts import sdict, odict
 _ = sdict
 # ------------------------------------------------------------------------------
@@ -75,15 +76,15 @@ ODD_PIPELINE_STEPS = _(
 
 
 if __name__=='__main__':
-    print 'ODD_STATUS_DEFAULT'
+    print('ODD_STATUS_DEFAULT')
     print(ODD_STATUS_DEFAULT)
 
-    print '\nODD_TASK_STATUS (not including steps with default statuses)'
+    print('\nODD_TASK_STATUS (not including steps with default statuses)')
     for k,v in ODD_TASK_STATUS.items():
-        print k.ljust(10), v
+        print(k.ljust(10), v)
 
-    print '\nODD_PIPELINE_STEPS - shot'
-    print ODD_PIPELINE_STEPS['steps']['Shot']
+    print('\nODD_PIPELINE_STEPS - shot')
+    print(ODD_PIPELINE_STEPS['steps']['Shot'])
 
-    print '\nODD_PIPELINE_STEPS - asset'
-    print ODD_PIPELINE_STEPS['steps']['Asset']
+    print('\nODD_PIPELINE_STEPS - asset')
+    print(ODD_PIPELINE_STEPS['steps']['Asset'])

@@ -1,3 +1,4 @@
+from __future__ import print_function
 from splitTabWidget import SplitTabWidget, _TabWidget, QtGui, QtCore
 from qshot.qt.qtwidgets2 import PushButton
 

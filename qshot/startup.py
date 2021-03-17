@@ -49,17 +49,17 @@ class LoggedInUser(object):
 		_USERNAME = 'jo.jurgens'
 	else:
 		_USERNAME = _qshot_bootstrap.USERNAME
- 	_USER = None
+	_USER = None
 
 	USER_SIGNATURES = {
-        'even':   'eho',
-        'alvaro': 'alv',
-        'kevin':  'ks',
-        'steven': 'sel',
-        'heidi':  'hei',
-        'marius.j': 'mj',
-        'martin':  'mask'
-    } # dbconfig
+	    'even':   'eho',
+	    'alvaro': 'alv',
+	    'kevin':  'ks',
+	    'steven': 'sel',
+	    'heidi':  'hei',
+	    'marius.j': 'mj',
+	    'martin':  'mask'
+	    } # dbconfig
 
 	def _get_username(cls):
 		return cls._get_user().shortname

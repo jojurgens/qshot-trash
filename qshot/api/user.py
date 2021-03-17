@@ -1,4 +1,6 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function
+
 __all__ = ['create_user', 'resolve_username']
 
 import qshot
@@ -100,7 +102,10 @@ def resolve_username(name, userlist=None, resolve_order=None):
 
     Resolve a user from string, id or dict. Returns a ``UserEntity`` instance.
 
-    We search for matches on several columns, as defined in ``qshot.api.user.USERNAME_RESOLVE_ORDER``. The default order is ``('aliases', 'shortname', 'login', 'name', 'name_os')``, so that if we have the following users...
+    We search for matches on several columns, as defined in
+    ``qshot.api.user.USERNAME_RESOLVE_ORDER``. The default order is
+    ``('aliases', 'shortname', 'login', 'name', 'name_os')``, so that if we
+    have the following users...
 
 
         +------------+------------+-----------+
@@ -111,9 +116,12 @@ def resolve_username(name, userlist=None, resolve_order=None):
         | bobby.bing |            | bing      |
         +------------+------------+-----------+
 
-    ...then searching for *'bobby'* gives us user ``bobby.bang``, since the alias takes precendence.
+    ...then searching for *'bobby'* gives us user ``bobby.bang``, since the
+    alias takes precendence.
 
-    If two users with the same name exists, a ``qshot.exc.ResolveError`` is raised. This can be avoided by adding the name to ``aliases``, since by default, that column takes precedence.
+    If two users with the same name exists, a ``qshot.exc.ResolveError`` is
+    raised. This can be avoided by adding the name to ``aliases``, since by
+    default, that column takes precedence.
 
 	"""
 	# FixMe: Overlapping functionality in api.user.get_user(), api.user.resolve_username() and _base.resolve_user()
@@ -144,9 +152,9 @@ def resolve_username(name, userlist=None, resolve_order=None):
 						userdict[k][value] = usr
 					else:
 						if usr.code == 'Marcos_Valin':
-							userdict[k][value] = usr # hack
+							userdict[k][value] = usr # Qvisten hack
 						elif usr.code == 'marcos_valin_old':
-							pass # hack
+							pass # Qvisten hack
 						else:
 							errors[k].setdefault(value, [])
 							errors[k][value].append(usr)

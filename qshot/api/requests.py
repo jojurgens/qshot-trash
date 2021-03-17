@@ -7,7 +7,7 @@ import qshot.sql.model as m
 
 import db
 import _base
-from find import find
+from find import _fnd
 
 import qshot.loggers2 as loggers
 LOG = loggers.getLogger('qshot.api.requests')

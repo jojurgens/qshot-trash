@@ -29,23 +29,24 @@ tasks:
 
 """
 
+
 from qshot.lib.dicts import sdict, odict
 _ = sdict
-import step_status_config_2017 as conf2017
-import projects.odd as conf_odd
-import projects.knerten4 as conf_k4
-import projects.elias as conf_elias
-import projects.kutoppen as conf_kutoppen
-import projects.sabeltann as conf_sabeltann
-import projects.kardemommeby as conf_kardemommeby
-import projects.aukrustdoku as conf_aukrust_doku
-import projects.reven as conf_reven
-import projects.knutsen2 as conf_knutsen2
-import projects.kutoppen2 as conf_kutoppen2
-import projects.olsenbanden_2016 as conf_olsen
-import projects.test_project as conf_test_project
-from projects.old_stuff import _STATUS_DEFAULT, CLEAN, VFX
-import projects.old_stuff as old_stuff
+from qshot.config.tasks import step_status_config_2017 as conf2017
+from qshot.config.tasks.projects import odd as conf_odd
+from qshot.config.tasks.projects import knerten4 as conf_k4
+from qshot.config.tasks.projects import elias as conf_elias
+from qshot.config.tasks.projects import kutoppen as conf_kutoppen
+from qshot.config.tasks.projects import sabeltann as conf_sabeltann
+from qshot.config.tasks.projects import kardemommeby as conf_kardemommeby
+from qshot.config.tasks.projects import aukrustdoku as conf_aukrust_doku
+from qshot.config.tasks.projects import reven as conf_reven
+from qshot.config.tasks.projects import knutsen2 as conf_knutsen2
+from qshot.config.tasks.projects import kutoppen2 as conf_kutoppen2
+from qshot.config.tasks.projects import olsenbanden_2016 as conf_olsen
+from qshot.config.tasks.projects import test_project as conf_test_project
+from qshot.config.tasks.projects.old_stuff import _STATUS_DEFAULT, CLEAN, VFX
+from qshot.config.tasks.projects import old_stuff as old_stuff
 
 # ------------------------------------------------------------------------------
 STEP_STATUS_CONFIG = _(

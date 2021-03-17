@@ -1,3 +1,5 @@
+from __future__ import print_function
+
 import datetime
 try:
 	# ujson is a lot faster than standard json. msgpack is even faster when it
@@ -100,7 +102,7 @@ def copy_source_image_th25(entity_type, projectname, entity_id, source):
 		#except:
 		#	print 'FAIL', ent, source
 	elif not source_exists:
-		print 'MISSING', source
+		print('MISSING ' + source)
 	return source_backup
 
 # The following methods simply route calls on to other functions inside the
@@ -130,7 +132,7 @@ def create_gallery_thumbnail(**kwargs):
 	import create_thumbnail
 	tm = time.time()
 	result = create_thumbnail.create(**kwargs)
-	print 'THUMBNAIL TOTAL: {0:.2f}'.format(time.time()-tm)
+	print('THUMBNAIL TOTAL: {0:.2f}'.format(time.time()-tm))
 	return result
 
 def create_asset_thumbnail(entity, source, **kwargs):

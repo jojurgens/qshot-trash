@@ -1,3 +1,4 @@
+from __future__ import print_function
 from qshot.api._base import resolve, NothingFoundError
 from qshot.sql.model import Shot, Sequence
 
@@ -22,22 +23,22 @@ def move_shot_to_sequence(sequence_id, shot_ids):
 		for attr in ('versions', 'takes', 'tasks', 'files', 'notes', 'movies'):
 			linked_entities = getattr(s, attr)
 			if linked_entities:
-				print 'Reassign project on Shot.%s:' % attr
+				print('Reassign project on Shot.%s:' % attr)
 				for linked in linked_entities:
-					print '\t%s = %s - was %s' % (linked, sequence.project, linked.project)
+					print('\t%s = %s - was %s' % (linked, sequence.project, linked.project))
 					linked.project = sequence.project
 					del(linked)
 		del(linked_entities)
-		print
+		print()
 		for attr in ('versions', 'takes', 'tasks', 'files', 'notes', 'movies'):
 			linked_entities = getattr(s, attr)
 			for linked in linked_entities:
 				if not hasattr(linked, 'sequence'):
 					pass
 				elif linked.sequence:
-					print 'Reassign sequence on Shot.%s:' % attr # % '\n\t'.join(map(str, linked_entities))
+					print('Reassign sequence on Shot.%s:' % attr) # % '\n\t'.join(map(str, linked_entities))
 					for linked in linked_entities:
-						print '\t%s = %s - was %s' % (linked, sequence, linked.sequence)
+						print('\t%s = %s - was %s' % (linked, sequence, linked.sequence))
 						linked.sequence = sequence
 						del(linked)
 

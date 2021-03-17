@@ -1,3 +1,4 @@
+from __future__ import print_function
 import sys
 from _scandir.scandir import walk
 
@@ -36,7 +37,7 @@ def test():
     else:
         treedir = r'D:\feature\vbf_pilot'
 
-    print 'Scanning ',treedir
+    print('Scanning %s' % treedir)
     for i in [1]:
         tm = time.time()
         for rootdir, subdirs, files in walk(treedir, win32=WIN32):
@@ -45,11 +46,11 @@ def test():
             #walked.append((rootdir, subdirs, files))
             count += len(files)
             if count and count % 5000 == 0:
-                print '    Scanned %i files in %s sec' % (count, round(time.time()-tm, 3))
+                print('    Scanned %i files in %s sec' % (count, round(time.time()-tm, 3)))
         #print 'walked:',round(time.time()-tm, 3)
         tm = time.time()-tm
-        print 'Scanned %i files in %s sec' % (count, round(tm, 3))
-        print 'Average: %s files per sec' % round(float(count) / tm, 3)
+        print('Scanned %i files in %s sec' % (count, round(tm, 3)))
+        print('Average: %s files per sec' % round(float(count) / tm, 3))
         times.append(tm)
 
 """

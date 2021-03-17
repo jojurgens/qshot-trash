@@ -1,3 +1,4 @@
+from __future__ import print_function
 import sys, time
 import qshot.sql.events
 qshot.sql.events.NO_EVENTS2 = True
@@ -17,7 +18,7 @@ def get_stuff():
 	#sqh.print_query(seq_query)
 	tm=time.time()
 	seqs = seq_query.all()
-	print 'GIGA QUERY', time.time()-tm
+	print('GIGA QUERY %s' % (time.time()-tm))
 	return project, assets, seqs
 
 
@@ -46,7 +47,7 @@ def do_assets(project):
 def do_shot(project, sequence, orig_shot, assets):
 	s = Shot(orig_shot.code, project, sequence=sequence,
 			 projectname=project.code, seqname=sequence.code)
-	print '    ', s
+	print('     %s' % s)
 
 	columns = sorted([x for x in s.columns(relationships=False)
 					  if not x.endswith('_id') and x not in ('id','projectname') ])
@@ -80,7 +81,7 @@ def do_versions(project, orig_shot, new_shot):
 def main():
 	project, assets, seqs = get_stuff()
 	for i, orig_seq in enumerate(seqs):
-		print 'seq %i of %i: ' % (i+1, len(seqs))
+		print('seq %i of %i: ' % (i+1, len(seqs)))
 		seq2 = Sequence(orig_seq.code, project=project,
 						projectname=project.code)
 		seq_columns = sorted([x for x in seq2.columns(relationships=False)

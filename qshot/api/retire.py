@@ -1,5 +1,5 @@
 # todo 2015-09-04: Ensure no fuckups in the future if children can be linked to multiple things
-from __future__ import print_function as _pr
+from __future__ import print_function
 import logging
 import qshot
 from qshot.sql.model import *

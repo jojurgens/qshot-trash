@@ -10,7 +10,7 @@
 # pylint: disable=R0903
 # pylint: disable=R0911
 # pylint: disable=R0201
-
+from __future__ import print_function
 from __future__ import with_statement
 
 # Standard library imports

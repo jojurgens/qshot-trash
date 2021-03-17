@@ -6,7 +6,7 @@ import qshot
 import qshot.sql.model as m #import Project, Shot, Take, Activity
 
 import _base as base
-from find import find, find_one
+from find import find_one
 
 def get_code(shotname, layer, takenum=1, exposure=1, **swallow):
 	return '%s_%s_t%s' % (shotname, layer, takenum)#, exposure)

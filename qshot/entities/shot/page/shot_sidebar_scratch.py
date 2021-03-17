@@ -6,6 +6,7 @@ Some of these should have been moved back into the maijn code long time ago,
 but we're keeping them here to preserver compatibility with QShot 2 for the
 time being.
 """
+from __future__ import print_function
 import datetime as dt
 import time
 import pprint

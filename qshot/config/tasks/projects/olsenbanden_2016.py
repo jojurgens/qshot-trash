@@ -1,3 +1,4 @@
+from __future__ import print_function
 from qshot.lib.dicts import sdict, odict
 _ = sdict
 # ------------------------------------------------------------------------------
@@ -52,15 +53,15 @@ PIPELINE_STEPS = _(
 
 
 if __name__=='__main__':
-    print 'OLSENBANDEN_2016_STATUS_DEFAULT'
+    print('OLSENBANDEN_2016_STATUS_DEFAULT')
     print(OLSENBANDEN_2016_STATUS_DEFAULT)
 
-    print '\nOLSENBANDEN_2016_TASK_STATUS (not including steps with default statuses)'
+    print('\nOLSENBANDEN_2016_TASK_STATUS (not including steps with default statuses)')
     for k,v in OLSENBANDEN_2016_TASK_STATUS.items():
-        print k.ljust(10), v
+        print(k.ljust(10), v)
 
-    print '\nOLSENBANDEN_2016_PIPELINE_STEPS - shot'
-    print OLSENBANDEN_2016_PIPELINE_STEPS['steps']['Shot']
+    print('\nOLSENBANDEN_2016_PIPELINE_STEPS - shot')
+    print(OLSENBANDEN_2016_PIPELINE_STEPS['steps']['Shot'])
 
-    print '\nOLSENBANDEN_2016_PIPELINE_STEPS - asset'
-    print OLSENBANDEN_2016_PIPELINE_STEPS['steps']['Asset']
+    print('\nOLSENBANDEN_2016_PIPELINE_STEPS - asset')
+    print(OLSENBANDEN_2016_PIPELINE_STEPS['steps']['Asset'])

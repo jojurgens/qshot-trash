@@ -1,3 +1,4 @@
+from __future__ import print_function
 import resolve_path as r1
 import qshot.projectpaths.resolve_path2 as r2
 from resolve_path import ResolvePathError
@@ -12,7 +13,7 @@ def _assert(func, *args):
 	assert result == expect
 	args_str = "', '".join(args)
 	if PRINT:
-		print "%s('%s') > '%s'" % (str(func).split(' ')[1], args_str, result)
+		print("%s('%s') > '%s'" % (str(func).split(' ')[1], args_str, result))
 
 def test_project(m):
 	_assert( m.split_project, 'N:/knutsen/footage',            ['N:/knutsen',       'footage']     )

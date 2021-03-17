@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os
 LOCAL_CHECKOUT = ['RV', 'IMAGEMAGICK', 'FFMPEG']
 PROGRAM_DEFAULTS = [
@@ -75,15 +76,15 @@ DRIVEMAPPING = {
 }
 
 def doc():
-	print '-'*80
+	print('-'*80)
 	for entry in DEFAULTS:
 		if not entry:
 			continue
-		print '%s%s%s' % (entry['key'].ljust(25),
+		print('%s%s%s' % (entry['key'].ljust(25),
 			              entry['value'].ljust(42),
-			              entry['help'])
-	print '-'*80
-	print '''Examples:
+			              entry['help']))
+	print('-'*80)
+	print('''Examples:
 >>> import qconfig.environment as qenv
 >>> qenv.getenv('PIPELINE')
 'S:/pipeline'
@@ -91,7 +92,7 @@ def doc():
 >>> qenv.get_rv()
 'c:/qvisten_pipeline/programfiles/rv/rv-win64-x86-3.12.20/bin/rv.exe'
 
-'''
+''')
 
 
 def set_required(set_variable=True):

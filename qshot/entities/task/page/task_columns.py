@@ -176,7 +176,7 @@ class TaskStepColumn(qgrid_columns.Column):
 
 class TaskCodeDelegate(icon_columns.IconTextDelegate):
 	def paint(self, painter, option, index):
-		super(TaskCodeDelegate, self).paint(painter, option, index)
+		super(TaskCodeDelegate, self).paint(painter, option, index) # PySide2 error?
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		if cellDataX['note_icon']:
 			painter.drawPixmap((option.rect.x() + option.rect.width() - 15 ),

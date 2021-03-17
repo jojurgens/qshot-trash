@@ -30,6 +30,7 @@ ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 """
+from __future__ import print_function
 #------------------------------------------------------------------------------
 
 # Standard library imports.
@@ -160,7 +161,7 @@ class SplitTabWidget(QtGui.QSplitter):
 
 		# Ensure we are not restoring to a non-empty widget.
 		if self.count() != 0:
-			print 'Count is', self.count()
+			print('Count is %s' % self.count())
 
 		self._restore_qsplitter(state, factory, self)
 
@@ -730,7 +731,7 @@ class SplitTabWidget(QtGui.QSplitter):
 		# Handle a drag outside of any split tab widget.
 		if not split_widget:
 			if self.window().frameGeometry().contains(global_pos):
-				print 'hotspot 1',miss
+				print('hotspot 1 %s' % miss)
 				return miss
 			else:
 				return (None, self._HS_OUTSIDE, None)
@@ -741,7 +742,7 @@ class SplitTabWidget(QtGui.QSplitter):
 			if tw.geometry().contains(tw.parent().mapFrom(split_widget, pos)):
 				break
 		else:
-			if PRINT: print 'hotspot 2',miss
+			if PRINT: print('hotspot 2 %s' % miss)
 			return miss
 
 		# See if the hotspot is in the widget area.
@@ -768,22 +769,22 @@ class SplitTabWidget(QtGui.QSplitter):
 				# The corners of the widget belong to the north and south
 				# sides.
 				if y < h / 4:
-					if PRINT: print 'hotspot corner 1 north', (self._HS_NORTH, (gx, gy, w, h / 4))
+					if PRINT: print('hotspot corner 1 north', (self._HS_NORTH, (gx, gy, w, h / 4)))
 					return (tw, self._HS_NORTH, (gx, gy, w, h / 4))
 
 				if y >= (3 * h) / 4:
-					if PRINT: print 'hotspot corner 2 south', (self._HS_SOUTH, (gx, gy + (3*h) / 4, w, h / 4))
+					if PRINT: print('hotspot corner 2 south', (self._HS_SOUTH, (gx, gy + (3*h) / 4, w, h / 4)))
 					return (tw, self._HS_SOUTH, (gx, gy + (3*h) / 4, w, h / 4))
 
 				if x < w / 4:
-					if PRINT: print 'hotspot corner 3 west', (self._HS_WEST, (gx, gy, w / 4, h))
+					if PRINT: print('hotspot corner 3 west', (self._HS_WEST, (gx, gy, w / 4, h)))
 					return (tw, self._HS_WEST, (gx, gy, w / 4, h))
 
 				if x >= (3 * w) / 4:
-					if PRINT: print 'hotspot corner 3 east', (self._HS_EAST, (gx + (3*w) / 4, gy, w / 4, h))
+					if PRINT: print('hotspot corner 3 east', (self._HS_EAST, (gx + (3*w) / 4, gy, w / 4, h)))
 					return (tw, self._HS_EAST, (gx + (3*w) / 4, gy, w / 4, h))
 
-				if PRINT: print 'hotspot corner 3 miss', miss
+				if PRINT: print('hotspot corner 3 miss', miss)
 				# jj mod
 				return (tw, self._HS_AFTER_LAST_TAB, (gx, gy, w, h))
 				#return miss no!
@@ -817,7 +818,7 @@ class SplitTabWidget(QtGui.QSplitter):
 				# See if it is in the left (or top) half or the right (or
 				# bottom) half.
 				if off < ext / 2:
-					print 'tabArea 1',(i, (gx, gy, w, h))
+					print('tabArea 1',(i, (gx, gy, w, h)))
 					return (tw, i, (gx, gy, w, h))
 
 				if top_bottom:
@@ -826,10 +827,10 @@ class SplitTabWidget(QtGui.QSplitter):
 					gy += h
 
 				if i + 1 == tw.count():
-					if PRINT: print 'tabArea 2 after last',(self._HS_AFTER_LAST_TAB, (gx, gy, w, h))
+					if PRINT: print('tabArea 2 after last',(self._HS_AFTER_LAST_TAB, (gx, gy, w, h)))
 					return (tw, self._HS_AFTER_LAST_TAB, (gx, gy, w, h))
 
-				if PRINT: print 'tabArea 3',(i + 1, (gx, gy, w, h))
+				if PRINT: print('tabArea 3',(i + 1, (gx, gy, w, h)))
 				return (tw, i + 1, (gx, gy, w, h))
 		else:
 			rect = tab_bar.rect()
@@ -849,9 +850,9 @@ class SplitTabWidget(QtGui.QSplitter):
 									  for i in range(tab_bar.count()))
 					h -= tab_heights
 					gy -= tab_heights
-				if PRINT: print 'tabArea 2 after last',(self._HS_AFTER_LAST_TAB, (gx, gy, w, h))
+				if PRINT: print('tabArea 2 after last',(self._HS_AFTER_LAST_TAB, (gx, gy, w, h)))
 				return (tw, self._HS_AFTER_LAST_TAB, (gx, gy, w, h))
-		print 'final miss'
+		print('final miss')
 		return miss
 
 

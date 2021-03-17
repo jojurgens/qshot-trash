@@ -76,6 +76,7 @@ iterating over a directory with FindNextFile.)
 
 
 """
+from __future__ import print_function
 
 #from qshot import Path
 #from qshot.lib.qpath.fastwalk import fastwalk
@@ -284,7 +285,7 @@ if __name__=='__main__':
     imseqs = []
     for imgs in walk_images(r'S:\q349.8\xsheets\xsheet_q349.8.dgn'):
         imseqs.append(imgs)
-    print 'found %i in %s sec' % (len(imseqs), time.clock() - time0)
+    print('found %i in %s sec' % (len(imseqs), time.clock() - time0))
 
 
 if __name__ == '__main__':
@@ -298,7 +299,7 @@ if __name__ == '__main__':
             #size += st.st_size
             pass
     elapsed1 = time.clock() - time0
-    print 'fastwalk', elapsed1, size
+    print('fastwalk %s %s' % (elapsed1, size))
 
     time0 = time.clock()
     size = 0
@@ -307,20 +308,20 @@ if __name__ == '__main__':
             #size += os.path.getsize(os.path.join(root, file))
             pass
     elapsed2 = time.clock() - time0
-    print 'os.walk: ', elapsed2, size
+    print('os.walk: %s %s' % (elapsed2, size))
 
-    print 'ours was ', elapsed2 / elapsed1, 'times faster'
+    print('ours was %s times faster' % (elapsed2 / elapsed1))
 
-    print '-'*80
+    print('-'*80)
 
     time0 = time.clock()
     for root, dirs, files in fastwalk('.'):
-        print root, dirs, files
+        print(root, dirs, files)
         for file, st in files:
             size += st.st_size
             pass
     elapsed1 = time.clock() - time0
-    print 'fastwalk: time/size', elapsed1, size
+    print('fastwalk: time/size', elapsed1, size)
 
     time0 = time.clock()
     size = 0
@@ -329,8 +330,8 @@ if __name__ == '__main__':
             size += os.path.getsize(os.path.join(root, file))
             pass
     elapsed2 = time.clock() - time0
-    print 'os.walk:  time/size', elapsed2, size
-    print 'ours was ', elapsed2 / elapsed1, 'times faster'
+    print('os.walk:  time/size %s %s' % (elapsed2, size))
+    print('ours was %s %s times faster' % (elapsed2 / elapsed1)
 
 ##dir_p = isdir_stat('walktest')
 ##p = _readdir(dir_p)

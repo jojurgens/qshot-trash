@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = ['GroupingStore']
 
 import datetime as dt
@@ -666,7 +667,7 @@ class _FlatGroupList(object):
 					try:
 						groupSortValue = '%20d' % int(groupSortValue)
 					except:
-						print 'groupSortValue int fail'
+						print('groupSortValue int fail')
 				else:
 					groupSortValue = 'zzzzzzz'
 

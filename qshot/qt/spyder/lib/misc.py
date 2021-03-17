@@ -5,7 +5,7 @@
 # (see spyderlib/__init__.py for details)
 
 """Miscellaneous utilities"""
-
+from __future__ import print_function
 from __future__ import with_statement
 import os
 import os.path as osp
