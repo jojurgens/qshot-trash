@@ -107,15 +107,14 @@ def extract_path(version, fullres=False, movie=False,
 		return _Path(root, result)
 get_path = extract_path
 
-def movie_path(version):
+def movie_path(version, subdir='dnxhd'):
 	"""Returns a movie path according to the default path template for given version"""
-	v = version
-	path = ('{projectdir}/movies/shots/{step}/{seqname}/{version}.mov'
-			).format(projectdir = v.project.path_root,
-					 step = v.step,
-					 shotname = v.shotname,
-					 seqname = v.seqname,
-					 version = v.code)
+	path = ('{projectdir}/movies/shots/{step}/{seqname}/{subdir}/{version}.mov'
+			).format(projectdir = version.project.path_root,
+					 step = version.step,
+					 seqname = version.seqname,
+					 subdir = '',
+					 version = version.code)
 	return _Path(path)
 
 
