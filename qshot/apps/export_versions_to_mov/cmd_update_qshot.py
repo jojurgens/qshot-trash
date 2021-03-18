@@ -78,6 +78,6 @@ if __name__=='__main__':
 	if not changes:
 		print('No changes on %s' % version)
 	else:
-		print('Updated version %s:' % version)
+		print('Updated %s:' % version)
 		for k, v in changes.items():
-			print('%s = %s' % (k, v))
+			print('   %s = %s' % (k, v))

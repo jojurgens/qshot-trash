@@ -36,7 +36,7 @@ def batch_submit(project, step=None, seqs='', shots='', versions='', force=False
 			moviepath = Path(moviepath)
 		else:
 			moviepath = vp.movie_path(v, 'dnxhd')
-		if moviepath.exists() and not force:
+		if moviepath.exists() and not force: # shouldnt need to check on disk
 			pass
 			#update_version(v, moviepath)
 		else:
@@ -66,6 +66,10 @@ def submit(version, moviepath='', batch_id=None, force=False):
 				 .format(prj = v.projectname,
 						 seq = v.seqname,
 						 step = v.step,
+						 date = datetime.now().strftime('%Y-%m-%d'),
+						 batch_id = (' #%s' % batch_id) if batch_id else ''))
+	batchname = ('rvio-{prj} ({date}) {batch_id}'
+				 .format(prj = v.projectname,
 						 date = datetime.now().strftime('%Y-%m-%d'),
 						 batch_id = (' #%s' % batch_id) if batch_id else ''))
 	jobs = do_submit(name = jobname,
@@ -176,22 +180,23 @@ def do_submit(name, source, dest, start, end, batchname='', fps=24.0,
 	return rvio_job, qshot_job
 
 
-def update_version(version, moviepath, force=False, metadata=None):
+def update_version(version, moviepath, force=1, metadata=None, echo=True):
 	from qshot import api
-	if isinstance(version, (int, long, dict)):
-		version = api.resolve('Version', version)
+	version = api.resolve('Version', version)
+	print('Resolved %s' % version)
+
 	if not force:
 		# Check if movie date in shot is same as date of file we're adding
 		moviepath = Path(moviepath)
 		if moviepath.exists():
 			if version.movie_date:
-				dates = (v.movie_date.strftime('%Y-%m-%d %H:%M:%S'),
+				dates = (version.movie_date.strftime('%Y-%m-%d %H:%M:%S'),
 						 moviepath.modified().str)
 				if dates[0] == dates[1]:
+					print('Version movie data already updated')
 					return version, {}
-	v = api.resolve('Version', version, )
-	changes = api.version.add_movie_to_version(v, moviepath, metadata=metadata)
-	return v, changes
+	changes = api.version.add_movie_to_version(version, moviepath, metadata=metadata)
+	return version, changes
 
 # -----------------------------------------------------------------------------
 
@@ -233,4 +238,5 @@ if __name__=='__main__':
 
 	#batch_submit('traktorbanen')
 	#batch_submit('kardemommeby', seqs='q666.0', force=True, batch_id=7) # step=['previz', 'anim'],
-	batch_submit('knutsen', versions='q002.5_s002.0_render_main-v672', force=True, batch_id=8) # step=['previz', 'anim'],
+	#batch_submit('knutsen', versions='q002.5_s002.0_render_main-v672', force=True, batch_id=8) # step=['previz', 'anim'],
+	batch_submit('knutsen', seqs='q002.5', force=True, batch_id=8) # step=['previz', 'anim'],
