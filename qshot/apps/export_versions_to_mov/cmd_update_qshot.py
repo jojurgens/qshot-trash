@@ -61,16 +61,20 @@ sys.argv = sys.argv[:1]
 import batch
 
 if __name__=='__main__':
-	version, changes = batch.update_version(args.version_id, args.dest, force=True,
-											metadata = {
-												'mov_conversion': {
-													'deadline_job': args.deadline_job,
-													'width':  args.width,
-													'height': args.height,
-													'fps':    args.fps,
-													'codec':  args.codec,
-													'params': args.params
-											}})
+	args = {
+		'version': args.version_id,
+		'moviepath': args.dest,
+		'force': True,
+		'metadata': {
+			'mov_conversion': {
+				'deadline_job': args.deadline_job,
+				'width':  args.width,
+				'height': args.height,
+				'fps':    args.fps,
+				'codec':  args.codec,
+				'params': args.params
+		}}}
+	version, changes = batch.update_version(**args)
 	if not changes:
 		print('No changes on %s' % version)
 	else:

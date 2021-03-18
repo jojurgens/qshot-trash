@@ -3,7 +3,7 @@ __all__ = ['create_version', 'duplicate_version']
 
 import os
 from sqlalchemy.sql.expression import _BinaryExpression
-
+from six import viewitems
 import qshot
 from qshot import Path
 import qshot.config.tasks as _config_tasks
@@ -87,7 +87,7 @@ def create_version(project, shot, step, layer='main', filepath='',
 		data['path_movie'] = path_relative
 	data.update(kwargs)
 
-	for k, v in data.items():
+	for k, v in viewitems(data):
 		if version[k] != v and v not in (None, ''):
 			try:
 				version[k] = v
@@ -96,7 +96,6 @@ def create_version(project, shot, step, layer='main', filepath='',
 	version.commit()
 	return version
 
-# SELECT `path_movie`, `movie`,`movie_date`,`movie_path` FROM VERSION WHERE movie IS NOT NULL OR movie_date IS NOT NULL OR movie_path !=''
 def add_movie_to_version(version, filepath, metadata=None, update_version=True, commit=True):
 	filepath = Path(filepath)
 	filetypes = (version._filetypes or '').split(',')
@@ -105,32 +104,38 @@ def add_movie_to_version(version, filepath, metadata=None, update_version=True, 
 
 	path_root = Path(version.project.path_root).fslash
 	path_unc  = Path(version.project.path_unc).fslash
-	filepath.fslash.replace(path_root, '').replace(path_unc, '')
-	if filepath.startswith('/'):
-		filepath = filepath[1:]
+	filepath2 = filepath.fslash.replace(path_root, '').replace(path_unc, '')
+	if filepath2.startswith('/') and not filepath2.startswith('//'):
+		filepath2 = filepath2[1:]
 
 	changes = {}
+	mov_date = filepath.modified().datetime
 	for k, v in (('_filetypes', filetypes),
-				 ('path_movie', str(filepath)),
-				 ('movie_date', filepath.modified().datetime)):
+				 ('path_movie', str(filepath2)),
+				 ('movie_date', mov_date)):
 		if version[k] != v:
 			changes[k] = v
-			if update_version:
-				version[k] = v
+			#if update_version:
+			#	version[k] = v
+	if version.newest:
+		changes['movie_outdated'] = version.newest > mov_date
 
 	if metadata:
 		if version._metadata:
 			version_metadata = eval(version._metadata)
 			version_metadata.update(metadata)
-			version._metadata = str(version_metadata)
+			#version._metadata = str(version_metadata)
+			changes['_metadata'] = str(version_metadata)
 		else:
-			version._metadata = str(metadata)
-		changes['_metadata'] = version._metadata
+			#version._metadata = str(metadata)
+			changes['_metadata'] = str(metadata)
 
 	if commit and changes:
+		for k, v in viewitems(changes):
+			version[k] = v
 		# temp hack
-		if not version.name or len(version.name)==4 and version.name.startswith('v'):
-			version.name = version.code.replace(version.shotname+'_', '')
+		##if not version.name or len(version.name)==4 and version.name.startswith('v'):
+		##	version.name = version.code.replace(version.shotname+'_', '')
 		version.commit()
 	return changes
 

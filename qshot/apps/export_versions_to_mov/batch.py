@@ -6,12 +6,13 @@ import qshot.projectpaths as pp
 import qshot.projectpaths.version_path as vp
 
 try:
-	from Deadline.DeadlineConnect import DeadlineCon
+	from Deadline.DeadlinesConnect import DeadlineCon
 except ImportError:
 	sys.path.append(r'\\qfile02\repository\api\python')
 
 
-def batch_submit(project, step=None, seqs='', shots='', versions='', force=False, batch_id=None):
+def batch_submit(project, step=None, seqs='', shots='', versions='', force=False, batch_id=None, moviepath=''):
+	#def _code_or_id_clause()
 	filters = []
 	filters.append(['projectname', 'is', project])
 	if step:
@@ -31,10 +32,13 @@ def batch_submit(project, step=None, seqs='', shots='', versions='', force=False
 	for v in versions:
 		if v._filetypes=='mov':
 			continue
-		movpath = vp.movie_path(v)
-		if movpath.exists() and not force:
+		if moviepath:
+			moviepath = Path(moviepath)
+		else:
+			moviepath = vp.movie_path(v, 'dnxhd')
+		if moviepath.exists() and not force:
 			pass
-			#update_version(v, movpath)
+			#update_version(v, moviepath)
 		else:
 			job = submit_version(v, batch_id=batch_id)
 			jobs.append(job)
@@ -172,21 +176,21 @@ def do_submit(name, source, dest, start, end, batchname='', fps=24.0,
 	return rvio_job, qshot_job
 
 
-
-def update_version(version, movpath, force=False, metadata=None):
+def update_version(version, moviepath, force=False, metadata=None):
 	from qshot import api
-	if isinstance(version, (int, long)):
+	if isinstance(version, (int, long, dict)):
 		version = api.resolve('Version', version)
 	if not force:
-		movpath = Path(movpath)
-		if movpath.exists():
+		# Check if movie date in shot is same as date of file we're adding
+		moviepath = Path(moviepath)
+		if moviepath.exists():
 			if version.movie_date:
 				dates = (v.movie_date.strftime('%Y-%m-%d %H:%M:%S'),
-						 movpath.modified().str)
+						 moviepath.modified().str)
 				if dates[0] == dates[1]:
 					return version, {}
 	v = api.resolve('Version', version, )
-	changes = api.version.add_movie_to_version(v, movpath, metadata=metadata)
+	changes = api.version.add_movie_to_version(v, moviepath, metadata=metadata)
 	return v, changes
 
 # -----------------------------------------------------------------------------
@@ -228,4 +232,5 @@ if __name__=='__main__':
 
 
 	#batch_submit('traktorbanen')
-	batch_submit('kardemommeby', seqs='q666.0', force=True, batch_id=7) # step=['previz', 'anim'],
+	#batch_submit('kardemommeby', seqs='q666.0', force=True, batch_id=7) # step=['previz', 'anim'],
+	batch_submit('knutsen', versions='q002.5_s002.0_render_main-v672', force=True, batch_id=8) # step=['previz', 'anim'],
