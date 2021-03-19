@@ -2232,6 +2232,7 @@ x_Version_Playlist   = sqh.setup_many_to_many(Version,  Playlist, lazy='select')
 x_Sequence_Cutlist   = sqh.setup_many_to_many(Sequence, Cutlist,  lazy='select')
 x_Shot_Playlist      = sqh.setup_many_to_many(Shot,     Cutlist,  lazy='select')
 x_Version_Playlist   = sqh.setup_many_to_many(Version,  Cutlist,  lazy='select')
+x_User_Computer      = sqh.setup_many_to_many(User,     Computer,  lazy='select')
 
 # Slates
 x_Slate_Asset    = sqh.setup_many_to_many(Slate, Asset, lazy='select')
