@@ -264,7 +264,7 @@ class PlayList(sdict):
 			if self.args.get('audio') not in (None,'', False, -666):
 				raise qshot.exc.ArgumentError('audio')
 
-		if self.use_session():
+		if self.rv_options['rvpush'] != 'merge':
 			import qshot.programs.rv.session as session
 			self.cuts = []
 			for shot in INPUT:
@@ -561,25 +561,10 @@ class PlayList(sdict):
 			output = output.parent / output.name
 
 		output = unicode(output)
-		#if os.name=='nt':
-		#	output = output.replace('/', '\\')
-		# FUCKING ugly UNC hack! Let's see if we can live without it!
-		##if unc:
-		##	# todo: this is buried pretty deep, isnt't it?
-		##	output = util.to_unc(output)
+		output = output.replace('\\', '/') # too much hassle with backslash when embedding command in a Python string etc
 
 		self.__debug("get_output > '%s'"%output)
-		return output.replace('\\', '/') # too much hassle with backslash when embedding command in a Python string etc
-
-	def has_audio(self):
-		return self.args['AUDIO'] not in ('', None)
-
-	def use_session(self):
-		if getattr(self, 'RVIO_HACK_2014', None):
-			return False
-		if self.rv_options['rvpush'] == 'merge':
-			return False
-		return self.rv_options.get('session_beta')
+		return output
 
 
 import qshot.loggers2
@@ -645,8 +630,6 @@ class Rv(object):
 		return sessionfile
 
 	def _boring_play(self, input_string, get_command=False):
-##		rv = qenv.get_rv()
-##		fullscreen = ['','-fullscreen'][self.rv_options.get('fullscreen', False) or False]
 		cmd = '"{rv}" {fullscreen} {input_string}'
 		cmd = cmd.format(rv = qenv.get_rv(),
 		                 fullscreen = ('-fullscreen'\
@@ -672,19 +655,8 @@ class Rv(object):
 		                           creationflags = 0x08000000)
 		return self
 
-	def use_session(self):
-		if self.args['rvpush_operation'] == 'merge':
-			return False
-		return self.rv_options['session_beta']
-
 	def _rvpush(self, input_string):
 		rvpush_exe = qenv.get_rv().replace('rv.exe', 'rvpush.exe')
-
-##		# When calling rvpush with the fullscreen argument, this works the first
-##		# time. The *second* time rvpush is called with the *same* tag and fullscreen, it will crash.
-##		# See _deprecated.py for more
-##		# Nevermind 2017, depreacted it
-##		fullscreen = ''
 		tag = self.args['rvpush_tag']
 
 		rvpush_operation = self.args['rvpush_operation']
@@ -697,7 +669,7 @@ class Rv(object):
 		                  'input_string': input_string}
 		noMovieAudio = ['-noMovieAudio', ''][self.rv_options['play_audio']]
 
-		if self.use_session():
+		if rvpush_operation!='merge':
 			cmd = ('"{rvpush_exe}" -tag {tag} {rvpush_operation} {input_string}'.format(**format_strings))
 			if os.name=='nt':
 				cmd = cmd.replace('/','\\')

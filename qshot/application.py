@@ -255,27 +255,17 @@ class QshotPreferences(qshot.core.preferences.Preferences):
 	        'volume': 0,
 	        'play_audio': True,
 	        'auto_play': True,
-	        'loop': True,
-	        'drittkula': 123
-	    },
-	    'dritesuppa': 123,
-	    'tryne': {
-	        'basje': 'rompe'
+	        'loop': True
 	    },
 	    'playPrefs': {
 	            'play_with':       'rv',
-	            'FOO': 1,
-	            'FOOBARF': [1,2,3],
 	            'fullscreen':      False,
-	            'quicktime_in_rv': True,
-	            'session_beta':    True,
 	            'format':          'proxy',
+				'prioritize_mov':  True,
 	            'play_audio':      True,
 	            'rvpush':          'set',
 	            'skip_omit':       False,
 	            'skip_subshots':   False,
-	            'faster_server':   False,
-	            #qshot.constants.RV_FAST: False,
 	            'audio_offset':     0,
 	            'take_version':     '1k',
 	            'matte':            (None,None),

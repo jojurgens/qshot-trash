@@ -6,7 +6,6 @@ from qshot.programs.rv import _AudioPath, _AudioOffset, _SourcePath, _FrameNumbe
 import qshot.projectpaths.version_path as version_path
 
 LOG = loggers2.getLogger(__name__)
-PLAY_QUICKTIME_HACK = qshot.HOSTNAME in ('virtuell01',) # 2016-01-12 13:33:20
 DEFAULT_FPS = 24 # dbconfig
 PLAY_MOVIES = True
 

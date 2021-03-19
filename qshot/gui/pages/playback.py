@@ -170,14 +170,6 @@ class PlaybackSettingsMenu(SettingsMenu):
 
 		self.addSeparator()
 
-		# @we093ye30 Playback from alternative server. Deprecated, but keep it
-		# in case we need to test something w different servers
-##		self.createAction('Load from Qfile02', c.RV_FAST,
-##		                  lambda x: self.setSettingsValue(c.RV_FAST, x),
-##		                  tooltip = "Sabeltann only: Play footage from new server",
-##		                  checked = self.config_global.playback.get(c.RV_FAST, False))
-
-
 		if CONFIG.debug['show_menu_labels']:
 			qth.makeAction(self, 'm-2232')
 
@@ -246,37 +238,6 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  checked = PLAYBACK['rvpush'] == 'merge',
 		                  checkable = True,
 		                  tooltip = 'Add the footage to the playback in the last opened Rv player. This does not work with audio.')
-
-	# Old Quicktime playback stuff. Currently not in use
-	"""
-	def _actions_playWithQuicktime(self):
-		PLAYBACK = self.settings()
-
-		if 1:#self.config_page['page_type'] in ('Shot','Sequence'):
-			self._actionGroups['proxy_quicktime_rv'] = QtGui.QActionGroup(self, enabled=True)
-			self._actionGroups['proxy_quicktime_rv'].setExclusive(True)
-
-			if not PLAYBACK.get('play_with'):
-				PLAYBACK['play_with'] = 'rv' # probly dont need
-			if self.config_page['project']['code']=="solan2":
-				quicktime = self.createAction('Play with Quicktime', 'play_quicktime',
-				                              lambda x: self.setSettingsValue('play_with', 'quicktime'),
-				                              self._actionGroups['proxy_quicktime_rv'],
-				                              checked=PLAYBACK['play_with'] == 'quicktime')
-##			rv = self.createAction('Play in Rv', 'play_rv', self._actionGroups['proxy_quicktime_rv'],
-##		               lambda x: self.setSettingsValue('play_with', 'rv'),
-##		               checked=PLAYBACK['play_with'] == 'rv')
-##			# 2.2.8 djv
-##			djv = self.createAction('Play in Djv', 'play_djv', self._actionGroups['proxy_quicktime_rv'],
-##		               lambda x: self.setSettingsValue('play_with', 'djv'),
-##		               checked=PLAYBACK['play_with'] == 'djv')
-##			djv = self.createAction('Auto Select Djv/Rv', 'play_some_djv', self._actionGroups['proxy_quicktime_rv'],
-##		               lambda x: self.setSettingsValue('play_with', 'play_some_djv'),
-##		               checked=PLAYBACK['play_with'] == 'play_some_djv')
-			self.addSeparator()
-		else:
-			PLAYBACK['play_with'] = 'rv'
-	"""
 
 	# Matte settings - Stop motion only
 	def _actions_matte(self):
@@ -396,7 +357,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 
 		self._actions['play_audio'].setChecked(options['play_audio'])
 
-		play_in_rv = options['play_with'] not in ('djv','quicktime')
+		play_in_rv = options['play_with'] == 'rv'
 		for k in ['matte_185_66','rvpush_new', 'setAudioOffset',
 	              'rvpush_replace','raw','matte','rvpush_merge',
 	              'matte_185_100', 'crop_185',]:
@@ -417,9 +378,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 		#if options['rvpush']=='merge':
 		self._actions['rvpush_new'].setChecked(True)
 		self._actions['rvpush_merge'].setChecked(options['rvpush']=='merge')
-		#elif options['rvpush']=='set':
 		self._actions['rvpush_replace'].setChecked(options['rvpush']=='set')
-		#else:
 ##
 ##			#self._actions['rvpush_new'].setChecked(options['rvpush']=='')
 ##			#self._actions['rvpush_replace'].setChecked(options['rvpush']=='set')
@@ -453,15 +412,6 @@ class PlaybackButtons(object):
 		                                qicons2.film.play_smallArrow_darktheme,
 		                                lambda *x: self.play_selected.emit(),
 		                                objectName = self.objectName()+'/playSelectedButton',
-		                                tooltip = 'Play Selected in Rv (Spacebar)')
-		return self.play_selected_button
-
-
-	def add_play_quicktime_button(self, owner, layout, label='Play Quicktime', w=25, h=20):
-		self.play_quicktime_button = widgets.createIconButton(
-		                                owner, layout, label,
-		                                qicons2.filetypes.mov,
-		                                lambda *x: self.signal_command.emit('play_quicktime_sjksjk', {}),
 		                                tooltip = 'Play Selected in Rv (Spacebar)')
 		return self.play_selected_button
 
@@ -763,8 +713,6 @@ if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 	settings = {
 	    'fullscreen':      False,
-	    'quicktime_in_rv': True,
-	    'session_beta':    True,
 	    'format':          'proxy',
 	    'play_audio':      True,
 	    'rvpush':          'set',

@@ -225,7 +225,6 @@ class Config2(Config):
 
 def _test():
 	pcache = Config()
-	assert pcache.get('rv_play_quicktime_in_rv') is True
 	assert pcache.get_all('take_tail') == {'-default': 6}
 	assert pcache.get_userprefs('jo') is None
 	assert pcache.get(None, 'project_types') \

@@ -13,10 +13,6 @@ JOIN_PATH = 'join_path'
 VERSION_HACK_this_is_the_step_we_want = 'VERSION_HACK_this_is_the_step_we_want'
 show_selected_step_only = 'show_selected_step_only'
 
-# @we093ye30 Playback from alternative server. Deprecated,
-# but keep it in case we need to test something w different servers
-RV_FAST = 'faster_server'
-
 # Refactoring Assetfile; Asset.files etc
 # The table and properties will be renamed eventually
 GALLERY = 'Assetfile'

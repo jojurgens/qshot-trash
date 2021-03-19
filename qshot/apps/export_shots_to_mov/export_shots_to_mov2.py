@@ -71,8 +71,7 @@ _OPTIONS = {'audio_offset': 0,
             'playback_range': {},
             'max_width': 1920,
             'max_height': 1080,
-            'rvpush': 'set',
-            'session_beta': True}
+            'rvpush': 'set'}
 
 FLAGS = {
     'project': '',
