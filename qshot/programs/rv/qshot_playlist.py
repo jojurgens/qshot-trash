@@ -309,7 +309,7 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		source = _SourcePath(version['path_fullres'], '_add_shot > fullres')
 
 	else:
-		if version['path_movie'] and PLAY_MOVIES:
+		if version['path_movie'] and OPTIONS['prioritize_mov']:
 			force_imgseq = False
 			if version['path_proxy']:
 				# If both imseq and movie on version, check date on both and play newest.
@@ -317,9 +317,10 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 				mov = Path(version['path_movie_resolved'])
 				img = Path(version['path_proxy'])
 				imgfiles = img.parent.files(['*.jpg', '*png'])
-				newest = max([img.modified().datetime for img in imgfiles])
-				if newest > mov.modified().datetime:
-					force_imgseq = True
+				if imgfiles:
+					newest = max([img.modified().datetime for img in imgfiles])
+					if newest > mov.modified().datetime:
+						force_imgseq = True
 
 			if force_imgseq:
 				source = _SourcePath(version['path_proxy'], '_add_shot > movie, but imgseq is newer')
@@ -384,19 +385,19 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 def _add_version(playback_shots, version, OPTIONS):
 	source, audio, audio_offset_frames = None, None, 0
 	play_movie = False
-	if version['path_movie'] and PLAY_MOVIES:
+	if version['path_movie'] and OPTIONS['prioritize_mov']:
 		# This is the same code as in _add_shot - we'll merge it once both are stable
-		#force_imgseq = False
 		if version['path_proxy']:
 			# If both imseq and movie on version, check date on both and play newest.
 			# This is just a temp fix while we're switching from img seq to mov based playback
 			mov = Path(version['path_movie_resolved'])
 			img = Path(version['path_proxy'])
 			imgfiles = img.parent.files(['*.jpg', '*png'])
-			newest = max([img.modified().datetime for img in imgfiles])
-			if newest < mov.modified().datetime:
-				# mov is newer, so we'll play that
-				play_movie = True
+			if imgfiles:
+				newest = max([img.modified().datetime for img in imgfiles])
+				if newest < mov.modified().datetime:
+					# mov is newer, so we'll play that
+					play_movie = True
 		else:
 			# No imseq on version, so play movie
 			play_movie = True
@@ -636,7 +637,6 @@ def _add_slate(e):
 		'audio_offset_frames': 0,
 		'hello-get_playlist_from_shotlist': '33jhdfo3'
 	}
-
 
 
 def _set_fps(cut, rv_options):

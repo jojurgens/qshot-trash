@@ -298,23 +298,27 @@ class PlaybackSettingsMenu(SettingsMenu):
 		self._actionGroups['proxy_fullres'].setExclusive(True)
 
 		formatMenu =  QtGui.QMenu(self)
-		formatMenu.setTitle("Highres/Proxy")
-		label_proxy   = 'Use Proxy (jpg/png)'
-		label_fullres = 'Use Fullres (exr/dpx/raw)'
+		formatMenu.setTitle("Highres/Proxy/Mov")
 		#tip_proxy   = 'Play compressed proxy/lowres version (usually jpg/png)'
 
 		# proxy
-		self.createAction(label_proxy,   'proxy',
+		self.createAction('Use Proxy (jpg/png/mov)', 'proxy',
 		                  lambda x: self.setSettingsValue('format', 'proxy'),
 		                  self._actionGroups['proxy_fullres'],
 		                  checked=PLAYBACK['format']!='fullres',
-		                      parent=formatMenu)
+						  parent=formatMenu)
 
 		# fullres
-		self.createAction(label_fullres, 'fullres',
+		self.createAction('Use Fullres (exr/dpx/raw)', 'fullres',
 		                  lambda x: self.setSettingsValue('format', 'fullres'),
 		                  self._actionGroups['proxy_fullres'],
 		                  checked=PLAYBACK['format']=='fullres',
+		                  parent=formatMenu)
+
+		self.createAction('Play Movie when both ImSeq and Mov Exist', 'prioritize_mov',
+		                  lambda x: self.setSettingsValue('prioritize_mov',
+														  not PLAYBACK['prioritize_mov']),
+		                  checked=PLAYBACK['prioritize_mov'],
 		                  parent=formatMenu)
 		self.addAction(formatMenu.menuAction())
 
@@ -388,6 +392,7 @@ class PlaybackSettingsMenu(SettingsMenu):
 		self._actions['skip_omit'].setChecked(options.get('skip_omit') is True)
 		#self._actions['skip_subshots'].setChecked(options.get('skip_subshots') is True)
 		self._actions['audio_offset'].setChecked(options.get('audio_offset') not in (None,'','0',0))
+		self._actions['prioritize_mov'].setEnabled(options.get('format')=='proxy')
 
 
 
