@@ -209,14 +209,14 @@ Do you still want to resume shooting?"""
 			self._emitValuesChanged('status', status)
 
 	def slateButtonClicked(self, which):
-		self._log.debug('')
+		self._log.nag('')
 		if which==1:
 			if self._slateValues['status'] in ('wtg', 'rdy', '', None):
 				self._emitValuesChanged('status', {'status': 'ip'})
 				self._setSlateStatusButtons('ip')
 
 	def values(self, changedOnly=False):
-		self._log.debug('')
+		self._log.nag('')
 		values = {}
 		warn = False
 		for name, widget in self.gui.__dict__.items():
@@ -265,7 +265,7 @@ Do you still want to resume shooting?"""
 			if ',' in v:
 				qth.setValue2(w, v.replace(',', '.'))
 		values = self._getSlateFormValues(changedOnly=True)
-		print('Emit changes: %s (triggered by %s widget)' % (values, name))
+
 		self._log.debug('Emit changes: %s (triggered by %s widget)' % (values, name))
 		self._slateValues.update(values)
 		self.slateUpdatedSignal.emit(values)

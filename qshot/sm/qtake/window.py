@@ -1,6 +1,6 @@
 from __future__ import print_function
 
-__version__ = '2.0-beta3'
+__version__ = '2.1'
 
 import os, time, sys, time
 import subprocess
@@ -262,7 +262,7 @@ class QTakeWindow(QtGui.QMainWindow):
 			return
 		if not self.slate:
 			return
-		self._log.debug('')
+		self._log.debug(unicode(values))
 		values.update({'entity_type': 'Slate', 'id': self.slate['id']})
 		changes = self.app.update_slate(**values)
 		if changes:

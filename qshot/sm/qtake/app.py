@@ -130,10 +130,10 @@ class Qtake(object):
 			metafile.parent.mkdir()
 		with open(metafile, 'w') as f:
 			json.dump(takedata, f, indent=4, sort_keys=True)
-		self._log.debug('Created take %s' % _entity_hash(take))
+		self._log.debug('Wrote json file to %s' % metafile)
 
 	def update_slate(self, **values):
-		#self._log.debug('')
+		self._log.info(unicode(values))
 		slate = api.find_one('Slate', id=self.slate['id'], map_entity=True)
 
 		changes = {}
@@ -149,17 +149,20 @@ class Qtake(object):
 			    and not (guiValue in ('', None) and dbValue in ('', None))
 				and not (guiValue==0 and dbValue is None)):
 				msg = ("Change %s from '%s' to '%s'" % (k, dbValue, guiValue))
-				self._log.debug(msg); print(msg)
+				self._log.info(msg); print(msg)
 				changes[k] = guiValue
 				slate.setattr(k, guiValue)
 
 		if changes:
-			print('Commit %i changes on %s: %s' % (len(changes), _entity_hash(slate), changes))
-			self._log.debug('Commit %i changes on %s: %s' % (len(changes), _entity_hash(slate), changes))
+			# Update database
+			msg = ('Commit {count} change{s} on {code}/{id}: {changes}'
+			      .format(count=len(changes), changes=changes,
+			              s='' if len(changes)==1 else '', **slate))
+			self._log.debug(msg); print(msg)
+
 			changes.update({'entity_type': 'Slate', 'id': slate.id})
 			self.slate.update(changes)
 			slate.commit()
-			print('Updasted slate %s' % _entity_hash(slate))
 
 			self.slate = api.find_one('Slate', id=self.slate['id'], map_entity=False)
 
