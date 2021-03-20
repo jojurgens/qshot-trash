@@ -123,7 +123,8 @@ class Qtake(object):
 			'camera_assistant': slate['camera_assistant'],
 			'qshot_version':    qshot.__version__
 			}
-
+		if qshot.HOSTNAME=='joju':
+			return
 		# Write the qshot.json metadata file
 		metafile = Path(paths['xml']).parent / 'qshot.json'
 		if not metafile.parent.exists():
@@ -142,9 +143,24 @@ class Qtake(object):
 				print('No', k)
 				continue
 			guiValue, dbValue = values[k], slate[k]
-			#if k=='unit':
-			#	guiValue = int(guiValue) or None
 
+			# ..................................................................
+			# Hackfix for ugly bug that makes values disappear from the slate
+			if dbValue not in (None, '') and guiValue in (None, ''):
+				msg = ('Tried setting empty value on %s (%s&%i)'
+				       % (k, slate.code, slate.id))
+				self._log.warn(msg); print(msg)
+				qshot.report_message(msg)
+				continue
+
+			if guiValue=='x':
+				guiValue = ''
+			elif guiValue==-1:
+				guiValue = None
+			# ..................................................................
+
+			# Add current column/value to list of changes if it's diferent from the
+			# corresponding value on slate
 			if (dbValue != guiValue
 			    and not (guiValue in ('', None) and dbValue in ('', None))
 				and not (guiValue==0 and dbValue is None)):
@@ -166,7 +182,7 @@ class Qtake(object):
 
 			self.slate = api.find_one('Slate', id=self.slate['id'], map_entity=False)
 
-			if any([k in changes for k in ('lens', 'camera', 'setup', 'hdri')]):
+			if any([k in changes for k in ('lens', 'camera', 'setup', 'hdri', 'rotate')]):
 				self.update_take_metadata_files()
 			return changes
 		else:
