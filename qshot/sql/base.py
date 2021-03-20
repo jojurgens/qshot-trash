@@ -295,7 +295,7 @@ class Base(object):
 		# OH MY GOD I HOPE THIS WORKS!!!!! 2020-01-22
 		if session:
 			if not session.is_active:
-				sqh.replace_sessions(caller='Base._auto_replace_session 2', print_=True)
+				sqh.replace_sessions(caller='Base._auto_replace_session 2', echo=True)
 
 			# How long has the session been open?
 			session_age = (dt.datetime.now() - session._OPENED).seconds
@@ -303,7 +303,7 @@ class Base(object):
 				# Database connection has been open longer than what is allowed.
 				# Replace with a new one
 				print('_auto_replace_session() - session age: %i sec', session_age)
-				sqh.replace_sessions(caller='Base._auto_replace_session 1', print_=True)
+				sqh.replace_sessions(caller='Base._auto_replace_session 1', echo=True)
 
 	@classmethod
 	def commit(cls, auto_reconnect=True, quiet=False,
@@ -352,7 +352,7 @@ class Base(object):
 					qshot.sql.EXCEPTION_CALLBACK('commit', err)
 
 				if auto_reconnect:
-					sqh.replace_sessions(caller='commit', exception=err, print_=True)
+					sqh.replace_sessions(caller='commit', exception=err, echo=True)
 
 		if events is not None:
 			qshot.sql.events.NO_EVENTS2 = current_event_state

@@ -97,7 +97,7 @@ class MaintenanceApp(qshot.core.Application):
 	def cleanup_task_users(self, events=True, print_=True):
 		for prj in self.projectnames:
 			cleanup_task_users(prj, events=events)
-			sqh.replace_sessions(_log_warning=False)
+			sqh.replace_sessions()
 
 	def update_sequence_summaries(self, events=True):
 		for prj in self.projectnames:
@@ -111,7 +111,7 @@ class MaintenanceApp(qshot.core.Application):
 	def note_set_links(self, events=True):
 		for prj in self.projectnames:
 			note_set_links(prj, events=events, print_=True)
-			sqh.replace_sessions(_log_warning=False)
+			sqh.replace_sessions()
 
 	def task_set_thumbnail_asset(self, events=False):
 		for prj in self.projects:
@@ -121,7 +121,7 @@ class MaintenanceApp(qshot.core.Application):
 		for prj in self.projectnames:
 			print('task_set_thumbnail_shot '+prj)
 			task_set_thumbnail_shot(prj, events=events)
-			sqh.replace_sessions(_log_warning=False)
+			sqh.replace_sessions()
 
 	def version_set_shotseqname(self, events=True):
 		for prj in self.projectnames:

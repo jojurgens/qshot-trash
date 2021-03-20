@@ -126,18 +126,13 @@ def execute(*args, **kwargs):
 	qshot.RAISE_HELL('sqh.execute')
 	return sqh._sq_exe(*args, **kwargs)
 
-def replace_sessions(caller='', print_=False, exception=None, _log_warning=True):
-	if caller not in ('qload.gui.filelistMainWidget.loadShit', 'Pagemanager.addPage',
-					  'GET_FUCKSHIT' 'api._update_declara2tive'):
-		caller # breakpoint helper
-	if _log_warning:
-		_LOG.warn("Replace SQL session (caller='%s')")
+def replace_sessions(caller='', echo=False, exception=None, **swallow):
 	if os.getenv('QSHOT_SQLITE'):
 		return
 
 	assert exception is None or isinstance(exception, Exception), TypeError
 	assert caller is None or isinstance(caller, basestring), TypeError
-	assert print_ is None or isinstance(print_, bool), TypeError
+	assert echo is None or isinstance(echo, bool), TypeError
 
 	tm = time.time()
 	import session
@@ -157,9 +152,8 @@ def replace_sessions(caller='', print_=False, exception=None, _log_warning=True)
 				print(repr(err))
 
 	# Reload session, in order to reset global variables
-	SHOW_DIALOG_HACK = getattr(session.SESSION, 'SHOW_DIALOG_HACK', None)
 	reload(session)
-	session.SHOW_DIALOG_HACK = SHOW_DIALOG_HACK
+	session.setup_session()
 
 	if qshot.sql.SESSION_AS_LIST:
 		if Base._SESSION:
@@ -170,29 +164,23 @@ def replace_sessions(caller='', print_=False, exception=None, _log_warning=True)
 		Base._SESSION = session.SESSION
 	events.EventLog._SESSION = session.EVENTLOG_SESSION
 
-	if SHOW_DIALOG_HACK:
-		# Stupid hack used when testing this from the Qshot debug menu
-		# Might wanna show this dialog to everyone? Or do we show something less
-		# developer'y already?
-		SHOW_DIALOG_HACK(('Lost connection to the database, so had to reconnect.'
-		                  ' If you were in the middle of saving something, your'
-		                  ' data may have been lost.'
-		                  '<br><br><font color=grey>New session: %s<br>%s<br>%s</font>')
-		                 % (round(time.time()-tm, 3),
-		                    str(session.SESSION).replace('<','').replace('>',''),
-		                    str(session.EVENTLOG_SESSION).replace('<','').replace('>','')))
+	##SHOW_DIALOG_HACK(('Lost connection to the database, so had to reconnect.'
+    ##                  ' If you were in the middle of saving something, your'
+    ##                  ' data may have been lost.'
+    ##                  '<br><br><font color=grey>New session: %s<br>%s<br>%s</font>')
+    ##                 % (round(time.time()-tm, 3),
+    ##                    str(session.SESSION).replace('<','').replace('>',''),
+    ##                    str(session.EVENTLOG_SESSION).replace('<','').replace('>','')))
 
-	msg = ('%s>replace_sessions(): NEW SESSION in %s sec: %s (replacing %s)'
-		      % (caller, round(time.time()-tm, 3),
-		         str(session.SESSION).split(' at')[-1].split('>')[0],
-		         old_session))
-	if print_:
+	msg = ('Created new session in %2f sec (called by %s)'
+	       % (time.time()-tm, caller))
+	if echo:
 		print(msg)
 		_LOG.info(msg)
 	else:
 		_LOG.debug(msg)
 
-	# Remove saved user from LoggedInUser, since it belongs to an expired session?
+	# Remove saved user from LoggedInUser, since it belongs to an expired session
 	qshot.LoggedInUser.clear()
 	return session.SESSION
 

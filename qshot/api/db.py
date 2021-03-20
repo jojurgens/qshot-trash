@@ -185,7 +185,7 @@ def execute_query(*args, **kwargs):
 
 def _mysqldb_execute_query(statement,
 """
-
+##_QUERY_COUNT = {'x':0}
 def execute_query(statement,
             query_name = '',
             connection = None,
@@ -225,6 +225,8 @@ def execute_query(statement,
 		else:
 			# c:\qvisten_pipeline\python\py27-x64\MySQLdb\cursors.py
 			cursor = cursor or connection.cursor()
+			##_QUERY_COUNT['x'] += 1
+			##print('%i: %s # 3928371'% (_QUERY_COUNT['x'], x))
 			result = cursor.execute(x)
 			timing['execute'] = time.time() - tm
 			return cursor

@@ -69,7 +69,7 @@ if 1:
 	                 query_name = ''):
 		caller += 'reader.GET_FUCKSHIT > '
 		if not qshot.DEBUGMODE:
-			sqh.replace_sessions(caller='GET_FUCKSHIT', print_=False, _log_warning=False) # reconnect before running main QShot gui load
+			sqh.replace_sessions(caller='GET_FUCKSHIT') # reconnect before running main QShot gui load
 
 		if entity_type == 'Config':
 			return get_dbconfig(filters)

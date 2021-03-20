@@ -392,7 +392,6 @@ class _DebugMenuActions(object):
 	def destroySession(self):
 		from qshot.sql.model import Shot
 		from qshot.sql.session import SESSION
-		SESSION.SHOW_DIALOG_HACK = self.appx.gui.show_info
 		try:
 			shot = Shot(code=[1,2,3])
 			shot.add_to_session()
