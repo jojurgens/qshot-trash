@@ -1,6 +1,6 @@
 from __future__ import print_function
 
-__version__ = '2.1'
+__version__ = '2.2'
 
 import os, time, sys, time
 import subprocess
