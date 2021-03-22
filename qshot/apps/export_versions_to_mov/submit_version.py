@@ -1,7 +1,7 @@
 import os
 import sys
 from datetime import datetime
-from qshot import Path, api, NULL
+from qshot import Path, api, NULL, constants
 import qshot.projectpaths as pp
 import qshot.projectpaths.version_path as vp
 
@@ -57,6 +57,8 @@ def submit(version, moviepath='', batch_id=None, force=False):
 	sourcepath =  os.path.normpath(proxypath) % v.source_in
 	outpath = Path(moviepath or vp.movie_path(v))
 
+	audio, audio_offset = _get_audio(v)
+
 	print('-'*100)
 	print('%s (%i-%i) - %s' % (v.code, v.source_in, v.source_out, sourcepath))
 
@@ -73,15 +75,36 @@ def submit(version, moviepath='', batch_id=None, force=False):
 						 date = datetime.now().strftime('%Y-%m-%d'),
 						 batch_id = (' #%s' % batch_id) if batch_id else ''))
 	jobs = do_submit(name = jobname,
-					source = sourcepath,
-					dest = os.path.normpath(outpath),
-					start = v.source_in,
-					end = v.source_out,
-					batchname = batchname,
-					version_id = v.id,
-					fps = v.project.fps or 24
+					 source = sourcepath,
+					 dest = os.path.normpath(outpath),
+					 start = v.source_in,
+					 end = v.source_out,
+					 batchname = batchname,
+					 version_id = v.id,
+					 audio = audio,
+					 audio_offset = audio_offset,
+					 fps = v.project.fps or constants.FPS_DEFAULT
 					)
 	return jobs
+
+def _get_audio(v):
+	if v.audio:
+		audio = v.audio
+		audio_offset = v.audio_offset
+	elif v.shot:
+		audio = v.shot.audio
+		audio_offset = v.shot.audio_offset
+	else:
+		return None, None
+	if audio and ':' not in audio and not audio.replace('\\', '/').startswith('//'):
+		audio = os.path.normpath(v.project.path_root + '/' + audio)
+	if audio_offset:
+		fps = v.project.fps or constants.FPS_DEFAULT
+		audio_offset_seconds = audio_offset / (audio_offset * -1)
+	else:
+		audio_offset_seconds = 0
+	return audio, audio_offset_seconds
+
 submit_version = submit
 
 
@@ -181,7 +204,6 @@ def do_submit(name, source, dest, start, end, batchname='', fps=24.0,
 
 
 def update_version(version, moviepath, force=1, metadata=None, echo=True):
-	from qshot import api
 	version = api.resolve('Version', version)
 	print('Resolved %s' % version)
 
@@ -239,4 +261,4 @@ if __name__=='__main__':
 	#batch_submit('traktorbanen')
 	#batch_submit('kardemommeby', seqs='q666.0', force=True, batch_id=7) # step=['previz', 'anim'],
 	#batch_submit('knutsen', versions='q002.5_s002.0_render_main-v672', force=True, batch_id=8) # step=['previz', 'anim'],
-	batch_submit('knutsen', seqs='q002.5', force=True, batch_id=8) # step=['previz', 'anim'],
+	batch_submit('knutsen', seqs='q002.5', step='comp', force=True, batch_id=9) # step=['previz', 'anim'],
