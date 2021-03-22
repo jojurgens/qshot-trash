@@ -286,9 +286,6 @@ class QshotPreferences(qshot.core.preferences.Preferences):
 	                                 }}}
 	    }
 
-	##def __init__(self, *args, **kwargs):
-	##	super(QshotPreferences, self).__init__(*args, **kwargs)
-
 QshotApp._cls_preferences = QshotPreferences
 
 

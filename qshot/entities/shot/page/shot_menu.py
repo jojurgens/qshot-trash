@@ -186,14 +186,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		folders_submenu.setIcon(qicons.folders.folder_mov.getQIcon()) # (qicons.filetypes.mov.getQIcon())
 		parent.addAction(folders_submenu.menuAction())
 
-##	def _projectpaths_from_selection(self):
-##		self.projectpaths = _projectpaths_from_selected(self.first['sourcedata'])
-##		return self.projectpaths
-##
-##	def _shotpaths_from_selection(self):
-##		self.shotpaths = _shotpaths_from_selected(self.first['sourcedata'])
-##		return self.shotpaths
-##
 	def removeFromSlate(self):
 		import qshot.entities.slate.page.slate_actions as slate_actions
 		slate_actions.remove_shot(self.parentPage, self.selectedEntities())
