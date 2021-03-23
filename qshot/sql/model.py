@@ -272,9 +272,12 @@ class User(_b.EntityBase, DeclarativeBase,
            _b.Thumbnail_mixin):
 	__tablename__ =  cap('User')
 
-	firstname     = sq.Column(sq.String(64),  default='')
-	lastname      = sq.Column(sq.Unicode(64), default=u'')
+	firstname     = sq.Column(sq.String(96),  default='')
+	middlename    = sq.Column(sq.Unicode(96), default=u'')
+	lastname      = sq.Column(sq.Unicode(96), default=u'')
 	shortname     = sq.Column(sq.Unicode(64), default=u'')
+	fm_shortname  = sq.Column(sq.Unicode(96), default=u'')
+	fm_nickname   = sq.Column(sq.Unicode(96), default=u'')
 	#ms_project_name=sq.Column(sq.Unicode(64))
 	aliases       = sq.Column(sq.Unicode(256),
 	                          default=u'', nullable=False,
