@@ -1,3 +1,4 @@
+from __future__ import print_function, division
 import os
 import sys
 from datetime import datetime
@@ -11,7 +12,8 @@ except ImportError:
 	sys.path.append(r'\\qfile02\repository\api\python')
 
 
-def batch_submit(project, step=None, seqs='', shots='', versions='', force=False, batch_id=None, moviepath=''):
+def batch_submit(project, step=None, seqs='', shots='', versions='',
+				 force=False, batch_id=None, moviepath=''):
 	#def _code_or_id_clause()
 	filters = []
 	filters.append(['projectname', 'is', project])
@@ -44,6 +46,7 @@ def batch_submit(project, step=None, seqs='', shots='', versions='', force=False
 			jobs.append(job)
 	return jobs
 
+
 def submit(version, moviepath='', batch_id=None, force=False):
 	v = version
 	if v._filetypes=='mov' and not force:
@@ -55,9 +58,13 @@ def submit(version, moviepath='', batch_id=None, force=False):
 		proxypath = proxypath.replace(proxypath.ext, '.'+proxypath.ext2[1:])
 
 	sourcepath =  os.path.normpath(proxypath) % v.source_in
-	outpath = Path(moviepath or vp.movie_path(v))
+	outpath = Path(moviepath or vp.movie_path(v, 'dnxhd'))
 
-	audio, audio_offset = _get_audio(v)
+	if v.length < 6:
+		# Don't bother with audio on single rame or very short renders
+		return None, 0
+	else:
+		audio, audio_offset = _get_audio(v)
 
 	print('-'*100)
 	print('%s (%i-%i) - %s' % (v.code, v.source_in, v.source_out, sourcepath))
@@ -74,6 +81,8 @@ def submit(version, moviepath='', batch_id=None, force=False):
 				 .format(prj = v.projectname,
 						 date = datetime.now().strftime('%Y-%m-%d'),
 						 batch_id = (' #%s' % batch_id) if batch_id else ''))
+
+	job_extra, plugin_extra = _get_extra_info(version)
 	jobs = do_submit(name = jobname,
 					 source = sourcepath,
 					 dest = os.path.normpath(outpath),
@@ -82,8 +91,10 @@ def submit(version, moviepath='', batch_id=None, force=False):
 					 batchname = batchname,
 					 version_id = v.id,
 					 audio = audio,
-					 audio_offset = audio_offset,
-					 fps = v.project.fps or constants.FPS_DEFAULT
+					 #audio_offset = audio_offset,
+					 fps = v.project.fps or constants.FPS_DEFAULT,
+					 jobdata = job_extra,
+					 plugindata = plugin_extra
 					)
 	return jobs
 
@@ -98,33 +109,64 @@ def _get_audio(v):
 		return None, None
 	if audio and ':' not in audio and not audio.replace('\\', '/').startswith('//'):
 		audio = os.path.normpath(v.project.path_root + '/' + audio)
+	#if audio_offset:
+	#	fps = v.project.fps or constants.FPS_DEFAULT
+	#	audio_offset_seconds = audio_offset / (fps * -1)
+	#else:
+	#	audio_offset_seconds = 0
 	if audio_offset:
-		fps = v.project.fps or constants.FPS_DEFAULT
-		audio_offset_seconds = audio_offset / (audio_offset * -1)
-	else:
-		audio_offset_seconds = 0
-	return audio, audio_offset_seconds
+		print('Unsupported argument because Deadline sucks: audio_offset')
+
+	return audio, 0
 
 submit_version = submit
 
-
+import socket
 _JOB_DEFAULTS =  {
 		'Plugin': 'RVIO',
 		'Pool':  'windows',
 		'Group': 'rvio',
 		'Username': os.getenv('USERNAME', os.getenv('USER')),
-		#'Priority':   qbjob['priority'],
+		'MachineName': socket.gethostname(),
 		'OverrideJobFailureDetection':  True,
 		'FailureDetectionJobErrors':    10, #  number of errors it takes to trigger a job failure
 		'OverrideTaskFailuredetection': True,
 		'FailureDetectionTaskErrors':   1,
 	}
 
+def _get_extra_info(version):
+	job_extra = {
+		'ExtraInfo0': version.projectname,
+		'ExtraInfo1': version.seqname,
+		'ExtraInfo2': version.shotname,
+		'ExtraInfo3': '%s/%i' % (version.code, version.id),
+		'ExtraInfo4': version.step,
+		'ExtraInfo5': version.layer,
+		'ExtraInfo6': version.version_number,
+	}
+	plugin_extra = {
+		'version.projectname,': version.projectname,
+		'version.project_id,': version.project_id,
+		'version.seqname,': version.seqname,
+		'version.sequence_id,': version.sequence_id,
+		'version.shotname,': version.shotname,
+		'version.shot_id,': version.shot_id,
+		'version.code,': version.code,
+		'version.id,': version.id,
+		'version.step,': version.step,
+		'version.layer,': version.layer,
+		'version.version_number': version.version_number
+	}
+	return job_extra, plugin_extra
 
 def do_submit(name, source, dest, start, end, batchname='', fps=24.0,
-			  version_id=None, ):
+			  audio='', audio_offset=0.0, version_id=None,
+			  jobdata=None, plugindata=None):
 	from Deadline.DeadlineConnect import DeadlineCon
 	con = DeadlineCon('deadline.qvisten.no', 8082)
+
+	jobdata_override = jobdata
+	plugindata_override = plugindata
 
 	source, dest = Path(source), Path(dest)
 	jobdata = _JOB_DEFAULTS.copy()
@@ -134,16 +176,55 @@ def do_submit(name, source, dest, start, end, batchname='', fps=24.0,
 		'OutputFilename0': dest.name,
 		'OutputDirectory1': source.parent.str,
 		'OutputFilename1': source.name,
-		'BatchName': batchname
+		'BatchName': batchname,
+
+##		'ExtraInfo0': version.projectname,
+##		'ExtraInfo1': version.seqname,
+##		'ExtraInfo2': version.shotname,
+##		'ExtraInfo3': '%s/%i' % (version.code, version.id),
+##		'ExtraInfo4': version.step,
+##		'ExtraInfo5': version.layer,
+##		'ExtraInfo6': version.version_number,
+
+
+##		'TaskExtraInfoName0': 'inf0',
+##		'TaskExtraInfoName1': 'inf1',
+##		'TaskExtraInfoName2': 'inf2',
+##		'TaskExtraInfoName3': 'inf3',
+##		'TaskExtraInfoName4': 'inf4',
+##		'TaskExtraInfoName5': 'inf5',
+##		'TaskExtraInfoName6': 'inf6',
+##
+##		'version.projectname,': version.projectname,
+##		'version.seqname,': version.seqname,
+##		'version.shotname,': version.shotname,
+##		'version.code,': version.code,
+##		'version.id,': version.id,
+##		'version.step,': version.step,
+##		'version.layer,': version.layer,
+##		'version.version_number': version.version_number,
+##
+##
+##		'versiondata': {
+##			'version.projectname,': version.projectname,
+##			'version.seqname,': version.seqname,
+##			'version.shotname,': version.shotname,
+##			'version.code,': version.code,
+##			'version.id,': version.id,
+##			'version.step,': version.step,
+##			'version.layer,': version.layer,
+##			'version.version_number': version.version_number
+##		}
 	})
 
-	plugindata = {}#DEADLINE_API_SUCKS.copy()
-	plugindata.update({
+	plugindata = {
 		'CommandLine': '-outparams pix_fmt=yuv422p vcc:b=36000000',
 		'Layer0Input1': source,
 		'Layer0Input1StartFrame': start,
 		'Layer0Input1EndFrame': end,
 		'Layer0Name': 'main',
+		'Layer0AudioFiles': audio,
+		#'Layer0AudioOffset': audio_offset,
 		'LayerCount': 1,
 		'OutputCodec': 'dnxhd',
 		'OutputOverrideCodec': True,
@@ -153,30 +234,79 @@ def do_submit(name, source, dest, start, end, batchname='', fps=24.0,
 		'OutputResolutionWidth': 1920,
 		'OutputConvertSRGB': source.lower().endswith('.exr'),
 		'OutputFPS': fps,
-		'OutputFile': dest
-	})
-	dest.parent.mkdir()
+		'OutputFile': dest,
+
+
+
+##		'ExtraInfo0': version.projectname,
+##		'ExtraInfo1': version.seqname,
+##		'ExtraInfo2': version.shotname,
+##		'ExtraInfo3': '%s/%i' % (version.code, version.id),
+##		'ExtraInfo4': version.step,
+##		'ExtraInfo5': version.layer,
+##		'ExtraInfo6': version.version_number,
+
+
+
+
+##		'version.projectname,': version.projectname,
+##		'version.project_id,': version.project_id,
+##		'version.seqname,': version.seqname,
+##		'version.sequence_id,': version.sequence_id,
+##		'version.shotname,': version.shotname,
+##		'version.shot_id,': version.shot_id,
+##		'version.code,': version.code,
+##		'version.id,': version.id,
+##		'version.step,': version.step,
+##		'version.layer,': version.layer,
+##		'version.version_number': version.version_number,
+
+
+##		'versiondata': {
+##			'version.projectname,': version.projectname,
+##			'version.seqname,': version.seqname,
+##			'version.shotname,': version.shotname,
+##			'version.code,': version.code,
+##			'version.id,': version.id,
+##			'version.step,': version.step,
+##			'version.layer,': version.layer,
+##			'version.version_number': version.version_number
+##		}
+
+	}
+	if jobdata_override:
+		jobdata.update(jobdata_override)
+	if plugindata_override:
+		plugindata.update(plugindata_override)
 
 	rvio_job = con.Jobs.SubmitJob(jobdata, plugindata)
+	if isinstance(rvio_job, basestring):
+		raise RuntimeError(rvio_job)
+
+	dest.parent.mkdir()
 
 	print('Submit Rvio job %s'
 		  '\n\tsource: %s'
 		  '\n\t  dest: %s'
 		  % (rvio_job['_id'], source, dest))
 
+	if audio:
+		audio_args = ' -audio "%s"' % audio
+		#if audio_offset:
+		#	audio_args += ' -audio_offset %s' % audio_offset
+	else:
+		audio_args = ''
 	qshot_args = (' -deadline_job {dl}'
-				  ' -version_id {v}'
+				  ' -version_id {version_id}'
 				  ' -width 1920'
 				  ' -height 1080'
 				  ' -fps {fps}'
 				  ' -codec dnxhd'
 				  ' -params "pix_fmt=yuv422p vcc:b=36000000"'
+				  '{audio_args}'
 				  ' -source "{source}"'
 				  ' -dest "{dest}"').format(dl=rvio_job['_id'],
-											v=version_id,
-											fps=fps,
-											source=source,
-											dest=dest)
+											**locals())
 	qshot_job = {
 		'Name':    name.replace('(rvio,', '(python,') + ' update qshot',
 		'Plugin': 'Python',
@@ -197,28 +327,17 @@ def do_submit(name, source, dest, start, end, batchname='', fps=24.0,
 		'Version': 2.7,
 		'custom.dildo': 666,
 	}
+	if jobdata_override:
+		qshot_job.update(jobdata_override)
+	if plugindata_override:
+		qshot_job_plugin.update(plugindata_override)
 
 	qshot_job = con.Jobs.SubmitJob(qshot_job, qshot_job_plugin)
+	if isinstance(qshot_job, basestring):
+		raise RuntimeError(qshot_job)
+
 	print('Submit Qshot job %s' % qshot_job['_id'])
 	return rvio_job, qshot_job
-
-
-def update_version(version, moviepath, force=1, metadata=None, echo=True):
-	version = api.resolve('Version', version)
-	print('Resolved %s' % version)
-
-	if not force:
-		# Check if movie date in shot is same as date of file we're adding
-		moviepath = Path(moviepath)
-		if moviepath.exists():
-			if version.movie_date:
-				dates = (version.movie_date.strftime('%Y-%m-%d %H:%M:%S'),
-						 moviepath.modified().str)
-				if dates[0] == dates[1]:
-					print('Version movie data already updated')
-					return version, {}
-	changes = api.version.add_movie_to_version(version, moviepath, metadata=metadata)
-	return version, changes
 
 # -----------------------------------------------------------------------------
 
@@ -255,10 +374,17 @@ if __name__=='__main__':
 ##
 ##	if args.operation=='submit':
 ##		batch_submit(args.projectname, args.steps.split(','))
-##	elif  operation=='update_version':
-
 
 	#batch_submit('traktorbanen')
 	#batch_submit('kardemommeby', seqs='q666.0', force=True, batch_id=7) # step=['previz', 'anim'],
 	#batch_submit('knutsen', versions='q002.5_s002.0_render_main-v672', force=True, batch_id=8) # step=['previz', 'anim'],
-	batch_submit('knutsen', seqs='q002.5', step='comp', force=True, batch_id=9) # step=['previz', 'anim'],
+	batch_submit('kutoppen2', seqs='q002.0', #step='render', versions='q002.0_s002.0_render_main-v002',
+				 force=True, batch_id=16) # step=['previz', 'anim'],
+
+##from qshot import api
+##versions = api.find('Version', id=[158720, 153516, 156165, 158721, 158722, 152918, 156071, 158723, 153536, 158716, 158717, 156326, 152917, 158718, 156074, 153488, 158710, 158711, 156336, 153489, 158712, 158713, 156337, 152916, 158714, 158715, 156076, 156252, 158703, 153486, 158704, 156253, 158705, 152915, 158706, 156115, 158707, 153487, 158708, 156254, 158709, 153540, 158699, 156240, 158700, 171575, 152914, 158701, 156075, 158702])
+##for v in versions:
+##	name = v.code.replace(v.shotname+'_', '')
+##	print([name, v.code])
+##	v.setattr('name', name)
+##v.commit()

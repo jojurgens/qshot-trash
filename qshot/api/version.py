@@ -96,7 +96,8 @@ def create_version(project, shot, step, layer='main', filepath='',
 	version.commit()
 	return version
 
-def add_movie_to_version(version, filepath, metadata=None, update_version=True, commit=True):
+def add_movie_to_version(version, filepath, metadata=None, update_version=True,
+						 overwrite_metadata=False, commit=True):
 	filepath = Path(filepath)
 	filetypes = (version._filetypes or '').split(',')
 	filetypes.append(filepath.ext2)
@@ -121,7 +122,7 @@ def add_movie_to_version(version, filepath, metadata=None, update_version=True, 
 		changes['movie_outdated'] = version.newest > mov_date
 
 	if metadata:
-		if version._metadata:
+		if version._metadata and not overwrite_metadata:
 			version_metadata = eval(version._metadata)
 			version_metadata.update(metadata)
 			#version._metadata = str(version_metadata)

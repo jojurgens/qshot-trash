@@ -104,7 +104,6 @@ def build_debug_button(what, parent, parentLayout):
 	"""
 	Create Qt buttons that can be added to any gui for Wing debug, reloading
 	scripts and showing the log window."""
-	import qshot_deploy
 	import qshot.qt.qtwidgets as qtw
 	import qshot.icons2 as qicons
 	tips = {
