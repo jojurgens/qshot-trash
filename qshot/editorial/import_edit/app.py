@@ -10,6 +10,8 @@ TODO:
 * The implementation of Visitor pattern is stupid and confusing. Perhaps just
   use subclasses when customizing per-project import scripts (see _import_knerten5.py)
 * Model childNumber bug AFTER deleting shots! (Bug 3873874)
+
+2021> length not set on animatic versions
 """
 
 import imp

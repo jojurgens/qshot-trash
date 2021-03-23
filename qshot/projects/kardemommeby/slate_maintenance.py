@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 from __future__ import print_function
 import time
 
@@ -415,6 +416,8 @@ def set_shot_takes(project_id):
 	                    Slate.project_id==project_id,
 	                    joined_load=['shots', 'takes'])
 	for sl in slates:
+		if 'q666' in sl.code:
+			continue
 		for s in sl.shots:
 			if sorted(sl.takes)!=sorted(s.takes):
 				print('{slate} > {shot}\n\tAssign {takecount} takes:\n\t{takes}'

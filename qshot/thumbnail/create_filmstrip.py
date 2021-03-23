@@ -83,7 +83,11 @@ class CreateThumbnailFilmstrip(object):
 
 		if self.entity_type=='Version':
 			if self.is_movie:
-				self.length = ent.length
+				if ent.length:
+					self.length = ent.length
+				else:
+					print('Length is None on %s' % self.entity)
+					self.length = self.entity.source_out -self.entity.source_in +1
 			else:
 				# DragonFrame take hack - hq frames are a lot smaller, so quicker conversion
 				self._dragonframe_hq_hack(ent, self.path) # hack
