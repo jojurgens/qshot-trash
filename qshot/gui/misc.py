@@ -687,17 +687,16 @@ def showHistoryWindow(parent, entity_type, entity_id, standalone=False, column='
 	                 'projectname': 56,
 	                 'user': 50}
 	for code, typ, hid in [
-	    ('id', 'int', True),
-	    ('user', 'str', False),
+	    #('id', 'int', True),
 	    ('created_at', 'date', False),
+	    ('description', 'str', False),
 	    ('event_type', 'str', True),
-	    ('entity_type', 'str', True),
-	    ('entity_name', 'str', True),
+	    ('user', 'str', False),
+	    #('entity_type', 'str', True),
+	    #('entity_name', 'str', True),
 	    ('attribute_name', 'str', False),
 	    ('old_value', 'str', False),
 	    ('new_value', 'str', False),
-	    #('projectname', 'str', True),
-	    ('description', 'str', False)
 	    ]:
 		columns.append({
 		    'code': code,
@@ -705,6 +704,7 @@ def showHistoryWindow(parent, entity_type, entity_id, standalone=False, column='
 		    'name': ' '.join([x.capitalize() for x in code.split('_')]),
 		    'datatype': typ,
 		    'hidden': hid,
+			'html': code=='description',
 		    'width': column_widths.get(code, 50)
 		})
 
@@ -719,7 +719,7 @@ def showHistoryWindow(parent, entity_type, entity_id, standalone=False, column='
 ##		custcols = None
 	column_clause = (" AND attribute_name='%s'" % column) if column else ''
 	query = ("SELECT id, user, created_at, event_type, entity_type, entity_name, "
-	         "attribute_name, old_value, new_value, description FROM eventlog "
+	         "attribute_name, old_value, new_value FROM eventlog "
 	         "\nWHERE entity_type='%s' AND entity_id=%s %s "
 	         "\nAND attribute_name NOT IN ('_thumbnail','_metadata') "
 	         "\nORDER BY ID desc") % (entity_type, entity_id, column_clause)
@@ -727,14 +727,24 @@ def showHistoryWindow(parent, entity_type, entity_id, standalone=False, column='
 
 	for d in data:
 		for k in ('old_value','new_value'):
-			if d[k] == "''":
-				d[k] = ''
+			if d[k] in ("''", ''):
+				d[k] = 'None'
 			elif d[k]:
 				if d[k][0] =="'":
 					d[k] = d[k][1:]
 				if d[k][-1] =="'":
 					d[k] = d[k][:-1]
-
+		if d['event_type'] == 'update':
+			d['description'] = (u"{green}{user}{f} changed {green}{attribute_name}{f}"
+								 " on {entity_type} {pink}'{entity_name}'{f}"
+								 " from {yellow}{old_value}{f} to {yellow}{new_value}{f}"
+								 ).format(yellow = '<font color=lightgreen>',
+										  pink = '<font color=orange>',
+										  green = '<font color=yellow>',
+										  f = '</font>', **d)
+		elif d['event_type'] == 'create':
+			d['description'] =  (u"{username} created"
+								  " {entity_type} '{entity_name}'") % locals()
 
 	mainWindow = parent.topLevelWidget()
 
