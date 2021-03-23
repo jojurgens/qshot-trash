@@ -311,7 +311,7 @@ class QTakeWindow(QtGui.QMainWindow):
 			% str(err)
 		from qshot.lib.error_reporting import stacktrace
 		trace = stacktrace(err)
-		print('\n'.join(trace))
+		print(u'\n'.join(trace))
 
 		import qshot.qt.window as qtwin
 		self.errorMessage = qtwin.MessageDialog(self,

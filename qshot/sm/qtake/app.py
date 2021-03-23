@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 from __future__ import print_function
 __all__ = ['Qtake', 'iter_slates']
 
@@ -147,7 +148,7 @@ class Qtake(object):
 			# ..................................................................
 			# Hackfix for ugly bug that makes values disappear from the slate
 			if dbValue not in (None, '') and guiValue in (None, ''):
-				msg = ('Tried setting empty value on %s (%s&%i)'
+				msg = (u'Tried setting empty value on %s (%s&%i)'
 				       % (k, slate.code, slate.id))
 				self._log.warn(msg); print(msg)
 				qshot.report_message(msg)
@@ -164,7 +165,7 @@ class Qtake(object):
 			if (dbValue != guiValue
 			    and not (guiValue in ('', None) and dbValue in ('', None))
 				and not (guiValue==0 and dbValue is None)):
-				msg = ("Change %s from '%s' to '%s'" % (k, dbValue, guiValue))
+				msg = (u"Change %s from '%s' to '%s'" % (k, dbValue, guiValue))
 				self._log.info(msg); print(msg)
 				changes[k] = guiValue
 				slate.setattr(k, guiValue)
@@ -206,7 +207,7 @@ class Qtake(object):
 			paths = self.paths_local(take['layer'], take['takenum'])
 			metafile = Path(paths['xml']).parent / 'qshot.json'
 			if not metafile.exists():
-				print('Missing qshot.json: %s' % metafile)
+				print(u'Missing qshot.json: %s' % metafile)
 				self._write_take_jsonfile(self.slate, take, paths)
 				continue
 
@@ -222,7 +223,7 @@ class Qtake(object):
 				if (old != new
 					and not (old in ('', None) and new in ('', None))
 					and not (old in (None, '') and new in (0, '0') and k=='aperture')):
-					print('%s - update qshot.json %s: %s > %s'
+					print(u'%s - update qshot.json %s: %s > %s'
 						  % (take['code'], k, old, new))
 					takedata[k] = new
 					changed[k] = (old, new)
