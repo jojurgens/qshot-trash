@@ -124,6 +124,52 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		return data
 
 
+##class TaskDemoColumn(entity_columns.EntityTypeColumn):
+##	_steps_by_entity_type = {}
+##	_steps = {}
+##
+##	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+##		col = colConfigX.code
+##		step = rowDataX['step']
+##		if step not in self._steps:
+##			# This is a bit of a pain when dealing with steps with the
+##			# SAME name on different entity types
+##			self._getStep(rowDataX.get('link_type', rowDataX['entity_type']), step, rowDataX)
+##		return self._steps[step]
+##
+##	def _getStep(self, entity_type, step, rowDataX):
+##		if entity_type not in self._steps_by_entity_type:
+##			steps = config_tasks.get_steps(entity_type)
+##			self._steps_by_entity_type[entity_type] = dict((st.code, st) for st in steps)
+##		steps = self._steps_by_entity_type[entity_type]
+##
+##		if rowDataX['link_type'] in ('Sequence', 'Shot') and 'cache' in rowDataX['step']:
+##			code = '_'.join(rowDataX['code'].split('_')[:2])
+##		else:
+##			code = '_'.join(rowDataX['code'].split('_')[:-1])
+##
+##		if step not in steps:
+##			self._steps[step] = {
+##		        'value': step,
+##		        'display': code + '\n' + step.capitalize(),
+##		        'sort': 'zzzZZZzzz',
+##		        'groupSort': 'zzzZZZzzz',
+##		        'pixmap': None,
+##		        'hello': '0fale1'
+##		    }
+##		else:
+##			cnf = steps[step]
+##			print('TaskStepColumn', cnf.weight, cnf.name)
+##			self._steps[cnf.code] = {
+##		        'value': cnf.code,
+##		        'display': code + '\n' + step.capitalize(),
+##		        'sort': cnf.weight,
+##		        #'groupSort': '%06d' % cnf.weight,
+##		        'pixmap': cnf.icon.QPixmap,
+##		        'hello': 'k93ued'
+##				}
+##		return self._steps[step]
+
 class TaskStepColumn(qgrid_columns.Column):
 	_defaults = {
         'datatype': 'str',
