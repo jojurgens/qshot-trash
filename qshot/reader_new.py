@@ -88,7 +88,7 @@ class ShotVersions(object):
 			             project = self.shots[0]['project'],
 			             query_name = 'q::reader.add_master_version_to_shot',
 			             map_entity = self.options['map_entity'])
-		versions_all = elist.execute(expire=True, query_name=self.options['caller'])
+		versions_all = elist.execute(expire=False, query_name=self.options['caller'])
 		shots_by_id = dict((s['id'],s) for s in self.shots)
 
 		# Always decide which versions to display when prioritizing by date, so

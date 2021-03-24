@@ -271,6 +271,7 @@ def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_
 
 
 def main(project, steps=None, seqs='', shots='', versions='',
+		 exclude_steps = '',
 		 overwrite=False, batch_id=None, moviepath=''):
 
 	def _split(value):
@@ -285,6 +286,8 @@ def main(project, steps=None, seqs='', shots='', versions='',
 	filters.append(['projectname', 'is', project])
 	if steps:
 		filters.append(['step', 'is', _split(steps)])
+	if exclude_steps:
+		filters.append(['step', 'is_not', _split(exclude_steps)])
 	if seqs:
 		filters.append(['seqname', 'is', _split(seqs)])
 	if shots:
@@ -322,6 +325,7 @@ if __name__=='__main__':
 	#parser.add_argument('operation')
 	parser.add_argument('-project', default='')
 	parser.add_argument('-steps', default='')
+	parser.add_argument('-exclude_steps', default='')
 	parser.add_argument('-seqs', default='')
 	parser.add_argument('-shots', default='')
 	parser.add_argument('-versions', default='')

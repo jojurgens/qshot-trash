@@ -53,7 +53,10 @@ class HtmlDelegate(BaseDelegate):
 				# just for testing how fast we can scroll with less paint
 				return
 			# Paint text with QTextDocument
-			self._paintText_Qdoc(painter, option, colConfigX, fontColor, cellDataX['display'])
+			try:
+				self._paintText_Qdoc(painter, option, colConfigX, fontColor, cellDataX['display'])
+			except Exception as err:
+				self._paintText_Qdoc(painter, option, colConfigX, fontColor, repr(err))
 
 		#if self._timing:
 		#	if self._timing['calls'] and self._timing['calls'] % 10000 == 0:
