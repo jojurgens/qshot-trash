@@ -46,7 +46,16 @@ def get_version_summary(version, all_versions=None):
 	html.append('<table width=200><tr>')
 	html.append('<td width=90>%s</td>' '<td width=150>%s</td>'\
                 % (get_summary_frames(version), get_summary_dates(version)))
+
+	#summary_frames += '<table border=1>%s</table>' % table_row('Filetypes', v['_filetypes']+',dkldjk,dkjkdj skskdj', grey=grey)
+
+
 	html.append('</table>')
+	html.append(('\n<b><font color="grey">FileTypes:</font></b>'
+				 ' <font color=grey>%s</font>') % version['_filetypes'])
+	if version['movie_date']:
+		html.append(('<br>\n<b><font color="grey">Movie Date:</font></b>'
+					 ' <font color=grey>%s</font>') % version['movie_date'].strftime('%b %d, %y'))
 
 	data = locals().copy()
 	for k in ('html','title_color','all_versions','version'):
@@ -136,7 +145,6 @@ def get_summary_frames(v):
 	        table_row('Size',       size, grey=grey),
 	        table_row('Length',     v['length'], grey=grey),
 	        table_row('Missing',    v['missing_frameranges'] or 0, grey=grey),
-			table_row('Filetypes', v['_filetypes'] or '', grey=grey)
 	]
 	summary_frames = '<table>%s</table>' % '\n'.join(summary_frames)
 	return summary_frames
