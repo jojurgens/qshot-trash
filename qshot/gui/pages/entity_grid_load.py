@@ -27,6 +27,7 @@ else:
 
 SEPARATE_THUMBNAIL_LOAD = True
 SEPARATE_THUMBNAIL_DEBUG = False
+STREAMLINED_VERSION_LOADING_BETA = False
 
 class GridLoader(object):
 	_loadlog = loggers.getLogger('qshot.LOADING.load')
@@ -235,6 +236,9 @@ class GridLoader(object):
 				self.repaint()
 				self._loadprog.debug("Do version - rest of the shit")
 				self._loadVersions(strategy='rest_of_shit', entity_list=entity_list,  TITS=TITS)
+			elif STREAMLINED_VERSION_LOADING_BETA:
+				self._loadprog.debug("STREAMLINED_VERSION_LOADING_BETA")
+				self._loadVersions(strategy='STREAMLINED_VERSION_LOADING_BETA', entity_list=entity_list,  TITS=TITS)
 			else:
 				self._loadprog.debug("Do version - old style (thumbnails and data at same time)")
 				self._loadVersionsOLD(instantLoad=False, entity_list=entity_list,  TITS=TITS)
@@ -438,7 +442,7 @@ class GridLoader(object):
 			self.daddyGrid.gridUpdater.injectColumn2017('version_latest', versions_all,
 			                                            'GridLoader._loadVersions>version')
 
-		elif strategy=='all':
+		else:
 			# Merge versions immediately into shots, when not doing delayed,
 			# separate versions loading.
 			shots_by_id = dict((e['id'],e) for e in entity_list)
