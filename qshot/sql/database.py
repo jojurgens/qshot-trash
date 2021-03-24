@@ -120,12 +120,20 @@ class DatabaseConfig(object):
 				##self._mysql_password = 'a'
 				##self._mysql_port = 3306
 
-				# Qvisten test machine
+				# HK test machine
 				self._mysql_hostname = '10.1.0.49'
 				self._mysql_user = 'root'
 				self._mysql_password = 'WoZZ3mnqY7wtOoOI8viv'
 				self._mysql_port = 3306
 				self._db_name = 'qshot4_migration'
+
+				# HK real database (we hope)
+				self._mysql_hostname = '10.1.0.42'
+				self._mysql_user = 'qshot_user'
+				self._mysql_password = 'brusen-dyrket-Qvisten-99'
+				self._mysql_port = 3306
+				self._db_name = 'qshot4'
+
 				#self._mysql_hostname = 'qdb.mysql.database.azure.com'
 				#self._mysql_user = 'qdb'
 				#self._mysql_password = 'S3bn9prUeM965rRB'
