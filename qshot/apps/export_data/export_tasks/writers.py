@@ -189,29 +189,6 @@ class OmniPlanWriter(CsvWriter):
 	separator = ','
 	type = 'omniplan'
 
-	##_omniplan_columns = {
-    ##    'Asset': ('entity id',
-    ##              'entity type',
-    ##              'asset type',
-    ##              'entity',
-    ##              'task id',
-    ##              'task name',
-    ##              'step',
-    ##              'username',
-    ##              'status',
-    ##              'bid_days',
-    ##              'worked',
-    ##              'days_adjust',
-    ##              'remaining'),
-    ##    'Sequence': ('task id', 'task name', 'step', 'username', 'status',
-    ##                 'bid_days', 'worked', 'days_adjust', 'remaining',
-    ##                 'seq code', 'seq id', 'seq status', 'seq title', 'priority',
-    ##                 'type', 'seq frames', 'seq seconds', 'shot count', 'location',
-    ##                 'time of day', 'char', 'projectName', 'tags')}
-	##_omniplan_columns['Shot'] = [x for x in _omniplan_columns['Sequence']
-	##							 if x not in ('seq code', 'priority', 'location',
-	##										  'char', 'projectName', 'tags')]
-
 	def _build(self):
 		self.raw_data = [self.column_labels]
 		for row in self.rows:

@@ -4407,6 +4407,16 @@ console.toolbox = [{'autosave': False,
                     'pseudo_tty': False,
                     'raise_panel': True,
                     'shared': False,
+                    'title': None},
+                   {'autosave': False,
+                    'id': 'cmd-J5wDmV9T7dYlfC6q',
+                    'io_encoding': None,
+                    'key_binding': None,
+                    'line_mode': True,
+                    'loc': u'C:\\qvisten_pipeline\\QSHOT_DEPLOY-DEV\\qshot-dev\\qshot\\apps\\export_data\\export_tasks\\export_tasks.py',
+                    'pseudo_tty': False,
+                    'raise_panel': True,
+                    'shared': False,
                     'title': None}]
 debug.launch-configs = (2,
                         {'launch-mOuYCIhRR3UYO2cF': ({'shared': False},
@@ -4925,6 +4935,10 @@ proj.launch-config = {loc('../../../QSCRIPTS/studio/studio-master/scripts/git_up
                       loc('apps/activity/batch_update.py'): ('project',
         (u'shot_length_changed',
          '')),
+                      loc('apps/export_data/export_tasks/export_tasks.py'): ('p'\
+        'roject',
+        (u'all C:\\qvisten_pipeline\\QSHOT_DEPLOY-DEV\\qshot-dev\\qshot\\apps\\export_data\\export_tasks',
+         '')),
                       loc('apps/export_shots_to_mov/export_shots_to_mov.py'): ('p'\
         'roject',
         (u'solan2 comp q126.0_s067.0 1',
@@ -4940,6 +4954,10 @@ proj.launch-config = {loc('../../../QSCRIPTS/studio/studio-master/scripts/git_up
                       loc('apps/export_versions_to_mov/cmd_update_qshot.py'): ('p'\
         'roject',
         (u'-deadline_job 6052abcef64ac506b8306de3 -version_id 22527 -width 1920 -height 1080 -fps 24 -codec dnxhd -params "pix_fmt=yuv422p vcc:b=36000000" -source "//storage01.qvisten.no/feature/2015_knutsen_01/feature/footage/q002.5/shots/q002.5_s031.0/output_comp/v001/q002.5_s031.0_comp_v001.10601.jpeg" -dest "//storage01.qvisten.no/feature/2015_knutsen_01/feature/movies/shots/comp/q002.5/q002.5_s031.0_comp_v001.mov"',
+         '')),
+                      loc('apps/export_versions_to_mov/submit_version.py'): ('p'\
+        'roject',
+        (u'-project kardemommeby -seqs q065.0 -steps cache_anim -batch_id 21',
          '')),
                       loc('apps/footage/scan_footage_window.pyw'): ('project',
         (u'c:/users/jo/appdata/local/temp/python_temp_bpwgm6.pcl',

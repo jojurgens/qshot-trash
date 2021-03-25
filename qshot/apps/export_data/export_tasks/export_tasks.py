@@ -66,7 +66,7 @@ class TaskExporter(object):
         ('all',     'assignee'         , 'Assignees'      ,  'username'      , 'ResourceNames'      ),
         ('all',     'assignee_id'      , 'Assignee ids'   ,  'user_id'       , 'qs User id'         ),
         ('all',     'bid_days'         , 'Bid Days'       ,  'bid_days'      , 'qs Bid Days'        ),
-        ('all',     'days_adjust'      , 'Days Adjust'    ,  'days_adjust'   , 'qs Days Adjust'     ),
+	    ('all',     'days_adjust'      , 'Days Adjust'    ,  'days_adjust'   , 'qs Days Adjust'     ),
         ('all',     'worked'           , 'Days Worked'    ,  'worked'        , 'qs Days Worked'     ),
         ('all',     'remaining'        , 'Days Remaining' ,  'remaining'     , 'qs Days Remaining'  ),
 
@@ -89,32 +89,10 @@ class TaskExporter(object):
 		('Sequence', 'shot count'      , 'shot count'     ,  'shot count'    ,  ''),
 		('Sequence', 'seq location'    , 'seq location'   ,  'seq location'  ,  ''),
 		('Sequence', 'time of day'     , 'time of day'    ,  'time of day'   ,  ''),
+        ('all',      'projectname'     , 'Project'        ,  'project'       ,  ''),
 		]
 	_columns = [dict(zip(('link_type', 'qshot', 'pretty', 'omniplan', 'msproject'), x))
                 for x in _columns]
-		#_omniplan_columns = {
-    #    'Asset': ('entity id',
-    #              'entity type',
-    #              'asset type',
-    #              'entity',
-    #              'task id',
-    #              'task name',
-    #              'step',
-    #              'username',
-    #              'status',
-    #              'bid_days',
-    #              'worked',
-    #              'days_adjust',
-    #              'remaining'),
-    #    'Sequence': ('task id', 'task name', 'step', 'username', 'status',
-    #                 'bid_days', 'worked', 'days_adjust', 'remaining',
-    #                 'seq code', 'seq id', 'seq status', 'seq title', 'priority',
-    #                 'type', 'seq frames', 'seq seconds', 'shot count', 'location',
-    #                 'time of day', 'char', 'projectName', 'tags')}
-	#_omniplan_columns['Shot'] = [x for x in _omniplan_columns['Sequence']
-	#							 if x not in ('seq code', 'priority', 'location',
-	#										  'char', 'projectName', 'tags')]
-
 
 	def __init__(self, link_type, projectname, entity_ids=None, decimal_point='.'):
 		self.link_type, self.projectname, self.entity_ids \
@@ -125,9 +103,6 @@ class TaskExporter(object):
 		self._decimal_point = decimal_point
 		from qshot import Path
 		self.project = api.ProjectCache.get(projectname)
-		#                  'qshot/apps/export_data/export_tasks/'
-		#                  'omniplan-kardemommeby_Shot--20201-01-19.pickle').read(pickle=True)
-		qshot._BREAKPOINT
 
 	def fetch(self, limit=None, offset=None, **filters):
 		# Construct the SqlAlchemy query. `Task.query` is a helper method that
@@ -179,9 +154,10 @@ class TaskExporter(object):
 		##import qshot.sql.helpers as sqh; sqh.print_query(query)
 		tm = time.time()
 		entities = query.all()
-		sqh.print_query(query)
-		print('\nFetched %i %ss in %1f seconds\n'
-			  % (len(entities), link_type.lower(), time.time()-tm, ))
+		##sqh.print_query(query)
+		if len(entities)>1000:
+			print('\nFetched %i %ss in %1f seconds\n'
+				  % (len(entities), link_type.lower(), time.time()-tm, ))
 
 		# Fetch tasks, since we need to eagerload users. Maybe that can be done
 		# when eagerloading tasks on Shot/Asset?
@@ -192,10 +168,10 @@ class TaskExporter(object):
 
 		tm = time.time()
 		tasks = taskquery.all()
-		sqh.print_query(taskquery)
-		print('\nFetched %i tasks in %1f seconds\n'
-			  % (len(tasks), time.time()-tm, ))
-
+		##sqh.print_query(taskquery)
+		if len(tasks)>1000:
+			print('\nFetched %i tasks in %1f seconds\n'
+				  % (len(tasks), time.time()-tm, ))
 
 		for t in tasks:
 			t.ENTITY = getattr(t, self.link_type.lower())
@@ -408,12 +384,13 @@ class TaskEntry(qshot.sdict):
 			data['seq frames']  = seq.cut_duration
 			data['seq seconds'] = seq.seconds
 			data['shot count']  = seq.shot_count
-			data['seq location']= seq.location
+			data['seq location']= unicode(seq.location).replace(', ', ' ')
 			data['time of day'] = seq.time_of_day
 
 		data['link_id'] = t.ENTITY_ID  # shots not implemented here yet
 		data['link_name'] = t.ENTITY.code
 		data['link_type'] = t.link_type
+		data['projectname'] = t.projectname
 
 
 # Register writers
@@ -427,6 +404,9 @@ def run(save_format, entity_type, projectname, targetdir=config.DEFAULT_SAVEDIR,
 
 	# Fetch all tasks
 	exporter.extract_data()
+	if not exporter.tasks:
+		print('No tasks found for %ss on %s. Skip writing file' % (entity_type.lower(), projectname))
+		return exporter, None, ''
 
 	# The writers are separate classes - ExcelWriter, TableWriter, CsvWriter, OmniPlanWriter, etc
 	# We will call the corresponding method on `TaskExporter` method for the writers we want to run
@@ -450,37 +430,20 @@ def run(save_format, entity_type, projectname, targetdir=config.DEFAULT_SAVEDIR,
 		Path.selectfile(fp)
 	return exporter, writer, fp
 
-def _test_omniplan_writer__assets():
-	# dirty unittest hack - just assert that the text is what we expect
-	exporter, writer, filepath = run('omniplan', 'Asset', 'reven',
-									 config.DEFAULT_SAVEDIR+'/unittests', show_file=1)
-
-def _test_omniplan_writer__shot():
-	# dirty unittest hack - just assert that the text is what we expect
-	exporter, writer, filepath = run('omniplan', 'Shot', 'reven',
-									 config.DEFAULT_SAVEDIR+'/unittests', show_file=1)
-	import csv
-	with open(filepath, 'rt') as f:
-		reader = csv.reader(f)#, dialect='tabarooni')
-		raw_rows = [row for row in reader]
-	headers = raw_rows[0]
-	rows = [dict(zip(headers, [x for x in row])) for row in raw_rows[1:] if row]
-	nisse_rows = [row for row in rows if row['entity']=='nisse']
-	assert nisse_rows == [
-		{'username': '', 'task id': '171899', 'asset type': 'Char', 'entity id': '9542', 'days_adjust': '0', 'bid_days': '0', 'entity': 'nisse', 'step': 'assfx', 'status': 'fin', 'entity type': 'Asset', 'worked': '0', 'task name': 'nisse_assfx', 'remaining': '0'},
-		{'username': '', 'task id': '155547', 'asset type': 'Char', 'entity id': '9542', 'days_adjust': '0', 'bid_days': '0', 'entity': 'nisse', 'step': 'design', 'status': 'fin', 'entity type': 'Asset', 'worked': '0', 'task name': 'nisse_design', 'remaining': '0'},
-		{'username': 'Henrik', 'task id': '161571', 'asset type': 'Char', 'entity id': '9542', 'days_adjust': '0', 'bid_days': '0', 'entity': 'nisse', 'step': 'groom', 'status': 'fin', 'entity type': 'Asset', 'worked': '0', 'task name': 'nisse_groom', 'remaining': '0'},
-		{'username': 'Julian', 'task id': '155563', 'asset type': 'Char', 'entity id': '9542', 'days_adjust': '0', 'bid_days': '0', 'entity': 'nisse', 'step': 'look', 'status': 'fin', 'entity type': 'Asset', 'worked': '5.87', 'task name': 'nisse_look', 'remaining': '-5.87'},
-		{'username': 'Julian', 'task id': '155555', 'asset type': 'Char', 'entity id': '9542', 'days_adjust': '0', 'bid_days': '0', 'entity': 'nisse', 'step': 'model', 'status': 'fin', 'entity type': 'Asset', 'worked': '7.0', 'task name': 'nisse_model', 'remaining': '-7.0'},
-		{'username': 'Frode',  'task id': '152716', 'asset type': 'Char', 'entity id': '9542', 'days_adjust': '0', 'bid_days': '0', 'entity': 'nisse', 'step': 'rig', 'status': 'fin', 'entity type': 'Asset', 'worked': '4.61', 'task name': 'nisse_rig', 'remaining': '-4.61'},
-		{'username': '',       'task id': '155571', 'asset type': 'Char', 'entity id': '9542', 'days_adjust': '0', 'bid_days': '0', 'entity': 'nisse', 'step': 'shapes', 'status': 'fin', 'entity type': 'Asset', 'worked': '4.8', 'task name': 'nisse_shapes', 'remaining': '-4.8'}]
 
 if __name__=="__main__":
-	# omniplan Shot kardemommeby C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\apps\export_data\export_tasks
-	# omniplan Shot kardemommeby C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\apps\export_data\export_tasks
+	# omniplan Asset kardemommeby C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\apps\export_data\export_tasks
+	# omniplan Sequence kardemommeby C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\apps\export_data\export_tasks
 	if sys.argv[1]=='test':
 		_test_omniplan_writer__shot()
 		_test_omniplan_writer__assets()
+	elif sys.argv[1]=='all':
+		projects = api.find('Project', status='Active')
+		for prj in projects:
+			run('omniplan', 'Asset', prj.code, sys.argv[2], show_file=False)
+			run('omniplan', 'Sequence', prj.code, sys.argv[2], show_file=False)
+			run('omniplan', 'Shot', prj.code, sys.argv[2], show_file=False)
 	else:
 		save_format, entity_type, projectname, targetdir = sys.argv[1:]
-		run(save_format, entity_type, projectname, targetdir)
+		exporter, writer, fp = run(save_format, entity_type, projectname, targetdir)
+		fp
