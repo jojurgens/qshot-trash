@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+import time
 import qshot
 import qshot.config as CONFIG
 import qshot.sql.model as m
@@ -60,3 +61,59 @@ def create_sequence(code        = '',
 def create(*args, **kwargs):
 	qshot.RAISE_HELL('renamed function create')
 	return create_sequence(*args, **kwargs)
+
+def set_length(projectname, seqs=None, preview=False, commit=True, precommit=False,
+			   dry_run=False, CYAN='', RESET=''): # fixme: Move this to maintenance
+
+	# FixMe: Make this a maintenance script
+	# ToDo: Use api
+	# ToDo: Support filters
+	tm = time.time()
+	changes = []
+	if not seqs:
+		seqs = m.Sequence.find(m.Sequence.projectname==projectname,
+			                   joinedload=['shots'],
+							   precommit=precommit)
+	_log.debug('Update sequence length & shot count on %i seqs' % len(seqs))
+
+	for seq in seqs:
+		shots = [s for s in seq.shots
+		         if s.cut_duration and not s.retired and s.status!='omt']
+		shot_count = len(shots)
+		seq_length = sum([s.cut_duration for s in shots])
+
+		if seq_length != seq.cut_duration:
+			msg = (('%s: '%seq.code) + CYAN +
+				   ('Change length from %s to %s'
+					% (seq.cut_duration, seq_length)) + RESET)
+			_log.nag(msg)
+			print(msg)
+			changes.append([seq, 'cut_duration', seq_length])
+
+		if shot_count != seq.shot_count:
+			msg = (('%s: '%seq.code) + CYAN +
+				   ('Change shotcount from %s to %s'
+					% (seq.shot_count, shot_count)) + RESET)
+			_log.nag(msg)
+			print(msg)
+			changes.append([seq, 'shot_count', shot_count])
+
+		# Just to be on the safe side - no wait, this is covered already
+		if seq.cut_duration is None and not seq_length and shots:
+			qshot.RAISE_HELL('UPDATE Sequence SET cut_duration = 0 WHERE id=%s;' % seq.id)
+			changes.append([seq, 'cut_duration', 0])
+		if seq.shot_count is None and not shot_count and shots:
+			qshot.RAISE_HELL('UPDATE Sequence SET shot_count = 0 WHERE id=%s;' % seq.id)
+			changes.append([seq, 'shot_count', 0])
+
+	if changes and commit:
+		if preview:
+			raise qshot.exc.ArgumentError("Cannot update database when 'preview' is True")
+
+		if not dry_run and changes:
+			for seq, attr, value in changes:
+				setattr(seq, attr, value)
+			_log.debug('Commit changes to sequence lengths')
+			m.Sequence.commit()
+	else:
+		_log.debug('No changes to sequence lengths')

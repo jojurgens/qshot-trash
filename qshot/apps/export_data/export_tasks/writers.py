@@ -1,15 +1,23 @@
 from __future__ import print_function
 import sys
-from qshot import Path
+from qshot import Path, sdict
 import config
 
+class WriterRow(sdict):
+	pass
 
 class Writer(object):
 	ext = None
 	def __init__(self, projectname, link_type, columns, rows):
 		self.projectname = projectname
 		self.link_type = link_type
-		self.columns = columns
+		self.column_keys = [x['qshot'] for x in columns
+							 if x['link_type'] in (self.link_type, 'all')
+							 and x['qshot']]
+		self.column_configs = {x['qshot']: x for x in columns}
+		self.scheme_name = 'omniplan' if self.type=='omniplan' else 'qshot'
+		self.column_labels = [self.column_configs[x][self.scheme_name]
+		                      for x in self.column_keys]
 		self.rows = rows
 		self.data = None
 
@@ -20,23 +28,29 @@ class Writer(object):
 		data = self.data or self._build()
 		print(data)
 
-	def _build_table(self):
+	def _build_table(self, numrows=None):
 		from qshot.lib.prettytable import PrettyTable
-		column_names = [x['qshot'] for x in self.columns]
-
-		t = PrettyTable(column_names)
-		t.sortby = "code"
+		t = PrettyTable(self.column_labels)
+		t.sortby = self.column_configs['code'][self.scheme_name]
 		t.float_format = "1.1f"
-		for c in column_names:
-			t.align[c]='r' if c in ('bid_days','days_adjust','worked','remaining','assignee_id') else 'l'
+		for key in self.column_keys:
+			label = self.column_configs[key][self.scheme_name]
+			t.align[label]='r' if key in ('bid_days','days_adjust','worked',
+			                               'remaining','assignee_id') else 'l'
 
-		for row in self.rows:
-			row = [row[c] for c in column_names]
+		for i, row in enumerate(self.rows):
+			row = [row.get(c, '') for c in self.column_keys
+				   if row['link_type'] in (self.link_type, 'all')]
 			t.add_row(row)
+			if numrows and i == numrows:
+				break
 		return t
 
-	def print_table(self):
-		print(self._build_table())
+	def print_table(self, numrows=None):
+		table = self._build_table(numrows)
+		print(table)
+		if numrows:
+			print('Skipped printing %i rows' % (len(self.rows)-numrows))
 
 	def _filepath(self, folderpath, filename='qshot_dump', append_date=False):
 		if not filename:
@@ -148,13 +162,18 @@ class CsvWriter(Writer):
 	type = 'csv'
 
 	def __init__(self, *args, **kwargs):
-		self.msproject = kwargs.pop('msproject', False)
+		self._msproject = kwargs.pop('msproject', False)
 		super(CsvWriter, self).__init__(*args, **kwargs)
 
 	def _build(self):
-		column_names = [x['qshot'] for x in self.columns]
-		column_labels = ([x['msproject'] for x in self.columns]
-                         if self.msproject else [x['pretty'] for x in self.columns])
+		column_names = [x['qshot'] for x in self.columns
+						if x['link_type'] in ('all', self.link_type)]
+		if self._msproject:
+			column_labels = [x['msproject'] for x in self.columns
+							 if x['qshot'] in column_names]
+		else:
+			column_labels = [x['pretty'] for x in self.columns
+							 if x['qshot'] in column_names]
 
 		self.raw_data = [column_labels]
 		for row in self.rows:
@@ -170,35 +189,10 @@ class OmniPlanWriter(CsvWriter):
 	separator = ','
 	type = 'omniplan'
 
-	_omniplan_columns = {
-        'Asset': ('entity id',
-                  'entity type',
-                  'asset type',
-                  'entity',
-                  'task id',
-                  'task name',
-                  'step',
-                  'username',
-                  'status',
-                  'bid_days',
-                  'worked',
-                  'days_adjust',
-                  'remaining'),
-        'Sequence': ('task id', 'task name', 'step', 'username', 'status',
-                     'bid_days', 'worked', 'days_adjust', 'remaining',
-                     'seq code', 'seq id', 'seq status', 'seq title', 'priority',
-                     'type', 'seq frames', 'seq seconds', 'shot count', 'location',
-                     'time of day', 'char', 'projectName', 'tags')}
-
 	def _build(self):
-		column_labels  = self._omniplan_columns['Asset']
-		column_configs = dict((col['omniplan'], col) for col in self.columns)
-		column_codes  = [column_configs[ombi_name]['qshot'] for ombi_name in column_labels]
-		##for i, c in enumerate(column_labels):
-		##    print('%s\t%s' % (c, column_codes[i]))
-		self.raw_data = [column_labels]
+		self.raw_data = [self.column_labels]
 		for row in self.rows:
-			csvrow = [row[c] for c in column_codes]
+			csvrow = [row.get(c) for c in self.column_keys]
 			self.raw_data.append(csvrow)
 		lines = [map(unicode, row) for row in self.raw_data]
 		self.data = '\n'.join([self.separator.join(line) for line in lines])
