@@ -39,11 +39,11 @@ class TakeWidget(QtGui.QGroupBox):
 
 		self.ui.b_launch.setEnabled(False)
 		self.ui.b_launch.clicked.connect(lambda x: self.launchDragonSignal.emit(self.selectedTakes()))
-		self.ui.b_add.clicked.connect(self._showAddTakesDialog)
-		self.ui.b_create.clicked.connect(self._createTakeCommand)
-		self.ui.b_open_dir.clicked.connect(self._openDirCommand)
+		self.ui.b_add.clicked.connect(self.showAddTakesDialog)
+		self.ui.b_create.clicked.connect(self.createTakeCommand)
+		self.ui.b_open_dir.clicked.connect(self.openDirCommand)
 		for b in ('rej', 'omt', 'apr'):
-			self.ui.__dict__['b_'+b].clicked.connect(partial(self._setTakeStatus, b))
+			self.ui.__dict__['b_'+b].clicked.connect(partial(self.setTakeStatus, b))
 		self._setButtonState()
 
 	def selectedTakes(self):
@@ -51,13 +51,13 @@ class TakeWidget(QtGui.QGroupBox):
 		selected = self.treeWidget.selectedData()
 		return [(sl['layer'], sl['takenum']) for sl in selected]
 
-	def _createTakeCommand(self):
+	def createTakeCommand(self):
 		self._log.info('User pushed Create button')
 		selected = self.treeWidget.selectedData()
 		self.createTakeSignal.emit(self.selectedTakes(),
 								   self.ui.takeXmlVersion.currentIndex())
 
-	def _openDirCommand(self):
+	def openDirCommand(self):
 		self._log.debug('')
 		self.openDirSignal.emit(self.selectedTakes())
 
@@ -103,12 +103,12 @@ class TakeWidget(QtGui.QGroupBox):
 		self.takes = sorted(self.takes, key=lambda x: x['layer'])
 		self.setTakes(self.takes)
 
-	def _setTakeStatus(self, status):
+	def setTakeStatus(self, status):
 		self._log.debug('Set take status to %s' % status)
 		slected = self.treeWidget.selectedData()
 		self.setTakeStatusSignal.emit(status, slected)
 
-	def _showAddTakesDialog(self):
+	def showAddTakesDialog(self):
 		self._log.debug('')
 		dlg = AddTakeDialog(self)
 		dlg.addLayers.connect(self.addTakes)

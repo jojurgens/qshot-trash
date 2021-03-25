@@ -274,7 +274,7 @@ Do you still want to resume shooting?"""
 				qth.setValue2(w, v.replace(',', '.'))
 		values = self._getSlateFormValues(changedOnly=True)
 
-		self._log.debug('Emit changes: %s (triggered by %s widget)' % (values, name))
+		self._log.debug(u'Emit changes: %s (triggered by %s widget)' % (values, name))
 		self._slateValues.update(values)
 		self.slateUpdatedSignal.emit(values)
 
