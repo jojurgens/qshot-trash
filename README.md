@@ -2,6 +2,17 @@ qshot
 =====
 
 The pipeline that ate Tokyo
+
+3.3.2
+
+* New OmniPlan exporter - added support for sequences
+* Batch submit movies mostly ready
+* Various tweaks to showing versions in gui - for better movie support
+* Movie playback fixes
+* Testing new HK database
+* QTake: Hack to avoid saving empty values
+* Some new database columns for better integration with FileMaker
+
  
 3.3.1 
 ---------------------
