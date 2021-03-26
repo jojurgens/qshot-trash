@@ -1004,7 +1004,7 @@ class Form(_FormBase):
 				    lambda value, widget=widget: self._widgetLostFocus(widget, value))
 
 			else:
-				print TypeError("98981 - unsupported widget type: '%s' (%s)" \
+				self._log.warn("98981 - unsupported widget type: '%s' (%s)" \
 					            % (name, str(widget)))
 
 	def _setupCompleters(self, refresh=False, which=None,

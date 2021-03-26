@@ -103,7 +103,6 @@ def init(database  = _dbconfig.database,
 			# FIXME: Should log slow connects later on as well
 			msg = ('SQA: Connect in {:.2f} seconds {}'
 			       .format(time.time()-tm, qshot.sql._SESSION_TIMES_CONNECTED))
-			print(msg)
 			_LOG.info(msg)
 
 	except Exception as err:

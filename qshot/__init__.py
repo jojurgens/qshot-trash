@@ -7,7 +7,8 @@ from _qshot_bootstrap import (__version__, __doc_version__,
                               USERNAME, HOSTNAME, EXECUTABLE, DEV, DEBUGMODE, __id__,  __id2__,
                               QT_VERSION, ROOT, PACKAGE_ROOT, VENDOR_DIR,
                               LOCATION as _LOCATION, GUI_STYLE as _GUI_STYLE,
-                              KARDEMOMME_FIXES as _KARDEMOMME_FIXES)
+                              KARDEMOMME_FIXES as _KARDEMOMME_FIXES,
+							  CACHE_THUMBNAILS as _CACHE_THUMBNAILS)
 
 from sql.database import DatabaseConfig
 database_config = DatabaseConfig()

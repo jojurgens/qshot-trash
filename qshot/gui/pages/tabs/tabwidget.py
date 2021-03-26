@@ -415,7 +415,7 @@ class EntityTabWidget(__EntityTabWidgetBase):
 				# figure out later (Asset/Note panel)
 				kwargs.pop('passPageWholeWay', None)
 				func(secretArg='strutsetryne', **kwargs)
-				print('ERROR 2020: page to subtab argument')
+				self._log.warn('ERROR 2020: page to subtab argument')
 
 		for tab in visibleTabs:
 			# Avoid loading tab when it is already loaded. This has a few issues, so disabling for now

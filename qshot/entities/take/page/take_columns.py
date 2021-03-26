@@ -83,7 +83,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig3):
 		sm, not_sm = SM, NOT_SM
 		self._columns_config = [
 		    # code                      name                            edit     show   configs
-		    ('cut_in',                  colName['cut_in'],  'int',      False,   SM,    {'columnGroup': 'Editorial'}),
 
 		    ('thumbnail',               '',                 'filmstrip', False, SHOW,   {}),
 		    ('id',                      '',                 'int',       False, SHOW,   {}),

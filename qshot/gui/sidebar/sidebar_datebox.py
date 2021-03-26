@@ -224,7 +224,6 @@ class VersionDateBox(DateBox):
 	def setActive(self, state):
 		# Maybe better to just dim the widgets while search is inactive, so we
 		# can change the values without firing off nassive searches
-		print('setActive', state)
 		assert isinstance(state, bool)
 		self.gui.widget.setEnabled(True)
 		for k, w in self.gui.__dict__.items():

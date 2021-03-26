@@ -208,7 +208,6 @@ class TaskStepColumn(qgrid_columns.Column):
 		    }
 		else:
 			cnf = steps[step]
-			print('TaskStepColumn', cnf.weight, cnf.name)
 			self._steps[cnf.code] = {
 		        'value': cnf.code,
 		        'display': cnf.name,

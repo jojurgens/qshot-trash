@@ -395,7 +395,7 @@ if 1:
 			                          .replace('s:/pipeline/qshot_storage2/thumbnails', 'C:/qvisten_pipeline/qshot_thumbnails')
 			if not os.path.exists(localpath) and os.path.exists(filmstrip_path):
 				qshot.Path(filmstrip_path).copy(localpath)
-				print(localpath)
+				#print(localpath)
 			pixmap = QtGui.QImage(localpath)
 		else:
 			pixmap = QtGui.QImage(filmstrip_path)

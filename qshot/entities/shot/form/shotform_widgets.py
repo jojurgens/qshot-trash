@@ -51,9 +51,8 @@ class LineEdit(QtGui.QLineEdit):
 		self.setDirty(False)
 
 	def focusOutEvent(self, event):
-		self.__debug2('')
+		self.__debug2('focusOutEvent on %s' % self.objectName())
 		super(LineEdit, self).focusOutEvent(event)
-		print 'focusOutEvent', self.objectName()
 		self.looseFocus.emit(self, self.text())
 
 	def setDirty(self, state):

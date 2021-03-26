@@ -527,7 +527,7 @@ WHERE Shot.retired = 0
 	for x in result:
 		linked.setdefault(x['Shot.id'], [])
 		linked[x.pop('Shot.id')].append(x)
-	print './----/-/-/-/-   Shot>Slate threaded query', round(time.time()-tm, 3)
+	#print './----/-/-/-/-   Shot>Slate threaded query', round(time.time()-tm, 3)
 	callback(linked)
 
 def asset_fetch_shotcount(projectname, assets, callback):

@@ -129,7 +129,8 @@ class SideBar(shot_sidebar.SideBar):
 
 	def getSidebarFilters(self, caller=''): # overridden by task_sidebar
 		filters = super(SideBar, self).getSidebarFilters(caller)
-		filters['conditions']['conditions'].append(['project_id', 'is', self.config_page.project['id']])
+		if filters:
+			filters['conditions']['conditions'].append(['project_id', 'is', self.config_page.project['id']])
 		return filters
 
 	def __get_filters(self, caller='?'):

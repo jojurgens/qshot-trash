@@ -130,7 +130,7 @@ class PageConfig(sdict):
 
 		for k in pageArguments_novalue:
 			if k not in self:
-				print k
+				#print('Trying to get missing PageConfig value: %s' %  k)
 				self[k] = None
 		del(pageArguments_novalue)
 
