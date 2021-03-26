@@ -8,7 +8,7 @@ import logging
 import logging.handlers
 from logging import *
 from _timing import _time_load, timing, print_timing, TIMING_QUERY, MAIN_TIMING
-
+import _qshot_bootstrap
 DEBUG2 = logging.DEBUG + 5
 NOTICE = logging.INFO + 5
 NAG = 5
@@ -212,7 +212,6 @@ def _getDefaultLevel():
 	else:
 		logLevel = WARN
 	return logLevel
-QSHOT_LOGGER.level = _getDefaultLevel()
 
 if not os.getenv('QSHOT_LOGGER_PROPAGATE'):
 	# Avoid passing log events up to the root logger, so that we don't get duplicate
@@ -461,6 +460,25 @@ def logLevelMenu(parent):
 				getLogger(logname).setLevel(level)
 
 	return LogLevelMenu(parent)
+
+
+
+if _qshot_bootstrap.GLOBAL_ARGS.loglevel:
+	QSHOT_LOGGER.level = logging._levelNames[_qshot_bootstrap.GLOBAL_ARGS.loglevel.upper()]
+else:
+	QSHOT_LOGGER.level = _getDefaultLevel()
+
+if _qshot_bootstrap.GLOBAL_ARGS.logwindow:
+	import qshot.lib.debug
+	qshot.lib.debug._start_logwindow()
+
+if (_qshot_bootstrap.GLOBAL_ARGS.log_broadcast
+	or _qshot_bootstrap.GLOBAL_ARGS.logwindow):
+	addSocketHandler()
+
+if (_qshot_bootstrap.GLOBAL_ARGS.log_print):
+	addStdoutHandler()
+
 
 def _demo(log, prefix='', echo=True):
 	def log_stuff(log):

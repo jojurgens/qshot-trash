@@ -26,11 +26,12 @@ _parser.add_argument('-style', default = 'dark',
 ##                           ' PySide2 automaticaly when running in Maya, Nuke, Rv, etc.'
 ##                           ' If PyQt4 can\'t be found, it will fall back to PyQt5, then PySide2'),
 ##                     type=str)
-##_parser.add_argument('-broadcast_logging',
-##                     action = 'store_true')
-##_parser.add_argument('-loglevel',
-##                     default = 'WARN',
-##                     choices=['debug', 'info', 'DEBUG', 'INFO'])
+_parser.add_argument('-log_broadcast', action = 'store_true')
+_parser.add_argument('-log_print', action = 'store_true')
+_parser.add_argument('-logwindow', action = 'store_true')
+_parser.add_argument('-loglevel',
+                     default = 'WARN',
+                     choices=['NAG', 'DEBUG', 'INFO', 'WARN'])
 ##parser.add_argument("-studio", nargs='?', default='',
 ##                        help="Path to alternative version of studio-env. The default one is set system wide in PYTHONPATH")
 ##parser.add_argument("-studio_args", nargs='?', default='',
@@ -75,6 +76,7 @@ HOSTNAME = socket.gethostname().lower()
 DEV = False # USERNAME=='jo.jurgens' and 'dev' in __file__
 DEBUGMODE = USERNAME=='jo.jurgens'# and 'dev' in __file__
 KARDEMOMME_FIXES = HOSTNAME=='stasjon109' or HOSTNAME.startswith('kr')
+CACHE_THUMBNAILS = HOSTNAME.startswith('kr')
 
 # Used when saving qt settings. Only update this when the settings need to be cleared.
 # Not entirely sure if this is used, or if we just use __version__
