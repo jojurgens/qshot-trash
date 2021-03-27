@@ -7,6 +7,7 @@ import qshot.qt.qthelpers as _qth
 import qshot.loggers2 as _loggers
 import qshot.config as _CONFIG
 import qshot.config.tasks as _config_tasks
+from qshot.gui.widgets.combo import EntityCombo3
 _LOGNAME = _loggers.getLogName(__file__)
 
 class EntityMenu(_QtGui.QMenu): # used in 2.6
@@ -168,12 +169,6 @@ class EntityCombo2(EntityCombo): # used in 2.6
 		self.currentIndexChanged.connect(self.on_changed)
 		if data:
 			self.add_items(data, display_key, first_empty)
-
-
-class ArtistCombo(EntityCombo2): # used in 2.6
-	def __init__(self, parent, data=None, display_key='shortname', first_empty=True):
-		super(ArtistCombo, self).__init__(parent, data, display_key, first_empty)
-		self._log.nag('')
 
 
 class StepCombo(_QtGui.QComboBox): # used in 2.6

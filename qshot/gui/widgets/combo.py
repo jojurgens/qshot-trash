@@ -10,8 +10,9 @@ LOG = loggers.getLogger(__file__)
 
 class EntityCombo3(QtGui.QComboBox):
 	"""
-	A QComboBox that supports Qshot entity data. This is a much improved bersion
-	of ``qshot.gui.widgets.EntityCombo``
+	A QComboBox that supports Qshot entity data. This is a much improved version
+	of ``qshot.gui.widgets.EntityCombo`` - though only used by TaskFilters
+	artistCombo at this point
 	"""
 	signal_combo_changed = QtCore.Signal(object)
 	comboSelectionChanged = QtCore.Signal(object)

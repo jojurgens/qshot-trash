@@ -79,9 +79,7 @@ class TaskFilters(QtGui.QWidget):
 		for step, users in data.items():
 			if users and step in self.rows:
 				combo = self.rows[step].artist_combo
-				combo.add_items(data[step],
-			                    display_key = 'shortname',
-			                    first_empty=True)
+				combo._comboPopulate(data[step])
 				combo.setEnabled(True)
 
 	def buildBox(self):
@@ -139,7 +137,7 @@ class TaskFilters(QtGui.QWidget):
 		qshot.RAISE_HELL('clearSelection')
 		self._log.debug('')
 		for row in self.rows.values():
-			row.artist_combo.set_value('', blockSignals=True)
+			row.artist_combo._comboSetValue('')
 			row.status_combo._setCheckboxComboValues('', blockSignals=True)
 			row.clearButton.hide()
 		if not blockSignals:
@@ -149,7 +147,7 @@ class TaskFilters(QtGui.QWidget):
 	def clearTaskFiltersCollection(self, blockSignals=True):
 		self._log.debug('')
 		for row in self.rows.values():
-			row.artist_combo.set_value('', blockSignals=True)
+			row.artist_combo._comboSetValue('')
 			row.status_combo._setCheckboxComboValues('', blockSignals=True)
 			row.clearButton.hide()
 		if not blockSignals:
@@ -182,7 +180,7 @@ class TaskFilters(QtGui.QWidget):
 		conditions = []
 		for step, row in self.rows.items():
 			condition = []
-			ass = row.artist_combo.get_value()
+			ass = row.artist_combo._comboSelectedData()
 			status = row.status_combo.getCheckedData(key='code')
 			status_operator = [clause_operator, 'is_not'][row.is_not is True]
 			guishit['clauses'].append({'step': str(step),
@@ -313,13 +311,7 @@ class TaskFilterRow(QtGui.QWidget):
 		if hasattr(self.step, 'shortname'):
 			self.label.setText('%s  '% self.step.shortname)
 		else:
-			if self.step.lower()=='qvisten_build':
-				self.label.setText('Q Build')
-			elif self.step.lower()=='pedri_build':
-				self.label.setText('P Build')
-			else:
-				#self.label.setText('%s  '% self.step.capitalize().replace('_',' '))
-				self.label.setText('%s  '% self.step.name)
+			self.label.setText('%s  '% self.step.name)
 
 		self.label.setFixedSize(48, 15)
 		self.label.setAlignment(Qt.AlignRight|Qt.AlignBottom)
@@ -363,17 +355,14 @@ class TaskFilterRow(QtGui.QWidget):
 		self.operatorButton.setShit()
 
 	def isActive(self):
-		return self.artist_combo.get_value() not in (None, []) \
+		return self.artist_combo._comboSelectedData() not in (None, []) \
 		       or self.status_combo.getCheckedData() not in (None, [])
 
 	def clearSelection(self, *x):
 		self._log.debug('')
-		self.artist_combo.blockSignals(True)
-		self.artist_combo.setCurrentIndex(0)
-		self.artist_combo.blockSignals(False)
-		self.status_combo.blockSignals(True)
+		self.artist_combo._comboSetValue('')
 		self.status_combo._setCheckboxComboValues([], blockSignals=True, hidePopup=None)
-		self.status_combo.blockSignals(True)
+
 		self.clearButton.hide()
 		self.task_filters_changed.emit()
 
@@ -382,14 +371,7 @@ class TaskFilterRow(QtGui.QWidget):
 	              setClearButton=True, blockSignals=True, **swallow):
 		self._log.nag('')
 		if artist != qshot._NO_VALUE:
-			if isinstance(artist, dict):
-				artist_text = artist['shortname']
-			elif isinstance(artist, basestring) and artist:
-				print 'ERROR: ARtsist should be dict, not string'
-				artist_text = artist
-			else:
-				artist_text = ''
-			qth.setComboValue(self.artist_combo, artist_text, blockSignals, addMissing=True)
+			self.artist_combo._comboSetValue(artist)
 
 		if status != qshot._NO_VALUE:
 			status = status or ''
@@ -432,24 +414,18 @@ class TaskFilterRow(QtGui.QWidget):
 
 	def _buildArtistCombo(self, step):
 		users = self.users
-		combo = qswidgets.ArtistCombo(self)
+		combo = qswidgets.EntityCombo3(self, key='id', displayKey='shortname')
 
 		combo.setDisabled(True)
 		combo.setMinimumWidth(70)
 		combo.setMaxVisibleItems(40)
 		combo.setFocusPolicy(Qt.NoFocus)
 
-		combo.signal_combo_changed.connect(
+		combo.comboSelectionChanged.connect(
 	        lambda *x: self.task_filters_changed.emit())
-		combo.signal_combo_changed.connect(
-	        lambda thing: self._on_something_selected('artist', thing))
+		combo.comboSelectionChanged.connect(
+	        lambda data: self._on_something_selected('artist', data))
 		return combo
-
-	def fill_user_combo(self, users):
-		self.artist_combo._addItems(users, display_key='shortname')
-		self.users = users
-		self.artist_combo.ARTISTS = users
-		self.artist_combo.setEnabled(len(users)>0)
 
 	def _on_something_selected(self, what, thing):
 		self._log.debug('')
