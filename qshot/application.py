@@ -206,25 +206,6 @@ class Gui(qshot.core.Gui):
 	##	import qshot.gui.widgets.tagEditor as tageditor
 	##	tageditor.application_refreshTagWidgets(self.app, colname, rowdata, values)
 
-	def _shell_globals(self, get_doc=False):
-		if get_doc:
-			glob, doc = super(Gui, self)._shell_globals(get_doc=get_doc)
-		else:
-			glob = super(Gui, self)._shell_globals(get_doc=get_doc)
-
-		glob['page']       = lambda: self.window.currentPage()
-		glob['grid']       = lambda: self.window.currentPage().pageGrid
-		glob['view']       = lambda: self.window.currentPage().pageGrid.VIEW
-
-		if get_doc:
-			doc.extend([
-			'page()        currently loaded page',
-			"grid()        Current page's grid",
-			"view()        Current page grid's TreeView"])
-			return glob, doc
-		return glob
-
-
 	#---------------------------------------------------------------------------
 	# COMMANDS
 	#---------------------------------------------------------------------------

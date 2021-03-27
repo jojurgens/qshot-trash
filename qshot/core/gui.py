@@ -301,59 +301,47 @@ class Gui(object):
 		self.app.registry.styled_widgets[name][str(widget)][1] = style
 		return style
 
+	def __debug_stuff(self): pass
+
 	# debug things
-	def show_shell(self):
+	def show_spydershell(self):
 		'''Add a spyderlib internalShell'''
-		# todo: Use Maya Scripteditor inside Maya?
-		import qshot
-		if not any(['spyderlib-py26' in p for p in sys.path]):
-			sys.path.insert(1, qshot.VENDOR_DIR+'/spyderlib-py26')
-
-		import spyderlib.widgets.internalshell as shell
 		if 'shell' not in self.app.registry.things:
-			import qshot
-			import qshot.icons2 as qicons
-			#parent.dockWidget = QtGui.QDockWidget("Python Shell")
-
-			#import qshot.qt.all as q
-			window = QtGui.QMainWindow(self.window)
-			window.resize(600, 500)
-			window.setWindowTitle("Qshot Shell")
-			window.setWindowIcon(qicons.icons.command_prompt_16.QIcon)
-
-			widget = QtGui.QWidget(window)
-			lay = QtGui.QVBoxLayout()
-			widget.setLayout(lay)
-			window.setCentralWidget(widget)
-			widget.setContentsMargins(0,0,0,0)
-			lay.setContentsMargins(0,0,0,0)
-
-			shellWidget = shell.InternalShell(window,
-				                              namespace = self._shell_globals(),
-				                              commands = ['refreshGlobals(True)'])
-			self.window.shellWidgetPythonSPYDER = shellWidget
-			lay.addWidget(shellWidget)
-
-			butt = QtGui.QPushButton("Refresh Globals")
-			butt.clicked.connect(self._shell_globals)
-			lay.addWidget(butt)
-			#parent.dockWidget.setWidget(parent.pythonShell)
-
-			#dockArea = 2 # http://developer.qt.nokia.com/doc/qt-4.8/qt.html#DockWidgetArea-enum
-			#parent.window.addDockWidget(Qt.DockWidgetArea(dockArea), parent.dockWidget)
-			window.show()
+			import qshot.qt.widgets.shells as shells
+			window, shell = shells.spyder_shell(self.window,
+			                                    app = self.app,
+			                                    window = self.window)
 			self.app.registry.things['shell'] = window
+		self.app.registry.things['shell'].show()
 
 	def show_scripteditor(self):
 		# Add a Shotgun Console widget
-		if 'scripteditor' not in self.app.registry.things:
-			import qshot.qt.tank.qshot_console as cons
-			self.app.registry.things['scripteditor'] = cons.showInQshot(self.window, self.app)
+		if 'scriptedi2tor' not in self.app.registry.things:
+			import qshot.qt.widgets.shells as shells
+			wdg = shells.qshot_scripteditor(self.window,
+			                                app = self.app,
+			                                window = self.window)
+			self.app.registry.things['scripteditor'] = wdg
 		self.app.registry.things['scripteditor'].show()
-		return self.app.registry.things['scripteditor']
+		return self.app.registry.things['scripteditor'].show()
 
-
-	def __debug_stuff(self): pass
+	def show_ipython(self):
+		if 'ipython' not in self.app.registry.things:
+			import qshot.qt.widgets.shells as shells
+			wdg = shells.ipython(parent = self.window,
+			                     app = self.app,
+			                     window = self.window)
+			# HACK - namespace doesnt alwasy show on first instance
+			wdg.stop()
+			wdg.deleteLater()
+			wdg2 = shells.ipython(parent = self.window,
+			                     app = self.app,
+			                     window = self.window)
+			def killed():
+				self.app.registry.things.pop('ipython')
+			wdg2.killed.connect(killed)
+			self.app.registry.things['ipython'] = wdg2
+		return self.app.registry.things['ipython'].show()
 
 	def orphan_widgets(self, print_=True):
 		widgets = []
@@ -364,21 +352,6 @@ class Gui(object):
 				widgets.append(x)
 		if not print_:
 			return widgets
-
-	def _shell_globals(self, get_doc=False):
-		import qshot
-		glob = {
-		    'qshot':  qshot,
-		    'app':    self.app,
-		    'window': self.window,
-		    'refreshGlobals': self._shell_globals
-		}
-		if get_doc:
-			doc = ['qshot         The main Qshot namespace (%s)' % qshot,
-			       'app           The main app instance (%s)' % self.app,
-			       'window        Main window (%s)' % self.window]
-			return glob, doc
-		return glob
 
 	_vlc_widget = None
 	_destroy_vlc = True

@@ -200,31 +200,31 @@ class _DebugMenuActions(object):
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'ConfigMenu', False)
 		self.menu = menu
 		self.parent = parent
+		self._shell = None
 		mainWindow = self.mainWindow()
 
-		qth.makeAction(menu, 'InstaKill DB Connection',
-			           lambda: acrun.kill_database_connections(instakill=True),
-			           qicons.actions.kill)
-		qth.makeAction(menu, 'Page Test',  lambda: runTest('main', mainWindow))
-		qth.makeAction(menu, 'Edit Test',  lambda: runTest('edit', mainWindow))
-		qth.makeAction(menu, 'Click Test', lambda: runTest('click', mainWindow))
-		menu.addSeparator()
-
-		qth.makeAction(menu, 'Show Script Editor',
-		               lambda: self.appx.execute_command('show_scripteditor'),
-		               qicons.icons.command_prompt_16)
+		qth.makeAction(menu, 'Script Editor...',
+		               lambda: self.showShell('scripteditor'),
+		               qicons.icons.command_prompt)
+		ipy = qth.makeAction(menu, 'IPython...',
+		                     lambda: self.showShell('ipython'),
+		                     qicons.Icon(r"C:\Python27\Lib\site-packages\qtconsole\resources\icon\JupyterConsole.svg").QIcon)
+		self._ipythonAction = ipy
 		if not qshot.qt._PYSIDE:
-			qth.makeAction(menu, 'Show Shell',
-				           lambda: self.appx.execute_command('show_shell'),
+			qth.makeAction(menu, 'Shell...',
+			               lambda: self.showShell('spydershell'),
 				           qicons.icons.command_prompt_16)
-		#qth.makeAction(menu, 'Show USD alpha',
-		#               lambda: showUsd(self.parent),
-		#               qicons.icons.command_prompt_16)
 
 		qth.makeAction(menu, 'Show Log Window',
 	                lambda: self.appx.execute_command(c.CMD_SHOW_LOGWINDOW),
 	                qicons.icons.log)
+		menu.addSeparator()
+		menu.addSeparator()
 
+		qth.makeAction(menu, 'Page Test',  lambda: runTest('main', mainWindow))
+		qth.makeAction(menu, 'Edit Test',  lambda: runTest('edit', mainWindow))
+		qth.makeAction(menu, 'Click Test', lambda: runTest('click', mainWindow))
+		menu.addSeparator()
 		qth.makeAction(menu, 'Wing Debug',
 		               lambda: self.appx.debug.wing_debug(),
 					   qicons.apps.wing_ide)
@@ -255,6 +255,10 @@ class _DebugMenuActions(object):
 		               lambda *x: self.raiseHell(),
 		               qicons.icons.bug)
 
+		qth.makeAction(menu, 'InstaKill DB Connection',
+			           lambda: acrun.kill_database_connections(instakill=True),
+			           qicons.actions.kill)
+
 		self.showMessages(menu)
 
 		qth.makeAction(menu, 'Database Connections...',
@@ -283,6 +287,22 @@ class _DebugMenuActions(object):
 		               lambda *x: self.showColorEditor(),
 		               qicons.icons.colorwheel)
 		menu.addSeparator()
+
+	def showScriptEditor(self):
+		#self._scriptEditorShown = True
+		self.appx.execute_command('show_scripteditor')
+
+	def showShell(self, what):
+		if what=='ipython' and self._shell not in (None, 'ipython'):
+			self.appx.show_warning('Cannot show IPython after ScriptEditor or Shell has been loaded',
+			                       'Incompatibilitilitylity Warning',)
+			return
+		elif what!='ipython' and self._shell=='ipython':
+			self.appx.show_warning('Cannot show %s after IPython has been loaded' % what,
+			                       'Incompatibilitilitylity Warning',)
+			return
+		self._shell = what
+		self.appx.execute_command('show_'+what)
 
 	def showMessages(self, menu):
 		subMenu = QtGui.QMenu(menu)

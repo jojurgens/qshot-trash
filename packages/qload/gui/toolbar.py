@@ -217,7 +217,7 @@ class DebugMenu(qshot.gui.misc.DebugMenu):
 
 		self.addSeparator()
 		qth.makeAction(self, 'Show Shell',
-				       lambda: self.signal_command.emit('show_shell',{}),
+				       lambda: self.signal_command.emit('show_spydershell',{}),
 				       qicons.icons.command_prompt_16)
 		qth.makeAction(self, 'Add Widget Tooltips',
 				       lambda: self.signal_command.emit('add_widget_tooltips',{}),

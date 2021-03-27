@@ -9,7 +9,7 @@ CSS = (Path(__file__).parent / 'console/style.qss').read()
 CSS_MINIMUM = (Path(__file__).parent / 'console/style_minimum.css').read()
 
 class ConsoleWindow(QtGui.QMainWindow):
-	def __init__(self, parent, app=None, host='qshot'):
+	def __init__(self, parent, namespace=None, docs=None, host='qshot'):
 		super(ConsoleWindow, self).__init__(parent)
 		if host=='standalone':
 			self._console = console.PythonConsoleWidget(self)
@@ -18,13 +18,13 @@ class ConsoleWindow(QtGui.QMainWindow):
 			self._console = RvConsoleWidget(self)
 			self.setWindowTitle('Rv Script Editor')
 		else:
-			self._console = QshotConsoleWidget(self, app)
+			self._console = QshotConsoleWidget(self, namespace, docs)
 			self.setWindowTitle('Qshot Script Editor')
 
 		self._console.tabs.add_tab('Script 1')
 		self.setCentralWidget(self._console)
 
-		self.setWindowIcon(qicons.icons.command_prompt_16.QIcon)
+		self.setWindowIcon(qicons.icons.command_prompt.QIcon)
 		self.setStyleSheet(CSS)
 
 	def closeEvent(self, event):
@@ -32,12 +32,12 @@ class ConsoleWindow(QtGui.QMainWindow):
 		event.ignore()
 
 class QshotConsoleWidget(console.PythonConsoleWidget):
-	def __init__(self, parent, app=None):
+	def __init__(self, parent, namespace=None, docs=None):
 		super(QshotConsoleWidget, self).__init__(parent)
-		if app:
-			self.app18 = qshot.connect_app2018(self)
-		else:
-			self.app18 = None
+		namespace = namespace or {}
+		docs = docs or []
+		self._namespace = namespace.copy() or {}
+		self._docs = docs or []
 
 		add_sg_globals = lambda i: \
             self.tabs.widget(i).input_widget.add_globals(self._get_sg_globals(i))
@@ -54,31 +54,30 @@ class QshotConsoleWidget(console.PythonConsoleWidget):
 		self.tabs.tab_added.connect(add_welcome_msg)
 
 	def _welcome_msg_text(self):
-		globs, doc = self.app18.gui._shell_globals(get_doc=True)
-		doc.extend([
-		    'refreshGlobals() - Update globals in shell',
+		docs = self._docs[:]
+		docs.extend([
 		    'console          - this console widget',
 		    'consoleTab       - Current console tab'])
 
 		return  ("""
-Welcome to the Qshot Python Console!
+Welcome to the Qshot Python Script Editor!
 Python %s
 
 The following global variables are available:
 
 %s
 
-""") % (sys.version.strip(), '\n'.join(doc))
+""") % (sys.version.strip(), '\n'.join(docs))
 
 
 	def _get_sg_globals(self, tabIndex):
 		"""
 		Returns a dict of sg globals for the current app.
 		"""
-		globs = self.app18.gui._shell_globals(get_doc=False)
-		globs['console'] = self
-		globs['consoleTab'] = self.tabs.widget(tabIndex).output_widget
-		return globs
+		namespace = self._namespace.copy()
+		namespace['console'] = self
+		namespace['consoleTab'] = self.tabs.widget(tabIndex).output_widget
+		return namespace
 
 
 class RvConsoleWidget(QshotConsoleWidget):
@@ -109,8 +108,8 @@ rve           rv.extra_commands
 		return globs
 
 
-def showInQshot(parent, app):
-	con = ConsoleWindow(parent, app)
+def showInQshot(parent, namespace=None, docs=None):
+	con = ConsoleWindow(parent, namespace, docs)
 	con.resize(850, 600)
 	qapp = QtGui.QApplication.instance()
 	currentStyle = qapp.styleSheet()
