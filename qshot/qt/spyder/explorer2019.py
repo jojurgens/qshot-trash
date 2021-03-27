@@ -65,11 +65,6 @@ from lib.misc import getcwd_or_home
 #                                    create_plugin_layout, file_uri)
 from lib.qthelpers import add_actions, create_action
 
-try:
-	from nbconvert import PythonExporter as nbexporter
-except:
-	nbexporter = None    # analysis:ignore
-
 ##sys.path.insert(0, r'C:\qvisten_pipeline\gigapipe\qt\spyder\spyder\utils')
 ##sys.path.insert(1, r'C:\qvisten_pipeline\gigapipe\qt\spyder')
 import icon_manager as ima
@@ -795,8 +790,6 @@ class DirView(QTreeView):
 		actions += [None]
 		actions.append(external_fileexp_action)
 		actions.append(None)
-		if only_notebooks and nbexporter is not None:
-			actions.append(ipynb_convert_action)
 
 		dirname = fnames[0] if osp.isdir(fnames[0]) else osp.dirname(fnames[0])
 		if len(fnames) == 1:
@@ -1145,27 +1138,6 @@ then deleted permanently within a few days.
 				if yes_to_all is not None and not yes_to_all:
 					# Canceled
 					break
-
-	def convert_notebook(self, fname):
-		"""Convert an IPython notebook to a Python script in editor"""
-		try:
-			script = nbexporter().from_filename(fname)[0]
-		except Exception as e:
-			QMessageBox.critical(self, _('Conversion error'),
-			                     _("It was not possible to convert this "
-			                       "notebook. The error is:\n\n") + \
-			                     to_text_string(e))
-			return
-		self.sig_new_file.emit(script)
-
-	@Slot()
-	def convert_notebooks(self):
-		"""Convert IPython notebooks to Python scripts in editor"""
-		fnames = self.get_selected_filenames()
-		if not isinstance(fnames, (tuple, list)):
-			fnames = [fnames]
-		for fname in fnames:
-			self.convert_notebook(fname)
 
 	def rename_file(self, fname):
 		"""Rename file"""

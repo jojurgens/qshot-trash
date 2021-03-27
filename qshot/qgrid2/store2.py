@@ -133,7 +133,7 @@ class RowStore(object):
 			_TIMING['RowStore.sort'][0] += 1
 			_TIMING['RowStore.sort'][1] += time.time()-tm_total
 
-		if len(sortDict)>1000:
+		if _TIMING and len(sortDict)>1000:
 			print('SORT %i ROWS in %s sec' % (len(sortDict), round(time.time()-tm_total, 3)))
 
 		keys = sorted(sortDict.keys())

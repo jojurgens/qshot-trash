@@ -247,7 +247,7 @@ class GridInject(object):
 		 """
 		if caller not in ('GridLoader.injectAssets_callback',
 						  'PageGrid.onDataChanged',
-		                  'save_refactor.GRID_onDataChanged',
+						  'save_refactor.GRID_onDataChanged',
 						  'save_refactor._disgustingCustomColumnHack',
 						  'shot_actions.addAssets',
 						  'slate.Page.slateUpdated',

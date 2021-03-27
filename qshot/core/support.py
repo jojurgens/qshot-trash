@@ -1,6 +1,6 @@
 from __future__ import print_function
 
-__all__ = ['catch_errors', 'swallow', 'RAISE_HELL',
+__all__ = ['catch_errors', 'swallow', 'RAISE_HELL', 'RAISE_DEPRECATED',
            'get_rollbar', 'get_page_module', 'compatibility',
            'extract_thumbnail']
 import os, sys
@@ -182,7 +182,7 @@ def COMPLAIN_AND_BITCH(message):
 	print("*"*100)
 	print(message)
 	print("*"*100)
-	
+
 _raise_hell_logger = None
 def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 	"""
@@ -204,6 +204,7 @@ def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 
 		if echo:
 			print('Debug error: '+message)
+RAISE_DEPRECATED = RAISE_HELL
 
 _MODULES = {}
 def get_page_module(page_type, projectname, what, default=None, modules=None):

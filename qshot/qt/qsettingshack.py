@@ -56,6 +56,10 @@ class QSettingsHack(object):
 		self.currentGroup[key] = value
 		self.save()
 
+	def remove(self, key):
+		self.currentGroup.pop(key, None)
+		self.save()
+
 	def save(self):
 		with open(self.picklefile, 'w') as f:
 			_cpickle.dump(self.settings, f)

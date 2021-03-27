@@ -250,8 +250,6 @@ class Project(_b.EntityBase, DeclarativeBase,
 
 		from qshot.sql.schema import SCHEMA
 		import qshot.sql.events as ev
-		##events = ev.NO_EVENTS2
-		##ev.NO_EVENTS2 = True
 		projectschema = SCHEMA['Project']
 		for col in sorted(SCHEMA['Project'].keys()):
 			data = SCHEMA['Project'][col]
@@ -263,7 +261,6 @@ class Project(_b.EntityBase, DeclarativeBase,
 					[setattr(x, 'projectname', value) for x in entities]
 					print('Update projectname on %i %ss' \
 					      % (len(entities), entities[0].entity_type.lower()))
-		##ev.NO_EVENTS2 = events
 		return value
 
 # =============================================================================
