@@ -1,0 +1,187 @@
+from __future__ import print_function
+
+import qshot as qshot
+from qshot.qt import QtGui, QtCore, Qt
+import qshot.icons2 as _qicons
+import qshot.loggers2 as
+
+LOG = loggers.getLogger(__file__)
+
+
+class EntityCombo3(QtGui.QComboBox):
+	"""
+	A QComboBox that supports Qshot entity data. This is a much improved bersion
+	of ``qshot.gui.widgets.EntityCombo``
+	"""
+	signal_combo_changed = QtCore.Signal(object)
+	comboSelectionChanged = QtCore.Signal(object)
+	_log = LOG
+	def __init__(self, parent, data=None, key='id', displayKey='name',
+				 firstEmpty=True, objectName=''):
+		if parent==-1:
+			parent = None
+		else:
+			assert parent is not None
+		if qshot.DEBUGMODE: self.DICT = self.__dict__
+		QtGui.QComboBox.__init__(self, parent)
+
+		if objectName:
+			self.setObjectName(objectName)
+
+		self.key = key
+		self.displayKey = displayKey
+		self._firstEmpty = firstEmpty
+
+		self.currentIndexChanged.connect(self._selectionChanged)
+		if data:
+			self.addItems(data, displayKey, firstEmpty)
+
+	def populate(self, data, replace=True, preserveSelection=True):
+		blockSignals = not self.signalsBlocked()
+		if blockSignals:
+			self.blockSignals(True)
+		self._log.nag('')
+
+		if preserveSelection:
+			currentData = self._comboSelectedData()
+		self.clear()
+
+		if self._firstEmpty:
+			self.model().appendRow(QtGui.QStandardItem(''))
+
+		for entry in data:
+			self._addModelItem(entry)
+
+		if preserveSelection and currentData:
+			self._comboSetValue(currentData)
+
+		if blockSignals:
+			self.blockSignals(False)
+
+	def _addModelItem(self, entry):
+		item = QtGui.QStandardItem(entry[self.displayKey])
+		item.setData(entry, Qt.UserRole)
+
+		icon = entry.get('icon')
+		if isinstance(icon, basestring):
+			icon =_qicons.Icon(icon).QIcon
+		if icon:
+			item.setIcon(icon)
+		self.model().appendRow(item)
+	_comboPopulate = populate
+
+	def insert(self, entry):
+		# get all data, sort, insert, blablabla
+		self._addModelItem(entry)
+	_comboInsert = insert
+
+	def setValue(self, value, key='', blockSignals=True, append=True):
+		"""Set the item and set data nd stuff properly. This thing needs a refactor"""
+		if blockSignals:
+			self.blockSignals(True)
+		if value in ('', None, 0):
+			if self._firstEmpty:
+				self.setCurrentIndex(0)
+				return
+			else:
+				raise Exception('sldksldk')
+
+		if isinstance(value, (basestring, int, long)):
+			actualValue = None
+			for x in self.allData():
+				if x[self.key] == value:
+					actualValue = x
+			if not actualValue:
+				for x in self.allData():
+					if x[self.displayKey] == value:
+						actualValue = x
+			if actualValue:
+				value = actualValue
+			else:
+				raise Exception('skjsoi0widi')
+
+		key = key or self.key
+
+		model = self.model()
+		if not model.rowCount():
+			self._comboPopulate([value])
+			if self._firstEmpty:
+				self.setCurrentIndex(1)
+			else:
+				self.setCurrentIndex(0)
+			return
+
+		gotIt = False
+		for i in range(model.rowCount()):
+			index = model.index(i, 0)
+			if isinstance(value, basestring):
+				text = index.data(Qt.DisplayRole)
+				if text == value:
+					gotIt = True
+					break
+			else:
+				data = index.data(Qt.UserRole)
+				if data and data[key] == value[key]:
+					gotIt = True
+					break
+		if gotIt:
+			self.setCurrentIndex(i)
+		else:
+			if append:
+				self._comboInsert(value)
+				self._comboSetValue(value, key, blockSignals)
+				return
+			else:
+				raise Exception('asdasd')
+
+		if blockSignals:
+			self.blockSignals(False)
+	_comboSetValue = setValue
+
+	def selectedData(self):
+		model = self.model()
+		current = self.currentIndex()
+		data = model.index(current, 0).data(Qt.UserRole)
+		return data
+	_comboSelectedData = selectedData
+
+	def allData(self):
+		data = []
+		model = self.model()
+		for i in range(model.rowCount()):
+			if i==0 and self._firstEmpty:
+				continue
+			data.append(model.index(i, 0).data(Qt.UserRole))
+		return data
+	_comboAllData = allData
+
+	def _selectionChanged(self, idx):
+		data = self.selectedData()
+		self.signal_combo_changed.emit(data)
+		self.comboSelectionChanged.emit(data)
+
+def _demo():
+	_DEMODATA = [
+		{'active': 1, 'shortname': u'David.b',    'id': 913},
+		{'active': 1, 'shortname': u'Joachim B.', 'id': 974},
+		{'active': 1, 'shortname': u'Mads',       'id': 898},
+		{'active': 0, 'shortname': u'Sondre',     'id': 835},
+		{'active': 1, 'shortname': u'Stine.S',    'id': 984},
+		{'active': 1, 'shortname': u'William',    'id': 909},
+		{'active': 1, 'shortname': u'Yaprak',     'id': 43}]
+
+	qapp = QtGui.QApplication([])
+	widget = EntityCombo3(-1, key='id', displayKey='shortname')
+	widget._comboSetValue({'shortname': u'BObbY', 'id': 666})
+	widget._comboPopulate(_DEMODATA)
+	widget._comboSetValue('Yaprak')
+	#widget._comboSetValue(984)
+	#widget._comboSetValue('')
+	def onSelectionChanged(x):
+		print(x)
+	widget.comboSelectionChanged.connect(onSelectionChanged)
+	widget.show()
+	qapp.exec_()
+
+if __name__=='__main__':
+	_demo()
