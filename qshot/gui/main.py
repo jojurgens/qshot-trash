@@ -628,10 +628,10 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		else:
 			self.app.shutdown()
 			event.accept()
-			##if not self.app and 'profile' not in sys.argv \
-			##   and 'coverage' not in sys.argv\
-			##   and 'python' in qshot.EXECUTABLE:
-			##	sys.exit(0)
+			if not self.app and 'profile' not in sys.argv \
+			   and 'coverage' not in sys.argv\
+			   and 'python' in qshot.EXECUTABLE:
+				sys.exit(0)
 
 	@qshot.catch_errors
 	def settingsWrite(self, echo=False):
