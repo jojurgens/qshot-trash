@@ -26,9 +26,8 @@ import qshot.ui.qshot_header2_ui as qshot_ui # use qshot_header_ui for no menuBa
 import menus
 
 LOG = loggers.getLogger(__name__)
-SHOW_MENUBAR = False
 
-_extra_debug_buttons = qshot.USERNAME in ('jo', 'jo.jurgens') or 'dev' in __file__
+_extra_debug_buttons = False #qshot.USERNAME in ('jo', 'jo.jurgens') or 'dev' in __file__
 _OPTIONS = {
     'button_duplicate':  _extra_debug_buttons,
     'button_logwindow':  _extra_debug_buttons,
@@ -106,87 +105,14 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		self.toolButton.setText('Tools')
 		self.toolButton.setMaximumWidth(80)
-		self.toolMenu = self._addToolMenu()
+		self.toolMenu = self._addToolMenu(self._parent)
 		self.toolButton.setMenu(self.toolMenu)
 
 		self._addButtons()
 		self._setupWindowDragging()
 		self._setStyleSheet()
+		self._setupMenuBar()
 
-		self._mainMenuBarHack = menus.MainMenuBar(self, self.menuBar)
-		self.menuWidget.layout().addWidget(self.menuBar)
-
-		if 1:#SHOW_MENUBAR:
-			self.menuWidget.layout().addWidget(self.menuBar)
-			# Very hacky: Add various stuff to the menu - whether we will have a menuBar
-			# is still being tested, so won't spend too much time on it at this point
-			self._menuBar_toolmenu = self.toolMenu#self._addToolMenu()
-			self._menuBar_toolmenu.setTitle('Tools')
- 			self.menuBar.addMenu(self._menuBar_toolmenu)
-
-			m = QtGui.QMenu(self.menuBar);
-			m.setTitle('Help');
-			self.menuBar.addMenu(m)
-
-			#self._menuBar_toolmenu.debugMenu.setStyleSheet('background-color:rgb(245,245,245);color:rgb(40,40,40)')
-			if not qshot._GUI_STYLE=='light':
-				self.menuBar.setStyleSheet("""
-QMenuBar {
-    background-color: rgb(245,245,245);
-	color: rgb(60,60,60);
-}
-
-QMenuBar::item {
-    spacing: 3px; /* spacing between menu bar items */
-    padding: 1px 4px;
-    background: transparent;
-    /*border-radius: 4px;*/
-}
-
-QMenuBar::item:selected { /* when selected using mouse or keyboard */
-    background: rgb(215,215,215);
-}
-QMenuBar::item:pressed {
-    background: rgb(215,215,215);
-}
-QMenu {
-	color: rgb(60,60,60);
-    background-color: white;
-    margin: 2px; /* some spacing around the menu */
-}
-
-QMenu::item {
-    padding: 2px 25px 2px 20px;
-    border: 1px solid transparent; /* reserve space for selection border */
-}
-
-QMenu::item:selected {
-    border-color: darkblue;
-    background: rgba(100, 100, 100, 150);
-}
-
-QMenu::icon:checked { /* appearance of a 'checked' icon */
-    background: gray;
-    border: 1px inset gray;
-    position: absolute;
-    top: 1px;
-    right: 1px;
-    bottom: 1px;
-    left: 1px;
-}
-
-QMenu::separator {
-    height: 2px;
-    background: lightblue;
-    margin-left: 10px;
-    margin-right: 5px;
-}
-
-QMenu::indicator {
-    width: 13px;
-    height: 13px;
-}
-""")
 		if _OPTIONS['show_db_warning']:
 			self._add_test_db_warning()
 
@@ -206,16 +132,31 @@ QMenu::indicator {
 			if hasattr(self, name):
 				getattr(self, name).hide()
 
-		# junior version, no top header - not currently in use
-		##if self._parent.config_global.junior or qshot.EXECUTABLE in ('hiero','puke','rv'):
-		##	self.top_navBar_scrollArea.hide()
-		##	self.widget.setMaximumHeight(30)
-		##	self.nextButton.hide()
-		##	self.previousButton.hide()
-		##	self.linkButton.hide()
-		##	self.horizontalLayout_4.addWidget(self.toolButton)
-		##	self.toolButton.setIcon(qicons.actions.config.QIcon)
-		##	self.appx.gui.set_widget_stylesheet('header_toolButton', self.toolButton)
+	def _setupMenuBar(self):
+		self._mainMenuBarHack = menus.MainMenuBar(self, self.menuBar)
+		self.menuWidget.layout().addWidget(self.menuBar)
+
+		self.menuWidget.layout().addWidget(self.menuBar)
+		# Very hacky: Add various stuff to the menu - whether we will have a menuBar
+		# is still being tested, so won't spend too much time on it at this point
+
+		toolmenu = self._addToolMenu(self.menuBar)
+		toolmenu.setTitle('Tools')
+		self.menuBar.addMenu(toolmenu)
+
+		debugMenu = misc.DebugMenu(self.menuBar, self.appx)
+		self.menuBar.addMenu(debugMenu)
+
+	# junior version, no top header - not currently in use
+	##if self._parent.config_global.junior or qshot.EXECUTABLE in ('hiero','puke','rv'):
+	##	self.top_navBar_scrollArea.hide()
+	##	self.widget.setMaximumHeight(30)
+	##	self.nextButton.hide()
+	##	self.previousButton.hide()
+	##	self.linkButton.hide()
+	##	self.horizontalLayout_4.addWidget(self.toolButton)
+	##	self.toolButton.setIcon(qicons.actions.config.QIcon)
+	##	self.appx.gui.set_widget_stylesheet('header_toolButton', self.toolButton)
 
 	def _open_projectdir(self):
 		qscommands.open_projectdir(self._parent.project, self.widget)
@@ -400,15 +341,12 @@ QMenu::indicator {
 		# dont think this stylesheet works, or it's being set elsewhere as well
 		self.appx.gui.set_widget_stylesheet('header_projectButton', self.projectButton)
 
-	def _addToolMenu(self):
+	def _addToolMenu(self, parent):
 		LOG.nag('')
-		menu = misc.ConfigMenu(self._parent, self.appx)
+		menu = misc.ConfigMenu(parent, self.appx)
 		menu.signal_command.connect(self.signal_command)
 		menu.signal_restore_defaults.connect(self.appx.preferences2018.clear_preferences)
 		menu.signal_save_settings.connect(self._parent.config_global.save)
-
-		menu.show_database_connections.connect(
-			lambda: misc.show_database_connections(self._parent))
 
 		menu.show_about_qshot.connect(
 			lambda: misc.show_about_qshot(self._parent))

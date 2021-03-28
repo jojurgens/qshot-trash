@@ -22,7 +22,6 @@ LOG = loggers.getLogger(_LOGNAME)
 class ConfigMenu(QtGui.QMenu):
 	signal_restore_defaults = QtCore.pyqtSignal()
 	signal_save_settings = QtCore.pyqtSignal()
-	show_database_connections = QtCore.pyqtSignal()
 	show_about_qshot = QtCore.pyqtSignal()
 	signal_command = QtCore.Signal(str, object)
 
@@ -110,13 +109,12 @@ class ConfigMenu(QtGui.QMenu):
 
 		self.addMenu(schedule)
 		self.addMenu(history)
-		self.add_debug_menu()
 		self.addSeparator()
 
-		fontMenu = FontSizeMenu(self)
-		fontMenu.signal_setFontSize.connect(
-		    lambda x: self.signal_command.emit('setFontSize', x))
-		self.addMenu(fontMenu)
+		##fontMenu = FontSizeMenu(self)
+		##fontMenu.signal_setFontSize.connect(
+		##    lambda x: self.signal_command.emit('setFontSize', x))
+		##self.addMenu(fontMenu)
 
 		qth.makeAction(self,
 			           'Restore Defaults',
@@ -162,11 +160,8 @@ class ConfigMenu(QtGui.QMenu):
 	def resize_window(self, width, height):
 		self.parent().resize(width, height)
 
-	def add_debug_menu(self):
-		self.debugMenu = DebugMenu(self, self.appx)
-
 	def mainWindow(self):
-		return self.parent()
+		return self.appx.window
 
 	def exportData(self, what, entity_type, projectname):
 		self.setCursor(Qt.BusyCursor)
@@ -188,29 +183,21 @@ class DebugMenu(QtGui.QMenu):
 		super(DebugMenu, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.appx = qshot.core.connect_to_app2(self, APPX, 'DebugMenu')
-		submenu = self
-		submenu.setTitle('Debug')
-		submenu.setTearOffEnabled(True)
-		self.DARKERSTYLE = True
-		self._actions = _DebugMenuActions(self, parent, self.appx)
+		self.setTitle('Debug')
+		self.setTearOffEnabled(True)
 
-
-class _DebugMenuActions(object):
-	_log = loggers.getLogger(_LOGNAME+'.ConfigMenu')
-	def __init__(self, menu, parent, APPX):
-		self.appx = qshot.core.connect_to_app2(self, APPX, 'ConfigMenu', False)
-		self.menu = menu
 		self.parent = parent
 		self._shell = None
-		mainWindow = self.mainWindow()
+		mainWindow = self.appx.window
+		menu = self
 
 		qth.makeAction(menu, 'Script Editor...',
 		               lambda: self.showShell('scripteditor'),
 		               qicons.icons.command_prompt)
-		ipy = qth.makeAction(menu, 'IPython...',
-		                     lambda: self.showShell('ipython'),
-		                     qicons.Icon(r"C:\Python27\Lib\site-packages\qtconsole\resources\icon\JupyterConsole.svg").QIcon)
-		self._ipythonAction = ipy
+		qth.makeAction(menu, 'IPython...',
+		               lambda: self.showShell('ipython'),
+		               qicons.Icon(r"C:\Python27\Lib\site-packages\qtconsole\resources\icon\JupyterConsole.svg").QIcon)
+
 		if not qshot.qt._PYSIDE:
 			qth.makeAction(menu, 'Shell...',
 			               lambda: self.showShell('spydershell'),
@@ -220,12 +207,6 @@ class _DebugMenuActions(object):
 	                lambda: self.appx.execute_command(c.CMD_SHOW_LOGWINDOW),
 	                qicons.icons.log)
 		menu.addSeparator()
-		menu.addSeparator()
-
-		qth.makeAction(menu, 'Page Test',  lambda: runTest('main', mainWindow))
-		qth.makeAction(menu, 'Edit Test',  lambda: runTest('edit', mainWindow))
-		qth.makeAction(menu, 'Click Test', lambda: runTest('click', mainWindow))
-		menu.addSeparator()
 		qth.makeAction(menu, 'Wing Debug',
 		               lambda: self.appx.debug.wing_debug(),
 					   qicons.apps.wing_ide)
@@ -233,37 +214,61 @@ class _DebugMenuActions(object):
 		qth.makeAction(menu, 'Reload Code',
 		               lambda: self.appx.debug.reload_scripts(),
 		               qicons.actions.refresh)
-
-		parent.addAction(menu.menuAction())
-
 		menu.addSeparator()
 
-		qth.makeAction(menu, 'Create Database Error',
+
+
+		qth.makeAction(menu, 'Page Test',
+		               lambda: runTest('main', mainWindow),
+		               ima.icon2('run', color=QtGui.QColor(200, 200, 200))
+		               )
+		testingMenu = QtGui.QMenu(menu)
+		testingMenu.setTitle('Gui Testing')
+		testingMenu.setTearOffEnabled(True)
+		menu.addMenu(testingMenu)
+
+		qth.makeAction(testingMenu, 'Edit Test',  lambda: runTest('edit', mainWindow))
+		qth.makeAction(testingMenu, 'Click Test', lambda: runTest('click', mainWindow))
+		testingMenu.addSeparator()
+		qth.makeAction(testingMenu, 'Add Gui Tooltips',
+		               lambda *x: self.addWidgetToolTips(),
+		               qicons.icons.info_12,
+		               tooltip = ("Add tooltips to every widget showing their"
+		                          " objectName and parent hierarchy."))
+		#qth.makeAction(testingMenu, 'Find Widget by Address',
+		#               lambda *x: menu.findByAddress(),
+		#               qicons.icons.info_12)
+
+		errorMenu = QtGui.QMenu(menu)
+		errorMenu.setTitle('Error Handling')
+		errorMenu.setTearOffEnabled(True)
+		menu.addMenu(errorMenu)
+		qth.makeAction(errorMenu, 'Create Database Error',
 		               lambda *x: self.createDatabaseError(),
 		               qicons.icons.bug)
 
-		qth.makeAction(menu, 'Destroy Session',
+		qth.makeAction(errorMenu, 'Destroy Session',
 		               lambda *x: self.destroySession(),
 		               qicons.icons.bug,
 		               tooltip = ("Purposely do something that will invalidate the session."
 		                          " This is to test Qshot's automatic reconnect functionality."))
 
-		qth.makeAction(menu, 'Raise Exception',
+		qth.makeAction(errorMenu, 'Raise Exception',
 		               lambda *x: self.raiseException(),
 		               qicons.icons.bug)
 
-		qth.makeAction(menu, 'Raise Hell',
+		qth.makeAction(errorMenu, 'Raise Hell',
 		               lambda *x: self.raiseHell(),
 		               qicons.icons.bug)
 
-		qth.makeAction(menu, 'InstaKill DB Connection',
+		qth.makeAction(errorMenu, 'InstaKill DB Connection',
 			           lambda: acrun.kill_database_connections(instakill=True),
 			           qicons.actions.kill)
 
-		self.showMessages(menu)
+		self.messageMenu(menu)
 
 		qth.makeAction(menu, 'Database Connections...',
-	                lambda x: self.parent.show_database_connections.emit(),
+	                lambda x: show_database_connections(self),
 	                qicons.icons.database)
 
 		qth.makeAction(menu, 'Kill Database Connections...',
@@ -272,19 +277,18 @@ class _DebugMenuActions(object):
 
 		menu.addSeparator()
 
-		qth.makeAction(menu, 'Add Tooltips',
-		               lambda *x: self.addWidgetToolTips(),
-		               qicons.icons.info_12,
-		               tooltip = ("Add tooltips to every widget showing their"
-		                          " objectName and parent hierarchy."))
 
-##		qth.makeAction(menu, 'Find Widget bny Address',
-##		               lambda *x: menu.findByAddress(),
-##		               qicons.icons.info_12)
 		menu.addSeparator()
 		self.windowSizeMenu(menu, parent)
 		menu.addSeparator()
-		qth.makeAction(menu, 'Edit Colors...',
+
+
+		experimentsMenu = QtGui.QMenu(menu)
+		experimentsMenu.setTitle('Experiments')
+		experimentsMenu.setTearOffEnabled(True)
+		menu.addMenu(experimentsMenu)
+
+		qth.makeAction(experimentsMenu, 'Edit Colors...',
 		               lambda *x: self.showColorEditor(),
 		               qicons.icons.colorwheel)
 		menu.addSeparator()
@@ -305,7 +309,7 @@ class _DebugMenuActions(object):
 		self._shell = what
 		self.appx.execute_command('show_'+what)
 
-	def showMessages(self, menu):
+	def messageMenu(self, menu):
 		subMenu = QtGui.QMenu(menu)
 		subMenu.setTitle('Messages')
 		subMenu.setTearOffEnabled(True)
@@ -389,21 +393,6 @@ class _DebugMenuActions(object):
 		self._colorEditor = ed.ColorEditor(self.parent)
 		self._colorEditor.show()
 
-	def mainWindow(self):
-		return self.parent.parent()
-		if qshot._SYLVIAS_HACK and os.getenv('USERNAME').lower() in ('jo','sylvia'):
-			qth.makeAction(submenu, 'Funky Banana', self.doFunkyBanana)
-
-	def doFunkyBanana(self):
-		if not qshot._SYLVIAS_HACK:
-			raise Exception('Bid Hack gone')
-		qshot._REAL_BID = not qshot._REAL_BID
-		QtGui.QMessageBox.information(self, 'Funky banana',
-		                              ('Showing real numbers' if qshot._REAL_BID
-		                               else 'Showing fake numbers'),
-		                              QtGui.QMessageBox.Ok)
-
-
 	def createDatabaseError(self):
 		from qshot.sql.model import Shot
 		shot = Shot(code=[1,2,3])
@@ -435,7 +424,7 @@ class _DebugMenuActions(object):
 			self.raiseException()
 		except Exception as err:
 			import qshot.lib.debug
-			qshot.lib.debug.show_stacktrace(self.menu, err)
+			qshot.lib.debug.show_stacktrace(self, err)
 
 	def addWidgetToolTips(self):
 		qth.addWidgetToolTips(self.parent.parent())

@@ -156,9 +156,9 @@ class ToolBar(QtGui.QToolBar):
 				self.scheduleWindow.window.show()
 			else:
 				w = acdialogs.showScheduleWindow(self.mainWindow(),
-				                                   entity_type=self.config_page['page_type'],
-				                                   projectname=self.config_page['projectname'],
-				                                   forceTab = True)
+				                                 entity_type=self.config_page['page_type'],
+				                                 projectname=self.config_page['projectname'],
+				                                 forceTab = True)
 				self.scheduleWindow = w
 
 		b = widgets.createCommandButton(self.mainLayout, 'Task Status ', callback,
