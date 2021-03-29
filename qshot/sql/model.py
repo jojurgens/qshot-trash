@@ -117,6 +117,7 @@ class Project(_b.EntityBase, DeclarativeBase,
 	description  = sq.Column(sq.Unicode(2000))
 	tag_str      = sq.Column(sq.Unicode(512),   default=u'')
 	properties   = sq.Column(sq.Unicode(2048),  default=u'')
+	fm           = sq.Column(sq.Integer,        nullable=True, doc='ID of corresponding entry in FileNaker')
 
 	# production info
 	start_date   = sq.Column(sq.Date) # default can't be '' because SqLite will fail
@@ -269,6 +270,7 @@ class User(_b.EntityBase, DeclarativeBase,
            _b.Thumbnail_mixin):
 	__tablename__ =  cap('User')
 
+	fm            = sq.Column(sq.Integer,        nullable=True, doc='ID of corresponding entry in FileNaker')
 	firstname     = sq.Column(sq.String(96),  default='')
 	middlename    = sq.Column(sq.Unicode(96), default=u'')
 	lastname      = sq.Column(sq.Unicode(96), default=u'')
@@ -604,6 +606,7 @@ class Computer(_b.EntityBase, DeclarativeBase):
 	rv                  = sq.Column(sq.String(3),     default='')
 	linux               = sq.Column(sq.Boolean,       default=0)
 	comprank            = sq.Column(sq.Integer,       default=0)
+	fm                  = sq.Column(sq.Integer,        nullable=True, doc='ID of corresponding entry in FileNaker')
 	# DELETE FROM eventlog WHERE entity_type = 'Computer' AND attribute_name IN ('last_boot_up_time', 'spiceworks_id')
 
 # =============================================================================
