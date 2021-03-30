@@ -976,6 +976,24 @@ def main(splashscreen=_SPLASHSCREEN):
 	app, gui = manage.launch(None, splashscreen)
 	_qapp.exec_()
 
+def _run_with_coverage():
+		import coverage
+		from qshot import Path
+		cov_dir = Path(qshot.PACKAGE_ROOT, 'coverage')
+		cov_dir.mkdir()
+		cov_dir = str(cov_dir)
+		cov = coverage.coverage()
+		print('Start Coverage')
+		cov.start()
+
+		res = main()
+		print('Stopped application')
+		cov.stop()
+		print('Generate Coverage report to ' + cov_dir)
+		cov.html_report(directory=cov_dir)
+		print(cov_dir)
+		Path(cov_dir).startfile()
+
 if __name__=='__main__':
 	# -sqlite -sqlite_file . -create_demo_project
 	# -database mysql://Qshot_root:@qman.qvisten.no:3306/qshot4
@@ -984,4 +1002,7 @@ if __name__=='__main__':
 	# python C:\qvisten_pipeline\qshot\qshot-master\qshot\gui\main.py -database mysql://root:WoZZ3mnqY7wtOoOI8viv@10.1.0.49:3306/qshot4_migration
 	if _qshot_bootstrap._UNKOWN_ARGS:
 		raise RuntimeError('unrecognized arguments: %s' % ', '.join(_qshot_bootstrap._UNKOWN_ARGS))
-	main()
+	elif _qshot_bootstrap.GLOBAL_ARGS.coverage:
+		_run_with_coverage()
+	else:
+		main()

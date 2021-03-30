@@ -18,110 +18,44 @@ def get_pycs():
 	for f in pycs:
 		files.append(f.replace('.pyc','.py').str)
 
-_CONVERT_PY23 = [
-        r'C:\qvisten_pipeline\qshot-dev\qconfig\environment\environment.py',
-        r'C:\qvisten_pipeline\qshot-dev\qconfig\environment\__init__.py',
-        r'C:\qvisten_pipeline\qshot-dev\qconfig\naming.py',
-        r'C:\qvisten_pipeline\qshot-dev\qconfig\__init__.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\activity.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\asset.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\cache.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\config2.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\db.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\entitylist.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\entitylist_base.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\find.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\gallery.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\movie.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\note.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\playlist.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\project.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\publish.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\query.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\query_condition.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\query_debug.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\query_helpers.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\requests.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\retire.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\scratch.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\sequence.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\shot.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\shotgroup.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\take.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\task.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\user.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\version.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\_all.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\_base.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\api\__init__.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\config\site\default\default_projects.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\config\site\default\__init__.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\config\site\qvisten\default_projects.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\config\site\qvisten\__init__.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\config\site\__init__.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\config\__init__.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\configg\step_status_config.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\configg\step_status_config_2017.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\configg\step_status_config_elias.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\configg\step_status_config_knerten4.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\configg\step_status_config_kutoppen.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\configg\step_status_config_ODD.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\configg\step_status_config_olsenbanden_2016.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\configg\step_status_config_test_project.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\configg\__init__.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\config_tasks.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\core\application.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\core\__init__.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\entities\version\model.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\entities\version\version.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\entities\version\__init__.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\entities\__init__.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\icons2.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\lib\dicts.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\lib\error_handling.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\lib\helpers.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\lib\qpath\imseq.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\lib\qpath\pathstr.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\lib\qpath\qpath.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\lib\qpath\qpath_junior.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\lib\qpath\__init__.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\lib\timedate.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\lib\__init__.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\loggers.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\paths.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\programs\dragon\__init__.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\programs\__init__.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\projectpaths\projectpaths.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\projectpaths\resolve_path.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\projectpaths\util.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\projectpaths\_properties_mixin.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\projectpaths\__init__.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\py3.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\reader2.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\reader_new.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\scripts\debug\init.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\sql\base.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\sql\config.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\sql\events.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\sql\events_record.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\sql\helpers.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\sql\model.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\sql\model_sqlite.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\sql\schema.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\sql\session.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\sql\util\introspect.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\sql\util\__init__.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\sql\_sqlalchemy_imports.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\sql\__init__.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\startup.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\_config\debugging.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\_config\status.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\_config\step.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\_config\__init__.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\_timing.py',
-        r'C:\qvisten_pipeline\qshot-dev\qshot\__init__.py',
-        r'C:\qvisten_pipeline\qshot-dev\tests\_setup_testdata.py',
-        r'C:\qvisten_pipeline\qshot-dev\_qshot_bootstrap.py']
+FILES = r"""
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\examples\swagger\app.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\external\colour.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\external\rollbar\cli.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\external\rollbar\__init__.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\packages\qsnap\_debug.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\py3.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\qshot\api\sequence.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\qshot\apps\export_versions_to_mov\cmd_update_qshot.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\qshot\config\tasks\step_status_config.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\qshot\config\tasks\__init__.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\qshot\programs\qube\arnold_info.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\qshot\programs\qube\scripts\set_rendertask_status_test.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\qshot\programs\qube\scripts\the_new_julija.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\qshot\projects\kardemommeby\fix slate events fail fuck.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\qshot\projects\knerten5\import_cameradata_csv.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\qshot\projects\wiseguys\export_dailies.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\qshot\qt\style\apply_style.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\qshot\qt\tank\tk_framework_qtwidgets\view\grouped_list_view\grouped_list_view.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\qshot\qt scope thread query test.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\qshot\sm\dragonframe\shoot_callback.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\qshot\sql\_maintenance\maintenance.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\qshot\sql\_maintenance\maintenance_eventlog.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\qshot\zmq_client.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\qshot\zmq_server.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\scripts\debug\kill_pyc.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\scripts\debug\strip_comments.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\scripts\kill_database_connections.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\scripts\maintenance\_init.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\scripts\write_qshot_projects.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\tests\test_qpath.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\tests\test_qpath2.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\tests\test_qpath_both.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\tests\_trash\qthread_scoped_query_crashtest - Copy.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\tests\_trash\version_scan_folders.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\work\deprecated\msproject\ms_project_sync\app_base.py
+C:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\_qshot_projects.py
+""".strip().split('\n')
 
 _CONVERT_PROTECTED = [__file__,
                       r'c:\qvisten_pipe2line\qshot-dev\qshot\api\_all.py']
@@ -142,6 +76,11 @@ import lib2to3.fixes
 # repair
 # c:\qvisten_pipeline\qshot-dev\qshot\sql\events.py
 import libfuturize.fixes.fix_print_with_import
+
+LF = '\n'
+CRLF = '\r\n'
+CR = '\r'
+
 def convert_py23(files):
 	import os
 	for f in files:
@@ -151,11 +90,12 @@ def convert_py23(files):
 			# "Each FIX specifies a transformation; default: all.\nEither use '-f
 			# division -f metaclass' etc. or use the fully-qualified module name: '-f
 			# lib2to3.fixes.fix_types -f libfuturize.fixes.fix_unicode_keep_u'
-			fixes = ''.join([ ' -f %s '%x for x in ('libfuturize.fixes.fix_raise',
-			                                        'lib2to3.fixes.fix_except',
-			                                        'lib2to3.fixes.fix_raise',
+			fixes = ''.join([ ' -f %s '%x for x in (#'libfuturize.fixes.fix_raise',
+			                                        #'lib2to3.fixes.fix_except',
+			                                        #'lib2to3.fixes.fix_raise',
 			                                        'libfuturize.fixes.fix_print_with_import',
-			                                        'libfuturize.fixes.fix_basestring')])
+			                                        #'libfuturize.fixes.fix_basestring')]
+			                                        )])
 ##			#os.system(r'"C:\Python27\Scripts\futurize.exe"'
 			command = (' --no-diffs'
 			          ' --nobackups'
@@ -163,33 +103,118 @@ def convert_py23(files):
 			args = shlex.split(command)
 			print(command)
 			print(args)
+
+			with open(f, 'U') as fo:
+				line = fo.read()
+				FUCK1 = fo.newlines
+				if line.endswith(CRLF):
+					newlines1 = CRLF # fo.newlines
+				elif line.endswith(CR):
+					newlines1 = CR # fo.newlines
+				elif line.endswith(LF):
+					newlines1 = CRLF # fo.newlines
+
+
+				#text = fo.read()
+				#if CRLF in text:
+				#	oldbreak = CRLF
+				#elif LF in text:
+				#	oldbreak = LF
+				#elif CR in text:
+				#	oldbreak = CR
+
 			libmodernize.main.main(args)
 
+			fixlines = False
+			with open(f, 'U') as fo:
+				line = fo.read()
+				FUCK2 = fo.newlines
+				if line.endswith(CRLF):
+					newlines2 = CRLF
+				elif line.endswith(CR):
+					newlines2 = CR # fo.newlines
+				elif line.endswith(LF):
+					newlines2 = CRLF # fo.newlines
+
+		if FUCK1 != FUCK2:
+			with open(f, 'r') as fo:
+				text = fo.read()
+			with open(f, 'wb') as fo:
+				if FUCK1==('\n', '\r\n'):
+					FUCK1 = '\r'
+				fo.write(text.replace(FUCK2, FUCK1))
+
+
 if __name__=='__main__':
-	convert_py23([
-	    r'c:\qvisten_pipeline\qshot-dev\qshot\api\activity.py'
-	])
-##if __name__=='__main__':
-##	for f in Path(r'c:\qvisten_pipeline\qshot-dev\qshot').walk('*.pyc'):
-##		if f.endswith('.pyc'):
-##			f = f[:-1]
-##			print('\n'+f)
-##			os.system(r'"C:\Pythons\Python3\Scripts\2to3.exe" %s -w' % f)
-##	convert_py23(_CONVERT_PY23)
+	convert_py23(FILES)
 
 
-##from PyQt5 import QtGui, QtWidgets
-##
-##if __name__=='__main__':
-##	app = QtWidgets.QApplication([])
-##
-##
-##	def kill_me():
-##		raise Exception('oh no')
-##
-##	button = QtGui.QPushButton('Push Me')
-##	button.clcked.connect(kill_me)
-##
-##
-##	button.show()
-##	app.exec_()
+if 0:
+	text = """
+	import qshot
+	qshot.balle
+	qshot_bolla_kuken
+	from qshot import balle
+	qshot/balle
+	'qshot'
+	"""
+
+	def replace_qshot(text):
+		replacements = {
+			'qshot':'qshot3',
+			'_qshot_bootstrap': '_qshot3_bootstrap',
+			'_init_qt': '_init_qt3',
+			'qconfig':'qconfig3'
+		}
+
+		def replace(match):
+			return replacements[match.group(0)]
+
+		# notice that the 'this' in 'thistle' is not matched
+		replaced =  re.sub('|'.join(r'\b%s\b' % re.escape(s) for s in replacements),
+			               replace, text)
+		return replaced
+
+	def write(path, text):
+		pass
+
+
+	old_newlines = f.newlines
+
+	def main(SOURCEDIR, DESTDIR):
+		dirs = [
+			Path(SOURCEDIR, 'qconfig'),
+			Path(SOURCEDIR, 'qshot'),
+			Path(SOURCEDIR, 'external/logview'),
+			Path(SOURCEDIR, 'scripts'),
+			Path(SOURCEDIR, 'tests')
+		]
+
+		for sourcedir in dirs:
+			for f in sourcedir.walk():
+				if f.ext not in ('.py', '.pyw'):
+					continue
+				if 'trash' in f:
+					continue
+
+				basepath = f.fslash.split(SOURCEDIR+'/')[1]
+				dest_base = basepath.replace('qshot/', 'qshot3/')\
+					                .replace('qconfig/', 'qconfig3/')
+				dest = Path(DESTDIR, dest_base)
+
+				with open(f, 'rU') as ff:
+					text = ff.read()
+					newlines = ff.newlines
+				if text:
+					text2 = replace_qshot(text)
+					dest.write(text2, linesep=newlines)
+				else:
+					dest.write('')
+				print(dest)
+
+		model = Path(DESTDIR, "qshot3/sql/model.py")
+		model.write(model.read().replace('qshot3   ', 'qshot    '))
+
+	if __name__=='__main__':
+		main(r'C:/qvisten_pipeline/qshot-dev',
+			 r'C:/qvisten_pipeline/qshot3')

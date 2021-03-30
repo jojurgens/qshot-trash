@@ -25,9 +25,9 @@ def wing(ignore_errors=True):
 			else:
 				raise err
 		return True
-	print(os.getenv('WINGHOME'))
+
 	if os.getenv('WINGHOME'):
-		# Not that WINGHOME is only set when te deugger is running.
+		# Not that WINGHOME is only set when the deugger is running.
 		# So if we want to use a specific version of Wing when executing in
 		# standalone Python or from Debug / Debug Environment, we need to set
 		# this env var somewhere - like in Project Properties when launching as
@@ -45,9 +45,7 @@ def wing(ignore_errors=True):
 	if pth:
 		if do_IT(pth):
 			return
-	if ignore_errors:
-		print('Could not find WingIDE')
-	else:
+	if not ignore_errors:
 		raise OSError('Could not find WingIDE')
 
 if __name__=='__main__':

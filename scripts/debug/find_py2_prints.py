@@ -7,46 +7,76 @@ if __name__=='__main__':
 
 import qshot
 from qshot import Path
+from fnmatch import fnmatch
 
-if __name__=='__main__':
-	files = Path(qshot.ROOT).walk(pattern=['*.py'], dirs=False)
+def missing_prfunc_has_brackets_and_spaces(files):
 	for f in files:
 		if f.endswith('.py'):
-			tokens = f.splitall()
-			if any([x in tokens for x in ('splashscreens','work','trash', '_deprecated',
-										  'trash','docs','external','ui','nuke','qube',
-										  'spiceworks','projects','simpleGrid','demos',
-										  'docs_api','tank','sm','style', 'ms_project_sync',
-										  '_maintenance', 'maya', 'dragon', '_fake_pymel') ]):
-				continue
+			#if any([x in tokens for x in IGNORE]):
+			#	continue
 			text = f.read()
-			if 'from __future__ import print_function' in text:
+			if 'from __future__ import print_function' not in text:
+				both = [False, False]
 				for line in f.lines():
-					if not line.strip().startswith('#') and 'print ' in line:
+					if not line.strip().startswith('#'):
+						if 'print ' in line:
+							both[0] = True
+						elif 'print(' in line or 'print (' in line:
+							both[1] = True
+					if both==[True, True]:
 						print(f.bslash)
 						break
 
-"""
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\api\retire.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\config\layers.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\editorial\export_audio.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\editorial\import_edit\app.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\editorial\import_edit\preview.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\editorial\subtitling\subtitle_util.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\entities\assetfile\page\assetfile_sidebar.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\lib\dicts.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\lib\error_reporting.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\lib\helpers.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\lib\qpath\imseq_fast.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\lib\timedate.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\lib\timedate.py.LOCAL.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\loggers2.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\projectpaths\resolve_path2.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\qt\process_dialog.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\qt\projexui\projexui\projexui\widgets\xtreewidget\xtreewidget.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\sql\helpers.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\sql\model.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\thumbnail\paths.py
-C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\_timing.py
+IGNORE = ('splashscreens','work','trash', '_deprecated',
+          'trash','docs','external','ui','nuke','qube',
+          'spiceworks','projects','simpleGrid','demos',
+          'docs_api','tank','sm','style', 'ms_project_sync',
+          '_maintenance', 'maya', 'dragon', '_fake_pymel')
+IGNORE = ['sqlalchemy', 'qload', 'maya']
 
-"""
+def find_printfix(files):
+	for f in files:
+		if f.endswith('.py'):
+			tokens = f.splitall()
+			if any([x in tokens for x in IGNORE]):
+				continue
+			text = f.read()
+			if 'from __future__ import print_function' not in text:
+				if 'print' in text:
+					print(f.bslash)
+
+def missing_prfunc_has_brackets(files):
+	for f in files:
+		if f.endswith('.py'):
+			tokens = f.splitall()
+			if any([x in tokens for x in IGNORE]):
+				continue
+			text = f.read()
+			if 'from __future__ import print_function' not in text:
+				for line in f.lines():
+					if not line.strip().startswith('#') and 'print(' in line:# or 'print ' in line):
+						print(f.bslash)
+						break
+
+
+def missing_prfunc_has_spaces(files):
+	for f in files:
+		if f.endswith('.py'):
+			tokens = f.splitall()
+			if any([x in tokens for x in IGNORE]):
+				continue
+			text = f.read()
+			if 'from __future__ import print_function' not in text:
+				for line in f.lines():
+					if not line.strip().startswith('#') and ('print ' in line):# or 'print ' in line):
+						print(f.bslash)
+						break
+
+
+
+if __name__=='__main__':
+	files = Path(qshot.PACKAGE_ROOT).walk(pattern=['*.py'], dirs=False)
+	missing_prfunc_has_brackets_and_spaces(files)
+	missing_prfunc_has_brackets(files)
+	missing_prfunc_has_spaces(files)
+	find_printfix(files)

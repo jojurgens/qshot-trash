@@ -1,5 +1,5 @@
 from __future__ import print_function
-import os, sys, socket, time, datetime, argparse
+import os, sys, socket, time, datetime, argparse as _argparse
 
 # deploy 3.3.1, 3.5_alpha27e
 __version__ = '3.3.3-beta1'
@@ -13,7 +13,7 @@ __started__ = None
 
 # =============================================================================
 
-_parser = argparse.ArgumentParser(description="Evil FuckBall")
+_parser = _argparse.ArgumentParser(description="Evil FuckBall")
 _parser.add_argument('-style', default = 'dark',
                      choices = ['dark', 'light'],
                      type = str,
@@ -58,6 +58,14 @@ _parser.add_argument('-create_demo_project',
                      action = 'store_true')
 _parser.add_argument('-hore', help='Avoid stupid bugs',
                      action = 'store_true')
+
+_parser.add_argument('-coverage',
+                     help=('Run with Coverage. Output is saved to main Qshot folder'
+                           ' unless -coverage_path is given. Note that this must'
+                           ' be implemented manually in each script tat wants to use Coverage.'),
+                     action = 'store_true')
+
+##_parser.add_argument('-coverage_path', default='', doc='Not implemented')
 
 
 GLOBAL_ARGS, _UNKOWN_ARGS = _parser.parse_known_args()
