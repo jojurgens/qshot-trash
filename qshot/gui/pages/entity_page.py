@@ -959,24 +959,6 @@ class EntityPage(object):
 			import qshot.entities.shot.page.shot_actions as ac
 			ac.create_xsheets(self, args)
 
-		elif what in ('show_qtake__selected_shot', 'show_qtake2__selected_shot'):
-			slected = self._pageSelectedEntities()
-			if slected:
-				entity = slected[0]
-				what_was_passed = 'selected entity'
-			elif self.ENTITY_LIST2:
-				entity = self.ENTITY_LIST2[0]
-				what_was_passed = 'first in list'
-			else:
-				self.app18.show_warning('Nothing selected')
-				return
-			args.update({
-				'entity': entity,
-				'hello': '309e3k',
-				'what_was_passed':what_was_passed})
-			command = c.CMD_SHOW_QTAKE1 if what=='show_qtake__selected_shot' else c.CMD_SHOW_QTAKE2
-			self.widget.signal_command.emit(command, args)
-
 		elif what == 'take_created':
 			import qshot.entities.shot.page.shot_actions as ac
 			ac.on_take_created(self, args['take'])

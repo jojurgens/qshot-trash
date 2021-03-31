@@ -148,15 +148,6 @@ class EntityCommandsMenu(QtGui.QMenu):
 	def __init__(self, parent, stop_motion):
 		super(EntityCommandsMenu, self).__init__(parent)
 		window = self.parent().parent().topLevelWidget()
-
-		if stop_motion:
-			qth.makeAction(self, 'Qtake 2 beta...',
-				       lambda *x: parent.signal_command.emit('show_qtake2__selected_shot',
-				                                             {'caller': 'shot toolbar menu'}),
-				       qicons.film.camera_negative,
-					   enabled=False)
-			self.addSeparator()
-
 		qth.makeAction(self, 'Create Shots',
                        lambda *x: parent.signal_create.emit(),
                        qicons.actions.new.getQIcon())

@@ -364,9 +364,6 @@ class Details(_shotform_base.Details):
 			if RELOAD: reload(scratch) # ok
 			scratch.save_MULTI_SHITBANG(self, **args)
 		else:
-			#def pass_on_command(what, args):
-			#	print 'gloriously hacky'
-			# kick all signals upstairs, except qtake, which somehow goes another way
 			self.mainPage.widget.signal_command.emit(what, args)
 
 	def _debug_info(self):
@@ -632,61 +629,6 @@ class _FormBase(object):
 			prent2('w6', value, widget)
 			qth.setValue(widget, value, True)
 
-	def set_widget_value_qtake(self, widget, value, prnt=False):
-		"""Used by Qtake"""
-		def prent(x):
-			if prnt:
-				print x
-		def prent2(x, value, widget):
-			if prnt:
-				print '%s: %s - %s (%s)' % (x, value, widget.objectName(),
-				                            str(widget).split('.')[-1].split(' ')[0])
-
-		if isinstance(widget, basestring):
-			widget = getattr(self.gui, 'f_'+widget)
-		if isinstance(widget, QtGui.QRadioButton):
-			return
-		try:
-			self._log.debug('set_widget_value_qtake %s %s' % (widget.objectName(), value))
-		except UnicodeDecodeError:
-			self._log.debug('set_widget_value_qtake %s %s' % (widget.objectName(), 'UNICODE'))
-
-		if details_widgets.SET_STYLESHEET:
-			widget.setStyleSheet('')
-
-		if hasattr(widget, 'setValue') \
-		   and not isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)):
-			prent2('w1', value, widget)
-			widget.setValue(value)
-
-		elif isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox))\
-	         and value is None:
-			prent2('w2', value, widget)
-			qth.setValue(widget, -1, True)
-
-		elif isinstance(widget, QtGui.QComboBox):
-			if value is None:
-				value = '' # set to empty (first) combo item
-			prent2('w3', value, widget)
-			qth.setValue(widget, value, True)#._QCombo_setMultiValue(widget, False)
-
-		elif isinstance(widget, QtGui.QDateEdit)\
-	         and value is None:
-			prent2('w4', value, widget)
-			widget.setDate(QtCore.QDate.currentDate())
-
-		elif isinstance(widget, QtGui.QCheckBox):
-			prent2('w5', value, widget)
-			widget.setTristate(False)
-			#widget.setText(widget.text().split(' (multiple values)')[0])
-			#widget.setStyleSheet('')
-			widget.setChecked(value or False)
-			widget.setEnabled(True)
-
-		else:
-			prent2('w6', value, widget)
-			qth.setValue(widget, value, True)
-
 	def clearForm(self, save=False, disableGui=True):
 		self._log.debug('')
 		self.check_for_unsaved_changes()
@@ -857,7 +799,6 @@ class Form(_FormBase):
 
 		if self.sm:# and hasattr(self, 'shot_group'):
 			self.shotGroup = details_widgets.ShotGroupHackParty(self)
-			self.gui.button_create_take.clicked[bool].connect(self.create_take)
 		else:
 			self.shotGroup = None
 
@@ -911,18 +852,6 @@ class Form(_FormBase):
 			if not box._inited:
 				assets = assets_by_type.get(typ, [])
 				box._setupAssetBox(assets)
-
-	def create_take(self, *x):
-		# The take page is child of the Shot > Take subtab page, so it's the same
-		# when CreateTake is launched from Details ta, from the Take subtab or when
-		# right clicking a shot
-		#take_subtab_page = self.daddy.sub_tabs.tabs['Take'].content
-		#take_subtab_page.show_create_gui2(self.daddy.current_entity)
-		signal = self.daddy.mainPage.widget.signal_command
-		signal.emit('show_qtake',
-		            {'shot_record': self.daddy.current_entity,
-		             'hello': '2303je309',
-		             'caller': 'details.Form'})
 
 	def __events(): pass
 

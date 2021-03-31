@@ -291,9 +291,6 @@ def _create_take_action(menu):
 	is_shot = menu.first.sourcedata['entity_type']=='Shot' # not Cut or something - CutPage hack 38292
 	if menu.first.sourcedata['entity_type']=='Slate':
 		return
-	def open_qtake(*x):
-		menu.signal_command.emit('show_qtake',  {'shot_record': menu.first.sourcedata})
-
 	def emit_command(what):
 		menu.signal_command.emit(what, {})
 
@@ -316,7 +313,6 @@ def _create_take_action(menu):
 
 
 	if is_shot:
-		qth.makeAction(menu, 'QTake', open_qtake, qicons.film.camera_negative)
 		def createSlate():
 			import qshot.entities.slate.page.slate_actions as slate_actions
 			slate_actions.create_slate_dialog(parent = menu,

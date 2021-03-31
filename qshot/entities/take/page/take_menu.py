@@ -1,7 +1,7 @@
-#!/usr/bin/python
-# -*- coding: utf-8-*-
+# This module includes a lot of deprecated stuff from the Grini movies.
+# They're hidden from the menu, but we keep the commands until we've washed
+# out the tools they call in various other places in the code
 
-# knut
 import os, sys
 import time
 from functools import partial
