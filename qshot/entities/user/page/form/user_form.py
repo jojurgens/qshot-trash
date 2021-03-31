@@ -16,18 +16,19 @@ import qshot
 from qshot import constants as c
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
-from qshot.entities.user.page.form.user_form_ui import Ui_Form as _UiClass
-import qshot.entities.user.page.form.user_form_scratch as scratch
 from qshot.gui.widgets.tagEditor import TagEditor3
+from qshot.qt.tank.tk_framework_qtwidgets.tags_completer import SgTagsEditorWidget
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
 import qshot.qt.widgets.lineEdit2 as lineEdit2
 from qshot.api.cache import GigaCache
+from user_form_ui import Ui_Form as _UiClass
 
 _STRFTIME='%Y-%m-%d %H:%M'
 
 class Form(object):
 	entity_type = 'User'
 	_tabRefactor = True
+
 	_comboColumns = ['location']
 
 	def __init__(self, parent, app, **swallow):
@@ -93,7 +94,14 @@ class Form(object):
 					saved_changes[k] = v
 			record.commit()
 			saved_changes['id'] = self.current_entity['id']
-			scratch.emitBadaBing(self, saved_changes)
+
+			for k, v in saved_changes.items():
+				if k!= 'id':
+					args = {'column': k,
+							'rows': [self.current_entity],
+							'value': v,
+							'highlight': True}
+					self.widget.formSaved.emit(args)
 
 	def show(self):
 		import qshot.qt.darkscheme
@@ -116,7 +124,7 @@ class Form(object):
 		print(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" "%s"' % url)
 		os.system(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" %s' % url)
 
-	# A few QWigdet type methods, to save ourself some has since certain
+	# A few QWidget type methods, to save ourself some hassle, since certain
 	# other parts of QShot expects this to be a widget class
 	def isVisible(self):
 		return self.widget.isVisible()
@@ -254,7 +262,9 @@ class FormWidget(QtGui.QFrame):
 					onOffCheckBox.setChecked(False)
 			return
 
-		if isinstance(widget, QtGui.QComboBox):
+		if isinstance(widget, SgTagsEditorWidget):
+			widget.add_tag
+		elif isinstance(widget, QtGui.QComboBox):
 			if value in (None,'',' ','  ','   '):
 				widget.setCurrentIndex(0)
 			else:
@@ -278,6 +288,8 @@ class FormWidget(QtGui.QFrame):
 			if onOffCheckBox:
 				if onOffCheckBox.isChecked():
 					values[name] = qth.getValue(widget)
+			elif isinstance(widget, SgTagsEditorWidget):
+				values[name] = c.TAG_SEPARATOR.join(widget.get_value())
 			elif isinstance(widget, TagEditor3):
 				values[name] = c.TAG_SEPARATOR.join(widget.tags())
 			elif hasattr(widget, 'getValue'):
@@ -331,11 +343,53 @@ class FormWidget(QtGui.QFrame):
 		pos = self.x()+self.width()-20 - self._popupMessageWidget.width()
 		self._popupMessageWidget.updatePosition(QtCore.QPoint(pos,0))
 
-
 	def _connectWidgetsToSave(self):
-		reload(scratch)
+		"""Adapted from messy ugly ShotDetails` - trying to clean up this damn mess"""
+		import qshot.entities.shot.form_old.shitform_widgets as details_widgets
+		from qshot.gui.widgets.tagEditor import TagEditor3
+		import qshot.qt.widgets.auto_resizing_text_edit as auto_resizing_text_edit
+		from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
+
 		for name, widget in self.widgets.items():
-			scratch.connectWidgetToSave(self, name, widget)
+
+			if isinstance(widget, (details_widgets.ComboBox,
+					               QtGui.QSpinBox,
+					               QtGui.QDoubleSpinBox)):
+				# The ComboBox custom widgets emits signals for changes to lineEdit as well.
+				# Use this for all editable combos
+				# do we need editFinished or does it emit currentIndexChanged
+				print('Connect form combo ' + widget.objectName())
+				widget.valueChanged.connect(lambda *x: self.emitChanged())
+
+			elif isinstance(widget, QtGui.QComboBox):
+				print('Connect standard combo ' + widget.objectName())
+				widget.currentIndexChanged[str].connect(lambda *x: self.emitChanged())
+
+			elif isinstance(widget, FunkyLineEdit):
+					print('Connect FunkyLineEdit ' + widget.objectName())
+					widget.funkyTextDone_notTested.connect(lambda: self.emitChanged())
+
+			elif isinstance(widget, (details_widgets.CompletionTextEdit,
+					                 details_widgets.LineEdit)):
+				print('Connect custom lineEdit ' + widget.objectName())
+				widget.looseFocus.connect(lambda: self.emitChanged())
+
+			elif isinstance(widget, (QtGui.QCheckBox)):
+				print('Connect custom checkBox ' + widget.objectName())
+				widget.toggled[bool].connect(lambda *x: self.emitChanged())
+
+			elif isinstance(widget, (TagEditor3)):
+				print('Connect custom TagEditor ' + widget.objectName())
+				widget.valueChanged.connect(lambda *x: self.emitChanged())
+
+			elif isinstance(widget, auto_resizing_text_edit.AutoResizingTextEdit):
+				widget.looseFocus.connect(lambda *x: self.emitChanged())
+
+			else:#f isinstance(QtGui.QWidget) and hasattr(widget, 'setText'):
+				print(TypeError("98981 - unsupported widget type: '%s' (%s)" \
+						        % (name, str(widget))))
+
+
 
 	# Check if value has changed when widget looses focus, BEFORE emitting formChanged()
 	# Not implemented, so for the time being, just make Form.saveForm() figure out
