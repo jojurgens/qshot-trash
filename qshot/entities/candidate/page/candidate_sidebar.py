@@ -14,7 +14,7 @@ import qshot.config.tasks as config_tasks
 
 
 class SideBar(sidebar.SideBar):
-	page_type = 'Version'
+	page_type = 'Candidate'
 
 	def _boxConfig2018(self):
 		bx18 = qshot.odict()

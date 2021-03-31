@@ -168,11 +168,11 @@ def pretty_number(n):
 		l += c
 	return "".join(l[::-1])
 
-	def _on_grid_selection_changed(self, view, rows):
-		super(Page, self)._on_grid_selection_changed(view, rows)
-		if rows:
-			self._log.debug('emit signal_go_to_project')
-			self.widget.signal_go_to_project.emit(rows[0]['sourcedata'], False)
+def __on_grid_selection_changed(self, view, rows):
+	super(Page, self)._on_grid_selection_changed(view, rows)
+	if rows:
+		self._log.debug('emit signal_go_to_project')
+		self.widget.signal_go_to_project.emit(rows[0]['sourcedata'], False)
 
 
 

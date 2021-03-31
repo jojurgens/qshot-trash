@@ -124,16 +124,43 @@ class ContextMenu(qshot.gui.menus.ViewContextMenu):
 		super(ContextMenu, self).__init__(parent, *args, **kwargs)
 
 	def add_items(self):
-		import qshot.entities.candidate.page.candidate_scratch as scratch
-		reload(scratch)
-		scratch.contextMenuItems(self)
+		from qshot.api.cache import GigaCache
+
+		code = self.first['kolumnConfig'].code
+		self.makeAction(self.first.kolumnConfig.nicename, enabled=False)
+		self.addSeparator()
+
+		menuConfig = self.first.kolumnConfig.get('cellContextMenu_args',{})
+		if 'values' in menuConfig:
+			values = [x['code'] for x in menuConfig['values']]
+		else:
+			values = GigaCache.get_columnvalues('Candidate', code,
+				                                refresh=menuConfig.get('gigacache_refresh'))
+
+		for entry in values:
+			callback = lambda x, value=entry:\
+				self.savePopupMenuValue(code, value)
+			self.makeAction(entry, callback)
+
+		self.addSeparator()
+		self.makeAction('Clear', callback = \
+			            lambda *x: self.savePopupMenuValue(code, ''))
+		self.addSeparator()
 
 	def add_items_first(self):
 		pass
-##	def add_items_last(self):
-##		pass
 
-	def save_MULTI_SHITBANG(self, colname, value):
-		import qshot.entities.candidate.page.candidate_scratch as scratch
-		reload(scratch)
-		scratch.save_MULTI_SHITBANG(self, colname, value)
+	def savePopupMenuValue(self, colname, value):
+		ids = [x.sourcedata['id'] for x in self.selected]
+		self.signal_command.emit('save_multiple', {'colname':colname,
+			                                       'ids':ids,
+			                                       'value':value})
+	# RenderMenu:
+	def __renderMenu_savePopupMenuValue(self, value):
+		args = {
+		    'column': self.first.kolumnConfig.code,
+		    'entities': qshot._entity_hash(self._menuSelectedEntities()),
+		    'hello': 98987,
+		    'value': value
+		}
+		self.signal_command.emit('save_multiple_jan2017', args)

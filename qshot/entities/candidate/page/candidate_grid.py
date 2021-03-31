@@ -15,8 +15,3 @@ class PageGrid(qshot.gui.pages.entity_grid.PageGrid):
 		reload(scratch)
 		entitylist = scratch.afterLoad(entitylist)
 		super(Grid, self)._afterLoad(entitylist, *args, **kwargs)
-##		self.__debug('')
-##		result = super(Grid, self).
-##		import qshot.entities.candidate.form.candidate_form_scratch as scratch
-##		reload(scratch)
-##		return scratch.FIND(self, filters)

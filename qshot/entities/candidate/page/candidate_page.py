@@ -71,12 +71,9 @@ class Page(entity_page.EntityPage):
 	        'defaultGrouping': 'location'
 	    }
 	}
-##	def __init__(self, *args, **kwargs):
-##		super(Page, self).__init__(*args,**kwargs)
-
 
 	def buildPage(self, subtabNameHack=None):
-		if qshot.DEV:
+		if qshot.DEBUGMODE:
 			# Skip the password
 			return super(Page, self).buildPage()
 
@@ -136,8 +133,7 @@ class Page(entity_page.EntityPage):
 	def subTabBuilt2018(self, tabLayout, tabName, tabLabel, lazyWidget, tabWidget):
 		super(Page, self).subTabBuilt2018(tabLayout, tabName, tabLabel, lazyWidget, tabWidget)
 		if hasattr(tabWidget, 'widget') and hasattr(tabWidget.widget, 'formSaved'):
-			tabWidget.widget.formSaved.connect(lambda x: self.pageGrid._on_data_edited(**x))
-
+			tabWidget.widget.formSaved.connect(lambda x: self.pageGrid._onDataChanged(**x))
 
 
 

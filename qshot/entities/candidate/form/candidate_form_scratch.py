@@ -70,8 +70,8 @@ def connectWidgetToSave(self, name, widget):
 def emitBadaBing(self, saved_changes):
 	for k, v in saved_changes.items():
 		if k!= 'id':
-			args = {'column': {'code': k},
-			        'rowdata': self.current_entity,
+			args = {'column': k,
+			        'rows': [self.current_entity],
 			        'value': v,
 			        'highlight': True}
 			self.widget.formSaved.emit(args)
