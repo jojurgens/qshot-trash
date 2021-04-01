@@ -700,11 +700,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				self._dialogs[c.DLG_QTAKE].append(weakref.proxy(gui))
 			except qshot.exc.NothingFoundError as err:
 				self.app.show_error(str(err))
-				#reply = QtGui.QMessageBox.question(self.widget,
-				#								   'Nada',
-				#										 ('This will restore all of Qshot\'s default settings. \n'
-				#										  'Do you want to continue?'),
-				#										 QtGui.QMessageBox.Yes | QtGui.QMessageBox.No)
 		elif what=='goToPage':
 			if not args:
 				qshot.RAISE_HELL('goToPage called twice?')

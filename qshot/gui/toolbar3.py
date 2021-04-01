@@ -264,3 +264,19 @@ class ToolBar(QtGui.QToolBar):
 
 	def mainWindow(self):
 		return self.config_global.mainwindow_instance
+
+
+"""
+def __wrapWidgetInWidget(parent, children, parentLayout):
+	# show label above widget
+	# eg: wrapWidgetInWidget(self, [QtGui.QLabel(''), self.w.showHidden], self.mainLayout)
+	widget = QtGui.QWidget(parent)
+	lay = QtGui.QVBoxLayout(widget)
+	for c in children:
+		lay.addWidget(c)
+	widget.setLayout(lay)
+	lay.setContentsMargins(0,0,0,0)
+	widget.setContentsMargins(10,0,0,0)
+	widget.setMaximumHeight(45)
+	parentLayout.addWidget(widget)
+"""

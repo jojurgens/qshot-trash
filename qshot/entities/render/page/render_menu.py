@@ -94,10 +94,10 @@ class RenderTypeContextMenu(qshot.gui.menus.ViewContextMenu):
 	def add_items(self):
 		for entry in self._renderTypes:
 			self.makeAction(entry['name'],
-			                lambda x, c=entry['code']: self.save_MULTI_SHITBANG(c),
+			                lambda x, c=entry['code']: self.savePopupMenuValue(c),
 			                entry['icon'])
 
-	def save_MULTI_SHITBANG(self, value):
+	def savePopupMenuValue(self, value):
 		args = {
 		    'column': self.first.kolumnConfig.code,
 		    'entities': qshot._entity_hash(self._menuSelectedEntities()),

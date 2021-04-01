@@ -424,8 +424,7 @@ class LinkedAssetsTab(PagePanel):
 		else:
 			ids = [d['id'] for d in parentPageData]
 
-		condition = api.requests.assets_linked_to_seqshots(linktype, ids,
-		                                                   execute=False)
+		condition = api.requests.assets_linked_to_seqshots(linktype, ids)
 
 		self.content.pageGrid.LOADER.load17(condition)
 
@@ -448,8 +447,7 @@ class ShotAssetPropertyPanel(PagePanel):
 		cloth_sim = [x['id'] for s in entity for x in s.get(c.CUSTCOL_CLOTHSIM, {})]
 		hands     = [x['id'] for s in entity for x in s.get(c.CUSTCOL_HANDS, {})]
 		sword     = [x['id'] for s in entity for x in s.get(c.CUSTCOL_SWORD, {})]
-		condition = api.requests.assets_linked_to_seqshots('Shot', shot_ids,
-		                                                   execute=False)
+		condition = api.requests.assets_linked_to_seqshots('Shot', shot_ids)
 		asset_ids = condition['conditions']['conditions'][0][2]
 		columnValues = {}
 		for assid in asset_ids:

@@ -20,9 +20,8 @@ class ToolBar(tb3.ToolBar):
 	page_type = 'Candidate'
 	__debug  = getLogger(_LOGNAME+'.ToolBar').debug
 	filtersChanged = QtCore.Signal()
-
+	"""
 	def _addToolBarItems(self):
-		return
 		self.widgets = self.w = _Widgets()
 
 		self.w.textSearch = lineEdit2.FunkyLineEdit(self, delay=0.3)
@@ -66,8 +65,8 @@ class ToolBar(tb3.ToolBar):
 		                                     icon=qicons.apps.chrome.QIcon,
 		                                     clicked=self.launchWebPage,
 		                                     objectName='WebButton',
-		                                     tip='Load Web Form page')
-		wrapWidgetInWidget(self, [QtGui.QLabel(''), self.w.showHidden], self.mainLayout)
+		                                        tip='Load Web Form page')
+		   wrapWidgetInWidget(self, [QtGui.QLabel(''), self.w.showHidden], self.mainLayout)
 		wrapWidgetInWidget(self, [QtGui.QLabel(''), self.w.webButton], self.mainLayout)
 
 		qth.createSpacer(self.mainLayout, 1, 1, True)
@@ -76,19 +75,43 @@ class ToolBar(tb3.ToolBar):
 		os.system(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" https://www.qvistenanimation.no/wp-login.php?redirect_to=https%3A%2F%2Fwww.qvistenanimation.no%2Fwp-admin%2Fadmin.php%3Fpage%3Dgf_export%26sucuriscan_lastlogin%3D1&reauth=1')
 
 	def getFilters(self):
-		import qshot.entities.candidate.form.candidate_form_scratch as scratch
-		reload(scratch)
-		return scratch.getFilters(self)
+		conditions = []
+		searchText = self.filterWidgets['search'].text()
+		if searchText:
+			textFilters = []
+			for col in ['main_text',
+				        'name',
+				        'email',
+				        'job_ad',
+				        'additional_info',
+				        'nationality',
+				        'city',
+				        'position',
+				        'strengths']:
+				textFilters.append([col, 'contains', searchText])
+			conditions.append({'operator': 'or', 'conditions': textFilters})
 
+		for name, widget in self.filterWidgets.items():
+			if name not in ('search', 'show_hidden', 'submitted'):
+				checked = [x.code for x in widget.getCheckedData()]
+				if checked:
+					conditions.append([name,'is',checked])
 
+		if self.w.submittedCheckBox.isChecked():
+			submitted = self.w.submitted.date().toPyDate()
+			conditions.append(['submitted', 'larger_or_equal', submitted])
+		if not self.w.showHidden.isChecked():
+			conditions.append(['hidden','is',False])
 
-def wrapWidgetInWidget(parent, children, parentLayout):
-	widget = QtGui.QWidget(parent)
-	lay = QtGui.QVBoxLayout(widget)
-	for c in children:
-		lay.addWidget(c)
-	widget.setLayout(lay)
-	lay.setContentsMargins(0,0,0,0)
-	widget.setContentsMargins(10,0,0,0)
-	widget.setMaximumHeight(45)
-	parentLayout.addWidget(widget)
+		if conditions:
+			# need to wrap in an extra condition dict because the first level gets
+			# stripped away at some point (reader2.GET_FUCKSHIT passing filters as
+			# **filters)
+			conditions =  {'conditions': {'operator': 'all', 'conditions': conditions}}
+			#print '#ed23-3 conditions', conditions
+			#import pprint
+			#pprint.pprint(conditions)
+			return conditions
+		else:
+			return None
+"""
