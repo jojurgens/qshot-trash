@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 
+from __future__ import print_function
 import time
 import datetime
 from qshot import Path
@@ -225,11 +226,11 @@ def table(data, keys, sortby='name', print_=True):
 def main(refresh=False):#, print_=None):
 	tm = time.time()
 	users = Users()
-	print 'Users:',round(time.time()-tm, 3)
+	print('Users:',round(time.time()-tm, 3))
 
 	tm = time.time()
 	machines = Computers()
-	print 'Computers:',round(time.time()-tm, 3)
+	print('Computers:',round(time.time()-tm, 3))
 	ws = machines.workstations()
 
 	_match_users_devices(users, machines)

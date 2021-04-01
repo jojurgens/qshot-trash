@@ -5,6 +5,7 @@ Taken from ProjexUi
 
 BUG: Stuff disappears if you drag it down to the last, empty placeholder row
 """
+from __future__ import print_function
 
 
 from qshot.qt import QtCore, QtGui
@@ -374,7 +375,7 @@ def _demo():
 	qapp = QtGui.QApplication(sys.argv)
 	w = DataTableDialog(None, words)
 	def callback(what, data):
-		print what+':', data
+		print(what+':', data)
 	w.dataChangedStr.connect(lambda x: callback('dataChangedStr', x))
 	w.dataChangedList.connect(lambda x: callback('dataChangedList', x))
 	w.finished.connect(lambda x: callback('finished', x))

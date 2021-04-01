@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os
 
 from qshot.lib.edl import EDL as EditList
@@ -43,7 +44,7 @@ def test_diff():
 		ed.name = 'vfx'
 	for ed in second:
 		ed.name = 'SECOND'
-	print '\n'.join([repr(x) for x in second])
+	print('\n'.join([repr(x) for x in second]))
 
 	dff = diff(first, second)
 	assert len(dff.diff_first)==0
@@ -275,7 +276,7 @@ M2   A014C016       019.2                12:55:34:09
 	edl = EditList(text=text)
 
 	mrg = merge((text_fx,'vfx'), (text_liveaction, 'SECOND'))
-	print mrg.csv(shotgun=True)
+	print(mrg.csv(shotgun=True))
 	pass
 
 
@@ -384,7 +385,7 @@ if __name__=='__main__':
 	test_test()
 	#shotgun()
 	test_doubles()
-	print 'All tests passed'
+	print('All tests passed')
 
 
 

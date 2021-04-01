@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 """This is still in use, but it's old shitcode that should be completely rewritten"""
+from __future__ import print_function
 
 import sys, time
 import qshot
@@ -187,9 +188,9 @@ def save(self, widget, colname, value):
 			widget.afterSave(value)
 
 		try:
-			print 'Saved '+name, value
+			print('Saved '+name, value)
 		except:
-			print 'unicode error'
+			print('unicode error')
 		self.setCursor(Qt.ArrowCursor)
 
 		if colname=='time_of_day' and value not in cnf.TIME_OF_DAY:
@@ -247,7 +248,7 @@ def save_MULTI_SHITBANG(self, colname, ids, value):
 		else:
 			self.form.show_message(['Saved %s on %i shots' % (name, len(ids))])
 	except Exception as err:
-		print err
+		print(err)
 
 
 

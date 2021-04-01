@@ -1,5 +1,6 @@
 #!/usr/bin/env python
 #-*- coding:utf-8 -*-
+from __future__ import print_function
 import csv, os
 csv.register_dialect('google', delimiter='\t', quotechar='"')
 HERE = os.path.dirname(__file__)
@@ -164,7 +165,7 @@ class MapColumnsWidget(QtGui.QWidget):
     def on_pushButtonWrite_clicked(self):
         rows = self.getData(self.fileName+'2.csv')
         from qshot import Path
-        print Path(self.fileName+'2.csv').read()
+        print(Path(self.fileName+'2.csv').read())
         import qshot.api.asset as api_asset
         bulk_create_assets(1155, rows)
 

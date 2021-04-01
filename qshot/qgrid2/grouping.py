@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = ['Grouping2018']
 
 from warnings import warn
@@ -266,7 +267,7 @@ class GroupingControl(QtGui.QWidget):
 	def _startNew(self):
 		import subprocess
 		command = r'%s %s\qgrid2\demos\demo_grouping.pyw' % (qshot._PYTHONW, qshot.ROOT)
-		print command
+		print(command)
 		subprocess.Popen(command)
 
 class GroupingDialog(QtGui.QDialog):

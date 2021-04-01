@@ -7,6 +7,7 @@
 """
 Dictionary Editor Widget and Dialog based on Qt
 """
+from __future__ import print_function
 
 #TODO: Multiple selection: open as many editors (array/dict/...) as necessary,
 #      at the same time
@@ -16,40 +17,35 @@ Dictionary Editor Widget and Dialog based on Qt
 # pylint: disable=R0911
 # pylint: disable=R0201
 
-try:
-    import spyderlib.qt.QtGui
-except:
-    import sys
-    sys.path.insert(1, r'C:\qvisten_pipeline\qshot-dev\external\spyderlib-py26')
+from qshot.qt.QtGui import (QMessageBox, QTableView, QItemDelegate,
+                            QLineEdit, QVBoxLayout, QWidget, QColor,
+                            QDialog, QDateEdit, QDialogButtonBox, QMenu,
+                            QInputDialog, QDateTimeEdit, QApplication,
+                            QKeySequence)
+from qshot.qt.QtCore import (Qt, QModelIndex, QAbstractTableModel, SIGNAL,
+                             SLOT, QDateTime, Signal)
+from qshot.qt.spyder.lib.qt_compat import to_qvariant, from_qvariant, getsavefilename
 
-from spyderlib.qt.QtGui import (QMessageBox, QTableView, QItemDelegate,
-                                QLineEdit, QVBoxLayout, QWidget, QColor,
-                                QDialog, QDateEdit, QDialogButtonBox, QMenu,
-                                QInputDialog, QDateTimeEdit, QApplication,
-                                QKeySequence)
-from spyderlib.qt.QtCore import (Qt, QModelIndex, QAbstractTableModel, SIGNAL,
-                                 SLOT, QDateTime, Signal)
-from spyderlib.qt.compat import to_qvariant, from_qvariant, getsavefilename
 
 import os
 import sys
 import datetime
 
 # Local import
-from spyderlib.baseconfig import _
-from spyderlib.guiconfig import get_font
-from spyderlib.utils.misc import fix_reference_name
-from spyderlib.utils.qthelpers import (get_icon, add_actions, create_action,
-                                       qapplication)
-from spyderlib.widgets.dicteditorutils import (sort_against, get_size,
+from qshot.qt.spyder.lib.baseconfig import _
+##from spyderlib.guiconfig import get_font
+##from spyderlib.utils.misc import fix_reference_name
+from qshot.qt.spyder.lib.qthelpers import (get_icon, add_actions, create_action,
+                                           qapplication)
+from dicteditorutils import (sort_against, get_size,
                get_human_readable_type, value_to_display, get_color_name,
                is_known_type, FakeObject, Image, ndarray, array, MaskedArray,
                unsorted_unique, try_to_eval, datestr_to_datetime,
                get_numpy_dtype, is_editable_type)
 if ndarray is not FakeObject:
-    from spyderlib.widgets.arrayeditor import ArrayEditor
-from spyderlib.widgets.texteditor import TextEditor
-from spyderlib.widgets.importwizard import ImportWizard
+    from arrayeditor import ArrayEditor
+from texteditor import TextEditor
+from importwizard import ImportWizard
 
 
 def display_to_value(value, default_value, ignore_errors=True):
@@ -1348,7 +1344,7 @@ def test():
         if d['datatype'] == 'list':
             d['value'] = d['value'].split('#')
         elif d['datatype'] == 'eval':
-            print d['value']
+            print(d['value'])
             d['value'] = eval(d['value'].strip())
 
     app = qapplication() #analysis:ignore
@@ -1356,7 +1352,7 @@ def test():
     dialog.setup(data)
     dialog.show()
     app.exec_()
-    print "out:", dialog.get_value()
+    print("out:", dialog.get_value())
 
 def remote_editor_test():
     """Remote dictionary editor test"""
@@ -1370,7 +1366,7 @@ def remote_editor_test():
     dialog.show()
     app.exec_()
     if dialog.result():
-        print dialog.get_value()
+        print(dialog.get_value())
 
 if __name__ == "__main__":
     test()

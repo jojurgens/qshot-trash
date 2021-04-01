@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 
+from __future__ import print_function
 import sys
 import subprocess
 from qshot import Path
@@ -28,7 +29,7 @@ def convert(source, destdir, overwrite=False):
             if temp_exists:
                 dest_temp.remove()
         else:
-            print 'prores/%s already exists, or is being converted:' % dest.name
+            print('prores/%s already exists, or is being converted:' % dest.name)
             return
     process = subprocess.Popen(COMMAND.replace('SOURCE', source).replace('DEST', dest_temp))
     process.communicate()
@@ -47,8 +48,8 @@ if __name__=='__main__':
     DESTDIR = SOURCEFOLDER+'\\prores'
     files = Path(SOURCEFOLDER).movies()
     for i,f in enumerate(files):
-        print '-'*100
-        print '%i of %i' % (i+1, len(files))
+        print('-'*100)
+        print('%i of %i' % (i+1, len(files)))
         convert(f, DESTDIR)
     raw_input('\n\nDone')
 

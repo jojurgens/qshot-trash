@@ -6,6 +6,7 @@ MyDelegate::sizeHint() will be leaking memory if you do not delete the editor
 after calling its sizeHint(). Usually view takes this responsibility but you
 are not returning the editor to the view.
 '''
+from __future__ import print_function
 __all__ = ['GridDelegate', 'BaseDelegate']
 import time
 import datetime as dt
@@ -112,7 +113,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		try:
 			self.gridXConfig['delegate'] = None
 		except Exception as err:
-			print 'GridDelegate.aboutToBeDestroyed() -', err
+			print('GridDelegate.aboutToBeDestroyed() -', err)
 
 	gridColors2016 = {'colors_updated_by_gui': False}
 	def cachedColors(self, color=''):
@@ -306,7 +307,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 
 		self._setEditorAlignment()
 		self.parent().isEditing = True # must be included in all createEditor methods
-		print 'EDIT:',round(time.time()-tm, 3)
+		print('EDIT:',round(time.time()-tm, 3))
 		return self.eeditor
 
 	def _setEditorAlignment(self):
@@ -346,7 +347,7 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		if not value and self.columnSingle.code == 'code':
 			# temp bugfix when accidentally showing editor on code column
 			# todo: have validators and shit
-			print 'Cannot set code to nada'
+			print('Cannot set code to nada')
 			return
 		model = model or self.parent().model()
 		model.setData(index, value, Qt.EditRole)

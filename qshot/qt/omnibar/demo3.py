@@ -18,6 +18,7 @@
 #WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 """Examples with diffrent loaders"""
+from __future__ import print_function
 
 import os
 import sys
@@ -57,7 +58,7 @@ class DataLoader(LoaderThread):
 			##item.setData(self._func, constants.COMMAND_ROLE)
 
 			self._model.appendRow(item)
-		print 'got %i in %s' % (len(assets), time.time()-tm)
+		print('got %i in %s' % (len(assets), time.time()-tm))
 
 
 

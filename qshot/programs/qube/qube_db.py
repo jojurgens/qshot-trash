@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, sys, time
 import datetime as dt
 tm = time.time()
@@ -129,7 +130,7 @@ def jobquery_wait_retry(timeout=10, retry_rate=1, *args, **kwargs):
 	try:
 		return qb.jobinfo2(**kwargs)
 	except Exception as err:
-		print repr(err)
+		print(repr(err))
 		i = 0
 		while i < timeout:
 			time.sleep(retry_rate)
@@ -137,7 +138,7 @@ def jobquery_wait_retry(timeout=10, retry_rate=1, *args, **kwargs):
 			try:
 				return qb.jobinfo2(**kwargs)
 			except Exception as err:
-				print repr(err)
+				print(repr(err))
 	# Try one last time.
 	return	qb.query.jobinfo(**kwargs)
 
@@ -189,5 +190,5 @@ if __name__=='__main__':
 		text = ['q023.0_s013.0: %i Houdini sim job(s) are currently queued or running in Qube:' % len(jobs)]
 		for j in jobs:
 			text.append('    %s (%s)' % (j['name'], j['status']))
-		print text.append('\nAre you sure you want to submit this shot?')
-		print '\n'.join(text)
+		print(text.append('\nAre you sure you want to submit this shot?'))
+		print('\n'.join(text))

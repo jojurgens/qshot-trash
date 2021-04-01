@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os
 import qshot
 from qshot import Path, USERNAME
@@ -8,7 +9,7 @@ def purge(widget, action, versions):
 	ids = [v['id'] for v in versions]
 	purgepy = qshot._PYTHON + ' ' + qshot.ROOT + '/entities/version/purge_frames.py'
 	command = '%s %s %s' % (purgepy, action,  ' '.join(map(str, ids)))
-	print command
+	print(command)
 
 	reply = QtGui.QMessageBox.critical(widget, 'Death Murder Kill',
                                 ('Are you absolutely sure about this?\n'
@@ -64,7 +65,7 @@ def rv_compare(widget, what):
 	import subprocess
 	command = (r'"C:\qvisten_pipeline\programfiles\rv\bin\rv.exe"  '
                '"%s" "%s" -wipe') % (versions[0].pathXX(), versions[1].pathXX())
-	print command
+	print(command)
 	subprocess.Popen(command)
 
 

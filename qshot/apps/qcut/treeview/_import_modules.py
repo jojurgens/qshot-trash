@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, sys
 from copy import deepcopy
 import UserList
@@ -100,5 +101,5 @@ class GuiError(Exception):
 
 def log(level, *text):
 	for tex in text:
-		print tex,
-	print
+		print(tex, end=' ')
+	print()

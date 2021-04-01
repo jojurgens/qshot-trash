@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = ['applyQshotStyle', 'applyQDarkStyleSheet', 'applyStyle']
 import os, sys, time
 

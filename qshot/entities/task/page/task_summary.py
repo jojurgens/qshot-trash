@@ -1,3 +1,4 @@
+from __future__ import print_function
 import datetime as dt
 import time
 import qshot
@@ -51,7 +52,7 @@ if 1:
 
 		if what=='assignees':
 			what = 'usernames'
-			print self._rowSourceData['code'], self.dateValue['usernames'], '#03kd'
+			print(self._rowSourceData['code'], self.dateValue['usernames'], '#03kd')
 			if self.dateValue['usernames']:
 				return self.dateValue['usernames']#[0]['name']
 			return default

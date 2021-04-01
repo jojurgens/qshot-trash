@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, sys
 import warnings
 
@@ -190,7 +191,7 @@ if __name__=='__main__':
 		cov_dir.mkdir()
 		cov_dir = str(cov_dir)
 		cov = coverage.coverage()
-		print 'Run with coverage'
+		print('Run with coverage')
 		cov.start()
 
 	_main()

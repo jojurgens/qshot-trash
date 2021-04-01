@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 
+from __future__ import print_function
 import os, sys
 sys.path.append(r'C:\qvisten_pipeline\python')
 sys.path.append(r'C:\qvisten_pipeline\qshot')
@@ -27,4 +28,4 @@ def main():
 
 if __name__=='__main__':
 	main()
-	print 'Done'
+	print('Done')

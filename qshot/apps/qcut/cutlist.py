@@ -9,6 +9,7 @@ Get media, bins lala
 Hmmm, each reader reads whole file, only extracts relevant?
 OR read line by line, put things where they belong
 """
+from __future__ import print_function
 
 import os
 import time
@@ -78,7 +79,7 @@ class CutList(object):
 		del(self.args['self'], self.args['kwargs'], self.args['project'])
 		self.__dict__.update(self.args)
 
-		print "\nCutList('%s')" % data_file
+		print("\nCutList('%s')" % data_file)
 
 		self.edit_paths = None
 		self.overrides = {}
@@ -166,7 +167,7 @@ class CutList(object):
 			try:
 				cache.write(shots, pickle=True)
 			except Exception as err:
-				print repr(err)
+				print(repr(err))
 
 		return self.shots
 

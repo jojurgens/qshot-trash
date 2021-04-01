@@ -1,3 +1,4 @@
+from __future__ import print_function
 # Yet another version. This takes curentdir as init argument, and remebers it
 # Todo:
 #    Native browser
@@ -146,9 +147,9 @@ class PathWidget(QtGui.QWidget):
 
 	def _handleErrors(self, err, level):
 		if level=='warn':
-			print self.name, err
+			print(self.name, err)
 		elif level=='strict':
-			print self.name, err
+			print(self.name, err)
 			raise err
 
 
@@ -341,7 +342,7 @@ if __name__=='__main__':
 	qapp = QtGui.QApplication([])
 	a = PathWidget(fileMode='ExistingFile')
 	def ksks(x):
-		print 'CHANGED', x
+		print('CHANGED', x)
 	a.selectionChanged.connect(ksks)
 	a.show()
 	#b = PathWidget()

@@ -1,3 +1,4 @@
+from __future__ import print_function
 import time
 import cPickle
 import datetime as dt
@@ -235,7 +236,7 @@ def filter_result(entity_type, first_parent, result):
 			# Task Status: Show ALL activities for current step, latest one for other steps
 			_unpickle(x)
 			if not x['data']:
-				print 'NO DATA', x
+				print('NO DATA', x)
 			elif x['data']['task_step'] not in task_fuckers:
 				if SKIP_SETTING_WTG and (x['data']['old_value'] in (None,'')
 				                         and x['data']['new_value'] in ('',None,'wtg')):

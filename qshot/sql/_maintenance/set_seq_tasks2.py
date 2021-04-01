@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function
 import time
 import datetime as dt
 # -----------------------------------------------------------------------------
@@ -72,7 +73,7 @@ def do_the_shit(TASKS, projectname, commit=False, dry_run=False):
 		if not seqtasks_all:
 			##seq = api.find('Sequence', projectname=projectname, code=seqname)
 			##task = api.create_task(seq)
-			print 'No tasks on sequence', seqname
+			print('No tasks on sequence', seqname)
 			continue
 
 		all_shot_statuses = []
@@ -437,7 +438,7 @@ def run(projectname, seqname=None):
 	seq.commit()
 
 	m.commit()
-	print 'Ran in %s sec' % round(time.time()-tm, 3)
+	print('Ran in %s sec' % round(time.time()-tm, 3))
 
 if __name__=='__main__':
 	if len(sys.argv)>1:

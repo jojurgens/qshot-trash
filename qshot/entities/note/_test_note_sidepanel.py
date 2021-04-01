@@ -1,3 +1,4 @@
+from __future__ import print_function
 import datetime
 import qshot
 from qshot.qt import QtCore, QtGui,Qt
@@ -265,5 +266,5 @@ if __name__=='__main__':
 
 	build_bitch(False, 1500)
 	#build_bitch(True, 800)
-	print 'BUILD', round(time.time()-tm, 3)
+	print('BUILD', round(time.time()-tm, 3))
 	qapp.exec_()

@@ -1,6 +1,7 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 
+from __future__ import print_function
 import os, sys
 import imp
 
@@ -127,7 +128,7 @@ def load_qshot_template():
 	if template:
 		if template[0]['q_footage_loaded'].value():
 			qWrite_master = [n for n in nuke.allNodes() if n.name()=='qWrite_master']
-			print 'Qshot template: Footage already loaded'
+			print('Qshot template: Footage already loaded')
 		else:
 			import qshot.sm.nuke.load_takes_comp as load
 			reload(load) # ok

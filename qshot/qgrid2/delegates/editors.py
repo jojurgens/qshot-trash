@@ -3,6 +3,7 @@ Taken from Camelot
 
 Todo: Complete rewrite (none-GPL)
 """
+from __future__ import print_function
 __all__ = ['TextLineEditor', 'PlainTextEditor']
 
 import qshot
@@ -68,7 +69,7 @@ class PlainTextEditor(QtGui.QPlainTextEdit):#, AbstractCustomEditor):
 	def keyPressEvent(self, event):
 		key = event.key()
 		if key == Qt.Key_Return and not self._allowLineBreaks:
-			print 'lineBreak'
+			print('lineBreak')
 		if key == Qt.Key_Return and not self._allowLineBreaks\
 		   or (key == Qt.Key_Return and event.modifiers() == Qt.ControlModifier)\
 		   or key  == Qt.Key_Enter:

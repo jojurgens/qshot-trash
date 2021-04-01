@@ -1,4 +1,5 @@
 from __future__ import division#, print_function
+from __future__ import print_function
 import datetime as dt
 """
 We have a sickening amount of time and date formatting code all over the place.
@@ -147,9 +148,9 @@ if __name__=='__main__':
 		comment = kwargs.pop('comment', None)
 		value = TimeString(value, **kwargs).text
 		if comment:
-			print label+value+' '+comment
+			print(label+value+' '+comment)
 		else:
-			print label+value
+			print(label+value)
 
 	_doprint('     0.2     ', 0.2)
 	_doprint('     0.4     ', 0.4)

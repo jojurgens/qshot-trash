@@ -1,3 +1,4 @@
+from __future__ import print_function
 TEXT="""
 villagerKjuttavigaE;villagerKjuttavigaE_Design;5
 villagerKjuttavigaE;villagerKjuttavigaE_Model;4
@@ -1330,7 +1331,7 @@ if __name__=='__main__':
 		if bid != task.bid_days:
 			CHANGES.append([(task.code, int(task.id)), task.bid_days, bid])
 			#if bid != 0 and task.bid_days is not None:
-			print 'task: {0[0]:<30} old: {1}, new:{2}'.format(*CHANGES[-1])
+			print('task: {0[0]:<30} old: {1}, new:{2}'.format(*CHANGES[-1]))
 			task.setattr('bid_days', bid)
 	task.commit()
 

@@ -2,6 +2,7 @@
 Various Qube commands, partly based on original Qube API code. These are
 used by the Render Page. Some are deprecated.
 """
+from __future__ import print_function
 
 import time
 import logging
@@ -66,7 +67,7 @@ def JobBlockPassiveCB(selectedJobids):
 def refresh_cache(jobids):
 	tm = time.time()
 	cache.main(jobids)
-	print 'Refreshed %i jobs in %s seconds' % (len(jobids), round(time.time()-tm, 3))
+	print('Refreshed %i jobs in %s seconds' % (len(jobids), round(time.time()-tm, 3)))
 
 def _gui_command(what, jobids, widget):
 	"""Called from QShot's Render page"""

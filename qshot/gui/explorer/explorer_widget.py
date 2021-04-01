@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, time, sys
 from functools import partial
 # ------------------------------------------------------------------------------
@@ -304,7 +305,7 @@ class ExplorerWidget(QtGui.QWidget):
 		                                  show_warning, show_create_dir, warning_text)
 
 	def _go_up_to_existing_parent(self, dirpath):
-		print '_go_up_to_existing_parent', dirpath
+		print('_go_up_to_existing_parent', dirpath)
 		self.requested_path = dirpath = Path(dirpath)
 		self.requested_path_exists = True
 		self.nearest_parent = ''
@@ -686,7 +687,7 @@ class ToolBar(QtGui.QToolBar):
 		try:
 			self.setCheckState(self.buttons2[entity_type][select], True)
 		except Exception as err:
-			print 'Failed to set button checkState:',repr(err)
+			print('Failed to set button checkState:',repr(err))
 
 	def setCheckState(self, checked_button, True):
 		"""Set check state on all buttons (we have buttons for all entity_types, with

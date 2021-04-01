@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, sys, time
 import datetime as dt
 # ------------------------------------------------------------------------------
@@ -210,7 +211,7 @@ class CreateEntity(qtwindow.MainWindow):
 
 	def showInfoPopup(self, message, timeout=1000):
 		if timeout<100:
-			print 'timeout is in microseconds, you monkey'
+			print('timeout is in microseconds')
 		from qshot.qt.gpl.message import PopupMessageWidget
 		if isinstance(message, (list,tuple)):
 			message = '<br>'.join(message)
@@ -238,7 +239,7 @@ class CreateTask(CreateEntity):
 
 	def resizeEvent(self, event):
 		super(CreateTask, self).resizeEvent(event)
-		print self.width(), self.height()
+		print(self.width(), self.height())
 
 	def getValues(self):
 		values = super(CreateTask, self).getValues()
@@ -551,7 +552,7 @@ class CreateShots(CreateEntity):
 
 		QtGui.QMessageBox.information(self, 'Happy', message,
 		                              QtGui.QMessageBox.Ok)
-		print new_shots
+		print(new_shots)
 
 
 def show_dialog(parent, APPX, entity_type, project=None, sequence=None,

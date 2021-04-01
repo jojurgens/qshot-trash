@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = ['DateQuery', '_any_or_none', 'date', 'do_condition', 'is_m2o', 'like',
            '_one_to_many', '_cleanup_condition', 'shotdata_get_filters',
            'tag_hack', 'get_days_in_week']
@@ -51,9 +52,9 @@ def do_custom_search(E, condition):
 		shot_ids = execute_query(querystr)
 		shot_ids = set([x['shot_id'] for x in shot_ids if x['shot_id']])
 		if qshot.debug.PRINTING.do_custom_search:
-			print '393h3', '/.'*30, 'query_condition.do_custom_search()'
-			print '%i fuckers:' % len(shot_ids)
-			print querystr
+			print('393h3', '/.'*30, 'query_condition.do_custom_search()')
+			print('%i fuckers:' % len(shot_ids))
+			print(querystr)
 		if not shot_ids:
 			return E.code == 'DONT RETURN SHIT'
 		return E.id.in_(shot_ids)
@@ -595,7 +596,7 @@ def __cleanup_condition(cond, prettyprint=True):
 	cond = copy.deepcopy(cond)
 	clean(cond)
 	if prettyprint:
-		print pprint.pformat(cond)
+		print(pprint.pformat(cond))
 	return cond
 
 def is_m2o(table, column):

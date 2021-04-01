@@ -1,3 +1,4 @@
+from __future__ import print_function
 import time
 import qshot
 import qshot.icons2 as qicons
@@ -207,7 +208,7 @@ if __name__=='__main__':
 	widget = LoginDialog(None)
 	widget.resize(60,30)
 	def yeah(x):
-		print x
+		print(x)
 	widget.userSelected.connect(yeah)
 	widget.show()
 	app.exec_()

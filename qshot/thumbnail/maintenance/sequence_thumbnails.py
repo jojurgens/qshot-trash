@@ -1,3 +1,4 @@
+from __future__ import print_function
 # ------------------------------------------------------------------------------
 # set sys.path
 import os,sys,imp
@@ -22,7 +23,7 @@ def update_thumbnails(projectname):
 	seqs.fetch_shots()
 	for seq in seqs:
 		if not seq._thumbnail:
-			print 'Warning: No thumbnail has been set on %s' % seq
+			print('Warning: No thumbnail has been set on %s' % seq)
 			continue
 		seq_thumbnail = seq.thumbnail
 
@@ -53,7 +54,7 @@ def update_thumbnails(projectname):
 
 		sourcefiles = [t['thumbnail_path'] % 320 for t in shot_thumbnails]
 
-		print 'SEQ %s - %s shots > %s' % (seq.code, len(sourcefiles), filmstrip_path)
+		print('SEQ %s - %s shots > %s' % (seq.code, len(sourcefiles), filmstrip_path))
 		strip = qshot.thumbnail.filmstrip_montage(None, 320, 180, sourcefiles[:50], filmstrip_path % 320)
 
 		seq_thumbnail['filmstrip_frames'] = len(sourcefiles[:50])
@@ -86,4 +87,4 @@ if __name__=='__main__':
 	prj = 'kardemommeby'
 	set_default_thumbnail(prj)
 	update_thumbnails(prj)
-	print 'Done'
+	print('Done')

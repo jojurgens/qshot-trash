@@ -11,14 +11,14 @@
 # pylint: disable=R0911
 # pylint: disable=R0201
 
-from spyderlib.qt.QtGui import (QComboBox, QFont, QToolTip, QSizePolicy,
+from qshot.qt.QtGui import (QComboBox, QFont, QToolTip, QSizePolicy,
                                 QCompleter)
-from spyderlib.qt.QtCore import SIGNAL, Qt, QUrl, QTimer
+from qshot.qt.QtCore import SIGNAL, Qt, QUrl, QTimer
 
 import os.path as osp
 
 # Local imports
-from spyderlib.baseconfig import _
+from qshot.qt.spyder.lib.baseconfig import _
 
 
 class BaseComboBox(QComboBox):

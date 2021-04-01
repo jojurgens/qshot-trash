@@ -1,3 +1,4 @@
+from __future__ import print_function
 raise DeprecationWarning('FUICK OFF')
 
 import sys
@@ -191,8 +192,8 @@ def _taskMenu_assetCommands(parent=None):
 		if not mayafile.exists():
 			create_asset_step_files(parent, parent.selected)
 		if mayafile.exists():
-			print launch_files.launch_mayafile(entity['project'],
-			                                   mayafile, execute=True)
+			print(launch_files.launch_mayafile(entity['project'],
+			                                   mayafile, execute=True))
 
 	entities = parent.selectedEntities()
 	if entities[0]['entity_type']=='Task':

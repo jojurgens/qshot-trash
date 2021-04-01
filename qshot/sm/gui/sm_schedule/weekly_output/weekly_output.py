@@ -1,3 +1,4 @@
+from __future__ import print_function
 import time
 tm = time.time()
 import os,sys
@@ -72,4 +73,4 @@ def main():
 
 if __name__=='__main__':
 	main()
-	print round(time.time()-tm, 3)
+	print(round(time.time()-tm, 3))

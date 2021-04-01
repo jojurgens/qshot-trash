@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os
 from qshot.lib.edl.EDL import EditList, Cut
 from qshot.lib.edl.timecode import FPS
@@ -136,19 +137,19 @@ def diff(first, second):
 
 def diff_report(diff, name_first, name_second):
 	if diff['diff_first']:
-		print len(diff['diff_second']),'edits found in %s and not in %s:' % (name_first, name_second)
+		print(len(diff['diff_second']),'edits found in %s and not in %s:' % (name_first, name_second))
 		#prinxt '\n'.join([str(ed) for ed in diff['diff_first']])+'\n'
 	else:
-		print 'No mismatches found in '+name_first
+		print('No mismatches found in '+name_first)
 
 	if diff['diff_second']:
-		print len(diff['diff_second']),'edits found in %s and not in %s:' % (name_second, name_first)
+		print(len(diff['diff_second']),'edits found in %s and not in %s:' % (name_second, name_first))
 		#prinxt '\n'.join([str(ed) for ed in diff['diff_second']])+'\n'
 	else:
-		print 'No mismatches found in %s.\n' % name_second
+		print('No mismatches found in %s.\n' % name_second)
 
 	if not diff['diff_first'] and not diff['diff_second']:
-		print 'No differences found'
+		print('No differences found')
 
 
 

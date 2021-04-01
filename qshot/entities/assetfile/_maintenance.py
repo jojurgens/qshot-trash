@@ -1,3 +1,4 @@
+from __future__ import print_function
 from qshot import Path
 from qshot.sql.model import Asset, Shot, Assetfile, Task
 import qshot.sql.events as ev
@@ -60,14 +61,14 @@ if __name__=='__main__':
 		if f.step:
 			import sqlalchemy.exc
 			try:
-				print find_task_by_step(f), f.step, f.link_code
+				print(find_task_by_step(f), f.step, f.link_code)
 				task = find_task_by_step(f)
 			except sqlalchemy.exc.ResourceClosedError as err:
-				print '-'*100
-				print repr(err)
-				print '-'*100
+				print('-'*100)
+				print(repr(err))
+				print('-'*100)
 				# Whaaaaaat - why is THIS happening? One nano second later it's working again
-				print find_task_by_step(f), f.step, f.link_code
+				print(find_task_by_step(f), f.step, f.link_code)
 				task = find_task_by_step(f)
 			if task:
 				f.task = task
@@ -102,7 +103,7 @@ def set_project_on_assetfiles():
 
 		if not af.projectname:
 			af.projectname = af.project.code
-			print af.projectname, af
+			print(af.projectname, af)
 			changed = True
 
 		if not af.code:

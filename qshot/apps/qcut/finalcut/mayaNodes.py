@@ -1,3 +1,4 @@
+from __future__ import print_function
 try:
 	import maya.cmds as cmds
 except:
@@ -19,21 +20,21 @@ class Node(unicode):
 				name = cmds.shot(name, **kwargs)
 				#name = cmds.rename(shot, name)
 				if PRINT:
-					print "cmds.shot('%s', **%s) # Result: %s # ef42" \
-						  % (orig_name, str(kwargs), name)
+					print("cmds.shot('%s', **%s) # Result: %s # ef42" \
+						  % (orig_name, str(kwargs), name))
 
 			elif class_.type == 'audio':
 				name = cmds.createNode("audio", name=name)
 				if PRINT:
-					print "cmds.createNode('audio', '%s') # Result: %s # ar85" % (orig_name, name)
+					print("cmds.createNode('audio', '%s') # Result: %s # ar85" % (orig_name, name))
 
 			elif class_.type == 'shotTrack':
 				#name = cmds.sound(name, **kwargs)
 				#name = cmds.createNode("audio", name=name)
 				name = cmds.shotTrack(name, **kwargs)
 				if PRINT:
-					print "cmds.shotTrack('%s', **%s) # Result: %s # kp98" \
-						  % (orig_name, str(kwargs), name)
+					print("cmds.shotTrack('%s', **%s) # Result: %s # kp98" \
+						  % (orig_name, str(kwargs), name))
 		else:
 			'''If NOT maya, we need to ensure that the shot is assigned a
 			unique name, so shots in the dict dont overwrite eachother
@@ -80,7 +81,7 @@ class Node(unicode):
 			cmds.sound(self.name, edit=True, **kwargs)
 
 		if PRINT or self.type=='audio':
-			print "cmds.%s('%s', edit=True, **%s)" % (self.type, self.name, str(kwargs))
+			print("cmds.%s('%s', edit=True, **%s)" % (self.type, self.name, str(kwargs)))
 
 
 	def query(self, **kwargs):

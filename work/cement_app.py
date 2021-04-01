@@ -1,3 +1,4 @@
+from __future__ import print_function
 import time
 tm = time.time()
 
@@ -41,7 +42,7 @@ class MainController(CementBaseController):
 
 	@expose(help="Load Qshot window")
 	def qshot(self):
-		print 'ARGS:', self.app.pargs._get_kwargs()
+		print('ARGS:', self.app.pargs._get_kwargs())
 		import qshot.gui.main as main
 		self.GUI = main.QshotWindow(APP=self.app)
 		self.GUI.bump_to_parent.connect(lambda *x: self.add_from_gui(*x))
@@ -55,7 +56,7 @@ class MainController(CementBaseController):
 		self.app.log.info("Inside MainController.command2()")
 
 	def add_from_gui(self, what, thing):
-		print 'add_from_gui', what, thing
+		print('add_from_gui', what, thing)
 		self.app.THINGS[what] = thing
 
 
@@ -109,7 +110,7 @@ class MainApp(CementApp):
 	def orphans(self):
 		for w in qapp.topLevelWidgets():
 			if not w.parent():
-				print w
+				print(w)
 			
 
 	def qapp(self):

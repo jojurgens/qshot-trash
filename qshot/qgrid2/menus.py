@@ -1,3 +1,4 @@
+from __future__ import print_function
 # Column/grouping menus receive Controller and/or Controller.gridConfig.
 # GroupingMenu calls methods on Controller directly. This is because I'm a
 # lazy bastard who can't be bothered to hook up signals correctly. Signals are
@@ -718,7 +719,7 @@ def _groupingCommands(mainMenu, subMenu, userClickedColumn, columnConfig):
 			           checkable = True,
 			           checked = mainMenu.CONTROLLER.savedSettings.autoCollapseGroups)
 	except AttributeError:
-		print 'GroupingMenu signals hack fail'
+		print('GroupingMenu signals hack fail')
 
 
 class TaskDisplayMenu(QtGui.QMenu):

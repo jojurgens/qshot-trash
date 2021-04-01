@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, sys
 if sys.version_info[0] < 3:
 	raise Exception("Must be using Python 3")

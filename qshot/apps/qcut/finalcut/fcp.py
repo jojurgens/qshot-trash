@@ -1,3 +1,4 @@
+from __future__ import print_function
 from autodesk.translator import *
 import xml.etree.cElementTree as ET
 
@@ -223,7 +224,7 @@ class FCP(autodesk.fcp.FCP):
 				message = "Found %i sequences in file \n(%s)" \
 					% (len(self.sequences_all), self.fileName)
 				self.logger.error(message)
-				print message
+				print(message)
 
 				# If more than one sequence, use which ever was specified. Default is first
 				self.sequence = self.sequences_all[seq_index]# HACK

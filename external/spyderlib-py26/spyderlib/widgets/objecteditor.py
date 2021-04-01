@@ -8,7 +8,8 @@
 Object Editor Dialog based on Qt
 """
 
-from spyderlib.qt.QtCore import QObject, SIGNAL
+from qshot.qt.QtCore import QObject, SIGNAL
+from qshot.qt.QtGui import QApplication
 
 
 class DialogKeeper(QObject):
@@ -51,11 +52,11 @@ def create_dialog(obj, obj_name):
     oedit to show eMZed related data)
     """
     # Local import
-    from spyderlib.widgets.texteditor import TextEditor
-    from spyderlib.widgets.dicteditorutils import (ndarray, FakeObject,
+    from  texteditor import TextEditor
+    from dicteditorutils import (ndarray, FakeObject,
                                                    Image, is_known_type)
-    from spyderlib.widgets.dicteditor import DictEditor
-    from spyderlib.widgets.arrayeditor import ArrayEditor
+    from dicteditor import DictEditor
+    from arrayeditor import ArrayEditor
 
     conv_func = lambda data: data
     readonly = not is_known_type(obj)
@@ -99,8 +100,8 @@ def oedit(obj, modal=True, namespace=None):
     so it can be called directly from the interpreter)
     """
     # Local import
-    from spyderlib.utils.qthelpers import qapplication
-    app = qapplication()
+    #from spyderlib.utils.qthelpers import qapplication
+    app = QApplication.instance() or QApplication([])
     
     if modal:
         obj_name = ''
@@ -134,7 +135,7 @@ def oedit(obj, modal=True, namespace=None):
 def test():
     """Run object editor test"""
     import datetime, numpy as np
-    from spyderlib.pil_patch import Image
+    from PIL import Image
     image = Image.fromarray(np.random.random_integers(255, size=(100, 100)))
     example = {'str': 'kjkj kj k j j kj k jkj',
                'list': [1, 3, 4, 'kjkj', None],

@@ -1,3 +1,4 @@
+from __future__ import print_function
 ##from  create_takes import COMMON_DATA, EXISTING_TAKES, SHOTS
 ##from qshot.sql.model import Project, Sequence, Shot, Take, Version
 ##from qshot.editorial import f2t
@@ -125,6 +126,6 @@ CUTS = Cutlist.find(Cutlist.project_id==1006)
 for cutlist in CUTS:
 	cuts = cutlist.cut_items
 	for cut in cuts:
-		print cut.code, cut.shotname, cut.shot.code
+		print(cut.code, cut.shotname, cut.shot.code)
 		cut.shotname = cut.shot.code
 Cutlist.commit()

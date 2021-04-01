@@ -63,6 +63,7 @@ C = cut/dissolve
 C = cut
 D = dissovle
 '''
+from __future__ import print_function
 
 
 import os
@@ -567,7 +568,7 @@ class Parser(object):
 
 	def _readline_name(self, line, EDIT):
 		def error():
-			print 'Multiple names', EDIT
+			print('Multiple names', EDIT)
 			EDIT.clip_name = 'ERROR'
 			if EDIT not in self.wtf:
 				self.wtf.append(EDIT)
@@ -678,7 +679,7 @@ class Parser(object):
 				# Note, docs say time should also match with edit start time
 				# but from final cut pro, this seems not to be the case
 				if not isinstance(edit, Cut):
-					print "ERROR!", 'M2 incorrect'
+					print("ERROR!", 'M2 incorrect')
 				else:
 					edit.m2 = item
 
@@ -954,7 +955,7 @@ class Cut(object):
 		Current object:\n%s
 		''' % (self.fail, pprint.pformat(error), str(self.__dict__))
 
-		print '''
+		print('''
 		--------------------------------------------------------------------------------
 		EDL PARSING ERROR
 		%s
@@ -964,7 +965,7 @@ class Cut(object):
 		The problem *may* be with the word "%s".\n
 		Enter 1 to continue parsing EDL.
 		The current shot that failed will NOT be included.'''.replace('\t','') \
-				                                             % (errormessage, '  '.join(line), error['message'])
+				                                             % (errormessage, '  '.join(line), error['message']))
 
 		inp = raw_input('Enter any other key to quit.\n')
 		if inp!='1':

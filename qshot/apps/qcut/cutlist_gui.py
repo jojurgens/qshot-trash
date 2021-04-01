@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, sys, time
 from copy import deepcopy
 from random import randint
@@ -75,7 +76,7 @@ class CutListController(object):
 	def _get_class(self, name):
 		self._log.debug('')
 		if name=='CutList':
-			print 'DECREPATED - _get_class()'
+			print('DECREPATED - _get_class()')
 			return cutlist.CutList
 		if name=='DisplayData':
 			return displaydata.DisplayData
@@ -209,11 +210,11 @@ class CutListController(object):
 
 	def cmd_createShots(self):
 		self._log.info('')
-		print 'cmd_createShots', self.xmlFile
+		print('cmd_createShots', self.xmlFile)
 		self.CREATE_SHOTS = self.getCutList(xmlFile=self.xmlFile, maya=True)
 
 	def cmd_createShots(self):
-		print 'cmd_createShots', self.xmlFile
+		print('cmd_createShots', self.xmlFile)
 		self.CREATE_SHOTS = self.getCutList(xmlFile=self.xmlFile, maya=True)
 
 	def cmd_importAudio(self):
@@ -223,8 +224,8 @@ class CutListController(object):
 		import qshot.programs.maya.sequencer_setup as sequencer_setup
 		import qshot.projects.elias.setup_maya_scene_01 as setup_maya_scene_01
 		import database_config as dbc
-		print 'mysql_hostname: %s:%s - user: %s' % (dbc.mysql_hostname,
-				                                    dbc.mysql_port, dbc.mysql_user)
+		print('mysql_hostname: %s:%s - user: %s' % (dbc.mysql_hostname,
+				                                    dbc.mysql_port, dbc.mysql_user))
 
 		# fixme: This fails if scene hasnt been saved, for eample if rescreating
 		# it and scene with same name already exists on disk
@@ -243,8 +244,8 @@ class CutListController(object):
 		import qshot.programs.maya.sequencer_setup as sequencer_setup
 		import qshot.projects.elias.setup_maya_scene_01 as setup_maya_scene_01
 		import database_config as dbc
-		print 'mysql_hostname: %s:%s - user: %s' % (dbc.mysql_hostname,
-				                                    dbc.mysql_port, dbc.mysql_user)
+		print('mysql_hostname: %s:%s - user: %s' % (dbc.mysql_hostname,
+				                                    dbc.mysql_port, dbc.mysql_user))
 
 		seq = p.sceneName().name
 		assert '%s/%s/%s' % (seq[0], seq[4], seq[7:11]) == 'q/./anim'
@@ -281,7 +282,7 @@ class CutListController(object):
 		options = self.getOptions()
 
 		if not self.CUTLIST:
-			print 'No cutlist loaded'
+			print('No cutlist loaded')
 			return
 
 		if what in ('offset_apply', 'offset_value',
@@ -521,7 +522,7 @@ class CutListGui(treeview.TreeGui, CutListController):
 		try:
 			self.updateView()
 		except Exception as err:
-			print 'wdoweid30i', repr(err)
+			print('wdoweid30i', repr(err))
 		#self.gui.__makeAccordions()
 		# Hide old trash
 		self.gui.groupBox_commands.hide()

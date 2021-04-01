@@ -1,4 +1,5 @@
 """This is still in use, but it's old shitcode that should be completely rewritten"""
+from __future__ import print_function
 import sys
 import qshot
 
@@ -112,7 +113,7 @@ class WebView(QtWebKit.QWebView):
 				if not Path(movie_path).exists():
 					self.WEBVIEW.setHtml(movie_path)
 					self.WEBVIEW.show()
-					print 'Missing file:',movie_path
+					print('Missing file:',movie_path)
 					return
 
 			args = locals().copy()
@@ -216,10 +217,10 @@ class WebView(QtWebKit.QWebView):
 		else:
 			if self._currentMovie == movie_path:
 				self.__debug('Movie already set')
-				print 'Movie already set', movie_path
+				print('Movie already set', movie_path)
 				self.WEBVIEW.show()
 			else:
-				print 'Set movie', movie_path
+				print('Set movie', movie_path)
 				#self.gui.thumbSucker23.hide() # FAEN
 				self.set_webview(movie_path)
 
@@ -357,7 +358,7 @@ class QuicktimeSettingsMenu(QtGui.QMenu):
 	def _add_action(self, label, key, action_group=None):
 		def set_value(key, value):
 			self._config[key] = value
-			print self._config
+			print(self._config)
 
 		action = qth.makeAction(self, label,
 		                        lambda x: set_value(key, x),

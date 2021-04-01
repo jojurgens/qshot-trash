@@ -1,3 +1,4 @@
+from __future__ import print_function
 import qshot
 from qshot import Path, api
 import qshot.projectpaths.assetpath_old as assetpath_old
@@ -113,7 +114,7 @@ def __cleanup_assetpaths2(projectname, assets=None, commit=True, events=True):
 			meta.update({'root_exists': default_root.exists(),
 				         'root_default': True})
 		else:
-			print 'root not default', ass, ass.path_root, default_root
+			print('root not default', ass, ass.path_root, default_root)
 			meta.update({'root_exists': Path(ass.path_root).exists(),
 				         'root_default': False})
 
@@ -125,7 +126,7 @@ def __cleanup_assetpaths2(projectname, assets=None, commit=True, events=True):
 			meta.update({'ref_exists': default_rigfile.exists(),
 				         'ref_default': True})
 		else:
-			print 'ref not default', ass, ass.path_ref, default_rigfile
+			print('ref not default', ass, ass.path_ref, default_rigfile)
 			meta.update({'ref_exists': Path(ass.path_root).exists(),
 				         'ref_default': False})
 		ass.setattr('_path_meta', str(meta))

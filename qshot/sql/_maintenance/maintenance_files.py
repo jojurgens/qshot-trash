@@ -1,3 +1,4 @@
+from __future__ import print_function
 import time
 from qshot import Path
 import qshot.sql.helpers as sqh
@@ -21,7 +22,7 @@ def timing(func):
 		tm = time.time()
 		result = func(*args, **kwargs)
 		TIMING[(name, args)] = round(time.time()-tm, 3)
-		print '%s: %s seconds' % (name, round(time.time()-tm, 3))
+		print('%s: %s seconds' % (name, round(time.time()-tm, 3)))
 		return result
 	return wrapper
 
@@ -30,9 +31,9 @@ def timing(func):
 def cleanup_project_paths():
 	def _print(what, key, project, path):
 		try:
-			print ' '.join([what, key, project.code, path])
+			print(' '.join([what, key, project.code, path]))
 		except:
-			print ' '.join([what, key, str(project.id)])
+			print(' '.join([what, key, str(project.id)]))
 
 	projects = m.Project.find()
 	for pr in projects:
@@ -84,8 +85,8 @@ def set_shot_thumbnail(projectname, **kwargs):
 		same = equals(s_thumb.get('thumbnail_path'),
 		              v_thumb.get('thumbnail_path'))
 		if not same:
-			print '\ns:', s.code, s_thumb.get('thumbnail_path'),\
-						'\nv:', s.version_latest.code, v_thumb.get('thumbnail_path')
+			print('\ns:', s.code, s_thumb.get('thumbnail_path'),\
+						'\nv:', s.version_latest.code, v_thumb.get('thumbnail_path'))
 			s.setattr('_thumbnail', str(v_thumb))
 	s.commit(events=False)
 

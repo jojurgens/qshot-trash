@@ -1,6 +1,7 @@
 """
 Most filter getting methods are gathered up in this file, to make debugging easier
 """
+from __future__ import print_function
 import qshot
 from qshot import constants as c
 import qshot.qt.qthelpers as qth
@@ -77,7 +78,7 @@ if 1:
 			if entry.get('isFilter', None) is False:
 				continue
 			if isinstance(entry['value'], dict):
-				print Exception("ComboFilterBox__getCondition: entry['value'] is dict")
+				print(Exception("ComboFilterBox__getCondition: entry['value'] is dict"))
 				entry = entry.copy()
 				entry['value'] = entry['code'] # 2015-10-30
 			if entry['value'] not in ('',None, [])\

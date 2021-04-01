@@ -1,3 +1,4 @@
+from __future__ import print_function
 import sys, time
 import datetime as dt
 import qshot
@@ -68,7 +69,7 @@ class _TaskSummaryMenu_base(object):
 
 	def setup_menu(self, parent_menu=None):
 		if self.first.sourcedata['entity_type'] == 'Cut':
-			print 'Cut not supported'
+			print('Cut not supported')
 			return
 
 		step = self.columnConfig.step
@@ -375,7 +376,7 @@ class _TaskMenu_DateUi(QtGui.QWidget):
 
 		def GOGOHGO(key, value):
 			self.changed[key, value]
-			print x
+			print(x)
 
 ##		self.f_progress.sliderReleased.connect(
 ##		    lambda: self._on_set_value('progress', self.f_progress.value()))

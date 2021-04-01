@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, warnings
 if __name__=='__main__':
 	# Add qshot to sys.path
@@ -47,7 +48,7 @@ def main(projectname, csv_path, entity_types=None, **kwargs):
 
 if __name__=='__main__':
 	import time
-	print '%s/tripletex_%s.csv' % (trip.CSV_DIR, 'knutsen2')
+	print('%s/tripletex_%s.csv' % (trip.CSV_DIR, 'knutsen2'))
 	#print 'Please disregard messages about no handlers being found\n'
 	if os.getenv("USERNAME") == 'jo':
 		#main('knutsen2', r'S:\Schedule\jo\tripletex_knutsen2_layout.csv')
@@ -56,16 +57,16 @@ if __name__=='__main__':
 		try:
 			main('knutsen2', '%s/tripletex_%s.csv' % (trip.CSV_DIR, 'knutsen2'))
 		except Exception as err:
-			print repr(err)
+			print(repr(err))
 			print("\n\nSomething's not right. I just can't do this, sorry.\nPress Enter to quit")
 			import time
 			time.sleep(1)
-			print ' '
+			print(' ')
 			time.sleep(1)
-			print ' '
+			print(' ')
 			time.sleep(1)
-			print ' '
+			print(' ')
 			time.sleep(1)
-			print 'I said I was sorry, okay?'
+			print('I said I was sorry, okay?')
 			time.sleep(1)
 			sys.exit(0)

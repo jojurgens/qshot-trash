@@ -1,3 +1,4 @@
+from __future__ import print_function
 import qshot
 from qshot.qt import QtGui, QtCore
 import qshot.icons2 as qicons
@@ -68,7 +69,7 @@ def getCardHtml(self, data, doc=None):
 			tasks_html = sorted(tasks_html, key=lambda x: sortweight)
 		except:
 			if FAEN_ERROR[1]==0:
-				print "GODDAMN ERROR #e393839"
+				print("GODDAMN ERROR #e393839")
 				FAEN_ERROR[1]=1
 		tasks_html = [t[1] for t in tasks_html]
 

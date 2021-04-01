@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = ['BaseDelegate']
 import time
 import datetime as dt
@@ -107,7 +108,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		try:
 			self.gridXConfig['delegate'] = None
 		except Exception as err:
-			print 'GridDelegate.aboutToBeDestroyed() -', err
+			print('GridDelegate.aboutToBeDestroyed() -', err)
 
 	gridColors2016 = {'colors_updated_by_gui': False}
 	def cachedColors(self, color=''):
@@ -339,7 +340,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		if not value and self.columnSingle.code == 'code':
 			# temp bugfix when accidentally showing editor on code column
 			# todo: have validators and shit
-			print 'Cannot set code to nada'
+			print('Cannot set code to nada')
 			return
 
 		model = model or self.parent().model()

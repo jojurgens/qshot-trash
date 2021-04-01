@@ -1,3 +1,4 @@
+from __future__ import print_function
 from qshot import odict
 
 """
@@ -93,4 +94,4 @@ if __name__=='__main__':
 	assert parent_task(tasklist, TASKS['thing_shapes']) == TASKS['thing_model']
 	assert parent_task(tasklist, TASKS['thing_rig'])    == TASKS['thing_model']
 
-	print 'All tests passed'
+	print('All tests passed')

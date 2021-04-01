@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os,sys
 import time
 import datetime as dt
@@ -44,10 +45,10 @@ def create_missing_filmstrips(projectname, check_exists=True):
 		thumb = v.thumbnail
 		if thumb:
 			if 'source_in' not in thumb:
-				print 'no source', v
+				print('no source', v)
 				continue
 			elif thumb['source_in'] != v.source_in or thumb['source_out'] != v.source_out:
-				print 'fuckboing', v, (thumb['source_in'], thumb['source_out']),  (v.source_in, v.source_out)
+				print('fuckboing', v, (thumb['source_in'], thumb['source_out']),  (v.source_in, v.source_out))
 				match_length = False
 
 			if v.length > 1 or match_length is False:
@@ -59,7 +60,7 @@ def create_missing_filmstrips(projectname, check_exists=True):
 						filmstrip = Path(filmstrip % 320)
 					if not match_length or (check_exists and not filmstrip.exists()):
 						missing_filmstrips.append(v)
-						print v, filmstrip
+						print(v, filmstrip)
 				else:
 					missing_filmstrips.append(v)
 
@@ -77,11 +78,11 @@ def create_missing_filmstrips(projectname, check_exists=True):
 			missing_filmstrips.append(v)
 			missing_thumbnails.append(v)
 
-	print 'DO %i thumbnails' % len(missing_filmstrips)
+	print('DO %i thumbnails' % len(missing_filmstrips))
 	prent = ['%s - %s' % (v.newest, v.code) for v in missing_filmstrips]
-	print '\n'.join(sorted(prent))
-	print 'DOING %i thumbnails' % len(missing_filmstrips)
-	print '-'*80
+	print('\n'.join(sorted(prent)))
+	print('DOING %i thumbnails' % len(missing_filmstrips))
+	print('-'*80)
 	missing_both = []
 	all_missing = set(missing_filmstrips + missing_thumbnails)
 	for v in all_missing:
@@ -128,7 +129,7 @@ if __name__=='__main__':
 			main('kutoppen')
 			main('solan3')
 		time.sleep(900)
-	print round(time.time()-tm, 3)
+	print(round(time.time()-tm, 3))
 
 
 

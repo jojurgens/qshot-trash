@@ -1,3 +1,4 @@
+from __future__ import print_function
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.entities.render.render_reader as render_reader
@@ -16,7 +17,7 @@ def assprobe(job_ids, copy_files=False):
 			command = (r'C:\python27\python.exe'
 			           r' S:\pipeline\qscripts\qscripts\qscripts-dev\qscripts\apps\arnold\qArnold\ass_read\reader.py'
 			           ' 1 "%s"') % assdir
-		print command
+		print(command)
 		commands.append(command)
 
 	tempbat = Path().gettempdir() / 'poke_ass.bat'
@@ -81,7 +82,7 @@ def override_status(jobs, status):
 		job_ids = ','.join(map(str, job_ids))
 		statement = ("UPDATE Renderjob SET status_override='%s'"
 		             " WHERE id IN (%s)") % (status, job_ids)
-	print statement
+	print(statement)
 	import qshot.sql.helpers as sqh
 	sqh._sq_exe(statement)
 

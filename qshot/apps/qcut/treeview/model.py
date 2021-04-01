@@ -1,3 +1,4 @@
+from __future__ import print_function
 import time
 from _import_modules import *
 from _import_modules import _QBrush, _QColor, _QFont, _QModelIndex, _QSize
@@ -5,7 +6,7 @@ import _import_modules as CONFIG
 from columns import *
 
 def log(text):
-	print text
+	print(text)
 	return time.time()
 
 class TreeItem(object):

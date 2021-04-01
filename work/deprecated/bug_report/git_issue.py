@@ -1,3 +1,4 @@
+from __future__ import print_function
 import sys, time, json
 try:
 	import requests
@@ -29,11 +30,11 @@ def make_github_issue(title, body=None, assignee=None, milestone=None, labels=No
 	# Add the issue to our repository
 	r = session.post(URL, json.dumps(issue))
 	if r.status_code == 201:
-		print 'Successfully created Issue "%s"' % title
+		print('Successfully created Issue "%s"' % title)
 		return True
 	else:
-		print 'Could not create Issue "%s"' % title
-		print 'Response:', r.content
+		print('Could not create Issue "%s"' % title)
+		print('Response:', r.content)
 		return False
 
 if __name__=='__main__':
@@ -61,7 +62,7 @@ if __name__=='__main__':
 				USERNAME = raw_input('Enter your GitHub user name: ')
 				PASSWORD = getpass.getpass('Enter your GitHub password: ')
 
-		print '-'*100
+		print('-'*100)
 		import webbrowser
 		webbrowser.open_new_tab('https://github.com/qvistenanimation/qshot/issues')
-		print 'Create a new issue or close this window:\n'
+		print('Create a new issue or close this window:\n')

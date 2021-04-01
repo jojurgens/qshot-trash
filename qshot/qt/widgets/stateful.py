@@ -11,6 +11,7 @@ if qshot._GUI_STYLE=='light':
 else:
 	import qshot.qt.style.stylesheet.dark_stylesheet as stylesheet
 """
+from __future__ import print_function
 import sys, time
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
@@ -48,7 +49,7 @@ class StatefulWidget(object):
 			self.setObjectName(_WIDGETNAMEX)
 
 			if _WIDGETNAMEX in self._STATEFUL_WIDGETS:
-				print "WARNING: A widget named '%s' already exists" % _WIDGETNAMEX
+				print("WARNING: A widget named '%s' already exists" % _WIDGETNAMEX)
 
 			self._STATEFUL_WIDGETS.append(_WIDGETNAMEX)
 

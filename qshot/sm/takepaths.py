@@ -68,6 +68,7 @@ xsheet_root         G:/solan3/footage/q004.0/xsheets
 
 
 """
+from __future__ import print_function
 import time, re
 from socket import gethostname
 
@@ -181,7 +182,7 @@ def get_paths(projectname = '',
 		raise TypeError('audio')
 
 	if hostname and not machine:
-		print 'use machine, not hostname'
+		print('use machine, not hostname')
 		machine = hostname
 	if moved:
 		local_shoot = False
@@ -523,4 +524,4 @@ if __name__=='__main__':
 	sys.path.append(_qshot_bootstrap.DOCS_API_DIR+'_build')
 	import tabulate
 	table = tabulate.tabulate(tpaths, tablefmt="rst")
-	print table
+	print(table)

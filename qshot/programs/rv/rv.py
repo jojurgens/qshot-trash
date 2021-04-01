@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = ['PlayList', 'Rv', 'kill']
 
 
@@ -194,7 +195,7 @@ class PlayList(sdict):
 			for s in INPUT:
 				if isinstance(s, dict) and 'info' in s:
 					if not isinstance(s['info'], dict):
-						print 'info attribute should be dict'
+						print('info attribute should be dict')
 						continue
 					# info is passed when this is called from, MovieDrop
 					# It contains width, height of image)
@@ -217,7 +218,7 @@ class PlayList(sdict):
 					out_height = self.rv_options['max_height']
 
 		if out_width and out_height:
-			print 'wasnt supposed to be like this'
+			print('wasnt supposed to be like this')
 
 		if out_width:
 			return ' -resize %i 0 ' % out_width
@@ -337,7 +338,7 @@ class PlayList(sdict):
 			padding = imseq.count('#')
 			imseq = imseq.replace('#'*padding, '%%0%id' % padding)
 			if not imseq:
-				print shot['code'], 'no path specified; using grey placeholder'
+				print(shot['code'], 'no path specified; using grey placeholder')
 				imseq = 'No path specified for '+shot['code']
 
 		if 'source' not in shot:
@@ -419,7 +420,7 @@ class PlayList(sdict):
 				artists = '?, ?, '+comp_artist
 		artists = artists.replace('Morten.S','Morten').replace('Marius.j','Marius')
 
-		print version['code'], '  ', artists, '   ',  version['newest'].strftime('%Y-%m-%d')
+		print(version['code'], '  ', artists, '   ',  version['newest'].strftime('%Y-%m-%d'))
 		rvio_overlay = {
 		    'transparency': 0.8,
 		    'size': 15,
@@ -552,7 +553,7 @@ class PlayList(sdict):
 
 	def get_output(self, output, tempname=True, unc=True, head=0, tail=0):
 		if head!=0 or tail!=0:
-			print 'Deprecated arguments: head/tail' # breakpoint
+			print('Deprecated arguments: head/tail') # breakpoint
 		self.__debug('')
 		output = Path(output)
 		if tempname:
@@ -610,7 +611,7 @@ class Rv(object):
 		'''Launch shot(s) in Rv'''
 		input_string = self.playlist.get_input(head=head, tail=tail, rvpush=True)
 		if input_string ==-1: # no_value break
-			print 'no_value break 989898'
+			print('no_value break 989898')
 
 		if input_string in (-1, qshot._NO_VALUE):
 			return
@@ -638,9 +639,9 @@ class Rv(object):
 		cmd = cmd.replace('/','\\')
 
 
-		print '.'*80
-		print cmd
-		print '.'*80
+		print('.'*80)
+		print(cmd)
+		print('.'*80)
 		if get_command:
 			return cmd
 		self.command = cmd
@@ -676,9 +677,9 @@ class Rv(object):
 		else:
 			cmd = ('"{rvpush_exe}" -tag {tag}  {rvpush_operation} {input_string}'.format(**format_strings))
 
-		print '.'*80
-		print cmd
-		print '.'*80
+		print('.'*80)
+		print(cmd)
+		print('.'*80)
 		self.command = cmd
 
 		import subprocess

@@ -5,6 +5,7 @@
 # (see spyderlib/__init__.py for details)
 
 """Running programs utilities"""
+from __future__ import print_function
 
 import os
 import os.path as osp
@@ -213,7 +214,7 @@ def is_module_installed(module_name, version=None):
 
 
 if __name__ == '__main__':
-    print find_program('hg')
-    print shell_split('-q -o -a')
-    print shell_split(u'-q "d:\\Python de xxxx\\t.txt" -o -a')
-    print is_module_installed('IPython', '>=0.12')
+    print(find_program('hg'))
+    print(shell_split('-q -o -a'))
+    print(shell_split(u'-q "d:\\Python de xxxx\\t.txt" -o -a'))
+    print(is_module_installed('IPython', '>=0.12'))

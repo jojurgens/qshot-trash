@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, time
 import qshot.lib.helpers as h
 from _import_modules import *
@@ -300,7 +301,7 @@ class TreeView(QtGui.QTreeView, GroupingMixin):
 
 			selectedItem = menu.exec_(globalPos)
 			if selectedItem:
-				print "selected: ", selectedItem
+				print("selected: ", selectedItem)
 
 		self.header().setContextMenuPolicy(Qt.CustomContextMenu)
 		self.header().customContextMenuRequested.connect(headerMenu)
@@ -567,7 +568,7 @@ class TreeView(QtGui.QTreeView, GroupingMixin):
 			# If column is groupColumn... naaah blahhrgh
 			#print 'TreeView.onRowDoubleClicked > expand: %s %s' % (index.row(), index.column())
 			self.edit(modelIndex)
-		print 'TreeView.doubleClicked', modelIndex.row(), 'children:', len(row.childItems)
+		print('TreeView.doubleClicked', modelIndex.row(), 'children:', len(row.childItems))
 
 
 	def dataChanged(self, topLeft, bottomRight):
@@ -576,7 +577,7 @@ class TreeView(QtGui.QTreeView, GroupingMixin):
 		bottomRight inclusive. If just one item is changed topLeft == bottomRight.
 		Derrived from QAbstractItemView.'''
 		return
-		print 'TreeView.dataChanged', topLeft.data(), bottomRight.data()
+		print('TreeView.dataChanged', topLeft.data(), bottomRight.data())
 		self._pending.append((topLeft, topLeft.data))
 
 

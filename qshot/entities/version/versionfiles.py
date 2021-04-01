@@ -1,3 +1,4 @@
+from __future__ import print_function
 # ------------------------------------------------------------------------------
 import os,sys,imp
 x = os.path.dirname(__file__)
@@ -83,7 +84,7 @@ def set_tags_descr():
 	##		s.description = 'Diff %s (%s)\n%s' % (fuck[0],fuck[1],s.description)
 	##	else:
 	##		s.description = 'Diff %s (%s)' % (fuck[0],fuck[1])
-		print s.code, s.tagstr, '---', s.description.replace('\n',' ')
+		print(s.code, s.tagstr, '---', s.description.replace('\n',' '))
 
 	import qshot.sql.model as m
 	m.commit()
@@ -127,7 +128,7 @@ def get_shitboing():
 	paths_too_few = []
 	for vid, files in TOO_FEW.items():
 		#paths_too_few.append(
-		print files.keys()[0]
+		print(files.keys()[0])
 
 	DIFF_DATE = {}
 	for vid, files in vfiles.items():
@@ -161,7 +162,7 @@ def get_shitboing():
 		stem = os.path.splitext(os.path.splitext(frames[0]['code'])[0])[0]
 		FISFTUCK.append((frames[0]['code'][:13], pretty, stem))
 		entries.append(frames[0]['code'].ljust(40,'.')+ ' '+str(diffs[-1]).split(',')[0] + '  -- '+pretty + ' difference')
-	print '\n'.join(sorted(entries))
+	print('\n'.join(sorted(entries)))
 	DIFF_DATE
 
 """
@@ -270,7 +271,7 @@ class VersionFilesScanner():
 		    '%s %i files - scan: %s, insert: %s, total: %s - shitbang: %s f, %s min'\
 		      % (version['code'], len(frames), tm_scan, tm_insert, tm_scan+tm_insert,
 		         self.TOTAL_FILES, round((time.time()-self.TIME_TOTAL)/60, 1)))
-		print self.result[-1]
+		print(self.result[-1])
 
 
 

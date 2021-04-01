@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 """This is still in use, but it's old shitcode that should be completely rewritten"""
+from __future__ import print_function
 
 __all__ = ['Details', 'Form', 'prent2']
 
@@ -162,9 +163,9 @@ class Details(_shotform_base.Details):
 		# it checks whether widgets exist or not
 		# THIS DOESNT WORK
 		for k,widget in self.gui.__dict__.items():
-			print k, widget
+			print(k, widget)
 			if getattr(widget, 'whatsThis', None) == 'HIDE':
-				print 'DETAILS HIDE WIDGET', k
+				print('DETAILS HIDE WIDGET', k)
 				widget.hide()
 		if self.projectname=='knerten4':
 			self.gui.frame_2_set_prop_camera_puppet_vfx.hide()
@@ -712,7 +713,7 @@ class _FormBase(object):
 		if rows in ([{}], {}):
 			return
 		if name not in rows[0]:
-			print 'set_widget_value error:', name
+			print('set_widget_value error:', name)
 			return
 		value = rows[0][name]
 		multiple_values = False
@@ -771,11 +772,11 @@ class _FormBase(object):
 		"""Used by Qtake"""
 		def prent(x):
 			if prnt:
-				print x
+				print(x)
 		def prent2(x, value, widget):
 			if prnt:
-				print '%s: %s - %s (%s)' % (x, value, widget.objectName(),
-				                            str(widget).split('.')[-1].split(' ')[0])
+				print('%s: %s - %s (%s)' % (x, value, widget.objectName(),
+				                            str(widget).split('.')[-1].split(' ')[0]))
 
 		if isinstance(widget, basestring):
 			widget = getattr(self.gui, 'f_'+widget)
@@ -881,7 +882,7 @@ class _FormBase(object):
 				if w._defaultValue != qth.getValue(w):
 					return True
 			else:
-				print 'no default value:',w
+				print('no default value:',w)
 		return False
 
 	def set_dirty(self, dirty=None, caller=''):
@@ -1175,8 +1176,8 @@ class Form(_FormBase):
 				widget.valueChanged.connect(lambda *x: self._on_widget_lost_focus(*x))
 
 			else:
-				print TypeError("98981 - unsupported widget type: '%s' (%s)" \
-					            % (name, str(widget)))
+				print(TypeError("98981 - unsupported widget type: '%s' (%s)" \
+					            % (name, str(widget))))
 
 	def _connect_puppet_widgets(self):
 		for name, widget in self.gui.__dict__.items():
@@ -1308,7 +1309,7 @@ class Form(_FormBase):
 			if widget._defaultValue != value:
 				self.daddy.save(widget, value)
 			elif key == 'sm_prop_anim' and (widget._defaultValue or value):
-				print 'SKIP %s: old/new value: %s/%s' % (key, widget._defaultValue, value)
+				print('SKIP %s: old/new value: %s/%s' % (key, widget._defaultValue, value))
 
 	def __load(): pass
 
@@ -1429,5 +1430,5 @@ def showUsd(parent, insertPosition, parentLayout, button):
 PRINT_SET_VALUE = False
 def prent2(x, value, widget):
 	if PRINT_SET_VALUE:
-		print '%s: %s - %s (%s)' % (x, value, widget.objectName(),
-	                                str(widget).split('.')[-1].split(' ')[0])
+		print('%s: %s - %s (%s)' % (x, value, widget.objectName(),
+	                                str(widget).split('.')[-1].split(' ')[0]))

@@ -1,4 +1,5 @@
 from __future__ import division
+from __future__ import print_function
 
 import time
 import os
@@ -285,7 +286,7 @@ class Stopwatch_hackyTest(object):
 
 				elif text.startswith('CHANGE'):
 					change = int(text.split(' ')[1].strip())
-					print 'CHANGE %i + %i = %i' % (self.time, change, self.time+change)
+					print('CHANGE %i + %i = %i' % (self.time, change, self.time+change))
 					self.changes.append(change)
 					self.time += change
 					with open(self.control_file, 'w') as f:
@@ -310,8 +311,8 @@ class Stopwatch_hackyTest(object):
 
 	def _print(self):
 		if self.print_:
-			print '%s - %i seconds (%i iterations)' % (self.state.capitalize(),
-				                                       self.time, self.iterations)
+			print('%s - %i seconds (%i iterations)' % (self.state.capitalize(),
+				                                       self.time, self.iterations))
 
 
 ##	def state(self):

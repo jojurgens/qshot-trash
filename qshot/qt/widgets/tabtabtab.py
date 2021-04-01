@@ -4,6 +4,7 @@ Adapted from tabtabtab for Nuke by tvnamer
 Original version's homepage: https://github.com/dbr/tabtabtab-nuke
 License: http://unlicense.org/
 """
+from __future__ import print_function
 
 __version__ = (1, 5)
 
@@ -598,7 +599,7 @@ def main():
 			mitem = m.findItem(menupath)
 			mitem.invoke()
 		except ImportError:
-			print "creating %s" % menupath
+			print("creating %s" % menupath)
 
 	t = CompleterWidget(None, nodes=ASSSETS)#: = on_create, winflags = Qt.FramelessWindowHint)
 	return t
@@ -649,7 +650,7 @@ if __name__=='__main__':
 			pos = QtCore.QPoint(rect.x()-2, rect.y()-2)
 			globalPos = self.mapToGlobal(pos)
 
-			print pos, globalPos
+			print(pos, globalPos)
 
 			menu = QtGui.QMenu(self)
 			widgetAction = QtGui.QWidgetAction(menu)

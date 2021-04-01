@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os
 import pprint
 import qshot
@@ -197,22 +198,22 @@ def validate_project_argument(project, entity_type, query_name, CLS):
 
 def print_at_beginning(**kw):
 	if PRINT or kw['print_query'] or PRINT_CALLS['api.query/args']:
-		print '=' * 80
-		print '# qshot.api.QuerySet - query_name:', kw['query_name']
+		print('=' * 80)
+		print('# qshot.api.QuerySet - query_name:', kw['query_name'])
 		kw.update(kw.pop('kwargs'))
 		#prnt = dict((k,v) for k,v in kw.items() if v is not None)
 		prnt = kw['conditions']
-		print 'QuerySet(**%s)' %  pprint.pformat(prnt)
+		print('QuerySet(**%s)' %  pprint.pformat(prnt))
 
 
 def print_at_end(query):
 	if PRINT or query.args['print_query']\
        or PRINT_CALLS['api.query/args']:
 		#or self._args['query_name']=='q::GridLoader.load Task':
-		print('-'*80) + '# 03ldkd'
-		print __file__.replace('.pyc','.py') + ' # e30e4j'
+		print(('-'*80) + '# 03ldkd')
+		print(__file__.replace('.pyc','.py') + ' # e30e4j')
 		query.print_query()
-		print '-'*80
+		print('-'*80)
 
 
 

@@ -28,6 +28,7 @@ tasks:
             Shot:  ('setup', 'block', 'anim', 'light', 'vfx', 'comp')
 
 """
+from __future__ import print_function
 
 
 from qshot.lib.dicts import sdict, odict

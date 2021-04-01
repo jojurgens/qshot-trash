@@ -106,6 +106,7 @@ Usage: ./Nuke (--nukex) <switches> <script> <argv>
                                 The path X:/path/file.nk will be mapped to B:/file.nk
                                 The path Y:/bar/something.nk0
 """
+from __future__ import print_function
 # s:\pipeline\qscripts\qscripts_current\qscripts\apps\nuke3\qube_menu.py
 # import qshot.programs.nuke.submit_qube as sub
 # sub.submit_from_nuke(gui=True, submitted_from='nuke_gui')
@@ -166,7 +167,7 @@ NO_WRITENODES_WARNING = (
 #import qshot.loggers2 as loggers
 #debug = loggers.getLogger('apps.nuke.menus.qube_menu').debug
 def debug(x):
-	print ': '+x
+	print(': '+x)
 
 #-------------------------------------------------------------------------------
 
@@ -193,7 +194,7 @@ def submit_from_nuke(nukefile = '',
                      **swallow):
 	debug('submitNuke_render (%s)' % __file__)
 	debug(str(locals()))
-	print __file__
+	print(__file__)
 	print('submitNuke_render(**%s)' % locals())
 
 	if vray:
@@ -334,27 +335,27 @@ def submit_from_nuke(nukefile = '',
 		elif not isinstance(v, str):
 			raise TypeError('env.%s unsupported type: %s' % (k, type(v)))
 
-	print 'Nuke submit:'
-	print pprint.pformat(qube_args)
-	print '-'*80
-	print 'Command:\n',cmdline
-	print '-'*80
+	print('Nuke submit:')
+	print(pprint.pformat(qube_args))
+	print('-'*80)
+	print('Command:\n',cmdline)
+	print('-'*80)
 
 	if not UNITTEST and writenodes:
 		writepaths = [n['file'].value() for n in writenodes]
 		for w in writepaths:
-			print 'mkdir', Path(w).parent.mkdir()
+			print('mkdir', Path(w).parent.mkdir())
 
 	if show_submit_gui:
 		nuke.scriptSave()
-		print 'Saved',nukefile
+		print('Saved',nukefile)
 		launchgui(submitDict=qube_args)
 		return qube_args
 	elif UNITTEST:
 		return qube_args
 	else:
 		nuke.scriptSave()
-		print 'Saved',nukefile
+		print('Saved',nukefile)
 
 		import qshot.programs.qube._qb as qb
 		if not qb.ENABLE_QUBE:
@@ -380,9 +381,9 @@ def get_nuke_version(vray=False):
 			nuke_exe = 'S:/pipeline/programfiles/applications/Nuke%iCurrent/Nuke%i.0.exe' % (i,i)
 			break
 	if nuke_exe:
-		print '[qshot] Using %s' % nuke_exe
+		print('[qshot] Using %s' % nuke_exe)
 	else:
-		print '[qshot] Not sure which Nuke version to use. Trying with Nuke 10'
+		print('[qshot] Not sure which Nuke version to use. Trying with Nuke 10')
 		nuke_exe = "S:/pipeline/programfiles/applications/Nuke10Current/Nuke10.0.exe"
 	return nuke_exe
 

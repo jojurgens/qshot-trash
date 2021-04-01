@@ -8,13 +8,12 @@
 Text Editor Dialog based on Qt
 """
 
-from spyderlib.qt.QtCore import Qt, SIGNAL, SLOT
-from spyderlib.qt.QtGui import QVBoxLayout, QTextEdit, QDialog, QDialogButtonBox
+from qshot.qt.QtCore import Qt, SIGNAL, SLOT
+from qshot.qt.QtGui import QVBoxLayout, QTextEdit, QDialog, QDialogButtonBox
 
 # Local import
-from spyderlib.baseconfig import _
-from spyderlib.guiconfig import get_font
-from spyderlib.utils.qthelpers import get_icon
+##from spyderlib.guiconfig import get_font
+##from spyderlib.utils.qthelpers import get_icon
 
 
 class TextEditor(QDialog):

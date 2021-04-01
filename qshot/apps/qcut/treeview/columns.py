@@ -1,3 +1,4 @@
+from __future__ import print_function
 from _import_modules import *
 
 class Columns(object):
@@ -149,7 +150,7 @@ class Columns(object):
 					if k in self._columnHide:
 						self._columnHide.remove(k)
 		except Exception as err:
-			print 'error 838', err
+			print('error 838', err)
 
 
 	def getColName(self, colNum):
@@ -160,10 +161,10 @@ class Columns(object):
 	def isVisible(self, colName):
 		#col = isinstance(col, basestring) and col or self.getColName(col)
 		if isinstance(colName, int):
-			print 'Warning: isVisible expects string, got '+self._typeName(colName)
+			print('Warning: isVisible expects string, got '+self._typeName(colName))
 			colName = self.getColName(colName)
 		if not isinstance(colName, basestring):
-			print 'Expected string, got '+self._typeName(colName)
+			print('Expected string, got '+self._typeName(colName))
 
 		return colName not in self._columnHide
 
@@ -187,7 +188,7 @@ class Columns(object):
 		columns = []
 		for c in colNames:
 			if c not in self.__dict__:
-				print 'Missing column config:',c
+				print('Missing column config:',c)
 				continue
 			columns.append(self.__dict__[c])
 		return columns

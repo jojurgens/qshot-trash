@@ -1,3 +1,4 @@
+from __future__ import print_function
 from qube_jobinfo3 import *
 
 IDS = None # manual hack - eg '173958 173911'
@@ -151,4 +152,4 @@ if __name__=='__main__':
 	tm = time.time()
 	agendas = save_agenda_csv(None, [r'C:\qvisten_pipeline\qshot-stable-3\qshot\apps\pivot\static\flexmonster\agendas.csv',
 	                                 Path(r'\\qfile02\kutoppen\.config\qube_agendas\agendas.csv').append_date(now=True)])
-	print 'Saved %i agendas in %s sec' % (len(agendas),round(time.time()-tm, 3))
+	print('Saved %i agendas in %s sec' % (len(agendas),round(time.time()-tm, 3)))

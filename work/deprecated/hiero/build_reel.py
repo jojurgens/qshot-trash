@@ -15,6 +15,7 @@ edl = (r"N:\kutoppen\offline\feature\EDL\kutoppen_reel2_fromPremiere_v283.edl")
 cutlist = kutopp.CutList(edl)
 hbuild.build_reel(cutlist, proxy=True)
 """
+from __future__ import print_function
 import time
 import copy
 try:
@@ -99,9 +100,9 @@ def build_reel(cutlist, project=None, sequence=None, proxy=False, comp_only=Fals
 		mediaSource, clip, trackItem = createClip(cut, footage_path, bin1, tracks, prent, ERRORS)
 
 	if ERRORS:
-		print '-'*100
-		print '\n'.join(ERRORS)
-		print '-'*100
+		print('-'*100)
+		print('\n'.join(ERRORS))
+		print('-'*100)
 
 	LOG.notice('# Added %i cuts in %s seconds' % (len(result['clips']), round(time.time()-tm, 3)))
 	print('# Added %i cuts in %s seconds' % (len(result['clips']), round(time.time()-tm, 3)))

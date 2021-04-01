@@ -194,3 +194,32 @@ def create_plugin_layout(tools_layout, main_widget=None):
     if main_widget is not None:
         layout.addWidget(main_widget)
     return layout
+
+FONT_CACHE = {}
+
+def get_font(section='appearance', option='font', font_size_delta=0):
+    """Get console font properties depending on OS and user options"""
+    return QFont()
+    font = FONT_CACHE.get((section, option))
+
+    if font is None:
+        families = CONF.get(section, option+"/family", None)
+
+        if families is None:
+            return QFont()
+
+        family = get_family(families)
+        weight = QFont.Normal
+        italic = CONF.get(section, option+'/italic', False)
+
+        if CONF.get(section, option+'/bold', False):
+            weight = QFont.Bold
+
+        size = CONF.get(section, option+'/size', 9) + font_size_delta
+        font = QFont(family, size, weight)
+        font.setItalic(italic)
+        FONT_CACHE[(section, option)] = font
+
+    size = CONF.get(section, option+'/size', 9) + font_size_delta
+    font.setPointSize(size)
+    return font

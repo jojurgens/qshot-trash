@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os,sys
 
 import qshot
@@ -70,10 +71,10 @@ def __move_thumbnail(entity, commit=False):
 							if result:
 								moved = True
 					else:
-						print entity,
+						print(entity, end=' ')
 						moved = _do_move_file(thumb_source, thumb_dest)
 						if moved:
-							print
+							print()
 
 					if moved and not DRY_RUN:
 						#thumb['old_thumbnail_path'] = str(thumb['thumbnail_path']).replace('//','/')
@@ -154,13 +155,13 @@ def __fix_origin_source_paths(entity, thumb):
 		if thumbnail_origin_name == thumbnail_source.name:
 			if thumbnail_source.exists():
 				thumb['thumbnail_origin'] = thumb['thumbnail_source']
-				print '\ncopy origin source\n', '   ', Path(thumb['thumbnail_origin']).name,'\n',\
-				      '   ', Path(thumb['thumbnail_source']).name
+				print('\ncopy origin source\n', '   ', Path(thumb['thumbnail_origin']).name,'\n',\
+				      '   ', Path(thumb['thumbnail_source']).name)
 				entity._thumbnail = str(thumb)
 
 		else:
-			print '\nnomatch origin source\n', '   ', thumbnail_origin.name,'/',thumbnail_origin_name,'\n',\
-			      '   ', Path(thumb['thumbnail_source']).name
+			print('\nnomatch origin source\n', '   ', thumbnail_origin.name,'/',thumbnail_origin_name,'\n',\
+			      '   ', Path(thumb['thumbnail_source']).name)
 			#if thumbnail_source.exists():
 			#	thumb['thumbnail_origin'] = thumb['thumbnail_source']
 			#	entity._thumbnail = str(thumb)
@@ -203,9 +204,9 @@ def move_thumbnails(entity_type, projectname='', move_cache=False):
 		#source_thumb = source.get('filmstrip_path') or ''
 		#source_strip = source.get('thumbnail_path') or ''
 		if 'qshot_storage/' in full_thumb_path:
-			print '\n',e
-			print ' source:', full_thumb_path
-			print ' target:', target['path']
+			print('\n',e)
+			print(' source:', full_thumb_path)
+			print(' target:', target['path'])
 
 		# just get rid of missing source files
 		if move_cache:
@@ -237,19 +238,19 @@ def move_cache(entity, source):
 		                                        source['thumbnail_source'])
 		thumbdata = entity.thumbnail
 		if Path(target['cache']).exists():
-			print 'thumbnail_source - target exists',target['cache']
+			print('thumbnail_source - target exists',target['cache'])
 			if not DRY_RUN:
 				thumbdata['thumbnail_source'] = target['cache']
 		elif Path(source['thumbnail_source']).exists():
 			if not target['cache']:
 				target['cache']
-			print 'thumbnail_source - need copy    ', source['thumbnail_source']
-			print '                             -->', target['cache']
+			print('thumbnail_source - need copy    ', source['thumbnail_source'])
+			print('                             -->', target['cache'])
 			if not DRY_RUN:
 				_do_move_file(source['thumbnail_source'], target['cache'])
 				thumbdata['thumbnail_source'] = target['cache']
 		else:
-			print 'thumbnail_source - MISSING      ', source['thumbnail_source']
+			print('thumbnail_source - MISSING      ', source['thumbnail_source'])
 			if not DRY_RUN:
 				thumbdata['thumbnail_source'] = None
 		if not DRY_RUN:
@@ -262,7 +263,7 @@ def _do_move_file(source, dest): # print source,'\n',dest
 		#print 'Source file does not exist',source
 		return False
 	if DRY_RUN:
-		print source,' > ',dest
+		print(source,' > ',dest)
 	else:
 		try:
 			if MOVE:
@@ -277,7 +278,7 @@ def _do_move_file(source, dest): # print source,'\n',dest
 		except Exception as err:
 			if '_720' not in str(err):
 				ERRORS.append([source, dest, repr(err)])
-				print source, '\n', dest, '\n', repr(err)
+				print(source, '\n', dest, '\n', repr(err))
 			return None
 
 
@@ -287,5 +288,5 @@ if __name__=='__main__':
 	for etype in sorted(m._HAS_THUMBNAIL.keys()):
 		if etype in ('Task','Note','Movie','Shot','Take'):
 			continue
-		print etype
+		print(etype)
 		move_thumbnails(etype)

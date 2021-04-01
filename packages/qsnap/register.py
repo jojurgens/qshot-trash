@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, sys
 import datetime as dt
 import socket
@@ -198,7 +199,7 @@ class WriteMeta(object):
 			userdata = dict((k, user_record[k])
 		                    for k in ('id','code','name','shortname'))
 		except Exception as err:
-			print repr(err)
+			print(repr(err))
 			userdata = None
 		return userdata
 
@@ -321,7 +322,7 @@ class RegisterDb(object):
 		columns = PublishEvent._get_column_info()
 		for k in self.dbdata.keys():
 			if k not in columns:
-				print 'NOT COLUMN', k
+				print('NOT COLUMN', k)
 
 		publish_record = PublishEvent(**self.dbdata)
 		publish_record.add_to_session()
@@ -455,10 +456,10 @@ class RegisterDb(object):
 
 		for k,v in self.dbdata.items():
 			if k not in metadata:
-				print 'Not in meta:  ',k,v
+				print('Not in meta:  ',k,v)
 		for k,v in metadata.items():
 			if k not in self.dbdata:
-				print 'Not in dbdata:',k,v
+				print('Not in dbdata:',k,v)
 
 		metadata['publishevent'] = {
 		    'type': 'PublishEvent',
@@ -576,7 +577,7 @@ if __name__=='__main__':
 
 	meta = WriteMeta(**ARGS['scene'])
 	saved_data, json_file, yaml_file = meta.save()
-	print yaml_file
+	print(yaml_file)
 
 	reg = RegisterDb(data = saved_data,
 	                 screengrab_path = '',

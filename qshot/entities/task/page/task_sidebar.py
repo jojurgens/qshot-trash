@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+from __future__ import print_function
 import os, sys, time
 import datetime as dt
 import itertools
@@ -435,16 +436,16 @@ class SideBar(sidebar.SideBar):
 		save['guiFilters'] = guiFilters
 
 		if qshot.debug.PRINTING.sb_tasks_getPrefs:
-			print '+=+=+=task.SideBar PREFS+=+=+=+=+=+=+=+=+=+=+=+=+=+==+=+=+=+=+=+ #039309348'
+			print('+=+=+=task.SideBar PREFS+=+=+=+=+=+=+=+=+=+=+=+=+=+==+=+=+=+=+=+ #039309348')
 			for k,v in save.items():
 				if k!='guiFilters' and v:
 					if v:
-						print k.ljust(18,'.')+str(v)
-			print 'guiFilters:'
+						print(k.ljust(18,'.')+str(v))
+			print('guiFilters:')
 			for k,v in save['guiFilters'].items():
 				if v:
-					print '  ',k.ljust(18,'.')+str(v)
-			print '+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+==+=+=+=+=+==+'
+					print('  ',k.ljust(18,'.')+str(v))
+			print('+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+=+==+=+=+=+=+==+')
 		return save
 
 	def applySidebarSettings(self):

@@ -27,6 +27,7 @@
 ↗ ↘ ↖ ↙
 ⤴ ⤵ ↔ ↕ ➡ ↩ ↪
 """
+from __future__ import print_function
 
 import time
 import qshot
@@ -371,7 +372,7 @@ def qtrayGAGA(parent, button):
 	pos = button.pos()
 	#pos = QtGui.QCursor().pos()
 	pos = top.mapToGlobal(pos)
-	print 'BUTT POS', pos
+	print('BUTT POS', pos)
 
 def setValueBlocked(widget, func, *args):
 	widget.blockSignals(True)
@@ -495,7 +496,7 @@ def show_multi_edit_gui(parent_menu):
 	dialog.show()
 
 	def save(value):
-		print 'SAVE', value
+		print('SAVE', value)
 		entity_type = parent_menu.first.sourcedata['entity_type']
 		entities = [(entity_type,x.sourcedata['id']) \
 				    for x in parent_menu.selected]

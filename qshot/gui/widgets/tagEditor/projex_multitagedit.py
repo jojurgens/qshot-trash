@@ -1,4 +1,5 @@
 """ Defines a multi-taggable widget object, like a magnet board. """
+from __future__ import print_function
 
 # define authorship information
 __authors__         = ['Eric Hulser']
@@ -336,7 +337,7 @@ class XMultiTagEdit(XListWidget):
         if blockSignals:
             self.blockSignals(True)
         super(XMultiTagEdit, self).clear()
-        print 'createItem>clear:',str(self._createItem).split(' ')[-1]
+        print('createItem>clear:',str(self._createItem).split(' ')[-1])
         self._createItem = None
         self.blockSignals(blocked)
 
@@ -371,12 +372,12 @@ class XMultiTagEdit(XListWidget):
         if not self.isEditable():
             return None
 
-        print 'createItem>',str(self._createItem).split(' ')[-1]
+        print('createItem>',str(self._createItem).split(' ')[-1])
         if self._createItem is None:
             self.blockSignals(True)
 
             self._createItem = XMultiTagCreateItem(self)
-            print 'createItem>new:',str(self._createItem).split(' ')[-1]
+            print('createItem>new:',str(self._createItem).split(' ')[-1])
 
             self.addItem(self._createItem)
 

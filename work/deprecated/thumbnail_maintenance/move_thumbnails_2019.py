@@ -1,3 +1,4 @@
+from __future__ import print_function
 import qshot
 import qshot.thumbnail.paths as tpaths
 from qshot import Path
@@ -21,10 +22,10 @@ for i, v in enumerate(VERSIONS):
 	if 'sabeltann/Version/%i' % v.id in thumbdir:
 		new_dir = Path('S:/pipeline/qshot_storage2/thumbnails/sabeltann/Version/%i/%i'
 		               % (id_folder, v.id))
-		print '%i of %i' % (i+1, len(VERSIONS)), thumbdir,'\n', new_dir
+		print('%i of %i' % (i+1, len(VERSIONS)), thumbdir,'\n', new_dir)
 		thumb['thumbnail_path'] = str(Path(new_dir, Path(thumb['thumbnail_path']).name).normpath().fslash)
 		thumb['filmstrip_path'] = str(Path(new_dir, Path(thumb['filmstrip_path']).name).normpath().fslash)
-		print thumb['thumbnail_path'], '\n', thumb['filmstrip_path'], '\n'
+		print(thumb['thumbnail_path'], '\n', thumb['filmstrip_path'], '\n')
 		# S:/pipeline/qshot_storage2/thumbnails/sabeltann/Version/102000/102030
 
 		try:
@@ -43,7 +44,7 @@ for i, v in enumerate(VERSIONS):
 
 			v._thumbnail = str(thumb)
 		except Exception as err:
-			print err
+			print(err)
 			v.commit()
 	if i % 100 == 0:
 		v.commit()

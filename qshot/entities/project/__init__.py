@@ -1,3 +1,4 @@
+from __future__ import print_function
 
 
 def sec_per_day(projectname, step):
@@ -22,7 +23,7 @@ if __name__=='__main__':
 	for prj, step in [('elias', 'layout'), ('elias', 'block'),
 	                  ('kutoppen', 'layout'), ('kutoppen', 'block'),
 	                  ('knerten4', 'layout'), ('knerten4', 'anim')]:
-		print prj, step, sec_per_day(prj, step)
+		print(prj, step, sec_per_day(prj, step))
 
 if __name__=='__main__':
 	def slash(pr):
@@ -56,7 +57,7 @@ if __name__=='__main__':
 		strip(p)
 		if p.path_root.startswith('R:'):
 			p.path_archive = p.path_root
-		print 'ROOT:',p.path_root, '     MOVIE:',p.path_movie
+		print('ROOT:',p.path_root, '     MOVIE:',p.path_movie)
 
 	pr
 

@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 
+from __future__ import print_function
 import qshot as _qshot
 from qshot.qt import QtGui as _QtGui, QtCore as _QtCore, Qt as _Qt
 import qshot.icons2 as _qicons
@@ -60,7 +61,7 @@ class EntityMenu(_QtGui.QMenu): # used in 2.6
 
 		for ac in self.actions():
 			if not hasattr(ac, 'ENTITY'):
-				print 'EntityMenu error: Action has no entity attribute'
+				print('EntityMenu error: Action has no entity attribute')
 				return
 			if ac.ENTITY is None:
 				ac.ENTITY

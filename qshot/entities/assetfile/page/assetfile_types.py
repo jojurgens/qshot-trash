@@ -1,3 +1,4 @@
+from __future__ import print_function
 from qshot import api
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
@@ -109,7 +110,7 @@ class TypeCombo(widgets.EntityCombo2):
 		if value in data_by_name:
 			qth.setComboValue(self, value, blockSignals)
 			return
-		print ValueError(value)
+		print(ValueError(value))
 
 
 

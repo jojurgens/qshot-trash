@@ -43,6 +43,7 @@ The usual dict methods all return dict content alphabetized by key: ::
   b 1
   c 2
 '''
+from __future__ import print_function
 import time
 
 
@@ -317,7 +318,7 @@ class DictMixin(DictMixin_python_orig):
 
 	def pprint(self):
 		from pprint import pformat
-		print pformat(self.__dict__)
+		print(pformat(self.__dict__))
 
 
 
@@ -593,10 +594,10 @@ if __name__=='__main__':
 		  u'å': 'aa'}
 	DD = sdict(dd)
 
-	print 'unicode', unicode(dd) # doesnt work
-	print '__repr__', DD.__repr__() # works
+	print('unicode', unicode(dd)) # doesnt work
+	print('__repr__', DD.__repr__()) # works
 	try:
-		print DD # nah
+		print(DD) # nah
 	except UnicodeEncodeError:
 		pass
 

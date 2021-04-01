@@ -1,3 +1,4 @@
+from __future__ import print_function
 import datetime as dt
 
 WEEKS = range(1,51)
@@ -98,7 +99,7 @@ def get_shots_by_week(week):
 ##			continue
 ##		elif 'qsho2t-dev' in __file__:
 		if 'delete' in s.code.lower():
-			print s
+			print(s)
 			continue
 		week,day = x['week_schedule'], x['date']
 		shots.setdefault(week, {})
@@ -116,6 +117,6 @@ if __name__=='__main__':
 	DAYS, CURRENT_WEEK, days_by_week = get_weeks()
 	for weeknum in sorted(days_by_week.keys()):
 		data = days_by_week[weeknum]
-		print weeknum, [days_by_week[weeknum][day]['date'].strftime('%m-%d') for day in ('Monday','Friday')]
+		print(weeknum, [days_by_week[weeknum][day]['date'].strftime('%m-%d') for day in ('Monday','Friday')])
 
 		              

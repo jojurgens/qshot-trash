@@ -1,4 +1,4 @@
-from __future__ import division, print_function as _print_function
+from __future__ import division, print_function
 
 import os
 import sys
@@ -228,7 +228,7 @@ def cleanup_task_users(projectname='', commit=True, events=False, print_=False):
 						user_records = users.get(task_usernames)
 						if user_records and t.users != [user_records]:
 							# fuck faen, api klarer ikke dette!!!
-							setattr(t, 'users', [user_records]) # print t.usernames, t.users, user_records
+							setattr(t, 'users', [user_records]) # print( t.usernames, t.users, user_records)
 							##if _TASK_USERS_API_TEST:
 							##	t2.setattr('users', [user_records])
 						elif t.users != []:

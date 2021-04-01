@@ -130,6 +130,7 @@
     :license:   BSD
 
 """
+from __future__ import print_function
 
 # General Imports
 import os
@@ -182,7 +183,7 @@ def refresh(logger=None):
     """
     refresher = Refresher(logger)
     refresher.refresh()
-    print 'Done'
+    print('Done')
 
 #############################################################################
 # Public classes
@@ -269,9 +270,9 @@ class Refresher(object):
         for new_class in updated_classes:
             try:
                 self.diddle_daddle(all_classes, new_class)
-                print '    refreshed',new_class
+                print('    refreshed',new_class)
             except Exception as err:
-                print 'ERROR', repr(err)
+                print('ERROR', repr(err))
 
     def diddle_daddle(self, all_classes, new_class):
             # are their any classes with the same name and module?
@@ -483,7 +484,7 @@ def new_functions_and_classes_for_module(mod, logger=None):
             ignore_as_plugin = True
     except TypeError as err:
         # fuckit, continue no matter what
-        print 'ERROR', mod.__name__, repr(err)
+        print('ERROR', mod.__name__, repr(err))
 
     # logging
     if not (ignore_as_plugin):

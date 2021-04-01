@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, sys
 from random import randint
 from math import floor
@@ -734,7 +735,7 @@ class Importer(iex.Importer):
 		file_info = CLIP.file_info
 		movie = CLIP.clip
 		if not python_64bit() and '.mov' in movie.lower():
-			print 'Quicktime movies are not supported on 64 bit Maya'
+			print('Quicktime movies are not supported on 64 bit Maya')
 			return
 
 		if self.MAYA:

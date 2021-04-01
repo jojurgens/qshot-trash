@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, time
 import qshot
 from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
@@ -432,7 +433,7 @@ class TaskFilterRow(QtGui.QWidget):
 		try:
 			self.signal_something_changed2.emit(what, self.step, thing)
 		except Exception as err:
-			print 'Missing signal: TaskFilterRow.signal_something_changed2'
+			print('Missing signal: TaskFilterRow.signal_something_changed2')
 
 
 class TaskStatusCombo(qshot.gui.widgets.statusCombo.IconCheckBoxCombo):

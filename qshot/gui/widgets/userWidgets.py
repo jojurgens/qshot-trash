@@ -1,3 +1,4 @@
+from __future__ import print_function
 import warnings
 import qshot
 from qshot.qt import Qt, QtGui, QtCore
@@ -28,7 +29,7 @@ class _Base(object):
 			if usr in self._users:
 				usr = self._users[usr]
 				users.append(usr)
-				print {'id': usr['id'], 'shortname': usr['shortname'], 'email': usr['email']}
+				print({'id': usr['id'], 'shortname': usr['shortname'], 'email': usr['email']})
 			elif '@' in usr:
 				usr = {'email': usr}
 				users.append(usr)
@@ -98,16 +99,16 @@ def SgTag_UserWidget(*args, **kwargs):
 			if event.key() in (QtCore.Qt.Key_Enter, QtCore.Qt.Key_Return):
 				if popup.isVisible()\
 			       and popup.currentIndex().isValid():
-					print 'Use popup.currentIndex'
+					print('Use popup.currentIndex')
 					data = popup.currentIndex().data(0)
 					self.clear_typed_text()
 					self.add_tag(data)
 				elif '@' in text and '.' in text:
-					print 'Use typed email'
+					print('Use typed email')
 					self.clear_typed_text()
 					self.add_tag(text)
 				elif text:
-					print 'Wrong text'
+					print('Wrong text')
 					QtGui.QMessageBox.information(self, 'Whaaaat',
 				                                  "That don't look like no email, yo",
 				                                  QtGui.QMessageBox.Ok)
@@ -116,21 +117,21 @@ def SgTag_UserWidget(*args, **kwargs):
 				# tab completion - use relevant popup entry if it's visible, or reject
 				if popup.isVisible():
 					if popup.currentIndex().isValid():
-						print 'Use popup.currentIndex'
+						print('Use popup.currentIndex')
 						# Use curently highlighted item in popup
 						data = popup.currentIndex().data(0)
 					else:
 						# Nothing highlighted; just use first item, if visible
-						print 'Use first visible popup item'
+						print('Use first visible popup item')
 						data = popup.model().index(0,0).data()
 					self.clear_typed_text()
 					self.add_tag(data)
 				elif '@' in text and '.' in text:
-					print 'Use typed email'
+					print('Use typed email')
 					self.clear_typed_text()
 					self.add_tag(text)
 				elif text:
-					print 'Wrong text'
+					print('Wrong text')
 					QtGui.QMessageBox.information(self, 'Whaaaat',
 				                                  "That don't look like no email, yo",
 				                                  QtGui.QMessageBox.Ok)
@@ -164,9 +165,9 @@ class UserTagWidget(TagEditor, _Base):
 			if usr in self._users:
 				usr = self._users[usr]
 				users.append(usr)
-				print {'id': usr['id'], 'shortname': usr['shortname'], 'email': usr['email']}
+				print({'id': usr['id'], 'shortname': usr['shortname'], 'email': usr['email']})
 			elif '@' in usr:
-				print usr
+				print(usr)
 				users.append({'email': usr})
 				#if usr not in self.completer()._users:
 			else:

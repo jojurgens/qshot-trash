@@ -51,6 +51,7 @@ Update Qshot
 """
 
 from __future__ import division
+from __future__ import print_function
 __all__ = ('TruckerTexas main TIMING update_db_tasks'
            ' setup_ipython update_bid_days copy_seq_to_shot RAW_INPUT CSV_DIR').split(' ')
 
@@ -113,8 +114,8 @@ MAP_NAME_TO_TYPE = {'char:':'Asset', 'prop:':'Asset', 'set:':'Asset'}
 DIGITS = list('0123456789,.')
 DONT_ADJUST_REMAINING_FOR_CHRISTS_SAKE = True
 
-print 'Running Tripletex Sync'
-print '-'*80
+print('Running Tripletex Sync')
+print('-'*80)
 
 import os, sys, time
 import datetime as dt
@@ -184,8 +185,8 @@ if __name__=='__main__':
 			dupes.append(c)
 	if dupes:
 		PRINT('-'*50)
-		print 'DUPLICATE TASKS:'
-		print '\n'.join(map(str, dupes))
+		print('DUPLICATE TASKS:')
+		print('\n'.join(map(str, dupes)))
 		print('Found duplicate tasks. Please tell Jo immediately, and delete'
 		      ' them manually from Qshot.')
 
@@ -810,7 +811,7 @@ class TripleRow(sdict):
 
 		words2 = _convert_shotnames(words[:])
 		if words!=words2:
-			print 'Shotnames to seq:', words, '>', words2
+			print('Shotnames to seq:', words, '>', words2)
 
 		self._words = [w.lower() for w in words2]
 		self._words_resolved, self._words_unresolved = [], []
@@ -822,8 +823,8 @@ class TripleRow(sdict):
 					# hours specified in comment - eg 'seq1:1, seq2:3'
 					entity, hours = splat
 				else:
-					print '*'*80
-					print 'WARNING'
+					print('*'*80)
+					print('WARNING')
 					try:
 						msg =  (u"    Failed to parse comment entry '%s' in line %s."
 						       " The comment will be ignored.") % (x, self._row_number)
@@ -834,10 +835,10 @@ class TripleRow(sdict):
 						       " The comment will be ignored.") % (self._row_number)
 						print(msg)
 						self._warnings.append(msg)
-					print '   ',self[NAME], '-', self[USER], '-', self[DATE]
-					print "    User comment: '%s'" % self[COMMENT].strip()
+					print('   ',self[NAME], '-', self[USER], '-', self[DATE])
+					print("    User comment: '%s'" % self[COMMENT].strip())
 					entity, hours = w, None
-					print '*'*80
+					print('*'*80)
 			else:
 				# Single entity mentioned in comment
 				entity, hours = w, None
@@ -1743,10 +1744,10 @@ if __name__=='__main__':
 		try:
 			main(PROJECTNAME, '%s/tripletex_%s.csv' % (CSV_DIR, PROJECTNAME))
 		except Exception as err:
-			print repr(err)
+			print(repr(err))
 			raw_input("\n\nSomething's not right. I just can't do this, sorry.\nPress Enter to quit")
 			import time
 			time.sleep(2)
-			print 'I said I was sorry, okay?'
+			print('I said I was sorry, okay?')
 			time.sleep(2)
 			sys.exit(0)

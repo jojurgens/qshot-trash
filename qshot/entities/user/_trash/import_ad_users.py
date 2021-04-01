@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function
 import datetime as dt
 import active_directory # http://timgolden.me.uk/python/active_directory.html
 
@@ -92,7 +93,7 @@ if __name__=='__main__':
 	for usr in find('User'):
 		if usr['email']:
 			if usr['email'] in qs_by_mail:
-				print 'DUPE MAIL', usr['name']
+				print('DUPE MAIL', usr['name'])
 			else:
 				qs_by_mail[usr['email'].lower()] = usr
 
@@ -106,14 +107,14 @@ if __name__=='__main__':
 		if mail in  IGNORE:
 			continue
 		elif mail not in qs_by_mail:
-			print 'Found no monkey', login, mail
+			print('Found no monkey', login, mail)
 		else:
 			MATCHES[login.lower()] = ad, qs_by_mail[mail]
 
 	for login in sorted(MATCHES):
 		ad, qs = MATCHES[login]
 		if not qs.login:
-			print 'NO LOGIN', qs, qs.email, ad.sAMAccountName
+			print('NO LOGIN', qs, qs.email, ad.sAMAccountName)
 			qs.setattr('login', ad.sAMAccountName)
 		elif qs.login != ad.sAMAccountName:
 			print('FUCKBOY: qs:%s - ad:%s' % (qs.login, ad.sAMAccountName))
@@ -122,7 +123,7 @@ if __name__=='__main__':
 	for login in sorted(MATCHES):
 		ad, qs = MATCHES[login]
 		if not qs.name_os:
-			print 'Missing AD displayName', ad.displayName
+			print('Missing AD displayName', ad.displayName)
 			qs.setattr('name_os', ad.displayName)
 		elif qs.name_os != ad.displayName:
 			print('Wrong AD displayName: qs:%s - ad:%s' % (qs.name_os, ad.displayName))

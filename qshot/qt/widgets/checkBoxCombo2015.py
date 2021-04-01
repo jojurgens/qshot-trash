@@ -16,6 +16,7 @@ ClearableComboWidget is used buy  shot sidebar and a bunch of sidebars that inhe
 
 This is all quite a mess, which we WILL clean up in due time - I promise
 """
+from __future__ import print_function
 import sys, random, time
 from qshot.qt.QtGui import *
 from qshot.qt.QtCore import *
@@ -172,7 +173,7 @@ class CheckBoxCombo(QComboBox):
 			self.view().tabKeyPressed.connect(self.onTabKeyPressed)
 			self.view().enterKeyPressed.connect(self.onEnterKey)
 		except Exception as err:
-			print repr(err)
+			print(repr(err))
 
 ##		#self.connect(view, QtCore.SI GNAL("tabPressed"), self.onTabKeyPressed)
 ####		self.connect(view, QtCore.SI GNAL("enterKeyPressed"), self.onEnterKey)
@@ -332,7 +333,7 @@ class CheckBoxCombo(QComboBox):
 		_LOG.nag2('')
 		lineEdit = self.lineEdit()
 		if getattr(lineEdit, 'MOUSE_WAS_JUST_PRESSED', False):
-			print 'MOUSE_WAS_JUST_PRESSED'
+			print('MOUSE_WAS_JUST_PRESSED')
 			return
 		super(CheckBoxCombo, self).hidePopup()
 ####	# ebba: poo8k  b6ghjj mk,iipl  mmu
@@ -605,7 +606,7 @@ def _demo(parent, data):
 	verticalLayout.addWidget(combo)
 
 	def slot(what, values):
-		print '\n'.join(map(str, values))
+		print('\n'.join(map(str, values)))
 		labels[what].setText(
 	       what+':\n'+', '.join([v.name for v in values]))
 

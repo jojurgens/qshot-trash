@@ -1,3 +1,4 @@
+from __future__ import print_function
 from qshot.sql.schema import SCHEMA
 from qshot.sql.model import *
 #from qshot.sql.helpers import execute

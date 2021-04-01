@@ -1,3 +1,4 @@
+from __future__ import print_function
 # FIXME: columnschema_page.py & config_page.py are mainly the same code and should be combined
 
 import time
@@ -107,7 +108,7 @@ class ConfigWindow(QtGui.QMainWindow):
 		self.app18 = qshot.connect_app2018(self, APPX, 'ConfigWindow')
 		self._app_id = self.app18.__id__
 		self.config_global = main_config.GuiConfig(self, self.app18, standalone=True)
-		print 'load config', round(time.time()-tm, 3)
+		print('load config', round(time.time()-tm, 3))
 		#self.build()
 		self.setWindowTitle('QConfig')
 		#self.setWindowIcon(qicons.launcher.tools.QIcon)

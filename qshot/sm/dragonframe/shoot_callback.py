@@ -32,6 +32,7 @@ Arguments should be obvious, except "Action" which can be one of the following:
  "CONFORM" means a conform edits is complete.
 
 """
+from __future__ import print_function
 # -seq slate -shot 1073 -take NisseMann-t1 -action SAVE -frame 1 -exposure 1 -exposure_name X1 -image_path G:\\My Drive\\Dragonframe\\slate_1073.dgn\\slate_1073_Take_NisseMann-t1\\take.xml
 import os, sys, time
 import datetime as dt

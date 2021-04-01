@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, sys
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -71,7 +72,7 @@ class QcutApp(qshot.core.Application):
 		return sequences
 
 	def register_widget(self, *args, **kwargs):
-		print 'Deprecated method called: App.register_widget()'
+		print('Deprecated method called: App.register_widget()')
 
 	def paths(self):#, seqname, shotname, cut_in):
 		ppaths = ProjectPaths(self.PROJECT['code'],

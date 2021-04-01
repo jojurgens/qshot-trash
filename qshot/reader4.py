@@ -1,4 +1,5 @@
 from __future__ import division
+from __future__ import print_function
 import time
 import qshot
 qshot._QGRID_ENTITY = False
@@ -194,7 +195,7 @@ def _speedtest(iterations=5):
 		query = find_gallery(project_id=999, defer=None, relatives=False, return_query=True)
 		result_sqla = query.all()
 		total += time.time()-tm
-	print 'SqlA:     {0:.2f} sec avg, {1:.2f} total'.format(total/iterations, total)
+	print('SqlA:     {0:.2f} sec avg, {1:.2f} total'.format(total/iterations, total))
 
 	total = 0
 	for i in range(iterations):
@@ -202,7 +203,7 @@ def _speedtest(iterations=5):
 		query = find_gallery(project_id=999, defer=defer, relatives=False, return_query=True)
 		query.all()
 		total += time.time()-tm
-	print 'SqlA def: {0:.2f} sec avg, {1:.2f} total'.format(total/iterations, total)
+	print('SqlA def: {0:.2f} sec avg, {1:.2f} total'.format(total/iterations, total))
 
 	total = 0
 	for i in range(iterations):
@@ -210,7 +211,7 @@ def _speedtest(iterations=5):
 		query = find_gallery(project_id=999, defer=None, relatives=True, return_query=True)
 		query.all()
 		total += time.time()-tm
-	print 'SqlA rel: {0:.2f} sec avg, {1:.2f} total'.format(total/iterations, total)
+	print('SqlA rel: {0:.2f} sec avg, {1:.2f} total'.format(total/iterations, total))
 
 	total = 0
 	for i in range(iterations):
@@ -218,7 +219,7 @@ def _speedtest(iterations=5):
 		q_api = find_gallery(project_id=999, defer=None, relatives=False, return_query=False)
 		q_api.execute()
 		total += time.time()-tm
-	print 'Api:      {0:.2f} sec avg, {1:.2f} total'.format(total/iterations, total)
+	print('Api:      {0:.2f} sec avg, {1:.2f} total'.format(total/iterations, total))
 
 	total = 0
 	for i in range(iterations):
@@ -226,7 +227,7 @@ def _speedtest(iterations=5):
 		q_api = find_gallery(project_id=999, defer=defer, relatives=False, return_query=False)
 		q_api.execute()
 		total += time.time()-tm
-	print 'Api def:  {0:.2f} sec avg, {1:.2f} total'.format(total/iterations,  total)
+	print('Api def:  {0:.2f} sec avg, {1:.2f} total'.format(total/iterations,  total))
 
 	total = 0
 	for i in range(iterations):
@@ -234,7 +235,7 @@ def _speedtest(iterations=5):
 		q_api = find_gallery(project_id=999, defer=None, relatives=True, return_query=False)
 		result_api_rel = q_api.execute()
 		total += time.time()-tm
-	print 'Api rel:  {0:.2f} sec avg, {1:.2f} total'.format(total/iterations,  total)
+	print('Api rel:  {0:.2f} sec avg, {1:.2f} total'.format(total/iterations,  total))
 
 if __name__=='__main__':
 	#_speedtest(5)

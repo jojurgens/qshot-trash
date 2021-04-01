@@ -7,7 +7,7 @@
 """pydoc widget"""
 
 import sys
-sys.path.insert(1, r'C:\qvisten_pipeline\qshot\external\spyderlib-py26')
+sys.path.insert(1, r'c:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\external\spyderlib-py26')
 
 from spyderlib.qt.QtGui import QApplication, QCursor
 from spyderlib.qt.QtCore import QThread, QUrl, Qt

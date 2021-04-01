@@ -1,4 +1,5 @@
 from __future__ import division
+from __future__ import print_function
 import os, sys, time
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -14,7 +15,7 @@ import qshot.sql.events
 from maintenance import PRINT
 
 def PRINT(x, prnt=True):
-	print x
+	print(x)
 	sys.stdout.flush()
 
 def set_task_notecount(tasks=None, project_id=None, prnt=True, commit=True, events=False, precommit=True):

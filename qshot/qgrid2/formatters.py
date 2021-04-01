@@ -1,3 +1,4 @@
+from __future__ import print_function
 import time
 import datetime as dt
 import calendar
@@ -183,7 +184,7 @@ if __name__=='__main__':
 	                  7,
 	                 32):
 		goodtime = today + dt.timedelta(delta)
-		print '{0:>5} days diff:'.format(delta), prettyDate('', goodtime, today=today).replace('\n', ' - ')
+		print('{0:>5} days diff:'.format(delta), prettyDate('', goodtime, today=today).replace('\n', ' - '))
 
 
 # Deleted task_summary_pretty_date, task_cell_pretty_date2, nicestDateSetterEverfrom 2016

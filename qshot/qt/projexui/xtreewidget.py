@@ -1,3 +1,4 @@
+from __future__ import print_function
 import time
 import sys, os
 import qshot
@@ -157,8 +158,8 @@ if __name__=='__main__':
 	loadAssetList(widget.listWidget, 'elias')
 
 	def onClicked(item, colnum):
-		print item.text(colnum)
-		print item.data(0, 0)
+		print(item.text(colnum))
+		print(item.data(0, 0))
 	widget.listWidget.itemClicked.connect(onClicked)
 
 	from qshot.qt.darkscheme import applyScheme

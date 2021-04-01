@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os
 from cutlist import *
 
@@ -137,7 +138,7 @@ def lockShotNodes():
 			node.preHold.lock()
 			node.postHold.lock()
 		except Exception as err:
-			print 'Error on %s: %s' % (node, str(err))
+			print('Error on %s: %s' % (node, str(err)))
 
 
 ##def setCameraSettings():
@@ -162,7 +163,7 @@ def saveScene(projectName, seqName):
 
 	filePath = Path('%s/footage/%s/anim/%s_anim.ma' %
 	                (os.getenv('PROJECTDIR'), seqName, seqName))
-	print filePath
+	print(filePath)
 	if filePath.exists():
 		p.confirmDialog(t='Error',
 		                m=('A file named %s already exists. '
@@ -171,7 +172,7 @@ def saveScene(projectName, seqName):
 	filePath.parent.mkdir()
 	# WHATTHEFUCK 2018-09-10
 	filePath2 = str(filePath).replace('\\','/')
-	print 'WHATTHEFUCK 2018-09-10:', filePath2
+	print('WHATTHEFUCK 2018-09-10:', filePath2)
 	p.mel.eval('file -rename "%s"' % filePath2)
 	p.mel.eval('file -f -save  -options "v=0" -type "mayaAscii";')
 	filePath.parent.startfile()

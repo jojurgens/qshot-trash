@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 # [22:15.53] ERROR: qRead_master.Read1: Error reading pixel data from image file "N:/pelle2/footage/q017.0/shots/q017.0_s001.0/output_render/2012-10-05_14.34/q017.0_s001.0-beauty.1013.exr". Unexpected tile x coordinate.
+from __future__ import print_function
 from qshot.lib.debug import wing
 wing()
 import qshot
@@ -430,19 +431,19 @@ class QreadGui(QtGui.QMainWindow):
 			if not backup_target.exists():
 				if move:
 					pth.rename(backup_target)
-					print 'Moved %s %s' % (pth.name, backup_target)
+					print('Moved %s %s' % (pth.name, backup_target))
 				else:
 					pth.copy(backup_target)
-					print 'Copied %s %s' % (pth.name, backup_target)
+					print('Copied %s %s' % (pth.name, backup_target))
 			elif pth.endswith('~') or pth.endswith('.autosave'):
 				# force move nuke backup just in case
 				backup_target_name = pth.append_date(now=True).name
 				backup_target = Path(pth.parent, '.backup', backup_target_name)
 				try:
 					pth.rename(backup_target)
-					print 'Force moved %s %s' % (pth.name, backup_target)
+					print('Force moved %s %s' % (pth.name, backup_target))
 				except Exception as err:
-					print err
+					print(err)
 					pass
 
 
@@ -482,7 +483,7 @@ class QreadGui(QtGui.QMainWindow):
 		else:
 			import subprocess
 			cmd = r'"C:\Program Files\Nuke6.3v8\Nuke6.3.exe" "%s"' % pth
-			print cmd
+			print(cmd)
 			subprocess.Popen(cmd)
 
 
@@ -527,7 +528,7 @@ class QreadGui(QtGui.QMainWindow):
 			#tpl.parent.mkdir()
 			#nuke.scriptSaveAs(tpl)
 			self.cmd_save_as('seq')
-		print 'Saved ' + tpl
+		print('Saved ' + tpl)
 		self._on_shot_selected()
 
 
@@ -563,7 +564,7 @@ class QreadGui(QtGui.QMainWindow):
 		if DEV:
 			self.READ.apply(quiet=True)
 			if self.READ.errors:
-				print 'FAIL', seqname, shotname
+				print('FAIL', seqname, shotname)
 				self._submit_errors.append(','.join(self.READ.errors))
 		else:
 			try:
@@ -575,16 +576,16 @@ class QreadGui(QtGui.QMainWindow):
 						return False
 					else:
 						message += "\nPlease make sure Qshot's list of Versions is up to date."
-						print message
+						print(message)
 						QtGui.QMessageBox.warning(self, "Nope, sorry", message,
 						                          QtGui.QMessageBox.Ok)
 			except Exception as err:
-				print '-'*80
-				print 'ERROR MESSAGE:'
+				print('-'*80)
+				print('ERROR MESSAGE:')
 				from qshot.lib.error_reporting import stacktrace
 				stack = stacktrace(err)
-				print '\n'.join(stack)
-				print '-'*80
+				print('\n'.join(stack))
+				print('-'*80)
 
 				message = ('That didn\'t work.\n%s: %s\n\n'
 						   'Please mail the complete contents \nof the Script Editor to jo@qvisten.no'
@@ -686,9 +687,9 @@ class QreadGui(QtGui.QMainWindow):
 
 		if message:
 			nuke.message(message)
-			print '-'*80
-			print message
-			print '-'*80
+			print('-'*80)
+			print(message)
+			print('-'*80)
 
 
 	def cmd_submit_all(self):
@@ -715,7 +716,7 @@ class QreadGui(QtGui.QMainWindow):
 
 		jobs = []
 		for i, (shotname, nukefile) in enumerate(shots_nukefiles):
-			print(shotname, nukefile)
+			print((shotname, nukefile))
 			if prog.cancelled:
 				#self._after_submit('', current_file, prog)
 				break
@@ -766,7 +767,7 @@ class QreadGui(QtGui.QMainWindow):
 	def cmd_submit_shot(self, seqname='', shotname='', nukefile='', batch=False):
 		message = ("cmd_submit_shot(self, seqname='%(seqname)s', shotname='%(shotname)s',"
 		           "nukefile='%(nukefile)s', batch=%(batch)s)")
-		self.__info(message); print message
+		self.__info(message); print(message)
 
 		shotname = shotname or qth.getValue(self.shotsComboBox) # todo; Should we get from current file?
 		seqname  = seqname  or qth.getValue(self.sequencesComboBox)
@@ -821,7 +822,7 @@ class QreadGui(QtGui.QMainWindow):
 		try:
 			jobs = submit_qube.submit_from_nuke(**submit_args)
 		except Exception as err:
-			print 'ERROR', err
+			print('ERROR', err)
 			jobs = None
 
 		if not IS_NUKE:
@@ -834,7 +835,7 @@ class QreadGui(QtGui.QMainWindow):
 				nuke.message('Failed to submit %s' % nukefile)
 				return
 			self._submit_errors.append('Qube submit failed for some reason on '+jobname)
-			print 'Nothing submitted'
+			print('Nothing submitted')
 			self._after_submit('', orig_file=nukefile)
 			return
 

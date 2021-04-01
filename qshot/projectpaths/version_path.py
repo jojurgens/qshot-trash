@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, ntpath
 from qshot import Path as _Path
 from qshot.config import default_projects
@@ -134,4 +135,4 @@ if __name__=='__main__':
 	                   ('', 'N:/movie/versions\\\\s001.%03d.%s'),
 	                   ('', 'versions\\\\s001.%03d.%s'),
 	                   ]:
-		print get_path({'path_root':root, 'path_base':base, 'project':prj, '_filetypes':'exr,gif'})
+		print(get_path({'path_root':root, 'path_base':base, 'project':prj, '_filetypes':'exr,gif'}))

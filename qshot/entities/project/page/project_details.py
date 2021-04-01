@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 
+from __future__ import print_function
 import datetime as dt
 import warnings
 
@@ -112,8 +113,8 @@ class ProjectDetails(QtGui.QWidget):
 				widget.toggled[bool].connect(lambda x, w=widget: self.set_dirty(True, w))
 
 			else:
-				print TypeError("98981 - unsupported widget type: '%s' (%s)" \
-				                % (name, str(widget)))
+				print(TypeError("98981 - unsupported widget type: '%s' (%s)" \
+				                % (name, str(widget))))
 
 		if hasattr(self.gui, 'button_save'):
 			self.gui.button_save.clicked[bool].connect(self.save)
@@ -135,7 +136,7 @@ class ProjectDetails(QtGui.QWidget):
 			try:
 				self.gui.verticalLayout_8.insertWidget(1, self.thumbnail)
 			except:
-				print 'thumbnail insert failed'
+				print('thumbnail insert failed')
 		else:
 			#if hasattr(self.gui, 'thumbnailContainer'):
 			layout = self.gui.thumbnailContainer.layout()

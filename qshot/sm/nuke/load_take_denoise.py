@@ -1,3 +1,4 @@
+from __future__ import print_function
 import nuke
 
 def log(level, message, prefix='', prnt=True, linenumber=True):
@@ -20,9 +21,9 @@ def log(level, message, prefix='', prnt=True, linenumber=True):
 
 	if prnt:
 		if prefix:
-			print prefix+': ',message
+			print(prefix+': ',message)
 		else:
-			print message
+			print(message)
 	return
 
 """
@@ -104,7 +105,7 @@ def main(NUKE_EXECUTE_ON_STARTUP = '',
 				disable_nodes[0]['disable'].setValue(1)
 
 	print('.'*80)
-	print """
+	print("""
 #To load the footage manually, execute the code below in the script editor:
 
 import nuke
@@ -118,7 +119,7 @@ load_take_denoise.main(NUKE_INPUT = '{NUKE_INPUT}',
                        NUKE_OUTPUT_EXR = '{NUKE_OUTPUT_EXR}',
                        NUKE_OUTPUT_JPEG = '{NUKE_OUTPUT_JPEG}',
                        NUKE_ENABLE_NODES = '{NUKE_ENABLE_NODES}',
-                       NUKE_DISABLE_NODES = '{NUKE_DISABLE_NODES}')""".format(**locals())
+                       NUKE_DISABLE_NODES = '{NUKE_DISABLE_NODES}')""".format(**locals()))
 
 	print('.'*80)
 

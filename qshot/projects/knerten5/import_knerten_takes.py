@@ -10,6 +10,7 @@ We have 3 shots - for anim, ball and clean plates - and create the corresponding
 takes and versions as children of those shots. They are then reassigned to the
 actual production shots by another script.
 """
+from __future__ import print_function
 
 import qshot.sql.model as m
 from qshot.sql.model import Project, Sequence, Shot, Take, Version
@@ -181,7 +182,7 @@ class ImportTakes(object):
 		versions = [v for t,v in self.db_records if v.entity_type=='Version']
 		if versions:
 			print('-'*100)
-			print self.rootdir
+			print(self.rootdir)
 			for v in versions:
 				print('{vname}\n    {path}\n    {take}\n    {version}'
 				      .format(vname=v.code,

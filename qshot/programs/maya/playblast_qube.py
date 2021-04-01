@@ -1,6 +1,7 @@
 """
 This is TOTALLY deprecated!
 """
+from __future__ import print_function
 import os, sys, time
 import socket
 from fnmatch import fnmatch
@@ -41,15 +42,15 @@ def purge_jobs(name, preserve=None):
 		#	prinxt 'Skip',(j['id'], j['name'])
 
 	if len(killjobs)>10: # just in case someone is being silly
-		print 'Cannot kill more than 10 old jobs'
-		print '\t' + '\n\t'.join([('%s/%s (%s)' % (j['id'], j['name'], j['status'])) for j in killjobs])
+		print('Cannot kill more than 10 old jobs')
+		print('\t' + '\n\t'.join([('%s/%s (%s)' % (j['id'], j['name'], j['status'])) for j in killjobs]))
 		return []
 
 	for job in killjobs:
 		qb.kill(job['id'])
 
 	killed = [('%s/%s (%s)' % (j['id'], j['name'], j['status'])) for j in killjobs]
-	print 'Killed obsolete Qube job(s):\n\t' + '\n\t'.join(killed)
+	print('Killed obsolete Qube job(s):\n\t' + '\n\t'.join(killed))
 	return killjobs
 
 def get_svn_revision():
@@ -67,7 +68,7 @@ def get_svn_revision():
 			return int(revision)
 		return -1
 	except Exception as err:
-		print err
+		print(err)
 		return -666
 
 def get_metadata():
@@ -94,9 +95,9 @@ def submit_rvio(jobname,
                 audio_offset='',
                 hosts='',
                 test=False):
-	print(r"submit_rvio('{jobname}', '{source}', '{output_dir}', '{output_name}', "
+	print((r"submit_rvio('{jobname}', '{source}', '{output_dir}', '{output_name}', "
 	       r"{cut_in}, {cut_out}, audio='{audio}, audio_offset='{audio_offset})', "
-	       r"hosts='{hosts}', test={test}").format(**locals())
+	       r"hosts='{hosts}', test={test}").format(**locals()))
 
 	if 'playblast' not in jobname:
 		jobname += ' playblast'

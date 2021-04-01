@@ -1,3 +1,4 @@
+from __future__ import print_function
 def fix_stupid_thumbnails():
 	from qshot.sql.model import Shot
 	shots = Shot.find(Shot.projectname=='hakkebakke', joinedload=['versions'])
@@ -5,12 +6,12 @@ def fix_stupid_thumbnails():
 		if s.versions:
 			thumb = s.versions[-1]._thumbnail
 			if thumb:
-				print 'YEAH', s, s.versions[-1]
+				print('YEAH', s, s.versions[-1])
 				s._thumbnail = thumb
 			else:
-				print 'NO THUMB', s, s.versions[-1]
+				print('NO THUMB', s, s.versions[-1])
 		else:
-			print 'NO VERSION', s
+			print('NO VERSION', s)
 	shots
 	Shot.commit()
 

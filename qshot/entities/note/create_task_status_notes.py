@@ -1,3 +1,4 @@
+from __future__ import print_function
 import qshot
 from qshot.qt import QtGui,QtCore,Qt
 from qshot.api._base import resolve
@@ -70,7 +71,7 @@ def create_taskstatus_note(widget, linked_entity, step, subject, content, notety
 			user = qshot.LoggedInUser.user.id
 			user = resolve('User', user)
 		except Exception as err:
-			print 'USERNAME ERROR:',repr(err)
+			print('USERNAME ERROR:',repr(err))
 			user = None
 	enttyp = linked_entity['entity_type']
 	entity, tasks, versions = resolve_entity(enttyp, linked_entity, step)

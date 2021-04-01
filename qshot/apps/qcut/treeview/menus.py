@@ -1,3 +1,4 @@
+from __future__ import print_function
 from qshot.qt import QtCore, QtGui
 from _import_modules import *
 dk = dictKeys
@@ -72,11 +73,11 @@ class MenuDisplay(object):
 				menuItem.setChecked(k==groupedBy)
 
 	def showHideCommand(self, colName):
-		print "MenuDisplay.showHideCommand('%s')" % colName
+		print("MenuDisplay.showHideCommand('%s')" % colName)
 		self.view.showHideColumn(colName)
 
 	def groupCommand(self, colName):
-		print "MenuDisplay.groupCommand('%s')" % colName
+		print("MenuDisplay.groupCommand('%s')" % colName)
 		self.view.setGrouping(colName)
 
 

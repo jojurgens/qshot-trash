@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = ['DEFAULT_PROJECT_COLUMNS', '_auto_session',
 
            'Keywords', 'check_unique_code', 'resolve_entities2', 'resolve_entities_by_id',
@@ -81,13 +82,13 @@ def _auto_session(func):
 	"""Currently not in use, except by api.project.create()"""
 	def wrapper(*args, **kwargs):
 		if qshot.sql.PRINT_SESSION_ID:
-			print '\n',func.__name__
+			print('\n',func.__name__)
 
 		record = func(*args, **kwargs)
 
 		if qshot.sql.PRINT_SESSION_ID:
-			print 'wrp', str(record._SESSION).split(' ')[-1][:-1]
-			print 'fnc', str(record.session).split(' ')[-1][:-1]
+			print('wrp', str(record._SESSION).split(' ')[-1][:-1])
+			print('fnc', str(record.session).split(' ')[-1][:-1])
 
 		if qshot.sql.AUTO_ADD:
 			record.session.add(record)
@@ -234,7 +235,7 @@ def resolve_entities_by_id(entity_type, ids, joinedload):
 
 def resolve_entity(*args, **kwargs):
 	if qshot.debug.WARNINGS['api']:
-		print 'WARNING: Function renamed to resolve_one'
+		print('WARNING: Function renamed to resolve_one')
 	return resolve_one(*args, **kwargs)
 
 

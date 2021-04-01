@@ -1,3 +1,4 @@
+from __future__ import print_function
 import time
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
@@ -419,6 +420,6 @@ class RenderTypeDelegate(icon_columns.IconTextDelegate):
 if __name__=='__main__':
 	colConfig = ColumnConfig()
 	for code, text in _help(None):
-		print colConfig.columns_by_name[code]['nicename'].replace('\n', ' ').strip()
-		print text
-		print '-'*100
+		print(colConfig.columns_by_name[code]['nicename'].replace('\n', ' ').strip())
+		print(text)
+		print('-'*100)

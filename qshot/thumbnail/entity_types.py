@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = ['create_note_thumbnail']
 
 import traceback
@@ -13,7 +14,7 @@ LOG = lambda x: x
 def _traceback():
 	trace = [x for x in traceback.extract_stack()\
 	         if 'tserver' not in x[0] and 'wingdb_compile' not in x[0]]
-	print '\n'.join(['%s, line %s: %s'%(x[0],x[1],x[2]) for x in trace])
+	print('\n'.join(['%s, line %s: %s'%(x[0],x[1],x[2]) for x in trace]))
 
 def _error_message(widget, title, message):
 	from qshot.qt import QtGui
@@ -58,10 +59,10 @@ def create_note_thumbnail(note, path):
 		try:
 			thumbfile_new_name.delete()
 		except Exception as err:
-			print err
+			print(err)
 	try:
 		thumbfile.rename(thumbfile_new_name)
 		thumb['thumbnail_path'] = thumbfile_new_name
 	except Exception as err:
-		print err
+		print(err)
 	return thumb

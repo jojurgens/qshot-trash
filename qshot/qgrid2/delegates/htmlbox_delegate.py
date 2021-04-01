@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = ['HtmlBoxDelegate', 'TRANSPARENT']
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
@@ -105,10 +106,10 @@ class HtmlBoxDelegate(delegates_filmstrip_load.ThumbnailBaseClass):
 		self._TIMING['paint'] += ttime()-tm_paint
 
 		if self._TIMING['print'] and self._TIMING['calls'] % 100 == 0:
-			print 'PAINT:'
-			print '        total', round(self._TIMING['total'], 3)
-			print '        paint', round(self._TIMING['paint'], 3)
-			print '  total+paint', round(self._TIMING['total+paint'], 3)
+			print('PAINT:')
+			print('        total', round(self._TIMING['total'], 3))
+			print('        paint', round(self._TIMING['paint'], 3))
+			print('  total+paint', round(self._TIMING['total+paint'], 3))
 
 	def cachedHtmlColors(self, color=''):
 		QColor, QBrush = QtGui.QColor, QtGui.QBrush
@@ -250,7 +251,7 @@ class HtmlBoxDelegate(delegates_filmstrip_load.ThumbnailBaseClass):
 	def sizeHint(self, option, index):
 		if not index.isValid():
 			# New bug - seen this happening with the hacky first column while grouping
-			print 'sizeHint: invalid index (maybe hackColumn)',index.row(),index.column(), ttime()
+			print('sizeHint: invalid index (maybe hackColumn)',index.row(),index.column(), ttime())
 			return QtCore.QSize(-666, -666)
 		item = index.internalPointer()
 		if item.isGroupingRow:

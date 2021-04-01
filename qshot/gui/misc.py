@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, time, sys
 from functools import partial
 import qshot
@@ -529,7 +530,7 @@ def show_database_error(parent, what, err, message='', raise_exception=True):
 	try:
 		from qshot.lib.error_reporting import stacktrace
 		trace = stacktrace(err)
-		print '\n'.join(trace)
+		print('\n'.join(trace))
 	except:
 		trace = []
 	import qshot.qt.window as qtwin
@@ -586,7 +587,7 @@ def showTextDialog(parent, title, text, width=600, height=300, monospace=True):
 
 		def resizeEvent(self, event):
 			super(AboutDialog, self).resizeEvent(event)
-			print self.width(), self.height()
+			print(self.width(), self.height())
 
 	message = qshot.get_environment()['text']
 	##release_log = Path(qshot.PACKAGE_ROOT+'/CHANGELOG.txt').read()
@@ -649,7 +650,7 @@ def show_about_qshot(parent):
 
 		def resizeEvent(self, event):
 			super(AboutDialog, self).resizeEvent(event)
-			print self.width(), self.height()
+			print(self.width(), self.height())
 
 	message = qshot.get_environment()['text']
 	release_log = Path(qshot.PACKAGE_ROOT+'/CHANGELOG.md').read()
@@ -683,7 +684,7 @@ class Message(QtGui.QDialog):
 
 	def resizeEvent(self, event):
 		super(Message, self).resizeEvent(event)
-		print self.width(), self.height()
+		print(self.width(), self.height())
 
 
 def showHistoryWindow(parent, entity_type, entity_id, standalone=False, column=''):

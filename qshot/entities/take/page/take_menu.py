@@ -2,6 +2,7 @@
 # They're hidden from the menu, but we keep the commands until we've washed
 # out the tools they call in various other places in the code
 
+from __future__ import print_function
 import os, sys
 import time
 from functools import partial
@@ -148,7 +149,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 				denoised = paths['plate_dir'] / paths['plate_name'][:-3]+'.exr'
 				cmd = ('"C:/qvisten_pipeline/programfiles/rv/bin/rv.exe" '
 					   ' "%s" "%s" -wipe') % (resized, denoised)
-				print cmd
+				print(cmd)
 				import subprocess
 				process = subprocess.Popen(cmd)
 

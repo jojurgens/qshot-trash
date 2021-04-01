@@ -1,3 +1,4 @@
+from __future__ import print_function
 
 import logging
 import multiprocessing
@@ -290,4 +291,4 @@ if __name__=='__main__':
 		          )
 
 	gmail.send(msg)
-	print 'Done', round(time.time()-tm, 3)
+	print('Done', round(time.time()-tm, 3))

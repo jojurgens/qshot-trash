@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = ['Entity','EntityList']
 
 import time, sys
@@ -1215,8 +1216,8 @@ class EntityList(_List_BaseClass, _basebase):
 					else:
 						key = tuple([entry[x] for x in keys])
 					if key in data:
-						print KeyError(("More than one entity in list has same value for key %s."
-					                    " Try to pass 'use_list=True'.") % ('%s'%key if string_keys else key))
+						print(KeyError(("More than one entity in list has same value for key %s."
+					                    " Try to pass 'use_list=True'.") % ('%s'%key if string_keys else key)))
 					data[key] = entry
 ##				for entry in self:
 ##					key_tuple = [entry[k] for k in keys]

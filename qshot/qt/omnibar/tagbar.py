@@ -23,6 +23,7 @@
 #WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 """Omnibar widget"""
+from __future__ import print_function
 import os
 import sys
 import fnmatch
@@ -111,7 +112,7 @@ class OmniCompleter(QtGui.QCompleter):
 		return []
 
 	def complete(self, *x):
-		print 'OmniCompleter.complete', x
+		print('OmniCompleter.complete', x)
 		super(OmniCompleter, self).complete(*x)
 
 
@@ -255,7 +256,7 @@ class Omnibar(QtGui.QLineEdit):
 
 	def doit(self, index):
 		"""Handles executing the proper function based on item selection"""
-		print 'doit', index, index.data()
+		print('doit', index, index.data())
 		QtGui.QApplication.processEvents()
 		self.somethingSelected.emit(index.data(constants.DATA_ROLE))
 		#self.close()
@@ -283,7 +284,7 @@ class Omnibar(QtGui.QLineEdit):
 
 	def endGather(self):
 		"""Ends the gathering phase and sets up the UI for the user"""
-		print 'endGather'
+		print('endGather')
 		self._proxy.setSourceModel(self._model)
 		self._label.deleteLater()
 		self.setEnabled(True)

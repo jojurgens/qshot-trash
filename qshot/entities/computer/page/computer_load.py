@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function
 import time
 import datetime as dt
 import qshot
@@ -24,7 +25,7 @@ def load(conditions, qube_only=False, query_name='', **xx):
 		qb.hostinfo()
 		hosts = qb.hostinfo()
 		hosts = dict((x['name'].lower(),x) for x in hosts)
-		print 'HOST QUERY',round(time.time()-tm, 3)
+		print('HOST QUERY',round(time.time()-tm, 3))
 	except:
 		hosts = []
 	if conditions.keys()=='conditions':
@@ -93,6 +94,6 @@ if __name__=='__main__':
 	                          ['manufacturer', 'is', 'Hewlett-Packard']],
 	             order_by=[('comprank_group', 'ASC')])
 	for c in comps:
-		print c['code'], int(c['comprank_group'])
-	print len(load(qube_only=False))
-	print len(load(qube_only=True))
+		print(c['code'], int(c['comprank_group']))
+	print(len(load(qube_only=False)))
+	print(len(load(qube_only=True)))

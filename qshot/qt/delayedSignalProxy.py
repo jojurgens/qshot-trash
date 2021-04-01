@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+from __future__ import print_function
 from qshot.qt import QtCore
 
 if not hasattr(QtCore, 'Signal'):
@@ -122,9 +123,9 @@ if __name__ == '__main__':
 
 
     def fn(*args):
-        print "Raw signal:", args
+        print("Raw signal:", args)
     def fn2(*args):
-        print "Delayed signal:", args
+        print("Delayed signal:", args)
 
 
     spin.valueChanged.connect(fn)

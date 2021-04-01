@@ -1,3 +1,4 @@
+from __future__ import print_function
 import time
 try:
 	import qshot
@@ -451,7 +452,7 @@ if __name__=='__main__':
 	import qshot.sql.model as m
 	tm = time.time()
 	asset = get_table_metadata(m.Shot)
-	print 'introspect Shot', round(time.time()-tm, 3)
+	print('introspect Shot', round(time.time()-tm, 3))
 	#table(asset)
 	data = {}
 	for t in sorted(m.TABLES):
@@ -460,8 +461,8 @@ if __name__=='__main__':
 		if 1:
 			entry = get_table_metadata(m.TABLES[t])
 			data[t] = cleanup(entry)
-	print sorted(set(____ATTRS))
-	print sorted(set(____RELATION_ATTRS))
+	print(sorted(set(____ATTRS)))
+	print(sorted(set(____RELATION_ATTRS)))
 
 	import pprint
 	from qshot import Path
@@ -519,7 +520,7 @@ if __name__ == '__main__':
 	else:
 		for k in sorted(SCHEMA.keys()):
 			print_schema(k, SCHEMA[k])""")
-	print Path(Path(__file__).up(2), 'schema.py').write(text)
+	print(Path(Path(__file__).up(2), 'schema.py').write(text))
 ##	shot = get_table_metadata(m.Shot)
 ##	task = get_table_metadata(m.Task)
 

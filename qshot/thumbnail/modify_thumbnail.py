@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = ['clear_thumbnails', 'refresh_thumbnails2']
 import time, os
 import subprocess
@@ -83,7 +84,7 @@ def refresh_thumbnails2(entity_type, entities, fit=None, rotate=None,
 			# continue with the shots that have no versions
 			entities = shots_wo_versions
 		else:
-			print 'refresh_thumbnails2: %s sec' % round(time.time()-tm, 3)
+			print('refresh_thumbnails2: %s sec' % round(time.time()-tm, 3))
 			return
 	entities = api.resolve(entity_type, entities)
 

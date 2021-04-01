@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, time
 
 from qshot.qt import Qt, QtCore, QtGui
@@ -42,7 +43,7 @@ class Page(entity_page.EntityPage):
 		#super(Page, self).buildPage()
 		self._log.debug('')
 		if self.___BUILT:
-			print 'project.Page.buildPage() called twice'
+			print('project.Page.buildPage() called twice')
 		self.___BUILT = True
 
 		if self.toolBar:

@@ -1,6 +1,7 @@
 #!/usr/bin/python
 # -*- coding: utf-8-*-
 from __future__ import division
+from __future__ import print_function
 import os, time, subprocess, math
 import qconfig.environment as env
 from qshot import Path
@@ -41,7 +42,7 @@ def identify(img, errors='strict'):
 		if errors=='return':
 			return result[1]
 		elif errors=='warn':
-			print result[1]
+			print(result[1])
 		return {}
 
 	result = result[0].replace(img+' ', '').split(' ')
@@ -104,7 +105,7 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=False,
 			raise err
 		else:
 			if errors=='warn':
-				print err
+				print(err)
 			return err
 
 	if dest.exists():
@@ -131,7 +132,7 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=False,
 		exe = 'mogrify'
 
 	if pil:
-		print '='*100
+		print('='*100)
 		size = (320, 320)
 		tm = time.time()
 
@@ -151,8 +152,8 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=False,
 		background.paste(img, img_position)#, mask=img)
 		background.format = img_format
 		background.save(dest)
-		print 'PIL {0:.3f}'.format(time.time()-tm)
-		print '='*100
+		print('PIL {0:.3f}'.format(time.time()-tm))
+		print('='*100)
 	else:
 		tm = time.time()
 		cmd = IMAGEMAGICK+exe+ u' {define} "{source}"{psd_layer} {flagString} "{dest}"'.format(**locals())
@@ -171,13 +172,13 @@ def convert(source, dest, define='', resize=None, flagstring='',  prnt=False,
 		LOG.debug('Converted image in {0:.3f} sec'.format(time.time()-tm))
 
 		if prnt:
-			print stdout
+			print(stdout)
 		if 'invalid argument' in stdout:
 			LOG.warn('ImageMagick: '+stdout)
 		elif stdout:
 			LOG.info('ImageMagick: '+stdout)
 		if stderr:
-			print stderr
+			print(stderr)
 			if errors=='strict':
 				raise RuntimeError(stderr.strip())
 			else:

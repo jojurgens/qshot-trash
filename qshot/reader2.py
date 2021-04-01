@@ -45,6 +45,7 @@
 			try:
 				if sequences:
 """
+from __future__ import print_function
 import time
 import datetime as dt
 
@@ -75,11 +76,11 @@ if 1:
 			return get_dbconfig(filters)
 
 		if filters == -1: # no_value break
-			print 'Warning: load filters not set'
+			print('Warning: load filters not set')
 			# no_value break
 			filters = {}
 		elif filters == _NO_VALUE:
-			print 'Warning: load filters not set'
+			print('Warning: load filters not set')
 			filters = {}
 		filters = filters or {}
 
@@ -343,7 +344,7 @@ def _fetch_linked_tasks(link_type,
 	tasks = api.execute_query(query,
 	                          query_name = 'q::reader._fetch_linked_tasks #348239')
 	if prnt:
-		print '* Linked tasks query', round(time.time()-tm, 3)
+		print('* Linked tasks query', round(time.time()-tm, 3))
 
 
 	tasks_by_entity = {}

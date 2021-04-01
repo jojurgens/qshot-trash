@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = ['Controller']
 
 import sys, time
@@ -436,7 +437,7 @@ class Controller(QtCore.QObject):
 				isinstance(DATA, _qgrid_data.DisplayData)
 				self._onDisplayDataBuilt(DATA)
 				if highlight:
-					print 'Controller.load() - not implemented: highlight'
+					print('Controller.load() - not implemented: highlight')
 				if selectRows:
 					self.viewManager.selectRowsById(selectRows)
 

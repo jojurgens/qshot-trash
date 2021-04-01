@@ -16,6 +16,7 @@ This module should be fully compatible with:
     * both PyQt API #1 and API #2
     * PySide
 """
+from __future__ import print_function
 
 import os
 import sys
@@ -25,6 +26,10 @@ from qshot.qt.QtGui import QFileDialog
 #===============================================================================
 # QVariant conversion utilities
 #===============================================================================
+
+def to_qvariant(x=None):
+    return x
+from_qvariant = to_qvariant
 
 ##PYQT_API_1 = False
 ##
@@ -199,8 +204,8 @@ def getsavefilename(parent=None, caption='', basedir='', filters='',
 if __name__ == '__main__':
     from spyderlib.utils.qthelpers import qapplication
     qapp = qapplication()
-    print repr(getexistingdirectory())
-    print repr(getopenfilename(filters='*.py;;*.txt'))
-    print repr(getopenfilenames(filters='*.py;;*.txt'))
-    print repr(getsavefilename(filters='*.py;;*.txt'))
+    print(repr(getexistingdirectory()))
+    print(repr(getopenfilename(filters='*.py;;*.txt')))
+    print(repr(getopenfilenames(filters='*.py;;*.txt')))
+    print(repr(getsavefilename(filters='*.py;;*.txt')))
     sys.exit()

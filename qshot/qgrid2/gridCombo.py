@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = ['GridSelectCombo', 'connectComboToGrid']
 
 import qshot
@@ -141,7 +142,7 @@ class GridSelectCombo(QtGui.QWidget):
 			currIdx  = len(self.items)
 		#self.combo.blockSignals(True)
 		self.combo.setCurrentIndex(currIdx)
-		print 'selectNext', currIdx
+		print('selectNext', currIdx)
 		#self.combo.blockSignals(False)
 
 	@qshot.swallow
@@ -244,7 +245,7 @@ def connectComboToGrid(grid, combo, key='code'):
 		value = indexes[0].internalPointer().get(key)['value']
 		if combo.currentSelection==value:
 			return
-		print 'grid selected '+value, combo.currentSelection
+		print('grid selected '+value, combo.currentSelection)
 		combo.setValue(value)
 		combo.currentSelection
 

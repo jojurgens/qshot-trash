@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, warnings
 if __name__=='__main__':
 	# Add qshot to sys.path
@@ -147,19 +148,19 @@ def main(projectname, csv_path, entity_types=None, **kwargs):
 	                     path=csv_path,
 	                     entity_types=entity_types or ['Asset'] # dbconfig,
 	                     **kwargs)
-	print '{:>3} ignored entries'   .format(len(reader.logentries_ignored))
-	print '{:>3} no step entries'   .format(len(reader.logentries_no_step))
-	print '{:>3} resolved entries'  .format(len(reader.logentries_resolved))
-	print '{:>3} unresolved entries'.format(len(reader.logentries_unresolved))
+	print('{:>3} ignored entries'   .format(len(reader.logentries_ignored)))
+	print('{:>3} no step entries'   .format(len(reader.logentries_no_step)))
+	print('{:>3} resolved entries'  .format(len(reader.logentries_resolved)))
+	print('{:>3} unresolved entries'.format(len(reader.logentries_unresolved)))
 	if reader.logentries_unresolved:
-		print 'UNRESOLVED:\n\t','\n\t'.join(['%i - %s' % (x._row_number, x.kommentar)
-		                                     for x in reader.logentries_unresolved])
+		print('UNRESOLVED:\n\t','\n\t'.join(['%i - %s' % (x._row_number, x.kommentar)
+		                                     for x in reader.logentries_unresolved]))
 
 	# print stuff
 	for i, entry in enumerate(reader.logentries_resolved):
 		print('\n[%s] - %sh: "%s"' % (i, entry.timer, entry.kommentar))#, '(Hours/comment)'
 		for t in entry._tasks:
-			print '\t', dict((k, t[k]) for k in ('entity', 'step', 'hours'))
+			print('\t', dict((k, t[k]) for k in ('entity', 'step', 'hours')))
 
 	# Put _TaskData data in a dict
 	taskdict = {}
@@ -184,8 +185,8 @@ def main(projectname, csv_path, entity_types=None, **kwargs):
 		if row._words_unresolved:
 			ding_dang_dong['words_unresolved'] = row._words_unresolved
 		for k in sorted(ding_dang_dong.keys()):
-			print "\t  '%s': %s," % (k, ding_dang_dong[k])
-		print '\t},{'
+			print("\t  '%s': %s," % (k, ding_dang_dong[k]))
+		print('\t},{')
 
 	return reader
 

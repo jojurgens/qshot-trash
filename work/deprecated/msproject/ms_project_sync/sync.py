@@ -11,6 +11,7 @@ https://msdn.microsoft.com/en-us/library/office/ff865152.aspx
 https://msdn.microsoft.com/en-us/library/office/ff866495.aspx
 """
 from __future__ import division
+from __future__ import print_function
 __all__ = ['TaskSync']
 
 import time
@@ -285,7 +286,7 @@ class TaskSync(object):
 		"""
 		change1 = changes.values()[0]
 		ms_task = change1.ms_task
-		print 'sync %s' % change1.qs_task.code
+		print('sync %s' % change1.qs_task.code)
 
 		if c.DURATION in changes:
 			# Use Qshot's `remaining` value on ms Duration and RemainingWork
@@ -546,7 +547,7 @@ class TaskSync(object):
 			self._messages['result'] = result
 
 		else:
-			print 'No changes'
+			print('No changes')
 
 def floatstr(value, ndigits=1, remove_zero=True, decimal_point=DOT):
 	text = str(round(value, ROUND_DIGITS))

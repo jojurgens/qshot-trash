@@ -1,3 +1,4 @@
+from __future__ import print_function
 import qshot
 from qshot.qt import QtCore, Qt, QtGui, QApplicationContext
 import qshot.config.tasks as config_tasks
@@ -317,7 +318,7 @@ def _demo_StatusCombo():
 
 	def onChanged(x):
 		x = str(x)
-		print x
+		print(x)
 		label.setText(str(x).replace(',','\n '))
 	widget.signal_combo_changed.connect(onChanged)
 

@@ -24,6 +24,7 @@ Changes:
   #
   #
 '''
+from __future__ import print_function
 import os
 import qshot
 import qshot.qt
@@ -192,10 +193,10 @@ class AccordionItem(QGroupBox):
 		               rect.y() + xy['offsetTop'],
 		               xy['width'],
 		               xy['height'])
-		print 'configButtonArea', (rect.right() - xy['offsetRight'],
+		print('configButtonArea', (rect.right() - xy['offsetRight'],
 		       rect.y() + xy['offsetTop'],
 		       rect.right() - xy['offsetRight'] + xy['width'],
-		       rect.y() + xy['offsetTop'] + xy['height'])
+		       rect.y() + xy['offsetTop'] + xy['height']))
 		return rektum
 
 
@@ -507,7 +508,7 @@ class AccordionWidget( QScrollArea ):
 		try:
 			QScrollArea.__init__( self, parent )
 		except:
-			print 'AccordionWidget PYSIDE ERROR'
+			print('AccordionWidget PYSIDE ERROR')
 			QScrollArea.__init__( self, None )
 
 		self.setFrameShape( QScrollArea.NoFrame )

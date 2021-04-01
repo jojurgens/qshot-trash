@@ -1,5 +1,6 @@
 '''Placeholder classes, replacing real nuke classes.
 Used when debugging Nuke Python scripts standalone.'''
+from __future__ import print_function
 
 DUMMY_PROJECT = 'pelle2'
 DUMMY_SEQ = 'q060.0'
@@ -7,7 +8,7 @@ DUMMY_SHOT = 'q060.0_s002.0'
 
 class Foo(object):
 	def __init__(self, **kwargs):
-		print kwargs
+		print(kwargs)
 
 Bar = type('Foo', ((object,)), {'x':1,'y': '2'})
 
@@ -107,7 +108,7 @@ class DummyNuke(object):
 		return self._VALUES['nodes']['Read'] + self._VALUES['nodes']['Write'] + self._VALUES['nodes']['qRead']
 
 	def ask(self, text):
-		print text
+		print(text)
 
 	def message(self, text):
 		self._VALUES['messages'].append(text)
@@ -119,7 +120,7 @@ class DummyNuke(object):
 		pass
 
 	def scriptSaveAs(self, pth):
-		print 'save as', pth
+		print('save as', pth)
 
 	def __getattr__(self, key):
 		classes = {

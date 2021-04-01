@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os,sys,time
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -254,8 +255,8 @@ if __name__=='__main__':
 	api.find('Project','hakkebakke')
 	tm = time.time()
 	cuts = CutList(PROJECT, SEQNAME)
-	print table(cuts)
+	print(table(cuts))
 	shots = cuts.shots
 
-	print round(time.time()-tm, 3)
+	print(round(time.time()-tm, 3))
 	#print cuts.shots

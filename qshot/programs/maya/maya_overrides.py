@@ -1,3 +1,4 @@
+from __future__ import print_function
 import sys
 import __main__
 import os
@@ -14,11 +15,11 @@ if 'maya' in sys.executable:
 else:
 	class FakePymel(object):
 		def createReference(self, path, namespace):
-			print 'createReference', path, namespace
+			print('createReference', path, namespace)
 		def eval(self, text):
-			print 'EVAL', text
+			print('EVAL', text)
 		def confirmDialog(self, t, m):
-			print 'COMFIRMDIALOG: %s\n%s' % (t, m)
+			print('COMFIRMDIALOG: %s\n%s' % (t, m))
 
 	pc = FakePymel()
 	pc.mel = FakePymel()
@@ -66,7 +67,7 @@ def performFileDropAction():
 def qshotDrop(mimedata):
 	errors = []
 	if mimedata.lower().split('.')[-1] in ('jpg','jpeg','png','iff','tif','tiff'):
-		print 'IMAGE'
+		print('IMAGE')
 		import apps.maya.tools.texPlate as texPlate
 		reload(texPlate)
 		texPlate.create(mimedata)
@@ -74,12 +75,12 @@ def qshotDrop(mimedata):
 		return 1
 	if 1:
 		if mimedata.startswith('qshot'):
-			print '\n', '-'*80
-			print 'Received drop from Qshot:'
-			print mimedata
+			print('\n', '-'*80)
+			print('Received drop from Qshot:')
+			print(mimedata)
 			x, entity_type, operation, args, entries = mimedata.split('|')
 			entries = eval(entries)
-			print entries
+			print(entries)
 			commands = []
 			for entry in entries:
 				if entry.get('error'):
@@ -120,8 +121,8 @@ def qshotDrop(mimedata):
 ##					else:
 ##						file -import -type "mayaAscii" -ra true -rdn -mergeNamespacesOnClash false -namespace "_kube" -options "v=0"  -pr -loadReferenceDepth "all" "C:/Users/joju/SkyDrive/pipeline/qscripts/qscripts_jj2/qscripts/packages/qshot/qshot_2_1/qshot/lib/_kube.ma";
 
-			print '-'*80
-			print '\n'.join(commands)
+			print('-'*80)
+			print('\n'.join(commands))
 			pc.mel.evalDeferred(';'.join(commands), lp=True)
 			if errors:
 				message = '%i error%s ocurred:\n%s'\

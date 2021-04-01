@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = ['ENTITY_TYPES', '_get_class',
 
            'AssetEntity', 'AssetList', 'ConfigEntity', 'ConfigList', 'GalleryEntity',
@@ -67,7 +68,7 @@ class _TaskMixin(object):
 		                                      _return_locals = True)
 		if not taskresult:
 			# FixMe: Still need to inject
-			print 'No tasks found, oh noes'
+			print('No tasks found, oh noes')
 			all_tasks = TaskList()
 		else:
 			all_tasks = TaskList()._inject_data(taskresult['data'])
@@ -77,7 +78,7 @@ class _TaskMixin(object):
 			for t in all_tasks:
 				t._inject_debug_data = _inject_debug_data
 		if print_:
-			print '    fetch_tasks A inject: %s sec' % (round(time.time()-tm, 3))
+			print('    fetch_tasks A inject: %s sec' % (round(time.time()-tm, 3)))
 		tm = time.time()
 
 		# Merge tasks and shots so that tasks have a shot entry.
@@ -85,18 +86,18 @@ class _TaskMixin(object):
 		# TODO 2016-06-27: Dont do this if we have any filters, or make it an option
 		enttype = self.entity_type.lower()
 		if step or status or user:
-			print 'Warning: Merging incomplete tasklist into %s' % self.repr_object()
+			print('Warning: Merging incomplete tasklist into %s' % self.repr_object())
 		_base.merge_parents_children(parents        = entities,
 		                             attr_on_parent = RELX+'tasks',
 		                             children       = all_tasks,
 		                             attr_on_child  = enttype,
 		                             match_on       = enttype+'_id',
 		                             list_class     = TaskList) # $list_class
-		if print_: print '    fetch_tasks B merge: %s sec' % (round(time.time()-tm, 3))
+		if print_: print('    fetch_tasks B merge: %s sec' % (round(time.time()-tm, 3)))
 
 		if print_:
-			print '    fetch_tasks C cast: %s sec' % round(time.time()-tm, 3)
-			print 'fetch %i tasks: %s sec total' % (len(all_tasks), round(time.time()-TM, 3))
+			print('    fetch_tasks C cast: %s sec' % round(time.time()-tm, 3))
+			print('fetch %i tasks: %s sec total' % (len(all_tasks), round(time.time()-TM, 3)))
 		return all_tasks
 
 
@@ -554,7 +555,7 @@ class VersionList(EntityList):
 
 		orphans = [x for x in self._raw if not x['shot_id']]
 		if orphans:
-			print 'WARNING: Orphan Version:', [x['id'] for x in orphans]
+			print('WARNING: Orphan Version:', [x['id'] for x in orphans])
 
 		# Merge versions and shot, so that each version has a shot entry.
 		# DO NOT do the same on the shot side, since we can't be certain that we
@@ -573,7 +574,7 @@ class VersionList(EntityList):
 
 		orphans = [x for x in self._raw if not x['shot_id']]
 		if orphans:
-			print 'WARNING: Orphan Version:', [x['id'] for x in orphans]
+			print('WARNING: Orphan Version:', [x['id'] for x in orphans])
 
 		# Merge versions and shot, so that each version has a shot entry.
 		# DO NOT do the same on the shot side, since we can't be certain that we
@@ -672,7 +673,7 @@ def fetch_shots(entities, *args, **kwargs):
 
 	orphans = [x for x in self._raw if not x['shot_id']]
 	if orphans:
-		print 'WARNING: Orphan Version:', [x['id'] for x in orphans]
+		print('WARNING: Orphan Version:', [x['id'] for x in orphans])
 
 	# Merge versions and shot, so that each version has a shot entry.
 	# DO NOT do the same on the shot side, since we can't be certain that we
@@ -984,7 +985,7 @@ if __name__=='__main__':
 	tasks =  assets.fetch_tasks()
 	assets[1]
 	for s in assets:
-		print s['code']
+		print(s['code'])
 	assets
 
 	# SHOT>Shot.tasks
@@ -993,5 +994,5 @@ if __name__=='__main__':
 	shot_tasks =  shots.fetch_tasks()
 	shots[1]
 	for s in shots:
-		print s['code']
+		print(s['code'])
 	shots

@@ -2,6 +2,7 @@
 Figure out which folder to load, based on grid selection and selected link
 button (if any). This is a horrible, disgusting mess that needs to be
 completely rewritten."""
+from __future__ import print_function
 
 # BUGS 2018
 # When folder is selected, and NEXT one does not exist, view doens't change
@@ -73,9 +74,9 @@ if 1:
 		if not step: # @09340
 			if what and what.lower() not in ('asset',):
 				step = what
-				print "Explorer, set step to '%s'" % step
+				print("Explorer, set step to '%s'" % step)
 		else:
-			print "Explorer, step already set to '%s'" % step
+			print("Explorer, step already set to '%s'" % step)
 
 		if entity_type=='Project':
 			set_thing = set_project(self, what, data)
@@ -217,7 +218,7 @@ if 1:
 				# whereas rest of the time, when called by clikcing shit in grid, we
 				# reuse self.what. Which is probably stupid and we should just query the
 				# gui each time
-				print "self.what:'%s', what:'%s'" % (self.what, what)
+				print("self.what:'%s', what:'%s'" % (self.what, what))
 				self.what = what
 
 			# oh but VATT the fuck - should we pass project/seq/shot at all or always extract from data?
@@ -260,7 +261,7 @@ if 1:
 	def do_set_folder_refactoring(self, dirpath, select_file='',
 	                              show_warning=True, show_create_dir=True,
 	                              warning_text = ''):
-		print 'do_set_folder_refactoring', dirpath
+		print('do_set_folder_refactoring', dirpath)
 		self.requested_path = dirpath = Path(dirpath)
 		self.requested_path_exists = True
 		self.nearest_parent = ''
@@ -294,7 +295,7 @@ if 1:
 						warning_text += u' - <a href="%s">Create Folder</a>'% self.requested_path
 				self.show_message(warning_text, timeout=4000)
 		else:
-			print OSError(self.requested_path)
+			print(OSError(self.requested_path))
 			set_dir = self.chdir('N:/sabeltann',
 			                    showHideWidgets=False,
 			                    go_up_to_existing_parent=False)
@@ -362,7 +363,7 @@ projectname/seqname/shotname = {projectname}/{seqname}/{shotname}
 {shotpath}
 """.format(**debugdata)
 		self.load_debug_tab(debug_message)
-		print debug_message
+		print(debug_message)
 		# ----------------------------------------------------------------------
 
 

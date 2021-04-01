@@ -19,24 +19,23 @@ except:
     import sys
     sys.path.insert(1, r'C:\qvisten_pipeline\qshot-dev\external\spyderlib-py26')
 
-from spyderlib.qt.QtGui import (QHBoxLayout, QColor, QTableView, QItemDelegate,
+from qshot.qt.QtGui import (QHBoxLayout, QColor, QTableView, QItemDelegate,
                                 QLineEdit, QCheckBox, QGridLayout,
                                 QDoubleValidator, QDialog, QDialogButtonBox,
                                 QMessageBox, QPushButton, QInputDialog, QMenu,
                                 QApplication, QKeySequence, QLabel, QComboBox,
                                 QStackedWidget, QWidget, QVBoxLayout)
-from spyderlib.qt.QtCore import (Qt, QModelIndex, QAbstractTableModel, SIGNAL,
+from qshot.qt.QtCore import (Qt, QModelIndex, QAbstractTableModel, SIGNAL,
                                  SLOT)
-from spyderlib.qt.compat import to_qvariant, from_qvariant
+from qshot.qt.spyder.lib.qt_compat import to_qvariant, from_qvariant
 
 import numpy as np
 import StringIO
 
 # Local imports
-from spyderlib.baseconfig import _
-from spyderlib.guiconfig import get_font
-from spyderlib.utils.qthelpers import (add_actions, create_action, keybinding,
-                                       qapplication, get_icon)
+from qshot.qt.spyder.lib.baseconfig import _
+from qshot.qt.spyder.lib.qthelpers import (add_actions, create_action, keybinding,
+                                       qapplication, get_icon, get_font)
 
 # Note: string and unicode data types will be formatted with '%s' (see below)
 SUPPORTED_FORMATS = {

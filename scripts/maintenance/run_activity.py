@@ -1,3 +1,4 @@
+from __future__ import print_function
 import sys, time
 import datetime as dt
 import subprocess
@@ -22,14 +23,14 @@ if __name__=='__main__':
 		while i==1:
 			stdout = process.stdout.readline().strip()
 			if stdout:
-				print stdout
+				print(stdout)
 			else:
 				i = 0
 
 		out = process.stdout.readlines()
 		for ln in process.stdout:
-			print ln
-		print process.communicate()
+			print(ln)
+		print(process.communicate())
 
 		print('%s - Sleeping %i seconds'
 		      % (dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S'), SLEEP))

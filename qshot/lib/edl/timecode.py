@@ -1,3 +1,4 @@
+from __future__ import print_function
 from frames_per_second import FPS
 
 class TimeCode(unicode):
@@ -304,8 +305,8 @@ def t2f(timecode, fps=FPS):
 			total_frames = hours + minutes + seconds + frames
 
 		else:
-			print "\n\tERROR, wrong timecode format in: \"" + str(timecode) + "\""
-			print "\n\tTyping mistake? Check it and try again!"
+			print("\n\tERROR, wrong timecode format in: \"" + str(timecode) + "\"")
+			print("\n\tTyping mistake? Check it and try again!")
 
 	return total_frames
 
@@ -482,10 +483,10 @@ if __name__=='__main__':
 	tm = time.time()
 	for i in range(2000):
 		str(TimeCode(20))
-	print "TimeCode: %s seconds" % (round(time.time()-tm, 4) )
+	print("TimeCode: %s seconds" % (round(time.time()-tm, 4) ))
 	tm = time.time()
 	for i in range(2000):
 		f2t(20)
-	print "f2t: %s seconds" % (round(time.time()-tm, 4) )
+	print("f2t: %s seconds" % (round(time.time()-tm, 4) ))
 	#import doctest
 	#doctest.testmod(verbose=False)

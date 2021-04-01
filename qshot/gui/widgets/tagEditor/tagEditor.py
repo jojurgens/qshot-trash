@@ -1,3 +1,4 @@
+from __future__ import print_function
 # Please see shotform_assetboxes.py for some leftover code
 import qshot
 from qshot import api
@@ -222,7 +223,7 @@ def showTagDialog(menu, entities, column, caller):
 			afterDelegateSetValue(menu.parent(), taglist)
 			afterDelegateSetValue
 		except Exception as err:
-			print repr(err)
+			print(repr(err))
 
 	entities = [ x.sourcedata for x in menu.selected ]
 	app = getattr(menu, 'APP', getattr(menu, 'APP_HACK'))
@@ -489,7 +490,7 @@ if __name__=='__main__':
 	widget.show()
 
 	def cb(*x):
-		print x
+		print(x)
 
 	widget.tagDialogValueChanged.connect(cb)
 	qapp.exec_()

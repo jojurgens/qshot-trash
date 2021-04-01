@@ -1,10 +1,11 @@
+from __future__ import print_function
 import os, sys, time
 import qshot
 qshot.RAISE_HELL('qshot.puke deprecated!')
 
 from qshot import wing
 wing()
-print 'Load Qshot Python scripts from', __file__
+print('Load Qshot Python scripts from', __file__)
 if os.getenv('OLD_NUKE_10_STARTUP'):
 	import _debug
 else:

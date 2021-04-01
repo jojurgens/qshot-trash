@@ -1,3 +1,4 @@
+from __future__ import print_function
 
 # ------------------------------------------------------------------------------
 
@@ -94,7 +95,7 @@ class MsToQshot(TaskList):
 				savepoint = Path(Path(__file__).parent, 'savepoints/piss.py').append_date(now=True)
 
 			savepoint.write('import datetime\n\nTASKS = '+pprint.pformat(pickleable))
-			print savepoint
+			print(savepoint)
 			self._log.info('Wrote savepoint to %s' % savepoint)
 
 		if 'qshot-dev' in __file__:
@@ -392,7 +393,7 @@ class MsToQshot(TaskList):
 			except Exception as err:
 				message = "Something went wrong while parsing attribute %s/%s on task '%s' (%s):\n\n%s"\
 					% (ms_key, qs_key, task_qs['code'], task_qs['id'], repr(err))
-				print message
+				print(message)
 				if error_callback:
 					error_callback(message, err)
 					return False
@@ -432,11 +433,11 @@ class MsToQshot(TaskList):
 		tm = time.time()
 		import qshot.api as api
 		changes = changes or self.changes
-		print r"""
+		print(r"""
   .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.     .-.
 Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing!!\
 '     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `-'     `
-"""
+""")
 
 		self._messages = {'change_entries': [],
 		                  'message': '',
@@ -507,7 +508,7 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing!!\
 			count_changes['tasks'][entry['qshot_task_id']] = None
 			entry['messages'] = change_entries[-1]
 			try:
-				print change_entries[-1]
+				print(change_entries[-1])
 			except:
 				pass
 			setattr(ms_task.obj, ms_key, ms_value)
@@ -554,24 +555,24 @@ Sched\ulingIs\FunForE\veryone\HeppHep\pHurray\QshotTo\Project\MagicSy\ncing!!\
 	def _print_changes(self, changes_by_task):
 		for direction, qs_key, ms_key, x, xx in appconfig.SYNC_COLUMNS:
 			if changes_by_task[qs_key]:
-				print '\n', '-' * 80
-				print '{qs_key} / {ms_key}'.format(qs_key=qs_key, ms_key=ms_key)
-				print '\n'.join(changes_by_task[qs_key])
+				print('\n', '-' * 80)
+				print('{qs_key} / {ms_key}'.format(qs_key=qs_key, ms_key=ms_key))
+				print('\n'.join(changes_by_task[qs_key]))
 
-		print '\n', '=' * 80
-		print '\nALL CHANGES:'
+		print('\n', '=' * 80)
+		print('\nALL CHANGES:')
 		for entry in changes_by_task['all']:
-			print '\n'.join(changes_by_task['all'])
-		print '\n', '=' * 80
+			print('\n'.join(changes_by_task['all']))
+		print('\n', '=' * 80)
 
 
 
 	def _print_changes(self, changes_by_task):
 		for direction, qs_key, ms_key, x, xx in appconfig.SYNC_COLUMNS:
 			if changes_by_task[qs_key]:
-				print '\n', '-' * 80
-				print '{qs_key} / {ms_key}'.format(qs_key=qs_key, ms_key=ms_key)
-				print '\n'.join(changes_by_task[qs_key])
+				print('\n', '-' * 80)
+				print('{qs_key} / {ms_key}'.format(qs_key=qs_key, ms_key=ms_key))
+				print('\n'.join(changes_by_task[qs_key]))
 		if qs_value:
 			userentity = self._users['by_shortname'].get(qs_value.lower())
 			if userentity:

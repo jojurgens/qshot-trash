@@ -3,6 +3,7 @@ Extract the *machine utilization* and *total peak* entries from Arnold logs.
 This is insanely slow and should not be useed except on job that are missing
 proper Job Highlights in teh Qube db.
 """
+from __future__ import print_function
 
 QUBE_JOBFOLDER = r'\\qlib.qvisten.no\qb_logs\job\%s000\%s'
 
@@ -64,10 +65,10 @@ def extract_from_arnold_logs(cached_jobs=None, ids=None, start_at=None, force_id
 
 			Path(jobfolder, 'qshot.pcl').write(job, pickle=True)
 			statement = ("UPDATE renderjob SET peak={peak}, cpu_use={cpu_use}, arnold_log=1, dirty=0 WHERE id={id}".format(**job))
-			print '\n%i of %i - %s sec' % (i+1, len(jobs), round(time.time()-tm, 3))
-			print '   status:{status}, peak:{peak}, name:{name}'.format(**job)
-			print '  ',jobfolder
-			print '  ',statement
+			print('\n%i of %i - %s sec' % (i+1, len(jobs), round(time.time()-tm, 3)))
+			print('   status:{status}, peak:{peak}, name:{name}'.format(**job))
+			print('  ',jobfolder)
+			print('  ',statement)
 			sqh.execute(statement)
 
 		elif job['dirty']:

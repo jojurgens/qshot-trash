@@ -1,4 +1,5 @@
 """This is still in use, but it's old shitcode that should be completely rewritten"""
+from __future__ import print_function
 
 
 # http://rowinggolfer.blogspot.no/2010/08/qtextedit-with-autocompletion-using.html
@@ -59,7 +60,7 @@ class LineEdit(QtGui.QLineEdit):
 	def focusOutEvent(self, event):
 		self.__debug2('')
 		super(LineEdit, self).focusOutEvent(event)
-		print 'focusOutEvent', self.objectName()
+		print('focusOutEvent', self.objectName())
 		self.looseFocus.emit(self, self.text())
 
 	def setDirty(self, state):

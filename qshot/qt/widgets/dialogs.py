@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function
 import sys
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.QtGui import QMessageBox
@@ -109,7 +110,7 @@ class TextDialog2(QtGui.QDialog): # from 2.7.6
 
 	def resizeEvent(self, event):
 		super(TextDialog, self).resizeEvent(event)
-		print self.width(), self.height()
+		print(self.width(), self.height())
 
 
 def showQuestion(parent, question, title='Question', default_yes=True):

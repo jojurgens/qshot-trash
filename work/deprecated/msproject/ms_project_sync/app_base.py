@@ -1,3 +1,4 @@
+from __future__ import print_function
 import qshot
 import qshot.core.application as application
 import qshot.core.preferences as prefs

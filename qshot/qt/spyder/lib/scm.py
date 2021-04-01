@@ -5,6 +5,7 @@
 # (see spyderlib/__init__.py for details)
 
 """SCM utilities"""
+from __future__ import print_function
 
 import os.path as osp
 
@@ -75,6 +76,6 @@ def run_scm_tool(path, tool):
 
 
 if __name__ == '__main__':
-    print get_scm_root(osp.dirname(__file__))
-    print get_scm_root(r'D:\Python\ipython\IPython\frontend')
+    print(get_scm_root(osp.dirname(__file__)))
+    print(get_scm_root(r'D:\Python\ipython\IPython\frontend'))
     run_scm_tool(r'D:\Python\userconfig\userconfig', 'commit')

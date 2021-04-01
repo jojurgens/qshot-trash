@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = ['FilmStripDelegate']
 
 import time
@@ -101,7 +102,7 @@ class _PixmapThread(QtCore.QThread):
 				except AttributeError as err:
 					break # probably shutting down
 				except Exception as err:
-					print 'WHAT THE SHITFUCK', repr(err)
+					print('WHAT THE SHITFUCK', repr(err))
 
 
 class _FilmStripMixin(BaseDelegate):
@@ -603,7 +604,7 @@ if 1:
 		imageHeight = filmstrip['imageHeight'] / scaleFactor
 
 		if crop is None:
-			print 'crop is none'
+			print('crop is none')
 			return
 
 		pixmap = pixmap.copy(*crop)

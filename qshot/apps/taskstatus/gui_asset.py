@@ -1,3 +1,4 @@
+from __future__ import print_function
 # ------------------------------------------------------------------------------
 # set sys.path
 import os,sys,imp,time
@@ -73,7 +74,7 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None, ignore_t
 		query, result, all_records = _asset_query(ignore, ignore_types, projectname)
 	else:
 		query, result, all_records = _shot_query(ignore, projectname)
-	print 'shotcount query', round(time.time()-tm, 3)
+	print('shotcount query', round(time.time()-tm, 3))
 
 	shots_and_steps, all_known_steps, row = {}, [], None
 	for row in result:
@@ -116,7 +117,7 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None, ignore_t
 			data[step][status]['frames'] += row['cut_duration']
 		found_tasks_on.append((step, row['id']))
 		shots[row['code']] = row
-	print 'shotcount A', round(time.time()-tmx, 3)
+	print('shotcount A', round(time.time()-tmx, 3))
 
 
 ##	tm_tits = time.time()
@@ -164,7 +165,7 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None, ignore_t
 				seqs = [s['seqname'] for s in entry['entities']]
 				entry['sequences'] = sorted(set(seqs))
 				#seqs = map(seqnum, sorted(list(seqs)))
-		print 'shotcount C', round(time.time()-tmx, 3)
+		print('shotcount C', round(time.time()-tmx, 3))
 
 	elif entity_type=='Asset':
 		counts = {}
@@ -194,7 +195,7 @@ def shotcount(entity_type, projectname, total_frames=None, ignore=None, ignore_t
 		    'total_frames': 22
 		}
 
-	print 'shotcount total', round(time.time()-tm, 3)
+	print('shotcount total', round(time.time()-tm, 3))
 	return result
 
 def _shot_query(ignore, projectname):
@@ -334,7 +335,7 @@ class StatusGrid(Controller):
 				try:
 					seq = float(seq[1:])
 				except:
-					print 'FAIL', seq
+					print('FAIL', seq)
 			else:
 				seq = int(seq[1:4])
 			return str(seq)
@@ -600,7 +601,7 @@ class StatusWidget(QtGui.QWidget):
 		self._update_total_count()
 		self.grid.refresh(self.data)
 
-		print 'grid refresh', round(time.time()-tm, 3)
+		print('grid refresh', round(time.time()-tm, 3))
 		self.setCursor(Qt.ArrowCursor)
 
 
@@ -741,7 +742,7 @@ class _LazyWidget(QtGui.QFrame):
 			layout.setContentsMargins(SPACE,SPACE,SPACE,SPACE)
 			layout.addWidget(self.child_widget)
 
-			print '\n\nBUILT LAZY TAB', self.child_widget.__class__.__name__, round(time.time()-tm, 3)
+			print('\n\nBUILT LAZY TAB', self.child_widget.__class__.__name__, round(time.time()-tm, 3))
 		return self.child_widget
 
 
@@ -862,7 +863,7 @@ def main(parent=None, show=False):
 
 if __name__=='__main__':
 	def on_selection_changed(*x):
-		print 'SELECTION CHANGED', x
+		print('SELECTION CHANGED', x)
 	window = main()
 	import qshot.qt.darkscheme as scheme
 	darkScheme = scheme.DarkScheme(style='plastique')

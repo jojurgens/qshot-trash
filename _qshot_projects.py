@@ -1,6 +1,7 @@
 # -*- coding: utf-8-*-
 # 2020-09-23 11.28.12
 
+from __future__ import print_function
 PROJECTS = {'2020_for_our_air': {'code': '2020_for_our_air',
                       'fps': None,
                       'id': 1211,

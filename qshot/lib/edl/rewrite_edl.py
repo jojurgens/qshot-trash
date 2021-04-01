@@ -1,3 +1,4 @@
+from __future__ import print_function
 # ------------------------------------------------------------------------------
 # set sys.path
 import sys
@@ -8,7 +9,7 @@ from qshot import Path
 
 if __name__=='__main__':
 	while 1:
-		print 'Please enter a filepath, or drag and drop an edl here, then press Enter:'
+		print('Please enter a filepath, or drag and drop an edl here, then press Enter:')
 		edlFile = raw_input('')
 		edlFile = edlFile.replace('"','')
 		#edlFile = r"N:\knutsen\editorial\publish\edl_reels\Knutsen - Whole Movie - 2015-04-29.edl"
@@ -32,12 +33,12 @@ if __name__=='__main__':
 			lines.append('')
 
 			if len(cut.lines)>2:
-				print 'WARNING: More than two lines in edl entry for cut %i (%s)' % (cut.number, cut.edit_in)
+				print('WARNING: More than two lines in edl entry for cut %i (%s)' % (cut.number, cut.edit_in))
 
 		text = '\n'.join(lines)
 		pth = Path(edlFile).replace('.edl','-REWRITE.edl').replace('.EDL','-REWRITE.edl')
 		Path(pth).write(text)
-		print '\nSaved '+pth
-		print '-' * 80
+		print('\nSaved '+pth)
+		print('-' * 80)
 
 

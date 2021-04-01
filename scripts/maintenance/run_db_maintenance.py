@@ -1,3 +1,4 @@
+from __future__ import print_function
 import subprocess, os, time
 import datetime as dt
 
@@ -33,13 +34,13 @@ if __name__=='__main__':
 			while i==1:
 				stdout = process.stdout.readline().strip()
 				if stdout:
-					print stdout
+					print(stdout)
 				else:
 					i = 0
 
 			out = process.stdout.readlines()
 			for ln in process.stdout:
-				print ln
-			print process.communicate()
-		print dt.datetime.now(), 'Done, sleeping'
+				print(ln)
+			print(process.communicate())
+		print(dt.datetime.now(), 'Done, sleeping')
 		time.sleep(300)

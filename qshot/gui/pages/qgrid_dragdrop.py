@@ -1,3 +1,4 @@
+from __future__ import print_function
 from qshot import Path
 from qshot import api
 import qshot.thumbnail
@@ -309,9 +310,9 @@ def __setupNukeDrag2(entity_type, entities, mimeData):
 				i += 70
 			else:
 				i += 40
-			print entry
+			print(entry)
 			nuke_readNode_text.append(entry)
-			print entry
+			print(entry)
 
 	mimeData.setText('\n'.join(nuke_readNode_text))
 
@@ -403,5 +404,5 @@ class DragDropOptionsDialog(QtGui.QDialog):
 				widget = getattr(self.gui, '%s_%s' % (ent, x))
 				if widget.isChecked():
 					dragOptions[ent] = x
-		print dragOptions
+		print(dragOptions)
 		super(DragDropOptionsDialog, self).accept()

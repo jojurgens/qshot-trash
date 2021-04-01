@@ -1,3 +1,4 @@
+from __future__ import print_function
 MSPROJECT_NAMES = """Bobby Banana
 Billy Bazooka
 """.split('\n')
@@ -6,7 +7,7 @@ users = User.find()
 users = dict((usr.name, usr) for usr in users)
 for line in MSPROJECT_NAMES:
 	if line not in users:
-		print line
+		print(line)
 	else:
 		users[line].ms_project_name = line
 User.commit()

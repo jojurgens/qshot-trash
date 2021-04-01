@@ -35,12 +35,13 @@ For example: ::
    +------+------------+-------+-----+------+
 
 """
+from __future__ import print_function
 
 import os, sys, time, imp
 
 
 if __name__=='__main__':
-	print 'Running query...'
+	print('Running query...')
 	class SwallowStdOut:
 		def write(self, string):
 			string #breakpoint
@@ -73,7 +74,7 @@ def main(jobs=None, print_=False, timing=True, tables=True):
 	result = []
 	for job in jobs:
 		if print_:
-			print '-'*70
+			print('-'*70)
 		if timing:
 			timing = qube_jobinfo3.calculate_durations(job) # inplace
 
@@ -87,10 +88,10 @@ def main(jobs=None, print_=False, timing=True, tables=True):
 		info.update(tables)
 
 		if print_:
-			print job['id'], job['name']
+			print(job['id'], job['name'])
 			##print info['new_name']
-			print info['text']
-			print info['more_text']
+			print(info['text'])
+			print(info['more_text'])
 		result.append(info)
 	return result
 
@@ -158,19 +159,19 @@ if __name__=='__main__':
 		job, info = main(sys.argv[1:])[0]
 		sys.stdout = original_sys_stdout
 
-		print info['name']
-		print info['more_text']
-		print
-		print info['text']
+		print(info['name'])
+		print(info['more_text'])
+		print()
+		print(info['text'])
 		raw_input('')
 	else:
 		jobids = [j['id'] for j in qb.jobinfo(status=['pending']) if 'arnold' in j['name']]
 		## ' '.join(map(str, jobids))
 		result = main(jobids)
 		for info in result:
-			print info['more_text']
-			print info['text']
-			print
+			print(info['more_text'])
+			print(info['text'])
+			print()
 ##	else:
 ##		#running_cache = qdb.execute_query("SELECT id FROM job WHERE status=336 AND name LIKE '%arnold%'")
 ##		#ids = [x['id'] for x in running_cache]

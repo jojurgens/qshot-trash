@@ -1,3 +1,4 @@
+from __future__ import print_function
 
 import os, sys, time
 import qshot
@@ -461,22 +462,22 @@ class EditScheme(QtGui.QDialog):
 		palette = self.parent().palette()
 		if what=='base':
 			COLORS.base
-			print 'base %s > %i' % (COLORS.base, value)
+			print('base %s > %i' % (COLORS.base, value))
 			COLORS.base = value
 		if what=='window':
-			print 'window %s > %i' % (COLORS.window, value)
+			print('window %s > %i' % (COLORS.window, value))
 			COLORS.window = value
 		if what=='text':
-			print 'text %s > %i' % (COLORS.text, value)
+			print('text %s > %i' % (COLORS.text, value))
 			COLORS.text = value
 		if what=='grid lines':
-			print 'gridLines %s > %i' % (look.colors.grid['gridLines'][0], value)
+			print('gridLines %s > %i' % (look.colors.grid['gridLines'][0], value))
 			look.colors.grid['gridLines'] = (value,value,value)
 		if what=='row light':
-			print 'rowLight %s > %i' % (look.colors.grid['rowLight'][0], value)
+			print('rowLight %s > %i' % (look.colors.grid['rowLight'][0], value))
 			look.colors.grid['rowLight'] = (value,value,value)
 		if what=='row dark':
-			print 'rowDark %s > %i' % (look.colors.grid['rowDark'][0], value)
+			print('rowDark %s > %i' % (look.colors.grid['rowDark'][0], value))
 			look.colors.grid['rowDark'] = (value,value,value)
 		if 'grid' in what or 'row' in what:
 			look.colors.grid['colors_updated_by_gui'] = True

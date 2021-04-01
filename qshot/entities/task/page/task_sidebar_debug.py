@@ -1,3 +1,4 @@
+from __future__ import print_function
 from functools import partial
 import pprint
 from qshot import constants as c
@@ -246,7 +247,7 @@ def _demo():
 			super(Demo, self).__init__(parent)
 
 		def resizeEvent(self, e):
-			print self.width(), self.height()
+			print(self.width(), self.height())
 			super(Demo, self).resizeEvent(e)
 
 		def setupUi(self, parent):
@@ -269,7 +270,7 @@ def _demo():
 			self.sidebar.mainLayout.insertWidget(1, QtGui.QLabel(''))
 
 		def sequence_selected(self, selected):
-			print 'sequence_selected', map(str, selected)
+			print('sequence_selected', map(str, selected))
 
 		def showEvent(self, event):
 			super(Demo, self).showEvent(event)

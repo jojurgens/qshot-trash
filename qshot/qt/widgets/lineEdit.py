@@ -1,3 +1,4 @@
+from __future__ import print_function
 from lineEdit2 import FunkyLineEdit as ClearableLineEdit
 from qshot.qt import Qt, QtCore, QtGui
 class DragDrop_LineEdit(ClearableLineEdit):
@@ -25,7 +26,7 @@ def makeDroppable(widget):
 			return QtGui.QLineEdit.event(self, event)
 
 	def eventFired(self, *args, **kwargs):
-		print 'DragDrop_LineEdit eventFired', args, kwargs
+		print('DragDrop_LineEdit eventFired', args, kwargs)
 
 	def keyPressEvent(self, event):
 		self.completion_items = ['abcd', 'def']
@@ -39,11 +40,11 @@ def makeDroppable(widget):
 			QtGui.QLineEdit.keyPressEvent(self, event)
 
 	def dragEnterEvent(self, e):
-		print 'dragEnterEvent'
+		print('dragEnterEvent')
 		e.acceptProposedAction()
 
 	def dragLeaveEvent(self, e):
-		print 'dragLeaveEvent'
+		print('dragLeaveEvent')
 		e.accept()
 
 	def dropEvent(self, e):

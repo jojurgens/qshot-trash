@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, warnings
 if __name__=='__main__':
 	# Add qshot to sys.path
@@ -43,7 +44,7 @@ def main(projectname, csv_path, entity_types=None, **kwargs):
 
 def run(*x):
 	import time
-	print '%s/tripletex_%s.csv' % (trip.CSV_DIR, 'sabeltann')
+	print('%s/tripletex_%s.csv' % (trip.CSV_DIR, 'sabeltann'))
 	if os.getenv("USERNAME").lower() == 'jo':
 		#main('sabeltann', r'S:\Schedule\jo\tripletex_Sabeltann_layout.csv')
 		main('sabeltann', '%s/tripletex_%s.csv' % (trip.CSV_DIR, 'sabeltann'))
@@ -51,17 +52,17 @@ def run(*x):
 		try:
 			main('sabeltann', '%s/tripletex_%s.csv' % (trip.CSV_DIR, 'sabeltann'))
 		except Exception as err:
-			print repr(err)
+			print(repr(err))
 			print("\n\nSomething's not right. I just can't do this, sorry.\nPress Enter to quit")
 			import time
 			time.sleep(1)
-			print ' '
+			print(' ')
 			time.sleep(1)
-			print ' '
+			print(' ')
 			time.sleep(1)
-			print ' '
+			print(' ')
 			time.sleep(1)
-			print 'I said I was sorry, okay?'
+			print('I said I was sorry, okay?')
 			time.sleep(1)
 			sys.exit(0)
 

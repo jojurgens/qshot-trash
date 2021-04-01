@@ -1,4 +1,5 @@
 from __future__ import division#, print_function
+from __future__ import print_function
 import datetime as dt
 """
 We have a sickening amount of time and date formatting code all over the place.
@@ -201,7 +202,7 @@ if __name__=='__main__':
 	one_year_8_months = (dt.datetime(2020, 1, 1) -
 	                      dt.datetime(2019, 2, 1))
 	ts3 = TimeString(one_year)
-	print ts3.yearstr()
+	print(ts3.yearstr())
 	
 	# years 
 	ts3
@@ -212,9 +213,9 @@ if __name__=='__main__':
 		ts = TimeString(value, **kwargs)
 		value = TimeString(value, **kwargs).text
 		if comment:
-			print label+ts.text+' '+comment
+			print(label+ts.text+' '+comment)
 		else:
-			print label+ts.text, ts.values()
+			print(label+ts.text, ts.values())
 
 	_doprint('     0.2     ', 0.2)
 	_doprint('     0.4     ', 0.4)

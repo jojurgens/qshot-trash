@@ -1,3 +1,4 @@
+from __future__ import print_function
 __all__ = ['addWidgetToolTips', 'createSpacer', 'findTopParent', 'getComboValue',
            'getValue', 'makeAction', 'makeBrush', 'makeColor', 'setComboValue',
            'setTextColor', 'setTip', 'setValue', 'setValue2', 'setWidgetBackground']
@@ -489,11 +490,11 @@ def findByAddress(parent, address=''):
 			#seen.append(w)
 			if hasattr(w, 'objectName'):
 				try:
-					print w.objectName(), w
+					print(w.objectName(), w)
 				except UnicodeEncodeError:
-					print w
+					print(w)
 			else:
-				print w
+				print(w)
 
 			widgetAddress = hex(id(w))[:-1]
 			if widgetAddress.lower() == address:
@@ -521,14 +522,14 @@ def findByAddress(parent, address=''):
 				continue
 			#seen.append(w)
 			if getattr(w, 'styleSheet', None):
-				print '\n------------------------------------------------------\n',w.styleSheet()
+				print('\n------------------------------------------------------\n',w.styleSheet())
 				if hasattr(w, 'objectName'):
 					try:
-						print w.objectName(), w
+						print(w.objectName(), w)
 					except UnicodeEncodeError:
-						print w
+						print(w)
 				else:
-					print w
+					print(w)
 
 			widgetAddress = hex(id(w))[:-1]
 			if widgetAddress.lower() == address:

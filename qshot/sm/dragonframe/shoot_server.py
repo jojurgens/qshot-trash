@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, sys
 import socket
 import traceback
@@ -149,7 +150,7 @@ def handle_request(text):
         capture_complete(data)
     else:
         if data['action']=='SHOOT':
-            print
+            print()
         print(message.format(**data))
 
 def run():

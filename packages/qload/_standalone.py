@@ -1,3 +1,4 @@
+from __future__ import print_function
 from qshot.qt import QtGui
 from qload import application
 from qload import overrides
@@ -75,7 +76,7 @@ AND projectname='{}'""".format(projectname)
 			if pubs:
 				pubs = sorted(pubs, key=lambda x: x['created_at'])
 				pubs.reverse()
-				print projectname, pf['code'], pubs[0]['code']
+				print(projectname, pf['code'], pubs[0]['code'])
 				statement = ('UPDATE ProjectFile SET _thumbnail="%s" WHERE id=%i'
 							 % (pubs[0]['_thumbnail'], pf['id']))
 				api.execute_query(statement)
@@ -106,7 +107,7 @@ def batch_register_projectfiles(projects):
 		for i, ass in enumerate(assets):
 			if i % 20 == 0 and i>0:
 				print('')
-			print(i+1),
+			print((i+1), end=' ')
 			#print('DO ASSET %i of %i: %s: %s (%s)' % (i+1, len(assets), ass['projectname'], ass['code'], ass['id']))
 			files = assp.default_files(ass, flatten=True)
 			for f in files:

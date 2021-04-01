@@ -6,6 +6,7 @@ conda install -y sqlalchemy
 conda install fire -y -c conda-forge
 conda install -y -c conda-forge google-api-python-client
 """
+from __future__ import print_function
 
 # df['broader_category'] = df['category_slug'].str.split('/').str.get(0)
 # df['created_at'] = pd.to_datetime(df['created_at'])
@@ -156,7 +157,7 @@ def main(dry_run=False):
     df_mapped = map_columns(df_csv)
     csvdata = sorted(df_mapped.to_dict('records'), key=lambda x: x['submitted'])
 
-    print '-'*100
+    print('-'*100)
     exists,new = [], []
     for c in csvdata:
         ##for col in Candidate.columns():
@@ -172,7 +173,7 @@ def main(dry_run=False):
             exists.append(c)
             continue#print 'EXISTS', c['code']
         else:
-            print 'ADD CANDIDATE: ',c['code']
+            print('ADD CANDIDATE: ',c['code'])
 
             c['email'] =  c['email'].lower()
             c['nationality'] =  c['nationality'].capitalize()
@@ -186,32 +187,32 @@ def main(dry_run=False):
                 cand.add_to_session()
             new.append(cand)
 
-    print '-'*100
+    print('-'*100)
     if exists:
-        print 'Skipping %i previously imported candidates' % len(exists)
+        print('Skipping %i previously imported candidates' % len(exists))
 
     if new:
-        print 'Importing %i candidates' % len(new)
+        print('Importing %i candidates' % len(new))
         if not dry_run:
             raw_input('Press any key to save changes')
             Candidate.commit()
-        print 'Saved %i new candidates' % len(new)
+        print('Saved %i new candidates' % len(new))
 
         message = "Imported ' + str(len(new))  + ' new candidates into qshot from website."
         url = "https://chat.googleapis.com/v1/spaces/n0BaRAAAAAE/messages?key=AIzaSyDdI0hCZtE6vySjMm-WEfRq3CPzqKqqsHI&token=i9Cv8EqEF-jXLpUYCN8qbn85zVA6GspypE8X43zAdd8%3D"
 
         os.system('"C:\Python27\python.exe" "S:\pipeline\carl\qchat_bot\gchat_sendMsgToUrl.py" "' + message + '" "' + url + '"')
     else:
-        print 'No new candidates'
+        print('No new candidates')
     time.sleep(1)
 
 
 if __name__=='__main__':
     main(dry_run=False)
-    print 'Download selfies'
+    print('Download selfies')
     import download_selfies
     download_selfies.main()
-    print 'Done'
+    print('Done')
     time.sleep(2)
 
 

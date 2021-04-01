@@ -1,6 +1,7 @@
+from __future__ import print_function
 import os, sys, time
 from os.path import dirname, normpath, join as joinpath
-print sys.argv
+print(sys.argv)
 
 try:
 	import qshot_deploy as qs
@@ -64,21 +65,21 @@ def command_help(arg_error=False):
 	if not arg_error and sys.argv[1] not in ('help','h', '-h','-help','--h','--help', '?'):
 		return True
 
-	print '-'*80
+	print('-'*80)
 	if arg_error:
-		print '\nERROR:\nMissing argument\n\n'
-	print 'Use the qshot command with any of the following arguments:\n'
+		print('\nERROR:\nMissing argument\n\n')
+	print('Use the qshot command with any of the following arguments:\n')
 	args = sorted([k for k,v in COMMANDS.items()
 	               if not v.startswith('http')])
-	print '    ' + '\n    '.join(sorted(COMMANDS.keys()))
-	print 'For example, use `qshot gui` to show the main Qshot window'
+	print('    ' + '\n    '.join(sorted(COMMANDS.keys())))
+	print('For example, use `qshot gui` to show the main Qshot window')
 
 	#print '\nTo launch web pages, use: qwiki, qmon, spiceworks, licenses, install'
 
 	if arg_error:
 		raw_input('\n\nPress Enter to quit')
-		print '-'*80
-	print '-'*80
+		print('-'*80)
+	print('-'*80)
 	return False
 
 def snapshot():
@@ -95,7 +96,7 @@ def snapshot_history(path):
 	panel.standalone(path, splashscreen=splash[1])
 
 def main():
-	print sys.argv
+	print(sys.argv)
 	if sys.argv[1] == 'snapshot':
 		snapshot()
 		return
@@ -133,7 +134,7 @@ def main():
 		webbrowser.open_new_tab(arg)
 
 	elif arg in COMMANDS:
-		print "Execute '%s'" % COMMANDS[arg]
+		print("Execute '%s'" % COMMANDS[arg])
 		os.startfile(COMMANDS[arg])
 
 	else:

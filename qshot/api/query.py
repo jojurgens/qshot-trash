@@ -1,3 +1,4 @@
+from __future__ import print_function
 # 3.0
 __all__ = ['QuerySet','validate_fancyfilters']
 import os, time
@@ -347,8 +348,8 @@ class QuerySet(object):
 			raise TypeError('separator argument goes last')
 		formatted = self.format_query(self.query)
 		if separator:
-			print('-'*80) + '# 23452'
-		print formatted
+			print(('-'*80) + '# 23452')
+		print(formatted)
 
 	def format_query(self, pretty=True):
 		return sqh.format_query(self.query, pretty=pretty)

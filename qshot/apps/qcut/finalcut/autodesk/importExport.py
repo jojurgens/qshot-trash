@@ -3,6 +3,7 @@ Maya's EDL Importer and Exporter. Reads data from a format-specific EDL
 translator and generates the appropriate shots and tracks in Maya. Or vice
 versa.
 """
+from __future__ import print_function
 import os
 import re
 import tempfile
@@ -112,7 +113,7 @@ class ImportExport(object):
 			try: # jj catch
 				os.remove(self.errorFileName)
 			except Exception as err:
-				print err
+				print(err)
 
 		errorFmt = logging.Formatter("EDL Import: %(message)s")
 		warningFmt = logging.Formatter("%(levelname)s %(message)s")

@@ -6,6 +6,7 @@ everything down to ONE method.
 
 Set qshot.config.debug2.grid_save_refactor to True to enable this.
 """
+from __future__ import print_function
 import qshot
 from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
@@ -241,7 +242,7 @@ def PAGE_command_delegator(self, what, args):
 ##			scratch.save_MULTI_SHITBANG(self, **args)
 		GRID_onDataChanged(self.pageGrid, caller='save'+'_multiple_jan2017', **args)
 		if 'tm' in args:
-			print '_command_delegator SAVE',round(time.time()-args['tm'], 3), 'sec:'
+			print('_command_delegator SAVE',round(time.time()-args['tm'], 3), 'sec:')
 
 
 

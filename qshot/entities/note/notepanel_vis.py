@@ -1,3 +1,4 @@
+from __future__ import print_function
 import warnings
 import qshot
 from qshot.qt import Qt, QtGui
@@ -116,7 +117,7 @@ if 1:
 			if hasattr(gui, k):
 				getattr(gui,k).setVisible(False)
 			else:
-				print 'gone::',k
+				print('gone::',k)
 
 		# hide ugly debug lineEdits
 		for k,v in gui.__dict__.items():

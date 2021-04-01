@@ -1,10 +1,11 @@
+from __future__ import print_function
 import os, sys, time
 TM = time.time()
 tm = time.time()
 
 
 def _printTime(what, tm):
-	print '%s: %s seconds (%s total)' % (what, round(time.time()-tm, 5), round(time.time()-TM, 5))
+	print('%s: %s seconds (%s total)' % (what, round(time.time()-tm, 5), round(time.time()-TM, 5)))
 	return time.time()
 
 from qshot.qt import QtCore, QtGui, getWindowParent
@@ -241,7 +242,7 @@ class q_MainWindow(object):
 		'''Triggered when main window is closed. If running as child of another
 		window or systray, only hides window and ignores close request.'''
 		if hasattr(self, 'windowConfig') and self.windowConfig.get('childProcess') is True:
-			print 'q_MainWindow.closeEvent(%s)' % event
+			print('q_MainWindow.closeEvent(%s)' % event)
 			event.ignore()
 			self.window.hide()
 
@@ -274,7 +275,7 @@ class q_MainWindow(object):
 			action.triggered.connect(lambda x: help(url))
 
 		def help(what):
-			print what
+			print(what)
 			url = 'http://doc.qt.nokia.com/latest/%s' % what
 			import webbrowser
 			webbrowser.open_new_tab(url)
@@ -324,13 +325,13 @@ class q_MainWindow(object):
 		for k in sorted(self.__dict__.keys()):
 			v = self[k]
 			if isinstance(v, QtGui.QLineEdit):
-				print k.ljust(25, '.')+v.text()
+				print(k.ljust(25, '.')+v.text())
 			elif isinstance(v, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)):
-				print k.ljust(25, '.') + str(v.value())
+				print(k.ljust(25, '.') + str(v.value()))
 			if isinstance(v, QtGui.QComboBox):
-				print k.ljust(25, '.') + str(v.currentText())
+				print(k.ljust(25, '.') + str(v.currentText()))
 			if isinstance(v, QtGui.QRadioButton):
-				print k.ljust(25, '.') + str(v.isChecked())
+				print(k.ljust(25, '.') + str(v.isChecked()))
 
 	def textWindow(self, title, text, **kwargs):
 		'''Shows a Qscintilla (or just plain QTextBrowser if QScintilla is not

@@ -4,6 +4,7 @@ from Qube's db. This was used on Elias for various pivot table and Pandas/Jupyte
 stuff, but needs a MASSIVE cleanup. Not currently in use.
 """
 from __future__ import division
+from __future__ import print_function
 import time, sys
 import datetime as dt
 import csv
@@ -168,8 +169,8 @@ class QubeJobList(object):
 				self.AGENDAS[job[0]['id']] = job[0]['agenda']
 				self.SUBJOBS[job[0]['id']] = job[0]['subjobs']
 
-		print 'Got %i jobs and %i agendas from database in %s seconds' \
-		      % (len(self.JOBS), self._agenda_count(), round(time.time()-tm, 3))
+		print('Got %i jobs and %i agendas from database in %s seconds' \
+		      % (len(self.JOBS), self._agenda_count(), round(time.time()-tm, 3)))
 
 	def extract_job_data(self):
 		tm = time.time()
@@ -180,8 +181,8 @@ class QubeJobList(object):
 			jobdata = extract_job_data(job, self.AGENDAS.get(job['id']),
 			                           self._job_columns)
 			self.JOB_SUMMARIES.append(jobdata)
-		print 'Parsed %i jobs in %s seconds' \
-		      % (len(self.JOBS), round(time.time()-tm, 3))
+		print('Parsed %i jobs in %s seconds' \
+		      % (len(self.JOBS), round(time.time()-tm, 3)))
 
 	def extract_agenda_data(self):
 		tm = time.time()
@@ -189,8 +190,8 @@ class QubeJobList(object):
 		for job in self.JOBS:
 			data = extract_agenda_data(job['agenda'])
 			self.AGENDA_SUMMARIES[job['id']] = data
-		print 'Parsed %i agendas for %i jobs in %s seconds' \
-		      % (self._agenda_count(), len(self.AGENDAS), round(time.time()-tm, 3))
+		print('Parsed %i agendas for %i jobs in %s seconds' \
+		      % (self._agenda_count(), len(self.AGENDAS), round(time.time()-tm, 3)))
 
 	def extract_subjob_data(self):
 		tm = time.time()
@@ -198,8 +199,8 @@ class QubeJobList(object):
 		for job in self.JOBS:
 			data = extract_subjob_data(job['subjobs'])
 			self.SUBJOB_SUMMARIES[job['id']] = data
-		print 'Parsed %i subjobs for %i jobs in %s seconds' \
-		      % (self._agenda_count(), len(self.AGENDAS), round(time.time()-tm, 3))
+		print('Parsed %i subjobs for %i jobs in %s seconds' \
+		      % (self._agenda_count(), len(self.AGENDAS), round(time.time()-tm, 3)))
 
 	def save_pickle(self,
 	                complete_agenda_data=PICKLE_COMPLETE_AGENDA_DATA,
@@ -238,8 +239,8 @@ class QubeJobList(object):
 		if agenda_pickle:
 			self.AGENDAS = Path(ag2enda_pickle).read(pickle=True)
 
-		print 'Read %i jobs and %i agendas in %s seconds' \
-		      % (len(self.JOBS), self._agenda_count(), round(time.time()-tm, 3))
+		print('Read %i jobs and %i agendas in %s seconds' \
+		      % (len(self.JOBS), self._agenda_count(), round(time.time()-tm, 3)))
 
 	def save_csv(self):
 		with open(self._cachedir + '/jobs.csv', 'w') as csvfile:
@@ -423,9 +424,9 @@ def calculate_durations(job):
 				agenda_data['cumulative'] += x['timecumulative']
 				x['timecumulative_min'] = x['timecumulative'] / 60
 				##elapsedSeconds_avg += elapsedSeconds
-				print '{name}: {host} {mins}'\
+				print('{name}: {host} {mins}'\
 				      .format(name=x['name'], host=x['host'].rjust(15),
-				              mins = int(x['timecumulative_min']))
+				              mins = int(x['timecumulative_min'])))
 
 				agenda_data['workers_cumulative'].setdefault(x['host'], [0, 0])
 				#agenda_data['worker_average'].setdefault(x['host'], [0, 0])
@@ -511,7 +512,7 @@ def calculate_durations(job):
 	if timings['agenda_average'] and  timings['subjob_average'] \
 	   and timings['agenda_average'].seconds - timings['subjob_average'].seconds < -1000:
 		timings
-	print '-'*80 # timings['agenda_average'].seconds - timings['subjob_average'].seconds < -100
+	print('-'*80) # timings['agenda_average'].seconds - timings['subjob_average'].seconds < -100
 
 ##	for ag in job['agenda']:
 ##		print 'agenda id/timecumulative:', ag['id'], ag['timecumulative'] / 60
@@ -540,7 +541,7 @@ def calculate_durations(job):
 	          #'agenda_data_worker_average']
 	          'timetotal',
 	          ]:
-		print k.ljust(25,'.')+str(timings[k])
+		print(k.ljust(25,'.')+str(timings[k]))
 
 	[locals().pop(x,None) for x in ('k', 'host', 'seconds', 'agenda_count', 'agenda',
 	                                'subjobs_count', 'prefix', 't', 'tally_key')]

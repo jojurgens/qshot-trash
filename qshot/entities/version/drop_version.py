@@ -1,3 +1,4 @@
+from __future__ import print_function
 from scan_folders4 import *
 
 def drop_version(shot, dropped):
@@ -73,4 +74,4 @@ if __name__=='__main__':
 	shot_id = sys.argv[1]
 	folders = sys.argv[2:]
 	for versions in drop_version(int(shot_id), folders):
-		print 'YIELD',shot_id, versions
+		print('YIELD',shot_id, versions)

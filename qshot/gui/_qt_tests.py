@@ -1,3 +1,4 @@
+from __future__ import print_function
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 QTest = qshot.qt._import_qtest()
@@ -119,8 +120,8 @@ def cycleAllPages(window):
 	try:
 		setPage('Note')
 	except Exception as err:
-		print 'QTEST NOTE PAGE FAIL'
-		print repr(err)
+		print('QTEST NOTE PAGE FAIL')
+		print(repr(err))
 
 	#page = window.setPage('Asset')
 	def testAsset():
@@ -221,7 +222,7 @@ def clickGridTest(window, clicks=100, doubleClick=False):
 		else:
 			y += 1
 		QtGui.QApplication.processEvents() # ok
-		print i, view.selectedIndexes()
+		print(i, view.selectedIndexes())
 
 def processEvents():
 	QtGui.QApplication.processEvents()

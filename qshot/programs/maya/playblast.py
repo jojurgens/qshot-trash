@@ -4,6 +4,7 @@ Should warn if wrong shotname
 Warn if shot doesnt exist in Qshot
 
 """
+from __future__ import print_function
 __all__ = ['PlayBlast', 'blastRestore', 'blastSetup', 'getBlastPanel',
            'remove_redundant_frames', 'rvpush']
 
@@ -18,7 +19,7 @@ import socket
 from random import randint
 def ppformat(x):
 	from pprint import pformat
-	print pformat(x)
+	print(pformat(x))
 
 if 'maya' in sys.executable.lower():
 	import pymel.all as p
@@ -40,7 +41,7 @@ import qshot.programs.maya.commands as commands
 try:
 	import qshot.programs.maya.playblast_qube as playblast_qube # This is TOTALLY deprecated!
 except:
-	print 'ERROR: import qshot.programs.maya.playblast_qube'
+	print('ERROR: import qshot.programs.maya.playblast_qube')
 import qshot.projectpaths.projectpaths as prp
 import qshot.projectpaths.resolve_path as resolve_path
 import qshot.sql.helpers as sqh
@@ -167,7 +168,7 @@ class PlayBlast(object):
 		if PUBLISH:
 			self.publish = publish.MayaPublish()
 			if self.publish.reject:
-				print 'Playblast cancelled'
+				print('Playblast cancelled')
 				return
 		self.panel = getBlastPanel()
 		self.runConfig = {
@@ -260,7 +261,7 @@ class PlayBlast(object):
 		tmm = time.time()-TM
 		message = 'Finished blasting %s shots in %s' % (len(self.blasts), h.sec2str(tmm))
 		p.confirmDialog(t='Playblast done', m=message)
-		print message
+		print(message)
 		p.mel.trace(message)
 
 		self._restoreAfterBlast(currentSelection, currentTimeRange)
@@ -271,7 +272,7 @@ class PlayBlast(object):
 		msg = ("PlayBlast.doBlast('{seqname}', '{shotName}', '{camera}', "
 		       "{start}, {end}, '{filepath}')").format(**locals())
 		self.__log.info(("PlayBlast.doBlast > {shotName} {camera} {start}-{end}").format(**locals()))
-		print msg
+		print(msg)
 		tm = time.time()
 		filepath.parent.mkdir()
 
@@ -293,7 +294,7 @@ class PlayBlast(object):
 			p.mel.eval('isolateSelect -state 0 '+self.panel)
 		except Exception as err:
 			qscripts.REPORTER.report_exception()
-			print 'isolate select error:', repr(err)
+			print('isolate select error:', repr(err))
 		p.setFocus(self.panel)
 
 		# DO THE BLAST
@@ -303,9 +304,9 @@ class PlayBlast(object):
 		else:
 			BLAST = p.mel.eval(cmd)
 
-		print '// result:', BLAST
+		print('// result:', BLAST)
 		message = "Blasted '%s' to '%s' in %s seconds" % (shotName, filepath, round(time.time()-tm))
-		print message
+		print(message)
 		p.mel.trace(message)
 		self.__log.debug(message)
 		return BLAST
@@ -354,10 +355,10 @@ class PlayBlast(object):
 			return self.updateQshotStandalone(projectname, shotName)
 
 		self.__log.debug("PlayBlast.updateQshot('%s')" % shotName)
-		print("PlayBlast.updateQshot('%s')") % shotName
+		print(("PlayBlast.updateQshot('%s')") % shotName)
 
-		print '-'*80
-		print 'UPDATE QSHOT VERSION'
+		print('-'*80)
+		print('UPDATE QSHOT VERSION')
 
 		if not qshot.DEBUGMODE:
 			import qshot.sql.helpers as sqh
@@ -373,10 +374,10 @@ class PlayBlast(object):
 				scan_folders4.scan_shot(projectname, shotName, self.step,
 					                    refresh_thumbnail=self.config['updateThumbnails'])
 			except:
-				print 'UPDATE QSHOT FAILED'
-				print repr(err)
-		print 'UPDATE QSHOT DONE'
-		print '-'*80
+				print('UPDATE QSHOT FAILED')
+				print(repr(err))
+		print('UPDATE QSHOT DONE')
+		print('-'*80)
 
 	def updateQshotStandalone(self, projectname, shotName):
 		import qshot.entities.version.scan_folders_command_4 as pyscript
@@ -399,8 +400,8 @@ class PlayBlast(object):
 	def submitQube(self, projectname, shot, seqname, shotName, start, end, step, version, blasted):
 		# This wasnt supposeed to be called, and it fails in any case
 		return
-		print("PlayBlast.submitQube('{projectname}', SHOT, '{seqname}', '{shotName}', "
-		       "{start}, {end}, '{step}', '{version}', '{blasted}')").format(**locals())
+		print(("PlayBlast.submitQube('{projectname}', SHOT, '{seqname}', '{shotName}', "
+		       "{start}, {end}, '{step}', '{version}', '{blasted}')").format(**locals()))
 
 		version_name = '{shotName}_{step}_{version}'.format(**locals())
 		reload(playblast_qube)
@@ -412,8 +413,8 @@ class PlayBlast(object):
 			audio = audioNodes[0].filename.get()
 			audioOffset = shot['sequenceStartFrame']
 
-		print '-'*80
-		print 'SUBMIT MOVIE'
+		print('-'*80)
+		print('SUBMIT MOVIE')
 		args = dict(
 		    jobname     = projectname + ': playblast ' + version_name,
 		    source      = blasted,
@@ -425,8 +426,8 @@ class PlayBlast(object):
 		    audio       = audio,
 		    audio_offset= audioOffset)
 		playblast_qube.submit_rvio(**args)
-		print 'SUBMIT MOVIE DONE'
-		print '-'*80
+		print('SUBMIT MOVIE DONE')
+		print('-'*80)
 
 
 	def _onCancel(self, deprecatedArg=False, selection=None, timeRange=None):
@@ -449,7 +450,7 @@ class PlayBlast(object):
 		message = ('Playblasting was cancelled %s.\n'
 		           'If this happened by accident, you can restart blasting of %s.')\
 		           % (message_1, message_2)
-		print message
+		print(message)
 
 		if p.window('PlayblastDiedWarning',q=1, ex=1):
 			p.deleteUI('PlayblastDiedWarning')
@@ -674,10 +675,10 @@ def rvpush(tag, i, filepath, start, end, audioPath=None, audioOffset=None, fps=2
 ##	        'audioOffset': audioOffset / (fps * -1)
         }
 
-	print '*'*80
+	print('*'*80)
 	subprocess.Popen(cmd, creationflags=0x08000000)
-	print cmd
-	print '*'*80
+	print(cmd)
+	print('*'*80)
 
 
 
@@ -693,14 +694,14 @@ def remove_redundant_frames(filepath, start, real_end, end, real_start):
 			framenum = int(splat[1])
 		except Exception as err:
 			qscripts.REPORTER.report_exception()
-			print 'ERROR', f
-			print err
+			print('ERROR', f)
+			print(err)
 			continue
 		if framenum < start:
-			print 'Remove frame before in point:', framenum, '- cut in/out:', real_start, real_end, '- w handles:', start,end
+			print('Remove frame before in point:', framenum, '- cut in/out:', real_start, real_end, '- w handles:', start,end)
 			files_outside_range.append(f)
 		if framenum > end:
-			print 'Remove frame after out point:', framenum, '- cut in/out:', real_start, real_end, '- w handles:', start,end
+			print('Remove frame after out point:', framenum, '- cut in/out:', real_start, real_end, '- w handles:', start,end)
 			files_outside_range.append(f)
 	if files_outside_range:
 		move_to = filepath.parent / '.trash'

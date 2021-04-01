@@ -1,3 +1,4 @@
+from __future__ import print_function
 import qshot
 import scan_folders4 as scan
 from qshot.sql.model import Version
@@ -23,7 +24,7 @@ def set_layer(projectname='', step='', versions=None, commit=True):
 			continue
 		versiondir, code, layer = scan.CODE('odd', v.step, v.shotname, v.path_base)
 		if v.layer != layer:
-			print 'Change %s %s > %s' % (v, v.layer, layer)
+			print('Change %s %s > %s' % (v, v.layer, layer))
 			x = v.step, v.shotname, v.path_base
 			scan.CODE('odd', *x)
 			v.layer = layer
@@ -38,7 +39,7 @@ def set_shotname(projectname='', step='', versions=None, commit=True):
 
 	for v in versions:
 		if v.shotname != v.shot.code:
-			print 'set shotname',v, v.shot.code
+			print('set shotname',v, v.shot.code)
 			v.shotname = v.shot.code
 		#else:
 		#	'shotname ok', v

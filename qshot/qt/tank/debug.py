@@ -4,6 +4,7 @@ https://github.com/shotgunsoftware/tk-multi-workfiles2/blob/master/python/tk_mul
 
 https://github.com/shotgunsoftware/tk-multi-workfiles2/blob/master/LICENSE
 """
+from __future__ import print_function
 
 # Copyright (c) 2015 Shotgun Software Inc.
 #
@@ -72,7 +73,7 @@ class GarbageMan(object):
                % (self.bytes_before, bytes_after, bytes_diff, obj_diff))
         #sg_app = sgtk.platform.current_bundle()
         #sg_app.log_debug(msg)
-        print message_prefix + msg
+        print(message_prefix + msg)
 
 def dbg_info(func):
     """
@@ -114,7 +115,7 @@ def dbg_info(func):
                % (bytes_before, bytes_after, bytes_diff, obj_diff))
         #sg_app = sgtk.platform.current_bundle()
         #sg_app.log_debug(msg)
-        print msg
+        print(msg)
         report_non_destroyed_qobjects()
 
         # return the result:
@@ -163,7 +164,7 @@ def monitor_qobject_lifetime(obj, *x, **xx):
         obj.destroyed.connect(
             partial(_on_qobject_destroyed,obj, objectName, parentName, 0))
     else:
-        print '%s has no destroyed method' % name
+        print('%s has no destroyed method' % name)
 
 def _on_qobject_destroyed(obj, objectName, parentName, uid):
     """
@@ -174,7 +175,7 @@ def _on_qobject_destroyed(obj, objectName, parentName, uid):
     :param uid:     Unique id of the QObject used to look it up in the monitored list
     """
     if not parentName:
-        print 'DESTROYING A POOR ORPHAN: '+objectName
+        print('DESTROYING A POOR ORPHAN: '+objectName)
     print("DESTROYED %s - parent: %s" % (objectName, parentName))
 ##    if qshot.QT_VERSION=='PySide2':
 ##        # In PySide2, we get 'Internal C++ object (QLabel) already deleted'

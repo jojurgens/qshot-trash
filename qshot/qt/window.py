@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, sys
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
@@ -270,7 +271,7 @@ class Dialog(QtGui.QMainWindow):
 	             horizontalLayout = True, wait=None):
 		assert parent is not None
 		QtGui.QDialog.__init__(self, parent)
-		print 'windows.Dialog is deprecated' # breakpoint 2015-09-02
+		print('windows.Dialog is deprecated') # breakpoint 2015-09-02
 		self._app_id = app_id
 		self.title = title
 
@@ -325,7 +326,7 @@ class Dialog(QtGui.QMainWindow):
 
 	def linkClicked(self, url):
 		#prinxt str(url.toString()) #PYSIDE
-		print 'Dialog.linkClicked', url
+		print('Dialog.linkClicked', url)
 
 	def addResource(self, url, pixmap):
 		self.textBox.addResource(QtGui.QTextBrowser.ImageResource,

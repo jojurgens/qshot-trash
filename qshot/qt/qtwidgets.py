@@ -1,3 +1,4 @@
+from __future__ import print_function
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 q = QtGui
@@ -79,13 +80,13 @@ class _Base(object):
 			q.QWidget.enterEvent(self, event)
 			self._mouseOver = True
 			self.repaint()
-			print 'enterEvent'
+			print('enterEvent')
 
 		def leaveEvent(self, event):
 			q.QWidget.enterEvent(self, event)
 			self._mouseOver = False
 			self.repaint()
-			print 'leaveEvent'
+			print('leaveEvent')
 
 		def paintEvent(self, event):
 			self.__class__.paintEvent(self, event)

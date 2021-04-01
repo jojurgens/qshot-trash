@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function
 __all__ = ['create_note', 'set_step', 'attach_image', 'save_annotated_image',
            'remove_annotated_image', 'find_notes_by_linked_entity']
 import sys, time
@@ -587,12 +588,12 @@ def _save_note_thumbnail(note, path): # bitch2
 		try:
 			thumbfile_new_name.delete()
 		except Exception as err:
-			print err
+			print( err)
 	try:
 		thumbfile.rename(thumbfile_new_name)
 		thumb['thumbnail_path'] = thumbfile_new_name
 	except Exception as err:
-		print err
+		print( err)
 	return thumb
 
 
@@ -856,7 +857,7 @@ def find_notes_by_linked_entity(link_type,
 			for x in seqnotes:
 				x['SEQNOTE_ON_SHOTS'] = parent_entity['seqname']
 			notes.extend(seqnotes)
-			print 'Add seq query {0:.2f}'.format(time.time()-tm)
+			pr int 'Add seq query {0:.2f}'.format(time.time()-tm)
 		return notes
 	else:
 		return query.all()

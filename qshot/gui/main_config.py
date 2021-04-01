@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, time, sys
 import warnings
 import qshot
@@ -149,7 +150,7 @@ class GuiConfig(object):
 					settings[k] = qsettings.value(k)
 				except TypeError as err:
 					# possibly a QVariant error, or switching PySide/PyQt
-					print 'ERROR Config.get_saved_settings:', repr(err)
+					print('ERROR Config.get_saved_settings:', repr(err))
 
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
 		# QS2, APRIL 2018
@@ -364,7 +365,7 @@ class GuiConfig(object):
 		for entlist in entitylists:
 			cnf = entlist.config_page
 			if not cnf:
-				print 'nada', entlist, entlist.selectedEntities()
+				print('nada', entlist, entlist.selectedEntities())
 				continue
 			key = (cnf['project']['id'], cnf['page_type'])
 			sel_ent_lists[key] = entlist.selectedEntities()

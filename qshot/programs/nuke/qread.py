@@ -1,3 +1,4 @@
+from __future__ import print_function
 raise DeprecationWarning('This is the old, deprecated version of QRead!')
 
 """
@@ -16,7 +17,7 @@ import qshot.loggers2 as _loggers
 debug = _loggers.getLogger('qread').debug
 
 def debug(x):
-	print x
+	print(x)
 
 PROJECTNAME = 666
 SET_RENDER_INFO = False
@@ -39,11 +40,11 @@ from qshot.lib.qpath import Path
 USERNAME = os.environ.get('USER', os.environ.get('USERNAME'))
 NUKE_SKIP_QREAD = os.environ.get('NUKE_SKIP_QREAD', USERNAME=='qube')
 
-print '-'*80
-print '[qread] - USERNAME:', USERNAME
-print '[qread] - env var NUKE_SKIP_QREAD:',os.environ.get('NUKE_SKIP_QREAD')
-print '[qread] - NUKE_SKIP_QREAD:', NUKE_SKIP_QREAD
-print '-'*80
+print('-'*80)
+print('[qread] - USERNAME:', USERNAME)
+print('[qread] - env var NUKE_SKIP_QREAD:',os.environ.get('NUKE_SKIP_QREAD'))
+print('[qread] - NUKE_SKIP_QREAD:', NUKE_SKIP_QREAD)
+print('-'*80)
 # ------------------------------------------------------------------------------
 
 # Defaults - move to global/project config
@@ -88,11 +89,11 @@ class DataLoader(object):
 			                               m.Version.status==None),
 			                        m.Version.code.like(shotname+'%'))\
 			                .order_by(m.Version.newest)
-		print '\n'+'='*80
+		print('\n'+'='*80)
 		sqh.print_query(query)
 		versions = query.all()
 		versions = sorted(versions, key=lambda v: v.newest)
-		print 'SQL RESULT: %s\n%s\n' % (versions, '='*80)
+		print('SQL RESULT: %s\n%s\n' % (versions, '='*80))
 
 		if as_list:
 			return versions
@@ -114,11 +115,11 @@ class DataLoader(object):
 			                               m.Version.status==None),
 			                        m.Version.shot_id==shot.id)\
 			                .order_by(m.Version.newest)
-		print '\n'+'='*80
+		print('\n'+'='*80)
 		sqh.print_query(query)
 		versions = query.all()
 		versions = sorted(versions, key=lambda v: v.newest)
-		print 'SQL RESULT: %s\n%s\n' % (versions, '='*80)
+		print('SQL RESULT: %s\n%s\n' % (versions, '='*80))
 
 		if as_list:
 			return versions
@@ -150,7 +151,7 @@ class Qread(object):
 		debug('')
 		args = locals().copy()
 		del(args['self'])
-		print '\n%s\nQread(**%s)' % ('.'*80, args)
+		print('\n%s\nQread(**%s)' % ('.'*80, args))
 		self.prnt = prnt
 		self.warnings = []
 		self.errors = []
@@ -220,18 +221,18 @@ class Qread(object):
 				values[key] = default
 
 		if self.highres_format and self.highres_output_path:
-			print "WARNING: 'highres_format' is ignored when 'highres_output_path' is passed as well"
+			print("WARNING: 'highres_format' is ignored when 'highres_output_path' is passed as well")
 		if self.lowres_format and self.lowres_output_path:
-			print "WARNING: 'lowres_format' is ignored when 'lowres_output_path' is passed as well"
+			print("WARNING: 'lowres_format' is ignored when 'lowres_output_path' is passed as well")
 
 		#for k, v in values
-		print pprint.pformat(values)
+		print(pprint.pformat(values))
 		return values
 
 
 	def apply(self, quiet=False): # do the magic
 		debug('APPLY')
-		print '3922: apply()'
+		print('3922: apply()')
 		#all_steps = any([x[0].startswith('STEP') for x in get_readnodes(
 		all_versions = self.loader.get_versions(self.projectname, self.shotname)
 		self.set_all_reader_paths(all_versions, quiet=quiet)
@@ -244,7 +245,7 @@ class Qread(object):
 
 		if self.warnings:
 			self.warnings = sorted(set(self.warnings))
-			print '\n'.join(self.warnings)
+			print('\n'.join(self.warnings))
 			#nuke.message('\n'.join(self.warnings))
 		return True
 
@@ -394,10 +395,10 @@ class Qread(object):
 	def set_reader_paths(self, node, versions, rpass):#, passname):
 		debug("set_reader_paths <%s> '%s' '%s'" % (node.name(), versions[0].code, rpass))
 		if node['disable'].value():
-			print 'Skipping disabled node', node['name'].value()
+			print('Skipping disabled node', node['name'].value())
 			return
-		print '-'*80
-		print '8791: set_reader_paths()'
+		print('-'*80)
+		print('8791: set_reader_paths()')
 		version = versions[-1]
 
 		# let's just assume these fuckers are exr - THIS USES OLD SHIT COCKSUCKER BAAAAAD CODE
@@ -409,9 +410,9 @@ class Qread(object):
 		# kongsberg hack hack hack
 		path = path.replace('-beauty', '-'+rpass)
 
-		print '    node:    ', node.name()
-		print '    path:    ', path
-		print '    version: ', version
+		print('    node:    ', node.name())
+		print('    path:    ', path)
+		print('    version: ', version)
 		for k in ['layer',
 		          'source_in',
 		          'source_out',
@@ -422,7 +423,7 @@ class Qread(object):
 		          'size',
 		          'status',
 		          'missing_frameranges',]:
-			print '         '+k.ljust(10),version[k]
+			print('         '+k.ljust(10),version[k])
 ##		print '         version: ', version
 ##		print '         cut_in:  ', version.source_in
 ##		print '         cut_out: ', version.source_out
@@ -457,7 +458,7 @@ class Qread(object):
 		debug('')
 		master = self.get_master()
 		if not master:
-			print Exception('Master not found')
+			print(Exception('Master not found'))
 			return
 		start, end = master[0]['first'].value(), master[0]['last'].value()
 		nuke.root().knob('first_frame').setValue(start)
@@ -471,7 +472,7 @@ class Qread(object):
 				#prinxt "render_info_node: '%s.%s' (%i)" %(self.render_info_node.name(),self.render_info_node['label'], len(self.version.summary))
 				self.render_info_node.knob('label').setValue(self.version.summary)
 			else:
-				print "MISSING render_info_node: '%s' (%i)" %(self.render_info_node, len(self.version.summary))
+				print("MISSING render_info_node: '%s' (%i)" %(self.render_info_node, len(self.version.summary)))
 
 
 	def get_master(self):
@@ -483,7 +484,7 @@ class Qread(object):
 
 	def get_output_paths(self):
 		debug('')
-		print '9230: get_output_paths()'
+		print('9230: get_output_paths()')
 		path_highres = self.highres_output_path \
 			or self.projectpaths.get('image_sequence_comp',
 				                     version=self.version_name,
@@ -493,8 +494,8 @@ class Qread(object):
 			or self.projectpaths.get('image_sequence_comp',
 				                     version=self.version_name,
 				                     format=self.lowres_format)
-		print '9231: get_output_paths()', path_highres
-		print '9232: get_output_paths()', path_lowres
+		print('9231: get_output_paths()', path_highres)
+		print('9232: get_output_paths()', path_lowres)
 		return path_highres, path_lowres
 
 
@@ -511,7 +512,7 @@ class Qread(object):
 			nuke.ask('Must have two writenodes named qWrite_master and qWrite_lowres')
 
 		if self.prnt and write_master:
-			print "node('%s')['file'].setValue('%s')" % (write_master.name(), path_highres)
+			print("node('%s')['file'].setValue('%s')" % (write_master.name(), path_highres))
 
 		if 'elias' in path_highres:
 			# fix stupid name later
@@ -579,20 +580,20 @@ class Qread(object):
 
 	def print_all(self):
 		debug('')
-		print 'root.first_frame', nuke.root().knob('first_frame').value()
-		print 'root.last_frame', nuke.root().knob('first_frame').value()
+		print('root.first_frame', nuke.root().knob('first_frame').value())
+		print('root.last_frame', nuke.root().knob('first_frame').value())
 
 		for n in self.readnodes.values():
-			print '\nReadNode', n.name()
+			print('\nReadNode', n.name())
 			for k in ('name', 'file', 'proxy', 'first', 'last', 'origfirst',
 					  'origlast', 'q_renderpass', 'q_version', 'label', 'postage_stamp'):
-				print '\t%s%s' % (k.ljust(20,'.'), n[k].value())
+				print('\t%s%s' % (k.ljust(20,'.'), n[k].value()))
 
 		#writenodes = dict([ (n.name(), n) for n in nuke.allNodes('Write')])
 		for w in nuke.allNodes('Write'):
-			print '\nWriteNode:', w.name()
+			print('\nWriteNode:', w.name())
 			for k in ('file', 'file_type'):
-				print '\t%s%s' % (k.ljust(20,'.'), w[k].value())
+				print('\t%s%s' % (k.ljust(20,'.'), w[k].value()))
 
 
 def get_readnodes(as_list=False, by_layer=False, warnings=None, errors=None): # todo: key by passname AND custom; id passes have same passname. key by layer as well?
@@ -629,7 +630,7 @@ def get_readnodes(as_list=False, by_layer=False, warnings=None, errors=None): # 
 			nodelist.append(n)
 
 	#nodes = dict([(n['q_renderpass'].value().lower(), n) for n in nodes])
-	print '8975: get_readnodes() - readNodes:',nodes.keys()
+	print('8975: get_readnodes() - readNodes:',nodes.keys())
 	if as_list:
 		return nodelist
 	return nodes
@@ -639,7 +640,7 @@ def get_writenodes():
 	debug('')
 	nodes = nuke.allNodes('Write')
 	nodes = dict([(n['name'].value().lower(), n) for n in nodes])
-	print '3921: get_writenodes() - readNodes:',nodes.keys()
+	print('3921: get_writenodes() - readNodes:',nodes.keys())
 	return nodes
 
 
@@ -662,7 +663,7 @@ def set_focus_locator(projectname, seq, shot, warnings=None, errors=None):
 	if not Path(path_camera).exists():
 		path_camera = 'P:/{projectname}/footage/{seq}/anim/cache/{seq}_anim/{shot}/camera.abc'.format(**locals())
 	if not Path(path_camera).exists():
-		print 'Could not find camera file: [P-N]%s' % path_camera.split(':')[1]
+		print('Could not find camera file: [P-N]%s' % path_camera.split(':')[1])
 		return
 
 	def nodeCheck(nodeType, nodes):

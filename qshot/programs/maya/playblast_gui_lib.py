@@ -1,3 +1,4 @@
+from __future__ import print_function
 # Old crap gui script, moved from QScripts
 import random
 
@@ -102,7 +103,7 @@ class Field(unicode):
 			self.dataType = 'list'
 
 		else:
-			print 'Shit fucjk', name, value
+			print('Shit fucjk', name, value)
 			self.control = ''
 
 		return unicode.__new__(self, self.control)
@@ -477,7 +478,7 @@ class OptionMenu(unicode):
 def demo_field():
 	def yeah(args):
 		for f in fields:
-			print f.type, '\t', f.getValue()
+			print(f.type, '\t', f.getValue())
 
 	doc = ('qscripts.apps.maya.gui.widgets.Field:\n\n' + Field.__doc__ + '''
 
@@ -522,7 +523,7 @@ def demo_field2():
 	# import qscripts.apps.maya.gui.widgets as wdg
 	def yeah(args):
 		for f in fields:
-			print f.type, '\t', f.getValue()
+			print(f.type, '\t', f.getValue())
 
 	doc = ('qscripts.apps.maya.gui.widgets.Field:\n\n' + Field.__doc__ + '''
 

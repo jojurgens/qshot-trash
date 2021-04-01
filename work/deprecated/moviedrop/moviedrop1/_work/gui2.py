@@ -2,6 +2,7 @@
 """
 Slightly newer than gui.py. Som functionality has been moved to moviedrop.MovieDropApp
 """
+from __future__ import print_function
 
 import os, time
 import subprocess, pprint
@@ -565,7 +566,7 @@ class ExportMovieWindow(MainWindow):
 
 
 	def get_image_info(self, img):
-		print img
+		print(img)
 		try:
 			info = image.identify(img, errors='return')
 		except Exception as err:
@@ -910,14 +911,14 @@ class ExportMovieWindow(MainWindow):
 		try:
 			self.progressBar.killThisBitch.connect(self.appx.exporter.cancel)
 		except Exception as err:
-			print err
+			print(err)
 		self.progressBar.show()
 		QtGui.QApplication.processEvents()
 
 
 	# callbacks
 	def on_movie_done(self, args):
-		print 'movie done', args['name']
+		print('movie done', args['name'])
 		if self.getValue('submit_qube'):
 			self.progressBar.setText(args['name'])
 			self.progressBar.increaseValue(1)
@@ -989,7 +990,7 @@ class ExportMovieWindow(MainWindow):
 		settings = self.get_settings()
 
 		if CONFIG.IS_DEV:
-			print 'settings_save:'
+			print('settings_save:')
 			pprint.pprint(settings)
 
 		qsettings = QtCore.QSettings(*self._app_id)
@@ -1341,7 +1342,7 @@ class Model(qgrid_model.TreeModel):
 		# highlight if file exists
 		treeItem = index.internalPointer()
 		if not index.isValid():
-			print 'invalid index'
+			print('invalid index')
 			return
 		outputpath = Path(treeItem.get('output_dir')['value'], newValue)
 

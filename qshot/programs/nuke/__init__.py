@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os, sys
 
 ##def log(level, message):
@@ -15,4 +16,4 @@ import os, sys
 ##print '-'*80
 
 from hacks import create_output_dir
-print '[nuke startup] - Imported qshot.nuke from', os.path.dirname(__file__)
+print('[nuke startup] - Imported qshot.nuke from', os.path.dirname(__file__))

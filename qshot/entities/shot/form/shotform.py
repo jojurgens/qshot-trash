@@ -1,4 +1,5 @@
 # -*- coding: utf-8-*-
+from __future__ import print_function
 __all__ = ['Details', 'Form', 'prent2']
 
 import warnings
@@ -575,7 +576,7 @@ class _FormBase(object):
 		if rows in ([{}], {}):
 			return
 		if name not in rows[0]:
-			print 'set_widget_value error:', name
+			print('set_widget_value error:', name)
 			return
 		value = rows[0][name]
 
@@ -692,7 +693,7 @@ class _FormBase(object):
 				if w._defaultValue != qth.getValue(w):
 					return True
 			else:
-				print 'no default value:',w
+				print('no default value:',w)
 		return False
 
 	def set_dirty(self, dirty=None, caller=''):
@@ -1015,5 +1016,5 @@ def showUsd(parent, insertPosition, parentLayout, button):
 PRINT_SET_VALUE = False
 def prent2(x, value, widget):
 	if PRINT_SET_VALUE:
-		print '%s: %s - %s (%s)' % (x, value, widget.objectName(),
-	                                str(widget).split('.')[-1].split(' ')[0])
+		print('%s: %s - %s (%s)' % (x, value, widget.objectName(),
+	                                str(widget).split('.')[-1].split(' ')[0]))
