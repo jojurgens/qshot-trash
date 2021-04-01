@@ -21,23 +21,19 @@ from qshot.qt.tank.tk_framework_qtwidgets.tags_completer import SgTagsEditorWidg
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
 import qshot.qt.widgets.lineEdit2 as lineEdit2
 from qshot.api.cache import GigaCache
-from candidate_form_ui import Ui_Frame as UI_Class
 
 _STRFTIME='%Y-%m-%d %H:%M'
 
 class Form(object):
-	entity_type = 'Candidate'
+	entity_type = None
+	uiClass = None
+	_formWidgetClass = None # set at the end of this script, after FormWidget class has been declared
 	_tabRefactor = True
-	_comboColumns = ['job_ad',
-	                 'category',
-	                 'nationality',
-	                 'interest',
-	                 'position',
-	                 'how_find']
+	_comboColumns = []
 
 	def __init__(self, parent, app, **swallow):
 		self.appx = app
-		self.widget = FormWidget(parent, self)
+		self.widget = self._formWidgetClass(parent, self, self.uiClass)
 		self.widget.formChanged.connect(lambda x: self.saveForm(x))
 		self.widget.launchWebPage.connect(self.launch_webpage)
 		self.current_entity = None # is this used?
@@ -173,22 +169,24 @@ class FormWidget(QtGui.QFrame):
 	formSaved = QtCore.Signal(dict)
 	launchWebPage = QtCore.Signal(str)
 
-	def __init__(self, parent, daddy):
-		super(FormWidget, self).__init__(parent)
+	def __init__(self, parent, daddy, uiClass):
+		QtGui.QFrame.__init__(self, parent)
 		self.DICT = self.__dict__
 		self.daddy = daddy
 		isinstance(daddy, Form)
 		self._popupMessageWidget = None
 		self._loadingForm = False
+		self.entity_type = daddy.entity_type
 
-		self.gui = UI_Class()
+		self.gui = uiClass()
 		self.gui.setupUi(self)
 		self.gui.messageBox.hide()
 		for w in self.gui.__dict__.values():
 			if isinstance(w, AutoResizingTextEdit):
 				w.setMaximumHeight(100)
-		self.gui.w_comment.setMaximumHeight(200)
-		self.gui.w_main_text.setMaximumHeight(200)
+		if self.entity_type=='Candidate':
+			self.gui.w_comment.setMaximumHeight(200)
+			self.gui.w_main_text.setMaximumHeight(200)
 
 		# All widgets in the ui file that we inted to populate with data are
 		# prefixed with w_
@@ -198,31 +196,33 @@ class FormWidget(QtGui.QFrame):
 
 		self._connectWidgetsToSave()
 
-		# Qt Designer doesn't set layout properly on , so child widgets may not be
-		# bound to the edges of the parent widget correctly. We can't be sure what
-		# the name of the top layout is when regenerating the ui file in the
-		# future, so should find a better solution to this (maybe look for the
-		# layout that has the expected children)
+		if self.entity_type=='Candidate':
+			# Qt Designer doesn't set layout properly on , so child widgets may not be
+			# bound to the edges of the parent widget correctly. We can't be sure what
+			# the name of the top layout is when regenerating the ui file in the
+			# future, so should find a better solution to this (maybe look for the
+			# layout that has the expected children)
 
-		# edit: First this worked and now it doesn't. Damnit. Have to put a QSpacer
-		# at the end, which adds some ugly extra space under the last widget
-		self.setLayout(self.gui.verticalLayout_12)
-		self.gui.scrollAreaWidgetContents.setLayout(self.gui.verticalLayout_6)
+			# edit: First this worked and now it doesn't. Damnit. Have to put a QSpacer
+			# at the end, which adds some ugly extra space under the last widget
+			self.setLayout(self.gui.verticalLayout_12)
+			self.gui.scrollAreaWidgetContents.setLayout(self.gui.verticalLayout_6)
 
-		##self.gui.b_create.clcked.connect(self._connectWidgetsToSave)
-		for b in ('url_showreel','url_cv','imdb','selfie'):
-			getattr(self.gui, 'b_'+b).clicked.connect(partial(self.launchWebPage.emit, b))
+			##self.gui.b_create.clcked.connect(self._connectWidgetsToSave)
+			for b in ('url_showreel','url_cv','imdb','selfie'):
+				getattr(self.gui, 'b_'+b).clicked.connect(partial(self.launchWebPage.emit, b))
 
 
 ##		def setDate(date):
 ##			date = date.toPyDate().strftime(_STRFTIME)
 ##			self.gui.w_interview.setValue(date)
 ##			self.emitChanged()
-		self.gui.interview_dateEdit.dateChanged.connect(
-		    lambda x: self.gui.w_interview.setValue(x, blockSignals=False))
-		self.gui.interview_dateEdit.setMaximumWidth(17)
+		if self.entity_type=='Candidate':
+			self.gui.interview_dateEdit.dateChanged.connect(
+			    lambda x: self.gui.w_interview.setValue(x, blockSignals=False))
+			self.gui.interview_dateEdit.setMaximumWidth(17)
 
-		self.gui.w_interview.setHighlightingEnabled(False)
+			self.gui.w_interview.setHighlightingEnabled(False)
 
 	# --------------------------------------------------------------------------
 	# LOAD FORM
@@ -481,6 +481,8 @@ class FormWidget(QtGui.QFrame):
 ##			qth.setValue(widget, rows[0][name])
 ##
 ##	else:
+
+Form._formWidgetClass = FormWidget
 
 if __name__=='__main__':
 	app = QtGui.QApplication([])
