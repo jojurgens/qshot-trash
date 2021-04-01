@@ -35,7 +35,6 @@ class Form(object):
 		self.appx = app
 		self.widget = self._formWidgetClass(parent, self, self.uiClass)
 		self.widget.formChanged.connect(lambda x: self.saveForm(x))
-		self.widget.launchWebPage.connect(self.launch_webpage)
 		self.current_entity = None # is this used?
 		self._initialValues = None
 		self._columns = {}
@@ -72,7 +71,7 @@ class Form(object):
 			if k not in self.current_entity:
 				qshot.PRINT('BADABOOM - %s: %s' % (k, v))
 				continue
-			if k in ('id','ID', '_thumbnail', 'thumbnail', 'code'):
+			if k in ('id', 'ID', '_thumbnail', 'thumbnail', 'code'):
 				continue
 			if self.current_entity[k] != v\
                and not (self.current_entity[k] in ('',None) and v in ('',None)):
@@ -107,22 +106,6 @@ class Form(object):
 		import qshot.qt.darkscheme
 		qshot.qt.darkscheme.applyScheme(self.widget)
 		self.widget.show()
-
-	def launch_webpage(self, column):
-		url = self.current_entity[column]
-		password = self.current_entity['showreel_password']
-		if column=='url_showreel':
-			if password:
-				clipboard = QtGui.QApplication.clipboard()
-				clipboard.setText(password)
-
-		if not url:
-			QtGui.QMessageBox.information(self.widget, 'Eh...', 'I need a url to do that, you know',
-			                              QtGui.QMessageBox.Ok)
-			return
-
-		print(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" "%s"' % url)
-		os.system(r'"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe" %s' % url)
 
 	# A few QWidget type methods, to save ourself some hassle, since certain
 	# other parts of QShot expects this to be a widget class
@@ -167,7 +150,6 @@ class Form(object):
 class FormWidget(QtGui.QFrame):
 	formChanged = QtCore.Signal(dict)
 	formSaved = QtCore.Signal(dict)
-	launchWebPage = QtCore.Signal(str)
 
 	def __init__(self, parent, daddy, uiClass):
 		QtGui.QFrame.__init__(self, parent)
@@ -195,34 +177,6 @@ class FormWidget(QtGui.QFrame):
                             if name.startswith('w_'))
 
 		self._connectWidgetsToSave()
-
-		if self.entity_type=='Candidate':
-			# Qt Designer doesn't set layout properly on , so child widgets may not be
-			# bound to the edges of the parent widget correctly. We can't be sure what
-			# the name of the top layout is when regenerating the ui file in the
-			# future, so should find a better solution to this (maybe look for the
-			# layout that has the expected children)
-
-			# edit: First this worked and now it doesn't. Damnit. Have to put a QSpacer
-			# at the end, which adds some ugly extra space under the last widget
-			self.setLayout(self.gui.verticalLayout_12)
-			self.gui.scrollAreaWidgetContents.setLayout(self.gui.verticalLayout_6)
-
-			##self.gui.b_create.clcked.connect(self._connectWidgetsToSave)
-			for b in ('url_showreel','url_cv','imdb','selfie'):
-				getattr(self.gui, 'b_'+b).clicked.connect(partial(self.launchWebPage.emit, b))
-
-
-##		def setDate(date):
-##			date = date.toPyDate().strftime(_STRFTIME)
-##			self.gui.w_interview.setValue(date)
-##			self.emitChanged()
-		if self.entity_type=='Candidate':
-			self.gui.interview_dateEdit.dateChanged.connect(
-			    lambda x: self.gui.w_interview.setValue(x, blockSignals=False))
-			self.gui.interview_dateEdit.setMaximumWidth(17)
-
-			self.gui.w_interview.setHighlightingEnabled(False)
 
 	# --------------------------------------------------------------------------
 	# LOAD FORM
@@ -274,7 +228,6 @@ class FormWidget(QtGui.QFrame):
 				for entry in columnValues:
 					widget.addItem(entry)
 		self._loadingForm = False
-
 
 	def setWidgetValue(self, widget, name, value):
 		onOffCheckBox = getattr(self, 'cb_'+name, None)
@@ -362,7 +315,6 @@ class FormWidget(QtGui.QFrame):
 			values = self.values()
 			self.formChanged.emit(self.values())
 
-
 	def showPopupMessage(self, text, timeout=2000, force=False):
 		from qshot.qt.gpl.message import PopupMessageWidget
 		if self._popupMessageWidget:
@@ -388,7 +340,7 @@ class FormWidget(QtGui.QFrame):
 	##			DADDY.addAction(action)
 
 	def _connectWidgetsToSave(self):
-		"""Adapted from messy ugly ShotDetails` - trying to clean up this damn mess"""
+		"""Adapted from messy ugly ``ShotDetails`` - trying to clean up this damn mess"""
 		import qshot.entities.shot.form_old.shitform_widgets as details_widgets
 		from qshot.gui.widgets.tagEditor import TagEditor3
 		import qshot.qt.widgets.auto_resizing_text_edit as auto_resizing_text_edit
