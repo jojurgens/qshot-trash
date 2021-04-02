@@ -123,7 +123,9 @@ class ConfigMenu(QtGui.QMenu):
 		qth.makeAction(self,
 				    'Save Settings',
 				    lambda *x: self._emit_save_settings(),
-				    qicons.actions.save)
+				    qicons.actions.save,
+		            #shortcut = 'Ctrl+Alt+S'
+		            )
 
 		self.addSeparator()
 
@@ -131,7 +133,9 @@ class ConfigMenu(QtGui.QMenu):
 			qth.makeAction(self,
 				    'Start new Qshot',
 				    lambda *x: self.appx.restart(exit=False),
-		            qicons.actions.duplicate_window_darkbg)
+		            qicons.actions.duplicate_window_darkbg,
+		            #shortcut = 'Ctrl+Alt+N'
+			        )
 
 		qth.makeAction(self,
 				    'Restart Qshot',
@@ -179,6 +183,8 @@ class ConfigMenu(QtGui.QMenu):
 
 
 class DebugMenu(QtGui.QMenu):
+	signal_debugMenuCommand = QtCore.Signal(str, dict)
+
 	def __init__(self, parent, APPX):
 		super(DebugMenu, self).__init__(parent)
 		self.DICT = self.__dict__
@@ -193,35 +199,43 @@ class DebugMenu(QtGui.QMenu):
 
 		qth.makeAction(menu, 'Script Editor...',
 		               lambda: self.showShell('scripteditor'),
-		               qicons.icons.command_prompt)
+		               qicons.icons.command_prompt,
+		               shortcut = 'Ctrl+Alt+E'
+		               )
 		qth.makeAction(menu, 'IPython...',
 		               lambda: self.showShell('ipython'),
-		               qicons.Icon(r"C:\Python27\Lib\site-packages\qtconsole\resources\icon\JupyterConsole.svg").QIcon)
+		               qicons.Icon(r"C:\Python27\Lib\site-packages\qtconsole\resources\icon\JupyterConsole.svg").QIcon,
+		               shortcut = 'Ctrl+Alt+Y')
 
 		if not qshot.qt._PYSIDE:
 			qth.makeAction(menu, 'Shell...',
 			               lambda: self.showShell('spydershell'),
-				           qicons.icons.command_prompt_16)
+				           qicons.icons.command_prompt_16,
+			               shortcut = 'Ctrl+Alt+Y')
 
-		qth.makeAction(menu, 'Show Log Window',
-	                lambda: self.appx.execute_command(c.CMD_SHOW_LOGWINDOW),
-	                qicons.icons.log)
+		qth.makeAction(menu, 'Enable Logging/Show LogWindow',
+		            lambda: self._runCommand('Enable Logging',
+		                                     self.appx.execute_command,
+		                                     c.CMD_SHOW_LOGWINDOW),
+	                qicons.icons.log,
+		            shortcut = 'Ctrl+L')
 		menu.addSeparator()
 		qth.makeAction(menu, 'Wing Debug',
-		               lambda: self.appx.debug.wing_debug(),
-					   qicons.apps.wing_ide)
+		               lambda: self._runCommand('Wing Debug', self.appx.debug.wing_debug),
+					   qicons.apps.wing_ide,
+		            shortcut = 'Ctrl+Alt+W')
 
 		qth.makeAction(menu, 'Reload Code',
-		               lambda: self.appx.debug.reload_scripts(),
-		               qicons.actions.refresh)
+		               lambda: self._runCommand('Reload Scripts', self.appx.debug.reload_scripts),
+		               qicons.actions.refresh,
+		               shortcut = 'Alt+R')
 		menu.addSeparator()
 
-
-
 		qth.makeAction(menu, 'Page Test',
-		               lambda: runTest('main', mainWindow),
-		               ima.icon2('run', color=QtGui.QColor(200, 200, 200))
-		               )
+		               lambda: self._runCommand('Run Tests', runTest, 'main', mainWindow),
+		               ima.icon2('run', color=QtGui.QColor(200, 200, 200)),
+		               shortcut = 'Ctrl+Alt+P')
+
 		testingMenu = QtGui.QMenu(menu)
 		testingMenu.setTitle('Gui Testing')
 		testingMenu.setTearOffEnabled(True)
@@ -292,6 +306,14 @@ class DebugMenu(QtGui.QMenu):
 		               lambda *x: self.showColorEditor(),
 		               qicons.icons.colorwheel)
 		menu.addSeparator()
+
+	def _runCommand(self, popupText, func, *args):
+		if popupText:
+			self.signal_debugMenuCommand.emit('showPopupThing',
+			                                  {'message': popupText,
+			                                   'timeout': 1000})
+		self.appx.gui.setBusyCursor(restore=1000)
+		func(*args)
 
 	def showScriptEditor(self):
 		#self._scriptEditorShown = True

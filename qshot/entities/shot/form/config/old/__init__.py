@@ -78,7 +78,7 @@ CONFIG = {
         'help': 'Assign puppets to shot',
     },
     'f_sm_rig':{
-        'hotkey': 'Alt+R',
+        #'hotkey': 'Alt+R',
         'name': 'Rig comments',
         'help': '',
     },

@@ -145,6 +145,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.menuBar.addMenu(toolmenu)
 
 		debugMenu = misc.DebugMenu(self.menuBar, self.appx)
+		debugMenu.signal_debugMenuCommand.connect(self.signal_command)
 		self.menuBar.addMenu(debugMenu)
 
 	# junior version, no top header - not currently in use
