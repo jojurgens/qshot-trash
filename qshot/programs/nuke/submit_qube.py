@@ -357,7 +357,7 @@ def submit_from_nuke(nukefile = '',
 		nuke.scriptSave()
 		print('Saved',nukefile)
 
-		import qshot.programs.qube._qb as qb
+		import qshot.entities.render.qube._qb as qb
 		if not qb.ENABLE_QUBE:
 			nuke.message('Qube is not available. Please run around in panic, or tell IT')
 			return

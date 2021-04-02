@@ -97,7 +97,7 @@ class Page(entity_page.EntityPage):
 
 		elif what in (c.qube_block_purge, c.qube_block_finish,
 		              c.qube_unblock, c.qube_kill):
-			import qshot.programs.qube.commands as qcmd
+			import qshot.entities.render.qube.commands as qcmd
 			result = qcmd._gui_command(what, ids, self.widget)
 
 			if what==c.qube_block_finish and result.get('success'):
@@ -121,7 +121,7 @@ class Page(entity_page.EntityPage):
 
 		##elif what=='qube_show_info':
 		##	# Show dialog w host/agenda info
-		##	import qshot.programs.qube.arnold_info as arn
+		##	import qshot.entities.render.qube.arnold_info as arn
 		##	info = arn.main(ids[0], print_=False)
 		##	text = '%s\n%s' % (info[0][1]['host_table'], info[0][1]['agendas_table'])
 		##	import qshot.gui.misc as gmsc

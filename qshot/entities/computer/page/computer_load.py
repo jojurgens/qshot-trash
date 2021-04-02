@@ -5,7 +5,7 @@ import datetime as dt
 import qshot
 import qb
 import qshot.api as api
-import qshot.programs.qube.qube_db as qdb
+import qshot.entities.render.qube.qube_db as qdb
 
 qb_hostState_str = {
             0 : 'none',

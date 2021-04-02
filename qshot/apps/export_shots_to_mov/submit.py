@@ -6,7 +6,7 @@ sys.path.append(r'S:\pipeline\qscripts\studio\studio-master')
 
 import qshot
 from qshot import Path
-import qshot.programs.qube._qb as qb
+import qshot.entities.render.qube._qb as qb
 from studio.render_settings import RvioBatch as RVBATCH
 import qshot.programs.rv.rv as qs_rv
 

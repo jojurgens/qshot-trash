@@ -33,8 +33,8 @@ print jobs[0]['name'], agenda['host'], str(started), str(completed)
 
 import qb
 from qshot import Path, sdict
-import qshot.programs.qube.qube_db as qdb
-import qshot.programs.qube.arnold_info as arninf
+import qshot.entities.render.qube.qube_db as qdb
+import qshot.entities.render.qube.arnold_info as arninf
 
 SUBJOBS = False
 AGENDA = True
@@ -126,7 +126,7 @@ def get_jobs(jobs=None, agenda=True, subjobs=False, status='', resolve_entities=
 		#else:
 		#	job['arnold'] = None
 		if resolve_entities:
-			import qshot.programs.qube.resolve as qbresolve
+			import qshot.entities.render.qube.resolve as qbresolve
 			projectname, shotname, step, rtype = \
 				qbresolve.entities_from_jobname(job['name'], error_level='warn')
 

@@ -1,5 +1,5 @@
 """
-Collects bunch of info. Used by qshot.programs.qube.scripts.qube_set_memorylimit
+Collects bunch of info. Used by qshot.entities.render.qube.scripts.qube_set_memorylimit
 
 For example: ::
 
@@ -38,8 +38,8 @@ For example: ::
 
 import os, sys, time, imp
 import qb
-import qshot.programs.qube.arnold_info as arninfo
-import qshot.programs.qube.qube_jobinfo3 as qube_jobinfo3
+import qshot.entities.render.qube.arnold_info as arninfo
+import qshot.entities.render.qube.qube_jobinfo3 as qube_jobinfo3
 import qshot.loggers2 as loggers
 LOG = loggers.getLogger(__name__)
 

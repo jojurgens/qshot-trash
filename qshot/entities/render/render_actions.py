@@ -47,7 +47,7 @@ def open_dir(what, jobinfo, widget=None):
 		path.startfile()
 
 def play(ids, widget=None):
-	import qshot.programs.qube._qb as qb
+	import qshot.entities.render.qube._qb as qb
 	exists = []
 	missing = []
 	jobs = qb.jobinfo(id=ids[:10], fields=['agenda'])

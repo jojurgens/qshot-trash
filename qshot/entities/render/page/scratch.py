@@ -201,7 +201,7 @@ def get_job_facts(jobs):
 	    DATE_FORMAT(FROM_UNIXTIME(`job_timecomplete`),'%Y-%m-%d') AS 'completed'
 	FROM job_fact
 	WHERE job_id IN ({0})""".format(','.join(map(str, [x['id'] for x in jobs])))
-	import qshot.programs.qube.qube_db as qdb
+	import qshot.entities.render.qube.qube_db as qdb
 	pfx_jobfacts = qdb.execute_query(querystr, 'pfx_dw')
 	for job in pfx_jobfacts:
 		for k in ('work_avg','cpu_hours','cpu_avg'):
