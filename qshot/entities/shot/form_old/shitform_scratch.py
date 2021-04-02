@@ -13,7 +13,7 @@ from qshot.lib.qpath import Path
 import qshot.sql.model as m
 import qshot.entities.shot.form_old.shitform_widgets as details_widgets
 import qshot.gui.widgets.tagEditor as tagEditor
-import qshot.entities.shot.form_old.shitform_assetboxes as shotform_assetboxes
+##import qshot.entities.shot.form_old.shitform_assetboxes as shotform_assetboxes
 import pprint
 
 from qshot.loggers2 import getLogger

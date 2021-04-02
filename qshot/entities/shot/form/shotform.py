@@ -75,14 +75,24 @@ class Details(_shotform_base.Details):
 		# Note: Details.gui and Form.gui are the same (hacky)
 
 		self._log.debug('Details._setupUi')
-		import qshot.entities.shot.form.ui.shot_form_kardemommeby_ui as shot_form_ui
+		if self.projectname in ('hakkebakke', 'solan', 'solan2', 'solan3'):
+			import qshot.entities.shot.form.ui.shotform_old_ui as shotform_ui
+		else:
+			import qshot.entities.shot.form.ui.shot_form_kardemommeby_ui as shotform_ui
 
-		self.gui = shot_form_ui.Ui_Form()
+		self.gui = shotform_ui.Ui_Form()
 		self.gui.setupUi(self)
+
+		# Compatibility hack to make older uis work
+		if not hasattr(self.gui, 'assetTab'):
+			self.gui.assetTab = _StupidPlaceholderHack('assetTab')
 
 		for name in ('stupidStuff', 'titleWidget', 'shotList_header', 'gridCombo',
 					 'singleShot', 'multiSelectWarning'):
-			getattr(self.gui, name).hide()
+			if hasattr(self.gui, name):
+				getattr(self.gui, name).hide()
+			else:
+				setattr(self.gui, name, _StupidPlaceholderHack(name))
 
 		# set objectName AFTER loading ui, so we override default from ui file
 		self.setObjectName(self.mainPage.objectName()+'/details')
@@ -102,8 +112,6 @@ class Details(_shotform_base.Details):
 		for w in self.gui.__dict__.values():
 			if _ENABLE_WHEEL_NAV and isinstance(w, QtGui.QWidget):
 				w.wheelEvent = lambda e: self._onChildWheelEvent(e, w)
-			if hasattr(w, 'styleSheet') and w.styleSheet()=='background-color: rgb(70, 70, 70);':
-				w.setStyleSheet('background-color: rgb(220, 60, 60);')
 
 		self._setStyle()
 		return self.gui
@@ -781,7 +789,7 @@ class Form(_FormBase):
 		for thing in ('clear','same','reject','missing'):
 			widget = getattr(self.gui, 'breakdown_'+thing, None)
 			if widget:
-				qshot.RAISE_HELL('old widget')
+				#qshot.RAISE_HELL('old widget')
 				widget.setVisible(False)
 
 		if hasattr(self.gui, 'f_title'):
@@ -872,11 +880,13 @@ class Form(_FormBase):
 			self.gui.button_loadShotGroup.clicked.connect(
 				lambda: self.shotGroup.loadGroupInGrid())
 
-		self.gui.assetTab.assetBoxChanged.connect(lambda *x: self.daddy.saveAssets(*x))
-		self.gui.assetTab.copyPasteClear.connect(lambda *x: self.daddy.copyPasteClear(*x))
+		if not isinstance(self.gui.assetTab, _StupidPlaceholderHack):
+			self.gui.assetTab.assetBoxChanged.connect(lambda *x: self.daddy.saveAssets(*x))
+			self.gui.assetTab.copyPasteClear.connect(lambda *x: self.daddy.copyPasteClear(*x))
 
 		for menu in self.editMenus.values():
 			menu._copyPasteClear.connect(lambda x: self.daddy.copyPasteClear(x))
+
 		if hasattr(self.gui, 'editButton_copy'):
 			import shotform_actions as ac
 			self.gui.editButton_copy.clicked.connect(
@@ -1012,6 +1022,14 @@ def showUsd(parent, insertPosition, parentLayout, button):
 	usdapp = qshot.gui.usdview.init(minimal=True)
 	parentLayout.insertWidget(insertPosition, usdapp._mainWindow)
 	button.hide()
+
+class _StupidPlaceholderHack(object):
+	def __init__(self, name):
+		self.name = name
+	def __getattr__(self, attr):
+		return self.fake_method
+	def fake_method(self, *args, **kwarg):
+		pass
 
 PRINT_SET_VALUE = False
 def prent2(x, value, widget):

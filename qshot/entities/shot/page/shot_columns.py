@@ -338,9 +338,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		return settings
 	"""
 	def addContextMenus(self):
-		import qshot.entities.shot.form_old.shitform_widgets as det
+		import qshot.entities.shot.form_ old.shitform_widgets as det
 		if 'solan' in self.project['code'] or 'hakkebakke' in self.project['code']: # SM
-			import qshot.entities.shot.form_old.shitform_widgets as det
+			import qshot.entities.shot.form_ old.shitform_widgets as det
 			contextmenus = {
 	            'sm_custom_light': det.AssetContextMenu ,
 	            'sm_mattepaint':   det.AssetContextMenu ,
