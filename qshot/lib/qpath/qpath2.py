@@ -1095,10 +1095,10 @@ class PathStr(_base):
 		'''
 		# TODO: maybe option to skip mkdir and test. Or just use rename
 		destination = destination_dir + '/' + self.name
-		if qshot.DEV:
-			destination = self.__class__(destination, self._backslash)
-			if destination.name == self.name and destination.isdir():
-				raise Exception("Cannot copy a file into a folder with the same name as the file itself. Use 'Path.copy()' to do this.")
+		#if qshot.DEV:
+		destination = self.__class__(destination, self._backslash)
+		if destination.name == self.name and destination.isdir():
+			raise Exception("Cannot copy a file into a folder with the same name as the file itself. Use 'Path.copy()' to do this.")
 
 		if mkdir:
 			destination_dir = self.__class__(destination_dir, self._backslash) # make path
