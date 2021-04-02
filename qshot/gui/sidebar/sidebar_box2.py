@@ -181,8 +181,7 @@ class _WidgetRow(q.QFrame):
 class ComboFilterBox(Box2):
 	"""Box with rows of label, combo and clear/negate buttons"""
 	_boxType = 'ComboRows'
-	# usage:
-	# shot._Box_SmShoot, shot.Box_ShotData, take.Box_Shoot, take.Box_Camera
+	# Only used by Box_ShotData - can probably use it for more
 
 	def __init__(self, *args, **kwargs):
 		self._filterRowConfigs = None

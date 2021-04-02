@@ -413,10 +413,6 @@ def do_single_clause(E, condition):
 				clause = attr==value
 			elif comparison == kw.isnot:
 				clause = attr != value
-			elif comparison == kw.contains and value == '*':
-				# todo: Should we use * and / - or maybe * !, or *, !*, or...
-				# only used by 	Box_SmVfx (I think)
-				raise Exception("clause = AND(attr!='', attr!=None)")
 			elif comparison in kw._like_operators:
 				clause = like(attr, comparison, value)
 			elif comparison == kw.smaller:
