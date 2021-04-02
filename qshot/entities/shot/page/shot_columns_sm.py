@@ -1,7 +1,7 @@
 from qshot.qt.color import Color2
 import qshot.config as CONFIG
 import qshot.sql.schema
-from qshot.entities.shot.form_old.config import GRID_VISIBLE_COLUMNS
+from qshot.entities.shot.form.config.old import GRID_VISIBLE_COLUMNS
 import qshot.gui.columns.misc_columns as misc_columns
 from qshot.qt.color import Color2
 

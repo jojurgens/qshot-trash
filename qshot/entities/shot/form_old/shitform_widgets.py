@@ -491,8 +491,8 @@ def AssetContextMenu(*args, **kwargs):
 	class AssetContextMenuClass(qshot.gui.menus.ViewContextMenu):
 		def __init__(self, parent, *args, **kwargs):
 			projectname = parent.CONTROLLER.sourceData()[0]['projectname']
-			import qshot.entities.shot.form_old.config as details_config
-			self.pconfig  = details_config.getPageConfig(projectname)
+			from qshot.entities.shot.form.config.old import getPageConfig
+			self.pconfig  = getPageConfig(projectname)
 			super(AssetContextMenuClass, self).__init__(parent, *args, **kwargs)
 
 		def add_items(self):

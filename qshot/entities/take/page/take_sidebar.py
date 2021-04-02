@@ -7,7 +7,7 @@ import qshot.gui.sidebar.sidebar_seqlist as sidebar_seqlist
 import qshot.config.tasks as config_tasks
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
-import qshot.entities.shot.form_old.config as cnf
+import qshot.entities.shot.form.config.old as shotform_config_old
 import qshot.loggers2 as loggers
 _LOGNAME = loggers.getLogName(__file__)
 import qshot.api.requests as api_requests
@@ -277,7 +277,7 @@ class Box_Shoot(sidebar_box2.ComboFilterBox):
 		config = [
 		    {'code':'main',         'label':'Main Take', 'values': [True,False], },
 		    #{'code':'shoot_week',   'label':'Shoot Week', 'values': [str(i) for i in range(1, 52)]},
-		    {'code':'machine',      'label':'Machine', 'values': cnf.get_shoot_machines(projectname)},
+		    {'code':'machine',      'label':'Machine', 'values': shotform_config_old.get_shoot_machines(projectname)},
 		    {'code':'moved',        'label':'Moved', 'values': [True,False]},
 		    {'code':'local_purged', 'label':'Loc. Purged', 'values': [True,False]}
 		]
@@ -294,11 +294,10 @@ class Box_Camera(sidebar_box2.ComboFilterBox):
 		projectname = self.config_page['projectname']
 
 		config = [
-			    {'code':'lighting_camera', 'label':'DOP',      'values': cnf.get_stuff(projectname, 'lighting_camera')},
-			    {'code':'camera',          'label':'Camera',   'values': cnf.get_stuff(projectname, 'lighting_camera')},
-			    {'code':'lens',            'label':'Lens',     'values': cnf.get_stuff(projectname, 'lighting_camera')},
-			    {'code':'aperture',        'label':'Aperture', 'values': cnf.get_stuff(projectname, 'lighting_camera')},
-			    {'code':'shutter',         'label':'Shutter',  'values': cnf.get_stuff(projectname, 'lighting_camera')},
+			    {'code':'lighting_camera', 'label':'DOP',      'values': shotform_config_old.get_stuff(projectname, 'lighting_camera')},
+			    {'code':'camera',          'label':'Camera',   'values': shotform_config_old.get_stuff(projectname, 'camera')},
+			    {'code':'lens',            'label':'Lens',     'values': shotform_config_old.get_stuff(projectname, 'lens')},
+			    {'code':'aperture',        'label':'Aperture', 'values': shotform_config_old.get_stuff(projectname, 'aperture')},
 			    {'code':'exposure',        'label':'Exposure', 'values': ['1','2','3','4','5','6']}
 			]
 		self._applyRowDefaults(config)

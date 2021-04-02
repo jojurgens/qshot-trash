@@ -10,7 +10,7 @@ import qshot.api.query_custom as query_custom
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 from qshot.qt.widgets import lineEdit2 as lineEdit
 from qshot.qt.widgets.separator import Separator
-import qshot.entities.shot.form_old.config as shotform_config_old
+import qshot.entities.shot.form.config.old as shotform_config_old
 import qshot.entities.shot.form.config as shotform_config
 
 import qshot.loggers2 as _loggers

@@ -1,7 +1,7 @@
 from qshot.qt import Qt, QtGui, QtCore
 import qshot.core
 import qshot.gui.pages.entity_page as entity_page
-from qshot.entities.shot.form_old.config import getPageConfig
+from qshot.entities.shot.form.config.old import getPageConfig
 
 DETAILS_CONFIG_DEFAULTS = {
     'has_webview': True,

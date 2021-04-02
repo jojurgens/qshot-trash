@@ -356,7 +356,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			##self.columns_by_name['dialogue_english']['textColor'] = Color2((245,240,197))
 
 			if self.gridConfig.get('thisIsGoddamnFormGrid'):
-				from qshot.entities.shot.form_old.config import GRID_VISIBLE_COLUMNS
+				from qshot.entities.shot.form.config.old import GRID_VISIBLE_COLUMNS
 				for x in self.columns:
 					x['hidden'] = x['code'] not in GRID_VISIBLE_COLUMNS
 

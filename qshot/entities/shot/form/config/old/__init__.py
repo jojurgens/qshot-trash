@@ -6,25 +6,25 @@ def getPageConfig(projectname, refresh=False):
 	if projectname=='kardemommeby':
 		raise PIHUPOHLHOLHH
 	if 'solan3' in projectname:
-		import qshot.entities.shot.form_old.config.shitform_cnf_solan3 as pageConfig
+		import qshot.entities.shot.form.config.old.shitform_cnf_solan3 as pageConfig
 	elif 'solan' in projectname:
-		import qshot.entities.shot.form_old.config.shitform_cnf_solan2 as pageConfig
+		import qshot.entities.shot.form.config.old.shitform_cnf_solan2 as pageConfig
 	elif 'hakke' in projectname:
-		import qshot.entities.shot.form_old.config.shitform_cnf_hakke as pageConfig
+		import qshot.entities.shot.form.config.old.shitform_cnf_hakke as pageConfig
 	elif 'elias' in projectname:
-		import qshot.entities.shot.form_old.config.shitform_cnf_elias as pageConfig
+		import qshot.entities.shot.form.config.old.shitform_cnf_elias as pageConfig
 	elif 'kutoppen' in projectname:
-		import qshot.entities.shot.form_old.config.shitform_cnf_kutoppen as pageConfig
+		import qshot.entities.shot.form.config.old.shitform_cnf_kutoppen as pageConfig
 	elif 'sabeltann' in projectname:
-		import qshot.entities.shot.form_old.config.shitform_cnf_sabeltann as pageConfig
+		import qshot.entities.shot.form.config.old.shitform_cnf_sabeltann as pageConfig
 	elif projectname=='odd':
-		import qshot.entities.shot.form_old.config.shitform_cnf_odd as pageConfig
+		import qshot.entities.shot.form.config.old.shitform_cnf_odd as pageConfig
 	elif projectname=='knutsen2':
-		import qshot.entities.shot.form_old.config .shitform_cnf_knutsen2 as pageConfig
+		import qshot.entities.shot.form.config.old .shitform_cnf_knutsen2 as pageConfig
 	elif projectname=='reven':
-		import qshot.entities.shot.form_old.config .shitform_cnf_reven as pageConfig
+		import qshot.entities.shot.form.config.old .shitform_cnf_reven as pageConfig
 	else:
-		import qshot.entities.shot.form_old.config.shitform_cnf_hitler as pageConfig
+		import qshot.entities.shot.form.config.old.shitform_cnf_hitler as pageConfig
 	if refresh:
 		reload(pageConfig) # ok
 	return pageConfig

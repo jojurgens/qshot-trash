@@ -13,7 +13,7 @@ import qshot.loggers2 as loggers
 import qshot._timing
 import qshot.qt.QtGui as q
 import qshot.qt.qthelpers as qth
-import qshot.entities.shot.form_old.config as dconfig
+import qshot.entities.shot.form.config.old as shotform_config_old
 from qshot import constants as c
 from qshot.qt import QtCore
 import qshot.config.projects as config_projects
@@ -93,7 +93,7 @@ class _Box_SmShoot(sidebar_box2.ComboFilterBox):
 	"""Filterbox for stop motion projects"""
 
 	def __init__(self, parent, name, config_page, **kwargs):
-		self.dconfig = dconfig.getPageConfig(config_page['projectname'])
+		self.shotform_config = shotform_config_old.getPageConfig(config_page['projectname'])
 		super(_Box_SmShoot, self).__init__(parent, name, config_page, **kwargs)
 		self.setToolTip('%s (ComboRows) - %s' % (self, __file__))
 
@@ -108,7 +108,7 @@ class _Box_SmShoot(sidebar_box2.ComboFilterBox):
 		# BUG @934820: Several args implemented but dont work properly yet
 		# (checkableCombo, negate/showOperatorButton) - gui elelemnts should be hidden
 
-		config = [{'code':'sched_anim', 'label':'Animator',   'values': self.dconfig.ANIMATORS},
+		config = [{'code':'sched_anim', 'label':'Animator',   'values': self.shotform_config.ANIMATORS},
 		          {'code':'sched_dop',  'label':'DOP',        'values': ['Morten.s','Janne','Morten.S/Janne','Alvaro']},
 		          {'code':'shoot_week', 'label':'Shoot Week', 'values': [str(i) for i in range(1, 52)]},
 
@@ -139,7 +139,7 @@ class _Box_SmVfx(sidebar_box2.Box2):
 	"""Filterbox for stop motion projects"""
 
 	def __init__(self, parent, name, config_page, **kwargs):
-		self.dconfig = dconfig.getPageConfig(config_page['projectname'])
+		self.shotform_config = shotform_config_old.getPageConfig(config_page['projectname'])
 		super(_Box_SmVfx, self).__init__(parent, name, config_page, **kwargs)
 
 	def buildBox(self):
@@ -159,7 +159,7 @@ class _Box_SmVfx(sidebar_box2.Box2):
 		}
 		self.widgets = []
 
-		self.gui.f_sm_mattepaint.fill(self.dconfig.MATTEPAINT, firstEmpty=True)
+		self.gui.f_sm_mattepaint.fill(self.shotform_config.MATTEPAINT, firstEmpty=True)
 
 		# todo: either override all widgets, or make a single
 		# setValueSignalFactoryThingamaboob function for all widget types
