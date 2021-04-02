@@ -1,5 +1,5 @@
 import os
-USE_QPATH2 = '-dev' in __file__.lower()
+USE_QPATH2 = True #'-dev' in __file__.lower()
 
 if USE_QPATH2:
 	from qpath2 import Path, PathStr, path2str
