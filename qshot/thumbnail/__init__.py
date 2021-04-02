@@ -53,7 +53,7 @@ def _eval_old_thumbnail(text):
 
 
 
-def extract_thumbnail(entity, sql=False, inject=False): # thumb-json-2021
+def extract_thumbnail(entity, sql=False, inject=False, minimal=False): # thumb-json-2021
 	"""Old version from Qshot 2 - creating thumbnails broke"""
 	if entity is None:
 		return None
@@ -74,6 +74,17 @@ def extract_thumbnail(entity, sql=False, inject=False): # thumb-json-2021
 	else:
 		# old school eval - deprecating this
 		thumbnail = _eval_old_thumbnail(thumbnail)
+
+	if minimal:
+		for k in ('t-rev', 'ext', 'filmstrip_framenums', 'source', 'source_in',
+		          'filmstrip_gapsize', 'thumbnail_sourceframe', 'filmstrip_created_at',
+		          'source_out', 'filmstrip_frames', 'filmstrip_sizes', 'thumbnail_created_at',
+		          'f-rev', 'MISSING'):
+			thumbnail.pop(k, None)
+		if 'filmstrip_path' in thumbnail:
+			thumbnail['filmstrip_path'] = thumbnail['filmstrip_path'] % 320
+		if any([k not in ('thumbnail_path', 'filmstrip_path', 'thumbnail_sizes') for k in thumbnail]):
+			qshot.RAISE_HELL('Unknown thumbnail key: %s' % ', '.join(thumbnail.keys()))
 
 	if sql:
 		if ',' in thumbnail.get('thumbnail_sizes', ''):
