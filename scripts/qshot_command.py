@@ -38,7 +38,6 @@ COMMANDS = {
 
     #'qwiki':      'http://qwiki',
     #'qmon':       'http://qmon.qvisten.no/zabbix/',
-    #'spiceworks': 'http://helpdesk:9675/dashboard',
     #'licenses':   'http://leechers/index.php',
     #'install':    'http://install/',
     'shotgun':    'https://electricputty.shotgunstudio.com',
@@ -74,7 +73,7 @@ def command_help(arg_error=False):
 	print('    ' + '\n    '.join(sorted(COMMANDS.keys())))
 	print('For example, use `qshot gui` to show the main Qshot window')
 
-	#print '\nTo launch web pages, use: qwiki, qmon, spiceworks, licenses, install'
+	#print '\nTo launch web pages, use: qwiki, qmon, licenses, install'
 
 	if arg_error:
 		raw_input('\n\nPress Enter to quit')
