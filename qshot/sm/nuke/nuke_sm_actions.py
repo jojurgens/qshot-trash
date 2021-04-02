@@ -125,7 +125,6 @@ class NukeActions(QtCore.QObject):
 		self._makePathAction(nukeMenu, 'cleanup', icon,
 		                     self.cleanup_files, self._nukeVersions)
 
-
 	def __createResubmitActions(self):
 		resubmit_menu = QtGui.QMenu(self.menu)
 		if resubmit_menu:

@@ -88,14 +88,12 @@ class NukeActions(QtCore.QObject):
 		else:
 			self._createOrLaunchCompActions()
 		self.menu.addSeparator()
-		self._createQubeSubmitActions()
 		self.menu.addSeparator()
 		self._folderActions()
 		self.menu.addSeparator()
 		qth.makeAction(self.menu, 'Copy Folder Path',
 		               lambda: self.copyFolderPath([self.paths['comp_dir']]),
 		               icon=qicons.actions.paste.QIcon)
-
 
 	def nukeVersions(self):
 		# dbconfig
@@ -106,7 +104,6 @@ class NukeActions(QtCore.QObject):
 		else:
 			return self._nukeVersions
 
-
 	def _createOrLaunchCompActions(self):
 		icon = qicons.logos.nuke8
 		self._makeNukeAction(self.menu, 'comp', icon,
@@ -115,7 +112,6 @@ class NukeActions(QtCore.QObject):
 		##self._makeNukeAction(self.menu, 'comp', icon,
 		##                     self.comp_files, self.nukeVersions(),
 		##                     beta = True)
-
 
 	def _sm_createOrLaunchCompActions(self):
 		label = 'Launch Nuke Comp'
@@ -145,7 +141,6 @@ class NukeActions(QtCore.QObject):
 		self._makeNukeAction(nukeMenu, 'geotrack', icon,
 		                     self.geotrack_files, self.nukeVersions())
 
-
 	def _sm_createOrLaunchCleanupActions(self):
 		label = 'Launch Nuke Cleanup'
 		icon = qicons.apps.nuke_green
@@ -159,41 +154,6 @@ class NukeActions(QtCore.QObject):
 
 		self._makeNukeAction(nukeMenu, 'cleanup', icon,
 		                     self.cleanup_files, self._nukeVersions_sm)
-
-
-	def _createQubeSubmitActions(self):
-		app = qshot.core.get_app_from_parent(self.parent())
-		qth.makeAction(self.menu, "Submit Slap Comp",
-		               lambda: submit_slapcomp_render(self.parent(), self.shots),
-		               icon=qicons.qshot.slap)
-		qth.makeAction(self.menu, "Resubmit Comp Render",
-	                   lambda: resubmit_comp_render(self.parent(), self.shots),
-	                   icon=qicons.apps.qube)
-# submenu w multiple options
-##	def _createQubeSubmitActions(self):
-##		resubmit_menu = QtGui.QMenu(self.menu)
-##		if resubmit_menu:
-##			resubmit_menu.setTitle('Resubmit Comp Renders')
-##			self.menu.addMenu(resubmit_menu)
-##			# FIXME 7663 crappy signal_command
-##			##for create_new_version, batch in ([True, True], [True, False], ('',''),
-##			##                                  [False, True], [False, False]):
-##			for create_new_version, batch in ([True, True], [False, True]):
-##				if create_new_version=='':
-##					resubmit_menu.addSeparator()
-##				else:
-##					label = '%s (%s)' % (['reuse version', 'new version'][create_new_version],
-##					                     ['gui','batch'][batch])
-##					oldNewVersion = 'New Version' if create_new_version else 'Overwite'
-##					args = {'entities': [self.shot],
-##					        'batch': batch,
-##					        'create_new_version': create_new_version}
-##					callback =  lambda x, args=args: \
-##					    self.signal_command.emit('resubmit_comp_render', args)
-##
-##					qth.makeAction(resubmit_menu, "Resubmit Comp Render (%s)" % oldNewVersion,
-##					               callback, icon = qicons.apps.qube,
-##					               enabled = batch)
 
 	def _folderActions(self):
 		if not self.paths:
@@ -221,7 +181,6 @@ class NukeActions(QtCore.QObject):
 		                   lambda *x: _open_commands('open_takedir', self.paths),
 		                   icon = qicons.apps.dragon_framefolder_16,
 		                   enabled = scene_dir_exists)
-
 
 	def _makeNukeAction(self, parentMenu, step, icon, files, nuke_versions, beta=False):
 		# if beta is True, launches with arg 'NukeX 11-beta'. This must be enabled in LaundherConfig
@@ -402,14 +361,3 @@ def buildNukeMenu(parentMenu, shots, subMenu=False, stopMotion=False):
 		import nuke
 		nuke.scriptOpen(r"G:\hakkebakke\footage\templates\hakkebakke_comp_template_v001.nk")
 """
-
-# Dont bother signalling all the way up to app with this.
-# Need a more sensible way of doing this anyway
-def submit_slapcomp_render(parent, entities):
-	import qshot.entities.shot.page.shot_actions as actions
-	actions.submit_slapcomp(parent, entities=entities)
-
-def resubmit_comp_render(app, entities):
-	app = qshot.core.get_app_from_parent(parent)
-	import qshot.programs.nuke.resubmit_comp_render as resubmit
-	resubmit.resubmit_comp_render(app, entities)

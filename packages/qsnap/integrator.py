@@ -44,7 +44,7 @@ def _do_it(integrator, context, instance):
 	    'qpublish_path':    qpublish.__file__,
 	    'qcache_version':   getattr(qcache, '__version__', None),
 	    'qcache_path':      qcache.__file__,
-	    'qube_cache_job':   getattr(qpublish, 'QUBE_CACHE_JOB', None),
+	    #'qube_cache_job':   getattr(qpublish, 'QUBE_CACHE_JOB', None),
 	    'publish_result':   results
 	    }
 

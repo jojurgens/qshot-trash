@@ -690,7 +690,6 @@ class PageSet(QtGui.QTabWidget):
 		            .replace('Mytaskss', 'Tasks')\
 		            .replace('Overviews', 'Overview')\
 		            .replace('Cutlists', 'Editorial')\
-		            .replace('Qubes', 'Qube')\
 		            .replace('Columnschemas', 'Custom Columns')\
 		            .replace('SmUnitSetups', 'Unit Setup')\
 		            .replace('SmLightSetups', 'Light Setup')

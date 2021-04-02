@@ -1225,7 +1225,7 @@ class ExportMenuController(QtCore.QObject):
 			    'label':    'Submit Cache',
 			    'callback': self.submitCache,
 			    'icon':     qicons.apps.qube,
-			    'tooltip':  ('Submit cache jobs for selected shots to Qube')},
+			    'tooltip':  ('Submit cache jobs for selected shots to Deadline')},
 
 		    c.EXPORT_CSV: {
 			    'label':    'Export to Excel',

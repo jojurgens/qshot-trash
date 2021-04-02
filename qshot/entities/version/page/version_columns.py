@@ -116,7 +116,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('has_movie',       'Has Movie',      'bool',    False,    {'hidden': True, 'columnGroup': 'Files'}),
 		    ('has_proxy',       'Has Jpg/Png',    'bool',    False,    {'hidden': True, 'columnGroup': 'Files'}),
 		    ('has_fullres',     'Has Exr',        'bool',    False,    {'hidden': True, 'columnGroup': 'Files'}),
-		    #('_metadata',      'Qube Jobs',       'str',    False,    {}),
 		    ('audio_offset',   '',                'int',    True,     {'wordwrap': True, 'hidden': True}),
 		    ('audio',          '',                'str',    True,     {'wordwrap': True, 'hidden': True}),
 		   #('path_resolved',  '',                'str',    False,     {'wordwrap': True, 'private': not qshot.DEV,

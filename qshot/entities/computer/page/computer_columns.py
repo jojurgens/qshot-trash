@@ -13,7 +13,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		EDIT = True
 		HIDDEN = {'hidden':True}
 
-		qubeIcon = qicons.apps.qube_grey
 		columns = [
 			('hack',                   '.',                'str',    False,    {'hidden':True, 'private':True}),
 			('id',                     'Qshot id',          'int',    False,    HIDDEN),
@@ -22,20 +21,12 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('category',              '',                  'str',    True,     {}),
 			('code',                  '',                  'str',    EDIT,     HIDDEN),
 			('name',                  '',                  'str',    EDIT,     {}),
-		    #tagEditor.TagColumn(nicename='Qube\nGroups', columnGroup='Qube', headerIconPath=qubeIcon),
 			('primary_owner_name',    'Owner/Location',    'str',    EDIT,     {}),
 			('last_login',            'Last\nLogin',       'str',    EDIT,     {}),
 			('location',               '',                 'str',    EDIT,     {}),
 			('comments',               '',                 'str',    EDIT,     {}),
 
-			#('comprank',              'Qube\nCompRank',    'str',    False,    {'columnGroup': 'Qube', 'headerIconPath': qubeIcon}),
-			#('comprank_group',        'Qube\nRankGroup',   'int',    True,     {'columnGroup': 'Qube', 'hidden': True, 'headerIconPath': qubeIcon}),
-			#('gpurank',               'Qube\nGpuRank',     'int',    False,    {'columnGroup': 'Qube', 'hidden': True, 'headerIconPath': qubeIcon}),
-			#('qbstate',               'Qube\nState',       'str',    False,   {'columnGroup': 'Qube', 'headerIconPath': qubeIcon}),
-			#('qube_description',       'Qube\nDescription', 'str',    False,    {'columnGroup': 'Qube', 'hidden': True, 'headerIconPath': qubeIcon}),
-			#('qbresources',           'Qube\nResources',   'str',    False,    {'columnGroup': 'Qube', 'hidden': True, 'headerIconPath': qubeIcon}),
-			#('qbproperties_str',      'Qube\nProperties',  'str',    False,    {'columnGroup': 'Qube', 'hidden': True, 'headerIconPath': qubeIcon}),
-			('linux',                 '',                  'bool',   True,     {'columnGroup': 'Qube'}),
+			('linux',                 '',                  'bool',   True,     {}),
 
 			('qshot',                  'Qshot\nDeploy',    'str',   EDIT,      {'columnGroup': 'Pipeline'}),
 			('qshot_branch',           'Qshot\nBranch',    'str',   True,      {'columnGroup': 'Pipeline'}),
@@ -94,7 +85,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 									'python_deploy': 64,
 									'pythonpath': 50,
 									'qshot_3': 63,
-									'qube_description': 55,
 									'raw_model': 122,
 									'rv': 50,
 									'spiceworks_id': 57,

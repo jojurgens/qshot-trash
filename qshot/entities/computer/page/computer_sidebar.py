@@ -60,38 +60,38 @@ class SideBar(sidebar.SideBar):
 		    'boxSuper': 'ListFilterBox'
 		}
 
-	def buildSidebar(self, parent, objectName2018): # SideBar
-		super(SideBar, self).buildSidebar(parent, objectName2018)
-		self.qubeOnlyButton = qtw.PushButton(self.gui,
-											 'Show Qube Workers only',
-											 checkable=True,
-											 styleSheet=("""
-											    QPushButton {
-											        padding: 7px;
-											        font-weight: bold;
-													color: white;
-											        background: rgb(100,100,100);
-											        border: solid 1px #20538D;
-											        border-radius: 4px;
-												}
-											    QPushButton::hover {background: rgb(140,140,140)}
-											    QPushButton::checked {background: orange;}"""),
-											 clicked=self.gui.sidebar_filters_changed,
-											 icon=qicons.apps.qube.QIcon)
-		self.gui.mainLayout.insertWidget(1, self.qubeOnlyButton)
+	##ef buildSidebar(self, parent, objectName2018): # SideBar
+	##	super(SideBar, self).buildSidebar(parent, objectName2018)
+	##	self.qubeOnlyButton = qtw.PushButton(self.gui,
+	##										 'Show Qube Workers only',
+	##										 checkable=True,
+	##										 styleSheet=("""
+	##										    QPushButton {
+	##										        padding: 7px;
+	##										        font-weight: bold;
+	##												color: white;
+	##										        background: rgb(100,100,100);
+	##										        border: solid 1px #20538D;
+	##										        border-radius: 4px;
+	##											}
+	##										    QPushButton::hover {background: rgb(140,140,140)}
+	##										    QPushButton::checked {background: orange;}"""),
+	##										 clicked=self.gui.sidebar_filters_changed,
+	##										 icon=qicons.apps.qube.QIcon)
+	##	self.gui.mainLayout.insertWidget(1, self.qubeOnlyButton)
 
-	def getSidebarFilters(self, caller=''): # overridden by task_sidebar
-		filters = super(SideBar, self).getSidebarFilters(caller)
-		if self.qubeOnlyButton.isChecked():
-			if filters:
-				filters['conditions']['conditions'][0]['conditions'].append(['tagstr', 'is_not', ''])
-			else:
-				filters = {'conditions': {
-					'conditions': [
-						{'_hello': u'PuterPage/SideBar/3w93w973ew9y3ewdy',
-						 'conditions': [['tagstr', 'is_not', '']],
-						 'operator': 'all'}]}}
-		return filters
+	##def getSidebarFilters(self, caller=''): # overridden by task_sidebar
+	##	filters = super(SideBar, self).getSidebarFilters(caller)
+	##	##if self.qubeOnlyButton.isChecked():
+	##	##	if filters:
+	##	##		filters['conditions']['conditions'][0]['conditions'].append(['tagstr', 'is_not', ''])
+	##	##	else:
+	##	filters = {'conditions': {
+	##        'conditions': [
+	##            {'_hello': u'PuterPage/SideBar/3w93w973ew9y3ewdy',
+	##             'conditions': [['tagstr', 'is_not', '']],
+	##             'operator': 'all'}]}}
+	##	return filters
 
 
 if __name__ == '__main__':

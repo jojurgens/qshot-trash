@@ -7,7 +7,7 @@ has_notes = ['Asset', 'Sequence', 'Shot', 'Take', 'Version',
 			 'Task', 'Note', 'Assetfile', 'Slate', 'Render']
 
 auto_load = ('Asset Computer Config Note Project PublishEvent Candidate'
-			 ' PublishFile Qube Render Sequence Task User').split(' ')
+			 ' PublishFile Render Sequence Task User').split(' ')
 show_all_when_no_filters = 'Asset Computer SmUnitSetup SmLightSetup'.split(' ')
 page_without_filters = ['Sequence']
 

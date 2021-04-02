@@ -16,10 +16,6 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	__debug = getLogger(_LOGNAME+'.ViewContextMenu').debug
 	def add_items(self):
 		self.addSeparator()
-		self.makeAction("Open SpiceWorks web page",
-		                self.openWebPage,
-		                icon = qicons.icons.publish)
-		self.addSeparator()
 		self.makeAction("Delete Computer",
 		                self.retire,
 		                icon = qicons.actions.kill)
