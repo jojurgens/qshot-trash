@@ -3,6 +3,18 @@ qshot
 
 The pipeline that ate Tokyo
 
+3.3.3
+* IPython console; moved/cleanup Spyder Shell & ShitGun Console
+* Added EntityCombo3 - A QComboBox that supports Qshot entity data. This is a 
+  much improved version of `qshot.gui.widgets.EntityCombo` and fixes Beer Bug
+  with User combos not restoring saved values in task filter boxes
+* Run `sys.exit()` when closing Qshot (or some dialogs may not close properly)
+* Added some FileMaker columns to sql
+* removed som eold Grini SM stuff
+  - shotform.set_widget_value_qtake(), create_take()  
+  - Create take commands in Shot and take menus
+* Patch PyQode to avoid encoding errors when reading files
+  
 3.3.2
 
 * New OmniPlan exporter - added support for sequences
@@ -25,7 +37,7 @@ The pipeline that ate Tokyo
     Refresh Thumbnail command works on slates (very hacky)
   * Added slatename/slate_status columns + maintenance script 
   * Fixed status filterson Take page
-  * Import Take: Syns slate/take values (camera settings, etc)  
+  * Import Take: Sync slate/take values (camera settings, etc)  
   * Hide most of the stuff in Take menu - not used on Kardemomme
   * Bugfix on Dragon XML read when no cameraSettings entry
   
