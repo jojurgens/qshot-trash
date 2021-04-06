@@ -55,7 +55,7 @@ import qshot.icons2 as qicons2
 
 class XPopupWidget(QWidget):
     """ """
-    Direction = enum('North', 'South', 'East', 'West')
+    ##Direction = enum('North', 'South', 'East', 'West')
     Mode      = enum('Popup', 'Dialog', 'ToolTip')
     Anchor    = enum('TopLeft',
                      'TopCenter',
@@ -1248,8 +1248,18 @@ class XPopupWidget(QWidget):
 
 if __name__=='__main__':
     app = QtGui.QApplication([])
-    widget = XPopupWidget()
-    widget.setAnchor(widget.Anchor.BottomCenter)
-    widget.move(1715, 1024)
+    import qshot.qt.qtwidgets2 as qtw
+    with qtw.Widget() as widget:
+        with qtw.VBoxLayout(objectName='1') as lay:
+            button = qtw.PushButton('hello', objectName='a1',
+                                    styleSheet='background:yellow',
+                                    width=30, height=20)
+            lay.addItem(QtGui.QSpacerItem(1, 401, QtGui.QSizePolicy.Minimum,
+                                          QtGui.QSizePolicy.Expanding))
+    widget.resize(600, 300)
+    popup = XPopupWidget(widget)
+    #popup.setAnchor(popup.Anchor.TopLeft)
+    popup.setCurrentMode(XPopupWidget.Mode.Popup)
     widget.show()
+    popup.show()
     app.exec_()

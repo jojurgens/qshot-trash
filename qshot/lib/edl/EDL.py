@@ -52,6 +52,7 @@ Reads an edl and converts to list of separate edits, with in/out data etc.
 
 See xxx for an extended explanation with several examples.
 '''
+from __future__ import print_function
 
 '''DEBUG
 http://www.soundsinsync.com/forum_images/DUC_Bingo_SShot.png
@@ -63,7 +64,6 @@ C = cut/dissolve
 C = cut
 D = dissovle
 '''
-from __future__ import print_function
 
 
 import os

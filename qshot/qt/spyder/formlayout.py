@@ -583,7 +583,7 @@ def fedit(data, title="", comment="", icon=None, parent=None, apply=None):
     if dialog.exec_():
         return dialog.get()
 
-'''
+
 if __name__ == "__main__":
 
     def create_datalist_example():
@@ -630,68 +630,3 @@ if __name__ == "__main__":
                             (datalist, "Title 2", "Tab 2 comment"),
                             (datalist, "Title 3", "Tab 3 comment")),
                             "Global title"))
-'''
-if __name__ == "__main__":
-
-    ##support.PRINT_LOG = False
-    ##SEQNAME = 'q005.0'
-    ##PROJECTNAME = 'sabeltann'
-    ##EDITNAME = 'animatic3.5'
-    ##VERSION = 1
-    ##DRY_RUN = False
-    ##_loc = locals().copy()
-    ##
-    ##ARGS = {
-    ##    'project':          PROJECTNAME,
-    ##    'sequence':         SEQNAME,
-    ##    'import_dir':       (r'N:\{PROJECTNAME}\editorial\qshot_import\{EDITNAME}'
-    ##                         r'\{SEQNAME}_{EDITNAME}_v{VERSION:03d}').format(**_loc),
-    ##    'enforce_start_on_zero': True,
-    ##    'fps':              24,
-    ##    'edit_name':        EDITNAME,
-    ##    'version_number':   1,
-    ##    #'path_movie':      '{SEQNAME}_{EDITNAME}_v001.mov'.format(**_loc),
-    ##    'path_movie':      '{SEQNAME}_{EDITNAME}_v001_stb.mov'.format(**_loc),
-    ##    'path_edl':        '{SEQNAME}_{EDITNAME}_v001.edl'.format(**_loc),
-    ##    'path_audio':      '{SEQNAME}_{EDITNAME}_v001.wav'.format(**_loc),
-    ##    'dry_run':         DRY_RUN
-    ##}
-
-
-    main = [
-        ('PROJECTNAME', 'sabeltann'),
-        ('SEQNAME',     'q001.0'),
-        ('EDITNAME',    'animatic3.5'),
-        ('VERSION',     1),
-        (None,          ''),
-        (None,          'Options:'),
-        ('fps',         24),
-        ('dry_run',     False),
-        (None,         ''),
-        (None,         'Templates:'),
-        ('import_dir',  (r'N:\{PROJECTNAME}\editorial\qshot_import\{EDITNAME}'
-                         r'\{SEQNAME}_{EDITNAME}_v{VERSION:03d}')),
-
-        ('path_movie',  '{SEQNAME}_{EDITNAME}_v001_stb.mov'),
-        ('path_edl',    '{SEQNAME}_{EDITNAME}_v001.edl'),
-        ('path_audio',  '{SEQNAME}_{EDITNAME}_v001.wav'),
-        ]
-
-    overrides = [('PROJECTDIR',    r'ROOT\PROJECT'),
-                 ('Import Folder', r'PROJECTDIR\editorial\qshot_import\SEQUENCE_animatic_v001'),
-                 ('Movie Path',    r'PROJECTDIR\editorial\qshot_import\SEQUENCE\SEQUENCE_VERSION.edl'),
-                 ('Audio Path',    r'PROJECTDIR\editorial\qshot_import\SEQUENCE\SEQUENCE_VERSION.wav'),
-                 ('Edl Path',      r'PROJECTDIR\editorial\qshot_import\SEQUENCE\SEQUENCE_VERSION.edl'),
-                 ('Shot Mov Path', r'PROJECTDIR\editorial\qshot_import\SEQUENCE\SEQUENCE_VERSION.edl'),
-                 ('Audio Output',  r'PROJECTDIR\editorial\sequences\SEQUENCE\animatic\SHOT_VERSION.wav')]
-    data = [(main, 'Main', ("Please edit the values for project, sequence and version.\n"
-                            "The remaining values will be filled automatically, unles you change the values in the 'Overrides' tab"),),
-            (overrides, 'Overrides', 'The following only need to be changed when overriding the default template:                        ')]
-
-    def apply_test(*x):
-        print(x)
-
-    fedit(data, title="Import Sequence",
-          comment=("Please edit the values for project, sequence and version.\n"
-                   "The remaining values will be filled automatically"),
-          apply=apply_test)

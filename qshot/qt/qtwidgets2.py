@@ -457,9 +457,7 @@ class SpacerItem(QtGui.QSpacerItem, Base):
 		Base.__init__(self, **kwargs)
 		#QtGui.QSpacerItem
 
-if __name__=='__main__':
-	app = QtGui.QApplication([])
-
+def _demo():
 	def onClicked(*x):
 		print('clicked button %s' % x)
 
@@ -481,5 +479,10 @@ if __name__=='__main__':
 			b = PushButton('a2', objectName='a2',
 						   styleSheet='background:lightblue')
 			b.clicked.connect(lambda checked: onClicked(b))
+	return widget
+
+if __name__=='__main__':
+	app = QtGui.QApplication([])
+	widget = _demo()
 	widget.show()
 	app.exec_()
