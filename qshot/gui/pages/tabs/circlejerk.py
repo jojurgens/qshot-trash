@@ -17,7 +17,6 @@ class TABNAMES:
 	shot      = prefix+'Shot'
 	gallery   = prefix+'gallery'
 	task      = prefix+'Task'
-	shotcards = prefix+'ShotCards'
 	take      = prefix+'Take'
 	render    = prefix+'Render'
 	publishEvents = 'PublishEvent'

@@ -176,6 +176,9 @@ def set_sys_path():
 	elif not any(['/studio/studio' in p.replace('\\', '/') for p in sys.path]):
 			print('Add studio-master to sys.path')
 			syspath2.append(r'S:\pipeline\qscripts\studio\studio-master')
+	else:
+		print('Using studio version: %s' % [p for p in sys.path
+											if '/studio/studio' in p.replace('\\', '/')][0] )
 
 	if deploy_config:
 		qs35 = os.path.normpath(deploy_config.ROOT + '/' + deploy_config.QSHOT_API_4_EXPORT)
