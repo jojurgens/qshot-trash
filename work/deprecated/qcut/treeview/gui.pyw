@@ -259,8 +259,8 @@ class TreeGui(qtlib_window.q_MainWindow):
 ##		pass
 
 	def initSlots_after(self):
-		if not qshot._PYSIDE:
-			self.gui.exitAction.triggered.connect(QtGui.qApp.quit)
+		#if not qshot._PYSIDE:
+		self.gui.exitAction.triggered.connect(QtGui.qApp.quit)
 
 		#self.VIEW.selectionModel().selectionChanged.connect(self.updateActions)
 		#self.MODEL.layoutChanged.connect(self.layoutChanged)
