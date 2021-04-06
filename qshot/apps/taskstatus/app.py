@@ -93,8 +93,6 @@ class StatusApp(qshot.core.Application):
 
 		for i, (entity_type, projectname, label, icon) in enumerate(tabs):
 			window.addTab(entity_type, projectname, label, icon)
-		if tsconfig.SHOW_SOLAN_WEEKLY:
-			window.addSolanWeeklyOutput()
 
 		self.window = window
 		return window

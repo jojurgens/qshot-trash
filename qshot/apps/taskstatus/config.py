@@ -43,7 +43,6 @@ TOTAL_FRAMES = { # elias debug?
 	'kardemommeby': 104000,
 }
 COUNT_TOTAL_FRAMES = False
-SHOW_SOLAN_WEEKLY = False
 
 DATABASE_SNAPSHOTS = {
     'elias': [
