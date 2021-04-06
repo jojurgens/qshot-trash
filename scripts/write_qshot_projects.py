@@ -1,6 +1,5 @@
 # -*- coding: utf-8-*-
 
-from __future__ import print_function
 import os, sys, time
 import socket
 import datetime as dt
@@ -16,6 +15,11 @@ from qshot.api import _fnd
 from qshot.api.project import ProjectProperties
 import _qshot_bootstrap
 
+if qshot.database_config.test_db:
+	raise RuntimeError('Currently using test database')
+
+
+MASTER_CACHE_FILE = r'S:\pipeline\qscripts\studio\studio-master\studio\qshot_projects.py'
 
 NO_PROJECT = dict((k, '') for k in Project._cache_columns)
 NO_PROJECT.update({
@@ -29,7 +33,7 @@ NO_PROJECT.update({
 PROJECTS = {
 	'NO_PROJECT': NO_PROJECT}
 
-if __name__=='__main__':
+def run(filepath=MASTER_CACHE_FILE):
 	db_projects = _fnd('Project', [['year', 'larger', 2018]])
 
 	for prj in db_projects:
@@ -67,15 +71,29 @@ if __name__=='__main__':
 						socket.gethostname()),
 		'# %s' % dt.datetime.now().strftime('%Y-%m-%d %H.%M.%S'),
 		'',
-		u'PROJECTS = %s' % datastr,
-		"""\n\nif __name__=='__main__':
+		u'PROJECTS = %s' % datastr])
+
+	text += r"""
+
+if __name__=='__main__':
+    import sys
+    sys.path.append(r'C:\qvisten_pipeline\qshot\qshot-master\scripts')
+    import write_qshot_projects
+    write_qshot_projects.run(__file__.replace('.pyc', '.py'))
+
+    print('\n')
     for prj in sorted(PROJECTS):
-        print('\\n'+prj)
+        print('\n'+prj)
         for k, v in PROJECTS[prj].items():
-            print(u'    {:.<15}{}'.format(k, v))"""])
+            print(u'    {:.<15}{}'.format(k, v))"""
 
 	#Path(r'C:\qvisten_pipeline\_qshot_projects.py').write(text)
-	Path(r'S:\pipeline\qscripts\studio\studio-master\studio\qshot_projects.py').write(text)
-	Path(r'S:\pipeline\qscripts\studio\studio-dev\studio\qshot_projects.py').write(text)
 
-	print('Saved _qshot_projects.py in {:.05f}'.format(time.time()-tm))
+	Path(filepath).write(text)
+	if filepath==MASTER_CACHE_FILE:
+		Path(r'S:\pipeline\qscripts\studio\studio-dev\studio\qshot_projects.py').write(text)
+
+	print("Saved '{}' in {:.02f} seconds".format(filepath, time.time()-tm))
+
+if __name__=='__main__':
+	run()
