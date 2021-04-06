@@ -151,8 +151,7 @@ def ignore_hack(module):
     if any([x in modname for x in ('entities.version.model', 'sql.model', 'sql.base')]):
         return True
 
-    if any([fnmatch.fnmatch(modfile, x) for x in ('*qpublish*plugins*','*site-packages*')]):
-        ##print "    Ignore '%s'" % modfile
+    if any([fnmatch.fnmatch(modfile, x) for x in ('*qpublish*plugins*','*python*site-packages*')]):
         return True
 
     return any([modname in ('PySide', 'PyQt4', 'wingdbstub', 'wingdb'),

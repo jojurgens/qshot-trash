@@ -100,9 +100,7 @@ if _DEV:
 	take_denoise_cleanup = '<b>take_actions.rv_compare</b> - ' + take_denoise_cleanup
 
 #--------------------------------------------------
-take_import = ''
-if _DEV:
-	take_import = '<b>emit import_take > QshotApp.import_take > qshot.sm.footage.import_take_gui</b> - ' + take_import
+take_import = "Import footage from another take folder into selected take"
 
 #--------------------------------------------------
 

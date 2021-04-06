@@ -170,7 +170,7 @@ def get_paths(projectname = '',
               use_path_cache = True,
               dont_use_db = False,
               **swallow):
-	if not swallow.pop('goob') and projectname in (qshot.KARDEMOMMEBY, 'momme'):
+	if not swallow.pop('goob', False) and projectname in (qshot.KARDEMOMMEBY, 'momme'):
 		raise DeprecationWarning('Use qshot.sm.slatepaths')
 	if use_path_cache:
 		cached = _get_cached_paths(**locals())

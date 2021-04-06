@@ -40,7 +40,7 @@ _RELX = '_' # backwards compatibility stupidity
 _SYLVIAS_HACK = False
 _REAL_BID = False
 KARDEMOMMEBY = 'kardemommeby' # last couple of hacks
-
+GRINIMOVIES = ('solan', 'solan2', 'solan3', 'hakkebakke')
 
 from .lib import helpers as helpers
 from qshot.lib.dicts import sdict, odict
@@ -131,8 +131,8 @@ class Command(object):
 		# I have NO idea what was the thought behind this:
 		if lazy is None:
 			lazy = self._lazy
-		if lazy is True:
-			RAISE_HELL('refactoring lazy')
+		##if lazy is True:
+		##	RAISE_HELL('refactoring lazy') wat
 		if not lazy:
 			#self.before()
 			self.execute()

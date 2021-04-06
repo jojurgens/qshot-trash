@@ -16,7 +16,8 @@ def open_dir(app, window, page, entities, selected_task_step=''): # app/gui depe
 
 	if entity_type in ('Shot', 'Version','Cut'):
 		if entity_type == 'Shot' \
-	       and entities[0]['project']['technique'] == 'Stop Motion':
+	       and entities[0]['project']['technique'] == 'Stop Motion' \
+	       and entities[0]['project']['code'] in qshot.GRINIMOVIES:
 			import qshot.entities.take.page.take_actions as take_actions
 			take_actions.open_shot_folder(page.widget, page._pageSelectedEntities())
 			return

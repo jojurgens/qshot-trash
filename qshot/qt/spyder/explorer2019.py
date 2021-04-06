@@ -64,9 +64,6 @@ from lib.misc import getcwd_or_home
 #from spyder.utils.qthelpers import (add_actions, create_action,
 #                                    create_plugin_layout, file_uri)
 from lib.qthelpers import add_actions, create_action
-
-##sys.path.insert(0, r'C:\qvisten_pipeline\gigapipe\qt\spyder\spyder\utils')
-##sys.path.insert(1, r'C:\qvisten_pipeline\gigapipe\qt\spyder')
 import icon_manager as ima
 
 LOG_DRAG_DROP = False

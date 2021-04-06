@@ -257,12 +257,21 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 		    ('','','',''),]
 
 		if stop_motion:
-			actions.extend([
-			    ('Comp Folder',     'compdir',         '', shotSelected),
-			    ('','','',''),
-			    ('Take Folder',     'takedir',         '', shotSelected),
-			    ('Plate Folder',    'platedir',        '', shotSelected),
-			    ('Comp Output ',    'output_comp',     '', shotSelected)])
+			if slected[0]['project']['code'] in qshot.GRINIMOVIES:
+				actions.extend([
+					('Comp Folder',     'compdir',         '', shotSelected),
+					('','','',''),
+					('Take Folder',     'takedir',         '', shotSelected),
+					('Plate Folder',    'platedir',        '', shotSelected),
+					('Comp Output ',    'output_comp',     '', shotSelected)])
+			else:
+				actions.extend([
+					('Slate Folder',    'slatedir',         '', shotSelected),
+					('Comp Folder',     'compdir',         '', shotSelected),
+					#('','','',''),
+					#('Plate Folder',    'platedir',        '', shotSelected),
+					#('Comp Output ',    'output_comp',     '', shotSelected)
+				])
 		else:
 			actions.extend([
 			    ('Anim Folder',     'animdir',         '', True),
@@ -313,6 +322,12 @@ class FolderMenu(qshot.gui.menus.FolderMenu):
 					shot_actions.open_takefolder(self, shots=slected)
 				makeAction(self, name,
 				           callback = lambda: open_takedir_command(),
+				           icon = self._icons.get('takedir', self._icons['default']),)
+			elif key=='slatedir':
+				def open_slatedir_command():
+					shot_actions.open_slatefolder(self, shots=slected)
+				makeAction(self, name,
+				           callback = lambda: open_slatedir_command(),
 				           icon = self._icons.get('takedir', self._icons['default']),)
 			else:
 				if key.startswith('outdir'):

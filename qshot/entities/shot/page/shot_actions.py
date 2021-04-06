@@ -13,8 +13,43 @@ import qshot.qt.qthelpers as qth
 import qshot.loggers2 as loggers
 LOG = loggers.getLogger(loggers.getLogName(__file__))
 
+class open_slatefolder(qshot.Command):
+	LOG.info('')
+	_lazy = False
+	_extra_report_data = ['entity_info', 'takefolder']
 
-class open_takefolder(qshot.Command):
+	def main(self):
+		self.paths = []
+		self.slates = self.get_slates()
+		self.warnings = []
+		self.result = []
+
+		for slate in self.slates:
+			paths = self.get_paths(slate)
+			if paths.scene_dir.exists():
+				self.result.append(paths.scene_dir)
+				paths.scene_dir.startfile()
+			else:
+				self.warnings.append(paths.scene_dir)
+		if self.warnings:
+			self.warning('Could not find %s' % ', '.join(self.warnings))
+
+	def get_slates(self):
+		if 'shots' in self.args:
+			shot = self.args['shots'][0]
+		else:
+			shot = self.parent.first.sourcedata
+		shot = api.resolve('Shot', shot)
+		slates = shot.slates
+		if slates:
+			return slates
+		return []
+
+	def get_paths(self, slate):
+		import qshot.sm.slatepaths
+		return qshot.sm.slatepaths.get_paths(slate)
+
+class open_takefolder(qshot.Command): # deprecated on kardemomme
 	LOG.info('')
 	_extra_report_data = ['entity_info', 'takefolder']
 
@@ -278,9 +313,14 @@ def _create_take_action(menu):
 	               lambda *x: emit_command('open_dir'),
                    qicons.actions.nounproject_folder_open.getQIcon())
 
-	qth.makeAction(menu, 'Open Dragon Project Folder',
-	                lambda *x: open_takefolder(menu),
-	                qicons.apps.dragon_framefolder_16)
+	if menu.first.sourcedata['projectname'] in qshot.GRINIMOVIES:
+		qth.makeAction(menu, 'Open Dragon Project Folder',
+						lambda *x: open_slatefolder(menu),
+						qicons.apps.dragon_framefolder_16)
+	else:
+		qth.makeAction(menu, 'Open Slate Folder',
+						lambda *x: open_slatefolder(menu),
+						qicons.apps.dragon_framefolder_16)
 
 	qth.makeAction(menu, 'Open Current Version Folder',
 	               lambda: open_version_folders(menu, versions),
@@ -299,8 +339,10 @@ def _create_take_action(menu):
 		qth.makeAction(menu, 'Create Slate', createSlate,
 					   qicons.film.camera_negative)
 
-		dragonMenu = QtGui.QMenu(menu)
-		if 1:
+
+		#solan_search_for_comp_versions(menu)
+		if menu.first.sourcedata['projectname']!=qshot.KARDEMOMMEBY:
+			dragonMenu = QtGui.QMenu(menu)
 			dragonMenu.setTitle("Dragonframe")
 			dragonMenu.setIcon(qicons.apps.dragon_head16.QIcon)
 			qth.makeAction(dragonMenu, 'Open Shot in DragonFrame',
@@ -323,10 +365,8 @@ def _create_take_action(menu):
 				           qicons.qshot.xsheet)
 			menu.addMenu(dragonMenu)
 
-	#solan_search_for_comp_versions(menu)
-
-	import qshot.sm.nuke.nuke_sm_actions as nukeactions
-	nukeactions.buildMenu(menu, menu.first.sourcedata)
+			import qshot.sm.nuke.nuke_sm_actions as nukeactions
+			nukeactions.buildMenu(menu, menu.first.sourcedata)
 
 	menu.addSeparator()
 

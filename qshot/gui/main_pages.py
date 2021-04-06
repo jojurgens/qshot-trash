@@ -185,11 +185,9 @@ class PageManager(QtGui.QWidget):
 		self._connectSlots(page)
 
 		self.setCursor(Qt.ArrowCursor)
-
 	def addPage(self, entity_type, project=None, pageNumber=0, **kwargs):
 		import qshot
-		if not qshot.DEBUGMODE:
-			sqh.replace_sessions(caller='Pagemanager.addPage') # Reconnect before adding page in Qshot gui
+		sqh.replace_sessions(caller='Pagemanager.addPage') # Reconnect before adding page in Qshot gui
 		tm = time.time()
 		self._log.debug('Build %s page' % entity_type)
 		if isinstance(project, basestring):

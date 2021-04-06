@@ -509,8 +509,6 @@ class DirView(QTreeView):
 		only_files = all([osp.isfile(_fn) for _fn in fnames])
 		only_modules = all([osp.splitext(_fn)[1] in ('.py', '.pyw', '.ipy')
 				            for _fn in fnames])
-		only_notebooks = all([osp.splitext(_fn)[1] == '.ipynb'
-				              for _fn in fnames])
 		only_valid = False#all([encoding.is_text_file(_fn) for _fn in fnames])
 		run_action = create_action(self, _("Run"), icon=ima.icon('run'),
 				                   triggered=self.run)
@@ -526,9 +524,6 @@ class DirView(QTreeView):
 				                      icon=ima.icon('rename'),
 				                      triggered=self.rename)
 		open_action = create_action(self, _("Open"), triggered=self.open)
-		ipynb_convert_action = create_action(self, _("Convert to Python script"),
-				                             icon=ima.icon('python'),
-				                             triggered=self.convert_notebooks)
 
 		actions = []
 		if only_modules:
@@ -542,8 +537,6 @@ class DirView(QTreeView):
 		if all([fixpath(osp.dirname(_fn)) == basedir for _fn in fnames]):
 			actions.append(move_action)
 		actions += [None]
-		if only_notebooks and nbexporter is not None:
-			actions.append(ipynb_convert_action)
 
 		# VCS support is quite limited for now, so we are enabling the VCS
 		# related actions only when a single file/folder is selected:
@@ -837,26 +830,6 @@ Do you really want to delete <b>%s</b>?'''
 			if yes_to_all is not None and not yes_to_all:
 				# Canceled
 				return
-
-	def convert_notebook(self, fname):
-		"""Convert an IPython notebook to a Python script in editor"""
-		try:
-			script = nbexporter().from_filename(fname)[0]
-		except Exception as e:
-			QMessageBox.critical(self, _('Conversion error'),
-						         _("It was not possible to convert this "
-						           "notebook. The error is:\n\n") + \
-						         to_text_string(e))
-			return
-		self.parent_widget.sig_new_file.emit(script)
-
-	def convert_notebooks(self):
-		"""Convert IPython notebooks to Python scripts in editor"""
-		fnames = self.get_selected_filenames()
-		if not isinstance(fnames, (tuple, list)):
-			fnames = [fnames]
-		for fname in fnames:
-			self.convert_notebook(fname)
 
 	def rename_file(self, fname):
 		"""Rename file"""

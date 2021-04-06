@@ -182,6 +182,7 @@ def submit_denoise_guicommand(parent, takes, five_k=False, force=False, template
 # def scan_scene(takes, widget=None):
 
 def open_shot_folder(parent, takes):
+	# Deprecated on Kardemommeby
 	# This is only ever used by Take page contextmenu, and uses take specific
 	# functionality to get path, so we keep it here instead of moving to
 	# actions.open_dir
