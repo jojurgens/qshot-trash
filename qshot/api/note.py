@@ -116,6 +116,10 @@ def create_note( subject        = '',
 	data = dict((k,v) for k,v in data.items() if v not in (None,''))
 	del(subject, content, author, status, closed, type)
 
+	if not step and slates:
+		# We only have the shoot step on slates on kardemomme
+		data['step'] = step = 'shoot'
+
 	# Set the note's code automatically to a sanitized version of the subject or content text
 	# todo 2017-04: Maybe project/entity/date would be better?
 	if data.get('subject'):

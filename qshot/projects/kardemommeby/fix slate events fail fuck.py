@@ -28,8 +28,14 @@ slatecols = (
 	'aperture',
 )
 
+def PRINT(*x):
+	try:
+		print(*x)
+	except:
+		pass
+
 def round1():
-	print('round1')
+	PRINT('round1')
 	slates = _sq_exe("SELECT * FROM Slate"
 					 " WHERE takecount > 0"
 					 " AND (lens='' OR lighting_camera='' OR camera_assistant=''"
@@ -41,7 +47,7 @@ def round1():
 		#query = "SELECT entity_name, attri FROM EventLog WHERE entity_type='Slate' AND attribute_name='%s'"
 		#slates = _sq_exe(query)
 		#for sl in slate:
-		#print(u'{code} ({name}) ({status})'.format(**slate))
+		#PRINT(u'{code} ({name}) ({status})'.format(**slate))
 		for col in slatecols:
 			if not slate[col]:
 				query = ("SELECT entity_id, old_value, new_value, user, created_at FROM EventLog"
@@ -55,14 +61,14 @@ def round1():
 						fails.setdefault(slate_id, [])# {'slate': slate, 'fails': []})
 						events[-1]['column'] = col
 						fails[slate_id].append(events[-1])
-						#print(u'%s (%s) - %s = %s' % (slate['code'], slate['name'], col, events[-1]['old_value']))
-	print('Checked %i slates' % len(slates))
+						#PRINT(u'%s (%s) - %s = %s' % (slate['code'], slate['name'], col, events[-1]['old_value']))
+	PRINT('Checked %i slates' % len(slates))
 	for slate_id, fuck in fails.items():
 		slate = api.resolve('Slate', slate_id, precommit=False)
-		print(slate)
-		print(u'\n{code} - {shoot_start} - {shoot_end}'.format(**slate.DATA))
+		PRINT(slate)
+		PRINT(u'\n{code} - {shoot_start} - {shoot_end}'.format(**slate.DATA))
 		for event in fuck:
-			print(u"    {column}: '{old_value}' ({user}/{created_at})".format(**event))
+			PRINT(u"    {column}: '{old_value}' ({user}/{created_at})".format(**event))
 			if not DRY_RUN:
 				for entry in fuck:
 					slate[event['column']] = event['old_value']
@@ -81,7 +87,7 @@ def round1():
 						', '.join([x['column'] for x in fuck]))),
 			'data': fuck
 			}
-		print(activity_data['text'])
+		PRINT(activity_data['text'])
 		if not DRY_RUN:
 			ac = Activity(**activity_data)
 			ac.add_to_session()
@@ -91,7 +97,7 @@ def round1():
 
 
 def round2():
-	print('round2')
+	PRINT('round2')
 	slates = _sq_exe("SELECT * FROM Slate"
 					 " WHERE takecount > 0"
 					 " AND (lens='' OR lighting_camera='' OR camera_assistant=''"
@@ -103,7 +109,7 @@ def round2():
 		#query = "SELECT entity_name, attri FROM EventLog WHERE entity_type='Slate' AND attribute_name='%s'"
 		#slates = _sq_exe(query)
 		#for sl in slate:
-		#print(u'{code} ({name}) ({status})'.format(**slate))
+		#PRINT(u'{code} ({name}) ({status})'.format(**slate))
 		for col in slatecols:
 			if not slate[col]:
 				query = ("SELECT entity_id, old_value, new_value, user, created_at FROM EventLog"
@@ -117,21 +123,21 @@ def round2():
 ##						fails.setdefault(slate_id, [])# {'slate': slate, 'fails': []})
 ##						events[-1]['column'] = col
 ##						fails[slate_id].append(events[-1])
-##						print(u'%s (%s) - %s = %s' % (slate['code'], slate['name'], col, events[-1]['old_value']))
+##						PRINT(u'%s (%s) - %s = %s' % (slate['code'], slate['name'], col, events[-1]['old_value']))
 					if events[-1]['old_value'] in (None, '') and events[-1]['new_value'] not in (None, '', 'Knut', 'Baard'):
 						slate_id = events[-1]['entity_id']
 						fails.setdefault(slate_id, [])# {'slate': slate, 'fails': []})
 						events[-1]['column'] = col
 						fails[slate_id].append(events[-1])
-						#print(u'%s (%s) - %s = %s' % (slate['code'], slate['name'], col, events[-1]['old_value']))
+						#PRINT(u'%s (%s) - %s = %s' % (slate['code'], slate['name'], col, events[-1]['old_value']))
 
-	print('Checked %i slates' % len(slates))
+	PRINT('Checked %i slates' % len(slates))
 	for slate_id, fuck in fails.items():
 		slate = api.resolve('Slate', slate_id, precommit=False)
-		print(slate)
-		print(u'\n{code} - {shoot_start} - {shoot_end}'.format(**slate.DATA))
+		PRINT(slate)
+		PRINT(u'\n{code} - {shoot_start} - {shoot_end}'.format(**slate.DATA))
 		for event in fuck:
-			print(u"    {column}: '{new_value}' ({user}/{created_at})".format(**event))
+			PRINT(u"    {column}: '{new_value}' ({user}/{created_at})".format(**event))
 			if not DRY_RUN:
 				for entry in fuck:
 					slate[event['column']] = event['new_value']
@@ -150,7 +156,7 @@ def round2():
 						', '.join([x['column'] for x in fuck]))),
 			'data': fuck
 			}
-		print(activity_data['text'])
+		PRINT(activity_data['text'])
 		if not DRY_RUN:
 			ac = Activity(**activity_data)
 			ac.add_to_session()

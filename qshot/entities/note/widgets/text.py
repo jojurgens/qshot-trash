@@ -117,7 +117,6 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 
 	def onTextChanged(self, text):
 		"""Checks subject text length. Sets widget border"""
-		noteWidget = self.parent().parent().parent().parent().parent().parent() # oh, you jerk
 
 		if len(text) > note_init.SUBJECT_MAX_LENGTH:
 			self._nag(text)
@@ -128,10 +127,11 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 				return
 			else:
 				from qshot.entities.note.widgets import show_popup_message
+				noteWidget = self.parent().parent().parent().parent().parent().parent().parent() # oh, you jerk
 				pop = show_popup_message(noteWidget, 'subject_length_warning',
-					                     ("%i: Subject line shouldn't be more than %i "
-					                      "characters") % (self.i, note_init.SUBJECT_MAX_LENGTH),
-					                     timeout = 2000)
+					                     ("Subject line shouldn't be more than %i "
+					                      "characters") % (note_init.SUBJECT_MAX_LENGTH),
+					                     timeout = 1000)
 				self.i += 1
 				self._noteLengthWarning = pop
 		else:

@@ -147,11 +147,11 @@ import fnmatch
 def ignore_hack(module):
     modname = module.__name__
     modfile = module.__file__
-    
+
     if any([x in modname for x in ('entities.version.model', 'sql.model', 'sql.base')]):
         return True
 
-    if any([fnmatch.fnmatch(modfile, x) for x in ('*qpublish*plugins*',)]):
+    if any([fnmatch.fnmatch(modfile, x) for x in ('*qpublish*plugins*','*site-packages*')]):
         ##print "    Ignore '%s'" % modfile
         return True
 

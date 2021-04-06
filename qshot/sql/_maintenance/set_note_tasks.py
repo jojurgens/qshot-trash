@@ -22,6 +22,8 @@ def oh_my_god_what_a_mess(note, step, tasks=None):
 		tasks = Task.find(Task.shot_id.in_(linked_ids),
 	                      Task.step == step,
 	                      precommit = qshot._NOCOMMIT)
+	elif note.linked_entity_type=='Slate':
+		return
 	else:
 		raise Exception('%s not implemented' % note.linked_entity_type)
 

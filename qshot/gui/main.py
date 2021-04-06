@@ -990,6 +990,7 @@ if __name__=='__main__':
 	# -database mysql://Qshot_root:@qman.qvisten.no:3306/qshot4
 	# -database mysql://root:WoZZ3mnqY7wtOoOI8viv@10.1.0.49:3306/qshot4_migration
 	# -database mysql://qshot_user:brusen-dyrket-Qvisten-99@10.1.0.42:3306/qshot4
+
 	# python C:\qvisten_pipeline\qshot\qshot-master\qshot\gui\main.py -database mysql://root:WoZZ3mnqY7wtOoOI8viv@10.1.0.49:3306/qshot4_migration
 	if _qshot_bootstrap._UNKOWN_ARGS:
 		raise RuntimeError('unrecognized arguments: %s' % ', '.join(_qshot_bootstrap._UNKOWN_ARGS))
