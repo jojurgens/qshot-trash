@@ -29,9 +29,7 @@ _JOB_DEFAULTS =  {
 
 def submit(version, moviepath='', batch_id=None, force=False):
 	v = version
-	if v._filetypes=='mov' and not force:
-		# FixMe: Check date in mov vs file date on version - like if image sequence has been updated
-		return
+
 	proxypath = vp.extract_path(v, fullres=False)
 	if proxypath.ext2.startswith('%'):
 		# Fix erroryness
@@ -39,12 +37,7 @@ def submit(version, moviepath='', batch_id=None, force=False):
 
 	sourcepath =  os.path.normpath(proxypath) % v.source_in
 	outpath = Path(moviepath or vp.movie_path(v, 'dnxhd'))
-
-	if v.length < 6:
-		# Don't bother with audio on single rame or very short renders
-		return None, 0
-	else:
-		audio, audio_offset = _get_audio(v)
+	audio, audio_offset = _get_audio(v)
 
 	print('-'*100)
 	print('%s (%i-%i) - %s' % (v.code, v.source_in, v.source_out, sourcepath))
@@ -307,22 +300,43 @@ def main(project, steps=None, seqs='', shots='', versions='',
 
 	versions = api.find('Version', filters)
 
-	all_jobs = []
+	submit_versions = []
 	for v in versions:
 		if v._filetypes=='mov':
+			LOG.nag('Skip version with filetype mov: %s' % v.code)
+
+
+		if v.length < 5:
+			# Don't bother with audio on single rame or very short renders
+			LOG.debug('Skip version shorter than %i frames: %s' % (minimum_length, v.code))
 			continue
-		if v.movie_date and v.movie_date > v.newest:
-			continue
-		if moviepath:
-			moviepath = Path(moviepath)
-		else:
-			moviepath = vp.movie_path(v, 'dnxhd')
-		if moviepath.exists() and not overwrite: # shouldnt need to check on disk
-			pass
-			#update_version(v, moviepath)
-		else:
-			jobs = submit_version(v, batch_id=batch_id)
+
+		if not overwrite:
+			if v.movie_date and v.movie_date > v.newest:
+				LOG.nag('Skip version where movie is newer than image sequence: %s' % v.code)
+				#if overwrite:LOG.debug('<ovie is newer than version, but submitting anyway>')
+				continue
+			#if moviepath:
+			#	moviepath = Path(moviepath)
+			#else:
+			#	moviepath = vp.movie_path(v, 'dnxhd')
+			#if moviepath.exists() and not overwrite: # shouldnt need to check on disk
+			#	LOG.nag('Skip version where movie exists: %s' % v.code)
+			#	continue
+			#	#update_version(v, moviepath)
+		submit_versions.append(v)
+
+	all_jobs = []
+	if submit_versions:
+		LOG.debug('Submitting %i versions' % len(submit_versions))
+		for v in submit_versions:
+			jobs = submit_version(v, batch_id=batch_id, dry_run=dry_run)
 			all_jobs.append(jobs)
+
+		LOG.info('Submitted %i jobs' % (len(all_jobs) * 2))
+	else:
+		LOG.debug('Found no versions to submit')
+
 	return all_jobs
 
 if __name__=='__main__':
