@@ -77,6 +77,7 @@ def submit(version, moviepath='', batch_id=None, force=False):
 							   fps = v.project.fps or constants.FPS_DEFAULT,
 							   jobdata = job_extra,
 							   plugindata = plugin_extra
+							   dry_run = dry_run
 							  )
 
 	qshot_job = submit_qshot_job(jobname.replace('(rvio,', '(python,') + ' update qshot',
@@ -89,6 +90,7 @@ def submit(version, moviepath='', batch_id=None, force=False):
 								 jobdata_override = job_extra,
 								 plugindata_override = plugin_extra)
 	return qshot_job
+								 dry_run = dry_run)
 
 def _get_audio(v):
 	if v.audio:
@@ -138,10 +140,11 @@ submit_version = submit
 
 def submit_rvio_job(jobname, source, dest, start, end, batchname='', fps=24.0,
 			  audio='', audio_offset=0.0, version_id=None,
-			  jobdata=None, plugindata=None):
-	from Deadline.DeadlineConnect import DeadlineCon
-	con = DeadlineCon('deadline.qvisten.no', 8082)
-	con = DeadlineCon('deadline.qvisten.no', 8082)
+			  jobdata=None, plugindata=None, dry_run=False):
+	if not dry_run:
+		from Deadline.DeadlineConnect import DeadlineCon
+		con = DeadlineCon('deadline.qvisten.no', 8082)
+		con = DeadlineCon('deadline.qvisten.no', 8082)
 
 	jobdata_override = jobdata
 	plugindata_override = plugindata
@@ -182,6 +185,9 @@ def submit_rvio_job(jobname, source, dest, start, end, batchname='', fps=24.0,
 	if plugindata_override:
 		plugindata.update(plugindata_override)
 
+	if dry_run:
+		return (jobdata, plugindata)
+
 	rvio_job = con.Jobs.SubmitJob(jobdata, plugindata)
 	if isinstance(rvio_job, basestring):
 		raise RuntimeError(rvio_job)
@@ -196,7 +202,7 @@ def submit_rvio_job(jobname, source, dest, start, end, batchname='', fps=24.0,
 	return rvio_job
 
 def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_id,
-					 fps, jobdata_override, plugindata_override):
+					 fps, jobdata_override, plugindata_override, dry_run=False):
 	connection = DeadlineCon('deadline.qvisten.no', 8082)
 	if audio:
 		audio_args = ' -audio "%s"' % audio
@@ -204,7 +210,10 @@ def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_
 		#	audio_args += ' -audio_offset %s' % audio_offset
 	else:
 		audio_args = ''
-	qshot_args = (' -deadline_job {rvio_job[_id]}'
+
+	rviojob_id = None if dry_run else rvio_job['_id']
+
+	qshot_args = (' -deadline_job {rviojob_id}'
 				  ' -version_id {version_id}'
 				  ' -width 1920'
 				  ' -height 1080'
@@ -221,7 +230,7 @@ def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_
 		'Username': 'jo',
 		'Priority':   10,
 		'BatchName': batchname,
-		'JobDependency0': rvio_job['_id'],
+		'JobDependency0': rviojob_id,
 		'EnvironmentKeyValue0': r'PYTHONPATH=S:\pipeline\qscripts\qshot',
 		'OverrideJobFailureDetection':  True,
 		'FailureDetectionJobErrors':    10, #  number of errors it takes to trigger a job failure
@@ -237,16 +246,13 @@ def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_
 	if jobdata_override:
 		qshot_job.update(jobdata_override)
 	if plugindata_override:
-		qshot_job_plugin.update(plugindata_override)
-
-	qshot_job = connection.Jobs.SubmitJob(qshot_job, qshot_job_plugin)
-	if isinstance(qshot_job, basestring):
-		raise RuntimeError(qshot_job)
-
-	print('Submit Qshot job %s' % qshot_job['_id'])
-	return qshot_job
+		plugindata.update(plugindata_override)
 
 # -----------------------------------------------------------------------------
+	if dry_run:
+		return (jobdata, plugindata)
+	else:
+		job = connection.Jobs.SubmitJob(jobdata, plugindata)
 
 ##def diff_jobs(job1, job2):
 ##	job1, job2 = good_job.copy(), bad_job.copy()
@@ -266,7 +272,11 @@ def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_
 ##					namestr = ''
 ##				if data1[k] != data2[k]:
 ##					print('%s: %s / %s' % (k, data1[k], data2[k]))
+		if isinstance(job, basestring):
+			raise RuntimeError(job)
 
+		print('Submit Qshot job %s' % job['_id'])
+		return job
 
 
 
