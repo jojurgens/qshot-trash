@@ -7,6 +7,9 @@ from qshot import Path, api, NULL, constants
 import qshot.projectpaths as pp
 import qshot.projectpaths.version_path as vp
 
+import qshot.loggers2 as loggers
+LOG = loggers.getLogger('qshot.apps...submit_versions')
+
 try:
 	from Deadline.DeadlinesConnect import DeadlineCon
 except ImportError:
@@ -27,7 +30,8 @@ _JOB_DEFAULTS =  {
 	}
 
 
-def submit(version, moviepath='', batch_id=None, force=False):
+def submit(version, moviepath='', batch_id=None, force=False, dry_run=False):
+	LOG.info('Submit jobs for %s' % version)
 	v = version
 
 	proxypath = vp.extract_path(v, fullres=False)
@@ -69,7 +73,7 @@ def submit(version, moviepath='', batch_id=None, force=False):
 							   #audio_offset = audio_offset,
 							   fps = v.project.fps or constants.FPS_DEFAULT,
 							   jobdata = job_extra,
-							   plugindata = plugin_extra
+							   plugindata = plugin_extra,
 							   dry_run = dry_run
 							  )
 
@@ -81,9 +85,9 @@ def submit(version, moviepath='', batch_id=None, force=False):
 								 version_id = v.id,
 								 fps = v.project.fps or constants.FPS_DEFAULT,
 								 jobdata_override = job_extra,
-								 plugindata_override = plugin_extra)
-	return qshot_job
+								 plugindata_override = plugin_extra,
 								 dry_run = dry_run)
+	return rvio_job, qshot_job
 
 def _get_audio(v):
 	if v.audio:
@@ -116,17 +120,17 @@ def _get_extra_info(version):
 		'ExtraInfo6': version.version_number,
 	}
 	plugin_extra = {
-		'version.projectname,': version.projectname,
-		'version.project_id,': version.project_id,
-		'version.seqname,': version.seqname,
-		'version.sequence_id,': version.sequence_id,
-		'version.shotname,': version.shotname,
-		'version.shot_id,': version.shot_id,
-		'version.code,': version.code,
-		'version.id,': version.id,
-		'version.step,': version.step,
-		'version.layer,': version.layer,
-		'version.version_number': version.version_number
+		'version.version_number': version.version_number,
+		'version.sequence_id,':      version.sequence_id,
+		'version.projectname,':      version.projectname,
+		'version.project_id,':        version.project_id,
+		'version.shotname,':            version.shotname,
+		'version.seqname,':              version.seqname,
+		'version.shot_id,':              version.shot_id,
+		'version.layer,':                  version.layer,
+		'version.code,':                    version.code,
+		'version.step,':                     version.step,
+		'version.id,':                         version.id,
 	}
 	return job_extra, plugin_extra
 submit_version = submit
@@ -216,7 +220,7 @@ def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_
 				  '{audio_args}'
 				  ' -source "{source}"'
 				  ' -dest "{dest}"').format(**locals())
-	qshot_job = {
+	jobdata = {
 		'Name':    jobname,
 		'Plugin': 'Python',
 		'Pool':  'windows',
@@ -230,41 +234,22 @@ def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_
 		'OverrideTaskFailuredetection': True,
 		'FailureDetectionTaskErrors':   1,
 	}
-	qshot_job_plugin = {
+	plugindata = {
 		'ScriptFile': r'S:\pipeline\qscripts\qshot\qshot\apps\export_versions_to_mov\cmd_update_qshot.py',
 		'Arguments': qshot_args,
 		'Version': 2.7,
-		'custom.dildo': 666,
+		'custom.NisseDildo': 666,
 	}
 	if jobdata_override:
-		qshot_job.update(jobdata_override)
+		jobdata.update(jobdata_override)
 	if plugindata_override:
 		plugindata.update(plugindata_override)
 
-# -----------------------------------------------------------------------------
 	if dry_run:
 		return (jobdata, plugindata)
 	else:
 		job = connection.Jobs.SubmitJob(jobdata, plugindata)
 
-##def diff_jobs(job1, job2):
-##	job1, job2 = good_job.copy(), bad_job.copy()
-##	props1, props2 = job1.pop('Props'), job2.pop('Props')
-##	plug1, plug2 = props1.pop('PlugInfo'), props2.pop('PlugInfo')
-##	ignore = 'Name Date DateComp DateStart Mach SnglTskPrg _id Name SchdDate TskFailErr'.split(' ')
-##
-##	for name, data1, data2 in (
-##		('JobInfo', job1, job2),
-##		('Props', props1, props2),
-##		('PlugInfo', plug1, plug2)):
-##		namestr = name
-##		for k in sorted(data1.keys()):
-##			if k not in ignore:
-##				if namestr:
-##					print('%s\n%s' % (('-'*80), namestr))
-##					namestr = ''
-##				if data1[k] != data2[k]:
-##					print('%s: %s / %s' % (k, data1[k], data2[k]))
 		if isinstance(job, basestring):
 			raise RuntimeError(job)
 
@@ -272,10 +257,41 @@ def submit_qshot_job(jobname, batchname, source, dest, rvio_job, audio, version_
 		return job
 
 
+# *****************************************************************************
 
-def main(project, steps=None, seqs='', shots='', versions='',
-		 exclude_steps = '',
-		 overwrite=False, batch_id=None, moviepath=''):
+def _args():
+	# -project kardemommeby  -seqs q065.7  -steps  cache_anim  -overwrite   -logwindow   -loglevel DEBUG
+	import argparse
+	parser = argparse.ArgumentParser('Submit Versions')
+	gr = parser
+
+	gr.add_argument('-project', default='', help='Project name or id')
+	gr.add_argument('-steps', default='',
+					help=('List of steps to submit. All steps'
+						  ' will be submitted if empty, unless listed in `-ignore_steps`'))
+	gr.add_argument('-exclude_steps', default='',
+					help='Steps to ignore (when submitting all steps)')
+	gr.add_argument('-seqs',
+					help='Sequence ids or names')
+	gr.add_argument('-shots', default='',
+					help='Comma separated list of shot ids or names')
+	gr.add_argument('-versions', default='',
+					help='Version ids or names')
+	gr.add_argument('-minimum_length', default=5, type=int,
+					help="Don't convert image sequences shorter than this")
+	gr.add_argument('-overwrite', action='store_true',
+					help="Overwrite existing movies - even if they're up to date")
+	gr.add_argument('-batch_id', type=int, default=22,
+					help='Added to Deadline batch name')
+	gr.add_argument('-dry_run', action='store_true',
+					help='Run whole script without actially submitting anything to Deadline')
+	known, known_unknowns = parser.parse_known_args()
+	return known
+
+
+def run(project, steps=None, seqs='', shots='', versions='',
+		exclude_steps = '', overwrite=False, batch_id=None, moviepath='',
+		dry_run=False, minimum_length=5, **swallow):
 
 	def _split(value):
 		if isinstance(value, basestring):
@@ -299,6 +315,7 @@ def main(project, steps=None, seqs='', shots='', versions='',
 		filters.append(['code', 'is', _split(versions)])
 
 	versions = api.find('Version', filters)
+	LOG.debug('Found %i versions' % len(versions))
 
 	submit_versions = []
 	for v in versions:
@@ -342,22 +359,8 @@ def main(project, steps=None, seqs='', shots='', versions='',
 if __name__=='__main__':
 	# 	-project kutoppen2 -seqs q002.0 -step render comp -overwrite
 	# 	-project kardemommeby -seqs q065.7 -step cache_anim -overwrite
-
-	import argparse
-
-	parser = argparse.ArgumentParser()
-	#parser.add_argument('operation')
-	parser.add_argument('-project', default='')
-	parser.add_argument('-steps', default='')
-	parser.add_argument('-exclude_steps', default='')
-	parser.add_argument('-seqs', default='')
-	parser.add_argument('-shots', default='')
-	parser.add_argument('-versions', default='')
-	parser.add_argument('-overwrite', action='store_true')
-	parser.add_argument('-batch_id', type=int, default=20)
-	args = parser.parse_args()
-
-	main(**args.__dict__)
+	args = _args()
+	run(**args.__dict__)
 
 	#main('traktorbanen')
 	#main('kardemommeby', seqs='q666.0', force=True, batch_id=7) # step=['previz', 'anim'],
