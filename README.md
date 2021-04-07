@@ -3,6 +3,26 @@ qshot
 
 The pipeline that ate Tokyo
 
+3.3.4
+* EntityForm refactor (User, Candidates, Computer, Slate):
+  - Removed all duplicate codes from various form implementations
+  - Moved candidate_form to qshot.gui.form.entity_form
+  - Deleted form_scratch modules and moved stuff into main form module
+  - sync Candidate, User, Machine, Slate forms
+  - Candidate form fixes
+* Make qshot_projects.py file self update'able
+* Deleted QCut
+* Deleted sm_schedule (old schedule board & weekly output panels from Grini movies)
+* Deleted sm/shotcards
+* Fixed Open Slate Folder command on Shot page; added qshot.GRINIMOVIES
+* Bugfixes: 
+  - Auto set step to 'shoot' on Slate notes
+  - Fixed Note popup message
+  - Don't try to link Slate notes to tasks
+  - Ignore more modules when refreshing code
+  - Fixed slate script print error;
+
+
 3.3.3
 * IPython console; moved/cleanup Spyder Shell & ShitGun Console
 * Added EntityCombo3 - A QComboBox that supports Qshot entity data. This is a 

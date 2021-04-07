@@ -28,9 +28,9 @@ slatecols = (
 	'aperture',
 )
 
-def PRINT(*x):
+def PRINT(x):
 	try:
-		print(*x)
+		print(x)
 	except:
 		pass
 
@@ -63,6 +63,7 @@ def round1():
 						fails[slate_id].append(events[-1])
 						#PRINT(u'%s (%s) - %s = %s' % (slate['code'], slate['name'], col, events[-1]['old_value']))
 	PRINT('Checked %i slates' % len(slates))
+
 	for slate_id, fuck in fails.items():
 		slate = api.resolve('Slate', slate_id, precommit=False)
 		PRINT(slate)
