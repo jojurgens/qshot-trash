@@ -238,11 +238,15 @@ def dataSetter_versionSize(itemX, rowObjectX, colConfigX, rowDataX):
 import json
 import pprint
 from qshot import Path
+from copy import deepcopy
 
 def _extract_metadata(version):
 	if 'metadata' not in version:
 		if version['_metadata']:
-			metadata = version['metadata'] = eval(version['_metadata'])
+			version['metadata'] = eval(version['_metadata'])
+			metadata = deepcopy(version['metadata'])
+			if metadata.keys()==['mov_conversion']:
+				metadata = metadata['mov_conversion']
 
 			camera = metadata.get('camera', {})
 			if camera.get('horizontalFilmAperture'):
@@ -264,7 +268,7 @@ def _extract_metadata(version):
 			version['metadata'] = {}
 	return version['metadata']
 
-def dataSetter_playblast(itemX, rowObjectX, colConfigX, rowDataX):
+def dataSetter_playblast(x, xx, xxx, rowDataX):
 	metadata = _extract_metadata(rowDataX)
 
 	if not metadata:
@@ -285,7 +289,7 @@ def dataSetter_playblast(itemX, rowObjectX, colConfigX, rowDataX):
 		return data
 
 
-def dataSetter_versionMetaData(itemX, rowObjectX, colConfigX, rowDataX):
+def dataSetter_versionMetaData(x, xx, xxx, rowDataX):
 	data = _extract_metadata(rowDataX)
 	if not data:
 		return qgrid_columns.EMPTY_CELL
@@ -315,7 +319,6 @@ def dataSetter_versionMetaData(itemX, rowObjectX, colConfigX, rowDataX):
 			templatedata[k] = v
 	html = jinja2.Template(TEMPLATE).render(data=templatedata, align='right')
 	text = pprint.pformat(data)
-
 
 	entry = {'value': text,
 	         'sort': data.get('maya_scene'),

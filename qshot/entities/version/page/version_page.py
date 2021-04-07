@@ -2,6 +2,7 @@ from qshot.lib.qpath import pathstr
 import qshot.gui.pages.entity_page as entity_page
 import qshot.gui.pages.playback
 from qshot.loggers2 import getLogName, getLogger
+import qshot.entities.version.page.form.version_form as form
 import qshot.entities.version.page.version_menu as version_menu
 _LOGNAME = getLogName(__file__)
 
@@ -15,7 +16,15 @@ class Page(entity_page.EntityPage, qshot.gui.pages.playback.PlaybackMixin):
 	        'GridContextMenuX_module': version_menu
 	    },
 	    'pageConfig2017': {
-	        'sidebar_width': 300
+	        'sidebar_width': 300,
+	        'side_tabs': [
+	            ('Form', {'class': form.Form,
+	                      'trf_pageType': 'Version',
+	                      'trf_hello': 'f3fqf',
+	                      'code': 'version',
+	                      'name': 'Version Data',
+	                      'icon': 'qicons.actions.edit_document'
+						  })]
 	    },
 	    'gridConfig2017': {
 	        'thumbnailRatio': 1.77777777,
