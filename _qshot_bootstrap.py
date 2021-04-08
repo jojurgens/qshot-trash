@@ -13,64 +13,120 @@ __started__ = None
 
 # =============================================================================
 
-_parser = _argparse.ArgumentParser(description="Evil FuckBall")
-_parser.add_argument('-style', default = 'dark',
-                     choices = ['dark', 'light'],
-                     type = str,
-                     help = 'Gui only. What Qt style to use.')
+def global_argparse(groups='all', parse=False, name='', experimental=False):
+	"""
+	A standardized arg parser with default Qshot arguments that can be reused by other scripts.::
 
-# Not implemented yet:
-##_parser.add_argument('-qt', default='pyqt4',
-##                     choices=['pyqt4', 'pyqt5', 'pyside2'],
-##                     help=('Gui only, Choose which Qt wrapper to use. Qshot will select'
-##                           ' PySide2 automaticaly when running in Maya, Nuke, Rv, etc.'
-##                           ' If PyQt4 can\'t be found, it will fall back to PyQt5, then PySide2'),
-##                     type=str)
-_parser.add_argument('-log_broadcast', action = 'store_true')
-_parser.add_argument('-log_print', action = 'store_true')
-_parser.add_argument('-logwindow', action = 'store_true')
-_parser.add_argument('-loglevel',
-                     default = 'WARN',
-                     choices=['NAG', 'DEBUG', 'INFO', 'WARN'])
-##parser.add_argument("-studio", nargs='?', default='',
-##                        help="Path to alternative version of studio-env. The default one is set system wide in PYTHONPATH")
-##parser.add_argument("-studio_args", nargs='?', default='',
-##                        help="Args that are passed on to studioenv")
+	   >>> parser = _qshot_bootstrap.global_argparse()
+	   >>> parser.add_argument('foobarf')
 
-_parser.add_argument('-sqlite',
-                     action = 'store_true',
-                     help = ("Run Qshot with Sqlite. By default, this uses an "
-                             "in-memory database, unless -sqlite_file is passed as well."))
+	"""
+	if groups!='all' and isinstance(groups, basestring):
+		if ',' in groups:
+			groups = [x.strip() for x in groups.split(',')]
+		else:
+			groups = [groups]
 
+	parser = _argparse.ArgumentParser(description=name)
 
-_parser.add_argument('-database',
-                     default = '',
-                     help = ("Specify database url - eg mysql://user:password@server:3306/databasename"))
+	if groups=='all' or 'gui' in groups:
+		gr = parser.add_argument_group('QShot Gui')
+		gr.add_argument('-style', default = 'dark',
+						choices = ['dark', 'light'],
+						type = str.lower,
+						help = 'Gui only. What Qt style to use.')
 
-_parser.add_argument('-sqlite_file',
-                     default = '',
-                     help = ("Path to an Sqlite file to use when -sqlite is passed as well.'"
-                             " If '.', use default db file in Qshot root folder.'"
-                             "' If file not not exist, it will be created and the schema will be initialized."))
+		gr.add_argument('-qt', default='pyqt4',
+						choices=['pyqt4', 'pyqt5', 'pyside', 'pyside2'],
+						type = str.lower,
+						help=('Gui only, Choose which Qt wrapper to use. Qshot will select'
+							  ' PySide2 automaticaly when running in Maya, Nuke, Rv, etc.'
+							  ' If PyQt4 can\'t be found, it will fall back to PyQt5, then PySide2'))
 
-_parser.add_argument('-create_demo_project',
-                     default = '',
-                     action = 'store_true')
-_parser.add_argument('-hore', help='Avoid stupid bugs',
-                     action = 'store_true')
+	if groups=='all' or 'database' in groups:
+		gr = parser.add_argument_group('Database')
+		gr.add_argument('-database',
+						default = '',
+						help = ("Specify database url - eg mysql://user:password@server:3306/databasename"))
 
-_parser.add_argument('-coverage',
-                     help=('Run with Coverage. Output is saved to main Qshot folder'
-                           ' unless -coverage_path is given. Note that this must'
-                           ' be implemented manually in each script tat wants to use Coverage.'),
-                     action = 'store_true')
+		if experimental:
+			gr.add_argument('-sqlite',
+							action = 'store_true',
+							help = ("Run Qshot with Sqlite. By default, this uses an "
+									"in-memory database, unless -sqlite_file is passed as well."))
 
-##_parser.add_argument('-coverage_path', default='', doc='Not implemented')
+			gr.add_argument('-sqlite_file',
+						default = '',
+						help = ("Path to an Sqlite file to use when -sqlite is passed as well.'"
+								" If '.', use default db file in Qshot root folder.'"
+								"' If file not not exist, it will be created and the schema will be initialized."))
 
+			gr.add_argument('-create_demo_project',
+							default = '',
+							action = 'store_true')
+	parser.add_argument('-hore', help='Avoid stupid bugs',
+						 action = 'store_true')
 
-GLOBAL_ARGS, _UNKOWN_ARGS = _parser.parse_known_args()
+	if groups=='all' or 'logging' in groups:
+		gr = parser.add_argument_group('Logging')
+		gr.add_argument('-log_broadcast', action = 'store_true')
+		gr.add_argument('-log_print', action = 'store_true')
+		gr.add_argument('-logwindow', action = 'store_true')
+		gr.add_argument('-loglevel',
+			            default = 'WARN',
+			            choices=['NAG', 'DEBUG', 'INFO', 'WARN'])
+		if experimental:
+			gr.add_argument('-coverage',
+							help=('Run with Coverage. Output is saved to main Qshot folder'
+								  ' unless -coverage_path is given. Note that this must'
+								  ' be implemented manually in each script tat wants to use Coverage.'),
+							action = 'store_true')
 
-GUI_STYLE = GLOBAL_ARGS.style
+			##parser.add_argument('-coverage_path', default='', doc='Not implemented')
+	if parse:
+		args, unknown = parser.parse_known_args()
+		return args
+	return parser
+
+def simple_argparse(echo=False):
+	""" Returns ``sys.argv`` as a dict, and optionally pretty prints args. We
+	use this in a few places to avoid problems when calling a script with
+	``-h``, which may lead to help being printed too early if argparse
+	arguments are defined in multiple places. """""
+	text = []
+	args = sys.argv[1:]
+	dct = {}
+	if len(args)>1:
+		y = 0
+		for i in args:
+			if y>len(args)-1:
+				break
+			if y!=len(args)-1 and args[y+1].startswith('-'):# and  args[y]!='-audio_offset':
+				if echo:
+					print('   ' + args[y])
+				dct[args[y][1:]] = True
+				y += 1
+				text.append(args[y])
+			elif y==len(args)-1:
+				dct[args[y][1:]] = True
+				if echo:
+					print('   %s' % args[y])
+				text.append(args[y])
+				break
+			else:
+				key, value = args[y], args[y+1].strip()
+				dct[key[1:]] = value
+				if ' ' in value:
+					value = '"%s"' % value
+				if echo:
+					print('   %s %s' % ((key, value)))
+				text.append('%s %s' % ((key, value)))
+				y = y+2
+	if echo:
+		print('python %s %s' % (sys.argv[0], ' '.join(text)))
+	return dct
+
+GUI_STYLE = 'dark'
 
 # =============================================================================
 

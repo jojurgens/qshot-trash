@@ -61,8 +61,6 @@ Fix Show Selected
 "Mark" shots
 """
 
-
-
 import os, sys, time
 import warnings
 import weakref
@@ -79,6 +77,15 @@ if __name__=='__main__':
 	del(x,imp)
 
 	import _qshot_bootstrap, _init_qt
+
+	parser = _qshot_bootstrap.global_argparse(name='Qshot', experimental=True)
+	gr = parser.add_argument_group('Main gui')
+	gr.add_argument('-project', default='')
+	gr.add_argument('-page', default='')
+	gr.add_argument('-entity', default='')
+	gr.add_argument('-NAMESPACE', default='main')
+	ARSE = parser.parse_args()
+
 	_qapp, _SPLASHSCREEN = _init_qt.show_qshot_splashscreen()
 
 	# Start logging as early as possible
@@ -86,6 +93,8 @@ if __name__=='__main__':
 	import qshot.loggers2 as loggers2
 	loggers2.QSHOT_LOGGER.critical('CLEAR_LOG')
 else:
+	import _qshot_bootstrap
+	ARSE = _qshot_bootstrap.global_argparse(parse=True)
 	import qshot.loggers2 as loggers2
 	from _init_qt import SPLASHSCREEN as _SPLASHSCREEN
 
@@ -330,7 +339,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				        ' will not be saved when Qshot quits.')
 			QtGui.QMessageBox.warning(self, 'Demo Warning', msg)
 
-		if _qshot_bootstrap.GLOBAL_ARGS.database:
+		if ARSE.database:
 			msg = ('QShot is running with a test database. Data will not be visible'
 				   ' in normal Qshot, so go crazy and break things!'
 				   '\nKeep in mind that data may be restored to default at any moment,'
@@ -992,9 +1001,7 @@ if __name__=='__main__':
 	# -database mysql://qshot_user:brusen-dyrket-Qvisten-99@10.1.0.42:3306/qshot4
 
 	# python C:\qvisten_pipeline\qshot\qshot-master\qshot\gui\main.py -database mysql://root:WoZZ3mnqY7wtOoOI8viv@10.1.0.49:3306/qshot4_migration
-	if _qshot_bootstrap._UNKOWN_ARGS:
-		raise RuntimeError('unrecognized arguments: %s' % ', '.join(_qshot_bootstrap._UNKOWN_ARGS))
-	elif _qshot_bootstrap.GLOBAL_ARGS.coverage:
+	if ARSE.coverage:
 		_run_with_coverage()
 	else:
 		main()
