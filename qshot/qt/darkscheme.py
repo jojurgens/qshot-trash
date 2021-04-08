@@ -11,13 +11,17 @@ from qshot.qt.QtGui import (QApplication, QPalette, QColor, QBrush)
 from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
 from qshot.qt import QtCore, QtGui
+from qshot.qt.style import colors as qtcolors
 import qshot.config
-from qshot.config._stupid_gui_config import look
+##if _qshot_bootstrap.GUI_STYLE=='dark':
+##	from qshot.qt.style.stylesheet.dark import LOOKDICT as _LOOKDICT
+##else:
+##	from qshot.qt.style.stylesheet.light import LOOKDICT as _LOOKDICT
 from qshot import loggers
 from qshot.qsix import basestring
 LOG = loggers.getLogger(__name__)
 
-COLORS = look['colors']
+##COLORS = _LOOKDICT['colors']
 
 
 
@@ -38,7 +42,7 @@ class DarkScheme(object):
 
 	def __init__(self, colorConfig=None, lazy=False, spread=1):
 		# self._log.debug('')
-		self.colorConfig = colorConfig or look['colors']
+		self.colorConfig = colorConfig or qtcolors.PALETTE
 		self.palette = QPalette()
 		self.spread = spread
 		if not lazy:
@@ -95,7 +99,7 @@ class DarkScheme(object):
 		WINDOW_BRUSH = self.makeBrush('window')
 
 		BRIGHTNESS_SPREAD = self.spread
-		textColor = COLORS['text']
+		textColor = qtcolors.textRgb #_LOOKDICT['colors']['text']
 		if isinstance(textColor, int):
 			textColor = (textColor,textColor,textColor)
 			if BASE_BRIGHTNESS > 155:
@@ -254,11 +258,11 @@ class DarkScheme(object):
 				self.palette.setBrush(QPalette.Disabled, what, brush)
 
 		setBrush((QPalette.WindowText, QPalette.Dark, QPalette.Text, QPalette.ButtonText),
-		         COLORS['disabledText'])
+		        qtcolors.PALETTE['disabledText'])
 
 		# background color of disabled items
 		setBrush((QPalette.Button, QPalette.Base, QPalette.Window, QPalette.AlternateBase),
-		         COLORS['disabledBackground'])
+		         qtcolors.PALETTE['disabledBackground'])
 
 		setBrush([QPalette.Light], (67, 67, 67))
 		setBrush([QPalette.Midlight], (56, 56, 56))
@@ -355,6 +359,7 @@ def applyScheme(gui, dark=True, style=None,
 		tm = time.time()
 
 		if applyNewStyleSheet_yesReally and qshot._GUI_STYLE!='light':
+			#qshot.RAISE_HELL('applyNewStyleSheet_yesReally')
 			tm = time.time()
 			##tm = time.time()
 			##import qshot.ui.icons_gui.gui_qrc
@@ -416,9 +421,9 @@ class EditScheme(QtGui.QDialog):
 		                   ('window',     palette.window().color().red()),
 		                   ('text',       palette.text().color().red()),
 		                   ('button',     palette.button().color().red()),
-		                   #('grid lines', look.colors.grid['gridLines'][0]),
-		                   #('row light',  look.colors.grid['rowLight'][0]),
-		                   #('row dark',   look.colors.grid['rowLight'][0]),
+		                   #('grid lines', colors.grid['gridLines'][0]),
+		                   #('row light',  colors.grid['rowLight'][0]),
+		                   #('row dark',   colors.grid['rowLight'][0]),
 		                   ]:
 			label = QtGui.QLabel(name.capitalize())
 			slider = QtGui.QSlider()
@@ -463,26 +468,27 @@ class EditScheme(QtGui.QDialog):
 	def onValueChanged(self, what, value):
 		palette = self.parent().palette()
 		if what=='base':
-			COLORS.base
+			qtcolors.BASE_RGB
 			print('base %s > %i' % (COLORS.base, value))
-			COLORS.base = value
+			qtcolors.BASE_RGB = value
 		if what=='window':
 			print('window %s > %i' % (COLORS.window, value))
-			COLORS.window = value
+			qtcolors.windowRgb = value
 		if what=='text':
 			print('text %s > %i' % (COLORS.text, value))
-			COLORS.text = value
+			qtcolors.textRgb = value
+		# the rest needs updating, but this isnt in use at the moment...
 		if what=='grid lines':
 			print('gridLines %s > %i' % (look.colors.grid['gridLines'][0], value))
-			look.colors.grid['gridLines'] = (value,value,value)
+			_LOOKDICT.colors.grid['gridLines'] = (value,value,value)
 		if what=='row light':
 			print('rowLight %s > %i' % (look.colors.grid['rowLight'][0], value))
-			look.colors.grid['rowLight'] = (value,value,value)
+			_LOOKDICT.colors.grid['rowLight'] = (value,value,value)
 		if what=='row dark':
 			print('rowDark %s > %i' % (look.colors.grid['rowDark'][0], value))
-			look.colors.grid['rowDark'] = (value,value,value)
+			_LOOKDICT.colors.grid['rowDark'] = (value,value,value)
 		if 'grid' in what or 'row' in what:
-			look.colors.grid['colors_updated_by_gui'] = True
+			_LOOKDICT.colors.grid['colors_updated_by_gui'] = True
 		self.applyToParent()
 
 ##		scheme = self.scheme.generateScheme(apply=True,

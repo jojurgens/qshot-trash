@@ -17,7 +17,6 @@ from qshot.qt.color import Color2
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
-import qshot.config._stupid_gui_config as guiConfig
 from qshot import loggers
 from . delegates_base import BaseDelegate
 from .. import config as qgridconfig

@@ -1,4 +1,4 @@
-# All the color config and stylesheet classes are an absolute mess, but
+# All the color config and _stylesheet classes are an absolute mess, but
 # cleaning this up is a lot of work as long as we need to support Qshot 2, so
 # leave it for now.
 from __future__ import print_function
@@ -14,23 +14,6 @@ from qshot.qt.color import Color2
 from qshot.qsix import long
 from qshot.qsix import basestring
 
-# py3 conversion fail
-if qshot._GUI_STYLE=='light':
-	import qshot.qt.style.config._scheme_light.colors_light as _colorconfig
-	import qshot.qt.style.config._scheme_light.stylesheet_light as stylesheet
-	import qshot.qt.style.stylesheet.dark_stylesheet as stylesheetOld
-	from qshot.qt.style.config._scheme_light.colors_light import (_BASE, _WINDOW, COLORS3, miscColors)
-	from qshot.qt.style.config._scheme_light.colors_light import COLORS3 as _COLORS
-	from qshot.qt.style.config._scheme_light.colors_light import COLORS3 as COLORS3
-else:
-	import qshot.qt.style.config._scheme_dark.colors_dark as _colorconfig
-	import qshot.qt.style.config._scheme_dark.stylesheet_dark as stylesheet
-	import qshot.qt.style.stylesheet.dark_stylesheet as stylesheetOld
-	from qshot.qt.style.config._scheme_dark.colors_dark import (_BASE, _WINDOW, COLORS3, miscColors)
-	from qshot.qt.style.config._scheme_dark.colors_dark import COLORS3 as _COLORS
-	from qshot.qt.style.config._scheme_dark.colors_dark import COLORS3 as COLORS
-# /py3 conversion fail
-
 _SAVE_TO_DB = True
 PRINT_SCHEME = False
 
@@ -43,200 +26,48 @@ def css_color(color):
 		return color
 
 
-for k in dir(stylesheet):
-	value = getattr(stylesheet, k)
-	if isinstance(value, basestring):
-		setattr(stylesheet, k, value.replace('BASE', css_color(COLORS3['base_rgb'])))
-
-BUTTON_CSS = {
-    'blue': """
-        QPushButton {
-        padding: 7px;
-        font-weight: bold;
-        background: #4479BA;
-        color: #FFF;
-        border: solid 1px #20538D;
-        border-radius: 4px;
-        }
-        QPushButton::hover {
-            background: orange;
-            color: black;
-        }
-        QPushButton::checked {
-            background: #4479BA;
-            color: white;
-        }
-        QPushButton::disabled {
-            background:  rgb(85,85,85);
-            color:  rgb(125,125,125);
-         }""",
-    'grey': """
-        QPushButton {
-            padding: 7px;
-            font-weight: bold;
-            background: rgb(100,100,100);
-            color: #FFF;
-            border: solid 1px #20538D;
-            border-radius: 4px;
-        }
-        QPushButton::hover {
-            background: orange;
-            color: black;
-        }
-        QPushButton::checked {
-            background: #4479BA;
-            color: white;
+##STEP_COLORS = {
+## 'anim': {'rgb': (68, 85, 110), 'text': 'dark'},
          }
         QPushButton::disabled {
             background: rgb(85,85,85);
             color:  rgb(125,125,125);
-         }""",
+## 'animatic': {'rgb': (52, 60, 60), 'text': 'dark'},
+## 'block': {'rgb': (73, 73, 100), 'text': 'dark'},
+## 'cache_anim': {'rgb': (93, 79, 99), 'text': 'light'},
+## 'cleanup': {'rgb': (107, 108, 75), 'text': 'light'},
+## 'comp': {'rgb': (114, 89, 72), 'text': 'dark'},
+## 'default': {'rgb': (68, 85, 110), 'text': 'dark'},
+## 'editorial': {'rgb': (55, 60, 66), 'text': 'dark'},
+## 'layout': {'rgb': (65, 61, 86), 'text': 'dark'},
+## 'light': {'rgb': (72, 104, 77), 'text': 'dark'},
+## 'render': {'rgb': (107, 108, 75), 'text': 'light'},
+## 'shoot': {'rgb': (68, 85, 110), 'text': 'dark'},
+## 'vfx': {'rgb': (63, 96, 92), 'text': 'dark'},
+## 'water': {'rgb': (92, 89, 104), 'text': 'dark'}}
 
-    'greyButton2': """
-        QPushButton {
-	        padding-left:    7px;
-	        padding-right:  10px;
-	        padding-top:     4px;
-	        padding-bottom:  4px;
-	        font-weight: bold;
-	        /*background: #4479BA;*/
-	        background: rgb(100,100,100);
-	        color:  white;
-	        border: 1px solid rgb(20,20,20);
-	        border-radius: 4px;
-	    }
-	    QPushButton::hover {
-	        background: rgb(130,130,130);
-	    }
-	    QPushButton::disabled {
-	        background:  rgb(85,85,85);
-	        color:  rgb(125,125,125);
-	    }
-	    QPushButton::menu-indicator {
-	        subcontrol-origin: padding;
-	        subcontrol-position: right center;
-	        left:0px;
-	        right:4px;
-	    }""",
-
-    'disabled': """
-        QPushButton {
-            padding: 7px;
-            font-weight: bold;
-            background: rgb(110,110,110);
-            color: rgb(150,150,150);
-            border: solid 1px #20538D;
-            border-radius: 4px;
-         }""",
-
-    'menuIndicator': """
-        QPushButton::menu-indicator {{
-            subcontrol-origin: padding;
-            subcontrol-position: right center;
-            left:21px;
-            right:21px;
-        }}"""}
-if qshot._GUI_STYLE == 'light':
-	BUTTON_CSS['grey'] = (BUTTON_CSS['grey']
-	                            .replace('rgb(100,100,100)', 'rgb(200,200,200)')
-	                            .replace('rgb(20,20,20)', 'rgb(70,70,70)'))
-	BUTTON_CSS['greyButton2'] = (BUTTON_CSS['greyButton2']
-	                             .replace('rgb(100,100,100)', 'rgb(200,200,200)')
-	                             .replace('rgb(20,20,20)', 'rgb(70,70,70)'))
-
-BUTTON_CSS['blueButton'] = BUTTON_CSS['blue']
-BUTTON_CSS['greyButton'] = BUTTON_CSS['grey']
-
-
-def buttonStyle(what='', radius=2, padding=4, paddingSide=6, color=80):
-	BUTTSTYLE = ("""
-        QPushButton {{
-        	padding-top: {padding}px;
-        	padding-bottom: {padding}px;
-        	padding-left: {paddingSide}px;
-        	padding-right: {paddingSide}px;
-        	font-size:11px;
-        	background: rgb({color},{color},{color});
-        	color: #FFF;
-        	border: 1px solid #373737;
-        	border-radius: {radius}px;
-         }}
-        QPushButton::hover {{
-        	background: rgb(90,90,90);
-        	border-top: 1px solid rgb(57,81,114);
-        	border-bottom: 1px solid rgb(57,81,114);
-         }}
-        QPushButton::pressed {{
-        	background: rgb(95,95,95);
-        	border: 1px solid rgb(57,81,114);
-         }}
-        QPushButton::menu-indicator {{
-        	subcontrol-origin: padding;
-        	subcontrol-position: right center;
-        	left:21px;
-        	right:21px;
-        }}""".format(**locals()))
-	return BUTTSTYLE
-
-
-def greyButtonStyle(size='', radius=4,
-                    padding=None,
-                    background_color=100, background_color_hover=None, background_color_press=None):
-	"""Quick hack to construct the stylesheet for a button. Don't expect this to work too well"""
-	hover_color = css_color(background_color_hover or background_color + 10)
-	press_color = css_color(background_color_press or background_color + 20)
-	background_color = css_color(background_color)
-
-	if size=='medium':
-		padding = [10,10,7,7]
-	elif not padding:
-		padding = [7,7,4,4]
-
-	#padding_left = padding_left or (padding_sides or padding)
-	#padding_right = padding_right or (padding_sides or padding)
-	#padding_top = padding_top or  padding
-	#padding_bottom = padding_bottom or  padding
-
-	BUTTSTYLE = ("""
-        QPushButton {{
-        	padding-left: {padding[0]}px;
-        	padding-right: {padding[1]}px;
-        	padding-top: {padding[2]}px;
-        	padding-bottom: {padding[3]}px;
-        	font-size:11px;
-        	background: {background_color};
-        	color: #FFF;
-	        border: 1px solid rgb(20,20,20);
-        	border-radius: {radius}px;
-         }}
-        QPushButton::hover {{
-        	background: {hover_color};
-         }}
-        QPushButton::pressed {{
-        	background: {press_color};
-         }}
-        QPushButton::menu-indicator {{
-        	subcontrol-origin: padding;
-        	subcontrol-position: right center;
-        	left:21px;
-        	right:21px;
-        }}""".format(**locals()))
-	return BUTTSTYLE
-
-if __name__=='__main__':
-	print('DEFAULT')
-	print(greyButtonStyle())
-	print('\nMEDIUM')
-	print(greyButtonStyle(size='medium'))
-
-
+# We were storing colors for task steps in db, but this was never finished
+# All this color config code is a complete mess and needs to be redone from scratch
+THE_HORROR = {
+	'step': {'_default': 'Default',
+          '_protected_schemes': ['Default', 'Dark Strong'],
+          'schemes': {
+			'Default': {
+				'anim': {'entity_type': 'Shot',
+						 'rgb': (68, 85, 110),
+						 'step': 'anim',
+						 'textColorScheme': 'darkbg'}
+			}
+		  }
+		}
+	}
 
 
 class StepColorConfig(object):
-	##for k, v in self.COLORS3._stepColorsConfig.items():
+	##for k, v in self._COLORS._stepColorsConfig.items():
 	##	print "_stepColorsConfig['%s']       = {'rgb': %s}" % (k,v['rgb'])
 	_stepColors = _odict()
-	#_stepColorsConfig = _colorconfig._stepColorsConfig
+	#_stepColorsConfig = gui.colorconfig._stepColorsConfig
 	SCHEMES = {}
 	currentScheme = ''
 	schemeOrder = []
@@ -258,8 +89,8 @@ class StepColorConfig(object):
 ##			self.currentScheme = self._config['_default']
 ##		else:
 ##			import qshot.qt.style.config.settings.color_settings as color_settings
-##			self._orig_config = color_settings.COLORS
-##			self._config = deepcopy(color_settings.COLORS['step'])
+##			self._orig_config = color_settings._COLORS
+##			self._config = deepcopy(color_settings._COLORS['step'])
 ##			self.currentScheme = self._config['_default']
 ##
 ##		for k, cnf in self._config['schemes'].items():
@@ -280,7 +111,7 @@ class StepColorConfig(object):
 ##				self.schemeOrder.append(k)
 
 ##	def readSCheme(self):
-##		from qshot.qt.style.config.settings.color_settings import COLORS
+##		from qshot.qt.style.config.settings.color_settings import _COLORS
 
 ##	callCounter = 0
 ##	callTime = 0
@@ -300,8 +131,8 @@ class StepColorConfig(object):
 ##			schemeName = self.currentScheme
 ##
 ####		if schemeName not in self.SCHEMES:
-####			from qshot.qt.style.config.settings.color_settings import COLORS
-####			self.SCHEMES[schemeName] = ColorSheme(schemeName, COLORS['step']['schemes'][schemeName])
+####			from qshot.qt.style.config.settings.color_settings import _COLORS
+####			self.SCHEMES[schemeName] = ColorSheme(schemeName, _COLORS['step']['schemes'][schemeName])
 ##
 ##		self.callCounter += 1
 ##		self.callTime += time.time()-tm
@@ -394,7 +225,7 @@ class StepColorConfig(object):
 		if rename:
 			orig['step']['schemes'][rename] = data
 		else:
-			COLORS['step']['schemes'][schemename] = data
+			_COLORS['step']['schemes'][schemename] = data
 
 		if _SAVE_TO_DB:
 			self.dbconfig.save(project, user, orig)
@@ -403,7 +234,7 @@ class StepColorConfig(object):
 			from qshot import Path
 			settingspath = r'c:\qvisten_pipeline\qshot-dev\qshot\config2\settings\color_settings.py'
 
-			text = 'COLORS = %s' % pprint.pformat(orig)
+			text = '_COLORS = %s' % pprint.pformat(orig)
 			Path(settingspath).write(text)
 		self._init(refresh=True)
 
@@ -492,9 +323,9 @@ class DbColorConfig(object):
 
 
 def create_default_dconfig(replace=False, commit=True):
-	import qshot.qt.style.config.settings.color_settings as color_settings
 	from  qshot.sql.model import Config as C
 	from qshot.sql.model import Project
+	import settings.color_settings as color_settings
 
 ##	pp = Project.find_one(Project.id==1000)
 ##	c = C(code='asdasdasd', project=pp)
@@ -507,7 +338,7 @@ def create_default_dconfig(replace=False, commit=True):
 		default_config = C(code='step_colors', projectname='default')
 		if commit:
 			default_config.add_to_session()
-	default_config.data = color_settings.COLORS
+	default_config.data = color_settings._COLORS
 	if commit:
 		default_config.commit()
 	return default_config
@@ -515,19 +346,21 @@ def create_default_dconfig(replace=False, commit=True):
 
 class ColorConfig2(object):
 	_qubeHostColors = {}
-	_qubeHostColorsConfig = _colorconfig._qubeColorsConfig
 	_accordion = {}
 
 	@classmethod
 	def qubeHostColors(cls, refresh=False):
+		#import qshot.qt. style.config.gui as gui
+
 		if not cls._qubeHostColors or refresh:
-			cls._qubeHostColors = cls._qubeHostColorsConfig.copy()
+			import qshot.qt.style as qtstyle
+			qtstyle.colors._qubeColorsConfig
+			cls._qubeHostColors = qtstyle.colors._qubeColorsConfig.copy()
 
 			for k, data in cls._qubeHostColors.items():
-				_colorconfig = cls._makeQubeColorConfig(k, data['rgb'])
-				data.update(_colorconfig)
+				gui.colorconfig = cls._makeQubeColorConfig(k, data['rgb'])
+				data.update(gui.colorconfig)
 		return cls._qubeHostColors
-
 
 	@classmethod
 	def _makeQubeColorConfig(cls, k, rgb):
@@ -558,8 +391,9 @@ class ColorConfig2(object):
 
 	@classmethod
 	def accordion(self, refresh=False):
+		from qshot.qt.style import colors
 		if not self._accordion or refresh:
-			self._accordion = _colorconfig.accordion
+			self._accordion = colors.accordion
 		return self._accordion
 
 
@@ -589,7 +423,7 @@ class ColorSheme(_odict):
 			entry =  ColorEntry(stepcode, configDict)
 			self[stepcode] = entry
 
-		#weighted_config.__dict__['_config'] = COLORS['step']
+		#weighted_config.__dict__['_config'] = _COLORS['step']
 		self.__dict__['_code'] = code
 		self.__dict__['_config'] = scheme
 		self.__dict__['_original'] = {}
@@ -654,7 +488,6 @@ class ColorEntry(object):
 		else:
 			self.textColor = QtGui.QColor(220,220,220)
 		self.textColorScheme = textColorScheme
-
 
 	def __getitem__(self, k):
 		return self.__dict__[k]

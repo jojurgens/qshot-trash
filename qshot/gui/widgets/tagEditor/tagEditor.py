@@ -16,9 +16,9 @@ import qshot
 from qshot import api
 from qshot import qgrid
 from qshot.qt import Qt, QtGui as QtGui, QtCore as QtCore
+import qshot.qt.style as qtstyle
 import qshot.constants as c
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
-from qshot.config._stupid_gui_config import COLORS
 
 from qshot import loggers
 COMPLETER_DEFAULT_MINIMUMWIDTH = 200
@@ -190,6 +190,9 @@ class TagColumn1(qgrid.columns.Column):
 		values = self.dataSetter(None, None, None, row)
 		return values['display']
 
+# Fixme: Identical code for setting asset name colors:
+#        qshot.gui.columns.entity_columns.AssetCodeColumn
+#        qshot.gui.tagEditor2.AssetColumn
 class AssetColumn(TagColumn1):
 	_emptyPlaceholder = {
 			'value': '',
@@ -208,6 +211,7 @@ class AssetColumn(TagColumn1):
 		return x
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
+		colors = qtstyle.colors.asset_cell
 		tags = rowDataX.get(self.code)
 		if not tags:
 			return self._emptyPlaceholder
@@ -219,19 +223,19 @@ class AssetColumn(TagColumn1):
 			text = x.get('shortname') or x['code']
 			asstype = x.get('type').lower()
 			if asstype == 'char':
-				text = '<font color=%s>%s</font>' % (COLORS.asset.char, text)
+				text = '<font color=%s>%s</font>' % (colors.char, text)
 			elif asstype.startswith('prop'):
-				text = '<font color=%s>%s</font>' % (COLORS.asset.prop2, text)
+				text = '<font color=%s>%s</font>' % (colors.prop2, text)
 			elif asstype == 'set':
-				text = '<font color=%s>%s</font>' % (COLORS.asset.set2, text)
+				text = '<font color=%s>%s</font>' % (colors.set2, text)
 			elif asstype == 'vfx':
-				text = '<font color=%s>%s</font>' % (COLORS.asset.vfx, text)
+				text = '<font color=%s>%s</font>' % (colors.vfx, text)
 			elif asstype in ('setdress', 'setprop'):
-				text = '<font color=%s>%s</font>' % (COLORS.asset.setdress, text)
+				text = '<font color=%s>%s</font>' % (colors.setdress, text)
 			elif asstype.startswith('vehicle'):
-				text = '<font color=%s>%s</font>' % (COLORS.asset.vehicle, text)
+				text = '<font color=%s>%s</font>' % (colors.vehicle, text)
 			else:
-				text = '<font color=lightgrey>%s</font>' % text
+				text = '<font color=%s>%s</font>' % (colors, text)
 			display.append(text)
 		entry = {
 	        'value':   tags,

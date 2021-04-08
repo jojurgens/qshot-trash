@@ -35,7 +35,7 @@ def set_main_take(shotname=None):
 	from qshot import odict
 	takes = odict()
 	for t in take_query:
-		# LOOK FOR ERRORS
+		# Look for errors
 		if ' - x1' in t.code or ' - x2' in t.code: # q002.0_s001.0_anim1_t2
 			continue
 		if not t.shots:

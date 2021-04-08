@@ -99,6 +99,7 @@ qshot._RUNNING_GUI = True
 _tm = time.time()
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.qt.style as qtstyle
 
 import qshot.qgrid.constants as qgconst
 import qshot.startup
@@ -274,7 +275,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 	def _beforeShow(self):
 		self._log.debug('')
-		self.centralWidget().setStyleSheet(CONFIG.look['stylesheets']['tooltip'])
+		self.centralWidget().setStyleSheet(qtstyle.STYLESHEET.toolTip)
 
 		if hasattr(self.config_global, 'OVERRIDE_offset_window'):
 			from random import randint

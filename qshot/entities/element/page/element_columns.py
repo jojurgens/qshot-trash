@@ -10,7 +10,6 @@ import qshot.gui.widgets.tagEditor as tagEditor
 import qshot.gui.columns.status as stepstatus_columns
 import qshot.entities.task.page.task_summary as task_summary
 import qshot.gui.columns.path_columns as path_columns
-from qshot.config._stupid_gui_config import COLORS
 
 EDIT = True
 _MAYA = False #'maya' in sys.executable

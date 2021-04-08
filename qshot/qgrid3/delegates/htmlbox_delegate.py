@@ -5,9 +5,9 @@ __all__ = ['HtmlBoxDelegate', 'TRANSPARENT']
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
+import qshot.qt.style as qtstyle
 import qshot.config as QCONFIG
 
-import qshot.qt.style.config.gui as confgui
 from . import delegates_filmstrip
 from . import delegates_filmstrip_load
 ttime = delegates_filmstrip.ttime
@@ -114,9 +114,9 @@ class HtmlBoxDelegate(delegates_filmstrip.FilmStripDelegate):
 
 	def cachedHtmlColors(self, color=''):
 		QColor, QBrush = QtGui.QColor, QtGui.QBrush
-		gridColors = confgui.colors.grid
-		rowColor = gridColors['rowLight'][0]
-		colors = {'fontColor':              QColor(*gridColors['text'] ),
+		gridColors = qtstyle.colors.grid
+		rowColor = gridColors['gridColors_rowLight'][0]
+		colors = {'fontColor':              QColor(*gridColors['gridColors_text']),
 		          'boxBorder':              QColor(20,20,20),
 		          'boxBorderHover':         QColor(20,20,20),
 		          'boxBorderSelected':      QColor('lightblue'),

@@ -3,14 +3,9 @@ import time, os, sys
 import socket as _socket
 import qshot
 from .projects import default_projects
-#import gui
-if not qshot._NO_GUI_PY3_HACK:
-	from qshot.config._stupid_gui_config import look
-##import qshot.qt.style.stylesheet.dark as style
 
 
 MAIL = ['qshotmail@gmail.com', 'Qvisten123']
-#MAIL = ['qshotmegamailreporterwoohoo@gmail.com', 'Qvisten123']
 
 _GDPR = ('jo.jurgens', 'raymond.kreppene', 'arnfinn.moseng', 'martin.aaberge',
 		 'fredrik.arntzen', 'sylvia.clausen', 'mia.skare', 'marte.brekken',

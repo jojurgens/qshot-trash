@@ -9,7 +9,6 @@ import qshot.core.support
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
-import qshot.qt.style.config.color as colorconf
 import qshot.thumbnail
 import vlc
 import imageviewer
@@ -433,7 +432,7 @@ class ToolBar(QtGui.QToolBar):
 	#	butt = QtGui.QPushButton('Return to Qshot (esc) ')
 	#	butt.setIcon(qicons.Icon(ICONDIR+'return.png').QIcon)
 	#	butt.clcked.connect(lambda: self.parent()._restoreMainWindow())
-	#	butt.setStyleSheet(colorconf.BUTTON_CSS['blue'])
+	#	butt.setStyleSheet(qtstyle.STYLESHEET.BUTTON_CSS['blue'])
 	#	self.addWidget(butt)
 
 	def wheelEvent(self, wheelEvent):

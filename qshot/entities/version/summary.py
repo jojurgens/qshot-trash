@@ -7,7 +7,6 @@ import qshot.lib.helpers as h
 import qshot.entities.version.version as _version
 from qshot.lib.qpath import pathstr
 import qshot.config
-import qshot.config._stupid_gui_config
 
 _SQLITE = os.getenv('QSHOT_SQLITE')
 

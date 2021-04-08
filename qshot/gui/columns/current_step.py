@@ -87,7 +87,7 @@ class CurrentStepDelegate(qgrid.delegates.BaseDelegate):
 		if step:
 			self.drawProgressBar(painter, step, progress, x, y, w, h)
 
-		painter.setPen(self.cachedColors('fontColor'))
+		painter.setPen(self.cachedColors('cachedColors_fontColor'))
 
 		try:
 			cellDataX['pixmap'] = config_tasks.STEPS3['Shot'].get(step).icon.getQPixmap()

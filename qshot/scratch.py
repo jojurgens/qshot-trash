@@ -504,7 +504,7 @@ def StatusDelegate__paint(self, painter, option, index):
 
 	DRAW_CENTERED = True
 
-	painter.setPen(self.cachedColors('fontColor'))
+	painter.setPen(self.cachedColors('cachedColors_fontColor'))
 
 	if cell['pixmap']:
 		if w > 30:

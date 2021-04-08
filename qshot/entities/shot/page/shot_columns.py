@@ -2,6 +2,7 @@ import qshot
 from qshot import qgrid
 from qshot import constants as c
 from qshot.qt.color import Color2
+import qshot.qt.style as qtstyle
 import qshot.config as CONFIG
 from qshot.config import dbconfig as dconf
 import qshot.config.tasks as config_tasks
@@ -13,7 +14,6 @@ import qshot.gui.columns.path_columns as path_columns
 import qshot.gui.columns.editorial_columns as editorial_columns
 import qshot.gui.columns.misc_columns as misc_columns
 import qshot.gui.tooltips as tooltips
-from qshot.config._stupid_gui_config import look
 import qshot.gui.columns.entity_columns as entity_columns
 from qshot.api import ColumnSchemaCache
 
@@ -75,7 +75,7 @@ class ColumnConfig(qgrid.columns.ColumnConfig2):
 		    tagEditor.TagColumn4('var_look',  nicename='Var Look', hidden=True),
 
 			('set',         'Set',          'str',  False,      {'private': not dconf.grid_shot__show_set.getbool(projectname),
-		                                                         'textColor': Color2(look.colors.asset.set2) if SM else None}),
+		                                                         'textColor': Color2(qtstyle.colors.asset_cell.set2) if SM else None}),
 
 			('location',    ('Location' if SM else 'Cut Name'),
 		     'str',  True,
@@ -495,6 +495,7 @@ def setColumnColors(self):
 	##		colData['backgroundColor2016'] = {'dark': (64,59,51)}
 
 	# Should have some way to distinguish frame numbers from timecode, but never mind
+	import qshot.qt.style as st
 	for cn in ('edit_in edit_out edit_in_tc edit_out_tc'
 	           ' edit_in edit_out edit_in_tc edit_out_tc').split(' '):
 		if cn in named:
@@ -508,7 +509,3 @@ def setColumnColors(self):
 	for cn in ('cut_duration seconds length_xsheet length_real').split(' '):
 		if cn in named:
 			named[cn]['textColor'] = Color2('orange')
-
-##if __name__=='__main__':
-##	cols = ColumnConfig()
-##	print [x['code'] for x in cols.columns_by_name.values()]

@@ -3,6 +3,7 @@ import os
 import imp
 import qshot
 from qshot.qt import QtGui
+import qshot.qt.style as qtstyle
 import qshot.config
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
@@ -69,7 +70,7 @@ class CustomPagesMenu(QtGui.QMenu):
 		qth.makeAction(self, 'Help',
 				       lambda: self._setPageHack('Help', None))
 
-		self.setStyleSheet(qshot.config.look['stylesheets']['header_menu'])
+		self.setStyleSheet(qtstyle.STYLESHEET.headerStyle('headerMenu'))
 
 	def _setPageHack(self, pageType, project, newStyleCustomPage2017=False):
 		from  qshot.gui import main_pages

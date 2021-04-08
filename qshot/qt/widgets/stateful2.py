@@ -5,7 +5,7 @@ from __future__ import print_function
 import sys, time
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
-from qshot.config._stupid_gui_config import look
+import qshot.qt.style as qtstyle
 from qshot import loggers
 
 class StatefulWidget(object):
@@ -120,8 +120,8 @@ class SplitterHandle(QtGui.QSplitterHandle):
 
 	def paintEvent(self, event):
 		painter = QtGui.QPainter(self)
-		base = look.colors.base[0]
-		wind = look.colors.window[0]
+		base = qtstyle.colors.BASE_RGB[0]
+		wind = qtstyle.colors.WINDOW_RGB[0]
 
 		if self._mouseState=='over':
 			dotColor = QtGui.QColor(240,240,240)
@@ -131,7 +131,7 @@ class SplitterHandle(QtGui.QSplitterHandle):
 			bgColor = QtGui.QColor(wind+40,wind+40,wind+40)
 		else:
 			dotColor = QtGui.QColor(160,160,160)
-			bgColor = QtGui.QColor(*look.colors.window)
+			bgColor = QtGui.QColor(*qtstyle.colors.WINDOW_RGB)
 
 		r = self.rect()
 		w2 = r.width() / 2
@@ -267,7 +267,7 @@ class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
 	def __init__(self, parent, app, objectName2018):
 		QtGui.QTabWidget.__init__(self, parent)
 		StatefulWidget.__init__(self, parent, app, objectName2018)
-		self.setDocumentMode(look['documentMode'])
+		self.setDocumentMode(True)
 		self._beingTornOff = False
 		self.setTabBar(_StatefulTabBar(self))
 		self.tabBar().mousePressed.connect(self._tabBarClicked)

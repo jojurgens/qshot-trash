@@ -16,6 +16,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qtwidgets2 as qtw2
 from qshot import loggers
+from qshot.lib import qdebug
 from . import menus as qgrid_menus
 from . config import CRASHY
 LOG = loggers.getLogger('qshot.qgrid.grouping')
@@ -256,7 +257,6 @@ class GroupingControl(QtGui.QWidget):
 			                                   parentLayout=self.mainLayout)
 
 			if showDebugButtons:
-				from qshot.lib.debug import build_reload_button, build_wing_button
 				with qtw2.HBoxLayout() as self.buttonLayout:
 					self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 						                                       QtGui.QSizePolicy.Fixed))
@@ -275,8 +275,8 @@ class GroupingControl(QtGui.QWidget):
 						            icon = qicons.actions.undo_grey_16,
 						            #clicked = self._grid.__restoreDefaults)
 					                )
-					build_reload_button(self, self.buttonLayout)
-					build_wing_button(self, self.buttonLayout)
+					qdebug.widgets.makeReloadButton(self, self.buttonLayout)
+					qdebug.widgets.makeWingButton(self, self.buttonLayout)
 
 		self.mainLayout.addItem(
 	        QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Fixed,

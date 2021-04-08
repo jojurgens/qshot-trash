@@ -3,7 +3,6 @@ import time
 import qshot
 import qshot.sql.model as m
 import qshot.api as api
-import qshot.config._stupid_gui_config as CONFIG2
 
 from qshot import loggers
 from qshot.qsix import unicode

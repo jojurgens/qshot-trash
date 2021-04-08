@@ -1,0 +1,68 @@
+import qshot.loggers2 as loggers
+LOG = loggers.getLogger('qshot.STYLE.dark')
+
+def css_color(color):
+	if isinstance(color, (int,long)):
+		return 'rgb(%s,%s,%s)' % (color,color,color)
+	elif isinstance(color, (tuple, list)):
+		return 'rgb(%s,%s,%s)' % (color[0],color[1],color[2])
+	else:
+		return color
+
+def _cleanup_rgb_values(data):
+	for k,v in data.items():
+		if isinstance(v,bool):
+			continue
+		elif isinstance(v,int):
+			data[k] = (v,v,v)
+		elif isinstance(v,dict):
+			data[k] = _cleanup_rgb_values(v)
+	return data
+
+def get_stylesheet(scheme, reload_css=False, plastique=True):
+	import dark_stylesheet as css
+	LOG.debug('Get default_stylesheet (dark=%s)' % scheme)
+	if reload_css:
+		reload(css) # ok
+
+	LOG.debug('Loaded css from %s' % css)
+	# qrc is imported inside this function, instead of the module,
+	# because we dont want to import Qt when the color config modules are
+	# imported at startup
+	# todo: this should happen elsewhere
+	import qshot.ui.icons_gui.gui_qrc
+	from qshot.qt.style import colors as c
+
+	try:
+		if qshot.qt._QT5:
+			import qshot.qt.style.stylesheet.QDarkStyleSheet.pyqt5_style_rc
+		elif qshot.qt._PYSIDE1:
+			import qshot.qt.style.stylesheet.QDarkStyleSheet.pyside_style_rc
+		else:
+			import qshot.qt.style.stylesheet.QDarkStyleSheet.pyqt_style_rc
+	except ImportError:
+		stylesheet = css.APPLICATION_STYLESHEET + (css.CHECKBOX + css.QHEADER)
+
+	styles = [
+		css.APPLICATION_STYLESHEET,
+		getattr(css, 'DARK_COMBO'),
+		getattr(css, 'DARK_TABS'),
+		getattr(css, 'TREEVIEW'),
+		getattr(css, 'CHECKBOX'),
+		getattr(css, 'QHEADER'),
+		#getattr(css, 'PUSHBUTTON'),
+		getattr(css, 'RADIOBUTTON'),
+		getattr(css, 'DARK_SCROLLBAR')]
+	stylesheet = '\n'.join(styles)
+
+	stylesheet = stylesheet.replace('[BASE]',                   css_color(c.BASE_RGB))\
+                           .replace('[SCROLLBAR_HANDLE]',       css_color(c.BUTTON_RGB))\
+                           .replace('[SCROLLBAR_HANDLE_HOVER]', css_color(c.BUTTON_RGB[0]+10))\
+                           .replace('[WINDOW]',                 css_color(c.WINDOW_RGB))\
+                           .replace('[QHEADER_BGCOLOR]',        css_color(c.BUTTON_RGB))\
+                           .replace('[QHEADER_SECTION_HOVER]',  css_color(c.BUTTON_RGB[0]+10))\
+                           .replace('[QHEADER_COLOR]',          css_color(c.BUTTON_RGB))\
+                           .replace('[QHEADER_TEXTCOLOR]',      css_color(c.TEXT_RGB))\
+                           .replace('[DARK_TAB_LINE]',          css_color(c.BASE_RGB))\
+                           .replace('[QHEADER_SECTION_BORDER]',   '#282828')
+	return stylesheet

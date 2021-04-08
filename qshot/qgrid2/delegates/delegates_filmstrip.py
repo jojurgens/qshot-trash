@@ -656,7 +656,7 @@ class FilmStripDelegate(ThumbnailBaseClass):
 	def _thumbBox_paintText(self, painter, option, index, imageHeight,
 	                        borderX1, borderX2, rowDataX): # HtmlBox
 		rect = option.rect
-		painter.setPen(self._cachedColors['fontColor'])
+		painter.setPen(self._cachedColors['cachedColors_fontColor'])
 
 		if rect.height()<60:
 			return

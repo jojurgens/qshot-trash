@@ -18,6 +18,7 @@ import qshot.qt.widgets.lineEdit as qtline
 import qshot.gui.sidebar.sidebar_comborow as comborow
 import qshot.gui.sidebar.sidebar_widgets as sbwidgets
 import qshot.gui.sidebar.sidebar_filters as sbf
+import qshot.qt.style
 
 _PREFSLOG = loggers.getLogger('qshot.PREFS.sidebar_box')
 
@@ -721,12 +722,7 @@ class TagFilterBox(ListFilterBox):
 	def buildBox(self):
 		self._log.debug('')
 		super(TagFilterBox, self).buildBox()
-		self.listWidget.setStyleSheet("QListWidget::item{"
-	                                  "     background-color: rgb(77,77,77); "
-		                              "     border: 1px solid rgb(55,55,55);}"
-		                              "QListWidget::item:selected{"
-	                                  "     background-color: rgb(57, 81, 114); "
-		                              "     border: 1px solid rgb(55,55,55);}")
+		self.listWidget.setStyleSheet(qshot.qt.style.STYLESHEET.tagListWidget)
 		self.listWidget.setViewMode(QtGui.QListWidget.IconMode)
 		self.listWidget.setSpacing(4)
 

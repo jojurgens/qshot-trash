@@ -14,7 +14,7 @@ import qshot.icons2 as qicons
 from qshot.config.tasks import STATUSES
 import qshot.loggers
 import qshot._timing
-import qshot.qt.style.config.gui as confgui
+import qshot.qt.style as qtstyle
 import qshot.thumbnail
 from delegates_base import BaseDelegate
 from .. import config as qgridconfig
@@ -884,7 +884,7 @@ if 1:
 	def _thumbBox_paintText(self, painter, option, index, imageHeight,
 	                        borderX1, borderX2, rowDataX):
 		rect = option.rect
-		painter.setPen(self._cachedColors['fontColor'])
+		painter.setPen(self._cachedColors['cachedColors_fontColor'])
 
 		if rect.height()<60:
 			return

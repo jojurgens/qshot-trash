@@ -1,5 +1,5 @@
 from __future__ import print_function, absolute_import
-from qshot.qsix import basestring, unicode, long
+from qshot.qsix import basestring, unicode, long, map2
 
 import datetime as dt
 import qshot
@@ -11,7 +11,6 @@ import qshot.icons2 as qicons
 from qshot.qt.projexui.xtreewidget import XTreeWidget, XTreeWidgetItem
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
 import qshot.qt.qtwidgets2 as qtw
-from qshot.qsix import map2
 
 TASK_COLUMNS = ('id', 'step', 'usernames', 'status', 'bid_days',
                 constants.TASK_WORKED, 'days_adjust', constants.TASK_REMAIN)

@@ -14,7 +14,7 @@ import warnings
 
 import qshot
 import qshot.config as qsconfig
-import qshot.qt.style.config.gui as confgui
+import qshot.qt.style as qtstyle
 
 from qshot.qt import QtCore, QtGui, Qt
 from qshot.qt.color import Color2
@@ -92,12 +92,12 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		self.editable = editable
 		self.hoverImage = QtGui.QPixmap(r'S:\pipeline\qscripts\qscripts_jj\qscripts\packages\gui\resources\icons\help.jpg')
 		self._transparent_png = qicons2.gui.transparent.getQPixmap()
-		self.dark = 'dark' in qshot.core.SCHEME
+		self.dark = 'dark' in qshot._GUI_STYLE
 		self.cachedColors()
 
 		#if self._DELEGATE_DRAW_GRID:
 		self._gridPen = QtGui.QPen(Qt.SolidLine)
-		self._gridPen.setColor(self.cachedColors('gridLines').qcolor)
+		self._gridPen.setColor(self.cachedColors('cachedColors_gridLines').qcolor)
 		self._gridPen.setWidthF(0.8)
 		self._gridPen2 = None
 
@@ -115,7 +115,8 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 
 	gridColors2016 = {'colors_updated_by_gui': False}
 	def cachedColors(self, color=''):
-		gridColors = confgui.colors.grid
+		qshot.RAISE_HELL('cachedColors')
+		gridColors = qtstyle.colors.grid
 		if self.columnSingle and 'colorOverrides2019' in self.columnSingle.__dict__.keys():
 			gridColors = gridColors.copy()
 			gridColors.update(self.columnSingle.colorOverrides2019)
@@ -435,7 +436,7 @@ class BaseDelegate(GridDelegate):
 		elif fontColor:
 			painter.setPen(fontColor.toRgb())
 		else:
-			painter.setPen(self.cachedColors('font_QColor'))
+			painter.setPen(self.cachedColors('cachedColors_font_QColor'))
 
 		#if cell._rowSourceData.get('entity_type')=='Note'\
 		#   and cell._columnConfig['code']=='subject':
@@ -673,9 +674,8 @@ class BaseDelegate(GridDelegate):
 
 		elif columnConfig.datatype == 'task':
 			if 'task' not in COLORS:
-				import qshot.config._stupid_gui_config
-				colorConfig = qshot.config._stupid_gui_config.look['colors']['taskSummary']['gridBackground']
-	##			color = Color2((69,92,67))
+				##colorConfig = qtstyle.colors.taskSummary.gridBackground
+				##color = Color2((69,92,67))
 				color = Color2((54,64,53))
 				#color = Color2(colorConfig)
 				COLORS.update({
@@ -727,7 +727,7 @@ class BaseDelegate(GridDelegate):
 				option.rect.width(), option.rect.height()
 
 			darkRect = QtCore.QRect(x, y+10, w, h-10)
-			painter.fillRect(darkRect, self.cachedColors('groupRowBackground'))
+			painter.fillRect(darkRect, self.cachedColors('cachedColors_groupRowBackground'))
 
 			# why are we using a QTextDocument for something this basic?
 			self._doc = QtGui.QTextDocument(self) # resuse?
@@ -740,7 +740,7 @@ class BaseDelegate(GridDelegate):
 			#text += ': ' + str(index.internalPointer()).split(' ')[-1][:-1]
 			self._doc.setHtml(text)
 
-			pen = QtGui.QPen(self.cachedColors('groupRowLine'))
+			pen = QtGui.QPen(self.cachedColors('cachedColors_groupRowLine'))
 			pen.setWidthF(0.6)
 			painter.setPen(pen)
 			#painter.drawLine(x, h-1, w, h-1)
@@ -751,7 +751,7 @@ class BaseDelegate(GridDelegate):
 			drawBlueLineLeft = len(self.parent().CONTROLLER.MODEL.modelGroupBy2) #len(self.parent().CONTROLLER.grouping()) > 1
 			if drawBlueLineLeft:
 				painter.drawLine(QtCore.QLine(x, option.rect.top()+10, x, option.rect.bottom()-1))
-			pen = QtGui.QPen(self.cachedColors('groupRowBorder'))
+			pen = QtGui.QPen(self.cachedColors('cachedColors_groupRowBorder'))
 			pen.setWidthF(0.6)
 			painter.setPen(pen)
 			painter.drawLine(QtCore.QLine(x, option.rect.top()+10, w+102, option.rect.top()+10))

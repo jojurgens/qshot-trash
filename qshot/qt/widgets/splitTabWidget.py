@@ -676,9 +676,9 @@ class SplitTabWidget(QtGui.QSplitter):
 	def setTabPosition(self, position):
 		self._log.debug(str(position))
 		if qshot._GUI_STYLE != 'light':
-			from qshot.qt.style.stylesheet.dark_stylesheet import DARK_TABS
-			style = DARK_TABS.replace('/*xxx*/ border-bottom:',
-			                          '/*xxx*/ border-left:')
+			import qshot.qt.style as qtstyle
+			style = qtstyle.STYLESHEET.DARK_TABS.replace('/*xxx*/ border-bottom:',
+			                                             '/*xxx*/ border-left:')
 
 		for tw in self.findChildren(_TabWidget, None):
 			tw.setTabPosition(position)
@@ -1002,9 +1002,6 @@ class _DragableTabBar(QtGui.QTabBar):
              /*color:rgb(254,194,58)*/
              color:rgb(255,255,255)
         }""")
-		import qshot.config._stupid_gui_config as config_gui
-##        self.setStyleSheet(config_gui.scheme.css.TABWIDGET_STYLESHIT_single_tab)
-
 		self._root = root
 		self._drag_state = None
 
@@ -1269,9 +1266,9 @@ if __name__=='__main__':
 	# Show the widget
 	import qshot.qt.darkscheme as schm
 	schm.applyScheme(viggo)
-	from  qshot.qt.style.config.color import BUTTON_CSS
-	saveButton.setStyleSheet(BUTTON_CSS['greyButton2'])
-	restoreButton.setStyleSheet(BUTTON_CSS['greyButton2'])
+	from qshot.qt.style import STYLESHEET
+	saveButton.setStyleSheet(STYLESHEET.BUTTON_CSS['greyButton2'])
+	restoreButton.setStyleSheet(STYLESHEET.BUTTON_CSS['greyButton2'])
 	viggo.resize(800, 600)
 	viggo.move(1000, 300)
 	viggo.show()

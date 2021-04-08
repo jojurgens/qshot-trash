@@ -5,12 +5,9 @@ import os, sys, time
 import _qshot_bootstrap
 from qshot.qt import QtGui, QtCore, Qt, QT_VERSION, _QT5
 from qshot import loggers
-LOG = loggers.getLogger('qshot.STYLE')
+_LOG = loggers.getLogger('qshot.STYLE')
 
-if _qshot_bootstrap.GUI_STYLE=='light':
-	import stylesheet.light
-else:
-	import stylesheet.dark as darkcss
+
 
 # Set path to an alternative stylesheet here to test it out
 _OTHER_STYLE = ''# r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qshot\qt\style\BreezeDark.qss'
@@ -32,11 +29,11 @@ def applyQshotStyle(widget = None,
 			or _qshot_bootstrap.EXECUTABLE=='rv'
 			or force):
 		return
+
 	from qshot.qt import QtGui
 	qapp = QtGui.QApplication.instance()
 	if widget is None:
 		widget = QtGui.QApplication
-
 
 	TM = time.time()
 	timing = {
@@ -54,14 +51,15 @@ def applyQshotStyle(widget = None,
 			qapp.setStyle('Plastique')
 			return
 
+	import stylesheet.helpers
+	css = stylesheet.helpers.get_stylesheet(scheme, plastique=plastique)
+
 	if scheme=='light':
-		LOG.info('Apply light scheme')
+		_LOG.info('Apply light scheme')
 		plastique = False
-		import qshot.qt.style.stylesheet.light
-		stylesheet = qshot.qt.style.stylesheet.light.default_stylesheet()
-		qapp.setStyleSheet(stylesheet)
+		qapp.setStyleSheet(css)
 	else:
-		LOG.debug('Apply dark scheme')
+		_LOG.debug('Apply dark scheme')
 		tm = time.time()
 		if applyPalette:
 			import qshot.qt.darkscheme as darkscheme
@@ -76,7 +74,6 @@ def applyQshotStyle(widget = None,
 			# Shotgun stylesheet. Looks terrible with Qshot
 			#from qshot import ROOT, Path
 			#css = Path(ROOT+r"\qt\tank\toolkit_std_dark.css").read()
-			css = darkcss.default_stylesheet(plastique=plastique)
 			if not applyPalette:
 				css += 'QWidget{background-color: rgb(155,55,55); color:rgb(240,240,240)}'
 			css += appendCss
@@ -102,11 +99,11 @@ def applyQshotStyle(widget = None,
                           % round(timing['apply_palette'], 3))
 
 	if time.time()-TM   > 0.1:
-		LOG.debug(', '.join(timing))
+		_LOG.debug(', '.join(timing))
 	elif time.time()-TM > 0.5:
-		LOG.info(', '.join(timing))
+		_LOG.info(', '.join(timing))
 	elif time.time()-TM >   1:
-		LOG.warn(', '.join(timing))
+		_LOG.warn(', '.join(timing))
 
 	#print('\n'.join(timing['text']))
 
