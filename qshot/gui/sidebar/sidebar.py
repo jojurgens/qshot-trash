@@ -59,7 +59,7 @@ class SideBarGui(_SideBarGui_base):
 		self.customSearch = CustomSearchWidget(self)
 		self.mainLayout.insertWidget(1, self.customSearch)
 		if self.showClearButton:
-			import qshot.qt.style.config.color as colorconf
+			import qshot.qt.style as qtstyle
 			with qtw2.HBoxLayout(self,
 			                     contentsMargins=(15, 10, 45, 0), # l t r b
 			                     parentLayout = self.mainLayout):
@@ -67,7 +67,7 @@ class SideBarGui(_SideBarGui_base):
 												   objectName = self.objectName()+'/clearFiltersButton',
 				                                   text = 'Clear Filters',
 				                                   clicked = self.clearGuiFilters,
-				                                   styleSheet=colorconf.BUTTON_CSS['blue'])
+				                                   styleSheet=qtstyle.STYLESHEET.BUTTON_CSS['blue'])
 				self.clearButton.hide()
 
 	def _addItems2018(self):

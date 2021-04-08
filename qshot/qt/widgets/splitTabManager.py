@@ -113,8 +113,8 @@ if __name__=='__main__':
 	main_and_bottomTabs = QtGui.QVBoxLayout()
 	main_and_right.addLayout(main_and_bottomTabs)
 
-	from  qshot.qt.style.config.color import BUTTON_CSS
-	buttonArgs = {'styleSheet': BUTTON_CSS['greyButton2'],
+	from qshot.qt.style import STYLESHEET
+	buttonArgs = {'styleSheet': STYLESHEET.BUTTON_CSS['greyButton2'],
 	              'parentLayout': main_and_bottomTabs}
 	buttons = [
 	    PushButton('Save', clicked=tabm.saveState, **buttonArgs),

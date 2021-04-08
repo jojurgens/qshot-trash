@@ -16,6 +16,7 @@ imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 
 import qshot
 import qshot.icons2 as _qicons
+import qshot.qt.style as qtstyle
 import qshot._timing as _timing
 try:
 	import qshot.config.tasks.step_status_config as stconf
@@ -401,25 +402,25 @@ def get_status_groups():
 
 
 def get_status_color(status, projectname=''):
-	import qshot.qt.style.config.gui as guiconfig3 # circular import
-	c = guiconfig3.colors.task_status
+	c = qtstyle.colors.seqlist_task_status
 	show_apr_as_fin = projectname != 'solan2'
 
 	if status in ('hld','paused'):
-		return (c['ip'],c['hld'])[c['show_separate_ip_hld']]
+		return (c.ip,c.hld)[c.show_separate_ip_hld]
 	elif status in ('wish','fin'):
-		color = c['fin']
+		color = c.fin
 	elif status == ('apr'):
-		color = (c['ip'], c['fin'])[show_apr_as_fin]
+		color = (c.ip, c.fin)[show_apr_as_fin]
 	elif status in STATUS_WAITING or status in ('omt', 'ign'):
 		color = 180,180,180
 	elif status in STATUS_WORKING:
-		color = c['ip']
+		color = c.ip
 	else:
-		color = guiconfig3.colors.COLORS3['text_rgb']
+		color = c.default
 	if isinstance(color, (int, long)):
 		color = color,color,color
 	return color
+
 
 STATUSES =  GALLERY_STATUSES =  STEPS = STEPS3 = None
 tm = time.time()

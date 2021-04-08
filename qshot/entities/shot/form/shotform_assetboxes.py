@@ -9,7 +9,6 @@ from qshot.qt import Qt, QtGui, QtCore
 import qshot.sql.model as m
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
 import qshot.gui.widgets.tagEditor
-from qshot.config._stupid_gui_config import COLORS
 import qshot.qt.qthelpers as qth
 import qshot.gui.pages.entity_page
 

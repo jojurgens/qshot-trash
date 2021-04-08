@@ -18,7 +18,6 @@ import qshot
 from qshot import Path, constants as c, icons2 as qicons
 from qshot.qt import QtCore, QtGui
 import qshot.application
-from qshot.qt.style.config.color import COLORCONFIG_STEP
 Qt, pyqtSignal = QtCore.Qt, QtCore.pyqtSignal
 from qshot.lib.dicts import sdict
 import qshot.gui.menus
@@ -817,15 +816,6 @@ class EntityPage(object):
 		# crash on some machines with 2.3.7 - possibly caused by saving state/geometry.
 		# Let's see how it goes.
 		self.widget.signal_command.emit('page_selected', {})
-
-		# Set the color scheme for grids on this page. This can be set on a project
-		# and user basis, so we do it each time to be on the safe side.
-		# For the time being, we haven't implemented saving which color scheme
-		# to use, so just load the defaults
-		if self.project['technique'] == 'Stop Motion':
-			COLORCONFIG_STEP.loadPROJECTSPECIFIC(None, None, 'Default (Stop Motion)')
-		else:
-			COLORCONFIG_STEP.loadPROJECTSPECIFIC(None, None, 'Default')
 
 		# ----------------------------------------------------------------------
 

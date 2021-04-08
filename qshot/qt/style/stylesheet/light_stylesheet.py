@@ -2,25 +2,88 @@
 # cleaning this up is a lot of work as long as we need to support Qshot 2, so
 # leave it for now.
 
-from qshot.qt import QtGui
-from qshot.config._stupid_gui_config import look, css_color
-colors = look['colors']
+import qshot as _qshot
+from qshot import Path as _Path
+from qshot.qt import QtGui as _QtGui
+from dark_button import *
+from helpers import css_color
 
-from qshot import Path
-qss = Path(__file__).parent / 'qss'
 
-CHECKBOX       = (qss / 'QCheckBox.qss').read()
-DARK_SCROLLBAR = (qss / 'QScrollBar.qss').read()
-DARK_COMBO     = (qss / 'QComboBox.qss').read()
-TREEVIEW       = (qss / 'QTreeView.qss').read()
-QHEADER        = (qss / 'QHeaderView.qss').read()
-DARK_TABS      = (qss / 'QTabWidget.qss').read()
-SHOTGUN        = ''#(qss / 'shotgun.qss').read()
-QSPLITTER      = '' # trash.qss > pyqt5 ugly qsplitter
+qss = _Path(__file__).parent / 'qss'
 
-DARK_COMBO = (qss / 'QComboBox_light.qss').read()
+CHECKBOX       = _Path(qss, 'QCheckBox.qss').read()
+RADIOBUTTON    = _Path(qss, 'QRadioButton.qss').read()
+DARK_SCROLLBAR = _Path(qss, 'QScrollBar.qss').read()
+DARK_COMBO     = _Path(qss, 'QComboBox.qss').read()
+TREEVIEW       = _Path(qss, 'QTreeView.qss').read()
+QHEADER        = _Path(qss, 'QHeaderView.qss').read()
+DARK_TABS      = _Path(qss, 'QTabWidget.qss').read()
+#PUSHBUTTON     = _Path(qss, 'QPushButton.qss').read()
+#LIGHT_TABS     = _Path(qss, 'QTabWidget-light.qss').read()
+SHOTGUN        = ''#_Path(qss, 'shotgun.qss').read()
+QSPLITTER      = '' #_Path(qss, 'trash.qss').read() > pyqt5 ugly qsplitter
+#QGROUPBOX_NOT_PLASTIQUE = (qss / 'QGroupBox.qss').read()
 
-class ScrollBar(QtGui.QScrollBar):
+
+# HEADER_STYLE
+# The styles used for the header in the mainWindow
+# ---------------------------------------------------------------------
+# header
+# projects   users  tasks  notes    <--topHeaderButtons
+# ---------------------------------------------------------------------
+# subHeader
+# assets sequences shots versions  <--subHeaderButtons
+def headerStyle(what):
+	# Had to make this a function to avoid circular import
+	from qshot.qt.style import COLORS3
+	styles = {
+	    'header': '''
+	        background-color: rgb(255, 255, 255);
+	        border-bottom-color: rgb(0,0,0);''',
+
+	    'header_subBar': 'background-color: rgb(220, 222, 225);',
+
+	    'header_buttons': '''
+	        QPushButton{
+	            color:rgb(54,54,54);
+	            background-color: transparent;}
+	        QPushButton:hover{
+	            color:orange;}
+	        QPushButton:checked{
+	            color:blue;}
+	        QPushButton:focus:pressed {
+	             color:orange;}''',
+
+	    'subheader_buttons': '''
+	        QPushButton{color: rgb(22,22,22);
+	                    background-color: transparent;
+	                    padding-bottom: 0px;
+	                    border-color: transparent;}
+	        QPushButton:hover{color:orange}
+	        QPushButton:checked{color: rgb(22,22,22);
+	                    padding-bottom: 1px;
+	                    font-weight: bold}''',
+
+	    'headerMenu': """
+	        QMenu {
+	           background-color: %s;
+	           margin: 2px; /* some spacing around the menu */
+	        }
+	        QMenu::item {
+	           padding: 8px 30px 10px 10px; /*trbl*/
+	           font-size: 12px;
+	           /*border-bottom: 1px solid rgb(60,60,60);*/
+	        }
+	        QMenu::item:selected {
+	            color: orange;
+	        }""" % 'pink'#css_color(COLORS['base_rgb'])
+	    }
+	return styles[what]
+##look['stylesheets']['header_menu'] = \
+##        look['stylesheets']['header_menu'].replace('rgb(55,55,55)', 'rgb(210,210,210)')
+
+
+class ScrollBar(_QtGui.QScrollBar):
 	def sliderChange(self, *x):
 		style = self.styleSheet()
 		if self.maximum() == 0:
@@ -32,43 +95,46 @@ class ScrollBar(QtGui.QScrollBar):
 		self.setStyleSheet(style)
 
 APPLICATION_STYLESHEET = """
-         QStatusBar::item {
-             border: 0px solid black; }
-         /*QMenu{
-             background-color: yellow;
-             color: black;
-         }
-         QMenu::tearoff{
-             background-color: green;
-         }*/
+QStatusBar::item {
+    border: 0px solid black;
+}
+
+ QMenu::separator{
+           height:1px;
+           background:rgb(80,80,80);
+           margin-left:5px;
+           margin-right:5px;
+           margin-top:3px;
+           margin-bottom:3px;
+           }"
+
 """
 
 # Used in delegate editors
 DARK_SCROLLBAR_MINIMAL = """
-QScrollBar:vertical
-{
-    width: 10px;
-    margin: 0px 0px 0px 0px;
-}
+    QScrollBar:vertical
+    {
+        width: 10px;
+        margin: 0px 0px 0px 0px;
+    }
 
-/*
-QScrollBar::sub-line,QScrollBar::add-line{
-    background-color: rgb(1, 222, 123);}
-*/
-QScrollBar::up-arrow, QScrollBar::down-arrow{
-    background-color: transparent;
-    border: 1px solid transparent;
-    margin: 0px 0px 0px 0px;
-}
-QScrollBar::add-page, QScrollBar::sub-page{
-    background-color: rgb(40,40,40);
-}
-QScrollBar::handle{
-    background-color: rgb(170,70.70)
-    min-height: 25px;
-}"""
-
-
+    /*
+    QScrollBar::sub-line,QScrollBar::add-line{
+        background-color: rgb(1, 222, 123);}
+    */
+    QScrollBar::up-arrow, QScrollBar::down-arrow{
+        background-color: transparent;
+        border: 1px solid transparent;
+        margin: 0px 0px 0px 0px;
+    }
+    QScrollBar::add-page, QScrollBar::sub-page{
+        background-color: rgb(40,40,40);
+    }
+    QScrollBar::handle{
+        background-color: rgb(170,70.70)
+        min-height: 25px;
+    }
+"""
 
 
 
@@ -86,13 +152,13 @@ def loginButton(**kwargs):
 	return '''QPushButton{
 			       color:rgb(40,40,40);
                    background-color: transparent;}
-                   QPushButton:hover{color:orange;}'''# % css_color(colors.text)
+                   QPushButton:hover{color:orange;}'''# % _css_color(colors.text)
 
 header_projectButton = """
     QPushButton {
        color: rgb(255,227,7);}
     QPushButton:pressed {
-        background-color: transparent;
+        background-color: pink;
     }"""
 
 header_toolButton = """
@@ -100,9 +166,87 @@ header_toolButton = """
         background-color: transparent;}
         QPushButton:hover{color:orange;}"""
 
-def headerStyle(what=''):
-	styles = {'topHeader':        look['stylesheets']['header'],
-	          'subHeader':        look['stylesheets']['header_subBar'],
-	          'subHeaderButtons': look['stylesheets']['subheader_buttons'],
-	          'topHeaderButtons': look['stylesheets']['header_buttons']}
-	return styles[what]
+
+greyButton = """
+	QPushButton {
+	        padding-left:    7px;
+	        padding-right:  10px;
+	        padding-top:     4px;
+	        padding-bottom:  4px;
+	        font-weight: bold;
+	        /*background: #4479BA;*/
+	        background: rgb(100,100,100);
+	        color:  white;
+	        border: 1px solid rgb(20,20,20);
+	        border-radius: 4px;
+	    }
+	    QPushButton::hover {
+	        background: rgb(130,130,130);
+	    }
+	    QPushButton::disabled {
+	        background:  rgb(85,85,85);
+	        color:  rgb(125,125,125);
+	    }
+	    QPushButton::menu-indicator {
+	        subcontrol-origin: padding;
+	        subcontrol-position: right center;
+	        left:0px;
+	        right:4px;
+	    }"""
+
+
+#  Stuff moved from dark.config._LOOKDICT
+_NO_CHROME_COMBO = False
+noChromeCombo = """
+    QComboBox {
+       background-color: transparent;
+
+    }
+    QComboBox::hover {
+        background: rgb(68,68,68);
+     }
+
+    QAbstractItemView {
+         border: 1px solid rgb(28,28,28);
+     }""" if _NO_CHROME_COMBO else ''
+
+buttonMenu_noIndicator = """
+    QPushButton::menu-indicator {
+        image: url(:ice.png);
+        subcontrol-origin: padding;
+        subcontrol-position: right bottom;
+        left: 6px;
+    }"""
+
+
+viewButtons = \
+    """
+    QPushButton {
+        border: 1px solid BASE;
+        %s
+        min-width: 30px;
+        min-height: 18px;
+        background-color: qlineargradient(x1: 0,y1: 0,x2: 0,y2: 1,
+                               stop: 0 rgb(70,70,70),stop: 1 rgb(60,60,60));
+    }
+    QPushButton::menu-indicator {
+        image: url(:ice.png);
+        subcontrol-origin: padding;
+        subcontrol-position: right bottom;
+        left: 6px;
+    }
+    QPushButton:checked {
+        background-color: qlineargradient(x1: 0,y1: 0,x2: 0,y2: 1,
+                                          stop: 0 rgb(63,63,63),stop: 1 rgb(51,51,51));
+    }"""
+toolTip = ('QToolTip { color: black; '
+           'background-color: yellow; '
+           ' border: 1px solid black; }')
+
+tagListWidget = (
+	"QListWidget::item{"
+	"     background-color: rgb(220,220,220); "
+	"     border: 1px solid rgb(200,200,200);}"
+	"QListWidget::item:selected{"
+	"     background-color: rgb(237, 241, 214); "
+	"     border: 1px solid rgb(150,0,0);}")

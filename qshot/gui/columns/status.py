@@ -18,7 +18,7 @@ class StatusDelegate(qgrid.delegates.BaseDelegate):
 		x, y, w, h  = r.x(), r.y(), r.width(), r.height()
 
 		DRAW_CENTERED = True
-		painter.setPen(self.cachedColors('fontColor'))
+		painter.setPen(self.cachedColors('cachedColors_fontColor'))
 
 		if cellDataX['pixmap']:
 			if w > 30:

@@ -24,7 +24,7 @@ import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
 import qshot.qt.widgets.checkBoxCombo2015 as checkBoxCombo2015 # deprecating checkBoxCombo2015
 from qshot.qt.color import namedColors
-import qshot.qt.style.config.color as colorconf
+import qshot.qt.style as qtstyle
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.qtwidgets2 as qtw2
 import qshot.lib.debug as debug
@@ -641,7 +641,7 @@ class ToolBar(QtGui.QWidget):
 		                                    flat = True,
 		                                    tip = _TIPS.reload,
 		                                    parentLayout = layout,
-		                                    styleSheet = colorconf.greyButtonStyle(size='medium'),
+		                                    styleSheet = qtstyle.STYLESHEET.greyButtonStyle(size='medium'),
 		                                    clicked = self.load)
 
 		self.whatCombo =  \
@@ -722,7 +722,7 @@ class ToolBar(QtGui.QWidget):
 		                    tip = _TIPS.sync_to_qs,
 		                    fixedWidth = 150,
 		                    fixedHeight = 35,
-		                    styleSheet = colorconf.BUTTON_CSS['blue'],
+		                    styleSheet = qtstyle.STYLESHEET.BUTTON_CSS['blue'],
 		                    icon = qicons.launcher.film_clapper_black.QIcon,
 		                    clicked = lambda: self.signal_command.emit('sync_to_qshot',
 		                                                               {'selectedOnly':False}))

@@ -12,6 +12,7 @@ from qshot.gui.main_config import SettingsMenu
 import qshot.config.tasks as config_tasks
 import qshot.config as CONFIG
 import qshot.icons2 as qicons2
+import qshot.qt.style as qtstyle
 import qshot.gui.toolbar3 as tb3
 import qshot.gui.menus
 import qshot.gui.tooltips
@@ -518,7 +519,7 @@ class PlaybackStepCombo(QtGui.QComboBox):
 		self.DICT = self.__dict__
 		self.page_type = page_type
 
-		self.setStyleSheet(CONFIG.look['stylesheets']['noChromeCombo'])
+		self.setStyleSheet(qtstyle.STYLESHEET.noChromeCombo)
 		self.setToolTip(self.tip)
 		self.setStatusTip(self.tip)
 		self.setMinimumWidth(90)

@@ -326,9 +326,9 @@ class QubeDelegate(qgrid_delegates.BaseDelegate):
 		if not self._cachedColors \
 		   or gridColors['colors_updated_by_gui'] not in (False, (False, False, False)):
 			self._cachedColors.update({
-				'rowSelected':        Color2(gridColors['rowSelected']),
+				'rowSelected':        Color2(gridColors['gridColors_rowSelected']),
 				#'rowHover':          Color2(gridColors['rowHover']),
-			    'rowHover':           Color2(gridColors['rowDark']).hsvChange(200, 0, 10),
+			    'rowHover':           Color2(gridColors['gridColors_rowDark']).hsvChange(200, 0, 10),
 				'fontColor':          Color2(gridColors['text']).qcolor.toRgb(),
 				#'font_QColor':       QtGui.QColor(255,0,255),
 				#'textDimmed':        QtGui.QColor(175,175,175),

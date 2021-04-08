@@ -28,7 +28,7 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 GET_STDOUT = False
 from qshot.qt.darkscheme import applyScheme
-import qshot.qt.style.config.color as colorconf
+import qshot.qt.style as qtstyle
 
 from qshot import loggers
 _LOG = loggers.getLogger(__name__)
@@ -88,7 +88,7 @@ class ProcessWidget(QtGui.QWidget):
 
 		if not simplified:
 			self.runButton = QtGui.QPushButton('Start')
-			self.runButton.setStyleSheet(colorconf.BUTTON_CSS['blue'])
+			self.runButton.setStyleSheet(qtstyle.STYLESHEET.BUTTON_CSS['blue'])
 			self.runButton.setFixedWidth(100)
 			if showStartButton:
 				self.runButton.clicked.connect(self._runButtonClicked)

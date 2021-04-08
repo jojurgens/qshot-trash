@@ -2,15 +2,15 @@ from __future__ import print_function
 import os, sys, time
 import qshot
 from qshot.qt import QtCore, QtGui, Qt, isdeleted
-import qshot.qt.qthelpers as qth
 from _init_qt import SPLASHSCREEN
 
 import qshot._timing as _timing
 from qshot import loggers
 import qshot.config as CONFIG
-import qshot.config._stupid_gui_config as config_gui
 import qshot.icons2 as qicons
 import qshot.qt.spyder.icon_manager as ima
+import qshot.qt.style as qtstyle
+import qshot.qt.qthelpers as qth
 import qshot.sql.helpers as sqh
 
 SPLASHSCREEN.showMessage('qshot.gui.pages.entity_page')
@@ -616,9 +616,8 @@ class PageSet(QtGui.QTabWidget):
 
 	def _setStyleSheet(self):
 		if qshot._GUI_STYLE != 'light':
-			import qshot.qt.style.stylesheet.dark_stylesheet as style
-			qss = style.DARK_TABS.replace('/*xxx*/ border-bottom:',
-			                              '/*xxx*/ border-right:')
+			qss = qtstyle.STYLESHEET.DARK_TABS.replace('/*xxx*/ border-bottom:',
+			                                           '/*xxx*/ border-right:')
 			self.setStyleSheet(qss)
 
 	def savedPreferences(self):

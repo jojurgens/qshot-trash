@@ -8,7 +8,6 @@ import qshot.qt.qthelpers as qth
 import qshot.qt.widgets as widgets
 from qshot import loggers
 import qshot.config as CONFIG
-import qshot.config._stupid_gui_config as config_gui
 import qshot.qt.qtwidgets as qtw
 import qshot.qgrid.toolbar as qgrid_toolbar
 

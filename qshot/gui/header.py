@@ -8,10 +8,10 @@ from qshot import loggers
 from qshot.lib import qdebug
 import qshot.application
 import qshot.qt.qthelpers as qth
+import qshot.qt.style as qtstyle
 import qshot.qt.widgets
 import qshot.gui.widgets.loginWidget as loginWidget
 import qshot.gui.widgets.projectmenu as projectmenu
-import qshot.qt.style.stylesheet.dark as dark_colors
 import qshot.config as qsconfig
 import qshot.config.dbconfig as dbconfig
 import qshot.icons2 as qicons
@@ -188,7 +188,7 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 
 		if count_new:
 			self.noteCountLabel.setText('%i' % count_new)
-			self.noteCountLabel.setStyleSheet(dark_stylesheet.noteCountLabel)
+			self.noteCountLabel.setStyleSheet(qtstyle.STYLESHEET.noteCountLabel)
 			self.noteCountLabel.show()
 
 		elif all_notes:
@@ -403,20 +403,21 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 		bar.mouseMoveEvent = lambda event: _mouseMoveEvent(bar, event, self._parent)
 
 	def _setStyleSheet(self):
-		setStyle = self.appx.gui.set_widget_stylesheet
-		setStyle('headerStyle',  self.top_navBar_scrollArea, 'topHeader')
-		setStyle('headerStyle',  self.subTopBar,             'subHeader')
-		setStyle('headerStyle',  self.subTopBar_scrollArea,  'subHeaderButtons')
+		LOG.nag('')
+		headerStyle = qtstyle.STYLESHEET.headerStyle
+		self.top_navBar_scrollArea.setStyleSheet(headerStyle('header')) # qtstyle
+		self.subTopBar.setStyleSheet(headerStyle('header_subBar')) # qtstyle
 
 		for k, widget in self.__dict__.items():
 			if isinstance(widget, QtGui.QPushButton)\
 			   and widget.whatsThis() == 'top':
-				setStyle('headerStyle',  widget,  'topHeaderButtons')
+				widget.setStyleSheet(headerStyle('header_buttons'))  # qtstyle
+		self.subTopBar_scrollArea.setStyleSheet(headerStyle('subheader_buttons'))  # qtstyle
 
 		# This makes ToolButton menu dark when torn off:
 		self.top_navBar_scrollAreaWidgetContents\
-			.setStyleSheet('QMenu{{background-color:rgb({0},{0},{0})}}'\
-				           .format(dark_colors.look.colors.window))
+			.setStyleSheet('QMenu{{background-color:rgb({},{},{})}}'\
+				           .format(*qtstyle.colors.WINDOW_RGB))
 
 	def _updateProjectButton(self, project, icon=None, showCow=True):
 		if project:

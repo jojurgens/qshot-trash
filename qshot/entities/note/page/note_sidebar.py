@@ -29,8 +29,6 @@ import qshot.icons2 as qicons
 from qshot import odict
 from qshot import loggers
 import qshot.config as CONFIG
-import qshot.config._stupid_gui_config as config_gui
-import qshot.qt.style.config.color as colorconf
 import qshot.config.tasks as config_tasks
 import qshot.sql.model as m
 import qshot.api.db as db

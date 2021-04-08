@@ -4,8 +4,7 @@ __all__ = ['GridSelectCombo', 'connectComboToGrid']
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
-import qshot.config._stupid_gui_config as gui
-import qshot.qt.style.config.color as colorconf
+import qshot.qt.style as qtstyle
 
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
@@ -78,8 +77,8 @@ class GridSelectCombo(QtGui.QWidget):
 		self.butt_next.setMaximumHeight(25)
 		self.butt_prev.setMaximumWidth(25)
 		self.butt_next.setMaximumWidth(25)
-		self.butt_next.setStyleSheet(colorconf.buttonStyle('boringButton', radius=4, padding=1))
-		self.butt_prev.setStyleSheet(colorconf.buttonStyle('boringButton', radius=4, padding=1))
+		self.butt_next.setStyleSheet(qtstyle.STYLESHEET.buttonStyle('boringButton', radius=4, padding=1))
+		self.butt_prev.setStyleSheet(qtstyle.STYLESHEET.buttonStyle('boringButton', radius=4, padding=1))
 		#self.butt_prev.setFlat(True)
 		#self.butt_next.setFlat(True)
 

@@ -5,7 +5,6 @@ import qshot
 import qshot.api.shot as api_shot
 import qshot.sql.helpers as sqh
 import qshot.sql.session as session
-import qshot.config._stupid_gui_config as CONFIG2
 
 from qshot.config.debug2 import PRINT_CALLS
 from qshot import loggers as loggers

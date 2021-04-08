@@ -7,7 +7,7 @@ from qshot import api
 from qshot.qt import Qt, QtGui as qg, QtCore as qc
 from qshot.qt import Qt, QtGui, QtCore
 import qshot.sql.model as m
-from qshot.config._stupid_gui_config import COLORS
+import qshot.qt.projexui.xmultitagedit as xmultitagedit
 import qshot.qt.qthelpers as qth
 import qshot.gui.pages.entity_page
 

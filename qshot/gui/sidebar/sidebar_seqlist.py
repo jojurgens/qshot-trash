@@ -3,6 +3,7 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.widgets.splitterButton import SplitterButton
 from qshot.qt.widgets.misc import FlatHoverButt
+import qshot.qt.style as qtstyle
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons2
 import qshot.config as CONFIG
@@ -512,9 +513,6 @@ class SeqListWidget(QtGui.QListWidget):
 
 	def loadListWidget(self, sequences, seqlistStep, seqlistOrderBy):
 		self._log.debug('loadListWidget 1')
-		import qshot.qt.style.config.gui as guiconfig3 # circular import
-		c = guiconfig3.colors.task_status
-
 		self.seqlistStep = seqlistStep
 		self.seqlistOrderBy = seqlistOrderBy
 
@@ -533,9 +531,12 @@ class SeqListWidget(QtGui.QListWidget):
 			status = seq.get('status')
 
 			color = config_tasks.get_status_color(status, self.config_page['projectname'])
-			item.setForeground(QtGui.QColor(*color))
+			if isinstance(color, str):
+				item.setForeground(QtGui.QColor(color))
+			else:
+				item.setForeground(QtGui.QColor(*color))
 
-			if c['show_status_icons'] and status:
+			if status:
 				item.setIcon(config_tasks.STATUSES.get(status).icon.QIcon)
 
 			self.items.append(item)

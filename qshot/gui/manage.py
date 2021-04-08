@@ -1,8 +1,9 @@
 import os, sys
 
 def _showSplashScreen():
+	import _qshot_bootstrap
 	from _init_qt import show_qshot_splashscreen
-	_qapp, _SPLASHSCREEN = show_qshot_splashscreen()
+	_qapp, _SPLASHSCREEN = show_qshot_splashscreen(applyStyle=_qshot_bootstrap.GUI_STYLE)
 	return _qapp, _SPLASHSCREEN
 
 if __name__=='__main__':

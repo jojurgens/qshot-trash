@@ -448,8 +448,44 @@ def highlightColor(self, index, option, color):
 
 
 """
+class ColorList(object):
+
+	@classmethod
+	def init(cls):
+		for k in dir(cls):
+			v = getattr(cls, k)
+			if isinstance(v, ColorName):
+				v.init()
 
 
+class ColorName(unicode):
+	"""
+	A string class representing a color name, with helper methods for getting
+	QBrush or QCoor objects with that color"""
+	def __new__(cls, text):
+		return unicode.__new__(cls, text)
+
+	def __init__(self, text):
+		self._qcolor = None
+		self._qbrush = None
+
+	def init(self):
+		self.QColor
+		self.QBrush
+
+	@property
+	def QColor(self):
+		if not self._qcolor:
+			from qshot.qt.QtGui import QColor
+			self._qcolor = QtGui.QColor(str(self))
+		return self._qcolor
+
+	@property
+	def QBrush(self):
+		if not self._qbrush:
+			from qshot.qt.QtGui import QBrush
+			self._qbrush = QBrush(self.QColor)
+		return self._qbrush
 
 class NamedColorList(QtGui.QTreeWidget):
 	def __init__(self, parent=None):

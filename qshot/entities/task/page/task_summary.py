@@ -33,6 +33,7 @@ TASK_DISPLAY = {
     'ALWAYS_SHOW_WTG': True
 }
 
+
 def is_this_week(date):
 	if not date:
 		return False
@@ -286,8 +287,6 @@ class TaskHtmlTooltip(object):
 				html += '<tr>{tdr}{f}QClock days: {/f}</td><td>{worked2_days:.1f} </td></tr>'
 				if task.get(c.TASK_OLDWORKED):
 					html += '<tr>{tdr}{f}Tripletex days: {/f}</td><td>{%s:.1f} </td></tr>' % c.TASK_OLDWORKED
-
-				##html += '<font color=grey>#akk71< id: %s/font>' % task['id']
 
 		status_rows = []
 		if not webpage:

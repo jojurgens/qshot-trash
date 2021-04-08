@@ -11,7 +11,6 @@ import qshot.application
 import qshot.icons2 as qicons2
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
-import qshot.config._stupid_gui_config
 import qshot.qt.delayedSignalProxy
 import qshot.entities.shot.form.shotform_widgets as details_widgets
 import qshot.gui.misc
@@ -20,7 +19,6 @@ import qshot.gui.misc
 from qshot.entities.shot.form.config import getPageConfig
 import qshot.entities.shot.form.shotform_save as shotform_save
 import qshot.gui.misc
-import qshot.config._stupid_gui_config
 import shotform_assetboxes
 import _shotform_base
 

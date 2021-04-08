@@ -7,6 +7,7 @@ import uuid
 import _bootstrap
 from qshot import constants as c
 from qshot.qt import QtGui, Qt, QtCore
+from qshot.lib import qdebug
 import qshot.core
 from qshot.qgrid3.controller import Controller
 from qshot.qgrid3.columns import Column
@@ -89,9 +90,7 @@ if __name__=='__main__':
 
 	grid.signal_gridSelectionChanged.connect(selectionChanged)
 
-
-	import qshot.lib.debug
-	qshot.lib.debug.build_reload_button(mainWidget, parentLayout=layout )
+	qdebug.widgets.makeReloadButton(mainWidget, parentLayout=layout )
 
 	mainWidget.move(1000,100)
 	mainWidget.resize(600,600)

@@ -3,10 +3,9 @@ import qshot
 from qshot.qt import QtGui, Qt, QtCore
 from qshot.qt.QtCore import *
 from qshot.qt.QtGui import *
-import qshot.config._stupid_gui_config as config_gui
 
 MOVE_WINDOW = False
-DEFAULT_STYLE = config_gui.look['style']
+DEFAULT_STYLE = 'Plastique'
 if qshot.qt._QT5:
 	DEFAULT_STYLE = 'Fusion'
 
@@ -123,7 +122,7 @@ def launch(thing, parent=None, qapp=None, plastique=False, dark=False, show=True
 		qapp = QtGui.QApplication.instance() or QtGui.QApplication([]) # create qapp if doesnt exist, or use instance
 		qapp.dark = dark # hack
 		qapp.DARK_SCHEME = dark # hack
-		qapp.setStyle(DEFAULT_STYLE) # jadda jadda, just set it no matter what foer nwo, to get white sceme to work
+		qapp.setStyle(DEFAULT_STYLE) # jadda jadda, just set it no matter what for now, to get white sceme to work
 
 		if class_ is not None:
 			widget = class_(parent, *args, **kwargs)

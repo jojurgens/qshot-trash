@@ -1,11 +1,11 @@
 /* pyqt5 ugly qsplitter*/
 QSplitter::handle {
 	border: 1px dashed #3A3939;
-	background-color: [base];
+	background-color: [BASE];
 }
 
 QSplitter::handle:hover {
-	background-color: [window];
+	background-color: [WINDOW];
 	border: 1px solid #3A3939;
 }
 
@@ -21,8 +21,8 @@ QSplitter::handle:vertical {
 
 
 
-/* 
-TABWIDGET_STYLESHIT_single_tab 
+/*
+TABWIDGET_STYLESHIT_single_tab
 normal tabs,but only show active one
 */
 QTabWidget#EntityTabs-tabBar::pane { /* The tab widget frame */

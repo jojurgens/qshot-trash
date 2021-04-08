@@ -206,7 +206,7 @@ def simple_argstring():
 			argstring += ' -%s %s' % (flag, args[flag])
 	return argstring
 
-GUI_STYLE = 'dark'
+GUI_STYLE = 'light' if 'light' in sys.argv else 'dark'
 
 # =============================================================================
 

@@ -5,6 +5,7 @@ import qshot as _qshot
 from qshot.qt import QtGui as _QtGui, QtCore as _QtCore, Qt as _Qt
 import qshot.icons2 as _qicons
 import qshot.qt.qthelpers as _qth
+import qshot.qt.style as _qtstyle
 from qshot import loggers
 import qshot.config as _CONFIG
 import qshot.config.tasks as _config_tasks
@@ -184,7 +185,7 @@ class StepCombo(_QtGui.QComboBox): # used in 2.6
 		self._log.debug('')
 		self.page_type = page_type
 
-		self.setStyleSheet(_CONFIG.look['stylesheets']['noChromeCombo'])
+		self.setStyleSheet(_qtstyle.STYLESHEET.noChromeCombo)
 		self.setToolTip(self.tip)
 		self.setStatusTip(self.tip)
 		self.setMinimumWidth(78)

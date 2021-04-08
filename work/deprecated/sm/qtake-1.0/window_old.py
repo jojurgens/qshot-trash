@@ -51,7 +51,7 @@ if __name__=='__main__':
 
 from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 import qshot.entities.shot.page.shot_actions as shot_actions
-import qshot.qt.style.config.color as colorconf
+import qshot.qt.style as qtstyle
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons2
 import qshot.entities.shot.form_old.shitform as shotform
@@ -944,7 +944,7 @@ class Form(QtCore.QObject, shotform._FormBase):
 			self.gui.mode_edit.setChecked(True)
 			self.gui.mode_edit.clicked.emit(True)
 			del(self.HACKFUCK)
-			self.gui.b_create.setStyleSheet(colorconf.BUTTON_CSS['disabled'])
+			self.gui.b_create.setStyleSheet(qtstyle.STYLESHEET.BUTTON_CSS['disabled'])
 			self.gui.label_layer_take.setStyleSheet('')
 		else:
 			self.gui.cb_local_shoot.setEnabled(True) # 1.0.3
@@ -963,7 +963,7 @@ class Form(QtCore.QObject, shotform._FormBase):
 				pass
 			del(self.HACKFUCK)
 
-			self.gui.b_create.setStyleSheet(colorconf.BUTTON_CSS['blue'])
+			self.gui.b_create.setStyleSheet(qtstyle.STYLESHEET.BUTTON_CSS['blue'])
 			self.gui.label_layer_take.setText('No Take Loaded')
 			self.gui.label_layer_take.setStyleSheet('color:grey')
 

@@ -49,21 +49,6 @@ Qshot-Maya
 Qshot 3.5-beta
    1 year old Qshot version with earlier version of API 2.0. This is only used
    inside Maya, and will remain in use until 3.9 is released
-
-In development:
-
-Qshot 3.7.0
-  The current default relase (C:/qvisten_pipeline/qshot-master) A lot of reactor and cleaning + Custom Columns
-Qshot 3.8
-  Will start beta testing as soon as 3.7 is released.  A lot of refactor and cleaning
-Qshot 3.9
-  Much improved API 2.0. Once this is released, real work on Qshot for Python 3 can start
-  QClock 2.0 will be developed against this version
-QShot 4 (fall 2022)
-  Python 3 release (?)
-Qshot 4.1 (late 2022, early 2023?)
-  Split Qshot into more packages - at least separate packages for api/database,
-  general gui stuff and QGrid (the QTreeView that is used everywhere)
 """
 
 import os, sys, time
@@ -98,6 +83,7 @@ qshot._RUNNING_GUI = True
 _tm = time.time()
 import qshot.qt
 from qshot.qt import QtCore, QtGui, Qt
+import qshot.qt.style as qtstyle
 
 import qshot.qgrid.constants as qgconst
 import qshot.startup
@@ -273,7 +259,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 	def _beforeShow(self):
 		self._log.debug('')
-		self.centralWidget().setStyleSheet(CONFIG.look['stylesheets']['tooltip'])
+		self.centralWidget().setStyleSheet(qtstyle.STYLESHEET.toolTip)
 
 		if hasattr(self.config_global, 'OVERRIDE_offset_window'):
 			from random import randint

@@ -39,8 +39,9 @@ from qshot import loggers
 import qshot
 from qshot.qt.qthelpers import makeColor, makeBrush
 import qshot.icons2 as qicons
-from qshot.config._stupid_gui_config import look, layoutPrefs
-from qshot.qt.style.config.color import ColorConfig2, stylesheet, stylesheetOld
+import qshot.qt.style as qtstyle
+import qshot.qt.style.colors
+
 
 LOGALOT = False
 
@@ -129,7 +130,7 @@ class AccordionItem(QGroupBox):
 		self.tits = title
 		self.setTitle( title )
 
-		self.COLORS = ColorConfig2.accordion()
+		self.COLORS = qshot.qt.style.colors.accordion
 
 	def accordionWidget( self ):
 		"""
@@ -537,8 +538,8 @@ class AccordionWidget( QScrollArea ):
 		self.setWidget( widget )
 
 		if qshot._GUI_STYLE != 'light':
-			self.setVerticalScrollBar(stylesheetOld.ScrollBar(self))
-			self.setHorizontalScrollBar(stylesheetOld.ScrollBar(self))
+			self.setVerticalScrollBar(qtstyle.STYLESHEET.ScrollBar(self))
+			self.setHorizontalScrollBar(qtstyle.STYLESHEET.ScrollBar(self))
 
 	def addItem(self, code, title, widget, collapsed=False, **swallow):
 		self.setUpdatesEnabled(False)

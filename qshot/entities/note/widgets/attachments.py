@@ -12,8 +12,8 @@ from qshot.lib import helpers as h
 from qshot import loggers
 from qshot.qt import QtGui, QtCore, qthelpers as qth, Qt
 
-from qshot.qt.style.config.color import ColorConfig2
-_COLORS = ColorConfig2.accordion()
+import qshot.qt.style.colors
+_COLORS = qshot.qt.style.colors.accordion
 
 from qshot import loggers
 _NOTES_LOGNAME = note_init._getLogName(__file__)
