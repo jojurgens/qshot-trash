@@ -185,7 +185,8 @@ class NoteSummaryDelegate(NoteIconDelegate):
 		self._steps['Version'] = self._steps['Shot']
 		self._steps['Assetfile'] = self._steps['Sequence'].copy()
 		self._steps['Assetfile'].update(self._steps['Shot'])
-		self._steps['Take'] = [self._steps['Shot']['shoot']]
+		self._steps['Take']  = [self._steps['Shot']['shoot']]
+		self._steps['Slate'] = self._steps['Shot']
 
 		if ENABLE_NOTE_STATUS:
 			self._statusIcons = dict((x.code, x.icon.QPixmap)
