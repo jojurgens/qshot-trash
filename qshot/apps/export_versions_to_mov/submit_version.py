@@ -4,6 +4,9 @@ import sys
 import socket
 from datetime import datetime
 
+##BATCH_ID = 27
+
+
 if sys.version_info.major==2:
 	# Importing this in Python 3 will fail, but we want to have access to the
 	# argparse parser
@@ -12,12 +15,72 @@ if sys.version_info.major==2:
 	import qshot.projectpaths as pp
 	import qshot.projectpaths.version_path as vp
 	import deadline_jobtypes as jobtypes
+	import util
 
 	import qshot.loggers2 as loggers
 	LOG = loggers.getLogger('qshot.apps...submit_versions')
 
-BATCH_ID = 26
 
+def get_versions(project, versions, shots, seqs, steps, exclude_steps):
+	def is_ids(values):
+		is_int = True
+		for val in values:
+			if any([not x.isdigit() for x in val]):
+				return False
+
+	filters = []
+	if project:
+		if isinstance(project, (int, long)):
+			filters.append(['project_id', 'is', project])
+		else:
+			filters.append(['projectname', 'is', project])
+
+	for code_column, id_column, values in [('seqname', 'sequence_id', seqs),
+										   ('shotname', 'shot_id', shots),
+										   ('code', 'id', versions)]:
+		if values:
+			if all([isinstance(x, (int, long)) for x in values]):
+				filters.append([id_column, 'is', values])
+			else:
+				filters.append([code_column, 'is', values])
+
+	if steps:
+		filters.append(['step', 'is', steps])
+	if exclude_steps:
+		filters.append(['step', 'is_not', exclude_steps])
+
+	versions = api.find('Version', filters)
+
+	LOG.debug('Found %i versions' % len(versions))
+	return versions
+
+def filter_versions(versions, minimum_length, overwrite):
+	submit_versions = []
+	for v in versions:
+		if v._filetypes=='mov':
+			LOG.nag('Skip version with filetype mov: %s' % v.code)
+
+
+		if v.length < 5:
+			# Don't bother with audio on single rame or very short renders
+			LOG.debug('Skip version shorter than %i frames: %s' % (minimum_length, v.code))
+			continue
+
+		if not overwrite:
+			if v.movie_date and v.movie_date > v.newest:
+				LOG.nag('Skip version where movie is newer than image sequence: %s' % v.code)
+				#if overwrite:LOG.debug('<ovie is newer than version, but submitting anyway>')
+				continue
+			##if moviepath:
+			##	moviepath = Path(moviepath)
+			##else:
+			##	moviepath = vp.movie_path(v, 'dnxhd')
+			##if moviepath.exists() and not overwrite: # shouldnt need to check on disk
+			##	LOG.nag('Skip version where movie exists: %s' % v.code)
+			##	continue
+			##	#update_version(v, moviepath)
+		submit_versions.append(v)
+	return submit_versions
 
 def submit(version, moviepath='', manager='deadline', batch_id=None, force=False, dry_run=False):
 	LOG.info('Submit jobs for %s' % version)
@@ -112,106 +175,49 @@ def _argparse():
 
 	import _qshot_bootstrap
 	parser = _qshot_bootstrap.global_argparse()
-	gr = parser.add_argument_group('SUBMIT SHITBALLS')
-	gr.add_argument('-project', default='', help='Project name or id')
-	gr.add_argument('-steps',
+	pr = parser
+	#pr = parser.add_argument_group('SUBMIT SHITBALLS')
+	pr.add_argument('-project', default='', type=baaalllzz,
+					help='Project name or id')
+	pr.add_argument('-steps',
 					nargs='*', type=baaalllzz,
 					help=('List of steps to submit. All steps'
 						  ' will be submitted if empty, unless listed in `-ignore_steps`'))
-	gr.add_argument('-exclude_steps',
+	pr.add_argument('-exclude_steps',
 					nargs='*', type=baaalllzz,
 					help='Steps to ignore (when submitting all steps)')
-	gr.add_argument('-seqs',
+	pr.add_argument('-seqs',
 					nargs='*', type=baaalllzz,
 					help='Sequence ids or names')
-	gr.add_argument('-shots',
+	pr.add_argument('-shots',
 					nargs='*', type=baaalllzz,
 					help='Comma separated list of shot ids or names')
-	gr.add_argument('-versions',
+	pr.add_argument('-versions',
 					nargs='*', type=baaalllzz,
 					help='Version ids or names')
-	gr.add_argument('-minimum_length',
+	pr.add_argument('-minimum_length',
 					default=5, type=int,
 					help="Don't convert image sequences shorter than this")
-	gr.add_argument('-overwrite',
-					action='store_true',
-					help="Overwrite existing movies - even if they're up to date")
-	gr.add_argument('-batch_id',
-					type=int, default=BATCH_ID,
-					help='Added to Deadline batch name')
-	gr.add_argument('-dry_run',
-					action='store_true',
-					help='Run whole script without actially submitting anything to Deadline')
-	gr.add_argument('-sleep',
-					type=int,
-					help=('Pause for n seconds after submitting, in order to give'
-						  ' the user time to read what it says in the command prompt.'
-						  ' If submit fails, window will remain open.'))
+
+	util.deadline_default_args(parser)
+
 	return parser
 
 
 def run(project, steps=None, seqs='', shots='', versions='',
-		 exclude_steps = '',
-		 overwrite=False, batch_id=None, moviepath='',
+		exclude_steps = '', jobname='',
+		overwrite=False, batch_id=None, moviepath='',
 		dry_run=False, minimum_length=5, **swallow):
 
-	def is_ids(values):
-		is_int = True
-		for val in values:
-			if any([not x.isdigit() for x in val]):
-				return False
+	versions = get_versions(project, versions, shots, seqs, steps, exclude_steps)
 
-	filters = []
-	if project:
-		filters.append(['projectname', 'is', project])
-	for code_column, id_column, values in [('seqname', 'sequence_id', seqs),
-										   ('shotname', 'shot_id', shots),
-										   ('code', 'id', versions)]:
-		if values:
-			if all([isinstance(x, (int, long)) for x in values]):
-				filters.append([id_column, 'is', values])
-			else:
-				filters.append([code_column, 'is', values])
-
-	if steps:
-		filters.append(['step', 'is', steps])
-	if exclude_steps:
-		filters.append(['step', 'is_not', exclude_steps])
-
-	versions = api.find('Version', filters)
-	LOG.debug('Found %i versions' % len(versions))
-
-	submit_versions = []
-	for v in versions:
-		if v._filetypes=='mov':
-			LOG.nag('Skip version with filetype mov: %s' % v.code)
-
-
-		if v.length < 5:
-			# Don't bother with audio on single rame or very short renders
-			LOG.debug('Skip version shorter than %i frames: %s' % (minimum_length, v.code))
-			continue
-
-		if not overwrite:
-			if v.movie_date and v.movie_date > v.newest:
-				LOG.nag('Skip version where movie is newer than image sequence: %s' % v.code)
-				#if overwrite:LOG.debug('<ovie is newer than version, but submitting anyway>')
-				continue
-			##if moviepath:
-			##	moviepath = Path(moviepath)
-			##else:
-			##	moviepath = vp.movie_path(v, 'dnxhd')
-			##if moviepath.exists() and not overwrite: # shouldnt need to check on disk
-			##	LOG.nag('Skip version where movie exists: %s' % v.code)
-			##	continue
-			##	#update_version(v, moviepath)
-		submit_versions.append(v)
+	submit_versions = filter_versions(versions, minimum_length, overwrite)
 
 	all_jobs = []
 	if submit_versions:
 		LOG.debug('Submitting %i versions' % len(submit_versions))
 		for v in submit_versions:
-			jobs = submit(v, batch_id=batch_id, dry_run=dry_run)
+			jobs = submit(v, batch_id=batch_id, dry_run=dry_run, jobname=jobname)
 			all_jobs.append(jobs)
 
 		LOG.info('Submitted %i jobs' % (len(all_jobs) * 2))
@@ -220,6 +226,8 @@ def run(project, steps=None, seqs='', shots='', versions='',
 
 	qshot.report_message('ShitBunny', extra_data={'extra1': 2, 'extra2': 3})
 	return all_jobs
+
+
 
 if __name__=='__main__':
 	# 	-project kutoppen2 -seqs q002.0 -step render comp -overwrite
