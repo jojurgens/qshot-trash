@@ -1,7 +1,7 @@
 from __future__ import print_function
 
 __all__ = ['catch_errors', 'swallow', 'RAISE_HELL', 'RAISE_DEPRECATED',
-           'get_rollbar', 'get_page_module', 'compatibility',
+           'report_exception', 'report_message', 'get_page_module', 'compatibility',
            'extract_thumbnail']
 import os, sys
 import warnings
@@ -121,14 +121,11 @@ class DebugHelpers(object):
 	def reload_scripts(self, *x): # deprecate?
 		self._module.reload_scripts()
 
-	def add_errorlogger(self, which='rollbar', attach=False,
-	                    swallow_stdout=False, **kwargs):
-		errorlogger = ErrorLogger(**kwargs)
+	def add_errorlogger(self, which='rollbar', attach=False):
+		import qdebug
+		errorlogger = qdebug.Reporter('qshot')
 		if attach:
-			errorlogger.attach_rollbar(swallow_stdout=swallow_stdout)
-		elif swallow_stdout:
-			import qshot
-			raise qshot.exc.ArgumentError("'swallow_stdout' can't be True when 'attach' is False")
+			errorlogger.attach_rollbar()
 		return errorlogger
 
 def wing():
@@ -138,6 +135,42 @@ def wing():
 def refresh():
 	import qshot.lib.debug
 	qshot.lib.debug.reload_scripts()
+
+
+def report_message(message, level='info', extra_data=None,
+                   request=None, payload_data=None):
+	"""
+	Reports an arbitrary string message to Rollbar.
+
+	https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L420
+	"""
+	args = locals().copy()
+	import qdebug
+	qdebug.Reporter('qshot').report_message(**args)
+
+def report_exception(exc_info=None, extra_data=None,
+                     request=None, payload_data=None, level=None):
+	"""
+	Reports an exception to Rollbar, using exc_info (from calling sys.exc_info())
+
+	https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L392
+	"""
+	args = locals().copy()
+	import qdebug
+	qdebug.Reporter('qshot').report_exception(**args)
+
+
+def _print_error(prefix, exc_info=None):
+	if exc_info is None:
+		exc_info = sys.exc_info()
+	import qshot.lib.error_reporting
+	trace_text = qshot.lib.error_reporting.simple_traceback(exc_info[2])
+	print('{sep}\nError caught by `{prefix}`:\nTraceback: {trace}\n{err}\n{sep}'
+	      .format(sep = ('# ' + '-'*100),
+	              err = exc_info[1],
+	              prefix = prefix,
+	              trace = ('# %s' % '\n# '.join(trace_text))))
+
 
 def catch_errors(func):
 	""" ::
@@ -157,10 +190,8 @@ def catch_errors(func):
 				raise type(e), e, sys.exc_info()[2]
 			elif _PRINT_ERRORS:
 				_print_error('catch_errors')
+			# FixMe: RollBar reporting
 			# Careful - we may get thousands of errors - deal with this later
-			##if _REPORT_ERRORS:
-			##	##errlogger = ErrorLogger()
-			##	##errlogger.report_message('Warning: '+message, level='warning')
 			return
 		return res
 	return catch_errors_wrapper
@@ -198,9 +229,8 @@ def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 		##if _raise_hell_logger is None:
 		##	_raise_hell_logger = qshot.loggers2.getLogger('qshot.RAISE_HELL')
 		##_raise_hell_logger._log(qshot.loggers2.error, 'Debug error: '+message, None)
-        ##
-		##errlogger = ErrorLogger()
-		##errlogger.report_message('Warning: '+message, level='warning')
+		# FixMe: RollBar reporting
+		# Careful - we may get thousands of errors - deal with this later
 
 		if echo:
 			print('Debug error: '+message)

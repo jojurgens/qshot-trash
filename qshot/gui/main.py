@@ -27,10 +27,6 @@ qt.widgets.editDataTable kind'a broken
 multi-edit > tags doesn update grid
 Task Rv playback broken
 Tripletex button shows wrongness (Knerten, not Sabel)
-
-`qshot.core.support.ErrorLogger` and `qshot.lib.error_reporting.ErrorLogging`
-are fairly identical. Don't think qshot.lib.error_reporting is used much, except by @catch_errors
-
 """
 
 # MAYA BUGS

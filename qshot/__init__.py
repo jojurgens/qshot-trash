@@ -16,8 +16,8 @@ database_config = DatabaseConfig()
 from .lib.qpath import Path, PathStr, Path1, Path2
 import startup as _startup
 from startup import LoggedInUser, get_environment
-from .core.support import (wing, refresh, rollbar, report_message, report_exception,
-                                STORAGE, storage, PRINT, _entity_hash, _NO_VALUE, NULL)
+from .core.support import (wing, refresh, report_message, report_exception,
+						   STORAGE, storage, PRINT, _entity_hash, _NO_VALUE, NULL)
 
 _startup.startup()
 del(_startup, DatabaseConfig)
@@ -205,8 +205,7 @@ class Command(object):
 				if hasattr(self, k):
 					extra_data[k] = getattr(self, k)
 
-		import rollbar
-		rollbar.report_message(message, level, None, extra_data, add_traceback=True)
+		qshot.report_message(message, level, None, extra_data)
 
 	def raise_exception(self, err):
 		self.__log.error(repr(err))

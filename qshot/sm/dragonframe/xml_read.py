@@ -113,7 +113,7 @@ def _extract_node(node, data, NOTES, xmlfile=''):
                 print msg
                 # Got 33 000 of these on messages on Rollbar, so let's turn it off
                 # and wait for the SM people to complain about Qshot not updating
-                ##qshot.core.ErrorLogger().report_rollbar_message(msg)
+                ##qshot.report_message(msg)
             else:
                 name = entry['name'].lower()
                 NOTES.setdefault(name, [])

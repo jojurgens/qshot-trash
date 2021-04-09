@@ -6,7 +6,6 @@ Support for other loggers may be added in the future
 """
 import sys
 import qshot.core
-from qshot.lib.error_reporting import ErrorLogger
 
 class QshotAppExample(qshot.core.Application):
 	id_2018  = ['qshot','QshotAppExample']

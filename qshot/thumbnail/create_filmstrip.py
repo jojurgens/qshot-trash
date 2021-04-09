@@ -439,8 +439,7 @@ class CreateThumbnailFilmstrip(object):
 					for k,v in self._extract_error_data(locals()).items():
 						locals()[k] = v
 					del(k);del(v)
-					rollbar = qshot.rollbar()
-					rollbar.report_exception()
+					qshot.report_exception()
 			elif self.error_handling=='strict':
 				qshot.RAISE_HELL('CreateThumbnailFilmstrip.get_thumbnail_sourceframe')
 			else:
@@ -758,14 +757,14 @@ def _send_message(level, what, path_filmstrip):
 		##'x-traceback': '\n'.join(tb),
 		'path': path_filmstrip.split('Version/')[-1]
 		}
-	rollbar = qshot.rollbar()
+
 	prefix = ''
 	if qshot.EXECUTABLE=='maya':
 		prefix = 'maya: '
 	msg = '%s%s on %s' % (prefix, what, socket.gethostname())
 	try:
-		rollbar.report_message(msg, level=level,
-							   extra_data=extra_data, add_traceback=True)
+		qshot.report_message(msg, level=level,
+							 extra_data=extra_data)
 	except:
 		pass
 

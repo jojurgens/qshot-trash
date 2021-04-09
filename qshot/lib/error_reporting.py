@@ -1,3 +1,6 @@
+"""
+Most of this is deprecated or moved to ``qdebug``
+"""
 from __future__ import print_function
 
 import os, sys, time
@@ -5,16 +8,8 @@ import warnings
 import traceback
 # ophWERgaa0jbbWqt4lv83
 
-# FIXME:
-# `qshot.core.support.ErrorLogger` and
-# `qshot.lib.error_reporting.ErrorLogging`
-# are fairly identical. Don't think qshot.lib.error_reporting is used much, except by @catch_errors
-
-_ROLLBAR_ACCESS_TOKEN = {
-	    'qshot': 'f976dc84a1d047af9051fe37d5dbaf1f',
-	    'qscripts': 'ac72ab5a436641f5bca72d850699fdfb'
-	}
-class ErrorLogger(object):
+'''
+class __ErrorLogger(object):
 	"""
     Send error and debug messages to RollBar - an online error
     tracking tool, that Qvisten currently has a subscription to. We can use
@@ -86,7 +81,7 @@ class ErrorLogger(object):
                 (e.g. 'level' or 'fingerprint')
         ::
 
-            logger = ErrorLogger('Test')
+            logger = __ErrorLogger('Test')
             try:
                 do_something()
             except:
@@ -108,7 +103,7 @@ class ErrorLogger(object):
 
 
 	def report_message(self, message, level='info', extra_data=None,
-                       request=None, payload_data=None, return_all_data=False, add_traceback=False):
+                       request=None, payload_data=None, return_all_data=False):
 		"""
         Reports an arbitrary string message to Rollbar.
 
@@ -120,7 +115,7 @@ class ErrorLogger(object):
            payload_data: Optional, param names to pass in the 'data' level of the payload; overrides defaults.
         ::
 
-           logger = ErrorLogger('Test')
+           logger = __ErrorLogger('Test')
            logger.report_message('Hey there, Boogie Bear', level='info')
         """
 		if self.rollbar is False:
@@ -138,9 +133,9 @@ class ErrorLogger(object):
 ##def ERRORLOGGER():
 ##	global _ERRORLOGGER
 ##	if _ERRORLOGGER is None:
-##		_ERRORLOGGER = ErrorLogger()
+##		_ERRORLOGGER = __ErrorLogger()
 ##	return _ERRORLOGGER
-
+'''
 def get_payload_data(data=None):
 	data = data or {}
 	if 'maya' in sys.executable.lower():
@@ -182,7 +177,7 @@ def catch_errors(func):
 	"""Decorator. Print and report an error, then keep on truckin' without raising the error.
 
     By default, when exceptions occur in decorated functions,
-    the traceback is printed and the error is passed to ErrorLogger.report_exception().
+    the traceback is printed and the error is passed to __ErrorLogger.report_exception().
 
     if `qshot.config.DEBUG_SETTINGS['raise_caught_exceptions']` is True, the
     exception will be raised. This is recommended for dev environments.
@@ -194,7 +189,7 @@ def catch_errors(func):
 		except Exception as e:
 			from qshot.config import DEBUG_SETTINGS
 			if DEBUG_SETTINGS['rollbar'] or DEBUG_SETTINGS['sentry']:
-				logger = ErrorLogger('qscripts', suppress_reinit_warning=True)
+				logger = __ErrorLogger('qscripts', suppress_reinit_warning=True)
 				logger.report_exception()
 
 			if DEBUG_SETTINGS['raise_caught_exceptions']:
@@ -241,7 +236,7 @@ class CatchErrorContext():
 	def __exit__(self, exc_type, exc_val, traceback):
 		if exc_type is not None:
 			from qshot.config import DEBUG_SETTINGS
-			logger = ErrorLogger('qscripts', suppress_reinit_warning=True)
+			logger = __ErrorLogger('qscripts', suppress_reinit_warning=True)
 			try:
 				x = logger.report_exception()
 				print('Rollbar: %s' % x)
@@ -291,7 +286,7 @@ def report_exception(exc_info=None, extra_data=None, request=None,
                      payload_data=None, level=None, print_=False,
                      return_all_data=False, use_qshot_errorlogger=True):
 	if use_qshot_errorlogger:
-		rollbar = ErrorLogger(environment='qshot', suppress_reinit_warning=True)
+		rollbar = __ErrorLogger(environment='qshot', suppress_reinit_warning=True)
 		return rollbar.report_exception(exc_info, extra_data, request,
 		                                payload_data, level, print_)
 	else:
@@ -304,13 +299,13 @@ def report_message(message, level='info', extra_data=None, request=None,
                    payload_data=None, return_all_data=False, use_qshot_errorlogger=True):
 	"""
 	Send a message to RollBar - optionally using original ``rollbar`` module
-	instead of ``ErrorLogger`` if ``use_qshot_errorlogger`` is False"""
+	instead of ``__ErrorLogger`` if ``use_qshot_errorlogger`` is False"""
 	if use_qshot_errorlogger:
-		rollbar = ErrorLogger(environment='qshot', suppress_reinit_warning=True)
+		rollbar = __ErrorLogger(environment='qshot', suppress_reinit_warning=True)
 		return rollbar.report_message(message, level, extra_data, request,
 		                              payload_data, return_all_data)
 	else:
-		# FixMe - Does it make any sense to not use the ErrorLogger class for all this?
+		# FixMe - Does it make any sense to not use the __ErrorLogger class for all this?
 		rollbar = get_error_reporter()
 		return rollbar.report_message(message, level, extra_data, request, payload_data)
 
@@ -325,7 +320,7 @@ def report_errors(func):
 		except Exception as e:
 			from qshot.config import DEBUG_SETTINGS
 			if DEBUG_SETTINGS['rollbar'] or DEBUG_SETTINGS['sentry']:
-				logger = ErrorLogger('qscripts', suppress_reinit_warning=True)
+				logger = __ErrorLogger('qscripts', suppress_reinit_warning=True)
 			logger.report_exception()
 			return
 		return res
