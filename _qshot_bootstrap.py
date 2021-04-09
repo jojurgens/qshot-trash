@@ -138,8 +138,8 @@ if USERNAME=='jo':
 HOSTNAME = socket.gethostname().lower()
 
 DEV = False # USERNAME=='jo.jurgens' and 'dev' in __file__
-DEBUGMODE = USERNAME=='jo.jurgens'# and 'dev' in __file__
-KARDEMOMME_FIXES = HOSTNAME=='stasjon109' or HOSTNAME.startswith('kr')
+DEBUGMODE = USERNAME=='jo.jurgens'
+KARDEMOMME_FIXES = HOSTNAME.startswith('kr') # or HOSTNAME=='stasjon109'
 CACHE_THUMBNAILS = HOSTNAME.startswith('kr')
 
 # Used when saving qt settings. Only update this when the settings need to be cleared.
@@ -168,15 +168,9 @@ try:
 		if (getattr(deploy_config, _k) or 'xxxxx') in PACKAGE_ROOT:
 			__deploy__ = _k
 			break
-	_EXTERNAL_PACKAGES = os.path.join(deploy_config.ROOT, 'packages')
 	del _k
 except ImportError:
 	deploy_config = None
-	if 'qshot-dev' in PACKAGE_ROOT:
-		__deploy__ = 'dev'
-	elif 'qshot_testing' in PACKAGE_ROOT:
-		__deploy__ = 'qshot_testing'
-	_EXTERNAL_PACKAGES = None
 
 ROOT = os.path.join(PACKAGE_ROOT, 'qshot') #
 if deploy_config:
@@ -190,9 +184,6 @@ else:
 
 VENDOR_DIR   = os.path.normpath(os.path.join(PACKAGE_ROOT, 'external')) # ...qshot_deploy\qshot3-x\external
 _PACKAGES_DIR = os.path.normpath(os.path.join(PACKAGE_ROOT, 'packages')) # qload, qpath, qsnap -  qshot_deploy\qshot3-x\packages
-##PACKAGES = {
-##    'logview': os.path.normpath(os.path.join(_EXTERNAL_PACKAGES, 'logview'))
-##}
 EXTERNAL_C   = r'C:\qvisten_pipeline\python\py27-x64'
 EXTERNAL_S   = r'S:\pipeline\external\python\site-packages'
 
@@ -211,24 +202,23 @@ def set_sys_path():
 	syspath2.append(EXTERNAL_C)   # C:\qvisten_pipeline\python\py27-x64
 	syspath2.append(_PACKAGES_DIR) # ...qshot_deploy\qshot3-x\packages
 
-	if _EXTERNAL_PACKAGES:
-		# Heavy duty hacking - one of them refactors, you know
-		# Add the Qshot specific versions of a few packages.
-		# For the release version, we'll use the default ones
-		if not any(['qtemplates' in f for f in sys.path]):
-			syspath2.append(os.path.normpath(_EXTERNAL_PACKAGES + '/qtemplates'))
-		if not any(['qpath' in f for f in sys.path]):
-			syspath2.append(os.path.normpath(_EXTERNAL_PACKAGES + '/qpath'))
+	if deploy_config:
+		# Add the Qshot specific versions of a few packages. These also exist
+		# under S:/pipeline/qscripts, but we use the shot deploy versions here
+		for pkg in ('qdebug', 'qtemplates', 'qpath'):
+			if not any([pkg in f for f in sys.path]):
+				syspath2.append(deploy_config.SYS_PATH[pkg])
 	else:
 		# Brutal hacking - figure out how to do this w studio.env later
 		syspath2.append(r'S:\pipeline\qscripts\qtemplates\qtemplates-dev')
 		syspath2.append(r'S:\pipeline\qscripts\qpath\qpath-dev')
+		syspath2.append(r'S:\pipeline\qscripts\qdebug\qdebug-dev')
 
 	if (KARDEMOMME_FIXES
 		and HOSTNAME!='stasjon109'
-		and _EXTERNAL_PACKAGES + '\\studio' not in sys.path):
+		and deploy_config.SYS_PATH['studio'] not in sys.path):
 		print('Add local studio-master to sys.path')
-		syspath2.insert(1, _EXTERNAL_PACKAGES + '\\studio')
+		syspath2.insert(1, deploy_config.SYS_PATH['studio'])
 	elif not any(['/studio/studio' in p.replace('\\', '/') for p in sys.path]):
 			print('Add studio-master to sys.path')
 			syspath2.append(r'S:\pipeline\qscripts\studio\studio-master')
@@ -274,10 +264,7 @@ else:
 
 # If running from a pyw file, disable stdout, as this can sometimes cause
 # 'Bad File Descriptor' errors.
-# June 2018 - suddenly started getting crashes with this. Turned it off for a while
-_STDUT_TO_NULLHANDLER = 'pythonw' in sys.executable.lower()
-
-if _STDUT_TO_NULLHANDLER:
+if 'pythonw' in sys.executable.lower():
 	class _SwallowStdX:
 		def write(self, string):
 			string #breakpoint
