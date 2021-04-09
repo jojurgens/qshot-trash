@@ -53,7 +53,7 @@ def get_version_summary(version, all_versions=None):
 	html.append('</table>')
 	html.append(('\n<b><font color="grey">FileTypes:</font></b>'
 				 ' <font color=grey>%s</font>') % version['_filetypes'])
-	if version['movie_date']:
+	if version.get('movie_date'):
 		html.append(('<br>\n<b><font color="grey">Movie Date:</font></b>'
 					 ' <font color=grey>%s</font>') % version['movie_date'].strftime('%b %d, %y'))
 
