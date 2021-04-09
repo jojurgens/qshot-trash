@@ -180,9 +180,10 @@ class DatabaseConfig(object):
 			TESTDB = _test_database.USE_TEST_DB
 
 			if TESTDB:
-				# Make ansolutely sure that we're actually supposed to run with
+				# Make absolutely sure that we're actually supposed to run with
 				# test_db. Having the entire studio using the test db for two
 				# days is a bad idea (only happened once, though)
+				import qshot
 				if not (qshot.USERNAME in ('jo.jurgens', 'benjamin.bruheim')
 						and '-dev' in __file__.lower()
 				         and qshot.HOSTNAME in ['stasjon70', 'stasjon60', 'stasjon109', 'joju']):

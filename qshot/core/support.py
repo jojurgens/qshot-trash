@@ -7,13 +7,13 @@ import os, sys
 import warnings
 import traceback
 import _qshot_bootstrap
+import qdebug
 import qshot
 from qshot import Path
 import qshot.loggers2
-from error_logging import *
-from error_logging import _PRINT_ERRORS, _print_error
 import qshot.constants as c
 
+_PRINT_ERRORS      = True
 _DIE_ON_ALL        = qshot.USERNAME  in ('jo', 'jo.jurgens')
 _DIE_DONT_SWALLOW  = qshot.USERNAME  in ('jo', 'jo.jurgens')
 _DIE_ON_RAISE_HELL = qshot.USERNAME  in ('jo', 'jo.jurgens') and not os.getenv('RUNNING_UNITTEST')
@@ -188,7 +188,7 @@ def catch_errors(func):
 			if _DIE_ON_ALL:
 				raise type(e), e, sys.exc_info()[2]
 			elif _PRINT_ERRORS:
-				_print_error('catch_errors')
+				qdebug.print_errors('catch_errors')
 			# FixMe: RollBar reporting
 			# Careful - we may get thousands of errors - deal with this later
 			return
@@ -203,7 +203,7 @@ def swallow(func):
 			if _DIE_DONT_SWALLOW:
 				raise type(e), e, sys.exc_info()[2]
 			elif _PRINT_ERRORS:
-				_print_error('catch_errors')
+				qdebug.print_error('catch_errors')
 			return
 		return res
 	return swallow_wrapper
