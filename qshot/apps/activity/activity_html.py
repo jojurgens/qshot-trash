@@ -500,7 +500,6 @@ def prettyday(day):
 
 
 
-import qshot.lib.error_reporting
 def _unpickle(x): # corrupt: kutoppen q012.0_s001.0
 	if x['data']:
 		fail = False
@@ -510,7 +509,7 @@ def _unpickle(x): # corrupt: kutoppen q012.0_s001.0
 			except Exception as err:
 				x['text'] = 'ERROR %s' % repr(err)
 				x['data'] = None
-				qshot.lib.error_reporting.report_message(
+				qshot.report_message(
 				    'Pickle Error (%s) on Activity %s (%i)' % (err.__class__.__name__,
 				                                        x['group'], x['id']),
 				    level='warn')
@@ -521,4 +520,4 @@ def _unpickle(x): # corrupt: kutoppen q012.0_s001.0
 				except Exception as err:
 					x['text'] = 'ERROR %s' % repr(err)
 					x['data'] = None
-					qshot.lib.error_reporting.report_exception()
+					qshot.report_exception()

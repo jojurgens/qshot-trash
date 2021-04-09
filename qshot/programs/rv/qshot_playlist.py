@@ -1,7 +1,6 @@
 from __future__ import print_function
 import qshot
 from qshot import api, Path, constants, loggers2
-from qshot.lib.error_reporting import report_message
 from qshot.programs.rv import _AudioPath, _AudioOffset, _SourcePath, _FrameNumber
 import qshot.projectpaths.version_path as version_path
 

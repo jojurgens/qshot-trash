@@ -309,7 +309,7 @@ class QTakeWindow(QtGui.QMainWindow):
 				   'shooting, but please alert Jo immediately.<br><br>'
 				   '\nIn either case, please email the complete message below to jo@qvisten.no')\
 			% str(err)
-		from qshot.lib.error_reporting import stacktrace
+		from .format_traceback import format_traceback
 		trace = stacktrace(err)
 		print(u'\n'.join(trace))
 

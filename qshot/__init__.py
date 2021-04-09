@@ -216,8 +216,8 @@ class Command(object):
 		message = u'%s: %s' % (exception.__class__.__name__,
 	                          unicode(exception))
 
-		from qshot.lib.error_reporting import stacktrace
-		stack = stacktrace(exception)
+		from qdebug import format_traceback
+		stack = format_traceback(exception)
 
 		import qshot.sm.qtake.window as crui
 		crui.AngryBobby(self.parent, 'Fail fail fail',

@@ -148,8 +148,8 @@ class Gui(object):
 		exception_message = unicode(exception)
 		message = unicode('%s: %s' % (exception.__class__.__name__, exception_message))
 
-		from qshot.lib.error_reporting import stacktrace
-		stack = stacktrace(exception)
+		from qdebug import format_traceback
+		stack = format_traceback(exception)
 
 		if 'stacktrace_window' not in self.app.registry.things:
 			import qshot.qt.widgets.dialogs as dialogs

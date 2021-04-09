@@ -8,7 +8,7 @@ import warnings
 import traceback
 # ophWERgaa0jbbWqt4lv83
 
-'''
+
 class __ErrorLogger(object):
 	"""
     Send error and debug messages to RollBar - an online error
@@ -135,7 +135,6 @@ class __ErrorLogger(object):
 ##	if _ERRORLOGGER is None:
 ##		_ERRORLOGGER = __ErrorLogger()
 ##	return _ERRORLOGGER
-'''
 def get_payload_data(data=None):
 	data = data or {}
 	if 'maya' in sys.executable.lower():
@@ -154,6 +153,7 @@ def get_maya_info():
 	    'user': os.getenv('USERNAME', os.getenv('USER'))
 	}
 	return data
+
 
 def simple_traceback(tb=None): # also in lib.debug - probably belongs here
 	"""Produce a traceback where each frame in the stack is represented by just one line of text"""

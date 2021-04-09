@@ -539,8 +539,8 @@ def show_database_error(parent, what, err, message='', raise_exception=True):
 	if isinstance(err, (list, tuple)):
 		err = err[0]
 	try:
-		from qshot.lib.error_reporting import stacktrace
-		trace = stacktrace(err)
+		from qdebug import format_traceback
+		trace = format_traceback(err)
 		print('\n'.join(trace))
 	except:
 		trace = []

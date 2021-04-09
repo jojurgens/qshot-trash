@@ -233,8 +233,7 @@ def fetch(entitylist, inject=True):
 		errors = sorted(set(errors))
 		msg = ('No ColumnSchema exists for propert%s %s'
 		       % ('y' if len(errors)==1 else 'ies', ', '.join(errors)))
-		import qshot.lib.error_reporting as reporter
-		reporter.report_message(msg, 'critical')
+		qshot.report_message(msg, 'critical')
 
 	asset_ids = []
 	for s in entitylist:
