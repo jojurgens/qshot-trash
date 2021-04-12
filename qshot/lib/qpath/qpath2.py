@@ -139,22 +139,32 @@ class PathStr(_base):
 					# which is different on Windows and Linux. Too much hassle at this point.
 					args[i] = args[i][1:]
 
-			if arg is None:
-				# normally raises an error, but converting this to '' has no side
-				# effects and is less annoying
+			if isinstance(arg, basestring):
+				# This is usually true, so check for this first, so we don't have to
+				# call isinstance multiple times
+				pass
+			elif arg is None:
+				# Maybe this ought to raise an error, but converting this to ''
+				# has no side effects and is less annoying
 				args[i] = ''
 			elif isinstance(arg, cls):
 				args[i] = _base(arg)
-			elif not isinstance(arg, (basestring, int, long, float)):
-				if str(type(arg)) == "<type 'scandir.DirEntry'>":
-					args[i] = arg.path
-				else:
-					m = "Arguments must be str, unicode, int, long, float or %s"
-					raise TypeError(m % cls.__name__)
 			elif isinstance(arg, (int, long, float)):
 				args[i] = _base(arg)
 			elif isinstance(arg, list):
 				args[i] = os_path.join(*arg)
+			else:
+				typ = str(type(arg))
+				if any([x in typ for x in ('scandir', 'Win32DirEntryPython')]):
+					# 2021-04-12 suddenly some machines started getting Win32DirEntryPython instead of ScanDir
+					args[i] = arg.path
+				else:
+					m1 = ('Arguments must be str, unicode, int, long, float, %s'
+					     ' or scandir.DirEntry - got %s')  % (cls.__name__, type(arg))
+					m2 = "Arg: '%s'" % arg
+					m3 = 'All args: %s' % args
+					print('\n'.join([m1, m2, m3]))
+					raise TypeError(m1)
 
 		# ----------------------------------------------------------------------
 

@@ -19,7 +19,7 @@ if __name__=='__main__':
 	                               format_template='%(levelname)6s: %(funcName)s: %(message)s')
 
 	import qshot
-	if qshot.DEV:
+	if qshot.DEBUGMODE:
 		try:
 			import qshot.lib.debug as debug
 			debug.wing()
@@ -118,5 +118,8 @@ if __name__=='__main__':
 
 	if metadata and len(shotnames)>1:
 		print('WARNING: Metadata shouldnt be passsed with multiple shots')
-
-	main(projects, steps, shotnames, metadata=metadata)
+	try:
+		main(projects, steps, shotnames, metadata=metadata)
+	except Exception as err:
+		qshot.report_exception()
+		raise type(err), err, sys.exc_info()[2]
