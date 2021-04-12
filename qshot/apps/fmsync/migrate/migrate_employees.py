@@ -114,7 +114,7 @@ def main(test = True):
 					res.fm_shortname = name
 					res.fm_nickname = nickname
 					res.fm = id
-					#res.commit()
+					res.commit()
 	print("Notes:\n" + '\n'.join(NOTES))
 
 if __name__ == '__main__':

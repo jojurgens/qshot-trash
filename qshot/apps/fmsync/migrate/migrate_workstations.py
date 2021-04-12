@@ -48,6 +48,7 @@ def main(test = True):
 			if res and not test:
 				# ACTUALLY WRITE TO QSHOT
 				res.fm = id
+				res.commit()
 
 if __name__ == '__main__':
 	main()
