@@ -611,6 +611,9 @@ class Computer(_b.EntityBase, DeclarativeBase):
 	linux               = sq.Column(sq.Boolean,       default=0)
 	comprank            = sq.Column(sq.Integer,       default=0)
 	fm                  = sq.Column(sq.Integer,        nullable=True, doc='ID of corresponding entry in FileNaker')
+	fm_note             = sq.Column(sq.String(255),   default='')
+	os                  = sq.Column(sq.String(100),   default='')
+	gpu                 = sq.Column(sq.String(200),   default='')
 	# DELETE FROM eventlog WHERE entity_type = 'Computer' AND attribute_name IN ('last_boot_up_time', 'spiceworks_id')
 
 # =============================================================================
