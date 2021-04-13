@@ -118,6 +118,29 @@ def movie_path(version, subdir=''):
 					 version = version.code)
 	return _Path(path)
 
+def is_this_shit_mov(version):
+	"""
+	If both imseq and movie on version, check date on both and use newest.
+	This is just a temp fix while we're switching from img seq to mov based playback
+	"""
+	if version['path_movie']:
+		mov = get_path(version, movie=True)
+	else:
+		return False
+	img = get_path(version, movie=False)
+
+	#mov = _Path(version['path_movie_resolved'])
+	#img = _Path(version['path_proxy']) #
+
+	# Compare age of mov and proxy. Should we check fullres as well?
+	imgfiles = img.parent.files(['*.jpg', '*png'])
+	if imgfiles:
+		# Actually check dates of files on disk. We will use dates stored in
+		# Qshot on version eventually,but not sure that's always correct yet
+		newest = max([img.modified().datetime for img in imgfiles])
+		return mov.modified().datetime > newest
+	return True
+
 
 if __name__=='__main__':
 	knerten_version = {
