@@ -283,7 +283,7 @@ class Window(QtGui.QDialog):
 class _OutputSettingsWidget(QtGui.QGroupBox):
 	valueChanged = QtCore.Signal()
 
-	def __init__(self, parent, project):
+	def __init__(self, parent, project, showFilename=False):
 		LOG.debug('')
 		super(_OutputSettingsWidget, self).__init__(parent)
 		LOG.debug('')
@@ -293,34 +293,39 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 		self.project = project
 		vbox = QtGui.QVBoxLayout()
 		self.setLayout(vbox)
-		hbox = QtGui.QHBoxLayout()
-		vbox.addLayout(hbox)
+		if showFilename:
+			hbox1 = QtGui.QHBoxLayout()
+			lab = QtGui.QLabel("File Name:")
+			from qshot.qt.widgets.lineEdit2 import FunkyLineEdit
+			self.fileNameEdit = FunkyLineEdit(self)
+			hbox1.addWidget(lab)
+			hbox1.addWidget(self.fileNameEdit)
+			vbox.addLayout(hbox1)
 
-		lab = QtGui.QLabel("Output Folder:")
+		hbox2 = QtGui.QHBoxLayout()
+		vbox.addLayout(hbox2)
+
+		lab = QtGui.QLabel("Output Path:")
 		#lab.setStyleSheet('color:rgb(188,188,188)')
 		self.outputEditorial = QtGui.QRadioButton('Editorial (default)', self)
 		self.outputEditorial.setChecked(True)
 		self.outputDailies   = QtGui.QRadioButton('Dailies', self)
 		self.outputCustom    = QtGui.QRadioButton('Custom', self)
-		hbox.addWidget(lab)
+		hbox2.addWidget(lab)
 		for x in (self.outputEditorial, self.outputDailies, self.outputCustom):
-			hbox.addWidget(x)
+			hbox2.addWidget(x)
 			x.clicked.connect(self._onChecked) # PySide OK
-		hbox.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+		hbox2.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
 	                                QtGui.QSizePolicy.Minimum))
 
 		self.customPath = pathWidget.PathWidget(self)
 		self.customPath.setEnabled(False)
 		self.customPath.setStyleSheet('')
-##		except Exception as err:
-##			warn(repr(err))
-##			self.customPath = QtGui.QLineEdit(self)
 
-		##self.customPath.setEnabled(False)
 		vbox.addWidget(self.customPath)
-##		for name, widget in self.__dict__.items():
-##			if hasattr(widget, 'setObjectName') and not widget.objectName():
-##				widget.setObjectName(name)
+		for name, widget in self.__dict__.items():
+			if hasattr(widget, 'setObjectName') and not widget.objectName():
+				widget.setObjectName(name)
 
 	def _onChecked(self):
 		LOG.debug('')
@@ -354,6 +359,10 @@ class _OutputSettingsWidget(QtGui.QGroupBox):
 		else:
 			path = ''
 		return path
+
+	def fileName(self):
+		return self.fileNameEdit.text()
+
 
 def scan_versions_command(entities, steps=None, projectname=''):
 	if not projectname:

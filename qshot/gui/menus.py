@@ -1187,18 +1187,25 @@ class ExportMenuController(QtCore.QObject):
 		import qshot.entities.shot.page.shot_actions as shot_actions
 		self.actions = {
 			'export_selected_mov': {
-			    'label':    "Export Selected to Quicktime",
+			    'label':    "Export Selected to Individual Movs",
 			    'callback': lambda: self.signal_command.emit('export_selected_mov', {}),
 			    'icon':     qicons.apps.qube,
 				'enabled':  qshot._LOCATION not in ('external','animando'),
 			    'tooltip':  qhelp.shot_export_mov_selected},
 
 			'export_all_mov': {
-			    'label':    "Export All to Quicktime",
+			    'label':    "Export All to Individual Movs",
 			    'callback': lambda: self.signal_command.emit('export_all_mov', {}),
 			    'icon':     qicons.apps.qube,
 				'enabled':  qshot._LOCATION not in ('external','animando'),
 			    'tooltip':  qhelp.shot_export_mov},
+
+			'export_single_mov': {
+			    'label':    "Export as One Movie",
+			    'callback': lambda: self.signal_command.emit('export_single_mov', {}),
+			    'icon':     qicons.apps.deadline,
+				'enabled':  qshot._LOCATION not in ('external','animando'),
+			    'tooltip':  'Export to Deadline'},
 
 			c.EXPORT_ENTITYLIST_HTML: {
 			    'label':    'Export '+entity_name+"List WebPage",
@@ -1224,7 +1231,7 @@ class ExportMenuController(QtCore.QObject):
 			c.SUBMIT_CACHE: {
 			    'label':    'Submit Cache',
 			    'callback': self.submitCache,
-			    'icon':     qicons.apps.qube,
+			    'icon':     qicons.apps.deadline,
 			    'tooltip':  ('Submit cache jobs for selected shots to Deadline')},
 
 		    c.EXPORT_CSV: {
@@ -1297,10 +1304,12 @@ class ExportMenu(QtGui.QMenu):
 		self.addSeparator()
 
 		if entity_type=='Shot':
+			makeAction(self, **actions['export_single_mov'])
+			self.addSeparator()
 			makeAction(self, **actions['export_all_mov'])
 			makeAction(self, **actions['export_selected_mov'])
-			makeAction(self, **actions[c.EXPORT_EDL])
 			self.addSeparator()
+			makeAction(self, **actions[c.EXPORT_EDL])
 
 		if entity_type in ('Shot',):#'Sequence'):
 			self.addSeparator()

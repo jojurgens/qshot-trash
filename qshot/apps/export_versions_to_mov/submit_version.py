@@ -4,21 +4,24 @@ import sys
 import socket
 from datetime import datetime
 
-##BATCH_ID = 27
+if __name__=='__main__':
+	_here = os.path.dirname(__file__)
+	if _here == '': _here = os.getcwd()
+	import imp as _imp; _x = os.path.dirname(_here)
+	while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
+	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
+	del _here, _x, _imp
 
 
-if sys.version_info.major==2:
-	# Importing this in Python 3 will fail, but we want to have access to the
-	# argparse parser
-	import qshot
-	from qshot import Path, api, NULL, constants
-	import qshot.projectpaths as pp
-	import qshot.projectpaths.version_path as vp
-	import deadline_jobtypes as jobtypes
-	import util
+import qshot
+from qshot import Path, api, NULL, constants
+import qshot.projectpaths as pp
+import qshot.projectpaths.version_path as vp
+import deadline_jobtypes as jobtypes
+import util
 
-	import qshot.loggers2 as loggers
-	LOG = loggers.getLogger('qshot.apps...submit_versions')
+import qshot.loggers2 as loggers
+LOG = loggers.getLogger('qshot.apps...submit_versions')
 
 
 def get_versions(project, versions, shots, seqs, steps, exclude_steps):

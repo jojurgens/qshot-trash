@@ -937,13 +937,7 @@ class EntityPage(object):
 			self.cmd_play(**args)
 
 		elif what=='copyUrl':
-			rv = self.cmd_play(slectedOnly=True, do_play=False)
-			try:
-				rv_session = rv.playlist.get_input(rvpush=False)
-			except Exception as err:
-				self.app18.show_error(err.__class__.__name__, unicode(err))
-				return
-			import urllib
+			rv, session = self.getRvSession()
 			url = 'rvlink://%s' % urllib.quote('-l -play ' +  rv_session)
 			self.app18.report_message('copyUrl', extra_data={'url': url})
 			clipboard = QtGui.QApplication.clipboard()

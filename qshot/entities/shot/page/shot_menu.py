@@ -445,10 +445,6 @@ class QuicktimeMenu(QtGui.QMenu):
 		                    Path(('N:/sabeltann/editorial/qshot_import/'
 		                          'animatic3.5/{0}_animatic3.5_v001')
 		                         .format(slected[0]['seqname']))])
-
-		makeAction(self, "Export Selected to Quicktime",
-		           lambda: self.parent().signal_command.emit('export_selected_mov', {}),
-		           icon = qicons.apps.qube)
 		self.addSeparator()
 
 		for name, key, path in actions:

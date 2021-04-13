@@ -24,7 +24,7 @@ _JOB_DEFAULTS =  {
 
 
 def submit_rvio_job(jobname, source, dest, start, end, batchname='', fps=24.0,
-					audio='', audio_offset=0.0, version_id=None,
+					audio='', audio_offset=0.0, codec='dnxhd', version_id=None,
 					jobdata=None, plugindata=None, dry_run=False):
 	if not dry_run:
 		from Deadline.DeadlineConnect import DeadlineCon
@@ -46,7 +46,6 @@ def submit_rvio_job(jobname, source, dest, start, end, batchname='', fps=24.0,
 	})
 
 	plugindata = {
-		'CommandLine': '-outparams pix_fmt=yuv422p vcc:b=36000000',
 		'Layer0Input1': source,
 		'Layer0Input1StartFrame': start,
 		'Layer0Input1EndFrame': end,
@@ -54,7 +53,6 @@ def submit_rvio_job(jobname, source, dest, start, end, batchname='', fps=24.0,
 		'Layer0AudioFiles': audio,
 		##'Layer0AudioOffset': audio_offset,
 		'LayerCount': 1,
-		'OutputCodec': 'dnxhd',
 		'OutputOverrideCodec': True,
 		'OutputOverrideFPS': fps != 24,
 		'OutputOverrideResolution': True,
@@ -62,9 +60,15 @@ def submit_rvio_job(jobname, source, dest, start, end, batchname='', fps=24.0,
 		'OutputResolutionWidth': 1920,
 		'OutputConvertSRGB': source.lower().endswith('.exr'),
 		'OutputFPS': fps,
-		'OutputFile': dest,
-
+		'OutputFile': dest
 	}
+	if codec=='dnxhd':
+		plugindata['OutputCodec'] = 'dnxhd'
+		plugindata['CommandLine'] = '-outparams pix_fmt=yuv422p vcc:b=36000000'
+	elif codec=='h264':
+		plugindata['OutputCodec'] = 'libx264'
+		plugindata['CommandLine'] = '-outparams pix_fmt=yuv420p vcc:b=2000000 acc:b=160000 vcc:g=30 vcc:profile=high vcc:bf=0'
+
 	if jobdata_override:
 		jobdata.update(jobdata_override)
 	if plugindata_override:
@@ -88,7 +92,8 @@ def submit_rvio_job(jobname, source, dest, start, end, batchname='', fps=24.0,
 
 
 
-def submit_rvio_job2(jobname, source, dest, start, end, batchname='', fps=24.0,
+def submit_rvio_job2(jobname, source, dest, start, end, batchname='',
+					 codec='dnxhd', fps=24.0,
 					audio='', audio_offset=0.0, version_id=None,
 					jobdata=None, plugindata=None, dry_run=False):
 	if not dry_run:
@@ -111,14 +116,12 @@ def submit_rvio_job2(jobname, source, dest, start, end, batchname='', fps=24.0,
 	})
 
 	plugindata = {
-		'CommandLine': '-outparams pix_fmt=yuv422p vcc:b=36000000',
 		'Layer0Input1': source,
 		'Layer0Input1StartFrame': start,
 		'Layer0Input1EndFrame': end,
 		'Layer0Name': 'main',
 		##'Layer0AudioOffset': audio_offset,
 		'LayerCount': 1,
-		'OutputCodec': 'dnxhd',
 		'OutputOverrideCodec': True,
 		'OutputOverrideFPS': fps != 24,
 		'OutputOverrideResolution': True,
@@ -127,6 +130,14 @@ def submit_rvio_job2(jobname, source, dest, start, end, batchname='', fps=24.0,
 		'OutputFPS': fps,
 		'OutputFile': dest,
 	}
+	if codec=='dnxhd':
+		plugindata['OutputCodec'] = 'dnxhd'
+		plugindata['CommandLine'] = '-outparams pix_fmt=yuv422p vcc:b=36000000'
+	elif codec=='h264':
+		plugindata['OutputCodec'] = 'libx264'
+		plugindata['CommandLine'] = '-outparams pix_fmt=yuv420p vcc:b=2000000 acc:b=160000 vcc:g=30 vcc:profile=high vcc:bf=0'
+
+
 	if not source.lower().endswith('.rv'):
 		plugindata.update({
 			'Layer0AudioFiles': audio,
