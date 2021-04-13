@@ -1,5 +1,10 @@
 from __future__ import print_function
-import __main__
+
+
+__all__ = ['LoggedInUser',
+           'get_environment',
+          '_set_session_data']
+
 import os, sys
 import datetime as dt
 
@@ -8,15 +13,22 @@ sys.path.insert(0, opd(opd(__file__))) # sys.path hack allowed
 import _qshot_bootstrap
 sys.path.pop(0) # sys.path hack allowed
 
-__all__ = ['LoggedInUser',
-           'get_environment',
-          '_set_session_data']
+
+##import imp
+##VAGINA = False
+##opd = os.path.dirname
+##rootdir = opd(opd(__file__))
 
 
+### This function no longer does anything - as sys.path is updated by
+### `_qshot_bootstrap.set_sys_path()` when importing _qshot_bootstrap - but
+### we'll keep it for backwards compatibility
+##pass
 def startup():
 	if not _qshot_bootstrap.__started__:
 		_qshot_bootstrap.set_sys_path()
 		_qshot_bootstrap.__started__ = dt.datetime.now()
+
 
 def _maya_startup(maya_mel):
 	"""

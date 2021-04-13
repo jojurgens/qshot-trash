@@ -411,11 +411,18 @@ def bootstrap_sqalchemy():
 		warnings.filterwarnings("ignore", message=annoying_warning)
 	return sqlalchemy
 
-if __name__=='__main__':
-	from qshot.qt import QtGui,Qt,QtCore
-	qapp = QtGui.QApplication([])
-	print(123)
-	thread = background_import()
-	thread2 = background_import()
-	print(234)
-	qapp.exec_()
+##
+### *****************************************************************************
+### =============================================================================
+### -----------------------------------------------------------------------------
+### .............................................................................
+##
+### Add a few things to sys.path. This is required for Qshot to work properly,
+### but should only ever be done here - not all over the place in the code
+##set_sys_path()
+##__started__ = datetime.datetime.now()
+##
+### .............................................................................
+### -----------------------------------------------------------------------------
+### =============================================================================
+### *****************************************************************************

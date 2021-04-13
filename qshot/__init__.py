@@ -2,6 +2,12 @@ from __future__ import print_function
 import os as _os
 import sys as _sys
 
+try:
+	import qdebug as _qdebug
+except ImportError:
+	import _qshot_bootstrap
+	_qshot_bootstrap.set_sys_path()
+
 from _qshot_bootstrap import (__version__, __doc_version__,
                               __detailed_version__, __deploy__, deploy_config,
                               USERNAME, HOSTNAME, EXECUTABLE, DEV, DEBUGMODE, __id__,  __id2__,
@@ -9,6 +15,27 @@ from _qshot_bootstrap import (__version__, __doc_version__,
                               LOCATION as _LOCATION, GUI_STYLE as _GUI_STYLE,
                               KARDEMOMME_FIXES as _KARDEMOMME_FIXES,
 							  CACHE_THUMBNAILS as _CACHE_THUMBNAILS)
+
+##def MAGIC_SYS_PATH_HACK():
+##	# Some ugly sys.path hacking - which we're generally trying to avoid -
+##	# but we really do need it here
+##	#opd = os.path.dirname
+##	#rootdir = opd(opd(__file__))
+##
+##	#sys.path.insert(1, rootdir) # sys.path hack allowed
+##	import _qshot_bootstrap
+##	_qshot_bootstrap.set_sys_path()
+##
+##	# This code gets hit multiple times, so we end up with multiple entries
+##	# for rootdir in sys.path nless we clean things up
+##	syspath2 = []
+##	for p in _sys.path:
+##		if p not in syspath2:
+##			syspath2.append(p)
+##	_sys.path = syspath2
+##
+##MAGIC_SYS_PATH_HACK()
+
 
 from sql.database import DatabaseConfig
 database_config = DatabaseConfig()
