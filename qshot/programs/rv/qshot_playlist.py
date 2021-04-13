@@ -177,7 +177,6 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 			print('force date as playback step with sequence')
 			STEP = 'date'#self.step
 
-		from qshot import api
 		entities = api._fnd('Shot', sequence_id=[e['id'] for e in entities], map_entity=False)
 		entities.fetch_master_versions(STEP)
 
@@ -312,15 +311,17 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		if version['path_movie'] and OPTIONS['prioritize_mov']:
 			force_imgseq = False
 			if version['path_proxy']:
-				# If both imseq and movie on version, check date on both and play newest.
+				# If both imseq and movie on version, check date on both and use newest.
 				# This is just a temp fix while we're switching from img seq to mov based playback
-				mov = Path(version['path_movie_resolved'])
-				img = Path(version['path_proxy'])
-				imgfiles = img.parent.files(['*.jpg', '*png'])
-				if imgfiles:
-					newest = max([img.modified().datetime for img in imgfiles])
-					if newest > mov.modified().datetime:
-						force_imgseq = True
+				if not version_path.is_this_shit_mov(version):
+					force_imgseq = False
+				##mov = Path(version['path_movie_resolved'])
+				##img = Path(version['path_proxy'])
+				##imgfiles = img.parent.files(['*.jpg', '*png'])
+				##if imgfiles:
+				##	newest = max([img.modified().datetime for img in imgfiles])
+				##	if newest > mov.modified().datetime:
+				##		force_imgseq = True
 
 			if force_imgseq:
 				source = _SourcePath(version['path_proxy'], '_add_shot > movie, but imgseq is newer')

@@ -267,15 +267,19 @@ class CreateThumbnailFilmstrip(object):
 			path = Path(path)
 			ext = path.ext.lower()
 		elif entity.entity_type=='Version':
-			movie = entity['path_movie'] not in ('', None)
-			path = vpaths.get_path(entity, movie=movie)
+			# Need to figure out whether it's the mov or the imseq we need
+			# to generate version for
+			use_movie = vpaths.is_this_shit_mov(entity)
+
+			path = vpaths.get_path(entity, movie=use_movie)
 			filetypes = entity._filetypes.lower().split(',')
-			if movie:
-				ext = [x for x in filetypes if x in qpath.FILETYPES_MOVIE]
+
+			if use_movie:
+				exts = [x for x in filetypes if x in qpath.FILETYPES_MOVIE]
 			else:
-				ext = [x for x in ('jpg','jpeg','png') if x in filetypes]
-			if ext:
-				ext = ext[0]
+				exts = [x for x in ('jpg','jpeg','png') if x in filetypes]
+			if exts:
+				ext = exts[0]
 			elif filetypes:
 				ext = filetypes[0]
 			else:
