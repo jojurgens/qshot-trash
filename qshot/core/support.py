@@ -88,6 +88,43 @@ class Environment(object):
 		os.environ.data.update(cls._original_env)
 		sys.path = cls._original_syspath
 
+class Environment2(object):
+	"""The first version of the Environment class is used by the QCache submitter.
+	Here we have a slightly simpler version"""
+	_original_env = os.environ.data.copy()
+	_original_syspath = sys.path[:]
+
+	def __init__(self, action, projectname, **kwargs):
+		self.action = action
+		self.projectname = projectname
+		self._args = kwargs
+		self.env = None
+
+	def __enter__(self):
+		self.setup()
+
+	def __exit__(self, *x):
+		self.restore()
+
+	def setup(self):
+		try:
+			import studio
+		except ImportError:
+			# buaaarggghh
+			sys.path.append(r'S:\pipeline\qscripts\studio\studio-master')
+			import studio
+
+		self.env = studio.Environment(self.action, self.projectname, **self._args)
+		self.env.set_envs(set_sys_path=True, check_exists=True, echo=False,
+		             very_stupid_maya_qshot_hack=False)
+		return self.env
+
+	@classmethod
+	def restore(cls):
+		os.environ.data.clear()
+		os.environ.data.update(cls._original_env)
+		sys.path = cls._original_syspath
+
 
 def extract_thumbnail(*args, **kwargs): # backwards compatibility
 	from qshot.thumbnail import extract_thumbnail
