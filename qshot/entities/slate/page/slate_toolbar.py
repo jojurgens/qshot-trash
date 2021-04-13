@@ -32,8 +32,19 @@ class ToolBar(shot_toolbar.ToolBar):
 									flat=False,
 									objectName=self.objectName()+'/openSlateFolder')
 
+		widgets.createCommandButton(self.mainLayout, "Convert",
+									lambda: self.signal_command.emit('submitSlate', {}),
+									icon=qicons.apps.nuke.QIcon,
+									flat=False,
+									objectName=self.objectName()+'/openSlateFolder')
+
 
 	def openSlateFolder(self):
+		import qshot.sm.slatepaths as slatepaths
+		slp = slatepaths.get_paths(self.page.selectedEntities()[0])
+		slp.scene_dir.startfile()
+
+	def submitConformJob(self):
 		import qshot.sm.slatepaths as slatepaths
 		slp = slatepaths.get_paths(self.page.selectedEntities()[0])
 		slp.scene_dir.startfile()
