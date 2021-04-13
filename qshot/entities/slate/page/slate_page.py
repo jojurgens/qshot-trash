@@ -1,5 +1,5 @@
+import os
 import weakref
-#from qshot.entities.shot.page.shot_page import *
 from qshot.qt import QtGui
 import qshot.entities.shot.page.shot_page as shot_page
 import qshot.constants as c
@@ -63,7 +63,6 @@ class Page(shot_page.Page):# EntityPage
 					self.reloadGridFromPage(include_ids = [merged['id']],
 											select_rows = [merged['id']])
 
-
 	def showQTake(self):
 		self.__dict__.setdefault('_qtakeDialogs', [])
 		import qshot.entities.take.page.take_actions as take_actions
@@ -105,10 +104,20 @@ class Page(shot_page.Page):# EntityPage
 		if isinstance(takeSubPage, shot_page.Page):
 			takeSubPage.reloadGridFromPage()
 
+	def submitSlate(self):
+		from qshot.core.support import Environment2
+		with Environment2('houdini', 'kardemommeby'):
+			cmd = (r'start python s:\pipeline\qscripts\qcache\qcache-dev\qcache'
+				   r'\submit\submiters\submitSlateConvert.py %s -echo -sleep 10') % self.selectedEntities()[0]['code']
+			print(cmd)
+			os.system(cmd)
+
 	def _command_delegator(self, what, args):
 		self._log.debug2(what)
 		if what=='rotateGoddamnSlate':
 			self.rotateSlates(**args)
+		if what=='submitSlate':
+			self.submitSlate()
 		elif what == c.CMD_SHOW_QTAKE2:
 			self.showQTake()
 		elif what == 'mergeSlates':
