@@ -36,6 +36,8 @@ def _argparse():
 	pr.add_argument('-codec',
 					choices=['dnxhd', 'h264'],
 					help = 'What codec to use')
+	pr.add_argument('-fps', type=int, default=qshot.constants.FPS_DEFAULT,
+					help = 'Framerate. This is usually taken from Qshot project setting')
 
 	pr.add_argument('-dry_run',
 					action='store_true',
@@ -50,7 +52,7 @@ def _argparse():
 
 def run(sessionfile, output, jobname='', dry_run=False,
 		codec='h264', fps=qshot.constants.FPS_DEFAULT, **swallow):
-	datestr =  datetime.now().strftime('%Y-%m-%d_%H.%M.%S')
+	datestr =  datetime.now().strftime('%b %d, %H:%M')
 	if not output:
 		import qshot.projectpaths.movie
 	#output = Path(output.replace('.mov', '__outfps__%s__%s.mov' % (codec, datestr)))
@@ -62,7 +64,8 @@ def run(sessionfile, output, jobname='', dry_run=False,
 ##		jobname += ' ' + datestr
 
 	job = jobtypes.submit_rvio_job2(jobname, sessionfile, output, 1, 1,
-									batchname='QShot Rvio', codec=codec,
+									batchname='QShot Rvio '+datestr,
+									codec=codec,
 									fps=fps, audio='', )
 	import qshot
 	qshot.report_message('Submitted Rv session file',

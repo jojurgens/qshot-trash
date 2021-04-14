@@ -184,7 +184,7 @@ def exportMovie(self, what, codec, outputdir, filename):
 
 	job = sub.run(session,
 	              Path(outputdir, filename.replace('.mov', '')+'.mov'),
-	              jobname=jobname, codec=codec)
+	              jobname=jobname, codec=codec, fps=self.project.fps)
 
 	import qshot.qt.widgets.dialogs as dlgs
 	dlg = dlgs.TextDialog2(self.widget,
