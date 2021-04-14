@@ -308,7 +308,9 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		source = _SourcePath(version['path_fullres'], '_add_shot > fullres')
 
 	else:
-		if version['path_movie'] and OPTIONS['prioritize_mov']:
+		if (version['path_movie'] 
+		    and (OPTIONS['prioritize_mov'] 
+		         or not version['path_proxy'])):
 			force_imgseq = False
 			if version['path_proxy']:
 				# If both imseq and movie on version, check date on both and use newest.
