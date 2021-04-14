@@ -251,7 +251,7 @@ class Base(object):
 			import qshot.sql.session
 			cls._SESSION.append(qshot.sql.session.SESSION)
 			msg = 'init session (%s)' % text_type(cls._SESSION).split(' ')[-1][:-1]
-			cls._log.info(msg, classname=cls.__name__)
+			cls._log.nag(msg, classname=cls.__name__)
 
 		import qshot.sql
 		if qshot.sql.PRINT_SESSION_ID:

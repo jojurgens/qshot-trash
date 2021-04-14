@@ -59,19 +59,22 @@ def get_versions(project, versions, shots, seqs, steps, exclude_steps):
 
 def filter_versions(versions, minimum_length, overwrite):
 	submit_versions = []
+	skipped = {'mov': [], 'date': [], 'short': []}
 	for v in versions:
 		if v._filetypes=='mov':
+			skipped['mov'].append(v)
 			LOG.nag('Skip version with filetype mov: %s' % v.code)
-
 
 		if v.length < 5:
 			# Don't bother with audio on single rame or very short renders
 			LOG.debug('Skip version shorter than %i frames: %s' % (minimum_length, v.code))
+			skipped['short'].append(v)
 			continue
 
 		if not overwrite:
 			if v.movie_date and v.movie_date > v.newest:
 				LOG.nag('Skip version where movie is newer than image sequence: %s' % v.code)
+				skipped['date'].append(v)
 				#if overwrite:LOG.debug('<ovie is newer than version, but submitting anyway>')
 				continue
 			##if moviepath:
@@ -83,6 +86,20 @@ def filter_versions(versions, minimum_length, overwrite):
 			##	continue
 			##	#update_version(v, moviepath)
 		submit_versions.append(v)
+
+	if skipped:
+		msg = ["\nFound nothing to submit."] if not submit_versions else []
+		if skipped['short']:
+			msg.append('%i versions were ignored because they are'
+					   ' less than %i frames' % (len(skipped['short']), minimum_length))
+		if skipped['date']:
+			msg.append('%i versions were ignored because a mov already exists'
+			           ' and -overwrite is False.' % len(skipped['date']))
+		if skipped['mov']:
+			msg.append('%i versions were ignored because because they are'
+			           ' mov versions with no image sequence.' % len(skipped['date']))
+		print('\n'.join(msg))
+
 	return submit_versions
 
 def submit(version, moviepath='', manager='deadline', batch_id=None, force=False, dry_run=False):
@@ -101,23 +118,18 @@ def submit(version, moviepath='', manager='deadline', batch_id=None, force=False
 	print('-'*100)
 	print('%s (%i-%i) - %s' % (v.code, v.source_in, v.source_out, sourcepath))
 
-	jobname = '%s: %s (%i frame%s, rvio)' % (v.projectname, v.code, v.length,
-											 's' if v.length>1 else '')
-	##batchname = ('rvio-{prj}-{seq}-{step} ({date}) {batch_id}'
-	##			 .format(prj = v.projectname,
-	##					 seq = v.seqname,
-	##					 step = v.step,
-	##					 date = datetime.now().strftime('%Y-%m-%d'),
-	##					 batch_id = (' #%s' % batch_id) if batch_id else ''))
-	batchname = ('rvio-{prj} ({date}) {batch_id}'
+	jobname_rvio = ('%s: version_mov %s (%i frame%s, rvio)'
+					% (v.projectname, v.code, v.length,
+					   's' if v.length>1 else ''))
+	jobname_qshot = ('%s: version_mov %s (qshot)' % (v.projectname, v.code))
+	batchname = ('{prj}: version_mov ({date}) {batch_id}'
 				 .format(prj = v.projectname,
 						 date = datetime.now().strftime('%Y-%m-%d'),
 						 batch_id = (' #%s' % batch_id) if batch_id else ''))
 
 	job_extra, plugin_extra = jobtypes._get_extra_info(version)
-	rvio_job = jobtypes.submit_rvio_job(jobname = ('%s: %s (%i frame%s, rvio)'
-										  % (v.projectname, v.code, v.length,
-											 's' if v.length>1 else '')),
+
+	rvio_job = jobtypes.submit_rvio_job(jobname = jobname_rvio,
 										batchname = batchname,
 										source = sourcepath,
 										dest = os.path.normpath(outpath),
@@ -131,7 +143,7 @@ def submit(version, moviepath='', manager='deadline', batch_id=None, force=False
 										plugindata = plugin_extra,
 										dry_run = dry_run)
 
-	qshot_job = jobtypes.submit_qshot_job(jobname.replace('(rvio,', '(python,') + ' update qshot',
+	qshot_job = jobtypes.submit_qshot_job(jobname_qshot,
 										  batchname,
 										  source = sourcepath,
 										  dest = os.path.normpath(outpath),
@@ -175,11 +187,12 @@ def _argparse():
 			return int(value)
 		return value
 
+	# Get the defauilt Qshot argparser
 
 	import _qshot_bootstrap
-	parser = _qshot_bootstrap.global_argparse()
+	parser = _qshot_bootstrap.global_argparse('debug,logging')
 	pr = parser
-	#pr = parser.add_argument_group('SUBMIT SHITBALLS')
+
 	pr.add_argument('-project', default='', type=baaalllzz,
 					help='Project name or id')
 	pr.add_argument('-steps',
@@ -201,26 +214,34 @@ def _argparse():
 	pr.add_argument('-minimum_length',
 					default=5, type=int,
 					help="Don't convert image sequences shorter than this")
+	pr.add_argument('-overwrite',
+					action='store_true',
+					help="Overwrite existing movies - even if they're up to date")
 
+	# Add some standardized Deadline flags
 	util.deadline_default_args(parser)
 
 	return parser
 
 
 def run(project, steps=None, seqs='', shots='', versions='',
-		exclude_steps = '', jobname='',
+		exclude_steps = '', # jobname='',
 		overwrite=False, batch_id=None, moviepath='',
 		dry_run=False, minimum_length=5, **swallow):
 
 	versions = get_versions(project, versions, shots, seqs, steps, exclude_steps)
+	print('Found %i versions' % len(versions))
+	if not versions:
+		return
 
 	submit_versions = filter_versions(versions, minimum_length, overwrite)
 
 	all_jobs = []
 	if submit_versions:
+		print('Submitting %i versions...\n' % len(submit_versions))
 		LOG.debug('Submitting %i versions' % len(submit_versions))
 		for v in submit_versions:
-			jobs = submit(v, batch_id=batch_id, dry_run=dry_run, jobname=jobname)
+			jobs = submit(v, batch_id=batch_id, dry_run=dry_run)#, jobname=jobname)
 			all_jobs.append(jobs)
 
 		LOG.info('Submitted %i jobs' % (len(all_jobs) * 2))
@@ -231,22 +252,39 @@ def run(project, steps=None, seqs='', shots='', versions='',
 	return all_jobs
 
 
-
 if __name__=='__main__':
-	# 	-project kutoppen2 -seqs q002.0 -step render comp -overwrite
-	# 	-project kardemommeby -step render -overwrite -dry_run
-	parser = _argparse()
-	args = parser.parse_args()
+	miserable_failure = False
+	try:
+		parser = _argparse()
+		args = parser.parse_args()
+		run(**args.__dict__)
+	except Exception as err:
+		import traceback
+		ex_type, ex, tb = sys.exc_info()
+		print(traceback.format_exc(tb))
+		miserable_failure = True
 
-	run(**args.__dict__)
 	if args.sleep:
 		import time
 		time.sleep(args.sleep)
-	##try:
-	##	args = _args()
-	##	run(**args.__dict__)
-	##except Exception as err:
-	##	import qshot, traceback
-	##	ex_type, ex, tb = sys.exc_info()
-	##	print(traceback.format_exc(tb))
-	##	qshot.report_exception()
+
+	if miserable_failure:
+		raise type(err), err, sys.exc_info()[2]
+
+
+
+##if __name__=='__main__':
+##	# 	-project kutoppen2 -seqs q002.0 -step render comp -overwrite
+##	# 	-project kardemommeby -step render -overwrite -dry_run
+##	parser = _argparse()
+##	args = parser.parse_args()
+##	run(**args.__dict__)
+##
+##	try:
+##		args = _args()
+##		run(**args.__dict__)
+##	except Exception as err:
+##		import qshot, traceback
+##		ex_type, ex, tb = sys.exc_info()
+##		print(traceback.format_exc(tb))
+##		qshot.report_exception()

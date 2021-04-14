@@ -79,7 +79,7 @@ class TextDialog(QtGui.QDialog):
 
 class TextDialog2(QtGui.QDialog): # from 2.7.6
 	def __init__(self, parent, text, title='message', html=False, icon=None, width=600, height=300):
-		super(TextDialog, self).__init__(parent)
+		super(TextDialog2, self).__init__(parent)
 		self.setWindowTitle(title)
 		if not icon:
 			icon = qicons.qvisten.rails_unicorn.getQIcon()
@@ -108,8 +108,11 @@ class TextDialog2(QtGui.QDialog): # from 2.7.6
 
 		self.plainTextEdit.setStyleSheet('font: 10pt')
 
+		if width or height:
+			self.resize(width or self.width(), height or self.height())
+
 	def resizeEvent(self, event):
-		super(TextDialog, self).resizeEvent(event)
+		super(TextDialog2, self).resizeEvent(event)
 		print(self.width(), self.height())
 
 

@@ -210,6 +210,7 @@ class Gui(object):
 			self.app.registry.things['popupThing'] = popup
 
 		else:
+			from qshot.qt import QtGui, QtCore, Qt
 			# Fix later: this will only work with Qshot mainWindow
 			parent = parent or window.gui.top_navBar_scrollAreaWidgetContents#.centralWidget()
 			popup = pop.PopupMessageWidget(parent)

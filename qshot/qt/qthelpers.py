@@ -243,7 +243,7 @@ def setValue(widget, value, blockSignals=False, useSetValueMethod=False):
 			value = False
 		widget.setChecked(value)
 
-	elif isinstance(widget, QtGui.QDateEdit):
+	elif isinstance(widget, (QtGui.QDateEdit, QtGui.QDateTimeEdit)):
 		#if value is None:
 		#	widget.setDate(None)
 		if not isinstance(value, (dt.date, dt.datetime, QtCore.QDateTime, QtCore.QDate)):
@@ -354,7 +354,10 @@ def addWidgetToolTips(parentWidget):
 		daddy = w
 		i = 0
 		while i < 20 and daddy is not None:
-			daddy = daddy.parent()
+			try:
+				daddy = daddy.parent()
+			except:
+				daddy = None
 			if daddy is not None:
 				entry = ('{shortname}'
 						   '<b> {objectName}</b'

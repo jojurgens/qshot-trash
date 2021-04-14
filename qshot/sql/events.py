@@ -532,7 +532,7 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 		description = description,
 		event_type = event_type,
 		entity_type = entity_type,
-		entity_name = entity.code[:127],
+		entity_name = entity.code[:127] if entity.code else '',
 		entity_id = entity.id,
 		projectname = projectname,
 	    project_id = getattr(entity, 'project_id', None),

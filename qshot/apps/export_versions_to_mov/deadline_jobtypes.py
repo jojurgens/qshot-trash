@@ -8,8 +8,6 @@ except ImportError:
 	sys.path.append(r'\\qfile02\repository\api\python')
 	from Deadline.DeadlineConnect import DeadlineCon
 
-
-
 _JOB_DEFAULTS =  {
 		'Plugin': 'RVIO',
 		'Pool':  'windows',
@@ -17,14 +15,14 @@ _JOB_DEFAULTS =  {
 		'Username': os.getenv('USERNAME', os.getenv('USER')),
 		'MachineName': socket.gethostname(),
 		'OverrideJobFailureDetection':  True,
-		'FailureDetectionJobErrors':    1, #  number of errors it takes to trigger a job failure
+		'FailureDetectionJobErrors':    10, #  number of errors it takes to trigger a job failure
 		'OverrideTaskFailuredetection': True,
-		'FailureDetectionTaskErrors':   1,
+		'FailureDetectionTaskErrors':   10,
 	}
 
-
-def submit_rvio_job(jobname, source, dest, start, end, batchname='', fps=24.0,
-					audio='', audio_offset=0.0, codec='dnxhd', version_id=None,
+def submit_rvio_job(jobname, source, dest, start, end, batchname='',
+					codec='dnxhd', fps=24.0,
+					audio='', audio_offset=0.0, version_id=None,
 					jobdata=None, plugindata=None, dry_run=False):
 	if not dry_run:
 		from Deadline.DeadlineConnect import DeadlineCon
@@ -50,7 +48,6 @@ def submit_rvio_job(jobname, source, dest, start, end, batchname='', fps=24.0,
 		'Layer0Input1StartFrame': start,
 		'Layer0Input1EndFrame': end,
 		'Layer0Name': 'main',
-		'Layer0AudioFiles': audio,
 		##'Layer0AudioOffset': audio_offset,
 		'LayerCount': 1,
 		'OutputOverrideCodec': True,
@@ -58,9 +55,8 @@ def submit_rvio_job(jobname, source, dest, start, end, batchname='', fps=24.0,
 		'OutputOverrideResolution': True,
 		'OutputResolutionHeight': 1080,
 		'OutputResolutionWidth': 1920,
-		'OutputConvertSRGB': source.lower().endswith('.exr'),
 		'OutputFPS': fps,
-		'OutputFile': dest
+		'OutputFile': dest,
 	}
 	if codec=='dnxhd':
 		plugindata['OutputCodec'] = 'dnxhd'
@@ -68,6 +64,13 @@ def submit_rvio_job(jobname, source, dest, start, end, batchname='', fps=24.0,
 	elif codec=='h264':
 		plugindata['OutputCodec'] = 'libx264'
 		plugindata['CommandLine'] = '-outparams pix_fmt=yuv420p vcc:b=2000000 acc:b=160000 vcc:g=30 vcc:profile=high vcc:bf=0'
+
+
+	if not source.lower().endswith('.rv'):
+		plugindata.update({
+			'Layer0AudioFiles': audio,
+			'OutputConvertSRGB': source.lower().endswith('.exr'),
+		})
 
 	if jobdata_override:
 		jobdata.update(jobdata_override)
@@ -250,31 +253,6 @@ def _get_extra_info(version):
 	return job_extra, plugin_extra
 
 
-"""
-Blacklist=
-EnvironmentKeyValue0=FOUNDRY_LICENSE=\\qlicense\license\foundry_client.lic
-EventOptIns=
-Frames=1
-Group=rvio
-MachineName=STASJON109
-Name=ThickBox ShitFace
-OverrideTaskExtraInfoNames=False
-Plugin=CommandLine
-Region=
-ScheduledStartDateTime=08/04/2021 20:23
-UserName=jo
-
-
-Arguments=N:\kardemommeby\feature\movies\q065.7.rv   -codec libx264 -outparams pix_fmt=yuv420p vcc:b=2000000 acc:b=160000 vcc:g=30 vcc:profile=high vcc:bf=0 -outgamma 1.0 -quality 0.9 -outfps 24 -rthreads 6  -resize 2172 910   -v  -o N:\kardemommeby\feature\movies\q065.7.mov
-Executable=C:/qvisten_pipeline/programfiles/rv/bin/rvio_hw.exe
-Shell=default
-ShellExecute=False
-SingleFramesOnly=False
-StartupDirectory=
-
-
-"""
-
 def submit_rv_session_job(sessionfile, output, jobname='rvio',
 						  batchname='Rvio2', codec='h264', fps=24, dry_run=False):
 	if not dry_run:
@@ -296,19 +274,7 @@ def submit_rv_session_job(sessionfile, output, jobname='rvio',
 		'Frames': 1,
 		'Plugin': 'CommandLine',
 	})
-##	C:/qvisten_pipeline/programfiles/rv/bin/rvio_hw.exe
-##	N:\kardemommeby\feature\movies\q065.7.rv
-##	-codec libx264 -outparams pix_fmt=yuv420p vcc:b=2000000 acc:b=160000 vcc:g=30 vcc:profile=high vcc:bf=0 -outgamma 1.0 -quality 0.9 -outfps 24 -rthreads 6  -resize 2172 910   -v
-##	-o N:\kardemommeby\feature\movies\q065.7.mov
-	"""
 
-Arguments=N:\kardemommeby\feature\movies\q065.7.rv   -codec libx264 -outparams pix_fmt=yuv420p vcc:b=2000000 acc:b=160000 vcc:g=30 vcc:profile=high vcc:bf=0 -outgamma 1.0 -quality 0.9 -outfps 24 -rthreads 6  -resize 2172 910   -v  -o N:\kardemommeby\feature\movies\q065.7.mov
-Executable=C:/qvisten_pipeline/programfiles/rv/bin/rvio_hw.exe
-Shell=default
-ShellExecute=False
-SingleFramesOnly=False
-StartupDirectory=
-"""
 	if codec=='h264':
 		codec = 'libx264'
 		outparams = 'pix_fmt=yuv420p vcc:b=2000000 acc:b=160000 vcc:g=30 vcc:profile=high vcc:bf=0'

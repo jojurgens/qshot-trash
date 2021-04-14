@@ -2,7 +2,7 @@ from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
 # deploy 3.3.1, 3.5_alpha27e
-__version__ = '3.3.4'
+__version__ = '3.3.5-beta1'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
 
@@ -64,8 +64,6 @@ def global_argparse(groups='all', parse=False, name='', experimental=False):
 			gr.add_argument('-create_demo_project',
 							default = '',
 							action = 'store_true')
-	parser.add_argument('-hore', help='Avoid stupid bugs',
-						 action = 'store_true')
 
 	if groups=='all' or 'logging' in groups:
 		gr = parser.add_argument_group('Logging')

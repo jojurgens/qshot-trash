@@ -72,14 +72,14 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 
-	import _qshot_bootstrap, _init_qt
+	import _qshot_bootstrap
+	import _init_qt
 
 	parser = _qshot_bootstrap.global_argparse(name='Qshot', experimental=True)
 	gr = parser.add_argument_group('Main gui')
 	gr.add_argument('-project', default='')
 	gr.add_argument('-page', default='')
 	gr.add_argument('-entity', default='')
-	gr.add_argument('-NAMESPACE', default='main')
 	ARSE = parser.parse_args()
 
 	_qapp, _SPLASHSCREEN = _init_qt.show_qshot_splashscreen()

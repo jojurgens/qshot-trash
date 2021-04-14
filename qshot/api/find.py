@@ -64,7 +64,7 @@ def _fnd(entity_type,
          include_retired= False,
          **kwargs
          ):
-	_log.info('FIND %s, %s, %s, %s' % (entity_type, magic, fancyfilters, conditions))
+	_log.debug('FIND %s, %s, %s, %s' % (entity_type, magic, fancyfilters, conditions))
 
 	if map_entity is None:
 		if not qshot._QGRID_ENTITY and qshot.DEV:

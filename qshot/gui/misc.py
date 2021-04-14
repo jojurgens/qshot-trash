@@ -223,7 +223,7 @@ class DebugMenu(QtGui.QMenu):
 		qth.makeAction(menu, 'Wing Debug',
 		               lambda: self._runCommand('Wing Debug', self.appx.debug.wing_debug),
 					   qicons.apps.wing_ide,
-		            shortcut = 'Ctrl+Alt+W')
+					   shortcut = 'Alt+W')
 
 		qth.makeAction(menu, 'Reload Code',
 		               lambda: self._runCommand('Reload Scripts', self.appx.debug.reload_scripts),
