@@ -202,7 +202,6 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 		# todo: head/tail (from version)
 		if e['entity_type']=='Shot':
 			_add_shot(playback_shots, entities, e, OPTIONS)
-			# Terrible amount of project-specific hacks coming up...
 
 		elif PAGE_TYPE == 'Version':
 			_add_version(playback_shots, e, OPTIONS)
@@ -235,6 +234,7 @@ def get_playlist_from_shotlist(page, entities, step_DEPRECATED='',
 				cut['audio'] = _AudioPath((cut['_entity']['project']['path_root']\
 										   + '/' + cut['audio']), 'audio-4')
 	return OPTIONS, playback_shots
+
 
 def _add_shot(playback_shots, entities, e, OPTIONS):
 	import qshot
@@ -307,7 +307,9 @@ def _add_shot(playback_shots, entities, e, OPTIONS):
 		source = _SourcePath(version['path_fullres'], '_add_shot > fullres')
 
 	else:
-		if version['path_movie'] and OPTIONS['prioritize_mov']:
+		if (version['path_movie']
+		    and (OPTIONS['prioritize_mov']
+		         or not version['path_proxy'])):
 			force_imgseq = False
 			if version['path_proxy']:
 				# If both imseq and movie on version, check date on both and use newest.
