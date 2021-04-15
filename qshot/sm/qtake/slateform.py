@@ -11,9 +11,10 @@ import qshot.programs.dragon.config as dragon_config
 
 
 class SlateForm(QtGui.QWidget):#, shotform._FormBase):
-	shootFrameSignal = QtCore.pyqtSignal()
-	slateUpdatedSignal = QtCore.pyqtSignal(dict)
-	setSlateStatusSignal = QtCore.pyqtSignal(str)
+	shootFrameSignal = QtCore.Signal()
+	slateUpdatedSignal = QtCore.Signal(dict)
+	setSlateStatusSignal = QtCore.Signal(str)
+	refreshPaths = QtCore.Signal()
 
 	_log = loggers.getLogger(__name__+'.SlateForm')
 

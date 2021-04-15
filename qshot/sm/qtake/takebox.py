@@ -22,6 +22,8 @@ class TakeWidget(QtGui.QGroupBox):
 	createTakeSignal = QtCore.Signal(list, int)
 	openDirSignal = QtCore.Signal(list)
 	launchDragonSignal = QtCore.Signal(list)
+	takeSelectedSignal = QtCore.Signal()
+
 	_log = loggers.getLogger(__name__+'.TakeWidget')
 
 	def __init__(self, parent):
@@ -113,6 +115,7 @@ class TakeWidget(QtGui.QGroupBox):
 
 	def setButtonState(self, *x):
 		self._log.debug('')
+		self.takeSelectedSignal.emit()
 		slected = self.treeWidget.selectedData()
 		statusButtons = {
 			'rej': self.ui.b_rej,
