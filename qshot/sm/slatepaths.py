@@ -266,6 +266,9 @@ def get_paths(arg = '',
 	args['xml'] = args['take_dir'] + '/take.xml'
 	args['json'] = args['take_dir'] + '/qshot.json'
 
+	args['plate_dir'] = '{project_root}/output/plate/{scene_name}/{scene_name}_{take_name}_X%i'.format(**args)
+	args['plate_exr'] = '{plate_dir}/footage/{scene_name}_{take_name}_X%i_%04d.exr'.format(**args)
+
 
 	for k,v in args.items():
 		if isinstance(v, str) and '/' in v:
@@ -292,13 +295,11 @@ class SlatePaths(qshot.sdict):
 		self.xsheet_dir=''; self.xsheet_root=''
 		self.__dict__ = paths
 
-
 def _get_paths_from_take(take):
 	from qshot import api
 	slate = api.find_one('Slate', id=take['slate_id'])
 	pth = get_paths(slate, layer=take['layer'], takenum=take['takenum'])
 	return pth
-
 
 def paths_table(paths):
 	from qshot.lib.prettytable import PrettyTable
@@ -309,26 +310,34 @@ def paths_table(paths):
 		t.add_row((k, str(paths[k])))
 	return t
 
+##if __name__=='__main__':
+##	takepaths = get_paths('kardemommeby',
+##						  seqname='q001.0', shotname='q001.0_s001.0',
+##						  layer='beauty', takenum=1,
+##						  local_shoot=True)
+##	print(paths_table(takepaths.__dict__))
+##	ppp = SlatePaths('')
+##	ppp.editorial_dir
+##
+##	import qshot.sm.takepaths as tpaths
+##	oldpaths = tpaths.get_paths('kardemommeby',
+##								seqname='q001.0', shotname='q001.0_s001.0',
+##								layer='beauty', takenum=1,
+##								goob = True,
+##								local_shoot=True)
+##
+##	for k in sorted(takepaths.keys()):
+##		if k in ('SHOT_BASED', 'slatecode') or k.startswith('_'):
+##			continue
+##		elif k not in oldpaths:
+##			print('Missing %s' % k)
+##		elif takepaths[k] != oldpaths[k]:
+##			print('Mismatch: %s\n\t%s\n\t%s' % (k, takepaths[k], oldpaths[k]))
+
 if __name__=='__main__':
-	takepaths = get_paths('kardemommeby',
-						  seqname='q001.0', shotname='q001.0_s001.0',
-						  layer='beauty', takenum=1,
-						  local_shoot=True)
-	print(paths_table(takepaths.__dict__))
-	ppp = SlatePaths('')
-	ppp.editorial_dir
-
-	import qshot.sm.takepaths as tpaths
-	oldpaths = tpaths.get_paths('kardemommeby',
-								seqname='q001.0', shotname='q001.0_s001.0',
-								layer='beauty', takenum=1,
-								goob = True,
-								local_shoot=True)
-
-	for k in sorted(takepaths.keys()):
-		if k in ('SHOT_BASED', 'slatecode') or k.startswith('_'):
-			continue
-		elif k not in oldpaths:
-			print('Missing %s' % k)
-		elif takepaths[k] != oldpaths[k]:
-			print('Mismatch: %s\n\t%s\n\t%s' % (k, takepaths[k], oldpaths[k]))
+	paths = get_paths('kardemommeby', 'slate_0714',
+					   layer='beauty', takenum=1)
+	platedir = Path(paths.plate_dir % 1)
+	exr = Path(paths.plate_exr % (1, 1, 1))
+	print(platedir.exists(), platedir)
+	print(exr.exists(), exr)

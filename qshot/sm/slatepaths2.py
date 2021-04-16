@@ -187,7 +187,11 @@ class SlatePaths(odict):
 		self.xml            = self.take_dir + '/take.xml'
 		self.json           = self.take_dir + '/qshot.json'
 
-
+		self.plate_dir      = '{project_root}/output/plate/{scene_name}/{scene_name}_{take_name}_X%i'.format(**args)
+		self.plate_exr      = '{plate_dir}/footage/{scene_name}_{take_name}_X%i_%04d.exr'.format(**args)
+		# N:/kardemommeby/feature/plate/slate_0714/slate_0714_beauty-t1_X1
+		# N:\kardemommeby\feature\output\plate\slate_0714
+		# "N:\kardemommeby\feature\output\plate\slate_0714\slate_0714_Beauty-t1_X2\footage\slate_0714_Beauty-t1_X2_0001.exr"
 		for k,v in args.items():
 			if isinstance(v, str) and '/' in v:
 				args[k] = Path(v)
@@ -223,3 +227,11 @@ def paths_table(paths):
 	for k in sorted(paths):
 		t.add_row((k, str(paths[k])))
 	return t
+
+if __name__=='__main__':
+	paths = SlatePaths('kardemommeby', 'slate_0714',
+					   layer='beauty', takenum=1)
+	platedir = Path(paths.plate_dir % 1)
+	exr = Path(paths.plate_exr % (1, 1, 1))
+	print(platedir.exists(), platedir)
+	print(exr.exists(), exr)

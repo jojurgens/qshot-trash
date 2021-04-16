@@ -20,8 +20,8 @@ def test_slatepaths(module, local_shoot, slate_root=slatepaths2.SLATE_DIR_OSLO):
 		'frame_hq_x':     slate_root + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_feed/hq/myslate_beauty-t1_X%i_%04d.%s',
 		'frame_x':        slate_root + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_X%i/myslate_beauty-t1_X%i_%04d.%s',
 		'hq_dir':         slate_root + '/myslate.dgn/myslate_Take_beauty-t1/myslate_beauty-t1_feed/hq',
-		'plate_dir':      slate_root + '/plate',
-		'project_root':  'N:/kardemommeby/feature',
+		'plate_dir':      'N:/kardemommeby/feature/output/plate/myslate/myslate_beauty-t1_X%i',
+		'project_root':   'N:/kardemommeby/feature',
 		'scene_dir':      slate_root + '/myslate.dgn',
 		'take_dir':       slate_root + '/myslate.dgn/myslate_Take_beauty-t1',
 		'usd_file':       slate_root + '/myslate.dgn/myslate_Take_beauty-t1/rtshoot/camera.usda',
@@ -57,3 +57,4 @@ def test_slatepaths(module, local_shoot, slate_root=slatepaths2.SLATE_DIR_OSLO):
 if __name__=='__main__':
 	test_slatepaths(slatepaths, local_shoot=False)
 	test_slatepaths(slatepaths2, local_shoot=False)
+
