@@ -41,7 +41,8 @@ def print_sys_argv():
 				y = y+2
 	print('python %s %s' % (sys.argv[0], ' '.join(text)))
 
-def update_version(version, moviepath, force=1, metadata=None, echo=True, overwrite_metadata=False):
+def update_version(version, moviepath, force=True, metadata=None,
+				   echo=True, overwrite_metadata=True):
 	from qshot import api
 	version = api.resolve('Version', version)
 	print('Resolved %s' % version)
@@ -58,7 +59,7 @@ def update_version(version, moviepath, force=1, metadata=None, echo=True, overwr
 					return version, {}
 	changes = api.version.add_movie_to_version(version, moviepath,
 											   metadata=metadata,
-											   overwrite_metadata=True)
+											   overwrite_metadata=overwrite_metadata)
 	return version, changes
 
 

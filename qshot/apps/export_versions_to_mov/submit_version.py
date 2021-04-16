@@ -1,6 +1,5 @@
 from __future__ import print_function, division
-import os
-import sys
+import os, sys, time
 import socket
 from datetime import datetime
 
@@ -64,6 +63,7 @@ def filter_versions(versions, minimum_length, overwrite):
 		if v._filetypes=='mov':
 			skipped['mov'].append(v)
 			LOG.nag('Skip version with filetype mov: %s' % v.code)
+			continue
 
 		if v.length < 5:
 			# Don't bother with audio on single rame or very short renders
@@ -72,7 +72,7 @@ def filter_versions(versions, minimum_length, overwrite):
 			continue
 
 		if not overwrite:
-			if v.movie_date and v.movie_date > v.newest:
+			if v.movie_date and v.movie_date >= v.newest:
 				LOG.nag('Skip version where movie is newer than image sequence: %s' % v.code)
 				skipped['date'].append(v)
 				#if overwrite:LOG.debug('<ovie is newer than version, but submitting anyway>')
@@ -89,15 +89,21 @@ def filter_versions(versions, minimum_length, overwrite):
 
 	if skipped:
 		msg = ["\nFound nothing to submit."] if not submit_versions else []
-		if skipped['short']:
-			msg.append('%i versions were ignored because they are'
-					   ' less than %i frames' % (len(skipped['short']), minimum_length))
-		if skipped['date']:
-			msg.append('%i versions were ignored because a mov already exists'
-			           ' and -overwrite is False.' % len(skipped['date']))
-		if skipped['mov']:
-			msg.append('%i versions were ignored because because they are'
-			           ' mov versions with no image sequence.' % len(skipped['date']))
+		for key, reason in (
+			('short', '{it_they} {is_are} less than %i frames' % minimum_length),
+			('date', 'a mov already exist{s} and -overwrite is False'),
+			('mov', '{it_they} {is_are}{a} mov version{s} with no image sequence'),
+			):
+			if skipped[key]:
+				count = len(skipped[key])
+
+				msg.append(('{count} version{s} {was_were} ignored because ' + reason)
+						   .format(count = count, reason = reason,
+								   was_were = 'was' if count==1 else 'were',
+								   it_they = 'it' if count==1 else 'they',
+								   is_are = 'is' if count==1 else 'are',
+								   s = '' if count==1 else 's',
+								   a = ' a' if count==1 else ''))
 		print('\n'.join(msg))
 
 	return submit_versions
@@ -106,12 +112,15 @@ def submit(version, moviepath='', manager='deadline', batch_id=None, force=False
 	LOG.info('Submit jobs for %s' % version)
 	v = version
 
-	proxypath = vp.extract_path(v, fullres=False)
-	if proxypath.ext2.startswith('%'):
-		# Fix erroryness
-		proxypath = proxypath.replace(proxypath.ext, '.'+proxypath.ext2[1:])
+	imgseqpath = vp.extract_path(v, fullres=False)
+	if not imgseqpath:
+		imgseqpath = vp.extract_path(v, fullres=True)
 
-	sourcepath =  os.path.normpath(proxypath) % v.source_in
+	if imgseqpath.ext2.startswith('%'):
+		# Fix erroryness
+		imgseqpath = imgseqpath.replace(imgseqpath.ext, '.'+imgseqpath.ext2[1:])
+
+	sourcepath =  os.path.normpath(imgseqpath) % v.source_in
 	outpath = Path(moviepath or vp.movie_path(v, 'dnxhd'))
 	audio, audio_offset = _get_audio(v)
 
@@ -124,7 +133,7 @@ def submit(version, moviepath='', manager='deadline', batch_id=None, force=False
 	jobname_qshot = ('%s: version_mov %s (qshot)' % (v.projectname, v.code))
 	batchname = ('{prj}: version_mov ({date}) {batch_id}'
 				 .format(prj = v.projectname,
-						 date = datetime.now().strftime('%Y-%m-%d'),
+						 date = datetime.now().strftime('%b %d, %H:%M'),
 						 batch_id = (' #%s' % batch_id) if batch_id else ''))
 
 	job_extra, plugin_extra = jobtypes._get_extra_info(version)
@@ -171,8 +180,8 @@ def _get_audio(v):
 	##	audio_offset_seconds = audio_offset / (fps * -1)
 	##else:
 	##	audio_offset_seconds = 0
-	if audio_offset:
-		print('Unsupported argument because Deadline sucks: audio_offset')
+	##if audio_offset:
+	##	print('Unsupported argument because Deadline sucks: audio_offset')
 	return audio, 0
 
 
@@ -187,10 +196,12 @@ def _argparse():
 			return int(value)
 		return value
 
-	# Get the defauilt Qshot argparser
-
+	# Get the default Qshot argparser
 	import _qshot_bootstrap
 	parser = _qshot_bootstrap.global_argparse('debug,logging')
+
+	# Add some standardized Deadline flags
+	util.deadline_default_args(parser)
 	pr = parser
 
 	pr.add_argument('-project', default='', type=baaalllzz,
@@ -218,8 +229,6 @@ def _argparse():
 					action='store_true',
 					help="Overwrite existing movies - even if they're up to date")
 
-	# Add some standardized Deadline flags
-	util.deadline_default_args(parser)
 
 	return parser
 
@@ -228,7 +237,7 @@ def run(project, steps=None, seqs='', shots='', versions='',
 		exclude_steps = '', # jobname='',
 		overwrite=False, batch_id=None, moviepath='',
 		dry_run=False, minimum_length=5, **swallow):
-
+	tm = time.time()
 	versions = get_versions(project, versions, shots, seqs, steps, exclude_steps)
 	print('Found %i versions' % len(versions))
 	if not versions:
@@ -244,9 +253,9 @@ def run(project, steps=None, seqs='', shots='', versions='',
 			jobs = submit(v, batch_id=batch_id, dry_run=dry_run)#, jobname=jobname)
 			all_jobs.append(jobs)
 
-		LOG.info('Submitted %i jobs' % (len(all_jobs) * 2))
+		print('Submitted %i jobs in %.2f seconds' % (len(all_jobs) * 2, time.time()-tm))
 	else:
-		LOG.debug('Found no versions to submit')
+		print('Found no versions to submit')
 
 	qshot.report_message('ShitBunny', extra_data={'extra1': 2, 'extra2': 3})
 	return all_jobs

@@ -55,13 +55,7 @@ def run(sessionfile, output, jobname='', dry_run=False,
 	datestr =  datetime.now().strftime('%b %d, %H:%M')
 	if not output:
 		import qshot.projectpaths.movie
-	#output = Path(output.replace('.mov', '__outfps__%s__%s.mov' % (codec, datestr)))
-	#output = Path(output.replace('.mov', '__outfps__%s__%s.mov' % (codec, datestr)))
-##	if not jobname:
 	jobname = jobname or output.stem
-##		jobname += ' rvio ' + datestr
-##	else:
-##		jobname += ' ' + datestr
 
 	job = jobtypes.submit_rvio_job2(jobname, sessionfile, output, 1, 1,
 									batchname='QShot Rvio '+datestr,
@@ -79,10 +73,10 @@ if __name__=='__main__':
 	try:
 		parser = _argparse()
 		args = parser.parse_args()
-		#argstr = (r'S:\pipeline\qshot_storage2\rv\rv_jo.jurgens\2021-04-08\20\ffc8baae-989b-11eb-8184-1860247dfd52.rv'
-		#		  r' \\QFILE02\kardemommeby\feature\movies\nissetryne2.mov'
-		#		  ' -jobname rvio_test_seq -codec dnxhd')
-		#args = parser.parse_args(argstr.split(' '))
+		##argstr = (r'S:\pipeline\qshot_storage2\rv\rv_jo.jurgens\2021-04-08\20\ffc8baae-989b-11eb-8184-1860247dfd52.rv'
+		##		  r' \\QFILE02\kardemommeby\feature\movies\nissetryne2.mov'
+		##		  ' -jobname rvio_test_seq -codec dnxhd')
+		##args = parser.parse_args(argstr.split(' '))
 
 		run(**args.__dict__)
 	except Exception as err:
