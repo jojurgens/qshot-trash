@@ -105,12 +105,12 @@ class Page(shot_page.Page):# EntityPage
 			takeSubPage.reloadGridFromPage()
 
 	def submitSlate(self):
-		from qshot.core.support import Environment2
-		with Environment2('houdini', 'kardemommeby'):
-			cmd = (r'start python s:\pipeline\qscripts\qcache\qcache-dev\qcache'
-				   r'\submit\submiters\submitSlateConvert.py %s -echo -sleep 10') % self.selectedEntities()[0]['code']
-			print(cmd)
-			os.system(cmd)
+		#from qshot.core.support import Environment2
+		#with Environment2('houdini', 'kardemommeby'):
+		cmd = (r'start python s:\pipeline\qscripts\qcache\qcache-dev\qcache'
+			   r'\submit\submiters\submitSlateConvert.py %s -echo -sleep 10') % self.selectedEntities()[0]['code']
+		print(cmd)
+		os.system(cmd)
 
 	def _command_delegator(self, what, args):
 		self._log.debug2(what)

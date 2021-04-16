@@ -335,6 +335,35 @@ def paths_table(paths):
 ##			print('Mismatch: %s\n\t%s\n\t%s' % (k, takepaths[k], oldpaths[k]))
 
 def get_plates(project, slate, exr=False):
+	"""
+	>>> from qshot.sm.slatepaths import get_paths, get_plates
+	>>> paths = get_paths('kardemommeby', 'slate_0714',
+	... 				  layer='beauty', takenum=1)
+	>>>
+	>>> paths.plate_dir
+	Path(u'N:/kardemommeby/feature/output/plate/slate_0714/slate_0714_beauty-t1_X%i')
+	>>> paths.plate_dir % 1 # exposure number
+	u'N:/kardemommeby/feature/output/plate/slate_0714/slate_0714_beauty-t1_X1'
+	>>>
+	>>> paths.plate_exr
+	Path(u'N:/kardemommeby/feature/output/plate/slate_0714/slate_0714_beauty-t1_X%i/footage/slate_0714_beauty-t1_X%i_%04d.exr')
+	>>> paths.plate_exr % (1, 1, 1) # exposure, exposure, frame number
+	u'N:/kardemommeby/feature/output/plate/slate_0714/slate_0714_beauty-t1_X1/footage/slate_0714_beauty-t1_X1_0001.exr'
+	>>>
+	>>> get_plates('kardemommeby', 'slate_0714')
+	[u'N:/kardemommeby/feature/output/plate/slate_0714/slate_0714_Beauty-t1_X1',
+	 u'N:/kardemommeby/feature/output/plate/slate_0714/slate_0714_Beauty-t1_X2',
+	 u'N:/kardemommeby/feature/output/plate/slate_0714/slate_0714_DummyRef-t1_X1',
+	 u'N:/kardemommeby/feature/output/plate/slate_0714/slate_0714_LightRef-t1_X1',
+	 u'N:/kardemommeby/feature/output/plate/slate_0714/slate_0714_Black-t1_X1']
+	>>>
+	>>> get_plates('kardemommeby', 'slate_0714', exr=True)
+	[u'N:/kardemommeby/feature/output/plate/slate_0714/slate_0714_Beauty-t1_X1/footage/slate_0714_Beauty-t1_X1_0001.exr',
+	 u'N:/kardemommeby/feature/output/plate/slate_0714/slate_0714_Beauty-t1_X2/footage/slate_0714_Beauty-t1_X2_0001.exr',
+	 u'N:/kardemommeby/feature/output/plate/slate_0714/slate_0714_DummyRef-t1_X1/footage/slate_0714_DummyRef-t1_X1_0001.exr',
+	 u'N:/kardemommeby/feature/output/plate/slate_0714/slate_0714_LightRef-t1_X1/footage/slate_0714_LightRef-t1_X1_0001.exr',
+	 u'N:/kardemommeby/feature/output/plate/slate_0714/slate_0714_Black-t1_X1/footage/slate_0714_Black-t1_X1_0001.exr']
+	"""
 	from qshot import api
 	slate = api.resolve('Slate', slate, project=project, joinedload=['takes'])
 	plates = []
@@ -350,6 +379,16 @@ def get_plates(project, slate, exr=False):
 	return plates
 
 if __name__=='__main__':
+	from qshot.sm.slatepaths import get_paths, get_plates
+
+	paths = get_paths('kardemommeby', 'slate_0714',
+					  layer='beauty', takenum=1)
+	print(paths.plate_dir)
+	print(paths.plate_dir % 1) # exposure number
+
+	print(paths.plate_exr)
+	print(paths.plate_exr % (1, 1, 1)) # exposure, exposure, frame number
+
 	plates = get_plates('kardemommeby', 'slate_0714')
 	plates = get_plates('kardemommeby', 'slate_0714', True)
 
