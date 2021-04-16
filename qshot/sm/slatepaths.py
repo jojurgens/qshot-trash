@@ -334,10 +334,30 @@ def paths_table(paths):
 ##		elif takepaths[k] != oldpaths[k]:
 ##			print('Mismatch: %s\n\t%s\n\t%s' % (k, takepaths[k], oldpaths[k]))
 
+def get_plates(project, slate, exr=False):
+	from qshot import api
+	slate = api.resolve('Slate', slate, project=project, joinedload=['takes'])
+	plates = []
+	for t in slate.takes:
+		for exp in range(1, t.exposures+1):
+			paths = get_paths('kardemommeby', 'slate_0714',
+							 layer=t.layer, takenum=t.takenum)
+			if exr:
+				plate = paths.plate_exr % (exp, exp, t.cut_in or 1)
+			else:
+				plate = paths.plate_dir % exp
+			plates.append(plate)
+	return plates
+
 if __name__=='__main__':
+	plates = get_plates('kardemommeby', 'slate_0714')
+	plates = get_plates('kardemommeby', 'slate_0714', True)
+
+
 	paths = get_paths('kardemommeby', 'slate_0714',
-					   layer='beauty', takenum=1)
+					  layer='beauty', takenum=1)
 	platedir = Path(paths.plate_dir % 1)
 	exr = Path(paths.plate_exr % (1, 1, 1))
 	print(platedir.exists(), platedir)
 	print(exr.exists(), exr)
+	qshot._BREAKPOINT
