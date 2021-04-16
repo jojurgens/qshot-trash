@@ -148,3 +148,7 @@ CUSTCOL_HANDS = 'hands_off'
 
 PLAYLIST_PAGETYPE = 'PlayItem'
 CUTLIST_PAGETYPE = 'CutItem'
+
+# Qtake
+SLATE_LOCAL = 'local_shoot'
+SLATE_MOVED = 'moved'

@@ -17,6 +17,7 @@ def create_version(project, shot, step, layer='main', filepath='',
 				   source_in=None, source_out=None, head=None, tail=None,
 				   audio=None, metadata=None, movie=True, **kwargs):
 	project = _base.resolve('Project', project)
+	filepath = Path(filepath)
 
 	code = code or Path(filepath).stem
 	if isinstance(version_number, basestring):
