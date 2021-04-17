@@ -1,17 +1,19 @@
 from __future__ import print_function
 import os, sys, pprint
-### -----------------------------------------------------------------------------
-##if __name__=='__main__':
-##	# set sys.path
-##	import imp
-##	x = os.path.dirname(__file__)
-##	while os.path.basename(x) != 'qshot':
-##		x = os.path.dirname(x)
-##	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-##	startup.startup()
-##	del imp, startup
-### -----------------------------------------------------------------------------
-
+print(sys.executable)
+# -----------------------------------------------------------------------------
+if __name__=='__main__':
+	# set sys.path
+	import imp
+	x = os.path.dirname(__file__)
+	while os.path.basename(x) != 'qshot':
+		x = os.path.dirname(x)
+	startup = imp.load_module('startup', *imp.find_module('startup', [x]))
+	startup.startup()
+	del imp, startup
+# -----------------------------------------------------------------------------
+##import qshot
+##qshot.wing()
 import argparse
 
 def print_sys_argv():
@@ -42,7 +44,7 @@ def print_sys_argv():
 	print('python %s %s' % (sys.argv[0], ' '.join(text)))
 
 def update_version(version, moviepath, force=True, metadata=None,
-				   echo=True, overwrite_metadata=True):
+				   echo=True, overwrite_metadata=False):
 	from qshot import api
 	version = api.resolve('Version', version)
 	print('Resolved %s' % version)
@@ -58,21 +60,19 @@ def update_version(version, moviepath, force=True, metadata=None,
 					print('Version movie data already updated')
 					return version, {}
 	changes = api.version.add_movie_to_version(version, moviepath,
-											   metadata=metadata,
+											   metadata=metadata, echo=True,
 											   overwrite_metadata=overwrite_metadata)
 	return version, changes
 
 
 if __name__=='__main__':
 
-	print('ENVIRONMENT:')
-	pprint.pprint(os.environ.data)
-	print('*'*100)
-	print('SYS.PATH:')
-	print('\n'.join(sys.path))
-	print('*'*100)
+
+	#print('SYS.PATH:')
+	#print('\n'.join(sys.path))
+	#print('*'*100)
 	#print('SYS.ARGV:\n%s\n' % sys.argv)
-	print_sys_argv()
+	#print_sys_argv()
 
 
 	parser = argparse.ArgumentParser(description="some argument description")
@@ -87,6 +87,8 @@ if __name__=='__main__':
 	parser.add_argument('-params', default='')
 	parser.add_argument('-source', default='')
 	parser.add_argument('-dest', default='')
+	parser.add_argument('-print_env', action='store_true')
+	parser.add_argument('-print_syspath', action='store_true')
 	parser.add_argument('-overwrite_metadata', action='store_true')
 	args, unknown_args = parser.parse_known_args()
 
@@ -94,13 +96,23 @@ if __name__=='__main__':
 	print('ARSEPARSE')
 	print(args)
 	print('*'*100)
+	
+	if args.print_env:
+		print('ENVIRONMENT:')
+		pprint.pprint(os.environ.data)
+		print('*'*100)
+	
+	if args.print_env:
+		print('SYS.PATH:')
+		print('\n'.join(sys.path))
+		print('*'*100)
+		
+	print_sys_argv()		
 
 	# Hack to avoid problems with global ArsePargs in _qshot_bootstrap -
 	# simply clear any args that have been passed to here before we hit qshot_bootstrap.py
 	sys.argv = sys.argv[:1]
 
-
-	# -deadline_job 605a0f10f64ac506b8307b90 -version_id 22523 -width 1920 -height 1080 -fps 24 -codec dnxhd -params "pix_fmt=yuv422p vcc:b=36000000" -audio "\\storage01.qvisten.no\feature\2015_knutsen_01\feature\editorial\sequences\q002.5\audio\q002.5_v002.wav" -audio_offset -1 -source "//storage01.qvisten.no/feature/2015_knutsen_01/feature/footage/q002.5/shots/q002.5_s025.0/output_comp/v001/q002.5_s025.0_comp_v001.8501.jpeg" -dest "//storage01.qvisten.no/feature/2015_knutsen_01/feature/movies/shots/comp/q002.5/q002.5_s025.0_comp_v001.mov"
 	qshot_args = {
 		'overwrite_metadata': args.overwrite_metadata,
 		'version': args.version_id,

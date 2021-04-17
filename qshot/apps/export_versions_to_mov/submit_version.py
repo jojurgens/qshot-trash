@@ -108,7 +108,7 @@ def filter_versions(versions, minimum_length, overwrite):
 
 	return submit_versions
 
-def submit(version, moviepath='', manager='deadline', batch_id=None, force=False, dry_run=False):
+def submit(version, moviepath='', manager='deadline', batchname=None, force=False, dry_run=False):
 	LOG.info('Submit jobs for %s' % version)
 	v = version
 
@@ -125,16 +125,12 @@ def submit(version, moviepath='', manager='deadline', batch_id=None, force=False
 	audio, audio_offset = _get_audio(v)
 
 	print('-'*100)
-	print('%s (%i-%i) - %s' % (v.code, v.source_in, v.source_out, sourcepath))
+	print('%s (%i-%i) - %s\n%s' % (v.code, v.source_in, v.source_out, v.newest, sourcepath))
 
 	jobname_rvio = ('%s: version_mov %s (%i frame%s, rvio)'
 					% (v.projectname, v.code, v.length,
 					   's' if v.length>1 else ''))
 	jobname_qshot = ('%s: version_mov %s (qshot)' % (v.projectname, v.code))
-	batchname = ('{prj}: version_mov ({date}) {batch_id}'
-				 .format(prj = v.projectname,
-						 date = datetime.now().strftime('%b %d, %H:%M'),
-						 batch_id = (' #%s' % batch_id) if batch_id else ''))
 
 	job_extra, plugin_extra = jobtypes._get_extra_info(version)
 
@@ -212,6 +208,7 @@ def _argparse():
 						  ' will be submitted if empty, unless listed in `-ignore_steps`'))
 	pr.add_argument('-exclude_steps',
 					nargs='*', type=baaalllzz,
+					default=['animatic', 'shoot', 'comp'],
 					help='Steps to ignore (when submitting all steps)')
 	pr.add_argument('-seqs',
 					nargs='*', type=baaalllzz,
@@ -245,12 +242,17 @@ def run(project, steps=None, seqs='', shots='', versions='',
 
 	submit_versions = filter_versions(versions, minimum_length, overwrite)
 
+	batchname = ('{prj}: version_mov ({date}) {batch_id}'
+				 .format(prj = versions[0].projectname,
+						 date = datetime.now().strftime('%b %d, %H:%M'),
+						 batch_id = (' # %s' % batch_id) if batch_id else ''))
+
 	all_jobs = []
 	if submit_versions:
 		print('Submitting %i versions...\n' % len(submit_versions))
 		LOG.debug('Submitting %i versions' % len(submit_versions))
 		for v in submit_versions:
-			jobs = submit(v, batch_id=batch_id, dry_run=dry_run)#, jobname=jobname)
+			jobs = submit(v, batchname=batchname, dry_run=dry_run)#, jobname=jobname)
 			all_jobs.append(jobs)
 
 		print('Submitted %i jobs in %.2f seconds' % (len(all_jobs) * 2, time.time()-tm))

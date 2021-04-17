@@ -6,8 +6,8 @@ def deadline_default_args(parser=None):
 		parser = argparse.ArgumentParser()
 
 	pr = parser.add_argument_group('Deadline')
-	##pr.add_argument('-batch_id', type=int,
-	##					help='Added to Deadline batch name')
+	pr.add_argument('-batch_id', type=str,
+						help='Added to Deadline batch name')
 	pr.add_argument('-dry_run',
 						action='store_true',
 						help='Run whole script without actually submitting anything to Deadline')
