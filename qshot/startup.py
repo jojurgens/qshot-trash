@@ -254,7 +254,7 @@ def get_environment(sys_path=True, minimal=False):
 	            sqlalchemy_path       = os.path.dirname(str(sqlalchemy).split("'")[3]),
 	            syspath               = syspath,
 	            syspath2              = syspath2,
-	            mysql_host            = qshot.database_config.hostname,
+	            mysql_host            = qshot.database_config.url(),
 	            hostname              = _qshot_bootstrap.HOSTNAME,
 	            username              = _qshot_bootstrap.USERNAME,
 	            user                  = '',
@@ -288,7 +288,7 @@ def get_environment(sys_path=True, minimal=False):
 	           u'Started: {started}\n'
 	           u'Uptime: {uptime_pretty} ({uptime_seconds} seconds)\n'
 	           u'\n'
-	           u'DB Server: {mysql_host}'
+	           u'Database: {mysql_host}'
 	           u'\n'
 	           u'SqlAlchemy {sqlalchemy_version}\n'
 	           u'\nQt Binding: {qt_binding}\n'

@@ -9,6 +9,7 @@ _SQLITE = SIMPLE_ARGS.get('sqlite') or os.getenv('QSHOT_SQLITE') in ('True','1')
 _SQLITE_FILE = SIMPLE_ARGS.get('sqlite_file')
 _SQLITE_IN_MEMORY = _SQLITE and not _SQLITE_FILE
 _DATABASE_URL = SIMPLE_ARGS.get('database')
+_TESTDB_ARG = SIMPLE_ARGS.get('testdb')
 
 try:
 	sys.path.insert(1, r'S:\pipeline\qscripts\studio')
@@ -16,10 +17,17 @@ try:
 	sys.path.pop(1)
 except:
 	# fuuuuuuuck
+	#DATABASE_SETTINGS = {
+	#	'mysql_hostname': 'qman.qvisten.no',
+	#	'mysql_user': 'Qshot_root',
+	#	'mysql_password': '',
+	#	'mysql_port': 3306,
+	#	'db_name': 'qshot4'
+	#}
 	DATABASE_SETTINGS = {
-		'mysql_hostname': 'qman.qvisten.no',
-		'mysql_user': 'Qshot_root',
-		'mysql_password': '',
+		'mysql_hostname': '10.1.0.42',
+		'mysql_user': 'qshot_user',
+		'mysql_password': 'brusen-dyrket-Qvisten-99',
 		'mysql_port': 3306,
 		'db_name': 'qshot4'
 	}
@@ -76,7 +84,7 @@ class DatabaseConfig(object):
 				raise RuntimeError("This class has already been inited.")
 			return self
 
-		self._TEST_DB = self._use_test_db() or _DATABASE_URL or sqlite
+		self.test_db = False
 
 		self.qube_hostname = DATABASE_SETTINGS['qube_hostname']
 		self.qube_user     = DATABASE_SETTINGS['qube_user']
@@ -101,6 +109,7 @@ class DatabaseConfig(object):
 			self._mysql_hostname, self._mysql_user, self._mysql_password, = '','',''
 			self._mysql_port =  -1
 			print(self._mysql_url)
+			self.test_db = True
 		else:
 			self._DATABASE = 'mysql'
 			self._sqlite_path = ''
@@ -110,7 +119,7 @@ class DatabaseConfig(object):
 			# Select MySQL server
 			self._db_name = DATABASE_SETTINGS['db_name']
 
-			if self._use_test_db() and not _DATABASE_URL:
+			if _TESTDB_ARG or (self._use_test_db() and not _DATABASE_URL):
 				# Qvisten test machine
 				##self._mysql_hostname = 'localhost'
 				##self._mysql_user = 'root'
@@ -125,6 +134,7 @@ class DatabaseConfig(object):
 				##self._db_name = 'qshot4_migration'
 
 				# HK real database (we hope)
+				self.test_db = True
 				self._mysql_hostname = '10.1.0.42'
 				self._mysql_user = 'qshot_user'
 				self._mysql_password = 'brusen-dyrket-Qvisten-99'
@@ -139,6 +149,7 @@ class DatabaseConfig(object):
 			self._mysql_url = ('mysql://{_mysql_user}:{_mysql_password}'
 			                  '@{_mysql_hostname}:{_mysql_port}/{_db_name}'
 			                  ).format(**self.__dict__)
+
 			if self.test_db:
 				print(('Using test database -  mysql://{_mysql_user}:<password>'
 					   '{_mysql_hostname}:{_mysql_port}/{_db_name}'
@@ -165,12 +176,14 @@ class DatabaseConfig(object):
 		return self._get('_mysql_hostname')
 
 	@property
-	def test_db(self):
-		return self._get('_TEST_DB') or self._DATABASE == 'sqlite'
-
-	@property
 	def sqlite(self):
 		return self._get('_DATABASE')=='sqlite'
+
+	def url(self, show_password=False): # silly name, `mysql_url` was taken
+		pw = self._mysql_password if show_password else '<password>'
+		return ('mysql://{_mysql_user}:{pw}'
+				'{_mysql_hostname}:{_mysql_port}/{_db_name}'
+				).format(pw=pw, **self.__dict__)
 
 	def _use_test_db(self):
 		# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE

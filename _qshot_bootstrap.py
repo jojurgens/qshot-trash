@@ -48,6 +48,9 @@ def global_argparse(groups='all', parse=False, name='', experimental=False):
 						default = '',
 						help = ("Specify database url - eg mysql://user:password@server:3306/databasename"))
 
+		gr.add_argument('-testdb', action='store_true',
+						help = "Use the standard test database - currently qshot4_dev")
+
 		if experimental:
 			gr.add_argument('-sqlite',
 							action = 'store_true',
@@ -93,8 +96,11 @@ def simple_argparse(echo=False):
 	text = []
 	args = sys.argv[1:]
 	dct = {}
-	if len(args)>1:
-		y = 0
+	#if len(args)>1:
+	if echo:
+		print('python %s' % sys.argv[0])
+	if 1:
+		y = -1
 		for i in args:
 			if y>len(args)-1:
 				break
