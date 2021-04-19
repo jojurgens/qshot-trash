@@ -13,17 +13,6 @@ sys.path.insert(0, opd(opd(__file__))) # sys.path hack allowed
 import _qshot_bootstrap
 sys.path.pop(0) # sys.path hack allowed
 
-
-##import imp
-##VAGINA = False
-##opd = os.path.dirname
-##rootdir = opd(opd(__file__))
-
-
-### This function no longer does anything - as sys.path is updated by
-### `_qshot_bootstrap.set_sys_path()` when importing _qshot_bootstrap - but
-### we'll keep it for backwards compatibility
-##pass
 def startup():
 	if not _qshot_bootstrap.__started__:
 		_qshot_bootstrap.set_sys_path()

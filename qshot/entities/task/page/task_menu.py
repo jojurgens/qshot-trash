@@ -7,9 +7,8 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
-import qshot.actions.create_files_gui as create_files_gui
 import qshot.gui.menus
-import qshot.qgrid2.menus as qgrid_menus
+from qshot.actions import create_files_gui
 
 import qshot.loggers2
 _LOGNAME = qshot.loggers2.getLogName(__file__)

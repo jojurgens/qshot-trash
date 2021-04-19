@@ -3,6 +3,7 @@ import qshot
 from qshot import Path
 from qshot.context import Context
 import qshot.projectpaths.assetpath2 as asp2
+import qtemplates
 
 __all__ = ['create_mayafile']
 
@@ -37,38 +38,31 @@ def create_mayafile(ctx_ent, step='', filepath='',
 	(qshot/projectpaths/resources/asset_startfile.ma|mb).
 
 	Note: A similar, deprecated method exists in qshot.projectpaths.assetpath_old.MayaScene."""
+	# FixMe: This calls
 	##_LOG.info("integrator.create_maya_scene('%s', %s)" % (filepath, context))
 	if filepath and ('/' not in filepath and '\\' not in filepath):
 		raise qshot.ArgumentError('filepath')
+	filepath = Path(filepath)
 
 	entity, project, step = _resolve_arguments(ctx_ent, step)
 
 	if entity['entity_type']=='Asset':
-		if filepath:
-			filepath = Path(filepath)
-			if step:
-				# Even if user passed specific filepath, as long as step is defined
-				# we'll create the default step folders as well. (This is mostly
-				# because QLoad passes filepath even though this function can figure it
-				# out just fine)
-				# Fixme: Check if given filepath actually is inside default folders?
-				asset_root = asp2.assetpath_from_entity(entity, db=False)
-				default_dirs = asp2.ap2_default_folders(asset_root, step, entity['code'])
-			else:
-				default_dirs = [filepath.parent]
-		else:
-			default_dirs = asp2.ap2_default_folders(asset_root, step, entity['code'])
-			default_files = asp2.ap2_default_files(asset_root, step, entity['code'])
-			if len(default_files) > 1:
-				print('More than one default file: %s' % default_files)
+		default_files, default_dirs = _get_maya_assetfile_paths(entity, filepath, step)
+		if not filepath:
 			filepath = default_files[0]
 	else:
-		raise NotImplemented('create_maya_scene for other types than Asset not implemented')
+		if not filepath:
+			filepath = _get_maya_seqfile_paths(entity, step)
+		default_dirs = []
 
 	# Run folder creation no matter what, so that any additional folders
 	# are created even if the file itself exists
 	for d in default_dirs:
 		d.mkdir()
+
+	_create_mayafile_from_template(project, entity, step, filepath,
+								   template='', ignore_file_exists_error=False,
+								   show_file=False)
 	return filepath
 
 def _create_mayafile_from_template(project, entity, step, filepath, template='',
@@ -95,8 +89,65 @@ def _create_mayafile_from_template(project, entity, step, filepath, template='',
 	if show_file:
 		filepath.selectfile()
 
+def _get_maya_assetfile_paths(entity, filepath, step):
+	if filepath:
+		filepath = Path(filepath)
+		if step:
+			# Even if user passed specific filepath, as long as step is defined
+			# we'll create the default step folders as well. (This is mostly
+			# because QLoad passes filepath even though this function can figure it
+			# out just fine)
+			# Fixme: Check if given filepath actually is inside default folders?
+			asset_root = asp2.assetpath_from_entity(entity, db=False)
+			default_dirs = asp2.ap2_default_folders(asset_root, step, entity['code'])
+			asset_root_qtpl = qtemplates.assetpath_from_entity('assetdir', entity)
+		else:
+			default_dirs = [filepath.parent]
+		default_files = [filepath]
+	else:
+		asset_root = asp2.assetpath_from_entity(entity, db=False)
+		default_dirs = asp2.ap2_default_folders(asset_root, step, entity['code'])
+		default_files = asp2.ap2_default_files(asset_root, step, entity['code'])
+		if len(default_files) > 1:
+			qshot.RAISE_HELL('More than one default file: %s' % default_files)
+		#filepath = default_files
+	return default_files, default_dirs
 
 def _get_maya_seqfile_paths(entity, step):
+	# Create previz, layout, anim or light scene
+	# Not sure how light scenes are actually created at this point.
+	#  By Qcache or something?
+	# Note that we use the 'anim' file for both block and anim, as the
+	# animators usually transition gradually from block to anim
+	# while working in the same file
+
+	if entity['entity_type']=='Task':
+		if entity['shot_id']:
+			linked_entity = api._gui_findone('Shot', id=entity['shot_id'])
+			seqname = linked_entity['seqname']
+		else:
+			linked_entity = api._gui_findone('Shot', id=entity['sequence_id'])
+			seqname = linked_entity['code']
+	elif entity['entity_type']=='Sequence':
+		seqname = entity['code']
+	else:
+		seqname = entity['seqname']
+
+	#try:
+	#	animfile = qtemplates._get_tplvalue('anim_file',
+	#										project=entity['project'],
+	#										sequence=entity['seqname'])
+	#except:
+	# just use a hard coded hack here - qtemplates isn't quite ready
+	if step=='block':
+		step = 'anim'
+	animfile = Path('{projectdir}/footage/{seq}/{parentdir}/{seq}_{step}.ma'
+					.format(projectdir = entity['project']['path_root'],
+							seq = entity['seqname'],
+							parentdir = 'light' if step=='light' else 'anim',
+							step = step))
+	return [animfile], [animfile.parent]
+
 	# Create previz, layout, anim or light scene
 	# Not sure how light scenes are actually created at this point.
 	#  By Qcache or something?

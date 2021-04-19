@@ -1,20 +1,25 @@
 # The open/create files & folders functionality is a total mess that has
 # been written over a period of 4 or 5 years. We're moving all the code
 # into a couple of modules, then we'll clean it all up in time for Qshot 4
-from __future__ import print_function
+
+# Most of the create filesstuff is divided in two parts. This thing here is
+# the gui part, that is closely tied to the Qshot gui. Than the actual
+# code for creating files - is in `create_files`
+
+from __future__ import print_function, absolute_import
 
 import sys
 import qshot
 from qshot import Path, api
 from qshot.qt import QtCore, QtGui, Qt
-from qshot.qt.QtGui import QMessageBox as qtmsg
-import qshot.qt.qthelpers as qth
-import qshot.icons2 as qicons
+from qshot.qt.QtGui import QMessageBox
+from qshot.qt import qthelpers as qth
+from qshot import icons2 as qicons
 from qshot.sql.model import Asset
 from qshot.projectpaths import assetpath2
+from . import bloody_mess
+from . import create_files
 
-import bloody_mess as mess
-import create_files
 
 
 def taskMenu_seqFileFolderCommands(parent):
@@ -82,6 +87,7 @@ def taskMenu_assetFileFolderCommands(parent):
 	Called by Asset contextmenu when right clicking tasks, and by Task context menu.
 	"""
 	entities = parent.selectedEntities()
+	entity = entities[0]
 	if entities[0]['entity_type']=='Task':
 		task = entities[0]
 		step = task['step']
@@ -112,7 +118,7 @@ def taskMenu_assetFileFolderCommands(parent):
 					   for ass in entities]
 
 	for (assetname, stepdir) in  assetpaths:
-		create, exists = mess.get_what_files_to_create(stepdir, step, assetname,
+		create, exists = bloody_mess.get_what_files_to_create(stepdir, step, assetname,
 													   default_create=True)
 		files_missing.extend(create)
 		files_exists.extend(exists)
@@ -131,7 +137,6 @@ def taskMenu_assetFileFolderCommands(parent):
 	               icon = qicons.filetypes.folder,
 				   tooltip = '\n'.join(files_missing) if files_missing else 'All files exist',
 	               enabled = len(files_missing)>0)
-
 
 def batch_create_asset_step_files(widget, rows, create_rootdir=False):
 	"""
@@ -157,7 +162,7 @@ def batch_create_asset_step_files(widget, rows, create_rootdir=False):
 			task = task[0]
 
 	# Assert that asset type has been set, and that asset.path_root is valid if it has been set
-	valid, message, column = mess.validate_create_stepfiles(assetdata, step)
+	valid, message, column = bloody_mess.validate_create_stepfiles(assetdata, step)
 	if not valid:
 		try:
 			item = rows[0].treeItemx
@@ -172,7 +177,7 @@ def batch_create_asset_step_files(widget, rows, create_rootdir=False):
 	return result
 
 
-def create_asset_step_files(widget, assetdata, step, task=None,
+def create_asset_step_files(widget, entity, step, task=None,
                             create_rootdir=False, debug=None):
 	"""
 	Create asset step folders/files for a *single* asset/task.
@@ -182,27 +187,43 @@ def create_asset_step_files(widget, assetdata, step, task=None,
 	already existed.
 	"""
 	if widget is None:
-		widget = [x for x in QtGui.QApplication.topLevelWidgets() if isinstance(x, QtGui.QMainWindow)]
+		widget = [x for x in QtGui.QApplication.topLevelWidgets()
+				  if isinstance(x, QtGui.QMainWindow)]
 		widget = widget[0] # Maybe be smarter about this, but hey
 
 	widget.setCursor(Qt.BusyCursor)
 	QtCore.QTimer.singleShot(5000, lambda: widget.setCursor(Qt.ArrowCursor))
 
-	rootdir = assetpath2.ap2_assetdir_from_entity(assetdata) #, step, default_devfile=False)
-	files_create, files_exist = mess.get_what_files_to_create(rootdir, step, assetdata['code'])
+	rootdir = assetpath2.ap2_assetdir_from_entity(entity) #, step, default_devfile=False)
+	files_create, files_exist = bloody_mess.get_what_files_to_create(rootdir, step, entity['code'])
+
+	# We're trying to combine all this mess into as few functions as
+	# possible, and to start replacing qshot.projectpaths with qtemplates.
+	# For now (2021-04), we'll use oth old and new ways of getting paths, to ensure
+	# that results are always the same
+	refactor_party = create_files._get_maya_assetfile_paths(entity, '', step)
+	files_create2, files_exist2 = bloody_mess.get_what_files_to_create_deprecating_this_crap(step, *refactor_party)
+
+	try:
+		assert(files_create) == files_create2, 'create_asset_step_files fail'
+		assert files_exist == files_exist2, 'create_asset_step_files fail'
+	except Exception as err:
+		qshot.report_exception()
+		if 'dev' in __file__:
+			raise type(err), err, sys.exc_info()[2]
 
 	# --------------------------------------------------------------------------
 	# Error warning, return
 	if not files_create and not files_exist:
 		Critical(widget, 'Error', ('Couldn\'t figure out what needs to be created. '
-		                           'Please complain to Jo', qtmsg.Ok))
+		                           'Please complain to Jo', QMessageBox.Ok))
 		return False
 
 	# All files exist, return
 	if not files_create:
-		message = '<h3>%s</h3>All default files already exist.' % assetdata['code']
+		message = '<h3>%s</h3>All default files already exist.' % entity['code']
 		if widget:
-			qtmsg.warning(widget, 'Warning', message, qtmsg.Ok)
+			QMessageBox.warning(widget, 'Warning', message, QMessageBox.Ok)
 		else:
 			print(message)
 		# Stuff does exist, so should we count that as a successfull run and
@@ -224,21 +245,21 @@ def create_asset_step_files(widget, assetdata, step, task=None,
 	space = 6
 	message += ('<h3>%s:</h3>The following files and/or folders will be created:'
 	            '<br><br>'
-	            '<font color="white">'+(' '*space)) % assetdata['code']
+	            '<font color="white">'+(' '*space)) % entity['code']
 	filenames = [x.replace('\\','/') for x in files_create]
 	message += ('<br>'+' '*space).join(sorted(filenames))
 
 	if widget:
-		reply = qtmsg.question(widget, 'Create Files & Folders',  message,
-		                       qtmsg.Ok | qtmsg.Cancel, qtmsg.Ok)
+		reply = QMessageBox.question(widget, 'Create Files & Folders',  message,
+		                       QMessageBox.Ok | QMessageBox.Cancel, QMessageBox.Ok)
 	# --------------------------------------------------------------------------
 
 	error = None
-	if not widget or reply == qtmsg.Ok:
+	if not widget or reply == QMessageBox.Ok:
 		try:
 			for pth in files_create:
 				if pth.endswith('.ma'):
-					create_files.create_mayafile(assetdata, step, pth)
+					create_files.create_mayafile(entity, step, pth)
 				else:
 					# cheap temp solution - we will need to know if this is a file or folder
 					pth.mkdir()
@@ -250,7 +271,7 @@ def create_asset_step_files(widget, assetdata, step, task=None,
 			# Reraise the original exception
 			widget.setCursor(Qt.ArrowCursor)
 			raise type(err), err, sys.exc_info()[2]
-	elif reply==qtmsg.Cancel:
+	elif reply==QMessageBox.Cancel:
 		return None
 
 	ma_files = [f for f in files_create if f.endswith('.ma')]

@@ -262,10 +262,17 @@ class ViewContextMenu(QtGui.QMenu):
 		self.addSeparator()
 
 		data = self.first.sourcedata
-		if (data['entity_type'] == 'Task'\
-		    and all([x.sourcedata['link_type']=='Asset' for x in self.selected])):
-			import qshot.actions.create_files_gui as create_files_gui
-			create_files_gui.taskMenu_assetCommands(self)
+		if data['entity_type'] == 'Task':
+			if all([x.sourcedata['link_type']=='Asset' for x in self.selected]):
+				from qshot.actions.create_files_gui \
+				     import taskMenu_createFileFoldersCommands
+
+			elif all([x.sourcedata['link_type'] in ('Shot', 'Sequence') for x in self.selected]):
+				from qshot.actions.create_files_gui_seqshot \
+				     import taskMenu_createFileFoldersCommands
+
+			taskMenu_createFileFoldersCommands(self)
+
 
 		if self.first.kolumnConfig.datatype in ('filmstrip', 'thumbnail'):
 			self._addThumbnailMenu()
