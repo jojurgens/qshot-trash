@@ -23,6 +23,8 @@ import qshot.sql.model as qmodel
 import MySQLdb as sql
 import qshot.api.user
 
+FM_SYNC_VERSION = "0.1"
+FM_SYNC_SIGNATURE = "fm_sync.py ({})".format(FM_SYNC_VERSION)
 
 """ 
 
@@ -30,13 +32,14 @@ TODO:
 
 
 	-	Create Employee-Subclass
-	-	Create NEW QShot entry
 	-	Handle removed items
 	-	Write actual diff to QShot
 	-	Verify type on normalizing to '' (check model defaults?)
 	-	On delete, set retired to 1
 	-	Rollbar
-	- 	Is the stuff in eg QFM_COMPUTER_MAP and QFM_USER_MAP enough to create a new user?
+	- 	Is the stuff in QFM_USER_MAP enough to create a new user?
+		What should i use for Code?
+		QFM_COMPUTER_MAP yes
 
 
 MEMOCODE:
@@ -95,7 +98,7 @@ QFM_USER_MAP = (
 	("shortname", "fm_shortname"),
 	("nickname", "fm_nickname"),
 	#("phone", "phone"),				# phones are INT in filemaker. The prettify fixes it, but that's an FM bug
-	("emailwork", "email")
+	#("emailwork", "email")				# Too many missing in FM if you ask me
 	)
 
 
@@ -152,6 +155,7 @@ class FMEntry:
 				self.invalid = True
 			elif status == "Deactivated":
 				self.deactivate = True
+			self.status = status
 
 	def get_fm(self, fmkey):
 		idx = self.syncer.index_table[fmkey]
@@ -162,7 +166,7 @@ class FMEntry:
 		if not self.exists:
 			print("Not in QShot: ", repr(self.fmdata))
 			if self.invalid:
-				print("  Entry will be deactivated")
+				print("  Entry will be ignored")
 
 			create = True
 		else:
@@ -181,19 +185,19 @@ class FMEntry:
 			print("  Invalid entry in FM")
 			return
 		diff = self.diff_values()
-		if not diff:
-			return
 		if create:
 			print("  Entry will be created")
 			self.qentry = self.syncer.create_new_record(self, diff)
 			self.exists = True
 			return
-		self.syncer.update_record(self, diff)
-		print()
+		assert self.exists
+		if diff:
+			self.syncer.update_record(self, diff)
 
 	def diff_values(self):
 		#assert self.exists
 		diff = Diff(self.syncer)
+		self.syncer.model_specific_diff(self, diff)
 		for fmkey, qkey in self.syncer.qfm_map:
 			if not qkey:
 				continue
@@ -209,10 +213,11 @@ class FMEntry:
 			if unicode(fmvalue) == unicode(qvalue):
 				pass				# No change
 			else:
-				print("  {:30}  FM: {:50} QS: {:50}".format(qkey, repr(fmvalue), qvalue))
 				diff.add_change(key = qkey, new_value = fmvalue, old_value = qvalue)
 		if diff.empty():
 			return None
+		for qkey, fmvalue, qvalue in diff.changes:
+				print("  {:30}  FM: {:50} QS: {:50}".format(qkey, repr(fmvalue), qvalue))
 		return diff
 
 class FMSyncBase:
@@ -310,6 +315,27 @@ class FMSyncBase:
 			print("Errors found, quitting...")
 			sys.exit(1)
 
+	def update_record(self, fmentry, diff):
+		diff_dict = diff.to_dict()
+		record = fmentry.qentry
+		if hasattr(record, "updated_by_str"):
+			record.updated_by_str = FM_SYNC_SIGNATURE
+		for k, v in diff_dict.items():
+			setattr(record, k, v)
+		record.add_to_session()
+		record.commit()
+		return record
+
+	def create_new_record(self, fmentry, diff):
+		diff_dict = diff.to_dict()
+		new_record = self.QModel(fm=fmentry.fm_id)
+		if hasattr(new_record, "created_by_str"):
+			new_record.created_by_str = FM_SYNC_SIGNATURE
+		for k, v in diff_dict.items():
+			setattr(new_record, k, v)
+		new_record.add_to_session()
+		new_record.commit()
+		return new_record
 
 class ComputersSyncSpec(FMSyncBase):
 	qfm_map = QFM_COMPUTER_MAP
@@ -318,23 +344,9 @@ class ComputersSyncSpec(FMSyncBase):
 	QModel = qmodel.Computer
 	has_status = False
 
-	def update_record(self, fmentry, diff):
-		diff_dict = diff.to_dict()
-		record = fmentry.qentry
-		record.add_to_session()
-		for k, v in diff_dict.items():
-			setattr(record, k, v)
-		record.commit()
-		return record
+	def model_specific_diff(self, fmentry, diff):
+		pass
 
-	def create_new_record(self, fmentry, diff):
-		diff_dict = diff.to_dict()
-		new_record = self.QModel(fm=fmentry.fm_id)
-		new_record.add_to_session()
-		for k, v in diff_dict.items():
-			setattr(new_record, k, v)
-		new_record.commit()
-		return new_record
 
 DEBUG = True
 
@@ -345,13 +357,36 @@ class EmployeeSyncSpec(FMSyncBase):
 	QModel = qmodel.User
 	has_status = True
 
-	def create_new_record(self, fmentry):
-		raise Fooo
-		if DEBUG:
-			#api.user.create_user(firstname, fm)
-			print(fmentry.qentry["firstname"], fmentry.qentry["lastname"], fmentry.qentry["name"])
-		#api.user.create_user()
-		pass
+	def model_specific_diff(self, fmentry, diff):
+		if fmentry.exists:
+			old_value = fmentry.qentry.active
+		else:
+			old_value = None
+		if fmentry.status == "Active":
+			new_value = 1
+		else:
+			new_value = 0
+		if old_value != new_value:
+			diff.add_change(key = "active", new_value = new_value, old_value = None)
+
+	def create_new_record(self, fmentry, diff):
+		diff_dict = diff.to_dict()
+		if diff_dict["active"] == 0:
+			print("  User is not activated, skipping...")
+			return
+		new_record = qshot.api.user.create_user(
+			firstname = fmentry.get_fm("firstname"),
+			lastname = fmentry.get_fm("lastname"),
+			fm = fmentry.fm_id
+			)
+		if hasattr(new_record, "created_by_str"):
+			new_record.created_by_str = FM_SYNC_SIGNATURE
+		for k, v in diff_dict.items():
+			setattr(new_record, k, v)
+		new_record.add_to_session()
+		new_record.commit()
+		return new_record
+
 
 
 
@@ -361,8 +396,8 @@ def global_self_test():
 
 def main():
 	global_self_test()
-	sync = ComputersSyncSpec()
-	#sync = EmployeeSyncSpec()
+	#sync = ComputersSyncSpec()
+	sync = EmployeeSyncSpec()
 	#qshot.report_message("Test", "warn")
 	sync.self_test()
 

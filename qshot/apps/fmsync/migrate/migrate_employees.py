@@ -6,12 +6,22 @@ from __future__ import print_function
 TODO: Svein otto Vesteng
 
 """
+import os
 import sys
 reload(sys)
 sys.setdefaultencoding('UTF8')
-sys.path.append("C:\\qvisten_pipeline\\qshot\\qshot-dev\\")
+
+if __name__ == '__main__':
+	_here = os.path.dirname(__file__)
+	if _here == '': _here = os.getcwd()
+	import imp as _imp; _x = os.path.dirname(_here)
+	while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
+	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
+	del _here, _x, _imp
+
 import qshot
 import qshot.sql.model as qmodel
+
 
 import MySQLdb as sql
 from pprint import pprint as pp
@@ -51,7 +61,7 @@ MANUAL_MAP = {
 NOTES = [
 	"User 'admin ' has a space in it",
 ]
-def main(test = True):
+def main(test = False):
 	with sql.connect("10.40.10.1", "qa_filemaker_jo", "j0k3RKhy10eEvpfinTE4rqsL", "qa_filemaker") as cur:
 		cur.execute("SELECT id, shortname, emailwork, firstname, lastname, nickname, status FROM qa_employees_safe")
 		l = cur.fetchall()
