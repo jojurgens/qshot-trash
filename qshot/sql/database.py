@@ -129,7 +129,7 @@ class DatabaseConfig(object):
 				self._mysql_user = 'qshot_user'
 				self._mysql_password = 'brusen-dyrket-Qvisten-99'
 				self._mysql_port = 3306
-				self._db_name = 'qshot4'
+				self._db_name = 'qshot4_dev'
 			else:
 				self._mysql_hostname = DATABASE_SETTINGS['mysql_hostname']
 				self._mysql_user     = DATABASE_SETTINGS['mysql_user']

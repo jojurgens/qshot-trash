@@ -76,10 +76,10 @@ if __name__=='__main__':
 	import _init_qt
 
 	parser = _qshot_bootstrap.global_argparse(name='Qshot', experimental=True)
-	gr = parser.add_argument_group('Main gui')
-	gr.add_argument('-project', default='')
-	gr.add_argument('-page', default='')
-	gr.add_argument('-entity', default='')
+	#gr = parser.add_argument_group('Main gui')
+	#gr.add_argument('-project', default='')
+	#gr.add_argument('-page', default='')
+	#gr.add_argument('-entity', default='')
 	ARSE = parser.parse_args()
 
 	_qapp, _SPLASHSCREEN = _init_qt.show_qshot_splashscreen()
@@ -994,7 +994,7 @@ if __name__=='__main__':
 	# -sqlite -sqlite_file . -create_demo_project
 	# -database mysql://Qshot_root:@qman.qvisten.no:3306/qshot4
 	# -database mysql://root:WoZZ3mnqY7wtOoOI8viv@10.1.0.49:3306/qshot4_migration
-	# -database mysql://qshot_user:brusen-dyrket-Qvisten-99@10.1.0.42:3306/qshot4
+	# -database mysql://qshot_user:brusen-dyrket-Qvisten-99@10.1.0.42:3306/qshot4_dev
 
 	# python C:\qvisten_pipeline\qshot\qshot-master\qshot\gui\main.py -database mysql://root:WoZZ3mnqY7wtOoOI8viv@10.1.0.49:3306/qshot4_migration
 	if ARSE.coverage:
