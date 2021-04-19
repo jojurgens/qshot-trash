@@ -21,6 +21,7 @@ import qshot
 import qshot.sql.model as qmodel
 
 import MySQLdb as sql
+import qshot.api.user
 
 
 """ 
@@ -59,9 +60,17 @@ def prettify_primary_owner_name(name):
 		return name.replace("QVISTEN\\", "").replace(".", " ").title()
 	return name
 
+def prettify_phone(phone):
+	assert type(phone) in (int, long) or phone == ''
+	return str(phone)
+
 
 QFM_COMPUTER_PRETTIFY = {
 	"description": prettify_primary_owner_name
+}
+
+QFM_USER_PRETTIFY = {
+	"phone": prettify_phone
 }
 
 # Map (fm_key, qshot_key)
@@ -80,9 +89,13 @@ QFM_COMPUTER_MAP = (
 
 QFM_USER_MAP = (
 	("status", None),					# used internally
+	("firstname", "firstname"),
 	("middlename", "middlename"),
+	("lastname", "lastname"),
 	("shortname", "fm_shortname"),
 	("nickname", "fm_nickname"),
+	#("phone", "phone"),				# phones are INT in filemaker. The prettify fixes it, but that's an FM bug
+	("emailwork", "email")
 	)
 
 
@@ -97,25 +110,40 @@ def fm_sql_connect():
 	cred = SQLCredentials
 	return sql.connect(cred.ip, cred.user, cred.pw, cred.db, use_unicode=True, charset="utf8")
 
+class Diff:
+	def __init__(self, syncer):
+		self.changes = []
+
+	def add_change(self, key, new_value, old_value):
+		assert new_value is not None
+		assert new_value != old_value
+		self.changes.append((key, new_value, old_value))
+
+	def empty(self):
+		return len(self.changes) == 0
+
+	def to_dict(self):
+		return { key: new_value for key, new_value, old_value in self.changes }
+
 class FMEntry:
+	"""Common code for processing instances in a database. 
+	Type-specific stuff should go into the self.syncer-class"""
 	def __init__(self, syncer, fmdata):
 		self.syncer = syncer
 		self.fmdata = fmdata
 		self.fm_id = self.get_fm("id")
 		# Fetch from QShot
-		qmodel = self.syncer.qmodel
-		res = qmodel.find(qmodel.fm==self.fm_id)
+		QModel = self.syncer.QModel
+		res = QModel.find(QModel.fm==self.fm_id, precommit=False) # Precommit to avoid writes without .commit
+		# We only expect a single result
+		# Turn the result into None or actual results
 		assert len(res) < 2, "Multiple entries with the same FileMaker ID"
-
-		self.exists = len(res) == 1
-
+		self.exists = len(res) == 1	
 		if len(res) == 1:
 			self.qentry = res[0]
-			#print(repr(res[0]).decode("utf8"))
 		else:
-			#print("Couldn't find", repr(fmdata))
 			self.qentry = None
-
+		# Check status of entry
 		self.invalid = False
 		self.deactivate = False
 		if syncer.has_status:
@@ -130,42 +158,62 @@ class FMEntry:
 		return self.fmdata[idx]
 
 	def diff(self):
+		create = False
 		if not self.exists:
 			print("Not in QShot: ", repr(self.fmdata))
-			if not self.invalid:
-				print("  Entry will be created")
+			if self.invalid:
+				print("  Entry will be deactivated")
+
+			create = True
 		else:
 			print("In Qshot:     ", repr(self.fmdata))
 			if self.deactivate and self.qentry.active:
 				print("  Entry will be deactivated")
 			if self.qentry.retired and not self.invalid:
-				qshot.report_message("Record FMID={} in {} is valid, but it is retired in qshot database.".format(self.fm_id, self.syncer.table), "warn")
+				#qshot.report_message("Record FMID={} in {} is valid, but it is retired in qshot database.".format(self.fm_id, self.syncer.table), "warn")
+				print("Record FMID={} in {} is valid, but it is retired in qshot database.".format(self.fm_id, self.syncer.table))
+				return
 			if self.invalid:
-				qshot.report_message("Record FMID={} in {} is invalid, but it is in in qshot database.".format(self.fm_id, self.syncer.table), "warn")
-				#print("")
+				#qshot.report_message("Record FMID={} in {} is invalid, but it is in in qshot database.".format(self.fm_id, self.syncer.table), "warn")
+				print("Record FMID={} in {} is invalid, but it is in in qshot database.".format(self.fm_id, self.syncer.table))
+				return
 		if self.invalid:
-			print("  Invalid entry")
-
-		if self.exists:
-			# Column by column
-			has_diff = False
-			for fmkey, qkey in self.syncer.qfm_map:
-				if not qkey:
-					continue
-				# First get FileMaker value
-				idx = self.syncer.index_table[fmkey]
-				fmvalue = self.fmdata[idx]
-				# Then get QShot value
-				qvalue = getattr(self.qentry, qkey, None)
-				#print(repr(qvalue))
-				if unicode(fmvalue) == unicode(qvalue):
-					#print("{:30}  ==============================================================================".format(qkey))
-					pass
-				else:
-					print("  {:30}  FM: {:50} QS: {:50}".format(qkey, fmvalue, qvalue))
-					has_diff = True
+			print("  Invalid entry in FM")
+			return
+		diff = self.diff_values()
+		if not diff:
+			return
+		if create:
+			print("  Entry will be created")
+			self.qentry = self.syncer.create_new_record(self, diff)
+			self.exists = True
+			return
+		self.syncer.update_record(self, diff)
 		print()
 
+	def diff_values(self):
+		#assert self.exists
+		diff = Diff(self.syncer)
+		for fmkey, qkey in self.syncer.qfm_map:
+			if not qkey:
+				continue
+			# First get FileMaker value
+			idx = self.syncer.index_table[fmkey]
+			fmvalue = self.fmdata[idx]
+			# Then get QShot value
+			if self.qentry:
+				qvalue = getattr(self.qentry, qkey, None)
+			else:
+				qvalue = None
+			# Check if it has changed
+			if unicode(fmvalue) == unicode(qvalue):
+				pass				# No change
+			else:
+				print("  {:30}  FM: {:50} QS: {:50}".format(qkey, repr(fmvalue), qvalue))
+				diff.add_change(key = qkey, new_value = fmvalue, old_value = qvalue)
+		if diff.empty():
+			return None
+		return diff
 
 class FMSyncBase:
 	"""Abstract sync helper for FM to SQL sync"""
@@ -180,7 +228,7 @@ class FMSyncBase:
 		assert self.qfm_map is not None
 		assert self.qfm_prettify is not None
 		assert self.table is not None
-		assert self.qmodel is not None
+		assert self.QModel is not None
 		for idx, key in enumerate(self.unique_fm_keys()):
 			self.index_table[key] = idx
 
@@ -204,7 +252,8 @@ class FMSyncBase:
 		return stmt
 
 	def get_all(self):
-		"Fetch everything in the FM table and wrap it"
+		"""Fetch everything in the FM table and wrap it.
+		Returns the results and no further processing should be done to the values"""
 		results = None
 		with fm_sql_connect() as cur:
 			cur.execute(self._get_all_sql_stmt())
@@ -222,12 +271,15 @@ class FMSyncBase:
 		results = l
 		# Prettify
 		for fm_key, func in self.qfm_prettify.items():
+			if not fm_key in self.unique_fm_keys():
+				continue
 			fm_key_idx = self.unique_fm_keys().index(fm_key)
 			for row in results:
 				row[fm_key_idx] = func(row[fm_key_idx])
 		return results
 
 	def get_qshot_data(self, results):
+		"""Get all qshot data for all results"""
 		l = []
 		for fmdata in results:
 			entry = FMEntry(self, fmdata)
@@ -239,11 +291,14 @@ class FMSyncBase:
 		"Test to verify the system works as intended"
 		error = False
 		# Check if QKeys is correct
+		assert hasattr(self.QModel, "fm"), "Model must implement fm_id member"
 		for name in self.q_keys():
-			attr = getattr(self.qmodel, name, None)
+			attr = getattr(self.QModel, name, None)
 			if not attr:
-				print("{}.{} not  found".format(self.qmodel.__class__.__name__, name))
+				print("{}.{} not  found".format(self.QModel.__class__.__name__, name))
 				error = True
+			if error:
+				raise NotImplemented, "Field(s) not found in qshot model"
 		# Just test if select returns any values (and if keys are correct)		
 		results = self.get_all()		
 		# Test datawrapper
@@ -260,14 +315,45 @@ class ComputersSyncSpec(FMSyncBase):
 	qfm_map = QFM_COMPUTER_MAP
 	qfm_prettify = QFM_COMPUTER_PRETTIFY
 	table = "qa_workstations"
-	qmodel = qmodel.Computer
+	QModel = qmodel.Computer
+	has_status = False
+
+	def update_record(self, fmentry, diff):
+		diff_dict = diff.to_dict()
+		record = fmentry.qentry
+		record.add_to_session()
+		for k, v in diff_dict.items():
+			setattr(record, k, v)
+		record.commit()
+		return record
+
+	def create_new_record(self, fmentry, diff):
+		diff_dict = diff.to_dict()
+		new_record = self.QModel(fm=fmentry.fm_id)
+		new_record.add_to_session()
+		for k, v in diff_dict.items():
+			setattr(new_record, k, v)
+		new_record.commit()
+		return new_record
+
+DEBUG = True
 
 class EmployeeSyncSpec(FMSyncBase):
 	qfm_map = QFM_USER_MAP
-	qfm_prettify = {}  # No prettify
+	qfm_prettify = QFM_USER_PRETTIFY
 	table = "qa_employees_safe"
-	qmodel = qmodel.User
+	QModel = qmodel.User
 	has_status = True
+
+	def create_new_record(self, fmentry):
+		raise Fooo
+		if DEBUG:
+			#api.user.create_user(firstname, fm)
+			print(fmentry.qentry["firstname"], fmentry.qentry["lastname"], fmentry.qentry["name"])
+		#api.user.create_user()
+		pass
+
+
 
 def global_self_test():
 	assert prettify_primary_owner_name("QVISTEN\\diger.ost") == "Diger Ost"
@@ -276,8 +362,8 @@ def global_self_test():
 def main():
 	global_self_test()
 	sync = ComputersSyncSpec()
-	#qshot.report_message("Test", "warn")
 	#sync = EmployeeSyncSpec()
+	#qshot.report_message("Test", "warn")
 	sync.self_test()
 
 if __name__ == '__main__':
