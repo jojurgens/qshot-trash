@@ -16,7 +16,67 @@ from qshot.projectpaths import assetpath2
 import bloody_mess as mess
 import create_files
 
-def taskMenu_assetCommands(parent):
+
+def taskMenu_seqFileFolderCommands(parent):
+	"""
+	Seq/shot related commands shown in top of Task summary menu.
+	Called by Shot contextmenu when right clicking tasks, and by Task context menu.
+	"""
+	entities = parent.selectedEntities()
+	entity = entities[0]
+
+	if entity['entity_type']=='Task':
+		task = entity
+		step = entity['step']
+	else:
+		view = parent.parent()
+		underMouse = view.cellUnderMouse()
+
+		# Sometimes getting invalid modelIndex. Not sure when or why
+		if underMouse is None:
+			qshot.report_message('taskMenu_fileFolderCommands failed - indexAt is invalid',
+			                     level='debug', extra_data=qshot._entity_hash(entities[0]))
+			return
+
+		##cellData = underMouse['cellData']
+		step = underMouse['columnConfig'].step
+
+	if step not in ('previz', 'layout', 'block', 'anim'):
+		return
+
+	default_files, default_folders = create_files._get_maya_seqfile_paths(entity, step)
+	animfile = default_files[0]
+
+	if animfile.exists():
+		file_exists = True
+		folder_exist = True
+	else:
+		file_exists = False
+		folder_exist = animfile.parent.exists()
+
+	qth.makeAction(parent,
+	               'Open Anim Folder',# % step.capitalize(),
+				   #lambda *x: parent.signal_command.emit('open_dir_2018',
+	               #                                      {'selected_task_step': step}),
+	               lambda *x: animfile.parent.startfile(),
+	               icon = qicons.filetypes.folder,
+				   tooltip = animfile.parent,
+	               enabled = folder_exist) # Will be wrongness if texture exists and not model, when right clicking model
+
+
+	# The code for creating assets is pretty elaborate, but Im getting bored
+	# of all this, so just a quick'n dirty solution for seqs/shots. Unlike
+	# assets, we only support creating one file at a time
+	func = create_files._create_mayafile_from_template
+	qth.makeAction(parent,
+	               'Create Files && Folders',
+	               lambda *x: func(entity['project'], entity, step, animfile, show_file=True),
+	               icon = qicons.filetypes.folder,
+				   tooltip = animfile,
+	               enabled = not file_exists)
+
+
+def taskMenu_assetFileFolderCommands(parent):
 	"""
 	Asset related commands shown in top of Task summary menu.
 	Called by Asset contextmenu when right clicking tasks, and by Task context menu.
@@ -31,7 +91,7 @@ def taskMenu_assetCommands(parent):
 
 		# Sometimes getting invalid modelIndex. Not sure when or why
 		if underMouse is None:
-			qshot.report_message('taskMenu_assetCommands failed - indexAt is invalid',
+			qshot.report_message('taskMenu_fileFolderCommands failed - indexAt is invalid',
 			                     level='debug', extra_data=qshot._entity_hash(entities[0]))
 			return
 

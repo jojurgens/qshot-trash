@@ -98,10 +98,16 @@ class _TaskSummaryMenu_base(object):
 			appi = qshot.core.get_app_from_parent(self)
 			appi.report_exception(sys.exc_info())
 
-		if (data['entity_type'] == 'Asset'\
-		   or (data['entity_type'] == 'Task'\
-		       and data['link_type'] == 'Asset')):
-			create_files_gui.taskMenu_assetCommands(self)
+		if (data['entity_type'] == 'Asset'
+			or (data['entity_type'] == 'Task'
+				and data['link_type'] == 'Asset')):
+			create_files_gui.taskMenu_assetFileFolderCommands(self)
+			self.addSeparator()
+
+		elif (data['entity_type'] in ('Sequence', 'Shot')
+			  or (data['entity_type'] == 'Task'
+				  and data['link_type'] in ('Sequence', 'Shot'))):
+			create_files_gui.taskMenu_seqFileFolderCommands(self)
 			self.addSeparator()
 
 		if DATE:

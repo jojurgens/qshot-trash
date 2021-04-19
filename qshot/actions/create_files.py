@@ -69,24 +69,67 @@ def create_mayafile(ctx_ent, step='', filepath='',
 	# are created even if the file itself exists
 	for d in default_dirs:
 		d.mkdir()
+	return filepath
 
+def _create_mayafile_from_template(project, entity, step, filepath, template='',
+								   ignore_file_exists_error=True, show_file=False):
 	if filepath.exists():
 		if ignore_file_exists_error:
 			return False
 		else:
-			raise OSError('A file named %s already exists' % self.filepath)
+			raise OSError('A file named %s already exists' % filepath)
 
 	if not template:
 		tpl = MayaFileTemplates(project)
-		template = tpl.asset(step)
+		if entity['entity_type']=='Asset':
+			template = tpl.asset(step)
+		else:
+			template = tpl.sequence(step)
 
 	if filepath.ext == '.ma':
 		text = inject_metadata(template, step, entity, write=False)
 		filepath.write(text)
 	else:
 		raise NotImplemented('Can only create ma files')
-	return filepath
 
+	if show_file:
+		filepath.selectfile()
+
+
+def _get_maya_seqfile_paths(entity, step):
+	# Create previz, layout, anim or light scene
+	# Not sure how light scenes are actually created at this point.
+	#  By Qcache or something?
+	# Note that we use the 'anim' file for both block and anim, as the
+	# animators usually transition gradually from block to anim
+	# while working in the same file
+
+	if entity['entity_type']=='Task':
+		if entity['shot_id']:
+			linked_entity = api._gui_findone('Shot', id=entity['shot_id'])
+			seqname = linked_entity['seqname']
+		else:
+			linked_entity = api._gui_findone('Shot', id=entity['sequence_id'])
+			seqname = linked_entity['code']
+	elif entity['entity_type']=='Sequence':
+		seqname = entity['code']
+	else:
+		seqname = entity['seqname']
+
+	#try:
+	#	animfile = qtemplates._get_tplvalue('anim_file',
+	#										project=entity['project'],
+	#										sequence=entity['seqname'])
+	#except:
+	# just use a hard coded hack here - qtemplates isn't quite ready
+	if step=='block':
+		step = 'anim'
+	animfile = Path('{projectdir}/footage/{seq}/{parentdir}/{seq}_{step}.ma'
+					.format(projectdir = entity['project']['path_root'],
+							seq = entity['seqname'],
+							parentdir = 'light' if step=='light' else 'anim',
+							step = step))
+	return [animfile], [animfile.parent]
 
 class MayaFileTemplates(object):
 	def __init__(self, project):
@@ -108,9 +151,51 @@ class MayaFileTemplates(object):
 			return pth
 		else:
 			# Use default
-			pth = Path(qshot.ROOT, 'projectpaths/resources/asset_startfile.ma')
+			pth = Path("S:/pipeline/qscripts/studio/studio-master/resources/maya/asset_startfile.ma")
 		return pth
 
+	def sequence(self, step=''):
+		pth = Path('%s/.config/default_files/anim_startfile.ma'
+				   % self.project['path_root'])
+
+		if pth.exists():
+			# Use project-specific startfile
+			return pth
+		else:
+			# Use default
+			pth = Path("S:/pipeline/qscripts/studio/studio-master/resources/maya/sequence_startfile.ma")
+		return pth
+
+	def _inject_sequence_data(self):
+
+		# fps
+		# currentUnit -l centimeter -a degree -t 16fps;
+
+		# render framerange
+		"""
+		select -ne :defaultRenderGlobals;
+		setAttr ".fs" 666;
+		setAttr ".ef" 667;
+		"""
+
+		# playbackRange
+		"""
+		createNode script -n "sceneConfigurationScriptNode";
+			rename -uid "8C93E67B-45C4-434A-70A3-60820FFE3CD4";
+			setAttr ".b" -type "string" "playbackOptions -min 1459 -max 2525 -ast 394 -aet 21331 ";
+			setAttr ".st" 6;
+		"""
+
+		# resolution
+		"""
+		select -ne :defaultResolution;
+			setAttr -av -k on ".cch";
+			setAttr -k on ".ihi";
+			setAttr -av -k on ".nds";
+			setAttr -k on ".bnm";
+			setAttr -av -k on ".w" 100;
+			setAttr -av -k on ".h" 100;"""
+		pass
 
 def inject_metadata(mayafile, step, entity, write=True):
 	# Read file and split content at first 'createNode statement, so we can
