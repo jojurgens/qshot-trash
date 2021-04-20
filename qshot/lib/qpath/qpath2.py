@@ -1206,7 +1206,7 @@ class PathStr(_base):
 				# See if this is an UNC path with forward slashes.
 				# If so, switch to backslashes and try again
 				if self.startswith('//'):
-					os.startfile(self.slash(True))
+					os.startfile(self.bslash)
 				else:
 					raise err
 			return self

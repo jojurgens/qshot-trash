@@ -3,7 +3,7 @@ import os, sys, socket, time, datetime, argparse as _argparse
 
 # deploy 3.3.5 - master: 3.3.5, dev: 3.4-beta1, alpha: 3.5_alpha28c
 #                qdebug: 1.0.4, qpath: 0.9.1, qtemplates: 0.9.3, qtray: 3.0.10
-__version__ = '3.3.5'
+__version__ = '3.3.5b'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
 

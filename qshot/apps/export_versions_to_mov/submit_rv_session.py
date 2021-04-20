@@ -57,10 +57,10 @@ def run(sessionfile, output, jobname='', dry_run=False,
 		import qshot.projectpaths.movie
 	jobname = jobname or output.stem
 
-	job = jobtypes.submit_rvio_job2(jobname, sessionfile, output, 1, 1,
-									batchname='QShot Rvio '+datestr,
-									codec=codec,
-									fps=fps, audio='', )
+	job = jobtypes.submit_rvio_job(jobname, sessionfile, output, 1, 1,
+								   batchname='QShot Rvio '+datestr,
+								   codec=codec,
+								   fps=fps, audio='', )
 	import qshot
 	qshot.report_message('Submitted Rv session file',
 						 payload_data={'payload_data1': sessionfile,

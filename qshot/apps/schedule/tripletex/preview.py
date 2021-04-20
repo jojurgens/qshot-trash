@@ -329,6 +329,8 @@ def strptime(date):
 	elif date:
 		if '-' in date:
 			date = dt.datetime.strptime(date, '%Y-%m-%d').date()
+		elif '/' in date:
+			date = dt.datetime.strptime(date, '%d/%m/%Y').date()
 		else:
 			date = dt.datetime.strptime(date, '%Y.%m.%d').date()
 	return date
