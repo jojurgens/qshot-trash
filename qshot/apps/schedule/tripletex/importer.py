@@ -66,6 +66,7 @@ CHANGE THE FOLLOWING IF TRIPLETEX CSV FORMAT CHANGES, AND HOPE FOR THE BEST
 Please read https://docs.python.org/2/library/csv.html#csv-fmt-params
 """
 csv.register_dialect('Tripletex', delimiter=';', quotechar='"')
+csv.register_dialect('Tripletex2', delimiter=',', quotechar='"')
 
 # ------------------------------------------------------------------------------
 # tripletex column names. These may change at any point without warning!
@@ -339,23 +340,30 @@ class TruckerTexas(object):
 
 	def _read_csv(self):
 		"""Extract each row in the csv to a dict"""
-		with open(self._csv_path, 'rt') as f:
-			reader = csv.reader(f, dialect='Tripletex')
-			raw_rows = [row for row in reader]
+		try:
+			with open(self._csv_path, 'rt') as f:
+				reader = csv.reader(f, dialect='Tripletex')
+				raw_rows = [row for row in reader]
+				assert len(raw_rows[0])>1
+		except Exception as err:
+			if isinstance(err, csv.Error):
+				with open(self._csv_path, 'rU') as f:
+					reader = csv.reader(f, dialect='Tripletex2')
+					raw_rows = [row for row in reader]
 
 		headers = [x.lower() for x in raw_rows[0]]
 		rows = [dict(zip(headers, [x for x in row])) for row in raw_rows[1:] if row]
 
-		#if self._projectname=='kardemommeby':
-		#	# Another hack for Sylvia: Read Kasper's hours from another project
-		#	with open(r"S:\Schedule\tripletex_Kardemommeby_kasper.csv", 'rt') as f:
-		#		reader2 = csv.reader(f, dialect='Tripletex')
-		#		raw_rows2 = [row for row in reader2]
-		#	headers2 = [x.lower() for x in raw_rows2[0]]
-		#	rows2 = [dict(zip(headers2, [x for x in row])) for row in raw_rows2[1:] if row]
-		#	assert headers==headers2
-		#	rows.extend(rows2)
-
+		if self._projectname=='kardemommeby':
+			# YAAH (Yet Another Arntzen Hack)
+			# Append the old project csv to current one
+			with open(r"S:\Schedule\tripletex_Kardemommeby_KMB_032.csv", 'rt') as f:
+				reader2 = csv.reader(f, dialect='Tripletex')
+				raw_rows2 = [row for row in reader2]
+			headers2 = [x.lower() for x in raw_rows2[0]]
+			rows2 = [dict(zip(headers2, [x for x in row])) for row in raw_rows2[1:] if row]
+			assert headers==headers2
+			rows.extend(rows2)
 		return rows
 
 	def _ignore_row(self, row):
@@ -1711,9 +1719,12 @@ def main(projectname, csv_path, entity_types=None, **kwargs):
 	kwargs = {}
 	if projectname=='sabeltann':
 		raise qshot.exc.ArgumentError('Do not use this script for Sabeltann')
+	elif projectname=='kardemommeby':
+		entity_types = entity_types or ['Sequence']
 	else:
 		entity_types = entity_types or ['Asset','Sequence']
-		update_bid_days(PROJECTNAME, True)
+
+	update_bid_days(PROJECTNAME, True)
 
 	print("\nFinished auto updating bid on layout/anim tasks. Now reading Tripletex csv...")
 	reader = TruckerTexas(projectname=projectname, path=csv_path, entity_types=entity_types, **kwargs)
