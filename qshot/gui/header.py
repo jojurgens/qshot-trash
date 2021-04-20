@@ -4,7 +4,7 @@ import qshot
 from qshot import Path
 from  qshot import constants as c
 import qshot.loggers2 as loggers
-from qshot.qt import QtCore, QtGui, Qt
+from qshot.qt import QtCore, QtGui, Qt, QT_VERSION
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets
 import qshot.gui.widgets.loginWidget as loginWidget
@@ -313,8 +313,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		if qshot.deploy_config and qshot.deploy_config.QSHOT3_MASTER not in path:
 			dev_version = os.path.split(os.path.dirname(os.path.dirname(qshot.__file__)))[-1]
 			warnings.append(dev_version)
-		if qshot.QT_VERSION != 'PyQt4':
-			warnings.append(qshot.QT_VERSION)
+		if QT_VERSION != 'PyQt4':
+			warnings.append(QT_VERSION)
 		if qshot.database_config.test_db:
 			warnings.append('Test DB')
 		elif qshot.database_config.sqlite:

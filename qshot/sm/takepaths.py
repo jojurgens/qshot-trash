@@ -74,7 +74,6 @@ from socket import gethostname
 
 import qshot
 from qshot import Path, odict
-from qshot.config import drives, SYMLINK, TAKES_IN_SHOTDIR
 
 if qshot._LOCATION=='oslo':
 	LOCALDIR = r'N:/{project}/footage/dragonframe/qshot_tests'

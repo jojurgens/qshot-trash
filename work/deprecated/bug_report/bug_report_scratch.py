@@ -302,3 +302,50 @@ def save_note_thumbnail(note, path): # bitch2
 	except Exception as err:
 		print err
 	return thumb
+
+
+# two more email fundtions from old qshot.lib.error_reporting
+_DEFAULT_RECIPIENTS = ['jo@qvisten.no']
+def send_error_mail(subject='', recipients='', print_=True):
+	stack = traceback.extract_stack()
+	filename = os.path.basename(stack[-1][0])
+	formatted_exception =  traceback.format_exception(*sys.exc_info())
+	if not subject:
+		subject = '%s: %s' % (filename, formatted_exception[-1])
+	text = ['<pre>']
+	text.extend(formatted_exception)
+	text.extend(['</pre>','<br><br>'])
+
+	import qshot
+	text.append(qshot.get_environment()['html'])
+	_send_mail(subject, message= '\n'.join(text),
+	          recipients=recipients, print_=print_)
+
+def _send_mail(subject='', message='', recipients='',
+              mail_server=None, print_=True):
+	tm = time.time()
+	from gmail import GMail
+	from email.mime.text import MIMEText
+	import qshot
+	from qshot.lib.gmail import GMail, Message
+
+	recipients = recipients or _DEFAULT_RECIPIENTS
+	if isinstance(recipients, (list, tuple)):
+		recipients = ','.join(recipients)
+
+	TM = tm = time.time()
+	gmail = GMail('Qshot <%s>' % qshot.config.MAIL[0], qshot.config.MAIL[1])
+	connection = gmail.connect()
+	if print_:
+		print('Connected to Gmail in %s seconds' % round(time.time()-tm, 3))
+
+	tm = time.time()
+	mimetext = MIMEText(message, 'plain', _charset='utf-8')
+	msg_obj = Message(to = recipients,
+	                  subject = subject,
+	                  text = message,
+	                  html = message,
+	                  sender = 'Qshot <%s>' % qshot.config.MAIL[0])
+	gmail.send(msg_obj)
+	print('Sent mail in %s seconds' % round(time.time()-tm, 3))
+	print('Send mail total: %s seconds' % round(time.time()-TM, 3))

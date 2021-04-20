@@ -398,7 +398,7 @@ for w in (writers.ExcelWriter, writers.TableWriter, writers.CsvWriter, writers.O
 	TaskExporter._writer_classes[w.type] = w
 
 def run(save_format, entity_type, projectname, targetdir=config.DEFAULT_SAVEDIR,
-		entity_ids=None, show_file=True):
+		entity_ids=None, show_file=False):
 	# Init the exporter, but don't fetch any data.
 	exporter = TaskExporter(entity_type, projectname, entity_ids=entity_ids)
 

@@ -42,14 +42,14 @@
 
 import qshot
 import _qshot_bootstrap
-from qshot.qt import QtCore, QtGui, QtWebKit
-if qshot.QT_VERSION=='PyQt4':
+from qshot.qt import QtCore, QtGui, QtWebKit, QT_VERSION
+if QT_VERSION=='PyQt4':
     from PyQt4 import QtNetwork
-elif qshot.QT_VERSION=='PyQt5':
+elif QT_VERSION=='PyQt5':
     from PyQt5 import QtNetwork
-elif qshot.QT_VERSION=='PySide':
+elif QT_VERSION=='PySide':
     from PySide import QtNetwork
-elif qshot.QT_VERSION=='PySide2':
+elif QT_VERSION=='PySide2':
     from PySide2 import QtNetwork
 
 import qshot.loggers2 as loggers

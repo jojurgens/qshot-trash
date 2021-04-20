@@ -188,7 +188,7 @@ class PlayList(sdict):
 
 		cmd = _RvioCommand(cmd, args)
 		return cmd
-	def set_maximum_size(self, args): # 		width,height = self.rv_options['max_width'], self.rv_options['max_height']
+	def set_maximum_size(self, args): #  width,height = self.rv_options['max_width'], self.rv_options['max_height']
 		if self.rv_options['max_width'] or self.rv_options['max_height']:
 			widest, tallest = 0, 0
 			INPUT = self.args['INPUT']

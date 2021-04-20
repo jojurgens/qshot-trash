@@ -20,7 +20,8 @@ import qshot.sql
 from qshot.sql import capitalize as cap
 import _sqlalchemy_imports as sq
 import helpers as sqh
-
+from six import (string_types, text_type, integer_types, binary_type,
+				 viewitems, viewkeys, viewvalues)
 
 if qshot.sql.FLASK_SQA_HACK:
 	# Use flask_sqlalchemy instead of Qshot's butt ugly session system.
@@ -113,7 +114,7 @@ class Base(object):
 	def __init__(self, **kwargs):
 		self._log.debug('')
 		##try:
-		##	self._log.debug(unicode(kwargs)) # unicode!
+		##	self._log.debug(text_type(kwargs)) # unicode!
 		##except:
 		##	self._log.debug('%s.__init__(?)' % self.__class__.__name__)
 		columns = self.__table__.columns._data
@@ -126,7 +127,7 @@ class Base(object):
 				qshot.RAISE_HELL('code already set')
 			self.code = kwargs.pop('code')
 
-		for k, v in kwargs.items():
+		for k, v in viewitems(kwargs):
 			# sq.Column config for each entry passed as named argument
 			# Note that sq.backref attrs are not included
 			column = columns.get(k)
@@ -157,8 +158,8 @@ class Base(object):
 			join_str = columns[key].info['join']
 			join_list = []
 			for i, linked_entity in enumerate(value):
-				if not isinstance(linked_entity, basestring):
-					join_list.append(str(linked_entity))
+				if not isinstance(linked_entity, string_types):
+					join_list.append(text_type(linked_entity))
 				else:
 					join_list.append(linked_entity)
 
@@ -198,7 +199,7 @@ class Base(object):
 		qshot._entity_hash(self)
 		data = {'id': self.id, 'entity_type': self.__tablename__.capitalize()}
 
-		keys = sorted(self.__dict__.keys())
+		keys = sorted(viewkeys(self.__dict__))
 		for k in keys:
 			if k=='notes' and self.notes:
 				data['notes'] = [n.extract() for n in self.notes]
@@ -210,7 +211,7 @@ class Base(object):
 					data[k].append(linked_extracted)
 
 			elif k not in ('DATA', '_sa_instance_state', '_cached_data'):
-				if isinstance(self.__dict__[k], long):
+				if isinstance(self.__dict__[k], integer_types):
 					data[k] = int(self.__dict__[k])
 				else:
 					data[k] = self.__dict__[k]
@@ -232,7 +233,7 @@ class Base(object):
 
 		if simplified:
 			# Return entity hashes, not whole entity
-			for k, v in data.items():
+			for k, v in viewitems(data):
 				if isinstance(data[k], dict) and k not in ('_HASH', 'thumbnail'):
 					data[k] = data[k]['_HASH']
 				elif isinstance(data[k], list):
@@ -249,12 +250,12 @@ class Base(object):
 		if not cls._SESSION:
 			import qshot.sql.session
 			cls._SESSION.append(qshot.sql.session.SESSION)
-			msg = 'init session (%s)' % str(cls._SESSION).split(' ')[-1][:-1]
-			cls._log.info(msg, classname=cls.__name__)
+			msg = 'init session (%s)' % text_type(cls._SESSION).split(' ')[-1][:-1]
+			cls._log.nag(msg, classname=cls.__name__)
 
 		import qshot.sql
 		if qshot.sql.PRINT_SESSION_ID:
-			print('get', str(cls._SESSION).split(' ')[-1][:-1])
+			print('get', text_type(cls._SESSION).split(' ')[-1][:-1])
 
 		return cls._SESSION[0]
 
@@ -356,8 +357,8 @@ class Base(object):
 	##def _replace_sessions(cls, exception=None, print_=True,
 	##                      caller='Base._replace_sessions'):
 	##	cls._log.info('')
-	##	assert not isinstance(exception, basestring), TypeError
-	##	assert isinstance(caller, basestring), TypeError
+	##	assert not isinstance(exception, string_types), TypeError
+	##	assert isinstance(caller, string_types), TypeError
 	##	assert isinstance(print_, bool), TypeError
 	##	return sqh.replace_sessions(caller, print_=print_, exception=exception)
 
@@ -427,7 +428,7 @@ class Base(object):
 				v = kwargs[k]
 				if v == -1:
 					raise qshot.exc.ArgumentError(k)
-				elif 'InstrumentedAttribute' in str(type(v)):
+				elif 'InstrumentedAttribute' in text_type(type(v)):
 					kwargs[k] = [v]
 				elif v == qshot._NO_VALUE:
 					raise Exception('v == qshot._NO_VALUE')
@@ -466,6 +467,8 @@ class Base(object):
 							   ('lazyload', sq.orm.lazyload)):
 			if kwargs.get(what):
 				load_options = kwargs[what]
+				if isinstance(load_options, string_types):
+					load_options = [load_options]
 				for name in load_options:
 					# hm, do we have to add one at a time?
 					query = query.options(function(name))
@@ -556,7 +559,7 @@ class Base(object):
 		svette = {}
 		for k in dir(class_):
 			attr = getattr(class_, k)
-			if 'InstrumentedAttribute' in str(type(attr)):
+			if 'InstrumentedAttribute' in text_type(type(attr)):
 				svette[k] = attr
 		return svette
 
@@ -609,7 +612,7 @@ class Base(object):
 			if set_zero_to_none:
 				return None
 			return 0
-		if isinstance(value, basestring):
+		if isinstance(value, string_types):
 			value = int(value)
 		return value
 
@@ -619,7 +622,7 @@ class Base(object):
 			if set_zero_to_none:
 				return None
 			return 0
-		if isinstance(value, basestring):
+		if isinstance(value, string_types):
 			return float(value.replace(',','.'))
 		return value
 
@@ -634,7 +637,7 @@ class Base(object):
 			if set_zero_to_none:
 				return None
 			return 0
-		if isinstance(value, basestring):
+		if isinstance(value, string_types):
 			value = int(value)
 		return value
 
@@ -648,7 +651,7 @@ class Base(object):
 			warnings.warn("float is 'None'")
 			if set_zero_to_none:
 				return None
-		if isinstance(value, basestring):
+		if isinstance(value, string_types):
 			return float(value.replace(',','.'))
 		return value
 
@@ -694,7 +697,7 @@ class EntityBase(Base):
 			columns_str = []
 			for c in columns:
 				v = self[c]
-				if isinstance(v, basestring):
+				if isinstance(v, string_types):
 					v = "'%s'" % v
 				columns_str.append('%s=%s' % (c, v))
 			text += ', %s)' % ', '.join(columns_str)
@@ -887,7 +890,7 @@ class Thumbnail_mixin(object):
 			self._thumbnail2 = None
 			return None
 
-		if (isinstance(value, basestring)
+		if (isinstance(value, string_types)
 		    and (not value.startswith('{') \
 		         or not value.endswith('}'))):
 			qshot.RAISE_HELL('Thumbnail error: %s, %s' % (self.__tablename__, self.id))
@@ -900,11 +903,11 @@ class Thumbnail_mixin(object):
 		data.pop('thumbnail', None)
 		data.pop('filmstrip', None)
 
-		for k,v in data.items():
+		for k,v in viewitems(data):
 			if isinstance(v, (datetime.date, datetime.datetime)):
-				data[k] = str(v)
+				data[k] = text_type(v)
 			if isinstance(v, Path):
-				data[k] = unicode(v)
+				data[k] = text_type(v)
 
 		# 2021-02 - Finally changing to json for thumbnail columns
 		#data['json'] = 1
@@ -912,7 +915,7 @@ class Thumbnail_mixin(object):
 		#data2 = json.loads(text)
 		#self._thumbnail2 = text
 
-		return unicode(data)
+		return text_type(data)
 
 if __name__=='__main__':
 	from qshot.lib.debug import list_callable, list_callable2

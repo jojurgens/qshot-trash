@@ -1073,7 +1073,7 @@ class TaskSummary(sdict):
 
 	  <_TaskData(fiskebaat_look:63510) Jonas, Ola.Haldor - 2 days/7.91 hours at 0x743C3B0>
 
-  	  {'code': 'fiskebaat_look',
+	  {'code': 'fiskebaat_look',
 	   'current_values': {'remaining': -0.06, 'worked': 1.06},
 	   'days': [{'date': '2016-09-09', 'hours': 7.5,  'step': 'look', 'text': '2016-09-09 - Jonas: 7.5 hours', 'user': 'Jonas'},
 	            {'date': '2016-12-12', 'hours': 0.41, 'step': 'look', 'text': '2016-12-12 - Ola.Haldor: 0.41 hours', 'user': 'Ola.Haldor'}],

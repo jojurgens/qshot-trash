@@ -70,10 +70,10 @@ class Box_ShotData(sidebar_box2.ComboFilterBox):
 		##		{'code':'sm_prop_anim',     'label':'Prop'         , 'operator': ['contains','not_contains'],     'values': self.shotform_conf.PROPS2 },
 		##		{'code':'location',         'label':'Sets all'          , 'operator': ['contains','not_contains'],     'values': self.shotform_conf.SETS2 },
 		##		{'code':'location',         'label':'Sets SM'          , 'operator': ['contains','not_contains'],     'values': [ x for x in self.shotform_conf.SETS2
-		##								  																					 if 'tte_' not in x['code']
-		##								  																					 and not x['code'].startswith('cg_')]},
+		##																													 if 'tte_' not in x['code']
+		##																												 and not x['code'].startswith('cg_')]},
 		##		{'code':'location',         'label':'Sets CG'          , 'operator': ['contains','not_contains'],     'values': [ x for x in self.shotform_conf.SETS2
-		##								  																					 if x['code'].startswith('cg_')]},
+		##																													 if x['code'].startswith('cg_')]},
 		##		{'code':'location',         'label':'Sets scan'          , 'operator': ['contains','not_contains'],     'values': [ x for x in self.shotform_conf.SETS2
 		##																														 if 'tte_' in x['code']]},
 		##		{'code':'time_of_day',      'label':'Time of Day'  , 'operator': ['is','is_not'],                 'values': self.shotform_conf.TIME_OF_DAY },

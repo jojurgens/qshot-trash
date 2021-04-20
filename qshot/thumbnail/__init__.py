@@ -9,7 +9,6 @@ except:
 	import json as _json
 
 import qshot
-from qshot.qt import QtGui, QtCore, Qt
 from qshot import Path
 import qshot.lib.helpers as h
 import qshot.config as CONFIG

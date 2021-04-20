@@ -28,8 +28,6 @@ import qshot._timing
 _LOGNAME = loggers.get_logname(__file__)
 
 
-DISABLE_SHIT = False
-
 if qshot._timing.OPTIONS['tx_delegates']:
 	TIMING = qshot._timing.MAIN_TIMING['tx_delegates']
 else:
@@ -194,8 +192,6 @@ class GridDelegate(QtGui.QStyledItemDelegate):
 		#	return
 		if 'Column' not in str(colConfigX):
 			raise RuntimeError('colConfigX')
-		if DISABLE_SHIT or not self.delegateConfig['showGridLines']: #  or qshot._PYQT5
-			return
 		if TIMING:
 			tm = time.time()
 
@@ -521,11 +517,7 @@ class BaseDelegate(GridDelegate):
 		COLORS = self._cachedColors
 		COLORS2 = self._cachedColors2
 
-		if DISABLE_SHIT:
-			return COLORS['fontColor'], COLORS['rowLightRefactor'].qbrush
-
 		self.__colorWhere = 0
-
 		self._getColors2019_uglyHackCode(columnConfig, COLORS)
 
 

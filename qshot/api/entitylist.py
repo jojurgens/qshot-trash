@@ -824,7 +824,7 @@ class TaskList(EntityList):
 
 ##	def _fetch_many_other_side_helper(self, entity_type, connection=None):
 ##		# def _fetch_many_other_side(self, link_type, return_class,
-##		# 	                       relation_column='', connection=None):
+##		#                            relation_column='', connection=None):
 ##
 ##		type_lower = entity_type.lower()
 ##		other_side = self._fetch_many_other_side(entity_type,

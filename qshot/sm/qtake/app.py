@@ -14,6 +14,7 @@ if __name__=='__main__':
 	del(x,imp)
 
 import qshot
+from qshot import constants as c
 from qshot import api, Path
 import qshot.sm.slatepaths as slatepaths
 import qshot.programs.dragon.commands as dragon_commands
@@ -33,6 +34,22 @@ class Qtake(object):
 		address = hex(int(id(self)))
 		rpr = super(Qtake, self).__repr__().split(' object')
 		return '%s (%s) object%s' % (rpr[0], self.slate['code'], rpr[1])
+		
+
+	def paths2(self, layer='Beauty', takenum=1, local_shoot=None, moved=None, oslo=None):
+		import qshot.sm.slatepaths2 as slatepaths2
+		if local_shoot is None:
+			local_shoot = self.slate['local_shoot']
+		if moved is None:
+			moved = self.slate['moved']
+		#if moved:
+		#	local_shoot = False
+		if layer and not isinstance(layer, basestring):
+			layer, takenum = layer['layer'], layer['takenum']
+		return slatepaths2.SlatePaths(self.slate, layer=layer,
+									  takenum=takenum, local_shoot=local_shoot,
+									  moved=moved, oslo=oslo)
+	_get_slate_paths = paths2
 
 	def paths_local(self, layer='', takenum=1):
 		if layer and not isinstance(layer, basestring):

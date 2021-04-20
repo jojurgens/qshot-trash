@@ -6,9 +6,20 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 
+	import _qshot_bootstrap
+	parser = _qshot_bootstrap.global_argparse(name='Qshot', experimental=True)
+	gr = parser.add_argument_group('Main gui')
+	gr.add_argument('-fuckproject', default='')
+	gr.add_argument('-fuckpage', default='')
+	gr.add_argument('-fuckentity', default='')
+	gr.add_argument('-NAMESPACE', default='manage')
+	ARSE = parser.parse_args()
+
 	from _init_qt import _show_splashscreen
 	_qapp, _splashscreen = _show_splashscreen()
 else:
+	import _qshot_bootstrap
+	ARSE = _qshot_bootstrap.global_argparse(parse=True, name='Qshot', experimental=True)
 	_splashscreen = None
 
 import _qshot_bootstrap
@@ -19,10 +30,11 @@ import qshot.qt
 import main
 import misc
 
+
 def launch(parent=None, splashscreen=None, show=True, project='', errorlogger=''):
 	qshot.qt._patch_qsettings()
 
-	if _qshot_bootstrap.GLOBAL_ARGS.create_demo_project:
+	if ARSE.create_demo_project:
 		qshot.startup.create_demo_project()
 
 	if not misc.test_database_connection('noparent'):
@@ -53,7 +65,7 @@ def launch(parent=None, splashscreen=None, show=True, project='', errorlogger=''
 
 	if show:
 		gui.show()
-	qshot.report_message('Started Qshot %s' % qshot.__version__)
+	qshot.report_message('Started Qshot %s' % qshot.__version__, 'debug')
 	return appi, gui
 
 

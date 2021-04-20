@@ -190,8 +190,8 @@ def show_stacktrace(parent, err,
 	# whether to show repr of actual error
 	if isinstance(err, (list, tuple)):
 		err = err[0]
-	from qshot.lib.error_reporting import stacktrace
-	trace = stacktrace(err)
+	from qdebug import format_traceback
+	trace = format_traceback(err)
 	print('\n'.join(trace))
 
 	import qshot.qt.window as qtwin
@@ -207,23 +207,6 @@ def show_stacktrace(parent, err,
 	win.show()
 	if raise_exception:
 		raise type(err), err, sys.exc_info()[2]
-
-def simple_traceback(show_path=True):
-	import traceback
-	tb = [x for x in traceback.extract_stack()
-          if ('Wing' not in x[0]
-	          and 'wingide' not in x[0]
-	          and x[2] not in ('simple_traceback', 'report_rollbar_message',
-	                           'report_message', 'show_error'))]
-	simpletrace = []
-	for x in tb: # x = tb[0]
-		if not show_path:
-			filename = os.path.split(x[0])[-1].replace('.py','')
-		else:
-			filename = 'qshot/'+x[0].replace('\\', '/').split('/qshot/')[-1]
-		simpletrace.append('{filename} {line} {func}'
-	                       .format(filename=filename, line=x[1], func=x[2]))
-	return simpletrace
 
 def list_callable(filename, public_only=True, print_names=False, all_string=False):
 	"""http://stackoverflow.com/questions/139180/listing-all-functions-in-a-python-module"""

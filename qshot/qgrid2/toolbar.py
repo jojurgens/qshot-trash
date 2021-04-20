@@ -96,8 +96,8 @@ class ViewButtonsController(QtCore.QObject):
 			# groupingMenu
 			menu = qgrid_menus.GroupingMenu(self.buttonWidget,
 			                                viewController.appGrid,
-			                         	    viewController.COLUMNS, '',
-			                          	    viewController.gridView,
+			                                viewController.COLUMNS, '',
+			                                viewController.gridView,
 			                                showGroupingCommands = True)
 			butts['setGrouping'].setMenu(menu)
 

@@ -251,8 +251,8 @@ class NoteApplication(qshot.core.Application):
 		Args example: ::
 
 		 {'all_steps_hack': [{'entity_type': 'Step', 'code'='animatic', 'id': 110},
-		 					{'entity_type': 'Step', 'code'='editorial', 'id': 108},
-		 					...],
+							{'entity_type': 'Step', 'code'='editorial', 'id': 108},
+							...],
 		  'author': u'Jo',
 		  'auto_create_tasks': True,
 		  'content': 'This is the main text',

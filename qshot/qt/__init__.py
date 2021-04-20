@@ -22,7 +22,7 @@ done by merging the contents of QtWidgets and QtGui into one module.
 
 You can change the default, as long as you do it *before* importing any part of Qshot: ::
 
-   >>> _qshot_bootstrap.QT_VERSION = 'PySide2'
+   >>> _init_qt.QT_VERSION = 'PySide2'
    >>> # or...
    >>> _os.environ['QSHOT_QT_VERSION'] = 'PySide2'
    ...
@@ -54,13 +54,13 @@ __all__ = ['BlockAppSignals', 'NoCrashThread',
            'PainterSaveRestore', 'Qt', 'QtCore', 'QtGui', 'QtWidgets',
            'getWindowParent', 'isValid', 'isdeleted', 'loadUi', 'mayaWindow',
            'setObjectName2018', 'setPasteBuffer', 'set_windows_app_id', 'sipboken',
-           'QT_VERSION', '_PYQT', '_PYQT4', '_PYQT5', '_PYSIDE1', '_QT5']
+           'QT_VERSION', '_PYQT4', '_PYQT5', '_PYSIDE1', '_QT5']
 
 import os as _os, sys as _sys
 import logging as _logging
 import qshot as _qshot
-from _qshot_bootstrap import (QT_VERSION, _PYQT, _PYQT4, _PYQT5,
-                              _PYSIDE1, _PYSIDE2, _PYSIDE, _QT5)
+from _init_qt import (QT_VERSION, _PYQT4, _PYQT5,
+                      _PYSIDE1, _PYSIDE2, _PYSIDE, _QT5)
 _LOG = _logging.getLogger('qshot.qt')
 
 # -----------------------------------------------------------------------------

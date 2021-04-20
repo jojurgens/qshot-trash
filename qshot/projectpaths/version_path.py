@@ -31,7 +31,7 @@ def extract_path(version, fullres=False, movie=False,
 		path = version['path_movie']
 	else:
 		if not version['path_base']:
-			return ''
+			return (_Path(''), '') if splitroot else _Path('')
 		path = version['path_base']
 	root = os.path.normpath(root).replace('\\', '/')
 	path = os.path.normpath(path).replace('\\', '/')
@@ -102,10 +102,8 @@ def extract_path(version, fullres=False, movie=False,
 			else:
 				result = hq_path
 
-	if splitroot:
-		return _Path(root), result
-	else:
-		return _Path(root, result)
+	return (_Path(root), result) if splitroot else _Path(root, result)
+
 get_path = extract_path
 
 def movie_path(version, subdir=''):

@@ -3,7 +3,7 @@ import os, time, sys
 import warnings
 import qshot
 from qshot import C
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, QtCore, Qt, QT_VERSION
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.config as CONFIG
@@ -135,7 +135,7 @@ class GuiConfig(object):
 	def get_saved_settings(self):
 		tm = time.time()
 		_PREFSLOG.debug('')
-		if qshot.QT_VERSION=='PyQt4':
+		if QT_VERSION=='PyQt4':
 			self._fixStupidSettings()
 		exe = sys.executable.lower()
 

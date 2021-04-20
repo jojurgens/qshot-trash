@@ -1,5 +1,10 @@
 from __future__ import print_function
-import __main__
+
+
+__all__ = ['LoggedInUser',
+           'get_environment',
+          '_set_session_data']
+
 import os, sys
 import datetime as dt
 
@@ -8,15 +13,22 @@ sys.path.insert(0, opd(opd(__file__))) # sys.path hack allowed
 import _qshot_bootstrap
 sys.path.pop(0) # sys.path hack allowed
 
-__all__ = ['LoggedInUser',
-           'get_environment',
-          '_set_session_data']
+
+##import imp
+##VAGINA = False
+##opd = os.path.dirname
+##rootdir = opd(opd(__file__))
 
 
+### This function no longer does anything - as sys.path is updated by
+### `_qshot_bootstrap.set_sys_path()` when importing _qshot_bootstrap - but
+### we'll keep it for backwards compatibility
+##pass
 def startup():
 	if not _qshot_bootstrap.__started__:
 		_qshot_bootstrap.set_sys_path()
 		_qshot_bootstrap.__started__ = dt.datetime.now()
+
 
 def _maya_startup(maya_mel):
 	"""
@@ -242,7 +254,7 @@ def get_environment(sys_path=True, minimal=False):
 	            sqlalchemy_path       = os.path.dirname(str(sqlalchemy).split("'")[3]),
 	            syspath               = syspath,
 	            syspath2              = syspath2,
-	            mysql_host            = qshot.database_config.hostname,
+	            mysql_host            = qshot.database_config.url(),
 	            hostname              = _qshot_bootstrap.HOSTNAME,
 	            username              = _qshot_bootstrap.USERNAME,
 	            user                  = '',
@@ -276,7 +288,7 @@ def get_environment(sys_path=True, minimal=False):
 	           u'Started: {started}\n'
 	           u'Uptime: {uptime_pretty} ({uptime_seconds} seconds)\n'
 	           u'\n'
-	           u'DB Server: {mysql_host}'
+	           u'Database: {mysql_host}'
 	           u'\n'
 	           u'SqlAlchemy {sqlalchemy_version}\n'
 	           u'\nQt Binding: {qt_binding}\n'

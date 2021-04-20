@@ -75,7 +75,7 @@ class Grouping2018(object):
 		if isinstance(groupConf18, dict):
 			groupConf18 = [groupConf18]
 		if isinstance(groupConf18, basestring):
-			groupConf18 = 	[{'column': groupConf18, 'groupSort': [], 'rowSort': []}]
+			groupConf18 = [{'column': groupConf18, 'groupSort': [], 'rowSort': []}]
 		elif isinstance(groupConf18, (list, tuple)):
 			confClean = []
 			for c in groupConf18:

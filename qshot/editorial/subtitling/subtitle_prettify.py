@@ -42,12 +42,12 @@ from __future__ import print_function
 import srt_parse
 
 # Alternative dialogue prefixes. Since most monowidth fonts can't show them, don't rely on how they look in this sourcecode
-EM_DASH = u"\u2014" 			# — A hyphen that is slightly wider
-HORIZONTAL_DASH = u"\u2015" 	# ―	Same as EM Dash, but very wide
+EM_DASH = u"\u2014"             # — A hyphen that is slightly wider
+HORIZONTAL_DASH = u"\u2015"     # ―	Same as EM Dash, but very wide
 
 # Invalid, but might be used
-FIGURE_DASH = u"\u2012" 		# ‒	Supposed to be used as a "blank" digit since it has the same width
-EN_DASH = u"\u2013" 			# –	Supposed to be used as a break in sentences, shorter than EM but wider than a hyphen
+FIGURE_DASH = u"\u2012"         # ‒	Supposed to be used as a "blank" digit since it has the same width
+EN_DASH = u"\u2013"             # –	Supposed to be used as a break in sentences, shorter than EM but wider than a hyphen
 
 # And a list of all of them to match against. One letter only!
 DIALOGUE_PREFIXES = ["-", HORIZONTAL_DASH, EN_DASH, FIGURE_DASH, EM_DASH]

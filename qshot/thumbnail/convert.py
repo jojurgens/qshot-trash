@@ -223,11 +223,10 @@ def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
 	if stderr:
 		qshot.thumbnail._ERRORS['ImageMagickError'].append([stderr, locals()])
 		if error_handling=='report':
-			rollbar = qshot.get_rollbar()
 			try:
 				raise ImageMagickError(stderr)
 			except:
-				rollbar.report_exc_info(sys.exc_info())
+				qshot.report_exception()
 		elif error_handling=='strict':
 			raise ImageMagickError(stderr)
 		LOG.error(stderr)
@@ -237,11 +236,3 @@ def imagemagick_convert(source, dest, define='', resize=None, flagstring='',
 		LOG.info('Created thumbnail {} in {:.2f} seconds'.format(dest.name, time.time()-tm))
 
 	return dest
-
-if __name__=='__main__':
-	errlogger = qshot.rollbar()
-
-	try:
-		raise ImageMagickError('oh no')
-	except:
-		errlogger.repo

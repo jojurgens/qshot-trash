@@ -134,6 +134,7 @@ class Form(object):
 			#det ers to show in the completer
 			# once the user enters the tag editor
 			self.formValues['tagstr'] = GigaCache.get_columnvalues(self.entity_type, 'tagstr')
+			completer = QtGui.QCompleter(self.formValues['tagstr'], self.widget.gui.w_tagstr)
 			self.widget.gui.w_tagstr.setWords(self.formValues['tagstr'])
 			#self._setupCompleters()
 
@@ -150,6 +151,7 @@ class Form(object):
 class FormWidget(QtGui.QFrame):
 	formChanged = QtCore.Signal(dict)
 	formSaved = QtCore.Signal(dict)
+	_titleColumn = 'name'
 
 	def __init__(self, parent, daddy, uiClass):
 		QtGui.QFrame.__init__(self, parent)
@@ -209,11 +211,11 @@ class FormWidget(QtGui.QFrame):
 			return
 
 		for name, widget in self.widgets.items():
-			if name in values:
-				self.setWidgetValue(widget, name, values[name])
+			name, value = self._getValue(name, values)
+			self.setWidgetValue(widget, name, value)
 			if isinstance(widget, QtGui.QLineEdit):
 				widget.setCursorPosition(0)
-		self.gui.titleLabel.setText(values['name'])
+		self.gui.titleLabel.setText(values[self._titleColumn])
 		self._loadingForm = False
 
 	def fillCombos(self, values):
@@ -239,15 +241,24 @@ class FormWidget(QtGui.QFrame):
 			elif isinstance(widget, (QtGui.QSpinBox, QtGui.QDoubleSpinBox)):
 				qth.setValue2(widget, -1)
 				widget._defaultValue = None
-			elif isinstance(widget, QtGui.QDateEdit):
-				widget.setDate(QtCore.QDate.currentDate())
+			elif isinstance(widget, (QtGui.QDateEdit, QtGui.QDateTimeEdit)):
+				date = QtCore.QDateTime(QtCore.QDate(1900, 1, 1),
+										QtCore.QTime(0, 0, 0))
+				widget.setDateTime(date)
 				widget._defaultValue = None
+				widget.setEnabled(False)
 				if onOffCheckBox:
 					onOffCheckBox.setChecked(False)
 			return
 
+		if isinstance(widget, (QtGui.QDateEdit, QtGui.QDateTimeEdit)):
+			widget.setEnabled(True)
+
 		if isinstance(widget, SgTagsEditorWidget):
 			widget.add_tag
+		elif (isinstance(widget, QtGui.QTextBrowser)
+			  or (isinstance(widget, QtGui.QTextEdit) and widget.acceptRichText())):
+			widget.setHtml(value)
 		elif isinstance(widget, QtGui.QComboBox):
 			if value in (None,'',' ','  ','   '):
 				widget.setCurrentIndex(0)
@@ -257,6 +268,9 @@ class FormWidget(QtGui.QFrame):
 			qth.setValue2(widget, value)
 
 		widget._defaultValue = value
+
+	def _getValue(self, name, values):
+		return name, values.get(name)
 
 	# --------------------------------------------------------------------------
 	# SAVE FORM

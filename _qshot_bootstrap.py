@@ -1,8 +1,7 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-# deploy 3.3.1, 3.5_alpha27e
-__version__ = '3.3.4g'
+__version__ = '3.3.5'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
 
@@ -13,64 +12,124 @@ __started__ = None
 
 # =============================================================================
 
-_parser = _argparse.ArgumentParser(description="Evil FuckBall")
-_parser.add_argument('-style', default = 'dark',
-                     choices = ['dark', 'light'],
-                     type = str,
-                     help = 'Gui only. What Qt style to use.')
+def global_argparse(groups='all', parse=False, name='', experimental=False):
+	"""
+	A standardized arg parser with default Qshot arguments that can be reused by other scripts.::
 
-# Not implemented yet:
-##_parser.add_argument('-qt', default='pyqt4',
-##                     choices=['pyqt4', 'pyqt5', 'pyside2'],
-##                     help=('Gui only, Choose which Qt wrapper to use. Qshot will select'
-##                           ' PySide2 automaticaly when running in Maya, Nuke, Rv, etc.'
-##                           ' If PyQt4 can\'t be found, it will fall back to PyQt5, then PySide2'),
-##                     type=str)
-_parser.add_argument('-log_broadcast', action = 'store_true')
-_parser.add_argument('-log_print', action = 'store_true')
-_parser.add_argument('-logwindow', action = 'store_true')
-_parser.add_argument('-loglevel',
-                     default = 'WARN',
-                     choices=['NAG', 'DEBUG', 'INFO', 'WARN'])
-##parser.add_argument("-studio", nargs='?', default='',
-##                        help="Path to alternative version of studio-env. The default one is set system wide in PYTHONPATH")
-##parser.add_argument("-studio_args", nargs='?', default='',
-##                        help="Args that are passed on to studioenv")
+	   >>> parser = _qshot_bootstrap.global_argparse()
+	   >>> parser.add_argument('foobarf')
 
-_parser.add_argument('-sqlite',
-                     action = 'store_true',
-                     help = ("Run Qshot with Sqlite. By default, this uses an "
-                             "in-memory database, unless -sqlite_file is passed as well."))
+	"""
+	if groups!='all' and isinstance(groups, basestring):
+		if ',' in groups:
+			groups = [x.strip() for x in groups.split(',')]
+		else:
+			groups = [groups]
 
+	parser = _argparse.ArgumentParser(description=name)
 
-_parser.add_argument('-database',
-                     default = '',
-                     help = ("Specify database url - eg mysql://user:password@server:3306/databasename"))
+	if groups=='all' or 'gui' in groups:
+		gr = parser.add_argument_group('QShot Gui')
+		gr.add_argument('-style', default = 'dark',
+						choices = ['dark', 'light'],
+						type = str.lower,
+						help = 'Gui only. What Qt style to use.')
 
-_parser.add_argument('-sqlite_file',
-                     default = '',
-                     help = ("Path to an Sqlite file to use when -sqlite is passed as well.'"
-                             " If '.', use default db file in Qshot root folder.'"
-                             "' If file not not exist, it will be created and the schema will be initialized."))
+		gr.add_argument('-qt', default='pyqt4',
+						choices=['pyqt4', 'pyqt5', 'pyside', 'pyside2'],
+						type = str.lower,
+						help=('Gui only, Choose which Qt wrapper to use. Qshot will select'
+							  ' PySide2 automaticaly when running in Maya, Nuke, Rv, etc.'
+							  ' If PyQt4 can\'t be found, it will fall back to PyQt5, then PySide2'))
 
-_parser.add_argument('-create_demo_project',
-                     default = '',
-                     action = 'store_true')
-_parser.add_argument('-hore', help='Avoid stupid bugs',
-                     action = 'store_true')
+	if groups=='all' or 'database' in groups:
+		gr = parser.add_argument_group('Database')
+		gr.add_argument('-database',
+						default = '',
+						help = ("Specify database url - eg mysql://user:password@server:3306/databasename"))
 
-_parser.add_argument('-coverage',
-                     help=('Run with Coverage. Output is saved to main Qshot folder'
-                           ' unless -coverage_path is given. Note that this must'
-                           ' be implemented manually in each script tat wants to use Coverage.'),
-                     action = 'store_true')
+		gr.add_argument('-testdb', action='store_true',
+						help = "Use the standard test database - currently qshot4_dev")
 
-##_parser.add_argument('-coverage_path', default='', doc='Not implemented')
+		if experimental:
+			gr.add_argument('-sqlite',
+							action = 'store_true',
+							help = ("Run Qshot with Sqlite. By default, this uses an "
+									"in-memory database, unless -sqlite_file is passed as well."))
 
+			gr.add_argument('-sqlite_file',
+						default = '',
+						help = ("Path to an Sqlite file to use when -sqlite is passed as well.'"
+								" If '.', use default db file in Qshot root folder.'"
+								"' If file not not exist, it will be created and the schema will be initialized."))
 
-GLOBAL_ARGS, _UNKOWN_ARGS = _parser.parse_known_args()
+			gr.add_argument('-create_demo_project',
+							default = '',
+							action = 'store_true')
 
-GUI_STYLE = GLOBAL_ARGS.style
+	if groups=='all' or 'logging' in groups:
+		gr = parser.add_argument_group('Logging')
+		gr.add_argument('-log_broadcast', action = 'store_true')
+		gr.add_argument('-log_print', action = 'store_true')
+		gr.add_argument('-logwindow', action = 'store_true')
+		gr.add_argument('-loglevel',
+			            default = 'WARN',
+			            choices=['NAG', 'DEBUG', 'INFO', 'WARN'])
+		if experimental:
+			gr.add_argument('-coverage',
+							help=('Run with Coverage. Output is saved to main Qshot folder'
+								  ' unless -coverage_path is given. Note that this must'
+								  ' be implemented manually in each script tat wants to use Coverage.'),
+							action = 'store_true')
+
+			##parser.add_argument('-coverage_path', default='', doc='Not implemented')
+	if parse:
+		args, unknown = parser.parse_known_args()
+		return args
+	return parser
+
+def simple_argparse(echo=False):
+	""" Returns ``sys.argv`` as a dict, and optionally pretty prints args. We
+	use this in a few places to avoid problems when calling a script with
+	``-h``, which may lead to help being printed too early if argparse
+	arguments are defined in multiple places. """""
+	text = []
+	args = sys.argv[1:]
+	dct = {}
+	#if len(args)>1:
+	if echo:
+		print('python %s' % sys.argv[0])
+	if 1:
+		y = -1
+		for i in args:
+			if y>len(args)-1:
+				break
+			if y!=len(args)-1 and args[y+1].startswith('-'):# and  args[y]!='-audio_offset':
+				if echo:
+					print('   ' + args[y])
+				dct[args[y][1:]] = True
+				y += 1
+				text.append(args[y])
+			elif y==len(args)-1:
+				dct[args[y][1:]] = True
+				if echo:
+					print('   %s' % args[y])
+				text.append(args[y])
+				break
+			else:
+				key, value = args[y], args[y+1].strip()
+				dct[key[1:]] = value
+				if ' ' in value:
+					value = '"%s"' % value
+				if echo:
+					print('   %s %s' % ((key, value)))
+				text.append('%s %s' % ((key, value)))
+				y = y+2
+	if echo:
+		print('python %s %s' % (sys.argv[0], ' '.join(text)))
+	return dct
+
+GUI_STYLE = 'dark'
 
 # =============================================================================
 
@@ -82,8 +141,8 @@ if USERNAME=='jo':
 HOSTNAME = socket.gethostname().lower()
 
 DEV = False # USERNAME=='jo.jurgens' and 'dev' in __file__
-DEBUGMODE = USERNAME=='jo.jurgens'# and 'dev' in __file__
-KARDEMOMME_FIXES = HOSTNAME=='stasjon109' or HOSTNAME.startswith('kr')
+DEBUGMODE = USERNAME=='jo.jurgens'
+KARDEMOMME_FIXES = HOSTNAME.startswith('kr') # or HOSTNAME=='stasjon109'
 CACHE_THUMBNAILS = HOSTNAME.startswith('kr')
 
 # Used when saving qt settings. Only update this when the settings need to be cleared.
@@ -112,15 +171,9 @@ try:
 		if (getattr(deploy_config, _k) or 'xxxxx') in PACKAGE_ROOT:
 			__deploy__ = _k
 			break
-	_EXTERNAL_PACKAGES = os.path.join(deploy_config.ROOT, 'packages')
 	del _k
 except ImportError:
 	deploy_config = None
-	if 'qshot-dev' in PACKAGE_ROOT:
-		__deploy__ = 'dev'
-	elif 'qshot_testing' in PACKAGE_ROOT:
-		__deploy__ = 'qshot_testing'
-	_EXTERNAL_PACKAGES = None
 
 ROOT = os.path.join(PACKAGE_ROOT, 'qshot') #
 if deploy_config:
@@ -134,9 +187,6 @@ else:
 
 VENDOR_DIR   = os.path.normpath(os.path.join(PACKAGE_ROOT, 'external')) # ...qshot_deploy\qshot3-x\external
 _PACKAGES_DIR = os.path.normpath(os.path.join(PACKAGE_ROOT, 'packages')) # qload, qpath, qsnap -  qshot_deploy\qshot3-x\packages
-##PACKAGES = {
-##    'logview': os.path.normpath(os.path.join(_EXTERNAL_PACKAGES, 'logview'))
-##}
 EXTERNAL_C   = r'C:\qvisten_pipeline\python\py27-x64'
 EXTERNAL_S   = r'S:\pipeline\external\python\site-packages'
 
@@ -155,24 +205,23 @@ def set_sys_path():
 	syspath2.append(EXTERNAL_C)   # C:\qvisten_pipeline\python\py27-x64
 	syspath2.append(_PACKAGES_DIR) # ...qshot_deploy\qshot3-x\packages
 
-	if _EXTERNAL_PACKAGES:
-		# Heavy duty hacking - one of them refactors, you know
-		# Add the Qshot specific versions of a few packages.
-		# For the release version, we'll use the default ones
-		if not any(['qtemplates' in f for f in sys.path]):
-			syspath2.append(os.path.normpath(_EXTERNAL_PACKAGES + '/qtemplates'))
-		if not any(['qpath' in f for f in sys.path]):
-			syspath2.append(os.path.normpath(_EXTERNAL_PACKAGES + '/qpath'))
+	if deploy_config:
+		# Add the Qshot specific versions of a few packages. These also exist
+		# under S:/pipeline/qscripts, but we use the shot deploy versions here
+		for pkg in ('qdebug', 'qtemplates', 'qpath'):
+			if not any([pkg in f for f in sys.path]):
+				syspath2.append(deploy_config.SYS_PATH[pkg])
 	else:
 		# Brutal hacking - figure out how to do this w studio.env later
 		syspath2.append(r'S:\pipeline\qscripts\qtemplates\qtemplates-dev')
 		syspath2.append(r'S:\pipeline\qscripts\qpath\qpath-dev')
+		syspath2.append(r'S:\pipeline\qscripts\qdebug\qdebug-dev')
 
 	if (KARDEMOMME_FIXES
 		and HOSTNAME!='stasjon109'
-		and _EXTERNAL_PACKAGES + '\\studio' not in sys.path):
+		and deploy_config.SYS_PATH['studio'] not in sys.path):
 		print('Add local studio-master to sys.path')
-		syspath2.insert(1, _EXTERNAL_PACKAGES + '\\studio')
+		syspath2.insert(1, deploy_config.SYS_PATH['studio'])
 	elif not any(['/studio/studio' in p.replace('\\', '/') for p in sys.path]):
 			print('Add studio-master to sys.path')
 			syspath2.append(r'S:\pipeline\qscripts\studio\studio-master')
@@ -218,10 +267,7 @@ else:
 
 # If running from a pyw file, disable stdout, as this can sometimes cause
 # 'Bad File Descriptor' errors.
-# June 2018 - suddenly started getting crashes with this. Turned it off for a while
-_STDUT_TO_NULLHANDLER = 'pythonw' in sys.executable.lower()
-
-if _STDUT_TO_NULLHANDLER:
+if 'pythonw' in sys.executable.lower():
 	class _SwallowStdX:
 		def write(self, string):
 			string #breakpoint
@@ -250,12 +296,7 @@ _IS_HOUDINI = 'houdini' in _executable
 _IS_RV = 'rv' in _executable
 ERRORLOGGER = 'rollbar'
 
-del(_executable)
-# =============================================================================
-
-import _init_qt
-(QT_VERSION, _PYQT, _PYQT4, _PYQT5, _PYSIDE1, _PYSIDE2, _PYSIDE, _QT5) \
-    = _init_qt.set_qt_globals()
+del _executable
 
 # =============================================================================
 
@@ -373,11 +414,18 @@ def bootstrap_sqalchemy():
 		warnings.filterwarnings("ignore", message=annoying_warning)
 	return sqlalchemy
 
-if __name__=='__main__':
-	from qshot.qt import QtGui,Qt,QtCore
-	qapp = QtGui.QApplication([])
-	print(123)
-	thread = background_import()
-	thread2 = background_import()
-	print(234)
-	qapp.exec_()
+##
+### *****************************************************************************
+### =============================================================================
+### -----------------------------------------------------------------------------
+### .............................................................................
+##
+### Add a few things to sys.path. This is required for Qshot to work properly,
+### but should only ever be done here - not all over the place in the code
+##set_sys_path()
+##__started__ = datetime.datetime.now()
+##
+### .............................................................................
+### -----------------------------------------------------------------------------
+### =============================================================================
+### *****************************************************************************

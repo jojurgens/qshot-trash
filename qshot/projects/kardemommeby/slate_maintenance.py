@@ -11,9 +11,12 @@ if __name__=='__main__':
 
 from qshot import api
 import qshot.api.slate as api_slate
-from qshot.sql.model import Slate, Shot, Task, Take
+from qshot.sql.model import Slate, Shot, Task, Take, Note
 import qshot.sql.events
 import qshot.sql.helpers as sqh
+
+from six import (string_types, text_type, integer_types, binary_type,
+				 viewitems, viewkeys, viewvalues)
 
 ##DRY_RUN = 'dev' in __file__.lower()
 DRY_RUN = False
@@ -248,8 +251,8 @@ def set_slate_dates(project_id, in_progress=False, ignore_task_status=True):
 		for t in sl.takes:
 			start_times[t.started] = t
 			finish_times[t.finished] = t
-		start_times  = sorted([dt for dt in start_times.keys() if dt])
-		finish_times = sorted([dt for dt in finish_times.keys() if dt])
+		start_times  = sorted([dt for dt in viewkeys(start_times) if dt])
+		finish_times = sorted([dt for dt in viewkeys(finish_times) if dt])
 
 		if start_times and sl.shoot_start != start_times[0]:
 			print(u'    Set start date on %s to %s' % (sl.code, start_times[0]))
@@ -460,7 +463,7 @@ def __shots_to_slates(project_id):
 	shots = m.Shot.find(m.Shot.project_id==project_id,
 						joinedload=['sequence', 'takes', 'assets'])
 	slates = []
-	for i, s in enumerate(shots):
+	for i, s in enumerate(shots)e:
 		if not s.shotgroup_id:
 			if i % 100 == 0:
 				print(s)
@@ -471,7 +474,22 @@ def __shots_to_slates(project_id):
 	slates[0].commit()
 """
 
-
+def sync_slate_shot_notes(project_id):
+	notes = Note.find(Note.project_id==project_id,
+	                  Note.slates.any(),
+	                  joined_load='shots')
+	print('Found %i notes')
+	notes = sorted(notes, key=lambda n: n.slates[0].code)
+	for n in notes:
+		if not n.subject.startswith('Imported take into') or n.subject=='Rejected: Missing Lens Data':
+			if not n.shots:
+				n.step = 'shoot'
+				print(n.slates[0].code, [s.code for s in n.slates[0].shots], n.subject, '----', n.content)
+				#print('No shots: %s' % n)
+				#if n.subject in ('test', 'zxdvas'):
+				#	n
+				n.shots = n.slates[0].shots
+	n.commit()
 
 def run(operation, project_id=1008):
 	timing = []
@@ -488,7 +506,8 @@ def run(operation, project_id=1008):
 		'all', 'omit_orphan_slates', 'set_shot_takes', 'make_slates_for_new_shots',
 		'sync_slate_takes', 'sync_slates_assets', 'set_task_status', 'rename_slates',
 		'set_name_and_count_columns', 'disconnect_orphan_slates', 'fix_take_thumbnails',
-		'sync_shot_tags', 'cleanup_shots', 'set_take_status', 'set_slate_dates'):
+		'sync_shot_tags', 'cleanup_shots', 'set_take_status', 'set_slate_dates',
+	    'sync_slate_shot_notes'):
 			raise qshot.ArgumentError('Unknown operation: '+operation)
 
 	if operation=='rename_slates':
@@ -537,6 +556,9 @@ def run(operation, project_id=1008):
 
 	if operation in ('all', 'set_take_slatenamestatus'):
 		_run_command('set_take_slatenamestatus')
+
+	if operation in ('all', 'sync_slate_shot_notes'):
+		_run_command('sync_slate_shot_notes')
 
 	if operation in ('all', ''):
 		timing.sort()

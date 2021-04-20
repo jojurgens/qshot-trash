@@ -1,7 +1,20 @@
 qshot
 =====
 
-The pipeline that ate Tokyo
+Now with new and better bugs
+
+3.3.5
+* Submit version movies
+* Submit Rv session movies
+* Suhbmit slate conform
+* Sync Users, Computers and Perojects with FileMaker
+* Improved global argparse system
+* Better slatepaths2
+* Mov playback fixes
+* Moving stuff to QDebug
+* Cleanup Qt imports
+* Py3 fixes
+
 
 3.3.4
 * EntityForm refactor (User, Candidates, Computer, Slate):

@@ -1,36 +1,36 @@
-import _qshot_bootstrap as _qs
+import _init_qt
 
 # Deleted various debugging functionality, mainly borrowed from Tank.
 # Adds monitor_qobject_lifetime to all widgets
 # Last seen in 413207b51c5aec2ee6a601cfe9856425fe766317
 
-if _qs._PYQT4:
+if _init_qt._PYQT4:
 	from PyQt4.QtGui import *
 
-elif _qs._PYQT5:
+elif _init_qt._PYQT5:
 	from PyQt5.QtGui import *
 	from PyQt5.QtWidgets import *
 	from PyQt5 import QtCore
 
-elif _qs._PYSIDE1:
+elif _init_qt._PYSIDE1:
 	from PySide.QtGui import *
 
-elif _qs._PYSIDE2:
+elif _init_qt._PYSIDE2:
 	from PySide2.QtGui import *
 	from PySide2.QtWidgets import *
 	from PySide2 import QtCore
 
-if _qs._QT5:
+if _init_qt._QT5:
 	QAbstractProxyModel = QtCore.QAbstractProxyModel
 	QSortFilterProxyModel = QtCore.QSortFilterProxyModel
 	QItemSelection = QtCore.QItemSelection
 	QItemSelectionModel = QtCore.QItemSelectionModel
 	QItemSelectionRange = QtCore.QItemSelectionRange
-	if _qs.QT_VERSION=='PyQt5':
+	if _init_qt.QT_VERSION=='PyQt5':
 		QStringListModel = QtCore.QStringListModel
 	del(QtCore)
 
-if not _qs._PYQT4:
+if not _init_qt._PYQT4:
 	def _setMargin(self, value):
 		"""Adds a setMargin(n) method. This is obsolete in Qt 4.3, but still available in PyQt4"""
 		self.setContentsMargins(value,value,value,value)
@@ -56,7 +56,7 @@ if not _qs._PYQT4:
 	QWidget.topLevelWidget =  topLevelWidget
 
 
-if _qs._QT5:
+if _init_qt._QT5:
 	QHeaderView.setMovable = QHeaderView.setSectionsMovable	#lambda *x: deprecatedMethod('QHeaderView.setMovable', *x)
 	QHeaderView.setClickable = QHeaderView.setSectionsClickable #lambda *x: deprecatedMethod('QHeaderView.setClickable', *x)
 	QHeaderView.setResizeMode = QHeaderView.setSectionResizeMode #lambda *x: deprecatedMethod('QHeaderView.setClickable', *x)

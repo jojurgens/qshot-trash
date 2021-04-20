@@ -177,7 +177,7 @@ def _on_qobject_destroyed(obj, objectName, parentName, uid):
     if not parentName:
         print('DESTROYING A POOR ORPHAN: '+objectName)
     print("DESTROYED %s - parent: %s" % (objectName, parentName))
-##    if qshot.QT_VERSION=='PySide2':
+##    if qshot.qt.QT_VERSION=='PySide2':
 ##        # In PySide2, we get 'Internal C++ object (QLabel) already deleted'
 ##        # when calling obj.parent() or obj.children()
 ##        print("DESTROYED %s - parent: %s" % (objectName, parentName))

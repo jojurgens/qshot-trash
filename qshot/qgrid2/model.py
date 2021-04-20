@@ -601,12 +601,6 @@ class TreeModel(_TreeModelCore):
 ##		if self.savedSettings.grouping() and grouping:
 ##			assert self.savedSettings.grouping() == grouping
 		self.setupModelData(caller+'Mod.setGrouping > ')
-## DONT SORT
-##- 		sort = self.modelSortConfig
-##- 		try:
-##- 			self.sort(sort['num'], sort['direction'])
-##- 		except:
-##- 			print 'Model.setGrouping() - sort error'
 
 
 	##@_timing.model_timing

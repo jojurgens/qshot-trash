@@ -1134,7 +1134,7 @@ class _ViewBase(_DragDropMixin):
 		self.TIMER_GET_SELECTED_count += 1
 		#print self.TIMER_GET_SELECTED_count, self.TIMER_GET_SELECTED
 		if time.time()-TM > 0.2:
-			print('Get selection %s' % time.time()-TM)
+			print('Get selection %s' % (time.time()-TM))
 		return rows
 
 	def __printSelection(self):

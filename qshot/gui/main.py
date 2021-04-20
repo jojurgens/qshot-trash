@@ -27,10 +27,6 @@ qt.widgets.editDataTable kind'a broken
 multi-edit > tags doesn update grid
 Task Rv playback broken
 Tripletex button shows wrongness (Knerten, not Sabel)
-
-`qshot.core.support.ErrorLogger` and `qshot.lib.error_reporting.ErrorLogging`
-are fairly identical. Don't think qshot.lib.error_reporting is used much, except by @catch_errors
-
 """
 
 # MAYA BUGS
@@ -61,8 +57,6 @@ Fix Show Selected
 "Mark" shots
 """
 
-
-
 import os, sys, time
 import warnings
 import weakref
@@ -78,14 +72,25 @@ if __name__=='__main__':
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del(x,imp)
 
-	import _qshot_bootstrap, _init_qt
+	import _qshot_bootstrap
+	import _init_qt
+
+	parser = _qshot_bootstrap.global_argparse(name='Qshot', experimental=True)
+	#gr = parser.add_argument_group('Main gui')
+	#gr.add_argument('-project', default='')
+	#gr.add_argument('-page', default='')
+	#gr.add_argument('-entity', default='')
+	ARSE = parser.parse_args()
+
 	_qapp, _SPLASHSCREEN = _init_qt.show_qshot_splashscreen()
 
 	# Start logging as early as possible
-	_LOGLEVEL = _qshot_bootstrap.setup_logging()
+	_qshot_bootstrap.setup_logging()
 	import qshot.loggers2 as loggers2
 	loggers2.QSHOT_LOGGER.critical('CLEAR_LOG')
 else:
+	import _qshot_bootstrap
+	ARSE = _qshot_bootstrap.global_argparse(parse=True)
 	import qshot.loggers2 as loggers2
 	from _init_qt import SPLASHSCREEN as _SPLASHSCREEN
 
@@ -189,7 +194,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 
 		# make sure database connection works. If not, an error message will be
 		# shown, and the mainWindow won't be built
-		if qshot.QT_VERSION != 'PyQt5':
+		if qshot.qt.QT_VERSION != 'PyQt5':
 			check_db = misc.test_database_connection(self)
 			if not check_db:
 				_SPLASHSCREEN.hide()
@@ -330,7 +335,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 				        ' will not be saved when Qshot quits.')
 			QtGui.QMessageBox.warning(self, 'Demo Warning', msg)
 
-		if _qshot_bootstrap.GLOBAL_ARGS.database:
+		if ARSE.database:
 			msg = ('QShot is running with a test database. Data will not be visible'
 				   ' in normal Qshot, so go crazy and break things!'
 				   '\nKeep in mind that data may be restored to default at any moment,'
@@ -989,12 +994,10 @@ if __name__=='__main__':
 	# -sqlite -sqlite_file . -create_demo_project
 	# -database mysql://Qshot_root:@qman.qvisten.no:3306/qshot4
 	# -database mysql://root:WoZZ3mnqY7wtOoOI8viv@10.1.0.49:3306/qshot4_migration
-	# -database mysql://qshot_user:brusen-dyrket-Qvisten-99@10.1.0.42:3306/qshot4
+	# -database mysql://qshot_user:brusen-dyrket-Qvisten-99@10.1.0.42:3306/qshot4_dev
 
 	# python C:\qvisten_pipeline\qshot\qshot-master\qshot\gui\main.py -database mysql://root:WoZZ3mnqY7wtOoOI8viv@10.1.0.49:3306/qshot4_migration
-	if _qshot_bootstrap._UNKOWN_ARGS:
-		raise RuntimeError('unrecognized arguments: %s' % ', '.join(_qshot_bootstrap._UNKOWN_ARGS))
-	elif _qshot_bootstrap.GLOBAL_ARGS.coverage:
+	if ARSE.coverage:
 		_run_with_coverage()
 	else:
 		main()

@@ -391,10 +391,9 @@ class CheckBox(QtGui.QCheckBox, Base):
 		Base.__init__(self, text=text, checked=checked, **kwargs)
 
 class RadioButton(QtGui.QRadioButton, Base):
-	def __init__(self, parent, value=None, **kwargs):
+	def __init__(self, parent, text='', checked=None, **kwargs):
 		QtGui.QRadioButton.__init__(self, parent)
-		kwargs['checked'] = value not in (None, False, 0)
-		Base.__init__(self, **kwargs)
+		Base.__init__(self, text=text, checked=checked, **kwargs)
 
 class TextBrowser(QtGui.QTextBrowser, Base):
 	def __init__(self, parent, **kwargs):

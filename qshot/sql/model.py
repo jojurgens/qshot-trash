@@ -88,6 +88,10 @@ import helpers as sqh
 from qshot.entities.version.model import Version
 import qshot.gui.tooltips as tooltips
 
+from six import (string_types, text_type, integer_types, binary_type,
+				 viewitems, viewkeys, viewvalues)
+
+
 import warnings as _warnings
 _warnings.filterwarnings('ignore',
                          '^Unicode type received non-unicode bind param value',
@@ -308,7 +312,7 @@ class User(_b.EntityBase, DeclarativeBase,
 		name = self.login if self.login else (self.shortname if self.shortname else self.code)
 		return u"<%s(login='%s', id=%s) at %s>"\
 		       % (self.__class__.__name__, self.login, self.id,
-		          str(hex(id(self)).upper().replace('X', 'x'))[0:-1])
+		          binary_type(hex(id(self)).upper().replace('X', 'x'))[0:-1])
 
 	@sq.orm.validates('firstname')
 	def _validate_firstname(self, key, value):
@@ -441,7 +445,7 @@ class Asset(_b.EntityBase, DeclarativeBase,
 		except:
 			pass
 
-		self._path_meta = str(meta)
+		self._path_meta = binary_type(meta)
 		return meta
 
 	@sq.orm.validates('type')
@@ -607,6 +611,9 @@ class Computer(_b.EntityBase, DeclarativeBase):
 	linux               = sq.Column(sq.Boolean,       default=0)
 	comprank            = sq.Column(sq.Integer,       default=0)
 	fm                  = sq.Column(sq.Integer,        nullable=True, doc='ID of corresponding entry in FileNaker')
+	fm_note             = sq.Column(sq.String(255),   default='')
+	os                  = sq.Column(sq.String(100),   default='')
+	gpu                 = sq.Column(sq.String(200),   default='')
 	# DELETE FROM eventlog WHERE entity_type = 'Computer' AND attribute_name IN ('last_boot_up_time', 'spiceworks_id')
 
 # =============================================================================
@@ -646,7 +653,7 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 
 	@sq.orm.validates('tagstr')
 	def _validate_audio(self, key, value):
-		if str(value).lower()=='final':
+		if binary_type(value).lower()=='final':
 			self.status = 'fin'
 		return value
 
@@ -851,7 +858,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 
 	@sq.orm.validates('sched_unit')
 	def _validate_sched_unit(self, key, value):
-		if isinstance(value, (int,long)) and value < 0:
+		if isinstance(value, integer_types) and value < 0:
 			value = None
 		return value
 
@@ -884,7 +891,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 		if not self.tagstr:
 			self.tagstr = value
 		else:
-			tags = map(unicode.lower, self.tagstr.split(qshot.constants.TAG_SEPARATOR))
+			tags = map(text_type.lower, self.tagstr.split(qshot.constants.TAG_SEPARATOR))
 			if value.lower() not in tags:
 				self.tagstr += qshot.constants.TAG_SEPARATOR+value
 
@@ -892,11 +899,12 @@ class Shot(_b.EntityBase, DeclarativeBase,
 		if not key and isinstance(value, dict):
 			# replace existing metadata
 			for k, v in value.items():
+				types = list(string_types) + list(integer_types) + [float, dt.date, dt.datetime]
+				#(basestring, int, float, long dt.date, dt.datetime)
 				if v is not None \
-				   and not isinstance(v, (basestring, int, float, long,
-				                          dt.date, dt.datetime)):
-					value[k] = str(v)
-			self._metadata = unicode(value)
+				   and not isinstance(v, types):
+					value[k] = binary_type(v)
+			self._metadata = text_type(value)
 		else:
 			metadata = eval(self._metadata) if self._metadata else {}
 			metadata[key] = key
@@ -1251,7 +1259,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 				attached = eval(attachment)[0][0]
 				note_thumb=qshot.thumbnail.extract_thumbnail(n)
 				if note_thumb != attached:
-					n._thumbnail = str(attached)
+					n._thumbnail = binary_type(attached)
 					return
 			except:
 				pass
@@ -1455,7 +1463,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 	@sq.orm.validates('step')
 	def _validate_step(self, key, value):
 		if value:
-			if not isinstance(value, basestring):
+			if not isinstance(value, string_types):
 				if isinstance(value, dict):
 					value = value['code']
 				elif hasattr(value, 'code'):
@@ -1845,7 +1853,7 @@ class ProjectFile(_b.EntityBase, DeclarativeBase,
 	def _validate_data(self, key, value):
 		# code is usually the entire absolute path.
 		# We extract path_base from it, unless it already has been set
-		value = str(value).replace('\\','/')
+		value = binary_type(value).replace('\\','/')
 		if not self.path_base:
 			import qshot.projectpaths.resolve_path as resolve_path
 			self.path_base = resolve_path.chop_project(value, self.project.path_root)
@@ -2102,7 +2110,7 @@ class ColumnSchema(Base, DeclarativeBase, _b.ProjectLink_mixin):
 	gui_visible     = sq.Column(sq.Boolean, default=True)
 
 	def __repr__(self):
-		return str("%s('%s', id=%s)"  % (self.__tablename__, self.code, self.id))
+		return binary_type("%s('%s', id=%s)"  % (self.__tablename__, self.code, self.id))
 
 
 class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
@@ -2121,7 +2129,7 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 		super(CustomColumn, self).__init__()
 		for etype, entity in (('shot', shot), ('asset',asset),
 	                          ('project',project)):
-			if isinstance(entity, (int, long)):
+			if isinstance(entity, integer_types):
 				setattr(self, etype+'_id', entity)
 			else:
 				setattr(self, etype, entity)
@@ -2132,7 +2140,7 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 
 	def __repr__(self):
 		try:
-			return str("%s('%s'='%s')" \
+			return binary_type("%s('%s'='%s')" \
 		               % (self.__tablename__, self.code, self.value))
 		except UnicodeEncodeError:
 			return ("%s('%s'=<unicode>)" \
@@ -2152,14 +2160,14 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 			self.datetime_value = value
 		elif self.schema.datatype=='assetlist':
 			if isinstance(value, (list, tuple)):
-				value = ','.join(map(str, value))
-			elif isinstance(value, (int, long)):
-				value = str(value)
-			elif not isinstance(value, basestring):
+				value = ','.join(map(binary_type, value))
+			elif isinstance(value, integer_types):
+				value = binary_type(value)
+			elif not isinstance(value, string_types):
 				raise TypeError('assetlist')
 		elif self.schema.datatype!='str':
 			raise qshot.exc.SchemaError("Unknown datatype '%s'" % self.schema.datatype)
-		return unicode(value)
+		return text_type(value)
 
 sqh.setup_one_to_many(ColumnSchema, CustomColumn, one_attr='schema')
 sqh.setup_one_to_many(Shot, CustomColumn)
@@ -2419,14 +2427,14 @@ TABLE_IDS = {
 # -----------------------------------------------------------------------------
 
 TABLES = {}
-for k, v in locals().items():
+for k, v in viewitems(locals().copy()):
 	if hasattr(v, '__tablename__'):
 		TABLES[k] = v
 
-_PROJECTABLE = [t for t in TABLES.values() if issubclass(t, _b.ProjectLink_mixin)]
+_PROJECTABLE = [t for t in viewvalues(TABLES) if issubclass(t, _b.ProjectLink_mixin)]
 
 _HAS_THUMBNAIL = dict((t.__tablename__,t)
-                      for t in TABLES.values() if issubclass(t, _b.Thumbnail_mixin))
+                      for t in viewvalues(TABLES) if issubclass(t, _b.Thumbnail_mixin))
 _HAS_THUMBNAIL['PublishEvent'] = PublishEvent
 _HAS_CUSTOM_COLUMNS = ['Shot']
 # -----------------------------------------------------------------------------

@@ -116,6 +116,7 @@ class QTakeWindow(QtGui.QMainWindow):
 		self.form.slateUpdatedSignal.connect(self.saveSlateData)
 		self.form.shootFrameSignal.connect(self.createMockFrame)
 		self.form.setSlateStatusSignal.connect(self.setSlateStatus)
+		#self.form.refreshPaths.connect(self._setPaths)
 
 		self.takeBox = takebox.TakeWidget(self)
 		self.gui.takeBoxLayout.addWidget(self.takeBox)
@@ -124,6 +125,7 @@ class QTakeWindow(QtGui.QMainWindow):
 		self.takeBox.setTakeStatusSignal.connect(self.setTakeStatus)
 		self.takeBox.openDirSignal.connect(self._openDirCommand)
 		self.takeBox.launchDragonSignal.connect(self._launchDragonCommand)
+		self.takeBox.takeSelectedSignal.connect(self._setPaths)
 
 		self.gui.showPathsButton.clicked.connect(self.showPathsDialog)
 		self.gui.copyLocalPathButton.clicked.connect(lambda: self.copyPath(self.gui.f_path.text()))
@@ -143,8 +145,14 @@ class QTakeWindow(QtGui.QMainWindow):
 		self._setPaths()
 
 	def _setPaths(self):
-		self.gui.f_path.setText(self.app.paths_local().scene_dir)
-		self.gui.f_path_server.setText(self.app.paths_server().scene_dir)
+		selected = self.takeBox._selectedTakes()
+
+		if selected:
+			self.gui.f_path.setText(self.app.paths_local(*selected[0]).take_dir)
+			self.gui.f_path_server.setText(self.app.paths_server(*selected[0]).take_dir)
+		else:
+			self.gui.f_path.setText(self.app.paths_local().scene_dir)
+			self.gui.f_path_server.setText(self.app.paths_server().scene_dir)
 
 	def restoreWindowSettings(self): #228b saveSlateData restore settings
 		self._log.debug('')
@@ -309,7 +317,7 @@ class QTakeWindow(QtGui.QMainWindow):
 				   'shooting, but please alert Jo immediately.<br><br>'
 				   '\nIn either case, please email the complete message below to jo@qvisten.no')\
 			% str(err)
-		from qshot.lib.error_reporting import stacktrace
+		from .format_traceback import format_traceback
 		trace = stacktrace(err)
 		print(u'\n'.join(trace))
 
@@ -429,6 +437,7 @@ if __name__=='__main__':
 	    'project_id': 1008L,
 	    'projectname': 'kardemommeby',
 		'status': 'wtg',
+		'entity_type': 'Slate'
 	}
 ##	SLATE.update({
 ##	    'focal_length': 35.0,

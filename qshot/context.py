@@ -267,7 +267,7 @@ class Context(object):
 ##			text += ", <Task {0}/{1} ({2}/{3})>".format(self.task['code'],
 ##			                                            self.task['id'],
 ##			                                            self.task['step'],
-##			                  	                          self.task['status'])
+##			                                            self.task['status'])
 ##		text += ')'
 ##		return text
 	def to_entity(self, entity_type):

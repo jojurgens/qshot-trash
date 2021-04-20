@@ -119,6 +119,16 @@ class PlaybackMixin(object):
 
 		return rrvv
 
+	def getRvSession(self, slectedOnly=True):
+		rv = self.cmd_play(slectedOnly=slectedOnly, do_play=False)
+		try:
+			session = rv.playlist.get_input(rvpush=False)
+			return rv, session
+		except Exception as err:
+			self.app18.show_error(err.__class__.__name__, unicode(err))
+			return None, None
+
+
 
 class PlaybackSettingsMenu(SettingsMenu):
 	_log = logging.getLogger(__name__+'.PlaybackSettingsMenu')
@@ -297,10 +307,10 @@ class PlaybackSettingsMenu(SettingsMenu):
 		self._actionGroups['proxy_fullres'] = QtGui.QActionGroup(self, enabled=True)
 		self._actionGroups['proxy_fullres'].setExclusive(True)
 
-		formatMenu =  QtGui.QMenu(self)
-		formatMenu.setTitle("Highres/Proxy/Mov")
+		formatMenu = self##QtGui.QMenu(self)
+		##formatMenu.setTitle("Highres/Proxy/Mov")
 		#tip_proxy   = 'Play compressed proxy/lowres version (usually jpg/png)'
-
+		self.addSeparator()
 		# proxy
 		self.createAction('Use Proxy (jpg/png/mov)', 'proxy',
 		                  lambda x: self.setSettingsValue('format', 'proxy'),
@@ -315,12 +325,14 @@ class PlaybackSettingsMenu(SettingsMenu):
 		                  checked=PLAYBACK['format']=='fullres',
 		                  parent=formatMenu)
 
-		self.createAction('Play Movie when both ImSeq and Mov Exist', 'prioritize_mov',
+		self.createAction('Play Movie when imgseq and mov exist', 'prioritize_mov',
 		                  lambda x: self.setSettingsValue('prioritize_mov',
 														  not PLAYBACK['prioritize_mov']),
 		                  checked=PLAYBACK['prioritize_mov'],
 		                  parent=formatMenu)
-		self.addAction(formatMenu.menuAction())
+		##self.addAction(formatMenu.menuAction())
+		self.addSeparator()
+
 
 	def setAudioOffset(self, *x):
 		self._log.debug('')

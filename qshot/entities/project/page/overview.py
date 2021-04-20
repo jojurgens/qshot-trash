@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 # Butt ugly code. This is just a quick hack that isn't really supported any longer
 import qshot
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, QtCore, Qt, QT_VERSION
 from qshot.qt.QtWebKit import _ENABLE_QTWEBKIT
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
@@ -53,7 +53,7 @@ class Page(entity_page.EntityPage):
 		self.gui.verticalLayout_4.insertWidget(0, self.detailsTabHack.thumbnail)
 		self.gui.tabWidget.addTab(self.detailsTabHack, 'Project Details')
 
-		if _ENABLE_QTWEBKIT and qshot.QT_VERSION=='PyQt4':
+		if _ENABLE_QTWEBKIT and QT_VERSION=='PyQt4':
 			self.gui.webView.page().mainFrame().setScrollBarPolicy(
 			    QtCore.Qt.Vertical, QtCore.Qt.ScrollBarAlwaysOff)
 			self.gui.webView.page().mainFrame().setScrollBarPolicy(

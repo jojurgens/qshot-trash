@@ -4,13 +4,7 @@ import sys
 import warnings
 
 import qshot
-from qshot.qt import QtGui, QtCore, Qt
-from qshot.qt.QtGui import QMessageBox
-
-import qshot.gui
-import qshot.qt
 import qshot.sql
-
 
 class Gui(object):
 	def __init__(self, app):
@@ -24,7 +18,6 @@ class Gui(object):
 		def exception_callback_hack(what, err):
 			import qshot.gui.misc as misc
 			misc.show_database_error(self.app.window, self.app, what, err)
-		import qshot.sql
 		qshot.sql.EXCEPTION_CALLBACK = exception_callback_hack
 
 	#if not _qshot_bootstrap.WINDOW_APP_GUI_REFACTOR:
@@ -44,7 +37,6 @@ class Gui(object):
 	def _GUI_build(self, class_, parent=None, dark_scheme=True, **kwargs):
 		"""Implement in subclass"""
 		import qshot.gui.misc
-		import qshot.sql
 
 		if self.app.window:
 			raise RuntimeError('Gui already built')
@@ -74,6 +66,7 @@ class Gui(object):
 	def __dialogs(self): pass
 
 	def show_question(self, question, title='Question', default_yes=True):
+		from qshot.qt.QtGui import QMessageBox
 		reply = QMessageBox.question(self.window, title, question,
 	                                    QMessageBox.Yes | QMessageBox.No,
 	                                    [QMessageBox.No, QMessageBox.Yes][default_yes])
@@ -86,10 +79,12 @@ class Gui(object):
 	                   buttons = None,
 	                   move_to_cursor = True,
 	                   move_to_widget = False):
-		default_button = default_button or QtGui.QMessageBox.Yes
-		buttons = buttons or QtGui.QMessageBox.Yes | QtGui.QMessageBox.No
+		from qshot.qt import QtGui, QtCore
+		from qshot.qt.QtGui import QMessageBox
+		default_button = default_button or QMessageBox.Yes
+		buttons = buttons or QMessageBox.Yes | QMessageBox.No
 
-		msg = QtGui.QMessageBox(self.window)
+		msg = QMessageBox(self.window)
 		if detailed_text:
 			msg.setDetailedText(detailed_text)
 		if informative_text:
@@ -99,7 +94,7 @@ class Gui(object):
 
 		msg.setStandardButtons(buttons)
 		msg.setDefaultButton(default_button)
-		msg.setIcon(QtGui.QMessageBox.Question)
+		msg.setIcon(QMessageBox.Question)
 		sizeHint = msg.sizeHint()
 		msg.resize(sizeHint)
 		if move_to_widget:
@@ -153,8 +148,8 @@ class Gui(object):
 		exception_message = unicode(exception)
 		message = unicode('%s: %s' % (exception.__class__.__name__, exception_message))
 
-		from qshot.lib.error_reporting import stacktrace
-		stack = stacktrace(exception)
+		from qdebug import format_traceback
+		stack = format_traceback(exception)
 
 		if 'stacktrace_window' not in self.app.registry.things:
 			import qshot.qt.widgets.dialogs as dialogs
@@ -215,6 +210,7 @@ class Gui(object):
 			self.app.registry.things['popupThing'] = popup
 
 		else:
+			from qshot.qt import QtGui, QtCore, Qt
 			# Fix later: this will only work with Qshot mainWindow
 			parent = parent or window.gui.top_navBar_scrollAreaWidgetContents#.centralWidget()
 			popup = pop.PopupMessageWidget(parent)
@@ -236,6 +232,7 @@ class Gui(object):
 		that restores to ArrowCursor after given amount of time (in milliseconds),
 		in case something fails in the calling code, so that the cursor is never
 		restored there"""
+		from qshot.qt import QtGui, QtCore, Qt
 		if widget is None:
 			widget = self.window
 			if widget is None:
@@ -251,6 +248,7 @@ class Gui(object):
 			                         lambda: widget.setCursor(Qt.ArrowCursor))
 
 	def setArrowCursor(self, widget=None):
+		from qshot.qt import QtGui, QtCore, Qt
 		if widget is None:
 			widget = self.window
 			if widget is None:
@@ -344,6 +342,7 @@ class Gui(object):
 		return self.app.registry.things['ipython'].show()
 
 	def orphan_widgets(self, print_=True):
+		from qshot.qt import QtGui, QtCore, Qt
 		widgets = []
 		for x in QtGui.QApplication.topLevelWidgets():
 			if not isinstance(x, (QtGui.QMenu, QtGui.QMainWindow)):

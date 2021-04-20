@@ -51,7 +51,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('scenename',      'Scene',     'str',      True,   {'hidden': not _MAYA,
 		                                                         'wordwrap': WORDWRAP,
 		                                                         'columnGroup': 'Main'}),
-		    ('code',            'Name',     'str',      True,  	{'wordwrap': False,
+		    ('code',            'Name',     'str',      True,   {'wordwrap': False,
 		                                                        'cellDelegateClass': entity_columns.ShotNameDelegate,
 		                                                         'multiEdit': False}),
 		    ('title',          '',         'str',       True,   {'hidden': dconf.grid_shot__show_title.getbool(projectname),

@@ -82,10 +82,7 @@ class Application(object):
 		if errorlogger:
 			# Attach an errorlogger right away if one is specified. Currently,
 			# we only support RollBar, but this may change in the future
-			# This uses `qshot.core.support.ErrorLogger` - not sure about
-			# `qshot.lib.error_reporting.ErrorLogging`
-			self._errorlogger = self.debug.add_errorlogger(errorlogger, attach=True,
-			                                                swallow_stdout=False)
+			self._errorlogger = self.debug.add_errorlogger(errorlogger, attach=True)
 		else:
 			self._errorlogger = None
 		# ---------------------------------------------------------------------
@@ -411,7 +408,7 @@ class Application(object):
 		return self._errorlogger.report_exception(**args)
 
 	def report_message(self, message, level='debug', extra_data=None,
-	                   request=None, payload_data=None, test=False, add_traceback=False):
+	                   request=None, payload_data=None, test=False):
 		"""Helper method for calling ``App.debug.errorlogger.report_rollbar_message``"""
 		args = locals().copy()
 		del(args['self'])

@@ -23,8 +23,8 @@ _TASK_STATUS_KNUTSEN, _TASK_STATUS_SOLAN, _STATUS_DEFAULT_SOLAN3
 	default: {
 	    status = _STATUS_DEFAULT,
 	         steps = _(
-	    	    Asset = ('design', 'model', 'texture', 'look', 'shapes', 'rig'),
-				Shot  = ('animatic', 'editorial', 'layout', 'block', 'anim', 'cache_anim', 'light', 'render', 'comp'),
+	            Asset = ('design', 'model', 'texture', 'look', 'shapes', 'rig'),
+	            Shot  = ('animatic', 'editorial', 'layout', 'block', 'anim', 'cache_anim', 'light', 'render', 'comp'),
 
 	# Project specific tasks:
         All = _( # not used, i think

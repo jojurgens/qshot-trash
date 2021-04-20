@@ -21,6 +21,7 @@ logging.addLevelName(DEBUG2, "DEBUG2")
 
 _NULLHANDLER = logging.NullHandler
 FORMATTING_TEMPLATE = '%(levelname)5s %(asctime)s - %(name)s - %(lineno)s : %(funcName)s - %(message)s'# (%(levelname)s)
+FORMATTING_TEMPLATE = '%(name)s - %(lineno)s : %(funcName)s - %(message)s # %(levelname)5s %(asctime)s'# (%(levelname)s)
 
 
 EXTRA_LOGGERS_NAMES = {
@@ -461,22 +462,22 @@ def logLevelMenu(parent):
 
 	return LogLevelMenu(parent)
 
+import _qshot_bootstrap
+_SIMPLE_ARGS = _qshot_bootstrap.simple_argparse()
 
-
-if _qshot_bootstrap.GLOBAL_ARGS.loglevel:
-	QSHOT_LOGGER.level = logging._levelNames[_qshot_bootstrap.GLOBAL_ARGS.loglevel.upper()]
+if _SIMPLE_ARGS.get('loglevel'):
+	QSHOT_LOGGER.level = logging._levelNames[_SIMPLE_ARGS['loglevel'].upper()]
 else:
 	QSHOT_LOGGER.level = _getDefaultLevel()
 
-if _qshot_bootstrap.GLOBAL_ARGS.logwindow:
+if _SIMPLE_ARGS.get('logwindow'):
 	import qshot.lib.debug
 	qshot.lib.debug._start_logwindow()
 
-if (_qshot_bootstrap.GLOBAL_ARGS.log_broadcast
-	or _qshot_bootstrap.GLOBAL_ARGS.logwindow):
+if _SIMPLE_ARGS.get('log_broadcast') or _SIMPLE_ARGS.get('logwindow'):
 	addSocketHandler()
 
-if (_qshot_bootstrap.GLOBAL_ARGS.log_print):
+if _SIMPLE_ARGS.get('log_print'):
 	addStdoutHandler()
 
 

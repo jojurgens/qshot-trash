@@ -1,23 +1,23 @@
 import os, sys
-import _qshot_bootstrap as qs
+import _init_qt
 
 # os.environ['QT_QPA_PLATFORM_PLUGIN_PATH'] = r'...miniconda\Library\plugins\platforms'
 # Deleted various debugging functionality, mainly borrowed from Tank.
 # Last seen in 413207b51c5aec2ee6a601cfe9856425fe766317
 
-if qs._PYQT4:
+if _init_qt._PYQT4:
 	from PyQt4.QtCore import *
 
-if qs._PYQT5:
+if _init_qt._PYQT5:
 	from PyQt5.QtCore import *
 
-if qs._PYSIDE1:
+if _init_qt._PYSIDE1:
 	from PySide.QtCore import *
 
-if qs._PYSIDE2:
+if _init_qt._PYSIDE2:
 	from PySide2.QtCore import *
 
-if qs._PYQT:
+if _init_qt._PYQT4 or _init_qt._PYQT5:
 	Signal = pyqtSignal
 	Slot = pyqtSlot
 	Property = pyqtProperty
@@ -27,4 +27,4 @@ else:
 	pyqtProperty = Property
 	QDate.toPyDate = QDate.toPython
 
-del qs
+del _init_qt

@@ -1,4 +1,5 @@
-from qshot import NULL, QT_VERSION as QT_WRAPPER
+from qshot import NULL
+from qshot.qt import QT_VERSION as QT_WRAPPER
 from qshot.qt import *
 Signal = QtCore.Signal
 Slot = QtCore.Slot

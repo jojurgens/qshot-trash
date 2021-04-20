@@ -16,7 +16,7 @@ from qshot.qt import QtGui, QtCore, Qt, getWindowParent
 import qshot.lib.helpers as h
 from qshot.thumbnail import DEFAULT_THUMBNAILS, DEFAULT_THUMBNAIL_FILES
 import qshot.loggers2 as loggers
-from qshot.lib.error_reporting import catch_errors
+from qshot import catch_errors
 from qsnap._debug import GlobalTimer
 
 MAYA_SAVE_FILE = False

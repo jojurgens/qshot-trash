@@ -197,7 +197,7 @@ def before_insert(mapper, connection, target):
 ##				target.description = target.description[0] % target.description[1] # when where why
 ##			entity = target.ENTITY
 ##			target.entity_id = entity.id
-##			target.entity_name = entity.code
+##			target.entity_name = entity.code[:127]
 ##			target.project_name = getattr(entity, 'projectname', None)
 ##
 ####			target.new_value = ','.join(['%s(id=%i)' % (e.__tablename__, e.id) \
@@ -394,7 +394,7 @@ def after_commit(session):
 
 	def _set_ids_names(event, entity):
 		event.entity_id   = entity.id
-		event.entity_name = entity.code
+		event.entity_name = entity.code[:127]
 		if hasattr(entity, 'projectname'):
 			event.projectname = entity.projectname
 		if hasattr(entity, 'project_id'):
@@ -532,7 +532,7 @@ def eventlog_entry(entity, attribute_name, event_type, old_value, new_value, met
 		description = description,
 		event_type = event_type,
 		entity_type = entity_type,
-		entity_name = entity.code,
+		entity_name = entity.code[:127] if entity.code else '',
 		entity_id = entity.id,
 		projectname = projectname,
 	    project_id = getattr(entity, 'project_id', None),
@@ -611,7 +611,7 @@ class ChildrenAttributeExtension(AttributeExtension):
 			description = description1,
 			event_type = what+'_one2many',
 			entity_type = parent.__tablename__,
-			#entity_name = parent.code,
+			#entity_name = parent.code[:127],
 			#entity_id = parent.id,
 			#projectname = getattr(parent, 'projectname', None),
 			attribute_name = back_populates,
@@ -646,7 +646,7 @@ class ChildrenAttributeExtension(AttributeExtension):
 		    #'ENTITY': child, # Apr 29, 2014
 			#'entity_id': child.id,# Apr 29, 2014
 			'entity_type': tablename,
-			#'entity_name': child.code,# Apr 29, 2014
+			#'entity_name': child.code[:127],# Apr 29, 2014
 			'description': description2,
 			#'projectname': getattr(child, 'projectname', None),# Apr 29, 2014
 			'attribute_name': key
