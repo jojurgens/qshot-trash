@@ -37,7 +37,7 @@ _OPTIONS = {
     'button_save':       _extra_debug_buttons,
     'button_wing':       _extra_debug_buttons,
     'button_debug':      _extra_debug_buttons,
-    'show_db_warning':   True,
+    'show_db_warning':   _extra_debug_buttons,
     'note_count_thread': False
 }
 

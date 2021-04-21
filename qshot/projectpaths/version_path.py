@@ -131,12 +131,13 @@ def is_this_shit_mov(version):
 	#img = _Path(version['path_proxy']) #
 
 	# Compare age of mov and proxy. Should we check fullres as well?
-	imgfiles = img.parent.files(['*.jpg', '*png'])
-	if imgfiles:
-		# Actually check dates of files on disk. We will use dates stored in
-		# Qshot on version eventually,but not sure that's always correct yet
-		newest = max([img.modified().datetime for img in imgfiles])
-		return mov.modified().datetime > newest
+	if img.parent: # yapraks bug
+		imgfiles = img.parent.files(['*.jpg', '*png'])
+		if imgfiles:
+			# Actually check dates of files on disk. We will use dates stored in
+			# Qshot on version eventually,but not sure that's always correct yet
+			newest = max([img.modified().datetime for img in imgfiles])
+			return mov.modified().datetime > newest
 	return True
 
 

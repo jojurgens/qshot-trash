@@ -5,6 +5,8 @@ tm = time.time()
 import init
 init.add_to_syspath()
 
+import _qshot_bootstrap
+_qshot_bootstrap._NO_GUI_PY3_HACK = True
 import qshot
 from qshot import Path
 
@@ -18,7 +20,8 @@ def main():
 		f.remove()
 	import pprint
 	text = pprint.pformat(files)
-	print(text.replace('/', '\\').replace(" u'", " r'"))
+	print(text.replace('/', '\\').replace(" u'", " r'").replace(".pyc", ".py"))
+
 if __name__ == '__main__':
 	main()
 	raw_input('')

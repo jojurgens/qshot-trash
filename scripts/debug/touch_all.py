@@ -1,3 +1,4 @@
+from __future__ import print_function
 import os,sys,time
 sys.path.insert(0, os.path.dirname(__file__))
 tm = time.time()
@@ -23,9 +24,9 @@ def main():
 		try:
 			f.touch()
 		except Exception as err:
-			print 'ERROR: %s - %s' % (f, repr(err))
+			print('ERROR: %s - %s' % (f, repr(err)))
 			pass
-	print 'Touched', count, 'in', round(time.time()-tm, 5), 'seconds'
+	print('Touched', count, 'in', round(time.time()-tm, 5), 'seconds')
 
 if __name__ == '__main__':
 	main()

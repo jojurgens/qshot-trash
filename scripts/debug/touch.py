@@ -1,3 +1,4 @@
+from __future__ import print_function
 import time
 tm = time.time()
 
@@ -16,11 +17,11 @@ def main():
 		count += 1
 		try:
 			f.touch()
-			print f
+			print(f)
 		except Exception as err:
-			print 'ERROR: %s - %s' % (f, repr(err))
+			print('ERROR: %s - %s' % (f, repr(err)))
 			pass
-	print 'Touched', count, 'in', round(time.time()-tm, 5), 'seconds'
+	print('Touched', count, 'in', round(time.time()-tm, 5), 'seconds')
 
 if __name__ == '__main__':
 	main()
