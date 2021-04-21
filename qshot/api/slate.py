@@ -5,7 +5,7 @@ import string
 import qshot
 import qshot.sql.model as m
 import qshot.sql.helpers as sqh
-import qconfig.naming as qname
+import qshot.config.naming as qname
 import db
 import _base as base
 

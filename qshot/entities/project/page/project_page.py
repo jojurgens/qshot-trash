@@ -141,7 +141,7 @@ class Page(entity_page.EntityPage):
 
 	def cmd_play_rv(self, thing):
 		self._log.debug('')
-		import qconfig.environment as qenv
+		import qshot.config.environment as qenv
 		import subprocess
 		rv = qenv.get_rv(local_first=True)
 		process = subprocess.Popen('{rv} "{thing}"'.format(**locals()))

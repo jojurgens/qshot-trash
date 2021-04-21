@@ -10,7 +10,7 @@ if __name__=='__main__':
 # ------------------------------------------------------------------------------
 
 import qshot
-import qconfig.naming as qname
+import qshot.config.naming as qname
 from qshot.config import default_projects
 from qshot import api
 

@@ -588,7 +588,7 @@ def create_subshots(parent, childnames, copy_animatic=True):
 	if len(childnames) != len(set(childnames)):
 		raise qshot.exc.ArgumentError("Duplicate subshot names")
 
-	import qconfig.naming as nam
+	import qshot.config.naming as nam
 	for c in childnames:
 		if not nam.is_shotname(c):
 			raise qshot.exc.ArgumentError("'%s' is not a legal shot name" % c)
@@ -658,7 +658,7 @@ def create_subshots(parent, childnames, copy_animatic=True):
 def is_subshot(shotname):
 	"""Cheap hack that just checks if shot is correctly named, and if last character is a-z"""
 	import string
-	import qconfig.naming as nam
+	import qshot.config.naming as nam
 	return nam.is_shotname(shotname) and shotname[-1] in list(string.ascii_letters)
 
 def _subshot_ugly_xsheet_hack(paths):
@@ -832,7 +832,7 @@ def get_next_shotnumber(shots, insert_after=None):
 ##		else:
 
 ##	def get_insert_shotnums(num_shots, insert_after, insert_before):
-##		import qconfig.naming as nm
+##		import qshot.config.naming as nm
 ##		start = nm.shotnum(insert_after) + 1
 ##		end = nm.shotnum(insert_before) - 1
 ##		if not insert_after:
@@ -841,7 +841,7 @@ def get_next_shotnumber(shots, insert_after=None):
 ##			return
 	if not shots:
 		return 1
-	import qconfig.naming as qname
+	import qshot.config.naming as qname
 	shots = sorted(shots, key=lambda s: s['code'])
 	if not insert_after:
 		shotnum = qname.shotnum(shots[-1])

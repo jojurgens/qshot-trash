@@ -148,7 +148,7 @@ import qshot.lib.helpers as h
 import preview as tx_repr
 from qshot.lib.debug import wing
 import qshot.entities.project as projectconfig
-from qconfig.naming import is_shotname
+from qshot.config.naming import is_shotname
 
 from qshot._timing import _print_table
 import qshot.loggers2 as _log

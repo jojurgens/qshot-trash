@@ -3,7 +3,7 @@
 from __future__ import division
 from __future__ import print_function
 import os, time, subprocess, math
-import qconfig.environment as env
+import qshot.config.environment as env
 from qshot import Path
 import qshot.thumbnail.config_thumbnail as thumb_config
 import qshot.loggers2 as _loggers

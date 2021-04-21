@@ -1,3 +1,9 @@
+""" 
+This script is very old and includes out of date we o longer need,.
+But it does get used here and there. Should probably move this somewhere,
+though ot quite sure where yet
+"""
+
 import os, sys
 from qshot import Path
 

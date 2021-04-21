@@ -8,7 +8,7 @@ import qshot
 import qshot.sql.model as m
 from qshot import Path, PRINT
 import qshot.api as api
-import qconfig.environment as env
+import qshot.config.environment as env
 from . import config_thumbnail as thumb_config
 from . import image
 

@@ -237,7 +237,7 @@ def openFileComand2016(entity, force_external_app=False, rv=False):
 	import os
 	import subprocess
 	from qshot import Path
-	import qconfig.environment as qenv
+	import qshot.config.environment as qenv
 	import qshot.projectpaths.fix_paths as fix_paths
 
 	path = Path(entity['path'])

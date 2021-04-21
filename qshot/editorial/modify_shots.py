@@ -50,7 +50,7 @@ def split_shot(project, shot,
 			raise qshot.exc.UniqueNameError('A shot named %s in project %s already exists' \
 		                                % (second_shot_name, project['code']))
 
-	import qconfig.naming as qname
+	import qshot.config.naming as qname
 	if not qname.is_shotname(second_shot_name):
 		raise qshot.exc.ArgumentError('Shot name not correctly formatted')
 

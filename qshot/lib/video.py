@@ -5,7 +5,7 @@ import subprocess
 import pprint
 from qshot import Path
 from qshot.lib.dicts import sdict
-import qconfig.environment as qenv
+import qshot.config.environment as qenv
 #FFMPEG = qenv.getenv('ffmpeg') + '/bin/ffmpeg.exe'
 FFMPEG = r"C:\qvisten_pipeline\programfiles\video\ffmpeg\ffmpeg-2015-08-13-win64-static\bin\ffmpeg.exe"
 MEDIAINFO = r"S:\pipeline\programfiles\video\MediaInfo_CLI_0.7.67\MediaInfo.exe"

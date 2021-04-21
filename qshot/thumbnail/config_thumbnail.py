@@ -2,7 +2,7 @@ import os
 import qshot
 #from  qshot.icons2 import _ROOT as ICONS_ROOT
 ICONS_ROOT = qshot.STORAGE + '/misc/filetypes'
-import qconfig.environment as _env
+import qshot.config.environment as _env
 
 
 PILLOW = False
