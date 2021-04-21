@@ -18,7 +18,6 @@ class FileInfoWidget(QtGui.QWidget):
 
 	def __init__(self, parent, app):
 		super(FileInfoWidget, self).__init__(parent)
-		assert parent.objectName()
 		self.setObjectName(parent.objectName()+'/FileInfoWidget')
 
 		self.main_layout = QtGui.QVBoxLayout(self)
@@ -427,12 +426,10 @@ class InfoTreeWidget(QtGui.QTreeWidget):
 class CodePanel(QtGui.QWidget):
 	def buildWidget(self):
 		try:
-			import pyqode_hack
+			from . import pyqode_hack
+			self.panel = pyqode_hack.EditorPanel(self)
 		except:
-			sys.path.append(qshot.VENDOR_DIR)
-			import pyqode_hack
-
-		self.panel = pyqode_hack.EditorPanel(self)
+			self.panel = QtGui.QTextBrowser(self)
 		layout = QtGui.QVBoxLayout(self)
 		layout.addWidget(self.panel)
 		self.setLayout(layout)
@@ -448,24 +445,29 @@ class CodePanel(QtGui.QWidget):
 		if getattr(self, 'built', False) is not True:
 			self.buildWidget()
 			self.built = True
-		self.panel.editor.file.open(path)
+		try:
+			self.panel.editor.file.open(path)
+		except:
+			with open(path, 'r') as f:
+				self.panel.setPlainText(f.read())
 
 
-def mayaInfoWidget(path=''):
-	standalone = False
+def _demo(path=''):
 	if not QtGui.QApplication.instance():
 		qapp = QtGui.QApplication([])
 		standalone = True
-	widget = FileInfoWidget(None, None)
+	app = qshot.core.Application(id_2018=['qshot', 'FileInfoWidgetDemo'])
+
+	parentWidget = QtGui.QWidget()
+	widget = FileInfoWidget(parentWidget, app)
 	if path:
 		widget.set_maya_info(path)
-	if standalone:
-		import qshot.qt.darkscheme as ds
-		ds.applyScheme(widget)
-		widget.resize(400,500)
-		widget.show()
-		sys.exit(qapp.exec_())
-	return widget
+
+	import qshot.qt.darkscheme as ds
+	ds.applyScheme(widget)
+	widget.resize(400,500)
+	widget.show()
+	sys.exit(qapp.exec_())
 
 if __name__=='__main__':
-	mayaInfoWidget(r"N:\knutsen2\footage\q012.0\anim\q012.0_anim.ma")
+	_demo(r"N:\kardemommeby\feature\footage\q062.5\anim\q062.5_s009_s038_anim.ma")

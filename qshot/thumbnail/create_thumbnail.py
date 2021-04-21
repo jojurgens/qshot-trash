@@ -7,10 +7,10 @@ import os,sys,time
 import qshot
 import qshot.sql.model as m
 from qshot import Path, PRINT
-import qshot.lib.image as image
 import qshot.api as api
 import qconfig.environment as env
-import config_thumbnail as thumb_config
+from . import config_thumbnail as thumb_config
+from . import image
 
 IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL', env.getenv('IMAGEMAGICK', True), True, 'warn')
 
