@@ -148,7 +148,7 @@ class Gui(object):
 		exception_message = unicode(exception)
 		message = unicode('%s: %s' % (exception.__class__.__name__, exception_message))
 
-		from qdebug import format_traceback
+		from qshot.lib.qdebug import format_traceback
 		stack = format_traceback(exception)
 
 		if 'stacktrace_window' not in self.app.registry.things:

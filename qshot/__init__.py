@@ -3,7 +3,8 @@ import os as _os
 import sys as _sys
 
 try:
-	import qdebug as _qdebug
+	# just try to import something from deploy packages dir to see if sys.path is set correctly
+	import qtray as _qtray
 except ImportError:
 	import _qshot_bootstrap
 	_qshot_bootstrap.set_sys_path()
@@ -243,7 +244,7 @@ class Command(object):
 		message = u'%s: %s' % (exception.__class__.__name__,
 	                          unicode(exception))
 
-		from qdebug import format_traceback
+		from qshot.lib.qdebug import format_traceback
 		stack = format_traceback(exception)
 
 		import qshot.sm.qtake.window as crui

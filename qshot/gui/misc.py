@@ -539,7 +539,7 @@ def show_database_error(parent, what, err, message='', raise_exception=True):
 	if isinstance(err, (list, tuple)):
 		err = err[0]
 	try:
-		from qdebug import format_traceback
+		from qshot.lib.qdebug import format_traceback
 		trace = format_traceback(err)
 		print('\n'.join(trace))
 	except:

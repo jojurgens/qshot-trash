@@ -1,0 +1,180 @@
+# This stuff is being moved from Qshot, but is not in use yet
+from __future__ import print_function, absolute_import
+import sys
+
+if 'maya' in sys.executable:
+	import qshot35 as qshot
+	import qshot35.icons2 as qicons
+	from qshot35.qt import QtGui, QtCore, Qt
+	import qshot35.qt.qtwidgets as qtw
+	import qshot35.qt.qtwidgets2 as qtw2
+	import qshot35.qt.qthelpers as qth
+	import qshot35.qt.window as qtwin
+	import qshot35.loggers2 as loggers
+else:
+	import qshot
+	import qshot.icons2 as qicons
+	from qshot.qt import QtGui, QtCore, Qt
+	import qshot.qt.qtwidgets as qtw
+	import qshot.qt.qtwidgets2 as qtw2
+	import qshot.qt.qthelpers as qth
+	import qshot.qt.window as qtwin
+	import qshot.loggers2 as loggers
+
+from . import error_handling
+from . import format_traceback
+from . import helpers
+
+
+def build_debug_button(what, parent, parentLayout):
+    """
+    Create Qt buttons that can be added to any gui for Wing debug, reloading
+    scripts and showing the log window."""
+    from refresh import refresh
+    tips = {
+	    'wing': 'Connect to WingIde',
+	    'reload': ('Reload all scripts that have been changed since %s was started. '
+	               'Please note that this quite often will not work, and may cause '
+	               'errors that will require a restart'),
+	    'log': 'Show LogWindow. Logging must be enabled in qshot.logging'
+	}
+    icons = {
+            'wing': qicons.Icon(qshot.ROOT + r"/apps/qtray/ui/wingIDE.png").QIcon,
+            'reload': qicons.actions.refresh.getQIcon(),
+            'log': qicons.icons.log.QIcon
+	}
+    signal = {
+            'wing': helpers.wing,
+            'reload': refresh,
+            'log': show_logwindow
+	}
+    button = qtw.FlatHoverButt2(parent, icon=icons[what],
+	                            flat=True, fixedSize=(30, 16),
+	                            tip = tips[what],
+	                            parentLayout = parentLayout,
+	                            clicked = signal[what])
+    return button
+
+
+def build_reload_button(parent, parentLayout=None):
+    return build_debug_button('reload', parent, parentLayout)
+
+def build_wing_button(parent, parentLayout=None):
+    return build_debug_button('wing', parent, parentLayout)
+
+def build_logwindow_button(parent, parentLayout=None):
+    return build_debug_button('log', parent, parentLayout)
+
+def show_logwindow():
+    import qshot.loggers2
+    qshot.loggers2.showWindow()
+
+def build_debugbar(parent, app=None):
+	class DebugBar(QtGui.QFrame):
+		def __init__(self, parent, app):
+			super(DebugBar, self).__init__(parent)
+			if app:
+				self.app18 = qshot.connect_app2018(self, app)
+			self.setToolTip('fg31a3')
+			with qtw2.HBoxLayout(margins=0) as self.buttonLayout:
+				self.setLayout(self.buttonLayout)
+				self.buttonLayout.addItem(QtGui.QSpacerItem(1, 1, QtGui.QSizePolicy.Expanding,
+				                                            QtGui.QSizePolicy.Fixed))
+
+				qtw2.PushButton(self, fixedSize=(20,29), flat = True,
+					                icon = qicons.icons.info_12,
+					                clicked = lambda: qth.addWidgetToolTips(parent))
+
+				if app:
+					qtw2.PushButton(self, fixedSize=(20,29), flat = True,
+					                icon = qicons.actions.save_grey,
+					                clicked = self.app18.preferences2018.save_preferences)
+				build_reload_button(self, self.buttonLayout)
+				#build_logwindow_button(self, self.buttonLayout)
+				build_wing_button(self, self.buttonLayout)
+	return DebugBar(parent, app)
+
+def __showTracebackDialog(parent, err,
+                        message2='',
+                        raise_exception = True,
+                        message = '', **kwargs):
+	"""
+	Show a Qt window with stacktrace extracted from given exception
+	"""
+	# Moved from qshot.lib.debug. Similar to showTracebackDialog2 in this module.
+	# Not sure what the differences are, but this is the one that is actually used.
+	#
+	# FIXME: Confusing and messy arguments for deciding what text to show, and
+	# whether to show repr of actual error
+	if isinstance(err, (list, tuple)):
+		err = err[0]
+	from .format_traceback import format_traceback
+	trace = format_traceback(err)
+	print('\n'.join(trace))
+
+	if 'maya' in sys.executable:
+		import qshot35.qt.window as qtwin
+	else:
+		import qshot.qt.window as qtwin
+	win = qtwin.MessageDialog(parent,
+	                          title='Error',
+	                          message = message or str(err),
+	                          text='\n'.join(trace),
+	                          message2 = message2,
+	                          showDetails = kwargs.get('showDetails', False),
+	                          showOk = kwargs.get('showOk', True),
+	                          showYes = kwargs.get('showYes', False),
+	                          showCancel = kwargs.get('showCancel', False),  **kwargs)
+	win.show()
+	if raise_exception:
+		error_handling.reraise_exception(err)
+
+def showTracebackDialog2(parent, exception, raise_exception=True):
+	"""
+	Show a big and scary dialog to the user displaying a complete traceback
+	and the exception text. Then re-raise the actual exception.
+	"""
+	# todo: Show a slightly more friendly gui, with traceback text hidden by default.
+	exception_message = unicode(exception)
+	message = unicode('%s: %s' % (exception.__class__.__name__, exception_message))
+
+	text = format_traceback.format_traceback(exception)
+
+	if 'maya' in sys.executable:
+		import qshot35.sm.qtake.window_old as crui
+	else:
+		import qshot.sm.qtake.window_old as crui
+	app = QtGui.QApplication.instance() or QtGui.QApplication([])
+	dlg = crui.AngryBobby(parent)#, showDialog=False)
+	dlg.resize(700, 350)
+
+	dlg.update(exception.__class__.__name__, exception_message, '\n'.join(text))
+	dlg.show()
+	app.exec_()
+
+	if raise_exception:
+		error_handling.reraise_exception(err)
+
+if __name__=='__main__':
+	def foo():
+		bar()
+	def bar():
+		abc()
+	def abc():
+		xyz()
+	def xyz():
+		this_will_fail_miserably()
+
+	qapp = QtGui.QApplication([])
+	widget = QtGui.QWidget()
+	try:
+		foo()
+	except Exception as err:
+		import traceback
+		tb = traceback.extract_stack()
+		print([x for x in tb])
+		showTracebackDialog(widget, err, raise_exception=False)
+		showTracebackDialog2(widget, err, raise_exception=False)
+
+	qapp.exec_()
+

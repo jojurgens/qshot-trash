@@ -190,7 +190,7 @@ def show_stacktrace(parent, err,
 	# whether to show repr of actual error
 	if isinstance(err, (list, tuple)):
 		err = err[0]
-	from qdebug import format_traceback
+	from qshot.lib.qdebug import format_traceback
 	trace = format_traceback(err)
 	print('\n'.join(trace))
 
