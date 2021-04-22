@@ -437,6 +437,7 @@ _NO_VALUE = -666.12345 # sometimes we want to use None, '' or 0; so test against
 class _NULL:
 	def __nonzero__(self):
 		return False
+	__bool__ = __nonzero__ # py3
 	def __repr__(self):
 		return '<NULL>'
 	def __getstate__(self):
@@ -444,9 +445,6 @@ class _NULL:
 	def __setstate__(self):
 		return NULL
 NULL = _NULL()
-
-
-
 
 
 

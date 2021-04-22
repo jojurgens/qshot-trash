@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
+from qsix import *
 
 __all__ = ['RequiredFieldMissing', 'Base', 'EntityBase', 'ProjectLink_mixin',
            'SequenceLink_mixin', 'ShotLink_mixin', 'Thumbnail_mixin']
@@ -20,8 +21,7 @@ import qshot.sql
 from qshot.sql import capitalize as cap
 import _sqlalchemy_imports as sq
 import helpers as sqh
-from six import (string_types, text_type, integer_types, binary_type,
-				 viewitems, viewkeys, viewvalues)
+
 
 if qshot.sql.FLASK_SQA_HACK:
 	# Use flask_sqlalchemy instead of Qshot's butt ugly session system.
@@ -114,7 +114,7 @@ class Base(object):
 	def __init__(self, **kwargs):
 		self._log.debug('')
 		##try:
-		##	self._log.debug(text_type(kwargs)) # unicode!
+		##	self._log.debug(Unicode(kwargs)) # unicode!
 		##except:
 		##	self._log.debug('%s.__init__(?)' % self.__class__.__name__)
 		columns = self.__table__.columns._data
@@ -159,7 +159,7 @@ class Base(object):
 			join_list = []
 			for i, linked_entity in enumerate(value):
 				if not isinstance(linked_entity, string_types):
-					join_list.append(text_type(linked_entity))
+					join_list.append(Unicode(linked_entity))
 				else:
 					join_list.append(linked_entity)
 
@@ -250,12 +250,12 @@ class Base(object):
 		if not cls._SESSION:
 			import qshot.sql.session
 			cls._SESSION.append(qshot.sql.session.SESSION)
-			msg = 'init session (%s)' % text_type(cls._SESSION).split(' ')[-1][:-1]
+			msg = 'init session (%s)' % Unicode(cls._SESSION).split(' ')[-1][:-1]
 			cls._log.nag(msg, classname=cls.__name__)
 
 		import qshot.sql
 		if qshot.sql.PRINT_SESSION_ID:
-			print('get', text_type(cls._SESSION).split(' ')[-1][:-1])
+			print('get', Unicode(cls._SESSION).split(' ')[-1][:-1])
 
 		return cls._SESSION[0]
 
@@ -428,7 +428,7 @@ class Base(object):
 				v = kwargs[k]
 				if v == -1:
 					raise qshot.exc.ArgumentError(k)
-				elif 'InstrumentedAttribute' in text_type(type(v)):
+				elif 'InstrumentedAttribute' in Unicode(type(v)):
 					kwargs[k] = [v]
 				elif v == qshot._NO_VALUE:
 					raise Exception('v == qshot._NO_VALUE')
@@ -559,7 +559,7 @@ class Base(object):
 		svette = {}
 		for k in dir(class_):
 			attr = getattr(class_, k)
-			if 'InstrumentedAttribute' in text_type(type(attr)):
+			if 'InstrumentedAttribute' in Unicode(type(attr)):
 				svette[k] = attr
 		return svette
 
@@ -905,9 +905,9 @@ class Thumbnail_mixin(object):
 
 		for k,v in viewitems(data):
 			if isinstance(v, (datetime.date, datetime.datetime)):
-				data[k] = text_type(v)
+				data[k] = Unicode(v)
 			if isinstance(v, Path):
-				data[k] = text_type(v)
+				data[k] = Unicode(v)
 
 		# 2021-02 - Finally changing to json for thumbnail columns
 		#data['json'] = 1
@@ -915,7 +915,7 @@ class Thumbnail_mixin(object):
 		#data2 = json.loads(text)
 		#self._thumbnail2 = text
 
-		return text_type(data)
+		return Unicode(data)
 
 if __name__=='__main__':
 	from qshot.lib.debug import list_callable, list_callable2

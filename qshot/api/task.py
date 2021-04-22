@@ -1,5 +1,9 @@
 __all__ = ['create', 'update', 'create_or_update', 'create_if',
            'get_users_per_step', 'get_user_task_count_by_step', 'find']
+
+from six import (string_types, text_type, integer_types, binary_type,
+				 viewitems, viewkeys, viewvalues)
+
 import time
 import datetime as dt
 import warnings
@@ -191,7 +195,7 @@ def update(tasks,
 	"""
 	Helper function for updating multiple tasks with the same values at once.
 	"""
-	kw.update(dict((k,v) for k,v in locals().items()
+	kw.update(dict((k,v) for k,v in viewitems(locals().copy())
 	               if k not in ('commit','kw','tasks','artist')))
 	kw = dict((k,v) for k,v in kw.items() if v!=NULL)
 	for k in ('entity','step','pipeline_task','project'):

@@ -1,5 +1,7 @@
 from __future__ import print_function
-__all__ = [ 'EntityPage', 'EntityPage', 'LoadManager', 'EntityPage_mainWidget' ]
+from qsix import *
+
+__all__ = ['EntityPage', 'EntityPage', 'LoadManager', 'EntityPage_mainWidget']
 
 import sys, os, time
 import datetime as dt
@@ -231,7 +233,7 @@ class EntityPage(object):
 	             ):
 		"""Refactoring the EntityPage constructor. Only here for now, since this is where I need it"""
 		pageArguments = \
-		    dict((k,v) for k,v in locals().items()
+		    dict((k,v) for k,v in viewitems(locals().copy())
 		         if k not in ('self','parent','APPX','project','app_id','config_page',
 		                      'gridConfig','subTab',   'initialView','parentPage','objectName2018'))
 		tm = time.time()

@@ -1,6 +1,8 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
-__all__ = ['Importer', 'ImportEdl'] # , 'KnertenImportApp', 'SabeltannImportApp'
+from qsix import *
+
+__all__ = ['Importer', 'ImportEdl'] # , 'KnertenImportApp', 'SabeltannImportApp']
 
 """
 TODO:
@@ -552,7 +554,7 @@ class ImportEdl(object):
 		##super(ImportEdl, self).__init__(project=project)
 		"""__init__ sets a whole bunch of values on self () and instances visitors, Importer and reads edl."""
 		LOG.notice('ImportEdl')
-		loc = dict((k, v) for k, v in locals().items()
+		loc = dict((k, v) for k, v in viewitems(locals().copy())
 				   if k not in ('self',) and v not in (None, ''))
 		print('qshot.editorial.ImportEdl(**%s)' % loc)
 

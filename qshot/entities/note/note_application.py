@@ -1,4 +1,6 @@
 from __future__ import print_function
+from qsix import *
+
 """BUGS:
 * When reverting/deleting attachments, doesn't update until switch entity (sometimes)
 * Step not saved on Sequence notes, or not shown in grid
@@ -279,7 +281,7 @@ class NoteApplication(qshot.core.Application):
 	         callback = None, refresh_context=True, caller='',
 	         commit=True):
 		self._log.important("Save Note, id:{id}, link_type:{link_type}, subject='{subject}'")
-		#loc = dict((k,v) for k,v in locals().items() if v is not NULL and k!='self')
+		#loc = dict((k,v) for k,v in viewitems(locals().copy()) if v is not NULL and k!='self')
 		result = note_scratch.APP_save(**locals())
 
 		if self.signals:

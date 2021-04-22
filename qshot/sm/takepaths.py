@@ -69,6 +69,8 @@ xsheet_root         G:/solan3/footage/q004.0/xsheets
 
 """
 from __future__ import print_function
+from qsix import *
+
 import time, re
 from socket import gethostname
 
@@ -192,7 +194,7 @@ def get_paths(projectname = '',
 	args = odict()
 	args['_args'] = 'get_audio=%s, shot=%s' % (get_audio, shot)
 	args['_cache_accessed'] = 0
-	for k, v in locals().items():
+	for k, v in viewitems(locals().copy()):
 		if k not in ('args','swallow','hostname'):
 			args[k] = v
 
