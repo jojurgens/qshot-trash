@@ -523,7 +523,7 @@ class _FormBase(object):
 		editWidgets = self.widgets()
 
 		for name, widget in editWidgets.items():
-			if not isinstance(widget, tagEditor.TagEditor):
+			if not isinstance(widget, tagEditor.TagEditor1):
 				self.set_widget_value(name, widget, sourcedata)
 
 		__firstSelectedEntity = qshot._entity_hash(sourcedata[0]) # debug
@@ -663,7 +663,7 @@ class _FormBase(object):
 				qth.setValue2(widget, -1)
 			elif isinstance(widget, QtGui.QLabel):
 				widget.setText('')
-			elif isinstance(widget, tagEditor.TagEditor):
+			elif isinstance(widget, tagEditor.TagEditor1):
 				widget.clear()
 		self.set_dirty(False, 'clear')
 		self.daddy.setting_initial_values = False
@@ -939,7 +939,7 @@ class Form(_FormBase):
 			elif isinstance(widget, (QtGui.QCheckBox)):
 				widget.toggled[bool].connect(lambda x, w=widget: self.daddy.save(w, x))
 
-			elif isinstance(widget, tagEditor.TagEditor):
+			elif isinstance(widget, tagEditor.TagEditor1):
 				widget.tagStringChanged.connect(
 				    lambda value, widget=widget: self._widgetLostFocus(widget, value))
 

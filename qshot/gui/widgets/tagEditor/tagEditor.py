@@ -1,16 +1,21 @@
-from __future__ import print_function
-# Please see shotform_assetboxes.py for some leftover code
+from __future__ import print_function, absolute_import
+
+"""
+TagEditor1 is the old version that\s been used almost everywhere up til now
+TagEditor3 is a newer refactor that is used by EntityForms
+TagEditor4 is based on TagEditor3 and is the funky new one that merges
+both of the above's fucntionality
+We\re keeping all 3 for a while until we're certain the new one is stable
+
+Please see shotform_assetboxes.py for some leftover code
+"""
+
 import qshot
 from qshot import api
-from qshot.qt import Qt, QtGui as qg, QtCore as qc
-import qshot.qt.qthelpers as qth
+from qshot.qt import Qt, QtGui as QtGui, QtCore as QtCore
 import qshot.constants as c
-import qshot.config as CONFIG
-import qshot.api.cache as api_cache
 import qshot.qt.projexui.xmultitagedit as xmultitagedit
 from qshot.config._stupid_gui_config import COLORS
-
-import qshot.qgrid2.data as qgrid_data
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.delegates as qgrid_delegates
 
@@ -20,21 +25,21 @@ COMPLETER_DEFAULT_MINIMUMWIDTH = 200
 SEPATATOR = qshot.constants.TAG_SEPARATOR
 
 
-class CompleterPopup(qg.QListView):
+class _CompleterPopup(QtGui.QListView):
 	def showEvent(self, event):
 		if self.verticalScrollBar().isVisible():
 			self.setMinimumWidth(self.sizeHintForColumn(0) + 20)
 		else:
 			self.setMinimumWidth(self.sizeHintForColumn(0) + 5)
-		super(CompleterPopup, self).showEvent(event)
+		super(_CompleterPopup, self).showEvent(event)
 
-class Completer(qg.QCompleter):
+class Completer(QtGui.QCompleter):
 	def __init__(self, words, parent, APPX, column = ''):
 		super(Completer, self).__init__(words, parent)
 		if APPX:
 			self.appx = qshot.core.connect_to_app2(self, APPX, 'TagCompleter')
 		self.setCaseSensitivity(Qt.CaseInsensitive)
-		self.setPopup(CompleterPopup(parent))
+		self.setPopup(_CompleterPopup(parent))
 
 class TagCompleter(Completer):
 	def __init__(self, words, parent, APP, entity_type='', project_id=None, **swallow):
@@ -42,14 +47,14 @@ class TagCompleter(Completer):
 		super(TagCompleter, self).__init__(words, parent, APP)
 
 
-class TagEditor(xmultitagedit.XMultiTagEdit):
-	valueChanged = qc.Signal(object, unicode)
-	tagStringChanged = qc.Signal(unicode)
-	tagListChanged = qc.Signal(list) # emits ulist of tags, not joined string
-	__debug = getLogger(_LOGNAME + '.TagEditor').debug
+class TagEditor1(xmultitagedit.XMultiTagEdit):
+	valueChanged = QtCore.Signal(object, unicode)
+	tagStringChanged = QtCore.Signal(unicode)
+	tagListChanged = QtCore.Signal(list) # emits ulist of tags, not joined string
+	__debug = getLogger(_LOGNAME + '.TagEditor1').debug
 
 	def __init__(self, parent, APPX=None):## , column=None):#, completer_class, entity_type=None, project_id=None):
-		super(TagEditor, self).__init__(parent)
+		super(TagEditor1, self).__init__(parent)
 		self.DICT = self.__dict__
 		self.__debug('')
 		if APPX:
@@ -67,6 +72,7 @@ class TagEditor(xmultitagedit.XMultiTagEdit):
 
 	def setCompleterClass(self, completerClass=None,
 	                      instaLoad=False, **completerArguments):
+		"""Called by """
 		self._completerArguments = completerArguments
 		if completerClass:
 			self._completerClass = completerClass
@@ -79,6 +85,18 @@ class TagEditor(xmultitagedit.XMultiTagEdit):
 		if instaLoad:
 			self._instaLoad = True
 			self.setCompleter()
+
+
+	@qshot.catch_errors
+	def setCompleter(self, completer=None):
+		#Hack:  We need to pass app to completer, in order to be able to get tags from App.
+		if not hasattr(self, 'app18'):
+			self.app18 = qshot.core.get_app_from_parent(self)
+		if completer is None:
+			completer = self._completerClass(words=None, parent=self,
+			                                 APP=self.app18,
+			                                 **self._completerArguments)
+		super(TagEditor1, self).setCompleter(completer)
 
 	def setValue(self, value, blockSignals=True):
 		self.__debug('')
@@ -102,36 +120,25 @@ class TagEditor(xmultitagedit.XMultiTagEdit):
 		if pasteButton:
 			pasteButton.clicked.connect(lambda *x: self.paste())
 
-	@qshot.catch_errors
-	def setCompleter(self, completer=None):
-		#Hack:  We need to pass app to completer, in order to be able to get tags from App.
-		if not hasattr(self, 'app18'):
-			self.app18 = qshot.core.get_app_from_parent(self)
-		if completer is None:
-			completer = self._completerClass(words=None, parent=self,
-			                                 APP=self.app18,
-			                                 **self._completerArguments)
-		super(TagEditor, self).setCompleter(completer)
-
 	def focusInEvent(self, event):
 		if not self._instaLoad:
 			self.setCompleter()
-		super(TagEditor, self).focusInEvent(event)
+		super(TagEditor1, self).focusInEvent(event)
 
 
 # ------------------------------------------------------------------------------
 # QGRID TAG CELLS
 
-class TagColumn(qgrid_columns.Column):
+class TagColumn1(qgrid_columns.Column):
 	def __init__(self, *args, **kwargs):
 		self._defaults = self._defaults()
-		super(TagColumn, self).__init__(*args, **kwargs)
+		super(TagColumn1, self).__init__(*args, **kwargs)
 
 	def _defaults(self):
 		return {'datatype': 'tags',
 				'code': 'tagstr',
 				'nicename': 'Tags',
-				'cellDelegateClass': TagDelegate,
+				'cellDelegateClass': _TagDelegate,
 				'editable': True,
 				'singleClick': False,
 				'html': False,
@@ -183,7 +190,7 @@ class TagColumn(qgrid_columns.Column):
 		values = self.dataSetter(None, None, None, row)
 		return values['display']
 
-class AssetColumn(TagColumn):
+class AssetColumn(TagColumn1):
 	_emptyPlaceholder = {
 			'value': '',
 			'display': '',
@@ -242,9 +249,9 @@ class AssetColumn(TagColumn):
 		return ', '.join([x['code'] for x in values['value']])
 
 
-class TagDelegate(qgrid_delegates.HtmlDelegate):
+class _TagDelegate(qgrid_delegates.HtmlDelegate):
 	_cachedTags = {}
-	_editorClass = TagEditor
+	_editorClass = TagEditor1
 
 	def createEditor(self, parent, option, index):
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
@@ -261,15 +268,15 @@ class TagDelegate(qgrid_delegates.HtmlDelegate):
 
 		self.eeditor._autoResizeToContents = True
 		self.eeditor._showSelectionBorder = True
-		self.eeditor.setCompleterClass(completerClass=None, column='tagstr',
+		self.eeditor.setCompleterClass(completerClass=None, column=colConfigX.code,
 		                               entity_type=rowDataX['entity_type'],
 		                               project_id=rowDataX.get('project_id'))
 		self.eeditor.setCompleter()
 		self.eeditor.setFocus()
 
 		palette = self.eeditor.palette()
-		palette.setBrush(qg.QPalette.Light,
-		                 qg.QBrush(qg.QColor(50,50,50)))
+		palette.setBrush(QtGui.QPalette.Light,
+		                 QtGui.QBrush(QtGui.QColor(50,50,50)))
 		self.eeditor.setPalette(palette)
 		self.eeditor.show()
 
@@ -351,7 +358,7 @@ if __name__=='__main__':
 	class Test(TagDialog):
 		def __init__(self, *x):
 			super(Test, self).__init__(*x)
-			self.label = qg.QLabel('')
+			self.label = QtGui.QLabel('')
 			self.verticalLayout.addWidget(self.label)
 
 		def accept(self, *x):
@@ -361,7 +368,7 @@ if __name__=='__main__':
 			self.label.setText(operation + ': ' + ','.join(self.tagEdit.tags()))
 
 	from qshot.qt.darkscheme import applyScheme
-	qapp = qg.QApplication([])
+	qapp = QtGui.QApplication([])
 	widget = Test(None, 'Shot', 958)
 	applyScheme(widget)
 	widget.show()

@@ -203,12 +203,12 @@ class AssetBox(QtGui.QWidget):
 		isinstance(self.selectCombo, QtGui.QComboBox)
 		isinstance(self.pasteButton, QtGui.QPushButton)
 		isinstance(self.clearButton, QtGui.QPushButton)
-		isinstance(self.tagEditor,   tagEditor.TagEditor)
+		isinstance(self.tagEditor,   tagEditor.TagEditor1)
 		# .......................................................................
 
 		# setup tag editor (the main bunny)
 		self.tagEditor = self.getWidget('tagEditor')
-		isinstance(self.tagEditor, qshot.gui.widgets.tagEditor.TagEditor)
+		isinstance(self.tagEditor, qshot.gui.widgets.tagEditor.TagEditor1)
 
 		self.tagEditor.tagListChanged.connect(
 			lambda tags: self.assetBoxChanged.emit(self, assetType, tags))
@@ -322,7 +322,7 @@ def save_asset_mainfunction(parent, project_id, shot_id, assets, asset_type='', 
 	#  Tis is so we can create a new asset of the correct type. It's pretty clumsy - will figure out a better way later
 
 	"""
-	TagEditor.tagListChanged.emit > AssetBox.assetBoxChanged.emit > AssetTab.assetBoxChanged.emit...
+	TagEditor1.tagListChanged.emit > AssetBox.assetBoxChanged.emit > AssetTab.assetBoxChanged.emit...
 		Details.saveAssets > scratch.save_assets_scratch > assetboxes.save_asset_mainfunction()
 	"""
 	LOG.info('')
@@ -423,21 +423,3 @@ def _refrshGuiAfterSave(SHOT, shot_id, parent, refreshGui):
 ##
 ##	# Make the grid emit selectionChanged, which will force reloading entity in gui everywhere
 ##	controller.viewManager.currentView._emit_ALL_sele ctionChanged()
-
-
-def afterDelegateSetValue(view, tags):
-	qshot.RAISE_HELL('This IS used')
-	return
-	boxes = view.topLevelWidget().currentPage().sidebar.boxes
-	if 'tags' not in boxes:
-		return
-	box = boxes['tags']
-	currentTags = box.listWidget.values
-	currentTagsLen = len(currentTags)
-	#if any([t not in currentTags for t in tags]):
-	for t in tags:
-		currentTags.append(t)
-	currentTags = sorted(set(currentTags))
-	if len(currentTags) != currentTagsLen:
-		# this won't remove tags
-		view.topLevelWidget().currentPage().sidebar.boxes['tags'].load(currentTags)

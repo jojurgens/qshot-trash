@@ -50,7 +50,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                         'private': not SM,}),
 			('scenename',      'Scene',     'str',      True,   {'hidden': not _MAYA,
 		                                                         'wordwrap': WORDWRAP,
-		                                                         'columnGroup': 'Main'}),
+																 'columnGroup': 'Main'}),
 		    ('code',            'Name',     'str',      True,   {'wordwrap': False,
 		                                                        'cellDelegateClass': entity_columns.ShotNameDelegate,
 		                                                         'multiEdit': False}),
@@ -60,12 +60,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                         'columnGroup': 'Main'}),
 
 		    qshot.gui.columns.status.StatusColumn(gridConfig=gridConfig, hidden=True),
-		    tagEditor.TagColumn(),
-		    tagEditor.TagColumn('vfx_tags', nicename='Vfx Tags',
-		                        hidden=True, private=not SM,
-		                        editable=False),
-
-		    tagEditor.AssetColumn(editable=False, hidden=K5),
+		    tagEditor.TagColumn1(),
+		    tagEditor.AssetColumn(editable=qshot.DEBUGMODE),
 			tagEditor.AssetColumn(editable=False, hidden=True, columnGroup='Asset Types', code='asset:char', nicename='Chars'),
 			tagEditor.AssetColumn(editable=False, hidden=True, columnGroup='Asset Types', code='asset:prop', nicename='Props'),
 			tagEditor.AssetColumn(editable=False, hidden=True, columnGroup='Asset Types', code='asset:set', nicename='Sets'),

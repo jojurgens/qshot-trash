@@ -388,7 +388,7 @@ class FormWidget(QtGui.QFrame):
 				widget.toggled[bool].connect(lambda *x: self.emitChanged())
 
 			elif isinstance(widget, (TagEditor3)):
-				print('Connect custom TagEditor ' + widget.objectName())
+				print('Connect custom TagEditor1 ' + widget.objectName())
 				widget.valueChanged.connect(lambda *x: self.emitChanged())
 
 			elif isinstance(widget, auto_resizing_text_edit.AutoResizingTextEdit):

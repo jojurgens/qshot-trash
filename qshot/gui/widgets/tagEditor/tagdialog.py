@@ -1,6 +1,6 @@
 import qshot
 from qshot.qt import QtGui as QtGui, QtCore as QtCore
-from .tagEditor import TagEditor, SEPATATOR
+from .tagEditor import TagEditor1, SEPATATOR
 
 
 class TagDialog(QtGui.QDialog):
@@ -40,8 +40,8 @@ class TagDialog(QtGui.QDialog):
 		self.f_clear.setText('Clear')
 		self.horizontalLayout.addWidget(self.f_clear)
 
-		self.tagEdit = TagEditor(self, self.appx)
-		self.tagEdit.setObjectName('TagDialog/TagEditor')
+		self.tagEdit = TagEditor1(self, self.appx)
+		self.tagEdit.setObjectName('TagDialog/TagEditor1')
 		self.tagEdit.setCompleterClass(None, column=column,
 		                               instaLoad=True,
 		                               entity_type=entity_type,

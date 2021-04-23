@@ -8,7 +8,6 @@ import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 import qshot.icons2 as qicons
 import qshot.entities.shot.page.shot_actions as shot_actions
-import qshot.gui.widgets.tagEditor as tagEditor2
 import qshot.icons2 as qicons2
 import shotform_actions as ac
 
@@ -19,8 +18,6 @@ MINIMUM_LENGTH = 2
 HIGHLIGHT_COLOR = 119, 148, 174
 SET_STYLESHEET = False
 RELOAD = CONFIG.debug['reload_details_scratch']
-
-TagWidget = tagEditor2.TagEditor
 
 class LineEdit(QtGui.QLineEdit):
 	valueChanged = QtCore.pyqtSignal(object, unicode)
