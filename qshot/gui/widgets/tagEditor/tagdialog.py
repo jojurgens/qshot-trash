@@ -1,6 +1,7 @@
 import qshot
+from qshot.constants import TAG_SEPARATOR as SEPARATOR
 from qshot.qt import QtGui as QtGui, QtCore as QtCore
-from .tagEditor import TagEditor1, SEPATATOR
+from . import TagEditor1, TagEditor4
 
 
 class TagDialog(QtGui.QDialog):
@@ -40,12 +41,27 @@ class TagDialog(QtGui.QDialog):
 		self.f_clear.setText('Clear')
 		self.horizontalLayout.addWidget(self.f_clear)
 
-		self.tagEdit = TagEditor1(self, self.appx)
-		self.tagEdit.setObjectName('TagDialog/TagEditor1')
-		self.tagEdit.setCompleterClass(None, column=column,
-		                               instaLoad=True,
-		                               entity_type=entity_type,
-		                               project_id=project_id)
+		from . import BETA1
+		if BETA1 or column in ('var_groom', 'var_look'):
+			# Cheap hack while we still have a whole bunch of differnt versons of the TagEditor
+			self.tagEdit = TagEditor4(self)
+			self.tagEdit.setObjectName('TagDialog/TagEditor1')
+
+			# Arguments that are passed to the QCompleter and used by the loader
+			loaderArgs = {
+				'column': column,
+				'entity_type': entity_type,
+				'project_id': project_id
+			}
+			self.tagEdit.setCompleter(loaderArgs=loaderArgs)
+
+		else:
+			self.tagEdit = TagEditor1(self, self.appx)
+			self.tagEdit.setObjectName('TagDialog/TagEditor1')
+			self.tagEdit.setCompleterClass(None, column=column,
+										   instaLoad=True,
+										   entity_type=entity_type,
+										   project_id=project_id)
 
 		self.verticalLayout.addWidget(self.tagEdit)
 		self.buttonBox = QtGui.QDialogButtonBox(self)
@@ -55,10 +71,10 @@ class TagDialog(QtGui.QDialog):
 		self.buttonBox.accepted.connect(self.accept)
 		self.buttonBox.rejected.connect(self.reject)
 
-		def enableTagEdit(*x):
+		def _enableTagEdit(*x):
 			self.tagEdit.setDisabled(self.f_clear.isChecked())
 		for w in (self.f_clear, self.f_remove, self.f_add, self.f_replace):
-			w.clicked.connect(enableTagEdit)
+			w.clicked.connect(_enableTagEdit)
 
 	def accept(self, *x):
 		for k in ('f_add', 'f_replace', 'f_remove', 'f_clear'):
@@ -85,20 +101,20 @@ def showTagDialog(menu, entities, column, caller):
 			if operation=='clear':
 				tagstr = ''
 			elif operation == 'replace':
-				tagstr = SEPATATOR.join([t.strip() for t in tags if t])
+				tagstr = SEPARATOR.join([t.strip() for t in tags if t])
 			else:
-				taglist = [t.strip() for t in e['tagstr'].split(SEPATATOR) if t]
+				taglist = [t.strip() for t in (e[column] or '').split(SEPARATOR) if t]
 				for t in tags:
 					if operation == 'add' and t not in taglist:
 						taglist.append(t)
 					elif operation == 'remove' and t in taglist:
 						taglist.pop(taglist.index(t))
-				tagstr = SEPATATOR.join(taglist)
+				tagstr = SEPARATOR.join(taglist)
 
-			if tagstr != e['tagstr']:
+			if tagstr != e[column]:
 				menu.signal_command.emit('save_multiple_sep2014',
 					                     {'entities':[(e['entity_type'], e['id'])],
-					                      'key':'tagstr',
+					                      'key':column,
 					                      'value': tagstr,
 					                      'hello': 'tagDialog/editorCallback-2e13'})
 

@@ -22,7 +22,7 @@ import qshot.qgrid2.delegates as qgrid_delegates
 from qshot.loggers2 import getLogger, getLogName
 _LOGNAME = getLogName(__file__)
 COMPLETER_DEFAULT_MINIMUMWIDTH = 200
-SEPATATOR = qshot.constants.TAG_SEPARATOR
+from qshot.constants import TAG_SEPARATOR as SEPARATOR
 
 
 class _CompleterPopup(QtGui.QListView):
@@ -352,29 +352,3 @@ def application_refreshTagWidgets(APP, colname, rowdata, values):
 		if len(listWidgets) > 1:
 			for w in listWidgets[1:]:
 				w.loadTags(tags)
-
-
-if __name__=='__main__':
-	class Test(TagDialog):
-		def __init__(self, *x):
-			super(Test, self).__init__(*x)
-			self.label = QtGui.QLabel('')
-			self.verticalLayout.addWidget(self.label)
-
-		def accept(self, *x):
-			for k in ('f_add', 'f_replace', 'f_remove'):
-				if getattr(self, k).isChecked():
-					operation = k[2:]
-			self.label.setText(operation + ': ' + ','.join(self.tagEdit.tags()))
-
-	from qshot.qt.darkscheme import applyScheme
-	qapp = QtGui.QApplication([])
-	widget = Test(None, 'Shot', 958)
-	applyScheme(widget)
-	widget.show()
-
-	def cb(*x):
-		print(x)
-
-	widget.tagDialogValueChanged.connect(cb)
-	qapp.exec_()

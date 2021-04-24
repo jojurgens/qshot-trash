@@ -3,7 +3,7 @@
 #       We'll keep AssetCache, since couple of scripts use them,
 #       but this needs to be fixed!
 from __future__ import print_function
-__all__ = ['CachedEntity', 'ProjectCache', 'TagCacheOld', 'GigaCache']
+__all__ = ['CachedEntity', 'ProjectCache', 'TagCacheOld', 'TagCacheNew', 'GigaCache']
 
 import time
 import datetime as dt
@@ -283,6 +283,38 @@ class TagCacheOld(object):
 	def add(*args, **kwargs):
 		qshot.RAISE_HELL('TagCacheOld.add')
 		TagCacheOld.add_tag(*args, **kwargs)
+
+class TagCacheNew(TagCacheOld):
+	_tags = {'all': {}}
+
+	@classmethod
+	def get_tags(class_, entity_type, project_id, column, refresh=False):
+		key = (entity_type, project_id)
+		if not refresh and column in class_._tags.get(key, {}):
+				return class_._tags[key][column]
+
+		project_id_clause = ''
+		if project_id:
+			project_id_clause = 'project_id=%s AND ' % project_id
+		# q = Shot.query(Shot.tagstr).filter(Shot.projectname=='kardemommeby')
+		querystr = ("SELECT %s FROM %s "
+		            "WHERE %s retired=0") % (column, entity_type, project_id_clause)
+		result = db.execute_query(querystr)
+
+		tags = []
+		for row in result:
+			if row[column]:
+				tags.extend(row[column].split(qshot.constants.TAG_SEPARATOR))
+		tags = sorted(set(tags), key=lambda x: x.lower())
+
+		class_._tags.setdefault(key, {})
+		class_._tags[key][column] = tags
+		return tags
+
+	@classmethod
+	def clear_tags(class_, entity_type, project_id, column, refresh=False):
+		key = (entity_type, project_id)
+		class_._tags.pop(key, None)
 
 
 _PRINT_QUERY_TIMING = True
