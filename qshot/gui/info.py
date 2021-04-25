@@ -1,3 +1,4 @@
+from qsix import *
 import qshot
 import qshot.icons2 as qicons
 import qshot.config.tasks as config_tasks
@@ -320,70 +321,35 @@ class StatusBarInfo(object):
 
 		if not self.entities:
 			return ''
+		shots = self.entities
 
-		shots_by_type = {
-		    'main': {'shots': [x for x in self.entities if not x['parent_id']]},
-		    'nochild': {'shots': [x for x in self.entities
-		                          if not x['parent_id'] and not x['_cache_parent_child']]},
-		    'parent': {'shots': [x for x in self.entities
-		                         if x['_cache_parent_child'] and not x['parent_id']]},
-		    'child': {'shots': [x for x in self.entities if x['parent_id']]},
-		    }
-		omitted = dict((x, []) for x in shots_by_type.keys())
-		for group, data in shots_by_type.items():
-			omitted[group] = [s for s in data['shots'] if s['status']=='omt']
-			data['shots'] = [s for s in data['shots'] if s['status']!='omt']
-
-		for k,v in shots_by_type.items():
-			if not v['shots']:
-				shots_by_type[k] = {}
-			else:
-				shots_by_type[k].update({'count': len(v['shots']), 'length': 0, 'atleast':''})
+		# Solan 3 had the concept of SubShots, where one shot could be parented to another
+		# We used to have a lot of code here for counting the different types of shots
+		# Last seen in bd5a4d25e8f8102cc154e3ac053fc2ddb7ee09a3
 
 		slected = [s for s in self.selected if s['status'] != 'omt']
 		if show_total:
 			slected = []
-		omitted['selected'] = [s for s in self.selected if s['status'] == 'omt']
-		slected_mainshots = 0
-		slected_childshots = 0
+
+		omitted = {
+		    'all':[s for s in shots if s['status']=='omt'],
+		    'selected': [s for s in self.selected if s['status'] == 'omt']}
+
 		count_selected = len(slected)
-		count_all = (shots_by_type['main'].get('count',0)
-		             + shots_by_type['child'].get('count',0))
+		count_all = len(shots)
 
-		if shots_by_type['main']:
-			text = '%i %s' % (shots_by_type['main']['count'], what)
-		else:
-			text = ''
+		text = '%i %s' % (count_all, what)
+
+		atleast = ''
+		length = 0
+		for s in shots:
+			if s[length_key]:
+				length += s[length_key]
+			else:
+				atleast = 'At least '
+
 		approx = ''
-		#if shots_by_type['child']:
-		#	if not slected:
-		for category, data in shots_by_type.items():
-			if data:
-				for x in data['shots']:
-					if x[length_key]:
-						data['length'] += x[length_key]
-					else:
-						data['atleast'] = 'At least '
-
-		if shots_by_type['main'] and shots_by_type['child']\
-		   and (not slected or len(slected)==len(self.entities)):
-				fps = slected[0]['project']['fps']
-				shots_by_type['main']['seconds'] = int(shots_by_type['main']['length']) / fps
-				shots_by_type['child']['seconds'] = int(shots_by_type['child']['length']) / fps
-				shots_by_type['total'] = {
-				    'count': shots_by_type['main']['count'] + shots_by_type['child']['count'],
-				    'length': shots_by_type['main']['length'] + shots_by_type['child']['length'],
-				    'seconds': shots_by_type['main']['seconds'] + shots_by_type['child']['seconds']}
-
-				# subshots - only used on Solan3 up until this point
-				text = ('{main[count]} shots/{child[count]} subshots'
-				        ' - {main[length]}/{child[length]} frames,'
-				        ' ({main[seconds]}/{child[seconds]} seconds)'
-				        ' - Total: {total[count]} shots, {total[length]}'
-				       ' frames ({total[seconds]} seconds) ').format(**shots_by_type)
-				return text
-
-		if slected and count_all!=count_selected:
+		if slected and count_all != count_selected:
 			text = '%i/%s %s' % (count_selected, count_all, what)
 			frames = 0
 			for x in slected:
@@ -397,13 +363,13 @@ class StatusBarInfo(object):
 				if omitted['selected']:
 					text += ' (+ %i omitted shots)' % len(omitted['selected'])
 
-		elif self.entities:
+		else:
 			if not slected and omitted['selected']:
 				text = 'Selected %i omitted shots' % len(omitted['selected'])
 			elif slected:
 				frames = 0
 				omitted['frames'] = 0
-				for s in self.entities:
+				for s in shots:
 					if s['status'] == 'omt':
 						omitted['frames'] += s[length_key]
 					else:
@@ -414,10 +380,8 @@ class StatusBarInfo(object):
 				if frames >  0:
 					seconds = self.sec_or_min(frames, slected[0]['project']['fps'])
 					text += ' - %s%i frames  (%s)' % (approx, frames, seconds)
-				elif omitted['main']:
+				elif omitted:
 					text = '%i omitted shots' % len(omitted['main'])
-		else:
-			text = 'xxx'
 		return text
 
 	def takeText(self):

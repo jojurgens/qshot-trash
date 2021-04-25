@@ -733,13 +733,15 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	dialogue           = sq.Column(sq.Unicode(1000), default=u'')
 	dialogue_english   = sq.Column(sq.Unicode(1000), default=u'')
 
-	parent_id = sq.Column(sq.Integer, sq.ForeignKey(id),
-	                      doc = ('Id of shot that this one is a child of.'))
-	_cache_parent_child = sq.Column(sq.String(1024), default='',
-	                      doc = ('Cached shot/parent info. Doing joined queries on'
-	                             ' shot to shot relationships is exteremely slow,'
-	                             ' so we cache the data for display in gui.'))
-	parent = sq.orm.relation('Shot', remote_side=[id], backref="children", lazy='select')
+	# solan 3 only
+	if 'dev' not in __file__.lower():
+		parent_id = sq.Column(sq.Integer, sq.ForeignKey(id),
+							  doc = ('Id of shot that this one is a child of.'))
+		_cache_parent_child = sq.Column(sq.String(1024), default='',
+							  doc = ('Cached shot/parent info. Doing joined queries on'
+									 ' shot to shot relationships is exteremely slow,'
+									 ' so we cache the data for display in gui.'))
+		parent = sq.orm.relation('Shot', remote_side=[id], backref="children", lazy='select')
 
 	# path_root = _DEFERRED(sq.Unicode(256)) # Only knerten_02 knerten_03 big_buck_bunny
 	sec_per_day        = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled seconds per day'})
