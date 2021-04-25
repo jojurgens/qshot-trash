@@ -32,8 +32,7 @@ WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
 OTHER DEALINGS IN THE SOFTWARE.
 """
-
-from __future__ import print_function
+# From Spyder commit 30259c7d283434e9e27bd99d1c72ba6d5562cd07 (2016-07-01)
 
 # History:
 # 1.0.15: added support for multiline strings
@@ -46,38 +45,47 @@ from __future__ import print_function
 # 1.0.7: added support for "Apply" button
 # 1.0.6: code cleaning
 
+# Standard library imports
+from __future__ import print_function
+import datetime
+import os
+
+# Third party imports
+##from qshot.qt.QtCore import Property, QSize, Qt, Signal, Slot
+##from qshot.qt.QtGui import (QColor, QDoubleValidator, QFont, QFontDatabase, QIcon,
+##                            QPixmap)
+##from qshot.qt.QtGui import (QApplication, QCheckBox, QColorDialog, QComboBox,
+##                            QDateEdit, QDateTimeEdit, QDialog,
+##                            QDialogButtonBox, QFontComboBox, QGridLayout,
+##                            QHBoxLayout, QLabel, QLineEdit, QPushButton,
+##                            QSpinBox, QStackedWidget, QStyle, QTabWidget,
+##                            QTextEdit, QVBoxLayout, QWidget, QFormLayout)
+
+from qtpy.QtCore import Property, QSize, Qt, Signal, Slot
+from qtpy.QtGui import (QColor, QDoubleValidator, QFont, QFontDatabase, QIcon,
+                        QPixmap)
+from qtpy.QtWidgets import (QApplication, QCheckBox, QColorDialog, QComboBox,
+                            QDateEdit, QDateTimeEdit, QDialog,
+                            QDialogButtonBox, QFontComboBox, QGridLayout,
+                            QHBoxLayout, QLabel, QLineEdit, QPushButton,
+                            QSpinBox, QStackedWidget, QStyle, QTabWidget,
+                            QTextEdit, QVBoxLayout, QWidget, QFormLayout)
+
+# Hacks to remove Spyder dependencies
+##from spyder.config.base import _, DEBUG, STDERR
+##from spyderlib.py3compat import is_string, is_text_string, to_text_string
+import sys, six
+_ = str
+STDERR = sys.stderr
+DEBUG = 0
+def is_string(obj):
+    return isinstance(obj, six.string_types)
+is_text_string = is_string
+def to_text_string(x):
+    return six.text_type(x)
+
 __version__ = '1.0.15'
 __license__ = __doc__
-
-import os
-import sys
-##sys.path.append(r'E:\PYTHON\spyder\app_example\dist')
-##
-##
-##try:
-##    from spyderlib.qt.QtGui import QFormLayout
-##except ImportError:
-##    raise ImportError("Warning: formlayout requires PyQt4 >v4.3")
-
-from qshot.qt.QtGui import (QWidget, QLineEdit, QComboBox, QLabel,
-                                QSpinBox, QIcon, QStyle, QDialogButtonBox,
-                                QHBoxLayout, QVBoxLayout, QDialog, QColor,
-                                QPushButton, QCheckBox, QColorDialog, QPixmap,
-                                QTabWidget, QApplication, QStackedWidget,
-                                QDateEdit, QDateTimeEdit, QFont, QFontComboBox,
-                                QFontDatabase, QGridLayout, QDoubleValidator,
-                                QTextEdit, QFormLayout,
-                                QGroupBox)
-from qshot.qt.QtCore import Qt, Signal, QSize, Slot, Property
-import datetime
-
-# Replace some Spyder functions
-DEBUG = 2
-_ = unicode
-is_string = lambda x: isinstance(x, basestring)
-is_text_string = lambda x: isinstance(x, basestring)
-to_text_string = lambda *x: unicode(*x)
-
 DEBUG_FORMLAYOUT = DEBUG >= 2
 
 
@@ -85,7 +93,8 @@ class ColorButton(QPushButton):
     """
     Color choosing push button
     """
-    __pyqtSignals__ = ("colorChanged(QColor)",)
+    #__pyqtSignals__ = ("colorChanged(QColor)",)
+    colorChanged = Signal(QColor)
 
     def __init__(self, parent=None):
         QPushButton.__init__(self, parent)
@@ -304,7 +313,7 @@ class FormWidget(QWidget):
                 elif not isinstance(selindex, int):
                     print("Warning: '%s' index is invalid (label: "\
                           "%s, value: %s)" % (selindex, label, value),
-                          file=sys.stderr)
+                          file=STDERR)
                     selindex = 0
                 field.setCurrentIndex(selindex)
             elif isinstance(value, bool):
@@ -434,37 +443,6 @@ class FormTabWidget(QWidget):
 
     def get(self):
         return [ widget.get() for widget in self.widgetlist]
-
-##class GroupWidget(QWidget):
-##    update_buttons = Signal()
-##
-##    def __init__(self, datalist, comment="", parent=None):
-##        QWidget.__init__(self, parent)
-##        layout = QVBoxLayout()
-##        self.tabwidget = QGroupBox()
-##        self.tabwidget.setTitle('anus')
-##        layout.addWidget(self.tabwidget)
-##        self.setLayout(layout)
-##        self.widgetlist = []
-##        groubBoxLauyout = QHBoxLayout()
-##        self.tabwidget.setLayout(groubBoxLauyout)
-##        for data, title, comment in datalist:
-##            if len(data[0])==3:
-##                widget = FormComboWidget(data, comment=comment, parent=self)
-##            else:
-##
-##                widget = FormWidget(data, comment=comment, parent=self)
-##            #index = self.tabwidget.addTab(widget, title)
-##            #self.tabwidget.setTabToolTip(index, comment)
-##            self.widgetlist.append(widget)
-##            groubBoxLauyout.addWidget(widget)
-##
-##    def setup(self):
-##        for widget in self.widgetlist:
-##            widget.setup()
-##
-##    def get(self):
-##        return [ widget.get() for widget in self.widgetlist]
 
 
 class FormDialog(QDialog):
