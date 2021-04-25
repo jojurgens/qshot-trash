@@ -2,7 +2,7 @@ from __future__ import print_function
 import warnings
 import qshot
 from qshot.qt import Qt, QtGui, QtCore
-from qshot.gui.widgets.tagEditor import TagEditor1
+from qshot.gui.widgets.tagEditor import TagEditor4
 import qshot.entities.user.find as user_find
 
 
@@ -141,11 +141,11 @@ def SgTag_UserWidget(*args, **kwargs):
 	return SgTag_UserWidget(*args, **kwargs)
 
 
-class UserTagWidget(TagEditor1, _Base):
+class UserTagWidget(TagEditor4, _Base):
 	"""
-	A tag widget with completer for selecting users.
-	Derrived from `projectui.XMultiTagEdit`. No license restrictions."""
-
+	A tag widget with completer for selecting users. Not in use, but this
+	has no license restrictions - inlike the SHotgun widget we do use
+	"""
 	def __init__(self, parent):
 		super(UserTagWidget, self).__init__(parent)
 		self._users = False
@@ -156,7 +156,7 @@ class UserTagWidget(TagEditor1, _Base):
 			completer = UserCompleter(sorted(self._users.keys()), self)
 			import qshot.qt.projexui.xmultitagedit as xmultitagedit
 			xmultitagedit.XMultiTagEdit.setCompleter(self, completer)
-		super(TagEditor1, self).enterEvent(event)
+		TagEditor4.enterEvent(self, event) # super
 
 	def getValue(self, error_level='warn'):
 		usernames = self.tags()
@@ -183,7 +183,7 @@ class UserTagWidget(TagEditor1, _Base):
 		#if completer is None:
 		#	completer = UserCompleter(self._users, self)
 		#xmultitagedit.XMultiTagEdit.setCompleter(self, completer)
-		##super(TagEditor1, self).setCompleter(completer)
+		##super(TagEditor4, self).setCompleter(completer)
 		#return
 
 

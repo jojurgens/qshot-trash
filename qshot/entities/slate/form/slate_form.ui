@@ -502,7 +502,7 @@
              </layout>
             </item>
             <item>
-             <widget class="TagEditor3" name="w_tagstr">
+             <widget class="TagEditor4" name="w_tagstr">
               <property name="enabled">
                <bool>true</bool>
               </property>
@@ -1264,7 +1264,7 @@
   <customwidget>
    <class>TagEditor3</class>
    <extends>QListWidget</extends>
-   <header>qshot.gui.widgets.tagEditor.tagEditor3</header>
+   <header>qshot.gui.widgets.tagEditor</header>
   </customwidget>
  </customwidgets>
  <resources/>

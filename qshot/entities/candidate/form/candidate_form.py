@@ -70,3 +70,7 @@ class FormWidget(entity_form.FormWidget):
 
 Form._formWidgetClass = FormWidget
 
+
+if __name__=='__main__':
+	entity_form._demo(Form)
+

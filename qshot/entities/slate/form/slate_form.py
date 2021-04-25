@@ -16,8 +16,4 @@ class Form(entity_form.Form):
 	                 'aperture']
 
 if __name__=='__main__':
-	from qshot.qt import QtCore, QtGui, Qt
-	app = QtGui.QApplication([])
-	widget = Form(None, None)
-	widget.show()
-	app.exec_()
+	entity_form._demo(Form)

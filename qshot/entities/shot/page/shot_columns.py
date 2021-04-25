@@ -60,7 +60,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                         'columnGroup': 'Main'}),
 
 		    qshot.gui.columns.status.StatusColumn(gridConfig=gridConfig, hidden=True),
-		    tagEditor.TagColumn1(),
+		    #tagColumnClass('tagstr'),
+			tagEditor.TagColumn1('tagstr'),
 		    tagEditor.AssetColumn(editable=qshot.DEBUGMODE),
 			tagEditor.AssetColumn(editable=False, hidden=True, columnGroup='Asset Types', code='asset:char', nicename='Chars'),
 			tagEditor.AssetColumn(editable=False, hidden=True, columnGroup='Asset Types', code='asset:prop', nicename='Props'),
@@ -69,6 +70,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			tagEditor.AssetColumn(editable=False, hidden=True, columnGroup='Asset Types', code='asset:setprop', nicename='SetProps'),
 			tagEditor.AssetColumn(editable=False, hidden=True, columnGroup='Asset Types', code='asset:vehicle', nicename='Vehicles'),
 			tagEditor.AssetColumn(editable=False, hidden=True, columnGroup='Asset Types', code='asset:vfx', nicename='Vfx'),
+		    tagEditor.TagColumn4('var_groom', hidden=True),
+		    tagEditor.TagColumn4('var_look', hidden=True),
 
 			('set',             'Set',          'str',  False,      {'private': not dconf.grid_shot__show_set.getbool(projectname),
 		                                                         'textColor': Color2(look.colors.asset.set2) if SM else None}),

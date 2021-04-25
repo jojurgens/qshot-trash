@@ -939,8 +939,13 @@ class Form(_FormBase):
 			elif isinstance(widget, (QtGui.QCheckBox)):
 				widget.toggled[bool].connect(lambda x, w=widget: self.daddy.save(w, x))
 
+			elif isinstance(widget, tagEditor.TagEditor4):
+				assert tagEditor.BETA1
+ 				widget.valueChanged.connect(
+				    lambda widget, value: self._widgetLostFocus(widget, value))
+
 			elif isinstance(widget, tagEditor.TagEditor1):
-				widget.tagStringChanged.connect(
+ 				widget.tagStringChanged.connect(
 				    lambda value, widget=widget: self._widgetLostFocus(widget, value))
 
 			else:
@@ -956,10 +961,17 @@ class Form(_FormBase):
 		pid = self.daddy.project['id']# self.daddy.config_page['project']['id']
 		self.gui.f_tagstr._entity_type = 'Shot'
 		self.gui.f_tagstr._project_id = pid
-
-		self.gui.f_tagstr.setCompleterClass(tagEditor.TagCompleter,
-		                                    entity_type='Shot',
-		                                    project_id=pid)
+		if tagEditor.BETA1:
+			# Arguments that are passed to the QCompleter and used by the loader
+			loaderArgs = {
+				'column': 'tagstr',
+				'entity_type': 'Shot',
+				'project_id': self.daddy.project['id']}
+			self.gui.f_tagstr.setCompleter(loaderArgs=loaderArgs)
+		else:
+			self.gui.f_tagstr.setCompleterClass(tagEditor.TagCompleter,
+				                                entity_type='Shot',
+				                                project_id=self.daddy.project['id'])
 
 	def _widgetLostFocus(self, widget, value):
 		"""Called when ``looseFocus`` is emitted by the EditWidgets.

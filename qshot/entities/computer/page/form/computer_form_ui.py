@@ -183,7 +183,8 @@ class Ui_Form(object):
 		self.verticalLayout_11.addItem(spacerItem1)
 		self.horizontalLayout_12.addLayout(self.verticalLayout_11)
 
-		self.w_tagstr = SgTagsEditorWidget(self.groupBox_5)
+		#self.w_tagstr = SgTagsEditorWidget(self.groupBox_5)
+		self.w_tagstr = TagEditor4(self.groupBox_5)
 		self.w_tagstr.setMaximumSize(QtCore.QSize(16777215, 60))
 		self.w_tagstr.setObjectName(_fromUtf8("w_tagstr"))
 		self.horizontalLayout_12.addWidget(self.w_tagstr)
@@ -550,6 +551,7 @@ class Ui_Form(object):
 "main", None))
 
 from qshot.qt.tank.tk_framework_qtwidgets.tags_completer import SgTagsEditorWidget
+from qshot.gui.widgets.tagEditor import TagEditor4
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
 from qshot.entities.shot.form_old.shitform_widgets import LineEdit
 

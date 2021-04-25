@@ -9,8 +9,17 @@ We\re keeping all 3 for a while until we're certain the new one is stable
 
 Please see shotform_assetboxes.py for some leftover code
 """
-
-
+BETA1 = True
+BETA3 = True
+from qshot.constants import TAG_SEPARATOR as SEPARATOR
 from .tagEditor import TagEditor1, Completer, TagColumn1, AssetColumn, TagCompleter, application_refreshTagWidgets
 from .tagEditor3 import TagEditor3
+from .tagEditor4 import TagEditor4, TagColumn4, TagCompleter4
 from .tagdialog import showTagDialog, TagDialog
+
+if BETA1:
+	TagEditor1 = TagEditor4
+	TagColumn1 = TagColumn4
+
+if BETA3:
+	TagEditor3 = TagEditor4
