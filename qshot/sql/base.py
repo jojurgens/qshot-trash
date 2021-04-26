@@ -158,7 +158,7 @@ class Base(object):
 			join_str = columns[key].info['join']
 			join_list = []
 			for i, linked_entity in enumerate(value):
-				if not isinstance(linked_entity, string_types):
+				if not isinstance(linked_entity, Basestring):
 					join_list.append(Unicode(linked_entity))
 				else:
 					join_list.append(linked_entity)
@@ -357,8 +357,8 @@ class Base(object):
 	##def _replace_sessions(cls, exception=None, print_=True,
 	##                      caller='Base._replace_sessions'):
 	##	cls._log.info('')
-	##	assert not isinstance(exception, string_types), TypeError
-	##	assert isinstance(caller, string_types), TypeError
+	##	assert not isinstance(exception, Basestring), TypeError
+	##	assert isinstance(caller, Basestring), TypeError
 	##	assert isinstance(print_, bool), TypeError
 	##	return sqh.replace_sessions(caller, print_=print_, exception=exception)
 
@@ -467,7 +467,7 @@ class Base(object):
 							   ('lazyload', sq.orm.lazyload)):
 			if kwargs.get(what):
 				load_options = kwargs[what]
-				if isinstance(load_options, string_types):
+				if isinstance(load_options, Basestring):
 					load_options = [load_options]
 				for name in load_options:
 					# hm, do we have to add one at a time?
@@ -612,7 +612,7 @@ class Base(object):
 			if set_zero_to_none:
 				return None
 			return 0
-		if isinstance(value, string_types):
+		if isinstance(value, Basestring):
 			value = int(value)
 		return value
 
@@ -622,7 +622,7 @@ class Base(object):
 			if set_zero_to_none:
 				return None
 			return 0
-		if isinstance(value, string_types):
+		if isinstance(value, Basestring):
 			return float(value.replace(',','.'))
 		return value
 
@@ -637,7 +637,7 @@ class Base(object):
 			if set_zero_to_none:
 				return None
 			return 0
-		if isinstance(value, string_types):
+		if isinstance(value, Basestring):
 			value = int(value)
 		return value
 
@@ -651,7 +651,7 @@ class Base(object):
 			warnings.warn("float is 'None'")
 			if set_zero_to_none:
 				return None
-		if isinstance(value, string_types):
+		if isinstance(value, Basestring):
 			return float(value.replace(',','.'))
 		return value
 
@@ -697,7 +697,7 @@ class EntityBase(Base):
 			columns_str = []
 			for c in columns:
 				v = self[c]
-				if isinstance(v, string_types):
+				if isinstance(v, Basestring):
 					v = "'%s'" % v
 				columns_str.append('%s=%s' % (c, v))
 			text += ', %s)' % ', '.join(columns_str)
@@ -890,7 +890,7 @@ class Thumbnail_mixin(object):
 			self._thumbnail2 = None
 			return None
 
-		if (isinstance(value, string_types)
+		if (isinstance(value, Basestring)
 		    and (not value.startswith('{') \
 		         or not value.endswith('}'))):
 			qshot.RAISE_HELL('Thumbnail error: %s, %s' % (self.__tablename__, self.id))

@@ -1,4 +1,6 @@
 from __future__ import print_function
+from __future__ import absolute_import
+import qsix
 
 __all__ = ['catch_errors', 'swallow', 'RAISE_HELL', 'RAISE_DEPRECATED',
            'report_exception', 'report_message', 'get_page_module', 'compatibility',
@@ -77,7 +79,7 @@ class Environment(object):
 					#print('%s = %s' % (flag.replace('-', ''), value))
 					studio_args[flag.replace('-', '')] = value
 
-			for k, v in studio_args.items():
+			for k, v in qsix.viewitems(studio_args):
 				if k not in kwargs:
 					kwargs[k] = v
 		return studio_path, kwargs
@@ -254,7 +256,7 @@ def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 	errors, for example Qshot 2 trash that should be be removed."""
 	if _DIE_ON_RAISE_HELL or force:
 		if exception_class is None:
-			from exceptions import DebugError as exception_class
+			from .exceptions import DebugError as exception_class
 		raise exception_class(message)
 	else:
 		##global _raise_hell_logger
@@ -434,10 +436,10 @@ def _entity_hash(entities, update_entity=True, include_projectname=True,
 
 _NO_VALUE = -666.12345 # sometimes we want to use None, '' or 0; so test against this
 
-class _NULL:
-	def __nonzero__(self):
+class _NULL(object):
+	def __bool__(self):
 		return False
-	__bool__ = __nonzero__ # py3
+	__nonzero__ = __bool__ # py3 - do we need the old one?
 	def __repr__(self):
 		return '<NULL>'
 	def __getstate__(self):

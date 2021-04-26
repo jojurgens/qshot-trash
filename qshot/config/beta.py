@@ -1,5 +1,4 @@
 import qshot as _qshot
-API_REORGANIZE = False
 SHARE_DATA = True
 
 

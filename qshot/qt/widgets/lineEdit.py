@@ -1,6 +1,13 @@
-from __future__ import print_function
-from lineEdit2 import FunkyLineEdit as ClearableLineEdit
+from __future__ import print_function, absolute_import
 from qshot.qt import Qt, QtCore, QtGui
+
+import sys
+##sys.path.insert(0, '../') # They really blew with in Python 3
+##from widgets.lineEdit2 import FunkyLineEdit
+##sys.path.pop(0)
+
+from .lineEdit2 import FunkyLineEdit as ClearableLineEdit
+
 class DragDrop_LineEdit(ClearableLineEdit):
 	'''QLineEdit with drag and drop (text or file)'''
 

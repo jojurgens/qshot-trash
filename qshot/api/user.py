@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 
 __all__ = ['create_user', 'resolve_username']
 
@@ -7,10 +7,7 @@ import qshot
 import qshot.lib.helpers as _h
 import qshot.sql.model as _m
 User = _m.User
-if qshot.debug.API_REORGANIZE:
-	from .. _base import UniqueNameError
-else:
-	from _base import UniqueNameError
+from . _base import UniqueNameError
 
 
 def create_user(firstname, lastname='', code='', shortname='', assert_unique=True, commit=True, **kwargs):

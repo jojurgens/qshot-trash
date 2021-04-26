@@ -1,13 +1,14 @@
 # https://stackoverflow.com/questions/39492471/how-to-extend-the-logger-logging-class
 # https://github.com/symbolix/xlog_example
 from __future__ import print_function
+from __future__ import absolute_import
 
 import os, sys, time
 import traceback
 import logging
 import logging.handlers
 from logging import *
-from _timing import _time_load, timing, print_timing, TIMING_QUERY, MAIN_TIMING
+from ._timing import _time_load, timing, print_timing, TIMING_QUERY, MAIN_TIMING
 import _qshot_bootstrap
 DEBUG2 = logging.DEBUG + 5
 NOTICE = logging.INFO + 5
@@ -338,7 +339,7 @@ def calltime(treshold, log=None):
 			tm = time.time()-tm
 
 			logfunc = chooseLevel(logg, tm, treshold)
-			logfunc('{}() took {:.2f} seconds'.format(func.func_name, tm))
+			logfunc('{}() took {:.2f} seconds'.format(func.__name__, tm))
 			#print('{}() took {:.2f} seconds'.format(func.func_name, tm))
 
 			return result
@@ -415,7 +416,8 @@ def logLevelMenu(parent):
 						       checked=name==currentLevelName)
 
 			self.addSeparator()
-			allLevels = sorted([(k,v) for k, v in _levelNames.items() if isinstance(k, int)])[1:]
+			allLevels = sorted([(k,v) for k, v in list(_levelNames.items())
+			                     if isinstance(k, int)])[1:]
 
 			loggers = ['', 'qshot'] + ['qshot.'+x for x in EXTRA_LOGGERS]
 			for logName in loggers:

@@ -131,5 +131,5 @@ if __name__=='__main__':
 			import time
 			time.sleep(args.sleep)
 
-		if miserable_failure:
-			qsix.raise_(type(err), err, sys.exc_info()[2])
+		##if miserable_failure:
+		##	raise type(e), e, sys.exc_info()[2]

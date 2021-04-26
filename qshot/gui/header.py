@@ -112,9 +112,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self._setupWindowDragging()
 		self._setStyleSheet()
 		self._setupMenuBar()
-
-		if _OPTIONS['show_db_warning']:
-			self._add_test_db_warning()
+		self._add_test_db_warning()
 
 		try:
 			self.loginButton.setup(self._parent) # hacky, should use signals

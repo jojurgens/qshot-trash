@@ -1,5 +1,6 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+
 __all__ = ['create_note', 'set_step', 'attach_image', 'save_annotated_image',
            'remove_annotated_image', 'find_notes_by_linked_entity']
 import sys, time
@@ -9,18 +10,13 @@ import qshot.sql.model as m
 Note = m.Note
 from qshot import Path
 import qshot.lib.helpers as h
-
-if qshot.debug.API_REORGANIZE:
-	from .. import db
-	from .. import _base as base
-else:
-	import db
-	import _base as base
-	from update import _set_record_value
-import task as api_task
-
 import qshot.loggers2 as loggers
 _log = loggers.getLogger(loggers.getLogName(__file__))
+
+from . import db
+from . import _base as base
+from .update import _set_record_value
+from . import task as api_task
 
 
 def create_note( subject        = '',

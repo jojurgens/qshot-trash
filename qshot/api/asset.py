@@ -1,5 +1,6 @@
-__all__ = ['AssetInfo',  'create_asset']
+from __future__ import absolute_import
 from qsix import *
+__all__ = ['AssetInfo',  'create_asset']
 
 import time
 import qshot
@@ -7,12 +8,8 @@ import qshot.config as CONFIG
 import qshot.sql.model as m
 Note = m.Note
 
-if qshot.debug.API_REORGANIZE:
-	from .. import db
-	from .. import _base
-else:
-	import db
-	import _base
+from . import db
+from . import _base
 
 import qshot.loggers2 as loggers
 LOG = loggers.getLogger(loggers.getLogName(__file__))

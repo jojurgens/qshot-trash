@@ -118,7 +118,7 @@ def startup(applyStyle='', getQtModules=False):
 
 # -----------------------------------------------------------------------------
 
-class _SplashScreenDummy:
+class _SplashScreenDummy(object):
 	VISIBLE = False
 	def showMessage(self, *x, **xx): pass
 	def show(self, *x, **xx): pass

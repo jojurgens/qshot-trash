@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 __all__ = ['find_galleryitems', 'create'] # not extract_video_thumbnail, copy_source
 
 import os, time
@@ -11,13 +11,8 @@ from qshot import Path
 import qshot.loggers2 as loggers2
 LOG = loggers2.getLogger(loggers2.getLogName(__file__))
 
-if qshot.debug.API_REORGANIZE:
-	from .. import db
-	from .. _base import resolve
-else:
-	import _all as api
-	from _base import resolve
-
+from .find import _fnd
+from ._base import resolve
 
 def _log(level, text, verbosity, start_time=0):
 	if level <= verbosity:
@@ -40,8 +35,8 @@ def find_galleryitems(fancyfilters=None, conditions=None,
                       query_name='q::api.gallery.find', **swallow):
 	tm = time.time() # fixme: Belongs to reader, not api
 
-	find = api._fnd(_GALLERY, fancyfilters=fancyfilters,
-	                conditions=conditions, query_name=query_name)
+	find = _fnd(_GALLERY, fancyfilters=fancyfilters,
+	            conditions=conditions, query_name=query_name)
 	query = find._queryset.query
 	result = find.execute(True)
 

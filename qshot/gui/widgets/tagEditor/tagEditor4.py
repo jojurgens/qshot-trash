@@ -15,6 +15,7 @@ from qshot.qt import Qt, QtGui, QtCore
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.delegates as qgrid_delegates
 from . import projex_multitagedit
+
 import qshot.loggers2
 LOG = qshot.loggers.getLogger(__name__)
 
@@ -33,7 +34,7 @@ class TagCompleter4(QtGui.QCompleter):
 	def __init__(self, words, parent, loader=None, loaderArgs=None):
 		loader = loader or TagLoader4
 
-		if wordsis not None:
+		if words is not None:
 			self._loader = None
 			self._words = words
 		else:

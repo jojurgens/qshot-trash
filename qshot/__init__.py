@@ -1,6 +1,8 @@
 from __future__ import print_function
+from __future__ import absolute_import
 import os as _os
 import sys as _sys
+import qsix as _qsix
 
 try:
 	# just try to import something from deploy packages dir to see if sys.path is set correctly
@@ -38,12 +40,12 @@ from _qshot_bootstrap import (__version__, __doc_version__,
 ##MAGIC_SYS_PATH_HACK()
 
 
-from sql.database import DatabaseConfig
+from .sql.database import DatabaseConfig
 database_config = DatabaseConfig()
 
 from .lib.qpath import Path, PathStr, Path1, Path2
-import startup as _startup
-from startup import LoggedInUser, get_environment
+from . import startup as _startup
+from .startup import LoggedInUser, get_environment
 from .core.support import (wing, refresh, report_message, report_exception,
 						   STORAGE, storage, PRINT, _entity_hash, _NO_VALUE, NULL)
 
@@ -257,8 +259,8 @@ class Command(object):
 		windowList = self.parent._dialogs
 		windowList[what].append(gui)
 
-import constants
-import constants as C
+from . import constants
+from . import constants as C
 
 if __name__=='__main__':
 	#import qshot

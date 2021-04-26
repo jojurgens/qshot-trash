@@ -1,5 +1,6 @@
+from __future__ import absolute_import
 import os
-import beta as _beta
+from . import beta as _beta
 
 _CHECK_DB_STUFF = {
 
@@ -276,7 +277,7 @@ default_projects = {
         'hello238': 'qshot.config.default_projects'},
 }
 
-for x in default_projects.values():
+for x in list(default_projects.values()):
 	x['ID'] = {'code':x['code'],'id':x['id']}
 
 # The project to load when starting Qshot for the first time

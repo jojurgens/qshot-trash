@@ -119,7 +119,7 @@ api_changedvalue = 'changed_value'
 #api_old_value  = 'old_value'
 #api_new_value  = 'new_value'
 
-class qload:
+class qload(object):
 	pf_step = 'step'
 
 FILTER_ANY = '*any*' # not in use - broken

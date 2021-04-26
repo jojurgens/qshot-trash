@@ -1,6 +1,7 @@
-from application import *
-from preferences import *
-from support import *
+from __future__ import absolute_import
+from .application import *
+from .preferences import *
+from .support import *
 from _qshot_bootstrap import _IS_MAYA, _IS_NUKE, _IS_RV
 
 # This is some completely forgotten refactor, I think. Only used by QLoad's
@@ -9,7 +10,7 @@ def override(func):
 	def wrapper(*args, **kwargs):
 		self = args[0]
 		app = get_app_from_parent(self)
-		override = app.appOverrides.get(func.func_name, {})
+		override = app.appOverrides.get(func.__name__, {})
 		result = None
 		if override:
 			override_func = override['func']

@@ -1,4 +1,6 @@
 from __future__ import print_function
+from __future__ import division
+from qsix import *
 import time
 import os
 #from datetime import *
@@ -98,7 +100,7 @@ def get_dates(files=None, epochs=None):
 		raise ValueError('Neither files or epochs specified')
 	elif files and epochs:
 		raise ValueError("Cannot pass both 'files' and 'epochs' arguments")
-	if files and not epochs and isinstance(files[0], (int,long)):
+	if files and not epochs and isinstance(files[0], (int, Long)):
 		epochs = files
 		files = None
 
@@ -255,11 +257,11 @@ def time_ago(when, shortnames=False, h=True, m=True, s=True, now=None,
 		elif days >= 21 and days < 62:
 			text = '%i weeks' % count_weeks[days]
 		elif days >= 62:
-			years = (days / 31) / 12.0
+			years = (days / 31) / 12
 			if years >= 2:
 				text = '%s years' % round(years, 1)
 			else:
-				text = '%i months' % (days / 31)
+				text = '%i months' % (days // 31)
 		elif h:
 			text = '%s, %s' % (str_days, str_hours)
 		else:
@@ -479,7 +481,7 @@ def sec2str(t, pretty=True, shortname=False, microseconds=None, decimals=None, s
     """
 	if t==0:
 		return '0 seconds'
-	if isinstance(t, (int, long)):
+	if isinstance(t, (int, Long)):
 		t = float(t)
 
 	if t < 10 and microseconds is None:

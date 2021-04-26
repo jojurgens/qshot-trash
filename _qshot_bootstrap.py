@@ -270,7 +270,7 @@ else:
 # If running from a pyw file, disable stdout, as this can sometimes cause
 # 'Bad File Descriptor' errors.
 if 'pythonw' in sys.executable.lower():
-	class _SwallowStdX:
+	class _SwallowStdX(object):
 		def write(self, string):
 			string #breakpoint
 		def close(self):

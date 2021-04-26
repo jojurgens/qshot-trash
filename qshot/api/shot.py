@@ -1,4 +1,5 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+
 __all__ = ['apply_audio', 'create', 'get_next_shotnumber', 'linked_master_versions',
            'linked_tasks', 'linked_versions', 'shot_searchstring', 'test_clean_searchtext',
            'test_split_seq_shot', 'test_wildcard_text']
@@ -11,12 +12,8 @@ from sqlalchemy.sql.expression import _BinaryExpression
 import qshot.sql.helpers as sqh
 import qshot.config.tasks as config_tasks
 
-if qshot.debug.API_REORGANIZE:
-	from .. import _base as base
-	from .. import db
-else:
-	import _base as base
-	import db
+from . import _base as base
+from . import db
 
 ENTITY_TYPE = 'Shot'
 TABLE = m.Shot

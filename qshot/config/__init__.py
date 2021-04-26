@@ -1,7 +1,8 @@
+from __future__ import absolute_import
 import time, os, sys
 import socket as _socket
 import qshot
-from projects import default_projects
+from .projects import default_projects
 #import gui
 from qshot.config._stupid_gui_config import look
 ##import qshot.qt.style.stylesheet.dark as style
@@ -29,7 +30,7 @@ for x in (FEATURE, COMMERCIAL, ARCHIVE):
 	if not x.endswith('/'):
 		raise Exception('driveletter paths must end with /')
 
-class drives:
+class drives(object):
 	feature         = FEATURE
 	feature_unc     = FEATURE_UNC
 	grini           = GRINI
@@ -144,7 +145,7 @@ debug = {
 reload_dragon = debug['reload_dragon_create']
 
 if not qshot.DEV:
-	for k in debug.keys():
+	for k in list(debug.keys()):
 		debug[k] = False
 
 # ------------------------------------------------------------------------------
@@ -221,7 +222,7 @@ for x in (FEATURE, COMMERCIAL, ARCHIVE):
 	if not x.endswith('/'):
 		raise Exception('driveletter paths must end with /')
 
-class drives:
+class drives(object):
 	feature         = FEATURE
 	feature_unc     = FEATURE_UNC
 	grini           = GRINI
@@ -331,7 +332,7 @@ debug = {
 reload_dragon = debug['reload_dragon_create']
 
 if not qshot.DEV:
-	for k in debug.keys():
+	for k in list(debug.keys()):
 		debug[k] = False
 
 # ------------------------------------------------------------------------------

@@ -1,6 +1,4 @@
 from __future__ import print_function
-
-
 __all__ = ['LoggedInUser',
            'get_environment',
           '_set_session_data']
@@ -332,7 +330,7 @@ def get_environment(sys_path=True, minimal=False):
 	if minimal:
 		keys = ['hostname', 'mysql_host', 'python_version', 'qshot_path',
 		        'qshot_version',  'sqlalchemy_version', 'username', 'uptime_seconds']
-		for k in data.keys():
+		for k in list(data.keys()):
 			if k not in keys:
 				data.pop(k)
 	return data

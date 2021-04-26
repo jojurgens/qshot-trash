@@ -2,10 +2,13 @@
 
 '''Bunch of general purpose tools.'''
 from __future__ import print_function
+from __future__ import division
+from __future__ import absolute_import
+from qsix import *
 
 import os, sys, time
 from fnmatch import fnmatch
-from timedate import sec2str, seconds_to_string, days_in_month
+from . timedate import sec2str, seconds_to_string, days_in_month
 
 def __lists():pass
 
@@ -18,7 +21,7 @@ def list_unique(data, preserve_order=True, idfun=None):
 		unique = {}
 		for d in data :
 			unique[d] = 1
-		return unique.keys()
+		return viewkeys(unique)
 
 	if idfun is None:
 		def idfun(x): return x
@@ -134,7 +137,7 @@ def range_str(*numbers):
 
 	range_strs = []
 	for r in ranges:
-		if isinstance(r, (int,long,float)):
+		if isinstance(r, (int, Long, float)):
 			r = [r]
 		if len(r)==1:
 			range_strs.append(str(r[0]))
@@ -194,14 +197,14 @@ def strip_silly(text, scandinavian=False):
 		u'ß': 'ss'
 	}
 	replaceStrings_upper = {}
-	for k, v in replaceStrings.items():
+	for k, v in viewitems(replaceStrings):
 		replaceStrings_upper[k.upper()] = v.upper()
 
 	safeText = []
 	for c in text:
-		if c in replaceStrings.keys():
+		if c in viewkeys(replaceStrings):
 			safeText.append(replaceStrings[c])
-		elif c in replaceStrings_upper.keys():
+		elif c in viewkeys(replaceStrings_upper):
 			safeText.append(replaceStrings_upper[c])
 		else:
 			safeText.append(c)
@@ -242,7 +245,7 @@ def str_safe(text, replace='_', allow='_.', scandinavian=False):
 def unicode_hack(text, replace='#'):
 	try:
 		#text = str(text)
-		return unicode(text)
+		return Unicode(text)
 	except:
 		textx = []
 		for x in text:
@@ -335,7 +338,7 @@ def wordwrap(text, width=79, remove_existing_breaks=False):
 
 def dict_update(orig, new):
 	"""Add data to dict, exluding keys that already exist"""
-	for k, v in new.items():
+	for k, v in viewitems(new):
 		if k not in orig:
 			orig[k] = v
 	return orig
@@ -471,9 +474,9 @@ def time_ago(when, suffix='ago', on_one=True, now=None, show_hours_today=''):
 		if second_diff < 60:
 			return plural(second_diff, 'second') + suffix
 		if second_diff < 3600:
-			return plural(( second_diff / 60 ), 'minute') + suffix
+			return plural(( second_diff // 60 ), 'minute') + suffix
 		if second_diff < 7200:
-			return plural(( second_diff / 3600 ), 'hour') + suffix
+			return plural(( second_diff // 3600 ), 'hour') + suffix
 
 	if day_diff == 0:
 		if show_hours_today:
@@ -484,10 +487,10 @@ def time_ago(when, suffix='ago', on_one=True, now=None, show_hours_today=''):
 	if day_diff < [14,7][on_one]:
 		return str(day_diff) + " days " + suffix
 	if day_diff < [62,31][on_one]:
-		return plural((day_diff/7), 'week') + suffix
+		return plural((day_diff // 7), 'week') + suffix
 	if day_diff < 365:
-		return plural((day_diff/30), 'month') + suffix
-	return plural((day_diff/365), 'year') + suffix
+		return plural((day_diff // 30), 'month') + suffix
+	return plural((day_diff // 365), 'year') + suffix
 
 
 def time_pretty(delta, shortnames=False, h=True, m=True, s=True):
