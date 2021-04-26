@@ -24,6 +24,10 @@
 /qshot/qt/projexui/_cache
 /qshot/scripts/ipython/cache
 /work
+_work
 /work/qtray_standalone
 trash
 coverage/
+/Deadline
+/examples/args
+/qshot/sql/_test_database.py
