@@ -288,7 +288,7 @@ class _DragDropMixin(QtCore.QObject):
 	def _setMimeData(self, slected, indexAt):
 		"""Mostly Qshot specific code"""
 		import qshot.gui.pages.qgrid_dragdrop as dnd
-		from qshot.gui.main_config import DRAGDROP_HACK_USJA_BUSJA as dragOptions
+		from qshot.gui.main_config import _DRAGDROP_GLOBAL_PREFS_HACK as dragOptions
 
 		pixmap = self._getDragImage(slected, indexAt)
 		mimeData = QtCore.QMimeData()

@@ -14,7 +14,7 @@ from qshot.core.preferences import check_type, set_preference_value
 import qshot.loggers2 as loggers
 _PREFSLOG = loggers.getLogger('qshot.PREFS.main_config')
 
-DRAGDROP_HACK_USJA_BUSJA = {}
+_DRAGDROP_GLOBAL_PREFS_HACK = {}
 _marker = object
 
 class GuiConfig(object):
@@ -179,8 +179,11 @@ class GuiConfig(object):
 			settings['dragDrop'] = self._defaults['dragDrop']
 
 		# hack hack hack hack hack hack hack hack hack hack
-		if not DRAGDROP_HACK_USJA_BUSJA:
-			DRAGDROP_HACK_USJA_BUSJA.update(settings['dragDrop'])
+		for k, v in settings['dragDrop'].items():
+			if v=='nukeReadNode':
+				settings['dragDrop'][k] = 'movie'
+		global _DRAGDROP_GLOBAL_PREFS_HACK
+		_DRAGDROP_GLOBAL_PREFS_HACK = settings['dragDrop']
 
 		if os.getenv('QSHOT_SQLITE'):
 			prj = 'demo_project' # fix another day

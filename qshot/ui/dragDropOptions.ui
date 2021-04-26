@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>248</width>
-    <height>253</height>
+    <height>272</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -23,11 +23,31 @@
       </font>
      </property>
      <property name="title">
-      <string>Shot</string>
+      <string/>
      </property>
      <layout class="QVBoxLayout" name="verticalLayout">
       <item>
-       <widget class="QRadioButton" name="Shot_thumbnail_240">
+       <widget class="QRadioButton" name="movie">
+        <property name="font">
+         <font>
+          <weight>50</weight>
+          <bold>false</bold>
+         </font>
+        </property>
+        <property name="text">
+         <string>Movie</string>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="Line" name="line_3">
+        <property name="orientation">
+         <enum>Qt::Horizontal</enum>
+        </property>
+       </widget>
+      </item>
+      <item>
+       <widget class="QRadioButton" name="thumbnail_240">
         <property name="font">
          <font>
           <weight>50</weight>
@@ -40,7 +60,7 @@
        </widget>
       </item>
       <item>
-       <widget class="QRadioButton" name="Shot_thumbnail_320">
+       <widget class="QRadioButton" name="thumbnail_320">
         <property name="font">
          <font>
           <weight>50</weight>
@@ -53,7 +73,7 @@
        </widget>
       </item>
       <item>
-       <widget class="QRadioButton" name="Shot_thumbnail_720">
+       <widget class="QRadioButton" name="thumbnail_720">
         <property name="font">
          <font>
           <weight>50</weight>
@@ -73,7 +93,7 @@
        </widget>
       </item>
       <item>
-       <widget class="QRadioButton" name="Shot_nukeReadNode">
+       <widget class="QRadioButton" name="nukeReadNode">
         <property name="enabled">
          <bool>true</bool>
         </property>
@@ -96,7 +116,7 @@
        </widget>
       </item>
       <item>
-       <widget class="QRadioButton" name="Shot_imageSequence_parentFolder">
+       <widget class="QRadioButton" name="imageSequence_parentFolder">
         <property name="font">
          <font>
           <weight>50</weight>
@@ -109,7 +129,7 @@
        </widget>
       </item>
       <item>
-       <widget class="QRadioButton" name="Shot_imageSequence_firstFrame_fullres">
+       <widget class="QRadioButton" name="imageSequence_firstFrame_fullres">
         <property name="font">
          <font>
           <weight>50</weight>
@@ -122,7 +142,7 @@
        </widget>
       </item>
       <item>
-       <widget class="QRadioButton" name="Shot_imageSequence_firstFrame">
+       <widget class="QRadioButton" name="imageSequence_firstFrame">
         <property name="font">
          <font>
           <weight>50</weight>
