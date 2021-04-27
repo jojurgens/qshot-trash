@@ -1,7 +1,7 @@
 from __future__ import print_function
 __all__ = ['CheckBoxDelegate', 'ComboDelegate', 'CompleterDelegate',
 		   'HtmlDelegate', 'ImageDelegate', 'ProgressBarDelegate',
-		   'SpinBoxDelegate', 'checkBoxRect']
+		   'SpinBoxDelegate', 'checkBoxRect', 'DoubleSpinBoxDelegate']
 
 import time
 import warnings
@@ -341,6 +341,8 @@ class ImageDelegate(BaseDelegate):
 
 
 class SpinBoxDelegate(BaseDelegate):
+	editorClass = QtGui.QSpinBox
+
 	def __init__(self, parent,  minimum=-999999999, maximum=999999999,
 		         noButtons=True, prefix='', suffix='', **kwargs):
 		BaseDelegate.__init__(self, parent, **kwargs)
@@ -360,7 +362,7 @@ class SpinBoxDelegate(BaseDelegate):
 			# Create a none-editable text editor so that user can copy the contents
 			return super(SpinBoxDelegate, self).createEditor(parent, option, index)
 
-		self.editor = QtGui.QSpinBox(parent)
+		self.editor = self.editorClass(parent)
 		self.editor.setCursor(QtCore.Qt.SizeVerCursor)
 
 		def _setCommonEditorConfig(editor, horizontalAlign): # what the hell
@@ -415,6 +417,9 @@ class SpinBoxDelegate(BaseDelegate):
 	def updateEditorGeometry(self, editor, option, index):
 		editor.setGeometry(option.rect)
 
+
+class DoubleSpinBoxDelegate(SpinBoxDelegate):
+	editorClass = QtGui.QDoubleSpinBox
 
 # =============================================================================
 

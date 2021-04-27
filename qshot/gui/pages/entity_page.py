@@ -224,6 +224,7 @@ class EntityPage(object):
 	             hasDetailsForm = None,
 	             has_retire = None,
 	             has_editMenu = None,
+	             has_toolBar = True,
 	             side_tabs = None,
 
 	             # pageGrid ARGUMENTS.

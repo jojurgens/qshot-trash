@@ -1,6 +1,12 @@
 # -*- coding: utf-8-*-
-__all__ = ['PageLayout', 'SearchIconButton', 'SidebarParentWidget']
+"""
+The `entity_page_gui.py` and `page_layout.py` scripts build the whole page
+layout, with sidebars and panels below and to the right. They are an
+absolute horror, with stupid hacks piled on top of each other over a
+period of 8 years or more. Rewrititing it woud be a nightmare, so we
+probably never will. Sorry."""
 
+__all__ = ['PageLayout', 'SearchIconButton', 'SidebarParentWidget']
 
 import sys
 import qshot
@@ -166,7 +172,7 @@ class PageLayout(_Widget):
 				self.mainPageLayout.addWidget(self.sidebarParent)
 				_debugColor(self.main_tabWidget)
 		self._addMainTabwidget()
-		
+
 		# We have some floating widget that covers up the SearchField in the sidebar.
 		# Stll haven't found it, so just try to raise the SidebarParentWidget to avoid this problem
 		self.sidebarParent.raise_()

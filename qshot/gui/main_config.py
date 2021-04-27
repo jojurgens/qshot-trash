@@ -159,17 +159,17 @@ class GuiConfig(object):
 		#	# such a goddamn hack
 		#	self._deleteOutdatedSettings(qsettings, settings)
 
-		if settings.get('doc_version') != qshot.__doc_version__:
-			# Show docs on startup if they have been updated since last session
-			settings.pop('initial_page', None)
-
-		if os.getenv('QSHOT_SQLITE'):
-			settings.pop('initial_page', None)
-
-		if settings.get('initial_page')=='Candidate':
-			# Avoid getting password question when starting Qshot
-			settings['initial_page'] = 'Help'
-
+		#if settings.get('doc_version') != qshot.__doc_version__:
+		#	# Show docs on startup if they have been updated since last session
+		#	settings.pop('initial_page', None)
+        #
+		#if os.getenv('QSHOT_SQLITE'):
+		#	settings.pop('initial_page', None)
+        #
+		#if settings.get('initial_page')=='Candidate':
+		#	# Avoid getting password question when starting Qshot
+		#	settings['initial_page'] = 'Help'
+		settings['initial_page'] = 'Asset'
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
@@ -200,9 +200,9 @@ class GuiConfig(object):
 			# If spanking new db, no project exists
 			settings['initial_project'] = None
 
-		if os.getenv('QSHOT_SQLITE'):
-			settings.pop('initial_project', None)
-			settings.pop('initial_page', None)
+##		if os.getenv('QSHOT_SQLITE'):
+##			settings.pop('initial_project', None)
+##			settings.pop('initial_page', None)
 
 		_fix_string_bools(settings)
 		self.savedQsettings = settings

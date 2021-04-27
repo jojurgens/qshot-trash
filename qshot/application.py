@@ -289,6 +289,8 @@ class EntityWindow(QtGui.QDialog):
 		from qshot.gui.main_config import GuiConfig
 		self.config_global = GuiConfig(self, self.app18)
 		self.config_global.mainwindow_instance = self
+		if qshot.database_config.sqlite:
+			projectname = 'demo_project'
 		project = self.app18.set_project(projectname)
 
 		args = dict(parent     = self,
@@ -318,9 +320,10 @@ class EntityWindow(QtGui.QDialog):
 		super(EntityWindow, self).close()
 
 	@classmethod
-	def launch(cls, pageClass, **kwargs):
+	def launch(cls, pageClass, exec_=True, **kwargs):
 		import qshot.qt.launch
-		instance = qshot.qt.launch.launch(cls, dark=True, pageClass=pageClass, **kwargs)
+		instance = qshot.qt.launch.launch(cls, dark=True, pageClass=pageClass,
+										  exec_=exec_, **kwargs)
 		return instance
 
 	@classmethod
@@ -349,9 +352,10 @@ class EntityWindow(QtGui.QDialog):
 		cls.launch(page.Page, **kwargs)
 
 	@classmethod
-	def task(cls, **kwargs):
+	def task(cls, exec_=True, **kwargs):
 		import qshot.entities.task.page.task_page as page
-		cls.launch(page.Page, **kwargs)
+		instance = cls.launch(page.Page, exec_=exec_, **kwargs)
+		return instance
 
 	@classmethod
 	def user(cls, **kwargs):

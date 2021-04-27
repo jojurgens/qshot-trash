@@ -17,6 +17,7 @@ class PageGrid(qgrid_controller.Controller):
 	# Class inherits from qgrid_controller.Controller, which serves NO purpose
 	# at the moment. Just considering whether to combine the two
 	_log = loggers.getLogger(_LOGNAME+'.PageGrid')
+	_dataSavedSignal = QtCore.Signal(object)
 
 	def __init__(self, APPX, DADDY,
 	             page_type = '',
@@ -117,8 +118,9 @@ class PageGrid(qgrid_controller.Controller):
 		self._log.debug('%s - Data changed (%s)' % (self._logName, column))
 
 		import entity_grid_save_refactor as save
-		return save.GRID_onDataChanged(self, column, rows, value,
-									   caller, highlight, hello)
+		result = save.GRID_onDataChanged(self, column, rows, value,
+										 caller, highlight, hello)
+		self._dataSavedSignal.emit(self)
 
 	def _emit_layoutChanged(self):
 		self._log.debug('')

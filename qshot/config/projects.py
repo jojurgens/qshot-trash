@@ -275,17 +275,26 @@ default_projects = {
         'status': 'Done',
         'config': {},
         'hello238': 'qshot.config.default_projects'},
+
+	'demo_project': {
+		'code': 'demo_project',
+		'name': 'Demo Project',
+        'config': {},
+        'id': 1,
+        'technique': '3d',
+        'project_type': 'Feature Film',
+        'status': 'Done',
+        'config': {},
+        'hello238': 'qshot.config.default_projects'
+	}
 }
 
 for x in list(default_projects.values()):
 	x['ID'] = {'code':x['code'],'id':x['id']}
 
 # The project to load when starting Qshot for the first time
-if os.getenv('QSHOT_SQLITE'):
-	default_projects['default'] = default_projects['qshot_test_project']
-else:
-	default_projects['default'] = default_projects['kardemommeby']
-	default_projects['alternate'] = default_projects['heltsuper']
+default_projects['default'] = default_projects['demo_project']
+default_projects['default'] = default_projects['demo_project']
 
 
 ASSETLIB_IGNORE = ('assetlib_demo', 'kutoppen_tv', 'pelle2_animatic1', 'solan',
