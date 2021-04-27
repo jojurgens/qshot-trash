@@ -251,7 +251,8 @@ class GridInject(object):
 						  'save_refactor._disgustingCustomColumnHack',
 						  'shot_actions.addAssets',
 						  'slate.Page.slateUpdated',
-						  'slate.Page.takeUpdated'):
+						  'slate.Page.takeUpdated',
+						  'saveTask2018'):
 			qshot.RAISE_HELL('updateRows')
 
 		if not isinstance(updatedEntities, (list, tuple)):

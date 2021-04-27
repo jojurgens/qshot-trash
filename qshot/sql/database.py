@@ -76,7 +76,7 @@ class DatabaseConfig(object):
 	def init(self, caller='',
 	         refresh = False,
 	         sqlite = _SQLITE,
-	         sqlite_in_memory = _SQLITE_FILE,
+	         sqlite_in_memory = _SQLITE_FILE in (None, ''),
 	         sqlite_file = _SQLITE_FILE,
 	         sqlite_events = None,
 	         ):

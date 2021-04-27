@@ -265,7 +265,7 @@ def saveTask2018(self, args):
 
 	if tasks:
 		if self.page_type=='Task':
-			self.pageGrid.updateRows(tasks)
+			self.pageGrid.gridUpdater.updateRows(tasks, caller='saveTask2018') # qclock
 		else:
 			injectData = {}
 			for t in tasks:

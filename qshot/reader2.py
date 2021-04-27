@@ -391,7 +391,7 @@ def _fetch_linked_tasks(link_type,
 def _fetch_more_taskdata(task_id):
 	# called by task_summary.task_summary() > task_tooltip
 	query = ('SELECT code, _metadata, '
-	         'start_date, due_date, duration_str, duration, worked, remaining '
+	         'start_date, due_date, worked, remaining '
 	         'FROM `Task` WHERE id = %i ' % task_id)
 	return api.execute_query(query)[0]
 

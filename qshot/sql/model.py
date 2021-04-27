@@ -1,7 +1,7 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
 from qsix import *
-
+Str2 = Unicode
 from six import integer_types
 
 """

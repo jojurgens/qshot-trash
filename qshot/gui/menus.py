@@ -265,14 +265,13 @@ class ViewContextMenu(QtGui.QMenu):
 		if data['entity_type'] == 'Task':
 			if all([x.sourcedata['link_type']=='Asset' for x in self.selected]):
 				from qshot.actions.create_files_gui \
-				     import taskMenu_createFileFoldersCommands
+				     import taskMenu_assetFileFolderCommands as crfileMenu
 
 			elif all([x.sourcedata['link_type'] in ('Shot', 'Sequence') for x in self.selected]):
-				from qshot.actions.create_files_gui_seqshot \
-				     import taskMenu_createFileFoldersCommands
+				from qshot.actions.create_files_gui \
+				     import taskMenu_seqFileFolderCommands as crfileMenu
 
-			taskMenu_createFileFoldersCommands(self)
-
+			crfileMenu(self)
 
 		if self.first.kolumnConfig.datatype in ('filmstrip', 'thumbnail'):
 			self._addThumbnailMenu()
