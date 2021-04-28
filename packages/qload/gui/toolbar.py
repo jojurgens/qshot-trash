@@ -190,6 +190,7 @@ class QLoadToolBar(QtGui.QToolBar):
 
 
 class DebugMenu(qshot.gui.misc.DebugMenu):
+	# FixMe: Some of these commands are out of date
 	signal_command = QtCore.Signal(str, dict)
 	def __init__(self, parent):
 		QtGui.QMenu.__init__(self, parent)

@@ -106,6 +106,9 @@ class Base(object):
 		if hasattr(self, 'blockSignals'):
 			self.blockSignals(True)
 
+		if kwargs.get('buttonGroup'):
+			kwargs.pop('buttonGroup').addButton(self)
+
 		for k, v in kwargs.items():
 			k
 			#if 'function <lambda>' in str(v):
@@ -349,6 +352,31 @@ class PushButton(QtGui.QPushButton, Base):
 		if self._flatHover:
 			self.setFlat(True)
 
+
+
+
+##class WaitButton(QtGui.QPushButton):
+##	def __init__(self, parent, text='Close', wait=10):
+##		super(WaitButton, self).__init__(parent)
+##		self.wait = wait
+##		self.waited = 0
+##		self.text = text
+##		self.setDisabled(True)
+##		self.setText('%s (%i)' % (text, wait))
+##
+##		self.timer = QtCore.QTimer()
+##		self.timer.start(1000)
+##		self.timer.timerEvent = self.timerEvent
+##
+##	def timerEvent(self, event):
+##		self.waited += 1
+##		if self.waited == self.wait:
+##			self.setEnabled(True)
+##			self.setText(self.text)
+##			self.timer.stop()
+##		else:
+##			self.setText('%s (%i)' % (self.text, self.wait-self.waited))
+##			super(WaitButton, self).timerEvent(event)
 
 
 class Label(QtGui.QLabel, Base):

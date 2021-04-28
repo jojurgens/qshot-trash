@@ -77,10 +77,9 @@ from qshot.lib.dicts import sdict, odict
 
 from . import core
 from .config import debug2 as debug
-from .config import beta
 from .core import exceptions as exc
 from .core.exceptions import ArgumentError
-from .core import (connect_to_app2, connect_app2018, RAISE_HELL, RAISE_DEPRECATED,
+from .core import (connect_to_app2, connect_app2018, RAISE_HELL, deprecation_warning,
 				   catch_errors, swallow)
 
 #-------------------------------------------------------------------------------

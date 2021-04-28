@@ -239,8 +239,11 @@ class Preferences(object):
 				for k, v in viewitems(prefs):
 					setattr(self, k, v)
 
-		data = self.__dict__.copy() # Settings are stored on Preferences object. Should probably store it on one attr
-		[data.pop(k) for k in viewkeys(data) if k.startswith('_')] # Remove stuff on this class that are NOT actually prefs
+		# Settings are stored on Preferences object. Should probably store it on one attr
+		data = {}
+		for k, v in viewitems(self.__dict__):
+			if not k.startswith('_'): # Skip stuff on this class that are NOT actually prefs
+				data[k] = v
 		self._settings.save(data)
 		_PREFSLOG.debug("")
 

@@ -75,11 +75,10 @@ class ConfigMenu(QtGui.QMenu):
 			               icon=qicons.icons.history.QIcon)
 		history.addSeparator()
 
-		for prj in PROJECTS: # dbconfig
-			if qshot.beta.show_eventlog:
-				qth.makeAction(history, '%s EventLog' % prj.capitalize(),
-					           partial(acrun.show_history, 'eventlog', prj),
-					           icon=qicons.icons.history.QIcon)
+		##for prj in PROJECTS: # dbconfig
+		##		qth.makeAction(history, '%s EventLog' % prj.capitalize(),
+		##			           partial(acrun.show_history, 'eventlog', prj),
+		##			           icon=qicons.icons.history.QIcon)
 
 		schedule = QtGui.QMenu(self)
 		schedule.setTitle('Scheduling')
@@ -799,7 +798,6 @@ def showHistoryWindow(parent, entity_type, entity_id, standalone=False, column='
 	                                   data = data)
 	histWindow.setCentralWidget(grid.VIEW)
 
-	import weakref
 	ref = weakref.proxy(histWindow)
 	if not hasattr(mainWindow, '_dialogs'):
 		mainWindow._dialogs = {qshot.constants.DLG_TASKHISTORY:[]}
