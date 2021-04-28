@@ -843,7 +843,7 @@ class PageLoader(object):
 		w.projectname = project['code']
 		w.project = project
 
-		w.gui._update_projectbutton(project)
+		w.gui._updateProjectButton(project)
 		w.gui.projectBar.projectChanged(project)
 
 		if setPage:

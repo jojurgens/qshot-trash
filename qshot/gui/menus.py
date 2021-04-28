@@ -30,12 +30,11 @@ class MainMenuBar(object):
 		self.createMenu = parent.menuCreate # already defined in ui, stupid
 
 		# Set up create actions
-		parent.actionCreateProject.triggered.connect(lambda: self.createEntity('Project'))
+		##parent.actionCreateProject.triggered.connect(lambda: self.createEntity('Project'))
 		parent.actionCreateUser.triggered.connect(lambda: self.createEntity('User'))
 		parent.actionCreateAsset.triggered.connect(lambda: self.createEntity('Asset'))
-		parent.actionCreateSequence.triggered.connect(lambda: self.createEntity('Sequence'))
+		##parent.actionCreateSequence.triggered.connect(lambda: self.createEntity('Sequence'))
 		parent.actionCreateShot.triggered.connect(lambda: self.createEntity('Shot'))
-		parent.actionCreateTask.triggered.connect(lambda: self.createEntity('Task'))
 		self.createMenu.addSeparator()
 
 		qth.makeAction(self.createMenu, 'Run Jupyter',

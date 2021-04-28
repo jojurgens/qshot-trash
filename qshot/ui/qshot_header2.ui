@@ -64,17 +64,7 @@
           </size>
          </property>
          <property name="whatsThis">
-          <string>background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgba(55, 55, 55, 255), stop:1 rgba(32, 32, 32, 255));
-/*
-background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgba(88, 88,88, 255), stop:1 rgba(38, 38, 38, 255));
-*/
-border-bottom-color: rgb(0, 0, 0);</string>
-         </property>
-         <property name="styleSheet">
-          <string notr="true">background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1,
-                                                               stop:0 rgba(220, 220, 220, 255),
-                                                               stop:1 rgba(180, 180, 180, 255));
- border-bottom-color: rgb(0, 0, 0);</string>
+          <string/>
          </property>
          <property name="frameShape">
           <enum>QFrame::NoFrame</enum>
@@ -2740,27 +2730,30 @@ QPushButton:focus:pressed {
                 </spacer>
                </item>
                <item>
-                <widget class="QPushButton" name="test_db_warning">
-                 <property name="font">
-                  <font>
-                   <pointsize>8</pointsize>
-                   <weight>50</weight>
-                   <bold>false</bold>
-                  </font>
-                 </property>
-                 <property name="focusPolicy">
-                  <enum>Qt::NoFocus</enum>
-                 </property>
-                 <property name="styleSheet">
-                  <string notr="true">color:red</string>
-                 </property>
+                <widget class="QLabel" name="test_db_warning">
                  <property name="text">
-                  <string/>
+                  <string>asdfasdfasdf</string>
                  </property>
-                 <property name="flat">
-                  <bool>true</bool>
+                 <property name="alignment">
+                  <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
                  </property>
                 </widget>
+               </item>
+               <item>
+                <spacer name="horizontalSpacer">
+                 <property name="orientation">
+                  <enum>Qt::Horizontal</enum>
+                 </property>
+                 <property name="sizeType">
+                  <enum>QSizePolicy::Fixed</enum>
+                 </property>
+                 <property name="sizeHint" stdset="0">
+                  <size>
+                   <width>9</width>
+                   <height>0</height>
+                  </size>
+                 </property>
+                </spacer>
                </item>
                <item>
                 <widget class="QPushButton" name="login_button">
@@ -4137,152 +4130,6 @@ background-color: transparent</string>
      </widget>
     </item>
     <item>
-     <layout class="QHBoxLayout" name="horizontalLayout_10">
-      <property name="spacing">
-       <number>6</number>
-      </property>
-      <property name="leftMargin">
-       <number>6</number>
-      </property>
-      <property name="topMargin">
-       <number>2</number>
-      </property>
-      <property name="rightMargin">
-       <number>6</number>
-      </property>
-      <item>
-       <widget class="QLineEdit" name="url">
-        <property name="minimumSize">
-         <size>
-          <width>0</width>
-          <height>18</height>
-         </size>
-        </property>
-        <property name="focusPolicy">
-         <enum>Qt::ClickFocus</enum>
-        </property>
-        <property name="styleSheet">
-         <string notr="true">color: rgb(139, 139, 139); background-color:rgb(55,55,55)</string>
-        </property>
-        <property name="frame">
-         <bool>false</bool>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QPushButton" name="pushButton_3">
-        <property name="minimumSize">
-         <size>
-          <width>65</width>
-          <height>0</height>
-         </size>
-        </property>
-        <property name="maximumSize">
-         <size>
-          <width>65</width>
-          <height>18</height>
-         </size>
-        </property>
-        <property name="styleSheet">
-         <string notr="true">QPushButton {
-	padding: 2px;
-    background: rgb(80,80,80);
-    color: rgb(222,222,222);
-    border:  1px  solid rgb(55,55,55);
-    border-radius: 4px;
- }
-QPushButton::hover {
-    background: rgb(110,110,110);
-    color: rgb(239,239,239);
-    border:  1px  solid rgb(80,80,80);
-   /*border: 1px solid rgb(110,192,255); blue*/
- }
-/*
-color: rgb(139, 139, 139); background-color:rgb(55,55,55)
-*/</string>
-        </property>
-        <property name="text">
-         <string>Copy Link</string>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QPushButton" name="pushButton_4">
-        <property name="minimumSize">
-         <size>
-          <width>65</width>
-          <height>0</height>
-         </size>
-        </property>
-        <property name="maximumSize">
-         <size>
-          <width>65</width>
-          <height>18</height>
-         </size>
-        </property>
-        <property name="styleSheet">
-         <string notr="true">QPushButton {
-	padding: 2px;
-    background: rgb(80,80,80);
-    color: rgb(222,222,222);
-    border:  1px  solid rgb(55,55,55);
-    border-radius: 4px;
- }
-QPushButton::hover {
-    background: rgb(110,110,110);
-    color: rgb(239,239,239);
-    border:  1px  solid rgb(80,80,80);
-   /*border: 1px solid rgb(110,192,255); blue*/
- }
-/*
-color: rgb(139, 139, 139); background-color:rgb(55,55,55)
-*/</string>
-        </property>
-        <property name="text">
-         <string>Paste Link</string>
-        </property>
-       </widget>
-      </item>
-      <item>
-       <widget class="QPushButton" name="pushButton_5">
-        <property name="minimumSize">
-         <size>
-          <width>70</width>
-          <height>0</height>
-         </size>
-        </property>
-        <property name="maximumSize">
-         <size>
-          <width>70</width>
-          <height>18</height>
-         </size>
-        </property>
-        <property name="styleSheet">
-         <string notr="true">QPushButton {
-	padding: 2px;
-    background: rgb(80,80,80);
-    color: rgb(222,222,222);
-    border:  1px  solid rgb(55,55,55);
-    border-radius: 4px;
- }
-QPushButton::hover {
-    background: rgb(110,110,110);
-    color: rgb(239,239,239);
-    border:  1px  solid rgb(80,80,80);
-   /*border: 1px solid rgb(110,192,255); blue*/
- }
-/*
-color: rgb(139, 139, 139); background-color:rgb(55,55,55)
-*/</string>
-        </property>
-        <property name="text">
-         <string>Favorites</string>
-        </property>
-       </widget>
-      </item>
-     </layout>
-    </item>
-    <item>
      <spacer name="horizontalSpacer_3">
       <property name="orientation">
        <enum>Qt::Horizontal</enum>
@@ -4317,225 +4164,6 @@ color: rgb(139, 139, 139); background-color:rgb(55,55,55)
    </widget>
    <addaction name="menuCreate"/>
   </widget>
-  <action name="actionPlay_All">
-   <property name="text">
-    <string>Play All</string>
-   </property>
-  </action>
-  <action name="actionPlay_Selected">
-   <property name="text">
-    <string>Play Selected</string>
-   </property>
-  </action>
-  <action name="actionPlay_Versions">
-   <property name="text">
-    <string>Play Versions</string>
-   </property>
-  </action>
-  <action name="actionPlay_Audio">
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
-   <property name="text">
-    <string>Play Audio</string>
-   </property>
-  </action>
-  <action name="actionPlay_Fullres">
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
-   <property name="text">
-    <string>Play Fullres</string>
-   </property>
-  </action>
-  <action name="actionPlay_Proxy">
-   <property name="checkable">
-    <bool>true</bool>
-   </property>
-   <property name="text">
-    <string>Play Proxy</string>
-   </property>
-  </action>
-  <action name="actionXml">
-   <property name="text">
-    <string>Csv</string>
-   </property>
-  </action>
-  <action name="actionHtml">
-   <property name="text">
-    <string>Html</string>
-   </property>
-  </action>
-  <action name="actionCreateProject">
-   <property name="text">
-    <string>Project</string>
-   </property>
-  </action>
-  <action name="actionCreateSequence">
-   <property name="text">
-    <string>Sequence</string>
-   </property>
-  </action>
-  <action name="actionCreateShot">
-   <property name="text">
-    <string>Shot</string>
-   </property>
-  </action>
-  <action name="actionCreateAsset">
-   <property name="text">
-    <string>Asset</string>
-   </property>
-  </action>
-  <action name="actionProjects">
-   <property name="text">
-    <string>Projects</string>
-   </property>
-  </action>
-  <action name="actionUsers">
-   <property name="text">
-    <string>Users</string>
-   </property>
-  </action>
-  <action name="actionMachines">
-   <property name="text">
-    <string>Machines</string>
-   </property>
-  </action>
-  <action name="actionConform">
-   <property name="text">
-    <string>Conform</string>
-   </property>
-  </action>
-  <action name="actionRestore_Defaults">
-   <property name="icon">
-    <iconset>
-     <normaloff>../../../../gui/resources/icons/actions/undo_grey_14.gif</normaloff>../../../../gui/resources/icons/actions/undo_grey_14.gif</iconset>
-   </property>
-   <property name="text">
-    <string>Restore Defaults</string>
-   </property>
-  </action>
-  <action name="actionExport_Csv">
-   <property name="text">
-    <string>Export Csv</string>
-   </property>
-  </action>
-  <action name="actionExport_Html">
-   <property name="text">
-    <string>Export Html</string>
-   </property>
-  </action>
-  <action name="actionShow_Log_Window">
-   <property name="icon">
-    <iconset>
-     <normaloff>../../../../external/logview/atagar.com__section_devLog.png</normaloff>../../../../external/logview/atagar.com__section_devLog.png</iconset>
-   </property>
-   <property name="text">
-    <string>Show Log Window</string>
-   </property>
-  </action>
-  <action name="actionShow_Database_Connections">
-   <property name="icon">
-    <iconset>
-     <normaloff>../../../../gui/resources/icons/database.png</normaloff>../../../../gui/resources/icons/database.png</iconset>
-   </property>
-   <property name="text">
-    <string>Show Database Connections</string>
-   </property>
-  </action>
-  <action name="actionSubmit_Slap">
-   <property name="text">
-    <string>Submit Slap</string>
-   </property>
-  </action>
-  <action name="actionQRead">
-   <property name="text">
-    <string>QRead</string>
-   </property>
-  </action>
-  <action name="actionBuild_Project">
-   <property name="text">
-    <string>Build Project</string>
-   </property>
-  </action>
-  <action name="actionNuke_Licenses">
-   <property name="text">
-    <string>Nuke Licenses</string>
-   </property>
-  </action>
-  <action name="actionEnvironment_Setup">
-   <property name="text">
-    <string>Environment Setup</string>
-   </property>
-  </action>
-  <action name="actionRv">
-   <property name="text">
-    <string>Rv</string>
-   </property>
-  </action>
-  <action name="actionRv_32">
-   <property name="text">
-    <string>Rv 32</string>
-   </property>
-  </action>
-  <action name="actionShow_License_Usage">
-   <property name="text">
-    <string>Show License Usage</string>
-   </property>
-  </action>
-  <action name="actionOpen_Rv_Folder">
-   <property name="text">
-    <string>Open Rv Folder</string>
-   </property>
-  </action>
-  <action name="actionRv_3">
-   <property name="text">
-    <string>Rv</string>
-   </property>
-  </action>
-  <action name="actionRv_33">
-   <property name="text">
-    <string>Rv 32</string>
-   </property>
-  </action>
-  <action name="actionShow_License_Usage_2">
-   <property name="text">
-    <string>Show License Usage</string>
-   </property>
-  </action>
-  <action name="actionOpen_Rv_Folder_2">
-   <property name="text">
-    <string>Open Rv Folder</string>
-   </property>
-  </action>
-  <action name="actionQube_2">
-   <property name="text">
-    <string>Qube</string>
-   </property>
-  </action>
-  <action name="actionQubeLocker">
-   <property name="text">
-    <string>QubeLocker</string>
-   </property>
-  </action>
-  <action name="actionConfigure_Groups">
-   <property name="text">
-    <string>Configure </string>
-   </property>
-  </action>
-  <action name="actionHealthCheck">
-   <property name="text">
-    <string>HealthCheck</string>
-   </property>
-  </action>
-  <action name="actionCreateProject">
-   <property name="enabled">
-    <bool>false</bool>
-   </property>
-   <property name="text">
-    <string>Project</string>
-   </property>
-  </action>
   <action name="actionCreateAsset">
    <property name="text">
     <string>Asset</string>
@@ -4549,87 +4177,19 @@ color: rgb(139, 139, 139); background-color:rgb(55,55,55)
   <action name="actionCreateShot">
    <property name="text">
     <string>Shot</string>
-   </property>
-  </action>
-  <action name="actionCreateNote">
-   <property name="enabled">
-    <bool>false</bool>
-   </property>
-   <property name="text">
-    <string>Note</string>
-   </property>
-  </action>
-  <action name="actionCreateTask">
-   <property name="enabled">
-    <bool>false</bool>
-   </property>
-   <property name="text">
-    <string>Task</string>
-   </property>
-  </action>
-  <action name="actionCopy_Link">
-   <property name="text">
-    <string>Copy Link</string>
-   </property>
-  </action>
-  <action name="actionCopy_Shot_Names">
-   <property name="text">
-    <string>Copy Shot Names</string>
-   </property>
-  </action>
-  <action name="actionCopy_SHot_names_comma_separated">
-   <property name="text">
-    <string>Copy Shot names (comma separated)</string>
-   </property>
-  </action>
-  <action name="actionCopy_COlumn_Data">
-   <property name="text">
-    <string>Copy Column Data</string>
-   </property>
-  </action>
-  <action name="actionCopy_Latest_Version_Path">
-   <property name="text">
-    <string>Copy Latest Version Path</string>
-   </property>
-  </action>
-  <action name="actionCopy_Python_ids">
-   <property name="text">
-    <string>Copy Python ids</string>
-   </property>
-  </action>
-  <action name="actionCopy_SQL_command">
-   <property name="text">
-    <string>Copy SQL command</string>
-   </property>
-  </action>
-  <action name="actionMove_Selected_to_Sequence">
-   <property name="text">
-    <string>Move Selected to Sequence...</string>
-   </property>
-  </action>
-  <action name="actionChange_Sequence_Prefix">
-   <property name="text">
-    <string>Change Sequence Prefix</string>
-   </property>
-  </action>
-  <action name="actionApply_Audio">
-   <property name="text">
-    <string>Apply Audio</string>
-   </property>
-  </action>
-  <action name="actionElias_Shots">
-   <property name="text">
-    <string>Elias Shots</string>
-   </property>
-  </action>
-  <action name="actionSolan_SHots">
-   <property name="text">
-    <string>Solan Shots</string>
    </property>
   </action>
   <action name="actionCreateUser">
    <property name="text">
     <string>User</string>
+   </property>
+  </action>
+  <action name="actionCreateProject">
+   <property name="enabled">
+    <bool>false</bool>
+   </property>
+   <property name="text">
+    <string>Project</string>
    </property>
   </action>
  </widget>
