@@ -829,13 +829,6 @@ class CopyMenu(QtGui.QMenu):
 		self.page_type = self.parent().first['sourcedata']['entity_type']
 		view = self.parent().parent() # damnit
 
-		if self.page_type in ('Shot','Asset') and config.beta.copy_paste:
-			self._copyLinkAction = makeAction(self, "Copy Qshot Link  (control+C)",
-			                                  lambda x: self.signal_copyUrl.emit('qshot'),
-			                                  icon = qicons.icons.link)
-		else:
-			self._copyLinkAction = None
-
 		if self.page_type in ('Shot', 'Version', 'Sequence', 'Take', 'Task'):
 			self._copyRvLinkAction = makeAction(self, "Copy Rv Link",#  (Control+R)",
 			                                    lambda x: self.signal_copyUrl.emit('rv'),

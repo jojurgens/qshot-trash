@@ -412,7 +412,7 @@ class SidebarParentWidget(_Widget):
 		# page_layout.SidebarParentWidget, but then they're connected to the sidebar by
 		# EntityPage_Gui._buildSideBar()
 		prj = projectname
-		##if page_type in ('Shot', 'Asset') and qshot.beta.omnibar_shotsearch:
+		##if page_type in ('Shot', 'Asset') and omnibar_shotsearch:
 		##	from qshot.qt.omnibar import entitybar
 		##	w = entitybar.buildEntityBar(self, page_type, projectname,
 		##	                             showSearchIcon=False)

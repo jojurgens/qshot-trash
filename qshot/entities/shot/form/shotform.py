@@ -38,8 +38,6 @@ if 0:
 	# This is where the Form panel is inited from
 	import qshot.gui.pages.entity_page_gui as __x
 	__x.EntityPage_Gui._buildDetailsTab
-	# if
-	qshot.config.projects.has_shotform
 
 	# Some helper methdos here and there
 	__x.EntityPage_Gui.detailsTabActive

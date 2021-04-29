@@ -16,6 +16,7 @@ SHOW_BOOKMARK_WIDGET = False
 MY_TASKS_ONLY = True
 THREADED_LOAD = True
 BOX_HASHES = False
+TASK_DATEFILTERS = False
 
 def boxDebugWidget(self):
 	x = self._debugButtons = {}

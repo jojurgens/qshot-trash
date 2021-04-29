@@ -828,8 +828,6 @@ class GridLoader(object):
 
 		if inject and self.entityList:
 			self.entityList.extend(entities) # breakpoint 2018-09-20
-		elif not qshot.beta.SHARE_DATA:
-			grid.ENTITY_LIST2 = entities # qshot.beta.SHARE_DATA
 		_printtime_0292(self, tm)
 
 		# ======================================================================

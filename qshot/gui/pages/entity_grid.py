@@ -52,8 +52,6 @@ class PageGrid(qgrid_controller.Controller):
 		self.projectname = projectname
 		self._parent_widget = parent_widget
 		self.modules = modules or {}
-		if not qshot.beta.SHARE_DATA:
-			self.ENTITY_LIST2 = []
 		self._selected_rows = []
 		self._subtabNameHack = subtabNameHack
 		self._logName = logName
@@ -94,12 +92,11 @@ class PageGrid(qgrid_controller.Controller):
 		except:
 			return rpr
 
-	if qshot.beta.SHARE_DATA:
-		@property
-		def ENTITY_LIST2(self):
-			if not self.DATA:
-				return [] # probably empty grid
-			return self.DATA.gridRows18
+	@property
+	def ENTITY_LIST2(self):
+		if not self.DATA:
+			return [] # probably empty grid
+		return self.DATA.gridRows18
 
 	# big bug: This query is goddamn slow if the sequences have no tasks! 2014-05-02
 	def __save(): pass

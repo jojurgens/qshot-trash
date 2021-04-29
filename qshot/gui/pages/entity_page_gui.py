@@ -489,10 +489,7 @@ class EntityPage_Gui(object):
 		def lazy_build():
 			self._log.info('/START _buildDetailsTab > lazy_build (%s)' % (self.parentName2018))
 			tm = ttm()
-			if self.config_page.has_old_shotform:
-				import qshot.entities.shot.form_old.shitform as module # Kutoppen2, Knutsen, Grini movies etc
-			else:
-				import qshot.entities.shot.form.shotform as module # Kardemomme (2020) only for now - soon more
+			import qshot.entities.shot.form.shotform as module # Kardemomme (2020) only for now - soon more
 
 			tab_details = module.DetailsTab(self.widget, self.app2018,
 			                                self.project, self.page)

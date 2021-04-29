@@ -88,7 +88,7 @@ class SideBar(sidebar.SideBar):
 		filters = self.get_standard_filters(caller)
 		filters2 = super(SideBar, self).getSidebarFilters(caller)
 
-		if self._projectname=='qvisten_assets':
+		if self._projectname=='qvisten_assets' and filters:
 			ign = qshot.config.projects.ASSETLIB_IGNORE
 			filters2['conditions']['conditions']\
 			    .append(['projectname', 'is_not', ign])
