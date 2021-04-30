@@ -309,9 +309,8 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 			self.test_db_warning.setStyleSheet('color:red; font-size:20; '
 						                      'font-weight:bold; text-align:right')
 			self.test_db_warning.setText(' - '.join(warnings))
-		else:
-			self.test_db_warning.setStyleSheet('color:grey; font-size:18;font-weight:bold')
-			self.test_db_warning.setText('database: %s' % qshot.database_config._mysql_hostname)
+		#else:
+		#	self.test_db_warning.setText('database: %s' % qshot.database_config._mysql_hostname)
 
 		if dev_version or qshot.database_config.test_db:
 			self.test_db_warning.setToolTip(path+'\n'+qshot.get_environment()['text'])

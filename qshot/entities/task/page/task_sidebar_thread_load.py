@@ -87,8 +87,13 @@ class BoxLoader(QtCore.QObject):
 		querystr =  self.buildQuery()
 		thread = QueryThread(self.parent(), querystr)
 		thread.gotResult.connect(lambda x: self.thread_callback(x, tm))
-		self._log.debug('Start TaskFilterBox thread')
-		thread.start()
+		self._log.nag('Start TaskFilterBox thread')
+
+		# Run thread command directly in mainthhread if using SqLite
+		if qshot.database_config.sqlite:
+			thread.run()
+		else:
+			thread.start()
 
 	def thread_callback(self, result, tm):
 		#self.gotData.emit
@@ -98,11 +103,11 @@ class BoxLoader(QtCore.QObject):
 		log = _loggers2.chooseLevel(self._log, query_time)
 		log('Got TaskBox {0} result in {1:.2f} sec'.format(self._what, query_time))
 		result = self._cleanup_results(result)
-		self._log.nag('Cleanup TaskBox {0} result in {1:.2f} sec'.format(self._what, query_time))
+		##self._log.nag('Cleanup TaskBox {0} result in {1:.2f} sec'.format(self._what, query_time))
 		self.gotData.emit(result)
 
 	def _cleanup_results(self, records):
-		#self._log.nag2('')
+		##self._log.nag2('')
 		entries = []
 		nada = 0
 		for rec in records:

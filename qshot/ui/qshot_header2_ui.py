@@ -1240,6 +1240,8 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_5.addItem(spacerItem7)
 
 		self.test_db_warning = QtGui.QLabel(self.top_navBar_scrollAreaWidgetContents)
+		self.test_db_warning.setStyleSheet(_fromUtf8("color:grey; font-size:18;font-weight:bold"))
+		self.test_db_warning.setText(_fromUtf8(""))
 		self.test_db_warning.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.test_db_warning.setObjectName(_fromUtf8("test_db_warning"))
 		self.horizontalLayout_5.addWidget(self.test_db_warning)
@@ -1911,7 +1913,6 @@ class Ui_MainWindow(object):
 		self.noteCountLabel.setText(_translate("MainWindow", "1", None))
 		self.pageLink_Pages.setWhatsThis(_translate("MainWindow", "top", None))
 		self.pageLink_Pages.setText(_translate("MainWindow", "Pages", None))
-		self.test_db_warning.setText(_translate("MainWindow", "asdfasdfasdf", None))
 		self.login_button.setText(_translate("MainWindow", "Not Logged In", None))
 		self.toolButton.setText(_translate("MainWindow", "Tools", None))
 		self.pageLink_Overview.setText(_translate("MainWindow", "Overview", None))

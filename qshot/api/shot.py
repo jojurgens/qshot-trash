@@ -552,21 +552,21 @@ def link_shots(parent, children, commit=True):
 	parent.children.extend(children)
 
 	for s in [parent] + children:
-		activity = 	m.Activity('link_shots_%s_%s' % (parent.id, '_'.join(map(str, [x.id for x in children]))),
-		                        group = 'link_shots',
-		                        #_thumbnail = versions.get(shot['id'], ''),
-		                        name = 'Link Shots',
-		                        text = 'Linked shots %s, %s' % (parent.code, ', '.join([x.code for x in children])),
-		                        data = {'parent': parent.ID,
-		                                'children': [c.ID for c in children]},
-		                        entity_type = 'Shot',
-		                        entity_code = s['code'],
-		                        entity_id   = s['id'],
-		                        project_id  = s['project_id'],
-		                        projectname = s['projectname'],
-		                        shot_code   = s['code'],
-		                        shotname    = s['code'],
-		                        shot_id     = s['id'],)
+		activity= m.Activity('link_shots_%s_%s' % (parent.id, '_'.join(map(str, [x.id for x in children]))),
+							 group = 'link_shots',
+							 #_thumbnail = versions.get(shot['id'], ''),
+							 name = 'Link Shots',
+							 text = 'Linked shots %s, %s' % (parent.code, ', '.join([x.code for x in children])),
+							 data = {'parent': parent.ID,
+									 'children': [c.ID for c in children]},
+							 entity_type = 'Shot',
+							 entity_code = s['code'],
+							 entity_id   = s['id'],
+							 project_id  = s['project_id'],
+							 projectname = s['projectname'],
+							 shot_code   = s['code'],
+							 shotname    = s['code'],
+							 shot_id     = s['id'],)
 		activity.add_to_session()
 
 	if commit:
@@ -623,12 +623,12 @@ def create_subshots(parent, childnames, copy_animatic=True):
 	[c.duplicate._set_id() for c in children] # This
 	child_hashes = [c.duplicate.ID for c in children]
 
-	activity = 	m.Activity('duplicate_shot_%s_%s' % (parent.id, child_ids),
-	                        group = 'duplicate_shot',
-	                        name = 'Duplicate Shot',
-	                        text = 'Duplicated shot %s as %s' % (parent.code, child_names),
-	                        data = {'parent': parent.ID,
-	                                'children': child_hashes})
+	activity = m.Activity('duplicate_shot_%s_%s' % (parent.id, child_ids),
+						  group = 'duplicate_shot',
+						  name = 'Duplicate Shot',
+						  text = 'Duplicated shot %s as %s' % (parent.code, child_names),
+						  data = {'parent': parent.ID,
+								  'children': child_hashes})
 	activity._set_stupid_shotdata(parent)
 	activity.add_to_session()
 
@@ -636,7 +636,7 @@ def create_subshots(parent, childnames, copy_animatic=True):
 
 	for child in children:
 		s = child.duplicate
-		activity = 	m.Activity('duplicate_shot_%s_%s' % (parent.id, s.id),
+		activity = m.Activity('duplicate_shot_%s_%s' % (parent.id, s.id),
                               group = 'duplicate_shot',
                               name = 'Duplicate Shots',
                               text = 'Duplicated shot %s. New shot: %s' % (parent.code, s.code),

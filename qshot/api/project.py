@@ -176,7 +176,7 @@ def get_project_logo(projectname):
 		return qicons.qvisten.kutoppen
 	elif 'reven' in projectname:
 		return qicons.qvisten.reven
-	elif 'kardemommeby' in projectname:
+	elif 'kardemommeby' in projectname or projectname=='demo_project':
 		return qicons.qvisten.kardemommeby
 	elif not qshot.HOSTNAME.startswith('kr'):
 		icon = [f for f in PROJECT_ICONS if f.stem in projectname]

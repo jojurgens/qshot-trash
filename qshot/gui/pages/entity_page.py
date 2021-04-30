@@ -230,7 +230,7 @@ class EntityPage(object):
 	             # pageGrid ARGUMENTS.
 	             # Normally, these are passed through gridConfig, but they *can* be passed here as well,
 	             # in which case, this takes precedence
-	             thumbnailRatio = None
+	             thumbnailRatio = None,
 	             ):
 		"""Refactoring the EntityPage constructor. Only here for now, since this is where I need it"""
 		pageArguments = \

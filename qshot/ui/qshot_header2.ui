@@ -2731,8 +2731,11 @@ QPushButton:focus:pressed {
                </item>
                <item>
                 <widget class="QLabel" name="test_db_warning">
+                 <property name="styleSheet">
+                  <string notr="true">color:grey; font-size:18;font-weight:bold</string>
+                 </property>
                  <property name="text">
-                  <string>asdfasdfasdf</string>
+                  <string/>
                  </property>
                  <property name="alignment">
                   <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>

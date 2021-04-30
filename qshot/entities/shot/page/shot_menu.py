@@ -528,11 +528,11 @@ def _projectpaths_from_selected(entity):
 	projectpaths = projectpaths.ProjectPaths(entity['projectname'],
 	                                         entity['seqname'],
 	                                         entity['code'])
-	return 	projectpaths
+	return projectpaths
 
 def _shotpaths_from_selected(entity):
 	import qshot.projectpaths.shotpath as shotpath
 	paths = shotpath.ShotPath(entity['projectname'],
 	                          entity['seqname'],
 	                          entity['code'])
-	return 	paths
+	return paths

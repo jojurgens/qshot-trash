@@ -216,7 +216,7 @@ class TagCacheOld(object):
 	@classmethod
 	def get_tags(class_, entity_type, project_id, refresh=False):
 		cache = class_._tags.setdefault(project_id, {})
-		if 	entity_type not in cache or refresh:
+		if entity_type not in cache or refresh:
 			cache[entity_type] = class_.get_tags(entity_type, project_id)
 		return cache[entity_type]
 
