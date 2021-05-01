@@ -25,6 +25,12 @@ if 1:
 		msg = "set_shitfucker('%s', '%s', data[len(%s)], '%s', %s" \
 		      % (entity_type, what, len(data), step, kwargs)
 		_log.debug(msg);
+		if entity_type=='Slate':
+			import qshot.sm.slatepaths as slatepaths
+			slp = slatepaths.get_paths(data[0])
+			return self.chdir(slp.scene_dir,
+			                  showHideWidgets=False,
+			                  go_up_to_existing_parent=False)
 
 		if what=='ThisIsTheTaskPageDamnit':
 			dev = True
@@ -402,6 +408,12 @@ class GetShotPath(object):
 ##			prpaths = projectpaths
 ##		elif not same or not prpaths:
 		# todo: need access to sequence? seqdir
+		projectdir = ''
+		if 'project' in data[0]:
+			project = data[0]['project']
+		else:
+			# tasks dont have project entry. why?
+			project = api.ProjectCache.get(data[0]['projectname'])
 		_prpaths_args = {
 	        'projectname': self.projectname,
 	        'seqname': self.seqname,
@@ -462,7 +474,7 @@ class GetShotPath(object):
 			if VATT == 'comp_dir':
 				VATT = 'compdir'
 
-		if VATT=='animdir' and data[0]['project']['project_type']=='Commercial':
+		if VATT=='animdir' and project['project_type']=='Commercial':
 			# use dbconfig for this: Whether shit is seq or shot based
 			path = prpaths.get('shotdir')+'/anim'
 			if not path.exists() and (prpaths.get('seqdir')+'/anim').exists():

@@ -95,7 +95,31 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		gui.after_save.connect(self.createdConfig)
 		self._pageWindows.setdefault('createEntity',[])
 		self._pageWindows['createEntity'].append(gui)
+	# 3.0 1:
+	"""
+	def cmd_create(self):
+		self._log.debug('')
+		project = self.toolBar.projectButton.project()
 
+		#import qshot.gui.create_entities as cr
+		#project = self.projectButton.project()
+		if project['code']=='All':
+			from qshot.config import default_projects
+			project = default_projects['default']
+
+		def dialogCreatedCallback(dialog):
+			dialog.after_save.connect(self.createdConfig)
+
+		args = {
+	        'page': self,
+	        'entity_type': 'ColumnSchema',
+	        'project': project,
+		    'entityData': {'link_type': 'Shot'},
+	        'callback': dialogCreatedCallback
+	        }
+		self.widget.signal_pageShowDialog.emit(
+	        qshot.constants.dialogs.CREATE_ENTITY, args)
+	"""
 	def createdConfig(self, entities):
 		self.pageGrid.gridUpdater.insertGridRows(entities)
 

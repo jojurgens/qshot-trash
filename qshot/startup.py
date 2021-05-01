@@ -96,7 +96,11 @@ class LoggedInUser(object):
 						import qshot.startup
 						cls._USER = qshot.startup.create_default_user('Demo User')
 					else:
-						raise('No user found')
+						# Do we have any users at all
+						users = User.find()
+						if not users:
+							user = create_default_user(name='qshot')
+							return user
 		else:
 			if [os.getenv('QSHOT_SQLITE'), os.getenv('RUNNING_UNITTEST')]==['True', 'True']:
 				cls._USERNAME = 'unittest-user'

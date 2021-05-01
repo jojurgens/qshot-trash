@@ -141,6 +141,7 @@ class Preferences(object):
 			# Really stupid method naming, to make locating things in the code
 			# easier. Will rename it all at some point:
 			if any([hasattr(item, x) for x in ('mainPageGetPreferences',
+			                                   'getPreferences2020',
 			                                   'getPreferences_grid',
 			                                   'appPrefs_sidebarGetState',
 			                                   'statefulWidgetState',
@@ -162,6 +163,8 @@ class Preferences(object):
 					Controller.getPreferences_grid  # navigation helper
 					GridPreferences.update  # navigation helper
 					prefs = item.getPreferences_grid()
+				elif hasattr(item, 'getPreferences2020'):
+					prefs = item.getPreferences2020()
 				elif hasattr(item, 'mainPageGetPreferences'):
 					prefs = item.mainPageGetPreferences()
 				else:

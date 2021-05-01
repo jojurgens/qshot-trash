@@ -4,63 +4,6 @@ from qsix import *
 Str2 = Unicode
 from six import integer_types
 
-"""
-SELECT table_schema AS database_name,
-       TABLE_NAME
-FROM information_schema.tables tab
-WHERE table_schema = 'qshot4_migration'
-      AND ENGINE = 'MyISAM'
-      AND table_type = 'BASE TABLE'
-      AND table_schema NOT IN ('information_schema', 'sys',
-                               'performance_schema','mysql')
-      -- and table_schema = 'your database name'
-ORDER BY table_schema,
-         TABLE_NAME;
-
-
-ALTER TABLE `qshot4_migration`.`cutitem` ENGINE=INNODB;
-
-database_name	TABLE_NAME
-ALTER TABLE cutitem                       ENGINE=INNODB;
-ALTER TABLE playitem                      ENGINE=INNODB;
-ALTER TABLE playlistentry                 ENGINE=INNODB;
-ALTER TABLE processedevent                ENGINE=INNODB;
-ALTER TABLE projectfile                   ENGINE=INNODB;
-ALTER TABLE publishevent                  ENGINE=INNODB;
-ALTER TABLE recipient                     ENGINE=INNODB;
-ALTER TABLE schemacolumndefault           ENGINE=INNODB;
-ALTER TABLE slate                         ENGINE=INNODB;
-ALTER TABLE smlightsetup                  ENGINE=INNODB;
-ALTER TABLE thumbnail                     ENGINE=INNODB;
-ALTER TABLE x_asset_projectfile           ENGINE=INNODB;
-ALTER TABLE x_asset_publishevent          ENGINE=INNODB;
-ALTER TABLE x_note_assetfile              ENGINE=INNODB;
-ALTER TABLE x_note_movie                  ENGINE=INNODB;
-ALTER TABLE x_note_version                ENGINE=INNODB;
-ALTER TABLE x_projectfile_self            ENGINE=INNODB;
-ALTER TABLE x_publishevent_projectfile    ENGINE=INNODB;
-ALTER TABLE x_scene_projectfile           ENGINE=INNODB;
-ALTER TABLE x_scene_publishevent          ENGINE=INNODB;
-ALTER TABLE x_sequence_cutlist            ENGINE=INNODB;
-ALTER TABLE x_sequence_playlist           ENGINE=INNODB;
-ALTER TABLE x_sequence_projectfile        ENGINE=INNODB;
-ALTER TABLE x_sequence_publishevent       ENGINE=INNODB;
-ALTER TABLE x_sequence_take               ENGINE=INNODB;
-ALTER TABLE x_shot_cutlist                ENGINE=INNODB;
-ALTER TABLE x_shot_playlist               ENGINE=INNODB;
-ALTER TABLE x_shot_projectfile            ENGINE=INNODB;
-ALTER TABLE x_shot_publishevent           ENGINE=INNODB;
-ALTER TABLE x_shot_take                   ENGINE=INNODB;
-ALTER TABLE x_slate_asset                 ENGINE=INNODB;
-ALTER TABLE x_slate_note                  ENGINE=INNODB;
-ALTER TABLE x_slate_sequence              ENGINE=INNODB;
-ALTER TABLE x_slate_shot                  ENGINE=INNODB;
-ALTER TABLE x_smunitsetup_asset           ENGINE=INNODB;
-ALTER TABLE x_version_cutlist             ENGINE=INNODB;
-ALTER TABLE x_version_playlist            ENGINE=INNODB;
-
-
-"""
 __all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer',
            'Config', 'Media', 'Movie', 'Note', 'Project', 'ProjectFile', 'PublishEvent',
            'Reply', 'Retired', 'Scene', 'Sequence', 'Shot', 'Shotgroup', 'Take', 'Task',
@@ -955,16 +898,10 @@ class Slate(_b.EntityBase, DeclarativeBase,
 	shot_tags = sq.Column(sq.Unicode(2000), default=u'')
 	comment   = sq.Column(sq.Unicode(2048))
 
-	##doc=('The name of the slate is set automatially, based on what'
-	##	 ' shots are linked to it. This is different from code, which'
-	##	 ' is set when the slate is created, and can\'t be changed later'), default='')
-
 	# unit setup
 	unit = sq.Column(sq.String(32), doc='For stop motion, the studio unit where shooting was done', default='')
 	setup = sq.Column(sq.String(256), doc=('For stop motion, the setup of sets and tracker cameras.'
 										  'There may be multiple setups of the same set over the course of production'), default='')
-	#light_ setup = sq.Column(sq.String(128), doc='For stop motion, the studio unit where shooting was done', default='')
-	#optitrack   = sq.Column(sq.Boolean, default=False)
 
 	hdri        = sq.Column(sq.String(256), default='')
 	moco        = sq.Column(sq.Boolean, default=False)
