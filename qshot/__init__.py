@@ -63,7 +63,7 @@ _NOCOMMIT = False
 _BREAKPOINT = True
 RELX = '_' # backwards compatibility stupidity
 _RELX = '_' # backwards compatibility stupidity
-QCLOCK_HACK = False
+QCLOCK_HACK = 'dev' in __file__
 
 # Silly Bid Days hack for showing FAKE numbers to artists.
 # Disabled, but we'll leave it around for a while, in case

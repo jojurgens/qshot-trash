@@ -805,7 +805,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 
 	@sq.orm.validates('sched_unit')
 	def _validate_sched_unit(self, key, value):
-		if isinstance(value, integer_types) and value < 0:
+		if isinstance(value, (int, Long)) and value < 0:
 			value = None
 		return value
 
@@ -1469,6 +1469,39 @@ class Task(_b.EntityBase, DeclarativeBase,
 	def validate_asset(self, key, value):
 		self.asset_type = value.type if value else ''
 		return value
+
+"""
+CREATE TABLE `taskwork` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `project` varchar(222) DEFAULT NULL,
+  `code` varchar(2626) DEFAULT NULL,
+  `date` date DEFAULT NULL,
+  `username` varchar(32) DEFAULT NULL,
+  `step` varchar(16) DEFAULT NULL,
+  `hours` float DEFAULT NULL,
+  `project_id` int(11) DEFAULT NULL,
+  `task_id` int(11) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `TaskWork_Task` (`task_id`),
+  CONSTRAINT `TaskWork_Task` FOREIGN KEY (`task_id`) REFERENCES `task` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=22209 DEFAULT CHARSET=utf8mb4;
+"""
+if qshot.QCLOCK_HACK:
+	class TaskWork(_b.EntityBase, DeclarativeBase):
+		__tablename__ = 'TaskWork'
+		#_no_events = True
+
+		id = sq.Column(sq.Integer, primary_key=True,
+					info={'no_events': True})
+		project = sq.Column(sq.String(64), info={'no_events': True})
+		code    = sq.Column(sq.String(256), info={'no_events': True})
+		date    = sq.Column(sq.Date)
+		username= sq.Column(sq.String(256), info={'no_events': True})
+		step    = sq.Column(sq.String(32), info={'no_events': True})
+		hours   = sq.Column(sq.Float)
+		project_id = sq.Column(sq.Integer) # not relation
+	sqh.setup_one_to_many(Task, TaskWork, backref='hours')
+
 
 # =============================================================================
 
