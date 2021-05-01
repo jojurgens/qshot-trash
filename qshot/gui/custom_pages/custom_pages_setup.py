@@ -1,6 +1,7 @@
 __all__ = ['CustomPagesMenu','buildPage']
 import os
 import imp
+import qshot
 from qshot.qt import QtGui
 import qshot.config as CONFIG
 import qshot.qt.qthelpers as qth
@@ -12,15 +13,23 @@ class CustomPagesMenu(QtGui.QMenu):
 	def __init__(self, parent, header):
 		super(CustomPagesMenu, self).__init__(parent)
 		self._header = header
+		if qshot.QCLOCK_HACK:
+			qth.makeAction(self, 'Task Hours',
+				lambda: self._setPageHack('TaskWork', None))
+##						 #qshot.config.projects.default_projects['NO_PROJECT']))
+
 		qth.makeAction(self, 'KMB Unit Setup',
 	                   lambda: self._setPageHack('SmUnitSetup', None))
+
 		qth.makeAction(self, 'KMB Light Setup/HDRI',
 	                   lambda: self._setPageHack('SmLightSetup', None))
 
 		qth.makeAction(self, 'Job Applications',
 	                   lambda: self._setPageHack('Candidate', None))
+
 		qth.makeAction(self, 'Custom Columns',
 	                   lambda: self._setPageHack('ColumnSchema', None))
+
 		qth.makeAction(self, 'Computers',
 	                   lambda: self._setPageHack('Computer', None))
 		self.addSeparator()
@@ -49,6 +58,9 @@ class CustomPagesMenu(QtGui.QMenu):
 		self.setStyleSheet(CONFIG.look['stylesheets']['header_menu'])
 
 	def _setPageHack(self, pageType, project, newStyleCustomPage2017=False):
+		from  qshot.gui import main_pages
+		if pageType not in main_pages.PageManager.pages['standalone_pages']:
+			qshot.RAISE_HELL('Not a standalone page')
 		# Yeah, I know. Use signals for this
 		self._header._parent.setPage(pageType, project,
 		                             newStyleCustomPage2017=newStyleCustomPage2017, caller='PagesMenu')

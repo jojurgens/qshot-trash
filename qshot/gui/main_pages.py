@@ -24,35 +24,40 @@ _PREFSLOG = loggers.getLogger('qshot.PREFS.main_pages')
 class PageManager(QtGui.QWidget):
 	pages = {
 	    'standalone_pages': ('Help', 'Project', 'MyTasks', 'Tasks', 'ColumnSchema',
-	                              'User', 'Note', 'Ticket', 'Candidate', 'Computer',
-	                              'SmUnitSetup', 'SmLightSetup'),
-	    'Help': None,
-	         'Project': None,
-	         'MyTasks': None,
-	         'Ticket': None,
-	         'User': None,
-	         'SmUnitSetup': None,
-	         'SmLightSetup': None,
-	         'Computer': None,
-	         'ColumnSchema': None,
-	         'Candidate': None,
+	                         'User', 'Note', 'Ticket', 'Candidate', 'Computer',
+	                         'SmUnitSetup', 'SmLightSetup', 'TaskWork'),
+	    #'Help': None,
+	    #'Project': None,
+	    #'MyTasks': None,
+	    #'Ticket': None,
+	    #'User': None,
+	    #'SmUnitSetup': None,
+	    #'SmLightSetup': None,
+	    #'Computer': None,
+	    #'ColumnSchema': None,
+	    #'Candidate': None,
+	    #'TaskWork': None,
 
-	         'Note': {},
-	         'Cut': {},
-	         'Task': {},
-	         'Overview': {},
-	         'Asset': {},
-	         'Slate': {},
-	         'Sequence': {},
-	         'Scene': {},
-	         'Shot': {},
-	         'Take': {},
-	         'Version': {},
-	         'Movie': {},
-	         'Render': {},
-	         'Playlist': {},
-	         'Cutlist': {},
-	         qshot.constants.GALLERY:{}}
+	    'Note': {},
+	    'Cut': {},
+	    'Task': {},
+	    'Overview': {},
+	    'Asset': {},
+	    'Slate': {},
+	    'Sequence': {},
+	    'Scene': {},
+	    'Shot': {},
+	    'Take': {},
+	    'Version': {},
+	    'Movie': {},
+	    'Render': {},
+	    'Playlist': {},
+	    'Cutlist': {},
+	    qshot.constants.GALLERY:{}
+	}
+	for p in pages['standalone_pages']:
+		pages[p] = None # backw comp
+	del p
 	pageSets = dict((x, []) for x in pages.keys())
 
 	signal_beforeSwitchPage          = QtCore.Signal(str, object)
@@ -304,7 +309,7 @@ class PageManager(QtGui.QWidget):
 			page_type = 'Asset'
 
 		if page_type in standalone_pages:
-			if not self.pages[page_type]:
+			if not self.pages.get(page_type):
 				page = self._addPage(CONFIG.default_projects['NO_PROJECT'], page_type)
 			else:
 				page = self.pages[page_type]
@@ -687,6 +692,7 @@ class PageSet(QtGui.QTabWidget):
 	def _fixStupidTabNames(self, title):
 		return title.replace('Assetfiles', 'Gallery')\
 		            .replace('Mytaskss', 'Tasks')\
+		            .replace('TaskWprks', 'Task Hours')\
 		            .replace('Overviews', 'Overview')\
 		            .replace('Cutlists', 'Editorial')\
 		            .replace('Columnschemas', 'Custom Columns')\
