@@ -118,7 +118,7 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 
 		try:
 			self.loginButton.setup(self._parent) # hacky, should use signals
-			self.loginButton.signal_userSelected.connect(lambda x: self.set_note_count())
+			self.loginButton.userSelectedSignal.connect(lambda x: self.set_note_count())
 		except:
 			pass
 		self.top_navBar_scrollAreaWidgetContents.setStyleSheet('QMenu{background-color:rgb(50,50,50)}')
@@ -197,7 +197,7 @@ class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 		LOG.nag('Set user to %s' % selectUser)
 		self.loginMenu = loginWidget.UserListMenu(self.centralwidget, selectUser)
 		self.login_button.setMenu(self.loginMenu)
-		self.loginMenu.signal_userSelected.connect(self._onUserSelected)
+		self.loginMenu.userSelectedSignal.connect(self._onUserSelected)
 		self.login_button.setMenu(self.loginMenu)
 		self._onUserSelected(self.loginMenu.user, True)
 
