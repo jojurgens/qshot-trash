@@ -506,16 +506,16 @@ class ViewContextMenu(QtGui.QMenu):
 
 	def showHistoryWindow(self):
 		self._log.debug('')
-		import qshot.gui.misc as misc
-		misc.showHistoryWindow(
+		from qshot.apps.history import showEntityHistoryDialog
+		showEntityHistoryDialog(
 		    self.parent().topLevelWidget(),
 		    self.first.sourcedata['entity_type'],
 		    self.first.sourcedata['id'])
 
 	def showColumnHistoryWindow(self):
 		self._log.debug('')
-		import qshot.gui.misc as misc
-		misc.showHistoryWindow(
+		from qshot.apps.history import showEntityHistoryDialog
+		showEntityHistoryDialog(
 		    self.parent().topLevelWidget(),
 		    self.first.sourcedata['entity_type'],
 		    self.first.sourcedata['id'],

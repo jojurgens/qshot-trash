@@ -311,17 +311,17 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 
 
 	def showHistoryWindow(self):
-		import qshot.gui.misc as misc
+		from qshot.apps.history import showEntityHistoryDialog
 		if self.first.sourcedata['entity_type']=='Task':
-			misc.showHistoryWindow(self.parent(), 'Task',
-			                       self.first.sourcedata['id'])
+			showEntityHistoryDialog(self.parent(), 'Task',
+									self.first.sourcedata['id'])
 		else:
 			step = self.columnConfig['step']
 			tasks = [t for t in self.firstEntity[qshot.RELX+'tasks']\
 			         if t['step']==self.columnConfig['step']]
 			for task in tasks:
-				misc.showHistoryWindow(self.parent(), 'Task',
-				                       task['id'])
+				showEntityHistoryDialog(self.parent(), 'Task',
+										task['id'])
 
 
 class TaskStatusMenu(TaskSummaryMenu):

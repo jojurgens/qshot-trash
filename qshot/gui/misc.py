@@ -1,6 +1,7 @@
 from __future__ import print_function
 import os, time, sys
 from functools import partial
+import weakref
 import qshot
 import _qshot_bootstrap
 import qshot.core
@@ -695,120 +696,6 @@ class Message(QtGui.QDialog):
 	def resizeEvent(self, event):
 		super(Message, self).resizeEvent(event)
 		print(self.width(), self.height())
-
-
-def showHistoryWindow(parent, entity_type, entity_id, standalone=False, column=''):
-	LOG.debug(entity_type)
-	import qshot.qgrid2.controller as qgrid_controller
-	app = qshot.core.get_app_from_parent(parent)
-	if standalone:
-		qapp = QtGui.QApplication([])
-	from qshot.qgrid2.controller import Controller
-
-	columns = []
-	column_widths = {'attribute_name': 106,
-	                 'created_at': 113,
-	                 'description': 493,
-	                 'entity_name': 82,
-	                 'entity_type': 67,
-	                 'event_type': 71,
-	                 'id': 50,
-	                 'new_value': 100,
-	                 'old_value': 100,
-	                 'projectname': 56,
-	                 'user': 50}
-	for code, typ, hid in [
-	    #('id', 'int', True),
-	    ('created_at', 'date', False),
-	    ('description', 'str', False),
-	    ('event_type', 'str', True),
-	    ('user', 'str', False),
-	    #('entity_type', 'str', True),
-	    #('entity_name', 'str', True),
-	    ('attribute_name', 'str', False),
-	    ('old_value', 'str', False),
-	    ('new_value', 'str', False),
-	    ]:
-		columns.append({
-		    'code': code,
-		    'nicename': ' '.join([x.capitalize() for x in code.split('_')]),
-		    'name': ' '.join([x.capitalize() for x in code.split('_')]),
-		    'datatype': typ,
-		    'hidden': hid,
-			'html': code=='description',
-		    'width': column_widths.get(code, 50)
-		})
-
-	assert c.CUSTOM_COLUMNS # ide helper
-##	if column and column in entity.get(qshot.constants.properties, {}):
-##		from qshot.api import ColumnSchemaCache
-##		custcols = schema_cache = ColumnSchemaCache.get(entity['entity_type'],
-##		                                                entity['project'],
-##		                                                return_dict=True)
-##		custcols = dict((k.split('/')[-1], v) for k,v in custcols.items())
-##	else:
-##		custcols = None
-	column_clause = (" AND attribute_name='%s'" % column) if column else ''
-	query = ("SELECT id, user, created_at, event_type, entity_type, entity_name, "
-	         "attribute_name, old_value, new_value FROM eventlog "
-	         "\nWHERE entity_type='%s' AND entity_id=%s %s "
-	         "\nAND attribute_name NOT IN ('_thumbnail','_metadata') "
-	         "\nORDER BY ID desc") % (entity_type, entity_id, column_clause)
-	data = api.execute_query(query)
-
-	for d in data:
-		for k in ('old_value','new_value'):
-			if d[k] in ("''", ''):
-				d[k] = 'None'
-			elif d[k]:
-				if d[k][0] =="'":
-					d[k] = d[k][1:]
-				if d[k][-1] =="'":
-					d[k] = d[k][:-1]
-		if d['event_type'] == 'update':
-			d['description'] = (u"{green}{user}{f} changed {green}{attribute_name}{f}"
-								 " on {entity_type} {pink}'{entity_name}'{f}"
-								 " from {yellow}{old_value}{f} to {yellow}{new_value}{f}"
-								 ).format(yellow = '<font color=lightgreen>',
-										  pink = '<font color=orange>',
-										  green = '<font color=yellow>',
-										  f = '</font>', **d)
-		elif d['event_type'] == 'create':
-			d['description'] =  (u"{username} created"
-								  " {entity_type} '{entity_name}'") % locals()
-
-	mainWindow = parent.topLevelWidget()
-
-	class HistoryWindow(QtGui.QMainWindow):
-		def event(self, event):
-			if event.type() == QtCore.QEvent.KeyPress \
-			   and event.key() == QtCore.Qt.Key_Escape:
-				self.close()
-				return False
-			else:
-				return super(HistoryWindow, self).event(event)
-	histWindow = HistoryWindow(mainWindow)
-
-	grid = qgrid_controller.Controller(histWindow,
-	                                   APPX=app,
-	                                   lazy = False,
-	                                   objectName2018 = 'qshot_eventlog3',
-	                                   #app_id = ['qshot', 'eventlog2'],
-	                                   columnConfig = columns,
-	                                   data = data)
-	histWindow.setCentralWidget(grid.VIEW)
-
-	ref = weakref.proxy(histWindow)
-	if not hasattr(mainWindow, '_dialogs'):
-		mainWindow._dialogs = {qshot.constants.DLG_TASKHISTORY:[]}
-	mainWindow._dialogs[qshot.constants.DLG_TASKHISTORY].append(ref)
-
-	histWindow.resize(1200, 400)
-	histWindow.setWindowTitle('Task History')
-	histWindow.show()
-
-	if standalone:
-		qapp.exec_()
 
 
 class HelpPage(QtGui.QWidget):

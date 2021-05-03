@@ -1,6 +1,7 @@
 import os, sys, time
 
 import qshot
+import _qshot_bootstrap
 from qshot import Path
 from  qshot import constants as c
 import qshot.loggers2 as loggers
@@ -10,7 +11,6 @@ import qshot.qt.widgets
 import qshot.gui.widgets.loginWidget as loginWidget
 import qshot.gui.widgets.projectmenu as projectmenu
 import qshot.qt.style.stylesheet.dark as dark_colors
-import qshot.qt.style.stylesheet.dark_stylesheet as dark_stylesheet
 import qshot.config as qsconfig
 import qshot.config.dbconfig as dbconfig
 import qshot.icons2 as qicons
@@ -23,7 +23,7 @@ import qshot.gui.info as info
 import qshot.gui.custom_pages as custom_pages
 import qshot.core
 import qshot.ui.qshot_header2_ui # use qshot_header_ui for no menuBar
-import menus
+import qshot.gui.menus as menus
 
 from qshot.qt import QtCore, QtGui, Qt, QT_VERSION
 LOG = loggers.getLogger(__name__)
