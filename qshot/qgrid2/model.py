@@ -8,7 +8,6 @@ import qshot.config as qsconfig
 import qshot.core.support
 #import qshot.qt.tank.debug as qtdb
 import qshot.loggers2 as loggers
-import qshot._timing as _timing # disabled decorator
 import config as qgrid_config
 import data as qgrid_data
 
@@ -19,7 +18,7 @@ if qsconfig.debug2.PYSIDE_CRASH:
 	_KEEP_ALIVE_HACK = []
 _LOGNAME = loggers.getLogName(__file__)
 
-ii = {'i': 0, 'getItem': 666} # grouping
+ii = {'i': 0, 'getItem': 666} # grouping - old hack used by TreeView._super_mousePressEvent
 
 class ModelFuckFail(Exception):
 	pass

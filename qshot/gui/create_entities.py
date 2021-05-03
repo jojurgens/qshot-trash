@@ -503,15 +503,34 @@ class CreateShots(CreateEntity):
 			if s in self.shots_by_name:
 				exist.append(s)
 
+
+			#reply = QtGui.QMessageBox.question(self,
+			#                'Wrong name',
+			#                ("'%s' does not follow the Qvisten naming conventions.\n"
+			#                 "Sequences should be named q001.0, q002.0 etc.\n"
+			#                "Do you want to create it anyway?") % c,
+			#                QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+			#                QtGui.QMessageBox.No)
+			#
+			#if reply==QtGui.QMessageBox.No:
+			#	return
+
+
 		if len(wrong_names)>1:
 			message = "%i shots have names that don't follow Qvisten's naming conventions:<br><b>%s</b>"\
 			    % (len(wrong_names), ', '.join(wrong_names))
 		elif wrong_names:
 			message = 'The name <b>%s</b> does not follow Qvisten naming conventions' % wrong_names[0]
 		if wrong_names:
-			QtGui.QMessageBox.critical(self, 'Error', message,
-			                           QtGui.QMessageBox.Ok)
-			return
+			#QtGui.QMessageBox.critical(self, 'Error', message,
+			#                           QtGui.QMessageBox.Ok)
+			message += '\nDo you want to create them anyway?'
+			reply = QtGui.QMessageBox.question(self, 'Wrong name', message,
+							QtGui.QMessageBox.Yes | QtGui.QMessageBox.No,
+							QtGui.QMessageBox.Yes)
+
+			if reply==QtGui.QMessageBox.No:
+				return
 
 		if len(exist)>1:
 			message = "%i shots already exist:<br><b>%s</b>"\

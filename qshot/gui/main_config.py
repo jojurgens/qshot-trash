@@ -154,22 +154,22 @@ class GuiConfig(object):
 
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
 		# QS2, APRIL 2018
-		#if settings.get('last_version_used') != qshot.__version__.split(' ')[0]:
-		#	settings['last_version_used'] = qshot.__version__.split(' ')[0]
-		#	# such a goddamn hack
-		#	self._deleteOutdatedSettings(qsettings, settings)
+		##if settings.get('last_version_used') != qshot.__version__.split(' ')[0]:
+		##	settings['last_version_used'] = qshot.__version__.split(' ')[0]
+		##	# such a goddamn hack
+		##	self._deleteOutdatedSettings(qsettings, settings)
 
-		#if settings.get('doc_version') != qshot.__doc_version__:
-		#	# Show docs on startup if they have been updated since last session
-		#	settings.pop('initial_page', None)
-        #
-		#if os.getenv('QSHOT_SQLITE'):
-		#	settings.pop('initial_page', None)
-        #
-		#if settings.get('initial_page')=='Candidate':
-		#	# Avoid getting password question when starting Qshot
-		#	settings['initial_page'] = 'Help'
-		settings['initial_page'] = 'Asset'
+		##if settings.get('doc_version') != qshot.__doc_version__:
+		##	# Show docs on startup if they have been updated since last session
+		##	settings.pop('initial_page', None)
+
+		if os.getenv('QSHOT_SQLITE'):
+			settings.pop('initial_page', None)
+
+		if settings.get('initial_page')=='Candidate':
+			# Avoid getting password question when starting Qshot
+			settings['initial_page'] = 'Help'
+
 		settings.pop('gridDefaults', None)
 		settings.pop('restore_defaults', None)
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]

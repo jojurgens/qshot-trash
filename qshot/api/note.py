@@ -275,8 +275,8 @@ def create_note( subject        = '',
 
 	# Redesigned the auto-linking of tasks, so that it's done by qshot.sql.events
 	# after the note itself has been committed.
-	if tasks:
-		qshot.RAISE_HELL('Passed tasks to create_note()')
+	#if tasks:
+	#	qshot.RAISE_HELL('Passed tasks to create_note()')
 
 	# Step needs to be set *after* we've linked to parent entity, tasks, etc
 	# - since the Note.step validator needs to know this in order to link to

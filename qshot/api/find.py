@@ -39,7 +39,12 @@ def find_one(entity_type, *args, **kwargs):
 		raise FindOneError('Found %i matching %ss'\
 		                   % (len(entitylist), entity_type.lower()))
 	return entitylist[0]
-_gui_findone = find_one
+
+def _gui_find_one(*args, **kwargs):
+	"""Route all queries from Qshot gui through here, to simplify debugging"""
+	kwargs.pop('map_entity', None)
+	return _gui_find_one(map_entity=False, *args, **kwargs)
+
 
 def _fnd(entity_type,
          magic = None,

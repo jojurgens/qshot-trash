@@ -3,6 +3,22 @@ qshot
 
 Now with new and better bugs
 
+3.3.6
+
+  * TagEditor mega refactor 
+  * Editorial:
+    - Added simple Rvio export mov command/dialog
+    - Drag'n drop movies
+  * Create asset Maya files - refactor & cleaning
+  * Create seq/shot maya files command Deleted some qpath trash
+  * Started QClock
+  * Cleaning & refactor
+    - Removed old beta configs
+    - Cleanup header.py
+    - py3 (main qshot imports), qsix
+    - Moved copy of QDebug into Qshot
+  * Rearranging the furniture; deleted qconfig
+
 3.3.5
 * Submit version movies
 * Submit Rv session movies
@@ -14,6 +30,7 @@ Now with new and better bugs
 * Moving stuff to QDebug
 * Cleanup Qt imports
 * Py3 fixes
+* Fixed OmniBar
 
 
 3.3.4
