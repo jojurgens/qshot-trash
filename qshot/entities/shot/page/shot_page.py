@@ -172,26 +172,31 @@ class Page(qshot.gui.pages.entity_page.EntityPage,
 		else:
 			super(Page, self)._command_delegator(what, args)
 
-def exportMovie(self, what, codec, outputdir, filename):
+def exportMovie(self, what, codec, outputdir, filename, run_where):
 	from qshot import Path
 	import qshot.apps.export_versions_to_mov.submit_rv_session as sub
 
 	rv, session = self.getRvSession(slectedOnly=what=='selected')
 	shotcount = len(self.ENTITY_LIST2 if what=='all' else self.selectedEntities())
-	jobname = ('%s - %s (Qshot Rvio - %i shot%s)'
-								% (self.projectname, filename,
-								   shotcount, 's' if shotcount>1 else ''))
 
-	job = sub.run(session,
-	              Path(outputdir, filename.replace('.mov', '')+'.mov'),
-	              jobname=jobname, codec=codec, fps=self.project.fps)
+	if run_where=='deadline':
+		jobname = ('%s - %s (Qshot Rvio - %i shot%s)'
+				   % (self.projectname, filename,
+					  shotcount, 's' if shotcount>1 else ''))
+		job = sub.submit_deadline(session,
+								  Path(outputdir, filename.replace('.mov', '')+'.mov'),
+								  jobname=jobname, codec=codec, fps=self.project.fps)
 
-	import qshot.qt.widgets.dialogs as dlgs
-	dlg = dlgs.TextDialog2(self.widget,
-						   text=('Submitted Deadline job<br>'
-								 '<font color=lightblue>%s</font>'
-								 '<br>Job id: <font color=lightblue>%s</font>'
-								 '<br><br>Saved Rv session file <font color=lightblue>%s</font>'
-								 % (jobname, job['_id'], session)),
-						   html=True, width=450, height=230)
-	dlg.exec_()
+		import qshot.qt.widgets.dialogs as dlgs
+		dlg = dlgs.TextDialog2(self.widget,
+							   text=('Submitted Deadline job<br>'
+									 '<font color=lightblue>%s</font>'
+									 '<br>Job id: <font color=lightblue>%s</font>'
+									 '<br><br>Saved Rv session file <font color=lightblue>%s</font>'
+									 % (jobname, job['_id'], session)),
+							   html=True, width=450, height=230)
+		dlg.exec_()
+	else:
+		sub.run_local(session,
+					  Path(outputdir, filename.replace('.mov', '')+'.mov'),
+					  codec=codec, fps=self.project.fps)

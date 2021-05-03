@@ -1199,9 +1199,9 @@ class ExportMenuController(QtCore.QObject):
 			    'tooltip':  qhelp.shot_export_mov},
 
 			'export_single_mov': {
-			    'label':    "Export as One Movie",
+			    'label':    "Export as Single Movie",
 			    'callback': lambda: self.signal_command.emit('export_single_mov', {}),
-			    'icon':     qicons.apps.deadline,
+			    'icon':     qicons.launcher.QuickTime,
 				'enabled':  qshot._LOCATION not in ('external','animando'),
 			    'tooltip':  'Export to Deadline'},
 

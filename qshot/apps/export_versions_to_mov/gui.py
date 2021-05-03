@@ -9,6 +9,7 @@ if __name__=='__main__':
 	del _here, _x, _imp
 
 import qshot
+import qshot.icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qtwidgets2 as qtw
 import qshot.apps.footage.scan_footage as scan_footage
@@ -31,11 +32,14 @@ class _OutputSettingsWidget(scan_footage._OutputSettingsWidget):
 class SubmitDialog(QtGui.QDialog):
 	submitSessionDialogAccepted = QtCore.Signal(dict)
 	_exportWhat = 'all'
-	_quality = 'dnxhd'
+	_quality = 'h264'
+	_runWhere = 'deadline'
 
 	def __init__(self, parent, page):
 		QtGui.QDialog.__init__(self, parent)
 		self._page = page
+		self.setWindowTitle('Mov Export Thingy')
+		self.setWindowIcon(qicons.launcher.QuickTime.QIcon)
 
 		with qtw.Widget() as widget:
 			with qtw.VBoxLayout(objectName='1') as lay1:
@@ -56,9 +60,22 @@ class SubmitDialog(QtGui.QDialog):
 											   checked=self._quality=='h264')
 				qtw.Label('')
 
-				buttGroup1 = QtGui.QButtonGroup(self)
-				buttGroup1.addButton(self.rb_dnxhd)
-				buttGroup1.addButton(self.rb_h264)
+				buttGroup2 = QtGui.QButtonGroup(self)
+				buttGroup2.addButton(self.rb_dnxhd)
+				buttGroup2.addButton(self.rb_h264)
+
+				qtw.Label('\nRun as:')
+				#with qtw.HBoxLayout():
+				self.rb_local = qtw.RadioButton(self, 'Local Process',
+												clicked=self._setRunWhereOption,
+												checked=self._runWhere=='local')
+				self.rb_deadline = qtw.RadioButton(self, 'Deadline Job',
+												   clicked=self._setRunWhereOption,
+												   checked=self._runWhere=='deadline')
+
+				buttGroup3 = QtGui.QButtonGroup(self)
+				buttGroup3.addButton(self.rb_local)
+				buttGroup3.addButton(self.rb_deadline)
 
 				self.outWidget = _OutputSettingsWidget(self, self._page.project,
 													   showFilename=True)
@@ -68,19 +85,29 @@ class SubmitDialog(QtGui.QDialog):
 												   |QtGui.QDialogButtonBox.Cancel)
 				lay1.addWidget(self.bbox)
 
+
 		self.bbox.accepted.connect(self.accept)
 		self.bbox.rejected.connect(self.reject)
 		self.outWidget.fileNameEdit.setFocus(True)
 
+	def _setRunWhereOption(self):
+		if self.rb_local.isChecked():
+			self.rb_h264.setChecked(True)
+			self.rb_dnxhd.setDisabled(True)
+		else:
+			self.rb_dnxhd.setEnabled(True)
+
 	def values(self, validate=False):
 		SubmitDialog._exportWhat = 'all' if self.rb_all.isChecked() else 'selected'
 		SubmitDialog._quality    = 'dnxhd' if self.rb_dnxhd.isChecked() else 'h264'
+		SubmitDialog._runWhere  = 'local' if self.rb_local.isChecked() else 'deadline'
 
 		values = {
 			'what': SubmitDialog._exportWhat,
 			'codec': SubmitDialog._quality,
+			'run_where': SubmitDialog._runWhere,
 			'outputdir': self.outWidget.path(),
-			'filename': self.outWidget.fileName(),
+			'filename': self.outWidget.fileName()
 		}
 
 		if validate:

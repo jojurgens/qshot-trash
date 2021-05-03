@@ -93,7 +93,7 @@ def argparse_gui():
 	else:
 		print('User cancelled')
 
-def run(sessionfile, output, jobname='', dry_run=False,
+def submit_deadline(sessionfile, output, jobname='', dry_run=False,
 		codec='h264', fps=FPS_DEFAULT, **swallow):
 	datestr =  datetime.now().strftime('%b %d, %H:%M')
 	#if not output:
@@ -110,6 +110,29 @@ def run(sessionfile, output, jobname='', dry_run=False,
 									   'payload_data2': output})
 	return job
 
+
+def run_local(sessionfile, output, codec='h264', fps=FPS_DEFAULT,
+			   dry_run=False, **swallow):
+
+	command = [
+		r'C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe',
+		sessionfile,
+		'-fps %s' % fps,
+		'-v',
+		('-codec "libx264" -outparams pix_fmt=yuv420p vcc:b=2000000'
+		 ' acc:b=160000 vcc:g=30 vcc:profile=high vcc:bf=0'),
+		'-o '+output]
+	cmdstring = ' '.join(command)
+	print(cmdstring)
+
+	if not dry_run:
+		dirname = os.path.dirname(output)
+		if not os.path.exists(dirname):
+			os.makedirs(dirname)
+		os.system('start '+cmdstring)
+		os.startfile(dirname)
+
+	return cmdstring
 
 if __name__=='__main__':
 	if sys.version_info.major==3:

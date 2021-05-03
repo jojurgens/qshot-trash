@@ -83,4 +83,4 @@ if __name__=='__main__':
 	print('-'*100)
 	print('Ran command:\n'+cmdstring)
 	print('\nWrote '+args.o)
-	raw_input('\nDone\n')
+	raw_input('\nDone. You can close this window now.\n')
