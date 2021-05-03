@@ -27,10 +27,15 @@ class Window(QtWdg.QMainWindow):
                             for name, widget in self.ui.__dict__.items() \
                             if name.startswith('w_'))
 
-##		self.ui.w_source.setText('N:/kardemommeby/feature/output/comp/q065.0/shots/q065.0_s001.0/v001/q065.0_s001.0_comp_v001.02001.exr')
-##		self.ui.w_outputdir.setText('N:/kardemommeby/feature/output/comp/q065.0/shots/q065.0_s001.0')
-##		self.ui.w_outputname.setText('gubbetryne.mov')
-##		self.ui.w_audio.setText('N:/kardemommeby/feature/footage/q007.3/audio/q007.3_s001.0_v001.wav')
+		#self.ui.w_source.setText('C:/Users/jo/.PyCharmCE2019.3/nissedildo.rv')
+		#self.ui.w_outputdir.setText('C:/Users/jo/.PyCharmCE2019.3')
+		#self.ui.w_outputname.setText('nissedildo2-s-ssss')
+		
+		##self.ui.w_source.setText('N:/kardemommeby/feature/output/comp/q065.0/shots/q065.0_s001.0/v001/q065.0_s001.0_comp_v001.02001.exr')
+		##self.ui.w_outputdir.setText('N:/kardemommeby/feature/output/comp/q065.0/shots/q065.0_s001.0')
+		##self.ui.w_outputname.setText('gubbetryne55')
+		##self.ui.w_audio.setText('N:/kardemommeby/feature/footage/q007.3/audio/q007.3_s001.0_v001.wav')
+		
 		self.setWindowIcon(qicons.launcher.QuickTime.QIcon)
 		self.ui.stupidLabel.setText(u'You can have a good time or a QuickTime ™')
 
@@ -94,13 +99,13 @@ class Window(QtWdg.QMainWindow):
 		##if v.get('scale'):
 		##	command.append('-scale {scale}')
 
-		outpath = os.path.normpath(v['outputdir'] + '/' + v['outputname'])
-		if not outpath.lower().endswith('.mov'):
-			outpath = outpath + '.mov'
-		command.append('-o "%s"' % os.path.normpath(v['outputdir'] + '/' + v['outputname']))
+		outputname = v['outputname']
+		if not outputname.lower().endswith('.mov'):
+			outputname = outputname + '.mov'
+		command.append('-o "%s"' % os.path.normpath(v['outputdir'] + '/' + outputname))
 		commandstr = (' '.join(command)).format(**v)
 		print(commandstr)
-		os.system(commandstr)
+		os.system('start '+commandstr)
 
 
 def run():

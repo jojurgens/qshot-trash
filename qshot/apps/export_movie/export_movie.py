@@ -41,8 +41,9 @@ if __name__=='__main__':
 	args = parser.parse_args()
 
 	command = [r'C:\qvisten_pipeline\programfiles\rv\bin\rvio_hw.exe']
-
-	if args.source.lower().endswith('.rv'):
+	
+	source_ext = os.path.splitext(args.source)[-1][1:]
+	if source_ext in ('rv', 'mov', 'mp4'):
 		source = args.source
 	else:
 		source = splitnum(args.source, '#', join=True)
@@ -52,7 +53,7 @@ if __name__=='__main__':
 	else:
 		command.append('[ "%s" ]' % source)
 
-	if args.source.lower().endswith('.exr'):
+	if source_ext in ('exr', 'rv'):
 		#command.append('-inlog -outsrgb')
 		command.append('-outsrgb')
 
@@ -77,3 +78,9 @@ if __name__=='__main__':
 		sys.exit(1)
 
 	os.system(cmdstring)
+	os.system(r'explorer /select, "%s"' % args.o)
+	
+	print('-'*100)
+	print('Ran command:\n'+cmdstring)
+	print('\nWrote '+args.o)
+	raw_input('\nDone\n')
