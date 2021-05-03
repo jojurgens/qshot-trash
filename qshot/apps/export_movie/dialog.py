@@ -1,18 +1,13 @@
 # -*- coding: utf-8-*-
 
-from qsix import *
 import os, sys
-from qshot.qt import QtCore, Qt, QtGui, QtWidgets as QtWdg
+
+from qsix import *
+from qshot.qt import set_windows_app_id, QtCore, Qt, QtGui, QtWidgets as QtWdg
 from qshot.qt import qthelpers as qth
 from qshot.qt.widgets.pathWidget import PathWidget
+from qshot import icons2 as qicons
 
-if __name__=='__main__':
-	_here = os.path.dirname(__file__)
-	if _here == '': _here = os.getcwd()
-	import imp as _imp; _x = os.path.dirname(_here)
-	while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
-	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
-	del _here, _x, _imp
 
 from qshot.apps.export_movie import dialog_ui
 from qshot.apps.export_movie import dialog_basic_ui
@@ -32,14 +27,15 @@ class Window(QtWdg.QMainWindow):
                             for name, widget in self.ui.__dict__.items() \
                             if name.startswith('w_'))
 
-		##self.ui.w_source.setText('N:/kardemommeby/feature/output/comp/q065.0/shots/q065.0_s001.0/v001/q065.0_s001.0_comp_v001.02001.exr')
-		##self.ui.w_outputdir.setText('N:/kardemommeby/feature/output/comp/q065.0/shots/q065.0_s001.0')
-		##self.ui.w_outputname.setText('nissedildo.mov')
-		##self.ui.w_audio.setText('N:/kardemommeby/feature/footage/q007.3/audio/q007.3_s001.0_v001.wav')
-
+##		self.ui.w_source.setText('N:/kardemommeby/feature/output/comp/q065.0/shots/q065.0_s001.0/v001/q065.0_s001.0_comp_v001.02001.exr')
+##		self.ui.w_outputdir.setText('N:/kardemommeby/feature/output/comp/q065.0/shots/q065.0_s001.0')
+##		self.ui.w_outputname.setText('gubbetryne.mov')
+##		self.ui.w_audio.setText('N:/kardemommeby/feature/footage/q007.3/audio/q007.3_s001.0_v001.wav')
+		self.setWindowIcon(qicons.launcher.QuickTime.QIcon)
 		self.ui.stupidLabel.setText(u'You can have a good time or a QuickTime ™')
 
 		self.ui.buttonBox.accepted.connect(self.accept)
+		set_windows_app_id('ExportMov')
 
 
 	def values(self):
@@ -72,6 +68,14 @@ class Window(QtWdg.QMainWindow):
 
 	def accept(self):
 		v = self.values()
+		missing = []
+		for required in ('source', 'outputdir', 'outputname'):
+			if not v.get(required):
+				missing.append(required)
+		if missing:
+			QtGui.QMessageBox.critical(self, 'No No No',
+			                           'Missing %s' % ', '.join(missing))
+			return
 		import pprint
 		pprint.pprint(v)
 		command = ['python',
