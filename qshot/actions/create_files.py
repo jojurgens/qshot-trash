@@ -120,13 +120,14 @@ def _get_maya_seqfile_paths(entity, step):
 	# Note that we use the 'anim' file for both block and anim, as the
 	# animators usually transition gradually from block to anim
 	# while working in the same file
+	from qshot import api
 
 	if entity['entity_type']=='Task':
 		if entity['shot_id']:
-			linked_entity = api._gui_findone('Shot', id=entity['shot_id'])
+			linked_entity = api._gui_find_one('Shot', id=entity['shot_id'])
 			seqname = linked_entity['seqname']
 		else:
-			linked_entity = api._gui_findone('Shot', id=entity['sequence_id'])
+			linked_entity = api._gui_find_one('Shot', id=entity['sequence_id'])
 			seqname = linked_entity['code']
 	elif entity['entity_type']=='Sequence':
 		seqname = entity['code']
@@ -157,10 +158,10 @@ def _get_maya_seqfile_paths(entity, step):
 
 	if entity['entity_type']=='Task':
 		if entity['shot_id']:
-			linked_entity = api._gui_findone('Shot', id=entity['shot_id'])
+			linked_entity = api._gui_find_one('Shot', id=entity['shot_id'])
 			seqname = linked_entity['seqname']
 		else:
-			linked_entity = api._gui_findone('Shot', id=entity['sequence_id'])
+			linked_entity = api._gui_find_one('Shot', id=entity['sequence_id'])
 			seqname = linked_entity['code']
 	elif entity['entity_type']=='Sequence':
 		seqname = entity['code']
