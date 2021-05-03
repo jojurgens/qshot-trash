@@ -303,6 +303,13 @@ class PathWidget(QtGui.QWidget):
 				selected = fd.selectedFiles()
 			else:
 				selected = fd.getExistingDirectory()
+		"""
+		QtGui.QFileDialog.getExistingDirectory
+		selected = QtGui.QFileDialog.getOpenFileName(self, ("Open File"),
+                                                "/home",
+                                                ("Images (*.png *.xpm *.jpg)"))
+		"""
+
 
 		if selected:
 			if _Path(selected[0]).isdir():
