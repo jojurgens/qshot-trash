@@ -1,5 +1,5 @@
+import qshot.gui.menus
 import qshot.gui.pages.entity_page as entity_page
-#import qshot.entities.movie.page.movie_menu as movie_menu
 from qshot import loggers
 
 class Page(entity_page.EntityPage):
@@ -10,5 +10,16 @@ class Page(entity_page.EntityPage):
 	    'pageConfig2017': {
 	        'has_sidebar': True,
 	        'sidebar_width': 300
-	    }
+	    },
+
+	    'classes': {
+	        'GridContextMenuX': qshot.gui.menus.ViewContextMenu,
+	        'GridContextMenuX_module': qshot.gui.menus
+	    },
 	}
+
+
+if __name__=='__main__':
+	import qshot.application
+	qshot.application.EntityWindow.taskwork()
+

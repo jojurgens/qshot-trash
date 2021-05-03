@@ -328,43 +328,49 @@ class EntityWindow(QtGui.QDialog):
 
 	@classmethod
 	def asset(cls, **kwargs):
-		import qshot.entities.project.page.project_page as page
+		from qshot.entities.project.page import project_page as page
 		cls.launch(page.Page, **kwargs)
 
 	@classmethod
 	def project(cls, **kwargs):
-		import qshot.entities.project.page.project_page as page
+		from qshot.entities.project.page import project_page as page
 		cls.launch(page.Page, **kwargs)
 
 	@classmethod
 	def asset(cls, **kwargs):
-		import qshot.entities.asset.page.asset_page as page
+		from qshot.entities.asset.page import asset_page as page
 		cls.launch(page.Page, **kwargs)
 
 	@classmethod
 	def shot(cls, **kwargs):
-		import qshot.entities.shot.page.shot_page as page
+		from qshot.entities.shot.page import shot_page as page
 		return cls.launch(page.Page, **kwargs)
 
 	@classmethod
 	def slate(cls, **kwargs):
-		import qshot.entities.slate.page.slate_page as page
+		from qshot.entities.slate.page import slate_page as page
 		cls.launch(page.Page, **kwargs)
 
 	@classmethod
 	def task(cls, exec_=True, **kwargs):
-		import qshot.entities.task.page.task_page as page
+		from qshot.entities.task.page import task_page as page
+		instance = cls.launch(page.Page, exec_=exec_, **kwargs)
+		return instance
+
+	@classmethod
+	def taskwork(cls, exec_=True, **kwargs):
+		from qshot.entities.taskwork.page import taskwork_page as page
 		instance = cls.launch(page.Page, exec_=exec_, **kwargs)
 		return instance
 
 	@classmethod
 	def user(cls, **kwargs):
-		import qshot.entities.user.page.user_page as page
+		from qshot.entities.user.page import user_page as page
 		cls.launch(page.Page, **kwargs)
 
 	@classmethod
 	def candidate(cls, **kwargs):
-		import qshot.entities.candidate.page.candidate_page as page
+		from qshot.entities.candidate.page import candidate_page as page
 		cls.launch(page.Page, **kwargs)
 
 	def currentPage(self):
