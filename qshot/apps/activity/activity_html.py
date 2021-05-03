@@ -504,9 +504,9 @@ def _unpickle(x): # corrupt: kutoppen q012.0_s001.0
 	if x['data']:
 		sourcedata = x['data']
 		fail = False
-		if isinstance(sourcedata, str):
+		if isinstance(x['data'], str):
 			try:
-				x['data'] = cPickle.loads(sourcedata)
+				x['data'] = cPickle.loads(x['data'])
 			except Exception as err:
 				x['text'] = 'ERROR #585748 %s' % repr(err)
 				x['data'] = None
@@ -515,9 +515,9 @@ def _unpickle(x): # corrupt: kutoppen q012.0_s001.0
 				                                        x['group'], x['id']),
 				    level='warn')
 
-			if x['text'] and sourcedata:
+			if x['text'] and '{' in x['text'] and x['data']:
 				try:
-					x['text'] = x['text'].format(**sourcedata)
+					x['text'] = x['text'].format(**x['data'])
 				except Exception as err:
 					x['text'] = 'ERROR %s' % repr(err)
 					x['data'] = None
