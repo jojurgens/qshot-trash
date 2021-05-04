@@ -1487,19 +1487,19 @@ CREATE TABLE `taskwork` (
 ) ENGINE=InnoDB AUTO_INCREMENT=22209 DEFAULT CHARSET=utf8mb4;
 """
 if qshot.QCLOCK_HACK:
-	class TaskWork(_b.EntityBase, DeclarativeBase):
+	class TaskWork(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
 		__tablename__ = 'TaskWork'
 		#_no_events = True
 
 		id = sq.Column(sq.Integer, primary_key=True,
 					info={'no_events': True})
-		project = sq.Column(sq.String(64), info={'no_events': True})
+		#project = sq.Column(sq.String(64), info={'no_events': True})
 		code    = sq.Column(sq.String(256), info={'no_events': True})
 		date    = sq.Column(sq.Date)
 		username= sq.Column(sq.String(256), info={'no_events': True})
 		step    = sq.Column(sq.String(32), info={'no_events': True})
 		hours   = sq.Column(sq.Float)
-		project_id = sq.Column(sq.Integer) # not relation
+		#project_id = sq.Column(sq.Integer) # not relation
 	sqh.setup_one_to_many(Task, TaskWork, backref='work')
 	sqh.setup_one_to_many(User, TaskWork, backref='work')
 

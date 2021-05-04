@@ -320,10 +320,22 @@ class EntityWindow(QtGui.QDialog):
 		super(EntityWindow, self).close()
 
 	@classmethod
-	def launch(cls, pageClass, exec_=True, **kwargs):
+	def launch(cls, pageClass, exec_=True, icon=None, windowTitle='', **kwargs):
 		import qshot.qt.launch
+
 		instance = qshot.qt.launch.launch(cls, dark=True, pageClass=pageClass,
-										  exec_=exec_, **kwargs)
+										  exec_=False, **kwargs)
+		if icon:
+			instance.setWindowIcon(icon)
+		else:
+			from qshot import icons2
+			instance.setWindowIcon(icons2.film.clapper_green.QIcon)
+		instance.setWindowTitle(windowTitle or instance.page.page_type)
+
+		if exec_:
+			from qshot.qt import set_windows_app_id
+			set_windows_app_id('EntityWindow')
+			QtGui.qApp.exec_()
 		return instance
 
 	@classmethod
@@ -359,8 +371,13 @@ class EntityWindow(QtGui.QDialog):
 
 	@classmethod
 	def taskwork(cls, exec_=True, **kwargs):
+		qapp = QtGui.QApplication.instance() or QtGui.QApplication([])
+		from qshot import icons2
 		from qshot.entities.taskwork.page import taskwork_page as page
-		instance = cls.launch(page.Page, exec_=exec_, **kwargs)
+		instance = cls.launch(page.Page, exec_=exec_,
+							  icon=icons2.Icon(r'C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/'
+											   'icons/icons/clocks/pngaaa.com-329592.png').QIcon,
+							  **kwargs)
 		return instance
 
 	@classmethod

@@ -9,4 +9,6 @@ class ToolBar(toolbar3.ToolBar):
 	def addItemsFirst(self):
 		self.megaWidget = MegaNiceWidget(self)
 		self.mainLayout.addWidget(self.megaWidget)
-		self.megaWidget.createEntrySignal.connect(lambda *x: self.signal_command('created_taskwork'))
+		self.megaWidget.createEntrySignal.connect(
+			lambda x: self.signal_command.emit('created_taskwork', x))
+

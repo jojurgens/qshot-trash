@@ -9,9 +9,9 @@ __all__ = ['create', 'update', 'create_or_update', 'create_if',
 import time
 import datetime as dt
 import warnings
+
 import qshot
 from qshot import NULL, C
-import qshot.config as CONFIG
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
 import qshot.config.tasks as config_tasks
@@ -25,11 +25,6 @@ from . import _base
 from . import query as api_query
 from . import entitylist as api_entitylist
 
-ENTITY_TYPE = 'Task'
-TABLE = m.Task
-SET_TASK_DURATION = False
-AUTO_ADD_TO_SESSION = True
-AUTO_COMMIT = True
 
 from qshot.loggers2 import getLogger, getLogName, TIMING_QUERY
 LOG = getLogger(getLogName(__file__))
@@ -398,13 +393,11 @@ def create_if(entity, step, **kwargs):
 	if existing_tasks:
 		task = existing_tasks[0]
 	else:
-		task = Task(code = entity.code+'_'+step.lower(),
-		            project = entity.project,
-		            step = step)
-		setattr(task, entity.entity_type.lower(), entity)
-		Task.session.add(task)
+		task = create_task(entity, step)
 
-	return update(task, **kwargs)[0]
+	if kwargs:
+		update(task, **kwargs)
+	return task
 
 def push_priority_to_tasks(entities):
 	assert all([x['entity_type']==entities[0]['entity_type'] for x in entities])

@@ -17,23 +17,7 @@ from qshot.loggers2 import getLogger, getLogName, TIMING_QUERY
 LOG = getLogger(getLogName(__file__))
 
 
-"""
-	class TaskWork(_b.EntityBase, DeclarativeBase):
-		__tablename__ = 'TaskWork'
-		#_no_events = True
 
-		id = sq.Column(sq.Integer, primary_key=True,
-					info={'no_events': True})
-		project = sq.Column(sq.String(64), info={'no_events': True})
-		code    = sq.Column(sq.String(256), info={'no_events': True})
-		date    = sq.Column(sq.Date)
-		username= sq.Column(sq.String(256), info={'no_events': True})
-		step    = sq.Column(sq.String(32), info={'no_events': True})
-		hours   = sq.Column(sq.Float)
-		user_id = sq.Column(sq.Integer) # not relation
-		project_id = sq.Column(sq.Integer) # not relation
-	sqh.setup_one_to_many(Task, TaskWork, backref='hours')
-"""
 def find_or_create(user, task=None, entity=None, step='', date=None,
 				   return_type='gui', commit=True):
 	#user    = _base.resolve('Project', user)
@@ -62,7 +46,8 @@ def find_or_create(user, task=None, entity=None, step='', date=None,
 		work.add_to_session(True)
 		new = True
 
-	#if return_type=='declarative':
+	if return_entity:
+		return find_one('TaskWork', id=work.id), new
 	#	return work
 	#else:
 	return _gui_find_one('TaskWork', id=work.id), new

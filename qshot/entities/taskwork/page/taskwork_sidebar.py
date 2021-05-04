@@ -15,7 +15,7 @@ class SideBar(sidebar.SideBar):
 
 		bx18 = odict()
 
-		bx18['project'] = {
+		bx18['projectname'] = {
 		    'boxClass': sidebar_box2.ListFilterBox,
 		    'boxTitle': 'Project',
 		    'values': self._getProjects(),
@@ -58,5 +58,5 @@ class SideBar(sidebar.SideBar):
 		return sorted(set([x['username'] for x in users]))
 
 	def _getProjects(self):
-		users = api.execute_query('SELECT project FROM TaskWork')
-		return sorted(set([x['project'] for x in users]))
+		users = api.execute_query('SELECT projectname FROM TaskWork')
+		return sorted(set([x['projectname'] for x in users]))

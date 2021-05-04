@@ -11,7 +11,8 @@ from qshot.gui.widgets.loginWidget import SelectUserButton
 
 LABELS_ABOVE = True
 class MegaNiceWidget(QtGui.QWidget):
-	createEntrySignal = QtCore.Signal(dict, dict, str, object)
+	createEntrySignal = QtCore.Signal(dict)
+
 	def __init__(self, parent):
 		super(MegaNiceWidget, self).__init__(parent)
 		with qtw.HBoxLayout(self) as layout:
@@ -27,8 +28,8 @@ class MegaNiceWidget(QtGui.QWidget):
 					qtw.Label('Project', styleSheet='color:lightgrey')
 				w = self.projectWidget = ProjectMenuButton2(self)
 				w.setProject({'code': 'kardemommeby',
-											   'id': 1008,
-											   'name': 'Kardemommeby'})
+							  'id': 1008,
+							  'name': 'Kardemommeby'})
 				lay.addWidget(w)
 
 			with qtw.VBoxLayout() as lay:
@@ -48,12 +49,12 @@ class MegaNiceWidget(QtGui.QWidget):
 			with qtw.VBoxLayout() as lay:
 				if LABELS_ABOVE:
 					qtw.Label('')
-				self.addButton = qtw.PushButton('Add Task',
+				self.addButton = qtw.PushButton('Register Hours',
 												styleSheet = colorconf.BUTTON_CSS['blue'],
 												clicked=self._addTaskClicked)
-			if 'dev' in __file__:
-				from qshot.lib.qdebug.widgets import build_reload_button
-				build_reload_button(self, layout)
+			#if 'dev' in __file__:
+			#	from qshot.lib.qdebug.widgets import build_reload_button
+			#	build_reload_button(self, layout)
 
 	def guiValues(self):
 		data = {
@@ -82,8 +83,12 @@ class MegaNiceWidget(QtGui.QWidget):
 		import pprint
 		pprint.pprint(values)
 		if self.validate():
-			entry = create_taskwork_entry(values['user'], values['entity'], values['step'])
-			self.createEntrySignal.emit(values['user'], values['entity'],values['step'], entry)
+			work, new = create_taskwork_entry(values['user'],
+											   values['entity'], values['step'])
+			self.createEntrySignal.emit({'user': values['user'],
+										 'entity': values['entity'],
+										 'step': values['step'],
+										 'work': work, 'new': new})
 
 
 class StepCombo(QtGui.QComboBox):
@@ -100,6 +105,7 @@ class StepCombo(QtGui.QComboBox):
 
 def create_taskwork_entry(user, entity, step):
 	import qshot.api.taskwork
+	reload(qshot.api.taskwork)
 	args = {
 		'user': user['id'],
 		'entity': {
@@ -110,8 +116,8 @@ def create_taskwork_entry(user, entity, step):
 	print("qshot.api.taskwork.create_taskwork(user={user},"
 		  " entity={entity}, step='{step}')".format(**args))
 	#return qshot.api.taskwork.create_taskwork(**args)
-	work, new = qshot.api.taskwork.find_or_create(**args)
-	return work.DATA
+	work, new = qshot.api.taskwork.find_or_create(return_entity=True, **args)
+	return work, new
 
 
 def _demo(exec_=True):
