@@ -123,22 +123,20 @@ class GridLoader(object):
 			if entity_list == 'bloody reader_compat.load_takes hack': # take hack
 				#qshot.RAISE_HELL("bloody reader_compat.load_takes hack 2015-07-06 - entity_list2 == 'FUCK OFF'")
 				return
-			else:
-				entity_list2 = extract_entitylist(entity_list)
 
-			_print_timing_9281(self, entity_list2)
+			_print_timing_9281(self, entity_list)
 
 			# Load results in grid
-			if injectRows2018: #entity_list2[0]['task']
+			if injectRows2018: #entity_list[0]['task']
 				# breakpoint 2018-09-20
-				self.daddyGrid._updateRowsOnController(entity_list2, insertNew=True)
+				self.daddyGrid._updateRowsOnController(entity_list, insertNew=True)
 			else:
-				self.fillGrid(entity_list2,
+				self.fillGrid(entity_list,
 				              caller='PageGrid.load',
 				              injectDataIntoRows = injectDataIntoRows,
 				              emit_selection_changed=emit_selection_changed)
 
-			_print_timing_3145(self, entity_list2)
+			_print_timing_3145(self, entity_list)
 
 	def _setCurrentFilters(self, filters, caller=''):
 		if isinstance(filters, (list, dict)):
@@ -154,13 +152,11 @@ class GridLoader(object):
 		TITS = _TIMING() if _TIMING else None
 		tm = time.time()
 
-		entity_list_obj = self.GET_FUCKSHIT(filters,
+		entity_list = self.GET_FUCKSHIT(filters,
 		                                    caller = caller + 'PageGrid._loadProgressively > ',
 		                                    query_name = ('q::GridLoader._loadProgressively %s'\
 		                                                  % self.pageType))
-		entity_list = extract_entitylist(entity_list_obj)
-		x = self._logTiming.loadProgressively(entity_list_obj, entity_type,
-		                                      entity_list, TITS, tm)
+		x = self._logTiming.loadProgressively(entity_list, entity_type, TITS, tm)
 
 		if not entity_list:
 			self._loadprog.debug('Nothing found; clear grid and abort')
@@ -774,11 +770,6 @@ class GridLoader(object):
 	             highlight=0, highlightColor=None):
 		# FixMe: rename `inject` to append_rows or something
 		grid = self.daddyGrid
-
-		##from qshot import api
-		##if not isinstance(entities, (api.EntityList, api.NoteList,
-		##                             list, tuple, set, type(None))):
-		##	qshot.RAISE_HELL('entities')
 		assert isinstance(inject, bool)
 		assert isinstance(emit_selection_changed, bool)
 		assert isinstance(caller, str)
@@ -986,7 +977,7 @@ class _LogTiming:
 	def __init__(self, pageType):
 		self.pageType = pageType
 
-	def loadProgressively(self, entity_list_obj, entity_type, entity_list, TITS, tm):
+	def loadProgressively(self, entity_list_obj, entity_type, TITS, tm):
 		messages = []
 		if _TIMING:
 			messages.append([loggers.DEBUG,
@@ -996,7 +987,7 @@ class _LogTiming:
 
 			messages.append([loggers.DEBUG,
 				TITS.prnt('bgLoad 1', self.pageType,
-				          '*_loadProgressively-1: %i %sss' % (len(entity_list),entity_type.lower()),
+				          '*_loadProgressively-1: %i %sss' % (len(entity_list_obj),entity_type.lower()),
 				          time_load=True)])
 
 		time_passed = time.time()-tm
@@ -1013,18 +1004,3 @@ class _LogTiming:
 		for level, msg in messages:
 			record = self.log._log(level, msg, None)#, frame=-2)
 		return messages
-
-
-def extract_entitylist(entitylist):
-	from qshot import api
-	qshot._QGRID_ENTITY
-	if qshot._QGRID_ENTITY:
-		assert isinstance(entitylist, api.EntityList)
-
-	for x in entitylist:
-		if qshot._QGRID_ENTITY and not isinstance(x, api.Entity):
-			#qshot.RAISE_HELL('_QGRID_ENTITY - not entity')
-			pass # doesnt matter - this is deprecated in newer api branch
-		elif not qshot._QGRID_ENTITY and not isinstance(x, dict):
-			qshot.RAISE_HELL('_QGRID_ENTITY=False - not dict')
-	return entitylist

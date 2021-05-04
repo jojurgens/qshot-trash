@@ -389,16 +389,11 @@ class SpinBoxDelegate(BaseDelegate):
 		return self.editor
 
 	def setEditorData(self, editor, index):
-##		if getattr(self.editor, '_editing'):
-##			return
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		value = cellDataX['edit']
-		if value in (None, ''):
-			value = -666
-##		if isinstance(value, basestring):
+		if not value:
+			value = 0
 		editor.setValue(value)
-##		if value == -666:
-##			spinBox.lineEdit().setText('kik')
 
 	def setModelData(self, spinBox, model, index):
 		if CONFIG.PRINT_SETTING_DATA:
@@ -420,6 +415,10 @@ class SpinBoxDelegate(BaseDelegate):
 
 class DoubleSpinBoxDelegate(SpinBoxDelegate):
 	editorClass = QtGui.QDoubleSpinBox
+
+	def setEditorData(self, editor, index):
+		super(DoubleSpinBoxDelegate, self).setEditorData(editor, index)
+		editor.setSingleStep(0.5)
 
 # =============================================================================
 

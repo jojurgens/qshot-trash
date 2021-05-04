@@ -21,39 +21,41 @@ else:
 	import qshot.qt.window as qtwin
 	import qshot.loggers2 as loggers
 
-from . import error_handling
-from . import format_traceback
-from . import helpers
+try:
+	from . import error_handling, format_traceback, helpers, refresh
+except ValueError:
+	sys.path.insert(0, '../')
+	from qdebug import error_handling, format_traceback, helpers, refresh
+	sys.path.pop(0)
 
 
 def build_debug_button(what, parent, parentLayout):
-    """
-    Create Qt buttons that can be added to any gui for Wing debug, reloading
-    scripts and showing the log window."""
-    from refresh import refresh
-    tips = {
-	    'wing': 'Connect to WingIde',
-	    'reload': ('Reload all scripts that have been changed since %s was started. '
-	               'Please note that this quite often will not work, and may cause '
-	               'errors that will require a restart'),
-	    'log': 'Show LogWindow. Logging must be enabled in qshot.logging'
-	}
-    icons = {
-            'wing': qicons.Icon(qshot.ROOT + r"/apps/qtray/ui/wingIDE.png").QIcon,
+	"""
+	Create Qt buttons that can be added to any gui for Wing debug, reloading
+	scripts and showing the log window."""
+	tips = {
+        'wing': 'Connect to WingIde',
+        'reload': ('Reload all scripts that have been changed since %s was started. '
+                   'Please note that this quite often will not work, and may cause '
+                   'errors that will require a restart'),
+        'log': 'Show LogWindow. Logging must be enabled in qshot.logging'
+    }
+	icons = {
+        'wing': qicons.Icon(qshot.ROOT + r"/apps/qtray/ui/wingIDE.png").QIcon,
             'reload': qicons.actions.refresh.getQIcon(),
             'log': qicons.icons.log.QIcon
-	}
-    signal = {
-            'wing': helpers.wing,
+    }
+	signal = {
+        'wing': helpers.wing,
             'reload': refresh,
             'log': show_logwindow
-	}
-    button = qtw.FlatHoverButt2(parent, icon=icons[what],
-	                            flat=True, fixedSize=(30, 16),
-	                            tip = tips[what],
-	                            parentLayout = parentLayout,
-	                            clicked = signal[what])
-    return button
+    }
+	button = qtw.FlatHoverButt2(parent, icon=icons[what],
+                                flat=True, fixedSize=(30, 16),
+                                tip = tips[what],
+                                parentLayout = parentLayout,
+                                clicked = signal[what])
+	return button
 
 
 def build_reload_button(parent, parentLayout=None):
@@ -108,7 +110,6 @@ def __showTracebackDialog(parent, err,
 	# whether to show repr of actual error
 	if isinstance(err, (list, tuple)):
 		err = err[0]
-	from .format_traceback import format_traceback
 	trace = format_traceback(err)
 	print('\n'.join(trace))
 
@@ -138,12 +139,12 @@ def showTracebackDialog2(parent, exception, raise_exception=True):
 	exception_message = unicode(exception)
 	message = unicode('%s: %s' % (exception.__class__.__name__, exception_message))
 
-	text = format_traceback.format_traceback(exception)
+	text = format_traceback(exception)
 
 	if 'maya' in sys.executable:
 		import qshot35.sm.qtake.window_old as crui
 	else:
-		import qshot.sm.qtake.window_old as crui
+		import qshot.sm.qtake.window as crui
 	app = QtGui.QApplication.instance() or QtGui.QApplication([])
 	dlg = crui.AngryBobby(parent)#, showDialog=False)
 	dlg.resize(700, 350)
@@ -173,7 +174,7 @@ if __name__=='__main__':
 		import traceback
 		tb = traceback.extract_stack()
 		print([x for x in tb])
-		showTracebackDialog(widget, err, raise_exception=False)
+		__showTracebackDialog(widget, err, raise_exception=False)
 		showTracebackDialog2(widget, err, raise_exception=False)
 
 	qapp.exec_()

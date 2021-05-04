@@ -228,7 +228,7 @@ class Base(object):
 			del(data['_note_count'])
 
 		if 'project' in data \
-		   and self.__tablename__ not in ('Candidate','Project','Renderjob'):
+		   and self.__tablename__ not in ('Candidate', 'Project', 'Renderjob', 'TaskWork'):
 			data['project'] = self.project.extract(extract_thumbnails=extract_thumbnails)
 
 		if simplified:

@@ -1,7 +1,7 @@
 from __future__ import print_function
 import os, sys
 import qshot
-from qshot import QCLOCK_HACK
+from qshot import api, QCLOCK_HACK
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 from qshot.qt.color import Color2
@@ -315,8 +315,13 @@ class TaskProjectColumn(qgrid_columns.Column):
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		projectname = rowDataX['projectname']
 		if projectname not in self._projectIcons:
-			import qshot.api.project as api_project
-			icon = api_project.get_project_logo(projectname)
+
+			if projectname:
+				icon = api.project.get_project_logo(projectname)
+			else:
+				icon = None
+				projectname = ''
+
 			if icon:
 				icon = icon.QPixmap
 				self._projectIcons_notScaled[projectname] \

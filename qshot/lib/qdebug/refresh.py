@@ -186,7 +186,7 @@ def refresh(logger=None):
     """
     import time
     tm = time.time()
-    refresher = Refresher(logger)
+    refresher = Refresher(logger or None)
     refresher.refresh()
     print('Refreshed code in {:2f}'.format(time.time()-tm))
 

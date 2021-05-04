@@ -10,13 +10,15 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 	def __init__(self, project, gridConfig):
 		self.__debug('')
-
+		fm = 'Filemaker '
 		_columns_config = [
 		    # code            name           type     editable  hidden   html   config
 			('hack',          '.',           'str',   False,    {'width':15, 'hidden':True, 'private':True}),
-			('thumbnail',     '',      'thumbnail',   False,    {}),
-			('id',            'Database id',  'id',   False,    {'hidden': True}),
-
+			('thumbnail',     '',       'thumbnail',  False,    {}),
+			('id',            'Database id',  'int',  False,    {'hidden': True}),
+			('fm',            fm+'id',        'int',  False,    {'hidden': True}),
+			('fm_shortname',  fm+'Shortname', 'str',  False,    {'hidden': True}),
+			('fm_nickname',   fm+'Nickname',  'str',  False,    {'hidden': True}),
 			('firstname',     'First Name',   'str',  True,     {'hidden': True, 'multiEdit':False}),
 			('lastname',      'Last Name',    'str',  True,     {'hidden': True, 'multiEdit':False}),
 			('name',          '',             'str',  True,     None),
@@ -34,8 +36,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('assign_tasks',  '',             'bool',  True,    {}),
 		    ('location',      '',             'str',   True,    {}),
 		    ('employee_id',   '',             'int',   True,    {'hidden':True}),
-			('login',         'Computer Login',   'str', True, {'hidden':True}),
-			('name_os',       'Computer Username','str', True, {'hidden':True}),
+			('login',         'Computer Login',   'str', True, {'hidden':False}),
+			#('name_os',       'Computer Username','str', True, {'hidden':True}),
 		    ('info',          '',                 'str', True, {'wordwrap':True})
 		]
 

@@ -172,13 +172,12 @@ if 1:
 			if not filters and not projectname:
 				raise qshot.exc.FilterError('This would have been a biiiiig query. Try some filters!')
 
-			if entity_type=='ColumnSchema' and projectname=='All':
-				# Silly hack to show all schemas
-				projectname = None
+			args = {'query_name': query_name}
+			from qshot.sql.schema import SCHEMA
+			if 'projectname' in SCHEMA[entity_type]:
+				args['project'] = projectname
 
-			result = api._gui_find(entity_type, filters,
-			                       project = projectname,
-			                       query_name=query_name)
+			result = api._gui_find(entity_type, filters, **args)
 
 		return result
 
