@@ -5,32 +5,33 @@ Now with new and better bugs
 
 3.3.6
 
-  * TagEditor mega refactor 
-  * Editorial:
-    - Added simple Rvio export mov command/dialog
-    - Drag'n drop movies
-  * Create asset Maya files - refactor & cleaning
-  * Create seq/shot maya files command Deleted some qpath trash
-  * Started QClock
-  * Cleaning & refactor
-    - Removed old beta configs
-    - Cleanup header.py
-    - py3 (main qshot imports), qsix
-    - Moved copy of QDebug into Qshot
-  * Rearranging the furniture; deleted qconfig
+* TagEditor mega refactor 
+* Editorial:
+  - Added simple Rvio export mov command/dialog
+  - Drag'n drop movies
+* Create asset Maya files - refactor & cleaning
+* Create seq/shot maya files command Deleted some qpath trash
+* Started QClock
+* Cleaning & refactor
+  - Removed old beta configs
+  - Cleanup header.py
+  - py3 (main qshot imports), qsix
+  - Moved copy of QDebug into Qshot
+* Rearranging the furniture; deleted qconfig
+* Allow custom shot names
+* Fixed OmniBar
 
 3.3.5
 * Submit version movies
 * Submit Rv session movies
 * Suhbmit slate conform
-* Sync Users, Computers and Perojects with FileMaker
+* Sync Users, Computers and Projects with FileMaker
 * Improved global argparse system
 * Better slatepaths2
 * Mov playback fixes
 * Moving stuff to QDebug
 * Cleanup Qt imports
 * Py3 fixes
-* Fixed OmniBar
 
 
 3.3.4
@@ -118,6 +119,7 @@ Now with new and better bugs
   * Get assetpath bugfixes and tests
     - resolve task
     - handle slashes at beginning of chunk when joining paths
+  
 **Movie Versions**
   * Mov batch - update Qshot - works in Deadline
   * Batch submit Rvio mov jobs to Deadline and update Qshot versions with callback
