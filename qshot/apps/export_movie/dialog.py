@@ -1,6 +1,14 @@
 # -*- coding: utf-8-*-
 
 import os, sys
+if __name__=='__main__':
+	_here = os.path.dirname(__file__)
+	if _here == '': _here = os.getcwd()
+	import imp as _imp; _x = os.path.dirname(_here)
+	while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
+	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
+	del _here, _x, _imp
+
 
 from qsix import *
 from qshot.qt import set_windows_app_id, QtCore, Qt, QtGui, QtWidgets as QtWdg
@@ -30,12 +38,12 @@ class Window(QtWdg.QMainWindow):
 		#self.ui.w_source.setText('C:/Users/jo/.PyCharmCE2019.3/nissedildo.rv')
 		#self.ui.w_outputdir.setText('C:/Users/jo/.PyCharmCE2019.3')
 		#self.ui.w_outputname.setText('nissedildo2-s-ssss')
-		
+
 		##self.ui.w_source.setText('N:/kardemommeby/feature/output/comp/q065.0/shots/q065.0_s001.0/v001/q065.0_s001.0_comp_v001.02001.exr')
 		##self.ui.w_outputdir.setText('N:/kardemommeby/feature/output/comp/q065.0/shots/q065.0_s001.0')
 		##self.ui.w_outputname.setText('gubbetryne55')
 		##self.ui.w_audio.setText('N:/kardemommeby/feature/footage/q007.3/audio/q007.3_s001.0_v001.wav')
-		
+
 		self.setWindowIcon(qicons.launcher.QuickTime.QIcon)
 		self.ui.stupidLabel.setText(u'You can have a good time or a QuickTime ™')
 
