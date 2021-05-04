@@ -1,5 +1,5 @@
 from qsix import *
-
+import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt import qtwidgets2 as qtw
 import qshot.qt.style.config.color as colorconf
@@ -11,7 +11,7 @@ from qshot.gui.widgets.loginWidget import SelectUserButton
 
 LABELS_ABOVE = True
 class MegaNiceWidget(QtGui.QWidget):
-	createEntrySignal = QtCore.Signal(dict)
+	createEntrySignal = QtCore.Signal(dict, dict, str, object)
 	def __init__(self, parent):
 		super(MegaNiceWidget, self).__init__(parent)
 		with qtw.HBoxLayout(self) as layout:
@@ -19,7 +19,7 @@ class MegaNiceWidget(QtGui.QWidget):
 				if LABELS_ABOVE:
 					qtw.Label('User', styleSheet='color:lightgrey')
 				w = self.userWidget = SelectUserButton(self)
-				w.setup()
+				w.setup(qshot.LoggedInUser.name.lower())
 				lay.addWidget(w)
 
 			with qtw.VBoxLayout() as lay:
@@ -40,7 +40,7 @@ class MegaNiceWidget(QtGui.QWidget):
 
 			with qtw.VBoxLayout() as lay:
 				if LABELS_ABOVE:
-					qtw.Label('Status', styleSheet='color:lightgrey')
+					qtw.Label('Step', styleSheet='color:lightgrey')
 				w = self.stepWidget = StepCombo(self)
 				w.setup('Asset', 'Kardemommeby')
 				lay.addWidget(w)
@@ -51,13 +51,16 @@ class MegaNiceWidget(QtGui.QWidget):
 				self.addButton = qtw.PushButton('Add Task',
 												styleSheet = colorconf.BUTTON_CSS['blue'],
 												clicked=self._addTaskClicked)
+			if 'dev' in __file__:
+				from qshot.lib.qdebug.widgets import build_reload_button
+				build_reload_button(self, layout)
 
 	def guiValues(self):
 		data = {
 			'user': self.userWidget.user(),
 			'project': self.projectWidget.project(),
-			'asset': self.assetWidget.text(),
-			'step': self.stepWidget.currentText()
+			'entity': self.assetWidget.currentSelection(),
+			'step': self.stepWidget.currentText().lower()
 		}
 		return data
 
@@ -79,7 +82,8 @@ class MegaNiceWidget(QtGui.QWidget):
 		import pprint
 		pprint.pprint(values)
 		if self.validate():
-			self.createEntrySignal.emit(values)
+			entry = create_taskwork_entry(values['user'], values['entity'], values['step'])
+			self.createEntrySignal.emit(values['user'], values['entity'],values['step'], entry)
 
 
 class StepCombo(QtGui.QComboBox):
@@ -92,6 +96,23 @@ class StepCombo(QtGui.QComboBox):
 			item = QtGui.QStandardItem(step['name'])
 			item.setIcon(step['icon'].getQIcon())
 			self.model().appendRow(item)
+
+
+def create_taskwork_entry(user, entity, step):
+	import qshot.api.taskwork
+	args = {
+		'user': user['id'],
+		'entity': {
+			'entity_type': entity['entity_type'],
+			'id': entity['id']},
+		'step': step
+	}
+	print("qshot.api.taskwork.create_taskwork(user={user},"
+		  " entity={entity}, step='{step}')".format(**args))
+	#return qshot.api.taskwork.create_taskwork(**args)
+	work, new = qshot.api.taskwork.find_or_create(**args)
+	return work.DATA
+
 
 def _demo(exec_=True):
 	qapp = QtGui.QApplication.instance() or QtGui.QApplication([])

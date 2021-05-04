@@ -1500,7 +1500,8 @@ if qshot.QCLOCK_HACK:
 		step    = sq.Column(sq.String(32), info={'no_events': True})
 		hours   = sq.Column(sq.Float)
 		project_id = sq.Column(sq.Integer) # not relation
-	sqh.setup_one_to_many(Task, TaskWork, backref='hours')
+	sqh.setup_one_to_many(Task, TaskWork, backref='work')
+	sqh.setup_one_to_many(User, TaskWork, backref='work')
 
 
 # =============================================================================
