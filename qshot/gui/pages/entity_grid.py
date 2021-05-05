@@ -233,7 +233,7 @@ class GridInject(object):
 				row[qshot.RELX+'tasks'].append(newtask)
 			row._rowCachedAttributes18.clear()
 
-	def updateRows(self, updatedEntities, highlight=False,
+	def updateRows(self, updatedEntities, highlight=False, insertNew=False,
 	               caller='', destroyCache=True, blockSignals=False):
 		"""
 		Applies updated data from list of records to corresponding rows.
@@ -244,15 +244,15 @@ class GridInject(object):
 		[{'entity_type': 'Shot', 'id': 28272, 'title': 'Foo'},
 		 {'entity_type': 'Shot', 'id': 28277, 'title': 'Barf'}]
 		 """
-		if caller not in ('GridLoader.injectAssets_callback',
-						  'PageGrid.onDataChanged',
-						  'save_refactor.GRID_onDataChanged',
-						  'save_refactor._disgustingCustomColumnHack',
-						  'shot_actions.addAssets',
-						  'slate.Page.slateUpdated',
-						  'slate.Page.takeUpdated',
-						  'saveTask2018'):
-			qshot.RAISE_HELL('updateRows')
+		##if caller not in ('GridLoader.injectAssets_callback',
+		##				  'PageGrid.onDataChanged',
+		##				  'save_refactor.GRID_onDataChanged',
+		##				  'save_refactor._disgustingCustomColumnHack',
+		##				  'shot_actions.addAssets',
+		##				  'slate.Page.slateUpdated',
+		##				  'slate.Page.takeUpdated',
+		##				  'saveTask2018'):
+		##	qshot.RAISE_HELL('updateRows')
 
 		if not isinstance(updatedEntities, (list, tuple)):
 			updatedEntities = [updatedEntities]
@@ -264,7 +264,7 @@ class GridInject(object):
 					qshot.RAISE_HELL('TASKS/ASSETS')
 
 		self._log.debug('updateRows (%i entities), caller: %s' % (len(updatedEntities), caller))
-		self.daddyGrid.DATA.updateRows(updatedEntities)
+		self.daddyGrid.DATA.updateRows(updatedEntities, insertNew=insertNew)
 ##		sourceData = self.daddyGrid.sourceData()
 
 	## Deleted GridInject.updateRows_OLD_STYLE()

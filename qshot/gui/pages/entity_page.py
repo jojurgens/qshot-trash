@@ -398,7 +398,7 @@ class EntityPage(object):
 
 	def __grid(self): pass
 
-	def _updateGridRowsFromPage(self, updatedEntities, highlight=False,
+	def _updateGridRowsFromPage(self, updatedEntities, highlight=False, insertNew=False,
 								caller='', destroyCache=True, blockSignals=False):
 		args = locals().copy(); args.pop('self')
 		updater = self.PANELS._mainGrid().gridUpdater

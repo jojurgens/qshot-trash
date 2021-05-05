@@ -18,8 +18,7 @@ class Page(entity_page.EntityPage):
 	    },
 	}
 	def _command_delegator(self, what, args):
-		from qshot.gui.pages.entity_grid import GridUpdater; GridUpdater._gridUpdateRows # navigation helper
-		self._pageUpdateRows([args['work']])
+		self._updateGridRowsFromPage([args['work']], insertNew=True)
 		if args['new']:
 			# Temp fix for refreshing model after inserting or updating row
 			self.pageGrid._onDisplayDataBuilt(self.pageGrid.DATA)
