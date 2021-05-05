@@ -259,7 +259,7 @@ def run(project, steps=None, seqs='', shots='', versions='',
 	else:
 		print('Found no versions to submit')
 
-	qshot.report_message('ShitBunny', extra_data={'extra1': 2, 'extra2': 3})
+	#qshot.report_message('ShitBunny', extra_data={'extra1': 2, 'extra2': 3})
 	return all_jobs
 
 

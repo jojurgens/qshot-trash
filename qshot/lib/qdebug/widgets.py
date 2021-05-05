@@ -154,7 +154,7 @@ def showTracebackDialog2(parent, exception, raise_exception=True):
 	app.exec_()
 
 	if raise_exception:
-		error_handling.reraise_exception(err)
+		error_handling.reraise_exception(exception)
 
 if __name__=='__main__':
 	def foo():

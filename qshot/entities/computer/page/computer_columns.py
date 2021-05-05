@@ -14,19 +14,23 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		HIDDEN = {'hidden':True}
 
 		columns = [
-			('hack',                   '.',                'str',    False,    {'hidden':True, 'private':True}),
+			('hack',                   '.',                 'str',    False,    {'hidden':True, 'private':True}),
 			('id',                     'Qshot id',          'int',    False,    HIDDEN),
-			('spiceworks_id',         'SpiceWorks id',     'int',    False,    HIDDEN),
+			('fm',                     'FM id',             'int',    False,    HIDDEN),
+			('fm_note',                 'FM note',          'str',    False,    HIDDEN),
+			#('spiceworks_id',         'SpiceWorks id',     'int',    False,    HIDDEN),
 			#('site',                  '',                  'str',    True,     {}),
 			('category',              '',                  'str',    True,     {}),
 			('code',                  '',                  'str',    EDIT,     HIDDEN),
 			('name',                  '',                  'str',    EDIT,     {}),
+		    tagEditor.TagColumn4(),
 			('primary_owner_name',    'Owner/Location',    'str',    EDIT,     {}),
 			('last_login',            'Last\nLogin',       'str',    EDIT,     {}),
 			('location',               '',                 'str',    EDIT,     {}),
 			('comments',               '',                 'str',    EDIT,     {}),
 
 			('linux',                 '',                  'bool',   True,     {}),
+			('os',                    '',                  'bool',   True,     {}),
 
 			('qshot',                  'Qshot\nDeploy',    'str',   EDIT,      {'columnGroup': 'Pipeline'}),
 			('qshot_branch',           'Qshot\nBranch',    'str',   True,      {'columnGroup': 'Pipeline'}),
@@ -47,6 +51,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('manufacturer',           '',                 'str',    False,    {'columnGroup': 'Hardware'}),
 			#('number_of_processors',   'CPUs',             'int',    False,    {'columnGroup': 'Hardware'}),
 			('processor_type',         'CPU type',         'str',    False,    {'columnGroup': 'Hardware', 'hidden': True}),
+			('gpu',                    'GPU',              'str',    False,    {'columnGroup': 'Hardware', 'hidden': True}),
 			('raw_model',              '',                 'str',    False,    {'columnGroup': 'Hardware', 'hidden': True}),
 			('human_readable_memory',  'RAM',              'int',    False,    {'columnGroup': 'Hardware'}),
 
