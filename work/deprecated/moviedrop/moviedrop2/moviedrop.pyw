@@ -1,12 +1,4 @@
-import os,sys
-# ------------------------------------------------------------------------------
-if __name__=='__main__':
-	import imp; x = os.path.dirname(__file__)
-	while os.path.basename(x) != 'qshot': x = os.path.dirname(x)
-	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
-	del(x,imp)
-# ------------------------------------------------------------------------------
-
+import sys
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
 
@@ -21,17 +13,17 @@ if __name__=='__main__':
 	SPLASH = Splash(_splash_pix)#, QtCore.Qt.WindowStaysOnTopHint)
 	SPLASH.show()
 
-	import qshot.qt.darkscheme as scheme
-	import qshot.apps.moviedrop.moviedrop as mdrp
+	#import qshot.qt.darkscheme as scheme
+	import moviedrop2.moviedrop as mdrp
 
-	gui = mdrp.MovieDrop()
+	gui = mdrp.MovieDrop(None)
 	def prant(x):
 		print 'SNABEL', x
 	gui.snabel.connect(prant)
-	scheme.applyScheme(gui)
+	#scheme.applyScheme()
 	gui.show()
 	SPLASH.hide()
-	gui.scan([u'O:/AK 381 gb/AK Herman Final 183g/G/HH_Production/footage/q015.0/comp/q015.0_s007_elephant_image_sequence/q015.0_s007_elephant.25106.jpg',
-	          r'C:\QVISTEN\solan2\footage\q002.0\shots\q002.0_s001.0'])
-	gui.scan([r'N:\knutsen\footage\q002.0\shots\q002.0_s001.0\output_render\main-v003'])
+##	gui.scan([u'O:/AK 381 gb/AK Herman Final 183g/G/HH_Production/footage/q015.0/comp/q015.0_s007_elephant_image_sequence/q015.0_s007_elephant.25106.jpg',
+##	          r'C:\QVISTEN\solan2\footage\q002.0\shots\q002.0_s001.0'])
+##	gui.scan([r'N:\knutsen\footage\q002.0\shots\q002.0_s001.0\output_render\main-v003'])
 	sys.exit(qapp.exec_())

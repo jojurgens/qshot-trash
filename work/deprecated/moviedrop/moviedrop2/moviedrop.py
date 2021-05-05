@@ -1,12 +1,12 @@
 # -*- coding: utf-8-*-
 import qshot.core
 from qshot.qt import QtGui, QtCore, Qt
-from qshot.apps.moviedrop.gui import ExportMovieWindow
 import qshot.qt.darkscheme as darkscheme
-import qshot.apps.moviedrop.output_paths as output_paths
 from qshot import Path
 import qshot.lib.qpath.scandir
 from qshot import loggers
+from moviedrop2.gui import ExportMovieWindow
+import moviedrop2.output_paths as output_paths
 
 class MovieDropApp(qshot.core.Application):
 	id_2018 = ['fuck','you']
@@ -14,7 +14,7 @@ class MovieDropApp(qshot.core.Application):
 
 class MovieDrop(QtCore.QObject):
 	snabel = QtCore.Signal(str)
-	__debug = loggers.register_logger('mov.moviedrop.MovieDrop').debug
+	__debug = loggers.getLogger('mov.moviedrop.MovieDrop').debug
 
 	def __init__(self, parent):
 		super(MovieDrop, self).__init__(parent)
@@ -163,7 +163,7 @@ class MovieDrop(QtCore.QObject):
 
 class Scanner(object):
 	"""Handles dropped folders. This class is independent of Qt"""
-	__debug = loggers.register_logger('mov.moviedrop.Scanner').debug
+	__debug = loggers.getLogger('mov.moviedrop.Scanner').debug
 
 	def __init__(self, parent, callback):
 		self.__debug('')

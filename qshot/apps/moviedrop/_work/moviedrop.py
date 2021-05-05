@@ -29,8 +29,8 @@ class MovieDropApp(qshot.core.Application):
 	##__id__ = ('qScripts','MovieDrop-%s' % qshot.__version__)
 	id_2018 = [qshot.__id2__, 'MovieDrop']
 	__logname = 'apps.export_movie.gui.MovieDropApp'
-	__debug = loggers.register_logger(__logname).debug
-	__signal = loggers.register_logger(__logname+'.signals').warn
+	__debug = loggers.getLogger(__logname).debug
+	__signal = loggers.getLogger(__logname+'.signals').warn
 
 	defaults = (
 		#('export_audio', False, bool),

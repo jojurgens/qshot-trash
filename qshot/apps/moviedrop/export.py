@@ -1,12 +1,12 @@
 import os
 from qshot import loggers
 from qshot import Path
-from qshot.lib.qpath import qpath
+from qshot.lib import qpath
 from qshot.qt import QtGui
 import qshot.programs.rv.rv as rv
 import qshot.config as CONFIG
-import qshot.apps.export_movie.rvio_qthread as rvio_qthread
-import qshot.apps.export_movie.outputlog_window as outputlog_window
+import rvio_qthread
+import outputlog_window
 
 # blahrggh - move to global
 RV_DEFAULTS = {
@@ -22,8 +22,8 @@ EXPORT_THREAD = False
 class ExportMovies(object):
 
 	__logname = 'apps.export_movie.gui.Export'
-	__debug = loggers.register_logger(__logname).debug
-	__info = loggers.register_logger(__logname).critical
+	__debug = loggers.getLogger(__logname).debug
+	__info = loggers.getLogger(__logname).critical
 
 	def __init__(self,
 	             thread_parent_widget=None, # move to qt
@@ -286,8 +286,8 @@ class ExportMovies(object):
 
 class ExportMovies_Qt(ExportMovies):
 	__logname = 'apps.export_movie.gui.ExportMovies_Qt'
-	__debug = loggers.register_logger(__logname).debug
-	__info = loggers.register_logger(__logname).info
+	__debug = loggers.getLogger(__logname).debug
+	__info = loggers.getLogger(__logname).info
 
 	def _create_parentdirs(self, commands):
 		commands_ok = []
@@ -379,7 +379,6 @@ def submit_multi_job(name, source, output, start, end, increment=300, outfps=RV_
 	import apps.qube
 	executable = r'S:\pipeline\programfiles\rv\rv-win64-x86-3.12.17\bin\rvio.exe'
 	command = '"%(executable)s" "%(sourcestring)s" -inlog -outsrgb  -v -o "%(output)s"'
-	from qpath import Path
 	Path(output).parent.mkdir()
 
 	frameranges = split_framerange(start, end, increment)

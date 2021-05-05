@@ -7,7 +7,7 @@ import qshot.qt.window as window3
 import qshot.loggers as loggers
 
 
-class LogWindow(window3.MainWindow):
+class LogWindow(window3.FunkyWindow):
 	cancel = QtCore.pyqtSignal()
 	kill = QtCore.pyqtSignal()
 	_default_app_id = ('qscripts', 'LogWindow')
@@ -142,7 +142,7 @@ class DemoThread(QtCore.QThread):
 
 
 	__logname = 'rv2mov.stuff.DemoThread'
-	__debug = loggers.register_logger(__logname).debug
+	__debug = loggers.getLogger(__logname).debug
 
 	def __init__(self, parent, commands):
 		super(DemoThread, self).__init__(parent)
