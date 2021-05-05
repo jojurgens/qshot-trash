@@ -2,8 +2,8 @@
 import qshot
 import qshot.sql.model as m
 from qshot.sql.helpers import print_query
-import qconfig.naming as qname
-from qconfig.naming import shotnum
+import qshot.config.naming as qname
+from qshot.config.naming import shotnum
 
 import _base as base
 import db

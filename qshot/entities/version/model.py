@@ -130,7 +130,7 @@ class Version(_base.EntityBase, _base.DeclarativeBase,
 		followed by the parent folder. This way, ``/shot1/render/v001/shot1.#.exr``
 		becomes ``shot1-v001``.
 		''' # todo: is this used?
-		import qconfig.naming as qname
+		import qshot.config.naming as qname
 		return qname.get_versionname_from_path(path)
 
 	@sq.orm.validates('shots') # huh?

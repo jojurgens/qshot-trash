@@ -30,12 +30,11 @@ class MainMenuBar(object):
 		self.createMenu = parent.menuCreate # already defined in ui, stupid
 
 		# Set up create actions
-		parent.actionCreateProject.triggered.connect(lambda: self.createEntity('Project'))
+		##parent.actionCreateProject.triggered.connect(lambda: self.createEntity('Project'))
 		parent.actionCreateUser.triggered.connect(lambda: self.createEntity('User'))
 		parent.actionCreateAsset.triggered.connect(lambda: self.createEntity('Asset'))
-		parent.actionCreateSequence.triggered.connect(lambda: self.createEntity('Sequence'))
+		##parent.actionCreateSequence.triggered.connect(lambda: self.createEntity('Sequence'))
 		parent.actionCreateShot.triggered.connect(lambda: self.createEntity('Shot'))
-		parent.actionCreateTask.triggered.connect(lambda: self.createEntity('Task'))
 		self.createMenu.addSeparator()
 
 		qth.makeAction(self.createMenu, 'Run Jupyter',
@@ -262,10 +261,16 @@ class ViewContextMenu(QtGui.QMenu):
 		self.addSeparator()
 
 		data = self.first.sourcedata
-		if (data['entity_type'] == 'Task'\
-		    and all([x.sourcedata['link_type']=='Asset' for x in self.selected])):
-			import qshot.actions.create_files_gui as create_files_gui
-			create_files_gui.taskMenu_assetCommands(self)
+		if data['entity_type'] == 'Task':
+			if all([x.sourcedata['link_type']=='Asset' for x in self.selected]):
+				from qshot.actions.create_files_gui \
+				     import taskMenu_assetFileFolderCommands as crfileMenu
+
+			elif all([x.sourcedata['link_type'] in ('Shot', 'Sequence') for x in self.selected]):
+				from qshot.actions.create_files_gui \
+				     import taskMenu_seqFileFolderCommands as crfileMenu
+
+			crfileMenu(self)
 
 		if self.first.kolumnConfig.datatype in ('filmstrip', 'thumbnail'):
 			self._addThumbnailMenu()
@@ -413,11 +418,11 @@ class ViewContextMenu(QtGui.QMenu):
 
 	def show_multi_edit_gui(self, dataType='', columnName=''):
 		self._log.debug('%s/%s' % (dataType, columnName))
-		import qshot.gui.widgets.tagEditor as tagEditor2
+		from qshot.gui.widgets import tagEditor
 		if dataType=='tags':
-			tagEditor2.showTagDialog(self, self._menuSelectedEntities(),
-			                         columnName or self.first.kolumnConfig.code,
-			                         'show_multi_edit_gui')
+			tagEditor.showTagDialog(self, self._menuSelectedEntities(),
+			                        columnName or self.first.kolumnConfig.code,
+			                        'show_multi_edit_gui')
 		else:
 			import qshot.scratch
 			qshot.scratch.show_multi_edit_gui(self)
@@ -501,16 +506,16 @@ class ViewContextMenu(QtGui.QMenu):
 
 	def showHistoryWindow(self):
 		self._log.debug('')
-		import qshot.gui.misc as misc
-		misc.showHistoryWindow(
+		from qshot.apps.history import showEntityHistoryDialog
+		showEntityHistoryDialog(
 		    self.parent().topLevelWidget(),
 		    self.first.sourcedata['entity_type'],
 		    self.first.sourcedata['id'])
 
 	def showColumnHistoryWindow(self):
 		self._log.debug('')
-		import qshot.gui.misc as misc
-		misc.showHistoryWindow(
+		from qshot.apps.history import showEntityHistoryDialog
+		showEntityHistoryDialog(
 		    self.parent().topLevelWidget(),
 		    self.first.sourcedata['entity_type'],
 		    self.first.sourcedata['id'],
@@ -824,21 +829,14 @@ class CopyMenu(QtGui.QMenu):
 		self.page_type = self.parent().first['sourcedata']['entity_type']
 		view = self.parent().parent() # damnit
 
-		if self.page_type in ('Shot','Asset') and config.beta.copy_paste:
-			self._copyLinkAction = makeAction(self, "Copy Qshot Link  (control+C)",
-			                                  lambda x: self.signal_copyUrl.emit('qshot'),
-			                                  icon = qicons.icons.link)
-		else:
-			self._copyLinkAction = None
-
 		if self.page_type in ('Shot', 'Version', 'Sequence', 'Take', 'Task'):
-			self._copyRvLinkAction = makeAction(self, "Copy Rv Link",#  (Control+R)",
+			self._copyRvLinkAction = makeAction(self, "Copy Rv Link",
 			                                    lambda x: self.signal_copyUrl.emit('rv'),
 			                                    icon = qicons.apps.rv)
 		elif self.page_type=='Assetfile':
 			ent = self.parent()._menuSelectedEntities()[0]
 			##if ent['format'] in ('imseq', 'movie'):
-			self._copyRvLinkAction = makeAction(self, "Copy Rv Link",#  (Control+R)",
+			self._copyRvLinkAction = makeAction(self, "Copy Rv Link",
 		                                        lambda x: self.signal_copyUrl.emit('rv'),
 		                                        icon = qicons.apps.rv)
 		#ac.setShortcut('Ctrl+L')
@@ -1201,9 +1199,9 @@ class ExportMenuController(QtCore.QObject):
 			    'tooltip':  qhelp.shot_export_mov},
 
 			'export_single_mov': {
-			    'label':    "Export as One Movie",
+			    'label':    "Export as Single Movie",
 			    'callback': lambda: self.signal_command.emit('export_single_mov', {}),
-			    'icon':     qicons.apps.deadline,
+			    'icon':     qicons.launcher.QuickTime,
 				'enabled':  qshot._LOCATION not in ('external','animando'),
 			    'tooltip':  'Export to Deadline'},
 

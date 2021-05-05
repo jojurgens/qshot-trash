@@ -21,8 +21,8 @@ import step as cnf_step # circular import
 
 _ = qshot.sdict
 STATUS_WAITING = ['wtg','rdy']
-STATUS_WORKING = ['ip', 'anim_ready', 'tchk', 'tfix', 'rev', 'apr', 'rej']
-STATUS_FINAL = ['fin','omt']
+STATUS_WORKING = ['ip', 'anim_ready', 'tchk', 'tfix', 'rev', 'rej']
+STATUS_FINAL = ['apr', 'fin','omt']
 STATUS_NOT_FINAL = STATUS_WAITING + STATUS_WORKING + ['rev']
 
 

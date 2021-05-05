@@ -1,5 +1,7 @@
 from __future__ import division
 from __future__ import print_function
+from qsix import *
+
 from datetime import date, datetime, timedelta
 from timedate import days_in_month
 
@@ -119,7 +121,7 @@ NOW = datetime(2021, 1, 1, 17, 29, 00)
 
 def _delta(years=None, months=None, weeks=None, days=None,
            hours=None, minutes=None, seconds=None, microseconds=None):
-	args = dict((k, v) for k, v in locals().items() if v)
+	args = dict((k, v) for k, v in viewitems(locals().copy()) if v)
 	return NOW - timedelta(**args)
 
 timestr(datetime(2021, 1, 1, 12, 0, 0),

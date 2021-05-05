@@ -45,6 +45,7 @@ class PublishedWindow(qshot.qt.window.MainWindow):
 	def __init__(self, parent, project=None):
 		super(PublishedWindow, self).__init__(parent)
 		self._log.info('')
+		import qshot.qt
 		qshot.qt.set_windows_app_id('PublishedWindow')
 
 		self.DICT = self.__dict__

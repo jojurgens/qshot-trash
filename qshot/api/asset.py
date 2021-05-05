@@ -1,3 +1,5 @@
+from __future__ import absolute_import
+from qsix import *
 __all__ = ['AssetInfo',  'create_asset']
 
 import time
@@ -6,12 +8,8 @@ import qshot.config as CONFIG
 import qshot.sql.model as m
 Note = m.Note
 
-if qshot.debug.API_REORGANIZE:
-	from .. import db
-	from .. import _base
-else:
-	import db
-	import _base
+from . import db
+from . import _base
 
 import qshot.loggers2 as loggers
 LOG = loggers.getLogger(loggers.getLogName(__file__))
@@ -42,7 +40,7 @@ def create_asset(code, type='',
 	   UniqueNameError: An Asset named 'monkey' already exists on project 'my_happy_project'
 	"""
 	LOG.notice('Create Asset')
-	args = dict((k,v) for k,v in locals().items()
+	args = dict((k,v) for k,v in viewitems(locals().copy())
 	                  if k not in ('assert_unique', 'add_to_session', 'commit',
 	                               'kwargs', 'project', 'code'))
 	args.update(kwargs)

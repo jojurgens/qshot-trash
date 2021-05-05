@@ -13,8 +13,6 @@ import qshot.gui.widgets.tagEditor as tagEditor
 import qshot.icons2 as qicons2
 import shitform_actions
 
-from qshot.gui.widgets.tagEditor.tagEditor import TagEditor as TagWidget
-
 from qshot.loggers2 import getLogger, getLogName
 _LOGNAME = getLogName(__file__)
 

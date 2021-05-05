@@ -3,7 +3,7 @@
 #       We'll keep AssetCache, since couple of scripts use them,
 #       but this needs to be fixed!
 from __future__ import print_function
-__all__ = ['CachedEntity', 'ProjectCache', 'TagCache', 'GigaCache']
+__all__ = ['CachedEntity', 'ProjectCache', 'TagCacheOld', 'TagCacheNew', 'GigaCache']
 
 import time
 import datetime as dt
@@ -210,13 +210,13 @@ def __ApiCacheThread(parent, entity_type, project_id):
 
 
 # 2020-07-05 @tags-refactor/cleanup
-class TagCache(object):
+class TagCacheOld(object):
 	_tags = {'all': {}}
 
 	@classmethod
 	def get_tags(class_, entity_type, project_id, refresh=False):
 		cache = class_._tags.setdefault(project_id, {})
-		if 	entity_type not in cache or refresh:
+		if entity_type not in cache or refresh:
 			cache[entity_type] = class_.get_tags(entity_type, project_id)
 		return cache[entity_type]
 
@@ -269,20 +269,52 @@ class TagCache(object):
 
 	@classmethod
 	def get(*args, **kwargs):
-		qshot.RAISE_HELL('TagCache.get')
-		TagCache.get_tags(*args, **kwargs)
+		qshot.RAISE_HELL('TagCacheOld.get')
+		TagCacheOld.get_tags(*args, **kwargs)
 	@classmethod
 	def clear(*args, **kwargs):
-		qshot.RAISE_HELL('TagCache.clear')
-		TagCache.clear_cache(*args, **kwargs)
+		qshot.RAISE_HELL('TagCacheOld.clear')
+		TagCacheOld.clear_cache(*args, **kwargs)
 	@classmethod
 	def insert(*args, **kwargs):
-		qshot.RAISE_HELL('TagCache.insert')
-		TagCache.insert_tags(*args, **kwargs)
+		qshot.RAISE_HELL('TagCacheOld.insert')
+		TagCacheOld.insert_tags(*args, **kwargs)
 	@classmethod
 	def add(*args, **kwargs):
-		qshot.RAISE_HELL('TagCache.add')
-		TagCache.add_tag(*args, **kwargs)
+		qshot.RAISE_HELL('TagCacheOld.add')
+		TagCacheOld.add_tag(*args, **kwargs)
+
+class TagCacheNew(TagCacheOld):
+	_tags = {'all': {}}
+
+	@classmethod
+	def get_tags(class_, entity_type, project_id, column, refresh=False):
+		key = (entity_type, project_id)
+		if not refresh and column in class_._tags.get(key, {}):
+				return class_._tags[key][column]
+
+		project_id_clause = ''
+		if project_id:
+			project_id_clause = 'project_id=%s AND ' % project_id
+		# q = Shot.query(Shot.tagstr).filter(Shot.projectname=='kardemommeby')
+		querystr = ("SELECT %s FROM %s "
+		            "WHERE %s retired=0") % (column, entity_type, project_id_clause)
+		result = db.execute_query(querystr)
+
+		tags = []
+		for row in result:
+			if row[column]:
+				tags.extend(row[column].split(qshot.constants.TAG_SEPARATOR))
+		tags = sorted(set(tags), key=lambda x: x.lower())
+
+		class_._tags.setdefault(key, {})
+		class_._tags[key][column] = tags
+		return tags
+
+	@classmethod
+	def clear_tags(class_, entity_type, project_id, column, refresh=False):
+		key = (entity_type, project_id)
+		class_._tags.pop(key, None)
 
 
 _PRINT_QUERY_TIMING = True
@@ -654,7 +686,7 @@ def _test1():
 	##print shots
 
 	##print 'TAGS'
-	##assert TagCache.get('Shot', project_id=bunny.id) == ['More Things', 'Stuff', 'stuff']
+	##assert TagCacheOld.get('Shot', project_id=bunny.id) == ['More Things', 'Stuff', 'stuff']
 	##print
 
 

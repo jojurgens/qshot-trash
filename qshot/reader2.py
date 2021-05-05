@@ -172,13 +172,12 @@ if 1:
 			if not filters and not projectname:
 				raise qshot.exc.FilterError('This would have been a biiiiig query. Try some filters!')
 
-			if entity_type=='ColumnSchema' and projectname=='All':
-				# Silly hack to show all schemas
-				projectname = None
+			args = {'query_name': query_name}
+			from qshot.sql.schema import SCHEMA
+			if 'projectname' in SCHEMA[entity_type]:
+				args['project'] = projectname
 
-			result = api._gui_find(entity_type, filters,
-			                       project = projectname,
-			                       query_name=query_name)
+			result = api._gui_find(entity_type, filters, **args)
 
 		return result
 
@@ -391,7 +390,7 @@ def _fetch_linked_tasks(link_type,
 def _fetch_more_taskdata(task_id):
 	# called by task_summary.task_summary() > task_tooltip
 	query = ('SELECT code, _metadata, '
-	         'start_date, due_date, duration_str, duration, worked, remaining '
+	         'start_date, due_date, worked, remaining '
 	         'FROM `Task` WHERE id = %i ' % task_id)
 	return api.execute_query(query)[0]
 

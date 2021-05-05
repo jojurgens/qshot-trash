@@ -256,7 +256,8 @@ class ColumnConfig2(ColumnConfig):
 	def _refactoringStuff(self, project, gridConfig):
 		if project != {'code': 'NO_PROJECT'} and '<CachedEntity (Project' not in str(project):
 			if isinstance(project, dict):
-				if not all([x in project for x in ('code', 'name', 'id', 'technique')]):
+				if (project['code']!='NO_PROJECT'
+				    and not all([x in project for x in ('code', 'name', 'id', 'technique')])):
 					qshot.RAISE_HELL('PageGridConfig.project is incomplete')
 			else:
 				qshot.RAISE_HELL('PageGridConfig.project should be CachedEntity')
@@ -757,15 +758,16 @@ class ColumnList(DictMixin):
 			try:
 				num = self.getColNum(x)
 			except Exception as err:
-				if not default:
+				if default is qshot.NULL:
 					raise err
 				else:
 					return default
 		else:
-			if default != qshot.NULL:
+			if default is qshot.NULL:
+				raise TypeError('Expected column number (int) or name (string), got %s'\
+								% str(type(x)).split("'")[1].split("'")[0])
+			else:
 				return default
-			raise TypeError('Expected column number (int) or name (string), got %s'\
-						    % str(type(x)).split("'")[1].split("'")[0])
 
 		if num > len(self._columns_)-1 and default != -1:
 			return self._columns_[default]

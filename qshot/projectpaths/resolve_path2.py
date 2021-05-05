@@ -88,7 +88,7 @@ def project(path, projectdir=''):
 	  'solan2'
 	"""
 	# TODO: This uses waaaay too magic. When passed C:/Users/jo/Desktop, it
-	# thinks the proect name is 'Users'. MUST use some kind of environment
+	# thinks the project name is 'Users'. MUST use some kind of environment
 	# variables or config files in the project root folder.
 
 	# TODO: Support unc paths and qarchive/R: paths

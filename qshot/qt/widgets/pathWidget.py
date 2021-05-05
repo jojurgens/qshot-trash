@@ -70,10 +70,8 @@ class PathWidget(QtGui.QWidget):
 		if value:
 			self.lineEdit.setText(value)
 
-
 	def __getitem__(self, key):
 		return self.__dict__[key]
-
 
 	def _add_lineEdit(self, name, editable):
 		self.lineEdit_horLayout = QtGui.QHBoxLayout()
@@ -95,7 +93,6 @@ class PathWidget(QtGui.QWidget):
 		QtCore.QObject.connect(self.lineEdit, QtCore.SIGNAL('textChanged(QString)'),
 		                       self.onTextChanged)
 		return self.lineEdit
-
 
 	def _add_resetButton(self, editable, showResetButton):
 		self.resetButton = QtGui.QPushButton(self)
@@ -119,7 +116,6 @@ class PathWidget(QtGui.QWidget):
 			self.resetButton.hide()
 		return self.resetButton
 
-
 	def _add_label(self, name):
 		self.label = QtGui.QLabel(self)
 		self.label.setMinimumSize(QtCore.QSize(69, 0))
@@ -127,7 +123,6 @@ class PathWidget(QtGui.QWidget):
 		self.label.setText(name)
 		#self.mainLayout.addWidget(self.label)
 		return self.label
-
 
 	def _add_browseFolderButton(self):
 		self.buttonOpen = QtGui.QPushButton(self)
@@ -143,7 +138,6 @@ class PathWidget(QtGui.QWidget):
 			_tip(self.buttonOpen, 'Browse for files') # if multiselect
 
 		self.buttonOpen.clicked.connect(lambda *x: self.selectItem())
-
 
 	def _handleErrors(self, err, level):
 		if level=='warn':
@@ -182,7 +176,6 @@ class PathWidget(QtGui.QWidget):
 		pass
 		##self.setTextColor(self.colors['override'])
 
-
 	def onReset(self):
 		self.lineEdit.setText(self.defaultValue)
 		self.setTextColor(self.colors['default'])
@@ -193,11 +186,8 @@ class PathWidget(QtGui.QWidget):
 		self.lineEdit.emit(
 		    QtCore.SIGNAL("pathField_textReset(QString, QString, QObject)"),
 		                             self.name, self.defaultValue, self.lineEdit)
-
-
 	def text(self):
 		return self.lineEdit.text()
-
 
 	def setText(self, text, blockSignals=True, errors='warn', defaultValue=True,
 	            maintainCursor=False):
@@ -287,9 +277,6 @@ class PathWidget(QtGui.QWidget):
 		QFileDialog::ExistingFile	1	The name of a single existing file.
 		QFileDialog::Directory	    2	The name of a directory. Both files and directories are displayed.
 		QFileDialog::ExistingFiles	3	The names of zero or more existing files.
-
-		This value is obsolete since Qt 4.5:
-		QFileDialog::DirectoryOnly	4	Use Directory and setOption(ShowDirsOnly, true) instead.
 		"""
 		fileMode = {'AnyFile': QtGui.QFileDialog.AnyFile,
 		            'ExistingFile': QtGui.QFileDialog.ExistingFile,
@@ -316,6 +303,13 @@ class PathWidget(QtGui.QWidget):
 				selected = fd.selectedFiles()
 			else:
 				selected = fd.getExistingDirectory()
+		"""
+		QtGui.QFileDialog.getExistingDirectory
+		selected = QtGui.QFileDialog.getOpenFileName(self, ("Open File"),
+                                                "/home",
+                                                ("Images (*.png *.xpm *.jpg)"))
+		"""
+
 
 		if selected:
 			if _Path(selected[0]).isdir():
@@ -327,10 +321,8 @@ class PathWidget(QtGui.QWidget):
 			self.selectionChanged.emit(selected)
 			return selected
 
-
 	def setStyleSheet(self, *args, **kwargs):
 		self.lineEdit.setStyleSheet(*args, **kwargs)
-
 
 def _tip(widget, text):
 	#text = text or 'Reset to default'

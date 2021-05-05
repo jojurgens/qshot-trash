@@ -1,6 +1,7 @@
 from __future__ import print_function
 import os, sys
 import qshot
+from qshot import api, QCLOCK_HACK
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 from qshot.qt.color import Color2
@@ -15,103 +16,116 @@ from qshot.entities.version.page.version_cell import VersionColumn, VersionError
 import qshot.entities.task.page.task_menu as task_menu
 import qshot.entities.task.page.task_summary as task_summary
 
+
 class ColumnConfig(qgrid_columns.ColumnConfig2):
 	entity_type = 'Task'
 	def getColumnsData(self):
 		gridConfig = self.gridConfig
 
 		columnConfig = [
-			('hack',          '.',         'str',        False, {'hidden':True, 'private':True}),
-		    ('SORT_FIELD',   '',           'int',        False, {'hidden':True, 'private':True}),
-			('thumbnail',     '',          'filmstrip',  False, {}),
-			('id',            '',          'id',         False, {'hidden': True}),
-		    TaskProjectColumn(),
-		    TaskLinkColumn('link', ),
+			('hack',         '.',            'str',        False,   {'hidden':True, 'private':True}),
+			('SORT_FIELD',   '',             'int',        False,   {'hidden':True, 'private':True}),
+			('thumbnail',    '',             'filmstrip',  False,   {}),
+			('id',           '',             'id',         False,   {'hidden': True}),
+			TaskProjectColumn(),
+			TaskStepColumn(gridConfig=gridConfig),
+			TaskLinkColumn('link', ),
+			('asset_type',   'Asset Type',   'str',        False,   {'hidden': True}),
+			('asset_id',     '',             'int',        False,   {'columnGroup':'Auditing', 'hidden': True}),
+			('shot_id',      '',             'int',        False,   {'columnGroup':'Auditing', 'hidden': True}),
+			('_metadata',    'Data',         'str',        True,    {'columnGroup':'Auditing', 'hidden': True}),
+			('sequence_id',  '',             'id',         False,   {'hidden': True}),
+			TaskCodeColumn('code', 'Name', gridConfig=gridConfig, textColor=(28, 197, 89), hidden=QCLOCK_HACK),
+			StatusColumn(cellContextMenu=task_menu.TaskStatusMenu),
+			('usernames',    'Artist',       'str',        True,   {'cellContextMenu': task_menu.TaskUserMenu,
+																	'showMenuOnDoubleClick': True,
+																	'hidden': QCLOCK_HACK}),
+			('priority',     '',             'int',        True,   {'cellDelegateClass': entity_columns.PriorityDelegate,
+																	'hidden': QCLOCK_HACK}),
+			('custom_task',  '',             'bool',       True,   {'hidden':True}),
 
-		    ('asset_type',   'Asset Type',   'str',      False  , {'hidden': True}),
+			('worked2',      'Hours',        'float',      True,   {'hidden': not QCLOCK_HACK, 'private': not QCLOCK_HACK}),
+			('bid_days',     'Bid',          'float',      True,   {'hidden': QCLOCK_HACK, 'cellDelegateClass': FunkyDelegate}),
+			('days_adjust',  'Adjust',       'float',      True,   {'hidden': QCLOCK_HACK, }),
+			('worked',       'Worked',       'float',      True,   {'hidden': QCLOCK_HACK, }),
+			('remaining',    'Remain',       'float',      True,   {'hidden': QCLOCK_HACK, 'cellDelegateClass': FunkyDelegate}),
 
-			('asset_id',           '',          'int',       False,   {'columnGroup':'Auditing', 'hidden': True}),
-			('shot_id',            '',          'int',       False,   {'columnGroup':'Auditing', 'hidden': True}),
-			('int1',            'Ms Unique Id', 'int',       True,    {'columnGroup':'Auditing', 'hidden': True}),
-			('_metadata',          'Data',      'str',       True,    {'columnGroup':'Auditing', 'hidden': True}),
-			#('sequence_id',            '',          'id',       False,   {'hidden': True}),
+			('status_changed_by', '',        'str',        False,  {'hidden':QCLOCK_HACK}),
+			('status_changed',    '',        'date',       False,  {'hidden':QCLOCK_HACK, 'width':75}),
+			('clock',          '   ',        'text',       False,  {'hidden':not QCLOCK_HACK, 'private': not QCLOCK_HACK, 'width':20}),
 
-		    TaskCodeColumn('code', 'Name', gridConfig=gridConfig, textColor=(28, 197, 89)),
-		    TaskStepColumn(gridConfig=gridConfig),
-		    StatusColumn(cellContextMenu=task_menu.TaskStatusMenu),
-
-		    ('usernames',    'Artist',          'str',     True  , {'cellContextMenu': task_menu.TaskUserMenu,
-		                                                            'showMenuOnDoubleClick': True}),
-		    ('priority',     '',                'int',     True  , {'cellDelegateClass': entity_columns.PriorityDelegate}),
-		    ('custom_task',  '',                'bool',    True  , {'hidden':True}),
-
-		    ('bid_days',     'Bid Days',        'float',   True  , {'cellDelegateClass': FunkyDelegate}),
-		    ('days_adjust',  'Days Adjust',     'float',   True  , {}),
-		    ('worked',       'Worked Days',     'float',   True  , {}),
-		    ('remaining',    'Remaining Days',  'float',   True  , {'cellDelegateClass': FunkyDelegate}),
-
-		    ('status_changed_by', '',   'str',       False  , {'hidden':False}),
-		    ('status_changed',   '',    'date',      False  , {'hidden':False, 'width':75}),
-
-			##('start_date',    '',       'datetime',        False,
-		    ##        {'wordwrap': True,
-		    ##         'hidden': True,
-		    ##         'cellDelegateClass': icon_columns.IconTextDelegate,
-		    ##         'cellContextMenu': task_menu.TaskDateMenu,
-		    ##         'showMenuOnDoubleClick': True,
-		    ##         }),
-            ##
-			##('due_date',      'Deadline',          'datetime', False,
-		    ##        {'wordwrap': True,
-		    ##         'cellDelegateClass': icon_columns.IconTextDelegate,
-		    ##         'cellContextMenu': task_menu.TaskDateMenu,
-		    ##         'showMenuOnDoubleClick': True}),
 		]
+		##('start_date',    '',       'datetime',        False,
+		##        {'wordwrap': True,
+		##         'hidden': True,
+		##         'cellDelegateClass': icon_columns.IconTextDelegate,
+		##         'cellContextMenu': task_menu.TaskDateMenu,
+		##         'showMenuOnDoubleClick': True,
+		##         }),
+		##
+		##('due_date',      'Deadline',          'datetime', False,
+		##        {'wordwrap': True,
+		##         'cellDelegateClass': icon_columns.IconTextDelegate,
+		##         'cellContextMenu': task_menu.TaskDateMenu,
+		##         'showMenuOnDoubleClick': True}),
 
-		if qshot._SYLVIAS_HACK:
-			columnConfig.extend([
-			    ('bid2',         '*Bid Days',       'float',   True  , {'hidden':  not qshot._REAL_BID and not qshot._SYLVIAS_HACK,
-			                                                            'private': not qshot._REAL_BID and not qshot._SYLVIAS_HACK,
-			                                                            'cellDelegateClass': FunkyDelegate,
-			                                                            'yet_another_color_config': Color2([72,63,77]),
-			                                                            'tip': 'Shhhh, dont tell anyone'}),
+		#if qshot._SYLVIAS_HACK:
+		#	columnConfig.extend([
+		#	    ('bid2',         '*Bid Days',       'float',   True  , {'hidden':  not qshot._REAL_BID and not qshot._SYLVIAS_HACK,
+		#	                                                            'private': not qshot._REAL_BID and not qshot._SYLVIAS_HACK,
+		#	                                                            'cellDelegateClass': FunkyDelegate,
+		#	                                                            'yet_another_color_config': Color2([72,63,77]),
+		#	                                                            'tip': 'Shhhh, dont tell anyone'}),
+		#
+		#    ('remaining2',  '*Remaining Days',  'float',   True  , {'hidden':  not qshot._REAL_BID and not qshot._SYLVIAS_HACK,
+		#                                                            'private':  not qshot._REAL_BID and not qshot._SYLVIAS_HACK,
+		#                                                            'cellClass': Remaining2Cell,
+		#                                                            'cellDelegateClass': FunkyDelegate,
+		#                                                            'yet_another_color_config': Color2([72,63,77])})
+		#	])
+		##('int1',      'Ms Unique Id', 'int',       True,    {'columnGroup':'Auditing', 'hidden': True}),
 
-		    ('remaining2',  '*Remaining Days',  'float',   True  , {'hidden':  not qshot._REAL_BID and not qshot._SYLVIAS_HACK,
-		                                                            'private':  not qshot._REAL_BID and not qshot._SYLVIAS_HACK,
-		                                                            'cellClass': Remaining2Cell,
-		                                                            'cellDelegateClass': FunkyDelegate,
-		                                                            'yet_another_color_config': Color2([72,63,77])})
-			])
 		return columnConfig
 
 	def getSettingsData(self, *x):
 		settings = {
-		    'no_grouping': ['code', 'thumbnail','id','hack',  'created_by_str',
-		                    'created_at', 'updated_by_str', 'updated_at', 'sg'],
-		    'defaultColumnWidths': {' ': 0,
-		                            'SORT_FIELD': 0,
-		                            'bid_days': 31,
-		                            'code': 163,
-		                            'created_at': 65,
-		                            'created_by_str': 52,
-		                            'due_date': 74,
-		                            'hack': 0,
-		                            'id': 38,
-		                            'priority': 29,
-		                            'link': 116,
-		                            'note_count': 20,
-		                            'projectname': 16,
-		                            'remaining': 49,
-		                            'seq_asstype': 61,
-		                            'sg': 71,
-		                            'start_date': 111,
-		                            'status': 27,
-		                            'step': 74,
-		                            'thumbnail': 39,
-		                            'updated_at': 64,
-		                            'updated_by_str': 75,
-		                            'usernames': 65,
-		                            'worked': 36}}
+			'no_grouping': ['code', 'thumbnail','id','hack',  'created_by_str',
+							'created_at', 'updated_by_str', 'updated_at', 'sg'],
+			'defaultColumnWidths':  {' ': 0,
+									 'SORT_FIELD': 0,
+									 'bid_days': 31,
+									 'code': 163,
+									 'created_at': 65,
+									'created_by_str': 52,
+									'due_date': 74,
+									'hack': 0,
+									'id': 38,
+									'priority': 29,
+									'link': 116,
+									'note_count': 20,
+									'projectname': 16,
+									'remaining': 49,
+									'seq_asstype': 61,
+									'sg': 71,
+									'start_date': 111,
+									'status': 27,
+									'step': 74,
+									'thumbnail': 39,
+									'updated_at': 64,
+									'updated_by_str': 75,
+									'usernames': 65,
+									'worked': 36}}
+		if QCLOCK_HACK:
+			settings['defaultColumnWidths'].update({' ': 30,
+													'bid_days': 31,
+													'custom_task': 683,
+													'link': 106,
+													'projectname': 35,
+													'remaining': 50,
+													'status': 27,
+													'step': 74,
+													'thumbnail': 77,
+													'worked': 37})
 		return settings
 
 	def _remaining2_getter(self, itemX, rowObjectX, colConfigX, rowDataX):
@@ -172,13 +186,13 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 
 class TaskStepColumn(qgrid_columns.Column):
 	_defaults = {
-        'datatype': 'str',
-        'name': 'step',
-        'editable': qshot.DEV,
-	    'hidden': True,
-        'nicename': 'Step',
-        'cellDelegateClass': icon_columns.IconTextDelegate,
-    }
+		'datatype': 'str',
+		'name': 'step',
+		'editable': qshot.DEV,
+		'hidden': False,
+		'nicename': 'Step',
+		'cellDelegateClass': icon_columns.IconTextDelegate,
+	}
 	_steps_by_entity_type = {}
 	_steps = {}
 
@@ -199,23 +213,23 @@ class TaskStepColumn(qgrid_columns.Column):
 
 		if step not in steps:
 			self._steps[step] = {
-		        'value': step,
-		        'display': step.capitalize(),
-		        'sort': 'zzzZZZzzz',
-		        'groupSort': 'zzzZZZzzz',
-		        'pixmap': None,
-		        'hello': '0fale1'
-		    }
+				'value': step,
+				'display': step.capitalize(),
+				'sort': 'zzzZZZzzz',
+				'groupSort': 'zzzZZZzzz',
+				'pixmap': None,
+				'hello': '0fale1'
+			}
 		else:
 			cnf = steps[step]
 			self._steps[cnf.code] = {
-		        'value': cnf.code,
-		        'display': cnf.name,
-		        'sort': cnf.weight,
-		        #'groupSort': '%06d' % cnf.weight,
-		        'pixmap': cnf.icon.QPixmap,
-		        'hello': 'k93ued'
-				}
+				'value': cnf.code,
+				'display': cnf.name,
+				'sort': cnf.weight,
+				#'groupSort': '%06d' % cnf.weight,
+				'pixmap': cnf.icon.QPixmap,
+				'hello': 'k93ued'
+			}
 		return self._steps[step]
 
 
@@ -225,13 +239,13 @@ class TaskCodeDelegate(icon_columns.IconTextDelegate):
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		if cellDataX['note_icon']:
 			painter.drawPixmap((option.rect.x() + option.rect.width() - 15 ),
-			                   option.rect.y()+3,  cellDataX['note_icon'])
+							   option.rect.y()+3,  cellDataX['note_icon'])
 
 
 class TaskCodeColumn(TaskStepColumn):
 	_defaults = {
-	    'editable': True,
-        'cellDelegateClass': TaskCodeDelegate}
+		'editable': True,
+		'cellDelegateClass': TaskCodeDelegate}
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		taskcode = rowDataX['code']
@@ -250,9 +264,9 @@ class TaskCodeColumn(TaskStepColumn):
 			'value':   taskcode,#.replace('_',' '),
 			'display': taskcode,
 			'sort':   '%s-%s' % (entcode, stepconf['sort']),
-		    'pixmap': stepconf['pixmap'],
-		    'note_icon': self._getNoteCountIcon(rowDataX),
-		    'hello':   '35e5d'}
+			'pixmap': stepconf['pixmap'],
+			'note_icon': self._getNoteCountIcon(rowDataX),
+			'hello':   '35e5d'}
 		return entry
 
 	def _getNoteCountIcon(self, rowDataX):
@@ -270,13 +284,13 @@ class TaskCodeColumn(TaskStepColumn):
 		expected = '%s_%s' % (task_entity['code'], rowData['step'])
 		if value != expected:
 			question = ((
-			    "Are you sure that you want to rename this task to '%s'?\n"
-			    " The correct name would normally be '%s'"
-			) % (value, expected))
+				"Are you sure that you want to rename this task to '%s'?\n"
+				" The correct name would normally be '%s'"
+				) % (value, expected))
 
 			qmsg = QtGui.QMessageBox
 			reply = qmsg.question(widget, 'Edit name', question,
-				                  qmsg.Ok | qmsg.Cancel, qmsg.Ok)
+								  qmsg.Ok | qmsg.Cancel, qmsg.Ok)
 			if reply==qmsg.Cancel:
 				return False, None, ''
 		return True, value, ''
@@ -301,28 +315,33 @@ class TaskProjectColumn(qgrid_columns.Column):
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		projectname = rowDataX['projectname']
 		if projectname not in self._projectIcons:
-			import qshot.api.project as api_project
-			icon = api_project.get_project_logo(projectname)
+
+			if projectname:
+				icon = api.project.get_project_logo(projectname)
+			else:
+				icon = None
+				projectname = ''
+
 			if icon:
 				icon = icon.QPixmap
 				self._projectIcons_notScaled[projectname] \
-				    = icon.scaled(self._iconScaleBig, self._iconScaleBig,
-				                  Qt.IgnoreAspectRatio,Qt.SmoothTransformation)
+					= icon.scaled(self._iconScaleBig, self._iconScaleBig,
+								  Qt.IgnoreAspectRatio,Qt.SmoothTransformation)
 
 				self._projectIcons[projectname] \
-				    = icon.scaled(self._iconScale, self._iconScale,
-				                  Qt.IgnoreAspectRatio,Qt.SmoothTransformation)
+					= icon.scaled(self._iconScale, self._iconScale,
+								  Qt.IgnoreAspectRatio,Qt.SmoothTransformation)
 			else:
 				self._projectIcons[projectname] = None
 				self._projectIcons_notScaled[projectname] = None
 
 		entry = {'value':   projectname,
-	             'display': projectname.capitalize().replace('_',' '),
-	             'group':   projectname,
-	             'sort':    projectname,
-	             'pixmap':  self._projectIcons[projectname],
-		         'pixmap_big':  self._projectIcons_notScaled[projectname],
-	             'hello':   'e0ejf0e'}
+				 'display': projectname.capitalize().replace('_',' '),
+				 'group':   projectname,
+				 'sort':    projectname,
+				 'pixmap':  self._projectIcons[projectname],
+				 'pixmap_big':  self._projectIcons_notScaled[projectname],
+				 'hello':   'e0ejf0e'}
 		return entry
 
 
@@ -334,10 +353,10 @@ class TaskLinkColumn(entity_columns.EntityTypeColumn):
 		}
 		super(TaskLinkColumn, self).__init__(*args, **kwargs)
 		self._iconCache = {
-		        'Asset': qicons.shotgun.Asset.QPixmap,
-		        'Shot': qicons.shotgun.Shot.QPixmap,
-		        'Sequence': qicons.qshot.Sequence.QPixmap
-		    }
+			'Asset': qicons.shotgun.Asset.QPixmap,
+			'Shot': qicons.shotgun.Shot.QPixmap,
+			'Sequence': qicons.qshot.Sequence.QPixmap
+		}
 
 	def dataSetter(self, itemX, rowObjectX, colConfigX, rowDataX):
 		code = rowDataX['code'].split('_')
@@ -390,73 +409,22 @@ class TaskNoteCountDelegate(qgrid_delegates.BaseDelegate):
 # merge this w ProjectStatus and shit
 class TaskUserColumn(qgrid_columns.Column):
 	_defaults = {
-        'datatype': 'str',
-        'code': 'usernames',
-        'width': 69,
-        'name': 'usernames',
-        'nicename': 'Artist',
-        'cellContextMenu': task_menu.TaskUserMenu,
-        'showMenuOnDoubleClick': True
-    }
+		'datatype': 'str',
+		'code': 'usernames',
+		'width': 69,
+		'name': 'usernames',
+		'nicename': 'Artist',
+		'cellContextMenu': task_menu.TaskUserMenu,
+		'showMenuOnDoubleClick': True
+	}
 
-"""
-# s7lv1a
-import qshot.qgrid2.data
-class BidDaysCell(qshot.qgrid2.data.Cell):
-	def set_data(self):
-		sourcedata = self._rowSourceData
-		if qshot._REAL_BID:
-			self.value = sourcedata['bid_days']
-		else:
-			bid1, bid2 = sourcedata['bid_days'], sourcedata['bid2']
-			self.value = bid2 or bid1
-
-		if self.value in ('',None,0):
-			self.value_display = ''
-			self.value_sort = 'zzzZZZzzz'
-		else:
-			self.value_display = str(self.value)
-			self.value_sort = str(self.value)
-		return self.value_display
-
-class RemainingCell(qshot.qgrid2.data.Cell):
-	def set_data(self):
-		sourcedata = self._rowSourceData
-		if qshot._REAL_BID:
-			self.value = sourcedata['remaining']
-		else:
-			bid2, adj, work = ((sourcedata['bid2'] or sourcedata['bid_days']) or 0,
-			                   sourcedata['days_adjust'] or 0,
-			                   sourcedata['worked'] or 0)
-			self.value = bid2 + adj - work
-
-		if self.value in ('',None,0):
-			self.value_display = ''
-			self.value_sort = 'zzzZZZzzz'
-		else:
-			self.value_display = str(self.value)
-			self.value_sort = str(self.value)
-		return self.value_display
-
-class Remaining2Cell(qshot.qgrid2.data.Cell):
-	def set_data(self):
-		sourcedata = self._rowSourceData
-		self.value = sourcedata['remaining']
-		if self.value in ('',None,0):
-			self.value_display = ''
-			self.value_sort = 'zzzZZZzzz'
-		else:
-			self.value_display = str(self.value)
-			self.value_sort = str(self.value)
-		return self.value_display
-"""
 import qshot.qgrid2.delegates as dlg
 import qshot.scratch
 from qshot.qt import Qt, QtCore, QtGui
 class FunkyDelegate(dlg.BaseDelegate):
 	def paintText2019(self, painter, option, index, colConfigX, rowDataX, cellDataX,
-	                  fontColor, marginLeft=0, marginRight=0,
-	                  horizontalAlign=None, verticalAlign=Qt.AlignTop):
+					  fontColor, marginLeft=0, marginRight=0,
+					  horizontalAlign=None, verticalAlign=Qt.AlignTop):
 		rect = option.rect
 		height = rect.height()
 		painter.save()
@@ -487,16 +455,16 @@ class FunkyDelegate(dlg.BaseDelegate):
 				value = rowDataX['remaining']
 			else:
 				bid2, adj, work = ((rowDataX['bid2'] or rowDataX['bid_days']) or 0,
-					               rowDataX['days_adjust'] or 0,
-					               rowDataX['worked'] or 0)
+								   rowDataX['days_adjust'] or 0,
+								   rowDataX['worked'] or 0)
 				value = bid2 + adj - work
 
 		elif col=='remaining2':
 			if not qshot._SYLVIAS_HACK or qshot._REAL_BID:
 				if rowDataX['bid2']:
 					bid2, adj, work = ((rowDataX['bid2'] or rowDataX['bid_days']) or 0,
-						               rowDataX['days_adjust'] or 0,
-						               rowDataX['worked'] or 0)
+									   rowDataX['days_adjust'] or 0,
+									   rowDataX['worked'] or 0)
 					value = bid2 + adj - work
 				else:
 					value = None
@@ -505,9 +473,9 @@ class FunkyDelegate(dlg.BaseDelegate):
 		text = '' if value in ('', None, 0) else str(value)
 
 		paintRect = QtCore.QRect(rect.x() + 2 + marginLeft,
-		                         rect.y() + 2,
-		                         rect.width() - 4 - (marginLeft + marginRight),
-		                         height - 4)
+								 rect.y() + 2,
+								 rect.width() - 4 - (marginLeft + marginRight),
+								 height - 4)
 		painter.setClipRect(paintRect)
 		painter.drawText(paintRect, vertical_align | horizontal_align, text)
 

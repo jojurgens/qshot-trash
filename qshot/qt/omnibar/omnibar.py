@@ -159,8 +159,7 @@ class ProxyModel(QtGui.QSortFilterProxyModel):
 		return lineEditText in itemText.lower()
 
 
-##class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
-class Omnibar(qshot.qt.widgets.lineEdit2.FunkyLineEdit):
+class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 	somethingSelected = QtCore.pyqtSignal(object)
 	"""Emits complete data upon completion, not just text"""
 
@@ -184,8 +183,8 @@ class Omnibar(qshot.qt.widgets.lineEdit2.FunkyLineEdit):
 	#__debug = getLogger(_LOGNAME+'.EntityBar').debug
 
 	def __init__(self, parent, loader=None, showSpinner=False,
-	             showSearchIcon=True, autoClose=False,
-	             objectName='', **classes):
+	             showSearchIcon=False, autoClose=False,
+	             objectName='', dataType='', **classes):
 		super(Omnibar, self).__init__(parent)
 		if classes:
 			for k, v in classes.items():
@@ -197,6 +196,7 @@ class Omnibar(qshot.qt.widgets.lineEdit2.FunkyLineEdit):
 		self._autoClose = autoClose
 		self._showSpinner = showSpinner
 		self._label_hidden = True
+		self._dataType = dataType
 
 		if showSpinner:
 			self._buildSpinner()
@@ -216,7 +216,7 @@ class Omnibar(qshot.qt.widgets.lineEdit2.FunkyLineEdit):
 		self.setWindowFlags(QtCore.Qt.FramelessWindowHint)
 		#self.setStyleSheet(constants.MAIN_STYLE)
 		self.setHighlightCss(False)
-		self.setEnabled(False)
+		#self.setEnabled(False)
 		if self._placeHolderText:
 			self.setPlaceholderText(self._placeHolderText)
 ##		self.installEventF	ilter(OmnibarEventFilter(self))
@@ -352,6 +352,11 @@ class Omnibar(qshot.qt.widgets.lineEdit2.FunkyLineEdit):
 	def endGather(self):
 		"""Ends the gathering phase and sets up the UI for the user"""
 		self._proxyModel.setSourceModel(self._sourceModel)
+		if self._dataType:
+			self.setPlaceholderText(self._dataType.capitalize()+'s...')
+		else:
+			self.setPlaceholderText('Search...')
+
 		if not self._label_hidden:
 			self._label.deleteLater()
 			self.setEnabled(True)
@@ -429,7 +434,7 @@ def _demo(exit=True):
 		mainWidget.setLayout(layout)
 
 		loader = DemoLoader(None)
-		omnibar = Omnibar('noparent', loader, showSearchIcon=False)
+		omnibar = Omnibar(None, loader, showSearchIcon=False)
 		#def somethingSelected(x):
 		#	print('somethingSelected: %s' % x)
 		#omnibar.somethingSelected.connect(somethingSelected)
@@ -449,21 +454,21 @@ def _demo(exit=True):
 		#funkyTextEditDone = QtCore.Signal(unicode)
 		#"""Emitted when widget looses focus or user hits Enter. *Not* emitted on text completion**"""
 
-		labels = {}
-		for name, doc in [('somethingSelected',   'Emits complete data upon completion, not just text'),
-		                  ('funkyTextCompleted',  'Emits text upon completion, not complete data'),
-		                  ('funkyTextEditDone',   'Emitted when widget looses focus or user hits Enter. *Not* emitted on text completion'),
-		                  ('funkyTextEdited',     'Bugga burger'),
-		                  ('textEditedDelayed',   'Bugga burger'),
-		                  ('textEditedUndelayed', 'Bugga burger'),
-		                  ('textEditDone',        'Bugga burger')]:
-			label = QtGui.QLabel(name, mainWidget)
-			label.setToolTip(doc)
-
-			labelText = '%s:%s' % (name, '\n' if name=='somethingSelected' else ' ')
-			signal = getattr(omnibar, name)
-			signal.connect(lambda t, l=labelText: label.setText(l + unicode(t)))
-			layout.addWidget(label)
+##		labels = {}
+##		for name, doc in [('somethingSelected',   'Emits complete data upon completion, not just text'),
+##		                  ('funkyTextCompleted',  'Emits text upon completion, not complete data'),
+##		                  ('funkyTextEditDone',   'Emitted when widget looses focus or user hits Enter. *Not* emitted on text completion'),
+##		                  ('funkyTextEdited',     'Bugga burger'),
+##		                  ('textEditedDelayed',   'Bugga burger'),
+##		                  ('textEditedUndelayed', 'Bugga burger'),
+##		                  ('textEditDone',        'Bugga burger')]:
+##			label = QtGui.QLabel(name, mainWidget)
+##			label.setToolTip(doc)
+##
+##			labelText = '%s:%s' % (name, '\n' if name=='somethingSelected' else ' ')
+##			signal = getattr(omnibar, name)
+##			signal.connect(lambda t, l=labelText: label.setText(l + unicode(t)))
+##			layout.addWidget(label)
 
 		mainWidget.show()
 		return mainWidget

@@ -61,6 +61,8 @@ xsheet_root         G:/solan3/footage/q004.0/xsheets
 
 """
 from __future__ import print_function
+from qsix import *
+
 import time, re
 from socket import gethostname
 
@@ -133,7 +135,7 @@ def get_paths(arg = '',
 	del arg, moved
 
 	args = odict()
-	for k, v in locals().items():
+	for k, v in viewitems(locals().copy()):
 		if k in ('SHOT_BASED','args', '_initial_args'):
 			continue
 		elif SHOT_BASED and k=='slatecode':

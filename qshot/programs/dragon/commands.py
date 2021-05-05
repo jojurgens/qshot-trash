@@ -363,7 +363,7 @@ def _approve_take(take, widget=None, ask=True):
 
 def create_mock_frame(paths, delete_existing=False):
 	import qshot.programs.dragon.config as dconfig
-	import qconfig.environment as qenv
+	import qshot.config.environment as qenv
 	IMGCK = qenv.getenv('imagemagick') + '/convert.exe'
 	COMMAND = IMGCK + (' -background {0} -fill blue -font Arial'
 					   ' -size 1056x704  -pointsize 120 -gravity center'

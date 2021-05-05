@@ -203,19 +203,30 @@ class AssetBox(QtGui.QWidget):
 		isinstance(self.selectCombo, QtGui.QComboBox)
 		isinstance(self.pasteButton, QtGui.QPushButton)
 		isinstance(self.clearButton, QtGui.QPushButton)
-		isinstance(self.tagEditor,   tagEditor.TagEditor)
+		isinstance(self.tagEditor,   tagEditor.TagEditor1)
 		# .......................................................................
 
 		# setup tag editor (the main bunny)
 		self.tagEditor = self.getWidget('tagEditor')
-		isinstance(self.tagEditor, qshot.gui.widgets.tagEditor.TagEditor)
+		isinstance(self.tagEditor, qshot.gui.widgets.tagEditor.TagEditor1)
 
-		self.tagEditor.tagListChanged.connect(
-			lambda tags: self.assetBoxChanged.emit(self, assetType, tags))
+		if qshot.gui.widgets.tagEditor.BETA1:
+			def callback(widget, tags): # compatibility hack
+				taglist = tags.split(tagEditor.SEPARATOR)
+				self.assetBoxChanged.emit(self, assetType, taglist)
 
-		self.tagEditor.setCompleterClass(AssetCompleter,
-										 assetType=assetType,
-										 assets=assets)
+			self.tagEditor.valueChanged.connect(callback)
+
+			assetNames = [x['code'] for x in assets
+			              if x['type'].lower()==assetType.lower()]
+			self.tagEditor.setCompleter(words=assetNames)
+		else:
+			self.tagEditor.tagListChanged.connect(
+				lambda tags: self.assetBoxChanged.emit(self, assetType, tags))
+
+			self.tagEditor.setCompleterClass(AssetCompleter,
+				                             assetType=assetType,
+				                             assets=assets)
 		# .......................................................................
 
 		# Setup combo
@@ -283,10 +294,16 @@ class AssetBox(QtGui.QWidget):
 
 
 import qshot.gui.widgets.tagEditor as tagEditor
-class AssetCompleter(tagEditor.Completer):
-	def __init__(self, words, parent, APP, assetType, assets):
-		words = [x['code'] for x in assets if x['type'].lower()==assetType.lower()]
-		tagEditor.Completer.__init__(self, words, parent, APP) # super
+if not tagEditor.BETA1:
+	##class AssetCompleter(tagEditor.TagCompleter4):
+	##	def __init__(self, assetType, assets, parent):
+	##		words = [x['code'] for x in assets if x['type'].lower()==assetType.lower()]
+	##		tagEditor.TagCompleter4.__init__(self, words, parent) # super
+	##else:
+	class AssetCompleter(tagEditor.Completer):
+		def __init__(self, words, parent, APP, assetType, assets):
+			words = [x['code'] for x in assets if x['type'].lower()==assetType.lower()]
+			tagEditor.Completer.__init__(self, words, parent, APP) # super
 
 
 def clear(parent, shot_ids, commit=True, refreshGui=True):
@@ -322,7 +339,7 @@ def save_asset_mainfunction(parent, project_id, shot_id, assets, asset_type='', 
 	#  Tis is so we can create a new asset of the correct type. It's pretty clumsy - will figure out a better way later
 
 	"""
-	TagEditor.tagListChanged.emit > AssetBox.assetBoxChanged.emit > AssetTab.assetBoxChanged.emit...
+	TagEditor1.tagListChanged.emit > AssetBox.assetBoxChanged.emit > AssetTab.assetBoxChanged.emit...
 		Details.saveAssets > scratch.save_assets_scratch > assetboxes.save_asset_mainfunction()
 	"""
 	LOG.info('')
@@ -423,21 +440,3 @@ def _refrshGuiAfterSave(SHOT, shot_id, parent, refreshGui):
 ##
 ##	# Make the grid emit selectionChanged, which will force reloading entity in gui everywhere
 ##	controller.viewManager.currentView._emit_ALL_sele ctionChanged()
-
-
-def afterDelegateSetValue(view, tags):
-	qshot.RAISE_HELL('This IS used')
-	return
-	boxes = view.topLevelWidget().currentPage().sidebar.boxes
-	if 'tags' not in boxes:
-		return
-	box = boxes['tags']
-	currentTags = box.listWidget.values
-	currentTagsLen = len(currentTags)
-	#if any([t not in currentTags for t in tags]):
-	for t in tags:
-		currentTags.append(t)
-	currentTags = sorted(set(currentTags))
-	if len(currentTags) != currentTagsLen:
-		# this won't remove tags
-		view.topLevelWidget().currentPage().sidebar.boxes['tags'].load(currentTags)

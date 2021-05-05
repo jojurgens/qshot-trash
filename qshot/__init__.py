@@ -1,9 +1,12 @@
 from __future__ import print_function
+from __future__ import absolute_import
 import os as _os
 import sys as _sys
+import qsix as _qsix
 
 try:
-	import qdebug as _qdebug
+	# just try to import something from deploy packages dir to see if sys.path is set correctly
+	import qtray as _qtray
 except ImportError:
 	import _qshot_bootstrap
 	_qshot_bootstrap.set_sys_path()
@@ -37,12 +40,12 @@ from _qshot_bootstrap import (__version__, __doc_version__,
 ##MAGIC_SYS_PATH_HACK()
 
 
-from sql.database import DatabaseConfig
+from .sql.database import DatabaseConfig
 database_config = DatabaseConfig()
 
 from .lib.qpath import Path, PathStr, Path1, Path2
-import startup as _startup
-from startup import LoggedInUser, get_environment
+from . import startup as _startup
+from .startup import LoggedInUser, get_environment
 from .core.support import (wing, refresh, report_message, report_exception,
 						   STORAGE, storage, PRINT, _entity_hash, _NO_VALUE, NULL)
 
@@ -60,6 +63,7 @@ _NOCOMMIT = False
 _BREAKPOINT = True
 RELX = '_' # backwards compatibility stupidity
 _RELX = '_' # backwards compatibility stupidity
+QCLOCK_HACK = False
 
 # Silly Bid Days hack for showing FAKE numbers to artists.
 # Disabled, but we'll leave it around for a while, in case
@@ -74,10 +78,9 @@ from qshot.lib.dicts import sdict, odict
 
 from . import core
 from .config import debug2 as debug
-from .config import beta
 from .core import exceptions as exc
 from .core.exceptions import ArgumentError
-from .core import (connect_to_app2, connect_app2018, RAISE_HELL, RAISE_DEPRECATED,
+from .core import (connect_to_app2, connect_app2018, RAISE_HELL, deprecation_warning,
 				   catch_errors, swallow)
 
 #-------------------------------------------------------------------------------
@@ -243,7 +246,7 @@ class Command(object):
 		message = u'%s: %s' % (exception.__class__.__name__,
 	                          unicode(exception))
 
-		from qdebug import format_traceback
+		from qshot.lib.qdebug import format_traceback
 		stack = format_traceback(exception)
 
 		import qshot.sm.qtake.window as crui
@@ -256,8 +259,8 @@ class Command(object):
 		windowList = self.parent._dialogs
 		windowList[what].append(gui)
 
-import constants
-import constants as C
+from . import constants
+from . import constants as C
 
 if __name__=='__main__':
 	#import qshot

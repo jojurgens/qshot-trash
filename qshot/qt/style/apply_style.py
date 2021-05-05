@@ -116,7 +116,6 @@ def applyQDarkStyleSheet(qt_version=QT_VERSION):
 	This is completely incompatible with Qshot, so seriously, don't bother!
 	"""
 	import qdarkstyle
-	from qdarkstyle import QT_BINDING, QT_ABSTRACTION
 
 	if qt_version == 'PyQt4':
 		# using PyQt4 wrapper

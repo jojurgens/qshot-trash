@@ -1,5 +1,11 @@
+from __future__ import absolute_import
+from six import (string_types, text_type, integer_types, binary_type,
+				 viewitems, viewkeys, viewvalues)
+
 __all__ = ['create', 'update', 'create_or_update', 'create_if',
            'get_users_per_step', 'get_user_task_count_by_step', 'find']
+
+
 import time
 import datetime as dt
 import warnings
@@ -9,23 +15,15 @@ import qshot.config as CONFIG
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
 import qshot.config.tasks as config_tasks
-from update import _set_record_value
+from .update import _set_record_value
 Task = m.Task
 
-if qshot.debug.API_REORGANIZE:
-	from .. import _base as base
-	from .. import db as db
-	from .. import find as api_find
-	from .. import _base
-	from .. import query as api_query
-	from .. import entitylist as api_entitylist
-else:
-	import _base as base
-	import db as db
-	import find as api_find
-	import _base
-	import query as api_query
-	import entitylist as api_entitylist
+from . import _base as base
+from . import db
+from . import find as api_find
+from . import _base
+from . import query as api_query
+from . import entitylist as api_entitylist
 
 ENTITY_TYPE = 'Task'
 TABLE = m.Task
@@ -191,7 +189,7 @@ def update(tasks,
 	"""
 	Helper function for updating multiple tasks with the same values at once.
 	"""
-	kw.update(dict((k,v) for k,v in locals().items()
+	kw.update(dict((k,v) for k,v in viewitems(locals().copy())
 	               if k not in ('commit','kw','tasks','artist')))
 	kw = dict((k,v) for k,v in kw.items() if v!=NULL)
 	for k in ('entity','step','pipeline_task','project'):

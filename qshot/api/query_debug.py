@@ -1,4 +1,5 @@
 from __future__ import print_function
+from qsix import *
 import os
 import pprint
 import qshot
@@ -25,7 +26,7 @@ def check_initial_args(entity_type = '',
 	Trying to figure out what arguments are actually still in use - and where,
 	so just raise an exception if `query_name` is unknown.
 	"""
-	for k, v in locals().items():
+	for k, v in viewitems(locals().copy()):
 		if v in (qshot._NO_VALUE, -1):
 			raise QueryRefactorError('qshot._NO_VALUE')
 
@@ -80,7 +81,7 @@ def check_initial_args_OLD(entity_type = '',
 	Trying to figure out what arguments are actually still in use - and where,
 	so just raise an exception if `query_name` is unknown.
 	"""
-	for k, v in locals().items():
+	for k, v in viewitems(locals().copy()):
 		if v in (qshot._NO_VALUE, -1):
 			raise RuntimeError('qshot._NO_VALUE')
 

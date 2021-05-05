@@ -339,6 +339,13 @@ QGroupBox::indicator:unchecked:disabled{
 }
 */
 """
+
+QLINEEDIT = """
+
+QLineEdit {
+    border: 1px solid rgb(90,90,90);
+}
+"""
 def default_stylesheet(darkstyle=DARKSTYLE, reload_css=False, plastique=True):
 	import dark_stylesheet as css
 	LOG.debug('Get default_stylesheet (dark=%s)' % darkstyle)
@@ -363,7 +370,8 @@ def default_stylesheet(darkstyle=DARKSTYLE, reload_css=False, plastique=True):
 		except ImportError:
 			stylesheet = css.APPLICATION_STYLESHEET + (css.CHECKBOX + css.QHEADER)
 
-		stylesheet = css.APPLICATION_STYLESHEET + (css.DARK_COMBO +\
+		stylesheet = css.APPLICATION_STYLESHEET + (QLINEEDIT +\
+												   css.DARK_COMBO +\
 		                                           css.DARK_TABS +\
 		                                           css.TREEVIEW +\
 		                                           css.CHECKBOX +\

@@ -379,8 +379,7 @@ def task_set_thumbnail_asset(project, commit=True, events=False):
 	updates = []
 	for ass in assets:
 		for t in ass.tasks:
-			assthumb, taskthumb = map(qshot.thumbnail.extract_thumbnail,
-			                          (t, ass))
+			assthumb, taskthumb = map(qshot.thumbnail.extract_thumbnail, (ass, t))
 			if not assthumb:
 				continue
 			if assthumb != taskthumb:
@@ -833,4 +832,4 @@ def _commit():
 
 
 if __name__=='__main__':
-	find_dupe_tasks()
+	task_set_thumbnail_asset({'code': 'kardemommeby', 'id': 1008})

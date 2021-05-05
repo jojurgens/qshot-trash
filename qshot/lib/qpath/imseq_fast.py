@@ -11,7 +11,7 @@ import qshot.loggers2 as loggers
 import qshot.lib.helpers as h
 from qshot.lib.helpers import group_ranges, range_str
 import qshot.lib.timedate as timedate
-import qconfig.environment as qenv
+import qshot.config.environment as qenv
 
 #FILETYPES = ('jpg','jpeg','exr','png','tif','tiff','tga','dpx','iff')
 MINIMUM_LENGTH = 12

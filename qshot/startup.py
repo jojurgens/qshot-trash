@@ -1,6 +1,4 @@
 from __future__ import print_function
-
-
 __all__ = ['LoggedInUser',
            'get_environment',
           '_set_session_data']
@@ -13,17 +11,6 @@ sys.path.insert(0, opd(opd(__file__))) # sys.path hack allowed
 import _qshot_bootstrap
 sys.path.pop(0) # sys.path hack allowed
 
-
-##import imp
-##VAGINA = False
-##opd = os.path.dirname
-##rootdir = opd(opd(__file__))
-
-
-### This function no longer does anything - as sys.path is updated by
-### `_qshot_bootstrap.set_sys_path()` when importing _qshot_bootstrap - but
-### we'll keep it for backwards compatibility
-##pass
 def startup():
 	if not _qshot_bootstrap.__started__:
 		_qshot_bootstrap.set_sys_path()
@@ -109,7 +96,11 @@ class LoggedInUser(object):
 						import qshot.startup
 						cls._USER = qshot.startup.create_default_user('Demo User')
 					else:
-						raise('No user found')
+						# Do we have any users at all
+						users = User.find()
+						if not users:
+							user = create_default_user(name='qshot')
+							return user
 		else:
 			if [os.getenv('QSHOT_SQLITE'), os.getenv('RUNNING_UNITTEST')]==['True', 'True']:
 				cls._USERNAME = 'unittest-user'
@@ -343,7 +334,7 @@ def get_environment(sys_path=True, minimal=False):
 	if minimal:
 		keys = ['hostname', 'mysql_host', 'python_version', 'qshot_path',
 		        'qshot_version',  'sqlalchemy_version', 'username', 'uptime_seconds']
-		for k in data.keys():
+		for k in list(data.keys()):
 			if k not in keys:
 				data.pop(k)
 	return data

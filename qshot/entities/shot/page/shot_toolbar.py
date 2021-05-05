@@ -72,7 +72,7 @@ class ToolBar(tb3.ToolBar,
 
 		self.addPlaybackOptionsButton()
 		self.addWidget(QtGui.QLabel('    '))
-		if qshot.config.beta.PLAYLISTS:
+		if qshot.config.projects.has_review:
 			self._addPlaylistButton()
 
 		if projectname == 'sabeltann': # dbconfig
@@ -106,6 +106,7 @@ class ToolBar(tb3.ToolBar,
 		self.stepCombo.setValue(step, blockSignals)
 
 	def _addPlaylistButton(self):
+		# Not in use
 		b = widgets.createCommandButton(self.mainLayout, 'Playlists',
 		                                lambda *x: self.signal_showDialog.emit('playlistEditor'),
 		                                qicons.shotgun.MocapSetup.QIcon, flat=False,

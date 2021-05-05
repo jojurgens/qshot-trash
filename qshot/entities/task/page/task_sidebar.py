@@ -83,7 +83,7 @@ class SideBarGui(sidebar.SideBarGui):
 		super(SideBarGui, self)._addItems2018()
 		self._addShowWhatCheckBoxes()
 		self._addClearFilterButton()
-		if qshot.beta.task_datefilters:
+		if tsb_debug.TASK_DATEFILTERS:
 			self.accordions[c.t_dates].setCollapsed(True)
 
 		for acc in self.accordions.values():
@@ -179,7 +179,7 @@ class SideBar(sidebar.SideBar):
 		boxes[c.t_project]     = {'boxClass': taskbox.ProjectBox, 'boxTitle': 'Projects'}
 		boxes[c.t_users]       = {'boxClass': taskbox.UserBox,    'boxTitle': 'Assignees',    'boxHeight': 200}
 		boxes[c.t_status]      = {'boxClass': taskbox.StatusBox,  'boxTitle': 'Status'}
-		if qshot.beta.task_datefilters:
+		if tsb_debug.TASK_DATEFILTERS:
 			boxes[c.t_dates]       = {'boxClass': sidebar_datebox.__TaskDateBox, 'boxTitle': 'Date'}
 		boxes[c.t_steps_asset] = {'boxClass': taskbox.StepBox,    'boxTitle': 'Asset Steps'}
 		boxes[c.t_steps_shot]  = {'boxClass': taskbox.StepBox,    'boxTitle': 'Shot Steps'}
@@ -273,7 +273,7 @@ class SideBar(sidebar.SideBar):
 		   and not user_limit\
 		   and not filters[c.t_steps_asset]\
 		   and not filters[c.t_steps_shot]\
-		   and not (qshot.beta.task_datefilters and filters[c.t_dates])\
+		   and not (tsb_debug.TASK_DATEFILTERS and filters[c.t_dates])\
 		   and not filters[c.t_status]\
 		   and not filters[c.sidebar_textSearch]:
 			return True

@@ -49,11 +49,7 @@ def load_filelist(entities, filters, order_by='code'):
 		if base_path not in db_files_by_entity.get(f['entity']['id'], {}):
 			f['link_code'] = f['entity']['code']
 			f['assetname'] = f['entity']['code']
-			if qload.SHOW_SHOTS:
-				qshot.config.beta.qload_show_shots
-				f['link_type'] = f['entity']['entity_type']
-			else:
-				f['link_type'] = 'Asset'
+			f['link_type'] = 'Asset'
 			f['placeholder'] = True
 			files2.append(f)
 		else:
@@ -88,10 +84,7 @@ def load_filelist(entities, filters, order_by='code'):
 
 		entity = f['entity']
 		STEP = qc.qload.pf_step
-		if qshot.config.beta.qload_show_shots:
-			f[STEP] = STEPS3[entity['entity_type']][f[STEP]]
-		else:
-			f[STEP] = STEPS3['Asset'].get(f[STEP], f[STEP])
+		f[STEP] = STEPS3['Asset'].get(f[STEP], f[STEP])
 
 		#tasks_w_step = [t for t in entity['tasks'] if t['step']==f['step']]
 		f['project'] =  entity['project']
@@ -261,9 +254,6 @@ if 1:
 		if not assets_sorted:
 			return []
 
-		if qshot.config.beta.qload_show_shots and qshot.DEBUGMODE: # qload.SHOW_SHOTS
-			load_seqlist(projectname, widget, self)
-
 		for k in ('Favorites', 'Recent', 'References'):
 			assetItem = QtGui.QTreeWidgetItem(widget)
 			assetItem.setIcon(0, {'Favorites': qicons.icons.heart.QIcon,
@@ -288,7 +278,7 @@ if 1:
 		widget.expandToDepth(0)
 		return assets
 
-
+"""
 def load_seqlist(projectname, widget, self):
 	LOG.info('')
 	shots = requests.load_seqlist_shots(projectname)
@@ -327,6 +317,7 @@ def load_seqlist(projectname, widget, self):
 			shotItem2 = QtGui.QTreeWidgetItem(allShotsItem)
 			shotItem2.setData(1, Qt.DisplayRole, s['code'])
 			shotItem2.setData(1, Qt.EditRole, stupidHack)
+"""
 
 USE_CACHE = None
 def fetch_assets_tasks(projectname):

@@ -1,4 +1,5 @@
-from __future__ import print_function
+from __future__ import print_function, absolute_import
+
 __all__ = ['apply_audio', 'create', 'get_next_shotnumber', 'linked_master_versions',
            'linked_tasks', 'linked_versions', 'shot_searchstring', 'test_clean_searchtext',
            'test_split_seq_shot', 'test_wildcard_text']
@@ -11,12 +12,8 @@ from sqlalchemy.sql.expression import _BinaryExpression
 import qshot.sql.helpers as sqh
 import qshot.config.tasks as config_tasks
 
-if qshot.debug.API_REORGANIZE:
-	from .. import _base as base
-	from .. import db
-else:
-	import _base as base
-	import db
+from . import _base as base
+from . import db
 
 ENTITY_TYPE = 'Shot'
 TABLE = m.Shot
@@ -555,21 +552,21 @@ def link_shots(parent, children, commit=True):
 	parent.children.extend(children)
 
 	for s in [parent] + children:
-		activity = 	m.Activity('link_shots_%s_%s' % (parent.id, '_'.join(map(str, [x.id for x in children]))),
-		                        group = 'link_shots',
-		                        #_thumbnail = versions.get(shot['id'], ''),
-		                        name = 'Link Shots',
-		                        text = 'Linked shots %s, %s' % (parent.code, ', '.join([x.code for x in children])),
-		                        data = {'parent': parent.ID,
-		                                'children': [c.ID for c in children]},
-		                        entity_type = 'Shot',
-		                        entity_code = s['code'],
-		                        entity_id   = s['id'],
-		                        project_id  = s['project_id'],
-		                        projectname = s['projectname'],
-		                        shot_code   = s['code'],
-		                        shotname    = s['code'],
-		                        shot_id     = s['id'],)
+		activity= m.Activity('link_shots_%s_%s' % (parent.id, '_'.join(map(str, [x.id for x in children]))),
+							 group = 'link_shots',
+							 #_thumbnail = versions.get(shot['id'], ''),
+							 name = 'Link Shots',
+							 text = 'Linked shots %s, %s' % (parent.code, ', '.join([x.code for x in children])),
+							 data = {'parent': parent.ID,
+									 'children': [c.ID for c in children]},
+							 entity_type = 'Shot',
+							 entity_code = s['code'],
+							 entity_id   = s['id'],
+							 project_id  = s['project_id'],
+							 projectname = s['projectname'],
+							 shot_code   = s['code'],
+							 shotname    = s['code'],
+							 shot_id     = s['id'],)
 		activity.add_to_session()
 
 	if commit:
@@ -588,7 +585,7 @@ def create_subshots(parent, childnames, copy_animatic=True):
 	if len(childnames) != len(set(childnames)):
 		raise qshot.exc.ArgumentError("Duplicate subshot names")
 
-	import qconfig.naming as nam
+	import qshot.config.naming as nam
 	for c in childnames:
 		if not nam.is_shotname(c):
 			raise qshot.exc.ArgumentError("'%s' is not a legal shot name" % c)
@@ -626,12 +623,12 @@ def create_subshots(parent, childnames, copy_animatic=True):
 	[c.duplicate._set_id() for c in children] # This
 	child_hashes = [c.duplicate.ID for c in children]
 
-	activity = 	m.Activity('duplicate_shot_%s_%s' % (parent.id, child_ids),
-	                        group = 'duplicate_shot',
-	                        name = 'Duplicate Shot',
-	                        text = 'Duplicated shot %s as %s' % (parent.code, child_names),
-	                        data = {'parent': parent.ID,
-	                                'children': child_hashes})
+	activity = m.Activity('duplicate_shot_%s_%s' % (parent.id, child_ids),
+						  group = 'duplicate_shot',
+						  name = 'Duplicate Shot',
+						  text = 'Duplicated shot %s as %s' % (parent.code, child_names),
+						  data = {'parent': parent.ID,
+								  'children': child_hashes})
 	activity._set_stupid_shotdata(parent)
 	activity.add_to_session()
 
@@ -639,7 +636,7 @@ def create_subshots(parent, childnames, copy_animatic=True):
 
 	for child in children:
 		s = child.duplicate
-		activity = 	m.Activity('duplicate_shot_%s_%s' % (parent.id, s.id),
+		activity = m.Activity('duplicate_shot_%s_%s' % (parent.id, s.id),
                               group = 'duplicate_shot',
                               name = 'Duplicate Shots',
                               text = 'Duplicated shot %s. New shot: %s' % (parent.code, s.code),
@@ -658,7 +655,7 @@ def create_subshots(parent, childnames, copy_animatic=True):
 def is_subshot(shotname):
 	"""Cheap hack that just checks if shot is correctly named, and if last character is a-z"""
 	import string
-	import qconfig.naming as nam
+	import qshot.config.naming as nam
 	return nam.is_shotname(shotname) and shotname[-1] in list(string.ascii_letters)
 
 def _subshot_ugly_xsheet_hack(paths):
@@ -832,7 +829,7 @@ def get_next_shotnumber(shots, insert_after=None):
 ##		else:
 
 ##	def get_insert_shotnums(num_shots, insert_after, insert_before):
-##		import qconfig.naming as nm
+##		import qshot.config.naming as nm
 ##		start = nm.shotnum(insert_after) + 1
 ##		end = nm.shotnum(insert_before) - 1
 ##		if not insert_after:
@@ -841,7 +838,7 @@ def get_next_shotnumber(shots, insert_after=None):
 ##			return
 	if not shots:
 		return 1
-	import qconfig.naming as qname
+	import qshot.config.naming as qname
 	shots = sorted(shots, key=lambda s: s['code'])
 	if not insert_after:
 		shotnum = qname.shotnum(shots[-1])

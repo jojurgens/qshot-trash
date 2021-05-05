@@ -1,4 +1,5 @@
 from __future__ import print_function
+from __future__ import absolute_import
 import os, sys
 import socket
 
@@ -75,7 +76,7 @@ class DatabaseConfig(object):
 	def init(self, caller='',
 	         refresh = False,
 	         sqlite = _SQLITE,
-	         sqlite_in_memory = _SQLITE_FILE,
+	         sqlite_in_memory = _SQLITE_FILE in (None, ''),
 	         sqlite_file = _SQLITE_FILE,
 	         sqlite_events = None,
 	         ):
@@ -189,7 +190,7 @@ class DatabaseConfig(object):
 		# DAAAANGEEEEROUS OH MY GOD WE ALL GONNA DIIIIIEEEEE
 		TESTDB = False
 		if os.path.exists(os.path.dirname(__file__)+'/_test_database.py'):
-			import _test_database
+			from . import _test_database
 			TESTDB = _test_database.USE_TEST_DB
 
 			if TESTDB:

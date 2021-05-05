@@ -3,11 +3,7 @@ from qshot import Path
 from qshot import api
 import qshot.thumbnail
 import qshot.gui.pages.entity_page as entity_page
-
-
-from qshot.gui.main_config import DRAGDROP_HACK_USJA_BUSJA as dragOptions
-dragOptions.update({'Shot':    'nukeReadNode',
-                    'Version': 'nukeReadNode'})
+from qshot.gui.main_config import _DRAGDROP_GLOBAL_PREFS_HACK
 
 if 1:
 	def pageHandleDrop(self, view, receivingRow, dropped):
@@ -103,7 +99,7 @@ Read {{
 }}
 """
 
-ELIAS_DEEP = """
+DEEPREAD = """
 DeepRead {{
  name {name}
  inputs 0
@@ -117,28 +113,6 @@ DeepRead {{
  localizationPolicy on
  ypos {i}
 }}
-"""
-
-SM_QREAD = """
-qRead2 {
- inputs 0
- name qread_anim1_x1
- label "\[value q_layer] t\[value q_take] x\[value q_exposure] v\[value q_version]"
- note_font Verdana
- selected true
- xpos 2929
- ypos -326
- postage_stamp true
- file G:/solan3/footage/q012.7/shots/q012.7_s077.5/plate/anim1_t1/v002/q012.7_s077.5_anim1_t1_X1_v002.%04d.exr
- format "2103 1401 0 0 2103 1401 1 solan"
- proxy G:/solan3/footage/q012.7/shots/q012.7_s077.5/plate/anim1_t1/v002/q012.7_s077.5_anim1_t1_X1_v002.%04d.jpeg
- proxy_format 0
- last 132
- frame ""
- auto_alpha true
- q_custom ""
- q_footage_loaded true
-}
 """
 
 
@@ -166,18 +140,20 @@ def _setupNukeDrag(entity_type, sourcedata):
 			continue
 		if 'path_fullres' not in sourcedata:
 			return
-		footage = sourcedata['path_fullres'].replace('-beauty', '-%s'%rpass).replace('\\','/')
+		footage = sourcedata['path_fullres'].replace('-beauty', '-%s'%rpass)\
+			                                .replace('\\','/')\
+			                                .replace('.%s', '.exr')
 
-		if sourcedata['projectname']:
-			if sourcedata['step'] == 'shoot':
-				footage = sourcedata['path_proxy'].replace('.jpg','.cr2')
-			if sourcedata['step'] == 'comp':
-				format = "1998 1080 0 0 1998 1080 1 "
-			else:
-				format = "2103 1401 0 0 2103 1401 1 "
-		else:
-			format = "1440 811 0 0 1440 811 1 "
-
+		##if sourcedata['projectname']:
+		##	if sourcedata['step'] == 'shoot':
+		##		footage = sourcedata['path_proxy'].replace('.jpg','.cr2')
+		##	if sourcedata['step'] == 'comp':
+		##		format = "1998 1080 0 0 1998 1080 1 "
+		##	else:
+		##		format = "2103 1401 0 0 2103 1401 1 "
+		##else:
+		##	format = "1440 811 0 0 1440 811 1 "
+		format = "1920 1080 0 0 1920 1080 1 "
 		entry = '''Read [[
 	                     inputs 0
 	                     file {file}
@@ -271,7 +247,7 @@ def __setupNukeDrag2(entity_type, entities, mimeData):
 				if projectname=='elias':
 					format = "1440 778 0 0 1440 778 1 "
 					if rpass=='beauty':
-						readnode = ELIAS_DEEP
+						readnode = DEEPREAD
 					else:
 						readnode = READNODE
 				elif projectname=='knerten4':
@@ -323,6 +299,7 @@ import qshot.icons2 as qicons
 def _setupVersionDragFiles(entity_type, what, entities):
 	import datetime
 	from qshot import Path
+	from qshot.projectpaths.version_path import extract_path
 	i = 0
 
 	if isinstance(entities, dict):
@@ -338,7 +315,11 @@ def _setupVersionDragFiles(entity_type, what, entities):
 		if not version:
 			return
 
-		if what == 'imageSequence_firstFrame':
+		if what == 'movie':
+			if version['path_movie']:
+				files.append(extract_path(version, movie=True))
+
+		elif what == 'imageSequence_firstFrame':
 			if version['path_proxy']:
 				files.append(version['path_proxy'] % version['source_in'])
 			elif version['path_fullres']:
@@ -372,6 +353,11 @@ def _setupVersionDragFiles(entity_type, what, entities):
 	return files
 
 class DragDropOptionsDialog(QtGui.QDialog):
+	dragTypes = ('movie', 'nukeReadNode',
+				 'thumbnail_240', 'thumbnail_320', 'thumbnail_720',
+				 'imageSequence_firstFrame_fullres',
+				 'imageSequence_firstFrame',
+				 'imageSequence_parentFolder')
 	def __init__(self, parent):
 		super(DragDropOptionsDialog, self).__init__(parent)
 		self.setWindowTitle("Drag'n Drop")
@@ -379,30 +365,21 @@ class DragDropOptionsDialog(QtGui.QDialog):
 		import qshot.ui.dragDropOptions_ui as ui
 		self.gui = ui.Ui_Dialog()
 		self.gui.setupUi(self)
-
-		('nukeReadNode', 'thumbnail_240', 'thumbnail_320', 'thumbnail_720',
-				              'imageSequence_firstFrame',
-		                      'imageSequence_firstFrame_fullres',
-				              'imageSequence_parentFolder')
-
+		self.gui.nukeReadNode.setDisabled(True)
 
 	def showEvent(self, event):
-		for ent in ('Shot',):
-			for x in ('nukeReadNode', 'thumbnail_240', 'thumbnail_320', 'thumbnail_720',
-			          'imageSequence_firstFrame_fullres',
-			          'imageSequence_firstFrame', 'imageSequence_parentFolder'):
-				if dragOptions['Shot'] == x:
-					widget = getattr(self.gui, '%s_%s' % (ent, x))
+		for ent in ('Shot','Version'):
+			for x in self.dragTypes:
+				if _DRAGDROP_GLOBAL_PREFS_HACK[ent] == x:
+					widget = getattr(self.gui, x)
 					if widget:
 						widget.setChecked(True)
 		super(DragDropOptionsDialog, self).showEvent(event)
 
 	def accept(self):
-		for ent in ('Shot',):
-			for x in ('nukeReadNode', 'thumbnail_240', 'thumbnail_320', 'thumbnail_720',
-			          'imageSequence_firstFrame', 'imageSequence_parentFolder'):
-				widget = getattr(self.gui, '%s_%s' % (ent, x))
+		for ent in ('Shot','Version'):
+			for x in self.dragTypes:
+				widget = getattr(self.gui, x)
 				if widget.isChecked():
-					dragOptions[ent] = x
-		print(dragOptions)
+					_DRAGDROP_GLOBAL_PREFS_HACK[ent] = x
 		super(DragDropOptionsDialog, self).accept()

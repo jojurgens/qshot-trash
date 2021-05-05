@@ -1,3 +1,5 @@
+from qsix import *
+
 import warnings
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
@@ -93,7 +95,7 @@ class ClearableComboWidget(QtGui.QWidget):
 	             code = '',
 				 ):
 		super(ClearableComboWidget, self).__init__(parent)
-		for k,v in locals().items():
+		for k,v in viewitems(locals().copy()):
 			if k!='self':
 				self.__dict__['_'+k] = v
 		self.DICT = self.__dict__

@@ -318,7 +318,7 @@ class _QtMailThread(object):
 						self.mailSent.emit()
 						self.running = False
 					except Exception as err:
-						import qshot.report_exception()
+						qshot.report_exception()
 						self.error.emit(err)
 					self.done = True
 					self.mailSent.emit()

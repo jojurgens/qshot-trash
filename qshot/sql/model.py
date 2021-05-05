@@ -1,63 +1,9 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
+from qsix import *
+Str2 = Unicode
+from six import integer_types
 
-"""
-SELECT table_schema AS database_name,
-       TABLE_NAME
-FROM information_schema.tables tab
-WHERE table_schema = 'qshot4_migration'
-      AND ENGINE = 'MyISAM'
-      AND table_type = 'BASE TABLE'
-      AND table_schema NOT IN ('information_schema', 'sys',
-                               'performance_schema','mysql')
-      -- and table_schema = 'your database name'
-ORDER BY table_schema,
-         TABLE_NAME;
-
-
-ALTER TABLE `qshot4_migration`.`cutitem` ENGINE=INNODB;
-
-database_name	TABLE_NAME
-ALTER TABLE cutitem                       ENGINE=INNODB;
-ALTER TABLE playitem                      ENGINE=INNODB;
-ALTER TABLE playlistentry                 ENGINE=INNODB;
-ALTER TABLE processedevent                ENGINE=INNODB;
-ALTER TABLE projectfile                   ENGINE=INNODB;
-ALTER TABLE publishevent                  ENGINE=INNODB;
-ALTER TABLE recipient                     ENGINE=INNODB;
-ALTER TABLE schemacolumndefault           ENGINE=INNODB;
-ALTER TABLE slate                         ENGINE=INNODB;
-ALTER TABLE smlightsetup                  ENGINE=INNODB;
-ALTER TABLE thumbnail                     ENGINE=INNODB;
-ALTER TABLE x_asset_projectfile           ENGINE=INNODB;
-ALTER TABLE x_asset_publishevent          ENGINE=INNODB;
-ALTER TABLE x_note_assetfile              ENGINE=INNODB;
-ALTER TABLE x_note_movie                  ENGINE=INNODB;
-ALTER TABLE x_note_version                ENGINE=INNODB;
-ALTER TABLE x_projectfile_self            ENGINE=INNODB;
-ALTER TABLE x_publishevent_projectfile    ENGINE=INNODB;
-ALTER TABLE x_scene_projectfile           ENGINE=INNODB;
-ALTER TABLE x_scene_publishevent          ENGINE=INNODB;
-ALTER TABLE x_sequence_cutlist            ENGINE=INNODB;
-ALTER TABLE x_sequence_playlist           ENGINE=INNODB;
-ALTER TABLE x_sequence_projectfile        ENGINE=INNODB;
-ALTER TABLE x_sequence_publishevent       ENGINE=INNODB;
-ALTER TABLE x_sequence_take               ENGINE=INNODB;
-ALTER TABLE x_shot_cutlist                ENGINE=INNODB;
-ALTER TABLE x_shot_playlist               ENGINE=INNODB;
-ALTER TABLE x_shot_projectfile            ENGINE=INNODB;
-ALTER TABLE x_shot_publishevent           ENGINE=INNODB;
-ALTER TABLE x_shot_take                   ENGINE=INNODB;
-ALTER TABLE x_slate_asset                 ENGINE=INNODB;
-ALTER TABLE x_slate_note                  ENGINE=INNODB;
-ALTER TABLE x_slate_sequence              ENGINE=INNODB;
-ALTER TABLE x_slate_shot                  ENGINE=INNODB;
-ALTER TABLE x_smunitsetup_asset           ENGINE=INNODB;
-ALTER TABLE x_version_cutlist             ENGINE=INNODB;
-ALTER TABLE x_version_playlist            ENGINE=INNODB;
-
-
-"""
 __all__ = ['Activity', 'Asset', 'Assetfile', 'Audiofile', 'Candidate', 'Computer',
            'Config', 'Media', 'Movie', 'Note', 'Project', 'ProjectFile', 'PublishEvent',
            'Reply', 'Retired', 'Scene', 'Sequence', 'Shot', 'Shotgroup', 'Take', 'Task',
@@ -87,9 +33,6 @@ import events as _events
 import helpers as sqh
 from qshot.entities.version.model import Version
 import qshot.gui.tooltips as tooltips
-
-from six import (string_types, text_type, integer_types, binary_type,
-				 viewitems, viewkeys, viewvalues)
 
 
 import warnings as _warnings
@@ -312,7 +255,7 @@ class User(_b.EntityBase, DeclarativeBase,
 		name = self.login if self.login else (self.shortname if self.shortname else self.code)
 		return u"<%s(login='%s', id=%s) at %s>"\
 		       % (self.__class__.__name__, self.login, self.id,
-		          binary_type(hex(id(self)).upper().replace('X', 'x'))[0:-1])
+		          Str2(hex(id(self)).upper().replace('X', 'x'))[0:-1])
 
 	@sq.orm.validates('firstname')
 	def _validate_firstname(self, key, value):
@@ -445,7 +388,7 @@ class Asset(_b.EntityBase, DeclarativeBase,
 		except:
 			pass
 
-		self._path_meta = binary_type(meta)
+		self._path_meta = Str2(meta)
 		return meta
 
 	@sq.orm.validates('type')
@@ -653,7 +596,7 @@ class Sequence(_b.EntityBase, DeclarativeBase,
 
 	@sq.orm.validates('tagstr')
 	def _validate_audio(self, key, value):
-		if binary_type(value).lower()=='final':
+		if Str2(value).lower()=='final':
 			self.status = 'fin'
 		return value
 
@@ -733,13 +676,15 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	dialogue           = sq.Column(sq.Unicode(1000), default=u'')
 	dialogue_english   = sq.Column(sq.Unicode(1000), default=u'')
 
-	parent_id = sq.Column(sq.Integer, sq.ForeignKey(id),
-	                      doc = ('Id of shot that this one is a child of.'))
-	_cache_parent_child = sq.Column(sq.String(1024), default='',
-	                      doc = ('Cached shot/parent info. Doing joined queries on'
-	                             ' shot to shot relationships is exteremely slow,'
-	                             ' so we cache the data for display in gui.'))
-	parent = sq.orm.relation('Shot', remote_side=[id], backref="children", lazy='select')
+	# solan 3 only
+	if 'dev' not in __file__.lower():
+		parent_id = sq.Column(sq.Integer, sq.ForeignKey(id),
+							  doc = ('Id of shot that this one is a child of.'))
+		_cache_parent_child = sq.Column(sq.String(1024), default='',
+							  doc = ('Cached shot/parent info. Doing joined queries on'
+									 ' shot to shot relationships is exteremely slow,'
+									 ' so we cache the data for display in gui.'))
+		parent = sq.orm.relation('Shot', remote_side=[id], backref="children", lazy='select')
 
 	# path_root = _DEFERRED(sq.Unicode(256)) # Only knerten_02 knerten_03 big_buck_bunny
 	sec_per_day        = sq.Column(sq.Float,  default=0.0, info={'name': 'Scheduled seconds per day'})
@@ -768,6 +713,8 @@ class Shot(_b.EntityBase, DeclarativeBase,
 	sm_mattepaint      = sq.Column(sq.Unicode(256),  default=u'', info={'name': 'Matte Paint'})
 	slatenames         = sq.Column(sq.Unicode(128),  default=u'', info={'no_events': True})
 	slate_count        = sq.Column(sq.Integer,       default=0)
+	var_groom          = sq.Column(sq.Unicode(2048), default=u'')
+	var_look          = sq.Column(sq.Unicode(2048), default=u'')
 
 ##		sm_custom_light    = sq.Column(sq.Unicode(128),  default=u'') # hardly used at all
 ##		sm_shoot_comment   = _DEFERRED(sq.Column(sq.Unicode(32), default=u''))
@@ -891,7 +838,7 @@ class Shot(_b.EntityBase, DeclarativeBase,
 		if not self.tagstr:
 			self.tagstr = value
 		else:
-			tags = map(text_type.lower, self.tagstr.split(qshot.constants.TAG_SEPARATOR))
+			tags = map(Unicode.lower, self.tagstr.split(qshot.constants.TAG_SEPARATOR))
 			if value.lower() not in tags:
 				self.tagstr += qshot.constants.TAG_SEPARATOR+value
 
@@ -899,12 +846,12 @@ class Shot(_b.EntityBase, DeclarativeBase,
 		if not key and isinstance(value, dict):
 			# replace existing metadata
 			for k, v in value.items():
-				types = list(string_types) + list(integer_types) + [float, dt.date, dt.datetime]
+				types = [Basestring, int, Long, float, dt.date, dt.datetime]
 				#(basestring, int, float, long dt.date, dt.datetime)
 				if v is not None \
 				   and not isinstance(v, types):
-					value[k] = binary_type(v)
-			self._metadata = text_type(value)
+					value[k] = Str2(v)
+			self._metadata = Unicode(value)
 		else:
 			metadata = eval(self._metadata) if self._metadata else {}
 			metadata[key] = key
@@ -951,16 +898,10 @@ class Slate(_b.EntityBase, DeclarativeBase,
 	shot_tags = sq.Column(sq.Unicode(2000), default=u'')
 	comment   = sq.Column(sq.Unicode(2048))
 
-	##doc=('The name of the slate is set automatially, based on what'
-	##	 ' shots are linked to it. This is different from code, which'
-	##	 ' is set when the slate is created, and can\'t be changed later'), default='')
-
 	# unit setup
 	unit = sq.Column(sq.String(32), doc='For stop motion, the studio unit where shooting was done', default='')
 	setup = sq.Column(sq.String(256), doc=('For stop motion, the setup of sets and tracker cameras.'
 										  'There may be multiple setups of the same set over the course of production'), default='')
-	#light_ setup = sq.Column(sq.String(128), doc='For stop motion, the studio unit where shooting was done', default='')
-	#optitrack   = sq.Column(sq.Boolean, default=False)
 
 	hdri        = sq.Column(sq.String(256), default='')
 	moco        = sq.Column(sq.Boolean, default=False)
@@ -1259,7 +1200,7 @@ class Note(_b.EntityBase, DeclarativeBase,
 				attached = eval(attachment)[0][0]
 				note_thumb=qshot.thumbnail.extract_thumbnail(n)
 				if note_thumb != attached:
-					n._thumbnail = binary_type(attached)
+					n._thumbnail = Str2(attached)
 					return
 			except:
 				pass
@@ -1417,7 +1358,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 	if qshot._SYLVIAS_HACK:
 		bid2        = sq.Column(sq.Float, default=0)
 ##	bid_adjust2  = sq.Column(sq.Float, default=0)
-##	worked2      = sq.Column(sq.Float, default=0)
+	worked2      = sq.Column(sq.Float, default=0)
 ##	remaining2   = sq.Column(sq.Float, default=0)
 
 	priority    = sq.Column(sq.Integer, default=0)
@@ -1463,7 +1404,7 @@ class Task(_b.EntityBase, DeclarativeBase,
 	@sq.orm.validates('step')
 	def _validate_step(self, key, value):
 		if value:
-			if not isinstance(value, string_types):
+			if not isinstance(value, Basestring):
 				if isinstance(value, dict):
 					value = value['code']
 				elif hasattr(value, 'code'):
@@ -1853,7 +1794,7 @@ class ProjectFile(_b.EntityBase, DeclarativeBase,
 	def _validate_data(self, key, value):
 		# code is usually the entire absolute path.
 		# We extract path_base from it, unless it already has been set
-		value = binary_type(value).replace('\\','/')
+		value = Str2(value).replace('\\','/')
 		if not self.path_base:
 			import qshot.projectpaths.resolve_path as resolve_path
 			self.path_base = resolve_path.chop_project(value, self.project.path_root)
@@ -2110,7 +2051,7 @@ class ColumnSchema(Base, DeclarativeBase, _b.ProjectLink_mixin):
 	gui_visible     = sq.Column(sq.Boolean, default=True)
 
 	def __repr__(self):
-		return binary_type("%s('%s', id=%s)"  % (self.__tablename__, self.code, self.id))
+		return Str2("%s('%s', id=%s)"  % (self.__tablename__, self.code, self.id))
 
 
 class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
@@ -2140,7 +2081,7 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 
 	def __repr__(self):
 		try:
-			return binary_type("%s('%s'='%s')" \
+			return Str2("%s('%s'='%s')" \
 		               % (self.__tablename__, self.code, self.value))
 		except UnicodeEncodeError:
 			return ("%s('%s'=<unicode>)" \
@@ -2160,14 +2101,14 @@ class CustomColumn(Base, DeclarativeBase, _b.ProjectLink_mixin):
 			self.datetime_value = value
 		elif self.schema.datatype=='assetlist':
 			if isinstance(value, (list, tuple)):
-				value = ','.join(map(binary_type, value))
+				value = ','.join(map(Str2, value))
 			elif isinstance(value, integer_types):
-				value = binary_type(value)
-			elif not isinstance(value, string_types):
+				value = Str2(value)
+			elif not isinstance(value, Basestring):
 				raise TypeError('assetlist')
 		elif self.schema.datatype!='str':
 			raise qshot.exc.SchemaError("Unknown datatype '%s'" % self.schema.datatype)
-		return text_type(value)
+		return Unicode(value)
 
 sqh.setup_one_to_many(ColumnSchema, CustomColumn, one_attr='schema')
 sqh.setup_one_to_many(Shot, CustomColumn)

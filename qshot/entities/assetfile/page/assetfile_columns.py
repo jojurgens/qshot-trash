@@ -45,7 +45,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		    LinkColumn('task'),
 		    ('status',        '',          'str',       False,  {}),
 		    ('status_changed','',          'datetime',  False,  {}),
-		    tagEditor.TagColumn(),
+		    tagEditor.TagColumn1(),
 		    ('format',        '',          'str',       True ,  {}),
 
 		    ('created_by_str', 'Added By', 'str',       False,  {}),

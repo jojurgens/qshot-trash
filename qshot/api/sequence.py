@@ -1,5 +1,5 @@
 # -*- coding: utf-8-*-
-from __future__ import print_function
+from __future__ import print_function, absolute_import
 import time
 import qshot
 import qshot.config as CONFIG
@@ -7,17 +7,13 @@ import qshot.sql.model as m
 Note = m.Note
 import qshot.sql.events as events
 from qshot.lib.helpers import assert_raises
-
-if qshot.debug.API_REORGANIZE:
-	from .. import db
-	from .. import _base as base
-else:
-	import db
-	import _base as base
-import note as api_note
-
 import qshot.loggers2 as _loggers
 _log = _loggers.getLogger(__name__)
+
+from . import db
+from . import _base as base
+from . import note as api_note
+
 
 # used by qshot.gui.create_entities.CreateSequence
 def create_sequence(code        = '',

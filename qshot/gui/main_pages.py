@@ -280,7 +280,7 @@ class PageManager(QtGui.QWidget):
 		if previous_page:
 			previous_page_project = getattr(previous_page, 'projectname', None)
 			if previous_pagetype=='Help':
-				self.window().gui._update_projectbutton(project)
+				self.window().gui._updateProjectButton(project)
 			# dont try to load page if it is already selected
 			if previous_pagetype=='Task' and page_type=='MyTasks':# blahhrgggh - probably redundant
 				##self._log.debug('same page 0')
@@ -331,7 +331,7 @@ class PageManager(QtGui.QWidget):
 				if not os.getenv('QSHOT_SQLITE'):
 					defaultProject = qshot.config.projects.default_projects['default']
 					testProject = self.app18.cache.projects.get(defaultProject)
-					self.window().gui._update_projectbutton(testProject)
+					self.window().gui._updateProjectButton(testProject)
 			return page
 		else:
 			self.stackedLayout.setCurrentWidget(page.PAGESET_HACK)
@@ -351,7 +351,7 @@ class PageManager(QtGui.QWidget):
 			pass
 		self.signal_switchedPage.emit(page)
 
-
+		"""
 		try:
 			import datetime as dt
 			screenGrab = QtGui.QPixmap.grabWidget(self.parent())
@@ -363,6 +363,7 @@ class PageManager(QtGui.QWidget):
 			screenGrab.save(outfile)
 		except:
 			pass # don't care
+		"""
 
 		return page
 

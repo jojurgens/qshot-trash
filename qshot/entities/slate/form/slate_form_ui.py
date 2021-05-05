@@ -732,7 +732,7 @@ class Ui_Frame(object):
 
 from qshot.entities.shot.form.shotform_widgets import ComboBox
 from qshot.entities.shot.form_old.shitform_widgets import LineEdit
-from qshot.gui.widgets.tagEditor.tagEditor3 import TagEditor3
+from qshot.gui.widgets.tagEditor import TagEditor3
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
 
 if __name__ == "__main__":

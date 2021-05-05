@@ -5,7 +5,7 @@ os.environ['QSHOT_SQLITE'] = 'True'
 os.environ['RUNNING_UNITTEST'] = 'True'
 
 import unittest
-import qconfig.naming as nam
+import qshot.config.naming as nam
 import qshot.lib.helpers as h
 from qshot.lib.helpers import assert_raises, run_test
 

@@ -456,7 +456,7 @@ def validateUniqueNames(shotNames):
 
 def validateShotNames(shotNames):
 	LOG.debug('')
-	from qconfig.naming import is_shotname
+	from qshot.config.naming import is_shotname
 	wrong  = [s for s in shotNames if not is_shotname(s)]
 	if wrong:
 		ask = p.confirmDialog(

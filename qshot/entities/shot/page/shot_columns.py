@@ -50,7 +50,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                         'private': not SM,}),
 			('scenename',      'Scene',     'str',      True,   {'hidden': not _MAYA,
 		                                                         'wordwrap': WORDWRAP,
-		                                                         'columnGroup': 'Main'}),
+																 'columnGroup': 'Main'}),
 		    ('code',            'Name',     'str',      True,   {'wordwrap': False,
 		                                                        'cellDelegateClass': entity_columns.ShotNameDelegate,
 		                                                         'multiEdit': False}),
@@ -60,12 +60,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		                                                         'columnGroup': 'Main'}),
 
 		    qshot.gui.columns.status.StatusColumn(gridConfig=gridConfig, hidden=True),
-		    tagEditor.TagColumn(),
-		    tagEditor.TagColumn('vfx_tags', nicename='Vfx Tags',
-		                        hidden=True, private=not SM,
-		                        editable=False),
-
-		    tagEditor.AssetColumn(editable=False, hidden=K5),
+		    #tagColumnClass('tagstr'),
+			tagEditor.TagColumn1('tagstr'),
+		    tagEditor.AssetColumn(editable=qshot.DEBUGMODE),
 			tagEditor.AssetColumn(editable=False, hidden=True, columnGroup='Asset Types', code='asset:char', nicename='Chars'),
 			tagEditor.AssetColumn(editable=False, hidden=True, columnGroup='Asset Types', code='asset:prop', nicename='Props'),
 			tagEditor.AssetColumn(editable=False, hidden=True, columnGroup='Asset Types', code='asset:set', nicename='Sets'),
@@ -73,6 +70,8 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			tagEditor.AssetColumn(editable=False, hidden=True, columnGroup='Asset Types', code='asset:setprop', nicename='SetProps'),
 			tagEditor.AssetColumn(editable=False, hidden=True, columnGroup='Asset Types', code='asset:vehicle', nicename='Vehicles'),
 			tagEditor.AssetColumn(editable=False, hidden=True, columnGroup='Asset Types', code='asset:vfx', nicename='Vfx'),
+		    tagEditor.TagColumn4('var_groom', nicename='Var Groom', hidden=True),
+		    tagEditor.TagColumn4('var_look',  nicename='Var Look', hidden=True),
 
 			('set',             'Set',          'str',  False,      {'private': not dconf.grid_shot__show_set.getbool(projectname),
 		                                                         'textColor': Color2(look.colors.asset.set2) if SM else None}),

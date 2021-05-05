@@ -329,7 +329,7 @@ class ShotBar(EntityBar):
 
 # -----------------------------------------------------------------------------
 
-def buildEntityBar(parent, entity_type, project, standalone=False, showSearchIcon=True):
+def buildEntityBar(parent, entity_type, project, standalone=False, showSearchIcon=False):
 	if standalone:
 		qapp = QtGui.QApplication(sys.argv)
 	if entity_type=='Shot':
@@ -345,8 +345,9 @@ def buildEntityBar(parent, entity_type, project, standalone=False, showSearchIco
 			proxyModelClass = AssetProxyModel
 
 	bar = EntityBar(parent, loader,
-	                proxyModelClass=proxyModelClass,
-	                showSearchIcon=showSearchIcon)
+					dataType = entity_type,
+	                proxyModelClass = proxyModelClass,
+	                showSearchIcon = showSearchIcon)
 
 	if entity_type in ('User', 'Project'):
 		bar.MAIN_COLUMN = 'name'
@@ -374,12 +375,12 @@ if __name__=='__main__':
 			for typ in ('Project', 'User'):
 				with qtw.HBoxLayout() as lay:
 					qtw.Label(mainWidget, typ, fixedWidth=55)
-					bar = buildEntityBar('noparent', typ, '', showSearchIcon=False)
+					bar = buildEntityBar(None, typ, '', showSearchIcon=False)
 					lay.addWidget(bar)
 			for typ in ('Shot', 'Asset'):
 				with qtw.HBoxLayout() as lay:
 					qtw.Label(mainWidget, typ, fixedWidth=55)
-					bar = buildEntityBar('noparent', typ, 'sabeltann', showSearchIcon=False)
+					bar = buildEntityBar(None, typ, 'sabeltann', showSearchIcon=False)
 					lay.addWidget(bar)
 	applyScheme(mainWidget)
 	mainWidget.show()

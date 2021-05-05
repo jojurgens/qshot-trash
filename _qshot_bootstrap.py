@@ -1,9 +1,12 @@
 from __future__ import print_function
 import os, sys, socket, time, datetime, argparse as _argparse
 
-# deploy 3.3.5 - master: 3.3.5, dev: 3.4-beta1, alpha: 3.5_alpha28c
-#                qdebug: 1.0.4, qpath: 0.9.1, qtemplates: 0.9.3, qtray: 3.0.10
-__version__ = '3.3.5b'
+# deploy 3.3.6 - 2021-05-05
+#   master: 3.3.6, dev: 3.4-beta5, alpha: 3.5_alpha28c, 
+#   old: 2.7.10b , maya: 3.0-Maya-beta18e
+#   qdebug: 1.1.0, qpath: 0.9.1, qtemplates: 0.9.4, qtray: 3.0.13
+
+__version__ = '3.3.6'
 __detailed_version__ = __version__ # backwards compatibility hack
 __doc_version__ = '3.0-beta52a'
 
@@ -227,9 +230,8 @@ def set_sys_path():
 	elif not any(['/studio/studio' in p.replace('\\', '/') for p in sys.path]):
 			print('Add studio-master to sys.path')
 			syspath2.append(r'S:\pipeline\qscripts\studio\studio-master')
-	else:
-		print('Using studio version: %s' % [p for p in sys.path
-											if '/studio/studio' in p.replace('\\', '/')][0] )
+	##	print('Using studio version: %s' % [p for p in sys.path
+	##										if '/studio/studio' in p.replace('\\', '/')][0] )
 
 	if deploy_config:
 		qs35 = os.path.normpath(deploy_config.ROOT + '/' + deploy_config.QSHOT_API_4_EXPORT)
@@ -270,7 +272,7 @@ else:
 # If running from a pyw file, disable stdout, as this can sometimes cause
 # 'Bad File Descriptor' errors.
 if 'pythonw' in sys.executable.lower():
-	class _SwallowStdX:
+	class _SwallowStdX(object):
 		def write(self, string):
 			string #breakpoint
 		def close(self):
@@ -416,18 +418,13 @@ def bootstrap_sqalchemy():
 		warnings.filterwarnings("ignore", message=annoying_warning)
 	return sqlalchemy
 
-##
-### *****************************************************************************
-### =============================================================================
-### -----------------------------------------------------------------------------
-### .............................................................................
-##
-### Add a few things to sys.path. This is required for Qshot to work properly,
-### but should only ever be done here - not all over the place in the code
-##set_sys_path()
-##__started__ = datetime.datetime.now()
-##
-### .............................................................................
-### -----------------------------------------------------------------------------
-### =============================================================================
-### *****************************************************************************
+
+
+##if __name__=='__main__':
+##	from qshot.qt import QtGui,Qt,QtCore
+##	qapp = QtGui.QApplication([])
+##	print(123)
+##	thread = background_import()
+##	thread2 = background_import()
+##	print(234)
+##	qapp.exec_()

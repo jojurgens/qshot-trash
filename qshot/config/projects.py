@@ -1,5 +1,5 @@
+from __future__ import absolute_import
 import os
-import beta as _beta
 
 _CHECK_DB_STUFF = {
 
@@ -16,21 +16,11 @@ has_takes = ['solan', 'solan2', 'solan3', 'knerten4', 'knerten5', 'kardemommeby'
              'hakkebakke_pilot', 'hakkebakke', 'goretex_lucywalker',
              'hakkebakke_purgatory', 'solan3_purgatory']
 
-has_old_shotform = []
-##'solan2', 'solan3', 'hakkebakke', 'knutsen2', 'kutoppen2',
-##					'hakkebakke_purgatory', 'solan3_purgatory', 'reven', 'sabeltann']
+##has_review = ['sabeltann', 'qshot_test_project', 'big_buck_bunny', 'knerten5', 'knutsen2', 'kutoppen2', 'kardemommeby', ]
+has_review = []
 
-if _beta.PLAYLISTS:
-	has_review = ['sabeltann', 'qshot_test_project', 'big_buck_bunny', 'knerten5',
-				  'knutsen2', 'kutoppen2', 'kardemommeby', ]
-else:
-	has_review = []
-
-if _beta.CUTLISTS:
-	has_cutlists = ['sabeltann', 'qshot_test_project', 'big_buck_bunny',
-					'knerten5', 'knutsen2', 'kutoppen2', 'kardemommeby', ]
-else:
-	has_cutlists = []
+##has_cutlists = ['sabeltann', 'qshot_test_project', 'big_buck_bunny', 'knerten5', 'knutsen2', 'kutoppen2', 'kardemommeby', ]
+has_cutlists = []
 
 def show_movie_panel(pagetype, projectname):
 	if pagetype == 'Movie':
@@ -274,14 +264,27 @@ default_projects = {
         'status': 'Done',
         'config': {},
         'hello238': 'qshot.config.default_projects'},
+
+	'demo_project': {
+		'code': 'demo_project',
+		'name': 'Demo Project',
+        'config': {},
+        'id': 1,
+        'technique': '3d',
+        'project_type': 'Feature Film',
+        'status': 'Done',
+        'config': {},
+        'hello238': 'qshot.config.default_projects'
+	}
 }
 
-for x in default_projects.values():
+for x in list(default_projects.values()):
 	x['ID'] = {'code':x['code'],'id':x['id']}
 
 # The project to load when starting Qshot for the first time
-if os.getenv('QSHOT_SQLITE'):
-	default_projects['default'] = default_projects['qshot_test_project']
+import _qshot_bootstrap
+if _qshot_bootstrap.simple_argparse().get('sqlite'):
+	default_projects['default'] = default_projects['demo_project']
 else:
 	default_projects['default'] = default_projects['kardemommeby']
 	default_projects['alternate'] = default_projects['heltsuper']

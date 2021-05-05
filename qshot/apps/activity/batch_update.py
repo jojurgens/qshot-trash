@@ -155,7 +155,7 @@ def shot_created(project):
 			continue
 		code = action['code'].format(projectname=project.code,
 		                             code=shot['code'], id=shot['id'])
-		activity = 	Activity(code,
+		activity = Activity(code,
 		                    group = group,
 		                    #_thumbnail = versions.get(shot['id'], ''),
 		                    name = action['name'],
@@ -245,7 +245,7 @@ def shot_renamed(project):
 		text = action['text'].format(**event)
 
 
-		activity = 	Activity(code,
+		activity = Activity(code,
 		                    name           = action['name'],
 		                    group          = group,
 		                    event_id       = event['id'],
@@ -329,7 +329,7 @@ def version_created(project):
 			                                    year = version['newest'].strftime('%Y'))
 			version_data['activity_created_by'] = 'batch %s' %qshot.__version__
 
-			activity = 	Activity(action['code'].format(projectname=project.code, **version),
+			activity = Activity(action['code'].format(projectname=project.code, **version),
 			                        group       = group,
 			                        name        = ACTIONS[group]['name'].format(**version),
 			                        _thumbnail  = version['_thumbnail'],
@@ -736,7 +736,7 @@ class TaskStatus(object):
 			text = '{task_code} - {User} {action} status on {step_name} to {new_status_name}'.format(**e)
 
 			name = 'Changed status on Task %s/%s' % (e['projectname'], e['task_code'])
-			activity = 	Activity(name,
+			activity = Activity(name,
 			                    group = 'task_status',
 			                    entity_type = 'Shot',
 			                    entity_code = e['task_code'],
@@ -821,7 +821,7 @@ WHERE  ( `publishevent`.retired != 1 OR `publishevent`.retired IS NULL )
 			             created_at     = pub['created_at'],
 			             created_by_id  = pub['created_by_id'])
 
-			activity = 	Activity(**data)
+			activity = Activity(**data)
 			if not DRY_RUN:
 				activity.add_to_session()
 			new_records.append(activity)

@@ -213,7 +213,7 @@ def showTraceback(parent, exception, raise_exception=False):
 	exception_message = unicode(exception)
 	message = unicode('%s: %s' % (exception.__class__.__name__, exception_message))
 
-	from qdebug import format_traceback
+	from qshot.lib.qdebug import format_traceback
 	format_traceback = stacktrace(exception)
 
 	#if 'stacktrace_window' not in self.registry.things:

@@ -1,51 +1,19 @@
 # -*- coding: utf-8-*-
 from __future__ import print_function
-
 __all__ = ['main','QshotWindow']
-"""
-'%Y-%m-%d'
-'%Y-%m-%d %H.%M.%S'
-'%a, %B %d' - 'Fri, April 21'
-"""
+
 
 # BUGS March 2020
 """
 Creating thubnails on movie-based versions shorter than 6 frames (kutoppen q000.8_s001.0)
-"""
-
-# BUGS April 2019
-"""
-import sys
-print('\n'.join(sys.path))
-sys.path.append(r'c:\qvisten_pipeline\qshot_deploy-dev\qshot-dev')
-
-import qshot # qshot.wing()
-qshot.qshot()
-
-
 qt.widgets.editDataTable kind'a broken
 multi-edit > tags doesn update grid
 Task Rv playback broken
-Tripletex button shows wrongness (Knerten, not Sabel)
-"""
 
-# MAYA BUGS
-"""
-requests missing
-VLC fail
+Maya:
+   requests missing
+   VLC fail
 
-Launch:
-# # c:\qvisten_pipeline\qshot_deploy-dev\qshot-dev\qshot\gui\sidebar\sidebar_box2.py:405: UserWarning: Unknown arguments to ListFilterBox: ['boxSuper', 'projectname', 'entity_type']
-
-def get_project_template_path(project):
-    ... elif 'path_template_2020' in project['properties']:
-TypeError: argument of type 'NoneType' is not iterable
-
-
-
-"""
-# 2020
-"""
 Streamline edit changes - should update frames, seconds, bid days etc in gui immediately
 Query frames if total_frames not defined in TaskStatus config
 Tags not updating until refresh
@@ -61,7 +29,6 @@ import os, sys, time
 import warnings
 import weakref
 TOTAL_TIME = time.time()
-print('%s\n%s\n' % (sys.executable, __file__))
 
 # ------------------------------------------------------------------------------
 if __name__=='__main__':
@@ -76,10 +43,6 @@ if __name__=='__main__':
 	import _init_qt
 
 	parser = _qshot_bootstrap.global_argparse(name='Qshot', experimental=True)
-	#gr = parser.add_argument_group('Main gui')
-	#gr.add_argument('-project', default='')
-	#gr.add_argument('-page', default='')
-	#gr.add_argument('-entity', default='')
 	ARSE = parser.parse_args()
 
 	_qapp, _SPLASHSCREEN = _init_qt.show_qshot_splashscreen()
@@ -167,7 +130,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		        'explorer': None
 		    }
 		}
-
+		"""
 		# ---------------------------------------------------------------------
 		# Deprecated but still needed:
 		self.pasteBuffer = {} # only used by shot_actions.copyPasteAssets()
@@ -182,6 +145,7 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		# should just be in App
 		self.popup = None
 		self.BUILDING_WINDOW = True
+		"""
 
 	def _build(self):
 		if qshot.LoggedInUser.name == 'Unknown User':
@@ -549,10 +513,6 @@ class QshotWindow(QtGui.QMainWindow, qshot.application.Gui):
 		    ('Ctrl++',     lambda: self.setFontSize('+'), 'Increase Font Size'),
 		    ('Ctrl+-',     lambda: self.setFontSize('-'), 'Decrease Font Size'),
 		]
-		if CONFIG.beta.copy_paste_hotkeys:
-			self._hotkeyActions.extend([
-			    ('Control+C', lambda: hotkey_pressed('Ctrl+C'), 'Copy Link'),
-			    ('Control+V', lambda: hotkey_pressed('Ctrl+V'), 'Paste Link')])
 
 		# hotkey actions
 		for hotkey, callback, x in self._hotkeyActions:
@@ -813,8 +773,8 @@ class PageLoader(object):
 
 		# Ths History functionality is supposed to let us go back and forth
 		# between pages, but it's a bit worthless as long as we don't also allow
-		# history on age filters. We'll keep it as a reminder though - the arrow
-		# buttons are hidden in the gui, so the use won't have access to the
+		# history on page filters. We'll keep it as a reminder though - the arrow
+		# buttons are hidden in the gui, so the user won't have access to the
 		# functionality except with alt-left, alt-right
 		try:
 			from qshot.gui._gui_deprecated import History
@@ -825,8 +785,7 @@ class PageLoader(object):
 	def _setProject(self, project=None, setPage=True):
 		w = self.w
 		if not project:
-			project = w.project or w.config_global['initial_project']
-##		w.statusbar_contents.set_info('', 'setProject')
+			project = w.config_global['initial_project']
 
 		if isinstance(project, basestring):
 			try:
@@ -843,7 +802,7 @@ class PageLoader(object):
 		w.projectname = project['code']
 		w.project = project
 
-		w.gui._update_projectbutton(project)
+		w.gui._updateProjectButton(project)
 		w.gui.projectBar.projectChanged(project)
 
 		if setPage:
@@ -973,28 +932,29 @@ def main(splashscreen=_SPLASHSCREEN):
 	_qapp.exec_()
 
 def _run_with_coverage():
-		import coverage
-		from qshot import Path
-		cov_dir = Path(qshot.PACKAGE_ROOT, 'coverage')
-		cov_dir.mkdir()
-		cov_dir = str(cov_dir)
-		cov = coverage.coverage()
-		print('Start Coverage')
-		cov.start()
+	import coverage
+	from qshot import Path
+	cov_dir = Path(qshot.PACKAGE_ROOT, 'coverage')
+	cov_dir.mkdir()
+	cov_dir = str(cov_dir)
+	cov = coverage.coverage()
+	print('Start Coverage')
+	cov.start()
 
-		res = main()
-		print('Stopped application')
-		cov.stop()
-		print('Generate Coverage report to ' + cov_dir)
-		cov.html_report(directory=cov_dir)
-		print(cov_dir)
-		Path(cov_dir).startfile()
+	res = main()
+	print('Stopped application')
+	cov.stop()
+	print('Generate Coverage report to ' + cov_dir)
+	cov.html_report(directory=cov_dir)
+	print(cov_dir)
+	Path(cov_dir).startfile()
 
 if __name__=='__main__':
 	# -sqlite -sqlite_file . -create_demo_project
 	# -database mysql://Qshot_root:@qman.qvisten.no:3306/qshot4
 	# -database mysql://root:WoZZ3mnqY7wtOoOI8viv@10.1.0.49:3306/qshot4_migration
 	# -database mysql://qshot_user:brusen-dyrket-Qvisten-99@10.1.0.42:3306/qshot4_dev
+	# -sqlite -create_demo_project -sqlite_file C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qclock.db
 
 	# python C:\qvisten_pipeline\qshot\qshot-master\qshot\gui\main.py -database mysql://root:WoZZ3mnqY7wtOoOI8viv@10.1.0.49:3306/qshot4_migration
 	if ARSE.coverage:

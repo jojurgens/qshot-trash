@@ -414,6 +414,7 @@ class TaskEntry(qshot.sdict):
 		x['headline'] = ('Changed status on <i>{step}</i>'
 						 ' to {status_icon} {new_status_name}').format(**x)
 
+
 def export_dailies(ac):
 	_unpickle(ac)
 	data = ac.copy()
@@ -499,22 +500,22 @@ def prettyday(day):
 		return day.strftime('%b {0} %Y').format(date), time_ago(day)
 
 
-
 def _unpickle(x): # corrupt: kutoppen q012.0_s001.0
 	if x['data']:
+		sourcedata = x['data']
 		fail = False
 		if isinstance(x['data'], str):
 			try:
 				x['data'] = cPickle.loads(x['data'])
 			except Exception as err:
-				x['text'] = 'ERROR %s' % repr(err)
+				x['text'] = 'ERROR #585748 %s' % repr(err)
 				x['data'] = None
 				qshot.report_message(
 				    'Pickle Error (%s) on Activity %s (%i)' % (err.__class__.__name__,
 				                                        x['group'], x['id']),
 				    level='warn')
 
-			if x['text'] and x['data']:
+			if x['text'] and '{' in x['text'] and x['data']:
 				try:
 					x['text'] = x['text'].format(**x['data'])
 				except Exception as err:

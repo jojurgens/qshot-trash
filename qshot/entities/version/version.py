@@ -2,7 +2,7 @@ from __future__ import division
 import os
 import re
 import datetime as dt
-import qconfig.naming as qname
+import qshot.config.naming as qname
 import qshot.lib.helpers as h
 from qshot.lib.timedate import epoch_to_datetime
 from qshot.lib.qpath import Path

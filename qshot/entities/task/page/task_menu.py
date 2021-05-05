@@ -7,9 +7,8 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
-import qshot.actions.create_files_gui as create_files_gui
 import qshot.gui.menus
-import qshot.qgrid2.menus as qgrid_menus
+from qshot.actions import create_files_gui
 
 import qshot.loggers2
 _LOGNAME = qshot.loggers2.getLogName(__file__)
@@ -98,10 +97,16 @@ class _TaskSummaryMenu_base(object):
 			appi = qshot.core.get_app_from_parent(self)
 			appi.report_exception(sys.exc_info())
 
-		if (data['entity_type'] == 'Asset'\
-		   or (data['entity_type'] == 'Task'\
-		       and data['link_type'] == 'Asset')):
-			create_files_gui.taskMenu_assetCommands(self)
+		if (data['entity_type'] == 'Asset'
+			or (data['entity_type'] == 'Task'
+				and data['link_type'] == 'Asset')):
+			create_files_gui.taskMenu_assetFileFolderCommands(self)
+			self.addSeparator()
+
+		elif (data['entity_type'] in ('Sequence', 'Shot')
+			  or (data['entity_type'] == 'Task'
+				  and data['link_type'] in ('Sequence', 'Shot'))):
+			create_files_gui.taskMenu_seqFileFolderCommands(self)
 			self.addSeparator()
 
 		if DATE:
@@ -306,17 +311,17 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 
 
 	def showHistoryWindow(self):
-		import qshot.gui.misc as misc
+		from qshot.apps.history import showEntityHistoryDialog
 		if self.first.sourcedata['entity_type']=='Task':
-			misc.showHistoryWindow(self.parent(), 'Task',
-			                       self.first.sourcedata['id'])
+			showEntityHistoryDialog(self.parent(), 'Task',
+									self.first.sourcedata['id'])
 		else:
 			step = self.columnConfig['step']
 			tasks = [t for t in self.firstEntity[qshot.RELX+'tasks']\
 			         if t['step']==self.columnConfig['step']]
 			for task in tasks:
-				misc.showHistoryWindow(self.parent(), 'Task',
-				                       task['id'])
+				showEntityHistoryDialog(self.parent(), 'Task',
+										task['id'])
 
 
 class TaskStatusMenu(TaskSummaryMenu):

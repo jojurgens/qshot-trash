@@ -1,3 +1,10 @@
+"""
+The `entity_page_gui.py` and `page_layout.py` scripts build the whole page
+layout, with sidebars and panels below and to the right. They are an
+absolute horror, with stupid hacks piled on top of each other over a
+period of 8 years or more. Rewrititing it woud be a nightmare, so we
+probably never will. Sorry.
+"""
 from __future__ import print_function
 __all__ = [ 'LazyWidget' , 'EntityPage_Gui' ]
 
@@ -29,9 +36,9 @@ _time_load = loggers._time_load
 class PanelManager(object):
 	"""
 	All the various tabs and panels in Qshot's gui have just been piled on top
-	of each other over 5 or 6 years. Most of it works, but navigating the gui
-	programmatically is a nightmare. Refactoring this pile of spaghetti will
-	take forever, so for now, we'll just provide this silly class that
+	of each other over 10 years. Most of it works, but navigating the gui
+	programmatically is a nightmare. Refactoring this pile of shitty spaghetti
+	will take forever, so for now, we'll just provide this silly class that
 	hopefullly makes locating everything easier.
 
 	This class will return the same widgets all the time - regardless of
@@ -201,6 +208,32 @@ class PanelManager(object):
 		widget.repaint()
 		QtCore.QTimer.singleShot(1000, lambda: widget.setStyleSheet(''))
 
+	def injectWidget(self, side, widget):
+		"""Silly helper method that will put given widget on one of the sides of the page layout"""
+		#if side=='left':
+		if side=='demo':
+			def butt(text):
+				b = QtGui.QPushButton(text)
+				b.setStyleSheet('background:lightblue; color:black')
+				return b
+			for x in ('top', 'bottom', 'left', 'right'):
+				self.injectWidget(x, butt(x))
+			#self.injectWidget('top', butt('top'))
+			#self.gui.page_layout.mainPageLayout.addWidget(butt('right'))
+			#self.gui.page_layout.mainContentLayout.insertWidget(0, butt('top'))
+			#self.gui.page_layout.mainContentLayout.addWidget(QtGui.QPushButton('bottom'))
+		elif side=='top':
+			# Top/bottom adds widget above/below grid area, but not sidebar
+			# We need a QVBoxLayout above mainPageLayout
+			self.gui.page_layout.mainContentLayout.insertWidget(0, widget)
+		elif side=='bottom':
+			self.gui.page_layout.mainContentLayout.addWidget(widget)
+		elif side=='left':
+			self.gui.page_layout.mainPageLayout.insertWidget(0, widget)
+		elif side=='right':
+			self.gui.page_layout.mainPageLayout.addWidget(widget)
+
+
 
 class LazyWidget(QtGui.QWidget):
 	_log = loggers.getLogger(loggers.EXTRA_LOGGERS_NAMES['build']+'.LazyWidget')
@@ -268,6 +301,7 @@ class EntityPage_Gui(object):
 	def _buildPageLayout(self):
 		"""Build a whole lot of subtabs and right sidebar stuff. This will all be
 		cleaned up and moved to the relevant entity classes and so on"""
+		# The above is a lie
 		self._log.debug('/START _buildPageLayout (%s)' % (self.parentName2018))
 		pageConfig = self.config_page
 		pg = page_layout.PageLayout(self.widget, self.app2018,
@@ -455,10 +489,7 @@ class EntityPage_Gui(object):
 		def lazy_build():
 			self._log.info('/START _buildDetailsTab > lazy_build (%s)' % (self.parentName2018))
 			tm = ttm()
-			if self.config_page.has_old_shotform:
-				import qshot.entities.shot.form_old.shitform as module # Kutoppen2, Knutsen, Grini movies etc
-			else:
-				import qshot.entities.shot.form.shotform as module # Kardemomme (2020) only for now - soon more
+			import qshot.entities.shot.form.shotform as module # Kardemomme (2020) only for now - soon more
 
 			tab_details = module.DetailsTab(self.widget, self.app2018,
 			                                self.project, self.page)
@@ -575,6 +606,9 @@ class EntityPage_Gui(object):
 		## toolbar.signal_showDialog.connect(lambda x: self.widget.signal_showDialog.emit(x))
 
 		self._log.debug('/END _buildToolBar (%s)' % (self.parentName2018))
+
+		if self.config_page.has_toolBar is False:
+			toolbar.hide() #qclock
 		return toolbar
 
 	def _pageGui_buildGrid(self, subtabNameHack=None):

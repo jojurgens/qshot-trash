@@ -240,7 +240,7 @@ class ProjectPaths(_properties_mixin.ProjectPaths_Properties_mixin):
 				args[k] = getattr(self, k, None)
 		del(seqname, shotname, assetname, step, version, local)
 
-		if args['seqname'] in ('',None) and args['shotname'] not in ('',None): # qvisten specific - use qconfig.naming
+		if args['seqname'] in ('',None) and args['shotname'] not in ('',None): # qvisten specific - use qshot.config.naming
 			args['seqname'] = args['shotname'].split('_')[0]
 
 		try:

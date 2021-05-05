@@ -6,7 +6,7 @@ import qshot.qt as qt
 import qshot.api as api
 from qshot.api.asset import AssetInfo
 import qshot.config.tasks as config_tasks
-import qshot.gui.widgets.tagEditor as tagEditor2
+import qshot.gui.widgets.tagEditor as tagEditor
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.columns.status as stepstatus_columns
 import qshot.entities.task.page.task_summary as task_summary
@@ -95,7 +95,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('description',   '',           'str',      True,  {'hidden': not SM}),
 			#('animatable',    '',           'str',      True,  {'hidden': not SM, 'private': not SM}),
 
-		    tagEditor2.TagColumn(),
+		    tagEditor.TagColumn1(),
 
 		    ('shotcount_text', SEQ_SHOT_STR+' Count/Length', 'str',    False, {'hidden': False, 'align':'right', 'private': not SHOW_SHOTCOUNT, 'dataSetter': self.dataSetter_shotCount}),
 			('screen_time',    SEQ_SHOT_STR+' Length',       'float',  True,  {'hidden': True,  'private': not SHOW_SHOTCOUNT, 'dataSetter': self.dataSetter_screenTime}),

@@ -16,7 +16,7 @@ import qshot
 from qshot import constants as c
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
-from qshot.gui.widgets.tagEditor import TagEditor3
+from qshot.gui.widgets.tagEditor import TagEditor3, TagEditor4
 from qshot.qt.tank.tk_framework_qtwidgets.tags_completer import SgTagsEditorWidget
 from qshot.qt.widgets.auto_resizing_text_edit import AutoResizingTextEdit
 import qshot.qt.widgets.lineEdit2 as lineEdit2
@@ -79,7 +79,7 @@ class Form(object):
 
 		if changed_values:
 			columns = self.columns() or {}
-			names = [columns.get(k,{}).get('nicename','1') for k in changed_values]
+			names = [columns.get(k,{}).get('nicename', k) for k in changed_values]
 			self.widget.showPopupMessage('Saved %s' % ', '.join(sorted(names)))
 
 			saved_changes = {}
@@ -129,23 +129,20 @@ class Form(object):
 		self.widget.fillCombos(self.formValues)
 
 		if hasattr(self.widget.gui, 'w_tagstr'):
-			# TagWidget completer is populated separately. Note that this can also be
-			# done lazily, so that we only fetch the --
-			#det ers to show in the completer
-			# once the user enters the tag editor
-			self.formValues['tagstr'] = GigaCache.get_columnvalues(self.entity_type, 'tagstr')
-			completer = QtGui.QCompleter(self.formValues['tagstr'], self.widget.gui.w_tagstr)
-			self.widget.gui.w_tagstr.setWords(self.formValues['tagstr'])
+			# fix this to support multiple tag columns
+			# Should populate only on first focus
+			#self.formValues['tagstr'] = GigaCache.get_columnvalues(self.entity_type, 'tagstr')
+			#completer = QtGui.QCompleter(self.formValues['tagstr'], self.widget.gui.w_tagstr)
+			#self.widget.gui.w_tagstr.setCompleter(None, self.formValues['tagstr'])
 			#self._setupCompleters()
 
-##	def _setupCompleters(self, refresh=False, which=None,
-##	                     caller='Details._setupCompleters'):
-##		from qshot.entities.x.candidate_controller import fetch_tags
-##		for col, tags in fetch_tags().items():
-##			# Set the completer and its arguments explicitely
-##			# Todo: Pass callable that fetches tags when first accessed
-##			widget = getattr(self.widget.gui, 'w_'+col)
-##			widget.setWords(tags)
+			# Arguments that are passed to the QCompleter and used by the loader
+			# need to deal w project id and other column names here
+			loaderArgs = {
+				'column': 'tagstr',
+				'entity_type': self.entity_type,
+				'project_id': None}
+			self.widget.gui.w_tagstr.setCompleter(loaderArgs=loaderArgs)
 
 
 class FormWidget(QtGui.QFrame):
@@ -367,36 +364,40 @@ class FormWidget(QtGui.QFrame):
 				# The ComboBox custom widgets emits signals for changes to lineEdit as well.
 				# Use this for all editable combos
 				# do we need editFinished or does it emit currentIndexChanged
-				print('Connect form combo ' + widget.objectName())
+				##print('Connect form combo ' + widget.objectName())
 				widget.valueChanged.connect(lambda *x: self.emitChanged())
 
 			elif isinstance(widget, QtGui.QComboBox):
-				print('Connect standard combo ' + widget.objectName())
+				##print('Connect standard combo ' + widget.objectName())
 				widget.currentIndexChanged[str].connect(lambda *x: self.emitChanged())
 
 			elif isinstance(widget, FunkyLineEdit):
-					print('Connect FunkyLineEdit ' + widget.objectName())
+					##print('Connect FunkyLineEdit ' + widget.objectName())
 					widget.funkyTextDone_notTested.connect(lambda: self.emitChanged())
 
 			elif isinstance(widget, (details_widgets.CompletionTextEdit,
 		                             details_widgets.LineEdit)):
-				print('Connect custom lineEdit ' + widget.objectName())
+				##print('Connect custom lineEdit ' + widget.objectName())
 				widget.looseFocus.connect(lambda: self.emitChanged())
 
 			elif isinstance(widget, (QtGui.QCheckBox)):
-				print('Connect custom checkBox ' + widget.objectName())
+				##print('Connect custom checkBox ' + widget.objectName())
 				widget.toggled[bool].connect(lambda *x: self.emitChanged())
 
 			elif isinstance(widget, (TagEditor3)):
-				print('Connect custom TagEditor ' + widget.objectName())
+				##print('Connect custom TagEditor1 ' + widget.objectName())
+				widget.valueChanged.connect(lambda *x: self.emitChanged())
+
+			elif isinstance(widget, (TagEditor4)):
+				##print('Connect custom TagEditor1 ' + widget.objectName())
 				widget.valueChanged.connect(lambda *x: self.emitChanged())
 
 			elif isinstance(widget, auto_resizing_text_edit.AutoResizingTextEdit):
 				widget.looseFocus.connect(lambda *x: self.emitChanged())
 
 			else:#f isinstance(QtGui.QWidget) and hasattr(widget, 'setText'):
-				print(TypeError("98981 - unsupported widget type: '%s' (%s)" \
-			                    % (name, str(widget))))
+				print("98981 - unsupported widget type: '%s' (%s)" \
+					  % (name, str(widget)))
 
 	# Check if value has changed when widget looses focus, BEFORE emitting formChanged()
 	# Not implemented, so for the time being, just make Form.saveForm() figure out
@@ -450,8 +451,10 @@ class FormWidget(QtGui.QFrame):
 
 Form._formWidgetClass = FormWidget
 
-if __name__=='__main__':
+def _demo(formclass):
+	from qshot.qt.style import applyStyle
 	app = QtGui.QApplication([])
-	widget = Form(None, None)
+	widget = formclass(None, None)
+	applyStyle()
 	widget.show()
 	app.exec_()

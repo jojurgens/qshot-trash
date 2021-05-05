@@ -59,8 +59,6 @@ class DetailsPanel(QtGui.QWidget):
 			layBottom1.addLayout(layBottom3)
 			_addSpacer(layBottom3)
 
-		# 	def __init__(self, parent, app, data, entity_type, project_name, objectName2018):
-
 		self.grid =  grids.DetailsGrid(self, parent.app19, None, entity_type, projectname,
 		                               objectName2018=('DetailsGrid-%s/%s' % (entity_type, projectname)))
 

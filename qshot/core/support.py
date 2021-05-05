@@ -1,13 +1,15 @@
 from __future__ import print_function
+from __future__ import absolute_import
+import qsix
 
-__all__ = ['catch_errors', 'swallow', 'RAISE_HELL', 'RAISE_DEPRECATED',
+__all__ = ['catch_errors', 'swallow', 'RAISE_HELL', 'RAISE_DEPRECATED', 'deprecation_warning',
            'report_exception', 'report_message', 'get_page_module', 'compatibility',
            'extract_thumbnail']
 import os, sys
 import warnings
 import traceback
 import _qshot_bootstrap
-import qdebug
+from qshot.lib import qdebug
 import qshot
 from qshot import Path
 import qshot.loggers2
@@ -77,7 +79,7 @@ class Environment(object):
 					#print('%s = %s' % (flag.replace('-', ''), value))
 					studio_args[flag.replace('-', '')] = value
 
-			for k, v in studio_args.items():
+			for k, v in qsix.viewitems(studio_args):
 				if k not in kwargs:
 					kwargs[k] = v
 		return studio_path, kwargs
@@ -158,7 +160,6 @@ class DebugHelpers(object):
 		self._module.reload_scripts()
 
 	def add_errorlogger(self, which='rollbar', attach=False):
-		import qdebug
 		errorlogger = qdebug.Reporter('qshot')
 		if attach:
 			errorlogger.attach_rollbar()
@@ -181,7 +182,6 @@ def report_message(message, level='info', extra_data=None,
 	https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L420
 	"""
 	args = locals().copy()
-	import qdebug
 	qdebug.Reporter('qshot').report_message(**args)
 
 def report_exception(exc_info=None, extra_data=None,
@@ -192,14 +192,12 @@ def report_exception(exc_info=None, extra_data=None,
 	https://github.com/rollbar/pyrollbar/blob/33ef2e723a33d09dd6302f978f4a3908be95b9d2/rollbar/__init__.py#L392
 	"""
 	args = locals().copy()
-	import qdebug
 	qdebug.Reporter('qshot').report_exception(**args)
 
 
 def _print_error(prefix, exc_info=None):
 	if exc_info is None:
 		exc_info = sys.exc_info()
-	import qdebug
 	trace_text = qdebug.simple_traceback(exc_info[2])
 	print('{sep}\nError caught by `{prefix}`:\nTraceback: {trace}\n{err}\n{sep}'
 	      .format(sep = ('# ' + '-'*100),
@@ -258,7 +256,7 @@ def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 	errors, for example Qshot 2 trash that should be be removed."""
 	if _DIE_ON_RAISE_HELL or force:
 		if exception_class is None:
-			from exceptions import DebugError as exception_class
+			from .exceptions import DebugError as exception_class
 		raise exception_class(message)
 	else:
 		##global _raise_hell_logger
@@ -270,10 +268,10 @@ def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 
 		if echo:
 			print('Debug error: '+message)
-RAISE_DEPRECATED = RAISE_HELL
 
 def RAISE_DEPRECATED(message, force=False, echo=False):
 	RAISE_HELL(message, force, DeprecationWarning, echo)
+deprecation_warning = RAISE_DEPRECATED
 
 _MODULES = {}
 def get_page_module(page_type, projectname, what, default=None, modules=None):
@@ -438,9 +436,10 @@ def _entity_hash(entities, update_entity=True, include_projectname=True,
 
 _NO_VALUE = -666.12345 # sometimes we want to use None, '' or 0; so test against this
 
-class _NULL:
-	def __nonzero__(self):
+class _NULL(object):
+	def __bool__(self):
 		return False
+	__nonzero__ = __bool__ # py3 - do we need the old one?
 	def __repr__(self):
 		return '<NULL>'
 	def __getstate__(self):
@@ -448,9 +447,6 @@ class _NULL:
 	def __setstate__(self):
 		return NULL
 NULL = _NULL()
-
-
-
 
 
 

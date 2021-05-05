@@ -46,10 +46,7 @@ class Ui_MainWindow(object):
 
 		self.top_navBar_scrollArea = QtGui.QScrollArea(self.widget)
 		self.top_navBar_scrollArea.setMaximumSize(QtCore.QSize(16777215, 16777215))
-		self.top_navBar_scrollArea.setStyleSheet(_fromUtf8("background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1,\n"
-"                                                               stop:0 rgba(220, 220, 220, 255),\n"
-"                                                               stop:1 rgba(180, 180, 180, 255));\n"
-" border-bottom-color: rgb(0, 0, 0);"))
+		self.top_navBar_scrollArea.setWhatsThis(_fromUtf8(""))
 		self.top_navBar_scrollArea.setFrameShape(QtGui.QFrame.NoFrame)
 		self.top_navBar_scrollArea.setVerticalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
 		self.top_navBar_scrollArea.setHorizontalScrollBarPolicy(QtCore.Qt.ScrollBarAlwaysOff)
@@ -80,7 +77,7 @@ class Ui_MainWindow(object):
 		self.logoButton.setText(_fromUtf8(""))
 
 		icon1 = QtGui.QIcon()
-		icon1.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot/icons/icons/qvisten/rulletrappen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon1.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot/icons/icons/qvisten/rulletrappen.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.logoButton.setIcon(icon1)
 		self.logoButton.setIconSize(QtCore.QSize(48, 48))
 		self.logoButton.setFlat(True)
@@ -1242,19 +1239,15 @@ class Ui_MainWindow(object):
 		spacerItem7 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
 		self.horizontalLayout_5.addItem(spacerItem7)
 
-		self.test_db_warning = QtGui.QPushButton(self.top_navBar_scrollAreaWidgetContents)
-
-		font = QtGui.QFont()
-		font.setPointSize(8)
-		font.setBold(False)
-		font.setWeight(50)
-		self.test_db_warning.setFont(font)
-		self.test_db_warning.setFocusPolicy(QtCore.Qt.NoFocus)
-		self.test_db_warning.setStyleSheet(_fromUtf8("color:red"))
+		self.test_db_warning = QtGui.QLabel(self.top_navBar_scrollAreaWidgetContents)
+		self.test_db_warning.setStyleSheet(_fromUtf8("color:grey; font-size:18;font-weight:bold"))
 		self.test_db_warning.setText(_fromUtf8(""))
-		self.test_db_warning.setFlat(True)
+		self.test_db_warning.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 		self.test_db_warning.setObjectName(_fromUtf8("test_db_warning"))
 		self.horizontalLayout_5.addWidget(self.test_db_warning)
+
+		spacerItem8 = QtGui.QSpacerItem(9, 0, QtGui.QSizePolicy.Fixed, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_5.addItem(spacerItem8)
 
 		self.login_button = QtGui.QPushButton(self.top_navBar_scrollAreaWidgetContents)
 		self.login_button.setMinimumSize(QtCore.QSize(60, 0))
@@ -1268,7 +1261,7 @@ class Ui_MainWindow(object):
 "QPushButton:hover{color:orange;}"))
 
 		icon2 = QtGui.QIcon()
-		icon2.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
+		icon2.addPixmap(QtGui.QPixmap(("C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot/icons/qshot/entities/User.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
 		self.login_button.setIcon(icon2)
 		self.login_button.setIconSize(QtCore.QSize(14, 14))
 		self.login_button.setFlat(True)
@@ -1293,8 +1286,8 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_5.addWidget(self.toolButton)
 		self.verticalLayout_5.addLayout(self.horizontalLayout_5)
 
-		spacerItem8 = QtGui.QSpacerItem(20, 1, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
-		self.verticalLayout_5.addItem(spacerItem8)
+		spacerItem9 = QtGui.QSpacerItem(20, 1, QtGui.QSizePolicy.Minimum, QtGui.QSizePolicy.Fixed)
+		self.verticalLayout_5.addItem(spacerItem9)
 		self.horizontalLayout_6.addLayout(self.verticalLayout_5)
 		self.top_navBar_scrollArea.setWidget(self.top_navBar_scrollAreaWidgetContents)
 		self.verticalLayout_3.addWidget(self.top_navBar_scrollArea)
@@ -1792,8 +1785,8 @@ class Ui_MainWindow(object):
 		self.buttonGroup.addButton(self.pageLink_Movie)
 		self.horizontalLayout_9.addWidget(self.pageLink_Movie)
 
-		spacerItem9 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_9.addItem(spacerItem9)
+		spacerItem10 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_9.addItem(spacerItem10)
 		self.subTopBar_scrollArea.setWidget(self.subTopBar_widgetContents)
 		self.horizontalLayout_4.addWidget(self.subTopBar_scrollArea)
 
@@ -1831,8 +1824,8 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_11 = QtGui.QHBoxLayout(self.restartWarningWidget)
 		self.horizontalLayout_11.setObjectName(_fromUtf8("horizontalLayout_11"))
 
-		spacerItem10 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.horizontalLayout_11.addItem(spacerItem10)
+		spacerItem11 = QtGui.QSpacerItem(40, 20, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.horizontalLayout_11.addItem(spacerItem11)
 
 		self.restartLabel_2 = QtGui.QLabel(self.restartWarningWidget)
 		self.restartLabel_2.setStyleSheet(_fromUtf8("color:red"))
@@ -1868,88 +1861,8 @@ class Ui_MainWindow(object):
 		self.horizontalLayout_8.setObjectName(_fromUtf8("horizontalLayout_8"))
 		self.verticalLayout.addWidget(self.url_frame)
 
-		self.horizontalLayout_10 = QtGui.QHBoxLayout()
-		self.horizontalLayout_10.setContentsMargins(6, 2, 6, -1)
-		self.horizontalLayout_10.setSpacing(6)
-		self.horizontalLayout_10.setObjectName(_fromUtf8("horizontalLayout_10"))
-
-		self.url = QtGui.QLineEdit(self.centralwidget)
-		self.url.setMinimumSize(QtCore.QSize(0, 18))
-		self.url.setFocusPolicy(QtCore.Qt.ClickFocus)
-		self.url.setStyleSheet(_fromUtf8("color: rgb(139, 139, 139); background-color:rgb(55,55,55)"))
-		self.url.setFrame(False)
-		self.url.setObjectName(_fromUtf8("url"))
-		self.horizontalLayout_10.addWidget(self.url)
-
-		self.pushButton_3 = QtGui.QPushButton(self.centralwidget)
-		self.pushButton_3.setMinimumSize(QtCore.QSize(65, 0))
-		self.pushButton_3.setMaximumSize(QtCore.QSize(65, 18))
-		self.pushButton_3.setStyleSheet(_fromUtf8("QPushButton {\n"
-"	padding: 2px;\n"
-"    background: rgb(80,80,80);\n"
-"    color: rgb(222,222,222);\n"
-"    border:  1px  solid rgb(55,55,55);\n"
-"    border-radius: 4px;\n"
-" }\n"
-"QPushButton::hover {\n"
-"    background: rgb(110,110,110);\n"
-"    color: rgb(239,239,239);\n"
-"    border:  1px  solid rgb(80,80,80);\n"
-"   /*border: 1px solid rgb(110,192,255); blue*/\n"
-" }\n"
-"/*\n"
-"color: rgb(139, 139, 139); background-color:rgb(55,55,55)\n"
-"*/"))
-		self.pushButton_3.setObjectName(_fromUtf8("pushButton_3"))
-		self.horizontalLayout_10.addWidget(self.pushButton_3)
-
-		self.pushButton_4 = QtGui.QPushButton(self.centralwidget)
-		self.pushButton_4.setMinimumSize(QtCore.QSize(65, 0))
-		self.pushButton_4.setMaximumSize(QtCore.QSize(65, 18))
-		self.pushButton_4.setStyleSheet(_fromUtf8("QPushButton {\n"
-"	padding: 2px;\n"
-"    background: rgb(80,80,80);\n"
-"    color: rgb(222,222,222);\n"
-"    border:  1px  solid rgb(55,55,55);\n"
-"    border-radius: 4px;\n"
-" }\n"
-"QPushButton::hover {\n"
-"    background: rgb(110,110,110);\n"
-"    color: rgb(239,239,239);\n"
-"    border:  1px  solid rgb(80,80,80);\n"
-"   /*border: 1px solid rgb(110,192,255); blue*/\n"
-" }\n"
-"/*\n"
-"color: rgb(139, 139, 139); background-color:rgb(55,55,55)\n"
-"*/"))
-		self.pushButton_4.setObjectName(_fromUtf8("pushButton_4"))
-		self.horizontalLayout_10.addWidget(self.pushButton_4)
-
-		self.pushButton_5 = QtGui.QPushButton(self.centralwidget)
-		self.pushButton_5.setMinimumSize(QtCore.QSize(70, 0))
-		self.pushButton_5.setMaximumSize(QtCore.QSize(70, 18))
-		self.pushButton_5.setStyleSheet(_fromUtf8("QPushButton {\n"
-"	padding: 2px;\n"
-"    background: rgb(80,80,80);\n"
-"    color: rgb(222,222,222);\n"
-"    border:  1px  solid rgb(55,55,55);\n"
-"    border-radius: 4px;\n"
-" }\n"
-"QPushButton::hover {\n"
-"    background: rgb(110,110,110);\n"
-"    color: rgb(239,239,239);\n"
-"    border:  1px  solid rgb(80,80,80);\n"
-"   /*border: 1px solid rgb(110,192,255); blue*/\n"
-" }\n"
-"/*\n"
-"color: rgb(139, 139, 139); background-color:rgb(55,55,55)\n"
-"*/"))
-		self.pushButton_5.setObjectName(_fromUtf8("pushButton_5"))
-		self.horizontalLayout_10.addWidget(self.pushButton_5)
-		self.verticalLayout.addLayout(self.horizontalLayout_10)
-
-		spacerItem11 = QtGui.QSpacerItem(30, 10, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
-		self.verticalLayout.addItem(spacerItem11)
+		spacerItem12 = QtGui.QSpacerItem(30, 10, QtGui.QSizePolicy.Expanding, QtGui.QSizePolicy.Minimum)
+		self.verticalLayout.addItem(spacerItem12)
 		MainWindow.setCentralWidget(self.centralwidget)
 
 		self.statusBar = QtGui.QStatusBar(MainWindow)
@@ -1964,35 +1877,8 @@ class Ui_MainWindow(object):
 		self.menuCreate.setObjectName(_fromUtf8("menuCreate"))
 		MainWindow.setMenuBar(self.menuBar)
 
-		self.actionPlay_All = QtGui.QAction(MainWindow)
-		self.actionPlay_All.setObjectName(_fromUtf8("actionPlay_All"))
-
-		self.actionPlay_Selected = QtGui.QAction(MainWindow)
-		self.actionPlay_Selected.setObjectName(_fromUtf8("actionPlay_Selected"))
-
-		self.actionPlay_Versions = QtGui.QAction(MainWindow)
-		self.actionPlay_Versions.setObjectName(_fromUtf8("actionPlay_Versions"))
-
-		self.actionPlay_Audio = QtGui.QAction(MainWindow)
-		self.actionPlay_Audio.setCheckable(True)
-		self.actionPlay_Audio.setObjectName(_fromUtf8("actionPlay_Audio"))
-
-		self.actionPlay_Fullres = QtGui.QAction(MainWindow)
-		self.actionPlay_Fullres.setCheckable(True)
-		self.actionPlay_Fullres.setObjectName(_fromUtf8("actionPlay_Fullres"))
-
-		self.actionPlay_Proxy = QtGui.QAction(MainWindow)
-		self.actionPlay_Proxy.setCheckable(True)
-		self.actionPlay_Proxy.setObjectName(_fromUtf8("actionPlay_Proxy"))
-
-		self.actionXml = QtGui.QAction(MainWindow)
-		self.actionXml.setObjectName(_fromUtf8("actionXml"))
-
-		self.actionHtml = QtGui.QAction(MainWindow)
-		self.actionHtml.setObjectName(_fromUtf8("actionHtml"))
-
-		self.actionCreateProject = QtGui.QAction(MainWindow)
-		self.actionCreateProject.setObjectName(_fromUtf8("actionCreateProject"))
+		self.actionCreateAsset = QtGui.QAction(MainWindow)
+		self.actionCreateAsset.setObjectName(_fromUtf8("actionCreateAsset"))
 
 		self.actionCreateSequence = QtGui.QAction(MainWindow)
 		self.actionCreateSequence.setObjectName(_fromUtf8("actionCreateSequence"))
@@ -2000,158 +1886,12 @@ class Ui_MainWindow(object):
 		self.actionCreateShot = QtGui.QAction(MainWindow)
 		self.actionCreateShot.setObjectName(_fromUtf8("actionCreateShot"))
 
-		self.actionCreateAsset = QtGui.QAction(MainWindow)
-		self.actionCreateAsset.setObjectName(_fromUtf8("actionCreateAsset"))
-
-		self.actionProjects = QtGui.QAction(MainWindow)
-		self.actionProjects.setObjectName(_fromUtf8("actionProjects"))
-
-		self.actionUsers = QtGui.QAction(MainWindow)
-		self.actionUsers.setObjectName(_fromUtf8("actionUsers"))
-
-		self.actionMachines = QtGui.QAction(MainWindow)
-		self.actionMachines.setObjectName(_fromUtf8("actionMachines"))
-
-		self.actionConform = QtGui.QAction(MainWindow)
-		self.actionConform.setObjectName(_fromUtf8("actionConform"))
-
-		self.actionRestore_Defaults = QtGui.QAction(MainWindow)
-
-		icon8 = QtGui.QIcon()
-		icon8.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot/icons/icons/actions/undo_grey_14.gif")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.actionRestore_Defaults.setIcon(icon8)
-		self.actionRestore_Defaults.setObjectName(_fromUtf8("actionRestore_Defaults"))
-
-		self.actionExport_Csv = QtGui.QAction(MainWindow)
-		self.actionExport_Csv.setObjectName(_fromUtf8("actionExport_Csv"))
-
-		self.actionExport_Html = QtGui.QAction(MainWindow)
-		self.actionExport_Html.setObjectName(_fromUtf8("actionExport_Html"))
-
-		self.actionShow_Log_Window = QtGui.QAction(MainWindow)
-
-		icon9 = QtGui.QIcon()
-		icon9.addPixmap(QtGui.QPixmap(_fromUtf8("../../../../external/logview/atagar.com__section_devLog.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.actionShow_Log_Window.setIcon(icon9)
-		self.actionShow_Log_Window.setObjectName(_fromUtf8("actionShow_Log_Window"))
-
-		self.actionShow_Database_Connections = QtGui.QAction(MainWindow)
-
-		icon10 = QtGui.QIcon()
-		icon10.addPixmap(QtGui.QPixmap(("c:/qvisten_pipeline/QSHOT_DEPLOY-DEV/qshot/icons/icons/database.png")), QtGui.QIcon.Normal, QtGui.QIcon.Off)
-		self.actionShow_Database_Connections.setIcon(icon10)
-		self.actionShow_Database_Connections.setObjectName(_fromUtf8("actionShow_Database_Connections"))
-
-		self.actionSubmit_Slap = QtGui.QAction(MainWindow)
-		self.actionSubmit_Slap.setObjectName(_fromUtf8("actionSubmit_Slap"))
-
-		self.actionQRead = QtGui.QAction(MainWindow)
-		self.actionQRead.setObjectName(_fromUtf8("actionQRead"))
-
-		self.actionBuild_Project = QtGui.QAction(MainWindow)
-		self.actionBuild_Project.setObjectName(_fromUtf8("actionBuild_Project"))
-
-		self.actionNuke_Licenses = QtGui.QAction(MainWindow)
-		self.actionNuke_Licenses.setObjectName(_fromUtf8("actionNuke_Licenses"))
-
-		self.actionEnvironment_Setup = QtGui.QAction(MainWindow)
-		self.actionEnvironment_Setup.setObjectName(_fromUtf8("actionEnvironment_Setup"))
-
-		self.actionRv = QtGui.QAction(MainWindow)
-		self.actionRv.setObjectName(_fromUtf8("actionRv"))
-
-		self.actionRv_32 = QtGui.QAction(MainWindow)
-		self.actionRv_32.setObjectName(_fromUtf8("actionRv_32"))
-
-		self.actionShow_License_Usage = QtGui.QAction(MainWindow)
-		self.actionShow_License_Usage.setObjectName(_fromUtf8("actionShow_License_Usage"))
-
-		self.actionOpen_Rv_Folder = QtGui.QAction(MainWindow)
-		self.actionOpen_Rv_Folder.setObjectName(_fromUtf8("actionOpen_Rv_Folder"))
-
-		self.actionRv_3 = QtGui.QAction(MainWindow)
-		self.actionRv_3.setObjectName(_fromUtf8("actionRv_3"))
-
-		self.actionRv_33 = QtGui.QAction(MainWindow)
-		self.actionRv_33.setObjectName(_fromUtf8("actionRv_33"))
-
-		self.actionShow_License_Usage_2 = QtGui.QAction(MainWindow)
-		self.actionShow_License_Usage_2.setObjectName(_fromUtf8("actionShow_License_Usage_2"))
-
-		self.actionOpen_Rv_Folder_2 = QtGui.QAction(MainWindow)
-		self.actionOpen_Rv_Folder_2.setObjectName(_fromUtf8("actionOpen_Rv_Folder_2"))
-
-		self.actionQube_2 = QtGui.QAction(MainWindow)
-		self.actionQube_2.setObjectName(_fromUtf8("actionQube_2"))
-
-		self.actionQubeLocker = QtGui.QAction(MainWindow)
-		self.actionQubeLocker.setObjectName(_fromUtf8("actionQubeLocker"))
-
-		self.actionConfigure_Groups = QtGui.QAction(MainWindow)
-		self.actionConfigure_Groups.setObjectName(_fromUtf8("actionConfigure_Groups"))
-
-		self.actionHealthCheck = QtGui.QAction(MainWindow)
-		self.actionHealthCheck.setObjectName(_fromUtf8("actionHealthCheck"))
-
-		self.actionCreateProject1 = QtGui.QAction(MainWindow)
-		self.actionCreateProject1.setEnabled(False)
-		self.actionCreateProject1.setObjectName(_fromUtf8("actionCreateProject1"))
-
-		self.actionCreateAsset1 = QtGui.QAction(MainWindow)
-		self.actionCreateAsset1.setObjectName(_fromUtf8("actionCreateAsset1"))
-
-		self.actionCreateSequence1 = QtGui.QAction(MainWindow)
-		self.actionCreateSequence1.setObjectName(_fromUtf8("actionCreateSequence1"))
-
-		self.actionCreateShot1 = QtGui.QAction(MainWindow)
-		self.actionCreateShot1.setObjectName(_fromUtf8("actionCreateShot1"))
-
-		self.actionCreateNote = QtGui.QAction(MainWindow)
-		self.actionCreateNote.setEnabled(False)
-		self.actionCreateNote.setObjectName(_fromUtf8("actionCreateNote"))
-
-		self.actionCreateTask = QtGui.QAction(MainWindow)
-		self.actionCreateTask.setEnabled(False)
-		self.actionCreateTask.setObjectName(_fromUtf8("actionCreateTask"))
-
-		self.actionCopy_Link = QtGui.QAction(MainWindow)
-		self.actionCopy_Link.setObjectName(_fromUtf8("actionCopy_Link"))
-
-		self.actionCopy_Shot_Names = QtGui.QAction(MainWindow)
-		self.actionCopy_Shot_Names.setObjectName(_fromUtf8("actionCopy_Shot_Names"))
-
-		self.actionCopy_SHot_names_comma_separated = QtGui.QAction(MainWindow)
-		self.actionCopy_SHot_names_comma_separated.setObjectName(_fromUtf8("actionCopy_SHot_names_comma_separated"))
-
-		self.actionCopy_COlumn_Data = QtGui.QAction(MainWindow)
-		self.actionCopy_COlumn_Data.setObjectName(_fromUtf8("actionCopy_COlumn_Data"))
-
-		self.actionCopy_Latest_Version_Path = QtGui.QAction(MainWindow)
-		self.actionCopy_Latest_Version_Path.setObjectName(_fromUtf8("actionCopy_Latest_Version_Path"))
-
-		self.actionCopy_Python_ids = QtGui.QAction(MainWindow)
-		self.actionCopy_Python_ids.setObjectName(_fromUtf8("actionCopy_Python_ids"))
-
-		self.actionCopy_SQL_command = QtGui.QAction(MainWindow)
-		self.actionCopy_SQL_command.setObjectName(_fromUtf8("actionCopy_SQL_command"))
-
-		self.actionMove_Selected_to_Sequence = QtGui.QAction(MainWindow)
-		self.actionMove_Selected_to_Sequence.setObjectName(_fromUtf8("actionMove_Selected_to_Sequence"))
-
-		self.actionChange_Sequence_Prefix = QtGui.QAction(MainWindow)
-		self.actionChange_Sequence_Prefix.setObjectName(_fromUtf8("actionChange_Sequence_Prefix"))
-
-		self.actionApply_Audio = QtGui.QAction(MainWindow)
-		self.actionApply_Audio.setObjectName(_fromUtf8("actionApply_Audio"))
-
-		self.actionElias_Shots = QtGui.QAction(MainWindow)
-		self.actionElias_Shots.setObjectName(_fromUtf8("actionElias_Shots"))
-
-		self.actionSolan_SHots = QtGui.QAction(MainWindow)
-		self.actionSolan_SHots.setObjectName(_fromUtf8("actionSolan_SHots"))
-
 		self.actionCreateUser = QtGui.QAction(MainWindow)
 		self.actionCreateUser.setObjectName(_fromUtf8("actionCreateUser"))
+
+		self.actionCreateProject = QtGui.QAction(MainWindow)
+		self.actionCreateProject.setEnabled(False)
+		self.actionCreateProject.setObjectName(_fromUtf8("actionCreateProject"))
 		self.menuCreate.addAction(self.actionCreateUser)
 		self.menuCreate.addAction(self.actionCreateAsset)
 		self.menuCreate.addAction(self.actionCreateShot)
@@ -2162,11 +1902,6 @@ class Ui_MainWindow(object):
 
 	def retranslateUi(self, MainWindow):
 		MainWindow.setWindowTitle(_translate("MainWindow", "Tree Model/View", None))
-		self.top_navBar_scrollArea.setWhatsThis(_translate("MainWindow", "background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgba(55, 55, 55, 255), stop:1 rgba(32, 32, 32, 255));\n"
-"/*\n"
-"background-color: qlineargradient(spread:pad, x1:0, y1:0, x2:0, y2:1, stop:0 rgba(88, 88,88, 255), stop:1 rgba(38, 38, 38, 255));\n"
-"*/\n"
-"border-bottom-color: rgb(0, 0, 0);", None))
 		self.pageLink_Project.setWhatsThis(_translate("MainWindow", "top", None))
 		self.pageLink_Project.setText(_translate("MainWindow", "Projects", None))
 		self.pageLink_User.setWhatsThis(_translate("MainWindow", "top", None))
@@ -2211,67 +1946,12 @@ class Ui_MainWindow(object):
 		self.restartLabel_2.setText(_translate("MainWindow", "Qshot has been updated   ", None))
 		self.restartButton_2.setText(_translate("MainWindow", "Restart", None))
 		self.restartDismissButton_2.setText(_translate("MainWindow", "x", None))
-		self.pushButton_3.setText(_translate("MainWindow", "Copy Link", None))
-		self.pushButton_4.setText(_translate("MainWindow", "Paste Link", None))
-		self.pushButton_5.setText(_translate("MainWindow", "Favorites", None))
 		self.menuCreate.setTitle(_translate("MainWindow", "Create", None))
-		self.actionPlay_All.setText(_translate("MainWindow", "Play All", None))
-		self.actionPlay_Selected.setText(_translate("MainWindow", "Play Selected", None))
-		self.actionPlay_Versions.setText(_translate("MainWindow", "Play Versions", None))
-		self.actionPlay_Audio.setText(_translate("MainWindow", "Play Audio", None))
-		self.actionPlay_Fullres.setText(_translate("MainWindow", "Play Fullres", None))
-		self.actionPlay_Proxy.setText(_translate("MainWindow", "Play Proxy", None))
-		self.actionXml.setText(_translate("MainWindow", "Csv", None))
-		self.actionHtml.setText(_translate("MainWindow", "Html", None))
-		self.actionCreateProject.setText(_translate("MainWindow", "Project", None))
+		self.actionCreateAsset.setText(_translate("MainWindow", "Asset", None))
 		self.actionCreateSequence.setText(_translate("MainWindow", "Sequence", None))
 		self.actionCreateShot.setText(_translate("MainWindow", "Shot", None))
-		self.actionCreateAsset.setText(_translate("MainWindow", "Asset", None))
-		self.actionProjects.setText(_translate("MainWindow", "Projects", None))
-		self.actionUsers.setText(_translate("MainWindow", "Users", None))
-		self.actionMachines.setText(_translate("MainWindow", "Machines", None))
-		self.actionConform.setText(_translate("MainWindow", "Conform", None))
-		self.actionRestore_Defaults.setText(_translate("MainWindow", "Restore Defaults", None))
-		self.actionExport_Csv.setText(_translate("MainWindow", "Export Csv", None))
-		self.actionExport_Html.setText(_translate("MainWindow", "Export Html", None))
-		self.actionShow_Log_Window.setText(_translate("MainWindow", "Show Log Window", None))
-		self.actionShow_Database_Connections.setText(_translate("MainWindow", "Show Database Connections", None))
-		self.actionSubmit_Slap.setText(_translate("MainWindow", "Submit Slap", None))
-		self.actionQRead.setText(_translate("MainWindow", "QRead", None))
-		self.actionBuild_Project.setText(_translate("MainWindow", "Build Project", None))
-		self.actionNuke_Licenses.setText(_translate("MainWindow", "Nuke Licenses", None))
-		self.actionEnvironment_Setup.setText(_translate("MainWindow", "Environment Setup", None))
-		self.actionRv.setText(_translate("MainWindow", "Rv", None))
-		self.actionRv_32.setText(_translate("MainWindow", "Rv 32", None))
-		self.actionShow_License_Usage.setText(_translate("MainWindow", "Show License Usage", None))
-		self.actionOpen_Rv_Folder.setText(_translate("MainWindow", "Open Rv Folder", None))
-		self.actionRv_3.setText(_translate("MainWindow", "Rv", None))
-		self.actionRv_33.setText(_translate("MainWindow", "Rv 32", None))
-		self.actionShow_License_Usage_2.setText(_translate("MainWindow", "Show License Usage", None))
-		self.actionOpen_Rv_Folder_2.setText(_translate("MainWindow", "Open Rv Folder", None))
-		self.actionQube_2.setText(_translate("MainWindow", "Qube", None))
-		self.actionQubeLocker.setText(_translate("MainWindow", "QubeLocker", None))
-		self.actionConfigure_Groups.setText(_translate("MainWindow", "Configure ", None))
-		self.actionHealthCheck.setText(_translate("MainWindow", "HealthCheck", None))
-		self.actionCreateProject1.setText(_translate("MainWindow", "Project", None))
-		self.actionCreateAsset1.setText(_translate("MainWindow", "Asset", None))
-		self.actionCreateSequence1.setText(_translate("MainWindow", "Sequence", None))
-		self.actionCreateShot1.setText(_translate("MainWindow", "Shot", None))
-		self.actionCreateNote.setText(_translate("MainWindow", "Note", None))
-		self.actionCreateTask.setText(_translate("MainWindow", "Task", None))
-		self.actionCopy_Link.setText(_translate("MainWindow", "Copy Link", None))
-		self.actionCopy_Shot_Names.setText(_translate("MainWindow", "Copy Shot Names", None))
-		self.actionCopy_SHot_names_comma_separated.setText(_translate("MainWindow", "Copy Shot names (comma separated)", None))
-		self.actionCopy_COlumn_Data.setText(_translate("MainWindow", "Copy Column Data", None))
-		self.actionCopy_Latest_Version_Path.setText(_translate("MainWindow", "Copy Latest Version Path", None))
-		self.actionCopy_Python_ids.setText(_translate("MainWindow", "Copy Python ids", None))
-		self.actionCopy_SQL_command.setText(_translate("MainWindow", "Copy SQL command", None))
-		self.actionMove_Selected_to_Sequence.setText(_translate("MainWindow", "Move Selected to Sequence...", None))
-		self.actionChange_Sequence_Prefix.setText(_translate("MainWindow", "Change Sequence Prefix", None))
-		self.actionApply_Audio.setText(_translate("MainWindow", "Apply Audio", None))
-		self.actionElias_Shots.setText(_translate("MainWindow", "Elias Shots", None))
-		self.actionSolan_SHots.setText(_translate("MainWindow", "Solan Shots", None))
 		self.actionCreateUser.setText(_translate("MainWindow", "User", None))
+		self.actionCreateProject.setText(_translate("MainWindow", "Project", None))
 
 import qshot.ui.icons.qrc
 

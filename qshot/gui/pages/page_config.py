@@ -140,8 +140,6 @@ class PageConfig(sdict):
 ##		if self.has_shotform:
 ##			self.has_shotform_2020 = self.projectname in qshot.config.projects.has_shotform_2020
 
-		self.has_shotform = True
-		self.has_old_shotform = self.projectname in qshot.config.projects.has_old_shotform
 		self.has_right_sidebar = any([self.has_details, self.has_notes, self.has_movie, self.side_tabs])
 
 	def __repr__(self):

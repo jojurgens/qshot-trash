@@ -70,7 +70,7 @@ class TaskExporter(object):
         ('all',     'worked'           , 'Days Worked'    ,  'worked'        , 'qs Days Worked'     ),
         ('all',     'remaining'        , 'Days Remaining' ,  'remaining'     , 'qs Days Remaining'  ),
 
- 		('Shot',     'seq id'          , 'seq id'         ,  'seq id'        ,  ''),
+        ('Shot',     'seq id'          , 'seq id'         ,  'seq id'        ,  ''),
 		('Shot',     'seq status'      , 'seq status'     ,  'seq status'    ,  ''),
 		('Shot',     'seq title'       , 'seq title'      ,  'seq title'     ,  ''),
 		('Shot',     'type'            , 'type'           ,  'type'          ,  ''),
@@ -80,7 +80,7 @@ class TaskExporter(object):
 		('Shot',     'seq location'    , 'seq location'   ,  'seq location'  ,  ''),
 		('Shot',     'time of day'     , 'time of day'    ,  'time of day'   ,  ''),
 
- 		('Sequence', 'seq id'          , 'seq id'         ,  'seq id'        ,  ''),
+        ('Sequence', 'seq id'          , 'seq id'         ,  'seq id'        ,  ''),
 		('Sequence', 'seq status'      , 'seq status'     ,  'seq status'    ,  ''),
 		('Sequence', 'seq title'       , 'seq title'      ,  'seq title'     ,  ''),
 		('Sequence', 'type'            , 'type'           ,  'type'          ,  ''),

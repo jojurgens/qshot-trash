@@ -1,16 +1,16 @@
 import os, sys, time
 
 import qshot
+import _qshot_bootstrap
 from qshot import Path
 from  qshot import constants as c
 import qshot.loggers2 as loggers
-from qshot.qt import QtCore, QtGui, Qt, QT_VERSION
+import qshot.application
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets
 import qshot.gui.widgets.loginWidget as loginWidget
 import qshot.gui.widgets.projectmenu as projectmenu
 import qshot.qt.style.stylesheet.dark as dark_colors
-import qshot.qt.style.stylesheet.dark_stylesheet as dark_stylesheet
 import qshot.config as qsconfig
 import qshot.config.dbconfig as dbconfig
 import qshot.icons2 as qicons
@@ -22,27 +22,28 @@ import qshot.gui.misc as misc
 import qshot.gui.info as info
 import qshot.gui.custom_pages as custom_pages
 import qshot.core
-import qshot.ui.qshot_header2_ui as qshot_ui # use qshot_header_ui for no menuBar
-import menus
+import qshot.ui.qshot_header2_ui # use qshot_header_ui for no menuBar
+import qshot.gui.menus as menus
 
+from qshot.qt import QtCore, QtGui, Qt, QT_VERSION
 LOG = loggers.getLogger(__name__)
 
 _extra_debug_buttons = False #qshot.USERNAME in ('jo', 'jo.jurgens') or 'dev' in __file__
+_extra_debug_buttons2 = 'dev' in __file__
 _OPTIONS = {
-    'button_duplicate':  _extra_debug_buttons,
-    'button_logwindow':  _extra_debug_buttons,
-    'button_tooltip':    _extra_debug_buttons,
+    'button_duplicate':  _extra_debug_buttons2,
+    'button_logwindow':  _extra_debug_buttons2,
+    'button_tooltip':    _extra_debug_buttons2,
     'button_reload':     _extra_debug_buttons,
-    'button_restart':    _extra_debug_buttons,
-    'button_save':       _extra_debug_buttons,
+    'button_restart':    _extra_debug_buttons2,
+    'button_save':       _extra_debug_buttons2,
     'button_wing':       _extra_debug_buttons,
-    'button_debug':      _extra_debug_buttons,
-    'show_db_warning':   _extra_debug_buttons,
+    'button_debug':      False,
     'note_count_thread': False
 }
 
 
-class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
+class Header(QtCore.QObject, qshot.ui.qshot_header2_ui.Ui_MainWindow):
 	signal_command = QtCore.Signal(str, object)
 	appCommand = QtCore.pyqtSignal(str, dict)
 	"""A signal that is passed all the way up to the App and executed there"""
@@ -97,11 +98,11 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			self.widget.setCursor(Qt.ArrowCursor)
 
 	def setupUi(self, parent):
-		LOG.nag('')
 		super(Header, self).setupUi(parent)
+		self.noteCountLabel.hide()
 
-		self._setup_login_button()
-		self._add_projectMenu()
+		self._setupLoginButton()
+		self._addProjectMenu()
 
 		self.toolButton.setText('Tools')
 		self.toolButton.setMaximumWidth(80)
@@ -112,9 +113,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self._setupWindowDragging()
 		self._setStyleSheet()
 		self._setupMenuBar()
-
-		if _OPTIONS['show_db_warning']:
-			self._add_test_db_warning()
+		self._addDatabaseInfo()
+		self._addGitInfo()
 
 		try:
 			self.loginButton.setup(self._parent) # hacky, should use signals
@@ -123,14 +123,8 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			pass
 		self.top_navBar_scrollAreaWidgetContents.setStyleSheet('QMenu{background-color:rgb(50,50,50)}')
 		self.button_open_projectdir.setIcon(qicons.folder_open.getQIcon())
-		self.button_open_projectdir.clicked[bool].connect(self._open_projectdir)
-
+		self.button_open_projectdir.clicked[bool].connect(self.openProjectDir)
 		#self._setup_noteCountLabel()
-
-		# if the ui file contains the url and link buttons, hide them
-		for name in ('url_frame', 'url', 'pushButton_3', 'pushButton_4', 'pushButton_5'):
-			if hasattr(self, name):
-				getattr(self, name).hide()
 
 	def _setupMenuBar(self):
 		self._mainMenuBarHack = menus.MainMenuBar(self, self.menuBar)
@@ -159,9 +153,11 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 	##	self.toolButton.setIcon(qicons.actions.config.QIcon)
 	##	self.appx.gui.set_widget_stylesheet('header_toolButton', self.toolButton)
 
-	def _open_projectdir(self):
+	def openProjectDir(self):
+		LOG.debug('')
 		qscommands.open_projectdir(self._parent.project, self.widget)
 
+	"""
 	def __set_note_count(self, all_notes=None, new_notes=None):
 		import qshot.entities.note.page.note_page_scratch as note_page_scratch
 		if all_notes:
@@ -194,18 +190,19 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 				self.noteCountLabel.setText('%i'%len(count_notes))
 				self.noteCountLabel.setStyleSheet(colo)
 				self.noteCountLabel.show()
+	"""
 
-	def _setup_login_button(self):
+	def _setupLoginButton(self):
 		selectUser = qshot.LoggedInUser.name.lower()
 		LOG.nag('Set user to %s' % selectUser)
 		self.loginMenu = loginWidget.UserListMenu(self.centralwidget, selectUser)
 		self.login_button.setMenu(self.loginMenu)
-		self.loginMenu.signal_userSelected.connect(self._on_user_selected)
+		self.loginMenu.signal_userSelected.connect(self._onUserSelected)
 		self.login_button.setMenu(self.loginMenu)
-		self._on_user_selected(self.loginMenu.user, True)
+		self._onUserSelected(self.loginMenu.user, True)
 
-	def _on_user_selected(self, user, blockSignals=False):
-		LOG.debug('')
+	def _onUserSelected(self, user, blockSignals=False):
+		LOG.debug(unicode(user))
 		self.signal_command.emit('showPopupThing',
 				                 {'message': 'You have received a new note',
 				                  'timeout': 6000,
@@ -239,16 +236,15 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 					self._parent.currentPage().reloadGridFromPage()
 
 	def _addButtons(self):
-		LOG.nag('')
 		def button(icon, tip, clicked, fixedSize=None):
 			fixedSize = fixedSize or (30, 16)
-			return Button(self._parent, '', icon,
-						  flat=True, fixedSize=fixedSize,
-						  toolTip = tip,
-						  clicked = clicked,
-						  parentLayout = lay)
+			return qtw.PushButton(self._parent, '', icon,
+								  flat=True, fixedSize=fixedSize,
+								  toolTip = tip,
+								  clicked = clicked,
+								  parentLayout = self.horizontalLayout_3)
+
 		lay = self.horizontalLayout_3
-		Button = qtw.PushButton
 
 		helpButton = button(qicons.icons.kukmerke.QIcon, 'Show Help',
 				            lambda x: self._parent.setPage('Help', None))
@@ -258,27 +254,24 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 						        lambda *x: self._parent.settingsWrite())
 
 		if _OPTIONS['button_reload']:
-			reloadButtn = qshot.lib.debug.build_debug_button('reload', self.widget, lay)
+			qshot.lib.debug.build_debug_button('reload', self.widget, lay)
 
 		if _OPTIONS['button_tooltip']:
-			tooltipButton = button(qicons.icons.info_12.QIcon,
+			b = button(qicons.icons.info_12.QIcon,
 			                       'Add widget tooltips',
 			                       lambda: qth.addWidgetToolTips(self.appx.window))
-			lay.addWidget(reloadButtn)
 
 		if _OPTIONS['button_wing']:
-			reloadButtn = qshot.lib.debug.build_debug_button('wing', self.widget, lay)
+			qshot.lib.debug.build_debug_button('wing', self.widget, lay)
 
 		if _OPTIONS['button_debug']:
-			debugButton = button(qicons.icons.firebug_16.QIcon, 'Debug', None)
-			debugButton.setMenu(misc.DebugMenu(self.toolMenu, self.appx))
+			b = button(qicons.icons.firebug_16.QIcon, 'Debug', None)
+			b.setMenu(misc.DebugMenu(self.toolMenu, self.appx))
 
 			def printTiming():
 				import qshot._timing as qst
 				qst.printTiming2016(clear=True)
-
 			timingButton = button(qicons.qshot.shot_retime.QIcon, 'Timing', printTiming)
-			debugButton.setMenu(misc.DebugMenu(self.toolMenu, self.appx))
 
 		if _OPTIONS['button_logwindow']:
 			logButton = button(qicons.icons.log.QIcon, 'Logging!', None)
@@ -286,28 +279,20 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			logButton.setMenu(levelMenu)
 
 		if _OPTIONS['button_restart']:
-			restartButtn = setup_restart_button(self.parent(), self.appx)
-			lay.addWidget(restartButtn)
+			# egg, will this mapped to correct app on restart?
+			button(qicons.actions.undo_grey_16.getQIcon(), 'Restart',
+					lambda *x: self.appx.restart(exit=True))
 
 		if _OPTIONS['button_duplicate']:
-			newButtn = setup_new_qshot_button(self.parent(), self.appx)
-			lay.addWidget(newButtn)
-
-		self.bugButton = button(qicons.icons.bug.getQIcon(), 'Report Bug',
-				                lambda *x: misc.report_bug(self._parent, self._parent),
-				                (30, 36))
-		self.bugButton.hide()
+			button(qicons.actions.duplicate_window.getQIcon(), 'Start new Qshot',
+					lambda *x: self.appx.restart(exit=True))
 
 		lay.addWidget(self.login_button)
-
-		##import _gui_deprecated
-		##_gui_deprecated.setupLinkMenuButtons(self, lay)
 		lay.addWidget(self.toolButton)
 
-	def _add_test_db_warning(self):
+	def _addDatabaseInfo(self):
 		LOG.nag('')
 		warnings = []
-
 		path = __file__.replace('\\','/')
 		dev_version = ''
 		if qshot.deploy_config and qshot.deploy_config.QSHOT3_MASTER not in path:
@@ -324,18 +309,31 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			self.test_db_warning.setStyleSheet('color:red; font-size:20; '
 						                      'font-weight:bold; text-align:right')
 			self.test_db_warning.setText(' - '.join(warnings))
-		#elif dev_version:
-		#	self.test_db_warning.setStyleSheet('color:grey; font-size:18;font-weight:bold')
-		#	self.test_db_warning.setText(' - '.join(warnings))
-		else:
-			self.test_db_warning.setStyleSheet('color:grey; font-size:18;font-weight:bold')
-			self.test_db_warning.setText('database: %s' % qshot.database_config._mysql_hostname)
+		#else:
+		#	self.test_db_warning.setText('database: %s' % qshot.database_config._mysql_hostname)
 
 		if dev_version or qshot.database_config.test_db:
 			self.test_db_warning.setToolTip(path+'\n'+qshot.get_environment()['text'])
 
-	def _add_projectMenu(self):
-		LOG.nag(str(projectmenu))
+	def _addGitInfo(self):
+		def setLabel():
+			text = self._gitProcess.readAllStandardOutput().data().decode().strip()
+			if text and text!='master':
+				if text=='develop':
+					text = 'dev'
+				lineBreak = '\n' if self.test_db_warning.text() else ''
+				text =  'Qshot %s version%s%s' % (text, lineBreak, self.test_db_warning.text())
+				self.test_db_warning.setText(text)
+
+		#git branch --show-current
+		p = self._gitProcess = QtCore.QProcess()
+		p.readyReadStandardOutput.connect(setLabel)
+		gitdir = (qshot.PACKAGE_ROOT if Path(qshot.PACKAGE_ROOT, '.git').exists()
+				  else _qshot_bootstrap.deploy_config.ROOT)
+		command = 'git -C "%s" branch --show-current' % gitdir
+		p.start(command)
+
+	def _addProjectMenu(self):
 		self.projectMenu = projectmenu.ProjectMenu(self.projectButton,
 				                                   self.projectButton)
 		self.projectButton.setMenu(self.projectMenu)
@@ -343,7 +341,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		self.appx.gui.set_widget_stylesheet('header_projectButton', self.projectButton)
 
 	def _addToolMenu(self, parent):
-		LOG.nag('')
 		menu = misc.ConfigMenu(parent, self.appx)
 		menu.signal_command.connect(self.signal_command)
 		menu.signal_restore_defaults.connect(self.appx.preferences2018.clear_preferences)
@@ -360,7 +357,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 
 		This is kind'a broken...
 		"""
-		LOG.nag('')
 		def _mousePressEvent(widget, event):
 			if event.button() == Qt.LeftButton:
 				if self._parent.isMaximized():
@@ -391,7 +387,6 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 		bar.mouseMoveEvent = lambda event: _mouseMoveEvent(bar, event, self._parent)
 
 	def _setStyleSheet(self):
-		LOG.nag('')
 		setStyle = self.appx.gui.set_widget_stylesheet
 		setStyle('headerStyle',  self.top_navBar_scrollArea, 'topHeader')
 		setStyle('headerStyle',  self.subTopBar,             'subHeader')
@@ -407,7 +402,7 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 			.setStyleSheet('QMenu{{background-color:rgb({0},{0},{0})}}'\
 				           .format(dark_colors.look.colors.window))
 
-	def _update_projectbutton(self, project, showCow=True):
+	def _updateProjectButton(self, project, showCow=True):
 		LOG.nag(project['code'])
 		if project['code'] in ('qshot_test_project', 'momme'):
 			if not hasattr(self, 'movieLabel'):
@@ -424,13 +419,11 @@ class Header(QtCore.QObject, qshot_ui.Ui_MainWindow):
 				self.logoButton.show()
 
 		self.projectMenu.setProject(project, blockSignals=True)
-		#self.logoButton.setIconSize(QtCore.QSize(60, 60))
 
 		import qshot.api.project as api_project
 		icon = api_project.get_project_logo(project['code'])
 		if icon:
 			self.logoButton.setIcon(icon.QIcon)
-			#if project['code'] in ('kutoppen', 'kutoppen2', 'reven'):
 			self.logoButton.setIconSize(QtCore.QSize(60, 50))
 		else:
 			self.logoButton.setIcon(qicons.qvisten.qvisten_logo_black.getQIcon())
@@ -486,14 +479,11 @@ class ProjectNavBar(object):
 
 	def projectChanged(self, project):
 		projectname = (project['code'] if project else None)
-		LOG.nag(projectname)
+		LOG.nag('projectChanged %s' % projectname)
 		hideTabs = ['Home', 'Task', 'Scene', 'Cutlist', 'Playlist',
 		            'Cut', 'Take', 'Movie', 'Render', 'Slate']
 
-		hideOverride = []
-		if 1:#projectname and 1:#projectname in qsconfig.projects.show_movie(self.pagety):
-			LOG.nag('Show Movie tab')
-			hideOverride.append('Movie')
+		hideOverride = ['Movie']
 
 		if projectname in ('kardemommeby',): # dbconfig
 			hideOverride.append('Slate')
@@ -527,13 +517,13 @@ class ProjectNavBar(object):
 		# have them in the gui to maintain the spacing
 		self._header.previousButton.setIcon(qicons.Icon('boom').QIcon)
 		self._header.nextButton.setIcon(qicons.Icon('boom').QIcon)
+		LOG.nag('Show/hide Project navbar buttons %s %s' % (hideTabs, hideOverride))
 
 	def contextMenuEvent(self, entity_type, event, button):
 		self._projectMenu.ENTITY_TYPE = entity_type
 		self._projectMenu.exec_(event.globalPos())
 
 	def setCheckedLink(self, pageType, blockSignals=True):
-		LOG.nag('')
 		name = 'pageLink_'+str(pageType)
 		for k, v in self._header.__dict__.items():
 			if k.startswith('pageLink_') and isinstance(v, QtGui.QPushButton):
@@ -704,38 +694,7 @@ class QTextMovieLabel(QtGui.QLabel):
 		p.end()
 
 	def sizeHint(self):
-		##fm = QtGui.QFontMetrics(self.font()) # fm.width(self._text)
 		return QtCore.QSize(self._movieWidth + 6, self._movieHeight)
-
-
-def setup_restart_button(parent, APPX):
-	# egg, will this mapped to correct app on restart?
-	import qshot.application
-	isinstance(APPX, qshot.application.QshotApp)
-	button = qtw.PushButton(parent,
-		                    flat=True,
-		                    fixedSize=(30, 16),
-		                    objectName = parent.objectName()+'/restart_button',
-		                    icon = qicons.actions.undo_grey_16.getQIcon(),
-		                    tip = 'Restart')
-	# BUG @93493 App.connect_signal not working here - wrong args passed to lambda
-	##APPX.connect_signal(button.clicked,
-	##                    lambda *x: APPX.restart(exit=True, pyw=not qshot.DEV))
-	button.clicked.connect(lambda *x: APPX.restart(exit=True))
-	return button
-
-def setup_new_qshot_button(parent, APPX):
-	# egg, will this mapped to correct app on restart?
-	button = qtw.PushButton(parent, flat = True,
-		                    fixedSize = (30, 16),
-		                    objectName = parent.objectName()+'/new_qshot_button',
-		                    icon = qicons.actions.duplicate_window.getQIcon(),
-		                    tip = 'Start new Qshot')
-	# BUG @93493 App.connect_signal not working here - wrong args passed to lambda
-	##APPX.connect_signal(button.clicked,
-	##                    lambda *x: APPX.restart(exit=False, pyw=True))
-	button.clicked.connect(lambda *x: APPX.restart(exit=False, pyw=True))
-	return button
 
 def _setupRestartWarning(window):
 	"""

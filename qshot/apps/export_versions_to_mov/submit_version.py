@@ -24,11 +24,6 @@ LOG = loggers.getLogger('qshot.apps...submit_versions')
 
 
 def get_versions(project, versions, shots, seqs, steps, exclude_steps):
-	def is_ids(values):
-		is_int = True
-		for val in values:
-			if any([not x.isdigit() for x in val]):
-				return False
 
 	filters = []
 	if project:
@@ -36,6 +31,10 @@ def get_versions(project, versions, shots, seqs, steps, exclude_steps):
 			filters.append(['project_id', 'is', project])
 		else:
 			filters.append(['projectname', 'is', project])
+	else:
+		projects = api.find('Project', status='Active')
+		filters.append(['project_id', 'is', [x['id'] for x in projects]])
+
 
 	for code_column, id_column, values in [('seqname', 'sequence_id', seqs),
 										   ('shotname', 'shot_id', shots),
@@ -186,10 +185,11 @@ def _get_audio(v):
 
 def _argparse():
 	def baaalllzz(value):
-		if value.endswith(','):
-			value = value[:-1]
-		if all([x.isdigit() for x in value]):
-			return int(value)
+		if value:
+			if value.endswith(','):
+				value = value[:-1]
+			if all([x.isdigit() for x in value]):
+				return int(value)
 		return value
 
 	# Get the default Qshot argparser

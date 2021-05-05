@@ -1040,7 +1040,7 @@ p, li { white-space: pre-wrap; }
                           <number>0</number>
                          </property>
                          <item>
-                          <widget class="TagEditor" name="f_tagstr">
+                          <widget class="TagEditor1" name="f_tagstr">
                            <property name="minimumSize">
                             <size>
                              <width>0</width>
@@ -1531,7 +1531,7 @@ p, li { white-space: pre-wrap; }
                         </layout>
                        </item>
                        <item>
-                        <widget class="TagEditor" name="f_sm_puppet">
+                        <widget class="TagEditor1" name="f_sm_puppet">
                          <property name="minimumSize">
                           <size>
                            <width>0</width>
@@ -1886,7 +1886,7 @@ p, li { white-space: pre-wrap; }
                             </layout>
                            </item>
                            <item>
-                            <widget class="TagEditor" name="f_sm_prop_anim">
+                            <widget class="TagEditor1" name="f_sm_prop_anim">
                              <property name="minimumSize">
                               <size>
                                <width>110</width>
@@ -3488,7 +3488,7 @@ QPushButton::pressed {
    <header>qshot.qgrid2.gridCombo</header>
   </customwidget>
   <customwidget>
-   <class>TagEditor</class>
+   <class>TagEditor1</class>
    <extends>QListWidget</extends>
    <header>qshot.gui.widgets.tagEditor</header>
   </customwidget>

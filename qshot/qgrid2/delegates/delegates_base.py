@@ -787,7 +787,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 							rect = QtCore.QRect(header.sectionViewportPosition(colNum)-26, 5,
 								                header.sectionSize(colNum), 20)
 
-							pen = QtGui.QPen(QtGui.QColor('grey')) # light if light theme
+							pen = QtGui.QPen(QtGui.QColor('lightblue')) # light if light theme
 							pen.setWidthF(0.6)
 							painter.setPen(pen)
 							painter.drawText(rect, Qt.AlignRight | Qt.AlignTop, str(sumValue)) # col[0] + '.' +

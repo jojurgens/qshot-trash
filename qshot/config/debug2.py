@@ -1,11 +1,10 @@
 import os as _os
-from beta import API_REORGANIZE
 from _qshot_bootstrap import DEV as _DEV, LOCATION as _LOCATION
 
 WARNINGS   = {'api': False}
 EXCEPTIONS = {'api': False}
 
-class PRINTING:
+class PRINTING(object):
 	enabled = False
 	Box_ShotData_applyPrefs = enabled
 	qgrid_data_inited_rows = enabled

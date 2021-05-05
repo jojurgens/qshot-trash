@@ -15,7 +15,7 @@ from qshot import Path
 from qshot.lib import qpath
 import qshot.thumbnail
 import paths
-import qconfig.environment as qenv
+import qshot.config.environment as qenv
 IMAGEMAGICK = qenv.get_imagemagick()
 
 from qshot import PRINT

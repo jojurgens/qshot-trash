@@ -117,7 +117,7 @@ def BuildBoxQuery__FIND(what, taskSidebarGuiValues, logger):
                 columns = columns,
                 qq_group_by = [qq_group_by],
                 dates = (filters.get(c.t_dates)
-	                     if qshot.beta.task_datefilters else None),
+	                     if tsb_debug.TASK_DATEFILTERS else None),
                 text_search = filters[c.sidebar_textSearch],
                 query_name = 'q::task.sidebar.BuildBoxQuery (%s)' % what)
 	# this included exclude_omitted = False -  why would we do that?
@@ -180,7 +180,7 @@ def getGuiValues(SELF, caller):
 	    c.t_steps_asset:      [x.sourcedata['code']
 	                           for x in gui.boxes[c.t_steps_asset].getBoxSelected()],
 	    c.t_dates:            (gui.boxes[c.t_dates].get_filters('get_gui_values')
-	                           if qshot.beta.task_datefilters else None),
+	                           if tsb_debug.TASK_DATEFILTERS else None),
 	    c.t_workStatusesOnly: gui.boxes[c.t_status].workStatusesOnly.isChecked(),
 	    c.t_showType_asset:   gui.show_what.show_asset.isChecked(),
 	    c.t_showType_other:   gui.show_what.show_other.isChecked(),
@@ -210,7 +210,7 @@ def getSidebarFilters(taskSidebarGuiValues, caller):
 	f[c.t_steps_shot]      = gui_values.get(c.t_steps_shot)
 	f[c.t_steps_asset]     = gui_values.get(c.t_steps_asset)
 	f[c.t_dates]           = (gui_values.get(c.t_dates)
-	                          if qshot.beta.task_datefilters else None)
+	                          if tsb_debug.TASK_DATEFILTERS else None)
 	f[c.t_workStatusesOnly]= gui_values.get(c.t_workStatusesOnly)
 	#c.t_showType_asset:   gui.show_what.show_asset.isChecked(),
 	#c.t_showType_other:   gui.show_what.show_other.isChecked(),

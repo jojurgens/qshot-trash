@@ -118,7 +118,7 @@ def startup(applyStyle='', getQtModules=False):
 
 # -----------------------------------------------------------------------------
 
-class _SplashScreenDummy:
+class _SplashScreenDummy(object):
 	VISIBLE = False
 	def showMessage(self, *x, **xx): pass
 	def show(self, *x, **xx): pass
@@ -255,7 +255,7 @@ def show_qshot_splashscreen(filename=_SPLASHSCREEN_PATH, qshot_version='', apply
 	return qapp, SPLASH
 
 def _show_splashscreen(filename=_SPLASHSCREEN_PATH):
-	from _qshot_bootstrap import _PYSIDE2
+	from _init_qt import _PYSIDE2
 	SPLASH = None
 	if '\\' in filename	or '/' in filename:
 		splash_pix_path = filename

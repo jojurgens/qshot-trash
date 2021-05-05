@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 from __future__ import print_function
+from qsix import *
 import time
 
 if __name__=='__main__':
@@ -14,9 +15,6 @@ import qshot.api.slate as api_slate
 from qshot.sql.model import Slate, Shot, Task, Take, Note
 import qshot.sql.events
 import qshot.sql.helpers as sqh
-
-from six import (string_types, text_type, integer_types, binary_type,
-				 viewitems, viewkeys, viewvalues)
 
 ##DRY_RUN = 'dev' in __file__.lower()
 DRY_RUN = False

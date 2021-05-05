@@ -9,11 +9,10 @@ import qshot
 import qshot.constants as c
 import qshot.scratch
 import qshot.config as CONFIG
-import qconfig.environment as qenv
+import qshot.config.environment as qenv
 import qshot.loggers2
 from qshot.lib.qpath import Path
 from qshot.lib.dicts import sdict
-import qshot.lib.qrender_util as util
 from qshot.programs.rv import _AudioPath
 
 LOG = logging.getLogger(__name__)

@@ -12,6 +12,7 @@ from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.core
 from entity_grid import PageGrid, GridInject
+
 import qshot.loggers2 as loggers
 LOG = loggers.getLogger(loggers.getLogName(__file__))
 
@@ -265,7 +266,7 @@ def saveTask2018(self, args):
 
 	if tasks:
 		if self.page_type=='Task':
-			self.pageGrid.updateRows(tasks)
+			self.pageGrid.gridUpdater.updateRows(tasks, caller='saveTask2018') # qclock
 		else:
 			injectData = {}
 			for t in tasks:

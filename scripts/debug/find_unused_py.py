@@ -2,6 +2,7 @@
 Seardy for Python files where no corresponding pyc file exists - indicating
 that perhaps it's no longer in use
 """
+from __future__ import print_function
 import time
 tm = time.time()
 if __name__=='__main__':
@@ -25,7 +26,7 @@ def main():
 		if any([f.endswith(x) for x in ('_deprecated.py','_trash.py', '_ui.py')]):
 			continue
 		if not (f+'c').exists():
-			print f
+			print(f)
 if __name__ == '__main__':
 	main()
 

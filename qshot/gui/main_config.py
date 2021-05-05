@@ -14,7 +14,7 @@ from qshot.core.preferences import check_type, set_preference_value
 import qshot.loggers2 as loggers
 _PREFSLOG = loggers.getLogger('qshot.PREFS.main_config')
 
-DRAGDROP_HACK_USJA_BUSJA = {}
+_DRAGDROP_GLOBAL_PREFS_HACK = {}
 _marker = object
 
 class GuiConfig(object):
@@ -154,14 +154,14 @@ class GuiConfig(object):
 
 		settings['last_version_used'] = qshot.__version__.split(' ')[0]
 		# QS2, APRIL 2018
-		#if settings.get('last_version_used') != qshot.__version__.split(' ')[0]:
-		#	settings['last_version_used'] = qshot.__version__.split(' ')[0]
-		#	# such a goddamn hack
-		#	self._deleteOutdatedSettings(qsettings, settings)
+		##if settings.get('last_version_used') != qshot.__version__.split(' ')[0]:
+		##	settings['last_version_used'] = qshot.__version__.split(' ')[0]
+		##	# such a goddamn hack
+		##	self._deleteOutdatedSettings(qsettings, settings)
 
-		if settings.get('doc_version') != qshot.__doc_version__:
-			# Show docs on startup if they have been updated since last session
-			settings.pop('initial_page', None)
+		##if settings.get('doc_version') != qshot.__doc_version__:
+		##	# Show docs on startup if they have been updated since last session
+		##	settings.pop('initial_page', None)
 
 		if os.getenv('QSHOT_SQLITE'):
 			settings.pop('initial_page', None)
@@ -179,8 +179,11 @@ class GuiConfig(object):
 			settings['dragDrop'] = self._defaults['dragDrop']
 
 		# hack hack hack hack hack hack hack hack hack hack
-		if not DRAGDROP_HACK_USJA_BUSJA:
-			DRAGDROP_HACK_USJA_BUSJA.update(settings['dragDrop'])
+		for k, v in settings['dragDrop'].items():
+			if v=='nukeReadNode':
+				settings['dragDrop'][k] = 'movie'
+		global _DRAGDROP_GLOBAL_PREFS_HACK
+		_DRAGDROP_GLOBAL_PREFS_HACK = settings['dragDrop']
 
 		if os.getenv('QSHOT_SQLITE'):
 			prj = 'demo_project' # fix another day
@@ -197,9 +200,9 @@ class GuiConfig(object):
 			# If spanking new db, no project exists
 			settings['initial_project'] = None
 
-		if os.getenv('QSHOT_SQLITE'):
-			settings.pop('initial_project', None)
-			settings.pop('initial_page', None)
+##		if os.getenv('QSHOT_SQLITE'):
+##			settings.pop('initial_project', None)
+##			settings.pop('initial_page', None)
 
 		_fix_string_bools(settings)
 		self.savedQsettings = settings

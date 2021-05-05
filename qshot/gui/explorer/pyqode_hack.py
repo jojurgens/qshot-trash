@@ -2,8 +2,8 @@ import sys
 import qshot
 from qshot.qt import QtGui, QtCore, QtGui
 
-sys.path.append(r'C:\qvisten_pipeline\pyqode.core-source')
-sys.path.append(r'C:\qvisten_pipeline\python\pyqode.qt')
+sys.path.insert(1, r'S:\pipeline\qscripts\vendor3\python\pyqode\pyqode.core')
+sys.path.insert(2, r'S:\pipeline\qscripts\vendor3\python\pyqode\pyqode.qt')
 from pyqode.core import api
 from pyqode.core import modes
 from pyqode.core import panels

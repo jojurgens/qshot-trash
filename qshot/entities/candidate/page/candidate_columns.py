@@ -2,7 +2,7 @@
 from qshot.qgrid2.columns import Column
 import qshot.qgrid2.columns as qgrid_columns
 from qshot.loggers2 import getLogger
-import qshot.gui.widgets.tagEditor as tagEditor2
+from qshot.gui.widgets import tagEditor
 from qshot.gui.columns.misc_columns import InterestDelegate
 from qshot.api.cache import GigaCache
 import qshot.entities.candidate
@@ -54,15 +54,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig):#import qshot.qgrid2.grid_delegat
 		    ('interview',         '',                 'datetime', False,  {'hidden': True, 'multiEdit':True}),
 			('job_ad',            'Job Ad Text',      'str',      True,   {                'multiEdit':True}),
 			('from_when',         'Available From',   'datetime', False,  {'hidden': True, 'multiEdit':True}),
-
-		    #tagEditor2.Column(),
-		    #tagEditor2.Column(code='position_tags',  nicename='COCKSHIT'),
-		    #tagEditor2.Column(code='worked_at_tags', nicename='FUCKYOU'),
 			('additional_info',   '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 		    ('strengths',         '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
+		    tagEditor.TagColumn1(),
 		    ('years_experience',  '',               'int',  True,   {'hidden': True, 'multiEdit':True}),
-		    #('sent_mail',         '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
-		    #('assign_to',         '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 		    ('main_text',         '',               'str',  True,   {                'multiEdit':True}),
 			('url_cv',            '',               'str',  True,   {'hidden': True, 'multiEdit':True}),
 			('url_showreel',      '',               'str',  True,   {'hidden': True, 'multiEdit':True}),

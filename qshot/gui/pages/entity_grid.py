@@ -17,6 +17,7 @@ class PageGrid(qgrid_controller.Controller):
 	# Class inherits from qgrid_controller.Controller, which serves NO purpose
 	# at the moment. Just considering whether to combine the two
 	_log = loggers.getLogger(_LOGNAME+'.PageGrid')
+	_dataSavedSignal = QtCore.Signal(object)
 
 	def __init__(self, APPX, DADDY,
 	             page_type = '',
@@ -51,8 +52,6 @@ class PageGrid(qgrid_controller.Controller):
 		self.projectname = projectname
 		self._parent_widget = parent_widget
 		self.modules = modules or {}
-		if not qshot.beta.SHARE_DATA:
-			self.ENTITY_LIST2 = []
 		self._selected_rows = []
 		self._subtabNameHack = subtabNameHack
 		self._logName = logName
@@ -93,12 +92,11 @@ class PageGrid(qgrid_controller.Controller):
 		except:
 			return rpr
 
-	if qshot.beta.SHARE_DATA:
-		@property
-		def ENTITY_LIST2(self):
-			if not self.DATA:
-				return [] # probably empty grid
-			return self.DATA.gridRows18
+	@property
+	def ENTITY_LIST2(self):
+		if not self.DATA:
+			return [] # probably empty grid
+		return self.DATA.gridRows18
 
 	# big bug: This query is goddamn slow if the sequences have no tasks! 2014-05-02
 	def __save(): pass
@@ -117,8 +115,9 @@ class PageGrid(qgrid_controller.Controller):
 		self._log.debug('%s - Data changed (%s)' % (self._logName, column))
 
 		import entity_grid_save_refactor as save
-		return save.GRID_onDataChanged(self, column, rows, value,
-									   caller, highlight, hello)
+		result = save.GRID_onDataChanged(self, column, rows, value,
+										 caller, highlight, hello)
+		self._dataSavedSignal.emit(self)
 
 	def _emit_layoutChanged(self):
 		self._log.debug('')
@@ -251,7 +250,8 @@ class GridInject(object):
 						  'save_refactor._disgustingCustomColumnHack',
 						  'shot_actions.addAssets',
 						  'slate.Page.slateUpdated',
-						  'slate.Page.takeUpdated'):
+						  'slate.Page.takeUpdated',
+						  'saveTask2018'):
 			qshot.RAISE_HELL('updateRows')
 
 		if not isinstance(updatedEntities, (list, tuple)):

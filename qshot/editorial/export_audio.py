@@ -28,7 +28,7 @@ from qshot import Path
 import qshot.loggers2 as loggers
 LOG = loggers.getLogger(loggers.getLogName(__file__))
 
-import qconfig.environment as env
+import qshot.config.environment as env
 ffmpeg = env.getenv('ffmpeg') + '/bin/ffmpeg.exe'
 RVIO   = env.get_rv(rvio_hw=True)
 

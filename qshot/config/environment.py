@@ -1,5 +1,9 @@
+"""Stuoid old trash. I think its just used to get path to ImageMagick and
+Ffmoeg - and maybe Rv. We gonna move that to studiom then delete this
+ancient file"""
 from __future__ import print_function
 import os
+
 LOCAL_CHECKOUT = ['RV', 'IMAGEMAGICK', 'FFMPEG']
 PROGRAM_DEFAULTS = [
     {'key': 'RV',               'value': 'S:/pipeline/programfiles/rv/rv-win64-x86-3.12.20',                   'help': ''},
@@ -18,7 +22,7 @@ print qrender
 print qshot
 print sys.executable
 
-import qconfig.environment as qenv
+import qshot.config.environment as qenv
 qenv.getenv('FOUNDRY_LICENSE_FILE')
 """
 
@@ -85,7 +89,7 @@ def doc():
 			              entry['help']))
 	print('-'*80)
 	print('''Examples:
->>> import qconfig.environment as qenv
+>>> import qshot.config.environment as qenv
 >>> qenv.getenv('PIPELINE')
 'S:/pipeline'
 

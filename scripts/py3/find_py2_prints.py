@@ -9,6 +9,9 @@ import qshot
 from qshot import Path
 from fnmatch import fnmatch
 
+ROOT = r'C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\packages' # qshot.PACKAGE_ROOT
+
+
 def missing_prfunc_has_brackets_and_spaces(files):
 	for f in files:
 		if f.endswith('.py'):
@@ -32,7 +35,7 @@ IGNORE = ('splashscreens','work','trash', '_deprecated',
           'spiceworks','projects','simpleGrid','demos',
           'docs_api','tank','sm','style', 'ms_project_sync',
           '_maintenance', 'maya', 'dragon', '_fake_pymel')
-IGNORE = ['sqlalchemy', 'qload', 'maya']
+IGNORE = ['sqlalchemy', 'qload', 'maya', 'work', 'trash', 'spyderlib-py26',]
 
 def find_printfix(files):
 	for f in files:
@@ -75,8 +78,8 @@ def missing_prfunc_has_spaces(files):
 
 
 if __name__=='__main__':
-	files = Path(qshot.PACKAGE_ROOT).walk(pattern=['*.py'], dirs=False)
-	missing_prfunc_has_brackets_and_spaces(files)
-	missing_prfunc_has_brackets(files)
-	missing_prfunc_has_spaces(files)
+	files = Path(ROOT).walk(pattern=['*.py'], dirs=False)
+	#missing_prfunc_has_brackets_and_spaces(files)
+	#missing_prfunc_has_brackets(files)
+##	missing_prfunc_has_spaces(files)
 	find_printfix(files)

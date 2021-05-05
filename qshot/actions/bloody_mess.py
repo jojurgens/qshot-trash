@@ -60,7 +60,9 @@ def validate_create_stepfiles(asset, step): # migrate to asset_commands
 def get_what_files_to_create(assetdir, step, assetname, default_create=True):
 	default_files   = assetpath2.ap2_default_files(  assetdir, step, assetname, default_create=True)
 	default_folders = assetpath2.ap2_default_folders(assetdir, step, assetname, default_create=True)
+	return get_what_files_to_create_deprecating_this_crap(step, default_files, default_folders)
 
+def get_what_files_to_create_deprecating_this_crap(step, default_files, default_folders):
 	# cheap hack to simpifly list
 	if (default_files and step!='design'
 	    and (len(default_folders) == 1

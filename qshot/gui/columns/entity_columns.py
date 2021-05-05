@@ -253,6 +253,12 @@ class PriorityDelegate(qgrid_delegates.BaseDelegate):
 
 class ShotNameDelegate(qgrid_delegates.BaseDelegate):
 	_colorRange = {}
+	_cachedColors3 = {
+		'lightgrey': QtGui.QColor(160, 160, 160).toRgb(),
+		'grey': QtGui.QColor('grey').toRgb(),
+		'text': QtGui.QColor(*COLORS['text']).toRgb()
+	}
+
 	def paint(self, painter, option, index):
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		painter.save()
@@ -266,47 +272,42 @@ class ShotNameDelegate(qgrid_delegates.BaseDelegate):
 		font.setBold(True)
 		painter.setFont(font)
 
-		is_parent, is_child, suffix = False, False, ''
-		if rowDataX['_cache_parent_child']:
-			if rowDataX['parent_id']:
-				is_child = True
-				suffix = ' (subshot)'
-				fontColor = QtGui.QColor('pink')
-			else:
-				is_parent = True
-				suffix = ' (parent)'
-				fontColor = QtGui.QColor('orange')
-		else:
-			fontColor = QtGui.QColor(*COLORS['text'])
-		#fontColor = QtGui.QColor(235,235,235)
-		painter.setPen(fontColor.toRgb())
+		# Solan 3 had the concept of SubShots, where one shot could be parented to another
+		# We used to have a lot of code here for counting the different types of shots
+		# Last seen in bd5a4d25e8f8102cc154e3ac053fc2ddb7ee09a3
+
+		#if rowDataX['status'] == 'omt':
+		fontColor = (self._cachedColors3['lightgrey'] if rowDataX['status'] == 'omt'
+					 else self._cachedColors3['text'])
+		#else:
+		#	fontColor = self._cachedColors3['text']
+		painter.setPen(fontColor)
 
 		r = option.rect
-
 		painter.drawText(r.x()+3,
 				         r.y() + 2,
 				         r.width() - 6,
 				         r.height() - 2,
 				         Qt.AlignLeft | Qt.AlignTop,
-				         cellDataX['display']+suffix)
+				         cellDataX['display'])
 
-		painter.restore()
+		if rowDataX['status'] == 'omt':
+			extraText = 'omitted'
+		else:
+			painter.restore()
+			fontColor = self._cachedColors3['grey']
+			painter.setPen(fontColor)
+			extraText = 'omitted'
+			extraText = '%s fr' % rowDataX['cut_duration']
 
-		if is_parent or is_child:
-			import json
-			parentchild = json.loads(rowDataX['_cache_parent_child'])
-			parent_name = parentchild['parent']['code']
-			child_names = [x['code'] for x in parentchild['children']]
-			text = 'Parent: %s\nSubshots: %s' % (parent_name, ', '.join(child_names))
-			fontColor = QtGui.QColor('grey')
-			painter.setPen(fontColor.toRgb())
-
-			painter.drawText(r.x() + 6,
-				             r.y() + 20,
-				             r.width() - 6,
-				             r.height() - 2,
-				             Qt.AlignLeft | Qt.AlignTop,
-				             text)
+		painter.drawText(r.x() + 6,
+						 r.y() + 20,
+						 r.width() - 6,
+						 r.height() - 2,
+						 Qt.AlignLeft | Qt.AlignTop,
+						 extraText)
+		if rowDataX['status'] == 'omt':
+			painter.restore()
 		self.drawGrid(painter, option, index, colConfigX)
 
 

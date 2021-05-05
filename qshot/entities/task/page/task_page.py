@@ -1,5 +1,11 @@
 import os, sys, time
 _total_time = time.time()
+
+##if __name__=='__main__':
+##	# -sqlite -create_demo_project -sqlite_file C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qclock.db
+##	sys.argv = [sys.argv[0], '-sqlite', '-create_demo_project',
+##				'-sqlite_file', 'C:\\qvisten_pipeline\\QSHOT_DEPLOY-DEV\\qshot-dev\\qclock.db']
+
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.gui.pages.entity_page as entity_page
 import qshot.gui.pages.playback
@@ -22,11 +28,11 @@ class Page(entity_page.EntityPage,
 	    },
 	    'pageConfig2017': {
 	        'sidebar_width': 240,
-	        'has_details': 1,
+	        'has_details': True,
 	        'hello': 'sldkslkd30iw3 (%s)' % __file__,
 	    },
 	    'gridConfig2017': {
-	        'defaultGrouping': 'link',
+	        'defaultGrouping': 'step', # qclock
 	        'thumbnailRatio': 1.77777777
 	    }
 	}
@@ -127,13 +133,12 @@ def launch(parent=None, splashscreen=None):
 		splashscreen.hide()
 		splashscreen.deleteLater()
 
-	#gui.show()
+	gui.show()
 	return appi, gui
 
 if __name__=='__main__':
 	import qshot.application
 	qshot.application.EntityWindow.task(has_sidebar=True,
-	                                    has_notes=True,
-	                                    has_movie=False,
+	                                    #has_notes=True,
 	                                    auto_load=True,
 	                                    has_subtabs=False)
