@@ -53,7 +53,7 @@ class RowStore(object):
 		try:
 			self.items_by_id = dict((x.itemRowSourceData['id'], x) for x in self.items)
 		except:
-			qshot.RAISE_HELL('items_by_id')
+			qshot.RAISE_HELL('Row data missing id column')
 
 	def clear(self):
 		self._log.debug('')

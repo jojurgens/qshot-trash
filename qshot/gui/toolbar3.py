@@ -70,7 +70,6 @@ class ToolBar(QtGui.QToolBar):
 
 	def apply_settings(self):
 		pass
-		pass
 
 	_addToolBarItemsFirst = lambda x: x.addItemsFirst() # find usages helper
 	def addItemsFirst(self):
@@ -82,11 +81,6 @@ class ToolBar(QtGui.QToolBar):
 	_addToolBarItems = lambda x: x.addItems() # find usages helper
 	def addItems(self):
 		pass
-
-	def add_items_first(self):
-		qshot.RAISE_HELL('Use addItemsFirst')
-	def add_items(self):
-		qshot.RAISE_HELL('Use addItems')
 
 	@qshot.catch_errors
 	def _addToolBarItemsLast(self):

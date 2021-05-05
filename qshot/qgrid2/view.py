@@ -502,7 +502,10 @@ class _DragDropMixin(QtCore.QObject):
 
 	def _dragAcceptable(self, event):
 		draggedType = str(event.mimeData().data('entity_type'))
-		pageType = str(self.CONTROLLER.page_type)
+		try:
+			pageType = self.CONTROLLER.page_type
+		except:
+			pageType = self.CONTROLLER.gridConfig['config_page']['page_type']
 		if str(event.mimeData().data('dragSource')) == str(id(self)) and (draggedType, pageType) != ('Slate', 'Slate'):
 			# Mouse is over view that drag originated from.
 			return False

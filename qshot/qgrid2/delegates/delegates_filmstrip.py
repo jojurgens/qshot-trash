@@ -254,11 +254,6 @@ if 1:
 		if rowDataX.get('entity_type')==qshot.constants.GALLERY and VIEW_TYPE=='boxView':
 			_paintGalleryIcons(self, index, rowDataX, painter, w, x, y, borderX1, borderY)
 
-		if (rowDataX.get('entity_type') in ('Shot', 'Slate')
-		    and rowDataX['projectname']==qshot.KARDEMOMMEBY
-		    and _USER in ('Jo', 'Angel', 'Morten.S')):
-			_paintShotIcons(self, option, index, rowDataX, painter, w, x, y, borderX1, borderY)
-
 		if showQuicktimeIcon:
 			_paintQuicktimeIcon(self, painter, w, x, y, borderX1, borderY)
 
@@ -596,6 +591,8 @@ if 1:
 			                 Qt.AlignLeft|Qt.AlignTop, text)
 
 
+	# Paint text or icons on thumbnail. Not in use, but keep it for a rainy day
+	"""
 	def _paintShotIcons(self, option, index, data, painter, w, x, y, borderX1, borderY):
 		if data['entity_type']=='Shot':
 			focalLength = data['sm_focallength']
@@ -625,7 +622,7 @@ if 1:
 		if moco:
 			painter.drawText(QtCore.QRect(rightPos, topPos, 12, 12),
 		                     Qt.AlignLeft|Qt.AlignTop, 'M')
-
+	"""
 
 	def _paintQuicktimeIcon(self, painter, w, x, y, borderX1, borderY):
 
