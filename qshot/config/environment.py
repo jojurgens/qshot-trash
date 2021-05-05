@@ -167,7 +167,7 @@ def get_rv(local_first=True, errors='warn', rvio=False, rvio_hw=False,
 	else:
 		rv = _get_programdir('RV', local_first, errors)
 	if rvio:
-		return "S:/pipeline/programfiles/rv/rv-win32-x86-3.12.20/bin/rvio.exe"
+		return "S:/pipeline/programfiles/rv/rv-win64-x86-64-7.8.0/bin/rvio_hw.exe"
 	elif rvio_hw:
 		return rv + '/bin/rvio_hw.exe'
 	elif exe:

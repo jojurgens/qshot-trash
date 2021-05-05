@@ -286,16 +286,13 @@ def _do_cut(cut, options, i, rvio=False):
 
 
 def _do_hud(cut, options):
-	try:
+	if '_entity' in cut:
 		huds = overlay_hud.Huds(cut, options)
 		cut.update(huds.text)
-	except Exception as err:
-		huds = overlay_hud.Huds(cut, options)
-		cut.update(huds.text)
+	else:
 		cut.update({'metadata': '',
 		            'hud_bottom_left':'',
-		            'hud_bottom_right':'',
-		            'fuckfail': repr(err)})
+		            'hud_bottom_right':''})
 
 if __name__=='__main__':
 	session(cutlist).startfile()
