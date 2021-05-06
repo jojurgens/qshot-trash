@@ -356,7 +356,7 @@ def _set_name_and_count_columns(slate, what, commit=True):#, entities):
 
 
 def _set_shot_slatenames_slatecount(shot, dry_run=False, echo=False):
-	shotslates = [sl for sl in shot.slates if sl.status not in ('omt', 'purge')]
+	shotslates = [sl for sl in shot.slates if sl.status not in ('omt', 'purge', 'purg')]
 	shotslates = sorted(set(shotslates), key=lambda x: x.code)
 	slatenames = ' '.join([sl.code for sl in shotslates])
 
