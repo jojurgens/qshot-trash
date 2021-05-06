@@ -185,10 +185,7 @@ def _thumbnail_hack(f, is_maya_file, only_pub_exists):
 		elif not f['dev']['exists']:
 			f['thumbnail'] = MISSING_FILES_THUMBNAIL
 
-
 if 1:
-
-
 	def loadSnapshotList(sourceData, just_the_path=False,
 	                     fuckingHackOhMyGod=None):
 		publishevents1 = []
@@ -221,33 +218,12 @@ if 1:
 			x['PROJECTFILE_WHORE_HACK'] = sourceData
 			x['fuckingHackOhMyGod'] = fuckingHackOhMyGod
 		return publishevents
-		# Removed Sabeltann hack from here.
-		# From September to December on Sabel, PublishEvents weren't registered
-		# on shots, so need to look for them in the actual snapshot folder
 		#-----------------------------------------------------------------------
 		##""" HACKY CODE ALERT - PublishEvents sorting"""
 		### `code` column is replaced with a number counting from newest record and down
 		### worst hack of the week, to get sorting to work
 		##shatapp = dict((x['sourcefile_date'], x) for x in publishevents)
 		###-----------------------------------------------------------------------
-        ##
-		##import fnmatch
-		##if (isinstance(sourceData, basestring)
-		##    and fnmatch.fnmatch(sourceData, '*sabeltann*footage*')):
-		##	_sabelSnapshotFailureFix(sourceData, shatapp)
-		###dates.reverse()
-        ##
-		##dates = sorted(shatapp.keys())
-		##files2 = []
-		##for i, d in enumerate(dates):
-		##	x = shatapp[d]
-		##	#x['SORT_FIELD'] = str(d)
-		##	x['_CODE'] = x['code']
-		##	x['code'] = '%05d' % i
-		##	files2.append(x)
-		##files2.reverse()
-		##return files2
-
 
 	def load_assetlist(self, projectname, show_quicklinks=True):
 		LOG.info("AssetTocWidget.load('%s')" % projectname)
@@ -287,47 +263,6 @@ if 1:
 
 		widget.expandToDepth(0)
 		return assets
-
-"""
-def load_seqlist(projectname, widget, self):
-	LOG.info('')
-	shots = requests.load_seqlist_shots(projectname)
-
-	seqs = {}
-	for s in shots:
-		seq_entry = {'id': s['sequence_id'], 'code': s['seqname']}
-		seqs.setdefault(s['seqname'], {'shots':[], 'seq': seq_entry})
-		seqs[s['seqname']]['shots'].append(s)
-
-	seqFolderItem = QtGui.QTreeWidgetItem(widget)
-	seqFolderItem.setIcon(0, qicons.actions.nounproject_folder_open.QIcon)
-	#seqFolderItem.setData(0, Qt.DisplayRole, 'Sequences')
-	seqFolderItem.setData(1, Qt.DisplayRole, 'Shots')
-
-	allShotsItem = QtGui.QTreeWidgetItem(seqFolderItem)
-	allShotsItem.setIcon(0, qicons.actions.nounproject_folder_open.QIcon)
-	allShotsItem.setData(1, Qt.DisplayRole, 'All Shots')
-
-	for seqname in sorted(seqs.keys()):
-		data = seqs[seqname]
-		stupidHack = ('Sequence', data['seq']['id'],data['seq']['code'])
-		seqItem = QtGui.QTreeWidgetItem(seqFolderItem)
-		seqItem.setIcon(1, qicons.shotgun.MocapTake.QIcon)
-		seqItem.setData(1, Qt.DisplayRole, seqname)
-		seqItem.setData(1, Qt.EditRole, stupidHack)
-		self.lazyAssModelHack[stupidHack] = data['seq']
-
-		for s in data['shots']:
-			stupidHack = ('Shot',s['id'],s['code'])
-			shotItem = QtGui.QTreeWidgetItem(seqItem)
-			shotItem.setData(1, Qt.DisplayRole, s['code'])
-			shotItem.setData(1, Qt.EditRole, stupidHack)
-			self.lazyAssModelHack[stupidHack] = s
-
-			shotItem2 = QtGui.QTreeWidgetItem(allShotsItem)
-			shotItem2.setData(1, Qt.DisplayRole, s['code'])
-			shotItem2.setData(1, Qt.EditRole, stupidHack)
-"""
 
 USE_CACHE = None
 def fetch_assets_tasks(projectname):

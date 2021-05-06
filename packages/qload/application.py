@@ -102,8 +102,8 @@ class QloadApp(qshot.core.application.Application):
 		if operation == HOOKS.publish:
 			self.show_qpublish()
 
-		elif operation=='register_custom_file':
-			self.register_custom_file(**args)
+		#elif operation=='register_custom_file':
+		#	self.register_custom_file(**args)
 
 		elif operation=='reloadAfterSettingCurrentFile':
 			self.window._reloadWindow()
@@ -202,7 +202,7 @@ class QloadApp(qshot.core.application.Application):
 			if self.window:
 				# I've worked very hard to make this as confusing as possible.
 				# Did I do a good job?
-				context = data['context'] or self.context # huh?
+				context = data.get('context', self.context) # huh?
 				##self.window.mainTab.loadShit([data['entity']], context)
 				self.window.mainTab.loadShit([context.entity], context)
 		else:
@@ -239,8 +239,8 @@ class QloadApp(qshot.core.application.Application):
 			for f in files:
 				args =  {'filepath': f,
 					     'context': self.app.context}
-				x = self.app._commands._execute_command(HOOKS.register_existing_file,
-				                                        f, self.app.context)
+				x = self.app._commandManager._execute_command(HOOKS.register_existing_file,
+															  f, self.app.context)
 				result.append(x)
 			return result
 

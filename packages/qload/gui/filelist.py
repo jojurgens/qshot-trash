@@ -230,20 +230,20 @@ class MainWidget(_mainWidgetBase):
 			return
 		if self.currentIndex()==1:
 			rows = rows['selectedRowsData']
-		if not rows:
-			snapshotPanel.clear()
-			return
 
-		publishEvents = load.loadSnapshotList(rows[0],
-		                                      fuckingHackOhMyGod=rows[0]['id'])
+		if rows:
+			publishEvents = load.loadSnapshotList(rows[0], fuckingHackOhMyGod=rows[0]['id'])
 
-		if self.currentIndex()==0:
-			self.groupedViewWidget.publishEvents.load(publishEvents)
+			if self.currentIndex()==0:
+				self.groupedViewWidget.publishEvents.load(publishEvents)
+			else:
+				snapshotPanel.clear()
+				snapshotPanel.content.pageGrid.LOADER.fillGrid(publishEvents,
+															   emit_selection_changed=True,
+															   caller='_onFileListClicked_old/load snapshots')
 		else:
-			snapshotPanel.clear()
-			snapshotPanel.content.pageGrid.LOADER.fillGrid(publishEvents,
-		                                                   emit_selection_changed=True,
-		                                                   caller='_onFileListClicked_old/load snapshots')
+			snapshotPanel.clear() # not sure which method to use where - fix later
+
 	def onDoubleClick(self, *args):
 		if self.currentIndex()==0:
 			self.itemDoubleClicked.emit(args[0])

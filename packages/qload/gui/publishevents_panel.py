@@ -169,6 +169,7 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	    },
 	    'pageConfig2017': {
 	        'sidebar_width': 280,
+	        'has_toolbar': True,
 	        'gridViews-2017': ['grid'],
 	        'has_subtabs': False,
 	    },

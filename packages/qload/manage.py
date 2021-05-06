@@ -77,17 +77,16 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 		parent = qshot.qt.getWindowParent()
 
 	# First initialize the application
-	appi = application.QloadApp(overrides=overrides.OVERRIDES,
-								project=_PROJECTNAME)
+	app = application.QloadApp(overrides=overrides.OVERRIDES, project=project)
 	application.QloadApp._reload_app = reload_app
 
 	# Initialize the gui
 	gui = window.PublishedWindow(parent)
 	# Connect app and gui
-	gui.bootstrap(appi)
+	gui.bootstrap(app)
 
 	# actions.CommandManager needs window (crap)
-	appi._install_commands()
+	app._install_commands()
 
 	# Build the gui
 	gui._build()
@@ -95,18 +94,21 @@ def launch(parent=None, show=True, project=_PROJECTNAME):
 	# Show it
 	if show:
 		gui.show()
-	gui.resize(appi.preferences2018.window_width,
-	           appi.preferences2018.window_height)
+	gui.resize(app.preferences2018.window_width,
+	           app.preferences2018.window_height)
+
+
+	app._install_commands(qt_parent=window) # This is stupid and confusing
 
 	# Due to a generally depressing level of laziness among the QLoad
 	# programmers (me), we need to set the project *first* when initing the
 	# application, and again after building the gui, in order to make the gui
 	# update correctly
-	appi.set_project(appi.project, force=True)
+	app.set_project(app.project, force=True)
 
 	qshot.qt.style.applyQshotStyle(gui)
 
-	return appi, gui
+	return app, gui
 
 
 def reload_app(current):
@@ -114,7 +116,7 @@ def reload_app(current):
 	qshot.lib.refresh.refresh()
 	restarts = application.QloadApp.__restarts__
 
-	appi = application.QloadApp(parent_app = current._parent_app,
+	app = application.QloadApp(parent_app = current._parent_app,
 		                          parent_widget = current._parent_widget,
 		                          projectname = current._default_project,
 	                              registry=current.registry,
@@ -122,21 +124,21 @@ def reload_app(current):
 	application.QloadApp.__restarts__ = restarts + 1
 
 	for k in ('registry', 'window', 'project', 'context'):
-		setattr(appi, k, getattr(current, k))
+		setattr(app, k, getattr(current, k))
 
 	application
-	appi._install_commands()
+	app._install_commands()
 
 	import qshot.gui.main_config as cnf
 	#cnf.__shared_state = {}
-	appi.config_global = cnf.GuiConfig(appi.window, appi)
+	app.config_global = cnf.GuiConfig(app.window, app)
 
-	for name, things in appi.registry.connected_dict.items():
+	for name, things in app.registry.connected_dict.items():
 		for thing in things:
 			if hasattr(thing, 'appx'):
-				thing.appx = appi
+				thing.appx = app
 			elif hasattr(thing, 'APP_HACK'):
-				thing.APP_HACK = appi
+				thing.APP_HACK = app
 
 	for  k in ['engine',
 		       '_commands',
@@ -155,20 +157,20 @@ def reload_app(current):
 				warnings.warn(repr(err))
 	current.__dict__ = {}
 
-	title = appi.window.windowTitle().split(' [App restart: ')[0]
-	appi.window.setWindowTitle('%s [App restart: %i]' % (title, restarts))
+	title = app.window.windowTitle().split(' [App restart: ')[0]
+	app.window.setWindowTitle('%s [App restart: %i]' % (title, restarts))
 
-	LOG.info('Reloaded %s' % appi)
-	appi.__dict__.setdefault('_deleted', [])
-	for dlg in appi.registry.things['screenGrabDialog']:
-		appi._deleted.append(dlg)
+	LOG.info('Reloaded %s' % app)
+	app.__dict__.setdefault('_deleted', [])
+	for dlg in app.registry.things['screenGrabDialog']:
+		app._deleted.append(dlg)
 		dlg.deleteLater()
-	appi.registry.things['screenGrabDialog'] = []
+	app.registry.things['screenGrabDialog'] = []
 
-	return appi
+	return app
 
 def _main():
-	appi, gui = launch(project='kardemommeby')
+	app, gui = launch(project='kardemommeby')
 	_splashscreen.hide()
 	_splashscreen.deleteLater()
 	if 'coverage' in sys.argv:
