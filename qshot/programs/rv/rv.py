@@ -24,7 +24,8 @@ RV_DEFAULTS = {
     'outfps': 24,
     'outgamma': 1.0,
     'rthreads': 6,
-    'quality': 0.9
+    'quality': 0.9,
+    'codec': 'avc1' # not used and outdated!
 }
 
 

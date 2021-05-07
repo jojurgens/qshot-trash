@@ -2,8 +2,8 @@
 """
 Slightly older than gui2.py. In gui2, some functionality has been moved to moviedrop.MovieDropApp
 """
-from __future__ import print_function
-# Fatal Python error: GC object already tracked
+from __future__ import print_function, absolute_import
+
 import os, time
 import subprocess, pprint
 from random import randint
@@ -32,9 +32,10 @@ import qshot.lib.debug
 
 from qshot.lib.qpath import Path
 import qshot.thumbnail.image as image
-import ui.export_movie_ui as ui
-import output_paths
-import export
+
+from .ui import export_movie_ui as ui
+from . import output_paths
+from . import export
 
 RELOAD = False
 
@@ -258,8 +259,8 @@ class ExportMovieWindow(FunkyWindow):
 		self.gui.setupUi(self)
 		if not self.args['allow_drop']:
 			self.gui.groupBox_scan_folders_options.hide()
-		self.setupUi_after() # 3.0
-		self.initSlots_after()
+		#self.setupUi_after() # 3.0
+		#self.initSlots_after()
 
 	def show(self):
 		super(ExportMovieWindow, self).show()
@@ -498,7 +499,7 @@ class ExportMovieWindow(FunkyWindow):
 
 	def scan(self, files):
 		self.__debug('')
-		import imseq
+		from . import imseq
 		if RELOAD: reload(imseq)
 
 		filetypes = []
@@ -995,9 +996,9 @@ class ExportMovieWindow(FunkyWindow):
 
 		settings = self.get_settings()
 
-		if CONFIG.IS_DEV:
-			print('settings_save:')
-			pprint.pprint(settings)
+		#if CONFIG.IS_DEV:
+		#	print('settings_save:')
+		#	pprint.pprint(settings)
 
 		qsettings = QtCore.QSettings(*self._app_id)
 		for k, v in settings.items():
@@ -1505,10 +1506,3 @@ def main(splashscreen=None, MEGA=None):
 ##	            output = 'default',
 ##	            dark=True)
 ##	ExportMovieWindow.launch(**ARGS)
-
-
-if __name__=='__main__':
-	import qshot
-	import qshot.core
-	APP = qshot.core.Application(id_2018=[qshot.__id2__, 'MovieDrop'])
-	ExportMovieWindow.launch(standalone=True, dark=True,  MEGA = APP)
