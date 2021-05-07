@@ -11,9 +11,11 @@ if __name__ == '__main__':
 	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
 	del _here, _x, _imp
 
-	# -sqlite -create_demo_project -sqlite_file C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qclock.db
-	sys.argv = [sys.argv[0], '-sqlite', '-create_demo_project',
-				'-sqlite_file', 'C:\\qvisten_pipeline\\QSHOT_DEPLOY-DEV\\qshot-dev\\qclock.db']
+
+	# run with SqLite. Doesn't work with OmniBar
+	### -sqlite -create_demo_project -sqlite_file C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qclock.db
+	##sys.argv = [sys.argv[0], '-sqlite', '-create_demo_project',
+	##			'-sqlite_file', 'C:\\qvisten_pipeline\\QSHOT_DEPLOY-DEV\\qshot-dev\\qclock.db']
 
 import qshot
 from qshot.qt import QtGui, QtCore, Qt
@@ -122,7 +124,7 @@ class Summary(QtGui.QWidget):
 				self.ui.l_selected.setText('')
 
 		if tasks:
-			totaTotal = sum([(t['worked2'] or 0) for t in tasks])
+			totaTotal = sum([(t['hours'] or 0) for t in tasks])
 			self.ui.l_total.setText('Total: %.1f hrs' % totaTotal)
 		else:
 			self.ui.l_total.setText('')
@@ -174,36 +176,42 @@ class QClockWindow(QtGui.QMainWindow):
 		self.innerLayout.addWidget(self.summaryWIdget)
 		#self.summaryWIdget.setFixedHeight(89)
 
-	def injectQshot(self, grid):
+	def injectQshot(self, toolbar, grid):
 		self.grid = grid
 		self.summaryWIdget.grid = grid
-		self.innerLayout.insertWidget(0, grid.VIEW)
+		self.innerLayout.insertWidget(0, toolbar)
+		self.innerLayout.insertWidget(1, grid.VIEW)
+		toolbar.megaWidget.userLabel.hide()
+		toolbar.megaWidget.userWidget.hide()
+		toolbar.megaWidget.addButton.setText('Add')
+		toolbar.view_buttons_controller.qclockHideHack()
 
-if __name__=='__main__':
-	sys.argv = [sys.argv[0], '-sqlite', '-create_demo_project',
-				'-sqlite_file', 'C:\\qvisten_pipeline\\QSHOT_DEPLOY-DEV\\qshot-dev\\qclock.db']
+def demo():
 	qshot.startup.create_demo_project()
 	qapp = QtGui.QApplication([])
 	from qshot.qt import style
 	style.applyQshotStyle()
 	#style.applyQshotStyle()
-	qshotWindow = application.EntityWindow.task(has_sidebar=False,
-												has_details=False,
-												#has_movie=False,
-												auto_load=True,
-												##has_text_search=False,
-												##has_add_entity = None,
-												##has_edit_entity = None,
-												##has_open_dir =   None,
-												has_tabs = False,
-												hasDetailsForm = None,
-												#has_retire = None,
-												#has_editMenu = None,
-												#has_toolBar=False,
-												has_subtabs=False,
-												has_right_sidebar=False,
-												exec_=False,
-												show=False)
+	qshotWindow = application.EntityWindow.taskwork(has_sidebar=False,
+													has_details=False,
+													#has_movie=False,
+													auto_load=True,
+
+													viewLayout_box = True,
+													viewLayout_card = True,
+													##has_text_search=False,
+													##has_add_entity = None,
+													##has_edit_entity = None,
+													##has_open_dir =   None,
+													has_tabs = False,
+													hasDetailsForm = None,
+													#has_retire = None,
+													#has_editMenu = None,
+													has_toolBar=True,
+													has_subtabs=False,
+													has_right_sidebar=False,
+													exec_=False,
+													show=False)
 	#qshotWindow.show()
 	qshot.wing()
 
@@ -217,17 +225,20 @@ if __name__=='__main__':
 	qshotWindow.page.QCLOCK_HACK = True
 
 	grid = qshotWindow.page.PANELS._mainGrid()
-	window.injectQshot(grid)
-	window.resize(475, 741)
+	window.injectQshot(qshotWindow.page.PANELS.mainPage.toolBar,
+					   qshotWindow.page.PANELS._mainGrid())
+	window.resize(570, 741)
 	window.show()
 
 	page = qshotWindow.page
-	filters = {'asset_only': True,
-			   'conditions': {'conditions': [['status', 'is', ['ip', 'rej', 'rdy']],
-                               ['link_type', 'is', 'Asset'],
-                               ['usernames', 'is', [u'Hans-kristian']],
-							   ],
-                'operator': 'and'}}
+	filters = {'conditions': {'conditions': [{'_hello': u'standalone/TaskWork/SideBar/bx/projectname/e789',
+                                'conditions': [['projectname',
+                                                'is',
+                                                [u'kardemommeby']]],
+                                'operator': 'all'},
+                               {'_hello': u'standalone/TaskWork/SideBar/bx/username/e789',
+                                'conditions': [['username', 'is', [u'Jo']]],
+                                'operator': 'all'}]}}
 	page.loadManager.gigaLoad(filters, caller='_initialLoad>')
 
 	window.summaryWIdget.page = page

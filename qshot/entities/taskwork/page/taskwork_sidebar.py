@@ -60,3 +60,10 @@ class SideBar(sidebar.SideBar):
 	def _getProjects(self):
 		users = api.execute_query('SELECT projectname FROM TaskWork')
 		return sorted(set([x['projectname'] for x in users]))
+
+	def getSidebarFilters(self, caller=''): # overridden by task_sidebar
+		return super(SideBar, self).getSidebarFilters(caller)
+		#msg = '%s-SideBar.get_filters() - called from %s' \
+		#    % (self.config_page['page_type'], caller)
+		#self._log.debug(msg)
+		#return sbf.getSidebarFilters(self, caller)

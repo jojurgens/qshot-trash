@@ -223,10 +223,13 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 		current_event_state = qshot.sql.events.NO_EVENTS2
 		qshot.sql.events.NO_EVENTS2 = not kwargs['events']
 
-	if kwargs['entity_type']=='Columnschema':
+	entity_type = kwargs['entity_type']
+	if entity_type=='Taskwork':
+		entity_type = 'TaskWork' # wtf
+	if entity_type=='Columnschema':
 		table = m.TABLES['ColumnSchema'] # hack
 	else:
-		table = m.TABLES[kwargs['entity_type']]
+		table = m.TABLES[entity_type]
 
 	# Fetch SqlAlchemy records for all entitities specified in `changes`
 	ids = sorted(set([x['id'] for x in kwargs['changes']]))
@@ -239,7 +242,7 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 	result = {
 	    qc.api_changedvalue: {},
 	    constants.UNCHANGED: {},
-	    qc.ENTITY_TYPE: kwargs['entity_type'],
+	    qc.ENTITY_TYPE: entity_type,
 	    'events_logged': kwargs['events']}
 
 	for change in kwargs['changes']:
@@ -254,7 +257,7 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 			    'record': record,
 			    'boohoo': i,
 			    'columns': {},
-			    'entity_type': kwargs['entity_type']
+			    'entity_type': entity_type
 			}
 
 			# Set the values in the change dict on the record object
@@ -285,7 +288,7 @@ def _update_declarative(entity_type, changes, events, commit, precommit):
 					##else:
 					# Todo: Check for this *before* we start modifying the SqlAlchemy records
 					raise qshot.exc.ArgumentError('got multiple entries for column %s on %s %i' \
-				                              % (colname, kwargs['entity_type'], record.id))
+				                              % (colname, entity_type, record.id))
 
 				entry['columns'][colname] = {constants.OLD_VALUE: value_orig,
 				                             constants.NEW_VALUE: value}

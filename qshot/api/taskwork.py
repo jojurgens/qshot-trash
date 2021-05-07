@@ -40,7 +40,8 @@ def find_or_create(user, task=None, entity=None, step='', date=None,
 		work = work[0]
 		new = False
 	else:
-		work = TaskWork(code = task.code, #'%s-%s-%s' % (task.projectname, task.code, date),
+		work = TaskWork(code = task.code.replace('_'+task.step, ''), #'%s-%s-%s' % (task.projectname, task.code, date),
+						_thumbnail = task._thumbnail,
 						task=task, user=user, username=user.shortname,
 						project=task.project, date=date, step=task.step)
 		work.add_to_session(True)

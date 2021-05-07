@@ -240,6 +240,7 @@ class User(_b.EntityBase, DeclarativeBase,
 	name          = sq.Column(sq.Unicode(77), default=u'')
 	active        = sq.Column(sq.Boolean,     default=1)
 	assign_tasks  = sq.Column(sq.Boolean,     default=1)
+	qshot_user    = sq.Column(sq.Boolean,     default=1)
 	email         = sq.Column(sq.String(64),  default='')
 	email_private = sq.Column(sq.String(64),  default='')
 	retired       = sq.Column(sq.Boolean,     default=0)
@@ -1487,7 +1488,18 @@ CREATE TABLE `taskwork` (
 ) ENGINE=InnoDB AUTO_INCREMENT=22209 DEFAULT CHARSET=utf8mb4;
 """
 if qshot.QCLOCK_HACK:
-	class TaskWork(_b.EntityBase, DeclarativeBase, _b.ProjectLink_mixin):
+	class TaskActivity(_b.EntityBase, DeclarativeBase,
+					   _b.ProjectLink_mixin,
+					   _b.Thumbnail_mixin):
+		__tablename__ = 'TaskActivity'
+		fm = sq.Column(sq.Integer)
+		fm_project_id =  sq.Column(sq.Integer)
+		step = sq.Column(sq.String(32))
+		asset_type = sq.Column(sq.String(32))
+
+	class TaskWork(_b.EntityBase, DeclarativeBase,
+				   _b.ProjectLink_mixin,
+				   _b.Thumbnail_mixin):
 		__tablename__ = 'TaskWork'
 		#_no_events = True
 
@@ -1500,6 +1512,7 @@ if qshot.QCLOCK_HACK:
 		step    = sq.Column(sq.String(32), info={'no_events': True})
 		hours   = sq.Column(sq.Float)
 		comment = sq.Column(sq.String(1024), info={'no_events': True})
+		status  = sq.Column(sq.String(32))
 		#project_id = sq.Column(sq.Integer) # not relation
 	sqh.setup_one_to_many(Task, TaskWork, backref='work')
 	sqh.setup_one_to_many(User, TaskWork, backref='work')

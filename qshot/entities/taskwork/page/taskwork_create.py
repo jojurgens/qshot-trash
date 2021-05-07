@@ -18,7 +18,7 @@ class MegaNiceWidget(QtGui.QWidget):
 		with qtw.HBoxLayout(self) as layout:
 			with qtw.VBoxLayout() as lay:
 				if LABELS_ABOVE:
-					qtw.Label('User', styleSheet='color:lightgrey')
+					self.userLabel = qtw.Label('User', styleSheet='color:lightgrey')
 				w = self.userWidget = SelectUserButton(self)
 				w.setup(qshot.LoggedInUser.name.lower())
 				lay.addWidget(w)
