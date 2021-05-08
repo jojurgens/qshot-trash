@@ -341,11 +341,11 @@ QGroupBox::indicator:unchecked:disabled{
 """
 
 QLINEEDIT = """
+/*QLineEdit {{
+    border: 1px solid rgb({0},{0},{0});
+}}*/
+""".format(65)
 
-QLineEdit {
-    border: 1px solid rgb(90,90,90);
-}
-"""
 def default_stylesheet(darkstyle=DARKSTYLE, reload_css=False, plastique=True):
 	import dark_stylesheet as css
 	LOG.debug('Get default_stylesheet (dark=%s)' % darkstyle)

@@ -44,9 +44,9 @@ KNOWN_MISSING = [
 	'Hilde-Marie D. Sorensen',
 	'Arnt C. Scheele',
 	'Simen Mustvedt',
-	# , ,    
-	#"Svein Otto Vesteng", ,    
-	# 
+	# , ,
+	#"Svein Otto Vesteng", ,
+	#
 ]
 
 META = [
@@ -117,14 +117,14 @@ def main(test = False):
 				qcode = res.name
 			if 1 or source == "failed":
 				print("{:4} {:30} {:15} {:30}".format(id, unicode(fmname).encode("utf8"), source, qcode))
-			if not test and res:
-				# ACTUALLY WRITE TO QSHOT
-				if not res.fm:
-					#print("{:4} {:30} {:15} {:30}".format(id, unicode(fmname).encode("utf8"), source, qcode))
-					res.fm_shortname = name
-					res.fm_nickname = nickname
-					res.fm = id
-					res.commit()
+##			if not test and res:
+##				# ACTUALLY WRITE TO QSHOT
+##				if not res.fm:
+##					#print("{:4} {:30} {:15} {:30}".format(id, unicode(fmname).encode("utf8"), source, qcode))
+##					res.fm_shortname = name
+##					res.fm_nickname = nickname
+##					res.fm = id
+##					res.commit()
 	print("Notes:\n" + '\n'.join(NOTES))
 
 if __name__ == '__main__':
