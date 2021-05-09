@@ -398,14 +398,6 @@ class EntityPage(object):
 
 	def __grid(self): pass
 
-	def _updateGridRowsFromPage(self, updatedEntities, highlight=False,
-								caller='', destroyCache=True, blockSignals=False):
-		args = locals().copy(); args.pop('self')
-		updater = self.PANELS._mainGrid().gridUpdater
-		from qshot.gui.pages.entity_grid import GridInject
-		isinstance(updater, GridInject) # navigation helper
-		updater.updateRows(**args)
-
 	def reloadWholeShit(self):
 		"""Reload grid and sub tabs. I think this is implemented in a million ways,
 		let's try to make a single function for it"""

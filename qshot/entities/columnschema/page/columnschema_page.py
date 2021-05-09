@@ -79,7 +79,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 		self._log.debug(what)
 		if what == 'duplicate_entry':
 			new = qshot.api.duplicate.duplicate(args['firstSelected'])
-			self.pageGrid.insertGridRows([new.extract()])
+			# This used to call self.pageGrid.insertGridRows()
+			# but that method has been deprecated. Changed to using updateRows(),
+			# but will test later
+			self.pageGrid._gridUpdateRows([new.extract()], insertNew=True)
 		elif what == 'delete_entry':
 			import qshot.api.retire as retire
 			retire.retire('ColumnSchema', args['selected'])
@@ -121,7 +124,10 @@ class Page(qshot.gui.pages.entity_page.EntityPage):
 	        qshot.constants.dialogs.CREATE_ENTITY, args)
 	"""
 	def createdConfig(self, entities):
-		self.pageGrid.gridUpdater.insertGridRows(entities)
+		# This used to call self.pageGrid.insertGridRows()
+		# but that method has been deprecated. Changed to using updateRows(),
+		# but will test later
+		self.pageGrid._gridUpdateRows(entities, insertNew=True)
 
 class ColumnSchemaWindow(QtGui.QMainWindow):
 	def __init__(self, parent, APPX):
