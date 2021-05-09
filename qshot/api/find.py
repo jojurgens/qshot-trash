@@ -327,6 +327,12 @@ def _gui_find(*args, **kwargs):
 	kwargs.pop('map_entity', None)
 	return _fnd(map_entity=False, *args, **kwargs)
 
+def _gui_find_one(*args, **kwargs):
+	"""Route all queries from Qshot gui through here, to simplify debugging"""
+	#if 'map_entity' in kwargs:
+	#	raise qshot.ArgumentError('Cannot pass map_entity to _gui_find')
+	kwargs.pop('map_entity', None)
+	return find_one(gui_query=True, *args, **kwargs)
 
 def _sanitize_find_arguments(args):
 	for k in ('exclude_omitted', 'master_versions', 'return_old', 'return_new',

@@ -11,9 +11,10 @@ import warnings
 import qshot
 from qshot.sql.model import TaskWork
 from . import find, find_one, _base, task as api_task
+from .find import _gui_find_one
 
 def find_or_create(user, task=None, entity=None, step='', date=None,
-				   return_entity=True, commit=True):
+				   return_type='gui', commit=True):
 	if entity:
 		entity  = _base.resolve(entity['entity_type'], entity)
 	if task:
@@ -38,6 +39,8 @@ def find_or_create(user, task=None, entity=None, step='', date=None,
 						project=task.project, date=date, step=task.step)
 		work.add_to_session(True)
 		new = True
-	if return_entity:
-		return find_one('TaskWork', id=work.id), new
-	return work, new
+
+	#if return_type=='declarative':
+	#	return work
+	#else:
+	return _gui_find_one('TaskWork', id=work.id), new

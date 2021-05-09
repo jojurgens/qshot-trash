@@ -116,7 +116,7 @@ def create_asset_step_files(widget, rows, create_rootdir=False, error_callback=N
 	sourcedata = rows[0].sourcedata
 	if sourcedata['entity_type']=='Task':
 		from qshot import api
-		assetdata = api.find_one('Asset', id=sourcedata['asset_id'], map_entity=False)
+		assetdata = api._gui_find_one('Asset', id=sourcedata['asset_id'])
 		task = sourcedata
 		step = task['step']
 	else:
