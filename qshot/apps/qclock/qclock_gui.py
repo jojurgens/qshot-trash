@@ -184,7 +184,6 @@ class QClockWindow(QtGui.QMainWindow):
 		toolbar.megaWidget.userLabel.hide()
 		toolbar.megaWidget.userWidget.hide()
 		toolbar.megaWidget.addButton.setText('Add')
-		toolbar.view_buttons_controller.qclockHideHack()
 
 def demo():
 	qshot.startup.create_demo_project()
@@ -209,7 +208,7 @@ def demo():
 													#has_editMenu = None,
 													has_toolBar=True,
 													has_subtabs=False,
-													has_right_sidebar=False,
+													#has_right_sidebar=False,
 													exec_=False,
 													show=False)
 	#qshotWindow.show()

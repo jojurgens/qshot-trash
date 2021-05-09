@@ -18,13 +18,17 @@ class Page(entity_page.EntityPage):
 	    },
 	}
 	def _command_delegator(self, what, args):
-		self._updateGridRowsFromPage([args['work']], insertNew=True)
-		if args['new']:
-			# Temp fix for refreshing model after inserting or updating row
-			self.pageGrid._onDisplayDataBuilt(self.pageGrid.DATA)
-		ids = [args['work']['id']]
-		self.pageGrid.scrollToById(ids)
-		self.pageGrid._slectRowsById(ids, emitSelectionChanged=True)
+		if what=='created_taskwork':
+			self._updateGridRowsFromPage([args['work']], insertNew=True, caller='TaskWork.'+what)
+			if args['new']:
+				# Temp fix for refreshing model after inserting or updating row
+				self.pageGrid._onDisplayDataBuilt(self.pageGrid.DATA)
+			ids = [args['work']['id']]
+			self.pageGrid.scrollToById(ids)
+			self.pageGrid._slectRowsById(ids, emitSelectionChanged=True)
+		else:
+			super(Page, self)._command_delegator(what, args)
+
 
 if __name__=='__main__':
 	import qshot.application

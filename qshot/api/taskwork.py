@@ -12,6 +12,7 @@ import qshot
 from qshot.sql.model import TaskWork
 
 from . import find, find_one, _base, task as api_task
+from .find import _gui_find_one
 
 from qshot.loggers2 import getLogger, getLogName, TIMING_QUERY
 LOG = getLogger(getLogName(__file__))
@@ -47,8 +48,7 @@ def find_or_create(user, task=None, entity=None, step='', date=None,
 		work.add_to_session(True)
 		new = True
 
-	if return_entity:
-		return find_one('TaskWork', id=work.id), new
-	#	return work
-	#else:
-	return _gui_find_one('TaskWork', id=work.id), new
+	if return_type=='declarative':
+		return work
+	else:
+		return _gui_find_one('TaskWork', id=work.id), new

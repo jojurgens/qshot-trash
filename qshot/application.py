@@ -321,10 +321,14 @@ class EntityWindow(QtGui.QDialog):
 
 	@classmethod
 	def launch(cls, pageClass, exec_=True, icon=None, windowTitle='', **kwargs):
-		import qshot.qt.launch
+		qshot._RUNNING_QLOAD_FILTHY_MAP_ENTITY_HACK = True # auto map entity
+		try:
+			from qshot.qt.launch import launch
+		except ImportError:
+			from qshot.qt.window import launch
 
-		instance = qshot.qt.launch.launch(cls, dark=True, pageClass=pageClass,
-										  exec_=False, **kwargs)
+		instance = launch(cls, dark=True, pageClass=pageClass,
+						  exec_=False, **kwargs)
 		if icon:
 			instance.setWindowIcon(icon)
 		else:

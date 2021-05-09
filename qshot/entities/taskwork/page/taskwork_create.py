@@ -116,7 +116,7 @@ def create_taskwork_entry(user, entity, step):
 	print("qshot.api.taskwork.create_taskwork(user={user},"
 		  " entity={entity}, step='{step}')".format(**args))
 	#return qshot.api.taskwork.create_taskwork(**args)
-	work, new = qshot.api.taskwork.find_or_create(return_entity=True, **args)
+	work, new = qshot.api.taskwork.find_or_create(return_type='entdict', **args)
 	return work, new
 
 

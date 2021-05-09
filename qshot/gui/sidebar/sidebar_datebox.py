@@ -20,6 +20,7 @@ class DateBox(sidebar_box2.Box2):
 	signal_box_is_dirty = QtCore.pyqtSignal(bool)
 	signal_box_changed_2015 = QtCore.pyqtSignal()
 	import qshot.ui.sidebar_datebox.sidebar_date_ui as _ui_file
+	import qshot.ui.sidebar_datebox.sidebar_assetfile_date_ui as _ui_file
 
 	_log = _loggers.getLogger('qshot.SIDEBAR.taskbox.DateBox')
 
