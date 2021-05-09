@@ -17,7 +17,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 		    ('hours',       '',  'float',    True,   {'singleClick': True}),
 		    ('project_id',  '',  'int',      False,  {'hidden': True}),
 		    ('task_id',     '',  'int',      False,  {'hidden': True}),
-		    ('Comment',     '',  'str',      True,   {}),
+		    ('comment',     '',  'str',      True,   {'singleClick': True}),
 		]
 
 		self.args = {

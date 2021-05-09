@@ -336,6 +336,14 @@ class EntityWindow(QtGui.QDialog):
 			instance.setWindowIcon(icons2.film.clapper_green.QIcon)
 		instance.setWindowTitle(windowTitle or instance.page.page_type)
 
+		import qshot.lib.qdebug as qdb
+		for hotkey, callback in [('Alt+R', qdb.refresh),
+								 ('Alt+W', qdb.wing)]:
+			action = QtGui.QAction(instance)
+			action.setShortcut(hotkey)
+			action.triggered.connect(callback)
+			instance.addAction(action)
+
 		if exec_:
 			from qshot.qt import set_windows_app_id
 			set_windows_app_id('EntityWindow')

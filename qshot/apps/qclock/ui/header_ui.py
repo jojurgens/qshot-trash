@@ -134,7 +134,7 @@ class Ui_Form(object):
 
 	def retranslateUi(self, Form):
 		Form.setWindowTitle(_translate("Form", "Form", None))
-		self.l_qlaunch.setText(_translate("Form", "QClock", None))
+		self.l_qlaunch.setText(_translate("Form", "TripleQ", None))
 
 
 if __name__ == "__main__":
