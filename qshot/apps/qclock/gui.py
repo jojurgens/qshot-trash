@@ -203,7 +203,9 @@ if __name__=='__main__':
 												has_subtabs=False,
 												has_right_sidebar=False,
 												exec_=False,
-												show=False)
+												show=False,
+												gridConfig={
+													'showSwitchWidget': False})
 	#qshotWindow.show()
 	qshot.wing()
 
@@ -240,3 +242,6 @@ if __name__=='__main__':
 	#widget.page.PANELS.injectWidget('top', header)
 
 	qapp.exec_()
+
+if __name__=='__main__':
+	demo()

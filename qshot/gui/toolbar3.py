@@ -55,7 +55,9 @@ class ToolBar(QtGui.QToolBar):
 		self._addToolBarItems()
 		self._addToolBarItemsLast()
 		self.add_spacer(1,1,True)
-		self.add_view_buttons()
+
+		if view_controller.gridConfig['showSwitchWidget']:
+			self.addViewButtons()
 
 		for widget in self.__dict__.values():
 			if hasattr(widget, 'setFocusPolicy') and not isinstance(widget, QtGui.QLineEdit):
@@ -218,7 +220,7 @@ class ToolBar(QtGui.QToolBar):
 		##else:
 		b.setIcon(qicons.apps.rv.getQIcon())
 
-	def add_view_buttons(self):
+	def addViewButtons(self):
 		if hasattr(self.page, 'fakePage'):
 			return
 		if not self.view_controller:

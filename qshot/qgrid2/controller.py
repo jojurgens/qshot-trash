@@ -116,6 +116,7 @@ class Controller(QtCore.QObject):
 		         showColumnBorders    = True,
 		         showTree             = True,
 		         showBottomBorder     = True,
+				 showSwitchWidget     = True,
 
 		         colors = None, # not implemented
 	             dark = True,
@@ -132,6 +133,8 @@ class Controller(QtCore.QObject):
 		"""
 		defaultSorting - tuple of (columnName, asc/desc) or just column name.
 		This is used if no sort column has been saved to preferences
+
+		showSwitchWidget - Show the toolbar buttons for selecting grid view, sorting etc
 		"""
 		self._log.debug('Init Grid controller (%s)' % objectName2018)
 		self.DICT = self.__dict__
@@ -181,6 +184,7 @@ class Controller(QtCore.QObject):
 			'enableDragXXX': enableDragXXX,
 			'acceptEntityDrop': acceptEntityDrop or [],
 			'htmlHeaders': htmlHeaders,
+			'showSwitchWidget': showSwitchWidget,
 
 		    #'grouping2016': grouping2016,
 		    'defaultGrouping': defaultGrouping,
@@ -207,7 +211,7 @@ class Controller(QtCore.QObject):
 				'showGridLines': showGridLines,
 				'showColumnBorders': showColumnBorders,
 				'showTree': showTree,
-				'showBottomBorder': showBottomBorder,
+				'showBottomBorder': showBottomBorder
 			}
 		}
 		self.savedSettings = _qgrid_preferences.GridPreferences(self)
@@ -470,7 +474,32 @@ class Controller(QtCore.QObject):
 				self.VIEW._emitSelectionChange('after', caller='Controller._onDisplayDataBuilt')
 			self._initialLoadDone = True
 
-	def _updateRowsOnController(self, rows, insertNew=False, refreshModel=True):
+	def updateRows(self, rowData, insertNew=False, selectNewRows=True,
+				   highlight=False, caller='', emitSelectionChanged=None):
+		"""
+		Applies updated data from list of row data to corresponding grid rows.
+		Rows that aren't already displayed are inserted i ``insertNew` is True. Only columns
+		specified in each ``rowData`` entry are modified - the rest
+		are left untouched.
+		"""
+		self._log.debug('updateRows (%i entities), caller: %s' % (len(rowData), caller))
+		if not self.DATA:
+			raise Exception('No data loaded')
+		if not isinstance(rowData, (list, tuple)):
+			rowData = [rowData]
+
+		newRows, existingRows = self.DATA._dataUpdateRows(rowData, insertNew=insertNew)
+		if newRows:
+			self._onDisplayDataBuilt(self.DATA)
+			ids = [x['id'] for x in newRows]
+			self.scrollToById(ids)
+			if emitSelectionChanged is None:
+				emitSelectionChanged = True
+			self._slectRowsById(ids, emitSelectionChanged=True)
+
+	_gridUpdateRows = updateRows
+
+	def _updateRowsOnControllerDEPRECATED(self, rows, insertNew=False, refreshModel=True):
 		"""Not much used - pretty much only when adding thumbnails"""
 		currentSelection = [x['id'] for x in self.selectedData()]
 		if not self.DATA:
@@ -482,7 +511,7 @@ class Controller(QtCore.QObject):
 			else:
 				self.load(rows)
 				return
-		new, updated = self.DATA.updateRows(rows, insertNew)
+		new, updated = self.DATA._dataUpdateRows(rows, insertNew)
 		# For rows that exist in grid, inject passed data into each row's source data.
 		# For missing rows, add them to sourceData if `insertNew` is True, or
 		#raise an exception. Matching is done on the id column
