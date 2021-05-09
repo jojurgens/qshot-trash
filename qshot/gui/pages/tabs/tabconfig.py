@@ -227,7 +227,7 @@ class TabConfig(splitTabManager.SplitTabManager):
 		                      label = ['Tasks','Related Tasks'][self._pageType in (_GALLERY, 'Task')],
 		                      icon = 'shotgun.Task',
 		                      trf_initialView = 'initialView',
-		                      trf_sortBy='SORT_FIELD',
+		                      trf_sortBy='defaultSortColumn',
 		                      trf_hello = '24rta')
 
 	def _addLinkedTakesTab(self):

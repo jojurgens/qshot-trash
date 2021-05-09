@@ -96,9 +96,7 @@ class Controller(QtCore.QObject):
 
 	             overrideSavedGrouping = False, # grouping branch only
 	             defaultGrouping = None,
-
-	             sort2016 = None,
-	             defaultSorting = None,
+	             defaultSortColumn = None,
 
 	             instaLoadThumbnails   = False,
 		         alternatingRowColors = _qgrid_config.delegate_defaults['alternatingRowColors'],
@@ -131,6 +129,10 @@ class Controller(QtCore.QObject):
 	             logName = '',
 	             **swallow
 		         ):
+		"""
+		defaultSorting - tuple of (columnName, asc/desc) or just column name.
+		This is used if no sort column has been saved to preferences
+		"""
 		self._log.debug('Init Grid controller (%s)' % objectName2018)
 		self.DICT = self.__dict__
 		super(Controller, self).__init__(parent)
@@ -182,8 +184,7 @@ class Controller(QtCore.QObject):
 
 		    #'grouping2016': grouping2016,
 		    'defaultGrouping': defaultGrouping,
-		    'sort2016': sort2016,
-		    'defaultSorting': defaultSorting,
+		    'defaultSortColumn': defaultSortColumn,
 
 		    'config_page':config_page,
 		    'focusShit':  focusShit,
@@ -539,35 +540,45 @@ class Controller(QtCore.QObject):
 		return self.grouping2018.groupConf18
 
 	def getSort(self):
-		self._log.nag('%s - Get sort' % self._logName)
 		if hasattr(self, 'MODEL'):
 			self._log.nag('%s - Get sort 1' % self._logName)
 			return self.MODEL.modelSortConfig
 
-		if 'SORT_FIELD' in self.COLUMNS: # AHCK
-			self._log.nag('%s - Get sort 2' % self._logName)
-			return {'name': 'SORT_FIELD',
-			        'num': self.COLUMNS.get('SORT_FIELD')['num'],
-			        'direction': Qt.AscendingOrder}
-
-		if self.savedSettings.sort2016:
+		if self.savedSettings.sortColumn:
 			self._log.nag('%s - Get sort 3' % self._logName)
-			if 'direction' not in self.savedSettings.sort2016: # PySide2 issue
-				self._log.warn('direction missing from saved sortConfig')
-				self.savedSettings.sort2016['direction'] = Qt.AscendingOrder
-			return self.savedSettings.sort2016
+			if 'direction' not in self.savedSettings.sortColumn:
+				qshot.RAISE_HELL('direction missing from saved sortConfig')
+				self.savedSettings.sortColumn['direction'] = Qt.AscendingOrder
+			#sortConfig['name'], sortConfig['direction'] =
+			config = self.savedSettings.sortColumn
+		elif self.gridConfig['defaultSortColumn']:
+			config = self.gridConfig['defaultSortColumn']
 		else:
-			for sortKey in ('code', 'name', 'Name'):
+			# No sorting saved or passed, figure out default sort
+			for sortKey in ('code', 'name', 'Name', 'id'):
 				if sortKey in self.COLUMNS.getColumnNames():
-					colnum = self.COLUMNS.get(sortKey)['num']
-					self._log.debug('do initial model sort by %s/%i' % (sortKey,colnum))
-					return  {'name': sortKey,
-					         'num': self.COLUMNS.get(sortKey)['num'],
-					         'direction':Qt.AscendingOrder}
-		self._log.nag('%s - Get sort 4' % self._logName)
-		return {'name':None,
-		        'num': 0,
-		        'direction': Qt.AscendingOrder}
+					config = sortKey
+
+		direction = Qt.AscendingOrder
+		if isinstance(config, dict):
+			name, direction = config['name'], config['direction']
+		elif isinstance(config, (list, tuple)):
+			name = config[0]
+			if isinstance(config[1], basestring):
+				if config[1].lower() in ('desc', 'descending'):
+					direction = Qt.DescendingOrder
+			else:
+				direction = config[1]
+		elif config:
+			name = config
+		else:
+			name
+		config2 = {
+			'name': name,
+			'num': self.COLUMNS.get(name)['num'] if name else 0,
+			'direction': direction
+			}
+		return config2
 
 	def refreshGrouping(self):
 		pass

@@ -49,7 +49,7 @@ def main():
 	grid = Controller(None,
 	                  APPX = app,
 		              objectName2018 = 'asdfasf-2.4-b',
-	                  sort2016 = 'c',
+	                  defaultSortColumn = 'c',
 		              columnConfig = [{'code': 'value1',  'datatype': 'int',  'dataSetter': dataSetter1},
 	                                  {'code': 'value2',  'dataSetter': dataSetter2},
 	                                  MyColumn('value3')])

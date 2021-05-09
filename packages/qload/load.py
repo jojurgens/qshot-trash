@@ -232,7 +232,7 @@ if 1:
 		##files2 = []
 		##for i, d in enumerate(dates):
 		##	x = shatapp[d]
-		##	#x['SORT_FIELD'] = str(d)
+		##	#x['defaultSortColumn'] = str(d)
 		##	x['_CODE'] = x['code']
 		##	x['code'] = '%05d' % i
 		##	files2.append(x)
