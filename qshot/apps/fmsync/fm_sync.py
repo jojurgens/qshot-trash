@@ -26,7 +26,8 @@ import qshot.api.user
 FM_SYNC_VERSION = "0.1"
 FM_SYNC_SIGNATURE = "fm_sync.py ({})".format(FM_SYNC_VERSION)
 
-""" 
+DRY_RUN = True
+"""
 
 TODO:
 
@@ -54,7 +55,7 @@ user.commit()
 try:
     blablabla()
 except:
-    qshot.report?exception()	
+    qshot.report?exception()
 """
 
 def prettify_primary_owner_name(name):
@@ -129,7 +130,7 @@ class Diff:
 		return { key: new_value for key, new_value, old_value in self.changes }
 
 class FMEntry:
-	"""Common code for processing instances in a database. 
+	"""Common code for processing instances in a database.
 	Type-specific stuff should go into the self.syncer-class"""
 	def __init__(self, syncer, fmdata):
 		self.syncer = syncer
@@ -141,7 +142,7 @@ class FMEntry:
 		# We only expect a single result
 		# Turn the result into None or actual results
 		assert len(res) < 2, "Multiple entries with the same FileMaker ID"
-		self.exists = len(res) == 1	
+		self.exists = len(res) == 1
 		if len(res) == 1:
 			self.qentry = res[0]
 		else:
@@ -304,8 +305,8 @@ class FMSyncBase:
 				error = True
 			if error:
 				raise NotImplemented, "Field(s) not found in qshot model"
-		# Just test if select returns any values (and if keys are correct)		
-		results = self.get_all()		
+		# Just test if select returns any values (and if keys are correct)
+		results = self.get_all()
 		# Test datawrapper
 		l = self.get_qshot_data(results)
 		for entry in l:
@@ -318,23 +319,25 @@ class FMSyncBase:
 	def update_record(self, fmentry, diff):
 		diff_dict = diff.to_dict()
 		record = fmentry.qentry
-		if hasattr(record, "updated_by_str"):
-			record.updated_by_str = FM_SYNC_SIGNATURE
-		for k, v in diff_dict.items():
-			setattr(record, k, v)
-		record.add_to_session()
-		record.commit()
+		if not DRY_RUN:
+			if hasattr(record, "updated_by_str"):
+				record.updated_by_str = FM_SYNC_SIGNATURE
+			for k, v in diff_dict.items():
+				setattr(record, k, v)
+			record.add_to_session()
+			record.commit()
 		return record
 
 	def create_new_record(self, fmentry, diff):
 		diff_dict = diff.to_dict()
 		new_record = self.QModel(fm=fmentry.fm_id)
-		if hasattr(new_record, "created_by_str"):
-			new_record.created_by_str = FM_SYNC_SIGNATURE
-		for k, v in diff_dict.items():
-			setattr(new_record, k, v)
-		new_record.add_to_session()
-		new_record.commit()
+		if not DRY_RUN:
+			if hasattr(new_record, "created_by_str"):
+				new_record.created_by_str = FM_SYNC_SIGNATURE
+			for k, v in diff_dict.items():
+				setattr(new_record, k, v)
+			new_record.add_to_session()
+			new_record.commit()
 		return new_record
 
 class ComputersSyncSpec(FMSyncBase):
@@ -374,18 +377,22 @@ class EmployeeSyncSpec(FMSyncBase):
 		if diff_dict["active"] == 0:
 			print("  User is not activated, skipping...")
 			return
-		new_record = qshot.api.user.create_user(
-			firstname = fmentry.get_fm("firstname"),
-			lastname = fmentry.get_fm("lastname"),
-			fm = fmentry.fm_id
-			)
-		if hasattr(new_record, "created_by_str"):
-			new_record.created_by_str = FM_SYNC_SIGNATURE
-		for k, v in diff_dict.items():
-			setattr(new_record, k, v)
-		new_record.add_to_session()
-		new_record.commit()
-		return new_record
+		if not DRY_RUN:
+			#print('Create %s %s %s' % (fmentry.get_fm("firstname"),
+			#						   fmentry.get_fm("lastname"),
+			#						   fmentry.fm_id))
+			new_record = qshot.api.user.create_user(
+				firstname = fmentry.get_fm("firstname"),
+				lastname = fmentry.get_fm("lastname"),
+				fm = fmentry.fm_id
+				)
+			if hasattr(new_record, "created_by_str"):
+				new_record.created_by_str = FM_SYNC_SIGNATURE
+			for k, v in diff_dict.items():
+				setattr(new_record, k, v)
+			new_record.add_to_session()
+			new_record.commit()
+			return new_record
 
 
 
@@ -402,4 +409,5 @@ def main():
 	sync.self_test()
 
 if __name__ == '__main__':
+	print(__file__)
 	main()
