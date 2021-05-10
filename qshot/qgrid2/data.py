@@ -226,7 +226,7 @@ class DisplayData(QtCore.QObject):
 		For missing rows, add them to sourceData if `insertNew` is True, or
 		raise ``qshot.exc.ArgumentError``. Matching is done on the id column'
 		"""
-		self._log.nag2('Update %i rows' % len(rows))
+		self._log.debug('Update %i rows' % len(rows))
 		if isinstance(rows, dict):
 			qshot.RAISE_HELL('Expected list of dicts')
 			rows = [rows]
@@ -249,21 +249,22 @@ class DisplayData(QtCore.QObject):
 			else:
 				old.update(new)
 
-		if newRows:
+		if newRows: # [x['code'] for x in newRows]
 			self.addRows(newRows)
 		self.emitLayoutChanged.emit()
 		return newRows, existingRows
+	_dataUpdateRows = updateRows
 
 	def addRows(self, sourceData):
-		self._log.debug('Add %i rows' % len(sourceData))
+		self._log.nag('Add %i rows' % len(sourceData))
 		if MEMORY_LEAK_FIX:
 			for rowData in sourceData:
 				row = RowDataX(rowData, self.columns)
 				self.gridRows18.append(row)
 		else:
 			for row in sourceData:
-				row['_rowSo urceData18'] = row
-				row['_rowCo lumnConfig18'] = self.columns
+				row['_rowSourceData18'] = row
+				row['_rowColumnConfig18'] = self.columns
 				row._rowCachedAttributes18 = {}
 			if not self.gridRows18:
 				self.gridRows18 = rows

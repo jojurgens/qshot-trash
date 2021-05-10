@@ -51,7 +51,7 @@ DATA = [{'project': 'MyMovie', 'type': '2 Char', 'code': 'Larry',     'status': 
         ]
 
 for i, row in enumerate(DATA):
-	row['SORT_FIELD'] = '%s/%s/%s' % (row['project'],row['type'],row['code'])
+	row['sort'] = '%s/%s/%s' % (row['project'],row['type'],row['code'])
 	row['id'] = str(i)
 
 if __name__=='__main__':
@@ -63,7 +63,8 @@ if __name__=='__main__':
 		              lazy = False,
 		              objectName2018 = 'QGridDemo-Grouping',
 	                  clearSettings = True,
-	                  sort2016 = 'c',
+	                  defaultSortColumn = 'c',
+					  defaultSortColumn='sort',
 	                  defaultGrouping = [{'column': u'project'},
 	                                     {'column': u'type'},
 	                                     {'column': u'status'}],
