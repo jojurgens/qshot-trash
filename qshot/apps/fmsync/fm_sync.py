@@ -30,7 +30,8 @@ FM_SYNC_SIGNATURE = "fm_sync.py ({})".format(FM_SYNC_VERSION)
 #           2: Print ignored/invalid entries
 #           3: Print entries with no changes
 VERBOSITY = 1
-DRY_RUN = True
+TEST_DATABASE = True
+DRY_RUN = False
 """
 
 TODO:
@@ -103,12 +104,19 @@ QFM_USER_MAP = (
 	("lastname", "lastname"),
 	("shortname", "fm_shortname"),
 	("nickname", "fm_nickname"),
-	#("phone", "phone"),				# phones are INT in filemaker. The prettify fixes it, but that's an FM bug
+	("phone", "phone"),				# phones are INT in filemaker. The prettify fixes it, but that's an FM bug
 	#("emailwork", "email")				# Too many missing in FM if you ask me
 	)
 
 
 class SQLCredentials:
+	if TEST_DATABASE:
+		from qshot.sql.database import DATABASE_SETTINGS
+		ip = DATABASE_SETTINGS['mysql_hostname']
+		user = DATABASE_SETTINGS['mysql_user']
+		pw = DATABASE_SETTINGS['mysql_password']
+		db = 'qshot4_dev'
+	else:
 	ip = "10.40.10.1"
 	user = "qa_filemaker_jo"
 	pw = "j0k3RKhy10eEvpfinTE4rqsL"
