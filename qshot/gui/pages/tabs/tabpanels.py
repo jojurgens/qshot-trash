@@ -363,7 +363,7 @@ class LinkedTasksTab(PagePanel):
 
 
 class TaskWorkTab(PagePanel):
-	__debug = loggers.getLogger(_LOGNAME+'.LinkedTasks').debug
+	__debug = loggers.getLogger(__name__+'.LinkedTasks').debug
 
 	def loadPanel(self, parentPageData, secretArg=''):
 		data = api._gui_find('TaskWork', [['task_id', 'is', parentPageData[0]['id']]])

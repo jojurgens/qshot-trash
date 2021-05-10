@@ -41,9 +41,9 @@ class PageGrid(qgrid_controller.Controller):
 		assert (isinstance(APPX, qshot.core.application.Application)
 		        or any([x in str(APPX) for x in ('PublishApp', 'QcutApp', 'QshotApp')]))
 
-		# The methods in GridInject really belong to the main PageGrid class, but we
+		# The methods in GridUpdater really belong to the main PageGrid class, but we
 		# keep them in a separate class for the time being
-		self.gridUpdater = GridInject(self)
+		self.gridUpdater = GridUpdater(self)
 
 		self.gridConfig = gridConfig
 		self.page_type = page_type
@@ -167,8 +167,8 @@ class PageGrid(qgrid_controller.Controller):
 		return errlog
 
 
-class GridInject(object):
-	_log = loggers.getLogger('qshot.LOADING.GridInject')
+class GridUpdater(object):
+	_log = loggers.getLogger('qshot.LOADING.GridUpdater')
 	def __init__(self, grid):
 		self.daddyGrid = grid
 
@@ -265,7 +265,7 @@ class GridInject(object):
 		self.daddyGrid.DATA.updateRows(updatedEntities, insertNew=insertNew)
 ##		sourceData = self.daddyGrid.sourceData()
 
-	## Deleted GridInject.updateRows_OLD_STYLE()
+	## Deleted GridUpdater.updateRows_OLD_STYLE()
 	##  last seen in a74e5548fc3f0e7fb499d387faa53d1e68632af3 - last changed May 2018
 
 	def updateThumbnail(self, id, thumbnail):
@@ -314,7 +314,7 @@ class GridInject(object):
 		self.daddyGrid.DATA.updateRows(dataNewStyle)
 		return
 
-	## Deleted GridInject.__injectColumn2017_OLD_STYLE()
+	## Deleted GridUpdater.__injectColumn2017_OLD_STYLE()
 	##  last seen in a74e5548fc3f0e7fb499d387faa53d1e68632af3 - last changed May 2018
 
 
