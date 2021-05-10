@@ -20,6 +20,7 @@ class TABNAMES:
 	take      = prefix+'Take'
 	render    = prefix+'Render'
 	publishEvents = 'PublishEvent'
+	taskWork  = 'TaskWork'
 	shotPage_linkedAssets = prefix+'assetsLinkedToShots'
 	shotPage_assetPropertyPanel = 'shotPage_shotAssetPropertyPanel'
 	seqPage_assetsLinkedToSeqs  = prefix+'seqPage_assetsLinkedToSeqs'

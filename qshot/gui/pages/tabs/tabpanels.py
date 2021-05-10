@@ -364,6 +364,19 @@ class LinkedTasksTab(PagePanel):
 		self.content.pageGrid.LOADER.fillGrid(result, caller='LinkedTasksTab.load')
 
 
+class TaskWorkTab(PagePanel):
+	__debug = loggers.getLogger(_LOGNAME+'.LinkedTasks').debug
+
+	def loadPanel(self, parentPageData, secretArg=''):
+		data = api._gui_find('TaskWork', [['task_id', 'is', parentPageData[0]['id']]])
+		self.content.pageGrid.LOADER.fillGrid(data, caller='TaskWorkTab.load')
+
+	def _pageArgs(self):
+		args = super(TaskWorkTab, self)._pageArgs()
+		args['has_toolbar'] = False
+		return args
+
+
 class GalleryPanel(PagePanel):
 	"""Feeble attempt at refactoring this godawful mess"""
 	_tabRefactor = True
