@@ -4,10 +4,7 @@ import os
 import sys
 reload(sys)
 sys.setdefaultencoding('UTF8')
-"""
-sys.path.append("C:\\code\\qshot-dev\\qshot\\")
-sys.path.append("C:\\qvisten_pipeline\\qshot_deploy\\packages\\qdebug\\")
-"""
+
 if __name__ == '__main__':
 	_here = os.path.dirname(__file__)
 	if _here == '': _here = os.getcwd()
@@ -30,7 +27,7 @@ FM_SYNC_SIGNATURE = "fm_sync.py ({})".format(FM_SYNC_VERSION)
 #           2: Print ignored/invalid entries
 #           3: Print entries with no changes
 VERBOSITY = 1
-TEST_DATABASE = True
+TEST_DATABASE = False
 DRY_RUN = False
 """
 
@@ -47,21 +44,6 @@ TODO:
 	- 	Is the stuff in QFM_USER_MAP enough to create a new user?
 		What should i use for Code?
 		QFM_COMPUTER_MAP yes
-
-
-MEMOCODE:
-user = User(firstname = firstname,
-				lastname = lastname,
-				name = name,
-				code = code)
-user.add_to_session()
-user.commit()
-
-
-try:
-    blablabla()
-except:
-    qshot.report?exception()
 """
 
 def prettify_primary_owner_name(name):
@@ -104,7 +86,7 @@ QFM_USER_MAP = (
 	("lastname", "lastname"),
 	("shortname", "fm_shortname"),
 	("nickname", "fm_nickname"),
-	("phone", "phone"),				# phones are INT in filemaker. The prettify fixes it, but that's an FM bug
+	#("phone", "phone"),				# phones are INT in filemaker. The prettify fixes it, but that's an FM bug
 	#("emailwork", "email")				# Too many missing in FM if you ask me
 	)
 
@@ -117,10 +99,10 @@ class SQLCredentials:
 		pw = DATABASE_SETTINGS['mysql_password']
 		db = 'qshot4_dev'
 	else:
-	ip = "10.40.10.1"
-	user = "qa_filemaker_jo"
-	pw = "j0k3RKhy10eEvpfinTE4rqsL"
-	db = "qa_filemaker"
+		ip = "10.40.10.1"
+		user = "qa_filemaker_jo"
+		pw = "j0k3RKhy10eEvpfinTE4rqsL"
+		db = "qa_filemaker"
 
 
 def fm_sql_connect():
@@ -251,8 +233,8 @@ class FMEntry:
 		if diff.empty():
 			return None
 		if echo:
-		for qkey, fmvalue, qvalue in diff.changes:
-				print("  {:30}  FM: {:50} QS: {:50}".format(qkey, repr(fmvalue), qvalue))
+			for qkey, fmvalue, qvalue in diff.changes:
+					print("  {:30}  FM: {:50} QS: {:50}".format(qkey, repr(fmvalue), qvalue))
 		return diff
 
 class FMSyncBase:
@@ -426,18 +408,19 @@ class EmployeeSyncSpec(FMSyncBase):
 			return new_record
 
 
-
-
 def global_self_test():
 	assert prettify_primary_owner_name("QVISTEN\\diger.ost") == "Diger Ost"
 
 
-def main():
+def main(users=True, computers=True):
 	global_self_test()
-	#sync = ComputersSyncSpec()
-	sync = EmployeeSyncSpec()
+	if computers:
+		sync1 = ComputersSyncSpec()
+		sync1.self_test()
+	if users:
+		sync2 = EmployeeSyncSpec()
+		sync2.self_test()
 	#qshot.report_message("Test", "warn")
-	sync.self_test()
 
 if __name__ == '__main__':
 	print(__file__)

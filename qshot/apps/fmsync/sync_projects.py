@@ -18,9 +18,10 @@ import qshot.sql.model as qmodel
 
 import MySQLdb
 import MySQLdb.cursors
+import fm_sync
 
 META = {
-	"qvisten", "project", "ferie"
+    "qvisten", "project", "ferie"
 }
 IGNORE = ['project']
 
@@ -28,7 +29,9 @@ MANUAL_MAP = {
     "ving_cg_assets": "ving_cg_asset",
     "aukrust_accelleratoren": "accellerator"
 }
-DRY_RUN = True
+DRY_RUN = False
+VERBOSITY = 1
+
 REPORT_TPL = '{:>6}   {:25} {:10} {:25}'
 
 def match_projects(connection=None, test=True):
@@ -91,21 +94,25 @@ def match_projects(connection=None, test=True):
 						project_entry[qshot_column] = value
 
 				if qproj.fps and qproj.fps != prj['fps']:
-					print('fps mismatch on %s - fm/qs: %s/%s' % (qproj.code, prj['fps'], qproj.fps))
+					if VERBOSITY>1:
+						print('fps mismatch on %s - fm/qs: %s/%s' % (qproj.code, prj['fps'], qproj.fps))
 				elif prj['fps'] != qproj.fps:
-					print('update fps on %s - fm/qs: %s/%s' % (qproj.code, prj['fps'], qproj.fps))
-					project_entry['resolution'] = prj['fps']
+					if VERBOSITY>1:
+						print('update fps on %s - fm/qs: %s/%s' % (qproj.code, prj['fps'], qproj.fps))
+					project_entry['fps'] = prj['fps']
 
 
 				if prj['res_width'] and prj['res_height']:
 					res = '{res_width}x{res_height}'.format(**prj)
 					if qproj.resolution and res != qproj.resolution:
-						print('resolution mismatch - %s fm/qs: %s/%s' % (qproj.code, res, qproj.resolution))
+						if VERBOSITY>1:
+							print('resolution mismatch - %s fm/qs: %s/%s' % (qproj.code, res, qproj.resolution))
 					elif res != qproj.resolution:
-						print('update resolution on %s - fm/qs: %s/%s' % (qproj.code, res, qproj.fps))
+						if VERBOSITY>1:
+							print('update resolution on %s - fm/qs: %s/%s' % (qproj.code, res, qproj.fps))
 						project_entry['resolution'] = res
 
- 				if len(project_entry) > 1:
+				if len(project_entry) > 1:
 					updates.append(project_entry)
 					update_columns = [k for k in project_entry if k!='qshot_project']
 					info = REPORT_TPL.format(prj['id'], prj['code'],
@@ -172,13 +179,12 @@ def create_projects(create, dry_run):
 		print(messages[-1])
 	return messages
 
-
-if __name__ == '__main__':
+def main():
 	create, updates, reportdata = match_projects()
-	printmessages = report(reportdata, 2)
+	printmessages = report(reportdata, 1)
 	print('\n'.join(printmessages))
 
-	messages = report(reportdata, 1, True)
+	messages = report(reportdata, VERBOSITY, True)
 
 	if updates:
 		messages.append('.'*100)
@@ -200,3 +206,5 @@ if __name__ == '__main__':
 		os.system(command)
 
 
+if __name__ == '__main__':
+	main()
