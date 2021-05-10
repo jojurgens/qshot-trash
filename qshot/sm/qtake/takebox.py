@@ -4,7 +4,7 @@ import qshot.qt.qtwidgets2 as qtw
 import qshot.config.tasks.status as cnf_status
 import qshot.qt.projexui
 import projexui.widgets.xtreewidget.xtreewidget as xtree
-import qshot.loggers2 as loggers
+from qshot import loggers
 
 
 

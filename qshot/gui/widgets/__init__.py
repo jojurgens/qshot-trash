@@ -5,16 +5,15 @@ import qshot as _qshot
 from qshot.qt import QtGui as _QtGui, QtCore as _QtCore, Qt as _Qt
 import qshot.icons2 as _qicons
 import qshot.qt.qthelpers as _qth
-import qshot.loggers2 as _loggers
+from qshot import loggers
 import qshot.config as _CONFIG
 import qshot.config.tasks as _config_tasks
 from qshot.gui.widgets.combo import EntityCombo3
-_LOGNAME = _loggers.getLogName(__file__)
 
 class EntityMenu(_QtGui.QMenu): # used in 2.6
 	signal_entitymenu_changed = _QtCore.Signal(object)
 	signal_entitymenu_saved = _QtCore.Signal(object)
-	_log = _loggers.getLogger(_LOGNAME+'.EntityMenu')
+	_log = loggers.getLogger(__name__+'.EntityMenu')
 
 	def __init__(self, parent):
 		super(EntityMenu, self).__init__(parent)
@@ -79,7 +78,7 @@ class EntityCombo(_QtGui.QComboBox): # used in 2.6
 
 	def __init__(self, parent):
 		super(EntityCombo, self).__init__(parent)
-		self._log = _loggers.getLogger(_LOGNAME+'.'+self.__class__.__name__)
+		self._log = loggers.getLogger(__name__+'.'+self.__class__.__name__)
 		self.DICT = self.__dict__
 		self.data = None
 		self.first_empty = None
@@ -162,7 +161,7 @@ class EntityCombo2(EntityCombo): # used in 2.6
 		assert parent is not None
 		_QtGui.QComboBox.__init__(self, parent)
 		self.DICT = self.__dict__
-		self._log = _loggers.getLogger(_LOGNAME+'.'+self.__class__.__name__)
+		self._log = loggers.getLogger(__name__+'.'+self.__class__.__name__)
 
 		self.data = data
 		self.first_empty = first_empty
@@ -175,14 +174,14 @@ class EntityCombo2(EntityCombo): # used in 2.6
 class StepCombo(_QtGui.QComboBox): # used in 2.6
 	changed = _QtCore.pyqtSignal(unicode)
 	tip = 'Select pipeline step to use for image sequence paths and Rv playback'
-	__debug = _loggers.getLogger(_LOGNAME+'.StepCombo').debug
+	_log = loggers.getLogger(__name__+'.StepCombo')
 
 	_steps = _config_tasks.Steps3()
 
 	def __init__(self, owner, layout=None, steps=None, page_type=''):
 		super(StepCombo, self).__init__(owner)
 		self.DICT = self.__dict__
-		self.__debug('')
+		self._log.debug('')
 		self.page_type = page_type
 
 		self.setStyleSheet(_CONFIG.look['stylesheets']['noChromeCombo'])
@@ -232,7 +231,7 @@ class StepCombo(_QtGui.QComboBox): # used in 2.6
 	}
 
 	def setValue(self, step, blockSignals=True):
-		self.__debug('')
+		self._log.debug('')
 		tip = self.tooltips.get(step, '')
 		self.setToolTip(tip)
 		self.setStatusTip(tip)
@@ -307,12 +306,12 @@ class FlatHoverButt(_QtGui.QPushButton): # used in 2.6
 
 class DropThumbnail(_QtGui.QPushButton): # used in 2.6
 	signal_receivedDrop = _QtCore.pyqtSignal(list)
-	__debug = _loggers.getLogger(_LOGNAME+'.DropThumbnail').debug
+	_log = loggers.getLogger(__name__+'.DropThumbnail')
 
 	def __init__(self, parent, setImageOnDrop=True):
 		assert parent is not None
 		super(DropThumbnail, self).__init__(parent)
-		self.__debug('')
+		self._log.debug('')
 		self.id = -666
 		self.path = None
 		self.setImageOnDrop = setImageOnDrop
@@ -325,7 +324,7 @@ class DropThumbnail(_QtGui.QPushButton): # used in 2.6
 		self.setIconSize(_QtCore.QSize(290, 163))
 
 	def setImage(self, path):
-		self.__debug('')
+		self._log.debug('')
 		self.path = path
 		icon1 = _QtGui.QIcon()
 		icon1.addPixmap(_QtGui.QPixmap(path))
@@ -345,7 +344,7 @@ class DropThumbnail(_QtGui.QPushButton): # used in 2.6
 		event.accept()
 
 	def dropEvent(self, event):
-		self.__debug('')
+		self._log.debug('')
 		urls = event.mimeData().urls() # tests the actual presence of an url in the mimeData
 		l = []
 		for url in event.mimeData().urls(): # todo: fix unicode errors w strangely named files

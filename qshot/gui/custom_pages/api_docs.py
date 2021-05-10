@@ -52,8 +52,8 @@ elif QT_VERSION=='PySide':
 elif QT_VERSION=='PySide2':
     from PySide2 import QtNetwork
 
-import qshot.loggers2 as loggers
-LOG = loggers.getLogger(loggers.getLogName(__file__))
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 try:
     import jquery_rc3

@@ -19,7 +19,7 @@ import qshot
 from qshot import api
 from qshot.api.util import bulk_create_assets, bulk_create_tasks
 
-import qshot.loggers2 as loggers
+from qshot import loggers
 LOG = loggers.getLogger('qshot.ttex.update_bid')
 _sql_logger = loggers.getLogger('qshot.api.sql.model')
 loggers.setLevel(loggers.NAG)

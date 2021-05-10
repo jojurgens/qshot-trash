@@ -1,15 +1,13 @@
 import qshot
-from qshot.loggers2 import getLogger
+from qshot import loggers
 import qshot.qgrid2.columns as qgrid_columns
-
-_LOGNAME = 'qshot.entities.user.page.user_columns'
 
 
 class ColumnConfig(qgrid_columns.ColumnConfig):
-	__debug = getLogger(_LOGNAME + '.ColumnConfig').debug
+	_log = loggers.getLogger(__name__ + '.ColumnConfig')
 
 	def __init__(self, project, gridConfig):
-		self.__debug('')
+		self._log.debug('')
 		fm = 'Filemaker '
 		_columns_config = [
 		    # code            name           type     editable  hidden   html   config

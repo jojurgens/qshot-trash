@@ -15,8 +15,8 @@ reload(plb)
 reload(wdg)
 reload(qcm)
 
-import qshot.loggers2 as loggers
-LOG = loggers.getLogger(loggers.getLogName(__file__))
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 import logging
 ##logging.getLogger('').level = 10 # hahaha
 

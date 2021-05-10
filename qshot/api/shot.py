@@ -18,8 +18,8 @@ from . import db
 ENTITY_TYPE = 'Shot'
 TABLE = m.Shot
 
-from qshot.loggers2 import getLogger, getLogName
-LOG = getLogger(getLogName(__file__))
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 def create_shot(code = '',
                 project = None,

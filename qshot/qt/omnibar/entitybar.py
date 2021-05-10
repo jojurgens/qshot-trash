@@ -5,7 +5,7 @@ from qshot import Path
 from qshot.thumbnail import extract_thumbnail
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.api.shot import shot_searchstring
-from qshot.loggers2 import getLogger, getLogName
+from qshot import loggers
 from qshot import api
 import qshot.api.shot as api_shot
 
@@ -61,8 +61,6 @@ MAIN_COLUMN = {
 	    'User': 'name',
 	    'Project': 'name'
 	}
-
-_LOGNAME = getLogName('ShotGroup')
 
 class EntityDelegate(omnibar.OmnibarDelegate):
 	pixmaps = {}
@@ -135,7 +133,7 @@ class EntityBar(omnibar.Omnibar):
 ##	def completionSelected(self, index):
 ##		"""Slot, called when selecting item in the completer's view.
 ##		This is *not* called when just hitting enter in the lineEdit."""
-##		self.__debug('')
+##		self._log.debug('')
 ##		data = index.data(constants.DATA_ROLE)
 ##		self.somethingSelected.emit(data)
 ##
@@ -158,7 +156,7 @@ class EntityBar(omnibar.Omnibar):
 
 
 class EntityLoader(loader.LoaderThread):
-	_log = getLogger(_LOGNAME+'.EntityLoader')
+	_log = loggers.getLogger(__name__+'.EntityLoader')
 	DEFAULT_COLUMNS = DEFAULT_COLUMNS
 	ORDER_BY = ORDER_BY
 	MAIN_COLUMN = MAIN_COLUMN

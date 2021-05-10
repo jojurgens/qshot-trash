@@ -13,8 +13,7 @@ import qshot.entities.task.page.task_menu as task_menu
 import qshot.config as CONFIG
 import qshot.gui.pages._stuff as _stuff
 
-import qshot.loggers2 as loggers
-_LOGNAME = loggers.getLogName(__file__)
+from qshot import loggers
 
 class Page(entity_page.EntityPage,
            qshot.gui.pages.playback.PlaybackMixin):
@@ -37,7 +36,7 @@ class Page(entity_page.EntityPage,
 	    }
 	}
 
-	_log = loggers.getLogger(_LOGNAME+'.Page')
+	_log = loggers.getLogger(__name__+'.Page')
 
 	def _onDataLoaded(self, sourceData):
 		super(Page, self)._onDataLoaded(sourceData)

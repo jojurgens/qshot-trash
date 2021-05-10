@@ -10,8 +10,8 @@ import qshot.sql.model as m
 Note = m.Note
 from qshot import Path
 import qshot.lib.helpers as h
-import qshot.loggers2 as loggers
-_log = loggers.getLogger(loggers.getLogName(__file__))
+from qshot import loggers
+_log = loggers.getLogger(__name__)
 
 from . import db
 from . import _base as base

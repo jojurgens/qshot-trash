@@ -7,8 +7,8 @@ from qshot.config.tasks.step import STEPS3
 import qload.lib as lib
 import qload.paths as paths
 
-import qshot.loggers2 as _loggers
-LOG = _loggers.getLogger(__name__)
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 
 

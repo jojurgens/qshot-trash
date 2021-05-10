@@ -22,8 +22,8 @@ from qshot.sql.session import SESSION
 from qshot.config import default_projects as _default_projects
 
 from qshot.config.debug2 import PRINT_CALLS
-import qshot.loggers2 as loggers
-log = loggers.getLogger(loggers.getLogName(__file__))
+from qshot import loggers
+log = loggers.getLogger(__name__)
 
 from qsix import *
 

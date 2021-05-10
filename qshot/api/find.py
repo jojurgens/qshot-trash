@@ -19,8 +19,8 @@ import query as _api_query
 import cache as api_cache
 from _base import Keywords
 
-import qshot.loggers2 as loggers
-_log = loggers.getLogger(loggers.getLogName(__file__))
+from qshot import loggers
+_log = loggers.getLogger(__name__)
 
 NULL = _qshot.NULL
 _DEFAULT_EXPIRE = True

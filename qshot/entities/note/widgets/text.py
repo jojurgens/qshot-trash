@@ -3,11 +3,11 @@ __all__ = ['NoteSubjectLineEdit', 'AutoSizeTextEdit', 'NotePanelHeader', 'Ellide
 import qshot
 from qshot import icons2 as qicons
 from qshot.entities import note as note_init
-from qshot.loggers2 import getLogger
+from qshot import loggers
 from qshot.qt import Qt, QtGui, QtCore
 from qshot.qt.widgets import auto_resizing_text_edit
-from qshot.loggers2 import getLogger
-_LOGNAME = note_init.getLogName(__file__)
+from qshot import loggers
+_NOTES_LOGNAME = note_init._getLogName(__file__)
 
 
 class _Mixin_EditWidget(object):
@@ -95,7 +95,7 @@ class NoteSubjectLineEdit(QtGui.QLineEdit, _Mixin_EditWidget):
 	enterKeyPressed = QtCore.Signal()
 	pasteImage = QtCore.Signal()
 
-	_log = getLogger(_LOGNAME+'.NoteSubjectLineEdit')
+	_log = loggers.getLogger(_NOTES_LOGNAME+'.NoteSubjectLineEdit')
 	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	i = 0
@@ -168,7 +168,7 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoSizeTextEdit2,
 	enterKeyPressed = QtCore.Signal()
 	pasteImage = QtCore.Signal()
 
-	_log = getLogger(_LOGNAME+'.AutoSizeTextEdit')
+	_log = loggers.getLogger(_NOTES_LOGNAME+'.AutoSizeTextEdit')
 	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	def __repr__(self):
@@ -186,7 +186,7 @@ class AutoSizeTextEdit(auto_resizing_text_edit.AutoSizeTextEdit2,
 
 class NotePanelHeader(QtGui.QWidget):
 	"""Header text - eg 'Notes on shot s001'"""
-	_log = getLogger(_LOGNAME+'.EllideLabel')
+	_log = loggers.getLogger(_NOTES_LOGNAME+'.EllideLabel')
 	def __init__(self, parent):
 		super(NotePanelHeader, self).__init__(parent)
 		self.setObjectName('NotePanelHeader')

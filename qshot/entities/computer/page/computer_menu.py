@@ -7,13 +7,12 @@ import qshot.config as CONFIG
 import qshot.config.tasks as config_tasks
 import qshot.entities.computer.page.computer_actions as actions
 
-from qshot.loggers2 import getLogName, getLogger
-_LOGNAME = getLogName(__file__)
-debug = getLogger(_LOGNAME).debug
+from qshot import loggers
 
 import qshot.gui.menus
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-	__debug = getLogger(_LOGNAME+'.ViewContextMenu').debug
+	_log = loggers.getLogger(__name__)
+
 	def add_items(self):
 		self.addSeparator()
 		self.makeAction("Delete Computer",

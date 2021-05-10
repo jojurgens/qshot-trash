@@ -7,8 +7,8 @@ import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.config as CONFIG
 
-import qshot.loggers2 as loggers
-LOG = loggers.getLogger(loggers.getLogName(__file__))
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 def copyPasteAssets(panelManager, controller, what):
 	# Used by old ShitForm only, I think

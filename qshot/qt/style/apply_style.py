@@ -4,7 +4,7 @@ import os, sys, time
 
 import _qshot_bootstrap
 from qshot.qt import QtGui, QtCore, Qt, QT_VERSION, _QT5
-import qshot.loggers2 as loggers
+from qshot import loggers
 LOG = loggers.getLogger('qshot.STYLE')
 
 if _qshot_bootstrap.GUI_STYLE=='light':

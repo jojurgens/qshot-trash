@@ -6,8 +6,8 @@ import qshot
 from qshot import Path
 NOTEBOOK_PATH = "C:/Python27/Scripts/jupyter-notebook.exe"
 
-import qshot.loggers2
-LOG = qshot.loggers2.getLogger(qshot.loggers2.getLogName(__file__))
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 def scan_versions(rows, steps='layout,block,anim,sim,render,comp'):
 	LOG.info('')

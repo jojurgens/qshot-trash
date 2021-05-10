@@ -11,7 +11,7 @@ import qshot.icons2 as qicons
 import qshot.qt.qtwidgets as qtw
 LABEL_WIDTH = 65 # move to config
 
-import qshot.loggers2 as loggers
+from qshot import loggers
 LOG = loggers.getLogger('SIDEBAR.combo_row')
 NEW_COMBO = False # need more work on this
 

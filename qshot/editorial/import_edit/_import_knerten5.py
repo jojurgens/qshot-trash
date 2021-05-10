@@ -10,7 +10,7 @@ import app, support
 from qshot.editorial import create_cutlist
 support.PRINT_LOG = False
 
-import qshot.loggers2 as loggers
+from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 

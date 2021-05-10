@@ -33,7 +33,7 @@ import qshot.sql.model as m
 import qshot.entities.version.scan_folders4 as scan
 import qshot.thumbnail as thumbnail_party
 
-import qshot.loggers2 as loggers
+from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 

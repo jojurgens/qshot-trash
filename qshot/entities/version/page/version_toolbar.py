@@ -7,8 +7,7 @@ import qshot.gui.toolbar3 as tb3
 import qshot.gui.pages.playback as playback
 import qshot.config.tasks as config_tasks
 import qshot.gui.widgets.statusCombo as statusCombo
-from qshot.loggers2 import getLogger, getLogName
-_LOGNAME = getLogName(__file__)
+from qshot import loggers
 
 PLAYBUTTONS = True
 
@@ -19,10 +18,10 @@ class ToolBar(tb3.ToolBar,
 	play_selected = QtCore.pyqtSignal()
 	signal_toolbar_step_selected = QtCore.pyqtSignal(list)
 
-	__debug = getLogger(_LOGNAME+'.ToolBar').debug
+	_log = loggers.getLogger(__name__+'.ToolBar')
 
 	def _addToolBarItems(self):
-		self.__debug('')
+		self._log.debug('')
 		qth.createSpacer(self.mainLayout, 10, 1, False)
 		self.add_play_button(None, self.mainLayout, label='')
 		self.add_play_selected_button(None, self.mainLayout, label='')

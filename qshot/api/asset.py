@@ -11,8 +11,8 @@ Note = m.Note
 from . import db
 from . import _base
 
-import qshot.loggers2 as loggers
-LOG = loggers.getLogger(loggers.getLogName(__file__))
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 
 def create_asset(code, type='',

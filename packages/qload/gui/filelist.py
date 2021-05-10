@@ -2,7 +2,7 @@ import qshot.core
 from qshot.qt import QtGui, QtCore, QtWebKit, Qt
 import qshot.qt.qtwidgets as qtw
 import qshot.qt.widgets.stateful2 as stateful2
-import qshot.loggers as loggers
+from qshot import loggers
 
 import qload
 from qload import load

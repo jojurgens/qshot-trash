@@ -266,7 +266,8 @@ class _EntityPage_load_TM(object):
 
 def printTiming2016(do_print=True, clear=False):
 	# called by printTiming button in header
-	import qshot.loggers2, pprint
+	from qshot import loggers
+	import pprint
 	for name, enabled in viewitems(OPTIONS.items):
 		if enabled:
 			##if name not in MAIN_TIMING:
@@ -284,16 +285,16 @@ def printTiming2016(do_print=True, clear=False):
 
 """
 ####	print 'LONGEST QUERIES:'
-####	queries = sorted(qshot.loggers2.TIMING_QUERY2)#, key=lambda x:x[0])
+####	queries = sorted(loggers.TIMING_QUERY2)#, key=lambda x:x[0])
 ####	pprint.pprint(queries[-3:])
 ####
 ##	print '\nMAIN_TIMING:'
-##	pprint.pprint(qshot.loggers2.MAIN_TIMING)
+##	pprint.pprint(loggers.MAIN_TIMING)
 ##
 ##	print '\nTIMING_DELEGATES:'
 	result = {}
 	if OPTIONS['time_qgrid_delegates'] or OPTIONS['task_summary']:
-		TIMING_DELEGATES = qshot.loggers2.TIMING_DELEGATES.copy()
+		TIMING_DELEGATES = loggers.TIMING_DELEGATES.copy()
 		[TIMING_DELEGATES.pop(k, None) for k in ('HtmlDelegate_timing','filmstrip',
 				                           'filmstrip2','filmstrip_pixmaps',
 				                           'filmstrip_timing')]
@@ -303,17 +304,17 @@ def printTiming2016(do_print=True, clear=False):
 ##	#---------------------------------------------------------------------------
 	# Eager set cells
 	#cellTimes = _print_cell_setdata(app)
-	#pprint.pprint(qshot.loggers2.MAIN_TIMING['FilmStripCell'])
+	#pprint.pprint(loggers.MAIN_TIMING['FilmStripCell'])
 ##
 ##	time_per_cell = {}
-##	for k, v in qshot.loggers2.MAIN_TIMING['cells'].items():
+##	for k, v in loggers.MAIN_TIMING['cells'].items():
 ##		#k = k.split('.')[-1][:-2]
 ##		time_per_cell[k] = v
 ##	_print_table('CELLS', time_per_cell)
 	if OPTIONS[QGRID_DATA]:
-		qgrid_data = qshot.loggers2.MAIN_TIMING[QGRID_DATA]
+		qgrid_data = loggers.MAIN_TIMING[QGRID_DATA]
 		result['qgrid_data'] = _print_table(QGRID_DATA, qgrid_data, do_print=do_print)
-##	_print_table('qgrid.data all cells init', qshot.loggers2.MAIN_TIMING[QGRID_DATA]['all cells init'])
+##	_print_table('qgrid.data all cells init', loggers.MAIN_TIMING[QGRID_DATA]['all cells init'])
 ##
 ##	pprint.pprint(cellTimes)
 	#---------------------------------------------------------------------------

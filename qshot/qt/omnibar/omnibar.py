@@ -180,7 +180,7 @@ class Omnibar(qshot.qt.widgets.lineEdit.ClearableLineEdit):
 	_delegateClass = OmnibarDelegate
 	_selectTextOnFocus = False # Avoid annoying glitch: text gets selected when popup is hidden
 
-	#__debug = getLogger(_LOGNAME+'.EntityBar').debug
+	#_log = loggers.getLogger(__name__+'.EntityBar')
 
 	def __init__(self, parent, loader=None, showSpinner=False,
 	             showSearchIcon=False, autoClose=False,

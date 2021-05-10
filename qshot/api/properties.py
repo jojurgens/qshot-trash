@@ -12,8 +12,8 @@ import qshot.sql.model as m
 from qshot.sql.model import CustomColumn, ColumnSchema
 
 from _all import db, resolve_one # circle jerk: cache
-from qshot.loggers2 import getLogger
-LOG = getLogger('qshot.api.properties')
+from qshot import loggers
+LOG = loggers.getLogger('qshot.api.properties')
 COMMIT = True
 
 ##class __CustomColumns(object):

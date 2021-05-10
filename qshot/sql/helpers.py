@@ -10,7 +10,7 @@ from qshot.lib.debug import typecheck
 from qshot.sql import capitalize
 from qshot.sql import TABLES_JOIN
 
-import qshot.loggers2 as loggers
+from qshot import loggers
 _LOG = loggers.getLogger('qshot.api.sql.helpers')
 
 SESSION_COUNT = 0

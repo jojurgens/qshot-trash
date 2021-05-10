@@ -7,7 +7,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.config as qsconfig
 import qshot.core.support
 #import qshot.qt.tank.debug as qtdb
-import qshot.loggers2 as loggers
+from qshot import loggers
 import config as qgrid_config
 import data as qgrid_data
 
@@ -16,7 +16,6 @@ _UGLY_OLD_GETITEM_METHOD = False
 _CACHE_ITEMS = False
 if qsconfig.debug2.PYSIDE_CRASH:
 	_KEEP_ALIVE_HACK = []
-_LOGNAME = loggers.getLogName(__file__)
 
 ii = {'i': 0, 'getItem': 666} # grouping - old hack used by TreeView._super_mousePressEvent
 
@@ -241,7 +240,7 @@ class GroupItem(TreeItem):
 
 
 class _TreeModelCore(QtCore.QAbstractItemModel):
-	_log = loggers.getLogger(_LOGNAME+'.Model')
+	_log = loggers.getLogger(__name__+'.Model')
 
 	modelDataEdited = QtCore.pyqtSignal(dict)
 	DATA_SORTED = QtCore.pyqtSignal(int, int, str) # does nothing

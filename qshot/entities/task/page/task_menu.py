@@ -10,18 +10,16 @@ import qshot.config as CONFIG
 import qshot.gui.menus
 from qshot.actions import create_files_gui
 
-import qshot.loggers2
-_LOGNAME = qshot.loggers2.getLogName(__file__)
+from qshot import loggers
 
 SHOW_EXTRA_SHIT = True
 
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-	__logname = 'qgui.menus.ViewContextMenu'
-	__debug = qshot.loggers2.getLogger(__logname).debug
+	_log = loggers.getLogger(__name__+'.ViewContextMenu')
 
 	def add_items(self):
-		self.__debug('')
+		self._log.debug('')
 		data = self.first.sourcedata
 
 		if data['link_type']=='Shot' \
@@ -64,7 +62,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 class _TaskSummaryMenu_base(object):
 
-	__debug = qshot.loggers2.getLogger(_LOGNAME+'._TaskSummaryMenu_base').debug
+	_log = loggers.getLogger(__name__+'._TaskSummaryMenu_base')
 
 	def setup_menu(self, parent_menu=None):
 		if self.first.sourcedata['entity_type'] == 'Cut':
@@ -77,7 +75,7 @@ class _TaskSummaryMenu_base(object):
 		USER = step not in ('breakdown', 'shoot', 'convert')
 
 		tm = time.time()
-		self.__debug('')
+		self._log.debug('')
 		self.parent_menu = parent_menu or self
 		data = self.first.sourcedata
 
@@ -133,7 +131,7 @@ class _TaskSummaryMenu_base(object):
 		self.addSeparator()
 
 
-		self.__debug('showed menu in %s'%round(time.time()-tm, 4))
+		self._log.debug('showed menu in %s'%round(time.time()-tm, 4))
 
 	@qshot.catch_errors
 	def _build_datewidget(self):
@@ -253,11 +251,11 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 	signal_set_task_value = QtCore.pyqtSignal(dict)
 	signal_set_task_multiple_values = QtCore.pyqtSignal(dict)
 
-	__debug = qshot.loggers2.getLogger(_LOGNAME+'.TaskSummaryMenu').debug
+	_log = loggers.getLogger(__name__+'.TaskSummaryMenu')
 
 	def __init__(self, parent, APPX, show_task_history=True):
 		QtGui.QMenu.__init__(self, parent)
-		#self.__debug('')
+		#self._log.debug('')
 		self.parent_menu = self
 		self.DICT = self.__dict__
 		self.appx = APPX
@@ -325,18 +323,18 @@ class TaskSummaryMenu(_TaskSummaryMenu_base,
 
 
 class TaskStatusMenu(TaskSummaryMenu):
-	__debug = qshot.loggers2.getLogger(_LOGNAME+'.TaskStatusMenu').debug
+	_log = loggers.getLogger(__name__+'.TaskStatusMenu')
 	def setup_menu(self):
-		self.__debug('')
+		self._log.debug('')
 		self.makeAction('Status', enabled=False)
 		self.addSeparator()
 		self._add_statuses()
 
 
 class TaskUserMenu(TaskSummaryMenu):
-	__debug = qshot.loggers2.getLogger(_LOGNAME+'.TaskUserMenu').debug
+	_log = loggers.getLogger(__name__+'.TaskUserMenu')
 	def setup_menu(self):
-		self.__debug('')
+		self._log.debug('')
 		self.makeAction('User', enabled=False)
 		self.addSeparator()
 		self._add_users()

@@ -5,7 +5,7 @@ import qshot.apps.schedule.import_bid_csv as importer
 from qshot.api import _fnd
 from qshot.sql.model import Asset
 
-import qshot.loggers2 as loggers
+from qshot import loggers
 log = loggers.getLogger('qshot.ttex.update_bid')
 
 HERE = os.path.dirname(__file__)

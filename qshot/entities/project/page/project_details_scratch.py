@@ -9,8 +9,8 @@ from qshot.sql.model import Project
 from qshot.lib.qpath import Path
 import pprint
 
-import qshot.loggers2 as loggers
-LOG = loggers.getLogger(loggers.getLogName(__file__))
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 
 def is_spinBox(widget):

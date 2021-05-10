@@ -406,7 +406,7 @@ class FormWidget(QtGui.QFrame):
 	##	"""Called when ``looseFocus`` is emitted by the EditWidgets.
 	##	This fires off ``saveForm``."""
 	##	key = widget.objectName()[2:]
-	##	self.__debug(key)
+	##	self._log.debug(key)
 	##
 	##	if widget._defaultValue in (None, '') and value in (None,''):
 	##		return

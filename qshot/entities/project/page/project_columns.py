@@ -1,17 +1,16 @@
 import qshot
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.icons2 as qicons
-from qshot.loggers2 import getLogger
+from qshot import loggers
 from qshot.gui.columns.path_columns import PathColumn
 import qshot.gui.columns.icon_columns as icon_columns
 import qshot.gui.tooltips as tooltips
-_LOGNAME = 'qshot.entities.project.page.project_page'
 
 
 class ColumnConfig(qgrid_columns.ColumnConfig):
-	__debug = getLogger(_LOGNAME + '.ColumnConfig').debug
+	_log = loggers.getLogger(__name__ + '.ColumnConfig')
 	def __init__(self, project, gridConfig):
-		self.__debug('')
+		self._log.debug('')
 
 		_columns_config = [
 			# code                name           type         editable  hidden   html   config

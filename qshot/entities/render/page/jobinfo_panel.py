@@ -6,7 +6,7 @@ import qshot.entities.render.render_reader as render_reader
 import qshot.entities.render.render_actions as render_actions
 import qshot.gui.pages.tabs.tabpanel as tabpanel
 import qshot.ui.qube_info_ui as ui
-import qshot.loggers2 as loggers
+from qshot import loggers
 
 
 class JobInfoPanel(tabpanel.PagePanel):

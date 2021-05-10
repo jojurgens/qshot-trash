@@ -57,7 +57,7 @@ import qshot.sql.helpers as sqh
 import qshot.config.tasks as config_tasks
 import qshot.reader_new as read3
 
-import qshot.loggers2 as loggers
+from qshot import loggers
 PRTIME= loggers.print_timing
 
 _NO_VALUE = qshot._NO_VALUE

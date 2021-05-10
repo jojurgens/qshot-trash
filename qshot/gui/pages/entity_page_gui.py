@@ -26,7 +26,7 @@ import qshot.qt.widgets.stateful
 import qshot.qt.qtwidgets2 as qtw2
 import qshot.icons2 as qicons
 import qshot.gui.menus
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot.gui.pages.entity_grid as entity_grid
 import qshot.gui.pages.page_layout as page_layout
 import entity_page

@@ -22,7 +22,7 @@ from qpath import Path
 from qshot import sdict
 import qshot.api._base as api_base
 import qshot.projectpaths.resolve_path2 as res
-import qshot.loggers2 as loggers
+from qshot import loggers
 from qload import requests
 
 LOG = logging.getLogger(__name__)

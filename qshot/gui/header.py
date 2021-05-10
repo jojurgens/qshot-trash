@@ -4,7 +4,7 @@ import qshot
 import _qshot_bootstrap
 from qshot import Path
 from  qshot import constants as c
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot.application
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets

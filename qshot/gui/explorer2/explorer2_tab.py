@@ -1,7 +1,7 @@
 import time
 import qshot
 import qshot.sql.model as m
-import qshot.loggers2 as loggers
+from qshot import loggers
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qtwidgets as qtw
 import qshot.gui.pages.tabs as tabs
@@ -10,7 +10,6 @@ import qshot.gui.pages.tabs as tabs
 import qshot.gui.explorer2 as ex
 from qshot.gui.explorer2 import _x
 from qshot.gui.explorer2.explorer2_widget import ExplorerWidget2
-
 class ExploreTab2(tabs.PagePanel):
 	_log = loggers.getLogger(ex._LOGNAME+'.ExploreTab'+_x)
 	signal_subtab_to_parent_2019 = QtCore.Signal(str, dict)

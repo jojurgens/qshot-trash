@@ -17,11 +17,10 @@ import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.config as CONFIG
 from qshot.config._stupid_gui_config import look
-from qshot.loggers2 import getLogger, getLogName
-_LOGNAME = getLogName(__file__)
+from qshot import loggers
 
 class StatefulWidget(object):
-	_log   = qshot.loggers2.getLogger(_LOGNAME+'.StatefulWidget')
+	_log   = loggers.getLogger(__name__+'.StatefulWidget')
 	_STATEFUL_WIDGETS = []
 	_lazyInit = False
 
@@ -185,7 +184,7 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 	# tabpanel.PagePanel is stateful2.StatefulSplitter
 	# everyhthing else uses stateful1
 	# Looks like difference is mainly in how prefs are saved
-	_log   = qshot.loggers2.getLogger(_LOGNAME+'.SplitterHandle')
+	_log   = loggers.getLogger(__name__+'.SplitterHandle')
 	_lazyInit = True
 
 	def __init__(self, parent, _WIDGETNAMEX='', stretchFactor=None,
@@ -280,7 +279,7 @@ class StatefulSplitter(QtGui.QSplitter, StatefulWidget):
 # Used by movie_widgets, buit doesnt work properly:
 ##class StatefulSplitter2(StatefulSplitter):
 ##	"""Trying to improve setting initial size"""
-##	#__debug   = qshot.loggers2.getLogger(_LOGNAME+'.SplitterHandle').debug
+##	#_log   = loggers.getLogger(__name__+'.SplitterHandle')
 ##	_lazyInit = True
 ##
 ##	def __init__(self, parent, _WIDGETNAMEX='', stretchFactor=None,
@@ -353,7 +352,7 @@ class StatefulScrollArea(QtGui.QScrollArea, StatefulWidget):
 
 import qshot.core
 class StatefulTabWidget(QtGui.QTabWidget, StatefulWidget):
-	_log   = qshot.loggers2.getLogger(_LOGNAME+'.SplitterHandle')
+	_log   = loggers.getLogger(__name__+'.SplitterHandle')
 
 	def __init__(self, parent, _WIDGETNAMEX='', config_page=None):
 		qshot.RAISE_HELL('StatefulTabWidget')

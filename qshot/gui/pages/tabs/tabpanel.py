@@ -7,8 +7,7 @@ from qshot.lib.debug import typecheck
 from qshot.gui.pages.entity_page import EntityPage
 import circlejerk
 
-import qshot.loggers2 as loggers
-_LOGNAME = loggers.getLogName(__file__)
+from qshot import loggers
 
 """
 How to name these things...
@@ -38,7 +37,7 @@ class PagePanel(stateful2.StatefulSplitter):
 	signal_subTabSelectionChanged = QtCore.Signal(object, object, object, list) # @d939 Subtab change NotePanel etc - (emits subtab, subpage, view, entities)
 	"""Emits PagePanel and data from ``PagePanel.content.widget.signal_afterGridSelectionChanged``"""
 
-	_log = loggers.getLogger(_LOGNAME+'.PagePanel')
+	_log = loggers.getLogger(__name__+'.PagePanel')
 
 	def __init__(self, parent, app,
 	             trf_pageType,

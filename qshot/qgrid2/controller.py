@@ -22,8 +22,7 @@ import grouping as _qgrid_grouping
 import preferences as _qgrid_preferences
 import constants as qgconst
 
-import qshot.loggers2 as loggers2
-_LOGNAME = loggers2.getLogName(__file__)
+from qshot import loggers
 _LOGLEVEL = _qgrid_config.LOGLEVELS['store']
 
 _HEADER_STATE = False
@@ -54,7 +53,7 @@ class _DataLoader(_base_class):
 
 
 class Controller(QtCore.QObject):
-	_log = loggers2.getLogger(_LOGNAME)
+	_log = loggers.getLogger(__name__)
 	_log.setLevel(_LOGLEVEL)
 
 	signal_command_view = QtCore.Signal(str, dict)

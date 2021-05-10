@@ -4,7 +4,7 @@ import qshot.api as api
 from qshot.qt import QtGui, Qt
 import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 getdata = api.requests._asset_sidebar__get_stuff
@@ -12,7 +12,7 @@ getdata = api.requests._asset_sidebar__get_stuff
 
 class SideBar(sidebar.SideBar):
 	page_type = 'Asset'
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Asset)')
+	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(Asset)')
 
 	def _boxConfig2018(self):
 		self = self
@@ -98,7 +98,7 @@ class SideBar(sidebar.SideBar):
 	def _setTaskStatusesSameAsTaskGui(self, steps_statuses,
 	                                            blockSignals=False): # @2qr2-1
 		"""Only used by TaskStatus window"""
-		self._debug('')
+		self._log.debug('')
 		self.boxes[c.sb_tasks].clearSelection(blockSignals=True)
 		for step, status in steps_statuses.items():
 			self.boxes[c.sb_tasks].setValues(step, None, status)

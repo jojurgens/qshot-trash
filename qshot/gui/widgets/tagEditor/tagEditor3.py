@@ -15,8 +15,8 @@ import qshot.constants as c
 from qshot.qt import Qt, QtGui, QtCore
 from qshot.config._stupid_gui_config import COLORS
 from . import projex_multitagedit
-import qshot.loggers2
-LOG = qshot.loggers.getLogger(__name__)
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 
 class _CompleterPopup(QtGui.QListView):

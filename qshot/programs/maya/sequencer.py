@@ -47,7 +47,7 @@ def _check_globals():
 			           'pformat',
 			           'ppformat',
 			           'refresh',
-			           'getLogger',
+			           'loggers.getLogger',
 			           'sdict']:
 				thang = getattr(module, xxx)
 				if not callable(thang):

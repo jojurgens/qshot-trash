@@ -8,10 +8,7 @@ import qshot.entities.slate.form.slate_form as form
 import qshot.entities.slate.page.slate_actions as ac
 
 
-import qshot.loggers2 as _loggers
-
-
-_LOGNAME = _loggers.getLogName(__file__)
+from qshot import loggers
 
 class Page(shot_page.Page):# EntityPage
 	page_type = 'Slate'
@@ -40,7 +37,7 @@ class Page(shot_page.Page):# EntityPage
 	    }
 	}
 
-	__log = _loggers.getLogger(_LOGNAME+'.Page')
+	__log = loggers.getLogger(__name__+'.Page')
 
 	def receivedDrop(self, view, receivingRow, dropped):
 		if dropped['entity_type'] in ('Shot', 'Sequence', 'Take', 'Version', 'Note'):

@@ -16,7 +16,7 @@ import qshot.gui.widgets.tagEditor as tagEditor
 ##import qshot.entities.shot.form_old.shitform_assetboxes as shotform_assetboxes
 import pprint
 
-from qshot.loggers2 import getLogger
+from qshot.loggers import getLogger
 _LOGNAME = 'gui.pages.details.scratch'
 LOG = getLogger(_LOGNAME).debug
 
@@ -29,7 +29,7 @@ class SaveError(Exception):
 	pass
 ##import qshot.qt
 ##class OddStatefulSplitter(QtGui.StatefulSplitter):
-##	__debug   = qshot.loggers2.getLogger(_LOGNAME+'.SplitterHandle').debug
+##	__debug   = qshot.loggers.getLogger(_LOGNAME+'.SplitterHandle').debug
 ##	_UI_HACK_HAHAHAHAHAHA_ = 'OH MY GOD HOW MUCH DO I SUCK'
 
 ##def resizeButtFucker(self):

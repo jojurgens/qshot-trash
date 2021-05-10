@@ -6,8 +6,8 @@ import os, time, subprocess, math
 import qshot.config.environment as env
 from qshot import Path
 import qshot.thumbnail.config_thumbnail as thumb_config
-import qshot.loggers2 as _loggers
-LOG = _loggers.getLogger(_loggers.getLogName(__file__))
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL')#, check_exists=True, errors='ignore')
 if not os.path.exists(IMAGEMAGICK):

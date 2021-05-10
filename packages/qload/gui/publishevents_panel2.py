@@ -3,7 +3,7 @@
 
 from __future__ import print_function, division
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot.qt.projexui
 import qshot.thumbnail
 
@@ -102,6 +102,8 @@ class PublishEventList(xtree.XTreeWidget):
 		qt_tests.clickXlistWidgetTest(self, visibleOnly)
 
 class ContextMenu(qload.gui.publishevents_panel.ViewContextMenu):
+	_log = loggers.getLogger(__name__+'.ContextMenu')
+
 	def __init__(self, parent):
 		QtGui.QMenu.__init__(self, parent)
 		self.makeAction('Open Snapshot Folder',

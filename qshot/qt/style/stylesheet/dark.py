@@ -10,7 +10,7 @@ import qshot
 import _qshot_bootstrap as _qs
 from qshot import sdict
 
-import qshot.loggers2 as loggers
+from qshot import loggers
 LOG = loggers.getLogger('qshot.STYLE.dark')
 
 RED,GREEN,BLUE = (255,1,1),(1,255,1),(1,1,255)

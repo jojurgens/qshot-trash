@@ -11,8 +11,8 @@ import qshot.config.tasks as config_tasks
 import qshot.entities.note as note_init
 import qshot.entities.note.page.note_delegates as note_delegates
 
-from qshot.loggers2 import getLogger
-_LOGNAME = note_init.getLogName(__file__)
+from qshot import loggers
+_NOTES_LOGNAME = note_init._getLogName(__file__)
 
 import qshot.config as CONFIG
 
@@ -39,7 +39,7 @@ import qshot.config as CONFIG
 class StepStatusTypeButtons(QtGui.QWidget):
 	"""Buttons with icon and menus for showing and setting note type, status, step"""
 	menuValueChanged = QtCore.Signal(str, str)
-	_log = getLogger(_LOGNAME+'.StepStatusTypeButtons')
+	_log = loggers.getLogger(_NOTES_LOGNAME+'.StepStatusTypeButtons')
 	_nag = _log.nag if note_init.LOTSALOG else lambda *x: x
 
 	def _setupButtonMenus(self, pageType, button_status, button_type, button_step):
@@ -135,7 +135,7 @@ class StepStatusTypeButtons(QtGui.QWidget):
 
 
 class ButtonMenu(QtGui.QMenu):
-	_log = getLogger(_LOGNAME+'.ButtonMenu')
+	_log = loggers.getLogger(_NOTES_LOGNAME+'.ButtonMenu')
 	menuValueChanged = QtCore.Signal(str, str) # these signals should all be named the same
 
 	def __init__(self, parent, what, page_type):
@@ -212,7 +212,7 @@ class ButtonMenu(QtGui.QMenu):
 
 
 class CreateNoteDialog(QtGui.QDialog):
-	_log = getLogger(_LOGNAME+'.CreateNoteDialog')
+	_log = loggers.getLogger(_NOTES_LOGNAME+'.CreateNoteDialog')
 
 	def __init__(self, parent, shot, task):
 		super(CreateNoteDialog, self).__init__(parent)

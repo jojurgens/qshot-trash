@@ -29,10 +29,8 @@ else:
 import qshot
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qthelpers as qth
-import qshot.loggers2 as loggers2
-
-_LOGNAME = loggers2.getLogName(__file__)
-LOG = loggers2.getLogger(_LOGNAME)
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 _OVERLAY = True # Set to False while debugging
 
@@ -63,7 +61,7 @@ class ScreenGrabber(QtGui.QDialog):
 	capture rect can be used (e.g. with the get_desktop_pixmap function) to
 	blit the selected portion of the screen into a pixmap.
 	"""
-	log = loggers2.getLogger(_LOGNAME+'.ScreenGrabber')
+	log = loggers.getLogger(__name__+'.ScreenGrabber')
 	def __init__(self, parent, aspectRatio):
 		"""
 		Constructor
@@ -457,7 +455,7 @@ class ScreenGrabButton(QtGui.QPushButton):
 	grabbedImage = QtCore.Signal(str)
 	enterKeyPressed = QtCore.Signal()
 
-	log = loggers2.getLogger(_LOGNAME+'.ScreenGrabButton')
+	log = loggers.getLogger(__name__+'.ScreenGrabButton')
 
 	def __init__(self, parent):
 		super(ScreenGrabButton, self).__init__(parent)
@@ -569,7 +567,7 @@ class ScreenGrabDialog(QtGui.QDialog):
 	grabbedImages = QtCore.Signal(list)
 	_saveFile = None
 
-	log = loggers2.getLogger(_LOGNAME+'.ScreenGrabDialog')
+	log = loggers.getLogger(__name__+'.ScreenGrabDialog')
 
 	def __init__(self, parent, aspectRatio='',
 		         saveFile = True,
@@ -675,9 +673,9 @@ class ScreenGrabDialog(QtGui.QDialog):
 
 
 if __name__=='__main__':
-	import qshot.loggers2
-	qshot.loggers2.QSHOT_LOGGER.setLevel(loggers2.NAG)
-	qshot.loggers2.addSocketHandler(LOG)
+	from qshot import loggers
+	loggers.QSHOT_LOGGER.setLevel(loggers.NAG)
+	loggers.addSocketHandler(LOG)
 	from qshot.qt.darkscheme import applyScheme
 	qapp = QtGui.QApplication([])
 

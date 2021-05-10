@@ -12,9 +12,8 @@ if not IS_GUI:
 		print x
 	nuke.message = prnt
 
-import qshot.loggers2 as _loggers
-_logname = _loggers.getLogName(__file__)
-_logger = _loggers.getLogger(_logname)
+from qshot import loggers
+_logger = loggers.getLogger(__name__)
 DEBUG = _logger.debug
 INFO  = _logger.info
 

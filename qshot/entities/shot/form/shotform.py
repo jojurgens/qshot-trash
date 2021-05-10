@@ -24,8 +24,7 @@ import qshot.config._stupid_gui_config
 import shotform_assetboxes
 import _shotform_base
 
-import qshot.loggers2 as loggers
-_LOGNAME = loggers.getLogName(__file__)
+from qshot import loggers
 
 RELOAD = CONFIG.debug['reload_details_scratch']
 AUTO_SAVE = True
@@ -50,7 +49,7 @@ class Details(_shotform_base.Details):
 	page_type = None
 	signal_detailsPageLoaded = QtCore.Signal(list) # 3i93jd QuickScrub
 
-	_log = loggers.getLogger(_LOGNAME+'.Details')
+	_log = loggers.getLogger(__name__+'.Details')
 
 	_details_config_overides = {}
 	_resized  = QtCore.pyqtSignal()
@@ -457,7 +456,7 @@ DetailsTab = Details
 
 
 class _FormBase(object):
-	_log = loggers.getLogger(_LOGNAME+'._FormBase')
+	_log = loggers.getLogger(__name__+'._FormBase')
 
 	def __init__(self, daddy, APPX, pconfig):
 		self._log.debug('_FormBase.__init__')
@@ -781,7 +780,7 @@ class _FormBase(object):
 		return help
 
 class Form(_FormBase):
-	__debug = loggers.getLogger(_LOGNAME+'.Form').debug
+	_log = loggers.getLogger(__name__+'.Form')
 
 	def _setupUi(self):
 		for thing in ('clear','same','reject','missing'):

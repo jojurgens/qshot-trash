@@ -7,7 +7,7 @@ import qshot
 from qshot.lib.qpath import Path
 import qshot.thumbnail
 from config_thumbnail import IMAGEMAGICK
-import qshot.loggers2 as loggers
+from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 class ImageMagickError(Exception):

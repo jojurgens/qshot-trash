@@ -1,7 +1,6 @@
 # -*- coding: utf-8 -
 import datetime as dt
-import qshot.loggers2 as loggers
-_LOGNAME = loggers.getLogName(__file__)
+from qshot import loggers
 
 import qshot
 from qshot import constants as c
@@ -13,7 +12,7 @@ import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
 
 class SideBar(sidebar.SideBar):
 	page_type = 'VaginaMonokkel' # do we need this?
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(PlayItem)')
+	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(PlayItem)')
 
 	def _boxConfig2018(self):
 		bx18 = qshot.odict()

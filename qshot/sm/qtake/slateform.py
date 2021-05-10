@@ -3,7 +3,7 @@
 from __future__ import print_function
 
 import qshot
-import qshot.loggers2 as loggers
+from qshot import loggers
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons

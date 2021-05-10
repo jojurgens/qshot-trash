@@ -13,7 +13,7 @@ import qshot.lib.helpers as h
 import qshot.reader2 as read
 from _init_qt import SPLASHSCREEN
 
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot._timing as _timing
 
 if _timing.OPTIONS['time_entity_grid_load']:

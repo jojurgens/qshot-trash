@@ -10,7 +10,7 @@ if 'maya' in sys.executable:
 	import qshot35.qt.qtwidgets2 as qtw2
 	import qshot35.qt.qthelpers as qth
 	import qshot35.qt.window as qtwin
-	import qshot35.loggers2 as loggers
+	import qshot35.loggers as loggers
 else:
 	import qshot
 	import qshot.icons2 as qicons
@@ -19,7 +19,7 @@ else:
 	import qshot.qt.qtwidgets2 as qtw2
 	import qshot.qt.qthelpers as qth
 	import qshot.qt.window as qtwin
-	import qshot.loggers2 as loggers
+	from qshot import loggers
 
 try:
 	from . import error_handling, format_traceback, helpers, refresh
@@ -68,8 +68,8 @@ def build_logwindow_button(parent, parentLayout=None):
     return build_debug_button('log', parent, parentLayout)
 
 def show_logwindow():
-    import qshot.loggers2
-    qshot.loggers2.showWindow()
+    from qshot import loggers
+    loggers.showWindow()
 
 def build_debugbar(parent, app=None):
 	class DebugBar(QtGui.QFrame):

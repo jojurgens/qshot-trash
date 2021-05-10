@@ -17,8 +17,8 @@ import __init__ as qload
 from publish_scratch import MISSING_FILES_THUMBNAIL, _DEFAULT_THUMBNAIL
 from qload import constants as c
 
-import qshot.loggers2 as _loggers
-LOG = _loggers.getLogger(__name__)
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 def load_filelist(entities, filters, order_by='code'):
 	"""Goddamn hack"""

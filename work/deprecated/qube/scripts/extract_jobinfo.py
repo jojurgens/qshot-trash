@@ -61,7 +61,7 @@ if __name__=='__main__':
 import qshot.programs.qube._qb as qb
 import qshot.programs.qube.arnold_info as arninfo
 import qshot.programs.qube.qube_jobinfo3 as qube_jobinfo3
-import qshot.loggers2 as loggers
+import qshot.loggers as loggers
 LOG = loggers.getLogger(__name__)
 
 def main(jobs=None, print_=False, timing=True, tables=True):

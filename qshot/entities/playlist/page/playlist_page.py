@@ -7,8 +7,7 @@ from qshot.qt import QtGui, QtCore, Qt, QtWebKit
 import qshot.icons2 as qicons
 import qshot.gui.pages.entity_page as entity_page
 
-import qshot.loggers2 as loggers
-_LOGNAME = loggers.getLogName(__file__)
+from qshot import loggers
 
 
 class CustomTabTest(QtGui.QWidget):
@@ -32,7 +31,7 @@ class CustomTabTest(QtGui.QWidget):
 
 
 class Page(entity_page.EntityPage, playback.PlaybackMixin):
-	__log = loggers.getLogger(_LOGNAME+'.Page')
+	__log = loggers.getLogger(__name__+'.Page')
 	page_type = qshot.constants.PLAYLIST_PAGETYPE
 
 	_config_overrides = {

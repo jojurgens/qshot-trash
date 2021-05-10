@@ -1,4 +1,3 @@
-_LOGNAME = 'qshot.EXPLORER2'
 _ADRESSBAR = False
 _CONTEXT_LABEL = True
 _SHOW_DEBUGBAR = True

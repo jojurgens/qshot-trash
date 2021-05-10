@@ -17,7 +17,7 @@ import qshot
 from qshot import Path
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
-from qshot.loggers2 import getLogger
+from qshot import loggers
 from qshot.config import default_projects as _default_projects
 import qshot.qgrid2.data as qgrid_data
 import qshot.gui.columns.icon_columns as icon_columns
@@ -30,7 +30,7 @@ import qload.projectfile.projectfile_columns as fcolumns
 
 
 class ColumnConfig(fcolumns.ColumnConfig):
-	_log = getLogger(__name__ + '.ColumnConfig')
+	_log = loggers.getLogger(__name__ + '.ColumnConfig')
 	def getConfig(self, **x):
 		columnConfig = [
 		    ('hack',          '.',        'str',   False,  {'width':15, 'hidden':True, 'private':True}),
@@ -104,6 +104,7 @@ import qshot.gui.menus
 import qshot.qt.spyder.icon_manager as ima
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
+	_log = loggers.getLogger(__name__+'.ViewContextMenu')
 
 	def add_items(self):
 		self.makeAction('Assign Thumbnail to main file',
@@ -157,7 +158,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		pass
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
-	_log = getLogger(__name__+'.Page')
+	_log = loggers.getLogger(__name__+'.Page')
 	page_type = 'PublishEvent'
 
 	_config_overrides = {

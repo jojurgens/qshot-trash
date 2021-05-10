@@ -1,23 +1,4 @@
-#!/usr/bin/python
-# -*- coding: utf-8-*-
-
-# knut
-import os, sys
-import time
-import qshot
-from qshot.qt import QtCore as Qc
-from qshot.qt import QtGui as Qu
-from qshot.qt import Qt
-from qshot import Path
-QtCore, QtGui = Qc, Qu
-
-
-import qshot.icons2 as qicons
-from qshot.qt.qthelpers import makeAction
-import qshot.loggers2
-import qshot.config as CONFIG
 import qshot.gui.menus
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-	__logname = 'qgui.menus.ViewContextMenu'
-	__debug = qshot.loggers2.getLogger(__logname).debug
+	pass

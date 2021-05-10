@@ -11,11 +11,10 @@ import qshot.gui.pages.playback as playback
 import qshot.entities.note.page.note_menu as note_menu
 import qshot.entities.note.page.note_toolbar as note_toolbar
 
-import qshot.loggers2 as loggers
-_LOGNAME = loggers.getLogName(__file__)
+from qshot import loggers
 
 class NoteLoadManager(entity_page.LoadManager):
-	_log = loggers.getLogger(_LOGNAME+'.NoteLoadManager')
+	_log = loggers.getLogger(__name__+'.NoteLoadManager')
 
 	def gigaLoad(self, filters=None, clear=True, force=False, inject=None,
 	             caller='', injectRows2018=False, **swallow):
@@ -169,7 +168,7 @@ class Page(entity_page.EntityPage, playback.PlaybackMixin):
 	        'thumbnailRatio': 1.77777777
 	    }
 	}
-	_log = loggers.getLogger(_LOGNAME+'.Page')
+	_log = loggers.getLogger(__name__+'.Page')
 
 	def __init__(self, *args, **kwargs):
 		super(Page, self).__init__(*args, **kwargs)

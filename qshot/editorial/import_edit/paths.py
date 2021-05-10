@@ -3,8 +3,8 @@ from __future__ import print_function
 import qshot
 from qshot import sdict, Path
 import qshot._ipython
-import qshot.loggers2 as loggers
-LOG = loggers.getLogger(loggers.getLogName(__file__))
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 
 PROJECT_ROOT_HACKBANG = {

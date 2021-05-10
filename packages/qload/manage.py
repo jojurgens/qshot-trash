@@ -9,7 +9,7 @@ except ImportError:
 	import sqlalchemy
 
 def _setup_logging():
-	import qshot.loggers2 as loggers
+	from qshot import loggers
 	#loggers.setLevel(loggers.WARN)
 	#qload_logger = loggers.getLogger(__name__)
 	rootlogger = loggers.getLogger('')
@@ -47,7 +47,7 @@ if __name__=='__main__':
 	_qapp, _splashscreen = _init_qt._show_splashscreen('qshot_loader.jpg')
 
 import qshot
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot.core.application
 import qshot.lib.refresh
 import qshot.qt

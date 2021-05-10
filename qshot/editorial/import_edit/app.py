@@ -34,9 +34,8 @@ import qshot.lib.edl.EDL as edl
 from paths import EditPaths
 import support
 
-import qshot.loggers2 as loggers
+from qshot import loggers
 loggers.QSHOT_LOGGER.setLevel(loggers.NAG2)
-_LOGNAME = loggers.getLogName(__file__)
 
 MAIN_LOGGER = loggers.getLogger('qshot.editorial')
 LOG = loggers.getLogger(__name__)
@@ -78,7 +77,7 @@ class Importer(object):
 	# App. We currently call App's methods - eventually this class will just
 	# be fed the data it needs from the app.
 	_repr_html_ = qshot._ipython.import_animatic__ImportSequence
-	_log = loggers.getLogger(_LOGNAME+'.Importer')
+	_log = loggers.getLogger(__name__+'.Importer')
 
 	def __init__(self, app, project, sequence, edit_name, version_number, visitors,
                  cuts = None,

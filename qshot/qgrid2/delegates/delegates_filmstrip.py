@@ -18,12 +18,9 @@ from .. import constants as qgconst
 
 from delegates_filmstrip_load import ThumbnailBaseClass, _getThumbnailPath
 
-import qshot.loggers2 as loggers2
-_LOGNAME = 'qshot.qgrid2.delegates'
-LOG = loggers2.getLogger(_LOGNAME)
-
-_LOGNAME = loggers2.getLogName(__file__)
-LOADLOG = loggers2.getLogger(_LOGNAME+'.ThumbLoad')
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
+LOADLOG = loggers.getLogger(__name__+'.ThumbLoad')
 LOADLOG.setLevel(qgridconfig.LOGLEVELS['filmstrip'])
 
 

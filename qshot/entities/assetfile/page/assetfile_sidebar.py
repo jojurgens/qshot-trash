@@ -4,7 +4,7 @@ import qshot
 from qshot import api, constants as c
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
 import qshot.qt.widgets.lineEdit2 as lineEdit
@@ -157,15 +157,15 @@ else:
 	SideBar = MainSideBar
 
 class StepBox(sidebar_box2.ListFilterBox):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.StepBox')
+	_log = loggers.getLogger('qshot.SIDEBAR.StepBox(Assetfile)')
 
 
 class LayerBox(sidebar_box2.ListFilterBox):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.LayerBox')
+	_log = loggers.getLogger('qshot.SIDEBAR.LayerBox(Assetfile)')
 
 
 class StatusBox(sidebar_box2.ListFilterBox):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.StatusBox')
+	_log = loggers.getLogger('qshot.SIDEBAR.StatusBox(Assetfile)')
 
 	def buildBox(self):
 		super(StatusBox, self).buildBox()

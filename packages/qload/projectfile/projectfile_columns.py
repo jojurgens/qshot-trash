@@ -1,12 +1,12 @@
 import qshot
-from qshot.loggers2 import getLogger, getLogName
+from qshot import loggers, getLogName
 from qload.projectfile import projectfile_scratch
 import qshot.qgrid2.data as qgrid_data
 import qshot.qgrid2.columns as qgrid_columns
 import qshot.qgrid2.delegates as qgrid_delegates
 import projectfile_cell
 
-import qshot.loggers2 as loggers
+from qshot import loggers
 
 
 class PublishFileSummaryColumn(qgrid_columns.Column):

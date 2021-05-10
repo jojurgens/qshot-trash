@@ -31,7 +31,7 @@ if appconfig.SET_USERNAME:
 import qshot.lib.helpers as h
 import qshot.sql.model as m
 
-import qshot.loggers2 as _loggers
+import qshot.loggers as _loggers
 _LOGNAME = _loggers.getLogName(__file__)
 
 t1 = '  '

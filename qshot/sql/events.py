@@ -65,10 +65,10 @@ EVENTLOG_LOGGING = False
 CRAZY_LOGGING = EVENTLOG_LOGGING or False
 
 if EVENTLOG_LOGGING:
-	import qshot.loggers2 as loggers
+	from qshot import loggers
 	log = loggers.getLogger('qshot.api.sql.events')
 else:
-	import qshot.loggers2 as loggers
+	from qshot import loggers
 	log = loggers.FakeLogger()
 
 def get_user():

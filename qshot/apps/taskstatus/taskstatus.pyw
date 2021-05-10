@@ -34,9 +34,9 @@ import qshot.qt.darkscheme as scheme
 
 if __name__=='__main__':
 	if qshot.DEV:
-		import qshot.loggers2
-		qshot.loggers2.addSocketHandler()
-		qshot.loggers2.setLevel(qshot.loggers2.DEBUG)
+		from qshot import loggers
+		loggers.addSocketHandler()
+		loggers.setLevel(loggers.DEBUG)
 	app = app.StatusApp()
 	window = app.build_gui()
 	app.gui.apply_dark_scheme()

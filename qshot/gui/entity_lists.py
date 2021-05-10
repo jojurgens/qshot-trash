@@ -10,7 +10,7 @@ from qshot.qt import QtGui, QtCore ,Qt
 from qshot.qt.projexui.xwidgets import xtreewidget
 import qshot.config.tasks as config_tasks
 from qshot.config.tasks import status as cnf_status
-from qshot.loggers2 import getLogger, getLogName
+from qshot import loggers
 
 BETA_3 = qshot.__version__.startswith('3')
 CACHE = qshot.PACKAGE_ROOT + '/_cache/pickle_%s_%s.pcl'
@@ -22,7 +22,7 @@ def WITH(x):
 
 
 class EntityListWidget(xtreewidget.XTreeWidget):
-	_log = getLogger(getLogName(__file__)+'.EntityListWidget')
+	_log = loggers.getLogger(__name__+'.EntityListWidget')
 	def __init__(self, parent):
 		super(EntityListWidget, self).__init__(parent)
 		self._log.info('')

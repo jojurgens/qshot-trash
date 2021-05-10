@@ -25,7 +25,7 @@ import columns as _qgrid_columns
 import methods as _qgrid_methods
 import constants as qgconst
 
-import qshot.loggers2 as loggers2
+from qshot import loggers
 from config import LOGLEVELS
 _LOGLEVEL = _qgrid_config.LOGLEVELS['view']
 
@@ -1321,7 +1321,7 @@ class _TreeViewHeader(QtGui.QHeaderView):
 
 
 class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
-	_log = loggers2.getLogger(__name__+'.TreeView')
+	_log = loggers.getLogger(__name__+'.TreeView')
 	_log.setLevel(_LOGLEVEL)
 
 	__all_instances = []
@@ -1627,7 +1627,7 @@ class TreeView(QtGui.QTreeView, _ViewBase, _GroupingMixin, _ResizeImage_mixin):
 				#self._log.info('set {} - {:.2f}'.format(delegate.__class__.__name__, time.time()-tm))
 
 		tm = time.time()-TIME_TOTAL
-		logfunc = loggers2.chooseLevel(self._log, tm, 0.3)
+		logfunc = loggers.chooseLevel(self._log, tm, 0.3)
 		logfunc('_setDelegates took {0:.2f} total for {1} columns ({2})'
 		        .format(time.time()-TIME_TOTAL, len(self.columns()), self.objectName()))
 
@@ -1892,7 +1892,7 @@ class ListView(QtGui.QListView, _ViewBase):
 	signal_requestResize = QtCore.pyqtSignal(int)
 	mousePressed = QtCore.pyqtSignal(object)
 
-	_log = loggers2.getLogger(__name__+'.ListView')
+	_log = loggers.getLogger(__name__+'.ListView')
 	_log.setLevel(_LOGLEVEL)
 
 	def __init__(self, parent,

@@ -1,6 +1,6 @@
 import qshot
 import qshot.thumbnail
-import qshot.loggers2 as loggers
+from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 def maya_screengrab(step='', **kwargs):

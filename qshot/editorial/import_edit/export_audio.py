@@ -4,8 +4,8 @@ import qshot
 from qshot.editorial import export_audio as export_audio
 from qshot.sql.model import Project, Sequence, Shot
 
-import qshot.loggers2 as loggers
-LOG = loggers.getLogger(loggers.getLogName(__file__))
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 
 class ExportAudio(object):

@@ -143,7 +143,7 @@ def moviedrop(startfile=True):
 	else:
 		export_movie_gui.main()
 
-from . import loggers2 as loggers
+from . import loggers
 class Command(object):
 	__log = loggers.getLogger('qshot.Command')
 	#command_run = QtCore.Signal(str, object)

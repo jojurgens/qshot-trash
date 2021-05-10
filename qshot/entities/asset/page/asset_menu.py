@@ -1,9 +1,12 @@
+from qshot import loggers
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.gui.menus
 
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
+	_log = loggers.getLogger(__name__+'.ViewContextMenu')
+
 	def add_items(self):
 		self._log.debug('')
 		qth.makeAction(self, 'Open Asset Folder', self._openDirCommand,

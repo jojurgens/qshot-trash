@@ -43,12 +43,11 @@ SHOTSTATUS_VERSION = 2
 import qshot.apps.taskstatus.shot_status as shot_status
 
 
-import qshot.loggers2 as _loggers
-_LOGNAME = _loggers.getLogName(__file__)
+from qshot import loggers
 
 class StatusApp(qshot.core.Application):
 	id_2018 = ['TaskStatus', qshot.__id2__]
-	_log = _loggers.getLogger(_LOGNAME+'.StatusApp')
+	_log = loggers.getLogger(__name__+'.StatusApp')
 
 	def __init__(self, *args, **kwargs):
 		super(StatusApp, self).__init__(*args, **kwargs)
@@ -178,7 +177,7 @@ class StatusApp(qshot.core.Application):
 
 
 class Reader(object):
-	_log = _loggers.getLogger(_LOGNAME+'.Reader')
+	_log = loggers.getLogger(__name__+'.Reader')
 
 	def __init__(self, entity_type, projectname, app):
 		self._cachedData = None
@@ -532,7 +531,7 @@ class Weeks(object):
 	Collects the per-week status entries in the Details/History panel.
 	"""
 	_snapshots = tsconfig.DATABASE_SNAPSHOTS_WEEKLY
-	_log = _loggers.getLogger(_LOGNAME+'.Weeks')
+	_log = loggers.getLogger(__name__+'.Weeks')
 
 	def __init__(self, entity_type, projectname, app, summary_statuses):
 		self.app18 = qshot.connect_app2018(self, app, 'TaskStatus/weeks')
@@ -695,7 +694,7 @@ class Weeks(object):
 
 class Days(Weeks):
 	_snapshots = tsconfig.DATABASE_SNAPSHOTS
-	_log = _loggers.getLogger(_LOGNAME+'.Days')
+	_log = loggers.getLogger(__name__+'.Days')
 
 	def __init__(self, entity_type, projectname):
 		#self.app = qshot.connect_app2018(self, app, 'TaskStatus/Days')

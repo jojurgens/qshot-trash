@@ -12,9 +12,7 @@ import qshot.actions.dialogs as acdialogs
 import qshot.actions.run_script as acrun
 import qshot.entities.shot.page.shot_actions as shot_actions
 import qshot.config as CONFIG
-from qshot.loggers2 import getLogger, getLogName
-_LOGNAME = getLogName(__file__)
-
+from qshot import loggers
 
 class ToolBar(tb3.ToolBar,
               playback.PlaybackButtons):
@@ -24,7 +22,7 @@ class ToolBar(tb3.ToolBar,
 	play_selected = QtCore.Signal()
 	set_playback_option = QtCore.Signal(str, str)
 
-	__debug = getLogger(_LOGNAME+'.ToolBar').debug
+	_log = loggers.getLogger(__name__+'.ToolBar')
 
 	def _addToolBarItemsFirst(self):
 		if (self.page.gui.isSubTab()
@@ -57,7 +55,7 @@ class ToolBar(tb3.ToolBar,
 			super(ToolBar, self)._addToolBarItemsFirst()
 
 	def _addToolBarItems(self):
-		self.__debug('')
+		self._log.debug('')
 		projectname = self.config_page['project']['code']
 
 		qth.createSpacer(self.mainLayout, 10, 1, False)
@@ -82,7 +80,7 @@ class ToolBar(tb3.ToolBar,
 		self.app18.preferences2018.playPrefs[key] = value
 
 	def add_step_combo(self, owner, layout):
-		self.__debug('')
+		self._log.debug('')
 		import qshot.config.tasks as config_tasks
 		steps = config_tasks.get_steps(self.page_type, self.project['code'],
 		                                playable=True)
@@ -97,12 +95,12 @@ class ToolBar(tb3.ToolBar,
 		self.stepCombo.currentIndexChanged.connect(self._emit_step_selected)
 
 	def _emit_step_selected(self, *x):
-		self.__debug('emit toolbar_step_selected')
+		self._log.debug('emit toolbar_step_selected')
 		self.toolbar_step_selected.emit(self.stepCombo.getValue())
 
 	@qshot.catch_errors
 	def set_step(self, step, blockSignals):
-		self.__debug(step)
+		self._log.debug(step)
 		self.stepCombo.setValue(step, blockSignals)
 
 	def _addPlaylistButton(self):

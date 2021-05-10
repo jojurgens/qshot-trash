@@ -22,14 +22,13 @@ import qshot.qt.widgets.accordion as accordion
 accordion.AccordionWidget.NoDragDrop = True
 
 import qshot
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot.icons2 as qicons
 import qshot.sql.helpers as sqh
 import qshot.gui.sidebar.sidebar as sidebar
 import qshot.gui.sidebar.sidebar_box2 as sidebar_box2
-import qshot.loggers2
-import qshot.loggers2 as loggers2
-_LOGNAME = qshot.loggers2.getLogName(__file__)
+from qshot import loggers
+from qshot import loggers
 
 GRID = False
 
@@ -141,8 +140,8 @@ class _SideBarGui_hack(sidebar.SideBarGui):
 
 
 class SideBar(sidebar.SideBar):
-	_info, _debug, _debug2, _debug3 = loggers._make_sidebar_loggers('sidebar.SideBar(Project)')
-	_log = loggers2.getLogger('SIDEBAR.SideBar')
+	_log = loggers.getLogger('qshot.SIDEBAR.SideBar(Project)')
+	_log = loggers.getLogger('qshot.SIDEBAR.SideBar')
 	_guiClass = _SideBarGui_hack
 
 	def __init__(self, *args , **kwargs):

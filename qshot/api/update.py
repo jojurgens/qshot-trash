@@ -17,9 +17,9 @@ import qshot.sql.model as m
 import qshot.sql.events
 import qshot.sql.helpers as sqh
 
-import qshot.loggers2 as _loggers
+from qshot import loggers
 import qshot._timing as _timing
-LOG = _loggers.getLogger('qshot.api.update')
+LOG = loggers.getLogger('qshot.api.update')
 
 class constants: # hack, haha
 	CHANGED    = 'changed-x'

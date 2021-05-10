@@ -1,4 +1,5 @@
 import qshot
+from qshot import loggers
 import qshot.config.tasks as config_tasks
 from qshot.qgrid2 import delegates as qgrid_delegates
 import qshot.qgrid2.columns as qgrid_columns
@@ -115,8 +116,7 @@ class StepColumn(StatusColumn):
 class StatusContextMenu(ViewContextMenu):
 	# This is NOT used by TaskSummary and Task status cells - we use
 	# task_menu.ViewContextMenu for that
-	_log = qshot.loggers2.getLogger(
-	    qshot.loggers2.getLogName(__file__)+'.StatusContextMenu')
+	_log = loggers.getLogger(__name__+'.StatusContextMenu')
 
 	def add_items_first(self):
 		pass
@@ -163,8 +163,7 @@ class StatusContextMenu(ViewContextMenu):
 		self.signal_command.emit('save_multiple_jan2017', args)
 
 class StepContextMenu(StatusContextMenu):
-	_log = qshot.loggers2.getLogger(
-	    qshot.loggers2.getLogName(__file__)+'.StepContextMenu')
+	_log = loggers.getLogger(__name__+'.StepContextMenu')
 
 	def statusStepThings(self):
 		entity_type = self.firstEntity['entity_type']

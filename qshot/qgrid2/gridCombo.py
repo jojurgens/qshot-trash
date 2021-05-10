@@ -7,8 +7,8 @@ import qshot.qt.qthelpers as qth
 import qshot.config._stupid_gui_config as gui
 import qshot.qt.style.config.color as colorconf
 
-import qshot.loggers2 as loggers
-LOG = loggers.getLogger(loggers.getLogName(__file__))
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 
 class GridSelectCombo(QtGui.QWidget):

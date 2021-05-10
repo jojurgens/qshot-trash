@@ -9,7 +9,7 @@ if __name__=='__main__':
 import qshot.config.dbconfig as dconf
 import qshot.gui.tooltips
 from qshot import odict
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot._timing
 import qshot.qt.QtGui as q
 import qshot.qt.qthelpers as qth

@@ -5,6 +5,7 @@
 import os, sys
 import time
 import qshot
+from qshot import loggers
 from qshot.qt import QtCore as Qc
 from qshot.qt import QtGui as Qu
 from qshot.qt import Qt
@@ -13,7 +14,6 @@ QtCore, QtGui = Qc, Qu
 
 import qshot.icons2 as qicons
 from qshot.qt.qthelpers import makeAction
-import qshot.loggers2
 import qshot.config as CONFIG
 import qshot.gui.menus
 import qshot.entities.shot.page.shot_actions as shot_actions
@@ -23,12 +23,10 @@ if CONFIG.debug['reload_menu']:
 
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-
-	__logname = 'qgui.menus.ViewContextMenu'
-	__debug = qshot.loggers2.getLogger(__logname).debug
+	_log = loggers.getLogger(__name__+'.ViewContextMenu')
 
 	def add_items(self):
-		self.__debug('')
+		self._log.debug('')
 		is_shot = self.first.sourcedata['entity_type']=='Shot' # not Cut or something - CutPage hack 38292
 		isSubTab = self.parentPage.gui.isSubTab()
 		isInSlatePage = (is_shot and isSubTab
@@ -54,7 +52,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 			                enabled = len(self.selectedEntities())==1)
 
 		stopMotion = self.first.sourcedata['project'].get('technique').lower()=='stop motion'
-		if stopMotion and self.parentPage.page_type != 'Movie':
+		if stopMotion and self.parentPage.page_type=='Shot':
 			self.addSeparator()
 			shot_actions._create_take_action(self)
 
@@ -163,7 +161,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 
 	@qshot.catch_errors
 	def setup_path_actions(self):
-		self.__debug('')
+		self._log.debug('')
 		d = self.first['sourcedata']
 		if d['project']['technique'] == 'Stop Motion':
 			return
@@ -179,7 +177,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		self.addSeparator()
 
 	def setup_quicktime_actions(self, parent, showMovies, showFolders):
-		self.__debug('')
+		self._log.debug('')
 		folders_submenu = QuicktimeMenu(parent, self.projectpaths,
 		                                showFolders, showMovies)
 		folders_submenu.setTitle('Movie Folders')

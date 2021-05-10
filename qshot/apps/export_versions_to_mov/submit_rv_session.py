@@ -23,7 +23,7 @@ if sys.version_info.major==2:
 	except ImportError:
 		from . import deadline_jobtypes as jobtypes
 
-	import qshot.loggers2 as loggers
+	from qshot import loggers
 	LOG = loggers.getLogger('qshot.apps...submit_rv_session')
 
 	FPS_DEFAULT = qshot.constants.FPS_DEFAULT

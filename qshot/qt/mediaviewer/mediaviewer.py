@@ -14,8 +14,8 @@ import qshot.thumbnail
 import vlc
 import imageviewer
 
-from qshot.loggers2 import getLogName, getLogger
-_LOGNAME = getLogName(__file__)
+from qshot import loggers
+
 ICONDIR = os.path.dirname(__file__) + '/icons/imageviewer/'
 PLACEHOLDER = qshot.STORAGE + '/misc/placeholders/gallery_fileformat.jpg'
 DESTROY_VLC_ON_HIDE = True
@@ -72,7 +72,7 @@ class MediaViewer(QtGui.QWidget):
 	# same MediaViewer for the Gallery - maybe we want to do that here as well?
 	closed = QtCore.Signal()
 	mediaChanged = QtCore.Signal(unicode)
-	_log = getLogger(_LOGNAME+'.MediaViewer')
+	_log = loggers.getLogger(__name__+'.MediaViewer')
 
 	def __init__(self, parent, mediaItems, startAt=0,
 	             parentWindow = None,

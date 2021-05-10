@@ -32,12 +32,11 @@ import qshot.qt.darkscheme as scheme
 import qshot.entities.columnschema.page.columnschema_menu as columnschema_menu
 from qshot.entities.columnschema.page.__init__ import _SHOW_ALL_PROJECTS_HACK
 
-import qshot.loggers2 as _loggers
-_LOGNAME = _loggers.getLogName(__file__)
+from qshot import loggers
 
 class Page(qshot.gui.pages.entity_page.EntityPage):
 	page_type = 'ColumnSchema'
-	_log = _loggers.getLogger(_LOGNAME+'.ConfigPage')
+	_log = loggers.getLogger(__name__+'.ConfigPage')
 
 	_config_overrides = {
 	    'pageConfig2017': {

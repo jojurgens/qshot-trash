@@ -8,8 +8,8 @@ import qshot.sql.session as session
 import qshot.config._stupid_gui_config as CONFIG2
 
 from qshot.config.debug2 import PRINT_CALLS
-from qshot.loggers2 import getLogName, getLogger
-LOG = getLogger(getLogName(__file__))
+from qshot import loggers as loggers
+LOG = loggers.getLogger(__name__)
 
 """
 SLIGHT MISMATCH

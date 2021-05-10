@@ -2,8 +2,8 @@ import qshot
 from qshot import Path
 from qshot.sql.model import Asset
 
-import qshot.loggers2
-LOG = qshot.loggers2.getLogger(qshot.loggers2.getLogName(__file__))
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 class DragDropToAsset(qshot.Command):
 	""" Handle dropping asset folders, Maya files etc on asset"""

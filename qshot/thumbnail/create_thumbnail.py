@@ -14,8 +14,8 @@ from . import image
 
 IMAGEMAGICK = env.getenv('IMAGEMAGICK_LOCAL', env.getenv('IMAGEMAGICK', True), True, 'warn')
 
-import qshot.loggers2 as _loggers
-_LOG = _loggers.getLogger(_loggers.getLogName(__file__))
+from qshot import loggers
+_LOG = loggers.getLogger(__name__)
 
 def temp_create_thumbnail(entity_type, projectname, code, source, **kwargs):
 	_LOG.RAISE('temp_create_thumbnail')

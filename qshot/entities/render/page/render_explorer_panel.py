@@ -3,16 +3,15 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.widgets.stateful
 import qshot.gui.explorer.explorer_widget as explorer_widget
 import qshot.entities.render.render_reader as render_reader
-from qshot import loggers2 as loggers
-_LOGNAME = loggers.getLogName(__file__)
+from qshot import loggers as loggers
 
 
 class RenderExplorerPanel(qshot.qt.widgets.stateful.StatefulFrame):
 	_widget_namex = 'RenderExplorer'
-	__debug = loggers.getLogger(_LOGNAME+'.RenderExplorerPanel').debug
+	_log = loggers.getLogger(__name__+'.RenderExplorerPanel')
 
 	def __init__(self, parent, SUBTAB_ARGS):
-		self.__debug('')
+		self._log.debug('')
 		self._WIDGETNAMEX = SUBTAB_ARGS['name']+'/RenderExplorer'
 		super(RenderExplorerPanel, self).__init__(parent)
 
@@ -33,7 +32,7 @@ class RenderExplorerPanel(qshot.qt.widgets.stateful.StatefulFrame):
 
 
 class RenderExplorerWidget(explorer_widget.ExplorerWidget):
-	__debug = loggers.getLogger(_LOGNAME+'.RenderExplorerWidget').debug
+	_log = loggers.getLogger(__name__+'.RenderExplorerWidget')
 
 	def set_shitfucker(self, entity_type, what, data, **swallow):
 		if not what:

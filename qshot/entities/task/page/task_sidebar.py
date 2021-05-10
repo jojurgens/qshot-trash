@@ -24,7 +24,7 @@ import qshot.entities.task.page.task_sidebar_box as taskbox
 import qshot.entities.task.page.task_sidebar_load as tsb_load
 import qshot.entities.task.page.task_sidebar_debug as tsb_debug
 
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot._timing
 _timing = qshot._timing.MAIN_TIMING['taskSideBar']
 

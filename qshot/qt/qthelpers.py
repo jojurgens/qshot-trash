@@ -6,8 +6,8 @@ import datetime as dt
 
 from qshot.qt import QtCore, QtGui
 import qshot.gui.tooltips
-import qshot.loggers2
-LOG = qshot.loggers2.getLogger('qshot.qt.qthelpers')
+from qshot import loggers
+LOG = loggers.getLogger('qshot.qt.qthelpers')
 from qshot.qt.widgets.misc import createSpacer # backwards compatibility
 
 

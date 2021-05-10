@@ -14,7 +14,7 @@ import qshot.api.shotgroup as api_sgroup
 from qshot.sql.helpers import execute
 import qshot.config as CONFIG
 
-import qshot.loggers2 as loggers
+from qshot import loggers
 
 import qshot.qgrid2.controller as qgrid_controller
 import qshot.qgrid2.delegates as qgrid_delegates

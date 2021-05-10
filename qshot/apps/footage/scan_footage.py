@@ -18,8 +18,8 @@ import qshot.qt.process_dialog as process_dialog
 from qshot.qt.widgets.separator import Separator
 import qshot.qt.widgets.pathWidget as pathWidget
 
-from qshot.loggers2 import getLogger, getLogName
-LOG = getLogger(getLogName(__file__))
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 
 class Window(QtGui.QDialog):

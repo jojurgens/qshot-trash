@@ -1,7 +1,7 @@
 import qshot
 from qshot import constants as c
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot.lib.helpers as h
 import qshot.qt.qthelpers as qth
 import qshot.qt.qtwidgets2 as qtw

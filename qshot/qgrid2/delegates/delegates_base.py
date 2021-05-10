@@ -16,9 +16,8 @@ import editors as qgrid_editors
 from .. import config as qgridconfig
 from .. import constants as qgconst
 
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot._timing
-_LOGNAME = loggers.getLogName(__file__)
 
 import qshot.config._stupid_gui_config as config_gui
 import qshot.qt.style.config.gui as confgui
@@ -42,7 +41,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 	Derived from blurdev.gui.delegates.griddelegate. Setters, getters and editor
 	functionality have been removed.
 	'''
-	__debug = loggers.getLogger(_LOGNAME+'GridDelegate').debug
+	_log = loggers.getLogger(__name__+'GridDelegate')
 	_pixmapCache = QtGui.QPixmapCache
 	_DELEGATE_DRAW_GRID = qgridconfig.DRAW_GRID
 	cellValuePlaceholder = 0
@@ -253,7 +252,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 	def __editing(self): pass
 
 	def createEditor(self, parent, option, index):
-		self.__debug('')
+		self._log.debug('')
 		tm = time.time()
 		item = index.internalPointer()
 		if item.isGroupingRow:
@@ -320,7 +319,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 		self.parent().isEditing = False
 
 	def setEditorData(self, editor, index):
-		self.__debug('')
+		self._log.debug('')
 		itemX, colConfigX, rowDataX, cellDataX = self.getCellDataX(index)
 		editor.setValue(cellDataX.get('edit', cellDataX['value']))
 
@@ -330,7 +329,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 	_NULL = qshot.NULL
 	def setModelData(self, editor, model, index, value=_NULL):
-		self.__debug('')
+		self._log.debug('')
 		if not self.editable:
 			return
 
@@ -349,7 +348,7 @@ class BaseDelegate(QtGui.QStyledItemDelegate):
 
 
 	def updateEditorGeometry(self, editor, option, index):
-		self.__debug('')
+		self._log.debug('')
 		editor.setGeometry(option.rect)
 
 

@@ -1,8 +1,7 @@
 import qshot.gui.pages.entity_page as entity_page
 import qshot.entities.movie.page.movie_menu as movie_menu
 
-import qshot.loggers2 as _loggers
-_LOGNAME = _loggers.getLogName(__file__)
+from qshot import loggers
 
 class Page(entity_page.EntityPage):
 	page_type = 'SmLightSetup'
@@ -21,7 +20,7 @@ class Page(entity_page.EntityPage):
 	        'defaultGrouping': 'seqname'
 	    }
 	}
-	__log = _loggers.getLogger(_LOGNAME+'.Page')
+	__log = loggers.getLogger(__name__+'.Page')
 
 
 	def cmd_open_dir(self, *x):

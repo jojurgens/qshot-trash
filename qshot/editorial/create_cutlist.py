@@ -16,7 +16,7 @@ from qshot.sql.model import Sequence, Shot, Playlist, PlayItem, Version, Cutlist
 from qshot.sql.helpers import print_query
 from qshot.lib.helpers import run_test
 import qshot.reader_new as read4
-import qshot.loggers2 as loggers
+from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 def create_cutlist(name, project, sequence, shots, versions,

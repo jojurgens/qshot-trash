@@ -33,12 +33,12 @@ if __name__=='__main__':
 tm = time.time()
 import qshot
 from qshot import Path, api
-import qshot.loggers2 as loggers
+from qshot import loggers
 
 if __name__=='__main__':
 	loggers.getLogger('qshot', loggers.INFO)
 	loggers.getLogger('qshot.sm', loggers.DEBUG)
-	LOG = loggers.getLogger(loggers.getLogName(__file__), loggers.DEBUG)
+	LOG = loggers.getLogger(__name__, loggers.DEBUG)
 
 	#loggers.addSocketHandler(_qshotloggger)
 	loggers.addSocketHandler()

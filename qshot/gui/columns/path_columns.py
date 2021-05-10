@@ -1,5 +1,5 @@
 import qshot
-from qshot import Path
+from qshot import Path, loggers
 from qshot.qt import QtGui
 import qshot.icons2 as qicons
 import qshot.qgrid2.data as qgrid_data
@@ -9,6 +9,7 @@ from qshot.projectpaths.resolve_path import _normpath
 
 
 class PathContextMenu(qshot.gui.menus.ViewContextMenu):
+	_log = loggers.getLogger(__name__+'.PathContextMenu')
 
 	def __init__(self, *args, **kwargs):
 		super(PathContextMenu, self).__init__(*args, **kwargs)
@@ -144,7 +145,7 @@ class AssetPathColumn2(PathColumn):
 class AssetPathMenu(PathContextMenu):
 	def add_items(self):
 		super(AssetPathMenu, self).add_items()
-		#self.__debug('')
+		#self._log.debug('')
 		data = self.first.sourcedata
 
 

@@ -6,7 +6,7 @@ import qshot.qt.qthelpers as qth
 from _init_qt import SPLASHSCREEN
 
 import qshot._timing as _timing
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot.config as CONFIG
 import qshot.config._stupid_gui_config as config_gui
 import qshot.icons2 as qicons

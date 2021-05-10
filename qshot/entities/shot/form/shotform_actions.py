@@ -8,7 +8,7 @@ import qshot.sql.model as m
 #from qshot.entities.shot.page.shot_actions import *
 import qshot.entities.shot.form.shotform_assetboxes as assetboxes
 
-import qshot.loggers2 as loggers
+from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
 COPY_SHOTDATA  = 'copy_shotdata'

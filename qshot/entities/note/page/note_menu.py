@@ -5,18 +5,14 @@ import qshot.qt.qthelpers as qth
 import qshot.gui.menus
 import qshot.api as api
 
-import qshot.loggers2
-_LOGNAME = qshot.loggers2.getLogName(__file__)
+from qshot import loggers
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-
-	__logname = 'qgui.menus.ViewContextMenu'
-	__debug = qshot.loggers2.getLogger(__logname).debug
+	_log = loggers.getLogger(__name__+'.ViewContextMenu')
 
 	#signal_note_saved  = QtCore.pyqtSignal(list, str)
 	signal_note_closed = QtCore.pyqtSignal(list, str)
 	signal_note_opened = QtCore.pyqtSignal(list, str)
-
 
 	def add_items_first(self):
 		slected = self._menuSelectedEntities()
@@ -41,7 +37,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		super(ViewContextMenu, self).add_items_first()
 
 	def add_items(self):
-		self.__debug('')
+		self._log.debug('')
 		data = self.first.sourcedata
 
 		if data['linked_entity_type']=='Shot' \

@@ -9,15 +9,13 @@ import qshot.qgrid2.toolbar as qgrid_toolbar
 import qshot.icons2 as qicons
 from qshot.entities.columnschema.page.__init__ import _SHOW_ALL_PROJECTS_HACK
 
-_LOGNAME = getLogName(__file__)
-
 class ToolBar(ToolBar):
 	page_type = 'ColumnSchema'
 	filters_changed = QtCore.Signal(dict)
 	_searchColumns = ['code', 'name', 'link_type', 'datatype',
 	                  'description', 'category', 'projectname']
 
-	__debug = getLogger(_LOGNAME+'.ToolBar').debug
+	_log = loggers.getLogger(__name__+'.ToolBar')
 
 	def _addToolBarItems(self):
 		lay = self.mainLayout

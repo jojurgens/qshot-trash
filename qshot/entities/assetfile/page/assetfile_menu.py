@@ -12,15 +12,14 @@ import qshot.entities.assetfile.page.assetfile_types as assetfile_types
 import qshot.entities.assetfile.page.assetfile_actions as assetfile_actions
 from qshot import Path
 
-from qshot.loggers2 import getLogName, getLogger
-_LOGNAME = getLogName(__file__)
-debug = getLogger(_LOGNAME).debug
+from qshot import loggers
+debug = loggers.getLogger(__name__).debug
 
 # todo 2017-12-30: Check retiring - __remove_entry()
 
 import qshot.gui.menus
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-	__debug = getLogger(_LOGNAME+'.ViewContextMenu').debug
+	_log = loggers.getLogger(__name__+'.ViewContextMenu')
 	showInNewWindow = QtCore.Signal(object)
 
 	def add_items_first(self):
@@ -36,7 +35,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 		super(ViewContextMenu, self).add_items_first()
 
 	def add_items(self):
-		self.__debug('')
+		self._log.debug('')
 		self.addSeparator()
 		filetype = Path(self.first.sourcedata['path']).filetype
 		entities = self._menuSelectedEntities()
@@ -146,7 +145,7 @@ class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
 	sig_emitDoubleClicked = QtCore.pyqtSignal(object)
 
 	def _emit_doubleClicked(self):
-		#self.__debug('')
+		#self._log.debug('')
 		index = self.parent().getSelectedIndexes('gallery ViewContextMenu _emit_doubleClicked')[0]
 		self.sig_emitDoubleClicked.emit(index)
 

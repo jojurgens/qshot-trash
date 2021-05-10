@@ -1,7 +1,7 @@
 from qshot.sql.model import Activity
 
-import qshot.loggers2 as loggers
-LOG = loggers.getLogger(loggers.getLogName(__file__))
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 class SaveActivities(object):
 	def __init__(self, shots, sequence, paths_edl, paths_movie, paths_logfile, changes,

@@ -4,7 +4,7 @@ import qshot.sql.model as m
 from qshot.qt import QtCore, QtGui, Qt
 import qshot.qt.qtwidgets as qtw
 import qshot.gui.pages.tabs as tabs
-import qshot.loggers2 as loggers
+from qshot import loggers
 
 import qshot.gui.explorer as ex
 from qshot.gui.explorer import _x

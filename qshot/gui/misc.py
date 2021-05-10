@@ -5,7 +5,7 @@ import weakref
 import qshot
 import _qshot_bootstrap
 import qshot.core
-import qshot.loggers2 as loggers
+from qshot import loggers
 from qshot import api, constants as c
 from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
 import qshot.icons2 as qicons
@@ -16,8 +16,7 @@ import qshot.config as CONFIG
 import qshot.actions.dialogs as acdialogs
 import qshot.actions.run_script as acrun
 
-_LOGNAME = loggers.getLogName(__file__)
-LOG = loggers.getLogger(_LOGNAME)
+LOG = loggers.getLogger(__name__)
 
 
 class ConfigMenu(QtGui.QMenu):
@@ -26,7 +25,7 @@ class ConfigMenu(QtGui.QMenu):
 	show_about_qshot = QtCore.pyqtSignal()
 	signal_command = QtCore.Signal(str, object)
 
-	_log = loggers.getLogger(_LOGNAME+'.ConfigMenu')
+	_log = loggers.getLogger(__name__+'.ConfigMenu')
 
 	def __init__(self, parent, APPX):
 		self._log.debug('')

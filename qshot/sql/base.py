@@ -15,7 +15,7 @@ from qshot import C
 from qshot.core.exceptions import ArgumentError
 import qshot.config
 import qshot.lib.helpers as h
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot.thumbnail
 import qshot.sql
 from qshot.sql import capitalize as cap

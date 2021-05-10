@@ -13,13 +13,13 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.core
 from entity_grid import PageGrid, GridUpdater
 
-import qshot.loggers2 as loggers
-LOG = loggers.getLogger(loggers.getLogName(__file__))
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 def emitSaveSignal(self, what, column, value):
 	if what==c.grSave_saveTask:
 		LOG.debug('%s - %s, %s' % (what, column, value))
-		#self.__debug('emit_set_status %s' % (status_code))
+		#self._log.debug('emit_set_status %s' % (status_code))
 		entities = []
 		if self.first.sourcedata[c.ENTITY_TYPE]=='Task':
 			step = self.first.sourcedata['step']

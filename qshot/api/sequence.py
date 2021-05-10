@@ -7,8 +7,8 @@ import qshot.sql.model as m
 Note = m.Note
 import qshot.sql.events as events
 from qshot.lib.helpers import assert_raises
-import qshot.loggers2 as _loggers
-_log = _loggers.getLogger(__name__)
+from qshot import loggers
+_log = loggers.getLogger(__name__)
 
 from . import db
 from . import _base as base

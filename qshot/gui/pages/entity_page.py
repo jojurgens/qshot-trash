@@ -30,9 +30,8 @@ import _stuff as _stuff
 import entity_page_gui as entity_page_gui
 import entity_grid_save_refactor
 
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot._timing as _timing
-__name__ = loggers.getLogName(__file__)
 _time_load = _timing._time_load
 
 # todo:

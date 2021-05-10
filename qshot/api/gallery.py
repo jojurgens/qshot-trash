@@ -8,8 +8,8 @@ import qshot
 from qshot.sql.model import Assetfile as AF
 import qshot.projectpaths.hacks as prp_hacks
 from qshot import Path
-import qshot.loggers2 as loggers2
-LOG = loggers2.getLogger(loggers2.getLogName(__file__))
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 from .find import _fnd
 from ._base import resolve

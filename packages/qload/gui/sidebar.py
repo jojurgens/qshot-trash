@@ -18,7 +18,7 @@ import qshot.lib.debug as qsdebug
 
 from qload import load
 
-import qshot.loggers2 as loggers
+from qshot import loggers
 CACHE = Path(Path(__file__).parent, '_cache/pickle_%s_%s.pcl')
 def WITH(x):
 	return True

@@ -12,7 +12,7 @@ import columns
 import formatters
 
 import qshot._timing as qtm
-import qshot.loggers2 as loggers
+from qshot import loggers
 _TIMING = None
 if qtm.OPTIONS[qtm.QGRID_DATA]:
 	_TIMING = qtm.MAIN_TIMING[qtm.QGRID_DATA]

@@ -10,7 +10,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.qthelpers as qth
 from qshot.qt.widgets.separator import Separator
 from qshot.gui.sidebar import sidebar_box2 as sidebar_box2
-import qshot.loggers2 as _loggers
+from qshot import loggers
 PRINT_CONDITIONS = False
 
 # todo: Kind of a mess what methods are on DateBox and which are on VersionBox
@@ -22,7 +22,7 @@ class DateBox(sidebar_box2.Box2):
 	import qshot.ui.sidebar_datebox.sidebar_date_ui as _ui_file
 	import qshot.ui.sidebar_datebox.sidebar_assetfile_date_ui as _ui_file
 
-	_log = _loggers.getLogger('qshot.SIDEBAR.taskbox.DateBox')
+	_log = loggers.getLogger('qshot.SIDEBAR.taskbox.DateBox')
 
 	def buildBox(self):
 		self._log.debug('')

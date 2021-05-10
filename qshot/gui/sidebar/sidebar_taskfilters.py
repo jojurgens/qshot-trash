@@ -2,11 +2,11 @@ from __future__ import print_function
 import os, time
 import qshot
 from qshot.qt import QtGui, QtCore, Qt, NoCrashThread
-import qshot.loggers2 as loggers
+from qshot import loggers
 import qshot._timing
 import qshot.icons2 as qicons2
 import qshot.config as CONFIG
-import qshot.loggers2
+from qshot import loggers
 import qshot.api as api
 import qshot.config.tasks as config_tasks
 import qshot.qt.qthelpers as qth

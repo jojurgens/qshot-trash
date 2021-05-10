@@ -23,8 +23,8 @@ sip.setapi(u'QUrl', 2)
 sip.setapi(u'QVariant', 2)
 from PyQt4 import QtGui, QtCore
 
-import qshot.loggers2
-qshot.loggers2.start()
+from qshot import loggers
+loggers.start()
 
 """
 instacrash

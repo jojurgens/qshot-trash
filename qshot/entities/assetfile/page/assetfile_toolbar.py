@@ -17,7 +17,7 @@ import qshot.qt.qtwidgets2 as qtw2
 import qshot.gui.toolbar3 as tb3
 import qshot.config.tasks as config_tasks
 import qshot.entities.assetfile.page.assetfile_types as assetfile_types
-import qshot.loggers2 as loggers
+from qshot import loggers
 
 
 _BUTTON_CSS = """
@@ -30,7 +30,7 @@ _BUTTON_CSS = """
 class ToolBar(tb3.ToolBar):
 	page_type = qshot.constants.GALLERY
 	signal_assetfile_filters_changed = QtCore.pyqtSignal()
-	_log = loggers.getLogger(loggers.getLogName(__file__)+'.ToolBar')
+	_log = loggers.getLogger(__name__+'.ToolBar')
 
 	def _addToolBarItems(self):
 		self._log.debug('')

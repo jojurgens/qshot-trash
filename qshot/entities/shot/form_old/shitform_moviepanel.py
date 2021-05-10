@@ -13,8 +13,7 @@ from qshot import Path
 import qshot.lib.helpers as h
 import qshot.thumbnail
 
-from qshot.loggers2 import getLogger, getLogName
-_LOGNAME = getLogName(__file__)
+from qshot.loggers import getLogger 
 WEBVIEW_ADD_HEIGHT = 0 # 20  # compensate for movie scrub bar when setting height
 
 class _AutoResizeScrollArera(QtGui.QScrollArea):
@@ -61,7 +60,7 @@ class _AutoResizeScrollArera(QtGui.QScrollArea):
 
 # We no longer support QuickTime, so this is no longer needed:
 class WebView(QtWebKit.QWebView):
-	__debug = getLogger(_LOGNAME+'.WebView').debug
+	__debug = getLogger(__name__+'.WebView').debug
 
 	def __init__(self, parent):
 		super(WebView, self).__init__(parent)
@@ -267,7 +266,7 @@ class WebView(QtWebKit.QWebView):
 # FilmStrip/Thumbnail methods. This needs some refactor real bad
 
 class ThumbnailController(object):
-	__debug = getLogger(_LOGNAME+'.ThumbnailController').debug
+	__debug = getLogger(__name__+'.ThumbnailController').debug
 
 	def __init__(self, panel):
 		self.__debug('')

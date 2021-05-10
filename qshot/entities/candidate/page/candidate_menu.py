@@ -1,12 +1,10 @@
 import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons
 import qshot.gui.menus
-import qshot.loggers2
+from qshot import loggers
 
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-	__logname = 'qgui.menus.ViewContextMenu'
-	__debug = qshot.loggers2.getLogger(__logname).debug
-	__signal = qshot.loggers2.getLogger(__logname+'.signals').warn
+	_log = loggers.getLogger(__name__)
 
 	def _addToolBarItems(self):
 		self.addSeparator()

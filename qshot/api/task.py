@@ -26,8 +26,8 @@ from . import query as api_query
 from . import entitylist as api_entitylist
 
 
-from qshot.loggers2 import getLogger, getLogName, TIMING_QUERY
-LOG = getLogger(getLogName(__file__))
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
 
 # 2017-12-30 - find() exists in 2.7 but appearently has been removed here
 

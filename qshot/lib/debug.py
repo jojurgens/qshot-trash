@@ -139,8 +139,8 @@ def build_logwindow_button(parent, parentLayout=None):
 def show_logwindow(level=10, socket=True):
 	import logging
 	if socket:
-		import qshot.loggers2
-		qshot.loggers2.addSocketHandler()
+		from qshot import loggers
+		loggers.addSocketHandler()
 	logging.getLogger('qshot').setLevel(level)
 	_start_logwindow()
 

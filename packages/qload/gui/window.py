@@ -19,7 +19,7 @@ import qshot.qt.window
 import qshot.qt.qtwidgets as qtw
 import qshot.ui.icons.qrc
 import qshot.ui.icons_gui.gui_qrc
-import qshot.loggers2 as loggers
+from qshot import loggers
 from qshot.gui.pages import tabs
 
 # Old Qshot in Maya does a lot of stupid stuff, so we can't user relative imports here:
@@ -34,7 +34,7 @@ from qload.gui import toolbar
 from qload.gui import filelist
 from qload.constants import HOOKS
 
-import qshot.loggers2 as loggers
+from qshot import loggers
 
 SHOW_SUBTABS = False
 

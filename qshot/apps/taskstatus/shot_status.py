@@ -13,8 +13,7 @@ from qshot import Path, api, sdict, odict
 from qshot.config.tasks import get_steps, get_statuses
 import qshot.apps.taskstatus.config as tsconfig
 
-import qshot.loggers2 as _loggers
-_LOGNAME = _loggers.getLogName(__file__)
+from qshot import loggers
 
 SNAPSHOT_DIR = r'N:\%s\.config\database_snapshots\weekly'
 TOTAL_FRAMES_DEBUG = False
@@ -71,7 +70,7 @@ class ShotStatus(object):
                                    'step': 'anim',
                                    'worked': 12.27},
 	"""
-	_log = _loggers.getLogger(_LOGNAME+'.ShotStatus')
+	_log = loggers.getLogger(__name__+'.ShotStatus')
 
 	def __init__(self, projectname, summary_statuses = None,
 				 ##total_frames=None, ignore=None,
@@ -577,7 +576,7 @@ class StatusSeqEntry(sdict):
 
 
 class ShotQuery(object):
-	_log = _loggers.getLogger(_LOGNAME+'.ShotStatus')
+	_log = loggers.getLogger(__name__+'.ShotStatus')
 
 	def __init__(self, projectname, ignore_seqs=None, ignore_shots=None, lazy=False):
 		self._log.debug('')

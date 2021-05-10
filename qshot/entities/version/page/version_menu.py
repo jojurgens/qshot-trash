@@ -1,19 +1,17 @@
 import os, sys
 from qshot.qt import QtGui, QtCore
 import qshot.icons2 as qicons2
-import qshot.loggers2
+from qshot import loggers
 import qshot.gui.menus
 import qshot.entities.version.page.version_actions as vact
 
 
 # task menu, version menu, are almost the same
 class ViewContextMenu(qshot.gui.menus.ViewContextMenu):
-
-	__logname = 'qgui.menus.ViewContextMenu'
-	__debug = qshot.loggers2.getLogger(__logname).debug
+	_log = loggers.getLogger(__name__)
 
 	def add_items(self):
-		self.__debug('')
+		self._log.debug('')
 		entity = self.selected[0].sourcedata
 		selEntities = self.selectedEntities
 		if not self.parent_is_subtab():

@@ -7,7 +7,7 @@ import qshot as _qshot
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.commands as _qshot_commands
 from qshot import Path
-import qshot.loggers2 as loggers
+from qshot import loggers
 
 class QshotApp(qshot.core.Application):
 	_app_id_2018 = ['Qshot', qshot.__id2__]

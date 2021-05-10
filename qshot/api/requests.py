@@ -9,7 +9,7 @@ import db
 import _base
 from find import _fnd
 
-import qshot.loggers2 as loggers
+from qshot import loggers
 LOG = loggers.getLogger('qshot.api.requests')
 
 

@@ -15,7 +15,7 @@ from qpath import Path
 from qshot.qt import QtGui, QtCore, Qt, getWindowParent
 import qshot.lib.helpers as h
 from qshot.thumbnail import DEFAULT_THUMBNAILS, DEFAULT_THUMBNAIL_FILES
-import qshot.loggers2 as loggers
+from qshot import loggers
 from qshot import catch_errors
 from qsnap._debug import GlobalTimer
 

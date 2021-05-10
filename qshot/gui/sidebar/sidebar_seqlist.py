@@ -7,7 +7,7 @@ import qshot.qt.qthelpers as qth
 import qshot.icons2 as qicons2
 import qshot.config as CONFIG
 import qshot.lib.helpers as h
-import qshot.loggers2 as loggers2
+from qshot import loggers
 import qshot.config.tasks as config_tasks
 import qshot.reader2 as qr
 import qshot.gui.widgets as widgets
@@ -366,7 +366,7 @@ class SeqListWidget(QtGui.QListWidget):
 	seqListLoaded = QtCore.pyqtSignal(list)
 	entitylist_selectionChanged = QtCore.pyqtSignal(list)
 
-	_log = loggers2.getLogger('SIDEBAR.SeqListWidget')
+	_log = loggers.getLogger('SIDEBAR.SeqListWidget')
 
 	def __init__(self, parent,
 	             config_page = None,

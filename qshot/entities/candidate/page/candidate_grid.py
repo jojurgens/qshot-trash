@@ -5,8 +5,7 @@ from qshot import Path
 import qshot.sql.helpers as sqh
 import qshot.gui.pages.entity_grid
 
-from qshot.loggers2 import getLogName, getLogger
-_LOGNAME = getLogName(__file__)
+from qshot import loggers
 LOAD_LOGGING = False
 
 _anonymous =  {
@@ -30,7 +29,7 @@ for thumb in _THUMBNAILS.values():
 
 
 class PageGrid(qshot.gui.pages.entity_grid.PageGrid):
-	__debug = getLogger(_LOGNAME+'.PageGrid').debug
+	_log = loggers.getLogger(__name__+'.PageGrid')
 
 	def _afterLoad(self, entitylist, *args, **kwargs):  # this should be some kind of hook!
 		for e in entitylist:

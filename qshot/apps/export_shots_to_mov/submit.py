@@ -10,9 +10,9 @@ import qshot.entities.render.qube._qb as qb
 from studio.render_settings import RvioBatch as RVBATCH
 import qshot.programs.rv.rv as qs_rv
 
-import qshot.loggers2 as lg
-LOG = lg.getLogger(lg.getLogName(__file__))
-import qshot.loggers2 as loggers
+from qshot import loggers
+LOG = loggers.getLogger(__name__)
+from qshot import loggers
 LOG = loggers.getLogger('qshot.apps.export_movie')
 loggers.setLevel(1)
 

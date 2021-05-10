@@ -14,7 +14,7 @@ import qshot.icons2 as qicons
 from qload import integrator
 from qload import lib
 from qload import constants as c
-import qshot.loggers2 as loggers
+from qshot import loggers
 from qload import publish_scratch
 from qload.constants import HOOKS
 
@@ -30,7 +30,7 @@ def _tooltip(command, text):
 	if qshot.DEV:
 		return '<b>%s</b><br>%s <font color=grey># 83471</font>' % (command, text)
 	return text
-_LOGNAME = __name__
+
 _ACTIONS = {
 
     HOOKS.launch_file:          {'label': 'Launch',
@@ -139,7 +139,7 @@ _ACTIONS = {
 
 class CommandManager(QtCore.QObject):
 	"""Not actually an action, but using Qt signals, so has to be QObject. This gonna be refactored"""
-	_log = loggers.getLogger(_LOGNAME+'.Manager')
+	_log = loggers.getLogger(__name__+'.Manager')
 	something_happened = QtCore.Signal(str, dict)
 
 	def __init__(self, widget, APPX):
@@ -316,7 +316,7 @@ class CommandManager(QtCore.QObject):
 class Command(QtCore.QObject):
 	"""Not actually an action, but uses Qt signals, so it has to be a
 	QObject instance. This gonna be refactored"""
-	_log = loggers.getLogger(_LOGNAME+'.Command')
+	_log = loggers.getLogger(__name__+'.Command')
 
 	def __init__(self, widget, manager, APPX, integrator, operation='', **kwargs):
 		##self._log.debug(str(self))
@@ -348,7 +348,7 @@ class Command(QtCore.QObject):
 
 
 class OpenCommand(Command):
-	_log = loggers.getLogger(_LOGNAME+'.OpenCommand')
+	_log = loggers.getLogger(__name__+'.OpenCommand')
 
 	def execute(self, path, context, errors='interactive'):
 		self._log.info('%s %s' % (path, context))
@@ -389,7 +389,7 @@ class OpenCommand(Command):
 
 
 class CreateCommand(Command):
-	_log = loggers.getLogger(_LOGNAME+'.CreateCommand')
+	_log = loggers.getLogger(__name__+'.CreateCommand')
 	shit_created = QtCore.Signal(str, object) # filepath, context
 
 	def execute(self, filepath, context):
@@ -417,7 +417,7 @@ class CreateCommand(Command):
 
 
 class _SnapShot_Register_base(Command):
-	_log = loggers.getLogger(_LOGNAME+'._SnapShot_Register_base')
+	_log = loggers.getLogger(__name__+'._SnapShot_Register_base')
 	_screengrabWindowTitle = ''
 
 	def logEntry(self, operation, **args):
@@ -564,7 +564,7 @@ class _SnapShot_Register_base(Command):
 
 
 class RegisterCommand(_SnapShot_Register_base):
-	_log = loggers.getLogger(_LOGNAME+'.RegisterCommand')
+	_log = loggers.getLogger(__name__+'.RegisterCommand')
 	_screengrabWindowTitle = 'Register File'
 
 	def execute(self, filepath, context, operation,
@@ -607,7 +607,7 @@ class RegisterCommand(_SnapShot_Register_base):
 
 
 class SnapShotCommand(_SnapShot_Register_base):
-	_log = loggers.getLogger(_LOGNAME+'.SnapShotCommand')
+	_log = loggers.getLogger(__name__+'.SnapShotCommand')
 	_screengrabWindowTitle = 'Save Snapshot'
 
 	def execute(self, filepath, context):
@@ -726,7 +726,7 @@ class SnapShotCommand(_SnapShot_Register_base):
 
 
 class SaveAsCommand(Command):
-	_log = loggers.getLogger(_LOGNAME+'.SaveAsCommand')
+	_log = loggers.getLogger(__name__+'.SaveAsCommand')
 
 	def execute(self, filepath, context):
 		filepath = Path(filepath)
@@ -751,14 +751,14 @@ class SaveAsCommand(Command):
 
 
 class ImportCommand(Command):
-	_log = loggers.getLogger(_LOGNAME+'.ImportCommand')
+	_log = loggers.getLogger(__name__+'.ImportCommand')
 
 class ReferenceCommand(Command):
-	_log = loggers.getLogger(_LOGNAME+'.ReferenceCommand')
+	_log = loggers.getLogger(__name__+'.ReferenceCommand')
 
 
 class RemoveReferenceCommand(Command):
-	_log = loggers.getLogger(_LOGNAME+'.ReferenceCommand')
+	_log = loggers.getLogger(__name__+'.ReferenceCommand')
 
 	def execute(self, filepath, context):
 		self._log.info('%s - %s' % (filepath, context))
@@ -772,7 +772,7 @@ class RemoveReferenceCommand(Command):
 
 
 class LaunchFile(Command):
-	_log = loggers.getLogger(_LOGNAME+'.LaunchFile')
+	_log = loggers.getLogger(__name__+'.LaunchFile')
 
 	def execute(self, filepath, context):
 		self._log.info('%s - %s' % (filepath, context))

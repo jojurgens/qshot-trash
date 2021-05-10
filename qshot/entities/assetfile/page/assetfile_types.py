@@ -5,8 +5,7 @@ import qshot.icons2 as qicons
 import qshot.qt.qthelpers as qth
 import qshot.gui.widgets as widgets
 import qshot.config as CONFIG
-from qshot.loggers2 import getLogger, getLogName
-_LOGNAME = getLogName(__file__)
+from qshot import loggers
 
 
 class AssetFileTypes(object):

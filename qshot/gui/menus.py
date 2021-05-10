@@ -18,9 +18,7 @@ import qshot.gui.tooltips as qhelp
 import qshot.thumbnail
 from qshot.qt.qthelpers import makeAction
 
-from qshot.loggers2 import getLogger, getLogName
-_LOGNAME = getLogName(__file__)
-
+from qshot import loggers
 
 class MainMenuBar(object):
 
@@ -135,7 +133,7 @@ class MainMenuBar(object):
 
 
 class ViewContextMenu(QtGui.QMenu):
-	_log = getLogger(_LOGNAME+'.ViewContextMenu')
+	_log = loggers.getLogger(__name__+'.ViewContextMenu')
 
 	signal_play = QtCore.pyqtSignal()
 	signal_play_selected = QtCore.pyqtSignal()
@@ -603,7 +601,7 @@ class ViewContextMenu(QtGui.QMenu):
 
 
 class ThumbnailMenu(QtGui.QMenu):
-	_log = getLogger(_LOGNAME+'.ThumbnailMenu')
+	_log = loggers.getLogger(__name__+'.ThumbnailMenu')
 	signal_command = QtCore.Signal(str, dict)
 	signal_thumbnail_command = QtCore.pyqtSignal(str)
 
@@ -776,7 +774,7 @@ class ThumbnailMenu(QtGui.QMenu):
 
 
 class SelectionMenu(QtGui.QMenu):
-	_log = getLogger(_LOGNAME+'.SelectionMenu')
+	_log = loggers.getLogger(__name__+'.SelectionMenu')
 
 	def __init__(self, parent, config_page):
 		super(SelectionMenu, self).__init__(parent)
@@ -818,7 +816,7 @@ class SelectionMenu(QtGui.QMenu):
 
 
 class CopyMenu(QtGui.QMenu):
-	_log = getLogger(_LOGNAME+'.CopyMenu')
+	_log = loggers.getLogger(__name__+'.CopyMenu')
 
 	useSelectedRows = True
 	signal_copyUrl = QtCore.Signal(str)
@@ -1104,7 +1102,7 @@ class CopyMenu(QtGui.QMenu):
 
 
 class FolderMenu(QtGui.QMenu):
-	_log = getLogger(_LOGNAME+'.FolderMenu')
+	_log = loggers.getLogger(__name__+'.FolderMenu')
 
 	def __init__(self, parent):
 		super(FolderMenu, self).__init__(parent)
@@ -1160,7 +1158,7 @@ class FolderMenu(QtGui.QMenu):
 
 
 class ExportMenuController(QtCore.QObject):
-	_log = getLogger(_LOGNAME+'.ExportMenuController')
+	_log = loggers.getLogger(__name__+'.ExportMenuController')
 	signal_command = QtCore.Signal(str, dict)
 
 	# hosts the copy menu, which acts slightly differently in context menus and toolbar menus

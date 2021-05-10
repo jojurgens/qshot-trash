@@ -33,7 +33,7 @@ import qshot.programs.rv.qshot_playlist as qshot_playlist
 
 import submit
 
-import qshot.loggers2 as loggers
+from qshot import loggers
 LOG = loggers.getLogger('qshot.apps.export_movie')
 loggers.setLevel(1)
 loggers.addSocketHandler()

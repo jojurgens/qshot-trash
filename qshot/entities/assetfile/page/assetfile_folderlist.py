@@ -8,7 +8,7 @@ from qshot.qt import QtGui, QtCore, Qt
 import qshot.qt.projexui
 import qshot.config.tasks.status as cnf_status
 import projexui.widgets.xtreewidget.xtreewidget as xtree
-from qshot.loggers2 import getLogger, getLogName
+from qshot import loggers
 import qshot.gui.widgets.projectmenu as projectmenu
 from qshot.qt.widgets.lineEdit import ClearableLineEdit
 import qshot.lib.debug as qsdebug
@@ -130,7 +130,7 @@ class SearchListWidget(QtGui.QWidget):
 
 
 class FolderTreeWidget(xtree.XTreeWidget):
-	_log = getLogger(getLogName(__file__)+'.FolderTreeWidget')
+	_log = loggers.getLogger(__name__+'.FolderTreeWidget')
 	entitySelectionChanged = QtCore.Signal(list)
 
 	def __init__(self, parent):

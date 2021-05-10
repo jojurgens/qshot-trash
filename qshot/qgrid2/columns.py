@@ -27,8 +27,7 @@ from qshot import sdict
 import qshot.lib.helpers as h
 from qshot.lib.dicts import DictMixin
 
-import qshot.loggers2 as loggers
-_LOGNAME = loggers.getLogName(__file__)
+from qshot import loggers
 CRAZY_LOGGING = False
 
 class ColumnArgs(sdict):
@@ -570,7 +569,7 @@ class Column(DictMixin):
 
 
 class ColumnList(DictMixin):
-	_log = loggers.getLogger(_LOGNAME+'.ColumnList')
+	_log = loggers.getLogger(__name__+'.ColumnList')
 
 	def __init__(self, columns=None, data=None, columnOrder=None, gridConfig=None):
 		self._log.debug('')

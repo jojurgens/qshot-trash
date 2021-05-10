@@ -54,17 +54,17 @@ THUMBNAIL_SIZES = [
 		    (720, 405)]
 
 
-import qshot.loggers2 as _loggers
+from qshot import loggers
 CRAZY_LOGGING = False
 _INSANE_LOGGING = False
 PRINT_MODEL_ERRORS = False
 
 LOGLEVELS = {
-	'controller': _loggers.NOTICE,
-	'model':      _loggers.NOTICE,
-    'view':       _loggers.NOTICE,
-	'store':      _loggers.NOTICE,
-	'filmstrip':  _loggers.NOTICE,
+	'controller': loggers.NOTICE,
+	'model':      loggers.NOTICE,
+    'view':       loggers.NOTICE,
+	'store':      loggers.NOTICE,
+	'filmstrip':  loggers.NOTICE,
 
     'view_mouseMoveEvent': CRAZY_LOGGING,
     'View.getSelected': CRAZY_LOGGING,
