@@ -369,11 +369,10 @@ class EntityPage_Gui(object):
 		# We're inserting the toolbar into the grid's mainLayout, so do that last
 		# FixMe: maybe we should do the toolbar WITH the grid?
 		#        ...No, I think it needs stuff from page
-		if not self.toolBar:
-			if self.config_page['has_toolbar']:
-				self.toolBar = self._buildToolBar()
-			else:
-				self.page_layout.centerSplitter_topContentWidget.hide()
+		if not self.toolBar and self.config_page.has_toolbar:
+			self.toolBar = self._buildToolBar()
+			##else:
+			##	self.page_layout.centerSplitter_topContentWidget.hide()
 
 		if self.toolBar:
 			self.page_layout.insertToolbar(self.toolBar)
@@ -607,7 +606,7 @@ class EntityPage_Gui(object):
 
 		self._log.debug('/END _buildToolBar (%s)' % (self.parentName2018))
 
-		if self.config_page.has_toolBar is False:
+		if self.config_page.has_toolbar is False:
 			toolbar.hide() #qclock
 		return toolbar
 

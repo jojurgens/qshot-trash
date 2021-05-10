@@ -206,7 +206,6 @@ def demo():
 													hasDetailsForm = None,
 													#has_retire = None,
 													#has_editMenu = None,
-													has_toolBar=True,
 													has_subtabs=False,
 													#has_right_sidebar=False,
 													exec_=False,
