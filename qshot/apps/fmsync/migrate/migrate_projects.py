@@ -26,10 +26,7 @@ MANUAL_MAP = {
 
 def main(test=True):
 	with sql.connect("10.40.10.1", "qa_filemaker_jo", "j0k3RKhy10eEvpfinTE4rqsL", "qa_filemaker") as cur:
-		cur.execute("SELECT id, code, campaign, mailgroup"
-					" FROM qa_projects"
-					" WHERE status='accepted'"
-					" AND type NOT IN ('admin', 'internal')")
+		cur.execute("SELECT id, code, campaign, mailgroup FROM qa_projects")
 		l = cur.fetchall()
 		#pp(l)
 
@@ -53,7 +50,7 @@ def main(test=True):
 				qproj = qmodel.Project.find(qmodel.Project.code==mailgroup)
 			if len(qproj) == 0:
 				source = "2020-hack"
-				new_code = "2020_"+(code or '')
+				new_code = "2020_"+code
 				qproj = qmodel.Project.find(qmodel.Project.code==new_code)
 			assert len(qproj) <= 1
 			if len(qproj) == 0:

@@ -4,10 +4,7 @@ import os
 import sys
 reload(sys)
 sys.setdefaultencoding('UTF8')
-"""
-sys.path.append("C:\\code\\qshot-dev\\qshot\\")
-sys.path.append("C:\\qvisten_pipeline\\qshot_deploy\\packages\\qdebug\\")
-"""
+
 if __name__ == '__main__':
 	_here = os.path.dirname(__file__)
 	if _here == '': _here = os.getcwd()
@@ -26,10 +23,17 @@ import qshot.api.user
 FM_SYNC_VERSION = "0.1"
 FM_SYNC_SIGNATURE = "fm_sync.py ({})".format(FM_SYNC_VERSION)
 
-""" 
+# Verbosity 1: Print when creating/updating users
+#           2: Print ignored/invalid entries
+#           3: Print entries with no changes
+VERBOSITY = 1
+TEST_DATABASE = False
+DRY_RUN = False
+"""
 
 TODO:
 
+    -   Bug on Lucas Pettersson (updated manually)
 
 	-	Create Employee-Subclass
 	-	Handle removed items
@@ -40,21 +44,6 @@ TODO:
 	- 	Is the stuff in QFM_USER_MAP enough to create a new user?
 		What should i use for Code?
 		QFM_COMPUTER_MAP yes
-
-
-MEMOCODE:
-user = User(firstname = firstname,
-				lastname = lastname,
-				name = name,
-				code = code)
-user.add_to_session()
-user.commit()
-
-
-try:
-    blablabla()
-except:
-    qshot.report?exception()	
 """
 
 def prettify_primary_owner_name(name):
@@ -103,10 +92,17 @@ QFM_USER_MAP = (
 
 
 class SQLCredentials:
-	ip = "10.40.10.1"
-	user = "qa_filemaker_jo"
-	pw = "j0k3RKhy10eEvpfinTE4rqsL"
-	db = "qa_filemaker"
+	if TEST_DATABASE:
+		from qshot.sql.database import DATABASE_SETTINGS
+		ip = DATABASE_SETTINGS['mysql_hostname']
+		user = DATABASE_SETTINGS['mysql_user']
+		pw = DATABASE_SETTINGS['mysql_password']
+		db = 'qshot4_dev'
+	else:
+		ip = "10.40.10.1"
+		user = "qa_filemaker_jo"
+		pw = "j0k3RKhy10eEvpfinTE4rqsL"
+		db = "qa_filemaker"
 
 
 def fm_sql_connect():
@@ -129,7 +125,7 @@ class Diff:
 		return { key: new_value for key, new_value, old_value in self.changes }
 
 class FMEntry:
-	"""Common code for processing instances in a database. 
+	"""Common code for processing instances in a database.
 	Type-specific stuff should go into the self.syncer-class"""
 	def __init__(self, syncer, fmdata):
 		self.syncer = syncer
@@ -141,7 +137,7 @@ class FMEntry:
 		# We only expect a single result
 		# Turn the result into None or actual results
 		assert len(res) < 2, "Multiple entries with the same FileMaker ID"
-		self.exists = len(res) == 1	
+		self.exists = len(res) == 1
 		if len(res) == 1:
 			self.qentry = res[0]
 		else:
@@ -163,38 +159,58 @@ class FMEntry:
 
 	def diff(self):
 		create = False
+		messages = []
 		if not self.exists:
-			print("Not in QShot: ", repr(self.fmdata))
+			messages.append("Not in QShot: %s" % repr(self.fmdata))
 			if self.invalid:
-				print("  Entry will be ignored")
+				messages.append("  Entry will be ignored")
 
 			create = True
 		else:
-			print("In Qshot:     ", repr(self.fmdata))
+			messages.append("In Qshot:      %s" % repr(self.fmdata))
 			if self.deactivate and self.qentry.active:
-				print("  Entry will be deactivated")
+				messages.append("  Entry will be deactivated")
 			if self.qentry.retired and not self.invalid:
 				#qshot.report_message("Record FMID={} in {} is valid, but it is retired in qshot database.".format(self.fm_id, self.syncer.table), "warn")
-				print("Record FMID={} in {} is valid, but it is retired in qshot database.".format(self.fm_id, self.syncer.table))
+				print('\n'.join(messages))
+				messages.append("Record FMID={} in {} is valid, but it is retired in qshot database.".format(self.fm_id, self.syncer.table))
 				return
 			if self.invalid:
 				#qshot.report_message("Record FMID={} in {} is invalid, but it is in in qshot database.".format(self.fm_id, self.syncer.table), "warn")
-				print("Record FMID={} in {} is invalid, but it is in in qshot database.".format(self.fm_id, self.syncer.table))
+				print('\n'.join(messages))
+				messages.append("Record FMID={} in {} is invalid, but it is in in qshot database.".format(self.fm_id, self.syncer.table))
 				return
+
 		if self.invalid:
-			print("  Invalid entry in FM")
+			if VERBOSITY > 1:
+				messages.append("  Invalid entry in FM")
+				print('\n'.join(messages))
 			return
+
 		diff = self.diff_values()
+		if diff and diff.to_dict().get("active") == 0:
+			if VERBOSITY > 1:
+				print("Ignore: %s (not activated in FileMaker)" % repr(self.fmdata))
+			return
+
 		if create:
-			print("  Entry will be created")
+			messages.append("  Entry will be created")
+			print('\n'.join(messages))
+			self.diff_values(echo=True) # just call method again to make it print
 			self.qentry = self.syncer.create_new_record(self, diff)
 			self.exists = True
 			return
 		assert self.exists
-		if diff:
-			self.syncer.update_record(self, diff)
 
-	def diff_values(self):
+		if diff:
+			print('\n'.join(messages))
+			self.diff_values(echo=True) # just call method again to make it print
+			self.syncer.update_record(self, diff)
+		elif len(messages)>1 or VERBOSITY > 2:
+			print('\n'.join(messages))
+
+
+	def diff_values(self, echo=False):
 		#assert self.exists
 		diff = Diff(self.syncer)
 		self.syncer.model_specific_diff(self, diff)
@@ -216,8 +232,9 @@ class FMEntry:
 				diff.add_change(key = qkey, new_value = fmvalue, old_value = qvalue)
 		if diff.empty():
 			return None
-		for qkey, fmvalue, qvalue in diff.changes:
-				print("  {:30}  FM: {:50} QS: {:50}".format(qkey, repr(fmvalue), qvalue))
+		if echo:
+			for qkey, fmvalue, qvalue in diff.changes:
+					print("  {:30}  FM: {:50} QS: {:50}".format(qkey, repr(fmvalue), qvalue))
 		return diff
 
 class FMSyncBase:
@@ -304,8 +321,8 @@ class FMSyncBase:
 				error = True
 			if error:
 				raise NotImplemented, "Field(s) not found in qshot model"
-		# Just test if select returns any values (and if keys are correct)		
-		results = self.get_all()		
+		# Just test if select returns any values (and if keys are correct)
+		results = self.get_all()
 		# Test datawrapper
 		l = self.get_qshot_data(results)
 		for entry in l:
@@ -318,23 +335,25 @@ class FMSyncBase:
 	def update_record(self, fmentry, diff):
 		diff_dict = diff.to_dict()
 		record = fmentry.qentry
-		if hasattr(record, "updated_by_str"):
-			record.updated_by_str = FM_SYNC_SIGNATURE
-		for k, v in diff_dict.items():
-			setattr(record, k, v)
-		record.add_to_session()
-		record.commit()
+		if not DRY_RUN:
+			if hasattr(record, "updated_by_str"):
+				record.updated_by_str = FM_SYNC_SIGNATURE
+			for k, v in diff_dict.items():
+				setattr(record, k, v)
+			record.add_to_session()
+			record.commit()
 		return record
 
 	def create_new_record(self, fmentry, diff):
 		diff_dict = diff.to_dict()
 		new_record = self.QModel(fm=fmentry.fm_id)
-		if hasattr(new_record, "created_by_str"):
-			new_record.created_by_str = FM_SYNC_SIGNATURE
-		for k, v in diff_dict.items():
-			setattr(new_record, k, v)
-		new_record.add_to_session()
-		new_record.commit()
+		if not DRY_RUN:
+			if hasattr(new_record, "created_by_str"):
+				new_record.created_by_str = FM_SYNC_SIGNATURE
+			for k, v in diff_dict.items():
+				setattr(new_record, k, v)
+			new_record.add_to_session()
+			new_record.commit()
 		return new_record
 
 class ComputersSyncSpec(FMSyncBase):
@@ -374,32 +393,35 @@ class EmployeeSyncSpec(FMSyncBase):
 		if diff_dict["active"] == 0:
 			print("  User is not activated, skipping...")
 			return
-		new_record = qshot.api.user.create_user(
-			firstname = fmentry.get_fm("firstname"),
-			lastname = fmentry.get_fm("lastname"),
-			fm = fmentry.fm_id
-			)
-		if hasattr(new_record, "created_by_str"):
-			new_record.created_by_str = FM_SYNC_SIGNATURE
-		for k, v in diff_dict.items():
-			setattr(new_record, k, v)
-		new_record.add_to_session()
-		new_record.commit()
-		return new_record
-
-
+		if not DRY_RUN:
+			new_record = qshot.api.user.create_user(
+				firstname = fmentry.get_fm("firstname"),
+				lastname = fmentry.get_fm("lastname"),
+				fm = fmentry.fm_id
+				)
+			if hasattr(new_record, "created_by_str"):
+				new_record.created_by_str = FM_SYNC_SIGNATURE
+			for k, v in diff_dict.items():
+				setattr(new_record, k, v)
+			new_record.add_to_session()
+			new_record.commit()
+			return new_record
 
 
 def global_self_test():
 	assert prettify_primary_owner_name("QVISTEN\\diger.ost") == "Diger Ost"
 
 
-def main():
+def main(users=True, computers=True):
 	global_self_test()
-	#sync = ComputersSyncSpec()
-	sync = EmployeeSyncSpec()
+	if computers:
+		sync1 = ComputersSyncSpec()
+		sync1.self_test()
+	if users:
+		sync2 = EmployeeSyncSpec()
+		sync2.self_test()
 	#qshot.report_message("Test", "warn")
-	sync.self_test()
 
 if __name__ == '__main__':
+	print(__file__)
 	main()
