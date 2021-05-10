@@ -1,4 +1,5 @@
 # -*- coding: utf-8 -*-
+from __future__ import print_function, absolute_import
 
 import os, sys, time
 _total_time = time.time()
@@ -21,7 +22,8 @@ import qshot
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.widgets import separator
 from qshot import application
-from qshot.apps.qclock.ui import header_ui, summary_ui, add_task_row_ui
+
+from .ui import header_ui, summary_ui, add_task_row_ui
 
 qshot.QCLOCK_HACK = True
 
@@ -190,6 +192,20 @@ def demo():
 	qapp = QtGui.QApplication([])
 	from qshot.qt import style
 	style.applyQshotStyle()
+	appStyle = qapp.styleSheet()
+	appStyle += """
+	QLineEdit {{
+		border: 1px solid rgb({0},{0},{0});
+	}}
+	QComboBox {{
+		border: 1px solid rgb({0},{0},{0});
+	}}
+	QPushButton {{
+		border: 1px solid rgb({0},{0},{0});
+	}}
+	""".format(75)
+	qapp.setStyleSheet(appStyle)
+
 	#style.applyQshotStyle()
 	qshotWindow = application.EntityWindow.taskwork(has_sidebar=False,
 													has_details=False,

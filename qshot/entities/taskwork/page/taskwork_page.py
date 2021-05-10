@@ -19,7 +19,12 @@ class Page(entity_page.EntityPage):
 	}
 	def _command_delegator(self, what, args):
 		if what=='created_taskwork':
-			self._updateGridRowsFromPage([args['work']], insertNew=True, caller='TaskWork.'+what)
+			try:
+				self.pageGrid._gridUpdateRows([args['work']], insertNew=True,
+											  caller='TaskWork.'+what)
+			except:
+				self._updateGridRowsFromPage([args['work']], insertNew=True, 
+											 caller='TaskWork.'+what)
 			if args['new']:
 				# Temp fix for refreshing model after inserting or updating row
 				self.pageGrid._onDisplayDataBuilt(self.pageGrid.DATA)
