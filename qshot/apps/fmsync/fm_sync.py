@@ -26,11 +26,16 @@ import qshot.api.user
 FM_SYNC_VERSION = "0.1"
 FM_SYNC_SIGNATURE = "fm_sync.py ({})".format(FM_SYNC_VERSION)
 
+# Verbosity 1: Print when creating/updating users
+#           2: Print ignored/invalid entries
+#           3: Print entries with no changes
+VERBOSITY = 1
 DRY_RUN = True
 """
 
 TODO:
 
+    -   Bug on Lucas Pettersson (updated manually)
 
 	-	Create Employee-Subclass
 	-	Handle removed items
@@ -164,38 +169,58 @@ class FMEntry:
 
 	def diff(self):
 		create = False
+		messages = []
 		if not self.exists:
-			print("Not in QShot: ", repr(self.fmdata))
+			messages.append("Not in QShot: %s" % repr(self.fmdata))
 			if self.invalid:
-				print("  Entry will be ignored")
+				messages.append("  Entry will be ignored")
 
 			create = True
 		else:
-			print("In Qshot:     ", repr(self.fmdata))
+			messages.append("In Qshot:      %s" % repr(self.fmdata))
 			if self.deactivate and self.qentry.active:
-				print("  Entry will be deactivated")
+				messages.append("  Entry will be deactivated")
 			if self.qentry.retired and not self.invalid:
 				#qshot.report_message("Record FMID={} in {} is valid, but it is retired in qshot database.".format(self.fm_id, self.syncer.table), "warn")
-				print("Record FMID={} in {} is valid, but it is retired in qshot database.".format(self.fm_id, self.syncer.table))
+				print('\n'.join(messages))
+				messages.append("Record FMID={} in {} is valid, but it is retired in qshot database.".format(self.fm_id, self.syncer.table))
 				return
 			if self.invalid:
 				#qshot.report_message("Record FMID={} in {} is invalid, but it is in in qshot database.".format(self.fm_id, self.syncer.table), "warn")
-				print("Record FMID={} in {} is invalid, but it is in in qshot database.".format(self.fm_id, self.syncer.table))
+				print('\n'.join(messages))
+				messages.append("Record FMID={} in {} is invalid, but it is in in qshot database.".format(self.fm_id, self.syncer.table))
 				return
+
 		if self.invalid:
-			print("  Invalid entry in FM")
+			if VERBOSITY > 1:
+				messages.append("  Invalid entry in FM")
+				print('\n'.join(messages))
 			return
+
 		diff = self.diff_values()
+		if diff and diff.to_dict().get("active") == 0:
+			if VERBOSITY > 1:
+				print("Ignore: %s (not activated in FileMaker)" % repr(self.fmdata))
+			return
+
 		if create:
-			print("  Entry will be created")
+			messages.append("  Entry will be created")
+			print('\n'.join(messages))
+			self.diff_values(echo=True) # just call method again to make it print
 			self.qentry = self.syncer.create_new_record(self, diff)
 			self.exists = True
 			return
 		assert self.exists
-		if diff:
-			self.syncer.update_record(self, diff)
 
-	def diff_values(self):
+		if diff:
+			print('\n'.join(messages))
+			self.diff_values(echo=True) # just call method again to make it print
+			self.syncer.update_record(self, diff)
+		elif len(messages)>1 or VERBOSITY > 2:
+			print('\n'.join(messages))
+
+
+	def diff_values(self, echo=False):
 		#assert self.exists
 		diff = Diff(self.syncer)
 		self.syncer.model_specific_diff(self, diff)
@@ -217,6 +242,7 @@ class FMEntry:
 				diff.add_change(key = qkey, new_value = fmvalue, old_value = qvalue)
 		if diff.empty():
 			return None
+		if echo:
 		for qkey, fmvalue, qvalue in diff.changes:
 				print("  {:30}  FM: {:50} QS: {:50}".format(qkey, repr(fmvalue), qvalue))
 		return diff
@@ -378,9 +404,6 @@ class EmployeeSyncSpec(FMSyncBase):
 			print("  User is not activated, skipping...")
 			return
 		if not DRY_RUN:
-			#print('Create %s %s %s' % (fmentry.get_fm("firstname"),
-			#						   fmentry.get_fm("lastname"),
-			#						   fmentry.fm_id))
 			new_record = qshot.api.user.create_user(
 				firstname = fmentry.get_fm("firstname"),
 				lastname = fmentry.get_fm("lastname"),
