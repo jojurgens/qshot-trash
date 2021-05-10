@@ -156,6 +156,18 @@ def showTracebackDialog2(parent, exception, raise_exception=True):
 	if raise_exception:
 		error_handling.reraise_exception(exception)
 
+
+def make_debug_hotkeys(parent):
+	from . import refresh, wing
+	from qshot.qt import QtGui
+	for hotkey, callback in [('Alt+R', refresh),
+							 ('Alt+W', wing)]:
+		action = QtGui.QAction(parent)
+		action.setShortcut(hotkey)
+		action.triggered.connect(callback)
+		parent.addAction(action)
+
+
 if __name__=='__main__':
 	def foo():
 		bar()
