@@ -9,7 +9,7 @@ if __name__ == '__main__':
 import qshot
 from qshot import application
 from qshot import icons2 as qicons
-from qshot.qt import QtGui, QtCore, Qt
+from qshot.qt import QtGui, QtCore, Qt, set_windows_app_id
 from qshot.qt.widgets import separator
 
 from .ui import header_ui, summary_ui, add_task_row_ui
@@ -20,6 +20,7 @@ qshot.QCLOCK_HACK = True
 class QClockWindow(QtGui.QMainWindow):
 	def __init__(self, parent):
 		super(QClockWindow, self).__init__(parent)
+		set_windows_app_id('QClock')
 
 		self.centralWidget = QtGui.QWidget(self)
 		self.setCentralWidget(self.centralWidget)
@@ -191,4 +192,6 @@ def show(filters=None, parent=None, standalone=True):
 		window.load(filters)
 
 	if standalone:
+		from qshot.lib.qdebug import widgets
+		widgets.make_debug_hotkeys(window)
 		qapp.exec_()

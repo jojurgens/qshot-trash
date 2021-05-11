@@ -481,6 +481,7 @@ class Controller(QtCore.QObject):
 		specified in each ``rowData`` entry are modified - the rest
 		are left untouched.
 		"""
+		# FixMe: This fails if grid doesnt hav any rows already
 		self._log.debug('updateRows (%i entities), caller: %s' % (len(rowData), caller))
 		if not self.DATA:
 			raise Exception('No data loaded')

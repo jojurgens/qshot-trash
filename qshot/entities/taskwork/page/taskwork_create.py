@@ -1,5 +1,6 @@
 from qsix import *
 import qshot
+from qshot import api
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt import qtwidgets2 as qtw
 import qshot.qt.style.config.color as colorconf
@@ -83,8 +84,13 @@ class MegaNiceWidget(QtGui.QWidget):
 		import pprint
 		pprint.pprint(values)
 		if self.validate():
+			# Create the TaskWork entry - as well ascorresponding task if it's missing
 			work, new = create_taskwork_entry(values['user'],
-											   values['entity'], values['step'])
+											   values['entity'],
+											   values['step'])
+
+			# Inject new entry into grid. This is usually passed on from
+			# ToolBar.signal_command('created_taskwork', {}) to TaskWorkPage._command_delegator
 			self.createEntrySignal.emit({'user': values['user'],
 										 'entity': values['entity'],
 										 'step': values['step'],
@@ -116,7 +122,8 @@ def create_taskwork_entry(user, entity, step):
 	print("qshot.api.taskwork.create_taskwork(user={user},"
 		  " entity={entity}, step='{step}')".format(**args))
 	#return qshot.api.taskwork.create_taskwork(**args)
-	work, new = qshot.api.taskwork.find_or_create(return_type='entdict', **args)
+	work, new = api.taskwork.find_or_create(return_type='entdict',
+											debug={'return_new': True}, **args)
 	return work, new
 
 

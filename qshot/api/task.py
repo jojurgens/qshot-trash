@@ -2,7 +2,7 @@ from __future__ import absolute_import, print_function
 from six import (string_types, text_type, integer_types, binary_type,
 				 viewitems, viewkeys, viewvalues)
 
-__all__ = ['create_task', '_update_task', 'find_or_create',
+__all__ = ['create', 'update', 'find_or_create',
 		   'push_priority_to_tasks', 'linked_entity']
 
 
@@ -389,7 +389,7 @@ def find_or_create(entity, step, **kwargs):
 		task = existing_tasks[0]
 	else:
 		is_new = True
-		task = create_task(entity, step)
+		task = _create_task(entity, step)
 
 	if kwargs:
 		_update_task(task, **kwargs)

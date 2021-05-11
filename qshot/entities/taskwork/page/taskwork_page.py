@@ -19,18 +19,22 @@ class Page(entity_page.EntityPage):
 	}
 	def _command_delegator(self, what, args):
 		if what=='created_taskwork':
-			try:
-				self.pageGrid._gridUpdateRows([args['work']], insertNew=True,
-											  caller='TaskWork.'+what)
-			except:
-				self._updateGridRowsFromPage([args['work']], insertNew=True, 
-											 caller='TaskWork.'+what)
-			if args['new']:
-				# Temp fix for refreshing model after inserting or updating row
-				self.pageGrid._onDisplayDataBuilt(self.pageGrid.DATA)
-			ids = [args['work']['id']]
-			self.pageGrid.scrollToById(ids)
-			self.pageGrid._slectRowsById(ids, emitSelectionChanged=True)
+			if not self.ENTITY_LIST2:
+				self.reloadGridFromPage()
+				self.pageGrid._slectRowsById(args['work']['id'], emitSelectionChanged=True)
+			else:
+				try:
+					self.pageGrid._gridUpdateRows([args['work']], insertNew=True,
+												  caller='TaskWork.'+what)
+				except AttributeError:
+					self._updateGridRowsFromPage([args['work']], insertNew=True,
+												 caller='TaskWork.'+what)
+				if args['new']:
+					# Temp fix for refreshing model after inserting or updating row
+					self.pageGrid._onDisplayDataBuilt(self.pageGrid.DATA)
+				ids = [args['work']['id']]
+				self.pageGrid.scrollToById(ids)
+				self.pageGrid._slectRowsById(ids, emitSelectionChanged=True)
 		else:
 			super(Page, self)._command_delegator(what, args)
 
