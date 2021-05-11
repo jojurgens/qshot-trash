@@ -1,91 +1,108 @@
-# -*- coding: utf-8 -*-
 from __future__ import print_function, absolute_import
 
 import os, sys, time
 _total_time = time.time()
 
 if __name__ == '__main__':
-	_here = os.path.dirname(__file__)
-	if _here == '': _here = os.getcwd()
-	import imp as _imp; _x = os.path.dirname(_here)
-	while os.path.basename(_x) != 'qshot': _x = os.path.dirname(_x)
-	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
-	del _here, _x, _imp
-
-
-	# run with SqLite. Doesn't work with OmniBar
-	### -sqlite -create_demo_project -sqlite_file C:\qvisten_pipeline\QSHOT_DEPLOY-DEV\qshot-dev\qclock.db
-	##sys.argv = [sys.argv[0], '-sqlite', '-create_demo_project',
-	##			'-sqlite_file', 'C:\\qvisten_pipeline\\QSHOT_DEPLOY-DEV\\qshot-dev\\qclock.db']
+	raise RuntimeError('Use qclock.pyw')
 
 import qshot
+from qshot import application
+from qshot import icons2 as qicons
 from qshot.qt import QtGui, QtCore, Qt
 from qshot.qt.widgets import separator
-from qshot import application
 
 from .ui import header_ui, summary_ui, add_task_row_ui
 
 qshot.QCLOCK_HACK = True
 
-OTHER_TASKS = u"""Andre Kostnader
-Anim Test
-Animasjonsmateriell
-Animasjonsregi
-Animation Supervisor
-Animator 1
-Annet Personale
-Asset Supervisor
-Break Down/Produksjonsplan
-Cgi Supervisor
-Comp Supervisor
-Dekorasjon 1
-Dekorasjon 2
-Design
-Edit (Technical)
-Ideling
-Innspillingsleder
-It Support Animasjon
-Kameraassistent
-Klippeassistent
-Klipper
-Manuskript
-Møtekostnader
-Nedbrekk
-New Employee / Setup
-Online Tekster
-Pipelineutvikler
-Pre-Prod: Asset R&D
-Pre-Prod: Design
-Pre-Prod: Model
-Pre-Prod: Møtekostnader
-Pre-Prod: Prosjektleder/Line Producer
-Pre-Prod: Rig
-Pre-Prod: Rig R&D
-Pre-Prod: Storyboard/Animatic
-Presentasjon
-Production Designer
-Produksjon Trailer/Teaser
-Produksjonsleder
-Produsent
-Prosjektleder/Line Producer
-Regissør
-Rig Supervisor
-Roms, Poses
-Scenograf
-Storyboard/Animatic
-Tech Fix
-Teksting/Oversett
-Testing/Delivery
-Textless Versjon
-Utvikling: Design
-Vfx Development
-Vfx Supervisor""".split('\n')
 
-class Summary(QtGui.QWidget):
+class QClockWindow(QtGui.QMainWindow):
+	def __init__(self, parent):
+		super(QClockWindow, self).__init__(parent)
+
+		self.centralWidget = QtGui.QWidget(self)
+		self.setCentralWidget(self.centralWidget)
+		self.mainLayout = QtGui.QVBoxLayout(self)
+		self.centralWidget.setLayout(self.mainLayout)
+		self.mainLayout.setContentsMargins(0,0,0,0)
+		self.centralWidget.setContentsMargins(0,0,0,0)
+
+		self.header = header_ui.Ui_Form()
+		self.header.setupUi(self)
+		self.mainLayout.addLayout(self.header.verticalLayout_2)
+		self.header.widget.setFixedHeight(72)
+		self.mainLayout.addWidget(separator.Separator(self))
+
+		self.setWindowIcon(qicons.launcher.tripleclock.QIcon)
+		self.header.logoButton.setIcon(qicons.launcher.tripleclock.QIcon)
+		self.header.widget.setStyleSheet('background-color:#243961')
+
+		self.innerLayout = QtGui.QVBoxLayout()
+		w = 15
+		self.innerLayout.setContentsMargins(w,w,w,w)
+		self.mainLayout.addLayout(self.innerLayout)
+
+		self.otherTasks = OtherTasksWidget(self)
+		self.innerLayout.addWidget(self.otherTasks)
+		self.innerLayout.addWidget(separator.Separator(self))
+		self.otherTasks.setFixedHeight(165)
+
+		self.summaryWidget = SummaryWidget(self)
+		self.innerLayout.addWidget(self.summaryWidget)
+		#self.summaryWidget.setFixedHeight(89)
+		self.injectQshot()
+
+	def injectQshot(self):
+		"""
+		Creates a standalone TaskWork page. By default, this is parented to a
+		 window, but we'll reparent the widgets we want from it and keep the
+		window hidden"""
+
+		w = application.EntityWindow.taskwork(has_sidebar=False,
+											  has_details=False,
+											  auto_load=True,
+											  viewLayout_box = True,
+											  viewLayout_card = True,
+											  has_tabs = False,
+											  hasDetailsForm = None,
+											  has_subtabs=False,
+											  exec_=False,
+											  show=False,
+											  gridConfig={
+												  'showSwitchWidget': False})
+		self._qshotWindow = w
+		self.grid = w.page.PANELS._mainGrid()
+		self.toolbar = w.page.PANELS.mainPage.toolBar
+		self.page = w.page
+
+		self.summaryWidget.grid = self.grid
+		self.summaryWidget.page = self.page
+
+		self.grid.signal_gridSelectionChanged.connect(
+			lambda x: self.summaryWidget.refresh())
+		self.grid._dataSavedSignal.connect(
+			lambda x: self.summaryWidget.refresh())
+
+
+		self.innerLayout.insertWidget(0, self.toolbar)
+		self.innerLayout.insertWidget(1, self.grid.VIEW)
+
+		self.toolbar.megaWidget.userLabel.hide()
+		self.toolbar.megaWidget.userWidget.hide()
+		self.toolbar.megaWidget.addButton.setText('Add')
+
+	def load(self, filters):
+		self.page.loadManager.gigaLoad(filters)
+		self.summaryWidget.refresh()
+
+
+
+class SummaryWidget(QtGui.QWidget):
 	tooMuchStuff = False
 
 	def __init__(self, parent):
-		super(Summary, self).__init__(parent)
+		super(SummaryWidget, self).__init__(parent)
 		if self.tooMuchStuff:
 			self.ui = summary_ui.Ui_Form()
 			self.ui.setupUi(self)
@@ -98,7 +115,6 @@ class Summary(QtGui.QWidget):
 			self.l_total.setFont(font)
 			self.l_total.setAlignment(QtCore.Qt.AlignRight|QtCore.Qt.AlignTrailing|QtCore.Qt.AlignVCenter)
 			self.mainLayout.addWidget(self.l_total)
-
 
 	def refresh(self):
 		tasks = self.page.ENTITY_LIST2
@@ -132,64 +148,20 @@ class Summary(QtGui.QWidget):
 			self.ui.l_total.setText('')
 
 
-
-class AddTaskWidget(QtGui.QWidget):
+class OtherTasksWidget(QtGui.QWidget):
 	def __init__(self, parent):
-		super(AddTaskWidget, self).__init__(parent)
+		super(OtherTasksWidget, self).__init__(parent)
+		from . import _OTHER_TASKS
 		self.ui = add_task_row_ui.Ui_Form()
 		self.ui.setupUi(self)
-		for task in OTHER_TASKS:
+		for task in _OTHER_TASKS:
 			self.ui.SelectTaskCombo.addItem(task)
 
 
-class QClockWindow(QtGui.QMainWindow):
-	def __init__(self, parent):
-		super(QClockWindow, self).__init__(parent)
-
-		self.centralWidget = QtGui.QWidget(self)
-		self.setCentralWidget(self.centralWidget)
-		self.mainLayout = QtGui.QVBoxLayout(self)
-		self.centralWidget.setLayout(self.mainLayout)
-		self.mainLayout.setContentsMargins(0,0,0,0)
-		self.centralWidget.setContentsMargins(0,0,0,0)
-
-		self.header = header_ui.Ui_Form()
-		self.header.setupUi(self)
-		self.mainLayout.addLayout(self.header.verticalLayout_2)
-		self.header.widget.setFixedHeight(72)
-		self.mainLayout.addWidget(separator.Separator(self))
-
-		icon = QtGui.QIcon()
-		icon.addPixmap(QtGui.QPixmap('C:/qvisten_pipeline/QSHOT_DEPLOY-DEV/icons/icons/clocks/pngaaa.com-329592.png'))
-		self.header.logoButton.setIcon(icon)
-		self.header.widget.setStyleSheet('background-color:#243961')
-
-		self.innerLayout = QtGui.QVBoxLayout()
-		w = 15
-		self.innerLayout.setContentsMargins(w,w,w,w)
-		self.mainLayout.addLayout(self.innerLayout)
-
-		self.otherTasks = AddTaskWidget(self)
-		self.innerLayout.addWidget(self.otherTasks)
-		self.innerLayout.addWidget(separator.Separator(self))
-		self.otherTasks.setFixedHeight(165)
-
-		self.summaryWIdget = Summary(self)
-		self.innerLayout.addWidget(self.summaryWIdget)
-		#self.summaryWIdget.setFixedHeight(89)
-
-	def injectQshot(self, toolbar, grid):
-		self.grid = grid
-		self.summaryWIdget.grid = grid
-		self.innerLayout.insertWidget(0, toolbar)
-		self.innerLayout.insertWidget(1, grid.VIEW)
-		toolbar.megaWidget.userLabel.hide()
-		toolbar.megaWidget.userWidget.hide()
-		toolbar.megaWidget.addButton.setText('Add')
-
-def demo():
-	qshot.startup.create_demo_project()
-	qapp = QtGui.QApplication([])
+def show(filters=None, parent=None, standalone=True):
+	#qshot.startup.create_demo_project()
+	if standalone:
+		qapp = QtGui.QApplication([])
 	from qshot.qt import style
 	style.applyQshotStyle()
 	appStyle = qapp.styleSheet()
@@ -207,66 +179,16 @@ def demo():
 	qapp.setStyleSheet(appStyle)
 
 	#style.applyQshotStyle()
-	qshotWindow = application.EntityWindow.taskwork(has_sidebar=False,
-													has_details=False,
-													#has_movie=False,
-													auto_load=True,
+	#qshot.wing()
 
-													viewLayout_box = True,
-													viewLayout_card = True,
-													##has_text_search=False,
-													##has_add_entity = None,
-													##has_edit_entity = None,
-													##has_open_dir =   None,
-													has_tabs = False,
-													hasDetailsForm = None,
-													#has_retire = None,
-													#has_editMenu = None,
-													has_subtabs=False,
-													#has_right_sidebar=False,
-													exec_=False,
-													show=False,
-													gridConfig={
-														'showSwitchWidget': False})
-	#qshotWindow.show()
-	qshot.wing()
+	window = QClockWindow(parent)
+	window.setWindowTitle('QCock')
 
-	window = QClockWindow(None)
-	window.setWindowTitle('TripleQ')
-
-	icon = QtGui.QIcon()
-	icon.addPixmap(QtGui.QPixmap('C:\\qvisten_pipeline\\QSHOT_DEPLOY-DEV\\icons/icons/clocks/pngaaa.com-329592.png'))
-	window.setWindowIcon(icon)
-
-	qshotWindow.page.QCLOCK_HACK = True
-
-	grid = qshotWindow.page.PANELS._mainGrid()
-	window.injectQshot(qshotWindow.page.PANELS.mainPage.toolBar,
-					   qshotWindow.page.PANELS._mainGrid())
 	window.resize(570, 741)
 	window.show()
 
-	page = qshotWindow.page
-	filters = {'conditions': {'conditions': [{'_hello': u'standalone/TaskWork/SideBar/bx/projectname/e789',
-                                'conditions': [['projectname',
-                                                'is',
-                                                [u'kardemommeby']]],
-                                'operator': 'all'},
-                               {'_hello': u'standalone/TaskWork/SideBar/bx/username/e789',
-                                'conditions': [['username', 'is', [u'Jo']]],
-                                'operator': 'all'}]}}
-	page.loadManager.gigaLoad(filters, caller='_initialLoad>')
+	if filters:
+		window.load(filters)
 
-	window.summaryWIdget.page = page
-	grid.signal_gridSelectionChanged.connect(lambda x: window.summaryWIdget.refresh())
-	grid._dataSavedSignal.connect(lambda x: window.summaryWIdget.refresh())
-	window.summaryWIdget.refresh()
-
-
-	#header = _Header(widget)
-	#widget.page.PANELS.injectWidget('top', header)
-
-	qapp.exec_()
-
-if __name__=='__main__':
-	demo()
+	if standalone:
+		qapp.exec_()
