@@ -255,16 +255,16 @@ def saveTask2018(self, args):
 	self.widget.setCursor(Qt.BusyCursor)
 	currentSelection = self.selectedEntities()
 
-	tasks = api_task.create_or_update(args['step'],
-	                                  args[c.grSave_entities],
-	                                  return_entities = True,
-	                                  **args[c.grSave_values])
+	tasks = api_task._deprecated_create_update(args['step'],
+											   args[c.grSave_entities],
+											   return_entities = True,
+											   **args[c.grSave_values])
 	if not tasks:
 		# debug
-		tasks = api_task.create_or_update(args['step'],
-			                              args[c.grSave_entities],
-			                              return_entities = True,
-			                              **args[c.grSave_values])
+		tasks = api_task._deprecated_create_update(args['step'],
+												   args[c.grSave_entities],
+												   return_entities = True,
+												   **args[c.grSave_values])
 
 	if tasks:
 		if self.page_type=='Task':

@@ -5,7 +5,6 @@ from __future__ import print_function
 
 import sys
 sys.path.append(r'c:\qvisten_pipeline\qshot-dev')
-from qshot.api.task import create_task
 from qshot.config.tasks import get_steps
 from qshot.sql.model import Task,TABLES, or_
 from qshot.sql.helpers import print_query

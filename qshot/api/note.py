@@ -19,31 +19,31 @@ from .update import _set_record_value
 from . import task as api_task
 
 
-def create_note( subject        = '',
-                 content        = '',
-                 author         = '',
-                 #written_by     = '',
-                 #data           = None,
-                 status         = '',
-                 closed         = False,
-                 type           = '',
-                 step           = '',
-                 project        = None,
-                 assets         = None,
-                 sequences      = None,
-                 shots          = None,
-                 takes          = None,
-                 slates         = None,
-                 versions       = None,
-                 #movies         = None,
-                 assetfiles     = None,
-                 tasks          = None,
+def create(subject        = '',
+		   content        = '',
+		   author         = '',
+		   #written_by     = '',
+		   #data           = None,
+		   status         = '',
+		   closed         = False,
+		   type           = '',
+		   step           = '',
+		   project        = None,
+		   assets         = None,
+		   sequences      = None,
+		   shots          = None,
+		   takes          = None,
+		   slates         = None,
+		   versions       = None,
+		   #movies         = None,
+		   assetfiles     = None,
+		   tasks          = None,
 
-                 ticket         = False,
+		   ticket         = False,
 
-                 auto_create_tasks = True, # project, shot, asset, task
-                 commit = True,
-                 **swallow):
+		   auto_create_tasks = True, # project, shot, asset, task
+		   commit = True,
+		   **swallow):
 	'''
 	:param str subject: Required.
 	:param str content:
@@ -70,12 +70,12 @@ def create_note( subject        = '',
 	instance, hash dict, code or database id.
 	::
 
-	   create_note(**{'assetfiles': None,
-	                  'auto_create_tasks': True,
-					  'step': u'render',
-					  'subject': u'Please stop submitting final renders as jpeg!',
-					  'content': u'The compers are complaining',
-					  'versions': 64550})
+	   create(**{'assetfiles': None,
+				 'auto_create_tasks': True,
+				 'step': u'render',
+				 'subject': u'Please stop submitting final renders as jpeg!',
+				 'content': u'The compers are complaining',
+				 'versions': 64550})
 	'''
 	_log.info('Create Note')
 	if takes:
@@ -276,7 +276,7 @@ def create_note( subject        = '',
 	# Redesigned the auto-linking of tasks, so that it's done by qshot.sql.events
 	# after the note itself has been committed.
 	#if tasks:
-	#	qshot.RAISE_HELL('Passed tasks to create_note()')
+	#	qshot.RAISE_HELL('Passed tasks to note.create()')
 
 	# Step needs to be set *after* we've linked to parent entity, tasks, etc
 	# - since the Note.step validator needs to know this in order to link to
@@ -302,7 +302,52 @@ def create_note( subject        = '',
 		real_note.commit()
 
 	return real_note
-create = create_note
+
+def update(note,
+		   subject=qshot.NULL,
+		   content=qshot.NULL,
+		   author=qshot.NULL,
+		   status=qshot.NULL,
+		   closed=qshot.NULL,
+		   type=qshot.NULL,
+		   step=qshot.NULL,
+		   commit=True,
+		   caller=''):
+	_log.debug('')
+
+	d = dict(subject=subject, content=content, author=author, status=status,
+	         closed=closed, type=type, step=step)
+	del(subject, content, author, status, closed, type, step)
+
+	if '_TempNotePlaceHolder' not in str(note):
+		# _TempNotePlaceHolder is used by create() to avoid getting a dirty
+		# session if an exception is raised at any point while creating the note
+		note = base.resolve('Note', note)
+
+	if d['author'] is not None \
+	   and (hasattr(d['author'], 'shortname') or isinstance(d['author'], dict)):
+		note.author = d['author']['shortname']
+	elif d['author']==qshot.NULL:
+		# damnit - this only happened a few times, but still...
+		note.author = qshot.LoggedInUser.user.shortname
+	else:
+		note.author = d['author']
+
+	for k,v in d.items():
+		## AUTO_LINK_NOTE_TASKS
+		##	# Call Note.note.set_task_step, so that Note.set_task_step is set to
+		##	# True, and corresponding task gets created automatically if it doesnt exist
+		##	##note.set_task_step(v, auto_create_tasks=False)
+		##	pass
+		if k != 'author':
+			if caller=='create_note' and getattr(note, k, None) not in (None,''):
+				raise Exception('value of %s already set huh bobo' % k)
+			_set_record_value(note, k, v, placeholder_hack=True)
+	if commit:
+		note.commit()
+
+	return note
+
 
 def _get_linked_task_entity(task, resolve=False):
 	"""Returns the link type and id of the entity that passed task is linked to"""
@@ -402,52 +447,6 @@ def _link_note_to_assetfiles(note, assetfiles, note_step, auto_create_tasks):
 ##		#NOTE.tasks = [x for x in version_tasks if x.step==version_step]
 
 # ------------------------------------------------------------------------------
-
-def update_note(note,
-                subject=qshot.NULL,
-                content=qshot.NULL,
-                author=qshot.NULL,
-                status=qshot.NULL,
-                closed=qshot.NULL,
-                type=qshot.NULL,
-                step=qshot.NULL,
-                commit=True,
-                caller=''):
-	_log.debug('')
-
-	d = dict(subject=subject, content=content, author=author, status=status,
-	         closed=closed, type=type, step=step)
-	del(subject, content, author, status, closed, type, step)
-
-	if '_TempNotePlaceHolder' not in str(note):
-		# _TempNotePlaceHolder is used by create_note() to avoid getting a dirty
-		# session if an exception is raised at any point while creating the note
-		note = base.resolve('Note', note)
-
-	if d['author'] is not None \
-	   and (hasattr(d['author'], 'shortname') or isinstance(d['author'], dict)):
-		note.author = d['author']['shortname']
-	elif d['author']==qshot.NULL:
-		# damnit - this only happened a few times, but still...
-		note.author = qshot.LoggedInUser.user.shortname
-	else:
-		note.author = d['author']
-
-	for k,v in d.items():
-		## AUTO_LINK_NOTE_TASKS
-		##	# Call Note.note.set_task_step, so that Note.set_task_step is set to
-		##	# True, and corresponding task gets created automatically if it doesnt exist
-		##	##note.set_task_step(v, auto_create_tasks=False)
-		##	pass
-		if k != 'author':
-			if caller=='create_note' and getattr(note, k, None) not in (None,''):
-				raise Exception('value of %s already set huh bobo' % k)
-			_set_record_value(note, k, v, placeholder_hack=True)
-	if commit:
-		note.commit()
-
-	return note
-
 
 def __check_sticky_count(assets, shots, tasks, error_callback=None):
 	_log.debug('')
@@ -993,3 +992,8 @@ def remove_annotated_image(note, attachment, delete=False, revert_annotations=Fa
 	if commit:
 		note.commit()
 	return note
+
+# Function shortcuts, to make finding usages more effecient
+_create_note = create
+_update_note = update
+

@@ -2,8 +2,8 @@ from __future__ import print_function
 
 import datetime as dt
 import qshot
+from qshot import api
 from qshot.sql.model import Reply, Note
-import qshot.api.note as api_note
 from qshot.qt import QtGui, QtCore, Qt
 import qshot.icons2 as qicons
 NULL = qshot.NULL
@@ -78,13 +78,13 @@ def APP_save(self,
 		CREATE_ARGS[link_type.lower()+'s'] = link_ids
 
 		# Do it!
-		SAVED_ENTITY = api_note.create_note(**CREATE_ARGS)
+		SAVED_ENTITY = api._create_note(**CREATE_ARGS)
 		self._log.debug('api created note')
 
 	else:
 		# Update existing note
 		print('UPDATE NOTE', kwargs)
-		SAVED_ENTITY = api_note.update_note(id, **kwargs)
+		SAVED_ENTITY = api.note.update_note(id, **kwargs)
 		print('updated note', [SAVED_ENTITY[k] for k in kwargs.keys()])
 
 		self._log.debug('SqlAlchemy updated note')

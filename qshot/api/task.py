@@ -1,20 +1,19 @@
-from __future__ import absolute_import
+from __future__ import absolute_import, print_function
 from six import (string_types, text_type, integer_types, binary_type,
 				 viewitems, viewkeys, viewvalues)
 
-__all__ = ['create', 'update', 'create_or_update', 'create_if',
-           'get_users_per_step', 'get_user_task_count_by_step', 'find']
+__all__ = ['create_task', '_update_task', 'find_or_create',
+		   'push_priority_to_tasks', 'linked_entity']
 
 
 import time
-import datetime as dt
+from datetime import datetime
 import warnings
 
 import qshot
 from qshot import NULL, C
 import qshot.sql.model as m
 from sqlalchemy.sql.expression import _BinaryExpression
-import qshot.config.tasks as config_tasks
 from .update import _set_record_value
 Task = m.Task
 
@@ -29,24 +28,22 @@ from . import entitylist as api_entitylist
 from qshot import loggers
 LOG = loggers.getLogger(__name__)
 
-# 2017-12-30 - find() exists in 2.7 but appearently has been removed here
-
-def create_task(entity,
-           step       = NULL,
-           status     = NULL,
-           artist     = NULL,
-           code       = NULL,
-           bid_days   = NULL,
-           duration   = NULL,
-           #progress   = NULL,
-           worked     = NULL,
-           start_date = NULL,
-           due_date   = NULL,
-           project    = NULL,
-           pipeline_task = True,
-           add_to_session = True,
-           commit =  True,
-           **kw):
+def create(entity,
+		   step       = NULL,
+		   status     = NULL,
+		   artist     = NULL,
+		   code       = NULL,
+		   bid_days   = NULL,
+		   duration   = NULL,
+		   #progress   = NULL,
+		   worked     = NULL,
+		   start_date = NULL,
+		   due_date   = NULL,
+		   project    = NULL,
+		   pipeline_task = True,
+		   add_to_session = True,
+		   commit =  True,
+		   **kw):
 	"""
     Create a new task.
 
@@ -71,7 +68,7 @@ def create_task(entity,
       ... project = m.Project('my_movie')
       ... user = m.User('bobby')
       ... asset = m.Asset('thing', type='Prop', project=project)
-      ... task = api.task.create_task(asset, step='model', artist=user)
+      ... task = api._create_task(asset, step='model', artist=user)
       ...
       >>> task
       Task(code='thing_model', id=79927)
@@ -149,7 +146,7 @@ def create_task(entity,
 ##		task.link_type = entity['entity_type']
 
 	# Set any other data on it
-	update(task, commit=False, **kw)
+	_update_task(task, commit=False, **kw)
 
 	#---------------------------------------------------------------------------
 
@@ -160,27 +157,22 @@ def create_task(entity,
 		task.commit()
 	return task
 
-def create(*args, **kwargs):
-	qshot.RAISE_HELL('renamed function create')
-	return create_task(*args, **kwargs)
-
-
 def update(tasks,
-           # careful with argument order here:
-           status     = NULL,
-           artist     = NULL,
-           code       = NULL,
-           bid_days   = NULL,
-           days_adjust= NULL,
-           #progress   = NULL,
-           worked     = NULL,
-           start_date = NULL,
-           due_date   = NULL,
+		   # careful with argument order here:
+		   status     = NULL,
+		   artist     = NULL,
+		   code       = NULL,
+		   bid_days   = NULL,
+		   days_adjust= NULL,
+		   #progress   = NULL,
+		   worked     = NULL,
+		   start_date = NULL,
+		   due_date   = NULL,
 
-           custom_task= False,
-           #user_records = None,
-           commit = True,
-           **kw):
+		   custom_task= False,
+		   #user_records = None,
+		   commit = True,
+		   **kw):
 	"""
 	Helper function for updating multiple tasks with the same values at once.
 	"""
@@ -229,12 +221,12 @@ def update(tasks,
 			# Actually, *should* we set duration?
 			if isinstance(value, basestring):
 				if ' ' in value:
-					value = dt.datetime.strptime(value, '%Y-%m-%d %H:%M:%S')
+					value = datetime.strptime(value, '%Y-%m-%d %H:%M:%S')
 				else:
 					if key=='start_date':
-						value = dt.datetime.strptime(value+' 00:00:00', '%Y-%m-%d %H:%M:%S')
+						value = datetime.strptime(value+' 00:00:00', '%Y-%m-%d %H:%M:%S')
 					else:
-						value = dt.datetime.strptime(value+' 23:59:59', '%Y-%m-%d %H:%M:%S')
+						value = datetime.strptime(value+' 23:59:59', '%Y-%m-%d %H:%M:%S')
 			set_value(task, key, value)
 
 		set_date(task, 'start_date', start_date)
@@ -290,7 +282,7 @@ def _check_input_arguments(args, check_required=True):
 				raise TypeError(k)
 
 
-def create_or_update(step, entities, return_entities=False, **kwargs):
+def _deprecated_create_update(step, entities, return_entities=False, **kwargs):
 	"""
 	**This thing here is total shit**
 
@@ -375,7 +367,7 @@ def create_or_update(step, entities, return_entities=False, **kwargs):
 
 		Task.session.add(new_task)
 
-	result = update(TASKS, **kwargs)
+	result = _update_task(TASKS, **kwargs)
 
 	if return_entities:
 		return [api_entitylist.dict_to_entity('Task', t.extract())
@@ -383,20 +375,27 @@ def create_or_update(step, entities, return_entities=False, **kwargs):
 	else:
 		return result
 
-def create_if(entity, step, **kwargs):
+def find_or_create(entity, step, **kwargs):
+	""" Transparently fetch existing task for given entity/step, or create it if
+	it doesn't exist. Then update it with any data passed in kwargs.
 	"""
-	Refactor of create_or_update(). Less lame
-
-	"""
+	# 	Refactor of _deprecated_create_update(). Less lame
+	debug = kwargs.pop('debug', {})
 	entity = base.resolve(entity['entity_type'], entity)
 	existing_tasks = [t for t in entity.tasks if t.step==step]
+
 	if existing_tasks:
+		is_new = False
 		task = existing_tasks[0]
 	else:
+		is_new = True
 		task = create_task(entity, step)
 
 	if kwargs:
-		update(task, **kwargs)
+		_update_task(task, **kwargs)
+
+	if debug.get('return_new'):
+		return task, is_new
 	return task
 
 def push_priority_to_tasks(entities):
@@ -421,87 +420,6 @@ def linked_entity(task): # uses SqlAlchemy - should be api!
 	else:
 		raise NotImplementedError(task.link_type)
 
-
-# Removed a lot of deprecated old functions:
-#  _check_records(records) - deprecated 2015
-#  find_shots_by_task(entity_type, shot_query, task_filters) - deprecated 2015
-#  create_tasks(...) - 2015
-#  save_task(...) - 2015
-
-
-
-
-##def save_task(entity_type, step, entities, artist=-1, status=-1, comment=-1,
-##              comment_status=-1, meta_override=None):
-##	tm = time.time()
-##
-##	task_ids = [e[1] for e in entities if e[0]=='Task']
-##	linked_entity_ids = [e[1] for e in entities if e[0]!='Task']
-##
-##	entities = []
-##	if linked_entity_ids:
-##		if entity_type=='Shot':
-##			entities.extend(Shot.find(Shot.id.in_(linked_entity_ids)))
-##		elif entity_type=='Asset':
-##			entities.extend(Asset.find(Asset.id.in_(linked_entity_ids)))
-##		else:
-##			raise NotImplementedError(entity_type)
-##
-##	TASKS = Task.find(Task.id.in_(task_ids))
-##
-##	e, new_task, new_tasks = None,None,[]
-##	for e in entities:
-##		LOG.info(u'Create Task %s' % e.code+'_'+step.lower())
-##		new_task = Task(code = e.code+'_'+step.lower(),
-##		                project = e.project,
-##		                step = step,
-##		                link_type = entity_type)
-##		setattr(new_task, e.__tablename__.lower(), e)
-##		TASKS.append(new_task)
-##		new_tasks.append(new_task)
-##
-##		Task.session.add(new_task)
-##		Task.session.commit()
-##
-##	del(e, new_task, task_ids, linked_entity_ids)
-##
-##	updated = []
-##	for task in TASKS:
-##		try:
-##			taskname = unicode(task)
-##		except:
-##			taskname = '%TASK %i unicode error' % task.id
-##
-##		if artist in (0, None):
-##			task.users = []
-##			task.usernames = ''
-##			updated.append(task)
-##		elif artist is not NULL:
-##			if artist:
-##				artist_record = User.find_one(User.id==artist)
-##				users_value = [artist_record]
-##				usernames_value = artist_record.shortname
-##			#else:
-##			#	users_value = []
-##			#	usernames_value = ''
-##			#users_value = users_value[0].__repr__()
-##			LOG.debug(u'%s.users = [%s]'  % (task.__repr__(),
-##			                u','.join([usr.__repr__() for usr in users_value])))
-##
-##			task.users = users_value
-##			task.usernames = usernames_value
-##			updated.append(task)
-##
-##		if status is not NULL:# and status != task.status:
-##			LOG.debug(u'%s.status = %s' % (task, status))
-##			task.status = status
-##			updated.append(task)
-##
-##	Task.session.commit() # RAISE DATABASE HERE
-##
-##	message = 'Saved %i task%s in %s seconds\n' \
-##	    % (len(set(updated)), ('','s')[len(updated)>1], time.time()-tm)
-##	LOG.info(message)
-##	print message
-##
-##	return list(set(updated))
+# Function shortcuts, to make finding usages more effecient
+_create_task = create
+_update_task = update

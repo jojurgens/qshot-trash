@@ -263,20 +263,20 @@ class CreateTask(CreateEntity):
 			self._restoreAfterSave()
 			return
 		try:
-			entity = api.task.create_task(entity          = None,
-			                              #step            = '',
-			                              status          = 'wtg',
-			                              pipeline_task   = False,
-			                              custom_task     = True,
-			                              link_type       = 'stupid_tasknote_hack',
-			                              **values)
+			entity = api._create_task(entity          = None,
+									  #step            = '',
+									  status          = 'wtg',
+									  pipeline_task   = False,
+									  custom_task     = True,
+									  link_type       = 'stupid_tasknote_hack',
+									  **values)
 			if note:
-				note = api.note.create(subject = entity.code,
-					                   content = note,
-					                   tasks   = [entity],
-					                   author  = qshot.LoggedInUser.user['shortname'],
-					                   type    = 'sticky',
-					                   step    = values['step'])
+				note = api._create_note(subject = entity.code,
+										content = note,
+										tasks   = [entity],
+										author  = qshot.LoggedInUser.user['shortname'],
+										type    = 'sticky',
+										step    = values['step'])
 				self.showInfoPopup('Task and Note saved')
 			else:
 				self.showInfoPopup('Task saved')

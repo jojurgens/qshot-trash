@@ -1,4 +1,5 @@
 import qshot.sql.api as api
+from qshot.api import _create_task
 import qshot.sql.find as find
 import qshot.sql.model_sqlite as m
 
@@ -13,33 +14,33 @@ def test_db():
 
 	shot1 = api.create_shot('q1_sh1', sequence=seq1, comments='hello banana')
 	shot1_tasks = [
-		api.create_task(shot1, 'anim', 'fin', 'Milt Kahl'),
-		api.create_task(shot1, 'light', 'fin', 'Gordon Willis'),
-		api.create_task(shot1, 'comp', 'wtg', 'Frans Hals')]
+		_create_task(shot1, 'anim', 'fin', 'Milt Kahl'),
+		_create_task(shot1, 'light', 'fin', 'Gordon Willis'),
+		_create_task(shot1, 'comp', 'wtg', 'Frans Hals')]
 
 	shot2 = api.create_shot('q1_sh2', sequence=seq1)
 	shot2_tasks = [
-		api.create_task(shot2, 'anim', 'apr', 'Ollie Johnston'),
-		api.create_task(shot2, 'light', 'ip', 'Gordon Willis'),
-		api.create_task(shot2, 'comp', 'wtg', 'Gordon Willis')]
+		_create_task(shot2, 'anim', 'apr', 'Ollie Johnston'),
+		_create_task(shot2, 'light', 'ip', 'Gordon Willis'),
+		_create_task(shot2, 'comp', 'wtg', 'Gordon Willis')]
 
 	shot3 = api.create_shot('q2_sh3', sequence=seq2, comments='hello banana')
 	shot3_tasks = [
-		api.create_task(shot3, 'anim', 'fin', 'Ollie Johnston'),
-		api.create_task(shot3, 'light', 'fin', 'Gregg Toland'),
-		api.create_task(shot3, 'comp', 'wtg', 'Frans Hals')]
+		_create_task(shot3, 'anim', 'fin', 'Ollie Johnston'),
+		_create_task(shot3, 'light', 'fin', 'Gregg Toland'),
+		_create_task(shot3, 'comp', 'wtg', 'Frans Hals')]
 
 	shot4 = api.create_shot('q2_sh4', sequence=seq2)
 	shot4_tasks = [
-		api.create_task(shot4, 'anim', 'fin', 'Milt Kahl'),
-		api.create_task(shot4, 'light', 'fin', 'Gregg Toland'),
-		api.create_task(shot4, 'comp', 'wtg', 'Auguste Renoir')]
+		_create_task(shot4, 'anim', 'fin', 'Milt Kahl'),
+		_create_task(shot4, 'light', 'fin', 'Gregg Toland'),
+		_create_task(shot4, 'comp', 'wtg', 'Auguste Renoir')]
 
 	shot5 = api.create_shot('q2_sh5', sequence=seq2)
 	shot5_tasks = [
-		api.create_task(shot5, 'anim', 'fin', 'Milt Kahl'),
-		api.create_task(shot5, 'light', 'fin', 'Billy Bitzer'),
-		api.create_task(shot5, 'comp', 'wtg', 'Bobby Banana')]
+		_create_task(shot5, 'anim', 'fin', 'Milt Kahl'),
+		_create_task(shot5, 'light', 'fin', 'Billy Bitzer'),
+		_create_task(shot5, 'comp', 'wtg', 'Bobby Banana')]
 
 	return locals()
 

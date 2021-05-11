@@ -236,7 +236,7 @@ class Test_entity_fetch_many_to_many(_fetchtst):
 		shots = api._fnd('Shot')
 		#assets = shots._fetch_many_to_many('Asset')
 
-		no_users = api.task.create_task(entity=shots[0], code='task_without_users', step='banana')
+		no_users = api._create_task(entity=shots[0], code='task_without_users', step='banana')
 		no_users = api.find_one('Task', id=no_users.id)
 		no_users._fetch_many_to_many('User')
 		assert no_users.__dict__['_users'] == []

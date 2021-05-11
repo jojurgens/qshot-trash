@@ -1173,11 +1173,11 @@ class Note(_b.EntityBase, DeclarativeBase,
 			# single parent entity, but that be fixed in the future when we start
 			# supporting notes with multiple entity links.
 			import qshot.api.task as api_task
-			task = api_task.create_task(linked_entities[0],
-			                            step = step,
-			                            status = 'wtg',
-			                            project = self.project,
-			                            commit=False)
+			task = api._create_task(linked_entities[0],
+			                        step = step,
+			                        status = 'wtg',
+			                        project = self.project,
+			                        commit=False)
 			tasks = [task]
 
 		self.tasks = tasks
@@ -1507,6 +1507,7 @@ if qshot.QCLOCK_HACK:
 					info={'no_events': True})
 		#project = sq.Column(sq.String(64), info={'no_events': True})
 		code    = sq.Column(sq.String(256), info={'no_events': True})
+		name    = sq.Column(sq.String(256), info={'no_events': True})
 		date    = sq.Column(sq.Date, info={'no_events': True})
 		username= sq.Column(sq.String(256), info={'no_events': True})
 		step    = sq.Column(sq.String(32), info={'no_events': True})

@@ -207,7 +207,7 @@ class GridUpdater(object):
 		after saving tasks.
 
 		:param list tasks: list of ``TaskEnity`` objects. Tasks are saved by
-		``api_task.create_or_update()``, which returns ``TaskEntity`` objects for
+		``api_task._create_or_update_DEPRECATED()``, which returns ``TaskEntity`` objects for
 		all tasks being updated, including those that have the same value already.
 		"""
 		self._log.debug('_updateChildTasks')#; step/column %s/%s = %s (%s tasks)' % (step, column, value, len(tasks)))
