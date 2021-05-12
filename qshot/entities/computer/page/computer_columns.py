@@ -16,17 +16,10 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		columns = [
 			('hack',                   '.',                'str',    False,    {'hidden':True, 'private':True}),
 			('id',                     'Qshot id',          'int',    False,    HIDDEN),
-			('spiceworks_id',         'SpiceWorks id',     'int',    False,    HIDDEN),
-			#('site',                  '',                  'str',    True,     {}),
 			('category',              '',                  'str',    True,     {}),
 			('code',                  '',                  'str',    EDIT,     HIDDEN),
 			('name',                  '',                  'str',    EDIT,     {}),
 			('primary_owner_name',    'Owner/Location',    'str',    EDIT,     {}),
-			('last_login',            'Last\nLogin',       'str',    EDIT,     {}),
-			('location',               '',                 'str',    EDIT,     {}),
-			('comments',               '',                 'str',    EDIT,     {}),
-
-			('linux',                 '',                  'bool',   True,     {}),
 
 			('qshot',                  'Qshot\nDeploy',    'str',   EDIT,      {'columnGroup': 'Pipeline'}),
 			('qshot_branch',           'Qshot\nBranch',    'str',   True,      {'columnGroup': 'Pipeline'}),
@@ -39,6 +32,13 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			#('maya2018',               'Maya\n2018',       'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),#, 'headerIconPath': qicons.logos.maya}),
 			#('maya2019',               'Maya\n2019',       'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),
 			#('maya2020',               'Maya\n2020',       'str',   EDIT,      {'columnGroup': 'Software', 'hidden': True}),
+			#('last_login',            'Last\nLogin',       'str',    EDIT,     {}),
+		    tagEditor.TagColumn4(),
+			('location',               '',                 'str',    EDIT,     {}),
+			('comments',               '',                 'str',    EDIT,     {}),
+
+			('linux',                 '',                  'bool',   True,     {}),
+			('os',                    '',                  'bool',   True,     {}),
 
 			('python_benchmark',       'Python\nBenchmark','int',   EDIT,      {'columnGroup': 'Hardware'}),
 			('device_type',           'Type',              'str',    EDIT,     {'columnGroup': 'Hardware', 'hidden': True}),
@@ -47,12 +47,13 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 			('manufacturer',           '',                 'str',    False,    {'columnGroup': 'Hardware'}),
 			#('number_of_processors',   'CPUs',             'int',    False,    {'columnGroup': 'Hardware'}),
 			('processor_type',         'CPU type',         'str',    False,    {'columnGroup': 'Hardware', 'hidden': True}),
+			('gpu',                    'GPU',              'str',    False,    {'columnGroup': 'Hardware', 'hidden': True}),
 			('raw_model',              '',                 'str',    False,    {'columnGroup': 'Hardware', 'hidden': True}),
 			('human_readable_memory',  'RAM',              'int',    False,    {'columnGroup': 'Hardware'}),
 
-			('env_paths',              'PATH\nEnv Var',    'str',    EDIT,     {'columnGroup': 'Environment', 'hidden': True}),
-			('env_paths_main',         'PATH\nMain',       'str',    EDIT,     {'columnGroup': 'Environment', 'hidden': True}),
-			('pythonpath',             'PYTHONPATH',       'str',    EDIT,     {'columnGroup': 'Environment', 'hidden': True}),
+			#('env_paths',              'PATH\nEnv Var',    'str',    EDIT,     {'columnGroup': 'Environment', 'hidden': True}),
+			#('env_paths_main',         'PATH\nMain',       'str',    EDIT,     {'columnGroup': 'Environment', 'hidden': True}),
+			#('pythonpath',             'PYTHONPATH',       'str',    EDIT,     {'columnGroup': 'Environment', 'hidden': True}),
 		]
 		return columns
 
