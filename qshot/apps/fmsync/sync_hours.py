@@ -5,7 +5,6 @@ from datetime import datetime, date
 import decimal
 
 
-
 if __name__ == '__main__':
 	_here = os.path.dirname(__file__)
 	if _here == '': _here = os.getcwd()
@@ -14,37 +13,59 @@ if __name__ == '__main__':
 	_imp.load_module('startup', *_imp.find_module('startup', [_x])).startup()
 	del _here, _x, _imp
 
-TEST = True
+
+from qsix import *
+import MySQLdb
+import MySQLdb.cursors
+
+import qshot
+from qshot import api, loggers
+import settings
+
+# ------------------------------------------------------------------------------
+
+# loggers
+
+_LOG = loggers.getLogger('qshot.sync_hours')
+_LOG.setLevel(1)
+loggers.addSocketHandler()
+loggers.addStdoutHandler(_LOG, '%(lineno)3s: %(message)s  #  %(funcName)s - ')
+
+LOGLEVEL = loggers.NAG
+
+def log1(msg):
+	if LOGLEVEL <= loggers.INFO:
+		_LOG._log(loggers.INFO, msg, None)
+def log2(msg):
+	if LOGLEVEL <= loggers.DEBUG:
+		_LOG._log(loggers.DEBUG, '    '+msg, None)
+def log3(msg):
+	if LOGLEVEL <= loggers.NAG:
+		_LOG._log(loggers.NAG, '        '+msg, None)
+def log_error(msg):
+	if LOGLEVEL <= loggers.ERROR:
+		_LOG._log(loggers.ERROR, 'ERROR: '+msg, None)
+
+# ------------------------------------------------------------------------------
+
+# globals
+
+CURSOR = None
+TEST = False
 ASSERTS = True
 
-
-# Verbosity 1: Print when creating/updating users
-#           2: Print ignored/invalid entries
-#           3: Print entries with no changes
-VERBOSITY = 1
-TEST_DATABASE = True
+TEST_DATABASE = False
 DRY_RUN = False
 
-TODAY = datetime.now().date()
-TODAY_STR = TODAY.strftime('%Y-%m-d')
+#TODAY = datetime.now().date()
+TODAY = datetime(2021, 5, 11).date()
+TODAY_STR = TODAY.strftime('%Y-%m-%d')
 
+# ------------------------------------------------------------------------------
 
+# SQL query strings
 
-class SQLCredentials:
-	if TEST_DATABASE:
-		from qshot.sql.database import DATABASE_SETTINGS
-		ip = DATABASE_SETTINGS['mysql_hostname']
-		user = DATABASE_SETTINGS['mysql_user']
-		pw = DATABASE_SETTINGS['mysql_password']
-		db = 'qshot4_dev'
-	else:
-		ip = "10.40.10.1"
-		user = "qa_filemaker_jo"
-		pw = "j0k3RKhy10eEvpfinTE4rqsL"
-		db = "qa_filemaker"
-	args = (ip, user, pw, db)
-
-TASKWORK_QUERY = """
+SELECT_QS_HOURS = """
 SELECT TaskWork.code, TaskWork.name, TaskWork.date, TaskWork.id,
     TaskWork.task_id, Task.id as id_task, TaskWork.step, Task.step as step_task,
     TaskWork.hours, TaskWork.comment,
@@ -63,122 +84,152 @@ WHERE TaskWork.retired = FALSE
 	AND TaskWork.date = '{date}'
 	ORDER BY TaskWork.code DESC"""
 
-FM_HOUR_UPDATE = ("UPDATE `qa_hours` SET `sheet_day {day:02}` = {hours},"
-				  " `sheet_day {day:02} text` = '{comment}'"
-				  " WHERE `id` = '{fm_hours_id}'")
+SELECT_FM_ACTIVITY = ("SELECT id, project_id, Name, type, step"
+					  " FROM qa_activities"
+					  " WHERE project_id={fm_project_id}"
+					  "  AND step = '{step}'"
+					  "  AND type LIKE '%{_asset_types}%'")
 
-if TEST:
-	from sync_hours_testdata import FM, QS
-else:
-	import MySQLdb
-	import MySQLdb.cursors
+SELECT_FM_HOURS = ("SELECT * from qa_hours"
+				   " WHERE project_id={fm_project_id}"
+				   " AND `sheet_activity ID`={fm_activity[id]}"
+				   " AND sheet_year={year} AND sheet_month={month}")
 
-	import qshot
-	from qshot import api
+FM_HOURS_UPDATE = ("UPDATE `qa_hours` SET `sheet_day {day:02}` = {hours},"
+				   " `sheet_day {day:02} text` = '{comment}'"
+				   " WHERE `id` = {fm_hours_id}")
 
-	#m.TaskWork.find_one(m.TaskWork.id==39321)
-	#from decimal import Decimal
-	#connection = MySQLdb.connect(cursorclass=MySQLdb.cursors.DictCursor, *SQLCredentials.args)
-	#cursor = connection.cursor()
-	#cursor.execute("SELECT * from qa_hours WHERE id=175")
-	#projects = cursor.fetchall()
+# ------------------------------------------------------------------------------
 
-	#tw = m.TaskWork.find_one(m.TaskWork.date=='2021-05-11')
-	tw = api.execute_query(TASKWORK_QUERY.format(date=TODAY_STR))
+# and now, the fun stuff...
 
-
-"""
-
-
-	def fm_query(self, text):
-		pass
-
-	def qs_query(self, text):
-		pass
-
-	def fm_user(self):
-		# SELECT id, fm, code FROM USER WHERE shortname='jo' # 375
-		return 375 # jo
-
-	def fm_project(self):
-		# SELECT id, fm, code from Project WHERE id=1008 # 135
-		return 135
-"""
-
-class ActivityEntry(object):
-	""" ::
-	  SELECT id,fm,CODE FROM Project WHERE id=1008 # 138
-	  SELECT id,fm,CODE FROM USER WHERE shortname='jo' # 375
-
-	  SELECT id, project_id, `Name`, `type`, `step` FROM `qa_activities` WHERE project_id=138 AND step='rig' AND `type`='prop' # 595
-
-	  SELECT `id`,`activity name`,`project name`,`project_id`,`sheet_activity ID`,`sheet_employee ID`, `sheet_year`,`sheet_month`,`sheet_day 11`,`sheet_day 11 text`
-	   FROM qa_hours WHERE project_id=138 AND `sheet_employee ID`=375 AND `sheet_activity ID`=595 AND `sheet_year`=2021 AND `sheet_month`=5 # 175
+class HourEntry(object):
 	"""
-	def __init__(self, taskworks):
+	Translate multiple hour entries referring to a project/step/user/day in QShot,
+	to a day entry in the corresponding Filemaker row
+	row"""
+	def __init__(self, taskworks, lazy=False):
 		self.taskworks = taskworks
-		for k in ('project_id', 'user_id', 'Asset.type', 'step', 'date'):
-			value = self._get_value_from_all(k)
-			setattr(self, k, value)
-
+		self.errors = []
 		self.key = _key(taskworks[0])
 
+		self._project_id_qs = self._get_value_from_all('project_id')
+		self.fm_project_id  = self._get_value_from_all('Project.fm')
+		self._user_id_qs    = self._get_value_from_all('user_id')
+		self.fm_user_id     = self._get_value_from_all('User.fm')
+		self._asset_types   = self._get_value_from_all('Asset.type')
+		self.step           = self._get_value_from_all('Task.step')
+		self.date           = self._get_value_from_all('date')
 
-		self.hours = sum([x['hours'] or 0 for x in self.taskworks])
+		self._all_hours = [x['hours'] or 0 for x in self.taskworks]
+		self.hours = sum(self._all_hours)
 		self.comments = []
 		for tw in taskworks:
-			#hour_str = _format_hour(tw['hours'])
 			tw['hours'] = tw['hours'] or 0
-
 			if tw['comment']:
 				self.comments.append('{code}: {hours:.1f}h - {comment}'.format(**tw))
 			else:
 				self.comments.append('{code}: {hours:.1f}h'.format(**tw))
 
+		log1(self.__repr__())
+
+		if not lazy:
+			self._get_fm_stuff()
+
+	def _get_fm_stuff(self):
+		self.fm_activity    = self.get_fm_activity()
+		if self.errors:
+			return
+		self.fm_hours       = self.get_fm_hours_row()
+
 	def __repr__(self):
 		return "<%s %s at %s>" % (self.__class__.__name__,
 								  self.key, hex(int(id(self))))
 
-
-	def update_fm_statement(self):
-		fm_row = self.fm_hours_row()
-		statement = FM_HOUR_UPDATE.format(day=self.date.day,
-										  hours=self.hours,
-										  comment='; '.join(self.comments),
-										  fm_hours_id=fm_row['id'])
-		print(statement)
-
 	def _get_value_from_all(self, k):
+		"""Assert that certain columns have the same value in each TaskHour entry"""
 		values = set([tw[k] for tw in self.taskworks])
 		if len(values) > 1:
 			raise Exception('Found more than value for key %s in %i entries'
 							% (key, len(self.taskworks)))
 		return list(values)[0]
 
-	def _assert_user():
-		pass
+	def get_fm_activity(self):
+		"""
+		While Qshot tasks have steps that are just a text string, FM has
+		corresponding activites on a per project basis. For assets, these are
+		grouped by asset tyoe, so that we have separate activiities for char:model,
+		char:rig, and so on. So we need to match on just step for sequences -
+		and asset type + step for assets"""
 
-	def fm_hours_row(self):
-		# SELECT id, project_id, `Name`, `type`, `step` FROM `qa_activities`
-		# WHERE project_id=138 AND step='rig' AND `type`='prop' # 595
-		return FM
+		query = SELECT_FM_ACTIVITY.format(**self.__dict__)
+		result = execute_fm_query(query)
+		logmsg =  'for project/step/type {fm_project_id}/{step}{_asset_types}'.format(**self.__dict__)
+		if not result:
+			log3('Found no fm activity %s. Once more, with feeling...' % logmsg)
+			query2 = SELECT_FM_ACTIVITY.format(_asset_types='prop',
+											   step=self.step,
+											   fm_project_id=self.fm_project_id)
+			result = execute_fm_query(query2)
+##			print(query)
+##			cursor.execute(query)
+##
+##		self.fm_activity = activities[0]
+		if len(result) > 1:
+			self.errors.append('Found more than one matching activity %s' % logmsg)
+			log_error(self.errors[-1])
+			return
+		if not result:
+			self.errors.append('Found no matching activity %s' % logmsg)
+			log_error(self.errors[-1])
+			return
 
-	#def fm_hours(self):
-	#	# SELECT `id`,`activity name`,`project name`,`project_id`,`sheet_activity ID`,`sheet_employee ID`, `sheet_year`,`sheet_month`,`sheet_day 11`,`sheet_day 11 text`
-	#	# FROM qa_hours WHERE project_id=138 AND `sheet_employee ID`=375
-	#	#   AND `sheet_activity ID`=595 AND `sheet_year`=2021 AND `sheet_month`=5 # 175
-	#	return 175
+		log2('Found fm activity %s %s' % (result[0]['Name'], logmsg))
+		return result[0]
 
-	def add_activity(self):
-		# INSERT INTO `qshot4_dev`.`qa_hours`
-		#       (`sheet_month`, `sheet_activity ID`, `sheet_employee ID`, `sheet_year`, `activity name`, `project name`, `activity_type`, `billable`, `project_id`)
-		#VALUES ('5',           '595',               '375',               '2021',        'PROP: RIG',    'Kardemommeby', '1',              '0',        '138');
-		# UPDATE `qshot4_dev`.`qa_hours` SET `created` = '2021-05-11 13:47:12' WHERE `id` = '176';
-		raise NotImplemented('Activities must be created in Qore first')
+	def get_fm_hours_row(self):
+		"""Get the qa_hours row that corresponds to current project/step/user/day"""
+		query = SELECT_FM_HOURS.format(year=self.date.year,
+									   month=self.date.month, **self.__dict__)
+		result = execute_fm_query(query, 'get_fm_hours_row')
+		if result:
+			assert len(result)==1
+			return result[0]
 
 	def create_hour_entry(self):
-		# UPDATE `qa_hours` SET `sheet_day 11` = '0.1' , `sheet_day 11 text` = 'jo tester dritten' WHERE `id` = '175';
-		statement = "UPDATE `qa_hours` SET `sheet_day {day:02}` = {hours} , `sheet_day {day:02} text` = '{comment}' WHERE `id` = '{hour_id}'"
+		params = [
+		    ('sheet_year',         self.date.year),
+		    ('sheet_month',        self.date.month),
+		    ('sheet_activity ID',  self.fm_activity['id']),
+		    ('sheet_employee ID',  self.fm_user_id),
+		    ('activity name',      self.fm_activity['Name']),
+		    ('project name',       "self.fm_aproject['Name']"),
+		    ('activity_type',      1),
+		    ('billable',           0),
+		    ('project_id',         self.fm_project_id)
+		    ]
+
+		columns = ['`%s`' % x[0] for x in params]
+		values = []
+		for col, val in params:
+			if isinstance(val, basestring):
+				values.append("'%s'" % val)
+			elif val is None:
+				values.append('NULL')
+			else:
+				values.append('Activities must be created in Qore first')
+
+	def update_fm_hours_row(self):
+		fm_hours = self.fm_hours or self.get_fm_hours_row()
+		if not fm_hours:
+			fm_hours = self.create_hour_entry()
+
+		statement = FM_HOURS_UPDATE.format(day=self.date.day,
+										   hours=self.hours,
+										   comment='; '.join(self.comments),
+										   fm_hours_id=self.fm_hours['id'])
+		print(statement)
+
 
 def _key(tw):
 	return tuple([typ(tw[k]) for typ, k in ((int, 'project_id'),
@@ -187,13 +238,11 @@ def _key(tw):
 											(str, 'step'),
 											(str, 'date'))])
 
-def get_taskhours(user_id, date=None):
+def get_taskworks(date=None):
 	if not date:
-		date = TODAY
-	taskhours = api.find('TaskWork', user_id=user_id, date=date)
-	return taskhours
+		date = TODAY_STR
+	taskworks = api.execute_query(SELECT_QS_HOURS.format(date=TODAY_STR))
 
-def sort_hours(taskworks):
 	data = {}
 	for tw in taskworks:
 		if tw['Asset.id']:
@@ -202,12 +251,46 @@ def sort_hours(taskworks):
 		data[key].append(tw)
 	return data
 
-if __name__=="__main__":
-	sorted_entries = sort_hours(QS)
-	shitbangs = map(ActivityEntry, sorted_entries.values())
-	ac = [ac for ac in shitbangs if ac.key==(1008, 15, 'Prop', 'rig', '2021-05-11')][0]
+def connect_fm():
+	connection = MySQLdb.connect(cursorclass=MySQLdb.cursors.DictCursor,
+	                             *settings.Credentials.fm())
+	return connection
 
-	isinstance(ac, ActivityEntry)
-	print(ac)
-	ac.update_fm_statement()
-	ac
+def execute_fm_query(querystr, what=''):
+	if CURSOR:
+		cursor = CURSOR
+		close = False
+	else:
+		connection = connect_fm()
+		cursor = connection.cursor()
+		close = True
+
+	cursor.execute(querystr)
+	result = cursor.fetchall()
+	#if what:
+	#	log2('%s - Found %i rows - %s' % (what, len(result), querystr))
+	#else:
+	#	log2('Found %i rows with query: %s' % (len(result), querystr))
+	log3('Found %i rows in FileMaker with query "%s"' % (len(result), querystr))
+	if close:
+		connection.close()
+	return result
+
+
+if __name__=="__main__":
+	connection = connect_fm()
+	CURSOR = connection.cursor()
+
+	qs_taskworks = get_taskworks()
+	objects = []
+	for key in sorted(viewkeys(qs_taskworks)):
+		print('')
+		objects.append(HourEntry(qs_taskworks[key]))
+
+##		HourEntry(taskworks)
+##	objects = map(HourEntry, qs_taskworks.values())
+	ac = [ac for ac in objects if ac.key==(1008, 15, 'Prop', 'rig', '2021-05-11')][0]
+
+	ac.update_fm_hours_row()
+
+	connection.close()
