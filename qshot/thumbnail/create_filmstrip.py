@@ -351,7 +351,9 @@ class CreateThumbnailFilmstrip(object):
 			if self.is_movie:
 				if self.entity_type=='Assetfile' and self.entity.format=='movie':# 2.6.6 gfs
 					frames  = range(0, self.length)[0::gapsize]
-				elif self.entity_type=='Version' and self.is_movie:
+				elif (self.entity_type=='Version'
+					  and self.is_movie and
+					  self.entity.step!='animatic'):
 					# Assuming no timecode in movie
 					frames = range(0, self.length)[0::gapsize] # PLUS ONE????
 				else:
