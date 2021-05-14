@@ -1,13 +1,8 @@
 # -*- coding: utf-8 -*-
-
-##from sync_hours_helpers import *
-##from sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn
-
 from __future__ import print_function, absolute_import
 import os, sys
-from datetime import datetime, date
+import datetime as dt
 import decimal
-
 
 if __name__ == '__main__':
 	_here = os.path.dirname(__file__)
@@ -20,50 +15,8 @@ if __name__ == '__main__':
 from qsix import *
 import qshot
 from qshot import api, loggers
+from sync_hours_helpers import _log1, _log2, _log3, _log_error, _log_warn
 
-# ------------------------------------------------------------------------------
-
-# loggers
-
-_LOG = loggers.getLogger('qshot.sync_hours')
-_LOG.setLevel(loggers.DEBUG)
-loggers.addSocketHandler()
-loggers.addStdoutHandler(_LOG, '%(levelname)5s %(lineno)3s: %(message)s  #  %(funcName)s - ')
-
-LOGLEVEL = loggers.DEBUG
-
-def _log1(msg):
-	if LOGLEVEL <= loggers.INFO:
-		_LOG._log(loggers.INFO, msg, None)
-def _log2(msg):
-	if LOGLEVEL <= loggers.DEBUG:
-		_LOG._log(loggers.DEBUG, '    '+msg, None)
-def _log3(msg):
-	if LOGLEVEL <= loggers.NAG:
-		_LOG._log(loggers.NAG, '        '+msg, None)
-def _log_error(msg):
-	if LOGLEVEL <= loggers.ERROR:
-		_LOG._log(loggers.ERROR, 'ERROR: '+msg, None)
-def _log_warn(msg):
-	if LOGLEVEL <= loggers.ERROR:
-		_LOG._log(loggers.ERROR, 'WARN: '+msg, None)
-
-# ------------------------------------------------------------------------------
-
-# globals
-
-##CURSOR = None
-TEST = False
-ASSERTS = True
-
-TEST_DATABASE = False
-DRY_RUN = False
-
-#TODAY = datetime.now().date()
-TODAY = datetime(2021, 5, 14).date()
-TODAY_STR = TODAY.strftime('%Y-%m-%d')
-
-# ------------------------------------------------------------------------------
 
 # SQL query strings
 
@@ -93,8 +46,8 @@ SELECT_FM_ACTIVITY = ("SELECT id, project_id, Name, type, step"
 					  "  AND type LIKE '%{_asset_types}%'")
 
 SELECT_FM_HOURS = ("SELECT * from qa_hours"
-				   " WHERE project_id={fm_project_id}"
-				   " AND `sheet_activity ID`={fm_activity[id]}"
+				   " WHERE project_id={project[id]}"
+				   " AND `sheet_activity ID`={activity[id]}"
 				   " AND sheet_year={year} AND sheet_month={month}")
 
 FM_HOURS_UPDATE = ("UPDATE `qa_hours` SET `sheet_day {day:02}` = {hours},"
@@ -111,47 +64,43 @@ from filemaker import execute_fm_query, connect_fm
 
 class ShitShakerSync(object):
 	def __init__(self, user_id, date):
-		self.qs_hours = get_taskworks()
-		self.fm_hours = []
+		self.qs_hours = get_taskworks(date)
+		self.syncers = []
 		for key in sorted(viewkeys(self.qs_hours)):
 			print('')
-			ho = HourEntry(self.qs_hours[key])
-			self.fm_hours.append(ho)
+			ho = SyncRow(self.qs_hours[key])
+			self.syncers.append(ho)
 
 	def report(self):
 		from qshot.lib.prettytable import PrettyTable
-		ac = self.fm_hours[0]
 
 		headers = ['status', 'project', 'user', 'activity', 'step', 'asstype', 'hours', 'errors']
 		table = PrettyTable(headers)
-		#table.sortby = 'time'
-		#table.reversesort = True
 		for k in headers:
 			table.align[k] = 'l'
 		table.align['hours'] = 'r'
 
-		for ho in self.fm_hours:
-			isinstance(ho, HourEntry)
-			rowdata = [ho.status(), ho.fm_project_id, ho.fm_user_id]
-			if ho.fm_activity:
-				rowdata.extend(['%s (%i)' % (ho.fm_activity['Name'],
-											 ho.fm_activity['id']),
-				                ho.fm_activity['step'],
-				                ho.fm_activity['type']])
+		for ho in self.syncers:
+			isinstance(ho, SyncRow)
+			rowdata = [ho.status(), ho.fm.project['id'], ho.fm.user_id]
+			if ho.fm.activity:
+				rowdata.extend(['%s (%i)' % (ho.fm.activity['Name'],
+											 ho.fm.activity['id']),
+				                ho.fm.activity['step'],
+				                ho.fm.activity['type']])
 			else:
 				rowdata.extend(['','',''])
 			rowdata.append(ho.hours)
-			rowdata.append('\n'.join(ho.errors))
+			rowdata.append('\n'.join(ho.errors + ho.fm.errors))
 			table.add_row(rowdata)
 		return table
 
 	def sync(self):
-		print('\nSyncing shit')
-		for ho in self.fm_hours:
+		for ho in self.syncers:
 			ho.sync()
 
 
-class HourEntry(object):
+class SyncRow(object):
 	"""
 	Translate multiple hour entries referring to a project/step/user/day in QShot,
 	to a day entry in the corresponding Filemaker row
@@ -159,27 +108,28 @@ class HourEntry(object):
 	def __init__(self, taskworks, lazy=False):
 		self.taskworks = taskworks
 		self.errors = []
-		self.key = _key(taskworks[0])
 
-		self._project_id_qs = self._get_value_from_all('project_id')
-		self.fm_project_id  = self._get_value_from_all('Project.fm')
-		self._user_id_qs    = self._get_value_from_all('user_id')
-		self.fm_user_id     = self._get_value_from_all('User.fm')
 		self._asset_types   = self._get_value_from_all('Asset.type')
 		self.step           = self._get_value_from_all('Task.step')
 		self.date           = self._get_value_from_all('date')
+		self._qs_projectname = self._get_value_from_all('Project.code')
+		self._qs_username    = self._get_value_from_all('User.shortname')
+		self.comments = []
+		self._id = '%s/%s/%s/%s' % (self._qs_projectname, self._qs_username,
+									self.step, self.date)
 
-		##if FM_REFACTOR:
-		##	from filemaker_reactor import FileMaker
-		##	self.fm = FileMaker(fm_project_id=self.fm_project_id,
-		##						fm_user_id=self.fm_user_id,
-		##						_asset_types=self._asset_types,
-		##						step=self.step, date=self.date)
-		##	print('{self[_project_id_qs]}, {fm[fm_project_id]}'.format(self=self, fm=self.fm))
+		fm_project_id  = self._get_value_from_all('Project.fm')
+		user_id     = self._get_value_from_all('User.fm')
+		self.fm = FilemakerData(fm_project_id = fm_project_id,
+								user_id = user_id,
+								_asset_types = self._asset_types,
+								comments = [[self.comments]],
+								step = self.step,
+								date = self.date)
 
 		self._all_hours = [x['hours'] or 0 for x in self.taskworks]
 		self.hours = sum(self._all_hours)
-		self.comments = []
+
 		for tw in taskworks:
 			tw['hours'] = tw['hours'] or 0
 			if tw['comment']:
@@ -189,31 +139,11 @@ class HourEntry(object):
 
 		_log1(self.__repr__())
 
-		if not lazy:
-			self._get_fm_stuff()
-			##if FM_REFACTOR:
-			##	self.fm._get_fm_stuff()
-			##	self
-
 	def __getitem__(self, key):
 		return self.__dict__[key]
 
-	def _get_fm_stuff(self):
-		self.fm_project = self.get_fm_project()
-		if not self.fm_project:
-			self.errors.append('Found no project in FileMaker')
-			return
-
-		self.fm_activity = self.get_fm_activity()
-		if self.errors:
-			#self.fm_hours = None
-			return
-
-		self.fm_hours = self.get_fm_hours_row()
-
 	def __repr__(self):
-		return "<%s %s at %s>" % (self.__class__.__name__,
-								  self.key, hex(int(id(self))))
+		return "<%s %s at %s>" % (self.__class__.__name__, self._id, hex(int(id(self))))
 
 	def _get_value_from_all(self, k):
 		"""Assert that certain columns have the same value in each TaskHour entry"""
@@ -222,6 +152,83 @@ class HourEntry(object):
 			raise Exception('Found more than value for key %s in %i entries'
 							% (key, len(self.taskworks)))
 		return list(values)[0]
+
+	def sync(self):
+		if self.status == 'nochange':
+			_log2('No changes on %s' % self) # also gotta check comment!
+			return
+
+		if self.fm.errors:
+			self.errors.append('Unable to sync QShot entry to FM: %s' % self)
+			_log_warn(self.errors[-1])
+			self.result = 'abort'
+			return
+
+		if not self.fm.hours_row:
+			# Found no matching hours entry in qa_hours table. Create the row
+			self.fm.insert_hour_row()
+
+		diff = self.diff()
+		if diff['hours']['change']:
+			_log1('Change hours from {hours[fm]} to {hours[qs]}'
+				  .format(**self.diff()))
+			self.fm.update_row(self.hours, 'Nice Comment')
+		else:
+			_log2('No change')
+
+	def diff(self, refactor=False):
+		day_hour_column = 'sheet_day %i' % self.date.day
+		qs = self.hours
+		diff = {
+			'hours': {
+				'qs': self.hours,
+				'fm': self.fm.hours_row[day_hour_column],
+		}}
+		if diff['hours']['qs'] in (None, 0) and diff['hours']['fm'] in (None, 0):
+			diff['hours']['change'] = False
+		elif diff['hours']['fm'] is None:
+			diff['hours']['change'] = diff['hours']['qs'] not in (None, 0)
+		else:
+			diff['hours']['change'] = float(diff['hours']['qs']) != float(diff['hours']['fm'])
+
+		if not refactor:
+			assert diff == self.diff(refactor=True)
+		return diff
+
+	def status(self):
+		if self.errors or self.fm.errors:
+			return 'error'
+		elif self.fm.hours_row:
+			diff = self.diff()
+			if diff['hours']['change']:
+				# also gotta check comment!
+				return 'update'
+			else:
+				return 'nochange'
+		else:
+			return 'insert'
+
+
+class FilemakerData(object):
+	def __init__(self, **kwargs):
+		self.__dict__ = kwargs
+		self.errors = []
+		self._get_fm_stuff()
+
+	def __getitem__(self, key):
+		return self.__dict__[key]
+
+	def _get_fm_stuff(self):
+		self.project = self.get_fm_project()
+		if not self.project:
+			self.errors.append('Found no project in FileMaker')
+			return
+
+		self.activity = self.get_fm_activity()
+		if self.errors:
+			self.hours_row = None
+			return
+		self.hours_row = self.get_fm_hours_row()
 
 	def get_fm_project(self):
 		query = 'SELECT * FROM qa_projects WHERE id=%s' % self.fm_project_id
@@ -236,9 +243,10 @@ class HourEntry(object):
 		grouped by asset tyoe, so that we have separate activiities for char:model,
 		char:rig, and so on. So we need to match on just step for sequences -
 		and asset type + step for assets"""
+		logmsg =  '({project[name]}/{step}/{_asset_types})'.format(**self.__dict__)
+
 		query = SELECT_FM_ACTIVITY.format(**self.__dict__)
 		result = execute_fm_query(query)
-		logmsg =  'for {fm_project[name]}/{step}/{_asset_types}'.format(**self.__dict__)
 		if not result:
 			if self._asset_types in ('char', 'set', 'prop'):
 				self.errors.append('Found no fm activity for type/step %s/%s'
@@ -261,8 +269,9 @@ class HourEntry(object):
 			_log_error(self.errors[-1])
 			return
 
-		_log2('Found fm activity %s %s' % (result[0]['Name'], logmsg))
+		_log2("Found fm activity '%s' %s" % (result[0]['Name'], logmsg))
 		return result[0]
+	"""prefix =  '{project[name]}/{step}/{_asset_types}:'.format(**self.__dict__)"""
 
 	def get_fm_hours_row(self):
 		"""Get the qa_hours row that corresponds to current project/step/user/day"""
@@ -272,7 +281,8 @@ class HourEntry(object):
 			return
 
 		query = SELECT_FM_HOURS.format(year=self.date.year,
-									   month=self.date.month, **self.__dict__)
+									   month=self.date.month,
+									   **self.__dict__)
 		result = execute_fm_query(query, 'get_fm_hours_row')
 		if result:
 			assert len(result)==1
@@ -282,13 +292,13 @@ class HourEntry(object):
 		params = [
 		    ('sheet_year',         self.date.year),
 		    ('sheet_month',        self.date.month),
-		    ('sheet_activity ID',  self.fm_activity['id']),
-		    ('sheet_employee ID',  self.fm_user_id),
-		    ('activity name',      self.fm_activity['Name']),
-		    ('project name',       self.fm_project['name']),
+		    ('sheet_activity ID',  self.activity['id']),
+		    ('sheet_employee ID',  self.user_id),
+		    ('activity name',      self.activity['Name']),
+		    ('project name',       self.project['name']),
 		    ('activity_type',      1),
 		    ('billable',           1),
-		    ('project_id',         self.fm_project_id)
+		    ('project_id',         self.project['id'])
 		    ]
 
 		columns = ['`%s`' % x[0] for x in params]
@@ -304,72 +314,15 @@ class HourEntry(object):
 		statement = ('INSERT INTO qa_hours\n(%s)\nVALUES (%s)'
 					 % (', '.join(columns),  ', '.join(values)))
 		execute_fm_query(statement, commit=True)
-		"""
-		INSERT INTO `qshot4_dev`.`qa_hours`
-		(`sheet_month`, `sheet_activity ID`, `sheet_employee ID`, `sheet_year`, `sheet_day 1`, `sheet_day 1 text`, `activity name`, `project name`, `sheet_Sum`, `activity_type`, `billable`, `project_id`) VALUES
-		('5',           '666',                '666',               '2021',      '666',         '666',              '666',            '666',          '666',       '1',             '1',        '666');
 
-		"""
-		self.fm_hours = self.get_fm_hours_row()
-		_log1('Inserted row %i' % self.fm_hours['id'])
+		self.hours_row = self.get_fm_hours_row()
+		_log1('Inserted row %i' % self.hours_row['id'])
 
-	def sync(self):
-		if self.status == 'nochange':
-			_log2('No changes on %s' % self) # also gotta check comment!
-			return
-
-		if self.errors:
-			self.errors.append('Unable to sync QShot entry to FM: %s' % self)
-			_log_warn(self.errors[-1])
-			self.result = 'abort'
-			return
-
-		_log3('Sync %s' % self)
-		fm_hours = self.fm_hours or self.get_fm_hours_row()
-		if not fm_hours:
-			# Found no matching hours entry in qa_hours table. Create the row
-			fm_hours = self.insert_hour_row()
-
-		diff = self.diff()
-		if diff['hours']['change']:
-			_log1('Change hours from {hours[fm]} to {hours[qs]}'
-				  .format(**self.diff()))
-
-			statement = FM_HOURS_UPDATE.format(day=self.date.day,
-											   hours=self.hours,
-											   comment='; '.join(self.comments),
-											   fm_hours_id=self.fm_hours['id'])
-			execute_fm_query(statement, commit=True)
-		else:
-			_log2('No change')
-
-	def diff(self):
-		day_hour_column = 'sheet_day %i' % self.date.day
-		fm = self.fm_hours[day_hour_column]
-		qs = self.hours
-		diff = {
-			'hours': {
-				'qs': self.hours,
-				'fm': self.fm_hours[day_hour_column],
-		}}
-		if diff['hours']['qs'] in (None, 0) and diff['hours']['fm'] in (None, 0):
-			diff['hours']['change'] = False
-		else:
-			diff['hours']['change'] = float(diff['hours']['qs']) != float(diff['hours']['fm'])
-		return diff
-
-	def status(self):
-		if self.errors:
-			return 'error'
-		elif self.fm_hours:
-			diff = self.diff()
-			if diff['hours']['change']:
-				# also gotta check comment!
-				return 'update'
-			else:
-				return 'nochange'
-		else:
-			return 'insert'
+	def update_row(self, hours, comment):
+		statement = FM_HOURS_UPDATE.format(day=self.date.day,
+										   hours=hours, comment=comment,
+										   fm_hours_id=self.hours_row['id'])
+		execute_fm_query(statement, commit=True)
 
 def _key(tw):
 	return tuple([typ(tw[k]) for typ, k in ((int, 'project_id'),
@@ -378,11 +331,9 @@ def _key(tw):
 											(str, 'step'),
 											(str, 'date'))])
 
-def get_taskworks(date=None):
-	if not date:
-		date = TODAY_STR
-	query = SELECT_QS_HOURS.format(date=TODAY_STR)
-	taskworks = api.execute_query(SELECT_QS_HOURS.format(date=TODAY_STR))
+def get_taskworks(date):
+	query = SELECT_QS_HOURS.format(date=date)
+	taskworks = api.execute_query(SELECT_QS_HOURS.format(date=date))
 
 	data = {}
 	for tw in taskworks:
@@ -396,9 +347,12 @@ def get_taskworks(date=None):
 if __name__=="__main__":
 	connection = connect_fm()
 
-	syncer = ShitShakerSync(qshot.LoggedInUser.id, TODAY)
-	report = syncer.report()
-	print(report)
-	syncer.sync()
+	syncer = ShitShakerSync(qshot.LoggedInUser.id, dt.date.today())
+	if syncer.qs_hours:
+		report = syncer.report()
+		print(report)
+		syncer.sync()
+	else:
+		print('Nothing to do here')
 
 	connection.close()
