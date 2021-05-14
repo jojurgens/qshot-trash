@@ -25,7 +25,7 @@ RV_DEFAULTS = {
     'outgamma': 1.0,
     'rthreads': 6,
     'quality': 0.9,
-    'codec': 'avc1'
+    'codec': 'avc1' # not used and outdated!
 }
 
 
@@ -146,12 +146,13 @@ class PlayList(sdict):
 				args['overlay'] = self.add_overlay__knerten4(shot, version)
 		else:
 			args['overlay'] = ''
+			shot = {} # stupid code, this
 # 2.5 version
 		if shot.get('rvio_overlay', None):
 			self.add_overlay(shot)
 
 		# maybe this is right - not sure
-		if 'knerten4' in shot['projectname']\
+		if 'knerten4' in shot.get('projectname', '')\
 		   and version['step'] not in ('layout','block','anim'):
 			args['overlay'] = self.add_overlay__knerten4(shot, version)
 		else:
@@ -175,7 +176,8 @@ class PlayList(sdict):
 		else:
 			cmd = ('"%(executable)s" %(source)s '
 				   ' -outfps %(outfps)s '
-				   ' -codec "%(codec)s" '
+				   ' -codec libx264 '
+				   ' -outparams pix_fmt=yuv420p vcc:b=2000000 acc:b=160000 vcc:g=30 vcc:profile=high vcc:bf=0 '
 				   ' -quality %(quality)s'
 				   ' -rthreads %(rthreads)s '
 				   '%(outgamma)s'

@@ -14,12 +14,16 @@ class ColumnConfig(qgrid_columns.ColumnConfig2):
 		HIDDEN = {'hidden':True}
 
 		columns = [
-			('hack',                   '.',                'str',    False,    {'hidden':True, 'private':True}),
+			('hack',                   '.',                 'str',    False,    {'hidden':True, 'private':True}),
 			('id',                     'Qshot id',          'int',    False,    HIDDEN),
+			('fm',                     'FM id',             'int',    False,    HIDDEN),
+			('fm_note',                 'FM note',          'str',    False,    HIDDEN),
 			('category',              '',                  'str',    True,     {}),
 			('code',                  '',                  'str',    EDIT,     HIDDEN),
 			('name',                  '',                  'str',    EDIT,     {}),
+		    tagEditor.TagColumn4(),
 			('primary_owner_name',    'Owner/Location',    'str',    EDIT,     {}),
+			('os',                    '',                  'bool',   True,     {}),
 
 			('qshot',                  'Qshot\nDeploy',    'str',   EDIT,      {'columnGroup': 'Pipeline'}),
 			('qshot_branch',           'Qshot\nBranch',    'str',   True,      {'columnGroup': 'Pipeline'}),

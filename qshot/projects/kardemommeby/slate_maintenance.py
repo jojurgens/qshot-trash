@@ -42,7 +42,7 @@ def cleanup_shots(project_id):
 
 def disconnect_orphan_slates(project_id):
 	slates = Slate.find(Slate.project_id==project_id,
-						Slate.status.in_(['purge']),
+						Slate.status.in_(['purg', 'purge']),
 						joined_load=['shots', 'assets', 'sequences', 'takes'])
 	errors = []
 	for sl in slates:
@@ -65,7 +65,7 @@ def disconnect_orphan_slates(project_id):
 
 def omit_orphan_slates(project_id):
 	slates = Slate.find(Slate.project_id==project_id,
-						Slate.status.notin_(['omt', 'purg']),
+						Slate.status.notin_(['omt', 'purg', 'purge']),
 						joined_load=['shots'])
 	Shot.find(Shot.project_id==project_id, joinedload=['slates'], precommit=False)
 
@@ -127,7 +127,7 @@ def omit_orphan_slates(project_id):
 			print(u'DRY_RUN: Set omit on %s' % ', '.join([sl.code for sl in omit]))
 		else:
 			for sl in omit:
-				sl.status='purg'
+				sl.status='purge'
 			Slate.commit()
 			print(u'-'*80)
 	else:
@@ -349,7 +349,7 @@ def set_take_status(project_id):
 
 
 def set_task_status(project_id):
-	ignore_statuses = ['', 'omt', 'purge', 'rej', 'new']
+	ignore_statuses = ['', 'omt', 'purg', 'purge', 'rej', 'new']
 	tm = time.time()
 	slates = Slate.find(Slate.project_id==project_id,
 						Slate.status.notin_(ignore_statuses),

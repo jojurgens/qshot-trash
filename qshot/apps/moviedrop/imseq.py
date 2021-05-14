@@ -145,19 +145,6 @@ class GetImSeqs(UserList):
 						imseq = self._do_imseq(rootfolder, files)
 						return imseq
 
-##	def _find_proxy(self, rootfolder, imseq):
-##		frame = imseq.files[0]
-##		if any([frame.lower().endswith(x) for x in ('.exr','.dpx','.tif','.tiff','.iff')]):
-##			for ext in ('.jpeg', '.png', '.jpg'):
-##				proxy_file = Path(frame).splitext()[0] + ext
-##				if proxy_file.exists():
-##					files = rootfolder.files('*'+ext, fast=True)
-##					if files:
-##						imseq = self._do_imseq(rootfolder, files)
-##						return imseq
-##		return imseq
-
-
 	def extract_seqs_from_list(self, files):
 		seqs = {}
 		for f in files:
@@ -166,7 +153,6 @@ class GetImSeqs(UserList):
 			seqs.setdefault(name, [])
 			seqs[name].append(f)
 		return seqs.values()
-
 
 	def scan(self):
 		image_sequences = []
@@ -189,16 +175,16 @@ class GetImSeqs(UserList):
 					if self.use_proxy:
 						proxy = self._find_proxy(rootfolder, imseq)
 					if proxy:
-						print 'a1:',rootfolder
+						##print 'a1:',rootfolder
 						yield proxy
 					else:
-						print 'a2:',rootfolder
+						##print 'a2:',rootfolder
 						yield imseq
 
 					if self.find_proxy:
 						proxy = self._find_proxy(rootfolder, imseq)
 						if proxy:
-							print 'a3:',rootfolder
+							##print 'a3:',rootfolder
 							yield proxy
 
 			# and again (filthy code)
@@ -228,7 +214,6 @@ class GetImSeqs(UserList):
 								print 'b3:',subdir
 								yield proxy
 
-
 	def scan_folder(self, rootfolder, files):
 		#files = files or
 		imseq = self._do_imseq(rootfolder, files)
@@ -249,15 +234,12 @@ class GetImSeqs(UserList):
 					print '3:',rootfolder
 					yield proxy
 
-
 	def walkdirs(self, folders):
 		for folder in folders:
 			files = None
 			current_dir = folder
 			for subfolder in Path(folder).walk(guess=True, fast=False, files=False):
-				#prinxt subfolder
 				files = subfolder.files(types=self.filetypes, fast=True)
-				#prinxt subfolder.files(fast=True)
 
 				if len(files)>=self.minimum_length:
 					yield subfolder, files
@@ -270,13 +252,9 @@ class GetImSeqs(UserList):
 					if movies:
 						yield subfolder, movies
 
-
-					#filetypes = set([os.path.splitext(f)[1] for f in files])
-
-
 if __name__=='__main__':
 
-	start = r'C:\qvisten\N\pelle2\footage\q002.0\shots'
+	start = r'N:\kardemommeby\feature\output\comp'
 	walker = GetImSeqs(start)
 	for f in walker.scan():
 		print f.name, f.cut_in, f.cut_out, f.thumbnail

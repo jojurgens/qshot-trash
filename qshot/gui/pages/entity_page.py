@@ -207,6 +207,7 @@ class EntityPage(object):
 	             viewLayout_box = True,
 	             viewLayout_card = True,
 	             has_toolbar = True,
+	             has_toolBar = True,
 
 	             # Various settings whose defaults will be set based on entity type
 	             # (for example, the Shot page has notes, while other pages may not)
@@ -215,6 +216,7 @@ class EntityPage(object):
 	             has_sidebar = None,
 	             has_details = None,
 	             has_subtabs = None,
+	             has_right_sidebar = None,
 	             has_movie = None,
 	             has_text_search = None,
 	             has_add_entity = None,
@@ -224,7 +226,6 @@ class EntityPage(object):
 	             hasDetailsForm = None,
 	             has_retire = None,
 	             has_editMenu = None,
-	             has_toolBar = True,
 	             side_tabs = None,
 
 	             # pageGrid ARGUMENTS.

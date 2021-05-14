@@ -2,8 +2,8 @@
 """
 Slightly older than gui2.py. In gui2, some functionality has been moved to moviedrop.MovieDropApp
 """
-from __future__ import print_function
-# Fatal Python error: GC object already tracked
+from __future__ import print_function, absolute_import
+
 import os, time
 import subprocess, pprint
 from random import randint
@@ -13,10 +13,11 @@ import qshot
 import qshot.config as CONFIG
 from qshot.qt import QtCore, QtGui, set_windows_app_id
 from qshot.qt.QtCore import Qt
+import qshot.qt.qthelpers as qth
 
 from qshot.qt.widgets.pathWidget import PathWidget
 import qshot.gui.toolbar3 as tb2
-from qshot.qt.window import MainWindow
+from qshot.qt.window import MainWindow as FunkyWindow
 import qshot.icons2 as qicons
 
 import qshot.qgrid2.controller as qgrid_controller
@@ -30,13 +31,15 @@ import qshot.programs.rv.rv as rv
 import qshot.lib.debug
 
 from qshot.lib.qpath import Path
-import qshot.lib.image as image
-import ui.export_movie_ui as ui
-import output_paths
+import qshot.thumbnail.image as image
+
+from .ui import export_movie_ui as ui
+from . import output_paths
+from . import export
 
 RELOAD = False
 
-from qshot import loggers
+from qshot import loggers2
 LOG_ALL = True
 
 #import qshot.qgrid.data as qgrid_data
@@ -72,7 +75,7 @@ RV_DEFAULTS = {
  'thumbnail': 82}
 
 COLUMNS = [
-    { 'name': 'thumbnail',     'datatype': 'image','width':  87},
+    { 'name': 'thumbnail',     'datatype': 'thumbnail','width':  87},
     { 'name': 'name',          'datatype': 'text', 'width': 150},
     { 'name': 'cut_duration',  'datatype': 'int',  'width':  40},
     { 'name': 'image_sequence','datatype': 'text', 'width': 240},
@@ -114,14 +117,14 @@ for c in COLUMNS:
 del(c)
 
 
-class ExportMovieWindow(MainWindow):
+class ExportMovieWindow(FunkyWindow):
 
 	_app_id = ('qScripts','asdfasdf%s' % qshot.__version__)
 	windowIcon = qicons.Icon(qicons._ROOT,'launcher/QuickTime.png')
 	#windowIcon = Path(__file__).parent / 'ui/buggy_icon.png'
 
 	__logname = 'apps.export_movie.gui.ExportMovieWindow'
-	__debug = loggers.register_logger(__logname).debug
+	__debug = loggers2.getLogger(__logname).debug
 
 
 	defaults = (
@@ -200,23 +203,26 @@ class ExportMovieWindow(MainWindow):
 		    'hide_widgets': hide_widgets or [],
 		    'junior': junior
 		}
-		self.config_page = {'name': 'MovieDrop'}
+		self.config_page = {
+			'name': 'MovieDrop',
+			'page_type': 'MovieDrop',
+			'objectName2018': 'MovieDrop',
+			'has_add_entity': False,
+			'has_edit_entity': False,
+			'has_open_dir': False,
+		}
 
-		# BUILD
-		super(ExportMovieWindow, self).__init__(parent)
 		#self.gui.f_sequence_filename.setEnabled(True)
 
 		# todo: self.check_rv()
 		self.settings_override = kwargs
 
+		# deepcopy passed shot; we will be modifying the data, so don't want to mess up qshot
+		self.shots = deepcopy(shots) or []
+
 		if standalone:
 			# tell logview to clear its contents
 			self.__debug('CLEAR_LOGVIEW!')
-
-		self.__debug('')
-		self.resize(QtCore.QSize(1400, 800))
-		#self.junior = junior
-		#self.splashscreen = splashscreen
 		self.standalone = standalone
 
 		#self.imseq_info_hack = {}
@@ -228,25 +234,33 @@ class ExportMovieWindow(MainWindow):
 		#self.seqname = seqname
 		#self.step = step
 
-		# deepcopy passed shot; we will be modifying the data, so don't want to mess up qshot
-		self.shots = deepcopy(shots) or []
-
 		self.imseqs = imseqs or {}
 		self.imseqs_all = {}
 		self.current_jobs = []
 		self.dropped = []
+
+		# BUILD
+		super(ExportMovieWindow, self).__init__(parent)
+
+		self.__debug('')
+		self.resize(QtCore.QSize(1400, 800))
+		#self.junior = junior
+		#self.splashscreen = splashscreen
 
 ##		self.defaults = self._defaults
 ##		for k, v in (self._defaults):
 ##			if k in
 
 		#super(ExportMovieWindow, self).__init__(self, parent, **kwargs) # parent=parent,
+		self._buildFunkyWindow()
 
-	def setupUi(self, x):
+	def _buildFunkyWindow(self):
 		self.gui = ui.Ui_MainWindow()
 		self.gui.setupUi(self)
 		if not self.args['allow_drop']:
 			self.gui.groupBox_scan_folders_options.hide()
+		#self.setupUi_after() # 3.0
+		#self.initSlots_after()
 
 	def show(self):
 		super(ExportMovieWindow, self).show()
@@ -295,7 +309,7 @@ class ExportMovieWindow(MainWindow):
 				self.gui.f_output_dailies.setDisabled(True)
 
 		settings = QtCore.QSettings(*self._app_id)
-		settings.beginGroup("MainWindow")
+		settings.beginGroup("FunkyWindow")
 
 		windowGeometry = settings.value("geometry")#.toByteArray()
 		windowState = settings.value("state")#.toByteArray()
@@ -314,9 +328,9 @@ class ExportMovieWindow(MainWindow):
 ##			self.gui.groupBox_commands.hide()
 
 		data = self.data() or []
-		for butt in [self.toolbar.play_button, self.toolbar.play_selected_button,
-		             self.toolbar.open_sourcedir, self.toolbar.open_outputdir, self.toolbar.open_movie]:
-			butt.setEnabled(len(data))
+		#for butt in [self.toolbar.play_button, self.toolbar.play_selected_button,
+		#             self.toolbar.open_sourcedir, self.toolbar.open_outputdir, self.toolbar.open_movie]:
+		#	butt.setEnabled(len(data))
 
 		if self.args['hide_widgets']:
 			for name in self.args['hide_widgets']:
@@ -359,7 +373,11 @@ class ExportMovieWindow(MainWindow):
 		self.gui.f_prefix_parentdir.clicked.connect(self.load)
 
 		#self.currentView().connect('receivedDropShit', self.onReceivedDrop)
-		self.CONTROLLER.viewManager.connect('receivedDropShit', self.onReceivedDrop)
+##		self.CONTROLLER.viewManager.receivedDropShit.connect(self.onReceivedDrop)
+
+		self.CONTROLLER.gridView.receivedDropShit.connect(self.onReceivedDrop)
+		self.CONTROLLER.boxView.receivedDropShit.connect(self.onReceivedDrop)
+
 		#self.CONTROLLER.views.currentView()[1].receivedDropShit.connect(self.onReceivedDrop)
 
 		self.gui.button_clear.clicked[bool].connect(self.clear)
@@ -423,6 +441,7 @@ class ExportMovieWindow(MainWindow):
 				self.showError('%s not found' % ('Folder', 'Movie')[what=='movie'])
 
 	def on_selectionChanged(self, *x):
+		return
 		selected = self.currentView().getSelected()
 
 		for butt in [self.toolbar.play_button,
@@ -474,13 +493,13 @@ class ExportMovieWindow(MainWindow):
 
 	def __drag_drop():pass
 
-	def onReceivedDrop(self, view, underCursor, files):
-		self.dropped.extend(files)
-		self.scan(files)
+	def onReceivedDrop(self, view, dataAtPointer, dropData):
+		self.dropped.extend(dropData['droppedFiles'])
+		self.scan(dropData['droppedFiles'])
 
 	def scan(self, files):
 		self.__debug('')
-		import qshot.apps.export_movie.imseq as imseq
+		from . import imseq
 		if RELOAD: reload(imseq)
 
 		filetypes = []
@@ -647,14 +666,14 @@ class ExportMovieWindow(MainWindow):
 		if isinstance(widget, basestring):
 			widget = self.getWidget(widget)
 			#what =  widget # jsut fpor logging
-		return super(ExportMovieWindow, self).getValue(widget)
+		return qth.getValue(widget)
 
 
 	def setValue(self, widget, value, what=''):
 		self.__debug('setValue(%s, %s)'%(widget, value))
 		if isinstance(widget, basestring):
 			widget = self.getWidget(widget)
-		return super(ExportMovieWindow, self).setValue(widget, value)
+		return qth.setValue(widget, value)
 
 
 	def getWidget(self, k):
@@ -717,22 +736,12 @@ class ExportMovieWindow(MainWindow):
 			if '_full_path' not in path:
 				# 2015-04-07 oh what the fuck
 				path['_full_path'] = Path('{output_dir}/{output_name}'.format(**path).replace('//','/'))
-			if 'solan2' in path['_full_path'] and 'animatic' not in path['_full_path']:
-				# goddamn hackshit all over the place
-				for k, v in path.items():
-					if isinstance(v, basestring):
-						path[k] = path[k].replace('_v001','')
-						path[k] = path[k].replace('_v002','')
-						path[k] = path[k].replace('_v003','')
-						path[k] = path[k].replace('_v004','')
-						path[k] = path[k].replace('_v005','')
-						path[k] = path[k].replace('_v006','')
-						path[k] = path[k].replace('_v007','')
 			self.shots[i].update(path)
+			self.shots[i]['id'] = i # Qgrid expects this
+			self.shots[i]['_thumbnail'] = None # Qgrid expects this
 			self.shots[i]['movieDrop'] = True
 			self.shots[i]['movie_exists'] = path['_full_path'].exists()
 			self.shots[i]['entity_type'] = 'Shot' # delegates expect this
-			self.shots[i]['faen i fitta'] = True # delegates expect this
 ##
 ##			# replace frame numbers in imseq path with hash
 ##			#if '#' not in s['image_sequence'] and
@@ -788,7 +797,7 @@ class ExportMovieWindow(MainWindow):
 				def select_rows_by_id(ids):
 					indexes = []
 					view = self.CONTROLLER.viewManager.currentView
-					for index in view.getRows(indexes=True):
+					for index in view.getIndexes():
 						item = index.internalPointer()
 						if item.isGroupingRow:
 							continue
@@ -987,9 +996,9 @@ class ExportMovieWindow(MainWindow):
 
 		settings = self.get_settings()
 
-		if CONFIG.IS_DEV:
-			print('settings_save:')
-			pprint.pprint(settings)
+		#if CONFIG.IS_DEV:
+		#	print('settings_save:')
+		#	pprint.pprint(settings)
 
 		qsettings = QtCore.QSettings(*self._app_id)
 		for k, v in settings.items():
@@ -1051,7 +1060,7 @@ class ExportMovieWindow(MainWindow):
 	def data(self):
 		return self.CONTROLLER.DATA
 	def currentView(self):
-		return self.CONTROLLER.vm.currentView
+		return self.CONTROLLER.viewManager.currentView
 	def view(self):
 		return self.CONTROLLER.VIEW
 	def model(self):
@@ -1063,12 +1072,14 @@ class ExportMovieWindow(MainWindow):
 		    parent = self.gui.centralwidget,
 			objectName2018 = 'export_gui',
 		    APPX = self.APP,
+			config_page = self.config_page,
 			#window = self,
 			#data = [],
 			dark = DARK,
 			acceptDropXXX = True,
 		    enableDragXXX = True,
 	        thumbnailRatio = 1.77777777,
+			page_type = 'MovieDrop',
 			classes = {
 				'view': View,
 				'model': TreeModel,
@@ -1232,12 +1243,13 @@ class ToolBar(tb2.ToolBar):
 
 	def __init__(self, *args, **kwargs):
 		self.config_global = kwargs.pop('config_global')
+		#super(ToolBar, self).__init__(secretPageArgument='fuckyou', *args, **kwargs)
 		super(ToolBar, self).__init__(*args, **kwargs)
 
 	def add_last(self):
 		pass
 
-	def add_items(self):
+	def _addToolBarItems(self):
 		self.play_button = QtGui.QPushButton('Play')
 		self.play_selected_button = QtGui.QPushButton('Play Selected')
 		self.play_options_button = QtGui.QPushButton(' Playback')
@@ -1274,7 +1286,7 @@ class ToolBar(tb2.ToolBar):
 
 
 		# calling super also adds the view butons
-		super(ToolBar, self).add_items()
+		super(ToolBar, self).addItems()
 
 ##		self.add_spacer(1,1,True)
 ##
@@ -1494,10 +1506,3 @@ def main(splashscreen=None, MEGA=None):
 ##	            output = 'default',
 ##	            dark=True)
 ##	ExportMovieWindow.launch(**ARGS)
-
-
-if __name__=='__main__':
-	import qshot
-	import qshot.core
-	APP = qshot.core.Application(id_2018=[qshot.__id2__, 'MovieDrop'])
-	ExportMovieWindow.launch(standalone=True, dark=True,  MEGA = APP)

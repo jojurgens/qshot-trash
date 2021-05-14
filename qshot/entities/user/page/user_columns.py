@@ -16,9 +16,9 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('hack',          '.',           'str',   False,    {'width':15, 'hidden':True, 'private':True}),
 			('thumbnail',     '',       'thumbnail',  False,    {}),
 			('id',            'Database id',  'int',  False,    {'hidden': True}),
-			('fm',            fm+'id',        'int',  False,    {'hidden': True}),
-			('fm_shortname',  fm+'Shortname', 'str',  False,    {'hidden': True}),
-			('fm_nickname',   fm+'Nickname',  'str',  False,    {'hidden': True}),
+			('fm',            fm+'id',        'int',  True,     {'hidden': True}),
+			('fm_shortname',  fm+'Shortname', 'str',  True,     {'hidden': True}),
+			('fm_nickname',   fm+'Nickname',  'str',  True,     {'hidden': True}),
 			('firstname',     'First Name',   'str',  True,     {'hidden': True, 'multiEdit':False}),
 			('lastname',      'Last Name',    'str',  True,     {'hidden': True, 'multiEdit':False}),
 			('name',          '',             'str',  True,     None),
@@ -34,6 +34,7 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 			('active',        '',             'bool',  True,    None),
 		    ('long_gone',     '',             'bool',  True,    {}),
 		    ('assign_tasks',  '',             'bool',  True,    {}),
+		    ('qshot_user',    '',             'bool',  True,    {}),
 		    ('location',      '',             'str',   True,    {}),
 		    ('employee_id',   '',             'int',   True,    {'hidden':True}),
 			('login',         'Computer Login',   'str', True, {'hidden':False}),
@@ -94,3 +95,6 @@ class ColumnConfig(qgrid_columns.ColumnConfig):
 
 		self.columns_by_name = dict([(c['name'], c) for c in self.columns])
 		self._add_auditing_columns()
+
+	def _phone_dataSetter():
+		print([ phonestr[start:start+3] for start in range(0, len(phonestr), 3) ])

@@ -1,19 +1,11 @@
 from __future__ import print_function
-import os, time
-import datetime as dt
-from UserList import UserList
+import os
 
 from qshot.lib.qpath import Path
 import qshot.lib.qpath.pathstr as pathstr
 from qshot.lib.qpath import FILETYPES_IMAGE
-
-import qshot.loggers2 as loggers
-import qshot.lib.helpers as h
 from qshot.lib.helpers import group_ranges, range_str
 import qshot.lib.timedate as timedate
-import qshot.config.environment as qenv
-
-#FILETYPES = ('jpg','jpeg','exr','png','tif','tiff','tga','dpx','iff')
 MINIMUM_LENGTH = 12
 
 class Imseq(object):
@@ -116,8 +108,6 @@ class Imseq(object):
 			return self.files[i]
 		raise AttributeError("AttributeError: '%s' object has no attribute '%s'"\
 		                     % (self.__class__.__name__, key))
-
-
 	def get_dates(self, clear_cache=False):
 		epochs = [x[1] for x in self.stats['stats']]
 		return timedate.get_dates(epochs=epochs)
@@ -139,50 +129,11 @@ class Imseq(object):
 		cop.__dict__.update(self.__dict__.copy())
 		return cop
 
-##	# basic list functionality
-##
-##
-##	def __repr__(self): return repr(self.files)
-##	def __lt__(self, other): return self.files <  self.__cast(other)
-##	def __le__(self, other): return self.files <= self.__cast(other)
-##	def __eq__(self, other): return self.files == self.__cast(other)
-##	def __ne__(self, other): return self.files != self.__cast(other)
-##	def __gt__(self, other): return self.files >  self.__cast(other)
-##	def __ge__(self, other): return self.files >= self.__cast(other)
-##	def __cast(self, other):
-##		if isinstance(other, Imseq): return other.files
-##		else: return other
-##	def __cmp__(self, other):
-##		return cmp(self.files, self.__cast(other))
-##	__hash__ = None # Mutable sequence, so not hashable
-##	def __contains__(self, item): return item in self.files
-	#def __len__(self): return len(self.files)
 	def __getitem__(self, i):
 		if isinstance(i, int):
 			return self.files[i]
 		else:
 			return self.__dict__[i]
-##	def __setitem__(self, i, item): self.files[i] = item
-##	def __delitem__(self, i): del self.files[i]
-##	def __getslice__(self, i, j):
-##		i = max(i, 0); j = max(j, 0)
-##		return self.__class__(self.files[i:j])
-##	def append(self, item): self.files.append(item)
-##	def insert(self, i, item): self.files.insert(i, item)
-##	def pop(self, i=-1): return self.files.pop(i)
-##	def remove(self, item): self.files.remove(item)
-##	def count(self, item): return self.files.count(item)
-##	def index(self, item, *args): return self.files.index(item, *args)
-##	def reverse(self): self.files.reverse()
-##	def sort(self, *args, **kwds): self.files.sort(*args, **kwds)
-##	def extend(self, other):
-##		if isinstance(other, UserList):
-##			self.files.extend(other.data)
-##		else:
-##			self.files.extend(other)
-
-
-
 
 
 def padding(files, format=None, errors='strict'):
@@ -262,9 +213,6 @@ def extract_frameranges(files, start=None, end=None):
 				# Probably result from fastwalk
 				f = f.path
 			splat = pathstr.splitnum(f)
-			#if not splat[1]:
-			#	splat = f.splitnum()
-			#else:
 			framenums.append(int(splat[1]))
 
 	framenums = sorted(set(framenums))
@@ -298,8 +246,6 @@ def extract_frameranges(files, start=None, end=None):
 	    'overshoot_ranges_str': range_str(overshoot_frameranges),
 	}
 	return result
-
-
 
 def extract_sequences(files,
                       minimum_length = MINIMUM_LENGTH,
@@ -400,45 +346,6 @@ def extract_path_root_base(filepath):
 	    'path_base': path_base,
 	    'path_full': resolve._normpath(path_full)
 	}
-##	# todo: site specific
-##	# get_project_roots() - all possible roots (backup drives etc)
-##	# QVISTEN HACK
-##	# oh Christ, you amateur. Dont change this all of a sudden - (G:/)
-##	PROJECT_ROOTS = [qenv.getenv('FEATURE'),
-##                     qenv.getenv('COMMERCIAL'),
-##	                 'S:/pipeline/qshot_test_projects',
-##	                 'R']
-##
-##	# QVISTEN HACKERY...
-##	# qfile hack. merge this with project_template
-##
-##	# Not sure what the following is for - probably a hack to let us scan files directly on  the server. Which is a waste of time because Python runs too slowly on it in any case - I think.
-##	##	Oh, how ugly. Gotta do the server thing here as well
-##	##	base path is folder path starting at project level
-##	##	for example x:/commercials/myProject/... > myProject/...
-##
-##	base, num, ext = pathstr.splitnum(filepath, '%')
-##	path_full = ''.join([base, num, ext])
-##
-####	if path_full.startswith('D:/feature'):
-####		path_full = path_full.replace('D:/feature','N:')
-##
-##	path_root, path_base = '',''#Path(path_full).splitroot()
-##	for r in PROJECT_ROOTS:
-##		if path_full.startswith(r+'/'):
-##			path_base = path_full.replace(r+'/','').replace(r+'\\','')
-##			path_root = r
-##
-##	# QVISTEN HACK
-##	# you idiot, this won't work with the stop motion drive (G)
-####	path_root = path_root.replace('D:/feature','N:').replace('C:/qvisten/N','N:')
-####	path_full = path_full.replace('D:/feature','N:').replace('C:/qvisten/N','N:')
-##
-##	return {
-##	    'path_root': path_root,
-##	    'path_base': path_base,
-##	    'path_full': path_full
-##	}
 
 def get_code_from_filepath(projectname, step, shotname, filepath, **kwargs):
 	filepath = Path(filepath)
@@ -466,7 +373,6 @@ def get_code_from_filepath(projectname, step, shotname, filepath, **kwargs):
 	print(code + ' ' +  filepath)
 
 	return code
-
 
 def _remove_imagemagick_trash(files):
 	for f in files:
@@ -526,24 +432,3 @@ if __name__=='__main__':
 	walker = Walk(tempdir)
 	seqs = walker.all()
 	versions = find_versions(seqs)
-##
-####
-####import time
-####from qpath import Path
-####tm = time.time()
-####for i in range(100000):
-####	Path('dkkd/kddk')
-####prinxt round(time.time()-tm, 3)
-####
-####
-######	with Path().tempdir() as tempdir:
-######		for i in range(1,11):
-######			tempdir.mkfile('x%02d.exr'%i)
-######			tempdir.mkfile('x%02d.jpg'%i)
-######		tempdir.startfile()
-######
-######		imseq = Imseq(tempdir)
-######		123
-####	345
-
-#FILES = [

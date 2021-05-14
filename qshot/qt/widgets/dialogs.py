@@ -208,25 +208,8 @@ def showTraceback(parent, exception, raise_exception=False):
 	Show a big and scary dialog to the user displaying a complete traceback
 	and the exception text. Then re-raise the actual exception.
 	"""
-	# todo: Show a slightly more friendly gui, with traceback text hidden by default.
-	from qshot.qt import QtGui
-	exception_message = unicode(exception)
-	message = unicode('%s: %s' % (exception.__class__.__name__, exception_message))
-
-	from qshot.lib.qdebug import format_traceback
-	format_traceback = stacktrace(exception)
-
-	#if 'stacktrace_window' not in self.registry.things:
-	import qshot.sm.qtake.window as smwindow
-	dlg = smwindow.AngryBobby(parent)#, showDialog=False)
-	dlg.resize(700, 350)
-##	self.registry.things['stacktrace_window'] = dlg
-
-##	dlg = self.registry.things['stacktrace_window']
-	dlg.update(exception.__class__.__name__, exception_message, '\n'.join(stack))
-	dlg.show()
-
-	raise type(exception), exception, sys.exc_info()[2]
+	from qshot.lib.qdebug.widgets import showTracebackDialog2
+	showTracebackDialog2(parent, exception, raise_exception=raise_exception)
 
 
 

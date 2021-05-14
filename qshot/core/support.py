@@ -2,7 +2,7 @@ from __future__ import print_function
 from __future__ import absolute_import
 import qsix
 
-__all__ = ['catch_errors', 'swallow', 'RAISE_HELL', 'RAISE_DEPRECATED', 'deprecation_warning',
+__all__ = ['catch_errors', 'swallow', 'RAISE_HELL', 'deprecation_warning',
            'report_exception', 'report_message', 'get_page_module', 'compatibility',
            'extract_thumbnail']
 import os, sys
@@ -243,12 +243,8 @@ def swallow(func):
 		return res
 	return swallow_wrapper
 
-def COMPLAIN_AND_BITCH(message):
-	print("*"*100)
-	print(message)
-	print("*"*100)
-
 _raise_hell_logger = None
+
 def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 	"""
 	Raise an exception when running in dev mode (from qshot-dev folder).
@@ -269,9 +265,8 @@ def RAISE_HELL(message, force=False, exception_class=None, echo=False):
 		if echo:
 			print('Debug error: '+message)
 
-def RAISE_DEPRECATED(message, force=False, echo=False):
+def deprecation_warning(message, force=False, echo=False):
 	RAISE_HELL(message, force, DeprecationWarning, echo)
-deprecation_warning = RAISE_DEPRECATED
 
 _MODULES = {}
 def get_page_module(page_type, projectname, what, default=None, modules=None):
@@ -328,8 +323,6 @@ def get_page_module(page_type, projectname, what, default=None, modules=None):
 	if not module:
 		return default
 	return module
-
-STORAGE_OLD = 'S:/pipeline/qshot_storage'
 STORAGE = 'S:/pipeline/qshot_storage2'
 
 def storage(what=''):

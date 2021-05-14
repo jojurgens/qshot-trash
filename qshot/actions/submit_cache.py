@@ -1,14 +1,14 @@
 import os, sys
 
 try:
-	import qshot, qconfig
+	import qshot
 except ImportError:
 	import imp; x = os.path.dirname(__file__)
 	while os.path.basename(x) != 'qshot':
 		x = os.path.dirname(x)
 	imp.load_module('startup', *imp.find_module('startup', [x])).startup()
 	del x, imp
-	import qshot, qconfig
+	import qshot
 from qshot import helpers as h
 from qshot.qt import QtGui, QtCore
 import qshot.qt.qthelpers as qth

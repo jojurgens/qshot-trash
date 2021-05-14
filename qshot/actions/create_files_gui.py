@@ -150,8 +150,7 @@ def batch_create_asset_step_files(widget, rows, create_rootdir=False):
 		return
 
 	if rows[0].sourcedata['entity_type']=='Task':
-		assetdata = api.find_one('Asset', id=rows[0].sourcedata['asset_id'],
-		                         map_entity=False)
+		assetdata = api._gui_find_one('Asset', id=rows[0].sourcedata['asset_id'])
 		task = rows[0].sourcedata
 		step = task['step']
 	else:

@@ -1,7 +1,7 @@
 import os
 from qshot.lib.qpath import Path
 from qshot.lib.helpers import str_safe
-from qshot.loggers import get_logname, register_logger
+from qshot.loggers import getLogger
 _LOGNAME = 'mov.output_paths'
 
 import qshot.projectpaths.projectpaths as prp
@@ -20,7 +20,7 @@ def get_output_name(prefix, item, ext=''):
 
 
 class OutputPaths(object):
-	__debug = register_logger(_LOGNAME+'.OutputPaths').debug
+	__debug = getLogger(_LOGNAME+'.OutputPaths').debug
 	def __init__(self,
 	             shots = None,
 	             shots_selected = None,

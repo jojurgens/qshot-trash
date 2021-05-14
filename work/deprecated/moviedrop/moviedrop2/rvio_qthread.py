@@ -21,8 +21,8 @@ class RvioThread(QtCore.QThread):
 
 
 	__logname = 'apps.export_movie.rvio_qthread.RvioThread'
-	__debug = loggers.register_logger(__logname).debug
-	__critical = loggers.register_logger(__logname+'.signals').critical
+	__debug = loggers.getLogger(__logname).debug
+	__critical = loggers.getLogger(__logname+'.signals').critical
 
 	def __init__(self, parent, commands):
 		super(RvioThread, self).__init__(parent)

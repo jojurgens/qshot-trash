@@ -3,11 +3,11 @@ import subprocess
 import time
 
 from qshot.qt import QtGui, QtCore, Qt
-import qshot.qt.window as window3
+from qshot.qt.window import MainWindow as FunkyWindow
 import qshot.loggers as loggers
 
 
-class LogWindow(window3.MainWindow):
+class LogWindow(FunkyWindow):
 	cancel = QtCore.pyqtSignal()
 	kill = QtCore.pyqtSignal()
 	_default_app_id = ('qscripts', 'LogWindow')
@@ -17,14 +17,9 @@ class LogWindow(window3.MainWindow):
 		self._app_id = app_id or self._default_app_id
 		self.showProgressBar = showProgressBar
 		super(LogWindow, self).__init__(parent)
+		self._buildFunkyWindow()
 
-
-	def initSlots_after(self):
-		self.clearButton.clicked[bool].connect(lambda x: self.setText(''))
-		self.pushButton.clicked[bool].connect(self.cancelCommand)
-
-
-	def setupUi(self, MainWindow):
+	def _buildFunkyWindow(self, MainWindow):
 		tr = QtGui.QApplication.translate
 		utf8 = QtGui.QApplication.UnicodeUTF8
 		utf = unicode
@@ -88,6 +83,9 @@ class LogWindow(window3.MainWindow):
 		self.label.setText(tr("MainWindow", "Exporting x of x shots", None, utf8))
 		#self.checkBox_2.setText(tr("MainWindow", "Open Movie when Done", None, utf8))
 
+		self.clearButton.clicked[bool].connect(lambda x: self.setText(''))
+		self.pushButton.clicked[bool].connect(self.cancelCommand)
+
 	def closeEvent(self, event):
 		self.cancel.emit()
 		super(LogWindow, self).closeEvent(event)
@@ -142,7 +140,7 @@ class DemoThread(QtCore.QThread):
 
 
 	__logname = 'rv2mov.stuff.DemoThread'
-	__debug = loggers.register_logger(__logname).debug
+	__debug = loggers.getLogger(__logname).debug
 
 	def __init__(self, parent, commands):
 		super(DemoThread, self).__init__(parent)

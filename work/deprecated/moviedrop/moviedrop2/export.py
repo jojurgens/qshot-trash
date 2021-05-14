@@ -4,8 +4,8 @@ from qshot import Path
 from qshot.qt import QtGui
 import qshot.programs.rv.rv as rv
 import qshot.config as CONFIG
-import qshot.apps.moviedrop.rvio_qthread as rvio_qthread
-import qshot.apps.moviedrop.outputlog_window as outputlog_window
+import moviedrop2.rvio_qthread as rvio_qthread
+import moviedrop2.outputlog_window as outputlog_window
 
 # blahrggh - move to global
 RV_DEFAULTS = {
@@ -20,8 +20,8 @@ EXPORT_THREAD = False
 
 class ExportMovies(object):
 
-	__debug = loggers.register_logger('mov.export.ExportMovies').debug
-	__critical = loggers.register_logger('mov.export.ExportMovies').critical
+	__debug = loggers.getLogger('mov.export.ExportMovies').debug
+	__critical = loggers.getLogger('mov.export.ExportMovies').critical
 
 	def __init__(self,
 	             thread_parent_widget=None, # move to qt
@@ -271,8 +271,8 @@ class ExportMovies(object):
 		self.emit_callback('batch_done_callback', message)
 
 class ExportMovies_Qt(ExportMovies):
-	__debug = loggers.register_logger('mov.export.ExportMovies_Qt').debug
-	__critical = loggers.register_logger('mov.export.ExportMovies_Qt').critical
+	__debug = loggers.getLogger('mov.export.ExportMovies_Qt').debug
+	__critical = loggers.getLogger('mov.export.ExportMovies_Qt').critical
 
 	def _create_parentdirs(self, commands):
 		commands_ok = []

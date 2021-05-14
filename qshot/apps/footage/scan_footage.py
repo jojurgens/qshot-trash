@@ -235,7 +235,6 @@ class Window(QtGui.QDialog):
 	def accept(self):
 		LOG.debug('emit accepted')
 		self.accepted.emit()
-		self.buttonBox.setEnabled(False)
 
 	def onProcessFinished(self):
 		LOG.nag('')
@@ -438,13 +437,19 @@ class BatchGuiApp(qshot.core.Application):
 		return commands
 
 	def _validate_command(self):
-		if self.WHAT=='export_movie_dialog':
+		if self.WHAT=='export_movie_dialog' and not self.window.getValues()['execute_local']:
 			if self.window.outputSettings.path().lower().startswith('c:'):
 				msg = ('Your output folder appears to be on your local C drive. '
 				       'This will probably not work, as the movie conversion will '
-				       'be run on the renderfarm.\nAre you sure you want to continue?')
-				LOG.warn(msg)
-				return self.show_question(msg)
+				       'be run on the renderfarm.You should set the conversion to '
+					   'run locally.\nDo you want to continue?')
+
+				#from qshot.qt.QtGui import QMessageBox
+				#reply = QMessageBox.question(self, 'Local output', msg,
+				#							 QMessageBox.Yes | QMessageBox.No,
+				#							 QMessageBox.Yes)
+				#return reply == QMessageBox.Yes
+				return self.gui.show_question(msg)
 		return True
 
 	def run(self):
@@ -455,6 +460,7 @@ class BatchGuiApp(qshot.core.Application):
 
 		self.window.processWidget.setCommands(commands)
 		self.window.processWidget.run()
+		self.window.buttonBox.setEnabled(False)
 
 
 if __name__ == "__main__":

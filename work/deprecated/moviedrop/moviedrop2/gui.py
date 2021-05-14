@@ -5,17 +5,6 @@ from random import randint
 import subprocess, pprint
 from copy import deepcopy
 
-# ------------------------------------------------------------------------------
-# set sys.path
-import imp
-x = os.path.dirname(__file__)
-while os.path.basename(x) != 'qshot':
-	x = os.path.dirname(x)
-startup = imp.load_module('startup', *imp.find_module('startup', [x]))
-startup.startup()
-del(imp, startup)
-# ------------------------------------------------------------------------------
-
 import qshot
 import qshot.qgrid2 as qgrid
 import qshot.config as CONFIG
@@ -23,15 +12,15 @@ from qshot.qt import QtCore, QtGui, set_windows_app_id
 from qshot.qt.QtCore import Qt
 from qshot.qt.widgets.pathWidget import PathWidget
 import qshot.gui.toolbar3 as tb2
-from qshot.qt.window import MainWindow
+from qshot.qt.window import FunkyWindow
 import qshot.icons2 as qicons
 
 from qshot.lib.qpath import Path
 #import qshot.apps.moviedrop.moviedrop
-import qshot.apps.moviedrop.ui.export_movie_ui as ui
-import qshot.apps.moviedrop.export as export
-import qshot.apps.moviedrop.output_paths as output_paths
-import qshot.qt.widgets.crap.progressbar as progressbar
+import moviedrop2.ui.export_movie_ui as ui
+import moviedrop2.export as export
+import moviedrop2.output_paths as output_paths
+import moviedrop2.progressbar as progressbar
 
 RELOAD = False
 
@@ -94,7 +83,7 @@ for c in COLUMNS:
 del(c)
 
 
-class ExportMovieWindow(MainWindow):
+class ExportMovieWindow(FunkyWindow):
 	signal_receivedDrop = QtCore.Signal(list)
 	signal_refresh = QtCore.Signal()
 	signal_command = QtCore.Signal(str, object)
@@ -102,7 +91,7 @@ class ExportMovieWindow(MainWindow):
 	_app_id = ('qScripts','asdfasdf%s' % qshot.__version__)
 	windowIcon = qicons.icons.monkey128
 
-	__debug = loggers.register_logger('mov.gui.ExportMovieWindow').debug
+	__debug = loggers.getLogger('mov.gui.ExportMovieWindow').debug
 
 
 	defaults = (
@@ -211,7 +200,7 @@ class ExportMovieWindow(MainWindow):
 
 		#super(ExportMovieWindow, self).__init__(self, parent, **kwargs) # parent=parent,
 
-	def setupUi(self, x):
+	def _buildFunkyWindow(self):
 		self.gui = ui.Ui_MainWindow()
 		self.gui.setupUi(self)
 		if not self.args['allow_drop']:
@@ -280,7 +269,7 @@ class ExportMovieWindow(MainWindow):
 				self.gui.field_output_dailies.setDisabled(True)
 
 		settings = QtCore.QSettings(*self._app_id)
-		settings.beginGroup("MainWindow")
+		settings.beginGroup("FunkyWindow")
 
 		windowGeometry = settings.value("geometry")#.toByteArray()
 		windowState = settings.value("state")#.toByteArray()
@@ -834,7 +823,7 @@ class ToolBar(tb2.ToolBar):
 	tb_open_outputdir = QtCore.pyqtSignal()
 	tb_open_movie = QtCore.pyqtSignal()
 
-	__debug = loggers.register_logger('mov.gui.ToolBar').debug
+	__debug = loggers.getLogger('mov.gui.ToolBar').debug
 
 	def __init__(self, *args, **kwargs):
 		self.__debug('')

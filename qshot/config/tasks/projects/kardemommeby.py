@@ -73,6 +73,7 @@ TASK_STATUS  = _(
     cache_anim=STATUS_SHOT[:],
     vfx      = STATUS_SHOT[:],
     light    = STATUS_SHOT[:],
+    shadow   = STATUS_SHOT[:],
     render   = STATUS_SHOT[:],
     comp     = STATUS_SHOT[:],
    )
@@ -153,6 +154,7 @@ PIPELINE_STEPS = _(
                           #'prep',
                           #'colkey',
                           'light',
+                          'shadow',
                           #'prodlight',
                           #'preview',
                           'render',
